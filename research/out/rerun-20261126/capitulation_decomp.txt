@@ -1,0 +1,13 @@
+[Backtester] bhavcopy fallback: 1066 symbols, 412936 bars, 128 split adjustments applied
+[BreakoutClassifier] survivorship fill: +1066 delisted symbols, +412936 bars
+tradeable rows 1248712, days 1339, NIFTY50 days 1461
+ALL                    days  433 sig   672 | harness spread +0.489 (t +3.42) | absolute net30 +0.162 (t +1.08) | minus NIFTY net30 +0.173 (t +1.17)
+year 2021              days   36 sig    57 | harness spread +1.665 (t +2.72) | absolute net30 +1.231 (t +1.94) | minus NIFTY net30 +1.226 (t +1.96)
+year 2022              days   68 sig    83 | harness spread +0.222 (t +0.63) | absolute net30 -0.185 (t -0.53) | minus NIFTY net30 -0.121 (t -0.35)
+year 2023              days   59 sig    86 | harness spread +0.420 (t +1.05) | absolute net30 +0.272 (t +0.68) | minus NIFTY net30 +0.281 (t +0.69)
+year 2024              days  104 sig   178 | harness spread +0.625 (t +1.91) | absolute net30 +0.231 (t +0.67) | minus NIFTY net30 +0.300 (t +0.88)
+year 2025              days   92 sig   151 | harness spread +0.686 (t +2.37) | absolute net30 +0.355 (t +1.12) | minus NIFTY net30 +0.314 (t +1.03)
+year 2026              days   74 sig   117 | harness spread -0.218 (t -0.92) | absolute net30 -0.466 (t -1.79) | minus NIFTY net30 -0.510 (t -1.94)
+ADTV 5-10cr            days  172 sig   210 | harness spread +0.436 (t +1.85) | absolute net30 +0.153 (t +0.63) | minus NIFTY net30 +0.198 (t +0.82)
+ADTV 10-25cr           days  156 sig   193 | harness spread +0.926 (t +3.41) | absolute net30 +0.552 (t +1.95) | minus NIFTY net30 +0.584 (t +2.11)
+ADTV 25-infcr          days  193 sig   269 | harness spread +0.051 (t +0.25) | absolute net30 -0.302 (t -1.42) | minus NIFTY net30 -0.316 (t -1.49)

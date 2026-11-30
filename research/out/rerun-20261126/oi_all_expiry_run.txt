@@ -1,0 +1,20 @@
+panel: 267,337 symbol-days, 288 symbols, 1443 dates, 2021-01-21..2026-11-26; expiry-week share 0.245; oi_pct_near defined 0.951
+         split      factor  h  dates  indep  mean_ic      t  spread_bps years_same_sign  passes
+           all  oi_pct_all  1   1436   1436  -0.0248 -10.34       -10.8             6/6    True
+           all  oi_pct_all  5   1427    286  -0.0174  -4.43       -18.0             5/6    True
+           all  oi_pct_all 10   1422    143  -0.0127  -2.10       -17.2             5/6   False
+           all oi_pct_near  1   1365   1365  -0.0240  -9.36        -9.0             6/6    True
+           all oi_pct_near  5   1357    272  -0.0149  -1.03       -12.4             6/6   False
+           all oi_pct_near 10   1352    136  -0.0153  -0.53       -19.8             6/6   False
+           all oi_conf_all  1   1436   1436   0.0026   1.11         1.2             5/6   False
+           all oi_conf_all  5   1427    286   0.0029   1.44         3.3             4/6   False
+           all oi_conf_all 10   1422    143   0.0043   0.75         7.6             4/6   False
+ex_expiry_week  oi_pct_all  1   1083   1083  -0.0293 -10.56       -11.7             6/6    True
+ex_expiry_week  oi_pct_all  5   1079    216  -0.0238  -3.57       -24.1             6/6    True
+ex_expiry_week  oi_pct_all 10   1074    108  -0.0215  -4.26       -29.7             6/6    True
+ex_expiry_week oi_pct_near  1   1013   1013  -0.0252  -8.68        -9.8             6/6    True
+ex_expiry_week oi_pct_near  5   1010    202  -0.0202  -2.68       -18.7             6/6    True
+ex_expiry_week oi_pct_near 10   1005    101  -0.0194  -1.80       -26.9             6/6   False
+ex_expiry_week oi_conf_all  1   1083   1083   0.0031   1.15         1.0             5/6   False
+ex_expiry_week oi_conf_all  5   1079    216   0.0027   1.20         2.5             5/6   False
+ex_expiry_week oi_conf_all 10   1074    108   0.0040  -1.15         6.4             2/6   False

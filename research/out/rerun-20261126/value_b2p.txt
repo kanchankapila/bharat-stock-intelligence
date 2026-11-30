@@ -1,0 +1,45 @@
+[Backtester] bhavcopy fallback: 1099 symbols, 444581 bars, 130 split adjustments applied
+[FactorBacktest] price panel: 3705 symbols (2606 from stock_ohlcv + 1099 survivorship-filled), 3,259,562 bars
+[FactorBacktest] valuation: earnings_yield on 2,536,484 rows, book_to_price on 2,543,100
+[FactorBacktest] insider: 49,355 open-market filings, 969 covered symbols, insider_net on 1,154,324 rows (disclosure lag 7d)
+[FactorBacktest] mojo indigraph: 1,378,899 panel rows scored across 1791 symbols
+[FactorBacktest] sector: 2580/3705 symbols mapped (69.6%), 14 sectors
+[FactorBacktest] screener_breadth: 2,207,870 membership spans, 124 distinct capture dates, breadth defined on 301,038 panel rows
+[FactorBacktest] feature_store: 2,804,498 rows merged, 1463 distinct dates. Coverage -- dist_sma20_pct=2,601,898, dist_sma200_pct=1,801,182, macd_hist=2,536,794, adx=2,799,766, di_plus=2,799,766, di_minus=2,799,766, stoch_k=2,628,727, stoch_d=2,619,380, cci=2,600,948, williams_r=2,628,727, atr_pct=2,799,766, bb_width=2,601,898, volume_ratio_20d=2,594,005, volume_ratio_5d=2,663,105, obv_slope=2,648,443, vwap_dist_pct=2,672,511, mtf_alignment_score=2,402,270, debt_to_equity=204,168, roe=162,528, op_margins=229,998, rev_growth=1,917,142, eps_growth=1,991,460, piotroski_f=230,398, news_sentiment_score=199,072, news_impact_count=166,086
+[FactorBacktest] earnings_category: 218,505 rows merged, 118 distinct dates. Coverage -- yoy=174,473, qoq=174,419
+[FactorBacktest] win_probability: 216,233 rows merged, 117 distinct dates. Coverage -- 214,555
+[FactorBacktest] eligible (>=Rs 1cr ADT & tradeable next open): 2,078,057 symbol-days (2,080,031 signal-eligible)
+
+==============================================================================
+value_book_to_price  |  rebalance 21d  |  top-50  |  25bps/side
+==============================================================================
+  periods                          69
+  years                            5.75
+  gross_per_period_pct             2.1819
+  cost_per_period_pct              0.139
+  net_per_period_pct               2.0429
+  universe_per_period_pct          1.37
+  universe_annualised_pct          17.74
+  net_excess_vs_universe_pct       0.6728
+  excess_t_stat                    1.76
+  pct_periods_beating_universe     58.0
+  avg_oneway_turnover              0.278
+  annual_cost_drag_pct             1.67
+  cagr_net_pct                     23.06
+  sharpe_net                       0.9
+  max_drawdown_pct                 -26.98
+  years_positive                   4/6
+  excess_by_year_pct               {2021: 1.523, 2022: 1.218, 2023: 1.49, 2024: 0.593, 2025: -0.137, 2026: -0.832}
+  -- vs NIFTY500 (buyable, price-only, same windows) --
+  index_periods                    69
+  index_per_period_pct             1.0766
+  net_excess_vs_index_pct          0.9663
+  excess_vs_index_t_stat           1.41
+  pct_periods_beating_index        56.5
+  years_positive_vs_index          4/6
+  index_cagr_pct                   12.61
+  index_sharpe                     0.91
+  index_max_drawdown_pct           -13.98
+  clamped_returns                  41  <-- data-quality guard fired
+
+  VERDICT: NOT significant (|t|=1.76 < 2). Do not trade this.

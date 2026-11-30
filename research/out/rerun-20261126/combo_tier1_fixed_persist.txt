@@ -1,0 +1,24 @@
+[Backtester] bhavcopy fallback: 1066 symbols, 412936 bars, 128 split adjustments applied
+[BreakoutClassifier] survivorship fill: +1066 delisted symbols, +412936 bars
+[Tier1] 1248712 tradeable rows, 1339 days, 2247 symbols, base flyer rate 0.075
+
+[Tier1] Top combinations by day-level t-stat (>= Rs5cr ADTV, 0.3% round-trip cost, next-session open->close):
+filters                                        days   sig.   spread%  t-stat        p
+gap_down,open_eq_low,top_loser                  433    672   0.3394%    2.37   0.0183
+open_eq_low,top_loser                           434    673   0.3287%    2.29   0.0223
+gap_down,top_loser                             1234   7621   0.0321%    0.50   0.6145
+gap_up,open_eq_high,top_loser                   508    817  -0.3179%   -2.32   0.0207
+gap_up,open_eq_high,top_gainer                  492    777  -0.4954%   -3.33   0.0009
+gap_up,open_eq_low,top_gainer                   632   1210  -0.4815%   -3.42   0.0007
+open_eq_high,top_gainer                         496    784  -0.5088%   -3.43   0.0006
+gap_down,top_gainer                             445   1153  -0.5305%   -3.60   0.0004
+gap_down,open_eq_low,top_gainer                 276    496  -0.6914%   -3.75   0.0002
+gap_up,top_loser                                809   1927  -0.4632%   -3.97   0.0001
+gap_up,open_eq_low                              683   1800  -0.5651%   -4.48   0.0000
+gap_down,open_eq_high                           479   1129  -0.6088%   -4.84   0.0000
+gap_down,open_eq_high,top_loser                 450    838  -0.6640%   -4.90   0.0000
+gap_down                                       1307  29590  -0.2213%   -5.54   0.0000
+gap_down,open_eq_low                           1091   7012  -0.3409%   -5.56   0.0000
+
+[Tier1] VERDICT: NO PROVEN EDGE — best combo ['gap_down', 'open_eq_low', 'top_loser'] spread=0.3394% t=2.37 p=0.0183 (Bonferroni over 24); long-only net 0.1617% t=1.08
+Persisted to app_settings.screener_combo_finder_tier1

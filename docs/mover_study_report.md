@@ -1,116 +1,116 @@
 # Mover Reverse-Engineering Study
 
-Run: `2026-11-22T14:07:04`  |  events analyzed: **122,300** across 13 classes
+Run: `2026-11-29T14:04:47`  |  events analyzed: **119,905** across 13 classes
 
 ## Event counts by class
 
 | source                 |   events |
 |:-----------------------|---------:|
-| calc_gap_down          |     5190 |
-| calc_gap_up            |    11951 |
-| calc_intraday_breakout |     8683 |
-| calc_open_eq_high      |    30091 |
-| calc_open_eq_low       |    20787 |
-| calc_volume_shocker    |    12444 |
-| mc_price_shockers      |     1482 |
-| mojo_gainers           |    11253 |
-| mojo_losers            |    12902 |
-| nt_top_gainers         |     4536 |
-| nteod_gain5            |     1560 |
-| nteod_high_delivery    |      350 |
-| nteod_loss5            |     1071 |
+| calc_gap_down          |     4554 |
+| calc_gap_up            |    11740 |
+| calc_intraday_breakout |     8486 |
+| calc_open_eq_high      |    27997 |
+| calc_open_eq_low       |    19891 |
+| calc_volume_shocker    |    11816 |
+| mc_price_shockers      |     1566 |
+| mojo_gainers           |    12014 |
+| mojo_losers            |    13825 |
+| nt_top_gainers         |     4859 |
+| nteod_gain5            |     1641 |
+| nteod_high_delivery    |      385 |
+| nteod_loss5            |     1131 |
 
 ## Factor rank-IC vs realized event-day returns (per-date, by population)
 
 | outcome              | scope             | factor               |   mean_ic |   median_ic |   positive_dates |   dates |   t_stat |   total_n |   mean_ic_o2c |   median_ic_o2c |   positive_dates_o2c |   t_stat_o2c |   dates_o2c |   total_n_o2c |
 |:---------------------|:------------------|:---------------------|----------:|------------:|-----------------:|--------:|---------:|----------:|--------------:|----------------:|---------------------:|-------------:|------------:|--------------:|
-| prior_close_to_close | mover_cohort      | f_cost_of_carry      |    0.1581 |      0.1393 |               83 |      95 |     8.52 |     13112 |        0.0917 |          0.0775 |                   73 |         5.76 |          95 |         13112 |
-| prior_close_to_close | eligible_universe | f_cost_of_carry      |    0.1283 |      0.1145 |               82 |      95 |     9.06 |     19926 |        0.0573 |          0.0534 |                   70 |         5.53 |          95 |         19926 |
+| prior_close_to_close | mover_cohort      | f_cost_of_carry      |    0.1657 |      0.1418 |               79 |      89 |     8.77 |     13252 |        0.0913 |          0.0769 |                   69 |         5.67 |          89 |         13252 |
+| prior_close_to_close | eligible_universe | f_cost_of_carry      |    0.1259 |      0.1172 |               83 |      98 |     8.39 |     19165 |        0.0551 |          0.0523 |                   70 |         4.96 |          98 |         19165 |
+| open_to_close        | mover_cohort      | f_preopen_imbalance  |    0.0409 |      0.0442 |               57 |      84 |     3.77 |     40831 |      nan      |        nan      |                  nan |       nan    |         nan |           nan |
 | prior_close_to_close | eligible_universe | f_block_net_qty_30d  |    0.0395 |      0.0465 |                4 |       6 |     0.55 |       187 |        0.0627 |          0.0622 |                    4 |         0.79 |           6 |           187 |
-| open_to_close        | mover_cohort      | f_preopen_imbalance  |    0.0391 |      0.0442 |               57 |      86 |     3.52 |     38196 |      nan      |        nan      |                  nan |       nan    |         nan |           nan |
-| prior_close_to_close | mover_cohort      | f_so_pcr             |    0.038  |      0.0481 |               54 |      94 |     2.45 |     12060 |        0.0539 |          0.0607 |                   59 |         3.6  |          94 |         12060 |
-| prior_close_to_close | mover_cohort      | f_rsi                |    0.0366 |      0.046  |               72 |     108 |     3.56 |     60854 |        0.0267 |          0.0314 |                   68 |         2.74 |         108 |         60854 |
-| prior_close_to_close | mover_cohort      | f_rs_vs_nifty        |    0.0343 |      0.0333 |              102 |     164 |     3.43 |     96202 |        0.0249 |          0.0204 |                   98 |         2.69 |         164 |         96202 |
-| prior_close_to_close | mover_cohort      | f_mom_21d            |    0.0343 |      0.0333 |              102 |     164 |     3.43 |     96202 |        0.0249 |          0.0204 |                   98 |         2.69 |         164 |         96202 |
-| prior_close_to_close | mover_cohort      | f_mom_5d             |    0.0244 |      0.0245 |              104 |     164 |     2.79 |     96298 |        0.0103 |          0.0068 |                   89 |         1.27 |         164 |         96298 |
-| open_to_close        | eligible_universe | f_preopen_imbalance  |    0.0237 |      0.0175 |               56 |      86 |     3.16 |     74377 |      nan      |        nan      |                  nan |       nan    |         nan |           nan |
-| prior_close_to_close | mover_cohort      | f_adx                |    0.021  |      0.0163 |               69 |     108 |     3.37 |     60854 |        0.0153 |          0.0123 |                   67 |         2.55 |         108 |         60854 |
-| prior_close_to_close | mover_cohort      | f_rollover_pct       |    0.0182 |      0.0112 |               52 |      98 |     1.59 |     13596 |        0.0151 |          0.0182 |                   54 |         1.32 |          98 |         13596 |
-| prior_close_to_close | mover_cohort      | f_vol_ratio          |    0.0174 |      0.0204 |               68 |     108 |     2.52 |     60858 |        0.0055 |          0.0103 |                   60 |         0.68 |         108 |         60858 |
-| prior_close_to_close | eligible_universe | f_so_pcr             |    0.0157 |      0.0205 |               55 |      94 |     1.35 |     17208 |        0.0291 |          0.0278 |                   58 |         2.6  |          94 |         17208 |
-| prior_close_to_close | eligible_universe | f_adx                |    0.0121 |      0.0104 |               64 |     108 |     2.62 |    137717 |        0.0048 |          0.0024 |                   57 |         1.1  |         108 |        137717 |
-| prior_close_to_close | eligible_universe | f_delivery_pct       |    0.0107 |      0.0044 |               84 |     164 |     1.48 |    240797 |        0.0104 |          0.0025 |                   82 |         1.58 |         164 |        240797 |
-| prior_close_to_close | eligible_universe | f_rollover_pct       |    0.0095 |      0.0081 |               51 |      98 |     1.09 |     20607 |        0.0112 |          0.0081 |                   55 |         1.23 |          98 |         20607 |
-| prior_close_to_close | mover_cohort      | f_news_sent          |    0.009  |      0.0071 |               65 |     123 |     1.1  |     36641 |        0.003  |          0.0045 |                   62 |         0.38 |         123 |         36641 |
-| prior_close_to_close | eligible_universe | f_news_sent          |    0.0078 |      0.0053 |               72 |     138 |     1.39 |     73336 |        0.0046 |          0.005  |                   71 |         0.76 |         138 |         73336 |
-| prior_close_to_close | eligible_universe | f_mf_holding_pct     |    0.006  |      0.0007 |               18 |      35 |     0.42 |     38148 |        0.0288 |          0.0321 |                   20 |         2.07 |          35 |         38148 |
-| prior_close_to_close | eligible_universe | f_mf_holding_change  |    0.0036 |      0.0076 |               22 |      35 |     0.54 |     37349 |        0.0173 |          0.0205 |                   25 |         2.53 |          35 |         37349 |
-| prior_close_to_close | eligible_universe | f_vol_ratio          |    0.0011 |      0.004  |               57 |     108 |     0.23 |    137731 |       -0.0134 |         -0.0075 |                   46 |        -2.79 |         108 |        137731 |
-| prior_close_to_close | mover_cohort      | f_mf_holding_change  |   -0.0007 |     -0.0066 |               17 |      35 |    -0.07 |     20404 |        0.018  |          0.0205 |                   22 |         1.64 |          35 |         20404 |
-| prior_close_to_close | mover_cohort      | f_earnings_yield     |   -0.0041 |      0.0004 |               49 |      97 |    -0.43 |     54563 |       -0.0102 |         -0.0183 |                   42 |        -1.12 |          97 |         54563 |
-| prior_close_to_close | mover_cohort      | f_delivery_pct       |   -0.0048 |     -0.0086 |               75 |     164 |    -0.55 |     96248 |       -0.0119 |         -0.0163 |                   72 |        -1.5  |         164 |         96248 |
+| prior_close_to_close | mover_cohort      | f_rs_vs_nifty        |    0.0326 |      0.0353 |              102 |     163 |     3.25 |     93438 |        0.0233 |          0.0195 |                   98 |         2.51 |         163 |         93438 |
+| prior_close_to_close | mover_cohort      | f_mom_21d            |    0.0326 |      0.0353 |              102 |     163 |     3.25 |     93438 |        0.0233 |          0.0195 |                   98 |         2.51 |         163 |         93438 |
+| prior_close_to_close | mover_cohort      | f_rsi                |    0.0312 |      0.0445 |               72 |     112 |     2.88 |     60728 |        0.0226 |          0.0311 |                   67 |         2.19 |         112 |         60728 |
+| prior_close_to_close | mover_cohort      | f_so_pcr             |    0.0299 |      0.0442 |               51 |      90 |     1.92 |     12359 |        0.0434 |          0.0444 |                   55 |         2.92 |          90 |         12359 |
+| open_to_close        | eligible_universe | f_preopen_imbalance  |    0.0275 |      0.0195 |               59 |      90 |     3.5  |     79300 |      nan      |        nan      |                  nan |       nan    |         nan |           nan |
+| prior_close_to_close | mover_cohort      | f_mom_5d             |    0.0252 |      0.0249 |              101 |     163 |     2.77 |     93530 |        0.0107 |          0.0058 |                   87 |         1.29 |         163 |         93530 |
+| prior_close_to_close | mover_cohort      | f_adx                |    0.0162 |      0.0182 |               70 |     112 |     2.3  |     60728 |        0.0142 |          0.0156 |                   68 |         2.01 |         112 |         60728 |
+| prior_close_to_close | eligible_universe | f_so_pcr             |    0.0161 |      0.018  |               55 |      98 |     1.33 |     16806 |        0.0239 |          0.0255 |                   57 |         2.01 |          98 |         16806 |
+| prior_close_to_close | mover_cohort      | f_rollover_pct       |    0.0155 |      0.0104 |               49 |      93 |     1.31 |     13943 |        0.0111 |          0.017  |                   50 |         0.94 |          93 |         13943 |
+| prior_close_to_close | eligible_universe | f_rollover_pct       |    0.0148 |      0.0135 |               55 |     102 |     1.67 |     20070 |        0.0156 |          0.0088 |                   59 |         1.7  |         102 |         20070 |
+| prior_close_to_close | mover_cohort      | f_vol_ratio          |    0.0145 |      0.0152 |               66 |     112 |     1.8  |     60732 |        0.0013 |          0.0047 |                   59 |         0.14 |         112 |         60732 |
+| prior_close_to_close | eligible_universe | f_adx                |    0.0092 |      0.0095 |               66 |     112 |     1.89 |    132634 |        0.0037 |          0.0027 |                   60 |         0.8  |         112 |        132634 |
+| prior_close_to_close | eligible_universe | f_delivery_pct       |    0.0088 |      0.0024 |               82 |     163 |     1.25 |    228607 |        0.0092 |          0      |                   81 |         1.4  |         163 |        228607 |
+| prior_close_to_close | mover_cohort      | f_news_sent          |    0.0087 |      0.0047 |               60 |     118 |     1.08 |     37311 |        0.006  |          0.0128 |                   61 |         0.78 |         118 |         37311 |
+| prior_close_to_close | eligible_universe | f_news_sent          |    0.0077 |      0.0051 |               74 |     142 |     1.23 |     73246 |        0.0057 |          0.0055 |                   73 |         0.87 |         142 |         73246 |
+| prior_close_to_close | eligible_universe | f_mf_holding_pct     |    0.0062 |      0.0007 |               20 |      39 |     0.42 |     42385 |        0.0268 |          0.0321 |                   22 |         1.93 |          39 |         42385 |
+| prior_close_to_close | eligible_universe | f_mf_holding_change  |    0.0043 |      0.0076 |               24 |      39 |     0.69 |     41530 |        0.0172 |          0.0205 |                   27 |         2.67 |          39 |         41530 |
+| prior_close_to_close | mover_cohort      | f_mf_holding_change  |   -0.0007 |     -0.0072 |               18 |      39 |    -0.08 |     22840 |        0.0167 |          0.0205 |                   24 |         1.67 |          39 |         22840 |
+| prior_close_to_close | eligible_universe | f_vol_ratio          |   -0.0009 |     -0.0011 |               55 |     112 |    -0.19 |    132648 |       -0.0157 |         -0.0114 |                   45 |        -3.14 |         112 |        132648 |
 | prior_close_to_close | eligible_universe | f_block_value_cr_30d |   -0.0057 |      0.0095 |                3 |       6 |    -0.06 |       187 |        0.0203 |          0.0607 |                    4 |         0.23 |           6 |           187 |
-| prior_close_to_close | eligible_universe | f_news_count         |   -0.0064 |     -0.0095 |               65 |     138 |    -0.74 |     73336 |        0.0124 |          0.0198 |                   79 |         1.46 |         138 |         73336 |
-| prior_close_to_close | eligible_universe | f_earnings_yield     |   -0.009  |     -0.0134 |               41 |      97 |    -1.37 |    121913 |       -0.0132 |         -0.0176 |                   40 |        -2.03 |          97 |        121913 |
-| prior_close_to_close | eligible_universe | f_rsi                |   -0.0115 |     -0.0106 |               51 |     108 |    -1.52 |    137717 |       -0.0147 |         -0.0098 |                   45 |        -1.98 |         108 |        137717 |
-| prior_close_to_close | eligible_universe | f_mom_21d            |   -0.0169 |     -0.0155 |               72 |     164 |    -1.97 |    240638 |       -0.0188 |         -0.0166 |                   66 |        -2.36 |         164 |        240638 |
-| prior_close_to_close | eligible_universe | f_rs_vs_nifty        |   -0.0169 |     -0.0155 |               72 |     164 |    -1.97 |    240638 |       -0.0188 |         -0.0166 |                   66 |        -2.36 |         164 |        240638 |
-| prior_close_to_close | mover_cohort      | f_mf_holding_pct     |   -0.0235 |     -0.0317 |               10 |      35 |    -1.36 |     20653 |        0.0113 |          0.012  |                   20 |         0.6  |          35 |         20653 |
-| prior_close_to_close | eligible_universe | f_mom_5d             |   -0.0267 |     -0.0209 |               57 |     164 |    -3.78 |    240875 |       -0.0265 |         -0.0248 |                   52 |        -4.01 |         164 |        240875 |
-| prior_close_to_close | mover_cohort      | f_news_count         |   -0.0296 |     -0.027  |               54 |     123 |    -2.45 |     36641 |        0.0028 |          0.0118 |                   67 |         0.23 |         123 |         36641 |
-| open_to_close        | eligible_universe | f_preopen_gap_pct    |   -0.1077 |     -0.1225 |               12 |      87 |   -10    |     74700 |      nan      |        nan      |                  nan |       nan    |         nan |           nan |
-| open_to_close        | mover_cohort      | f_preopen_gap_pct    |   -0.1267 |     -0.1554 |               16 |      87 |    -7.88 |     38359 |      nan      |        nan      |                  nan |       nan    |         nan |           nan |
+| prior_close_to_close | eligible_universe | f_news_count         |   -0.0074 |     -0.012  |               66 |     142 |    -0.87 |     73246 |        0.0105 |          0.0179 |                   80 |         1.21 |         142 |         73246 |
+| prior_close_to_close | mover_cohort      | f_earnings_yield     |   -0.0087 |     -0.006  |               44 |      92 |    -0.91 |     54408 |       -0.0159 |         -0.0197 |                   38 |        -1.73 |          92 |         54408 |
+| prior_close_to_close | mover_cohort      | f_delivery_pct       |   -0.0101 |     -0.0194 |               71 |     163 |    -1.13 |     93481 |       -0.0165 |         -0.02   |                   69 |        -1.99 |         163 |         93481 |
+| prior_close_to_close | eligible_universe | f_earnings_yield     |   -0.0101 |     -0.0157 |               38 |      92 |    -1.48 |    116983 |       -0.0151 |         -0.0176 |                   37 |        -2.29 |          92 |        116983 |
+| prior_close_to_close | eligible_universe | f_rsi                |   -0.0136 |     -0.0106 |               53 |     112 |    -1.7  |    132634 |       -0.0164 |         -0.0154 |                   47 |        -2.13 |         112 |        132634 |
+| prior_close_to_close | eligible_universe | f_mom_21d            |   -0.0182 |     -0.0198 |               72 |     163 |    -2.19 |    228456 |       -0.0208 |         -0.0171 |                   65 |        -2.68 |         163 |        228456 |
+| prior_close_to_close | eligible_universe | f_rs_vs_nifty        |   -0.0182 |     -0.0198 |               72 |     163 |    -2.19 |    228456 |       -0.0208 |         -0.0171 |                   65 |        -2.68 |         163 |        228456 |
+| prior_close_to_close | mover_cohort      | f_mf_holding_pct     |   -0.0245 |     -0.0317 |               12 |      39 |    -1.43 |     23106 |        0.0072 |          0.012  |                   22 |         0.4  |          39 |         23106 |
+| prior_close_to_close | eligible_universe | f_mom_5d             |   -0.0262 |     -0.0175 |               58 |     163 |    -3.63 |    228683 |       -0.0263 |         -0.0235 |                   53 |        -3.96 |         163 |        228683 |
+| prior_close_to_close | mover_cohort      | f_news_count         |   -0.0323 |     -0.0325 |               48 |     118 |    -2.63 |     37311 |       -0.0031 |          0.009  |                   62 |        -0.25 |         118 |         37311 |
+| open_to_close        | eligible_universe | f_preopen_gap_pct    |   -0.1107 |     -0.1225 |               12 |      91 |   -10.94 |     79628 |      nan      |        nan      |                  nan |       nan    |         nan |           nan |
+| open_to_close        | mover_cohort      | f_preopen_gap_pct    |   -0.1386 |     -0.1661 |               12 |      85 |    -9.67 |     40999 |      nan      |        nan      |                  nan |       nan    |         nan |           nan |
 
 ## Cohort lift consistency across dates
 
 | class                  | factor              |   median_lift |   mean_lift |   lift_gt_1_dates |   dates |   avg_members |
 |:-----------------------|:--------------------|--------------:|------------:|------------------:|--------:|--------------:|
-| calc_volume_shocker    | f_vol_ratio         |         4.447 |       5.1   |               108 |     108 |          81.3 |
-| calc_intraday_breakout | f_mom_5d            |        13.5   |      14.969 |               107 |     107 |          66.7 |
-| mojo_gainers           | f_news_count        |         2.931 |       3.249 |                58 |      58 |         194   |
-| mojo_losers            | f_news_count        |         2.809 |       2.877 |                58 |      58 |         222.4 |
+| calc_volume_shocker    | f_vol_ratio         |         4.4   |       4.922 |               109 |     109 |          76.9 |
+| calc_intraday_breakout | f_mom_5d            |        13.5   |      14.99  |               103 |     103 |          67.3 |
+| mojo_gainers           | f_news_count        |         2.888 |       3.193 |                62 |      62 |         193.8 |
+| mojo_losers            | f_news_count        |         2.779 |       2.841 |                62 |      62 |         223   |
 | mc_price_shockers      | f_mom_21d           |        15     |      18.523 |                37 |      37 |          31.1 |
 | mc_price_shockers      | f_rs_vs_nifty       |        15     |      18.523 |                37 |      37 |          31.1 |
-| mojo_losers            | f_mf_holding_pct    |         6.482 |       8.493 |                30 |      30 |         236.8 |
-| mojo_losers            | f_mf_holding_change |         1.361 |       1.347 |                30 |      30 |         236.8 |
+| mojo_losers            | f_mf_holding_pct    |         6.325 |       8.07  |                34 |      34 |         236.1 |
+| mojo_losers            | f_mf_holding_change |         1.369 |       1.355 |                34 |      34 |         236.1 |
 | mc_price_shockers      | f_rsi               |        26     |      20.846 |                29 |      29 |          30.9 |
-| nteod_loss5            | f_vol_ratio         |         6.024 |       7.71  |                18 |      18 |          46.2 |
+| nteod_loss5            | f_vol_ratio         |         6.524 |       7.738 |                20 |      20 |          43.6 |
 | nteod_high_delivery    | f_mf_holding_pct    |         5.027 |       5.274 |                 4 |       4 |          16   |
 | nteod_high_delivery    | f_vol_ratio         |         8.166 |       8.166 |                 2 |       2 |          20.5 |
 | nteod_high_delivery    | f_delivery_pct      |         6.016 |       6.016 |                 1 |       1 |          31   |
 | nteod_high_delivery    | f_rollover_pct      |         2.75  |       2.75  |                 1 |       1 |          31   |
-| calc_volume_shocker    | f_mom_5d            |         3     |       3.143 |               162 |     164 |          75.9 |
-| calc_intraday_breakout | f_rsi               |        19     |      21.836 |                58 |      59 |          50.4 |
-| calc_intraday_breakout | f_mom_21d           |        11     |      14.71  |                92 |      94 |          67   |
-| calc_intraday_breakout | f_rs_vs_nifty       |        11     |      14.71  |                92 |      94 |          67   |
-| calc_intraday_breakout | f_vol_ratio         |         3.414 |       4.705 |                92 |      94 |          48.3 |
-| mc_price_shockers      | f_mom_5d            |         7.833 |       9.936 |                37 |      38 |          30.2 |
-| nteod_gain5            | f_rsi               |         4.005 |       5.97  |                37 |      38 |          35.5 |
-| nteod_gain5            | f_mom_21d           |         4     |       5.738 |                36 |      37 |          35.2 |
-| nteod_gain5            | f_rs_vs_nifty       |         4     |       5.738 |                36 |      37 |          35.2 |
-| mojo_gainers           | f_mf_holding_pct    |         7.173 |      10.512 |                29 |      30 |         178.7 |
-| mojo_gainers           | f_mf_holding_change |         1.463 |       1.453 |                29 |      30 |         178.7 |
-| mojo_gainers           | f_vol_ratio         |         1.786 |       2.05  |                56 |      58 |         194   |
-| mojo_gainers           | f_news_sent         |         1.56  |       1.647 |                56 |      58 |         194   |
-| calc_volume_shocker    | f_mom_21d           |         2.236 |       2.379 |               158 |     164 |          75.9 |
-| calc_volume_shocker    | f_rs_vs_nifty       |         2.236 |       2.379 |               158 |     164 |          75.9 |
-| mojo_losers            | f_vol_ratio         |         1.772 |       2.009 |                55 |      58 |         222.4 |
+| calc_volume_shocker    | f_mom_5d            |         2.883 |       3.031 |               156 |     158 |          74.5 |
+| calc_intraday_breakout | f_rsi               |        20.056 |      22.478 |                52 |      53 |          51.1 |
+| calc_intraday_breakout | f_mom_21d           |        11.5   |      15.31  |                89 |      91 |          68   |
+| calc_intraday_breakout | f_rs_vs_nifty       |        11.5   |      15.31  |                89 |      91 |          68   |
+| calc_intraday_breakout | f_vol_ratio         |         3.441 |       4.523 |                88 |      90 |          48   |
+| mc_price_shockers      | f_mom_5d            |         7.667 |       9.697 |                40 |      41 |          29.6 |
+| nteod_gain5            | f_rsi               |         4.206 |       6.422 |                39 |      40 |          35.1 |
+| nteod_gain5            | f_mom_21d           |         4     |       5.746 |                38 |      39 |          34.6 |
+| nteod_gain5            | f_rs_vs_nifty       |         4     |       5.746 |                38 |      39 |          34.6 |
+| mojo_gainers           | f_mf_holding_pct    |         6.947 |      10.094 |                33 |      34 |         180.1 |
+| mojo_gainers           | f_mf_holding_change |         1.445 |       1.43  |                33 |      34 |         180.1 |
+| calc_volume_shocker    | f_mom_21d           |         2.217 |       2.402 |               154 |     159 |          74.1 |
+| calc_volume_shocker    | f_rs_vs_nifty       |         2.217 |       2.402 |               154 |     159 |          74.1 |
+| mojo_gainers           | f_vol_ratio         |         1.835 |       2.078 |                60 |      62 |         193.8 |
+| mojo_gainers           | f_news_sent         |         1.546 |       1.618 |                60 |      62 |         193.8 |
+| mojo_losers            | f_vol_ratio         |         1.795 |       2.07  |                59 |      62 |         223   |
 
 ## Engine top-N hit-rate summary
 
 | engine          |   dates |   top_n |   hits_found |   movers |   mean_hit_rate_pct |   max_hit_rate_pct |
 |:----------------|--------:|--------:|-------------:|---------:|--------------------:|-------------------:|
-| confluence_rank |      61 |      20 |          706 |    47519 |                1.48 |               2.12 |
-| intraday_rank   |      89 |      20 |          610 |    59902 |                1.02 |               2.5  |
-| technical_rank  |      95 |      20 |          492 |    62481 |                0.83 |               2.21 |
+| confluence_rank |      60 |      20 |          732 |    47647 |                1.54 |               2.14 |
+| intraday_rank   |      93 |      20 |          634 |    59791 |                1.03 |               2.5  |
+| technical_rank  |      99 |      20 |          497 |    62370 |                0.88 |               4.84 |
 
 ## Canonical pre-open call accuracy — aggregate
 
 |   dates |   movers |   matched |   opposite |   not_flagged |   matched_all_pct |   opposite_all_pct |   not_flagged_pct |   directional_precision_pct |
 |--------:|---------:|----------:|-----------:|--------------:|------------------:|-------------------:|------------------:|----------------------------:|
-|      68 |    50754 |      7957 |       7140 |         35657 |             15.68 |              14.07 |             70.25 |                       52.71 |
+|      72 |    53752 |      8565 |       7840 |         37347 |             15.93 |              14.59 |             69.48 |                       52.21 |
 
-Historical recommendation snapshots were unavailable for **98** of 166 event dates; those dates are excluded from accuracy rather than being misreported as all Hold/not-flagged.
+Historical recommendation snapshots were unavailable for **93** of 165 event dates; those dates are excluded from accuracy rather than being misreported as all Hold/not-flagged.
 
 ## Canonical pre-open call accuracy — by date
 
@@ -184,12 +184,16 @@ Historical recommendation snapshots were unavailable for **98** of 166 event dat
 | 2026-11-18   |       199 |        131 |           482 |        812 |          472 |            10 |              0 |               2382 | 2026-11-17T17:00:02.231415+00:00 |         24.51 |          16.13 |             59.36 |
 | 2026-11-19   |       167 |        129 |           433 |        729 |          418 |            11 |              4 |               2382 | 2026-11-18T17:00:02.910204+00:00 |         22.91 |          17.7  |             59.4  |
 | 2026-11-20   |       224 |        121 |           454 |        799 |          447 |             6 |              1 |               2383 | 2026-11-19T17:00:02.512304+00:00 |         28.04 |          15.14 |             56.82 |
+| 2026-11-23   |       159 |        145 |           429 |        733 |          425 |             0 |              4 |               2507 | 2026-11-20T17:00:05.817430+00:00 |         21.69 |          19.78 |             58.53 |
+| 2026-11-25   |       178 |        137 |           397 |        712 |          396 |             0 |              1 |               2519 | 2026-11-24T02:00:01.981037+00:00 |         25    |          19.24 |             55.76 |
+| 2026-11-26   |       148 |        193 |           416 |        757 |          414 |             0 |              2 |               2520 | 2026-11-25T17:04:02.397440+00:00 |         19.55 |          25.5  |             54.95 |
+| 2026-11-27   |       123 |        225 |           448 |        796 |          446 |             0 |              2 |               2514 | 2026-11-26T17:09:02.660982+00:00 |         15.45 |          28.27 |             56.28 |
 
 Percentages are reported per date and include all three buckets: matched, opposite, and not flagged. Hold/missing calls are not flagged; only an actionable call in the wrong realized direction is opposite. Directional precision excludes Hold/missing but is shown beside total coverage so it cannot be presented as whole-universe accuracy.
 
 ## Pre-open call confusion — every call vs the whole universe, by date
 
-Long precision beat its null (`universe_up_rate`) on **48** of 68 dates with a long call; short precision beat `universe_down_rate` on **45** of 68 dates with a short call. Open-to-close (the leg a pre-open call can trade; the `*_o2c` columns sit beside each close-to-close figure): long beat `universe_up_rate_o2c` on **49**, short beat `universe_down_rate_o2c` on **48**. Snapshots were unavailable for 98 of 166 event dates (excluded).
+Long precision beat its null (`universe_up_rate`) on **50** of 72 dates with a long call; short precision beat `universe_down_rate` on **47** of 72 dates with a short call. Open-to-close (the leg a pre-open call can trade; the `*_o2c` columns sit beside each close-to-close figure): long beat `universe_up_rate_o2c` on **51**, short beat `universe_down_rate_o2c` on **50**. Snapshots were unavailable for 93 of 165 event dates (excluded).
 
 | event_date   |   long_calls |   long_hits |   long_hits_o2c |   long_precision |   long_precision_o2c |   universe_up_rate |   universe_up_rate_o2c |   short_calls |   short_hits |   short_hits_o2c |   short_precision |   short_precision_o2c |   universe_down_rate |   universe_down_rate_o2c |   movers |   movers_called_right |   movers_called_wrong |   movers_rated_hold |   movers_no_row |   movers_flat |   snapshot_symbols |   graded_symbols |   graded_symbols_o2c |   universe_symbols |   universe_symbols_o2c | snapshot_asof                    |
 |:-------------|-------------:|------------:|----------------:|-----------------:|---------------------:|-------------------:|-----------------------:|--------------:|-------------:|-----------------:|------------------:|----------------------:|---------------------:|-------------------------:|---------:|----------------------:|----------------------:|--------------------:|----------------:|--------------:|-------------------:|-----------------:|---------------------:|-------------------:|-----------------------:|:---------------------------------|
@@ -249,7 +253,7 @@ Long precision beat its null (`universe_up_rate`) on **48** of 68 dates with a l
 | 2026-10-30   |           53 |          15 |              13 |           0.283  |               0.2453 |             0.1718 |                 0.1765 |           377 |          330 |              327 |            0.8753 |                0.8674 |               0.8262 |                   0.8202 |      919 |                   215 |                    57 |                 632 |              14 |             1 |               2368 |             1486 |                 1486 |               1513 |                   1513 | 2026-10-29T17:00:11.750507+00:00 |
 | 2026-11-02   |           60 |          46 |              41 |           0.7667 |               0.6833 |             0.7707 |                 0.733  |           398 |           71 |               81 |            0.1784 |                0.2035 |               0.2267 |                   0.2611 |      841 |                    75 |                   197 |                 558 |               9 |             2 |               2370 |             1486 |                 1486 |               1513 |                   1513 | 2026-10-30T17:00:02.715384+00:00 |
 | 2026-11-03   |           70 |          48 |              44 |           0.6857 |               0.6286 |             0.5784 |                 0.454  |           370 |          163 |              214 |            0.4405 |                0.5784 |               0.4189 |                   0.5407 |      786 |                   102 |                   125 |                 547 |              10 |             2 |               2367 |             1484 |                 1484 |               1511 |                   1511 | 2026-11-02T17:00:02.026232+00:00 |
-| 2026-11-04   |           72 |          60 |              62 |           0.8333 |               0.8611 |             0.8195 |                 0.8016 |           360 |           53 |               51 |            0.1472 |                0.1417 |               0.1805 |                   0.1977 |      756 |                    77 |                   137 |                 532 |              10 |             0 |               2365 |             1478 |                 1478 |               1507 |                   1507 | 2026-11-03T17:00:01.891820+00:00 |
+| 2026-11-04   |           72 |          60 |              62 |           0.8333 |               0.8611 |             0.8202 |                 0.8016 |           360 |           53 |               51 |            0.1472 |                0.1417 |               0.1798 |                   0.1977 |      756 |                    77 |                   137 |                 532 |              10 |             0 |               2365 |             1478 |                 1478 |               1507 |                   1507 | 2026-11-03T17:00:01.891820+00:00 |
 | 2026-11-05   |           77 |          54 |              40 |           0.7013 |               0.5195 |             0.6843 |                 0.4062 |           377 |           99 |              217 |            0.2626 |                0.5756 |               0.3124 |                   0.5852 |     1048 |                   109 |                   203 |                 715 |              16 |             5 |               2365 |             1485 |                 1485 |               1514 |                   1514 | 2026-11-04T17:00:02.423765+00:00 |
 | 2026-11-06   |           69 |          33 |              44 |           0.4783 |               0.6377 |             0.3258 |                 0.4164 |           331 |          226 |              203 |            0.6828 |                0.6133 |               0.6709 |                   0.579  |      921 |                   184 |                    72 |                 650 |              11 |             4 |               2378 |             1486 |                 1486 |               1513 |                   1513 | 2026-11-06T02:35:00.427090+00:00 |
 | 2026-11-09   |          167 |         114 |              86 |           0.6826 |               0.515  |             0.6623 |                 0.3642 |           398 |          126 |              254 |            0.3166 |                0.6382 |               0.3344 |                   0.6318 |     1107 |                   175 |                   235 |                 680 |              14 |             3 |               2377 |             1484 |                 1484 |               1510 |                   1510 | 2026-11-06T17:00:01.792311+00:00 |
@@ -261,6 +265,10 @@ Long precision beat its null (`universe_up_rate`) on **48** of 68 dates with a l
 | 2026-11-18   |          230 |          66 |              75 |           0.287  |               0.3261 |             0.2597 |                 0.2768 |           399 |          317 |              317 |            0.7945 |                0.7945 |               0.739  |                   0.7219 |      812 |                   199 |                   131 |                 472 |              10 |             0 |               2382 |             1500 |                 1500 |               1521 |                   1521 | 2026-11-17T17:00:02.231415+00:00 |
 | 2026-11-19   |          236 |         155 |             158 |           0.6568 |               0.6695 |             0.5885 |                 0.5938 |           393 |          164 |              161 |            0.4173 |                0.4097 |               0.4062 |                   0.4009 |      729 |                   167 |                   129 |                 418 |              11 |             4 |               2382 |             1498 |                 1498 |               1519 |                   1519 | 2026-11-18T17:00:02.910204+00:00 |
 | 2026-11-20   |          254 |         116 |             149 |           0.4567 |               0.5866 |             0.3441 |                 0.4531 |           391 |          288 |              243 |            0.7366 |                0.6215 |               0.6546 |                   0.5429 |      799 |                   224 |                   121 |                 447 |               6 |             1 |               2383 |             1493 |                 1493 |               1514 |                   1514 | 2026-11-19T17:00:02.512304+00:00 |
+| 2026-11-23   |          255 |          77 |              63 |           0.302  |               0.2471 |             0.2546 |                 0.2124 |           376 |          295 |              308 |            0.7846 |                0.8191 |               0.7421 |                   0.7856 |      733 |                   159 |                   145 |                 425 |               0 |             4 |               2507 |             1514 |                 1514 |               1516 |                   1516 | 2026-11-20T17:00:05.817430+00:00 |
+| 2026-11-25   |          233 |         126 |              93 |           0.5408 |               0.3991 |             0.42   |                 0.3404 |           402 |          254 |              278 |            0.6318 |                0.6915 |               0.5773 |                   0.6569 |      712 |                   178 |                   137 |                 396 |               0 |             1 |               2519 |             1507 |                 1507 |               1507 |                   1507 | 2026-11-24T02:00:01.981037+00:00 |
+| 2026-11-26   |          258 |         120 |             113 |           0.4651 |               0.438  |             0.5203 |                 0.497  |           406 |          189 |              202 |            0.4655 |                0.4975 |               0.475  |                   0.5017 |      757 |                   148 |                   193 |                 414 |               0 |             2 |               2520 |             1503 |                 1503 |               1503 |                   1503 | 2026-11-25T17:04:02.397440+00:00 |
+| 2026-11-27   |          252 |         130 |             123 |           0.5159 |               0.4881 |             0.6218 |                 0.5852 |           397 |          122 |              135 |            0.3073 |                0.3401 |               0.3762 |                   0.4108 |      796 |                   123 |                   225 |                 446 |               0 |             2 |               2514 |             1502 |                 1502 |               1502 |                   1502 | 2026-11-26T17:09:02.660982+00:00 |
 
 Type I (a call that did not move its way) and Type II (a mover we missed) from the same snapshot. Each precision sits beside the share of the graded universe that moved that way on that date; a precision at or below its null is no evidence of skill. Flat returns stay in both denominators. `graded_symbols` = snapshot names with a realised return in the eligible universe.
 

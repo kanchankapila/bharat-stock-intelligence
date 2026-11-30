@@ -122,6 +122,7 @@ test('screener performance keeps missing movement blank, uses live 1D, and prese
     tableData: [
       ['JG Chemicals Ltd.', 'JGCHEM', 2106579, 412.5, '1.2', '', '-2.1', '3.25', '5.4'],
       ['Second Ltd.', 'NEWSYM', 100, 10, '0.85', '', '1.1', '1.4', '4.2'],
+      ['Third Ltd.', 'BLANKSYM', 101, 20, '', '', '', '', ''],
     ] } };
   loadLiveQuotesMock.mockResolvedValue({
     quotes: new Map([['JGCHEM', { symbol: 'JGCHEM', price: 415, changePct: 1.7 }]]),
@@ -133,6 +134,7 @@ test('screener performance keeps missing movement blank, uses live 1D, and prese
     expect(res.data.map(s => [s.ltp, s.changePercent, s.return_1d, s.return_1w, s.return_5d, s.return_1m])).toEqual([
       [415, 1.7, 1.2, -2.1, 3.25, 5.4],
       [10, 0.85, 0.85, 1.1, 1.4, 4.2],
+      [20, null, null, undefined, null, undefined],
     ]);
   } finally {
     fetchSpy.mockRestore();

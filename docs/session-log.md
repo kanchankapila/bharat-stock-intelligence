@@ -12644,3 +12644,7 @@ On the user's instruction, deleted the 147 `stock_ohlcv` rows dated 2026-11-08 (
 `as_of.filter_stock_ohlcv_records` now drops `PARTIAL_SESSIONS` so the backfills cannot write them back (test in `test_post_exit_gap_fill.py`).
 Read on 11-27 after the delete: 20-day breakout features missing for 277-329 of 3,223 names (3,082 before), `above_sma200` mean 0.242 (0.0003 before), tier-1 turnover for 2,905 names (141 before).
 Not touched: 147 `feature_store` rows dated 11-08 and derived rows 11-09..11-27. AF-20261129-02 stays open until tonight's rescore is read.
+
+## 2026-11-30 - Weekend plan 5/5, market-hours checks (Claude)
+
+Closed AF-20261127-06, AF-20261120-02 and AF-20261119-24 on live reads (11:22-11:32 IST). F&O live canaries 3 passed; schema drift clean. Added a blank-cell row to `trendlyneScreenerStockIdGuard.test.ts` (it could not catch the bug before). Test DB preflight lists a leftover `pytest_ff1621087dd1` schema in `bharat_pgtest`; not cleared. Not committed.

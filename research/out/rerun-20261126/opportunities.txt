@@ -1,0 +1,41 @@
+
+===== PART C: H1-H6 on point-in-time F&O, ADT>=10cr (judgement after results) =====
+futures sessions 101; median pit F&O names/day 208
+H1 early_hours emitted: days 51, median emitted 8
+  excess vs universe -0.019% t -0.31 | halves -0.005 / -0.032 | long net30 -0.354% t -3.00
+  ORDERING FAIL | WINNING FAIL
+H2: days 66, median names 208
+  IC -0.0050 t -0.48 | halves -0.0178 / +0.0079 | positive days 42%
+  book side=bot: gross +0.071% excess vs mean +0.041% (t +1.21) | long-only net -0.229% (t -2.81)
+  long-short gross +0.086% net60 -0.514% (t -9.48) net80 -0.714% | universe mean +0.031%
+  ORDERING FAIL | WINNING FAIL
+H3: days 66, median names 208
+  IC -0.0356 t -3.20 | halves -0.0281 / -0.0432 | positive days 36%
+  book side=bot: gross +0.089% excess vs mean +0.058% (t +1.43) | long-only net -0.211% (t -2.38)
+  long-short gross +0.164% net60 -0.436% (t -6.51) net80 -0.636% | universe mean +0.031%
+  ORDERING PASS | WINNING FAIL
+H4: days 101, median names 207
+  IC +0.0069 t +0.61 | halves -0.0108 / +0.0243 | positive days 55%
+  book side=top: gross +0.118% excess vs mean +0.087% (t +2.19) | long-only net -0.182% (t -2.77)
+  long-short gross +0.070% net60 -0.530% (t -8.91) net80 -0.730% | universe mean +0.031%
+  ORDERING FAIL | WINNING FAIL
+H5: days 101, median names 207
+  IC -0.0916 t -4.07 | halves -0.2316 / +0.0457 | positive days 44%
+  book side=bot: gross -0.024% excess vs mean +0.022% (t +0.62) | long-only net -0.324% (t -5.63)
+  long-short gross +0.049% net60 -0.551% (t -8.48) net80 -0.751% | universe mean -0.046%
+  ORDERING FAIL | WINNING FAIL
+H6 orb5minLow: days 32, median members 6
+  excess vs universe +0.092% t +0.98 | halves +0.101 / +0.084 | long net30 -0.386% t -4.06
+  low-minus-high days 19 gross -0.039% net60 -0.639% t -3.38
+  ORDERING FAIL | WINNING FAIL
+
+===== PART B =====
+O1 extreme gap fade (point-in-time F&O, ADT>=10cr; entry 09:30 open, exit 15:00 close)
+  long gap<=-2%: days 42, trades 160, net30 -0.432% t -1.53 halves -0.417/-0.447 | gross -0.132% | net50 -0.632% | FAIL
+  short gap>=+2%: days 37, trades 153, net30 -0.297% t -1.14 halves -0.172/-0.415 | gross +0.003% | net50 -0.497% | FAIL
+  long gap<=-3%: days 28, trades 56, net30 -0.731% t -1.38 halves -0.382/-1.080 | gross -0.431% | net50 -0.931% | (reported, not judged)
+  short gap>=+3%: days 21, trades 37, net30 -0.251% t -0.58 halves -0.325/-0.185 | gross +0.049% | net50 -0.451% | (reported, not judged)
+O2 gap-up delay for Buy/Strong Buy entries (ADT>=10cr; open -> 15:00 close)
+  sessions with Buy names and pre-open 62; graded days 51; gap-up names 470, other 5495
+  D (gap-up minus other, same day) +0.325% t +1.37 halves +0.516/+0.142 | FAIL
+  raw saving of gap-up names +0.456% (t +1.72) | always-delay saving, all Buy names +0.193% (t +1.48)

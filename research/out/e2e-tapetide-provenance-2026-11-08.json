@@ -1,0 +1,572 @@
+{
+  "selected": [
+    {
+      "symbol": "CLEANMAX",
+      "pct": 23.354876615746182,
+      "turnover_cr": 111.80039052000001
+    },
+    {
+      "symbol": "SUPRIYA",
+      "pct": -19.736993886261395,
+      "turnover_cr": 136.8976063
+    },
+    {
+      "symbol": "IVALUE",
+      "pct": 16.336842105263152,
+      "turnover_cr": 157.267616976
+    },
+    {
+      "symbol": "EBGNG",
+      "pct": -15.434153400868302,
+      "turnover_cr": 192.62092668000003
+    },
+    {
+      "symbol": "RAMKY",
+      "pct": 14.619883040935672,
+      "turnover_cr": 161.9192064
+    },
+    {
+      "symbol": "TTML",
+      "pct": 12.567223322955009,
+      "turnover_cr": 736.110951609
+    },
+    {
+      "symbol": "AWHCL",
+      "pct": 12.405390437511524,
+      "turnover_cr": 5.7181799
+    },
+    {
+      "symbol": "NACLIND",
+      "pct": -12.208823309115422,
+      "turnover_cr": 42.070525208999996
+    },
+    {
+      "symbol": "KALAMANDIR",
+      "pct": 11.312499999999996,
+      "turnover_cr": 156.0599469
+    },
+    {
+      "symbol": "RICOAUTO",
+      "pct": -10.98160626479693,
+      "turnover_cr": 90.029989712
+    }
+  ],
+  "tradeable_universe": 499,
+  "regime": {
+    "regime": "BULL",
+    "prob": 0.9999999752615171
+  },
+  "unified_recommendations_computed_at": "2026-11-09",
+  "stages": [
+    {
+      "stage": "feature:win_probability (ml_ensemble)",
+      "kind": "engine",
+      "alive": true,
+      "universe": 2215,
+      "degraded": false,
+      "note": null,
+      "error": null,
+      "covered": [
+        "AWHCL",
+        "CLEANMAX",
+        "EBGNG",
+        "IVALUE",
+        "KALAMANDIR",
+        "NACLIND",
+        "RAMKY",
+        "RICOAUTO",
+        "SUPRIYA",
+        "TTML"
+      ],
+      "missing": []
+    },
+    {
+      "stage": "engine:ml_score",
+      "kind": "engine",
+      "alive": true,
+      "universe": 2170,
+      "degraded": false,
+      "note": null,
+      "error": null,
+      "covered": [
+        "AWHCL",
+        "CLEANMAX",
+        "EBGNG",
+        "IVALUE",
+        "KALAMANDIR",
+        "NACLIND",
+        "RAMKY",
+        "RICOAUTO",
+        "SUPRIYA",
+        "TTML"
+      ],
+      "missing": []
+    },
+    {
+      "stage": "engine:cs_score (cs_ranker)",
+      "kind": "engine",
+      "alive": true,
+      "disabled": true,
+      "universe": 0,
+      "note": "SKIPPED: producer retired; no longer blended by unified_ranker"
+    },
+    {
+      "stage": "engine:confluence",
+      "kind": "engine",
+      "alive": true,
+      "universe": 2372,
+      "degraded": false,
+      "note": null,
+      "error": null,
+      "covered": [
+        "AWHCL",
+        "CLEANMAX",
+        "EBGNG",
+        "IVALUE",
+        "KALAMANDIR",
+        "NACLIND",
+        "RAMKY",
+        "RICOAUTO",
+        "SUPRIYA",
+        "TTML"
+      ],
+      "missing": []
+    },
+    {
+      "stage": "engine:technical (signal_score)",
+      "kind": "engine",
+      "alive": true,
+      "universe": 2170,
+      "degraded": false,
+      "note": null,
+      "error": null,
+      "covered": [
+        "AWHCL",
+        "CLEANMAX",
+        "EBGNG",
+        "IVALUE",
+        "KALAMANDIR",
+        "NACLIND",
+        "RAMKY",
+        "RICOAUTO",
+        "SUPRIYA",
+        "TTML"
+      ],
+      "missing": []
+    },
+    {
+      "stage": "engine:dl (deep_learning_predictions)",
+      "kind": "engine",
+      "alive": true,
+      "universe": 2431,
+      "degraded": false,
+      "note": null,
+      "error": null,
+      "covered": [
+        "AWHCL",
+        "CLEANMAX",
+        "EBGNG",
+        "IVALUE",
+        "KALAMANDIR",
+        "NACLIND",
+        "RAMKY",
+        "RICOAUTO",
+        "SUPRIYA",
+        "TTML"
+      ],
+      "missing": []
+    },
+    {
+      "stage": "engine:breakout",
+      "kind": "engine",
+      "alive": true,
+      "universe": 2170,
+      "degraded": false,
+      "note": null,
+      "error": null,
+      "covered": [
+        "AWHCL",
+        "CLEANMAX",
+        "EBGNG",
+        "IVALUE",
+        "KALAMANDIR",
+        "NACLIND",
+        "RAMKY",
+        "RICOAUTO",
+        "SUPRIYA",
+        "TTML"
+      ],
+      "missing": []
+    },
+    {
+      "stage": "engine:smart_money",
+      "kind": "engine",
+      "alive": true,
+      "universe": 1510,
+      "degraded": false,
+      "note": null,
+      "error": null,
+      "covered": [
+        "AWHCL",
+        "CLEANMAX",
+        "EBGNG",
+        "IVALUE",
+        "RICOAUTO",
+        "TTML"
+      ],
+      "missing": [
+        "KALAMANDIR",
+        "NACLIND",
+        "RAMKY",
+        "SUPRIYA"
+      ]
+    },
+    {
+      "stage": "engine:screener membership",
+      "kind": "engine",
+      "alive": true,
+      "universe": 4426,
+      "degraded": false,
+      "note": null,
+      "error": null,
+      "covered": [
+        "AWHCL",
+        "CLEANMAX",
+        "EBGNG",
+        "IVALUE",
+        "KALAMANDIR",
+        "NACLIND",
+        "RAMKY",
+        "RICOAUTO",
+        "SUPRIYA",
+        "TTML"
+      ],
+      "missing": []
+    },
+    {
+      "stage": "input:quant_scores (quality/vol)",
+      "kind": "engine",
+      "alive": true,
+      "universe": 2427,
+      "degraded": false,
+      "note": null,
+      "error": null,
+      "covered": [
+        "AWHCL",
+        "CLEANMAX",
+        "EBGNG",
+        "IVALUE",
+        "KALAMANDIR",
+        "NACLIND",
+        "RAMKY",
+        "RICOAUTO",
+        "SUPRIYA",
+        "TTML"
+      ],
+      "missing": []
+    },
+    {
+      "stage": "input:fundamental_scores",
+      "kind": "engine",
+      "alive": true,
+      "universe": 5141,
+      "degraded": false,
+      "note": null,
+      "error": null,
+      "covered": [
+        "AWHCL",
+        "CLEANMAX",
+        "EBGNG",
+        "IVALUE",
+        "KALAMANDIR",
+        "NACLIND",
+        "RAMKY",
+        "RICOAUTO",
+        "SUPRIYA",
+        "TTML"
+      ],
+      "missing": []
+    },
+    {
+      "stage": "input:realized_vol",
+      "kind": "engine",
+      "alive": true,
+      "universe": 2172,
+      "degraded": false,
+      "note": null,
+      "error": null,
+      "covered": [
+        "AWHCL",
+        "CLEANMAX",
+        "EBGNG",
+        "IVALUE",
+        "KALAMANDIR",
+        "NACLIND",
+        "RAMKY",
+        "RICOAUTO",
+        "SUPRIYA",
+        "TTML"
+      ],
+      "missing": []
+    },
+    {
+      "stage": "input:multi_factor (crowding)",
+      "kind": "engine",
+      "alive": true,
+      "universe": 2427,
+      "degraded": false,
+      "note": null,
+      "error": null,
+      "covered": [
+        "AWHCL",
+        "CLEANMAX",
+        "EBGNG",
+        "IVALUE",
+        "KALAMANDIR",
+        "NACLIND",
+        "RAMKY",
+        "RICOAUTO",
+        "SUPRIYA",
+        "TTML"
+      ],
+      "missing": []
+    },
+    {
+      "stage": "input:event_triggers (advisory)",
+      "kind": "engine",
+      "alive": true,
+      "universe": 624,
+      "note": "date=2026-11-06 (NOT 2026-11-09)",
+      "covered": [
+        "CLEANMAX",
+        "EBGNG"
+      ],
+      "missing": [
+        "AWHCL",
+        "IVALUE",
+        "KALAMANDIR",
+        "NACLIND",
+        "RAMKY",
+        "RICOAUTO",
+        "SUPRIYA",
+        "TTML"
+      ]
+    },
+    {
+      "stage": "risk:track-record advisory",
+      "kind": "engine",
+      "alive": true,
+      "universe": 2166,
+      "verdicts": {
+        "CLEANMAX": true,
+        "SUPRIYA": true,
+        "IVALUE": true,
+        "EBGNG": true,
+        "RAMKY": true,
+        "TTML": true,
+        "AWHCL": true,
+        "NACLIND": true,
+        "KALAMANDIR": true,
+        "RICOAUTO": false
+      }
+    },
+    {
+      "stage": "reward:signal_type_weights",
+      "kind": "sql",
+      "rows": 918,
+      "last": "2026-11-06T22:20:17.951214",
+      "alive": true,
+      "note": null
+    },
+    {
+      "stage": "reward:signal_source_weights",
+      "kind": "sql",
+      "rows": 222,
+      "last": "2026-11-06 22:20:27.521390+00:00",
+      "alive": true,
+      "note": null
+    },
+    {
+      "stage": "outcomes:signal_outcomes (30d)",
+      "kind": "sql",
+      "rows": 269285,
+      "last": "2026-11-05",
+      "alive": true,
+      "note": null
+    },
+    {
+      "stage": "outcomes:signal_excursions tb_label (30d)",
+      "kind": "sql",
+      "rows": 73255,
+      "last": "2026-11-05",
+      "alive": true,
+      "note": null
+    },
+    {
+      "stage": "scoring_engine:stock_scores",
+      "kind": "sql",
+      "universe": 5141,
+      "last": "2026-11-06T15:06:17.054847+00:00",
+      "covered": [
+        "AWHCL",
+        "CLEANMAX",
+        "EBGNG",
+        "IVALUE",
+        "KALAMANDIR",
+        "NACLIND",
+        "RAMKY",
+        "RICOAUTO",
+        "SUPRIYA",
+        "TTML"
+      ],
+      "missing": [],
+      "alive": true,
+      "note": null
+    },
+    {
+      "stage": "features:feature_store (latest date)",
+      "kind": "sql",
+      "universe": 2362,
+      "last": "2026-11-06",
+      "covered": [
+        "AWHCL",
+        "CLEANMAX",
+        "EBGNG",
+        "IVALUE",
+        "KALAMANDIR",
+        "NACLIND",
+        "RAMKY",
+        "RICOAUTO",
+        "SUPRIYA",
+        "TTML"
+      ],
+      "missing": [],
+      "alive": true,
+      "note": null
+    },
+    {
+      "stage": "composite:engine_composite_scores (latest)",
+      "kind": "sql",
+      "universe": 2160,
+      "last": "2026-11-06",
+      "covered": [
+        "AWHCL",
+        "CLEANMAX",
+        "EBGNG",
+        "IVALUE",
+        "KALAMANDIR",
+        "NACLIND",
+        "RAMKY",
+        "RICOAUTO",
+        "SUPRIYA",
+        "TTML"
+      ],
+      "missing": [],
+      "alive": true,
+      "note": null
+    },
+    {
+      "stage": "signals:unified_signals (7d)",
+      "kind": "sql",
+      "universe": 2356,
+      "last": "2026-11-08 00:00:00+00:00",
+      "covered": [
+        "AWHCL",
+        "CLEANMAX",
+        "EBGNG",
+        "IVALUE",
+        "KALAMANDIR",
+        "NACLIND",
+        "RAMKY",
+        "RICOAUTO",
+        "SUPRIYA",
+        "TTML"
+      ],
+      "missing": [],
+      "alive": true,
+      "note": null
+    },
+    {
+      "stage": "canonical:unified_recommendations",
+      "kind": "sql",
+      "alive": true,
+      "universe": 2371,
+      "last": "2026-11-09",
+      "note": "generated_at=2026-11-06 17:00:01.792311+00:00",
+      "covered": [
+        "AWHCL",
+        "CLEANMAX",
+        "EBGNG",
+        "IVALUE",
+        "KALAMANDIR",
+        "NACLIND",
+        "RAMKY",
+        "RICOAUTO",
+        "SUPRIYA",
+        "TTML"
+      ],
+      "missing": []
+    },
+    {
+      "stage": "canonical:contributing engine coverage",
+      "kind": "sql",
+      "alive": true,
+      "universe": 2371,
+      "note": "224 with fewer than 2 contributing engines; 0 directional; 0 missing or invalid coverage counts"
+    }
+  ],
+  "calls": {
+    "CLEANMAX": {
+      "classification": "Hold",
+      "conviction": "D_MARGINAL",
+      "unified_score": 57.87
+    },
+    "SUPRIYA": {
+      "classification": "Sell",
+      "conviction": "A_HIGH",
+      "unified_score": 23.64
+    },
+    "IVALUE": {
+      "classification": "Sell",
+      "conviction": "A_HIGH",
+      "unified_score": 22.28
+    },
+    "EBGNG": {
+      "classification": "Hold",
+      "conviction": "D_MARGINAL",
+      "unified_score": 30.73
+    },
+    "RAMKY": {
+      "classification": "Strong Sell",
+      "conviction": "S_ELITE",
+      "unified_score": 17.04
+    },
+    "TTML": {
+      "classification": "Strong Sell",
+      "conviction": "S_ELITE",
+      "unified_score": 8.27
+    },
+    "AWHCL": {
+      "classification": "Hold",
+      "conviction": "D_MARGINAL",
+      "unified_score": 31.17
+    },
+    "NACLIND": {
+      "classification": "Sell",
+      "conviction": "A_HIGH",
+      "unified_score": 26.74
+    },
+    "KALAMANDIR": {
+      "classification": "Hold",
+      "conviction": "D_MARGINAL",
+      "unified_score": 40.23
+    },
+    "RICOAUTO": {
+      "classification": "Hold",
+      "conviction": "D_MARGINAL",
+      "unified_score": 30.78
+    }
+  },
+  "failures": [],
+  "verdict": "PASS"
+}

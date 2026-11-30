@@ -1,0 +1,23 @@
+[Backtester] bhavcopy fallback: 1066 symbols, 412936 bars, 128 split adjustments applied
+[BreakoutClassifier] survivorship fill: +1066 delisted symbols, +412936 bars
+[Tier1] 1248712 tradeable rows, 1339 days, 2247 symbols, base flyer rate 0.075
+
+[Tier1] Top combinations by day-level t-stat (>= Rs5cr ADTV, 0.15% round-trip cost, next-session open->close):
+filters                                        days   sig.   spread%  t-stat        p
+gap_down,open_eq_low,top_loser                  433    672   0.4894%    3.42   0.0007
+open_eq_low,top_loser                           434    673   0.4787%    3.34   0.0009
+gap_down,top_loser                             1234   7621   0.1821%    2.86   0.0044
+gap_up,open_eq_high,top_loser                   508    817  -0.1679%   -1.23   0.2208
+gap_down                                       1307  29590  -0.0713%   -1.78   0.0746
+gap_up,open_eq_high,top_gainer                  492    777  -0.3454%   -2.32   0.0208
+gap_up,open_eq_low,top_gainer                   632   1210  -0.3315%   -2.35   0.0189
+open_eq_high,top_gainer                         496    784  -0.3588%   -2.42   0.0158
+gap_down,top_gainer                             445   1153  -0.3805%   -2.58   0.0101
+gap_up,top_loser                                809   1927  -0.3132%   -2.69   0.0074
+gap_down,open_eq_low,top_gainer                 276    496  -0.5414%   -2.94   0.0036
+top_loser                                      1338  58038  -0.0641%   -2.94   0.0033
+gap_down,open_eq_low                           1091   7012  -0.1909%   -3.11   0.0019
+gap_up,open_eq_low                              683   1800  -0.4151%   -3.29   0.0011
+gap_down,open_eq_high                           479   1129  -0.4588%   -3.64   0.0003
+
+[Tier1] VERDICT: REAL EDGE — best combo ['gap_down', 'open_eq_low', 'top_loser'] spread=0.4894% t=3.42 p=0.0007

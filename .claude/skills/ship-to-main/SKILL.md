@@ -17,7 +17,9 @@ Do only as far as asked: "commit" does not push, "push" does not merge.
   the user.
 - Then a plain `git commit -m "..."`. Never `git commit -- <path>`: it commits the whole file,
   including hunks you did not stage.
-- Run the gates for what changed (CLAUDE.md "Definition of done") before committing.
+- Run the gates for what changed (CLAUDE.md "Definition of done") before committing. Full DB-backed
+  suites do not run 09:00-16:00 IST on weekdays or 22:00-00:30 IST (`bugs-testing-env.md`,
+  AF-20261026-48): wait for the window, or run targeted tests and say the full run is still owed.
 
 ## 2. Push
 
