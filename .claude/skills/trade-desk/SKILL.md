@@ -30,7 +30,7 @@ than silently skipping it.
   re-check broke it three ways: **2026 YTD is negative** (−0.14%/day, median −0.59%,
   win 38%, 68 signal-days), **out-of-sample since 2026-08-21 is negative** (−0.02%/day),
   and **at ADTV ≥ ₹25cr the edge is zero over the whole history** (+0.01%/day, t 0.04;
-  every year 2023-2026 negative). **Treat it as UNPROVEN and say so before sizing any
+  every year 2023-2026 negative). The excess is also mostly the falling universe it is measured against: **long-only after a 0.30% round trip it is +0.16%/day, t 1.08, and the harness now says NO PROVEN EDGE** (AF-20261126-13). **Treat it as UNPROVEN and say so before sizing any
   trade on it** (AF-20261026-73). `references/edge-inventory.md` is the source of truth
   for these numbers — re-read it rather than quoting this paragraph.
 - **Nothing else here does.** `unified_score` 5d rank IC ≈ 0.0001 (t=0.02). Zero of 26

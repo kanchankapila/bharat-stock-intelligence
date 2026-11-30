@@ -61,7 +61,7 @@ GAP_THRESHOLD = 0.02     # >=2% gap at the open, vs prior close
 TOP_PCT = 0.05           # top/bottom 5% of the universe by same-day return
 MIN_PRICE = 20.0
 MIN_ADTV = 5e7           # ~Rs5cr, matching this session's earlier backtests
-COST_PCT = 0.15          # round-trip %, same level used for the flyer/breakout verdicts
+COST_PCT = 0.30          # round-trip %, = high_flyer_retrospective/outcome_resolver ROUND_TRIP_COST_PCT (was 0.15 until AF-20261126-13)
 MAX_COMBO_SIZE = 3
 MIN_DAYS = 10
 MIN_SIGNALS = 30
@@ -84,10 +84,22 @@ def _day_level_backtest(tradeable: pd.DataFrame, mask: pd.Series, cost_pct: floa
     if len(spread) < MIN_DAYS:
         return None
     t = stats.ttest_1samp(spread.values, 0.0)
+    # The spread is relative to the universe, which a long-only buyer cannot short; this is what they earn.
+    absolute = (daily_basket - cost_pct / 100.0).reindex(spread.index)
+    abs_t = stats.ttest_1samp(absolute.values, 0.0).statistic
     return {
         "n_days": int(len(spread)), "n_signals": int(len(sub)),
         "spread_pct": float(spread.mean() * 100), "t_stat": float(t.statistic), "p_value": float(t.pvalue),
+        "abs_net_pct": float(absolute.mean() * 100), "abs_t": float(abs_t),
     }
+
+
+def tier1_is_edge(results: list, alpha: float = 0.05) -> bool:
+    """Best combination: Bonferroni over every combination searched, and a positive, significant absolute return."""
+    if not results:
+        return False
+    best = results[0]
+    return bool(best["p_value"] < alpha / len(results) and best["abs_net_pct"] > 0 and best["abs_t"] >= 2.0)
 
 
 def search_combinations(tradeable: pd.DataFrame, feature_cols: list, max_size: int = MAX_COMBO_SIZE) -> list:
@@ -195,9 +207,10 @@ def run_tier1(persist: bool) -> dict | None:
         print("[Tier1] No combination cleared the minimum sample thresholds.")
         return None
     best = results[0]
-    is_edge = bool(best["p_value"] < 0.05 and best["spread_pct"] > 0)
+    is_edge = tier1_is_edge(results)
     print(f"\n[Tier1] VERDICT: {'REAL EDGE' if is_edge else 'NO PROVEN EDGE'} "
-          f"— best combo {best['filters']} spread={best['spread_pct']:.4f}% t={best['t_stat']:.2f} p={best['p_value']:.4f}")
+          f"— best combo {best['filters']} spread={best['spread_pct']:.4f}% t={best['t_stat']:.2f} p={best['p_value']:.4f} "
+          f"(Bonferroni over {len(results)}); long-only net {best['abs_net_pct']:.4f}% t={best['abs_t']:.2f}")
 
     verdict = {"as_of": datetime.date.today().isoformat(), "tier": 1, "low_data": False,
                "n_days_history": int(tradeable["date"].nunique()), "cost_pct_used": COST_PCT,

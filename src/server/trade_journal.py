@@ -1,8 +1,9 @@
 """Log real trades and grade them the way measurement.md grades everything else.
 
-The point is not bookkeeping. It is that the ONE setup on this platform with a measured
-edge -- screener_combo_finder.py's tier-1 capitulation triple, +0.53%/day excess net of
-15bps, t=3.61 -- has an edge roughly the size of one bad fill. A 0.5% slippage on entry
+The point is not bookkeeping. It is that the one setup on this platform that ever cleared a
+measurement review -- screener_combo_finder.py's tier-1 capitulation triple -- had an edge
+roughly the size of one bad fill, and later re-checks did not sustain it (AF-20261026-73;
+long-only +0.16%/day, t 1.08 after 0.30%, AF-20261126-13). A 0.5% slippage on entry
 erases it completely. So this grades two different things and reports the gap between them:
 
   model_excess  what the backtest would have earned: stock_ohlcv open -> close on the trade

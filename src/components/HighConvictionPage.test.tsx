@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
 const refresh = vi.fn();
+const cap = vi.hoisted(() => ({ isEdge: true, matches: [] as Array<Record<string, unknown>> }));
 
 vi.mock('../lib/trpc', () => ({
   trpc: {
@@ -10,12 +11,12 @@ vi.mock('../lib/trpc', () => ({
       useQuery: () => ({
         data: {
           asOf: '2026-10-19T09:45:00+05:30',
-          matches: [],
+          matches: cap.matches,
           evidence: {
             as_of: '2026-08-20',
             n_days_history: 430,
             cost_pct_used: 0.15,
-            is_edge: true,
+            is_edge: cap.isEdge,
             best: {
               filters: ['gap_down', 'open_eq_low', 'top_loser'],
               n_days: 430,
@@ -123,5 +124,20 @@ describe('Best Picks evidence-first redesign', () => {
     expect(html).toContain('rank, not a probability');
     expect(html).toContain('No demonstrated net edge on liquid names');
     expect(html).not.toMatch(/82(?:\.4)?% accurate/i);
+  });
+});
+
+describe('capitulation evidence that no longer clears costs (AF-20261126-13)', () => {
+  it('does not present the setup or its live matches as validated when is_edge is false', () => {
+    cap.isEdge = false;
+    cap.matches = [{ symbol: 'PANICCO', price: 100, change_per: -9.1, volume: 1000 }];
+    const out = renderToStaticMarkup(<HighConvictionPage />);
+    cap.isEdge = true;
+    cap.matches = [];
+    expect(out).not.toContain('Validated trade setup');
+    expect(out).toContain('Edge not confirmed');
+    expect(out).not.toContain('Evidence tier A');
+    expect(out).not.toContain('Cost-aware historical validation');
+    expect(out).not.toContain('PANICCO');
   });
 });

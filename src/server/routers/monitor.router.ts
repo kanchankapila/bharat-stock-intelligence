@@ -1053,9 +1053,9 @@ export const monitorRouter = router({
       return { asOf: runRow?.created_at ?? null, stocks, mlEdgeProven };
     }),
 
-  // The ONE setup on this platform with a validated, cost-aware, positive forward edge --
-  // see measurement.md's "capitulation triple" entry (gap_down AND open_eq_low AND top_loser,
-  // next-session open->close, re-confirmed 2026-08-20 at t=+3.48/p=0.0005 across 430 days).
+  // The capitulation triple (gap_down AND open_eq_low AND top_loser, next-session open->close):
+  // once the platform's one validated setup, no longer an edge (AF-20261026-73; long-only
+  // t 1.08 after 0.30%, AF-20261126-13). The page shows matches only while evidence.is_edge holds.
   // Every other page-level score here (unified_score, win_probability, screener consensus)
   // has been measured null-to-negative net of costs -- this procedure exists so the frontend
   // has ONE place to show a signal alongside the actual evidence for it, rather than another

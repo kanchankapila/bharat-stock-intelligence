@@ -13,6 +13,7 @@ interface Combo {
   spread_pct: number;
   t_stat: number;
   p_value: number;
+  abs_net_pct?: number;
 }
 
 interface Evidence {
@@ -103,6 +104,24 @@ function EvidenceCard({ evidence }: { evidence: Evidence | null }) {
 
   const staleDays = ageInDays(evidence.as_of);
   const { best } = evidence;
+  if (!evidence.is_edge) {
+    const absNet = best?.abs_net_pct;
+    return (
+      <div className="rounded-2xl border border-amber-400/20 bg-amber-400/[0.05] p-5">
+        <div className="flex items-start gap-3">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
+          <div>
+            <p className="text-sm font-semibold text-amber-100">Capitulation rebound: Edge not confirmed</p>
+            <p className="mt-1 text-xs leading-5 text-slate-400">
+              The latest cost-aware backtest (as of {shortDate(evidence.as_of)}, {evidence.cost_pct_used}% round trip) does not
+              clear its bar{absNet != null && Number.isFinite(absNet) ? `: long-only ${signedPct(absNet)} a trade after costs` : ''}.
+              Its live matches are not shown as trades.
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
   const metrics = [
     ['Net spread', `+${best.spread_pct.toFixed(2)}%`, `net after ${evidence.cost_pct_used}% cost`],
     ['Strength', best.t_stat.toFixed(2), `t-stat · p=${best.p_value.toFixed(4)}`],
@@ -349,8 +368,8 @@ export function HighConvictionPage({ onSelectStock }: { onSelectStock?: (symbol:
     { refetchInterval: 15 * 60_000, staleTime: 15 * 60_000, refetchOnWindowFocus: false },
   );
 
-  const matches: Match[] = validated.data?.matches ?? [];
   const evidence: Evidence | null = validated.data?.evidence ?? null;
+  const matches: Match[] = evidence?.is_edge ? (validated.data?.matches ?? []) : [];
   const picks: CanonicalPick[] = canonical.data?.picks ?? [];
   const refreshing = validated.isRefetching || canonical.isRefetching;
   const refreshAll = () => Promise.all([validated.refetch(), canonical.refetch()]);
@@ -389,11 +408,13 @@ export function HighConvictionPage({ onSelectStock }: { onSelectStock?: (symbol:
         <section aria-labelledby="validated-heading" className="space-y-4">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <div className="flex items-center gap-2">
-                <span className="rounded-full border border-emerald-300/25 bg-emerald-300/[0.08] px-2 py-1 text-[9px] font-black uppercase tracking-[0.2em] text-emerald-300">Evidence tier A</span>
-                <span className="text-[10px] text-slate-500">Cost-aware historical validation</span>
-              </div>
-              <h2 id="validated-heading" className="mt-2 text-xl font-bold text-white">Validated opportunity</h2>
+              {evidence?.is_edge && (
+                <div className="flex items-center gap-2">
+                  <span className="rounded-full border border-emerald-300/25 bg-emerald-300/[0.08] px-2 py-1 text-[9px] font-black uppercase tracking-[0.2em] text-emerald-300">Evidence tier A</span>
+                  <span className="text-[10px] text-slate-500">Cost-aware historical validation</span>
+                </div>
+              )}
+              <h2 id="validated-heading" className="mt-2 text-xl font-bold text-white">{evidence?.is_edge ? 'Validated opportunity' : 'No validated opportunity'}</h2>
             </div>
             <div className="flex items-center gap-1.5 text-[10px] text-slate-500">
               <Clock className="h-3.5 w-3.5" /> Live scan {validated.data?.asOf ? shortDate(validated.data.asOf) : 'not available'}

@@ -23,6 +23,7 @@ import pytest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from screener_combo_finder import (
     compute_tier1_precursors, _day_level_backtest, search_combinations, _pool_by_concept_tag,
+    tier1_is_edge, COST_PCT,
 )
 
 
@@ -153,3 +154,42 @@ class TestPoolByConceptTag:
         assert "ntTag_mech_gap" in nt.columns
         assert "eodTag_mech_bollinger" in eod.columns
         assert set(nt.columns).isdisjoint(eod.columns)
+
+
+class TestTradeableVerdict:
+    """AF-20261126-13: the spread subtracts the same-day universe mean, which a long-only buyer does not earn.
+    On the capitulation triple's days the universe fell ~0.18%, so the spread read +0.49% while the absolute
+    return after a 0.30% round trip was +0.16% (t 1.08). The verdict also took the best of every combination
+    searched at an uncorrected p < 0.05."""
+
+    @staticmethod
+    def _falling_universe_frame():
+        rows = []
+        for i in range(30):
+            d = f"2026-01-{i + 1:02d}" if i < 28 else f"2026-02-{i - 27:02d}"
+            rows.append({"date": d, "flag": 1, "oc_ret": 0.002 + (i % 3) * 0.0002})
+            rows.append({"date": d, "flag": 0, "oc_ret": -0.01 - (i % 4) * 0.0005})
+        return pd.DataFrame(rows)
+
+    def test_reports_absolute_net_separately_from_universe_relative_spread(self):
+        df = self._falling_universe_frame()
+        r = _day_level_backtest(df, df["flag"].astype(bool), cost_pct=0.30)
+        assert r["spread_pct"] > 0
+        assert r["abs_net_pct"] < 0
+
+    def test_positive_spread_with_negative_absolute_return_is_not_an_edge(self):
+        best = {"p_value": 1e-6, "spread_pct": 0.5, "abs_net_pct": -0.05, "abs_t": -0.4}
+        assert tier1_is_edge([best]) is False
+
+    def test_best_of_many_combinations_needs_a_corrected_p_value(self):
+        best = {"p_value": 0.01, "spread_pct": 0.5, "abs_net_pct": 0.4, "abs_t": 3.0}
+        assert tier1_is_edge([best] + [dict(best, p_value=0.5)] * 40) is False
+        assert tier1_is_edge([best]) is True
+
+    def test_absolute_net_must_be_significant(self):
+        best = {"p_value": 1e-6, "spread_pct": 0.5, "abs_net_pct": 0.16, "abs_t": 1.08}
+        assert tier1_is_edge([best]) is False
+
+    def test_default_cost_is_the_repo_round_trip(self):
+        from high_flyer_retrospective import ROUND_TRIP_COST_PCT
+        assert COST_PCT == ROUND_TRIP_COST_PCT
