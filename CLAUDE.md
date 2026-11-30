@@ -68,6 +68,10 @@ CI runs 3.12. For anything touching signal, scoring or model logic, also: **nega
 `/deploy-and-verify` does it end to end. Hooks enforce this (`verify-gate.mjs` reads your real Bash calls);
 details in `docs/agent-operations.md`.
 
+There is no standing approval to restart a service. When your change is left deploy-pending, ask the
+user in the same session whether to restart (preflight: the `deploy-and-verify` skill); do not only
+record it as pending.
+
 ## Knowledge graph
 
 Query before reading source files: `& (Get-Content graphify-out/.graphify_python) -m graphify query "<question>"`
