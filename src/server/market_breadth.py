@@ -31,6 +31,10 @@ HIGH_WINDOW = 20       # short-term momentum-breadth lookback
 HL_WINDOW = 252        # ~52 trading weeks for new-high / new-low
 MIN_UNIVERSE = 20      # need a real cross-section before breadth is meaningful
 
+# NSE special sessions captured for only part of the universe. A thin day leaves a NaN in every
+# missing name's rolling window, which cut the 200dma universe to 2 names (AF-20261129-01).
+PARTIAL_SESSIONS = ('2026-11-08',)
+
 _COLUMNS = ["pct_above_200dma", "adv_decline_ratio", "pct_at_20d_high", "net_highs_lows"]
 
 
@@ -104,6 +108,7 @@ def run(days: int | None = None) -> int:
         print("[BREADTH] No OHLCV rows to compute breadth from.")
         return 0
 
+    ohlcv = ohlcv[~ohlcv['date'].astype(str).isin(PARTIAL_SESSIONS)]
     wide = ohlcv.pivot_table(index="date", columns="symbol", values="close").sort_index()
     breadth = compute_breadth(wide)
     breadth = breadth.dropna(how="all")

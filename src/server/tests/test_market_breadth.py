@@ -12,6 +12,7 @@ import pandas as pd
 import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+import market_breadth
 from market_breadth import compute_breadth
 
 
@@ -106,3 +107,20 @@ class TestComputeBreadth:
             "pct_above_200dma", "adv_decline_ratio", "pct_at_20d_high", "net_highs_lows",
         ]
         assert out.index.name == "date"
+
+
+def test_run_ignores_partial_muhurat_session(monkeypatch):
+    names = [f"S{i}" for i in range(25)]
+    rows = [(d, s, 100.0 + k) for k, d in enumerate(["2026-11-05", "2026-11-06"]) for s in names]
+    rows += [("2026-11-08", s, 200.0) for s in names[:22]]    # thin capture, still above MIN_UNIVERSE
+    rows += [("2026-11-09", s, 110.0) for s in names]
+    written = []
+    monkeypatch.setattr(market_breadth, "read_df",
+                        lambda *a, **k: pd.DataFrame(rows, columns=["date", "symbol", "close"]))
+    monkeypatch.setattr(market_breadth, "executemany", lambda sql, r: written.extend(r) or len(r))
+
+    market_breadth.run()
+
+    by_date = {r[0]: r for r in written}
+    assert "2026-11-08" not in by_date
+    assert by_date["2026-11-09"][2] == pytest.approx(1.0)     # every name advanced against 11-06

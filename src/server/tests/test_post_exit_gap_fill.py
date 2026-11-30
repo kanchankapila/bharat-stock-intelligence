@@ -115,3 +115,17 @@ def test_write_guard_uses_existing_universe_for_small_carry_forward_batch(pg_con
     )
     assert kept == []
     assert stats["closed_session"] == 1
+
+
+def test_write_guard_never_rewrites_a_partial_special_session(pg_conn):
+    """AF-20261129-02. The 2026-11-08 Muhurat capture held 147 names; its rows blank every
+    rolling window over a date x symbol grid, so no backfill may bring them back."""
+    _setup(pg_conn)
+    rows = [
+        ("ALIVE", "2026-11-08", 10, 11, 9, 10, 100, "split_only"),
+        ("ALIVE", _dt.date(2026, 11, 8), 10, 11, 9, 10, 100, "split_only"),
+        ("ALIVE", "2026-11-09", 10, 11, 9, 10, 100, "split_only"),
+    ]
+    kept, stats = filter_stock_ohlcv_records(rows, pg_conn)
+    assert [str(r[1]) for r in kept] == ["2026-11-09"]
+    assert stats["partial_session"] == 2

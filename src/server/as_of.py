@@ -373,6 +373,11 @@ def post_exit_symbols(conn, grace_days: int = POST_EXIT_GRACE_DAYS) -> set:
 CLOSED_MARKET_SHARE_FLOOR = 0.95
 
 
+# Special sessions NSE ran for only part of the universe. A daily bar for one leaves a gap in every
+# other name's rolling window (AF-20261129-02), so none may be written back.
+PARTIAL_SESSIONS = ('2026-11-08',)  # Diwali Muhurat
+
+
 def filter_stock_ohlcv_records(records, conn, grace_days: int = POST_EXIT_GRACE_DAYS) -> tuple[list, dict]:
     """Refuse records that cannot be a real exchange observation before an OHLCV INSERT.
 
@@ -381,9 +386,13 @@ def filter_stock_ohlcv_records(records, conn, grace_days: int = POST_EXIT_GRACE_
     backstop rather than turning a metadata outage into a blocked backfill.
     """
     records = list(records or [])
-    stats = {"post_exit": 0, "holiday": 0, "closed_session": 0}
+    stats = {"post_exit": 0, "holiday": 0, "closed_session": 0, "partial_session": 0}
     if not records:
         return records, stats
+
+    before = len(records)
+    records = [r for r in records if str(r[1])[:10] not in PARTIAL_SESSIONS]
+    stats["partial_session"] = before - len(records)
 
     dead = {str(s).strip().upper() for s in post_exit_symbols(conn, grace_days)}
     if dead:
