@@ -780,7 +780,7 @@ bsi:CorporateActionShape     rdf:type sh:NodeShape ;
     sh:name "Corporate action" ;
     sh:description "A capital-structure event with a price consequence (dividend, split, bonus, rights) plus the record/ex dates that make it usable point-in-time." ;
     bsi:grain "(symbol, ex_date, action_type)" ;
-    sh:property _:CorporateAction_symbol_prop, _:CorporateAction_ex_date_prop, _:CorporateAction_action_type_prop, _:CorporateAction_value_inr_prop, _:CorporateAction_source_prop, _:CorporateAction_fetched_at_prop .
+    sh:property _:CorporateAction_symbol_prop, _:CorporateAction_ex_date_prop, _:CorporateAction_action_type_prop, _:CorporateAction_value_inr_prop, _:CorporateAction_source_prop, _:CorporateAction_fetched_at_prop, _:CorporateAction_isin_prop, _:CorporateAction_company_name_prop, _:CorporateAction_valid_from_prop, _:CorporateAction_as_of_date_prop, _:CorporateAction_series_prop, _:CorporateAction_available_at_prop, _:CorporateAction_published_at_prop, _:CorporateAction_id_prop, _:CorporateAction_url_prop, _:CorporateAction_observed_at_prop .
 
 _:CorporateAction_symbol_prop     sh:path bsip:symbol ;
     sh:name "Symbol" ;
@@ -823,6 +823,67 @@ _:CorporateAction_fetched_at_prop     sh:path bsip:fetched_at ;
     sh:description "When the provider response was received — distinct from the date the observation refers to." ;
     sh:datatype xsd:dateTime ;
     sh:order "6"^^xsd:integer .
+
+_:CorporateAction_isin_prop     sh:path bsip:isin ;
+    sh:name "ISIN" ;
+    sh:description "ISO 6166 identifier. The only globally-unique key here; coverage is partial, which makes an ISIN-first instrument master a project, not a rename." ;
+    sh:datatype xsd:string ;
+    sh:order "7"^^xsd:integer .
+
+_:CorporateAction_company_name_prop     sh:path bsip:company_name ;
+    sh:name "Company name" ;
+    sh:description "Issuer name as supplied by the writer. Free text: one company can appear under two names across tables." ;
+    sh:datatype xsd:string ;
+    sh:order "8"^^xsd:integer .
+
+_:CorporateAction_valid_from_prop     sh:path bsip:valid_from ;
+    sh:name "Valid from" ;
+    sh:description "Start of the interval in which an assertion is valid." ;
+    sh:datatype xsd:dateTime ;
+    sh:order "9"^^xsd:integer .
+
+_:CorporateAction_as_of_date_prop     sh:path bsip:as_of_date ;
+    sh:name "As-of date" ;
+    sh:description "Point-in-time stamp on vendor snapshots: the value is knowable only from this date, whatever period it describes." ;
+    sh:datatype xsd:date ;
+    sh:order "10"^^xsd:integer ;
+    bsi:unit "calendar_day" .
+
+_:CorporateAction_series_prop     sh:path bsip:series ;
+    sh:name "Series" ;
+    sh:description "NSE trading series (EQ, BE, BZ, ...). Distinguishes liquidity tiers; mixing them silently changes a universe." ;
+    sh:datatype xsd:string ;
+    sh:order "11"^^xsd:integer .
+
+_:CorporateAction_available_at_prop     sh:path bsip:available_at ;
+    sh:name "Available at" ;
+    sh:description "Earliest time the platform could know the assertion." ;
+    sh:datatype xsd:dateTime ;
+    sh:order "12"^^xsd:integer .
+
+_:CorporateAction_published_at_prop     sh:path bsip:published_at ;
+    sh:name "Published at" ;
+    sh:description "Publication time of a news item or announcement. Such an item is knowable only from this instant, never from the event it describes." ;
+    sh:datatype xsd:dateTime ;
+    sh:order "13"^^xsd:integer .
+
+_:CorporateAction_id_prop     sh:path bsip:id ;
+    sh:name "Row id" ;
+    sh:description "Surrogate key that is NOT stable across a re-fetch or backfill. Never join on this across runs — use the table's natural key." ;
+    sh:datatype xsd:string ;
+    sh:order "14"^^xsd:integer .
+
+_:CorporateAction_url_prop     sh:path bsip:url ;
+    sh:name "URL" ;
+    sh:description "Source URL of the item." ;
+    sh:datatype xsd:string ;
+    sh:order "15"^^xsd:integer .
+
+_:CorporateAction_observed_at_prop     sh:path bsip:observed_at ;
+    sh:name "Observed at" ;
+    sh:description "Time the source observation was made." ;
+    sh:datatype xsd:dateTime ;
+    sh:order "16"^^xsd:integer .
 
 bsi:FundamentalSnapshotShape     rdf:type sh:NodeShape ;
     sh:targetClass bsi:FundamentalSnapshot ;
@@ -1257,7 +1318,7 @@ bsi:NewsItemShape     rdf:type sh:NodeShape ;
     sh:name "News item" ;
     sh:description "A news article or exchange announcement with vendor sentiment, a FinBERT tone ensemble, an impact bucket and the symbols it mentions. 15 years deep — the only panel here that supports a real event study." ;
     bsi:grain "one row per article/announcement" ;
-    sh:property _:NewsItem_id_prop, _:NewsItem_title_prop, _:NewsItem_summary_prop, _:NewsItem_source_prop, _:NewsItem_category_prop, _:NewsItem_url_prop, _:NewsItem_published_at_prop, _:NewsItem_sentiment_prop, _:NewsItem_sentiment_score_prop, _:NewsItem_impact_prop, _:NewsItem_symbols_json_prop, _:NewsItem_sector_prop, _:NewsItem_ai_scored_prop, _:NewsItem_tone_label_prop, _:NewsItem_tone_score_prop, _:NewsItem_sentiment_conflict_prop, _:NewsItem_symbol_prop .
+    sh:property _:NewsItem_id_prop, _:NewsItem_title_prop, _:NewsItem_summary_prop, _:NewsItem_source_prop, _:NewsItem_category_prop, _:NewsItem_url_prop, _:NewsItem_published_at_prop, _:NewsItem_sentiment_prop, _:NewsItem_sentiment_score_prop, _:NewsItem_impact_prop, _:NewsItem_symbols_json_prop, _:NewsItem_sector_prop, _:NewsItem_ai_scored_prop, _:NewsItem_tone_label_prop, _:NewsItem_tone_score_prop, _:NewsItem_sentiment_conflict_prop, _:NewsItem_symbol_prop, _:NewsItem_isin_prop, _:NewsItem_company_name_prop, _:NewsItem_industry_prop, _:NewsItem_available_at_prop, _:NewsItem_fetched_at_prop .
 
 _:NewsItem_id_prop     sh:path bsip:id ;
     sh:name "Row id" ;
@@ -1369,6 +1430,36 @@ _:NewsItem_symbol_prop     sh:path bsip:symbol ;
     sh:description "Exchange ticker, NSE/BSE convention embedded in the string. The platform's universal join key across ~40 tables." ;
     sh:datatype xsd:string ;
     sh:order "17"^^xsd:integer .
+
+_:NewsItem_isin_prop     sh:path bsip:isin ;
+    sh:name "ISIN" ;
+    sh:description "ISO 6166 identifier. The only globally-unique key here; coverage is partial, which makes an ISIN-first instrument master a project, not a rename." ;
+    sh:datatype xsd:string ;
+    sh:order "18"^^xsd:integer .
+
+_:NewsItem_company_name_prop     sh:path bsip:company_name ;
+    sh:name "Company name" ;
+    sh:description "Issuer name as supplied by the writer. Free text: one company can appear under two names across tables." ;
+    sh:datatype xsd:string ;
+    sh:order "19"^^xsd:integer .
+
+_:NewsItem_industry_prop     sh:path bsip:industry ;
+    sh:name "Industry" ;
+    sh:description "Finer-grained grouping than sector, same provenance caveat. Carried as its own column only in `stock_master` and `nse_stocks`." ;
+    sh:datatype xsd:string ;
+    sh:order "20"^^xsd:integer .
+
+_:NewsItem_available_at_prop     sh:path bsip:available_at ;
+    sh:name "Available at" ;
+    sh:description "Earliest time the platform could know the assertion." ;
+    sh:datatype xsd:dateTime ;
+    sh:order "21"^^xsd:integer .
+
+_:NewsItem_fetched_at_prop     sh:path bsip:fetched_at ;
+    sh:name "Fetched at" ;
+    sh:description "When the provider response was received — distinct from the date the observation refers to." ;
+    sh:datatype xsd:dateTime ;
+    sh:order "22"^^xsd:integer .
 
 bsi:OptionChainRowShape     rdf:type sh:NodeShape ;
     sh:targetClass bsi:OptionChainRow ;
@@ -2160,7 +2251,7 @@ bsi:TechnicalSignalShape     rdf:type sh:NodeShape ;
     sh:name "Technical signal" ;
     sh:description "The wide per-symbol, per-date technical panel: indicators, regime stamp, flow and fundamental context columns, plus the model's probability outputs." ;
     bsi:grain "(symbol, date)" ;
-    sh:property _:TechnicalSignal_symbol_prop, _:TechnicalSignal_date_prop, _:TechnicalSignal_signal_score_prop, _:TechnicalSignal_rsi_prop, _:TechnicalSignal_sma50_prop, _:TechnicalSignal_sma200_prop, _:TechnicalSignal_macd_prop, _:TechnicalSignal_adx_prop, _:TechnicalSignal_bb_width_prop, _:TechnicalSignal_volume_ratio_prop, _:TechnicalSignal_above_sma200_prop, _:TechnicalSignal_cmp_prop, _:TechnicalSignal_change_pct_prop, _:TechnicalSignal_ai_insight_prop, _:TechnicalSignal_stop_loss_prop, _:TechnicalSignal_timeframe_prop, _:TechnicalSignal_computed_at_prop, _:TechnicalSignal_delivery_pct_prop, _:TechnicalSignal_fii_3d_net_prop, _:TechnicalSignal_dii_3d_net_prop, _:TechnicalSignal_win_probability_prop, _:TechnicalSignal_calibrated_win_probability_prop, _:TechnicalSignal_iv_rank_prop, _:TechnicalSignal_cs_score_prop, _:TechnicalSignal_oi_pct_change_prop, _:TechnicalSignal_rollover_pct_prop, _:TechnicalSignal_cost_of_carry_ann_prop, _:TechnicalSignal_mf_holding_pct_prop, _:TechnicalSignal_value_cr_prop, _:TechnicalSignal_return_on_equity_prop, _:TechnicalSignal_operating_margins_prop, _:TechnicalSignal_pledge_pct_prop, _:TechnicalSignal_n_analysts_prop, _:TechnicalSignal_pcr_oi_prop, _:TechnicalSignal_asm_flag_prop, _:TechnicalSignal_fcf_positive_prop, _:TechnicalSignal_signals_json_prop, _:TechnicalSignal_sentiment_score_prop, _:TechnicalSignal_regime_prop, _:TechnicalSignal_iv_hv_ratio_prop .
+    sh:property _:TechnicalSignal_symbol_prop, _:TechnicalSignal_date_prop, _:TechnicalSignal_signal_score_prop, _:TechnicalSignal_rsi_prop, _:TechnicalSignal_sma50_prop, _:TechnicalSignal_sma200_prop, _:TechnicalSignal_macd_prop, _:TechnicalSignal_adx_prop, _:TechnicalSignal_bb_width_prop, _:TechnicalSignal_volume_ratio_prop, _:TechnicalSignal_above_sma200_prop, _:TechnicalSignal_cmp_prop, _:TechnicalSignal_change_pct_prop, _:TechnicalSignal_ai_insight_prop, _:TechnicalSignal_stop_loss_prop, _:TechnicalSignal_timeframe_prop, _:TechnicalSignal_computed_at_prop, _:TechnicalSignal_delivery_pct_prop, _:TechnicalSignal_fii_3d_net_prop, _:TechnicalSignal_dii_3d_net_prop, _:TechnicalSignal_win_probability_prop, _:TechnicalSignal_calibrated_win_probability_prop, _:TechnicalSignal_iv_rank_prop, _:TechnicalSignal_cs_score_prop, _:TechnicalSignal_oi_pct_change_prop, _:TechnicalSignal_rollover_pct_prop, _:TechnicalSignal_cost_of_carry_ann_prop, _:TechnicalSignal_mf_holding_pct_prop, _:TechnicalSignal_value_cr_prop, _:TechnicalSignal_return_on_equity_prop, _:TechnicalSignal_operating_margins_prop, _:TechnicalSignal_pledge_pct_prop, _:TechnicalSignal_n_analysts_prop, _:TechnicalSignal_pcr_oi_prop, _:TechnicalSignal_asm_flag_prop, _:TechnicalSignal_fcf_positive_prop, _:TechnicalSignal_signals_json_prop, _:TechnicalSignal_sentiment_score_prop, _:TechnicalSignal_regime_prop, _:TechnicalSignal_iv_hv_ratio_prop, _:TechnicalSignal_id_prop, _:TechnicalSignal_signal_date_prop, _:TechnicalSignal_signal_source_prop, _:TechnicalSignal_classification_prop, _:TechnicalSignal_entry_price_prop, _:TechnicalSignal_target_1_prop, _:TechnicalSignal_confidence_prop, _:TechnicalSignal_trade_reasoning_prop, _:TechnicalSignal_technical_score_prop, _:TechnicalSignal_composite_prop, _:TechnicalSignal_status_prop, _:TechnicalSignal_generated_at_prop, _:TechnicalSignal_created_at_prop, _:TechnicalSignal_screener_stock_score_prop, _:TechnicalSignal_bullish_screener_count_prop, _:TechnicalSignal_horizon_days_prop, _:TechnicalSignal_resolved_at_prop, _:TechnicalSignal_exit_price_prop, _:TechnicalSignal_exit_reason_prop .
 
 _:TechnicalSignal_symbol_prop     sh:path bsip:symbol ;
     sh:name "Symbol" ;
@@ -2464,6 +2555,171 @@ _:TechnicalSignal_iv_hv_ratio_prop     sh:path bsip:iv_hv_ratio ;
     sh:datatype xsd:decimal ;
     sh:order "40"^^xsd:integer ;
     bsi:unit "ratio" .
+
+_:TechnicalSignal_id_prop     sh:path bsip:id ;
+    sh:name "Row id" ;
+    sh:description "Surrogate key that is NOT stable across a re-fetch or backfill. Never join on this across runs — use the table's natural key." ;
+    sh:datatype xsd:string ;
+    sh:order "41"^^xsd:integer .
+
+_:TechnicalSignal_signal_date_prop     sh:path bsip:signal_date ;
+    sh:name "Signal date" ;
+    sh:description "Session a signal was generated for. Entry happens at the NEXT session's open — the most common off-by-one in this repo." ;
+    sh:datatype xsd:date ;
+    sh:order "42"^^xsd:integer ;
+    bsi:unit "calendar_day" .
+
+_:TechnicalSignal_signal_source_prop     sh:path bsip:signal_source ;
+    sh:name "Signal source" ;
+    sh:description "Which producer emitted the signal." ;
+    sh:datatype xsd:string ;
+    sh:order "43"^^xsd:integer ;
+    bsi:vocabulary bsiv:signal_source ;
+    bsi:openEndedVocabulary "signal_outcomes.signal_source + unified_signal_outcomes.signal_source" .
+
+_:TechnicalSignal_classification_prop     sh:path bsip:classification ;
+    sh:name "Classification" ;
+    sh:description "Human-readable action label." ;
+    sh:datatype xsd:string ;
+    sh:order "44"^^xsd:integer ;
+    bsi:vocabulary bsiv:recommendation_classification ;
+    sh:in _:TechnicalSignal_classification_in0 .
+
+_:TechnicalSignal_classification_in0     rdf:first "Strong Buy" ;
+    rdf:rest _:TechnicalSignal_classification_in1 .
+
+_:TechnicalSignal_classification_in1     rdf:first "Buy" ;
+    rdf:rest _:TechnicalSignal_classification_in2 .
+
+_:TechnicalSignal_classification_in2     rdf:first "Hold" ;
+    rdf:rest _:TechnicalSignal_classification_in3 .
+
+_:TechnicalSignal_classification_in3     rdf:first "Sell" ;
+    rdf:rest _:TechnicalSignal_classification_in4 .
+
+_:TechnicalSignal_classification_in4     rdf:first "Strong Sell" ;
+    rdf:rest rdf:nil .
+
+_:TechnicalSignal_entry_price_prop     sh:path bsip:entry_price ;
+    sh:name "Entry price" ;
+    sh:description "Assumed or realised entry fill used by an outcome calculation." ;
+    sh:datatype xsd:decimal ;
+    sh:order "45"^^xsd:integer ;
+    bsi:unit "per_share_INR" .
+
+_:TechnicalSignal_target_1_prop     sh:path bsip:target_1 ;
+    sh:name "Target 1" ;
+    sh:description "First advised target." ;
+    sh:datatype xsd:decimal ;
+    sh:order "46"^^xsd:integer ;
+    bsi:unit "per_share_INR" .
+
+_:TechnicalSignal_confidence_prop     sh:path bsip:confidence ;
+    sh:name "Identity or evidence confidence" ;
+    sh:description "Explicit confidence assigned to identity or evidence metadata." ;
+    sh:datatype xsd:decimal ;
+    sh:order "47"^^xsd:integer ;
+    bsi:unit "probability" .
+
+_:TechnicalSignal_trade_reasoning_prop     sh:path bsip:trade_reasoning ;
+    sh:name "Trade reasoning" ;
+    sh:description "Why the platform served this trade. Generated text — an explanation, not evidence." ;
+    sh:datatype xsd:string ;
+    sh:order "48"^^xsd:integer .
+
+_:TechnicalSignal_technical_score_prop     sh:path bsip:technical_score ;
+    sh:name "Technical score" ;
+    sh:description "Rule-based technical engine output." ;
+    sh:datatype xsd:decimal ;
+    sh:order "49"^^xsd:integer ;
+    bsi:unit "score_0_100" .
+
+_:TechnicalSignal_composite_prop     sh:path bsip:composite ;
+    sh:name "Composite" ;
+    sh:description "Multi-engine composite stored per symbol and date." ;
+    sh:datatype xsd:decimal ;
+    sh:order "50"^^xsd:integer ;
+    bsi:unit "score_0_100" .
+
+_:TechnicalSignal_status_prop     sh:path bsip:status ;
+    sh:name "Check status" ;
+    sh:description "Result of a data-quality check." ;
+    sh:datatype xsd:string ;
+    sh:order "51"^^xsd:integer ;
+    bsi:vocabulary bsiv:data_quality_status ;
+    bsi:openEndedVocabulary "data_quality_results.status" .
+
+_:TechnicalSignal_generated_at_prop     sh:path bsip:generated_at ;
+    sh:name "Generated at" ;
+    sh:description "Time a decision or derived artifact was generated." ;
+    sh:datatype xsd:dateTime ;
+    sh:order "52"^^xsd:integer .
+
+_:TechnicalSignal_created_at_prop     sh:path bsip:created_at ;
+    sh:name "Created at" ;
+    sh:description "Time the semantic row was created." ;
+    sh:datatype xsd:dateTime ;
+    sh:order "53"^^xsd:integer .
+
+_:TechnicalSignal_screener_stock_score_prop     sh:path bsip:screener_stock_score ;
+    sh:name "Screener stock score" ;
+    sh:description "Aggregate screener evidence for the symbol." ;
+    sh:datatype xsd:decimal ;
+    sh:order "54"^^xsd:integer ;
+    bsi:unit "score_0_100" .
+
+_:TechnicalSignal_bullish_screener_count_prop     sh:path bsip:bullish_screener_count ;
+    sh:name "Bullish screener count" ;
+    sh:description "Screener appearances with an inferred bullish bias." ;
+    sh:datatype xsd:integer ;
+    sh:order "55"^^xsd:integer ;
+    bsi:unit "count" .
+
+_:TechnicalSignal_horizon_days_prop     sh:path bsip:horizon_days ;
+    sh:name "Horizon (days)" ;
+    sh:description "Evaluation horizon a signal or outcome is expressed over. A parameter of the label, not a property of the market." ;
+    sh:datatype xsd:integer ;
+    sh:order "56"^^xsd:integer ;
+    bsi:unit "count" .
+
+_:TechnicalSignal_resolved_at_prop     sh:path bsip:resolved_at ;
+    sh:name "Resolved at" ;
+    sh:description "Time an outcome became final." ;
+    sh:datatype xsd:dateTime ;
+    sh:order "57"^^xsd:integer .
+
+_:TechnicalSignal_exit_price_prop     sh:path bsip:exit_price ;
+    sh:name "Exit price" ;
+    sh:description "Realised exit fill; only exists on resolved outcomes." ;
+    sh:datatype xsd:decimal ;
+    sh:order "58"^^xsd:integer ;
+    bsi:unit "per_share_INR" .
+
+_:TechnicalSignal_exit_reason_prop     sh:path bsip:exit_reason ;
+    sh:name "Exit reason" ;
+    sh:description "Why a tracked position closed. `NO_ENTRY_PRICE` and `SUSPECT_DATA` are integrity exits, not labels, and must be dropped before grading." ;
+    sh:datatype xsd:string ;
+    sh:order "59"^^xsd:integer ;
+    bsi:vocabulary bsiv:exit_reason ;
+    sh:in _:TechnicalSignal_exit_reason_in0 .
+
+_:TechnicalSignal_exit_reason_in0     rdf:first "TIME_EXIT" ;
+    rdf:rest _:TechnicalSignal_exit_reason_in1 .
+
+_:TechnicalSignal_exit_reason_in1     rdf:first "TIME_EXIT_PARTIAL" ;
+    rdf:rest _:TechnicalSignal_exit_reason_in2 .
+
+_:TechnicalSignal_exit_reason_in2     rdf:first "STOP_LOSS" ;
+    rdf:rest _:TechnicalSignal_exit_reason_in3 .
+
+_:TechnicalSignal_exit_reason_in3     rdf:first "TRAILING_STOP" ;
+    rdf:rest _:TechnicalSignal_exit_reason_in4 .
+
+_:TechnicalSignal_exit_reason_in4     rdf:first "NO_ENTRY_PRICE" ;
+    rdf:rest _:TechnicalSignal_exit_reason_in5 .
+
+_:TechnicalSignal_exit_reason_in5     rdf:first "SUSPECT_DATA" ;
+    rdf:rest rdf:nil .
 
 bsi:EngineScoreShape     rdf:type sh:NodeShape ;
     sh:targetClass bsi:EngineScore ;
@@ -3264,7 +3520,7 @@ bsi:SignalOutcomeShape     rdf:type sh:NodeShape ;
     sh:name "Signal outcome" ;
     sh:description "The resolved result of a signal: entry, exit, horizon, return and the outcome label, under one of two possibly-different labelling rules." ;
     bsi:grain "(symbol, signal_date, horizon_days, signal_source)" ;
-    sh:property _:SignalOutcome_symbol_prop, _:SignalOutcome_signal_date_prop, _:SignalOutcome_horizon_days_prop, _:SignalOutcome_classification_prop, _:SignalOutcome_unified_score_prop, _:SignalOutcome_sector_prop, _:SignalOutcome_regime_prop, _:SignalOutcome_return_pct_prop, _:SignalOutcome_excess_return_prop, _:SignalOutcome_mae_pct_prop, _:SignalOutcome_mfe_pct_prop, _:SignalOutcome_attribution_cause_prop, _:SignalOutcome_computed_at_prop, _:SignalOutcome_entry_price_prop, _:SignalOutcome_check_date_prop, _:SignalOutcome_exit_price_prop, _:SignalOutcome_outcome_prop, _:SignalOutcome_signal_score_prop, _:SignalOutcome_signals_json_prop, _:SignalOutcome_max_return_pct_prop, _:SignalOutcome_label_definition_prop, _:SignalOutcome_is_suspect_prop, _:SignalOutcome_signal_source_prop, _:SignalOutcome_id_prop, _:SignalOutcome_exit_reason_prop .
+    sh:property _:SignalOutcome_symbol_prop, _:SignalOutcome_signal_date_prop, _:SignalOutcome_horizon_days_prop, _:SignalOutcome_classification_prop, _:SignalOutcome_unified_score_prop, _:SignalOutcome_sector_prop, _:SignalOutcome_regime_prop, _:SignalOutcome_return_pct_prop, _:SignalOutcome_excess_return_prop, _:SignalOutcome_mae_pct_prop, _:SignalOutcome_mfe_pct_prop, _:SignalOutcome_attribution_cause_prop, _:SignalOutcome_computed_at_prop, _:SignalOutcome_entry_price_prop, _:SignalOutcome_target_1_prop, _:SignalOutcome_stop_loss_prop, _:SignalOutcome_high_prop, _:SignalOutcome_low_prop, _:SignalOutcome_close_prop, _:SignalOutcome_exit_price_prop, _:SignalOutcome_exit_reason_prop, _:SignalOutcome_outcome_prop, _:SignalOutcome_resolved_at_prop, _:SignalOutcome_check_date_prop, _:SignalOutcome_signal_score_prop, _:SignalOutcome_signals_json_prop, _:SignalOutcome_max_return_pct_prop, _:SignalOutcome_label_definition_prop, _:SignalOutcome_is_suspect_prop, _:SignalOutcome_signal_source_prop, _:SignalOutcome_id_prop .
 
 _:SignalOutcome_symbol_prop     sh:path bsip:symbol ;
     sh:name "Symbol" ;
@@ -3421,102 +3677,53 @@ _:SignalOutcome_entry_price_prop     sh:path bsip:entry_price ;
     sh:order "14"^^xsd:integer ;
     bsi:unit "per_share_INR" .
 
-_:SignalOutcome_check_date_prop     sh:path bsip:check_date ;
-    sh:name "Check date" ;
-    sh:description "Session an outcome was resolved on; with `signal_date` it bounds the window." ;
-    sh:datatype xsd:date ;
+_:SignalOutcome_target_1_prop     sh:path bsip:target_1 ;
+    sh:name "Target 1" ;
+    sh:description "First advised target." ;
+    sh:datatype xsd:decimal ;
     sh:order "15"^^xsd:integer ;
-    bsi:unit "calendar_day" .
+    bsi:unit "per_share_INR" .
+
+_:SignalOutcome_stop_loss_prop     sh:path bsip:stop_loss ;
+    sh:name "Stop loss" ;
+    sh:description "Advised protective stop." ;
+    sh:datatype xsd:decimal ;
+    sh:order "16"^^xsd:integer ;
+    bsi:unit "per_share_INR" .
+
+_:SignalOutcome_high_prop     sh:path bsip:high ;
+    sh:name "High" ;
+    sh:description "Session high." ;
+    sh:datatype xsd:decimal ;
+    sh:order "17"^^xsd:integer ;
+    bsi:unit "per_share_INR" .
+
+_:SignalOutcome_low_prop     sh:path bsip:low ;
+    sh:name "Low" ;
+    sh:description "Session low." ;
+    sh:datatype xsd:decimal ;
+    sh:order "18"^^xsd:integer ;
+    bsi:unit "per_share_INR" .
+
+_:SignalOutcome_close_prop     sh:path bsip:close ;
+    sh:name "Close" ;
+    sh:description "Session close. The reference price for almost every downstream calculation." ;
+    sh:datatype xsd:decimal ;
+    sh:order "19"^^xsd:integer ;
+    bsi:unit "per_share_INR" .
 
 _:SignalOutcome_exit_price_prop     sh:path bsip:exit_price ;
     sh:name "Exit price" ;
     sh:description "Realised exit fill; only exists on resolved outcomes." ;
     sh:datatype xsd:decimal ;
-    sh:order "16"^^xsd:integer ;
-    bsi:unit "per_share_INR" .
-
-_:SignalOutcome_outcome_prop     sh:path bsip:outcome ;
-    sh:name "Outcome" ;
-    sh:description "Resolved result of a signal under its recorded labelling rule — the platform's primary supervised target." ;
-    sh:datatype xsd:string ;
-    sh:order "17"^^xsd:integer ;
-    bsi:vocabulary bsiv:outcome ;
-    sh:in _:SignalOutcome_outcome_in0 .
-
-_:SignalOutcome_outcome_in0     rdf:first "WIN" ;
-    rdf:rest _:SignalOutcome_outcome_in1 .
-
-_:SignalOutcome_outcome_in1     rdf:first "LOSS" ;
-    rdf:rest _:SignalOutcome_outcome_in2 .
-
-_:SignalOutcome_outcome_in2     rdf:first "STOP_LOSS" ;
-    rdf:rest _:SignalOutcome_outcome_in3 .
-
-_:SignalOutcome_outcome_in3     rdf:first "NEUTRAL" ;
-    rdf:rest _:SignalOutcome_outcome_in4 .
-
-_:SignalOutcome_outcome_in4     rdf:first "PENDING" ;
-    rdf:rest rdf:nil .
-
-_:SignalOutcome_signal_score_prop     sh:path bsip:signal_score ;
-    sh:name "Signal score" ;
-    sh:description "Score attached to a technical signal at creation." ;
-    sh:datatype xsd:decimal ;
-    sh:order "18"^^xsd:integer ;
-    bsi:unit "score_0_100" .
-
-_:SignalOutcome_signals_json_prop     sh:path bsip:signals_json ;
-    sh:name "Signals payload" ;
-    sh:description "Serialized signal bundle for the row." ;
-    sh:datatype rdf:JSON ;
-    sh:order "19"^^xsd:integer .
-
-_:SignalOutcome_max_return_pct_prop     sh:path bsip:max_return_pct ;
-    sh:name "Max return in window" ;
-    sh:description "Peak return recorded for the signal." ;
-    sh:datatype xsd:decimal ;
     sh:order "20"^^xsd:integer ;
-    bsi:unit "percent" .
-
-_:SignalOutcome_label_definition_prop     sh:path bsip:label_definition ;
-    sh:name "Label definition" ;
-    sh:description "Which rule produced the label. Labels are NOT comparable across definitions — always filter on this column before aggregating accuracy." ;
-    sh:datatype xsd:string ;
-    sh:order "21"^^xsd:integer ;
-    bsi:vocabulary bsiv:label_definition ;
-    sh:in _:SignalOutcome_label_definition_in0 .
-
-_:SignalOutcome_label_definition_in0     rdf:first "path_barrier" ;
-    rdf:rest _:SignalOutcome_label_definition_in1 .
-
-_:SignalOutcome_label_definition_in1     rdf:first "terminal_pct2" ;
-    rdf:rest rdf:nil .
-
-_:SignalOutcome_is_suspect_prop     sh:path bsip:is_suspect ;
-    sh:name "Suspect row" ;
-    sh:description "Quarantined by a data-quality rule. Filter it OUT of any training panel; never impute over it silently." ;
-    sh:datatype xsd:boolean ;
-    sh:order "22"^^xsd:integer .
-
-_:SignalOutcome_signal_source_prop     sh:path bsip:signal_source ;
-    sh:name "Signal source" ;
-    sh:description "Which producer emitted the signal." ;
-    sh:datatype xsd:string ;
-    sh:order "23"^^xsd:integer ;
-    bsi:vocabulary bsiv:signal_source ;
-    bsi:openEndedVocabulary "signal_outcomes.signal_source + unified_signal_outcomes.signal_source" .
-
-_:SignalOutcome_id_prop     sh:path bsip:id ;
-    sh:name "Row id" ;
-    sh:description "Surrogate key that is NOT stable across a re-fetch or backfill. Never join on this across runs — use the table's natural key." ;
-    sh:datatype xsd:string ;
-    sh:order "24"^^xsd:integer .
+    bsi:unit "per_share_INR" .
 
 _:SignalOutcome_exit_reason_prop     sh:path bsip:exit_reason ;
     sh:name "Exit reason" ;
     sh:description "Why a tracked position closed. `NO_ENTRY_PRICE` and `SUSPECT_DATA` are integrity exits, not labels, and must be dropped before grading." ;
     sh:datatype xsd:string ;
-    sh:order "25"^^xsd:integer ;
+    sh:order "21"^^xsd:integer ;
     bsi:vocabulary bsiv:exit_reason ;
     sh:in _:SignalOutcome_exit_reason_in0 .
 
@@ -3537,6 +3744,96 @@ _:SignalOutcome_exit_reason_in4     rdf:first "NO_ENTRY_PRICE" ;
 
 _:SignalOutcome_exit_reason_in5     rdf:first "SUSPECT_DATA" ;
     rdf:rest rdf:nil .
+
+_:SignalOutcome_outcome_prop     sh:path bsip:outcome ;
+    sh:name "Outcome" ;
+    sh:description "Resolved result of a signal under its recorded labelling rule — the platform's primary supervised target." ;
+    sh:datatype xsd:string ;
+    sh:order "22"^^xsd:integer ;
+    bsi:vocabulary bsiv:outcome ;
+    sh:in _:SignalOutcome_outcome_in0 .
+
+_:SignalOutcome_outcome_in0     rdf:first "WIN" ;
+    rdf:rest _:SignalOutcome_outcome_in1 .
+
+_:SignalOutcome_outcome_in1     rdf:first "LOSS" ;
+    rdf:rest _:SignalOutcome_outcome_in2 .
+
+_:SignalOutcome_outcome_in2     rdf:first "STOP_LOSS" ;
+    rdf:rest _:SignalOutcome_outcome_in3 .
+
+_:SignalOutcome_outcome_in3     rdf:first "NEUTRAL" ;
+    rdf:rest _:SignalOutcome_outcome_in4 .
+
+_:SignalOutcome_outcome_in4     rdf:first "PENDING" ;
+    rdf:rest rdf:nil .
+
+_:SignalOutcome_resolved_at_prop     sh:path bsip:resolved_at ;
+    sh:name "Resolved at" ;
+    sh:description "Time an outcome became final." ;
+    sh:datatype xsd:dateTime ;
+    sh:order "23"^^xsd:integer .
+
+_:SignalOutcome_check_date_prop     sh:path bsip:check_date ;
+    sh:name "Check date" ;
+    sh:description "Session an outcome was resolved on; with `signal_date` it bounds the window." ;
+    sh:datatype xsd:date ;
+    sh:order "24"^^xsd:integer ;
+    bsi:unit "calendar_day" .
+
+_:SignalOutcome_signal_score_prop     sh:path bsip:signal_score ;
+    sh:name "Signal score" ;
+    sh:description "Score attached to a technical signal at creation." ;
+    sh:datatype xsd:decimal ;
+    sh:order "25"^^xsd:integer ;
+    bsi:unit "score_0_100" .
+
+_:SignalOutcome_signals_json_prop     sh:path bsip:signals_json ;
+    sh:name "Signals payload" ;
+    sh:description "Serialized signal bundle for the row." ;
+    sh:datatype rdf:JSON ;
+    sh:order "26"^^xsd:integer .
+
+_:SignalOutcome_max_return_pct_prop     sh:path bsip:max_return_pct ;
+    sh:name "Max return in window" ;
+    sh:description "Peak return recorded for the signal." ;
+    sh:datatype xsd:decimal ;
+    sh:order "27"^^xsd:integer ;
+    bsi:unit "percent" .
+
+_:SignalOutcome_label_definition_prop     sh:path bsip:label_definition ;
+    sh:name "Label definition" ;
+    sh:description "Which rule produced the label. Labels are NOT comparable across definitions — always filter on this column before aggregating accuracy." ;
+    sh:datatype xsd:string ;
+    sh:order "28"^^xsd:integer ;
+    bsi:vocabulary bsiv:label_definition ;
+    sh:in _:SignalOutcome_label_definition_in0 .
+
+_:SignalOutcome_label_definition_in0     rdf:first "path_barrier" ;
+    rdf:rest _:SignalOutcome_label_definition_in1 .
+
+_:SignalOutcome_label_definition_in1     rdf:first "terminal_pct2" ;
+    rdf:rest rdf:nil .
+
+_:SignalOutcome_is_suspect_prop     sh:path bsip:is_suspect ;
+    sh:name "Suspect row" ;
+    sh:description "Quarantined by a data-quality rule. Filter it OUT of any training panel; never impute over it silently." ;
+    sh:datatype xsd:boolean ;
+    sh:order "29"^^xsd:integer .
+
+_:SignalOutcome_signal_source_prop     sh:path bsip:signal_source ;
+    sh:name "Signal source" ;
+    sh:description "Which producer emitted the signal." ;
+    sh:datatype xsd:string ;
+    sh:order "30"^^xsd:integer ;
+    bsi:vocabulary bsiv:signal_source ;
+    bsi:openEndedVocabulary "signal_outcomes.signal_source + unified_signal_outcomes.signal_source" .
+
+_:SignalOutcome_id_prop     sh:path bsip:id ;
+    sh:name "Row id" ;
+    sh:description "Surrogate key that is NOT stable across a re-fetch or backfill. Never join on this across runs — use the table's natural key." ;
+    sh:datatype xsd:string ;
+    sh:order "31"^^xsd:integer .
 
 bsi:SignalExcursionShape     rdf:type sh:NodeShape ;
     sh:targetClass bsi:SignalExcursion ;
@@ -3626,7 +3923,7 @@ bsi:ScreenerShape     rdf:type sh:NodeShape ;
     sh:name "Screener" ;
     sh:description "A vendor screener definition with its inferred sentiment, category, reliability tier and classification confidence." ;
     bsi:grain "one row per screener" ;
-    sh:property _:Screener_id_prop, _:Screener_name_prop, _:Screener_source_prop, _:Screener_inferred_sentiment_prop, _:Screener_inferred_category_prop, _:Screener_tier_prop, _:Screener_last_updated_prop, _:Screener_computed_at_prop .
+    sh:property _:Screener_id_prop, _:Screener_name_prop, _:Screener_source_prop, _:Screener_inferred_sentiment_prop, _:Screener_inferred_category_prop, _:Screener_tier_prop, _:Screener_last_updated_prop, _:Screener_computed_at_prop, _:Screener_category_prop, _:Screener_horizon_prop, _:Screener_confidence_prop, _:Screener_screener_stock_score_prop, _:Screener_url_prop, _:Screener_fetched_at_prop .
 
 _:Screener_id_prop     sh:path bsip:id ;
     sh:name "Row id" ;
@@ -3691,6 +3988,44 @@ _:Screener_computed_at_prop     sh:path bsip:computed_at ;
     sh:description "When the platform produced the row. NOT uniform across tables: TEXT in `unified_recommendations`, native TIMESTAMPTZ in `confluence_signals`. Cast before comparing the two." ;
     sh:datatype xsd:dateTime ;
     sh:order "8"^^xsd:integer .
+
+_:Screener_category_prop     sh:path bsip:category ;
+    sh:name "Category" ;
+    sh:description "Registry's category classification." ;
+    sh:datatype xsd:string ;
+    sh:order "9"^^xsd:integer .
+
+_:Screener_horizon_prop     sh:path bsip:horizon ;
+    sh:name "Claim horizon" ;
+    sh:description "Time horizon attached to a claim." ;
+    sh:datatype xsd:string ;
+    sh:order "10"^^xsd:integer .
+
+_:Screener_confidence_prop     sh:path bsip:confidence ;
+    sh:name "Identity or evidence confidence" ;
+    sh:description "Explicit confidence assigned to identity or evidence metadata." ;
+    sh:datatype xsd:decimal ;
+    sh:order "11"^^xsd:integer ;
+    bsi:unit "probability" .
+
+_:Screener_screener_stock_score_prop     sh:path bsip:screener_stock_score ;
+    sh:name "Screener stock score" ;
+    sh:description "Aggregate screener evidence for the symbol." ;
+    sh:datatype xsd:decimal ;
+    sh:order "12"^^xsd:integer ;
+    bsi:unit "score_0_100" .
+
+_:Screener_url_prop     sh:path bsip:url ;
+    sh:name "URL" ;
+    sh:description "Source URL of the item." ;
+    sh:datatype xsd:string ;
+    sh:order "13"^^xsd:integer .
+
+_:Screener_fetched_at_prop     sh:path bsip:fetched_at ;
+    sh:name "Fetched at" ;
+    sh:description "When the provider response was received — distinct from the date the observation refers to." ;
+    sh:datatype xsd:dateTime ;
+    sh:order "14"^^xsd:integer .
 
 bsi:ScreenerAppearanceShape     rdf:type sh:NodeShape ;
     sh:targetClass bsi:ScreenerAppearance ;
@@ -3989,7 +4324,7 @@ bsi:JobRunShape     rdf:type sh:NodeShape ;
     sh:name "Job run" ;
     sh:description "Per-job heartbeat: last status, last success, last error and run/failure counts." ;
     bsi:grain "one row per job" ;
-    sh:property _:JobRun_job_name_prop, _:JobRun_last_status_prop, _:JobRun_computed_at_prop, _:JobRun_last_error_prop, _:JobRun_run_count_prop, _:JobRun_fail_count_prop .
+    sh:property _:JobRun_job_name_prop, _:JobRun_last_status_prop, _:JobRun_computed_at_prop, _:JobRun_last_error_prop, _:JobRun_run_count_prop, _:JobRun_fail_count_prop, _:JobRun_id_prop, _:JobRun_generated_at_prop, _:JobRun_status_prop, _:JobRun_content_prop .
 
 _:JobRun_job_name_prop     sh:path bsip:job_name ;
     sh:name "Job name" ;
@@ -4029,6 +4364,32 @@ _:JobRun_fail_count_prop     sh:path bsip:fail_count ;
     sh:description "Failed job runs recorded." ;
     sh:datatype xsd:integer ;
     sh:order "6"^^xsd:integer .
+
+_:JobRun_id_prop     sh:path bsip:id ;
+    sh:name "Row id" ;
+    sh:description "Surrogate key that is NOT stable across a re-fetch or backfill. Never join on this across runs — use the table's natural key." ;
+    sh:datatype xsd:string ;
+    sh:order "7"^^xsd:integer .
+
+_:JobRun_generated_at_prop     sh:path bsip:generated_at ;
+    sh:name "Generated at" ;
+    sh:description "Time a decision or derived artifact was generated." ;
+    sh:datatype xsd:dateTime ;
+    sh:order "8"^^xsd:integer .
+
+_:JobRun_status_prop     sh:path bsip:status ;
+    sh:name "Check status" ;
+    sh:description "Result of a data-quality check." ;
+    sh:datatype xsd:string ;
+    sh:order "9"^^xsd:integer ;
+    bsi:vocabulary bsiv:data_quality_status ;
+    bsi:openEndedVocabulary "data_quality_results.status" .
+
+_:JobRun_content_prop     sh:path bsip:content ;
+    sh:name "Evidence content" ;
+    sh:description "Source evidence content retained with provenance." ;
+    sh:datatype rdf:JSON ;
+    sh:order "10"^^xsd:integer .
 
 bsi:DataQualityCheckShape     rdf:type sh:NodeShape ;
     sh:targetClass bsi:DataQualityCheck ;
@@ -5574,6 +5935,106 @@ bsis:news_symbol_link.sentiment_score     rdf:type sh:NodeShape ;
     sh:targetNode bsis:news_symbol_link.sentiment_score ;
     sh:path bsip:sentiment_score .
 
+bsis:nse_corporate_announcements.seq_id     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:nse_corporate_announcements.seq_id ;
+    sh:path bsip:id ;
+    sh:minCount "1"^^xsd:integer .
+
+bsis:nse_corporate_announcements.symbol     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:nse_corporate_announcements.symbol ;
+    sh:path bsip:symbol .
+
+bsis:nse_corporate_announcements.isin     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:nse_corporate_announcements.isin ;
+    sh:path bsip:isin .
+
+bsis:nse_corporate_announcements.company_name     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:nse_corporate_announcements.company_name ;
+    sh:path bsip:company_name .
+
+bsis:nse_corporate_announcements.category     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:nse_corporate_announcements.category ;
+    sh:path bsip:category .
+
+bsis:nse_corporate_announcements.summary     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:nse_corporate_announcements.summary ;
+    sh:path bsip:summary .
+
+bsis:nse_corporate_announcements.attachment_url     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:nse_corporate_announcements.attachment_url ;
+    sh:path bsip:url .
+
+bsis:nse_corporate_announcements.industry     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:nse_corporate_announcements.industry ;
+    sh:path bsip:industry .
+
+bsis:nse_corporate_announcements.announced_at     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:nse_corporate_announcements.announced_at ;
+    sh:path bsip:published_at .
+
+bsis:nse_corporate_announcements.disseminated_at     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:nse_corporate_announcements.disseminated_at ;
+    sh:path bsip:available_at .
+
+bsis:nse_corporate_announcements.source     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:nse_corporate_announcements.source ;
+    sh:path bsip:source .
+
+bsis:nse_corporate_announcements.fetched_at     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:nse_corporate_announcements.fetched_at ;
+    sh:path bsip:fetched_at .
+
+bsis:nse_results_filings.symbol     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:nse_results_filings.symbol ;
+    sh:path bsip:symbol ;
+    sh:minCount "1"^^xsd:integer .
+
+bsis:nse_results_filings.isin     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:nse_results_filings.isin ;
+    sh:path bsip:isin .
+
+bsis:nse_results_filings.company_name     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:nse_results_filings.company_name ;
+    sh:path bsip:company_name .
+
+bsis:nse_results_filings.period_start     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:nse_results_filings.period_start ;
+    sh:path bsip:valid_from .
+
+bsis:nse_results_filings.period_end     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:nse_results_filings.period_end ;
+    sh:path bsip:as_of_date ;
+    sh:minCount "1"^^xsd:integer .
+
+bsis:nse_results_filings.period     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:nse_results_filings.period ;
+    sh:path bsip:series .
+
+bsis:nse_results_filings.filing_ts     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:nse_results_filings.filing_ts ;
+    sh:path bsip:available_at .
+
+bsis:nse_results_filings.broadcast_ts     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:nse_results_filings.broadcast_ts ;
+    sh:path bsip:published_at .
+
+bsis:nse_results_filings.seq_number     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:nse_results_filings.seq_number ;
+    sh:path bsip:id ;
+    sh:minCount "1"^^xsd:integer .
+
+bsis:nse_results_filings.xbrl_url     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:nse_results_filings.xbrl_url ;
+    sh:path bsip:url .
+
+bsis:nse_results_filings.fetched_at     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:nse_results_filings.fetched_at ;
+    sh:path bsip:fetched_at .
+
+bsis:nse_results_filings.first_observed_at     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:nse_results_filings.first_observed_at ;
+    sh:path bsip:observed_at .
+
 bsis:so_option_chain.symbol     rdf:type sh:NodeShape ;
     sh:targetNode bsis:so_option_chain.symbol ;
     sh:path bsip:symbol ;
@@ -6816,6 +7277,297 @@ bsis:intraday_recommendations.reasoning     rdf:type sh:NodeShape ;
 bsis:intraday_recommendations.news_sentiment     rdf:type sh:NodeShape ;
     sh:targetNode bsis:intraday_recommendations.news_sentiment ;
     sh:path bsip:sentiment_score .
+
+bsis:intraday_recommendations_history.symbol     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:intraday_recommendations_history.symbol ;
+    sh:path bsip:symbol ;
+    sh:minCount "1"^^xsd:integer .
+
+bsis:intraday_recommendations_history.computed_at     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:intraday_recommendations_history.computed_at ;
+    sh:path bsip:computed_at ;
+    sh:minCount "1"^^xsd:integer .
+
+bsis:intraday_recommendations_history.intraday_regime     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:intraday_recommendations_history.intraday_regime ;
+    sh:path bsip:intraday_regime .
+
+bsis:intraday_recommendations_history.intraday_score     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:intraday_recommendations_history.intraday_score ;
+    sh:path bsip:unified_score .
+
+bsis:intraday_recommendations_history.conviction_level     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:intraday_recommendations_history.conviction_level ;
+    sh:path bsip:conviction_level .
+
+bsis:intraday_recommendations_history.classification     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:intraday_recommendations_history.classification ;
+    sh:path bsip:classification .
+
+bsis:intraday_recommendations_history.screener_score     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:intraday_recommendations_history.screener_score ;
+    sh:path bsip:screener_stock_score .
+
+bsis:intraday_recommendations_history.breakout_score     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:intraday_recommendations_history.breakout_score ;
+    sh:path bsip:breakout_score .
+
+bsis:intraday_recommendations_history.news_sentiment     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:intraday_recommendations_history.news_sentiment ;
+    sh:path bsip:sentiment_score .
+
+bsis:intraday_recommendations_history.bullish_count     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:intraday_recommendations_history.bullish_count ;
+    sh:path bsip:bullish_screener_count .
+
+bsis:intraday_recommendations_history.bearish_count     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:intraday_recommendations_history.bearish_count ;
+    sh:path bsip:bearish_screener_count .
+
+bsis:intraday_recommendations_history.cmp     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:intraday_recommendations_history.cmp ;
+    sh:path bsip:cmp .
+
+bsis:intraday_recommendations_history.entry_price     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:intraday_recommendations_history.entry_price ;
+    sh:path bsip:entry_price .
+
+bsis:intraday_recommendations_history.stop_loss     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:intraday_recommendations_history.stop_loss ;
+    sh:path bsip:stop_loss .
+
+bsis:intraday_recommendations_history.target_1     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:intraday_recommendations_history.target_1 ;
+    sh:path bsip:target_1 .
+
+bsis:intraday_recommendations_history.risk_reward     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:intraday_recommendations_history.risk_reward ;
+    sh:path bsip:risk_reward .
+
+bsis:intraday_recommendations_history.position_size_pct     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:intraday_recommendations_history.position_size_pct ;
+    sh:path bsip:position_size_pct .
+
+bsis:intraday_recommendation_outcomes.symbol     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:intraday_recommendation_outcomes.symbol ;
+    sh:path bsip:symbol ;
+    sh:minCount "1"^^xsd:integer .
+
+bsis:intraday_recommendation_outcomes.computed_at     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:intraday_recommendation_outcomes.computed_at ;
+    sh:path bsip:computed_at ;
+    sh:minCount "1"^^xsd:integer .
+
+bsis:intraday_recommendation_outcomes.entry_price     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:intraday_recommendation_outcomes.entry_price ;
+    sh:path bsip:entry_price ;
+    sh:property _:intraday_recommendation_outcomes_entry_price_forbidden .
+
+('bnode', '_:intraday_recommendation_outcomes_entry_price_forbidden')     sh:path bsip:entry_price ;
+    sh:maxCount "0"^^xsd:integer ;
+    bsi:forbidden "Documented as never-usable as a feature for this table." .
+
+bsis:intraday_recommendation_outcomes.target_1     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:intraday_recommendation_outcomes.target_1 ;
+    sh:path bsip:target_1 .
+
+bsis:intraday_recommendation_outcomes.stop_loss     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:intraday_recommendation_outcomes.stop_loss ;
+    sh:path bsip:stop_loss .
+
+bsis:intraday_recommendation_outcomes.day_high     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:intraday_recommendation_outcomes.day_high ;
+    sh:path bsip:high ;
+    sh:property _:intraday_recommendation_outcomes_day_high_forbidden .
+
+('bnode', '_:intraday_recommendation_outcomes_day_high_forbidden')     sh:path bsip:high ;
+    sh:maxCount "0"^^xsd:integer ;
+    bsi:forbidden "Documented as never-usable as a feature for this table." .
+
+bsis:intraday_recommendation_outcomes.day_low     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:intraday_recommendation_outcomes.day_low ;
+    sh:path bsip:low ;
+    sh:property _:intraday_recommendation_outcomes_day_low_forbidden .
+
+('bnode', '_:intraday_recommendation_outcomes_day_low_forbidden')     sh:path bsip:low ;
+    sh:maxCount "0"^^xsd:integer ;
+    bsi:forbidden "Documented as never-usable as a feature for this table." .
+
+bsis:intraday_recommendation_outcomes.day_close     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:intraday_recommendation_outcomes.day_close ;
+    sh:path bsip:close ;
+    sh:property _:intraday_recommendation_outcomes_day_close_forbidden .
+
+('bnode', '_:intraday_recommendation_outcomes_day_close_forbidden')     sh:path bsip:close ;
+    sh:maxCount "0"^^xsd:integer ;
+    bsi:forbidden "Documented as never-usable as a feature for this table." .
+
+bsis:intraday_recommendation_outcomes.exit_price     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:intraday_recommendation_outcomes.exit_price ;
+    sh:path bsip:exit_price ;
+    sh:property _:intraday_recommendation_outcomes_exit_price_forbidden .
+
+('bnode', '_:intraday_recommendation_outcomes_exit_price_forbidden')     sh:path bsip:exit_price ;
+    sh:maxCount "0"^^xsd:integer ;
+    bsi:forbidden "Documented as never-usable as a feature for this table." .
+
+bsis:intraday_recommendation_outcomes.exit_reason     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:intraday_recommendation_outcomes.exit_reason ;
+    sh:path bsip:exit_reason ;
+    sh:readOnly true ;
+    sh:property _:intraday_recommendation_outcomes_exit_reason_forbidden .
+
+('bnode', '_:intraday_recommendation_outcomes_exit_reason_forbidden')     sh:path bsip:exit_reason ;
+    sh:maxCount "0"^^xsd:integer ;
+    bsi:forbidden "Documented as never-usable as a feature for this table." .
+
+bsis:intraday_recommendation_outcomes.pnl_pct     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:intraday_recommendation_outcomes.pnl_pct ;
+    sh:path bsip:return_pct ;
+    sh:readOnly true ;
+    sh:property _:intraday_recommendation_outcomes_pnl_pct_forbidden .
+
+('bnode', '_:intraday_recommendation_outcomes_pnl_pct_forbidden')     sh:path bsip:return_pct ;
+    sh:maxCount "0"^^xsd:integer ;
+    bsi:forbidden "Documented as never-usable as a feature for this table." .
+
+bsis:intraday_recommendation_outcomes.outcome     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:intraday_recommendation_outcomes.outcome ;
+    sh:path bsip:outcome ;
+    sh:readOnly true ;
+    sh:property _:intraday_recommendation_outcomes_outcome_forbidden .
+
+('bnode', '_:intraday_recommendation_outcomes_outcome_forbidden')     sh:path bsip:outcome ;
+    sh:maxCount "0"^^xsd:integer ;
+    bsi:forbidden "Documented as never-usable as a feature for this table." .
+
+bsis:intraday_recommendation_outcomes.resolved_at     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:intraday_recommendation_outcomes.resolved_at ;
+    sh:path bsip:resolved_at .
+
+bsis:intraday_recommendation_outcomes.direction     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:intraday_recommendation_outcomes.direction ;
+    sh:path bsip:classification .
+
+bsis:unified_signals.id     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:unified_signals.id ;
+    sh:path bsip:id ;
+    sh:minCount "1"^^xsd:integer .
+
+bsis:unified_signals.symbol     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:unified_signals.symbol ;
+    sh:path bsip:symbol .
+
+bsis:unified_signals.signal_date     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:unified_signals.signal_date ;
+    sh:path bsip:signal_date .
+
+bsis:unified_signals.signal_source     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:unified_signals.signal_source ;
+    sh:path bsip:signal_source .
+
+bsis:unified_signals.signal_type     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:unified_signals.signal_type ;
+    sh:path bsip:classification .
+
+bsis:unified_signals.entry_price     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:unified_signals.entry_price ;
+    sh:path bsip:entry_price .
+
+bsis:unified_signals.target_price     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:unified_signals.target_price ;
+    sh:path bsip:target_1 .
+
+bsis:unified_signals.stop_loss     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:unified_signals.stop_loss ;
+    sh:path bsip:stop_loss .
+
+bsis:unified_signals.confidence_score     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:unified_signals.confidence_score ;
+    sh:path bsip:confidence .
+
+bsis:unified_signals.reasoning     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:unified_signals.reasoning ;
+    sh:path bsip:trade_reasoning ;
+    sh:property _:unified_signals_reasoning_forbidden .
+
+('bnode', '_:unified_signals_reasoning_forbidden')     sh:path bsip:trade_reasoning ;
+    sh:maxCount "0"^^xsd:integer ;
+    bsi:forbidden "Documented as never-usable as a feature for this table." .
+
+bsis:unified_signals.technical_score     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:unified_signals.technical_score ;
+    sh:path bsip:technical_score .
+
+bsis:unified_signals.quant_score     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:unified_signals.quant_score ;
+    sh:path bsip:composite .
+
+bsis:unified_signals.ai_reasoning     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:unified_signals.ai_reasoning ;
+    sh:path bsip:ai_insight ;
+    sh:property _:unified_signals_ai_reasoning_forbidden .
+
+('bnode', '_:unified_signals_ai_reasoning_forbidden')     sh:path bsip:ai_insight ;
+    sh:maxCount "0"^^xsd:integer ;
+    bsi:forbidden "Documented as never-usable as a feature for this table." .
+
+bsis:unified_signals.status     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:unified_signals.status ;
+    sh:path bsip:status ;
+    sh:property _:unified_signals_status_forbidden .
+
+('bnode', '_:unified_signals_status_forbidden')     sh:path bsip:status ;
+    sh:maxCount "0"^^xsd:integer ;
+    bsi:forbidden "Documented as never-usable as a feature for this table." .
+
+bsis:unified_signals.signal_generated_at     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:unified_signals.signal_generated_at ;
+    sh:path bsip:generated_at .
+
+bsis:unified_signals.created_at     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:unified_signals.created_at ;
+    sh:path bsip:created_at .
+
+bsis:unified_signals.screener_momentum_score     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:unified_signals.screener_momentum_score ;
+    sh:path bsip:screener_stock_score .
+
+bsis:unified_signals.screener_tier1_count     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:unified_signals.screener_tier1_count ;
+    sh:path bsip:bullish_screener_count .
+
+bsis:unified_signals.horizon_sessions     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:unified_signals.horizon_sessions ;
+    sh:path bsip:horizon_days .
+
+bsis:unified_signals.closed_at     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:unified_signals.closed_at ;
+    sh:path bsip:resolved_at ;
+    sh:property _:unified_signals_closed_at_forbidden .
+
+('bnode', '_:unified_signals_closed_at_forbidden')     sh:path bsip:resolved_at ;
+    sh:maxCount "0"^^xsd:integer ;
+    bsi:forbidden "Documented as never-usable as a feature for this table." .
+
+bsis:unified_signals.exit_price     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:unified_signals.exit_price ;
+    sh:path bsip:exit_price ;
+    sh:property _:unified_signals_exit_price_forbidden .
+
+('bnode', '_:unified_signals_exit_price_forbidden')     sh:path bsip:exit_price ;
+    sh:maxCount "0"^^xsd:integer ;
+    bsi:forbidden "Documented as never-usable as a feature for this table." .
+
+bsis:unified_signals.exit_reason     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:unified_signals.exit_reason ;
+    sh:path bsip:exit_reason ;
+    sh:readOnly true ;
+    sh:property _:unified_signals_exit_reason_forbidden .
+
+('bnode', '_:unified_signals_exit_reason_forbidden')     sh:path bsip:exit_reason ;
+    sh:maxCount "0"^^xsd:integer ;
+    bsi:forbidden "Documented as never-usable as a feature for this table." .
 
 bsis:confluence_signals.symbol     rdf:type sh:NodeShape ;
     sh:targetNode bsis:confluence_signals.symbol ;
@@ -8492,3 +9244,66 @@ bsis:market_data_watermark.run_ref     rdf:type sh:NodeShape ;
 bsis:market_data_watermark.recorded_at     rdf:type sh:NodeShape ;
     sh:targetNode bsis:market_data_watermark.recorded_at ;
     sh:path bsip:recorded_at .
+
+bsis:screener_catalog.screener_id     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:screener_catalog.screener_id ;
+    sh:path bsip:id ;
+    sh:minCount "1"^^xsd:integer .
+
+bsis:screener_catalog.source     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:screener_catalog.source ;
+    sh:path bsip:source ;
+    sh:minCount "1"^^xsd:integer .
+
+bsis:screener_catalog.screener_name     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:screener_catalog.screener_name ;
+    sh:path bsip:name .
+
+bsis:screener_catalog.category     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:screener_catalog.category ;
+    sh:path bsip:category .
+
+bsis:screener_catalog.signal_bias     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:screener_catalog.signal_bias ;
+    sh:path bsip:inferred_sentiment .
+
+bsis:screener_catalog.investment_horizon     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:screener_catalog.investment_horizon ;
+    sh:path bsip:horizon .
+
+bsis:screener_catalog.confidence     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:screener_catalog.confidence ;
+    sh:path bsip:confidence .
+
+bsis:screener_catalog.score_0_100     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:screener_catalog.score_0_100 ;
+    sh:path bsip:screener_stock_score .
+
+bsis:screener_catalog.tier     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:screener_catalog.tier ;
+    sh:path bsip:tier .
+
+bsis:screener_catalog.screener_url     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:screener_catalog.screener_url ;
+    sh:path bsip:url .
+
+bsis:screener_catalog.fetched_at     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:screener_catalog.fetched_at ;
+    sh:path bsip:fetched_at .
+
+bsis:telegram_report_log.id     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:telegram_report_log.id ;
+    sh:path bsip:id ;
+    sh:minCount "1"^^xsd:integer .
+
+bsis:telegram_report_log.sent_at     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:telegram_report_log.sent_at ;
+    sh:path bsip:generated_at .
+
+bsis:telegram_report_log.ok     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:telegram_report_log.ok ;
+    sh:path bsip:status .
+
+bsis:telegram_report_log.text     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:telegram_report_log.text ;
+    sh:path bsip:content .

@@ -4,8 +4,8 @@
   "counts": {
     "classes": 61,
     "properties": 314,
-    "cards": 70,
-    "bindings": 780,
+    "cards": 77,
+    "bindings": 872,
     "relations": 39,
     "metrics": 18,
     "vocabularies": 35,
@@ -37,13 +37,13 @@
   "files": [
     {
       "file": "ontology.ttl",
-      "bytes": 556035,
-      "sha256": "03c044bf826d32affff1fb4451ef2f6d4106dee2a1a5703d0812aa83b2368a4b"
+      "bytes": 588005,
+      "sha256": "e19099f7f56b18bbcf5517e550247456dd2a4c435cdc4ebddc40eefc23aef574"
     },
     {
       "file": "ontology.jsonld",
-      "bytes": 822397,
-      "sha256": "5ba9d609b294f39652f7dedef8e2631de8191609766f67cf27ad39fd81c16471"
+      "bytes": 871009,
+      "sha256": "9fe0b0d5508082f5573fd5219da4ed77b5e63f6a5ff0161d10194991cfd3a270"
     },
     {
       "file": "context.jsonld",
@@ -52,48 +52,48 @@
     },
     {
       "file": "ontology.shacl.ttl",
-      "bytes": 360177,
-      "sha256": "0e08a67dc4a5dd7b22213efe60955323959d71a14a1c50e28caecaea60af5f8a"
+      "bytes": 395125,
+      "sha256": "20837f200485ea009b8afcb26ded90dcc7c073171535d69fc206f264d11081e7"
     },
     {
       "file": "ontology.prov.ttl",
-      "bytes": 25570,
-      "sha256": "94138b270d345bea501af5881d91b39209247369b27663fbdf201f0fcc1728ea"
+      "bytes": 27952,
+      "sha256": "6d84f9d0c7b77e80d16c249a4555fb3166c9e2c72a825424dace57b7b0426cf8"
     },
     {
       "file": "catalog.ttl",
-      "bytes": 231931,
-      "sha256": "8fcede51e0673f4bb1e63063ee3221a3a7515dd3d7e01ea5c3eb8da99d14aef2"
+      "bytes": 257880,
+      "sha256": "7ae19f00555b81d7f0cbab089d2e66a30f40927c83e8cd29fa7f91828610018d"
     },
     {
       "file": "catalog.jsonld",
-      "bytes": 342557,
-      "sha256": "43f708cb33177f7d580e8f0a4a4342a61e8ff0cdc17cbc248cc9e82c1337eba0"
+      "bytes": 380203,
+      "sha256": "6869a0c5a141af76665886797540c0c5678244ebbe9977a88f9156e1d6e6ee60"
     },
     {
       "file": "ontology.cypher",
-      "bytes": 716453,
-      "sha256": "406406d729fcc789ad07486c7f8e87db7c4bfc95aceaca53ba7a36a96dadff67"
+      "bytes": 762620,
+      "sha256": "44f7e9208be498d457a4b6714a700fb7b1df7c11e6a31d0e7bc9884062271a2e"
     },
     {
       "file": "ontology.graphml",
-      "bytes": 106195,
-      "sha256": "34a0d2e085c4a891d52a76ce24b0f1f629ed5de387b3de72870bd9e28f92c8ab"
+      "bytes": 116085,
+      "sha256": "375aa6b17e2c2c919b10a1d0fbadcc6ac66bc26999ad510ad40b4674fa91b7e4"
     },
     {
       "file": "ontology.mmd",
-      "bytes": 13751,
-      "sha256": "1f4a07ddac2f773037d0d35926e53d411c63c4d48a57f81816736c4df0a4e29e"
+      "bytes": 14393,
+      "sha256": "eb10b19986cbc8bd5e17fe504aa30df0122152acc6868ac8797894794e66766d"
     },
     {
       "file": "ontology.md",
-      "bytes": 245139,
-      "sha256": "f7138df3ccf62b4a12cdc85869eb42b42097b3caafb908b819f1d3a9d3dd4615"
+      "bytes": 256748,
+      "sha256": "192dd2583c205e97585b83021800ceeaf58ffb345d4014d4eee4531b037aad32"
     },
     {
       "file": "llms.txt",
-      "bytes": 15074,
-      "sha256": "12ddebebd48a77447baa8ca6784d603beab87f425a1aae5d1b3dcbca543fc6f5"
+      "bytes": 15248,
+      "sha256": "b8a8031ba73c7c9eafea88be35594413d1a344cc7c2cc9c69b161a7018104847"
     },
     {
       "file": "standards.txt",
@@ -102,24 +102,24 @@
     },
     {
       "file": "coverage.json",
-      "bytes": 21630,
-      "sha256": "539b2e01241cdbb6daa123543e1966a4ed5947d55a5b549597fb608d34131859"
+      "bytes": 22268,
+      "sha256": "ffcfe07c5dc14bab91ca90fae8dcc5ee5a17984166efda94a6128ca5c6211054"
     }
   ],
   "coverage": {
     "schema": "public",
     "ontology_version": "1.1.0",
-    "generated_at": "2026-11-19T18:47:18+00:00",
+    "generated_at": "2026-11-26T11:11:32+00:00",
     "counts": {
-      "live_tables": 272,
-      "documented_tables": 70,
-      "documented_tables_present": 70,
-      "undocumented_live_tables": 202,
-      "bound_columns": 780,
+      "live_tables": 275,
+      "documented_tables": 77,
+      "documented_tables_present": 77,
+      "undocumented_live_tables": 198,
+      "bound_columns": 872,
       "missing_columns": 0,
       "documented_tables_sound_pct": 100.0,
-      "decision_bearing_target": 22,
-      "decision_bearing_documented": 22,
+      "decision_bearing_target": 30,
+      "decision_bearing_documented": 30,
       "decision_bearing_coverage_pct": 100.0
     },
     "ok": true,
@@ -177,8 +177,6 @@
         "insider_transactions",
         "institutional_deal_signals",
         "intraday_breadth_snapshots",
-        "intraday_recommendation_outcomes",
-        "intraday_recommendations_history",
         "intraday_strategy_lifts",
         "investsights_announcement_intel",
         "investsights_factor_scores",
@@ -232,9 +230,10 @@
         "nse_filed_corporate_actions",
         "nse_filing_financial_observations",
         "nse_filing_financials",
+        "nse_fo_activity_contracts",
+        "nse_fo_oi_spurts_underlyings",
         "nse_ipo_calendar",
         "nse_pit_disclosures",
-        "nse_results_filings",
         "nse_shareholding_history",
         "nse_universe_history",
         "nt_fno_dashboard",
@@ -256,7 +255,6 @@
         "quant_scores_history",
         "regime_edge_status",
         "screener_appearances",
-        "screener_catalog",
         "screener_history_log",
         "screener_instances",
         "screener_membership_runs",
@@ -296,7 +294,6 @@
         "superstar_investor_activity",
         "technical_composite_scores",
         "technical_scans",
-        "telegram_report_log",
         "tl_financial_quality",
         "todos",
         "trade_journal",
@@ -318,7 +315,6 @@
         "trendlyne_stock_metrics_history",
         "trendlyne_stock_profile",
         "trendlyne_technical_snapshots",
-        "unified_signals",
         "url_candidates_validation_audit",
         "url_fetches",
         "url_field_correlations",
@@ -330,9 +326,11 @@
         "v_stock_screeners",
         "v_technical_signal_write_activity",
         "v_technical_signals_current",
-        "v_working_market_endpoints"
+        "v_working_market_endpoints",
+        "watchlist",
+        "working_capital_history"
       ],
-      "undocumented_truncated": true,
+      "undocumented_truncated": false,
       "columns_not_bound": {
         "analyst_estimates_history": [
           "eps_est_next",
@@ -504,6 +502,11 @@
         "intraday_recommendations": [
           "intraday_score"
         ],
+        "intraday_recommendations_history": [
+          "cycle_at",
+          "reversal_score",
+          "screener_score_shadow"
+        ],
         "intraday_regime_history": [
           "basis",
           "mmi",
@@ -566,6 +569,20 @@
           "tone_neu",
           "tone_pos"
         ],
+        "nse_corporate_announcements": [
+          "has_xbrl"
+        ],
+        "nse_results_filings": [
+          "audited",
+          "bank_flag",
+          "consolidated",
+          "cumulative",
+          "exch_diss_ts",
+          "ind_as",
+          "nse_symbol_raw",
+          "re_ind",
+          "relating_to"
+        ],
         "nse_stocks": [
           "admission_reason",
           "admission_sessions",
@@ -618,6 +635,12 @@
           "target_3",
           "target_alerted_at",
           "win_probability"
+        ],
+        "screener_catalog": [
+          "horiz_mult",
+          "signal_keywords",
+          "sub_mod",
+          "subcategory"
         ],
         "screener_master": [
           "category_confidence",
@@ -894,6 +917,10 @@
           "pe_vs_median_1yr",
           "pead_score"
         ],
+        "telegram_report_log": [
+          "chars",
+          "chunk_count"
+        ],
         "unified_recommendations": [
           "avg_engine_track_record",
           "est_cost_bps",
@@ -909,6 +936,9 @@
           "id",
           "intraday_max_return_pct",
           "intraday_min_return_pct"
+        ],
+        "unified_signals": [
+          "screener_cat_breadth"
         ],
         "url_endpoints": [
           "feature_targets_json",

@@ -388,3 +388,17 @@ class TestContextReport:
         assert rep["chars"] == len(rep["pack"])
         assert rep["question"].startswith("how is")
         assert isinstance(rep["hits"], list)
+
+
+class TestFeatureAudit:
+    def test_audit_feature_columns_catches_forbidden_and_label_columns(self):
+        onto = _onto()
+        audit = ai.audit_feature_columns(
+            onto, "technical_signals", ["rsi", "win_probability", "calibrated_win_probability"]
+        )
+        assert audit["ok"] is False
+        assert audit["violations"] == ["calibrated_win_probability", "win_probability"]
+
+        clean = ai.audit_feature_columns(onto, "technical_signals", ["rsi", "adx", "volume_ratio"])
+        assert clean["ok"] is True
+        assert clean["violations"] == []

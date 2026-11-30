@@ -201,7 +201,9 @@ def search(onto: Ontology, query: str, kinds: Optional[Sequence[str]] = None,
         hits.append(SearchHit(
             kind=d["kind"], name=d["name"], label=d["label"], score=round(s, 4),
             snippet=_snippet(d["body"], terms), uri=expand(d["uri"])))
-    hits.sort(key=lambda h: (-h.score, h.kind, h.name))
+    # Properties repeat their bound tables' names, so term scores alone bury the item the query names.
+    named = query.strip().lower()
+    hits.sort(key=lambda h: (h.name.lower() != named, -h.score, h.kind, h.name))
     return _dedupe(hits)[:limit]
 
 

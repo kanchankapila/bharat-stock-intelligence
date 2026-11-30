@@ -184,6 +184,23 @@ def cards() -> Tuple[DataCard, ...]:
            caveats=("One article yields many rows, so counting rows counts MENTIONS, not "
                     "articles — the two differ and the difference is usually the signal.",)),
 
+        _c("nse_corporate_announcements", "NSE corporate announcements", "NewsItem", ("seq_id",),
+           "Exchange-filed corporate announcements with category, summary, XBRL flag, and "
+           "dissemination timestamp.",
+           cadence="intraday", fresh="disseminated_at", lag=0.5, use="allowed",
+           writers=("nse_corporate_announcements_fetcher.py",),
+           caveats=("Knowable only from `disseminated_at` / `announced_at`, never from "
+                    "`fetched_at`.",)),
+
+        _c("nse_results_filings", "NSE integrated results filings", "CorporateAction",
+           ("symbol", "period_end", "seq_number"),
+           "Exchange-filed quarterly and annual financial results metadata with filing, "
+           "broadcast, and first-observed timestamps plus XBRL links.",
+           cadence="event_driven", fresh="broadcast_ts", use="allowed",
+           writers=("nse_results_filings_fetcher.py",),
+           caveats=("Point-in-time: use `filing_ts`, `broadcast_ts`, or `first_observed_at` "
+                    "as the earliest knowable time — never `period_end`.",)),
+
         _c("so_option_chain", "Stock option chain", "OptionChainRow",
            ("symbol", "date", "expiry", "strike"),
            "Per-strike, per-expiry option grid: call and put premium, volume, OI, IV and "
@@ -425,6 +442,37 @@ def cards() -> Tuple[DataCard, ...]:
            caveats=("Carries TWO timestamp columns (`computed_at` and `computed_ts`) that "
                     "share one semantic property — pick one and state which.",
                     "`reasoning` is generated text.")),
+
+        _c("intraday_recommendations_history", "Intraday recommendation history", "Recommendation",
+           ("symbol", "computed_at"),
+           "Accumulating history of every 15-minute intraday ranker cycle, including the "
+           "shadow screener score for ablation.",
+           cadence="intraday", fresh="computed_at", lag=0.5, use="caution",
+           writers=("intraday_ranker.py",),
+           caveats=("`computed_at` is the cycle stamp; `cycle_at` is the session-aligned cycle.",
+                    "`screener_score_shadow` is telemetry for shadow evaluation, not a live input.")),
+
+        _c("intraday_recommendation_outcomes", "Intraday recommendation outcomes", "SignalOutcome",
+           ("symbol", "computed_at"),
+           "Same-session resolved outcomes for intraday recommendations: entry, stop/target "
+           "touches, exit price, exit reason and realized PnL.",
+           cadence="intraday", fresh="resolved_at", use="labels",
+           writers=("intraday_outcome_resolver.py",),
+           forbidden=("entry_price", "exit_price", "exit_reason", "day_high", "day_low",
+                      "day_close", "pnl_pct", "outcome"),
+           caveats=("Outcome-side end to end: every price and PnL column is a label or "
+                    "post-entry path observation, never a feature.",)),
+
+        _c("unified_signals", "Unified published signals", "TechnicalSignal",
+           ("id",),
+           "One of the four canonical signal tables: published directional signals with "
+           "entry, target, stop loss, horizon, and lifecycle resolution.",
+           cadence="daily", fresh="signal_date", use="caution",
+           writers=("scoring_engine.py", "technical_analysis_engine.py", "signal_lifecycle.py"),
+           forbidden=("ai_reasoning", "reasoning", "exit_price", "exit_reason", "status", "closed_at"),
+           caveats=("`status`, `closed_at`, `exit_price`, and `exit_reason` are lifecycle "
+                    "resolution outputs written by `signal_lifecycle.py` — never features.",
+                    "`ai_reasoning` and `reasoning` are generated text, never evidence.")),
 
         _c("confluence_signals", "Confluence signals", "EngineScore",
            ("symbol", "computed_at"),
@@ -737,5 +785,23 @@ def cards() -> Tuple[DataCard, ...]:
            caveats=("A fresh latest row is not a complete partition; read completeness_status and "
                     "accepted/rejected counts.")),
 
+
+        _c("screener_catalog", "Screener catalog", "Screener", ("screener_id", "source"),
+           "Enriched screener catalog across Trendlyne, MoneyControl, and ET with inferred "
+           "signal bias, category, horizon multiplier, and reliability tier.",
+           cadence="on_discovery", fresh="fetched_at", use="context",
+           writers=("screener_catalog_enricher.py", "trendlyne_screener_discovery.py",
+                    "unified_ranker.py"),
+           caveats=("`source` has historical casing drift (`trendlyne` vs `Trendlyne`) — "
+                    "always join with `LOWER(source)`.",
+                    "`signal_bias` is inferred/curated metadata; screener opinions are "
+                    "never ground truth.",)),
+
+        _c("telegram_report_log", "Telegram alert delivery log", "JobRun", ("id",),
+           "Delivery log of outbound Telegram alerts and digests with timestamp, status, "
+           "chunk count, and message text.",
+           cadence="continuous", fresh="sent_at", use="forbidden",
+           writers=("telegram.ts", "recPlanAlerts.ts"),
+           caveats=("Operational delivery log, never a market feature.",)),
 
     )

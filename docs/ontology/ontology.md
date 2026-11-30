@@ -11,8 +11,8 @@ table, and which external standard it aligns to.
 |---|---|
 | Classes | 61 |
 | Properties | 314 |
-| Data cards (tables) | 70 |
-| Column bindings | 780 |
+| Data cards (tables) | 77 |
+| Column bindings | 872 |
 | Typed relations | 39 |
 | Executable metrics | 18 |
 | Controlled vocabularies | 35 (160 terms) |
@@ -87,14 +87,14 @@ flowchart LR
     Bar["Daily bar<br/>stock_ohlcv"]
     IntradayBar["Intraday bar<br/>intraday_ohlcv"]
     DeliveryObservation["Delivery observation<br/>stock_delivery_data, stock_delivery_volu..."]
-    CorporateAction["Corporate action<br/>corporate_actions"]
+    CorporateAction["Corporate action<br/>corporate_actions, nse_results_filings"]
     FundamentalSnapshot["Fundamental snapshot<br/>fundamentals_history"]
     AnalystEstimate["Analyst estimate<br/>analyst_estimates_history"]
     EarningsSurprise["Earnings surprise<br/>eps_surprise_history"]
     InsiderTransaction["Insider transaction<br/>insider_trades"]
     BlockDeal["Block / bulk deal<br/>block_deals"]
     MFHolding["Mutual-fund holding<br/>stock_mf_holdings"]
-    NewsItem["News item<br/>news_sentiment_items, news_symbol_link"]
+    NewsItem["News item<br/>news_sentiment_items, news_symbol_link, ..."]
     OptionChainRow["Option chain row<br/>so_option_chain"]
     FuturesPositioning["Futures positioning<br/>stock_futures_oi_history, fno_rollover"]
     IndexDerivativesSnapshot["Index derivatives snapshot<br/>index_max_pain, nt_index_pcr_ts"]
@@ -112,7 +112,7 @@ flowchart LR
     direction TB
     PlatformOutput["Platform output"]
     FeatureVector["Feature vector<br/>feature_store"]
-    TechnicalSignal["Technical signal<br/>technical_signals"]
+    TechnicalSignal["Technical signal<br/>technical_signals, unified_signals"]
     EngineScore["Engine score<br/>confluence_signals, engine_composite_sco..."]
     Recommendation["Recommendation<br/>unified_recommendations, unified_recomme..."]
     ModelArtifact["Model artifact<br/>model_registry"]
@@ -123,7 +123,7 @@ flowchart LR
   subgraph candidate["Candidate generation (vendor opinions)"]
     direction TB
     CandidateRecord["Candidate record"]
-    Screener["Screener<br/>screener_master"]
+    Screener["Screener<br/>screener_master, screener_catalog"]
     ScreenerAppearance["Screener appearance<br/>live_screener_appearances"]
     EventTrigger["Event trigger<br/>stock_event_triggers"]
   end
@@ -131,7 +131,7 @@ flowchart LR
     direction TB
     OutcomeRecord["Outcome record"]
     EdgeReading["Edge reading<br/>factor_edge_history"]
-    SignalOutcome["Signal outcome<br/>call_attribution, signal_outcomes, unifi..."]
+    SignalOutcome["Signal outcome<br/>call_attribution, intraday_recommendatio..."]
     SignalExcursion["Signal excursion<br/>signal_excursions"]
     ScreenerOutcome["Screener outcome<br/>live_screener_outcomes"]
     DecisionOutcome["Decision outcome<br/>market_decision_outcome"]
@@ -141,7 +141,7 @@ flowchart LR
     GovernanceRecord["Governance record"]
     TechnicalSignalObservation["Technical signal observation<br/>technical_signal_observations"]
     Endpoint["Data endpoint<br/>market_endpoint_registry, url_endpoints"]
-    JobRun["Job run<br/>job_heartbeat"]
+    JobRun["Job run<br/>job_heartbeat, telegram_report_log"]
     DataQualityCheck["Data-quality check<br/>data_quality_results"]
     DataContract["Data contract<br/>market_data_contract"]
     FeatureDefinition["Semantic feature definition<br/>semantic_feature_definition"]
@@ -249,6 +249,8 @@ flowchart LR
   tbl_stock_mf_holdings["stock_mf_holdings"]:::tbl -.-> MFHolding
   tbl_news_sentiment_items["news_sentiment_items"]:::tbl -.-> NewsItem
   tbl_news_symbol_link["news_symbol_link"]:::tbl -.-> NewsItem
+  tbl_nse_corporate_announcements["nse_corporate_announcements"]:::tbl -.-> NewsItem
+  tbl_nse_results_filings["nse_results_filings"]:::tbl -.-> CorporateAction
   tbl_so_option_chain["so_option_chain"]:::tbl -.-> OptionChainRow
   tbl_stock_futures_oi_history["stock_futures_oi_history"]:::tbl -.-> FuturesPositioning
   tbl_nse_participant_positions["nse_participant_positions"]:::tbl -.-> ParticipantPositioning
@@ -270,6 +272,9 @@ flowchart LR
   tbl_recommendation_log["recommendation_log"]:::tbl -.-> Recommendation
   tbl_call_attribution["call_attribution"]:::tbl -.-> SignalOutcome
   tbl_intraday_recommendations["intraday_recommendations"]:::tbl -.-> Recommendation
+  tbl_intraday_recommendations_history["intraday_recommendations_history"]:::tbl -.-> Recommendation
+  tbl_intraday_recommendation_outcomes["intraday_recommendation_outcomes"]:::tbl -.-> SignalOutcome
+  tbl_unified_signals["unified_signals"]:::tbl -.-> TechnicalSignal
   tbl_confluence_signals["confluence_signals"]:::tbl -.-> EngineScore
   tbl_engine_composite_scores["engine_composite_scores"]:::tbl -.-> EngineScore
   tbl_signal_outcomes["signal_outcomes"]:::tbl -.-> SignalOutcome
@@ -304,6 +309,8 @@ flowchart LR
   tbl_market_data_contract["market_data_contract"]:::tbl -.-> DataContract
   tbl_semantic_feature_definition["semantic_feature_definition"]:::tbl -.-> FeatureDefinition
   tbl_market_data_watermark["market_data_watermark"]:::tbl -.-> DataWatermark
+  tbl_screener_catalog["screener_catalog"]:::tbl -.-> Screener
+  tbl_telegram_report_log["telegram_report_log"]:::tbl -.-> JobRun
 
   classDef tbl fill:#eef2f7,stroke:#94a3b8,stroke-dasharray:3 3;
 ```
@@ -447,7 +454,7 @@ A capital-structure event with a price consequence (dividend, split, bonus, righ
 - **Grain**: (symbol, ex_date, action_type)
 - **Key**: `symbol`, `ex_date`, `action_type`
 - **Subclass of**: `Observation`
-- **Realized by**: `corporate_actions`
+- **Realized by**: `corporate_actions`, `nse_results_filings`
 - **Caveat**: The same table also carries `Quarterly Results` rows, which are not capital actions at all — filter `action_type` before computing an adjustment factor.
 
 #### `FundamentalSnapshot` — Fundamental snapshot
@@ -520,7 +527,7 @@ A news article or exchange announcement with vendor sentiment, a FinBERT tone en
 - **Grain**: one row per article/announcement
 - **Key**: `id`
 - **Subclass of**: `Observation`
-- **Realized by**: `news_sentiment_items`, `news_symbol_link`
+- **Realized by**: `news_sentiment_items`, `news_symbol_link`, `nse_corporate_announcements`
 - **Caveat**: Two sentiment sources coexist (`sentiment` from the vendor, `tone_*` from FinBERT) and can disagree; `sentiment_conflict` flags it. Whichever one a study used must be stated.
 - **Caveat**: `symbols_json` is a JSON array — a mention is NOT a foreign key. Join through `news_symbol_link` or the JSON expansion, never by string match.
 
@@ -641,7 +648,7 @@ The wide per-symbol, per-date technical panel: indicators, regime stamp, flow an
 - **Grain**: (symbol, date)
 - **Key**: `symbol`, `date`
 - **Subclass of**: `PlatformOutput`
-- **Realized by**: `technical_signals`
+- **Realized by**: `technical_signals`, `unified_signals`
 - **Caveat**: Over 300 columns of mixed provenance: raw indicators, vendor opinions (ext_* / mc_* / tl_* prefixes) and model outputs sit side by side. The binding table marks which is which.
 - **Caveat**: `win_probability` and `calibrated_win_probability` are model OUTPUTS and must not be fed back in as features.
 
@@ -662,7 +669,7 @@ The served trade: composite score, conviction bucket, action label, entry zone, 
 - **Grain**: (symbol, computed_at, timeframe)
 - **Key**: `symbol`, `computed_at`, `timeframe`
 - **Subclass of**: `PlatformOutput`
-- **Realized by**: `unified_recommendations`, `unified_recommendations_history`, `recommendation_log`, `intraday_recommendations`
+- **Realized by**: `unified_recommendations`, `unified_recommendations_history`, `recommendation_log`, `intraday_recommendations`, `intraday_recommendations_history`
 - **Caveat**: `computed_at` is TEXT here and native TIMESTAMPTZ in `confluence_signals` — cast before joining the two.
 - **Caveat**: `trade_reasoning` is generated text: an explanation, never evidence.
 - **Caveat**: The history table carries the raw meta-label behind `position_size_pct`, which the serving table does not.
@@ -716,7 +723,7 @@ A vendor screener definition with its inferred sentiment, category, reliability 
 
 - **Grain**: one row per screener
 - **Key**: `id`
-- **Realized by**: `screener_master`
+- **Realized by**: `screener_master`, `screener_catalog`
 - **Caveat**: Sentiment, category and tier are INFERRED by this platform, not supplied by the vendor: they are model output about a vendor product.
 - **Caveat**: A screener is a candidate generator, never evidence — its aggregate momentum score no longer clears the USABLE bar.
 
@@ -766,7 +773,7 @@ The resolved result of a signal: entry, exit, horizon, return and the outcome la
 - **Grain**: (symbol, signal_date, horizon_days, signal_source)
 - **Key**: `symbol`, `signal_date`, `horizon_days`
 - **Subclass of**: `OutcomeRecord`
-- **Realized by**: `call_attribution`, `signal_outcomes`, `unified_signal_outcomes`
+- **Realized by**: `call_attribution`, `intraday_recommendation_outcomes`, `signal_outcomes`, `unified_signal_outcomes`
 - **Caveat**: Labels are NOT comparable across `label_definition` (`path_barrier` vs `terminal_pct2`). Always filter on it before aggregating accuracy.
 - **Caveat**: `PENDING` rows have not elapsed — they are not negative examples.
 - **Caveat**: `NO_ENTRY_PRICE` / `SUSPECT_DATA` are integrity exits, not labels.
@@ -833,7 +840,7 @@ Per-job heartbeat: last status, last success, last error and run/failure counts.
 - **Grain**: one row per job
 - **Key**: `job_name`
 - **Subclass of**: `GovernanceRecord`
-- **Realized by**: `job_heartbeat`
+- **Realized by**: `job_heartbeat`, `telegram_report_log`
 - **Caveat**: `last_run_at` is the last ATTEMPT; `last_success_at` is what freshness should be judged against. A job that runs and fails updates the former only.
 - **Caveat**: A step exiting 0 is not evidence that data was written; this repo treats 'data not successfully written' as an error regardless of log level.
 
@@ -912,12 +919,12 @@ excluded, and the two are not the same case.
 | `accepted_rows` | count | count | context | platform | none | yes | — | 1 |
 | `active_screener_count` | count | count | coincident | platform | none | yes | — | 1 |
 | `attempts` | count | count | context | platform | none | yes | — | 1 |
-| `bearish_screener_count` | count | count | coincident | platform | none | yes | — | 4 |
-| `bullish_screener_count` | count | count | coincident | platform | none | yes | — | 4 |
+| `bearish_screener_count` | count | count | coincident | platform | none | yes | — | 5 |
+| `bullish_screener_count` | count | count | coincident | platform | none | yes | — | 6 |
 | `eff_dates` | count | count | coincident | platform | none | yes | — | 1 |
 | `engine_coverage_count` | count | count | coincident | platform | none | yes | — | 3 |
 | `expected_rows` | count | count | context | platform | none | yes | — | 1 |
-| `horizon_days` | count | count | coincident | platform | none | yes | — | 7 |
+| `horizon_days` | count | count | coincident | platform | none | yes | — | 8 |
 | `importance` | count | count | coincident | platform | none | yes | — | 1 |
 | `n_analysts` | count | count | coincident | platform | none | yes | — | 2 |
 | `news_count_5d` | count | count | coincident | platform | none | yes | — | 1 |
@@ -927,7 +934,7 @@ excluded, and the two are not the same case.
 | `stocks_count` | count | count | coincident | platform | none | yes | — | 1 |
 | `auth_type` | dimension | — | context | vendor | none | yes | — | 1 |
 | `cadence` | dimension | — | context | raw | none | yes | — | 1 |
-| `category` | dimension | — | context | vendor | none | yes | — | 7 |
+| `category` | dimension | — | context | vendor | none | yes | — | 9 |
 | `claim_status` | dimension | — | context | raw | none | yes | — | 1 |
 | `completeness_status` | dimension | — | context | raw | none | yes | — | 1 |
 | `confidence_kind` | dimension | — | context | raw | none | yes | — | 1 |
@@ -940,9 +947,9 @@ excluded, and the two are not the same case.
 | `exchange` | dimension | — | context | raw | none | yes | — | 2 |
 | `extraction_method` | dimension | — | context | raw | none | yes | — | 1 |
 | `grain` | dimension | — | context | raw | none | yes | — | 1 |
-| `horizon` | dimension | — | context | raw | none | yes | — | 1 |
+| `horizon` | dimension | — | context | raw | none | yes | — | 2 |
 | `index_name` | dimension | — | context | raw | none | yes | — | 2 |
-| `industry` | dimension | — | context | raw | none | yes | — | 2 |
+| `industry` | dimension | — | context | raw | none | yes | — | 3 |
 | `instrument_type` | dimension | — | context | raw | none | yes | — | 1 |
 | `knowledge_cutoff_kind` | dimension | — | context | raw | none | yes | — | 1 |
 | `leakage_risk` | dimension | — | context | raw | none | yes | — | 1 |
@@ -961,9 +968,9 @@ excluded, and the two are not the same case.
 | `scope` | dimension | — | context | vendor | none | yes | — | 1 |
 | `sector` | dimension | — | context | raw | none | yes | — | 7 |
 | `semantic_type` | dimension | — | context | raw | none | yes | — | 1 |
-| `series` | dimension | — | context | raw | none | yes | — | 3 |
+| `series` | dimension | — | context | raw | none | yes | — | 4 |
 | `session` | dimension | — | context | raw | none | yes | — | 1 |
-| `source` | dimension | — | context | raw | none | yes | — | 22 |
+| `source` | dimension | — | context | raw | none | yes | — | 24 |
 | `source_kind` | dimension | — | context | raw | none | yes | — | 1 |
 | `source_table` | dimension | — | context | raw | none | yes | — | 3 |
 | `source_type` | dimension | — | context | raw | none | yes | — | 1 |
@@ -977,21 +984,21 @@ excluded, and the two are not the same case.
 | `version` | dimension | — | context | raw | none | yes | — | 1 |
 | `action_type` | enum | — | context | raw | none | yes | — | 1 |
 | `adjustment_basis` | enum | — | context | raw | none | yes | — | 1 |
-| `classification` | enum | — | context | platform | none | yes | — | 8 |
-| `conviction_level` | enum | — | context | platform | none | yes | — | 4 |
+| `classification` | enum | — | context | platform | none | yes | — | 11 |
+| `conviction_level` | enum | — | context | platform | none | yes | — | 5 |
 | `impact` | enum | — | context | vendor | none | yes | — | 1 |
 | `inferred_category` | enum | — | context | platform | none | yes | — | 1 |
-| `inferred_sentiment` | enum | — | context | platform | none | yes | — | 1 |
-| `intraday_regime` | enum | — | context | platform | none | yes | — | 2 |
+| `inferred_sentiment` | enum | — | context | platform | none | yes | — | 2 |
+| `intraday_regime` | enum | — | context | platform | none | yes | — | 3 |
 | `oi_buildup` | enum | — | context | raw | none | yes | — | 1 |
 | `option_buildup` | enum | — | context | vendor | none | yes | — | 1 |
 | `quadrant` | enum | — | context | platform | none | yes | — | 1 |
 | `regime` | enum | — | context | raw | none | yes | — | 5 |
 | `sentiment` | enum | — | context | vendor | none | yes | — | 1 |
-| `signal_source` | enum | — | context | platform | none | yes | — | 2 |
-| `status` | enum | — | context | platform | none | yes | — | 1 |
+| `signal_source` | enum | — | context | platform | none | yes | — | 3 |
+| `status` | enum | — | context | platform | none | yes | — | 3 |
 | `suspect_reason` | enum | — | context | raw | none | yes | — | 1 |
-| `tier` | enum | — | context | platform | none | yes | — | 1 |
+| `tier` | enum | — | context | platform | none | yes | — | 2 |
 | `timeframe` | enum | — | context | raw | none | yes | — | 6 |
 | `tone_label` | enum | — | context | platform | none | yes | — | 1 |
 | `trade_type` | enum | — | context | raw | none | yes | — | 2 |
@@ -1009,7 +1016,7 @@ excluded, and the two are not the same case.
 | `assertion_key` | identifier | — | context | raw | none | NO | — | 1 |
 | `check_id` | identifier | — | context | raw | none | NO | — | 1 |
 | `claim_key` | identifier | — | context | raw | none | NO | — | 2 |
-| `company_name` | identifier | — | context | raw | none | NO | — | 5 |
+| `company_name` | identifier | — | context | raw | none | NO | — | 7 |
 | `content_hash` | identifier | — | context | raw | none | NO | — | 1 |
 | `contract_key` | identifier | — | context | raw | none | NO | — | 1 |
 | `contract_version` | identifier | — | context | raw | none | NO | — | 1 |
@@ -1018,11 +1025,11 @@ excluded, and the two are not the same case.
 | `extraction_version` | identifier | — | context | raw | none | NO | — | 1 |
 | `feature_key` | identifier | — | context | raw | none | NO | — | 1 |
 | `feature_set_version` | identifier | — | context | raw | none | NO | — | 1 |
-| `id` | identifier | — | context | raw | none | NO | — | 21 |
+| `id` | identifier | — | context | raw | none | NO | — | 26 |
 | `identifier_value` | identifier | — | context | raw | none | NO | — | 2 |
 | `identity_basis` | identifier | — | context | raw | none | NO | — | 2 |
 | `instrument_key` | identifier | — | context | raw | none | NO | — | 1 |
-| `isin` | identifier | — | context | raw | none | NO | — | 3 |
+| `isin` | identifier | — | context | raw | none | NO | — | 5 |
 | `issuer_key` | identifier | — | context | raw | none | NO | — | 1 |
 | `listing_key` | identifier | — | context | raw | none | NO | — | 1 |
 | `mapping_key` | identifier | — | context | raw | none | NO | — | 1 |
@@ -1042,10 +1049,10 @@ excluded, and the two are not the same case.
 | `source_uri` | identifier | — | context | raw | none | NO | — | 1 |
 | `source_version` | identifier | — | context | raw | none | NO | — | 1 |
 | `superseded_by` | identifier | — | context | raw | none | NO | — | 1 |
-| `symbol` | identifier | — | context | raw | none | NO | — | 41 |
+| `symbol` | identifier | — | context | raw | none | NO | — | 46 |
 | `attributes` | json | — | context | platform | none | NO | — | 4 |
 | `candidate_instrument_ids` | json | — | context | platform | none | NO | — | 1 |
-| `content` | json | — | context | platform | none | NO | — | 1 |
+| `content` | json | — | context | platform | none | NO | — | 2 |
 | `contract` | json | — | context | platform | none | NO | — | 1 |
 | `data_watermarks` | json | — | context | platform | none | NO | — | 1 |
 | `features_json` | json | — | context | platform | none | NO | — | 1 |
@@ -1067,32 +1074,32 @@ excluded, and the two are not the same case.
 | `viterbi_path_json` | json | — | context | platform | none | NO | — | 1 |
 | `attribution_cause` | label | — | target | label | target | NO | yes | 1 |
 | `excess_return` | label | ratio | target | label | target | NO | yes | 1 |
-| `exit_reason` | label | — | target | label | target | NO | yes | 1 |
+| `exit_reason` | label | — | target | label | target | NO | yes | 3 |
 | `label_definition` | label | — | target | label | target | NO | yes | 3 |
 | `mae_pct` | label | percent | target | label | target | NO | yes | 3 |
 | `max_return_pct` | label | percent | target | label | target | NO | yes | 1 |
 | `mfe_pct` | label | percent | target | label | target | NO | yes | 3 |
-| `outcome` | label | — | target | label | target | NO | yes | 3 |
-| `return_pct` | label | percent | target | label | target | NO | yes | 7 |
-| `close` | measure | per_share_INR | coincident | raw | none | yes | — | 5 |
-| `cmp` | measure | per_share_INR | coincident | raw | none | yes | — | 3 |
+| `outcome` | label | — | target | label | target | NO | yes | 4 |
+| `return_pct` | label | percent | target | label | target | NO | yes | 8 |
+| `close` | measure | per_share_INR | coincident | raw | none | yes | — | 6 |
+| `cmp` | measure | per_share_INR | coincident | raw | none | yes | — | 4 |
 | `contracts` | measure | shares | coincident | raw | none | yes | — | 1 |
 | `current_price` | measure | per_share_INR | coincident | vendor | none | yes | — | 1 |
 | `current_volume` | measure | — | coincident | vendor | none | yes | — | 1 |
 | `deliverable_qty` | measure | shares | coincident | raw | none | yes | — | 1 |
 | `delivery_qty` | measure | shares | lagging | raw | none | yes | — | 1 |
-| `entry_price` | measure | per_share_INR | coincident | raw | low | yes | — | 7 |
+| `entry_price` | measure | per_share_INR | coincident | raw | low | yes | — | 10 |
 | `entry_zone_high` | measure | per_share_INR | coincident | platform | none | yes | — | 2 |
 | `entry_zone_low` | measure | per_share_INR | coincident | platform | none | yes | — | 3 |
 | `eps_actual` | measure | per_share_INR | coincident | vendor | none | yes | — | 1 |
 | `eps_estimate` | measure | per_share_INR | coincident | vendor | none | yes | — | 1 |
 | `eps_surprise` | measure | per_share_INR | coincident | vendor | none | yes | — | 1 |
-| `exit_price` | measure | per_share_INR | coincident | raw | high | NO | — | 3 |
+| `exit_price` | measure | per_share_INR | coincident | raw | high | NO | — | 5 |
 | `futures_price` | measure | per_share_INR | coincident | vendor | none | yes | — | 1 |
-| `high` | measure | per_share_INR | coincident | raw | none | yes | — | 2 |
+| `high` | measure | per_share_INR | coincident | raw | none | yes | — | 3 |
 | `iv_rank` | measure | percent | coincident | vendor | none | yes | — | 1 |
 | `lot_size` | measure | shares | coincident | raw | none | yes | — | 2 |
-| `low` | measure | per_share_INR | coincident | raw | none | yes | — | 2 |
+| `low` | measure | per_share_INR | coincident | raw | none | yes | — | 3 |
 | `market_cap` | measure | INR_or_crore_UNDECLARED | lagging | raw | none | yes | — | 3 |
 | `max_pain` | measure | index_points | coincident | raw | none | yes | — | 1 |
 | `np_surprise` | measure | crore_INR | coincident | vendor | none | yes | — | 1 |
@@ -1109,9 +1116,9 @@ excluded, and the two are not the same case.
 | `pcr_oi` | measure | ratio | coincident | vendor | none | yes | — | 3 |
 | `quantity` | measure | — | coincident | raw | none | yes | — | 2 |
 | `spot_price` | measure | per_share_INR | coincident | vendor | none | yes | — | 2 |
-| `stop_loss` | measure | per_share_INR | coincident | platform | none | yes | — | 6 |
+| `stop_loss` | measure | per_share_INR | coincident | platform | none | yes | — | 9 |
 | `strike` | measure | per_share_INR | coincident | raw | none | yes | — | 1 |
-| `target_1` | measure | per_share_INR | coincident | platform | none | yes | — | 5 |
+| `target_1` | measure | per_share_INR | coincident | platform | none | yes | — | 8 |
 | `target_2` | measure | per_share_INR | coincident | platform | none | yes | — | 2 |
 | `target_3` | measure | per_share_INR | coincident | platform | none | yes | — | 2 |
 | `target_mean` | measure | per_share_INR | coincident | vendor | none | yes | — | 1 |
@@ -1133,7 +1140,7 @@ excluded, and the two are not the same case.
 | `basis` | ratio | per_share_INR | coincident | raw | none | yes | — | 1 |
 | `bb_width` | ratio | ratio | coincident | raw | none | yes | — | 2 |
 | `change_pct` | ratio | percent | coincident | raw | none | yes | — | 3 |
-| `confidence` | ratio | probability | context | platform | none | yes | — | 3 |
+| `confidence` | ratio | probability | context | platform | none | yes | — | 5 |
 | `contribution` | ratio | ratio | context | platform | none | yes | — | 1 |
 | `cost_of_carry_ann` | ratio | percent | coincident | raw | none | yes | — | 2 |
 | `debt_to_equity` | ratio | percent | coincident | raw | none | yes | — | 1 |
@@ -1149,20 +1156,20 @@ excluded, and the two are not the same case.
 | `pct_above_200dma` | ratio | percent | coincident | raw | none | yes | — | 1 |
 | `pct_transacted` | ratio | percent | coincident | raw | none | yes | — | 1 |
 | `pledge_pct` | ratio | percent | lagging | raw | none | yes | — | 2 |
-| `position_size_pct` | ratio | ratio | coincident | raw | none | yes | — | 3 |
+| `position_size_pct` | ratio | ratio | coincident | raw | none | yes | — | 4 |
 | `price_to_book` | ratio | percent | coincident | raw | none | yes | — | 1 |
 | `rank_ic` | ratio | information_coefficient | context | platform | none | yes | — | 1 |
 | `return_on_equity` | ratio | percent | coincident | raw | none | yes | — | 2 |
 | `revenue_growth` | ratio | percent | coincident | raw | none | yes | — | 1 |
-| `risk_reward` | ratio | ratio | coincident | raw | none | yes | — | 3 |
+| `risk_reward` | ratio | ratio | coincident | raw | none | yes | — | 4 |
 | `rollover_pct` | ratio | percent | coincident | raw | none | yes | — | 3 |
-| `sentiment_score` | ratio | score_minus1_1 | leading | platform | none | yes | — | 5 |
+| `sentiment_score` | ratio | score_minus1_1 | leading | platform | none | yes | — | 6 |
 | `tone_score` | ratio | score_minus1_1 | leading | platform | none | yes | — | 1 |
 | `volume_ratio` | ratio | ratio | coincident | raw | none | yes | — | 2 |
 | `adx` | score | index_points | coincident | platform | none | yes | — | 2 |
 | `atr` | score | per_share_INR | coincident | platform | none | yes | — | 3 |
-| `breakout_score` | score | score_0_100 | coincident | platform | none | yes | — | 3 |
-| `composite` | score | score_0_100 | coincident | platform | none | yes | — | 3 |
+| `breakout_score` | score | score_0_100 | coincident | platform | none | yes | — | 4 |
+| `composite` | score | score_0_100 | coincident | platform | none | yes | — | 4 |
 | `confluence_score` | score | score_0_100 | coincident | platform | none | yes | — | 3 |
 | `cs_score` | score | score_0_100 | coincident | platform | none | yes | — | 3 |
 | `dl_score` | score | score_0_100 | coincident | platform | none | yes | — | 2 |
@@ -1172,55 +1179,55 @@ excluded, and the two are not the same case.
 | `ml_score` | score | score_0_100 | coincident | platform | none | yes | — | 2 |
 | `piotroski_f_score` | score | score_0_100 | coincident | platform | none | yes | — | 1 |
 | `rsi` | score | index_points | coincident | platform | none | yes | — | 3 |
-| `screener_stock_score` | score | score_0_100 | coincident | platform | none | yes | — | 3 |
+| `screener_stock_score` | score | score_0_100 | coincident | platform | none | yes | — | 6 |
 | `signal_score` | score | score_0_100 | coincident | platform | none | yes | — | 3 |
 | `sma200` | score | per_share_INR | coincident | platform | none | yes | — | 2 |
 | `sma50` | score | per_share_INR | coincident | platform | none | yes | — | 2 |
 | `smart_money_score` | score | score_0_100 | coincident | platform | none | yes | — | 2 |
-| `technical_score` | score | score_0_100 | coincident | platform | none | yes | — | 2 |
-| `unified_score` | score | score_0_100 | coincident | platform | none | yes | — | 4 |
-| `ai_insight` | text | — | context | raw | none | NO | — | 1 |
+| `technical_score` | score | score_0_100 | coincident | platform | none | yes | — | 3 |
+| `unified_score` | score | score_0_100 | coincident | platform | none | yes | — | 5 |
+| `ai_insight` | text | — | context | raw | none | NO | — | 2 |
 | `client_name` | text | — | context | raw | none | NO | — | 1 |
 | `description` | text | — | context | raw | none | NO | — | 3 |
 | `detail` | text | — | context | raw | none | NO | — | 1 |
 | `last_error` | text | — | context | raw | none | NO | — | 1 |
 | `legal_name` | text | — | context | raw | none | NO | — | 1 |
-| `name` | text | — | context | raw | none | NO | — | 9 |
+| `name` | text | — | context | raw | none | NO | — | 10 |
 | `note` | text | — | context | raw | none | NO | — | 2 |
 | `pit_notes` | text | — | context | raw | none | NO | — | 1 |
 | `reason` | text | — | context | raw | none | NO | — | 1 |
-| `summary` | text | — | context | raw | none | NO | — | 1 |
+| `summary` | text | — | context | raw | none | NO | — | 2 |
 | `target_url` | text | — | context | raw | none | NO | — | 1 |
 | `title` | text | — | context | raw | none | NO | — | 1 |
-| `trade_reasoning` | text | — | context | raw | none | NO | — | 3 |
-| `url` | text | — | context | raw | none | NO | — | 1 |
+| `trade_reasoning` | text | — | context | raw | none | NO | — | 4 |
+| `url` | text | — | context | raw | none | NO | — | 4 |
 | `use_case` | text | — | context | raw | none | NO | — | 1 |
 | `as_of` | timestamp | — | context | raw | none | NO | — | 1 |
-| `as_of_date` | timestamp | calendar_day | context | raw | none | NO | — | 2 |
-| `available_at` | timestamp | — | context | raw | none | NO | — | 9 |
+| `as_of_date` | timestamp | calendar_day | context | raw | none | NO | — | 3 |
+| `available_at` | timestamp | — | context | raw | none | NO | — | 11 |
 | `captured_at` | timestamp | — | context | raw | none | NO | — | 5 |
 | `check_date` | timestamp | calendar_day | context | raw | high | NO | — | 3 |
-| `computed_at` | timestamp | — | context | raw | none | NO | — | 20 |
-| `created_at` | timestamp | — | context | raw | none | NO | — | 4 |
+| `computed_at` | timestamp | — | context | raw | none | NO | — | 22 |
+| `created_at` | timestamp | — | context | raw | none | NO | — | 5 |
 | `date` | timestamp | calendar_day | context | raw | none | NO | — | 21 |
 | `datetime` | timestamp | — | context | raw | none | NO | — | 2 |
 | `ex_date` | timestamp | calendar_day | context | raw | none | NO | — | 1 |
 | `expiry` | timestamp | calendar_day | context | raw | none | NO | — | 6 |
-| `fetched_at` | timestamp | — | context | raw | none | NO | — | 14 |
+| `fetched_at` | timestamp | — | context | raw | none | NO | — | 17 |
 | `first_seen` | timestamp | — | context | raw | none | NO | — | 1 |
-| `generated_at` | timestamp | — | context | raw | none | NO | — | 1 |
+| `generated_at` | timestamp | — | context | raw | none | NO | — | 3 |
 | `input_watermark` | timestamp | — | context | raw | none | NO | — | 1 |
 | `knowledge_cutoff` | timestamp | — | context | raw | none | NO | — | 1 |
 | `last_seen` | timestamp | — | context | raw | none | NO | — | 1 |
 | `last_updated` | timestamp | — | context | raw | none | NO | — | 8 |
-| `observed_at` | timestamp | — | context | raw | none | NO | — | 2 |
+| `observed_at` | timestamp | — | context | raw | none | NO | — | 3 |
 | `output_watermark` | timestamp | — | context | raw | none | NO | — | 1 |
-| `published_at` | timestamp | — | leading | raw | none | NO | — | 2 |
+| `published_at` | timestamp | — | leading | raw | none | NO | — | 4 |
 | `recorded_at` | timestamp | — | context | raw | none | NO | — | 10 |
-| `resolved_at` | timestamp | — | context | raw | none | NO | — | 1 |
-| `signal_date` | timestamp | calendar_day | context | raw | none | NO | — | 6 |
+| `resolved_at` | timestamp | — | context | raw | none | NO | — | 3 |
+| `signal_date` | timestamp | calendar_day | context | raw | none | NO | — | 7 |
 | `updated_at` | timestamp | — | context | raw | none | NO | — | 2 |
-| `valid_from` | timestamp | — | context | raw | none | NO | — | 6 |
+| `valid_from` | timestamp | — | context | raw | none | NO | — | 7 |
 | `valid_to` | timestamp | — | context | raw | none | NO | — | 6 |
 | `week_date` | timestamp | calendar_day | context | raw | none | NO | — | 1 |
 
@@ -2507,6 +2514,60 @@ Exploded news/announcement to symbol mapping with per-link sentiment — the joi
 | `published_at` | `published_at` | timestamp | none | NO | — |
 | `sentiment_score` | `sentiment_score` | ratio | none | yes | — |
 
+### `nse_corporate_announcements` — NSE corporate announcements
+
+Exchange-filed corporate announcements with category, summary, XBRL flag, and dissemination timestamp.
+
+- **Entity**: `NewsItem`  ·  **Grain**: (seq_id)
+- **Primary key**: `seq_id`
+- **Cadence**: intraday
+- **Freshness column**: `disseminated_at` (expected within 0.5h)
+- **Writers**: `nse_corporate_announcements_fetcher.py`
+- **Training use**: **allowed**
+- **Caveat**: Knowable only from `disseminated_at` / `announced_at`, never from `fetched_at`.
+
+| column | property | type | leakage | feature? | note |
+|---|---|---|---|---|---|
+| `seq_id` | `id` | identifier | none | NO | — |
+| `symbol` | `symbol` | identifier | none | NO | — |
+| `isin` | `isin` | identifier | none | NO | — |
+| `company_name` | `company_name` | identifier | none | NO | — |
+| `category` | `category` | dimension | none | yes | — |
+| `summary` | `summary` | text | none | NO | — |
+| `attachment_url` | `url` | text | none | NO | — |
+| `industry` | `industry` | dimension | none | yes | — |
+| `announced_at` | `published_at` | timestamp | none | NO | — |
+| `disseminated_at` | `available_at` | timestamp | none | NO | — |
+| `source` | `source` | dimension | none | yes | — |
+| `fetched_at` | `fetched_at` | timestamp | none | NO | — |
+
+### `nse_results_filings` — NSE integrated results filings
+
+Exchange-filed quarterly and annual financial results metadata with filing, broadcast, and first-observed timestamps plus XBRL links.
+
+- **Entity**: `CorporateAction`  ·  **Grain**: (symbol, period_end, seq_number)
+- **Primary key**: `symbol`, `period_end`, `seq_number`
+- **Cadence**: event_driven
+- **Freshness column**: `broadcast_ts`
+- **Writers**: `nse_results_filings_fetcher.py`
+- **Training use**: **allowed**
+- **Caveat**: Point-in-time: use `filing_ts`, `broadcast_ts`, or `first_observed_at` as the earliest knowable time — never `period_end`.
+
+| column | property | type | leakage | feature? | note |
+|---|---|---|---|---|---|
+| `symbol` | `symbol` | identifier | none | NO | — |
+| `isin` | `isin` | identifier | none | NO | — |
+| `company_name` | `company_name` | identifier | none | NO | — |
+| `period_start` | `valid_from` | timestamp | none | NO | — |
+| `period_end` | `as_of_date` | timestamp | none | NO | — |
+| `period` | `series` | dimension | none | yes | Fiscal period label, not an NSE series. |
+| `filing_ts` | `available_at` | timestamp | none | NO | — |
+| `broadcast_ts` | `published_at` | timestamp | none | NO | — |
+| `seq_number` | `id` | identifier | none | NO | — |
+| `xbrl_url` | `url` | text | none | NO | — |
+| `fetched_at` | `fetched_at` | timestamp | none | NO | — |
+| `first_observed_at` | `observed_at` | timestamp | none | NO | — |
+
 ### `so_option_chain` — Stock option chain
 
 Per-strike, per-expiry option grid: call and put premium, volume, OI, IV and greeks.
@@ -3130,6 +3191,108 @@ Within-session picks with their intraday risk state, entry price and size.
 | `position_size_pct` | `position_size_pct` | ratio | none | yes | — |
 | `reasoning` | `trade_reasoning` | text | none | NO | — |
 | `news_sentiment` | `sentiment_score` | ratio | none | yes | — |
+
+### `intraday_recommendations_history` — Intraday recommendation history
+
+Accumulating history of every 15-minute intraday ranker cycle, including the shadow screener score for ablation.
+
+- **Entity**: `Recommendation`  ·  **Grain**: (symbol, computed_at)
+- **Primary key**: `symbol`, `computed_at`
+- **Cadence**: intraday
+- **Freshness column**: `computed_at` (expected within 0.5h)
+- **Writers**: `intraday_ranker.py`
+- **Training use**: **caution**
+- **Caveat**: `computed_at` is the cycle stamp; `cycle_at` is the session-aligned cycle.
+- **Caveat**: `screener_score_shadow` is telemetry for shadow evaluation, not a live input.
+
+| column | property | type | leakage | feature? | note |
+|---|---|---|---|---|---|
+| `symbol` | `symbol` | identifier | none | NO | — |
+| `computed_at` | `computed_at` | timestamp | none | NO | — |
+| `intraday_regime` | `intraday_regime` | enum | none | yes | — |
+| `intraday_score` | `unified_score` | score | none | yes | Intraday composite score. |
+| `conviction_level` | `conviction_level` | enum | none | yes | — |
+| `classification` | `classification` | enum | none | yes | — |
+| `screener_score` | `screener_stock_score` | score | none | yes | — |
+| `breakout_score` | `breakout_score` | score | none | yes | — |
+| `news_sentiment` | `sentiment_score` | ratio | none | yes | — |
+| `bullish_count` | `bullish_screener_count` | count | none | yes | — |
+| `bearish_count` | `bearish_screener_count` | count | none | yes | — |
+| `cmp` | `cmp` | measure | none | yes | — |
+| `entry_price` | `entry_price` | measure | low | yes | — |
+| `stop_loss` | `stop_loss` | measure | none | yes | — |
+| `target_1` | `target_1` | measure | none | yes | — |
+| `risk_reward` | `risk_reward` | ratio | none | yes | — |
+| `position_size_pct` | `position_size_pct` | ratio | none | yes | — |
+
+### `intraday_recommendation_outcomes` — Intraday recommendation outcomes
+
+Same-session resolved outcomes for intraday recommendations: entry, stop/target touches, exit price, exit reason and realized PnL.
+
+- **Entity**: `SignalOutcome`  ·  **Grain**: (symbol, computed_at)
+- **Primary key**: `symbol`, `computed_at`
+- **Cadence**: intraday
+- **Freshness column**: `resolved_at`
+- **Writers**: `intraday_outcome_resolver.py`
+- **Training use**: **labels**
+- **Never as features**: `entry_price`, `exit_price`, `exit_reason`, `day_high`, `day_low`, `day_close`, `pnl_pct`, `outcome`
+- **Caveat**: Outcome-side end to end: every price and PnL column is a label or post-entry path observation, never a feature.
+
+| column | property | type | leakage | feature? | note |
+|---|---|---|---|---|---|
+| `symbol` | `symbol` | identifier | none | NO | — |
+| `computed_at` | `computed_at` | timestamp | none | NO | — |
+| `entry_price` | `entry_price` | measure | low | yes | — |
+| `target_1` | `target_1` | measure | none | yes | — |
+| `stop_loss` | `stop_loss` | measure | none | yes | — |
+| `day_high` | `high` | measure | none | yes | Intraday session high. |
+| `day_low` | `low` | measure | none | yes | Intraday session low. |
+| `day_close` | `close` | measure | none | yes | Intraday session close. |
+| `exit_price` | `exit_price` | measure | high | NO | — |
+| `exit_reason` | `exit_reason` | label | target | NO | — |
+| `pnl_pct` | `return_pct` | label | target | NO | — |
+| `outcome` | `outcome` | label | target | NO | — |
+| `resolved_at` | `resolved_at` | timestamp | none | NO | — |
+| `direction` | `classification` | enum | none | yes | — |
+
+### `unified_signals` — Unified published signals
+
+One of the four canonical signal tables: published directional signals with entry, target, stop loss, horizon, and lifecycle resolution.
+
+- **Entity**: `TechnicalSignal`  ·  **Grain**: (id)
+- **Primary key**: `id`
+- **Cadence**: daily
+- **Freshness column**: `signal_date`
+- **Writers**: `scoring_engine.py`, `technical_analysis_engine.py`, `signal_lifecycle.py`
+- **Training use**: **caution**
+- **Never as features**: `ai_reasoning`, `reasoning`, `exit_price`, `exit_reason`, `status`, `closed_at`
+- **Caveat**: `status`, `closed_at`, `exit_price`, and `exit_reason` are lifecycle resolution outputs written by `signal_lifecycle.py` — never features.
+- **Caveat**: `ai_reasoning` and `reasoning` are generated text, never evidence.
+
+| column | property | type | leakage | feature? | note |
+|---|---|---|---|---|---|
+| `id` | `id` | identifier | none | NO | — |
+| `symbol` | `symbol` | identifier | none | NO | — |
+| `signal_date` | `signal_date` | timestamp | none | NO | — |
+| `signal_source` | `signal_source` | enum | none | yes | — |
+| `signal_type` | `classification` | enum | none | yes | Signal direction (BUY / SELL). |
+| `entry_price` | `entry_price` | measure | low | yes | — |
+| `target_price` | `target_1` | measure | none | yes | — |
+| `stop_loss` | `stop_loss` | measure | none | yes | — |
+| `confidence_score` | `confidence` | ratio | none | yes | — |
+| `reasoning` | `trade_reasoning` | text | none | NO | — |
+| `technical_score` | `technical_score` | score | none | yes | — |
+| `quant_score` | `composite` | score | none | yes | Quant score snapshot at signal time. |
+| `ai_reasoning` | `ai_insight` | text | none | NO | — |
+| `status` | `status` | enum | none | yes | — |
+| `signal_generated_at` | `generated_at` | timestamp | none | NO | — |
+| `created_at` | `created_at` | timestamp | none | NO | — |
+| `screener_momentum_score` | `screener_stock_score` | score | none | yes | — |
+| `screener_tier1_count` | `bullish_screener_count` | count | none | yes | — |
+| `horizon_sessions` | `horizon_days` | count | none | yes | — |
+| `closed_at` | `resolved_at` | timestamp | none | NO | — |
+| `exit_price` | `exit_price` | measure | high | NO | — |
+| `exit_reason` | `exit_reason` | label | target | NO | — |
 
 ### `confluence_signals` — Confluence signals
 
@@ -5053,6 +5216,52 @@ Producer-published input/output completeness state, distinct from freshness.
 | `source_version` | `source_version` | identifier | none | NO | — |
 | `run_ref` | `run_ref` | identifier | none | NO | — |
 | `recorded_at` | `recorded_at` | timestamp | none | NO | — |
+
+### `screener_catalog` — Screener catalog
+
+Enriched screener catalog across Trendlyne, MoneyControl, and ET with inferred signal bias, category, horizon multiplier, and reliability tier.
+
+- **Entity**: `Screener`  ·  **Grain**: (screener_id, source)
+- **Primary key**: `screener_id`, `source`
+- **Cadence**: on_discovery
+- **Freshness column**: `fetched_at`
+- **Writers**: `screener_catalog_enricher.py`, `trendlyne_screener_discovery.py`, `unified_ranker.py`
+- **Training use**: **context**
+- **Caveat**: `source` has historical casing drift (`trendlyne` vs `Trendlyne`) — always join with `LOWER(source)`.
+- **Caveat**: `signal_bias` is inferred/curated metadata; screener opinions are never ground truth.
+
+| column | property | type | leakage | feature? | note |
+|---|---|---|---|---|---|
+| `screener_id` | `id` | identifier | none | NO | — |
+| `source` | `source` | dimension | none | yes | — |
+| `screener_name` | `name` | text | none | NO | — |
+| `category` | `category` | dimension | none | yes | — |
+| `signal_bias` | `inferred_sentiment` | enum | none | yes | — |
+| `investment_horizon` | `horizon` | dimension | none | yes | — |
+| `confidence` | `confidence` | ratio | none | yes | — |
+| `score_0_100` | `screener_stock_score` | score | none | yes | — |
+| `tier` | `tier` | enum | none | yes | — |
+| `screener_url` | `url` | text | none | NO | — |
+| `fetched_at` | `fetched_at` | timestamp | none | NO | — |
+
+### `telegram_report_log` — Telegram alert delivery log
+
+Delivery log of outbound Telegram alerts and digests with timestamp, status, chunk count, and message text.
+
+- **Entity**: `JobRun`  ·  **Grain**: (id)
+- **Primary key**: `id`
+- **Cadence**: continuous
+- **Freshness column**: `sent_at`
+- **Writers**: `telegram.ts`, `recPlanAlerts.ts`
+- **Training use**: **forbidden**
+- **Caveat**: Operational delivery log, never a market feature.
+
+| column | property | type | leakage | feature? | note |
+|---|---|---|---|---|---|
+| `id` | `id` | identifier | none | NO | — |
+| `sent_at` | `generated_at` | timestamp | none | NO | — |
+| `ok` | `status` | enum | none | yes | — |
+| `text` | `content` | json | none | NO | — |
 
 ## Standards, and what was rejected
 

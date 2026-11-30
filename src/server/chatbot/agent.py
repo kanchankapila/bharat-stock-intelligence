@@ -168,7 +168,7 @@ def execute_tools(state: AgentState, db_path: str = DB_PATH) -> dict:
             parts.append(f"### Web Results\n{text}")
             sources.append("tool:web_search")
 
-    semantic = ontology_context(query, max_chars=2200)
+    semantic = ontology_context(query, max_chars=3200)
     if semantic.get("pack"):
         parts.append(f"### Ontology Context & Guardrails\n{semantic['pack']}")
         sources.append("ontology:market-semantic-layer")

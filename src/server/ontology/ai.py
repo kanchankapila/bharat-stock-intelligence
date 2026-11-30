@@ -343,11 +343,41 @@ def context_pack(onto: Ontology, question: str, max_chars: int = 2500,
     # present, honestly marked with the ellipsis). Below even that, the whole pack
     # including the guardrails clips, with the visible marker.
     sep = "\n\n"
+    if max_chars >= len(guard) + 900:
+        return clip(body, max_chars - len(guard) - len(sep)) + sep + guard
+    if max_chars >= len(compact) + 300:
+        return clip(body, max_chars - len(compact) - len(sep)) + sep + compact
     if max_chars >= len(guard) + 300:
         return clip(body, max_chars - len(guard) - len(sep)) + sep + guard
     if max_chars >= len(compact) + 20:
         return clip(body, max_chars - len(compact) - len(sep)) + sep + compact
     return clip(body + sep + guard, max_chars)
+
+
+def forbidden_feature_columns(onto: Ontology, table: str) -> frozenset:
+    """Return every column on `table` that must never enter a model's feature matrix X."""
+    out = set()
+    card = onto.card_by_table(table)
+    if card is not None:
+        out.update(card.forbidden_columns)
+    for b in onto.bindings_for_table(table):
+        p = onto.property_by_name(b.property)
+        if p is not None and not p.is_feature and (p.is_label or p.leakage_risk == "high"):
+            out.add(b.column)
+    return frozenset(out)
+
+
+def audit_feature_columns(onto: Ontology, table: str, columns: Sequence[str]) -> Dict[str, Any]:
+    """Check candidate feature `columns` against the ontology contract for `table`."""
+    forbidden = forbidden_feature_columns(onto, table)
+    violations = sorted(c for c in columns if c in forbidden)
+    return {
+        "table": table,
+        "ontology_version": onto.version,
+        "checked_count": len(columns),
+        "violations": violations,
+        "ok": not violations,
+    }
 
 
 def context_report(onto: Ontology, question: str, **kwargs: Any) -> Dict[str, Any]:

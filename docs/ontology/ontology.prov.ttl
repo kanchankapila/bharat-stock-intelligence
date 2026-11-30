@@ -156,6 +156,23 @@ bsis:news_symbol_link     rdf:type prov:Entity ;
     bsis:expectedLagHours "1.0"^^xsd:decimal ;
     prov:wasGeneratedBy bsi:job_news-fetcher-py .
 
+bsis:nse_corporate_announcements     rdf:type prov:Entity ;
+    dct:title "NSE corporate announcements" ;
+    bsis:cadence "intraday" ;
+    bsis:expectedLagHours "0.5"^^xsd:decimal ;
+    prov:wasGeneratedBy bsi:job_nse-corporate-announcements-fetcher-py .
+
+bsi:job_nse-corporate-announcements-fetcher-py     rdf:type prov:Activity ;
+    rdfs:label "nse_corporate_announcements_fetcher.py" .
+
+bsis:nse_results_filings     rdf:type prov:Entity ;
+    dct:title "NSE integrated results filings" ;
+    bsis:cadence "event_driven" ;
+    prov:wasGeneratedBy bsi:job_nse-results-filings-fetcher-py .
+
+bsi:job_nse-results-filings-fetcher-py     rdf:type prov:Activity ;
+    rdfs:label "nse_results_filings_fetcher.py" .
+
 bsis:so_option_chain     rdf:type prov:Entity ;
     dct:title "Stock option chain" ;
     bsis:cadence "daily" ;
@@ -253,8 +270,8 @@ bsis:intraday_regime_history     rdf:type prov:Entity ;
     bsis:expectedLagHours "0.5"^^xsd:decimal ;
     prov:wasGeneratedBy bsi:job_intraday-ranker-py .
 
-bsi:job_intraday-ranker-py     rdf:type prov:Activity, prov:Activity ;
-    rdfs:label "intraday_ranker.py", "intraday_ranker.py" .
+bsi:job_intraday-ranker-py     rdf:type prov:Activity, prov:Activity, prov:Activity ;
+    rdfs:label "intraday_ranker.py", "intraday_ranker.py", "intraday_ranker.py" .
 
 bsis:sector_rrg_history     rdf:type prov:Entity ;
     dct:title "Sector rotation history" ;
@@ -270,8 +287,8 @@ bsis:technical_signals     rdf:type prov:Entity ;
     bsis:expectedLagHours "5.0"^^xsd:decimal ;
     prov:wasGeneratedBy bsi:job_technical-analysis-engine-py, bsi:job_feature-engineering-py, bsi:job_backfill-technical-features-py .
 
-bsi:job_technical-analysis-engine-py     rdf:type prov:Activity ;
-    rdfs:label "technical_analysis_engine.py" .
+bsi:job_technical-analysis-engine-py     rdf:type prov:Activity, prov:Activity ;
+    rdfs:label "technical_analysis_engine.py", "technical_analysis_engine.py" .
 
 bsi:job_feature-engineering-py     rdf:type prov:Activity, prov:Activity ;
     rdfs:label "feature_engineering.py", "feature_engineering.py" .
@@ -299,8 +316,8 @@ bsis:unified_recommendations     rdf:type prov:Entity ;
     bsis:expectedLagHours "5.0"^^xsd:decimal ;
     prov:wasGeneratedBy bsi:job_unified-ranker-py .
 
-bsi:job_unified-ranker-py     rdf:type prov:Activity, prov:Activity, prov:Activity, prov:Activity, prov:Activity ;
-    rdfs:label "unified_ranker.py", "unified_ranker.py", "unified_ranker.py", "unified_ranker.py", "unified_ranker.py" .
+bsi:job_unified-ranker-py     rdf:type prov:Activity, prov:Activity, prov:Activity, prov:Activity, prov:Activity, prov:Activity ;
+    rdfs:label "unified_ranker.py", "unified_ranker.py", "unified_ranker.py", "unified_ranker.py", "unified_ranker.py", "unified_ranker.py" .
 
 bsis:unified_recommendations_history     rdf:type prov:Entity ;
     dct:title "Recommendation history" ;
@@ -312,8 +329,8 @@ bsis:recommendation_log     rdf:type prov:Entity ;
     bsis:cadence "daily" ;
     prov:wasGeneratedBy bsi:job_scoring-engine-py, bsi:job_technicalsignalsservice-ts, bsi:job_trailingstopupdater-ts, bsi:job_signal-lifecycle-py, bsi:job_outcome-resolver-py, bsi:job_recplanalerts-ts .
 
-bsi:job_scoring-engine-py     rdf:type prov:Activity, prov:Activity ;
-    rdfs:label "scoring_engine.py", "scoring_engine.py" .
+bsi:job_scoring-engine-py     rdf:type prov:Activity, prov:Activity, prov:Activity ;
+    rdfs:label "scoring_engine.py", "scoring_engine.py", "scoring_engine.py" .
 
 bsi:job_technicalsignalsservice-ts     rdf:type prov:Activity ;
     rdfs:label "technicalSignalsService.ts" .
@@ -321,14 +338,14 @@ bsi:job_technicalsignalsservice-ts     rdf:type prov:Activity ;
 bsi:job_trailingstopupdater-ts     rdf:type prov:Activity ;
     rdfs:label "trailingStopUpdater.ts" .
 
-bsi:job_signal-lifecycle-py     rdf:type prov:Activity ;
-    rdfs:label "signal_lifecycle.py" .
+bsi:job_signal-lifecycle-py     rdf:type prov:Activity, prov:Activity ;
+    rdfs:label "signal_lifecycle.py", "signal_lifecycle.py" .
 
 bsi:job_outcome-resolver-py     rdf:type prov:Activity, prov:Activity, prov:Activity, prov:Activity, prov:Activity ;
     rdfs:label "outcome_resolver.py", "outcome_resolver.py", "outcome_resolver.py", "outcome_resolver.py", "outcome_resolver.py" .
 
-bsi:job_recplanalerts-ts     rdf:type prov:Activity ;
-    rdfs:label "recPlanAlerts.ts" .
+bsi:job_recplanalerts-ts     rdf:type prov:Activity, prov:Activity ;
+    rdfs:label "recPlanAlerts.ts", "recPlanAlerts.ts" .
 
 bsis:call_attribution     rdf:type prov:Entity ;
     dct:title "Why each published Buy hit or missed" ;
@@ -343,6 +360,25 @@ bsis:intraday_recommendations     rdf:type prov:Entity ;
     bsis:cadence "intraday" ;
     bsis:expectedLagHours "0.5"^^xsd:decimal ;
     prov:wasGeneratedBy bsi:job_intraday-ranker-py .
+
+bsis:intraday_recommendations_history     rdf:type prov:Entity ;
+    dct:title "Intraday recommendation history" ;
+    bsis:cadence "intraday" ;
+    bsis:expectedLagHours "0.5"^^xsd:decimal ;
+    prov:wasGeneratedBy bsi:job_intraday-ranker-py .
+
+bsis:intraday_recommendation_outcomes     rdf:type prov:Entity ;
+    dct:title "Intraday recommendation outcomes" ;
+    bsis:cadence "intraday" ;
+    prov:wasGeneratedBy bsi:job_intraday-outcome-resolver-py .
+
+bsi:job_intraday-outcome-resolver-py     rdf:type prov:Activity ;
+    rdfs:label "intraday_outcome_resolver.py" .
+
+bsis:unified_signals     rdf:type prov:Entity ;
+    dct:title "Unified published signals" ;
+    bsis:cadence "daily" ;
+    prov:wasGeneratedBy bsi:job_scoring-engine-py, bsi:job_technical-analysis-engine-py, bsi:job_signal-lifecycle-py .
 
 bsis:confluence_signals     rdf:type prov:Entity ;
     dct:title "Confluence signals" ;
@@ -378,11 +414,11 @@ bsis:screener_master     rdf:type prov:Entity ;
     bsis:cadence "on_change" ;
     prov:wasGeneratedBy bsi:job_screener-catalog-enricher-py, bsi:job_trendlyne-screener-discovery-py .
 
-bsi:job_screener-catalog-enricher-py     rdf:type prov:Activity ;
-    rdfs:label "screener_catalog_enricher.py" .
+bsi:job_screener-catalog-enricher-py     rdf:type prov:Activity, prov:Activity ;
+    rdfs:label "screener_catalog_enricher.py", "screener_catalog_enricher.py" .
 
-bsi:job_trendlyne-screener-discovery-py     rdf:type prov:Activity ;
-    rdfs:label "trendlyne_screener_discovery.py" .
+bsi:job_trendlyne-screener-discovery-py     rdf:type prov:Activity, prov:Activity ;
+    rdfs:label "trendlyne_screener_discovery.py", "trendlyne_screener_discovery.py" .
 
 bsis:stock_scores     rdf:type prov:Entity ;
     dct:title "Domain scores" ;
@@ -568,6 +604,19 @@ bsis:market_data_watermark     rdf:type prov:Entity ;
     dct:title "Data completeness watermark" ;
     bsis:cadence "per_run" ;
     prov:wasGeneratedBy bsi:job_semantic-evidence-py, bsi:job_semantic-identity-py .
+
+bsis:screener_catalog     rdf:type prov:Entity ;
+    dct:title "Screener catalog" ;
+    bsis:cadence "on_discovery" ;
+    prov:wasGeneratedBy bsi:job_screener-catalog-enricher-py, bsi:job_trendlyne-screener-discovery-py, bsi:job_unified-ranker-py .
+
+bsis:telegram_report_log     rdf:type prov:Entity ;
+    dct:title "Telegram alert delivery log" ;
+    bsis:cadence "continuous" ;
+    prov:wasGeneratedBy bsi:job_telegram-ts, bsi:job_recplanalerts-ts .
+
+bsi:job_telegram-ts     rdf:type prov:Activity ;
+    rdfs:label "telegram.ts" .
 
 bsim:delivery_surprise_z     rdf:type prov:Entity ;
     rdfs:label "Delivery surprise z-score" ;

@@ -20,14 +20,14 @@ flowchart LR
     Bar["Daily bar<br/>stock_ohlcv"]
     IntradayBar["Intraday bar<br/>intraday_ohlcv"]
     DeliveryObservation["Delivery observation<br/>stock_delivery_data, stock_delivery_volu..."]
-    CorporateAction["Corporate action<br/>corporate_actions"]
+    CorporateAction["Corporate action<br/>corporate_actions, nse_results_filings"]
     FundamentalSnapshot["Fundamental snapshot<br/>fundamentals_history"]
     AnalystEstimate["Analyst estimate<br/>analyst_estimates_history"]
     EarningsSurprise["Earnings surprise<br/>eps_surprise_history"]
     InsiderTransaction["Insider transaction<br/>insider_trades"]
     BlockDeal["Block / bulk deal<br/>block_deals"]
     MFHolding["Mutual-fund holding<br/>stock_mf_holdings"]
-    NewsItem["News item<br/>news_sentiment_items, news_symbol_link"]
+    NewsItem["News item<br/>news_sentiment_items, news_symbol_link, ..."]
     OptionChainRow["Option chain row<br/>so_option_chain"]
     FuturesPositioning["Futures positioning<br/>stock_futures_oi_history, fno_rollover"]
     IndexDerivativesSnapshot["Index derivatives snapshot<br/>index_max_pain, nt_index_pcr_ts"]
@@ -45,7 +45,7 @@ flowchart LR
     direction TB
     PlatformOutput["Platform output"]
     FeatureVector["Feature vector<br/>feature_store"]
-    TechnicalSignal["Technical signal<br/>technical_signals"]
+    TechnicalSignal["Technical signal<br/>technical_signals, unified_signals"]
     EngineScore["Engine score<br/>confluence_signals, engine_composite_sco..."]
     Recommendation["Recommendation<br/>unified_recommendations, unified_recomme..."]
     ModelArtifact["Model artifact<br/>model_registry"]
@@ -56,7 +56,7 @@ flowchart LR
   subgraph candidate["Candidate generation (vendor opinions)"]
     direction TB
     CandidateRecord["Candidate record"]
-    Screener["Screener<br/>screener_master"]
+    Screener["Screener<br/>screener_master, screener_catalog"]
     ScreenerAppearance["Screener appearance<br/>live_screener_appearances"]
     EventTrigger["Event trigger<br/>stock_event_triggers"]
   end
@@ -64,7 +64,7 @@ flowchart LR
     direction TB
     OutcomeRecord["Outcome record"]
     EdgeReading["Edge reading<br/>factor_edge_history"]
-    SignalOutcome["Signal outcome<br/>call_attribution, signal_outcomes, unifi..."]
+    SignalOutcome["Signal outcome<br/>call_attribution, intraday_recommendatio..."]
     SignalExcursion["Signal excursion<br/>signal_excursions"]
     ScreenerOutcome["Screener outcome<br/>live_screener_outcomes"]
     DecisionOutcome["Decision outcome<br/>market_decision_outcome"]
@@ -74,7 +74,7 @@ flowchart LR
     GovernanceRecord["Governance record"]
     TechnicalSignalObservation["Technical signal observation<br/>technical_signal_observations"]
     Endpoint["Data endpoint<br/>market_endpoint_registry, url_endpoints"]
-    JobRun["Job run<br/>job_heartbeat"]
+    JobRun["Job run<br/>job_heartbeat, telegram_report_log"]
     DataQualityCheck["Data-quality check<br/>data_quality_results"]
     DataContract["Data contract<br/>market_data_contract"]
     FeatureDefinition["Semantic feature definition<br/>semantic_feature_definition"]
@@ -182,6 +182,8 @@ flowchart LR
   tbl_stock_mf_holdings["stock_mf_holdings"]:::tbl -.-> MFHolding
   tbl_news_sentiment_items["news_sentiment_items"]:::tbl -.-> NewsItem
   tbl_news_symbol_link["news_symbol_link"]:::tbl -.-> NewsItem
+  tbl_nse_corporate_announcements["nse_corporate_announcements"]:::tbl -.-> NewsItem
+  tbl_nse_results_filings["nse_results_filings"]:::tbl -.-> CorporateAction
   tbl_so_option_chain["so_option_chain"]:::tbl -.-> OptionChainRow
   tbl_stock_futures_oi_history["stock_futures_oi_history"]:::tbl -.-> FuturesPositioning
   tbl_nse_participant_positions["nse_participant_positions"]:::tbl -.-> ParticipantPositioning
@@ -203,6 +205,9 @@ flowchart LR
   tbl_recommendation_log["recommendation_log"]:::tbl -.-> Recommendation
   tbl_call_attribution["call_attribution"]:::tbl -.-> SignalOutcome
   tbl_intraday_recommendations["intraday_recommendations"]:::tbl -.-> Recommendation
+  tbl_intraday_recommendations_history["intraday_recommendations_history"]:::tbl -.-> Recommendation
+  tbl_intraday_recommendation_outcomes["intraday_recommendation_outcomes"]:::tbl -.-> SignalOutcome
+  tbl_unified_signals["unified_signals"]:::tbl -.-> TechnicalSignal
   tbl_confluence_signals["confluence_signals"]:::tbl -.-> EngineScore
   tbl_engine_composite_scores["engine_composite_scores"]:::tbl -.-> EngineScore
   tbl_signal_outcomes["signal_outcomes"]:::tbl -.-> SignalOutcome
@@ -237,5 +242,7 @@ flowchart LR
   tbl_market_data_contract["market_data_contract"]:::tbl -.-> DataContract
   tbl_semantic_feature_definition["semantic_feature_definition"]:::tbl -.-> FeatureDefinition
   tbl_market_data_watermark["market_data_watermark"]:::tbl -.-> DataWatermark
+  tbl_screener_catalog["screener_catalog"]:::tbl -.-> Screener
+  tbl_telegram_report_log["telegram_report_log"]:::tbl -.-> JobRun
 
   classDef tbl fill:#eef2f7,stroke:#94a3b8,stroke-dasharray:3 3;

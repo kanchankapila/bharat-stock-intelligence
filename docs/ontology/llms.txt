@@ -1,6 +1,6 @@
 # Bharat Stock Intelligence — Market Knowledge Graph
 
-> A semantic layer over the `bharat_intel` Postgres database: 61 entity classes, 314 semantic properties, 70 table data cards, 39 typed relations, 18 executable metrics and 35 controlled vocabularies. Every fact here is generated from `src/server/ontology/definitions/`, which validates against the live schema.
+> A semantic layer over the `bharat_intel` Postgres database: 61 entity classes, 314 semantic properties, 77 table data cards, 39 typed relations, 18 executable metrics and 35 controlled vocabularies. Every fact here is generated from `src/server/ontology/definitions/`, which validates against the live schema.
 
 ## Guardrails (read before using any column as a feature)
 
@@ -44,14 +44,14 @@
 - **Bar** (Daily bar): One daily OHLCV bar per symbol per trading session — the platform's only self-owned source of truth. — `stock_ohlcv`
 - **IntradayBar** (Intraday bar): Sub-daily OHLCV with VWAP. Currently a single interval (15m) of recent history. — `intraday_ohlcv`
 - **DeliveryObservation** (Delivery observation): The deliverable-to-traded quantity ratio — the highest-frequency ownership-behaviour proxy the platform owns, and a T+1 lag by construction. — `stock_delivery_data, stock_delivery_volume`
-- **CorporateAction** (Corporate action): A capital-structure event with a price consequence (dividend, split, bonus, rights) plus the record/ex dates that make it usable point-in-time. — `corporate_actions`
+- **CorporateAction** (Corporate action): A capital-structure event with a price consequence (dividend, split, bonus, rights) plus the record/ex dates that make it usable point-in-time. — `corporate_actions, nse_results_filings`
 - **FundamentalSnapshot** (Fundamental snapshot): Vendor-supplied accounting ratios and market-cap for a symbol, captured with an as-of date. Lagging information: the publication delay is the point-in-time risk. — `fundamentals_history`
 - **AnalystEstimate** (Analyst estimate): Consensus ratings, target prices and next-period estimates captured as a dated snapshot. Genuinely leading information; short panel relative to the news table. — `analyst_estimates_history`
 - **EarningsSurprise** (Earnings surprise): Actual versus estimated net profit and revenue for a quarter, with the surprise computed per line. Coincident for the print, leading for the drift after it. — `eps_surprise_history`
 - **InsiderTransaction** (Insider transaction): A promoter/insider buy or sell filing. Leading in principle; graded weak as a standalone signal on this platform and kept as a confluence input. — `insider_trades`
 - **BlockDeal** (Block / bulk deal): An off-book or bulk transaction with quantity, price and value. Value is stored in CRORES as a bare number, with no currency or unit term attached. — `block_deals`
 - **MFHolding** (Mutual-fund holding): Aggregate mutual-fund ownership of a symbol: holding percentage, fund count and the change versus the previous disclosure. — `stock_mf_holdings`
-- **NewsItem** (News item): A news article or exchange announcement with vendor sentiment, a FinBERT tone ensemble, an impact bucket and the symbols it mentions. 15 years deep — the only panel here that supports a real event study. — `news_sentiment_items, news_symbol_link`
+- **NewsItem** (News item): A news article or exchange announcement with vendor sentiment, a FinBERT tone ensemble, an impact bucket and the symbols it mentions. 15 years deep — the only panel here that supports a real event study. — `news_sentiment_items, news_symbol_link, nse_corporate_announcements`
 - **OptionChainRow** (Option chain row): One strike, one expiry, one session: call and put leg premium, volume, open interest, IV and greeks. A grid, not a time series. — `so_option_chain`
 - **FuturesPositioning** (Futures positioning): Stock-futures open interest, buildup label, rollover percentage, basis and cost of carry for one expiry and session. — `stock_futures_oi_history, fno_rollover`
 - **IndexDerivativesSnapshot** (Index derivatives snapshot): Index-level positioning: PCR (single-strike time series and EOD), max pain, and aggregate call/put open interest. — `index_max_pain, nt_index_pcr_ts`
@@ -69,9 +69,9 @@
 
 - **PlatformOutput** (Platform output): Abstract parent for anything this platform computes and serves. Every subclass is an OPINION of this system, not an observation of the market.
 - **FeatureVector** (Feature vector): The rolling per-symbol, per-date feature panel the models train on. Features, not information: they re-express price, flow and vendor data. — `feature_store`
-- **TechnicalSignal** (Technical signal): The wide per-symbol, per-date technical panel: indicators, regime stamp, flow and fundamental context columns, plus the model's probability outputs. — `technical_signals`
+- **TechnicalSignal** (Technical signal): The wide per-symbol, per-date technical panel: indicators, regime stamp, flow and fundamental context columns, plus the model's probability outputs. — `technical_signals, unified_signals`
 - **EngineScore** (Engine score): A single engine's, or the multi-engine composite's, score for a symbol and date with its engine-coverage count. — `confluence_signals, engine_composite_scores, stock_scores`
-- **Recommendation** (Recommendation): The served trade: composite score, conviction bucket, action label, entry zone, stop, targets, risk/reward and position size for one symbol, date and timeframe. — `unified_recommendations, unified_recommendations_history, recommendation_log, intraday_recommendations`
+- **Recommendation** (Recommendation): The served trade: composite score, conviction bucket, action label, entry zone, stop, targets, risk/reward and position size for one symbol, date and timeframe. — `unified_recommendations, unified_recommendations_history, recommendation_log, intraday_recommendations, intraday_recommendations_history`
 - **ModelArtifact** (Model artifact): A registered trained model: type, version, evaluation metrics, feature count, horizon and active flag. — `model_registry`
 - **FeatureImportance** (Feature importance): Per-model, per-run feature importance with rank — the audit trail behind which inputs a model actually used. — `feature_importance_log`
 - **MarketClaim** (Market claim): An explicit, status-bearing assertion about a market entity, separate from raw evidence. — `market_claim`
@@ -80,7 +80,7 @@
 ### Candidate generation (vendor opinions)
 
 - **CandidateRecord** (Candidate record): Abstract parent for vendor-opinion streams. These SURFACE candidates; they are never ground truth.
-- **Screener** (Screener): A vendor screener definition with its inferred sentiment, category, reliability tier and classification confidence. — `screener_master`
+- **Screener** (Screener): A vendor screener definition with its inferred sentiment, category, reliability tier and classification confidence. — `screener_master, screener_catalog`
 - **ScreenerAppearance** (Screener appearance): A single surfacing event: this screener listed this symbol at this instant, with the price, change and volume at that moment. — `live_screener_appearances`
 - **EventTrigger** (Event trigger): Detector output: which composite trigger classes fired for a symbol on a date, with news counts and bullish-tenure state. — `stock_event_triggers`
 
@@ -88,7 +88,7 @@
 
 - **OutcomeRecord** (Outcome record): Abstract parent for resolved results. Labels live here and nowhere else: nothing in this branch may ever appear on the input side of a model.
 - **EdgeReading** (Edge reading): One factor-grading result: rank-IC and hit-AUC for a table/column, per regime and horizon, with the effective-date count and a verdict. — `factor_edge_history`
-- **SignalOutcome** (Signal outcome): The resolved result of a signal: entry, exit, horizon, return and the outcome label, under one of two possibly-different labelling rules. — `call_attribution, signal_outcomes, unified_signal_outcomes`
+- **SignalOutcome** (Signal outcome): The resolved result of a signal: entry, exit, horizon, return and the outcome label, under one of two possibly-different labelling rules. — `call_attribution, intraday_recommendation_outcomes, signal_outcomes, unified_signal_outcomes`
 - **SignalExcursion** (Signal excursion): Path statistics inside the evaluation window: maximum favourable and adverse excursion, days to each, and whether MFE preceded MAE. — `signal_excursions`
 - **ScreenerOutcome** (Screener outcome): Forward returns pre-tracked and attached to an appearance at surfacing time. — `live_screener_outcomes`
 - **DecisionOutcome** (Decision outcome): A realized outcome attached to a decision under an explicit label definition and horizon. — `market_decision_outcome`
@@ -98,7 +98,7 @@
 - **GovernanceRecord** (Governance record): Abstract parent for operational metadata. These answer 'when was this true and who wrote it', which on this platform is the difference between a usable value and a guess.
 - **TechnicalSignalObservation** (Technical signal observation): An immutable transaction-time record of one mutation to the technical signal compatibility projection, including writer provenance and changed values. — `technical_signal_observations`
 - **Endpoint** (Data endpoint): A discovered, verified market-data endpoint: provider, domain, scope, update frequency and the template to call it. The platform's data-sourcing registry. — `market_endpoint_registry, url_endpoints`
-- **JobRun** (Job run): Per-job heartbeat: last status, last success, last error and run/failure counts. — `job_heartbeat`
+- **JobRun** (Job run): Per-job heartbeat: last status, last success, last error and run/failure counts. — `job_heartbeat, telegram_report_log`
 - **DataQualityCheck** (Data-quality check): The result of one named validation check: category, criticality, status and a detail string. — `data_quality_results`
 - **DataContract** (Data contract): A versioned machine-readable contract describing one dataset's grain, timing, source, training use, and physical lineage. — `market_data_contract`
 - **FeatureDefinition** (Semantic feature definition): A versioned authored definition of a model-facing property, including leakage and feature-use constraints. — `semantic_feature_definition`

@@ -940,8 +940,9 @@ def to_graphml(onto: Ontology) -> str:
     for c in onto.classes:
         tables = [x.table for x in onto.cards if x.entity == c.name]
         nodes.append((f"class:{c.name}", "class", [
-            ("label", c.label), ("layer", c.layer), ("grain", c.grain),
-            ("tables", ", ".join(tables)), ("description", c.description)]))
+            ("label", c.label), ("layer", c.layer), ("realization", c.realization),
+            ("grain", c.grain), ("tables", ", ".join(tables)),
+            ("description", c.description)]))
         for parent in c.parents:
             edges.append((f"class:{c.name}", f"class:{parent}", "subclass_of", []))
 
@@ -968,8 +969,12 @@ def to_graphml(onto: Ontology) -> str:
 
     keys = "".join(
         f'  <key id="{k}" for="node" attr.name="{k}" attr.type="string" />\n'
-        for k in ("label", "layer", "grain", "tables", "entity", "cadence", "training_use",
-                  "writers", "pk", "unit", "graded_status", "leakage_risk", "description"))
+        for k in ("label", "layer", "realization", "grain", "tables", "entity", "cadence",
+                  "training_use", "writers", "pk", "unit", "graded_status", "leakage_risk",
+                  "description"))
+    edge_keys = "".join(
+        f'  <key id="edge_{k}" for="edge" attr.name="{k}" attr.type="string" />\n'
+        for k in ("label", "cardinality", "graded_status"))
     out = ['<?xml version="1.0" encoding="UTF-8"?>',
            '<graphml xmlns="http://graphml.graphdrawing.org/xmlns"',
            '         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"',
@@ -977,6 +982,7 @@ def to_graphml(onto: Ontology) -> str:
            'http://graphml.graphdrawing.org/xmlns/1.0/graphml.xsd">',
            '  <key id="kind" for="node" attr.name="kind" attr.type="string" />',
            keys.rstrip("\n"),
+           edge_keys.rstrip("\n"),
            '  <graph id="bsi" edgedefault="directed">']
     for nid, kind, attrs in nodes:
         out.append(f'    <node id="{xml_escape(nid)}">')
@@ -988,10 +994,10 @@ def to_graphml(onto: Ontology) -> str:
     for i, (src, dst, label, attrs) in enumerate(edges):
         out.append(f'    <edge id="e{i}" source="{xml_escape(src)}" '
                    f'target="{xml_escape(dst)}">')
-        out.append(f'      <data key="label">{xml_escape(label)}</data>')
+        out.append(f'      <data key="edge_label">{xml_escape(label)}</data>')
         for key, value in attrs:
             if value:
-                out.append(f'      <data key="{key}">{xml_escape(value)}</data>')
+                out.append(f'      <data key="edge_{key}">{xml_escape(value)}</data>')
         out.append("    </edge>")
     out += ["  </graph>", "</graphml>", ""]
     return "\n".join(out)

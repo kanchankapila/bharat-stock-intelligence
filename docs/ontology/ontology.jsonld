@@ -439,9 +439,14 @@
         }
       ],
       "bsi:caveat": "The same table also carries `Quarterly Results` rows, which are not capital actions at all — filter `action_type` before computing an adjustment factor.",
-      "bsi:realizedBy": {
-        "@id": "bsis:corporate_actions"
-      },
+      "bsi:realizedBy": [
+        {
+          "@id": "bsis:corporate_actions"
+        },
+        {
+          "@id": "bsis:nse_results_filings"
+        }
+      ],
       "skos:closeMatch": {
         "@id": "fibo-cae-ce-ca:CorporateAction"
       },
@@ -648,6 +653,9 @@
         },
         {
           "@id": "bsis:news_symbol_link"
+        },
+        {
+          "@id": "bsis:nse_corporate_announcements"
         }
       ],
       "bsi:noExternalCounterpart": "out_of_scope: News sentiment belongs to a news/NLP vocabulary. FIBO's agent classes do not model sentiment scores."
@@ -982,9 +990,14 @@
         "Over 300 columns of mixed provenance: raw indicators, vendor opinions (ext_* / mc_* / tl_* prefixes) and model outputs sit side by side. The binding table marks which is which.",
         "`win_probability` and `calibrated_win_probability` are model OUTPUTS and must not be fed back in as features."
       ],
-      "bsi:realizedBy": {
-        "@id": "bsis:technical_signals"
-      }
+      "bsi:realizedBy": [
+        {
+          "@id": "bsis:technical_signals"
+        },
+        {
+          "@id": "bsis:unified_signals"
+        }
+      ]
     },
     {
       "@id": "bsi:EngineScore",
@@ -1061,6 +1074,9 @@
         },
         {
           "@id": "bsis:intraday_recommendations"
+        },
+        {
+          "@id": "bsis:intraday_recommendations_history"
         }
       ],
       "bsi:noExternalCounterpart": "platform_specific: `unified_score` is a composite of this platform's engines with a tracked per-engine track record. FIBO's nearest analogue is a research recommendation — a different object with a different lifecycle and no track record."
@@ -1191,6 +1207,9 @@
           "@id": "bsis:call_attribution"
         },
         {
+          "@id": "bsis:intraday_recommendation_outcomes"
+        },
+        {
           "@id": "bsis:signal_outcomes"
         },
         {
@@ -1258,9 +1277,14 @@
         "Sentiment, category and tier are INFERRED by this platform, not supplied by the vendor: they are model output about a vendor product.",
         "A screener is a candidate generator, never evidence — its aggregate momentum score no longer clears the USABLE bar."
       ],
-      "bsi:realizedBy": {
-        "@id": "bsis:screener_master"
-      }
+      "bsi:realizedBy": [
+        {
+          "@id": "bsis:screener_master"
+        },
+        {
+          "@id": "bsis:screener_catalog"
+        }
+      ]
     },
     {
       "@id": "bsi:ScreenerAppearance",
@@ -1421,9 +1445,14 @@
         "`last_run_at` is the last ATTEMPT; `last_success_at` is what freshness should be judged against. A job that runs and fails updates the former only.",
         "A step exiting 0 is not evidence that data was written; this repo treats 'data not successfully written' as an error regardless of log level."
       ],
-      "bsi:realizedBy": {
-        "@id": "bsis:job_heartbeat"
-      },
+      "bsi:realizedBy": [
+        {
+          "@id": "bsis:job_heartbeat"
+        },
+        {
+          "@id": "bsis:telegram_report_log"
+        }
+      ],
       "bsi:noExternalCounterpart": "out_of_scope: Operational provenance — PROV-O is the right family (already in this ontology's namespace map), not FIBO."
     },
     {
@@ -1747,6 +1776,15 @@
           "@id": "bsis:intraday_recommendations.symbol"
         },
         {
+          "@id": "bsis:intraday_recommendations_history.symbol"
+        },
+        {
+          "@id": "bsis:intraday_recommendation_outcomes.symbol"
+        },
+        {
+          "@id": "bsis:unified_signals.symbol"
+        },
+        {
           "@id": "bsis:confluence_signals.symbol"
         },
         {
@@ -1763,6 +1801,12 @@
         },
         {
           "@id": "bsis:signal_excursions.symbol"
+        },
+        {
+          "@id": "bsis:nse_results_filings.symbol"
+        },
+        {
+          "@id": "bsis:nse_corporate_announcements.symbol"
         },
         {
           "@id": "bsis:live_screener_appearances.symbol"
@@ -1820,6 +1864,12 @@
       "bsi:boundTo": [
         {
           "@id": "bsis:stock_master.isin"
+        },
+        {
+          "@id": "bsis:nse_results_filings.isin"
+        },
+        {
+          "@id": "bsis:nse_corporate_announcements.isin"
         },
         {
           "@id": "bsis:nse_stocks.isin"
@@ -1893,6 +1943,12 @@
           "@id": "bsis:insider_trades.acquirerName"
         },
         {
+          "@id": "bsis:nse_results_filings.company_name"
+        },
+        {
+          "@id": "bsis:nse_corporate_announcements.company_name"
+        },
+        {
           "@id": "bsis:nse_stocks.name"
         },
         {
@@ -1948,10 +2004,25 @@
           "@id": "bsis:news_symbol_link.news_id"
         },
         {
+          "@id": "bsis:unified_signals.id"
+        },
+        {
           "@id": "bsis:unified_signal_outcomes.unified_signal_id"
         },
         {
           "@id": "bsis:screener_master.scan_id"
+        },
+        {
+          "@id": "bsis:screener_catalog.screener_id"
+        },
+        {
+          "@id": "bsis:nse_results_filings.seq_number"
+        },
+        {
+          "@id": "bsis:nse_corporate_announcements.seq_id"
+        },
+        {
+          "@id": "bsis:telegram_report_log.id"
         },
         {
           "@id": "bsis:live_screener_appearances.id"
@@ -2346,6 +2417,9 @@
       },
       "bsi:boundTo": [
         {
+          "@id": "bsis:nse_corporate_announcements.industry"
+        },
+        {
           "@id": "bsis:nse_stocks.industry"
         },
         {
@@ -2415,6 +2489,9 @@
         },
         {
           "@id": "bsis:eps_surprise_history.quarter"
+        },
+        {
+          "@id": "bsis:nse_results_filings.period"
         }
       ]
     },
@@ -2504,6 +2581,12 @@
         },
         {
           "@id": "bsis:recommendation_log.source"
+        },
+        {
+          "@id": "bsis:screener_catalog.source"
+        },
+        {
+          "@id": "bsis:nse_corporate_announcements.source"
         },
         {
           "@id": "bsis:screener_master.source"
@@ -2693,6 +2776,9 @@
           "@id": "bsis:call_attribution.call_session"
         },
         {
+          "@id": "bsis:unified_signals.signal_date"
+        },
+        {
           "@id": "bsis:signal_outcomes.signal_date"
         },
         {
@@ -2772,6 +2858,9 @@
         },
         {
           "@id": "bsis:analyst_estimates_history.as_of_date"
+        },
+        {
+          "@id": "bsis:nse_results_filings.period_end"
         }
       ]
     },
@@ -2963,6 +3052,12 @@
           "@id": "bsis:intraday_recommendations.computed_ts"
         },
         {
+          "@id": "bsis:intraday_recommendations_history.computed_at"
+        },
+        {
+          "@id": "bsis:intraday_recommendation_outcomes.computed_at"
+        },
+        {
           "@id": "bsis:confluence_signals.computed_at"
         },
         {
@@ -3064,6 +3159,15 @@
         },
         {
           "@id": "bsis:sector_rrg_history.fetched_at"
+        },
+        {
+          "@id": "bsis:screener_catalog.fetched_at"
+        },
+        {
+          "@id": "bsis:nse_results_filings.fetched_at"
+        },
+        {
+          "@id": "bsis:nse_corporate_announcements.fetched_at"
         }
       ]
     },
@@ -3136,6 +3240,12 @@
         },
         {
           "@id": "bsis:news_symbol_link.published_at"
+        },
+        {
+          "@id": "bsis:nse_results_filings.broadcast_ts"
+        },
+        {
+          "@id": "bsis:nse_corporate_announcements.announced_at"
         }
       ]
     },
@@ -3249,6 +3359,9 @@
         },
         {
           "@id": "bsis:intraday_ohlcv.high"
+        },
+        {
+          "@id": "bsis:intraday_recommendation_outcomes.day_high"
         }
       ]
     },
@@ -3281,6 +3394,9 @@
         },
         {
           "@id": "bsis:intraday_ohlcv.low"
+        },
+        {
+          "@id": "bsis:intraday_recommendation_outcomes.day_low"
         }
       ]
     },
@@ -3322,6 +3438,9 @@
         },
         {
           "@id": "bsis:nt_index_pcr_ts.index_close"
+        },
+        {
+          "@id": "bsis:intraday_recommendation_outcomes.day_close"
         }
       ],
       "skos:closeMatch": {
@@ -3434,6 +3553,9 @@
           "@id": "bsis:intraday_recommendations.cmp"
         },
         {
+          "@id": "bsis:intraday_recommendations_history.cmp"
+        },
+        {
           "@id": "bsis:live_screener_appearances.price"
         }
       ]
@@ -3467,6 +3589,15 @@
         },
         {
           "@id": "bsis:intraday_recommendations.entry_price"
+        },
+        {
+          "@id": "bsis:intraday_recommendations_history.entry_price"
+        },
+        {
+          "@id": "bsis:intraday_recommendation_outcomes.entry_price"
+        },
+        {
+          "@id": "bsis:unified_signals.entry_price"
         },
         {
           "@id": "bsis:signal_outcomes.entry_price"
@@ -3511,6 +3642,12 @@
       "skos:altLabel": "exit",
       "bsi:pointInTimeNote": "Outcome-side column: it exists only because the horizon has elapsed.",
       "bsi:boundTo": [
+        {
+          "@id": "bsis:intraday_recommendation_outcomes.exit_price"
+        },
+        {
+          "@id": "bsis:unified_signals.exit_price"
+        },
         {
           "@id": "bsis:signal_outcomes.exit_price"
         },
@@ -4353,6 +4490,9 @@
           "@id": "bsis:intraday_recommendations.risk_reward"
         },
         {
+          "@id": "bsis:intraday_recommendations_history.risk_reward"
+        },
+        {
           "@id": "bsis:confluence_signals.risk_reward"
         }
       ]
@@ -4389,6 +4529,9 @@
         },
         {
           "@id": "bsis:intraday_recommendations.position_size_pct"
+        },
+        {
+          "@id": "bsis:intraday_recommendations_history.position_size_pct"
         }
       ]
     },
@@ -4630,6 +4773,9 @@
           "@id": "bsis:unified_recommendations_history.unified_score"
         },
         {
+          "@id": "bsis:intraday_recommendations_history.intraday_score"
+        },
+        {
           "@id": "bsis:market_decision_event.score"
         }
       ]
@@ -4730,6 +4876,9 @@
         },
         {
           "@id": "bsis:unified_recommendations_history.technical_score"
+        },
+        {
+          "@id": "bsis:unified_signals.technical_score"
         }
       ]
     },
@@ -4832,6 +4981,9 @@
         },
         {
           "@id": "bsis:intraday_recommendations.breakout_score"
+        },
+        {
+          "@id": "bsis:intraday_recommendations_history.breakout_score"
         }
       ]
     },
@@ -4937,6 +5089,15 @@
         },
         {
           "@id": "bsis:intraday_recommendations.screener_score"
+        },
+        {
+          "@id": "bsis:intraday_recommendations_history.screener_score"
+        },
+        {
+          "@id": "bsis:unified_signals.screener_momentum_score"
+        },
+        {
+          "@id": "bsis:screener_catalog.score_0_100"
         }
       ]
     },
@@ -5004,6 +5165,9 @@
         },
         {
           "@id": "bsis:intraday_regime_history.breadth_score"
+        },
+        {
+          "@id": "bsis:unified_signals.quant_score"
         },
         {
           "@id": "bsis:engine_composite_scores.composite"
@@ -5397,6 +5561,12 @@
           "@id": "bsis:intraday_recommendations.bullish_count"
         },
         {
+          "@id": "bsis:intraday_recommendations_history.bullish_count"
+        },
+        {
+          "@id": "bsis:unified_signals.screener_tier1_count"
+        },
+        {
           "@id": "bsis:confluence_signals.bullish_screener_count"
         }
       ]
@@ -5433,6 +5603,9 @@
         },
         {
           "@id": "bsis:intraday_recommendations.bearish_count"
+        },
+        {
+          "@id": "bsis:intraday_recommendations_history.bearish_count"
         },
         {
           "@id": "bsis:confluence_signals.bearish_screener_count"
@@ -5606,6 +5779,9 @@
       "bsi:boundTo": [
         {
           "@id": "bsis:call_attribution.horizon"
+        },
+        {
+          "@id": "bsis:unified_signals.horizon_sessions"
         },
         {
           "@id": "bsis:signal_outcomes.horizon_days"
@@ -6095,6 +6271,15 @@
           "@id": "bsis:intraday_recommendations.stop_loss"
         },
         {
+          "@id": "bsis:intraday_recommendations_history.stop_loss"
+        },
+        {
+          "@id": "bsis:intraday_recommendation_outcomes.stop_loss"
+        },
+        {
+          "@id": "bsis:unified_signals.stop_loss"
+        },
+        {
           "@id": "bsis:confluence_signals.stop_loss"
         }
       ]
@@ -6134,6 +6319,15 @@
         },
         {
           "@id": "bsis:intraday_recommendations.target_1"
+        },
+        {
+          "@id": "bsis:intraday_recommendations_history.target_1"
+        },
+        {
+          "@id": "bsis:intraday_recommendation_outcomes.target_1"
+        },
+        {
+          "@id": "bsis:unified_signals.target_price"
         },
         {
           "@id": "bsis:confluence_signals.target_1"
@@ -6329,6 +6523,9 @@
           "@id": "bsis:intraday_recommendations.conviction_level"
         },
         {
+          "@id": "bsis:intraday_recommendations_history.conviction_level"
+        },
+        {
           "@id": "bsis:confluence_signals.conviction_level"
         }
       ]
@@ -6378,6 +6575,15 @@
           "@id": "bsis:intraday_recommendations.classification"
         },
         {
+          "@id": "bsis:intraday_recommendations_history.classification"
+        },
+        {
+          "@id": "bsis:intraday_recommendation_outcomes.direction"
+        },
+        {
+          "@id": "bsis:unified_signals.signal_type"
+        },
+        {
           "@id": "bsis:stock_scores.classification"
         },
         {
@@ -6411,6 +6617,9 @@
         "@id": "bsiv:signal_source"
       },
       "bsi:boundTo": [
+        {
+          "@id": "bsis:unified_signals.signal_source"
+        },
         {
           "@id": "bsis:signal_outcomes.signal_source"
         },
@@ -6652,9 +6861,17 @@
       "skos:inScheme": {
         "@id": "bsiv:data_quality_status"
       },
-      "bsi:boundTo": {
-        "@id": "bsis:data_quality_results.status"
-      }
+      "bsi:boundTo": [
+        {
+          "@id": "bsis:unified_signals.status"
+        },
+        {
+          "@id": "bsis:telegram_report_log.ok"
+        },
+        {
+          "@id": "bsis:data_quality_results.status"
+        }
+      ]
     },
     {
       "@id": "bsip:impact",
@@ -6797,9 +7014,14 @@
       "skos:inScheme": {
         "@id": "bsiv:screener_sentiment"
       },
-      "bsi:boundTo": {
-        "@id": "bsis:screener_master.inferred_sentiment"
-      }
+      "bsi:boundTo": [
+        {
+          "@id": "bsis:screener_catalog.signal_bias"
+        },
+        {
+          "@id": "bsis:screener_master.inferred_sentiment"
+        }
+      ]
     },
     {
       "@id": "bsip:inferred_category",
@@ -6861,6 +7083,9 @@
         },
         {
           "@id": "bsis:intraday_recommendations.intraday_regime"
+        },
+        {
+          "@id": "bsis:intraday_recommendations_history.intraday_regime"
         }
       ]
     },
@@ -6889,9 +7114,14 @@
       "skos:inScheme": {
         "@id": "bsiv:screener_tier"
       },
-      "bsi:boundTo": {
-        "@id": "bsis:screener_master.tier"
-      }
+      "bsi:boundTo": [
+        {
+          "@id": "bsis:screener_catalog.tier"
+        },
+        {
+          "@id": "bsis:screener_master.tier"
+        }
+      ]
     },
     {
       "@id": "bsip:contract_key",
@@ -8259,9 +8489,14 @@
         "@value": "false",
         "@type": "xsd:boolean"
       },
-      "bsi:boundTo": {
-        "@id": "bsis:market_claim.horizon"
-      }
+      "bsi:boundTo": [
+        {
+          "@id": "bsis:screener_catalog.investment_horizon"
+        },
+        {
+          "@id": "bsis:market_claim.horizon"
+        }
+      ]
     },
     {
       "@id": "bsip:legal_name",
@@ -8396,6 +8631,12 @@
       },
       "qudt:unit": "probability",
       "bsi:boundTo": [
+        {
+          "@id": "bsis:unified_signals.confidence_score"
+        },
+        {
+          "@id": "bsis:screener_catalog.confidence"
+        },
         {
           "@id": "bsis:market_issuer.confidence"
         },
@@ -8622,6 +8863,9 @@
       },
       "bsi:boundTo": [
         {
+          "@id": "bsis:nse_results_filings.period_start"
+        },
+        {
           "@id": "bsis:market_issuer.valid_from"
         },
         {
@@ -8707,6 +8951,12 @@
         "@type": "xsd:boolean"
       },
       "bsi:boundTo": [
+        {
+          "@id": "bsis:nse_results_filings.filing_ts"
+        },
+        {
+          "@id": "bsis:nse_corporate_announcements.disseminated_at"
+        },
         {
           "@id": "bsis:market_issuer.available_at"
         },
@@ -8815,6 +9065,9 @@
       },
       "bsi:boundTo": [
         {
+          "@id": "bsis:unified_signals.created_at"
+        },
+        {
           "@id": "bsis:market_decision_event.created_at"
         },
         {
@@ -8883,6 +9136,9 @@
       },
       "bsi:boundTo": [
         {
+          "@id": "bsis:nse_results_filings.first_observed_at"
+        },
+        {
           "@id": "bsis:market_evidence.observed_at"
         },
         {
@@ -8912,9 +9168,17 @@
         "@value": "false",
         "@type": "xsd:boolean"
       },
-      "bsi:boundTo": {
-        "@id": "bsis:market_decision_outcome.resolved_at"
-      }
+      "bsi:boundTo": [
+        {
+          "@id": "bsis:intraday_recommendation_outcomes.resolved_at"
+        },
+        {
+          "@id": "bsis:unified_signals.closed_at"
+        },
+        {
+          "@id": "bsis:market_decision_outcome.resolved_at"
+        }
+      ]
     },
     {
       "@id": "bsip:first_seen",
@@ -9105,9 +9369,14 @@
         "@value": "false",
         "@type": "xsd:boolean"
       },
-      "bsi:boundTo": {
-        "@id": "bsis:market_evidence.content"
-      }
+      "bsi:boundTo": [
+        {
+          "@id": "bsis:telegram_report_log.text"
+        },
+        {
+          "@id": "bsis:market_evidence.content"
+        }
+      ]
     },
     {
       "@id": "bsip:object_value",
@@ -9511,9 +9780,17 @@
         "@value": "false",
         "@type": "xsd:boolean"
       },
-      "bsi:boundTo": {
-        "@id": "bsis:market_decision_event.generated_at"
-      }
+      "bsi:boundTo": [
+        {
+          "@id": "bsis:unified_signals.signal_generated_at"
+        },
+        {
+          "@id": "bsis:telegram_report_log.sent_at"
+        },
+        {
+          "@id": "bsis:market_decision_event.generated_at"
+        }
+      ]
     },
     {
       "@id": "bsip:knowledge_cutoff",
@@ -9649,6 +9926,9 @@
           "@id": "bsis:recommendation_log.outcome"
         },
         {
+          "@id": "bsis:intraday_recommendation_outcomes.outcome"
+        },
+        {
           "@id": "bsis:signal_outcomes.outcome"
         },
         {
@@ -9681,9 +9961,17 @@
       "skos:inScheme": {
         "@id": "bsiv:exit_reason"
       },
-      "bsi:boundTo": {
-        "@id": "bsis:unified_signal_outcomes.exit_reason"
-      }
+      "bsi:boundTo": [
+        {
+          "@id": "bsis:intraday_recommendation_outcomes.exit_reason"
+        },
+        {
+          "@id": "bsis:unified_signals.exit_reason"
+        },
+        {
+          "@id": "bsis:unified_signal_outcomes.exit_reason"
+        }
+      ]
     },
     {
       "@id": "bsip:label_definition",
@@ -9758,6 +10046,9 @@
         },
         {
           "@id": "bsis:call_attribution.fwd"
+        },
+        {
+          "@id": "bsis:intraday_recommendation_outcomes.pnl_pct"
         },
         {
           "@id": "bsis:signal_outcomes.return_pct"
@@ -9924,9 +10215,14 @@
         "@value": "false",
         "@type": "xsd:boolean"
       },
-      "bsi:boundTo": {
-        "@id": "bsis:news_sentiment_items.summary"
-      }
+      "bsi:boundTo": [
+        {
+          "@id": "bsis:news_sentiment_items.summary"
+        },
+        {
+          "@id": "bsis:nse_corporate_announcements.summary"
+        }
+      ]
     },
     {
       "@id": "bsip:description",
@@ -9984,9 +10280,14 @@
         "@value": "false",
         "@type": "xsd:boolean"
       },
-      "bsi:boundTo": {
-        "@id": "bsis:technical_signals.ai_insight"
-      }
+      "bsi:boundTo": [
+        {
+          "@id": "bsis:technical_signals.ai_insight"
+        },
+        {
+          "@id": "bsis:unified_signals.ai_reasoning"
+        }
+      ]
     },
     {
       "@id": "bsip:trade_reasoning",
@@ -10016,6 +10317,9 @@
         },
         {
           "@id": "bsis:intraday_recommendations.reasoning"
+        },
+        {
+          "@id": "bsis:unified_signals.reasoning"
         },
         {
           "@id": "bsis:confluence_signals.trade_reasoning"
@@ -10096,9 +10400,20 @@
         "@value": "false",
         "@type": "xsd:boolean"
       },
-      "bsi:boundTo": {
-        "@id": "bsis:news_sentiment_items.url"
-      }
+      "bsi:boundTo": [
+        {
+          "@id": "bsis:news_sentiment_items.url"
+        },
+        {
+          "@id": "bsis:screener_catalog.screener_url"
+        },
+        {
+          "@id": "bsis:nse_results_filings.xbrl_url"
+        },
+        {
+          "@id": "bsis:nse_corporate_announcements.attachment_url"
+        }
+      ]
     },
     {
       "@id": "bsip:target_url",
@@ -10177,6 +10492,9 @@
       "bsi:boundTo": [
         {
           "@id": "bsis:screener_master.name"
+        },
+        {
+          "@id": "bsis:screener_catalog.screener_name"
         },
         {
           "@id": "bsis:live_screener_appearances.filter_key"
@@ -10544,6 +10862,9 @@
         },
         {
           "@id": "bsis:intraday_recommendations.news_sentiment"
+        },
+        {
+          "@id": "bsis:intraday_recommendations_history.news_sentiment"
         }
       ]
     },
@@ -11192,6 +11513,12 @@
         },
         {
           "@id": "bsis:news_sentiment_items.category"
+        },
+        {
+          "@id": "bsis:screener_catalog.category"
+        },
+        {
+          "@id": "bsis:nse_corporate_announcements.category"
         },
         {
           "@id": "bsis:data_quality_results.category"
@@ -18128,6 +18455,371 @@
       "bsi:leakageRisk": "none"
     },
     {
+      "@id": "bsis:nse_corporate_announcements",
+      "rdf:type": {
+        "@id": "bsi:Table"
+      },
+      "rdfs:label": "NSE corporate announcements",
+      "rdfs:comment": "Exchange-filed corporate announcements with category, summary, XBRL flag, and dissemination timestamp.",
+      "bsi:realizes": {
+        "@id": "bsi:NewsItem"
+      },
+      "bsi:rowClass": {
+        "@id": "bsit:nse_corporate_announcements"
+      },
+      "bsi:grain": "(seq_id)",
+      "bsi:cadence": "intraday",
+      "bsi:trainingUse": "allowed",
+      "bsi:primaryKey": "seq_id",
+      "bsi:freshnessColumn": "disseminated_at",
+      "bsi:expectedLagHours": {
+        "@value": "0.5",
+        "@type": "xsd:decimal"
+      },
+      "bsi:writtenBy": "nse_corporate_announcements_fetcher.py",
+      "bsi:caveat": "Knowable only from `disseminated_at` / `announced_at`, never from `fetched_at`.",
+      "bsi:hasColumn": [
+        {
+          "@id": "_:col_nse_corporate_announcements_seq_id"
+        },
+        {
+          "@id": "_:col_nse_corporate_announcements_symbol"
+        },
+        {
+          "@id": "_:col_nse_corporate_announcements_isin"
+        },
+        {
+          "@id": "_:col_nse_corporate_announcements_company_name"
+        },
+        {
+          "@id": "_:col_nse_corporate_announcements_category"
+        },
+        {
+          "@id": "_:col_nse_corporate_announcements_summary"
+        },
+        {
+          "@id": "_:col_nse_corporate_announcements_attachment_url"
+        },
+        {
+          "@id": "_:col_nse_corporate_announcements_industry"
+        },
+        {
+          "@id": "_:col_nse_corporate_announcements_announced_at"
+        },
+        {
+          "@id": "_:col_nse_corporate_announcements_disseminated_at"
+        },
+        {
+          "@id": "_:col_nse_corporate_announcements_source"
+        },
+        {
+          "@id": "_:col_nse_corporate_announcements_fetched_at"
+        }
+      ]
+    },
+    {
+      "@id": "bsit:nse_corporate_announcements",
+      "rdf:type": {
+        "@id": "owl:Class"
+      },
+      "rdfs:label": "nse_corporate_announcements row",
+      "rdfs:comment": "A row of nse_corporate_announcements. Grain: (seq_id). Subclass of NewsItem; the physical contract (column set) lives in bsi:nse_corporate_announcementsShape.",
+      "rdfs:subClassOf": {
+        "@id": "bsi:NewsItem"
+      }
+    },
+    {
+      "@id": "_:col_nse_corporate_announcements_seq_id",
+      "bsi:columnName": "seq_id",
+      "bsi:property": {
+        "@id": "bsip:id"
+      },
+      "bsi:semanticType": "identifier",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_nse_corporate_announcements_symbol",
+      "bsi:columnName": "symbol",
+      "bsi:property": {
+        "@id": "bsip:symbol"
+      },
+      "bsi:semanticType": "identifier",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_nse_corporate_announcements_isin",
+      "bsi:columnName": "isin",
+      "bsi:property": {
+        "@id": "bsip:isin"
+      },
+      "bsi:semanticType": "identifier",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_nse_corporate_announcements_company_name",
+      "bsi:columnName": "company_name",
+      "bsi:property": {
+        "@id": "bsip:company_name"
+      },
+      "bsi:semanticType": "identifier",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_nse_corporate_announcements_category",
+      "bsi:columnName": "category",
+      "bsi:property": {
+        "@id": "bsip:category"
+      },
+      "bsi:semanticType": "dimension",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_nse_corporate_announcements_summary",
+      "bsi:columnName": "summary",
+      "bsi:property": {
+        "@id": "bsip:summary"
+      },
+      "bsi:semanticType": "text",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_nse_corporate_announcements_attachment_url",
+      "bsi:columnName": "attachment_url",
+      "bsi:property": {
+        "@id": "bsip:url"
+      },
+      "bsi:semanticType": "text",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_nse_corporate_announcements_industry",
+      "bsi:columnName": "industry",
+      "bsi:property": {
+        "@id": "bsip:industry"
+      },
+      "bsi:semanticType": "dimension",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_nse_corporate_announcements_announced_at",
+      "bsi:columnName": "announced_at",
+      "bsi:property": {
+        "@id": "bsip:published_at"
+      },
+      "bsi:semanticType": "timestamp",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_nse_corporate_announcements_disseminated_at",
+      "bsi:columnName": "disseminated_at",
+      "bsi:property": {
+        "@id": "bsip:available_at"
+      },
+      "bsi:semanticType": "timestamp",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_nse_corporate_announcements_source",
+      "bsi:columnName": "source",
+      "bsi:property": {
+        "@id": "bsip:source"
+      },
+      "bsi:semanticType": "dimension",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_nse_corporate_announcements_fetched_at",
+      "bsi:columnName": "fetched_at",
+      "bsi:property": {
+        "@id": "bsip:fetched_at"
+      },
+      "bsi:semanticType": "timestamp",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "bsis:nse_results_filings",
+      "rdf:type": {
+        "@id": "bsi:Table"
+      },
+      "rdfs:label": "NSE integrated results filings",
+      "rdfs:comment": "Exchange-filed quarterly and annual financial results metadata with filing, broadcast, and first-observed timestamps plus XBRL links.",
+      "bsi:realizes": {
+        "@id": "bsi:CorporateAction"
+      },
+      "bsi:rowClass": {
+        "@id": "bsit:nse_results_filings"
+      },
+      "bsi:grain": "(symbol, period_end, seq_number)",
+      "bsi:cadence": "event_driven",
+      "bsi:trainingUse": "allowed",
+      "bsi:primaryKey": [
+        "symbol",
+        "period_end",
+        "seq_number"
+      ],
+      "bsi:freshnessColumn": "broadcast_ts",
+      "bsi:writtenBy": "nse_results_filings_fetcher.py",
+      "bsi:caveat": "Point-in-time: use `filing_ts`, `broadcast_ts`, or `first_observed_at` as the earliest knowable time — never `period_end`.",
+      "bsi:hasColumn": [
+        {
+          "@id": "_:col_nse_results_filings_symbol"
+        },
+        {
+          "@id": "_:col_nse_results_filings_isin"
+        },
+        {
+          "@id": "_:col_nse_results_filings_company_name"
+        },
+        {
+          "@id": "_:col_nse_results_filings_period_start"
+        },
+        {
+          "@id": "_:col_nse_results_filings_period_end"
+        },
+        {
+          "@id": "_:col_nse_results_filings_period"
+        },
+        {
+          "@id": "_:col_nse_results_filings_filing_ts"
+        },
+        {
+          "@id": "_:col_nse_results_filings_broadcast_ts"
+        },
+        {
+          "@id": "_:col_nse_results_filings_seq_number"
+        },
+        {
+          "@id": "_:col_nse_results_filings_xbrl_url"
+        },
+        {
+          "@id": "_:col_nse_results_filings_fetched_at"
+        },
+        {
+          "@id": "_:col_nse_results_filings_first_observed_at"
+        }
+      ]
+    },
+    {
+      "@id": "bsit:nse_results_filings",
+      "rdf:type": {
+        "@id": "owl:Class"
+      },
+      "rdfs:label": "nse_results_filings row",
+      "rdfs:comment": "A row of nse_results_filings. Grain: (symbol, period_end, seq_number). Subclass of CorporateAction; the physical contract (column set) lives in bsi:nse_results_filingsShape.",
+      "rdfs:subClassOf": {
+        "@id": "bsi:CorporateAction"
+      }
+    },
+    {
+      "@id": "_:col_nse_results_filings_symbol",
+      "bsi:columnName": "symbol",
+      "bsi:property": {
+        "@id": "bsip:symbol"
+      },
+      "bsi:semanticType": "identifier",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_nse_results_filings_isin",
+      "bsi:columnName": "isin",
+      "bsi:property": {
+        "@id": "bsip:isin"
+      },
+      "bsi:semanticType": "identifier",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_nse_results_filings_company_name",
+      "bsi:columnName": "company_name",
+      "bsi:property": {
+        "@id": "bsip:company_name"
+      },
+      "bsi:semanticType": "identifier",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_nse_results_filings_period_start",
+      "bsi:columnName": "period_start",
+      "bsi:property": {
+        "@id": "bsip:valid_from"
+      },
+      "bsi:semanticType": "timestamp",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_nse_results_filings_period_end",
+      "bsi:columnName": "period_end",
+      "bsi:property": {
+        "@id": "bsip:as_of_date"
+      },
+      "bsi:semanticType": "timestamp",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_nse_results_filings_period",
+      "bsi:columnName": "period",
+      "bsi:property": {
+        "@id": "bsip:series"
+      },
+      "bsi:semanticType": "dimension",
+      "bsi:leakageRisk": "none",
+      "bsi:note": "Fiscal period label, not an NSE series."
+    },
+    {
+      "@id": "_:col_nse_results_filings_filing_ts",
+      "bsi:columnName": "filing_ts",
+      "bsi:property": {
+        "@id": "bsip:available_at"
+      },
+      "bsi:semanticType": "timestamp",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_nse_results_filings_broadcast_ts",
+      "bsi:columnName": "broadcast_ts",
+      "bsi:property": {
+        "@id": "bsip:published_at"
+      },
+      "bsi:semanticType": "timestamp",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_nse_results_filings_seq_number",
+      "bsi:columnName": "seq_number",
+      "bsi:property": {
+        "@id": "bsip:id"
+      },
+      "bsi:semanticType": "identifier",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_nse_results_filings_xbrl_url",
+      "bsi:columnName": "xbrl_url",
+      "bsi:property": {
+        "@id": "bsip:url"
+      },
+      "bsi:semanticType": "text",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_nse_results_filings_fetched_at",
+      "bsi:columnName": "fetched_at",
+      "bsi:property": {
+        "@id": "bsip:fetched_at"
+      },
+      "bsi:semanticType": "timestamp",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_nse_results_filings_first_observed_at",
+      "bsi:columnName": "first_observed_at",
+      "bsi:property": {
+        "@id": "bsip:observed_at"
+      },
+      "bsi:semanticType": "timestamp",
+      "bsi:leakageRisk": "none"
+    },
+    {
       "@id": "bsis:so_option_chain",
       "rdf:type": {
         "@id": "bsi:Table"
@@ -22408,6 +23100,788 @@
       },
       "bsi:semanticType": "ratio",
       "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "bsis:intraday_recommendations_history",
+      "rdf:type": {
+        "@id": "bsi:Table"
+      },
+      "rdfs:label": "Intraday recommendation history",
+      "rdfs:comment": "Accumulating history of every 15-minute intraday ranker cycle, including the shadow screener score for ablation.",
+      "bsi:realizes": {
+        "@id": "bsi:Recommendation"
+      },
+      "bsi:rowClass": {
+        "@id": "bsit:intraday_recommendations_history"
+      },
+      "bsi:grain": "(symbol, computed_at)",
+      "bsi:cadence": "intraday",
+      "bsi:trainingUse": "caution",
+      "bsi:primaryKey": [
+        "symbol",
+        "computed_at"
+      ],
+      "bsi:freshnessColumn": "computed_at",
+      "bsi:expectedLagHours": {
+        "@value": "0.5",
+        "@type": "xsd:decimal"
+      },
+      "bsi:writtenBy": "intraday_ranker.py",
+      "bsi:caveat": [
+        "`computed_at` is the cycle stamp; `cycle_at` is the session-aligned cycle.",
+        "`screener_score_shadow` is telemetry for shadow evaluation, not a live input."
+      ],
+      "bsi:hasColumn": [
+        {
+          "@id": "_:col_intraday_recommendations_history_symbol"
+        },
+        {
+          "@id": "_:col_intraday_recommendations_history_computed_at"
+        },
+        {
+          "@id": "_:col_intraday_recommendations_history_intraday_regime"
+        },
+        {
+          "@id": "_:col_intraday_recommendations_history_intraday_score"
+        },
+        {
+          "@id": "_:col_intraday_recommendations_history_conviction_level"
+        },
+        {
+          "@id": "_:col_intraday_recommendations_history_classification"
+        },
+        {
+          "@id": "_:col_intraday_recommendations_history_screener_score"
+        },
+        {
+          "@id": "_:col_intraday_recommendations_history_breakout_score"
+        },
+        {
+          "@id": "_:col_intraday_recommendations_history_news_sentiment"
+        },
+        {
+          "@id": "_:col_intraday_recommendations_history_bullish_count"
+        },
+        {
+          "@id": "_:col_intraday_recommendations_history_bearish_count"
+        },
+        {
+          "@id": "_:col_intraday_recommendations_history_cmp"
+        },
+        {
+          "@id": "_:col_intraday_recommendations_history_entry_price"
+        },
+        {
+          "@id": "_:col_intraday_recommendations_history_stop_loss"
+        },
+        {
+          "@id": "_:col_intraday_recommendations_history_target_1"
+        },
+        {
+          "@id": "_:col_intraday_recommendations_history_risk_reward"
+        },
+        {
+          "@id": "_:col_intraday_recommendations_history_position_size_pct"
+        }
+      ]
+    },
+    {
+      "@id": "bsit:intraday_recommendations_history",
+      "rdf:type": {
+        "@id": "owl:Class"
+      },
+      "rdfs:label": "intraday_recommendations_history row",
+      "rdfs:comment": "A row of intraday_recommendations_history. Grain: (symbol, computed_at). Subclass of Recommendation; the physical contract (column set) lives in bsi:intraday_recommendations_historyShape.",
+      "rdfs:subClassOf": {
+        "@id": "bsi:Recommendation"
+      }
+    },
+    {
+      "@id": "_:col_intraday_recommendations_history_symbol",
+      "bsi:columnName": "symbol",
+      "bsi:property": {
+        "@id": "bsip:symbol"
+      },
+      "bsi:semanticType": "identifier",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_intraday_recommendations_history_computed_at",
+      "bsi:columnName": "computed_at",
+      "bsi:property": {
+        "@id": "bsip:computed_at"
+      },
+      "bsi:semanticType": "timestamp",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_intraday_recommendations_history_intraday_regime",
+      "bsi:columnName": "intraday_regime",
+      "bsi:property": {
+        "@id": "bsip:intraday_regime"
+      },
+      "bsi:semanticType": "enum",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_intraday_recommendations_history_intraday_score",
+      "bsi:columnName": "intraday_score",
+      "bsi:property": {
+        "@id": "bsip:unified_score"
+      },
+      "bsi:semanticType": "score",
+      "bsi:leakageRisk": "none",
+      "bsi:note": "Intraday composite score."
+    },
+    {
+      "@id": "_:col_intraday_recommendations_history_conviction_level",
+      "bsi:columnName": "conviction_level",
+      "bsi:property": {
+        "@id": "bsip:conviction_level"
+      },
+      "bsi:semanticType": "enum",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_intraday_recommendations_history_classification",
+      "bsi:columnName": "classification",
+      "bsi:property": {
+        "@id": "bsip:classification"
+      },
+      "bsi:semanticType": "enum",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_intraday_recommendations_history_screener_score",
+      "bsi:columnName": "screener_score",
+      "bsi:property": {
+        "@id": "bsip:screener_stock_score"
+      },
+      "bsi:semanticType": "score",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_intraday_recommendations_history_breakout_score",
+      "bsi:columnName": "breakout_score",
+      "bsi:property": {
+        "@id": "bsip:breakout_score"
+      },
+      "bsi:semanticType": "score",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_intraday_recommendations_history_news_sentiment",
+      "bsi:columnName": "news_sentiment",
+      "bsi:property": {
+        "@id": "bsip:sentiment_score"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_intraday_recommendations_history_bullish_count",
+      "bsi:columnName": "bullish_count",
+      "bsi:property": {
+        "@id": "bsip:bullish_screener_count"
+      },
+      "bsi:semanticType": "count",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_intraday_recommendations_history_bearish_count",
+      "bsi:columnName": "bearish_count",
+      "bsi:property": {
+        "@id": "bsip:bearish_screener_count"
+      },
+      "bsi:semanticType": "count",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_intraday_recommendations_history_cmp",
+      "bsi:columnName": "cmp",
+      "bsi:property": {
+        "@id": "bsip:cmp"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_intraday_recommendations_history_entry_price",
+      "bsi:columnName": "entry_price",
+      "bsi:property": {
+        "@id": "bsip:entry_price"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:leakageRisk": "low"
+    },
+    {
+      "@id": "_:col_intraday_recommendations_history_stop_loss",
+      "bsi:columnName": "stop_loss",
+      "bsi:property": {
+        "@id": "bsip:stop_loss"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_intraday_recommendations_history_target_1",
+      "bsi:columnName": "target_1",
+      "bsi:property": {
+        "@id": "bsip:target_1"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_intraday_recommendations_history_risk_reward",
+      "bsi:columnName": "risk_reward",
+      "bsi:property": {
+        "@id": "bsip:risk_reward"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_intraday_recommendations_history_position_size_pct",
+      "bsi:columnName": "position_size_pct",
+      "bsi:property": {
+        "@id": "bsip:position_size_pct"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "bsis:intraday_recommendation_outcomes",
+      "rdf:type": {
+        "@id": "bsi:Table"
+      },
+      "rdfs:label": "Intraday recommendation outcomes",
+      "rdfs:comment": "Same-session resolved outcomes for intraday recommendations: entry, stop/target touches, exit price, exit reason and realized PnL.",
+      "bsi:realizes": {
+        "@id": "bsi:SignalOutcome"
+      },
+      "bsi:rowClass": {
+        "@id": "bsit:intraday_recommendation_outcomes"
+      },
+      "bsi:grain": "(symbol, computed_at)",
+      "bsi:cadence": "intraday",
+      "bsi:trainingUse": "labels",
+      "bsi:primaryKey": [
+        "symbol",
+        "computed_at"
+      ],
+      "bsi:freshnessColumn": "resolved_at",
+      "bsi:writtenBy": "intraday_outcome_resolver.py",
+      "bsi:forbiddenColumn": [
+        "entry_price",
+        "exit_price",
+        "exit_reason",
+        "day_high",
+        "day_low",
+        "day_close",
+        "pnl_pct",
+        "outcome"
+      ],
+      "bsi:caveat": "Outcome-side end to end: every price and PnL column is a label or post-entry path observation, never a feature.",
+      "bsi:hasColumn": [
+        {
+          "@id": "_:col_intraday_recommendation_outcomes_symbol"
+        },
+        {
+          "@id": "_:col_intraday_recommendation_outcomes_computed_at"
+        },
+        {
+          "@id": "_:col_intraday_recommendation_outcomes_entry_price"
+        },
+        {
+          "@id": "_:col_intraday_recommendation_outcomes_target_1"
+        },
+        {
+          "@id": "_:col_intraday_recommendation_outcomes_stop_loss"
+        },
+        {
+          "@id": "_:col_intraday_recommendation_outcomes_day_high"
+        },
+        {
+          "@id": "_:col_intraday_recommendation_outcomes_day_low"
+        },
+        {
+          "@id": "_:col_intraday_recommendation_outcomes_day_close"
+        },
+        {
+          "@id": "_:col_intraday_recommendation_outcomes_exit_price"
+        },
+        {
+          "@id": "_:col_intraday_recommendation_outcomes_exit_reason"
+        },
+        {
+          "@id": "_:col_intraday_recommendation_outcomes_pnl_pct"
+        },
+        {
+          "@id": "_:col_intraday_recommendation_outcomes_outcome"
+        },
+        {
+          "@id": "_:col_intraday_recommendation_outcomes_resolved_at"
+        },
+        {
+          "@id": "_:col_intraday_recommendation_outcomes_direction"
+        }
+      ]
+    },
+    {
+      "@id": "bsit:intraday_recommendation_outcomes",
+      "rdf:type": {
+        "@id": "owl:Class"
+      },
+      "rdfs:label": "intraday_recommendation_outcomes row",
+      "rdfs:comment": "A row of intraday_recommendation_outcomes. Grain: (symbol, computed_at). Subclass of SignalOutcome; the physical contract (column set) lives in bsi:intraday_recommendation_outcomesShape.",
+      "rdfs:subClassOf": {
+        "@id": "bsi:SignalOutcome"
+      }
+    },
+    {
+      "@id": "_:col_intraday_recommendation_outcomes_symbol",
+      "bsi:columnName": "symbol",
+      "bsi:property": {
+        "@id": "bsip:symbol"
+      },
+      "bsi:semanticType": "identifier",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_intraday_recommendation_outcomes_computed_at",
+      "bsi:columnName": "computed_at",
+      "bsi:property": {
+        "@id": "bsip:computed_at"
+      },
+      "bsi:semanticType": "timestamp",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_intraday_recommendation_outcomes_entry_price",
+      "bsi:columnName": "entry_price",
+      "bsi:property": {
+        "@id": "bsip:entry_price"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:leakageRisk": "low"
+    },
+    {
+      "@id": "_:col_intraday_recommendation_outcomes_target_1",
+      "bsi:columnName": "target_1",
+      "bsi:property": {
+        "@id": "bsip:target_1"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_intraday_recommendation_outcomes_stop_loss",
+      "bsi:columnName": "stop_loss",
+      "bsi:property": {
+        "@id": "bsip:stop_loss"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_intraday_recommendation_outcomes_day_high",
+      "bsi:columnName": "day_high",
+      "bsi:property": {
+        "@id": "bsip:high"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:leakageRisk": "none",
+      "bsi:note": "Intraday session high."
+    },
+    {
+      "@id": "_:col_intraday_recommendation_outcomes_day_low",
+      "bsi:columnName": "day_low",
+      "bsi:property": {
+        "@id": "bsip:low"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:leakageRisk": "none",
+      "bsi:note": "Intraday session low."
+    },
+    {
+      "@id": "_:col_intraday_recommendation_outcomes_day_close",
+      "bsi:columnName": "day_close",
+      "bsi:property": {
+        "@id": "bsip:close"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:leakageRisk": "none",
+      "bsi:note": "Intraday session close."
+    },
+    {
+      "@id": "_:col_intraday_recommendation_outcomes_exit_price",
+      "bsi:columnName": "exit_price",
+      "bsi:property": {
+        "@id": "bsip:exit_price"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:leakageRisk": "high"
+    },
+    {
+      "@id": "_:col_intraday_recommendation_outcomes_exit_reason",
+      "bsi:columnName": "exit_reason",
+      "bsi:property": {
+        "@id": "bsip:exit_reason"
+      },
+      "bsi:semanticType": "label",
+      "bsi:leakageRisk": "target"
+    },
+    {
+      "@id": "_:col_intraday_recommendation_outcomes_pnl_pct",
+      "bsi:columnName": "pnl_pct",
+      "bsi:property": {
+        "@id": "bsip:return_pct"
+      },
+      "bsi:semanticType": "label",
+      "bsi:leakageRisk": "target"
+    },
+    {
+      "@id": "_:col_intraday_recommendation_outcomes_outcome",
+      "bsi:columnName": "outcome",
+      "bsi:property": {
+        "@id": "bsip:outcome"
+      },
+      "bsi:semanticType": "label",
+      "bsi:leakageRisk": "target"
+    },
+    {
+      "@id": "_:col_intraday_recommendation_outcomes_resolved_at",
+      "bsi:columnName": "resolved_at",
+      "bsi:property": {
+        "@id": "bsip:resolved_at"
+      },
+      "bsi:semanticType": "timestamp",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_intraday_recommendation_outcomes_direction",
+      "bsi:columnName": "direction",
+      "bsi:property": {
+        "@id": "bsip:classification"
+      },
+      "bsi:semanticType": "enum",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "bsis:unified_signals",
+      "rdf:type": {
+        "@id": "bsi:Table"
+      },
+      "rdfs:label": "Unified published signals",
+      "rdfs:comment": "One of the four canonical signal tables: published directional signals with entry, target, stop loss, horizon, and lifecycle resolution.",
+      "bsi:realizes": {
+        "@id": "bsi:TechnicalSignal"
+      },
+      "bsi:rowClass": {
+        "@id": "bsit:unified_signals"
+      },
+      "bsi:grain": "(id)",
+      "bsi:cadence": "daily",
+      "bsi:trainingUse": "caution",
+      "bsi:primaryKey": "id",
+      "bsi:freshnessColumn": "signal_date",
+      "bsi:writtenBy": [
+        "scoring_engine.py",
+        "technical_analysis_engine.py",
+        "signal_lifecycle.py"
+      ],
+      "bsi:forbiddenColumn": [
+        "ai_reasoning",
+        "reasoning",
+        "exit_price",
+        "exit_reason",
+        "status",
+        "closed_at"
+      ],
+      "bsi:caveat": [
+        "`status`, `closed_at`, `exit_price`, and `exit_reason` are lifecycle resolution outputs written by `signal_lifecycle.py` — never features.",
+        "`ai_reasoning` and `reasoning` are generated text, never evidence."
+      ],
+      "bsi:hasColumn": [
+        {
+          "@id": "_:col_unified_signals_id"
+        },
+        {
+          "@id": "_:col_unified_signals_symbol"
+        },
+        {
+          "@id": "_:col_unified_signals_signal_date"
+        },
+        {
+          "@id": "_:col_unified_signals_signal_source"
+        },
+        {
+          "@id": "_:col_unified_signals_signal_type"
+        },
+        {
+          "@id": "_:col_unified_signals_entry_price"
+        },
+        {
+          "@id": "_:col_unified_signals_target_price"
+        },
+        {
+          "@id": "_:col_unified_signals_stop_loss"
+        },
+        {
+          "@id": "_:col_unified_signals_confidence_score"
+        },
+        {
+          "@id": "_:col_unified_signals_reasoning"
+        },
+        {
+          "@id": "_:col_unified_signals_technical_score"
+        },
+        {
+          "@id": "_:col_unified_signals_quant_score"
+        },
+        {
+          "@id": "_:col_unified_signals_ai_reasoning"
+        },
+        {
+          "@id": "_:col_unified_signals_status"
+        },
+        {
+          "@id": "_:col_unified_signals_signal_generated_at"
+        },
+        {
+          "@id": "_:col_unified_signals_created_at"
+        },
+        {
+          "@id": "_:col_unified_signals_screener_momentum_score"
+        },
+        {
+          "@id": "_:col_unified_signals_screener_tier1_count"
+        },
+        {
+          "@id": "_:col_unified_signals_horizon_sessions"
+        },
+        {
+          "@id": "_:col_unified_signals_closed_at"
+        },
+        {
+          "@id": "_:col_unified_signals_exit_price"
+        },
+        {
+          "@id": "_:col_unified_signals_exit_reason"
+        }
+      ]
+    },
+    {
+      "@id": "bsit:unified_signals",
+      "rdf:type": {
+        "@id": "owl:Class"
+      },
+      "rdfs:label": "unified_signals row",
+      "rdfs:comment": "A row of unified_signals. Grain: (id). Subclass of TechnicalSignal; the physical contract (column set) lives in bsi:unified_signalsShape.",
+      "rdfs:subClassOf": {
+        "@id": "bsi:TechnicalSignal"
+      }
+    },
+    {
+      "@id": "_:col_unified_signals_id",
+      "bsi:columnName": "id",
+      "bsi:property": {
+        "@id": "bsip:id"
+      },
+      "bsi:semanticType": "identifier",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_unified_signals_symbol",
+      "bsi:columnName": "symbol",
+      "bsi:property": {
+        "@id": "bsip:symbol"
+      },
+      "bsi:semanticType": "identifier",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_unified_signals_signal_date",
+      "bsi:columnName": "signal_date",
+      "bsi:property": {
+        "@id": "bsip:signal_date"
+      },
+      "bsi:semanticType": "timestamp",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_unified_signals_signal_source",
+      "bsi:columnName": "signal_source",
+      "bsi:property": {
+        "@id": "bsip:signal_source"
+      },
+      "bsi:semanticType": "enum",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_unified_signals_signal_type",
+      "bsi:columnName": "signal_type",
+      "bsi:property": {
+        "@id": "bsip:classification"
+      },
+      "bsi:semanticType": "enum",
+      "bsi:leakageRisk": "none",
+      "bsi:note": "Signal direction (BUY / SELL)."
+    },
+    {
+      "@id": "_:col_unified_signals_entry_price",
+      "bsi:columnName": "entry_price",
+      "bsi:property": {
+        "@id": "bsip:entry_price"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:leakageRisk": "low"
+    },
+    {
+      "@id": "_:col_unified_signals_target_price",
+      "bsi:columnName": "target_price",
+      "bsi:property": {
+        "@id": "bsip:target_1"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_unified_signals_stop_loss",
+      "bsi:columnName": "stop_loss",
+      "bsi:property": {
+        "@id": "bsip:stop_loss"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_unified_signals_confidence_score",
+      "bsi:columnName": "confidence_score",
+      "bsi:property": {
+        "@id": "bsip:confidence"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_unified_signals_reasoning",
+      "bsi:columnName": "reasoning",
+      "bsi:property": {
+        "@id": "bsip:trade_reasoning"
+      },
+      "bsi:semanticType": "text",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_unified_signals_technical_score",
+      "bsi:columnName": "technical_score",
+      "bsi:property": {
+        "@id": "bsip:technical_score"
+      },
+      "bsi:semanticType": "score",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_unified_signals_quant_score",
+      "bsi:columnName": "quant_score",
+      "bsi:property": {
+        "@id": "bsip:composite"
+      },
+      "bsi:semanticType": "score",
+      "bsi:leakageRisk": "none",
+      "bsi:note": "Quant score snapshot at signal time."
+    },
+    {
+      "@id": "_:col_unified_signals_ai_reasoning",
+      "bsi:columnName": "ai_reasoning",
+      "bsi:property": {
+        "@id": "bsip:ai_insight"
+      },
+      "bsi:semanticType": "text",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_unified_signals_status",
+      "bsi:columnName": "status",
+      "bsi:property": {
+        "@id": "bsip:status"
+      },
+      "bsi:semanticType": "enum",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_unified_signals_signal_generated_at",
+      "bsi:columnName": "signal_generated_at",
+      "bsi:property": {
+        "@id": "bsip:generated_at"
+      },
+      "bsi:semanticType": "timestamp",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_unified_signals_created_at",
+      "bsi:columnName": "created_at",
+      "bsi:property": {
+        "@id": "bsip:created_at"
+      },
+      "bsi:semanticType": "timestamp",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_unified_signals_screener_momentum_score",
+      "bsi:columnName": "screener_momentum_score",
+      "bsi:property": {
+        "@id": "bsip:screener_stock_score"
+      },
+      "bsi:semanticType": "score",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_unified_signals_screener_tier1_count",
+      "bsi:columnName": "screener_tier1_count",
+      "bsi:property": {
+        "@id": "bsip:bullish_screener_count"
+      },
+      "bsi:semanticType": "count",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_unified_signals_horizon_sessions",
+      "bsi:columnName": "horizon_sessions",
+      "bsi:property": {
+        "@id": "bsip:horizon_days"
+      },
+      "bsi:semanticType": "count",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_unified_signals_closed_at",
+      "bsi:columnName": "closed_at",
+      "bsi:property": {
+        "@id": "bsip:resolved_at"
+      },
+      "bsi:semanticType": "timestamp",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_unified_signals_exit_price",
+      "bsi:columnName": "exit_price",
+      "bsi:property": {
+        "@id": "bsip:exit_price"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:leakageRisk": "high"
+    },
+    {
+      "@id": "_:col_unified_signals_exit_reason",
+      "bsi:columnName": "exit_reason",
+      "bsi:property": {
+        "@id": "bsip:exit_reason"
+      },
+      "bsi:semanticType": "label",
+      "bsi:leakageRisk": "target"
     },
     {
       "@id": "bsis:confluence_signals",
@@ -29256,6 +30730,267 @@
         "@id": "bsip:recorded_at"
       },
       "bsi:semanticType": "timestamp",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "bsis:screener_catalog",
+      "rdf:type": {
+        "@id": "bsi:Table"
+      },
+      "rdfs:label": "Screener catalog",
+      "rdfs:comment": "Enriched screener catalog across Trendlyne, MoneyControl, and ET with inferred signal bias, category, horizon multiplier, and reliability tier.",
+      "bsi:realizes": {
+        "@id": "bsi:Screener"
+      },
+      "bsi:rowClass": {
+        "@id": "bsit:screener_catalog"
+      },
+      "bsi:grain": "(screener_id, source)",
+      "bsi:cadence": "on_discovery",
+      "bsi:trainingUse": "context",
+      "bsi:primaryKey": [
+        "screener_id",
+        "source"
+      ],
+      "bsi:freshnessColumn": "fetched_at",
+      "bsi:writtenBy": [
+        "screener_catalog_enricher.py",
+        "trendlyne_screener_discovery.py",
+        "unified_ranker.py"
+      ],
+      "bsi:caveat": [
+        "`source` has historical casing drift (`trendlyne` vs `Trendlyne`) — always join with `LOWER(source)`.",
+        "`signal_bias` is inferred/curated metadata; screener opinions are never ground truth."
+      ],
+      "bsi:hasColumn": [
+        {
+          "@id": "_:col_screener_catalog_screener_id"
+        },
+        {
+          "@id": "_:col_screener_catalog_source"
+        },
+        {
+          "@id": "_:col_screener_catalog_screener_name"
+        },
+        {
+          "@id": "_:col_screener_catalog_category"
+        },
+        {
+          "@id": "_:col_screener_catalog_signal_bias"
+        },
+        {
+          "@id": "_:col_screener_catalog_investment_horizon"
+        },
+        {
+          "@id": "_:col_screener_catalog_confidence"
+        },
+        {
+          "@id": "_:col_screener_catalog_score_0_100"
+        },
+        {
+          "@id": "_:col_screener_catalog_tier"
+        },
+        {
+          "@id": "_:col_screener_catalog_screener_url"
+        },
+        {
+          "@id": "_:col_screener_catalog_fetched_at"
+        }
+      ]
+    },
+    {
+      "@id": "bsit:screener_catalog",
+      "rdf:type": {
+        "@id": "owl:Class"
+      },
+      "rdfs:label": "screener_catalog row",
+      "rdfs:comment": "A row of screener_catalog. Grain: (screener_id, source). Subclass of Screener; the physical contract (column set) lives in bsi:screener_catalogShape.",
+      "rdfs:subClassOf": {
+        "@id": "bsi:Screener"
+      }
+    },
+    {
+      "@id": "_:col_screener_catalog_screener_id",
+      "bsi:columnName": "screener_id",
+      "bsi:property": {
+        "@id": "bsip:id"
+      },
+      "bsi:semanticType": "identifier",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_screener_catalog_source",
+      "bsi:columnName": "source",
+      "bsi:property": {
+        "@id": "bsip:source"
+      },
+      "bsi:semanticType": "dimension",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_screener_catalog_screener_name",
+      "bsi:columnName": "screener_name",
+      "bsi:property": {
+        "@id": "bsip:name"
+      },
+      "bsi:semanticType": "text",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_screener_catalog_category",
+      "bsi:columnName": "category",
+      "bsi:property": {
+        "@id": "bsip:category"
+      },
+      "bsi:semanticType": "dimension",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_screener_catalog_signal_bias",
+      "bsi:columnName": "signal_bias",
+      "bsi:property": {
+        "@id": "bsip:inferred_sentiment"
+      },
+      "bsi:semanticType": "enum",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_screener_catalog_investment_horizon",
+      "bsi:columnName": "investment_horizon",
+      "bsi:property": {
+        "@id": "bsip:horizon"
+      },
+      "bsi:semanticType": "dimension",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_screener_catalog_confidence",
+      "bsi:columnName": "confidence",
+      "bsi:property": {
+        "@id": "bsip:confidence"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_screener_catalog_score_0_100",
+      "bsi:columnName": "score_0_100",
+      "bsi:property": {
+        "@id": "bsip:screener_stock_score"
+      },
+      "bsi:semanticType": "score",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_screener_catalog_tier",
+      "bsi:columnName": "tier",
+      "bsi:property": {
+        "@id": "bsip:tier"
+      },
+      "bsi:semanticType": "enum",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_screener_catalog_screener_url",
+      "bsi:columnName": "screener_url",
+      "bsi:property": {
+        "@id": "bsip:url"
+      },
+      "bsi:semanticType": "text",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_screener_catalog_fetched_at",
+      "bsi:columnName": "fetched_at",
+      "bsi:property": {
+        "@id": "bsip:fetched_at"
+      },
+      "bsi:semanticType": "timestamp",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "bsis:telegram_report_log",
+      "rdf:type": {
+        "@id": "bsi:Table"
+      },
+      "rdfs:label": "Telegram alert delivery log",
+      "rdfs:comment": "Delivery log of outbound Telegram alerts and digests with timestamp, status, chunk count, and message text.",
+      "bsi:realizes": {
+        "@id": "bsi:JobRun"
+      },
+      "bsi:rowClass": {
+        "@id": "bsit:telegram_report_log"
+      },
+      "bsi:grain": "(id)",
+      "bsi:cadence": "continuous",
+      "bsi:trainingUse": "forbidden",
+      "bsi:primaryKey": "id",
+      "bsi:freshnessColumn": "sent_at",
+      "bsi:writtenBy": [
+        "telegram.ts",
+        "recPlanAlerts.ts"
+      ],
+      "bsi:caveat": "Operational delivery log, never a market feature.",
+      "bsi:hasColumn": [
+        {
+          "@id": "_:col_telegram_report_log_id"
+        },
+        {
+          "@id": "_:col_telegram_report_log_sent_at"
+        },
+        {
+          "@id": "_:col_telegram_report_log_ok"
+        },
+        {
+          "@id": "_:col_telegram_report_log_text"
+        }
+      ]
+    },
+    {
+      "@id": "bsit:telegram_report_log",
+      "rdf:type": {
+        "@id": "owl:Class"
+      },
+      "rdfs:label": "telegram_report_log row",
+      "rdfs:comment": "A row of telegram_report_log. Grain: (id). Subclass of JobRun; the physical contract (column set) lives in bsi:telegram_report_logShape.",
+      "rdfs:subClassOf": {
+        "@id": "bsi:JobRun"
+      }
+    },
+    {
+      "@id": "_:col_telegram_report_log_id",
+      "bsi:columnName": "id",
+      "bsi:property": {
+        "@id": "bsip:id"
+      },
+      "bsi:semanticType": "identifier",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_telegram_report_log_sent_at",
+      "bsi:columnName": "sent_at",
+      "bsi:property": {
+        "@id": "bsip:generated_at"
+      },
+      "bsi:semanticType": "timestamp",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_telegram_report_log_ok",
+      "bsi:columnName": "ok",
+      "bsi:property": {
+        "@id": "bsip:status"
+      },
+      "bsi:semanticType": "enum",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_telegram_report_log_text",
+      "bsi:columnName": "text",
+      "bsi:property": {
+        "@id": "bsip:content"
+      },
+      "bsi:semanticType": "json",
       "bsi:leakageRisk": "none"
     }
   ]

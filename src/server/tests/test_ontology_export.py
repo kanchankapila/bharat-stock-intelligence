@@ -174,6 +174,21 @@ class TestGraphml:
         dangling = [r for r in refs if r[0] not in ids or r[1] not in ids]
         assert not dangling, f"{len(dangling)} edges reference a missing node, e.g. {dangling[:3]}"
 
+    def test_all_node_and_edge_data_keys_are_declared(self, artifacts):
+        import xml.etree.ElementTree as ET
+
+        _, blobs, _ = artifacts
+        root = ET.fromstring(blobs["ontology.graphml"].decode("utf-8"))
+        ns = {"g": "http://graphml.graphdrawing.org/xmlns"}
+        node_keys = {k.get("id") for k in root.findall("./g:key[@for='node']", ns)}
+        edge_keys = {k.get("id") for k in root.findall("./g:key[@for='edge']", ns)}
+        for node in root.iterfind(".//g:node", ns):
+            for data in node.findall("./g:data", ns):
+                assert data.get("key") in node_keys, f"undeclared node key: {data.get('key')}"
+        for edge in root.iterfind(".//g:edge", ns):
+            for data in edge.findall("./g:data", ns):
+                assert data.get("key") in edge_keys, f"undeclared edge key: {data.get('key')}"
+
 
 class TestCypher:
     def test_identity_nodes_are_merged_so_the_script_is_replayable(self, artifacts):

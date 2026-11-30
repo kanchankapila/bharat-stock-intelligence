@@ -1,17 +1,17 @@
 {
   "schema": "public",
   "ontology_version": "1.1.0",
-  "generated_at": "2026-11-19T18:47:18+00:00",
+  "generated_at": "2026-11-26T11:11:32+00:00",
   "counts": {
-    "live_tables": 272,
-    "documented_tables": 70,
-    "documented_tables_present": 70,
-    "undocumented_live_tables": 202,
-    "bound_columns": 780,
+    "live_tables": 275,
+    "documented_tables": 77,
+    "documented_tables_present": 77,
+    "undocumented_live_tables": 198,
+    "bound_columns": 872,
     "missing_columns": 0,
     "documented_tables_sound_pct": 100.0,
-    "decision_bearing_target": 22,
-    "decision_bearing_documented": 22,
+    "decision_bearing_target": 30,
+    "decision_bearing_documented": 30,
     "decision_bearing_coverage_pct": 100.0
   },
   "ok": true,
@@ -69,8 +69,6 @@
       "insider_transactions",
       "institutional_deal_signals",
       "intraday_breadth_snapshots",
-      "intraday_recommendation_outcomes",
-      "intraday_recommendations_history",
       "intraday_strategy_lifts",
       "investsights_announcement_intel",
       "investsights_factor_scores",
@@ -124,9 +122,10 @@
       "nse_filed_corporate_actions",
       "nse_filing_financial_observations",
       "nse_filing_financials",
+      "nse_fo_activity_contracts",
+      "nse_fo_oi_spurts_underlyings",
       "nse_ipo_calendar",
       "nse_pit_disclosures",
-      "nse_results_filings",
       "nse_shareholding_history",
       "nse_universe_history",
       "nt_fno_dashboard",
@@ -148,7 +147,6 @@
       "quant_scores_history",
       "regime_edge_status",
       "screener_appearances",
-      "screener_catalog",
       "screener_history_log",
       "screener_instances",
       "screener_membership_runs",
@@ -188,7 +186,6 @@
       "superstar_investor_activity",
       "technical_composite_scores",
       "technical_scans",
-      "telegram_report_log",
       "tl_financial_quality",
       "todos",
       "trade_journal",
@@ -210,7 +207,6 @@
       "trendlyne_stock_metrics_history",
       "trendlyne_stock_profile",
       "trendlyne_technical_snapshots",
-      "unified_signals",
       "url_candidates_validation_audit",
       "url_fetches",
       "url_field_correlations",
@@ -222,9 +218,11 @@
       "v_stock_screeners",
       "v_technical_signal_write_activity",
       "v_technical_signals_current",
-      "v_working_market_endpoints"
+      "v_working_market_endpoints",
+      "watchlist",
+      "working_capital_history"
     ],
-    "undocumented_truncated": true,
+    "undocumented_truncated": false,
     "columns_not_bound": {
       "analyst_estimates_history": [
         "eps_est_next",
@@ -396,6 +394,11 @@
       "intraday_recommendations": [
         "intraday_score"
       ],
+      "intraday_recommendations_history": [
+        "cycle_at",
+        "reversal_score",
+        "screener_score_shadow"
+      ],
       "intraday_regime_history": [
         "basis",
         "mmi",
@@ -458,6 +461,20 @@
         "tone_neu",
         "tone_pos"
       ],
+      "nse_corporate_announcements": [
+        "has_xbrl"
+      ],
+      "nse_results_filings": [
+        "audited",
+        "bank_flag",
+        "consolidated",
+        "cumulative",
+        "exch_diss_ts",
+        "ind_as",
+        "nse_symbol_raw",
+        "re_ind",
+        "relating_to"
+      ],
       "nse_stocks": [
         "admission_reason",
         "admission_sessions",
@@ -510,6 +527,12 @@
         "target_3",
         "target_alerted_at",
         "win_probability"
+      ],
+      "screener_catalog": [
+        "horiz_mult",
+        "signal_keywords",
+        "sub_mod",
+        "subcategory"
       ],
       "screener_master": [
         "category_confidence",
@@ -786,6 +809,10 @@
         "pe_vs_median_1yr",
         "pead_score"
       ],
+      "telegram_report_log": [
+        "chars",
+        "chunk_count"
+      ],
       "unified_recommendations": [
         "avg_engine_track_record",
         "est_cost_bps",
@@ -801,6 +828,9 @@
         "id",
         "intraday_max_return_pct",
         "intraday_min_return_pct"
+      ],
+      "unified_signals": [
+        "screener_cat_breadth"
       ],
       "url_endpoints": [
         "feature_targets_json",

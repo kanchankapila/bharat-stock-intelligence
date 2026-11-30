@@ -529,8 +529,45 @@ def get_decision_evidence(symbol: str, decision: Optional[str] = None) -> Dict[s
 
 def ontology_context(question: str, max_chars: int = 2500) -> Dict[str, Any]:
     """Return the deterministic ontology context pack used by agents."""
-    from ontology import ai, build_ontology
-    return ai.context_report(build_ontology(), question, max_chars=max_chars)
+    from ontology import ai
+
+    return ai.context_report(ai._default_ontology(), question, max_chars=max_chars)
+
+
+def ontology_card(name: str, max_chars: int = 2500) -> Dict[str, Any]:
+    """Describe one ontology table card or concept with its caveats and bindings."""
+    from ontology import ai
+
+    onto = ai._default_ontology()
+    return {
+        "name": name,
+        "ontology_version": onto.version,
+        "text": ai.describe(onto, name, max_chars=max_chars),
+    }
+
+
+def ontology_search(query: str, kind: Optional[str] = None, limit: int = 8) -> Dict[str, Any]:
+    """Lexical search over the ontology's classes, properties, cards, metrics, and vocabularies."""
+    from ontology import ai, search
+
+    onto = ai._default_ontology()
+    kinds = (kind,) if kind and kind in search.KINDS else None
+    hits = search.search(onto, query, kinds=kinds, limit=max(1, min(int(limit), 25)))
+    return {
+        "query": query,
+        "ontology_version": onto.version,
+        "hits": [
+            {
+                "kind": h.kind,
+                "name": h.name,
+                "label": h.label,
+                "score": round(h.score, 4),
+                "snippet": h.snippet,
+                "uri": h.uri,
+            }
+            for h in hits
+        ],
+    }
 
 
 

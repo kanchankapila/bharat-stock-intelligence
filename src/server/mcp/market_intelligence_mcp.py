@@ -31,7 +31,13 @@ def _require_identifier(value: Any, what: str) -> Optional[str]:
     return None
 
 from db_compat import connect, query_all, query_one
-from semantic_evidence import get_decision_evidence, get_entity_graph, ontology_context
+from semantic_evidence import (
+    get_decision_evidence,
+    get_entity_graph,
+    ontology_card,
+    ontology_context,
+    ontology_search,
+)
 from semantic_identity import resolve_identifier
 
 # Import TV Local client
@@ -96,6 +102,16 @@ def analyze_stock_risk(symbol: str) -> Dict[str, Any]:
 def get_ontology_context(question: str, max_chars: int = 2500) -> Dict[str, Any]:
     """Return deterministic semantic context and guardrails for an agent."""
     return ontology_context(question, max_chars=max_chars)
+
+
+def get_ontology_card(name: str, max_chars: int = 2500) -> Dict[str, Any]:
+    """Return the ontology data card or concept description for a table/metric/property."""
+    return ontology_card(name, max_chars=max_chars)
+
+
+def search_ontology(query: str, kind: Optional[str] = None, limit: int = 8) -> Dict[str, Any]:
+    """Lexical search over the platform ontology (tables, columns, metrics, classes)."""
+    return ontology_search(query, kind=kind, limit=limit)
 
 
 def get_semantic_decision_evidence(symbol: str, decision: Optional[str] = None) -> Dict[str, Any]:
@@ -332,6 +348,17 @@ def handle_mcp_request(tool_name: str, arguments: Dict[str, Any]) -> Dict[str, A
             str(arguments.get("question", "market data")),
             int(arguments.get("max_chars", 2500)),
         )}
+    if tool_name == "get_ontology_card":
+        return {"result": get_ontology_card(
+            str(arguments.get("name", "")),
+            int(arguments.get("max_chars", 2500)),
+        )}
+    if tool_name == "search_ontology":
+        return {"result": search_ontology(
+            str(arguments.get("query", "")),
+            arguments.get("kind"),
+            int(arguments.get("limit", 8)),
+        )}
     if tool_name == "get_decision_evidence":
         return {"result": get_semantic_decision_evidence(
             str(arguments.get("symbol", "")),
@@ -402,6 +429,8 @@ def handle_mcp_request(tool_name: str, arguments: Dict[str, Any]) -> Dict[str, A
 
 DECISION_READ_ONLY_TOOLS = frozenset({
     "get_ontology_context",
+    "get_ontology_card",
+    "search_ontology",
     "get_decision_evidence",
     "get_entity_graph",
     "resolve_instrument",
@@ -434,6 +463,16 @@ _TOOL_SCHEMAS: Dict[str, Dict[str, Any]] = {
         "description": "Free-text semantic context lookup over the platform's ontology.",
         "inputSchema": {"type": "object", "properties": {
             "question": {"type": "string"}, "max_chars": {"type": "integer"}}},
+    },
+    "get_ontology_card": {
+        "description": "Describe an ontology table card, property, class, metric, or vocabulary with caveats and forbidden columns.",
+        "inputSchema": {"type": "object", "properties": {
+            "name": {"type": "string"}, "max_chars": {"type": "integer"}}, "required": ["name"]},
+    },
+    "search_ontology": {
+        "description": "Search the platform ontology by table, column, metric, class, or concept name.",
+        "inputSchema": {"type": "object", "properties": {
+            "query": {"type": "string"}, "kind": {"type": "string"}, "limit": {"type": "integer"}}, "required": ["query"]},
     },
     "get_decision_evidence": {
         "description": "Evidence backing a specific stock decision/recommendation.",

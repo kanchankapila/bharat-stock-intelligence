@@ -43,13 +43,15 @@ SELF_PREFIX = "kg_"
 # tables stay visible in `undocumented_live_tables`, but are not assigned invented semantics to
 # improve a vanity percentage.
 DECISION_BEARING_TABLES = frozenset({
-    "confluence_signals", "data_quality_results", "feature_store", "market_claim",
-    "market_claim_evidence", "market_decision_event", "market_decision_evidence",
-    "market_decision_outcome", "market_endpoint_registry", "market_evidence",
-    "market_graph_node", "market_regimes", "model_registry", "nse_stocks",
-    "signal_excursions", "signal_outcomes", "stock_ohlcv", "technical_signals",
-    "technical_signal_observations", "unified_recommendations",
-    "unified_recommendations_history", "unified_signal_outcomes",
+    "call_attribution", "confluence_signals", "data_quality_results", "feature_store",
+    "intraday_recommendation_outcomes", "intraday_recommendations",
+    "intraday_recommendations_history", "market_claim", "market_claim_evidence",
+    "market_decision_event", "market_decision_evidence", "market_decision_outcome",
+    "market_endpoint_registry", "market_evidence", "market_graph_node", "market_regimes",
+    "model_registry", "nse_corporate_announcements", "nse_results_filings", "nse_stocks",
+    "recommendation_log", "signal_excursions", "signal_outcomes", "stock_ohlcv",
+    "technical_signals", "technical_signal_observations", "unified_recommendations",
+    "unified_recommendations_history", "unified_signal_outcomes", "unified_signals",
 })
 
 _LIVE_COLUMNS_SQL = (

@@ -103,6 +103,15 @@ def test_ontology_context_is_available_to_decision_agents():
     assert "Guardrails" in res["result"]["pack"]
 
 
+def test_ontology_card_and_search_are_available_in_read_only_mcp():
+    card_res = handle_read_only_mcp_request("get_ontology_card", {"name": "unified_signals", "max_chars": 2000})
+    assert "unified_signals" in card_res["result"]["text"]
+    assert "NEVER as features" in card_res["result"]["text"]
+
+    search_res = handle_read_only_mcp_request("search_ontology", {"query": "intraday_recommendation_outcomes", "limit": 5})
+    assert any(h["name"] == "intraday_recommendation_outcomes" for h in search_res["result"]["hits"])
+
+
 def test_decision_surface_rejects_operational_tools():
     res = handle_read_only_mcp_request("run_fetcher", {"fetcher_name": "nse_bhavcopy_fetcher"})
     assert "error" in res
