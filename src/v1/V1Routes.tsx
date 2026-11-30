@@ -68,8 +68,8 @@ const V1StockDetails        = React.lazy(() => import('../components/V1StockDeta
 
 const Watchlist               = React.lazy(() => import('../components/Watchlist').then(m => ({ default: m.Watchlist })));
 const PriceAlertsPanel        = React.lazy(() => import('../components/PriceAlertsPanel').then(m => ({ default: m.PriceAlertsPanel })));
-const MarketCommandCenter = React.lazy(() => import('../components/v4/views/MarketCommandCenter').then(m => ({ default: m.MarketCommandCenter })));
-const StockIntelligencePage = React.lazy(() => import('../components/v4/views/StockIntelligencePage').then(m => ({ default: m.StockIntelligencePage })));
+const MarketCommandCenter = React.lazy(() => import('../components/MarketCommandCenter').then(m => ({ default: m.MarketCommandCenter })));
+const StockIntelligencePage = React.lazy(() => import('../components/StockIntelligencePage').then(m => ({ default: m.StockIntelligencePage })));
 const SectorPerformance = React.lazy(() => import('../components/SectorIntelligence').then(m => ({ default: m.SectorPerformance })));
 const SectorHeatmap = React.lazy(() => import('../components/SectorIntelligence').then(m => ({ default: m.SectorHeatmap })));
 const SectorAdvanceDecline = React.lazy(() => import('../components/SectorIntelligence').then(m => ({ default: m.SectorAdvanceDecline })));
@@ -83,15 +83,15 @@ const SectorIntelligencePage = React.lazy(() => import('../components/sectors/Se
 
 // v6-native (2 pages that were exclusive to V6Shell) and v5-desk retrofits (previously reachable
 // only under dashboardVersion==='v6'/'v7'/'v8' -- see App.tsx) -- v1's own nav now links all 8.
-const PreMarketBriefing        = React.lazy(() => import('../components/v4/components/PreMarketBriefing'));
-const ScreenerBrowserPage      = React.lazy(() => import('../components/v6/pages/ScreenerBrowserPage'));
-const PortfolioTrackerPage     = React.lazy(() => import('../components/v6/pages/PortfolioTrackerPage'));
-const OptionsDeskPage          = React.lazy(() => import('../components/v5/pages/OptionsDeskPage').then(m => ({ default: m.OptionsDeskPage })));
-const InstitutionalFlowDeskPage = React.lazy(() => import('../components/v5/pages/InstitutionalFlowDeskPage').then(m => ({ default: m.InstitutionalFlowDeskPage })));
-const EarningsPulseDeskPage    = React.lazy(() => import('../components/v5/pages/EarningsPulseDeskPage').then(m => ({ default: m.EarningsPulseDeskPage })));
-const RiskDeskPage             = React.lazy(() => import('../components/v5/pages/RiskDeskPage').then(m => ({ default: m.RiskDeskPage })));
-const SignalReviewPage         = React.lazy(() => import('../components/v5/pages/SignalReviewPage').then(m => ({ default: m.SignalReviewPage })));
-const V2Settings               = React.lazy(() => import('../components/v2/views/settings/V2Settings').then(m => ({ default: m.V2Settings })));
+const PreMarketBriefing        = React.lazy(() => import('../components/PreMarketBriefing'));
+const ScreenerBrowserPage      = React.lazy(() => import('../components/ScreenerBrowserPage'));
+const PortfolioTrackerPage     = React.lazy(() => import('../components/PortfolioTrackerPage'));
+const OptionsDeskPage          = React.lazy(() => import('../components/OptionsDeskPage').then(m => ({ default: m.OptionsDeskPage })));
+const InstitutionalFlowDeskPage = React.lazy(() => import('../components/InstitutionalFlowDeskPage').then(m => ({ default: m.InstitutionalFlowDeskPage })));
+const EarningsPulseDeskPage    = React.lazy(() => import('../components/EarningsPulseDeskPage').then(m => ({ default: m.EarningsPulseDeskPage })));
+const RiskDeskPage             = React.lazy(() => import('../components/RiskDeskPage').then(m => ({ default: m.RiskDeskPage })));
+const SignalReviewPage         = React.lazy(() => import('../components/SignalReviewPage').then(m => ({ default: m.SignalReviewPage })));
+const V2Settings               = React.lazy(() => import('../components/V2Settings').then(m => ({ default: m.V2Settings })));
 
 
 // Preserve saved v7 stock links while the retired UI is gone. The v1 details route already

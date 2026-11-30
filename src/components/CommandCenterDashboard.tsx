@@ -10,7 +10,7 @@ import { formatISTWithLocal, relativeFromNow, marketHoursRefetchInterval } from 
 import { EdgeCallBanner, WhatChangedCard, MarketPulseStrip } from './AlphaHonesty';
 import { StockTagRow, type TaggableStock } from './StockTagRow';
 import { CanonicalBadge } from './CanonicalSourceNote';
-import { V4QuickNav } from './v4/components/V4QuickNav';
+import { V4QuickNav } from './V4QuickNav';
 
 type ConvictionFilter = 'ALL' | 'S_ELITE' | 'A_HIGH' | 'B_MEDIUM' | 'C_LOW' | 'D_MARGINAL';
 type HorizonFilter    = 'ALL' | 'intraday' | 'swing' | 'long_term';
