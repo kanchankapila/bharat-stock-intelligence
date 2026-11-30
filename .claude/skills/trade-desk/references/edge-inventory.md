@@ -70,8 +70,11 @@ Consistent with the zero-IC finding. Treat high conviction as no more informativ
 - **Fundamentals / analyst / ownership / earnings factors.** Every one of those tables has
   ~30 distinct dates starting 2026-06-30 — 1–2 independent quarterly observations. Calendar
   constraint, not an engineering one.
-- **F&O positioning** (long/short buildup, short covering). No fetcher captures per-stock
-  futures OI; `so_stock_oi_summary.fut_oi` is 100% NULL. Needs a new data source.
+- **F&O positioning** (long/short buildup, short covering). `so_stock_oi_summary.fut_oi` is
+  100% NULL, though `stock_futures_oi_history` (`mc_stock_futures_oi_fetcher.py`, 218 symbols,
+  fixed 2026-11-27 in AF-20261127-01) and `stock_futures_eod_history`
+  (`nse_fo_bhav_history_fetcher.py`) now capture per-stock futures OI. Not yet long enough
+  for a powered multi-year factor verdict.
 - **PEAD / earnings surprise.** `earnings_category_yoy` has 19 trading days of real depth.
   `pead_model.py`'s own inputs (`eps_growth_yoy`/`_qoq`) are ~100% NULL — dead schema.
 - **`screener_breadth`.** Only 9 periods (`screener_appearances` spans ~2.5 months). Point

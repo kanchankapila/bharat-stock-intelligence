@@ -67,5 +67,6 @@ This file used to hold every class (~127 KB) and loaded on the first `.py`/`.ts`
 | A vendor refusal stopped in one fetcher and not its siblings; a rotation slot longer than its cron; non-OK HTTP read as no data (2026-11-17) | `bugs-jobs-runtime.md` |
 | Grading published levels against back-adjusted or raw bars; a run-level cutoff grading rows before their own horizon; non-cash dividend amounts (2026-11-18) | `bugs-data-layer.md` |
 | A predicate-wide write against a compressed hypertable; a superseded measurement still quoted as a live edge (2026-11-23) | `bugs-data-layer.md` |
+| One thin session blanks every rolling window; top-up `--days N` upsert overwriting older history with NULL (2026-11-29); F&O 15:15 closing auction session cutoff (2026-11-30) | `bugs-data-layer.md` |
 
 When you add a class, put it in the area file whose `paths:` cover the code it bites, and add its row here.

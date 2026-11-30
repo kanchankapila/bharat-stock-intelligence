@@ -102,10 +102,7 @@ Expect **~1.5 names on a signal day, and signals on roughly 1 day in 3**. A list
 
 ## Phase 3 — Size it
 
-The edge was +0.47%/day excess over its full history and is **negative in 2026** (see the
-honest prior). Even the full-history figure is smaller than a single sloppy fill, which
-drives everything about sizing — and a setup that is unproven in the current tape argues
-for the bottom of any size range, or for not trading it at all.
+The setup's apparent +0.47%/day excess over its full history came largely from a universe that fell ~0.18% on signal days; **long-only after a 0.30% round trip it is +0.16%/day (t 1.08) and 2026 YTD is -0.47%/day (t -1.79) — `NO PROVEN EDGE`** (AF-20261126-13; see the honest prior). Even the old full-history figure was smaller than a single sloppy fill, which argues for not trading it, or sizing at the absolute minimum if you still choose to.
 
 - **Risk a fixed fraction, not a fixed conviction.** ≤1% of trading capital at risk per
   trade is the standard bar and there is nothing here that justifies more — this is one
@@ -122,14 +119,13 @@ for the bottom of any size range, or for not trading it at all.
   market beta. Say this plainly — it is the most commonly misread number in the result.
 
 **Expectancy, stated honestly** (derive it in front of the user, don't assert it):
-on the full history, SE = 0.47/3.32 = 0.142%, so the 95% CI on the per-day excess is
-**[0.19%, 0.75%]**. **Do not annualize this.** The condition that projection needs — that
-the edge holds out of sample — is the exact condition the 2026-10-27 re-check found
-failing: 2026 YTD and the out-of-sample window since 2026-08-21 are both negative, and
-the liquid half of the universe (ADTV ≥ ₹25cr) shows no edge at all. An annualized range
-quoted off a full-history t-stat, against a setup that is currently not working, is the
-single most misleading number this skill could produce. State the full-history CI, state
-that the recent tape is negative, and let the user decide.
+on the full history vs the equal-weight universe at 0.183% cost, SE = 0.47/3.32 = 0.142%
+(95% CI **[0.19%, 0.75%]**), **but long-only after 0.30% round-trip cost it is +0.16%/day
+(t 1.08, `NO PROVEN EDGE`)**. **Do not annualize either figure.** The condition that
+projection needs — that the edge holds out of sample and long-only — fails: 2026 YTD
+(-0.47%/day, t -1.79) and the out-of-sample window since 2026-08-21 are negative, and
+the liquid half of the universe (ADTV ≥ ₹25cr) shows no edge at all. State the long-only
+and 2026 figures plainly, and let the user decide.
 
 ## Phase 4 — Execute to the measured convention
 
@@ -176,9 +172,10 @@ python trade_journal.py report     # per-date stats, execution drag, verdict
 - **model** — what the setup earned on paper (OHLCV open→close, benchmark-subtracted).
 - **realized** — what your actual fills earned, same benchmark.
 
-**The gap between them is your slippage, and it is the number to watch.** The setup pays
-0.53%/date. If your drag is 0.6%, the signal is fine and your execution is the problem —
-fix fills or trade more liquid names; do not conclude the setup is dead.
+**The gap between them is your slippage, and it is the number to watch.** On the 2026-11-26
+re-check, long-only net expectancy is +0.16%/day (t 1.08, `NO PROVEN EDGE`), smaller than
+a single sloppy fill. If your drag is 0.6%, execution alone will bury any marginal setup —
+fix fills or trade more liquid names; do not conclude the setup is dead from slippage alone.
 
 `report` refuses a verdict below ~40 trade dates. Respect that. Five green trades is what
 makes people size up, and it is statistically indistinguishable from nothing.
