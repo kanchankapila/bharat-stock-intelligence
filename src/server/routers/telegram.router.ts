@@ -3,6 +3,7 @@ import { router, publicProcedure, adminProcedure } from "../trpc";
 import { telegramService } from "../telegramService";
 import { dbAll, dbGet, dbRun } from "../dbAsync";
 import { invalidateNiftyTraderToken } from "../niftytraderService";
+import { istWindowStart, summarizePlanCohort, type PlanCohortRow } from "../recPlanAlerts";
 
 // Mutations that write global app credentials (bot token, broker session token) require
 // adminProcedure — an authenticated user AND uid ∈ ADMIN_UIDS — since these aren't
@@ -140,43 +141,48 @@ export const telegramRouter = router({
       const outcomeFilter = input?.outcomeFilter ?? 'ALL';
       const limit = input?.limit ?? 200;
 
-      const windowClause = days > 0
-        ? `AND GREATEST(COALESCE(target_alerted_at, '-infinity'::timestamptz), COALESCE(stop_alerted_at, '-infinity'::timestamptz)) >= now() - make_interval(days => ?)`
+      // Windows are IST calendar days ("Today" = since 00:00 IST), matching the alert job's session.
+      const now = new Date();
+      const start = istWindowStart(now, days);
+      const windowClause = start
+        ? `AND (GREATEST(COALESCE(target_alerted_at, '-infinity'::timestamptz), COALESCE(stop_alerted_at, '-infinity'::timestamptz)) AT TIME ZONE 'Asia/Kolkata')::date >= ?::date`
         : '';
-      const windowParams = days > 0 ? [days] : [];
+      const windowParams = start ? [start] : [];
 
-      const summaryRow = await dbGet<{
-        target_hits: string | number;
-        stop_hits: string | number;
-        both_hits: string | number;
-        today_target_hits: string | number;
-        today_stop_hits: string | number;
-        today_both_hits: string | number;
-      }>(
+      const summaryRow = await dbGet<{ target_hits: string | number; stop_hits: string | number; both_hits: string | number }>(
         `SELECT
            COUNT(*) FILTER (WHERE target_alerted_at IS NOT NULL AND stop_alerted_at IS NULL) AS target_hits,
            COUNT(*) FILTER (WHERE stop_alerted_at IS NOT NULL AND target_alerted_at IS NULL) AS stop_hits,
-           COUNT(*) FILTER (WHERE target_alerted_at IS NOT NULL AND stop_alerted_at IS NOT NULL) AS both_hits,
-           COUNT(*) FILTER (WHERE target_alerted_at IS NOT NULL AND stop_alerted_at IS NULL AND (target_alerted_at AT TIME ZONE 'Asia/Kolkata')::date = (now() AT TIME ZONE 'Asia/Kolkata')::date) AS today_target_hits,
-           COUNT(*) FILTER (WHERE stop_alerted_at IS NOT NULL AND target_alerted_at IS NULL AND (stop_alerted_at AT TIME ZONE 'Asia/Kolkata')::date = (now() AT TIME ZONE 'Asia/Kolkata')::date) AS today_stop_hits,
-           COUNT(*) FILTER (WHERE target_alerted_at IS NOT NULL AND stop_alerted_at IS NOT NULL AND (GREATEST(target_alerted_at, stop_alerted_at) AT TIME ZONE 'Asia/Kolkata')::date = (now() AT TIME ZONE 'Asia/Kolkata')::date) AS today_both_hits
+           COUNT(*) FILTER (WHERE target_alerted_at IS NOT NULL AND stop_alerted_at IS NOT NULL) AS both_hits
          FROM recommendation_log
          WHERE (stop_alerted_at IS NOT NULL OR target_alerted_at IS NOT NULL)
            ${windowClause}`,
         windowParams,
       );
-
       const targetHits = Number(summaryRow?.target_hits ?? 0);
       const stopHits = Number(summaryRow?.stop_hits ?? 0);
       const bothHits = Number(summaryRow?.both_hits ?? 0);
-      const decided = targetHits + stopHits;
-      const successPct = decided > 0 ? Number(((targetHits / decided) * 100).toFixed(1)) : null;
 
-      const todayTargetHits = Number(summaryRow?.today_target_hits ?? 0);
-      const todayStopHits = Number(summaryRow?.today_stop_hits ?? 0);
-      const todayBothHits = Number(summaryRow?.today_both_hits ?? 0);
-      const todayDecided = todayTargetHits + todayStopHits;
-      const todaySuccessPct = todayDecided > 0 ? Number(((todayTargetHits / todayDecided) * 100).toFixed(1)) : null;
+      // Plan cohort: every BUY/STRONG_BUY plan whose watched sessions fall in the window, including the ones
+      // that touched neither level. A plan is watched from the session after its signal_date, so the cohort
+      // starts at the last signal_date before the window's first day.
+      const cohort = (from: string | null) => dbAll<PlanCohortRow>(
+        `SELECT COALESCE(timeframe, source, 'other') AS grp,
+                COUNT(*) AS plans,
+                COUNT(*) FILTER (WHERE target_alerted_at IS NOT NULL AND stop_alerted_at IS NULL) AS target,
+                COUNT(*) FILTER (WHERE stop_alerted_at IS NOT NULL AND target_alerted_at IS NULL) AS stop,
+                COUNT(*) FILTER (WHERE target_alerted_at IS NOT NULL AND stop_alerted_at IS NOT NULL) AS both,
+                AVG(CASE WHEN entry_price > 0 AND target_1 > entry_price AND stop_loss < entry_price
+                         THEN (entry_price - stop_loss) / (target_1 - stop_loss) END) AS avg_break_even
+           FROM recommendation_log
+          WHERE rec_type IN ('BUY', 'STRONG_BUY')
+            AND signal_date < (now() AT TIME ZONE 'Asia/Kolkata')::date
+            ${from ? `AND signal_date >= (SELECT MAX(signal_date) FROM recommendation_log WHERE signal_date < ?::date)` : ''}
+          GROUP BY 1
+          ORDER BY 2 DESC`,
+        from ? [from] : [],
+      ).then(summarizePlanCohort);
+      const [timeframes, todayTimeframes] = await Promise.all([cohort(start), cohort(istWindowStart(now, 1))]);
 
       const filterClause =
         outcomeFilter === 'TARGET' ? 'AND target_alerted_at IS NOT NULL AND stop_alerted_at IS NULL' :
@@ -239,12 +245,9 @@ export const telegramRouter = router({
           targetHits,
           stopHits,
           bothHits,
-          successPct,
-          todayTargetHits,
-          todayStopHits,
-          todayBothHits,
-          todaySuccessPct,
         },
+        timeframes,
+        todayTimeframes,
         alerts: alertRows.map((r) => {
           const hitKind =
             r.target_alerted_at && r.stop_alerted_at ? 'BOTH' as const :

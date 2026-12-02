@@ -2004,7 +2004,7 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
     evaluate: (row, now) => {
       const total = Number(row?.total) || 0;
       const universe = Number(row?.universe) || 0;
-      const stale = daysStale(row?.last_updated, now);
+      const stale = tradingDaysStale(row?.last_updated, now);
       if (total === 0) return { status: 'fail', detail: 'stock_scores (long_term) is empty' };
       if (universe > 0 && total < universe * 0.2) {
         return { status: 'fail', detail: `Only ${total}/${universe} NSE stocks have a long_term score` };
@@ -2024,7 +2024,7 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
           GROUP BY computed_at`,
     evaluate: (row, now) => {
       if (!row) return { status: 'fail', detail: 'unified_recommendations is empty' };
-      const stale = daysStale(row.computed_at, now);
+      const stale = tradingDaysStale(row.computed_at, now);
       const rowCount = Number(row.row_count) || 0;
       if (rowCount < 30) return { status: 'fail', detail: `Latest unified_ranker run only produced ${rowCount} rows` };
       if (stale != null && stale > 4) return { status: 'fail', detail: `Latest unified_ranker run is ${fmtDays(stale)} old` };

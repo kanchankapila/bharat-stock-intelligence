@@ -475,3 +475,47 @@ class TestNonSessionOutcomes:
             left = {str(r[0]) for r in conn.execute(f"SELECT DISTINCT {col} FROM {table}").fetchall()}
             assert left == {'2026-07-10', '2026-07-14'}, table
         assert len((tmp_path / 'signal_outcomes.csv').read_text().strip().splitlines()) == 5
+
+
+class TestNewsSymbolLinkMirrorsCurrentTags:
+    """news_symbol_link is rebuilt nightly from news_sentiment_items. It used to insert with
+    ON CONFLICT DO NOTHING only, so a tag removed by a re-tagging cleanup (AF-20261130-04:
+    Union Bank news credited to Bank of India) stayed linked forever: 4,076 stale links on
+    2026-12-02, read by event_triggers, ml_ensemble and earnings_preview."""
+
+    def _make_db(self, items):
+        conn = pg_memory_conn()
+        conn.executescript("""
+            CREATE TABLE nse_stocks (symbol TEXT PRIMARY KEY);
+            INSERT INTO nse_stocks VALUES ('UNIONBANK'), ('BANKINDIA'), ('LODHA');
+            CREATE TABLE news_sentiment_items (id TEXT PRIMARY KEY, symbols_json TEXT,
+                published_at TIMESTAMPTZ, fetched_at TIMESTAMPTZ, sentiment_score REAL);
+            CREATE TABLE news_symbol_link (news_id TEXT NOT NULL, symbol TEXT NOT NULL,
+                published_at TIMESTAMPTZ, sentiment_score REAL, PRIMARY KEY (news_id, symbol));
+            INSERT INTO news_symbol_link VALUES ('n1', 'BANKINDIA', '2026-11-30T10:00:00Z', 0.5),
+                                                ('n1', 'UNIONBANK', '2026-11-30T10:00:00Z', 0.5);
+        """)
+        for nid, sj in items:
+            conn.execute("INSERT INTO news_sentiment_items VALUES (?, ?, '2026-11-30T10:00:00Z', NULL, 0.5)",
+                         (nid, sj))
+        conn.commit()
+        return conn
+
+    def _links(self, conn):
+        return sorted(tuple(r) for r in conn.execute(
+            "SELECT news_id, symbol FROM news_symbol_link").fetchall())
+
+    def test_removed_tag_is_unlinked_and_current_tags_kept(self):
+        conn = self._make_db([('n1', '["UNIONBANK"]'), ('n2', '["LODHA"]')])
+        dir_mod.repair_news_link(conn, dry=False)
+        assert self._links(conn) == [('n1', 'UNIONBANK'), ('n2', 'LODHA')]
+
+    def test_empty_source_read_does_not_wipe_the_index(self):
+        conn = self._make_db([])
+        dir_mod.repair_news_link(conn, dry=False)
+        assert self._links(conn) == [('n1', 'BANKINDIA'), ('n1', 'UNIONBANK')]
+
+    def test_dry_run_deletes_nothing(self):
+        conn = self._make_db([('n1', '["UNIONBANK"]')])
+        dir_mod.repair_news_link(conn, dry=True)
+        assert ('n1', 'BANKINDIA') in self._links(conn)

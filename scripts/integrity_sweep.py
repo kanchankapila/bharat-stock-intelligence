@@ -62,6 +62,21 @@ EXPECTED_DEAD_COLUMNS: dict[tuple[str, str], str] = {
         "Forward label, unavailable until the five-session outcome window matures.",
     ("feature_store", "target_ret_15d"):
         "Forward label, unavailable until the fifteen-session outcome window matures.",
+    ("feature_store", "target_ret_1d"):
+        "Forward label, unavailable until the next session closes (the latest date never has it).",
+    ("feature_store", "target_dir_1d"):
+        "Direction of target_ret_1d; NULL until the window matures (AF-20261202-10).",
+    ("feature_store", "target_dir_5d"):
+        "Direction of target_ret_5d; NULL until the window matures (AF-20261202-10).",
+    ("feature_store", "target_dir_15d"):
+        "Direction of target_ret_15d; NULL until the window matures (AF-20261202-10).",
+    ("technical_signals", "movement_probability"):
+        "movement_predictor.py was retired from the nightly chain 2026-11-19 (AF-20261119-18).",
+    ("technical_signals", "days_to_next_results"):
+        "Countdown only from ANNOUNCED result dates; between seasons a day may have none. The "
+        "estimated calendar (earnings_calendar_snapshots, is_announced=0) is deliberately excluded.",
+    ("unified_recommendations", "dl_score"):
+        "The DL engine was retired 2026-11-11 (AF-20261111-01); the schema field is not scored.",
     ("feature_store", "pb"):
         "Retired legacy field; price_to_book replaced it 2026-08-24 and is the live DL input.",
     ("unified_recommendations", "cs_score"):
@@ -81,6 +96,10 @@ EXPECTED_DEAD_COLUMNS: dict[tuple[str, str], str] = {
 }
 
 EXPECTED_FROZEN_COLUMNS: dict[tuple[str, str], str] = {
+    ("feature_store", "nifty_ret_5d"):
+        "Market-wide NIFTY return context is intentionally repeated across the daily symbol grid.",
+    ("feature_store", "nifty_ret_21d"):
+        "Market-wide NIFTY return context is intentionally repeated across the daily symbol grid.",
     ("technical_signals", "fii_3d_net"):
         "Market-wide FII flow context is intentionally repeated across the daily symbol grid.",
     ("technical_signals", "dii_3d_net"):

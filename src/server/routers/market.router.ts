@@ -125,6 +125,30 @@ export const marketRouter = router({
       };
     }),
 
+  // The ranker's emission gate publishes Hold while its trailing realised edge is not positive, so
+  // intraday_recommendations then holds no picks. The latest history cycle keeps the raw (pre-gate) calls.
+  getIntradayRankerPicks: publicProcedure.query(async () => {
+    const [gateRow, latest] = await Promise.all([
+      dbGet<{ value: string }>(`SELECT value FROM app_settings WHERE key = 'intraday_emission_gate_status'`),
+      dbGet<{ c: string }>(`SELECT MAX(cycle_at) AS c FROM intraday_recommendations_history
+                             WHERE computed_at = (SELECT MAX(computed_at) FROM intraday_recommendations_history)`),
+    ]);
+    let gate: unknown = null;
+    try { gate = gateRow?.value ? JSON.parse(gateRow.value) : null; } catch { gate = null; }
+    const picks = latest?.c
+      ? await dbAll(
+          `SELECT symbol, classification, intraday_score, cmp, entry_price, stop_loss, target_1
+             FROM intraday_recommendations_history
+            WHERE cycle_at = ? AND classification IN ('Buy', 'Strong Buy')
+            ORDER BY intraday_score DESC`,
+          [latest.c],
+        )
+      : [];
+    // cycle_at is naive UTC text; mark it so the browser does not read it as local time.
+    const cycleAt = latest?.c ? (/[zZ]|[+-]\d\d:?\d\d$/.test(latest.c) ? latest.c : `${latest.c}Z`) : null;
+    return { gate, cycleAt, picks };
+  }),
+
   // Intraday paper-trade accuracy (from intraday_recommendation_outcomes).
   getIntradayAccuracy: publicProcedure
     .input(z.object({ days: z.number().min(1).max(365).default(30) }).optional())
@@ -147,7 +171,15 @@ export const marketRouter = router({
          GROUP BY computed_at ORDER BY computed_at DESC LIMIT 30`,
         [cutoff],
       );
-      return { overall, byDay };
+      const byDirection = await dbAll(
+        `SELECT direction, COUNT(*) AS n,
+                AVG(CASE WHEN pnl_pct > 0 THEN 1.0 ELSE 0.0 END) AS win_rate,
+                AVG(pnl_pct) AS avg_pnl
+         FROM intraday_recommendation_outcomes WHERE computed_at >= ?
+         GROUP BY direction ORDER BY direction`,
+        [cutoff],
+      );
+      return { overall, byDay, byDirection };
     }),
 
   getLiveStockQuote: publicProcedure

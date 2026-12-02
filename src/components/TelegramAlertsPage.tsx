@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Bell, CheckCircle2, AlertTriangle, RefreshCw, Search, Clock, TrendingUp, Target, ShieldAlert } from 'lucide-react';
+import { Bell, CheckCircle2, AlertTriangle, RefreshCw, Search, Target, ShieldAlert } from 'lucide-react';
 import { trpc } from '../lib/trpc';
 
 const FONT_FAMILY_DISPLAY = "'Archivo', sans-serif";
@@ -82,6 +82,76 @@ const SectionLabel: React.FC<{ children: React.ReactNode }> = ({ children }) => 
   </div>
 );
 
+interface PlanOutcome {
+  timeframe: string;
+  plans: number;
+  targetHits: number;
+  stopHits: number;
+  bothHits: number;
+  neither: number;
+  successPct: number | null;
+  breakEvenPct: number | null;
+}
+
+interface RankerRow {
+  symbol: string;
+  classification: string;
+  intraday_score: number | null;
+  cmp: number | null;
+  entry_price: number | null;
+  stop_loss: number | null;
+  target_1: number | null;
+}
+
+const TIMEFRAME_LABEL: Record<string, string> = { intraday: 'Intraday', long_term: 'Long-term', technical_scan: 'Technical scan' };
+
+const PlanOutcomeTable: React.FC<{ title: string; rows?: PlanOutcome[] }> = ({ title, rows }) => (
+  <div className="glass border border-slate-800/50" style={{ borderRadius: 10, padding: '12px 16px' }}>
+    <SectionLabel>{title}</SectionLabel>
+    {!rows ? (
+      <div className="text-slate-500" style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 11 }}>Loading…</div>
+    ) : rows.length === 0 ? (
+      <div className="text-slate-500" style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 11 }}>No plans watched in this window.</div>
+    ) : (
+      <table className="w-full text-left border-collapse" style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 11 }}>
+        <thead>
+          <tr className="border-b border-slate-800/80 text-slate-500" style={{ fontSize: 10 }}>
+            <th className="py-1.5 pr-2">TIMEFRAME</th>
+            <th className="py-1.5 pr-2 text-right">PLANS</th>
+            <th className="py-1.5 pr-2 text-right">TARGET</th>
+            <th className="py-1.5 pr-2 text-right">STOP</th>
+            <th className="py-1.5 pr-2 text-right">BOTH</th>
+            <th className="py-1.5 pr-2 text-right">NO LEVEL</th>
+            <th className="py-1.5 pr-2 text-right">SUCCESS</th>
+            <th className="py-1.5 text-right">BREAK-EVEN</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => {
+            const below = r.successPct != null && r.breakEvenPct != null && r.successPct < r.breakEvenPct;
+            return (
+              <tr key={r.timeframe} className="border-b border-slate-800/40">
+                <td className="py-1.5 pr-2 text-slate-200">{TIMEFRAME_LABEL[r.timeframe] ?? r.timeframe}</td>
+                <td className="py-1.5 pr-2 text-right text-slate-300">{r.plans}</td>
+                <td className="py-1.5 pr-2 text-right text-emerald-400">{r.targetHits}</td>
+                <td className="py-1.5 pr-2 text-right text-rose-400">{r.stopHits}</td>
+                <td className="py-1.5 pr-2 text-right text-yellow-400">{r.bothHits}</td>
+                <td className="py-1.5 pr-2 text-right text-slate-400">
+                  {r.neither} <span className="text-slate-600">({r.plans ? Math.round((r.neither / r.plans) * 100) : 0}%)</span>
+                </td>
+                <td className="py-1.5 pr-2 text-right" style={{ color: r.successPct == null ? '#64748b' : below ? rose : emerald }}>
+                  {r.successPct != null ? `${r.successPct.toFixed(1)}%` : '—'}
+                </td>
+                <td className="py-1.5 text-right text-slate-300">{r.breakEvenPct != null ? `${r.breakEvenPct.toFixed(1)}%` : '—'}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    )}
+  </div>
+);
+
 function formatIstDateTime(raw: string | null | undefined): string {
   if (!raw) return '—';
   const d = new Date(raw.includes('T') || raw.includes('+') || raw.endsWith('Z') ? raw : `${raw}T00:00:00+05:30`);
@@ -123,11 +193,11 @@ export const TelegramAlertsPage: React.FC<TelegramAlertsPageProps> = ({ onSelect
     return rows.filter((r) => r.symbol.toUpperCase().includes(q));
   }, [data?.alerts, search]);
 
-  const targetShare = useMemo(() => {
-    if (!summary) return 0;
-    const decided = summary.targetHits + summary.stopHits;
-    return decided > 0 ? (summary.targetHits / decided) * 100 : 0;
-  }, [summary]);
+  const ranker = trpc.getIntradayRankerPicks.useQuery(undefined, { refetchInterval: 60_000 });
+  const rankerAcc = trpc.getIntradayAccuracy.useQuery({ days: 30 });
+  const rankerPicks = (ranker.data?.picks ?? []) as RankerRow[];
+  const gateLong = (ranker.data?.gate as { long?: { open?: boolean; reason?: string } } | null)?.long;
+  const windowLabel = days === 0 ? 'All time' : days === 1 ? 'Today (IST)' : `Last ${days} days (IST)`;
 
   return (
     <div style={{ padding: '12px 16px', background: 'transparent', minHeight: '100vh' }}>
@@ -188,64 +258,33 @@ export const TelegramAlertsPage: React.FC<TelegramAlertsPageProps> = ({ onSelect
       {/* KPI Chips */}
       <div className="flex flex-wrap gap-2 mb-3">
         <KpiChip
-          label={days === 0 ? 'Overall Success %' : `${days}D Success %`}
-          value={summary?.successPct != null ? `${summary.successPct.toFixed(1)}%` : '—'}
-          sub={summary ? `${summary.targetHits} target · ${summary.stopHits} stop (${summary.bothHits} both)` : 'Loading…'}
-          up={summary?.successPct != null ? summary.successPct >= 50 : null}
-          accent={summary?.successPct != null && summary.successPct >= 50 ? emerald : amber}
-          icon={<TrendingUp size={9} />}
-        />
-        <KpiChip
-          label="Today's 15m Success %"
-          value={summary?.todaySuccessPct != null ? `${summary.todaySuccessPct.toFixed(1)}%` : '—'}
-          sub={summary ? `${summary.todayTargetHits} target · ${summary.todayStopHits} stop today` : 'Loading…'}
-          up={summary?.todaySuccessPct != null ? summary.todaySuccessPct >= 50 : null}
-          accent={summary?.todaySuccessPct != null && summary.todaySuccessPct >= 50 ? emerald : rose}
-          icon={<Clock size={9} />}
-        />
-        <KpiChip
-          label="Target Reached"
+          label="Target alerts"
           value={summary ? String(summary.targetHits) : '—'}
-          sub="Clean target_1 hits"
+          sub={`Fired · ${windowLabel}`}
           up={true}
           accent={emerald}
           icon={<Target size={9} />}
         />
         <KpiChip
-          label="Stop Loss Hit"
+          label="Stop alerts"
           value={summary ? String(summary.stopHits) : '—'}
-          sub={summary && summary.bothHits > 0 ? `+ ${summary.bothHits} touched both` : 'Clean stop hits'}
+          sub={summary && summary.bothHits > 0 ? `+ ${summary.bothHits} touched both · ${windowLabel}` : `Fired · ${windowLabel}`}
           up={false}
           accent={rose}
           icon={<ShieldAlert size={9} />}
         />
       </div>
 
-      {/* Success % Visual Bar */}
-      <div
-        className="glass border border-slate-800/50 mb-3"
-        style={{ borderRadius: 10, padding: '12px 16px' }}
-      >
-        <div className="flex items-center justify-between mb-1.5" style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 11 }}>
-          <span style={{ color: emerald }}>
-            TARGET REACHED: {summary?.targetHits ?? 0} ({targetShare.toFixed(1)}%)
-          </span>
-          <span style={{ color: '#94a3b8' }}>
-            DECIDED ALERTS: {(summary?.targetHits ?? 0) + (summary?.stopHits ?? 0)}
-          </span>
-          <span style={{ color: rose }}>
-            STOP HIT: {summary?.stopHits ?? 0} ({(100 - targetShare).toFixed(1)}%)
-          </span>
-        </div>
-        <div className="w-full h-2.5 rounded-full overflow-hidden flex bg-slate-900 border border-slate-800">
-          <div
-            style={{ width: `${targetShare}%`, background: emerald, transition: 'width 0.4s ease' }}
-          />
-          <div
-            style={{ width: `${Math.max(0, 100 - targetShare)}%`, background: rose, transition: 'width 0.4s ease' }}
-          />
-        </div>
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-3 mb-3 [&>*]:min-w-0">
+        <PlanOutcomeTable title={`Plan outcomes · ${windowLabel}`} rows={data?.timeframes} />
+        <PlanOutcomeTable title="Plan outcomes · today's session" rows={data?.todayTimeframes} />
       </div>
+      <p className="mb-3 text-slate-500" style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 10 }}>
+        Plans are published about 20:30 IST and watched on 15-min bars from the next session's open, so a plan made today
+        appears here tomorrow. Success = target first among plans that hit one level. Break-even = the success rate the
+        plans' own target and stop distances need to stop losing money, before costs. Long-term plans stay open for weeks,
+        so their "no level" count includes plans still running.
+      </p>
 
       {/* Main Content Grid */}
       <div className="grid grid-cols-1 xl:grid-cols-[1fr_360px] gap-3 [&>*]:min-w-0">
@@ -399,6 +438,63 @@ export const TelegramAlertsPage: React.FC<TelegramAlertsPageProps> = ({ onSelect
             )}
           </div>
         </div>
+      </div>
+
+      {/* In-session intraday ranker picks: a separate stream, not alerted or tracked above */}
+      <div className="glass border border-slate-800/50 border-t-2 mt-3" style={{ borderTopColor: hold, borderRadius: 10, padding: '14px 16px' }}>
+        <SectionLabel>Today's in-session ranker picks (Buy / Strong Buy, latest 15-min cycle)</SectionLabel>
+        {gateLong && gateLong.open === false && (
+          <div className="mb-2 px-2.5 py-1.5 rounded bg-yellow-500/10 border border-yellow-500/30 text-yellow-300" style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 10 }}>
+            Emission gate CLOSED: the ranker publishes no Buy picks because {gateLong.reason}. The rows below are its raw,
+            unpublished calls, shown for review only.
+          </div>
+        )}
+        <div className="mb-2 text-slate-400" style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 10 }}>
+          {ranker.data?.cycleAt ? `Cycle ${formatIstDateTime(ranker.data.cycleAt)} IST` : 'No cycle yet'}
+          {' · Not sent to Telegram and not tracked above. Measured result, last 30 days: '}
+          {((rankerAcc.data?.byDirection ?? []) as { direction: string; n: number | string; win_rate: number | string; avg_pnl: number | string }[])
+            .map((d) => `${d.direction} ${Number(d.avg_pnl).toFixed(2)}%/trade, ${(Number(d.win_rate) * 100).toFixed(0)}% win (${d.n})`)
+            .join(' · ') || '—'}
+          {'. No proven edge: treat as a watchlist, not trades.'}
+        </div>
+        {rankerPicks.length === 0 ? (
+          <div className="py-6 text-center text-slate-500" style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 11 }}>
+            No Buy picks in the latest cycle.
+          </div>
+        ) : (
+          <div className="overflow-x-auto max-h-[420px] overflow-y-auto">
+            <table className="w-full text-left border-collapse" style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 11 }}>
+              <thead>
+                <tr className="border-b border-slate-800/80 text-slate-500" style={{ fontSize: 10 }}>
+                  <th className="py-1.5 pr-3">STOCK</th>
+                  <th className="py-1.5 pr-3">CALL</th>
+                  <th className="py-1.5 pr-3 text-right">SCORE</th>
+                  <th className="py-1.5 pr-3 text-right">CMP</th>
+                  <th className="py-1.5 pr-3 text-right">ENTRY</th>
+                  <th className="py-1.5 pr-3 text-right">STOP</th>
+                  <th className="py-1.5 text-right">TARGET</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rankerPicks.map((r) => (
+                  <tr key={r.symbol} className="border-b border-slate-800/40 hover:bg-slate-800/25">
+                    <td className="py-1.5 pr-3">
+                      <button onClick={() => onSelectStock?.(r.symbol)} className="font-bold text-slate-100 hover:text-orange-400">
+                        {r.symbol}
+                      </button>
+                    </td>
+                    <td className="py-1.5 pr-3 text-slate-300">{r.classification}</td>
+                    <td className="py-1.5 pr-3 text-right text-slate-300">{r.intraday_score != null ? Number(r.intraday_score).toFixed(1) : '—'}</td>
+                    <td className="py-1.5 pr-3 text-right text-slate-300">{fmtPrice(r.cmp)}</td>
+                    <td className="py-1.5 pr-3 text-right text-slate-300">{fmtPrice(r.entry_price)}</td>
+                    <td className="py-1.5 pr-3 text-right text-rose-400">{fmtPrice(r.stop_loss)}</td>
+                    <td className="py-1.5 text-right text-emerald-400">{fmtPrice(r.target_1)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
     </div>
   );

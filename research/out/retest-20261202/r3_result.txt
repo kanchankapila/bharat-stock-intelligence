@@ -1,0 +1,9 @@
+read 712,152 history rows, 1,473,303 bars in 20s
+graded rows 674,022; dropped 38,130; |ret|>20%: 151
+alone         days 23  IC +0.0057 (t +1.38, 15 positive)  top-decile excess +0.018%  gross +0.035%  net -0.265%
+live          days 23  IC -0.0351 (t -2.85, 6 positive)  top-decile excess -0.009%  gross +0.008%  net -0.292%
+shadow        days 23  IC -0.0062 (t -1.30, 11 positive)  top-decile excess -0.003%  gross +0.013%  net -0.287%
+live_const    days 23  IC -0.0351 (t -2.85, 6 positive)  top-decile excess -0.009%  gross +0.008%  net -0.292%
+shadow_const  days 23  IC -0.0007 (t -0.16, 13 positive)  top-decile excess +0.004%  gross +0.021%  net -0.279%
+shadow-live        days 23  IC diff +0.0289 (t +2.82, better 17)  halves +0.0462 / +0.0130  top-excess diff +0.005%
+shadow-live_const  days 23  IC diff +0.0344 (t +2.85, better 18)  halves +0.0545 / +0.0160  top-excess diff +0.013%

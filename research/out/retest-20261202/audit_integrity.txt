@@ -1,0 +1,86 @@
+[15/278] [informational] call_attribution (latest computed_at=2026-12-01 15:52:22.398076+00, 9499 rows): 0 dead, 1 frozen
+[22/278] [informational] dalalos_financial_trends_history (latest fetched_at=2026-08-31 19:27:35.194267+00, 2408 rows): 4 dead, 0 frozen
+[42/278] [SCORING-CRITICAL] feature_store (latest date=2026-11-30, 2510 rows): 1 dead, 3 frozen
+[54/278] [informational] historical_fundamentals (latest date=2026-11-28, 2578 rows): 1 dead, 0 frozen
+[56/278] [informational] index_option_oi (latest date=2026-11-30, 102 rows): 2 dead, 0 frozen
+[65/278] [informational] intraday_recommendations (latest computed_at=2026-11-30, 1445 rows): 5 dead, 1 frozen
+[66/278] [informational] intraday_recommendations_history (latest computed_at=2026-11-30, 36122 rows): 0 dead, 1 frozen
+[88/278] [informational] live_screener_ml_scores (latest computed_at=2026-11-30 10:01:49.268638+00, 1017 rows): 0 dead, 1 frozen
+[185/278] [informational] recommendation_log (latest signal_date=2026-11-30, 1137 rows): 1 dead, 0 frozen
+[200/278] [informational] sector_correlation_pairs (latest fetched_at=2026-11-30 14:55:22.724926+00, 171 rows): 0 dead, 1 frozen
+[217/278] [informational] so_stock_oi_summary (latest date=2026-11-30, 218 rows): 3 dead, 0 frozen
+[231/278] [informational] stock_mf_holdings (latest date=2026-11-20, 1337 rows): 1 dead, 0 frozen
+[233/278] [informational] stock_option_features (latest date=2026-11-30, 222 rows): 2 dead, 0 frozen
+[235/278] [informational] stock_options_oi (latest date=2026-11-30, 222 rows): 1 dead, 0 frozen
+[243/278] [SCORING-CRITICAL] technical_signals (latest date=2026-11-30, 2278 rows): 4 dead, 0 frozen
+[245/278] [informational] tl_financial_quality (latest as_of_date=2026-11-27, 1833 rows): 5 dead, 0 frozen
+[266/278] [SCORING-CRITICAL] unified_recommendations (latest computed_at=2026-11-30, 2505 rows): 1 dead, 0 frozen
+[267/278] [informational] unified_recommendations_history (latest computed_at=2026-11-30, 2505 rows): 2 dead, 0 frozen
+[268/278] [informational] unified_signal_outcomes (latest signal_date=2026-11-30, 2931 rows): 0 dead, 1 frozen
+
+==============================================================================
+INTEGRITY SWEEP -- 73 tables with a usable date key and >= 100 rows
+==============================================================================
+
+[SCORING-CRITICAL] technical_signals  (latest date=2026-11-30, 2278 rows, 305 cols)
+   DEAD (100% NULL on latest date): days_to_next_results, earnings_shocker_flag, event_type_flags, movement_probability
+
+[SCORING-CRITICAL] feature_store  (latest date=2026-11-30, 2510 rows, 112 cols)
+   DEAD (100% NULL on latest date): target_ret_1d
+   FROZEN (one identical value for every row): nifty_ret_5d, nifty_ret_21d, target_dir_1d
+
+[SCORING-CRITICAL] unified_recommendations  (latest computed_at=2026-11-30, 2505 rows, 35 cols)
+   DEAD (100% NULL on latest date): dl_score
+
+[informational] intraday_recommendations  (latest computed_at=2026-11-30, 1445 rows, 19 cols)
+   DEAD (100% NULL on latest date): cmp, entry_price, stop_loss, target_1, risk_reward
+   FROZEN (one identical value for every row): position_size_pct
+
+[informational] tl_financial_quality  (latest as_of_date=2026-11-27, 1833 rows, 51 cols)
+   DEAD (100% NULL on latest date): capex_ttm, fcf_ttm, ebit_ttm, interest_expense_ttm, fcf_yield
+
+[informational] dalalos_financial_trends_history  (latest fetched_at=2026-08-31 19:27:35.194267+00, 2408 rows, 20 cols)
+   DEAD (100% NULL on latest date): isin, revenue_basis, revenue_cagr, net_income_cagr
+
+[informational] so_stock_oi_summary  (latest date=2026-11-30, 218 rows, 13 cols)
+   DEAD (100% NULL on latest date): fut_price, fut_oi, fut_oi_chg
+
+[informational] index_option_oi  (latest date=2026-11-30, 102 rows, 11 cols)
+   DEAD (100% NULL on latest date): ce_ltp, pe_ltp
+
+[informational] stock_option_features  (latest date=2026-11-30, 222 rows, 15 cols)
+   DEAD (100% NULL on latest date): next_expiry_iv, iv_term_slope
+
+[informational] unified_recommendations_history  (latest computed_at=2026-11-30, 2505 rows, 24 cols)
+   DEAD (100% NULL on latest date): cs_score, dl_score
+
+[informational] historical_fundamentals  (latest date=2026-11-28, 2578 rows, 17 cols)
+   DEAD (100% NULL on latest date): roce
+
+[informational] recommendation_log  (latest signal_date=2026-11-30, 1137 rows, 33 cols)
+   DEAD (100% NULL on latest date): sector
+
+[informational] stock_mf_holdings  (latest date=2026-11-20, 1337 rows, 6 cols)
+   DEAD (100% NULL on latest date): num_funds
+
+[informational] stock_options_oi  (latest date=2026-11-30, 222 rows, 12 cols)
+   DEAD (100% NULL on latest date): iv_skew
+
+[informational] call_attribution  (latest computed_at=2026-12-01 15:52:22.398076+00, 9499 rows, 25 cols)
+   FROZEN (one identical value for every row): horizon
+
+[informational] intraday_recommendations_history  (latest computed_at=2026-11-30, 36122 rows, 20 cols)
+   FROZEN (one identical value for every row): position_size_pct
+
+[informational] live_screener_ml_scores  (latest computed_at=2026-11-30 10:01:49.268638+00, 1017 rows, 5 cols)
+   FROZEN (one identical value for every row): run_id
+
+[informational] sector_correlation_pairs  (latest fetched_at=2026-11-30 14:55:22.724926+00, 171 rows, 8 cols)
+   FROZEN (one identical value for every row): period_days
+
+[informational] unified_signal_outcomes  (latest signal_date=2026-11-30, 2931 rows, 18 cols)
+   FROZEN (one identical value for every row): horizon_days
+
+19 table(s) with findings. Exit 1 if any SCORING-CRITICAL table has a dead column.
+5 table(s) also have documented expected findings suppressed from the verdict (see EXPECTED_*_COLUMNS for reasons).
+sweep exit 1

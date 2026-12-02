@@ -381,9 +381,10 @@ class FeatureEngineer:
         out["target_ret_1d"]  = close.pct_change(1).shift(-2)
         out["target_ret_5d"]  = close.pct_change(5).shift(-6)
         out["target_ret_15d"] = close.pct_change(15).shift(-16)
-        out["target_dir_1d"]  = (out["target_ret_1d"]  > 0).astype("Int64")
-        out["target_dir_5d"]  = (out["target_ret_5d"]  > 0).astype("Int64")
-        out["target_dir_15d"] = (out["target_ret_15d"] > 0).astype("Int64")
+        # NaN > 0 is False: without the mask an unmatured window stored "went down" (AF-20261202-10).
+        for h in ("1d", "5d", "15d"):
+            ret = out[f"target_ret_{h}"]
+            out[f"target_dir_{h}"] = (ret > 0).astype("Int64").mask(ret.isna())
 
         return out
 

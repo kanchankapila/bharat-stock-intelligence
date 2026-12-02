@@ -9,7 +9,7 @@ vi.mock('../telegramService', () => ({
   telegramService: { sendMarkdownMessage: mockSend },
 }));
 
-import { checkRecPlanHits, detectPlanHits, formatPlanHits, type PlanBarRow } from '../recPlanAlerts';
+import { checkRecPlanHits, detectPlanHits, formatPlanHits, istWindowStart, summarizePlanCohort, type PlanBarRow } from '../recPlanAlerts';
 
 const row = (o: Partial<PlanBarRow>): PlanBarRow => ({
   id: 1, symbol: 'ABC', stop_loss: 95, trailing_stop: null, target_1: 110,
@@ -80,5 +80,32 @@ describe('checkRecPlanHits delivery', () => {
     mockSend.mockResolvedValue(false);
     await expect(checkRecPlanHits()).rejects.toThrow(/delivery failed/);
     expect(mockDbRun).not.toHaveBeenCalled();
+  });
+});
+
+describe('15-min alert monitor window and per-timeframe summary (AF-20261202-08)', () => {
+  it('"Today" is the IST calendar day, not the last 24 hours', () => {
+    // 01:30 IST on 12-03 is still 12-02 in UTC; a rolling 24h window would reach back into 12-02's session.
+    expect(istWindowStart(new Date('2026-12-02T20:00:00Z'), 1)).toBe('2026-12-03');
+    expect(istWindowStart(new Date('2026-12-02T10:00:00Z'), 1)).toBe('2026-12-02');
+    expect(istWindowStart(new Date('2026-12-02T10:00:00Z'), 7)).toBe('2026-11-26');
+    expect(istWindowStart(new Date('2026-12-02T10:00:00Z'), 0)).toBeNull();
+  });
+
+  it('counts plans that touched neither level and reports break-even beside success', () => {
+    const [s] = summarizePlanCohort([
+      { grp: 'intraday', plans: '100', target: '10', stop: '20', both: '2', avg_break_even: 0.378 },
+    ]);
+    expect(s).toEqual({
+      timeframe: 'intraday', plans: 100, targetHits: 10, stopHits: 20, bothHits: 2, neither: 68,
+      successPct: 33.3, breakEvenPct: 37.8,
+    });
+  });
+
+  it('leaves success and break-even blank when nothing was decided or no level is usable', () => {
+    const [s] = summarizePlanCohort([{ grp: 'long_term', plans: 5, target: 0, stop: 0, both: 0, avg_break_even: null }]);
+    expect(s.successPct).toBeNull();
+    expect(s.breakEvenPct).toBeNull();
+    expect(s.neither).toBe(5);
   });
 });

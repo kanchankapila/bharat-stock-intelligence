@@ -1,0 +1,75 @@
+sessions 107 (2026-06-30..2026-12-02); symbol-days 229534; preopen rows kept 123098; early_hours rows 15521
+
+===== PRIMARY F&O ADT>=10cr =====
+H1 early_hours emitted: days 57, median emitted 9
+  excess vs universe +0.010% t +0.19 | halves -0.006 / +0.026 | long net30 -0.353% t -3.08
+  ORDERING FAIL | WINNING FAIL
+H2: days 72, median names 218
+  IC -0.0077 t -0.81 | halves -0.0238 / +0.0084 | positive days 43%
+  book side=bot: gross +0.028% excess vs mean +0.054% (t +1.65) | long-only net -0.272% (t -3.42)
+  long-short gross +0.103% net60 -0.497% (t -9.44) net80 -0.697% | universe mean -0.026%
+  ORDERING FAIL | WINNING FAIL
+H3: days 72, median names 218
+  IC -0.0326 t -3.08 | halves -0.0316 / -0.0337 | positive days 36%
+  book side=bot: gross +0.018% excess vs mean +0.044% (t +1.13) | long-only net -0.282% (t -3.26)
+  long-short gross +0.113% net60 -0.487% (t -7.80) net80 -0.687% | universe mean -0.026%
+  ORDERING PASS | WINNING FAIL
+H4: days 107, median names 218
+  IC +0.0056 t +0.52 | halves -0.0177 / +0.0284 | positive days 55%
+  book side=top: gross +0.074% excess vs mean +0.080% (t +2.07) | long-only net -0.226% (t -3.34)
+  long-short gross +0.080% net60 -0.520% (t -9.18) net80 -0.720% | universe mean -0.007%
+  ORDERING FAIL | WINNING FAIL
+H5: days 107, median names 218
+  IC -0.0779 t -3.85 | halves -0.2085 / +0.0504 | positive days 48%
+  book side=bot: gross -0.066% excess vs mean +0.005% (t +0.13) | long-only net -0.366% (t -6.26)
+  long-short gross +0.023% net60 -0.577% (t -9.47) net80 -0.777% | universe mean -0.071%
+  ORDERING FAIL | WINNING FAIL
+H4 robustness entry 09:45: days 107, median names 218
+  IC +0.0033 t +0.35 | halves -0.0089 / +0.0154 | positive days 50%
+  book side=top: gross +0.009% excess vs mean +0.048% (t +1.39) | long-only net -0.291% (t -4.90)
+  long-short gross +0.025% net60 -0.575% (t -11.37) net80 -0.775% | universe mean -0.039%
+  ORDERING FAIL | WINNING FAIL
+H6 orb5minLow: days 35, median members 6
+  excess vs universe +0.136% t +1.54 | halves +0.207 / +0.069 | long net30 -0.401% t -3.60
+  low-minus-high days 24 gross -0.105% net60 -0.705% t -3.95
+  ORDERING FAIL | WINNING FAIL
+H5 population note (post-result, not graded)
+  before 2026-08-01: days 24, H5 IC -0.1202, open_10:15 == close_10:00 on 37%
+  from 2026-08-01: days 83, H5 IC -0.0656, open_10:15 == close_10:00 on 32%
+
+===== SECONDARY ADT>=5cr =====
+H1 early_hours emitted: days 66, median emitted 53
+  excess vs universe -0.035% t -0.77 | halves -0.081 / +0.012 | long net30 -0.438% t -4.93
+  ORDERING FAIL | WINNING FAIL
+H2: days 72, median names 1067
+  IC -0.0069 t -0.99 | halves -0.0175 / +0.0037 | positive days 44%
+  book side=bot: gross -0.063% excess vs mean +0.015% (t +0.58) | long-only net -0.363% (t -4.35)
+  long-short gross +0.013% net60 -0.587% (t -15.18) net80 -0.787% | universe mean -0.078%
+  ORDERING FAIL | WINNING FAIL
+H3: days 72, median names 1067
+  IC -0.0282 t -4.29 | halves -0.0329 / -0.0236 | positive days 36%
+  book side=bot: gross -0.055% excess vs mean +0.023% (t +0.98) | long-only net -0.355% (t -4.18)
+  long-short gross +0.101% net60 -0.499% (t -12.55) net80 -0.699% | universe mean -0.078%
+  ORDERING PASS | WINNING FAIL
+H4: days 107, median names 1083
+  IC -0.0370 t -6.76 | halves -0.0414 / -0.0326 | positive days 22%
+  book side=bot: gross -0.050% excess vs mean +0.032% (t +1.34) | long-only net -0.350% (t -4.95)
+  long-short gross +0.157% net60 -0.443% (t -10.85) net80 -0.643% | universe mean -0.082%
+  ORDERING PASS | WINNING FAIL
+H5: days 107, median names 1079
+  IC -0.0729 t -7.57 | halves -0.1343 / -0.0127 | positive days 27%
+  book side=bot: gross -0.024% excess vs mean +0.086% (t +3.86) | long-only net -0.324% (t -5.42)
+  long-short gross +0.243% net60 -0.357% (t -8.63) net80 -0.557% | universe mean -0.110%
+  ORDERING PASS | WINNING FAIL
+H4 robustness entry 09:45: days 107, median names 1083
+  IC -0.0351 t -6.28 | halves -0.0349 / -0.0354 | positive days 26%
+  book side=bot: gross -0.068% excess vs mean +0.020% (t +0.85) | long-only net -0.368% (t -5.57)
+  long-short gross +0.134% net60 -0.466% (t -12.12) net80 -0.666% | universe mean -0.088%
+  ORDERING PASS | WINNING FAIL
+H6 orb5minLow: days 62, median members 14
+  excess vs universe +0.035% t +0.48 | halves -0.013 / +0.082 | long net30 -0.464% t -5.07
+  low-minus-high days 57 gross -0.123% net60 -0.723% t -4.50
+  ORDERING FAIL | WINNING FAIL
+H5 population note (post-result, not graded)
+  before 2026-08-01: days 24, H5 IC -0.1354, open_10:15 == close_10:00 on 52%
+  from 2026-08-01: days 83, H5 IC -0.0549, open_10:15 == close_10:00 on 39%

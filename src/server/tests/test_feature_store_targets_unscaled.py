@@ -145,3 +145,19 @@ def test_non_computable_values_write_as_null_not_zero():
         "SELECT count(*) FROM feature_store WHERE symbol=? "
         "AND rsi_14 = 'NaN'::float8", (symbol,)).fetchone()
     assert int(nans[0]) == 0, "NaN reached the DB; coerce to NULL at the write boundary"
+
+
+def test_unmatured_direction_label_is_null_not_down():
+    """AF-20261202-10: (target_ret > 0) on a NaN return is False, so every row whose forward window
+    had not closed stored target_dir = 0 ("went down"). Live 2026-12-02: all 2,512 rows a day on
+    11-23..12-01 carried target_dir_5d = 0 with target_ret_5d NULL."""
+    symbol = "TESTRAW"
+    con, _ = _seeded_db(symbol)
+    _run(symbol, con)
+    for h in ("1d", "5d", "15d"):
+        fake = con.execute(
+            f"SELECT count(*) FROM feature_store WHERE symbol=? AND target_ret_{h} IS NULL "
+            f"AND target_dir_{h} IS NOT NULL", (symbol,)).fetchone()
+        assert int(fake[0]) == 0, f"target_dir_{h} set on {fake[0]} rows whose target_ret_{h} is NULL"
+    real = con.execute("SELECT count(target_dir_5d) FROM feature_store WHERE symbol=?", (symbol,)).fetchone()
+    assert int(real[0]) > 50, "non-vacuity: matured rows must keep their direction label"

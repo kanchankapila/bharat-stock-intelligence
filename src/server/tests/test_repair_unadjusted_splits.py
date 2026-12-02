@@ -189,3 +189,18 @@ def test_history_already_on_new_basis_far_from_ex_date_is_not_adjusted_twice():
     acts = m.find_actions(series, [(d[30], [f], True)], raw=raw)
     assert acts[0]['dates'] == d[10:30]
     assert m.multipliers(acts) == {x: f for x in d[10:30]}
+
+
+def test_symbols_filter_limits_the_repair(pg_conn, dump):
+    """AF-20261202-11: the 2026-12-02 dry-run proposed a full-history factor for VCL (0.6 on 2021-12-27)
+    that neither TEJ nor Yahoo supports, beside three verified ones; without a filter, applying the
+    verified three also applied the unverified one."""
+    m, d = _load(), _seed(pg_conn)
+    pg_conn.execute("INSERT INTO stock_ohlcv (symbol, date, open, high, low, close, volume) "
+                    "SELECT 'SPL2', date, open, high, low, close, volume FROM stock_ohlcv WHERE symbol = 'SPLT'")
+    pg_conn.execute("INSERT INTO ohlcv_adjustment_factors VALUES ('SPL2', ?, 0.5, 'mc')", (d[6],))
+    pg_conn.commit()
+    assert m.main(['--apply', '--dump-path', dump, '--symbols', 'SPLT'], conn=pg_conn) == 0
+    s = _snap(pg_conn)
+    assert s[('SPLT', d[0])] == (50.0, 2000), 'the named symbol is repaired'
+    assert s[('SPL2', d[0])] == (100.0, 1000), 'an unnamed symbol is left alone'

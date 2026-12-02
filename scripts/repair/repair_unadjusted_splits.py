@@ -212,11 +212,13 @@ def _raw_closes(conn, symbol):
         (symbol,)).fetchall()}
 
 
-def plan(conn):
+def plan(conn, only=None):
     conn.execute("SET LOCAL timescaledb.max_tuples_decompressed_per_dml_transaction = 0")
     ops, notes, summary, touched = [], [], {}, []
     has_raw = _has(conn, 'nse_universe_history')
     symbols = [r[0] for r in conn.execute(_PREFILTER).fetchall()]
+    if only:
+        symbols = [s for s in symbols if s in only]
     notes.append(f"{len(symbols)} symbols have a >{DEADBAND:.0%} move within {WINDOW_DAYS}d of a factor")
     notes.append("symbol       ex_date    seam       factor    class               bars  big_gap")
     for sym in sorted(symbols):
@@ -247,7 +249,7 @@ def plan(conn):
         params = ([d.isoformat() for d in ds], [m[d] for d in ds], sym)
         ops.append(Op(f"stock_ohlcv[{sym}]", "update",
                       _COUNT,
-                      "UPDATE stock_ohlcv o SET open = o.open * v.m, high = o.high * v.m, "
+                      "UPDATE stock_ohlcv o SET open = o.open * v.m, high = o.high * v.m, "  # hypertable-wide-ok: keyed per (symbol, date) by _UPDATE_FROM's join
                       "low = o.low * v.m, close = o.close * v.m, "
                       f"volume = round(o.volume / v.m)::bigint {_UPDATE_FROM}", params))
     notes.append("classes: " + ", ".join(f"{k}={v}" for k, v in sorted(summary.items())))
@@ -271,8 +273,11 @@ def _has_chunks(conn):
 
 
 def main(argv=None, conn=None) -> int:
-    args = parser(__doc__).parse_args(argv)
-    return run(args, conn, plan)
+    ap = parser(__doc__)
+    ap.add_argument("--symbols", help="comma-separated: repair only these (each verified against TEJ/Yahoo first)")
+    args = ap.parse_args(argv)
+    only = {s.strip().upper() for s in args.symbols.split(",") if s.strip()} if args.symbols else None
+    return run(args, conn, lambda c: plan(c, only))
 
 
 if __name__ == "__main__":

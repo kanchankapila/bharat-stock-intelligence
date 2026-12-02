@@ -109,6 +109,40 @@ export function formatPlanHits(hits: PlanHit[], istDate: string): string {
   ].join('\n');
 }
 
+/** First IST calendar date of an N-day window ending today; null for "all". */
+export function istWindowStart(now: Date, days: number): string | null {
+  if (days <= 0) return null;
+  const ist = new Date(now.getTime() + 19_800_000);
+  ist.setUTCDate(ist.getUTCDate() - (days - 1));
+  return ist.toISOString().slice(0, 10);
+}
+
+export interface PlanCohortRow {
+  grp: string;
+  plans: number | string;
+  target: number | string;
+  stop: number | string;
+  both: number | string;
+  avg_break_even: number | string | null;
+}
+
+/** Per-timeframe plan outcomes. Break-even = share of decided plans that must hit target first, (E-S)/(T-S). */
+export function summarizePlanCohort(rows: PlanCohortRow[]) {
+  const pct = (v: number) => Number((v * 100).toFixed(1));
+  return rows.map((r) => {
+    const plans = Number(r.plans), targetHits = Number(r.target), stopHits = Number(r.stop), bothHits = Number(r.both);
+    const decided = targetHits + stopHits;
+    const be = r.avg_break_even == null ? null : Number(r.avg_break_even);
+    return {
+      timeframe: r.grp,
+      plans, targetHits, stopHits, bothHits,
+      neither: plans - targetHits - stopHits - bothHits,
+      successPct: decided > 0 ? pct(targetHits / decided) : null,
+      breakEvenPct: be != null && Number.isFinite(be) ? pct(be) : null,
+    };
+  });
+}
+
 export async function checkRecPlanHits(now: Date = new Date()): Promise<{ checked: number; alerted: number }> {
   const istDate = new Date(now.getTime() + 19_800_000).toISOString().slice(0, 10);
   const sessionStart = `${istDate}T09:15:00+05:30`;

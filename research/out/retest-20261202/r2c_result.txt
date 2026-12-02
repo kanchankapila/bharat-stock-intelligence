@@ -1,0 +1,10 @@
+panel: 267,991 symbol-days, 290 symbols, 1446 dates, 2021-01-21..2026-12-01; expiry-week share 0.244; oi_pct_near defined 0.951
+         split     factor  h  indep  net_excess_bps     t years_positive  passes
+           all oi_pct_all  5    287           -23.3 -5.91            0/6   False
+           all oi_pct_all 10    143           -24.7 -3.20            0/6   False
+           all   oi_resid  5    287           -23.6 -6.07            0/6   False
+           all   oi_resid 10    143           -21.9 -3.35            0/6   False
+ex_expiry_week oi_pct_all  5    216           -28.6 -6.68            0/6   False
+ex_expiry_week oi_pct_all 10    108           -12.5 -1.54            2/6   False
+ex_expiry_week   oi_resid  5    216           -27.1 -6.80            0/6   False
+ex_expiry_week   oi_resid 10    108           -15.5 -1.87            1/6   False

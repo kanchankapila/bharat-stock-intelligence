@@ -1,0 +1,41 @@
+panel rows 1,636,490, sessions 764, last 2026-12-02
+
+===== N1 news next-day (corrected tags, news_sentiment_items) =====
+N1 next open-to-close: dates 83 (2026-07-31..2026-12-01), median n 386
+  IC -0.0080 (t -1.25), halves -0.0205 / +0.0041, positive 38/83
+  bot-decile long net 0.3% minus universe -0.299% (t -7.65); gross tail -0.117% vs uni -0.118%
+  ORDERING FAIL | BOOK FAIL
+N1 next open-to-open: dates 82 (2026-07-31..2026-11-30), median n 383
+  IC -0.0072 (t -1.04), halves -0.0136 / -0.0008, positive 43/82
+  bot-decile long net 0.3% minus universe -0.322% (t -7.22); gross tail -0.043% vs uni -0.021%
+  ORDERING FAIL | BOOK FAIL
+
+----- secondary, not graded: old news_symbol_link tags -----
+link next open-to-close: dates 83 (2026-07-31..2026-12-01), median n 364
+  IC -0.0189 (t -2.71), halves -0.0313 / -0.0068, positive 30/83
+  bot-decile long net 0.3% minus universe -0.235% (t -6.20); gross tail -0.046% vs uni -0.110%
+  ORDERING PASS | BOOK FAIL
+link next open-to-open: dates 82 (2026-07-31..2026-11-30), median n 365
+  IC -0.0162 (t -2.26), halves -0.0238 / -0.0086, positive 31/82
+  bot-decile long net 0.3% minus universe -0.305% (t -7.16); gross tail -0.018% vs uni -0.013%
+  ORDERING FAIL | BOOK FAIL
+
+===== N2 sector-relative 5d return =====
+N2 h1 open-to-close: dates 722 (2024-01-01..2026-12-01), median n 703
+  IC -0.0204 (t -5.69), halves -0.0275 / -0.0133, positive 290/722
+  bot-decile long net 0.3% minus universe -0.289% (t -15.28); gross tail -0.132% vs uni -0.143%
+  ORDERING PASS | BOOK FAIL
+N2 h5 open-to-open, non-overlapping: dates 144 (2024-01-01..2026-11-20), median n 700
+  IC -0.0322 (t -4.52), halves -0.0399 / -0.0244, positive 50/144
+  bot-decile long net 0.3% minus universe -0.188% (t -1.99); gross tail +0.340% vs uni +0.228%
+  ORDERING PASS | BOOK FAIL
+
+===== N3 delivery trend (5d minus 20d deliv_pct) =====
+N3 h1 open-to-close: dates 719 (2024-01-01..2026-12-01), median n 675
+  IC +0.0195 (t +9.51), halves +0.0208 / +0.0182, positive 455/719
+  top-decile long net 0.3% minus universe -0.252% (t -22.76); gross tail -0.095% vs uni -0.143%
+  ORDERING PASS | BOOK FAIL
+N3 h5 open-to-open, non-overlapping: dates 143 (2024-01-01..2026-11-18), median n 674
+  IC +0.0248 (t +4.89), halves +0.0249 / +0.0247, positive 92/143
+  top-decile long net 0.3% minus universe -0.118% (t -1.77); gross tail +0.401% vs uni +0.220%
+  ORDERING PASS | BOOK FAIL

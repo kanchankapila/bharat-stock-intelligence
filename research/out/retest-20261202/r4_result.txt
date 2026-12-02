@@ -1,0 +1,82 @@
+2026-09-01 symbols=1634 before_ic=-0.0071 after_ic=0.0381
+2026-09-02 symbols=1637 before_ic=0.0590 after_ic=0.0498
+2026-09-03 symbols=1631 before_ic=-0.0464 after_ic=-0.0243
+2026-09-04 symbols=1645 before_ic=-0.0037 after_ic=-0.0313
+2026-09-07 symbols=1637 before_ic=0.0178 after_ic=-0.0320
+2026-09-08 symbols=1622 before_ic=-0.0235 after_ic=-0.0425
+2026-09-09 symbols=1637 before_ic=0.0371 after_ic=0.0340
+2026-09-10 symbols=1643 before_ic=0.0702 after_ic=0.0255
+2026-09-11 symbols=1557 before_ic=-0.0580 after_ic=-0.0516
+2026-09-15 symbols=1546 before_ic=0.0522 after_ic=0.0054
+2026-09-16 symbols=1546 before_ic=-0.0105 after_ic=-0.0349
+2026-09-17 symbols=1528 before_ic=-0.0040 after_ic=-0.0649
+2026-09-18 symbols=1524 before_ic=-0.0652 after_ic=-0.0122
+2026-09-21 symbols=1525 before_ic=-0.0203 after_ic=-0.0481
+2026-09-22 symbols=1530 before_ic=-0.0541 after_ic=-0.0063
+2026-09-23 symbols=1527 before_ic=0.0483 after_ic=0.0111
+2026-09-24 symbols=1534 before_ic=0.0174 after_ic=0.0040
+2026-09-25 symbols=1538 before_ic=0.0595 after_ic=-0.0261
+2026-09-28 symbols=1544 before_ic=0.0071 after_ic=0.0744
+2026-09-29 symbols=1548 before_ic=-0.0143 after_ic=-0.0243
+2026-09-30 symbols=1551 before_ic=0.0371 after_ic=-0.0199
+2026-10-01 symbols=1549 before_ic=0.0823 after_ic=0.0097
+2026-10-05 symbols=1548 before_ic=-0.0414 after_ic=-0.0400
+2026-10-06 symbols=1552 before_ic=0.0459 after_ic=0.0590
+2026-10-07 symbols=1553 before_ic=0.0417 after_ic=0.0114
+2026-10-08 symbols=1545 before_ic=0.0152 after_ic=0.0138
+2026-10-09 symbols=1547 before_ic=0.0623 after_ic=0.0337
+2026-10-12 symbols=1542 before_ic=0.0052 after_ic=-0.0428
+2026-10-13 symbols=1536 before_ic=-0.0088 after_ic=0.0288
+2026-10-14 symbols=1538 before_ic=-0.0082 after_ic=-0.0482
+2026-10-15 symbols=1544 before_ic=0.0053 after_ic=0.0624
+2026-10-16 symbols=1543 before_ic=0.0939 after_ic=0.0435
+2026-10-19 symbols=1537 before_ic=0.1006 after_ic=0.0405
+2026-10-21 symbols=1541 before_ic=0.0445 after_ic=-0.0044
+2026-10-22 symbols=1537 before_ic=0.1049 after_ic=0.0365
+2026-10-23 symbols=1540 before_ic=0.0904 after_ic=0.0643
+2026-10-26 symbols=1530 before_ic=-0.0516 after_ic=-0.0383
+2026-10-27 symbols=1529 before_ic=-0.0115 after_ic=-0.0559
+2026-10-28 symbols=1526 before_ic=-0.0270 after_ic=-0.0566
+2026-10-29 symbols=1508 before_ic=0.0813 after_ic=0.0267
+2026-10-30 symbols=1512 before_ic=-0.0817 after_ic=-0.0500
+2026-11-02 symbols=1508 before_ic=0.0354 after_ic=-0.0097
+2026-11-03 symbols=1501 before_ic=-0.0675 after_ic=-0.0465
+2026-11-04 symbols=1506 before_ic=-0.0367 after_ic=-0.0295
+2026-11-05 symbols=1514 before_ic=0.0862 after_ic=0.0351
+2026-11-06 symbols=1510 before_ic=0.1633 after_ic=0.1210
+2026-11-09 symbols=1506 before_ic=-0.0372 after_ic=0.0069
+2026-11-11 symbols=1509 before_ic=0.0204 after_ic=-0.0305
+2026-11-12 symbols=1509 before_ic=-0.0253 after_ic=-0.0503
+2026-11-13 symbols=1515 before_ic=0.0584 after_ic=-0.0452
+2026-11-16 symbols=1507 before_ic=0.0150 after_ic=0.0015
+2026-11-17 symbols=1505 before_ic=0.0487 after_ic=0.0069
+2026-11-18 symbols=1500 before_ic=0.0326 after_ic=-0.0406
+2026-11-19 symbols=1538 before_ic=0.1163 after_ic=-0.0018
+2026-11-20 symbols=1538 before_ic=0.0294 after_ic=-0.0089
+2026-11-23 symbols=1538 before_ic=0.0609 after_ic=0.0527
+2026-11-25 symbols=1537 before_ic=-0.0909 after_ic=-0.0804
+2026-11-26 symbols=1534 before_ic=-0.1321 after_ic=-0.0464
+2026-11-27 symbols=1530 before_ic=0.0505 after_ic=-0.0374
+2026-11-30 symbols=1548 before_ic=-0.0309 after_ic=0.0303
+2026-12-01 symbols=1536 before_ic=-0.0169 after_ic=-0.0332
+{
+  "verdict": "HARMFUL under the AF-20261026-71 ship rule (t <= -2 in a half)",
+  "graded_dates": 61,
+  "paired_ic_delta": {
+    "dates": 61,
+    "mean": -0.019825526663759755,
+    "t": -3.5390196630776005
+  },
+  "paired_ic_delta_halves": {
+    "first_half": {
+      "dates": 30,
+      "mean": -0.014783743139349093,
+      "t": -2.0947790550212533
+    },
+    "second_half": {
+      "dates": 31,
+      "mean": -0.024704672009963635,
+      "t": -2.8470220889771993
+    }
+  }
+}

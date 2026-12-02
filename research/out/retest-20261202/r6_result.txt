@@ -1,0 +1,27 @@
+harness gate: N3 h1 mean IC +0.0195 vs R5 +0.0195 -> PASS
+
+N2 sector-relative 5d h1: IC -0.0204 t_NW -5.81 (eff 722), halves -0.0275/-0.0133, years 3/3, placebo -0.0001
+  book raw     bottom: net excess -0.121% (t -6.38), gross excess +0.011%, avg turnover 44%, periods 722, years+ 0/3
+  book neutral bottom: net excess -0.124% (t -6.68), gross excess +0.002%, avg turnover 42%, periods 722, years+ 0/3
+
+N2 sector-relative 5d h5: IC -0.0286 t_NW -5.46 (eff 143), halves -0.0348/-0.0224, years 3/3, placebo +0.0018
+  book raw     bottom: net excess -0.158% (t -1.67), gross excess +0.112%, avg turnover 90%, periods 144, years+ 0/3
+  book neutral bottom: net excess -0.150% (t -1.59), gross excess +0.114%, avg turnover 88%, periods 144, years+ 0/3
+
+N3 delivery trend h1: IC +0.0195 t_NW +9.91 (eff 719), halves +0.0208/+0.0182, years 3/3, placebo +0.0013
+  book raw     top   : net excess -0.051% (t -4.60), gross excess +0.048%, avg turnover 33%, periods 719, years+ 0/3
+  book neutral top   : net excess -0.059% (t -5.76), gross excess +0.040%, avg turnover 33%, periods 719, years+ 0/3
+
+N3 delivery trend h5: IC +0.0159 t_NW +4.42 (eff 143), halves +0.0143/+0.0175, years 3/3, placebo -0.0011
+  book raw     top   : net excess -0.066% (t -0.99), gross excess +0.182%, avg turnover 82%, periods 143, years+ 0/3
+  book neutral top   : net excess -0.081% (t -1.24), gross excess +0.166%, avg turnover 82%, periods 143, years+ 0/3
+
+Holm across the 8 book tests (pass = Holm AND net > 0 AND >= 2/3 years positive):
+  N2 sector-relative 5d h1 raw bottom      p 0.0000 holm Y -> FAIL
+  N2 sector-relative 5d h1 neutral bottom  p 0.0000 holm Y -> FAIL
+  N2 sector-relative 5d h5 raw bottom      p 0.0945 holm n -> FAIL
+  N2 sector-relative 5d h5 neutral bottom  p 0.1122 holm n -> FAIL
+  N3 delivery trend h1 raw top             p 0.0000 holm Y -> FAIL
+  N3 delivery trend h1 neutral top         p 0.0000 holm Y -> FAIL
+  N3 delivery trend h5 raw top             p 0.3238 holm n -> FAIL
+  N3 delivery trend h5 neutral top         p 0.2155 holm n -> FAIL

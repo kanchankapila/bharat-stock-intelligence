@@ -2097,3 +2097,22 @@ describe('unified-recommendations-timeframe-coverage', () => {
     expect(byId('unified-recommendations-timeframe-coverage').evaluate(undefined, now).status).toBe('fail');
   });
 });
+
+describe('ranker / stock_scores freshness across a weekend (AF-20261202-15)', () => {
+  // data_quality_history 2026-10-18..12-02: stock-scores warned 50 times, all on Mondays, and the
+  // ranker check 103 times, all on Sundays and Mondays -- raw calendar days counted Sat and Sun.
+  const monday = new Date('2026-11-30T15:45:00Z'); // 21:15 IST Monday: 3.02 calendar days, 1.02 trading days
+  const friday = '2026-11-27T15:00:00Z';           // 20:30 IST Friday run
+  it('passes on Monday when Friday evening was the last run', () => {
+    const ur = DATA_QUALITY_CHECKS.find(c => c.id === 'unified-recommendations-freshness-coverage')!;
+    expect(ur.evaluate({ computed_at: friday, row_count: 2500 }, monday).status).toBe('pass');
+    const ss = DATA_QUALITY_CHECKS.find(c => c.id === 'stock-scores-freshness-coverage')!;
+    expect(ss.evaluate({ total: 2000, universe: 2500, last_updated: friday }, monday).status).toBe('pass');
+  });
+  it('still warns on a real multi-weekday gap', () => {
+    const ur = DATA_QUALITY_CHECKS.find(c => c.id === 'unified-recommendations-freshness-coverage')!;
+    expect(ur.evaluate({ computed_at: '2026-11-24T15:00:00Z', row_count: 2500 }, monday).status).not.toBe('pass');
+    const ss = DATA_QUALITY_CHECKS.find(c => c.id === 'stock-scores-freshness-coverage')!;
+    expect(ss.evaluate({ total: 2000, universe: 2500, last_updated: '2026-11-24T15:00:00Z' }, monday).status).toBe('warn');
+  });
+});

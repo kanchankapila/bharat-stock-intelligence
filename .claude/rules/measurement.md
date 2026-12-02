@@ -98,6 +98,48 @@ This section is a dated status board, not a verdict list. A claim carrying an ol
 in this file is not wrong, it is *unrefreshed* — check the date before quoting it, and re-run
 rather than assume. Full narrative for anything here: `docs/measurement-history.md`.
 
+### 2026-12-02 — owner-requested retest: every verdict holds; OI is real ordering but no book (AF-20261202-09)
+
+Pre-registered (`docs/audits/2026-12-02-retest-preregistration.md`); outputs `research/out/retest-20261202/`. Reruns used the
+original harnesses unchanged except the end date, so they mostly re-read the same window (only ~4-7 new sessions each).
+
+| idea | result on current data | verdict |
+|---|---|---|
+| early-hours list (H1, F&O) | excess +0.010% (t +0.19); long -0.35%/trade net (t -3.08) | no edge (unchanged) |
+| pre-open order-book imbalance (H2) | IC -0.0077 (t -0.81) | null (unchanged) |
+| gap fade (H3) | IC -0.0326 (t -3.08), both halves; best book -0.28% net | ranks, does not pay (unchanged) |
+| first-bar momentum (H4) / VWAP (H5) / live ORB (H6) | F&O: +0.006 t 0.52 / -0.078 halves disagree / +0.14% t 1.54, all books negative | no edge (unchanged) |
+| live intraday ranking (breakout + constant screener), 23 days | IC -0.0351 (t -2.85), top decile -0.29% net | still ranks the wrong way |
+| screener semantic relabeling, 61 dates | paired IC -0.0198 (t -3.54), halves t -2.09 / -2.85 | HARMFUL (unchanged); do not apply |
+| all-expiry futures OI change | h1 IC -0.0248 (t -10.34), h5 -0.0174 (t -4.42) | reproduces |
+| ... after partialling out abs(ret1) and log volume ratio (R2b) | h1 -0.0150 (t -6.38), h5 -0.0135 (t -3.20) | about 40% was attention; the rest is real |
+| ... cost-aware book, long lowest quintile (R2c) | h5 -23.3 bps vs universe after 0.30% (t -5.91, 0/6 years) | **does not pay; AF-20261119-09 closed, fetcher stays near-month** |
+| next-day news, CORRECTED tags (`news_sentiment_items`, AF-20261130-04) | open-to-close IC -0.0080 (t -1.25), open-to-open -0.0072 (t -1.04) | null |
+| ... same on the old `news_symbol_link` tags (secondary) | IC -0.0189 (t -2.71) / -0.0162 (t -2.26) | differs from the corrected read; not separated whether from the 4,076 stale tags (AF-20261202-07), `published_at` vs availability time, or scores frozen at insert |
+| sector-relative 5d return, 2024-2026 | h1 IC -0.0204 (t -5.69), h5 -0.0322 (t -4.52), halves agree | ranks (reversal), does not pay (best h5 tail -0.19% net) |
+| delivery trend (5d minus 20d), 2024-2026 | h1 IC +0.0195 (t +9.51), h5 +0.0248 (t +4.89), halves agree | ranks, does not pay (h5 top decile -0.12% net, t -1.77) |
+
+- Not rerun (one look each, calendar-blocked): gap-up entry delay (AF-20261126-15, verdict at 150 days), intraday blend arms
+  (AF-20261126-10, 20 sessions from 11-27), breakout sizing shadow (AF-20261111-02, from ~2027-02-09).
+- Order-book imbalance during continuous trading is untestable: nothing stores it (only the 09:08 pre-open snapshot, = H2).
+- The pattern is the one the record already shows: several short-horizon inputs order stocks, all of them by REVERSAL
+  (gaps, sector-relative moves, VWAP, OI build-up), and none clears a 0.30% round trip on its own. The untested direction is
+  combining them into one reversal score and testing it as a single pre-registered book, not adding any one to the ranker.
+- R4's script exited 1 in its `finally: con.rollback()` after writing the report (server closed the idle connection);
+  the report is complete.
+- **R6, same day, the standard method via `src/server/signal_eval.py` (AF-20261202-12; harness gate reproduced N3 IC
+  +0.0195 exactly):** Newey-West t on all dates: sector-relative h1 -5.81, h5 -5.46; delivery trend h1 +9.91, h5 +4.42
+  (placebos ~0). Turnover-aware books (cost only on names that change) and sector + log-ADT + vol20-neutralised books:
+  all 8 fail Holm-plus-sign; h5 turnover is 82-90%, so lower turnover does not rescue them (delivery h5 -0.07% net,
+  t -0.99, gross +0.18%; sector-relative h5 -0.16%, t -1.67), negative in every year.
+- **What the 2026-12-02 audit found behind "no edge / LOW-DATA", so it is not re-blamed on the data:** LOW-DATA on the
+  forward test is calendar arithmetic (about one graded date a session, ~100 needed at 5d, AF-20261202-02), and intraday
+  bars start 2026-06-30, news timestamps are trustworthy only from August. Data defects that did bias reads were fixed or
+  logged: 4,076 stale news links (AF-20261202-07), unadjusted splits making INTERARCH/VGL/PRITI fake crashes
+  (AF-20261202-11), immature labels stored as "down" (AF-20261202-10), event-flag holes on 11-13/11-30 from 60 s step
+  budgets (AF-20261202-01), 22% of Trendlyne composites 30+ days old (AF-20261202-14). None of these is large enough to
+  turn a reversal effect a quarter of the size of costs into an edge.
+
 ### 2026-11-26 — fresh re-runs on current data, two follow-ups, and the capitulation correction (AF-20261126-13/-14)
 
 Pre-registered (`docs/audits/2026-11-26-rerun-and-opportunities-preregistration.md`); outputs `research/out/rerun-20261126/`.

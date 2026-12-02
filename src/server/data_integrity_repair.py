@@ -312,6 +312,15 @@ def repair_news_link(conn: ConnWrapper, dry: bool) -> None:
                     "INSERT INTO news_symbol_link (news_id, symbol, published_at, sentiment_score) "
                     "VALUES (?,?,?,?) ON CONFLICT(news_id, symbol) DO NOTHING", p)
             conn.commit()
+        # A full rebuild must also drop links the current tags no longer support, or a re-tagging
+        # cleanup never reaches this index (AF-20261202-07). Skipped when the read came back empty.
+        current = {(p[0], p[1]) for p in pairs}
+        stale = [k for k in (tuple(r) for r in conn.execute(
+            "SELECT news_id, symbol FROM news_symbol_link").fetchall()) if k not in current]
+        for k in stale:
+            conn.execute("DELETE FROM news_symbol_link WHERE news_id = ? AND symbol = ?", k)
+        conn.commit()
+        _log(f"  removed {len(stale)} links no longer in the item's tags")
     n = conn.execute("SELECT count(*) FROM news_symbol_link").fetchone()[0]
     d = conn.execute("SELECT count(DISTINCT symbol) FROM news_symbol_link").fetchone()[0]
     _log(f"  news_symbol_link: {n} rows, {d} distinct symbols")

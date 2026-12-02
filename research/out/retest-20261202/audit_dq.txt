@@ -1,0 +1,243 @@
+npm notice run bharat-stock-intelligence@0.0.0 dq:check
+npm notice run tsx scripts/run_data_quality_checks.ts
+[DQ] WARN  Weekly NSE and provider ticker-mapping audit — 227 mapping finding(s) across 2634 NSE symbols; latest source nse_equity_master+symbolchange.csv, provider IDs are report-only until directly verified.
+[DQ] PASS  Latest XBRL observation has a consistent identity — Latest XBRL observation #2246 (PVP) identity matches its payload; coverage is not established.
+[DQ] PASS  Latest timestamped screener membership run has consistent count — Latest membership run has 122370 captured entries.
+[DQ] PASS  [critical] OHLCV freshness & universe coverage — 2562 symbols, latest bar 0.5d old
+[DQ] PASS  [critical] OHLCV bar plausibility (positive, coherent daily range) — 0.00% malformed (0/10220); 19 quarantined is_suspect=1 rows excluded (panel-safe; watched by ohlcv-fabricated-session)
+[DQ] WARN  No new unadjusted split/bonus-shaped OHLCV gaps near corporate actions — 2 split/bonus-shaped gap(s) across 2 symbol(s) (INTERARCH, VGL), latest 2026-11-30; dry-run `python scripts/repair/repair_unadjusted_splits.py`, review every ratio, then `python scripts/repair/repair_unadjusted_splits.py --apply --dump-path <fresh pg_dump>`
+[DQ] PASS  [critical] stock_ohlcv holds no unflagged bars from a day the exchange never opened — no unflagged closed-session bars in the 90d window ending 2026-12-02
+[DQ] PASS  stock_ohlcv holds no bars for a symbol after its exchange-record last trade — no bars past any symbol's exchange-record last trade (60d window ending 2026-12-02)
+[DQ] PASS  stock_ohlcv holds no unflagged bar a complete official bhavcopy says did not trade — no unflagged ghost bars on 2026-12-01
+[DQ] PASS  [critical] stock_ohlcv has a bar for every active symbol the latest complete bhavcopy traded — all 2342 active traded symbols have a 2026-12-01 bar
+[DQ] PASS  [critical] pre-open brief delivered for the latest due trading day, on a current ranking — brief for 2026-12-02 delivered on ranking 2026-12-01 (session 2026-12-01)
+[DQ] PASS  every canonical unified_recommendations horizon, and every label seen in the trailing 10 ranking days, is still produced — ranking 2026-12-01 carries timeframes INTRADAY, POSITIONAL, SWING; none seen in the previous 10 ranking day(s) is missing
+[DQ] PASS  [critical] technical_signals freshness & win_probability coverage — 100.0% coverage, 2277 rows, latest 1.5d old
+[DQ] PASS  slow-moving financial ratios reach the latest completed technical_signals grid — minimum 69.9% of 2277 rows on 2026-12-01 (FCF 1618, interest coverage 1592, ROCE 1592)
+[DQ] PASS  [critical] technical_signals value-range invariants (RSI 0-100, win-prob 0-1) — 0 of 4555 rows (rsi 4555, win_prob 4554) violate RSI/win-probability bounds (last 3d)
+[DQ] PASS  technical_signals signal_score variance (catches a stuck default) — 14 distinct signal_score values across 4555 rows
+[DQ] PASS  unified_signals.signal_generated_at is never later than created_at — All 280757 rows have a generation stamp at or before creation
+[DQ] PASS  unified_signals.confidence_score stays on one (0-100) scale — 14522 scored rows, all within 0-100 (0 in (0,1], 0.0%)
+[DQ] PASS  No two signal_source values differ only by case — All signal_source values are unique case-insensitively across all 5 tables
+[DQ] PASS  signal-source-case-collision covers every table with a signal_source column — All 5 signal_source tables are covered by the collision check
+[DQ] PASS  Each signal_outcomes source uses exactly one label_definition — Every signal_source uses a single label_definition
+[DQ] PASS  quant_scores_history mirrors every quant_scores column — quant_scores_history mirrors all quant_scores columns
+[DQ] PASS  quant_scores_history is accumulating snapshots — 74 session(s) recorded, latest 1.5d old
+[DQ] PASS  Active Ensemble model exists and was retrained recently — Ensemble retrain last ran 3.2d ago; active model is 3.2d old, AUC/rho 0.5458283132055295
+[DQ] PASS  Active Exit Policy model exists and was retrained recently — Exit Policy retrain last ran 3.2d ago; active model is 46.2d old, AUC/rho 1.6851107883762153
+[DQ] PASS  Active Confluence ML model exists and was retrained recently — Confluence ML retrain last ran 0.8d ago; active model is 5.8d old, AUC/rho 0.65484806567855
+[DQ] PASS  BiLSTM retrain trained on the universe — Latest BiLSTM retrain trained 2216 of 2216 symbols (100.0%)
+[DQ] PASS  feature_store freshness — 2514 symbols, latest 1.5d old
+[DQ] PASS  [critical] stock_scores freshness & coverage — 5171 stocks scored (of 2594 in universe)
+[DQ] PASS  [critical] unified_recommendations (canonical ranker) freshness & coverage — 2515 rows, computed 0.5d ago
+[DQ] PASS  unified_recommendations.conviction_level enum integrity — All 2515 conviction_level values in batch 2026-12-02 are within the known enum
+[DQ] PASS  [critical] unified_recommendations symbols with no price history anywhere — All 164188 ranked rows through 2026-12-02 name symbols with price history
+[DQ] PASS  [critical] unified_recommendations snapshots dated to a real trading day — All 75 snapshot dates through 2026-12-02 are real sessions
+[DQ] PASS  forward_test_report snapshot (frozen forward test + selective accuracy, written by ml-daily-ops) — forward_test_report snapshot 0.8d old
+[DQ] PASS  Ranker champion/challenger gate (shadow arms vs the published ranking, pre-registered) — reblend LOW-DATA, reblend_vol_veto LOW-DATA, reblend_no_ml LOW-DATA, random_control LOW-DATA, reblend_no_sector_slot LOW-DATA, reblend_learned LOW-DATA, reblend_sector_rs_gate LOW-DATA
+[DQ] PASS  Published Buy calls vs the universe in the frozen forward test (5-session, after costs) — verdict LOW-DATA: net excess -0.06%/5d after costs, t_eff -0.18, 6.2 independent windows
+[DQ] PASS  fintrend_forward_test_report snapshot (frozen forward test of the financial-trend score, written weekly by ml-weekly-data) — fintrend_forward_test_report 2.7d old
+[DQ] PASS  paper_book_report snapshot (frozen paper book vs random books, written by ml-daily-ops) — paper_book_report snapshot 0.8d old
+[DQ] PASS  sizing_shadow_report snapshot (pre-registered breakout sizing shadow, written by ml-daily-ops) — sizing_shadow_report snapshot 0.8d old
+[DQ] PASS  gap_up_delay_shadow snapshot (pre-registered entry-timing shadow, written by ml-daily-ops) — gap_up_delay_shadow snapshot 0.8d old, 0 days pending
+[DQ] PASS  earnings preview snapshot + append-only forecast log (earnings_preview.py, ml-daily-ops) — earnings_preview snapshot 0.8d old (last forecast logged Fri Nov 27)
+[DQ] PASS  q2_drift_shadow_arm snapshot (pre-registered post-results drift arm, written by q2-drift-shadow-arm) — q2_drift_shadow_arm snapshot 0.8d old
+[DQ] PASS  nse_filing_financials coverage of recent NSE result-filing XBRL documents — 0/10 eligible NSE filing XBRLs remain unparsed in the rolling 10-day window as of 2026-12-02
+[DQ] PASS  Frozen calibration shadow predictions have valid probabilities and non-retroactive dates — 125205 recent frozen calibration shadow predictions checked; latest fit Tue Dec 01 2026 21:09:58 GMT+0530 (India Standard Time)
+[DQ] PASS  ranker_input_snapshot archive (immutable point-in-time ranker inputs, trailing step of unified-ranker) — ranker input snapshot 0.8d old
+[DQ] PASS  accuracy_scorecard snapshot (shadow arms, objective-regime scorecard and alerts, written by ml-daily-ops) — accuracy_scorecard snapshot 0.8d old, no alerts
+[DQ] PASS  point-in-time earnings revision research snapshot — Research snapshot Tue Dec 01 2026 21:23:43 GMT+0530 (India Standard Time) is 0.8d old; accumulating observations is not an alpha promotion
+[DQ] PASS  all four mutable fundamental projections retain observation triggers — All four source writers archive observations atomically
+[DQ] WARN  technical_composite_scores rows older than 30 days (scoring_engine consumes them with no age guard) — 516/2296 (22.5%) composite rows are 30+ days old but still feed scoring_engine's technical factor; the Trendlyne TA refresh is allowance-limited (AF-20261003-02)
+[DQ] PASS  [critical] unified_signals ACTIVE past their own validity window (the closer is running) — no ACTIVE signal is past its own validity window (23038 ACTIVE inspected)
+[DQ] PASS  unified_signals closed in the last 45 days record the price they exited at — 147/53431 (0.3%) recent closes lack exit evidence
+[DQ] PASS  unified_signal_outcomes rows fabricated as 0% NEUTRAL with no exit price (priceable symbols, last 7 days) — 0/43467 synthetic NEUTRAL outcomes in the last 7 days; latest write Wed Dec 02 2026 07:31:27 GMT+0530 (India Standard Time) (unrepairable residue only)
+[DQ] PASS  nse_stocks: a MoneyControl code carried by more than one active stock — 0 MoneyControl codes shared by more than one active stock
+[DQ] PASS  nse_stocks: a Trendlyne id carried by more than one active stock — 0 Trendlyne ids shared by more than one active stock
+[DQ] PASS  [critical] unified_recommendations coverage of the liquid (>=Rs 1cr ADT) universe — 1401/1401 liquid names ranked (100.0%)
+[DQ] PASS  stock_delivery_data.trades is a trade count, not a copy of delivery_qty — trades is distinct from delivery_qty (151/205830 coincidental matches on illiquid names, below the 5% drift floor)
+[DQ] PASS  [critical] quant_scores freshness & coverage — 2439 rows, last computed 0.8d ago
+[DQ] PASS  stock_fundamentals core-field null rate — 2660 rows, market_cap coverage 96.4%
+[DQ] PASS  fundamentals_history point-in-time snapshot freshness — 2660 symbols snapshotted, latest 1.5d old
+[DQ] PASS  [critical] fundamentals_history per-field coverage (vendor field silently dropped) — 2660 rows; return_on_equity 93.9%, debt_to_equity 86.6%, operating_margins 97.5%, piotroski_f_score 97.6%
+[DQ] PASS  analyst_estimates_history freshness — 1043 symbols, latest 1.5d old
+[DQ] PASS  [critical] stock_options_oi freshness & ATM-IV coverage — 665 rows, IV coverage 100.0%, latest 1.5d old
+[DQ] PASS  stock_options_oi PCR sanity bounds — 0 of 665 PCR values outside [0, 50] (observed 0.22..1.90, last 5d)
+[DQ] PASS  [critical] fii_dii_flow freshness — Latest FII/DII row 1.5d old
+[DQ] PASS  insider_trades recency — Latest insider trade 2.5d old
+[DQ] PASS  bulk/block deals recency — Latest bulk/block deal 1.5d old
+[DQ] PASS  [critical] signal_outcomes pending-resolution rate (outcome-resolver liveness) — 0.9% pending of 192443 resolvable signals
+[DQ] PASS  [critical] market_regimes (regime detector) freshness — Latest regime row 1.5d old
+[DQ] PASS  macro_asset_prices per-series freshness (HMM inputs: close + ret_5d) — All HMM series fresh: INDIAVIX 2.5d, US10Y 1.5d, DXY 1.5d, SP500 1.5d
+[DQ] PASS  market_breadth rows dated to real NSE sessions — 0 of 20 market_breadth rows in 30d fall on weekends/holidays (latest 2026-12-01)
+[DQ] PASS  [critical] screener_reliability (confluence_outcome_tracker.py liveness) — Latest screener_reliability row 0.8d old
+[DQ] PASS  nse_stocks master list size — 2543 ACTIVE stocks in the master list
+[DQ] PASS  corporate_actions ingestion recency — Last ingested 0.9d ago
+[DQ] PASS  credit_rating_events fetch recency — Last fetched 0.9d ago
+[DQ] PASS  macro_indicators freshness — 8 indicators, latest 1.5d old
+[DQ] PASS  ML win-probability regime edge status — 2 of 3 regime(s) sit below the 0.55 AUC trust floor (worst AUC 0.460), and edge_adjustment_enabled=true is shrinking each toward neutral 0.5 — weights come from the measured calib_slope, applying 0.000..0.019. Mitigation verified live; no action.
+[DQ] PASS  screener_catalog.signal_bias vs screener_master.inferred_sentiment (same screener) — All 1682 matching screener_catalog/screener_master pairs agree on sentiment direction.
+[DQ] WARN  Every stored screener bias matches the shared semantic policy — 1875/5244 stored labels differ from the review-only candidate; no automatic relabeling is authorized. PEG greater than Industry PEG, Stocks with their EMA10 trading above their EMA50, Dividend Stocks with Strong ProfitabilityTargets dividend-paying stocks from companies with strong profitability, appealing to income-oriented investors seeking quality and stability. Selects stocks with Dividend Yield above 3% and Net Profit Margin exceeding 20%.
+[DQ] PASS  mc_general_metrics (source_api=mc_consolidated, per-stock MC scores) — Latest mc_consolidated metric row 2.5d old
+[DQ] PASS  trendlyne_screeners with zero constituents (per-screener, not aggregate) — 93/1013 (9.2%) Trendlyne screeners hold zero constituents — consistent with the subscription-gated baseline.
+[DQ] PASS  [critical] no data-quality check has newly started failing since the previous run — No new failures across 239 checks with history.
+[DQ] WARN  no data-quality check has an unvarying verdict (a check that cannot fail proves nothing) — 4 check(s) have returned the SAME non-pass verdict on every one of their last 10+ runs: intraday-blend-component-stuck, nse-ticker-mapping-audit, screener-semantic-bias-integrity, ur-engine-dispersion-collapse. Either the defect is real and unactioned, or the check cannot pass — both mean it is currently providing no signal. 2 check(s) have passed on every one of their last 200+ runs AND reported a byte-identical measured value each time — reading a frozen input, so they cannot currently fail: nse-stocks-mcsymbol-unique, nse-stocks-tlid-unique. (177 further check(s) are green but their measured value still moves each run — that is a live monitor earning its green, not counted here.) (6 further check(s) are green with a constant detail because they assert a STATIC property of code/schema, not a time-varying quantity; each carries an assertsStaticProperty marker with its reason, and the set is pinned by test so it cannot grow silently. A regression would change their detail immediately.)
+[DQ] PASS  every ML signal column on technical_signals is actually being written — All 3 ML signal columns populated across 2278 rows.
+[DQ] WARN  [critical] ML probabilities cover the latest grid due before the next morning — 2276/2277 valid, timestamped ML probabilities on due grid 2026-12-01. Partial batch; investigate missing symbols.
+[DQ] PASS  win_probability is written soon enough after its signal date to be a usable signal — 43923 rows scored in the last 30d; win_probability written on average 0.76d after its signal date (worst 3.69d).
+[DQ] PASS  technical_signals.created_at/updated_at are actually populated on rows written today — created_at 328/328, updated_at 328/328 populated on today's rows.
+[DQ] PASS  technical_signals feature columns that stopped being written — No unexplained feature column stopped being written: everything populated through 2026-11-16 in the prior 10 dates is still landing through 2026-12-01 in the last 10.
+[DQ] PASS  large tables carry planner statistics (no stats reset left unrepaired) — all 115 large tables have been analyzed
+[DQ] PASS  [critical] Postgres logical backup was fully readable at write time — Backup 0.7 days old (full archive read at write time).
+[DQ] PASS  Trendlyne per-symbol fetchers cover the universe they claim to, not just a recent sliver — trendlyne_adv_tech_daily 2316/2316 (100.0%) in the last 4d, last write 0.2h ago; trendlyne_price_analysis 2312/2316 (99.8%) in the last 4d, last write 0.9h ago
+[DQ] PASS  Bulk-endpoint fetchers cover the universe a single-call swap claims to, not just today's responders — nse_universe_history 2538/2594 (97.8%) on 2026-12-01; preopen_stock_snapshot 2203/2502 (88.0%) on 2026-12-02; so_option_chain 218/221 (98.6%) on 2026-12-01
+[DQ] PASS  news_sentiment_items — NSE Announcements source — Latest NSE Announcements row 0.0d old
+[DQ] PASS  news_sentiment_items — MoneyControl Earnings source — Latest MoneyControl Earnings row 0.0d old
+[DQ] PASS  news_sentiment_items — MoneyControl Deals source — Latest MoneyControl Deals row 0.0d old
+[DQ] PASS  Endpoint registry does not call polled HTTP snapshots exchange tick feeds — No polled HTTP endpoint is mislabeled as a realtime tick stream.
+[DQ] WARN  Endpoint registry status is labelled as stale discovery evidence, not current health — 54/3450 endpoint registry rows were validated in the last 30d; the remainder are stale discovery evidence (latest validation 12d ago).
+[DQ] PASS  call_attribution (why each published Buy hit or missed) — Latest call_attribution row 0.8d old
+[DQ] PASS  [critical] nse_stocks official NSE equity/ETF master reconciliation — Latest nse_stocks row 4.4d old
+[DQ] PASS  [critical] nse_universe_history (survivorship-free PIT universe) — Latest nse_universe_history row 1.5d old
+[DQ] PASS  [critical] intraday_ohlcv (15m bars, feeds Intraday Edge + todayCapitulation) — Latest intraday_ohlcv row 0.1d old
+[DQ] PASS  so_option_chain (Trendlyne live options chain) — Latest so_option_chain row 1.5d old
+[DQ] PASS  index_option_oi (MC index OI/max-pain) — Latest index_option_oi row 0.8d old
+[DQ] PASS  nt_index_pcr_ts (NiftyTrader PCR/VIX) — Latest nt_index_pcr_ts row 0.9d old
+[DQ] PASS  stock_option_features (per-stock option chain features) — Latest stock_option_features row 1.5d old
+[DQ] PASS  ndtv_fno_basis (NDTV futures basis/roll-spread cross-check) — Latest ndtv_fno_basis row 1.5d old
+[DQ] PASS  fno_rollover (near/next-expiry OI rollover %) — Latest fno_rollover row 2.5d old
+[DQ] PASS  index_max_pain (MC + NiftyTrader index max-pain/PCR) — Latest index_max_pain row 1.5d old
+[DQ] PASS  nt_index_oi_eod (NiftyTrader EOD strike-wise index OI) — Latest nt_index_oi_eod row 1.5d old
+[DQ] PASS  nt_index_change_oi (NiftyTrader index OI buildup/unwinding) — Latest nt_index_change_oi row 1.5d old
+[DQ] PASS  so_stock_oi_summary (Trendlyne per-stock max-pain/MWPL/PCR) — Latest so_stock_oi_summary row 1.5d old
+[DQ] PASS  stock_futures_oi_history (MC per-stock futures OI/buildup/rollover) — Latest stock_futures_oi_history row 1.5d old
+[DQ] PASS  engine_composite_scores (equal-weight raw-engine composite, research) — Latest engine_composite_scores row 3.5d old
+[DQ] PASS  signal_excursions (exit_policy training labels: MFE/MAE/tb_label) — Latest signal_excursions row 0.8d old
+[DQ] PASS  insider_trades (Tickertape insider filings) — Latest insider_trades row 2.5d old
+[DQ] PASS  bulk_block_deals (delivery-trend NSE bulk/block feed) — Latest bulk_block_deals row 1.5d old
+[DQ] PASS  nse_bulk_block_deals (NSE archive bulk/block files) — Latest nse_bulk_block_deals row 1.5d old
+[DQ] PASS  nse_participant_positions (NSE participant-wise OI/volume) — Latest nse_participant_positions row 1.5d old
+[DQ] PASS  nse_fo_ban_list (NSE F&O securities in ban period) — Latest nse_fo_ban_list row 0.5d old
+[DQ] PASS  technical_composite_scores (Trendlyne TA composite refresh) — Latest technical_composite_scores row 0.8d old
+[DQ] PASS  stock_futures_eod_history (exchange F&O bhavcopy futures) — Latest stock_futures_eod_history row 1.5d old
+[DQ] PASS  stock_option_features_history (exchange F&O bhavcopy option features) — Latest stock_option_features_history row 1.5d old
+[DQ] PASS  stock_delivery_volume (MTO delivery %) — Latest stock_delivery_volume row 1.5d old
+[DQ] PASS  mf_stock_holdings (per-stock MF ownership, monthly disclosure) — Latest mf_stock_holdings row 45.5d old
+[DQ] PASS  mf_sector_allocation (MF sector flow) — Latest mf_sector_allocation row 44.5d old
+[DQ] PASS  institutional_deal_signals (MC ranked topInvestor buy/sell) — Latest institutional_deal_signals row 2.5d old
+[DQ] PASS  stockedge_high_delivery_alerts (StockEdge top-5 delivery-spike alerts) — Latest stockedge_high_delivery_alerts row 1.5d old
+[DQ] PASS  trading80_call_alerts (Trading80 vendor buy/sell calls) — Latest trading80_call_alerts row 1.8d old
+[DQ] PASS  marketsmojo_stock_picks (MarketsMojo vendor model-portfolio picks) — Latest marketsmojo_stock_picks row 0.9d old
+[DQ] PASS  nse_corporate_announcements (NSE equity filings) — Latest nse_corporate_announcements row 0.9d old
+[DQ] PASS  stock_block_deal_daily (per-symbol daily block-deal roll-up) — Latest stock_block_deal_daily row 1.5d old
+[DQ] PASS  superstar_investor_activity (InvestSights notable-investor stake changes) — Latest superstar_investor_activity row 1.9d old
+[DQ] PASS  stock_mf_holdings (per-stock MF ownership %, quarterly disclosure) — Latest stock_mf_holdings row 8.5d old
+[DQ] PASS  tl_financial_quality (20-day smart-cadence ET ratios) — Latest tl_financial_quality row 4.4d old
+[DQ] PASS  trendlyne_dvm_scores — Latest trendlyne_dvm_scores row 3.5d old
+[DQ] PASS  proprietary_scores_history (Altman/Ohlson/Graham/DuPont) — Latest proprietary_scores_history row 1.5d old
+[DQ] PASS  working_capital_history (monthly cash-conversion-cycle) — Latest working_capital_history row 18.4d old
+[DQ] PASS  marketsmojo_financials_history (quarterly P&L line items, consolidated+standalone) — Latest marketsmojo_financials_history row 3.5d old
+[DQ] PASS  marketsmojo_fintrend_history (quarterly financial-trend score) — Latest marketsmojo_fintrend_history row 3.5d old
+[DQ] PASS  marketsmojo_shareholding_history (quarterly Promoter/FII/MF/Insurance/DII/NII holding %) — Latest marketsmojo_shareholding_history row 3.5d old
+[DQ] PASS  finstack_cashflow_history (quarterly OCF/CFI/CFF/capex/FCF via FinStack MCP) — Latest finstack_cashflow_history row 2.7d old
+[DQ] PASS  stock_earnings_beats — Latest stock_earnings_beats row 2.7d old
+[DQ] PASS  stock_earnings_dates (feeds days_to_next_results) — Latest stock_earnings_dates row 0.9d old
+[DQ] PASS  eps_surprise_history — Latest eps_surprise_history row 0.9d old
+[DQ] PASS  mc_swot_history (per-stock strengths/weaknesses/opportunities/threats) — Latest mc_swot_history row 2.5d old
+[DQ] PASS  concall_takeaways (AI concall tone/takeaway) — Latest concall_takeaways row 2.5d old
+[DQ] PASS  stock_corporate_action_history (MC per-stock dividends/bonus/splits/rights) — Latest stock_corporate_action_history row 3.4d old
+[DQ] PASS  nse_filed_corporate_actions (InvestSights, sourced from real NSE filings) — Latest nse_filed_corporate_actions row 0.9d old
+[DQ] PASS  earnings_calendar_snapshots (InvestSights forward earnings calendar, one view per day) — Latest earnings_calendar_snapshots row 1.5d old
+[DQ] PASS  investsights_fundamentals_history (TTM + FMP ratios + growth + DCF) — Latest investsights_fundamentals_history row 1.5d old
+[DQ] PASS  investsights_factor_scores (cross-sectional PE/ROE/ROCE/growth screener snapshot) — Latest investsights_factor_scores row 1.5d old
+[DQ] PASS  investsights_announcement_intel (per-stock filings/announcements/concall/rating docs) — Latest investsights_announcement_intel row 0.9d old
+[DQ] PASS  investsights_pe_band_history (rolling PE-band chart) — Latest investsights_pe_band_history row 1.5d old
+[DQ] PASS  mc_earnings_rapid (MC results-calendar rapid categories) — Latest mc_earnings_rapid row (table 0.9d old, but ml-daily-ops succeeded 0.8d ago - the source had nothing new)
+[DQ] PASS  mc_price_shockers (post-results price reaction) — Latest mc_price_shockers row 0.9d old
+[DQ] PASS  mc_sector_earnings (sector-level results aggregation) — Latest mc_sector_earnings row (table 0.9d old, but ml-daily-ops succeeded 0.8d ago - the source had nothing new)
+[DQ] PASS  trendlyne_pe_history (daily PE, feeds value_book_to_price factor) — Latest trendlyne_pe_history row 0.9d old
+[DQ] PASS  trendlyne_pb_history (daily PB, feeds value_book_to_price factor) — Latest trendlyne_pb_history row 0.9d old
+[DQ] PASS  mc_analyst_ratings (MC consensus buy/hold/sell counts) — Latest mc_analyst_ratings row 1.5d old
+[DQ] PASS  mc_earnings_forecast (MC forward estimates) — Latest mc_earnings_forecast row 0.9d old
+[DQ] PASS  immutable estimate and financial observations — Latest fundamental_observations row 0.9d old
+[DQ] PASS  mc_estimates_hits_misses (actual vs analyst-estimate surprise) — Latest mc_estimates_hits_misses row 0.9d old
+[DQ] PASS  mc_stock_vitals (MC per-stock vitals scorecard) — Latest mc_stock_vitals row 0.9d old
+[DQ] PASS  mc_stock_scans (MC technical/fundamental scan membership) — Latest mc_stock_scans row 0.9d old
+[DQ] PASS  mc_seasonality_best_stocks (monthly seasonality patterns) — Latest mc_seasonality_best_stocks row 3.4d old
+[DQ] PASS  trendlyne_adv_tech_daily (Trendlyne MA/oscillator/RSI/MACD bull-bear counts) — Latest trendlyne_adv_tech_daily row 0.5d old
+[DQ] PASS  trendlyne_eps_history — Latest trendlyne_eps_history row 3.3d old
+[DQ] PASS  trendlyne_div_yield_history — Latest trendlyne_div_yield_history row 3.3d old
+[DQ] PASS  trendlyne_analyst_targets (broker target price/rating history) — Latest trendlyne_analyst_targets row 3.2d old
+[DQ] PASS  trendlyne_stock_profile (company description/margins/annual financials) — Latest trendlyne_stock_profile row 3.5d old
+[DQ] PASS  trendlyne_price_analysis (return/alpha vs Nifty+industry, multi-horizon) — Latest trendlyne_price_analysis row 0.5d old
+[DQ] PASS  [critical] macro_asset_prices (VIX/FII-DII/global indices/PCR-GEX/MMI) — Latest macro_asset_prices row 0.5d old
+[DQ] PASS  marketsmojo_index_history (SENSEX/BSE-family/NSE sectoral index daily prices) — Latest marketsmojo_index_history row 2.5d old
+[DQ] PASS  eco_calendar (MC economic calendar) — Latest eco_calendar row 0.9d old
+[DQ] PASS  index_valuation (Nifty/Sensex PE-PB) — Latest index_valuation row 1.5d old
+[DQ] PASS  mc_global_snapshot (global indices/currencies/ADRs/commodities) — Latest mc_global_snapshot row 0.5d old
+[DQ] PASS  sector_global_corr — Latest sector_global_corr row 1.5d old
+[DQ] PASS  sector_rrg_history (InvestSights Relative Rotation Graph) — Latest sector_rrg_history row 1.5d old
+[DQ] PASS  sector_correlation_summary (InvestSights sector x sector matrix) — Latest sector_correlation_summary row 1.5d old
+[DQ] PASS  sector_correlation_pairs (InvestSights pairwise sector correlation) — Latest sector_correlation_pairs row 1.5d old
+[DQ] PASS  sector_correlation_stats (InvestSights per-sector return/vol stats) — Latest sector_correlation_stats row 1.5d old
+[DQ] PASS  historical_fno_sentiment (index-level PCR/GEX) — Latest historical_fno_sentiment row 1.5d old
+[DQ] PASS  sector_fo_sentiment — Latest sector_fo_sentiment row 1.5d old
+[DQ] PASS  nse_ipo_calendar — Latest nse_ipo_calendar row 0.9d old
+[DQ] PASS  [critical] confluence_signals (canonical confluence engine) — Latest confluence_signals row 0.4d old
+[DQ] PASS  unified_signals — Latest unified_signals row 0.5d old
+[DQ] PASS  [critical] screener_appearances (feeds screener_momentum_score) — Latest screener_appearances row 1.5d old
+[DQ] PASS  [critical] screener_master (proxies screener_catalog, same writer/run, no timestamp of its own) — Latest screener_master row 0.8d old
+[DQ] PASS  screener_catalog (direct, not proxied) — Latest screener_catalog row 0.8d old
+[DQ] PASS  stock_event_triggers (screener exit/tenure + news attention) — Latest stock_event_triggers row 1.5d old
+[DQ] PASS  screener_sector_rotation — Latest screener_sector_rotation row 1.5d old
+[DQ] PASS  date-only screener membership (capture time unverified) — Latest screener_membership_snapshot row 1.5d old
+[DQ] PASS  timestamped screener membership run captures — Latest screener_membership_runs row 0.8d old
+[DQ] PASS  intraday_recommendations — Latest intraday_recommendations row 0.5d old
+[DQ] PASS  [critical] live_screener_runs (NiftyTrader filters + todayCapitulation combo) — Latest live_screener_runs row 0.1d old
+[DQ] PASS  marketsmojo_technical_history (MACD/RSI/BB/KST/MA/Dow/OBV/IndiGraph series) — Latest marketsmojo_technical_history row 1.5d old
+[DQ] PASS  trendlyne_stock_metrics_history (PEG/PBV/institutional-holding/growth params, unconsumed) — Latest trendlyne_stock_metrics_history row 1.5d old
+[DQ] PASS  nse_stocks.is_asm/gsm_stage (ASM/GSM surveillance flags) — Latest nse_stocks row 1.5d old
+[DQ] PASS  nse_stocks index membership flags (Nifty50/100/200/Midcap150/Smallcap250) — Latest nse_stocks row 1.5d old
+[DQ] PASS  mc_broker_reco — Latest mc_broker_reco row 0.9d old
+[DQ] PASS  mc_price_forecast (analyst target high/mean/low -- currently unconsumed) — Latest mc_price_forecast row 1.5d old
+[DQ] PASS  mc_chart_patterns — Latest mc_chart_patterns row 0.9d old
+[DQ] PASS  mc_pattern_signals (per-stock bull/bear pattern-signal counts) — Latest mc_pattern_signals row 1.5d old
+[DQ] PASS  market_breadth (advance/decline) — Latest market_breadth row 1.5d old
+[DQ] PASS  mc_advance_decline (MC NSE advance/decline ratio) — Latest mc_advance_decline row 1.5d old
+[DQ] PASS  preopen_snapshot — Latest preopen_snapshot row 0.5d old
+[DQ] PASS  preopen_stock_snapshot (per-stock pre-open IEP/imbalance) — Latest preopen_stock_snapshot row 0.5d old
+[DQ] PASS  nt_fno_dashboard (NiftyTrader F&O dashboard) — Latest nt_fno_dashboard row 1.5d old
+[DQ] PASS  nse_fo_activity_contracts (NSE most-active + OI-spurt contracts) — Latest nse_fo_activity_contracts row 1.5d old
+[DQ] PASS  nse_fo_oi_spurts_underlyings (NSE OI change per F&O underlying) — Latest nse_fo_oi_spurts_underlyings row 1.5d old
+[DQ] PASS  mc_pricefeed_daily (IND_PE/CAGR/consensus/delivery) — Latest mc_pricefeed_daily row 1.5d old
+[DQ] PASS  extra_endpoint_responses — Latest extra_endpoint_responses row 0.9d old
+[DQ] PASS  news_sentiment_items (RSS + Google News + BSE + GNews) — Latest news_sentiment_items row 0.0d old
+[DQ] PASS  news_articles (BSE event classifier input) — Latest news_articles row 0.0d old
+[DQ] PASS  market_sentiment_snapshots — Latest market_sentiment_snapshots row 0.0d old
+[DQ] PASS  historical_fundamentals (dated fundamentals time series) — Latest historical_fundamentals row 3.5d old
+[DQ] PASS  mover_snapshots (ground-truth mover screener captures) — Latest mover_snapshots row 0.5d old
+[DQ] PASS  niftytrader_live_screener_snapshots (per-filter live screener) — Latest niftytrader_live_screener_snapshots row 0.1d old
+[DQ] PASS  [critical] et_cashflow_history (ET Stats cash flow, INR/currency guard) — Latest et_cashflow_history row 4.4d old
+[DQ] PASS  live_screener_ml_scores (live screener ML win-probability) — Latest live_screener_ml_scores row 0.0d old
+[DQ] PASS  intraday_breadth_snapshots (intraday breadth scan) — Latest intraday_breadth_snapshots row 0.1d old
+[DQ] PASS  market_data_contract (executable ontology contracts) — Latest market_data_contract row 0.6d old
+[DQ] PASS  semantic_feature_definition (materialized feature/label contracts) — Latest semantic_feature_definition row 0.6d old
+[DQ] PASS  market_data_watermark (producer completeness watermarks) — Latest market_data_watermark row 0.6d old
+[DQ] PASS  market_issuer (canonical issuer identities) — Latest market_issuer row 2.6d old
+[DQ] PASS  market_instrument (canonical ISIN-first instruments) — Latest market_instrument row 2.6d old
+[DQ] PASS  market_listing (exchange/segment/symbol listings) — Latest market_listing row 2.6d old
+[DQ] PASS  market_identifier (provider-qualified identifier mappings) — Latest market_identifier row 1.6d old
+[DQ] PASS  market_identifier_gap (unresolvable provider identifiers) — Latest market_identifier_gap row 0.6d old
+[DQ] PASS  market_graph_node (bitemporal instance-graph nodes) — Latest market_graph_node row 1.7d old
+[DQ] PASS  market_graph_edge (typed bitemporal assertions) — Latest market_graph_edge row 2.6d old
+[DQ] PASS  market_evidence (source evidence linked to canonical claims) — Latest market_evidence row 0.8d old
+[DQ] PASS  market_claim (status-bearing canonical recommendation claims) — Latest market_claim row 0.8d old
+[DQ] PASS  market_decision_event (append-only decision contracts) — Latest market_decision_event row 0.8d old
+[DQ] PASS  market_decision_evidence (structured support/contradiction/veto) — Latest market_decision_evidence row 0.8d old
+[DQ] PASS  market_decision_outcome (realized decision outcomes by label/horizon) — Latest market_decision_outcome row 0.4d old
+[DQ] PASS  technical_signal_observations (immutable wide-row mutation ledger) — Latest technical_signal_observations row 0.0d old
+[DQ] PASS  unified_recommendations *_score columns write NULL (not 0.0) when an engine never scored a symbol — No engine writes a zero spike on 2026-12-02 (2515 rows)
+[DQ] WARN  Intraday blend component with one value across the universe — 2026-12-02: screener_score is 50 for all 1381 rows -- it cannot rank anything
+[DQ] WARN  How often each engine collapses below ZERO_DISPERSION_MIN_SD and is dropped from the blend — ml deliberately excluded from the blend after the live edge/calibration gate shrunk it toward neutral on 100% of recent ranker dates; the raw ML source remains dispersed (0% collapsed over 10 dates). This is an honest no-trust state, not a dead input. ml 100%, dl 0%, technical 0% of last 10 dates (baseline 2026-08-22: dl 39%, ml 34%, technical 18%)
+[DQ] 230/239 checks passed. 0 critical failure(s).
+dq exit 0
