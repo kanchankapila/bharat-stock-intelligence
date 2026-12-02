@@ -1017,7 +1017,7 @@ async function processMlDailyOps(job: Job): Promise<{ success: boolean; skipped?
 
   // Earnings beat features (reads stock_earnings_beats, refreshed weekly by earnings_surprise_fetcher).
   // Writes eps_beat_last_q / eps_beat_streak_4q / eps_miss_streak_4q → technical_signals.
-  await runPython('earnings_beat_features.py', [], 60_000)
+  await runPython('earnings_beat_features.py', [], 5 * 60_000)
     .catch(e => T.fail('earnings_beat_features', e));
 
   // Sector-global benchmark correlation (requires macro_asset_prices from global_macro_fetcher).
@@ -1179,7 +1179,7 @@ async function processMlDailyOps(job: Job): Promise<{ success: boolean; skipped?
   ]);
 
   // BSE event classifier: news_articles → event_signal_score in technical_signals.
-  await runPython('bse_event_classifier.py', [], 60_000)
+  await runPython('bse_event_classifier.py', [], 5 * 60_000)
     .catch(e => T.fail('bse_event_classifier', e));
 
   // Backfill technical features (RSI/MACD/ADX from stock_ohlcv) for any outcome that

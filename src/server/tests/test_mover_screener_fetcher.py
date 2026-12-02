@@ -294,6 +294,15 @@ class TestLiveSources:
         assert rows[0][4] == pytest.approx(1773.51)
         assert "Result Date" in rows[0][5]
 
+    @pytest.mark.parametrize("no_map", [None, {}])
+    def test_fetch_mc_shockers_writes_no_mc_codes_when_the_map_is_unavailable(self, no_map):
+        """AF-20261130-04: a failed lookup used to write MC codes into the symbol column."""
+        sess = _FakeSession({"price-shockers": {"success": 1, "data": {
+            "header": [{"name": "scID"}, {"name": "Chg%"}],
+            "list": [["BEL", "1.00"]],
+        }}})
+        assert msf.fetch_mc_shockers(sess, symbol_map=no_map) == []
+
     def test_fetch_mojo_sid_rows_mapped_deduped(self, monkeypatch):
         monkeypatch.setattr(msf, "_mojo_sid_map",
                             lambda: {"632923": "FACT", "914349": "HINDCOPPER"})

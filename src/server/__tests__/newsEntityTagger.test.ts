@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { companyAliases, buildAliasIndex, extractSymbolsByName } from '../newsEntityTagger';
+import { companyAliases, buildAliasIndex, extractSymbolsByName, NEWS_ALIAS_OVERRIDES } from '../newsEntityTagger';
 
 describe('companyAliases', () => {
   it('strips legal suffixes', () => {
@@ -73,5 +73,96 @@ describe('sibling companies whose names differ only in brackets (AF-20261105-05)
 
   it('still drops a bracket that does not distinguish a sibling', () => {
     expect(extractSymbolsByName('Alphageo wins contract', idx)).toEqual(['ALPHAGEO']);
+  });
+});
+
+describe('a name inside a longer name is not a second company (AF-20261130-04)', () => {
+  const idx = buildAliasIndex([
+    { symbol: 'LT', name: 'Larsen & Toubro Limited' },
+    { symbol: 'LTF', name: 'L&T Finance Limited' },
+    { symbol: 'SBIN', name: 'State Bank of India' },
+    { symbol: 'SBILIFE', name: 'SBI Life Insurance Company Limited' },
+    { symbol: 'SBICARD', name: 'SBI Cards and Payment Services Limited' },
+    { symbol: 'SBIFUNDS', name: 'SBI Funds Management Limited' },
+    { symbol: 'BANKINDIA', name: 'Bank of India' },
+    { symbol: 'UNIONBANK', name: 'Union Bank of India' },
+  ], NEWS_ALIAS_OVERRIDES);
+
+  it.each([
+    ['L&T Finance quarterly profit rises', ['LTF']],
+    ['SBI Life premium income grows', ['SBILIFE']],
+    ['SBI Card adds a million users', ['SBICARD']],
+    ['SBI Mutual Fund buys a stake', ['SBIFUNDS']],
+    ['Union Bank of India raises capital', ['UNIONBANK']],
+    ['State Bank of India raises capital', ['SBIN']],
+  ])('%s', (text, expected) => {
+    expect(extractSymbolsByName(text, idx)).toEqual(expected);
+  });
+
+  it('still tags both when each is named on its own', () => {
+    expect(extractSymbolsByName('L&T Finance lends to L&T', idx).sort()).toEqual(['LT', 'LTF']);
+    expect(extractSymbolsByName('SBI and Bank of India cut rates', idx).sort()).toEqual(['BANKINDIA', 'SBIN']);
+  });
+
+  it('keeps two symbols that share one name', () => {
+    const twin = buildAliasIndex(
+      [{ symbol: 'A', name: 'Acme Motors Ltd' }, { symbol: 'B', name: 'Zed Ltd' }], { B: ['Acme Motors'] });
+    expect(extractSymbolsByName('Acme Motors sales', twin).sort()).toEqual(['A', 'B']);
+  });
+});
+
+describe('company names that are ordinary words (AF-20261130-04)', () => {
+  const idx = buildAliasIndex([
+    { symbol: 'TAKE', name: 'TAKE Limited' },
+    { symbol: 'URBANCO', name: 'Urban Company Limited' },
+    { symbol: 'DELTACORP', name: 'Delta Corp Limited' },
+  ], NEWS_ALIAS_OVERRIDES);
+
+  it('does not tag prose that merely uses the word', () => {
+    expect(extractSymbolsByName('Take a look at urban demand in the Mahanadi delta', idx)).toEqual([]);
+  });
+
+  it('still tags the full company name', () => {
+    expect(extractSymbolsByName('Urban Company and Delta Corp rallied', idx).sort()).toEqual(['DELTACORP', 'URBANCO']);
+  });
+});
+
+describe('the tag cap keeps the companies named first, not the longest names (AF-20261130-04)', () => {
+  const idx = buildAliasIndex([
+    { symbol: 'TCS', name: 'Tata Consultancy Services Limited' },
+    { symbol: 'INFY', name: 'Infosys Limited' },
+    { symbol: 'LONG1', name: 'Hindustan Aeronautics Limited' },
+    { symbol: 'LONG2', name: 'Samvardhana Motherson Limited' },
+    { symbol: 'LONG3', name: 'Adani Green Energy Limited' },
+    { symbol: 'LONG4', name: 'Bharat Electronics Limited' },
+    { symbol: 'LONG5', name: 'Lalithaa Jewellery Limited' },
+  ]);
+
+  it('orders by where each company first appears', () => {
+    const text = 'Infosys results today. Also: Hindustan Aeronautics, Samvardhana Motherson, '
+      + 'Adani Green Energy, Bharat Electronics and Lalithaa Jewellery';
+    expect(extractSymbolsByName(text, idx, 3)).toEqual(['INFY', 'LONG1', 'LONG2']);
+  });
+});
+
+describe('a group name alone is not the group bank (AF-20261130-04)', () => {
+  const idx = buildAliasIndex([
+    { symbol: 'ICICIBANK', name: 'ICICI Bank Limited' },
+    { symbol: 'ICICIGI', name: 'ICICI Lombard General Insurance Company Limited' },
+    { symbol: 'ICICILIFE', name: 'ICICI Life Insurance Limited' },
+    { symbol: 'ICICIAMC', name: 'ICICI Prudential Asset Management Company Limited' },
+    { symbol: 'KOTAKBANK', name: 'Kotak Mahindra Bank Limited' },
+  ], NEWS_ALIAS_OVERRIDES);
+
+  it.each([
+    ['ICICI Securities is bullish on the stock', []],
+    ['Open an account on Kotak Neo today', []],
+    ['ICICI Lombard premium rises', ['ICICIGI']],
+    ['ICICI Prudential Life margins improve', ['ICICILIFE']],
+    ['ICICI Prudential Mutual Fund launches a scheme', ['ICICIAMC']],
+    ['ICICI Bank and Kotak Bank raise rates', ['ICICIBANK', 'KOTAKBANK']],
+    ['Kotak Mahindra Bank posts results', ['KOTAKBANK']],
+  ])('%s', (text, expected) => {
+    expect(extractSymbolsByName(text, idx)).toEqual(expected);
   });
 });

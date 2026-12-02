@@ -542,8 +542,8 @@ def _mc_symbol_map() -> dict | None:
 
     The earnings-shockers endpoint identifies stocks by MoneyControl's internal
     codes ("SSM05"), not NSE symbols; without this crosswalk rows are unusable
-    downstream. Returns None when the lookup fails so callers fall back to
-    legacy behavior instead of dying.
+    downstream. Returns None when the lookup fails; scID-keyed rows are then
+    dropped, never written under the MC code.
     """
     try:
         from db_compat import query_all
@@ -583,7 +583,7 @@ def fetch_mc_shockers(session, symbol_map: dict | None = None) -> list:
                     # scID IS the identity here -- surface it under the canonical key
                     # so the SYMBOL_KEYS lookup and mcsymbol mapping see it.
                     if d.get("scID") is not None and not d.get("symbol"):
-                        d["symbol"] = d.pop("scID")
+                        d["symbol"] = d["scID"]
                     rows.append(d)
         else:
             rows = _rows_from_response(resp, "mc_price_shockers")
@@ -597,10 +597,10 @@ def fetch_mc_shockers(session, symbol_map: dict | None = None) -> list:
         if not sym:
             continue
         sym = str(sym).strip()
-        if symbol_map:
-            mapped = symbol_map.get(sym.upper())
+        if symbol_map or row.get("scID") is not None:
+            mapped = (symbol_map or {}).get(sym.upper())
             if not mapped:
-                continue          # unknown MC code: never persist as-is
+                continue          # unknown MC code or no map: never persist as-is
             sym = mapped
         rank += 1
         pct = _to_float(_ci_get(row, "percentChange", "Chg%", "change_percent"))

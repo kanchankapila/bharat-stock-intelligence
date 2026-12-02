@@ -33,19 +33,21 @@ export const EarningsPlaybook: React.FC<Props> = ({ onSelectStock: _onSelectStoc
 
     const epsBySymbol = new Map<string, { actual: string; estimate: string; actualVal: number; estimateVal: number }>();
     estimates.forEach((e: any) => {
-      if (e?.metric && /eps/i.test(e.metric) && e.symbol && !epsBySymbol.has(e.symbol)) {
-        epsBySymbol.set(e.symbol, { actual: e.actual, estimate: e.estimate, actualVal: e.actualVal, estimateVal: e.estimateVal });
+      const code = e?.scId || e?.symbol; // a server not yet restarted sends the MC code as symbol
+      if (e?.metric && /eps/i.test(e.metric) && code && !epsBySymbol.has(code)) {
+        epsBySymbol.set(code, { actual: e.actual, estimate: e.estimate, actualVal: e.actualVal, estimateVal: e.estimateVal });
       }
     });
 
     return calendar
-      .filter((c: any) => c.symbol)
+      .map((c: any) => ({ ...c, scId: c.scId || c.symbol }))
+      .filter((c: any) => c.scId)
       .map((c: any) => {
-        const eps = epsBySymbol.get(c.symbol);
+        const eps = epsBySymbol.get(c.scId);
         const surprisePct = eps && eps.estimateVal ? ((eps.actualVal - eps.estimateVal) / Math.abs(eps.estimateVal)) * 100 : null;
         return {
-          scId: c.symbol,
-          companyName: c.companyName || c.name || c.symbol,
+          scId: c.scId,
+          companyName: c.companyName || c.name || c.scId,
           resultDate: c.resultDate || c.date || '—',
           epsActual: eps?.actual ?? null,
           epsEstimate: eps?.estimate ?? null,

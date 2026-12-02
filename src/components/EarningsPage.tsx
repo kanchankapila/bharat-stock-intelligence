@@ -50,9 +50,9 @@ export const EarningsPage: React.FC<EarningsPageProps> = ({ onSelectStock }) => 
     estimate: parseFloat(item.estimate || item.estimateGrowth || 0),
   }));
 
-  const shockerData = priceShockerList.slice(0, 10).map((item: any) => ({
+  const shockerData = priceShockerList.filter((item: any) => item.gainSinceResult != null).slice(0, 10).map((item: any) => ({
     name: item.companyShortName || item.symbol || (item.companyName || '').slice(0, 8),
-    chg: parseFloat(item.pChange || item.change || 0),
+    chg: item.gainSinceResult as number,
   })).sort((a, b) => Math.abs(b.chg) - Math.abs(a.chg));
 
   return (
@@ -144,7 +144,7 @@ export const EarningsPage: React.FC<EarningsPageProps> = ({ onSelectStock }) => 
                       animate={{ opacity: 1 }}
                       transition={{ delay: i * 0.02 }}
                       className="border-b border-slate-800/20 hover:bg-slate-700/20 cursor-pointer"
-                      onClick={() => onSelectStock?.(item.symbol || item.scId)}
+                      onClick={() => item.symbol && onSelectStock?.(item.symbol)}
                     >
                       <td className="py-2.5 px-3">
                         <div className="text-xs font-bold text-slate-100">{item.companyName || item.name}</div>
@@ -186,7 +186,7 @@ export const EarningsPage: React.FC<EarningsPageProps> = ({ onSelectStock }) => 
             <div
               key={i}
               className="v1-card p-3 cursor-pointer hover:border-emerald-500/40 transition-colors"
-              onClick={() => onSelectStock?.(item.symbol)}
+              onClick={() => item.symbol && onSelectStock?.(item.symbol)}
             >
               <div className="flex items-start justify-between gap-2">
                 <div>
@@ -237,7 +237,7 @@ export const EarningsPage: React.FC<EarningsPageProps> = ({ onSelectStock }) => 
                 const beat = hasBoth ? actualNum >= estimateNum : null;
                 return (
                   <div key={i} className="flex items-center justify-between px-3 py-2 border-b border-slate-800/20 hover:bg-slate-700/20 cursor-pointer"
-                       onClick={() => onSelectStock?.(item.symbol)}>
+                       onClick={() => item.symbol && onSelectStock?.(item.symbol)}>
                     <div>
                       <div className="text-xs font-bold text-slate-100">{item.companyName || item.symbol}</div>
                       <div className="text-xs text-slate-400">{item.metric || 'Net Profit'}</div>
@@ -256,17 +256,17 @@ export const EarningsPage: React.FC<EarningsPageProps> = ({ onSelectStock }) => 
         </div>
       )}
 
-      {activeTab === 'shockers' && shockerData.length > 0 && (
+      {activeTab === 'shockers' && priceShockerList.length > 0 && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div className="v1-card p-4">
-            <div className="text-sm font-semibold text-slate-300 mb-3">Price Impact After Results (%)</div>
+          {shockerData.length > 0 && <div className="v1-card p-4">
+            <div className="text-sm font-semibold text-slate-300 mb-3">Price Change Since Results (%)</div>
             <ResponsiveContainer width="100%" height={300}>
               <BarChart data={shockerData} layout="vertical" margin={{ left: 60, right: 20 }}>
                 <XAxis type="number" tick={{ fontSize: 10, fill: '#94a3b8' }} />
                 <YAxis type="category" dataKey="name" tick={{ fontSize: 10, fill: '#94a3b8' }} width={60} />
                 <Tooltip
                   contentStyle={{ background: '#1e293b', border: '1px solid #334155' }}
-                  formatter={(v: any) => [`${v.toFixed(2)}%`, 'Price Change']}
+                  formatter={(v: any) => [`${v.toFixed(2)}%`, 'Since results']}
                 />
                 <ReferenceLine x={0} stroke="#475569" />
                 <Bar dataKey="chg" radius={[0, 3, 3, 0]}>
@@ -276,7 +276,7 @@ export const EarningsPage: React.FC<EarningsPageProps> = ({ onSelectStock }) => 
                 </Bar>
               </BarChart>
             </ResponsiveContainer>
-          </div>
+          </div>}
           <div className="v1-card overflow-hidden">
             <div className="px-3 py-2 bg-slate-900/60 border-b border-slate-800/30">
               <span className="text-xs font-bold text-slate-300">Price Shockers List</span>
@@ -286,7 +286,7 @@ export const EarningsPage: React.FC<EarningsPageProps> = ({ onSelectStock }) => 
                 const chg = parseFloat(item.pChange || item.change || 0);
                 return (
                   <div key={i} className="flex items-center justify-between px-3 py-2.5 border-b border-slate-800/20 hover:bg-slate-700/20 cursor-pointer"
-                       onClick={() => onSelectStock?.(item.symbol)}>
+                       onClick={() => item.symbol && onSelectStock?.(item.symbol)}>
                     <div>
                       <div className="text-xs font-bold text-slate-100">{item.companyName || item.symbol}</div>
                       <div className="text-xs text-slate-400">₹{item.price || item.lastPrice}</div>

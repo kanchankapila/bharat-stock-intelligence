@@ -261,3 +261,26 @@ def test_vendor_failure_none_writes_the_degraded_read_line_to_stderr(monkeypatch
     monkeypatch.setattr(mef, "_backfill_days_to_results", lambda con, *a, **k: None)
     mef.fetch_earnings_dates(object())
     assert "no data returned" in capsys.readouterr().err
+
+
+def test_price_shockers_keep_the_latest_result_date_per_code(monkeypatch):
+    """AF-20261130-04: the feed lists a code once per result date; the table is keyed on the code,
+    so the last row listed won, and for 16 codes that was an older quarter."""
+    row = lambda date, gain: ["PNG", "N", "PN Gadgil", date, "600.00", "1.00", gain, "", ""]
+    monkeypatch.setattr(mef, "_get", lambda url: {"list": [row("30/07/26", "5.00"), row("04/05/26", "40.00")]})
+    monkeypatch.setattr(mef, "_backfill_shockers", lambda con: None)
+    written = []
+
+    class Cur:
+        def executemany(self, sql, rows):
+            written.extend(rows)
+
+    class Con:
+        def cursor(self):
+            return Cur()
+
+        def commit(self):
+            pass
+
+    mef.fetch_price_shockers(Con())
+    assert [(r[0], r[2], r[3]) for r in written] == [("PNG", "2026-07-30", 5.0)]

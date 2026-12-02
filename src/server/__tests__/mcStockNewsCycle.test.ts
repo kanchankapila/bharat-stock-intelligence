@@ -1,18 +1,20 @@
 import { vi, describe, test, expect, beforeEach } from 'vitest';
 
+const written: unknown[][] = [];
 const universeRows = [{ symbol: 'RELIANCE' }, { symbol: 'TCS' }, { symbol: 'BADSYMBOL' }];
 
 vi.mock('../dbAsync', () => ({
   dbGet: vi.fn(),
   dbAll: vi.fn(async () => universeRows),
   dbRun: vi.fn(),
-  dbTransaction: vi.fn(async (fn: any) => fn({ run: vi.fn() })),
+  dbTransaction: vi.fn(async (fn: any) => fn({ run: vi.fn(async (_sql: string, p: unknown[] = []) => { written.push(p); }) })),
 }));
 
 vi.mock('../stockMapping', () => ({
   resolveMoneycontrolSymbol: vi.fn(async (symbol: string) => {
     if (symbol === 'RELIANCE') return 'RI';
     if (symbol === 'TCS') return 'TCS';
+    if (symbol === 'TAKE') return 'TS09';
     return null; // BADSYMBOL has no MC mapping
   }),
 }));
@@ -31,6 +33,17 @@ vi.mock('../mcApiService', () => ({
           display_date: 'Jul 31, 2026',
           post_type: 'news',
           post_image: '',
+        }],
+        additional_links: [],
+      };
+    }
+    if (scId === 'TS09') {
+      return {
+        scId, status: 'ok', count: 1,
+        news: [{
+          heading: 'Take a look at the wedding of the week', summary: 'Photos.',
+          posturl: 'https://www.moneycontrol.com/entertainment/x.html', creation_date_epoch: '1785472647',
+          update_date_epoch: '1785472798', display_date: 'Jul 31, 2026', post_type: 'news', post_image: '',
         }],
         additional_links: [],
       };
@@ -76,5 +89,22 @@ describe('runMcStockNewsCycle', () => {
     const result = await runMcStockNewsCycle(10);
     expect(result.companies).toBe(1);
     expect(result.inserted).toBe(0);
+  });
+
+  test('a ticker that is an ordinary word does not make an unrelated story relevant (AF-20261130-04)', async () => {
+    universeRows.length = 0;
+    universeRows.push({ symbol: 'TAKE' });
+    written.length = 0;
+    await runMcStockNewsCycle(10);
+    const flat = written.flat().map(String);
+    expect(flat.some(v => v.includes('wedding'))).toBe(true);
+    expect(flat).not.toContain('["TAKE"]');
+  });
+
+  test('the company-name index is loaded without a row cap', async () => {
+    const { dbAll } = await import('../dbAsync');
+    const nameQueries = vi.mocked(dbAll).mock.calls.map(c => c[0]).filter(q => q.includes('name IS NOT NULL'));
+    expect(nameQueries.length).toBeGreaterThan(0);
+    expect(nameQueries.filter(q => /\bLIMIT\b/i.test(q))).toEqual([]);
   });
 });

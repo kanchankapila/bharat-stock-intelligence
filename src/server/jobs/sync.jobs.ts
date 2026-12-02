@@ -310,6 +310,9 @@ async function processNSESync(_job: Job): Promise<{ success: boolean; stockCount
       console.log(`[QUEUE] stock-mapping sync completed (updated ${mapResult.updatedCount}, `
         + `skipped ${mapResult.skippedCount}, failed ${mapResult.failedCount})`);
     });
+    // Newly admitted listings have no MoneyControl code. After the stock-list sync, which writes
+    // NULL over a code the static list leaves empty; only price-feed-confirmed codes are written.
+    await T.run('mc-code-backfill', () => runPython('../../scripts/sync_mc_scid_map.py', ['--nse-only'], 180_000));
     // Reconcile every canonical/static source ticker against NSE's current equity master and
     // symbol-change archive only after both the NSE master and provider-ID sync have settled.
     // This is report-only: provider IDs are never inferred from a new NSE ticker.

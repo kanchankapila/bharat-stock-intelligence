@@ -27,8 +27,7 @@ import path from 'path';
 import { fetchGlobalMarketData } from './globalMarketService';
 import { runPython } from './pythonRunner';
 import {
-  buildAliasIndex, extractSymbolsByName, companyAliases, NEWS_ALIAS_OVERRIDES, type AliasEntry,
-} from './newsEntityTagger';
+  buildAliasIndex, extractSymbolsByName, companyAliases, NEWS_ALIAS_OVERRIDES, type AliasEntry, isOrdinaryWord } from './newsEntityTagger';
 import { resolveMoneycontrolSymbol, getStockMapping } from './stockMapping';
 import { fetchMcStockNews, fetchMcEarningsNews, fetchMcDealsNews } from './mcApiService';
 
@@ -298,7 +297,7 @@ async function ensureNSESymbols(): Promise<void> {
   if (_aliasIndex) return;
   try {
     const rows = await dbAll(
-      'SELECT symbol, name FROM nse_stocks WHERE status = ? AND name IS NOT NULL LIMIT 2500',
+      'SELECT symbol, name FROM nse_stocks WHERE status = ? AND name IS NOT NULL',
       ['ACTIVE'],
     ) as { symbol: string; name: string }[];
     _aliasIndex = buildAliasIndex(rows, NEWS_ALIAS_OVERRIDES);
@@ -347,7 +346,9 @@ function processNewsItem(
     // the company alias or the symbol directly.
     const isOfficialFiling = srcName.includes('BSE') || srcName.includes('NSE');
     const symbolRegex = new RegExp(`\\b${forceSymbol}\\b`, 'i');
-    const isRelevant = isOfficialFiling || extracted.includes(forceSymbol) || symbolRegex.test(text);
+    // A ticker that is an ordinary word (TAKE) says nothing about relevance.
+    const isRelevant = isOfficialFiling || extracted.includes(forceSymbol)
+      || (!isOrdinaryWord(forceSymbol) && symbolRegex.test(text));
     if (isRelevant) {
       symbols = Array.from(new Set([forceSymbol, ...extracted])).slice(0, 5);
     }

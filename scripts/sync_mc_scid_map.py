@@ -174,22 +174,44 @@ def phase_scid_map(con, limit=None) -> None:
           f"(no autosuggestion entry with sc_id == feed scid)")
 
 
+PRICEFEED_URL = "https://priceapi.moneycontrol.com/pricefeed/nse/equitycash/{code}"
+
+
+def _code_matches(code: str, symbol: str, isin: str) -> bool:
+    """MoneyControl's own price feed must name the same NSE symbol and ISIN for this code."""
+    try:
+        r = requests.get(PRICEFEED_URL.format(code=urllib.parse.quote(code)), headers=HEADERS, timeout=10)
+        data = r.json().get("data") or {}
+    except Exception as e:
+        print(f"  [http] pricefeed {code!r}: {e}", file=sys.stderr)
+        return False
+    return bool(isin) and data.get("NSEID") == symbol and data.get("isinid") == isin
+
+
 def phase_nse_stocks(con) -> None:
-    """Backfill nse_stocks.mcsymbol rows that are NULL (un-stalls the pricefeed fetcher)."""
+    """Give ACTIVE stocks without a code one that MoneyControl itself confirms.
+
+    Newly admitted listings arrive with no mcsymbol. A code is written only when the price feed
+    names the same symbol and ISIN and no other active stock carries it (never guess)."""
     rows = con.execute(
-        "SELECT symbol FROM nse_stocks WHERE mcsymbol IS NULL").fetchall()
-    print(f"[nse_stocks] {len(rows)} rows with NULL mcsymbol")
+        "SELECT symbol, isin FROM nse_stocks "
+        "WHERE status = 'ACTIVE' AND (mcsymbol IS NULL OR TRIM(mcsymbol) = '')").fetchall()
+    used = {str(r["mcsymbol"]).strip() for r in con.execute(
+        "SELECT mcsymbol FROM nse_stocks WHERE status = 'ACTIVE' AND TRIM(mcsymbol) <> ''").fetchall()}
+    print(f"[nse_stocks] {len(rows)} active rows without mcsymbol")
     cur = con.cursor()
     fixed = 0
     for r in rows:
-        symbol = r["symbol"] if isinstance(r, dict) else r[0]
+        symbol, isin = r["symbol"], r["isin"]
         scid = _resolve_symbol_to_scid(symbol)
-        if scid:
-            cur.execute("UPDATE nse_stocks SET mcsymbol = ? WHERE symbol = ? "
-                        "AND mcsymbol IS NULL", (scid, symbol))
-            con.commit()
-            fixed += 1
-            print(f"[nse_stocks] {symbol} -> {scid}")
+        if not scid or scid in used or not _code_matches(scid, symbol, isin):
+            continue
+        cur.execute("UPDATE nse_stocks SET mcsymbol = ? WHERE symbol = ? "
+                    "AND (mcsymbol IS NULL OR TRIM(mcsymbol) = '')", (scid, symbol))
+        con.commit()
+        used.add(scid)
+        fixed += 1
+        print(f"[nse_stocks] {symbol} -> {scid}")
     print(f"[nse_stocks] backfilled {fixed}/{len(rows)}")
 
 
@@ -219,6 +241,8 @@ def main():
                     help="Cap the number of scid lookups this run")
     ap.add_argument("--skip-nse", action="store_true",
                     help="Skip the nse_stocks NULL-mcsymbol phase")
+    ap.add_argument("--nse-only", action="store_true",
+                    help="Only fill missing nse_stocks.mcsymbol (the weekly nse-sync step)")
     ap.add_argument("--report-only", action="store_true",
                     help="Print coverage and exit")
     args = ap.parse_args()
@@ -227,6 +251,10 @@ def main():
     ensure_schema(con)
     if args.report_only:
         report(con)
+        return
+    if args.nse_only:
+        phase_nse_stocks(con)
+        con.close()
         return
     phase_scid_map(con, args.limit)
     if not args.skip_nse:

@@ -12648,3 +12648,21 @@ Not touched: 147 `feature_store` rows dated 11-08 and derived rows 11-09..11-27.
 ## 2026-11-30 - Weekend plan 5/5, market-hours checks (Claude)
 
 Closed AF-20261127-06, AF-20261120-02 and AF-20261119-24 on live reads (11:22-11:32 IST). F&O live canaries 3 passed; schema drift clean. Added a blank-cell row to `trendlyneScreenerStockIdGuard.test.ts` (it could not catch the bug before). Test DB preflight lists a leftover `pytest_ff1621087dd1` schema in `bharat_pgtest`; not cleared. Not committed.
+
+## 2026-11-30 (Claude) — news and price-shockers stock mapping (AF-20261130-04)
+
+- MoneyControl codes were served as `symbol` on the earnings screens (25 of 3,001 feed codes are another company's NSE
+  symbol); the news tagger matched short names inside longer ones; `mc_price_shockers` could keep an older result date.
+  Fixed in the tree with tests; not committed, `bharat-server` not restarted.
+- LODHA news tags on unrelated stories were rows written before AF-20261123-01 went live (restart 11-24 11:19 IST).
+- An "unnamed tag" rate measured on stored summaries overstates errors: summaries are cut at 1,000 characters, tagging
+  reads the full text (Tradebrains median ~6,600).
+- Gates: `tsc` clean; full vitest 2,587 passed, 1 failed (stale console count in `logger.ts`, fixed and re-run);
+  full pytest NOT completed (host memory guard); 80 passed / 16 skipped in the 8 files referencing the changed fetchers.
+
+### Second pass (user: "fix all identified faults")
+
+- Weekly nse-sync now fills missing MoneyControl codes (price-feed confirmed); 13 written. 47 LODHA tags cleared in both news tables.
+- No bare `ICICI`/`Kotak` alias; tags are capped in order of appearance.
+- Left alone: 82 of the 84 absent listings are under the 60-session rule. Awaiting the user: restart, `GEMINI_API_KEY`, and two news repairs (clear 395 wrong tags in `news_articles`; restore 635 supported tags in `news_sentiment_items`).
+- Gates passed 2026-12-01 00:47 (this replaces "full pytest NOT completed" above): vitest 2,600 passed / 46 skipped, pytest 4,507 passed / 282 skipped, `tsc` clean. Still uncommitted, server not restarted.

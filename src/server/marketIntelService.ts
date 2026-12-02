@@ -1,4 +1,5 @@
 import { mcFetchJson } from './mcApiService';
+import { dbAll } from './dbAsync';
 import { getNiftyTraderHeaders } from './niftytraderService';
 import { parseNtOptionChainResponse } from './contracts/marketFeeds';
 
@@ -183,7 +184,31 @@ function todayISO() {
   return new Date().toISOString().split('T')[0];
 }
 
-function parseRapidRow(row: any) {
+// AF-20261130-04: MoneyControl's code is not the NSE symbol, and some codes spell another company's
+// (BEL is BLS E-Services). Same rule as mc_symbol_map.py's MC_TO_SYMBOL_SQL; unmapped = no symbol.
+type McMap = Map<string, string>;
+
+async function loadMcToSymbol(): Promise<McMap> {
+  const rows = await dbAll<{ mcsymbol: string; symbol: string }>(
+    `SELECT TRIM(mcsymbol) AS mcsymbol, MIN(TRIM(symbol)) AS symbol FROM nse_stocks
+     WHERE TRIM(mcsymbol) <> '' AND TRIM(symbol) <> '' AND status = 'ACTIVE'
+     GROUP BY TRIM(mcsymbol) HAVING COUNT(DISTINCT TRIM(symbol)) = 1`,
+  ).catch((e: unknown) => {
+    console.error('[earnings] MoneyControl symbol map unavailable:', e);
+    return [];
+  });
+  return new Map(rows.map(r => [r.mcsymbol, r.symbol] as [string, string]));
+}
+
+const nseSymbol = (map: McMap, scId: unknown): string | null => map.get(String(scId ?? '').trim()) ?? null;
+
+/** "1,773.51" -> 1773.51; undefined (never null or 0) when there is no number. */
+function mcNumber(v: unknown): number | undefined {
+  const n = parseFloat(String(v ?? '').replace(/,/g, ''));
+  return Number.isFinite(n) ? n : undefined;
+}
+
+function parseRapidRow(row: any, map: McMap) {
   if (!Array.isArray(row) || row.length < 7) return null;
   const [date, stockName, seoString, ltp, changeP, quarterData, scId, exchange, financialType] = row;
   
@@ -213,7 +238,7 @@ function parseRapidRow(row: any) {
     companyName: stockName,
     companyShortName: stockName,
     name: stockName,
-    symbol: scId,
+    symbol: nseSymbol(map, scId),
     scId: scId,
     revenue,
     netProfit,
@@ -223,8 +248,8 @@ function parseRapidRow(row: any) {
     netProfitGrowth: profitGrowth,
     resultStatus,
     date,
-    ltp: parseFloat(ltp) || 0,
-    change: parseFloat(changeP) || 0,
+    ltp: mcNumber(ltp) ?? 0,
+    change: mcNumber(changeP) ?? 0,
     actual: profitGrowth,
     actualGrowth: profitGrowth,
     estimate: 0,
@@ -232,23 +257,27 @@ function parseRapidRow(row: any) {
   };
 }
 
-function parsePriceShockerRow(row: any) {
+function parsePriceShockerRow(row: any, map: McMap) {
   if (!Array.isArray(row) || row.length < 6) return null;
   const [scId, exchange, name, resultDate, ltp, chgPercent, gainLossSinceResult, stockAnalysis, stockUrl] = row;
-  const chg = parseFloat(chgPercent) || 0;
+  const chg = mcNumber(chgPercent) ?? 0;
   return {
-    symbol: scId,
+    symbol: nseSymbol(map, scId),
+    scId,
     companyName: name,
     companyShortName: name,
     price: ltp,
     lastPrice: ltp,
     pChange: chg,
     change: chg,
+    changePercent: mcNumber(chgPercent),
+    currentPrice: mcNumber(ltp),
+    gainSinceResult: mcNumber(gainLossSinceResult),
     resultDate
   };
 }
 
-function parseActualEstimateRow(row: any) {
+function parseActualEstimateRow(row: any, map: McMap) {
   if (!Array.isArray(row) || row.length < 10) return [];
   const [scId, stockName, stockUrl, currentPrice, perChange, mtgdate, currMktcap, expectations, expectationsPer, quarterData] = row;
   
@@ -259,7 +288,8 @@ function parseActualEstimateRow(row: any) {
       const actual = parseFloat(actualVal?.replace(/,/g, '')) || 0;
       const estimate = parseFloat(estimateVal?.replace(/,/g, '')) || 0;
       results.push({
-        symbol: scId,
+        symbol: nseSymbol(map, scId),
+        scId,
         companyName: stockName,
         companyShortName: stockName,
         metric,
@@ -282,12 +312,13 @@ export async function fetchEarningsCalendar(date?: string) {
   const d = date || todayISO();
   // The raw result-calendar endpoint only returns counts of earnings per day.
   // Instead, fetch get-earnings-data for the date and map it to a company calendar.
-  const earningsData = await fetchEarningsData(d);
+  const [earningsData, map] = await Promise.all([fetchEarningsData(d), loadMcToSymbol()]);
   const calendarItems = Array.isArray(earningsData?.data?.list)
     ? earningsData.data.list.map((item: any) => ({
         companyName: item.stockName || item.stockShortName || '',
         name: item.stockShortName || item.stockName || '',
-        symbol: item.scId || '',
+        symbol: nseSymbol(map, item.scId),
+        scId: item.scId || '',
         resultDate: item.date || '',
         date: item.date || '',
         boardMeetingPurpose: item.resultType || 'Quarterly Results'
@@ -327,7 +358,7 @@ export async function fetchEarningsActualEstimate(limit = 6) {
 }
 
 export async function fetchEarningsAll(date?: string) {
-  const [dashboard, calendarRes, earningsData, rapidLR, rapidBP, priceShockers, actualEstimate] = await Promise.all([
+  const [dashboard, calendarRes, earningsData, rapidLR, rapidBP, priceShockers, actualEstimate, map] = await Promise.all([
     fetchEarningsDashboard(),
     fetchEarningsCalendar(date),
     fetchEarningsData(date),
@@ -335,6 +366,7 @@ export async function fetchEarningsAll(date?: string) {
     fetchEarningsRapidResults('BP'),
     fetchEarningsPriceShockers(),
     fetchEarningsActualEstimate(),
+    loadMcToSymbol(),
   ]);
 
   // Normalize dashboard stats
@@ -356,13 +388,14 @@ export async function fetchEarningsAll(date?: string) {
 
   // Parse actual vs estimate
   const parsedActualEstimate = Array.isArray(actualEstimate?.data?.list)
-    ? actualEstimate.data.list.flatMap(parseActualEstimateRow).filter(Boolean)
+    ? actualEstimate.data.list.flatMap((r: any) => parseActualEstimateRow(r, map)).filter(Boolean)
     : [];
 
   const beatMissChartItems = parsedActualEstimate.map((ae: any) => ({
     companyShortName: ae.companyName,
     companyName: ae.companyName,
     symbol: ae.symbol,
+    scId: ae.scId,
     actual: ae.actualVal,
     actualGrowth: ae.actualVal,
     estimate: ae.estimateVal,
@@ -371,25 +404,25 @@ export async function fetchEarningsAll(date?: string) {
 
   // Parse rapid results
   const parsedRapidBP = Array.isArray(rapidBP?.data?.list)
-    ? rapidBP.data.list.map(parseRapidRow).filter(Boolean)
+    ? rapidBP.data.list.map((r: any) => parseRapidRow(r, map)).filter(Boolean)
     : [];
   const parsedRapidLR = Array.isArray(rapidLR?.data?.list)
-    ? rapidLR.data.list.map(parseRapidRow).filter(Boolean)
+    ? rapidLR.data.list.map((r: any) => parseRapidRow(r, map)).filter(Boolean)
     : [];
 
   // Populate declared list
   const combinedEarnings: any[] = [];
   const seenSymbols = new Set<string>();
   [...parsedRapidBP, ...parsedRapidLR].forEach((item: any) => {
-    if (item && !seenSymbols.has(item.symbol)) {
-      seenSymbols.add(item.symbol);
+    if (item && !seenSymbols.has(item.scId)) {
+      seenSymbols.add(item.scId);
       combinedEarnings.push(item);
     }
   });
 
   // Parse price shockers
   const parsedShockers = Array.isArray(priceShockers?.data?.list)
-    ? priceShockers.data.list.map(parsePriceShockerRow).filter(Boolean)
+    ? priceShockers.data.list.map((r: any) => parsePriceShockerRow(r, map)).filter(Boolean)
     : [];
 
   return {

@@ -529,6 +529,13 @@ def fetch_price_shockers(con) -> None:
         except (IndexError, TypeError):
             continue
 
+    # The feed lists a code once per result date and the table is keyed on the code: keep the latest.
+    latest = {}
+    for r in rows:
+        if r[0] not in latest or (r[2] or "") > (latest[r[0]][2] or ""):
+            latest[r[0]] = r
+    rows = list(latest.values())
+
     if rows:
         cur = con.cursor()
         cur.executemany("""

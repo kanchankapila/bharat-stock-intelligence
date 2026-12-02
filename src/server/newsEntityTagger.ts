@@ -17,7 +17,11 @@ const GENERIC_SINGLE = new Set([
   'steel', 'cement', 'bank', 'life', 'general', 'national', 'infrastructure',
   'capital', 'technologies', 'technology', 'enterprises', 'international', 'global',
   'products', 'chemicals', 'textiles', 'holdings', 'services', 'auto', 'paper',
+  // One-word company names that are ordinary prose (measured 2026-11-30 on 30 days of news).
+  'take', 'urban', 'delta', 'coastal', 'premier',
 ]);
+
+export const isOrdinaryWord = (word: string): boolean => GENERIC_SINGLE.has(word.toLowerCase());
 
 /** Normalize to space-delimited lowercase tokens (keeps & for "L&T"/"M&M"). */
 function norm(s: string): string {
@@ -37,12 +41,18 @@ export function companyAliases(name: string): string[] {
 // Curated short forms that appear in headlines but aren't derivable from the legal name.
 export const NEWS_ALIAS_OVERRIDES: Record<string, string[]> = {
   TCS: ['TCS'], RELIANCE: ['RIL'], LT: ['L&T'], 'M&M': ['M&M'], MARUTI: ['Maruti'],
-  SBIN: ['SBI', 'State Bank'], HINDUNILVR: ['HUL'], ICICIBANK: ['ICICI Bank', 'ICICI'],
-  KOTAKBANK: ['Kotak'], AXISBANK: ['Axis Bank'], BAJFINANCE: ['Bajaj Finance'],
+  SBIN: ['SBI', 'State Bank'], HINDUNILVR: ['HUL'], ICICIBANK: ['ICICI Bank'],
+  // No bare "ICICI" or "Kotak": on their own they are mostly insurers, brokers, funds and apps.
+  ICICIGI: ['ICICI Lombard'], ICICILIFE: ['ICICI Prudential Life', 'ICICI Pru Life', 'ICICI Life'],
+  ICICIAMC: ['ICICI Prudential AMC', 'ICICI Prudential Mutual Fund', 'ICICI Prudential MF'],
+  KOTAKBANK: ['Kotak Bank', 'Kotak Mahindra Bank'], AXISBANK: ['Axis Bank'], BAJFINANCE: ['Bajaj Finance'],
   ONGC: ['ONGC'], NTPC: ['NTPC'], BPCL: ['BPCL'], IOC: ['IOC', 'Indian Oil'],
   COALINDIA: ['Coal India'], POWERGRID: ['Power Grid'], ULTRACEMCO: ['UltraTech'],
   ADANIENT: ['Adani Enterprises'], ADANIPORTS: ['Adani Ports'], TATASTEEL: ['Tata Steel'],
   TATAMOTORS: ['Tata Motors'], JSWSTEEL: ['JSW Steel'], WIPRO: ['Wipro'], HCLTECH: ['HCL Tech'],
+  // Short forms that must outrank the shorter "SBI".
+  SBILIFE: ['SBI Life'], SBICARD: ['SBI Card', 'SBI Cards'], SBIFUNDS: ['SBI Mutual Fund', 'SBI MF', 'SBI Funds'],
+  URBANCO: ['Urban Company'], DELTACORP: ['Delta Corp'], COASTCORP: ['Coastal Corporation'],
 };
 
 export interface AliasEntry { symbol: string; alias: string; len: number; }
@@ -75,19 +85,27 @@ export function buildAliasIndex(
   return out.sort((a, b) => b.len - a.len);
 }
 
-/** Symbols whose company name/alias appears (whole-token) in the text, capped at `max`. */
+/**
+ * Symbols whose company name/alias appears (whole-token) in the text, capped at `max`, in order of appearance.
+ * A match claims its words: "L&T" inside "L&T Finance" or "Bank of India" inside "Union Bank of
+ * India" is not a second company. `index` must be longest-alias-first (buildAliasIndex sorts it).
+ */
 export function extractSymbolsByName(text: string, index: AliasEntry[], max = 5): string[] {
   if (!text) return [];
   const t = ` ${norm(text)} `;
-  const found: string[] = [];
-  const seen = new Set<string>();
+  const firstAt = new Map<string, number>();
+  const taken: [number, number][] = [];
   for (const e of index) {
-    if (seen.has(e.symbol)) continue;
-    if (t.includes(` ${e.alias} `)) {
-      found.push(e.symbol);
-      seen.add(e.symbol);
-      if (found.length >= max) break;
+    let at = -1;
+    for (let i = t.indexOf(` ${e.alias} `); i >= 0; i = t.indexOf(` ${e.alias} `, i + 1)) {
+      const a = i + 1, b = a + e.alias.length;
+      // The identical span is allowed: two symbols can share one name.
+      if (taken.some(([x, y]) => a < y && x < b && !(x === a && y === b))) continue;
+      if (at < 0) at = a;
+      taken.push([a, b]);
     }
+    if (at >= 0 && at < (firstAt.get(e.symbol) ?? Infinity)) firstAt.set(e.symbol, at);
   }
-  return found;
+  // The cap keeps the companies named first (the headline comes first), not the longest names.
+  return [...firstAt].sort((x, y) => x[1] - y[1]).slice(0, max).map(([symbol]) => symbol);
 }
