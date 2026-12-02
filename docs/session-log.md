@@ -12666,3 +12666,13 @@ Closed AF-20261127-06, AF-20261120-02 and AF-20261119-24 on live reads (11:22-11
 - No bare `ICICI`/`Kotak` alias; tags are capped in order of appearance.
 - Left alone: 82 of the 84 absent listings are under the 60-session rule. Awaiting the user: restart, `GEMINI_API_KEY`, and two news repairs (clear 395 wrong tags in `news_articles`; restore 635 supported tags in `news_sentiment_items`).
 - Gates passed 2026-12-01 00:47 (this replaces "full pytest NOT completed" above): vitest 2,600 passed / 46 skipped, pytest 4,507 passed / 282 skipped, `tsc` clean. Still uncommitted, server not restarted.
+
+## 2026-12-02 (Claude) — AF-20261130-04 shipped, ml-daily-ops budgets, ledger rechecks
+
+- Three rows were due: AF-20261128-02 closed (11-30 and 12-01 option-chain runs stored 218/218, no false error; the refusal branch itself is test-only evidence); AF-20260930-14 re-measured (the allowance recovered, 110/110 on 11-30 and 12-01; "145 rows older than 09-30" was 144 non-`nse_stocks` symbols; on the 2,543 ACTIVE names 247 have no row and 516 are over 30 days old, about 7 trading days to clear, Recheck 2026-12-11); AF-20261130-04 closed after deploy.
+- ml-daily-ops 11-30 degraded: `earnings_beat_features` (73.6 s) and `bse_event_classifier` (65.9 s) clipped at 60 s in an evening when `mc_price_features_ohlcv` took 825 s; budgets now 5 min (AF-20261202-01). Contention cause not found.
+- Forward test LOW-DATA is the frozen protocol working (31 dates, 6.2 windows at 5d vs 20 needed): AF-20261202-02, calendar-blocked, about mid-March 2027 (estimate).
+- Commit 93e91955; `bharat-server` restarted 11:16:34 IST between two `intraday_fetcher` runs; live route check 34/34 symbols in `nse_stocks`.
+- News tags: 627 restored, 221 removed, 207 LODHA residue cleaned (AF-20261123-01 missed it). A first apply used a script with dead regexes (see `bugs-data-layer.md`); redone from saved originals.
+- Gates: `tsc` clean; vitest 2,602 passed / 46 skipped; pytest 4,502 passed / 280 skipped.
+- `deploy-and-verify/SKILL.md` cut from 8,313 to 6,137 bytes (one-command restart + readback); `model:` override deliberately not added (cache loss on a production restart).
