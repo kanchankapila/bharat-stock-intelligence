@@ -117,6 +117,12 @@ export function istWindowStart(now: Date, days: number): string | null {
   return ist.toISOString().slice(0, 10);
 }
 
+/** A naive timestamp stored in UTC (e.g. intraday cycle_at) marked as UTC; already-zoned values pass through. */
+export function naiveUtcIso(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  return /[zZ]|[+-]\d\d:?\d\d$/.test(raw) ? raw : `${raw}Z`;
+}
+
 export interface PlanCohortRow {
   grp: string;
   plans: number | string;

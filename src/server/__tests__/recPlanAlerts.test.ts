@@ -9,7 +9,7 @@ vi.mock('../telegramService', () => ({
   telegramService: { sendMarkdownMessage: mockSend },
 }));
 
-import { checkRecPlanHits, detectPlanHits, formatPlanHits, istWindowStart, summarizePlanCohort, type PlanBarRow } from '../recPlanAlerts';
+import { checkRecPlanHits, detectPlanHits, formatPlanHits, istWindowStart, naiveUtcIso, summarizePlanCohort, type PlanBarRow } from '../recPlanAlerts';
 
 const row = (o: Partial<PlanBarRow>): PlanBarRow => ({
   id: 1, symbol: 'ABC', stop_loss: 95, trailing_stop: null, target_1: 110,
@@ -107,5 +107,15 @@ describe('15-min alert monitor window and per-timeframe summary (AF-20261202-08)
     expect(s.successPct).toBeNull();
     expect(s.breakEvenPct).toBeNull();
     expect(s.neither).toBe(5);
+  });
+});
+
+describe('ranker cycle time (AF-20261202-13)', () => {
+  it('marks a naive UTC cycle_at as UTC so the browser does not read it as local time', () => {
+    expect(naiveUtcIso('2026-12-02T10:00:17.009147')).toBe('2026-12-02T10:00:17.009147Z');
+    expect(new Date(naiveUtcIso('2026-12-02T10:00:17')!).toISOString()).toBe('2026-12-02T10:00:17.000Z');
+    expect(naiveUtcIso('2026-12-02T10:00:17Z')).toBe('2026-12-02T10:00:17Z');
+    expect(naiveUtcIso('2026-12-02T15:30:17+05:30')).toBe('2026-12-02T15:30:17+05:30');
+    expect(naiveUtcIso(null)).toBeNull();
   });
 });

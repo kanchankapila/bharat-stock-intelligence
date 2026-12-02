@@ -13,6 +13,7 @@ import { fetchSectorTechnicalTrends } from "../sectorApiService";
 import { fetchStockDataWithCache, getOrRefreshAllStocks } from "../liveStockData";
 import { getLatestIntradayBreadth } from "../intradayBreadth";
 import { fetchTopMovers } from "../topMoversService";
+import { naiveUtcIso } from "../recPlanAlerts";
 import { fetchNiftyTraderBreakouts } from "../marketData";
 import { fetchGlobalMarketData } from "../globalMarketService";
 import { generateStockAnalysis } from "../../services/aiService";
@@ -144,9 +145,7 @@ export const marketRouter = router({
           [latest.c],
         )
       : [];
-    // cycle_at is naive UTC text; mark it so the browser does not read it as local time.
-    const cycleAt = latest?.c ? (/[zZ]|[+-]\d\d:?\d\d$/.test(latest.c) ? latest.c : `${latest.c}Z`) : null;
-    return { gate, cycleAt, picks };
+    return { gate, cycleAt: naiveUtcIso(latest?.c), picks };
   }),
 
   // Intraday paper-trade accuracy (from intraday_recommendation_outcomes).
