@@ -12676,3 +12676,10 @@ Closed AF-20261127-06, AF-20261120-02 and AF-20261119-24 on live reads (11:22-11
 - News tags: 627 restored, 221 removed, 207 LODHA residue cleaned (AF-20261123-01 missed it). A first apply used a script with dead regexes (see `bugs-data-layer.md`); redone from saved originals.
 - Gates: `tsc` clean; vitest 2,602 passed / 46 skipped; pytest 4,502 passed / 280 skipped.
 - `deploy-and-verify/SKILL.md` cut from 8,313 to 6,137 bytes (one-command restart + readback); `model:` override deliberately not added (cache loss on a production restart).
+
+### Later on 2026-12-02 (CI repair, TradingView retirement, live install)
+
+- CI on e76c88be failed on new npm advisories and a `tradingview-screener` pin PyPI no longer serves. Fixed in 3a1afaa0 (lockfile plus a `ws` override; pin unlisted); CI green. AF-20261202-06 closed.
+- Owner decided to retire the TradingView screener: removed end to end in 1d28bb57 (`V1Screener` filter, `getTvScreener`, `/api/v1/tv/screener`, `get_screener`). `alphaquant-api` NOT restarted (awaiting the owner); the orphan route still answers on :8002.
+- Live `npm ci` 16:08 IST with the old `node_modules` kept at `D:/Github/node_modules.bsi-old-20261202` (delete after tonight's runs are read). The first attempt at 16:04 failed in my script (PowerShell 5.1 turns npm's stderr warning into a terminating error under `ErrorActionPreference=Stop`) and was rolled back; downtime about 1.5 min each time. Use Bash and check `$?` for npm.
+- Rule slip: full vitest and pytest ran 10:56-11:15 IST, inside the 09:00-16:00 no-DB-suite window of `bugs-testing-env.md`; no failure seen.
