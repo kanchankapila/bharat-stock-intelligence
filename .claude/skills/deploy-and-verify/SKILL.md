@@ -38,24 +38,16 @@ background work:
    boundary, hold new work back until the restart completes.
 3. Record any job you intentionally interrupt, and its recovery path.
 
-Run the preflight (active-job check, clean tree) and the restart in a single command, so the
-check executes when the action executes. If the command is permission-gated, approval can delay it
-by hours and a separate preflight goes stale. Print the clock (`date`) in the command's output and
-report restart times from that output, never from when the call was issued.
-
-### Restart and confirm identity
+Run as ONE command, and report times from its output (never from when the call was issued):
 
 ```bash
-pm2 restart <name>
-pm2 jlist | node -e "const j=JSON.parse(require('fs').readFileSync(0));console.log(j.find(p=>p.name==='<name>').pm2_env.pm_uptime)"
+date; <active-job check>; git status --short; pm2 restart <name>; pm2 jlist | node -e "const j=JSON.parse(require('fs').readFileSync(0));console.log(j.find(p=>p.name==='<name>').pm2_env.pm_uptime)"; git log -1 --format=%cI -- <changed path>
 ```
 
-Compare that timestamp against the fix commit's timestamp (`git log -1 --format=%cI <path>`).
-Uptime is a timing clue, not proof of the source revision loaded by the running process: check the
-process's working directory, the checkout and uncommitted changes, and the actual output readback.
-If `pm_uptime` predates the commit, the process cannot be assumed to have loaded that commit; check
-`pm2 logs <name> --lines 50 --nostream` before trusting anything downstream. Never restart a shared
-working tree without checking concurrent edits and in-flight jobs first.
+A `pm_uptime` after the commit time is a timing clue, not proof of the revision loaded: read back one
+real output (section 5) before saying "deployed". If it predates the commit, check
+`pm2 logs <name> --lines 50 --nostream` first. Never restart a shared working tree without checking
+concurrent edits and in-flight jobs.
 
 `scripts/check_deploy_drift.mjs` is not a read-only verification command: it writes a heartbeat and
 may restart `bharat-server` when its drift threshold is met. Inspect its configuration and live
@@ -64,41 +56,15 @@ verification.
 
 ## 3. Migrations: applied, not just written
 
-```bash
-npm run migrate:up
-```
-
-Then confirm directly against Postgres — never trust the migration tool's own exit code alone,
-since a `node-pg-migrate` run against the wrong `POSTGRES_URL` (or a `.env` that didn't load)
-exits 0 having done nothing real:
-
-```sql
-SELECT column_name, data_type FROM information_schema.columns
-WHERE table_name = '<table>' AND column_name = '<new_col>';
-```
-
-Run `npm run schema:drift` after. A migration "written ≠ applied" gap is exactly the class that
-silently broke a live job for days in this repo before.
+Run `npm run migrate:up`, then confirm in production `information_schema` that the column/table exists
+(a run against the wrong `POSTGRES_URL` or an unloaded `.env` exits 0 having done nothing), then
+`npm run schema:drift`.
 
 ## 4. The hand-run script trap
 
-Any standalone `tsx`/`python` script used to verify the above must actually be talking to
-production, not a different venv.
-
-**Do NOT check `process.env.USE_POSTGRES` — that check is dead as of 2026-08-15 and now misleads
-in the opposite direction.** `usePostgres()`/`use_postgres()` consult no environment variable for
-any real process; they return Postgres unconditionally. A correct script prints `undefined` for
-that variable. The SQLite fallback that made the check necessary no longer exists outside a test
-runner.
-
-What still needs verifying is the *number*, not the dialect: assert a row count in the script's
-own output against a number you already know from a direct `psql`/`db_compat` query. A script that reports numbers wildly off from what you know to
-be true (an order of magnitude, a different resolved id, a suspiciously round number) is talking
-to the wrong database — this exact mistake reported 121,669 rows once against a real 435,700, and
-resolved a *different* provider id for the same entity than production held. For Python, confirm
-`which python` (or the venv path used) is `backend-python/venv/bin/python` — bare `python` on
-PATH is a different install with a different sklearn/pandas and has silently produced wrong
-results before.
+Hand-run scripts must hit production, not another venv: use `backend-python/venv`, never bare `python`,
+and compare a row count in the script's output with a direct query. A number off by an order of
+magnitude means the wrong database. (`USE_POSTGRES` is dead since 2026-08-15; don't check it.)
 
 ## 5. Live-verify the actual change, not just its plumbing
 
@@ -116,14 +82,10 @@ before any row says so.
 files, not their hunks inside that one. Chain the edit and the commit with `&&` or `set -e`, so a
 failed edit cannot fall through to `git commit`.
 
-Re-run the specific code path the fix touches against real production data, and query the
-result back — this is `.claude/rules/measurement.md`'s reverse-engineering discipline applied to
-deploys, not just to signal claims. Examples of what "query the result back" means concretely:
-a fetcher fix → re-run it for one real symbol, then `SELECT` the row it just wrote and check the
-columns are non-NULL/finite, not just that the script exited 0; a scoring change → confirm the
-before/after `stock_scores`/`unified_recommendations` row counts moved the way expected, not
-just that the job logged success; a freshness-check addition → confirm it actually fires red
-against a deliberately stale table before trusting it reads green on a healthy one.
+Re-run the code path the fix touches against real production data and query the result back
+(`.claude/rules/measurement.md`): a fetcher fix means re-run it for one symbol and `SELECT` the row
+(non-NULL, finite), not just exit 0; a scoring change means before/after row counts moved as expected;
+a freshness check must be shown firing red on a deliberately stale table.
 
 ## 6. Report
 
