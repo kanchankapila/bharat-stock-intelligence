@@ -99,9 +99,8 @@ transformers==5.10.1
 # test for that window is a SILENT `pip check`, which needs BOTH this and websockets==15.0.1.
 protobuf==6.33.6
 tradingview-ta==3.3.0
-# tradingview-screener==3.2.0 -- removed from PyPI (simple index and JSON API both 404, 2026-12-02), so a fresh
-# install fails on it and CI went red. backend-python/venv still has 3.2.0 installed and keeps working; tv_bridge.get_screener
-# imports it lazily and returns {"error": ...} when it is missing. Replace or vendor it: AF-20261202-05.
+# tradingview-screener is not listed: it was removed from PyPI (both the simple index and the JSON API return 404, 2026-12-02) and
+# the screener endpoint that used it was retired the same day (AF-20261202-05). The venv's installed copy is unused.
 # curl_cffi: 0.16.2 is what production (backend-python/venv) has been RUNNING, and the full
 # 2998-test pytest run of 2026-09-25 passed on it. The previous pin 0.15.0 (dependabot, 2026-09-16)
 # was never the running version, and curl_cffi drives the TLS-fingerprint fetches behind ~20 fetchers

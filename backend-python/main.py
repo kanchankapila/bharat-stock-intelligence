@@ -138,7 +138,7 @@ def api_walk_forward_optimize(req: WalkForwardRequest):
 
 # ── TradingView bridge ────────────────────────────────────────────────────────
 
-from tv_bridge import get_ta, get_ideas, get_screener  # type: ignore
+from tv_bridge import get_ta, get_ideas  # type: ignore
 
 
 class TvTaRequest(BaseModel):
@@ -149,11 +149,6 @@ class TvTaRequest(BaseModel):
 @app.post("/api/v1/tv/ta")
 def api_tv_ta(req: TvTaRequest):
     return get_ta(req.symbol, req.exchange)
-
-
-@app.get("/api/v1/tv/screener")
-def api_tv_screener():
-    return get_screener()
 
 
 # ── Early Hours Predictor ─────────────────────────────────────────────────────

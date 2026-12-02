@@ -47,12 +47,8 @@ export const V1Screener: React.FC<{
       maxPb,
       maxDe
     },
-    { enabled: filter !== 'External' && filter !== 'TradingView' && activeTab === 'fundamental' }
+    { enabled: filter !== 'External' && activeTab === 'fundamental' }
   );
-
-  const { data: tvScreener, isLoading: tvScreenerLoading } = trpc.getTvScreener.useQuery(undefined, {
-    enabled: filter === 'TradingView' && activeTab === 'fundamental'
-  });
 
   const { data: scannerGroups } = trpc.getMarketScanners.useQuery();
 
@@ -79,7 +75,7 @@ export const V1Screener: React.FC<{
     setActiveTab('technical');
   };
 
-  const isLoading = (activeTab === 'fundamental' && (stocksLoading || tvScreenerLoading)) || (activeTab === 'technical' && marketLoading);
+  const isLoading = (activeTab === 'fundamental' && stocksLoading) || (activeTab === 'technical' && marketLoading);
 
   // Process data based on provider. Was recomputed (filter + sort, unmemoized) on every render
   // of this screener route -- App() itself re-renders on essentially any top-level state change
@@ -104,9 +100,6 @@ export const V1Screener: React.FC<{
           !['stkId', 'stkname', 'ltp', 'perChg', 'scUrl', 'symbol', 'name', 'companyName', 'recoid', 'id'].includes(k)
         ).slice(0, 4); // Limit to key columns
       }
-    } else if (activeTab === 'fundamental' && filter === 'TradingView') {
-      displayStocks = tvScreener?.results || [];
-      displayColumns = ['market_cap', 'volume', 'recommendation'];
     } else if (activeTab === 'fundamental') {
       displayStocks = stocks || [];
       displayColumns = ['pe', 'roe', 'pb', 'debtEquity'];
@@ -147,7 +140,7 @@ export const V1Screener: React.FC<{
     });
 
     return { displayStocks, displayColumns, processedStocks };
-  }, [activeTab, activeScanner?.provider, marketData, tvScreener, stocks, filter, searchQuery, sortField, sortOrder]);
+  }, [activeTab, activeScanner?.provider, marketData, stocks, filter, searchQuery, sortField, sortOrder]);
 
   const handleSort = (field: string) => {
     if (sortField === field) {
@@ -189,7 +182,7 @@ export const V1Screener: React.FC<{
                     <Zap className="w-3 h-3 text-indigo-500" /> System Presets
                   </h4>
                   <div className="flex flex-col gap-2">
-                    {['All', 'TradingView', 'Gainers', 'Losers', 'High ROE', 'Low Debt', 'Near 52W High', 'Near 52W Low'].map(tag => (
+                    {['All', 'Gainers', 'Losers', 'High ROE', 'Low Debt', 'Near 52W High', 'Near 52W Low'].map(tag => (
                       <button
                           key={tag}
                           onClick={() => { setFilter(tag); setActiveScanner(null); }}

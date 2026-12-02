@@ -16,17 +16,6 @@ async function aqPost<T>(path: string, body: unknown, timeoutMs = 15_000): Promi
   return res.json() as Promise<T>;
 }
 
-async function aqGet<T>(path: string, timeoutMs = 10_000): Promise<T> {
-  const res = await retryOnConnectionError(() => fetch(`${ALPHAQUANT_BASE}${path}`, {
-    signal: AbortSignal.timeout(timeoutMs),
-  }), { label: `alphaquant ${path}` });
-  if (!res.ok) {
-    const text = await res.text();
-    throw new Error(`AlphaQuant ${path} failed (${res.status}): ${text.slice(0, 500)}`);
-  }
-  return res.json() as Promise<T>;
-}
-
 export const alphaQuant = {
   // Measured ~65s standalone, but this is the last step of the daily stock-scoring
   // pipeline (after Trendlyne/MC/ETnow syncs already ran AlphaQuant enrichment calls
@@ -63,7 +52,4 @@ export const alphaQuant = {
 
   getTvTa: (body: { symbol: string; exchange: string }) =>
     aqPost<any>('/api/v1/tv/ta', body),
-
-  getTvScreener: () =>
-    aqGet<any>('/api/v1/tv/screener'),
 };
