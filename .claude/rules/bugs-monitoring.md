@@ -358,7 +358,7 @@ generated after the close.
   Printing it to stderr inside the primary fetch function makes the wrapper report `real_error`
   even when the alternate source immediately supplies the same symbol. Buffer per-attempt errors
   locally; discard them only after durable fallback success, and emit one combined, subject-named
-  stderr line when every source fails. Never solve this with a broad benign classifierâ€”that would
+  stderr line when every source fails. Never solve this with a broad benign classifier; that would
   also hide the all-sources-failed case. AF-20261021-12.
 
 - **A log-level classifier that recognises exactly ONE logging format reports ordinary progress
@@ -382,7 +382,9 @@ generated after the close.
   contract the code checked.
 
 - **A fan-out child failure is retry telemetry; the aggregate terminal verdict is the job
-  outcome.** Once every child has bounded retries and the batch records exactly one terminal
+  outcome.** (History since 2026-11-19: the Trendlyne fan-out this describes is retired,
+  AF-20261119-03, so the child signature below has no live producer; the rule still applies to
+  any future fan-out.) Once every child has bounded retries and the batch records exactly one terminal
   heartbeat, alerting independently on each `Trendlyne metrics fetch returned no durable data`
   line double-counts one incident and keeps recovered attempts red. The doctor may classify that
   exact child-attempt signature as retry noise, but must leave `batch failed: N/M symbol fetches
@@ -523,7 +525,9 @@ Fixed and immunized in AF-20260929-09; `bharat_alpha/tests/test_legacy_bridge.py
 - **A registry whose rows can only say "working" is a list, not a health record.**
   `market_endpoint_registry` held 3,408 of 3,408 `is_working = true`, last validated 2026-09-13. Report
   `validated_at` age next to any status read from it, and re-probe a sample on a schedule so a negative
-  result can exist (`market-endpoint-validation-age`).
+  result can exist (`market-endpoint-validation-age`). Re-read 2026-12-03: 3,450 rows, 3,421 working,
+  validated 2026-11-02..11-19, so a negative result now exists; the 41 retired `webapi.niftytrader.in`
+  rows are still marked working (`data-sources.md` caveat 1).
 
 - **Retiring a check leaves its last heartbeat behind, and `getStaleJobs()` re-announces it hourly (2026-11-12, AF-20261112-11).** Dropping the BiLSTM check with the DL engine left `model-registry-active-BiLSTM`'s final row (11-11 18:04) to read "stale ~26h, 27h, 28h" from 20:50 IST; the dl-trainer / dl-retrain-emergency rows had the same fate that morning. Third recurrence of the entry above, again fixed per name in `decommissionedJobs`. **Tell:** a `[HEARTBEAT] STALE` line for a job whose producer no longer exists; whenever you remove a producer, grep its heartbeat name in `jobHeartbeat.ts` and tombstone it in the same commit.
 

@@ -17,6 +17,8 @@ paths:
 
 Split out of `recurring-bugs.md` (the index) on 2026-09-26 so each area loads only when you touch matching files. Same rules as the index: every class here has recurred; **🤖** = enforced by `scripts/check_recurring_bugs.py`; forensic detail in `docs/recurring-bugs-history.md`.
 
+Entries naming `dl-retrain-weekly`, `dl_trainer`, `dl_engine` or `dl_sequence_loader` are history: the DL engine was retired 2026-11-11. Their lessons (a zombie `active` job, a bounded executor, pinned host memory) still apply elsewhere.
+
 ## Signals, writes & job runtime
 
 > The 21 ML/model/measurement-harness classes that used to sit here (promotion gates, training

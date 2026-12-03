@@ -99,7 +99,7 @@ active stock carries. DQ check `nse-stocks-mcsymbol-unique` fails on any shared 
 
 **MarketsMojo (onboarded 2026-08-11)** — 5 fetchers (`marketsmojo_{technical,financials,fintrend,index,shareholding}_fetcher.py`) writing 5 `marketsmojo_*_history` tables. It reuses the **MoneyControl `stockid`**, read from `scripts/stocklist.json` via each fetcher's `load_sid_map()`; there is no new opaque id, so nothing was added to `StockMapping`. Requires a `Referer: https://www.marketsmojo.com/` header. Note the shared id: a `stockid` alone does not identify the *provider*, so any future table keyed on it needs the provider in the PK per the composite-key rule below — the existing 5 are keyed on `symbol`, which sidesteps it.
 
-**Tickertape** — `tickertape_sid` is populated for **1,812 stocks (~90%)** in `stocklist.ts`. Powers batch live quotes (`https://quotes-api.tickertape.in/quotes?sids=...`), scorecards (`analyze.api.tickertape.in/stocks/scorecard/{symbol}`), and deals insights (`analyze.api.tickertape.in/stocks/deals/insight`). When querying by SID, always map via `(symbol, isin, tickertape_sid)` to avoid collision, and verify timestamp `ts` age (<10 min) and prior close agreement within 0.5%.
+**Tickertape** — `tickertape_sid` is populated for about two thirds of `stocklist.ts` rows (1,739 of 2,546 on 2026-12-03). Powers batch live quotes (`https://quotes-api.tickertape.in/quotes?sids=...`), scorecards (`analyze.api.tickertape.in/stocks/scorecard/{symbol}`), and deals insights (`analyze.api.tickertape.in/stocks/deals/insight`). When querying by SID, always map via `(symbol, isin, tickertape_sid)` to avoid collision, and verify timestamp `ts` age (<10 min) and prior close agreement within 0.5%.
 
 **Upstox V3** — Intraday 1-minute and 5-minute historical candles from January 2022 (`https://api.upstox.com/v3/historical-candle/NSE_EQ%7C{isin}/minutes/{interval}/{to_date}/{from_date}`) and 5-level market quote depth (`/v3/market-quote/quotes`). Derives cleanly from universal `isin` (`StockMapping.isin`, 99% populated), needing no new opaque provider ID column.
 
@@ -107,15 +107,15 @@ active stock carries. DQ check `nse-stocks-mcsymbol-unique` fails on any shared 
 
 ### Resolution Files
 
-- **`src/data/stocklist.ts`** — authoritative mapping table, **2,000 stocks** (~85% of `nseStocks.ts`'s 2,366-name NSE master); holds all provider fields, populated 89-100% depending on the field (`tlid`/`tlname` 100%, `isin` 99%, `mcsymbol`/`companyid` 98%, `stockid` 91%, `tickertape_sid` 90%, `scripcode` 89%). Always preferred.
+- **`src/data/stocklist.ts`** — authoritative mapping table; holds all provider fields, and coverage is partial and varies by field. Snapshot 2026-12-03 (re-count before relying on it): 2,546 rows against 2,543 ACTIVE `nse_stocks`; `isin`/`mcsymbol` 100%, `tlid` 89%, `scripcode` 89%, `companyid` 72%, `tickertape_sid` 68%, `stockid` 67%. Always preferred.
 - **`src/data/nseStocks.ts`** — master list of 2000+ NSE stocks; NSE symbol + basic info only, no provider mappings.
 - **`src/server/stockMapping.ts`** — lookup functions; `stocklist.ts` takes precedence over `nseStocks.ts`.
 
 ### Resolution Order (for any new provider)
 
 1. **`stocklist.ts` first** — call `getStockMapping(nseTicker)` to get the full `StockMapping` object and read the provider's field directly.
-2. **Provider autocomplete API second** — if the stock is not in `stocklist.ts`, or its row has an empty value for the field you need, call the provider's search/autocomplete endpoint with the NSE symbol and cache the result in the `scIdCache` pattern already used for MoneyControl (`stockMapping.ts:35`). This is now the exception (~366 NSE names are absent, plus the per-field gaps above), not the common path it was at 180.
-3. **ISIN as fallback** — if the provider accepts ISIN, `StockMapping.isin` carries one for **1,980 of the 2,000** rows (99%). Near-universal, but check the value is non-empty rather than assuming it.
+2. **Provider autocomplete API second** — if the stock is not in `stocklist.ts`, or its row has an empty value for the field you need, call the provider's search/autocomplete endpoint with the NSE symbol and cache the result in the `scIdCache` pattern already used for MoneyControl (`scIdCache` in `stockMapping.ts`). Absent rows are now rare; the per-field gaps above are the common reason to reach this step.
+3. **ISIN as fallback** — if the provider accepts ISIN, `StockMapping.isin` was populated on every row on 2026-12-03, but check the value is non-empty rather than assuming it.
 4. **Never guess** — do not construct provider IDs by convention. Each provider's ID scheme is opaque and must be resolved explicitly.
 
 ### Adding a New Provider
@@ -124,7 +124,7 @@ When integrating a new data source (new URL, new API endpoint):
 
 1. **Identify the provider's ID type** — look at its API docs/response to find what it uses to identify a stock (symbol, ISIN, internal ID, slug).
 2. **Add a field to `StockMapping`** in `src/data/stocklist.ts` if the provider has its own opaque ID not derivable from existing fields.
-3. **Populate mappings in `stocklist.ts`** before writing any fetch logic. It is 2,000 rows, so backfilling a new provider field across all of them is a scripted job, not a hand edit — and partial coverage is normal (see the per-field percentages above), so the fetcher must handle an empty value rather than assume every row resolves.
+3. **Populate mappings in `stocklist.ts`** before writing any fetch logic. It holds thousands of rows, so backfilling a new provider field across all of them is a scripted job, not a hand edit — and partial coverage is normal (see the per-field percentages above), so the fetcher must handle an empty value rather than assume every row resolves.
 4. **Add a resolver function** in `src/server/stockMapping.ts` following the `resolveMoneycontrolSymbol` pattern: hardcoded map first → in-memory cache → provider autocomplete API fallback.
 5. **For Yahoo Finance-style providers** — if the provider accepts `symbol.NS` or `symbol.BO` suffix conventions, derive it inline without adding a new field.
 6. **Cache the resolved ID** — use `Map<string, string>` keyed on the uppercase NSE symbol, populated on first resolution.
@@ -215,6 +215,12 @@ restructured response — report it to the user and ask, before concluding it is
 hunting for a replacement yourself.** This is a standing user instruction, not a judgement call,
 and it applies to every case rather than only to obviously-broken URLs.
 
+**Order, reconciled with the later instructions (2026-09-13, 2026-10-04):** first run the cheap
+lookups that need no one else (discovery registry, `--find-alternates`, repo grep, route-by-route
+probes; see "Endpoint discovery registry" below and `bugs-data-layer.md`'s mandatory sequence), then
+ask with that per-route evidence. What this section forbids is declaring a source dead, or
+swapping in a non-equivalent substitute, without asking.
+
 Ask for either an alternative URL **or a captured browser fetch / DevTools network entry** from
 the working site. Name the captured-fetch option explicitly — it is the one that actually works.
 
@@ -269,7 +275,7 @@ but no amount of asking helps there; rotation does.
 ### Catalog-assisted alternate lookup (added 2026-09-13)
 
 The "grep the repo for an alternate source and probe that too" step is now a query. The
-consolidated catalog (`url_endpoints`, 830 endpoint templates — see `DATA_SOURCE_INTEGRATION_GUIDE.md`
+consolidated catalog (`url_endpoints`, 830 endpoint templates — see `docs/DATA_SOURCE_INTEGRATION_GUIDE.md`
 §9.2) carries harmonized feature-target names per endpoint; alternates for a failing source's
 DATA rank by target overlap, provider, and last-known health (run from `src/server`):
 
@@ -316,7 +322,11 @@ SELECT ... WHERE output_fields @> ARRAY['pcr']::text[];
 SELECT status_code, error_msg, validated_at FROM url_candidates_validation_audit WHERE url ILIKE '%<host>%';
 ```
 
-**Order of lookup:** this registry (broadest, 3,408 endpoints) → `url_endpoints` /
+**Live re-read 2026-12-03:** the registry has since been re-validated (2026-11-02..11-19): 3,450 rows,
+3,421 `is_working`. The row counts in the table and caveats 1 and 4 below are the 2026-09-13 snapshot;
+caveat 1's NiftyTrader point still holds (41 rows on the retired host, none on the new one).
+
+**Order of lookup:** this registry (broadest) → `url_endpoints` /
 `--find-alternates` above (834 templates, carries our own fetch health) → repo grep → ask the
 user with the per-route breakdown. Both catalogs are candidate generators; neither is a verdict.
 

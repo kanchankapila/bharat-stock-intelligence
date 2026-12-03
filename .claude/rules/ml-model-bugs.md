@@ -19,8 +19,14 @@ Pair it with `.claude/rules/measurement.md`, which holds the *verdicts*; this fi
 *failure modes*. `recurring-bugs.md` keeps every class that can bite ordinary Python/SQL work.
 
 **🤖 = enforced by a static check.** The `verify-gate.mjs` Stop hook enforces the first entry
-below (backtest evidence for signal-surface diffs); `scripts/check_recurring_bugs.py`'s 12 checks (re-counted 2026-09-30)
-cover classes that stayed in `recurring-bugs.md`.
+below (backtest evidence for signal-surface diffs); `scripts/check_recurring_bugs.py`'s checks
+(listed in `recurring-bugs.md`) cover classes that stayed there.
+
+**Status as of 2026-12-03, so the entries below are read correctly:** the DL engine was retired
+2026-11-11 (`dl_engine.py` still exists but no job runs it), so DL entries are history. `cs_ranker.py`
+and `online_learner.py` were unscheduled 2026-08-31 (`queues.ts`, "online_learner REMOVED"); their
+entries describe a defect class, not a live path. Live models: the `ml_ensemble.py` ensemble and the
+regime HMM.
 
 > **The rule that governs this whole file:** a number a model reports about itself is never
 > evidence. Grade stored predictions against realized outcomes. See `measurement.md`'s
@@ -119,7 +125,7 @@ cover classes that stayed in `recurring-bugs.md`.
   any barrier-label AUC is real. Monitored since by `regime-edge-trust-floor`'s
   all-weights-identical guard.
 
-- **A dispersion/variance threshold is calibrated for ONE scale and is silently meaningless on another.** `ZERO_DISPERSION_MIN_SD = 5.0` in `unified_ranker.py` is written for 0–100 engine scores. Applied to raw model outputs — `win_probability` is 0–1 with sd ≈ 0.07 — *every* engine reads as collapsed. A 2026-08-22 ablation did exactly that, dropped `ml` on 33 of 43 dates and `technical` on 33, and flipped its own equal-weight arm negative, producing a confident wrong result that looked like a finding about the ranker. Same family as this file's "the same constant thresholding two quantities that aren't the same statistic" entry (`drift_detector`'s `PSI_CRIT` against both a per-feature and a mean-across-features statistic), and as measurement.md's flat-cost-per-rebalance reordering. **Tell:** any comparison of a raw model output against a constant whose sibling usages read a normalized/percentile column — check what the constant's *other* call sites are measuring before reusing it. Note the real-scale reading is a genuine finding in its own right and is now monitored (`ur-engine-dispersion-collapse`): on the correct 0–100 scale `dl` collapses on 39% of ranker dates, `ml` 34%, `technical` 18% — intended behaviour for an honestly-flat engine, but nothing was reporting the rate.
+- **A dispersion/variance threshold is calibrated for ONE scale and is silently meaningless on another.** `ZERO_DISPERSION_MIN_SD = 5.0` in `unified_ranker.py` is written for 0–100 engine scores (since overridden per engine by `ZERO_DISPERSION_MIN_SD_BY_ENGINE`, which today sets only `ml` to 3.0; the `dl` rate quoted at the end of this entry predates the DL retirement). Applied to raw model outputs — `win_probability` is 0–1 with sd ≈ 0.07 — *every* engine reads as collapsed. A 2026-08-22 ablation did exactly that, dropped `ml` on 33 of 43 dates and `technical` on 33, and flipped its own equal-weight arm negative, producing a confident wrong result that looked like a finding about the ranker. Same family as this file's "the same constant thresholding two quantities that aren't the same statistic" entry (`drift_detector`'s `PSI_CRIT` against both a per-feature and a mean-across-features statistic), and as measurement.md's flat-cost-per-rebalance reordering. **Tell:** any comparison of a raw model output against a constant whose sibling usages read a normalized/percentile column — check what the constant's *other* call sites are measuring before reusing it. Note the real-scale reading is a genuine finding in its own right and is now monitored (`ur-engine-dispersion-collapse`): on the correct 0–100 scale `dl` collapses on 39% of ranker dates, `ml` 34%, `technical` 18% — intended behaviour for an honestly-flat engine, but nothing was reporting the rate.
 
 - **A "D-1" / lagged feature built by joining a table to itself on a `prev_date` key silently
   carries the CURRENT day's value whenever the source column is an as-of quantity rather than a
