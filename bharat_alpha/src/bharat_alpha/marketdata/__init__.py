@@ -13,6 +13,7 @@ date (legacy: one +127,900% RELIANCE bar produced an 850%-annualised phantom edg
 from __future__ import annotations
 
 import datetime as dt
+import logging
 from dataclasses import dataclass
 
 import numpy as np
@@ -25,6 +26,12 @@ ADJ_REL_TOL = 0.002          # ignore prev_close/close drift under 0.2% (tick ro
 ADJ_ABS_TOL = 0.051          # … or under ~one old tick
 MAX_ABS_DAILY_MOVE = 0.60    # |adjusted close/prev_close - 1| above this is physically implausible for NSE cash
 EVENT_GAP_REL_TOL = 0.20     # allows an ordinary ex-date market move around the official factor
+# A date on which more than this share of names "imply" a corporate action is a date whose previous
+# session we lack (live 2026-12-03: 4-91% on such dates, under 1% on every other).
+MISSING_SESSION_SHARE = 0.02
+MISSING_SESSION_MIN_NAMES = 10   # keeps a tiny universe's two real actions from reading as a gap
+
+log = logging.getLogger(__name__)
 
 
 def derive_adjustments(conn: psycopg.Connection, start: dt.date | None = None) -> int:
@@ -37,16 +44,41 @@ def derive_adjustments(conn: psycopg.Connection, start: dt.date | None = None) -
              LAG(close) OVER w AS last_close, LAG(is_suspect) OVER w AS last_suspect
       FROM alpha.daily_bar
       WINDOW w AS (PARTITION BY instrument_id ORDER BY trade_date)
+    ), c AS (
+      SELECT instrument_id, trade_date, prev_close, last_close,
+             (prev_close IS NOT NULL AND prev_close > 0 AND ABS(prev_close - last_close) > %(abs)s
+              AND ABS(prev_close / last_close - 1) > %(rel)s) AS implies
+      FROM b
+      WHERE NOT last_suspect AND NOT is_suspect AND last_close IS NOT NULL AND last_close > 0
+        AND (%(start)s::date IS NULL OR trade_date >= %(start)s::date)
+    ), d AS (
+      SELECT c.*, COUNT(*) FILTER (WHERE implies) OVER p AS n_implied, COUNT(*) OVER p AS n_bars
+      FROM c WINDOW p AS (PARTITION BY trade_date)
     )
-    SELECT instrument_id, trade_date, prev_close, last_close FROM b
-    WHERE NOT last_suspect AND NOT is_suspect AND last_close IS NOT NULL AND prev_close IS NOT NULL AND last_close > 0 AND prev_close > 0
-      AND ABS(prev_close - last_close) > %(abs)s AND ABS(prev_close / last_close - 1) > %(rel)s
-      AND (%(start)s::date IS NULL OR trade_date >= %(start)s::date)
+    SELECT instrument_id, trade_date, prev_close, last_close, n_implied, n_bars FROM d WHERE implies
     """
     df = read_df(conn, q, {"abs": ADJ_ABS_TOL, "rel": ADJ_REL_TOL, "start": start})
+    missing = (df.n_implied >= MISSING_SESSION_MIN_NAMES) & (df.n_implied > MISSING_SESSION_SHARE * df.n_bars)
+    if missing.any():
+        log.warning("derive_adjustments: %s look like the session before them is missing or partial (a real "
+                    "ex-date touches ~1%% of names); nothing inferred for those dates",
+                    ", ".join(f"{d} ({n}/{b})" for d, n, b in
+                              df[missing][["trade_date", "n_implied", "n_bars"]].drop_duplicates().itertuples(index=False)))
+    df = df[~missing]
     rows = [{"instrument_id": int(r.instrument_id), "ex_date": r.trade_date,
              "factor": float(r.prev_close / r.last_close), "source": "nse_prev_close"}
             for r in df.itertuples()]
+    # This source is a full recomputation over the window: a row today's bars no longer support (a
+    # missing session since stored, a bar since flagged) must go, or it applies its move twice.
+    with conn.cursor() as cur:
+        cur.execute("""
+            DELETE FROM alpha.adjustment a
+             WHERE a.source = 'nse_prev_close' AND (%(start)s::date IS NULL OR a.ex_date >= %(start)s::date)
+               AND NOT EXISTS (SELECT 1 FROM unnest(%(ids)s::bigint[], %(days)s::date[]) k(i, d)
+                                WHERE k.i = a.instrument_id AND k.d = a.ex_date)""",
+                    {"start": start, "ids": [r["instrument_id"] for r in rows], "days": [r["ex_date"] for r in rows]})
+        if cur.rowcount:
+            log.warning("derive_adjustments: removed %d nse_prev_close row(s) the bars no longer support", cur.rowcount)
     written = upsert(conn, "alpha.adjustment", rows, key=("instrument_id", "ex_date"))
 
     # NSE occasionally leaves PREV_CLOSE on the old share basis even though the ex-date OHLC

@@ -1,0 +1,77 @@
+"""AF-20261203-13: a session alpha does not hold must not become thousands of corporate actions.
+
+`derive_adjustments` compares NSE's PREV_CLOSE with the instrument's last STORED bar, so when a session
+is missing every stock's next bar "implies" a factor equal to the missing day's move, which then erases
+that day from history. Live 2026-12-03: 9,606 of 10,161 rows sat on four such dates (91% of all names on
+2026-09-16). A real ex-date touches about 1% of names at most. The upsert never deleted, so storing the
+missing session afterwards would have left the false rows and applied the move twice.
+"""
+import pytest
+
+SKIP = 20
+
+
+def _sim():
+    from bharat_alpha.sim import simulate
+    return simulate(n_stocks=40, n_days=30, seed=13)
+
+
+def _ingest(conn, sim, dates):
+    from bharat_alpha.ingest.base import run_connector
+    from bharat_alpha.ingest.sources.nse_bhavcopy import NseBhavcopy
+    for d in dates:
+        run_connector(conn, NseBhavcopy(), d, raw=sim.bhavcopies[d])
+
+
+def _derive(conn):
+    from bharat_alpha.marketdata import derive_adjustments, flag_suspect_bars
+    flag_suspect_bars(conn)
+    derive_adjustments(conn)
+    conn.commit()
+
+
+def _per_date(conn):
+    with conn.cursor() as cur:
+        cur.execute("SELECT ex_date, count(*) FROM alpha.adjustment GROUP BY 1")
+        return dict(cur.fetchall())
+
+
+def test_a_missing_session_derives_nothing_and_a_real_split_still_does(conn):
+    sim = _sim()
+    gap_next = sim.dates[SKIP + 1]
+    _ingest(conn, sim, [d for d in sim.dates if d != sim.dates[SKIP]])
+    _derive(conn)
+    got = _per_date(conn)
+    assert got.get(gap_next, 0) == 0, f"{got.get(gap_next)} factors invented after a missing session"
+    split_day = sim.events["split"][1]
+    assert split_day != gap_next and got.get(split_day) == 1
+
+
+def test_rows_the_bars_no_longer_support_are_purged_and_other_sources_survive(conn):
+    sim = _sim()
+    _ingest(conn, sim, sim.dates)
+    day = sim.dates[SKIP + 1]
+    with conn.cursor() as cur:
+        cur.execute("SELECT instrument_id FROM alpha.daily_bar WHERE trade_date = %s ORDER BY 1 LIMIT 3", (day,))
+        a, b, c = [r[0] for r in cur.fetchall()]
+        for iid, src in ((a, "nse_prev_close"), (b, "legacy_ohlcv_implied"), (c, "nse_pr_bc_observed_gap")):
+            cur.execute("INSERT INTO alpha.adjustment (instrument_id, ex_date, factor, source) VALUES (%s, %s, 0.9, %s)",
+                        (iid, day, src))
+    _derive(conn)
+    with conn.cursor() as cur:
+        cur.execute("SELECT source FROM alpha.adjustment WHERE ex_date = %s ORDER BY 1", (day,))
+        assert [r[0] for r in cur.fetchall()] == ["legacy_ohlcv_implied", "nse_pr_bc_observed_gap"]
+
+
+def test_a_windowed_run_leaves_older_rows_alone(conn):
+    from bharat_alpha.marketdata import derive_adjustments
+    sim = _sim()
+    _ingest(conn, sim, sim.dates)
+    with conn.cursor() as cur:
+        cur.execute("SELECT instrument_id FROM alpha.daily_bar WHERE trade_date = %s ORDER BY 1 LIMIT 1", (sim.dates[5],))
+        iid = cur.fetchone()[0]
+        cur.execute("INSERT INTO alpha.adjustment (instrument_id, ex_date, factor, source) VALUES (%s, %s, 0.9, 'nse_prev_close')",
+                    (iid, sim.dates[5]))
+    derive_adjustments(conn, sim.dates[10])
+    conn.commit()
+    assert _per_date(conn).get(sim.dates[5]) == 1
