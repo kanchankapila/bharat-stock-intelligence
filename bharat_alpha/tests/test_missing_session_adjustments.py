@@ -75,3 +75,29 @@ def test_a_windowed_run_leaves_older_rows_alone(conn):
     derive_adjustments(conn, sim.dates[10])
     conn.commit()
     assert _per_date(conn).get(sim.dates[5]) == 1
+
+
+def test_one_stock_missing_one_bar_gets_no_factor_and_adjacent_split_still_does(conn):
+    # The per-instrument form of the same gap, far under the 2% share: live 2026-12-04, 149 of the 155
+    # surviving rows compared PREV_CLOSE with a bar 1 to 92 sessions old.
+    sim = _sim()
+    _ingest(conn, sim, sim.dates)
+    split_iid_day = sim.events["split"][1]
+    day, after = sim.dates[SKIP], sim.dates[SKIP + 1]
+    with conn.cursor() as cur:
+        cur.execute("""SELECT b.instrument_id FROM alpha.daily_bar b WHERE b.trade_date = %s
+                       AND NOT EXISTS (SELECT 1 FROM alpha.daily_bar x WHERE x.instrument_id = b.instrument_id
+                                        AND x.trade_date = %s AND abs(x.prev_close / b.close - 1) > 0.002)
+                       ORDER BY 1 LIMIT 1""", (day, after))
+        iid = cur.fetchone()[0]
+        cur.execute("DELETE FROM alpha.daily_bar WHERE instrument_id = %s AND trade_date = %s", (iid, day))
+        cur.execute("""UPDATE alpha.daily_bar SET prev_close = 1.05 * (SELECT close FROM alpha.daily_bar
+                       WHERE instrument_id = %s AND trade_date = %s), close = 1.05 * close, open = 1.05 * open,
+                       high = 1.05 * high, low = 1.05 * low WHERE instrument_id = %s AND trade_date = %s""",
+                    (iid, sim.dates[SKIP - 1], iid, after))
+        assert cur.rowcount == 1
+    _derive(conn)
+    with conn.cursor() as cur:
+        cur.execute("SELECT count(*) FROM alpha.adjustment WHERE instrument_id = %s AND ex_date = %s", (iid, after))
+        assert cur.fetchone()[0] == 0, "a factor was inferred across a bar this stock is missing"
+    assert _per_date(conn).get(split_iid_day) == 1

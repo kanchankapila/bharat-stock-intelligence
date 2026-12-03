@@ -36,16 +36,18 @@ log = logging.getLogger(__name__)
 
 def derive_adjustments(conn: psycopg.Connection, start: dt.date | None = None) -> int:
     q = """
-    WITH b AS (
-      -- Only the IMMEDIATELY preceding bar can anchor an inference, and only if it is itself
-      -- trustworthy: after a bad print, the last good close is two sessions old and the gap
-      -- to prev_close is an ordinary price move, not a corporate action.
-      SELECT instrument_id, trade_date, prev_close, is_suspect,
+    WITH cal AS (
+      SELECT trade_date, LAG(trade_date) OVER (ORDER BY trade_date) AS prior_session FROM alpha.trading_day
+    ), b AS (
+      -- Only the bar of the IMMEDIATELY preceding session can anchor an inference, and only if it is
+      -- itself trustworthy: against an older close (a bad print, or a bar this store lacks while NSE's
+      -- PREV_CLOSE saw the trade) the gap is an ordinary price move, not a corporate action.
+      SELECT instrument_id, trade_date, prev_close, is_suspect, LAG(trade_date) OVER w AS last_date,
              LAG(close) OVER w AS last_close, LAG(is_suspect) OVER w AS last_suspect
       FROM alpha.daily_bar
       WINDOW w AS (PARTITION BY instrument_id ORDER BY trade_date)
     ), c AS (
-      SELECT instrument_id, trade_date, prev_close, last_close,
+      SELECT instrument_id, trade_date, prev_close, last_close, last_date,
              (prev_close IS NOT NULL AND prev_close > 0 AND ABS(prev_close - last_close) > %(abs)s
               AND ABS(prev_close / last_close - 1) > %(rel)s) AS implies
       FROM b
@@ -55,7 +57,9 @@ def derive_adjustments(conn: psycopg.Connection, start: dt.date | None = None) -
       SELECT c.*, COUNT(*) FILTER (WHERE implies) OVER p AS n_implied, COUNT(*) OVER p AS n_bars
       FROM c WINDOW p AS (PARTITION BY trade_date)
     )
-    SELECT instrument_id, trade_date, prev_close, last_close, n_implied, n_bars FROM d WHERE implies
+    SELECT d.instrument_id, d.trade_date, d.prev_close, d.last_close, d.n_implied, d.n_bars
+      FROM d JOIN cal ON cal.trade_date = d.trade_date
+     WHERE d.implies AND d.last_date = cal.prior_session
     """
     df = read_df(conn, q, {"abs": ADJ_ABS_TOL, "rel": ADJ_REL_TOL, "start": start})
     missing = (df.n_implied >= MISSING_SESSION_MIN_NAMES) & (df.n_implied > MISSING_SESSION_SHARE * df.n_bars)
