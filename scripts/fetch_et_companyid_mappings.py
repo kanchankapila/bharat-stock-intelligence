@@ -11,7 +11,7 @@ import re
 import json
 import time
 import sys
-from concurrent.futures import ThreadPoolExecutor, as_completed
+
 import requests
 
 OUTPUT_FILE = os.path.join(os.path.dirname(__file__), "et_mappings.json")
@@ -141,6 +141,18 @@ def save_mappings(mappings):
         print(f"Error saving mappings: {e}")
 
 
+def resolve_serial(symbols, fetch, on_result, pause=1.0):
+    """One symbol at a time, paced; returns the symbol ET refused at, or None. A block
+    stops the run: continuing only keeps the vendor's block warm (2026-12-03 incident)."""
+    for sym in symbols:
+        result = fetch(sym)
+        on_result(sym, result)
+        if result.get("status") == "forbidden":
+            return sym
+        time.sleep(pause)
+    return None
+
+
 def load_stocklist_rows():
     with open(STOCKLIST_FILE, encoding="utf-8-sig") as f:
         return json.load(f)
@@ -190,60 +202,40 @@ def main():
         print("All symbols have already been fetched!")
         return
 
-    max_workers = 5
-    print(f"Starting fetch with {max_workers} threads...")
     session = requests.Session()
-
     count = 0
     total = len(symbols_to_fetch)
     success_count = 0
     not_found_count = 0
     error_count = 0
 
-    def worker_task(sym):
-        time.sleep(0.2)
-        return sym, fetch_et_data(sym, session, isin=isin_by_sym[sym])
+    def record(symbol, result):
+        nonlocal count, success_count, not_found_count, error_count
+        count += 1
+        if result["status"] == "success":
+            mappings[symbol] = {
+                "symbol": symbol,
+                "name": result["name"],
+                "companyid": result["companyid"],
+                "et_symbol": result["et_symbol"],
+                "et_seoname": result["et_seoname"],
+            }
+            success_count += 1
+            print(f"[{count}/{total}] {symbol} -> companyid: {result['companyid']}")
+        elif result["status"] == "not_found":
+            not_found_count += 1
+            print(f"[{count}/{total}] {symbol} -> NOT FOUND")
+        else:
+            error_count += 1
+            print(f"[{count}/{total}] {symbol} -> {result['status'].upper()}: {result.get('error')}")
+        if count % 20 == 0:
+            save_mappings(mappings)
 
     try:
-        with ThreadPoolExecutor(max_workers=max_workers) as executor:
-            future_to_sym = {executor.submit(worker_task, sym): sym for sym in symbols_to_fetch}
-
-            for future in as_completed(future_to_sym):
-                sym = future_to_sym[future]
-                try:
-                    symbol, result = future.result()
-                    count += 1
-
-                    if result["status"] == "success":
-                        mappings[symbol] = {
-                            "symbol": symbol,
-                            "name": result["name"],
-                            "companyid": result["companyid"],
-                            "et_symbol": result["et_symbol"],
-                            "et_seoname": result["et_seoname"],
-                        }
-                        success_count += 1
-                        print(f"[{count}/{total}] {symbol} -> companyid: {result['companyid']}")
-                    elif result["status"] == "not_found":
-                        not_found_count += 1
-                        print(f"[{count}/{total}] {symbol} -> NOT FOUND")
-                    elif result["status"] == "forbidden":
-                        error_count += 1
-                        print(f"[{count}/{total}] {symbol} -> BLOCKED. Skipping -- will retry on next run.")
-                    else:
-                        error_count += 1
-                        print(f"[{count}/{total}] {symbol} -> ERROR: {result.get('error')}")
-
-                    if count % 20 == 0:
-                        save_mappings(mappings)
-
-                except KeyboardInterrupt:
-                    print("\nFetch interrupted by user. Saving progress...")
-                    save_mappings(mappings)
-                    raise
-                except Exception as exc:
-                    print(f"{sym} generated an exception: {exc}")
-
+        blocked_at = resolve_serial(
+            symbols_to_fetch, lambda s: fetch_et_data(s, session, isin=isin_by_sym[s]), record)
+        if blocked_at:
+            print(f"ET refused at {blocked_at}; stopped. Re-run later.", file=sys.stderr)
     finally:
         save_mappings(mappings)
         print("\n--- Summary ---")

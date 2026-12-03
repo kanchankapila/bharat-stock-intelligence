@@ -70,3 +70,37 @@ def test_page_isin_raises_on_a_vendor_block():
         except et.VendorBlocked:
             continue
         raise AssertionError(f"HTTP {status} read as no ISIN")
+
+
+def test_resolver_stops_at_the_first_block():
+    calls = []
+
+    def fetch(sym):
+        calls.append(sym)
+        return {"status": "forbidden"} if sym == "B" else {"status": "not_found"}
+
+    seen = []
+    stopped = et.resolve_serial(["A", "B", "C"], fetch, lambda s, r: seen.append(s), pause=0)
+    assert calls == ["A", "B"] and stopped == "B"
+
+
+def test_resolver_runs_everything_when_nothing_is_blocked():
+    calls = []
+    stopped = et.resolve_serial(["A", "B"], lambda s: calls.append(s) or {"status": "success"},
+                                lambda s, r: None, pause=0)
+    assert calls == ["A", "B"] and stopped is None
+
+
+class _Seq:
+    """Search answers with one equity hit; the verification page is refused."""
+
+    def get(self, url, *a, **k):
+        if "fuzzy-search" in url:
+            r = _Resp(200)
+            r.json = lambda: {"companies": [INFY]}
+            return r
+        return _Resp(403)
+
+
+def test_fetch_et_data_reports_a_blocked_page_as_forbidden():
+    assert et.fetch_et_data("INFY", _Seq(), isin="INE009A01021")["status"] == "forbidden"
