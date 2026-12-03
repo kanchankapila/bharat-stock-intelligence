@@ -99,3 +99,65 @@ def test_derived_factors_are_checked_against_the_exchange_record(conn):
                                     FROM pg_constraint WHERE conname = 'dq_result_status_check'""").s)
     assert allowed >= {"pass", "warn", "fail"}
     assert {r.status for r in check_adjustments(conn, last)} <= allowed
+
+
+@pytest.mark.parametrize("purpose,factor", [
+    ("FV SPLT FRM RS 5 TO RE 1", 0.2),
+    ("FV SPLT FRM RS 5 TO RS 2", 0.4),
+    ("FV SPLT FRM RS10 TO RE1", 0.1),
+    ("FVSPLT FRM RS 10 TO RE 1", 0.1),
+    ("FVSPLT FRM RS 10 TO RS 2", 0.2),
+    ("FVSPLT FRM RS 10 TO RS 5", 0.5),
+    ("FVSPLT FRM RS 5 TO RE 1", 0.2),
+])
+def test_the_abbreviated_split_text_nse_actually_publishes(purpose, factor):
+    # every split NSE's PR file carried from 2026-09-30 to 2026-12-01 was stored as 'other'
+    kind, f = classify_purpose(purpose)
+    assert kind == "split" and f == pytest.approx(factor)
+
+
+def test_a_special_dividend_abbreviation_is_not_a_split():
+    kind, f = classify_purpose("SPLDIV - RS 21 PER SH")
+    assert kind != "split" and f is None
+
+
+@pytest.mark.parametrize("declared,adjusted", [("FVSPLT FRM RS 10 TO RS 2", True),
+                                               ("FVSPLT FRM RS 10 TO RS 5", False),
+                                               (None, False)])
+def test_a_large_split_left_on_the_old_prev_close_is_applied_only_when_declared_ratio_matches(conn, declared, adjusted):
+    # Live INTERARCH 2026-11-30: PREV_CLOSE stayed on the old basis, so the -80% ex-date bar was
+    # flagged implausible_move, and a flagged bar could never corroborate the exchange's own action.
+    from bharat_alpha.ingest.base import run_connector
+    from bharat_alpha.ingest.sources.nse_bhavcopy import NseBhavcopy
+    from bharat_alpha.ingest.sources.nse_pr import NsePrBundle
+    from bharat_alpha.marketdata import derive_adjustments, flag_suspect_bars, load_panel
+    from bharat_alpha.sim import simulate
+
+    sim = simulate(n_stocks=6, n_days=40, seed=13)
+    for d in sim.dates:
+        run_connector(conn, NseBhavcopy(), d, raw=sim.bhavcopies[d])
+    day = sim.dates[25]
+    with conn.cursor() as cur:
+        cur.execute("""SELECT s.symbol, s.instrument_id FROM alpha.symbol_history s WHERE s.valid_to IS NULL
+                       AND s.symbol <> %s ORDER BY 1 LIMIT 1""", (sim.events["split"][0],))
+        sym, iid = cur.fetchone()
+        cur.execute("""UPDATE alpha.daily_bar SET open = open * 0.2, high = high * 0.2, low = low * 0.2,
+                       close = close * 0.2, vwap = vwap * 0.2,
+                       prev_close = CASE WHEN trade_date = %s THEN prev_close ELSE prev_close * 0.2 END
+                       WHERE instrument_id = %s AND trade_date >= %s""", (day, iid, day))
+    if declared:
+        assert run_connector(conn, NsePrBundle(), day, raw=bc([(sym, day, declared)]))[0] == "success"
+    flag_suspect_bars(conn)
+    derive_adjustments(conn)
+    conn.commit()
+    with conn.cursor() as cur:
+        cur.execute("SELECT is_suspect FROM alpha.daily_bar WHERE instrument_id = %s AND trade_date = %s", (iid, day))
+        suspect = cur.fetchone()[0]
+        cur.execute("SELECT factor::float8 FROM alpha.adjustment WHERE instrument_id = %s AND ex_date = %s", (iid, day))
+        rows = cur.fetchall()
+    if adjusted:
+        assert not suspect and rows == [(pytest.approx(0.2),)]
+        close = load_panel(conn, sim.dates[0], sim.dates[-1]).close[iid]
+        assert close.ffill().pct_change().abs().max() < 0.3
+    else:
+        assert suspect and rows == []

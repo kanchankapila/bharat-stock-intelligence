@@ -134,10 +134,17 @@ def flag_suspect_bars(conn: psycopg.Connection, start: dt.date | None = None) ->
             WHEN high < low THEN 'high_below_low'
             WHEN close > high * 1.0005 OR close < low * 0.9995 THEN 'close_outside_range'
             WHEN open > high * 1.0005 OR open < low * 0.9995 THEN 'open_outside_range'
-            WHEN prev_close > 0 AND ABS(close / prev_close - 1) > %(mx)s THEN 'implausible_move'
+            -- A split NSE left on the old PREV_CLOSE basis is not implausible when the exchange's own
+            -- PR file declares a ratio the move matches; flagged, it could never corroborate that ratio.
+            WHEN prev_close > 0 AND ABS(close / prev_close - 1) > %(mx)s AND NOT EXISTS (
+                   SELECT 1 FROM alpha.corporate_event e
+                    WHERE e.source = 'nse_pr_bc' AND e.instrument_id = bar.instrument_id
+                      AND e.event_date = bar.trade_date AND e.detail->>'expected_factor' IS NOT NULL
+                      AND ABS((bar.close / bar.prev_close) / (e.detail->>'expected_factor')::float8 - 1) <= %(tol)s
+                 ) THEN 'implausible_move'
             ELSE NULL
           END AS reason
-        FROM alpha.daily_bar
+        FROM alpha.daily_bar bar
         WHERE (%(start)s::date IS NULL OR trade_date >= %(start)s::date)
       ) x
     ) s
@@ -145,7 +152,7 @@ def flag_suspect_bars(conn: psycopg.Connection, start: dt.date | None = None) ->
       AND (b.is_suspect IS DISTINCT FROM s.bad OR b.suspect_reason IS DISTINCT FROM s.reason)
     """
     with conn.cursor() as cur:
-        cur.execute(q, {"mx": MAX_ABS_DAILY_MOVE, "start": start})
+        cur.execute(q, {"mx": MAX_ABS_DAILY_MOVE, "tol": EVENT_GAP_REL_TOL, "start": start})
         return cur.rowcount
 
 

@@ -9,7 +9,7 @@ two. Dividends, rights and other purposes are stored as events with no factor.
 Purpose parsing is deliberately narrow — only the phrasings with an unambiguous ratio produce a
 factor; anything else is kept as 'other' with its text, never guessed:
   BONUS a:b                       -> b / (a + b)
-  (FACE VALUE) SPLIT / SUB-DIVISION FROM RS x TO RS y  -> y / x
+  (FACE VALUE) SPLIT / SPLT / SUB-DIVISION FROM RS x TO RS y  -> y / x     (live text: "FVSPLT FRM ...")
   CONSOLIDATION FROM RS x TO RS y -> y / x   (> 1)
 """
 from __future__ import annotations
@@ -54,7 +54,7 @@ def classify_purpose(purpose: str) -> tuple[str, float | None]:
     if "CONSOLIDATION" in p and (m := FACE.search(p)):
         x, y = float(m.group(1)), float(m.group(2))
         return "consolidation", (y / x) if x > 0 and y > x else None
-    if ("SPLIT" in p or "SUB-DIVISION" in p or "SUBDIVISION" in p) and (m := FACE.search(p)):
+    if ("SPLIT" in p or "SPLT" in p or "SUB-DIVISION" in p or "SUBDIVISION" in p) and (m := FACE.search(p)):
         x, y = float(m.group(1)), float(m.group(2))
         return "split", (y / x) if x > y > 0 else None
     for kind in ("DIVIDEND", "RIGHTS", "INTEREST", "REDEMPTION", "AGM", "BUYBACK"):
