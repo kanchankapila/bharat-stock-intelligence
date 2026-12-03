@@ -16,6 +16,14 @@ user's instruction "fix all one by one ... testing once it's resolved". No separ
 
 ### Task 1: Delete confirmed-dead modules and the dead SQLite cast helper
 
+**As executed (ruling after the user asked for a one-by-one re-review):** deleted `fix_audit`,
+`audit_new_modules`, `workflow_orchestrator` (+test), `screener_optimization_engine`,
+`mojo_factor_decomposition`, `microstructure_features`, `microstructure_signals`,
+`cost_aware_sizing`, `market_constraints` (+test) and `stripPgCasts`. Kept `cpcv`,
+`trend_scanning`, `graded_alpha_adapter`, `dynamic_exit`, `transaction_costs`,
+`backfill_macro_history`, `provider_score_reverse_engineering` (it writes the table
+`scoring.router` serves) and the DL engine. The list below is the original plan.
+
 Files: delete `src/server/{backfill_macro_history,cpcv,fix_audit,graded_alpha_adapter,
 microstructure_features,mojo_factor_decomposition,provider_score_reverse_engineering,
 screener_optimization_engine,trend_scanning,workflow_orchestrator}.py` and their own tests

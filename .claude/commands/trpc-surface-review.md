@@ -21,8 +21,8 @@ flag it either way per `/canonical-read-audit`.
 ## 2. SQL dialect checks (`bugs-data-layer.md`'s "SQL dialect" table)
 
 - Raw `%s` placeholders in a Postgres branch instead of `?` through `translate()`.
-- Multi-word casts (`::double precision`) — use `::float8`; `stripPgCasts` only matches
-  single-token type names.
+- Multi-word casts (`::double precision`) are valid Postgres; `::float8` is the house spelling.
+  (The SQLite-only `stripPgCasts` that could not parse them was deleted 2026-12-03.)
 - `STDDEV`, `DISTINCT ON`, `NOW()`, `ANY(ARRAY[])` — Postgres-only. Every *real* process is on
   Postgres (`usePostgres()` reads no env var outside a test runner), so these are safe in
   production; the risk is the **vitest** path, where `dbAsync` still has a SQLite arm. Also watch
