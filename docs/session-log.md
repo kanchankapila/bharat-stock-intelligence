@@ -12709,3 +12709,9 @@ Closed AF-20261127-06, AF-20261120-02 and AF-20261119-24 on live reads (11:22-11
 - Dead-column sweep: most were legacy twins; 23 verified columns added to the sweep's expected list.
 - My own slips this round: a syntax error and two wrong-API guesses in the study script (walrus in a comprehension, `.keys()` on a cursor), and a tz-aware date column; all fixed before any result was read.
 - Gate note: it is market hours, so only targeted tests were run (Python 18 passed, vitest 234 passed, tsc clean); a full pytest and vitest run is owed after 16:30 IST, and CI runs the full suites on push.
+
+### 2026-12-03, afternoon (rewrite review; bharat_alpha split/bonus history)
+- Checked an external "rewrite from scratch" review against the record: no rewrite; most proposed methods already exist in bharat_alpha / bharat-edge / `signal_eval.py` or were graded. Its hold-buffer claim is wrong (R7 A and B net about equal, both FAIL).
+- Owner asked to enhance bharat-edge or bharat_alpha; chose bharat_alpha (live and self-grading; bharat-edge's Phase 1 is another writer's uncommitted tree). Re-measured AF-20261104-04 live: legacy-imported bars (2021-01..2026-09-28) keep PREV_CLOSE on the old basis, so 801 sub-0.65 one-day falls had 18 factors (BAJFINANCE read -90%). New `bqa import-adjustments` takes each factor from the legacy TEJ-repaired `stock_ohlcv` (raw gap / adjusted gap), scoped to legacy bars, never overwriting; dry run accepts 556 and fixes 453 of 783 falls. Test red first, two negative controls (write disabled; scope filter removed). Production write + retrain wait on the owner (AF-20261203-07).
+- bharat_intel holds F&O and option history from 2021-01 (1,461 dates) while alpha's start 2024-07-01: the largest import gap. Participant OI is already in alpha from 2021.
+- Gate note: market hours, so only targeted bharat_alpha tests ran (25 passed); the full alpha suite is owed after 16:30 IST.

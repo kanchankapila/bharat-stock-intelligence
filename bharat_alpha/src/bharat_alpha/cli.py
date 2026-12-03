@@ -124,6 +124,19 @@ def import_shareholding(legacy_dsn: str):
         _print(import_legacy_shareholding(conn, legacy))
 
 
+@app.command("import-adjustments")
+def import_adjustments(legacy_dsn: str, dry_run: bool = False):
+    """Split/bonus factors for legacy-imported history, from the legacy TEJ-repaired stock_ohlcv."""
+    import psycopg
+
+    from bharat_alpha.db import connect
+    from bharat_alpha.ingest.sources.legacy_bridge import import_legacy_adjustments
+
+    with connect() as conn, psycopg.connect(legacy_dsn) as legacy:
+        conn.read_only = dry_run
+        _print({**import_legacy_adjustments(conn, legacy, write=not dry_run), "dry_run": dry_run})
+
+
 @app.command("compare-legacy")
 def compare_legacy(legacy_dsn: str, start: str, end: str, horizon: int = 21, timeframe: str = typer.Option(None)):
     """Grade legacy unified_recommendations and this system's published ranking on the same dates."""
