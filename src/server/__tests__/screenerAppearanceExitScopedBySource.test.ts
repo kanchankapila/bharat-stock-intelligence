@@ -38,4 +38,20 @@ describe('screener_appearances exits are scoped to the writing provider (AF-2026
   it.each(snapshots)('$f compares only its own active episodes', ({ line }) => {
     expect(line).toMatch(/AND source = '[a-z_]+'/);
   });
+
+  // 2026-12-03: screener_history_log carries `source` but its PK is (symbol, screener_id,
+  // entry_date), and the AF-20261120-06 fix scoped only the sibling screener_appearances exit.
+  const logExits = readdirSync(dir)
+    .filter(f => f.endsWith('.ts'))
+    .flatMap(f => readFileSync(join(dir, f), 'utf8').split('\n')
+      .filter(l => /UPDATE screener_history_log SET exit_date/.test(l))
+      .map(line => ({ f, line })));
+
+  it('finds the two screener_history_log writers (non-vacuity)', () => {
+    expect(logExits.map(s => s.f).sort()).toEqual(['moneycontrolScreener.ts', 'trendlyneScreener.ts']);
+  });
+
+  it.each(logExits)('$f closes only its own screener_history_log episodes', ({ line }) => {
+    expect(line).toMatch(/AND source = '[a-z_]+'/);
+  });
 });

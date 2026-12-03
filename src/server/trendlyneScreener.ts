@@ -265,7 +265,7 @@ export async function saveScreenerStocksToDB(
       );
       await dbTransaction(async (tx) => {
         for (const sym of exited) {
-          await tx.run(`UPDATE screener_history_log SET exit_date = ? WHERE symbol = ? AND screener_id = ? AND exit_date IS NULL`, [today, sym, screenerId]);
+          await tx.run(`UPDATE screener_history_log SET exit_date = ? WHERE symbol = ? AND screener_id = ? AND exit_date IS NULL AND source = 'trendlyne'`, [today, sym, screenerId]);
         }
       });
     }
