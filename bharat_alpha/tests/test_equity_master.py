@@ -157,3 +157,41 @@ def test_constituents_never_steals_an_isin_another_instrument_holds(conn):
     assert st[0] == "success", read_df(conn, "SELECT detail FROM alpha.ingest_run ORDER BY run_id DESC LIMIT 1").detail[0]
     assert _isins(conn) == {a: "INE333A01011", b: None}
     assert read_df(conn, "SELECT sector FROM alpha.instrument WHERE instrument_id=%s", (b,)).sector[0] == "Banks"
+
+
+ETF_HEADER = "Symbol,Underlying Asset,SecurityName,DateofListing,MarketLot,ISINNumber,FaceValue,ETF Underlying,Underlying Key\n"
+
+
+def test_etf_list_keeps_only_fund_isins():
+    from bharat_alpha.ingest.sources.nse_equity_master import parse_etf_list
+    rows = parse_etf_list(ETF_HEADER + "NIFTYBEES,Nifty 50,NIPINDETFNIFTYBEES,08-Jan-02,1,INF204KB14I2,1,EQUITY,Nifty 50\n"
+                                       "ODDROW,x,Odd Row,08-Jan-02,1,INE000A01011,1,EQUITY,x\n")
+    assert [(r["symbol"], r["isin"]) for r in rows] == [("NIFTYBEES", "INF204KB14I2")]
+
+
+def test_etfs_are_kept_out_of_the_universe(conn):
+    """ETFs trade as EQ and are absent from EQUITY_L, so nothing marked them: on 2026-12-02, 130
+    instruments with no ISIN cleared the Rs 1 cr turnover floor, led by SILVERBEES / GOLDBEES / LIQUIDBEES,
+    and were ranked and benchmarked as stocks. NSE's ETF list gives each its fund (INF) ISIN."""
+    from bharat_alpha.features import universe_mask
+    from bharat_alpha.ingest.base import run_connector
+    from bharat_alpha.ingest.sources.nse_bhavcopy import NseBhavcopy
+    from bharat_alpha.ingest.sources.nse_equity_master import NseEtfMaster
+    from bharat_alpha.marketdata import load_panel
+    from bharat_alpha.sim import simulate
+
+    sim = simulate(n_stocks=6, n_days=80, seed=5)
+    for d in sim.dates:
+        run_connector(conn, NseBhavcopy(), d, raw=sim.bhavcopies[d])
+    conn.commit()
+    fund = sorted(set(_isins(conn)))[0]
+    sym = next(s for s, i in ((s, _iid(conn, s)) for s in [f"SIM00{k}" for k in range(6)]) if i == fund)
+    before = universe_mask(load_panel(conn, sim.dates[0], sim.dates[-1]))
+    assert before[fund].any()                                   # the sim names are all eligible somewhere
+    st = run_connector(conn, NseEtfMaster(), sim.dates[-1],
+                       raw=ETF_HEADER + f"{sym},Gold,SOME GOLD ETF,08-Jan-02,1,INF000A01019,1,GOLD,Gold\n")
+    assert st[0] == "success"
+    assert _isins(conn)[fund] == "INF000A01019"
+    after = universe_mask(load_panel(conn, sim.dates[0], sim.dates[-1]))
+    assert not after[fund].any()
+    assert after.drop(columns=[fund]).equals(before.drop(columns=[fund]))   # nobody else moves

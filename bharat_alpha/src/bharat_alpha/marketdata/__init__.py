@@ -128,6 +128,7 @@ class Panel:
     deliv_pct: pd.DataFrame
     traded: pd.DataFrame        # bool: a (non-suspect) bar exists
     series: pd.DataFrame        # object: exchange series code
+    funds: frozenset = frozenset()   # instrument ids carrying a fund (INF) ISIN: ETFs, never in the universe
 
     @property
     def dates(self) -> pd.DatetimeIndex:
@@ -175,8 +176,9 @@ def load_panel(conn: psycopg.Connection, start: dt.date, end: dt.date) -> Panel:
         index="d", columns="i", values="v").reindex(idx)
     series = bars.pivot(index="trade_date", columns="instrument_id", values="series").reindex(idx)
     traded = wide("close").notna()
+    funds = frozenset(int(i) for i in read_df(conn, "SELECT instrument_id FROM alpha.instrument WHERE left(isin, 3) = 'INF'").instrument_id)
     return Panel(
         open=wide("open", True), high=wide("high", True), low=wide("low", True), close=wide("close", True),
         raw_close=wide("close"), vwap=wide("vwap", True), volume=volume, turnover=wide("turnover_inr"), deliv_pct=wide("deliv_pct"),
-        traded=traded, series=series,
+        traded=traded, series=series, funds=funds,
     )

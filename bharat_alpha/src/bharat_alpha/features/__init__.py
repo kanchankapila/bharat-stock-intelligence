@@ -653,8 +653,9 @@ def universe_mask(p: Panel) -> pd.DataFrame:
     adt20 = p.turnover.rolling(20, min_periods=15).mean()
     history = p.traded.cumsum()
     ok_series = p.series.isin(list(s.equity_series))
+    not_fund = pd.Series(~p.close.columns.isin(list(p.funds)), index=p.close.columns)
     return (p.traded & ok_series & (p.raw_close >= s.min_price_inr) & (adt20 >= s.min_adt_inr)
-            & (history >= s.min_history_days))
+            & (history >= s.min_history_days) & not_fund)
 
 
 def cs_rank_gauss(x: pd.DataFrame, mask: pd.DataFrame) -> pd.DataFrame:

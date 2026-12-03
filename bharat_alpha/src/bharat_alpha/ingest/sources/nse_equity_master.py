@@ -110,3 +110,33 @@ class NseEquityMaster(Connector):
             log.warning("EQUITY_L: %d ISIN(s) held by an instrument that traded concurrently, left unmerged: %s",
                         len(conflicts), ", ".join(conflicts[:20]))
         return n
+
+
+ETF_URL = "https://nsearchives.nseindia.com/content/equities/eq_etfseclist.csv"
+
+
+def parse_etf_list(text: str) -> list[dict]:
+    """NSE's ETF list; only fund ISINs (INF...) are kept, so a stray equity row cannot mark a stock."""
+    out = []
+    for raw in csv.DictReader(io.StringIO(text.lstrip("﻿"))):
+        row = {(k or "").strip(): (v or "").strip() for k, v in raw.items()}
+        sym, isin = row.get("Symbol", "").upper(), row.get("ISINNumber", "").upper()
+        if sym and isin.startswith("INF"):
+            out.append({"symbol": sym, "name": row.get("SecurityName") or None, "isin": isin})
+    return out
+
+
+class NseEtfMaster(NseEquityMaster):
+    """ETFs trade as series EQ and are absent from EQUITY_L, so without this they carry no ISIN and are
+    ranked as stocks. Attaching each one's fund ISIN lets features.universe_mask exclude it."""
+    name = "nse_etf_master"
+    description = "NSE ETF list: fund (INF) ISIN for every listed ETF, which keeps ETFs out of the universe"
+    health = Health(table="alpha.instrument", date_column="last_seen", sparse=True, warn_after_sessions=30)
+
+    def fetch(self, client: HttpClient, on: dt.date) -> str:
+        resp = client.get(ETF_URL, headers={"Referer": "https://www.nseindia.com/"})
+        resp.raise_for_status()
+        return resp.text
+
+    def parse(self, raw: str, on: dt.date) -> list[dict]:
+        return parse_etf_list(raw)
