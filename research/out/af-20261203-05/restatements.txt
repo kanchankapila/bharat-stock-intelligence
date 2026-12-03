@@ -1,0 +1,2 @@
+revenue: all periods 85/60397 differ (0.14%); since 2025-03 85/9183 (0.93%), symbols 68 of 1562
+eps: all periods 118/62655 differ (0.19%); since 2025-03 115/9556 (1.20%), symbols 81 of 1618

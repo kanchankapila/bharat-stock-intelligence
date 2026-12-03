@@ -1,0 +1,44 @@
+harness gate: 60/60 returns match independent SQL
+sessions 2021-12-01..2026-12-02, participant from 2022-01-03, expiry exclusions 118, files missing 4
+
+F1: leak check corr(signal, same-day return) +0.561; after controls -0.000
+
+F2: leak check corr(signal, same-day return) +0.103; after controls +0.000
+
+C1: leak check corr(signal, same-day return) -0.472; after controls -0.000
+
+F1 h1 n=1089 corr +0.0622 (raw +0.0113, raw p 0.804) t_nw +1.70 p_nw 0.093 p_shift 0.039 Holm no
+   halves +0.0685 / +0.0558; years with expected sign 4/5: 2022:+0.285 2023:+0.013 2024:-0.080 2025:+0.003 2026:+0.095
+   book alpha -0.66 bps/day (t -0.25, p 0.807); gross +5.37; at 0.20% -3.02; no cost +5.37; turnover 0.84/day
+   raw net -0.65; long-or-flat +0.43 vs buy-and-hold +1.50; avg position +0.00
+   VERDICT: no evidence at this size
+
+F1 h5 n=1086 corr +0.0284 (raw +0.0263, raw p 0.551) t_nw +0.75 p_nw 0.526 p_shift 0.408 Holm no
+   halves +0.0760 / -0.0191; years with expected sign 2/5: 2022:+0.241 2023:+0.064 2024:-0.093 2025:-0.008 2026:-0.072
+   book alpha -0.55 bps/day (t -0.40, p 0.724); gross +0.88; at 0.20% -1.11; no cost +0.88; turnover 0.20/day
+   raw net -0.54; long-or-flat +0.73 vs buy-and-hold +1.50; avg position +0.00
+   VERDICT: no evidence at this size
+
+F2 h1 n=985 corr -0.0118 (raw -0.0089, raw p 0.722) t_nw -0.47 p_nw 0.631 p_shift 0.651 Holm no
+   halves -0.0321 / +0.0084; years with expected sign 2/5: 2022:-0.026 2023:+0.016 2024:-0.072 2025:-0.011 2026:+0.032
+   book alpha -1.53 bps/day (t -0.60, p 0.553); gross -0.41; at 0.20% -1.97; no cost -0.41; turnover 0.16/day
+   raw net -1.85; long-or-flat +0.53 vs buy-and-hold +2.90; avg position -0.11
+   VERDICT: no evidence at this size
+
+F2 h5 n=982 corr +0.0071 (raw +0.0081, raw p 0.896) t_nw +0.14 p_nw 0.907 p_shift 0.918 Holm no
+   halves -0.0599 / +0.0740; years with expected sign 3/5: 2022:-0.247 2023:+0.035 2024:-0.013 2025:+0.080 2026:+0.062
+   book alpha -1.95 bps/day (t -0.94, p 0.411); gross -1.33; at 0.20% -2.19; no cost -1.33; turnover 0.08/day
+   raw net -2.28; long-or-flat +0.16 vs buy-and-hold +2.90; avg position -0.11
+   VERDICT: no evidence at this size
+
+C1 h1 n=1089 corr -0.0740 (raw -0.0338, raw p 0.437) t_nw -2.18 p_nw 0.036 p_shift 0.012 Holm no
+   halves -0.0597 / -0.0883; years with expected sign 4/5: 2022:-0.198 2023:-0.038 2024:+0.033 2025:-0.091 2026:-0.078
+   book alpha -0.59 bps/day (t -0.23, p 0.817); gross +5.66; at 0.20% -3.04; no cost +5.66; turnover 0.87/day
+   raw net -0.61; long-or-flat +0.45 vs buy-and-hold +1.50; avg position -0.01
+   VERDICT: no evidence at this size
+
+C1 h5 n=1086 corr -0.0418 (raw -0.0386, raw p 0.336) t_nw -1.29 p_nw 0.264 p_shift 0.215 Holm no
+   halves -0.0745 / -0.0092; years with expected sign 3/5: 2022:-0.203 2023:-0.060 2024:+0.064 2025:-0.059 2026:+0.060
+   book alpha +0.31 bps/day (t +0.23, p 0.839); gross +1.75; at 0.20% -0.26; no cost +1.75; turnover 0.20/day
+   raw net +0.29; long-or-flat +0.37 vs buy-and-hold +1.50; avg position -0.01
+   VERDICT: no evidence at this size

@@ -25,6 +25,7 @@ import pytest
 sys.path.insert(0, os.path.dirname(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 from conftest import pg_available  # noqa: E402
+import marketsmojo_financials_fetcher as mm  # noqa: E402
 from marketsmojo_financials_fetcher import (  # noqa: E402
     load_recently_checked,
     mark_checked,
@@ -68,3 +69,52 @@ def test_old_checked_row_falls_outside_the_staleness_window(db):
     )
     db.commit()
     assert "OLDSYM" not in load_recently_checked(db, staleness_days=7)
+
+
+class _KeepOpen:
+    """run() closes its connection; the fixture still owns it."""
+
+    def __init__(self, conn):
+        self._c = conn
+
+    def __getattr__(self, name):
+        return getattr(self._c, name)
+
+    def close(self):
+        pass
+
+
+def test_run_refetches_a_recently_checked_symbol_that_has_filed_a_newer_quarter(db, monkeypatch):
+    # AF-20261203-05: the 90-day skip hid the whole Sep-quarter results season (7 symbols had it).
+    db.execute("CREATE TABLE marketsmojo_financials_history (symbol TEXT, statement TEXT, period_label TEXT, "
+               "line_item TEXT, value NUMERIC, fetched_at TEXT, "
+               "PRIMARY KEY (symbol, statement, period_label, line_item))")
+    db.execute("CREATE TABLE nse_results_filings (symbol TEXT, period_end DATE, broadcast_ts TIMESTAMPTZ)")
+    for sym, label in (("BEHIND", "jun26"), ("CURRENT", "sep26")):
+        db.execute("INSERT INTO marketsmojo_financials_history VALUES (?, 'consolidate', ?, 'x', 1, '2026-09-06')",
+                   (sym, label))
+        db.execute("INSERT INTO nse_results_filings VALUES (?, '2026-09-30', NOW())", (sym,))
+        mark_checked(db, sym)
+    db.commit()
+    asked = []
+    monkeypatch.setattr(mm, "connect", lambda: _KeepOpen(db))
+    monkeypatch.setattr(mm, "load_sid_map", lambda: {"BEHIND": "1", "CURRENT": "2"})
+    monkeypatch.setattr(mm, "fetch_financials_history", lambda sid, session: asked.append(sid))
+    mm.run()
+    assert asked == ["1"]
+
+
+
+def test_unchanged_fractional_values_are_not_rewritten(db):
+    # AF-20261203-11: `value` is NUMERIC, so the stored side came back as Decimal and Decimal('10.6') != 10.6:
+    # every non-integer cell was rewritten on every fetch and fetched_at stopped meaning "changed".
+    db.execute("CREATE TABLE marketsmojo_financials_history (symbol TEXT, statement TEXT, period_label TEXT, "
+               "line_item TEXT, value NUMERIC, fetched_at TEXT, "
+               "PRIMARY KEY (symbol, statement, period_label, line_item))")
+    db.commit()
+    rows = [("consolidate", "sep26", "EPS", "10.6"), ("consolidate", "sep26", "Total", "243632"),
+            ("consolidate", "sep26", "Blank", "--")]
+    assert mm.write_financials_history(db, "X", rows, "2026-12-01", mm.load_known_values(db, "X")) == 3
+    assert mm.write_financials_history(db, "X", rows, "2026-12-02", mm.load_known_values(db, "X")) == 0
+    changed = [("consolidate", "sep26", "EPS", "10.7")]
+    assert mm.write_financials_history(db, "X", changed, "2026-12-03", mm.load_known_values(db, "X")) == 1

@@ -92,6 +92,33 @@ def _quarterly_yoy(q: pd.DataFrame, value_col: str) -> pd.DataFrame:
     return m[["period_end", "growth"]]
 
 
+def _same_basis_yoy(q: pd.DataFrame, value_col: str) -> pd.DataFrame:
+    """_quarterly_yoy within each statement, consolidated preferred (AF-20261203-08)."""
+    parts = [_quarterly_yoy(g, value_col).assign(rank=int(st != "consolidate"))
+             for st, g in q.groupby("statement") if g[value_col].notna().any()]
+    if not parts:
+        return pd.DataFrame(columns=["period_end", "growth"])
+    out = pd.concat(parts)
+    return (out.assign(missing=out["growth"].isna()).sort_values(["period_end", "missing", "rank"])
+               .drop_duplicates("period_end")[["period_end", "growth"]])
+
+
+_MOJO_LINES = {"Total Operating income": "revenue", "Earnings per share (EPS)": "eps"}
+
+
+def _mojo_quarters(rows: pd.DataFrame) -> pd.DataFrame:
+    """marketsmojo_financials_history long rows -> one row per (statement, quarter end)."""
+    if rows.empty:
+        return pd.DataFrame(columns=["statement", "period_end", "revenue", "eps"])
+    r = rows.assign(period_end=pd.to_datetime(rows["period_label"], format="%b%y", errors="coerce")
+                    + pd.offsets.MonthEnd(0),
+                    item=rows["line_item"].map(_MOJO_LINES),
+                    value=pd.to_numeric(rows["value"], errors="coerce"))
+    r = r.dropna(subset=["period_end", "item", "value"])
+    wide = r.pivot_table(index=["statement", "period_end"], columns="item", values="value")
+    return wide.reindex(columns=["revenue", "eps"]).reset_index()
+
+
 # INSERT OR REPLACE → portable ON CONFLICT for feature_store (PK: symbol, date, timeframe).
 _FEATURE_STORE_CONFLICT = (
     " ON CONFLICT(symbol, date, timeframe) DO UPDATE SET " +
@@ -1066,7 +1093,10 @@ class FeatureEngineer:
                                       Spearman 0.967 vs 100/ey). NOT trendlyne_pe_history.pe_ttm:
                                       it is standalone-based (ADANIPORTS 153 vs 29 consolidated).
           price_to_book               trendlyne_pb_history (0.869, median ratio 0.99)
-          eps_growth / rev_growth     dalalos quarterly, same quarter last year (0.917 / 0.899)
+          eps_growth / rev_growth     marketsmojo quarterly, same quarter and statement last year. Same
+                                      series as the one-time Dalalos backfill it replaced on 2026-12-03
+                                      (AF-20261203-05: revenue 100.0%, EPS 99.98% of ~60k values), but
+                                      refreshed as companies file.
           delivery_pct                nse_universe_history bhavcopy (0.992)
           insider_buy_pct_90d         insider_trades, open-market only, 7-day disclosure lag
         """
@@ -1087,21 +1117,12 @@ class FeatureEngineer:
         feat["trailing_pe"] = np.where(nonzero, close / eps_ttm.where(nonzero, 1.0), np.nan)
         feat["earnings_yield"] = np.where(nonzero, eps_ttm / close.where(nonzero, 1.0), np.nan)
 
-        dal = read_df(
-            "SELECT * FROM dalalos_financial_trends_history WHERE symbol=? "
-            "AND period_type='quarterly' AND period_end>=? ORDER BY period_end", (symbol, s(900)))
-        if not dal.empty and "statement_type" in dal:
-            dal = (dal.assign(_c=(dal["statement_type"] != "consolidate").astype(int))
-                      .sort_values(["period_end", "_c"]).drop_duplicates("period_end"))
-        if dal.empty:
-            feat["rev_growth"] = np.nan
-            feat["eps_growth"] = np.nan
-        else:
-            feat["rev_growth"] = _asof_columns(
-                idx, dal, "period_end", ["yoy_revenue_growth"], lag_days=DEEP_QUARTERLY_LAG_DAYS,
-                tolerance_days=DEEP_QUARTERLY_STALE_DAYS)["yoy_revenue_growth"].to_numpy()
-            feat["eps_growth"] = _asof_columns(
-                idx, _quarterly_yoy(dal, "eps"), "period_end", ["growth"],
+        quarters = _mojo_quarters(read_df(
+            "SELECT statement, period_label, line_item, value FROM marketsmojo_financials_history "
+            "WHERE symbol=? AND line_item IN ('Total Operating income', 'Earnings per share (EPS)')", (symbol,)))
+        for column, value_col in (("rev_growth", "revenue"), ("eps_growth", "eps")):
+            feat[column] = _asof_columns(
+                idx, _same_basis_yoy(quarters, value_col), "period_end", ["growth"],
                 lag_days=DEEP_QUARTERLY_LAG_DAYS,
                 tolerance_days=DEEP_QUARTERLY_STALE_DAYS)["growth"].to_numpy()
 

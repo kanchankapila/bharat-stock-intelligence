@@ -1,0 +1,26 @@
+200 symbols, 340 sessions to 2026-12-02
+                                    cells  changed  gained  lost  old_filled  new_filled
+col                 period                                                              
+delivery_pct        before 11-29  67400.0      0.0     0.0   0.0      0.8409      0.8409
+                    from 11-29      600.0      0.0     0.0   0.0      0.9250      0.9250
+earnings_yield      before 11-29  67400.0      0.0     0.0   0.0      0.8740      0.8740
+                    from 11-29      600.0      0.0     0.0   0.0      0.8950      0.8950
+eps_growth          before 11-29  67400.0   2485.0  1866.0   0.0      0.6332      0.6609
+                    from 11-29      600.0    381.0     9.0   0.0      0.6450      0.6600
+insider_buy_pct_90d before 11-29  67400.0      0.0     0.0   0.0      1.0000      1.0000
+                    from 11-29      600.0      0.0     0.0   0.0      1.0000      1.0000
+price_to_book       before 11-29  67400.0      0.0     0.0   0.0      0.7675      0.7675
+                    from 11-29      600.0      0.0     0.0   0.0      0.9250      0.9250
+rev_growth          before 11-29  67400.0   2857.0  2256.0   0.0      0.6092      0.6427
+                    from 11-29      600.0    375.0    15.0   3.0      0.6200      0.6400
+trailing_pe         before 11-29  67400.0      0.0     0.0   0.0      0.8740      0.8740
+                    from 11-29      600.0      0.0     0.0   0.0      0.8950      0.8950
+latest session changed: {'eps_growth': 127, 'rev_growth': 125}
+--- cause of changed cells ---
+col         cause                          
+eps_growth  new quarter window                  381
+            same-basis fix                       92
+            source (Dalalos vs MarketsMojo)    2393
+rev_growth  new quarter window                  375
+            source (Dalalos vs MarketsMojo)    2857
+symbols with any change before 11-29: 25 of 200

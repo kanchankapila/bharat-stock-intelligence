@@ -193,8 +193,9 @@ def load(con, since: str = '2022-09-01') -> dict:
         WHERE period_end >= ? AND relating_to <> 'Annual'
           AND (period_start IS NULL OR period_end - period_start < 100) AND broadcast_ts IS NOT NULL
         GROUP BY symbol, period_end""", (PROTOCOL['first_season'],), ['symbol', 'period_end', 'broadcast_ts'])
-    nff = _frame(con, "SELECT symbol, period_end, pat, revenue FROM nse_filing_financials "
-                      "WHERE parse_error IS NULL", (), ['symbol', 'period_end', 'pat', 'revenue'])
+    nff = _frame(con, "SELECT symbol, period_end, consolidated, pat, revenue FROM nse_filing_financials "
+                      "WHERE parse_error IS NULL AND is_original", (),
+                 ['symbol', 'period_end', 'consolidated', 'pat', 'revenue'])
     dal = _frame(con, """
         SELECT symbol, period_end, net_income, revenue, statement_type FROM dalalos_financial_trends_history
         WHERE period_type = 'quarterly' AND period_end >= ?""", ('2021-12-31',),
@@ -225,18 +226,24 @@ def load(con, since: str = '2022-09-01') -> dict:
 # ── panel construction ───────────────────────────────────────────────────────────────────────────
 
 def growth_table(nff: pd.DataFrame, dal: pd.DataFrame) -> pd.DataFrame:
-    """PAT/revenue YoY per (symbol, quarter); first-reported filings XBRL wins over restated dalalos."""
+    """PAT/revenue YoY per (symbol, quarter); first-reported filings XBRL wins over restated dalalos.
+    Each pair stays on one basis, consolidated preferred (AF-20261203-08)."""
     def one(df, src):
         df = df.copy()
         df['period_end'] = pd.to_datetime(df['period_end'])
         df[['pat', 'revenue']] = df[['pat', 'revenue']].apply(pd.to_numeric, errors='coerce')
-        df = df.drop_duplicates(['symbol', 'period_end'])
+        df['consolidated'] = df['consolidated'].astype(bool)
+        key = ['symbol', 'period_end', 'consolidated']
+        df = df.drop_duplicates(key)
         prev = df.assign(period_end=df['period_end'] + pd.DateOffset(years=1))
-        m = df.merge(prev, on=['symbol', 'period_end'], suffixes=('', '_ly'))
+        m = df.merge(prev, on=key, suffixes=('', '_ly'))
         m['pat_yoy'] = [yoy(a, b) for a, b in zip(m['pat'], m['pat_ly'])]
         m['rev_yoy'] = [yoy(a, b) for a, b in zip(m['revenue'], m['revenue_ly'])]
+        m = (m.assign(missing=m['pat_yoy'].isna())
+             .sort_values(['symbol', 'period_end', 'missing', 'consolidated'], ascending=[True, True, True, False])
+             .drop_duplicates(['symbol', 'period_end']))
         return m[['symbol', 'period_end', 'pat_yoy', 'rev_yoy']].assign(growth_src=src)
-    dal = dal.sort_values('statement_type').drop(columns='statement_type')  # 'consolidate' before 'standalone'
+    dal = dal.assign(consolidated=dal['statement_type'] == 'consolidate')
     g = pd.concat([one(nff, 'filing_xbrl'), one(dal, 'dalalos_restated')])
     return g.drop_duplicates(['symbol', 'period_end'], keep='first').set_index(['symbol', 'period_end'])
 

@@ -5,6 +5,7 @@ import pandas as pd
 import pytest
 
 from earnings_preview import (
+    growth_table,
     PROTOCOL, beat_score, cohort_ic, composite, learned_weights, peer_readthrough,
     reaction_session, robust_z, top_quintile_net, yoy,
 )
@@ -152,3 +153,20 @@ def test_calibration_deciles_report_what_followed_each_score_band():
     assert len(c['edges']) == 9 and len(c['deciles']) == 10
     assert c['deciles'][0]['p_growth_positive'] == 0 and c['deciles'][-1]['p_growth_positive'] == 1
     assert c['deciles'][-1]['p_beat'] == 1 and sum(r['n'] for r in c['deciles']) == n
+
+
+def test_growth_table_keeps_each_pair_on_one_statement_basis():
+    # AF-20261203-08: the dedupe kept whichever row came first, so 82 of 1,909 filed pairs set consolidated
+    # PAT against a standalone year-ago (and the reverse).
+    def nff(rows):
+        return pd.DataFrame(rows, columns=['symbol', 'period_end', 'consolidated', 'pat', 'revenue'])
+    empty_dal = pd.DataFrame(columns=['symbol', 'period_end', 'pat', 'revenue', 'statement_type'])
+    both = nff([('A', '2026-09-30', False, 120.0, 12.0), ('A', '2026-09-30', True, 900.0, 90.0),
+                ('A', '2025-09-30', False, 100.0, 10.0), ('A', '2025-09-30', True, 600.0, 60.0),
+                ('B', '2026-09-30', True, 900.0, 90.0), ('B', '2026-09-30', False, 110.0, 11.0),
+                ('B', '2025-09-30', False, 100.0, 10.0),
+                ('C', '2026-09-30', True, 900.0, 90.0), ('C', '2025-09-30', False, 100.0, 10.0)])
+    g = growth_table(both, empty_dal)
+    assert g.loc[('A', pd.Timestamp('2026-09-30')), 'pat_yoy'] == pytest.approx(0.5)   # consolidated pair
+    assert g.loc[('B', pd.Timestamp('2026-09-30')), 'pat_yoy'] == pytest.approx(0.1)   # only standalone pairs
+    assert ('C', pd.Timestamp('2026-09-30')) not in g.index                            # no same-basis pair

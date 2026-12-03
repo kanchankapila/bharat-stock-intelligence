@@ -1590,3 +1590,15 @@ any row: `docs/measurement-history.md`.
 
 - **2026-10-15 - listed-universe filter in `unified_ranker._restrict_to_tradeable_universe` (AF-20261015-12): 13 retired-alias / phantom symbols removed from the ranked set.** A symbol with no bhavcopy row in the last 45 sessions is no longer ranked (INDUSIND, LARSEN, MAHINDRA, KOTAK, NESTLE, TATAMOTORS, CHOLAFINSV, ...). They were Yahoo-priced duplicates of a real listing (INDUSIND Hold 42 vs INDUSINDBK Sell 23). Population change 2,326 -> ~2,313 (0.56%): a percentile moves by at most ~0.6 points; no engine weight or threshold touched. Fails open if the bhavcopy table is empty.
 - **2026-10-16 - official equity-universe admission policy (AF-20261015-11/-12): 2,379 ACTIVE equities after reconciliation.** NSE's complete equity catalogue is now authoritative; its separate 355-symbol ETF catalogue is excluded exactly, and new equities require 60 observed sessions. Relative to the 2,324 previously-active symbols that were still in the official catalogue, this admits 55 mature current listings (+2.37%) while deactivating 29 absent aliases/listings and one ETF. This changes only the eligible cross-section, not any engine weight, score threshold, or factor construction; the point-in-time factor harness remains bhavcopy-derived and therefore is not a test of this current-master control. Ranker regressions and live active/ISIN postconditions are the relevant evidence.
+
+### 2026-12-03 — participant-wise F&O positions do not time NIFTY (AF-20261203-09)
+
+Pre-registered (`docs/audits/2026-12-03-participant-positions-preregistration.md`; `research/out/participant-20261203/`).
+`nse_participant_positions` index futures, 2022-2026, about 1,090 sessions, signal at D, return from D+1 open, expiry days
+excluded, same-day and 5-day NIFTY return partialled out. **0 of 6 pass.** FII net-share change h1 +0.062 (p 0.093) and
+Client change h1 -0.074 (p 0.036, fails Holm) are the only near-readings; both vanish without the control (raw +0.011 /
+-0.034) and their books lose after cost (+5.5 bps/day gross, turnover ~0.85/day, net alpha -0.6 bps/day at 0.144% round
+trip). FII level is null. h5 is null for all three. Detectable correlation was about 0.10 (h1) / 0.23 (h5): "none at this
+size", not "none". The positions mostly restate the day's own move (leak check +0.56 FII change, -0.47 Client change).
+`bharat_alpha` already feeds these positions to its model as market context (`participant_positioning`); this test says
+nothing about their value inside that model.

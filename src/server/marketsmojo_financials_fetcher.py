@@ -136,6 +136,24 @@ def load_recently_checked(conn, staleness_days: int = STALENESS_DAYS) -> set[str
     return {r[0] for r in rows}
 
 
+def load_behind_filings(conn) -> set[str]:
+    """Symbols whose newest stored quarter is older than a quarter NSE shows as filed. These are
+    re-asked however recently they were checked: the 90-day skip alone hid a whole results season
+    (AF-20261203-05)."""
+    filed = {r[0]: str(r[1])[:10] for r in conn.execute(
+        "SELECT symbol, MAX(period_end) FROM nse_results_filings GROUP BY symbol").fetchall()}
+    stored: dict[str, str] = {}
+    for symbol, label in conn.execute(
+            "SELECT DISTINCT symbol, period_label FROM marketsmojo_financials_history").fetchall():
+        try:
+            month = datetime.strptime(label, "%b%y").date()
+        except ValueError:
+            continue
+        end = (month.replace(day=28) + timedelta(days=4)).replace(day=1) - timedelta(days=1)
+        stored[symbol] = max(stored.get(symbol, ""), end.isoformat())
+    return {s for s, end in stored.items() if filed.get(s, "") > end}
+
+
 def mark_checked(conn, symbol: str) -> None:
     conn.execute(
         """
@@ -160,7 +178,8 @@ def load_known_values(conn, symbol: str) -> dict[tuple[str, str, str], float | N
         "SELECT statement, period_label, line_item, value FROM marketsmojo_financials_history "
         "WHERE symbol = ?", (symbol,)
     ).fetchall()
-    return {(r[0], r[1], r[2]): r[3] for r in rows}
+    # NUMERIC comes back as Decimal, and Decimal('10.6') != 10.6 (AF-20261203-11)
+    return {(r[0], r[1], r[2]): None if r[3] is None else float(r[3]) for r in rows}
 
 
 def write_financials_history(conn, symbol: str, rows: list, fetched_at: str,
@@ -207,7 +226,7 @@ def run(symbols: list[str] | None = None, full: bool = False) -> None:
     # explicit --symbols list both mean "I want these checked now regardless of when we last
     # asked", so neither is filtered.
     recently_checked = (
-        set() if full or explicit_symbols else load_recently_checked(conn)
+        set() if full or explicit_symbols else load_recently_checked(conn) - load_behind_filings(conn)
     )
     skipped_fresh = 0
 

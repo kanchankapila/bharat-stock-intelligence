@@ -2728,6 +2728,40 @@ CREATE TABLE IF NOT EXISTS "nse_ipo_calendar" (
   PRIMARY KEY ("symbol", "phase")
 );
 
+-- ── nse_orderbook_depth ─────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS "nse_orderbook_depth" (
+  "symbol" TEXT NOT NULL,
+  "observed_at" TIMESTAMPTZ NOT NULL,
+  "nse_time" TIMESTAMPTZ,
+  "last_price" DOUBLE PRECISION,
+  "bid_price_1" DOUBLE PRECISION,
+  "bid_qty_1" DOUBLE PRECISION,
+  "bid_price_2" DOUBLE PRECISION,
+  "bid_qty_2" DOUBLE PRECISION,
+  "bid_price_3" DOUBLE PRECISION,
+  "bid_qty_3" DOUBLE PRECISION,
+  "bid_price_4" DOUBLE PRECISION,
+  "bid_qty_4" DOUBLE PRECISION,
+  "bid_price_5" DOUBLE PRECISION,
+  "bid_qty_5" DOUBLE PRECISION,
+  "ask_price_1" DOUBLE PRECISION,
+  "ask_qty_1" DOUBLE PRECISION,
+  "ask_price_2" DOUBLE PRECISION,
+  "ask_qty_2" DOUBLE PRECISION,
+  "ask_price_3" DOUBLE PRECISION,
+  "ask_qty_3" DOUBLE PRECISION,
+  "ask_price_4" DOUBLE PRECISION,
+  "ask_qty_4" DOUBLE PRECISION,
+  "ask_price_5" DOUBLE PRECISION,
+  "ask_qty_5" DOUBLE PRECISION,
+  "total_buy_qty" DOUBLE PRECISION,
+  "total_sell_qty" DOUBLE PRECISION,
+  "traded_volume" DOUBLE PRECISION,
+  "impact_cost" DOUBLE PRECISION,
+  "cas_status" BOOLEAN,
+  PRIMARY KEY ("symbol", "observed_at")
+);
+
 -- ── nse_participant_positions ─────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS "nse_participant_positions" (
   "trade_date" DATE NOT NULL,

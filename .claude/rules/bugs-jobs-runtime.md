@@ -203,6 +203,7 @@ Split out of `recurring-bugs.md` (the index) on 2026-09-26 so each area loads on
 
 ## Repairs, fallbacks and skip-lists that don't do what they say
 
+- **A "checked recently, so skip" window longer than the data's publication rhythm hides a whole publication season (2026-12-03, AF-20261203-05).** `marketsmojo_financials_fetcher` skipped any symbol checked in the last 90 days; its one full crawl was 09-06, so the Oct-Nov results season was never asked for (7 symbols held the Sep quarter on 12-03, the vendor had it). `fetched_at` kept moving, so freshness passed, and the frozen reader was blamed on a dead vendor. Let an event override the age skip (here: the exchange shows a filed quarter newer than the stored one) and monitor coverage of the newest expected period. **Tell:** a skip keyed only on check age, beside data that arrives in seasons.
 - **A repair path can share the exact failure mode it repairs — and then the repair IS the crash
   site.** The idiom for discarding a possibly-dead connection is `conn.close(); conn = connect()`.
   But `ConnWrapper.close()` delegates to SQLAlchemy's `Connection.close()`, which issues a

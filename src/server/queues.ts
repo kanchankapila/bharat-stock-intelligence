@@ -2956,6 +2956,35 @@ export async function initQueues(): Promise<boolean> {
     });
     console.log('[QUEUE] NSE bulk/block deal archive scheduled at 8:00 PM IST (weekdays)');
 
+    // ── F&O order-book depth (03:50, 05:50, 07:50 UTC = 09:20, 11:20, 13:20 IST, weekdays) ──────
+    // AF-20261203-10: only the 09:08 pre-open snapshot was stored. One sweep of the F&O list takes
+    // 5-6 min at 1.5 s per name; the fetcher takes nothing outside 09:15-15:15 IST.
+    const orderbookDepthQueue = new Queue('nse-orderbook-depth', { connection });
+    await addJobWithCatchup(orderbookDepthQueue, 'nse-orderbook-depth-intraday', {}, {
+      repeat: { pattern: '50 3,5,7 * * 1-5', tz: 'Etc/UTC' },
+      jobId: 'nse-orderbook-depth-intraday',
+      removeOnComplete: 3, removeOnFail: 3,
+    });
+    const orderbookDepthWorker = new Worker('nse-orderbook-depth',
+      async (job) => {
+        // A restart catch-up can fire at any hour; a run that captures nothing must not read as success.
+        if (await shouldSkipOnTradingHoliday(job) || !(await isMarketOpen())) return { skipped: true };
+        const T = new StepTracker('nse-orderbook-depth');
+        await T.runQuiet('nse_orderbook_depth_fetcher', () => runPython('nse_orderbook_depth_fetcher.py', [], 12 * 60_000));
+        const verdict = T.finish();
+        if (!verdict.ok) throw new Error(`nse-orderbook-depth failed: ${verdict.failedSteps.join(',')}`);
+        return { success: true };
+      },
+      { connection, concurrency: 1, lockDuration: 15 * 60_000 });
+    orderbookDepthWorker.on('completed', (job) => {
+      if (job.returnvalue?.skipped) return;
+      recordHeartbeat('nse-orderbook-depth', 'success', undefined, bullJobDurationMs(job));
+    });
+    orderbookDepthWorker.on('failed', (job, err) => {
+      recordHeartbeat('nse-orderbook-depth', 'failed', err?.message, bullJobDurationMs(job));
+    });
+    console.log('[QUEUE] F&O order-book depth scheduled at 9:20, 11:20, 1:20 PM IST (weekdays)');
+
     // ── Results filings -> XBRL financials -> Q2 drift shadow arm (16:05 UTC = 21:35 IST, weekdays) ──
     // AF-20261008-42 (measurement.md 2026-10-11 pre-registration + 2026-10-12 amendment). 16:00 UTC is
     // dl-infer-daily's minute (jobPipelineOrdering.test.ts forbids a shared start), so this takes 16:05. Year-round, not season-gated: off-season the

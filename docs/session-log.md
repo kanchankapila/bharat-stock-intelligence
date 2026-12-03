@@ -12715,3 +12715,13 @@ Closed AF-20261127-06, AF-20261120-02 and AF-20261119-24 on live reads (11:22-11
 - Owner asked to enhance bharat-edge or bharat_alpha; chose bharat_alpha (live and self-grading; bharat-edge's Phase 1 is another writer's uncommitted tree). Re-measured AF-20261104-04 live: legacy-imported bars (2021-01..2026-09-28) keep PREV_CLOSE on the old basis, so 801 sub-0.65 one-day falls had 18 factors (BAJFINANCE read -90%). New `bqa import-adjustments` takes each factor from the legacy TEJ-repaired `stock_ohlcv` (raw gap / adjusted gap), scoped to legacy bars, never overwriting; dry run accepts 556 and fixes 453 of 783 falls. Test red first, two negative controls (write disabled; scope filter removed). Production write + retrain wait on the owner (AF-20261203-07).
 - bharat_intel holds F&O and option history from 2021-01 (1,461 dates) while alpha's start 2024-07-01: the largest import gap. Participant OI is already in alpha from 2021.
 - Gate note: market hours, so only targeted bharat_alpha tests ran (25 passed); the full alpha suite is owed after 16:30 IST.
+
+### 2026-12-03, midday (growth features unfrozen; participant test; depth capture)
+
+- AF-20261203-05: the frozen "Dalalos" series is MarketsMojo, which we already fetch; a 90-day skip had hidden the Sep-quarter season. Features now read MarketsMojo, the fetcher re-asks symbols that filed a newer quarter (1,567 refetched; 99% of covered filers have Sep), new coverage check. Owner asked whether MoneyControl has it: yes, but its EPS is not split-adjusted.
+- AF-20261203-08: year-on-year growth mixed consolidated with standalone (features and `earnings_preview`); fixed. AF-20261203-11: NUMERIC-vs-float compare rewrote every fractional cell; fixed.
+- AF-20261203-09: participant-wise F&O positions as a NIFTY timing signal, pre-registered: 0 of 6 pass.
+- AF-20261203-10: continuous-session order-book depth capture built (NSE quote service), migration applied to production, first sweep 218/218 at 13:31; test pre-registered, read no earlier than 2027-03. Schedule waits for the post-16:30 restart.
+- Assessed a pasted five-book reading list: mostly already built or tested; its delivery cost figure (0.12-0.15% round trip) is below STT alone.
+- My slips: an AF-20261203-05 reader list naming two modules that read other columns; a 0.2% futures cost quoted from memory of the record where the cost model gives 0.144%.
+- Gates so far: targeted pytest, 572 targeted vitest, tsc, schema:drift, findings:check, doc numbers. Full suites run after 16:30.

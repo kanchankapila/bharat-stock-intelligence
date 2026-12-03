@@ -829,6 +829,9 @@ const TABLE_FRESHNESS_CHECKS: TableFreshnessConfig[] = [
   // preopen_fetcher.py's per-stock sibling table to preopen_snapshot right above.
   { id: 'preopen-stock-snapshot-freshness', label: 'preopen_stock_snapshot (per-stock pre-open IEP/imbalance)',
     category: 'reference', critical: false, table: 'preopen_stock_snapshot', dateColumn: 'snapshot_date', warnDays: 3, failDays: 5 },
+  // AF-20261203-10: three sweeps a trading day of best-five depth; a single quiet day is worth a look.
+  { id: 'nse-orderbook-depth-freshness', label: 'nse_orderbook_depth (F&O best-five depth in the continuous session)',
+    category: 'flows', critical: false, table: 'nse_orderbook_depth', dateColumn: 'observed_at', warnDays: 3, failDays: 5 },
   { id: 'nt-fno-dashboard-freshness', label: 'nt_fno_dashboard (NiftyTrader F&O dashboard)',
     category: 'reference', critical: false, table: 'nt_fno_dashboard', dateColumn: 'date', warnDays: 3, failDays: 5 },
   // AF-20261120-01: NSE most-active contracts and OI spurts (replace trendlyne_fno_activity, unscheduled),
@@ -2236,6 +2239,34 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
         return { status: 'warn', detail: `next_expiry_iv is set for ${iv}/${n} symbols on ${String(row.last_date).slice(0, 10)} (${(cov * 100).toFixed(0)}%): the term-structure leg is failing - compare nt_fno_expiry with the vendor chain for the next expiry` };
       }
       return { status: 'pass', detail: `next_expiry_iv set for ${iv}/${n} symbols (${(cov * 100).toFixed(0)}%) on ${String(row.last_date).slice(0, 10)}` };
+    },
+  },
+  {
+    id: 'marketsmojo-latest-quarter-coverage',
+    label: 'marketsmojo_financials_history holds the newest quarter companies have filed (feeds rev_growth / eps_growth)',
+    category: 'fundamentals',
+    critical: false,
+    // AF-20261203-05: fetched_at kept moving while a 90-day skip left the whole Sep-2026 results season unfetched.
+    // Filings younger than 21 days are not counted: the weekly fetch and the vendor both need time.
+    sql: `WITH q AS (SELECT period_end FROM nse_results_filings WHERE broadcast_ts < NOW() - INTERVAL '21 days'
+                     GROUP BY period_end HAVING COUNT(DISTINCT symbol) >= 500 ORDER BY period_end DESC LIMIT 1),
+               filed AS (SELECT DISTINCT f.symbol, f.period_end FROM nse_results_filings f JOIN q USING (period_end)
+                         WHERE f.broadcast_ts < NOW() - INTERVAL '21 days'),
+               held AS (SELECT symbol, array_agg(DISTINCT period_label) AS labels
+                        FROM marketsmojo_financials_history GROUP BY symbol)
+          SELECT MAX(filed.period_end) AS quarter, COUNT(*) AS filed,
+                 COUNT(*) FILTER (WHERE lower(to_char(filed.period_end, 'MonYY')) = ANY(held.labels)) AS stored
+          FROM filed JOIN held USING (symbol)`,
+    evaluate: (row) => {
+      const filed = Number(row?.filed ?? 0);
+      const stored = Number(row?.stored ?? 0);
+      if (!row || filed === 0) return { status: 'warn', detail: 'No filed quarter to compare against marketsmojo_financials_history' };
+      const quarter = row.quarter instanceof Date ? row.quarter.toLocaleDateString('en-CA') : String(row.quarter).slice(0, 10);
+      const cov = stored / filed;
+      const detail = `${stored}/${filed} covered companies that filed the ${quarter} quarter have it stored (${(cov * 100).toFixed(0)}%)`;
+      return cov < 0.8
+        ? { status: 'warn', detail: `${detail}: rev_growth / eps_growth are reading an older quarter - check marketsmojo_financials_fetcher` }
+        : { status: 'pass', detail };
     },
   },
   {
