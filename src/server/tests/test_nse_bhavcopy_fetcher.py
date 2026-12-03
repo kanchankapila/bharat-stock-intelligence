@@ -200,6 +200,50 @@ def test_parser_keys_rows_off_the_files_own_date_not_the_request():
     assert rows and {r["date"] for r in rows} == {"2024-10-18"}
 
 
+def _xlsx(csv_text: str) -> bytes:
+    """A workbook shaped like the one NSE served for 2022-08-08 under the .csv URL: text cells as
+    shared strings, numbers as numeric cells, one cell skipped so positions come from the r= ref."""
+    import io
+    import zipfile
+    rows = [[c for c in line.split(",")] for line in csv_text.strip().split("\n")]
+    strings, sheet = [], []
+    for i, row in enumerate(rows, start=1):
+        cells = []
+        for j, v in enumerate(row):
+            if i > 1 and j == 7:                    # LAST_PRICE left out: the parser never reads it
+                continue
+            ref = f"{chr(65 + j)}{i}"
+            try:
+                float(v)
+                cells.append(f'<c r="{ref}"><v>{v.strip()}</v></c>')
+            except ValueError:
+                strings.append(v)
+                cells.append(f'<c r="{ref}" t="s"><v>{len(strings) - 1}</v></c>')
+        sheet.append(f'<row r="{i}">{"".join(cells)}</row>')
+    ns = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"'
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr("[Content_Types].xml", "<Types/>")
+        z.writestr("xl/sharedStrings.xml",
+                   f'<sst {ns}>' + "".join(f"<si><t xml:space=\"preserve\">{s}</t></si>" for s in strings) + "</sst>")
+        z.writestr("xl/worksheets/sheet1.xml", f'<worksheet {ns}><sheetData>{"".join(sheet)}</sheetData></worksheet>')
+    return buf.getvalue()
+
+
+def test_fetch_parses_a_workbook_served_under_the_csv_name(monkeypatch):
+    """NSE's archive answers sec_bhavdata_full_08082022.csv with an .xlsx (content-type text/csv);
+    read as text the CSV parser raised, so the whole 2022-08-08 session was never stored."""
+    import datetime
+    import nse_bhavcopy_fetcher as nbf
+
+    body = _xlsx(_csv("08-Aug-2022", symbols=("DALBHARAT", "MANINFRA")))
+    resp = type("R", (), {"content": body, "text": body.decode("latin-1")})()
+    monkeypatch.setattr(nbf, "retry_get", lambda *a, **k: resp)
+    rows = nbf.fetch_bhavcopy(datetime.date(2022, 8, 8))
+    assert [(r["symbol"], r["date"], r["close"], r["volume"]) for r in rows] == [
+        ("DALBHARAT", "2022-08-08", 100.5, 1000), ("MANINFRA", "2022-08-08", 100.5, 1000)]
+
+
 def test_run_one_reports_a_reserved_file_and_counts_zero_for_that_date():
     """A re-serve must not be logged as a session on a day the market was shut."""
     import datetime

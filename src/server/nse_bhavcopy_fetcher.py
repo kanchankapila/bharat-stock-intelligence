@@ -130,7 +130,44 @@ def fetch_bhavcopy(d: datetime.date) -> list:
         if status == 404:
             return []
         raise
+    if resp.content[:2] == b"PK":
+        return parse_bhavcopy(_workbook_as_csv(resp.content))
     return parse_bhavcopy(resp.text)
+
+
+def _workbook_as_csv(content: bytes) -> str:
+    """NSE's archive serves some dates as an .xlsx under the .csv name and a text/csv content type
+    (2022-08-08: read as text it never parsed, so that session was missing from the table for four
+    years). Flatten the first sheet to CSV text so parse_bhavcopy stays the only parser. Stdlib only:
+    production has no Excel reader installed."""
+    import xml.etree.ElementTree as ET
+    import zipfile
+
+    m = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
+    z = zipfile.ZipFile(io.BytesIO(content))
+    shared = []
+    if "xl/sharedStrings.xml" in z.namelist():
+        shared = ["".join(t.text or "" for t in si.iter(f"{m}t"))
+                  for si in ET.fromstring(z.read("xl/sharedStrings.xml")).iter(f"{m}si")]
+    out = io.StringIO()
+    w = csv.writer(out)
+    for row in ET.fromstring(z.read("xl/worksheets/sheet1.xml")).iter(f"{m}row"):
+        cells = {}
+        for c in row.iter(f"{m}c"):
+            col = 0
+            for ch in "".join(x for x in c.get("r", "") if x.isalpha()):
+                col = col * 26 + ord(ch.upper()) - 64
+            v = c.find(f"{m}v")
+            if c.get("t") == "s" and v is not None:
+                val = shared[int(v.text)]
+            elif c.get("t") == "inlineStr":
+                val = "".join(t.text or "" for t in c.iter(f"{m}t"))
+            else:
+                val = v.text if v is not None else ""
+            cells[col - 1 if col else len(cells)] = val
+        if cells:
+            w.writerow([cells.get(i, "") for i in range(max(cells) + 1)])
+    return out.getvalue()
 
 
 # How many sessions back the scheduled (no --date) run may walk when today's file 404s.
