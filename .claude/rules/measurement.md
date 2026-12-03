@@ -132,6 +132,32 @@ original harnesses unchanged except the end date, so they mostly re-read the sam
   (placebos ~0). Turnover-aware books (cost only on names that change) and sector + log-ADT + vol20-neutralised books:
   all 8 fail Holm-plus-sign; h5 turnover is 82-90%, so lower turnover does not rescue them (delivery h5 -0.07% net,
   t -0.99, gross +0.18%; sector-relative h5 -0.16%, t -1.67), negative in every year.
+- **Correction (2026-12-03, AF-20261202-16): the Newey-West t magnitudes quoted in this section (R6 and R7 IC t's) are
+  anti-conservative.** Measured on simulated true nulls with the same overlap, the raw HAC t at a 5% nominal level rejects
+  12.5% of the time at 5 days with 100 dates, 19% with 32, and 25% at 21 days with 100 dates; the 5% critical value is about
+  3.25 (not 1.96) at 5 days / 32 dates and 5.4 at 10 days / 27 dates. No verdict used them (every book gate was a plain t on
+  disjoint periods, all failed), but read those IC t's as rankings, not significance. `signal_eval.calibrated_nw` now gives
+  the calibrated p. A read-only companion (`src/server/forward_test_hac.py`) prints it beside the frozen forward test's
+  LOW-DATA verdicts; the arbiter itself is untouched.
+- **R7, same day, the combined book I proposed (pre-registered before it ran; harness gate reproduced R6's rel5 h5 IC -0.0286):**
+  mean of the percentile ranks of (-sector-relative 5d) and (delivery trend), top decile, h5, 0.30% on names that change.
+  Components' daily rank correlation +0.24; combined h5 IC +0.0284 (NW t +6.70), no better than sector-relative alone
+  (+0.0292). **Frozen outcome: FAIL.** Book A (rebuilt) +0.152% net per 5 days (t +1.72, Holm p 0.086, turnover 87%);
+  book B (30% hold buffer) +0.144% (t +1.74, p 0.082, turnover 68%); both positive in 3 of 3 years. **Judgement
+  (post-result, not part of the verdict):** it is the first book today with positive net excess, and its gross excess
+  (+0.41%) is more than the sum of its parts (+0.11%, +0.18%), but the components, signs and window all come from the
+  same data R6 read, the book is not neutralised for size or volatility, and the bar was not met. Under the
+  pre-registration no shadow arm follows; one would need its own pre-registration, which is the owner's decision.
+- **A data hole behind the R5-R7 delivery input (found 2026-12-03, AF-20261203-02):** `nse_universe_history` had no rows for the
+  full sessions 2026-09-15 and 2026-09-30 (the scheduled bhavcopy step fetched only the newest file and never back-filled);
+  both were backfilled from NSE's archive. R5-R7 ran with those two days missing from the delivery series (2 of about 719
+  dates, so the effect on their conclusions is negligible), and the combined-book replay through the new forward arm after the
+  backfill read A +0.169% net, t 1.98 against R7's +0.152%, t 1.72. **That replay was a gate on the code (turnover reproduced
+  exactly: A 87%, B 68%), not a re-test: R7's frozen outcome stays FAIL.** Five other dates without bhavcopy rows were closed
+  days (their `stock_ohlcv` bars are flagged `closed session: universe`) and need nothing.
+- **Correction to my own earlier suggestion that plan geometry was untested:** AF-20261008-03 (closed 2026-10-08) re-graded
+  the stored intraday outcomes with the target at 0.75x/0.5x/0.25x of its distance: the hit rate rose to 42.8% and net
+  per trade stayed flat (about -0.41%). The loss is the entries and the cost, not the target placement. Do not re-propose it.
 - **What the 2026-12-02 audit found behind "no edge / LOW-DATA", so it is not re-blamed on the data:** LOW-DATA on the
   forward test is calendar arithmetic (about one graded date a session, ~100 needed at 5d, AF-20261202-02), and intraday
   bars start 2026-06-30, news timestamps are trustworthy only from August. Data defects that did bias reads were fixed or

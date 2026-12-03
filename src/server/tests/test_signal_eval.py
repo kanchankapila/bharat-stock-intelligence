@@ -93,3 +93,81 @@ def test_placebo_shuffled_signal_has_no_ic():
     p = _panel(beta=0.08)
     plac = se.placebo_ic(p, "sig", "ret", seeds=3)
     assert abs(plac) < 0.02
+
+
+def test_buffer_keeps_held_names_until_they_leave_the_wider_band():
+    """hold_q: a held name stays while it ranks inside the top hold_q share; only then is it replaced."""
+    dates = pd.bdate_range("2025-01-01", periods=2)
+    rows = []
+    for k, d in enumerate(dates):
+        for i in range(100):
+            s = 84.5 if (k == 1 and i == 99) else float(i)  # name 99 slips to rank 16 of 100 on day 2
+            rows.append((d, f"S{i}", s, 0.0))
+    p = pd.DataFrame(rows, columns=["date", "symbol", "sig", "ret"])
+    plain = se.turnover_book(p, "sig", "ret", step=1, q=0.1, side="top", cost_rt=0.30)
+    buf = se.turnover_book(p, "sig", "ret", step=1, q=0.1, side="top", cost_rt=0.30, hold_q=0.30)
+    assert plain["turnover"].iloc[1] == pytest.approx(0.1)   # S89 enters
+    assert buf["turnover"].iloc[1] == pytest.approx(0.0)     # S99 is still inside the top 30%
+    assert buf["n"].tolist() == [10, 10]
+
+
+def test_buffer_still_replaces_a_name_that_falls_out_of_the_band():
+    dates = pd.bdate_range("2025-01-01", periods=2)
+    rows = []
+    for k, d in enumerate(dates):
+        for i in range(100):
+            s = 10.5 if (k == 1 and i == 99) else float(i)   # rank 90 of 100: outside the top 30%
+            rows.append((d, f"S{i}", s, 0.0))
+    p = pd.DataFrame(rows, columns=["date", "symbol", "sig", "ret"])
+    buf = se.turnover_book(p, "sig", "ret", step=1, q=0.1, side="top", cost_rt=0.30, hold_q=0.30)
+    assert buf["turnover"].iloc[1] == pytest.approx(0.1)
+    assert buf["n"].tolist() == [10, 10]
+
+
+def _overlap_null(n, h, rng):
+    return pd.Series(np.convolve(rng.normal(size=n + h - 1), np.ones(h), "valid"))
+
+
+def test_a_constant_series_has_no_t_statistic():
+    """A constant excess series (the 100% tier: -cost every date) has float-noise variance; its t must be NaN,
+    not -9e15 (seen in the first live run of the forward-test companion)."""
+    x = pd.Series(-0.005 + np.random.default_rng(0).normal(0, 1e-18, 32))  # the real shape: constant plus float noise
+    _, _, t = se.newey_west_t(x, lags=4)
+    assert t != t, f"t = {t}"
+
+
+def test_calibrated_nw_has_near_nominal_size_where_the_raw_t_does_not():
+    rng = np.random.default_rng(11)
+    raw_rej = cal_rej = 0
+    reps = 120
+    for _ in range(reps):
+        x = _overlap_null(60, 5, rng)
+        _, _, t = se.newey_west_t(x, se.nw_lags(60, 5))
+        raw_rej += abs(t) > 1.96
+        cal_rej += se.calibrated_nw(x, horizon=5, reps=600)["p_cal"] < 0.05
+    assert raw_rej / reps > 0.10, "premise: the raw HAC t over-rejects at this sample size"
+    assert cal_rej / reps < 0.11, f"calibrated test rejects {cal_rej / reps:.0%} of true nulls"
+
+
+def test_calibrated_nw_still_detects_a_real_mean():
+    rng = np.random.default_rng(3)
+    x = pd.Series(np.convolve(rng.normal(0.4, 1, 104), np.ones(5), "valid"))
+    r = se.calibrated_nw(x, horizon=5)
+    assert r["evaluable"] and r["p_cal"] < 0.01 and r["mean"] > 0
+
+
+def test_calibrated_nw_refuses_a_window_too_short_for_its_lag():
+    x = _overlap_null(17, 21, np.random.default_rng(5))
+    r = se.calibrated_nw(x, horizon=21)
+    assert not r["evaluable"] and r["p_cal"] != r["p_cal"]
+
+
+def test_select_book_is_the_one_selection_rule_turnover_book_uses():
+    g = pd.DataFrame({"symbol": [f"S{i}" for i in range(100)], "sig": [float(i) for i in range(100)]})
+    assert se.select_book(g, "sig", q=0.1, side="top") == {f"S{i}" for i in range(90, 100)}
+    assert se.select_book(g, "sig", q=0.1, side="bottom") == {f"S{i}" for i in range(10)}
+    g.loc[g.symbol == "S99", "sig"] = 84.5   # slips to rank 16
+    prev = {f"S{i}" for i in range(90, 100)}
+    assert "S99" in se.select_book(g, "sig", q=0.1, side="top", prev=prev, hold_q=0.30)
+    assert "S99" not in se.select_book(g, "sig", q=0.1, side="top")
+    assert len(se.select_book(g, "sig", q=0.1, side="top", prev=prev, hold_q=0.30)) == 10

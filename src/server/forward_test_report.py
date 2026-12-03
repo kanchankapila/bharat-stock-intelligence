@@ -135,19 +135,22 @@ def _aggregate(per_date: list[tuple[float, float, float, int]], horizon: int, ti
 
 
 def selective_accuracy(panel: pd.DataFrame, horizon: int, tiers=PROTOCOL["tiers"], cost: float = 0.0,
-                       min_per_date: int = 30, flag_col: str | None = None) -> list[dict]:
+                       min_per_date: int = 30, flag_col: str | None = None,
+                       series_out: list | None = None) -> list[dict]:
     """Hit rate and net excess of the top-`tier` share of each date's ranked universe.
 
     `panel` has date, symbol, score, fwd (forward return as a fraction). A call "hits" when its forward
     return minus `cost` beats that date's equal-weight universe mean; `base_hit` is the same statistic for a
     random pick, so `hit_lift` is accuracy above chance (right-skewed returns put chance below 50%).
-    With `flag_col`, the selection is the rows where that column is truthy (the calls as published)."""
+    With `flag_col`, the selection is the rows where that column is truthy (the calls as published).
+    `series_out`, when given, receives (tier, dates, per_date rows) for each spec so a companion can reuse the
+    exact per-date series; it changes no result (AF-20261202-16)."""
     d = panel.dropna(subset=["score", "fwd"])
     groups = [g for _, g in d.groupby("date") if len(g) >= min_per_date]
     specs = [("published", None)] if flag_col else [(t, t) for t in tiers]
     out = []
     for label, q in specs:
-        per_date = []
+        per_date, per_dates = [], []
         for g in groups:
             u = g["fwd"].mean()
             net = g["fwd"] - cost
@@ -160,6 +163,9 @@ def selective_accuracy(panel: pd.DataFrame, horizon: int, tiers=PROTOCOL["tiers"
                 k = max(1, math.ceil(q * len(g)))
                 sel = g.sort_values("score", ascending=False, kind="stable").head(k)
             per_date.append((float(sel["fwd"].mean() - cost - u), float(((sel["fwd"] - cost) > u).mean()), base, len(sel)))
+            per_dates.append(g["date"].iloc[0])
+        if series_out is not None:
+            series_out.append((label, per_dates, per_date))
         cov = None if flag_col else round(q * 100, 2)
         out.append(_aggregate(per_date, horizon, label, cov))
     return out

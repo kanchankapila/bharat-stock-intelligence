@@ -1380,6 +1380,12 @@ async function processMlDailyOps(job: Job): Promise<{ success: boolean; skipped?
   await runPython('gap_up_delay_shadow.py', ['--persist'], 5 * 60_000)
     .catch(e => T.fail('gap_up_delay_shadow', e));
 
+  // Pre-registered combined reversal + delivery forward arm (AF-20261203-01, docs/audits/2026-12-03-...): grades each
+  // newly gradeable 5-session cohort once into one app_settings snapshot, changes no score or call, exits 2 on protocol
+  // drift; watched by `combo-reversal-shadow-freshness`. Runs after the day's bhavcopy/delivery rows are in.
+  await runPython('combo_reversal_shadow.py', ['--persist'], 5 * 60_000)
+    .catch(e => T.fail('combo_reversal_shadow', e));
+
   // Shadow arms + objective-regime scorecard + alerts (2026-10-09, AF-20261008-16/-17). Same contract as the
   // forward test: read-only apart from one app_settings snapshot, never changes a score, watched by
   // `accuracy-scorecard-freshness`. ~50 s measured against the live DB.

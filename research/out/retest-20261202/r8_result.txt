@@ -1,0 +1,13 @@
+r8_shadow_replay.py, run 2026-12-03 ~07:45 IST after the 2026-09-15 and 2026-09-30 bhavcopy backfill (AF-20261203-02).
+Tolerance declared before the first run: A mean net excess in [0.05, 0.25]%, A mean turnover in [80%, 94%].
+A first run before the backfill printed NaN means (one cohort, formed 2026-09-30, had no delivery data) and "HARNESS GATE: FAIL";
+turnover was already 87% / 68% / 86% for A / B / C.
+
+no_signal cohorts: 0
+cohorts 144 2024-01-02 .. 2026-11-23
+arm A: net excess +0.169% (t +1.98), gross +0.431%, turnover 87%
+arm B: net excess +0.158% (t +1.98), gross +0.364%, turnover 68%
+arm C: net excess +0.108% (t +1.42), gross +0.369%, turnover 87%
+HARNESS GATE: PASS
+
+This is a gate on the code against R7 (+0.152%, t 1.72, turnover 87% / 68%), not a new test: R7's frozen outcome stays FAIL.

@@ -240,6 +240,46 @@ def run_one(conn: ConnWrapper, d: datetime.date) -> int:
     return n
 
 
+GAP_LOOKBACK_DAYS = 14
+GAP_MIN_SYMBOLS = 1000
+
+
+def missing_sessions(conn: ConnWrapper, lookback_days: int = GAP_LOOKBACK_DAYS,
+                     min_symbols: int = GAP_MIN_SYMBOLS) -> list:
+    """Real sessions in the lookback that have price bars but no bhavcopy rows (AF-20261203-02).
+
+    "Real" = at least `min_symbols` UNFLAGGED stock_ohlcv bars: bars on a closed day are flagged
+    'closed session: universe', and a thin special session has far fewer symbols, so neither is a hole."""
+    rows = conn.execute(
+        """SELECT o.date FROM (SELECT date FROM stock_ohlcv
+                                WHERE date >= current_date - make_interval(days => ?) AND COALESCE(is_suspect, 0) = 0
+                                GROUP BY date HAVING count(*) >= ?) o
+           LEFT JOIN (SELECT DISTINCT date FROM nse_universe_history
+                       WHERE date >= current_date - make_interval(days => ?)) h ON h.date = o.date
+           WHERE h.date IS NULL ORDER BY o.date""",
+        (lookback_days, min_symbols, lookback_days)).fetchall()
+    return [r[0] if isinstance(r[0], datetime.date) else datetime.date.fromisoformat(str(r[0])[:10]) for r in rows]
+
+
+def fill_gaps(conn: ConnWrapper, run_one_fn=None, lookback_days: int = GAP_LOOKBACK_DAYS,
+              min_symbols: int = GAP_MIN_SYMBOLS) -> dict:
+    """Fetch every missing real session, oldest first. One failed day never stops the others; failures go to
+    stderr and the counts are returned, so the step still does its own job (today's file) first."""
+    run = run_one_fn or run_one
+    days = missing_sessions(conn, lookback_days, min_symbols)
+    out = {"found": len(days), "filled": 0, "failed": 0}
+    for d in days:
+        try:
+            run(conn, d)
+            out["filled"] += 1
+        except Exception as e:  # noqa: BLE001 -- reported, and the remaining days still run
+            out["failed"] += 1
+            print(f"[Bhavcopy] gap-fill {d} failed: {str(e)[:160]}", file=sys.stderr)
+    if days:
+        _log(f"gap-fill: {out['found']} missing session(s) found, {out['filled']} fetched, {out['failed']} failed")
+    return out
+
+
 def month_ends(start: datetime.date, end: datetime.date):
     d = start
     while d <= end:
@@ -363,6 +403,9 @@ def main():
                     d = datetime.date.today()
                     _log(f"no bhavcopy published in the last "
                          f"{BHAV_PUBLICATION_LAG_DAYS} days -- upstream outage likely")
+                # Re-fetch any real session of the last two weeks this scheduled path missed (a failed or late
+                # night used to leave the hole for good).
+                fill_gaps(conn)
             if not n:
                 if d.weekday() >= 5:
                     # Sat/Sun structurally never has a bhavcopy -- this fires routinely from

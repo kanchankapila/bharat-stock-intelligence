@@ -45,11 +45,52 @@ def newey_west_t(x: pd.Series, lags: int) -> tuple[float, float, float]:
     if n < 3:
         return float("nan"), float("nan"), float("nan")
     e = v - v.mean()
+    if math.sqrt(e @ e / n) <= 1e-12 * max(1.0, abs(float(v.mean()))):
+        return float(v.mean()), float("nan"), float("nan")  # a constant series has no t (float noise would make one up)
     s = e @ e / n
     for k in range(1, min(lags, n - 1) + 1):
         s += 2 * (1 - k / (lags + 1)) * (e[k:] @ e[:-k]) / n
     se = math.sqrt(max(s, 0.0) / n) * math.sqrt(n / (n - 1))
     return float(v.mean()), se, (float(v.mean()) / se if se > 0 else float("nan"))
+
+
+def _nw_t_rows(x: np.ndarray, lags: int) -> np.ndarray:
+    """Vectorised Newey-West t of each row of `x` (same formula as newey_west_t)."""
+    n = x.shape[1]
+    e = x - x.mean(axis=1, keepdims=True)
+    s = (e * e).sum(axis=1) / n
+    for k in range(1, min(lags, n - 1) + 1):
+        s = s + 2 * (1 - k / (lags + 1)) * (e[:, k:] * e[:, :-k]).sum(axis=1) / n
+    se = np.sqrt(np.maximum(s, 0.0) / n) * math.sqrt(n / (n - 1))
+    return x.mean(axis=1) / se
+
+
+def calibrated_nw(x: pd.Series, horizon: int, reps: int = 4000, seed: int = 0) -> dict:
+    """Newey-West t with a p-value read off a simulated null instead of the normal curve.
+
+    The raw HAC t over-rejects in samples this short (measured 2026-12-03: at a 5% nominal level a true-null
+    5-day series rejects 12.5% of the time with 100 dates, 19% with 32; a 21-day series 25% with 100 dates).
+    The null here is iid daily excess summed over `horizon` days, which has the same overlap and length as the
+    observed series; `p_cal` is the share of null |t| at least as large as the observed one. Not evaluable when
+    the lag exceeds half the sample (the estimator is meaningless there).
+    """
+    v = pd.Series(x).dropna().to_numpy(dtype=float)
+    n = len(v)
+    lags = nw_lags(n, horizon) if n >= 3 else 0
+    out = {"n": n, "lags": lags, "mean": float("nan"), "t_nw": float("nan"), "crit95": float("nan"),
+           "p_cal": float("nan"), "evaluable": False}
+    if n < 8 or lags > n / 2:
+        return out
+    mean, _, t = newey_west_t(pd.Series(v), lags)
+    out["mean"], out["t_nw"] = mean, t
+    rng = np.random.default_rng(seed)
+    c = np.concatenate([np.zeros((reps, 1)), np.cumsum(rng.normal(size=(reps, n + horizon - 1)), axis=1)], axis=1)
+    null_t = np.abs(_nw_t_rows(c[:, horizon:] - c[:, :-horizon], lags))
+    out["crit95"] = float(np.quantile(null_t, 0.95))
+    if t == t:
+        out["p_cal"] = float((1 + np.sum(null_t >= abs(t))) / (reps + 1))
+    out["evaluable"] = t == t
+    return out
 
 
 def nw_lags(n: int, horizon: int) -> int:
@@ -63,6 +104,7 @@ def ic_summary(ic: pd.Series, horizon: int) -> dict:
     if n < 3:
         return {"n_dates": n, "eff_dates": n / max(horizon, 1), "verdict": "NOT EVALUABLE"}
     mean, se, t_nw = newey_west_t(ic, nw_lags(n, horizon))
+    cal = calibrated_nw(ic, horizon)
     half = n // 2
     years = ic.groupby(pd.to_datetime(ic.index).year).mean()
     return {
@@ -72,20 +114,42 @@ def ic_summary(ic: pd.Series, horizon: int) -> dict:
         "icir": float(ic.mean() / ic.std(ddof=1)) if ic.std(ddof=1) > 0 else float("nan"),
         "hit_rate": float((ic > 0).mean()),
         "t_nw": t_nw,
-        "p_nw": float(2 * norm.sf(abs(t_nw))) if t_nw == t_nw else float("nan"),
+        # The normal-curve p of a HAC t is too small in short samples (see calibrated_nw); report the calibrated one.
+        "p_cal": cal["p_cal"],
+        "crit95": cal["crit95"],
         "half_1": float(ic.iloc[:half].mean()),
         "half_2": float(ic.iloc[half:].mean()),
         "years_same_sign": f"{int((np.sign(years) == np.sign(mean)).sum())}/{len(years)}",
     }
 
 
+def select_book(g: pd.DataFrame, sig: str, q: float = 0.1, side: str = "top", prev: set | None = None,
+                hold_q: float | None = None, symbol: str = "symbol") -> set:
+    """The symbols of one tail decile of `g` (one date). With `hold_q`, a name in `prev` stays while it ranks
+    inside the best `hold_q` share, and only the freed slots are refilled from the top."""
+    k = max(int(len(g) * q), 1)
+    pick = g.nlargest(k, sig) if side == "top" else g.nsmallest(k, sig)
+    held = set(pick[symbol])
+    if hold_q is not None and prev:
+        rk = pd.Series(g[sig].rank(ascending=(side != "top"), method="first").to_numpy(), index=g[symbol].to_numpy())
+        keep = sorted((s for s in prev if s in rk.index and rk[s] <= len(g) * hold_q), key=lambda s: rk[s])[:k]
+        fill = [s for s in rk.sort_values().index if s not in set(keep)][: k - len(keep)]
+        held = set(keep) | set(fill)
+    return held
+
+
 def turnover_book(df: pd.DataFrame, sig: str, ret: str, step: int, q: float = 0.1, side: str = "top",
-                  cost_rt: float = 0.30, date: str = "date", symbol: str = "symbol", min_n: int = 30) -> pd.DataFrame:
+                  cost_rt: float = 0.30, date: str = "date", symbol: str = "symbol", min_n: int = 30,
+                  hold_q: float | None = None) -> pd.DataFrame:
     """Hold one tail decile from each rebalance date (every `step` dates) for that row's `ret`.
 
     Cost per period = turnover x cost_rt, where turnover is the share of the book that is new
     versus the previous holding (a name replaced pays its exit and the new name's entry, i.e. one
     round trip on that share). Returns per-period gross, turnover, net and the universe mean.
+
+    `hold_q` (rank hysteresis): a name already held stays while it ranks inside the best `hold_q`
+    share of the universe, and only the freed slots are refilled from the top. None = rebuild the
+    decile from scratch every date.
     """
     d = df[[date, symbol, sig, ret]].dropna()
     dates = sorted(d[date].unique())[::step]
@@ -95,9 +159,8 @@ def turnover_book(df: pd.DataFrame, sig: str, ret: str, step: int, q: float = 0.
         g = d[d[date] == dt]
         if len(g) < min_n:
             continue
-        k = max(int(len(g) * q), 1)
-        pick = g.nlargest(k, sig) if side == "top" else g.nsmallest(k, sig)
-        held = set(pick[symbol])
+        held = select_book(g, sig, q, side, prev, hold_q, symbol)
+        pick = g[g[symbol].isin(held)]
         turnover = 1.0 if not prev else len(held - prev) / len(held)
         gross = float(pick[ret].mean())
         out.append((dt, gross, turnover, gross - turnover * cost_rt, float(g[ret].mean()), len(held)))

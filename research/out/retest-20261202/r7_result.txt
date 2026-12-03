@@ -1,0 +1,10 @@
+harness gate: rel5 h5 mean IC -0.0286 vs R6 -0.0286 -> PASS
+mean daily rank correlation of the two components: +0.241; rows 493,167, dates 719
+combined h5: IC +0.0284 t_NW +6.70 halves +0.0309/+0.0258 years 3/3 placebo +0.0001
+  rel5 alone on the same rows: IC +0.0292 t_NW +5.58
+  dtrend alone on the same rows: IC +0.0159 t_NW +4.42
+book A rebuild: net excess +0.152% (t +1.72) gross +0.413% turnover 87% periods 143 years+ 3/3
+book B buffer30: net excess +0.144% (t +1.74) gross +0.349% turnover 68% periods 143 years+ 3/3
+Holm over 2 books (pass = Holm AND net > 0 AND >= 2/3 years positive):
+  A rebuild: p 0.0855 holm n -> FAIL
+  B buffer30: p 0.0823 holm n -> FAIL

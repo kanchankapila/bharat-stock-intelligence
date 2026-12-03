@@ -79,6 +79,25 @@ names that changed); (c) the same after neutralising the signal by sector and by
 Family = the 8 book tests (2 signals x 2 horizons x raw/neutral); pass = Holm at 5% AND net excess > 0 AND >= 2
 of 3 years positive. Placebo (within-date shuffle) reported beside each IC.
 
+## R7: one combined book instead of one signal at a time (written 18:20 IST, before R7 ran)
+
+Owner asked to proceed with the combined-signal test I proposed. Stated limits first: the two components, their
+signs and their individual ICs all come from the 2024-2026 window R6 already read, so this is NOT out-of-sample.
+A pass is a hypothesis for a forward arm, never evidence of an edge. The F&O-only OI signal is excluded
+(different universe); no other component is added, so there is nothing to select.
+
+- Panel and eligibility exactly as R6 (ADT >= Rs 10 cr, price >= 20, 2024-01-01..2026-12-01, sector from `nse_stocks`).
+- Score = mean of the two per-date percentile ranks of (-`rel5`) and (`dtrend`), both required.
+- Harness gate before anything is read: the module's mean daily IC for `rel5` at h5 must reproduce R6's -0.0286
+  within 0.0005.
+- Reported: rank correlation between the two components' daily ranks; combined IC at h5 with Newey-West t (lag 4);
+  placebo IC.
+- Books (long the top decile of the score, h5 non-overlapping, 0.30% round trip charged on names that change):
+  A = rebuilt every period; B = 30% hold buffer (`hold_q=0.30`). Two tests, Holm at 5%.
+  Pass = Holm AND net excess over the universe > 0 AND >= 2 of 3 calendar years positive.
+- If A and B both fail, the verdict is "combining does not rescue it". If either passes, the only permitted
+  follow-up is a pre-registered forward shadow arm; no weight or published score changes.
+
 ## Not testable
 
 Order-book imbalance during continuous trading: no stored source (only `preopen_stock_snapshot` at 09:08, which

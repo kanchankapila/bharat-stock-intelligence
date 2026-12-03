@@ -2219,6 +2219,25 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
     },
   },
   {
+    id: 'combo-reversal-shadow-freshness',
+    label: 'combo_reversal_shadow snapshot (pre-registered reversal + delivery forward arm, written by ml-daily-ops)',
+    category: 'scoring',
+    critical: false,
+    // AF-20261203-01: graded cohorts are append-only. A cohort skipped for missing signals means a formation day had no
+    // delivery data (the 2026-09-15 and 2026-09-30 bhavcopy holes were exactly that), so it is worth a look.
+    sql: `SELECT "updatedAt" AS last_date, (value::jsonb)->>'no_signal_cohorts' AS no_signal
+          FROM app_settings WHERE key = 'combo_reversal_shadow'`,
+    evaluate: (row, now) => {
+      const stale = tradingDaysStale(row?.last_date, now);
+      if (stale == null) return { status: 'warn', detail: 'No combo_reversal_shadow snapshot yet - run combo_reversal_shadow.py --persist (ml-daily-ops does this nightly)' };
+      if (stale > 6) return { status: 'fail', detail: `combo_reversal_shadow snapshot is ${fmtDays(stale)} old - the shadow arm has stopped accumulating` };
+      if (stale > 3) return { status: 'warn', detail: `combo_reversal_shadow snapshot is ${fmtDays(stale)} old` };
+      const skipped = Number(row?.no_signal ?? 0);
+      if (skipped >= 1) return { status: 'warn', detail: `${skipped} cohort(s) skipped for missing signals - check nse_universe_history (bhavcopy/delivery) for the formation day` };
+      return { status: 'pass', detail: `combo_reversal_shadow snapshot ${fmtDays(stale)} old, no cohort skipped` };
+    },
+  },
+  {
     id: 'earnings-preview-freshness',
     label: 'earnings preview snapshot + append-only forecast log (earnings_preview.py, ml-daily-ops)',
     category: 'fundamentals',
