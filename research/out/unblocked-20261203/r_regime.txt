@@ -1,0 +1,23 @@
+2026 market_regimes rows 239; backfilled=false 86; with features_json 239
+
+===== R1: same live model, last-day inputs final vs as-run =====
+live dates with both labels: 79; relabel when last-day inputs are final: 5 (6.3%)
+verdict: input finality is not what drives the flips (< 10%)
+A/D gap final - as-run: |gap| > 0.05 on 58 of 79; median |gap| 0.1392; max |gap| 0.4426
+VIX gap final - as-run: |gap| > 0.5 on 32 of 79; median |gap| 0.3300
+      date   stored  runtime final    ad_gap   vix_gap
+2026-09-01 SIDEWAYS SIDEWAYS  BEAR  0.006676  0.300000
+2026-10-05     BEAR HIGH_VOL  BEAR  0.217356  0.320000
+2026-10-06     BEAR HIGH_VOL CRASH  0.225159 -1.170000
+2026-10-07     BEAR    CRASH  BEAR -0.265994  0.280001
+2026-11-05 HIGH_VOL HIGH_VOL  BULL -0.079436  0.390000
+
+(descriptive, confounded by the 10-25 pickle swap) replayed final label == stored label: 160 of 227; on/after 2026-10-26: 26 of 27
+
+===== R2: persistence (descriptive) =====
+stored: 239 dates, 31 episodes, <= 2 sessions: 12, median length 4
+   k=2: dates changed 23 (9.6%), episodes 16, <= 2 sessions 1
+   k=3: dates changed 38 (15.9%), episodes 13, <= 2 sessions 0
+final-input replay: 227 dates, 14 episodes, <= 2 sessions: 1, median length 17
+   k=2: dates changed 12 (5.3%), episodes 12, <= 2 sessions 0
+   k=3: dates changed 23 (10.1%), episodes 12, <= 2 sessions 0

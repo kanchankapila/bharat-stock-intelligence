@@ -98,6 +98,19 @@ This section is a dated status board, not a verdict list. A claim carrying an ol
 in this file is not wrong, it is *unrefreshed* — check the date before quoting it, and re-run
 rather than assume. Full narrative for anything here: `docs/measurement-history.md`.
 
+### 2026-12-03 (evening) — the four unblocked EVIDENCE rows (AF-20261103-11, AF-20261118-03, AF-20261113-27, AF-20261119-15)
+
+Pre-registered (`docs/audits/2026-12-03-unblocked-measurements-preregistration.md`, T1 amended before it ran); outputs
+`research/out/unblocked-20261203/`. Harness gate 30/30. Read-only. None of it is an edge.
+
+| item | result | verdict |
+|---|---|---|
+| R1 regime vs run-time inputs | A/D read non-final on 58 of 79 live dates (median gap 0.139), but the same pickle relabels only 5 of 79 (6.3%) when the last day's inputs are final | input timing is real, not what drives the flips |
+| R2 short regime episodes | 11 of 12 stored 2026 episodes of 2 sessions or fewer are backfilled rows, 6 on dates with no session (AF-20261203-13); 26 of 27 live labels since 10-26 equal the final-input replay | the "flicker" is mostly an artefact of stored rows |
+| T1 signal-quality tilt | can only demote (no current weight >= 1.0); 6.6% of engine rows at 0.7, median 849 vs 888 engine Buys; IC paired -0.0007 on 26 dates | LOW-DATA (recheck 2027-01-15) |
+| P1 stock PCR | h5 IC +0.0207 (p_cal 0.44, MDE 0.087), top quintile net -0.18% per 5d after 0.30% | FAIL as pre-registered; no evidence at this size |
+| RS1 RSI definitions | stored `rsi` 71% Cutler / 5% Wilder (rising to 20% in Dec); the two disagree on a 70/30 side on 16.6% of rows; neither has h5 IC | consistency defect, no return consequence measured |
+
 ### 2026-12-03 — the collected-but-unscored sources through the standard test (AF-20261203-03)
 
 Pre-registered before any signal was computed (`docs/audits/2026-12-03-unused-sources-preregistration.md`); script and output in
@@ -1614,3 +1627,10 @@ depository charge and a half-spread floor by turnover band. Effect on the ranker
 +43 bps for 201 names under Rs 1 cr, size cut at most 2.6%; ranking unchanged. A fixed "beat NIFTY by 2% in 5 days"
 label tilts to volatile names (label rate 23% least-volatile fifth vs 32% most; the opposite outcome 25% vs 41%); the live
 model already uses volatility-scaled triple-barrier labels.
+
+### 2026-12-03 — earnings preview basis fix: verdicts unchanged (AF-20261203-08)
+
+Old and fixed `earnings_preview` on identical data (`research/out/af-20261203-05/preview_compare.txt`): 92 symbol-quarter
+`pat_yoy` values change (76 drop: they only existed as a consolidated-vs-standalone pair). `pat_yoy` IC: equal-weight
++0.2489 (t 15.05) -> +0.2488 (t 15.09), learned +0.3920 (t 25.33) -> +0.3915 (t 25.40). Reaction readings and every
+verdict flag are unchanged. Data correction from 2026-12-03; protocol hash unchanged.

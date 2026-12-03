@@ -1,0 +1,37 @@
+panel 454,466 rows, sessions 186, 2026-03-02..2026-12-03
+HARNESS GATE: 30/30 panel forward returns equal independent SQL -> PASS
+
+===== T1 signal-quality tilt (AF-20261118-03) =====
+snapshot dates 31 (2026-10-13..2026-12-03); current type weights 21: 18 at or below 0.7, 0 at or above 1.0
+engine rows 159,172; multiplier prevalence: 1.0: 148,112 (93.1%), 0.7: 10,538 (6.6%), 0.762: 329 (0.2%), 0.792: 193 (0.1%)
+per date (median): Buy 849 tilted vs 888 untilted; Sell 840 vs 849; labels changed 34 of 5136
+mult 0.7 rows: final > 0 on 64.4%, < 0 on 16.5%
+LOW-DATA (31 dates, NOT EVALUABLE under the 60-date rule) h5 rank IC: tilted +0.0086, untilted +0.0093, paired diff -0.0007 (calibrated p 0.874, 26 dates, names/date 624)
+
+===== P1 stock PCR, cost-aware (AF-20261113-27) =====
+so_stock_oi_summary rows 13,832; symbol-date keys 13,832; keys with > 1 row 0 (mean pcr used)
+pcr h5 [PRIMARY]: dates 89, names/date 147, IC +0.0207 (calibrated p 0.444, halves +0.0674/-0.0250), min detectable IC 0.087
+   quintile book top: net -0.180%/5d (t -0.87, p 0.398, 18 periods), gross +0.003%, turnover 59%, halves -0.017/-0.342  -> FAIL
+pcr h1 [secondary]: dates 93, names/date 148, IC +0.0090 (calibrated p 0.451, halves +0.0298/-0.0113), min detectable IC 0.034
+   quintile book top: net -0.188%/1d (t -4.07, p 0.000, 93 periods), gross -0.047%, turnover 47%, halves -0.027/-0.347
+pcr_oi h5 [secondary]: dates 88, names/date 145, IC +0.0323 (calibrated p 0.103, halves +0.0362/+0.0284), min detectable IC 0.077
+   quintile book top: net -0.139%/5d (t -1.10, p 0.287, 18 periods), gross +0.030%, turnover 54%, halves -0.223/-0.055
+pcr_oi h1 [secondary]: dates 92, names/date 146, IC +0.0161 (calibrated p 0.123, halves +0.0180/+0.0143), min detectable IC 0.028
+   quintile book top: net -0.074%/1d (t -2.28, p 0.025, 92 periods), gross +0.052%, turnover 41%, halves -0.041/-0.106
+
+===== RS1 two RSI definitions in technical_signals.rsi (AF-20261119-15) =====
+stored rows matched to recomputed bars: 226,650 of 227,603
+origin    both  cutler  neither  wilder
+date                                   
+2026-05  0.012   0.096    0.793   0.099
+2026-06  0.013   0.252    0.652   0.083
+2026-07  0.042   0.727    0.193   0.037
+2026-08  0.043   0.747    0.180   0.030
+2026-09  0.036   0.641    0.295   0.028
+2026-10  0.045   0.791    0.150   0.014
+2026-11  0.038   0.737    0.078   0.147
+2026-12  0.046   0.746    0.011   0.196
+overall: cutler 71.2%, neither 19.4%, wilder 5.4%, both 4.0%
+Spearman cutler vs wilder (same bars): 0.8646; median |cutler - wilder| 5.37
+rows where the two disagree on a 70/30 threshold side: 16.6%
+h5 rank IC (114 dates, names/date 770): cutler -0.0115 (p_cal 0.579), wilder -0.0145 (p_cal 0.543), stored -0.0115; paired cutler - wilder +0.0030 (calibrated p 0.722)
