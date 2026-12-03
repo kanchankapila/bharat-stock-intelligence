@@ -27,12 +27,8 @@ recurrence count for each):
      trick match nothing and cheerfully report a NaN-poisoned column "clean". The same
      expression in plain Python is correct and is NOT flagged -- only occurrences in SQL
      context are.
-  5. A multi-word Postgres cast (`::double precision`, `::timestamp with time zone`,
-     `::character varying`). sqlTranslate's stripPgCasts only matches single-token type
-     names, so on the SQLite fallback path it strips `::double` and leaves a dangling
-     ` precision`, and the whole query fails -- silently, because the caller gets `{}` back
-     rather than an error, which has disabled a gate entirely rather than raising. Use the
-     single-token spellings: `::float8`, `::timestamptz`, `::varchar`.
+  5. Retired 2026-12-03: multi-word Postgres casts. The check guarded the SQLite
+     fallback (removed 2026-08-19); `::double precision` is valid Postgres.
   6. A BullMQ worker whose processor can skip early (market-hours/weekend/holiday guard)
      via a bare `return;`, paired with a `.on('completed', ...)` handler that stamps
      'success' without looking at what the job returned. Recurred independently in 4
@@ -98,13 +94,12 @@ of false positives against this repo's own job files during development -- most 
 skip constantly and correctly. Check 6 only fires when both halves of the actual bug shape
 are present in the same file.
 
-Checks 4, 5 and 6 all matched zero real occurrences once the known instances were fixed, so
+Checks 4 and 6 matched zero real occurrences once the known instances were fixed, so
 they are regression guards: they exist to stop the class coming back, not to work through a
 backlog.
 
 File scope is `src/server/*.py` for checks 1-5, plus `src/server/**/*.ts` (excluding tests)
-for check 6 only. The multi-word-cast class (check 5) also occurs in `.ts` (sqlTranslate is
-TypeScript); this script does not cover that side. Check 8 covers `.py` files that appear
+for check 6 only. Check 8 covers `.py` files that appear
 as a `runPython('X.py', ...)` argument anywhere under `src/server/**/*.ts`.
 
 This is a standalone checker, not a git hook -- .git/hooks is shared across every worktree
@@ -442,38 +437,6 @@ def check_nan_self_inequality(path: Path, text: str) -> list[str]:
     return findings
 
 
-_MULTIWORD_CAST_RE = re.compile(
-    r"::\s*(double precision|timestamp with time zone|timestamp without time zone|character varying)",
-    re.IGNORECASE,
-)
-_CAST_FIX = {
-    "double precision": "::float8",
-    "timestamp with time zone": "::timestamptz",
-    "timestamp without time zone": "::timestamp",
-    "character varying": "::varchar",
-}
-
-
-def check_multiword_pg_cast(path: Path, text: str) -> list[str]:
-    if "tests" in path.parts:
-        return []
-    findings = []
-    for i, line in _code_lines(text):
-        m = _MULTIWORD_CAST_RE.search(line)
-        if not m:
-            continue
-        found = m.group(1).lower()
-        findings.append(
-            f"{_display_path(path)}:{i + 1}: multi-word Postgres cast `::{found}` -- "
-            f"sqlTranslate's stripPgCasts only matches single-token type names, so the "
-            f"SQLite fallback path strips `::{found.split()[0]}` and leaves a dangling "
-            f"` {found.split(' ', 1)[1]}`, failing the whole query silently (the caller gets "
-            f"{{}} back, which has disabled a gate rather than raised). Use "
-            f"`{_CAST_FIX[found]}`."
-        )
-    return findings
-
-
 def _extract_braced_body(text: str, open_idx: int) -> str | None:
     """Given the index of an opening '{' in text, return the substring up to and including
     its matching '}'. A brace-depth walk, not a real parser -- good enough for this repo's
@@ -579,7 +542,7 @@ _TABLE_SCHEMA_RE = re.compile(r"\btable_schema\b", re.IGNORECASE)
 
 def check_information_schema_missing_table_schema(path: Path, text: str) -> list[str]:
     """See class 7 in the module docstring. A window, not a statement-span parser (like
-    check_nan_self_inequality/check_multiword_pg_cast above) -- every real occurrence in this
+    check_nan_self_inequality above) -- every real occurrence in this
     repo puts `table_schema = current_schema()` within a few lines of the FROM, so a wide
     window catches all of them without needing to track paren/quote depth across a
     triple-quoted multi-line query.
@@ -1108,7 +1071,6 @@ def main() -> int:
         all_findings.extend(check_short_calendar_lookback(path, text))
         all_findings.extend(check_raw_percent_s(path, text))
         all_findings.extend(check_nan_self_inequality(path, text))
-        all_findings.extend(check_multiword_pg_cast(path, text))
         all_findings.extend(check_information_schema_missing_table_schema(path, text))
         all_findings.extend(check_degraded_print_to_stdout(path, text, runpython_scripts))
         all_findings.extend(check_screener_catalog_exact_case_source(path, text))

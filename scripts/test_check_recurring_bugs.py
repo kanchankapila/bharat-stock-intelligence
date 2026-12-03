@@ -200,31 +200,6 @@ class TestNanSelfInequality:
         assert crb.check_nan_self_inequality(_p(), text) == []
 
 
-class TestMultiwordPgCast:
-    def test_fires_on_double_precision(self):
-        text = "    con.execute(\"SELECT score::double precision FROM stock_scores\")\n"
-        findings = crb.check_multiword_pg_cast(_p(), text)
-        assert len(findings) == 1
-        assert "::float8" in findings[0]
-
-    def test_fires_on_timestamptz_spelling(self):
-        text = "    q = \"SELECT computed_at::timestamp with time zone FROM t\"\n"
-        findings = crb.check_multiword_pg_cast(_p(), text)
-        assert len(findings) == 1
-        assert "::timestamptz" in findings[0]
-
-    def test_single_token_casts_are_fine(self):
-        text = "    q = \"SELECT score::float8, computed_at::timestamptz, s::varchar FROM t\"\n"
-        assert crb.check_multiword_pg_cast(_p(), text) == []
-
-    def test_prose_warning_against_the_cast_is_not_flagged(self):
-        """risk.router.ts:42 is a comment recommending ::float8 *over* the two-word form --
-        the sole repo-wide match when this check was written, and a false positive if the
-        comment/docstring skip regresses."""
-        text = "# `::float8` (not the two-word `::double precision`, which stripPgCasts misses)\n"
-        assert crb.check_multiword_pg_cast(_p(), text) == []
-
-
 class TestInformationSchemaMissingTableSchema:
     def test_fires_on_unqualified_columns_query(self):
         text = (

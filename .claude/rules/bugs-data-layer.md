@@ -116,7 +116,7 @@ Split out of `recurring-bugs.md` (the index) on 2026-09-26 so each area loads on
 | Signature | Why it breaks |
 |---|---|
 | 🤖 Raw `%s` placeholders in a Postgres branch | Bypasses `translate()`, which expects `?`. psycopg2 throws on the literal `%`. |
-| 🤖 Multi-word casts (`::double precision`) | History: `stripPgCasts` only matched single-token type names and left a dangling ` precision` on the SQLite path. That path is gone (SQLite removed 2026-08-19; on 2026-12-03 `stripPgCasts` had no caller outside its own test), so the check now guards nothing live; `::float8` is still the house spelling. |
+| Multi-word casts (`::double precision`) | History: `stripPgCasts` only matched single-token type names and left a dangling ` precision` on the SQLite path. That path is gone (SQLite removed 2026-08-19); `stripPgCasts` and its check were deleted 2026-12-03. `::float8` is still the house spelling. |
 | `STDDEV`, `DISTINCT ON`, `NOW()`, `ANY(ARRAY[])` | History: these failed on the SQLite fallback, and the caller silently got `{}`. No SQLite fallback exists now; the lasting lesson is that a swallowed query failure can **disable a gate entirely** rather than error. |
 | `pd.read_sql(raw_string, conn)` containing a literal `%` | Different execution path from `db_compat`; the `%` is read as a param marker. Wrap in `sqlalchemy.text()`. |
 | `CREATE TABLE IF NOT EXISTS` after adding a column | No-ops on an existing table. Needs an explicit `safe_alter`. |
