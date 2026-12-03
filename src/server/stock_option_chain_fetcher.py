@@ -260,14 +260,42 @@ def _atm_iv_from_chain(oc: list, spot: float) -> tuple[float | None, str]:
     return iv, expiry_str
 
 
-def next_month_iv(session: requests.Session, symbol: str, near_expiry_str: str) -> tuple[float | None, str | None]:
+def pick_next_expiry(listed: list, near: "datetime.date") -> "datetime.date | None":
+    """The exchange's next listed expiry after `near`. The weekday inference in _next_month_expiry is a day off
+    whenever a holiday moves an expiry to the previous trading day (2026-11-23 not 11-24; 2027-01-25 not 01-26), and
+    the vendor has no chain for a date the exchange never listed (AF-20261203-04)."""
+    later = [d for d in listed if d > near]
+    return min(later) if later else None
+
+
+def load_listed_expiries(engine) -> dict:
+    """symbol -> sorted listed expiry dates, from nt_fno_expiry (small table; filtered in Python)."""
+    out: dict = {}
+    try:
+        with engine.connect() as conn:
+            rows = conn.execute(text(translate("SELECT symbol, expiry FROM nt_fno_expiry"))).fetchall()
+    except Exception as e:
+        print(f"[StockOptionChain] could not read nt_fno_expiry ({str(e)[:80]}); falling back to the weekday inference",
+              file=sys.stderr)
+        return out
+    for sym, exp in rows:
+        try:
+            out.setdefault(sym, []).append(exp if isinstance(exp, datetime.date) else datetime.date.fromisoformat(str(exp)[:10]))
+        except Exception:
+            continue
+    return {s: sorted(set(v)) for s, v in out.items()}
+
+
+def next_month_iv(session: requests.Session, symbol: str, near_expiry_str: str,
+                  next_expiry: "datetime.date | None" = None) -> tuple[float | None, str | None]:
     """Fetch the next-month expiry's chain and return its ATM IV, for the term-structure
     feature (iv_term_slope = next_expiry_iv - atm_iv). Best-effort: returns (None, None) on
     any failure so a term-structure miss never blocks the near-month features that already
-    worked. near_expiry_str drives which weekday to look for -- see _next_month_expiry."""
+    worked. `next_expiry` is the exchange-listed date; without it the weekday inference from
+    near_expiry_str is used (see _next_month_expiry for why that is only a fallback)."""
     try:
         near_date = datetime.date.fromisoformat(near_expiry_str)
-        next_date = _next_month_expiry(near_date)
+        next_date = next_expiry or _next_month_expiry(near_date)
         result_data = fetch_chain(session, symbol, expiry=next_date.isoformat())
         if result_data is None:
             return None, None
@@ -500,6 +528,10 @@ def main():
     move_pcts = []
     done = 0
 
+    listed_expiries = load_listed_expiries(engine)
+    term_attempts: list[str] = []
+    term_missed: list[str] = []
+
     def _fetch_one(symbol):
         result_data = fetch_chain(session, symbol)
         if result_data is None:
@@ -521,7 +553,14 @@ def main():
         row["next_expiry_iv"] = None
         row["iv_term_slope"] = None
         if row.get("atm_iv") is not None and row.get("expiry"):
-            nxt_iv, nxt_expiry = next_month_iv(session, symbol, row["expiry"])
+            try:
+                listed_next = pick_next_expiry(listed_expiries.get(symbol, []), datetime.date.fromisoformat(str(row["expiry"])[:10]))
+            except ValueError:
+                listed_next = None
+            nxt_iv, nxt_expiry = next_month_iv(session, symbol, row["expiry"], next_expiry=listed_next)
+            term_attempts.append(symbol)
+            if nxt_iv is None:
+                term_missed.append(symbol)
             if nxt_iv is not None:
                 row["next_expiry_iv"] = nxt_iv
                 row["iv_term_slope"] = round(nxt_iv - row["atm_iv"], 4)
@@ -574,6 +613,11 @@ def main():
         f"[StockOptionChain] Done. {successes}/{len(symbols)} stocks processed. "
         f"Expected move avg: {avg_move:.1f}%"
     )
+    if len(term_attempts) >= 10 and len(term_missed) / len(term_attempts) > 0.5:
+        # next_month_iv swallows every error by design, which hid a two-month outage (AF-20261203-04).
+        print(f"[StockOptionChain] term-structure leg missed {len(term_missed)}/{len(term_attempts)} symbols "
+              f"(next_expiry_iv / iv_term_slope left NULL) - check nt_fno_expiry and the vendor chain for the next expiry.",
+              file=sys.stderr)
     if uncovered:
         print(f"[StockOptionChain] {len(uncovered)}/{len(symbols)} symbol(s) have no chain in "
               f"ANY surviving source and are NOT counted as fetch failures.", file=sys.stderr)

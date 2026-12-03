@@ -350,6 +350,8 @@ hit rate**: `high_flyer_candidates` reads close-to-close +0.254% = gap +0.515% +
 its headline 0.60 flyer precision (~10x base) is unharvestable by construction — the list is
 generated after the close.
 
+- **A best-effort second leg that swallows every exception has no freshness signal of its own, so an inferred input can fail for months (2026-12-03, AF-20261203-04).** `stock_option_chain_fetcher.next_month_iv` guessed the next expiry as "the same weekday in the last 7 days of next month"; holidays move an expiry to the previous trading day, so from 2026-10-01 the guess was a day off, the vendor had no chain for it, and `except Exception: return None, None` made `next_expiry_iv`/`iv_term_slope` NULL for every symbol for two months. Row-level freshness, the step's success and the vendor's availability all stayed green; only the integrity sweep's dead-column list showed it, and that list had been red for so long it was not read. The comment said the inference "keeps this correct across future changes", which was the claim, not the property. **Rules:** take a calendar-derived input from the authority that lists it (`nt_fno_expiry`), not from a rule that reproduces it; give every best-effort leg a coverage number and a stderr line when it misses most items; and add a coverage check on the latest date for the column it feeds (`option-term-iv-coverage`). **Tell:** a column with a healthy history (here 90% to 0% at a month boundary) whose writer wraps its source call in a blanket `except`.
+
 ## Noise floors, and metrics that overflow into a plausible wrong number
 
 - **A primary-source exception is not the terminal verdict when a fallback is still pending.**

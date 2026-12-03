@@ -75,6 +75,50 @@ EXPECTED_DEAD_COLUMNS: dict[tuple[str, str], str] = {
     ("technical_signals", "days_to_next_results"):
         "Countdown only from ANNOUNCED result dates; between seasons a day may have none. The "
         "estimated calendar (earnings_calendar_snapshots, is_announced=0) is deliberately excluded.",
+    ("tl_financial_quality", "capex_ttm"):
+        "Legacy exact-name column; the writer fills the *_approx twins (fcf_ttm_approx 22,907 rows, fcf_yield_approx 20,557).",
+    ("tl_financial_quality", "fcf_ttm"):
+        "Legacy exact-name column; fcf_ttm_approx is the live twin.",
+    ("tl_financial_quality", "fcf_yield"):
+        "Legacy exact-name column; fcf_yield_approx is the live twin.",
+    ("tl_financial_quality", "ebit_ttm"):
+        "Legacy exact-name column; only financial_ratios_fetcher writes it and nothing reads it.",
+    ("tl_financial_quality", "interest_expense_ttm"):
+        "Legacy exact-name column; only financial_ratios_fetcher writes it and nothing reads it.",
+    ("so_stock_oi_summary", "fut_price"):
+        "Not supplied by the SmartOptions summary (fno.router.ts says so); daily futures OI is in stock_futures_eod_history.",
+    ("so_stock_oi_summary", "fut_oi"):
+        "Not supplied by the SmartOptions summary; futures OI is in stock_futures_eod_history (567k rows, daily).",
+    ("so_stock_oi_summary", "fut_oi_chg"):
+        "Not supplied by the SmartOptions summary; futures OI is in stock_futures_eod_history.",
+    ("index_option_oi", "ce_ltp"):
+        "MoneyControl's OI payload has no per-strike LTP (mc_index_oi_fetcher documents it); nothing reads it.",
+    ("index_option_oi", "pe_ltp"):
+        "MoneyControl's OI payload has no per-strike LTP (mc_index_oi_fetcher documents it); nothing reads it.",
+    ("recommendation_log", "sector"):
+        "Filled by the weekly nse-sync (backfill_sectors.py); no reader exists.",
+    ("dalalos_financial_trends_history", "isin"):
+        "One-time MCP backfill (the REST route is not in the plan); only the backfill script touches these columns.",
+    ("dalalos_financial_trends_history", "revenue_basis"):
+        "One-time MCP backfill; only the backfill script touches it.",
+    ("dalalos_financial_trends_history", "revenue_cagr"):
+        "One-time MCP backfill; only the backfill script touches it.",
+    ("dalalos_financial_trends_history", "net_income_cagr"):
+        "One-time MCP backfill; only the backfill script touches it.",
+    ("unified_recommendations_history", "cs_score"):
+        "cs_ranker was decommissioned 2026-08-31.",
+    ("unified_recommendations_history", "dl_score"):
+        "The DL engine was retired 2026-11-11 (AF-20261111-01).",
+    ("intraday_recommendations", "cmp"):
+        "Published levels are None while the intraday emission gate is closed; raw levels are in intraday_recommendations_history.",
+    ("intraday_recommendations", "entry_price"):
+        "Published levels are None while the intraday emission gate is closed (AF-20261202-13).",
+    ("intraday_recommendations", "stop_loss"):
+        "Published levels are None while the intraday emission gate is closed (AF-20261202-13).",
+    ("intraday_recommendations", "target_1"):
+        "Published levels are None while the intraday emission gate is closed (AF-20261202-13).",
+    ("intraday_recommendations", "risk_reward"):
+        "Published levels are None while the intraday emission gate is closed (AF-20261202-13).",
     ("unified_recommendations", "dl_score"):
         "The DL engine was retired 2026-11-11 (AF-20261111-01); the schema field is not scored.",
     ("feature_store", "pb"):

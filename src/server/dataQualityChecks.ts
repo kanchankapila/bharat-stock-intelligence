@@ -2219,6 +2219,26 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
     },
   },
   {
+    id: 'option-term-iv-coverage',
+    label: 'stock_option_features next_expiry_iv coverage on the latest date (IV term structure)',
+    category: 'scoring',
+    critical: false,
+    // AF-20261203-04: the next-month leg is best-effort and swallows every error, so a wrong expiry guess left it NULL
+    // for all symbols from 2026-10-01 to 2026-12-03 while every freshness check stayed green.
+    sql: `SELECT MAX(date) AS last_date, COUNT(*) AS n, COUNT(next_expiry_iv) AS iv
+          FROM stock_option_features WHERE date = (SELECT MAX(date) FROM stock_option_features)`,
+    evaluate: (row) => {
+      const n = Number(row?.n ?? 0);
+      const iv = Number(row?.iv ?? 0);
+      if (!row || n === 0) return { status: 'warn', detail: 'No stock_option_features rows for the latest date' };
+      const cov = iv / n;
+      if (cov < 0.3) {
+        return { status: 'warn', detail: `next_expiry_iv is set for ${iv}/${n} symbols on ${String(row.last_date).slice(0, 10)} (${(cov * 100).toFixed(0)}%): the term-structure leg is failing - compare nt_fno_expiry with the vendor chain for the next expiry` };
+      }
+      return { status: 'pass', detail: `next_expiry_iv set for ${iv}/${n} symbols (${(cov * 100).toFixed(0)}%) on ${String(row.last_date).slice(0, 10)}` };
+    },
+  },
+  {
     id: 'combo-reversal-shadow-freshness',
     label: 'combo_reversal_shadow snapshot (pre-registered reversal + delivery forward arm, written by ml-daily-ops)',
     category: 'scoring',

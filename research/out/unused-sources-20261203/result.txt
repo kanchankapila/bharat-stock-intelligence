@@ -1,0 +1,45 @@
+panel 340,123 rows, sessions 137, 2026-05-15..2026-12-02
+HARNESS GATE: 30/30 panel forward returns equal independent SQL -> PASS
+screener entries start 2026-07-01; price-target snapshots 8,432; trendlyne rows 47,826
+
+===== daily cross-sectional signals (h5) =====
+P1 tp_upside: dates 101, names/date 306, IC +0.0015 (calibrated p 0.958, crit95 2.57), min detectable IC 0.074
+   book top: net -0.115%/5d (t -0.43, 21 periods), gross -0.010%, turnover 32%, halves +0.109/-0.320 same sign False
+P2 tp_rev: dates 91, names/date 273, IC +0.0051 (calibrated p 0.709, crit95 2.64), min detectable IC 0.047
+   book top: net +0.126%/5d (t +0.76, 19 periods), gross +0.325%, turnover 64%, halves +0.275/-0.008 same sign False
+T1 piotroski_f: dates 67, names/date 398, IC +0.0236 (calibrated p 0.187, crit95 2.80), min detectable IC 0.049
+   book top: net -0.078%/5d (t -0.56, 14 periods), gross -0.015%, turnover 15%, halves +0.037/-0.193 same sign False
+T2 relp_sector_qtr_chg: dates 67, names/date 398, IC +0.0333 (calibrated p 0.246, crit95 2.80), min detectable IC 0.077
+   book top: net +0.225%/5d (t +0.50, 14 periods), gross +0.331%, turnover 30%, halves +0.912/-0.462 same sign False
+T3 instihold_pct: dates 67, names/date 398, IC +0.0538 (calibrated p 0.028, crit95 2.80), min detectable IC 0.063
+   book top: net +0.199%/5d (t +0.63, 14 periods), gross +0.240%, turnover 7%, halves -0.246/+0.645 same sign False
+T4 np_growth_qtr_yoy: dates 67, names/date 398, IC +0.0319 (calibrated p 0.307, crit95 2.80), min detectable IC 0.080
+   book top: net -0.048%/5d (t -0.13, 14 periods), gross +0.009%, turnover 13%, halves +0.728/-0.824 same sign False
+T5 -peg_ttm: dates 67, names/date 291, IC +0.0136 (calibrated p 0.660, crit95 2.80), min detectable IC 0.079
+   book top: net +0.068%/5d (t +0.26, 14 periods), gross +0.160%, turnover 26%, halves +0.151/-0.016 same sign False
+T6 roe_a: dates 67, names/date 398, IC +0.0043 (calibrated p 0.840, crit95 2.80), min detectable IC 0.059
+   book top: net -0.254%/5d (t -1.04, 14 periods), gross -0.213%, turnover 7%, halves -0.588/+0.080 same sign False
+S1 sc_new5: dates 95, names/date 778, IC +0.0144 (calibrated p 0.416, crit95 2.61), min detectable IC 0.045
+   book top: net -0.200%/5d (t -1.16, 19 periods), gross -0.004%, turnover 63%, halves -0.178/-0.219 same sign True
+
+===== E1/E2 beat/miss label event study =====
+E1 h5: events 2746 (pos 854, neg 862, inline 1030), seasons 10
+   spread pos-neg +0.887% (95% date-cluster CI [+0.318, +1.405], p 0.003); long-positive net of cost -0.342%; halves +0.606 / +1.230
+   DESCRIPTIVE (decomposition of the spread, not a new test): mean excess positive -0.042% [-0.502, +0.380], inline -0.830%, negative -0.929% [-1.285, -0.557]; short-negative after 0.30% cost +0.629%
+E2 h20: events 2701 (pos 839, neg 849, inline 1013), seasons 10
+   spread pos-neg +0.880% (95% date-cluster CI [+0.056, +1.686], p 0.037); long-positive net of cost -0.416%; halves +0.774 / +0.991
+   DESCRIPTIVE (decomposition of the spread, not a new test): mean excess positive -0.116% [-0.783, +0.544], inline -1.058%, negative -0.997% [-1.611, -0.361]; short-negative after 0.30% cost +0.697%
+
+===== Holm at 5% over the 11 evaluable of 11 tests =====
+  P1: p 0.6684 holm n, net -0.115%, halves same sign False -> FAIL
+  P2: p 0.4543 holm n, net +0.126%, halves same sign False -> FAIL
+  T1: p 0.5859 holm n, net -0.078%, halves same sign False -> FAIL
+  T2: p 0.6252 holm n, net +0.225%, halves same sign False -> FAIL
+  T3: p 0.5425 holm n, net +0.199%, halves same sign False -> FAIL
+  T4: p 0.8953 holm n, net -0.048%, halves same sign False -> FAIL
+  T5: p 0.7953 holm n, net +0.068%, halves same sign False -> FAIL
+  T6: p 0.3182 holm n, net -0.254%, halves same sign False -> FAIL
+  S1: p 0.2612 holm n, net -0.200%, halves same sign True -> FAIL
+  E1: p 0.0030 holm Y, net -0.342%, halves same sign True -> FAIL
+  E2: p 0.0370 holm n, net -0.416%, halves same sign True -> FAIL
+not evaluable: none

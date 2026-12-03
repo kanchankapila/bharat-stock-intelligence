@@ -98,6 +98,32 @@ This section is a dated status board, not a verdict list. A claim carrying an ol
 in this file is not wrong, it is *unrefreshed* — check the date before quoting it, and re-run
 rather than assume. Full narrative for anything here: `docs/measurement-history.md`.
 
+### 2026-12-03 — the collected-but-unscored sources through the standard test (AF-20261203-03)
+
+Pre-registered before any signal was computed (`docs/audits/2026-12-03-unused-sources-preregistration.md`); script and output in
+`research/out/unused-sources-20261203/`. Harness gate: 30/30 panel forward returns equal independent SQL. 11 tests, Holm at 5%.
+
+| source | result | verdict |
+|---|---|---|
+| price-target upside (P1) / revision (P2), `mc_price_forecast` | IC +0.0015 (p_cal 0.96) / +0.0051 (0.71); books -0.12% / +0.13% net per 5d | no evidence at this size |
+| Trendlyne metrics T1-T6 (Piotroski, sector-relative qtr change, institutional holding, NP growth, -PEG, ROE) | IC +0.004..+0.054; best T3 institutional holding +0.0538 (p_cal 0.028, not Holm-significant); every book fails | no evidence at this size |
+| screener new entries over 5 sessions (S1) | IC +0.0144 (p_cal 0.42); net -0.20% | no evidence at this size |
+| beat/miss label event study, 5 sessions (E1), 2,746 events, 10 seasons | spread positive-minus-negative **+0.887%** (date-cluster CI [+0.32, +1.41], p 0.003, Holm holds), both halves positive; long-positive net of 0.30% **-0.342%** | **FAIL as pre-registered** (the book that must pay does not) |
+| same at 20 sessions (E2) | spread +0.880% (p 0.037, does not survive Holm) | FAIL |
+
+- **Power, as pre-registered:** with 67-101 graded dates the minimum detectable IC at 80% power is 0.045-0.080, above the 0.02-0.05 a real
+  equity factor shows. The null daily-signal rows mean "no evidence at this sample size", not "no edge".
+- **Not testable (counts, not nulls):** earnings revision and surprise (`mc_earnings_forecast` keeps only the latest consensus,
+  `mc_estimates_hits_misses.estimates` and `.surprise` are 100% NULL, archived revisions start 2026-10-24: only the prospective shadow
+  can test them).
+- **Judgement after the results (not the verdict): the label carries information about relative drift but is NOT a trade.** Mean excess
+  against the equal-weight universe over 5 sessions: positive -0.04% [-0.50, +0.38], **inline -0.83%**, negative -0.93% [-1.29, -0.56].
+  "Inline" has no surprise yet lags as badly as "negative", so labelled stocks as a group underperform the universe in this
+  sample; the +0.63% a short-negative book appears to earn after cost is mostly that group offset (shorting "inline" names would
+  look as good). Only the positive-versus-rest difference is information. Its label meaning is unverified (`actual` looks like
+  reported EPS, `estimates` is empty). The next step would be a pre-registered test against label-neutral controls (size- and
+  liquidity-matched stocks reporting in the same week), and a forward season arm (about 1,000 events per results season).
+
 ### 2026-12-02 — owner-requested retest: every verdict holds; OI is real ordering but no book (AF-20261202-09)
 
 Pre-registered (`docs/audits/2026-12-02-retest-preregistration.md`); outputs `research/out/retest-20261202/`. Reruns used the
