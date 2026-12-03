@@ -501,6 +501,23 @@ class TestSilentNoWriteGuards:
         with pytest.raises(regime_detector.NoRegimeData):
             regime_detector.update_regime("2026-07-05")
 
+    def test_holiday_run_writes_the_latest_session_not_the_wall_clock_date(self, monkeypatch):
+        """AF-20261203-13: on a holiday the feature window ends at the previous session, and the
+        row used to be stored under the holiday's date, leaving rows on dates with no session."""
+        idx = pd.to_datetime(["2026-11-20", "2026-11-23"])
+        frame = pd.DataFrame({c: [0.0, 0.0] for c in (
+            "nifty_ret_21d", "nifty_vol_21d", "nifty_vix", "fii_5d_net_norm",
+            "advance_decline_ratio", "us10y_chg5d", "dxy_ret_5d", "sp500_ret_5d")}, index=idx)
+        monkeypatch.setattr(regime_detector, '_load_hmm_features',
+                             lambda lookback_days=None, as_of_date=None: frame)
+        ex = MagicMock()
+        monkeypatch.setattr(regime_detector, 'execute', ex)
+        out = regime_detector._label_day(_PicklableModel(), _PicklableScaler(), {0: "BULL"}, "2026-11-24",
+                                         publish_live=False)
+        assert out == "BULL"
+        assert ex.call_count == 1
+        assert ex.call_args[0][1][0] == "2026-11-23"
+
     def test_backfill_skips_empty_days_instead_of_raising(self, tmp_path, monkeypatch):
         """A day with no feature data must be skipped, not abort the whole backfill --
         the opposite contract from update_regime's live daily path."""

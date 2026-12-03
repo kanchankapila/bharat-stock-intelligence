@@ -361,6 +361,12 @@ def _label_day(model, scaler, state_labels: dict, date: str, publish_live: bool 
     df = _load_hmm_features(lookback_days=120, as_of_date=date)  # recent 6 months for inference
     if df.empty:
         raise NoRegimeData(f"no HMM features available for {date} (empty _load_hmm_features)")
+    # Date the row by the last session in the window, not the wall clock: a holiday run used to
+    # store the previous session's label under the holiday (AF-20261203-13).
+    session = df.index[-1].strftime("%Y-%m-%d")
+    if session != date:
+        print(f"[HMM] no session on {date}; labelling the latest session {session}")
+        date = session
 
     X = scaler.transform(df.fillna(0))
     viterbi_states = model.predict(X)            # most probable state sequence
