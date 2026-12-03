@@ -1,9 +1,9 @@
-"""AF-20261203-13: a session alpha does not hold must not become thousands of corporate actions.
+"""AF-20261203-14: a session alpha does not hold must not become thousands of corporate actions.
 
 `derive_adjustments` compares NSE's PREV_CLOSE with the instrument's last STORED bar, so when a session
 is missing every stock's next bar "implies" a factor equal to the missing day's move, which then erases
-that day from history. Live 2026-12-03: 9,606 of 10,161 rows sat on four such dates (91% of all names on
-2026-09-16). A real ex-date touches about 1% of names at most. The upsert never deleted, so storing the
+that day from history. Live 2026-12-03: 9,906 of 10,153 `nse_prev_close` rows sat on six such dates (91% of
+all names on 2026-09-16). A real ex-date touches about 1% of names at most. The upsert never deleted, so storing the
 missing session afterwards would have left the false rows and applied the move twice.
 """
 import pytest
