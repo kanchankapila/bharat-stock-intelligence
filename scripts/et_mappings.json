@@ -21,6 +21,13 @@
     "et_seoname": "360-one-wam-ltd"
   },
   {
+    "symbol": "3BBLACKBIO",
+    "name": "3B BlackBio Dx Ltd.",
+    "companyid": "5360",
+    "et_symbol": "3BBLACKBIOEQ",
+    "et_seoname": "3b-blackbio-dx-ltd"
+  },
+  {
     "symbol": "3IINFOLTD",
     "name": "3i Infotech Ltd.",
     "companyid": "3491",
@@ -91,11 +98,25 @@
     "et_seoname": "aarey-drugs-pharmaceuticals-ltd"
   },
   {
+    "symbol": "AARNAV",
+    "name": "Aarnav Fashions Ltd.",
+    "companyid": "63520",
+    "et_symbol": "AARNAVEQ",
+    "et_seoname": "aarnav-fashions-ltd"
+  },
+  {
     "symbol": "AARON",
     "name": "Aaron Industries Ltd.",
     "companyid": "68824",
     "et_symbol": "AARONEQ",
     "et_seoname": "aaron-industries-ltd"
+  },
+  {
+    "symbol": "AARTECH",
+    "name": "Aartech Solonics Ltd.",
+    "companyid": "1851911",
+    "et_symbol": "AARTECHEQ",
+    "et_seoname": "aartech-solonics-ltd"
   },
   {
     "symbol": "AARTIDRUGS",
@@ -133,6 +154,13 @@
     "et_seoname": "aarvi-encon-ltd"
   },
   {
+    "symbol": "AASTHA",
+    "name": "Aastha Spintex Ltd.",
+    "companyid": "2078148",
+    "et_symbol": "AASTHAEQ",
+    "et_seoname": "aastha-spintex-ltd"
+  },
+  {
     "symbol": "AAVAS",
     "name": "Aavas Financiers Ltd.",
     "companyid": "35834",
@@ -145,6 +173,13 @@
     "companyid": "11",
     "et_symbol": "ABANBE",
     "et_seoname": "aban-offshore-ltd"
+  },
+  {
+    "symbol": "ABANSENT",
+    "name": "Abans Enterprises Ltd.",
+    "companyid": "33922",
+    "et_symbol": "ABANSENTEQ",
+    "et_seoname": "abans-enterprises-ltd"
   },
   {
     "symbol": "ABB",
@@ -168,6 +203,13 @@
     "et_seoname": "aditya-birla-capital-ltd"
   },
   {
+    "symbol": "ABCIND",
+    "name": "ABC Industries India Ltd.",
+    "companyid": "60254",
+    "et_symbol": "ABCINDEQ",
+    "et_seoname": "abc-industries-india-ltd"
+  },
+  {
     "symbol": "ABDL",
     "name": "Allied Blenders & Distillers Ltd.",
     "companyid": "39100",
@@ -182,11 +224,39 @@
     "et_seoname": "aditya-birla-fashion-and-retail-ltd"
   },
   {
+    "symbol": "ABINFRA",
+    "name": "AB Infrabuild Ltd.",
+    "companyid": "1943949",
+    "et_symbol": "ABINFRAEQ",
+    "et_seoname": "ab-infrabuild-ltd"
+  },
+  {
+    "symbol": "ABLBL",
+    "name": "Aditya Birla Lifestyle Brands Ltd.",
+    "companyid": "2261321",
+    "et_symbol": "ABLBLEQ",
+    "et_seoname": "aditya-birla-lifestyle-brands-ltd"
+  },
+  {
     "symbol": "ABMINTLLTD",
     "name": "ABM International Ltd.",
     "companyid": "2449",
     "et_symbol": "ABMINTLLTDEQ",
     "et_seoname": "abm-international-ltd"
+  },
+  {
+    "symbol": "ABMKNO",
+    "name": "ABM Knowledgeware Ltd.",
+    "companyid": "7231",
+    "et_symbol": "ABMKNOEQ",
+    "et_seoname": "abm-knowledgeware-ltd"
+  },
+  {
+    "symbol": "ABREL",
+    "name": "Aditya Birla Real Estate Ltd.",
+    "companyid": "13905",
+    "et_symbol": "ABRELEQ",
+    "et_seoname": "aditya-birla-real-estate-ltd"
   },
   {
     "symbol": "ABSLAMC",
@@ -231,6 +301,13 @@
     "et_seoname": "ace-integrated-solutions-ltd"
   },
   {
+    "symbol": "ACGL",
+    "name": "Automobile Corporation Of Goa Ltd.",
+    "companyid": "14023",
+    "et_symbol": "ACGLEQ",
+    "et_seoname": "automobile-corporation-of-goa-ltd"
+  },
+  {
     "symbol": "ACI",
     "name": "Archean Chemical Industries Ltd.",
     "companyid": "55288",
@@ -238,11 +315,39 @@
     "et_seoname": "archean-chemical-industries-ltd"
   },
   {
+    "symbol": "ACL",
+    "name": "Andhra Cements Ltd.",
+    "companyid": "52",
+    "et_symbol": "ACLEQ",
+    "et_seoname": "andhra-cements-ltd"
+  },
+  {
     "symbol": "ACLGATI",
     "name": "Allcargo Gati Ltd.",
     "companyid": "4294",
     "et_symbol": "ACLGATIEQ",
     "et_seoname": "allcargo-gati-ltd"
+  },
+  {
+    "symbol": "ACMESOLAR",
+    "name": "ACME Solar Holdings Ltd.",
+    "companyid": "67870",
+    "et_symbol": "ACMESOLAREQ",
+    "et_seoname": "acme-solar-holdings-ltd"
+  },
+  {
+    "symbol": "ACSTECH",
+    "name": "ACS Technologies Ltd.",
+    "companyid": "7618",
+    "et_symbol": "ACSTECHBE",
+    "et_seoname": "acs-technologies-ltd"
+  },
+  {
+    "symbol": "ACUTAAS",
+    "name": "Acutaas Chemicals Ltd.",
+    "companyid": "2015548",
+    "et_symbol": "ACUTAASEQ",
+    "et_seoname": "acutaas-chemicals-ltd"
   },
   {
     "symbol": "ADANIENSOL",
@@ -280,6 +385,13 @@
     "et_seoname": "adani-power-ltd"
   },
   {
+    "symbol": "ADDIND",
+    "name": "Addi Industries Ltd.",
+    "companyid": "17",
+    "et_symbol": "ADDINDEQ",
+    "et_seoname": "addi-industries-ltd"
+  },
+  {
     "symbol": "ADFFOODS",
     "name": "ADF Foods Ltd.",
     "companyid": "12051",
@@ -292,6 +404,13 @@
     "companyid": "1960882",
     "et_symbol": "ADLEQ",
     "et_seoname": "archidply-decor-ltd"
+  },
+  {
+    "symbol": "ADOR",
+    "name": "Ador Welding Ltd.",
+    "companyid": "22",
+    "et_symbol": "ADOREQ",
+    "et_seoname": "ador-welding-ltd"
   },
   {
     "symbol": "ADROITINFO",
@@ -308,11 +427,32 @@
     "et_seoname": "allied-digital-services-ltd"
   },
   {
+    "symbol": "ADVAIT",
+    "name": "Advait Energy Transitions Ltd.",
+    "companyid": "1992359",
+    "et_symbol": "ADVAITEQ",
+    "et_seoname": "advait-energy-transitions-ltd"
+  },
+  {
+    "symbol": "ADVANCE",
+    "name": "Advance Agrolife Ltd.",
+    "companyid": "2077996",
+    "et_symbol": "ADVANCEEQ",
+    "et_seoname": "advance-agrolife-ltd"
+  },
+  {
     "symbol": "ADVANIHOTR",
     "name": "Advani Hotels & Resorts (India) Ltd.",
     "companyid": "12577",
     "et_symbol": "ADVANIHOTREQ",
     "et_seoname": "advani-hotels-resorts-india-ltd"
+  },
+  {
+    "symbol": "ADVENTHTL",
+    "name": "Advent Hotels International Ltd.",
+    "companyid": "2253746",
+    "et_symbol": "ADVENTHTLEQ",
+    "et_seoname": "advent-hotels-international-ltd"
   },
   {
     "symbol": "ADVENZYMES",
@@ -322,11 +462,46 @@
     "et_seoname": "advanced-enzyme-technologies-ltd"
   },
   {
+    "symbol": "ADVIKCA",
+    "name": "Advik Capital Ltd.",
+    "companyid": "29123",
+    "et_symbol": "ADVIKCAEQ",
+    "et_seoname": "advik-capital-ltd"
+  },
+  {
     "symbol": "AEGISLOG",
     "name": "Aegis Logistics Ltd.",
     "companyid": "23",
     "et_symbol": "AEGISLOGEQ",
     "et_seoname": "aegis-logistics-ltd"
+  },
+  {
+    "symbol": "AEGISVOPAK",
+    "name": "Aegis Vopak Terminals Ltd.",
+    "companyid": "2076416",
+    "et_symbol": "AEGISVOPAKEQ",
+    "et_seoname": "aegis-vopak-terminals-ltd"
+  },
+  {
+    "symbol": "AEPL",
+    "name": "Artemis Electricals and Projects Ltd.",
+    "companyid": "1942545",
+    "et_symbol": "AEPLEQ",
+    "et_seoname": "artemis-electricals-and-projects-ltd"
+  },
+  {
+    "symbol": "AEQUS",
+    "name": "Aequs Ltd.",
+    "companyid": "46147",
+    "et_symbol": "AEQUSEQ",
+    "et_seoname": "aequs-ltd"
+  },
+  {
+    "symbol": "AEROENTER",
+    "name": "Aeroflex Enterprises Ltd.",
+    "companyid": "11571",
+    "et_symbol": "AEROENTEREQ",
+    "et_seoname": "aeroflex-enterprises-ltd"
   },
   {
     "symbol": "AEROFLEX",
@@ -336,11 +511,32 @@
     "et_seoname": "aeroflex-industries-ltd"
   },
   {
+    "symbol": "AERONEU",
+    "name": "Aeroflex Neu Ltd.",
+    "companyid": "21097",
+    "et_symbol": "AERONEUEQ",
+    "et_seoname": "aeroflex-neu-ltd"
+  },
+  {
+    "symbol": "AEROPLANE",
+    "name": "Amir Chand Jagdish Kumar (Exports) Ltd.",
+    "companyid": "57095",
+    "et_symbol": "AEROPLANEEQ",
+    "et_seoname": "amir-chand-jagdish-kumar-exports-ltd"
+  },
+  {
     "symbol": "AETHER",
     "name": "Aether Industries Ltd.",
     "companyid": "2043416",
     "et_symbol": "AETHEREQ",
     "et_seoname": "aether-industries-ltd"
+  },
+  {
+    "symbol": "AFCONS",
+    "name": "Afcons Infrastructure Ltd.",
+    "companyid": "11878",
+    "et_symbol": "AFCONSEQ",
+    "et_seoname": "afcons-infrastructure-ltd"
   },
   {
     "symbol": "AFFLE",
@@ -350,6 +546,27 @@
     "et_seoname": "affle-3i-ltd"
   },
   {
+    "symbol": "AFFORDABLE",
+    "name": "Affordable Robotic & Automation Ltd.",
+    "companyid": "67969",
+    "et_symbol": "AFFORDABLEBE",
+    "et_seoname": "affordable-robotic-automation-ltd"
+  },
+  {
+    "symbol": "AFIL",
+    "name": "Akme Fintrade (India) Ltd.",
+    "companyid": "42718",
+    "et_symbol": "AFILEQ",
+    "et_seoname": "akme-fintrade-india-ltd"
+  },
+  {
+    "symbol": "AFSL",
+    "name": "Abans Financial Services Ltd.",
+    "companyid": "2101916",
+    "et_symbol": "AFSLEQ",
+    "et_seoname": "abans-financial-services-ltd"
+  },
+  {
     "symbol": "AGARIND",
     "name": "Agarwal Industrial Corporation Ltd.",
     "companyid": "4555",
@@ -357,11 +574,32 @@
     "et_seoname": "agarwal-industrial-corporation-ltd"
   },
   {
+    "symbol": "AGARWALEYE",
+    "name": "Dr. Agarwals Health Care Ltd.",
+    "companyid": "2155949",
+    "et_symbol": "AGARWALEYEEQ",
+    "et_seoname": "dr-agarwals-health-care-ltd"
+  },
+  {
     "symbol": "AGI",
     "name": "AGI Greenpac Ltd.",
     "companyid": "13621",
     "et_symbol": "AGIEQ",
     "et_seoname": "agi-greenpac-ltd"
+  },
+  {
+    "symbol": "AGIIL",
+    "name": "AGI Infra Ltd.",
+    "companyid": "59173",
+    "et_symbol": "AGIILEQ",
+    "et_seoname": "agi-infra-ltd"
+  },
+  {
+    "symbol": "AGL",
+    "name": "Allcargo Global Ltd.",
+    "companyid": "2237285",
+    "et_symbol": "AGLEQ",
+    "et_seoname": "allcargo-global-ltd"
   },
   {
     "symbol": "AGRITECH",
@@ -383,6 +621,13 @@
     "companyid": "32614",
     "et_symbol": "AGSTRABZ",
     "et_seoname": "ags-transact-technologies-ltd"
+  },
+  {
+    "symbol": "AHCL",
+    "name": "Anlon Healthcare Ltd.",
+    "companyid": "2234806",
+    "et_symbol": "AHCLEQ",
+    "et_seoname": "anlon-healthcare-ltd"
   },
   {
     "symbol": "AHL",
@@ -411,6 +656,13 @@
     "companyid": "5704",
     "et_symbol": "AHLUCONTEQ",
     "et_seoname": "ahluwalia-contracts-india-ltd"
+  },
+  {
+    "symbol": "AHLWEST",
+    "name": "Asian Hotels (West) Ltd.",
+    "companyid": "22876",
+    "et_symbol": "AHLWESTBE",
+    "et_seoname": "asian-hotels-west-ltd"
   },
   {
     "symbol": "AIAENG",
@@ -448,6 +700,13 @@
     "et_seoname": "ajanta-pharma-ltd"
   },
   {
+    "symbol": "AJAXENGG",
+    "name": "Ajax Engineering Ltd.",
+    "companyid": "2233418",
+    "et_symbol": "AJAXENGGEQ",
+    "et_seoname": "ajax-engineering-ltd"
+  },
+  {
     "symbol": "AJMERA",
     "name": "Ajmera Realty & Infra India Ltd.",
     "companyid": "12071",
@@ -469,11 +728,25 @@
     "et_seoname": "akash-infra-projects-ltd"
   },
   {
+    "symbol": "AKCAPIT",
+    "name": "AK Capital Services Ltd.",
+    "companyid": "4896",
+    "et_symbol": "AKCAPITEQ",
+    "et_seoname": "ak-capital-services-ltd"
+  },
+  {
     "symbol": "AKG",
     "name": "AKG Exim Ltd.",
     "companyid": "61785",
     "et_symbol": "AKGEQ",
     "et_seoname": "akg-exim-ltd"
+  },
+  {
+    "symbol": "AKI",
+    "name": "Aki India Ltd.",
+    "companyid": "69126",
+    "et_symbol": "AKIBE",
+    "et_seoname": "aki-india-ltd"
   },
   {
     "symbol": "AKSHAR",
@@ -525,11 +798,25 @@
     "et_seoname": "alembic-ltd"
   },
   {
+    "symbol": "ALGOQUANT",
+    "name": "Algoquant Fintech Ltd.",
+    "companyid": "13613",
+    "et_symbol": "ALGOQUANTEQ",
+    "et_seoname": "algoquant-fintech-ltd"
+  },
+  {
     "symbol": "ALICON",
     "name": "Alicon Castalloy Ltd.",
     "companyid": "7214",
     "et_symbol": "ALICONEQ",
     "et_seoname": "alicon-castalloy-ltd"
+  },
+  {
+    "symbol": "ALIVUS",
+    "name": "Alivus Life Sciences Ltd.",
+    "companyid": "1958788",
+    "et_symbol": "ALIVUSEQ",
+    "et_seoname": "alivus-life-sciences-ltd"
   },
   {
     "symbol": "ALKALI",
@@ -560,6 +847,20 @@
     "et_seoname": "allcargo-logistics-ltd"
   },
   {
+    "symbol": "ALLDIGI",
+    "name": "Alldigi Tech Ltd.",
+    "companyid": "4119",
+    "et_symbol": "ALLDIGIEQ",
+    "et_seoname": "alldigi-tech-ltd"
+  },
+  {
+    "symbol": "ALLTIME",
+    "name": "All Time Plastics Ltd.",
+    "companyid": "1961486",
+    "et_symbol": "ALLTIMEEQ",
+    "et_seoname": "all-time-plastics-ltd"
+  },
+  {
     "symbol": "ALMONDZ",
     "name": "Almondz Global Securities Ltd.",
     "companyid": "6615",
@@ -586,6 +887,55 @@
     "companyid": "10454",
     "et_symbol": "ALPHAGEOEQ",
     "et_seoname": "alphageo-india-ltd"
+  },
+  {
+    "symbol": "ALPINETEX",
+    "name": "Alpine Texworld Ltd.",
+    "companyid": "2282810",
+    "et_symbol": "ALPINETEXEQ",
+    "et_seoname": "alpine-texworld-ltd"
+  },
+  {
+    "symbol": "ALUFLUOR",
+    "name": "Alufluoride Ltd.",
+    "companyid": "9119",
+    "et_symbol": "ALUFLUORBE",
+    "et_seoname": "alufluoride-ltd"
+  },
+  {
+    "symbol": "AMAGI",
+    "name": "Amagi Media Labs Ltd.",
+    "companyid": "2080100",
+    "et_symbol": "AMAGIEQ",
+    "et_seoname": "amagi-media-labs-ltd"
+  },
+  {
+    "symbol": "AMAL",
+    "name": "Amal Ltd.",
+    "companyid": "37",
+    "et_symbol": "AMALEQ",
+    "et_seoname": "amal-ltd"
+  },
+  {
+    "symbol": "AMANTA",
+    "name": "Amanta Healthcare Ltd.",
+    "companyid": "50080",
+    "et_symbol": "AMANTAEQ",
+    "et_seoname": "amanta-healthcare-ltd"
+  },
+  {
+    "symbol": "AMARJOTHI",
+    "name": "Amarjothi Spinning Mills Ltd.",
+    "companyid": "10998",
+    "et_symbol": "AMARJOTHIEQ",
+    "et_seoname": "amarjothi-spinning-mills-ltd"
+  },
+  {
+    "symbol": "AMBALALSA",
+    "name": "Ambalal Sarabhai Enterprises Ltd.",
+    "companyid": "39",
+    "et_symbol": "AMBALALSAEQ",
+    "et_seoname": "ambalal-sarabhai-enterprises-ltd"
   },
   {
     "symbol": "AMBER",
@@ -635,6 +985,13 @@
     "companyid": "13241",
     "et_symbol": "AMJLANDEQ",
     "et_seoname": "amj-land-holdings-ltd"
+  },
+  {
+    "symbol": "AMNPLST",
+    "name": "Amines & Plasticizers Ltd.",
+    "companyid": "43",
+    "et_symbol": "AMNPLSTEQ",
+    "et_seoname": "amines-plasticizers-ltd"
   },
   {
     "symbol": "AMRUTANJAN",
@@ -707,11 +1064,53 @@
     "et_seoname": "anmol-india-ltd"
   },
   {
+    "symbol": "ANNAPURNA",
+    "name": "Annapurna Swadisht Ltd.",
+    "companyid": "2095301",
+    "et_symbol": "ANNAPURNAEQ",
+    "et_seoname": "annapurna-swadisht-ltd"
+  },
+  {
+    "symbol": "ANSALAPI",
+    "name": "Ansal Properties & Infrastructure Ltd.",
+    "companyid": "11109",
+    "et_symbol": "ANSALAPIBZ",
+    "et_seoname": "ansal-properties-infrastructure-ltd"
+  },
+  {
+    "symbol": "ANSALBU",
+    "name": "Ansal Buildwell Ltd.",
+    "companyid": "11966",
+    "et_symbol": "ANSALBUEQ",
+    "et_seoname": "ansal-buildwell-ltd"
+  },
+  {
+    "symbol": "ANTELOPUS",
+    "name": "Antelopus Selan Energy Ltd.",
+    "companyid": "8508",
+    "et_symbol": "ANTELOPUSEQ",
+    "et_seoname": "antelopus-selan-energy-ltd"
+  },
+  {
     "symbol": "ANTGRAPHIC",
     "name": "Antarctica Ltd.",
     "companyid": "8702",
     "et_symbol": "ANTGRAPHICEQ",
     "et_seoname": "antarctica-ltd"
+  },
+  {
+    "symbol": "ANTHEM",
+    "name": "Anthem Biosciences Ltd.",
+    "companyid": "2248725",
+    "et_symbol": "ANTHEMEQ",
+    "et_seoname": "anthem-biosciences-ltd"
+  },
+  {
+    "symbol": "ANUHPHR",
+    "name": "Anuh Pharma Ltd.",
+    "companyid": "11889",
+    "et_symbol": "ANUHPHREQ",
+    "et_seoname": "anuh-pharma-ltd"
   },
   {
     "symbol": "ANUP",
@@ -819,6 +1218,13 @@
     "et_seoname": "aptus-value-housing-finance-india-ltd"
   },
   {
+    "symbol": "AQYLON",
+    "name": "Aqylon Nexus Ltd.",
+    "companyid": "7486",
+    "et_symbol": "AQYLONEQ",
+    "et_seoname": "aqylon-nexus-ltd"
+  },
+  {
     "symbol": "ARCHIDPLY",
     "name": "Archidply Industries Ltd.",
     "companyid": "21502",
@@ -831,6 +1237,20 @@
     "companyid": "5657",
     "et_symbol": "ARCHIESEQ",
     "et_seoname": "archies-ltd"
+  },
+  {
+    "symbol": "ARCL",
+    "name": "ARCL Organics Ltd.",
+    "companyid": "34782",
+    "et_symbol": "ARCLEQ",
+    "et_seoname": "arcl-organics-ltd"
+  },
+  {
+    "symbol": "ARDEE",
+    "name": "Ardee Industries Ltd.",
+    "companyid": "2282819",
+    "et_symbol": "ARDEEEQ",
+    "et_seoname": "ardee-industries-ltd"
   },
   {
     "symbol": "ARE&M",
@@ -847,11 +1267,32 @@
     "et_seoname": "rajdarshan-industries-ltd"
   },
   {
+    "symbol": "ARFIN",
+    "name": "Arfin India Ltd.",
+    "companyid": "5534",
+    "et_symbol": "ARFINEQ",
+    "et_seoname": "arfin-india-ltd"
+  },
+  {
+    "symbol": "ARHAM",
+    "name": "Arham Technologies Ltd.",
+    "companyid": "2101189",
+    "et_symbol": "ARHAMEQ",
+    "et_seoname": "arham-technologies-ltd"
+  },
+  {
     "symbol": "ARIES",
     "name": "Aries Agro Ltd.",
     "companyid": "20477",
     "et_symbol": "ARIESEQ",
     "et_seoname": "aries-agro-ltd"
+  },
+  {
+    "symbol": "ARIHANT",
+    "name": "Arihant Foundations & Housing Ltd.",
+    "companyid": "6672",
+    "et_symbol": "ARIHANTEQ",
+    "et_seoname": "arihant-foundations-housing-ltd"
   },
   {
     "symbol": "ARIHANTCAP",
@@ -866,6 +1307,20 @@
     "companyid": "1760",
     "et_symbol": "ARIHANTSUPEQ",
     "et_seoname": "arihant-superstructures-ltd"
+  },
+  {
+    "symbol": "ARIS",
+    "name": "Arisinfra Solutions Ltd.",
+    "companyid": "2225356",
+    "et_symbol": "ARISEQ",
+    "et_seoname": "arisinfra-solutions-ltd"
+  },
+  {
+    "symbol": "ARKADE",
+    "name": "Arkade Developers Ltd.",
+    "companyid": "2229545",
+    "et_symbol": "ARKADEEQ",
+    "et_seoname": "arkade-developers-ltd"
   },
   {
     "symbol": "ARMANFIN",
@@ -894,6 +1349,13 @@
     "companyid": "11721",
     "et_symbol": "ARSHIYABZ",
     "et_seoname": "arshiya-ltd"
+  },
+  {
+    "symbol": "ARSSBL",
+    "name": "Anand Rathi Share & Stock Brokers Ltd.",
+    "companyid": "49779",
+    "et_symbol": "ARSSBLEQ",
+    "et_seoname": "anand-rathi-share-stock-brokers-ltd"
   },
   {
     "symbol": "ARTEMISMED",
@@ -938,6 +1400,13 @@
     "et_seoname": "arvind-smartspaces-ltd"
   },
   {
+    "symbol": "ARYAMAN",
+    "name": "Aryaman Financial Services Ltd.",
+    "companyid": "8024",
+    "et_symbol": "ARYAMANEQ",
+    "et_seoname": "aryaman-financial-services-ltd"
+  },
+  {
     "symbol": "ASAHIINDIA",
     "name": "Asahi India Glass Ltd.",
     "companyid": "14039",
@@ -980,6 +1449,13 @@
     "et_seoname": "ashiana-housing-ltd"
   },
   {
+    "symbol": "ASHIKAG",
+    "name": "Ashika Global Securities Ltd.",
+    "companyid": "3335",
+    "et_symbol": "ASHIKAGEQ",
+    "et_seoname": "ashika-global-securities-ltd"
+  },
+  {
     "symbol": "ASHIMASYN",
     "name": "Ashima Ltd.",
     "companyid": "10750",
@@ -992,6 +1468,13 @@
     "companyid": "21608",
     "et_symbol": "ASHOKAEQ",
     "et_seoname": "ashoka-buildcon-ltd"
+  },
+  {
+    "symbol": "ASHOKAMET",
+    "name": "Ashoka Metcast Ltd.",
+    "companyid": "67426",
+    "et_symbol": "ASHOKAMETEQ",
+    "et_seoname": "ashoka-metcast-ltd"
   },
   {
     "symbol": "ASHOKLEY",
@@ -1029,6 +1512,13 @@
     "et_seoname": "asian-granito-india-ltd"
   },
   {
+    "symbol": "ASIANTNE",
+    "name": "Asian Tea Exports Ltd.",
+    "companyid": "8954",
+    "et_symbol": "ASIANTNEEQ",
+    "et_seoname": "asian-tea-exports-ltd"
+  },
+  {
     "symbol": "ASKAUTOLTD",
     "name": "ASK Automotive Ltd.",
     "companyid": "38442",
@@ -1048,6 +1538,13 @@
     "companyid": "11879",
     "et_symbol": "ASPINWALLEQ",
     "et_seoname": "aspinwall-and-company-ltd"
+  },
+  {
+    "symbol": "ASTAR",
+    "name": "Asian Star Company Ltd.",
+    "companyid": "5698",
+    "et_symbol": "ASTAREQ",
+    "et_seoname": "asian-star-company-ltd"
   },
   {
     "symbol": "ASTEC",
@@ -1092,11 +1589,32 @@
     "et_seoname": "astron-paper-board-mill-ltd"
   },
   {
+    "symbol": "ATALREAL",
+    "name": "Atal Realtech Ltd.",
+    "companyid": "1993632",
+    "et_symbol": "ATALREALEQ",
+    "et_seoname": "atal-realtech-ltd"
+  },
+  {
+    "symbol": "ATAM",
+    "name": "Atam Valves Ltd.",
+    "companyid": "1992505",
+    "et_symbol": "ATAMEQ",
+    "et_seoname": "atam-valves-ltd"
+  },
+  {
     "symbol": "ATGL",
     "name": "Adani Total Gas Ltd.",
     "companyid": "32503",
     "et_symbol": "ATGLEQ",
     "et_seoname": "adani-total-gas-ltd"
+  },
+  {
+    "symbol": "ATHERENERG",
+    "name": "Ather Energy Ltd.",
+    "companyid": "1965014",
+    "et_symbol": "ATHERENERGEQ",
+    "et_seoname": "ather-energy-ltd"
   },
   {
     "symbol": "ATL",
@@ -1111,6 +1629,27 @@
     "companyid": "2256230",
     "et_symbol": "ATLANTAELEEQ",
     "et_seoname": "atlanta-electricals-ltd"
+  },
+  {
+    "symbol": "ATLANTAA",
+    "name": "Atlantaa Ltd",
+    "companyid": "15487",
+    "et_symbol": "ATLANTAABE",
+    "et_seoname": "atlantaa-ltd"
+  },
+  {
+    "symbol": "ATLANTAELE",
+    "name": "Atlanta Electricals Ltd.",
+    "companyid": "2256230",
+    "et_symbol": "ATLANTAELEEQ",
+    "et_seoname": "atlanta-electricals-ltd"
+  },
+  {
+    "symbol": "ATLASCYCLE",
+    "name": "Atlas Cycles (Haryana) Ltd.",
+    "companyid": "14002",
+    "et_symbol": "ATLASCYCLEEQ",
+    "et_seoname": "atlas-cycles-haryana-ltd"
   },
   {
     "symbol": "ATUL",
@@ -1162,6 +1701,13 @@
     "et_seoname": "ausom-enterprise-ltd"
   },
   {
+    "symbol": "AUSTENG",
+    "name": "Austin Engineering Company Ltd.",
+    "companyid": "14020",
+    "et_symbol": "AUSTENGEQ",
+    "et_seoname": "austin-engineering-company-ltd"
+  },
+  {
     "symbol": "AUTOAXLES",
     "name": "Automotive Axles Ltd.",
     "companyid": "13984",
@@ -1190,6 +1736,13 @@
     "et_seoname": "avalon-technologies-ltd"
   },
   {
+    "symbol": "AVANCE",
+    "name": "Avance Technologies Ltd.",
+    "companyid": "4419",
+    "et_symbol": "AVANCEEQ",
+    "et_seoname": "avance-technologies-ltd"
+  },
+  {
     "symbol": "AVANTEL",
     "name": "Avantel Ltd.",
     "companyid": "3786",
@@ -1202,6 +1755,20 @@
     "companyid": "6724",
     "et_symbol": "AVANTIFEEDEQ",
     "et_seoname": "avanti-feeds-ltd"
+  },
+  {
+    "symbol": "AVG",
+    "name": "AVG Logistics Ltd.",
+    "companyid": "67751",
+    "et_symbol": "AVGEQ",
+    "et_seoname": "avg-logistics-ltd"
+  },
+  {
+    "symbol": "AVL",
+    "name": "Aditya Vision Ltd.",
+    "companyid": "65386",
+    "et_symbol": "AVLEQ",
+    "et_seoname": "aditya-vision-ltd"
   },
   {
     "symbol": "AVONMORE",
@@ -1267,6 +1834,20 @@
     "et_seoname": "axita-cotton-ltd"
   },
   {
+    "symbol": "AXTEL",
+    "name": "Axtel Industries Ltd.",
+    "companyid": "11039",
+    "et_symbol": "AXTELEQ",
+    "et_seoname": "axtel-industries-ltd"
+  },
+  {
+    "symbol": "AYE",
+    "name": "Aye Finance Ltd.",
+    "companyid": "1965321",
+    "et_symbol": "AYEEQ",
+    "et_seoname": "aye-finance-ltd"
+  },
+  {
     "symbol": "AYMSYNTEX",
     "name": "AYM Syntex Ltd.",
     "companyid": "11314",
@@ -1281,6 +1862,13 @@
     "et_seoname": "azad-engineering-ltd"
   },
   {
+    "symbol": "AZADIND",
+    "name": "Azad India Mobility Ltd.",
+    "companyid": "11711",
+    "et_symbol": "AZADINDEQ",
+    "et_seoname": "azad-india-mobility-ltd"
+  },
+  {
     "symbol": "BAFNAPH",
     "name": "Bafna Pharmaceuticals Ltd.",
     "companyid": "21408",
@@ -1293,6 +1881,13 @@
     "companyid": "17141",
     "et_symbol": "BAGFILMSEQ",
     "et_seoname": "bag-films-media-ltd"
+  },
+  {
+    "symbol": "BAHETI",
+    "name": "Baheti Recycling Industries Ltd.",
+    "companyid": "48340",
+    "et_symbol": "BAHETIEQ",
+    "et_seoname": "baheti-recycling-industries-ltd"
   },
   {
     "symbol": "BAIDFIN",
@@ -1337,6 +1932,13 @@
     "et_seoname": "bajaj-healthcare-ltd"
   },
   {
+    "symbol": "BAJAJHFL",
+    "name": "Bajaj Housing Finance Ltd.",
+    "companyid": "60813",
+    "et_symbol": "BAJAJHFLEQ",
+    "et_seoname": "bajaj-housing-finance-ltd"
+  },
+  {
     "symbol": "BAJAJHIND",
     "name": "Bajaj Hindusthan Sugar Ltd.",
     "companyid": "13998",
@@ -1351,6 +1953,20 @@
     "et_seoname": "bajaj-holdings-investment-ltd"
   },
   {
+    "symbol": "BAJAJINDEF",
+    "name": "Indef Manufacturing Ltd.",
+    "companyid": "2142212",
+    "et_symbol": "BAJAJINDEFEQ",
+    "et_seoname": "indef-manufacturing-ltd"
+  },
+  {
+    "symbol": "BAJAJST",
+    "name": "Bajaj Steel Industries Ltd.",
+    "companyid": "13980",
+    "et_symbol": "BAJAJSTEQ",
+    "et_seoname": "bajaj-steel-industries-ltd"
+  },
+  {
     "symbol": "BAJEL",
     "name": "Bajel Projects Ltd.",
     "companyid": "2151133",
@@ -1363,6 +1979,13 @@
     "companyid": "11260",
     "et_symbol": "BAJFINANCEEQ",
     "et_seoname": "bajaj-finance-ltd"
+  },
+  {
+    "symbol": "BALAJEE",
+    "name": "Shree Tirupati Balajee Agro Trading Company Ltd.",
+    "companyid": "1965246",
+    "et_symbol": "BALAJEEEQ",
+    "et_seoname": "shree-tirupati-balajee-agro-trading-company-ltd"
   },
   {
     "symbol": "BALAJITELE",
@@ -1491,6 +2114,13 @@
     "et_seoname": "bank-of-india"
   },
   {
+    "symbol": "BANSALWIRE",
+    "name": "Bansal Wire Industries Ltd.",
+    "companyid": "49695",
+    "et_symbol": "BANSALWIREEQ",
+    "et_seoname": "bansal-wire-industries-ltd"
+  },
+  {
     "symbol": "BANSWRAS",
     "name": "Banswara Syntex Ltd.",
     "companyid": "13996",
@@ -1524,6 +2154,13 @@
     "companyid": "13974",
     "et_symbol": "BATAINDIAEQ",
     "et_seoname": "bata-india-ltd"
+  },
+  {
+    "symbol": "BATLIBOI",
+    "name": "Batliboi Ltd.",
+    "companyid": "14009",
+    "et_symbol": "BATLIBOIEQ",
+    "et_seoname": "batliboi-ltd"
   },
   {
     "symbol": "BAYERCROP",
@@ -1582,6 +2219,13 @@
     "et_seoname": "b-c-power-controls-ltd"
   },
   {
+    "symbol": "BCPL",
+    "name": "BCPL Railway Infrastructure Ltd.",
+    "companyid": "42400",
+    "et_symbol": "BCPLEQ",
+    "et_seoname": "bcpl-railway-infrastructure-ltd"
+  },
+  {
     "symbol": "BDL",
     "name": "Bharat Dynamics Ltd.",
     "companyid": "4722",
@@ -1610,6 +2254,13 @@
     "et_seoname": "bedmutha-industries-ltd"
   },
   {
+    "symbol": "BEEKAY",
+    "name": "Beekay Steel Industries Ltd.",
+    "companyid": "11870",
+    "et_symbol": "BEEKAYEQ",
+    "et_seoname": "beekay-steel-industries-ltd"
+  },
+  {
     "symbol": "BEL",
     "name": "Bharat Electronics Ltd.",
     "companyid": "11945",
@@ -1617,11 +2268,39 @@
     "et_seoname": "bharat-electronics-ltd"
   },
   {
+    "symbol": "BELLACASA",
+    "name": "Bella Casa Fashion & Retail Ltd.",
+    "companyid": "61736",
+    "et_symbol": "BELLACASAEQ",
+    "et_seoname": "bella-casa-fashion-retail-ltd"
+  },
+  {
+    "symbol": "BELRISE",
+    "name": "Belrise Industries Ltd.",
+    "companyid": "2239238",
+    "et_symbol": "BELRISEEQ",
+    "et_seoname": "belrise-industries-ltd"
+  },
+  {
     "symbol": "BEML",
     "name": "BEML Ltd.",
     "companyid": "11975",
     "et_symbol": "BEMLEQ",
     "et_seoname": "beml-ltd"
+  },
+  {
+    "symbol": "BENARAS",
+    "name": "Benares Hotels Ltd.",
+    "companyid": "12020",
+    "et_symbol": "BENARASEQ",
+    "et_seoname": "benares-hotels-ltd"
+  },
+  {
+    "symbol": "BENGALASM",
+    "name": "Bengal & Assam Company Ltd.",
+    "companyid": "20086",
+    "et_symbol": "BENGALASMEQ",
+    "et_seoname": "bengal-assam-company-ltd"
   },
   {
     "symbol": "BEPL",
@@ -1643,6 +2322,13 @@
     "companyid": "5045",
     "et_symbol": "BESTAGROEQ",
     "et_seoname": "best-agrolife-ltd"
+  },
+  {
+    "symbol": "BETA",
+    "name": "Beta Drugs Ltd.",
+    "companyid": "66909",
+    "et_symbol": "BETAEQ",
+    "et_seoname": "beta-drugs-ltd"
   },
   {
     "symbol": "BFINVEST",
@@ -1694,6 +2380,13 @@
     "et_seoname": "bhandari-hosiery-exports-ltd"
   },
   {
+    "symbol": "BHARATCOAL",
+    "name": "Bharat Coking Coal Ltd.",
+    "companyid": "4753",
+    "et_symbol": "BHARATCOALEQ",
+    "et_seoname": "bharat-coking-coal-ltd"
+  },
+  {
     "symbol": "BHARATFORG",
     "name": "Bharat Forge Ltd.",
     "companyid": "13958",
@@ -1713,6 +2406,13 @@
     "companyid": "10986",
     "et_symbol": "BHARATRASEQ",
     "et_seoname": "bharat-rasayan-ltd"
+  },
+  {
+    "symbol": "BHARATSE",
+    "name": "Bharat Seats Ltd.",
+    "companyid": "13989",
+    "et_symbol": "BHARATSEEQ",
+    "et_seoname": "bharat-seats-ltd"
   },
   {
     "symbol": "BHARATWIRE",
@@ -1764,6 +2464,20 @@
     "et_seoname": "bhartiya-international-ltd"
   },
   {
+    "symbol": "BILVYAPAR",
+    "name": "BIL Vyapar Ltd.",
+    "companyid": "13876",
+    "et_symbol": "BILVYAPARBE",
+    "et_seoname": "bil-vyapar-ltd"
+  },
+  {
+    "symbol": "BIMETAL",
+    "name": "Bimetal Bearings Ltd.",
+    "companyid": "13949",
+    "et_symbol": "BIMETALEQ",
+    "et_seoname": "bimetal-bearings-ltd"
+  },
+  {
     "symbol": "BIOCON",
     "name": "Biocon Ltd.",
     "companyid": "2082",
@@ -1799,11 +2513,60 @@
     "et_seoname": "aditya-birla-money-ltd"
   },
   {
+    "symbol": "BIRLANU",
+    "name": "BirlaNu Ltd.",
+    "companyid": "13614",
+    "et_symbol": "BIRLANUEQ",
+    "et_seoname": "birlanu-ltd"
+  },
+  {
+    "symbol": "BIRLAPREC",
+    "name": "Birla Precision Technologies Ltd.",
+    "companyid": "13953",
+    "et_symbol": "BIRLAPRECBE",
+    "et_seoname": "birla-precision-technologies-ltd"
+  },
+  {
+    "symbol": "BLACKBUCK",
+    "name": "BlackBuck Ltd.",
+    "companyid": "2211549",
+    "et_symbol": "BLACKBUCKEQ",
+    "et_seoname": "blackbuck-ltd"
+  },
+  {
+    "symbol": "BLACKROSE",
+    "name": "Black Rose Industries Ltd.",
+    "companyid": "11439",
+    "et_symbol": "BLACKROSEEQ",
+    "et_seoname": "black-rose-industries-ltd"
+  },
+  {
+    "symbol": "BLAL",
+    "name": "BEML Land Assets Ltd.",
+    "companyid": "2028718",
+    "et_symbol": "BLALEQ",
+    "et_seoname": "beml-land-assets-ltd"
+  },
+  {
     "symbol": "BLBLIMITED",
     "name": "BLB Ltd.",
     "companyid": "4231",
     "et_symbol": "BLBLIMITEDEQ",
     "et_seoname": "blb-ltd"
+  },
+  {
+    "symbol": "BLEL",
+    "name": "Behari Lal Engineering Ltd.",
+    "companyid": "2284958",
+    "et_symbol": "BLELEQ",
+    "et_seoname": "behari-lal-engineering-ltd"
+  },
+  {
+    "symbol": "BLIL",
+    "name": "Balmer Lawrie Investments Ltd.",
+    "companyid": "93",
+    "et_symbol": "BLILEQ",
+    "et_seoname": "balmer-lawrie-investments-ltd"
   },
   {
     "symbol": "BLISSGVS",
@@ -1827,6 +2590,34 @@
     "et_seoname": "bls-international-services-ltd"
   },
   {
+    "symbol": "BLSE",
+    "name": "BLS E-Services Ltd.",
+    "companyid": "66735",
+    "et_symbol": "BLSEEQ",
+    "et_seoname": "bls-e-services-ltd"
+  },
+  {
+    "symbol": "BLUECHIP",
+    "name": "Blue Chip India Ltd.",
+    "companyid": "5540",
+    "et_symbol": "BLUECHIPBE",
+    "et_seoname": "blue-chip-india-ltd"
+  },
+  {
+    "symbol": "BLUECLOUDS",
+    "name": "Blue Cloud Softech Solutions Ltd.",
+    "companyid": "8853",
+    "et_symbol": "BLUECLOUDSEQ",
+    "et_seoname": "blue-cloud-softech-solutions-ltd"
+  },
+  {
+    "symbol": "BLUECOAST",
+    "name": "Blue Coast Hotels Ltd.",
+    "companyid": "7227",
+    "et_symbol": "BLUECOASTEQ",
+    "et_seoname": "blue-coast-hotels-ltd"
+  },
+  {
     "symbol": "BLUEDART",
     "name": "Blue Dart Express Ltd.",
     "companyid": "8985",
@@ -1846,6 +2637,41 @@
     "companyid": "13942",
     "et_symbol": "BLUESTARCOEQ",
     "et_seoname": "blue-star-ltd"
+  },
+  {
+    "symbol": "BLUESTONE",
+    "name": "Bluestone Jewellery and Lifestyle Ltd.",
+    "companyid": "1965665",
+    "et_symbol": "BLUESTONEEQ",
+    "et_seoname": "bluestone-jewellery-and-lifestyle-ltd"
+  },
+  {
+    "symbol": "BLUSPRING",
+    "name": "Bluspring Enterprises Ltd.",
+    "companyid": "2170586",
+    "et_symbol": "BLUSPRINGEQ",
+    "et_seoname": "bluspring-enterprises-ltd"
+  },
+  {
+    "symbol": "BMWVENTLTD",
+    "name": "BMW Ventures Ltd.",
+    "companyid": "49464",
+    "et_symbol": "BMWVENTLTDEQ",
+    "et_seoname": "bmw-ventures-ltd"
+  },
+  {
+    "symbol": "BNAGROCHEM",
+    "name": "BN Agrochem Ltd.",
+    "companyid": "10659",
+    "et_symbol": "BNAGROCHEMEQ",
+    "et_seoname": "bn-agrochem-ltd"
+  },
+  {
+    "symbol": "BNALTD",
+    "name": "B&A Ltd.",
+    "companyid": "14001",
+    "et_symbol": "BNALTDEQ",
+    "et_seoname": "ba-ltd"
   },
   {
     "symbol": "BODALCHEM",
@@ -1869,6 +2695,20 @@
     "et_seoname": "bombay-dyeing-manufacturing-company-ltd"
   },
   {
+    "symbol": "BONLON",
+    "name": "Bonlon Industries Ltd.",
+    "companyid": "1987046",
+    "et_symbol": "BONLONEQ",
+    "et_seoname": "bonlon-industries-ltd"
+  },
+  {
+    "symbol": "BORANA",
+    "name": "Borana Weaves Ltd.",
+    "companyid": "2239196",
+    "et_symbol": "BORANAEQ",
+    "et_seoname": "borana-weaves-ltd"
+  },
+  {
     "symbol": "BOROLTD",
     "name": "Borosil Ltd.",
     "companyid": "64487",
@@ -1881,6 +2721,20 @@
     "companyid": "13928",
     "et_symbol": "BORORENEWEQ",
     "et_seoname": "borosil-renewables-ltd"
+  },
+  {
+    "symbol": "BOROSCI",
+    "name": "Borosil Scientific Ltd.",
+    "companyid": "66498",
+    "et_symbol": "BOROSCIEQ",
+    "et_seoname": "borosil-scientific-ltd"
+  },
+  {
+    "symbol": "BOSCH-HCIL",
+    "name": "Bosch Home Comfort India Ltd.",
+    "companyid": "12710",
+    "et_symbol": "BOSCH-HCILEQ",
+    "et_seoname": "bosch-home-comfort-india-ltd"
   },
   {
     "symbol": "BOSCHLTD",
@@ -1904,11 +2758,46 @@
     "et_seoname": "bpl-ltd"
   },
   {
+    "symbol": "BPLPHARMA",
+    "name": "Bharat Parenterals Ltd.",
+    "companyid": "9064",
+    "et_symbol": "BPLPHARMAEQ",
+    "et_seoname": "bharat-parenterals-ltd"
+  },
+  {
+    "symbol": "BRAHMINFRA",
+    "name": "Brahmaputra Infrastructure Ltd.",
+    "companyid": "43673",
+    "et_symbol": "BRAHMINFRAEQ",
+    "et_seoname": "brahmaputra-infrastructure-ltd"
+  },
+  {
+    "symbol": "BRAHMVIRAT",
+    "name": "Brahm Virat Industries Corporation Ltd.",
+    "companyid": "7794",
+    "et_symbol": "BRAHMVIRATBE",
+    "et_seoname": "brahm-virat-industries-corporation-ltd"
+  },
+  {
     "symbol": "BRIGADE",
     "name": "Brigade Enterprises Ltd.",
     "companyid": "20445",
     "et_symbol": "BRIGADEEQ",
     "et_seoname": "brigade-enterprises-ltd"
+  },
+  {
+    "symbol": "BRIGHOTEL",
+    "name": "Brigade Hotel Ventures Ltd.",
+    "companyid": "66973",
+    "et_symbol": "BRIGHOTELEQ",
+    "et_seoname": "brigade-hotel-ventures-ltd"
+  },
+  {
+    "symbol": "BRIGHTBR",
+    "name": "Bright Brothers Ltd.",
+    "companyid": "8473",
+    "et_symbol": "BRIGHTBREQ",
+    "et_seoname": "bright-brothers-ltd"
   },
   {
     "symbol": "BRITANNIA",
@@ -1965,6 +2854,20 @@
     "companyid": "1993684",
     "et_symbol": "BTMLEQ",
     "et_seoname": "bodhi-tree-multimedia-ltd"
+  },
+  {
+    "symbol": "BTTL",
+    "name": "Bhilwara Technical Textiles Ltd.",
+    "companyid": "29432",
+    "et_symbol": "BTTLEQ",
+    "et_seoname": "bhilwara-technical-textiles-ltd"
+  },
+  {
+    "symbol": "BUILDPRO",
+    "name": "Shankara Buildpro Ltd.",
+    "companyid": "2211727",
+    "et_symbol": "BUILDPROEQ",
+    "et_seoname": "shankara-buildpro-ltd"
   },
   {
     "symbol": "BUTTERFLY",
@@ -2030,6 +2933,13 @@
     "et_seoname": "can-fin-homes-ltd"
   },
   {
+    "symbol": "CANHLIFE",
+    "name": "Canara HSBC Life Insurance Company Ltd.",
+    "companyid": "21875",
+    "et_symbol": "CANHLIFEEQ",
+    "et_seoname": "canara-hsbc-life-insurance-company-ltd"
+  },
+  {
     "symbol": "CANTABIL",
     "name": "Cantabil Retail India Ltd.",
     "companyid": "32357",
@@ -2042,6 +2952,13 @@
     "companyid": "66812",
     "et_symbol": "CAPACITEEQ",
     "et_seoname": "capacite-infraprojects-ltd"
+  },
+  {
+    "symbol": "CAPILLARY",
+    "name": "Capillary Technologies India Ltd.",
+    "companyid": "2257986",
+    "et_symbol": "CAPILLARYEQ",
+    "et_seoname": "capillary-technologies-india-ltd"
   },
   {
     "symbol": "CAPITALSFB",
@@ -2079,6 +2996,13 @@
     "et_seoname": "care-ratings-ltd"
   },
   {
+    "symbol": "CARRARO",
+    "name": "Carraro India Ltd.",
+    "companyid": "46110",
+    "et_symbol": "CARRAROEQ",
+    "et_seoname": "carraro-india-ltd"
+  },
+  {
     "symbol": "CARTRADE",
     "name": "CarTrade Tech Ltd.",
     "companyid": "2014002",
@@ -2098,6 +3022,20 @@
     "companyid": "13577",
     "et_symbol": "CASTROLINDEQ",
     "et_seoname": "castrol-india-ltd"
+  },
+  {
+    "symbol": "CCAVENUE",
+    "name": "AvenuesAI Ltd.",
+    "companyid": "64057",
+    "et_symbol": "CCAVENUEEQ",
+    "et_seoname": "avenuesai-ltd"
+  },
+  {
+    "symbol": "CCCL",
+    "name": "Consolidated Construction Consortium Ltd.",
+    "companyid": "17618",
+    "et_symbol": "CCCLEQ",
+    "et_seoname": "consolidated-construction-consortium-ltd"
   },
   {
     "symbol": "CCHHL",
@@ -2135,6 +3073,13 @@
     "et_seoname": "ceigall-india-ltd"
   },
   {
+    "symbol": "CEINSYS",
+    "name": "Ceinsys Tech Ltd.",
+    "companyid": "49148",
+    "et_symbol": "CEINSYSEQ",
+    "et_seoname": "ceinsys-tech-ltd"
+  },
+  {
     "symbol": "CELEBRITY",
     "name": "Celebrity Fashions Ltd.",
     "companyid": "18633",
@@ -2147,6 +3092,13 @@
     "companyid": "2155287",
     "et_symbol": "CELLOEQ",
     "et_seoname": "cello-world-ltd"
+  },
+  {
+    "symbol": "CEMPRO",
+    "name": "Cemindia Projects Ltd.",
+    "companyid": "13902",
+    "et_symbol": "CEMPROEQ",
+    "et_seoname": "cemindia-projects-ltd"
   },
   {
     "symbol": "CENTENKA",
@@ -2212,6 +3164,20 @@
     "et_seoname": "cesc-ltd"
   },
   {
+    "symbol": "CEWATER",
+    "name": "Concord Enviro Systems Ltd.",
+    "companyid": "41010",
+    "et_symbol": "CEWATEREQ",
+    "et_seoname": "concord-enviro-systems-ltd"
+  },
+  {
+    "symbol": "CFEL",
+    "name": "Confidence Futuristic Energetech Ltd.",
+    "companyid": "64502",
+    "et_symbol": "CFELBE",
+    "et_seoname": "confidence-futuristic-energetech-ltd"
+  },
+  {
     "symbol": "CGCL",
     "name": "Capri Global Capital Ltd.",
     "companyid": "6183",
@@ -2224,6 +3190,13 @@
     "companyid": "13866",
     "et_symbol": "CGPOWEREQ",
     "et_seoname": "cg-power-and-industrial-solutions-ltd"
+  },
+  {
+    "symbol": "CGVAK",
+    "name": "CG-VAK Software & Exports Ltd.",
+    "companyid": "6502",
+    "et_symbol": "CGVAKEQ",
+    "et_seoname": "cg-vak-software-exports-ltd"
   },
   {
     "symbol": "CHALET",
@@ -2247,11 +3220,25 @@
     "et_seoname": "chembond-material-technologies-ltd"
   },
   {
+    "symbol": "CHEMBONDCH",
+    "name": "Chembond Chemicals Ltd.",
+    "companyid": "2212890",
+    "et_symbol": "CHEMBONDCHEQ",
+    "et_seoname": "chembond-chemicals-ltd"
+  },
+  {
     "symbol": "CHEMCON",
     "name": "Chemcon Speciality Chemicals Ltd.",
     "companyid": "56611",
     "et_symbol": "CHEMCONBE",
     "et_seoname": "chemcon-speciality-chemicals-ltd"
+  },
+  {
+    "symbol": "CHEMCRUX",
+    "name": "Chemcrux Enterprises Ltd.",
+    "companyid": "65735",
+    "et_symbol": "CHEMCRUXEQ",
+    "et_seoname": "chemcrux-enterprises-ltd"
   },
   {
     "symbol": "CHEMFAB",
@@ -2317,6 +3304,13 @@
     "et_seoname": "cie-automotive-india-ltd"
   },
   {
+    "symbol": "CIFL",
+    "name": "Capital India Finance Ltd.",
+    "companyid": "7535",
+    "et_symbol": "CIFLEQ",
+    "et_seoname": "capital-india-finance-ltd"
+  },
+  {
     "symbol": "CINELINE",
     "name": "Cineline India Ltd.",
     "companyid": "18559",
@@ -2345,6 +3339,13 @@
     "et_seoname": "clean-science-technology-ltd"
   },
   {
+    "symbol": "CLEANMAX",
+    "name": "Clean Max Enviro Energy Solutions Ltd.",
+    "companyid": "2275529",
+    "et_symbol": "CLEANMAXEQ",
+    "et_seoname": "clean-max-enviro-energy-solutions-ltd"
+  },
+  {
     "symbol": "CLEDUCATE",
     "name": "CL Educate Ltd.",
     "companyid": "50116",
@@ -2366,11 +3367,39 @@
     "et_seoname": "cmi-ltd"
   },
   {
+    "symbol": "CMLL",
+    "name": "Caliber Mining and Logistics Ltd.",
+    "companyid": "2248724",
+    "et_symbol": "CMLLEQ",
+    "et_seoname": "caliber-mining-and-logistics-ltd"
+  },
+  {
+    "symbol": "CMPDI",
+    "name": "Central Mine Planning & Design Institute Ltd.",
+    "companyid": "4533",
+    "et_symbol": "CMPDIEQ",
+    "et_seoname": "central-mine-planning-design-institute-ltd"
+  },
+  {
+    "symbol": "CMRGREEN",
+    "name": "CMR Green Technologies Ltd.",
+    "companyid": "2257971",
+    "et_symbol": "CMRGREENEQ",
+    "et_seoname": "cmr-green-technologies-ltd"
+  },
+  {
     "symbol": "CMSINFO",
     "name": "CMS Info Systems Ltd.",
     "companyid": "2021084",
     "et_symbol": "CMSINFOEQ",
     "et_seoname": "cms-info-systems-ltd"
+  },
+  {
+    "symbol": "CNL",
+    "name": "Creative Newtech Ltd.",
+    "companyid": "65766",
+    "et_symbol": "CNLEQ",
+    "et_seoname": "creative-newtech-ltd"
   },
   {
     "symbol": "COALINDIA",
@@ -2394,6 +3423,13 @@
     "et_seoname": "cochin-shipyard-ltd"
   },
   {
+    "symbol": "COCKERILL",
+    "name": "John Cockerill India Ltd.",
+    "companyid": "10402",
+    "et_symbol": "COCKERILLEQ",
+    "et_seoname": "john-cockerill-india-ltd"
+  },
+  {
     "symbol": "COFFEEDAY",
     "name": "Coffee Day Enterprises Ltd.",
     "companyid": "62120",
@@ -2408,11 +3444,32 @@
     "et_seoname": "coforge-ltd"
   },
   {
+    "symbol": "COHANCE",
+    "name": "Cohance Lifesciences Ltd.",
+    "companyid": "1960165",
+    "et_symbol": "COHANCEEQ",
+    "et_seoname": "cohance-lifesciences-ltd"
+  },
+  {
     "symbol": "COLPAL",
     "name": "Colgate-Palmolive (India) Ltd.",
     "companyid": "13873",
     "et_symbol": "COLPALEQ",
     "et_seoname": "colgate-palmolive-india-ltd"
+  },
+  {
+    "symbol": "COMFINTE",
+    "name": "Comfort Intech Ltd.",
+    "companyid": "7098",
+    "et_symbol": "COMFINTEBE",
+    "et_seoname": "comfort-intech-ltd"
+  },
+  {
+    "symbol": "COMPEAU",
+    "name": "Competent Automobiles Co Ltd.",
+    "companyid": "7407",
+    "et_symbol": "COMPEAUEQ",
+    "et_seoname": "competent-automobiles-co-ltd"
   },
   {
     "symbol": "COMPINFO",
@@ -2427,6 +3484,13 @@
     "companyid": "4358",
     "et_symbol": "COMPUSOFTEQ",
     "et_seoname": "compucom-software-ltd"
+  },
+  {
+    "symbol": "COMSYN",
+    "name": "Commercial Syn Bags Ltd.",
+    "companyid": "48772",
+    "et_symbol": "COMSYNEQ",
+    "et_seoname": "commercial-syn-bags-ltd"
   },
   {
     "symbol": "CONCOR",
@@ -2471,6 +3535,13 @@
     "et_seoname": "coral-india-finance-and-housing-ltd"
   },
   {
+    "symbol": "CORDELIA",
+    "name": "Waterways Leisure Tourism Ltd.",
+    "companyid": "2268311",
+    "et_symbol": "CORDELIAEQ",
+    "et_seoname": "waterways-leisure-tourism-ltd"
+  },
+  {
     "symbol": "CORDSCABLE",
     "name": "Cords Cable Industries Ltd.",
     "companyid": "20697",
@@ -2483,6 +3554,13 @@
     "companyid": "13851",
     "et_symbol": "COROMANDELEQ",
     "et_seoname": "coromandel-international-ltd"
+  },
+  {
+    "symbol": "CORONA",
+    "name": "Corona Remedies Ltd.",
+    "companyid": "59966",
+    "et_symbol": "CORONAEQ",
+    "et_seoname": "corona-remedies-ltd"
   },
   {
     "symbol": "COSMOFIRST",
@@ -2506,11 +3584,53 @@
     "et_seoname": "isera-lifesciences-ltd"
   },
   {
+    "symbol": "CPCAP",
+    "name": "CP Capital Ltd.",
+    "companyid": "32275",
+    "et_symbol": "CPCAPBE",
+    "et_seoname": "cp-capital-ltd"
+  },
+  {
+    "symbol": "CPEDU",
+    "name": "Career Point Edutech Ltd.",
+    "companyid": "35225",
+    "et_symbol": "CPEDUEQ",
+    "et_seoname": "career-point-edutech-ltd"
+  },
+  {
+    "symbol": "CPL",
+    "name": "Captain Polyplast Ltd.",
+    "companyid": "42077",
+    "et_symbol": "CPLEQ",
+    "et_seoname": "captain-polyplast-ltd"
+  },
+  {
+    "symbol": "CPPLUS",
+    "name": "Aditya Infotech Ltd.",
+    "companyid": "46238",
+    "et_symbol": "CPPLUSEQ",
+    "et_seoname": "aditya-infotech-ltd"
+  },
+  {
     "symbol": "CRAFTSMAN",
     "name": "Craftsman Automation Ltd.",
     "companyid": "68377",
     "et_symbol": "CRAFTSMANEQ",
     "et_seoname": "craftsman-automation-ltd"
+  },
+  {
+    "symbol": "CRAMC",
+    "name": "Canara Robeco Asset Management Company Ltd.",
+    "companyid": "6823",
+    "et_symbol": "CRAMCEQ",
+    "et_seoname": "canara-robeco-asset-management-company-ltd"
+  },
+  {
+    "symbol": "CRAVATEX",
+    "name": "Cravatex Ltd.",
+    "companyid": "13872",
+    "et_symbol": "CRAVATEXEQ",
+    "et_seoname": "cravatex-ltd"
   },
   {
     "symbol": "CREATIVE",
@@ -2548,6 +3668,13 @@
     "et_seoname": "crisil-ltd"
   },
   {
+    "symbol": "CRIZAC",
+    "name": "Crizac Ltd.",
+    "companyid": "2206534",
+    "et_symbol": "CRIZACEQ",
+    "et_seoname": "crizac-ltd"
+  },
+  {
     "symbol": "CROMPTON",
     "name": "Crompton Greaves Consumer Electricals Ltd.",
     "companyid": "61335",
@@ -2562,6 +3689,13 @@
     "et_seoname": "crown-lifters-ltd"
   },
   {
+    "symbol": "CRSL",
+    "name": "Cressanda Railway Solutions Ltd.",
+    "companyid": "3878",
+    "et_symbol": "CRSLBZ",
+    "et_seoname": "cressanda-railway-solutions-ltd"
+  },
+  {
     "symbol": "CSBBANK",
     "name": "CSB Bank Ltd.",
     "companyid": "12278",
@@ -2574,6 +3708,13 @@
     "companyid": "7674",
     "et_symbol": "CSLFINANCEEQ",
     "et_seoname": "csl-finance-ltd"
+  },
+  {
+    "symbol": "CSM",
+    "name": "CSM Technologies Ltd.",
+    "companyid": "2282821",
+    "et_symbol": "CSMEQ",
+    "et_seoname": "csm-technologies-ltd"
   },
   {
     "symbol": "CTE",
@@ -2611,6 +3752,13 @@
     "et_seoname": "cupid-ltd"
   },
   {
+    "symbol": "CURAA",
+    "name": "Cura Technologies Ltd.",
+    "companyid": "3727",
+    "et_symbol": "CURAAEQ",
+    "et_seoname": "cura-technologies-ltd"
+  },
+  {
     "symbol": "CYBERMEDIA",
     "name": "Cyber Media (India) Ltd.",
     "companyid": "1066",
@@ -2646,6 +3794,13 @@
     "et_seoname": "dabur-india-ltd"
   },
   {
+    "symbol": "DAICHI",
+    "name": "Dai Ichi Karkaria Ltd.",
+    "companyid": "8246",
+    "et_symbol": "DAICHIBE",
+    "et_seoname": "dai-ichi-karkaria-ltd"
+  },
+  {
     "symbol": "DALBHARAT",
     "name": "Dalmia Bharat Ltd.",
     "companyid": "1846307",
@@ -2658,6 +3813,13 @@
     "companyid": "13862",
     "et_symbol": "DALMIASUGEQ",
     "et_seoname": "dalmia-bharat-sugar-and-industries-ltd"
+  },
+  {
+    "symbol": "DAMCAPITAL",
+    "name": "DAM Capital Advisors Ltd.",
+    "companyid": "34372",
+    "et_symbol": "DAMCAPITALEQ",
+    "et_seoname": "dam-capital-advisors-ltd"
   },
   {
     "symbol": "DAMODARIND",
@@ -2688,11 +3850,25 @@
     "et_seoname": "data-patterns-india-ltd"
   },
   {
+    "symbol": "DAVANGERE",
+    "name": "Davangere Sugar Company Ltd.",
+    "companyid": "11798",
+    "et_symbol": "DAVANGEREEQ",
+    "et_seoname": "davangere-sugar-company-ltd"
+  },
+  {
     "symbol": "DBCORP",
     "name": "DB Corp Ltd.",
     "companyid": "30711",
     "et_symbol": "DBCORPEQ",
     "et_seoname": "db-corp-ltd"
+  },
+  {
+    "symbol": "DBEIL",
+    "name": "Deepak Builders & Engineers India Ltd.",
+    "companyid": "2079500",
+    "et_symbol": "DBEILEQ",
+    "et_seoname": "deepak-builders-engineers-india-ltd"
   },
   {
     "symbol": "DBL",
@@ -2772,6 +3948,13 @@
     "et_seoname": "dcm-shriram-ltd"
   },
   {
+    "symbol": "DCMSIL",
+    "name": "DCM Shriram International Ltd.",
+    "companyid": "3089",
+    "et_symbol": "DCMSILEQ",
+    "et_seoname": "dcm-shriram-international-ltd"
+  },
+  {
     "symbol": "DCMSRIND",
     "name": "DCM Shriram Industries Ltd.",
     "companyid": "12220",
@@ -2793,11 +3976,25 @@
     "et_seoname": "dcx-systems-ltd"
   },
   {
+    "symbol": "DDEVPLSTIK",
+    "name": "Ddev Plastiks Industries Ltd.",
+    "companyid": "2027308",
+    "et_symbol": "DDEVPLSTIKEQ",
+    "et_seoname": "ddev-plastiks-industries-ltd"
+  },
+  {
     "symbol": "DECCANCE",
     "name": "Deccan Cements Ltd.",
     "companyid": "13863",
     "et_symbol": "DECCANCEEQ",
     "et_seoname": "deccan-cements-ltd"
+  },
+  {
+    "symbol": "DECNGOLD",
+    "name": "Deccan Gold Mines Ltd.",
+    "companyid": "3992",
+    "et_symbol": "DECNGOLDEQ",
+    "et_seoname": "deccan-gold-mines-ltd"
   },
   {
     "symbol": "DEEDEV",
@@ -2870,11 +4067,25 @@
     "et_seoname": "de-nora-india-ltd"
   },
   {
+    "symbol": "DENTA",
+    "name": "Denta Water and Infra Solutions Ltd.",
+    "companyid": "2207841",
+    "et_symbol": "DENTAEQ",
+    "et_seoname": "denta-water-and-infra-solutions-ltd"
+  },
+  {
     "symbol": "DEVIT",
     "name": "Dev Information Technology Ltd.",
     "companyid": "65818",
     "et_symbol": "DEVITEQ",
     "et_seoname": "dev-information-technology-ltd"
+  },
+  {
+    "symbol": "DEVX",
+    "name": "Dev Accelerator Ltd.",
+    "companyid": "1942064",
+    "et_symbol": "DEVXEQ",
+    "et_seoname": "dev-accelerator-ltd"
   },
   {
     "symbol": "DEVYANI",
@@ -2889,6 +4100,13 @@
     "companyid": "1942056",
     "et_symbol": "DGCONTENTEQ",
     "et_seoname": "digicontent-ltd"
+  },
+  {
+    "symbol": "DHABRIYA",
+    "name": "Dhabriya Polywood Ltd.",
+    "companyid": "57603",
+    "et_symbol": "DHABRIYAEQ",
+    "et_seoname": "dhabriya-polywood-ltd"
   },
   {
     "symbol": "DHAMPURSUG",
@@ -2919,11 +4137,32 @@
     "et_seoname": "dhanuka-agritech-ltd"
   },
   {
+    "symbol": "DHARAN",
+    "name": "Dharan Infra-Epc Ltd.",
+    "companyid": "67647",
+    "et_symbol": "DHARANBZ",
+    "et_seoname": "dharan-infra-epc-ltd"
+  },
+  {
     "symbol": "DHARMAJ",
     "name": "Dharmaj Crop Guard Ltd.",
     "companyid": "2100382",
     "et_symbol": "DHARMAJEQ",
     "et_seoname": "dharmaj-crop-guard-ltd"
+  },
+  {
+    "symbol": "DHATRE",
+    "name": "Dhatre Udyog Ltd.",
+    "companyid": "64828",
+    "et_symbol": "DHATREEQ",
+    "et_seoname": "dhatre-udyog-ltd"
+  },
+  {
+    "symbol": "DHOOTTRANS",
+    "name": "Dhoot Transmission Ltd.",
+    "companyid": "2466600",
+    "et_symbol": "DHOOTTRANSEQ",
+    "et_seoname": "dhoot-transmission-ltd"
   },
   {
     "symbol": "DHRUV",
@@ -2938,6 +4177,13 @@
     "companyid": "33198",
     "et_symbol": "DHUNINVEQ",
     "et_seoname": "dhunseri-investments-ltd"
+  },
+  {
+    "symbol": "DIACABS",
+    "name": "Diamond Power Infrastructure Ltd.",
+    "companyid": "10714",
+    "et_symbol": "DIACABSEQ",
+    "et_seoname": "diamond-power-infrastructure-ltd"
   },
   {
     "symbol": "DIAMINESQ",
@@ -2961,11 +4207,32 @@
     "et_seoname": "dic-india-ltd"
   },
   {
+    "symbol": "DIFFNKG",
+    "name": "Diffusion Engineers Ltd.",
+    "companyid": "41998",
+    "et_symbol": "DIFFNKGEQ",
+    "et_seoname": "diffusion-engineers-ltd"
+  },
+  {
+    "symbol": "DIGIDRIVE",
+    "name": "Digidrive Distributors Ltd.",
+    "companyid": "2140680",
+    "et_symbol": "DIGIDRIVEEQ",
+    "et_seoname": "digidrive-distributors-ltd"
+  },
+  {
     "symbol": "DIGISPICE",
     "name": "DiGiSPICE Technologies Ltd.",
     "companyid": "13408",
     "et_symbol": "DIGISPICEBE",
     "et_seoname": "digispice-technologies-ltd"
+  },
+  {
+    "symbol": "DIGITIDE",
+    "name": "Digitide Solutions Ltd.",
+    "companyid": "2170547",
+    "et_symbol": "DIGITIDEEQ",
+    "et_seoname": "digitide-solutions-ltd"
   },
   {
     "symbol": "DIGJAMLMTD",
@@ -2980,6 +4247,13 @@
     "companyid": "67991",
     "et_symbol": "DILBZ",
     "et_seoname": "debock-industries-ltd"
+  },
+  {
+    "symbol": "DISAQ",
+    "name": "Disa India Ltd.",
+    "companyid": "13982",
+    "et_symbol": "DISAQEQ",
+    "et_seoname": "disa-india-ltd"
   },
   {
     "symbol": "DISHTV",
@@ -3073,6 +4347,20 @@
     "et_seoname": "dollar-industries-ltd"
   },
   {
+    "symbol": "DOLLEX",
+    "name": "Dollex Agrotech Ltd.",
+    "companyid": "2102069",
+    "et_symbol": "DOLLEXEQ",
+    "et_seoname": "dollex-agrotech-ltd"
+  },
+  {
+    "symbol": "DOLPHIN",
+    "name": "Dolphin Offshore Enterprises (India) Ltd.",
+    "companyid": "8704",
+    "et_symbol": "DOLPHINEQ",
+    "et_seoname": "dolphin-offshore-enterprises-india-ltd"
+  },
+  {
     "symbol": "DOMS",
     "name": "DOMS Industries Ltd.",
     "companyid": "2160341",
@@ -3134,6 +4422,20 @@
     "companyid": "13841",
     "et_symbol": "DRREDDYEQ",
     "et_seoname": "dr-reddys-laboratories-ltd"
+  },
+  {
+    "symbol": "DSFCL",
+    "name": "DCM Shriram Fine Chemicals Ltd.",
+    "companyid": "2048258",
+    "et_symbol": "DSFCLEQ",
+    "et_seoname": "dcm-shriram-fine-chemicals-ltd"
+  },
+  {
+    "symbol": "DSKULKARNI",
+    "name": "DS Kulkarni Developers Ltd.",
+    "companyid": "10832",
+    "et_symbol": "DSKULKARNIBE",
+    "et_seoname": "ds-kulkarni-developers-ltd"
   },
   {
     "symbol": "DSSL",
@@ -3206,11 +4508,46 @@
     "et_seoname": "easy-trip-planners-ltd"
   },
   {
+    "symbol": "EASTWEST",
+    "name": "East West Freight Carriers Ltd.",
+    "companyid": "64520",
+    "et_symbol": "EASTWESTEQ",
+    "et_seoname": "east-west-freight-carriers-ltd"
+  },
+  {
+    "symbol": "EBGNG",
+    "name": "GNG Electronics Ltd.",
+    "companyid": "2246410",
+    "et_symbol": "EBGNGEQ",
+    "et_seoname": "gng-electronics-ltd"
+  },
+  {
+    "symbol": "EBIX",
+    "name": "EBIX Ltd.",
+    "companyid": "7438",
+    "et_symbol": "EBIXEQ",
+    "et_seoname": "ebix-ltd"
+  },
+  {
     "symbol": "ECLERX",
     "name": "eClerx Services Ltd.",
     "companyid": "20366",
     "et_symbol": "ECLERXEQ",
     "et_seoname": "eclerx-services-ltd"
+  },
+  {
+    "symbol": "ECORECO",
+    "name": "Eco Recycling Ltd.",
+    "companyid": "7635",
+    "et_symbol": "ECORECOEQ",
+    "et_seoname": "eco-recycling-ltd"
+  },
+  {
+    "symbol": "ECOSMOBLTY",
+    "name": "Ecos (India) Mobility & Hospitality Ltd.",
+    "companyid": "2206535",
+    "et_symbol": "ECOSMOBLTYEQ",
+    "et_seoname": "ecos-india-mobility-hospitality-ltd"
   },
   {
     "symbol": "EDELWEISS",
@@ -3227,6 +4564,13 @@
     "et_seoname": "educomp-solutions-ltd"
   },
   {
+    "symbol": "EFCIL",
+    "name": "EFC (I) Ltd.",
+    "companyid": "9008",
+    "et_symbol": "EFCILEQ",
+    "et_seoname": "efc-i-ltd"
+  },
+  {
     "symbol": "EICHERMOT",
     "name": "Eicher Motors Ltd.",
     "companyid": "13787",
@@ -3239,6 +4583,13 @@
     "companyid": "13818",
     "et_symbol": "EIDPARRYEQ",
     "et_seoname": "eid-parry-india-ltd"
+  },
+  {
+    "symbol": "EIEL",
+    "name": "Enviro Infra Engineers Ltd.",
+    "companyid": "2211234",
+    "et_symbol": "EIELEQ",
+    "et_seoname": "enviro-infra-engineers-ltd"
   },
   {
     "symbol": "EIFFL",
@@ -3274,6 +4625,27 @@
     "companyid": "18643",
     "et_symbol": "EKCEQ",
     "et_seoname": "everest-kanto-cylinder-ltd"
+  },
+  {
+    "symbol": "EKI",
+    "name": "EKI Energy Services Ltd.",
+    "companyid": "2003346",
+    "et_symbol": "EKIEQ",
+    "et_seoname": "eki-energy-services-ltd"
+  },
+  {
+    "symbol": "ELANTAS",
+    "name": "Elantas Beck India Ltd.",
+    "companyid": "13827",
+    "et_symbol": "ELANTASEQ",
+    "et_seoname": "elantas-beck-india-ltd"
+  },
+  {
+    "symbol": "ELCIDIN",
+    "name": "Elcid Investments Ltd.",
+    "companyid": "8195",
+    "et_symbol": "ELCIDINBE",
+    "et_seoname": "elcid-investments-ltd"
   },
   {
     "symbol": "ELDEHSG",
@@ -3323,6 +4695,20 @@
     "companyid": "42466",
     "et_symbol": "ELINEQ",
     "et_seoname": "elin-electronics-ltd"
+  },
+  {
+    "symbol": "ELITECON",
+    "name": "Elitecon International Ltd.",
+    "companyid": "63428",
+    "et_symbol": "ELITECONEQ",
+    "et_seoname": "elitecon-international-ltd"
+  },
+  {
+    "symbol": "ELLEN",
+    "name": "Ellenbarrie Industrial Gases Ltd.",
+    "companyid": "2265628",
+    "et_symbol": "ELLENEQ",
+    "et_seoname": "ellenbarrie-industrial-gases-ltd"
   },
   {
     "symbol": "EMAMILTD",
@@ -3381,6 +4767,27 @@
     "et_seoname": "emmbi-industries-ltd"
   },
   {
+    "symbol": "EMMVEE",
+    "name": "Emmvee Photovoltaic Power Ltd.",
+    "companyid": "2270215",
+    "et_symbol": "EMMVEEEQ",
+    "et_seoname": "emmvee-photovoltaic-power-ltd"
+  },
+  {
+    "symbol": "EMPIND",
+    "name": "Empire Industries Ltd.",
+    "companyid": "13785",
+    "et_symbol": "EMPINDEQ",
+    "et_seoname": "empire-industries-ltd"
+  },
+  {
+    "symbol": "EMPOWER",
+    "name": "Empower India Ltd.",
+    "companyid": "3850",
+    "et_symbol": "EMPOWEREQ",
+    "et_seoname": "empower-india-ltd"
+  },
+  {
     "symbol": "EMSLIMITED",
     "name": "EMS Ltd.",
     "companyid": "59491",
@@ -3423,6 +4830,13 @@
     "et_seoname": "entertainment-network-india-ltd"
   },
   {
+    "symbol": "ENKEIWHEL",
+    "name": "Enkei Wheels (India) Ltd.",
+    "companyid": "34174",
+    "et_symbol": "ENKEIWHELEQ",
+    "et_seoname": "enkei-wheels-india-ltd"
+  },
+  {
     "symbol": "ENRIN",
     "name": "Siemens Energy India Ltd.",
     "companyid": "2258438",
@@ -3442,6 +4856,13 @@
     "companyid": "2165577",
     "et_symbol": "EPACKEQ",
     "et_seoname": "epack-durables-ltd"
+  },
+  {
+    "symbol": "EPACKPEB",
+    "name": "EPack Prefab Technologies Ltd.",
+    "companyid": "2254996",
+    "et_symbol": "EPACKPEBEQ",
+    "et_seoname": "epack-prefab-technologies-ltd"
   },
   {
     "symbol": "EPIGRAL",
@@ -3507,6 +4928,13 @@
     "et_seoname": "escorts-kubota-ltd"
   },
   {
+    "symbol": "ESFL",
+    "name": "Essen Speciality Films Ltd.",
+    "companyid": "48748",
+    "et_symbol": "ESFLEQ",
+    "et_seoname": "essen-speciality-films-ltd"
+  },
+  {
     "symbol": "ESSARSHPNG",
     "name": "Essar Shipping Ltd.",
     "companyid": "23260",
@@ -3528,6 +4956,13 @@
     "et_seoname": "ester-industries-ltd"
   },
   {
+    "symbol": "ETERNAL",
+    "name": "Eternal Ltd.",
+    "companyid": "57948",
+    "et_symbol": "ETERNALEQ",
+    "et_seoname": "eternal-ltd"
+  },
+  {
     "symbol": "ETHOSLTD",
     "name": "Ethos Ltd.",
     "companyid": "23844",
@@ -3540,6 +4975,27 @@
     "companyid": "32431",
     "et_symbol": "EUREKAFORBEQ",
     "et_seoname": "eureka-forbes-ltd"
+  },
+  {
+    "symbol": "EUROBOND",
+    "name": "Euro Panel Products Ltd.",
+    "companyid": "1967901",
+    "et_symbol": "EUROBONDEQ",
+    "et_seoname": "euro-panel-products-ltd"
+  },
+  {
+    "symbol": "EUROPRATIK",
+    "name": "Euro Pratik Sales Ltd.",
+    "companyid": "2255008",
+    "et_symbol": "EUROPRATIKEQ",
+    "et_seoname": "euro-pratik-sales-ltd"
+  },
+  {
+    "symbol": "EUROTEXIND",
+    "name": "Eurotex Industries & Exports Ltd.",
+    "companyid": "13798",
+    "et_symbol": "EUROTEXINDBE",
+    "et_seoname": "eurotex-industries-exports-ltd"
   },
   {
     "symbol": "EVEREADY",
@@ -3570,6 +5026,13 @@
     "et_seoname": "excel-industries-ltd"
   },
   {
+    "symbol": "EXCELSOFT",
+    "name": "Excelsoft Technologies Ltd.",
+    "companyid": "47106",
+    "et_symbol": "EXCELSOFTEQ",
+    "et_seoname": "excelsoft-technologies-ltd"
+  },
+  {
     "symbol": "EXICOM",
     "name": "Exicom Tele-Systems Ltd.",
     "companyid": "50352",
@@ -3596,6 +5059,13 @@
     "companyid": "1968065",
     "et_symbol": "EXXAROEQ",
     "et_seoname": "exxaro-tiles-ltd"
+  },
+  {
+    "symbol": "FABTECH",
+    "name": "Fabtech Technologies Ltd.",
+    "companyid": "2231001",
+    "et_symbol": "FABTECHEQ",
+    "et_seoname": "fabtech-technologies-ltd"
   },
   {
     "symbol": "FACT",
@@ -3647,6 +5117,13 @@
     "et_seoname": "fdc-ltd"
   },
   {
+    "symbol": "FEDDERSHOL",
+    "name": "Fedders Holding Ltd.",
+    "companyid": "8560",
+    "et_symbol": "FEDDERSHOLEQ",
+    "et_seoname": "fedders-holding-ltd"
+  },
+  {
     "symbol": "FEDERALBNK",
     "name": "Federal Bank Ltd.",
     "companyid": "9211",
@@ -3666,6 +5143,13 @@
     "companyid": "11339",
     "et_symbol": "FELBZ",
     "et_seoname": "future-enterprises-ltd"
+  },
+  {
+    "symbol": "FERMENTA",
+    "name": "Fermenta Biotech Ltd.",
+    "companyid": "13813",
+    "et_symbol": "FERMENTAEQ",
+    "et_seoname": "fermenta-biotech-ltd"
   },
   {
     "symbol": "FIBERWEB",
@@ -3710,6 +5194,13 @@
     "et_seoname": "fine-organic-industries-ltd"
   },
   {
+    "symbol": "FINKURVE",
+    "name": "Finkurve Financial Services Ltd.",
+    "companyid": "3941",
+    "et_symbol": "FINKURVEEQ",
+    "et_seoname": "finkurve-financial-services-ltd"
+  },
+  {
     "symbol": "FINOPB",
     "name": "Fino Payments Bank Ltd.",
     "companyid": "2017543",
@@ -3729,6 +5220,13 @@
     "companyid": "2077934",
     "et_symbol": "FIRSTCRYEQ",
     "et_seoname": "brainbees-solutions-ltd"
+  },
+  {
+    "symbol": "FISCHER",
+    "name": "Fischer Medical Ventures Ltd.",
+    "companyid": "8583",
+    "et_symbol": "FISCHEREQ",
+    "et_seoname": "fischer-medical-ventures-ltd"
   },
   {
     "symbol": "FIVESTAR",
@@ -3815,6 +5313,27 @@
     "et_seoname": "foseco-india-ltd"
   },
   {
+    "symbol": "FRACTAL",
+    "name": "Fractal Analytics Ltd.",
+    "companyid": "44893",
+    "et_symbol": "FRACTALEQ",
+    "et_seoname": "fractal-analytics-ltd"
+  },
+  {
+    "symbol": "FREDUN",
+    "name": "Fredun Pharmaceuticals Ltd.",
+    "companyid": "5725",
+    "et_symbol": "FREDUNEQ",
+    "et_seoname": "fredun-pharmaceuticals-ltd"
+  },
+  {
+    "symbol": "FRONTSP",
+    "name": "Frontier Springs Ltd.",
+    "companyid": "10370",
+    "et_symbol": "FRONTSPEQ",
+    "et_seoname": "frontier-springs-ltd"
+  },
+  {
     "symbol": "FSC",
     "name": "Future Supply Chain Solutions Ltd.",
     "companyid": "49560",
@@ -3864,6 +5383,13 @@
     "et_seoname": "gallantt-ispat-ltd"
   },
   {
+    "symbol": "GALAPREC",
+    "name": "Gala Precision Engineering Ltd.",
+    "companyid": "40139",
+    "et_symbol": "GALAPRECEQ",
+    "et_seoname": "gala-precision-engineering-ltd"
+  },
+  {
     "symbol": "GALAXYSURF",
     "name": "Galaxy Surfactants Ltd.",
     "companyid": "3790",
@@ -3906,6 +5432,20 @@
     "et_seoname": "ganesh-benzoplast-ltd"
   },
   {
+    "symbol": "GANESHCP",
+    "name": "Ganesh Consumer Products Ltd.",
+    "companyid": "2248748",
+    "et_symbol": "GANESHCPEQ",
+    "et_seoname": "ganesh-consumer-products-ltd"
+  },
+  {
+    "symbol": "GANESHHOU",
+    "name": "Ganesh Housing Ltd.",
+    "companyid": "10519",
+    "et_symbol": "GANESHHOUEQ",
+    "et_seoname": "ganesh-housing-ltd"
+  },
+  {
     "symbol": "GANGAFORGE",
     "name": "Ganga Forging Ltd.",
     "companyid": "68521",
@@ -3927,11 +5467,32 @@
     "et_seoname": "garware-technical-fibres-ltd"
   },
   {
+    "symbol": "GARUDA",
+    "name": "Garuda Construction and Engineering Ltd.",
+    "companyid": "2206516",
+    "et_symbol": "GARUDAEQ",
+    "et_seoname": "garuda-construction-and-engineering-ltd"
+  },
+  {
+    "symbol": "GATECH",
+    "name": "GACM Technologies Ltd.",
+    "companyid": "5896",
+    "et_symbol": "GATECHEQ",
+    "et_seoname": "gacm-technologies-ltd"
+  },
+  {
     "symbol": "GATEWAY",
     "name": "Gateway Distriparks Ltd.",
     "companyid": "18345",
     "et_symbol": "GATEWAYEQ",
     "et_seoname": "gateway-distriparks-ltd"
+  },
+  {
+    "symbol": "GAUDIUMIVF",
+    "name": "Gaudium IVF And Women Health Ltd.",
+    "companyid": "2253148",
+    "et_symbol": "GAUDIUMIVFEQ",
+    "et_seoname": "gaudium-ivf-and-women-health-ltd"
   },
   {
     "symbol": "GAYAHWS",
@@ -3948,6 +5509,13 @@
     "et_seoname": "gayatri-projects-ltd"
   },
   {
+    "symbol": "GCSL",
+    "name": "Gretex Corporate Services Ltd.",
+    "companyid": "2013077",
+    "et_symbol": "GCSLEQ",
+    "et_seoname": "gretex-corporate-services-ltd"
+  },
+  {
     "symbol": "GEECEE",
     "name": "GeeCee Ventures Ltd.",
     "companyid": "17795",
@@ -3960,6 +5528,13 @@
     "companyid": "40095",
     "et_symbol": "GEEKAYWIREEQ",
     "et_seoname": "geekay-wires-ltd"
+  },
+  {
+    "symbol": "GEMAROMA",
+    "name": "Gem Aromatics Ltd.",
+    "companyid": "1963095",
+    "et_symbol": "GEMAROMAEQ",
+    "et_seoname": "gem-aromatics-ltd"
   },
   {
     "symbol": "GENCON",
@@ -4039,6 +5614,13 @@
     "et_seoname": "gic-housing-finance-ltd"
   },
   {
+    "symbol": "GICL",
+    "name": "Globe International Carriers Ltd.",
+    "companyid": "62312",
+    "et_symbol": "GICLBE",
+    "et_seoname": "globe-international-carriers-ltd"
+  },
+  {
     "symbol": "GICRE",
     "name": "General Insurance Corporation of India",
     "companyid": "12266",
@@ -4072,6 +5654,27 @@
     "companyid": "11956",
     "et_symbol": "GIPCLEQ",
     "et_seoname": "gujarat-industries-power-company-ltd"
+  },
+  {
+    "symbol": "GKB",
+    "name": "GKB Ophthalmics Ltd.",
+    "companyid": "5776",
+    "et_symbol": "GKBEQ",
+    "et_seoname": "gkb-ophthalmics-ltd"
+  },
+  {
+    "symbol": "GKENERGY",
+    "name": "GK Energy Ltd.",
+    "companyid": "2246411",
+    "et_symbol": "GKENERGYEQ",
+    "et_seoname": "gk-energy-ltd"
+  },
+  {
+    "symbol": "GKSL",
+    "name": "Gujarat Kidney and Super Speciality Ltd.",
+    "companyid": "2260249",
+    "et_symbol": "GKSLEQ",
+    "et_seoname": "gujarat-kidney-and-super-speciality-ltd"
   },
   {
     "symbol": "GKWLIMITED",
@@ -4116,6 +5719,13 @@
     "et_seoname": "global-education-ltd"
   },
   {
+    "symbol": "GLOBALE",
+    "name": "Globale Tessile Ltd.",
+    "companyid": "2000207",
+    "et_symbol": "GLOBALEEQ",
+    "et_seoname": "globale-tessile-ltd"
+  },
+  {
     "symbol": "GLOBALVECT",
     "name": "Global Vectra Helicorp Ltd.",
     "companyid": "14745",
@@ -4130,11 +5740,32 @@
     "et_seoname": "globe-enterprises-india-ltd"
   },
   {
+    "symbol": "GLOBECIVIL",
+    "name": "Globe Civil Projects Ltd.",
+    "companyid": "40023",
+    "et_symbol": "GLOBECIVILEQ",
+    "et_seoname": "globe-civil-projects-ltd"
+  },
+  {
     "symbol": "GLOBUSSPR",
     "name": "Globus Spirits Ltd.",
     "companyid": "20794",
     "et_symbol": "GLOBUSSPREQ",
     "et_seoname": "globus-spirits-ltd"
+  },
+  {
+    "symbol": "GLOSTERLTD",
+    "name": "Gloster Ltd.",
+    "companyid": "12267",
+    "et_symbol": "GLOSTERLTDEQ",
+    "et_seoname": "gloster-ltd"
+  },
+  {
+    "symbol": "GLOTTIS",
+    "name": "Glottis Ltd.",
+    "companyid": "2232019",
+    "et_symbol": "GLOTTISEQ",
+    "et_seoname": "glottis-ltd"
   },
   {
     "symbol": "GMBREW",
@@ -4158,6 +5789,13 @@
     "et_seoname": "gmm-pfaudler-ltd"
   },
   {
+    "symbol": "GMRAIRPORT",
+    "name": "GMR Airports Ltd.",
+    "companyid": "1428",
+    "et_symbol": "GMRAIRPORTEQ",
+    "et_seoname": "gmr-airports-ltd"
+  },
+  {
     "symbol": "GMRP&UI",
     "name": "GMR Power and Urban Infra Ltd.",
     "companyid": "2023874",
@@ -4179,6 +5817,13 @@
     "et_seoname": "gujarat-narmada-valley-fertilizers-chemicals-ltd"
   },
   {
+    "symbol": "GNRL",
+    "name": "Gujarat Natural Resources Ltd.",
+    "companyid": "10965",
+    "et_symbol": "GNRLEQ",
+    "et_seoname": "gujarat-natural-resources-ltd"
+  },
+  {
     "symbol": "GOACARBON",
     "name": "Goa Carbon Ltd.",
     "companyid": "13716",
@@ -4198,6 +5843,13 @@
     "companyid": "2019899",
     "et_symbol": "GOCOLORSEQ",
     "et_seoname": "go-fashion-india-ltd"
+  },
+  {
+    "symbol": "GODAVARIB",
+    "name": "Godavari Biorefineries Ltd.",
+    "companyid": "50868",
+    "et_symbol": "GODAVARIBEQ",
+    "et_seoname": "godavari-biorefineries-ltd"
   },
   {
     "symbol": "GODFRYPHLP",
@@ -4347,6 +5999,20 @@
     "et_seoname": "gpt-infraprojects-ltd"
   },
   {
+    "symbol": "GRADIENTE",
+    "name": "Gradiente Infotainment Ltd.",
+    "companyid": "6460",
+    "et_symbol": "GRADIENTEBE",
+    "et_seoname": "gradiente-infotainment-ltd"
+  },
+  {
+    "symbol": "GRANDOAK",
+    "name": "Grand Oak Canyons Distillery Ltd.",
+    "companyid": "10879",
+    "et_symbol": "GRANDOAKEQ",
+    "et_seoname": "grand-oak-canyons-distillery-ltd"
+  },
+  {
     "symbol": "GRANULES",
     "name": "Granules India Ltd.",
     "companyid": "6991",
@@ -4373,6 +6039,13 @@
     "companyid": "12698",
     "et_symbol": "GRAUWEILEQ",
     "et_seoname": "grauer-weil-india-ltd"
+  },
+  {
+    "symbol": "GRAVISSHO",
+    "name": "Graviss Hospitality Ltd.",
+    "companyid": "12624",
+    "et_symbol": "GRAVISSHOBE",
+    "et_seoname": "graviss-hospitality-ltd"
   },
   {
     "symbol": "GRAVITA",
@@ -4445,6 +6118,13 @@
     "et_seoname": "the-grob-tea-company-ltd"
   },
   {
+    "symbol": "GROWW",
+    "name": "Billionbrains Garage Ventures Ltd.",
+    "companyid": "2282831",
+    "et_symbol": "GROWWEQ",
+    "et_seoname": "billionbrains-garage-ventures-ltd"
+  },
+  {
     "symbol": "GRPLTD",
     "name": "GRP Ltd.",
     "companyid": "11759",
@@ -4480,11 +6160,25 @@
     "et_seoname": "global-surfaces-ltd"
   },
   {
+    "symbol": "GSPCROP",
+    "name": "GSP Crop Science Ltd.",
+    "companyid": "40236",
+    "et_symbol": "GSPCROPEQ",
+    "et_seoname": "gsp-crop-science-ltd"
+  },
+  {
     "symbol": "GSS",
     "name": "GSS Infotech Ltd.",
     "companyid": "20802",
     "et_symbol": "GSSBE",
     "et_seoname": "gss-infotech-ltd"
+  },
+  {
+    "symbol": "GTECJAINX",
+    "name": "G-Tec Jainx Education Ltd.",
+    "companyid": "66462",
+    "et_symbol": "GTECJAINXBE",
+    "et_seoname": "g-tec-jainx-education-ltd"
   },
   {
     "symbol": "GTL",
@@ -4536,6 +6230,13 @@
     "et_seoname": "gujarat-raffia-industries-ltd"
   },
   {
+    "symbol": "GUJTHEM",
+    "name": "Gujarat Themis Biosyn Ltd.",
+    "companyid": "13666",
+    "et_symbol": "GUJTHEMEQ",
+    "et_seoname": "gujarat-themis-biosyn-ltd"
+  },
+  {
     "symbol": "GULFOILLUB",
     "name": "Gulf Oil Lubricants India Ltd.",
     "companyid": "56770",
@@ -4564,6 +6265,20 @@
     "et_seoname": "gvk-power-infrastructure-ltd"
   },
   {
+    "symbol": "GVPIL",
+    "name": "GE Power India Ltd.",
+    "companyid": "3714",
+    "et_symbol": "GVPILEQ",
+    "et_seoname": "ge-power-india-ltd"
+  },
+  {
+    "symbol": "GVPTECH",
+    "name": "GVP Infotech Ltd.",
+    "companyid": "63391",
+    "et_symbol": "GVPTECHEQ",
+    "et_seoname": "gvp-infotech-ltd"
+  },
+  {
     "symbol": "GVT&D",
     "name": "GE Vernova T&D India Ltd.",
     "companyid": "13800",
@@ -4571,11 +6286,46 @@
     "et_seoname": "ge-vernova-td-india-ltd"
   },
   {
+    "symbol": "GYFTR",
+    "name": "Gyftr Ltd.",
+    "companyid": "11353",
+    "et_symbol": "GYFTREQ",
+    "et_seoname": "gyftr-ltd"
+  },
+  {
     "symbol": "HAL",
     "name": "Hindustan Aeronautics Ltd.",
     "companyid": "9206",
     "et_symbol": "HALEQ",
     "et_seoname": "hindustan-aeronautics-ltd"
+  },
+  {
+    "symbol": "HALDER",
+    "name": "Halder Venture Ltd.",
+    "companyid": "64205",
+    "et_symbol": "HALDEREQ",
+    "et_seoname": "halder-venture-ltd"
+  },
+  {
+    "symbol": "HALDYNGL",
+    "name": "Haldyn Glass Ltd.",
+    "companyid": "8291",
+    "et_symbol": "HALDYNGLEQ",
+    "et_seoname": "haldyn-glass-ltd"
+  },
+  {
+    "symbol": "HALEOSLABS",
+    "name": "Haleos Labs Ltd.",
+    "companyid": "65362",
+    "et_symbol": "HALEOSLABSEQ",
+    "et_seoname": "haleos-labs-ltd"
+  },
+  {
+    "symbol": "HAMPTON",
+    "name": "Hampton Sky Realty Ltd.",
+    "companyid": "10292",
+    "et_symbol": "HAMPTONBZ",
+    "et_seoname": "hampton-sky-realty-ltd"
   },
   {
     "symbol": "HAPPSTMNDS",
@@ -4648,6 +6398,41 @@
     "et_seoname": "sri-havisha-hospitality-and-infrastructure-ltd"
   },
   {
+    "symbol": "HAWKINCOOK",
+    "name": "Hawkins Cookers Ltd.",
+    "companyid": "13632",
+    "et_symbol": "HAWKINCOOKEQ",
+    "et_seoname": "hawkins-cookers-ltd"
+  },
+  {
+    "symbol": "HAZOOR",
+    "name": "Hazoor Multi Projects Ltd.",
+    "companyid": "2046",
+    "et_symbol": "HAZOOREQ",
+    "et_seoname": "hazoor-multi-projects-ltd"
+  },
+  {
+    "symbol": "HBESD",
+    "name": "HB Estate Developers Ltd.",
+    "companyid": "4240",
+    "et_symbol": "HBESDEQ",
+    "et_seoname": "hb-estate-developers-ltd"
+  },
+  {
+    "symbol": "HBLENGINE",
+    "name": "HBL Engineering Ltd.",
+    "companyid": "12111",
+    "et_symbol": "HBLENGINEEQ",
+    "et_seoname": "hbl-engineering-ltd"
+  },
+  {
+    "symbol": "HBPOR",
+    "name": "HB Portfolio Ltd.",
+    "companyid": "4233",
+    "et_symbol": "HBPOREQ",
+    "et_seoname": "hb-portfolio-ltd"
+  },
+  {
     "symbol": "HBSL",
     "name": "HB Stockholdings Ltd.",
     "companyid": "12157",
@@ -4681,6 +6466,13 @@
     "companyid": "4291",
     "et_symbol": "HCLTECHEQ",
     "et_seoname": "hcl-technologies-ltd"
+  },
+  {
+    "symbol": "HDBFS",
+    "name": "HDB Financial Services Ltd.",
+    "companyid": "28788",
+    "et_symbol": "HDBFSEQ",
+    "et_seoname": "hdb-financial-services-ltd"
   },
   {
     "symbol": "HDFC",
@@ -4788,11 +6580,25 @@
     "et_seoname": "hester-biosciences-ltd"
   },
   {
+    "symbol": "HEXAGON",
+    "name": "Hexagon Nutrition Ltd.",
+    "companyid": "2035954",
+    "et_symbol": "HEXAGONEQ",
+    "et_seoname": "hexagon-nutrition-ltd"
+  },
+  {
     "symbol": "HEXATRADEX",
     "name": "Hexa Tradex Ltd.",
     "companyid": "34887",
     "et_symbol": "HEXATRADEXEQ",
     "et_seoname": "hexa-tradex-ltd"
+  },
+  {
+    "symbol": "HEXT",
+    "name": "Hexaware Technologies Ltd.",
+    "companyid": "2254981",
+    "et_symbol": "HEXTEQ",
+    "et_seoname": "hexaware-technologies-ltd"
   },
   {
     "symbol": "HFCL",
@@ -4807,6 +6613,13 @@
     "companyid": "67525",
     "et_symbol": "HGINFRAEQ",
     "et_seoname": "hg-infra-engineering-ltd"
+  },
+  {
+    "symbol": "HGM",
+    "name": "HandsOn Global Management (HGM) Ltd.",
+    "companyid": "15319",
+    "et_symbol": "HGMEQ",
+    "et_seoname": "handson-global-management-hgm-ltd"
   },
   {
     "symbol": "HGS",
@@ -4830,6 +6643,13 @@
     "et_seoname": "highway-infrastructure-ltd"
   },
   {
+    "symbol": "HILINFRA",
+    "name": "Highway Infrastructure Ltd.",
+    "companyid": "2232247",
+    "et_symbol": "HILINFRABE",
+    "et_seoname": "highway-infrastructure-ltd"
+  },
+  {
     "symbol": "HILTON",
     "name": "Hilton Metal Forging Ltd.",
     "companyid": "15821",
@@ -4844,11 +6664,25 @@
     "et_seoname": "himatsingka-seide-ltd"
   },
   {
+    "symbol": "HINDADH",
+    "name": "Hindustan Adhesives Ltd.",
+    "companyid": "8840",
+    "et_symbol": "HINDADHEQ",
+    "et_seoname": "hindustan-adhesives-ltd"
+  },
+  {
     "symbol": "HINDALCO",
     "name": "Hindalco Industries Ltd.",
     "companyid": "13637",
     "et_symbol": "HINDALCOEQ",
     "et_seoname": "hindalco-industries-ltd"
+  },
+  {
+    "symbol": "HINDALUMI",
+    "name": "Hind Aluminium Industries Ltd.",
+    "companyid": "5543",
+    "et_symbol": "HINDALUMIEQ",
+    "et_seoname": "hind-aluminium-industries-ltd"
   },
   {
     "symbol": "HINDCOMPOS",
@@ -5040,6 +6874,13 @@
     "et_seoname": "hpl-electric-power-ltd"
   },
   {
+    "symbol": "HRYNSHP",
+    "name": "Hariyana Ship-Breakers Ltd.",
+    "companyid": "4576",
+    "et_symbol": "HRYNSHPEQ",
+    "et_seoname": "hariyana-ship-breakers-ltd"
+  },
+  {
     "symbol": "HSCL",
     "name": "Himadri Speciality Chemical Ltd.",
     "companyid": "11088",
@@ -5082,6 +6923,20 @@
     "et_seoname": "hybrid-financial-services-ltd"
   },
   {
+    "symbol": "HYUNDAI",
+    "name": "Hyundai Motor India Ltd.",
+    "companyid": "4461",
+    "et_symbol": "HYUNDAIEQ",
+    "et_seoname": "hyundai-motor-india-ltd"
+  },
+  {
+    "symbol": "IBULLSLTD",
+    "name": "Indiabulls Ltd.",
+    "companyid": "24222",
+    "et_symbol": "IBULLSLTDEQ",
+    "et_seoname": "indiabulls-ltd"
+  },
+  {
     "symbol": "ICDSLTD",
     "name": "ICDS Ltd.",
     "companyid": "12123",
@@ -5094,6 +6949,13 @@
     "companyid": "67222",
     "et_symbol": "ICEMAKEEQ",
     "et_seoname": "ice-make-refrigeration-ltd"
+  },
+  {
+    "symbol": "ICICIAMC",
+    "name": "ICICI Prudential Asset Management Company Ltd.",
+    "companyid": "2686",
+    "et_symbol": "ICICIAMCEQ",
+    "et_seoname": "icici-prudential-asset-management-company-ltd"
   },
   {
     "symbol": "ICICIBANK",
@@ -5215,6 +7077,20 @@
     "et_seoname": "igarashi-motors-india-ltd"
   },
   {
+    "symbol": "IGCL",
+    "name": "Indogulf Cropsciences Ltd.",
+    "companyid": "1962480",
+    "et_symbol": "IGCLEQ",
+    "et_seoname": "indogulf-cropsciences-ltd"
+  },
+  {
+    "symbol": "IGIL",
+    "name": "International Gemological Institute Ltd.",
+    "companyid": "2226710",
+    "et_symbol": "IGILEQ",
+    "et_seoname": "international-gemological-institute-ltd"
+  },
+  {
     "symbol": "IGL",
     "name": "Indraprastha Gas Ltd.",
     "companyid": "751",
@@ -5236,6 +7112,13 @@
     "et_seoname": "iifl-finance-ltd"
   },
   {
+    "symbol": "IIFLCAPS",
+    "name": "IIFL Capital Services Ltd.",
+    "companyid": "22223",
+    "et_symbol": "IIFLCAPSEQ",
+    "et_seoname": "iifl-capital-services-ltd"
+  },
+  {
     "symbol": "IITL",
     "name": "Industrial Investment Trust Ltd.",
     "companyid": "12239",
@@ -5248,6 +7131,13 @@
     "companyid": "2126418",
     "et_symbol": "IKIOEQ",
     "et_seoname": "ikio-technologies-ltd"
+  },
+  {
+    "symbol": "IKS",
+    "name": "Inventurus Knowledge Solutions Ltd.",
+    "companyid": "2225348",
+    "et_symbol": "IKSEQ",
+    "et_seoname": "inventurus-knowledge-solutions-ltd"
   },
   {
     "symbol": "IL&FSENGG",
@@ -5290,6 +7180,13 @@
     "companyid": "16155",
     "et_symbol": "IMPEXFERROBZ",
     "et_seoname": "impex-ferro-tech-ltd"
+  },
+  {
+    "symbol": "INA",
+    "name": "Insolation Energy Ltd",
+    "companyid": "2080074",
+    "et_symbol": "INAEQ",
+    "et_seoname": "insolation-energy-ltd"
   },
   {
     "symbol": "INCREDIBLE",
@@ -5383,6 +7280,13 @@
     "et_seoname": "indigo-paints-ltd"
   },
   {
+    "symbol": "INDIQUBE",
+    "name": "Indiqube Spaces Ltd.",
+    "companyid": "2248741",
+    "et_symbol": "INDIQUBEEQ",
+    "et_seoname": "indiqube-spaces-ltd"
+  },
+  {
     "symbol": "INDNIPPON",
     "name": "India Nippon Electricals Ltd.",
     "companyid": "11709",
@@ -5409,6 +7313,27 @@
     "companyid": "792",
     "et_symbol": "INDOCOEQ",
     "et_seoname": "indoco-remedies-ltd"
+  },
+  {
+    "symbol": "INDOFARM",
+    "name": "Indo Farm Equipment Ltd.",
+    "companyid": "49750",
+    "et_symbol": "INDOFARMEQ",
+    "et_seoname": "indo-farm-equipment-ltd"
+  },
+  {
+    "symbol": "INDOKEM",
+    "name": "Indokem Ltd.",
+    "companyid": "13484",
+    "et_symbol": "INDOKEMEQ",
+    "et_seoname": "indokem-ltd"
+  },
+  {
+    "symbol": "INDOMIM",
+    "name": "Indo-MIM Ltd.",
+    "companyid": "46243",
+    "et_symbol": "INDOMIMEQ",
+    "et_seoname": "indo-mim-ltd"
   },
   {
     "symbol": "INDORAMA",
@@ -5439,11 +7364,25 @@
     "et_seoname": "indo-thai-securities-ltd"
   },
   {
+    "symbol": "INDOUS",
+    "name": "Indo US Bio-Tech Ltd.",
+    "companyid": "67880",
+    "et_symbol": "INDOUSEQ",
+    "et_seoname": "indo-us-bio-tech-ltd"
+  },
+  {
     "symbol": "INDOWIND",
     "name": "Indowind Energy Ltd.",
     "companyid": "728",
     "et_symbol": "INDOWINDBE",
     "et_seoname": "indowind-energy-ltd"
+  },
+  {
+    "symbol": "INDPRUD",
+    "name": "Industrial & Prudential Investment Company Ltd.",
+    "companyid": "3848",
+    "et_symbol": "INDPRUDEQ",
+    "et_seoname": "industrial-prudential-investment-company-ltd"
   },
   {
     "symbol": "INDRAMEDCO",
@@ -5523,6 +7462,27 @@
     "et_seoname": "ingersoll-rand-india-ltd"
   },
   {
+    "symbol": "INNOVACAP",
+    "name": "Innova Captab Ltd.",
+    "companyid": "2161468",
+    "et_symbol": "INNOVACAPEQ",
+    "et_seoname": "innova-captab-ltd"
+  },
+  {
+    "symbol": "INNOVANA",
+    "name": "Innovana Thinklabs Ltd.",
+    "companyid": "67251",
+    "et_symbol": "INNOVANAEQ",
+    "et_seoname": "innovana-thinklabs-ltd"
+  },
+  {
+    "symbol": "INNOVISION",
+    "name": "Innovision Ltd.",
+    "companyid": "1962749",
+    "et_symbol": "INNOVISIONEQ",
+    "et_seoname": "innovision-ltd"
+  },
+  {
     "symbol": "INOXGREEN",
     "name": "Inox Green Energy Services Ltd.",
     "companyid": "61925",
@@ -5593,6 +7553,13 @@
     "et_seoname": "inventure-growth-securities-ltd"
   },
   {
+    "symbol": "INVPRECQ",
+    "name": "Investment & Precision Castings Ltd.",
+    "companyid": "4560",
+    "et_symbol": "INVPRECQEQ",
+    "et_seoname": "investment-precision-castings-ltd"
+  },
+  {
     "symbol": "IOB",
     "name": "Indian Overseas Bank",
     "companyid": "11713",
@@ -5633,6 +7600,13 @@
     "companyid": "2011905",
     "et_symbol": "IPLEQ",
     "et_seoname": "india-pesticides-ltd"
+  },
+  {
+    "symbol": "IPRINGLTD",
+    "name": "I P Rings Ltd.",
+    "companyid": "11396",
+    "et_symbol": "IPRINGLTDEQ",
+    "et_seoname": "i-p-rings-ltd"
   },
   {
     "symbol": "IRB",
@@ -5684,6 +7658,13 @@
     "et_seoname": "iris-clothings-ltd"
   },
   {
+    "symbol": "IRMENERGY",
+    "name": "IRM Energy Ltd.",
+    "companyid": "2153874",
+    "et_symbol": "IRMENERGYEQ",
+    "et_seoname": "irm-energy-ltd"
+  },
+  {
     "symbol": "ISFT",
     "name": "Intrasoft Technologies Ltd.",
     "companyid": "31138",
@@ -5698,11 +7679,32 @@
     "et_seoname": "isgec-heavy-engineering-ltd"
   },
   {
+    "symbol": "ISHANCH",
+    "name": "Ishan Dyes and Chemicals Ltd.",
+    "companyid": "7734",
+    "et_symbol": "ISHANCHEQ",
+    "et_seoname": "ishan-dyes-and-chemicals-ltd"
+  },
+  {
+    "symbol": "ISTLTD",
+    "name": "IST Ltd.",
+    "companyid": "11957",
+    "et_symbol": "ISTLTDEQ",
+    "et_seoname": "ist-ltd"
+  },
+  {
     "symbol": "ITC",
     "name": "ITC Ltd.",
     "companyid": "13554",
     "et_symbol": "ITCEQ",
     "et_seoname": "itc-ltd"
+  },
+  {
+    "symbol": "ITCHOTELS",
+    "name": "ITC Hotels Ltd.",
+    "companyid": "2246532",
+    "et_symbol": "ITCHOTELSEQ",
+    "et_seoname": "itc-hotels-ltd"
   },
   {
     "symbol": "ITDC",
@@ -5717,6 +7719,13 @@
     "companyid": "11699",
     "et_symbol": "ITIEQ",
     "et_seoname": "iti-ltd"
+  },
+  {
+    "symbol": "ITL",
+    "name": "ITL Industries Ltd.",
+    "companyid": "10681",
+    "et_symbol": "ITLEQ",
+    "et_seoname": "itl-industries-ltd"
   },
   {
     "symbol": "IVC",
@@ -5738,6 +7747,13 @@
     "companyid": "2005429",
     "et_symbol": "IWELEQ",
     "et_seoname": "inox-wind-energy-ltd"
+  },
+  {
+    "symbol": "IWP",
+    "name": "The Indian Wood Products Company Ltd.",
+    "companyid": "4819",
+    "et_symbol": "IWPEQ",
+    "et_seoname": "the-indian-wood-products-company-ltd"
   },
   {
     "symbol": "IXIGO",
@@ -5789,6 +7805,13 @@
     "et_seoname": "jai-corp-ltd"
   },
   {
+    "symbol": "JAINREC",
+    "name": "Jain Resource Recycling Ltd.",
+    "companyid": "2260247",
+    "et_symbol": "JAINRECEQ",
+    "et_seoname": "jain-resource-recycling-ltd"
+  },
+  {
     "symbol": "JAIPURKURT",
     "name": "Nandani Creation Ltd.",
     "companyid": "65127",
@@ -5801,6 +7824,13 @@
     "companyid": "13547",
     "et_symbol": "JAMNAAUTOEQ",
     "et_seoname": "jamna-auto-industries-ltd"
+  },
+  {
+    "symbol": "JARO",
+    "name": "Jaro Institute of Technology Management and Research Ltd.",
+    "companyid": "2233446",
+    "et_symbol": "JAROEQ",
+    "et_seoname": "jaro-institute-of-technology-management-and-research-ltd"
   },
   {
     "symbol": "JASH",
@@ -5824,6 +7854,13 @@
     "et_seoname": "jay-bharat-maruti-ltd"
   },
   {
+    "symbol": "JAYKAY",
+    "name": "Jaykay Enterprises Ltd.",
+    "companyid": "13556",
+    "et_symbol": "JAYKAYEQ",
+    "et_seoname": "jaykay-enterprises-ltd"
+  },
+  {
     "symbol": "JAYNECOIND",
     "name": "Jayaswal Neco Industries Ltd.",
     "companyid": "8499",
@@ -5843,6 +7880,13 @@
     "companyid": "14081",
     "et_symbol": "JBMAEQ",
     "et_seoname": "jbm-auto-ltd"
+  },
+  {
+    "symbol": "JENBURPH",
+    "name": "Jenburkt Pharmaceuticals Ltd.",
+    "companyid": "8732",
+    "et_symbol": "JENBURPHEQ",
+    "et_seoname": "jenburkt-pharmaceuticals-ltd"
   },
   {
     "symbol": "JETFREIGHT",
@@ -5943,6 +7987,13 @@
     "et_seoname": "j-kumar-infraprojects-ltd"
   },
   {
+    "symbol": "JKIPL",
+    "name": "Jinkushal Industries Ltd.",
+    "companyid": "2269119",
+    "et_symbol": "JKIPLEQ",
+    "et_seoname": "jinkushal-industries-ltd"
+  },
+  {
     "symbol": "JKLAKSHMI",
     "name": "JK Lakshmi Cement Ltd.",
     "companyid": "12989",
@@ -5964,6 +8015,13 @@
     "et_seoname": "jk-tyre-industries-ltd"
   },
   {
+    "symbol": "JLHL",
+    "name": "Jupiter Life Line Hospitals Ltd.",
+    "companyid": "42402",
+    "et_symbol": "JLHLEQ",
+    "et_seoname": "jupiter-life-line-hospitals-ltd"
+  },
+  {
     "symbol": "JMA",
     "name": "Jullundur Motor Agency (Delhi) Ltd.",
     "companyid": "6323",
@@ -5983,6 +8041,13 @@
     "companyid": "2019106",
     "et_symbol": "JNKINDIAEQ",
     "et_seoname": "jnk-india-ltd"
+  },
+  {
+    "symbol": "JNPR",
+    "name": "Juniper Green Energy Ltd.",
+    "companyid": "2269123",
+    "et_symbol": "JNPREQ",
+    "et_seoname": "juniper-green-energy-ltd"
   },
   {
     "symbol": "JOCIL",
@@ -6027,6 +8092,27 @@
     "et_seoname": "jindal-stainless-ltd"
   },
   {
+    "symbol": "JSLL",
+    "name": "Jeena Sikho Lifecare Ltd.",
+    "companyid": "2035376",
+    "et_symbol": "JSLLEQ",
+    "et_seoname": "jeena-sikho-lifecare-ltd"
+  },
+  {
+    "symbol": "JSWCEMENT",
+    "name": "JSW Cement Ltd.",
+    "companyid": "2225701",
+    "et_symbol": "JSWCEMENTEQ",
+    "et_seoname": "jsw-cement-ltd"
+  },
+  {
+    "symbol": "JSWDULUX",
+    "name": "JSW Dulux Ltd.",
+    "companyid": "13601",
+    "et_symbol": "JSWDULUXEQ",
+    "et_seoname": "jsw-dulux-ltd"
+  },
+  {
     "symbol": "JSWENERGY",
     "name": "JSW Energy Ltd.",
     "companyid": "19818",
@@ -6067,6 +8153,13 @@
     "companyid": "41035",
     "et_symbol": "JTLINDEQ",
     "et_seoname": "jtl-industries-ltd"
+  },
+  {
+    "symbol": "JUBLCPL",
+    "name": "Jubilant Agri and Consumer Products Ltd.",
+    "companyid": "41278",
+    "et_symbol": "JUBLCPLEQ",
+    "et_seoname": "jubilant-agri-and-consumer-products-ltd"
   },
   {
     "symbol": "JUBLFOOD",
@@ -6125,6 +8218,13 @@
     "et_seoname": "jyoti-cnc-automation-ltd"
   },
   {
+    "symbol": "JYOTIRES",
+    "name": "Jyoti Resins & Adhesives Ltd.",
+    "companyid": "4570",
+    "et_symbol": "JYOTIRESEQ",
+    "et_seoname": "jyoti-resins-adhesives-ltd"
+  },
+  {
     "symbol": "JYOTISTRUC",
     "name": "Jyoti Structures Ltd.",
     "companyid": "13510",
@@ -6153,6 +8253,20 @@
     "et_seoname": "kakatiya-cement-sugar-industries-ltd"
   },
   {
+    "symbol": "KALAMANDIR",
+    "name": "Sai Silks (Kalamandir) Ltd.",
+    "companyid": "31239",
+    "et_symbol": "KALAMANDIREQ",
+    "et_seoname": "sai-silks-kalamandir-ltd"
+  },
+  {
+    "symbol": "KALPATARU",
+    "name": "Kalpataru Ltd.",
+    "companyid": "54848",
+    "et_symbol": "KALPATARUEQ",
+    "et_seoname": "kalpataru-ltd"
+  },
+  {
     "symbol": "KALYANIFRG",
     "name": "Kalyani Forge Ltd.",
     "companyid": "10386",
@@ -6165,6 +8279,20 @@
     "companyid": "2002614",
     "et_symbol": "KALYANKJILEQ",
     "et_seoname": "kalyan-jewellers-india-ltd"
+  },
+  {
+    "symbol": "KAMAHOLD",
+    "name": "Kama Holdings Ltd.",
+    "companyid": "15381",
+    "et_symbol": "KAMAHOLDEQ",
+    "et_seoname": "kama-holdings-ltd"
+  },
+  {
+    "symbol": "KAMANWALA",
+    "name": "Kamanwala Housing Construction Ltd.",
+    "companyid": "11337",
+    "et_symbol": "KAMANWALAEQ",
+    "et_seoname": "kamanwala-housing-construction-ltd"
   },
   {
     "symbol": "KAMATHOTEL",
@@ -6193,6 +8321,20 @@
     "companyid": "4303",
     "et_symbol": "KANANIINDEQ",
     "et_seoname": "kanani-industries-ltd"
+  },
+  {
+    "symbol": "KANCHI",
+    "name": "Kanchi Karpooram Ltd.",
+    "companyid": "6670",
+    "et_symbol": "KANCHIEQ",
+    "et_seoname": "kanchi-karpooram-ltd"
+  },
+  {
+    "symbol": "KANCOTEA",
+    "name": "Kanco Tea & Industries Ltd.",
+    "companyid": "42082",
+    "et_symbol": "KANCOTEAEQ",
+    "et_seoname": "kanco-tea-industries-ltd"
   },
   {
     "symbol": "KANORICHEM",
@@ -6244,6 +8386,13 @@
     "et_seoname": "kaushalya-infrastructure-development-corpnltd"
   },
   {
+    "symbol": "KAVDEFENCE",
+    "name": "Kavveri Defence & Wireless Technologies Ltd.",
+    "companyid": "5036",
+    "et_symbol": "KAVDEFENCEBE",
+    "et_seoname": "kavveri-defence-wireless-technologies-ltd"
+  },
+  {
     "symbol": "KAYA",
     "name": "Kaya Ltd.",
     "companyid": "21946",
@@ -6277,6 +8426,13 @@
     "companyid": "11243",
     "et_symbol": "KDDLEQ",
     "et_seoname": "kddl-ltd"
+  },
+  {
+    "symbol": "KDGREEN",
+    "name": "KD Green Industries Ltd.",
+    "companyid": "8857",
+    "et_symbol": "KDGREENEQ",
+    "et_seoname": "kd-green-industries-ltd"
   },
   {
     "symbol": "KEC",
@@ -6412,6 +8568,13 @@
     "et_seoname": "kiocl-ltd"
   },
   {
+    "symbol": "KIRANVYPAR",
+    "name": "Kiran Vyapar Ltd.",
+    "companyid": "41087",
+    "et_symbol": "KIRANVYPAREQ",
+    "et_seoname": "kiran-vyapar-ltd"
+  },
+  {
     "symbol": "KIRIINDUS",
     "name": "Kiri Industries Ltd.",
     "companyid": "21067",
@@ -6454,11 +8617,25 @@
     "et_seoname": "kirloskar-pneumatic-company-ltd"
   },
   {
+    "symbol": "KISSHT",
+    "name": "OnEMI Technology Solutions Ltd.",
+    "companyid": "2275544",
+    "et_symbol": "KISSHTEQ",
+    "et_seoname": "onemi-technology-solutions-ltd"
+  },
+  {
     "symbol": "KITEX",
     "name": "Kitex Garments Ltd.",
     "companyid": "6360",
     "et_symbol": "KITEXEQ",
     "et_seoname": "kitex-garments-ltd"
+  },
+  {
+    "symbol": "KJMCFIN",
+    "name": "KJMC Financial Services Ltd.",
+    "companyid": "7943",
+    "et_symbol": "KJMCFINEQ",
+    "et_seoname": "kjmc-financial-services-ltd"
   },
   {
     "symbol": "KKCL",
@@ -6468,11 +8645,46 @@
     "et_seoname": "kewal-kiran-clothing-ltd"
   },
   {
+    "symbol": "KLBRENG-B",
+    "name": "Kilburn Engineering Ltd.",
+    "companyid": "13467",
+    "et_symbol": "KLBRENG-BEQ",
+    "et_seoname": "kilburn-engineering-ltd"
+  },
+  {
+    "symbol": "KMCSHIL",
+    "name": "KMC Speciality Hospitals (India) Ltd.",
+    "companyid": "11294",
+    "et_symbol": "KMCSHILEQ",
+    "et_seoname": "kmc-speciality-hospitals-india-ltd"
+  },
+  {
+    "symbol": "KMEW",
+    "name": "Knowledge Marine & Engineering Works Ltd.",
+    "companyid": "2002483",
+    "et_symbol": "KMEWEQ",
+    "et_seoname": "knowledge-marine-engineering-works-ltd"
+  },
+  {
     "symbol": "KMSUGAR",
     "name": "KM Sugar Mills Ltd.",
     "companyid": "17641",
     "et_symbol": "KMSUGAREQ",
     "et_seoname": "km-sugar-mills-ltd"
+  },
+  {
+    "symbol": "KNACK",
+    "name": "Knack Packaging Ltd.",
+    "companyid": "2282823",
+    "et_symbol": "KNACKEQ",
+    "et_seoname": "knack-packaging-ltd"
+  },
+  {
+    "symbol": "KNAGRI",
+    "name": "KN Agri Resources Ltd.",
+    "companyid": "46677",
+    "et_symbol": "KNAGRIEQ",
+    "et_seoname": "kn-agri-resources-ltd"
   },
   {
     "symbol": "KNRCON",
@@ -6538,11 +8750,32 @@
     "et_seoname": "kothari-products-ltd"
   },
   {
+    "symbol": "KOTIC",
+    "name": "Kothari Industrial Corporation Ltd.",
+    "companyid": "13463",
+    "et_symbol": "KOTICEQ",
+    "et_seoname": "kothari-industrial-corporation-ltd"
+  },
+  {
+    "symbol": "KOTYARK",
+    "name": "Kotyark Industries Ltd.",
+    "companyid": "2017383",
+    "et_symbol": "KOTYARKEQ",
+    "et_seoname": "kotyark-industries-ltd"
+  },
+  {
     "symbol": "KOVAI",
     "name": "Kovai Medical Center and Hospital Ltd.",
     "companyid": "13465",
     "et_symbol": "KOVAIEQ",
     "et_seoname": "kovai-medical-center-and-hospital-ltd"
+  },
+  {
+    "symbol": "KPEL",
+    "name": "K P Energy Ltd.",
+    "companyid": "63836",
+    "et_symbol": "KPELEQ",
+    "et_seoname": "k-p-energy-ltd"
   },
   {
     "symbol": "KPIGREEN",
@@ -6564,6 +8797,13 @@
     "companyid": "69000",
     "et_symbol": "KPITTECHEQ",
     "et_seoname": "kpit-technologies-ltd"
+  },
+  {
+    "symbol": "KPL",
+    "name": "Kwality Pharmaceuticals Ltd.",
+    "companyid": "64397",
+    "et_symbol": "KPLEQ",
+    "et_seoname": "kwality-pharmaceuticals-ltd"
   },
   {
     "symbol": "KPRMILL",
@@ -6601,6 +8841,20 @@
     "et_seoname": "krishana-phoschem-ltd"
   },
   {
+    "symbol": "KRISHIVAL",
+    "name": "Krishival Foods Ltd.",
+    "companyid": "2035073",
+    "et_symbol": "KRISHIVALEQ",
+    "et_seoname": "krishival-foods-ltd"
+  },
+  {
+    "symbol": "KRISHNADEF",
+    "name": "Krishna Defence and Allied Industries Ltd.",
+    "companyid": "2035074",
+    "et_symbol": "KRISHNADEFEQ",
+    "et_seoname": "krishna-defence-and-allied-industries-ltd"
+  },
+  {
     "symbol": "KRITI",
     "name": "Kriti Industries (India) Ltd.",
     "companyid": "10212",
@@ -6622,11 +8876,25 @@
     "et_seoname": "kriti-nutrients-ltd"
   },
   {
+    "symbol": "KRN",
+    "name": "KRN Heat Exchanger and Refrigeration Ltd.",
+    "companyid": "2206541",
+    "et_symbol": "KRNEQ",
+    "et_seoname": "krn-heat-exchanger-and-refrigeration-ltd"
+  },
+  {
     "symbol": "KRONOX",
     "name": "Kronox Lab Sciences Ltd.",
     "companyid": "2204941",
     "et_symbol": "KRONOXEQ",
     "et_seoname": "kronox-lab-sciences-ltd"
+  },
+  {
+    "symbol": "KROSS",
+    "name": "Kross Ltd.",
+    "companyid": "38804",
+    "et_symbol": "KROSSEQ",
+    "et_seoname": "kross-ltd"
   },
   {
     "symbol": "KRSNAA",
@@ -6657,6 +8925,20 @@
     "et_seoname": "kaveri-seed-company-ltd"
   },
   {
+    "symbol": "KSE",
+    "name": "KSE Ltd.",
+    "companyid": "8983",
+    "et_symbol": "KSEEQ",
+    "et_seoname": "kse-ltd"
+  },
+  {
+    "symbol": "KSHINTL",
+    "name": "KSH International Ltd.",
+    "companyid": "1965687",
+    "et_symbol": "KSHINTLEQ",
+    "et_seoname": "ksh-international-ltd"
+  },
+  {
     "symbol": "KSHITIJPOL",
     "name": "Kshitij Polyline Ltd.",
     "companyid": "69077",
@@ -6678,6 +8960,13 @@
     "et_seoname": "ksolves-india-ltd"
   },
   {
+    "symbol": "KSR",
+    "name": "KSR Footwear Ltd.",
+    "companyid": "2234143",
+    "et_symbol": "KSRBE",
+    "et_seoname": "ksr-footwear-ltd"
+  },
+  {
     "symbol": "KTKBANK",
     "name": "Karnataka Bank Ltd.",
     "companyid": "12259",
@@ -6692,6 +8981,27 @@
     "et_seoname": "kuantum-papers-ltd"
   },
   {
+    "symbol": "KUSUMGAR",
+    "name": "Kusumgar Ltd.",
+    "companyid": "2282815",
+    "et_symbol": "KUSUMGAREQ",
+    "et_seoname": "kusumgar-ltd"
+  },
+  {
+    "symbol": "KWIL",
+    "name": "Kwality Wall's (India) Ltd.",
+    "companyid": "2266224",
+    "et_symbol": "KWILEQ",
+    "et_seoname": "kwality-walls-india-ltd"
+  },
+  {
+    "symbol": "LADDERUP",
+    "name": "Ladderup Finance Ltd.",
+    "companyid": "7801",
+    "et_symbol": "LADDERUPBE",
+    "et_seoname": "ladderup-finance-ltd"
+  },
+  {
     "symbol": "LAGNAM",
     "name": "Lagnam Spintex Ltd.",
     "companyid": "68881",
@@ -6699,11 +9009,25 @@
     "et_seoname": "lagnam-spintex-ltd"
   },
   {
+    "symbol": "LAHOTIOV",
+    "name": "Lahoti Overseas Ltd.",
+    "companyid": "5758",
+    "et_symbol": "LAHOTIOVEQ",
+    "et_seoname": "lahoti-overseas-ltd"
+  },
+  {
     "symbol": "LAKPRE",
     "name": "Lakshmi Precision Screws Ltd.",
     "companyid": "13445",
     "et_symbol": "LAKPREBZ",
     "et_seoname": "lakshmi-precision-screws-ltd"
+  },
+  {
+    "symbol": "LAKSHMIMIL",
+    "name": "Lakshmi Mills Company Ltd.",
+    "companyid": "12926",
+    "et_symbol": "LAKSHMIMILEQ",
+    "et_seoname": "lakshmi-mills-company-ltd"
   },
   {
     "symbol": "LALPATHLAB",
@@ -6727,11 +9051,25 @@
     "et_seoname": "lancer-container-lines-ltd"
   },
   {
+    "symbol": "LANCORHOL",
+    "name": "Lancor Holdings Ltd.",
+    "companyid": "4944",
+    "et_symbol": "LANCORHOLBE",
+    "et_seoname": "lancor-holdings-ltd"
+  },
+  {
     "symbol": "LANDMARK",
     "name": "Landmark Cars Ltd.",
     "companyid": "62553",
     "et_symbol": "LANDMARKEQ",
     "et_seoname": "landmark-cars-ltd"
+  },
+  {
+    "symbol": "LANDSMILL",
+    "name": "Landsmill Green Ltd.",
+    "companyid": "29124",
+    "et_symbol": "LANDSMILLBE",
+    "et_seoname": "landsmill-green-ltd"
   },
   {
     "symbol": "LAOPALA",
@@ -6748,11 +9086,25 @@
     "et_seoname": "lasa-supergenerics-ltd"
   },
   {
+    "symbol": "LASERPOWER",
+    "name": "Laser Power and Infra Ltd.",
+    "companyid": "47529",
+    "et_symbol": "LASERPOWEREQ",
+    "et_seoname": "laser-power-and-infra-ltd"
+  },
+  {
     "symbol": "LATENTVIEW",
     "name": "Latent View Analytics Ltd.",
     "companyid": "2018256",
     "et_symbol": "LATENTVIEWEQ",
     "et_seoname": "latent-view-analytics-ltd"
+  },
+  {
+    "symbol": "LATTEYS",
+    "name": "Latteys Industries Ltd.",
+    "companyid": "67961",
+    "et_symbol": "LATTEYSEQ",
+    "et_seoname": "latteys-industries-ltd"
   },
   {
     "symbol": "LAURUSLABS",
@@ -6769,6 +9121,20 @@
     "et_seoname": "laxmi-cotspin-ltd"
   },
   {
+    "symbol": "LAXMIDENTL",
+    "name": "Laxmi Dental Ltd.",
+    "companyid": "2231000",
+    "et_symbol": "LAXMIDENTLEQ",
+    "et_seoname": "laxmi-dental-ltd"
+  },
+  {
+    "symbol": "LAXMIINDIA",
+    "name": "Laxmi India Finance Ltd.",
+    "companyid": "1962589",
+    "et_symbol": "LAXMIINDIAEQ",
+    "et_seoname": "laxmi-india-finance-ltd"
+  },
+  {
     "symbol": "LCCINFOTEC",
     "name": "LCC Infotech Ltd.",
     "companyid": "5497",
@@ -6776,11 +9142,46 @@
     "et_seoname": "lcc-infotech-ltd"
   },
   {
+    "symbol": "LCL",
+    "name": "Lohia Corp Ltd.",
+    "companyid": "8982",
+    "et_symbol": "LCLEQ",
+    "et_seoname": "lohia-corp-ltd"
+  },
+  {
+    "symbol": "LEAPIND",
+    "name": "LEAP India Ltd.",
+    "companyid": "2279141",
+    "et_symbol": "LEAPINDEQ",
+    "et_seoname": "leap-india-ltd"
+  },
+  {
+    "symbol": "LEENEE",
+    "name": "Lee & Nee Softwares (Exports) Ltd.",
+    "companyid": "10476",
+    "et_symbol": "LEENEEEQ",
+    "et_seoname": "lee-nee-softwares-exports-ltd"
+  },
+  {
+    "symbol": "LEMERITE",
+    "name": "Le Merite Exports Ltd.",
+    "companyid": "62557",
+    "et_symbol": "LEMERITEBE",
+    "et_seoname": "le-merite-exports-ltd"
+  },
+  {
     "symbol": "LEMONTREE",
     "name": "Lemon Tree Hotels Ltd.",
     "companyid": "33652",
     "et_symbol": "LEMONTREEEQ",
     "et_seoname": "lemon-tree-hotels-ltd"
+  },
+  {
+    "symbol": "LENSKART",
+    "name": "Lenskart Solutions Ltd.",
+    "companyid": "2273847",
+    "et_symbol": "LENSKARTEQ",
+    "et_seoname": "lenskart-solutions-ltd"
   },
   {
     "symbol": "LEXUS",
@@ -6809,6 +9210,20 @@
     "companyid": "21960",
     "et_symbol": "LGBFORGEBE",
     "et_seoname": "lgb-forge-ltd"
+  },
+  {
+    "symbol": "LGEINDIA",
+    "name": "LG Electronics India Ltd.",
+    "companyid": "4476",
+    "et_symbol": "LGEINDIAEQ",
+    "et_seoname": "lg-electronics-india-ltd"
+  },
+  {
+    "symbol": "LGHL",
+    "name": "Laxmi Goldorna House Ltd.",
+    "companyid": "1984048",
+    "et_symbol": "LGHLBE",
+    "et_seoname": "laxmi-goldorna-house-ltd"
   },
   {
     "symbol": "LIBAS",
@@ -6867,6 +9282,13 @@
     "et_seoname": "linde-india-ltd"
   },
   {
+    "symbol": "LKPSEC",
+    "name": "LKP Securities Ltd.",
+    "companyid": "1466",
+    "et_symbol": "LKPSECEQ",
+    "et_seoname": "lkp-securities-ltd"
+  },
+  {
     "symbol": "LLOYDSENGG",
     "name": "Lloyds Engineering Works Ltd.",
     "companyid": "64473",
@@ -6874,11 +9296,25 @@
     "et_seoname": "lloyds-engineering-works-ltd"
   },
   {
+    "symbol": "LLOYDSENT",
+    "name": "Lloyds Enterprises Ltd.",
+    "companyid": "4062",
+    "et_symbol": "LLOYDSENTEQ",
+    "et_seoname": "lloyds-enterprises-ltd"
+  },
+  {
     "symbol": "LLOYDSME",
     "name": "Lloyds Metals & Energy Ltd.",
     "companyid": "11671",
     "et_symbol": "LLOYDSMEEQ",
     "et_seoname": "lloyds-metals-energy-ltd"
+  },
+  {
+    "symbol": "LMW",
+    "name": "LMW Ltd.",
+    "companyid": "13443",
+    "et_symbol": "LMWEQ",
+    "et_seoname": "lmw-ltd"
   },
   {
     "symbol": "LODHA",
@@ -6893,6 +9329,27 @@
     "companyid": "16048",
     "et_symbol": "LOKESHMACHBE",
     "et_seoname": "lokesh-machines-ltd"
+  },
+  {
+    "symbol": "LORDSCHLO",
+    "name": "Lords Chloro Alkali Ltd.",
+    "companyid": "13396",
+    "et_symbol": "LORDSCHLOEQ",
+    "et_seoname": "lords-chloro-alkali-ltd"
+  },
+  {
+    "symbol": "LOTUSCHO",
+    "name": "Lotus Chocolate Company Ltd.",
+    "companyid": "12196",
+    "et_symbol": "LOTUSCHOEQ",
+    "et_seoname": "lotus-chocolate-company-ltd"
+  },
+  {
+    "symbol": "LOTUSDEV",
+    "name": "Sri Lotus Developers and Realty Ltd.",
+    "companyid": "2248740",
+    "et_symbol": "LOTUSDEVEQ",
+    "et_seoname": "sri-lotus-developers-and-realty-ltd"
   },
   {
     "symbol": "LOTUSEYE",
@@ -6942,6 +9399,13 @@
     "companyid": "18545",
     "et_symbol": "LTFOODSEQ",
     "et_seoname": "lt-foods-ltd"
+  },
+  {
+    "symbol": "LTM",
+    "name": "LTM Ltd.",
+    "companyid": "3318",
+    "et_symbol": "LTMEQ",
+    "et_seoname": "ltm-ltd"
   },
   {
     "symbol": "LTTS",
@@ -7035,6 +9499,13 @@
     "et_seoname": "madhav-marbles-granites-ltd"
   },
   {
+    "symbol": "MADHAVIPL",
+    "name": "Madhav Infra Projects Ltd.",
+    "companyid": "6279",
+    "et_symbol": "MADHAVIPLEQ",
+    "et_seoname": "madhav-infra-projects-ltd"
+  },
+  {
     "symbol": "MADHUCON",
     "name": "Madhucon Projects Ltd.",
     "companyid": "6422",
@@ -7047,6 +9518,13 @@
     "companyid": "4801",
     "et_symbol": "MADRASFERTEQ",
     "et_seoname": "madras-fertilizers-ltd"
+  },
+  {
+    "symbol": "MAFATIND",
+    "name": "Mafatlal Industries Ltd.",
+    "companyid": "11374",
+    "et_symbol": "MAFATINDEQ",
+    "et_seoname": "mafatlal-industries-ltd"
   },
   {
     "symbol": "MAGADSUGAR",
@@ -7133,6 +9611,20 @@
     "et_seoname": "maithan-alloys-ltd"
   },
   {
+    "symbol": "MAJESAUT",
+    "name": "Majestic Auto Ltd.",
+    "companyid": "11371",
+    "et_symbol": "MAJESAUTEQ",
+    "et_seoname": "majestic-auto-ltd"
+  },
+  {
+    "symbol": "MAKERSL",
+    "name": "Makers Laboratories Ltd.",
+    "companyid": "11903",
+    "et_symbol": "MAKERSLBE",
+    "et_seoname": "makers-laboratories-ltd"
+  },
+  {
     "symbol": "MALLCOM",
     "name": "Mallcom (India) Ltd.",
     "companyid": "2218",
@@ -7145,6 +9637,13 @@
     "companyid": "15273",
     "et_symbol": "MALUPAPEREQ",
     "et_seoname": "malu-paper-mills-ltd"
+  },
+  {
+    "symbol": "MAMATA",
+    "name": "Mamata Machinery Ltd.",
+    "companyid": "1964653",
+    "et_symbol": "MAMATAEQ",
+    "et_seoname": "mamata-machinery-ltd"
   },
   {
     "symbol": "MANAKALUCO",
@@ -7189,6 +9688,20 @@
     "et_seoname": "manappuram-finance-ltd"
   },
   {
+    "symbol": "MANBA",
+    "name": "Manba Finance Ltd.",
+    "companyid": "36404",
+    "et_symbol": "MANBAEQ",
+    "et_seoname": "manba-finance-ltd"
+  },
+  {
+    "symbol": "MANCREDIT",
+    "name": "Mangal Credit And Fincorp Ltd.",
+    "companyid": "12943",
+    "et_symbol": "MANCREDITEQ",
+    "et_seoname": "mangal-credit-and-fincorp-ltd"
+  },
+  {
     "symbol": "MANGCHEFER",
     "name": "Mangalore Chemicals & Fertilizers Ltd.",
     "companyid": "13420",
@@ -7215,6 +9728,13 @@
     "companyid": "22649",
     "et_symbol": "MANINFRAEQ",
     "et_seoname": "man-infraconstruction-ltd"
+  },
+  {
+    "symbol": "MANIPALHOS",
+    "name": "Manipal Health Enterprises Ltd.",
+    "companyid": "1964984",
+    "et_symbol": "MANIPALHOSEQ",
+    "et_seoname": "manipal-health-enterprises-ltd"
   },
   {
     "symbol": "MANKIND",
@@ -7294,6 +9814,13 @@
     "et_seoname": "marine-electricals-india-ltd"
   },
   {
+    "symbol": "MARKOLINES",
+    "name": "Markolines Pavement Technologies Ltd.",
+    "companyid": "2016153",
+    "et_symbol": "MARKOLINESEQ",
+    "et_seoname": "markolines-pavement-technologies-ltd"
+  },
+  {
     "symbol": "MARKSANS",
     "name": "Marksans Pharma Ltd.",
     "companyid": "10542",
@@ -7306,6 +9833,13 @@
     "companyid": "68856",
     "et_symbol": "MARSHALLBZ",
     "et_seoname": "marshall-machines-ltd"
+  },
+  {
+    "symbol": "MARSONS",
+    "name": "Marsons Ltd.",
+    "companyid": "8726",
+    "et_symbol": "MARSONSEQ",
+    "et_seoname": "marsons-ltd"
   },
   {
     "symbol": "MARUTI",
@@ -7336,6 +9870,13 @@
     "et_seoname": "mastek-ltd"
   },
   {
+    "symbol": "MASTERTR",
+    "name": "Master Trust Ltd.",
+    "companyid": "8202",
+    "et_symbol": "MASTERTREQ",
+    "et_seoname": "master-trust-ltd"
+  },
+  {
     "symbol": "MATRIMONY",
     "name": "Matrimony.com Ltd.",
     "companyid": "66811",
@@ -7348,6 +9889,13 @@
     "companyid": "12127",
     "et_symbol": "MAWANASUGBE",
     "et_seoname": "mawana-sugars-ltd"
+  },
+  {
+    "symbol": "MAXESTATES",
+    "name": "Max Estates Ltd.",
+    "companyid": "14510",
+    "et_symbol": "MAXESTATESEQ",
+    "et_seoname": "max-estates-ltd"
   },
   {
     "symbol": "MAXHEALTH",
@@ -7392,11 +9940,25 @@
     "et_seoname": "madhya-bharat-agro-products-ltd"
   },
   {
+    "symbol": "MBEL",
+    "name": "M & B Engineering Ltd.",
+    "companyid": "2257919",
+    "et_symbol": "MBELEQ",
+    "et_seoname": "m-b-engineering-ltd"
+  },
+  {
     "symbol": "MBLINFRA",
     "name": "MBL Infrastructure Ltd.",
     "companyid": "30660",
     "et_symbol": "MBLINFRABE",
     "et_seoname": "mbl-infrastructure-ltd"
+  },
+  {
+    "symbol": "MCCHRLS-B",
+    "name": "Mac Charles (India) Ltd.",
+    "companyid": "11913",
+    "et_symbol": "MCCHRLS-BEQ",
+    "et_seoname": "mac-charles-india-ltd"
   },
   {
     "symbol": "MCL",
@@ -7411,6 +9973,13 @@
     "companyid": "13438",
     "et_symbol": "MCLEODRUSSBE",
     "et_seoname": "mcleod-russel-india-ltd"
+  },
+  {
+    "symbol": "MCLOUD",
+    "name": "Magellanic Cloud Ltd.",
+    "companyid": "1914",
+    "et_symbol": "MCLOUDEQ",
+    "et_seoname": "magellanic-cloud-ltd"
   },
   {
     "symbol": "MCX",
@@ -7441,6 +10010,13 @@
     "et_seoname": "medicamen-biotech-ltd"
   },
   {
+    "symbol": "MEDICAPQ",
+    "name": "MediCaps Ltd.",
+    "companyid": "12191",
+    "et_symbol": "MEDICAPQEQ",
+    "et_seoname": "medicaps-ltd"
+  },
+  {
     "symbol": "MEDICO",
     "name": "Medico Remedies Ltd.",
     "companyid": "67439",
@@ -7455,6 +10031,13 @@
     "et_seoname": "medplus-health-services-ltd"
   },
   {
+    "symbol": "MEESHO",
+    "name": "Meesho Ltd.",
+    "companyid": "2079026",
+    "et_symbol": "MEESHOEQ",
+    "et_seoname": "meesho-ltd"
+  },
+  {
     "symbol": "MEGASTAR",
     "name": "Megastar Foods Ltd.",
     "companyid": "67947",
@@ -7462,11 +10045,25 @@
     "et_seoname": "megastar-foods-ltd"
   },
   {
+    "symbol": "MEIL",
+    "name": "Mangal Electrical Industries Ltd.",
+    "companyid": "1964872",
+    "et_symbol": "MEILEQ",
+    "et_seoname": "mangal-electrical-industries-ltd"
+  },
+  {
     "symbol": "MELSTAR",
     "name": "Megastar Foods Ltd.",
     "companyid": "67947",
     "et_symbol": "MEGASTAREQ",
     "et_seoname": "megastar-foods-ltd"
+  },
+  {
+    "symbol": "MENNPIS",
+    "name": "Menon Pistons Ltd.",
+    "companyid": "6021",
+    "et_symbol": "MENNPISBE",
+    "et_seoname": "menon-pistons-ltd"
   },
   {
     "symbol": "MENONBE",
@@ -7483,6 +10080,20 @@
     "et_seoname": "mep-infrastructure-developers-ltd"
   },
   {
+    "symbol": "MERCANTILE",
+    "name": "Mercantile Ventures Ltd.",
+    "companyid": "4363",
+    "et_symbol": "MERCANTILEEQ",
+    "et_seoname": "mercantile-ventures-ltd"
+  },
+  {
+    "symbol": "MERCURYEV",
+    "name": "Mercury Ev-Tech Ltd.",
+    "companyid": "4596",
+    "et_symbol": "MERCURYEVEQ",
+    "et_seoname": "mercury-ev-tech-ltd"
+  },
+  {
     "symbol": "METROBRAND",
     "name": "Metro Brands Ltd.",
     "companyid": "24716",
@@ -7490,11 +10101,25 @@
     "et_seoname": "metro-brands-ltd"
   },
   {
+    "symbol": "METROGLOBL",
+    "name": "Metroglobal Ltd.",
+    "companyid": "8679",
+    "et_symbol": "METROGLOBLEQ",
+    "et_seoname": "metroglobal-ltd"
+  },
+  {
     "symbol": "METROPOLIS",
     "name": "Metropolis Healthcare Ltd.",
     "companyid": "16325",
     "et_symbol": "METROPOLISEQ",
     "et_seoname": "metropolis-healthcare-ltd"
+  },
+  {
+    "symbol": "MFML",
+    "name": "Mahalaxmi Fabric Mills Ltd.",
+    "companyid": "2000209",
+    "et_symbol": "MFMLEQ",
+    "et_seoname": "mahalaxmi-fabric-mills-ltd"
   },
   {
     "symbol": "MFSL",
@@ -7546,6 +10171,34 @@
     "et_seoname": "mishra-dhatu-nigam-ltd"
   },
   {
+    "symbol": "MIDWESTLTD",
+    "name": "Midwest Ltd.",
+    "companyid": "2233452",
+    "et_symbol": "MIDWESTLTDBE",
+    "et_seoname": "midwest-ltd"
+  },
+  {
+    "symbol": "MIIL",
+    "name": "Meghna Infracon Infrastructure Ltd.",
+    "companyid": "57411",
+    "et_symbol": "MIILEQ",
+    "et_seoname": "meghna-infracon-infrastructure-ltd"
+  },
+  {
+    "symbol": "MILKYMIST",
+    "name": "Milky Mist Dairy Food Ltd.",
+    "companyid": "1966344",
+    "et_symbol": "MILKYMISTEQ",
+    "et_seoname": "milky-mist-dairy-food-ltd"
+  },
+  {
+    "symbol": "MINALIND",
+    "name": "Minal Industries Ltd.",
+    "companyid": "8620",
+    "et_symbol": "MINALINDEQ",
+    "et_seoname": "minal-industries-ltd"
+  },
+  {
     "symbol": "MINDACORP",
     "name": "Minda Corporation Ltd.",
     "companyid": "30624",
@@ -7581,11 +10234,25 @@
     "et_seoname": "mittal-life-style-ltd"
   },
   {
+    "symbol": "MKEXIM",
+    "name": "M K Exim (India) Ltd.",
+    "companyid": "6322",
+    "et_symbol": "MKEXIMEQ",
+    "et_seoname": "m-k-exim-india-ltd"
+  },
+  {
     "symbol": "MKPL",
     "name": "M K Proteins Ltd.",
     "companyid": "65810",
     "et_symbol": "MKPLEQ",
     "et_seoname": "m-k-proteins-ltd"
+  },
+  {
+    "symbol": "MLKFOOD",
+    "name": "Milkfood Ltd.",
+    "companyid": "13402",
+    "et_symbol": "MLKFOODEQ",
+    "et_seoname": "milkfood-ltd"
   },
   {
     "symbol": "MMFL",
@@ -7609,6 +10276,27 @@
     "et_seoname": "mmtc-ltd"
   },
   {
+    "symbol": "MMWL",
+    "name": "Media Matrix Worldwide Ltd.",
+    "companyid": "3803",
+    "et_symbol": "MMWLBE",
+    "et_seoname": "media-matrix-worldwide-ltd"
+  },
+  {
+    "symbol": "MOBIKWIK",
+    "name": "One Mobikwik Systems Ltd.",
+    "companyid": "2020546",
+    "et_symbol": "MOBIKWIKEQ",
+    "et_seoname": "one-mobikwik-systems-ltd"
+  },
+  {
+    "symbol": "MODINATUR",
+    "name": "Modi Naturals Ltd.",
+    "companyid": "12513",
+    "et_symbol": "MODINATUREQ",
+    "et_seoname": "modi-naturals-ltd"
+  },
+  {
     "symbol": "MODIRUBBER",
     "name": "Modi Rubber Ltd.",
     "companyid": "13388",
@@ -7616,11 +10304,32 @@
     "et_seoname": "modi-rubber-ltd"
   },
   {
+    "symbol": "MODIS",
+    "name": "Modis Navnirman Ltd.",
+    "companyid": "2045714",
+    "et_symbol": "MODISEQ",
+    "et_seoname": "modis-navnirman-ltd"
+  },
+  {
     "symbol": "MODISONLTD",
     "name": "Modison Ltd.",
     "companyid": "4647",
     "et_symbol": "MODISONLTDBE",
     "et_seoname": "modison-ltd"
+  },
+  {
+    "symbol": "MODTHREAD",
+    "name": "Modern Threads (India) Ltd.",
+    "companyid": "12341",
+    "et_symbol": "MODTHREADEQ",
+    "et_seoname": "modern-threads-india-ltd"
+  },
+  {
+    "symbol": "MOHITE",
+    "name": "Mohite Industries Ltd.",
+    "companyid": "5048",
+    "et_symbol": "MOHITEEQ",
+    "et_seoname": "mohite-industries-ltd"
   },
   {
     "symbol": "MOHITIND",
@@ -7651,6 +10360,13 @@
     "et_seoname": "meghmani-organics-ltd"
   },
   {
+    "symbol": "MOLBIO",
+    "name": "Molbio Diagnostics Ltd.",
+    "companyid": "2279133",
+    "et_symbol": "MOLBIOEQ",
+    "et_seoname": "molbio-diagnostics-ltd"
+  },
+  {
     "symbol": "MOLDTECH",
     "name": "Mold-Tek Technologies Ltd.",
     "companyid": "10599",
@@ -7672,6 +10388,13 @@
     "et_seoname": "monarch-networth-capital-ltd"
   },
   {
+    "symbol": "MONEYBOXX",
+    "name": "Moneyboxx Finance Ltd.",
+    "companyid": "53921",
+    "et_symbol": "MONEYBOXXEQ",
+    "et_seoname": "moneyboxx-finance-ltd"
+  },
+  {
     "symbol": "MONTECARLO",
     "name": "Monte Carlo Fashions Ltd.",
     "companyid": "58299",
@@ -7691,6 +10414,13 @@
     "companyid": "11215",
     "et_symbol": "MOREPENLABEQ",
     "et_seoname": "morepen-laboratories-ltd"
+  },
+  {
+    "symbol": "MOSCHIP",
+    "name": "MosChip Technologies Ltd.",
+    "companyid": "3316",
+    "et_symbol": "MOSCHIPEQ",
+    "et_seoname": "moschip-technologies-ltd"
   },
   {
     "symbol": "MOTHERSON",
@@ -7754,6 +10484,13 @@
     "companyid": "4012",
     "et_symbol": "MRUTR",
     "et_seoname": "mrugesh-trading-ltd"
+  },
+  {
+    "symbol": "MSL",
+    "name": "Mangalam Seeds Ltd.",
+    "companyid": "61120",
+    "et_symbol": "MSLEQ",
+    "et_seoname": "mangalam-seeds-ltd"
   },
   {
     "symbol": "MSPL",
@@ -7875,11 +10612,32 @@
     "et_seoname": "muthoot-microfin-ltd"
   },
   {
+    "symbol": "MVELECTRO",
+    "name": "MV Electrosystems Ltd.",
+    "companyid": "2450406",
+    "et_symbol": "MVELECTROEQ",
+    "et_seoname": "mv-electrosystems-ltd"
+  },
+  {
     "symbol": "MVGJL",
     "name": "Manoj Vaibhav Gems N Jewellers Ltd.",
     "companyid": "38190",
     "et_symbol": "MVGJLEQ",
     "et_seoname": "manoj-vaibhav-gems-n-jewellers-ltd"
+  },
+  {
+    "symbol": "MWL",
+    "name": "Mangalam Worldwide Ltd.",
+    "companyid": "2046000",
+    "et_symbol": "MWLEQ",
+    "et_seoname": "mangalam-worldwide-ltd"
+  },
+  {
+    "symbol": "MYSORPETRO",
+    "name": "Mysore Petro Chemicals Ltd.",
+    "companyid": "13354",
+    "et_symbol": "MYSORPETROEQ",
+    "et_seoname": "mysore-petro-chemicals-ltd"
   },
   {
     "symbol": "NACLIND",
@@ -7952,6 +10710,13 @@
     "et_seoname": "narmada-agrobase-ltd"
   },
   {
+    "symbol": "NATCAPSUQ",
+    "name": "Natural Capsules Ltd.",
+    "companyid": "9147",
+    "et_symbol": "NATCAPSUQBE",
+    "et_seoname": "natural-capsules-ltd"
+  },
+  {
     "symbol": "NATCOPHARM",
     "name": "Natco Pharma Ltd.",
     "companyid": "8305",
@@ -7971,6 +10736,13 @@
     "companyid": "11997",
     "et_symbol": "NATIONALUMEQ",
     "et_seoname": "national-aluminium-company-ltd"
+  },
+  {
+    "symbol": "NATIONSTD",
+    "name": "National Standard (India) Ltd.",
+    "companyid": "13334",
+    "et_symbol": "NATIONSTDBE",
+    "et_seoname": "national-standard-india-ltd"
   },
   {
     "symbol": "NAUKRI",
@@ -7999,6 +10771,13 @@
     "companyid": "61354",
     "et_symbol": "NAVKARCORPEQ",
     "et_seoname": "navkar-corporation-ltd"
+  },
+  {
+    "symbol": "NAVKARURB",
+    "name": "Navkar Urbanstructure Ltd.",
+    "companyid": "6453",
+    "et_symbol": "NAVKARURBEQ",
+    "et_seoname": "navkar-urbanstructure-ltd"
   },
   {
     "symbol": "NAVNETEDUL",
@@ -8078,6 +10857,13 @@
     "et_seoname": "new-delhi-television-ltd"
   },
   {
+    "symbol": "NEAGI",
+    "name": "Neelamalai Agro Industries Ltd.",
+    "companyid": "13329",
+    "et_symbol": "NEAGIEQ",
+    "et_seoname": "neelamalai-agro-industries-ltd"
+  },
+  {
     "symbol": "NECCLTD",
     "name": "North Eastern Carrying Corporation Ltd.",
     "companyid": "2390",
@@ -8111,6 +10897,13 @@
     "companyid": "1942599",
     "et_symbol": "NEOGENEQ",
     "et_seoname": "neogen-chemicals-ltd"
+  },
+  {
+    "symbol": "NEPHROPLUS",
+    "name": "Nephrocare Health Services Ltd.",
+    "companyid": "2079622",
+    "et_symbol": "NEPHROPLUSEQ",
+    "et_seoname": "nephrocare-health-services-ltd"
   },
   {
     "symbol": "NESCO",
@@ -8204,11 +10997,25 @@
     "et_seoname": "the-new-india-assurance-company-ltd"
   },
   {
+    "symbol": "NIBE",
+    "name": "NIBE Ltd.",
+    "companyid": "44413",
+    "et_symbol": "NIBEEQ",
+    "et_seoname": "nibe-ltd"
+  },
+  {
     "symbol": "NIBL",
     "name": "NRB Industrial Bearings Ltd.",
     "companyid": "41082",
     "et_symbol": "NIBLEQ",
     "et_seoname": "nrb-industrial-bearings-ltd"
+  },
+  {
+    "symbol": "NICCOPAR",
+    "name": "Nicco Parks & Resorts Ltd.",
+    "companyid": "8479",
+    "et_symbol": "NICCOPAREQ",
+    "et_seoname": "nicco-parks-resorts-ltd"
   },
   {
     "symbol": "NIITLTD",
@@ -8239,11 +11046,25 @@
     "et_seoname": "nila-spaces-ltd"
   },
   {
+    "symbol": "NILE",
+    "name": "Nile Ltd.",
+    "companyid": "7904",
+    "et_symbol": "NILEEQ",
+    "et_seoname": "nile-ltd"
+  },
+  {
     "symbol": "NILKAMAL",
     "name": "Nilkamal Ltd.",
     "companyid": "12002",
     "et_symbol": "NILKAMALEQ",
     "et_seoname": "nilkamal-ltd"
+  },
+  {
+    "symbol": "NIMBSPROJ",
+    "name": "Nimbus Projects Ltd.",
+    "companyid": "8329",
+    "et_symbol": "NIMBSPROJEQ",
+    "et_seoname": "nimbus-projects-ltd"
   },
   {
     "symbol": "NINSYS",
@@ -8267,6 +11088,20 @@
     "et_seoname": "niraj-cement-structurals-ltd"
   },
   {
+    "symbol": "NIRAJISPAT",
+    "name": "Niraj Ispat Industries Ltd.",
+    "companyid": "65251",
+    "et_symbol": "NIRAJISPATBE",
+    "et_seoname": "niraj-ispat-industries-ltd"
+  },
+  {
+    "symbol": "NIRLON",
+    "name": "Nirlon Ltd.",
+    "companyid": "13364",
+    "et_symbol": "NIRLONEQ",
+    "et_seoname": "nirlon-ltd"
+  },
+  {
     "symbol": "NITCO",
     "name": "Nitco Ltd.",
     "companyid": "16016",
@@ -8286,6 +11121,20 @@
     "companyid": "65620",
     "et_symbol": "NITIRAJEQ",
     "et_seoname": "nitiraj-engineers-ltd"
+  },
+  {
+    "symbol": "NITTAGELA",
+    "name": "Nitta Gelatin India Ltd.",
+    "companyid": "13493",
+    "et_symbol": "NITTAGELAEQ",
+    "et_seoname": "nitta-gelatin-india-ltd"
+  },
+  {
+    "symbol": "NIVABUPA",
+    "name": "Niva Bupa Health Insurance Company Ltd.",
+    "companyid": "31347",
+    "et_symbol": "NIVABUPAEQ",
+    "et_seoname": "niva-bupa-health-insurance-company-ltd"
   },
   {
     "symbol": "NKIND",
@@ -8330,6 +11179,13 @@
     "et_seoname": "norben-tea-exports-ltd"
   },
   {
+    "symbol": "NORTHARC",
+    "name": "Northern Arc Capital Ltd.",
+    "companyid": "43007",
+    "et_symbol": "NORTHARCEQ",
+    "et_seoname": "northern-arc-capital-ltd"
+  },
+  {
     "symbol": "NOVAAGRI",
     "name": "Nova Agritech Ltd.",
     "companyid": "2165666",
@@ -8342,6 +11198,13 @@
     "companyid": "13653",
     "et_symbol": "NOVARTINDEQ",
     "et_seoname": "novartis-india-ltd"
+  },
+  {
+    "symbol": "NPST",
+    "name": "Network People Services Technologies Ltd.",
+    "companyid": "2013152",
+    "et_symbol": "NPSTEQ",
+    "et_seoname": "network-people-services-technologies-ltd"
   },
   {
     "symbol": "NRAIL",
@@ -8379,11 +11242,25 @@
     "et_seoname": "nmdc-steel-ltd"
   },
   {
+    "symbol": "NTCIND",
+    "name": "NTC Industries Ltd.",
+    "companyid": "8455",
+    "et_symbol": "NTCINDEQ",
+    "et_seoname": "ntc-industries-ltd"
+  },
+  {
     "symbol": "NTPC",
     "name": "NTPC Ltd.",
     "companyid": "12316",
     "et_symbol": "NTPCEQ",
     "et_seoname": "ntpc-ltd"
+  },
+  {
+    "symbol": "NTPCGREEN",
+    "name": "NTPC Green Energy Ltd.",
+    "companyid": "2156470",
+    "et_symbol": "NTPCGREENEQ",
+    "et_seoname": "ntpc-green-energy-ltd"
   },
   {
     "symbol": "NUCLEUS",
@@ -8449,6 +11326,27 @@
     "et_seoname": "ag-ventures-ltd"
   },
   {
+    "symbol": "OCCLLTD",
+    "name": "OCCL Ltd.",
+    "companyid": "2206750",
+    "et_symbol": "OCCLLTDEQ",
+    "et_seoname": "occl-ltd"
+  },
+  {
+    "symbol": "ODIGMA",
+    "name": "Odigma Consultancy Solutions Ltd.",
+    "companyid": "64944",
+    "et_symbol": "ODIGMAEQ",
+    "et_seoname": "odigma-consultancy-solutions-ltd"
+  },
+  {
+    "symbol": "ODYCORP",
+    "name": "Odyssey Corporation Ltd.",
+    "companyid": "5566",
+    "et_symbol": "ODYCORPEQ",
+    "et_seoname": "odyssey-corporation-ltd"
+  },
+  {
     "symbol": "OFSS",
     "name": "Oracle Financial Services Software Ltd.",
     "companyid": "3160",
@@ -8498,11 +11396,39 @@
     "et_seoname": "omaxe-ltd"
   },
   {
+    "symbol": "OMFREIGHT",
+    "name": "Om Freight Forwarders Ltd.",
+    "companyid": "2260246",
+    "et_symbol": "OMFREIGHTBE",
+    "et_seoname": "om-freight-forwarders-ltd"
+  },
+  {
     "symbol": "OMINFRAL",
     "name": "Om Infra Ltd.",
     "companyid": "7382",
     "et_symbol": "OMINFRALEQ",
     "et_seoname": "om-infra-ltd"
+  },
+  {
+    "symbol": "OMNI",
+    "name": "Omnitech Engineering Ltd.",
+    "companyid": "2269130",
+    "et_symbol": "OMNIBE",
+    "et_seoname": "omnitech-engineering-ltd"
+  },
+  {
+    "symbol": "OMPOWER",
+    "name": "Om Power Transmission Ltd.",
+    "companyid": "2284961",
+    "et_symbol": "OMPOWEREQ",
+    "et_seoname": "om-power-transmission-ltd"
+  },
+  {
+    "symbol": "ONEGLOBAL",
+    "name": "One Global Service Provider Ltd.",
+    "companyid": "10602",
+    "et_symbol": "ONEGLOBALEQ",
+    "et_seoname": "one-global-service-provider-ltd"
   },
   {
     "symbol": "ONELIFECAP",
@@ -8519,11 +11445,25 @@
     "et_seoname": "one-point-one-solutions-ltd"
   },
   {
+    "symbol": "ONESOURCE",
+    "name": "OneSource Specialty Pharma Ltd.",
+    "companyid": "62282",
+    "et_symbol": "ONESOURCEEQ",
+    "et_seoname": "onesource-specialty-pharma-ltd"
+  },
+  {
     "symbol": "ONGC",
     "name": "Oil And Natural Gas Corporation Ltd.",
     "companyid": "11599",
     "et_symbol": "ONGCEQ",
     "et_seoname": "oil-and-natural-gas-corporation-ltd"
+  },
+  {
+    "symbol": "ONIXSOLAR",
+    "name": "Onix Solar Energy Ltd.",
+    "companyid": "13918",
+    "et_symbol": "ONIXSOLAREQ",
+    "et_seoname": "onix-solar-energy-ltd"
   },
   {
     "symbol": "ONMOBILE",
@@ -8547,11 +11487,25 @@
     "et_seoname": "optiemus-infracom-ltd"
   },
   {
+    "symbol": "OPTIFIN",
+    "name": "Optimus Finance Ltd.",
+    "companyid": "9904",
+    "et_symbol": "OPTIFINBE",
+    "et_seoname": "optimus-finance-ltd"
+  },
+  {
     "symbol": "ORBTEXP",
     "name": "Orbit Exports Ltd.",
     "companyid": "8428",
     "et_symbol": "ORBTEXPBE",
     "et_seoname": "orbit-exports-ltd"
+  },
+  {
+    "symbol": "ORCHASP",
+    "name": "Orchasp Ltd.",
+    "companyid": "4445",
+    "et_symbol": "ORCHASPEQ",
+    "et_seoname": "orchasp-ltd"
   },
   {
     "symbol": "ORCHPHARMA",
@@ -8589,6 +11543,13 @@
     "et_seoname": "orient-cement-ltd"
   },
   {
+    "symbol": "ORIENTCER",
+    "name": "Orient Ceratech Ltd.",
+    "companyid": "13345",
+    "et_symbol": "ORIENTCEREQ",
+    "et_seoname": "orient-ceratech-ltd"
+  },
+  {
     "symbol": "ORIENTELEC",
     "name": "Orient Electric Ltd.",
     "companyid": "66440",
@@ -8624,11 +11585,39 @@
     "et_seoname": "orient-technologies-ltd"
   },
   {
+    "symbol": "ORIRAIL",
+    "name": "Oriental Rail Infrastructure Ltd.",
+    "companyid": "5688",
+    "et_symbol": "ORIRAILEQ",
+    "et_seoname": "oriental-rail-infrastructure-ltd"
+  },
+  {
     "symbol": "ORISSAMINE",
     "name": "The Orissa Minerals Development Company Ltd.",
     "companyid": "412",
     "et_symbol": "ORISSAMINEEQ",
     "et_seoname": "the-orissa-minerals-development-company-ltd"
+  },
+  {
+    "symbol": "ORKLAINDIA",
+    "name": "Orkla India Ltd.",
+    "companyid": "2268314",
+    "et_symbol": "ORKLAINDIAEQ",
+    "et_seoname": "orkla-india-ltd"
+  },
+  {
+    "symbol": "ORTEL",
+    "name": "Ortel Communications Ltd.",
+    "companyid": "50052",
+    "et_symbol": "ORTELBZ",
+    "et_seoname": "ortel-communications-ltd"
+  },
+  {
+    "symbol": "ORTINGLOBE",
+    "name": "Ortin Global Ltd.",
+    "companyid": "3789",
+    "et_symbol": "ORTINGLOBEEQ",
+    "et_seoname": "ortin-global-ltd"
   },
   {
     "symbol": "OSIAHYPER",
@@ -8652,11 +11641,39 @@
     "et_seoname": "oswal-leasing-ltd"
   },
   {
+    "symbol": "OSWALGREEN",
+    "name": "Oswal Green Tech Ltd.",
+    "companyid": "13950",
+    "et_symbol": "OSWALGREENEQ",
+    "et_seoname": "oswal-green-tech-ltd"
+  },
+  {
+    "symbol": "OSWALPUMPS",
+    "name": "Oswal Pumps Ltd.",
+    "companyid": "2231698",
+    "et_symbol": "OSWALPUMPSEQ",
+    "et_seoname": "oswal-pumps-ltd"
+  },
+  {
     "symbol": "OSWALSEEDS",
     "name": "Shreeoswal Seeds and Chemicals Ltd.",
     "companyid": "68073",
     "et_symbol": "OSWALSEEDSEQ",
     "et_seoname": "shreeoswal-seeds-and-chemicals-ltd"
+  },
+  {
+    "symbol": "PACEDIGITK",
+    "name": "Pace Digitek Ltd.",
+    "companyid": "2260251",
+    "et_symbol": "PACEDIGITKEQ",
+    "et_seoname": "pace-digitek-ltd"
+  },
+  {
+    "symbol": "PACIFICI",
+    "name": "Pacific Industries Ltd.",
+    "companyid": "12214",
+    "et_symbol": "PACIFICIEQ",
+    "et_seoname": "pacific-industries-ltd"
   },
   {
     "symbol": "PAGEIND",
@@ -8722,6 +11739,13 @@
     "et_seoname": "panchsheel-organics-ltd"
   },
   {
+    "symbol": "PANORAMA",
+    "name": "Panorama Studios International Ltd.",
+    "companyid": "63167",
+    "et_symbol": "PANORAMAEQ",
+    "et_seoname": "panorama-studios-international-ltd"
+  },
+  {
     "symbol": "PANSARI",
     "name": "Pansari Developers Ltd.",
     "companyid": "65141",
@@ -8771,6 +11795,20 @@
     "et_seoname": "paras-petrofils-ltd"
   },
   {
+    "symbol": "PARIN",
+    "name": "Parin Enterprises Ltd.",
+    "companyid": "69073",
+    "et_symbol": "PARINEQ",
+    "et_seoname": "parin-enterprises-ltd"
+  },
+  {
+    "symbol": "PARKHOSPS",
+    "name": "Park Medi World Ltd.",
+    "companyid": "1965084",
+    "et_symbol": "PARKHOSPSEQ",
+    "et_seoname": "park-medi-world-ltd"
+  },
+  {
     "symbol": "PARKHOTELS",
     "name": "Apeejay Surrendra Park Hotels Ltd.",
     "companyid": "49554",
@@ -8778,11 +11816,25 @@
     "et_seoname": "apeejay-surrendra-park-hotels-ltd"
   },
   {
+    "symbol": "PARNAXLAB",
+    "name": "Parnax Lab Ltd.",
+    "companyid": "3925",
+    "et_symbol": "PARNAXLABEQ",
+    "et_seoname": "parnax-lab-ltd"
+  },
+  {
     "symbol": "PARSVNATH",
     "name": "Parsvnath Developers Ltd.",
     "companyid": "15609",
     "et_symbol": "PARSVNATHBE",
     "et_seoname": "parsvnath-developers-ltd"
+  },
+  {
+    "symbol": "PASHUPATI",
+    "name": "Pashupati Cotspin Ltd.",
+    "companyid": "66705",
+    "et_symbol": "PASHUPATIEQ",
+    "et_seoname": "pashupati-cotspin-ltd"
   },
   {
     "symbol": "PASUPTAC",
@@ -8806,11 +11858,32 @@
     "et_seoname": "patel-engineering-ltd"
   },
   {
+    "symbol": "PATELRMART",
+    "name": "Patel Retail Ltd.",
+    "companyid": "62797",
+    "et_symbol": "PATELRMARTEQ",
+    "et_seoname": "patel-retail-ltd"
+  },
+  {
     "symbol": "PATINTLOG",
     "name": "Patel Integrated Logistics Ltd.",
     "companyid": "10144",
     "et_symbol": "PATINTLOGBE",
     "et_seoname": "patel-integrated-logistics-ltd"
+  },
+  {
+    "symbol": "PAUSHAKLTD",
+    "name": "Paushak Ltd.",
+    "companyid": "11797",
+    "et_symbol": "PAUSHAKLTDEQ",
+    "et_seoname": "paushak-ltd"
+  },
+  {
+    "symbol": "PAVNAIND",
+    "name": "Pavna Industries Ltd.",
+    "companyid": "52642",
+    "et_symbol": "PAVNAINDEQ",
+    "et_seoname": "pavna-industries-ltd"
   },
   {
     "symbol": "PAYTM",
@@ -8874,6 +11947,13 @@
     "companyid": "13404",
     "et_symbol": "PENINLANDBE",
     "et_seoname": "peninsula-land-ltd"
+  },
+  {
+    "symbol": "PERMAGN",
+    "name": "Permanent Magnets Ltd.",
+    "companyid": "13288",
+    "et_symbol": "PERMAGNEQ",
+    "et_seoname": "permanent-magnets-ltd"
   },
   {
     "symbol": "PERSISTENT",
@@ -8953,11 +12033,32 @@
     "et_seoname": "phoenix-mills-ltd"
   },
   {
+    "symbol": "PHOENXINTL",
+    "name": "Phoenix International Ltd.",
+    "companyid": "10441",
+    "et_symbol": "PHOENXINTLEQ",
+    "et_seoname": "phoenix-international-ltd"
+  },
+  {
+    "symbol": "PICCADIL",
+    "name": "Piccadily Agro Industries Ltd.",
+    "companyid": "7931",
+    "et_symbol": "PICCADILEQ",
+    "et_seoname": "piccadily-agro-industries-ltd"
+  },
+  {
     "symbol": "PIDILITIND",
     "name": "Pidilite Industries Ltd.",
     "companyid": "10460",
     "et_symbol": "PIDILITINDEQ",
     "et_seoname": "pidilite-industries-ltd"
+  },
+  {
+    "symbol": "PIGL",
+    "name": "Power and Instrumentation (Gujarat) Ltd.",
+    "companyid": "67844",
+    "et_symbol": "PIGLEQ",
+    "et_seoname": "power-and-instrumentation-gujarat-ltd"
   },
   {
     "symbol": "PIIND",
@@ -8981,11 +12082,32 @@
     "et_seoname": "pil-italica-lifestyle-ltd"
   },
   {
+    "symbol": "PINELABS",
+    "name": "Pine Labs Ltd.",
+    "companyid": "2269153",
+    "et_symbol": "PINELABSEQ",
+    "et_seoname": "pine-labs-ltd"
+  },
+  {
     "symbol": "PIONEEREMB",
     "name": "Pioneer Embroideries Ltd.",
     "companyid": "10663",
     "et_symbol": "PIONEEREMBEQ",
     "et_seoname": "pioneer-embroideries-ltd"
+  },
+  {
+    "symbol": "PIONRINV",
+    "name": "Pioneer Investcorp Ltd.",
+    "companyid": "12004",
+    "et_symbol": "PIONRINVEQ",
+    "et_seoname": "pioneer-investcorp-ltd"
+  },
+  {
+    "symbol": "PIRAMALFIN",
+    "name": "Piramal Finance Ltd.",
+    "companyid": "1944623",
+    "et_symbol": "PIRAMALFINEQ",
+    "et_seoname": "piramal-finance-ltd"
   },
   {
     "symbol": "PITTIENG",
@@ -9014,6 +12136,27 @@
     "companyid": "11213",
     "et_symbol": "PLASTIBLENEQ",
     "et_seoname": "plastiblends-india-ltd"
+  },
+  {
+    "symbol": "PLATIND",
+    "name": "Platinum Industries Ltd.",
+    "companyid": "2171591",
+    "et_symbol": "PLATINDEQ",
+    "et_seoname": "platinum-industries-ltd"
+  },
+  {
+    "symbol": "PLAZACABLE",
+    "name": "Plaza Wires Ltd.",
+    "companyid": "2152991",
+    "et_symbol": "PLAZACABLEEQ",
+    "et_seoname": "plaza-wires-ltd"
+  },
+  {
+    "symbol": "PML",
+    "name": "Paul Merchants Ltd.",
+    "companyid": "59975",
+    "et_symbol": "PMLEQ",
+    "et_seoname": "paul-merchants-ltd"
   },
   {
     "symbol": "PNB",
@@ -9051,6 +12194,20 @@
     "et_seoname": "pnc-infratech-ltd"
   },
   {
+    "symbol": "PNGJL",
+    "name": "P N Gadgil Jewellers Ltd.",
+    "companyid": "1963718",
+    "et_symbol": "PNGJLEQ",
+    "et_seoname": "p-n-gadgil-jewellers-ltd"
+  },
+  {
+    "symbol": "PNGSREVA",
+    "name": "PNGS Reva Diamond Jewellery Ltd.",
+    "companyid": "2268313",
+    "et_symbol": "PNGSREVAEQ",
+    "et_seoname": "pngs-reva-diamond-jewellery-ltd"
+  },
+  {
     "symbol": "POCL",
     "name": "Pondy Oxides & Chemicals Ltd.",
     "companyid": "6304",
@@ -9070,6 +12227,13 @@
     "companyid": "9017",
     "et_symbol": "PODDARMENTEQ",
     "et_seoname": "poddar-pigments-ltd"
+  },
+  {
+    "symbol": "POEL",
+    "name": "POCL Enterprises Ltd.",
+    "companyid": "17426",
+    "et_symbol": "POELEQ",
+    "et_seoname": "pocl-enterprises-ltd"
   },
   {
     "symbol": "POKARNA",
@@ -9107,6 +12271,13 @@
     "et_seoname": "polyplex-corporation-ltd"
   },
   {
+    "symbol": "POLYSPIN",
+    "name": "Polyspin Exports Ltd.",
+    "companyid": "9249",
+    "et_symbol": "POLYSPINEQ",
+    "et_seoname": "polyspin-exports-ltd"
+  },
+  {
     "symbol": "PONNIERODE",
     "name": "Ponni Sugars (Erode) Ltd.",
     "companyid": "3211",
@@ -9126,6 +12297,13 @@
     "companyid": "4628",
     "et_symbol": "POWERGRIDEQ",
     "et_seoname": "power-grid-corporation-of-india-ltd"
+  },
+  {
+    "symbol": "POWERICA",
+    "name": "Powerica Ltd.",
+    "companyid": "38283",
+    "et_symbol": "POWERICAEQ",
+    "et_seoname": "powerica-ltd"
   },
   {
     "symbol": "POWERINDIA",
@@ -9163,6 +12341,20 @@
     "et_seoname": "piramal-pharma-ltd"
   },
   {
+    "symbol": "PRABHA",
+    "name": "Prabha Energy Ltd.",
+    "companyid": "31509",
+    "et_symbol": "PRABHAEQ",
+    "et_seoname": "prabha-energy-ltd"
+  },
+  {
+    "symbol": "PRADPME",
+    "name": "Pradeep Metals Ltd.",
+    "companyid": "10398",
+    "et_symbol": "PRADPMEEQ",
+    "et_seoname": "pradeep-metals-ltd"
+  },
+  {
     "symbol": "PRAENG",
     "name": "Prajay Engineers Syndicate Ltd.",
     "companyid": "6170",
@@ -9189,6 +12381,13 @@
     "companyid": "31869",
     "et_symbol": "PRAKASHSTLEQ",
     "et_seoname": "prakash-steelage-ltd"
+  },
+  {
+    "symbol": "PRAVEG",
+    "name": "Praveg Ltd.",
+    "companyid": "6138",
+    "et_symbol": "PRAVEGEQ",
+    "et_seoname": "praveg-ltd"
   },
   {
     "symbol": "PRAXIS",
@@ -9219,18 +12418,18 @@
     "et_seoname": "precision-wires-india-ltd"
   },
   {
+    "symbol": "PREMCO",
+    "name": "Premco Global Ltd.",
+    "companyid": "7918",
+    "et_symbol": "PREMCOEQ",
+    "et_seoname": "premco-global-ltd"
+  },
+  {
     "symbol": "PREMEXPLN",
     "name": "Premier Explosives Ltd.",
     "companyid": "10260",
     "et_symbol": "PREMEXPLNEQ",
     "et_seoname": "premier-explosives-ltd"
-  },
-  {
-    "symbol": "PREMIER",
-    "name": "Premier Energies Ltd.",
-    "companyid": "2206533",
-    "et_symbol": "PREMIERENEEQ",
-    "et_seoname": "premier-energies-ltd"
   },
   {
     "symbol": "PREMIERENE",
@@ -9268,11 +12467,25 @@
     "et_seoname": "prime-securities-ltd"
   },
   {
+    "symbol": "PRIMO",
+    "name": "Primo Chemicals Ltd.",
+    "companyid": "13243",
+    "et_symbol": "PRIMOEQ",
+    "et_seoname": "primo-chemicals-ltd"
+  },
+  {
     "symbol": "PRINCEPIPE",
     "name": "Prince Pipes & Fittings Ltd.",
     "companyid": "47146",
     "et_symbol": "PRINCEPIPEEQ",
     "et_seoname": "prince-pipes-fittings-ltd"
+  },
+  {
+    "symbol": "PRISMX",
+    "name": "Prismx Global Ventures Ltd.",
+    "companyid": "1775",
+    "et_symbol": "PRISMXBE",
+    "et_seoname": "prismx-global-ventures-ltd"
   },
   {
     "symbol": "PRITI",
@@ -9294,6 +12507,20 @@
     "companyid": "8120",
     "et_symbol": "PRIVISCLEQ",
     "et_seoname": "privi-speciality-chemicals-ltd"
+  },
+  {
+    "symbol": "PROSTARM",
+    "name": "Prostarm Info Systems Ltd.",
+    "companyid": "2233448",
+    "et_symbol": "PROSTARMEQ",
+    "et_seoname": "prostarm-info-systems-ltd"
+  },
+  {
+    "symbol": "PROTEAN",
+    "name": "Protean eGov Technologies Ltd.",
+    "companyid": "2152136",
+    "et_symbol": "PROTEANEQ",
+    "et_seoname": "protean-egov-technologies-ltd"
   },
   {
     "symbol": "PROZONER",
@@ -9322,6 +12549,13 @@
     "companyid": "2041702",
     "et_symbol": "PRUDENTEQ",
     "et_seoname": "prudent-corporate-advisory-services-ltd"
+  },
+  {
+    "symbol": "PRUDMOULI",
+    "name": "Prudential Sugar Corporation Ltd.",
+    "companyid": "8555",
+    "et_symbol": "PRUDMOULIEQ",
+    "et_seoname": "prudential-sugar-corporation-ltd"
   },
   {
     "symbol": "PSB",
@@ -9394,6 +12628,41 @@
     "et_seoname": "popular-vehicles-and-services-ltd"
   },
   {
+    "symbol": "PWL",
+    "name": "Physicswallah Ltd.",
+    "companyid": "2282824",
+    "et_symbol": "PWLEQ",
+    "et_seoname": "physicswallah-ltd"
+  },
+  {
+    "symbol": "PYRAMID",
+    "name": "Pyramid Technoplast Ltd.",
+    "companyid": "47523",
+    "et_symbol": "PYRAMIDEQ",
+    "et_seoname": "pyramid-technoplast-ltd"
+  },
+  {
+    "symbol": "QMSMEDI",
+    "name": "QMS Medical Allied Services Ltd.",
+    "companyid": "2095978",
+    "et_symbol": "QMSMEDIBE",
+    "et_seoname": "qms-medical-allied-services-ltd"
+  },
+  {
+    "symbol": "QPOWER",
+    "name": "Quality Power Electrical Equipments Ltd.",
+    "companyid": "1961879",
+    "et_symbol": "QPOWEREQ",
+    "et_seoname": "quality-power-electrical-equipments-ltd"
+  },
+  {
+    "symbol": "QUADFUTURE",
+    "name": "Quadrant Future Tek Ltd.",
+    "companyid": "2206515",
+    "et_symbol": "QUADFUTUREEQ",
+    "et_seoname": "quadrant-future-tek-ltd"
+  },
+  {
     "symbol": "QUESS",
     "name": "Quess Corp Ltd.",
     "companyid": "55515",
@@ -9406,6 +12675,41 @@
     "companyid": "49992",
     "et_symbol": "QUICKHEALBE",
     "et_seoname": "quick-heal-technologies-ltd"
+  },
+  {
+    "symbol": "QUINT",
+    "name": "Quint Digital Ltd.",
+    "companyid": "1757",
+    "et_symbol": "QUINTBE",
+    "et_seoname": "quint-digital-ltd"
+  },
+  {
+    "symbol": "QUINTEGRA",
+    "name": "Quintegra Solutions Ltd.",
+    "companyid": "4343",
+    "et_symbol": "QUINTEGRABE",
+    "et_seoname": "quintegra-solutions-ltd"
+  },
+  {
+    "symbol": "RACE",
+    "name": "Race Eco Chain Ltd.",
+    "companyid": "51601",
+    "et_symbol": "RACEEQ",
+    "et_seoname": "race-eco-chain-ltd"
+  },
+  {
+    "symbol": "RACLGEAR",
+    "name": "Racl Geartech Ltd.",
+    "companyid": "13193",
+    "et_symbol": "RACLGEAREQ",
+    "et_seoname": "racl-geartech-ltd"
+  },
+  {
+    "symbol": "RADAAN",
+    "name": "Radaan Mediaworks (I) Ltd.",
+    "companyid": "15378",
+    "et_symbol": "RADAANEQ",
+    "et_seoname": "radaan-mediaworks-i-ltd"
   },
   {
     "symbol": "RADHIKAJWE",
@@ -9471,6 +12775,20 @@
     "et_seoname": "rajnandini-metal-ltd"
   },
   {
+    "symbol": "RAJOOENG",
+    "name": "Rajoo Engineers Ltd.",
+    "companyid": "8830",
+    "et_symbol": "RAJOOENGEQ",
+    "et_seoname": "rajoo-engineers-ltd"
+  },
+  {
+    "symbol": "RAJPALAYAM",
+    "name": "Rajapalayam Mills Ltd.",
+    "companyid": "14016",
+    "et_symbol": "RAJPALAYAMEQ",
+    "et_seoname": "rajapalayam-mills-ltd"
+  },
+  {
     "symbol": "RAJRATAN",
     "name": "Rajratan Global Wire Ltd.",
     "companyid": "8663",
@@ -9525,6 +12843,13 @@
     "companyid": "1785",
     "et_symbol": "RAMASTEELBE",
     "et_seoname": "rama-steel-tubes-ltd"
+  },
+  {
+    "symbol": "RAMBHAJO",
+    "name": "Advit Jewels Ltd.",
+    "companyid": "2285125",
+    "et_symbol": "RAMBHAJOBE",
+    "et_seoname": "advit-jewels-ltd"
   },
   {
     "symbol": "RAMCOCEM",
@@ -9590,11 +12915,32 @@
     "et_seoname": "ratnamani-metals-tubes-ltd"
   },
   {
+    "symbol": "RATNAVEER",
+    "name": "Ratnaveer Precision Engineering Ltd.",
+    "companyid": "56258",
+    "et_symbol": "RATNAVEEREQ",
+    "et_seoname": "ratnaveer-precision-engineering-ltd"
+  },
+  {
     "symbol": "RAYMOND",
     "name": "Raymond Ltd.",
     "companyid": "13214",
     "et_symbol": "RAYMONDEQ",
     "et_seoname": "raymond-ltd"
+  },
+  {
+    "symbol": "RAYMONDLSL",
+    "name": "Raymond Lifestyle Ltd.",
+    "companyid": "47270",
+    "et_symbol": "RAYMONDLSLEQ",
+    "et_seoname": "raymond-lifestyle-ltd"
+  },
+  {
+    "symbol": "RAYMONDREL",
+    "name": "Raymond Realty Ltd.",
+    "companyid": "2261126",
+    "et_symbol": "RAYMONDRELEQ",
+    "et_seoname": "raymond-realty-ltd"
   },
   {
     "symbol": "RBA",
@@ -9616,6 +12962,13 @@
     "companyid": "7750",
     "et_symbol": "RBLBANKEQ",
     "et_seoname": "rbl-bank-ltd"
+  },
+  {
+    "symbol": "RBZJEWEL",
+    "name": "RBZ Jewellers Ltd.",
+    "companyid": "62927",
+    "et_symbol": "RBZJEWELBE",
+    "et_seoname": "rbz-jewellers-ltd"
   },
   {
     "symbol": "RCF",
@@ -9660,6 +13013,13 @@
     "et_seoname": "refex-industries-ltd"
   },
   {
+    "symbol": "REGAAL",
+    "name": "Regaal Resources Ltd.",
+    "companyid": "2078805",
+    "et_symbol": "REGAALEQ",
+    "et_seoname": "regaal-resources-ltd"
+  },
+  {
     "symbol": "REGENCERAM",
     "name": "Regency Ceramics Ltd.",
     "companyid": "13184",
@@ -9681,6 +13041,13 @@
     "et_seoname": "reliance-chemotex-industries-ltd"
   },
   {
+    "symbol": "RELIABLE",
+    "name": "Reliable Data Services Ltd.",
+    "companyid": "66927",
+    "et_symbol": "RELIABLEEQ",
+    "et_seoname": "reliable-data-services-ltd"
+  },
+  {
     "symbol": "RELIANCE",
     "name": "Reliance Industries Ltd.",
     "companyid": "13215",
@@ -9700,6 +13067,13 @@
     "companyid": "13922",
     "et_symbol": "RELINFRABE",
     "et_seoname": "reliance-infrastructure-ltd"
+  },
+  {
+    "symbol": "RELTD",
+    "name": "Ravindra Energy Ltd.",
+    "companyid": "4129",
+    "et_symbol": "RELTDEQ",
+    "et_seoname": "ravindra-energy-ltd"
   },
   {
     "symbol": "REMSONSIND",
@@ -9751,6 +13125,13 @@
     "et_seoname": "renaissance-global-ltd"
   },
   {
+    "symbol": "RHETAN",
+    "name": "Rhetan TMT Ltd.",
+    "companyid": "2014055",
+    "et_symbol": "RHETANEQ",
+    "et_seoname": "rhetan-tmt-ltd"
+  },
+  {
     "symbol": "RHFL",
     "name": "Reliance Home Finance Ltd.",
     "companyid": "57942",
@@ -9765,6 +13146,13 @@
     "et_seoname": "rhi-magnesita-india-ltd"
   },
   {
+    "symbol": "RHL",
+    "name": "Robust Hotels Ltd.",
+    "companyid": "46945",
+    "et_symbol": "RHLEQ",
+    "et_seoname": "robust-hotels-ltd"
+  },
+  {
     "symbol": "RICOAUTO",
     "name": "Rico Auto Industries Ltd.",
     "companyid": "13205",
@@ -9777,6 +13165,13 @@
     "companyid": "12097",
     "et_symbol": "RIILEQ",
     "et_seoname": "reliance-industrial-infrastructure-ltd"
+  },
+  {
+    "symbol": "RIR",
+    "name": "RIR Power Electronics Ltd.",
+    "companyid": "13240",
+    "et_symbol": "RIREQ",
+    "et_seoname": "rir-power-electronics-ltd"
   },
   {
     "symbol": "RISHABH",
@@ -9828,11 +13223,32 @@
     "et_seoname": "r-k-swamy-ltd"
   },
   {
+    "symbol": "RMC",
+    "name": "RMC Switchgears Ltd.",
+    "companyid": "65676",
+    "et_symbol": "RMCEQ",
+    "et_seoname": "rmc-switchgears-ltd"
+  },
+  {
+    "symbol": "RMDRIP",
+    "name": "R M Drip and Sprinklers Systems Ltd.",
+    "companyid": "66825",
+    "et_symbol": "RMDRIPEQ",
+    "et_seoname": "r-m-drip-and-sprinklers-systems-ltd"
+  },
+  {
     "symbol": "RML",
     "name": "Rane (Madras) Ltd.",
     "companyid": "16820",
     "et_symbol": "RMLEQ",
     "et_seoname": "rane-madras-ltd"
+  },
+  {
+    "symbol": "RNBDENIMS",
+    "name": "R&B Denims Ltd.",
+    "companyid": "52492",
+    "et_symbol": "RNBDENIMSBE",
+    "et_seoname": "rb-denims-ltd"
   },
   {
     "symbol": "ROHLTD",
@@ -9882,6 +13298,13 @@
     "companyid": "4800",
     "et_symbol": "ROSSELLINDEQ",
     "et_seoname": "rossell-india-ltd"
+  },
+  {
+    "symbol": "ROSSTECH",
+    "name": "Rossell Techsys Ltd.",
+    "companyid": "2138265",
+    "et_symbol": "ROSSTECHEQ",
+    "et_seoname": "rossell-techsys-ltd"
   },
   {
     "symbol": "ROTO",
@@ -9947,11 +13370,39 @@
     "et_seoname": "rashi-peripherals-ltd"
   },
   {
+    "symbol": "RRECL",
+    "name": "RDB Real Estate Constructions Ltd.",
+    "companyid": "2169826",
+    "et_symbol": "RRECLEQ",
+    "et_seoname": "rdb-real-estate-constructions-ltd"
+  },
+  {
+    "symbol": "RRIL",
+    "name": "RRIL Ltd.",
+    "companyid": "6925",
+    "et_symbol": "RRILEQ",
+    "et_seoname": "rril-ltd"
+  },
+  {
     "symbol": "RRKABEL",
     "name": "R R Kabel Ltd.",
     "companyid": "49380",
     "et_symbol": "RRKABELEQ",
     "et_seoname": "r-r-kabel-ltd"
+  },
+  {
+    "symbol": "RSDFIN",
+    "name": "RSD Finance Ltd.",
+    "companyid": "10509",
+    "et_symbol": "RSDFINEQ",
+    "et_seoname": "rsd-finance-ltd"
+  },
+  {
+    "symbol": "RSL",
+    "name": "Rajputana Stainless Ltd.",
+    "companyid": "47644",
+    "et_symbol": "RSLEQ",
+    "et_seoname": "rajputana-stainless-ltd"
   },
   {
     "symbol": "RSSOFTWARE",
@@ -9989,6 +13440,27 @@
     "et_seoname": "rattanindia-power-ltd"
   },
   {
+    "symbol": "RTSPOWR",
+    "name": "RTS Power Corporation Ltd.",
+    "companyid": "7162",
+    "et_symbol": "RTSPOWRBE",
+    "et_seoname": "rts-power-corporation-ltd"
+  },
+  {
+    "symbol": "RUBFILA",
+    "name": "Rubfila International Ltd.",
+    "companyid": "8809",
+    "et_symbol": "RUBFILAEQ",
+    "et_seoname": "rubfila-international-ltd"
+  },
+  {
+    "symbol": "RUBICON",
+    "name": "Rubicon Research Ltd.",
+    "companyid": "2222662",
+    "et_symbol": "RUBICONEQ",
+    "et_seoname": "rubicon-research-ltd"
+  },
+  {
     "symbol": "RUBYMILLS",
     "name": "Ruby Mills Ltd.",
     "companyid": "12353",
@@ -10008,6 +13480,13 @@
     "companyid": "18210",
     "et_symbol": "RUCHIRAEQ",
     "et_seoname": "ruchira-papers-ltd"
+  },
+  {
+    "symbol": "RUDRA",
+    "name": "Rudra Global Infra Products Ltd.",
+    "companyid": "60681",
+    "et_symbol": "RUDRAEQ",
+    "et_seoname": "rudra-global-infra-products-ltd"
   },
   {
     "symbol": "RUPA",
@@ -10043,6 +13522,27 @@
     "companyid": "18466",
     "et_symbol": "RVNLEQ",
     "et_seoname": "rail-vikas-nigam-ltd"
+  },
+  {
+    "symbol": "RVTH",
+    "name": "Revathi Equipment India Ltd.",
+    "companyid": "2198823",
+    "et_symbol": "RVTHEQ",
+    "et_seoname": "revathi-equipment-india-ltd"
+  },
+  {
+    "symbol": "S&SPOWER",
+    "name": "S & S Power Switchgear Ltd.",
+    "companyid": "12755",
+    "et_symbol": "S&SPOWEREQ",
+    "et_seoname": "s-s-power-switchgear-ltd"
+  },
+  {
+    "symbol": "SAATVIKGL",
+    "name": "Saatvik Green Energy Ltd.",
+    "companyid": "2077851",
+    "et_symbol": "SAATVIKGLEQ",
+    "et_seoname": "saatvik-green-energy-ltd"
   },
   {
     "symbol": "SABEVENTS",
@@ -10094,6 +13594,13 @@
     "et_seoname": "sagar-cements-ltd"
   },
   {
+    "symbol": "SAGILITY",
+    "name": "Sagility Ltd.",
+    "companyid": "2211123",
+    "et_symbol": "SAGILITYEQ",
+    "et_seoname": "sagility-ltd"
+  },
+  {
     "symbol": "SAH",
     "name": "Sahana System Ltd.",
     "companyid": "2122927",
@@ -10101,11 +13608,46 @@
     "et_seoname": "sahana-system-ltd"
   },
   {
+    "symbol": "SAHLIBHFI",
+    "name": "Shalibhadra Finance Ltd.",
+    "companyid": "7257",
+    "et_symbol": "SAHLIBHFIEQ",
+    "et_seoname": "shalibhadra-finance-ltd"
+  },
+  {
+    "symbol": "SAHYADRI",
+    "name": "Sahyadri Industries Ltd.",
+    "companyid": "19364",
+    "et_symbol": "SAHYADRIEQ",
+    "et_seoname": "sahyadri-industries-ltd"
+  },
+  {
+    "symbol": "SAICAPI",
+    "name": "Sai Capital Ltd.",
+    "companyid": "5617",
+    "et_symbol": "SAICAPIEQ",
+    "et_seoname": "sai-capital-ltd"
+  },
+  {
     "symbol": "SAIL",
     "name": "Steel Authority of India (SAIL) Ltd.",
     "companyid": "11974",
     "et_symbol": "SAILEQ",
     "et_seoname": "steel-authority-of-india-sail-ltd"
+  },
+  {
+    "symbol": "SAILIFE",
+    "name": "Sai Life Science Ltd.",
+    "companyid": "2215055",
+    "et_symbol": "SAILIFEEQ",
+    "et_seoname": "sai-life-science-ltd"
+  },
+  {
+    "symbol": "SAIPARENT",
+    "name": "Sai Parenterals Ltd.",
+    "companyid": "2284960",
+    "et_symbol": "SAIPARENTEQ",
+    "et_seoname": "sai-parenterals-ltd"
   },
   {
     "symbol": "SAKAR",
@@ -10171,6 +13713,13 @@
     "et_seoname": "sambhaav-media-ltd"
   },
   {
+    "symbol": "SAMBHV",
+    "name": "Sambhv Steel Tubes Ltd.",
+    "companyid": "2233447",
+    "et_symbol": "SAMBHVEQ",
+    "et_seoname": "sambhv-steel-tubes-ltd"
+  },
+  {
     "symbol": "SAMHI",
     "name": "Samhi Hotels Ltd.",
     "companyid": "1986314",
@@ -10183,6 +13732,20 @@
     "companyid": "15580",
     "et_symbol": "SAMMAANCAPEQ",
     "et_seoname": "sammaan-capital-ltd"
+  },
+  {
+    "symbol": "SAMPANN",
+    "name": "Sampann Utpadan India Ltd.",
+    "companyid": "41007",
+    "et_symbol": "SAMPANNEQ",
+    "et_seoname": "sampann-utpadan-india-ltd"
+  },
+  {
+    "symbol": "SANATHAN",
+    "name": "Sanathan Textiles Ltd.",
+    "companyid": "1964343",
+    "et_symbol": "SANATHANEQ",
+    "et_seoname": "sanathan-textiles-ltd"
   },
   {
     "symbol": "SANDESH",
@@ -10241,6 +13804,13 @@
     "et_seoname": "sanofi-india-ltd"
   },
   {
+    "symbol": "SANOFICONR",
+    "name": "Sanofi Consumer Healthcare India Ltd.",
+    "companyid": "2205664",
+    "et_symbol": "SANOFICONREQ",
+    "et_seoname": "sanofi-consumer-healthcare-india-ltd"
+  },
+  {
     "symbol": "SANSERA",
     "name": "Sansera Engineering Ltd.",
     "companyid": "49492",
@@ -10267,6 +13837,13 @@
     "companyid": "2017902",
     "et_symbol": "SAPPHIREEQ",
     "et_seoname": "sapphire-foods-india-ltd"
+  },
+  {
+    "symbol": "SAPPL",
+    "name": "Shree Ajit Pulp & Paper Ltd.",
+    "companyid": "5145",
+    "et_symbol": "SAPPLEQ",
+    "et_seoname": "shree-ajit-pulp-paper-ltd"
   },
   {
     "symbol": "SARDAEN",
@@ -10332,6 +13909,20 @@
     "et_seoname": "saurashtra-cements-ltd"
   },
   {
+    "symbol": "SAYAJIHOTL",
+    "name": "Sayaji Hotels Ltd.",
+    "companyid": "11162",
+    "et_symbol": "SAYAJIHOTLEQ",
+    "et_seoname": "sayaji-hotels-ltd"
+  },
+  {
+    "symbol": "SAYAJIIND",
+    "name": "Sayaji Industries Ltd.",
+    "companyid": "12731",
+    "et_symbol": "SAYAJIINDEQ",
+    "et_seoname": "sayaji-industries-ltd"
+  },
+  {
     "symbol": "SBC",
     "name": "SBC Exports Ltd.",
     "companyid": "1943952",
@@ -10367,6 +13958,13 @@
     "et_seoname": "sbi-cards-and-payment-services-ltd"
   },
   {
+    "symbol": "SBIFUNDS",
+    "name": "SBI Funds Management Ltd.",
+    "companyid": "14925",
+    "et_symbol": "SBIFUNDSEQ",
+    "et_seoname": "sbi-funds-management-ltd"
+  },
+  {
     "symbol": "SBILIFE",
     "name": "SBI Life Insurance Company Ltd.",
     "companyid": "2898",
@@ -10379,6 +13977,13 @@
     "companyid": "11984",
     "et_symbol": "SBINEQ",
     "et_seoname": "state-bank-of-india"
+  },
+  {
+    "symbol": "SCANSTL",
+    "name": "Clarus Infrastructure Realties Ltd.",
+    "companyid": "8424",
+    "et_symbol": "SCANSTLEQ",
+    "et_seoname": "clarus-infrastructure-realties-ltd"
   },
   {
     "symbol": "SCHAEFFLER",
@@ -10409,6 +14014,20 @@
     "et_seoname": "shipping-corporation-of-india-ltd"
   },
   {
+    "symbol": "SCILAL",
+    "name": "Shipping Corporation of India Land And Assets Ltd.",
+    "companyid": "2096883",
+    "et_symbol": "SCILALEQ",
+    "et_seoname": "shipping-corporation-of-india-land-and-assets-ltd"
+  },
+  {
+    "symbol": "SCODATUBES",
+    "name": "Scoda Tubes Ltd.",
+    "companyid": "2016866",
+    "et_symbol": "SCODATUBESEQ",
+    "et_seoname": "scoda-tubes-ltd"
+  },
+  {
     "symbol": "SCPL",
     "name": "Sheetal Cool Products Ltd.",
     "companyid": "67086",
@@ -10430,6 +14049,13 @@
     "et_seoname": "seamec-ltd"
   },
   {
+    "symbol": "SECMARK",
+    "name": "SecMark Consultancy Ltd.",
+    "companyid": "1992445",
+    "et_symbol": "SECMARKEQ",
+    "et_seoname": "secmark-consultancy-ltd"
+  },
+  {
     "symbol": "SECURCRED",
     "name": "SecUR Credentials Ltd.",
     "companyid": "67107",
@@ -10444,11 +14070,32 @@
     "et_seoname": "securekloud-technologies-ltd"
   },
   {
+    "symbol": "SEDEMAC",
+    "name": "SEDEMAC Mechatronics Ltd.",
+    "companyid": "2289157",
+    "et_symbol": "SEDEMACEQ",
+    "et_seoname": "sedemac-mechatronics-ltd"
+  },
+  {
+    "symbol": "SEIL",
+    "name": "Shanti Educational Initiatives Ltd.",
+    "companyid": "64273",
+    "et_symbol": "SEILEQ",
+    "et_seoname": "shanti-educational-initiatives-ltd"
+  },
+  {
     "symbol": "SEJALLTD",
     "name": "Sejal Glass Ltd.",
     "companyid": "21481",
     "et_symbol": "SEJALLTDBE",
     "et_seoname": "sejal-glass-ltd"
+  },
+  {
+    "symbol": "SEKURITIND",
+    "name": "Saint-Gobain Sekurit India Ltd.",
+    "companyid": "13418",
+    "et_symbol": "SEKURITINDEQ",
+    "et_seoname": "saint-gobain-sekurit-india-ltd"
   },
   {
     "symbol": "SELMC",
@@ -10458,11 +14105,25 @@
     "et_seoname": "sel-manufacturing-company-ltd"
   },
   {
+    "symbol": "SEMAC",
+    "name": "Semac Construction Ltd.",
+    "companyid": "13180",
+    "et_symbol": "SEMACEQ",
+    "et_seoname": "semac-construction-ltd"
+  },
+  {
     "symbol": "SENCO",
     "name": "Senco Gold Ltd.",
     "companyid": "2137713",
     "et_symbol": "SENCOEQ",
     "et_seoname": "senco-gold-ltd"
+  },
+  {
+    "symbol": "SENORES",
+    "name": "Senores Pharmaceuticals Ltd.",
+    "companyid": "2221691",
+    "et_symbol": "SENORESEQ",
+    "et_seoname": "senores-pharmaceuticals-ltd"
   },
   {
     "symbol": "SEPC",
@@ -10500,6 +14161,13 @@
     "et_seoname": "setco-automotive-ltd"
   },
   {
+    "symbol": "SETL",
+    "name": "Standard Engineering Technology Ltd.",
+    "companyid": "2218877",
+    "et_symbol": "SETLEQ",
+    "et_seoname": "standard-engineering-technology-ltd"
+  },
+  {
     "symbol": "SETUINFRA",
     "name": "Setubandhan Infrastructure Ltd.",
     "companyid": "34681",
@@ -10521,6 +14189,13 @@
     "et_seoname": "sheela-foam-ltd"
   },
   {
+    "symbol": "SGFIN",
+    "name": "SG Finserve Ltd.",
+    "companyid": "5378",
+    "et_symbol": "SGFINEQ",
+    "et_seoname": "sg-finserve-ltd"
+  },
+  {
     "symbol": "SGIL",
     "name": "Synergy Green Industries Ltd.",
     "companyid": "68903",
@@ -10533,6 +14208,41 @@
     "companyid": "15272",
     "et_symbol": "SGLEQ",
     "et_seoname": "stl-global-ltd"
+  },
+  {
+    "symbol": "SGLRES",
+    "name": "SGL Resources Ltd.",
+    "companyid": "5403",
+    "et_symbol": "SGLRESEQ",
+    "et_seoname": "sgl-resources-ltd"
+  },
+  {
+    "symbol": "SGMART",
+    "name": "SG Mart Ltd.",
+    "companyid": "4104",
+    "et_symbol": "SGMARTEQ",
+    "et_seoname": "sg-mart-ltd"
+  },
+  {
+    "symbol": "SGRL",
+    "name": "Shree Ganesh Remedies Ltd.",
+    "companyid": "66926",
+    "et_symbol": "SGRLEQ",
+    "et_seoname": "shree-ganesh-remedies-ltd"
+  },
+  {
+    "symbol": "SHADOWFAX",
+    "name": "Shadowfax Technologies Ltd.",
+    "companyid": "2079122",
+    "et_symbol": "SHADOWFAXEQ",
+    "et_seoname": "shadowfax-technologies-ltd"
+  },
+  {
+    "symbol": "SHAH",
+    "name": "Shah Metacorp Ltd.",
+    "companyid": "32682",
+    "et_symbol": "SHAHEQ",
+    "et_seoname": "shah-metacorp-ltd"
   },
   {
     "symbol": "SHAHALLOYS",
@@ -10591,6 +14301,13 @@
     "et_seoname": "shanthi-gears-ltd"
   },
   {
+    "symbol": "SHANTIGOLD",
+    "name": "Shanti Gold International Ltd.",
+    "companyid": "2252707",
+    "et_symbol": "SHANTIGOLDEQ",
+    "et_seoname": "shanti-gold-international-ltd"
+  },
+  {
     "symbol": "SHARDACROP",
     "name": "Sharda Cropchem Ltd.",
     "companyid": "57414",
@@ -10605,11 +14322,32 @@
     "et_seoname": "sharda-motor-industries-ltd"
   },
   {
+    "symbol": "SHARDUL",
+    "name": "Shardul Securities Ltd.",
+    "companyid": "8266",
+    "et_symbol": "SHARDULEQ",
+    "et_seoname": "shardul-securities-ltd"
+  },
+  {
     "symbol": "SHAREINDIA",
     "name": "Share India Securities Ltd.",
     "companyid": "66863",
     "et_symbol": "SHAREINDIAEQ",
     "et_seoname": "share-india-securities-ltd"
+  },
+  {
+    "symbol": "SHBAJRG",
+    "name": "Shri Bajrang Alliance Ltd.",
+    "companyid": "8079",
+    "et_symbol": "SHBAJRGEQ",
+    "et_seoname": "shri-bajrang-alliance-ltd"
+  },
+  {
+    "symbol": "SHEKHAWATI",
+    "name": "Shekhawati Industries Ltd.",
+    "companyid": "33124",
+    "et_symbol": "SHEKHAWATIBE",
+    "et_seoname": "shekhawati-industries-ltd"
   },
   {
     "symbol": "SHEMAROO",
@@ -10626,11 +14364,46 @@
     "et_seoname": "shentracon-chemicals-ltd"
   },
   {
+    "symbol": "SHILCTECH",
+    "name": "Shilchar Technologies Ltd.",
+    "companyid": "7137",
+    "et_symbol": "SHILCTECHEQ",
+    "et_seoname": "shilchar-technologies-ltd"
+  },
+  {
+    "symbol": "SHILGRAVQ",
+    "name": "Shilp Gravures Ltd.",
+    "companyid": "8564",
+    "et_symbol": "SHILGRAVQEQ",
+    "et_seoname": "shilp-gravures-ltd"
+  },
+  {
     "symbol": "SHILPAMED",
     "name": "Shilpa Medicare Ltd.",
     "companyid": "7974",
     "et_symbol": "SHILPAMEDEQ",
     "et_seoname": "shilpa-medicare-ltd"
+  },
+  {
+    "symbol": "SHIPROCKET",
+    "name": "Shiprocket Ltd.",
+    "companyid": "2450404",
+    "et_symbol": "SHIPROCKETEQ",
+    "et_seoname": "shiprocket-ltd"
+  },
+  {
+    "symbol": "SHIVAAGRO",
+    "name": "Shiva Global Agro Industries Ltd.",
+    "companyid": "7848",
+    "et_symbol": "SHIVAAGROEQ",
+    "et_seoname": "shiva-global-agro-industries-ltd"
+  },
+  {
+    "symbol": "SHIVACEM",
+    "name": "Shiva Cement Ltd.",
+    "companyid": "3438",
+    "et_symbol": "SHIVACEMEQ",
+    "et_seoname": "shiva-cement-ltd"
   },
   {
     "symbol": "SHIVALIK",
@@ -10661,6 +14434,13 @@
     "et_seoname": "shiva-texyarn-ltd"
   },
   {
+    "symbol": "SHIVAUM",
+    "name": "Shiv Aum Steels Ltd.",
+    "companyid": "1948240",
+    "et_symbol": "SHIVAUMEQ",
+    "et_seoname": "shiv-aum-steels-ltd"
+  },
+  {
     "symbol": "SHK",
     "name": "S H Kelkar & Company Ltd.",
     "companyid": "39503",
@@ -10673,6 +14453,13 @@
     "companyid": "2646",
     "et_symbol": "SHOPERSTOPEQ",
     "et_seoname": "shoppers-stop-ltd"
+  },
+  {
+    "symbol": "SHRADDHA",
+    "name": "Shraddha Prime Projects Ltd.",
+    "companyid": "5953",
+    "et_symbol": "SHRADDHAEQ",
+    "et_seoname": "shraddha-prime-projects-ltd"
   },
   {
     "symbol": "SHRADHA",
@@ -10694,6 +14481,13 @@
     "companyid": "13129",
     "et_symbol": "SHREECEMEQ",
     "et_seoname": "shree-cements-ltd"
+  },
+  {
+    "symbol": "SHREEJISPG",
+    "name": "Shreeji Shipping Global Ltd.",
+    "companyid": "2255006",
+    "et_symbol": "SHREEJISPGEQ",
+    "et_seoname": "shreeji-shipping-global-ltd"
   },
   {
     "symbol": "SHREEPUSHK",
@@ -10738,6 +14532,20 @@
     "et_seoname": "shri-ahimsa-naturals-ltd"
   },
   {
+    "symbol": "SHRIKRISH",
+    "name": "Shri Krishna Devcon Ltd.",
+    "companyid": "7396",
+    "et_symbol": "SHRIKRISHEQ",
+    "et_seoname": "shri-krishna-devcon-ltd"
+  },
+  {
+    "symbol": "SHRINGARMS",
+    "name": "Shringar House of Mangalsutra Ltd.",
+    "companyid": "2256229",
+    "et_symbol": "SHRINGARMSEQ",
+    "et_seoname": "shringar-house-of-mangalsutra-ltd"
+  },
+  {
     "symbol": "SHRIPISTON",
     "name": "SPR Auto Technologies Ltd",
     "companyid": "12521",
@@ -10757,6 +14565,20 @@
     "companyid": "2020537",
     "et_symbol": "SHRIRAMPPSEQ",
     "et_seoname": "shriram-properties-ltd"
+  },
+  {
+    "symbol": "SHRJAGP",
+    "name": "Shri Jagdamba Polymers Ltd.",
+    "companyid": "4551",
+    "et_symbol": "SHRJAGPEQ",
+    "et_seoname": "shri-jagdamba-polymers-ltd"
+  },
+  {
+    "symbol": "SHUKRAMED",
+    "name": "Shukra Medtech Ltd.",
+    "companyid": "4423",
+    "et_symbol": "SHUKRAMEDEQ",
+    "et_seoname": "shukra-medtech-ltd"
   },
   {
     "symbol": "SHYAMCENT",
@@ -10780,6 +14602,20 @@
     "et_seoname": "shyam-telecom-ltd"
   },
   {
+    "symbol": "SICAGEN",
+    "name": "Sicagen India Ltd.",
+    "companyid": "18348",
+    "et_symbol": "SICAGENEQ",
+    "et_seoname": "sicagen-india-ltd"
+  },
+  {
+    "symbol": "SICALLOG",
+    "name": "Sical Logistics Ltd.",
+    "companyid": "12569",
+    "et_symbol": "SICALLOGEQ",
+    "et_seoname": "sical-logistics-ltd"
+  },
+  {
     "symbol": "SIEMENS",
     "name": "Siemens Ltd.",
     "companyid": "13102",
@@ -10801,6 +14637,20 @@
     "et_seoname": "signet-industries-ltd"
   },
   {
+    "symbol": "SIGMA",
+    "name": "Sigma Solve Ltd.",
+    "companyid": "1993612",
+    "et_symbol": "SIGMAEQ",
+    "et_seoname": "sigma-solve-ltd"
+  },
+  {
+    "symbol": "SIGMAADV",
+    "name": "Sigma Advanced Systems Ltd.",
+    "companyid": "2542",
+    "et_symbol": "SIGMAADVEQ",
+    "et_seoname": "sigma-advanced-systems-ltd"
+  },
+  {
     "symbol": "SIGNATURE",
     "name": "Signatureglobal (India) Ltd.",
     "companyid": "2152172",
@@ -10808,18 +14658,25 @@
     "et_seoname": "signatureglobal-india-ltd"
   },
   {
+    "symbol": "SIGNPOST",
+    "name": "Signpost India Ltd.",
+    "companyid": "2080164",
+    "et_symbol": "SIGNPOSTEQ",
+    "et_seoname": "signpost-india-ltd"
+  },
+  {
+    "symbol": "SIKA",
+    "name": "Sika Interplant Systems Ltd.",
+    "companyid": "4579",
+    "et_symbol": "SIKAEQ",
+    "et_seoname": "sika-interplant-systems-ltd"
+  },
+  {
     "symbol": "SIKKO",
     "name": "Sikko Industries Ltd.",
     "companyid": "65828",
     "et_symbol": "SIKKOEQ",
     "et_seoname": "sikko-industries-ltd"
-  },
-  {
-    "symbol": "SIL",
-    "name": "Silver Touch Technologies Ltd.",
-    "companyid": "56433",
-    "et_symbol": "SILVERTUCEQ",
-    "et_seoname": "silver-touch-technologies-ltd"
   },
   {
     "symbol": "SILGO",
@@ -10864,11 +14721,25 @@
     "et_seoname": "simplex-infrastructures-ltd"
   },
   {
+    "symbol": "SINCLAIR",
+    "name": "Sinclairs Hotels Ltd.",
+    "companyid": "12556",
+    "et_symbol": "SINCLAIREQ",
+    "et_seoname": "sinclairs-hotels-ltd"
+  },
+  {
     "symbol": "SINDHUTRAD",
     "name": "Sindhu Trade Links Ltd.",
     "companyid": "5803",
     "et_symbol": "SINDHUTRADEQ",
     "et_seoname": "sindhu-trade-links-ltd"
+  },
+  {
+    "symbol": "SINGERIND",
+    "name": "Singer India Ltd.",
+    "companyid": "13553",
+    "et_symbol": "SINGERINDEQ",
+    "et_seoname": "singer-india-ltd"
   },
   {
     "symbol": "SINTERCOM",
@@ -10927,6 +14798,13 @@
     "et_seoname": "skf-india-ltd"
   },
   {
+    "symbol": "SKFINDUS",
+    "name": "SKF India (Industrial) Ltd.",
+    "companyid": "2285506",
+    "et_symbol": "SKFINDUSEQ",
+    "et_seoname": "skf-india-industrial-ltd"
+  },
+  {
     "symbol": "SKIPPER",
     "name": "Skipper Ltd.",
     "companyid": "56366",
@@ -10955,11 +14833,25 @@
     "et_seoname": "smartlink-holdings-ltd"
   },
   {
+    "symbol": "SMARTWORKS",
+    "name": "Smartworks Coworking Spaces Ltd.",
+    "companyid": "2225449",
+    "et_symbol": "SMARTWORKSEQ",
+    "et_seoname": "smartworks-coworking-spaces-ltd"
+  },
+  {
     "symbol": "SMCGLOBAL",
     "name": "SMC Global Securities Ltd.",
     "companyid": "6441",
     "et_symbol": "SMCGLOBALEQ",
     "et_seoname": "smc-global-securities-ltd"
+  },
+  {
+    "symbol": "SMLMAH",
+    "name": "SML Mahindra Ltd.",
+    "companyid": "12961",
+    "et_symbol": "SMLMAHEQ",
+    "et_seoname": "sml-mahindra-ltd"
   },
   {
     "symbol": "SMLT",
@@ -11011,6 +14903,20 @@
     "et_seoname": "solar-industries-india-ltd"
   },
   {
+    "symbol": "SOLARWORLD",
+    "name": "Solarworld Energy Solutions Ltd.",
+    "companyid": "2233451",
+    "et_symbol": "SOLARWORLDEQ",
+    "et_seoname": "solarworld-energy-solutions-ltd"
+  },
+  {
+    "symbol": "SOLEX",
+    "name": "Solex Energy Ltd.",
+    "companyid": "67416",
+    "et_symbol": "SOLEXEQ",
+    "et_seoname": "solex-energy-ltd"
+  },
+  {
     "symbol": "SOMANYCERA",
     "name": "Somany Ceramics Ltd.",
     "companyid": "13077",
@@ -11037,6 +14943,20 @@
     "companyid": "2011581",
     "et_symbol": "SONACOMSEQ",
     "et_seoname": "sona-blw-precision-forgings-ltd"
+  },
+  {
+    "symbol": "SONAL",
+    "name": "Sonal Mercantile Ltd.",
+    "companyid": "2754",
+    "et_symbol": "SONALEQ",
+    "et_seoname": "sonal-mercantile-ltd"
+  },
+  {
+    "symbol": "SONAMLTD",
+    "name": "Sonam Ltd.",
+    "companyid": "68061",
+    "et_symbol": "SONAMLTDEQ",
+    "et_seoname": "sonam-ltd"
   },
   {
     "symbol": "SONATSOFTW",
@@ -11095,6 +15015,13 @@
     "et_seoname": "spacenet-enterprises-india-ltd"
   },
   {
+    "symbol": "SPECTRUM",
+    "name": "Spectrum Electrical Industries Ltd.",
+    "companyid": "69050",
+    "et_symbol": "SPECTRUMEQ",
+    "et_seoname": "spectrum-electrical-industries-ltd"
+  },
+  {
     "symbol": "SPENCERS",
     "name": "Spencers Retail Ltd.",
     "companyid": "69232",
@@ -11144,6 +15071,13 @@
     "et_seoname": "sportking-india-ltd"
   },
   {
+    "symbol": "SRD",
+    "name": "Shankar Lal Rampal Dye-Chem Ltd.",
+    "companyid": "1844914",
+    "et_symbol": "SRDEQ",
+    "et_seoname": "shankar-lal-rampal-dye-chem-ltd"
+  },
+  {
     "symbol": "SREEL",
     "name": "Sreeleathers Ltd.",
     "companyid": "4747",
@@ -11158,6 +15092,13 @@
     "et_seoname": "srf-ltd"
   },
   {
+    "symbol": "SRGHFL",
+    "name": "SRG Housing Finance Ltd.",
+    "companyid": "35990",
+    "et_symbol": "SRGHFLEQ",
+    "et_seoname": "srg-housing-finance-ltd"
+  },
+  {
     "symbol": "SRHHYPOLTD",
     "name": "Sree Rayalaseema Hi-Strength Hypo Ltd.",
     "companyid": "20144",
@@ -11165,11 +15106,32 @@
     "et_seoname": "sree-rayalaseema-hi-strength-hypo-ltd"
   },
   {
+    "symbol": "SRIKPRIND",
+    "name": "Sri KPR Industries Ltd.",
+    "companyid": "8806",
+    "et_symbol": "SRIKPRINDBE",
+    "et_seoname": "sri-kpr-industries-ltd"
+  },
+  {
+    "symbol": "SRM",
+    "name": "SRM Contractors Ltd.",
+    "companyid": "1968758",
+    "et_symbol": "SRMEQ",
+    "et_seoname": "srm-contractors-ltd"
+  },
+  {
     "symbol": "SRPL",
     "name": "Shree Ram Proteins Ltd.",
     "companyid": "67425",
     "et_symbol": "SRPLBZ",
     "et_seoname": "shree-ram-proteins-ltd"
+  },
+  {
+    "symbol": "SRTL",
+    "name": "Shree Ram Twistex Ltd.",
+    "companyid": "2269125",
+    "et_symbol": "SRTLEQ",
+    "et_seoname": "shree-ram-twistex-ltd"
   },
   {
     "symbol": "SSDL",
@@ -11184,6 +15146,13 @@
     "companyid": "10667",
     "et_symbol": "SSWLEQ",
     "et_seoname": "steel-strips-wheels-ltd"
+  },
+  {
+    "symbol": "STALLION",
+    "name": "Stallion India Fluorochemicals Ltd.",
+    "companyid": "2206542",
+    "et_symbol": "STALLIONEQ",
+    "et_seoname": "stallion-india-fluorochemicals-ltd"
   },
   {
     "symbol": "STANLEY",
@@ -11270,6 +15239,20 @@
     "et_seoname": "sterling-tools-ltd"
   },
   {
+    "symbol": "STLNETWORK",
+    "name": "STL Networks Ltd.",
+    "companyid": "2219341",
+    "et_symbol": "STLNETWORKEQ",
+    "et_seoname": "stl-networks-ltd"
+  },
+  {
+    "symbol": "STLSTRINF",
+    "name": "Steel Strips Infrastructures Ltd.",
+    "companyid": "12984",
+    "et_symbol": "STLSTRINFBE",
+    "et_seoname": "steel-strips-infrastructures-ltd"
+  },
+  {
     "symbol": "STLTECH",
     "name": "Sterlite Technologies Ltd.",
     "companyid": "3370",
@@ -11291,11 +15274,32 @@
     "et_seoname": "stratmont-industries-ltd"
   },
   {
+    "symbol": "STUDDS",
+    "name": "Studds Accessories Ltd.",
+    "companyid": "1985674",
+    "et_symbol": "STUDDSEQ",
+    "et_seoname": "studds-accessories-ltd"
+  },
+  {
+    "symbol": "STYL",
+    "name": "Seshaasai Technologies Ltd.",
+    "companyid": "2248739",
+    "et_symbol": "STYLEQ",
+    "et_seoname": "seshaasai-technologies-ltd"
+  },
+  {
     "symbol": "STYLAMIND",
     "name": "Stylam Industries Ltd.",
     "companyid": "7914",
     "et_symbol": "STYLAMINDEQ",
     "et_seoname": "stylam-industries-ltd"
+  },
+  {
+    "symbol": "STYLEBAAZA",
+    "name": "Baazar Style Retail Ltd.",
+    "companyid": "2226495",
+    "et_symbol": "STYLEBAAZAEQ",
+    "et_seoname": "baazar-style-retail-ltd"
   },
   {
     "symbol": "STYRENIX",
@@ -11319,11 +15323,25 @@
     "et_seoname": "subros-ltd"
   },
   {
+    "symbol": "SUDARCOLOR",
+    "name": "Sudarshan Colorants India Ltd.",
+    "companyid": "13874",
+    "et_symbol": "SUDARCOLOREQ",
+    "et_seoname": "sudarshan-colorants-india-ltd"
+  },
+  {
     "symbol": "SUDARSCHEM",
     "name": "Sudarshan Chemical Industries Ltd.",
     "companyid": "12925",
     "et_symbol": "SUDARSCHEMEQ",
     "et_seoname": "sudarshan-chemical-industries-ltd"
+  },
+  {
+    "symbol": "SUDEEPPHRM",
+    "name": "Sudeep Pharma Ltd.",
+    "companyid": "60899",
+    "et_symbol": "SUDEEPPHRMEQ",
+    "et_seoname": "sudeep-pharma-ltd"
   },
   {
     "symbol": "SUKHJITS",
@@ -11338,6 +15356,13 @@
     "companyid": "2101578",
     "et_symbol": "SULAEQ",
     "et_seoname": "sula-vineyards-ltd"
+  },
+  {
+    "symbol": "SUMEDHA",
+    "name": "Sumedha Fiscal Services Ltd.",
+    "companyid": "7865",
+    "et_symbol": "SUMEDHAEQ",
+    "et_seoname": "sumedha-fiscal-services-ltd"
   },
   {
     "symbol": "SUMEETINDS",
@@ -11403,6 +15428,13 @@
     "et_seoname": "sundram-fasteners-ltd"
   },
   {
+    "symbol": "SUNDROP",
+    "name": "Sundrop Brands Ltd.",
+    "companyid": "12158",
+    "et_symbol": "SUNDROPEQ",
+    "et_seoname": "sundrop-brands-ltd"
+  },
+  {
     "symbol": "SUNFLAG",
     "name": "Sunflag Iron & Steel Company Ltd.",
     "companyid": "12964",
@@ -11415,6 +15447,20 @@
     "companyid": "9134",
     "et_symbol": "SUNPHARMAEQ",
     "et_seoname": "sun-pharmaceutical-industries-ltd"
+  },
+  {
+    "symbol": "SUNRAKSHAK",
+    "name": "SunRakshakk Industries India Ltd.",
+    "companyid": "6964",
+    "et_symbol": "SUNRAKSHAKEQ",
+    "et_seoname": "sunrakshakk-industries-india-ltd"
+  },
+  {
+    "symbol": "SUNSHIEL",
+    "name": "Sunshield Chemicals Ltd.",
+    "companyid": "7676",
+    "et_symbol": "SUNSHIELEQ",
+    "et_seoname": "sunshield-chemicals-ltd"
   },
   {
     "symbol": "SUNTECK",
@@ -11480,11 +15526,32 @@
     "et_seoname": "supriya-lifescience-ltd"
   },
   {
+    "symbol": "SUPTANERY",
+    "name": "Super Tannery Ltd.",
+    "companyid": "11251",
+    "et_symbol": "SUPTANERYEQ",
+    "et_seoname": "super-tannery-ltd"
+  },
+  {
     "symbol": "SURAJEST",
     "name": "Suraj Estate Developers Ltd.",
     "companyid": "1965190",
     "et_symbol": "SURAJESTEQ",
     "et_seoname": "suraj-estate-developers-ltd"
+  },
+  {
+    "symbol": "SURAJLTD",
+    "name": "Suraj Ltd.",
+    "companyid": "6156",
+    "et_symbol": "SURAJLTDEQ",
+    "et_seoname": "suraj-ltd"
+  },
+  {
+    "symbol": "SURAKSHA",
+    "name": "Suraksha Diagnostic Ltd.",
+    "companyid": "2221693",
+    "et_symbol": "SURAKSHAEQ",
+    "et_seoname": "suraksha-diagnostic-ltd"
   },
   {
     "symbol": "SURANASOL",
@@ -11499,6 +15566,13 @@
     "companyid": "8690",
     "et_symbol": "SURANAT&PEQ",
     "et_seoname": "surana-telecom-and-power-ltd"
+  },
+  {
+    "symbol": "SURYALA",
+    "name": "Suryalata Spinning Mills Ltd.",
+    "companyid": "12956",
+    "et_symbol": "SURYALAEQ",
+    "et_seoname": "suryalata-spinning-mills-ltd"
   },
   {
     "symbol": "SURYALAXMI",
@@ -11564,11 +15638,46 @@
     "et_seoname": "suzlon-energy-ltd"
   },
   {
+    "symbol": "SVGLOBAL",
+    "name": "SV Global Mill Ltd.",
+    "companyid": "32649",
+    "et_symbol": "SVGLOBALEQ",
+    "et_seoname": "sv-global-mill-ltd"
+  },
+  {
+    "symbol": "SVLL",
+    "name": "Shree Vasu Logistics Ltd.",
+    "companyid": "67966",
+    "et_symbol": "SVLLEQ",
+    "et_seoname": "shree-vasu-logistics-ltd"
+  },
+  {
     "symbol": "SVPGLOB",
     "name": "SVP Global Textiles Ltd.",
     "companyid": "2541",
     "et_symbol": "SVPGLOBBE",
     "et_seoname": "svp-global-textiles-ltd"
+  },
+  {
+    "symbol": "SWANCORP",
+    "name": "Swan Corp Ltd.",
+    "companyid": "11965",
+    "et_symbol": "SWANCORPEQ",
+    "et_seoname": "swan-corp-ltd"
+  },
+  {
+    "symbol": "SWANDEF",
+    "name": "Swan Defence and Heavy Industries Ltd.",
+    "companyid": "29687",
+    "et_symbol": "SWANDEFBE",
+    "et_seoname": "swan-defence-and-heavy-industries-ltd"
+  },
+  {
+    "symbol": "SWARAJ",
+    "name": "Swaraj Suiting Ltd.",
+    "companyid": "1966018",
+    "et_symbol": "SWARAJEQ",
+    "et_seoname": "swaraj-suiting-ltd"
   },
   {
     "symbol": "SWARAJENG",
@@ -11578,11 +15687,32 @@
     "et_seoname": "swaraj-engines-ltd"
   },
   {
+    "symbol": "SWARNSAR",
+    "name": "Swarnsarita Jewels India Ltd.",
+    "companyid": "10461",
+    "et_symbol": "SWARNSARBE",
+    "et_seoname": "swarnsarita-jewels-india-ltd"
+  },
+  {
     "symbol": "SWELECTES",
     "name": "Swelect Energy Systems Ltd.",
     "companyid": "5489",
     "et_symbol": "SWELECTESEQ",
     "et_seoname": "swelect-energy-systems-ltd"
+  },
+  {
+    "symbol": "SWIGGY",
+    "name": "Swiggy Ltd.",
+    "companyid": "2232501",
+    "et_symbol": "SWIGGYEQ",
+    "et_seoname": "swiggy-ltd"
+  },
+  {
+    "symbol": "SWISSMLTRY",
+    "name": "Swiss Military Consumer Goods Ltd.",
+    "companyid": "11151",
+    "et_symbol": "SWISSMLTRYEQ",
+    "et_seoname": "swiss-military-consumer-goods-ltd"
   },
   {
     "symbol": "SWSOLAR",
@@ -11620,6 +15750,20 @@
     "et_seoname": "syrma-sgs-technology-ltd"
   },
   {
+    "symbol": "SYSTMTXC",
+    "name": "Systematix Corporate Services Ltd.",
+    "companyid": "8621",
+    "et_symbol": "SYSTMTXCEQ",
+    "et_seoname": "systematix-corporate-services-ltd"
+  },
+  {
+    "symbol": "TAALTECH",
+    "name": "TAAL Tech Ltd.",
+    "companyid": "63323",
+    "et_symbol": "TAALTECHEQ",
+    "et_seoname": "taal-tech-ltd"
+  },
+  {
     "symbol": "TAINWALCHM",
     "name": "Tainwala Chemicals & Plastics (India) Ltd.",
     "companyid": "12942",
@@ -11648,11 +15792,32 @@
     "et_seoname": "talbros-automotive-components-ltd"
   },
   {
+    "symbol": "TAMBOLIIN",
+    "name": "Tamboli Industries Ltd.",
+    "companyid": "31111",
+    "et_symbol": "TAMBOLIINEQ",
+    "et_seoname": "tamboli-industries-ltd"
+  },
+  {
+    "symbol": "TANAA",
+    "name": "Taneja Aerospace & Aviation Ltd.",
+    "companyid": "8685",
+    "et_symbol": "TANAAEQ",
+    "et_seoname": "taneja-aerospace-aviation-ltd"
+  },
+  {
     "symbol": "TANLA",
     "name": "Tanla Platforms Ltd.",
     "companyid": "5351",
     "et_symbol": "TANLAEQ",
     "et_seoname": "tanla-platforms-ltd"
+  },
+  {
+    "symbol": "TARACHAND",
+    "name": "Tara Chand InfraLogistic Solutions Ltd.",
+    "companyid": "55345",
+    "et_symbol": "TARACHANDEQ",
+    "et_seoname": "tara-chand-infralogistic-solutions-ltd"
   },
   {
     "symbol": "TARAPUR",
@@ -11695,6 +15860,13 @@
     "companyid": "12912",
     "et_symbol": "TASTYBITEEQ",
     "et_seoname": "tasty-bite-eatables-ltd"
+  },
+  {
+    "symbol": "TATACAP",
+    "name": "Tata Capital Ltd.",
+    "companyid": "23856",
+    "et_symbol": "TATACAPEQ",
+    "et_seoname": "tata-capital-ltd"
   },
   {
     "symbol": "TATACHEM",
@@ -11774,6 +15946,13 @@
     "et_seoname": "tribhovandas-bhimji-zaveri-ltd"
   },
   {
+    "symbol": "TCC",
+    "name": "TCC Concept Ltd.",
+    "companyid": "4492",
+    "et_symbol": "TCCEQ",
+    "et_seoname": "tcc-concept-ltd"
+  },
+  {
     "symbol": "TCI",
     "name": "Transport Corporation of India Ltd.",
     "companyid": "12950",
@@ -11786,6 +15965,13 @@
     "companyid": "65069",
     "et_symbol": "TCIEXPEQ",
     "et_seoname": "tci-express-ltd"
+  },
+  {
+    "symbol": "TCIFINANCE",
+    "name": "TCI Finance Ltd.",
+    "companyid": "11839",
+    "et_symbol": "TCIFINANCEEQ",
+    "et_seoname": "tci-finance-ltd"
   },
   {
     "symbol": "TCPLPACK",
@@ -11809,6 +15995,13 @@
     "et_seoname": "td-power-systems-ltd"
   },
   {
+    "symbol": "TEAMGTY",
+    "name": "Team India Guaranty Ltd.",
+    "companyid": "8819",
+    "et_symbol": "TEAMGTYEQ",
+    "et_seoname": "team-india-guaranty-ltd"
+  },
+  {
     "symbol": "TEAMLEASE",
     "name": "TeamLease Services Ltd.",
     "companyid": "46318",
@@ -11830,11 +16023,32 @@
     "et_seoname": "tech-mahindra-ltd"
   },
   {
+    "symbol": "TECHNOCRAF",
+    "name": "Technocraft Ventures Ltd.",
+    "companyid": "2275535",
+    "et_symbol": "TECHNOCRAFEQ",
+    "et_seoname": "technocraft-ventures-ltd"
+  },
+  {
     "symbol": "TECHNOE",
     "name": "Techno Electric & Engineering Company Ltd.",
     "companyid": "31260",
     "et_symbol": "TECHNOEEQ",
     "et_seoname": "techno-electric-engineering-company-ltd"
+  },
+  {
+    "symbol": "TECHNVISN",
+    "name": "TechNVision Ventures Ltd.",
+    "companyid": "3873",
+    "et_symbol": "TECHNVISNEQ",
+    "et_seoname": "technvision-ventures-ltd"
+  },
+  {
+    "symbol": "TECILCHEM",
+    "name": "TECIL Chemicals & Hydro Power Ltd.",
+    "companyid": "12092",
+    "et_symbol": "TECILCHEMEQ",
+    "et_seoname": "tecil-chemicals-hydro-power-ltd"
   },
   {
     "symbol": "TEGA",
@@ -11856,6 +16070,13 @@
     "companyid": "68734",
     "et_symbol": "TEMBOEQ",
     "et_seoname": "tembo-global-industries-ltd"
+  },
+  {
+    "symbol": "TENNIND",
+    "name": "Tenneco Clean Air India Ltd.",
+    "companyid": "2080356",
+    "et_symbol": "TENNINDEQ",
+    "et_seoname": "tenneco-clean-air-india-ltd"
   },
   {
     "symbol": "TERASOFT",
@@ -11907,6 +16128,27 @@
     "et_seoname": "tgb-banquets-and-hotels-ltd"
   },
   {
+    "symbol": "TGVSL",
+    "name": "TGV SRAAC Ltd.",
+    "companyid": "12985",
+    "et_symbol": "TGVSLEQ",
+    "et_seoname": "tgv-sraac-ltd"
+  },
+  {
+    "symbol": "THACKER",
+    "name": "Thacker & Company Ltd.",
+    "companyid": "4590",
+    "et_symbol": "THACKEREQ",
+    "et_seoname": "thacker-company-ltd"
+  },
+  {
+    "symbol": "THAKDEV",
+    "name": "Thakker's Developers Ltd.",
+    "companyid": "4913",
+    "et_symbol": "THAKDEVEQ",
+    "et_seoname": "thakkers-developers-ltd"
+  },
+  {
     "symbol": "THANGAMAYL",
     "name": "Thangamayil Jewellery Ltd.",
     "companyid": "30963",
@@ -11919,6 +16161,20 @@
     "companyid": "8109",
     "et_symbol": "THEINVESTEQ",
     "et_seoname": "the-investment-trust-of-india-ltd"
+  },
+  {
+    "symbol": "THEJO",
+    "name": "Thejo Engineering Ltd.",
+    "companyid": "41440",
+    "et_symbol": "THEJOEQ",
+    "et_seoname": "thejo-engineering-ltd"
+  },
+  {
+    "symbol": "THELEELA",
+    "name": "Leela Palaces Hotels & Resorts Ltd.",
+    "companyid": "2231699",
+    "et_symbol": "THELEELAEQ",
+    "et_seoname": "leela-palaces-hotels-resorts-ltd"
   },
   {
     "symbol": "THEMISMED",
@@ -11963,6 +16219,20 @@
     "et_seoname": "tilaknagar-industries-ltd"
   },
   {
+    "symbol": "TICL",
+    "name": "Twamev Construction and Infrastructure Ltd.",
+    "companyid": "16055",
+    "et_symbol": "TICLEQ",
+    "et_seoname": "twamev-construction-and-infrastructure-ltd"
+  },
+  {
+    "symbol": "TIGERLOGS",
+    "name": "Tiger Logistics (India) Ltd.",
+    "companyid": "46723",
+    "et_symbol": "TIGERLOGSEQ",
+    "et_seoname": "tiger-logistics-india-ltd"
+  },
+  {
     "symbol": "TIIL",
     "name": "Technocraft Industries (India) Ltd.",
     "companyid": "18892",
@@ -11984,6 +16254,13 @@
     "et_seoname": "tijaria-polypipes-ltd"
   },
   {
+    "symbol": "TIKONA",
+    "name": "Tikona Communication Ltd.",
+    "companyid": "12105",
+    "et_symbol": "TIKONABE",
+    "et_seoname": "tikona-communication-ltd"
+  },
+  {
     "symbol": "TIL",
     "name": "TIL Ltd.",
     "companyid": "12951",
@@ -11998,6 +16275,13 @@
     "et_seoname": "time-technoplast-ltd"
   },
   {
+    "symbol": "TIMEX",
+    "name": "Timex Group India Ltd.",
+    "companyid": "10711",
+    "et_symbol": "TIMEXEQ",
+    "et_seoname": "timex-group-india-ltd"
+  },
+  {
     "symbol": "TIMKEN",
     "name": "Timken India Ltd.",
     "companyid": "12183",
@@ -12005,11 +16289,25 @@
     "et_seoname": "timken-india-ltd"
   },
   {
+    "symbol": "TINNARUBR",
+    "name": "Tinna Rubber and Infrastructure Ltd.",
+    "companyid": "7826",
+    "et_symbol": "TINNARUBREQ",
+    "et_seoname": "tinna-rubber-and-infrastructure-ltd"
+  },
+  {
     "symbol": "TIPSFILMS",
     "name": "Tips Films Ltd.",
     "companyid": "2043393",
     "et_symbol": "TIPSFILMSEQ",
     "et_seoname": "tips-films-ltd"
+  },
+  {
+    "symbol": "TIPSMUSIC",
+    "name": "Tips Music Ltd.",
+    "companyid": "3697",
+    "et_symbol": "TIPSMUSICEQ",
+    "et_seoname": "tips-music-ltd"
   },
   {
     "symbol": "TIRUMALCHM",
@@ -12047,6 +16345,13 @@
     "et_seoname": "tamilnad-mercantile-bank-ltd"
   },
   {
+    "symbol": "TMCV",
+    "name": "Tata Motors Ltd.",
+    "companyid": "2222383",
+    "et_symbol": "TMCVEQ",
+    "et_seoname": "tata-motors-ltd"
+  },
+  {
     "symbol": "TNPETRO",
     "name": "Tamilnadu Petroproducts Ltd.",
     "companyid": "12937",
@@ -12073,6 +16378,13 @@
     "companyid": "4903",
     "et_symbol": "TOKYOPLASTBE",
     "et_seoname": "tokyo-plast-international-ltd"
+  },
+  {
+    "symbol": "TOLINS",
+    "name": "Tolins Tyres Ltd.",
+    "companyid": "2206577",
+    "et_symbol": "TOLINSEQ",
+    "et_seoname": "tolins-tyres-ltd"
   },
   {
     "symbol": "TORNTPHARM",
@@ -12103,6 +16415,20 @@
     "et_seoname": "touchwood-entertainment-ltd"
   },
   {
+    "symbol": "TOYAMSL",
+    "name": "Toyam Sports Ltd.",
+    "companyid": "57397",
+    "et_symbol": "TOYAMSLEQ",
+    "et_seoname": "toyam-sports-ltd"
+  },
+  {
+    "symbol": "TPHQ",
+    "name": "Teamo Productions HQ Ltd.",
+    "companyid": "23599",
+    "et_symbol": "TPHQEQ",
+    "et_seoname": "teamo-productions-hq-ltd"
+  },
+  {
     "symbol": "TPLPLASTEH",
     "name": "TPL Plastech Ltd.",
     "companyid": "9097",
@@ -12115,6 +16441,41 @@
     "companyid": "2021431",
     "et_symbol": "TRACXNEQ",
     "et_seoname": "tracxn-technologies-ltd"
+  },
+  {
+    "symbol": "TRANSCOR",
+    "name": "Transcorp International Ltd.",
+    "companyid": "3513",
+    "et_symbol": "TRANSCOREQ",
+    "et_seoname": "transcorp-international-ltd"
+  },
+  {
+    "symbol": "TRANSPEK",
+    "name": "Transpek Industry Ltd.",
+    "companyid": "12894",
+    "et_symbol": "TRANSPEKEQ",
+    "et_seoname": "transpek-industry-ltd"
+  },
+  {
+    "symbol": "TRANSRAILL",
+    "name": "Transrail Lighting Ltd.",
+    "companyid": "30360",
+    "et_symbol": "TRANSRAILLEQ",
+    "et_seoname": "transrail-lighting-ltd"
+  },
+  {
+    "symbol": "TRANSWORLD",
+    "name": "Transworld Shipping Lines Ltd.",
+    "companyid": "8578",
+    "et_symbol": "TRANSWORLDBE",
+    "et_seoname": "transworld-shipping-lines-ltd"
+  },
+  {
+    "symbol": "TRAVELFOOD",
+    "name": "Travel Food Services Ltd.",
+    "companyid": "60039",
+    "et_symbol": "TRAVELFOODEQ",
+    "et_seoname": "travel-food-services-ltd"
   },
   {
     "symbol": "TREEHOUSE",
@@ -12166,6 +16527,13 @@
     "et_seoname": "trigyn-technologies-ltd"
   },
   {
+    "symbol": "TRITONV",
+    "name": "Triton Valves Ltd.",
+    "companyid": "12657",
+    "et_symbol": "TRITONVEQ",
+    "et_seoname": "triton-valves-ltd"
+  },
+  {
     "symbol": "TRITURBINE",
     "name": "Triveni Turbine Ltd.",
     "companyid": "17099",
@@ -12185,6 +16553,20 @@
     "companyid": "65545",
     "et_symbol": "TRUEQ",
     "et_seoname": "trucap-finance-ltd"
+  },
+  {
+    "symbol": "TRUALT",
+    "name": "TruAlt Bioenergy Ltd.",
+    "companyid": "2225658",
+    "et_symbol": "TRUALTEQ",
+    "et_seoname": "trualt-bioenergy-ltd"
+  },
+  {
+    "symbol": "TSFINV",
+    "name": "TSF Investments Ltd.",
+    "companyid": "5778",
+    "et_symbol": "TSFINVEQ",
+    "et_seoname": "tsf-investments-ltd"
   },
   {
     "symbol": "TTKHLTCARE",
@@ -12213,6 +16595,20 @@
     "companyid": "3545",
     "et_symbol": "TTMLEQ",
     "et_seoname": "tata-teleservices-maharashtra-ltd"
+  },
+  {
+    "symbol": "TURTLEMINT",
+    "name": "Turtlemint Fintech Solutions Ltd.",
+    "companyid": "2450230",
+    "et_symbol": "TURTLEMINTEQ",
+    "et_seoname": "turtlemint-fintech-solutions-ltd"
+  },
+  {
+    "symbol": "TUTIALKA",
+    "name": "Tuticorin Alkali Chemicals & Fertilizers Ltd.",
+    "companyid": "12899",
+    "et_symbol": "TUTIALKAEQ",
+    "et_seoname": "tuticorin-alkali-chemicals-fertilizers-ltd"
   },
   {
     "symbol": "TVSELECT",
@@ -12292,11 +16688,32 @@
     "et_seoname": "udaipur-cement-works-ltd"
   },
   {
+    "symbol": "UDAYJEW",
+    "name": "Uday Jewellery Industries Ltd.",
+    "companyid": "3325",
+    "et_symbol": "UDAYJEWBE",
+    "et_seoname": "uday-jewellery-industries-ltd"
+  },
+  {
     "symbol": "UDS",
     "name": "Updater Services Ltd.",
     "companyid": "45632",
     "et_symbol": "UDSEQ",
     "et_seoname": "updater-services-ltd"
+  },
+  {
+    "symbol": "UEL",
+    "name": "Ujaas Energy Ltd.",
+    "companyid": "34720",
+    "et_symbol": "UELEQ",
+    "et_seoname": "ujaas-energy-ltd"
+  },
+  {
+    "symbol": "UFBL",
+    "name": "United Foodbrands Ltd.",
+    "companyid": "23725",
+    "et_symbol": "UFBLBE",
+    "et_seoname": "united-foodbrands-ltd"
   },
   {
     "symbol": "UFLEX",
@@ -12355,6 +16772,13 @@
     "et_seoname": "ultratech-cement-ltd"
   },
   {
+    "symbol": "ULTRAMAR",
+    "name": "Ultramarine & Pigments Ltd.",
+    "companyid": "12880",
+    "et_symbol": "ULTRAMAREQ",
+    "et_seoname": "ultramarine-pigments-ltd"
+  },
+  {
     "symbol": "UMAEXPORTS",
     "name": "Uma Exports Ltd.",
     "companyid": "2035173",
@@ -12409,6 +16833,13 @@
     "companyid": "67607",
     "et_symbol": "UNIINFOBE",
     "et_seoname": "uniinfo-telecom-services-ltd"
+  },
+  {
+    "symbol": "UNIMECH",
+    "name": "Unimech Aerospace and Manufacturing Ltd.",
+    "companyid": "2225872",
+    "et_symbol": "UNIMECHEQ",
+    "et_seoname": "unimech-aerospace-and-manufacturing-ltd"
   },
   {
     "symbol": "UNIONBANK",
@@ -12481,6 +16912,20 @@
     "et_seoname": "upl-ltd"
   },
   {
+    "symbol": "URAVIDEF",
+    "name": "Uravi Defence and Technology Ltd.",
+    "companyid": "67690",
+    "et_symbol": "URAVIDEFEQ",
+    "et_seoname": "uravi-defence-and-technology-ltd"
+  },
+  {
+    "symbol": "URBANCO",
+    "name": "Urban Company Ltd.",
+    "companyid": "2269131",
+    "et_symbol": "URBANCOEQ",
+    "et_seoname": "urban-company-ltd"
+  },
+  {
     "symbol": "URJA",
     "name": "Urja Global Ltd.",
     "companyid": "8068",
@@ -12493,6 +16938,13 @@
     "companyid": "12833",
     "et_symbol": "USHAMARTEQ",
     "et_seoname": "usha-martin-ltd"
+  },
+  {
+    "symbol": "USK",
+    "name": "Udayshivakumar Infra Ltd.",
+    "companyid": "2108524",
+    "et_symbol": "USKEQ",
+    "et_seoname": "udayshivakumar-infra-ltd"
   },
   {
     "symbol": "UTIAMC",
@@ -12509,11 +16961,25 @@
     "et_seoname": "utkarsh-small-finance-bank-ltd"
   },
   {
+    "symbol": "UTLSOLAR",
+    "name": "Fujiyama Power Systems Ltd.",
+    "companyid": "2078534",
+    "et_symbol": "UTLSOLAREQ",
+    "et_seoname": "fujiyama-power-systems-ltd"
+  },
+  {
     "symbol": "UTTAMSUGAR",
     "name": "Uttam Sugar Mills Ltd.",
     "companyid": "15290",
     "et_symbol": "UTTAMSUGAREQ",
     "et_seoname": "uttam-sugar-mills-ltd"
+  },
+  {
+    "symbol": "UYFINCORP",
+    "name": "U Y Fincorp Ltd.",
+    "companyid": "7669",
+    "et_symbol": "UYFINCORPBE",
+    "et_seoname": "u-y-fincorp-ltd"
   },
   {
     "symbol": "V2RETAIL",
@@ -12528,6 +16994,13 @@
     "companyid": "12858",
     "et_symbol": "VADILALINDEQ",
     "et_seoname": "vadilal-industries-ltd"
+  },
+  {
+    "symbol": "VADILENT",
+    "name": "Vadilal Enterprises Ltd.",
+    "companyid": "12846",
+    "et_symbol": "VADILENTEQ",
+    "et_seoname": "vadilal-enterprises-ltd"
   },
   {
     "symbol": "VAIBHAVGBL",
@@ -12563,6 +17036,13 @@
     "companyid": "65108",
     "et_symbol": "VALIANTORGBE",
     "et_seoname": "valiant-organics-ltd"
+  },
+  {
+    "symbol": "VAML",
+    "name": "Vedanta Aluminium Metal Ltd.",
+    "companyid": "2222467",
+    "et_symbol": "VAMLEQ",
+    "et_seoname": "vedanta-aluminium-metal-ltd"
   },
   {
     "symbol": "VARDHACRLC",
@@ -12614,6 +17094,13 @@
     "et_seoname": "vaxtex-cotfab-ltd"
   },
   {
+    "symbol": "VEDAVAAG",
+    "name": "Vedavaag Systems Ltd.",
+    "companyid": "3686",
+    "et_symbol": "VEDAVAAGEQ",
+    "et_seoname": "vedavaag-systems-ltd"
+  },
+  {
     "symbol": "VEDL",
     "name": "Vedanta Ltd.",
     "companyid": "13111",
@@ -12621,11 +17108,39 @@
     "et_seoname": "vedanta-ltd"
   },
   {
+    "symbol": "VEDPOWER",
+    "name": "Vedanta Power Ltd.",
+    "companyid": "31506",
+    "et_symbol": "VEDPOWEREQ",
+    "et_seoname": "vedanta-power-ltd"
+  },
+  {
+    "symbol": "VEEDOL",
+    "name": "Veedol Corporation Ltd.",
+    "companyid": "12263",
+    "et_symbol": "VEEDOLEQ",
+    "et_seoname": "veedol-corporation-ltd"
+  },
+  {
+    "symbol": "VELJAN",
+    "name": "Veljan Denison Ltd.",
+    "companyid": "11765",
+    "et_symbol": "VELJANEQ",
+    "et_seoname": "veljan-denison-ltd"
+  },
+  {
     "symbol": "VENKEYS",
     "name": "Venky's (India) Ltd.",
     "companyid": "12827",
     "et_symbol": "VENKEYSEQ",
     "et_seoname": "venkys-india-ltd"
+  },
+  {
+    "symbol": "VENTIVE",
+    "name": "Ventive Hospitality Ltd.",
+    "companyid": "2230505",
+    "et_symbol": "VENTIVEEQ",
+    "et_seoname": "ventive-hospitality-ltd"
   },
   {
     "symbol": "VENUSPIPES",
@@ -12663,6 +17178,20 @@
     "et_seoname": "veto-switchgears-cables-ltd"
   },
   {
+    "symbol": "VGCL",
+    "name": "Vibrant Global Capital Ltd.",
+    "companyid": "51946",
+    "et_symbol": "VGCLEQ",
+    "et_seoname": "vibrant-global-capital-ltd"
+  },
+  {
+    "symbol": "VGL",
+    "name": "Varvee Global Ltd.",
+    "companyid": "5136",
+    "et_symbol": "VGLEQ",
+    "et_seoname": "varvee-global-ltd"
+  },
+  {
     "symbol": "VGUARD",
     "name": "V-Guard Industries Ltd.",
     "companyid": "4264",
@@ -12677,11 +17206,25 @@
     "et_seoname": "vardhman-holdings-ltd"
   },
   {
+    "symbol": "VHLTD",
+    "name": "Viceroy Hotels Ltd.",
+    "companyid": "11315",
+    "et_symbol": "VHLTDBE",
+    "et_seoname": "viceroy-hotels-ltd"
+  },
+  {
     "symbol": "VIDHIING",
     "name": "Vidhi Specialty Food Ingredients Ltd.",
     "companyid": "6056",
     "et_symbol": "VIDHIINGEQ",
     "et_seoname": "vidhi-specialty-food-ingredients-ltd"
+  },
+  {
+    "symbol": "VIDYAWIRES",
+    "name": "Vidya Wires Ltd.",
+    "companyid": "2252708",
+    "et_symbol": "VIDYAWIRESEQ",
+    "et_seoname": "vidya-wires-ltd"
   },
   {
     "symbol": "VIJAYA",
@@ -12696,6 +17239,13 @@
     "companyid": "6074",
     "et_symbol": "VIJIFINBE",
     "et_seoname": "viji-finance-ltd"
+  },
+  {
+    "symbol": "VIJSOLX",
+    "name": "Vijay Solvex Ltd.",
+    "companyid": "7377",
+    "et_symbol": "VIJSOLXEQ",
+    "et_seoname": "vijay-solvex-ltd"
   },
   {
     "symbol": "VIKASECO",
@@ -12719,6 +17269,20 @@
     "et_seoname": "vikas-wsp-ltd"
   },
   {
+    "symbol": "VIKRAMSOLR",
+    "name": "Vikram Solar Ltd.",
+    "companyid": "2233450",
+    "et_symbol": "VIKRAMSOLREQ",
+    "et_seoname": "vikram-solar-ltd"
+  },
+  {
+    "symbol": "VIKRAN",
+    "name": "Vikran Engineering Ltd.",
+    "companyid": "2233441",
+    "et_symbol": "VIKRANEQ",
+    "et_seoname": "vikran-engineering-ltd"
+  },
+  {
     "symbol": "VIMTALABS",
     "name": "Vimta Labs Ltd.",
     "companyid": "10686",
@@ -12731,6 +17295,13 @@
     "companyid": "6833",
     "et_symbol": "VINATIORGAEQ",
     "et_seoname": "vinati-organics-ltd"
+  },
+  {
+    "symbol": "VINCOFE",
+    "name": "Vintage Coffee And Beverages Ltd.",
+    "companyid": "58998",
+    "et_symbol": "VINCOFEEQ",
+    "et_seoname": "vintage-coffee-and-beverages-ltd"
   },
   {
     "symbol": "VINDHYATEL",
@@ -12782,6 +17353,27 @@
     "et_seoname": "vipul-ltd"
   },
   {
+    "symbol": "VIRINCHI",
+    "name": "Virinchi Ltd.",
+    "companyid": "3520",
+    "et_symbol": "VIRINCHIEQ",
+    "et_seoname": "virinchi-ltd"
+  },
+  {
+    "symbol": "VIRTUALG",
+    "name": "Virtual Global Education Ltd.",
+    "companyid": "6084",
+    "et_symbol": "VIRTUALGEQ",
+    "et_seoname": "virtual-global-education-ltd"
+  },
+  {
+    "symbol": "VISACHROME",
+    "name": "VISA Chrome Ltd.",
+    "companyid": "860",
+    "et_symbol": "VISACHROMEEQ",
+    "et_seoname": "visa-chrome-ltd"
+  },
+  {
     "symbol": "VISAKAIND",
     "name": "Visaka Industries Ltd.",
     "companyid": "12855",
@@ -12810,11 +17402,53 @@
     "et_seoname": "vishwaraj-sugar-industries-ltd"
   },
   {
+    "symbol": "VISL",
+    "name": "Vedanta Iron and Steel Ltd.",
+    "companyid": "2222502",
+    "et_symbol": "VISLEQ",
+    "et_seoname": "vedanta-iron-and-steel-ltd"
+  },
+  {
+    "symbol": "VITAL",
+    "name": "Vital Chemtech Ltd.",
+    "companyid": "2099021",
+    "et_symbol": "VITALEQ",
+    "et_seoname": "vital-chemtech-ltd"
+  },
+  {
+    "symbol": "VIVIANA",
+    "name": "Viviana Power Tech Ltd.",
+    "companyid": "2094811",
+    "et_symbol": "VIVIANAEQ",
+    "et_seoname": "viviana-power-tech-ltd"
+  },
+  {
     "symbol": "VIVIDHA",
     "name": "Visagar Polytex Ltd.",
     "companyid": "4025",
     "et_symbol": "VIVIDHAEQ",
     "et_seoname": "visagar-polytex-ltd"
+  },
+  {
+    "symbol": "VIVOBIOT",
+    "name": "Vivo Bio Tech Ltd.",
+    "companyid": "8813",
+    "et_symbol": "VIVOBIOTEQ",
+    "et_seoname": "vivo-bio-tech-ltd"
+  },
+  {
+    "symbol": "VIYASH",
+    "name": "Viyash Scientific Ltd.",
+    "companyid": "3782",
+    "et_symbol": "VIYASHEQ",
+    "et_seoname": "viyash-scientific-ltd"
+  },
+  {
+    "symbol": "VLEGOV",
+    "name": "VL e-Governance & IT Solutions Ltd.",
+    "companyid": "65114",
+    "et_symbol": "VLEGOVEQ",
+    "et_seoname": "vl-e-governance-it-solutions-ltd"
   },
   {
     "symbol": "VLSFINANCE",
@@ -12829,6 +17463,41 @@
     "companyid": "44030",
     "et_symbol": "VMARTEQ",
     "et_seoname": "v-mart-retail-ltd"
+  },
+  {
+    "symbol": "VMM",
+    "name": "Vishal Mega Mart Ltd.",
+    "companyid": "2078188",
+    "et_symbol": "VMMEQ",
+    "et_seoname": "vishal-mega-mart-ltd"
+  },
+  {
+    "symbol": "VMSTMT",
+    "name": "VMS TMT Ltd.",
+    "companyid": "63321",
+    "et_symbol": "VMSTMTEQ",
+    "et_seoname": "vms-tmt-ltd"
+  },
+  {
+    "symbol": "VOEPL",
+    "name": "Virtuoso Optoelectronics Ltd.",
+    "companyid": "2094756",
+    "et_symbol": "VOEPLEQ",
+    "et_seoname": "virtuoso-optoelectronics-ltd"
+  },
+  {
+    "symbol": "VOGL",
+    "name": "Vedanta Oil and Gas Ltd.",
+    "companyid": "15998",
+    "et_symbol": "VOGLEQ",
+    "et_seoname": "vedanta-oil-and-gas-ltd"
+  },
+  {
+    "symbol": "VOITHPAPR",
+    "name": "Voith Paper Fabrics India Ltd.",
+    "companyid": "13264",
+    "et_symbol": "VOITHPAPREQ",
+    "et_seoname": "voith-paper-fabrics-india-ltd"
   },
   {
     "symbol": "VOLTAMP",
@@ -12880,6 +17549,13 @@
     "et_seoname": "vst-industries-ltd"
   },
   {
+    "symbol": "VSTL",
+    "name": "Vibhor Steel Tubes Ltd.",
+    "companyid": "43294",
+    "et_symbol": "VSTLEQ",
+    "et_seoname": "vibhor-steel-tubes-ltd"
+  },
+  {
     "symbol": "VSTTILLERS",
     "name": "VST Tillers Tractors Ltd.",
     "companyid": "11477",
@@ -12894,11 +17570,46 @@
     "et_seoname": "vardhman-textiles-ltd"
   },
   {
+    "symbol": "VTMLTD",
+    "name": "VTM Ltd.",
+    "companyid": "15245",
+    "et_symbol": "VTMLTDBE",
+    "et_seoname": "vtm-ltd"
+  },
+  {
+    "symbol": "WAAREEENER",
+    "name": "Waaree Energies Ltd.",
+    "companyid": "48828",
+    "et_symbol": "WAAREEENEREQ",
+    "et_seoname": "waaree-energies-ltd"
+  },
+  {
+    "symbol": "WAAREEINDO",
+    "name": "Indosolar Ltd.",
+    "companyid": "32201",
+    "et_symbol": "WAAREEINDOEQ",
+    "et_seoname": "indosolar-ltd"
+  },
+  {
+    "symbol": "WAAREERTL",
+    "name": "Waaree Renewable Technologies Ltd.",
+    "companyid": "40918",
+    "et_symbol": "WAAREERTLEQ",
+    "et_seoname": "waaree-renewable-technologies-ltd"
+  },
+  {
     "symbol": "WABAG",
     "name": "Va Tech Wabag Ltd.",
     "companyid": "20188",
     "et_symbol": "WABAGEQ",
     "et_seoname": "va-tech-wabag-ltd"
+  },
+  {
+    "symbol": "WAKEFIT",
+    "name": "Wakefit Innovations Ltd.",
+    "companyid": "2078361",
+    "et_symbol": "WAKEFITEQ",
+    "et_seoname": "wakefit-innovations-ltd"
   },
   {
     "symbol": "WALCHANNAG",
@@ -12915,11 +17626,25 @@
     "et_seoname": "wanbury-ltd"
   },
   {
+    "symbol": "WARDINMOBI",
+    "name": "Wardwizard Innovations & Mobility Ltd.",
+    "companyid": "59127",
+    "et_symbol": "WARDINMOBIBZ",
+    "et_seoname": "wardwizard-innovations-mobility-ltd"
+  },
+  {
     "symbol": "WATERBASE",
     "name": "Waterbase Ltd.",
     "companyid": "11254",
     "et_symbol": "WATERBASEEQ",
     "et_seoname": "waterbase-ltd"
+  },
+  {
+    "symbol": "WCIL",
+    "name": "Western Carriers (India) Ltd.",
+    "companyid": "1964661",
+    "et_symbol": "WCILEQ",
+    "et_seoname": "western-carriers-india-ltd"
   },
   {
     "symbol": "WEALTH",
@@ -12971,6 +17696,13 @@
     "et_seoname": "welspun-investments-commercials-ltd"
   },
   {
+    "symbol": "WELSPLSOL",
+    "name": "Welspun Specialty Solutions Ltd.",
+    "companyid": "10403",
+    "et_symbol": "WELSPLSOLEQ",
+    "et_seoname": "welspun-specialty-solutions-ltd"
+  },
+  {
     "symbol": "WELSPUNLIV",
     "name": "Welspun Living Ltd.",
     "companyid": "12096",
@@ -12997,6 +17729,13 @@
     "companyid": "66512",
     "et_symbol": "WEWINBE",
     "et_seoname": "we-win-ltd"
+  },
+  {
+    "symbol": "WEWORK",
+    "name": "WeWork India Management Ltd.",
+    "companyid": "1944622",
+    "et_symbol": "WEWORKEQ",
+    "et_seoname": "wework-india-management-ltd"
   },
   {
     "symbol": "WHEELS",
@@ -13083,6 +17822,20 @@
     "et_seoname": "worth-peripherals-ltd"
   },
   {
+    "symbol": "WORTHPERI",
+    "name": "Worth Peripherals Ltd.",
+    "companyid": "42652",
+    "et_symbol": "WORTHPERIEQ",
+    "et_seoname": "worth-peripherals-ltd"
+  },
+  {
+    "symbol": "WPIL",
+    "name": "WPIL Ltd.",
+    "companyid": "12810",
+    "et_symbol": "WPILEQ",
+    "et_seoname": "wpil-ltd"
+  },
+  {
     "symbol": "WSI",
     "name": "W S Industries (India) Ltd.",
     "companyid": "12806",
@@ -13118,11 +17871,32 @@
     "et_seoname": "xpro-india-ltd"
   },
   {
+    "symbol": "XTGLOBAL",
+    "name": "Xtglobal Infotech Ltd.",
+    "companyid": "7119",
+    "et_symbol": "XTGLOBALEQ",
+    "et_seoname": "xtglobal-infotech-ltd"
+  },
+  {
+    "symbol": "XTRANET",
+    "name": "Xtranet Technologies Ltd.",
+    "companyid": "2029246",
+    "et_symbol": "XTRANETEQ",
+    "et_seoname": "xtranet-technologies-ltd"
+  },
+  {
     "symbol": "YASHO",
     "name": "Yasho Industries Ltd.",
     "companyid": "54348",
     "et_symbol": "YASHOEQ",
     "et_seoname": "yasho-industries-ltd"
+  },
+  {
+    "symbol": "YATHARTH",
+    "name": "Yatharth Hospital & Trauma Care Services Ltd.",
+    "companyid": "54087",
+    "et_symbol": "YATHARTHEQ",
+    "et_seoname": "yatharth-hospital-trauma-care-services-ltd"
   },
   {
     "symbol": "YATRA",
@@ -13137,6 +17911,13 @@
     "companyid": "16552",
     "et_symbol": "YESBANKEQ",
     "et_seoname": "yes-bank-ltd"
+  },
+  {
+    "symbol": "YOGI",
+    "name": "Yogi Ltd.",
+    "companyid": "8258",
+    "et_symbol": "YOGIEQ",
+    "et_seoname": "yogi-ltd"
   },
   {
     "symbol": "YUKEN",
@@ -13209,6 +17990,13 @@
     "et_seoname": "zf-commercial-vehicle-control-systems-india-ltd"
   },
   {
+    "symbol": "ZFSTEERING",
+    "name": "ZF Steering Gear (India) Ltd.",
+    "companyid": "12790",
+    "et_symbol": "ZFSTEERINGEQ",
+    "et_seoname": "zf-steering-gear-india-ltd"
+  },
+  {
     "symbol": "ZHEMHOLD",
     "name": "Hem Holdings & Trading Ltd.",
     "companyid": "4009",
@@ -13242,6 +18030,13 @@
     "companyid": "65889",
     "et_symbol": "ZOTAEQ",
     "et_seoname": "zota-healthcare-ltd"
+  },
+  {
+    "symbol": "ZSARACOM",
+    "name": "Saraswati Commercial (India) Ltd.",
+    "companyid": "4314",
+    "et_symbol": "ZSARACOMEQ",
+    "et_seoname": "saraswati-commercial-india-ltd"
   },
   {
     "symbol": "ZUARI",

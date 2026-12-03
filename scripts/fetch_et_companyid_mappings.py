@@ -7,6 +7,7 @@ Returns companies[].assetId, which is the same `companyid` already used by
 et_stats_client.py / stocklist.json.
 """
 import os
+import re
 import json
 import time
 import sys
@@ -26,22 +27,6 @@ HEADERS = {
 EQUITY_SUFFIXES = ["EQ", "BE", "BZ", "BL", "BT", "SM", "IL"]
 
 
-def load_stocklist_symbols():
-    """Load stock symbols from local stocklist.json"""
-    symbols = set()
-    if os.path.exists(STOCKLIST_FILE):
-        with open(STOCKLIST_FILE, "r", encoding="utf-8") as f:
-            data = json.load(f)
-            for entry in data:
-                sym = entry.get("symbol")
-                if sym:
-                    symbols.add(sym.strip().upper())
-        print(f"Loaded {len(symbols)} symbols from local stocklist.json")
-    else:
-        print("Error: stocklist.json not found")
-    return symbols
-
-
 def get_existing_mappings():
     """Load already fetched mappings to support resume functionality"""
     mappings = {}
@@ -59,8 +44,39 @@ def get_existing_mappings():
     return mappings
 
 
-def fetch_et_data(symbol, session, max_retries=3):
-    """Query etsearch fuzzy-search for a single symbol and extract assetId (companyid)."""
+ET_PAGE_URL = "https://json.bselivefeeds.indiatimes.com/ET_Community/companypagedata"
+
+
+def page_isin(companyid, session):
+    """ISIN from ET's own company page for this companyid, or None."""
+    try:
+        r = session.get(ET_PAGE_URL, headers=HEADERS, params={"companyid": companyid}, timeout=10)
+        m = re.search(r'"isinCode"\s*:\s*"([A-Z0-9]{12})"', r.text) if r.status_code == 200 else None
+        return m.group(1) if m else None
+    except requests.RequestException:
+        return None
+
+
+def pick_verified_companyid(symbol, isin, companies, isin_of):
+    """First search candidate whose ET company page carries our ISIN (AF-20261203-16).
+    Candidates in order: exact NSE series (symbol + EQ/BE/...), ticker prefix, the rest.
+    A name or prefix match alone is never accepted."""
+    if not isin:
+        return None
+    sym = lambda c: str(c.get("symbol", "")).upper()
+    exact = [c for s in EQUITY_SUFFIXES for c in companies if sym(c) == symbol + s]
+    prefix = [c for c in companies if sym(c).startswith(symbol) and c not in exact]
+    rest = [c for c in companies if c not in exact and c not in prefix]
+    for c in exact + prefix + rest:
+        cid = str(c.get("assetId") or "")
+        if cid and isin_of(cid) == isin:
+            return cid
+    return None
+
+
+def fetch_et_data(symbol, session, isin="", max_retries=3):
+    """Query etsearch fuzzy-search for a single symbol; accept an assetId (companyid) only
+    when ET's company page for it carries the symbol's ISIN."""
     for attempt in range(max_retries + 1):
         try:
             response = session.get(
@@ -87,23 +103,8 @@ def fetch_et_data(symbol, session, max_retries=3):
         if not companies:
             return {"status": "not_found"}
 
-        # Prefer exact NSE-series match (symbol + EQ/BE/...), then any startswith match
-        match = None
-        for suffix in EQUITY_SUFFIXES:
-            for c in companies:
-                if str(c.get("symbol", "")).upper() == symbol + suffix:
-                    match = c
-                    break
-            if match:
-                break
-        if not match:
-            for c in companies:
-                if str(c.get("symbol", "")).upper().startswith(symbol):
-                    match = c
-                    break
-        if not match and len(companies) == 1:
-            match = companies[0]
-
+        cid = pick_verified_companyid(symbol, isin, companies, lambda c: page_isin(c, session))
+        match = next((c for c in companies if str(c.get("assetId")) == cid), None)
         if match:
             return {
                 "status": "success",
@@ -131,16 +132,42 @@ def save_mappings(mappings):
         print(f"Error saving mappings: {e}")
 
 
+def load_stocklist_rows():
+    with open(STOCKLIST_FILE, encoding="utf-8-sig") as f:
+        return json.load(f)
+
+
+def audit_existing(out_csv):
+    """Read-only: compare every stored companyid's ET page ISIN with stocklist's ISIN."""
+    import csv
+    rows = [r for r in load_stocklist_rows() if str(r.get("companyid") or "").strip()]
+    session = requests.Session()
+    with ThreadPoolExecutor(max_workers=5) as ex:
+        got = list(ex.map(lambda r: (r, page_isin(str(r["companyid"]), session)), rows))
+    with open(out_csv, "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["symbol", "companyid", "our_isin", "et_page_isin", "verdict"])
+        for r, pi in got:
+            v = "ok" if pi == r.get("isin") else ("no_page" if pi is None else "MISMATCH")
+            w.writerow([r["symbol"], r["companyid"], r.get("isin"), pi, v])
+    from collections import Counter
+    print(Counter("ok" if pi == r.get("isin") else ("no_page" if pi is None else "MISMATCH") for r, pi in got))
+
+
 def main():
-    all_symbols = sorted(load_stocklist_symbols())
-    if not all_symbols:
-        print("Error: No symbols found. Please verify stocklist.json exists.")
-        sys.exit(1)
+    if "--audit" in sys.argv:
+        audit_existing(sys.argv[sys.argv.index("--audit") + 1])
+        return
+    # AF-20261203-16: resolve only rows with no companyid, and ignore earlier unverified
+    # mappings for them (the old matcher accepted prefix/lone-result guesses).
+    isin_by_sym = {r["symbol"].strip().upper(): (r.get("isin") or "").strip()
+                   for r in load_stocklist_rows()
+                   if r.get("symbol") and not str(r.get("companyid") or "").strip()}
+    all_symbols = sorted(isin_by_sym)
+    print(f"Symbols with no companyid: {len(all_symbols)}")
 
-    print(f"Total unique symbols to fetch: {len(all_symbols)}")
-
-    mappings = get_existing_mappings()
-    symbols_to_fetch = [s for s in all_symbols if s not in mappings]
+    mappings = {k: v for k, v in get_existing_mappings().items() if k not in isin_by_sym}
+    symbols_to_fetch = all_symbols
     print(f"Symbols remaining to fetch: {len(symbols_to_fetch)}")
 
     if not symbols_to_fetch:
@@ -159,7 +186,7 @@ def main():
 
     def worker_task(sym):
         time.sleep(0.2)
-        return sym, fetch_et_data(sym, session)
+        return sym, fetch_et_data(sym, session, isin=isin_by_sym[sym])
 
     try:
         with ThreadPoolExecutor(max_workers=max_workers) as executor:

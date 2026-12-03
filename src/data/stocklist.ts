@@ -12,8 +12,7 @@ export interface StockMapping {
   scripcode?: number;
 }
 
-const stockData: StockMapping[] = 
-[
+const stockData: StockMapping[] = [
   {
     "name": "AU Small Finance Bank",
     "mcsymbol": "ASF03",
@@ -323,7 +322,8 @@ const stockData: StockMapping[] =
     "stockid": "925707",
     "companyid": "18352",
     "fincode": 132777,
-    "scripcode": 532777
+    "scripcode": 532777,
+    "tickertape_sid": "INED"
   },
   {
     "name": "Hero Motocorp",
@@ -894,7 +894,8 @@ const stockData: StockMapping[] =
     "stockid": "959222",
     "companyid": "11260",
     "fincode": 100034,
-    "scripcode": 500034
+    "scripcode": 500034,
+    "tickertape_sid": "BJFN"
   },
   {
     "name": "Jubilant Foodworks",
@@ -982,7 +983,8 @@ const stockData: StockMapping[] =
     "stockid": "734514",
     "companyid": "13841",
     "fincode": 100124,
-    "scripcode": 500124
+    "scripcode": 500124,
+    "tickertape_sid": "REDY"
   },
   {
     "name": "JSW Energy",
@@ -1566,7 +1568,8 @@ const stockData: StockMapping[] =
     "stockid": "397643",
     "companyid": "13106",
     "fincode": 111218,
-    "scripcode": 511218
+    "scripcode": 511218,
+    "tickertape_sid": "SRTR"
   },
   {
     "name": "UPL",
@@ -1682,7 +1685,8 @@ const stockData: StockMapping[] =
     "stockid": "962209",
     "companyid": "23479",
     "fincode": 209867,
-    "scripcode": 533096
+    "scripcode": 533096,
+    "tickertape_sid": "ADAN"
   },
   {
     "name": "Power Finance Corporation",
@@ -1863,7 +1867,8 @@ const stockData: StockMapping[] =
     "stockid": "",
     "companyid": "858",
     "fincode": 132541,
-    "scripcode": 532541
+    "scripcode": 532541,
+    "tickertape_sid": "COFO"
   },
   {
     "name": "State Bank of India",
@@ -1901,7 +1906,8 @@ const stockData: StockMapping[] =
     "stockid": "621403",
     "companyid": "12161",
     "fincode": 100247,
-    "scripcode": 500247
+    "scripcode": 500247,
+    "tickertape_sid": "KTKM"
   },
   {
     "name": "IDBI Bank",
@@ -2745,7 +2751,8 @@ const stockData: StockMapping[] =
     "stockid": "765677",
     "companyid": "16571",
     "fincode": 208766,
-    "scripcode": 534091
+    "scripcode": 534091,
+    "tickertape_sid": "MCEI"
   },
   {
     "name": "Housing Development and Infrastructure Limited",
@@ -2913,7 +2920,8 @@ const stockData: StockMapping[] =
     "stockid": "239052",
     "companyid": "12669",
     "fincode": 113023,
-    "scripcode": 513023
+    "scripcode": 513023,
+    "tickertape_sid": "NABV"
   },
   {
     "name": "PTC India",
@@ -3130,7 +3138,8 @@ const stockData: StockMapping[] =
     "stockid": "",
     "companyid": "12526",
     "fincode": 126173,
-    "scripcode": 526173
+    "scripcode": 526173,
+    "tickertape_sid": "ANDR"
   },
   {
     "name": "Elgi Equipments",
@@ -3181,7 +3190,8 @@ const stockData: StockMapping[] =
     "stockid": "",
     "companyid": "13465",
     "fincode": 123323,
-    "scripcode": 523323
+    "scripcode": 523323,
+    "tickertape_sid": "KOV"
   },
   {
     "name": "BASF India",
@@ -3258,7 +3268,8 @@ const stockData: StockMapping[] =
     "stockid": "",
     "companyid": "13653",
     "fincode": 100672,
-    "scripcode": 500672
+    "scripcode": 500672,
+    "tickertape_sid": "NOVAR"
   },
   {
     "name": "Grauer & Weil India Limited",
@@ -3270,7 +3281,8 @@ const stockData: StockMapping[] =
     "stockid": "",
     "companyid": "12698",
     "fincode": 105710,
-    "scripcode": 505710
+    "scripcode": 505710,
+    "tickertape_sid": "GRAU"
   },
   {
     "name": "Jubilant Pharmova",
@@ -3295,7 +3307,8 @@ const stockData: StockMapping[] =
     "stockid": "",
     "companyid": "13718",
     "fincode": 100168,
-    "scripcode": 500168
+    "scripcode": 500168,
+    "tickertape_sid": "GOODY"
   },
   {
     "name": "Lancer Container Lines Limited",
@@ -3307,7 +3320,8 @@ const stockData: StockMapping[] =
     "stockid": "",
     "companyid": "64127",
     "fincode": 254912,
-    "scripcode": 539841
+    "scripcode": 539841,
+    "tickertape_sid": "LAN"
   },
   {
     "name": "Kesoram Industries",
@@ -3436,7 +3450,8 @@ const stockData: StockMapping[] =
     "stockid": "212597",
     "companyid": "13630",
     "fincode": 109631,
-    "scripcode": 509631
+    "scripcode": 509631,
+    "tickertape_sid": "HEGL"
   },
   {
     "name": "FDC",
@@ -3565,7 +3580,8 @@ const stockData: StockMapping[] =
     "stockid": "",
     "companyid": "1987783",
     "fincode": 297503,
-    "scripcode": 543218
+    "scripcode": 543218,
+    "tickertape_sid": "SBG"
   },
   {
     "name": "Pricol",
@@ -3603,7 +3619,8 @@ const stockData: StockMapping[] =
     "stockid": "371122",
     "companyid": "13540",
     "fincode": 101301,
-    "scripcode": 501301
+    "scripcode": 501301,
+    "tickertape_sid": "TINV"
   },
   {
     "name": "Mastek",
@@ -4226,7 +4243,8 @@ const stockData: StockMapping[] =
     "stockid": "608125",
     "companyid": "11975",
     "fincode": 100048,
-    "scripcode": 500048
+    "scripcode": 500048,
+    "tickertape_sid": "BEML"
   },
   {
     "name": "Balrampur Chini Mills",
@@ -4641,7 +4659,8 @@ const stockData: StockMapping[] =
     "stockid": "1003425",
     "companyid": "31183",
     "fincode": 209902,
-    "scripcode": 543235
+    "scripcode": 543235,
+    "tickertape_sid": "ANGE"
   },
   {
     "name": "Amara Raja Energy & Mobility",
@@ -4926,7 +4945,8 @@ const stockData: StockMapping[] =
     "stockid": "472877",
     "companyid": "13149",
     "fincode": 100378,
-    "scripcode": 500378
+    "scripcode": 500378,
+    "tickertape_sid": "JIND"
   },
   {
     "name": "Indiamart Intermesh",
@@ -5029,7 +5049,8 @@ const stockData: StockMapping[] =
     "stockid": "761113",
     "companyid": "18027",
     "fincode": 132734,
-    "scripcode": 532734
+    "scripcode": 532734,
+    "tickertape_sid": "GDPI"
   },
   {
     "name": "Mazagon Dock Shipbuilders",
@@ -5041,7 +5062,8 @@ const stockData: StockMapping[] =
     "stockid": "1003428",
     "companyid": "4689",
     "fincode": 219700,
-    "scripcode": 543237
+    "scripcode": 543237,
+    "tickertape_sid": "MAZ"
   },
   {
     "name": "Jubilant Ingrevia",
@@ -5079,7 +5101,8 @@ const stockData: StockMapping[] =
     "stockid": "446711",
     "companyid": "17929",
     "fincode": 190064,
-    "scripcode": 532976
+    "scripcode": 532976,
+    "tickertape_sid": "JAIB"
   },
   {
     "name": "Aptus Value Housing Finance India",
@@ -5182,7 +5205,8 @@ const stockData: StockMapping[] =
     "stockid": "604782",
     "companyid": "10677",
     "fincode": 120113,
-    "scripcode": 520113
+    "scripcode": 520113,
+    "tickertape_sid": "VESU"
   },
   {
     "name": "Jio Financial Services",
@@ -5571,7 +5595,8 @@ const stockData: StockMapping[] =
     "stockid": "610517",
     "companyid": "14081",
     "fincode": 132605,
-    "scripcode": 532605
+    "scripcode": 532605,
+    "tickertape_sid": "JBMA"
   },
   {
     "name": "Anand Rathi Wealth",
@@ -6116,7 +6141,8 @@ const stockData: StockMapping[] =
     "stockid": "10039010",
     "companyid": "22190",
     "fincode": 208089,
-    "scripcode": 543988
+    "scripcode": 543988,
+    "tickertape_sid": "NUVA"
   },
   {
     "name": "Happiest Minds Technologies",
@@ -6739,7 +6765,8 @@ const stockData: StockMapping[] =
     "stockid": "1003422",
     "companyid": "49545",
     "fincode": 210036,
-    "scripcode": 543232
+    "scripcode": 543232,
+    "tickertape_sid": "CAMC"
   },
   {
     "name": "Laxmi Organic Industries",
@@ -7245,7 +7272,8 @@ const stockData: StockMapping[] =
     "stockid": "696114",
     "companyid": "6816",
     "fincode": 131335,
-    "scripcode": 531335
+    "scripcode": 531335,
+    "tickertape_sid": "ZYDS"
   },
   {
     "name": "La Opala RG",
@@ -7270,7 +7298,8 @@ const stockData: StockMapping[] =
     "stockid": "",
     "companyid": "1998176",
     "fincode": 223478,
-    "scripcode": 543253
+    "scripcode": 543253,
+    "tickertape_sid": "BEC"
   },
   {
     "name": "G R Infraprojects",
@@ -8491,7 +8520,8 @@ const stockData: StockMapping[] =
     "stockid": "1003401",
     "companyid": "1987028",
     "fincode": 298838,
-    "scripcode": 543599
+    "scripcode": 543599,
+    "tickertape_sid": "KSOL"
   },
   {
     "name": "TITAGARH RAIL SYSTEMS",
@@ -8659,7 +8689,8 @@ const stockData: StockMapping[] =
     "stockid": "1002587",
     "companyid": "64019",
     "fincode": 280212,
-    "scripcode": 539725
+    "scripcode": 539725,
+    "tickertape_sid": "GOKG"
   },
   {
     "name": "Garware Technical Fibres",
@@ -8749,7 +8780,8 @@ const stockData: StockMapping[] =
     "stockid": "592029",
     "companyid": "11506",
     "fincode": 124542,
-    "scripcode": 524542
+    "scripcode": 524542,
+    "tickertape_sid": "SUK"
   },
   {
     "name": "Dwarikesh Sugar Industries",
@@ -10165,7 +10197,8 @@ const stockData: StockMapping[] =
     "stockid": "956244",
     "companyid": "13551",
     "fincode": 100201,
-    "scripcode": 500201
+    "scripcode": 500201,
+    "tickertape_sid": "IGLY"
   },
   {
     "name": "Hemisphere Properties India",
@@ -10645,7 +10678,8 @@ const stockData: StockMapping[] =
     "stockid": "469590",
     "companyid": "33348",
     "fincode": 213133,
-    "scripcode": 533333
+    "scripcode": 533333,
+    "tickertape_sid": "FINE"
   },
   {
     "name": "DMCC Speciality Chemicals",
@@ -10748,7 +10782,8 @@ const stockData: StockMapping[] =
     "stockid": "1000660",
     "companyid": "5045",
     "fincode": 245011,
-    "scripcode": 539660
+    "scripcode": 539660,
+    "tickertape_sid": "BES"
   },
   {
     "name": "BF Investment",
@@ -11813,7 +11848,8 @@ const stockData: StockMapping[] =
     "stockid": "267489",
     "companyid": "42269",
     "fincode": 223032,
-    "scripcode": 534809
+    "scripcode": 534809,
+    "tickertape_sid": "PCJE"
   },
   {
     "name": "Shanthi Gears",
@@ -11851,7 +11887,8 @@ const stockData: StockMapping[] =
     "stockid": "832122",
     "companyid": "8336",
     "fincode": 119602,
-    "scripcode": 519602
+    "scripcode": 519602,
+    "tickertape_sid": "KELL"
   },
   {
     "name": "Sirca Paints India",
@@ -11889,7 +11926,8 @@ const stockData: StockMapping[] =
     "stockid": "1003539",
     "companyid": "43314",
     "fincode": 301603,
-    "scripcode": 543367
+    "scripcode": 543367,
+    "tickertape_sid": "PARAS"
   },
   {
     "name": "Man Infraconstruction",
@@ -12018,7 +12056,8 @@ const stockData: StockMapping[] =
     "stockid": "318448",
     "companyid": "16885",
     "fincode": 132741,
-    "scripcode": 532741
+    "scripcode": 532741,
+    "tickertape_sid": "KAMI"
   },
   {
     "name": "Muthoot Microfin",
@@ -12199,7 +12238,8 @@ const stockData: StockMapping[] =
     "stockid": "134241",
     "companyid": "4745",
     "fincode": 107789,
-    "scripcode": 507789
+    "scripcode": 507789,
+    "tickertape_sid": "JGSN"
   },
   {
     "name": "Sarda Energy and Minerals",
@@ -12549,7 +12589,8 @@ const stockData: StockMapping[] =
     "stockid": "264745",
     "companyid": "8905",
     "fincode": 117500,
-    "scripcode": 517500
+    "scripcode": 517500,
+    "tickertape_sid": "ROT"
   },
   {
     "name": "Ram Ratna Wires",
@@ -12730,7 +12771,8 @@ const stockData: StockMapping[] =
     "stockid": "1003480",
     "companyid": "67911",
     "fincode": 229414,
-    "scripcode": 543280
+    "scripcode": 543280,
+    "tickertape_sid": "NAZ"
   },
   {
     "name": "Mirza International",
@@ -12976,7 +13018,8 @@ const stockData: StockMapping[] =
     "stockid": "1003887",
     "companyid": "2137713",
     "fincode": 291807,
-    "scripcode": 543936
+    "scripcode": 543936,
+    "tickertape_sid": "SENC"
   },
   {
     "name": "Rama Steel Tubes",
@@ -13066,7 +13109,8 @@ const stockData: StockMapping[] =
     "stockid": "110499",
     "companyid": "41035",
     "fincode": 237594,
-    "scripcode": 534600
+    "scripcode": 534600,
+    "tickertape_sid": "JTL"
   },
   {
     "name": "Mangalam Cement",
@@ -13182,7 +13226,8 @@ const stockData: StockMapping[] =
     "stockid": "260168",
     "companyid": "7978",
     "fincode": 130073,
-    "scripcode": 530073
+    "scripcode": 530073,
+    "tickertape_sid": "SNGM"
   },
   {
     "name": "Lumax Auto Technologies",
@@ -13532,7 +13577,8 @@ const stockData: StockMapping[] =
     "stockid": "1003514",
     "companyid": "2013394",
     "fincode": 209099,
-    "scripcode": 543325
+    "scripcode": 543325,
+    "tickertape_sid": "ROLE"
   },
   {
     "name": "Spandana Sphoorty Financial",
@@ -13700,7 +13746,8 @@ const stockData: StockMapping[] =
     "stockid": "113280",
     "companyid": "10379",
     "fincode": 113517,
-    "scripcode": 513517
+    "scripcode": 513517,
+    "tickertape_sid": "STEE"
   },
   {
     "name": "TruCap Finance",
@@ -13907,7 +13954,8 @@ const stockData: StockMapping[] =
     "stockid": "1003521",
     "companyid": "1968065",
     "fincode": 287703,
-    "scripcode": 543327
+    "scripcode": 543327,
+    "tickertape_sid": "EXX"
   },
   {
     "name": "TVS Holdings",
@@ -14543,7 +14591,8 @@ const stockData: StockMapping[] =
     "stockid": "793809",
     "companyid": "11282",
     "fincode": 126650,
-    "scripcode": 526650
+    "scripcode": 526650,
+    "tickertape_sid": "TFCI"
   },
   {
     "name": "TeamLease Services",
@@ -14971,7 +15020,8 @@ const stockData: StockMapping[] =
     "stockid": "10039103",
     "companyid": "2161020",
     "fincode": 307709,
-    "scripcode": 544053
+    "scripcode": 544053,
+    "tickertape_sid": "MOT"
   },
   {
     "name": "Talbros Automotive Components",
@@ -15438,7 +15488,8 @@ const stockData: StockMapping[] =
     "stockid": "894696",
     "companyid": "34119",
     "fincode": 223077,
-    "scripcode": 533452
+    "scripcode": 533452,
+    "tickertape_sid": "EBIW"
   },
   {
     "name": "Sreeleathers",
@@ -15580,7 +15631,8 @@ const stockData: StockMapping[] =
     "stockid": "671010",
     "companyid": "15509",
     "fincode": 132867,
-    "scripcode": 532867
+    "scripcode": 532867,
+    "tickertape_sid": "VREL"
   },
   {
     "name": "State Trading Corporation of India",
@@ -15943,7 +15995,8 @@ const stockData: StockMapping[] =
     "stockid": "",
     "companyid": "12071",
     "fincode": 113349,
-    "scripcode": 513349
+    "scripcode": 513349,
+    "tickertape_sid": "AJME"
   },
   {
     "name": "Ajooni Biotech Limited",
@@ -15994,7 +16047,8 @@ const stockData: StockMapping[] =
     "stockid": "1002988",
     "companyid": "67886",
     "fincode": 289097,
-    "scripcode": 541303
+    "scripcode": 541303,
+    "tickertape_sid": "AKS"
   },
   {
     "name": "AksharChem India Limited",
@@ -16071,7 +16125,8 @@ const stockData: StockMapping[] =
     "stockid": "585964",
     "companyid": "6615",
     "fincode": 131400,
-    "scripcode": 531400
+    "scripcode": 531400,
+    "tickertape_sid": "ALSL"
   },
   {
     "name": "Alpa Laboratories Limited",
@@ -16499,7 +16554,8 @@ const stockData: StockMapping[] =
     "stockid": "",
     "companyid": "10556",
     "fincode": 111589,
-    "scripcode": 511589
+    "scripcode": 511589,
+    "tickertape_sid": "AVON"
   },
   {
     "name": "AVRO INDIA LIMITED",
@@ -16511,7 +16567,8 @@ const stockData: StockMapping[] =
     "stockid": "1003029",
     "companyid": "68605",
     "fincode": 289307,
-    "scripcode": 543512
+    "scripcode": 543512,
+    "tickertape_sid": "AVRI"
   },
   {
     "name": "AVT Natural Products Limited",
@@ -16601,7 +16658,8 @@ const stockData: StockMapping[] =
     "stockid": "999933",
     "companyid": "12255",
     "fincode": 226691,
-    "scripcode": 0
+    "scripcode": 0,
+    "tickertape_sid": "BALX"
   },
   {
     "name": "Balkrishna Paper Mills Limited",
@@ -16821,7 +16879,8 @@ const stockData: StockMapping[] =
     "stockid": "267795",
     "companyid": "10986",
     "fincode": 190021,
-    "scripcode": 590021
+    "scripcode": 590021,
+    "tickertape_sid": "BRSN"
   },
   {
     "name": "Bhartiya International Limited",
@@ -16963,7 +17022,8 @@ const stockData: StockMapping[] =
     "stockid": "1003437",
     "companyid": "1993684",
     "fincode": 300034,
-    "scripcode": 543767
+    "scripcode": 543767,
+    "tickertape_sid": "BTM"
   },
   {
     "name": "Burnpur Cement Limited",
@@ -17170,7 +17230,8 @@ const stockData: StockMapping[] =
     "stockid": "1003727",
     "companyid": "4960",
     "fincode": 101831,
-    "scripcode": 501831
+    "scripcode": 501831,
+    "tickertape_sid": "COA"
   },
   {
     "name": "Compuage Infocom Limited",
@@ -17338,7 +17399,8 @@ const stockData: StockMapping[] =
     "stockid": "633933",
     "companyid": "7772",
     "fincode": 130843,
-    "scripcode": 530843
+    "scripcode": 530843,
+    "tickertape_sid": "CUCO"
   },
   {
     "name": "Cyber Media (India) Limited",
@@ -17519,7 +17581,8 @@ const stockData: StockMapping[] =
     "stockid": "1002748",
     "companyid": "65818",
     "fincode": 285304,
-    "scripcode": 543462
+    "scripcode": 543462,
+    "tickertape_sid": "DEVN"
   },
   {
     "name": "Digicontent Limited",
@@ -17765,7 +17828,8 @@ const stockData: StockMapping[] =
     "stockid": "1002982",
     "companyid": "67901",
     "fincode": 288853,
-    "scripcode": 544783
+    "scripcode": 544783,
+    "tickertape_sid": "EENE"
   },
   {
     "name": "Eastern Silk Industries Limited",
@@ -17777,7 +17841,8 @@ const stockData: StockMapping[] =
     "stockid": "195486",
     "companyid": "",
     "fincode": 190022,
-    "scripcode": 590022
+    "scripcode": 590022,
+    "tickertape_sid": "ESIL"
   },
   {
     "name": "Educomp Solutions Limited",
@@ -18062,7 +18127,8 @@ const stockData: StockMapping[] =
     "stockid": "1002747",
     "companyid": "65805",
     "fincode": 285242,
-    "scripcode": 0
+    "scripcode": 0,
+    "tickertape_sid": "FOCS"
   },
   {
     "name": "Foods & Inns Limited",
@@ -18165,7 +18231,8 @@ const stockData: StockMapping[] =
     "stockid": "1002802",
     "companyid": "40095",
     "fincode": 287005,
-    "scripcode": 0
+    "scripcode": 0,
+    "tickertape_sid": "GEEK"
   },
   {
     "name": "Generic Engineering Construction and Projects Limited",
@@ -18255,7 +18322,8 @@ const stockData: StockMapping[] =
     "stockid": "1002715",
     "companyid": "65589",
     "fincode": 284677,
-    "scripcode": 0
+    "scripcode": 0,
+    "tickertape_sid": "GLOL"
   },
   {
     "name": "Global Vectra Helicorp Limited",
@@ -18345,7 +18413,8 @@ const stockData: StockMapping[] =
     "stockid": "1002961",
     "companyid": "67656",
     "fincode": 288403,
-    "scripcode": 541152
+    "scripcode": 541152,
+    "tickertape_sid": "ADV"
   },
   {
     "name": "The Grob Tea Company Limited",
@@ -18565,7 +18634,8 @@ const stockData: StockMapping[] =
     "stockid": "1002936",
     "companyid": "67554",
     "fincode": 277548,
-    "scripcode": 0
+    "scripcode": 0,
+    "tickertape_sid": "HIDN"
   },
   {
     "name": "Hind Rectifiers Limited",
@@ -18837,7 +18907,8 @@ const stockData: StockMapping[] =
     "stockid": "698412",
     "companyid": "34724",
     "fincode": 224777,
-    "scripcode": 533676
+    "scripcode": 533676,
+    "tickertape_sid": "ITSL"
   },
   {
     "name": "Indowind Energy Limited",
@@ -18966,7 +19037,8 @@ const stockData: StockMapping[] =
     "stockid": "250603",
     "companyid": "7212",
     "fincode": 124164,
-    "scripcode": 524164
+    "scripcode": 524164,
+    "tickertape_sid": "IOLC"
   },
   {
     "name": "Iris Business Services Limited",
@@ -18991,7 +19063,8 @@ const stockData: StockMapping[] =
     "stockid": "1003077",
     "companyid": "69151",
     "fincode": 291776,
-    "scripcode": 0
+    "scripcode": 0,
+    "tickertape_sid": "IRIC"
   },
   {
     "name": "Intrasoft Technologies Limited",
@@ -19068,7 +19141,8 @@ const stockData: StockMapping[] =
     "stockid": "1002839",
     "companyid": "47196",
     "fincode": 229403,
-    "scripcode": 544402
+    "scripcode": 544402,
+    "tickertape_sid": "JSHE"
   },
   {
     "name": "Jayshree Tea & Industries Limited",
@@ -19262,7 +19336,8 @@ const stockData: StockMapping[] =
     "stockid": "1002958",
     "companyid": "67726",
     "fincode": 288679,
-    "scripcode": 0
+    "scripcode": 0,
+    "tickertape_sid": "KAPS"
   },
   {
     "name": "Karma Energy Limited",
@@ -19287,7 +19362,8 @@ const stockData: StockMapping[] =
     "stockid": "",
     "companyid": "18752",
     "fincode": 200008,
-    "scripcode": 532925
+    "scripcode": 532925,
+    "tickertape_sid": "KAUS"
   },
   {
     "name": "Kaya Limited",
@@ -19520,7 +19596,8 @@ const stockData: StockMapping[] =
     "stockid": "1002712",
     "companyid": "40463",
     "fincode": 284634,
-    "scripcode": 0
+    "scripcode": 0,
+    "tickertape_sid": "KRPH"
   },
   {
     "name": "Kriti Industries (India) Limited",
@@ -19727,7 +19804,8 @@ const stockData: StockMapping[] =
     "stockid": "801304",
     "companyid": "7041",
     "fincode": 131241,
-    "scripcode": 531241
+    "scripcode": 531241,
+    "tickertape_sid": "LINC"
   },
   {
     "name": "Lokesh Machines Limited",
@@ -19830,7 +19908,8 @@ const stockData: StockMapping[] =
     "stockid": "729029",
     "companyid": "18693",
     "fincode": 132906,
-    "scripcode": 532906
+    "scripcode": 532906,
+    "tickertape_sid": "MANA"
   },
   {
     "name": "Macpower CNC Machines Limited",
@@ -20180,7 +20259,8 @@ const stockData: StockMapping[] =
     "stockid": "709417",
     "companyid": "10860",
     "fincode": 123792,
-    "scripcode": 523792
+    "scripcode": 523792,
+    "tickertape_sid": "MAZD"
   },
   {
     "name": "Madhya Bharat Agro Products Limited",
@@ -20192,7 +20272,8 @@ const stockData: StockMapping[] =
     "stockid": "222901",
     "companyid": "50475",
     "fincode": 213513,
-    "scripcode": 0
+    "scripcode": 0,
+    "tickertape_sid": "MADY"
   },
   {
     "name": "MBL Infrastructure Limited",
@@ -20269,7 +20350,8 @@ const stockData: StockMapping[] =
     "stockid": "1003356",
     "companyid": "1959200",
     "fincode": 296148,
-    "scripcode": 544273
+    "scripcode": 544273,
+    "tickertape_sid": "MANP"
   },
   {
     "name": "Mahalaxmi Rubtech Limited",
@@ -20333,7 +20415,8 @@ const stockData: StockMapping[] =
     "stockid": "1002952",
     "companyid": "67713",
     "fincode": 288717,
-    "scripcode": 0
+    "scripcode": 0,
+    "tickertape_sid": "MITT"
   },
   {
     "name": "MMP Industries Limited",
@@ -20631,7 +20714,8 @@ const stockData: StockMapping[] =
     "stockid": "205433",
     "companyid": "19004",
     "fincode": 132641,
-    "scripcode": 532641
+    "scripcode": 532641,
+    "tickertape_sid": "NANE"
   },
   {
     "name": "Ndr Auto Components Limited",
@@ -21059,7 +21143,8 @@ const stockData: StockMapping[] =
     "stockid": "1003010",
     "companyid": "68073",
     "fincode": 289048,
-    "scripcode": 0
+    "scripcode": 0,
+    "tickertape_sid": "SHSE"
   },
   {
     "name": "Palash Securities Limited",
@@ -21292,7 +21377,8 @@ const stockData: StockMapping[] =
     "stockid": "",
     "companyid": "6304",
     "fincode": 132626,
-    "scripcode": 532626
+    "scripcode": 532626,
+    "tickertape_sid": "PON"
   },
   {
     "name": "Poddar Pigments Limited",
@@ -21408,7 +21494,8 @@ const stockData: StockMapping[] =
     "stockid": "988078",
     "companyid": "10165",
     "fincode": 114354,
-    "scripcode": 514354
+    "scripcode": 514354,
+    "tickertape_sid": "PRPF"
   },
   {
     "name": "Prime Securities Limited",
@@ -21472,7 +21559,8 @@ const stockData: StockMapping[] =
     "stockid": "1002667",
     "companyid": "65062",
     "fincode": 282602,
-    "scripcode": 540125
+    "scripcode": 540125,
+    "tickertape_sid": "RAD"
   },
   {
     "name": "Music Broadcast Limited",
@@ -21549,7 +21637,8 @@ const stockData: StockMapping[] =
     "stockid": "264094",
     "companyid": "12770",
     "fincode": 124037,
-    "scripcode": 524037
+    "scripcode": 524037,
+    "tickertape_sid": "RAMAH"
   },
   {
     "name": "Rana Sugars Limited",
@@ -21600,7 +21689,8 @@ const stockData: StockMapping[] =
     "stockid": "615398",
     "companyid": "7542",
     "fincode": 130919,
-    "scripcode": 530919
+    "scripcode": 530919,
+    "tickertape_sid": "REIN"
   },
   {
     "name": "Rudrabhishek Enterprises Limited",
@@ -21742,7 +21832,8 @@ const stockData: StockMapping[] =
     "stockid": "1003050",
     "companyid": "68898",
     "fincode": 289006,
-    "scripcode": 0
+    "scripcode": 0,
+    "tickertape_sid": "RAJH"
   },
   {
     "name": "R. S. Software (India) Limited",
@@ -22001,7 +22092,8 @@ const stockData: StockMapping[] =
     "stockid": "1002943",
     "companyid": "53223",
     "fincode": 288576,
-    "scripcode": 543688
+    "scripcode": 543688,
+    "tickertape_sid": "SRVE"
   },
   {
     "name": "SBC Exports Limited",
@@ -22078,7 +22170,8 @@ const stockData: StockMapping[] =
     "stockid": "1002803",
     "companyid": "66667",
     "fincode": 287004,
-    "scripcode": 0
+    "scripcode": 0,
+    "tickertape_sid": "SERO"
   },
   {
     "name": "Setco Automotive Limited",
@@ -22168,7 +22261,8 @@ const stockData: StockMapping[] =
     "stockid": "762139",
     "companyid": "11888",
     "fincode": 101423,
-    "scripcode": 501423
+    "scripcode": 501423,
+    "tickertape_sid": "SHAIL"
   },
   {
     "name": "Shanti Overseas (India) Limited",
@@ -22193,7 +22287,8 @@ const stockData: StockMapping[] =
     "stockid": "1002849",
     "companyid": "66863",
     "fincode": 287141,
-    "scripcode": 540725
+    "scripcode": 540725,
+    "tickertape_sid": "SCAC"
   },
   {
     "name": "Shemaroo Entertainment Limited",
@@ -22257,7 +22352,8 @@ const stockData: StockMapping[] =
     "stockid": "1002891",
     "companyid": "67227",
     "fincode": 287754,
-    "scripcode": 0
+    "scripcode": 0,
+    "tickertape_sid": "SHDH"
   },
   {
     "name": "Shree Rama Multi-Tech Limited",
@@ -22347,7 +22443,8 @@ const stockData: StockMapping[] =
     "stockid": "1002752",
     "companyid": "65828",
     "fincode": 285499,
-    "scripcode": 0
+    "scripcode": 0,
+    "tickertape_sid": "SIKK"
   },
   {
     "name": "Standard Industries Limited",
@@ -22411,7 +22508,8 @@ const stockData: StockMapping[] =
     "stockid": "1002884",
     "companyid": "56433",
     "fincode": 287683,
-    "scripcode": 543525
+    "scripcode": 543525,
+    "tickertape_sid": "SILT"
   },
   {
     "name": "Simbhaoli Sugars Limited",
@@ -22475,7 +22573,8 @@ const stockData: StockMapping[] =
     "stockid": "104297",
     "companyid": "5030",
     "fincode": 132143,
-    "scripcode": 532143
+    "scripcode": 532143,
+    "tickertape_sid": "SKME"
   },
   {
     "name": "Sky Gold Limited",
@@ -22681,7 +22780,8 @@ const stockData: StockMapping[] =
     "stockid": "763883",
     "companyid": "11079",
     "fincode": 114211,
-    "scripcode": 514211
+    "scripcode": 514211,
+    "tickertape_sid": "SUIN"
   },
   {
     "name": "Sumit Woods Limited",
@@ -23187,7 +23287,8 @@ const stockData: StockMapping[] =
     "stockid": "201991",
     "companyid": "12571",
     "fincode": 114142,
-    "scripcode": 514142
+    "scripcode": 514142,
+    "tickertape_sid": "TTL"
   },
   {
     "name": "TV Vision Limited",
@@ -23277,7 +23378,8 @@ const stockData: StockMapping[] =
     "stockid": "1002628",
     "companyid": "64259",
     "fincode": 281243,
-    "scripcode": 544756
+    "scripcode": 544756,
+    "tickertape_sid": "UNTD"
   },
   {
     "name": "The United Nilgiri Tea Estates Company Limited",
@@ -23367,7 +23469,8 @@ const stockData: StockMapping[] =
     "stockid": "1002804",
     "companyid": "66621",
     "fincode": 227717,
-    "scripcode": 0
+    "scripcode": 0,
+    "tickertape_sid": "VAIH"
   },
   {
     "name": "Vardhman Acrylics Limited",
@@ -23392,7 +23495,8 @@ const stockData: StockMapping[] =
     "stockid": "183295",
     "companyid": "11478",
     "fincode": 114175,
-    "scripcode": 514175
+    "scripcode": 514175,
+    "tickertape_sid": "VARP"
   },
   {
     "name": "Vaswani Industries Limited",
@@ -23443,7 +23547,8 @@ const stockData: StockMapping[] =
     "stockid": "1002881",
     "companyid": "",
     "fincode": 287655,
-    "scripcode": 0
+    "scripcode": 0,
+    "tickertape_sid": "VERZ"
   },
   {
     "name": "Veto Switchgears And Cables Limited",
@@ -23557,7 +23662,7 @@ const stockData: StockMapping[] =
     "isin": "INE286H01012",
     "symbol": "VISACHROME",
     "stockid": "157133",
-    "companyid": "",
+    "companyid": "860",
     "tickertape_sid": "VISA",
     "fincode": 132721,
     "scripcode": 532721
@@ -23663,7 +23768,8 @@ const stockData: StockMapping[] =
     "stockid": "581803",
     "companyid": "8703",
     "fincode": 117498,
-    "scripcode": 517498
+    "scripcode": 517498,
+    "tickertape_sid": "WESL"
   },
   {
     "name": "Weizmann Limited",
@@ -23688,7 +23794,8 @@ const stockData: StockMapping[] =
     "stockid": "1003158",
     "companyid": "1944558",
     "fincode": 292458,
-    "scripcode": 543449
+    "scripcode": 543449,
+    "tickertape_sid": "WOND"
   },
   {
     "name": "Welspun Investments and Commercials Limited",
@@ -23908,7 +24015,8 @@ const stockData: StockMapping[] =
     "stockid": "",
     "companyid": "2258438",
     "fincode": 320028,
-    "scripcode": 544390
+    "scripcode": 544390,
+    "tickertape_sid": "ENR"
   },
   {
     "name": "MUFIN",
@@ -23920,7 +24028,8 @@ const stockData: StockMapping[] =
     "stockid": "",
     "companyid": "67150",
     "fincode": 295952,
-    "scripcode": 542774
+    "scripcode": 542774,
+    "tickertape_sid": "APM"
   },
   {
     "name": "GVT&D",
@@ -23932,7 +24041,8 @@ const stockData: StockMapping[] =
     "stockid": "",
     "companyid": "13800",
     "fincode": 122275,
-    "scripcode": 522275
+    "scripcode": 522275,
+    "tickertape_sid": "GETD"
   },
   {
     "name": "3B Blackbio Dx Limited",
@@ -23942,9 +24052,10 @@ const stockData: StockMapping[] =
     "isin": "INE994E01018",
     "symbol": "3BBLACKBIO",
     "stockid": "",
-    "companyid": "",
+    "companyid": "5360",
     "fincode": 132067,
-    "scripcode": 532067
+    "scripcode": 532067,
+    "tickertape_sid": "KIL"
   },
   {
     "name": "Aarnav Fashions Limited",
@@ -23954,9 +24065,10 @@ const stockData: StockMapping[] =
     "isin": "INE750R01016",
     "symbol": "AARNAV",
     "stockid": "",
-    "companyid": "",
+    "companyid": "63520",
     "fincode": 254751,
-    "scripcode": 539562
+    "scripcode": 539562,
+    "tickertape_sid": "AARNA"
   },
   {
     "name": "Aartech Solonics Limited",
@@ -23966,9 +24078,10 @@ const stockData: StockMapping[] =
     "isin": "INE01C001026",
     "symbol": "AARTECH",
     "stockid": "",
-    "companyid": "",
+    "companyid": "1851911",
     "fincode": 292026,
-    "scripcode": 542580
+    "scripcode": 542580,
+    "tickertape_sid": "AAR"
   },
   {
     "name": "Aastha Spintex Limited",
@@ -23978,9 +24091,10 @@ const stockData: StockMapping[] =
     "isin": "INE2FMX01012",
     "symbol": "AASTHA",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2078148",
     "fincode": 322807,
-    "scripcode": 544808
+    "scripcode": 544808,
+    "tickertape_sid": "AAST"
   },
   {
     "name": "Abans Enterprises Limited",
@@ -23990,9 +24104,10 @@ const stockData: StockMapping[] =
     "isin": "INE365O01028",
     "symbol": "ABANSENT",
     "stockid": "",
-    "companyid": "",
+    "companyid": "33922",
     "fincode": 112165,
-    "scripcode": 512165
+    "scripcode": 512165,
+    "tickertape_sid": "ABA"
   },
   {
     "name": "ABC Industries India Limited",
@@ -24002,7 +24117,8 @@ const stockData: StockMapping[] =
     "isin": "INE08PH01015",
     "symbol": "ABCIND",
     "stockid": "",
-    "companyid": ""
+    "companyid": "60254",
+    "tickertape_sid": "ABCO"
   },
   {
     "name": "A B Infrabuild Limited",
@@ -24012,9 +24128,10 @@ const stockData: StockMapping[] =
     "isin": "INE00YB01025",
     "symbol": "ABINFRA",
     "stockid": "",
-    "companyid": "",
+    "companyid": "1943949",
     "fincode": 290910,
-    "scripcode": 544281
+    "scripcode": 544281,
+    "tickertape_sid": "ABIN"
   },
   {
     "name": "Aditya Birla Lifestyle Brands Limited",
@@ -24024,9 +24141,10 @@ const stockData: StockMapping[] =
     "isin": "INE14LE01019",
     "symbol": "ABLBL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2261321",
     "fincode": 320627,
-    "scripcode": 544403
+    "scripcode": 544403,
+    "tickertape_sid": "ABL"
   },
   {
     "name": "ABM Knowledgeware Limited",
@@ -24036,9 +24154,10 @@ const stockData: StockMapping[] =
     "isin": "INE850B01026",
     "symbol": "ABMKNO",
     "stockid": "",
-    "companyid": "",
+    "companyid": "7231",
     "fincode": 131161,
-    "scripcode": 531161
+    "scripcode": 531161,
+    "tickertape_sid": "ABM"
   },
   {
     "name": "Aditya Birla Real Estate Limited",
@@ -24048,9 +24167,10 @@ const stockData: StockMapping[] =
     "isin": "INE055A01016",
     "symbol": "ABREL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "13905",
     "fincode": 100040,
-    "scripcode": 500040
+    "scripcode": 500040,
+    "tickertape_sid": "CNTY"
   },
   {
     "name": "Automobile Corporation of Goa Limited",
@@ -24060,7 +24180,8 @@ const stockData: StockMapping[] =
     "isin": "INE451C01013",
     "symbol": "ACGL",
     "stockid": "",
-    "companyid": ""
+    "companyid": "14023",
+    "tickertape_sid": "AUTOC"
   },
   {
     "name": "Andhra Cements Limited",
@@ -24070,9 +24191,10 @@ const stockData: StockMapping[] =
     "isin": "INE666E01020",
     "symbol": "ACL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "52",
     "fincode": 132141,
-    "scripcode": 532141
+    "scripcode": 532141,
+    "tickertape_sid": "ANDC"
   },
   {
     "name": "Acme Solar Holdings Limited",
@@ -24082,9 +24204,10 @@ const stockData: StockMapping[] =
     "isin": "INE622W01025",
     "symbol": "ACMESOLAR",
     "stockid": "",
-    "companyid": "",
+    "companyid": "67870",
     "fincode": 287433,
-    "scripcode": 544283
+    "scripcode": 544283,
+    "tickertape_sid": "ACMES"
   },
   {
     "name": "ACS Technologies Limited",
@@ -24094,9 +24217,10 @@ const stockData: StockMapping[] =
     "isin": "INE366C01021",
     "symbol": "ACSTECH",
     "stockid": "",
-    "companyid": "",
+    "companyid": "7618",
     "fincode": 130745,
-    "scripcode": 530745
+    "scripcode": 530745,
+    "tickertape_sid": "LNI"
   },
   {
     "name": "Acutaas Chemicals Limited",
@@ -24106,9 +24230,10 @@ const stockData: StockMapping[] =
     "isin": "INE00FF01025",
     "symbol": "ACUTAAS",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2015548",
     "fincode": 232793,
-    "scripcode": 543349
+    "scripcode": 543349,
+    "tickertape_sid": "AMIO"
   },
   {
     "name": "Addi Industries Limited",
@@ -24118,7 +24243,8 @@ const stockData: StockMapping[] =
     "isin": "INE757C01021",
     "symbol": "ADDIND",
     "stockid": "",
-    "companyid": ""
+    "companyid": "17",
+    "tickertape_sid": "ADD"
   },
   {
     "name": "Ador Welding Limited",
@@ -24128,9 +24254,10 @@ const stockData: StockMapping[] =
     "isin": "INE045A01017",
     "symbol": "ADOR",
     "stockid": "",
-    "companyid": "",
+    "companyid": "22",
     "fincode": 117041,
-    "scripcode": 517041
+    "scripcode": 517041,
+    "tickertape_sid": "ADOR"
   },
   {
     "name": "Advait Energy Transitions Limited",
@@ -24140,9 +24267,10 @@ const stockData: StockMapping[] =
     "isin": "INE0ALI01010",
     "symbol": "ADVAIT",
     "stockid": "",
-    "companyid": "",
+    "companyid": "1992359",
     "fincode": 298835,
-    "scripcode": 543230
+    "scripcode": 543230,
+    "tickertape_sid": "ADVA"
   },
   {
     "name": "Advance Agrolife Limited",
@@ -24152,9 +24280,10 @@ const stockData: StockMapping[] =
     "isin": "INE1B0W01010",
     "symbol": "ADVANCE",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2077996",
     "fincode": 319972,
-    "scripcode": 544562
+    "scripcode": 544562,
+    "tickertape_sid": "ADVAN"
   },
   {
     "name": "Advent Hotels International Limited",
@@ -24164,9 +24293,10 @@ const stockData: StockMapping[] =
     "isin": "INE28GN01010",
     "symbol": "ADVENTHTL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2253746",
     "fincode": 321546,
-    "scripcode": 544446
+    "scripcode": 544446,
+    "tickertape_sid": "ADVEN"
   },
   {
     "name": "Advik Capital Limited",
@@ -24176,7 +24306,8 @@ const stockData: StockMapping[] =
     "isin": "INE178T01024",
     "symbol": "ADVIKCA",
     "stockid": "",
-    "companyid": ""
+    "companyid": "29123",
+    "tickertape_sid": "ADVI"
   },
   {
     "name": "Aegis Vopak Terminals Limited",
@@ -24186,9 +24317,10 @@ const stockData: StockMapping[] =
     "isin": "INE0INX01018",
     "symbol": "AEGISVOPAK",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2076416",
     "fincode": 316052,
-    "scripcode": 544407
+    "scripcode": 544407,
+    "tickertape_sid": "AEG"
   },
   {
     "name": "Artemis Electricals and Projects Limited",
@@ -24198,9 +24330,10 @@ const stockData: StockMapping[] =
     "isin": "INE757T01025",
     "symbol": "AEPL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "1942545",
     "fincode": 292457,
-    "scripcode": 542670
+    "scripcode": 542670,
+    "tickertape_sid": "ART"
   },
   {
     "name": "Aequs Limited",
@@ -24210,9 +24343,10 @@ const stockData: StockMapping[] =
     "isin": "INE947N01017",
     "symbol": "AEQUS",
     "stockid": "",
-    "companyid": "",
+    "companyid": "46147",
     "fincode": 213862,
-    "scripcode": 544634
+    "scripcode": 544634,
+    "tickertape_sid": "AEQ"
   },
   {
     "name": "Aeroflex Enterprises Limited",
@@ -24222,9 +24356,10 @@ const stockData: StockMapping[] =
     "isin": "INE065D01027",
     "symbol": "AEROENTER",
     "stockid": "",
-    "companyid": "",
+    "companyid": "11571",
     "fincode": 111076,
-    "scripcode": 511076
+    "scripcode": 511076,
+    "tickertape_sid": "SATI"
   },
   {
     "name": "Aeroflex Neu Limited",
@@ -24234,9 +24369,10 @@ const stockData: StockMapping[] =
     "isin": "INE035801013",
     "symbol": "AERONEU",
     "stockid": "",
-    "companyid": "",
+    "companyid": "21097",
     "fincode": 229459,
-    "scripcode": 543743
+    "scripcode": 543743,
+    "tickertape_sid": "SSH"
   },
   {
     "name": "Amir Chand Jagdish Kumar (Exports) Limited",
@@ -24246,7 +24382,8 @@ const stockData: StockMapping[] =
     "isin": "INE05TO01019",
     "symbol": "AEROPLANE",
     "stockid": "",
-    "companyid": ""
+    "companyid": "57095",
+    "tickertape_sid": "AMIR"
   },
   {
     "name": "Afcons Infrastructure Limited",
@@ -24256,9 +24393,10 @@ const stockData: StockMapping[] =
     "isin": "INE101I01011",
     "symbol": "AFCONS",
     "stockid": "",
-    "companyid": "",
+    "companyid": "11878",
     "fincode": 200057,
-    "scripcode": 544280
+    "scripcode": 544280,
+    "tickertape_sid": "AFCO"
   },
   {
     "name": "Affordable Robotic & Automation Limited",
@@ -24268,9 +24406,10 @@ const stockData: StockMapping[] =
     "isin": "INE692Z01013",
     "symbol": "AFFORDABLE",
     "stockid": "",
-    "companyid": "",
+    "companyid": "67969",
     "fincode": 289159,
-    "scripcode": 541402
+    "scripcode": 541402,
+    "tickertape_sid": "AFF"
   },
   {
     "name": "Akme Fintrade (India) Limited",
@@ -24280,9 +24419,10 @@ const stockData: StockMapping[] =
     "isin": "INE916Y01027",
     "symbol": "AFIL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "42718",
     "fincode": 309372,
-    "scripcode": 544200
+    "scripcode": 544200,
+    "tickertape_sid": "AFI"
   },
   {
     "name": "Abans Financial Services Limited",
@@ -24292,9 +24432,10 @@ const stockData: StockMapping[] =
     "isin": "INE00ZE01026",
     "symbol": "AFSL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2101916",
     "fincode": 303705,
-    "scripcode": 543712
+    "scripcode": 543712,
+    "tickertape_sid": "AHL"
   },
   {
     "name": "Dr. Agarwal's Health Care Limited",
@@ -24304,9 +24445,10 @@ const stockData: StockMapping[] =
     "isin": "INE943P01029",
     "symbol": "AGARWALEYE",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2155949",
     "fincode": 274041,
-    "scripcode": 544350
+    "scripcode": 544350,
+    "tickertape_sid": "AGARW"
   },
   {
     "name": "Agi Infra Limited",
@@ -24316,9 +24458,10 @@ const stockData: StockMapping[] =
     "isin": "INE976R01033",
     "symbol": "AGIIL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "59173",
     "fincode": 272417,
-    "scripcode": 539042
+    "scripcode": 539042,
+    "tickertape_sid": "AGI"
   },
   {
     "name": "Allcargo Global Limited",
@@ -24328,9 +24471,10 @@ const stockData: StockMapping[] =
     "isin": "INE1YPB01014",
     "symbol": "AGL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2237285",
     "fincode": 323308,
-    "scripcode": 544602
+    "scripcode": 544602,
+    "tickertape_sid": "AGL"
   },
   {
     "name": "Anlon Healthcare Limited",
@@ -24340,9 +24484,10 @@ const stockData: StockMapping[] =
     "isin": "INE0Y8W01025",
     "symbol": "AHCL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2234806",
     "fincode": 317527,
-    "scripcode": 544497
+    "scripcode": 544497,
+    "tickertape_sid": "AHC"
   },
   {
     "name": "Asian Hotels (West) Limited",
@@ -24352,9 +24497,10 @@ const stockData: StockMapping[] =
     "isin": "INE915K01010",
     "symbol": "AHLWEST",
     "stockid": "",
-    "companyid": "",
+    "companyid": "22876",
     "fincode": 220520,
-    "scripcode": 533221
+    "scripcode": 533221,
+    "tickertape_sid": "ASHW"
   },
   {
     "name": "Ajax Engineering Limited",
@@ -24364,9 +24510,10 @@ const stockData: StockMapping[] =
     "isin": "INE274Y01021",
     "symbol": "AJAXENGG",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2233418",
     "fincode": 313354,
-    "scripcode": 544356
+    "scripcode": 544356,
+    "tickertape_sid": "AJAX"
   },
   {
     "name": "AK Capital Services Limited",
@@ -24376,9 +24523,10 @@ const stockData: StockMapping[] =
     "isin": "INE701G01012",
     "symbol": "AKCAPIT",
     "stockid": "",
-    "companyid": "",
+    "companyid": "4896",
     "fincode": 130499,
-    "scripcode": 530499
+    "scripcode": 530499,
+    "tickertape_sid": "AKC"
   },
   {
     "name": "AKI India Limited",
@@ -24388,9 +24536,10 @@ const stockData: StockMapping[] =
     "isin": "INE642Z01026",
     "symbol": "AKI",
     "stockid": "",
-    "companyid": "",
+    "companyid": "69126",
     "fincode": 288432,
-    "scripcode": 542020
+    "scripcode": 542020,
+    "tickertape_sid": "AKI"
   },
   {
     "name": "Algoquant Fintech Limited",
@@ -24400,9 +24549,10 @@ const stockData: StockMapping[] =
     "isin": "INE598D01035",
     "symbol": "ALGOQUANT",
     "stockid": "",
-    "companyid": "",
+    "companyid": "13613",
     "fincode": 105725,
-    "scripcode": 505725
+    "scripcode": 505725,
+    "tickertape_sid": "HINDE"
   },
   {
     "name": "Alivus Life Sciences Limited",
@@ -24412,9 +24562,10 @@ const stockData: StockMapping[] =
     "isin": "INE03Q201024",
     "symbol": "ALIVUS",
     "stockid": "",
-    "companyid": "",
+    "companyid": "1958788",
     "fincode": 301987,
-    "scripcode": 543322
+    "scripcode": 543322,
+    "tickertape_sid": "GLS"
   },
   {
     "name": "Alldigi Tech Limited",
@@ -24424,9 +24575,10 @@ const stockData: StockMapping[] =
     "isin": "INE835G01018",
     "symbol": "ALLDIGI",
     "stockid": "",
-    "companyid": "",
+    "companyid": "4119",
     "fincode": 132633,
-    "scripcode": 532633
+    "scripcode": 532633,
+    "tickertape_sid": "ALLS"
   },
   {
     "name": "All Time Plastics Limited",
@@ -24436,9 +24588,10 @@ const stockData: StockMapping[] =
     "isin": "INE0GV601021",
     "symbol": "ALLTIME",
     "stockid": "",
-    "companyid": "",
+    "companyid": "1961486",
     "fincode": 287820,
-    "scripcode": 544479
+    "scripcode": 544479,
+    "tickertape_sid": "ALLT"
   },
   {
     "name": "Alpine Texworld Limited",
@@ -24448,7 +24601,8 @@ const stockData: StockMapping[] =
     "isin": "INE1JCQ01037",
     "symbol": "ALPINETEX",
     "stockid": "",
-    "companyid": ""
+    "companyid": "2282810",
+    "tickertape_sid": "ALPIE"
   },
   {
     "name": "Alufluoride Limited",
@@ -24458,7 +24612,8 @@ const stockData: StockMapping[] =
     "isin": "INE058F01019",
     "symbol": "ALUFLUOR",
     "stockid": "",
-    "companyid": ""
+    "companyid": "9119",
+    "tickertape_sid": "ALU"
   },
   {
     "name": "Amagi Media Labs Limited",
@@ -24468,9 +24623,10 @@ const stockData: StockMapping[] =
     "isin": "INE121R01077",
     "symbol": "AMAGI",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2080100",
     "fincode": 274066,
-    "scripcode": 544679
+    "scripcode": 544679,
+    "tickertape_sid": "AMAG"
   },
   {
     "name": "Amal Limited",
@@ -24480,7 +24636,8 @@ const stockData: StockMapping[] =
     "isin": "INE841D01013",
     "symbol": "AMAL",
     "stockid": "",
-    "companyid": ""
+    "companyid": "37",
+    "tickertape_sid": "AMAA"
   },
   {
     "name": "Amanta Healthcare Limited",
@@ -24490,9 +24647,10 @@ const stockData: StockMapping[] =
     "isin": "INE084K01015",
     "symbol": "AMANTA",
     "stockid": "",
-    "companyid": "",
+    "companyid": "50080",
     "fincode": 213549,
-    "scripcode": 544502
+    "scripcode": 544502,
+    "tickertape_sid": "AMANT"
   },
   {
     "name": "Amarjothi Spinning Mills Limited",
@@ -24502,7 +24660,8 @@ const stockData: StockMapping[] =
     "isin": "INE484D01012",
     "symbol": "AMARJOTHI",
     "stockid": "",
-    "companyid": ""
+    "companyid": "10998",
+    "tickertape_sid": "AMARJ"
   },
   {
     "name": "Ambalal Sarabhai Enterprises Limited",
@@ -24512,9 +24671,10 @@ const stockData: StockMapping[] =
     "isin": "INE432A01017",
     "symbol": "AMBALALSA",
     "stockid": "",
-    "companyid": "",
+    "companyid": "39",
     "fincode": 100009,
-    "scripcode": 500009
+    "scripcode": 500009,
+    "tickertape_sid": "AMBAS"
   },
   {
     "name": "Amines & Plasticizers Limited",
@@ -24524,9 +24684,10 @@ const stockData: StockMapping[] =
     "isin": "INE275D01022",
     "symbol": "AMNPLST",
     "stockid": "",
-    "companyid": "",
+    "companyid": "43",
     "fincode": 106248,
-    "scripcode": 506248
+    "scripcode": 506248,
+    "tickertape_sid": "AMN"
   },
   {
     "name": "Annapurna Swadisht Limited",
@@ -24536,7 +24697,8 @@ const stockData: StockMapping[] =
     "isin": "INE0MGM01017",
     "symbol": "ANNAPURNA",
     "stockid": "",
-    "companyid": ""
+    "companyid": "2095301",
+    "tickertape_sid": "ANNA"
   },
   {
     "name": "Ansal Properties & Infrastructure Limited",
@@ -24546,9 +24708,10 @@ const stockData: StockMapping[] =
     "isin": "INE436A01026",
     "symbol": "ANSALAPI",
     "stockid": "",
-    "companyid": "",
+    "companyid": "11109",
     "fincode": 100013,
-    "scripcode": 500013
+    "scripcode": 500013,
+    "tickertape_sid": "ANSP"
   },
   {
     "name": "Ansal Buildwell Limited",
@@ -24558,7 +24721,8 @@ const stockData: StockMapping[] =
     "isin": "INE030C01015",
     "symbol": "ANSALBU",
     "stockid": "",
-    "companyid": ""
+    "companyid": "11966",
+    "tickertape_sid": "ANSA"
   },
   {
     "name": "Antelopus Selan Energy Limited",
@@ -24568,9 +24732,10 @@ const stockData: StockMapping[] =
     "isin": "INE818A01017",
     "symbol": "ANTELOPUS",
     "stockid": "",
-    "companyid": "",
+    "companyid": "8508",
     "fincode": 130075,
-    "scripcode": 530075
+    "scripcode": 530075,
+    "tickertape_sid": "SELA"
   },
   {
     "name": "Anthem Biosciences Limited",
@@ -24580,9 +24745,10 @@ const stockData: StockMapping[] =
     "isin": "INE0CZ201020",
     "symbol": "ANTHEM",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2248725",
     "fincode": 228049,
-    "scripcode": 544449
+    "scripcode": 544449,
+    "tickertape_sid": "ANTH"
   },
   {
     "name": "Anuh Pharma Limited",
@@ -24592,9 +24758,10 @@ const stockData: StockMapping[] =
     "isin": "INE489G01022",
     "symbol": "ANUHPHR",
     "stockid": "",
-    "companyid": "",
+    "companyid": "11889",
     "fincode": 106260,
-    "scripcode": 506260
+    "scripcode": 506260,
+    "tickertape_sid": "ANUH"
   },
   {
     "name": "Aqylon Nexus Limited",
@@ -24604,9 +24771,10 @@ const stockData: StockMapping[] =
     "isin": "INE416A01051",
     "symbol": "AQYLON",
     "stockid": "",
-    "companyid": "",
+    "companyid": "7486",
     "fincode": 130943,
-    "scripcode": 530943
+    "scripcode": 530943,
+    "tickertape_sid": "SBTV"
   },
   {
     "name": "ARCL Organics Limited",
@@ -24616,7 +24784,8 @@ const stockData: StockMapping[] =
     "isin": "INE372M01010",
     "symbol": "ARCL",
     "stockid": "",
-    "companyid": ""
+    "companyid": "34782",
+    "tickertape_sid": "ARCL"
   },
   {
     "name": "Ardee Industries Limited",
@@ -24626,7 +24795,8 @@ const stockData: StockMapping[] =
     "isin": "INE0XNF01022",
     "symbol": "ARDEE",
     "stockid": "",
-    "companyid": ""
+    "companyid": "2282819",
+    "tickertape_sid": "ARD"
   },
   {
     "name": "Arfin India Limited",
@@ -24636,9 +24806,10 @@ const stockData: StockMapping[] =
     "isin": "INE784R01023",
     "symbol": "ARFIN",
     "stockid": "",
-    "companyid": "",
+    "companyid": "5534",
     "fincode": 276357,
-    "scripcode": 539151
+    "scripcode": 539151,
+    "tickertape_sid": "ARF"
   },
   {
     "name": "Arham Technologies Limited",
@@ -24648,7 +24819,8 @@ const stockData: StockMapping[] =
     "isin": "INE0L2Y01011",
     "symbol": "ARHAM",
     "stockid": "",
-    "companyid": ""
+    "companyid": "2101189",
+    "tickertape_sid": "ARHA"
   },
   {
     "name": "Arihant Foundations & Housing Limited",
@@ -24658,9 +24830,10 @@ const stockData: StockMapping[] =
     "isin": "INE413D01011",
     "symbol": "ARIHANT",
     "stockid": "",
-    "companyid": "",
+    "companyid": "6672",
     "fincode": 131381,
-    "scripcode": 531381
+    "scripcode": 531381,
+    "tickertape_sid": "ARFL"
   },
   {
     "name": "Arisinfra Solutions Limited",
@@ -24670,9 +24843,10 @@ const stockData: StockMapping[] =
     "isin": "INE0H9P01028",
     "symbol": "ARIS",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2225356",
     "fincode": 316485,
-    "scripcode": 544419
+    "scripcode": 544419,
+    "tickertape_sid": "ARISN"
   },
   {
     "name": "Arkade Developers Limited",
@@ -24682,9 +24856,10 @@ const stockData: StockMapping[] =
     "isin": "INE0QRL01017",
     "symbol": "ARKADE",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2229545",
     "fincode": 311884,
-    "scripcode": 544261
+    "scripcode": 544261,
+    "tickertape_sid": "ARK"
   },
   {
     "name": "Anand Rathi Share and Stock Brokers Limited",
@@ -24694,9 +24869,10 @@ const stockData: StockMapping[] =
     "isin": "INE549H01021",
     "symbol": "ARSSBL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "49779",
     "fincode": 226159,
-    "scripcode": 544530
+    "scripcode": 544530,
+    "tickertape_sid": "ARS"
   },
   {
     "name": "Aryaman Financial Services Limited",
@@ -24706,7 +24882,8 @@ const stockData: StockMapping[] =
     "isin": "INE032E01017",
     "symbol": "ARYAMAN",
     "stockid": "",
-    "companyid": ""
+    "companyid": "8024",
+    "tickertape_sid": "ARYAM"
   },
   {
     "name": "Ashika Global Securities Limited",
@@ -24716,7 +24893,8 @@ const stockData: StockMapping[] =
     "isin": "INE094B01013",
     "symbol": "ASHIKAG",
     "stockid": "",
-    "companyid": ""
+    "companyid": "3335",
+    "tickertape_sid": "ASHI"
   },
   {
     "name": "Ashoka Metcast Limited",
@@ -24726,9 +24904,10 @@ const stockData: StockMapping[] =
     "isin": "INE760Y01011",
     "symbol": "ASHOKAMET",
     "stockid": "",
-    "companyid": "",
+    "companyid": "67426",
     "fincode": 287894,
-    "scripcode": 540923
+    "scripcode": 540923,
+    "tickertape_sid": "AML"
   },
   {
     "name": "Asian Tea & Exports Limited",
@@ -24738,7 +24917,8 @@ const stockData: StockMapping[] =
     "isin": "INE822B01017",
     "symbol": "ASIANTNE",
     "stockid": "",
-    "companyid": ""
+    "companyid": "8954",
+    "tickertape_sid": "ASIAT"
   },
   {
     "name": "Asian Star Company Limited",
@@ -24748,9 +24928,10 @@ const stockData: StockMapping[] =
     "isin": "INE194D01017",
     "symbol": "ASTAR",
     "stockid": "",
-    "companyid": "",
+    "companyid": "5698",
     "fincode": 131847,
-    "scripcode": 531847
+    "scripcode": 531847,
+    "tickertape_sid": "AST"
   },
   {
     "name": "Atal Realtech Limited",
@@ -24760,9 +24941,10 @@ const stockData: StockMapping[] =
     "isin": "INE0ALR01029",
     "symbol": "ATALREAL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "1993632",
     "fincode": 297403,
-    "scripcode": 543911
+    "scripcode": 543911,
+    "tickertape_sid": "ATAL"
   },
   {
     "name": "Atam Valves Limited",
@@ -24772,9 +24954,10 @@ const stockData: StockMapping[] =
     "isin": "INE09KD01013",
     "symbol": "ATAM",
     "stockid": "",
-    "companyid": "",
+    "companyid": "1992505",
     "fincode": 299000,
-    "scripcode": 543236
+    "scripcode": 543236,
+    "tickertape_sid": "ATA"
   },
   {
     "name": "Ather Energy Limited",
@@ -24784,9 +24967,10 @@ const stockData: StockMapping[] =
     "isin": "INE0LEZ01016",
     "symbol": "ATHERENERG",
     "stockid": "",
-    "companyid": "",
+    "companyid": "1965014",
     "fincode": 294388,
-    "scripcode": 544397
+    "scripcode": 544397,
+    "tickertape_sid": "ATHER"
   },
   {
     "name": "ATLANTAA LIMITED",
@@ -24796,9 +24980,10 @@ const stockData: StockMapping[] =
     "isin": "INE285H01022",
     "symbol": "ATLANTAA",
     "stockid": "",
-    "companyid": "",
+    "companyid": "15487",
     "fincode": 132759,
-    "scripcode": 532759
+    "scripcode": 532759,
+    "tickertape_sid": "ATLT"
   },
   {
     "name": "Atlanta Electricals Limited",
@@ -24808,9 +24993,10 @@ const stockData: StockMapping[] =
     "isin": "INE0Z4F01028",
     "symbol": "ATLANTAELE",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2256230",
     "fincode": 288028,
-    "scripcode": 544527
+    "scripcode": 544527,
+    "tickertape_sid": "ATLAN"
   },
   {
     "name": "Atlas Cycles (Haryana) Limited",
@@ -24820,9 +25006,10 @@ const stockData: StockMapping[] =
     "isin": "INE446A01025",
     "symbol": "ATLASCYCLE",
     "stockid": "",
-    "companyid": "",
+    "companyid": "14002",
     "fincode": 105029,
-    "scripcode": 505029
+    "scripcode": 505029,
+    "tickertape_sid": "ATCY"
   },
   {
     "name": "Austin Engineering Company  Limited",
@@ -24832,7 +25019,8 @@ const stockData: StockMapping[] =
     "isin": "INE759F01012",
     "symbol": "AUSTENG",
     "stockid": "",
-    "companyid": ""
+    "companyid": "14020",
+    "tickertape_sid": "AUS"
   },
   {
     "name": "Avance Technologies Limited",
@@ -24842,7 +25030,8 @@ const stockData: StockMapping[] =
     "isin": "INE758A01072",
     "symbol": "AVANCE",
     "stockid": "",
-    "companyid": ""
+    "companyid": "4419",
+    "tickertape_sid": "AVAN"
   },
   {
     "name": "AVG Logistics Limited",
@@ -24852,9 +25041,10 @@ const stockData: StockMapping[] =
     "isin": "INE680Z01018",
     "symbol": "AVG",
     "stockid": "",
-    "companyid": "",
+    "companyid": "67751",
     "fincode": 288686,
-    "scripcode": 543910
+    "scripcode": 543910,
+    "tickertape_sid": "AVGL"
   },
   {
     "name": "Aditya Vision Limited",
@@ -24864,9 +25054,10 @@ const stockData: StockMapping[] =
     "isin": "INE679V01027",
     "symbol": "AVL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "65386",
     "fincode": 283206,
-    "scripcode": 540205
+    "scripcode": 540205,
+    "tickertape_sid": "AVL"
   },
   {
     "name": "Axtel Industries Limited",
@@ -24876,7 +25067,8 @@ const stockData: StockMapping[] =
     "isin": "INE767C01012",
     "symbol": "AXTEL",
     "stockid": "",
-    "companyid": ""
+    "companyid": "11039",
+    "tickertape_sid": "AXT"
   },
   {
     "name": "Aye Finance Limited",
@@ -24886,9 +25078,10 @@ const stockData: StockMapping[] =
     "isin": "INE501X01029",
     "symbol": "AYE",
     "stockid": "",
-    "companyid": "",
+    "companyid": "1965321",
     "fincode": 287782,
-    "scripcode": 544699
+    "scripcode": 544699,
+    "tickertape_sid": "AYE"
   },
   {
     "name": "Azad India Mobility Limited",
@@ -24898,7 +25091,8 @@ const stockData: StockMapping[] =
     "isin": "INE566M01025",
     "symbol": "AZADIND",
     "stockid": "",
-    "companyid": ""
+    "companyid": "11711",
+    "tickertape_sid": "IBR"
   },
   {
     "name": "Baheti Recycling Industries Limited",
@@ -24908,7 +25102,8 @@ const stockData: StockMapping[] =
     "isin": "INE029Q01017",
     "symbol": "BAHETI",
     "stockid": "",
-    "companyid": ""
+    "companyid": "48340",
+    "tickertape_sid": "BAH"
   },
   {
     "name": "Bajaj Housing Finance Limited",
@@ -24918,9 +25113,10 @@ const stockData: StockMapping[] =
     "isin": "INE377Y01014",
     "symbol": "BAJAJHFL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "60813",
     "fincode": 228460,
-    "scripcode": 544252
+    "scripcode": 544252,
+    "tickertape_sid": "BAJAH"
   },
   {
     "name": "Indef Manufacturing Limited",
@@ -24930,9 +25126,10 @@ const stockData: StockMapping[] =
     "isin": "INE0O9T01021",
     "symbol": "BAJAJINDEF",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2142212",
     "fincode": 317466,
-    "scripcode": 544364
+    "scripcode": 544364,
+    "tickertape_sid": "BAJAI"
   },
   {
     "name": "Bajaj Steel Industries Limited",
@@ -24942,9 +25139,10 @@ const stockData: StockMapping[] =
     "isin": "INE704G01024",
     "symbol": "BAJAJST",
     "stockid": "",
-    "companyid": "",
+    "companyid": "13980",
     "fincode": 107944,
-    "scripcode": 507944
+    "scripcode": 507944,
+    "tickertape_sid": "BAJAJ"
   },
   {
     "name": "Shree Tirupati Balajee Agro Trading Company Limited",
@@ -24954,9 +25152,10 @@ const stockData: StockMapping[] =
     "isin": "INE0S2G01011",
     "symbol": "BALAJEE",
     "stockid": "",
-    "companyid": "",
+    "companyid": "1965246",
     "fincode": 220711,
-    "scripcode": 544249
+    "scripcode": 544249,
+    "tickertape_sid": "BALA"
   },
   {
     "name": "Bansal Wire Industries Limited",
@@ -24966,9 +25165,10 @@ const stockData: StockMapping[] =
     "isin": "INE0B9K01033",
     "symbol": "BANSALWIRE",
     "stockid": "",
-    "companyid": "",
+    "companyid": "49695",
     "fincode": 207837,
-    "scripcode": 544209
+    "scripcode": 544209,
+    "tickertape_sid": "BANSA"
   },
   {
     "name": "Batliboi Limited",
@@ -24978,9 +25178,10 @@ const stockData: StockMapping[] =
     "isin": "INE177C01022",
     "symbol": "BATLIBOI",
     "stockid": "",
-    "companyid": "",
+    "companyid": "14009",
     "fincode": 122004,
-    "scripcode": 522004
+    "scripcode": 522004,
+    "tickertape_sid": "BAT"
   },
   {
     "name": "BCPL Railway Infrastructure Limited",
@@ -24990,9 +25191,10 @@ const stockData: StockMapping[] =
     "isin": "INE00SW01015",
     "symbol": "BCPL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "42400",
     "fincode": 291436,
-    "scripcode": 542057
+    "scripcode": 542057,
+    "tickertape_sid": "BCP"
   },
   {
     "name": "Beekay Steel Industries Limited",
@@ -25002,9 +25204,10 @@ const stockData: StockMapping[] =
     "isin": "INE213D01015",
     "symbol": "BEEKAY",
     "stockid": "",
-    "companyid": "",
+    "companyid": "11870",
     "fincode": 212682,
-    "scripcode": 539018
+    "scripcode": 539018,
+    "tickertape_sid": "BEEK"
   },
   {
     "name": "Bella Casa Fashion & Retail Limited",
@@ -25014,9 +25217,10 @@ const stockData: StockMapping[] =
     "isin": "INE344T01014",
     "symbol": "BELLACASA",
     "stockid": "",
-    "companyid": "",
+    "companyid": "61736",
     "fincode": 278531,
-    "scripcode": 539399
+    "scripcode": 539399,
+    "tickertape_sid": "BEL"
   },
   {
     "name": "Belrise Industries Limited",
@@ -25026,9 +25230,10 @@ const stockData: StockMapping[] =
     "isin": "INE894V01022",
     "symbol": "BELRISE",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2239238",
     "fincode": 211595,
-    "scripcode": 544405
+    "scripcode": 544405,
+    "tickertape_sid": "BELR"
   },
   {
     "name": "Benares Hotels Limited",
@@ -25038,7 +25243,8 @@ const stockData: StockMapping[] =
     "isin": "INE664D01019",
     "symbol": "BENARAS",
     "stockid": "",
-    "companyid": ""
+    "companyid": "12020",
+    "tickertape_sid": "BENA"
   },
   {
     "name": "Bengal & Assam Company Limited",
@@ -25048,9 +25254,10 @@ const stockData: StockMapping[] =
     "isin": "INE083K01017",
     "symbol": "BENGALASM",
     "stockid": "",
-    "companyid": "",
+    "companyid": "20086",
     "fincode": 219234,
-    "scripcode": 533095
+    "scripcode": 533095,
+    "tickertape_sid": "BENG"
   },
   {
     "name": "Beta Drugs Limited",
@@ -25060,8 +25267,9 @@ const stockData: StockMapping[] =
     "isin": "INE351Y01019",
     "symbol": "BETA",
     "stockid": "",
-    "companyid": "",
-    "fincode": 287380
+    "companyid": "66909",
+    "fincode": 287380,
+    "tickertape_sid": "BTAD"
   },
   {
     "name": "Bharat Coking Coal Limited",
@@ -25071,9 +25279,10 @@ const stockData: StockMapping[] =
     "isin": "INE05XR01022",
     "symbol": "BHARATCOAL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "4753",
     "fincode": 207861,
-    "scripcode": 544678
+    "scripcode": 544678,
+    "tickertape_sid": "BHARC"
   },
   {
     "name": "Bharat Seats Limited",
@@ -25083,9 +25292,10 @@ const stockData: StockMapping[] =
     "isin": "INE415D01024",
     "symbol": "BHARATSE",
     "stockid": "",
-    "companyid": "",
+    "companyid": "13989",
     "fincode": 123229,
-    "scripcode": 523229
+    "scripcode": 523229,
+    "tickertape_sid": "BHARS"
   },
   {
     "name": "Bilcare Limited",
@@ -25097,7 +25307,8 @@ const stockData: StockMapping[] =
     "stockid": "",
     "companyid": "",
     "fincode": 126853,
-    "scripcode": 526853
+    "scripcode": 526853,
+    "tickertape_sid": "BI"
   },
   {
     "name": "BIL VYAPAR LIMITED",
@@ -25107,9 +25318,10 @@ const stockData: StockMapping[] =
     "isin": "INE071A01013",
     "symbol": "BILVYAPAR",
     "stockid": "",
-    "companyid": "",
+    "companyid": "13876",
     "fincode": 100059,
-    "scripcode": 500059
+    "scripcode": 500059,
+    "tickertape_sid": "BINZ"
   },
   {
     "name": "Bimetal Bearings Limited",
@@ -25119,9 +25331,10 @@ const stockData: StockMapping[] =
     "isin": "INE469A01019",
     "symbol": "BIMETAL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "13949",
     "fincode": 105681,
-    "scripcode": 505681
+    "scripcode": 505681,
+    "tickertape_sid": "BIM"
   },
   {
     "name": "BirlaNu Limited",
@@ -25131,9 +25344,10 @@ const stockData: StockMapping[] =
     "isin": "INE557A01011",
     "symbol": "BIRLANU",
     "stockid": "",
-    "companyid": "",
+    "companyid": "13614",
     "fincode": 109675,
-    "scripcode": 509675
+    "scripcode": 509675,
+    "tickertape_sid": "HLLT"
   },
   {
     "name": "Birla Precision Technologies Limited",
@@ -25143,9 +25357,10 @@ const stockData: StockMapping[] =
     "isin": "INE372E01025",
     "symbol": "BIRLAPREC",
     "stockid": "",
-    "companyid": "",
+    "companyid": "13953",
     "fincode": 122105,
-    "scripcode": 522105
+    "scripcode": 522105,
+    "tickertape_sid": "BIRLA"
   },
   {
     "name": "BLACKBUCK LIMITED",
@@ -25155,9 +25370,10 @@ const stockData: StockMapping[] =
     "isin": "INE0UIZ01018",
     "symbol": "BLACKBUCK",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2211549",
     "fincode": 293602,
-    "scripcode": 544288
+    "scripcode": 544288,
+    "tickertape_sid": "BLACK"
   },
   {
     "name": "Black Rose Inds. Limited",
@@ -25167,9 +25383,10 @@ const stockData: StockMapping[] =
     "isin": "INE761G01016",
     "symbol": "BLACKROSE",
     "stockid": "",
-    "companyid": "",
+    "companyid": "11439",
     "fincode": 114183,
-    "scripcode": 514183
+    "scripcode": 514183,
+    "tickertape_sid": "BLAC"
   },
   {
     "name": "BEML Land Assets Limited",
@@ -25179,9 +25396,10 @@ const stockData: StockMapping[] =
     "isin": "INE0N7W01012",
     "symbol": "BLAL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2028718",
     "fincode": 307744,
-    "scripcode": 543898
+    "scripcode": 543898,
+    "tickertape_sid": "BLAL"
   },
   {
     "name": "Behari Lal Engineering Limited",
@@ -25191,7 +25409,8 @@ const stockData: StockMapping[] =
     "isin": "INE1EEM01017",
     "symbol": "BLEL",
     "stockid": "",
-    "companyid": ""
+    "companyid": "2284958",
+    "tickertape_sid": "BLE"
   },
   {
     "name": "Balmer Lawrie Investments Limited",
@@ -25201,9 +25420,10 @@ const stockData: StockMapping[] =
     "isin": "INE525F01025",
     "symbol": "BLIL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "93",
     "fincode": 132485,
-    "scripcode": 532485
+    "scripcode": 532485,
+    "tickertape_sid": "BLI"
   },
   {
     "name": "BLS E-Services Limited",
@@ -25213,9 +25433,10 @@ const stockData: StockMapping[] =
     "isin": "INE0NLT01028",
     "symbol": "BLSE",
     "stockid": "",
-    "companyid": "",
+    "companyid": "66735",
     "fincode": 311535,
-    "scripcode": 544107
+    "scripcode": 544107,
+    "tickertape_sid": "BLSE"
   },
   {
     "name": "Blue Chip India Limited",
@@ -25225,7 +25446,8 @@ const stockData: StockMapping[] =
     "isin": "INE657B01025",
     "symbol": "BLUECHIP",
     "stockid": "",
-    "companyid": ""
+    "companyid": "5540",
+    "tickertape_sid": "BLCI"
   },
   {
     "name": "Blue Cloud Softech Solutions Limited",
@@ -25235,7 +25457,8 @@ const stockData: StockMapping[] =
     "isin": "INE373T01047",
     "symbol": "BLUECLOUDS",
     "stockid": "",
-    "companyid": ""
+    "companyid": "8853",
+    "tickertape_sid": "BLUE"
   },
   {
     "name": "Blue Coast Hotels Limited",
@@ -25245,9 +25468,10 @@ const stockData: StockMapping[] =
     "isin": "INE472B01011",
     "symbol": "BLUECOAST",
     "stockid": "",
-    "companyid": "",
+    "companyid": "7227",
     "fincode": 131495,
-    "scripcode": 531495
+    "scripcode": 531495,
+    "tickertape_sid": "BCHO"
   },
   {
     "name": "BlueStone Jewellery and Lifestyle Limited",
@@ -25257,9 +25481,10 @@ const stockData: StockMapping[] =
     "isin": "INE304W01038",
     "symbol": "BLUESTONE",
     "stockid": "",
-    "companyid": "",
+    "companyid": "1965665",
     "fincode": 277169,
-    "scripcode": 544484
+    "scripcode": 544484,
+    "tickertape_sid": "BLUES"
   },
   {
     "name": "Bluspring Enterprises Limited",
@@ -25269,9 +25494,10 @@ const stockData: StockMapping[] =
     "isin": "INE0U4101014",
     "symbol": "BLUSPRING",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2170586",
     "fincode": 320052,
-    "scripcode": 544414
+    "scripcode": 544414,
+    "tickertape_sid": "BLUSP"
   },
   {
     "name": "BMW Ventures Limited",
@@ -25281,9 +25507,10 @@ const stockData: StockMapping[] =
     "isin": "INE965W01036",
     "symbol": "BMWVENTLTD",
     "stockid": "",
-    "companyid": "",
+    "companyid": "49464",
     "fincode": 296004,
-    "scripcode": 544543
+    "scripcode": 544543,
+    "tickertape_sid": "BMWV"
   },
   {
     "name": "BN Agrochem Limited",
@@ -25293,9 +25520,10 @@ const stockData: StockMapping[] =
     "isin": "INE00HZ01029",
     "symbol": "BNAGROCHEM",
     "stockid": "",
-    "companyid": "",
+    "companyid": "10659",
     "fincode": 126125,
-    "scripcode": 526125
+    "scripcode": 526125,
+    "tickertape_sid": "ARH"
   },
   {
     "name": "B & A Limited",
@@ -25305,9 +25533,10 @@ const stockData: StockMapping[] =
     "isin": "INE489D01011",
     "symbol": "BNALTD",
     "stockid": "",
-    "companyid": "",
+    "companyid": "14001",
     "fincode": 108136,
-    "scripcode": 508136
+    "scripcode": 508136,
+    "tickertape_sid": "BNAL"
   },
   {
     "name": "Bonlon Industries Limited",
@@ -25317,9 +25546,10 @@ const stockData: StockMapping[] =
     "isin": "INE0B9A01018",
     "symbol": "BONLON",
     "stockid": "",
-    "companyid": "",
+    "companyid": "1987046",
     "fincode": 296138,
-    "scripcode": 543211
+    "scripcode": 543211,
+    "tickertape_sid": "BON"
   },
   {
     "name": "Borana Weaves Limited",
@@ -25329,9 +25559,10 @@ const stockData: StockMapping[] =
     "isin": "INE16SF01016",
     "symbol": "BORANA",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2239196",
     "fincode": 318034,
-    "scripcode": 544404
+    "scripcode": 544404,
+    "tickertape_sid": "BORA"
   },
   {
     "name": "Borosil Scientific Limited",
@@ -25341,9 +25572,10 @@ const stockData: StockMapping[] =
     "isin": "INE02L001032",
     "symbol": "BOROSCI",
     "stockid": "",
-    "companyid": "",
+    "companyid": "66498",
     "fincode": 312940,
-    "scripcode": 544184
+    "scripcode": 544184,
+    "tickertape_sid": "BOR"
   },
   {
     "name": "BOSCH HOME COMFORT INDIA LIMITED",
@@ -25353,9 +25585,10 @@ const stockData: StockMapping[] =
     "isin": "INE782A01015",
     "symbol": "BOSCH-HCIL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "12710",
     "fincode": 123398,
-    "scripcode": 523398
+    "scripcode": 523398,
+    "tickertape_sid": "JCHA"
   },
   {
     "name": "Bharat Parenterals Limited",
@@ -25365,7 +25598,8 @@ const stockData: StockMapping[] =
     "isin": "INE365Y01019",
     "symbol": "BPLPHARMA",
     "stockid": "",
-    "companyid": ""
+    "companyid": "9064",
+    "tickertape_sid": "BPLP"
   },
   {
     "name": "Brahmaputra Infrastructure Limited",
@@ -25375,7 +25609,8 @@ const stockData: StockMapping[] =
     "isin": "INE320I01017",
     "symbol": "BRAHMINFRA",
     "stockid": "",
-    "companyid": ""
+    "companyid": "43673",
+    "tickertape_sid": "BRA"
   },
   {
     "name": "BRAHM VIRAT INDUSTRIES CORPORATION LIMITED",
@@ -25385,7 +25620,8 @@ const stockData: StockMapping[] =
     "isin": "INE467D01017",
     "symbol": "BRAHMVIRAT",
     "stockid": "",
-    "companyid": ""
+    "companyid": "7794",
+    "tickertape_sid": "VIRA"
   },
   {
     "name": "Brigade Hotel Ventures Limited",
@@ -25395,9 +25631,10 @@ const stockData: StockMapping[] =
     "isin": "INE03NU01014",
     "symbol": "BRIGHOTEL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "66973",
     "fincode": 317832,
-    "scripcode": 544457
+    "scripcode": 544457,
+    "tickertape_sid": "BRIGO"
   },
   {
     "name": "Bright Brothers Limited",
@@ -25407,7 +25644,8 @@ const stockData: StockMapping[] =
     "isin": "INE630D01010",
     "symbol": "BRIGHTBR",
     "stockid": "",
-    "companyid": ""
+    "companyid": "8473",
+    "tickertape_sid": "BRIGH"
   },
   {
     "name": "Bhilwara Technical Textiles Limited",
@@ -25417,9 +25655,10 @@ const stockData: StockMapping[] =
     "isin": "INE274K01012",
     "symbol": "BTTL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "29432",
     "fincode": 219491,
-    "scripcode": 533108
+    "scripcode": 533108,
+    "tickertape_sid": "BTT"
   },
   {
     "name": "Shankara Buildpro Limited",
@@ -25429,9 +25668,10 @@ const stockData: StockMapping[] =
     "isin": "INE24OJ01029",
     "symbol": "BUILDPRO",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2211727",
     "fincode": 322610,
-    "scripcode": 544517
+    "scripcode": 544517,
+    "tickertape_sid": "BUI"
   },
   {
     "name": "Canara HSBC Life Insurance Company Limited",
@@ -25441,9 +25681,10 @@ const stockData: StockMapping[] =
     "isin": "INE01TY01017",
     "symbol": "CANHLIFE",
     "stockid": "",
-    "companyid": "",
+    "companyid": "21875",
     "fincode": 217396,
-    "scripcode": 544583
+    "scripcode": 544583,
+    "tickertape_sid": "CANH"
   },
   {
     "name": "Capillary Technologies India Limited",
@@ -25453,9 +25694,10 @@ const stockData: StockMapping[] =
     "isin": "INE0ILV01024",
     "symbol": "CAPILLARY",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2257986",
     "fincode": 304684,
-    "scripcode": 544614
+    "scripcode": 544614,
+    "tickertape_sid": "CAPIL"
   },
   {
     "name": "Carraro India Limited",
@@ -25465,9 +25707,10 @@ const stockData: StockMapping[] =
     "isin": "INE0V7W01012",
     "symbol": "CARRARO",
     "stockid": "",
-    "companyid": "",
+    "companyid": "46110",
     "fincode": 212793,
-    "scripcode": 544320
+    "scripcode": 544320,
+    "tickertape_sid": "CARR"
   },
   {
     "name": "AvenuesAI Limited",
@@ -25477,9 +25720,10 @@ const stockData: StockMapping[] =
     "isin": "INE483S01038",
     "symbol": "CCAVENUE",
     "stockid": "",
-    "companyid": "",
+    "companyid": "64057",
     "fincode": 275070,
-    "scripcode": 539807
+    "scripcode": 539807,
+    "tickertape_sid": "IFIB"
   },
   {
     "name": "Consolidated Construction Consortium Limited",
@@ -25489,9 +25733,10 @@ const stockData: StockMapping[] =
     "isin": "INE429I01024",
     "symbol": "CCCL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "17618",
     "fincode": 132902,
-    "scripcode": 532902
+    "scripcode": 532902,
+    "tickertape_sid": "CCON"
   },
   {
     "name": "Ceinsys Tech Limited",
@@ -25501,9 +25746,10 @@ const stockData: StockMapping[] =
     "isin": "INE016Q01014",
     "symbol": "CEINSYS",
     "stockid": "",
-    "companyid": "",
+    "companyid": "49148",
     "fincode": 223944,
-    "scripcode": 538734
+    "scripcode": 538734,
+    "tickertape_sid": "CEI"
   },
   {
     "name": "Cemindia Projects Limited",
@@ -25513,9 +25759,10 @@ const stockData: StockMapping[] =
     "isin": "INE686A01026",
     "symbol": "CEMPRO",
     "stockid": "",
-    "companyid": "",
+    "companyid": "13902",
     "fincode": 109496,
-    "scripcode": 509496
+    "scripcode": 509496,
+    "tickertape_sid": "ITCM"
   },
   {
     "name": "Concord Enviro Systems Limited",
@@ -25525,9 +25772,10 @@ const stockData: StockMapping[] =
     "isin": "INE037Z01029",
     "symbol": "CEWATER",
     "stockid": "",
-    "companyid": "",
+    "companyid": "41010",
     "fincode": 306625,
-    "scripcode": 544315
+    "scripcode": 544315,
+    "tickertape_sid": "CEW"
   },
   {
     "name": "Confidence Futuristic Energetech Limited",
@@ -25537,7 +25785,8 @@ const stockData: StockMapping[] =
     "isin": "INE700F01024",
     "symbol": "CFEL",
     "stockid": "",
-    "companyid": ""
+    "companyid": "64502",
+    "tickertape_sid": "CFE"
   },
   {
     "name": "CG Vak Software & Exports Limited",
@@ -25547,7 +25796,8 @@ const stockData: StockMapping[] =
     "isin": "INE084D01010",
     "symbol": "CGVAK",
     "stockid": "",
-    "companyid": ""
+    "companyid": "6502",
+    "tickertape_sid": "CGV"
   },
   {
     "name": "Chembond Chemicals Limited",
@@ -25557,9 +25807,10 @@ const stockData: StockMapping[] =
     "isin": "INE0TGX01019",
     "symbol": "CHEMBONDCH",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2212890",
     "fincode": 320468,
-    "scripcode": 544450
+    "scripcode": 544450,
+    "tickertape_sid": "CHEMB"
   },
   {
     "name": "Chemcrux Enterprises Limited",
@@ -25569,7 +25820,8 @@ const stockData: StockMapping[] =
     "isin": "INE298W01016",
     "symbol": "CHEMCRUX",
     "stockid": "",
-    "companyid": ""
+    "companyid": "65735",
+    "tickertape_sid": "CHE"
   },
   {
     "name": "Capital India Finance Limited",
@@ -25579,9 +25831,10 @@ const stockData: StockMapping[] =
     "isin": "INE345H01024",
     "symbol": "CIFL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "7535",
     "fincode": 130879,
-    "scripcode": 530879
+    "scripcode": 530879,
+    "tickertape_sid": "CIF"
   },
   {
     "name": "Clean Max Enviro Energy Solutions Limited",
@@ -25591,9 +25844,10 @@ const stockData: StockMapping[] =
     "isin": "INE647U01026",
     "symbol": "CLEANMAX",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2275529",
     "fincode": 293537,
-    "scripcode": 544717
+    "scripcode": 544717,
+    "tickertape_sid": "CLEA"
   },
   {
     "name": "Caliber Mining and Logistics Limited",
@@ -25603,7 +25857,8 @@ const stockData: StockMapping[] =
     "isin": "INE11XY01018",
     "symbol": "CMLL",
     "stockid": "",
-    "companyid": ""
+    "companyid": "2248724",
+    "tickertape_sid": "CMLL"
   },
   {
     "name": "Central Mine Planning & Design Institute Limited",
@@ -25613,9 +25868,10 @@ const stockData: StockMapping[] =
     "isin": "INE05HV01027",
     "symbol": "CMPDI",
     "stockid": "",
-    "companyid": "",
+    "companyid": "4533",
     "fincode": 207952,
-    "scripcode": 544739
+    "scripcode": 544739,
+    "tickertape_sid": "CMP"
   },
   {
     "name": "CMR Green Technologies Limited",
@@ -25625,9 +25881,10 @@ const stockData: StockMapping[] =
     "isin": "INE00WV01027",
     "symbol": "CMRGREEN",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2257971",
     "fincode": 303704,
-    "scripcode": 544777
+    "scripcode": 544777,
+    "tickertape_sid": "CMRG"
   },
   {
     "name": "Creative Newtech Limited",
@@ -25637,9 +25894,10 @@ const stockData: StockMapping[] =
     "isin": "INE985W01018",
     "symbol": "CNL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "65766",
     "fincode": 285246,
-    "scripcode": 544631
+    "scripcode": 544631,
+    "tickertape_sid": "CREA"
   },
   {
     "name": "John Cockerill India Limited",
@@ -25649,9 +25907,10 @@ const stockData: StockMapping[] =
     "isin": "INE515A01019",
     "symbol": "COCKERILL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "10402",
     "fincode": 100147,
-    "scripcode": 500147
+    "scripcode": 500147,
+    "tickertape_sid": "FLA"
   },
   {
     "name": "Cohance Lifesciences Limited",
@@ -25661,9 +25920,10 @@ const stockData: StockMapping[] =
     "isin": "INE03QK01018",
     "symbol": "COHANCE",
     "stockid": "",
-    "companyid": "",
+    "companyid": "1960165",
     "fincode": 297629,
-    "scripcode": 543064
+    "scripcode": 543064,
+    "tickertape_sid": "SUVH"
   },
   {
     "name": "Comfort Intech Limited",
@@ -25673,9 +25933,10 @@ const stockData: StockMapping[] =
     "isin": "INE819A01049",
     "symbol": "COMFINTE",
     "stockid": "",
-    "companyid": "",
+    "companyid": "7098",
     "fincode": 131216,
-    "scripcode": 531216
+    "scripcode": 531216,
+    "tickertape_sid": "COMFI"
   },
   {
     "name": "Competent Automobiles Company Limited",
@@ -25685,7 +25946,8 @@ const stockData: StockMapping[] =
     "isin": "INE823B01015",
     "symbol": "COMPEAU",
     "stockid": "",
-    "companyid": ""
+    "companyid": "7407",
+    "tickertape_sid": "COMP"
   },
   {
     "name": "Commercial Syn Bags Limited",
@@ -25695,9 +25957,10 @@ const stockData: StockMapping[] =
     "isin": "INE073V01015",
     "symbol": "COMSYN",
     "stockid": "",
-    "companyid": "",
+    "companyid": "48772",
     "fincode": 232139,
-    "scripcode": 539986
+    "scripcode": 539986,
+    "tickertape_sid": "COMS"
   },
   {
     "name": "Waterways Leisure Tourism Limited",
@@ -25707,9 +25970,10 @@ const stockData: StockMapping[] =
     "isin": "INE0LZF01039",
     "symbol": "CORDELIA",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2268311",
     "fincode": 321092,
-    "scripcode": 544802
+    "scripcode": 544802,
+    "tickertape_sid": "CORD"
   },
   {
     "name": "CORONA Remedies Limited",
@@ -25719,9 +25983,10 @@ const stockData: StockMapping[] =
     "isin": "INE02ZQ01018",
     "symbol": "CORONA",
     "stockid": "",
-    "companyid": "",
+    "companyid": "59966",
     "fincode": 320396,
-    "scripcode": 544644
+    "scripcode": 544644,
+    "tickertape_sid": "CORON"
   },
   {
     "name": "CP Capital Limited",
@@ -25731,9 +25996,10 @@ const stockData: StockMapping[] =
     "isin": "INE521J01018",
     "symbol": "CPCAP",
     "stockid": "",
-    "companyid": "",
+    "companyid": "32275",
     "fincode": 217586,
-    "scripcode": 533260
+    "scripcode": 533260,
+    "tickertape_sid": "CARP"
   },
   {
     "name": "Career Point Edutech Limited",
@@ -25743,9 +26009,10 @@ const stockData: StockMapping[] =
     "isin": "INE0P6P01016",
     "symbol": "CPEDU",
     "stockid": "",
-    "companyid": "",
+    "companyid": "35225",
     "fincode": 242211,
-    "scripcode": 544499
+    "scripcode": 544499,
+    "tickertape_sid": "CPE"
   },
   {
     "name": "Captain Polyplast Limited",
@@ -25755,7 +26022,8 @@ const stockData: StockMapping[] =
     "isin": "INE536P01021",
     "symbol": "CPL",
     "stockid": "",
-    "companyid": ""
+    "companyid": "42077",
+    "tickertape_sid": "CPL"
   },
   {
     "name": "Aditya Infotech Limited",
@@ -25765,9 +26033,10 @@ const stockData: StockMapping[] =
     "isin": "INE819V01029",
     "symbol": "CPPLUS",
     "stockid": "",
-    "companyid": "",
+    "companyid": "46238",
     "fincode": 210949,
-    "scripcode": 544466
+    "scripcode": 544466,
+    "tickertape_sid": "CPP"
   },
   {
     "name": "Canara Robeco Asset Management Company Limited",
@@ -25777,9 +26046,10 @@ const stockData: StockMapping[] =
     "isin": "INE218I01013",
     "symbol": "CRAMC",
     "stockid": "",
-    "companyid": "",
+    "companyid": "6823",
     "fincode": 223571,
-    "scripcode": 544580
+    "scripcode": 544580,
+    "tickertape_sid": "CRAM"
   },
   {
     "name": "Cravatex Limited",
@@ -25789,7 +26059,8 @@ const stockData: StockMapping[] =
     "isin": "INE145E01017",
     "symbol": "CRAVATEX",
     "stockid": "",
-    "companyid": ""
+    "companyid": "13872",
+    "tickertape_sid": "CRAV"
   },
   {
     "name": "Crizac Limited",
@@ -25799,9 +26070,10 @@ const stockData: StockMapping[] =
     "isin": "INE0S4R01014",
     "symbol": "CRIZAC",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2206534",
     "fincode": 314702,
-    "scripcode": 544439
+    "scripcode": 544439,
+    "tickertape_sid": "CRIZ"
   },
   {
     "name": "Cressanda Railway Solutions Limited",
@@ -25811,7 +26083,8 @@ const stockData: StockMapping[] =
     "isin": "INE716D01033",
     "symbol": "CRSL",
     "stockid": "",
-    "companyid": ""
+    "companyid": "3878",
+    "tickertape_sid": "CRES"
   },
   {
     "name": "CSM Technologies Limited",
@@ -25821,9 +26094,10 @@ const stockData: StockMapping[] =
     "isin": "INE0ZK601013",
     "symbol": "CSM",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2282821",
     "fincode": 322690,
-    "scripcode": 544806
+    "scripcode": 544806,
+    "tickertape_sid": "CSM"
   },
   {
     "name": "Cura Technologies Limited",
@@ -25833,9 +26107,10 @@ const stockData: StockMapping[] =
     "isin": "INE117B01020",
     "symbol": "CURAA",
     "stockid": "",
-    "companyid": "",
+    "companyid": "3727",
     "fincode": 132332,
-    "scripcode": 532332
+    "scripcode": 532332,
+    "tickertape_sid": "CURA"
   },
   {
     "name": "Dai-Ichi Karkaria Limited",
@@ -25845,9 +26120,10 @@ const stockData: StockMapping[] =
     "isin": "INE928C01010",
     "symbol": "DAICHI",
     "stockid": "",
-    "companyid": "",
+    "companyid": "8246",
     "fincode": 126821,
-    "scripcode": 526821
+    "scripcode": 526821,
+    "tickertape_sid": "DAIC"
   },
   {
     "name": "Dam Capital Advisors Limited",
@@ -25857,9 +26133,10 @@ const stockData: StockMapping[] =
     "isin": "INE284H01025",
     "symbol": "DAMCAPITAL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "34372",
     "fincode": 221720,
-    "scripcode": 544316
+    "scripcode": 544316,
+    "tickertape_sid": "DAM"
   },
   {
     "name": "Davangere Sugar Company Limited",
@@ -25869,9 +26146,10 @@ const stockData: StockMapping[] =
     "isin": "INE179G01029",
     "symbol": "DAVANGERE",
     "stockid": "",
-    "companyid": "",
+    "companyid": "11798",
     "fincode": 251844,
-    "scripcode": 543267
+    "scripcode": 543267,
+    "tickertape_sid": "DAV"
   },
   {
     "name": "Deepak Builders & Engineers India Limited",
@@ -25881,9 +26159,10 @@ const stockData: StockMapping[] =
     "isin": "INE0OPA01027",
     "symbol": "DBEIL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2079500",
     "fincode": 314838,
-    "scripcode": 544276
+    "scripcode": 544276,
+    "tickertape_sid": "DBE"
   },
   {
     "name": "DCM Shriram International Limited",
@@ -25893,9 +26172,10 @@ const stockData: StockMapping[] =
     "isin": "INE0OU201013",
     "symbol": "DCMSIL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "3089",
     "fincode": 323880,
-    "scripcode": 544702
+    "scripcode": 544702,
+    "tickertape_sid": "DCMSI"
   },
   {
     "name": "Ddev Plastiks Industries Limited",
@@ -25905,9 +26185,10 @@ const stockData: StockMapping[] =
     "isin": "INE0HR601026",
     "symbol": "DDEVPLSTIK",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2027308",
     "fincode": 306836,
-    "scripcode": 543547
+    "scripcode": 543547,
+    "tickertape_sid": "DDE"
   },
   {
     "name": "Deccan Gold Mines Limited",
@@ -25917,9 +26198,10 @@ const stockData: StockMapping[] =
     "isin": "INE945F01025",
     "symbol": "DECNGOLD",
     "stockid": "",
-    "companyid": "",
+    "companyid": "3992",
     "fincode": 112068,
-    "scripcode": 512068
+    "scripcode": 512068,
+    "tickertape_sid": "DECN"
   },
   {
     "name": "Deep Polymers Limited",
@@ -25929,7 +26211,8 @@ const stockData: StockMapping[] =
     "isin": "INE00IY01012",
     "symbol": "DEEP",
     "stockid": "",
-    "companyid": ""
+    "companyid": "",
+    "tickertape_sid": "DEE"
   },
   {
     "name": "Denta Water and Infra Solutions Limited",
@@ -25939,9 +26222,10 @@ const stockData: StockMapping[] =
     "isin": "INE0R4L01018",
     "symbol": "DENTA",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2207841",
     "fincode": 313088,
-    "scripcode": 544345
+    "scripcode": 544345,
+    "tickertape_sid": "DENTA"
   },
   {
     "name": "Dev Accelerator Limited",
@@ -25951,9 +26235,10 @@ const stockData: StockMapping[] =
     "isin": "INE0VOV01021",
     "symbol": "DEVX",
     "stockid": "",
-    "companyid": "",
+    "companyid": "1942064",
     "fincode": 249288,
-    "scripcode": 544513
+    "scripcode": 544513,
+    "tickertape_sid": "DEVX"
   },
   {
     "name": "Dhabriya Polywood Limited",
@@ -25963,7 +26248,8 @@ const stockData: StockMapping[] =
     "isin": "INE260R01016",
     "symbol": "DHABRIYA",
     "stockid": "",
-    "companyid": ""
+    "companyid": "57603",
+    "tickertape_sid": "DHAB"
   },
   {
     "name": "DHARAN INFRA-EPC LIMITED",
@@ -25973,9 +26259,10 @@ const stockData: StockMapping[] =
     "isin": "INE278R01034",
     "symbol": "DHARAN",
     "stockid": "",
-    "companyid": "",
+    "companyid": "67647",
     "fincode": 273610,
-    "scripcode": 541161
+    "scripcode": 541161,
+    "tickertape_sid": "KARD"
   },
   {
     "name": "Dhatre Udyog Limited",
@@ -25985,7 +26272,8 @@ const stockData: StockMapping[] =
     "isin": "INE715T01031",
     "symbol": "DHATRE",
     "stockid": "",
-    "companyid": ""
+    "companyid": "64828",
+    "tickertape_sid": "NAR"
   },
   {
     "name": "Dhoot Transmission Limited",
@@ -25995,7 +26283,8 @@ const stockData: StockMapping[] =
     "isin": "INE01NH01023",
     "symbol": "DHOOTTRANS",
     "stockid": "",
-    "companyid": ""
+    "companyid": "2466600",
+    "tickertape_sid": "DHOO"
   },
   {
     "name": "Diamond Power Infrastructure Limited",
@@ -26005,9 +26294,10 @@ const stockData: StockMapping[] =
     "isin": "INE989C01038",
     "symbol": "DIACABS",
     "stockid": "",
-    "companyid": "",
+    "companyid": "10714",
     "fincode": 122163,
-    "scripcode": 522163
+    "scripcode": 522163,
+    "tickertape_sid": "DIAC"
   },
   {
     "name": "Diffusion Engineers Limited",
@@ -26017,9 +26307,10 @@ const stockData: StockMapping[] =
     "isin": "INE184O01015",
     "symbol": "DIFFNKG",
     "stockid": "",
-    "companyid": "",
+    "companyid": "41998",
     "fincode": 208053,
-    "scripcode": 544264
+    "scripcode": 544264,
+    "tickertape_sid": "DIF"
   },
   {
     "name": "Digidrive Distributors Limited",
@@ -26029,9 +26320,10 @@ const stockData: StockMapping[] =
     "isin": "INE0PSC01024",
     "symbol": "DIGIDRIVE",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2140680",
     "fincode": 311362,
-    "scripcode": 544079
+    "scripcode": 544079,
+    "tickertape_sid": "DIGID"
   },
   {
     "name": "Digitide Solutions Limited",
@@ -26041,9 +26333,10 @@ const stockData: StockMapping[] =
     "isin": "INE0U4701011",
     "symbol": "DIGITIDE",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2170547",
     "fincode": 320053,
-    "scripcode": 544413
+    "scripcode": 544413,
+    "tickertape_sid": "DIGIT"
   },
   {
     "name": "Disa India Limited",
@@ -26053,9 +26346,10 @@ const stockData: StockMapping[] =
     "isin": "INE131C01011",
     "symbol": "DISAQ",
     "stockid": "",
-    "companyid": "",
+    "companyid": "13982",
     "fincode": 100068,
-    "scripcode": 500068
+    "scripcode": 500068,
+    "tickertape_sid": "GEO"
   },
   {
     "name": "Dollex Agrotech Limited",
@@ -26065,7 +26359,8 @@ const stockData: StockMapping[] =
     "isin": "INE0JHH01011",
     "symbol": "DOLLEX",
     "stockid": "",
-    "companyid": ""
+    "companyid": "2102069",
+    "tickertape_sid": "DOLL"
   },
   {
     "name": "Dolphin Offshore Enterprises (India) Limited",
@@ -26075,9 +26370,10 @@ const stockData: StockMapping[] =
     "isin": "INE920A01037",
     "symbol": "DOLPHIN",
     "stockid": "",
-    "companyid": "",
+    "companyid": "8704",
     "fincode": 122261,
-    "scripcode": 522261
+    "scripcode": 522261,
+    "tickertape_sid": "DOLP"
   },
   {
     "name": "DCM Shriram Fine Chemicals Limited",
@@ -26087,9 +26383,10 @@ const stockData: StockMapping[] =
     "isin": "INE0OFM01015",
     "symbol": "DSFCL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2048258",
     "fincode": 323879,
-    "scripcode": 544703
+    "scripcode": 544703,
+    "tickertape_sid": "DSF"
   },
   {
     "name": "DS Kulkarni Developers Limited",
@@ -26099,7 +26396,8 @@ const stockData: StockMapping[] =
     "isin": "INE891A01022",
     "symbol": "DSKULKARNI",
     "stockid": "",
-    "companyid": ""
+    "companyid": "10832",
+    "tickertape_sid": "DSKL"
   },
   {
     "name": "East West Freight Carriers Limited",
@@ -26109,7 +26407,8 @@ const stockData: StockMapping[] =
     "isin": "INE595R01023",
     "symbol": "EASTWEST",
     "stockid": "",
-    "companyid": ""
+    "companyid": "64520",
+    "tickertape_sid": "EAS"
   },
   {
     "name": "GNG Electronics Limited",
@@ -26119,9 +26418,10 @@ const stockData: StockMapping[] =
     "isin": "INE18JU01028",
     "symbol": "EBGNG",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2246410",
     "fincode": 318418,
-    "scripcode": 544455
+    "scripcode": 544455,
+    "tickertape_sid": "EBG"
   },
   {
     "name": "EBIX Limited",
@@ -26131,7 +26431,8 @@ const stockData: StockMapping[] =
     "isin": "INE432F01032",
     "symbol": "EBIX",
     "stockid": "",
-    "companyid": ""
+    "companyid": "7438",
+    "tickertape_sid": "JRE"
   },
   {
     "name": "Eco Recycling Limited",
@@ -26141,7 +26442,8 @@ const stockData: StockMapping[] =
     "isin": "INE316A01038",
     "symbol": "ECORECO",
     "stockid": "",
-    "companyid": ""
+    "companyid": "7635",
+    "tickertape_sid": "ECOR"
   },
   {
     "name": "Ecos (India) Mobility & Hospitality Limited",
@@ -26151,9 +26453,10 @@ const stockData: StockMapping[] =
     "isin": "INE06HJ01020",
     "symbol": "ECOSMOBLTY",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2206535",
     "fincode": 314769,
-    "scripcode": 544239
+    "scripcode": 544239,
+    "tickertape_sid": "ECOS"
   },
   {
     "name": "EFC (I) Limited",
@@ -26163,9 +26466,10 @@ const stockData: StockMapping[] =
     "isin": "INE886D01026",
     "symbol": "EFCIL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "9008",
     "fincode": 112008,
-    "scripcode": 512008
+    "scripcode": 512008,
+    "tickertape_sid": "AMAN"
   },
   {
     "name": "Enviro Infra Engineers Limited",
@@ -26175,9 +26479,10 @@ const stockData: StockMapping[] =
     "isin": "INE0LLY01014",
     "symbol": "EIEL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2211234",
     "fincode": 307636,
-    "scripcode": 544290
+    "scripcode": 544290,
+    "tickertape_sid": "EIE"
   },
   {
     "name": "EKI Energy Services Limited",
@@ -26187,7 +26492,8 @@ const stockData: StockMapping[] =
     "isin": "INE0CPR01018",
     "symbol": "EKI",
     "stockid": "",
-    "companyid": ""
+    "companyid": "2003346",
+    "tickertape_sid": "EKI"
   },
   {
     "name": "Elantas Beck India Limited",
@@ -26197,9 +26503,10 @@ const stockData: StockMapping[] =
     "isin": "INE280B01018",
     "symbol": "ELANTAS",
     "stockid": "",
-    "companyid": "",
+    "companyid": "13827",
     "fincode": 100123,
-    "scripcode": 500123
+    "scripcode": 500123,
+    "tickertape_sid": "DRB"
   },
   {
     "name": "EL CID Investments Limited",
@@ -26209,9 +26516,10 @@ const stockData: StockMapping[] =
     "isin": "INE927X01018",
     "symbol": "ELCIDIN",
     "stockid": "",
-    "companyid": "",
+    "companyid": "8195",
     "fincode": 103681,
-    "scripcode": 503681
+    "scripcode": 503681,
+    "tickertape_sid": "ELC"
   },
   {
     "name": "Elitecon International Limited",
@@ -26221,9 +26529,10 @@ const stockData: StockMapping[] =
     "isin": "INE669R01026",
     "symbol": "ELITECON",
     "stockid": "",
-    "companyid": "",
+    "companyid": "63428",
     "fincode": 278126,
-    "scripcode": 539533
+    "scripcode": 539533,
+    "tickertape_sid": "ELI"
   },
   {
     "name": "Ellenbarrie Industrial Gases Limited",
@@ -26233,9 +26542,10 @@ const stockData: StockMapping[] =
     "isin": "INE236E01022",
     "symbol": "ELLEN",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2265628",
     "fincode": 205702,
-    "scripcode": 544421
+    "scripcode": 544421,
+    "tickertape_sid": "ELLE"
   },
   {
     "name": "Emmvee Photovoltaic Power Limited",
@@ -26245,9 +26555,10 @@ const stockData: StockMapping[] =
     "isin": "INE1C6T01020",
     "symbol": "EMMVEE",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2270215",
     "fincode": 213046,
-    "scripcode": 544608
+    "scripcode": 544608,
+    "tickertape_sid": "EMMV"
   },
   {
     "name": "Empire Industries Limited",
@@ -26257,7 +26568,8 @@ const stockData: StockMapping[] =
     "isin": "INE515H01014",
     "symbol": "EMPIND",
     "stockid": "",
-    "companyid": ""
+    "companyid": "13785",
+    "tickertape_sid": "EMPI"
   },
   {
     "name": "Empower India Limited",
@@ -26267,9 +26579,10 @@ const stockData: StockMapping[] =
     "isin": "INE507F01023",
     "symbol": "EMPOWER",
     "stockid": "",
-    "companyid": "",
+    "companyid": "3850",
     "fincode": 104351,
-    "scripcode": 504351
+    "scripcode": 504351,
+    "tickertape_sid": "EMP"
   },
   {
     "name": "Enkei Wheels (India) Limited",
@@ -26279,7 +26592,8 @@ const stockData: StockMapping[] =
     "isin": "INE130L01014",
     "symbol": "ENKEIWHEL",
     "stockid": "",
-    "companyid": ""
+    "companyid": "34174",
+    "tickertape_sid": "ENK"
   },
   {
     "name": "EPack Prefab Technologies Limited",
@@ -26289,9 +26603,10 @@ const stockData: StockMapping[] =
     "isin": "INE0MLS01022",
     "symbol": "EPACKPEB",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2254996",
     "fincode": 289243,
-    "scripcode": 544540
+    "scripcode": 544540,
+    "tickertape_sid": "EPAC"
   },
   {
     "name": "Essen Speciality Films Limited",
@@ -26301,7 +26616,8 @@ const stockData: StockMapping[] =
     "isin": "INE0ITO01014",
     "symbol": "ESFL",
     "stockid": "",
-    "companyid": ""
+    "companyid": "48748",
+    "tickertape_sid": "ESF"
   },
   {
     "name": "ETERNAL LIMITED",
@@ -26311,9 +26627,10 @@ const stockData: StockMapping[] =
     "isin": "INE758T01015",
     "symbol": "ETERNAL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "57948",
     "fincode": 252306,
-    "scripcode": 543320
+    "scripcode": 543320,
+    "tickertape_sid": "ZOM"
   },
   {
     "name": "Euro Panel Products Limited",
@@ -26323,9 +26640,10 @@ const stockData: StockMapping[] =
     "isin": "INE505V01016",
     "symbol": "EUROBOND",
     "stockid": "",
-    "companyid": "",
+    "companyid": "1967901",
     "fincode": 303892,
-    "scripcode": 544461
+    "scripcode": 544461,
+    "tickertape_sid": "EUROB"
   },
   {
     "name": "Euro Pratik Sales Limited",
@@ -26335,9 +26653,10 @@ const stockData: StockMapping[] =
     "isin": "INE198501012",
     "symbol": "EUROPRATIK",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2255008",
     "fincode": 318902,
-    "scripcode": 544519
+    "scripcode": 544519,
+    "tickertape_sid": "EUROP"
   },
   {
     "name": "Eurotex Industries and Exports Limited",
@@ -26347,9 +26666,10 @@ const stockData: StockMapping[] =
     "isin": "INE022C01012",
     "symbol": "EUROTEXIND",
     "stockid": "",
-    "companyid": "",
+    "companyid": "13798",
     "fincode": 121014,
-    "scripcode": 521014
+    "scripcode": 521014,
+    "tickertape_sid": "EURO"
   },
   {
     "name": "Excelsoft Technologies Limited",
@@ -26359,9 +26679,10 @@ const stockData: StockMapping[] =
     "isin": "INE606N01019",
     "symbol": "EXCELSOFT",
     "stockid": "",
-    "companyid": "",
+    "companyid": "47106",
     "fincode": 319459,
-    "scripcode": 544617
+    "scripcode": 544617,
+    "tickertape_sid": "EXCES"
   },
   {
     "name": "Fabtech Technologies Limited",
@@ -26371,9 +26692,10 @@ const stockData: StockMapping[] =
     "isin": "INE0HF201011",
     "symbol": "FABTECH",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2231001",
     "fincode": 317084,
-    "scripcode": 544558
+    "scripcode": 544558,
+    "tickertape_sid": "FABT"
   },
   {
     "name": "Fedders Holding Limited",
@@ -26383,9 +26705,10 @@ const stockData: StockMapping[] =
     "isin": "INE417D01020",
     "symbol": "FEDDERSHOL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "8560",
     "fincode": 111628,
-    "scripcode": 511628
+    "scripcode": 511628,
+    "tickertape_sid": "IMC"
   },
   {
     "name": "Fermenta Biotech Limited",
@@ -26395,9 +26718,10 @@ const stockData: StockMapping[] =
     "isin": "INE225B01021",
     "symbol": "FERMENTA",
     "stockid": "",
-    "companyid": "",
+    "companyid": "13813",
     "fincode": 106414,
-    "scripcode": 506414
+    "scripcode": 506414,
+    "tickertape_sid": "FERM"
   },
   {
     "name": "Finkurve Financial Services Limited",
@@ -26407,9 +26731,10 @@ const stockData: StockMapping[] =
     "isin": "INE734I01027",
     "symbol": "FINKURVE",
     "stockid": "",
-    "companyid": "",
+    "companyid": "3941",
     "fincode": 108954,
-    "scripcode": 508954
+    "scripcode": 508954,
+    "tickertape_sid": "FINK"
   },
   {
     "name": "Fischer Medical Ventures Limited",
@@ -26419,9 +26744,10 @@ const stockData: StockMapping[] =
     "isin": "INE771F01041",
     "symbol": "FISCHER",
     "stockid": "",
-    "companyid": "",
+    "companyid": "8583",
     "fincode": 124743,
-    "scripcode": 524743
+    "scripcode": 524743,
+    "tickertape_sid": "FIS"
   },
   {
     "name": "Fractal Analytics Limited",
@@ -26431,9 +26757,10 @@ const stockData: StockMapping[] =
     "isin": "INE212S01015",
     "symbol": "FRACTAL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "44893",
     "fincode": 215584,
-    "scripcode": 544700
+    "scripcode": 544700,
+    "tickertape_sid": "FRAC"
   },
   {
     "name": "Fredun Pharmaceuticals Limited",
@@ -26443,7 +26770,8 @@ const stockData: StockMapping[] =
     "isin": "INE194R01017",
     "symbol": "FREDUN",
     "stockid": "",
-    "companyid": ""
+    "companyid": "5725",
+    "tickertape_sid": "FRE"
   },
   {
     "name": "Frontier Springs Limited",
@@ -26453,9 +26781,10 @@ const stockData: StockMapping[] =
     "isin": "INE572D01014",
     "symbol": "FRONTSP",
     "stockid": "",
-    "companyid": "",
+    "companyid": "10370",
     "fincode": 122195,
-    "scripcode": 522195
+    "scripcode": 522195,
+    "tickertape_sid": "FRONS"
   },
   {
     "name": "Gala Precision Engineering Limited",
@@ -26465,9 +26794,10 @@ const stockData: StockMapping[] =
     "isin": "INE0RE001014",
     "symbol": "GALAPREC",
     "stockid": "",
-    "companyid": "",
+    "companyid": "40139",
     "fincode": 313998,
-    "scripcode": 544244
+    "scripcode": 544244,
+    "tickertape_sid": "GALAP"
   },
   {
     "name": "Ganesh Consumer Products Limited",
@@ -26477,9 +26807,10 @@ const stockData: StockMapping[] =
     "isin": "INE652V01016",
     "symbol": "GANESHCP",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2248748",
     "fincode": 267371,
-    "scripcode": 544528
+    "scripcode": 544528,
+    "tickertape_sid": "GANEC"
   },
   {
     "name": "GANESH HOUSING LIMITED",
@@ -26489,9 +26820,10 @@ const stockData: StockMapping[] =
     "isin": "INE460C01014",
     "symbol": "GANESHHOU",
     "stockid": "",
-    "companyid": "",
+    "companyid": "10519",
     "fincode": 126367,
-    "scripcode": 526367
+    "scripcode": 526367,
+    "tickertape_sid": "GHFC"
   },
   {
     "name": "Garuda Construction and Engineering Limited",
@@ -26501,9 +26833,10 @@ const stockData: StockMapping[] =
     "isin": "INE0JVO01026",
     "symbol": "GARUDA",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2206516",
     "fincode": 313768,
-    "scripcode": 544271
+    "scripcode": 544271,
+    "tickertape_sid": "GARU"
   },
   {
     "name": "GACM Technologies Limited",
@@ -26513,9 +26846,10 @@ const stockData: StockMapping[] =
     "isin": "INE224E01028",
     "symbol": "GATECH",
     "stockid": "",
-    "companyid": "",
+    "companyid": "5896",
     "fincode": 131723,
-    "scripcode": 531723
+    "scripcode": 531723,
+    "tickertape_sid": "STAM"
   },
   {
     "name": "GACM Technologies Limited",
@@ -26527,7 +26861,8 @@ const stockData: StockMapping[] =
     "stockid": "",
     "companyid": "",
     "fincode": 287482,
-    "scripcode": 570005
+    "scripcode": 570005,
+    "tickertape_sid": "STAMdv"
   },
   {
     "name": "Gaudium IVF and Women Health Limited",
@@ -26537,9 +26872,10 @@ const stockData: StockMapping[] =
     "isin": "INE0P8B01020",
     "symbol": "GAUDIUMIVF",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2253148",
     "fincode": 318914,
-    "scripcode": 544709
+    "scripcode": 544709,
+    "tickertape_sid": "GAU"
   },
   {
     "name": "Gretex Corporate Services Limited",
@@ -26549,9 +26885,10 @@ const stockData: StockMapping[] =
     "isin": "INE199P01028",
     "symbol": "GCSL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2013077",
     "fincode": 302465,
-    "scripcode": 543324
+    "scripcode": 543324,
+    "tickertape_sid": "GCS"
   },
   {
     "name": "Gem Aromatics Limited",
@@ -26561,9 +26898,10 @@ const stockData: StockMapping[] =
     "isin": "INE06XZ01023",
     "symbol": "GEMAROMA",
     "stockid": "",
-    "companyid": "",
+    "companyid": "1963095",
     "fincode": 318616,
-    "scripcode": 544491
+    "scripcode": 544491,
+    "tickertape_sid": "GEMA"
   },
   {
     "name": "Globe International Carriers Limited",
@@ -26573,8 +26911,9 @@ const stockData: StockMapping[] =
     "isin": "INE947T01022",
     "symbol": "GICL",
     "stockid": "",
-    "companyid": "",
-    "fincode": 283134
+    "companyid": "62312",
+    "fincode": 283134,
+    "tickertape_sid": "GLOR"
   },
   {
     "name": "GKB Ophthalmics Limited",
@@ -26584,7 +26923,8 @@ const stockData: StockMapping[] =
     "isin": "INE265D01015",
     "symbol": "GKB",
     "stockid": "",
-    "companyid": ""
+    "companyid": "5776",
+    "tickertape_sid": "GKB"
   },
   {
     "name": "GK Energy Limited",
@@ -26594,9 +26934,10 @@ const stockData: StockMapping[] =
     "isin": "INE1AG301022",
     "symbol": "GKENERGY",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2246411",
     "fincode": 318419,
-    "scripcode": 544525
+    "scripcode": 544525,
+    "tickertape_sid": "GKE"
   },
   {
     "name": "Gujarat Kidney And Super Speciality Limited",
@@ -26606,9 +26947,10 @@ const stockData: StockMapping[] =
     "isin": "INE0V0W01025",
     "symbol": "GKSL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2260249",
     "fincode": 319927,
-    "scripcode": 544666
+    "scripcode": 544666,
+    "tickertape_sid": "GKS"
   },
   {
     "name": "Globale Tessile Limited",
@@ -26618,9 +26960,10 @@ const stockData: StockMapping[] =
     "isin": "INE0URU01010",
     "symbol": "GLOBALE",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2000207",
     "fincode": 314869,
-    "scripcode": 544234
+    "scripcode": 544234,
+    "tickertape_sid": "GLOBE"
   },
   {
     "name": "Globe Civil Projects Limited",
@@ -26630,9 +26973,10 @@ const stockData: StockMapping[] =
     "isin": "INE0V3U01015",
     "symbol": "GLOBECIVIL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "40023",
     "fincode": 317344,
-    "scripcode": 544424
+    "scripcode": 544424,
+    "tickertape_sid": "GLOBC"
   },
   {
     "name": "Gloster Limited",
@@ -26642,9 +26986,10 @@ const stockData: StockMapping[] =
     "isin": "INE350Z01018",
     "symbol": "GLOSTERLTD",
     "stockid": "",
-    "companyid": "",
+    "companyid": "12267",
     "fincode": 244215,
-    "scripcode": 542351
+    "scripcode": 542351,
+    "tickertape_sid": "GLO"
   },
   {
     "name": "Glottis Limited",
@@ -26654,9 +26999,10 @@ const stockData: StockMapping[] =
     "isin": "INE0TQE01026",
     "symbol": "GLOTTIS",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2232019",
     "fincode": 317254,
-    "scripcode": 544557
+    "scripcode": 544557,
+    "tickertape_sid": "GLOT"
   },
   {
     "name": "GMR AIRPORTS LIMITED",
@@ -26666,9 +27012,10 @@ const stockData: StockMapping[] =
     "isin": "INE776C01039",
     "symbol": "GMRAIRPORT",
     "stockid": "",
-    "companyid": "",
+    "companyid": "1428",
     "fincode": 132754,
-    "scripcode": 532754
+    "scripcode": 532754,
+    "tickertape_sid": "GMRI"
   },
   {
     "name": "Gujarat Natural Resources Limited",
@@ -26678,9 +27025,10 @@ const stockData: StockMapping[] =
     "isin": "INE207H01026",
     "symbol": "GNRL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "10965",
     "fincode": 113536,
-    "scripcode": 513536
+    "scripcode": 513536,
+    "tickertape_sid": "GNR"
   },
   {
     "name": "Godavari Biorefineries Limited",
@@ -26690,9 +27038,10 @@ const stockData: StockMapping[] =
     "isin": "INE497S01012",
     "symbol": "GODAVARIB",
     "stockid": "",
-    "companyid": "",
+    "companyid": "50868",
     "fincode": 225011,
-    "scripcode": 544279
+    "scripcode": 544279,
+    "tickertape_sid": "GODA"
   },
   {
     "name": "Gradiente Infotainment Limited",
@@ -26702,9 +27051,10 @@ const stockData: StockMapping[] =
     "isin": "INE361K01017",
     "symbol": "GRADIENTE",
     "stockid": "",
-    "companyid": "",
+    "companyid": "6460",
     "fincode": 206703,
-    "scripcode": 590126
+    "scripcode": 590126,
+    "tickertape_sid": "GRAD"
   },
   {
     "name": "Grand Oak Canyons Distillery Limited",
@@ -26714,9 +27064,10 @@ const stockData: StockMapping[] =
     "isin": "INE926B01016",
     "symbol": "GRANDOAK",
     "stockid": "",
-    "companyid": "",
+    "companyid": "10879",
     "fincode": 123862,
-    "scripcode": 523862
+    "scripcode": 523862,
+    "tickertape_sid": "PIF"
   },
   {
     "name": "Graviss Hospitality Limited",
@@ -26726,9 +27077,10 @@ const stockData: StockMapping[] =
     "isin": "INE214F01026",
     "symbol": "GRAVISSHO",
     "stockid": "",
-    "companyid": "",
+    "companyid": "12624",
     "fincode": 109546,
-    "scripcode": 509546
+    "scripcode": 509546,
+    "tickertape_sid": "GRAVI"
   },
   {
     "name": "Billionbrains Garage Ventures Limited",
@@ -26738,9 +27090,10 @@ const stockData: StockMapping[] =
     "isin": "INE0HOQ01053",
     "symbol": "GROWW",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2282831",
     "fincode": 322541,
-    "scripcode": 544603
+    "scripcode": 544603,
+    "tickertape_sid": "GROWO"
   },
   {
     "name": "GSP Crop Science Limited",
@@ -26750,9 +27103,10 @@ const stockData: StockMapping[] =
     "isin": "INE713R01022",
     "symbol": "GSPCROP",
     "stockid": "",
-    "companyid": "",
+    "companyid": "40236",
     "fincode": 272082,
-    "scripcode": 544733
+    "scripcode": 544733,
+    "tickertape_sid": "GSP"
   },
   {
     "name": "G-TEC JAINX EDUCATION LIMITED",
@@ -26762,8 +27116,9 @@ const stockData: StockMapping[] =
     "isin": "INE586X01012",
     "symbol": "GTECJAINX",
     "stockid": "",
-    "companyid": "",
-    "fincode": 286849
+    "companyid": "66462",
+    "fincode": 286849,
+    "tickertape_sid": "KEET"
   },
   {
     "name": "Gujarat Themis Biosyn Limited",
@@ -26773,9 +27128,10 @@ const stockData: StockMapping[] =
     "isin": "INE942C01045",
     "symbol": "GUJTHEM",
     "stockid": "",
-    "companyid": "",
+    "companyid": "13666",
     "fincode": 106879,
-    "scripcode": 506879
+    "scripcode": 506879,
+    "tickertape_sid": "GUJTH"
   },
   {
     "name": "GE Power India Limited",
@@ -26785,9 +27141,10 @@ const stockData: StockMapping[] =
     "isin": "INE878A01011",
     "symbol": "GVPIL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "3714",
     "fincode": 132309,
-    "scripcode": 532309
+    "scripcode": 532309,
+    "tickertape_sid": "GEPO"
   },
   {
     "name": "GVP Infotech Limited",
@@ -26797,8 +27154,9 @@ const stockData: StockMapping[] =
     "isin": "INE382T01030",
     "symbol": "GVPTECH",
     "stockid": "",
-    "companyid": "",
-    "fincode": 279355
+    "companyid": "63391",
+    "fincode": 279355,
+    "tickertape_sid": "FOUT"
   },
   {
     "name": "Gyftr Limited",
@@ -26808,9 +27166,10 @@ const stockData: StockMapping[] =
     "isin": "INE724A01017",
     "symbol": "GYFTR",
     "stockid": "",
-    "companyid": "",
+    "companyid": "11353",
     "fincode": 107912,
-    "scripcode": 507912
+    "scripcode": 507912,
+    "tickertape_sid": "LKPM"
   },
   {
     "name": "Halder Venture Limited",
@@ -26820,9 +27179,10 @@ const stockData: StockMapping[] =
     "isin": "INE115S01010",
     "symbol": "HALDER",
     "stockid": "",
-    "companyid": "",
+    "companyid": "64205",
     "fincode": 280965,
-    "scripcode": 539854
+    "scripcode": 539854,
+    "tickertape_sid": "HAL"
   },
   {
     "name": "Haldyn Glass Limited",
@@ -26832,9 +27192,10 @@ const stockData: StockMapping[] =
     "isin": "INE506D01020",
     "symbol": "HALDYNGL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "8291",
     "fincode": 115147,
-    "scripcode": 515147
+    "scripcode": 515147,
+    "tickertape_sid": "HALD"
   },
   {
     "name": "HALEOS LABS LIMITED",
@@ -26844,9 +27205,10 @@ const stockData: StockMapping[] =
     "isin": "INE320X01016",
     "symbol": "HALEOSLABS",
     "stockid": "",
-    "companyid": "",
+    "companyid": "65362",
     "fincode": 287106,
-    "scripcode": 540679
+    "scripcode": 540679,
+    "tickertape_sid": "SMSL"
   },
   {
     "name": "Hampton Sky Realty Limited",
@@ -26856,7 +27218,8 @@ const stockData: StockMapping[] =
     "isin": "INE299D01022",
     "symbol": "HAMPTON",
     "stockid": "",
-    "companyid": ""
+    "companyid": "10292",
+    "tickertape_sid": "RPI"
   },
   {
     "name": "Hawkins Cookers Limited",
@@ -26866,9 +27229,10 @@ const stockData: StockMapping[] =
     "isin": "INE979B01015",
     "symbol": "HAWKINCOOK",
     "stockid": "",
-    "companyid": "",
+    "companyid": "13632",
     "fincode": 108486,
-    "scripcode": 508486
+    "scripcode": 508486,
+    "tickertape_sid": "HAWK"
   },
   {
     "name": "Hazoor Multi Projects Limited",
@@ -26878,7 +27242,8 @@ const stockData: StockMapping[] =
     "isin": "INE550F01049",
     "symbol": "HAZOOR",
     "stockid": "",
-    "companyid": ""
+    "companyid": "2046",
+    "tickertape_sid": "HAZ"
   },
   {
     "name": "HB Estate Developers Limited",
@@ -26888,9 +27253,10 @@ const stockData: StockMapping[] =
     "isin": "INE640B01021",
     "symbol": "HBESD",
     "stockid": "",
-    "companyid": "",
+    "companyid": "4240",
     "fincode": 132334,
-    "scripcode": 532334
+    "scripcode": 532334,
+    "tickertape_sid": "HBES"
   },
   {
     "name": "HBL Engineering Limited",
@@ -26900,9 +27266,10 @@ const stockData: StockMapping[] =
     "isin": "INE292B01021",
     "symbol": "HBLENGINE",
     "stockid": "",
-    "companyid": "",
+    "companyid": "12111",
     "fincode": 117271,
-    "scripcode": 517271
+    "scripcode": 517271,
+    "tickertape_sid": "HBLS"
   },
   {
     "name": "HB Portfolio Limited",
@@ -26912,7 +27279,8 @@ const stockData: StockMapping[] =
     "isin": "INE638B01025",
     "symbol": "HBPOR",
     "stockid": "",
-    "companyid": ""
+    "companyid": "4233",
+    "tickertape_sid": "HBP"
   },
   {
     "name": "HDB Financial Services Limited",
@@ -26922,9 +27290,10 @@ const stockData: StockMapping[] =
     "isin": "INE756I01012",
     "symbol": "HDBFS",
     "stockid": "",
-    "companyid": "",
+    "companyid": "28788",
     "fincode": 218756,
-    "scripcode": 544429
+    "scripcode": 544429,
+    "tickertape_sid": "HDB"
   },
   {
     "name": "Hexagon Nutrition Limited",
@@ -26934,9 +27303,10 @@ const stockData: StockMapping[] =
     "isin": "INE0JUI01012",
     "symbol": "HEXAGON",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2035954",
     "fincode": 226528,
-    "scripcode": 544785
+    "scripcode": 544785,
+    "tickertape_sid": "HEX"
   },
   {
     "name": "Hexaware Technologies Limited",
@@ -26946,9 +27316,10 @@ const stockData: StockMapping[] =
     "isin": "INE093A01041",
     "symbol": "HEXT",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2254981",
     "fincode": 132129,
-    "scripcode": 544362
+    "scripcode": 544362,
+    "tickertape_sid": "HEXT"
   },
   {
     "name": "HandsOn Global Management (HGM) Limited",
@@ -26958,9 +27329,10 @@ const stockData: StockMapping[] =
     "isin": "INE596H01014",
     "symbol": "HGM",
     "stockid": "",
-    "companyid": "",
+    "companyid": "15319",
     "fincode": 132761,
-    "scripcode": 532761
+    "scripcode": 532761,
+    "tickertape_sid": "HOVS"
   },
   {
     "name": "Highway Infrastructure Limited",
@@ -26970,9 +27342,10 @@ const stockData: StockMapping[] =
     "isin": "INE00RL01028",
     "symbol": "HILINFRA",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2232247",
     "fincode": 277546,
-    "scripcode": 544477
+    "scripcode": 544477,
+    "tickertape_sid": "HILI"
   },
   {
     "name": "Hindustan Adhesives Limited",
@@ -26982,7 +27355,8 @@ const stockData: StockMapping[] =
     "isin": "INE074C01013",
     "symbol": "HINDADH",
     "stockid": "",
-    "companyid": ""
+    "companyid": "8840",
+    "tickertape_sid": "HINDD"
   },
   {
     "name": "Hind Aluminium Industries Limited",
@@ -26992,7 +27366,8 @@ const stockData: StockMapping[] =
     "isin": "INE227B01019",
     "symbol": "HINDALUMI",
     "stockid": "",
-    "companyid": ""
+    "companyid": "5543",
+    "tickertape_sid": "HIN"
   },
   {
     "name": "Hariyana Ship Breakers Limited",
@@ -27002,7 +27377,8 @@ const stockData: StockMapping[] =
     "isin": "INE400G01011",
     "symbol": "HRYNSHP",
     "stockid": "",
-    "companyid": ""
+    "companyid": "4576",
+    "tickertape_sid": "HRY"
   },
   {
     "name": "Hyundai Motor India Limited",
@@ -27012,9 +27388,10 @@ const stockData: StockMapping[] =
     "isin": "INE0V6F01027",
     "symbol": "HYUNDAI",
     "stockid": "",
-    "companyid": "",
+    "companyid": "4461",
     "fincode": 208361,
-    "scripcode": 544274
+    "scripcode": 544274,
+    "tickertape_sid": "HYU"
   },
   {
     "name": "Indiabulls Limited",
@@ -27024,9 +27401,10 @@ const stockData: StockMapping[] =
     "isin": "INE126M01010",
     "symbol": "IBULLSLTD",
     "stockid": "",
-    "companyid": "",
+    "companyid": "24222",
     "fincode": 210289,
-    "scripcode": 533520
+    "scripcode": 533520,
+    "tickertape_sid": "IIAB"
   },
   {
     "name": "ICICI Prudential Asset Management Company Limited",
@@ -27036,9 +27414,10 @@ const stockData: StockMapping[] =
     "isin": "INE346A01027",
     "symbol": "ICICIAMC",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2686",
     "fincode": 208364,
-    "scripcode": 544658
+    "scripcode": 544658,
+    "tickertape_sid": "ICIAI"
   },
   {
     "name": "Indogulf Cropsciences Limited",
@@ -27048,9 +27427,10 @@ const stockData: StockMapping[] =
     "isin": "INE05J901018",
     "symbol": "IGCL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "1962480",
     "fincode": 317275,
-    "scripcode": 544432
+    "scripcode": 544432,
+    "tickertape_sid": "IGCL"
   },
   {
     "name": "International Gemological Institute Limited",
@@ -27060,9 +27440,10 @@ const stockData: StockMapping[] =
     "isin": "INE0Q9301021",
     "symbol": "IGIL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2226710",
     "fincode": 316659,
-    "scripcode": 544311
+    "scripcode": 544311,
+    "tickertape_sid": "IGI"
   },
   {
     "name": "IIFL Capital Services Limited",
@@ -27072,9 +27453,10 @@ const stockData: StockMapping[] =
     "isin": "INE489L01022",
     "symbol": "IIFLCAPS",
     "stockid": "",
-    "companyid": "",
+    "companyid": "22223",
     "fincode": 244005,
-    "scripcode": 542773
+    "scripcode": 542773,
+    "tickertape_sid": "IIFS"
   },
   {
     "name": "Inventurus Knowledge Solutions Limited",
@@ -27084,9 +27466,10 @@ const stockData: StockMapping[] =
     "isin": "INE115Q01022",
     "symbol": "IKS",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2225348",
     "fincode": 250870,
-    "scripcode": 544309
+    "scripcode": 544309,
+    "tickertape_sid": "IKS"
   },
   {
     "name": "Insolation Energy Limited",
@@ -27096,9 +27479,10 @@ const stockData: StockMapping[] =
     "isin": "INE0LGX01024",
     "symbol": "INA",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2080074",
     "fincode": 306788,
-    "scripcode": 543620
+    "scripcode": 543620,
+    "tickertape_sid": "INI"
   },
   {
     "name": "Indiqube Spaces Limited",
@@ -27108,9 +27492,10 @@ const stockData: StockMapping[] =
     "isin": "INE06ST01018",
     "symbol": "INDIQUBE",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2248741",
     "fincode": 318571,
-    "scripcode": 544454
+    "scripcode": 544454,
+    "tickertape_sid": "INDIQ"
   },
   {
     "name": "Indo Farm Equipment Limited",
@@ -27120,9 +27505,10 @@ const stockData: StockMapping[] =
     "isin": "INE622H01018",
     "symbol": "INDOFARM",
     "stockid": "",
-    "companyid": "",
+    "companyid": "49750",
     "fincode": 211763,
-    "scripcode": 544328
+    "scripcode": 544328,
+    "tickertape_sid": "INDOI"
   },
   {
     "name": "Indokem Limited",
@@ -27132,7 +27518,8 @@ const stockData: StockMapping[] =
     "isin": "INE716F01012",
     "symbol": "INDOKEM",
     "stockid": "",
-    "companyid": ""
+    "companyid": "13484",
+    "tickertape_sid": "IKEM"
   },
   {
     "name": "INDO-MIM Limited",
@@ -27142,7 +27529,8 @@ const stockData: StockMapping[] =
     "isin": "INE084101034",
     "symbol": "INDOMIM",
     "stockid": "",
-    "companyid": ""
+    "companyid": "46243",
+    "tickertape_sid": "INDOD"
   },
   {
     "name": "Indo Us Biotech Limited",
@@ -27152,9 +27540,10 @@ const stockData: StockMapping[] =
     "isin": "INE250Z01010",
     "symbol": "INDOUS",
     "stockid": "",
-    "companyid": "",
+    "companyid": "67880",
     "fincode": 288623,
-    "scripcode": 541304
+    "scripcode": 541304,
+    "tickertape_sid": "IND"
   },
   {
     "name": "Industrial & Prudential Investment Company Limited",
@@ -27164,9 +27553,10 @@ const stockData: StockMapping[] =
     "isin": "INE620D01011",
     "symbol": "INDPRUD",
     "stockid": "",
-    "companyid": "",
+    "companyid": "3848",
     "fincode": 101298,
-    "scripcode": 501298
+    "scripcode": 501298,
+    "tickertape_sid": "INDP"
   },
   {
     "name": "Innova Captab Limited",
@@ -27176,9 +27566,10 @@ const stockData: StockMapping[] =
     "isin": "INE0DUT01020",
     "symbol": "INNOVACAP",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2161468",
     "fincode": 306605,
-    "scripcode": 544067
+    "scripcode": 544067,
+    "tickertape_sid": "INNOP"
   },
   {
     "name": "Innovana Thinklabs Limited",
@@ -27188,9 +27579,10 @@ const stockData: StockMapping[] =
     "isin": "INE403Y01018",
     "symbol": "INNOVANA",
     "stockid": "",
-    "companyid": "",
+    "companyid": "67251",
     "fincode": 287772,
-    "scripcode": 544302
+    "scripcode": 544302,
+    "tickertape_sid": "INTB"
   },
   {
     "name": "Innovision Limited",
@@ -27200,9 +27592,10 @@ const stockData: StockMapping[] =
     "isin": "INE0ADB01012",
     "symbol": "INNOVISION",
     "stockid": "",
-    "companyid": "",
+    "companyid": "1962749",
     "fincode": 316598,
-    "scripcode": 544732
+    "scripcode": 544732,
+    "tickertape_sid": "INNOI"
   },
   {
     "name": "Investment & Precision Castings Limited",
@@ -27212,9 +27605,10 @@ const stockData: StockMapping[] =
     "isin": "INE155E01016",
     "symbol": "INVPRECQ",
     "stockid": "",
-    "companyid": "",
+    "companyid": "4560",
     "fincode": 104786,
-    "scripcode": 504786
+    "scripcode": 504786,
+    "tickertape_sid": "INV"
   },
   {
     "name": "IP Rings Limited",
@@ -27224,7 +27618,8 @@ const stockData: StockMapping[] =
     "isin": "INE558A01019",
     "symbol": "IPRINGLTD",
     "stockid": "",
-    "companyid": ""
+    "companyid": "11396",
+    "tickertape_sid": "IPR"
   },
   {
     "name": "IRM Energy Limited",
@@ -27234,9 +27629,10 @@ const stockData: StockMapping[] =
     "isin": "INE07U701015",
     "symbol": "IRMENERGY",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2153874",
     "fincode": 308582,
-    "scripcode": 544004
+    "scripcode": 544004,
+    "tickertape_sid": "IRM"
   },
   {
     "name": "Ishan Dyes and Chemicals Limited",
@@ -27246,9 +27642,10 @@ const stockData: StockMapping[] =
     "isin": "INE561M01018",
     "symbol": "ISHANCH",
     "stockid": "",
-    "companyid": "",
+    "companyid": "7734",
     "fincode": 131109,
-    "scripcode": 531109
+    "scripcode": 531109,
+    "tickertape_sid": "ISH"
   },
   {
     "name": "I S T Limited",
@@ -27258,7 +27655,8 @@ const stockData: StockMapping[] =
     "isin": "INE684B01029",
     "symbol": "ISTLTD",
     "stockid": "",
-    "companyid": ""
+    "companyid": "11957",
+    "tickertape_sid": "ISTL"
   },
   {
     "name": "ITC Hotels Limited",
@@ -27268,9 +27666,10 @@ const stockData: StockMapping[] =
     "isin": "INE379A01028",
     "symbol": "ITCHOTELS",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2246532",
     "fincode": 318678,
-    "scripcode": 544325
+    "scripcode": 544325,
+    "tickertape_sid": "ITCH"
   },
   {
     "name": "ITL Industries Limited",
@@ -27280,7 +27679,8 @@ const stockData: StockMapping[] =
     "isin": "INE478D01014",
     "symbol": "ITL",
     "stockid": "",
-    "companyid": ""
+    "companyid": "10681",
+    "tickertape_sid": "ITL"
   },
   {
     "name": "Ivalue Infosolutions Limited",
@@ -27292,7 +27692,8 @@ const stockData: StockMapping[] =
     "stockid": "",
     "companyid": "",
     "fincode": 316917,
-    "scripcode": 544523
+    "scripcode": 544523,
+    "tickertape_sid": "IVA"
   },
   {
     "name": "The Indian Wood Products Company Limited",
@@ -27302,9 +27703,10 @@ const stockData: StockMapping[] =
     "isin": "INE586E01020",
     "symbol": "IWP",
     "stockid": "",
-    "companyid": "",
+    "companyid": "4819",
     "fincode": 213344,
-    "scripcode": 540954
+    "scripcode": 540954,
+    "tickertape_sid": "IWP"
   },
   {
     "name": "Jain Resource Recycling Limited",
@@ -27314,9 +27716,10 @@ const stockData: StockMapping[] =
     "isin": "INE0YD401026",
     "symbol": "JAINREC",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2260247",
     "fincode": 319986,
-    "scripcode": 544537
+    "scripcode": 544537,
+    "tickertape_sid": "JAINR"
   },
   {
     "name": "Jaro Institute of Technology Management and Research Limited",
@@ -27326,9 +27729,10 @@ const stockData: StockMapping[] =
     "isin": "INE00YJ01010",
     "symbol": "JARO",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2233446",
     "fincode": 317399,
-    "scripcode": 544534
+    "scripcode": 544534,
+    "tickertape_sid": "JAR"
   },
   {
     "name": "Jaykay Enterprises Limited",
@@ -27338,9 +27742,10 @@ const stockData: StockMapping[] =
     "isin": "INE903A01025",
     "symbol": "JAYKAY",
     "stockid": "",
-    "companyid": "",
+    "companyid": "13556",
     "fincode": 100306,
-    "scripcode": 500306
+    "scripcode": 500306,
+    "tickertape_sid": "JKS"
   },
   {
     "name": "Jenburkt Pharmaceuticals Limited",
@@ -27350,7 +27755,8 @@ const stockData: StockMapping[] =
     "isin": "INE354A01013",
     "symbol": "JENBURPH",
     "stockid": "",
-    "companyid": ""
+    "companyid": "8732",
+    "tickertape_sid": "JEN"
   },
   {
     "name": "Jinkushal Industries Limited",
@@ -27360,9 +27766,10 @@ const stockData: StockMapping[] =
     "isin": "INE1FF001016",
     "symbol": "JKIPL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2269119",
     "fincode": 320397,
-    "scripcode": 544547
+    "scripcode": 544547,
+    "tickertape_sid": "JKI"
   },
   {
     "name": "Jupiter Life Line Hospitals Limited",
@@ -27372,9 +27779,10 @@ const stockData: StockMapping[] =
     "isin": "INE682M01020",
     "symbol": "JLHL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "42402",
     "fincode": 277614,
-    "scripcode": 543980
+    "scripcode": 543980,
+    "tickertape_sid": "JLH"
   },
   {
     "name": "Juniper Green Energy Limited",
@@ -27384,7 +27792,8 @@ const stockData: StockMapping[] =
     "isin": "INE05C901015",
     "symbol": "JNPR",
     "stockid": "",
-    "companyid": ""
+    "companyid": "2269123",
+    "tickertape_sid": "JNP"
   },
   {
     "name": "Jeena Sikho Lifecare Limited",
@@ -27394,9 +27803,10 @@ const stockData: StockMapping[] =
     "isin": "INE0J5801029",
     "symbol": "JSLL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2035376",
     "fincode": 303723,
-    "scripcode": 544476
+    "scripcode": 544476,
+    "tickertape_sid": "JSLL"
   },
   {
     "name": "JSW Cement Limited",
@@ -27406,9 +27816,10 @@ const stockData: StockMapping[] =
     "isin": "INE718I01012",
     "symbol": "JSWCEMENT",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2225701",
     "fincode": 226611,
-    "scripcode": 544480
+    "scripcode": 544480,
+    "tickertape_sid": "JSWC"
   },
   {
     "name": "JSW Dulux Limited",
@@ -27418,9 +27829,10 @@ const stockData: StockMapping[] =
     "isin": "INE133A01029",
     "symbol": "JSWDULUX",
     "stockid": "",
-    "companyid": "",
+    "companyid": "13601",
     "fincode": 100710,
-    "scripcode": 500710
+    "scripcode": 500710,
+    "tickertape_sid": "AKZO"
   },
   {
     "name": "Jubilant Agri and Consumer Products Limited",
@@ -27430,9 +27842,10 @@ const stockData: StockMapping[] =
     "isin": "INE03CC01015",
     "symbol": "JUBLCPL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "41278",
     "fincode": 277613,
-    "scripcode": 544355
+    "scripcode": 544355,
+    "tickertape_sid": "JUBLC"
   },
   {
     "name": "Jyoti Resins & Adhesives Limited",
@@ -27442,7 +27855,8 @@ const stockData: StockMapping[] =
     "isin": "INE577D01013",
     "symbol": "JYOTIRES",
     "stockid": "",
-    "companyid": ""
+    "companyid": "4570",
+    "tickertape_sid": "JYOTI"
   },
   {
     "name": "Sai Silks (Kalamandir) Limited",
@@ -27452,9 +27866,10 @@ const stockData: StockMapping[] =
     "isin": "INE438K01021",
     "symbol": "KALAMANDIR",
     "stockid": "",
-    "companyid": "",
+    "companyid": "31239",
     "fincode": 218929,
-    "scripcode": 543989
+    "scripcode": 543989,
+    "tickertape_sid": "KALAM"
   },
   {
     "name": "Kalpataru Limited",
@@ -27464,9 +27879,10 @@ const stockData: StockMapping[] =
     "isin": "INE227J01012",
     "symbol": "KALPATARU",
     "stockid": "",
-    "companyid": "",
+    "companyid": "54848",
     "fincode": 222263,
-    "scripcode": 544423
+    "scripcode": 544423,
+    "tickertape_sid": "KALP"
   },
   {
     "name": "Kama Holdings Limited",
@@ -27476,9 +27892,10 @@ const stockData: StockMapping[] =
     "isin": "INE411F01010",
     "symbol": "KAMAHOLD",
     "stockid": "",
-    "companyid": "",
+    "companyid": "15381",
     "fincode": 132468,
-    "scripcode": 532468
+    "scripcode": 532468,
+    "tickertape_sid": "KAM"
   },
   {
     "name": "Kamanwala Housing Construction Limited",
@@ -27488,7 +27905,8 @@ const stockData: StockMapping[] =
     "isin": "INE344D01018",
     "symbol": "KAMANWALA",
     "stockid": "",
-    "companyid": ""
+    "companyid": "11337",
+    "tickertape_sid": "KAMAN"
   },
   {
     "name": "Kanchi Karpooram Limited",
@@ -27498,9 +27916,10 @@ const stockData: StockMapping[] =
     "isin": "INE081G01019",
     "symbol": "KANCHI",
     "stockid": "",
-    "companyid": "",
+    "companyid": "6670",
     "fincode": 238273,
-    "scripcode": 538896
+    "scripcode": 538896,
+    "tickertape_sid": "KANCH"
   },
   {
     "name": "Kanco Tea & Industries Limited",
@@ -27510,7 +27929,8 @@ const stockData: StockMapping[] =
     "isin": "INE398L01017",
     "symbol": "KANCOTEA",
     "stockid": "",
-    "companyid": ""
+    "companyid": "42082",
+    "tickertape_sid": "KANC"
   },
   {
     "name": "Kavveri Defence & Wireless Technologies Limited",
@@ -27520,9 +27940,10 @@ const stockData: StockMapping[] =
     "isin": "INE641C01019",
     "symbol": "KAVDEFENCE",
     "stockid": "",
-    "companyid": "",
+    "companyid": "5036",
     "fincode": 190041,
-    "scripcode": 590041
+    "scripcode": 590041,
+    "tickertape_sid": "KATL"
   },
   {
     "name": "KD Green Industries Limited",
@@ -27532,7 +27953,8 @@ const stockData: StockMapping[] =
     "isin": "INE348N01042",
     "symbol": "KDGREEN",
     "stockid": "",
-    "companyid": ""
+    "companyid": "8857",
+    "tickertape_sid": "UNIM"
   },
   {
     "name": "Kiran Vyapar Limited",
@@ -27542,9 +27964,10 @@ const stockData: StockMapping[] =
     "isin": "INE555P01013",
     "symbol": "KIRANVYPAR",
     "stockid": "",
-    "companyid": "",
+    "companyid": "41087",
     "fincode": 241877,
-    "scripcode": 537750
+    "scripcode": 537750,
+    "tickertape_sid": "KIR"
   },
   {
     "name": "OnEMI Technology Solutions Limited",
@@ -27554,9 +27977,10 @@ const stockData: StockMapping[] =
     "isin": "INE12F801023",
     "symbol": "KISSHT",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2275544",
     "fincode": 322110,
-    "scripcode": 544754
+    "scripcode": 544754,
+    "tickertape_sid": "KISS"
   },
   {
     "name": "KJMC Financial Services Limited",
@@ -27566,7 +27990,8 @@ const stockData: StockMapping[] =
     "isin": "INE533C01018",
     "symbol": "KJMCFIN",
     "stockid": "",
-    "companyid": ""
+    "companyid": "7943",
+    "tickertape_sid": "KJMC"
   },
   {
     "name": "Kilburn Engineering Limited",
@@ -27576,9 +28001,10 @@ const stockData: StockMapping[] =
     "isin": "INE338F01015",
     "symbol": "KLBRENG-B",
     "stockid": "",
-    "companyid": "",
+    "companyid": "13467",
     "fincode": 122101,
-    "scripcode": 522101
+    "scripcode": 522101,
+    "tickertape_sid": "KILBU"
   },
   {
     "name": "K M C Speciality Hospitals (India) Limited",
@@ -27588,7 +28014,8 @@ const stockData: StockMapping[] =
     "isin": "INE879K01018",
     "symbol": "KMCSHIL",
     "stockid": "",
-    "companyid": ""
+    "companyid": "11294",
+    "tickertape_sid": "KMC"
   },
   {
     "name": "Knowledge Marine & Engineering Works Limited",
@@ -27598,9 +28025,10 @@ const stockData: StockMapping[] =
     "isin": "INE0CJD01037",
     "symbol": "KMEW",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2002483",
     "fincode": 300391,
-    "scripcode": 543273
+    "scripcode": 543273,
+    "tickertape_sid": "KME"
   },
   {
     "name": "Knack Packaging Limited",
@@ -27610,9 +28038,10 @@ const stockData: StockMapping[] =
     "isin": "INE17QZ01016",
     "symbol": "KNACK",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2282823",
     "fincode": 322344,
-    "scripcode": 544814
+    "scripcode": 544814,
+    "tickertape_sid": "KNAC"
   },
   {
     "name": "KN Agri Resources Limited",
@@ -27622,8 +28051,9 @@ const stockData: StockMapping[] =
     "isin": "INE0KNW01016",
     "symbol": "KNAGRI",
     "stockid": "",
-    "companyid": "",
-    "fincode": 237803
+    "companyid": "46677",
+    "fincode": 237803,
+    "tickertape_sid": "KNA"
   },
   {
     "name": "Kothari Industrial Corporation Limited",
@@ -27633,9 +28063,10 @@ const stockData: StockMapping[] =
     "isin": "INE972A01020",
     "symbol": "KOTIC",
     "stockid": "",
-    "companyid": "",
+    "companyid": "13463",
     "fincode": 109732,
-    "scripcode": 509732
+    "scripcode": 509732,
+    "tickertape_sid": "KOT"
   },
   {
     "name": "Kotyark Industries Limited",
@@ -27645,9 +28076,10 @@ const stockData: StockMapping[] =
     "isin": "INE0J0B01017",
     "symbol": "KOTYARK",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2017383",
     "fincode": 303646,
-    "scripcode": 544726
+    "scripcode": 544726,
+    "tickertape_sid": "KOTY"
   },
   {
     "name": "K.P. Energy Limited",
@@ -27657,9 +28089,10 @@ const stockData: StockMapping[] =
     "isin": "INE127T01021",
     "symbol": "KPEL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "63836",
     "fincode": 279870,
-    "scripcode": 539686
+    "scripcode": 539686,
+    "tickertape_sid": "KPE"
   },
   {
     "name": "Kwality Pharmaceuticals Limited",
@@ -27669,9 +28102,10 @@ const stockData: StockMapping[] =
     "isin": "INE552U01010",
     "symbol": "KPL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "64397",
     "fincode": 281566,
-    "scripcode": 539997
+    "scripcode": 539997,
+    "tickertape_sid": "KPL"
   },
   {
     "name": "Krishival Foods Limited",
@@ -27681,9 +28115,10 @@ const stockData: StockMapping[] =
     "isin": "INE0GGO01015",
     "symbol": "KRISHIVAL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2035073",
     "fincode": 305243,
-    "scripcode": 544416
+    "scripcode": 544416,
+    "tickertape_sid": "KRISI"
   },
   {
     "name": "Krishna Defence And Allied Industries Limited",
@@ -27693,8 +28128,9 @@ const stockData: StockMapping[] =
     "isin": "INE0J5601015",
     "symbol": "KRISHNADEF",
     "stockid": "",
-    "companyid": "",
-    "fincode": 305293
+    "companyid": "2035074",
+    "fincode": 305293,
+    "tickertape_sid": "KRISN"
   },
   {
     "name": "KRN Heat Exchanger and Refrigeration Limited",
@@ -27704,9 +28140,10 @@ const stockData: StockMapping[] =
     "isin": "INE0Q3J01015",
     "symbol": "KRN",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2206541",
     "fincode": 313583,
-    "scripcode": 544263
+    "scripcode": 544263,
+    "tickertape_sid": "KRN"
   },
   {
     "name": "Kross Limited",
@@ -27716,9 +28153,10 @@ const stockData: StockMapping[] =
     "isin": "INE0O6601022",
     "symbol": "KROSS",
     "stockid": "",
-    "companyid": "",
+    "companyid": "38804",
     "fincode": 256247,
-    "scripcode": 544253
+    "scripcode": 544253,
+    "tickertape_sid": "KROS"
   },
   {
     "name": "KSE Limited",
@@ -27728,7 +28166,8 @@ const stockData: StockMapping[] =
     "isin": "INE953E01022",
     "symbol": "KSE",
     "stockid": "",
-    "companyid": ""
+    "companyid": "8983",
+    "tickertape_sid": "KSE"
   },
   {
     "name": "KSH International Limited",
@@ -27738,9 +28177,10 @@ const stockData: StockMapping[] =
     "isin": "INE987S01020",
     "symbol": "KSHINTL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "1965687",
     "fincode": 320775,
-    "scripcode": 544664
+    "scripcode": 544664,
+    "tickertape_sid": "KSHI"
   },
   {
     "name": "KSR Footwear Limited",
@@ -27750,9 +28190,10 @@ const stockData: StockMapping[] =
     "isin": "INE1SPP01016",
     "symbol": "KSR",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2234143",
     "fincode": 320942,
-    "scripcode": 544615
+    "scripcode": 544615,
+    "tickertape_sid": "KSR"
   },
   {
     "name": "Kusumgar Limited",
@@ -27762,7 +28203,8 @@ const stockData: StockMapping[] =
     "isin": "INE0ISX01025",
     "symbol": "KUSUMGAR",
     "stockid": "",
-    "companyid": ""
+    "companyid": "2282815",
+    "tickertape_sid": "KUSUM"
   },
   {
     "name": "Kwality Wall's (India) Limited",
@@ -27772,9 +28214,10 @@ const stockData: StockMapping[] =
     "isin": "INE2KCE01013",
     "symbol": "KWIL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2266224",
     "fincode": 323597,
-    "scripcode": 544622
+    "scripcode": 544622,
+    "tickertape_sid": "KWI"
   },
   {
     "name": "Ladderup Finance Limited",
@@ -27784,7 +28227,8 @@ const stockData: StockMapping[] =
     "isin": "INE519D01015",
     "symbol": "LADDERUP",
     "stockid": "",
-    "companyid": ""
+    "companyid": "7801",
+    "tickertape_sid": "LADD"
   },
   {
     "name": "Lahoti Overseas Limited",
@@ -27794,9 +28238,10 @@ const stockData: StockMapping[] =
     "isin": "INE515C01023",
     "symbol": "LAHOTIOV",
     "stockid": "",
-    "companyid": "",
+    "companyid": "5758",
     "fincode": 131842,
-    "scripcode": 531842
+    "scripcode": 531842,
+    "tickertape_sid": "LAH"
   },
   {
     "name": "Lakshmi Mills Company Limited",
@@ -27806,7 +28251,8 @@ const stockData: StockMapping[] =
     "isin": "INE938C01019",
     "symbol": "LAKSHMIMIL",
     "stockid": "",
-    "companyid": ""
+    "companyid": "12926",
+    "tickertape_sid": "LAKS"
   },
   {
     "name": "Lorenzini Apparels Limited",
@@ -27818,7 +28264,8 @@ const stockData: StockMapping[] =
     "stockid": "",
     "companyid": "",
     "fincode": 287624,
-    "scripcode": 540952
+    "scripcode": 540952,
+    "tickertape_sid": "LAL"
   },
   {
     "name": "Lancor Holdings Limited",
@@ -27828,9 +28275,10 @@ const stockData: StockMapping[] =
     "isin": "INE572G01025",
     "symbol": "LANCORHOL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "4944",
     "fincode": 109048,
-    "scripcode": 509048
+    "scripcode": 509048,
+    "tickertape_sid": "LANC"
   },
   {
     "name": "Landsmill Green Limited",
@@ -27840,9 +28288,10 @@ const stockData: StockMapping[] =
     "isin": "INE688J01023",
     "symbol": "LANDSMILL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "29124",
     "fincode": 218913,
-    "scripcode": 533090
+    "scripcode": 533090,
+    "tickertape_sid": "EXCE"
   },
   {
     "name": "Laser Power & Infra Limited",
@@ -27852,7 +28301,8 @@ const stockData: StockMapping[] =
     "isin": "INE17IR01028",
     "symbol": "LASERPOWER",
     "stockid": "",
-    "companyid": ""
+    "companyid": "47529",
+    "tickertape_sid": "LAS"
   },
   {
     "name": "Latteys Industries Limited",
@@ -27862,8 +28312,9 @@ const stockData: StockMapping[] =
     "isin": "INE262Z01023",
     "symbol": "LATTEYS",
     "stockid": "",
-    "companyid": "",
-    "fincode": 288830
+    "companyid": "67961",
+    "fincode": 288830,
+    "tickertape_sid": "LATT"
   },
   {
     "name": "Laxmi Dental Limited",
@@ -27873,9 +28324,10 @@ const stockData: StockMapping[] =
     "isin": "INE0WO601020",
     "symbol": "LAXMIDENTL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2231000",
     "fincode": 317079,
-    "scripcode": 544339
+    "scripcode": 544339,
+    "tickertape_sid": "LAX"
   },
   {
     "name": "Laxmi India Finance Limited",
@@ -27885,9 +28337,10 @@ const stockData: StockMapping[] =
     "isin": "INE06WU01026",
     "symbol": "LAXMIINDIA",
     "stockid": "",
-    "companyid": "",
+    "companyid": "1962589",
     "fincode": 318454,
-    "scripcode": 544465
+    "scripcode": 544465,
+    "tickertape_sid": "LAXMI"
   },
   {
     "name": "Lohia Corp Limited",
@@ -27897,7 +28350,8 @@ const stockData: StockMapping[] =
     "isin": "INE0QJW01029",
     "symbol": "LCL",
     "stockid": "",
-    "companyid": ""
+    "companyid": "8982",
+    "tickertape_sid": "LCL"
   },
   {
     "name": "LEAP India Limited",
@@ -27907,7 +28361,8 @@ const stockData: StockMapping[] =
     "isin": "INE00GO01025",
     "symbol": "LEAPIND",
     "stockid": "",
-    "companyid": ""
+    "companyid": "2279141",
+    "tickertape_sid": "LEAP"
   },
   {
     "name": "Lee & Nee Softwares Exports Limited",
@@ -27917,7 +28372,8 @@ const stockData: StockMapping[] =
     "isin": "INE791B01014",
     "symbol": "LEENEE",
     "stockid": "",
-    "companyid": ""
+    "companyid": "10476",
+    "tickertape_sid": "LEE"
   },
   {
     "name": "Le Merite Exports Limited",
@@ -27927,8 +28383,9 @@ const stockData: StockMapping[] =
     "isin": "INE0G1L01025",
     "symbol": "LEMERITE",
     "stockid": "",
-    "companyid": "",
-    "fincode": 305180
+    "companyid": "62557",
+    "fincode": 305180,
+    "tickertape_sid": "LEM"
   },
   {
     "name": "Lenskart Solutions Limited",
@@ -27938,9 +28395,10 @@ const stockData: StockMapping[] =
     "isin": "INE956O01016",
     "symbol": "LENSKART",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2273847",
     "fincode": 233063,
-    "scripcode": 544600
+    "scripcode": 544600,
+    "tickertape_sid": "LEN"
   },
   {
     "name": "LG Electronics India Limited",
@@ -27950,9 +28408,10 @@ const stockData: StockMapping[] =
     "isin": "INE324D01010",
     "symbol": "LGEINDIA",
     "stockid": "",
-    "companyid": "",
+    "companyid": "4476",
     "fincode": 208607,
-    "scripcode": 544576
+    "scripcode": 544576,
+    "tickertape_sid": "LGE"
   },
   {
     "name": "Laxmi Goldorna House Limited",
@@ -27962,8 +28421,9 @@ const stockData: StockMapping[] =
     "isin": "INE258Y01016",
     "symbol": "LGHL",
     "stockid": "",
-    "companyid": "",
-    "fincode": 289548
+    "companyid": "1984048",
+    "fincode": 289548,
+    "tickertape_sid": "LAXI"
   },
   {
     "name": "LKP Securities Limited",
@@ -27973,7 +28433,8 @@ const stockData: StockMapping[] =
     "isin": "INE341H01023",
     "symbol": "LKPSEC",
     "stockid": "",
-    "companyid": ""
+    "companyid": "1466",
+    "tickertape_sid": "LKP"
   },
   {
     "name": "Lloyds Enterprises Limited",
@@ -27983,9 +28444,10 @@ const stockData: StockMapping[] =
     "isin": "INE080I01025",
     "symbol": "LLOYDSENT",
     "stockid": "",
-    "companyid": "",
+    "companyid": "4062",
     "fincode": 112463,
-    "scripcode": 512463
+    "scripcode": 512463,
+    "tickertape_sid": "SHRG"
   },
   {
     "name": "LMW Limited",
@@ -27995,7 +28457,7 @@ const stockData: StockMapping[] =
     "isin": "INE269B01029",
     "symbol": "LMW",
     "stockid": "723443",
-    "companyid": "",
+    "companyid": "13443",
     "tickertape_sid": "LKMC",
     "fincode": 100252,
     "scripcode": 500252
@@ -28008,9 +28470,10 @@ const stockData: StockMapping[] =
     "isin": "INE846D01012",
     "symbol": "LORDSCHLO",
     "stockid": "",
-    "companyid": "",
+    "companyid": "13396",
     "fincode": 100284,
-    "scripcode": 500284
+    "scripcode": 500284,
+    "tickertape_sid": "MODIA"
   },
   {
     "name": "Lotus Chocolate Company Limited",
@@ -28020,7 +28483,8 @@ const stockData: StockMapping[] =
     "isin": "INE026D01011",
     "symbol": "LOTUSCHO",
     "stockid": "",
-    "companyid": ""
+    "companyid": "12196",
+    "tickertape_sid": "LOT"
   },
   {
     "name": "Sri Lotus Developers and Realty Limited",
@@ -28030,9 +28494,10 @@ const stockData: StockMapping[] =
     "isin": "INE0V9Q01010",
     "symbol": "LOTUSDEV",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2248740",
     "fincode": 318572,
-    "scripcode": 544469
+    "scripcode": 544469,
+    "tickertape_sid": "LOTU"
   },
   {
     "name": "LTM Limited",
@@ -28042,7 +28507,7 @@ const stockData: StockMapping[] =
     "isin": "INE214T01019",
     "symbol": "LTM",
     "stockid": "1000372",
-    "companyid": "",
+    "companyid": "3318",
     "tickertape_sid": "LRTI",
     "fincode": 216156,
     "scripcode": 540005
@@ -28055,9 +28520,10 @@ const stockData: StockMapping[] =
     "isin": "INE631R01026",
     "symbol": "MADHAVIPL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "6279",
     "fincode": 245919,
-    "scripcode": 539894
+    "scripcode": 539894,
+    "tickertape_sid": "MAD"
   },
   {
     "name": "Mafatlal Industries Limited",
@@ -28067,9 +28533,10 @@ const stockData: StockMapping[] =
     "isin": "INE270B01035",
     "symbol": "MAFATIND",
     "stockid": "",
-    "companyid": "",
+    "companyid": "11374",
     "fincode": 100264,
-    "scripcode": 500264
+    "scripcode": 500264,
+    "tickertape_sid": "MAFA"
   },
   {
     "name": "Majestic Auto Limited",
@@ -28079,9 +28546,10 @@ const stockData: StockMapping[] =
     "isin": "INE201B01022",
     "symbol": "MAJESAUT",
     "stockid": "",
-    "companyid": "",
+    "companyid": "11371",
     "fincode": 100267,
-    "scripcode": 500267
+    "scripcode": 500267,
+    "tickertape_sid": "MAJ"
   },
   {
     "name": "Makers Laboratories Limited",
@@ -28091,7 +28559,8 @@ const stockData: StockMapping[] =
     "isin": "INE987A01010",
     "symbol": "MAKERSL",
     "stockid": "",
-    "companyid": ""
+    "companyid": "11903",
+    "tickertape_sid": "MAK"
   },
   {
     "name": "Mamata Machinery Limited",
@@ -28101,9 +28570,10 @@ const stockData: StockMapping[] =
     "isin": "INE0TO701015",
     "symbol": "MAMATA",
     "stockid": "",
-    "companyid": "",
+    "companyid": "1964653",
     "fincode": 315862,
-    "scripcode": 544318
+    "scripcode": 544318,
+    "tickertape_sid": "MAMA"
   },
   {
     "name": "Manba Finance Limited",
@@ -28113,9 +28583,10 @@ const stockData: StockMapping[] =
     "isin": "INE939X01013",
     "symbol": "MANBA",
     "stockid": "",
-    "companyid": "",
+    "companyid": "36404",
     "fincode": 277708,
-    "scripcode": 544262
+    "scripcode": 544262,
+    "tickertape_sid": "MANBA"
   },
   {
     "name": "Mangal Credit and Fincorp Limited",
@@ -28125,9 +28596,10 @@ const stockData: StockMapping[] =
     "isin": "INE545L01039",
     "symbol": "MANCREDIT",
     "stockid": "",
-    "companyid": "",
+    "companyid": "12943",
     "fincode": 105850,
-    "scripcode": 505850
+    "scripcode": 505850,
+    "tickertape_sid": "MANCR"
   },
   {
     "name": "Manipal Health Enterprises Limited",
@@ -28137,7 +28609,8 @@ const stockData: StockMapping[] =
     "isin": "INE459N01021",
     "symbol": "MANIPALHOS",
     "stockid": "",
-    "companyid": ""
+    "companyid": "1964984",
+    "tickertape_sid": "MANIP"
   },
   {
     "name": "Markolines Pavement Technologies Limited",
@@ -28147,9 +28620,10 @@ const stockData: StockMapping[] =
     "isin": "INE0FW001016",
     "symbol": "MARKOLINES",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2016153",
     "fincode": 303272,
-    "scripcode": 543364
+    "scripcode": 543364,
+    "tickertape_sid": "MTC"
   },
   {
     "name": "Marsons Limited",
@@ -28159,9 +28633,10 @@ const stockData: StockMapping[] =
     "isin": "INE415B01044",
     "symbol": "MARSONS",
     "stockid": "",
-    "companyid": "",
+    "companyid": "8726",
     "fincode": 117467,
-    "scripcode": 517467
+    "scripcode": 517467,
+    "tickertape_sid": "MARS"
   },
   {
     "name": "Master Trust Limited",
@@ -28171,9 +28646,10 @@ const stockData: StockMapping[] =
     "isin": "INE677D01037",
     "symbol": "MASTERTR",
     "stockid": "",
-    "companyid": "",
+    "companyid": "8202",
     "fincode": 111768,
-    "scripcode": 511768
+    "scripcode": 511768,
+    "tickertape_sid": "MASTE"
   },
   {
     "name": "Max Estates Limited",
@@ -28183,9 +28659,10 @@ const stockData: StockMapping[] =
     "isin": "INE03EI01018",
     "symbol": "MAXESTATES",
     "stockid": "",
-    "companyid": "",
+    "companyid": "14510",
     "fincode": 311571,
-    "scripcode": 544008
+    "scripcode": 544008,
+    "tickertape_sid": "MAXES"
   },
   {
     "name": "M & B Engineering Limited",
@@ -28195,9 +28672,10 @@ const stockData: StockMapping[] =
     "isin": "INE08N601015",
     "symbol": "MBEL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2257919",
     "fincode": 213499,
-    "scripcode": 544470
+    "scripcode": 544470,
+    "tickertape_sid": "MBE"
   },
   {
     "name": "Mac Charles India Limited",
@@ -28207,9 +28685,10 @@ const stockData: StockMapping[] =
     "isin": "INE435D01014",
     "symbol": "MCCHRLS-B",
     "stockid": "",
-    "companyid": "",
+    "companyid": "11913",
     "fincode": 107836,
-    "scripcode": 507836
+    "scripcode": 507836,
+    "tickertape_sid": "MCC"
   },
   {
     "name": "Magellanic Cloud Limited",
@@ -28219,9 +28698,10 @@ const stockData: StockMapping[] =
     "isin": "INE613C01026",
     "symbol": "MCLOUD",
     "stockid": "",
-    "companyid": "",
+    "companyid": "1914",
     "fincode": 245331,
-    "scripcode": 538891
+    "scripcode": 538891,
+    "tickertape_sid": "MCLO"
   },
   {
     "name": "Medi Caps Limited",
@@ -28231,7 +28711,8 @@ const stockData: StockMapping[] =
     "isin": "INE442D01010",
     "symbol": "MEDICAPQ",
     "stockid": "",
-    "companyid": ""
+    "companyid": "12191",
+    "tickertape_sid": "MEDIC"
   },
   {
     "name": "Meesho Limited",
@@ -28241,9 +28722,10 @@ const stockData: StockMapping[] =
     "isin": "INE0VDM01015",
     "symbol": "MEESHO",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2079026",
     "fincode": 323093,
-    "scripcode": 544632
+    "scripcode": 544632,
+    "tickertape_sid": "MEES"
   },
   {
     "name": "Mangal Electrical Industries Limited",
@@ -28253,9 +28735,10 @@ const stockData: StockMapping[] =
     "isin": "INE0PKD01011",
     "symbol": "MEIL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "1964872",
     "fincode": 293762,
-    "scripcode": 544492
+    "scripcode": 544492,
+    "tickertape_sid": "MEI"
   },
   {
     "name": "Menon Pistons Limited",
@@ -28265,9 +28748,10 @@ const stockData: StockMapping[] =
     "isin": "INE650G01029",
     "symbol": "MENNPIS",
     "stockid": "",
-    "companyid": "",
+    "companyid": "6021",
     "fincode": 131727,
-    "scripcode": 531727
+    "scripcode": 531727,
+    "tickertape_sid": "MEN"
   },
   {
     "name": "Mercantile Ventures Limited",
@@ -28277,9 +28761,10 @@ const stockData: StockMapping[] =
     "isin": "INE689O01013",
     "symbol": "MERCANTILE",
     "stockid": "",
-    "companyid": "",
+    "companyid": "4363",
     "fincode": 250197,
-    "scripcode": 538942
+    "scripcode": 538942,
+    "tickertape_sid": "MER"
   },
   {
     "name": "Mercury Ev-Tech Limited",
@@ -28289,9 +28774,10 @@ const stockData: StockMapping[] =
     "isin": "INE763M01028",
     "symbol": "MERCURYEV",
     "stockid": "",
-    "companyid": "",
+    "companyid": "4596",
     "fincode": 131357,
-    "scripcode": 531357
+    "scripcode": 531357,
+    "tickertape_sid": "MERM"
   },
   {
     "name": "Metroglobal Limited",
@@ -28301,9 +28787,10 @@ const stockData: StockMapping[] =
     "isin": "INE085D01033",
     "symbol": "METROGLOBL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "8679",
     "fincode": 100159,
-    "scripcode": 500159
+    "scripcode": 500159,
+    "tickertape_sid": "GLOBB"
   },
   {
     "name": "Mahalaxmi Fabric Mills Limited",
@@ -28313,9 +28800,10 @@ const stockData: StockMapping[] =
     "isin": "INE0US801024",
     "symbol": "MFML",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2000209",
     "fincode": 240750,
-    "scripcode": 544233
+    "scripcode": 544233,
+    "tickertape_sid": "MFML"
   },
   {
     "name": "Midwest Limited",
@@ -28325,9 +28813,10 @@ const stockData: StockMapping[] =
     "isin": "INE0XAD01024",
     "symbol": "MIDWESTLTD",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2233452",
     "fincode": 317401,
-    "scripcode": 544587
+    "scripcode": 544587,
+    "tickertape_sid": "MIDWE"
   },
   {
     "name": "Meghna Infracon Infrastructure Limited",
@@ -28337,7 +28826,8 @@ const stockData: StockMapping[] =
     "isin": "INE898Q01015",
     "symbol": "MIIL",
     "stockid": "",
-    "companyid": ""
+    "companyid": "57411",
+    "tickertape_sid": "NAY"
   },
   {
     "name": "Milky Mist Dairy Food Limited",
@@ -28347,7 +28837,8 @@ const stockData: StockMapping[] =
     "isin": "INE00IT01020",
     "symbol": "MILKYMIST",
     "stockid": "",
-    "companyid": ""
+    "companyid": "1966344",
+    "tickertape_sid": "MILK"
   },
   {
     "name": "Minal Industries Limited",
@@ -28357,7 +28848,8 @@ const stockData: StockMapping[] =
     "isin": "INE097E01028",
     "symbol": "MINALIND",
     "stockid": "",
-    "companyid": ""
+    "companyid": "8620",
+    "tickertape_sid": "MINAL"
   },
   {
     "name": "M.K. Exim (India) Limited",
@@ -28367,7 +28859,8 @@ const stockData: StockMapping[] =
     "isin": "INE227F01010",
     "symbol": "MKEXIM",
     "stockid": "",
-    "companyid": ""
+    "companyid": "6322",
+    "tickertape_sid": "MKE"
   },
   {
     "name": "Milkfood Limited",
@@ -28377,7 +28870,8 @@ const stockData: StockMapping[] =
     "isin": "INE588G01021",
     "symbol": "MLKFOOD",
     "stockid": "",
-    "companyid": ""
+    "companyid": "13402",
+    "tickertape_sid": "MLK"
   },
   {
     "name": "Media Matrix Worldwide Limited",
@@ -28387,9 +28881,10 @@ const stockData: StockMapping[] =
     "isin": "INE200D01020",
     "symbol": "MMWL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "3803",
     "fincode": 112267,
-    "scripcode": 512267
+    "scripcode": 512267,
+    "tickertape_sid": "MMW"
   },
   {
     "name": "One Mobikwik Systems Limited",
@@ -28399,9 +28894,10 @@ const stockData: StockMapping[] =
     "isin": "INE0HLU01028",
     "symbol": "MOBIKWIK",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2020546",
     "fincode": 302762,
-    "scripcode": 544305
+    "scripcode": 544305,
+    "tickertape_sid": "MOBI"
   },
   {
     "name": "Modi Naturals Limited",
@@ -28411,9 +28907,10 @@ const stockData: StockMapping[] =
     "isin": "INE537F01012",
     "symbol": "MODINATUR",
     "stockid": "",
-    "companyid": "",
+    "companyid": "12513",
     "fincode": 119003,
-    "scripcode": 519003
+    "scripcode": 519003,
+    "tickertape_sid": "MODIN"
   },
   {
     "name": "Modis Navnirman Limited",
@@ -28423,9 +28920,10 @@ const stockData: StockMapping[] =
     "isin": "INE0L0L01012",
     "symbol": "MODIS",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2045714",
     "fincode": 306081,
-    "scripcode": 543539
+    "scripcode": 543539,
+    "tickertape_sid": "MODIM"
   },
   {
     "name": "Modern Threads (India) Limited",
@@ -28435,9 +28933,10 @@ const stockData: StockMapping[] =
     "isin": "INE794W01014",
     "symbol": "MODTHREAD",
     "stockid": "",
-    "companyid": "",
+    "companyid": "12341",
     "fincode": 100282,
-    "scripcode": 500282
+    "scripcode": 500282,
+    "tickertape_sid": "MTHR"
   },
   {
     "name": "Mohite Industries Limited",
@@ -28447,7 +28946,8 @@ const stockData: StockMapping[] =
     "isin": "INE154B01023",
     "symbol": "MOHITE",
     "stockid": "",
-    "companyid": ""
+    "companyid": "5048",
+    "tickertape_sid": "MOH"
   },
   {
     "name": "Molbio Diagnostics Limited",
@@ -28457,7 +28957,8 @@ const stockData: StockMapping[] =
     "isin": "INE869T01028",
     "symbol": "MOLBIO",
     "stockid": "",
-    "companyid": ""
+    "companyid": "2279133",
+    "tickertape_sid": "MOLB"
   },
   {
     "name": "Moneyboxx Finance Limited",
@@ -28467,9 +28968,10 @@ const stockData: StockMapping[] =
     "isin": "INE296Q01012",
     "symbol": "MONEYBOXX",
     "stockid": "",
-    "companyid": "",
+    "companyid": "53921",
     "fincode": 256421,
-    "scripcode": 538446
+    "scripcode": 538446,
+    "tickertape_sid": "MON"
   },
   {
     "name": "Moschip Technologies Limited",
@@ -28479,9 +28981,10 @@ const stockData: StockMapping[] =
     "isin": "INE935B01025",
     "symbol": "MOSCHIP",
     "stockid": "",
-    "companyid": "",
+    "companyid": "3316",
     "fincode": 132407,
-    "scripcode": 532407
+    "scripcode": 532407,
+    "tickertape_sid": "MOS"
   },
   {
     "name": "Mangalam Seeds Limited",
@@ -28491,7 +28994,8 @@ const stockData: StockMapping[] =
     "isin": "INE829S01016",
     "symbol": "MSL",
     "stockid": "",
-    "companyid": ""
+    "companyid": "61120",
+    "tickertape_sid": "MSL"
   },
   {
     "name": "MV Electrosystems Limited",
@@ -28501,7 +29005,8 @@ const stockData: StockMapping[] =
     "isin": "INE0OWZ01020",
     "symbol": "MVELECTRO",
     "stockid": "",
-    "companyid": ""
+    "companyid": "2450406",
+    "tickertape_sid": "MVE"
   },
   {
     "name": "Mangalam Worldwide Limited",
@@ -28511,9 +29016,10 @@ const stockData: StockMapping[] =
     "isin": "INE0JYY01029",
     "symbol": "MWL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2046000",
     "fincode": 305734,
-    "scripcode": 544764
+    "scripcode": 544764,
+    "tickertape_sid": "MWL"
   },
   {
     "name": "Mysore Petro Chemicals Limited",
@@ -28523,7 +29029,8 @@ const stockData: StockMapping[] =
     "isin": "INE741A01011",
     "symbol": "MYSORPETRO",
     "stockid": "",
-    "companyid": ""
+    "companyid": "13354",
+    "tickertape_sid": "MYSO"
   },
   {
     "name": "Natural Capsules Limited",
@@ -28533,9 +29040,10 @@ const stockData: StockMapping[] =
     "isin": "INE936B01015",
     "symbol": "NATCAPSUQ",
     "stockid": "",
-    "companyid": "",
+    "companyid": "9147",
     "fincode": 124654,
-    "scripcode": 524654
+    "scripcode": 524654,
+    "tickertape_sid": "NATC"
   },
   {
     "name": "National Standard (India) Limited",
@@ -28545,9 +29053,10 @@ const stockData: StockMapping[] =
     "isin": "INE166R01015",
     "symbol": "NATIONSTD",
     "stockid": "",
-    "companyid": "",
+    "companyid": "13334",
     "fincode": 104882,
-    "scripcode": 504882
+    "scripcode": 504882,
+    "tickertape_sid": "NATI"
   },
   {
     "name": "Navkar Urbanstructure Limited",
@@ -28557,9 +29066,10 @@ const stockData: StockMapping[] =
     "isin": "INE268H01044",
     "symbol": "NAVKARURB",
     "stockid": "",
-    "companyid": "",
+    "companyid": "6453",
     "fincode": 131494,
-    "scripcode": 531494
+    "scripcode": 531494,
+    "tickertape_sid": "NAVB"
   },
   {
     "name": "Neelamalai Agro Industries Limited",
@@ -28569,9 +29079,10 @@ const stockData: StockMapping[] =
     "isin": "INE605D01012",
     "symbol": "NEAGI",
     "stockid": "",
-    "companyid": "",
+    "companyid": "13329",
     "fincode": 108670,
-    "scripcode": 508670
+    "scripcode": 508670,
+    "tickertape_sid": "NEA"
   },
   {
     "name": "Nephrocare Health Services Limited",
@@ -28581,9 +29092,10 @@ const stockData: StockMapping[] =
     "isin": "INE428V01029",
     "symbol": "NEPHROPLUS",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2079622",
     "fincode": 321747,
-    "scripcode": 544647
+    "scripcode": 544647,
+    "tickertape_sid": "NEPHR"
   },
   {
     "name": "Neueon Corporation Limited",
@@ -28595,7 +29107,8 @@ const stockData: StockMapping[] =
     "stockid": "",
     "companyid": "",
     "fincode": 132887,
-    "scripcode": 532887
+    "scripcode": 532887,
+    "tickertape_sid": "NEUE"
   },
   {
     "name": "NIBE Limited",
@@ -28605,9 +29118,10 @@ const stockData: StockMapping[] =
     "isin": "INE149O01018",
     "symbol": "NIBE",
     "stockid": "",
-    "companyid": "",
+    "companyid": "44413",
     "fincode": 241510,
-    "scripcode": 535136
+    "scripcode": 535136,
+    "tickertape_sid": "NIB"
   },
   {
     "name": "Nicco Parks & Resorts Limited",
@@ -28617,7 +29131,8 @@ const stockData: StockMapping[] =
     "isin": "INE653C01022",
     "symbol": "NICCOPAR",
     "stockid": "",
-    "companyid": ""
+    "companyid": "8479",
+    "tickertape_sid": "NIC"
   },
   {
     "name": "Nile Limited",
@@ -28627,9 +29142,10 @@ const stockData: StockMapping[] =
     "isin": "INE445D01013",
     "symbol": "NILE",
     "stockid": "",
-    "companyid": "",
+    "companyid": "7904",
     "fincode": 130129,
-    "scripcode": 530129
+    "scripcode": 530129,
+    "tickertape_sid": "NILE"
   },
   {
     "name": "Nimbus Projects Limited",
@@ -28639,9 +29155,10 @@ const stockData: StockMapping[] =
     "isin": "INE875B01015",
     "symbol": "NIMBSPROJ",
     "stockid": "",
-    "companyid": "",
+    "companyid": "8329",
     "fincode": 111714,
-    "scripcode": 511714
+    "scripcode": 511714,
+    "tickertape_sid": "NIMBS"
   },
   {
     "name": "Niraj Ispat Industries Limited",
@@ -28651,8 +29168,9 @@ const stockData: StockMapping[] =
     "isin": "INE326T01011",
     "symbol": "NIRAJISPAT",
     "stockid": "",
-    "companyid": "",
-    "fincode": 245922
+    "companyid": "65251",
+    "fincode": 245922,
+    "tickertape_sid": "NIRA"
   },
   {
     "name": "Nirlon Limited",
@@ -28662,9 +29180,10 @@ const stockData: StockMapping[] =
     "isin": "INE910A01012",
     "symbol": "NIRLON",
     "stockid": "",
-    "companyid": "",
+    "companyid": "13364",
     "fincode": 100307,
-    "scripcode": 500307
+    "scripcode": 500307,
+    "tickertape_sid": "NIRL"
   },
   {
     "name": "Nitta Gelatin India Limited",
@@ -28674,9 +29193,10 @@ const stockData: StockMapping[] =
     "isin": "INE265B01019",
     "symbol": "NITTAGELA",
     "stockid": "",
-    "companyid": "",
+    "companyid": "13493",
     "fincode": 106532,
-    "scripcode": 506532
+    "scripcode": 506532,
+    "tickertape_sid": "KERA"
   },
   {
     "name": "Niva Bupa Health Insurance Company Limited",
@@ -28686,9 +29206,10 @@ const stockData: StockMapping[] =
     "isin": "INE995S01015",
     "symbol": "NIVABUPA",
     "stockid": "",
-    "companyid": "",
+    "companyid": "31347",
     "fincode": 225850,
-    "scripcode": 544286
+    "scripcode": 544286,
+    "tickertape_sid": "NIVA"
   },
   {
     "name": "Northern Arc Capital Limited",
@@ -28698,9 +29219,10 @@ const stockData: StockMapping[] =
     "isin": "INE850M01015",
     "symbol": "NORTHARC",
     "stockid": "",
-    "companyid": "",
+    "companyid": "43007",
     "fincode": 235594,
-    "scripcode": 544260
+    "scripcode": 544260,
+    "tickertape_sid": "NORTH"
   },
   {
     "name": "Network People Services Technologies Limited",
@@ -28710,9 +29232,10 @@ const stockData: StockMapping[] =
     "isin": "INE0FFK01017",
     "symbol": "NPST",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2013152",
     "fincode": 302849,
-    "scripcode": 544396
+    "scripcode": 544396,
+    "tickertape_sid": "NPS"
   },
   {
     "name": "NTC Industries Limited",
@@ -28722,7 +29245,8 @@ const stockData: StockMapping[] =
     "isin": "INE920C01017",
     "symbol": "NTCIND",
     "stockid": "",
-    "companyid": ""
+    "companyid": "8455",
+    "tickertape_sid": "NTC"
   },
   {
     "name": "NTPC Green Energy Limited",
@@ -28732,9 +29256,10 @@ const stockData: StockMapping[] =
     "isin": "INE0ONG01011",
     "symbol": "NTPCGREEN",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2156470",
     "fincode": 317139,
-    "scripcode": 544289
+    "scripcode": 544289,
+    "tickertape_sid": "NTP"
   },
   {
     "name": "OCCL Limited",
@@ -28744,9 +29269,10 @@ const stockData: StockMapping[] =
     "isin": "INE0PK601023",
     "symbol": "OCCLLTD",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2206750",
     "fincode": 316146,
-    "scripcode": 544278
+    "scripcode": 544278,
+    "tickertape_sid": "OCC"
   },
   {
     "name": "Odigma Consultancy Solutions Limited",
@@ -28756,9 +29282,10 @@ const stockData: StockMapping[] =
     "isin": "INE054301028",
     "symbol": "ODIGMA",
     "stockid": "",
-    "companyid": "",
+    "companyid": "64944",
     "fincode": 316960,
-    "scripcode": 544301
+    "scripcode": 544301,
+    "tickertape_sid": "ODI"
   },
   {
     "name": "Odyssey Corporation Limited",
@@ -28768,7 +29295,8 @@ const stockData: StockMapping[] =
     "isin": "INE839E01023",
     "symbol": "ODYCORP",
     "stockid": "",
-    "companyid": ""
+    "companyid": "5566",
+    "tickertape_sid": "ODY"
   },
   {
     "name": "Om Freight Forwarders Limited",
@@ -28778,9 +29306,10 @@ const stockData: StockMapping[] =
     "isin": "INE1BZC01019",
     "symbol": "OMFREIGHT",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2260246",
     "fincode": 319974,
-    "scripcode": 544564
+    "scripcode": 544564,
+    "tickertape_sid": "OMF"
   },
   {
     "name": "Omnitech Engineering Limited",
@@ -28790,9 +29319,10 @@ const stockData: StockMapping[] =
     "isin": "INE0UH301010",
     "symbol": "OMNI",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2269130",
     "fincode": 321202,
-    "scripcode": 544720
+    "scripcode": 544720,
+    "tickertape_sid": "OMNO"
   },
   {
     "name": "Om Power Transmission Limited",
@@ -28802,9 +29332,10 @@ const stockData: StockMapping[] =
     "isin": "INE25E901019",
     "symbol": "OMPOWER",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2284961",
     "fincode": 322805,
-    "scripcode": 544750
+    "scripcode": 544750,
+    "tickertape_sid": "OMP"
   },
   {
     "name": "One Global Service Provider Limited",
@@ -28814,7 +29345,8 @@ const stockData: StockMapping[] =
     "isin": "INE670O01013",
     "symbol": "ONEGLOBAL",
     "stockid": "",
-    "companyid": ""
+    "companyid": "10602",
+    "tickertape_sid": "OBR"
   },
   {
     "name": "Onesource Specialty Pharma Limited",
@@ -28824,9 +29356,10 @@ const stockData: StockMapping[] =
     "isin": "INE013P01021",
     "symbol": "ONESOURCE",
     "stockid": "",
-    "companyid": "",
+    "companyid": "62282",
     "fincode": 318188,
-    "scripcode": 544292
+    "scripcode": 544292,
+    "tickertape_sid": "ONE"
   },
   {
     "name": "Onix Solar Energy Limited",
@@ -28836,7 +29369,8 @@ const stockData: StockMapping[] =
     "isin": "INE173M01012",
     "symbol": "ONIXSOLAR",
     "stockid": "",
-    "companyid": ""
+    "companyid": "13918",
+    "tickertape_sid": "ABCG"
   },
   {
     "name": "Optimus Finance Limited",
@@ -28846,7 +29380,8 @@ const stockData: StockMapping[] =
     "isin": "INE031G01022",
     "symbol": "OPTIFIN",
     "stockid": "",
-    "companyid": ""
+    "companyid": "9904",
+    "tickertape_sid": "OPT"
   },
   {
     "name": "Orchasp Limited",
@@ -28856,9 +29391,10 @@ const stockData: StockMapping[] =
     "isin": "INE215B01022",
     "symbol": "ORCHASP",
     "stockid": "",
-    "companyid": "",
+    "companyid": "4445",
     "fincode": 132271,
-    "scripcode": 532271
+    "scripcode": 532271,
+    "tickertape_sid": "CYBE"
   },
   {
     "name": "ORIENT CERATECH LIMITED",
@@ -28868,9 +29404,10 @@ const stockData: StockMapping[] =
     "isin": "INE569C01020",
     "symbol": "ORIENTCER",
     "stockid": "",
-    "companyid": "",
+    "companyid": "13345",
     "fincode": 104879,
-    "scripcode": 504879
+    "scripcode": 504879,
+    "tickertape_sid": "ORNT"
   },
   {
     "name": "Oriental Rail Infrastructure Limited",
@@ -28880,7 +29417,8 @@ const stockData: StockMapping[] =
     "isin": "INE457G01029",
     "symbol": "ORIRAIL",
     "stockid": "",
-    "companyid": ""
+    "companyid": "5688",
+    "tickertape_sid": "ORV"
   },
   {
     "name": "Orkla India Limited",
@@ -28890,9 +29428,10 @@ const stockData: StockMapping[] =
     "isin": "INE16NZ01023",
     "symbol": "ORKLAINDIA",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2268314",
     "fincode": 208764,
-    "scripcode": 544595
+    "scripcode": 544595,
+    "tickertape_sid": "ORK"
   },
   {
     "name": "Ortel Communications Limited",
@@ -28902,9 +29441,10 @@ const stockData: StockMapping[] =
     "isin": "INE849L01019",
     "symbol": "ORTEL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "50052",
     "fincode": 210569,
-    "scripcode": 539015
+    "scripcode": 539015,
+    "tickertape_sid": "ORTE"
   },
   {
     "name": "ORTIN GLOBAL LIMITED",
@@ -28914,9 +29454,10 @@ const stockData: StockMapping[] =
     "isin": "INE749B01020",
     "symbol": "ORTINGLOBE",
     "stockid": "",
-    "companyid": "",
+    "companyid": "3789",
     "fincode": 190074,
-    "scripcode": 539287
+    "scripcode": 539287,
+    "tickertape_sid": "ORTN"
   },
   {
     "name": "Oswal Greentech Limited",
@@ -28926,9 +29467,10 @@ const stockData: StockMapping[] =
     "isin": "INE143A01010",
     "symbol": "OSWALGREEN",
     "stockid": "",
-    "companyid": "",
+    "companyid": "13950",
     "fincode": 200031,
-    "scripcode": 539290
+    "scripcode": 539290,
+    "tickertape_sid": "OSGL"
   },
   {
     "name": "Oswal Pumps Limited",
@@ -28938,9 +29480,10 @@ const stockData: StockMapping[] =
     "isin": "INE0BYP01024",
     "symbol": "OSWALPUMPS",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2231698",
     "fincode": 317113,
-    "scripcode": 544418
+    "scripcode": 544418,
+    "tickertape_sid": "OSWAP"
   },
   {
     "name": "Pace Digitek Limited",
@@ -28950,9 +29493,10 @@ const stockData: StockMapping[] =
     "isin": "INE0S3G01027",
     "symbol": "PACEDIGITK",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2260251",
     "fincode": 319925,
-    "scripcode": 544550
+    "scripcode": 544550,
+    "tickertape_sid": "PACED"
   },
   {
     "name": "Pacific Industries Limited",
@@ -28962,7 +29506,8 @@ const stockData: StockMapping[] =
     "isin": "INE883C01025",
     "symbol": "PACIFICI",
     "stockid": "",
-    "companyid": ""
+    "companyid": "12214",
+    "tickertape_sid": "PACI"
   },
   {
     "name": "Panorama Studios International Limited",
@@ -28972,7 +29517,8 @@ const stockData: StockMapping[] =
     "isin": "INE258R01028",
     "symbol": "PANORAMA",
     "stockid": "",
-    "companyid": ""
+    "companyid": "63167",
+    "tickertape_sid": "PAN"
   },
   {
     "name": "Parin Enterprises Limited",
@@ -28982,7 +29528,8 @@ const stockData: StockMapping[] =
     "isin": "INE00U801010",
     "symbol": "PARIN",
     "stockid": "",
-    "companyid": ""
+    "companyid": "69073",
+    "tickertape_sid": "PARU"
   },
   {
     "name": "Park Medi World Limited",
@@ -28992,9 +29539,10 @@ const stockData: StockMapping[] =
     "isin": "INE119201023",
     "symbol": "PARKHOSPS",
     "stockid": "",
-    "companyid": "",
+    "companyid": "1965084",
     "fincode": 319926,
-    "scripcode": 544645
+    "scripcode": 544645,
+    "tickertape_sid": "PARKO"
   },
   {
     "name": "Parnax Lab Limited",
@@ -29004,7 +29552,8 @@ const stockData: StockMapping[] =
     "isin": "INE383L01019",
     "symbol": "PARNAXLAB",
     "stockid": "",
-    "companyid": ""
+    "companyid": "3925",
+    "tickertape_sid": "PARN"
   },
   {
     "name": "Pashupati Cotspin Limited",
@@ -29014,9 +29563,10 @@ const stockData: StockMapping[] =
     "isin": "INE124Y01028",
     "symbol": "PASHUPATI",
     "stockid": "",
-    "companyid": "",
+    "companyid": "66705",
     "fincode": 287154,
-    "scripcode": 544448
+    "scripcode": 544448,
+    "tickertape_sid": "PASH"
   },
   {
     "name": "Patel Retail Limited",
@@ -29026,9 +29576,10 @@ const stockData: StockMapping[] =
     "isin": "INE0R8B01010",
     "symbol": "PATELRMART",
     "stockid": "",
-    "companyid": "",
+    "companyid": "62797",
     "fincode": 314739,
-    "scripcode": 544487
+    "scripcode": 544487,
+    "tickertape_sid": "PATER"
   },
   {
     "name": "Paushak Limited",
@@ -29038,9 +29589,10 @@ const stockData: StockMapping[] =
     "isin": "INE111F01024",
     "symbol": "PAUSHAKLTD",
     "stockid": "",
-    "companyid": "",
+    "companyid": "11797",
     "fincode": 132742,
-    "scripcode": 532742
+    "scripcode": 532742,
+    "tickertape_sid": "PAU"
   },
   {
     "name": "Pavna Industries Limited",
@@ -29050,9 +29602,10 @@ const stockData: StockMapping[] =
     "isin": "INE07S101038",
     "symbol": "PAVNAIND",
     "stockid": "",
-    "companyid": "",
+    "companyid": "52642",
     "fincode": 240138,
-    "scripcode": 543915
+    "scripcode": 543915,
+    "tickertape_sid": "PAV"
   },
   {
     "name": "Permanent Magnets Limited",
@@ -29062,7 +29615,8 @@ const stockData: StockMapping[] =
     "isin": "INE418E01018",
     "symbol": "PERMAGN",
     "stockid": "",
-    "companyid": ""
+    "companyid": "13288",
+    "tickertape_sid": "PERM"
   },
   {
     "name": "Phoenix International Limited",
@@ -29072,7 +29626,8 @@ const stockData: StockMapping[] =
     "isin": "INE245B01011",
     "symbol": "PHOENXINTL",
     "stockid": "",
-    "companyid": ""
+    "companyid": "10441",
+    "tickertape_sid": "PHOEN"
   },
   {
     "name": "Piccadily Agro Industries Limited",
@@ -29082,9 +29637,10 @@ const stockData: StockMapping[] =
     "isin": "INE546C01010",
     "symbol": "PICCADIL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "7931",
     "fincode": 130305,
-    "scripcode": 530305
+    "scripcode": 530305,
+    "tickertape_sid": "PICC"
   },
   {
     "name": "Power & Instrumentation (Gujarat) Limited",
@@ -29094,9 +29650,10 @@ const stockData: StockMapping[] =
     "isin": "INE557Z01018",
     "symbol": "PIGL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "67844",
     "fincode": 288680,
-    "scripcode": 543912
+    "scripcode": 543912,
+    "tickertape_sid": "POER"
   },
   {
     "name": "Pine Labs Limited",
@@ -29106,9 +29663,10 @@ const stockData: StockMapping[] =
     "isin": "INE15B701018",
     "symbol": "PINELABS",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2269153",
     "fincode": 229852,
-    "scripcode": 544606
+    "scripcode": 544606,
+    "tickertape_sid": "PINEL"
   },
   {
     "name": "Pioneer Investcorp Limited",
@@ -29118,9 +29676,10 @@ const stockData: StockMapping[] =
     "isin": "INE746D01014",
     "symbol": "PIONRINV",
     "stockid": "",
-    "companyid": "",
+    "companyid": "12004",
     "fincode": 107864,
-    "scripcode": 507864
+    "scripcode": 507864,
+    "tickertape_sid": "PIONR"
   },
   {
     "name": "Piramal Finance Limited",
@@ -29130,9 +29689,10 @@ const stockData: StockMapping[] =
     "isin": "INE202B01038",
     "symbol": "PIRAMALFIN",
     "stockid": "",
-    "companyid": "",
+    "companyid": "1944623",
     "fincode": 111072,
-    "scripcode": 544597
+    "scripcode": 544597,
+    "tickertape_sid": "DWNH"
   },
   {
     "name": "Platinum Industries Limited",
@@ -29142,9 +29702,10 @@ const stockData: StockMapping[] =
     "isin": "INE0PT501018",
     "symbol": "PLATIND",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2171591",
     "fincode": 311243,
-    "scripcode": 544134
+    "scripcode": 544134,
+    "tickertape_sid": "PLAT"
   },
   {
     "name": "Plaza Wires Limited",
@@ -29154,9 +29715,10 @@ const stockData: StockMapping[] =
     "isin": "INE0INJ01017",
     "symbol": "PLAZACABLE",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2152991",
     "fincode": 306039,
-    "scripcode": 544003
+    "scripcode": 544003,
+    "tickertape_sid": "PLA"
   },
   {
     "name": "Paul Merchants Limited",
@@ -29166,9 +29728,10 @@ const stockData: StockMapping[] =
     "isin": "INE291E01019",
     "symbol": "PML",
     "stockid": "",
-    "companyid": "",
+    "companyid": "59975",
     "fincode": 244869,
-    "scripcode": 539113
+    "scripcode": 539113,
+    "tickertape_sid": "PML"
   },
   {
     "name": "P N Gadgil Jewellers Limited",
@@ -29178,9 +29741,10 @@ const stockData: StockMapping[] =
     "isin": "INE953R01016",
     "symbol": "PNGJL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "1963718",
     "fincode": 314700,
-    "scripcode": 544256
+    "scripcode": 544256,
+    "tickertape_sid": "PNG"
   },
   {
     "name": "PNGS Reva Diamond Jewellery Limited",
@@ -29190,9 +29754,10 @@ const stockData: StockMapping[] =
     "isin": "INE1RDG01013",
     "symbol": "PNGSREVA",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2268313",
     "fincode": 321136,
-    "scripcode": 544718
+    "scripcode": 544718,
+    "tickertape_sid": "PNGS"
   },
   {
     "name": "POCL Enterprises Limited",
@@ -29202,7 +29767,8 @@ const stockData: StockMapping[] =
     "isin": "INE035S01028",
     "symbol": "POEL",
     "stockid": "",
-    "companyid": ""
+    "companyid": "17426",
+    "tickertape_sid": "POE"
   },
   {
     "name": "Polyspin Exports Limited",
@@ -29212,7 +29778,8 @@ const stockData: StockMapping[] =
     "isin": "INE914G01029",
     "symbol": "POLYSPIN",
     "stockid": "",
-    "companyid": ""
+    "companyid": "9249",
+    "tickertape_sid": "POLYS"
   },
   {
     "name": "Powerica Limited",
@@ -29222,9 +29789,10 @@ const stockData: StockMapping[] =
     "isin": "INE921L01032",
     "symbol": "POWERICA",
     "stockid": "",
-    "companyid": "",
+    "companyid": "38283",
     "fincode": 208977,
-    "scripcode": 544744
+    "scripcode": 544744,
+    "tickertape_sid": "POW"
   },
   {
     "name": "Prabha Energy Limited",
@@ -29234,9 +29802,10 @@ const stockData: StockMapping[] =
     "isin": "INE0I0M01023",
     "symbol": "PRABHA",
     "stockid": "",
-    "companyid": "",
+    "companyid": "31509",
     "fincode": 221089,
-    "scripcode": 544379
+    "scripcode": 544379,
+    "tickertape_sid": "PRABH"
   },
   {
     "name": "Pradeep Metals Limited",
@@ -29246,9 +29815,10 @@ const stockData: StockMapping[] =
     "isin": "INE770A01010",
     "symbol": "PRADPME",
     "stockid": "",
-    "companyid": "",
+    "companyid": "10398",
     "fincode": 113532,
-    "scripcode": 513532
+    "scripcode": 513532,
+    "tickertape_sid": "PRADP"
   },
   {
     "name": "Praveg Limited",
@@ -29258,9 +29828,10 @@ const stockData: StockMapping[] =
     "isin": "INE722B01019",
     "symbol": "PRAVEG",
     "stockid": "",
-    "companyid": "",
+    "companyid": "6138",
     "fincode": 131637,
-    "scripcode": 531637
+    "scripcode": 531637,
+    "tickertape_sid": "PRAV"
   },
   {
     "name": "Premco Global Limited",
@@ -29270,9 +29841,10 @@ const stockData: StockMapping[] =
     "isin": "INE001E01012",
     "symbol": "PREMCO",
     "stockid": "",
-    "companyid": "",
+    "companyid": "7918",
     "fincode": 130331,
-    "scripcode": 530331
+    "scripcode": 530331,
+    "tickertape_sid": "PREM"
   },
   {
     "name": "Primo Chemicals Limited",
@@ -29282,9 +29854,10 @@ const stockData: StockMapping[] =
     "isin": "INE607A01022",
     "symbol": "PRIMO",
     "stockid": "",
-    "companyid": "",
+    "companyid": "13243",
     "fincode": 106852,
-    "scripcode": 506852
+    "scripcode": 506852,
+    "tickertape_sid": "PUNAL"
   },
   {
     "name": "Prismx Global Ventures Limited",
@@ -29294,7 +29867,8 @@ const stockData: StockMapping[] =
     "isin": "INE286N01028",
     "symbol": "PRISMX",
     "stockid": "",
-    "companyid": ""
+    "companyid": "1775",
+    "tickertape_sid": "PRISM"
   },
   {
     "name": "Prostarm Info Systems Limited",
@@ -29304,9 +29878,10 @@ const stockData: StockMapping[] =
     "isin": "INE0BX301013",
     "symbol": "PROSTARM",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2233448",
     "fincode": 317351,
-    "scripcode": 544410
+    "scripcode": 544410,
+    "tickertape_sid": "PROST"
   },
   {
     "name": "Protean eGov Technologies Limited",
@@ -29316,9 +29891,10 @@ const stockData: StockMapping[] =
     "isin": "INE004A01022",
     "symbol": "PROTEAN",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2152136",
     "fincode": 208808,
-    "scripcode": 544021
+    "scripcode": 544021,
+    "tickertape_sid": "PROT"
   },
   {
     "name": "Prudential Sugar Corporation Limited",
@@ -29328,9 +29904,10 @@ const stockData: StockMapping[] =
     "isin": "INE024D01016",
     "symbol": "PRUDMOULI",
     "stockid": "",
-    "companyid": "",
+    "companyid": "8555",
     "fincode": 100342,
-    "scripcode": 500342
+    "scripcode": 500342,
+    "tickertape_sid": "PRUD"
   },
   {
     "name": "Physicswallah Limited",
@@ -29340,9 +29917,10 @@ const stockData: StockMapping[] =
     "isin": "INE0LP301011",
     "symbol": "PWL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2282824",
     "fincode": 322366,
-    "scripcode": 544609
+    "scripcode": 544609,
+    "tickertape_sid": "PWL"
   },
   {
     "name": "Pyramid Technoplast Limited",
@@ -29352,9 +29930,10 @@ const stockData: StockMapping[] =
     "isin": "INE0MIS01010",
     "symbol": "PYRAMID",
     "stockid": "",
-    "companyid": "",
+    "companyid": "47523",
     "fincode": 310045,
-    "scripcode": 543969
+    "scripcode": 543969,
+    "tickertape_sid": "PYR"
   },
   {
     "name": "QMS Medical Allied Services Limited",
@@ -29364,8 +29943,9 @@ const stockData: StockMapping[] =
     "isin": "INE0FMW01018",
     "symbol": "QMSMEDI",
     "stockid": "",
-    "companyid": "",
-    "fincode": 306561
+    "companyid": "2095978",
+    "fincode": 306561,
+    "tickertape_sid": "QMS"
   },
   {
     "name": "Quality Power Electrical Equipments Limited",
@@ -29375,9 +29955,10 @@ const stockData: StockMapping[] =
     "isin": "INE0SII01026",
     "symbol": "QPOWER",
     "stockid": "",
-    "companyid": "",
+    "companyid": "1961879",
     "fincode": 317106,
-    "scripcode": 544367
+    "scripcode": 544367,
+    "tickertape_sid": "QPO"
   },
   {
     "name": "Quadrant Future Tek Limited",
@@ -29387,9 +29968,10 @@ const stockData: StockMapping[] =
     "isin": "INE0LRY01011",
     "symbol": "QUADFUTURE",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2206515",
     "fincode": 315581,
-    "scripcode": 544336
+    "scripcode": 544336,
+    "tickertape_sid": "QUADF"
   },
   {
     "name": "Quint Digital Limited",
@@ -29399,9 +29981,10 @@ const stockData: StockMapping[] =
     "isin": "INE641R01017",
     "symbol": "QUINT",
     "stockid": "",
-    "companyid": "",
+    "companyid": "1757",
     "fincode": 219575,
-    "scripcode": 539515
+    "scripcode": 539515,
+    "tickertape_sid": "GML"
   },
   {
     "name": "Quintegra Solutions Limited",
@@ -29411,7 +29994,8 @@ const stockData: StockMapping[] =
     "isin": "INE033B01011",
     "symbol": "QUINTEGRA",
     "stockid": "",
-    "companyid": ""
+    "companyid": "4343",
+    "tickertape_sid": "QUIN"
   },
   {
     "name": "Race Eco Chain Limited",
@@ -29421,9 +30005,10 @@ const stockData: StockMapping[] =
     "isin": "INE084Q01012",
     "symbol": "RACE",
     "stockid": "",
-    "companyid": "",
+    "companyid": "51601",
     "fincode": 252844,
-    "scripcode": 537785
+    "scripcode": 537785,
+    "tickertape_sid": "ANI"
   },
   {
     "name": "RACL Geartech Limited",
@@ -29433,9 +30018,10 @@ const stockData: StockMapping[] =
     "isin": "INE704B01017",
     "symbol": "RACLGEAR",
     "stockid": "",
-    "companyid": "",
+    "companyid": "13193",
     "fincode": 120073,
-    "scripcode": 520073
+    "scripcode": 520073,
+    "tickertape_sid": "RACL"
   },
   {
     "name": "Radaan Mediaworks India Limited",
@@ -29445,9 +30031,10 @@ const stockData: StockMapping[] =
     "isin": "INE874F01027",
     "symbol": "RADAAN",
     "stockid": "",
-    "companyid": "",
+    "companyid": "15378",
     "fincode": 190070,
-    "scripcode": 590070
+    "scripcode": 590070,
+    "tickertape_sid": "RMIL"
   },
   {
     "name": "Rajoo Engineers Limited",
@@ -29457,9 +30044,10 @@ const stockData: StockMapping[] =
     "isin": "INE535F01024",
     "symbol": "RAJOOENG",
     "stockid": "",
-    "companyid": "",
+    "companyid": "8830",
     "fincode": 122257,
-    "scripcode": 522257
+    "scripcode": 522257,
+    "tickertape_sid": "RAJO"
   },
   {
     "name": "Rajapalayam Mills Limited",
@@ -29469,9 +30057,10 @@ const stockData: StockMapping[] =
     "isin": "INE296E01026",
     "symbol": "RAJPALAYAM",
     "stockid": "",
-    "companyid": "",
+    "companyid": "14016",
     "fincode": 132503,
-    "scripcode": 532503
+    "scripcode": 532503,
+    "tickertape_sid": "RAJPL"
   },
   {
     "name": "Advit Jewels Limited",
@@ -29481,9 +30070,10 @@ const stockData: StockMapping[] =
     "isin": "INE1SJO01012",
     "symbol": "RAMBHAJO",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2285125",
     "fincode": 322847,
-    "scripcode": 544803
+    "scripcode": 544803,
+    "tickertape_sid": "RAMB"
   },
   {
     "name": "Ratnaveer Precision Engineering Limited",
@@ -29493,9 +30083,10 @@ const stockData: StockMapping[] =
     "isin": "INE05CZ01011",
     "symbol": "RATNAVEER",
     "stockid": "",
-    "companyid": "",
+    "companyid": "56258",
     "fincode": 309139,
-    "scripcode": 543978
+    "scripcode": 543978,
+    "tickertape_sid": "RATNA"
   },
   {
     "name": "Raymond Lifestyle Limited",
@@ -29505,9 +30096,10 @@ const stockData: StockMapping[] =
     "isin": "INE02ID01020",
     "symbol": "RAYMONDLSL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "47270",
     "fincode": 315970,
-    "scripcode": 544240
+    "scripcode": 544240,
+    "tickertape_sid": "RAYM"
   },
   {
     "name": "Raymond Realty Limited",
@@ -29517,9 +30109,10 @@ const stockData: StockMapping[] =
     "isin": "INE1SY401010",
     "symbol": "RAYMONDREL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2261126",
     "fincode": 319996,
-    "scripcode": 544420
+    "scripcode": 544420,
+    "tickertape_sid": "RAYMO"
   },
   {
     "name": "RBZ Jewellers Limited",
@@ -29529,9 +30122,10 @@ const stockData: StockMapping[] =
     "isin": "INE0PEQ01016",
     "symbol": "RBZJEWEL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "62927",
     "fincode": 310986,
-    "scripcode": 544060
+    "scripcode": 544060,
+    "tickertape_sid": "RBZ"
   },
   {
     "name": "Regaal Resources Limited",
@@ -29541,9 +30135,10 @@ const stockData: StockMapping[] =
     "isin": "INE0MHO01029",
     "symbol": "REGAAL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2078805",
     "fincode": 318669,
-    "scripcode": 544485
+    "scripcode": 544485,
+    "tickertape_sid": "REGAA"
   },
   {
     "name": "Reliable Data Services Limited",
@@ -29553,9 +30148,10 @@ const stockData: StockMapping[] =
     "isin": "INE375Y01018",
     "symbol": "RELIABLE",
     "stockid": "",
-    "companyid": "",
+    "companyid": "66927",
     "fincode": 287374,
-    "scripcode": 544207
+    "scripcode": 544207,
+    "tickertape_sid": "RLIB"
   },
   {
     "name": "Ravindra Energy Limited",
@@ -29565,9 +30161,10 @@ const stockData: StockMapping[] =
     "isin": "INE206N01018",
     "symbol": "RELTD",
     "stockid": "",
-    "companyid": "",
+    "companyid": "4129",
     "fincode": 104341,
-    "scripcode": 504341
+    "scripcode": 504341,
+    "tickertape_sid": "RELT"
   },
   {
     "name": "JHS Svendgaard Retail Ventures Limited",
@@ -29579,7 +30176,8 @@ const stockData: StockMapping[] =
     "stockid": "",
     "companyid": "",
     "fincode": 311992,
-    "scripcode": 544197
+    "scripcode": 544197,
+    "tickertape_sid": "RETA"
   },
   {
     "name": "Rhetan TMT Limited",
@@ -29589,9 +30187,10 @@ const stockData: StockMapping[] =
     "isin": "INE0KKN01029",
     "symbol": "RHETAN",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2014055",
     "fincode": 306468,
-    "scripcode": 543590
+    "scripcode": 543590,
+    "tickertape_sid": "RHE"
   },
   {
     "name": "Robust Hotels Limited",
@@ -29601,9 +30200,10 @@ const stockData: StockMapping[] =
     "isin": "INE508K01013",
     "symbol": "RHL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "46945",
     "fincode": 292406,
-    "scripcode": 543901
+    "scripcode": 543901,
+    "tickertape_sid": "RHL"
   },
   {
     "name": "RIR Power Electronics Limited",
@@ -29613,7 +30213,8 @@ const stockData: StockMapping[] =
     "isin": "INE302D01024",
     "symbol": "RIR",
     "stockid": "",
-    "companyid": ""
+    "companyid": "13240",
+    "tickertape_sid": "RIR"
   },
   {
     "name": "RMC Switchgears Limited",
@@ -29623,8 +30224,8 @@ const stockData: StockMapping[] =
     "isin": "INE655V01019",
     "symbol": "RMC",
     "stockid": "148447",
-    "companyid": "",
-    "tickertape_sid": "RMCP",
+    "companyid": "65676",
+    "tickertape_sid": "RMC",
     "fincode": 282931,
     "scripcode": 540358
   },
@@ -29636,9 +30237,10 @@ const stockData: StockMapping[] =
     "isin": "INE219Y01026",
     "symbol": "RMDRIP",
     "stockid": "",
-    "companyid": "",
+    "companyid": "66825",
     "fincode": 287267,
-    "scripcode": 544456
+    "scripcode": 544456,
+    "tickertape_sid": "RMDR"
   },
   {
     "name": "R&B Denims Limited",
@@ -29648,9 +30250,10 @@ const stockData: StockMapping[] =
     "isin": "INE012Q01039",
     "symbol": "RNBDENIMS",
     "stockid": "",
-    "companyid": "",
+    "companyid": "52492",
     "fincode": 253746,
-    "scripcode": 538119
+    "scripcode": 538119,
+    "tickertape_sid": "RNB"
   },
   {
     "name": "Rossell Techsys Limited",
@@ -29660,9 +30263,10 @@ const stockData: StockMapping[] =
     "isin": "INE0OJW01016",
     "symbol": "ROSSTECH",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2138265",
     "fincode": 317142,
-    "scripcode": 544294
+    "scripcode": 544294,
+    "tickertape_sid": "ROSST"
   },
   {
     "name": "RDB Real Estate Constructions Limited",
@@ -29672,7 +30276,8 @@ const stockData: StockMapping[] =
     "isin": "INE0AK901016",
     "symbol": "RRECL",
     "stockid": "",
-    "companyid": ""
+    "companyid": "2169826",
+    "tickertape_sid": "RRE"
   },
   {
     "name": "RRIL Limited",
@@ -29682,9 +30287,10 @@ const stockData: StockMapping[] =
     "isin": "INE951M01037",
     "symbol": "RRIL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "6925",
     "fincode": 131307,
-    "scripcode": 531307
+    "scripcode": 531307,
+    "tickertape_sid": "RRI"
   },
   {
     "name": "RSD Finance Limited",
@@ -29694,9 +30300,10 @@ const stockData: StockMapping[] =
     "isin": "INE616F01022",
     "symbol": "RSDFIN",
     "stockid": "",
-    "companyid": "",
+    "companyid": "10509",
     "fincode": 244796,
-    "scripcode": 539875
+    "scripcode": 539875,
+    "tickertape_sid": "RSD"
   },
   {
     "name": "Rajputana Stainless Limited",
@@ -29706,9 +30313,10 @@ const stockData: StockMapping[] =
     "isin": "INE313L01016",
     "symbol": "RSL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "47644",
     "fincode": 221463,
-    "scripcode": 544731
+    "scripcode": 544731,
+    "tickertape_sid": "RSL"
   },
   {
     "name": "RTS Power Corporation Limited",
@@ -29718,7 +30326,8 @@ const stockData: StockMapping[] =
     "isin": "INE005C01017",
     "symbol": "RTSPOWR",
     "stockid": "",
-    "companyid": ""
+    "companyid": "7162",
+    "tickertape_sid": "RTS"
   },
   {
     "name": "Rubfila International Limited",
@@ -29728,9 +30337,10 @@ const stockData: StockMapping[] =
     "isin": "INE642C01025",
     "symbol": "RUBFILA",
     "stockid": "",
-    "companyid": "",
+    "companyid": "8809",
     "fincode": 100367,
-    "scripcode": 500367
+    "scripcode": 500367,
+    "tickertape_sid": "RUBF"
   },
   {
     "name": "Rubicon Research Limited",
@@ -29740,9 +30350,10 @@ const stockData: StockMapping[] =
     "isin": "INE506V01022",
     "symbol": "RUBICON",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2222662",
     "fincode": 254962,
-    "scripcode": 544578
+    "scripcode": 544578,
+    "tickertape_sid": "RUBI"
   },
   {
     "name": "Rudra Global Infra Products Limited",
@@ -29752,9 +30363,10 @@ const stockData: StockMapping[] =
     "isin": "INE027T01023",
     "symbol": "RUDRA",
     "stockid": "",
-    "companyid": "",
+    "companyid": "60681",
     "fincode": 276882,
-    "scripcode": 539226
+    "scripcode": 539226,
+    "tickertape_sid": "RUD"
   },
   {
     "name": "Revathi Equipment India Limited",
@@ -29764,9 +30376,10 @@ const stockData: StockMapping[] =
     "isin": "INE0DAB01012",
     "symbol": "RVTH",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2198823",
     "fincode": 316959,
-    "scripcode": 544246
+    "scripcode": 544246,
+    "tickertape_sid": "REVAT"
   },
   {
     "name": "S&S Power Switchgears Limited",
@@ -29776,9 +30389,10 @@ const stockData: StockMapping[] =
     "isin": "INE902B01017",
     "symbol": "S&SPOWER",
     "stockid": "",
-    "companyid": "",
+    "companyid": "12755",
     "fincode": 117273,
-    "scripcode": 517273
+    "scripcode": 517273,
+    "tickertape_sid": "SSPW"
   },
   {
     "name": "Saatvik Green Energy Limited",
@@ -29788,9 +30402,10 @@ const stockData: StockMapping[] =
     "isin": "INE13B501022",
     "symbol": "SAATVIKGL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2077851",
     "fincode": 318045,
-    "scripcode": 544526
+    "scripcode": 544526,
+    "tickertape_sid": "SAAT"
   },
   {
     "name": "SAGILITY LIMITED",
@@ -29800,9 +30415,10 @@ const stockData: StockMapping[] =
     "isin": "INE0W2G01015",
     "symbol": "SAGILITY",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2211123",
     "fincode": 315904,
-    "scripcode": 544282
+    "scripcode": 544282,
+    "tickertape_sid": "SAGI"
   },
   {
     "name": "Shalibhadra Finance Limited",
@@ -29812,9 +30428,10 @@ const stockData: StockMapping[] =
     "isin": "INE861D01011",
     "symbol": "SAHLIBHFI",
     "stockid": "",
-    "companyid": "",
+    "companyid": "7257",
     "fincode": 111754,
-    "scripcode": 511754
+    "scripcode": 511754,
+    "tickertape_sid": "SAHL"
   },
   {
     "name": "Sahyadri Industries Limited",
@@ -29824,9 +30441,10 @@ const stockData: StockMapping[] =
     "isin": "INE280H01015",
     "symbol": "SAHYADRI",
     "stockid": "",
-    "companyid": "",
+    "companyid": "19364",
     "fincode": 132841,
-    "scripcode": 532841
+    "scripcode": 532841,
+    "tickertape_sid": "SAH"
   },
   {
     "name": "Sai Capital Limited",
@@ -29836,7 +30454,8 @@ const stockData: StockMapping[] =
     "isin": "INE531X01018",
     "symbol": "SAICAPI",
     "stockid": "",
-    "companyid": ""
+    "companyid": "5617",
+    "tickertape_sid": "SAIC"
   },
   {
     "name": "Sai Life Sciences Limited",
@@ -29846,9 +30465,10 @@ const stockData: StockMapping[] =
     "isin": "INE570L01029",
     "symbol": "SAILIFE",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2215055",
     "fincode": 209147,
-    "scripcode": 544306
+    "scripcode": 544306,
+    "tickertape_sid": "SAILI"
   },
   {
     "name": "Sai Parenterals Limited",
@@ -29858,9 +30478,10 @@ const stockData: StockMapping[] =
     "isin": "INE0H9F01037",
     "symbol": "SAIPARENT",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2284960",
     "fincode": 322808,
-    "scripcode": 544742
+    "scripcode": 544742,
+    "tickertape_sid": "SAIP"
   },
   {
     "name": "Sambhv Steel Tubes Limited",
@@ -29870,9 +30491,10 @@ const stockData: StockMapping[] =
     "isin": "INE12NJ01018",
     "symbol": "SAMBHV",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2233447",
     "fincode": 317396,
-    "scripcode": 544430
+    "scripcode": 544430,
+    "tickertape_sid": "SAMBH"
   },
   {
     "name": "Sampann Utpadan India Limited",
@@ -29882,9 +30504,10 @@ const stockData: StockMapping[] =
     "isin": "INE735M01018",
     "symbol": "SAMPANN",
     "stockid": "",
-    "companyid": "",
+    "companyid": "41007",
     "fincode": 237288,
-    "scripcode": 534598
+    "scripcode": 534598,
+    "tickertape_sid": "SEPW"
   },
   {
     "name": "Sanathan Textiles Limited",
@@ -29894,9 +30517,10 @@ const stockData: StockMapping[] =
     "isin": "INE0JPD01013",
     "symbol": "SANATHAN",
     "stockid": "",
-    "companyid": "",
+    "companyid": "1964343",
     "fincode": 216719,
-    "scripcode": 544314
+    "scripcode": 544314,
+    "tickertape_sid": "SANA"
   },
   {
     "name": "Sanofi Consumer Healthcare India Limited",
@@ -29906,9 +30530,10 @@ const stockData: StockMapping[] =
     "isin": "INE0UOS01011",
     "symbol": "SANOFICONR",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2205664",
     "fincode": 315602,
-    "scripcode": 544250
+    "scripcode": 544250,
+    "tickertape_sid": "SANOF"
   },
   {
     "name": "Shree Ajit Pulp & Paper Limited",
@@ -29918,9 +30543,10 @@ const stockData: StockMapping[] =
     "isin": "INE185C01017",
     "symbol": "SAPPL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "5145",
     "fincode": 190058,
-    "scripcode": 538795
+    "scripcode": 538795,
+    "tickertape_sid": "SAPP"
   },
   {
     "name": "Sayaji Hotels Limited",
@@ -29930,9 +30556,10 @@ const stockData: StockMapping[] =
     "isin": "INE318C01014",
     "symbol": "SAYAJIHOTL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "11162",
     "fincode": 123710,
-    "scripcode": 523710
+    "scripcode": 523710,
+    "tickertape_sid": "SAY"
   },
   {
     "name": "Sayaji Industries Limited",
@@ -29942,7 +30569,8 @@ const stockData: StockMapping[] =
     "isin": "INE327G01032",
     "symbol": "SAYAJIIND",
     "stockid": "",
-    "companyid": ""
+    "companyid": "12731",
+    "tickertape_sid": "SAYA"
   },
   {
     "name": "SBI Funds Management Limited",
@@ -29952,7 +30580,8 @@ const stockData: StockMapping[] =
     "isin": "INE640G01020",
     "symbol": "SBIFUNDS",
     "stockid": "",
-    "companyid": ""
+    "companyid": "14925",
+    "tickertape_sid": "SBIFU"
   },
   {
     "name": "Scan Steels Limited",
@@ -29962,9 +30591,10 @@ const stockData: StockMapping[] =
     "isin": "INE099G01011",
     "symbol": "SCANSTL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "8424",
     "fincode": 111672,
-    "scripcode": 511672
+    "scripcode": 511672,
+    "tickertape_sid": "SCANS"
   },
   {
     "name": "Shipping Corporation of India Land and Assets Limited",
@@ -29974,9 +30604,10 @@ const stockData: StockMapping[] =
     "isin": "INE0PB301013",
     "symbol": "SCILAL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2096883",
     "fincode": 310124,
-    "scripcode": 544142
+    "scripcode": 544142,
+    "tickertape_sid": "SCIL"
   },
   {
     "name": "Scoda Tubes Limited",
@@ -29986,9 +30617,10 @@ const stockData: StockMapping[] =
     "isin": "INE090501011",
     "symbol": "SCODATUBES",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2016866",
     "fincode": 317400,
-    "scripcode": 544411
+    "scripcode": 544411,
+    "tickertape_sid": "SCOD"
   },
   {
     "name": "SecMark Consultancy Limited",
@@ -29998,9 +30630,10 @@ const stockData: StockMapping[] =
     "isin": "INE0BTM01013",
     "symbol": "SECMARK",
     "stockid": "",
-    "companyid": "",
+    "companyid": "1992445",
     "fincode": 299660,
-    "scripcode": 543234
+    "scripcode": 543234,
+    "tickertape_sid": "SECM"
   },
   {
     "name": "SEDEMAC Mechatronics Limited",
@@ -30010,9 +30643,10 @@ const stockData: StockMapping[] =
     "isin": "INE00XB01019",
     "symbol": "SEDEMAC",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2289157",
     "fincode": 249675,
-    "scripcode": 544723
+    "scripcode": 544723,
+    "tickertape_sid": "SED"
   },
   {
     "name": "Shanti Educational Initiatives Limited",
@@ -30022,9 +30656,10 @@ const stockData: StockMapping[] =
     "isin": "INE440T01028",
     "symbol": "SEIL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "64273",
     "fincode": 280949,
-    "scripcode": 539921
+    "scripcode": 539921,
+    "tickertape_sid": "SEI"
   },
   {
     "name": "Saint Gobain Sekurit India Limited",
@@ -30034,7 +30669,8 @@ const stockData: StockMapping[] =
     "isin": "INE068B01017",
     "symbol": "SEKURITIND",
     "stockid": "",
-    "companyid": ""
+    "companyid": "13418",
+    "tickertape_sid": "SAINT"
   },
   {
     "name": "Semac Construction Limited",
@@ -30044,9 +30680,10 @@ const stockData: StockMapping[] =
     "isin": "INE617A01013",
     "symbol": "SEMAC",
     "stockid": "",
-    "companyid": "",
+    "companyid": "13180",
     "fincode": 105368,
-    "scripcode": 505368
+    "scripcode": 505368,
+    "tickertape_sid": "REVA"
   },
   {
     "name": "Senores Pharmaceuticals Limited",
@@ -30056,9 +30693,10 @@ const stockData: StockMapping[] =
     "isin": "INE0RB801010",
     "symbol": "SENORES",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2221691",
     "fincode": 316263,
-    "scripcode": 544319
+    "scripcode": 544319,
+    "tickertape_sid": "SENO"
   },
   {
     "name": "Standard Engineering Technology Limited",
@@ -30068,9 +30706,10 @@ const stockData: StockMapping[] =
     "isin": "INE0M4D01010",
     "symbol": "SETL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2218877",
     "fincode": 316248,
-    "scripcode": 544333
+    "scripcode": 544333,
+    "tickertape_sid": "SGL"
   },
   {
     "name": "SG Finserve Limited",
@@ -30080,9 +30719,10 @@ const stockData: StockMapping[] =
     "isin": "INE618R01015",
     "symbol": "SGFIN",
     "stockid": "",
-    "companyid": "",
+    "companyid": "5378",
     "fincode": 225036,
-    "scripcode": 539199
+    "scripcode": 539199,
+    "tickertape_sid": "MOO"
   },
   {
     "name": "SGL Resources Limited",
@@ -30092,7 +30732,8 @@ const stockData: StockMapping[] =
     "isin": "INE967B01028",
     "symbol": "SGLRES",
     "stockid": "",
-    "companyid": ""
+    "companyid": "5403",
+    "tickertape_sid": "SCANP"
   },
   {
     "name": "SG Mart Limited",
@@ -30102,9 +30743,10 @@ const stockData: StockMapping[] =
     "isin": "INE385F01024",
     "symbol": "SGMART",
     "stockid": "",
-    "companyid": "",
+    "companyid": "4104",
     "fincode": 112329,
-    "scripcode": 512329
+    "scripcode": 512329,
+    "tickertape_sid": "KRL"
   },
   {
     "name": "Shree Ganesh Remedies Limited",
@@ -30114,7 +30756,8 @@ const stockData: StockMapping[] =
     "isin": "INE414Y01015",
     "symbol": "SGRL",
     "stockid": "",
-    "companyid": ""
+    "companyid": "66926",
+    "tickertape_sid": "SGR"
   },
   {
     "name": "Shadowfax Technologies Limited",
@@ -30124,9 +30767,10 @@ const stockData: StockMapping[] =
     "isin": "INE12UN01015",
     "symbol": "SHADOWFAX",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2079122",
     "fincode": 323260,
-    "scripcode": 544685
+    "scripcode": 544685,
+    "tickertape_sid": "SHADO"
   },
   {
     "name": "Shah Metacorp Limited",
@@ -30136,9 +30780,10 @@ const stockData: StockMapping[] =
     "isin": "INE482J01021",
     "symbol": "SHAH",
     "stockid": "",
-    "companyid": "",
+    "companyid": "32682",
     "fincode": 220251,
-    "scripcode": 533275
+    "scripcode": 533275,
+    "tickertape_sid": "GYSC"
   },
   {
     "name": "Shanti Gold International Limited",
@@ -30148,9 +30793,10 @@ const stockData: StockMapping[] =
     "isin": "INE06ZD01017",
     "symbol": "SHANTIGOLD",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2252707",
     "fincode": 318823,
-    "scripcode": 544459
+    "scripcode": 544459,
+    "tickertape_sid": "SHANG"
   },
   {
     "name": "Shardul Securities Limited",
@@ -30160,9 +30806,10 @@ const stockData: StockMapping[] =
     "isin": "INE037B01020",
     "symbol": "SHARDUL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "8266",
     "fincode": 112393,
-    "scripcode": 512393
+    "scripcode": 512393,
+    "tickertape_sid": "SHRIY"
   },
   {
     "name": "Shri Bajrang Alliance Limited",
@@ -30172,9 +30819,10 @@ const stockData: StockMapping[] =
     "isin": "INE402H01015",
     "symbol": "SHBAJRG",
     "stockid": "",
-    "companyid": "",
+    "companyid": "8079",
     "fincode": 126981,
-    "scripcode": 526981
+    "scripcode": 526981,
+    "tickertape_sid": "SHB"
   },
   {
     "name": "Shekhawati Industries Limited",
@@ -30184,9 +30832,10 @@ const stockData: StockMapping[] =
     "isin": "INE268L01046",
     "symbol": "SHEKHAWATI",
     "stockid": "",
-    "companyid": "",
+    "companyid": "33124",
     "fincode": 221520,
-    "scripcode": 533301
+    "scripcode": 533301,
+    "tickertape_sid": "SHEK"
   },
   {
     "name": "Shilchar Technologies Limited",
@@ -30196,9 +30845,10 @@ const stockData: StockMapping[] =
     "isin": "INE024F01011",
     "symbol": "SHILCTECH",
     "stockid": "",
-    "companyid": "",
+    "companyid": "7137",
     "fincode": 131201,
-    "scripcode": 531201
+    "scripcode": 531201,
+    "tickertape_sid": "SHIL"
   },
   {
     "name": "Shilp Gravures Limited",
@@ -30208,7 +30858,8 @@ const stockData: StockMapping[] =
     "isin": "INE960A01017",
     "symbol": "SHILGRAVQ",
     "stockid": "",
-    "companyid": ""
+    "companyid": "8564",
+    "tickertape_sid": "SHILG"
   },
   {
     "name": "Sharat Industries Limited",
@@ -30220,7 +30871,8 @@ const stockData: StockMapping[] =
     "stockid": "",
     "companyid": "",
     "fincode": 119397,
-    "scripcode": 519397
+    "scripcode": 519397,
+    "tickertape_sid": "SHART"
   },
   {
     "name": "Shiprocket Limited",
@@ -30230,7 +30882,8 @@ const stockData: StockMapping[] =
     "isin": "INE0FOO01011",
     "symbol": "SHIPROCKET",
     "stockid": "",
-    "companyid": ""
+    "companyid": "2450404",
+    "tickertape_sid": "SHIPR"
   },
   {
     "name": "Shiva Global Agro Industries Limited",
@@ -30240,7 +30893,8 @@ const stockData: StockMapping[] =
     "isin": "INE960E01019",
     "symbol": "SHIVAAGRO",
     "stockid": "",
-    "companyid": ""
+    "companyid": "7848",
+    "tickertape_sid": "SHIVG"
   },
   {
     "name": "Shiva Cement Limited",
@@ -30250,7 +30904,8 @@ const stockData: StockMapping[] =
     "isin": "INE555C01029",
     "symbol": "SHIVACEM",
     "stockid": "",
-    "companyid": ""
+    "companyid": "3438",
+    "tickertape_sid": "SHIVC"
   },
   {
     "name": "Shiv Aum Steels Limited",
@@ -30260,8 +30915,9 @@ const stockData: StockMapping[] =
     "isin": "INE719F01016",
     "symbol": "SHIVAUM",
     "stockid": "",
-    "companyid": "",
-    "fincode": 292559
+    "companyid": "1948240",
+    "fincode": 292559,
+    "tickertape_sid": "SHVU"
   },
   {
     "name": "Shraddha Prime Projects Limited",
@@ -30271,7 +30927,8 @@ const stockData: StockMapping[] =
     "isin": "INE311M01018",
     "symbol": "SHRADDHA",
     "stockid": "",
-    "companyid": ""
+    "companyid": "5953",
+    "tickertape_sid": "TOWA"
   },
   {
     "name": "Shreeji Shipping Global Limited",
@@ -30281,9 +30938,10 @@ const stockData: StockMapping[] =
     "isin": "INE1B6101010",
     "symbol": "SHREEJISPG",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2255006",
     "fincode": 318979,
-    "scripcode": 544490
+    "scripcode": 544490,
+    "tickertape_sid": "SHREG"
   },
   {
     "name": "Shri Krishna Devcon Limited",
@@ -30293,9 +30951,10 @@ const stockData: StockMapping[] =
     "isin": "INE997I01012",
     "symbol": "SHRIKRISH",
     "stockid": "",
-    "companyid": "",
+    "companyid": "7396",
     "fincode": 131080,
-    "scripcode": 531080
+    "scripcode": 531080,
+    "tickertape_sid": "SHRIK"
   },
   {
     "name": "Shringar House of Mangalsutra Limited",
@@ -30305,9 +30964,10 @@ const stockData: StockMapping[] =
     "isin": "INE1B3L01017",
     "symbol": "SHRINGARMS",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2256229",
     "fincode": 319140,
-    "scripcode": 544512
+    "scripcode": 544512,
+    "tickertape_sid": "SHRIM"
   },
   {
     "name": "Shri Jagdamba Polymers Limited",
@@ -30317,7 +30977,8 @@ const stockData: StockMapping[] =
     "isin": "INE564J01026",
     "symbol": "SHRJAGP",
     "stockid": "",
-    "companyid": ""
+    "companyid": "4551",
+    "tickertape_sid": "SHRJ"
   },
   {
     "name": "Shukra Medtech Limited",
@@ -30327,7 +30988,8 @@ const stockData: StockMapping[] =
     "isin": "INE551C01044",
     "symbol": "SHUKRAMED",
     "stockid": "",
-    "companyid": ""
+    "companyid": "4423",
+    "tickertape_sid": "SHUK"
   },
   {
     "name": "Sicagen India Limited",
@@ -30337,9 +30999,10 @@ const stockData: StockMapping[] =
     "isin": "INE176J01011",
     "symbol": "SICAGEN",
     "stockid": "",
-    "companyid": "",
+    "companyid": "18348",
     "fincode": 205750,
-    "scripcode": 533014
+    "scripcode": 533014,
+    "tickertape_sid": "SICI"
   },
   {
     "name": "Sical Logistics Limited",
@@ -30349,9 +31012,10 @@ const stockData: StockMapping[] =
     "isin": "INE075B01020",
     "symbol": "SICALLOG",
     "stockid": "",
-    "companyid": "",
+    "companyid": "12569",
     "fincode": 120086,
-    "scripcode": 520086
+    "scripcode": 520086,
+    "tickertape_sid": "SICA"
   },
   {
     "name": "Sigma Solve Limited",
@@ -30361,9 +31025,10 @@ const stockData: StockMapping[] =
     "isin": "INE0A0S01028",
     "symbol": "SIGMA",
     "stockid": "",
-    "companyid": "",
+    "companyid": "1993612",
     "fincode": 296354,
-    "scripcode": 543917
+    "scripcode": 543917,
+    "tickertape_sid": "SIGM"
   },
   {
     "name": "SIGMA ADVANCED SYSTEMS LIMITED",
@@ -30373,9 +31038,10 @@ const stockData: StockMapping[] =
     "isin": "INE933B01012",
     "symbol": "SIGMAADV",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2542",
     "fincode": 132408,
-    "scripcode": 532408
+    "scripcode": 532408,
+    "tickertape_sid": "MSFT"
   },
   {
     "name": "Signpost India Limited",
@@ -30385,9 +31051,10 @@ const stockData: StockMapping[] =
     "isin": "INE0KGZ01021",
     "symbol": "SIGNPOST",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2080164",
     "fincode": 312083,
-    "scripcode": 544117
+    "scripcode": 544117,
+    "tickertape_sid": "SIGNP"
   },
   {
     "name": "Sika Interplant Systems Limited",
@@ -30397,9 +31064,10 @@ const stockData: StockMapping[] =
     "isin": "INE438E01032",
     "symbol": "SIKA",
     "stockid": "",
-    "companyid": "",
+    "companyid": "4579",
     "fincode": 123606,
-    "scripcode": 523606
+    "scripcode": 523606,
+    "tickertape_sid": "SIKA"
   },
   {
     "name": "Sinclairs Hotels Limited",
@@ -30409,9 +31077,10 @@ const stockData: StockMapping[] =
     "isin": "INE985A01022",
     "symbol": "SINCLAIR",
     "stockid": "",
-    "companyid": "",
+    "companyid": "12556",
     "fincode": 123023,
-    "scripcode": 523023
+    "scripcode": 523023,
+    "tickertape_sid": "SINC"
   },
   {
     "name": "Singer India Limited",
@@ -30421,9 +31090,10 @@ const stockData: StockMapping[] =
     "isin": "INE638A01035",
     "symbol": "SINGERIND",
     "stockid": "",
-    "companyid": "",
+    "companyid": "13553",
     "fincode": 105729,
-    "scripcode": 505729
+    "scripcode": 505729,
+    "tickertape_sid": "SING"
   },
   {
     "name": "SKF India (Industrial) Limited",
@@ -30433,9 +31103,10 @@ const stockData: StockMapping[] =
     "isin": "INE2J8701016",
     "symbol": "SKFINDUS",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2285506",
     "fincode": 322950,
-    "scripcode": 544572
+    "scripcode": 544572,
+    "tickertape_sid": "SKFI"
   },
   {
     "name": "Smartworks Coworking Spaces Limited",
@@ -30445,9 +31116,10 @@ const stockData: StockMapping[] =
     "isin": "INE0NAZ01010",
     "symbol": "SMARTWORKS",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2225449",
     "fincode": 316574,
-    "scripcode": 544447
+    "scripcode": 544447,
+    "tickertape_sid": "SMARW"
   },
   {
     "name": "SML Mahindra Limited",
@@ -30457,9 +31129,10 @@ const stockData: StockMapping[] =
     "isin": "INE294B01019",
     "symbol": "SMLMAH",
     "stockid": "",
-    "companyid": "",
+    "companyid": "12961",
     "fincode": 105192,
-    "scripcode": 505192
+    "scripcode": 505192,
+    "tickertape_sid": "SMLI"
   },
   {
     "name": "Solarworld Energy Solutions Limited",
@@ -30469,9 +31142,10 @@ const stockData: StockMapping[] =
     "isin": "INE0TY101024",
     "symbol": "SOLARWORLD",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2233451",
     "fincode": 317343,
-    "scripcode": 544532
+    "scripcode": 544532,
+    "tickertape_sid": "SOLAW"
   },
   {
     "name": "Solex Energy Limited",
@@ -30481,8 +31155,9 @@ const stockData: StockMapping[] =
     "isin": "INE880Y01017",
     "symbol": "SOLEX",
     "stockid": "",
-    "companyid": "",
-    "fincode": 288238
+    "companyid": "67416",
+    "fincode": 288238,
+    "tickertape_sid": "SOEX"
   },
   {
     "name": "Sonal Mercantile Limited",
@@ -30492,9 +31167,10 @@ const stockData: StockMapping[] =
     "isin": "INE321M01017",
     "symbol": "SONAL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2754",
     "fincode": 245327,
-    "scripcode": 538943
+    "scripcode": 538943,
+    "tickertape_sid": "SON"
   },
   {
     "name": "SONAM LIMITED",
@@ -30504,8 +31180,9 @@ const stockData: StockMapping[] =
     "isin": "INE00LM01029",
     "symbol": "SONAMLTD",
     "stockid": "",
-    "companyid": "",
-    "fincode": 288904
+    "companyid": "68061",
+    "fincode": 288904,
+    "tickertape_sid": "SOMC"
   },
   {
     "name": "Spectrum Electrical Industries Limited",
@@ -30515,9 +31192,10 @@ const stockData: StockMapping[] =
     "isin": "INE01EO01010",
     "symbol": "SPECTRUM",
     "stockid": "",
-    "companyid": "",
+    "companyid": "69050",
     "fincode": 291686,
-    "scripcode": 544386
+    "scripcode": 544386,
+    "tickertape_sid": "SPET"
   },
   {
     "name": "Shankar Lal Rampal Dye-Chem Limited",
@@ -30527,9 +31205,10 @@ const stockData: StockMapping[] =
     "isin": "INE01NE01012",
     "symbol": "SRD",
     "stockid": "",
-    "companyid": "",
+    "companyid": "1844914",
     "fincode": 292710,
-    "scripcode": 542232
+    "scripcode": 542232,
+    "tickertape_sid": "SRD"
   },
   {
     "name": "SRG Housing Finance Limited",
@@ -30539,9 +31218,10 @@ const stockData: StockMapping[] =
     "isin": "INE559N01010",
     "symbol": "SRGHFL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "35990",
     "fincode": 237937,
-    "scripcode": 534680
+    "scripcode": 534680,
+    "tickertape_sid": "SRGH"
   },
   {
     "name": "Sri KPR Industries Limited",
@@ -30551,7 +31231,8 @@ const stockData: StockMapping[] =
     "isin": "INE009C01019",
     "symbol": "SRIKPRIND",
     "stockid": "",
-    "companyid": ""
+    "companyid": "8806",
+    "tickertape_sid": "SRIKP"
   },
   {
     "name": "SRM Contractors Limited",
@@ -30561,9 +31242,10 @@ const stockData: StockMapping[] =
     "isin": "INE0R6Z01013",
     "symbol": "SRM",
     "stockid": "",
-    "companyid": "",
+    "companyid": "1968758",
     "fincode": 312331,
-    "scripcode": 544158
+    "scripcode": 544158,
+    "tickertape_sid": "SRR"
   },
   {
     "name": "Shree Ram Twistex Limited",
@@ -30573,9 +31255,10 @@ const stockData: StockMapping[] =
     "isin": "INE19GK01015",
     "symbol": "SRTL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2269125",
     "fincode": 321319,
-    "scripcode": 544716
+    "scripcode": 544716,
+    "tickertape_sid": "SRT"
   },
   {
     "name": "Stallion India Fluorochemicals Limited",
@@ -30585,9 +31268,10 @@ const stockData: StockMapping[] =
     "isin": "INE0RYC01010",
     "symbol": "STALLION",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2206542",
     "fincode": 313187,
-    "scripcode": 544342
+    "scripcode": 544342,
+    "tickertape_sid": "STALL"
   },
   {
     "name": "STL Networks Limited",
@@ -30597,9 +31281,10 @@ const stockData: StockMapping[] =
     "isin": "INE1VXE01018",
     "symbol": "STLNETWORK",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2219341",
     "fincode": 320220,
-    "scripcode": 544395
+    "scripcode": 544395,
+    "tickertape_sid": "STLN"
   },
   {
     "name": "Steel Strips Infrastructures Limited",
@@ -30609,7 +31294,8 @@ const stockData: StockMapping[] =
     "isin": "INE205F01016",
     "symbol": "STLSTRINF",
     "stockid": "",
-    "companyid": ""
+    "companyid": "12984",
+    "tickertape_sid": "STLS"
   },
   {
     "name": "Studds Accessories Limited",
@@ -30619,9 +31305,10 @@ const stockData: StockMapping[] =
     "isin": "INE00Q601028",
     "symbol": "STUDDS",
     "stockid": "",
-    "companyid": "",
+    "companyid": "1985674",
     "fincode": 275477,
-    "scripcode": 544599
+    "scripcode": 544599,
+    "tickertape_sid": "STUDD"
   },
   {
     "name": "Seshaasai Technologies Limited",
@@ -30631,9 +31318,10 @@ const stockData: StockMapping[] =
     "isin": "INE04VU01023",
     "symbol": "STYL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2248739",
     "fincode": 318597,
-    "scripcode": 544533
+    "scripcode": 544533,
+    "tickertape_sid": "STYS"
   },
   {
     "name": "Baazar Style Retail Limited",
@@ -30643,9 +31331,10 @@ const stockData: StockMapping[] =
     "isin": "INE01FR01028",
     "symbol": "STYLEBAAZA",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2226495",
     "fincode": 296186,
-    "scripcode": 544243
+    "scripcode": 544243,
+    "tickertape_sid": "STYL"
   },
   {
     "name": "Sudarshan Colorants India Limited",
@@ -30655,9 +31344,10 @@ const stockData: StockMapping[] =
     "isin": "INE492A01029",
     "symbol": "SUDARCOLOR",
     "stockid": "",
-    "companyid": "",
+    "companyid": "13874",
     "fincode": 106390,
-    "scripcode": 506390
+    "scripcode": 506390,
+    "tickertape_sid": "CLAC"
   },
   {
     "name": "Sudeep Pharma Limited",
@@ -30667,9 +31357,10 @@ const stockData: StockMapping[] =
     "isin": "INE0QPI01025",
     "symbol": "SUDEEPPHRM",
     "stockid": "",
-    "companyid": "",
+    "companyid": "60899",
     "fincode": 239342,
-    "scripcode": 544619
+    "scripcode": 544619,
+    "tickertape_sid": "SUDE"
   },
   {
     "name": "Sumedha Fiscal Services Limited",
@@ -30679,7 +31370,8 @@ const stockData: StockMapping[] =
     "isin": "INE886B01012",
     "symbol": "SUMEDHA",
     "stockid": "",
-    "companyid": ""
+    "companyid": "7865",
+    "tickertape_sid": "SUME"
   },
   {
     "name": "Sundrop Brands Limited",
@@ -30689,9 +31381,10 @@ const stockData: StockMapping[] =
     "isin": "INE209A01019",
     "symbol": "SUNDROP",
     "stockid": "",
-    "companyid": "",
+    "companyid": "12158",
     "fincode": 100215,
-    "scripcode": 500215
+    "scripcode": 500215,
+    "tickertape_sid": "AGRO"
   },
   {
     "name": "Sunrakshakk Industries India Limited",
@@ -30701,7 +31394,8 @@ const stockData: StockMapping[] =
     "isin": "INE671K01027",
     "symbol": "SUNRAKSHAK",
     "stockid": "",
-    "companyid": ""
+    "companyid": "6964",
+    "tickertape_sid": "AKSP"
   },
   {
     "name": "Sunshield Chemicals Limited",
@@ -30711,7 +31405,8 @@ const stockData: StockMapping[] =
     "isin": "INE199E01014",
     "symbol": "SUNSHIEL",
     "stockid": "",
-    "companyid": ""
+    "companyid": "7676",
+    "tickertape_sid": "SUNSH"
   },
   {
     "name": "Supreme Holdings & Hospitality (India) Limited",
@@ -30723,7 +31418,8 @@ const stockData: StockMapping[] =
     "stockid": "",
     "companyid": "",
     "fincode": 130677,
-    "scripcode": 530677
+    "scripcode": 530677,
+    "tickertape_sid": "SUPRE"
   },
   {
     "name": "Super Tannery Limited",
@@ -30733,7 +31429,8 @@ const stockData: StockMapping[] =
     "isin": "INE460D01038",
     "symbol": "SUPTANERY",
     "stockid": "",
-    "companyid": ""
+    "companyid": "11251",
+    "tickertape_sid": "SUPT"
   },
   {
     "name": "Suraj Limited",
@@ -30743,9 +31440,10 @@ const stockData: StockMapping[] =
     "isin": "INE713C01016",
     "symbol": "SURAJLTD",
     "stockid": "",
-    "companyid": "",
+    "companyid": "6156",
     "fincode": 131638,
-    "scripcode": 531638
+    "scripcode": 531638,
+    "tickertape_sid": "SURAJ"
   },
   {
     "name": "Suraksha Diagnostic Limited",
@@ -30755,9 +31453,10 @@ const stockData: StockMapping[] =
     "isin": "INE877V01027",
     "symbol": "SURAKSHA",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2221693",
     "fincode": 250978,
-    "scripcode": 544293
+    "scripcode": 544293,
+    "tickertape_sid": "SURAK"
   },
   {
     "name": "Suryalata Spinning Mills Limited",
@@ -30767,9 +31466,10 @@ const stockData: StockMapping[] =
     "isin": "INE132C01027",
     "symbol": "SURYALA",
     "stockid": "",
-    "companyid": "",
+    "companyid": "12956",
     "fincode": 114138,
-    "scripcode": 514138
+    "scripcode": 514138,
+    "tickertape_sid": "SURYL"
   },
   {
     "name": "S V Global Mill Limited",
@@ -30779,7 +31479,8 @@ const stockData: StockMapping[] =
     "isin": "INE159L01013",
     "symbol": "SVGLOBAL",
     "stockid": "",
-    "companyid": ""
+    "companyid": "32649",
+    "tickertape_sid": "SVG"
   },
   {
     "name": "Shree Vasu Logistics Limited",
@@ -30789,8 +31490,9 @@ const stockData: StockMapping[] =
     "isin": "INE00CE01017",
     "symbol": "SVLL",
     "stockid": "",
-    "companyid": "",
-    "fincode": 288829
+    "companyid": "67966",
+    "fincode": 288829,
+    "tickertape_sid": "SHEV"
   },
   {
     "name": "SWAN CORP LIMITED",
@@ -30800,9 +31502,10 @@ const stockData: StockMapping[] =
     "isin": "INE665A01038",
     "symbol": "SWANCORP",
     "stockid": "",
-    "companyid": "",
+    "companyid": "11965",
     "fincode": 103310,
-    "scripcode": 503310
+    "scripcode": 503310,
+    "tickertape_sid": "SWAN"
   },
   {
     "name": "Swan Defence and Heavy Industries Limited",
@@ -30812,9 +31515,10 @@ const stockData: StockMapping[] =
     "isin": "INE542F01020",
     "symbol": "SWANDEF",
     "stockid": "",
-    "companyid": "",
+    "companyid": "29687",
     "fincode": 210595,
-    "scripcode": 533107
+    "scripcode": 533107,
+    "tickertape_sid": "RELV"
   },
   {
     "name": "Swaraj Suiting Limited",
@@ -30824,7 +31528,8 @@ const stockData: StockMapping[] =
     "isin": "INE0GMR01016",
     "symbol": "SWARAJ",
     "stockid": "",
-    "companyid": ""
+    "companyid": "1966018",
+    "tickertape_sid": "SWARA"
   },
   {
     "name": "Swarnsarita Jewels India Limited",
@@ -30834,7 +31539,8 @@ const stockData: StockMapping[] =
     "isin": "INE967A01012",
     "symbol": "SWARNSAR",
     "stockid": "",
-    "companyid": ""
+    "companyid": "10461",
+    "tickertape_sid": "SWARN"
   },
   {
     "name": "Swiggy Limited",
@@ -30844,9 +31550,10 @@ const stockData: StockMapping[] =
     "isin": "INE00H001014",
     "symbol": "SWIGGY",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2232501",
     "fincode": 293862,
-    "scripcode": 544285
+    "scripcode": 544285,
+    "tickertape_sid": "SWIG"
   },
   {
     "name": "Swiss Military Consumer Goods Limited",
@@ -30856,7 +31563,8 @@ const stockData: StockMapping[] =
     "isin": "INE010C01025",
     "symbol": "SWISSMLTRY",
     "stockid": "",
-    "companyid": ""
+    "companyid": "11151",
+    "tickertape_sid": "NETW"
   },
   {
     "name": "Systematix Corporate Services Limited",
@@ -30866,9 +31574,10 @@ const stockData: StockMapping[] =
     "isin": "INE356B01024",
     "symbol": "SYSTMTXC",
     "stockid": "",
-    "companyid": "",
+    "companyid": "8621",
     "fincode": 126506,
-    "scripcode": 526506
+    "scripcode": 526506,
+    "tickertape_sid": "SYST"
   },
   {
     "name": "Taal Tech Limited",
@@ -30878,9 +31587,10 @@ const stockData: StockMapping[] =
     "isin": "INE524T01029",
     "symbol": "TAALTECH",
     "stockid": "",
-    "companyid": "",
+    "companyid": "63323",
     "fincode": 281896,
-    "scripcode": 539956
+    "scripcode": 539956,
+    "tickertape_sid": "TAA"
   },
   {
     "name": "Tamboli Industries Limited",
@@ -30890,9 +31600,10 @@ const stockData: StockMapping[] =
     "isin": "INE864J01012",
     "symbol": "TAMBOLIIN",
     "stockid": "",
-    "companyid": "",
+    "companyid": "31111",
     "fincode": 219410,
-    "scripcode": 533170
+    "scripcode": 533170,
+    "tickertape_sid": "TAM"
   },
   {
     "name": "Taneja Aerospace & Aviation Limited",
@@ -30902,7 +31613,8 @@ const stockData: StockMapping[] =
     "isin": "INE692C01020",
     "symbol": "TANAA",
     "stockid": "",
-    "companyid": ""
+    "companyid": "8685",
+    "tickertape_sid": "TANE"
   },
   {
     "name": "Tara Chand InfraLogistic Solutions Limited",
@@ -30912,8 +31624,9 @@ const stockData: StockMapping[] =
     "isin": "INE555Z01020",
     "symbol": "TARACHAND",
     "stockid": "",
-    "companyid": "",
-    "fincode": 288676
+    "companyid": "55345",
+    "fincode": 288676,
+    "tickertape_sid": "TARC"
   },
   {
     "name": "Tata Capital Limited",
@@ -30923,9 +31636,10 @@ const stockData: StockMapping[] =
     "isin": "INE976I01016",
     "symbol": "TATACAP",
     "stockid": "",
-    "companyid": "",
+    "companyid": "23856",
     "fincode": 210850,
-    "scripcode": 544574
+    "scripcode": 544574,
+    "tickertape_sid": "TATAC"
   },
   {
     "name": "TCC Concept Limited",
@@ -30935,9 +31649,10 @@ const stockData: StockMapping[] =
     "isin": "INE887D01024",
     "symbol": "TCC",
     "stockid": "1003025",
-    "companyid": "",
+    "companyid": "4492",
     "fincode": 112038,
-    "scripcode": 512038
+    "scripcode": 512038,
+    "tickertape_sid": "ASW"
   },
   {
     "name": "TCI Finance Limited",
@@ -30947,9 +31662,10 @@ const stockData: StockMapping[] =
     "isin": "INE911B01018",
     "symbol": "TCIFINANCE",
     "stockid": "",
-    "companyid": "",
+    "companyid": "11839",
     "fincode": 101242,
-    "scripcode": 501242
+    "scripcode": 501242,
+    "tickertape_sid": "TCII"
   },
   {
     "name": "Team India Guaranty Limited",
@@ -30959,9 +31675,10 @@ const stockData: StockMapping[] =
     "isin": "INE289C01025",
     "symbol": "TEAMGTY",
     "stockid": "",
-    "companyid": "",
+    "companyid": "8819",
     "fincode": 111559,
-    "scripcode": 511559
+    "scripcode": 511559,
+    "tickertape_sid": "TGFL"
   },
   {
     "name": "Technocraft Ventures Limited",
@@ -30971,7 +31688,8 @@ const stockData: StockMapping[] =
     "isin": "INE1D0W01018",
     "symbol": "TECHNOCRAF",
     "stockid": "",
-    "companyid": ""
+    "companyid": "2275535",
+    "tickertape_sid": "TECHO"
   },
   {
     "name": "TechNVision Ventures Limited",
@@ -30981,9 +31699,10 @@ const stockData: StockMapping[] =
     "isin": "INE314H01012",
     "symbol": "TECHNVISN",
     "stockid": "",
-    "companyid": "",
+    "companyid": "3873",
     "fincode": 101421,
-    "scripcode": 501421
+    "scripcode": 501421,
+    "tickertape_sid": "TECH"
   },
   {
     "name": "TECIL Chemicals and Hydro Power Limited",
@@ -30993,9 +31712,10 @@ const stockData: StockMapping[] =
     "isin": "INE014B01011",
     "symbol": "TECILCHEM",
     "stockid": "",
-    "companyid": "",
+    "companyid": "12092",
     "fincode": 106680,
-    "scripcode": 506680
+    "scripcode": 506680,
+    "tickertape_sid": "TECI"
   },
   {
     "name": "Tenneco Clean Air India Limited",
@@ -31005,9 +31725,10 @@ const stockData: StockMapping[] =
     "isin": "INE19RI01016",
     "symbol": "TENNIND",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2080356",
     "fincode": 321331,
-    "scripcode": 544612
+    "scripcode": 544612,
+    "tickertape_sid": "TENN"
   },
   {
     "name": "TGV Sraac Limited",
@@ -31017,7 +31738,8 @@ const stockData: StockMapping[] =
     "isin": "INE284B01028",
     "symbol": "TGVSL",
     "stockid": "",
-    "companyid": ""
+    "companyid": "12985",
+    "tickertape_sid": "SREER"
   },
   {
     "name": "Thacker & Company Limited",
@@ -31027,9 +31749,10 @@ const stockData: StockMapping[] =
     "isin": "INE077P01034",
     "symbol": "THACKER",
     "stockid": "",
-    "companyid": "",
+    "companyid": "4590",
     "fincode": 109945,
-    "scripcode": 509945
+    "scripcode": 509945,
+    "tickertape_sid": "THAC"
   },
   {
     "name": "Thakkers Developers Limited",
@@ -31039,9 +31762,10 @@ const stockData: StockMapping[] =
     "isin": "INE403F01017",
     "symbol": "THAKDEV",
     "stockid": "",
-    "companyid": "",
+    "companyid": "4913",
     "fincode": 126654,
-    "scripcode": 526654
+    "scripcode": 526654,
+    "tickertape_sid": "THAK"
   },
   {
     "name": "Thejo Engineering Limited",
@@ -31051,8 +31775,9 @@ const stockData: StockMapping[] =
     "isin": "INE121N01019",
     "symbol": "THEJO",
     "stockid": "",
-    "companyid": "",
-    "fincode": 238007
+    "companyid": "41440",
+    "fincode": 238007,
+    "tickertape_sid": "THEJ"
   },
   {
     "name": "Leela Palaces Hotels & Resorts Limited",
@@ -31062,9 +31787,10 @@ const stockData: StockMapping[] =
     "isin": "INE0AQ201015",
     "symbol": "THELEELA",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2231699",
     "fincode": 317201,
-    "scripcode": 544408
+    "scripcode": 544408,
+    "tickertape_sid": "THEL"
   },
   {
     "name": "Twamev Construction and Infrastructure Limited",
@@ -31074,9 +31800,10 @@ const stockData: StockMapping[] =
     "isin": "INE388G01026",
     "symbol": "TICL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "16055",
     "fincode": 132738,
-    "scripcode": 532738
+    "scripcode": 532738,
+    "tickertape_sid": "TANC"
   },
   {
     "name": "Tiger Logistics (India) Limited",
@@ -31086,9 +31813,10 @@ const stockData: StockMapping[] =
     "isin": "INE906O01029",
     "symbol": "TIGERLOGS",
     "stockid": "",
-    "companyid": "",
+    "companyid": "46723",
     "fincode": 246884,
-    "scripcode": 536264
+    "scripcode": 536264,
+    "tickertape_sid": "TIG"
   },
   {
     "name": "Tikona Communication Limited",
@@ -31098,7 +31826,8 @@ const stockData: StockMapping[] =
     "isin": "INE534A01028",
     "symbol": "TIKONA",
     "stockid": "",
-    "companyid": ""
+    "companyid": "12105",
+    "tickertape_sid": "GRND"
   },
   {
     "name": "Timex Group India Limited",
@@ -31108,9 +31837,10 @@ const stockData: StockMapping[] =
     "isin": "INE064A01026",
     "symbol": "TIMEX",
     "stockid": "",
-    "companyid": "",
+    "companyid": "10711",
     "fincode": 100414,
-    "scripcode": 500414
+    "scripcode": 500414,
+    "tickertape_sid": "TIM"
   },
   {
     "name": "Tinna Rubber and Infrastructure Limited",
@@ -31120,9 +31850,10 @@ const stockData: StockMapping[] =
     "isin": "INE015C01016",
     "symbol": "TINNARUBR",
     "stockid": "",
-    "companyid": "",
+    "companyid": "7826",
     "fincode": 130475,
-    "scripcode": 530475
+    "scripcode": 530475,
+    "tickertape_sid": "TINN"
   },
   {
     "name": "Tips Music Limited",
@@ -31132,9 +31863,10 @@ const stockData: StockMapping[] =
     "isin": "INE716B01029",
     "symbol": "TIPSMUSIC",
     "stockid": "",
-    "companyid": "",
+    "companyid": "3697",
     "fincode": 132375,
-    "scripcode": 532375
+    "scripcode": 532375,
+    "tickertape_sid": "TIPS"
   },
   {
     "name": "Tata Motors Limited",
@@ -31144,9 +31876,10 @@ const stockData: StockMapping[] =
     "isin": "INE1TAE01010",
     "symbol": "TMCV",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2222383",
     "fincode": 322918,
-    "scripcode": 544569
+    "scripcode": 544569,
+    "tickertape_sid": "TMC"
   },
   {
     "name": "Tolins Tyres Limited",
@@ -31156,9 +31889,10 @@ const stockData: StockMapping[] =
     "isin": "INE0RWQ01014",
     "symbol": "TOLINS",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2206577",
     "fincode": 314026,
-    "scripcode": 544254
+    "scripcode": 544254,
+    "tickertape_sid": "TOL"
   },
   {
     "name": "Toyam Sports Limited",
@@ -31168,7 +31902,8 @@ const stockData: StockMapping[] =
     "isin": "INE457P01020",
     "symbol": "TOYAMSL",
     "stockid": "",
-    "companyid": ""
+    "companyid": "57397",
+    "tickertape_sid": "TOY"
   },
   {
     "name": "Teamo Productions HQ Limited",
@@ -31178,9 +31913,10 @@ const stockData: StockMapping[] =
     "isin": "INE065J01024",
     "symbol": "TPHQ",
     "stockid": "",
-    "companyid": "",
+    "companyid": "23599",
     "fincode": 217597,
-    "scripcode": 533048
+    "scripcode": 533048,
+    "tickertape_sid": "GIEN"
   },
   {
     "name": "Transcorp International Limited",
@@ -31190,7 +31926,8 @@ const stockData: StockMapping[] =
     "isin": "INE330E01023",
     "symbol": "TRANSCOR",
     "stockid": "",
-    "companyid": ""
+    "companyid": "3513",
+    "tickertape_sid": "TRANS"
   },
   {
     "name": "Transpek Industry Limited",
@@ -31200,9 +31937,10 @@ const stockData: StockMapping[] =
     "isin": "INE687A01016",
     "symbol": "TRANSPEK",
     "stockid": "",
-    "companyid": "",
+    "companyid": "12894",
     "fincode": 106687,
-    "scripcode": 506687
+    "scripcode": 506687,
+    "tickertape_sid": "TRANP"
   },
   {
     "name": "Transrail Lighting Limited",
@@ -31212,9 +31950,10 @@ const stockData: StockMapping[] =
     "isin": "INE454P01035",
     "symbol": "TRANSRAILL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "30360",
     "fincode": 229617,
-    "scripcode": 544317
+    "scripcode": 544317,
+    "tickertape_sid": "TRANI"
   },
   {
     "name": "TRANSWORLD SHIPPING LINES LIMITED",
@@ -31224,9 +31963,10 @@ const stockData: StockMapping[] =
     "isin": "INE757B01015",
     "symbol": "TRANSWORLD",
     "stockid": "",
-    "companyid": "",
+    "companyid": "8578",
     "fincode": 120151,
-    "scripcode": 520151
+    "scripcode": 520151,
+    "tickertape_sid": "SRSH"
   },
   {
     "name": "Travel Food Services Limited",
@@ -31236,9 +31976,10 @@ const stockData: StockMapping[] =
     "isin": "INE103V01028",
     "symbol": "TRAVELFOOD",
     "stockid": "",
-    "companyid": "",
+    "companyid": "60039",
     "fincode": 228017,
-    "scripcode": 544443
+    "scripcode": 544443,
+    "tickertape_sid": "TRAVE"
   },
   {
     "name": "Triton Valves Limited",
@@ -31248,7 +31989,8 @@ const stockData: StockMapping[] =
     "isin": "INE440G01017",
     "symbol": "TRITONV",
     "stockid": "",
-    "companyid": ""
+    "companyid": "12657",
+    "tickertape_sid": "TRITO"
   },
   {
     "name": "TruAlt Bioenergy Limited",
@@ -31258,9 +32000,10 @@ const stockData: StockMapping[] =
     "isin": "INE0MWH01014",
     "symbol": "TRUALT",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2225658",
     "fincode": 316572,
-    "scripcode": 544545
+    "scripcode": 544545,
+    "tickertape_sid": "TRUA"
   },
   {
     "name": "TSF INVESTMENTS LIMITED",
@@ -31270,8 +32013,9 @@ const stockData: StockMapping[] =
     "isin": "INE202Z01029",
     "symbol": "TSFINV",
     "stockid": "",
-    "companyid": "",
-    "fincode": 224898
+    "companyid": "5778",
+    "fincode": 224898,
+    "tickertape_sid": "SNDA"
   },
   {
     "name": "Turtlemint Fintech Solutions Limited",
@@ -31281,9 +32025,10 @@ const stockData: StockMapping[] =
     "isin": "INE0OC301013",
     "symbol": "TURTLEMINT",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2450230",
     "fincode": 324263,
-    "scripcode": 544799
+    "scripcode": 544799,
+    "tickertape_sid": "TURT"
   },
   {
     "name": "Tuticorin Alkali Chemicals & Fertilizers Limited",
@@ -31293,7 +32038,8 @@ const stockData: StockMapping[] =
     "isin": "INE400A01014",
     "symbol": "TUTIALKA",
     "stockid": "",
-    "companyid": ""
+    "companyid": "12899",
+    "tickertape_sid": "TUT"
   },
   {
     "name": "Uday Jewellery Industries Limited",
@@ -31303,7 +32049,8 @@ const stockData: StockMapping[] =
     "isin": "INE551B01012",
     "symbol": "UDAYJEW",
     "stockid": "",
-    "companyid": ""
+    "companyid": "3325",
+    "tickertape_sid": "UDA"
   },
   {
     "name": "Ujaas Energy Limited",
@@ -31313,9 +32060,10 @@ const stockData: StockMapping[] =
     "isin": "INE899L01030",
     "symbol": "UEL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "34720",
     "fincode": 223170,
-    "scripcode": 533644
+    "scripcode": 533644,
+    "tickertape_sid": "UJAA"
   },
   {
     "name": "United Foodbrands Limited",
@@ -31325,9 +32073,10 @@ const stockData: StockMapping[] =
     "isin": "INE382M01027",
     "symbol": "UFBL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "23725",
     "fincode": 228465,
-    "scripcode": 543283
+    "scripcode": 543283,
+    "tickertape_sid": "BARBE"
   },
   {
     "name": "Ultramarine & Pigments Limited",
@@ -31337,9 +32086,10 @@ const stockData: StockMapping[] =
     "isin": "INE405A01021",
     "symbol": "ULTRAMAR",
     "stockid": "",
-    "companyid": "",
+    "companyid": "12880",
     "fincode": 106685,
-    "scripcode": 506685
+    "scripcode": 506685,
+    "tickertape_sid": "ULTR"
   },
   {
     "name": "UMIYA BUILDCON LIMITED",
@@ -31351,7 +32101,8 @@ const stockData: StockMapping[] =
     "stockid": "",
     "companyid": "",
     "fincode": 132376,
-    "scripcode": 532376
+    "scripcode": 532376,
+    "tickertape_sid": "MROT"
   },
   {
     "name": "Unimech Aerospace and Manufacturing Limited",
@@ -31361,9 +32112,10 @@ const stockData: StockMapping[] =
     "isin": "INE0U3I01011",
     "symbol": "UNIMECH",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2225872",
     "fincode": 316596,
-    "scripcode": 544322
+    "scripcode": 544322,
+    "tickertape_sid": "UNIMC"
   },
   {
     "name": "Uravi Defence and Technology Limited",
@@ -31373,9 +32125,10 @@ const stockData: StockMapping[] =
     "isin": "INE568Z01015",
     "symbol": "URAVIDEF",
     "stockid": "",
-    "companyid": "",
+    "companyid": "67690",
     "fincode": 288693,
-    "scripcode": 543930
+    "scripcode": 543930,
+    "tickertape_sid": "URAV"
   },
   {
     "name": "Urban Company Limited",
@@ -31385,9 +32138,10 @@ const stockData: StockMapping[] =
     "isin": "INE0CAZ01013",
     "symbol": "URBANCO",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2269131",
     "fincode": 320350,
-    "scripcode": 544515
+    "scripcode": 544515,
+    "tickertape_sid": "URBA"
   },
   {
     "name": "Udayshivakumar Infra Limited",
@@ -31397,9 +32151,10 @@ const stockData: StockMapping[] =
     "isin": "INE0N0Y01013",
     "symbol": "USK",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2108524",
     "fincode": 307643,
-    "scripcode": 543861
+    "scripcode": 543861,
+    "tickertape_sid": "USK"
   },
   {
     "name": "Fujiyama Power Systems Limited",
@@ -31409,9 +32164,10 @@ const stockData: StockMapping[] =
     "isin": "INE12UR01024",
     "symbol": "UTLSOLAR",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2078534",
     "fincode": 318618,
-    "scripcode": 544613
+    "scripcode": 544613,
+    "tickertape_sid": "UTLS"
   },
   {
     "name": "U. Y. Fincorp Limited",
@@ -31421,9 +32177,10 @@ const stockData: StockMapping[] =
     "isin": "INE152C01025",
     "symbol": "UYFINCORP",
     "stockid": "",
-    "companyid": "",
+    "companyid": "7669",
     "fincode": 130579,
-    "scripcode": 530579
+    "scripcode": 530579,
+    "tickertape_sid": "UYF"
   },
   {
     "name": "Vadilal Enterprises Limited",
@@ -31433,7 +32190,8 @@ const stockData: StockMapping[] =
     "isin": "INE693D01018",
     "symbol": "VADILENT",
     "stockid": "",
-    "companyid": ""
+    "companyid": "12846",
+    "tickertape_sid": "VADI"
   },
   {
     "name": "Vedanta Aluminium Metal Limited",
@@ -31443,9 +32201,10 @@ const stockData: StockMapping[] =
     "isin": "INE1CDF01017",
     "symbol": "VAML",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2222467",
     "fincode": 324996,
-    "scripcode": 544780
+    "scripcode": 544780,
+    "tickertape_sid": "VAML"
   },
   {
     "name": "VEDAVAAG Systems Limited",
@@ -31455,7 +32214,8 @@ const stockData: StockMapping[] =
     "isin": "INE359B01010",
     "symbol": "VEDAVAAG",
     "stockid": "",
-    "companyid": ""
+    "companyid": "3686",
+    "tickertape_sid": "VED"
   },
   {
     "name": "Vedanta Power Limited",
@@ -31465,9 +32225,10 @@ const stockData: StockMapping[] =
     "isin": "INE694L01019",
     "symbol": "VEDPOWER",
     "stockid": "",
-    "companyid": "",
+    "companyid": "31506",
     "fincode": 226019,
-    "scripcode": 544781
+    "scripcode": 544781,
+    "tickertape_sid": "VEDP"
   },
   {
     "name": "Veedol Corporation Limited",
@@ -31477,9 +32238,10 @@ const stockData: StockMapping[] =
     "isin": "INE484C01030",
     "symbol": "VEEDOL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "12263",
     "fincode": 190005,
-    "scripcode": 590005
+    "scripcode": 590005,
+    "tickertape_sid": "TIDE"
   },
   {
     "name": "Veljan Denison Limited",
@@ -31489,9 +32251,10 @@ const stockData: StockMapping[] =
     "isin": "INE232E01013",
     "symbol": "VELJAN",
     "stockid": "",
-    "companyid": "",
+    "companyid": "11765",
     "fincode": 105232,
-    "scripcode": 505232
+    "scripcode": 505232,
+    "tickertape_sid": "VEL"
   },
   {
     "name": "Ventive Hospitality Limited",
@@ -31501,9 +32264,10 @@ const stockData: StockMapping[] =
     "isin": "INE781S01027",
     "symbol": "VENTIVE",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2230505",
     "fincode": 316995,
-    "scripcode": 544321
+    "scripcode": 544321,
+    "tickertape_sid": "VENTI"
   },
   {
     "name": "Vibrant Global Capital Limited",
@@ -31513,7 +32277,8 @@ const stockData: StockMapping[] =
     "isin": "INE761Q01015",
     "symbol": "VGCL",
     "stockid": "",
-    "companyid": ""
+    "companyid": "51946",
+    "tickertape_sid": "VGC"
   },
   {
     "name": "VARVEE GLOBAL LIMITED",
@@ -31523,7 +32288,7 @@ const stockData: StockMapping[] =
     "isin": "INE273D01027",
     "symbol": "VGL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "5136",
     "fincode": 114274,
     "scripcode": 514274
   },
@@ -31535,9 +32300,10 @@ const stockData: StockMapping[] =
     "isin": "INE048C01025",
     "symbol": "VHLTD",
     "stockid": "",
-    "companyid": "",
+    "companyid": "11315",
     "fincode": 123796,
-    "scripcode": 523796
+    "scripcode": 523796,
+    "tickertape_sid": "VICE"
   },
   {
     "name": "Vidya Wires Limited",
@@ -31547,9 +32313,10 @@ const stockData: StockMapping[] =
     "isin": "INE14UN01029",
     "symbol": "VIDYAWIRES",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2252708",
     "fincode": 251026,
-    "scripcode": 544633
+    "scripcode": 544633,
+    "tickertape_sid": "VIDY"
   },
   {
     "name": "Vijay Solvex Limited",
@@ -31559,7 +32326,8 @@ const stockData: StockMapping[] =
     "isin": "INE362D01010",
     "symbol": "VIJSOLX",
     "stockid": "",
-    "companyid": ""
+    "companyid": "7377",
+    "tickertape_sid": "VIJ"
   },
   {
     "name": "Vikram Solar Limited",
@@ -31569,9 +32337,10 @@ const stockData: StockMapping[] =
     "isin": "INE078V01014",
     "symbol": "VIKRAMSOLR",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2233450",
     "fincode": 283207,
-    "scripcode": 544488
+    "scripcode": 544488,
+    "tickertape_sid": "VIKRM"
   },
   {
     "name": "Vikran Engineering Limited",
@@ -31581,9 +32350,10 @@ const stockData: StockMapping[] =
     "isin": "INE01R501028",
     "symbol": "VIKRAN",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2233441",
     "fincode": 292922,
-    "scripcode": 544496
+    "scripcode": 544496,
+    "tickertape_sid": "VIKRN"
   },
   {
     "name": "Vintage Coffee And Beverages Limited",
@@ -31593,9 +32363,10 @@ const stockData: StockMapping[] =
     "isin": "INE498Q01014",
     "symbol": "VINCOFE",
     "stockid": "",
-    "companyid": "",
+    "companyid": "58998",
     "fincode": 247454,
-    "scripcode": 538920
+    "scripcode": 538920,
+    "tickertape_sid": "SPAC"
   },
   {
     "name": "Virinchi Limited",
@@ -31605,9 +32376,10 @@ const stockData: StockMapping[] =
     "isin": "INE539B01017",
     "symbol": "VIRINCHI",
     "stockid": "",
-    "companyid": "",
+    "companyid": "3520",
     "fincode": 132372,
-    "scripcode": 532372
+    "scripcode": 532372,
+    "tickertape_sid": "VIRI"
   },
   {
     "name": "Virtual Global Education Limited",
@@ -31617,7 +32389,8 @@ const stockData: StockMapping[] =
     "isin": "INE247C01023",
     "symbol": "VIRTUALG",
     "stockid": "",
-    "companyid": ""
+    "companyid": "6084",
+    "tickertape_sid": "VIR"
   },
   {
     "name": "Vedanta Iron and Steel Limited",
@@ -31627,9 +32400,10 @@ const stockData: StockMapping[] =
     "isin": "INE1CLE01013",
     "symbol": "VISL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2222502",
     "fincode": 324997,
-    "scripcode": 544784
+    "scripcode": 544784,
+    "tickertape_sid": "VISL"
   },
   {
     "name": "Vital Chemtech Limited",
@@ -31639,8 +32413,9 @@ const stockData: StockMapping[] =
     "isin": "INE0L4K01016",
     "symbol": "VITAL",
     "stockid": "",
-    "companyid": "",
-    "fincode": 306912
+    "companyid": "2099021",
+    "fincode": 306912,
+    "tickertape_sid": "VITAL"
   },
   {
     "name": "Viviana Power Tech Limited",
@@ -31650,8 +32425,9 @@ const stockData: StockMapping[] =
     "isin": "INE0MEG01014",
     "symbol": "VIVIANA",
     "stockid": "",
-    "companyid": "",
-    "fincode": 306326
+    "companyid": "2094811",
+    "fincode": 306326,
+    "tickertape_sid": "VIVIA"
   },
   {
     "name": "Vivimed Labs Limited",
@@ -31663,7 +32439,8 @@ const stockData: StockMapping[] =
     "stockid": "",
     "companyid": "",
     "fincode": 132660,
-    "scripcode": 532660
+    "scripcode": 532660,
+    "tickertape_sid": "VVMD"
   },
   {
     "name": "Vivo Bio Tech Limited",
@@ -31673,7 +32450,8 @@ const stockData: StockMapping[] =
     "isin": "INE380K01017",
     "symbol": "VIVOBIOT",
     "stockid": "",
-    "companyid": ""
+    "companyid": "8813",
+    "tickertape_sid": "VIVO"
   },
   {
     "name": "Viyash Scientific Limited",
@@ -31683,9 +32461,10 @@ const stockData: StockMapping[] =
     "isin": "INE807F01027",
     "symbol": "VIYASH",
     "stockid": "",
-    "companyid": "",
+    "companyid": "3782",
     "fincode": 112529,
-    "scripcode": 512529
+    "scripcode": 512529,
+    "tickertape_sid": "SEQU"
   },
   {
     "name": "VL E-Governance & IT Solutions Limited",
@@ -31695,9 +32474,10 @@ const stockData: StockMapping[] =
     "isin": "INE03HW01020",
     "symbol": "VLEGOV",
     "stockid": "",
-    "companyid": "",
+    "companyid": "65114",
     "fincode": 311070,
-    "scripcode": 543958
+    "scripcode": 543958,
+    "tickertape_sid": "VLE"
   },
   {
     "name": "Vishal Mega Mart Limited",
@@ -31707,9 +32487,10 @@ const stockData: StockMapping[] =
     "isin": "INE01EA01019",
     "symbol": "VMM",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2078188",
     "fincode": 317635,
-    "scripcode": 544307
+    "scripcode": 544307,
+    "tickertape_sid": "VMM"
   },
   {
     "name": "VMS TMT Limited",
@@ -31719,9 +32500,10 @@ const stockData: StockMapping[] =
     "isin": "INE0SJA01013",
     "symbol": "VMSTMT",
     "stockid": "",
-    "companyid": "",
+    "companyid": "63321",
     "fincode": 317358,
-    "scripcode": 544521
+    "scripcode": 544521,
+    "tickertape_sid": "VMST"
   },
   {
     "name": "Virtuoso Optoelectronics Limited",
@@ -31731,9 +32513,10 @@ const stockData: StockMapping[] =
     "isin": "INE0I0T01010",
     "symbol": "VOEPL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2094756",
     "fincode": 305489,
-    "scripcode": 543597
+    "scripcode": 543597,
+    "tickertape_sid": "VOE"
   },
   {
     "name": "Vedanta Oil and Gas Limited",
@@ -31743,9 +32526,10 @@ const stockData: StockMapping[] =
     "isin": "INE704J01044",
     "symbol": "VOGL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "15998",
     "fincode": 217126,
-    "scripcode": 544782
+    "scripcode": 544782,
+    "tickertape_sid": "VOG"
   },
   {
     "name": "Voith Paper Fabrics India Limited",
@@ -31755,7 +32539,8 @@ const stockData: StockMapping[] =
     "isin": "INE285C01015",
     "symbol": "VOITHPAPR",
     "stockid": "",
-    "companyid": ""
+    "companyid": "13264",
+    "tickertape_sid": "PORR"
   },
   {
     "name": "Vibhor Steel Tubes Limited",
@@ -31765,9 +32550,10 @@ const stockData: StockMapping[] =
     "isin": "INE0QTF01015",
     "symbol": "VSTL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "43294",
     "fincode": 312315,
-    "scripcode": 544124
+    "scripcode": 544124,
+    "tickertape_sid": "VSTL"
   },
   {
     "name": "VTM Limited",
@@ -31777,7 +32563,8 @@ const stockData: StockMapping[] =
     "isin": "INE222F01029",
     "symbol": "VTMLTD",
     "stockid": "",
-    "companyid": ""
+    "companyid": "15245",
+    "tickertape_sid": "VTM"
   },
   {
     "name": "Waaree Energies Limited",
@@ -31787,9 +32574,10 @@ const stockData: StockMapping[] =
     "isin": "INE377N01017",
     "symbol": "WAAREEENER",
     "stockid": "",
-    "companyid": "",
+    "companyid": "48828",
     "fincode": 221877,
-    "scripcode": 544277
+    "scripcode": 544277,
+    "tickertape_sid": "WAARE"
   },
   {
     "name": "Indosolar Limited",
@@ -31799,9 +32587,10 @@ const stockData: StockMapping[] =
     "isin": "INE866K01023",
     "symbol": "WAAREEINDO",
     "stockid": "",
-    "companyid": "",
+    "companyid": "32201",
     "fincode": 220003,
-    "scripcode": 533257
+    "scripcode": 533257,
+    "tickertape_sid": "INDL"
   },
   {
     "name": "Waaree Renewable Technologies Limited",
@@ -31811,9 +32600,10 @@ const stockData: StockMapping[] =
     "isin": "INE299N01021",
     "symbol": "WAAREERTL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "40918",
     "fincode": 237056,
-    "scripcode": 534618
+    "scripcode": 534618,
+    "tickertape_sid": "SAR"
   },
   {
     "name": "Wakefit Innovations Limited",
@@ -31823,9 +32613,10 @@ const stockData: StockMapping[] =
     "isin": "INE0E7301029",
     "symbol": "WAKEFIT",
     "stockid": "",
-    "companyid": "",
+    "companyid": "2078361",
     "fincode": 296043,
-    "scripcode": 544642
+    "scripcode": 544642,
+    "tickertape_sid": "WAK"
   },
   {
     "name": "Wardwizard Innovations & Mobility Limited",
@@ -31835,7 +32626,8 @@ const stockData: StockMapping[] =
     "isin": "INE945P01024",
     "symbol": "WARDINMOBI",
     "stockid": "",
-    "companyid": ""
+    "companyid": "59127",
+    "tickertape_sid": "WAR"
   },
   {
     "name": "Western Carriers (India) Limited",
@@ -31845,9 +32637,10 @@ const stockData: StockMapping[] =
     "isin": "INE0CJF01024",
     "symbol": "WCIL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "1964661",
     "fincode": 310935,
-    "scripcode": 544258
+    "scripcode": 544258,
+    "tickertape_sid": "WCI"
   },
   {
     "name": "Welspun Specialty Solutions Limited",
@@ -31857,9 +32650,10 @@ const stockData: StockMapping[] =
     "isin": "INE731F01037",
     "symbol": "WELSPLSOL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "10403",
     "fincode": 100365,
-    "scripcode": 500365
+    "scripcode": 500365,
+    "tickertape_sid": "REMI"
   },
   {
     "name": "WeWork India Management Limited",
@@ -31869,9 +32663,10 @@ const stockData: StockMapping[] =
     "isin": "INE085001019",
     "symbol": "WEWORK",
     "stockid": "",
-    "companyid": "",
+    "companyid": "1944622",
     "fincode": 297249,
-    "scripcode": 544570
+    "scripcode": 544570,
+    "tickertape_sid": "WEW"
   },
   {
     "name": "Worth Peripherals Limited",
@@ -31881,9 +32676,10 @@ const stockData: StockMapping[] =
     "isin": "INE196Y01018",
     "symbol": "WORTHPERI",
     "stockid": "",
-    "companyid": "",
+    "companyid": "42652",
     "fincode": 287262,
-    "scripcode": 544577
+    "scripcode": 544577,
+    "tickertape_sid": "WORP"
   },
   {
     "name": "WPIL Limited",
@@ -31893,9 +32689,10 @@ const stockData: StockMapping[] =
     "isin": "INE765D01022",
     "symbol": "WPIL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "12810",
     "fincode": 105872,
-    "scripcode": 505872
+    "scripcode": 505872,
+    "tickertape_sid": "WPI"
   },
   {
     "name": "Xtglobal Infotech Limited",
@@ -31905,9 +32702,10 @@ const stockData: StockMapping[] =
     "isin": "INE547B01028",
     "symbol": "XTGLOBAL",
     "stockid": "",
-    "companyid": "",
+    "companyid": "7119",
     "fincode": 131225,
-    "scripcode": 531225
+    "scripcode": 531225,
+    "tickertape_sid": "XTG"
   },
   {
     "name": "Xtranet Technologies Limited",
@@ -31917,7 +32715,8 @@ const stockData: StockMapping[] =
     "isin": "INE0NG701011",
     "symbol": "XTRANET",
     "stockid": "",
-    "companyid": ""
+    "companyid": "2029246",
+    "tickertape_sid": "XTR"
   },
   {
     "name": "Yatharth Hospital & Trauma Care Services Limited",
@@ -31927,9 +32726,10 @@ const stockData: StockMapping[] =
     "isin": "INE0JO301016",
     "symbol": "YATHARTH",
     "stockid": "",
-    "companyid": "",
+    "companyid": "54087",
     "fincode": 305788,
-    "scripcode": 543950
+    "scripcode": 543950,
+    "tickertape_sid": "YAT"
   },
   {
     "name": "Yogi Limited",
@@ -31939,7 +32739,8 @@ const stockData: StockMapping[] =
     "isin": "INE290E01011",
     "symbol": "YOGI",
     "stockid": "",
-    "companyid": ""
+    "companyid": "8258",
+    "tickertape_sid": "PARSH"
   },
   {
     "name": "ZF Steering Gear (India) Limited",
@@ -31949,9 +32750,10 @@ const stockData: StockMapping[] =
     "isin": "INE116C01012",
     "symbol": "ZFSTEERING",
     "stockid": "",
-    "companyid": "",
+    "companyid": "12790",
     "fincode": 105163,
-    "scripcode": 505163
+    "scripcode": 505163,
+    "tickertape_sid": "ZFS"
   },
   {
     "name": "Saraswati Commercial India Limited",
@@ -31961,14 +32763,11 @@ const stockData: StockMapping[] =
     "isin": "INE967G01019",
     "symbol": "ZSARACOM",
     "stockid": "",
-    "companyid": "",
+    "companyid": "4314",
     "fincode": 112020,
-    "scripcode": 512020
+    "scripcode": 512020,
+    "tickertape_sid": "ZSAR"
   }
 ];
-
-export const getStockMapping = (symbol: string): StockMapping | undefined => {
-  return stockData.find(s => s.symbol === symbol.toUpperCase());
-};
 
 export default stockData;
