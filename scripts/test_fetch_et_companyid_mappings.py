@@ -36,3 +36,37 @@ def test_no_page_isin_means_no_match():
 
 def test_no_isin_on_our_side_means_no_match():
     assert et.pick_verified_companyid("INFY", "", [INFY], PAGES.get) is None
+
+
+def test_a_blocked_page_is_not_read_as_no_match():
+    """A 403/429 on the verification page must surface as blocked, never as not_found
+    (the throttled-vs-empty class, bugs-jobs-runtime.md)."""
+    def blocked(_id):
+        raise et.VendorBlocked("HTTP 403")
+    try:
+        et.pick_verified_companyid("INFY", "INE009A01021", [INFY], blocked)
+    except et.VendorBlocked:
+        return
+    raise AssertionError("a blocked verification page was swallowed")
+
+
+class _Resp:
+    def __init__(self, status, text=""):
+        self.status_code, self.text = status, text
+
+
+class _Session:
+    def __init__(self, status):
+        self.status = status
+
+    def get(self, *a, **k):
+        return _Resp(self.status)
+
+
+def test_page_isin_raises_on_a_vendor_block():
+    for status in (403, 429):
+        try:
+            et.page_isin("10960", _Session(status))
+        except et.VendorBlocked:
+            continue
+        raise AssertionError(f"HTTP {status} read as no ISIN")
