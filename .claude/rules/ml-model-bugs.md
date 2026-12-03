@@ -25,8 +25,10 @@ below (backtest evidence for signal-surface diffs); `scripts/check_recurring_bug
 **Status as of 2026-12-03, so the entries below are read correctly:** the DL engine was retired
 2026-11-11 (`dl_engine.py` still exists but no job runs it), so DL entries are history. `cs_ranker.py`
 and `online_learner.py` were unscheduled 2026-08-31 (`queues.ts`, "online_learner REMOVED"); their
-entries describe a defect class, not a live path. Live models: the `ml_ensemble.py` ensemble and the
-regime HMM.
+entries describe a defect class, not a live path. `flyer_classifier.py` and `movement_predictor.py` have
+no `runPython` call site either. For what is scheduled now, grep `runPython(` in `queues.ts` and
+`jobs/*.ts` (on 2026-12-03: `ml_ensemble`, `exit_policy --train`, `breakout_classifier`,
+`drift_detector`, `regime_detector`).
 
 > **The rule that governs this whole file:** a number a model reports about itself is never
 > evidence. Grade stored predictions against realized outcomes. See `measurement.md`'s

@@ -99,7 +99,7 @@ active stock carries. DQ check `nse-stocks-mcsymbol-unique` fails on any shared 
 
 **MarketsMojo (onboarded 2026-08-11)** — 5 fetchers (`marketsmojo_{technical,financials,fintrend,index,shareholding}_fetcher.py`) writing 5 `marketsmojo_*_history` tables. It reuses the **MoneyControl `stockid`**, read from `scripts/stocklist.json` via each fetcher's `load_sid_map()`; there is no new opaque id, so nothing was added to `StockMapping`. Requires a `Referer: https://www.marketsmojo.com/` header. Note the shared id: a `stockid` alone does not identify the *provider*, so any future table keyed on it needs the provider in the PK per the composite-key rule below — the existing 5 are keyed on `symbol`, which sidesteps it.
 
-**Tickertape** — `tickertape_sid` is populated for about two thirds of `stocklist.ts` rows (1,739 of 2,546 on 2026-12-03). Powers batch live quotes (`https://quotes-api.tickertape.in/quotes?sids=...`), scorecards (`analyze.api.tickertape.in/stocks/scorecard/{symbol}`), and deals insights (`analyze.api.tickertape.in/stocks/deals/insight`). When querying by SID, always map via `(symbol, isin, tickertape_sid)` to avoid collision, and verify timestamp `ts` age (<10 min) and prior close agreement within 0.5%.
+**Tickertape** — `tickertape_sid` is populated for about two thirds of `stocklist.ts` rows (2026-12-03). Powers batch live quotes (`https://quotes-api.tickertape.in/quotes?sids=...`), scorecards (`analyze.api.tickertape.in/stocks/scorecard/{symbol}`), and deals insights (`analyze.api.tickertape.in/stocks/deals/insight`). When querying by SID, always map via `(symbol, isin, tickertape_sid)` to avoid collision, and verify timestamp `ts` age (<10 min) and prior close agreement within 0.5%.
 
 **Upstox V3** — Intraday 1-minute and 5-minute historical candles from January 2022 (`https://api.upstox.com/v3/historical-candle/NSE_EQ%7C{isin}/minutes/{interval}/{to_date}/{from_date}`) and 5-level market quote depth (`/v3/market-quote/quotes`). Derives cleanly from universal `isin` (`StockMapping.isin`, 99% populated), needing no new opaque provider ID column.
 
@@ -107,7 +107,7 @@ active stock carries. DQ check `nse-stocks-mcsymbol-unique` fails on any shared 
 
 ### Resolution Files
 
-- **`src/data/stocklist.ts`** — authoritative mapping table; holds all provider fields, and coverage is partial and varies by field. Snapshot 2026-12-03 (re-count before relying on it): 2,546 rows against 2,543 ACTIVE `nse_stocks`; `isin`/`mcsymbol` 100%, `tlid` 89%, `scripcode` 89%, `companyid` 72%, `tickertape_sid` 68%, `stockid` 67%. Always preferred.
+- **`src/data/stocklist.ts`** — authoritative mapping table; holds all provider fields, and coverage is partial and varies by field: `isin`/`mcsymbol` are near-complete, while `companyid`, `stockid` and `tickertape_sid` are missing on roughly a third of rows (re-count by parsing the `stockData` array; the 2026-12-03 figures are in that day's `docs/session-log.md` entry). Always preferred.
 - **`src/data/nseStocks.ts`** — master list of 2000+ NSE stocks; NSE symbol + basic info only, no provider mappings.
 - **`src/server/stockMapping.ts`** — lookup functions; `stocklist.ts` takes precedence over `nseStocks.ts`.
 
@@ -322,8 +322,9 @@ SELECT ... WHERE output_fields @> ARRAY['pcr']::text[];
 SELECT status_code, error_msg, validated_at FROM url_candidates_validation_audit WHERE url ILIKE '%<host>%';
 ```
 
-**Live re-read 2026-12-03:** the registry has since been re-validated (2026-11-02..11-19): 3,450 rows,
-3,421 `is_working`. The row counts in the table and caveats 1 and 4 below are the 2026-09-13 snapshot;
+**Live re-read 2026-12-03:** the registry has since been re-validated (2026-11-02..11-19) and some rows
+now read `is_working = false` (`SELECT count(*), count(*) FILTER (WHERE is_working), min(validated_at),
+max(validated_at) FROM market_endpoint_registry`). The row counts in the table and caveats 1 and 4 below are the 2026-09-13 snapshot;
 caveat 1's NiftyTrader point still holds (41 rows on the retired host, none on the new one).
 
 **Order of lookup:** this registry (broadest) → `url_endpoints` /
