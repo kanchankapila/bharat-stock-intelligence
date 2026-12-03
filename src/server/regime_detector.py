@@ -439,8 +439,20 @@ def update_regime(date: str = None) -> str:
 
     with open(HMM_PATH, "rb") as f:
         bundle = pickle.load(f)
+    has_bf = _has_column("market_regimes", "backfilled")
+    # A run before the day's NIFTY50 bar landed labels the previous session instead, so that day
+    # has no row; fill any recent session left without one (AF-20261203-13).
+    since = (datetime.strptime(date, "%Y-%m-%d") - timedelta(days=14)).date()
+    missing = _read_dated(
+        "SELECT o.date FROM stock_ohlcv o WHERE o.symbol='NIFTY50' AND o.date>=? AND o.date<? "
+        "AND NOT EXISTS (SELECT 1 FROM market_regimes m WHERE m.date = o.date) ORDER BY o.date",
+        (since, datetime.strptime(date, "%Y-%m-%d").date()),
+    ).index
+    for d in missing:
+        _label_day(bundle["model"], bundle["scaler"], bundle["state_labels"], d.strftime("%Y-%m-%d"),
+                   publish_live=False, backfilled=True if has_bf else None)
     return _label_day(bundle["model"], bundle["scaler"], bundle["state_labels"], date, publish_live=True,
-                      backfilled=False if _has_column("market_regimes", "backfilled") else None)
+                      backfilled=False if has_bf else None)
 
 
 def backfill_regimes(start_date: str, end_date: str) -> int:

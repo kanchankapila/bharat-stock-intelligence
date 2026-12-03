@@ -17,6 +17,10 @@ ranking/UI surfaces should read:
 | `quantScoringService` / quant engines | `quant_scores` | momentum/quality/value/composite ranks |
 | `unified_ranker.py` | **`unified_recommendations`** | **canonical** — merges the above + screener confluence |
 
+The intraday session has its own separate ranking, `intraday_ranker.py` → `intraday_recommendations` (blend of breakout and
+the screener score, AF-20261025-01 / AF-20261126-10); it is not an input to `unified_recommendations` and is not a fourth
+daily producer. `scoring_engine.py` writes only the `long_term` and `intraday` timeframes (no `swing` rows exist; checked 2026-12-03).
+
 **`stock_scores`/`quant_scores` are inputs to `unified_recommendations`, not duplicates of it** —
 `unified_ranker.py` reads both as component scores, so they cannot be physically merged into the
 table they feed. "Consolidation" here means keeping UI reads from bypassing the canonical table,

@@ -518,6 +518,30 @@ class TestSilentNoWriteGuards:
         assert ex.call_count == 1
         assert ex.call_args[0][1][0] == "2026-11-23"
 
+    def test_update_regime_labels_a_recent_session_left_without_a_row(self, tmp_path, monkeypatch):
+        """AF-20261203-13: a run before that day's NIFTY50 bar landed re-labels the previous session,
+        so the late session would never get a row. The next run fills it (backfilled) before today."""
+        def fake_load(lookback_days=None, as_of_date=None):
+            idx = pd.to_datetime(["2026-11-30", as_of_date])
+            return pd.DataFrame({c: [0.0, 0.0] for c in (
+                "nifty_ret_21d", "nifty_vol_21d", "nifty_vix", "fii_5d_net_norm",
+                "advance_decline_ratio", "us10y_chg5d", "dxy_ret_5d", "sp500_ret_5d")}, index=idx)
+        monkeypatch.setattr(regime_detector, '_load_hmm_features', fake_load)
+        monkeypatch.setattr(regime_detector, '_read_dated',
+                             lambda sql, params: pd.DataFrame(index=pd.to_datetime(["2026-12-01"])))
+        monkeypatch.setattr(regime_detector, '_has_column', lambda t, c: True)
+        ex = MagicMock()
+        monkeypatch.setattr(regime_detector, 'execute', ex)
+        hmm_path = tmp_path / "hmm_regime.pkl"
+        with open(hmm_path, "wb") as f:
+            pickle.dump({"model": _PicklableModel(), "scaler": _PicklableScaler(), "state_labels": {0: "BULL"}}, f)
+        monkeypatch.setattr(regime_detector, 'HMM_PATH', hmm_path)
+
+        regime_detector.update_regime("2026-12-02")
+        rows = [c[0][1] for c in ex.call_args_list if "market_regimes" in c[0][0]]
+        assert [(r[0], r[-1]) for r in rows] == [("2026-12-01", True), ("2026-12-02", False)]
+        assert "current_nifty_regime" in ex.call_args_list[-1][0][0]
+
     def test_backfill_skips_empty_days_instead_of_raising(self, tmp_path, monkeypatch):
         """A day with no feature data must be skipped, not abort the whole backfill --
         the opposite contract from update_regime's live daily path."""

@@ -43,7 +43,9 @@ Read before quoting, comparing, or acting on any accuracy, win-rate, IC, or back
 >    disjoint periods are not necessarily statistically independent. Every
 >    cost/turnover row in "Already tested" stands as written, including the capitulation triple
 >    (t=+3.48, p=0.0005; SUPERSEDED 2026-11-26 by AF-20261126-13, long-only t 1.08) and `momentum_12_1` (t=1.45).
-> 2. **The `feature_store` mean-reversion finding stands, and is now the best-powered result
+> 2. **[Partly superseded 2026-09-26: the full-universe readings below had no liquidity floor; with
+>    the panel spec applied `mean_reversion_14` reads significantly NEGATIVE and the headline
+>    reversal framing is partly a microcap effect. See "2026-09-26 refresh".]** **The `feature_store` mean-reversion finding stands, and is now the best-powered result
 >    here.** Those readings run on **1,376–1,415 dates**, i.e. ~275 independent observations at
 >    5d and ~66 at 21d. Both clear the bar comfortably. The platform's dominant 5d mean-reversion
 >    result is untouched.
@@ -62,7 +64,6 @@ Read before quoting, comparing, or acting on any accuracy, win-rate, IC, or back
 
 **Prior refresh pass: 2026-09-20 (freshness-only; DB re-probed live, evidence in `scratch_verify/md_reverify_out*.txt`).** It re-counted every panel, picked up the 2026-09-19 automated sweep's persisted gradings, and refreshed drifted numbers — it did NOT re-run backtests. Corrections are marked `WAS ->`. The 2026-09-10 pass below remains the last FULL re-verification.
 
-**Last full re-verification pass: 2026-09-10.**
 **Last full re-verification pass: 2026-09-10. Partial re-verification: 2026-09-20/21** (fresh
 DB reads against live production; see the 2026-09-20 bullets in the Snapshot). Every claim in
 the Snapshot, Standing
@@ -92,7 +93,12 @@ Full incident narrative and investigation detail behind every claim below:
 used to sit at the top of this file was moved there on 2026-09-04, verbatim — nothing was deleted,
 only relocated, so a fact missing here is one line away in history, not lost).
 
-## Snapshot — re-verified live 2026-09-10; partial live refresh 2026-10-26 (first subsection)
+## Snapshot — dated entries, newest first (latest 2026-12-03); the older sections below them were re-verified live 2026-09-10
+
+Review note 2026-12-03: several 2026-10-08/09 entries cite scripts that lived only in a review scratchpad
+(`retro_scorecard.py`, `engine_ablation.py`, `h_*.py`, `n_*.py`, `p_*.py`, `c2_*.py`) and are not in the repo, so those numbers
+(including the published-vs-reblend IC behind AF-20261008-16) cannot be re-derived from the tree; re-run before relying on them.
+Commit the script of every new measurement under `research/out/<name>/`.
 
 This section is a dated status board, not a verdict list. A claim carrying an older date elsewhere
 in this file is not wrong, it is *unrefreshed* — check the date before quoting it, and re-run
@@ -105,11 +111,42 @@ Pre-registered (`docs/audits/2026-12-03-unblocked-measurements-preregistration.m
 
 | item | result | verdict |
 |---|---|---|
-| R1 regime vs run-time inputs | A/D read non-final on 58 of 79 live dates (median gap 0.139), but the same pickle relabels only 5 of 79 (6.3%) when the last day's inputs are final | input timing is real, not what drives the flips |
-| R2 short regime episodes | 11 of 12 stored 2026 episodes of 2 sessions or fewer are backfilled rows, 6 on dates with no session (AF-20261203-13); 26 of 27 live labels since 10-26 equal the final-input replay | the "flicker" is mostly an artefact of stored rows |
+| R1 regime vs run-time inputs | the 16:45 run sees the PREVIOUS session's A/D (breadth for D is written ~19:50 and forward-filled), while the HMM trained on same-day A/D; with the live pickle that lag relabels 5 of 79 live dates (6.3%) | a one-session train/serve lag on one feature; small label effect (corrected in review the same evening) |
+| R2 short regime episodes | 11 of 12 stored 2026 episodes of 2 sessions or fewer are backfilled rows, 5 of them lone rows on dates with no session (AF-20261203-13); after deleting those rows: 21 episodes, 4 short; 26 of 27 live labels since 10-26 equal the final-input replay | the "flicker" is mostly an artefact of stored rows |
 | T1 signal-quality tilt | can only demote (no current weight >= 1.0); 6.6% of engine rows at 0.7, median 849 vs 888 engine Buys; IC paired -0.0007 on 26 dates | LOW-DATA (recheck 2027-01-15) |
 | P1 stock PCR | h5 IC +0.0207 (p_cal 0.44, MDE 0.087), top quintile net -0.18% per 5d after 0.30% | FAIL as pre-registered; no evidence at this size |
 | RS1 RSI definitions | stored `rsi` 71% Cutler / 5% Wilder (rising to 20% in Dec); the two disagree on a 70/30 side on 16.6% of rows; neither has h5 IC | consistency defect, no return consequence measured |
+
+### 2026-12-03 — participant-wise F&O positions do not time NIFTY (AF-20261203-09)
+
+Pre-registered (`docs/audits/2026-12-03-participant-positions-preregistration.md`; `research/out/participant-20261203/`).
+`nse_participant_positions` index futures, 2022-2026, about 1,090 sessions, signal at D, return from D+1 open, expiry days
+excluded, same-day and 5-day NIFTY return partialled out. **0 of 6 pass.** FII net-share change h1 +0.062 (p 0.093) and
+Client change h1 -0.074 (p 0.036, fails Holm) are the only near-readings; both vanish without the control (raw +0.011 /
+-0.034) and their books lose after cost (+5.5 bps/day gross, turnover ~0.85/day, net alpha -0.6 bps/day at 0.144% round
+trip). FII level is null. h5 is null for all three. Detectable correlation was about 0.10 (h1) / 0.23 (h5): "none at this
+size", not "none". The positions mostly restate the day's own move (leak check +0.56 FII change, -0.47 Client change).
+`bharat_alpha` already feeds these positions to its model as market context (`participant_positioning`); this test says
+nothing about their value inside that model.
+
+### 2026-12-03 — cost model checked against live books and current rates (AF-20261203-12)
+
+`indian_market_costs` statutory rates match the web (STT 0.1% each side delivery, 0.025% intraday sell, futures 0.05%,
+exchange Rs 307/cr, stamp 0.015%/0.003%): delivery charges 0.222% per round trip, intraday 0.083% with Rs 20 brokerage
+(0.036% statutory only). Live NSE books, 150 names, 14:46 IST: median spread F&O 0.027%, non-F&O over Rs 50 cr 0.040%,
+Rs 10-50 cr 0.049%, Rs 1-10 cr 0.095%, under Rs 1 cr 0.68%; a Rs 1 lakh order often cannot fill inside the five visible
+levels below Rs 50 cr a day, so impact for Rs 10 lakh there is not measurable from this source. Added: the per-sale
+depository charge and a half-spread floor by turnover band. Effect on the ranker: costs +0.15 bps on delivery, up to
++43 bps for 201 names under Rs 1 cr, size cut at most 2.6%; ranking unchanged. A fixed "beat NIFTY by 2% in 5 days"
+label tilts to volatile names (label rate 23% least-volatile fifth vs 32% most; the opposite outcome 25% vs 41%); the live
+model already uses volatility-scaled triple-barrier labels.
+
+### 2026-12-03 — earnings preview basis fix: verdicts unchanged (AF-20261203-08)
+
+Old and fixed `earnings_preview` on identical data (`research/out/af-20261203-05/preview_compare.txt`): 92 symbol-quarter
+`pat_yoy` values change (76 drop: they only existed as a consolidated-vs-standalone pair). `pat_yoy` IC: equal-weight
++0.2489 (t 15.05) -> +0.2488 (t 15.09), learned +0.3920 (t 25.33) -> +0.3915 (t 25.40). Reaction readings and every
+verdict flag are unchanged. Data correction from 2026-12-03; protocol hash unchanged.
 
 ### 2026-12-03 — the collected-but-unscored sources through the standard test (AF-20261203-03)
 
@@ -1148,7 +1185,7 @@ for it, and none was run. Do not cite this entry as evidence about the ranker's 
   2026-11-20, forward block since 2026-10-06): Buy as a 5d long 40.8% vs random 44.3% (lift -3.5 +/- 7.6pp, eff 5, LOW-DATA,
   avg -0.79%/trade, profit factor 0.71); Sell as an intraday short 52.5% vs 52.0% (lift +0.5 +/- 2.4pp on 29 independent
   windows: NOT an edge, avg -0.04%/trade). Neither side makes money after costs.
-- **Accuracy and win-rate must always be computed from actual realized returns vs. the actual system-generated signal — never from a proxy metric** (a job's "success" status, a promotion gate's CV/AUC number, a model's self-reported test score). Join the signal table (`unified_recommendations`/`unified_signals`/`intraday_recommendations`) against what the instrument actually did afterward (`stock_ohlcv`/`intraday_ohlcv`, or the already-graded `signal_outcomes`/`intraday_recommendation_outcomes` tables) and compute win rate as `WIN / (WIN + LOSS)` — decisive outcomes only, NEUTRAL/PENDING excluded — plus average realized return, never a single blended percentage. **Before trusting or comparing any win-rate number, check its `label_definition`** — `signal_outcomes.label_definition` has two structurally different conventions (`terminal_pct2`: strict fixed ±2% terminal barrier; `path_barrier`: path-based max-favorable-excursion) that are NOT comparable — the same calendar window read 88–91% win rate under one and 41–44% under the other, almost entirely the label, not skill. See [[topgainers_reverse_engineering_practice]].
+- **Accuracy and win-rate must always be computed from actual realized returns vs. the actual system-generated signal — never from a proxy metric** (a job's "success" status, a promotion gate's CV/AUC number, a model's self-reported test score). Join the signal table (`unified_recommendations`/`unified_signals`/`intraday_recommendations`) against what the instrument actually did afterward (`stock_ohlcv`/`intraday_ohlcv`, or the already-graded `signal_outcomes`/`intraday_recommendation_outcomes` tables) and compute the barrier-label rate as `WIN / (WIN + LOSS)` (a diagnostic; the headline win rate is the trade win rate in the bullet above) — decisive outcomes only, NEUTRAL/PENDING excluded — plus average realized return, never a single blended percentage. **Before trusting or comparing any win-rate number, check its `label_definition`** — `signal_outcomes.label_definition` has two structurally different conventions (`terminal_pct2`: strict fixed ±2% terminal barrier; `path_barrier`: path-based max-favorable-excursion) that are NOT comparable — the same calendar window read 88–91% win rate under one and 41–44% under the other, almost entirely the label, not skill. See [[topgainers_reverse_engineering_practice]].
 
 ## Reverse-engineer against what actually happened
 
@@ -1160,7 +1197,7 @@ Any cross-sectional forward-return measurement on this data:
 
 - **Per-date, then average. Never pooled.** Pooling has flipped or inflated a conclusion three separate times here — a pooled +0.798% became a per-date +0.098%, t=1.22. If a dramatic pooled number disagrees with per-date numbers, the pooled number is wrong.
 - **Winsorise.** Raw means on `stock_ohlcv` are void: a +127,900% RELIANCE bar once produced an 850%-annualised phantom edge.
-- **Filter `is_suspect = 1`.** ~425 quarantined bars; `ohlcv_quality.py` owns the flag.
+- **Filter `is_suspect = 1`.** 12,234 quarantined bars on 2026-12-03 (was ~425); `ohlcv_quality.py` owns the flag, with other writers' reasons in `suspect_reason`.
 - **Liquidity floor ≥ ₹1cr ADT.** Without it you are measuring microcaps you cannot trade.
 - **Next-day OPEN entry, and treat any close-to-close IC as an upper bound.** Signals computed off a close cannot be bought at that close — `factor_edge.py`'s default grades close-to-close, and measured 2026-08-22 every IC it has ever produced overstates the honest open-entry number (h=1 by more than half: +0.045→+0.021; h=5 barely moves; h=21 loses −0.012). An `--entry open` mode now exists and should be preferred when available; where only close-entry numbers exist, discount h=1 hardest.
 - **Check `label_definition` before comparing any two win rates.** `terminal_pct2` and `path_barrier` are not comparable — same calendar window, 41–44% vs 88–91%, almost entirely the label.
@@ -1172,6 +1209,13 @@ Any cross-sectional forward-return measurement on this data:
 - **Grade every candidate factor against BOTH tails**, not just AUC-vs-winners — an AUC computed only against winners cannot tell "predicts winners" from "predicts volatility" (this codebase has been fooled by that exact statistic three times now, most recently 2026-09-04's screener-tenure result below). Report AUC vs the winning tail, AUC vs the losing tail, AUC of one tail against the other.
 
 ## Standing architecture facts (still true — dates below say when each was last checked)
+
+- **Re-read live 2026-12-03 (review), supersedes the dated figures in this section where they differ:** the active
+  ensemble is `model_registry` id 427 (`ensemble`, trained 2026-11-29, `cv_roc_auc` 0.5458), not id 322; the DL engine was
+  RETIRED 2026-11-11 (AF-20261111-01: `dl-inference` and `dl-retrain-weekly` unscheduled, `dl_score` weight 0.0), so the
+  "first honest DL number arrives from the next `dl-retrain-weekly`" below will not happen; `ZERO_DISPERSION_MIN_SD_BY_ENGINE`
+  is at `unified_ranker.py:841`; only `ml`, `confluence` and `technical` carry non-zero `REGIME_WEIGHTS` (confluence
+  0.286-0.498, technical 0.252-0.571, highest of the three in HIGH_VOL); `stock_ohlcv` holds 12,234 `is_suspect` bars, not ~425.
 
 - **The ML training label is `triple_barrier`** (`signal_excursions.tb_label`, a cost-aware López de Prado barrier), not the old `path_barrier`-derived `horizon` label that inflated CV to 0.7664 by measuring the label's easiness rather than skill — the honest label gives CV 0.5203 at the switch, and the incumbent trained **2026-09-10 reports CV 0.5277** (`model_registry` id=322, **re-read live 2026-09-10**; supersedes the 0.5305/2026-08-29 figure this line carried, which had been overtaken by two retrains) — both matching live realized AUC (0.49–0.53). **Promotion gates on `factor_edge_history`, not just CV**: `model_promotion.py`'s `live_edge_verdict()`/`live_edge_is_unproven()` skip the CV-margin bar entirely when the label changed, and treat the incumbent's own realized `factor_edge_history` reading as the bar when it fails `|rank_IC|>=0.03 AND hit_AUC>=0.55`. A "never graded" column is NOT read as "no edge" (that would auto-override on zero evidence), and a reading under `MIN_DATES_RELIABLE=20` cannot override either.
 - **`win_probability` has a real, small IC on a terminal-return grading, but it keeps decaying toward null as its panel grows, and AUC never clears 0.55** (last read: 2026-08-29, IC/AUC +0.020/0.500 @1d 57 dates, +0.065/0.510 @5d 53 dates, +0.084/0.523 @21d 37 dates — this itself is a decay from earlier reads, see `measurement-history.md`). Graded against its own real training label instead (`signal_outcomes`, `path_barrier`, decisive WIN/LOSS) it DOES clear `USABLE` at 1d/5d (AUC 0.617/0.600), but that is a same-shape base-rate artifact of the barrier construction, not proof of tradeable skill, and the cost/turnover-aware `factor_backtest.py` run still fails (5d/top-50/15bps: 7 periods, net +1.52%/period, t=1.54, not significant, 83.4% one-way turnover, 12.61%/yr cost drag). Two independent disqualifiers — do not trade this as scored today. **RE-GRADED 2026-09-10 (`--entry open`, persisted), and the decay continued: 5d rank_IC +0.056 / AUC 0.506 (64 dates), 10d +0.059 / 0.508 (59 dates), 21d +0.070 / 0.511 (48 dates) — `no edge` at every horizon.** The panel is now WELL-POWERED (all three horizons clear `MIN_DATES_RELIABLE=20`), so this is no longer a LOW-DATA caveat: it is a well-powered no-edge reading. Compare 2026-08-29: +0.065/0.510 @5d and +0.084/0.523 @21d — IC and AUC both fell again as dates were added, which is the same monotone decay this entry has recorded twice before.
@@ -1193,6 +1237,9 @@ Any cross-sectional forward-return measurement on this data:
 - **[SUPERSEDED — graded since: `basis` 1d no edge 2026-10-04 (+0.064/0.532, 25 dates) and every `oi_*`/`rollover_pct` column no edge (see the end of this file). Before any re-grade: the panel mixes expiries and spans near-month rollover days; filter to one expiry per (symbol, date) first, AF-20261119-09.]** **`stock_futures_oi_history`** (F&O long/short buildup, rollover, basis) — `oi_change`/`oi_pct_change`/`oi_pcr`/`basis`/`rollover_pct` all still LOW-DATA at **14 dates as of 2026-09-10** (was 9 on 2026-09-04, ~3 on 2026-08-27), spanning 2026-08-21..2026-09-09. `oiBuildup` deliberately not graded — vendor text label. Re-check once ~20 dates accumulate; at ~1 trading date/day that is ~late September.
 
 ## Open / pending — re-check or act, ranked by how close each is to answerable
+
+**Historical record, not a queue (2026-12-03):** the only open/pending tracker is `docs/audit-findings.md`
+(`findings-ledger.md`). Most items below were graded or elapsed long ago; act only on a ledger row.
 
 - **GRADED 2026-09-06 — all three came back NO EDGE. This item is closed; do not re-run it as
   "the highest-value task" again.** `factor_edge.py --entry open --persist`, results in
@@ -1603,34 +1650,3 @@ any row: `docs/measurement-history.md`.
 
 - **2026-10-15 - listed-universe filter in `unified_ranker._restrict_to_tradeable_universe` (AF-20261015-12): 13 retired-alias / phantom symbols removed from the ranked set.** A symbol with no bhavcopy row in the last 45 sessions is no longer ranked (INDUSIND, LARSEN, MAHINDRA, KOTAK, NESTLE, TATAMOTORS, CHOLAFINSV, ...). They were Yahoo-priced duplicates of a real listing (INDUSIND Hold 42 vs INDUSINDBK Sell 23). Population change 2,326 -> ~2,313 (0.56%): a percentile moves by at most ~0.6 points; no engine weight or threshold touched. Fails open if the bhavcopy table is empty.
 - **2026-10-16 - official equity-universe admission policy (AF-20261015-11/-12): 2,379 ACTIVE equities after reconciliation.** NSE's complete equity catalogue is now authoritative; its separate 355-symbol ETF catalogue is excluded exactly, and new equities require 60 observed sessions. Relative to the 2,324 previously-active symbols that were still in the official catalogue, this admits 55 mature current listings (+2.37%) while deactivating 29 absent aliases/listings and one ETF. This changes only the eligible cross-section, not any engine weight, score threshold, or factor construction; the point-in-time factor harness remains bhavcopy-derived and therefore is not a test of this current-master control. Ranker regressions and live active/ISIN postconditions are the relevant evidence.
-
-### 2026-12-03 — participant-wise F&O positions do not time NIFTY (AF-20261203-09)
-
-Pre-registered (`docs/audits/2026-12-03-participant-positions-preregistration.md`; `research/out/participant-20261203/`).
-`nse_participant_positions` index futures, 2022-2026, about 1,090 sessions, signal at D, return from D+1 open, expiry days
-excluded, same-day and 5-day NIFTY return partialled out. **0 of 6 pass.** FII net-share change h1 +0.062 (p 0.093) and
-Client change h1 -0.074 (p 0.036, fails Holm) are the only near-readings; both vanish without the control (raw +0.011 /
--0.034) and their books lose after cost (+5.5 bps/day gross, turnover ~0.85/day, net alpha -0.6 bps/day at 0.144% round
-trip). FII level is null. h5 is null for all three. Detectable correlation was about 0.10 (h1) / 0.23 (h5): "none at this
-size", not "none". The positions mostly restate the day's own move (leak check +0.56 FII change, -0.47 Client change).
-`bharat_alpha` already feeds these positions to its model as market context (`participant_positioning`); this test says
-nothing about their value inside that model.
-
-### 2026-12-03 — cost model checked against live books and current rates (AF-20261203-12)
-
-`indian_market_costs` statutory rates match the web (STT 0.1% each side delivery, 0.025% intraday sell, futures 0.05%,
-exchange Rs 307/cr, stamp 0.015%/0.003%): delivery charges 0.222% per round trip, intraday 0.083% with Rs 20 brokerage
-(0.036% statutory only). Live NSE books, 150 names, 14:46 IST: median spread F&O 0.027%, non-F&O over Rs 50 cr 0.040%,
-Rs 10-50 cr 0.049%, Rs 1-10 cr 0.095%, under Rs 1 cr 0.68%; a Rs 1 lakh order often cannot fill inside the five visible
-levels below Rs 50 cr a day, so impact for Rs 10 lakh there is not measurable from this source. Added: the per-sale
-depository charge and a half-spread floor by turnover band. Effect on the ranker: costs +0.15 bps on delivery, up to
-+43 bps for 201 names under Rs 1 cr, size cut at most 2.6%; ranking unchanged. A fixed "beat NIFTY by 2% in 5 days"
-label tilts to volatile names (label rate 23% least-volatile fifth vs 32% most; the opposite outcome 25% vs 41%); the live
-model already uses volatility-scaled triple-barrier labels.
-
-### 2026-12-03 — earnings preview basis fix: verdicts unchanged (AF-20261203-08)
-
-Old and fixed `earnings_preview` on identical data (`research/out/af-20261203-05/preview_compare.txt`): 92 symbol-quarter
-`pat_yoy` values change (76 drop: they only existed as a consolidated-vs-standalone pair). `pat_yoy` IC: equal-weight
-+0.2489 (t 15.05) -> +0.2488 (t 15.09), learned +0.3920 (t 25.33) -> +0.3915 (t 25.40). Reaction readings and every
-verdict flag are unchanged. Data correction from 2026-12-03; protocol hash unchanged.
