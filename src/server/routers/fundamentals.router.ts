@@ -168,11 +168,8 @@ export const fundamentalsRouter = router({
       try {
         // Cutoffs computed in JS and bound as plain date-string params, not `CURRENT_DATE ±
         // (? || ' days')::interval` -- trpc-surface-review (2026-08-14) found this pattern
-        // silently no-ops under the SQLite dev fallback: stripPgCasts strips the ::interval/
-        // ::date/::text casts but SQLite has no interval arithmetic to fall back to, so the
-        // residual `CURRENT_DATE - (? || ' days')` evaluates to nonsense and the WHERE clause
-        // matches every row regardless of window (valid on live Postgres, so no production
-        // impact, but silently wrong for local dev). Same fix already applied to
+        // silently matched every row under the since-removed SQLite dev fallback (valid on
+        // live Postgres). Same fix already applied to
         // getScreenerSurfacingSignals/getScreenerSectorRotation (screeners.router.ts).
         const fromDate = new Date(Date.now() - input.daysBack * 24 * 3600_000).toISOString().slice(0, 10);
         const toDate = new Date(Date.now() + input.daysForward * 24 * 3600_000).toISOString().slice(0, 10);

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  convertPlaceholders, translateSql, stripPgCasts, translateCacheSize, TRANSLATE_CACHE_MAX_ENTRIES,
+  convertPlaceholders, translateSql, translateCacheSize, TRANSLATE_CACHE_MAX_ENTRIES,
 } from '../sqlTranslate';
 
 describe('convertPlaceholders', () => {
@@ -125,29 +125,5 @@ describe('translateSql: memoization', () => {
   it('stays bounded however many distinct small statements it sees', () => {
     for (let n = 1; n <= 6000; n++) translateSql(`SELECT a FROM t WHERE x IN (${Array(n % 900 + 1).fill('?').join(',')}) AND k = ${n}`);
     expect(translateCacheSize()).toBeLessThanOrEqual(TRANSLATE_CACHE_MAX_ENTRIES);
-  });
-});
-
-describe('stripPgCasts', () => {
-  it('strips simple ::type casts from bound parameters', () => {
-    expect(stripPgCasts('VALUES (?, ?::timestamptz, ?)')).toBe('VALUES (?, ?, ?)');
-  });
-  it('strips ::text casts produced by translateSql date mapping', () => {
-    expect(stripPgCasts('WHERE d = current_date::text')).toBe('WHERE d = current_date');
-  });
-  it('strips ::numeric and ::date casts', () => {
-    expect(stripPgCasts('round((x)::numeric, 2)')).toBe('round((x), 2)');
-    expect(stripPgCasts('WHERE (ts)::date = $1')).toBe('WHERE (ts) = $1');
-  });
-  it('strips ::jsonb casts', () => {
-    // Space between ::jsonb and ->> is preserved (space NOT in type-name char class)
-    expect(stripPgCasts("(col::jsonb ->> 'k')")).toBe("(col ->> 'k')");
-  });
-  it('strips ::text[] array type casts', () => {
-    expect(stripPgCasts('?::text[]')).toBe('?');
-  });
-  it('leaves normal SQL untouched', () => {
-    const sql = "SELECT * FROM t WHERE a = 'it\'s ok' AND b = ?";
-    expect(stripPgCasts(sql)).toBe(sql);
   });
 });

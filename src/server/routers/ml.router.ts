@@ -395,8 +395,7 @@ export const mlRouter = router({
         -- computed_at) in date()::text defeats both a plain btree index AND Timescale's own
         -- chunk-exclusion pruning, forcing a scan across every chunk back to the table's full
         -- history instead of just the last ~5 (30d / 7d chunks). Casting the literal side
-        -- instead keeps the column bare and sargable; ::timestamptz survives PG translation
-        -- and is stripped (no-op) on the SQLite fallback path via stripPgCasts.
+        -- instead keeps the column bare and sargable.
         WHERE computed_at >= (date('now', '-30 days'))::timestamptz
         GROUP BY signal_source
       `);

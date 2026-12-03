@@ -39,9 +39,7 @@ interface RiskRow {
 // Wrapping every mf_* column in NULLIF(x, 'NaN'::float8) converts NaN to a real SQL
 // NULL (Postgres considers NaN = NaN true), which the existing `!= null` guards in
 // RiskMetricsDashboard.tsx already handle correctly -- same defensive pattern as
-// unified_ranker.py's _finite_engine_map(). `::float8` (not the two-word `::double precision`,
-// which sqlTranslate.ts's stripPgCasts regex can't match) is stripped for the SQLite
-// dev-fallback path (harmless no-op there; SQLite REAL columns don't produce JS NaN).
+// unified_ranker.py's _finite_engine_map().
 const MF_COLUMNS_RAW = ['mf_composite_score', 'mf_quality_score', 'mf_momentum_score', 'mf_value_score', 'mf_risk_adj_score', 'mf_macro_score'] as const;
 const mfSelectSql = (alias: string) => MF_COLUMNS_RAW.map(c => `NULLIF(${alias}.${c}, 'NaN'::float8) AS ${c}`).join(', ');
 const mfCompositeNotNaN = (alias: string) => `NULLIF(${alias}.mf_composite_score, 'NaN'::float8) IS NOT NULL`;
