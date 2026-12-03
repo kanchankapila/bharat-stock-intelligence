@@ -1,0 +1,90 @@
+{
+  "model_id": "h21-20261029-84006515cb-7c2295e5",
+  "ensemble": {
+    "horizon": 21,
+    "n_dates": 1113,
+    "eff_dates": 53.0,
+    "mean_ic": 0.07570937616648822,
+    "ic_std": 0.09995064937699302,
+    "t_nw": 6.790216625241853,
+    "pct_positive": 0.8032345013477089,
+    "reliable": true,
+    "auc_winners": 0.532435732998824,
+    "auc_losers": 0.541556122287361,
+    "auc_win_vs_lose": 0.558809669626852,
+    "topk_exc_mean": 0.01557463441358577,
+    "topk_exc_median": 0.029741644681825875,
+    "topk_t_nw": 5.2616920008660095,
+    "median_beater": false,
+    "decile_excess": [
+      -0.01648,
+      -0.00616,
+      -0.00305,
+      0.00044,
+      0.00102,
+      0.00242,
+      0.0037,
+      0.00413,
+      0.00505,
+      0.00898
+    ]
+  },
+  "backtest": {
+    "n_periods": 53,
+    "mean_net_excess": 0.010622,
+    "t_net_excess": 2.522065,
+    "mean_gross_excess": 0.012806,
+    "avg_turnover": 0.517308,
+    "cost_drag_annual": 0.026212,
+    "cagr_net": 0.287833,
+    "sharpe_net": 1.260182,
+    "max_drawdown": -0.255428,
+    "years_positive": "4/5",
+    "median_capacity_inr": 6498480.0
+  },
+  "gate": {
+    "passed": true,
+    "failures": [],
+    "checks": {
+      "effective_dates": {
+        "ok": true,
+        "eff_dates": 53.0,
+        "required": 20.0
+      },
+      "ic_significant": {
+        "ok": true,
+        "mean_ic": 0.07570937616648822,
+        "t_nw": 6.790216625241853
+      },
+      "net_excess_significant": {
+        "ok": true,
+        "mean_net_excess": 0.010622,
+        "t": 2.522065,
+        "n_periods": 53,
+        "turnover": 0.517308
+      },
+      "not_median_beater": {
+        "ok": true,
+        "topk_exc_mean": 0.01557463441358577,
+        "topk_exc_median": 0.029741644681825875
+      },
+      "beats_benchmark": {
+        "ok": true,
+        "mean_diff": 0.0013865471698113212,
+        "paired_t": 0.2202602586739849,
+        "n": 53,
+        "benchmark": "mom_12_1"
+      },
+      "plausible_ic": {
+        "ok": true,
+        "mean_ic": 0.07570937616648822,
+        "max": 0.3
+      },
+      "no_same_day_tracking": {
+        "ok": true,
+        "same_day_ic": 0.00831333997820989,
+        "max": 0.35
+      }
+    }
+  }
+}

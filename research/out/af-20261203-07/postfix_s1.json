@@ -1,0 +1,91 @@
+{
+  "model_id": "s1-20261201-e5709b2b6f-7c2295e5",
+  "ensemble": {
+    "horizon": 1,
+    "n_dates": 1199,
+    "eff_dates": 1199.0,
+    "mean_ic": 0.09491164936009161,
+    "ic_std": 0.09373152213687307,
+    "t_nw": 35.077176247613586,
+    "pct_positive": 0.8607172643869891,
+    "reliable": true,
+    "auc_winners": 0.49524090925903014,
+    "auc_losers": 0.5954710023678539,
+    "auc_win_vs_lose": 0.5730353835943675,
+    "topk_exc_mean": 0.0036630463790653465,
+    "topk_exc_median": 0.005226202093212942,
+    "topk_t_nw": 14.992408098673193,
+    "median_beater": false,
+    "decile_excess": [
+      -0.00304,
+      -0.00147,
+      -0.00062,
+      -0.00016,
+      8e-05,
+      0.00035,
+      0.0008,
+      0.00092,
+      0.00119,
+      0.00197
+    ]
+  },
+  "backtest": {
+    "mean_net_excess": 0.0023105943790653464,
+    "t_net_excess": 9.453040267776851,
+    "n_periods": 1199,
+    "avg_turnover": null,
+    "n_days": 1199,
+    "n_signals": 11990,
+    "mean_net_spread": 0.002311,
+    "t": 9.45304,
+    "p": 0.0,
+    "pct_days_positive": 0.592994,
+    "years_positive": "5/5",
+    "median_capacity_inr": 895843199.0
+  },
+  "gate": {
+    "passed": true,
+    "failures": [],
+    "checks": {
+      "effective_dates": {
+        "ok": true,
+        "eff_dates": 1199.0,
+        "required": 20.0
+      },
+      "ic_significant": {
+        "ok": true,
+        "mean_ic": 0.09491164936009161,
+        "t_nw": 35.077176247613586
+      },
+      "net_excess_significant": {
+        "ok": true,
+        "mean_net_excess": 0.0023105943790653464,
+        "t": 9.453040267776851,
+        "n_periods": 1199,
+        "turnover": null
+      },
+      "not_median_beater": {
+        "ok": true,
+        "topk_exc_mean": 0.0036630463790653465,
+        "topk_exc_median": 0.005226202093212942
+      },
+      "beats_benchmark": {
+        "ok": true,
+        "mean_diff": 0.0015307585769631649,
+        "paired_t": 3.131547984038977,
+        "n": 1199,
+        "benchmark": "capitulation_rule"
+      },
+      "plausible_ic": {
+        "ok": true,
+        "mean_ic": 0.09491164936009161,
+        "max": 0.3
+      },
+      "no_same_day_tracking": {
+        "ok": true,
+        "same_day_ic": null,
+        "max": 0.35
+      }
+    }
+  }
+}

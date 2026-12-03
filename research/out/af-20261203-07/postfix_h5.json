@@ -1,0 +1,93 @@
+{
+  "model_id": "h5-20261123-84006515cb-7c2295e5",
+  "ensemble": {
+    "horizon": 5,
+    "n_dates": 1145,
+    "eff_dates": 229.0,
+    "mean_ic": 0.07965471178200531,
+    "ic_std": 0.08513707449395341,
+    "t_nw": 17.519992275870422,
+    "pct_positive": 0.8445414847161572,
+    "reliable": true,
+    "auc_winners": 0.5165798870804367,
+    "auc_losers": 0.5590947094555908,
+    "auc_win_vs_lose": 0.5600407976097642,
+    "topk_exc_mean": 0.003874517492143486,
+    "topk_exc_median": 0.00948124578905818,
+    "topk_t_nw": 5.414557011333026,
+    "median_beater": false,
+    "decile_excess": [
+      -0.00711,
+      -0.00266,
+      -0.00089,
+      -6e-05,
+      0.00044,
+      0.00079,
+      0.00127,
+      0.00226,
+      0.00265,
+      0.00334
+    ]
+  },
+  "backtest": {
+    "n_periods": 229,
+    "mean_net_excess": 0.001092,
+    "t_net_excess": 1.120236,
+    "mean_gross_excess": 0.003344,
+    "avg_turnover": 0.53348,
+    "cost_drag_annual": 0.113516,
+    "cagr_net": 0.180877,
+    "sharpe_net": 0.846577,
+    "max_drawdown": -0.251581,
+    "years_positive": "3/5",
+    "median_capacity_inr": 7097340.0
+  },
+  "gate": {
+    "passed": false,
+    "failures": [
+      "net_excess_significant",
+      "beats_benchmark"
+    ],
+    "checks": {
+      "effective_dates": {
+        "ok": true,
+        "eff_dates": 229.0,
+        "required": 20.0
+      },
+      "ic_significant": {
+        "ok": true,
+        "mean_ic": 0.07965471178200531,
+        "t_nw": 17.519992275870422
+      },
+      "net_excess_significant": {
+        "ok": false,
+        "mean_net_excess": 0.001092,
+        "t": 1.120236,
+        "n_periods": 229,
+        "turnover": 0.53348
+      },
+      "not_median_beater": {
+        "ok": true,
+        "topk_exc_mean": 0.003874517492143486,
+        "topk_exc_median": 0.00948124578905818
+      },
+      "beats_benchmark": {
+        "ok": false,
+        "mean_diff": -0.0019325196506550222,
+        "paired_t": -1.2943053564100833,
+        "n": 229,
+        "benchmark": "mom_12_1"
+      },
+      "plausible_ic": {
+        "ok": true,
+        "mean_ic": 0.07965471178200531,
+        "max": 0.3
+      },
+      "no_same_day_tracking": {
+        "ok": true,
+        "same_day_ic": -0.1941067129711145,
+        "max": 0.35
+      }
+    }
+  }
+}
