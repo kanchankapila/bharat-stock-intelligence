@@ -1,0 +1,8 @@
+2517 names in the latest ranker run
+              n  raised  cost_before  cost_after  max_rise_bps  size_before  size_after  max_size_cut
+band                                                                                                 
+< Rs1cr    1006     201      131.630     131.783        42.953        0.921       0.921        -0.026
+Rs1-10cr    646       0       55.348      55.501         0.153        0.967       0.967        -0.000
+Rs10-50cr   449       0       35.493      35.646         0.153        0.979       0.979        -0.000
+>= Rs50cr   416       0       26.615      26.768         0.153        0.984       0.984        -0.000
+names whose size multiplier moved by more than 0.5%: 171; zeroed before/after: 0/0; DP-only change on delivery names (bps): 0.153

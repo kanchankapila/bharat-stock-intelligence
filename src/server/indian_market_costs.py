@@ -38,6 +38,14 @@ SLIPPAGE_BASE_BPS = {
     "smallcap": 0.0010,
     "microcap": 0.0025,
 }
+# AF-20261203-12. Flat depository fee per stock per sell day of a delivery sale (CDSL plus broker plus GST;
+# Zerodha Rs 15.34). Brokers charge roughly Rs 13-20.
+DP_CHARGE_PER_SALE_RS = 15.34
+# One-way slippage never below the median quoted half-spread for the stock's 20-day turnover band (decimal),
+# from live NSE books on 2026-12-03 (research/out/cost-review-20261203/model_vs_live.txt). Bands above Rs 10 cr
+# have no floor: the square-root model was at or above the spread there.
+# ponytail: one afternoon snapshot, 30 names per band; re-derive from a wider depth capture when one exists.
+HALF_SPREAD_FLOOR_BY_ADT = ((1e7, 0.00339), (1e8, 0.00047))  # (turnover below Rs, floor)
 MARKET_CAP_TIERS = [
     (20000, "largecap"),
     (5000, "midcap"),
@@ -75,24 +83,29 @@ def participation_from_adt(adt, notional: float = 1_000_000.0) -> float:
     return min(notional / adt, MAX_PARTICIPATION)
 
 
-def estimate_slippage_bps(participation_rate=0.01, market_cap_cr=None, volatility_pct=None):
+def estimate_slippage_bps(participation_rate=0.01, market_cap_cr=None, volatility_pct=None, adt=None):
     tier = _market_cap_tier(market_cap_cr)
     base = SLIPPAGE_BASE_BPS[tier]
     participation_mult = math.sqrt(max(participation_rate, 0.0001) / 0.01)
     vol_mult = 1.0
     if volatility_pct is not None and volatility_pct > 0 and math.isfinite(volatility_pct):
         vol_mult = max(0.5, min(3.0, volatility_pct / 2.0))
-    return base * participation_mult * vol_mult
+    slip = base * participation_mult * vol_mult
+    if adt is not None and math.isfinite(adt) and adt >= 0:
+        floor = next((f for limit, f in HALF_SPREAD_FLOOR_BY_ADT if adt < limit), 0.0)
+        slip = max(slip, floor)
+    return slip
 
 
 def round_trip_cost_bps(
-    notional=1.0,
+    notional=1_000_000.0,
     asset_class="equity",
     trade_type="intraday",
     participation_rate=0.01,
     market_cap_cr=None,
     volatility_pct=None,
     include_slippage=True,
+    adt=None,
 ):
     key = (asset_class, trade_type)
     stt_rate = STT_RATES.get(key, 0.001)
@@ -110,11 +123,14 @@ def round_trip_cost_bps(
     per_leg_non_stt = exchange_rate + sebi_rate + gst_rate + brokerage_rate
     stt_legs = 2 if key == ("equity", "delivery") else 1
     round_trip_explicit = stt_legs * stt_rate + 2 * per_leg_non_stt + stamp_rate
+    if key == ("equity", "delivery") and notional and notional > 0:
+        round_trip_explicit += DP_CHARGE_PER_SALE_RS / notional
     if include_slippage:
         one_way_slippage = estimate_slippage_bps(
             participation_rate=participation_rate,
             market_cap_cr=market_cap_cr,
             volatility_pct=volatility_pct,
+            adt=adt,
         )
         round_trip_slippage = 2 * one_way_slippage
     else:

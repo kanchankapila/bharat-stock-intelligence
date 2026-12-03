@@ -138,3 +138,26 @@ if __name__ == "__main__":
     test_explicit_only()
     test_delivery_cheaper_than_intraday_for_large_buy()
     print("All cost model tests passed")
+
+
+def test_delivery_sale_pays_a_flat_depository_charge():
+    # AF-20261203-12: the depository debits a flat fee per stock per sell day (Zerodha: Rs 15.34 with GST),
+    # so it costs 0.15 bps on Rs 10 lakh and 1.5 bps on Rs 1 lakh. Intraday never leaves the demat account.
+    from indian_market_costs import DP_CHARGE_PER_SALE_RS
+    small = round_trip_cost_bps(notional=100_000, trade_type="delivery", include_slippage=False)
+    large = round_trip_cost_bps(notional=1_000_000, trade_type="delivery", include_slippage=False)
+    assert small - large == pytest.approx(DP_CHARGE_PER_SALE_RS / 100_000 - DP_CHARGE_PER_SALE_RS / 1_000_000)
+    assert large == pytest.approx(cost_table("equity", "delivery")["total_explicit_round_trip_bps"] / 1e4
+                                  + DP_CHARGE_PER_SALE_RS / 1_000_000)
+    assert round_trip_cost_bps(notional=100_000, trade_type="intraday", include_slippage=False) == pytest.approx(
+        round_trip_cost_bps(notional=1_000_000, trade_type="intraday", include_slippage=False))
+
+
+def test_slippage_never_below_the_quoted_half_spread_for_its_turnover():
+    # AF-20261203-12: live NSE books (2026-12-03) put the median half-spread of stocks trading under Rs 1 cr
+    # a day at 33.9 bps; the square-root model gave less than that for 23% of them.
+    quiet_low_vol = estimate_slippage_bps(participation_rate=0.25, volatility_pct=0.8, adt=2_000_000)
+    assert quiet_low_vol >= 0.00339
+    liquid = estimate_slippage_bps(participation_rate=0.002, volatility_pct=2.0, adt=5_000_000_000)
+    assert liquid == pytest.approx(estimate_slippage_bps(participation_rate=0.002, volatility_pct=2.0))
+    assert estimate_slippage_bps(participation_rate=0.25, volatility_pct=0.8, adt=None) < 0.00339

@@ -2181,6 +2181,7 @@ class UnifiedRanker:
                     trade_type=trade_type,
                     participation_rate=participation,
                     volatility_pct=daily_vol_pct,
+                    adt=adt,
                 )
                 cost_map[sym] = cost
         except Exception as e:

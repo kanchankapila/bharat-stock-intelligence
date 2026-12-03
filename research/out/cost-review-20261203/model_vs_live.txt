@@ -1,0 +1,6 @@
+one-way bps, medians (live columns only over names whose top 5 levels could fill)
+F&O                      model    1.6 | half-spread    1.3 (p75   1.7) | live Rs1L    2.0 | live Rs10L    1.6 | model below half-spread 37%
+non-F&O ADT >= Rs50cr    model    2.6 | half-spread    2.0 (p75   2.5) | live Rs1L    2.4 | live Rs10L    3.6 | model below half-spread 31%
+non-F&O Rs10-50cr        model    5.0 | half-spread    2.4 (p75   2.8) | live Rs1L    2.6 | live Rs10L    4.7 | model below half-spread 3%
+non-F&O Rs1-10cr         model   11.5 | half-spread    4.7 (p75   6.0) | live Rs1L    7.6 | live Rs10L    nan | model below half-spread 0%
+non-F&O < Rs1cr          model   53.9 | half-spread   33.9 (p75  49.9) | live Rs1L   13.7 | live Rs10L    nan | model below half-spread 23%

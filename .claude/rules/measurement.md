@@ -1602,3 +1602,15 @@ trip). FII level is null. h5 is null for all three. Detectable correlation was a
 size", not "none". The positions mostly restate the day's own move (leak check +0.56 FII change, -0.47 Client change).
 `bharat_alpha` already feeds these positions to its model as market context (`participant_positioning`); this test says
 nothing about their value inside that model.
+
+### 2026-12-03 — cost model checked against live books and current rates (AF-20261203-12)
+
+`indian_market_costs` statutory rates match the web (STT 0.1% each side delivery, 0.025% intraday sell, futures 0.05%,
+exchange Rs 307/cr, stamp 0.015%/0.003%): delivery charges 0.222% per round trip, intraday 0.083% with Rs 20 brokerage
+(0.036% statutory only). Live NSE books, 150 names, 14:46 IST: median spread F&O 0.027%, non-F&O over Rs 50 cr 0.040%,
+Rs 10-50 cr 0.049%, Rs 1-10 cr 0.095%, under Rs 1 cr 0.68%; a Rs 1 lakh order often cannot fill inside the five visible
+levels below Rs 50 cr a day, so impact for Rs 10 lakh there is not measurable from this source. Added: the per-sale
+depository charge and a half-spread floor by turnover band. Effect on the ranker: costs +0.15 bps on delivery, up to
++43 bps for 201 names under Rs 1 cr, size cut at most 2.6%; ranking unchanged. A fixed "beat NIFTY by 2% in 5 days"
+label tilts to volatile names (label rate 23% least-volatile fifth vs 32% most; the opposite outcome 25% vs 41%); the live
+model already uses volatility-scaled triple-barrier labels.

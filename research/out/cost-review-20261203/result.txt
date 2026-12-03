@@ -1,0 +1,22 @@
+LIVE BOOKS 14:46-14:50 IST, round trip vs mid (bps). NaN = top five levels too thin
+F&O                      n= 30 spread med    2.7 p90    5.2 | Rs1L rt med    4.1 p90    6.5 thin 0 | Rs10L rt med    3.3 thin 20 | ADT med 201.9cr
+non-F&O ADT >= Rs50cr    n= 29 spread med    4.0 p90    6.4 | Rs1L rt med    4.8 p90    7.6 thin 8 | Rs10L rt med    7.2 thin 28 | ADT med 73.8cr
+non-F&O Rs10-50cr        n= 30 spread med    4.9 p90    7.7 | Rs1L rt med    5.2 p90    9.4 thin 19 | Rs10L rt med    9.3 thin 28 | ADT med 22.9cr
+non-F&O Rs1-10cr         n= 29 spread med    9.5 p90   15.5 | Rs1L rt med   15.2 p90   16.6 thin 24 | Rs10L rt med    nan thin 29 | ADT med 4.8cr
+non-F&O < Rs1cr          n= 30 spread med   67.8 p90  208.9 | Rs1L rt med   27.3 p90   38.4 thin 28 | Rs10L rt med    nan thin 30 | ADT med 0.2cr
+
+REPO MODEL round-trip slippage (bps) by its market-cap tier, 1% participation:
+  largecap    4.0
+  midcap     10.0
+  smallcap   20.0
+  microcap   50.0
+
+LABEL TEST: '>2% over NIFTY in 5 sessions', ADT >= Rs10cr, price >= 20, 96 dates every 5 sessions 2024-12-17..2026-11-19, 68776 stock-dates
+   label_rate  down2_rate  mean_excess      n
+q                                            
+1      0.2330      0.2525      -0.0001  13792
+2      0.2641      0.2935       0.0003  13740
+3      0.2871      0.3256      -0.0002  13730
+4      0.3028      0.3528       0.0000  13740
+5      0.3153      0.4064      -0.0016  13774
+share of all positive labels from the most volatile fifth: 22.5%; least volatile fifth: 16.7%

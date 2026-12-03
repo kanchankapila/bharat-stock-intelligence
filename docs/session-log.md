@@ -12725,3 +12725,4 @@ Closed AF-20261127-06, AF-20261120-02 and AF-20261119-24 on live reads (11:22-11
 - Assessed a pasted five-book reading list: mostly already built or tested; its delivery cost figure (0.12-0.15% round trip) is below STT alone.
 - My slips: an AF-20261203-05 reader list naming two modules that read other columns; a 0.2% futures cost quoted from memory of the record where the cost model gives 0.144%.
 - Gates so far: targeted pytest, 572 targeted vitest, tsc, schema:drift, findings:check, doc numbers. Full suites run after 16:30.
+- Afternoon: live cost re-review (AF-20261203-12). My earlier "the model is too optimistic for illiquid names" compared against market-cap tiers the callers never use; measured on the callers' own inputs it holds except 23% of names under Rs 1 cr. Added the depository charge and a half-spread floor; CI count fix pushed as bb020b1c.
