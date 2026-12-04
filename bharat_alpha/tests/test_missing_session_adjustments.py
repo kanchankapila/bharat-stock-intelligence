@@ -101,3 +101,23 @@ def test_one_stock_missing_one_bar_gets_no_factor_and_adjacent_split_still_does(
         cur.execute("SELECT count(*) FROM alpha.adjustment WHERE instrument_id = %s AND ex_date = %s", (iid, after))
         assert cur.fetchone()[0] == 0, "a factor was inferred across a bar this stock is missing"
     assert _per_date(conn).get(split_iid_day) == 1
+
+
+def test_a_large_prev_close_gap_the_ex_date_close_ignores_is_not_a_factor(conn):
+    # Live TVVISION 2023-10-12: closes 4.00 then 4.05, NSE PREV_CLOSE 2.55, no action anywhere. A real
+    # action puts the ex-date close on the new basis (near PREV_CLOSE), not on the old one.
+    sim = _sim()
+    _ingest(conn, sim, sim.dates)
+    day = sim.dates[SKIP]
+    with conn.cursor() as cur:
+        cur.execute("""SELECT b.instrument_id FROM alpha.daily_bar b WHERE b.trade_date = %s
+                       AND NOT EXISTS (SELECT 1 FROM alpha.adjustment a WHERE a.instrument_id = b.instrument_id)
+                       ORDER BY 1 LIMIT 1""", (day,))
+        iid = cur.fetchone()[0]
+        cur.execute("UPDATE alpha.daily_bar SET prev_close = prev_close * 0.64 WHERE instrument_id = %s AND trade_date = %s",
+                    (iid, day))
+    _derive(conn)
+    with conn.cursor() as cur:
+        cur.execute("SELECT count(*) FROM alpha.adjustment WHERE instrument_id = %s AND ex_date = %s", (iid, day))
+        assert cur.fetchone()[0] == 0, "an exchange PREV_CLOSE typo became a 0.64 factor"
+    assert _per_date(conn).get(sim.events["split"][1]) == 1

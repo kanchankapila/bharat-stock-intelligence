@@ -161,3 +161,54 @@ def test_a_large_split_left_on_the_old_prev_close_is_applied_only_when_declared_
         assert close.ffill().pct_change().abs().max() < 0.3
     else:
         assert suspect and rows == []
+
+
+def test_demerger_is_its_own_kind_with_no_ratio():
+    assert classify_purpose("DEMERGER") == ("demerger", None)
+
+
+@pytest.mark.parametrize("declared", [True, False])
+def test_a_declared_demerger_uses_the_ex_date_open_as_its_factor(conn, declared):
+    # Live VERANDA 2026-10-06 (28.40 open on 212.76) and BHAGYANGR 2026-10-08: flagged implausible_move
+    # and left as -86% / -91% days. bharat_intel's declared seam for both is exactly open / previous close.
+    from bharat_alpha.ingest.base import run_connector
+    from bharat_alpha.ingest.sources.nse_bhavcopy import NseBhavcopy
+    from bharat_alpha.ingest.sources.nse_pr import NsePrBundle
+    from bharat_alpha.marketdata import derive_adjustments, flag_suspect_bars
+
+    sim = simulate_small()
+    for d in sim.dates:
+        run_connector(conn, NseBhavcopy(), d, raw=sim.bhavcopies[d])
+    day = sim.dates[25]
+    with conn.cursor() as cur:
+        cur.execute("""SELECT s.symbol, s.instrument_id FROM alpha.symbol_history s WHERE s.valid_to IS NULL
+                       AND s.symbol <> %s ORDER BY 1 LIMIT 1""", (sim.events["split"][0],))
+        sym, iid = cur.fetchone()
+        cur.execute("""UPDATE alpha.daily_bar SET open = open * 0.15, high = high * 0.15, low = low * 0.15,
+                       close = close * 0.15, vwap = vwap * 0.15,
+                       prev_close = CASE WHEN trade_date = %s THEN prev_close ELSE prev_close * 0.15 END
+                       WHERE instrument_id = %s AND trade_date >= %s""", (day, iid, day))
+        cur.execute("""SELECT b.open / p.close FROM alpha.daily_bar b, alpha.daily_bar p WHERE b.instrument_id = %s
+                       AND p.instrument_id = %s AND b.trade_date = %s AND p.trade_date = %s""",
+                    (iid, iid, day, sim.dates[24]))
+        expected = float(cur.fetchone()[0])
+    if declared:
+        assert run_connector(conn, NsePrBundle(), day, raw=bc([(sym, day, "DEMERGER")]))[0] == "success"
+    flag_suspect_bars(conn)
+    derive_adjustments(conn)
+    conn.commit()
+    with conn.cursor() as cur:
+        cur.execute("SELECT is_suspect FROM alpha.daily_bar WHERE instrument_id = %s AND trade_date = %s", (iid, day))
+        suspect = cur.fetchone()[0]
+        cur.execute("SELECT factor::float8, source FROM alpha.adjustment WHERE instrument_id = %s AND ex_date = %s",
+                    (iid, day))
+        rows = cur.fetchall()
+    if declared:
+        assert not suspect and rows == [(pytest.approx(expected), "nse_pr_bc_demerger_open")]
+    else:
+        assert suspect and rows == []
+
+
+def simulate_small():
+    from bharat_alpha.sim import simulate
+    return simulate(n_stocks=6, n_days=40, seed=13)

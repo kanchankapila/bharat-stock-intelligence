@@ -42,12 +42,12 @@ def derive_adjustments(conn: psycopg.Connection, start: dt.date | None = None) -
       -- Only the bar of the IMMEDIATELY preceding session can anchor an inference, and only if it is
       -- itself trustworthy: against an older close (a bad print, or a bar this store lacks while NSE's
       -- PREV_CLOSE saw the trade) the gap is an ordinary price move, not a corporate action.
-      SELECT instrument_id, trade_date, prev_close, is_suspect, LAG(trade_date) OVER w AS last_date,
+      SELECT instrument_id, trade_date, close, prev_close, is_suspect, LAG(trade_date) OVER w AS last_date,
              LAG(close) OVER w AS last_close, LAG(is_suspect) OVER w AS last_suspect
       FROM alpha.daily_bar
       WINDOW w AS (PARTITION BY instrument_id ORDER BY trade_date)
     ), c AS (
-      SELECT instrument_id, trade_date, prev_close, last_close, last_date,
+      SELECT instrument_id, trade_date, close, prev_close, last_close, last_date,
              (prev_close IS NOT NULL AND prev_close > 0 AND ABS(prev_close - last_close) > %(abs)s
               AND ABS(prev_close / last_close - 1) > %(rel)s) AS implies
       FROM b
@@ -60,8 +60,12 @@ def derive_adjustments(conn: psycopg.Connection, start: dt.date | None = None) -
     SELECT d.instrument_id, d.trade_date, d.prev_close, d.last_close, d.n_implied, d.n_bars
       FROM d JOIN cal ON cal.trade_date = d.trade_date
      WHERE d.implies AND d.last_date = cal.prior_session
+       -- a real action puts the ex-date close on the new basis; a large PREV_CLOSE gap the close ignores
+       -- is an exchange typo (TVVISION 2023-10-12: 4.00, 4.05, PREV_CLOSE 2.55)
+       AND (ABS(d.prev_close / d.last_close - 1) <= %(tol)s
+            OR ABS(d.close / d.prev_close - 1) < ABS(d.close / d.last_close - 1))
     """
-    df = read_df(conn, q, {"abs": ADJ_ABS_TOL, "rel": ADJ_REL_TOL, "start": start})
+    df = read_df(conn, q, {"abs": ADJ_ABS_TOL, "rel": ADJ_REL_TOL, "tol": EVENT_GAP_REL_TOL, "start": start})
     missing = (df.n_implied >= MISSING_SESSION_MIN_NAMES) & (df.n_implied > MISSING_SESSION_SHARE * df.n_bars)
     if missing.any():
         log.warning("derive_adjustments: %s look like the session before them is missing or partial (a real "
@@ -117,6 +121,29 @@ def derive_adjustments(conn: psycopg.Connection, start: dt.date | None = None) -
                   for r in event_df.itertuples()]
     written += upsert(conn, "alpha.adjustment", event_rows,
                       key=("instrument_id", "ex_date"), update=())
+
+    # A declared demerger has no ratio; NSE's special pre-open sets the ex-date open, so open / last close
+    # is the factor (bharat_intel's declared seam gives the same values: VERANDA 0.1335, BHAGYANGR 0.0858).
+    demerger_df = read_df(conn, """
+        SELECT e.instrument_id, e.event_date, b.open / prev.close AS factor
+          FROM alpha.corporate_event e
+          JOIN alpha.daily_bar b ON b.instrument_id = e.instrument_id AND b.trade_date = e.event_date
+          JOIN LATERAL (
+            SELECT p.close, p.is_suspect FROM alpha.daily_bar p
+             WHERE p.instrument_id = e.instrument_id AND p.trade_date < e.event_date
+             ORDER BY p.trade_date DESC LIMIT 1
+          ) prev ON true
+         WHERE e.source = 'nse_pr_bc' AND e.event_type = 'demerger'
+           AND (%(start)s::date IS NULL OR e.event_date >= %(start)s::date)
+           AND NOT b.is_suspect AND NOT prev.is_suspect AND b.open > 0 AND prev.close > 0
+           AND b.open / prev.close < 1 - %(rel)s
+           AND NOT EXISTS (SELECT 1 FROM alpha.adjustment a
+                            WHERE a.instrument_id = e.instrument_id AND a.ex_date = e.event_date)
+    """, {"start": start, "rel": ADJ_REL_TOL})
+    written += upsert(conn, "alpha.adjustment",
+                      [{"instrument_id": int(r.instrument_id), "ex_date": r.event_date, "factor": float(r.factor),
+                        "source": "nse_pr_bc_demerger_open"} for r in demerger_df.itertuples()],
+                      key=("instrument_id", "ex_date"), update=())
     return written
 
 
@@ -135,12 +162,15 @@ def flag_suspect_bars(conn: psycopg.Connection, start: dt.date | None = None) ->
             WHEN close > high * 1.0005 OR close < low * 0.9995 THEN 'close_outside_range'
             WHEN open > high * 1.0005 OR open < low * 0.9995 THEN 'open_outside_range'
             -- A split NSE left on the old PREV_CLOSE basis is not implausible when the exchange's own
-            -- PR file declares a ratio the move matches; flagged, it could never corroborate that ratio.
+            -- PR file declares a ratio the move matches, nor is a declared demerger's ex-date; flagged,
+            -- neither could ever corroborate its own action.
             WHEN prev_close > 0 AND ABS(close / prev_close - 1) > %(mx)s AND NOT EXISTS (
                    SELECT 1 FROM alpha.corporate_event e
                     WHERE e.source = 'nse_pr_bc' AND e.instrument_id = bar.instrument_id
-                      AND e.event_date = bar.trade_date AND e.detail->>'expected_factor' IS NOT NULL
-                      AND ABS((bar.close / bar.prev_close) / (e.detail->>'expected_factor')::float8 - 1) <= %(tol)s
+                      AND e.event_date = bar.trade_date
+                      AND (e.event_type = 'demerger'
+                           OR (e.detail->>'expected_factor' IS NOT NULL
+                               AND ABS((bar.close / bar.prev_close) / (e.detail->>'expected_factor')::float8 - 1) <= %(tol)s))
                  ) THEN 'implausible_move'
             ELSE NULL
           END AS reason

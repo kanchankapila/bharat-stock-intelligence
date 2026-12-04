@@ -61,6 +61,20 @@ def artifact_runtime_tag(runtime: dict[str, str] | None = None) -> str:
     return hashlib.sha1(payload).hexdigest()[:8]
 
 
+def unused_model_id(conn: psycopg.Connection, model_id: str) -> str:
+    """The id to register under. A retrain on an already-registered label window (after a data repair) gets
+    `<id>-r2`, `-r3`, ...: reusing the id overwrote the served artifact while the registry kept the old report
+    and verdict (AF-20261204-02)."""
+    with conn.cursor() as cur:
+        cur.execute("SELECT model_id FROM alpha.model WHERE model_id = %s OR model_id LIKE %s",
+                    (model_id, model_id + "-r%"))
+        taken = {r[0] for r in cur.fetchall()}
+    n = 1
+    while (model_id if n == 1 else f"{model_id}-r{n}") in taken:
+        n += 1
+    return model_id if n == 1 else f"{model_id}-r{n}"
+
+
 def dump_bundle(bundle: "ModelBundle", path: Path) -> None:
     """Persist an estimator and its pre-unpickle compatibility manifest."""
     runtime = artifact_runtime()
@@ -205,6 +219,7 @@ def train_model(conn: psycopg.Connection, ds: Dataset, members_factory=None, reg
     recent = ds.X.index.get_level_values("date") >= ds.dates[max(len(ds.dates) - 60, 0)]
     report["feature_coverage"] = {c: float(v) for c, v in ds.X[recent].notna().mean().items()}
     if register:
+        model_id = unused_model_id(conn, model_id)
         path = resolve_artifact_path(Path(s.artifacts_dir) / "models" / f"{model_id}.joblib")
         path.parent.mkdir(parents=True, exist_ok=True)
         dump_bundle(bundle, path)
