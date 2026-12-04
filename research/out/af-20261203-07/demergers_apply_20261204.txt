@@ -1,0 +1,31 @@
+4 symbols have a >15% move within 5d of a factor
+symbol       ex_date    seam       factor    class               bars  big_gap
+ALLCARGO     2023-04-18 2023-04-18 0.7523    full_history          566  -21%
+BEML         2022-09-08 2022-09-08 0.7961    full_history          417  -16%
+GFLLIMITED   2021-03-26 2021-03-26 0.7845    full_history           58  -25%
+SCI          2023-03-31 2023-03-31 0.7758    full_history          557  -22%
+classes: already_adjusted=8, full_history=4
+chunks spanning 2021-01-01..2023-04-17: 11 (11 compressed). After --apply, recompress now or let the 12h policy do it:
+  SELECT compress_chunk('_timescaledb_internal._hyper_8_801_chunk');
+  SELECT compress_chunk('_timescaledb_internal._hyper_8_802_chunk');
+  SELECT compress_chunk('_timescaledb_internal._hyper_8_803_chunk');
+  SELECT compress_chunk('_timescaledb_internal._hyper_8_804_chunk');
+  SELECT compress_chunk('_timescaledb_internal._hyper_8_805_chunk');
+  SELECT compress_chunk('_timescaledb_internal._hyper_8_806_chunk');
+  SELECT compress_chunk('_timescaledb_internal._hyper_8_807_chunk');
+  SELECT compress_chunk('_timescaledb_internal._hyper_8_808_chunk');
+  SELECT compress_chunk('_timescaledb_internal._hyper_8_809_chunk');
+  SELECT compress_chunk('_timescaledb_internal._hyper_8_796_chunk');
+  SELECT compress_chunk('_timescaledb_internal._hyper_8_797_chunk');
+
+PROPOSAL (not applied) - duplicate series, PB Fintech:
+  POLICYBAZAAR  2025-05-22 .. 2026-10-21  355 rows
+  POLICYBZR     2021-11-15 .. 2026-12-03  1257 rows
+  nse_stocks POLICYBAZAAR: isin INE9L0Z01011
+  nse_stocks POLICYBZR: isin INE417T01026
+  overlap 355 dates, identical close on 349. Canonical: POLICYBZR (the NSE ticker; ISIN INE417T01026). Merge = delete POLICYBAZAAR rows after re-pointing any reader/writer of that name; needs its own approval.
+stock_ohlcv[ALLCARGO]: update (done) 566
+stock_ohlcv[BEML]: update (done) 417
+stock_ohlcv[GFLLIMITED]: update (done) 58
+stock_ohlcv[SCI]: update (done) 557
+APPLIED (committed)

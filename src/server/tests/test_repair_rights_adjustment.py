@@ -109,3 +109,32 @@ def test_dry_run_writes_nothing(pg_conn, tmp_path, capsys):
     out = capsys.readouterr().out
     assert 'stock_ohlcv[RGHT]: would update 5' in out and 'basis_mismatch' in out
     assert _closes(pg_conn, 'RGHT') == before
+
+
+def test_history_adjusted_by_our_own_snapped_factor_is_rebased_to_terp(pg_conn, dump, tmp_path):
+    """BALKRISHNA 2024-03-15, CALSOFT, GENESYS, RSWM: ohlcv_adjust snapped the rights gap to a clean ratio
+    (2/3, 3/5, 5/8) and wrote it as bhavcopy_prev_close; the history carries that step, not the TERP one.
+    A step with no factor row of ours behind it (ODD) stays unexplained and untouched."""
+    m, path = _load(), _seed(pg_conn, tmp_path)
+    snap = 0.5
+    pg_conn.execute("INSERT INTO ohlcv_adjustment_factors VALUES ('ODD', ?, ?, 'bhavcopy_prev_close')", (EX, snap))
+    pg_conn.commit()
+    assert m.main(['--actions', path, '--apply', '--dump-path', dump], conn=pg_conn) == 0
+    assert _closes(pg_conn, 'ODD') == [round(100.0 * F, 6)] * 10          # no step left at the ex-date
+    row = pg_conn.execute("SELECT factor, source FROM ohlcv_adjustment_factors WHERE symbol='ODD'").fetchone()
+    assert row[0] == pytest.approx(F, rel=1e-6) and row[1] == 'nse_rights_terp'
+    vol = pg_conn.execute("SELECT volume FROM stock_ohlcv WHERE symbol='ODD' AND date = ?", (D[0],)).fetchone()[0]
+    assert vol == round(1000 / (F / snap))
+    again = _closes(pg_conn, 'ODD')
+    assert m.main(['--actions', path, '--apply', '--dump-path', dump], conn=pg_conn) == 0
+    assert _closes(pg_conn, 'ODD') == again, 'second run must change nothing'
+
+
+def test_a_named_unexplained_step_is_rebased_to_terp_and_recorded(pg_conn, dump, tmp_path):
+    """ASIANTILES 2022-04-11, KESORAMIND 2021-09-16, VIKASECO 2021-06-09: a provider's own rights step,
+    with no factor row of ours and nothing else declared near the date (NSE and TEJ). Only when named."""
+    m, path = _load(), _seed(pg_conn, tmp_path)
+    assert m.main(['--actions', path, '--rebase', 'ODD', '--apply', '--dump-path', dump], conn=pg_conn) == 0
+    assert _closes(pg_conn, 'ODD') == [round(100.0 * F, 6)] * 10
+    row = pg_conn.execute("SELECT factor, source FROM ohlcv_adjustment_factors WHERE symbol='ODD'").fetchone()
+    assert row[0] == pytest.approx(F, rel=1e-6) and row[1] == 'nse_rights_terp'

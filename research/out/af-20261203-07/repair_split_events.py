@@ -1,5 +1,6 @@
 """AF-20261204-01: reclassify stored nse_pr_bc rows with the fixed parser, then re-flag and re-derive from
-2026-09-29 (first native bar). Default is a preview that ROLLS BACK; --apply commits. Run from bharat_alpha/
+2026-09-29 (first native bar). Default is a preview that ROLLS BACK; --apply commits. --full re-derives over
+all history (2026-12-04: the new-basis guard drops TVVISION 2023-10-12; DEMERGER events become 'demerger'). Run from bharat_alpha/
 with U = the main Postgres URL."""
 import datetime as dt
 import os
@@ -39,7 +40,7 @@ try:
         print("reclassified", iid, day, kind, "->", new_kind, factor, "|", purpose)
     print("events reclassified:", changed)
     print("suspect flags changed:", flag_suspect_bars(c, START))
-    print("adjustments upserted:", derive_adjustments(c, START))
+    print("adjustments upserted:", derive_adjustments(c, None if "--full" in sys.argv else START))
     adj1 = {(r[0], r[1]): r for r in c.execute(ADJ).fetchall()}
     sus1 = {(r[0], r[1]): r for r in c.execute(SUS).fetchall()}
     print("adjustments", len(adj0), "->", len(adj1))

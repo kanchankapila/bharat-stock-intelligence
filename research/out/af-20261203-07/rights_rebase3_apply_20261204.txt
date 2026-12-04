@@ -1,0 +1,11 @@
+ASIANTILES   2021-09-08 rights 19:29 @ 100  factor 0.8452  already_adjusted
+ASIANTILES   2022-04-11 rights 30:37 @ 63  factor 0.7956  rebase
+KESORAMIND   2021-09-16 rights 133:274 @ 50  factor 0.8555  rebase
+VIKASECO     2021-06-09 rights 13:10 @ 1.35  factor 0.7227  rebase
+VIKASECO     2021-11-24 rights 12:25 @ 1.6  factor 0.8644  already_adjusted
+classes: already_adjusted=2, rebase=3
+ohlcv_adjustment_factors: insert (done) 3
+stock_ohlcv[ASIANTILES]: update (done) 315
+stock_ohlcv[KESORAMIND]: update (done) 174
+stock_ohlcv[VIKASECO]: update (done) 106
+APPLIED (committed)

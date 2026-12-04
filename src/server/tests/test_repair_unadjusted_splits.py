@@ -204,3 +204,25 @@ def test_symbols_filter_limits_the_repair(pg_conn, dump):
     s = _snap(pg_conn)
     assert s[('SPLT', d[0])] == (50.0, 2000), 'the named symbol is repaired'
     assert s[('SPL2', d[0])] == (100.0, 1000), 'an unnamed symbol is left alone'
+
+
+@pytest.mark.parametrize("source,adjusted", [("declared_action_seam", True), ("bhavcopy_prev_close", False)])
+def test_in_band_demerger_factor_applies_only_when_a_declared_action_made_it(pg_conn, dump, source, adjusted):
+    """ALLCARGO 2023-04-18 (0.752), BEML, GFLLIMITED, SCI: demerger seams that ohlcv_adjust promotes only
+    beside a declared corporate action sat unapplied, because the circuit-band guard looked for a split or
+    bonus declaration and a demerger is neither."""
+    m, d = _load(), _seed(pg_conn)
+    closes = [100.0] * 6 + [78.0] * 6
+    for i, c in enumerate(closes):
+        pg_conn.execute("INSERT INTO stock_ohlcv (symbol, date, open, high, low, close, volume) "
+                        "VALUES ('DMRG', ?, ?, ?, ?, ?, 500)", (d[i], c, c * 1.01, c * 0.99, c))
+    pg_conn.execute("INSERT INTO ohlcv_adjustment_factors VALUES ('DMRG', ?, 0.78, ?)", (d[6], source))
+    pg_conn.commit()
+    before = _snap(pg_conn)
+    assert m.main(['--apply', '--dump-path', dump], conn=pg_conn) == 0
+    after = _snap(pg_conn)
+    if adjusted:
+        assert after[('DMRG', d[0])][0] == pytest.approx(78.0, rel=1e-4)
+        assert after[('DMRG', d[8])] == before[('DMRG', d[8])]
+    else:
+        assert [after[('DMRG', x)] for x in d] == [before[('DMRG', x)] for x in d]

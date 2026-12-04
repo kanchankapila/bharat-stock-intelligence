@@ -1,0 +1,19 @@
+derive_adjustments: 2026-11-09 (2874/3433) look like the session before them is missing or partial (a real ex-date touches ~1% of names); nothing inferred for those dates
+derive_adjustments: removed 1 nse_prev_close row(s) the bars no longer support
+reclassified 885 2026-10-01 other -> demerger None | DEMERGER
+reclassified 2222 2026-10-06 other -> demerger None | DEMERGER
+reclassified 218 2026-10-08 other -> demerger None | DEMERGER
+events reclassified: 3
+suspect flags changed: 2
+adjustments upserted: 8
+adjustments 720 -> 722
+ added   KMSUGAR 2026-10-01 0.8046 nse_pr_bc_demerger_open
+ added   VERANDA 2026-10-06 0.1335 nse_pr_bc_demerger_open
+ added   BHAGYANGR 2026-10-08 0.0858 nse_pr_bc_demerger_open
+ REMOVED TVVISION 2023-10-12 0.6375 nse_prev_close
+unflagged: [('BHAGYANGR', '2026-10-08'), ('VERANDA', '2026-10-06')]
+newly flagged: []
+ panel largest fall since 09-01 KMSUGAR -0.078 2026-10-22
+ panel largest fall since 09-01 VERANDA -0.062 2026-09-29
+ panel largest fall since 09-01 BHAGYANGR -0.05 2026-11-05
+COMMITTED

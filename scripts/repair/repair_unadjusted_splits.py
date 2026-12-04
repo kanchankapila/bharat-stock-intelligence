@@ -47,6 +47,7 @@ REPORT_GAP = 0.35   # the AF-20261008-37 threshold, for the summary only
 # NSE's widest price band is 20%. A factor inside 0.75..1.25 read off prices alone (no declared
 # action) cannot be told from a circuit run: AKI's stored 1.2 on 2025-07-07 is one.
 CIRCUIT_BAND = (0.75, 1.25)
+DECLARED_SOURCES = ('declared_action_seam', 'declared_action')
 RAW_TOL = 0.02      # stored/raw vs the expected basis: Yahoo-sourced bars sit within ~0.5% of raw
 
 _PREFILTER = f"""
@@ -150,7 +151,7 @@ def _events(conn, symbol):
     2026-03-06: 0.7 for a declared 1:2 bonus, 2/3), and the table's (symbol, ex_date) key holds
     one factor where a date can carry two actions (LAL 2024-03-28: 1:10 split AND 6:11 bonus),
     so the MC candidate is the product of the distinct split/bonus ratios on that date."""
-    rows = conn.execute("SELECT ex_date, factor FROM ohlcv_adjustment_factors WHERE symbol = ? "
+    rows = conn.execute("SELECT ex_date, factor, source FROM ohlcv_adjustment_factors WHERE symbol = ? "
                         "ORDER BY ex_date", (symbol,)).fetchall()
     mc = conn.execute(
         "SELECT record_date, exp(sum(ln(ratio_factor))) FROM (SELECT DISTINCT record_date, "
@@ -159,10 +160,12 @@ def _events(conn, symbol):
         "GROUP BY record_date", (symbol,)).fetchall()
     declared = [(_d(r[0]), float(r[1])) for r in mc]
     out = []
-    for ex, f in rows:
+    for ex, f, source in rows:
         ex = _d(ex)
         cands = [v for d, v in declared if abs((d - ex).days) <= WINDOW_DAYS]
-        if cands or not CIRCUIT_BAND[0] <= float(f) <= CIRCUIT_BAND[1]:
+        # ohlcv_adjust writes these only beside a declared corporate action (a demerger is neither a
+        # split nor a bonus, so the MoneyControl list above never has it).
+        if cands or source in DECLARED_SOURCES or not CIRCUIT_BAND[0] <= float(f) <= CIRCUIT_BAND[1]:
             cands.append(float(f))
         out.append((ex, cands or [float(f)], bool(cands)))
     return out

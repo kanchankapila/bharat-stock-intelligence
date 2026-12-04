@@ -1,0 +1,33 @@
+INFIBEAM     2021-03-18 raw 0.4282 factor 0.5000 adjusted move -14.4% bonus 1:1 KEEP
+TIDEWATER    2021-07-26 raw 0.2100 factor 0.2000 adjusted move +5.0% bonus 1:1+split 5->2 KEEP
+KARDA        2021-08-12 raw 0.1049 factor 0.1000 adjusted move +4.9% bonus 4:1+split 2->1 KEEP
+VISHWARAJ    2021-10-21 raw 0.2400 factor 0.2000 adjusted move +20.0% split 10->2 KEEP
+INFIBEAM     2022-03-14 raw 0.4804 factor 0.5000 adjusted move -3.9% bonus 1:1 KEEP
+GODHA        2022-03-24 raw 0.1046 factor 0.1000 adjusted move +4.6% split 10->1 KEEP
+SUULD        2022-03-30 raw 0.5249 factor 0.5000 adjusted move +5.0% bonus 1:1 KEEP
+MINDAIND     2022-07-07 raw 0.5123 factor 0.5000 adjusted move +2.5% bonus 1:1 KEEP
+PEL          2022-08-30 raw 0.5521 factor 0.5477 adjusted move +0.8% demerger open KEEP
+ICICIBANKN   2022-09-01 raw 0.0995 factor 0.1000 adjusted move -0.5% split 10->1 KEEP
+DIL          2022-10-27 raw 0.5246 factor 0.5000 adjusted move +4.9% bonus 1:1 KEEP
+EASEMYTRIP   2022-11-21 raw 0.1500 factor 0.1250 adjusted move +20.0% bonus 3:1+split 2->1 KEEP
+LANCER       2022-12-16 raw 0.5285 factor 0.5000 adjusted move +5.7% split 10->5 KEEP
+SECURCRED    2023-01-04 raw 0.2872 factor 0.2500 adjusted move +14.9% bonus 3:1 KEEP
+TIPSINDLTD   2023-04-21 raw 0.0960 factor 0.1000 adjusted move -4.0% split 10->1 KEEP
+ANMOL        2023-07-18 raw 0.2400 factor 0.2000 adjusted move +20.0% bonus 4:1 KEEP
+GENSOL       2023-10-17 raw 0.3667 factor 0.3333 adjusted move +10.0% bonus 2:1 KEEP
+TALBROAUTO   2023-10-27 raw 0.2400 factor 0.2000 adjusted move +20.0% split 10->2 KEEP
+CGCL         2024-03-05 raw 0.3000 factor 0.2500 adjusted move +20.0% bonus 1:1+split 2->1 KEEP
+BESTAGRO     2024-04-10 raw 0.5802 factor 1.0000 adjusted move -42.0%  SKIP
+SBGLP        2024-04-18 raw 0.1114 factor 0.1000 adjusted move +11.4% split 10->1 KEEP
+OCCL         2024-07-01 raw 0.2587 factor 0.2457 adjusted move +5.3% demerger open KEEP
+HERCULES     2024-10-11 raw 0.2939 factor 0.2799 adjusted move +5.0% demerger open KEEP
+VAISHALI     2024-10-15 raw 0.1199 factor 0.1000 adjusted move +19.9% bonus 1:1+split 10->2 KEEP
+KSOLVES      2025-02-06 raw 0.5128 factor 0.5000 adjusted move +2.6% split 10->5 KEEP
+MGEL         2025-03-04 raw 0.5540 factor 0.5000 adjusted move +10.8% split 2->1 KEEP
+AMIORG       2025-04-25 raw 0.4857 factor 0.5000 adjusted move -2.9% split 10->5 KEEP
+TATAMOTORS   2025-10-14 raw 0.5985 factor 0.6054 adjusted move -1.1% demerger open KEEP
+LANCER       2026-08-17 raw 0.0739 factor 1.0000 adjusted move -92.6%  SKIP
+CORDELIA     2026-08-25 raw 0.1001 factor 0.1000 adjusted move +0.1% split 10->1 KEEP
+POLICYBZR    2026-09-24 raw 0.6400 factor 1.0000 adjusted move -36.0%  SKIP
+inserted 9
+keep 28 of 31

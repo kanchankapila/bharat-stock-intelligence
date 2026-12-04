@@ -1,0 +1,11 @@
+BALKRISHNA   2024-03-15 rights 2:1 @ 21  factor 0.6914  rebase
+CALSOFT      2025-01-15 rights 3:1 @ 10  factor 0.5779  rebase
+GENESYS      2026-08-06 rights 3:5 @ 50  factor 0.6820  rebase
+RSWM         2022-12-16 rights 1:1 @ 100  factor 0.6409  rebase
+classes: rebase=4
+stock_ohlcv[BALKRISHNA]: update (done) 766
+ohlcv_adjustment_factors: update (done) 4
+stock_ohlcv[CALSOFT]: update (done) 985
+stock_ohlcv[GENESYS]: update (done) 1390
+stock_ohlcv[RSWM]: update (done) 485
+APPLIED (committed)
