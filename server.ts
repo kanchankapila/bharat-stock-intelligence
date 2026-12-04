@@ -53,6 +53,7 @@ import { initCache } from "./src/server/cacheService";
 import { initQueues, shutdownQueues } from "./src/server/queues";
 import { startRedis, stopRedis } from "./src/server/redisManager";
 import { wsSignalService } from "./src/server/websocketService";  // PHASE 3.2: WebSocket
+import { startHeatChartingBridge, stopHeatChartingBridge, handleHeatChartingNifty50, handleHeatChartingHistory } from "./src/server/heatchartingBridge";
 import log from "./src/server/logger";
 import { randomUUID } from "crypto";
 import { isAuthorizedInternalCaller, isAuthorizedInternalOrUser, makeRateLimiter } from "./src/server/internalAuth";
@@ -517,6 +518,8 @@ async function startServer() {
   // SSE and Webhook for Alerts
   const { sseHandler, broadcastAlert } = await import('./src/server/sse');
   app.get("/api/stream", sseHandler);
+  app.get("/api/heatcharting/nifty50", handleHeatChartingNifty50);
+  app.get("/api/heatcharting/history", handleHeatChartingHistory);
   // Genuinely internal: only strategy_optimizer.py and scoring_engine.py call this, both via
   // http://127.0.0.1:3000 on the same host. Was reachable from the internet with no check at
   // all despite the name — any caller could inject a fabricated alert into every connected
@@ -568,6 +571,7 @@ async function startServer() {
   // PHASE 3.2: Create HTTP server and attach WebSocket service
   const httpServer = createHttpServer(app);
   wsSignalService.initialize(httpServer);
+  startHeatChartingBridge({ nifty50: true });
 
   // A failed bind MUST be handled here. Without a server 'error' listener, Node escalates
   // EADDRINUSE to an uncaughtException; and because this server initializes Redis/BullMQ/
@@ -604,6 +608,7 @@ startServer().catch((error) => {
 for (const sig of ['SIGTERM', 'SIGINT'] as NodeJS.Signals[]) {
   process.on(sig, async () => {
     console.log(`[SERVER] ${sig} received, shutting down services...`);
+    stopHeatChartingBridge();
     wsSignalService.shutdown();  // PHASE 3.2: Shutdown WebSocket
     await shutdownQueues();
     await stopRedis();

@@ -39,6 +39,7 @@
     "fetch:chart-patterns": "tsx scripts/fetchChartPatterns.ts",
     "fetch:mc-market-stats": "tsx scripts/fetchMoneycontrolMarketStats.ts",
     "sync:mappings": "tsx scripts/syncAllStockMappings.ts",
+    "sync:heatcharting-cookie": "tsx scripts/heatcharting_auth_sync.ts",
     "update:sectors": "tsx scripts/updateSectors.ts",
     "smoke:ci": "tsx scripts/ci_smoke_test.ts",
     "dq:check": "tsx scripts/run_data_quality_checks.ts",

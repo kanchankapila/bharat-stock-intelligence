@@ -14,8 +14,22 @@ import { WebSocketServer, WebSocket } from 'ws';
 import { Server as HttpServer } from 'http';
 import { telegramService } from './telegramService';
 
+export interface MarketFlowPayload {
+  hcSym: string;
+  bestBid?: number | null;
+  bestAsk?: number | null;
+  midPrice?: number | null;
+  spreadBps?: number | null;
+  top5Imbalance?: number | null;
+  totalImbalance?: number | null;
+  bidLevels?: number;
+  askLevels?: number;
+  qty?: number | null;
+  side?: string | null;
+}
+
 export interface SignalAlert {
-  type: 'new_signal' | 'price_cross' | 'technical_breakthrough' | 'portfolio_move';
+  type: 'new_signal' | 'price_cross' | 'technical_breakthrough' | 'portfolio_move' | 'market_depth' | 'market_quote' | 'market_trade';
   symbol: string;
   timestamp: string;
   price?: number;
@@ -24,6 +38,7 @@ export interface SignalAlert {
   value?: number;  // RSI value, MACD value, etc.
   source?: string;  // 'AI', 'technical_scan', 'UNIFIED', 'QUANT' — only 'AI' is branched on below
   generatedAt?: string;  // ISO timestamp when signal was generated
+  marketFlow?: MarketFlowPayload;
   signal?: {
     signalType: string;
     entryPrice: number;
@@ -275,6 +290,25 @@ export class WebSocketSignalService {
       this.broadcastPortfolioMove(symbol, currentPrice, changePercent);
       this.lastPrices.set(symbol, currentPrice);
     }
+  }
+
+  /**
+   * Broadcast live HeatCharting depth / quote / trade updates to connected WebSocket clients
+   */
+  public broadcastMarketFlow(
+    type: 'market_depth' | 'market_quote' | 'market_trade',
+    symbol: string,
+    marketFlow: MarketFlowPayload,
+    price?: number,
+  ): void {
+    this.broadcast({
+      type,
+      symbol,
+      price,
+      source: 'HEATCHARTING',
+      marketFlow,
+      timestamp: new Date().toISOString(),
+    });
   }
 
   /**

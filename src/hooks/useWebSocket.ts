@@ -1,7 +1,21 @@
 import { useState, useEffect, useRef } from 'react';
 
+export interface MarketFlowPayload {
+  hcSym: string;
+  bestBid?: number | null;
+  bestAsk?: number | null;
+  midPrice?: number | null;
+  spreadBps?: number | null;
+  top5Imbalance?: number | null;
+  totalImbalance?: number | null;
+  bidLevels?: number;
+  askLevels?: number;
+  qty?: number | null;
+  side?: string | null;
+}
+
 export interface SignalAlert {
-  type: 'new_signal' | 'price_cross' | 'technical_breakthrough' | 'portfolio_move';
+  type: 'new_signal' | 'price_cross' | 'technical_breakthrough' | 'portfolio_move' | 'market_depth' | 'market_quote' | 'market_trade';
   symbol: string;
   timestamp: string;
   price?: number;
@@ -10,6 +24,7 @@ export interface SignalAlert {
   value?: number;
   source?: string;
   generatedAt?: string;
+  marketFlow?: MarketFlowPayload;
   signal?: {
     signalType: string;
     entryPrice: number;

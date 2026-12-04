@@ -137,3 +137,6 @@ stock-dashboard.html*
 
 # Immutable nightly ranker input snapshots (ranker_input_snapshot.py): ~3.5 MB/day of parquet, not source
 data/ranker_snapshots/
+
+# Playwright profile for scripts/heatcharting_auth_sync.ts: holds a signed-in Google session
+.cache/
