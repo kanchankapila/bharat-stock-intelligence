@@ -104,3 +104,41 @@ class _Seq:
 
 def test_fetch_et_data_reports_a_blocked_page_as_forbidden():
     assert et.fetch_et_data("INFY", _Seq(), isin="INE009A01021")["status"] == "forbidden"
+
+
+# --- final-review minors (2026-12-04) ---
+
+def test_page_isin_reports_an_unavailable_page_distinctly():
+    """A 5xx/3xx (or a dropped connection) is not 'no ISIN': the audit must not record it as a verdict."""
+    for status in (500, 503, 302):
+        try:
+            et.page_isin("10960", _Session(status))
+        except et.PageUnavailable:
+            continue
+        raise AssertionError(f"HTTP {status} read as no ISIN")
+
+
+def test_picker_skips_an_unavailable_candidate_page():
+    first = {"assetId": "77777", "symbol": "INFYEQ", "companyType": "equity"}   # checked first
+
+    def flaky(cid):
+        if cid == "77777":
+            raise et.PageUnavailable("HTTP 503")
+        return PAGES[cid]
+    assert et.pick_verified_companyid("INFY", "INE009A01021", [first, INFY], flaky) == "10960"
+
+
+def test_existing_verified_mappings_survive_a_rerun():
+    rows = [{"symbol": "AAA", "isin": "INE000A01011", "companyid": ""},
+            {"symbol": "BBB", "isin": "INE000B01011", "companyid": ""}]
+    existing = {"AAA": {"symbol": "AAA", "companyid": "1", "isin": "INE000A01011"},   # verified, unmerged
+                "BBB": {"symbol": "BBB", "companyid": "2"}}                           # old unverified guess
+    kept = et.reusable_mappings(existing, rows)
+    assert set(kept) == {"AAA"}
+
+
+def test_audit_without_a_path_is_a_usage_error():
+    import pytest
+    with pytest.raises(SystemExit) as e:
+        et.main(["--audit"])
+    assert e.value.code == 2

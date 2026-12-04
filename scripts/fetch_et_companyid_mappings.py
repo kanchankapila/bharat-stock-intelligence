@@ -51,16 +51,23 @@ class VendorBlocked(Exception):
     """ET refused the request (403/429): not evidence about the companyid."""
 
 
+class PageUnavailable(Exception):
+    """The page could not be read (connection error, 5xx, 3xx): no evidence either way."""
+
+
 def page_isin(companyid, session):
-    """ISIN from ET's own company page for this companyid, or None. Raises VendorBlocked on a
-    refusal so a block is never read as "no match"."""
+    """ISIN from ET's own company page for this companyid, or None when a readable page carries
+    none. Raises VendorBlocked on 403/429 and PageUnavailable on any other unreadable answer,
+    so neither is ever read as "no match"."""
     try:
         r = session.get(ET_PAGE_URL, headers=HEADERS, params={"companyid": companyid}, timeout=10)
-    except requests.RequestException:
-        return None
+    except requests.RequestException as e:
+        raise PageUnavailable(type(e).__name__) from e
     if r.status_code in (403, 429):
         raise VendorBlocked(f"HTTP {r.status_code}")
-    m = re.search(r'"isinCode"\s*:\s*"([A-Z0-9]{12})"', r.text) if r.status_code == 200 else None
+    if r.status_code != 200:
+        raise PageUnavailable(f"HTTP {r.status_code}")
+    m = re.search(r'"isinCode"\s*:\s*"([A-Z0-9]{12})"', r.text)
     return m.group(1) if m else None
 
 
@@ -76,8 +83,11 @@ def pick_verified_companyid(symbol, isin, companies, isin_of):
     rest = [c for c in companies if c not in exact and c not in prefix]
     for c in exact + prefix + rest:
         cid = str(c.get("assetId") or "")
-        if cid and isin_of(cid) == isin:
-            return cid
+        try:
+            if cid and isin_of(cid) == isin:
+                return cid
+        except PageUnavailable:
+            continue
     return None
 
 
@@ -172,30 +182,45 @@ def audit_existing(out_csv):
         for r in rows:
             try:
                 pi = page_isin(str(r["companyid"]), session)
+                v = "ok" if pi == r.get("isin") else ("no_isin_on_page" if pi is None else "MISMATCH")
             except VendorBlocked as e:
                 print(f"stopped at {r['symbol']}: ET refused ({e}); {sum(verdicts.values())} audited", file=sys.stderr)
-                break
-            v = "ok" if pi == r.get("isin") else ("no_page" if pi is None else "MISMATCH")
-            verdicts[v] += 1
+                print(verdicts)
+                return False
+            except PageUnavailable as e:
+                pi, v = None, f"unavailable ({e})"
+            verdicts[v.split(' ')[0]] += 1
             w.writerow([r["symbol"], r["companyid"], r.get("isin"), pi, v])
             time.sleep(1.0)
     print(verdicts)
+    return True
 
 
-def main():
-    if "--audit" in sys.argv:
-        audit_existing(sys.argv[sys.argv.index("--audit") + 1])
-        return
-    # AF-20261203-16: resolve only rows with no companyid, and ignore earlier unverified
-    # mappings for them (the old matcher accepted prefix/lone-result guesses).
+def reusable_mappings(existing, rows):
+    """Earlier mappings worth keeping: every symbol that already has a companyid in stocklist,
+    plus unmerged results that carry the ISIN they were verified against (old unverified
+    guesses carry none and are dropped)."""
+    missing = {r["symbol"].strip().upper(): (r.get("isin") or "").strip()
+               for r in rows if r.get("symbol") and not str(r.get("companyid") or "").strip()}
+    return {k: v for k, v in existing.items()
+            if k not in missing or (missing[k] and v.get("isin") == missing[k])}
+
+
+def main(argv=None):
+    import argparse
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--audit", metavar="CSV", help="read-only ISIN audit of stored companyids")
+    args = ap.parse_args(argv)
+    if args.audit:
+        sys.exit(0 if audit_existing(args.audit) else 3)
+    # AF-20261203-16: resolve only rows with no companyid; keep an earlier mapping for them only
+    # when it carries the ISIN it was verified against (the old matcher guessed by prefix).
+    rows = load_stocklist_rows()
     isin_by_sym = {r["symbol"].strip().upper(): (r.get("isin") or "").strip()
-                   for r in load_stocklist_rows()
-                   if r.get("symbol") and not str(r.get("companyid") or "").strip()}
-    all_symbols = sorted(isin_by_sym)
-    print(f"Symbols with no companyid: {len(all_symbols)}")
-
-    mappings = {k: v for k, v in get_existing_mappings().items() if k not in isin_by_sym}
-    symbols_to_fetch = all_symbols
+                   for r in rows if r.get("symbol") and not str(r.get("companyid") or "").strip()}
+    mappings = reusable_mappings(get_existing_mappings(), rows)
+    symbols_to_fetch = sorted(s for s in isin_by_sym if s not in mappings)
+    print(f"Symbols with no companyid: {len(isin_by_sym)}")
     print(f"Symbols remaining to fetch: {len(symbols_to_fetch)}")
 
     if not symbols_to_fetch:
@@ -219,6 +244,7 @@ def main():
                 "companyid": result["companyid"],
                 "et_symbol": result["et_symbol"],
                 "et_seoname": result["et_seoname"],
+                "isin": isin_by_sym[symbol],
             }
             success_count += 1
             print(f"[{count}/{total}] {symbol} -> companyid: {result['companyid']}")
