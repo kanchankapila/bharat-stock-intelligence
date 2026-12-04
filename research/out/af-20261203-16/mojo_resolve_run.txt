@@ -1,0 +1,36 @@
+rows without stockid: 828; to resolve: 828
+25/828 {'success': 25}
+50/828 {'success': 50}
+75/828 {'success': 75}
+100/828 {'success': 100}
+125/828 {'success': 124, 'not_found': 1}
+150/828 {'success': 149, 'not_found': 1}
+175/828 {'success': 174, 'not_found': 1}
+200/828 {'success': 199, 'not_found': 1}
+225/828 {'success': 224, 'not_found': 1}
+250/828 {'success': 248, 'not_found': 2}
+275/828 {'success': 272, 'not_found': 3}
+300/828 {'success': 297, 'not_found': 3}
+325/828 {'success': 322, 'not_found': 3}
+350/828 {'success': 347, 'not_found': 3}
+375/828 {'success': 371, 'not_found': 4}
+400/828 {'success': 396, 'not_found': 4}
+425/828 {'success': 421, 'not_found': 4}
+450/828 {'success': 446, 'not_found': 4}
+475/828 {'success': 471, 'not_found': 4}
+500/828 {'success': 495, 'not_found': 5}
+525/828 {'success': 520, 'not_found': 5}
+550/828 {'success': 545, 'not_found': 5}
+575/828 {'success': 570, 'not_found': 5}
+600/828 {'success': 595, 'not_found': 5}
+625/828 {'success': 620, 'not_found': 5}
+650/828 {'success': 645, 'not_found': 5}
+675/828 {'success': 670, 'not_found': 5}
+700/828 {'success': 694, 'not_found': 6}
+725/828 {'success': 719, 'not_found': 6}
+750/828 {'success': 744, 'not_found': 6}
+775/828 {'success': 769, 'not_found': 6}
+800/828 {'success': 793, 'not_found': 7}
+825/828 {'success': 818, 'not_found': 7}
+done {'success': 821, 'not_found': 7}; mappings 821
+exit 0

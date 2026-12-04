@@ -1,0 +1,4107 @@
+[
+  {
+    "symbol": "21STCENMGM",
+    "stockid": "179108",
+    "isin": "INE253B01015"
+  },
+  {
+    "symbol": "3BBLACKBIO",
+    "stockid": "418147",
+    "isin": "INE994E01018"
+  },
+  {
+    "symbol": "AAREYDRUGS",
+    "stockid": "933527",
+    "isin": "INE198H01019"
+  },
+  {
+    "symbol": "AARNAV",
+    "stockid": "1000333",
+    "isin": "INE750R01016"
+  },
+  {
+    "symbol": "AARTECH",
+    "stockid": "1003114",
+    "isin": "INE01C001026"
+  },
+  {
+    "symbol": "AASTHA",
+    "stockid": "10040051",
+    "isin": "INE2FMX01012"
+  },
+  {
+    "symbol": "ABANSENT",
+    "stockid": "469652",
+    "isin": "INE365O01028"
+  },
+  {
+    "symbol": "ABCIND",
+    "stockid": "1003597",
+    "isin": "INE08PH01015"
+  },
+  {
+    "symbol": "ABINFRA",
+    "stockid": "1003154",
+    "isin": "INE00YB01025"
+  },
+  {
+    "symbol": "ABLBL",
+    "stockid": "10039617",
+    "isin": "INE14LE01019"
+  },
+  {
+    "symbol": "ABMINTLLTD",
+    "stockid": "646737",
+    "isin": "INE251C01025"
+  },
+  {
+    "symbol": "ABMKNO",
+    "stockid": "682065",
+    "isin": "INE850B01026"
+  },
+  {
+    "symbol": "ABREL",
+    "stockid": "950641",
+    "isin": "INE055A01016"
+  },
+  {
+    "symbol": "ACGL",
+    "stockid": "484249",
+    "isin": "INE451C01013"
+  },
+  {
+    "symbol": "ACL",
+    "stockid": "311978",
+    "isin": "INE666E01020"
+  },
+  {
+    "symbol": "ACMESOLAR",
+    "stockid": "10039452",
+    "isin": "INE622W01025"
+  },
+  {
+    "symbol": "ACSTECH",
+    "stockid": "834525",
+    "isin": "INE366C01021"
+  },
+  {
+    "symbol": "ACUTAAS",
+    "stockid": "1003529",
+    "isin": "INE00FF01025"
+  },
+  {
+    "symbol": "ADDIND",
+    "stockid": "964285",
+    "isin": "INE757C01021"
+  },
+  {
+    "symbol": "ADOR",
+    "stockid": "339153",
+    "isin": "INE045A01017"
+  },
+  {
+    "symbol": "ADVAIT",
+    "stockid": "1003421",
+    "isin": "INE0ALI01010"
+  },
+  {
+    "symbol": "ADVANCE",
+    "stockid": "10039817",
+    "isin": "INE1B0W01010"
+  },
+  {
+    "symbol": "ADVANIHOTR",
+    "stockid": "465502",
+    "isin": "INE199C01026"
+  },
+  {
+    "symbol": "ADVENTHTL",
+    "stockid": "10039847",
+    "isin": "INE28GN01010"
+  },
+  {
+    "symbol": "ADVIKCA",
+    "stockid": "1000008",
+    "isin": "INE178T01024"
+  },
+  {
+    "symbol": "AEGISVOPAK",
+    "stockid": "10039596",
+    "isin": "INE0INX01018"
+  },
+  {
+    "symbol": "AEPL",
+    "stockid": "1003141",
+    "isin": "INE757T01025"
+  },
+  {
+    "symbol": "AEQUS",
+    "stockid": "10039878",
+    "isin": "INE947N01017"
+  },
+  {
+    "symbol": "AEROENTER",
+    "stockid": "151780",
+    "isin": "INE065D01027"
+  },
+  {
+    "symbol": "AERONEU",
+    "stockid": "1003779",
+    "isin": "INE035801013"
+  },
+  {
+    "symbol": "AEROPLANE",
+    "stockid": "10039986",
+    "isin": "INE05TO01019"
+  },
+  {
+    "symbol": "AFCONS",
+    "stockid": "10039449",
+    "isin": "INE101I01011"
+  },
+  {
+    "symbol": "AFFORDABLE",
+    "stockid": "1003002",
+    "isin": "INE692Z01013"
+  },
+  {
+    "symbol": "AFIL",
+    "stockid": "10039285",
+    "isin": "INE916Y01027"
+  },
+  {
+    "symbol": "AFSL",
+    "stockid": "1003761",
+    "isin": "INE00ZE01026"
+  },
+  {
+    "symbol": "AGARWALEYE",
+    "stockid": "10039533",
+    "isin": "INE943P01029"
+  },
+  {
+    "symbol": "AGIIL",
+    "stockid": "886877",
+    "isin": "INE976R01033"
+  },
+  {
+    "symbol": "AGL",
+    "stockid": "10040048",
+    "isin": "INE1YPB01014"
+  },
+  {
+    "symbol": "AHCL",
+    "stockid": "10039733",
+    "isin": "INE0Y8W01025"
+  },
+  {
+    "symbol": "AHLWEST",
+    "stockid": "835869",
+    "isin": "INE915K01010"
+  },
+  {
+    "symbol": "AIIL",
+    "stockid": "439169",
+    "isin": "INE206F01022"
+  },
+  {
+    "symbol": "AJAXENGG",
+    "stockid": "10039542",
+    "isin": "INE274Y01021"
+  },
+  {
+    "symbol": "AJMERA",
+    "stockid": "344647",
+    "isin": "INE298G01035"
+  },
+  {
+    "symbol": "AKASH",
+    "stockid": "1002723",
+    "isin": "INE737W01013"
+  },
+  {
+    "symbol": "AKCAPIT",
+    "stockid": "244135",
+    "isin": "INE701G01012"
+  },
+  {
+    "symbol": "AKI",
+    "stockid": "1003072",
+    "isin": "INE642Z01026"
+  },
+  {
+    "symbol": "AKSHARCHEM",
+    "stockid": "272730",
+    "isin": "INE542B01011"
+  },
+  {
+    "symbol": "ALGOQUANT",
+    "stockid": "612790",
+    "isin": "INE598D01035"
+  },
+  {
+    "symbol": "ALIVUS",
+    "stockid": "1003513",
+    "isin": "INE03Q201024"
+  },
+  {
+    "symbol": "ALLDIGI",
+    "stockid": "222651",
+    "isin": "INE835G01018"
+  },
+  {
+    "symbol": "ALLTIME",
+    "stockid": "10039705",
+    "isin": "INE0GV601021"
+  },
+  {
+    "symbol": "ALPINETEX",
+    "stockid": "10040065",
+    "isin": "INE1JCQ01037"
+  },
+  {
+    "symbol": "ALUFLUOR",
+    "stockid": "595395",
+    "isin": "INE058F01019"
+  },
+  {
+    "symbol": "AMAGI",
+    "stockid": "10039932",
+    "isin": "INE121R01077"
+  },
+  {
+    "symbol": "AMAL",
+    "stockid": "155762",
+    "isin": "INE841D01013"
+  },
+  {
+    "symbol": "AMANTA",
+    "stockid": "10039743",
+    "isin": "INE084K01015"
+  },
+  {
+    "symbol": "AMARJOTHI",
+    "stockid": "376672",
+    "isin": "INE484D01012"
+  },
+  {
+    "symbol": "AMBALALSA",
+    "stockid": "982753",
+    "isin": "INE432A01017"
+  },
+  {
+    "symbol": "AMBER",
+    "stockid": "1002908",
+    "isin": "INE371P01015"
+  },
+  {
+    "symbol": "AMBICAAGAR",
+    "stockid": "958219",
+    "isin": "INE792B01012"
+  },
+  {
+    "symbol": "AMNPLST",
+    "stockid": "557928",
+    "isin": "INE275D01022"
+  },
+  {
+    "symbol": "ANDHRAPAP",
+    "stockid": "129094",
+    "isin": "INE435A01051"
+  },
+  {
+    "symbol": "ANDHRSUGAR",
+    "stockid": "416296",
+    "isin": "INE715B01021"
+  },
+  {
+    "symbol": "ANDREWYU",
+    "stockid": "757345",
+    "isin": "INE449C01025"
+  },
+  {
+    "symbol": "ANKITMETAL",
+    "stockid": "827070",
+    "isin": "INE106I01010"
+  },
+  {
+    "symbol": "ANNAPURNA",
+    "stockid": "1003706",
+    "isin": "INE0MGM01017"
+  },
+  {
+    "symbol": "ANSALAPI",
+    "stockid": "308603",
+    "isin": "INE436A01026"
+  },
+  {
+    "symbol": "ANSALBU",
+    "stockid": "203869",
+    "isin": "INE030C01015"
+  },
+  {
+    "symbol": "ANTELOPUS",
+    "stockid": "401879",
+    "isin": "INE818A01017"
+  },
+  {
+    "symbol": "ANTHEM",
+    "stockid": "10039665",
+    "isin": "INE0CZ201020"
+  },
+  {
+    "symbol": "ANUHPHR",
+    "stockid": "905552",
+    "isin": "INE489G01022"
+  },
+  {
+    "symbol": "AQYLON",
+    "stockid": "469703",
+    "isin": "INE416A01051"
+  },
+  {
+    "symbol": "ARCL",
+    "stockid": "10039022",
+    "isin": "INE372M01010"
+  },
+  {
+    "symbol": "ARDEE",
+    "stockid": "10040090",
+    "isin": "INE0XNF01022"
+  },
+  {
+    "symbol": "ARFIN",
+    "stockid": "771606",
+    "isin": "INE784R01023"
+  },
+  {
+    "symbol": "ARHAM",
+    "stockid": "1003755",
+    "isin": "INE0L2Y01011"
+  },
+  {
+    "symbol": "ARIHANT",
+    "stockid": "719521",
+    "isin": "INE413D01011"
+  },
+  {
+    "symbol": "ARIS",
+    "stockid": "10039621",
+    "isin": "INE0H9P01028"
+  },
+  {
+    "symbol": "ARKADE",
+    "stockid": "10039405",
+    "isin": "INE0QRL01017"
+  },
+  {
+    "symbol": "ARSSBL",
+    "stockid": "10039775",
+    "isin": "INE549H01021"
+  },
+  {
+    "symbol": "ARYAMAN",
+    "stockid": "823202",
+    "isin": "INE032E01017"
+  },
+  {
+    "symbol": "ASHIKAG",
+    "stockid": "630303",
+    "isin": "INE094B01013"
+  },
+  {
+    "symbol": "ASHOKAMET",
+    "stockid": "1002918",
+    "isin": "INE760Y01011"
+  },
+  {
+    "symbol": "ASIANTNE",
+    "stockid": "822165",
+    "isin": "INE822B01017"
+  },
+  {
+    "symbol": "ASTAR",
+    "stockid": "134349",
+    "isin": "INE194D01017"
+  },
+  {
+    "symbol": "ASTRAL",
+    "stockid": "349351",
+    "isin": "INE006I01046"
+  },
+  {
+    "symbol": "ASTRON",
+    "stockid": "1002894",
+    "isin": "INE646X01014"
+  },
+  {
+    "symbol": "ATALREAL",
+    "stockid": "1003433",
+    "isin": "INE0ALR01029"
+  },
+  {
+    "symbol": "ATAM",
+    "stockid": "1003427",
+    "isin": "INE09KD01013"
+  },
+  {
+    "symbol": "ATHERENERG",
+    "stockid": "10039582",
+    "isin": "INE0LEZ01016"
+  },
+  {
+    "symbol": "ATLANTAA",
+    "stockid": "231194",
+    "isin": "INE285H01022"
+  },
+  {
+    "symbol": "ATLANTAELE",
+    "stockid": "10039772",
+    "isin": "INE0Z4F01028"
+  },
+  {
+    "symbol": "ATLASCYCLE",
+    "stockid": "566287",
+    "isin": "INE446A01025"
+  },
+  {
+    "symbol": "AURUS",
+    "stockid": "596697",
+    "isin": "INE142K01011"
+  },
+  {
+    "symbol": "AUSTENG",
+    "stockid": "192560",
+    "isin": "INE759F01012"
+  },
+  {
+    "symbol": "AVANCE",
+    "stockid": "173330",
+    "isin": "INE758A01072"
+  },
+  {
+    "symbol": "AVG",
+    "stockid": "1002955",
+    "isin": "INE680Z01018"
+  },
+  {
+    "symbol": "AVL",
+    "stockid": "1002695",
+    "isin": "INE679V01027"
+  },
+  {
+    "symbol": "AVONMORE",
+    "stockid": "825879",
+    "isin": "INE323B01024"
+  },
+  {
+    "symbol": "AXTEL",
+    "stockid": "170831",
+    "isin": "INE767C01012"
+  },
+  {
+    "symbol": "AYE",
+    "stockid": "10039952",
+    "isin": "INE501X01029"
+  },
+  {
+    "symbol": "AZADIND",
+    "stockid": "126646",
+    "isin": "INE566M01025"
+  },
+  {
+    "symbol": "BAGFILMS",
+    "stockid": "231964",
+    "isin": "INE116D01028"
+  },
+  {
+    "symbol": "BAHETI",
+    "stockid": "1003751",
+    "isin": "INE029Q01017"
+  },
+  {
+    "symbol": "BAJAJHFL",
+    "stockid": "10039389",
+    "isin": "INE377Y01014"
+  },
+  {
+    "symbol": "BAJAJINDEF",
+    "stockid": "10039548",
+    "isin": "INE0O9T01021"
+  },
+  {
+    "symbol": "BAJAJST",
+    "stockid": "662894",
+    "isin": "INE704G01024"
+  },
+  {
+    "symbol": "BALAJEE",
+    "stockid": "10039385",
+    "isin": "INE0S2G01011"
+  },
+  {
+    "symbol": "BANSALWIRE",
+    "stockid": "10039309",
+    "isin": "INE0B9K01033"
+  },
+  {
+    "symbol": "BATLIBOI",
+    "stockid": "187658",
+    "isin": "INE177C01022"
+  },
+  {
+    "symbol": "BBTCL",
+    "stockid": "1003073",
+    "isin": "INE01EE01011"
+  },
+  {
+    "symbol": "BCPL",
+    "stockid": "1003080",
+    "isin": "INE00SW01015"
+  },
+  {
+    "symbol": "BECTORFOOD",
+    "stockid": "1003451",
+    "isin": "INE495P01020"
+  },
+  {
+    "symbol": "BEEKAY",
+    "stockid": "162436",
+    "isin": "INE213D01015"
+  },
+  {
+    "symbol": "BELLACASA",
+    "stockid": "999983",
+    "isin": "INE344T01014"
+  },
+  {
+    "symbol": "BELRISE",
+    "stockid": "10039593",
+    "isin": "INE894V01022"
+  },
+  {
+    "symbol": "BENARAS",
+    "stockid": "243767",
+    "isin": "INE664D01019"
+  },
+  {
+    "symbol": "BENGALASM",
+    "stockid": "950755",
+    "isin": "INE083K01017"
+  },
+  {
+    "symbol": "BETA",
+    "stockid": "1002857",
+    "isin": "INE351Y01019"
+  },
+  {
+    "symbol": "BHARATCOAL",
+    "stockid": "10039928",
+    "isin": "INE05XR01022"
+  },
+  {
+    "symbol": "BHARATSE",
+    "stockid": "612746",
+    "isin": "INE415D01024"
+  },
+  {
+    "symbol": "BILVYAPAR",
+    "stockid": "793847",
+    "isin": "INE071A01013"
+  },
+  {
+    "symbol": "BIMETAL",
+    "stockid": "268906",
+    "isin": "INE469A01019"
+  },
+  {
+    "symbol": "BIOFILCHEM",
+    "stockid": "386748",
+    "isin": "INE829A01014"
+  },
+  {
+    "symbol": "BIRLANU",
+    "stockid": "470167",
+    "isin": "INE557A01011"
+  },
+  {
+    "symbol": "BIRLAPREC",
+    "stockid": "372111",
+    "isin": "INE372E01025"
+  },
+  {
+    "symbol": "BLACKBUCK",
+    "stockid": "10039456",
+    "isin": "INE0UIZ01018"
+  },
+  {
+    "symbol": "BLACKROSE",
+    "stockid": "157702",
+    "isin": "INE761G01016"
+  },
+  {
+    "symbol": "BLAL",
+    "stockid": "1003833",
+    "isin": "INE0N7W01012"
+  },
+  {
+    "symbol": "BLEL",
+    "stockid": "10040101",
+    "isin": "INE1EEM01017"
+  },
+  {
+    "symbol": "BLIL",
+    "stockid": "712234",
+    "isin": "INE525F01025"
+  },
+  {
+    "symbol": "BLSE",
+    "stockid": "10039149",
+    "isin": "INE0NLT01028"
+  },
+  {
+    "symbol": "BLUECHIP",
+    "stockid": "677656",
+    "isin": "INE657B01025"
+  },
+  {
+    "symbol": "BLUECLOUDS",
+    "stockid": "1000085",
+    "isin": "INE373T01047"
+  },
+  {
+    "symbol": "BLUECOAST",
+    "stockid": "467149",
+    "isin": "INE472B01011"
+  },
+  {
+    "symbol": "BLUESTONE",
+    "stockid": "10039713",
+    "isin": "INE304W01038"
+  },
+  {
+    "symbol": "BLUSPRING",
+    "stockid": "10039608",
+    "isin": "INE0U4101014"
+  },
+  {
+    "symbol": "BMWVENTLTD",
+    "stockid": "10039784",
+    "isin": "INE965W01036"
+  },
+  {
+    "symbol": "BNAGROCHEM",
+    "stockid": "703739",
+    "isin": "INE00HZ01029"
+  },
+  {
+    "symbol": "BNALTD",
+    "stockid": "281691",
+    "isin": "INE489D01011"
+  },
+  {
+    "symbol": "BOMDYEING",
+    "stockid": "964509",
+    "isin": "INE032A01023"
+  },
+  {
+    "symbol": "BONLON",
+    "stockid": "1003402",
+    "isin": "INE0B9A01018"
+  },
+  {
+    "symbol": "BORANA",
+    "stockid": "10039592",
+    "isin": "INE16SF01016"
+  },
+  {
+    "symbol": "BOROSCI",
+    "stockid": "10039271",
+    "isin": "INE02L001032"
+  },
+  {
+    "symbol": "BOSCH-HCIL",
+    "stockid": "447687",
+    "isin": "INE782A01015"
+  },
+  {
+    "symbol": "BPLPHARMA",
+    "stockid": "1002949",
+    "isin": "INE365Y01019"
+  },
+  {
+    "symbol": "BRAHMINFRA",
+    "stockid": "164144",
+    "isin": "INE320I01017"
+  },
+  {
+    "symbol": "BRAHMVIRAT",
+    "stockid": "819603",
+    "isin": "INE467D01017"
+  },
+  {
+    "symbol": "BRIGHOTEL",
+    "stockid": "10039675",
+    "isin": "INE03NU01014"
+  },
+  {
+    "symbol": "BRIGHTBR",
+    "stockid": "667234",
+    "isin": "INE630D01010"
+  },
+  {
+    "symbol": "BSE",
+    "stockid": "1002707",
+    "isin": "INE118H01025"
+  },
+  {
+    "symbol": "BTTL",
+    "stockid": "314731",
+    "isin": "INE274K01012"
+  },
+  {
+    "symbol": "BUILDPRO",
+    "stockid": "10039922",
+    "isin": "INE24OJ01029"
+  },
+  {
+    "symbol": "BYKE",
+    "stockid": "214631",
+    "isin": "INE319B01014"
+  },
+  {
+    "symbol": "CANHLIFE",
+    "stockid": "10039833",
+    "isin": "INE01TY01017"
+  },
+  {
+    "symbol": "CAPILLARY",
+    "stockid": "10039858",
+    "isin": "INE0ILV01024"
+  },
+  {
+    "symbol": "CARRARO",
+    "stockid": "10039477",
+    "isin": "INE0V7W01012"
+  },
+  {
+    "symbol": "CCAVENUE",
+    "stockid": "1002585",
+    "isin": "INE483S01038"
+  },
+  {
+    "symbol": "CCCL",
+    "stockid": "522862",
+    "isin": "INE429I01024"
+  },
+  {
+    "symbol": "CCHHL",
+    "stockid": "635553",
+    "isin": "INE652F01027"
+  },
+  {
+    "symbol": "CEINSYS",
+    "stockid": "536412",
+    "isin": "INE016Q01014"
+  },
+  {
+    "symbol": "CEMPRO",
+    "stockid": "914093",
+    "isin": "INE686A01026"
+  },
+  {
+    "symbol": "CEWATER",
+    "stockid": "10039494",
+    "isin": "INE037Z01029"
+  },
+  {
+    "symbol": "CFEL",
+    "stockid": "1002637",
+    "isin": "INE700F01024"
+  },
+  {
+    "symbol": "CGVAK",
+    "stockid": "287372",
+    "isin": "INE084D01010"
+  },
+  {
+    "symbol": "CHEMBOND",
+    "stockid": "884191",
+    "isin": "INE995D01025"
+  },
+  {
+    "symbol": "CHEMBONDCH",
+    "stockid": "10039667",
+    "isin": "INE0TGX01019"
+  },
+  {
+    "symbol": "CHEMCRUX",
+    "stockid": "1002734",
+    "isin": "INE298W01016"
+  },
+  {
+    "symbol": "CIFL",
+    "stockid": "710669",
+    "isin": "INE345H01024"
+  },
+  {
+    "symbol": "CLEANMAX",
+    "stockid": "10039963",
+    "isin": "INE647U01026"
+  },
+  {
+    "symbol": "CMLL",
+    "stockid": "10040069",
+    "isin": "INE11XY01018"
+  },
+  {
+    "symbol": "CMPDI",
+    "stockid": "10039982",
+    "isin": "INE05HV01027"
+  },
+  {
+    "symbol": "CMRGREEN",
+    "stockid": "10040022",
+    "isin": "INE00WV01027"
+  },
+  {
+    "symbol": "CNL",
+    "stockid": "1002746",
+    "isin": "INE985W01018"
+  },
+  {
+    "symbol": "COCKERILL",
+    "stockid": "226583",
+    "isin": "INE515A01019"
+  },
+  {
+    "symbol": "COFORGE",
+    "stockid": "194167",
+    "isin": "INE591G01025"
+  },
+  {
+    "symbol": "COHANCE",
+    "stockid": "1003386",
+    "isin": "INE03QK01018"
+  },
+  {
+    "symbol": "COMFINTE",
+    "stockid": "510979",
+    "isin": "INE819A01049"
+  },
+  {
+    "symbol": "COMPEAU",
+    "stockid": "589798",
+    "isin": "INE823B01015"
+  },
+  {
+    "symbol": "COMSYN",
+    "stockid": "1002621",
+    "isin": "INE073V01015"
+  },
+  {
+    "symbol": "CONSOFINVT",
+    "stockid": "461234",
+    "isin": "INE025A01027"
+  },
+  {
+    "symbol": "CORALFINAC",
+    "stockid": "774131",
+    "isin": "INE558D01021"
+  },
+  {
+    "symbol": "CORDELIA",
+    "stockid": "10040043",
+    "isin": "INE0LZF01039"
+  },
+  {
+    "symbol": "CORONA",
+    "stockid": "10039887",
+    "isin": "INE02ZQ01018"
+  },
+  {
+    "symbol": "COUNCODOS",
+    "stockid": "755383",
+    "isin": "INE695B01025"
+  },
+  {
+    "symbol": "CPCAP",
+    "stockid": "740822",
+    "isin": "INE521J01018"
+  },
+  {
+    "symbol": "CPEDU",
+    "stockid": "10039738",
+    "isin": "INE0P6P01016"
+  },
+  {
+    "symbol": "CPL",
+    "stockid": "301332",
+    "isin": "INE536P01021"
+  },
+  {
+    "symbol": "CPPLUS",
+    "stockid": "10039683",
+    "isin": "INE819V01029"
+  },
+  {
+    "symbol": "CRAMC",
+    "stockid": "10039830",
+    "isin": "INE218I01013"
+  },
+  {
+    "symbol": "CRAVATEX",
+    "stockid": "484198",
+    "isin": "INE145E01017"
+  },
+  {
+    "symbol": "CRIZAC",
+    "stockid": "10039651",
+    "isin": "INE0S4R01014"
+  },
+  {
+    "symbol": "CRSL",
+    "stockid": "421449",
+    "isin": "INE716D01033"
+  },
+  {
+    "symbol": "CSM",
+    "stockid": "10040047",
+    "isin": "INE0ZK601013"
+  },
+  {
+    "symbol": "CURAA",
+    "stockid": "221388",
+    "isin": "INE117B01020"
+  },
+  {
+    "symbol": "DAICHI",
+    "stockid": "415534",
+    "isin": "INE928C01010"
+  },
+  {
+    "symbol": "DAMCAPITAL",
+    "stockid": "10039490",
+    "isin": "INE284H01025"
+  },
+  {
+    "symbol": "DAVANGERE",
+    "stockid": "1003472",
+    "isin": "INE179G01029"
+  },
+  {
+    "symbol": "DBEIL",
+    "stockid": "10039441",
+    "isin": "INE0OPA01027"
+  },
+  {
+    "symbol": "DCM",
+    "stockid": "442795",
+    "isin": "INE498A01018"
+  },
+  {
+    "symbol": "DCMSIL",
+    "stockid": "10039954",
+    "isin": "INE0OU201013"
+  },
+  {
+    "symbol": "DDEVPLSTIK",
+    "stockid": "1003676",
+    "isin": "INE0HR601026"
+  },
+  {
+    "symbol": "DECNGOLD",
+    "stockid": "693820",
+    "isin": "INE945F01025"
+  },
+  {
+    "symbol": "DEEP",
+    "stockid": "1003038",
+    "isin": "INE00IY01012"
+  },
+  {
+    "symbol": "DEEPAKFERT",
+    "stockid": "871937",
+    "isin": "INE501A01019"
+  },
+  {
+    "symbol": "DENTA",
+    "stockid": "10039527",
+    "isin": "INE0R4L01018"
+  },
+  {
+    "symbol": "DEVX",
+    "stockid": "10039757",
+    "isin": "INE0VOV01021"
+  },
+  {
+    "symbol": "DHABRIYA",
+    "stockid": "358713",
+    "isin": "INE260R01016"
+  },
+  {
+    "symbol": "DHARAN",
+    "stockid": "1002940",
+    "isin": "INE278R01034"
+  },
+  {
+    "symbol": "DHATRE",
+    "stockid": "1002654",
+    "isin": "INE715T01031"
+  },
+  {
+    "symbol": "DHOOTTRANS",
+    "stockid": "10040096",
+    "isin": "INE01NH01023"
+  },
+  {
+    "symbol": "DIACABS",
+    "stockid": "483370",
+    "isin": "INE989C01038"
+  },
+  {
+    "symbol": "DIFFNKG",
+    "stockid": "10039424",
+    "isin": "INE184O01015"
+  },
+  {
+    "symbol": "DIGIDRIVE",
+    "stockid": "10039124",
+    "isin": "INE0PSC01024"
+  },
+  {
+    "symbol": "DIGITIDE",
+    "stockid": "10039607",
+    "isin": "INE0U4701011"
+  },
+  {
+    "symbol": "DISAQ",
+    "stockid": "942369",
+    "isin": "INE131C01011"
+  },
+  {
+    "symbol": "DJML",
+    "stockid": "1003396",
+    "isin": "INE0B1K01014"
+  },
+  {
+    "symbol": "DLINKINDIA",
+    "stockid": "515458",
+    "isin": "INE250K01012"
+  },
+  {
+    "symbol": "DOLLEX",
+    "stockid": "1003764",
+    "isin": "INE0JHH01011"
+  },
+  {
+    "symbol": "DOLPHIN",
+    "stockid": "577584",
+    "isin": "INE920A01037"
+  },
+  {
+    "symbol": "DPABHUSHAN",
+    "stockid": "1002867",
+    "isin": "INE266Y01019"
+  },
+  {
+    "symbol": "DPSCLTD",
+    "stockid": "212311",
+    "isin": "INE360C01024"
+  },
+  {
+    "symbol": "DSFCL",
+    "stockid": "10039955",
+    "isin": "INE0OFM01015"
+  },
+  {
+    "symbol": "DSKULKARNI",
+    "stockid": "697937",
+    "isin": "INE891A01022"
+  },
+  {
+    "symbol": "DSSL",
+    "stockid": "725500",
+    "isin": "INE417B01040"
+  },
+  {
+    "symbol": "DTIL",
+    "stockid": "405108",
+    "isin": "INE341R01014"
+  },
+  {
+    "symbol": "EASTWEST",
+    "stockid": "1002636",
+    "isin": "INE595R01023"
+  },
+  {
+    "symbol": "EBGNG",
+    "stockid": "10039672",
+    "isin": "INE18JU01028"
+  },
+  {
+    "symbol": "EBIX",
+    "stockid": "361991",
+    "isin": "INE432F01032"
+  },
+  {
+    "symbol": "ECORECO",
+    "stockid": "896075",
+    "isin": "INE316A01038"
+  },
+  {
+    "symbol": "ECOSMOBLTY",
+    "stockid": "10039372",
+    "isin": "INE06HJ01020"
+  },
+  {
+    "symbol": "EFCIL",
+    "stockid": "650728",
+    "isin": "INE886D01026"
+  },
+  {
+    "symbol": "EIEL",
+    "stockid": "10039459",
+    "isin": "INE0LLY01014"
+  },
+  {
+    "symbol": "EKI",
+    "stockid": "1003486",
+    "isin": "INE0CPR01018"
+  },
+  {
+    "symbol": "ELANTAS",
+    "stockid": "707242",
+    "isin": "INE280B01018"
+  },
+  {
+    "symbol": "ELCIDIN",
+    "stockid": "166211",
+    "isin": "INE927X01018"
+  },
+  {
+    "symbol": "ELITECON",
+    "stockid": "1000331",
+    "isin": "INE669R01026"
+  },
+  {
+    "symbol": "ELLEN",
+    "stockid": "636184",
+    "isin": "INE236E01022"
+  },
+  {
+    "symbol": "EMMVEE",
+    "stockid": "10039852",
+    "isin": "INE1C6T01020"
+  },
+  {
+    "symbol": "EMPIND",
+    "stockid": "530806",
+    "isin": "INE515H01014"
+  },
+  {
+    "symbol": "EMPOWER",
+    "stockid": "947864",
+    "isin": "INE507F01023"
+  },
+  {
+    "symbol": "ENKEIWHEL",
+    "stockid": "979334",
+    "isin": "INE130L01014"
+  },
+  {
+    "symbol": "ENRIN",
+    "stockid": "10039613",
+    "isin": "INE1NPP01017"
+  },
+  {
+    "symbol": "EPACKPEB",
+    "stockid": "10039785",
+    "isin": "INE0MLS01022"
+  },
+  {
+    "symbol": "ESFL",
+    "stockid": "1003877",
+    "isin": "INE0ITO01014"
+  },
+  {
+    "symbol": "ETERNAL",
+    "stockid": "1003511",
+    "isin": "INE758T01015"
+  },
+  {
+    "symbol": "EUROBOND",
+    "stockid": "1003586",
+    "isin": "INE505V01016"
+  },
+  {
+    "symbol": "EUROPRATIK",
+    "stockid": "10039764",
+    "isin": "INE198501012"
+  },
+  {
+    "symbol": "EUROTEXIND",
+    "stockid": "873154",
+    "isin": "INE022C01012"
+  },
+  {
+    "symbol": "EVONILE",
+    "stockid": "333626",
+    "isin": "INE234A01025"
+  },
+  {
+    "symbol": "EXCELSOFT",
+    "stockid": "10039859",
+    "isin": "INE606N01019"
+  },
+  {
+    "symbol": "FABTECH",
+    "stockid": "10039807",
+    "isin": "INE0HF201011"
+  },
+  {
+    "symbol": "FEDDERSHOL",
+    "stockid": "532434",
+    "isin": "INE417D01020"
+  },
+  {
+    "symbol": "FERMENTA",
+    "stockid": "261671",
+    "isin": "INE225B01021"
+  },
+  {
+    "symbol": "FINEORG",
+    "stockid": "1003013",
+    "isin": "INE686Y01026"
+  },
+  {
+    "symbol": "FINKURVE",
+    "stockid": "409617",
+    "isin": "INE734I01027"
+  },
+  {
+    "symbol": "FISCHER",
+    "stockid": "608735",
+    "isin": "INE771F01041"
+  },
+  {
+    "symbol": "FLUOROCHEM",
+    "stockid": "1003324",
+    "isin": "INE09N301011"
+  },
+  {
+    "symbol": "FOODSIN",
+    "stockid": "644548",
+    "isin": "INE976E01023"
+  },
+  {
+    "symbol": "FRACTAL",
+    "stockid": "10039951",
+    "isin": "INE212S01015"
+  },
+  {
+    "symbol": "FREDUN",
+    "stockid": "1002605",
+    "isin": "INE194R01017"
+  },
+  {
+    "symbol": "FRONTSP",
+    "stockid": "914318",
+    "isin": "INE572D01014"
+  },
+  {
+    "symbol": "FUSION",
+    "stockid": "1003739",
+    "isin": "INE139R01012"
+  },
+  {
+    "symbol": "GALAPREC",
+    "stockid": "10039379",
+    "isin": "INE0RE001014"
+  },
+  {
+    "symbol": "GANDHAR",
+    "stockid": "10039081",
+    "isin": "INE717W01049"
+  },
+  {
+    "symbol": "GANESHCP",
+    "stockid": "10039773",
+    "isin": "INE652V01016"
+  },
+  {
+    "symbol": "GANESHHOU",
+    "stockid": "337147",
+    "isin": "INE460C01014"
+  },
+  {
+    "symbol": "GARUDA",
+    "stockid": "10039434",
+    "isin": "INE0JVO01026"
+  },
+  {
+    "symbol": "GATECH",
+    "stockid": "442477",
+    "isin": "INE224E01028"
+  },
+  {
+    "symbol": "GATECHDVR",
+    "stockid": "1002856",
+    "isin": "INE224E01036"
+  },
+  {
+    "symbol": "GAUDIUMIVF",
+    "stockid": "10039960",
+    "isin": "INE0P8B01020"
+  },
+  {
+    "symbol": "GCSL",
+    "stockid": "1003515",
+    "isin": "INE199P01028"
+  },
+  {
+    "symbol": "GEMAROMA",
+    "stockid": "10039720",
+    "isin": "INE06XZ01023"
+  },
+  {
+    "symbol": "GENUSPAPER",
+    "stockid": "492698",
+    "isin": "INE949P01018"
+  },
+  {
+    "symbol": "GICL",
+    "stockid": "1002665",
+    "isin": "INE947T01022"
+  },
+  {
+    "symbol": "GILLANDERS",
+    "stockid": "952279",
+    "isin": "INE047B01011"
+  },
+  {
+    "symbol": "GKB",
+    "stockid": "360373",
+    "isin": "INE265D01015"
+  },
+  {
+    "symbol": "GKENERGY",
+    "stockid": "10039771",
+    "isin": "INE1AG301022"
+  },
+  {
+    "symbol": "GKSL",
+    "stockid": "10039912",
+    "isin": "INE0V0W01025"
+  },
+  {
+    "symbol": "GLOBALE",
+    "stockid": "10039361",
+    "isin": "INE0URU01010"
+  },
+  {
+    "symbol": "GLOBECIVIL",
+    "stockid": "10039628",
+    "isin": "INE0V3U01015"
+  },
+  {
+    "symbol": "GLOSTERLTD",
+    "stockid": "509759",
+    "isin": "INE350Z01018"
+  },
+  {
+    "symbol": "GLOTTIS",
+    "stockid": "10039808",
+    "isin": "INE0TQE01026"
+  },
+  {
+    "symbol": "GMBREW",
+    "stockid": "576299",
+    "isin": "INE075D01018"
+  },
+  {
+    "symbol": "GMRAIRPORT",
+    "stockid": "125372",
+    "isin": "INE776C01039"
+  },
+  {
+    "symbol": "GNFC",
+    "stockid": "907439",
+    "isin": "INE113A01013"
+  },
+  {
+    "symbol": "GNRL",
+    "stockid": "313038",
+    "isin": "INE207H01026"
+  },
+  {
+    "symbol": "GOCOLORS",
+    "stockid": "1003571",
+    "isin": "INE0BJS01011"
+  },
+  {
+    "symbol": "GODAVARIB",
+    "stockid": "10039447",
+    "isin": "INE497S01012"
+  },
+  {
+    "symbol": "GOODLUCK",
+    "stockid": "328095",
+    "isin": "INE127I01024"
+  },
+  {
+    "symbol": "GOODYEAR",
+    "stockid": "881291",
+    "isin": "INE533A01012"
+  },
+  {
+    "symbol": "GRADIENTE",
+    "stockid": "432388",
+    "isin": "INE361K01017"
+  },
+  {
+    "symbol": "GRANDOAK",
+    "stockid": "305083",
+    "isin": "INE926B01016"
+  },
+  {
+    "symbol": "GRAUWEIL",
+    "stockid": "336037",
+    "isin": "INE266D01021"
+  },
+  {
+    "symbol": "GRAVISSHO",
+    "stockid": "577149",
+    "isin": "INE214F01026"
+  },
+  {
+    "symbol": "GREENPANEL",
+    "stockid": "1003320",
+    "isin": "INE08ZM01014"
+  },
+  {
+    "symbol": "GROBTEA",
+    "stockid": "1000235",
+    "isin": "INE646C01018"
+  },
+  {
+    "symbol": "GROWW",
+    "stockid": "10039844",
+    "isin": "INE0HOQ01053"
+  },
+  {
+    "symbol": "GRWRHITECH",
+    "stockid": "131043",
+    "isin": "INE291A01017"
+  },
+  {
+    "symbol": "GSPCROP",
+    "stockid": "10039979",
+    "isin": "INE713R01022"
+  },
+  {
+    "symbol": "GTECJAINX",
+    "stockid": "1002787",
+    "isin": "INE586X01012"
+  },
+  {
+    "symbol": "GUJTHEM",
+    "stockid": "925632",
+    "isin": "INE942C01045"
+  },
+  {
+    "symbol": "GVPIL",
+    "stockid": "598119",
+    "isin": "INE878A01011"
+  },
+  {
+    "symbol": "GVPTECH",
+    "stockid": "1000208",
+    "isin": "INE382T01030"
+  },
+  {
+    "symbol": "GVT&D",
+    "stockid": "628721",
+    "isin": "INE200A01026"
+  },
+  {
+    "symbol": "GYFTR",
+    "stockid": "391858",
+    "isin": "INE724A01017"
+  },
+  {
+    "symbol": "HALDER",
+    "stockid": "1002617",
+    "isin": "INE115S01010"
+  },
+  {
+    "symbol": "HALDYNGL",
+    "stockid": "365596",
+    "isin": "INE506D01020"
+  },
+  {
+    "symbol": "HALEOSLABS",
+    "stockid": "1002809",
+    "isin": "INE320X01016"
+  },
+  {
+    "symbol": "HAMPTON",
+    "stockid": "853942",
+    "isin": "INE299D01022"
+  },
+  {
+    "symbol": "HAWKINCOOK",
+    "stockid": "990705",
+    "isin": "INE979B01015"
+  },
+  {
+    "symbol": "HAZOOR",
+    "stockid": "166406",
+    "isin": "INE550F01049"
+  },
+  {
+    "symbol": "HBESD",
+    "stockid": "689841",
+    "isin": "INE640B01021"
+  },
+  {
+    "symbol": "HBLENGINE",
+    "stockid": "670449",
+    "isin": "INE292B01021"
+  },
+  {
+    "symbol": "HBPOR",
+    "stockid": "860494",
+    "isin": "INE638B01025"
+  },
+  {
+    "symbol": "HDBFS",
+    "stockid": "10039633",
+    "isin": "INE756I01012"
+  },
+  {
+    "symbol": "HDIL",
+    "stockid": "942265",
+    "isin": "INE191I01012"
+  },
+  {
+    "symbol": "HEALTHX",
+    "stockid": "710320",
+    "isin": "INE019J01013"
+  },
+  {
+    "symbol": "HEXAGON",
+    "stockid": "10040025",
+    "isin": "INE0JUI01012"
+  },
+  {
+    "symbol": "HEXT",
+    "stockid": "316432",
+    "isin": "INE093A01041"
+  },
+  {
+    "symbol": "HGINFRA",
+    "stockid": "1002932",
+    "isin": "INE926X01010"
+  },
+  {
+    "symbol": "HGM",
+    "stockid": "125602",
+    "isin": "INE596H01014"
+  },
+  {
+    "symbol": "HILINFRA",
+    "stockid": "10039703",
+    "isin": "INE00RL01028"
+  },
+  {
+    "symbol": "HINDADH",
+    "stockid": "698252",
+    "isin": "INE074C01013"
+  },
+  {
+    "symbol": "HINDALUMI",
+    "stockid": "697508",
+    "isin": "INE227B01019"
+  },
+  {
+    "symbol": "HONDAPOWER",
+    "stockid": "895502",
+    "isin": "INE634A01018"
+  },
+  {
+    "symbol": "HRYNSHP",
+    "stockid": "666781",
+    "isin": "INE400G01011"
+  },
+  {
+    "symbol": "HYUNDAI",
+    "stockid": "10039437",
+    "isin": "INE0V6F01027"
+  },
+  {
+    "symbol": "IBULLSLTD",
+    "stockid": "648627",
+    "isin": "INE126M01010"
+  },
+  {
+    "symbol": "ICICIAMC",
+    "stockid": "10039900",
+    "isin": "INE346A01027"
+  },
+  {
+    "symbol": "IGCL",
+    "stockid": "10039638",
+    "isin": "INE05J901018"
+  },
+  {
+    "symbol": "IGIL",
+    "stockid": "10039485",
+    "isin": "INE0Q9301021"
+  },
+  {
+    "symbol": "IIFLCAPS",
+    "stockid": "1003278",
+    "isin": "INE489L01022"
+  },
+  {
+    "symbol": "IKS",
+    "stockid": "10039484",
+    "isin": "INE115Q01022"
+  },
+  {
+    "symbol": "IL&FSENGG",
+    "stockid": "584366",
+    "isin": "INE369I01014"
+  },
+  {
+    "symbol": "IL&FSTRANS",
+    "stockid": "264412",
+    "isin": "INE975G01012"
+  },
+  {
+    "symbol": "INA",
+    "stockid": "1003713",
+    "isin": "INE0LGX01024"
+  },
+  {
+    "symbol": "INDIQUBE",
+    "stockid": "10039673",
+    "isin": "INE06ST01018"
+  },
+  {
+    "symbol": "INDOBORAX",
+    "stockid": "159038",
+    "isin": "INE803D01021"
+  },
+  {
+    "symbol": "INDOFARM",
+    "stockid": "10039502",
+    "isin": "INE622H01018"
+  },
+  {
+    "symbol": "INDOKEM",
+    "stockid": "832192",
+    "isin": "INE716F01012"
+  },
+  {
+    "symbol": "INDOMIM",
+    "stockid": "10040073",
+    "isin": "INE084101034"
+  },
+  {
+    "symbol": "INDOUS",
+    "stockid": "1002989",
+    "isin": "INE250Z01010"
+  },
+  {
+    "symbol": "INDPRUD",
+    "stockid": "724375",
+    "isin": "INE620D01011"
+  },
+  {
+    "symbol": "INNOVACAP",
+    "stockid": "10039112",
+    "isin": "INE0DUT01020"
+  },
+  {
+    "symbol": "INNOVANA",
+    "stockid": "1002893",
+    "isin": "INE403Y01018"
+  },
+  {
+    "symbol": "INNOVISION",
+    "stockid": "10039978",
+    "isin": "INE0ADB01012"
+  },
+  {
+    "symbol": "INVENTURE",
+    "stockid": "411425",
+    "isin": "INE878H01024"
+  },
+  {
+    "symbol": "INVPRECQ",
+    "stockid": "728681",
+    "isin": "INE155E01016"
+  },
+  {
+    "symbol": "IPRINGLTD",
+    "stockid": "380068",
+    "isin": "INE558A01019"
+  },
+  {
+    "symbol": "IRMENERGY",
+    "stockid": "10039051",
+    "isin": "INE07U701015"
+  },
+  {
+    "symbol": "ISHANCH",
+    "stockid": "205643",
+    "isin": "INE561M01018"
+  },
+  {
+    "symbol": "ISTLTD",
+    "stockid": "609174",
+    "isin": "INE684B01029"
+  },
+  {
+    "symbol": "ITCHOTELS",
+    "stockid": "10039526",
+    "isin": "INE379A01028"
+  },
+  {
+    "symbol": "ITL",
+    "stockid": "118816",
+    "isin": "INE478D01014"
+  },
+  {
+    "symbol": "IVALUE",
+    "stockid": "10039767",
+    "isin": "INE056801025"
+  },
+  {
+    "symbol": "IVC",
+    "stockid": "345863",
+    "isin": "INE050B01023"
+  },
+  {
+    "symbol": "IWP",
+    "stockid": "206191",
+    "isin": "INE586E01020"
+  },
+  {
+    "symbol": "IXIGO",
+    "stockid": "10039280",
+    "isin": "INE0HV901016"
+  },
+  {
+    "symbol": "JAINREC",
+    "stockid": "10039790",
+    "isin": "INE0YD401026"
+  },
+  {
+    "symbol": "JARO",
+    "stockid": "10039777",
+    "isin": "INE00YJ01010"
+  },
+  {
+    "symbol": "JAYKAY",
+    "stockid": "993137",
+    "isin": "INE903A01025"
+  },
+  {
+    "symbol": "JAYSREETEA",
+    "stockid": "662822",
+    "isin": "INE364A01020"
+  },
+  {
+    "symbol": "JENBURPH",
+    "stockid": "134395",
+    "isin": "INE354A01013"
+  },
+  {
+    "symbol": "JGCHEM",
+    "stockid": "10039192",
+    "isin": "INE0MB501011"
+  },
+  {
+    "symbol": "JITFINFRA",
+    "stockid": "1002718",
+    "isin": "INE863T01013"
+  },
+  {
+    "symbol": "JKIPL",
+    "stockid": "10039795",
+    "isin": "INE1FF001016"
+  },
+  {
+    "symbol": "JLHL",
+    "stockid": "10038999",
+    "isin": "INE682M01020"
+  },
+  {
+    "symbol": "JNPR",
+    "stockid": "10040083",
+    "isin": "INE05C901015"
+  },
+  {
+    "symbol": "JSLL",
+    "stockid": "1003636",
+    "isin": "INE0J5801029"
+  },
+  {
+    "symbol": "JSWCEMENT",
+    "stockid": "10039704",
+    "isin": "INE718I01012"
+  },
+  {
+    "symbol": "JSWDULUX",
+    "stockid": "392418",
+    "isin": "INE133A01029"
+  },
+  {
+    "symbol": "JUBLCPL",
+    "stockid": "10039541",
+    "isin": "INE03CC01015"
+  },
+  {
+    "symbol": "JYOTIRES",
+    "stockid": "593956",
+    "isin": "INE577D01013"
+  },
+  {
+    "symbol": "KAKATCEM",
+    "stockid": "946643",
+    "isin": "INE437B01014"
+  },
+  {
+    "symbol": "KALAMANDIR",
+    "stockid": "10039013",
+    "isin": "INE438K01021"
+  },
+  {
+    "symbol": "KALPATARU",
+    "stockid": "10039627",
+    "isin": "INE227J01012"
+  },
+  {
+    "symbol": "KAMAHOLD",
+    "stockid": "848865",
+    "isin": "INE411F01010"
+  },
+  {
+    "symbol": "KAMANWALA",
+    "stockid": "972565",
+    "isin": "INE344D01018"
+  },
+  {
+    "symbol": "KAMATHOTEL",
+    "stockid": "222030",
+    "isin": "INE967C01018"
+  },
+  {
+    "symbol": "KANCHI",
+    "stockid": "674913",
+    "isin": "INE081G01019"
+  },
+  {
+    "symbol": "KANCOTEA",
+    "stockid": "278663",
+    "isin": "INE398L01017"
+  },
+  {
+    "symbol": "KAUSHALYA",
+    "stockid": "414860",
+    "isin": "INE234I01028"
+  },
+  {
+    "symbol": "KAVDEFENCE",
+    "stockid": "494911",
+    "isin": "INE641C01019"
+  },
+  {
+    "symbol": "KDGREEN",
+    "stockid": "805756",
+    "isin": "INE348N01042"
+  },
+  {
+    "symbol": "KENNAMET",
+    "stockid": "732050",
+    "isin": "INE717A01029"
+  },
+  {
+    "symbol": "KIRANVYPAR",
+    "stockid": "496914",
+    "isin": "INE555P01013"
+  },
+  {
+    "symbol": "KIRLFER",
+    "stockid": "331572",
+    "isin": "INE884B01025"
+  },
+  {
+    "symbol": "KISSHT",
+    "stockid": "10040002",
+    "isin": "INE12F801023"
+  },
+  {
+    "symbol": "KJMCFIN",
+    "stockid": "462259",
+    "isin": "INE533C01018"
+  },
+  {
+    "symbol": "KLBRENG-B",
+    "stockid": "164360",
+    "isin": "INE338F01015"
+  },
+  {
+    "symbol": "KMCSHIL",
+    "stockid": "301845",
+    "isin": "INE879K01018"
+  },
+  {
+    "symbol": "KMEW",
+    "stockid": "1003474",
+    "isin": "INE0CJD01037"
+  },
+  {
+    "symbol": "KMSUGAR",
+    "stockid": "727837",
+    "isin": "INE157H01023"
+  },
+  {
+    "symbol": "KNACK",
+    "stockid": "10040058",
+    "isin": "INE17QZ01016"
+  },
+  {
+    "symbol": "KNAGRI",
+    "stockid": "1003620",
+    "isin": "INE0KNW01016"
+  },
+  {
+    "symbol": "KOTIC",
+    "stockid": "195699",
+    "isin": "INE972A01020"
+  },
+  {
+    "symbol": "KOTYARK",
+    "stockid": "1003557",
+    "isin": "INE0J0B01017"
+  },
+  {
+    "symbol": "KOVAI",
+    "stockid": "622550",
+    "isin": "INE177F01017"
+  },
+  {
+    "symbol": "KPEL",
+    "stockid": "1000355",
+    "isin": "INE127T01021"
+  },
+  {
+    "symbol": "KPL",
+    "stockid": "1002639",
+    "isin": "INE552U01010"
+  },
+  {
+    "symbol": "KRISHIVAL",
+    "stockid": "1003626",
+    "isin": "INE0GGO01015"
+  },
+  {
+    "symbol": "KRISHNADEF",
+    "stockid": "1003629",
+    "isin": "INE0J5601015"
+  },
+  {
+    "symbol": "KRN",
+    "stockid": "10039421",
+    "isin": "INE0Q3J01015"
+  },
+  {
+    "symbol": "KROSS",
+    "stockid": "10039391",
+    "isin": "INE0O6601022"
+  },
+  {
+    "symbol": "KSE",
+    "stockid": "403800",
+    "isin": "INE953E01022"
+  },
+  {
+    "symbol": "KSHINTL",
+    "stockid": "10039906",
+    "isin": "INE987S01020"
+  },
+  {
+    "symbol": "KSR",
+    "stockid": "10039861",
+    "isin": "INE1SPP01016"
+  },
+  {
+    "symbol": "KUSUMGAR",
+    "stockid": "10040060",
+    "isin": "INE0ISX01025"
+  },
+  {
+    "symbol": "KWIL",
+    "stockid": "10039953",
+    "isin": "INE2KCE01013"
+  },
+  {
+    "symbol": "LADDERUP",
+    "stockid": "996493",
+    "isin": "INE519D01015"
+  },
+  {
+    "symbol": "LAHOTIOV",
+    "stockid": "785747",
+    "isin": "INE515C01023"
+  },
+  {
+    "symbol": "LAKSHMIMIL",
+    "stockid": "467612",
+    "isin": "INE938C01019"
+  },
+  {
+    "symbol": "LAL",
+    "stockid": "1002927",
+    "isin": "INE740X01023"
+  },
+  {
+    "symbol": "LANCER",
+    "stockid": "1002600",
+    "isin": "INE359U01028"
+  },
+  {
+    "symbol": "LANCORHOL",
+    "stockid": "471324",
+    "isin": "INE572G01025"
+  },
+  {
+    "symbol": "LANDSMILL",
+    "stockid": "213048",
+    "isin": "INE688J01023"
+  },
+  {
+    "symbol": "LASERPOWER",
+    "stockid": "10040061",
+    "isin": "INE17IR01028"
+  },
+  {
+    "symbol": "LATTEYS",
+    "stockid": "1002995",
+    "isin": "INE262Z01023"
+  },
+  {
+    "symbol": "LAXMIDENTL",
+    "stockid": "10039518",
+    "isin": "INE0WO601020"
+  },
+  {
+    "symbol": "LAXMIINDIA",
+    "stockid": "10039684",
+    "isin": "INE06WU01026"
+  },
+  {
+    "symbol": "LCL",
+    "stockid": "10040074",
+    "isin": "INE0QJW01029"
+  },
+  {
+    "symbol": "LEAPIND",
+    "stockid": "10040093",
+    "isin": "INE00GO01025"
+  },
+  {
+    "symbol": "LEENEE",
+    "stockid": "456468",
+    "isin": "INE791B01014"
+  },
+  {
+    "symbol": "LEMERITE",
+    "stockid": "1003645",
+    "isin": "INE0G1L01025"
+  },
+  {
+    "symbol": "LENSKART",
+    "stockid": "10039843",
+    "isin": "INE956O01016"
+  },
+  {
+    "symbol": "LFIC",
+    "stockid": "603287",
+    "isin": "INE850E01012"
+  },
+  {
+    "symbol": "LGEINDIA",
+    "stockid": "10039828",
+    "isin": "INE324D01010"
+  },
+  {
+    "symbol": "LGHL",
+    "stockid": "1003392",
+    "isin": "INE258Y01016"
+  },
+  {
+    "symbol": "LKPSEC",
+    "stockid": "1002690",
+    "isin": "INE341H01023"
+  },
+  {
+    "symbol": "LLOYDSENT",
+    "stockid": "502502",
+    "isin": "INE080I01025"
+  },
+  {
+    "symbol": "LORDSCHLO",
+    "stockid": "403467",
+    "isin": "INE846D01012"
+  },
+  {
+    "symbol": "LOTUSCHO",
+    "stockid": "308189",
+    "isin": "INE026D01011"
+  },
+  {
+    "symbol": "LOTUSDEV",
+    "stockid": "10039690",
+    "isin": "INE0V9Q01010"
+  },
+  {
+    "symbol": "MADHAVIPL",
+    "stockid": "1000393",
+    "isin": "INE631R01026"
+  },
+  {
+    "symbol": "MAFATIND",
+    "stockid": "706659",
+    "isin": "INE270B01035"
+  },
+  {
+    "symbol": "MAGADSUGAR",
+    "stockid": "1002798",
+    "isin": "INE347W01011"
+  },
+  {
+    "symbol": "MAJESAUT",
+    "stockid": "797306",
+    "isin": "INE201B01022"
+  },
+  {
+    "symbol": "MAKERSL",
+    "stockid": "878419",
+    "isin": "INE987A01010"
+  },
+  {
+    "symbol": "MAMATA",
+    "stockid": "10039491",
+    "isin": "INE0TO701015"
+  },
+  {
+    "symbol": "MANAKCOAT",
+    "stockid": "333553",
+    "isin": "INE830Q01018"
+  },
+  {
+    "symbol": "MANBA",
+    "stockid": "10039417",
+    "isin": "INE939X01013"
+  },
+  {
+    "symbol": "MANCREDIT",
+    "stockid": "234922",
+    "isin": "INE545L01039"
+  },
+  {
+    "symbol": "MANIPALHOS",
+    "stockid": "10040080",
+    "isin": "INE459N01021"
+  },
+  {
+    "symbol": "MAPMYINDIA",
+    "stockid": "1003581",
+    "isin": "INE0BV301023"
+  },
+  {
+    "symbol": "MARKOLINES",
+    "stockid": "1003536",
+    "isin": "INE0FW001016"
+  },
+  {
+    "symbol": "MARSONS",
+    "stockid": "932504",
+    "isin": "INE415B01044"
+  },
+  {
+    "symbol": "MASTERTR",
+    "stockid": "481106",
+    "isin": "INE677D01037"
+  },
+  {
+    "symbol": "MAXESTATES",
+    "stockid": "10039054",
+    "isin": "INE03EI01018"
+  },
+  {
+    "symbol": "MAXHEALTH",
+    "stockid": "1003412",
+    "isin": "INE027H01010"
+  },
+  {
+    "symbol": "MBEL",
+    "stockid": "10039687",
+    "isin": "INE08N601015"
+  },
+  {
+    "symbol": "MCCHRLS-B",
+    "stockid": "973368",
+    "isin": "INE435D01014"
+  },
+  {
+    "symbol": "MCLOUD",
+    "stockid": "808289",
+    "isin": "INE613C01026"
+  },
+  {
+    "symbol": "MEDICAPQ",
+    "stockid": "723558",
+    "isin": "INE442D01010"
+  },
+  {
+    "symbol": "MEESHO",
+    "stockid": "10039880",
+    "isin": "INE0VDM01015"
+  },
+  {
+    "symbol": "MEIL",
+    "stockid": "10039723",
+    "isin": "INE0PKD01011"
+  },
+  {
+    "symbol": "MENNPIS",
+    "stockid": "245941",
+    "isin": "INE650G01029"
+  },
+  {
+    "symbol": "MERCANTILE",
+    "stockid": "535889",
+    "isin": "INE689O01013"
+  },
+  {
+    "symbol": "MERCURYEV",
+    "stockid": "762330",
+    "isin": "INE763M01028"
+  },
+  {
+    "symbol": "METROGLOBL",
+    "stockid": "807700",
+    "isin": "INE085D01033"
+  },
+  {
+    "symbol": "MFML",
+    "stockid": "10039362",
+    "isin": "INE0US801024"
+  },
+  {
+    "symbol": "MIDWESTLTD",
+    "stockid": "10039837",
+    "isin": "INE0XAD01024"
+  },
+  {
+    "symbol": "MIIL",
+    "stockid": "171831",
+    "isin": "INE898Q01015"
+  },
+  {
+    "symbol": "MILKYMIST",
+    "stockid": "10040098",
+    "isin": "INE00IT01020"
+  },
+  {
+    "symbol": "MINALIND",
+    "stockid": "666098",
+    "isin": "INE097E01028"
+  },
+  {
+    "symbol": "MITCON",
+    "stockid": "480970",
+    "isin": "INE828O01033"
+  },
+  {
+    "symbol": "MKEXIM",
+    "stockid": "508103",
+    "isin": "INE227F01010"
+  },
+  {
+    "symbol": "MLKFOOD",
+    "stockid": "590188",
+    "isin": "INE588G01021"
+  },
+  {
+    "symbol": "MMWL",
+    "stockid": "665560",
+    "isin": "INE200D01020"
+  },
+  {
+    "symbol": "MOBIKWIK",
+    "stockid": "10039478",
+    "isin": "INE0HLU01028"
+  },
+  {
+    "symbol": "MODINATUR",
+    "stockid": "539109",
+    "isin": "INE537F01012"
+  },
+  {
+    "symbol": "MODIS",
+    "stockid": "1003665",
+    "isin": "INE0L0L01012"
+  },
+  {
+    "symbol": "MODTHREAD",
+    "stockid": "495961",
+    "isin": "INE794W01014"
+  },
+  {
+    "symbol": "MOHITE",
+    "stockid": "348265",
+    "isin": "INE154B01023"
+  },
+  {
+    "symbol": "MOLBIO",
+    "stockid": "10040097",
+    "isin": "INE869T01028"
+  },
+  {
+    "symbol": "MONEYBOXX",
+    "stockid": "326065",
+    "isin": "INE296Q01012"
+  },
+  {
+    "symbol": "MOSCHIP",
+    "stockid": "118091",
+    "isin": "INE935B01025"
+  },
+  {
+    "symbol": "MOTOGENFIN",
+    "stockid": "346149",
+    "isin": "INE861B01023"
+  },
+  {
+    "symbol": "MSL",
+    "stockid": "757887",
+    "isin": "INE829S01016"
+  },
+  {
+    "symbol": "MSPL",
+    "stockid": "254772",
+    "isin": "INE752G01015"
+  },
+  {
+    "symbol": "MUFIN",
+    "stockid": "1003279",
+    "isin": "INE08KJ01020"
+  },
+  {
+    "symbol": "MVELECTRO",
+    "stockid": "10040085",
+    "isin": "INE0OWZ01020"
+  },
+  {
+    "symbol": "MWL",
+    "stockid": "1003669",
+    "isin": "INE0JYY01029"
+  },
+  {
+    "symbol": "MYSORPETRO",
+    "stockid": "163398",
+    "isin": "INE741A01011"
+  },
+  {
+    "symbol": "NAGREEKCAP",
+    "stockid": "124781",
+    "isin": "INE245I01016"
+  },
+  {
+    "symbol": "NATCAPSUQ",
+    "stockid": "349207",
+    "isin": "INE936B01015"
+  },
+  {
+    "symbol": "NATIONSTD",
+    "stockid": "820338",
+    "isin": "INE166R01015"
+  },
+  {
+    "symbol": "NAVKARURB",
+    "stockid": "239821",
+    "isin": "INE268H01044"
+  },
+  {
+    "symbol": "NBIFIN",
+    "stockid": "688217",
+    "isin": "INE365I01020"
+  },
+  {
+    "symbol": "NEAGI",
+    "stockid": "344995",
+    "isin": "INE605D01012"
+  },
+  {
+    "symbol": "NECLIFE",
+    "stockid": "216478",
+    "isin": "INE023H01027"
+  },
+  {
+    "symbol": "NEPHROPLUS",
+    "stockid": "10039897",
+    "isin": "INE428V01029"
+  },
+  {
+    "symbol": "NEUEON",
+    "stockid": "524304",
+    "isin": "INE333I01044"
+  },
+  {
+    "symbol": "NGLFINE",
+    "stockid": "700623",
+    "isin": "INE887E01022"
+  },
+  {
+    "symbol": "NIBE",
+    "stockid": "695434",
+    "isin": "INE149O01018"
+  },
+  {
+    "symbol": "NICCOPAR",
+    "stockid": "894859",
+    "isin": "INE653C01022"
+  },
+  {
+    "symbol": "NILE",
+    "stockid": "164206",
+    "isin": "INE445D01013"
+  },
+  {
+    "symbol": "NIMBSPROJ",
+    "stockid": "412516",
+    "isin": "INE875B01015"
+  },
+  {
+    "symbol": "NIPPOBATRY",
+    "stockid": "914075",
+    "isin": "INE567A01028"
+  },
+  {
+    "symbol": "NIRAJISPAT",
+    "stockid": "1000483",
+    "isin": "INE326T01011"
+  },
+  {
+    "symbol": "NIRLON",
+    "stockid": "363676",
+    "isin": "INE910A01012"
+  },
+  {
+    "symbol": "NITTAGELA",
+    "stockid": "781719",
+    "isin": "INE265B01019"
+  },
+  {
+    "symbol": "NIVABUPA",
+    "stockid": "10039453",
+    "isin": "INE995S01015"
+  },
+  {
+    "symbol": "NKIND",
+    "stockid": "795744",
+    "isin": "INE542C01019"
+  },
+  {
+    "symbol": "NORBTEAEXP",
+    "stockid": "142672",
+    "isin": "INE369C01017"
+  },
+  {
+    "symbol": "NORTHARC",
+    "stockid": "10039403",
+    "isin": "INE850M01015"
+  },
+  {
+    "symbol": "NPST",
+    "stockid": "1003517",
+    "isin": "INE0FFK01017"
+  },
+  {
+    "symbol": "NRAIL",
+    "stockid": "919938",
+    "isin": "INE740D01017"
+  },
+  {
+    "symbol": "NTCIND",
+    "stockid": "352991",
+    "isin": "INE920C01017"
+  },
+  {
+    "symbol": "NTPCGREEN",
+    "stockid": "10039458",
+    "isin": "INE0ONG01011"
+  },
+  {
+    "symbol": "OCCLLTD",
+    "stockid": "10039443",
+    "isin": "INE0PK601023"
+  },
+  {
+    "symbol": "ODIGMA",
+    "stockid": "10039473",
+    "isin": "INE054301028"
+  },
+  {
+    "symbol": "ODYCORP",
+    "stockid": "901535",
+    "isin": "INE839E01023"
+  },
+  {
+    "symbol": "OMFREIGHT",
+    "stockid": "10039814",
+    "isin": "INE1BZC01019"
+  },
+  {
+    "symbol": "OMNI",
+    "stockid": "10039969",
+    "isin": "INE0UH301010"
+  },
+  {
+    "symbol": "OMPOWER",
+    "stockid": "10039996",
+    "isin": "INE25E901019"
+  },
+  {
+    "symbol": "ONEGLOBAL",
+    "stockid": "487687",
+    "isin": "INE670O01013"
+  },
+  {
+    "symbol": "ONESOURCE",
+    "stockid": "10039523",
+    "isin": "INE013P01021"
+  },
+  {
+    "symbol": "ONIXSOLAR",
+    "stockid": "269994",
+    "isin": "INE173M01012"
+  },
+  {
+    "symbol": "OPTIFIN",
+    "stockid": "218375",
+    "isin": "INE031G01022"
+  },
+  {
+    "symbol": "ORCHASP",
+    "stockid": "726022",
+    "isin": "INE215B01022"
+  },
+  {
+    "symbol": "ORIENTCER",
+    "stockid": "608863",
+    "isin": "INE569C01020"
+  },
+  {
+    "symbol": "ORIRAIL",
+    "stockid": "529147",
+    "isin": "INE457G01029"
+  },
+  {
+    "symbol": "ORISSAMINE",
+    "stockid": "288379",
+    "isin": "INE725E01024"
+  },
+  {
+    "symbol": "ORKLAINDIA",
+    "stockid": "10039839",
+    "isin": "INE16NZ01023"
+  },
+  {
+    "symbol": "ORTEL",
+    "stockid": "813732",
+    "isin": "INE849L01019"
+  },
+  {
+    "symbol": "ORTINGLOBE",
+    "stockid": "427178",
+    "isin": "INE749B01020"
+  },
+  {
+    "symbol": "OSWALGREEN",
+    "stockid": "468391",
+    "isin": "INE143A01010"
+  },
+  {
+    "symbol": "OSWALPUMPS",
+    "stockid": "10039615",
+    "isin": "INE0BYP01024"
+  },
+  {
+    "symbol": "PACEDIGITK",
+    "stockid": "10039801",
+    "isin": "INE0S3G01027"
+  },
+  {
+    "symbol": "PACIFICI",
+    "stockid": "142105",
+    "isin": "INE883C01025"
+  },
+  {
+    "symbol": "PANORAMA",
+    "stockid": "999993",
+    "isin": "INE258R01028"
+  },
+  {
+    "symbol": "PARIN",
+    "stockid": "1003066",
+    "isin": "INE00U801010"
+  },
+  {
+    "symbol": "PARKHOSPS",
+    "stockid": "10039894",
+    "isin": "INE119201023"
+  },
+  {
+    "symbol": "PARNAXLAB",
+    "stockid": "286243",
+    "isin": "INE383L01019"
+  },
+  {
+    "symbol": "PASHUPATI",
+    "stockid": "1002817",
+    "isin": "INE124Y01028"
+  },
+  {
+    "symbol": "PATELRMART",
+    "stockid": "10039719",
+    "isin": "INE0R8B01010"
+  },
+  {
+    "symbol": "PAUSHAKLTD",
+    "stockid": "929604",
+    "isin": "INE111F01024"
+  },
+  {
+    "symbol": "PAVNAIND",
+    "stockid": "1003467",
+    "isin": "INE07S101038"
+  },
+  {
+    "symbol": "PAYTM",
+    "stockid": "1003566",
+    "isin": "INE982J01020"
+  },
+  {
+    "symbol": "PERMAGN",
+    "stockid": "551550",
+    "isin": "INE418E01018"
+  },
+  {
+    "symbol": "PHOENXINTL",
+    "stockid": "677055",
+    "isin": "INE245B01011"
+  },
+  {
+    "symbol": "PICCADIL",
+    "stockid": "137473",
+    "isin": "INE546C01010"
+  },
+  {
+    "symbol": "PIGL",
+    "stockid": "1002974",
+    "isin": "INE557Z01018"
+  },
+  {
+    "symbol": "PINELABS",
+    "stockid": "10039849",
+    "isin": "INE15B701018"
+  },
+  {
+    "symbol": "PIONRINV",
+    "stockid": "921177",
+    "isin": "INE746D01014"
+  },
+  {
+    "symbol": "PIRAMALFIN",
+    "stockid": "324585",
+    "isin": "INE202B01038"
+  },
+  {
+    "symbol": "PKTEA",
+    "stockid": "281579",
+    "isin": "INE431F01018"
+  },
+  {
+    "symbol": "PLATIND",
+    "stockid": "10039181",
+    "isin": "INE0PT501018"
+  },
+  {
+    "symbol": "PLAZACABLE",
+    "stockid": "10039043",
+    "isin": "INE0INJ01017"
+  },
+  {
+    "symbol": "PML",
+    "stockid": "467356",
+    "isin": "INE291E01019"
+  },
+  {
+    "symbol": "PNGJL",
+    "stockid": "10039396",
+    "isin": "INE953R01016"
+  },
+  {
+    "symbol": "PNGSREVA",
+    "stockid": "10039968",
+    "isin": "INE1RDG01013"
+  },
+  {
+    "symbol": "POCL",
+    "stockid": "528755",
+    "isin": "INE063E01061"
+  },
+  {
+    "symbol": "POEL",
+    "stockid": "891175",
+    "isin": "INE035S01028"
+  },
+  {
+    "symbol": "POLYSPIN",
+    "stockid": "481138",
+    "isin": "INE914G01029"
+  },
+  {
+    "symbol": "POWERICA",
+    "stockid": "10039985",
+    "isin": "INE921L01032"
+  },
+  {
+    "symbol": "PRABHA",
+    "stockid": "10039566",
+    "isin": "INE0I0M01023"
+  },
+  {
+    "symbol": "PRADPME",
+    "stockid": "741585",
+    "isin": "INE770A01010"
+  },
+  {
+    "symbol": "PRAVEG",
+    "stockid": "367513",
+    "isin": "INE722B01019"
+  },
+  {
+    "symbol": "PREMCO",
+    "stockid": "723675",
+    "isin": "INE001E01012"
+  },
+  {
+    "symbol": "PRIMO",
+    "stockid": "556640",
+    "isin": "INE607A01022"
+  },
+  {
+    "symbol": "PRISMX",
+    "stockid": "949078",
+    "isin": "INE286N01028"
+  },
+  {
+    "symbol": "PROSTARM",
+    "stockid": "10039599",
+    "isin": "INE0BX301013"
+  },
+  {
+    "symbol": "PROTEAN",
+    "stockid": "10039071",
+    "isin": "INE004A01022"
+  },
+  {
+    "symbol": "PRUDMOULI",
+    "stockid": "985521",
+    "isin": "INE024D01016"
+  },
+  {
+    "symbol": "PWL",
+    "stockid": "10039853",
+    "isin": "INE0LP301011"
+  },
+  {
+    "symbol": "PYRAMID",
+    "stockid": "10038981",
+    "isin": "INE0MIS01010"
+  },
+  {
+    "symbol": "QMSMEDI",
+    "stockid": "1003722",
+    "isin": "INE0FMW01018"
+  },
+  {
+    "symbol": "QPOWER",
+    "stockid": "10039551",
+    "isin": "INE0SII01026"
+  },
+  {
+    "symbol": "QUADFUTURE",
+    "stockid": "10039512",
+    "isin": "INE0LRY01011"
+  },
+  {
+    "symbol": "QUINT",
+    "stockid": "890879",
+    "isin": "INE641R01017"
+  },
+  {
+    "symbol": "QUINTEGRA",
+    "stockid": "468818",
+    "isin": "INE033B01011"
+  },
+  {
+    "symbol": "RACE",
+    "stockid": "519516",
+    "isin": "INE084Q01012"
+  },
+  {
+    "symbol": "RACLGEAR",
+    "stockid": "477746",
+    "isin": "INE704B01017"
+  },
+  {
+    "symbol": "RADAAN",
+    "stockid": "101600",
+    "isin": "INE874F01027"
+  },
+  {
+    "symbol": "RAJOOENG",
+    "stockid": "285487",
+    "isin": "INE535F01024"
+  },
+  {
+    "symbol": "RAJPALAYAM",
+    "stockid": "689407",
+    "isin": "INE296E01026"
+  },
+  {
+    "symbol": "RAJSREESUG",
+    "stockid": "137409",
+    "isin": "INE562B01019"
+  },
+  {
+    "symbol": "RAMBHAJO",
+    "stockid": "10040045",
+    "isin": "INE1SJO01012"
+  },
+  {
+    "symbol": "RATNAVEER",
+    "stockid": "10038994",
+    "isin": "INE05CZ01011"
+  },
+  {
+    "symbol": "RAYMONDLSL",
+    "stockid": "10039376",
+    "isin": "INE02ID01020"
+  },
+  {
+    "symbol": "RAYMONDREL",
+    "stockid": "10039626",
+    "isin": "INE1SY401010"
+  },
+  {
+    "symbol": "RBZJEWEL",
+    "stockid": "10039107",
+    "isin": "INE0PEQ01016"
+  },
+  {
+    "symbol": "REGAAL",
+    "stockid": "10039715",
+    "isin": "INE0MHO01029"
+  },
+  {
+    "symbol": "RELIABLE",
+    "stockid": "1002859",
+    "isin": "INE375Y01018"
+  },
+  {
+    "symbol": "RELTD",
+    "stockid": "399747",
+    "isin": "INE206N01018"
+  },
+  {
+    "symbol": "RETAIL",
+    "stockid": "10039286",
+    "isin": "INE03DD01011"
+  },
+  {
+    "symbol": "RHETAN",
+    "stockid": "1003685",
+    "isin": "INE0KKN01029"
+  },
+  {
+    "symbol": "RHL",
+    "stockid": "1003840",
+    "isin": "INE508K01013"
+  },
+  {
+    "symbol": "RIR",
+    "stockid": "971965",
+    "isin": "INE302D01024"
+  },
+  {
+    "symbol": "RKDL",
+    "stockid": "353601",
+    "isin": "INE722J01012"
+  },
+  {
+    "symbol": "RMDRIP",
+    "stockid": "1002831",
+    "isin": "INE219Y01026"
+  },
+  {
+    "symbol": "RNBDENIMS",
+    "stockid": "391193",
+    "isin": "INE012Q01039"
+  },
+  {
+    "symbol": "ROSSTECH",
+    "stockid": "10039469",
+    "isin": "INE0OJW01016"
+  },
+  {
+    "symbol": "RPPINFRA",
+    "stockid": "262477",
+    "isin": "INE324L01013"
+  },
+  {
+    "symbol": "RRECL",
+    "stockid": "10039529",
+    "isin": "INE0AK901016"
+  },
+  {
+    "symbol": "RRIL",
+    "stockid": "804997",
+    "isin": "INE951M01037"
+  },
+  {
+    "symbol": "RSDFIN",
+    "stockid": "1000653",
+    "isin": "INE616F01022"
+  },
+  {
+    "symbol": "RSL",
+    "stockid": "10039977",
+    "isin": "INE313L01016"
+  },
+  {
+    "symbol": "RSSOFTWARE",
+    "stockid": "762159",
+    "isin": "INE165B01029"
+  },
+  {
+    "symbol": "RTSPOWR",
+    "stockid": "850962",
+    "isin": "INE005C01017"
+  },
+  {
+    "symbol": "RUBFILA",
+    "stockid": "425869",
+    "isin": "INE642C01025"
+  },
+  {
+    "symbol": "RUBICON",
+    "stockid": "10039831",
+    "isin": "INE506V01022"
+  },
+  {
+    "symbol": "RUDRA",
+    "stockid": "763134",
+    "isin": "INE027T01023"
+  },
+  {
+    "symbol": "RVTH",
+    "stockid": "10039382",
+    "isin": "INE0DAB01012"
+  },
+  {
+    "symbol": "S&SPOWER",
+    "stockid": "742346",
+    "isin": "INE902B01017"
+  },
+  {
+    "symbol": "SAATVIKGL",
+    "stockid": "10039770",
+    "isin": "INE13B501022"
+  },
+  {
+    "symbol": "SADBHIN",
+    "stockid": "999936",
+    "isin": "INE764L01010"
+  },
+  {
+    "symbol": "SAGILITY",
+    "stockid": "10039450",
+    "isin": "INE0W2G01015"
+  },
+  {
+    "symbol": "SAHLIBHFI",
+    "stockid": "795831",
+    "isin": "INE861D01011"
+  },
+  {
+    "symbol": "SAHYADRI",
+    "stockid": "100037",
+    "isin": "INE280H01015"
+  },
+  {
+    "symbol": "SAICAPI",
+    "stockid": "990275",
+    "isin": "INE531X01018"
+  },
+  {
+    "symbol": "SAILIFE",
+    "stockid": "10039479",
+    "isin": "INE570L01029"
+  },
+  {
+    "symbol": "SAIPARENT",
+    "stockid": "10039988",
+    "isin": "INE0H9F01037"
+  },
+  {
+    "symbol": "SALSTEEL",
+    "stockid": "400413",
+    "isin": "INE658G01014"
+  },
+  {
+    "symbol": "SAMBHV",
+    "stockid": "10039635",
+    "isin": "INE12NJ01018"
+  },
+  {
+    "symbol": "SAMPANN",
+    "stockid": "992990",
+    "isin": "INE735M01018"
+  },
+  {
+    "symbol": "SANATHAN",
+    "stockid": "10039493",
+    "isin": "INE0JPD01013"
+  },
+  {
+    "symbol": "SANDESH",
+    "stockid": "361322",
+    "isin": "INE583B01015"
+  },
+  {
+    "symbol": "SANOFICONR",
+    "stockid": "10039387",
+    "isin": "INE0UOS01011"
+  },
+  {
+    "symbol": "SAPPL",
+    "stockid": "114062",
+    "isin": "INE185C01017"
+  },
+  {
+    "symbol": "SAYAJIHOTL",
+    "stockid": "904481",
+    "isin": "INE318C01014"
+  },
+  {
+    "symbol": "SAYAJIIND",
+    "stockid": "1000687",
+    "isin": "INE327G01032"
+  },
+  {
+    "symbol": "SBGLP",
+    "stockid": "1003411",
+    "isin": "INE05ST01028"
+  },
+  {
+    "symbol": "SBIFUNDS",
+    "stockid": "10040064",
+    "isin": "INE640G01020"
+  },
+  {
+    "symbol": "SCANSTL",
+    "stockid": "150700",
+    "isin": "INE099G01011"
+  },
+  {
+    "symbol": "SCHAND",
+    "stockid": "1002759",
+    "isin": "INE807K01035"
+  },
+  {
+    "symbol": "SCILAL",
+    "stockid": "10039202",
+    "isin": "INE0PB301013"
+  },
+  {
+    "symbol": "SCODATUBES",
+    "stockid": "10039604",
+    "isin": "INE090501011"
+  },
+  {
+    "symbol": "SECMARK",
+    "stockid": "1003419",
+    "isin": "INE0BTM01013"
+  },
+  {
+    "symbol": "SEDEMAC",
+    "stockid": "10039973",
+    "isin": "INE00XB01019"
+  },
+  {
+    "symbol": "SEIL",
+    "stockid": "1002627",
+    "isin": "INE440T01028"
+  },
+  {
+    "symbol": "SEKURITIND",
+    "stockid": "403225",
+    "isin": "INE068B01017"
+  },
+  {
+    "symbol": "SEMAC",
+    "stockid": "389840",
+    "isin": "INE617A01013"
+  },
+  {
+    "symbol": "SENORES",
+    "stockid": "10039497",
+    "isin": "INE0RB801010"
+  },
+  {
+    "symbol": "SETL",
+    "stockid": "10039508",
+    "isin": "INE0M4D01010"
+  },
+  {
+    "symbol": "SGFIN",
+    "stockid": "210923",
+    "isin": "INE618R01015"
+  },
+  {
+    "symbol": "SGLRES",
+    "stockid": "980548",
+    "isin": "INE967B01028"
+  },
+  {
+    "symbol": "SGMART",
+    "stockid": "424267",
+    "isin": "INE385F01024"
+  },
+  {
+    "symbol": "SGRL",
+    "stockid": "1002863",
+    "isin": "INE414Y01015"
+  },
+  {
+    "symbol": "SHADOWFAX",
+    "stockid": "10039937",
+    "isin": "INE12UN01015"
+  },
+  {
+    "symbol": "SHAH",
+    "stockid": "774113",
+    "isin": "INE482J01021"
+  },
+  {
+    "symbol": "SHANTIGOLD",
+    "stockid": "10039678",
+    "isin": "INE06ZD01017"
+  },
+  {
+    "symbol": "SHARDUL",
+    "stockid": "278440",
+    "isin": "INE037B01020"
+  },
+  {
+    "symbol": "SHBAJRG",
+    "stockid": "827083",
+    "isin": "INE402H01015"
+  },
+  {
+    "symbol": "SHEKHAWATI",
+    "stockid": "908710",
+    "isin": "INE268L01046"
+  },
+  {
+    "symbol": "SHILCTECH",
+    "stockid": "178698",
+    "isin": "INE024F01011"
+  },
+  {
+    "symbol": "SHILGRAVQ",
+    "stockid": "167280",
+    "isin": "INE960A01017"
+  },
+  {
+    "symbol": "SHINDL",
+    "stockid": "408461",
+    "isin": "INE220Z01013"
+  },
+  {
+    "symbol": "SHIPROCKET",
+    "stockid": "10040100",
+    "isin": "INE0FOO01011"
+  },
+  {
+    "symbol": "SHIVAAGRO",
+    "stockid": "861561",
+    "isin": "INE960E01019"
+  },
+  {
+    "symbol": "SHIVACEM",
+    "stockid": "255039",
+    "isin": "INE555C01029"
+  },
+  {
+    "symbol": "SHIVAUM",
+    "stockid": "615985",
+    "isin": "INE719F01016"
+  },
+  {
+    "symbol": "SHK",
+    "stockid": "999929",
+    "isin": "INE500L01026"
+  },
+  {
+    "symbol": "SHRADDHA",
+    "stockid": "234967",
+    "isin": "INE311M01018"
+  },
+  {
+    "symbol": "SHREEJISPG",
+    "stockid": "10039721",
+    "isin": "INE1B6101010"
+  },
+  {
+    "symbol": "SHREEPUSHK",
+    "stockid": "370833",
+    "isin": "INE712K01011"
+  },
+  {
+    "symbol": "SHRIKRISH",
+    "stockid": "786060",
+    "isin": "INE997I01012"
+  },
+  {
+    "symbol": "SHRINGARMS",
+    "stockid": "10039758",
+    "isin": "INE1B3L01017"
+  },
+  {
+    "symbol": "SHRIPISTON",
+    "stockid": "135277",
+    "isin": "INE526E01018"
+  },
+  {
+    "symbol": "SHRJAGP",
+    "stockid": "680962",
+    "isin": "INE564J01026"
+  },
+  {
+    "symbol": "SHUKRAMED",
+    "stockid": "505931",
+    "isin": "INE551C01044"
+  },
+  {
+    "symbol": "SICAGEN",
+    "stockid": "333350",
+    "isin": "INE176J01011"
+  },
+  {
+    "symbol": "SICALLOG",
+    "stockid": "725734",
+    "isin": "INE075B01020"
+  },
+  {
+    "symbol": "SIGMA",
+    "stockid": "1003434",
+    "isin": "INE0A0S01028"
+  },
+  {
+    "symbol": "SIGMAADV",
+    "stockid": "127310",
+    "isin": "INE933B01012"
+  },
+  {
+    "symbol": "SIGNPOST",
+    "stockid": "10039158",
+    "isin": "INE0KGZ01021"
+  },
+  {
+    "symbol": "SIKA",
+    "stockid": "524876",
+    "isin": "INE438E01032"
+  },
+  {
+    "symbol": "SINCLAIR",
+    "stockid": "847560",
+    "isin": "INE985A01022"
+  },
+  {
+    "symbol": "SINGERIND",
+    "stockid": "651610",
+    "isin": "INE638A01035"
+  },
+  {
+    "symbol": "SKFINDUS",
+    "stockid": "10039867",
+    "isin": "INE2J8701016"
+  },
+  {
+    "symbol": "SMARTWORKS",
+    "stockid": "10039663",
+    "isin": "INE0NAZ01010"
+  },
+  {
+    "symbol": "SMLMAH",
+    "stockid": "560476",
+    "isin": "INE294B01019"
+  },
+  {
+    "symbol": "SOLARWORLD",
+    "stockid": "10039776",
+    "isin": "INE0TY101024"
+  },
+  {
+    "symbol": "SOLEX",
+    "stockid": "1002919",
+    "isin": "INE880Y01017"
+  },
+  {
+    "symbol": "SOMATEX",
+    "stockid": "272813",
+    "isin": "INE314C01013"
+  },
+  {
+    "symbol": "SONAL",
+    "stockid": "710150",
+    "isin": "INE321M01017"
+  },
+  {
+    "symbol": "SONAMLTD",
+    "stockid": "1003001",
+    "isin": "INE00LM01029"
+  },
+  {
+    "symbol": "SPAL",
+    "stockid": "1000775",
+    "isin": "INE212I01016"
+  },
+  {
+    "symbol": "SPECTRUM",
+    "stockid": "1003055",
+    "isin": "INE01EO01010"
+  },
+  {
+    "symbol": "SPENCERS",
+    "stockid": "1003098",
+    "isin": "INE020801028"
+  },
+  {
+    "symbol": "SPIC",
+    "stockid": "492294",
+    "isin": "INE147A01011"
+  },
+  {
+    "symbol": "SRD",
+    "stockid": "1003090",
+    "isin": "INE01NE01012"
+  },
+  {
+    "symbol": "SRIKPRIND",
+    "stockid": "650161",
+    "isin": "INE009C01019"
+  },
+  {
+    "symbol": "SRM",
+    "stockid": "10039213",
+    "isin": "INE0R6Z01013"
+  },
+  {
+    "symbol": "SRTL",
+    "stockid": "10039965",
+    "isin": "INE19GK01015"
+  },
+  {
+    "symbol": "STALLION",
+    "stockid": "10039521",
+    "isin": "INE0RYC01010"
+  },
+  {
+    "symbol": "STLNETWORK",
+    "stockid": "10039736",
+    "isin": "INE1VXE01018"
+  },
+  {
+    "symbol": "STLSTRINF",
+    "stockid": "332977",
+    "isin": "INE205F01016"
+  },
+  {
+    "symbol": "STUDDS",
+    "stockid": "10039842",
+    "isin": "INE00Q601028"
+  },
+  {
+    "symbol": "STYL",
+    "stockid": "10039778",
+    "isin": "INE04VU01023"
+  },
+  {
+    "symbol": "STYLEBAAZA",
+    "stockid": "10039377",
+    "isin": "INE01FR01028"
+  },
+  {
+    "symbol": "SUDARCOLOR",
+    "stockid": "125774",
+    "isin": "INE492A01029"
+  },
+  {
+    "symbol": "SUDEEPPHRM",
+    "stockid": "10039862",
+    "isin": "INE0QPI01025"
+  },
+  {
+    "symbol": "SUMEDHA",
+    "stockid": "295780",
+    "isin": "INE886B01012"
+  },
+  {
+    "symbol": "SUMICHEM",
+    "stockid": "1003373",
+    "isin": "INE258G01013"
+  },
+  {
+    "symbol": "SUNCLAY",
+    "stockid": "10039115",
+    "isin": "INE0Q3R01026"
+  },
+  {
+    "symbol": "SUNDROP",
+    "stockid": "934380",
+    "isin": "INE209A01019"
+  },
+  {
+    "symbol": "SUNRAKSHAK",
+    "stockid": "733009",
+    "isin": "INE671K01027"
+  },
+  {
+    "symbol": "SUNSHIEL",
+    "stockid": "225101",
+    "isin": "INE199E01014"
+  },
+  {
+    "symbol": "SUPREME",
+    "stockid": "229261",
+    "isin": "INE822E01011"
+  },
+  {
+    "symbol": "SUPTANERY",
+    "stockid": "904600",
+    "isin": "INE460D01038"
+  },
+  {
+    "symbol": "SURAJLTD",
+    "stockid": "540795",
+    "isin": "INE713C01016"
+  },
+  {
+    "symbol": "SURAKSHA",
+    "stockid": "10039467",
+    "isin": "INE877V01027"
+  },
+  {
+    "symbol": "SURYALA",
+    "stockid": "951607",
+    "isin": "INE132C01027"
+  },
+  {
+    "symbol": "SVGLOBAL",
+    "stockid": "463378",
+    "isin": "INE159L01013"
+  },
+  {
+    "symbol": "SVLL",
+    "stockid": "1002996",
+    "isin": "INE00CE01017"
+  },
+  {
+    "symbol": "SWANCORP",
+    "stockid": "305783",
+    "isin": "INE665A01038"
+  },
+  {
+    "symbol": "SWANDEF",
+    "stockid": "483277",
+    "isin": "INE542F01020"
+  },
+  {
+    "symbol": "SWARAJ",
+    "stockid": "1003621",
+    "isin": "INE0GMR01016"
+  },
+  {
+    "symbol": "SWARNSAR",
+    "stockid": "726587",
+    "isin": "INE967A01012"
+  },
+  {
+    "symbol": "SWIGGY",
+    "stockid": "10039451",
+    "isin": "INE00H001014"
+  },
+  {
+    "symbol": "SWISSMLTRY",
+    "stockid": "450781",
+    "isin": "INE010C01025"
+  },
+  {
+    "symbol": "SYSTMTXC",
+    "stockid": "334491",
+    "isin": "INE356B01024"
+  },
+  {
+    "symbol": "TAALTECH",
+    "stockid": "1002633",
+    "isin": "INE524T01029"
+  },
+  {
+    "symbol": "TAINWALCHM",
+    "stockid": "655599",
+    "isin": "INE123C01018"
+  },
+  {
+    "symbol": "TAMBOLIIN",
+    "stockid": "240693",
+    "isin": "INE864J01012"
+  },
+  {
+    "symbol": "TANAA",
+    "stockid": "876964",
+    "isin": "INE692C01020"
+  },
+  {
+    "symbol": "TARACHAND",
+    "stockid": "1002944",
+    "isin": "INE555Z01020"
+  },
+  {
+    "symbol": "TATACAP",
+    "stockid": "10039827",
+    "isin": "INE976I01016"
+  },
+  {
+    "symbol": "TATAPOWER",
+    "stockid": "790869",
+    "isin": "INE245A01021"
+  },
+  {
+    "symbol": "TCIFINANCE",
+    "stockid": "281092",
+    "isin": "INE911B01018"
+  },
+  {
+    "symbol": "TEAMGTY",
+    "stockid": "817730",
+    "isin": "INE289C01025"
+  },
+  {
+    "symbol": "TEAMLEASE",
+    "stockid": "1000863",
+    "isin": "INE985S01024"
+  },
+  {
+    "symbol": "TECHNOCRAF",
+    "stockid": "10040094",
+    "isin": "INE1D0W01018"
+  },
+  {
+    "symbol": "TECHNVISN",
+    "stockid": "528929",
+    "isin": "INE314H01012"
+  },
+  {
+    "symbol": "TECILCHEM",
+    "stockid": "108533",
+    "isin": "INE014B01011"
+  },
+  {
+    "symbol": "TENNIND",
+    "stockid": "10039856",
+    "isin": "INE19RI01016"
+  },
+  {
+    "symbol": "TGVSL",
+    "stockid": "972320",
+    "isin": "INE284B01028"
+  },
+  {
+    "symbol": "THACKER",
+    "stockid": "525772",
+    "isin": "INE077P01034"
+  },
+  {
+    "symbol": "THAKDEV",
+    "stockid": "467594",
+    "isin": "INE403F01017"
+  },
+  {
+    "symbol": "THEJO",
+    "stockid": "885158",
+    "isin": "INE121N01019"
+  },
+  {
+    "symbol": "THELEELA",
+    "stockid": "10039597",
+    "isin": "INE0AQ201015"
+  },
+  {
+    "symbol": "THOMASCOTT",
+    "stockid": "824410",
+    "isin": "INE480M01011"
+  },
+  {
+    "symbol": "TICL",
+    "stockid": "740795",
+    "isin": "INE388G01026"
+  },
+  {
+    "symbol": "TIGERLOGS",
+    "stockid": "736620",
+    "isin": "INE906O01029"
+  },
+  {
+    "symbol": "TIKONA",
+    "stockid": "368146",
+    "isin": "INE534A01028"
+  },
+  {
+    "symbol": "TIMEX",
+    "stockid": "464089",
+    "isin": "INE064A01026"
+  },
+  {
+    "symbol": "TINNARUBR",
+    "stockid": "425431",
+    "isin": "INE015C01016"
+  },
+  {
+    "symbol": "TIPSMUSIC",
+    "stockid": "489805",
+    "isin": "INE716B01029"
+  },
+  {
+    "symbol": "TMCV",
+    "stockid": "10039846",
+    "isin": "INE1TAE01010"
+  },
+  {
+    "symbol": "TNTELE",
+    "stockid": "110550",
+    "isin": "INE141D01018"
+  },
+  {
+    "symbol": "TOLINS",
+    "stockid": "10039392",
+    "isin": "INE0RWQ01014"
+  },
+  {
+    "symbol": "TOYAMSL",
+    "stockid": "991100",
+    "isin": "INE457P01020"
+  },
+  {
+    "symbol": "TPHQ",
+    "stockid": "445580",
+    "isin": "INE065J01024"
+  },
+  {
+    "symbol": "TRANSCOR",
+    "stockid": "193237",
+    "isin": "INE330E01023"
+  },
+  {
+    "symbol": "TRANSPEK",
+    "stockid": "388985",
+    "isin": "INE687A01016"
+  },
+  {
+    "symbol": "TRANSRAILL",
+    "stockid": "10039492",
+    "isin": "INE454P01035"
+  },
+  {
+    "symbol": "TRANSWORLD",
+    "stockid": "359117",
+    "isin": "INE757B01015"
+  },
+  {
+    "symbol": "TRAVELFOOD",
+    "stockid": "10039657",
+    "isin": "INE103V01028"
+  },
+  {
+    "symbol": "TREEHOUSE",
+    "stockid": "268310",
+    "isin": "INE040M01013"
+  },
+  {
+    "symbol": "TRITONV",
+    "stockid": "767184",
+    "isin": "INE440G01017"
+  },
+  {
+    "symbol": "TRUALT",
+    "stockid": "10039792",
+    "isin": "INE0MWH01014"
+  },
+  {
+    "symbol": "TSFINV",
+    "stockid": "1002968",
+    "isin": "INE202Z01029"
+  },
+  {
+    "symbol": "TURTLEMINT",
+    "stockid": "10040041",
+    "isin": "INE0OC301013"
+  },
+  {
+    "symbol": "TUTIALKA",
+    "stockid": "944676",
+    "isin": "INE400A01014"
+  },
+  {
+    "symbol": "UDAYJEW",
+    "stockid": "1000914",
+    "isin": "INE551B01012"
+  },
+  {
+    "symbol": "UEL",
+    "stockid": "774710",
+    "isin": "INE899L01030"
+  },
+  {
+    "symbol": "UFBL",
+    "stockid": "1003485",
+    "isin": "INE382M01027"
+  },
+  {
+    "symbol": "ULTRAMAR",
+    "stockid": "316517",
+    "isin": "INE405A01021"
+  },
+  {
+    "symbol": "UMESLTD",
+    "stockid": "976093",
+    "isin": "INE240C01028"
+  },
+  {
+    "symbol": "UMIYA-MRO",
+    "stockid": "952648",
+    "isin": "INE398B01018"
+  },
+  {
+    "symbol": "UNIMECH",
+    "stockid": "10039499",
+    "isin": "INE0U3I01011"
+  },
+  {
+    "symbol": "UNITEDTEA",
+    "stockid": "272815",
+    "isin": "INE458F01011"
+  },
+  {
+    "symbol": "URAVIDEF",
+    "stockid": "1002946",
+    "isin": "INE568Z01015"
+  },
+  {
+    "symbol": "URBANCO",
+    "stockid": "10039756",
+    "isin": "INE0CAZ01013"
+  },
+  {
+    "symbol": "USK",
+    "stockid": "1003823",
+    "isin": "INE0N0Y01013"
+  },
+  {
+    "symbol": "UTLSOLAR",
+    "stockid": "10039857",
+    "isin": "INE12UR01024"
+  },
+  {
+    "symbol": "UYFINCORP",
+    "stockid": "351775",
+    "isin": "INE152C01025"
+  },
+  {
+    "symbol": "VADILENT",
+    "stockid": "997428",
+    "isin": "INE693D01018"
+  },
+  {
+    "symbol": "VAML",
+    "stockid": "10040028",
+    "isin": "INE1CDF01017"
+  },
+  {
+    "symbol": "VEDAVAAG",
+    "stockid": "382405",
+    "isin": "INE359B01010"
+  },
+  {
+    "symbol": "VEDPOWER",
+    "stockid": "10040029",
+    "isin": "INE694L01019"
+  },
+  {
+    "symbol": "VEEDOL",
+    "stockid": "494256",
+    "isin": "INE484C01030"
+  },
+  {
+    "symbol": "VELJAN",
+    "stockid": "938101",
+    "isin": "INE232E01013"
+  },
+  {
+    "symbol": "VENTIVE",
+    "stockid": "10039496",
+    "isin": "INE781S01027"
+  },
+  {
+    "symbol": "VGCL",
+    "stockid": "524404",
+    "isin": "INE761Q01015"
+  },
+  {
+    "symbol": "VHLTD",
+    "stockid": "976019",
+    "isin": "INE048C01025"
+  },
+  {
+    "symbol": "VIDYAWIRES",
+    "stockid": "10039879",
+    "isin": "INE14UN01029"
+  },
+  {
+    "symbol": "VIJSOLX",
+    "stockid": "651120",
+    "isin": "INE362D01010"
+  },
+  {
+    "symbol": "VIKRAMSOLR",
+    "stockid": "10039718",
+    "isin": "INE078V01014"
+  },
+  {
+    "symbol": "VIKRAN",
+    "stockid": "10039732",
+    "isin": "INE01R501028"
+  },
+  {
+    "symbol": "VINCOFE",
+    "stockid": "369538",
+    "isin": "INE498Q01014"
+  },
+  {
+    "symbol": "VIRINCHI",
+    "stockid": "759734",
+    "isin": "INE539B01017"
+  },
+  {
+    "symbol": "VIRTUALG",
+    "stockid": "403382",
+    "isin": "INE247C01023"
+  },
+  {
+    "symbol": "VISL",
+    "stockid": "10040027",
+    "isin": "INE1CLE01013"
+  },
+  {
+    "symbol": "VITAL",
+    "stockid": "1003738",
+    "isin": "INE0L4K01016"
+  },
+  {
+    "symbol": "VIVIANA",
+    "stockid": "1003697",
+    "isin": "INE0MEG01014"
+  },
+  {
+    "symbol": "VIVIMEDLAB",
+    "stockid": "612893",
+    "isin": "INE526G01021"
+  },
+  {
+    "symbol": "VIVOBIOT",
+    "stockid": "650679",
+    "isin": "INE380K01017"
+  },
+  {
+    "symbol": "VIYASH",
+    "stockid": "213056",
+    "isin": "INE807F01027"
+  },
+  {
+    "symbol": "VLEGOV",
+    "stockid": "10038973",
+    "isin": "INE03HW01020"
+  },
+  {
+    "symbol": "VMM",
+    "stockid": "10039480",
+    "isin": "INE01EA01019"
+  },
+  {
+    "symbol": "VMSTMT",
+    "stockid": "10039765",
+    "isin": "INE0SJA01013"
+  },
+  {
+    "symbol": "VOEPL",
+    "stockid": "1003696",
+    "isin": "INE0I0T01010"
+  },
+  {
+    "symbol": "VOGL",
+    "stockid": "10040030",
+    "isin": "INE704J01044"
+  },
+  {
+    "symbol": "VOITHPAPR",
+    "stockid": "703392",
+    "isin": "INE285C01015"
+  },
+  {
+    "symbol": "VSTL",
+    "stockid": "10039166",
+    "isin": "INE0QTF01015"
+  },
+  {
+    "symbol": "VTMLTD",
+    "stockid": "526633",
+    "isin": "INE222F01029"
+  },
+  {
+    "symbol": "WAAREEENER",
+    "stockid": "10039440",
+    "isin": "INE377N01017"
+  },
+  {
+    "symbol": "WAAREEINDO",
+    "stockid": "336979",
+    "isin": "INE866K01023"
+  },
+  {
+    "symbol": "WAAREERTL",
+    "stockid": "236876",
+    "isin": "INE299N01021"
+  },
+  {
+    "symbol": "WAKEFIT",
+    "stockid": "10039888",
+    "isin": "INE0E7301029"
+  },
+  {
+    "symbol": "WARDINMOBI",
+    "stockid": "709259",
+    "isin": "INE945P01024"
+  },
+  {
+    "symbol": "WCIL",
+    "stockid": "10039404",
+    "isin": "INE0CJF01024"
+  },
+  {
+    "symbol": "WELSPLSOL",
+    "stockid": "447095",
+    "isin": "INE731F01037"
+  },
+  {
+    "symbol": "WEWORK",
+    "stockid": "10039825",
+    "isin": "INE085001019"
+  },
+  {
+    "symbol": "WILLAMAGOR",
+    "stockid": "831300",
+    "isin": "INE210A01017"
+  },
+  {
+    "symbol": "WIPL",
+    "stockid": "456168",
+    "isin": "INE215F01023"
+  },
+  {
+    "symbol": "WORTHPERI",
+    "stockid": "1002824",
+    "isin": "INE196Y01018"
+  },
+  {
+    "symbol": "WPIL",
+    "stockid": "818783",
+    "isin": "INE765D01022"
+  },
+  {
+    "symbol": "WSI",
+    "stockid": "103686",
+    "isin": "INE100D01014"
+  },
+  {
+    "symbol": "XTGLOBAL",
+    "stockid": "864107",
+    "isin": "INE547B01028"
+  },
+  {
+    "symbol": "XTRANET",
+    "stockid": "10040075",
+    "isin": "INE0NG701011"
+  },
+  {
+    "symbol": "YATHARTH",
+    "stockid": "10038962",
+    "isin": "INE0JO301016"
+  },
+  {
+    "symbol": "YOGI",
+    "stockid": "405182",
+    "isin": "INE290E01011"
+  },
+  {
+    "symbol": "ZENITHSTL",
+    "stockid": "672280",
+    "isin": "INE318D01020"
+  },
+  {
+    "symbol": "ZFCVINDIA",
+    "stockid": "681461",
+    "isin": "INE342J01019"
+  },
+  {
+    "symbol": "ZFSTEERING",
+    "stockid": "261035",
+    "isin": "INE116C01012"
+  },
+  {
+    "symbol": "ZSARACOM",
+    "stockid": "626182",
+    "isin": "INE967G01019"
+  }
+]

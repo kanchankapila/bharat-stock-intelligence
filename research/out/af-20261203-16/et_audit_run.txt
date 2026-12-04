@@ -1,0 +1,2 @@
+Counter({'ok': 2526, 'no_isin_on_page': 2, 'MISMATCH': 1})
+exit 0
