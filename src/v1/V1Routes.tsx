@@ -91,6 +91,7 @@ const InstitutionalFlowDeskPage = React.lazy(() => import('../components/Institu
 const EarningsPulseDeskPage    = React.lazy(() => import('../components/EarningsPulseDeskPage').then(m => ({ default: m.EarningsPulseDeskPage })));
 const RiskDeskPage             = React.lazy(() => import('../components/RiskDeskPage').then(m => ({ default: m.RiskDeskPage })));
 const SignalReviewPage         = React.lazy(() => import('../components/SignalReviewPage').then(m => ({ default: m.SignalReviewPage })));
+const LiveOrderflowPage        = React.lazy(() => import('../components/LiveOrderflowPage').then(m => ({ default: m.LiveOrderflowPage })));
 const V2Settings               = React.lazy(() => import('../components/V2Settings').then(m => ({ default: m.V2Settings })));
 
 
@@ -307,6 +308,11 @@ const V1Routes = ({
                             <Route path="/signal-review" element={
                                 <V1PageFrame title="Signal Review" kicker="OUTCOME POST-MORTEM">
                                     <SignalReviewPage onSelectSymbol={onSelectStock} />
+                                </V1PageFrame>
+                            } />
+                            <Route path="/live-orderflow" element={
+                                <V1PageFrame title="Live Orderflow & OHLC" kicker="HEATCHARTING NIFTY 50">
+                                    <LiveOrderflowPage />
                                 </V1PageFrame>
                             } />
                             <Route path="/research" element={

@@ -116,6 +116,7 @@ const NAV_GROUPS: NavGroup[] = [
   {
     label: 'Signal Tools',
     items: [
+      { icon: Activity,     label: 'Live Orderflow',     id: 'live-orderflow'     },
       { icon: Radio,        label: 'Signal Ledger',      id: 'signal-tracking'    },
       { icon: Bell,         label: '15m Telegram Alerts', id: 'telegram-alerts'   },
       { icon: Radio,        label: 'Signals',            id: 'signals'            },

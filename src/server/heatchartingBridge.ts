@@ -9,19 +9,21 @@ import type { Request, Response } from 'express';
 import path from 'path';
 import { wsSignalService } from './websocketService';
 import { readHeatChartingCookie } from './heatchartingAuth';
-import { isAuthorizedInternalOrUser, makeRateLimiter } from './internalAuth';
+import { isAuthorizedInternalOrUser, isLoopbackRequest, makeRateLimiter } from './internalAuth';
 
 const getNormalizedCookie = () => readHeatChartingCookie();
 const rateLimited = makeRateLimiter({ windowMs: 60_000, max: 30 });
 
-// These routes spend the owner's paid HeatCharting session: same gate as /mcapi (AF-20261204-05).
-async function refused(req: Request, res: Response): Promise<boolean> {
-  if (rateLimited(req)) {
-    res.status(429).json({ error: 'Too many requests' });
-    return true;
-  }
+// Same gate as /mcapi (AF-20261204-05). The limiter guards the owner's paid session against remote
+// callers only: every local tab shares the loopback address, and one Live Orderflow tab alone polls
+// several times a minute (it returned 429 to the app itself on 2026-12-04).
+async function refused(req: Request, res: Response, spendsSession = true): Promise<boolean> {
   if (!(await isAuthorizedInternalOrUser(req))) {
     res.status(401).json({ error: 'Unauthorized' });
+    return true;
+  }
+  if (spendsSession && !isLoopbackRequest(req) && rateLimited(req)) {
+    res.status(429).json({ error: 'Too many requests' });
     return true;
   }
   return false;
@@ -95,6 +97,14 @@ export async function handleHeatChartingHistory(req: Request, res: Response): Pr
 
 export interface HeatChartingStreamEvent {
   k?: string;
+  cid?: number;
+  status?: {
+    connected?: boolean;
+    provider?: string;
+    liveProvider?: string;
+    feed?: string;
+    upstox?: { connected?: boolean; lastMinute?: number };
+  };
   hc_sym?: string;
   s?: string;
   symbol?: string;
@@ -112,6 +122,35 @@ export interface HeatChartingStreamEvent {
   side?: string | null;
 }
 
+const bridgeState: {
+  running: boolean;
+  lastHelloAt: string | null;
+  lastEventAt: string | null;
+  upstreamStatus: HeatChartingStreamEvent['status'] | null;
+  recentEvents: Array<{
+    type: 'market_depth' | 'market_quote' | 'market_trade';
+    symbol: string;
+    price?: number;
+    marketFlow: Record<string, unknown>;
+    timestamp: string;
+  }>;
+} = {
+  running: false,
+  lastHelloAt: null,
+  lastEventAt: null,
+  upstreamStatus: null,
+  recentEvents: [],
+};
+
+// Recent events are the paid feed's data: same gate as the other routes (AF-20261204-05).
+export async function handleHeatChartingStatus(req: Request, res: Response): Promise<void> {
+  if (await refused(req, res, false)) return;
+  res.json({
+    configured: Boolean(getNormalizedCookie()),
+    ...bridgeState,
+  });
+}
+
 // The NSE symbol, or null: HeatCharting's numeric security id is never served as a symbol.
 export function extractSymbol(hcSym: string, symbolMap?: Record<string, string>): string | null {
   return symbolMap?.[hcSym] ?? null;
@@ -121,48 +160,58 @@ export function forwardHeatChartingEvent(
   ev: HeatChartingStreamEvent,
   symbolMap?: Record<string, string>,
 ): boolean {
+  if (ev.k === 'hello') {
+    bridgeState.lastHelloAt = new Date().toISOString();
+    bridgeState.upstreamStatus = ev.status ?? null;
+    return false;
+  }
+
   const hcSym = ev.hc_sym || ev.s;
   if (!hcSym) return false;
   const symbol = ev.symbol || extractSymbol(hcSym, symbolMap);
   if (!symbol) return false;
 
+  const recordEvent = (
+    type: 'market_depth' | 'market_quote' | 'market_trade',
+    marketFlow: Record<string, unknown>,
+    price?: number,
+  ) => {
+    const timestamp = new Date().toISOString();
+    bridgeState.lastEventAt = timestamp;
+    bridgeState.recentEvents = [
+      { type, symbol, price, marketFlow, timestamp },
+      ...bridgeState.recentEvents,
+    ].slice(0, 40);
+  };
+
   if (ev.k === 'd' || ev.k === 'd5') {
-    wsSignalService.broadcastMarketFlow(
-      'market_depth',
-      symbol,
-      {
-        hcSym,
-        bestBid: ev.best_bid ?? null,
-        bestAsk: ev.best_ask ?? null,
-        midPrice: ev.mid_price ?? null,
-        spreadBps: ev.spread_bps ?? null,
-        top5Imbalance: ev.top5_imbalance ?? null,
-        totalImbalance: ev.total_imbalance ?? null,
-        bidLevels: ev.bid_levels,
-        askLevels: ev.ask_levels,
-      },
-      ev.mid_price ?? undefined,
-    );
+    const flow = {
+      hcSym,
+      bestBid: ev.best_bid ?? null,
+      bestAsk: ev.best_ask ?? null,
+      midPrice: ev.mid_price ?? null,
+      spreadBps: ev.spread_bps ?? null,
+      top5Imbalance: ev.top5_imbalance ?? null,
+      totalImbalance: ev.total_imbalance ?? null,
+      bidLevels: ev.bid_levels,
+      askLevels: ev.ask_levels,
+    };
+    recordEvent('market_depth', flow, ev.mid_price ?? undefined);
+    wsSignalService.broadcastMarketFlow('market_depth', symbol, flow, ev.mid_price ?? undefined);
     return true;
   }
 
   if (ev.k === 'q') {
-    wsSignalService.broadcastMarketFlow(
-      'market_quote',
-      symbol,
-      { hcSym },
-      ev.ltp ?? undefined,
-    );
+    const flow = { hcSym };
+    recordEvent('market_quote', flow, ev.ltp ?? undefined);
+    wsSignalService.broadcastMarketFlow('market_quote', symbol, flow, ev.ltp ?? undefined);
     return true;
   }
 
   if (ev.k === 't') {
-    wsSignalService.broadcastMarketFlow(
-      'market_trade',
-      symbol,
-      { hcSym, qty: ev.qty ?? null, side: ev.side ?? null },
-      ev.price ?? undefined,
-    );
+    const flow = { hcSym, qty: ev.qty ?? null, side: ev.side ?? null };
+    recordEvent('market_trade', flow, ev.price ?? undefined);
+    wsSignalService.broadcastMarketFlow('market_trade', symbol, flow, ev.price ?? undefined);
     return true;
   }
 
@@ -209,6 +258,10 @@ function spawnStream(options: Parameters<typeof startHeatChartingBridge>[0] = {}
   ];
 
   const child = spawn(pythonBin, args, { stdio: ['ignore', 'pipe', 'pipe'] });
+  bridgeState.running = true;
+  child.on('exit', () => {
+    bridgeState.running = false;
+  });
   let buffer = '';
   child.stdout?.on('data', (chunk: Buffer) => {
     buffer += chunk.toString('utf-8');

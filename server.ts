@@ -53,7 +53,7 @@ import { initCache } from "./src/server/cacheService";
 import { initQueues, shutdownQueues } from "./src/server/queues";
 import { startRedis, stopRedis } from "./src/server/redisManager";
 import { wsSignalService } from "./src/server/websocketService";  // PHASE 3.2: WebSocket
-import { startHeatChartingBridge, stopHeatChartingBridge, handleHeatChartingNifty50, handleHeatChartingHistory } from "./src/server/heatchartingBridge";
+import { startHeatChartingBridge, stopHeatChartingBridge, handleHeatChartingNifty50, handleHeatChartingHistory, handleHeatChartingStatus } from "./src/server/heatchartingBridge";
 import log from "./src/server/logger";
 import { randomUUID } from "crypto";
 import { isAuthorizedInternalCaller, isAuthorizedInternalOrUser, makeRateLimiter } from "./src/server/internalAuth";
@@ -520,6 +520,7 @@ async function startServer() {
   app.get("/api/stream", sseHandler);
   app.get("/api/heatcharting/nifty50", handleHeatChartingNifty50);
   app.get("/api/heatcharting/history", handleHeatChartingHistory);
+  app.get("/api/heatcharting/status", handleHeatChartingStatus);
   // Genuinely internal: only strategy_optimizer.py and scoring_engine.py call this, both via
   // http://127.0.0.1:3000 on the same host. Was reachable from the internet with no check at
   // all despite the name — any caller could inject a fabricated alert into every connected

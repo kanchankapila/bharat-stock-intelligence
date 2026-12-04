@@ -10,15 +10,18 @@ vi.mock('../websocketService', () => ({
   },
 }));
 
-const { mockAuthorized, mockSpawn } = vi.hoisted(() => ({ mockAuthorized: vi.fn(), mockSpawn: vi.fn() }));
+const { mockAuthorized, mockSpawn, mockLoopback, limiter } = vi.hoisted(() => ({
+  mockAuthorized: vi.fn(), mockSpawn: vi.fn(), mockLoopback: vi.fn(() => false), limiter: { limited: false },
+}));
 vi.mock('../internalAuth', () => ({
   isAuthorizedInternalOrUser: mockAuthorized,
-  makeRateLimiter: () => () => false,
+  isLoopbackRequest: mockLoopback,
+  makeRateLimiter: () => () => limiter.limited,
 }));
 vi.mock('child_process', () => ({ spawn: mockSpawn }));
 
 import { EventEmitter } from 'events';
-import { forwardHeatChartingEvent, extractSymbol, handleHeatChartingHistory, handleHeatChartingNifty50,
+import { forwardHeatChartingEvent, extractSymbol, handleHeatChartingHistory, handleHeatChartingNifty50, handleHeatChartingStatus,
   startHeatChartingBridge, stopHeatChartingBridge } from '../heatchartingBridge';
 
 function fakeRes() {
@@ -32,13 +35,38 @@ describe('heatchartingBridge routes (AF-20261204-05)', () => {
   it('refuse an unauthorised caller before touching the paid session', async () => {
     mockAuthorized.mockResolvedValue(false);
     const fetchSpy = vi.spyOn(globalThis, 'fetch');
-    for (const h of [handleHeatChartingNifty50, handleHeatChartingHistory]) {
+    for (const h of [handleHeatChartingNifty50, handleHeatChartingHistory, handleHeatChartingStatus]) {
       const res = fakeRes();
       await h({ query: {}, socket: {} } as any, res);
       expect(res.statusCode).toBe(401);
     }
     expect(fetchSpy).not.toHaveBeenCalled();
     fetchSpy.mockRestore();
+  });
+
+  it('rate-limits remote callers on the vendor routes only, never the app on loopback', async () => {
+    mockAuthorized.mockResolvedValue(true);
+    limiter.limited = true;
+    const fetchStub = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('{"symbols":[],"bars":[]}'));
+    try {
+      mockLoopback.mockReturnValue(false);
+      for (const h of [handleHeatChartingNifty50, handleHeatChartingHistory]) {
+        const res = fakeRes();
+        await h({ query: {}, socket: {} } as any, res);
+        expect(res.statusCode).toBe(429);
+      }
+      const status = fakeRes();
+      await handleHeatChartingStatus({ query: {}, socket: {} } as any, status);
+      expect(status.statusCode).not.toBe(429);
+      mockLoopback.mockReturnValue(true);
+      const local = fakeRes();
+      await handleHeatChartingHistory({ query: {}, socket: {} } as any, local);
+      expect(local.statusCode).not.toBe(429);
+    } finally {
+      limiter.limited = false;
+      mockLoopback.mockReturnValue(false);
+      fetchStub.mockRestore();
+    }
   });
 });
 
