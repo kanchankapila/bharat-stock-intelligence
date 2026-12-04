@@ -43,7 +43,7 @@ export const marketRouter = router({
     .query(async () => {
       const events = await dbAll<any>(`
         SELECT * FROM eco_calendar
-        WHERE event_date >= date('now')
+        WHERE event_date >= (date('now'))::date   -- native DATE vs translated TEXT (2026-12-04)
         ORDER BY event_date, event_time
         LIMIT 10
       `);

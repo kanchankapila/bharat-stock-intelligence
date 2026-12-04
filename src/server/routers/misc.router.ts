@@ -281,7 +281,8 @@ export const miscRouter = router({
       const key = `inst_deals_${input.symbol ?? 'all'}_${input.days}`;
       return fetchWithCache(key, async () => {
         const params: any[] = [];
-        let where = `deal_date >= date('now', '-${input.days} days')`;
+        // deal_date is a native DATE; date('now', ...) translates to TEXT, so cast it back (2026-12-04)
+        let where = `deal_date >= (date('now', '-${input.days} days'))::date`;
         if (input.symbol) { where += ` AND symbol = ?`; params.push(input.symbol.toUpperCase()); }
         return dbAll<any>(`
           SELECT symbol, exchange, sector, action, deal_type, deal_date, counterparty,
