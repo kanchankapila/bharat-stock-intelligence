@@ -13,37 +13,41 @@ STOCKLIST_TS_PATH = os.path.join(os.path.dirname(SCRIPTS_DIR), "src", "data", "s
 ET_MAPPINGS_PATH = os.path.join(SCRIPTS_DIR, "et_mappings.json")
 
 
-def main():
-    if not os.path.exists(ET_MAPPINGS_PATH):
-        print(f"Error: {ET_MAPPINGS_PATH} does not exist. Run fetch_et_companyid_mappings.py first.")
-        return
+def merge_field(mappings_path, field):
+    """Fill missing `field` values in stocklist.json/.ts/.js from a mappings file. An entry that
+    carries the ISIN it was verified against is applied only to the row with that ISIN."""
+    with open(mappings_path, "r", encoding="utf-8-sig") as f:
+        entries = {e["symbol"].strip().upper(): e for e in json.load(f)
+                   if e.get("symbol") and e.get(field)}
 
-    if not os.path.exists(STOCKLIST_JSON_PATH):
-        print(f"Error: {STOCKLIST_JSON_PATH} does not exist.")
-        return
-
-    with open(ET_MAPPINGS_PATH, "r", encoding="utf-8") as f:
-        et_list = json.load(f)
-
-    et_map = {}
-    for entry in et_list:
-        sym = entry.get("symbol")
-        if sym and entry.get("companyid"):
-            et_map[sym.upper()] = entry.get("companyid")
-
-    with open(STOCKLIST_JSON_PATH, "r", encoding="utf-8") as f:
+    with open(STOCKLIST_JSON_PATH, "r", encoding="utf-8-sig") as f:
         stock_list = json.load(f)
 
     updated_count = 0
     for entry in stock_list:
-        sym = entry.get("symbol")
-        if sym and not entry.get("companyid"):
-            sym_upper = sym.strip().upper()
-            if sym_upper in et_map:
-                entry["companyid"] = et_map[sym_upper]
-                updated_count += 1
+        sym = (entry.get("symbol") or "").strip().upper()
+        found = entries.get(sym)
+        if not found or entry.get(field):
+            continue
+        if found.get("isin") and found["isin"] != entry.get("isin"):
+            print(f"skip {sym}: mapping ISIN {found['isin']} != stocklist ISIN {entry.get('isin')}")
+            continue
+        entry[field] = found[field]
+        updated_count += 1
 
-    print(f"Successfully filled companyid for {updated_count} stocks in stocklist.json")
+    print(f"Successfully filled {field} for {updated_count} stocks in stocklist.json")
+    write_stocklist(stock_list)
+    return updated_count
+
+
+def main():
+    if not os.path.exists(ET_MAPPINGS_PATH):
+        print(f"Error: {ET_MAPPINGS_PATH} does not exist. Run fetch_et_companyid_mappings.py first.")
+        return
+    merge_field(ET_MAPPINGS_PATH, "companyid")
+
+
+def write_stocklist(stock_list):
 
     with open(STOCKLIST_JSON_PATH, "w", encoding="utf-8") as f:
         json.dump(stock_list, f, indent=2, ensure_ascii=False)
