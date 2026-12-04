@@ -497,6 +497,9 @@ class TestSilentNoWriteGuards:
         monkeypatch.setattr(regime_detector, 'HMM_PATH', hmm_path)
         monkeypatch.setattr(regime_detector, '_load_hmm_features',
                              lambda lookback_days=None, as_of_date=None: pd.DataFrame())
+        monkeypatch.setattr(regime_detector, '_has_column', lambda *a: False)
+        monkeypatch.setattr(regime_detector, '_read_dated',
+                             lambda sql, params: pd.DataFrame(index=pd.DatetimeIndex([])))
 
         with pytest.raises(regime_detector.NoRegimeData):
             regime_detector.update_regime("2026-07-05")

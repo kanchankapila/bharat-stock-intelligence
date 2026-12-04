@@ -12748,3 +12748,4 @@ Closed AF-20261127-06, AF-20261120-02 and AF-20261119-24 on live reads (11:22-11
 - No split on native bars since 09-29 had been applied (`FVSPLT` text, and the old PREV_CLOSE flagged the ex-date bar). Fixed in `1dfbeabd`, 10 factors added (AF-20261204-01).
 - First h21 champion: h21 publishes "validated" from the 06:00 run; its paired t against 12-1 momentum is 0.22 (judgement in AF-20261203-14).
 - Backups beside the scripts in `research/out/af-20261203-07/` (`*.dump`). No service restarted.
+- 07:30: CI on `92f08f8d` (pushed 06:37 by another session) failed one test: `test_update_regime_raises_when_features_empty` reached a real database after `d7a3f91f` added a read to `update_regime`; it passed locally only against production. Test now mocks both reads (reproduced and re-run with the database unreachable). 06:00 `bqa-daily`: model steps succeeded, no retrain, h21 published validated for the first time.
