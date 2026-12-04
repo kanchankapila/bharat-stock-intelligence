@@ -41,6 +41,25 @@ describe('ohlcv-corporate-action-gap (unadjusted split/bonus gaps, read-only)', 
   beforeEach(async () => {
     await dbRun(`DELETE FROM "${SCHEMA}".stock_ohlcv`);
     await dbRun(`DELETE FROM "${SCHEMA}".ohlcv_adjustment_factors`);
+    await dbRun(`DELETE FROM "${SCHEMA}".corporate_actions`);
+  });
+
+  // AF-20261203-15 (a): TECHM's 1:1 bonus of 2026-11-30 sat unadjusted for four sessions because the
+  // factor row this check needed comes only from the weekly ohlcv_adjust run.
+  it('a -50% bar next to a declared bonus warns before any factor row exists', async () => {
+    await seedBars('BONUSCO', 3, 0.5);
+    await dbRun(`INSERT INTO "${SCHEMA}".corporate_actions (symbol, ex_date, action_type, source)
+                 VALUES ('BONUSCO', CURRENT_DATE - 3, 'BONUS', 'NSE_BULK')`);
+    const r = await run();
+    expect(r.status).toBe('warn');
+    expect(r.detail).toContain('BONUSCO');
+  });
+
+  it('a -50% bar next to a declared dividend still passes', async () => {
+    await seedBars('DIVCO', 3, 0.5);
+    await dbRun(`INSERT INTO "${SCHEMA}".corporate_actions (symbol, ex_date, action_type, source)
+                 VALUES ('DIVCO', CURRENT_DATE - 3, 'DIVIDEND', 'NSE_BULK')`);
+    expect((await run()).status).toBe('pass');
   });
 
   it('a -50% bar next to a 1:2 factor warns and names the symbol plus the dry-run/apply commands', async () => {

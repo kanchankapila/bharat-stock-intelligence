@@ -1191,6 +1191,8 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
     // forever; 45 days of bars gives LAG() prior history at the left edge. Seam definition is
     // repair_unadjusted_splits.py's: zero-volume bars are synthetic and dropped before LAG, and
     // a factor ex_date within +-5 days. An already-adjusted history has no seam, so no gap.
+    // A declared action (corporate_actions SPLIT/BONUS/OTHER) counts too: the factor row comes only from
+    // the weekly ohlcv_adjust run, so TECHM's 1:1 bonus of 2026-11-30 sat unseen (AF-20261203-15 a).
     sql: `WITH sessions AS (
             SELECT DISTINCT date FROM stock_ohlcv
             WHERE date >= current_date - 30
@@ -1211,8 +1213,11 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
           ), matched AS (
             SELECT DISTINCT g.symbol, g.date
             FROM candidate_gaps g
-            JOIN ohlcv_adjustment_factors a ON a.symbol = g.symbol
-             AND a.ex_date BETWEEN g.date - 5 AND g.date + 5
+            WHERE EXISTS (SELECT 1 FROM ohlcv_adjustment_factors a WHERE a.symbol = g.symbol
+                           AND a.ex_date BETWEEN g.date - 5 AND g.date + 5)
+               OR EXISTS (SELECT 1 FROM corporate_actions ca WHERE ca.symbol = g.symbol
+                           AND ca.action_type IN ('SPLIT', 'BONUS', 'OTHER')
+                           AND ca.ex_date BETWEEN g.date - 5 AND g.date + 5)
           )
           SELECT COUNT(*) AS gap_count,
                  COUNT(DISTINCT symbol) AS symbol_count,
