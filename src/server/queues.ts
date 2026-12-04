@@ -240,7 +240,7 @@ let trendlyneChecklistCycleWorker: Worker | null = null;
 
 // ─── Stock-refresh worker processor (PHASE 1: Now persists OHLCV) ──────────
 
-async function processStockRefresh(job: Job): Promise<{ count: number; persisted: number; skipped?: boolean; success?: boolean; failedSteps?: string[] }> {
+async function processStockRefresh(job: Job): Promise<{ count: number; persisted: number; skipped?: boolean; success?: boolean; failedSteps?: string[]; monitorAlreadyRecorded?: boolean }> {
   // 2026-08-06: the exchange never opened on a trading holiday, so there is no new EOD OHLCV
   // bar to persist -- fetchAndPersistOHLCVData() would just re-fetch/re-write yesterday's
   // close. Never dispatched by closed-day-early-batch, so a plain holiday check is enough.
@@ -248,15 +248,15 @@ async function processStockRefresh(job: Job): Promise<{ count: number; persisted
     console.log('[QUEUE] stock-refresh skipped — trading holiday, no new EOD bar to persist');
     return { count: 0, persisted: 0, skipped: true };
   }
+  const T = new StepTracker('stock-refresh');
   const { fetchAndPersistOHLCVData } = await import('./liveStockData');
   const result = await fetchAndPersistOHLCVData();
   // Alert delivery must not abort the OHLCV persist that already succeeded, but it used to be
   // a bare .catch(console.error) -- every ACTIVE price_alerts row could silently stop firing
-  // with stock-refresh still stamped green. The completed handler below honours success:false.
-  const T = new StepTracker('stock-refresh');
+  // with stock-refresh still stamped green. finish() records the run; the handler below does not.
   await checkPriceAlerts().catch(e => T.fail('checkPriceAlerts', e));
   const verdict = T.finish();
-  return { ...result, success: verdict.ok, failedSteps: verdict.failedSteps };
+  return { ...result, success: verdict.ok, failedSteps: verdict.failedSteps, monitorAlreadyRecorded: verdict.monitorAlreadyRecorded };
 }
 
 // Evaluates ACTIVE price_alerts against the just-refreshed live prices and pushes a broadcastAlert
@@ -414,7 +414,7 @@ async function processWalkForwardOptimize(job: Job): Promise<any> {
 
 // ─── ML daily ops worker processor ───────────────────────────────────────────
 
-async function processLiveScreenerCollect(_job: Job): Promise<{ skipped: boolean; success?: boolean; failedSteps?: string[] }> {
+async function processLiveScreenerCollect(_job: Job): Promise<{ skipped: boolean; success?: boolean; failedSteps?: string[]; monitorAlreadyRecorded?: boolean }> {
   if (!(await isMarketOpen())) {
     console.log('[QUEUE] live-screener-collect skipped — outside NSE market hours');
     // Skipped is not a success -- same bug class as technical-signals (2026-08-12): an
@@ -422,12 +422,12 @@ async function processLiveScreenerCollect(_job: Job): Promise<{ skipped: boolean
     // whatever this queue's LAST REAL run actually reported.
     return { skipped: true };
   }
+  const T = new StepTracker('live-screener-collect');
   const { runLiveScreenerCollection } = await import('./liveScreenerCollector');
   await runLiveScreenerCollection();
   // The two scoring steps below are non-fatal to collection but were .catch(console.warn):
   // live_screener_appearances.ml_win_probability and the capitulation filter_key could stop
   // being written every 15 min with this job still green.
-  const T = new StepTracker('live-screener-collect');
 
   // Score this cycle's matches against the currently-active ML model right after
   // collecting them, so the Intraday Edge tab's ml_win_probability is fresh every 15 min.
@@ -447,10 +447,10 @@ async function processLiveScreenerCollect(_job: Job): Promise<{ skipped: boolean
   await runPython('live_capitulation_screener.py', [], 3 * 60_000)
     .catch(e => T.fail('live_capitulation_screener', e));
   const verdict = T.finish();
-  return { skipped: false, success: verdict.ok, failedSteps: verdict.failedSteps };
+  return { skipped: false, success: verdict.ok, failedSteps: verdict.failedSteps, monitorAlreadyRecorded: verdict.monitorAlreadyRecorded };
 }
 
-async function processIntradayFetcher(_job: Job): Promise<{ skipped: boolean; success?: boolean; failedSteps?: string[] }> {
+async function processIntradayFetcher(_job: Job): Promise<{ skipped: boolean; success?: boolean; failedSteps?: string[]; monitorAlreadyRecorded?: boolean }> {
   // Cron is weekday+time only, so it still fires on a trading holiday — guard on the
   // holiday-aware live status so intraday fetches no-op on holidays/off-hours.
   if (!(await isMarketOpen())) {
@@ -469,13 +469,13 @@ async function processIntradayFetcher(_job: Job): Promise<{ skipped: boolean; su
   // job_heartbeat and job_run_history both said 'success' while the fetch wrote nothing, and
   // the failures only surfaced as "untracked step failures" in the daily digest. A failed
   // fetcher must propagate so the .on('failed') handler records it like every sibling job.
+  const T = new StepTracker('intraday-fetcher');
   await runPython('intraday_fetcher.py', ['--lookback-days', '1'], 840_000);
   // AF-20261117-15: alert on open plans whose stop/target the fresh 15-min bars just touched.
-  const T = new StepTracker('intraday-fetcher');
   const { checkRecPlanHits } = await import('./recPlanAlerts');
   await checkRecPlanHits().catch(e => T.fail('rec_plan_alerts', e));
   const verdict = T.finish();
-  return { skipped: false, success: verdict.ok, failedSteps: verdict.failedSteps };
+  return { skipped: false, success: verdict.ok, failedSteps: verdict.failedSteps, monitorAlreadyRecorded: verdict.monitorAlreadyRecorded };
 }
 
 async function processMoverCapture(_job: Job): Promise<{ skipped: boolean }> {
@@ -2042,7 +2042,7 @@ export async function initQueues(): Promise<boolean> {
       },
     );
 
-    // The success===false guard below: processStockRefresh's own StepTracker already wrote this
+    // The monitorAlreadyRecorded guard below: processStockRefresh's own StepTracker already wrote this
     // job's true verdict, and a blanket 'success' stamp here would overwrite it -- the same shape
     // registerJob.ts guards for. Kept OUTSIDE the handler body on purpose: holidayJobSkip.test.ts
     // asserts on a 500-char slice measured from the handler's opening line, so a comment inside it
@@ -2053,7 +2053,7 @@ export async function initQueues(): Promise<boolean> {
         return;
       }
       console.log(`[QUEUE] stock-refresh completed: ${result.count} stocks`);
-      if (result?.success === false) return;
+      if (result?.monitorAlreadyRecorded) return;
       recordHeartbeat('stock-refresh', 'success', undefined, bullJobDurationMs(job));
     });
     stockWorker.on('failed', (job, err) => {
@@ -2655,11 +2655,11 @@ export async function initQueues(): Promise<boolean> {
       processIntradayFetcher,
       { connection, concurrency: 1, lockDuration: 10 * 60 * 1000, lockRenewTime: 2 * 60 * 1000 },
     );
-    intradayFetcherWorker.on('completed', (job, result?: { skipped?: boolean; success?: boolean }) => {
+    intradayFetcherWorker.on('completed', (job, result?: { skipped?: boolean; monitorAlreadyRecorded?: boolean }) => {
       console.log('[QUEUE] intraday-fetcher completed');
       if (result?.skipped) return;
       // processIntradayFetcher's StepTracker already wrote the verdict -- don't clobber it.
-      if (result?.success === false) return;
+      if (result?.monitorAlreadyRecorded) return;
       recordHeartbeat('intraday-fetcher', 'success', undefined, bullJobDurationMs(job));
     });
     intradayFetcherWorker.on('failed', (job, err) => {
@@ -2864,11 +2864,11 @@ export async function initQueues(): Promise<boolean> {
       processLiveScreenerCollect,
       { connection, concurrency: 1, lockDuration: 8 * 60 * 1000 }
     );
-    liveScreenerCollectWorker.on('completed', (job, result?: { skipped?: boolean; success?: boolean }) => {
+    liveScreenerCollectWorker.on('completed', (job, result?: { skipped?: boolean; monitorAlreadyRecorded?: boolean }) => {
       console.log('[QUEUE] live-screener-collect completed');
       if (result?.skipped) return;
       // processLiveScreenerCollect's StepTracker already wrote the verdict -- don't clobber it.
-      if (result?.success === false) return;
+      if (result?.monitorAlreadyRecorded) return;
       recordHeartbeat('live-screener-collect', 'success', undefined, bullJobDurationMs(job));
     });
     liveScreenerCollectWorker.on('failed', (job, err) => {
@@ -2941,10 +2941,8 @@ export async function initQueues(): Promise<boolean> {
     });
     const nseBulkBlockWorker = new Worker('nse-bulk-block',
       async () => {
-        const T = new StepTracker('nse-bulk-block');
-        await T.runQuiet('nse_bulk_block_fetcher', () => runPython('nse_bulk_block_fetcher.py', [], 3 * 60_000));
-        const verdict = T.finish();
-        if (!verdict.ok) throw new Error(`nse-bulk-block failed: ${verdict.failedSteps.join(',')}`);
+        // One step, so no StepTracker: its finish() and the handlers below would both record the run.
+        await runPython('nse_bulk_block_fetcher.py', [], 3 * 60_000);
         return { success: true };
       },
       { connection, concurrency: 1, lockDuration: 5 * 60_000 });
@@ -2969,10 +2967,8 @@ export async function initQueues(): Promise<boolean> {
       async (job) => {
         // A restart catch-up can fire at any hour; a run that captures nothing must not read as success.
         if (await shouldSkipOnTradingHoliday(job) || !(await isMarketOpen())) return { skipped: true };
-        const T = new StepTracker('nse-orderbook-depth');
-        await T.runQuiet('nse_orderbook_depth_fetcher', () => runPython('nse_orderbook_depth_fetcher.py', [], 12 * 60_000));
-        const verdict = T.finish();
-        if (!verdict.ok) throw new Error(`nse-orderbook-depth failed: ${verdict.failedSteps.join(',')}`);
+        // One step, so no StepTracker: its finish() and the handlers below would both record the run.
+        await runPython('nse_orderbook_depth_fetcher.py', [], 12 * 60_000);
         return { success: true };
       },
       { connection, concurrency: 1, lockDuration: 15 * 60_000 });
@@ -3011,11 +3007,11 @@ export async function initQueues(): Promise<boolean> {
           ['--only-latest-per-symbol-period', '--max-requests', '600', '--min-interval', '1.5'], 35 * 60_000));
         await T.run('q2-drift-grader', () => runPython('q2_drift_shadow_arm.py', ['--persist'], 10 * 60_000));
         const verdict = T.finish();
-        if (!verdict.ok) throw new Error(`q2-drift-shadow-arm failed: ${verdict.failedSteps.join(',')}`);
-        return { success: true };
+        return { success: verdict.ok, monitorAlreadyRecorded: verdict.monitorAlreadyRecorded };
       },
       { connection, concurrency: 1, lockDuration: 60 * 60_000 });
     q2DriftWorker.on('completed', (job) => {
+      if (job.returnvalue?.monitorAlreadyRecorded) return;
       recordHeartbeat('q2-drift-shadow-arm', 'success', undefined, bullJobDurationMs(job));
     });
     q2DriftWorker.on('failed', (job, err) => {
