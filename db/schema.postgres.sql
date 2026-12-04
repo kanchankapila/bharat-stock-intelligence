@@ -3346,7 +3346,7 @@ CREATE TABLE IF NOT EXISTS "screener_history_log" (
   "exit_date" DATE,
   "source" TEXT NOT NULL,
   "updated_at" TIMESTAMPTZ DEFAULT now(),
-  PRIMARY KEY ("symbol", "screener_id", "entry_date")
+  PRIMARY KEY ("symbol", "screener_id", "entry_date", "source")
 );
 
 -- ── screener_instances ─────────────────────────────────────────────
