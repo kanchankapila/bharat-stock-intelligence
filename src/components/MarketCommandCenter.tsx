@@ -91,21 +91,10 @@ interface MarketCommandCenterProps {
 // full pages) — this page's job is composition and prioritization, not new math.
 export const MarketCommandCenter: React.FC<MarketCommandCenterProps> = ({ onSelectStock, onSelectIndex, userId }) => {
   return (
-    <div className="v1-page space-y-6 pb-10">
-      <V4QuickNav />
-
-      {/* Header */}
-      <div className="v1-header">
-        <div className="v1-header-left">
-          <h1 className="v1-title-page flex items-center gap-2.5">
-            <LayoutDashboard className="w-6 h-6 text-indigo-400" />
-            Market Command Center
-          </h1>
-          <p className="text-sm text-slate-400">
-            Real-time market regime, sector momentum, F&O positioning, and pre-trading-day briefing
-          </p>
-        </div>
-        <div className="v1-header-actions flex items-center gap-3">
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <V4QuickNav />
+        <div className="flex items-center gap-3 ml-auto">
           <RegimeBadge />
           <LiveClock />
         </div>

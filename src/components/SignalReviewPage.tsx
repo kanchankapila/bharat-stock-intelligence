@@ -90,7 +90,7 @@ export function SignalReviewPage({ onSelectSymbol }: { onSelectSymbol?: (symbol:
       <div className="v5-card col-span-12 p-4">
         <div className="mb-3 flex items-center gap-2">
           <Radio className="h-4 w-4 text-[var(--v5-positive)]" />
-          <h2 className="v5-title text-lg font-semibold">Signal Review</h2>
+          <h2 className="v5-title text-lg font-semibold">Outcome Ledger &amp; Engine Health</h2>
         </div>
 
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">

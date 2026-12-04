@@ -56,13 +56,13 @@ const StockSymbolSearch: React.FC<{ onSelect: (symbol: string, name?: string) =>
   const results = data?.stocks ?? [];
   return (
     <div className="relative">
-      <div className="flex items-center gap-2 bg-[var(--v6-bg)] border border-[var(--v6-border)] rounded-lg px-3 py-2">
-        <Search className="w-3.5 h-3.5 text-[var(--v6-faint)] shrink-0" />
+      <div className="flex items-center gap-2 bg-slate-900/70 border border-slate-700/60 rounded-lg px-3 py-2 focus-within:border-indigo-500">
+        <Search className="w-3.5 h-3.5 text-slate-400 shrink-0" />
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Search stock symbol or name…"
-          className="bg-transparent outline-none text-xs text-[var(--v6-ink)] placeholder:text-[var(--v6-faint)] w-full"
+          className="bg-transparent outline-none text-xs text-slate-100 placeholder:text-slate-500 w-full font-data"
         />
       </div>
       {q.length >= 1 && results.length > 0 && (
@@ -84,9 +84,9 @@ const StockSymbolSearch: React.FC<{ onSelect: (symbol: string, name?: string) =>
 };
 
 const FieldLabel: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <label className="block text-[10px] font-bold text-[var(--v6-faint)] uppercase tracking-wider mb-1">{children}</label>
+  <label className="block v1-data-label mb-1">{children}</label>
 );
-const inputCls = 'w-full bg-[var(--v6-bg)] border border-[var(--v6-border)] text-[var(--v6-ink)] text-xs font-mono rounded-lg px-3 py-2 focus:outline-none focus:border-[var(--v6-accent)]';
+const inputCls = 'v1-input w-full text-xs font-data';
 
 // ─── Add Stock form ─────────────────────────────────────────────────────────
 

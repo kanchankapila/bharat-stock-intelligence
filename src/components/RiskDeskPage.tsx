@@ -82,7 +82,7 @@ export function RiskDeskPage({ onSelectSymbol }: { onSelectSymbol?: (symbol: str
       <div className="v5-card col-span-12 p-4">
         <div className="mb-3 flex items-center gap-2">
           <ShieldCheck className="h-4 w-4 text-[var(--v5-positive)]" />
-          <h2 className="v5-title text-lg font-semibold">Risk Desk</h2>
+          <h2 className="v5-title text-lg font-semibold">Market Regime &amp; Factor Exposure</h2>
         </div>
 
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">

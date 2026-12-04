@@ -93,7 +93,7 @@ export function OptionsDeskPage({ onSelectSymbol }: { onSelectSymbol?: (symbol: 
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <Activity className="h-4 w-4 text-[var(--v5-positive)]" />
-            <h2 className="v5-title text-lg font-semibold">Options Desk</h2>
+            <h2 className="v5-title text-lg font-semibold">Option Chain &amp; OI Snapshot</h2>
             <AsOfLine source="option chain (MoneyControl), stock_options_oi, max-pain and rollover tables" fetchedAt={chainQ.dataUpdatedAt || optionsQ.dataUpdatedAt} />
           </div>
           <input

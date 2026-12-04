@@ -1107,19 +1107,10 @@ export const StockIntelligencePage: React.FC<StockIntelligencePageProps> = ({
   const isWatched = symbol ? watchlist.includes(symbol) : false;
 
   return (
-    <div className="v1-page space-y-6 pb-10">
-      <V4QuickNav />
-
-      {/* Header */}
-      <div className="v1-header">
-        <div className="v1-header-left">
-          <h1 className="v1-title-page flex items-center gap-2.5">
-            <Compass className="w-6 h-6 text-indigo-400" />
-            Stock Intelligence
-          </h1>
-          <p className="text-sm text-slate-400">Deep fundamental, technical, ownership, and F&O analysis per NSE stock</p>
-        </div>
-        <div className="v1-header-actions">
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <V4QuickNav />
+        <div className="ml-auto">
           <SymbolSearch onSelect={setSymbol} />
         </div>
       </div>

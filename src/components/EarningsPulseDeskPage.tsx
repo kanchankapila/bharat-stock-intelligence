@@ -87,7 +87,7 @@ export function EarningsPulseDeskPage({
       <div className="v5-card col-span-12 p-4 xl:col-span-5">
         <div className="mb-3 flex items-center gap-2">
           <CalendarClock className="h-4 w-4 text-[var(--v5-positive)]" />
-          <h2 className="v5-title text-lg font-semibold">Earnings Pulse</h2>
+          <h2 className="v5-title text-lg font-semibold">Earnings Calendar &amp; Surprise Feed</h2>
         </div>
 
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-2">

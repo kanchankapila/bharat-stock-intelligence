@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { trpc } from '../lib/trpc';
-import { Send, Settings, Save, AlertCircle, CheckCircle2, Eye } from 'lucide-react';
+import { Send, Save, AlertCircle, CheckCircle2, Eye } from 'lucide-react';
 
 export const V2Settings: React.FC = () => {
   // Telegram Settings state
@@ -104,20 +104,13 @@ export const V2Settings: React.FC = () => {
   };
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6 pb-12">
-      <div>
-        <h2 className="text-2xl font-black text-slate-100 italic tracking-tighter uppercase font-mono flex items-center gap-2">
-          <Settings className="w-6 h-6 text-indigo-400" /> SYSTEM SETTINGS
-        </h2>
-        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">Configure institutional integrations & authorization settings</p>
-      </div>
-
+    <div className="max-w-2xl space-y-6 pb-12">
       {/* 1. Telegram Settings Panel */}
-      <div className="p-6 bg-terminal-panel border border-terminal-border rounded-2xl space-y-6">
-        <div className="flex items-center justify-between border-b border-terminal-border pb-4">
+      <div className="v1-card p-6 space-y-6">
+        <div className="flex items-center justify-between border-b border-white/10 pb-4">
           <div>
-            <h3 className="text-sm font-black text-slate-200 uppercase tracking-wider font-mono">Telegram Alerts Bot</h3>
-            <p className="text-[10px] text-slate-500 font-medium">Relay all real-time alerts & signals to a Telegram channel/chat.</p>
+            <h3 className="v1-title-card">Telegram Alerts Bot</h3>
+            <p className="text-xs text-slate-400 mt-0.5">Relay all real-time alerts &amp; signals to a Telegram channel/chat.</p>
           </div>
           <button 
             type="button"
@@ -184,10 +177,10 @@ export const V2Settings: React.FC = () => {
       </div>
 
       {/* 1b. Recommendations Digest Panel */}
-      <div className="p-6 bg-terminal-panel border border-terminal-border rounded-2xl space-y-6">
-        <div className="border-b border-terminal-border pb-4">
-          <h3 className="text-sm font-black text-slate-200 uppercase tracking-wider font-mono">Recommendations Digest</h3>
-          <p className="text-[10px] text-slate-500 font-medium">
+      <div className="v1-card p-6 space-y-6">
+        <div className="border-b border-white/10 pb-4">
+          <h3 className="v1-title-card">Recommendations Digest</h3>
+          <p className="text-xs text-slate-400 mt-0.5">
             Swing/positional (unified_recommendations) + intraday picks, normally sent automatically at 08:15 IST weekdays. Preview the formatted text or send it to the Telegram chat above right now.
           </p>
         </div>
@@ -229,10 +222,10 @@ export const V2Settings: React.FC = () => {
       </div>
 
       {/* 2. NiftyTrader Settings Panel */}
-      <div className="p-6 bg-terminal-panel border border-terminal-border rounded-2xl space-y-6">
-        <div className="border-b border-terminal-border pb-4">
-          <h3 className="text-sm font-black text-slate-200 uppercase tracking-wider font-mono">NiftyTrader Integration</h3>
-          <p className="text-[10px] text-slate-500 font-medium">Configure authorization token for live market screeners & option chain fetching.</p>
+      <div className="v1-card p-6 space-y-6">
+        <div className="border-b border-white/10 pb-4">
+          <h3 className="v1-title-card">NiftyTrader Integration</h3>
+          <p className="text-xs text-slate-400 mt-0.5">Configure authorization token for live market screeners &amp; option chain fetching.</p>
         </div>
 
         <form onSubmit={handleSaveNT} className="space-y-4">
