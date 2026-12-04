@@ -1,0 +1,17 @@
+﻿node.exe : npm notice run bharat-stock-intelligence@0.0.0 npx
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Users\amitk\AppData\Roaming\ ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (npm notice run ...gence@0.0.0 npx:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+npm notice run vitest run
+
+ RUN  v5.0.5 D:/Github/bharat-stock-intelligence
+
+
+ Test Files  331 passed | 12 skipped (343)
+      Tests  2625 passed | 46 skipped (2671)
+   Start at  17:46:12
+   Duration  388.64s (import 74%, tests 19%, transform 4%, setup 2%, worker 1%)
+

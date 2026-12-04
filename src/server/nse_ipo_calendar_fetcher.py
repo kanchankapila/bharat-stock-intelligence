@@ -1,10 +1,10 @@
 """
 nse_ipo_calendar_fetcher.py
 ============================
-Fetches NSE's own primary-market IPO calendar (current/upcoming/past issues) via the
-`nse` (NseIndiaApi) package -- live-verified 2026-07-30 to be more reliable than the
-`nsepython` package (several of its functions have real bugs: undefined `logger`,
-KeyError on 'data', 404s on report endpoints tested live). This is genuinely new data:
+Fetches NSE's own primary-market IPO calendar (current/upcoming/past issues) through the
+shared NseClient (the `nse` package was used until its cookie page began returning 403 on
+2026-12-03; it had been chosen 2026-07-30 over `nsepython`, whose functions had real bugs).
+This is genuinely new data:
 no existing fetcher in this codebase covers the IPO calendar (confirmed via a full grep
 sweep of src/server/*.py before building this).
 
@@ -20,13 +20,14 @@ Run:
 
 from pydantic import BaseModel
 
-from datetime import datetime
+from datetime import datetime, timedelta
 
-from nse import NSE
+from nse_filings_common import NseClient
 
 from db_compat import execute, executemany, connect
 
 PHASES = ("current", "upcoming", "past")
+API = "https://www.nseindia.com/api"
 
 
 def ensure_schema(con=None) -> None:
@@ -77,15 +78,19 @@ def _normalize(record: dict, phase: str) -> tuple | None:
     )
 
 
-def fetch_all() -> dict:
+def fetch_all(client=None, today=None) -> dict:
     """Returns {phase: [raw records]} -- kept separate from parsing so a live_datasource
     test can assert on the real NSE response shape directly."""
-    out = {}
-    with NSE(download_folder=".") as nse:
-        out["current"] = nse.listCurrentIPO() or []
-        out["upcoming"] = nse.listUpcomingIPO() or []
-        out["past"] = nse.listPastIPO() or []
-    return out
+    # The `nse` package warms its session on /option-chain, which NSE answers 403 since
+    # 2026-12-03; the shared client warms on the homepage and reaches the same APIs.
+    client = client or NseClient(max_requests=10, log_prefix="[nse_ipo]")
+    today = today or datetime.now()
+    past = (f"{API}/public-past-issues?from_date={(today - timedelta(90)):%d-%m-%Y}"
+            f"&to_date={today:%d-%m-%Y}")
+    urls = {"current": f"{API}/ipo-current-issue",
+            "upcoming": f"{API}/all-upcoming-issues?category=ipo",
+            "past": past}
+    return {phase: client.get_json(url) or [] for phase, url in urls.items()}
 
 
 def save(by_phase: dict) -> int:

@@ -1,0 +1,110 @@
+Fri Dec  4 07:53:24 IST 2026
+........................................................................ [  1%]
+........................................................................ [  2%]
+........................................................................ [  4%]
+........................................................................ [  5%]
+........................................................................ [  7%]
+........................................................................ [  8%]
+........................................................................ [ 10%]
+........................................................................ [ 11%]
+........................................................................ [ 13%]
+........................................................................ [ 14%]
+........................................................................ [ 16%]
+........................................................................ [ 17%]
+........................................................................ [ 19%]
+........................................................................ [ 20%]
+........................................................................ [ 22%]
+........................................................................ [ 23%]
+........................................................................ [ 25%]
+........................................................................ [ 26%]
+........................................................................ [ 28%]
+........................................................................ [ 29%]
+........................................................................ [ 31%]
+........................................................................ [ 32%]
+........................................................................ [ 34%]
+........................................................................ [ 35%]
+........................................................................ [ 37%]
+........................................................................ [ 38%]
+........................................................................ [ 40%]
+........................................................................ [ 41%]
+........................................................................ [ 42%]
+........................................................................ [ 44%]
+........................................................................ [ 45%]
+.............................ssssssssssssssssssssssssssss.ssssssssssssss [ 47%]
+sssssssssssssssssssssssssssssssssssssssssssssssssssssss.ssssssssssssssss [ 48%]
+ssssssssssssssssssssssssssssssss.....sssssss..ssssssssssssssssssssssssss [ 50%]
+sssssssssssssssssssssssssssssssssssssssssssssssssssssssss.ssssss.sssssss [ 51%]
+ssssssssssssssssssssssssssssssss........................................ [ 53%]
+........................................................................ [ 54%]
+........................................................................ [ 56%]
+........................................................................ [ 57%]
+........................................................................ [ 59%]
+........................................................................ [ 60%]
+........................................................................ [ 62%]
+........................................................................ [ 63%]
+........................................................................ [ 65%]
+........................................................................ [ 66%]
+........................................................................ [ 68%]
+........................................................................ [ 69%]
+........................................................................ [ 71%]
+........................................................................ [ 72%]
+........................................................................ [ 74%]
+........................................................................ [ 75%]
+........................................................................ [ 77%]
+........................................................................ [ 78%]
+........................................................................ [ 80%]
+........................................................................ [ 81%]
+........................................................................ [ 83%]
+........................................................................ [ 84%]
+........................................................................ [ 85%]
+........................................................................ [ 87%]
+........................................................................ [ 88%]
+........................................................................ [ 90%]
+........................................................................ [ 91%]
+....................s................................................... [ 93%]
+........................................................................ [ 94%]
+........................................................................ [ 96%]
+........................................................................ [ 97%]
+........................................................................ [ 99%]
+................................                                         [100%]
+============================== warnings summary ===============================
+src/server/tests/test_accuracy_shadow_arms.py::test_no_sector_slot_arm_is_blank_for_a_session_whose_slot_columns_are_all_nan_and_leaves_others_computed
+src/server/tests/test_accuracy_shadow_arms.py::test_new_arm_leaves_every_existing_arm_unchanged_and_is_blank_without_the_confluence_columns
+src/server/tests/test_accuracy_shadow_arms.py::test_new_arm_leaves_every_existing_arm_unchanged_and_is_blank_without_the_confluence_columns
+src/server/tests/test_accuracy_shadow_arms.py::test_new_arm_leaves_every_existing_arm_unchanged_and_is_blank_without_the_confluence_columns
+  D:\Github\bharat-stock-intelligence\backend-python\venv\Lib\site-packages\numpy\lib\_function_base_impl.py:3023: RuntimeWarning: invalid value encountered in divide
+    c /= stddev[:, None]
+
+src/server/tests/test_accuracy_shadow_arms.py::test_no_sector_slot_arm_is_blank_for_a_session_whose_slot_columns_are_all_nan_and_leaves_others_computed
+src/server/tests/test_accuracy_shadow_arms.py::test_new_arm_leaves_every_existing_arm_unchanged_and_is_blank_without_the_confluence_columns
+src/server/tests/test_accuracy_shadow_arms.py::test_new_arm_leaves_every_existing_arm_unchanged_and_is_blank_without_the_confluence_columns
+src/server/tests/test_accuracy_shadow_arms.py::test_new_arm_leaves_every_existing_arm_unchanged_and_is_blank_without_the_confluence_columns
+  D:\Github\bharat-stock-intelligence\backend-python\venv\Lib\site-packages\numpy\lib\_function_base_impl.py:3024: RuntimeWarning: invalid value encountered in divide
+    c /= stddev[None, :]
+
+src/server/tests/test_performance_tracker.py::TestMaxDrawdownOverflow::test_negative_control_unclipped_cumprod_over_the_same_shape_does_overflow
+  D:\Github\bharat-stock-intelligence\backend-python\venv\Lib\site-packages\numpy\_core\fromnumeric.py:54: RuntimeWarning: overflow encountered in accumulate
+    return bound(*args, **kwds)
+
+src/server/tests/test_regime_detector.py: 21 warnings
+  d:\Github\bharat-stock-intelligence\src\server\tests\test_regime_detector.py:157: UserWarning: pandas only supports SQLAlchemy connectable (engine/connection) or database string URI or sqlite3 DBAPI2 connection. Other DBAPI2 objects are not tested. Please consider using SQLAlchemy.
+    return pd.read_sql_query(sql, conn, params=tuple(params))
+
+src/server/tests/test_regime_macro_from_close.py: 46 warnings
+  D:\Github\bharat-stock-intelligence\src\server\tests\test_regime_macro_from_close.py:45: UserWarning: pandas only supports SQLAlchemy connectable (engine/connection) or database string URI or sqlite3 DBAPI2 connection. Other DBAPI2 objects are not tested. Please consider using SQLAlchemy.
+    return lambda sql, params=(): pd.read_sql_query(sql, conn, params=tuple(params))
+
+src/server/tests/test_regime_macro_from_close.py::test_backfilled_marker_written_only_if_column_exists[False]
+src/server/tests/test_regime_macro_from_close.py::test_backfilled_marker_written_only_if_column_exists[True]
+  D:\Github\bharat-stock-intelligence\src\server\tests\test_regime_macro_from_close.py:119: UserWarning: pandas only supports SQLAlchemy connectable (engine/connection) or database string URI or sqlite3 DBAPI2 connection. Other DBAPI2 objects are not tested. Please consider using SQLAlchemy.
+    row = pd.read_sql_query("SELECT * FROM market_regimes", conn).iloc[0]
+
+src/server/tests/test_screener_combo_finder.py::TestDayLevelAggregation::test_search_combinations_respects_min_signal_floor
+src/server/tests/test_trade_journal.py::test_two_trades_on_one_date_are_one_observation
+  D:\Github\bharat-stock-intelligence\backend-python\venv\Lib\site-packages\scipy\stats\_axis_nan_policy.py:592: RuntimeWarning: Precision loss occurred in moment calculation due to catastrophic cancellation. This occurs when the data are nearly identical. Results may be unreliable.
+    res = hypotest_fun_out(*samples, **kwds)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+4575 passed, 281 skipped, 80 warnings in 1176.57s (0:19:36)
+exit 0
+Fri Dec  4 08:13:12 IST 2026

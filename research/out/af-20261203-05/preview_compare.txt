@@ -1,0 +1,11 @@
+D:\Github\bharat-stock-intelligence\research\out\af-20261203-05\earnings_preview_old.py:278: RuntimeWarning: Mean of empty slice
+  return R, np.nanmean(L, axis=1)
+D:\Github\bharat-stock-intelligence\src\server\earnings_preview.py:285: RuntimeWarning: Mean of empty slice
+  return R, np.nanmean(L, axis=1)
+growth table symbol-quarters old 24836 new 24760; pat_yoy changed 92 (gained 0, lost 76)
+old: events 30332 liquid 11622 | pat_yoy IC equal +0.2489 (t 15.05) learned +0.3920 (t 25.33) | verdict {"forecast_ic_pass": true, "reaction_tradeable_pass": false, "learned_promoted": true, "primary_score": "score_learned"}
+     learned abn_1d IC +0.0236 (t 1.85)
+     learned abn_5d IC -0.0027 (t -0.18)
+new: events 30332 liquid 11622 | pat_yoy IC equal +0.2488 (t 15.09) learned +0.3915 (t 25.40) | verdict {"forecast_ic_pass": true, "reaction_tradeable_pass": false, "learned_promoted": true, "primary_score": "score_learned"}
+     learned abn_1d IC +0.0237 (t 1.86)
+     learned abn_5d IC -0.0025 (t -0.17)
