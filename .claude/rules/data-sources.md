@@ -84,8 +84,7 @@ The **NSE symbol** (e.g., `HDFCBANK`, `INFY`, `BAJAJ-AUTO`) is the single source
 | Trendlyne | `tlid` / `tlname` | Numeric string / kebab slug | `533` / `hdfc-bank-ltd` |
 | ET / ETnow | `companyid` | Numeric string | `9195` |
 | ISIN (universal) | `isin` | 12-char alphanumeric | `INE040A01034` |
-| MoneyControl stockid | `stockid` | Numeric string | `592009` |
-| MarketsMojo | `stockid` _(shared)_ | Numeric string | `592009` |
+| MarketsMojo | `stockid` | Numeric string | `592009` |
 | Tickertape | `tickertape_sid` | Provider slug / ticker | `HDFCBANK` / `AUFI` |
 | Upstox V3 | _(derived from isin)_ | `"NSE_EQ\|" + isin` | `NSE_EQ\|INE040A01034` |
 | TejHQ | `symbol` | Uppercase ticker | `HDFCBANK` |
@@ -97,7 +96,7 @@ two `nse_stocks` rows share is our error, never MC's: the ISIN match names the o
 does not carry the symbol (the old "first suggestion as best effort" seeded 54 wrong codes), and never write a code another
 active stock carries. DQ check `nse-stocks-mcsymbol-unique` fails on any shared active code.
 
-**MarketsMojo (onboarded 2026-08-11)** — 5 fetchers (`marketsmojo_{technical,financials,fintrend,index,shareholding}_fetcher.py`) writing 5 `marketsmojo_*_history` tables. It reuses the **MoneyControl `stockid`**, read from `scripts/stocklist.json` via each fetcher's `load_sid_map()`; there is no new opaque id, so nothing was added to `StockMapping`. Requires a `Referer: https://www.marketsmojo.com/` header. Note the shared id: a `stockid` alone does not identify the *provider*, so any future table keyed on it needs the provider in the PK per the composite-key rule below — the existing 5 are keyed on `symbol`, which sidesteps it.
+**MarketsMojo (onboarded 2026-08-11)** — 5 fetchers (`marketsmojo_{technical,financials,fintrend,index,shareholding}_fetcher.py`) writing 5 `marketsmojo_*_history` tables. It keys on `stockid`, read from `scripts/stocklist.json` via each fetcher's `load_sid_map()`. **Corrected 2026-12-04:** this was documented as "the MoneyControl `stockid`", but it is MarketsMojo's own `Id` (MoneyControl's `priceapi .../equitycash/{mcsymbol}` payload does not carry it). Resolve a missing one with `scripts/fetch_marketsmojo_stockid.py`: `www.marketsmojo.com/common_services/searchScrips?section=stock&domain=mm&SearchPhrase=SYM` (User-Agent only) gives candidates, and MarketsMojo's own stock page must list exactly our ISIN (AF-20261203-16). Data endpoints need a `Referer: https://www.marketsmojo.com/` header. Any future table keyed on `stockid` still needs the provider in the PK per the composite-key rule below; the existing 5 are keyed on `symbol`.
 
 **Tickertape** — `tickertape_sid` is populated for about two thirds of `stocklist.ts` rows (2026-12-03). Powers batch live quotes (`https://quotes-api.tickertape.in/quotes?sids=...`), scorecards (`analyze.api.tickertape.in/stocks/scorecard/{symbol}`), and deals insights (`analyze.api.tickertape.in/stocks/deals/insight`). When querying by SID, always map via `(symbol, isin, tickertape_sid)` to avoid collision, and verify timestamp `ts` age (<10 min) and prior close agreement within 0.5%.
 
