@@ -27,7 +27,7 @@ from pathlib import Path
 import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from db_compat import connect  # noqa: E402
+from db_compat import connect, executemany_batched  # noqa: E402
 from pydantic import BaseModel, Field
 
 BASE_URL = "https://www.marketsmojo.com/technical_card/getCardInfo"
@@ -152,7 +152,7 @@ def write_technical_history(conn, symbol: str, series: dict, fetched_at: str,
     `known` skips dates already stored. Pass None (or --full) to force a complete re-upsert,
     which is what a backfill or a vendor restatement needs.
     """
-    written = 0
+    params = []
     for (indicator, period), rows in series.items():
         since = (known or {}).get((symbol, indicator, period))
         for row in rows:
@@ -163,27 +163,29 @@ def write_technical_history(conn, symbol: str, series: dict, fetched_at: str,
             if since and row_date <= since:
                 continue
             details = {k: v for k, v in row.items() if k not in _COMMON_KEYS}
-            conn.execute(
-                """
-                INSERT INTO marketsmojo_technical_history
-                    (symbol, indicator, period, date, price, grade, flag, details, fetched_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-                ON CONFLICT(symbol, indicator, period, date) DO UPDATE SET
-                    price      = excluded.price,
-                    grade      = excluded.grade,
-                    flag       = excluded.flag,
-                    details    = excluded.details,
-                    fetched_at = excluded.fetched_at
-                """,
-                (
-                    symbol, indicator, period, row_date,
-                    row.get("price"), row.get("grade"), row.get("flag"),
-                    json.dumps(details), fetched_at,
-                ),
-            )
-            written += 1
+            params.append((
+                symbol, indicator, period, row_date,
+                row.get("price"), row.get("grade"), row.get("flag"),
+                json.dumps(details), fetched_at,
+            ))
+    # Batched: one round trip per row made a never-stored symbol (~4,500 rows) cost ~10s.
+    executemany_batched(
+        conn,
+        """
+        INSERT INTO marketsmojo_technical_history
+            (symbol, indicator, period, date, price, grade, flag, details, fetched_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(symbol, indicator, period, date) DO UPDATE SET
+            price      = excluded.price,
+            grade      = excluded.grade,
+            flag       = excluded.flag,
+            details    = excluded.details,
+            fetched_at = excluded.fetched_at
+        """,
+        params,
+    )
     conn.commit()
-    return written
+    return len(params)
 
 
 def run(symbols: list[str] | None = None, full: bool = False) -> None:
@@ -194,6 +196,10 @@ def run(symbols: list[str] | None = None, full: bool = False) -> None:
     known = None if full else load_known_max_dates(conn)
     if known is not None:
         print(f"[marketsmojo technical] {len(known)} existing series known -- fetching new dates only")
+        # Stored symbols first: a never-stored one writes years of history, and a run killed inside
+        # that backfill must not leave already-tracked symbols without today's row.
+        stored = {key[0] for key in known}
+        symbols = sorted(symbols, key=lambda s: s not in stored)
 
     def _fetch(symbol: str):
         """Runs on a worker thread: HTTP only. The DB connection stays on the main

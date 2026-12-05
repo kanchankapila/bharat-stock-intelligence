@@ -87,3 +87,35 @@ def test_unseen_series_is_not_skipped_by_another_symbols_high_water_mark(db):
     """The guard keys on (symbol, indicator, period); a busy symbol must not suppress a new one."""
     known = {("OTHERSYM", "indigraph", "d"): "2026-08-12"}
     assert write_technical_history(db, "TESTSYM", SERIES, "2026-08-12", known=known) == 3
+
+
+def test_a_symbols_rows_go_to_the_database_in_one_batch(db):
+    """2026-12-05: one round trip per row made a never-stored symbol cost ~10s, and the 821
+    stockids filled on 12-04 pushed the step past its 40-min budget."""
+    per_row = []
+    real = db.execute
+    db.execute = lambda sql, *a: (per_row.append(sql), real(sql, *a))[1]
+    try:
+        assert write_technical_history(db, "TESTSYM", SERIES, "2026-08-12", known={}) == 3
+    finally:
+        db.execute = real
+    assert not [s for s in per_row if "INSERT" in s]
+    assert db.execute("SELECT COUNT(*) AS n FROM marketsmojo_technical_history").fetchone()["n"] == 3
+
+
+def test_stored_symbols_are_written_before_never_stored_ones(monkeypatch):
+    """A run killed inside a backfill must not leave already-tracked symbols without today's row."""
+    import marketsmojo_technical_fetcher as f
+
+    written = []
+    monkeypatch.setattr(f, "BATCH_GAP_SEC", 0)
+    monkeypatch.setattr(f, "load_sid_map", lambda: {"AAANEW": "1", "BBBOLD": "2", "CCCOLD": "3"})
+    monkeypatch.setattr(f, "connect", lambda: type("C", (), {"close": lambda self: None})())
+    monkeypatch.setattr(f, "load_known_max_dates", lambda conn: {
+        ("BBBOLD", "indigraph", "d"): "2026-08-11", ("CCCOLD", "indigraph", "d"): "2026-08-11"})
+    monkeypatch.setattr(f, "fetch_technical_history", lambda sid, session: SERIES)
+    monkeypatch.setattr(f, "write_technical_history", lambda conn, symbol, *a: written.append(symbol) or 0)
+
+    f.run()
+
+    assert written == ["BBBOLD", "CCCOLD", "AAANEW"]
