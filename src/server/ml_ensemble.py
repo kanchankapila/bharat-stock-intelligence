@@ -3890,6 +3890,7 @@ def _propagate_and_gate_recommendation_log(conn: ConnWrapper) -> None:
           AND status = 'ACTIVE'
           AND date(signal_date) >= date('now', '-14 days')
     """)
+    conn.commit()  # the gates below commit only when they expire a row
     default_threshold = regime_threshold(conn)   # fallback for rows with no stamped nifty_regime
     # trading-day-exempt: not a lookback -- this is an AGE THRESHOLD passed to the expiry
     # gates, used as `if signal_date < cutoff_date: expire`. An empty trading day just means

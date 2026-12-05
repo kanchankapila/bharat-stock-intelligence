@@ -154,6 +154,31 @@ def test_expiry_gate_falls_back_to_raw_when_uncalibrated(monkeypatch):
     assert row['status'] == 'ACTIVE'
 
 
+@pytest.mark.parametrize("edge_adjusted", [False, True])
+def test_propagation_is_committed_when_nothing_expires(monkeypatch, edge_adjusted):
+    """run() closes the connection without committing, and the only commit was inside the
+    expire-something branch: a run that expired no row discarded every propagated probability."""
+    import ml_ensemble
+    from ml_ensemble import _propagate_and_gate_recommendation_log
+    monkeypatch.setattr(ml_ensemble, "use_postgres", lambda: False)
+
+    conn = _make_gate_db()
+    if edge_adjusted:
+        _enable_edge_adjustment(conn)
+    today = datetime.date.today().isoformat()
+    conn.execute(
+        "INSERT INTO technical_signals (symbol, date, win_probability) VALUES ('KEEP', ?, 0.70)", (today,)
+    )
+    _insert_rec(conn, 'KEEP', today, win_probability=0.55)
+    conn.commit()
+
+    _propagate_and_gate_recommendation_log(conn)
+    conn.rollback()  # what close() does to anything left uncommitted
+
+    row = conn.execute("SELECT win_probability FROM recommendation_log WHERE symbol='KEEP'").fetchone()
+    assert row['win_probability'] == pytest.approx(0.70)
+
+
 # ── flag-gated regime-aware abstention (edge_adjustment_enabled) ───────────────
 
 def _enable_edge_adjustment(conn):
