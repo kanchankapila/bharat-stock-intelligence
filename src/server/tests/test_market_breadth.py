@@ -109,11 +109,12 @@ class TestComputeBreadth:
         assert out.index.name == "date"
 
 
-def test_run_ignores_partial_muhurat_session(monkeypatch):
-    names = [f"S{i}" for i in range(25)]
-    rows = [(d, s, 100.0 + k) for k, d in enumerate(["2026-11-05", "2026-11-06"]) for s in names]
-    rows += [("2026-11-08", s, 200.0) for s in names[:22]]    # thin capture, still above MIN_UNIVERSE
-    rows += [("2026-11-09", s, 110.0) for s in names]
+def test_run_skips_a_thin_date_without_being_told_its_date(monkeypatch):
+    # AF-20261129-03: 2026-02-01 had 322 names against ~2,250, and a fixed date list missed it.
+    names = [f"S{i}" for i in range(100)]
+    rows = [(d, s, 100.0 + k) for k, d in enumerate(["2026-01-29", "2026-01-30"]) for s in names]
+    rows += [("2026-02-01", s, 200.0) for s in names[:22]]    # thin capture, still above MIN_UNIVERSE
+    rows += [("2026-02-02", s, 110.0) for s in names]
     written = []
     monkeypatch.setattr(market_breadth, "read_df",
                         lambda *a, **k: pd.DataFrame(rows, columns=["date", "symbol", "close"]))
@@ -122,5 +123,31 @@ def test_run_ignores_partial_muhurat_session(monkeypatch):
     market_breadth.run()
 
     by_date = {r[0]: r for r in written}
-    assert "2026-11-08" not in by_date
-    assert by_date["2026-11-09"][2] == pytest.approx(1.0)     # every name advanced against 11-06
+    assert "2026-02-01" not in by_date
+    assert by_date["2026-02-02"][2] == pytest.approx(1.0)     # every name advanced against 01-30
+
+
+def test_top_up_keeps_a_stored_value_it_cannot_recompute(monkeypatch):
+    # AF-20261129-03: `--days 420` wrote NULL over older rows inside its own warm-up window.
+    from pg_test_support import pg_memory_conn
+    conn = pg_memory_conn()
+    conn.execute("""CREATE TABLE market_breadth (date TEXT PRIMARY KEY, pct_above_200dma REAL,
+                    adv_decline_ratio REAL, pct_at_20d_high REAL, net_highs_lows REAL, computed_at TEXT)""")
+    conn.execute("INSERT INTO market_breadth VALUES ('2026-01-30', 0.25, 0.9, 0.5, -0.25, 'old')")
+    names = [f"S{i}" for i in range(25)]
+    rows = [(d, s, 100.0 + k) for k, d in enumerate(["2026-01-29", "2026-01-30"]) for s in names]
+    monkeypatch.setattr(market_breadth, "read_df",
+                        lambda *a, **k: pd.DataFrame(rows, columns=["date", "symbol", "close"]))
+
+    def _executemany(sql, r):
+        for row in r:
+            conn.execute(sql, row)
+        return len(r)
+    monkeypatch.setattr(market_breadth, "executemany", _executemany)
+
+    market_breadth.run(days=420)
+
+    got = conn.execute("SELECT * FROM market_breadth WHERE date = '2026-01-30'").fetchone()
+    assert got["pct_above_200dma"] == pytest.approx(0.25)     # 2 bars cannot recompute a 200-day average
+    assert got["net_highs_lows"] == pytest.approx(-0.25)
+    assert got["adv_decline_ratio"] == pytest.approx(1.0)     # a value it can compute still replaces

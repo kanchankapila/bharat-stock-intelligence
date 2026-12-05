@@ -20,6 +20,7 @@ Run:  python market_breadth.py            # full backfill from all history
 
 import argparse
 import datetime
+import sys
 
 import numpy as np
 import pandas as pd
@@ -31,9 +32,10 @@ HIGH_WINDOW = 20       # short-term momentum-breadth lookback
 HL_WINDOW = 252        # ~52 trading weeks for new-high / new-low
 MIN_UNIVERSE = 20      # need a real cross-section before breadth is meaningful
 
-# NSE special sessions captured for only part of the universe. A thin day leaves a NaN in every
-# missing name's rolling window, which cut the 200dma universe to 2 names (AF-20261129-01).
-PARTIAL_SESSIONS = ('2026-11-08',)
+# A date captured for only part of the universe leaves a NaN in every missing name's rolling
+# window, which cut the 200dma universe to 2 names (AF-20261129-01, -03). Measured 2026-12-05:
+# 2026-02-01 sits at 0.14 of the prior-20-date median and every other stored date is above 0.8.
+THIN_SHARE = 0.5
 
 _COLUMNS = ["pct_above_200dma", "adv_decline_ratio", "pct_at_20d_high", "net_highs_lows"]
 
@@ -91,6 +93,15 @@ def compute_breadth(closes: pd.DataFrame,
     return out
 
 
+def drop_thin_dates(ohlcv: pd.DataFrame) -> pd.DataFrame:
+    counts = ohlcv.groupby("date")["symbol"].nunique().sort_index()
+    typical = counts.rolling(20, min_periods=1).median().shift(1)
+    thin = counts.index[counts < THIN_SHARE * typical]
+    if len(thin):
+        print(f"[BREADTH] Skipping partly captured date(s): {', '.join(map(str, thin))}", file=sys.stderr)
+    return ohlcv[~ohlcv["date"].isin(thin)]
+
+
 def run(days: int | None = None) -> int:
     """Read close history from stock_ohlcv, compute breadth per date, upsert market_breadth.
     Returns rows written. `days` bounds the read for a fast daily top-up (full backfill if None)."""
@@ -108,7 +119,7 @@ def run(days: int | None = None) -> int:
         print("[BREADTH] No OHLCV rows to compute breadth from.")
         return 0
 
-    ohlcv = ohlcv[~ohlcv['date'].astype(str).isin(PARTIAL_SESSIONS)]
+    ohlcv = drop_thin_dates(ohlcv)
     wide = ohlcv.pivot_table(index="date", columns="symbol", values="close").sort_index()
     breadth = compute_breadth(wide)
     breadth = breadth.dropna(how="all")
@@ -131,10 +142,10 @@ def run(days: int | None = None) -> int:
              (date, pct_above_200dma, adv_decline_ratio, pct_at_20d_high, net_highs_lows, computed_at)
            VALUES (?, ?, ?, ?, ?, ?)
            ON CONFLICT(date) DO UPDATE SET
-             pct_above_200dma = excluded.pct_above_200dma,
-             adv_decline_ratio = excluded.adv_decline_ratio,
-             pct_at_20d_high = excluded.pct_at_20d_high,
-             net_highs_lows = excluded.net_highs_lows,
+             pct_above_200dma = COALESCE(excluded.pct_above_200dma, market_breadth.pct_above_200dma),
+             adv_decline_ratio = COALESCE(excluded.adv_decline_ratio, market_breadth.adv_decline_ratio),
+             pct_at_20d_high = COALESCE(excluded.pct_at_20d_high, market_breadth.pct_at_20d_high),
+             net_highs_lows = COALESCE(excluded.net_highs_lows, market_breadth.net_highs_lows),
              computed_at = excluded.computed_at""",
         rows,
     )
