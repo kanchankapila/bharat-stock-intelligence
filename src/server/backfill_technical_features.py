@@ -49,8 +49,12 @@ def _rsi(closes: list[float], period: int = 14) -> float | None:
     deltas = [closes[i] - closes[i-1] for i in range(1, len(closes))]
     gains = [max(d, 0) for d in deltas]
     losses = [abs(min(d, 0)) for d in deltas]
-    avg_gain = sum(gains[-period:]) / period
-    avg_loss = sum(losses[-period:]) / period
+    # Wilder, as technicalSignalsService.computeRSI: the column has one definition (AF-20261119-15).
+    avg_gain = sum(gains[:period]) / period
+    avg_loss = sum(losses[:period]) / period
+    for gain, loss in zip(gains[period:], losses[period:]):
+        avg_gain = (avg_gain * (period - 1) + gain) / period
+        avg_loss = (avg_loss * (period - 1) + loss) / period
     if avg_loss == 0:
         return 100.0
     rs = avg_gain / avg_loss
