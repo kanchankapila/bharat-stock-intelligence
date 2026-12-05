@@ -36,7 +36,7 @@ from curl_cffi import requests
 
 from db_compat import connect
 from mc_symbol_map import MC_MAP_ROWS_SQL, build_mc_to_symbol
-from as_of import logical_write_floor
+from as_of import logical_trading_date, logical_write_floor
 import sys
 
 PATTERNS_URL = (
@@ -325,7 +325,7 @@ def main() -> None:
     con = connect()
     ensure_schema(con)
 
-    today = date.today().isoformat()
+    today = logical_trading_date()
     ts_floor = logical_write_floor(fallback=today)
     session = requests.Session()
 

@@ -20,11 +20,11 @@ from collections import defaultdict
 from db_compat import connect
 import as_of
 
-TODAY = datetime.date.today().isoformat()
+TODAY = as_of.logical_trading_date()
 # trading-day-exempt: reads this script's OWN output table (load_previous_sector_scores) for a
 # momentum delta, not a trading-day source. No prior snapshot -> momentum_change 0, which is
 # correct behaviour rather than a silent degradation.
-YESTERDAY = (datetime.date.today() - datetime.timedelta(days=1)).isoformat()
+YESTERDAY = (datetime.date.fromisoformat(TODAY) - datetime.timedelta(days=1)).isoformat()
 
 
 def ensure_schema(con):

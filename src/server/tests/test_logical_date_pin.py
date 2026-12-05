@@ -3,9 +3,11 @@
 the calendar date targeted 2026-12-05, which has no technical_signals row, and updated nothing.
 LOGICAL_TRADING_DATE pins the date for such a re-run; each step below must honour it.
 """
+import ast
 import datetime
 import os
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -82,3 +84,35 @@ def test_corporate_calendar_counts_days_from_the_pinned_session():
                "disp_date": datetime.date(2026, 12, 9), "ex_date": None, "dividend": None}]
     _, board = _build_forward_maps(events, {"IT": "INFY"})[:2]
     assert board == {"INFY": 5}
+
+
+# The fetchers behind the rows that had to be re-dated by hand after the Saturday re-run. Each name
+# below is the variable that becomes the row's `date`.
+@pytest.mark.parametrize("module, name", [
+    ("mc_pricefeed_fetcher.py", "today"),
+    ("mc_chart_patterns_fetcher.py", "today"),
+    ("nt_change_oi_fetcher.py", "today"),
+    ("tickertape_scorecard_fetcher.py", "today"),
+    ("screener_sector_rotation.py", "TODAY"),
+    ("moneycontrol_fetcher.py", "session_date"),
+])
+def test_session_snapshot_rows_are_dated_by_the_logical_date(module, name):
+    tree = ast.parse((Path(__file__).parent.parent / module).read_text(encoding="utf-8"))
+    values = [ast.unparse(n.value) for n in ast.walk(tree) if isinstance(n, ast.Assign)
+              and any(getattr(t, "id", getattr(t, "attr", None)) == name for t in n.targets)]
+    main_values = [v for v in values if "today" in v or "now" in v or "logical" in v]
+    assert main_values and all("logical_trading_date()" in v for v in main_values), values
+
+
+def test_moneycontrol_score_history_uses_the_session_date():
+    src = (Path(__file__).parent.parent / "moneycontrol_fetcher.py").read_text(encoding="utf-8")
+    assert src.count('"date": self.session_date') == 2
+    assert '"date": self.date_today' not in src
+
+
+def test_screener_rotation_dates_follow_the_pin():
+    import importlib
+    import screener_sector_rotation as m
+
+    m = importlib.reload(m)
+    assert (m.TODAY, m.YESTERDAY) == (PIN, "2026-12-03")

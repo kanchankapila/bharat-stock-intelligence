@@ -29,6 +29,7 @@ from datetime import date, timedelta
 
 import requests
 
+from as_of import logical_trading_date
 from db_compat import connect
 from tickertape_client import HEADERS, fetch_scorecard, load_tickertape_sid_map
 import sys
@@ -136,7 +137,7 @@ def main() -> None:
     session = requests.Session()
 
     session.headers.update(HEADERS)
-    today = date.today().isoformat()
+    today = logical_trading_date()
 
     def _fetch_one(item):
         symbol, sid = item

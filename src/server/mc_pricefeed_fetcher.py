@@ -43,7 +43,7 @@ from datetime import date, datetime
 from curl_cffi import requests
 
 from db_compat import connect
-from as_of import logical_write_floor
+from as_of import logical_trading_date, logical_write_floor
 import sys
 
 PRICEFEED_URL = "https://priceapi.moneycontrol.com/pricefeed/nse/equitycash/{scid}"
@@ -521,7 +521,7 @@ def main() -> None:
         print("[MCPricefeed] No stocks with mcsymbol found.")
         return
 
-    today = date.today().isoformat()
+    today = logical_trading_date()
     if not args.force and not args.symbol:
         from fetch_utils import filter_stale_symbols
         stocks = filter_stale_symbols(con, stocks, "mc_pricefeed_daily", date_col="date", as_of_date=today)
@@ -534,8 +534,8 @@ def main() -> None:
     session = requests.Session()
     # ts_floor anchors backfill_technical_signals' write guard to the last completed trading
     # session (not raw date.today()) -- see that function's docstring for why. `today` above
-    # is kept as-is for upsert_row/append_pe_pb_history, which genuinely want the actual
-    # calendar date as their per-day snapshot key.
+    # is the logical calendar date, not the last session: upsert_row/append_pe_pb_history key a
+    # per-day snapshot, and LOGICAL_TRADING_DATE pins it for a re-run of a lost session.
     ts_floor = logical_write_floor(fallback=today)
     ok = 0
     done = 0

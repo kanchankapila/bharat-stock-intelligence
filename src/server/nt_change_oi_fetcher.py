@@ -22,10 +22,10 @@ Run:
 from pydantic import BaseModel
 
 import argparse
-from datetime import date as _date
 
 import requests
 
+from as_of import logical_trading_date
 from db_compat import execute, executemany, query_all
 from fetch_utils import retry_get
 import sys
@@ -142,7 +142,7 @@ def run(target_index: str | None = None, snap_time: str = "15:20:00") -> None:
             print(f"[nt_chg_oi] Unknown index {target_index!r}. Known: {list(_get_nt_index_map())}")
             return
 
-    today = _date.today().isoformat()
+    today = logical_trading_date()
     print(f"[nt_chg_oi] Fetching OI change snapshot @{snap_time} for {list(nt_map)} ...")
     total = 0
     for index_name, (nt_symbol, exchange) in nt_map.items():

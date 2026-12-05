@@ -25,6 +25,7 @@ from curl_cffi import requests
 
 # Set sys.path so we can import db_compat
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+from as_of import logical_trading_date
 from db_compat import get_engine, use_postgres
 from data_integrity_repair import parse_loose_date
 
@@ -237,6 +238,7 @@ class MoneyControlFetcher:
         self.target_symbols = target_symbols
         self.batch_size = batch_size
         self.date_today = datetime.datetime.now().strftime("%Y-%m-%d")
+        self.session_date = logical_trading_date()
         ensure_tables_exist(self.engine)
 
     def _resolve_target_batch(self) -> list[dict]:
@@ -599,7 +601,7 @@ class MoneyControlFetcher:
             score_value = clean_float(score)
             scores_rows.append({
                 "symbol": symbol,
-                "date": self.date_today,
+                "date": self.session_date,
                 "source": "moneycontrol",
                 "score_type": score_type,
                 "score_value": score_value,
@@ -837,7 +839,7 @@ class MoneyControlFetcher:
                             score_label = excluded.score_label
                     """), {
                         "symbol": symbol,
-                        "date": self.date_today,
+                        "date": self.session_date,
                         "source": "moneycontrol",
                         "score_type": "insights_score",
                         "score_value": num_val,
