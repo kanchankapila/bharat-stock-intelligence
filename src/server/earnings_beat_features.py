@@ -31,6 +31,7 @@ from collections import defaultdict
 from sqlalchemy import text
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+from as_of import logical_trading_date
 from db_compat import get_engine, use_postgres
 
 # Neither MC endpoint feeding stock_earnings_beats (earning-forecast, hits-misses) exposes
@@ -167,7 +168,7 @@ def write_features(conn, date_str: str, features: list[dict]) -> int:
 
 def run(date_str: str | None = None) -> None:
     if date_str is None:
-        date_str = datetime.date.today().isoformat()
+        date_str = logical_trading_date()
     engine = get_engine()
     with engine.connect() as conn:
         features = compute_beat_features(conn, as_of=date_str)

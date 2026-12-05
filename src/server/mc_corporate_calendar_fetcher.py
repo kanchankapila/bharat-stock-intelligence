@@ -57,6 +57,7 @@ if _ROOT not in sys.path:
     sys.path.insert(0, _ROOT)
 
 os.environ.setdefault("USE_POSTGRES", "true")
+from as_of import logical_trading_date   # noqa: E402
 from db_compat import connect   # noqa: E402
 from mc_symbol_map import MC_MAP_ROWS_SQL, build_mc_to_symbol   # noqa: E402
 from fetch_utils import retry_get   # noqa: E402
@@ -247,7 +248,7 @@ def _build_forward_maps(events: list[dict], scid_map: dict) -> tuple[dict, dict,
       sym_board:    symbol → min_days_to_board_meeting
       sym_div_pct:  symbol → upcoming_div_pct (needs last close; computed later)
     """
-    today = date.today()
+    today = date.fromisoformat(logical_trading_date())
     cutoff = today + timedelta(days=_LOOKAHEAD_DAYS)
 
     # symbol → {days, amount}
@@ -291,7 +292,7 @@ def _stamp_technical_signals(con, ex_div: dict, board: dict, dry_run: bool) -> i
         return 0
 
     updated = 0
-    today = date.today()
+    today = date.fromisoformat(logical_trading_date())
 
     # Build a set of all symbols we want to touch
     all_syms = set(ex_div.keys()) | set(board.keys())

@@ -21,6 +21,7 @@ import datetime
 import pandas as pd
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..'))
+from as_of import logical_trading_date
 from db_compat import connect, read_df, executemany
 
 _IST        = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
@@ -137,7 +138,7 @@ def compute_intraday_features(date_str: str) -> pd.DataFrame:
 
 def run(date_str: str | None = None):
     if date_str is None:
-        date_str = datetime.datetime.now(tz=_IST).date().isoformat()
+        date_str = logical_trading_date()
 
     features = compute_intraday_features(date_str)
     if features.empty:

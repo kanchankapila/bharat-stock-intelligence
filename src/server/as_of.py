@@ -9,6 +9,7 @@ feature_engineering.py. This is the ONE place that pattern lives now. A test
 (tests/test_as_of_no_hand_rolled_joins.py) fails CI if a new hand-rolled "as of date" join is
 added anywhere else under src/server, so this doesn't quietly re-drift.
 """
+import os
 from typing import Sequence
 
 import pandas as pd
@@ -108,6 +109,11 @@ def logical_trading_date(cutoff_hour: int = 4, now=None) -> str:
     """
     import datetime
     if now is None:
+        # Pins a re-run of a lost session (e.g. Friday's chain run on Saturday): without it every
+        # `date = ?` write targets a day with no row. An explicit `now` is never overridden.
+        pinned = os.environ.get("LOGICAL_TRADING_DATE")
+        if pinned:
+            return datetime.date.fromisoformat(pinned).isoformat()
         now = datetime.datetime.now()
     d = now.date()
     if now.hour < cutoff_hour:

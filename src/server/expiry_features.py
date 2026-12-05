@@ -14,6 +14,7 @@ after in the same daily-ops chain.
 
 Run:  python expiry_features.py
 """
+from as_of import logical_trading_date
 from db_compat import connect
 
 
@@ -41,34 +42,33 @@ def backfill_days_to_expiry(con) -> None:
     for every symbol on every run (the severe smear bug, not just the milder latest-row one).
     """
     cur = con.cursor()
-    # nt_fno_expiry.expiry is TEXT -> compare against current_date::text;
-    # technical_signals.date is native DATE -> compare against bare CURRENT_DATE
-    # (the old CURRENT_DATE::text raised `date = text` and updated 0 rows every run).
+    # nt_fno_expiry.expiry is TEXT, technical_signals.date is native DATE; both take the ISO string.
+    today = logical_trading_date()
     cur.execute("""
         UPDATE technical_signals ts
         SET days_to_expiry = subq.days,
             is_expiry_day  = CASE WHEN subq.days = 0 THEN 1 ELSE 0 END
         FROM (
-            SELECT symbol, (MIN(expiry::date) - CURRENT_DATE) AS days
+            SELECT symbol, (MIN(expiry::date) - CAST(? AS date)) AS days
             FROM nt_fno_expiry
-            WHERE expiry >= CURRENT_DATE::text
+            WHERE expiry >= ?
             GROUP BY symbol
         ) subq
         WHERE ts.symbol = subq.symbol
-          AND ts.date = CURRENT_DATE
-    """)
+          AND ts.date = ?
+    """, (today, today, today))
     # Clear stale values for symbols that dropped out of the F&O universe (delisted from
     # F&O, or nt_fno_expiry's own refresh temporarily has no rows for them).
     cur.execute("""
         UPDATE technical_signals ts
         SET days_to_expiry = NULL, is_expiry_day = NULL
-        WHERE ts.date = CURRENT_DATE
+        WHERE ts.date = ?
           AND ts.days_to_expiry IS NOT NULL
           AND NOT EXISTS (
               SELECT 1 FROM nt_fno_expiry e
-              WHERE e.symbol = ts.symbol AND e.expiry >= CURRENT_DATE::text
+              WHERE e.symbol = ts.symbol AND e.expiry >= ?
           )
-    """)
+    """, (today, today))
     con.commit()
 
 
