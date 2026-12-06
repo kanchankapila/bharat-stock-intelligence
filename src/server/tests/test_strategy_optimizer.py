@@ -241,6 +241,34 @@ class TestPromotionGate:
         assert opt.conn is fresh_conn
         assert calls == {'saved': True, 'applied_scoring': True, 'applied_screeners': True}
 
+    def test_overrides_are_computed_on_a_fresh_connection(self, monkeypatch):
+        """2026-12-06 (AF-20261206-03): the 12-06 weekly retrain lost its optimiser run because
+        compute_screener_overrides() read through self.conn AFTER the 13-minute optimise() and
+        BEFORE the reconnect that only guarded the writes: 'server closed the connection
+        unexpectedly' at the first read. Every read after optimise() must see a fresh handle."""
+        result = {
+            'category_weights': {}, 'source_weights': {},
+            'optimised_test_objective': 0.40, 'baseline_test_objective': 0.55,
+            'baseline_win_rate': 0.5, 'optimised_win_rate': 0.5, 'improvement_pct': -27.3,
+        }
+        opt, _ = self._make_optimizer(monkeypatch, result)
+        seen = {}
+        monkeypatch.setattr(opt, 'compute_screener_overrides',
+                            lambda r: seen.setdefault('conn', opt.conn) and {})
+
+        class _DeadConn:
+            def close(self):
+                raise Exception("server closed the connection unexpectedly")
+
+        opt.conn = _DeadConn()
+        fresh_conn = object()
+        import db_compat as _db_compat
+        monkeypatch.setattr(_db_compat, 'connect', lambda *a, **k: fresh_conn)
+
+        opt.run(dry_run=False, apply=True)
+
+        assert seen['conn'] is fresh_conn
+
 
 class TestScreenerOverrideHoldoutGate:
     """Regression test for the second half of Finding #42: compute_screener_overrides()

@@ -480,28 +480,8 @@ class StrategyOptimizer:
               f"-> optimised={result['optimised_win_rate']:.1%}  "
               f"({result['improvement_pct']:+.1f}%)")
 
-        overrides = self.compute_screener_overrides(result)
-        print(f"[Optimizer] {len(overrides)} per-screener overrides computed.")
-
-        if dry_run:
-            print("[Optimizer] Dry-run: not saving.")
-            return
-
-        # Promotion gate (Finding #42, 2026-07-28 full-stack audit): optimise() already
-        # computes an honest held-out test score and logs a warning when the optimised
-        # weights underperform baseline on it -- but this used to save/apply regardless.
-        # These weights are read by scoring_engine.py at startup and drive every score
-        # platform-wide, so an overfit run must not reach app_settings at all, not just
-        # log a warning about it. Matches the already-proven gate pattern in
-        # backtest_optimizer.py (only updates app_settings when the holdout result beats
-        # the constraint/baseline).
-        if result['optimised_test_objective'] < result['baseline_test_objective']:
-            print("[Optimizer] Optimised weights underperform baseline on held-out test data -- "
-                  "NOT saving to screener_weight_history or applying to scoring_engine/screener_master.")
-            return result
-
-        # Reconnect before writing. self.conn has been held open since __init__, including
-        # across the differential_evolution call above (potentially several minutes of pure
+        # Reconnect right after optimise(), before ANY further read or write. self.conn has
+        # been held open since __init__, including across the differential_evolution call above (potentially several minutes of pure
         # CPU work) -- a connection idle that long can be closed server-side (Postgres
         # idle/network timeout) without pool_pre_ping ever catching it, since pre_ping only
         # validates a connection at POOL CHECKOUT and this one was checked out once and never
@@ -526,6 +506,29 @@ class StrategyOptimizer:
             # the same way six weeks later -- one class, two files, one fixed. Sharing the
             # helper is what stops a third instance.
             self.conn = reconnect(self.conn)
+            # 2026-12-06 (AF-20261206-03): this used to sit just before the writes, so the
+            # compute_screener_overrides() READS below ran on the stale handle and died with
+            # 'server closed the connection unexpectedly' after a 13-minute optimise().
+
+        overrides = self.compute_screener_overrides(result)
+        print(f"[Optimizer] {len(overrides)} per-screener overrides computed.")
+
+        if dry_run:
+            print("[Optimizer] Dry-run: not saving.")
+            return
+
+        # Promotion gate (Finding #42, 2026-07-28 full-stack audit): optimise() already
+        # computes an honest held-out test score and logs a warning when the optimised
+        # weights underperform baseline on it -- but this used to save/apply regardless.
+        # These weights are read by scoring_engine.py at startup and drive every score
+        # platform-wide, so an overfit run must not reach app_settings at all, not just
+        # log a warning about it. Matches the already-proven gate pattern in
+        # backtest_optimizer.py (only updates app_settings when the holdout result beats
+        # the constraint/baseline).
+        if result['optimised_test_objective'] < result['baseline_test_objective']:
+            print("[Optimizer] Optimised weights underperform baseline on held-out test data -- "
+                  "NOT saving to screener_weight_history or applying to scoring_engine/screener_master.")
+            return result
 
         self.save_to_history(result, overrides)
         self.apply_to_scoring_engine(result)
