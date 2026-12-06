@@ -192,6 +192,23 @@ def test_quote_and_trade_events_carry_the_nse_symbol(capsys):
     assert [o.get("symbol") for o in out] == ["HDFCBANK", "HDFCBANK"]
 
 
+def test_a_depth_event_with_an_empty_book_does_not_end_the_stream(capsys):
+    # AF-20261206-05: parse_depth_event returns None for a book with no positive levels, the raw
+    # event fell through to the depth branch and `parsed["hc_sym"]` raised KeyError, so the stream
+    # process exited and respawned every 30s (~1,080 times in one weekend).
+    client = hc.HeatChartingClient(cookie="hc_sess=test")
+    evs = [
+        {"k": "d", "s": "IN:NSE_EQ:1333", "bids": [], "asks": []},
+        {"k": "d5", "s": "IN:NSE_EQ:1333", "bids": [[0, 0]], "asks": [[0, 0]]},
+        {"k": "d", "s": "IN:NSE_EQ:1333", "bids": [[100.0, 5]], "asks": [[100.1, 7]]},
+    ]
+    with patch.object(client, "stream_events", return_value=iter(evs)):
+        hc._emit_stream_once(client, ["IN:NSE_EQ:1333"], {"IN:NSE_EQ:1333": "HDFCBANK"}, 1.0, False)
+    out = [json.loads(l) for l in capsys.readouterr().out.splitlines()]
+    assert [o.get("symbol") for o in out] == ["HDFCBANK"]
+    assert out[0]["best_bid"] == 100.0
+
+
 def test_an_unmapped_depth_snapshot_is_not_stored_under_the_provider_id():
     conn = _FakeConn()
     snap = hc.parse_depth_event({"k": "d", "s": "IN:NSE_EQ:383", "bids": [[419.15, 10]], "asks": [[419.25, 20]]})

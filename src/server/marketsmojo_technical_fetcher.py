@@ -18,6 +18,7 @@ et_stats_client.py uses for companyid) -- never hardcoded, per .claude/rules/dat
 
 import argparse
 import json
+import os
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -46,6 +47,10 @@ RATE_LIMIT_SEC = 0.5
 # of the universe). 8 workers measured at 6.7s/24 symbols with zero throttling -> ~8.5 min.
 MAX_WORKERS = 8
 BATCH_GAP_SEC = 0.5
+# The step's budget in queues.ts is 40 min. Stop starting batches at 36 so a slow night ends with
+# a report and committed rows instead of a SIGKILL (AF-20261206-04: 12-04 and 12-05 were killed
+# at exactly 40 min, normal is 11-17). MM_TECH_DEADLINE_SEC overrides it for a manual run.
+DEADLINE_SEC = float(os.environ.get("MM_TECH_DEADLINE_SEC", 36 * 60))
 
 CARDS = [
     "sectIndigraph_graph",
@@ -188,7 +193,23 @@ def write_technical_history(conn, symbol: str, series: dict, fetched_at: str,
     return len(params)
 
 
-def run(symbols: list[str] | None = None, full: bool = False) -> None:
+def order_symbols(symbols: list[str], known: dict[tuple[str, str, str], str]) -> list[str]:
+    """Stored symbols stalest first (a symbol's stalest series decides), never-stored ones last.
+
+    A run clipped by its budget must leave the symbols it reached freshest, so the next run starts
+    where this one stopped instead of re-reading the same alphabetical head. Never-stored symbols
+    write years of history, so they go after every tracked symbol (see run()).
+    """
+    stalest: dict[str, str] = {}
+    for (sym, _indicator, _period), d in known.items():
+        stalest[sym] = min(stalest.get(sym, d), d)
+    return sorted(symbols, key=lambda s: (s not in stalest, stalest.get(s, ""), s))
+
+
+def run(symbols: list[str] | None = None, full: bool = False,
+        deadline_sec: float | None = None, clock=time.monotonic) -> None:
+    deadline_sec = DEADLINE_SEC if deadline_sec is None else deadline_sec
+    t0 = clock()
     sid_map = load_sid_map()
     symbols = [s.upper() for s in symbols] if symbols else sorted(sid_map.keys())
     conn = connect()
@@ -198,8 +219,7 @@ def run(symbols: list[str] | None = None, full: bool = False) -> None:
         print(f"[marketsmojo technical] {len(known)} existing series known -- fetching new dates only")
         # Stored symbols first: a never-stored one writes years of history, and a run killed inside
         # that backfill must not leave already-tracked symbols without today's row.
-        stored = {key[0] for key in known}
-        symbols = sorted(symbols, key=lambda s: s not in stored)
+        symbols = order_symbols(symbols, known)
 
     def _fetch(symbol: str):
         """Runs on a worker thread: HTTP only. The DB connection stays on the main
@@ -214,7 +234,13 @@ def run(symbols: list[str] | None = None, full: bool = False) -> None:
     total_rows = 0
     ok = 0
     unmapped = 0
+    reached = len(symbols)
     for start in range(0, len(symbols), MAX_WORKERS):
+        if clock() - t0 > deadline_sec:
+            reached = start
+            print(f"[marketsmojo technical] DEADLINE {deadline_sec:.0f}s: stopped after {reached} of "
+                  f"{len(symbols)} symbols; the rest are the stalest and go first next run")
+            break
         batch = symbols[start:start + MAX_WORKERS]
         with ThreadPoolExecutor(max_workers=len(batch)) as pool:
             results = list(pool.map(_fetch, batch))
@@ -233,7 +259,7 @@ def run(symbols: list[str] | None = None, full: bool = False) -> None:
 
     conn.close()
     print(f"[marketsmojo technical] done -- {total_rows} rows written, "
-          f"{ok}/{len(symbols)} symbols succeeded ({unmapped} unmapped)")
+          f"{ok}/{reached} symbols succeeded ({unmapped} unmapped)")
 
 
 if __name__ == "__main__":

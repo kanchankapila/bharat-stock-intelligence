@@ -629,6 +629,8 @@ def _emit_stream_once(
     read_timeout = 2.0 if duration_sec is not None else 60.0
     for ev in client.stream_events(q=keys, d=keys, duration_sec=duration_sec, read_timeout_sec=read_timeout):
         parsed = parse_depth_event(ev) or parse_quote_event(ev) or parse_trade_event(ev) or ev
+        if parsed is ev and ev.get("k") in ("d", "d5"):
+            continue   # an empty book has no hc_sym key and nothing to store
         if parsed.get("k") in ("d", "d5"):
             depth_batch.append(parsed)
             summary = {k: v for k, v in parsed.items() if k not in ("bids", "asks")}
