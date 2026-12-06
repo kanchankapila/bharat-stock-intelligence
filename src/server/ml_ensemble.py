@@ -3675,7 +3675,8 @@ def promote_or_register(conn: ConnWrapper, ensemble: dict) -> int:
     else:
         reason = f"cv_auc {new_cv_auc:.4f} >= active {baseline['cv_auc']:.4f}+{PROMOTION_MARGIN}"
     print(f"[Ensemble] Promoted: {reason}")
-    return register_model(conn, ensemble, activate=True)
+    return register_model(conn, ensemble, activate=True,
+                          notes=f"label={new_label}; PROMOTED {reason}")
 
 
 _ENSEMBLE_CACHE: dict | None = None

@@ -98,3 +98,19 @@ class TestBootstrapUnchanged:
     def test_no_baseline_still_promotes(self, monkeypatch, gate):
         _run(monkeypatch, None, None, {"cv_auc": 0.61, "test_auc": 0.60, "label": "triple_barrier"})
         assert gate["activate"] is True
+
+
+class TestPromotionReasonIsStored:
+    """AF-20261119-15: the reason a candidate was promoted only went to stdout, which the job
+    runner truncates, so the registry could not show what the gate read."""
+
+    def test_promoted_row_notes_carry_label_and_reason(self, monkeypatch, gate):
+        _run(monkeypatch, INCUMBENT, REAL_EDGE,
+             {"cv_auc": 0.62, "test_auc": 0.60, "label": "triple_barrier"})
+        assert gate["activate"] is True
+        assert gate["notes"].startswith("label=triple_barrier; PROMOTED ")
+        assert "LABEL CHANGED" in gate["notes"]
+
+    def test_bootstrap_promotion_notes_say_so(self, monkeypatch, gate):
+        _run(monkeypatch, None, None, {"cv_auc": 0.61, "test_auc": 0.60, "label": "triple_barrier"})
+        assert "PROMOTED bootstrap" in gate["notes"]
