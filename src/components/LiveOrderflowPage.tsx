@@ -9,6 +9,7 @@ import {
 } from 'lightweight-charts';
 import { Activity, RefreshCw, Wifi, WifiOff } from 'lucide-react';
 import { useWebSocket, type MarketFlowPayload, type SignalAlert } from '../hooks/useWebSocket';
+import { isNseMarketOpen } from '../lib/timeFormat';
 
 interface Nifty50Symbol {
   s: string;
@@ -191,7 +192,7 @@ export const LiveOrderflowPage: React.FC = () => {
   useEffect(() => {
     void loadHistory(selectedHcSym, intervalMs);
     const id = window.setInterval(() => {
-      void loadHistory(selectedHcSym, intervalMs);
+      if (isNseMarketOpen()) void loadHistory(selectedHcSym, intervalMs);
     }, 30_000);
     return () => window.clearInterval(id);
   }, [selectedHcSym, intervalMs]);

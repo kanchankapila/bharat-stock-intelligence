@@ -9,6 +9,7 @@ import type { Request, Response } from 'express';
 import path from 'path';
 import { wsSignalService } from './websocketService';
 import { readHeatChartingCookie } from './heatchartingAuth';
+import { isMarketOpen } from './marketStatusService';
 import { isAuthorizedInternalOrUser, isLoopbackRequest, makeRateLimiter } from './internalAuth';
 
 const getNormalizedCookie = () => readHeatChartingCookie();
@@ -226,25 +227,44 @@ export function startHeatChartingBridge(
     durationSec?: number;
     pythonBin?: string;
   } = {},
-): ChildProcess | null {
-  if (!readHeatChartingCookie()) {
-    return null;
-  }
+): void {
+  if (!readHeatChartingCookie()) return;
   stopping = false;
-  return spawnStream(options);
+  // The stream runs only while the market is open (holiday-aware), checked once a minute.
+  const sync = async () => {
+    marketOpen = await isMarketOpen();
+    if (stopping) return;
+    if (marketOpen) {
+      if (!current && !respawnTimer) spawnStream(options);
+    } else {
+      endStream();
+    }
+  };
+  if (watchTimer) clearInterval(watchTimer);
+  watchTimer = setInterval(() => void sync(), 60_000);
+  void sync();
 }
 
 let current: ChildProcess | null = null;
 let stopping = false;
+let marketOpen = false;
+let watchTimer: ReturnType<typeof setInterval> | null = null;
 let respawnTimer: ReturnType<typeof setTimeout> | null = null;
 let failures = 0;
+
+function endStream(): void {
+  if (respawnTimer) clearTimeout(respawnTimer);
+  respawnTimer = null;
+  failures = 0;
+  if (current && !current.killed) current.kill();
+}
 
 /** Kill the stream and do not respawn it (server shutdown). */
 export function stopHeatChartingBridge(): void {
   stopping = true;
-  if (respawnTimer) clearTimeout(respawnTimer);
-  respawnTimer = null;
-  if (current && !current.killed) current.kill();
+  if (watchTimer) clearInterval(watchTimer);
+  watchTimer = null;
+  endStream();
 }
 
 function spawnStream(options: Parameters<typeof startHeatChartingBridge>[0] = {}): ChildProcess {
@@ -286,7 +306,7 @@ function spawnStream(options: Parameters<typeof startHeatChartingBridge>[0] = {}
   // restart with no signal. Respawn with a growing delay; a stop for shutdown ends it for good.
   child.on('exit', (code, signal) => {
     if (current === child) current = null;
-    if (stopping) return;
+    if (stopping || !marketOpen) return;
     failures += 1;
     const delay = Math.min(30_000 * 2 ** (failures - 1), 300_000);
     console.warn(`[HeatChartingBridge] stream exited (code ${code}, signal ${signal}); respawning in ${delay / 1000}s`);

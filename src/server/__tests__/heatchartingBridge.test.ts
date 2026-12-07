@@ -19,6 +19,8 @@ vi.mock('../internalAuth', () => ({
   makeRateLimiter: () => () => limiter.limited,
 }));
 vi.mock('child_process', () => ({ spawn: mockSpawn }));
+const { mockMarketOpen } = vi.hoisted(() => ({ mockMarketOpen: vi.fn(async () => true) }));
+vi.mock('../marketStatusService', () => ({ isMarketOpen: mockMarketOpen }));
 
 import { EventEmitter } from 'events';
 import { forwardHeatChartingEvent, extractSymbol, handleHeatChartingHistory, handleHeatChartingNifty50, handleHeatChartingStatus,
@@ -71,9 +73,10 @@ describe('heatchartingBridge routes (AF-20261204-05)', () => {
 });
 
 describe('heatchartingBridge child (AF-20261204-05)', () => {
-  it('respawns the stream after it exits, and stops for good on shutdown', () => {
+  async function withFakeStream(run: (children: any[]) => Promise<void>) {
     vi.useFakeTimers();
     const children: any[] = [];
+    mockSpawn.mockReset();
     mockSpawn.mockImplementation(() => {
       const c: any = new EventEmitter();
       c.stdout = new EventEmitter(); c.stderr = new EventEmitter(); c.kill = vi.fn(); c.killed = false;
@@ -83,21 +86,46 @@ describe('heatchartingBridge child (AF-20261204-05)', () => {
     const old = process.env.HEATCHARTING_COOKIE;
     process.env.HEATCHARTING_COOKIE = 'hc_sess=x';
     try {
-      startHeatChartingBridge({ nifty50: true });
-      expect(mockSpawn).toHaveBeenCalledTimes(1);
-      children[0].emit('exit', 1, null);
-      vi.advanceTimersByTime(60_000);
-      expect(mockSpawn).toHaveBeenCalledTimes(2);
-      stopHeatChartingBridge();
-      expect(children[1].kill).toHaveBeenCalled();
-      children[1].emit('exit', null, 'SIGTERM');
-      vi.advanceTimersByTime(600_000);
-      expect(mockSpawn).toHaveBeenCalledTimes(2);
+      await run(children);
     } finally {
+      stopHeatChartingBridge();
+      mockMarketOpen.mockResolvedValue(true);
       vi.useRealTimers();
       if (old === undefined) delete process.env.HEATCHARTING_COOKIE; else process.env.HEATCHARTING_COOKIE = old;
     }
-  });
+  }
+
+  it('respawns the stream after it exits, and stops for good on shutdown', () => withFakeStream(async (children) => {
+    startHeatChartingBridge({ nifty50: true });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(mockSpawn).toHaveBeenCalledTimes(1);
+    children[0].emit('exit', 1, null);
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(mockSpawn).toHaveBeenCalledTimes(2);
+    stopHeatChartingBridge();
+    expect(children[1].kill).toHaveBeenCalled();
+    children[1].emit('exit', null, 'SIGTERM');
+    await vi.advanceTimersByTimeAsync(600_000);
+    expect(mockSpawn).toHaveBeenCalledTimes(2);
+  }));
+
+  it('streams only while the market is open', () => withFakeStream(async (children) => {
+    mockMarketOpen.mockResolvedValue(false);
+    startHeatChartingBridge({ nifty50: true });
+    await vi.advanceTimersByTimeAsync(600_000);
+    expect(mockSpawn).not.toHaveBeenCalled();
+
+    mockMarketOpen.mockResolvedValue(true);
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(mockSpawn).toHaveBeenCalledTimes(1);
+
+    mockMarketOpen.mockResolvedValue(false);
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(children[0].kill).toHaveBeenCalled();
+    children[0].emit('exit', null, 'SIGTERM');
+    await vi.advanceTimersByTimeAsync(600_000);
+    expect(mockSpawn).toHaveBeenCalledTimes(1);
+  }));
 });
 
 describe('heatchartingBridge', () => {
