@@ -22,3 +22,33 @@ Seen before writing this: a 3-stock prototype showing that trades are produced a
 
 Known limits, stated in advance: stocks delisted since 2021 may be missing from `stock_ohlcv`; no size, sector
 or volatility neutralisation; scripts written for 24/7 crypto are run unchanged with their default inputs.
+
+## Addendum, 2026-12-07 ~22:45 IST: 15-minute fill retest
+
+Written AFTER the daily results were known and BEFORE any 15-minute fill was run. Nothing above changes.
+
+- **Question:** how much of the three passers' net excess survives when fills follow 15-minute bars.
+- **Window:** 2025-01-01 to 2026-12-07 only. This is the confirmation period already seen, so it tests fill mechanics, not a new sample.
+- **Signals unchanged:** each day's 15-minute bars are rescaled to the daily close and bounded so they add up to
+  exactly the daily bar. A day is used only if it has 20 or more bars and its rescaled open, high and low are within
+  1% of the daily ones; otherwise it is fed as one daily bar. Earlier dates are daily bars (warm-up).
+- **Before any result is read:** feeding every day as a single bar must reproduce the daily run's trades exactly.
+- **Arms:** the three strategies and, for each, random entries with the same exit rule.
+- **Two fill bounds:** (E) the engine's fill on the 15-minute path; (C) every exit not at the day's open priced at
+  the close of the 15-minute bar the engine filled it in.
+- **Measure:** net excess and cost as above; real minus random as the daily difference of the two books on days both
+  hold 10 or more names; Newey-West t, 10 lags.
+- **Rule:** a strategy's edge is "real" only if, under BOTH E and C, net excess is above 0 with t > 2 AND real minus
+  random is above 0 with t > 2. If its random-entry control is still positive with t > 2 under E, 15-minute bars are
+  not fine enough for that exit and E alone says nothing.
+
+### Amendment, 2026-12-07 22:55 IST (still before any 15-minute return was computed)
+
+1. For the three stocks checked, 15-minute bars start 2026-06-15, not 2024-03. Window: from the first date on which
+   80% or more of the 199 stocks have a usable 15-minute day, to 2026-12-07.
+2. Power: that is about 110 sessions. Even if the daily-bar figures were fully real, the expected t would be about
+   3.4 (hybrid), 1.7 (doji) and 1.25 (super_8). For the last two, missing t > 2 means "cannot tell", not "not real".
+   The random-entry arms are the part with enough power.
+3. The identity check failed on its first run (3 stocks: 887 of 1,694 trades differ from the daily run). No result
+   is read until the cause is known. If the magnified engine fills a single daily bar differently, the daily-fill arm
+   to compare against becomes the single-bar magnified run, and that is recorded here.

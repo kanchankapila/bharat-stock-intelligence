@@ -58,8 +58,10 @@ What this shows, and what it does not:
 - Dropping each passer's five best stocks lowers the figures (super_8 confirmation +9.8% to +5.9%) but
   leaves all of them positive, so one bad price series is not the cause.
 
-**What would settle it:** re-filling these three on 15-minute bars. `intraday_ohlcv` holds 15-minute bars from
-2024-03-26, which covers the confirmation period (coverage of these 199 stocks not checked). Not done.
+**What would help:** re-filling these three on 15-minute bars. An earlier version of this file said they cover the
+confirmation period. That was wrong: 2024-03-26 is the table's first date across all symbols, and for the three
+stocks checked the bars start on 2026-06-15, about 110 sessions. Retest not yet run (see the addendum in
+`PREREGISTRATION.md`).
 
 Seven strategies stay positive in both periods under both fill rules. None of them is clearly better than
 holding (t above 2) in both periods.
