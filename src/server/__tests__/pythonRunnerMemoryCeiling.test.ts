@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
-import { runPython } from '../pythonRunner';
+import { isHeavyScript, runPython, usesExclusiveHeavySlot } from '../pythonRunner';
 
 const FIXTURE = path.join('__tests__', 'fixtures', 'mem_hog.py');
 const savedLimit = process.env.PY_CHILD_MEM_LIMIT_MB;
@@ -20,6 +20,20 @@ afterEach(() => {
   else process.env.PY_CHILD_MEM_LIMIT_MB = savedLimit;
   if (savedPath === undefined) delete process.env.PYTHONPATH;
   else process.env.PYTHONPATH = savedPath;
+});
+
+describe('runPython exclusive heavy slot policy', () => {
+  it('lets a below-threshold factor backtest serialize with other heavy Python jobs', () => {
+    const savedThreshold = process.env.PY_HEAVY_THRESHOLD_MB;
+    process.env.PY_HEAVY_THRESHOLD_MB = '8192';
+    try {
+      expect(isHeavyScript('factor_backtest.py')).toBe(false);
+      expect(usesExclusiveHeavySlot('factor_backtest.py', [], { exclusiveHeavySlot: true })).toBe(true);
+    } finally {
+      if (savedThreshold === undefined) delete process.env.PY_HEAVY_THRESHOLD_MB;
+      else process.env.PY_HEAVY_THRESHOLD_MB = savedThreshold;
+    }
+  });
 });
 
 describe.runIf(process.platform === 'win32')('runPython memory ceiling', () => {

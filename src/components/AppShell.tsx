@@ -67,6 +67,15 @@ const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
+    label: 'Market Lab',
+    items: [
+      { icon: ChartLine,    label: 'Overview',          id: 'market-lab' },
+      { icon: TrendingUp,   label: 'Market Movers',     id: 'market-lab-movers' },
+      { icon: Activity,     label: 'Sector Rotation',   id: 'market-lab-sector-map' },
+      { icon: FlaskConical, label: 'Strategy Research', id: 'market-lab-strategy-research' },
+    ],
+  },
+  {
     label: 'Top Picks',
     items: [
       { icon: Crosshair,    label: 'Decision Matrix Pro', id: 'decision-matrix' },

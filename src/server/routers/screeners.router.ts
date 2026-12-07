@@ -17,6 +17,8 @@ import {
 import { router, publicProcedure, adminProcedure, expensiveProcedure } from "../trpc";
 import { SCANNER_CATALOG } from "../config/scannerCatalog";
 import { analyzeScreener } from '../screenerSemantics';
+import { FACTOR_BACKTEST_FACTORS } from '../factorBacktestOutput';
+import { enqueueFactorBacktest, getFactorBacktestJobStatus } from '../queues';
 
 // Real quant_scores columns runScreener is allowed to filter on (see db.ts's CREATE TABLE).
 // A zod enum, not a free-form string -- prevents a client-supplied "id" from being
@@ -44,7 +46,7 @@ const factorPickSchema = z.object({
 });
 
 const factorPicksSnapshotSchema = z.object({
-  factor: z.literal('momentum_12_1'),
+  factor: z.enum(['momentum_12_1', 'value_book_to_price']),
   asOf: z.string(),
   // Entry state, not just age. 'entry_passed' means the open this list would have entered on
   // has already traded, so the list is a record and not a trade — a distinction `asOf` alone
@@ -248,11 +250,9 @@ export const screenersRouter = router({
 
   // ── Screener Intelligence (Sub-project A) ─────────────────────────────────
 
-  // RETRACTED 2026-08-12 (measurement.md's top banner): both factors' significance depended on
-  // factor_backtest.py's exit-pricing bug, now fixed -- neither clears significance any more
-  // (value_book_to_price t 2.67->1.99, momentum_12_1 t 2.08->1.10). Kept as paper screens for
-  // visibility, not as validated edges (AF-20260818-37). Shape kept backward compatible: the
-  // top-level fields still describe momentum_12_1 for any existing caller, `factors` alongside.
+  // Historical factor significance was retracted (AF-20260818-37). Keep paper candidates visible,
+  // not as validated edges. Shape stays backward compatible: top-level fields describe momentum_12_1,
+  // with `factors` alongside.
   getFactorPaperPicks: publicProcedure.query(async () => {
     const keys = ['value_book_to_price', 'momentum_12_1'] as const;
     const rows = await Promise.all(keys.map(f =>
@@ -261,11 +261,21 @@ export const screenersRouter = router({
       )
     ));
     const factors = keys
-      .map((f, i) => ({ factor: f, ...parseFactorPicksSnapshot(rows[i]?.value) }))
-      .filter(s => s.picks?.length);
+      .flatMap((factor, i) => {
+        const snapshot = parseFactorPicksSnapshot(rows[i]?.value);
+        return snapshot?.factor === factor && snapshot.picks.length ? [snapshot] : [];
+      });
     const legacy = parseFactorPicksSnapshot(rows[keys.indexOf('momentum_12_1')]?.value);
     return { ...legacy, factors };
   }),
+
+  runFactorBacktest: adminProcedure
+    .input(z.object({ factor: z.enum(FACTOR_BACKTEST_FACTORS) }))
+    .mutation(({ input }) => enqueueFactorBacktest(input)),
+
+  getFactorBacktestStatus: publicProcedure
+    .input(z.object({ jobId: z.string().min(1) }))
+    .query(({ input }) => getFactorBacktestJobStatus(input.jobId)),
 
   getScreenerLeaderboard: publicProcedure
     .input(z.object({

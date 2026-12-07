@@ -21,6 +21,7 @@ const PortfolioAnalytics      = React.lazy(() => import('../components/Portfolio
 const ModelStudioPage         = React.lazy(() => import('../components/ModelStudioPage'));
 const FlowTerminalPage        = React.lazy(() => import('../components/FlowTerminalPage'));
 const MarketMapPage           = React.lazy(() => import('../components/MarketMapPage'));
+const MarketLabPage           = React.lazy(() => import('../components/MarketLabPage').then(m => ({ default: m.MarketLabPage })));
 const ValuationLabPage        = React.lazy(() => import('../components/ValuationLabPage'));
 const IndexValuationPage      = React.lazy(() => import('../components/IndexValuationPage'));
 const StrategyBuilder         = React.lazy(() => import('../components/StrategyBuilder'));
@@ -177,6 +178,26 @@ const V1Routes = ({
                                         onSelectStock={onSelectStock}
                                         onSelectIndex={(id, name) => { setSelectedIndex({ id, name }); navigate('/indices'); }}
                                     />
+                                </V1PageFrame>
+                            } />
+                            <Route path="/market-lab" element={
+                                <V1PageFrame title="Market Lab" kicker="LIVE TAPE · SECTOR ROTATION · RESEARCH">
+                                    <MarketLabPage onSelectStock={onSelectStock} />
+                                </V1PageFrame>
+                            } />
+                            <Route path="/market-lab-movers" element={
+                                <V1PageFrame title="Market Lab" kicker="MARKET MOVERS">
+                                    <MarketLabPage onSelectStock={onSelectStock} initialSection="movers" />
+                                </V1PageFrame>
+                            } />
+                            <Route path="/market-lab-sector-map" element={
+                                <V1PageFrame title="Market Lab" kicker="SECTOR ROTATION">
+                                    <MarketLabPage onSelectStock={onSelectStock} initialSection="sector-map" />
+                                </V1PageFrame>
+                            } />
+                            <Route path="/market-lab-strategy-research" element={
+                                <V1PageFrame title="Market Lab" kicker="STRATEGY RESEARCH">
+                                    <MarketLabPage onSelectStock={onSelectStock} initialSection="strategy-research" />
                                 </V1PageFrame>
                             } />
                             <Route path="/stock-intelligence-hub" element={

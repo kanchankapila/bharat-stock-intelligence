@@ -37,12 +37,12 @@ const FACTOR_META: Record<string, { title: string; scoreLabel: string; blurb: st
   value_book_to_price: {
     title: 'Book-to-Price Value Screen',
     scoreLabel: 'B/P',
-    blurb: 'Fama-French HML book-to-market. +0.78%/mo excess, t=1.99 (post exit-pricing-bug fix) -- not significant. No factor in this harness currently clears significance; treat as a paper screen, not a validated edge.',
+    blurb: 'Book-to-price screen. Historical vendor value data is flagged provisional; research-only, not a validated edge.',
   },
   momentum_12_1: {
     title: '12-1 Momentum Paper Screen',
     scoreLabel: '12-1 Return',
-    blurb: 'Twelve-month return skipping the last month. +0.53%/mo excess, t=1.10 (post exit-pricing-bug fix) -- not significant.',
+    blurb: 'Twelve-month return ranking that skips the last month. This list is research-only, not a validated edge.',
   },
 };
 
@@ -71,9 +71,8 @@ const FactorCard: React.FC<{
         <p className="text-[11px] text-slate-400 mb-1">{meta.blurb} Entry is the next session's open.</p>
       )}
       <p className="text-[11px] text-amber-400/90 mb-3">
-        Decaying: excess has fallen toward zero through 2025-26, and neither clears a
-        multiple-testing bar across the 18 factors tested. Not the canonical Alpha score, and
-        not a buy recommendation.
+        Candidate list only; it is not a portfolio backtest or current performance evidence.
+        Not the canonical Alpha score, and not a buy recommendation.
       </p>
       <div className={`overflow-x-auto ${expired ? 'opacity-50' : ''}`}>
         <table className="w-full text-xs">
@@ -109,13 +108,14 @@ const FactorCard: React.FC<{
 };
 
 const FactorPaperScreen: React.FC<{ onSelectStock?: (symbol: string) => void }> = ({ onSelectStock }) => {
-  const { data, isLoading } = trpc.getFactorPaperPicks.useQuery(undefined, { staleTime: 5 * 60_000 });
+  const { data, isLoading, error } = trpc.getFactorPaperPicks.useQuery(undefined, { staleTime: 5 * 60_000 });
   if (isLoading) return <Card dense title="Factor Paper Screens" icon={TrendingUp}><p className="text-xs text-slate-400 font-data">Loading scheduled factor snapshots…</p></Card>;
+  if (error) return <Card dense title="Factor Paper Screens" icon={TrendingUp}><p role="alert" className="text-xs text-rose-400">Could not load factor snapshots: {error.message}</p></Card>;
   const snaps = data?.factors?.length
     ? data.factors
     // Fallback for a snapshot written before the multi-factor key split.
     : (data?.picks?.length ? [{ factor: 'momentum_12_1', ...data }] : []);
-  if (!snaps.length) return null;
+  if (!snaps.length) return <Card dense title="Factor Paper Screens" icon={TrendingUp}><p className="text-xs text-slate-400 font-data">No persisted factor snapshots are available yet.</p></Card>;
   return (
     <div className="space-y-4">
       {snaps.map(snap => (

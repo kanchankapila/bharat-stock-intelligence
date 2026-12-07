@@ -18,6 +18,7 @@ import { recalculateScores } from '../scoringService';
 import { syncAllScreenerStocksToDB } from '../trendlyneScreener';
 import { registerRepeatableJob } from './registerJob';
 import { runPython } from '../pythonRunner';
+import { withFactorBacktestSlot } from '../factorBacktestGate';
 import { shouldSkipOnTradingHoliday } from '../marketStatusService';
 import { StepTracker } from '../jobSteps';
 
@@ -211,7 +212,12 @@ async function processQuantScoring(job: Job): Promise<{ success: boolean; skippe
   for (const factor of ['value_book_to_price', 'momentum_12_1']) {
     const args = ['--factor', factor, '--top-k', '50', '--start', '2024-01-01', '--persist-picks'];
     if (provisional[factor]) args.push('--allow-provisional');
-    await runPython('factor_backtest.py', args, 25 * 60_000)
+    await withFactorBacktestSlot(() => runPython(
+      'factor_backtest.py',
+      args,
+      25 * 60_000,
+      { exclusiveHeavySlot: true },
+    ))
       .catch(e => T.fail(`factor_picks_${factor}`, e));
   }
   const verdict = T.finish();

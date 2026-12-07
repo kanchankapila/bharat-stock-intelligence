@@ -289,6 +289,18 @@ export function isHeavyScript(script: string, args: string[] = []): boolean {
   return t > 0 && scriptWeightMb(script, args) >= t;
 }
 
+export interface PythonRunOptions {
+  exclusiveHeavySlot?: boolean;
+}
+
+export function usesExclusiveHeavySlot(
+  script: string,
+  args: string[] = [],
+  options: PythonRunOptions = {},
+): boolean {
+  return options.exclusiveHeavySlot === true || isHeavyScript(script, args);
+}
+
 // The exclusive heavy slot. A heavy job waits here for however long the incumbent heavy job
 // takes -- dl_trainer ran 4h on 2026-09-12 -- so this wait is deliberately NOT bounded by
 // SLOT_WAIT_TIMEOUT_MS, which exists to surface a leaked COUNT slot in 3 min. Bounding it at
@@ -520,11 +532,12 @@ export async function runPython(
   script: string,
   args: string[] = [],
   timeoutMs = 5 * 60_000,
+  options: PythonRunOptions = {},
 ): Promise<PythonResult> {
   // Heavy jobs take the exclusive heavy slot BEFORE the count slot, and in that order on
   // purpose: holding a count slot while waiting for the heavy slot would occupy 1 of only 5
   // count slots for the entire wait (hours), throttling every unrelated fetcher behind it.
-  const heavy = isHeavyScript(script, args);
+  const heavy = usesExclusiveHeavySlot(script, args, options);
   if (heavy) await acquireHeavySlot(script);
   try {
     await acquirePythonSlot(script);

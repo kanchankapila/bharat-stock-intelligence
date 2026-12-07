@@ -1,13 +1,18 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
+import { Link } from 'react-router-dom';
 import { trpc } from '../lib/trpc';
 import {
   TrendingUp, BarChart3, Zap, Shield, Star,
   RefreshCw, ChevronUp, ChevronDown, Activity, Target,
-  AlertCircle, CheckCircle2, Loader2, SlidersHorizontal, X
+  AlertCircle, CheckCircle2, Loader2, SlidersHorizontal, X,
+  ArrowDownRight, ArrowUpRight, Radio,
 } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { LegacyScoreBanner } from './CanonicalSourceNote';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts';
+import { marketHoursRefetchInterval } from '../lib/timeFormat';
+import { PriceFreshnessBadge } from './PriceFreshnessBadge';
+import type { FactorBacktestFactor } from '../server/factorBacktestOutput';
 
 type Strategy = 'composite' | 'momentum' | 'quality' | 'value' | 'confluence' | 'investment_picks';
 
@@ -47,6 +52,336 @@ interface StrategyStock {
   bullish_screener_count?: number;
   bearish_screener_count?: number;
   screener_net_score?: number;
+}
+
+type MarketIndexQuote = {
+  value?: number | null;
+  change?: number | null;
+  changePct?: number | null;
+  stale?: boolean;
+};
+
+export function normalizeMarketIndexQuote(quote?: MarketIndexQuote | null) {
+  const finite = (value: number | null | undefined) =>
+    typeof value === 'number' && Number.isFinite(value) ? value : null;
+  const value = finite(quote?.value);
+  return {
+    value,
+    change: finite(quote?.change),
+    changePct: finite(quote?.changePct),
+    stale: quote?.stale === true || value === null,
+  };
+}
+
+const MARKET_INDICES = [
+  { key: 'nifty50', label: 'NIFTY 50' },
+  { key: 'sensex', label: 'SENSEX' },
+  { key: 'bankNifty', label: 'BANK NIFTY' },
+] as const;
+
+function StrategyMarketPulse() {
+  const marketQuery = trpc.getMarketOverview.useQuery(undefined, {
+    staleTime: 5_000,
+    refetchInterval: marketHoursRefetchInterval(15_000),
+    refetchOnWindowFocus: false,
+  });
+  const breadthQuery = trpc.getIntradayBreadth.useQuery(undefined, {
+    staleTime: 20_000,
+    refetchInterval: marketHoursRefetchInterval(30_000),
+    refetchOnWindowFocus: false,
+  });
+
+  const quotesAvailable = MARKET_INDICES.some(({ key }) => {
+    const quote = normalizeMarketIndexQuote(marketQuery.data?.[key]);
+    return quote.value !== null && !quote.stale;
+  });
+  const breadth = breadthQuery.data;
+
+  return (
+    <section className="v1-card relative overflow-hidden p-4 md:p-5">
+      <div className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-cyan-500/[0.06] blur-3xl" />
+      <div className="relative space-y-4">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex items-start gap-3">
+            <div className="rounded-xl border border-cyan-500/20 bg-cyan-500/10 p-2 text-cyan-300">
+              <Radio className="h-4 w-4" />
+            </div>
+            <div>
+              <p className="v1-data-label">Market tape · spot indices</p>
+              <p className="mt-1 text-xs text-slate-500">Latest provider spot snapshots; independent of the slower quant-score refresh.</p>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span className={cn(
+              'flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider',
+              quotesAvailable ? 'text-emerald-400' : 'text-amber-400'
+            )}>
+              <span className={cn('h-1.5 w-1.5 rounded-full', quotesAvailable ? 'bg-emerald-400' : 'bg-amber-400')} />
+              {quotesAvailable ? 'Feed responding' : marketQuery.isLoading ? 'Connecting' : 'No fresh quotes'}
+            </span>
+            <PriceFreshnessBadge updatedAt={marketQuery.dataUpdatedAt} thresholdMs={30_000} label="feed checked" />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+          {MARKET_INDICES.map(({ key, label }) => {
+            const quote = normalizeMarketIndexQuote(marketQuery.data?.[key]);
+            const positive = (quote.change ?? quote.changePct ?? 0) >= 0;
+            const tone = quote.stale
+              ? 'border-amber-500/20 bg-amber-500/[0.04]'
+              : positive
+                ? 'border-emerald-500/20 bg-emerald-500/[0.04]'
+                : 'border-rose-500/20 bg-rose-500/[0.04]';
+
+            return (
+              <div key={key} className={cn('rounded-xl border px-3 py-3', tone)}>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[10px] font-bold tracking-[0.16em] text-slate-400">{label}</span>
+                  <span className={cn(
+                    'text-[9px] font-bold uppercase tracking-wider',
+                    quote.stale ? 'text-amber-400' : 'text-emerald-400'
+                  )}>
+                    {quote.stale ? (quote.value == null ? 'Unavailable' : 'Delayed') : 'Spot'}
+                  </span>
+                </div>
+                <div className="mt-2 flex items-end justify-between gap-3">
+                  <span className="font-display text-xl font-bold tabular-nums text-white">
+                    {quote.value == null ? '—' : quote.value.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
+                  </span>
+                  <span className={cn(
+                    'flex items-center gap-1 text-xs font-semibold tabular-nums',
+                    quote.stale ? 'text-slate-500' : positive ? 'text-emerald-400' : 'text-rose-400'
+                  )}>
+                    {quote.changePct == null ? null : positive
+                      ? <ArrowUpRight className="h-3 w-3" />
+                      : <ArrowDownRight className="h-3 w-3" />}
+                    {quote.changePct == null ? '—' : `${positive ? '+' : ''}${quote.changePct.toFixed(2)}%`}
+                  </span>
+                </div>
+                <p className="mt-1 text-[10px] tabular-nums text-slate-500">
+                  {quote.change == null ? 'Change unavailable' : `${quote.change >= 0 ? '+' : ''}${quote.change.toFixed(2)} pts`}
+                </p>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/80 pt-3 text-[10px]">
+          <span className="font-bold uppercase tracking-[0.14em] text-slate-500">Intraday breadth snapshot</span>
+          <span className={cn(
+            'tabular-nums',
+            breadth?.isStale === false ? 'text-emerald-400' : 'text-amber-400'
+          )}>
+            {breadthQuery.isLoading
+              ? 'Loading'
+              : breadth?.ageMinutes == null
+                ? 'Unavailable'
+                : `${breadth.isStale ? 'Delayed' : 'Updated'} · ${breadth.ageMinutes}m ago`}
+          </span>
+        </div>
+
+        {(marketQuery.error || breadthQuery.error) && (
+          <p role="alert" className="text-xs text-rose-300">
+            Market data issue: {marketQuery.error?.message ?? breadthQuery.error?.message}
+          </p>
+        )}
+        <p className="text-[10px] text-slate-600">“Feed checked” is the latest API response time, not an exchange-provided quote timestamp.</p>
+      </div>
+    </section>
+  );
+}
+
+const FACTOR_BACKTEST_OPTIONS: { value: FactorBacktestFactor; label: string }[] = [
+  { value: 'momentum_12_1', label: '12–1 momentum' },
+  { value: 'mean_reversion_14', label: '14-session mean reversion' },
+  { value: 'reversal_x_delivery', label: 'Reversal + delivery' },
+  { value: 'momentum_ex_lottery', label: 'Momentum excluding lottery-like names' },
+  { value: 'low_vol', label: 'Low volatility' },
+  { value: 'value_book_to_price', label: 'Book-to-price value (provisional)' },
+];
+
+function formatBacktestMetric(value: number | null | undefined, suffix = '%') {
+  return value == null || !Number.isFinite(value) ? '—' : `${value.toFixed(2)}${suffix}`;
+}
+
+export function FactorBacktestLab() {
+  const [factor, setFactor] = useState<FactorBacktestFactor>('momentum_12_1');
+  const [jobId, setJobId] = useState<string | null>(null);
+  const enqueue = trpc.runFactorBacktest.useMutation({
+    onSuccess: ({ jobId: nextJobId }) => setJobId(nextJobId),
+  });
+  const status = trpc.getFactorBacktestStatus.useQuery(
+    { jobId: jobId ?? '' },
+    {
+      enabled: jobId !== null,
+      refetchInterval: query => {
+        const state = query.state.data?.state;
+        return state === 'completed' || state === 'failed' || state === 'not_found' ? false : 3_000;
+      },
+    },
+  );
+
+  const run = status.data?.result;
+  const result = run?.result;
+  const selectedFactor = FACTOR_BACKTEST_OPTIONS.find(option => option.value === factor)!;
+  const runFactor = FACTOR_BACKTEST_OPTIONS.find(option => option.value === (status.data?.factor ?? run?.factor ?? factor))!;
+  const queued = status.data?.state;
+  const checkingStatus = jobId !== null && !status.data && !status.error;
+  const isRunning = enqueue.isPending
+    || checkingStatus
+    || queued === 'waiting'
+    || queued === 'active'
+    || queued === 'delayed';
+  const years = result
+    ? Object.entries(result.excess_by_year_pct).sort(([a], [b]) => Number(a) - Number(b))
+    : [];
+  const benchmarkSane = result?.benchmark_sane === true;
+
+  return (
+    <section className="v1-card space-y-4 p-4 md:p-5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <p className="v1-data-label">Swing / delivery research</p>
+          <h3 className="mt-1 font-display text-lg font-bold text-white">Cost-aware factor portfolio test</h3>
+          <p className="mt-1 max-w-3xl text-xs leading-relaxed text-slate-400">
+            Queue one fixed-protocol historical run. This is a full-sample description, not an out-of-sample test,
+            forecast, or recommendation.
+          </p>
+        </div>
+        <span className="rounded-full border border-amber-500/25 bg-amber-500/[0.06] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-amber-300">
+          Admin run · serialized
+        </span>
+      </div>
+
+      <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
+        <label className="block space-y-1.5">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Factor</span>
+          <select
+            value={factor}
+            onChange={event => setFactor(event.target.value as FactorBacktestFactor)}
+            disabled={isRunning}
+            className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-200 outline-none focus:border-cyan-500/50"
+          >
+            {FACTOR_BACKTEST_OPTIONS.map(option => (
+              <option key={option.value} value={option.value}>{option.label}</option>
+            ))}
+          </select>
+        </label>
+        <button
+          type="button"
+          onClick={() => {
+            setJobId(null);
+            enqueue.mutate({ factor });
+          }}
+          disabled={isRunning}
+          className="v1-btn-primary inline-flex items-center justify-center gap-2 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {isRunning ? <Loader2 className="h-4 w-4 animate-spin" /> : <BarChart3 className="h-4 w-4" />}
+          {enqueue.isPending ? 'Queueing…' : checkingStatus ? 'Checking status…' : queued === 'waiting' || queued === 'delayed' ? 'Queued…' : queued === 'active' ? 'Running…' : 'Run factor test'}
+        </button>
+      </div>
+
+      {factor === 'value_book_to_price' && (
+        <p className="rounded-lg border border-amber-500/20 bg-amber-500/[0.04] px-3 py-2 text-xs text-amber-200">
+          Provisional: the historical provider value series is backfilled and may not be point-in-time. Treat this run as exploratory only.
+        </p>
+      )}
+
+      <div className="grid gap-2 text-[10px] text-slate-400 sm:grid-cols-2 lg:grid-cols-4">
+        <span className="rounded-lg border border-slate-800 bg-slate-950/50 px-3 py-2">From 2021-01-01 · top 50 · long-only</span>
+        <span className="rounded-lg border border-slate-800 bg-slate-950/50 px-3 py-2">21-session rebalance · next-open entry</span>
+        <span className="rounded-lg border border-slate-800 bg-slate-950/50 px-3 py-2">25 bps per side · Rs 1 crore minimum ADT</span>
+        <span className="rounded-lg border border-slate-800 bg-slate-950/50 px-3 py-2">Survivorship fill enabled · no shorts</span>
+      </div>
+
+      {enqueue.error && (
+        <p role="alert" className="text-xs text-rose-300">
+          Could not queue the backtest: {enqueue.error.message}
+        </p>
+      )}
+      {status.error && (
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-2 text-xs text-rose-300">
+          <span>Could not load backtest status: {status.error.message}</span>
+          <button type="button" onClick={() => status.refetch()} className="v1-btn-secondary">Retry status</button>
+        </div>
+      )}
+      {status.data && (
+        <div className="space-y-3 border-t border-slate-800 pt-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="font-semibold text-slate-200">
+              {runFactor.label} · {queued === 'completed' ? 'complete' : queued === 'failed' ? 'failed' : queued === 'not_found' ? 'run no longer available' : queued ?? 'checking'}
+            </span>
+            {jobId && <span className="font-mono text-[10px] text-slate-600">Job {jobId}</span>}
+          </div>
+
+          {queued === 'failed' && status.data.failedReason && (
+            <p role="alert" className="text-xs text-rose-300">{status.data.failedReason}</p>
+          )}
+          {queued === 'not_found' && (
+            <p className="text-xs text-amber-300">The job record is no longer retained. Start a new run to view results.</p>
+          )}
+
+          {result && (
+            <div className="space-y-3">
+              {run.factor === 'value_book_to_price' && (
+                <p className="rounded-lg border border-amber-500/20 bg-amber-500/[0.04] px-3 py-2 text-xs text-amber-200">
+                  Provisional: the historical provider value series is backfilled and may not be point-in-time. Treat this result as exploratory only.
+                </p>
+              )}
+              <p className="text-[10px] text-slate-500">
+                {result.periods} rebalance periods · {years.length ? `calendar years ${years[0][0]}–${years[years.length - 1][0]}` : 'no annual slices'} · completed {new Date(run.completedAt).toLocaleString()}
+              </p>
+              {!benchmarkSane && (
+                <p role="alert" className="rounded-lg border border-rose-500/25 bg-rose-500/[0.05] px-3 py-2 text-xs text-rose-200">
+                  The harness marked its universe benchmark implausible. Excess and t-statistic comparisons are suppressed; do not interpret this run until the benchmark issue is investigated.
+                </p>
+              )}
+              <div className="grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-6">
+                {[
+                  ['Net / rebalance', formatBacktestMetric(result.net_per_period_pct)],
+                  ['Net CAGR', formatBacktestMetric(result.cagr_net_pct)],
+                  ['Excess vs universe', formatBacktestMetric(benchmarkSane ? result.net_excess_vs_universe_pct : null)],
+                  ['Excess t-stat¹', formatBacktestMetric(benchmarkSane ? result.excess_t_stat : null, '')],
+                  ['Annual cost drag', formatBacktestMetric(result.annual_cost_drag_pct)],
+                  ['Max drawdown', formatBacktestMetric(result.max_drawdown_pct)],
+                ].map(([label, value]) => (
+                  <div key={label} className="rounded-lg border border-slate-800 bg-slate-950/50 px-3 py-2">
+                    <p className="text-[9px] font-bold uppercase tracking-wider text-slate-500">{label}</p>
+                    <p className="mt-1 font-display text-sm font-bold tabular-nums text-slate-100">{value}</p>
+                  </div>
+                ))}
+              </div>
+              {result.index_name && (
+                <p className="text-xs text-slate-400">
+                  Excess vs {result.index_name}: <span className="font-semibold text-slate-200">{formatBacktestMetric(benchmarkSane ? result.net_excess_vs_index_pct : null)}</span>
+                </p>
+              )}
+              <div>
+                <p className="mb-2 text-[9px] font-bold uppercase tracking-wider text-slate-500">
+                  Annual net excess vs universe · {benchmarkSane ? 'descriptive' : 'void: implausible benchmark'}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {years.map(([year, excess]) => (
+                    <span key={year} className="rounded-md border border-slate-800 px-2 py-1 text-[10px] tabular-nums text-slate-300">
+                      {year} {formatBacktestMetric(benchmarkSane ? excess : null)}
+                    </span>
+                  ))}
+                </div>
+              </div>
+              <p className="text-[10px] leading-relaxed text-slate-500">
+                ¹ Descriptive statistic only; periods may be dependent. No holdout period is used, and this result does not validate any live ranking or imply future returns.
+              </p>
+              {run.failures.length > 0 && (
+                <div role="alert" className="rounded-lg border border-amber-500/20 bg-amber-500/[0.04] px-3 py-2 text-xs text-amber-200">
+                  Harness reported partial failures: {run.failures.join(' · ')}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+    </section>
+  );
 }
 
 const CLASS_COLORS: Record<string, { bg: string; text: string; dot: string; border: string; pill: string }> = {
@@ -254,7 +589,7 @@ export function StrategyIntelligence({ onSelectStock }: { onSelectStock: (symbol
             <Target className="w-6 h-6 text-indigo-400" />
             Strategy Intelligence
           </h2>
-          <p className="text-slate-500 text-sm mt-1">Quantitative scoring across {total.toLocaleString()} NSE stocks</p>
+          <p className="text-slate-500 text-sm mt-1">Live market context and quantitative ranking lenses across {total.toLocaleString()} NSE stocks</p>
         </div>
         <div className="flex items-center gap-2">
           <button
@@ -275,7 +610,33 @@ export function StrategyIntelligence({ onSelectStock }: { onSelectStock: (symbol
         </div>
       </div>
 
+      <StrategyMarketPulse />
+
       <LegacyScoreBanner note="Ranked from the quant scoring engine (quant_scores) -- computed separately from the unified cross-engine model -- check Alpha / Buy Recs for the canonical, regime-aware view of the same stocks." />
+
+      <div className="v1-card flex flex-col gap-3 border-cyan-500/15 p-4 md:flex-row md:items-center md:justify-between">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-cyan-300">Ranking lenses are not backtest results</p>
+          <p className="mt-1 max-w-3xl text-xs leading-relaxed text-slate-400">
+            Composite, momentum, quality, value and confluence sort stocks; they do not simulate entries, turnover, costs or out-of-sample portfolio returns.
+            Daily factor paper screens show candidate lists only. The runner below tests a limited factor allowlist, not these live ranking lenses, and does not provide out-of-sample validation.
+            Require independent evidence before promoting a strategy.
+          </p>
+        </div>
+        <div className="flex shrink-0 flex-wrap gap-2">
+          <Link to="/screener-browser" className="v1-btn-secondary inline-flex items-center justify-center gap-2">
+            View paper candidates
+            <ArrowUpRight className="h-3.5 w-3.5" />
+          </Link>
+          <Link to="/backtest" className="v1-btn-secondary inline-flex items-center justify-center gap-2">
+            <BarChart3 className="h-4 w-4" />
+            Open backtest workspace
+            <ArrowUpRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+      </div>
+
+      <FactorBacktestLab />
 
       {/* Summary strip */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3">

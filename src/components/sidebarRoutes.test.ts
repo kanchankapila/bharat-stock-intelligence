@@ -21,6 +21,7 @@ import path from 'node:path';
 const SRC = path.resolve(__dirname, '..');
 const appShell = readFileSync(path.join(SRC, 'components', 'AppShell.tsx'), 'utf8');
 const v1Routes = readFileSync(path.join(SRC, 'v1', 'V1Routes.tsx'), 'utf8');
+const marketLab = readFileSync(path.join(SRC, 'components', 'MarketLabPage.tsx'), 'utf8');
 
 /**
  * Routes that are deliberately NOT sidebar entries, each with the reason it cannot be one.
@@ -74,6 +75,24 @@ describe('sidebar navigation is complete and every entry resolves', () => {
       'orphaned-route class. Add a NAV_GROUPS entry (as /details needed), or add the route to ' +
       'NON_NAV_ROUTES with the reason it cannot be a nav entry.',
     ).toEqual([]);
+  });
+
+  it('links Market Lab sections from the sidebar to scrollable route targets', () => {
+    const shortcuts = [
+      { id: 'market-lab-movers', label: 'Market Movers', section: 'movers', marker: 'NiftyTrader · market movers' },
+      { id: 'market-lab-sector-map', label: 'Sector Rotation', section: 'sector-map', marker: 'Sector map · session snapshot' },
+      { id: 'market-lab-strategy-research', label: 'Strategy Research', section: 'strategy-research', marker: 'Swing / delivery research' },
+    ];
+
+    for (const { id, label, section, marker } of shortcuts) {
+      expect(navIds()).toContain(id);
+      expect(appShell).toContain(`label: '${label}'`);
+      expect(routePaths()).toContain(id);
+      expect(v1Routes).toContain(`initialSection="${section}"`);
+      const targetStart = marketLab.indexOf(`id="market-lab-${section}"`);
+      expect(targetStart).toBeGreaterThanOrEqual(0);
+      expect(marketLab.slice(targetStart, targetStart + 1800)).toContain(marker);
+    }
   });
 
   it('retired v7 links redirect to active pages without restoring the v7 UI', () => {

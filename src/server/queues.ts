@@ -19,6 +19,8 @@ import { dbGet, dbAll, dbRun } from './dbAsync';
 import Redis from 'ioredis';
 import { REDIS_BASE } from './redisConfig';
 import { runPython } from './pythonRunner';
+import { parseFactorBacktestOutput, type FactorBacktestFactor, type FactorBacktestResult } from './factorBacktestOutput';
+import { withFactorBacktestSlot } from './factorBacktestGate';
 import { withTrendlyneSlot } from './trendlyneGate';
 import { UNIFIED_RANKER_TIMEOUT_MS } from './jobBudgets';
 import { registerScreenerJobs } from './jobs/screeners.jobs';
@@ -98,6 +100,7 @@ export function makeConnection(isProbe = false): any {
 export const QUEUE_STOCK_REFRESH        = 'stock-refresh';
 export const QUEUE_AI_SIGNALS           = 'ai-signals';
 export const QUEUE_WALK_FORWARD_OPTIMIZE = 'walk-forward-optimize';
+export const QUEUE_FACTOR_BACKTEST       = 'factor-backtest';
 export { QUEUE_STOCK_SCORING, QUEUE_MC_SCREENER_SYNC, QUEUE_ETNOW_SCREENER_SYNC, QUEUE_ET_MARKETSTATS_SYNC, QUEUE_FUNDAMENTALS_SYNC, QUEUE_QUANT_SCORING } from './jobs/screeners.jobs';
 export const QUEUE_TECHNICAL_SIGNALS    = 'technical-signals';
 export const QUEUE_SIGNAL_OUTCOMES      = 'signal-outcomes';
@@ -156,6 +159,7 @@ export let nseScreenerSyncQueue:   Queue | null = null;  // PHASE 2: NSE master 
 export let fundamentalsSyncQueue:  Queue | null = null;
 export let quantScoringQueue:      Queue | null = null;
 export let walkForwardOptimizeQueue: Queue | null = null;
+export let factorBacktestQueue: Queue<FactorBacktestParams, FactorBacktestRunResult> | null = null;
 export let technicalSignalsQueue:  Queue | null = null;
 export let signalOutcomesQueue:    Queue | null = null;
 export let newsSentimentQueue:     Queue | null = null;
@@ -176,6 +180,7 @@ let nseScreenerSyncWorker:    Worker | null = null;  // PHASE 2: NSE worker
 let fundamentalsSyncWorker:   Worker | null = null;
 let quantScoringWorker:       Worker | null = null;
 let walkForwardOptimizeWorker: Worker | null = null;
+let factorBacktestWorker: Worker<FactorBacktestParams, FactorBacktestRunResult> | null = null;
 let technicalSignalsWorker:   Worker | null = null;
 let newsSentimentWorker:      Worker | null = null;
 let trendlyneIntradayWorker:  Worker | null = null;
@@ -410,6 +415,68 @@ async function processAISignal(job: Job): Promise<void> {
 async function processWalkForwardOptimize(job: Job): Promise<any> {
   console.log(`[QUEUE] Starting walk-forward optimize (${job.data?.start}→${job.data?.end})...`);
   return alphaQuant.walkForwardOptimize(job.data);
+}
+
+export interface FactorBacktestParams {
+  factor: FactorBacktestFactor;
+}
+
+export interface FactorBacktestRunResult {
+  factor: FactorBacktestFactor;
+  start: string;
+  topK: number;
+  rebalanceDays: number;
+  costBpsPerSide: number;
+  minAdt: number;
+  survivorshipFill: true;
+  longShort: false;
+  completedAt: string;
+  result: FactorBacktestResult;
+  failures: string[];
+}
+
+async function processFactorBacktest(job: Job<FactorBacktestParams>): Promise<FactorBacktestRunResult> {
+  const { factor } = job.data;
+  const start = '2021-01-01';
+  const topK = 50;
+  const rebalanceDays = 21;
+  const costBpsPerSide = 25;
+  const minAdt = 10_000_000;
+  const args = [
+    '--factor', factor,
+    '--start', start,
+    '--top-k', String(topK),
+    '--rebalance', String(rebalanceDays),
+    '--cost-bps', String(costBpsPerSide),
+    '--min-adt', String(minAdt),
+    '--json',
+  ];
+
+  await job.updateProgress(5);
+  const { stdout } = await withFactorBacktestSlot(
+    () => runPython('factor_backtest.py', args, 25 * 60_000, { exclusiveHeavySlot: true }),
+  );
+  const parsed = parseFactorBacktestOutput(stdout);
+  const result = parsed.results.find(row => row.factor === factor);
+  if (!result) {
+    const diagnostics = parsed.failures.join('\n');
+    throw new Error(diagnostics || `factor_backtest.py returned no result for ${factor}`);
+  }
+
+  await job.updateProgress(100);
+  return {
+    factor,
+    start,
+    topK,
+    rebalanceDays,
+    costBpsPerSide,
+    minAdt,
+    survivorshipFill: true,
+    longShort: false,
+    completedAt: new Date().toISOString(),
+    result,
+    failures: parsed.failures,
+  };
 }
 
 // ─── ML daily ops worker processor ───────────────────────────────────────────
@@ -2137,6 +2204,28 @@ export async function initQueues(): Promise<boolean> {
       console.error(`[QUEUE] walk-forward-optimize failed (job ${job?.id}):`, err.message);
     });
 
+    // ── Factor backtest queue (on-demand; shared gate also serializes scheduled picks) ──
+    factorBacktestQueue = new Queue<FactorBacktestParams, FactorBacktestRunResult>(
+      QUEUE_FACTOR_BACKTEST,
+      { connection },
+    );
+    factorBacktestWorker = new Worker<FactorBacktestParams, FactorBacktestRunResult>(
+      QUEUE_FACTOR_BACKTEST,
+      processFactorBacktest,
+      {
+        connection,
+        concurrency: 1,
+        lockDuration: 30 * 60 * 1000,
+        lockRenewTime: 5 * 60 * 1000,
+      },
+    );
+    factorBacktestWorker.on('completed', (job) => {
+      console.log(`[QUEUE] factor-backtest completed (job ${job.id})`);
+    });
+    factorBacktestWorker.on('failed', (job, err) => {
+      console.error(`[QUEUE] factor-backtest failed (job ${job?.id}):`, err.message);
+    });
+
     // ── Technical signals queue (every 30 minutes) ──────────────────────────
     technicalSignalsQueue = new Queue(QUEUE_TECHNICAL_SIGNALS, { connection });
 
@@ -3694,6 +3783,7 @@ export async function shutdownQueues(): Promise<void> {
     fundamentalsSyncWorker?.close(),
     quantScoringWorker?.close(),
     walkForwardOptimizeWorker?.close(),
+    factorBacktestWorker?.close(),
     stockRefreshQueue?.close(),
     aiSignalsQueue?.close(),
     stockScoringQueue?.close(),
@@ -3704,6 +3794,7 @@ export async function shutdownQueues(): Promise<void> {
     fundamentalsSyncQueue?.close(),
     quantScoringQueue?.close(),
     walkForwardOptimizeQueue?.close(),
+    factorBacktestQueue?.close(),
     technicalSignalsWorker?.close(),
     technicalSignalsQueue?.close(),
     signalOutcomesQueue?.close(),
@@ -3832,6 +3923,45 @@ export async function getWalkForwardOptimizeJobStatus(jobId: string): Promise<{
   const state = await job.getState();
   return {
     state,
+    result: state === 'completed' ? job.returnvalue : null,
+    failedReason: job.failedReason ?? null,
+  };
+}
+
+export async function enqueueFactorBacktest(
+  params: FactorBacktestParams,
+): Promise<{ jobId: string }> {
+  if (!factorBacktestQueue) {
+    throw new Error('Factor-backtest queue unavailable (Redis not connected)');
+  }
+  const counts = await factorBacktestQueue.getJobCounts('waiting', 'active', 'delayed');
+  if ((counts.waiting ?? 0) + (counts.active ?? 0) + (counts.delayed ?? 0) > 0) {
+    throw new Error('A factor backtest is already queued or running; wait for it to finish.');
+  }
+
+  const job = await factorBacktestQueue.add('factor-backtest', params, {
+    removeOnComplete: 10,
+    removeOnFail: 10,
+  });
+  if (!job.id) throw new Error('BullMQ did not assign a factor-backtest job ID');
+  return { jobId: job.id };
+}
+
+export async function getFactorBacktestJobStatus(jobId: string): Promise<{
+  state: string;
+  factor: FactorBacktestFactor | null;
+  result: FactorBacktestRunResult | null;
+  failedReason: string | null;
+}> {
+  if (!factorBacktestQueue) {
+    throw new Error('Factor-backtest queue unavailable (Redis not connected)');
+  }
+  const job = await factorBacktestQueue.getJob(jobId);
+  if (!job) return { state: 'not_found', factor: null, result: null, failedReason: null };
+  const state = await job.getState();
+  return {
+    state,
+    factor: job.data.factor,
     result: state === 'completed' ? job.returnvalue : null,
     failedReason: job.failedReason ?? null,
   };
