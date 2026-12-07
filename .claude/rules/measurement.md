@@ -104,6 +104,14 @@ This section is a dated status board, not a verdict list. A claim carrying an ol
 in this file is not wrong, it is *unrefreshed* — check the date before quoting it, and re-run
 rather than assume. Full narrative for anything here: `docs/measurement-history.md`.
 
+### 2026-12-07 - daily-bar backtests with stops or targets inside the bar overstate returns (public PyneCore strategies)
+
+346 public strategies on 199 large NSE stocks, rules fixed first: 3 of 272 eligible passed. Random entries with each
+passer's own exit rule are also clearly positive (net excess +30/+17, +7/+3, +25/+23 % a year, selection/confirmation),
+and with exits moved to the close nothing passes. Daily bars cannot settle how much of the three is real; 15-minute bars
+(from 2024-03) could. Before quoting any daily-bar result with trailing, stop or limit exits, run random entries with the
+same exit. Detail: `research/out/pynecore-20261207/results.md`.
+
 ### 2026-12-03 (evening) — the four unblocked EVIDENCE rows (AF-20261103-11, AF-20261118-03, AF-20261113-27, AF-20261119-15)
 
 Pre-registered (`docs/audits/2026-12-03-unblocked-measurements-preregistration.md`, T1 amended before it ran); outputs

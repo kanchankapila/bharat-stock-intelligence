@@ -12784,7 +12784,7 @@ Closed AF-20261127-06, AF-20261120-02 and AF-20261119-24 on live reads (11:22-11
 
 ## 2026-12-07 (Claude) — PyneCore strategy backtest, HeatCharting market hours, uncommitted-change review
 
-- Ran 346 of 449 public PyneCore strategies on 199 NSE stocks under rules written before any return was read. 3 of 272 eligible passed. A check added afterwards showed their profit comes from the assumed price path inside a daily bar: random entries with the same trailing stop earn +30%/+17% a year; with exits moved to the close, no strategy passes. Judgement: integrate none. `research/out/pynecore-20261207/results.md`.
+- Ran 346 of 449 public PyneCore strategies on 199 NSE stocks under rules written before any return was read. 3 of 272 eligible passed. Checks added afterwards: random entries with each passer's own exit are also profitable (+30/+17, +7/+3, +25/+23 % a year), and with exits moved to the close nothing passes. The exit fills inside a daily bar create profit without signal; how much of the three is real is unresolved (15-minute bars could settle it). Judgement: integrate none now. `research/out/pynecore-20261207/results.md`.
 - HeatCharting stream and orderflow history poll now run only while the market is open (AF-20261207-03, committed, not deployed).
 - Reviewed the shared tree: committed and pushed Copilot's factor test and Market Lab with their notes; held the orderflow focus/option-chain additions (AF-20261207-01). CI green on `4fb399f0`. Full vitest 2,662 passed, 46 skipped.
 - Found unflagged bad bars: TRENT (two dates) and a TMPV price-basis seam (AF-20261207-02, production untouched).

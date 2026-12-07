@@ -748,4 +748,4 @@ Shadow arm pushed and live. Open from the checks: AF-20261127-01/-02/-03. Check 
 
 ## 2026-12-07 — PyneCore backtest and fill-path trap (Claude)
 - Daily-bar backtests with stops or limits that fill inside the bar can manufacture returns that pass both selection and confirmation: random entries with a tight trailing stop earned +30%/+17% a year (t 16/11). Controls that only fill at the open cannot catch it. Re-grade with exits at the close and run a random-entry control with the same exit before believing any such result.
-- None of the PyneCore strategies is worth integrating (`research/out/pynecore-20261207/results.md`). HeatCharting now streams only in market hours (AF-20261207-03, deploy-pending).
+- The other two passers' exits do the same with random entries (+7/+3 and +25/+23). No PyneCore strategy is worth integrating now (`research/out/pynecore-20261207/results.md`). HeatCharting now streams only in market hours (AF-20261207-03, deploy-pending).

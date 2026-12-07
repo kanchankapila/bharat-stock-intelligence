@@ -1,7 +1,8 @@
 # PyneCore strategies on NSE daily bars: results (run 2026-12-07)
 
-**Bottom line (my judgement, not the pre-registered rule): none of these strategies is worth integrating.**
-Three pass the frozen rule, but their profit depends on how a daily bar's price path is assumed.
+**Bottom line (my judgement, not the pre-registered rule): integrate none of these now.**
+Three pass the frozen rule, but each one's exit rule makes money even with random entries, because of how a
+daily bar's price path has to be assumed. How much of the three results is real cannot be told from daily bars.
 
 Setup: 449 public strategies from `theonetrade/pynecore-strategies` (commit 13f6388), 199 large NSE stocks,
 long side only. "Net excess" is the yearly return above holding all 199 equally over the same days,
@@ -31,26 +32,34 @@ Of the 346 run, 74 had too few days to judge (22 of them never traded).
 
 These are not part of the frozen rule and do not change section 1.
 
-All three passers exit with stops that fill **inside** the day's bar (90-97% of exits). A daily bar does not
-say whether the high or the low came first, so the engine assumes a path.
+All three passers exit with stops or targets that fill **inside** the day's bar (90-97% of exits). A daily bar
+does not say whether the high or the low came first, so the engine assumes a path.
 
-| | As filled: selection / confirmation | Exits moved to that day's close |
-|---|---|---|
-| hybrid_rsi_breakout | +50.1 / +41.0 | -26.9 / -28.6 |
-| super_8 | +17.3 / +9.8 | -5.3 / -3.8 |
-| pure_morning | +16.3 / +18.0 | -9.7 / -7.8 |
-| **Control: random entries, hybrid's exit** | **+30.2 / +17.2** (t 16.2 / 10.6) | -11.1 / -7.4 |
-| Control: random entries, same stop in correct units | -0.4 / -0.2 | -0.6 / -0.2 |
+Net excess, % a year, selection / confirmation:
 
-- Entries with no information earn +30% a year with hybrid's exit. The exit rule's fills produce the money.
+| Exit rule of | Real strategy | Same exit, **random entries** | Real, exits moved to the close | Random, exits moved to the close |
+|---|---|---|---|---|
+| hybrid_rsi_breakout | +50.1 / +41.0 | **+30.2 / +17.2** | -26.9 / -28.6 | -11.1 / -7.4 |
+| super_8 | +17.3 / +9.8 | **+7.0 / +2.8** | -5.3 / -3.8 | -5.1 / -5.3 |
+| pure_morning (doji) | +16.3 / +18.0 | **+24.8 / +22.9** | -9.7 / -7.8 | -14.2 / -15.0 |
+
+What this shows, and what it does not:
+
+- **All three exit rules produce a profit with no signal at all** (random-entry t from 2.3 to 16.2).
+- **pure_morning:** random entries do better than the strategy's own. Its pass is not evidence of anything.
+- **hybrid and super_8:** random entries reproduce only part of the figure (about 40-60% for hybrid, 30-40%
+  for super_8). The rest could be the entry signal, or the signal picking days where the assumed path pays more.
+  The random controls are not matched on trade count or holding time. **Unresolved on daily bars.**
 - hybrid passes a price distance where the engine expects ticks, so on NSE's 0.05 tick its stop is about
-  20 times tighter than the author's formula suggests.
-- Re-grading **all** strategies with exits at the close: **0 pass**.
+  20 times tighter than the author's formula suggests. With the distance in ticks, random entries earn
+  -0.4 / -0.2.
+- Moving exits to the close turns all three negative, and **no strategy of the 272 passes**. That is a
+  different exit, not the strategy's true result.
 - Dropping each passer's five best stocks lowers the figures (super_8 confirmation +9.8% to +5.9%) but
   leaves all of them positive, so one bad price series is not the cause.
 
-"Exit at the close" is a different exit, not the strategy's true result. Only intraday bars could say what
-these stops would really have filled at.
+**What would settle it:** re-filling these three on 15-minute bars. `intraday_ohlcv` holds 15-minute bars from
+2024-03-26, which covers the confirmation period (coverage of these 199 stocks not checked). Not done.
 
 Seven strategies stay positive in both periods under both fill rules. None of them is clearly better than
 holding (t above 2) in both periods.
@@ -69,5 +78,6 @@ holding (t above 2) in both periods.
 ## Files and rerun
 
 `results.csv` (frozen, all 346), `results_exits_at_close.csv` (section 2), `export.py`, `run_strategies.py`,
-`analyze.py`, `fill_check.py`, `controls/`. The strategy corpus is not copied into this repo (mixed licences,
+`analyze.py`, `fill_check.py`, `controls/`, `make_entry_controls.py` (writes the random-entry copies outside
+the repo). The strategy corpus is not copied into this repo (mixed licences,
 some non-commercial). `export.py` needs the database; the runner uses a separate venv with PyneCore 6.12.1.
