@@ -40,10 +40,12 @@ export interface FactorBacktestOutput {
   failures: string[];
 }
 
-export function parseFactorBacktestOutput(stdout: string): FactorBacktestOutput {
+export function parseFactorBacktestOutput(stdout: string, stderr = ''): FactorBacktestOutput {
   const lines = stdout.split(/\r?\n/);
-  const failures = lines.filter(line => line.includes('FAILED --'));
-  const jsonStart = lines.findIndex(line => line.trimEnd() === '[');
+  // factor_backtest.py prints per-factor FAILED lines to stderr.
+  const failures = [...lines, ...stderr.split(/\r?\n/)].filter(line => line.includes('FAILED --'));
+  // json.dumps(indent=2) opens with a bare "[" line, or prints "[]" when every factor failed.
+  const jsonStart = lines.findIndex(line => /^\[(\s*\])?$/.test(line.trim()));
   if (jsonStart === -1) {
     throw new Error(`factor_backtest.py produced no JSON payload:\n${stdout.slice(-4_000)}`);
   }

@@ -453,10 +453,10 @@ async function processFactorBacktest(job: Job<FactorBacktestParams>): Promise<Fa
   ];
 
   await job.updateProgress(5);
-  const { stdout } = await withFactorBacktestSlot(
+  const { stdout, stderr } = await withFactorBacktestSlot(
     () => runPython('factor_backtest.py', args, 25 * 60_000, { exclusiveHeavySlot: true }),
   );
-  const parsed = parseFactorBacktestOutput(stdout);
+  const parsed = parseFactorBacktestOutput(stdout, stderr);
   const result = parsed.results.find(row => row.factor === factor);
   if (!result) {
     const diagnostics = parsed.failures.join('\n');
