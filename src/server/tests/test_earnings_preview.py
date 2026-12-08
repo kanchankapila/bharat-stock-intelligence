@@ -170,3 +170,21 @@ def test_growth_table_keeps_each_pair_on_one_statement_basis():
     assert g.loc[('A', pd.Timestamp('2026-09-30')), 'pat_yoy'] == pytest.approx(0.5)   # consolidated pair
     assert g.loc[('B', pd.Timestamp('2026-09-30')), 'pat_yoy'] == pytest.approx(0.1)   # only standalone pairs
     assert ('C', pd.Timestamp('2026-09-30')) not in g.index                            # no same-basis pair
+
+
+def test_live_snapshot_keeps_the_columns_when_no_result_is_due(monkeypatch):
+    # Between seasons the due list is empty; up[[]] selects zero COLUMNS, not zero rows.
+    import earnings_preview as ep
+
+    class Reached(Exception):
+        pass
+
+    def spy(_d, ev):
+        assert ev.empty and {'symbol', 'period_end', 'broadcast_ts', 'ip'} <= set(ev.columns)
+        raise Reached
+
+    monkeypatch.setattr(ep, 'event_panel', spy)
+    d = {'sessions': pd.DatetimeIndex(['2026-12-08']),
+         'upcoming': pd.DataFrame({'symbol': ['X'], 'expected_date': ['2027-01-16']})}
+    with pytest.raises(Reached):
+        ep.live_snapshot(d, pd.DataFrame({'symbol': [], 'period_end': []}), None, {})
