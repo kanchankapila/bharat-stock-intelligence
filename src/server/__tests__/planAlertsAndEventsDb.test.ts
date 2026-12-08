@@ -14,7 +14,7 @@ const SCHEMA = process.env.VITEST_PG_SCHEMA;
 const mockSend = vi.hoisted(() => vi.fn());
 vi.mock('../telegramService', () => ({
   sanitizeMarkdown: (s: string) => s,
-  telegramService: { sendMarkdownMessage: mockSend },
+  telegramService: { isConfigured: async () => true, sendMarkdownMessage: mockSend },
 }));
 const { dbRun } = await import('../dbAsync');
 const { checkRecPlanHits } = await import('../recPlanAlerts');
