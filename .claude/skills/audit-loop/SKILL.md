@@ -106,6 +106,12 @@ stopped at N instances when a static check immediately found N+4 more.
 A gap in any inventory is itself a finding — give it its own ledger row rather than silently
 narrowing the sweep to whatever the input audit happened to include.
 
+For a log sweep, run repo-doctor with `--report <session-output.json>` and follow its skill's
+`Capture warnings/errors into the shared audit loop` section. Reconcile every warning/error
+signature and WARN/FAIL check, not only the console preview or `level=error` lines. Keep complete
+redacted evidence outside the repository; actionable roots belong in the shared findings ledger,
+never a second pending queue. Known provider text alone does not establish recovery or acceptance.
+
 ## Contract checks — producer to public reader
 
 Load this section when a change crosses an enum/filter/alias boundary, or when a populated

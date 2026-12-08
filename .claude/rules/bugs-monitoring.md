@@ -31,6 +31,13 @@ Split out of `recurring-bugs.md` (the index) on 2026-09-26 so each area loads on
   with its actual recovery schedule and describe the evidence precisely (full write-time
   readback of a local dump is not off-host disaster recovery). `dataQualityChecks.test.ts`
   now pins the 45h WARN and 53h FAIL boundaries (AF-20261017-12).
+  Recurred in the log instrument on 2026-12-08 (AF-20261208-14): scanning only literal
+  `"level":"error"` dropped warnings and spaced JSON; truncating grouping keys merged unrelated
+  causes, while the console preview lost the full triage population. Parse structured levels,
+  retain warning/error evidence by full normalized message and severity, and use doctor
+  `--report` plus ledger reconciliation. Generic `Error fetching` or a provider name is not
+  a benign classification. `doctor-lib.test.mjs` covers the missing-warning, collision,
+  redaction and complete-report regressions.
 
 - **One operations page can have multiple registries and multiple sources of run evidence.**
   `JOB_REGISTRY` jobs are schedule/holiday/runtime judged from heartbeats, while

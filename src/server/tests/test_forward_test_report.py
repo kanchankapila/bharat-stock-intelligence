@@ -57,6 +57,14 @@ def test_latest_call_per_symbol_and_session_wins():
     assert out.loc["AAA", "unified_score"] == 90.0 and len(out) == 2
 
 
+def test_empty_publications_can_be_filtered_by_the_frozen_protocol_start():
+    calls = pd.DataFrame(columns=["symbol", "generated_at", "unified_score"])
+    out = ftr.apply_protocol_start(ftr.latest_call_per_session(calls, _sessions()), "2026-10-06")
+    assert out.empty
+    assert list(out.columns) == ["symbol", "generated_at", "unified_score", "session"]
+    assert pd.api.types.is_datetime64_any_dtype(out["session"])
+
+
 # ── selective accuracy ────────────────────────────────────────────────────────
 
 def _panel(n_dates, n_syms, signal, seed=0, h=5):

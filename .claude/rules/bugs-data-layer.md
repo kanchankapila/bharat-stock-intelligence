@@ -52,6 +52,14 @@ Split out of `recurring-bugs.md` (the index) on 2026-09-26 so each area loads on
 
 ## NaN & null
 
+- **Empty cohorts still need their schema.** AF-20261208-16: assigning an empty list to a
+  session column inferred float dtype, so the shared report's Timestamp cutoff crashed.
+  An empty boolean list in `frame[mask]` selected columns instead of rows, dropping earnings
+  event fields. Preserve datetime dtype at the producer (`pd.to_datetime`) and use explicit
+  row selection (`.loc[mask]`). Test the actual empty producer-to-reader path as well as a
+  populated control; do not lower eligibility or manufacture observations to avoid no-data.
+  Regressions: `test_forward_test_report.py` and `test_earnings_preview.py`.
+
 | Signature | Why it breaks |
 |---|---|
 | A gate written as `if corr < MIN: skip` | **NaN compares False**, so a constant or empty input passes the gate and yields a confident wrong figure instead of a blank (2026-11-03, `accuracy_shadow_arms.py`, found only in the whole-branch review). Write `if not (corr >= MIN)`. |

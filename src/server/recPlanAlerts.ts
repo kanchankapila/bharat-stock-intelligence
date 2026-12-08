@@ -170,6 +170,11 @@ export async function checkRecPlanHits(now: Date = new Date()): Promise<{ checke
   const hits = detectPlanHits(rows);
   if (!hits.length) return { checked: rows.length, alerted: 0 };
 
+  if (!(await telegramService.isConfigured())) {
+    console.info(`[REC PLAN ALERTS] Telegram not configured or disabled; skipping ${hits.length} plan-level alert(s), nothing stamped`);
+    return { checked: rows.length, alerted: 0 };
+  }
+
   const delivered = await telegramService.sendMarkdownMessage(formatPlanHits(hits, istDate));
   if (!delivered) throw new Error(`Telegram delivery failed for ${hits.length} plan-level alert(s)`);
 

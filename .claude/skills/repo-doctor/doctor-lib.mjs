@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+
 const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -193,4 +195,85 @@ export function logLineTimeMs(timestamp) {
 export function isRestartTeardown(message, tsMs, bootTimesMs, { beforeMs = 10 * 60_000, afterMs = 2 * 60_000 } = {}) {
   if (tsMs === null || !RESTART_TEARDOWN_RE.test(String(message))) return false;
   return bootTimesMs.some(b => tsMs >= b - beforeMs && tsMs <= b + afterMs);
+}
+
+function redactLogEvidence(message) {
+  return String(message)
+    .replace(/\b([a-z][a-z0-9+.-]*:\/\/)[^\s/@:]*:[^\s/@]+@/gi, '$1[REDACTED]@')
+    .replace(/(https?:\/\/[^\s?"']+)\?[^\s"']*/gi, '$1?[REDACTED]')
+    .replace(/\b(Bearer|Basic)\s+[^\s"',;]+/gi, '$1 [REDACTED]')
+    .replace(/\b((?:[a-z0-9]+[_-])*(?:authorization|api[_-]?key|access[_-]?token|token|password|cookie|secret))(["']?\s*[:=]\s*)(?:"[^"]*"|'[^']*'|[^\s"',;]+)/gi, '$1$2[REDACTED]')
+    .replace(/\b(?:gh[pousr]_[A-Za-z0-9_]+|github_pat_[A-Za-z0-9_]+)\b/g, '[REDACTED]')
+    .replace(/\beyJ[\w-]+\.[\w-]+\.[\w-]+\b/g, '[REDACTED]');
+}
+
+function redactLogField(key, value) {
+  if (/^(?:.*[_-])?(?:authorization|api[_-]?key|(?:access|refresh|bot)?[_-]?token|password|secret|cookie)$/i.test(key)) {
+    return '[REDACTED]';
+  }
+  return typeof value === 'string' ? redactLogEvidence(value) : value;
+}
+
+export function collectLogFindings(files, benignPatterns = []) {
+  const entries = [];
+  const boots = [];
+  for (const { file, text } of files) {
+    for (const line of text.split('\n')) {
+      let record;
+      try {
+        record = JSON.parse(line);
+      } catch {
+        if (!/\b(?:warn(?:ing)?|[\w.]*error|traceback)\b/i.test(line)) continue;
+        record = {
+          level: /\bwarn(?:ing)?\b/i.test(line) ? 'warn' : 'error',
+          message: `Unstructured diagnostic: ${line}`,
+        };
+      }
+      if (!record || typeof record !== 'object') continue;
+      const message = redactLogEvidence(
+        [record.message, record.stack].filter(value => value != null).join('\n'),
+      );
+      const ts = logLineTimeMs(record.timestamp);
+      if (message.includes(BOOT_MARKER) && ts !== null) boots.push(ts);
+      if (!['warn', 'warning', 'error'].includes(record.level)) continue;
+      const context = JSON.parse(JSON.stringify(Object.fromEntries(
+        Object.entries(record).filter(([key]) => !['message', 'stack', 'timestamp', 'level'].includes(key)),
+      ), redactLogField));
+      entries.push({ message, ts, context, level: record.level === 'warning' ? 'warn' : record.level, file });
+    }
+  }
+  const seen = new Map();
+  for (const entry of entries) {
+    const teardown = isRestartTeardown(entry.message, entry.ts, boots);
+    const signature = createHash('sha256').update(
+      `${entry.level}:${teardown ? 'restart:' : ''}` +
+      [entry.message, entry.context.fullStderr || entry.context.stderrSnippet || '']
+        .join('\n').replace(/[0-9a-f-]{16,}/gi, '#'),
+    ).digest('hex').slice(0, 16);
+    if (!seen.has(signature)) {
+      seen.set(signature, {
+        signature, level: entry.level, count: 0, message: entry.message,
+        context: entry.context,
+        first: entry.ts, last: entry.ts, files: [],
+        benign: teardown ? 'restart teardown (a server boot follows within 10 min)'
+          : (benignPatterns.find(([pattern]) => pattern.test(entry.message)) || [])[1] || null,
+      });
+    }
+    const finding = seen.get(signature);
+    finding.count++;
+    if (!finding.files.includes(entry.file)) finding.files.push(entry.file);
+    if (entry.ts !== null) {
+      finding.first = finding.first === null ? entry.ts : Math.min(finding.first, entry.ts);
+      finding.last = finding.last === null ? entry.ts : Math.max(finding.last, entry.ts);
+    }
+  }
+  return [...seen.values()];
+}
+
+export function serializeDoctorReport(checks, findings, files) {
+  return JSON.stringify({
+    generatedAt: new Date().toISOString(),
+    checks,
+    logs: { files, findings },
+  }, redactLogField, 2) + '\n';
 }

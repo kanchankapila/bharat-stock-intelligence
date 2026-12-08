@@ -17,6 +17,28 @@ def ist(s):
     return pd.Timestamp(s, tz='Asia/Kolkata').tz_convert('UTC')
 
 
+@pytest.mark.parametrize("upcoming", [[], [("AAA", "2026-12-10")]])
+def test_live_snapshot_preserves_event_columns_when_no_new_events(monkeypatch, upcoming):
+    import earnings_preview as preview
+
+    class SelectionChecked(Exception):
+        pass
+
+    def check_event_input(_data, events):
+        assert events.empty
+        assert {"symbol", "expected_date", "period_end", "broadcast_ts", "ip"} <= set(events.columns)
+        raise SelectionChecked
+
+    monkeypatch.setattr(preview, "event_panel", check_event_input)
+    data = {
+        "sessions": pd.DatetimeIndex(["2026-12-07", "2026-12-08"]),
+        "upcoming": pd.DataFrame(upcoming, columns=["symbol", "expected_date"]),
+    }
+    history = pd.DataFrame({"symbol": ["AAA"], "period_end": pd.to_datetime(["2026-09-30"])})
+    with pytest.raises(SelectionChecked):
+        preview.live_snapshot(data, history, pd.DataFrame(), {})
+
+
 def test_reaction_session_follows_the_1530_ist_close():
     assert reaction_session(ist('2026-10-20 08:30'), SESSIONS) == pd.Timestamp('2026-10-20')
     assert reaction_session(ist('2026-10-20 13:10'), SESSIONS) == pd.Timestamp('2026-10-20')

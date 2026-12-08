@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import fs from 'fs';
 import {
   classifyLatestDq,
+  collectLogFindings,
   isKnownTransientFailure,
   isRestartTeardown,
   logLineTimeMs,
@@ -9,6 +10,7 @@ import {
   latestExpectedNseIntradaySlot,
   latestNseSessionDate,
   logRotationVerdict,
+  serializeDoctorReport,
   unrecoveredFailureRows,
 } from './doctor-lib.mjs';
 
@@ -150,6 +152,118 @@ describe('repo-doctor log files to scan', () => {
     const files = appLogFilesForScan(atIst('2026-11-07T00:43:00'), 'logs', p => present.has(fwd(p)));
     expect(files.map(f => fwd(f.path))).toEqual(['logs/app-2026-11-07.log', 'logs/app-2026-11-06.log.gz']);
     expect(files.map(f => f.gz)).toEqual([false, true]);
+  });
+
+  describe('repo-doctor complete log evidence', () => {
+    const line = (level, message, timestamp = '2026-12-08 10:00:00') =>
+      JSON.stringify({ level, message, timestamp });
+
+    it('retains warnings and every signature beyond the console preview', () => {
+      const findings = collectLogFindings([{
+        file: 'app.log',
+        text: [
+          line('info', 'normal progress'),
+          line('warn', 'Redis authentication failed'),
+          ...['alpha', 'beta', 'gamma', 'delta', 'epsilon'].map(name =>
+            line('error', `${name} job failed`)),
+        ].join('\n'),
+      }]);
+      expect(findings).toHaveLength(6);
+      expect(findings.find(row => row.level === 'warn')?.message).toContain('Redis');
+      expect(findings.some(row => row.message.includes('epsilon'))).toBe(true);
+    });
+
+    it('does not merge different causes with the same long prefix or severity', () => {
+      const prefix = 'same upstream wrapper '.repeat(8);
+      const findings = collectLogFindings([{
+        file: 'app.log',
+        text: [
+          line('error', `${prefix} missing relation`),
+          line('error', `${prefix} certificate rejected`),
+          line('warn', `${prefix} missing relation`),
+          line('error', `${prefix} HTTP 401`),
+          line('error', `${prefix} HTTP 403`),
+        ].join('\n'),
+      }]);
+      expect(findings).toHaveLength(5);
+      expect(new Set(findings.map(row => row.signature)).size).toBe(5);
+    });
+
+    it('redacts evidence before it reaches samples or signature keys', () => {
+      const findings = collectLogFindings([{
+        file: 'app.log',
+        text: line('error', 'request https://api.example.test/data?token=private-value '
+          + 'Authorization: Bearer private-bearer password=private-password '
+          + 'Basic private-basic '
+          + 'postgresql://dbuser:private-db@localhost/db redis://:private-cache@localhost '
+          + 'GEMINI_API_KEY=private-setting "secret": "private multiword value"'),
+      }]);
+      const encoded = JSON.stringify(findings);
+      for (const secret of ['private-value', 'private-bearer', 'private-password', 'private-db',
+        'private-cache', 'private-setting', 'private multiword value', 'private-basic']) {
+        expect(encoded).not.toContain(secret);
+      }
+      expect(encoded).toContain('REDACTED');
+    });
+
+    it('preserves frequency, timestamps and source files without claiming recovery', () => {
+      const findings = collectLogFindings([
+        { file: 'yesterday.log.gz', text: line('error', 'persistent failure', '2026-12-07 10:00:00') },
+        { file: 'today.log', text: line('error', 'persistent failure', '2026-12-08 10:00:00') },
+      ]);
+      expect(findings).toHaveLength(1);
+      expect(findings[0]).toMatchObject({
+        count: 2, files: ['yesterday.log.gz', 'today.log'], benign: null,
+        first: logLineTimeMs('2026-12-07 10:00:00'),
+        last: logLineTimeMs('2026-12-08 10:00:00'),
+      });
+    });
+
+    it('persists all findings and redacts check details as well as log samples', () => {
+      const findings = collectLogFindings([{
+        file: 'app.log',
+        text: ['alpha', 'beta', 'gamma', 'delta', 'epsilon', 'zeta']
+          .map(name => line('warn', `${name} failure`)).join('\n'),
+      }]);
+      const report = serializeDoctorReport([
+        { id: 'database', status: 'WARN', detail: 'password=private-check' },
+      ], findings, ['app.log']);
+      expect(report).not.toContain('private-check');
+      expect(JSON.parse(report).logs.findings).toHaveLength(6);
+      expect(JSON.parse(report).logs.files).toEqual(['app.log']);
+    });
+
+    it('reads spaced JSON and surfaces unstructured diagnostics without treating info as errors', () => {
+      const findings = collectLogFindings([{
+        file: 'app.log',
+        text: [
+          '{"level": "warn", "message": "spaced warning"}',
+          'TypeError: unstructured failure',
+          line('info', 'an error occurred yesterday and has been investigated'),
+          'ordinary progress',
+        ].join('\n'),
+      }]);
+      expect(findings.map(row => row.level)).toEqual(['warn', 'error']);
+      expect(findings[1].message).toContain('Unstructured diagnostic');
+    });
+
+    it('retains structured stderr and separates different failures behind the same wrapper', () => {
+      const findings = collectLogFindings([{
+        file: 'app.log',
+        text: [
+          { level: 'error', message: 'job failed', script: 'report.py',
+            fullStderr: 'TypeError: date comparison password=private-context',
+            request: { apiKey: 'private-structured' } },
+          { level: 'error', message: 'job failed', script: 'report.py',
+            fullStderr: 'RuntimeError: missing model' },
+        ].map(record => JSON.stringify(record)).join('\n'),
+      }]);
+      expect(findings).toHaveLength(2);
+      expect(findings[0].context.script).toBe('report.py');
+      expect(findings[0].context.fullStderr).toContain('TypeError: date comparison');
+      expect(JSON.stringify(findings)).not.toContain('private-context');
+      expect(JSON.stringify(findings)).not.toContain('private-structured');
+    });
   });
 
   it('returns nothing when no log exists, so the caller can refuse to report a PASS', async () => {

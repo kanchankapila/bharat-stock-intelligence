@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
 import { join } from 'path';
-import { describeExitCode, isHostTeardownExit, buildFailureReason, completedBeforeExit, COMPLETION_SENTINEL } from '../pythonRunner';
+import { describeExitCode, isHostTeardownExit, buildFailureReason, completedBeforeExit, COMPLETION_SENTINEL, childMemLimitMb } from '../pythonRunner';
 
 /**
  * AF-20260910-05. A Windows Update restart (2026-09-10 02:06 IST) killed the in-flight
@@ -154,6 +154,26 @@ describe('buildFailureReason', () => {
     expect(buildFailureReason({ code: 1, stdout: 'guard', peakMemMb: 900, memLimitMb: 20480 })).toBe('stdout: guard');
     expect(buildFailureReason({ code: 1, stdout: 'guard' })).toBe('stdout: guard');
     expect(buildFailureReason({ code: 3221225477, memLimitMb: 20480 })).not.toMatch(/KILLED FROM OUTSIDE/);
+  });
+
+  // 2026-12-08 (Mac dev box): ohlcv_quality.py died on a Postgres DeadlockDetected traceback and
+  // was reported as "KILLED FROM OUTSIDE ... Not a script failure". The ceiling and its peak report
+  // come from a Windows Job Object (pyboot/sitecustomize.py), so off Windows no run is ceilinged.
+  it('applies the ceiling only on Windows, so a non-Windows script failure keeps its own diagnosis', () => {
+    const saved = process.env.PY_CHILD_MEM_LIMIT_MB;
+    process.env.PY_CHILD_MEM_LIMIT_MB = '20480';
+    try {
+      expect(childMemLimitMb('win32')).toBe(20480);
+      for (const platform of ['darwin', 'linux'] as const) {
+        expect(childMemLimitMb(platform)).toBe(0);
+        const r = buildFailureReason({ code: 1, stderr: 'psycopg2.errors.DeadlockDetected', memLimitMb: childMemLimitMb(platform) });
+        expect(r).not.toMatch(/KILLED FROM OUTSIDE/);
+        expect(r).toContain('DeadlockDetected');
+      }
+    } finally {
+      if (saved === undefined) delete process.env.PY_CHILD_MEM_LIMIT_MB;
+      else process.env.PY_CHILD_MEM_LIMIT_MB = saved;
+    }
   });
 
   it('keeps the memory-ceiling diagnosis ahead of the stream tails', () => {

@@ -95,7 +95,7 @@ def call_session(ts: pd.Timestamp, sessions: pd.DatetimeIndex):
 
 def latest_call_per_session(calls: pd.DataFrame, sessions: pd.DatetimeIndex) -> pd.DataFrame:
     out = calls.copy()
-    out["session"] = [call_session(t, sessions) for t in out["generated_at"]]
+    out["session"] = pd.to_datetime([call_session(t, sessions) for t in out["generated_at"]])
     out = out.dropna(subset=["session"]).sort_values("generated_at")
     return out.drop_duplicates(["symbol", "session"], keep="last").reset_index(drop=True)
 

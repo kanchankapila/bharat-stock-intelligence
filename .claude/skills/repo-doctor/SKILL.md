@@ -16,9 +16,12 @@ report the finding and handoff instead of treating a failed check as new permiss
 ```bash
 node .claude/skills/repo-doctor/doctor.mjs          # quick: static checks + DB + logs (~seconds)
 node .claude/skills/repo-doctor/doctor.mjs --full   # also tsc --noEmit + vite build
+node .claude/skills/repo-doctor/doctor.mjs --report <session-output.json>
 ```
 
 Exit code 0 = clear (WARNs allowed), 1 = at least one FAIL.
+`--report` explicitly writes full redacted check/log evidence to the supplied path; its parent
+directory must exist. Without it, the command remains diagnostic and writes no report or ledger.
 
 ## How to read the output
 
@@ -58,8 +61,35 @@ pattern. Compare the files scanned against `git ls-files`.
    known-benign vendor classes, DQ latest-per-check, dispersion trend, producer freshness
    (engine_composite_scores / recommendations / research reports), test-fixture
    contamination, Telegram settings, GEMINI key.
-4. **Logs** — today+yesterday error lines grouped by normalized signature; anything not
-   matching a known-benign class is surfaced for root-causing.
+4. **Logs** — today+yesterday application warning/error lines (plain or gzip), grouped by
+   severity and full normalized message. The console is a preview; `--report` retains every
+   signature, message, structured context (including full stderr), frequency, first/last
+   timestamp and source filename, including known
+   signatures. A known signature is not proof of recovery.
+
+## Capture warnings/errors into the shared audit loop
+
+When investigating logs, use `--report` with a session-local output path, not only console
+output. Never commit raw logs or credentials. The report redacts common secret forms, but review
+it before sharing: automatic redaction is not a guarantee that arbitrary diagnostic text is safe.
+
+1. State the actual scope: application files for today/yesterday, plus the service/job logs
+   relevant to the request. Inventory registered processes and their log paths without dumping
+   process environments. Missing services or absent log files are coverage gaps, not a clean run.
+2. Read the **complete** report, including WARN checks and known-signature log groups. Cluster
+   signatures by traced root cause, not a shared provider name or truncated wrapper. Account for
+   every group: unresolved defect, verified recovery, intentional optional configuration, or
+   demonstrated test/restart noise. Keep the signature-to-root evidence with the session report.
+3. Reconcile each actionable root with `docs/audit-findings.md` and its archive before adding a
+   stable ID. Update the existing row or open one with owner, next action, real blocker and
+   recheck date. Optional configuration requiring a decision and unverified recovery remain
+   explicit; do not silently discard them. A session JSON is evidence, **not another backlog**.
+4. Follow `../audit-loop/SKILL.md` for authorized remediation, negative controls and live
+   query-back. Do not clear warnings by lowering levels, suppressing generic fetch errors,
+   disabling providers/TLS, inventing credentials, or treating exit 0 as successful capture.
+5. Rerun the affected paths and capture a fresh report. Close a ledger row only with the
+   required verification; retain old evidence as history rather than deleting logs to get green.
+   Run `npm run findings:check` and `npm run backlog:check` before handing off.
 
 ## Supplementary producer-to-reader contracts
 

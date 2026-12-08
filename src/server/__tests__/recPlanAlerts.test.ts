@@ -3,10 +3,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const mockDbAll = vi.hoisted(() => vi.fn());
 const mockDbRun = vi.hoisted(() => vi.fn());
 const mockSend = vi.hoisted(() => vi.fn());
+const mockIsConfigured = vi.hoisted(() => vi.fn());
 vi.mock('../dbAsync', () => ({ dbAll: mockDbAll, dbRun: mockDbRun }));
 vi.mock('../telegramService', () => ({
   sanitizeMarkdown: (s: string) => s,
-  telegramService: { sendMarkdownMessage: mockSend },
+  telegramService: { isConfigured: mockIsConfigured, sendMarkdownMessage: mockSend },
 }));
 
 import { checkRecPlanHits, detectPlanHits, formatPlanHits, istWindowStart, naiveUtcIso, summarizePlanCohort, type PlanBarRow } from '../recPlanAlerts';
@@ -59,7 +60,12 @@ describe('detectPlanHits (AF-20261117-15)', () => {
 });
 
 describe('checkRecPlanHits delivery', () => {
-  beforeEach(() => { mockDbAll.mockReset(); mockDbRun.mockReset(); mockSend.mockReset(); });
+  beforeEach(() => {
+    mockDbAll.mockReset();
+    mockDbRun.mockReset();
+    mockSend.mockReset();
+    mockIsConfigured.mockReset().mockResolvedValue(true);
+  });
 
   it('stamps the alerted rows only after Telegram accepts the message', async () => {
     mockDbAll.mockResolvedValue([row({ id: 7, day_low: 90 }), row({ id: 8, day_high: 112 })]);
@@ -79,6 +85,15 @@ describe('checkRecPlanHits delivery', () => {
     mockDbAll.mockResolvedValue([row({ day_low: 90 })]);
     mockSend.mockResolvedValue(false);
     await expect(checkRecPlanHits()).rejects.toThrow(/delivery failed/);
+    expect(mockDbRun).not.toHaveBeenCalled();
+  });
+
+  it('skips notification without failing the intraday job when Telegram is unconfigured', async () => {
+    mockDbAll.mockResolvedValue([row({ day_low: 90 })]);
+    mockIsConfigured.mockResolvedValue(false);
+
+    await expect(checkRecPlanHits()).resolves.toEqual({ checked: 1, alerted: 0 });
+    expect(mockSend).not.toHaveBeenCalled();
     expect(mockDbRun).not.toHaveBeenCalled();
   });
 });

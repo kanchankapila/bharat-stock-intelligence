@@ -19,17 +19,23 @@ import { execSync } from 'child_process';
 import 'dotenv/config';
 import zlib from 'zlib';
 import {
-  appLogFilesForScan, BOOT_MARKER, isRestartTeardown, logLineTimeMs,
+  appLogFilesForScan, collectLogFindings,
   classifyLatestDq,
   isKnownTransientFailure,
   latestExpectedNseDailyRun,
   latestExpectedNseIntradaySlot,
   latestNseSessionDate,
   logRotationVerdict,
+  serializeDoctorReport,
   unrecoveredFailureRows,
 } from './doctor-lib.mjs';
 
 const ROOT = process.cwd();
+const reportArg = process.argv.indexOf('--report');
+if (reportArg !== -1 && (!process.argv[reportArg + 1] || process.argv[reportArg + 1].startsWith('--'))) {
+  throw new Error('--report requires an output file path');
+}
+const reportPath = reportArg === -1 ? null : path.resolve(process.argv[reportArg + 1]);
 const results = [];
 const check = (id, lane, status, detail) => {
   results.push({ id, lane, status, detail });
@@ -463,59 +469,56 @@ const BENIGN_LOG = [
   // `|execution budget` used to stand alone, so ANY job's budget overrun read as a NiftyTrader block:
   // 2026-11-06 it hid "ml-daily-ops exceeded its 210min execution budget" (the only match in 14 days).
   [/niftytrader.*(unauthorized|403|timeout|budget)/i, 'NiftyTrader vendor block/budget (self-clears)'],
-  [/marketsmojo/i, 'MarketsMojo crawl (progressive 7-day skip cache)'],
+  [/marketsmojo.*(?:timeout|aborted|rate.?limit)/i, 'MarketsMojo transport/throttle attempt (verify recovery)'],
   [/EBUSY.*audit-files/i, 'vite watcher EBUSY (ignored since AF-10)'],
   [/error_code:? ?429|retry after/i, 'Telegram 429 (retried since AF-07)'],
   [/timeout exceeded when trying to connect/i, 'DB connect blip (documented transient family — verify it did not persist)'],
   [/GenAI (?:Profile )?API Error:.*(?:429|503)/i, 'legacy pre-circuit Gemini quota/high-demand error (current code logs bounded WARN; doctor enforces the circuit)'],
-  [/Error fetching /i, 'fetcher vendor error (verify the next scheduled run succeeded)'],
+  [/Error fetching .*?(?:HTTP 429|Too Many Requests)/i, 'rate-limited fetch attempt (verify recovery)'],
   // Child attempts are retry telemetry. The batch-final `batch failed: N/M symbol fetches
   // failed` line is deliberately NOT matched and remains the actionable aggregate outcome.
   [/^\[QUEUE\] trendlyne-daily-fetch failed: Trendlyne metrics fetch returned no durable data for \S+$/i,
     'Trendlyne symbol retry (aggregate batch verdict remains actionable)'],
 ];
+let logFindings = [];
+let scannedLogFiles = [];
 try {
   const logFiles = appLogFilesForScan(new Date(), path.join(ROOT, 'logs'), fs.existsSync);
-  const seen = new Map();
-  const errors = [];
-  const boots = [];
-  for (const { path: f, gz } of logFiles) {
+  scannedLogFiles = logFiles.map(file => path.basename(file.path));
+  const findings = collectLogFindings(logFiles.map(({ path: f, gz }) => {
     const raw = fs.readFileSync(f);
-    for (const line of (gz ? zlib.gunzipSync(raw) : raw).toString('utf8').split('\n')) {
-      const isError = line.includes('"level":"error"');
-      if (!isError && !line.includes(BOOT_MARKER)) continue;
-      let msg = line, ts = null;
-      try { const o = JSON.parse(line); msg = o.message || line; ts = logLineTimeMs(o.timestamp); } catch { /* raw */ }
-      if (isError) errors.push({ msg: String(msg), ts });
-      else if (ts !== null) boots.push(ts);
-    }
-  }
-  for (const { msg, ts } of errors) {
-    const teardown = isRestartTeardown(msg, ts, boots);
-    const key = (teardown ? 'restart:' : '') + msg.replace(/[0-9a-f-]{16,}|\d{3,}/g, '#').slice(0, 90);
-    if (!seen.has(key)) {
-      seen.set(key, { n: 0, sample: msg.slice(0, 140), benign: teardown
-        ? 'restart teardown (a server boot follows within 10 min)'
-        : (BENIGN_LOG.find(([re]) => re.test(msg)) || [])[1] });
-    }
-    seen.get(key).n++;
-  }
-  const unknown = [...seen.entries()].filter(([, v]) => !v.benign);
-  const totalErr = [...seen.values()].reduce((a, v) => a + v.n, 0);
+    return { file: path.basename(f), text: (gz ? zlib.gunzipSync(raw) : raw).toString('utf8') };
+  }), BENIGN_LOG);
+  logFindings = findings;
+  const unknown = findings.filter(finding => !finding.benign);
+  const totalErr = findings.reduce((sum, finding) => sum + finding.count, 0);
   const scanned = logFiles.map(f => path.basename(f.path)).join(', ');
   if (!logFiles.length) check('log-errors', 'logs', 'WARN', 'no app log found for today or yesterday (IST) — nothing was scanned');
   else check('log-errors', 'logs', unknown.length ? 'WARN' : 'PASS',
     unknown.length
-      ? `${unknown.length} unclassified error signature(s) in ${scanned}: ${unknown.slice(0, 4).map(([, v]) => `${v.n}x ${v.sample}`).join(' | ')}`
-      : `${totalErr} error lines in ${scanned}, all match known-benign classes`);
-  for (const [, v] of [...seen.entries()].filter(([, v]) => v.benign).slice(0, 6)) {
-    console.log(`      · benign ${v.n}x — ${v.benign}`);
+      ? `${unknown.length} unclassified warning/error signature(s) in ${scanned}: ${unknown.slice(0, 4).map(v => `${v.count}x ${v.message.slice(0, 140)}`).join(' | ')}`
+      : `${totalErr} warning/error lines in ${scanned}, all match known signatures (not proof of recovery)`);
+  if (unknown.length) {
+    console.log(reportPath
+      ? `      Full evidence will be saved to ${reportPath}; reconcile every actionable root with docs/audit-findings.md.`
+      : '      Preview only; rerun with --report <path> for every warning/error signature before triage.');
+  }
+  for (const v of findings.filter(v => v.benign).slice(0, 6)) {
+    console.log(`      · benign ${v.count}x — ${v.benign}`);
   }
 } catch (e) {
   check('log-errors', 'logs', 'WARN', `log scan failed: ${e.message}`);
 }
 
 // ───────────────────────── summary ─────────────────────────
+if (reportPath) {
+  try {
+    fs.writeFileSync(reportPath, serializeDoctorReport(results, logFindings, scannedLogFiles));
+    console.log(`\nFull doctor report: ${reportPath}`);
+  } catch (error) {
+    check('report-write', 'code', 'FAIL', `Could not persist doctor evidence: ${error.message}`);
+  }
+}
 const fails = results.filter(r => r.status === 'FAIL');
 const warns = results.filter(r => r.status === 'WARN');
 console.log(`\n━━━ repo-doctor: ${results.length} checks — ${results.filter(r => r.status === 'PASS').length} PASS, ${warns.length} WARN, ${fails.length} FAIL ━━━`);

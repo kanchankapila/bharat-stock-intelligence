@@ -86,6 +86,11 @@ export class TelegramNotificationService {
     }
   }
 
+  public async isConfigured(): Promise<boolean> {
+    const { botToken, chatId, enabled } = await this.getSettings();
+    return enabled && !!botToken && !!chatId;
+  }
+
   /**
    * Save Telegram Bot Token and Chat ID to SQLite Database
    */

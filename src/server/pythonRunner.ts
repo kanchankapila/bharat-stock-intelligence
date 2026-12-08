@@ -474,7 +474,10 @@ const PYBOOT_DIR = path.resolve(PY_DIR, 'pyboot');
 const DEFAULT_CHILD_MEM_LIMIT_MB = 20_480;
 let _peakFileSeq = 0;
 
-function childMemLimitMb(): number {
+export function childMemLimitMb(platform: NodeJS.Platform = process.platform): number {
+  // Only a Windows Job Object enforces the ceiling and writes the peak report; elsewhere a
+  // non-zero limit would read every script failure as an outside kill.
+  if (platform !== 'win32') return 0;
   const raw = process.env.PY_CHILD_MEM_LIMIT_MB;
   if (raw === undefined || raw.trim() === '') return DEFAULT_CHILD_MEM_LIMIT_MB;
   const n = Number(raw);

@@ -763,3 +763,22 @@ Shadow arm pushed and live. Open from the checks: AF-20261127-01/-02/-03. Check 
 ## 2026-12-08 - PM2 log export request
 - Kept raw runtime logs out of the public repository. Added a redacted aggregate summary for the available 2026-11-24 through 2026-12-08 PM2 logs at `docs/pm2-log-summary-2026-11-24-to-2026-12-08.md`.
 - The candidate window had 57 files; line-marker totals are not distinct incidents or a live-health conclusion.
+
+## 2026-12-08 - source provenance checks and restored push authentication (Copilot)
+
+- Added source/producer annotations to the session-only all-column feature coverage CSV. Real price-feature recomputation matched 705 non-label values across five stocks/three dates; labels, external price truth and complete history are not certified by that result.
+- Working provider payloads coexist with empty Mac histories. Local missing expiry reference data reproduces the January holiday fallback failure; explicit vendor-listed January 25 returns next-month IV. Delivery dynamics and constant IV rank have insufficient local history, not proven fetch defects. Partial fundamentals phase-2 completion, TLS failures, unavailable Finstack and window-limited pre-open qualification are recorded in AF-20261208-12.
+- Repeated 1.0 PCR values faithfully copy the upstream grid but lack observation/original-writer proof; AF-20261208-13 requires that evidence before model-input repair. Existing warm-up-zero and refresh-timing findings remain open, not duplicated. No production data was modified.
+- kanchankapila authentication and write permission now verify through GitHub CLI. Only reviewed committed integration is in scope for push; unrelated dirty source/configuration and these uncommitted audit notes are not silently staged. Fresh parser tests pass; Mac doctor remains red on DQ. No new durable memory/rule or graph rebuild: existing bug classes cover the findings, and Graphify is unavailable.
+
+## 2026-12-08 - reviewed publication and complete warning/error evidence (Copilot)
+
+- Published reviewed merge 75d3d31f as kanchankapila. Exact-SHA CI run 48073535721 passed all jobs; AF-20261208-11 is closed for publication only.
+- AF-20261208-14 fixes doctor warning omission, truncated-signature collisions and lost full triage evidence. Three meaningful regressions failed first; 29 focused tests then passed. A live read-only run persisted complete, redacted warning/error evidence with explicit `--report`; the default command does not mutate the ledger.
+- Existing repo-doctor/audit-loop guidance now requires every signature to be reconciled to a traced root and every actionable root to the shared ledger. Extended the existing monitoring false-green class. Mac DQ/runtime and unfinished semantic/source qualification are not certified by the collector fix; no app restart or production data write. No new cross-session memory is needed for behavior documented and tested in the repository.
+
+## 2026-12-08 - real stderr causes and explicit Windows deployment decision (Copilot)
+
+- Full structured stderr exposed ordinary exceptions hidden by generic messages and the old non-Windows outside-kill label. Collector now preserves context and separates stderr causes; no raw logs are published.
+- Added negative-controlled empty-cohort fixes for shared report session dtype and earnings event-column retention; both report test files pass 42 tests. Optional Telegram skip and non-Windows diagnosis repairs preserve real configured failures and Windows memory enforcement.
+- User chose verified publication only, with deployment on Windows. AF-20261208-05/-15/-16 remain DEPLOY-PENDING; -17/-18/-20 track unverified provisioning, residual execution and provider/universe delivery; -19 accepts only demonstrated guards. No Mac service, credential, model artifact or production-data change. Broader semantic/frontend/research/test-environment work remains outside this verified publication.

@@ -621,7 +621,7 @@ def live_snapshot(d: dict, history: pd.DataFrame, liq: pd.DataFrame, model: dict
     up = up[(up['expected_date'] > last) & (up['expected_date'] <= last + pd.Timedelta(days=horizon_days))]
     up['period_end'] = up['expected_date'] - pd.offsets.QuarterEnd(1)
     done = set(zip(history['symbol'], history['period_end']))
-    up = up[[k not in done for k in zip(up['symbol'], up['period_end'])]].copy()
+    up = up.loc[[k not in done for k in zip(up['symbol'], up['period_end'])]].copy()
     up['broadcast_ts'] = pd.NaT
     up['ip'] = len(sessions) - 1
     panel = event_panel(d, up)
