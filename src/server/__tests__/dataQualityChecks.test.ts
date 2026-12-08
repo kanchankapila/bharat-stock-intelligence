@@ -2116,3 +2116,15 @@ describe('ranker / stock_scores freshness across a weekend (AF-20261202-15)', ()
     expect(ss.evaluate({ total: 2000, universe: 2500, last_updated: '2026-11-24T15:00:00Z' }, monday).status).toBe('warn');
   });
 });
+
+// proprietary_scores_history is written by several vendors, so a whole-table MAX(date) stayed green
+// for three months while Tickertape wrote nothing.
+describe('Tickertape scorecard freshness', () => {
+  it('reads only Tickertape rows and fails when the weekly run stops landing', () => {
+    const check = DATA_QUALITY_CHECKS.find(c => c.id === 'tickertape-scorecard-freshness')!;
+    expect(check.sql).toContain("FROM proprietary_scores_history WHERE source = 'tickertape'");
+    const now = new Date('2026-12-08T12:00:00Z');
+    expect(check.evaluate({ last_date: '2026-12-05' }, now).status).toBe('pass');
+    expect(check.evaluate({ last_date: '2026-08-29' }, now).status).toBe('fail');
+  });
+});

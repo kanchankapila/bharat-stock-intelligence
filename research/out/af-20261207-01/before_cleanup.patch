@@ -1,0 +1,335 @@
+diff --git a/server.ts b/server.ts
+index 862ac762..48654893 100644
+--- a/server.ts
++++ b/server.ts
+@@ -53,7 +53,17 @@ import { initCache } from "./src/server/cacheService";
+ import { initQueues, shutdownQueues } from "./src/server/queues";
+ import { startRedis, stopRedis } from "./src/server/redisManager";
+ import { wsSignalService } from "./src/server/websocketService";  // PHASE 3.2: WebSocket
+-import { startHeatChartingBridge, stopHeatChartingBridge, handleHeatChartingNifty50, handleHeatChartingHistory, handleHeatChartingStatus } from "./src/server/heatchartingBridge";
++import {
++  startHeatChartingBridge,
++  stopHeatChartingBridge,
++  handleHeatChartingNifty50,
++  handleHeatChartingHistory,
++  handleHeatChartingStatus,
++  handleHeatChartingFocus,
++  handleHeatChartingExpiries,
++  handleHeatChartingChain,
++  handleHeatChartingHeat,
++} from "./src/server/heatchartingBridge";
+ import log from "./src/server/logger";
+ import { randomUUID } from "crypto";
+ import { isAuthorizedInternalCaller, isAuthorizedInternalOrUser, makeRateLimiter } from "./src/server/internalAuth";
+@@ -521,6 +531,10 @@ async function startServer() {
+   app.get("/api/heatcharting/nifty50", handleHeatChartingNifty50);
+   app.get("/api/heatcharting/history", handleHeatChartingHistory);
+   app.get("/api/heatcharting/status", handleHeatChartingStatus);
++  app.post("/api/heatcharting/focus", handleHeatChartingFocus);
++  app.get("/api/heatcharting/expiries", handleHeatChartingExpiries);
++  app.get("/api/heatcharting/chain", handleHeatChartingChain);
++  app.get("/api/heatcharting/heat", handleHeatChartingHeat);
+   // Genuinely internal: only strategy_optimizer.py and scoring_engine.py call this, both via
+   // http://127.0.0.1:3000 on the same host. Was reachable from the internet with no check at
+   // all despite the name — any caller could inject a fabricated alert into every connected
+diff --git a/src/components/LiveOrderflowPage.tsx b/src/components/LiveOrderflowPage.tsx
+index eb0e4ca6..875e8f8d 100644
+--- a/src/components/LiveOrderflowPage.tsx
++++ b/src/components/LiveOrderflowPage.tsx
+@@ -80,6 +80,18 @@ export const LiveOrderflowPage: React.FC = () => {
+     lastHelloAt?: string | null;
+     lastEventAt?: string | null;
+   } | null>(null);
++  const [chainUnderlying, setChainUnderlying] = useState<string>('NIFTY');
++  const [expiries, setExpiries] = useState<string[]>([]);
++  const [selectedExpiry, setSelectedExpiry] = useState<string>('');
++  const [chainData, setChainData] = useState<{
++    spot?: number;
++    expiry?: string;
++    rows?: Array<{
++      k: number;
++      ce?: { last_price?: number; oi?: number; volume?: number; implied_volatility?: number; top_bid_price?: number; top_ask_price?: number };
++      pe?: { last_price?: number; oi?: number; volume?: number; implied_volatility?: number; top_bid_price?: number; top_ask_price?: number };
++    }>;
++  } | null>(null);
+ 
+   const chartWrapRef = useRef<HTMLDivElement>(null);
+   const chartRef = useRef<IChartApi | null>(null);
+@@ -191,12 +203,45 @@ export const LiveOrderflowPage: React.FC = () => {
+ 
+   useEffect(() => {
+     void loadHistory(selectedHcSym, intervalMs);
++    fetch('/api/heatcharting/focus', {
++      method: 'POST',
++      headers: { 'Content-Type': 'application/json' },
++      body: JSON.stringify({ sym: selectedHcSym }),
++    }).catch(() => {});
+     const id = window.setInterval(() => {
+       if (isNseMarketOpen()) void loadHistory(selectedHcSym, intervalMs);
+     }, 30_000);
+     return () => window.clearInterval(id);
+   }, [selectedHcSym, intervalMs]);
+ 
++  // Load option chain expiries when underlying changes
++  useEffect(() => {
++    let cancelled = false;
++    fetch(`/api/heatcharting/expiries?u=${encodeURIComponent(chainUnderlying)}`)
++      .then((r) => (r.ok && (r.headers.get('content-type') || '').includes('application/json') ? r.json() : null))
++      .then((data) => {
++        if (cancelled || !Array.isArray(data?.expiries)) return;
++        setExpiries(data.expiries);
++        if (data.expiries.length > 0) setSelectedExpiry(data.expiries[0]);
++      })
++      .catch(() => {});
++    return () => { cancelled = true; };
++  }, [chainUnderlying]);
++
++  // Load option chain snapshot
++  useEffect(() => {
++    let cancelled = false;
++    const params = new URLSearchParams({ u: chainUnderlying });
++    if (selectedExpiry) params.set('expiry', selectedExpiry);
++    fetch(`/api/heatcharting/chain?${params.toString()}`)
++      .then((r) => (r.ok && (r.headers.get('content-type') || '').includes('application/json') ? r.json() : null))
++      .then((data) => {
++        if (!cancelled && data?.rows) setChainData(data);
++      })
++      .catch(() => {});
++    return () => { cancelled = true; };
++  }, [chainUnderlying, selectedExpiry]);
++
+   // Poll HeatCharting bridge status & hydrate recent events if any arrived before mount
+   useEffect(() => {
+     let cancelled = false;
+@@ -553,6 +598,77 @@ export const LiveOrderflowPage: React.FC = () => {
+           </div>
+         </div>
+       </div>
++
++      {/* Live Option Chain Panel */}
++      <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
++        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
++          <div className="flex items-center gap-3">
++            <h3 className="text-sm font-semibold text-white">Live Option Chain (HeatCharting)</h3>
++            {chainData?.spot != null && (
++              <span className="rounded bg-slate-800 px-2 py-0.5 font-mono text-xs text-emerald-400">
++                Spot: {chainData.spot.toFixed(2)}
++              </span>
++            )}
++          </div>
++          <div className="flex items-center gap-2">
++            <select
++              aria-label="Option Chain Underlying"
++              value={chainUnderlying}
++              onChange={(e) => { setSelectedExpiry(''); setChainUnderlying(e.target.value); }}
++              className="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-xs text-slate-100"
++            >
++              <option value="NIFTY">NIFTY</option>
++              <option value="BANKNIFTY">BANKNIFTY</option>
++              <option value="FINNIFTY">FINNIFTY</option>
++            </select>
++            {expiries.length > 0 && (
++              <select
++                aria-label="Option Chain Expiry"
++                value={selectedExpiry}
++                onChange={(e) => setSelectedExpiry(e.target.value)}
++                className="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-xs text-slate-100"
++              >
++                {expiries.slice(0, 8).map((exp) => (
++                  <option key={exp} value={exp}>{exp}</option>
++                ))}
++              </select>
++            )}
++          </div>
++        </div>
++
++        {chainData?.rows && chainData.rows.length > 0 ? (
++          <div className="max-h-72 overflow-auto">
++            <table className="w-full text-right font-mono text-xs">
++              <thead className="sticky top-0 bg-slate-950 text-slate-400">
++                <tr>
++                  <th className="px-2 py-1.5">CE OI</th>
++                  <th className="px-2 py-1.5">CE IV</th>
++                  <th className="px-2 py-1.5">CE LTP</th>
++                  <th className="px-2 py-1.5 text-center text-white">Strike</th>
++                  <th className="px-2 py-1.5">PE LTP</th>
++                  <th className="px-2 py-1.5">PE IV</th>
++                  <th className="px-2 py-1.5">PE OI</th>
++                </tr>
++              </thead>
++              <tbody className="divide-y divide-slate-800/60">
++                {chainData.rows.map((r) => (
++                  <tr key={r.k} className="hover:bg-slate-800/40">
++                    <td className="px-2 py-1 text-slate-300">{r.ce?.oi?.toLocaleString() ?? '—'}</td>
++                    <td className="px-2 py-1 text-slate-400">{r.ce?.implied_volatility?.toFixed(1) ?? '—'}</td>
++                    <td className="px-2 py-1 text-emerald-400">{r.ce?.last_price?.toFixed(2) ?? '—'}</td>
++                    <td className="px-2 py-1 text-center font-semibold text-white">{r.k}</td>
++                    <td className="px-2 py-1 text-rose-400">{r.pe?.last_price?.toFixed(2) ?? '—'}</td>
++                    <td className="px-2 py-1 text-slate-400">{r.pe?.implied_volatility?.toFixed(1) ?? '—'}</td>
++                    <td className="px-2 py-1 text-slate-300">{r.pe?.oi?.toLocaleString() ?? '—'}</td>
++                  </tr>
++                ))}
++              </tbody>
++            </table>
++          </div>
++        ) : (
++          <p className="text-xs text-slate-400">Loading option chain...</p>
++        )}
++      </div>
+     </div>
+   );
+ };
+diff --git a/src/server/heatchartingBridge.ts b/src/server/heatchartingBridge.ts
+index 25b1e7e6..4c7ca895 100644
+--- a/src/server/heatchartingBridge.ts
++++ b/src/server/heatchartingBridge.ts
+@@ -125,6 +125,8 @@ export interface HeatChartingStreamEvent {
+ 
+ const bridgeState: {
+   running: boolean;
++  activeCid: number | null;
++  focusedSym: string | null;
+   lastHelloAt: string | null;
+   lastEventAt: string | null;
+   upstreamStatus: HeatChartingStreamEvent['status'] | null;
+@@ -137,6 +139,8 @@ const bridgeState: {
+   }>;
+ } = {
+   running: false,
++  activeCid: null,
++  focusedSym: null,
+   lastHelloAt: null,
+   lastEventAt: null,
+   upstreamStatus: null,
+@@ -152,6 +156,123 @@ export async function handleHeatChartingStatus(req: Request, res: Response): Pro
+   });
+ }
+ 
++export async function handleHeatChartingFocus(req: Request, res: Response): Promise<void> {
++  if (await refused(req, res)) return;
++  const cookie = getNormalizedCookie();
++  if (!cookie) {
++    res.status(503).json({ error: 'HEATCHARTING_COOKIE is not configured in .env' });
++    return;
++  }
++  const sym = typeof req.body?.sym === 'string' && req.body.sym.trim() ? req.body.sym.trim() : null;
++  if (!sym) {
++    res.status(400).json({ error: 'sym is required (e.g. IN:NSE_EQ:383)' });
++    return;
++  }
++  if (!bridgeState.activeCid) {
++    res.status(503).json({ error: 'SSE bridge has not received hello cid yet' });
++    return;
++  }
++  try {
++    const resp = await fetch('https://heatcharting.com/app/in/subs', {
++      method: 'POST',
++      headers: {
++        'Content-Type': 'application/json',
++        Cookie: cookie,
++        Referer: `https://heatcharting.com/chart/${encodeURIComponent(sym)}`,
++      },
++      body: JSON.stringify({ cid: bridgeState.activeCid, q: [sym], d: [sym], w: [] }),
++    });
++    if (!resp.ok) {
++      res.status(resp.status).json({ error: `HeatCharting returned HTTP ${resp.status}` });
++      return;
++    }
++    bridgeState.focusedSym = sym;
++    res.json({ ok: true, cid: bridgeState.activeCid, sym });
++  } catch (err: any) {
++    res.status(502).json({ error: err?.message || 'Failed to update HeatCharting subscription' });
++  }
++}
++
++export async function handleHeatChartingExpiries(req: Request, res: Response): Promise<void> {
++  if (await refused(req, res)) return;
++  const cookie = getNormalizedCookie();
++  if (!cookie) {
++    res.status(503).json({ error: 'HEATCHARTING_COOKIE is not configured in .env' });
++    return;
++  }
++  const u = typeof req.query.u === 'string' && req.query.u.trim() ? req.query.u.trim().toUpperCase() : 'NIFTY';
++  try {
++    const qs = new URLSearchParams({ u }).toString();
++    const resp = await fetch(`https://heatcharting.com/app/in/expiries?${qs}`, {
++      headers: { Cookie: cookie, Referer: 'https://heatcharting.com/chart/IN:NSE_EQ:1333' },
++    });
++    if (!resp.ok) {
++      res.status(resp.status).json({ error: `HeatCharting returned HTTP ${resp.status}` });
++      return;
++    }
++    res.json(await resp.json());
++  } catch (err: any) {
++    res.status(502).json({ error: err?.message || 'Failed to fetch expiries' });
++  }
++}
++
++export async function handleHeatChartingChain(req: Request, res: Response): Promise<void> {
++  if (await refused(req, res)) return;
++  const cookie = getNormalizedCookie();
++  if (!cookie) {
++    res.status(503).json({ error: 'HEATCHARTING_COOKIE is not configured in .env' });
++    return;
++  }
++  const u = typeof req.query.u === 'string' && req.query.u.trim() ? req.query.u.trim().toUpperCase() : 'NIFTY';
++  const params: Record<string, string> = { u };
++  if (typeof req.query.expiry === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(req.query.expiry)) {
++    params.expiry = req.query.expiry;
++  }
++  try {
++    const qs = new URLSearchParams(params).toString();
++    const resp = await fetch(`https://heatcharting.com/app/in/chain?${qs}`, {
++      headers: { Cookie: cookie, Referer: 'https://heatcharting.com/chart/IN:NSE_EQ:1333' },
++    });
++    if (!resp.ok) {
++      res.status(resp.status).json({ error: `HeatCharting returned HTTP ${resp.status}` });
++      return;
++    }
++    res.json(await resp.json());
++  } catch (err: any) {
++    res.status(502).json({ error: err?.message || 'Failed to fetch option chain' });
++  }
++}
++
++export async function handleHeatChartingHeat(req: Request, res: Response): Promise<void> {
++  if (await refused(req, res)) return;
++  const cookie = getNormalizedCookie();
++  if (!cookie) {
++    res.status(503).json({ error: 'HEATCHARTING_COOKIE is not configured in .env' });
++    return;
++  }
++  const sym = typeof req.query.sym === 'string' && req.query.sym.trim() ? req.query.sym.trim() : 'IN:NSE_EQ:1333';
++  const from = typeof req.query.from === 'string' && /^\d+$/.test(req.query.from)
++    ? req.query.from
++    : String(Date.now() - 3600_000);
++  try {
++    const qs = new URLSearchParams({ sym, from }).toString();
++    const resp = await fetch(`https://heatcharting.com/app/heat?${qs}`, {
++      headers: { Cookie: cookie, Referer: `https://heatcharting.com/chart/${encodeURIComponent(sym)}` },
++    });
++    if (resp.status === 204) {
++      res.json({ sym, levels: [] });
++      return;
++    }
++    if (!resp.ok) {
++      res.status(resp.status).json({ error: `HeatCharting returned HTTP ${resp.status}` });
++      return;
++    }
++    res.json(await resp.json());
++  } catch (err: any) {
++    res.status(502).json({ error: err?.message || 'Failed to fetch heatmap' });
++  }
++}
++
+ // The NSE symbol, or null: HeatCharting's numeric security id is never served as a symbol.
+ export function extractSymbol(hcSym: string, symbolMap?: Record<string, string>): string | null {
+   return symbolMap?.[hcSym] ?? null;
+@@ -162,6 +283,7 @@ export function forwardHeatChartingEvent(
+   symbolMap?: Record<string, string>,
+ ): boolean {
+   if (ev.k === 'hello') {
++    bridgeState.activeCid = typeof ev.cid === 'number' ? ev.cid : bridgeState.activeCid;
+     bridgeState.lastHelloAt = new Date().toISOString();
+     bridgeState.upstreamStatus = ev.status ?? null;
+     return false;

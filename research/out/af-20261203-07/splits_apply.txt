@@ -1,0 +1,46 @@
+6 symbols have a >15% move within 5d of a factor
+symbol       ex_date    seam       factor    class               bars  big_gap
+CHEMBOND     2025-05-09 2025-05-09 0.5278    full_history         1077  -38%
+EDELWEISS    2023-06-02 2023-06-02 0.5263    full_history          598  -45%
+MIRZAINT     2023-03-29 2023-03-29 0.1305    full_history          556  -86%
+QUESS        2025-04-15 2025-04-15 0.4695    full_history         1061  -51%
+SHANKARA     2025-09-24 2025-09-24 0.2574    full_history         1173  -76%
+VCL          2021-12-27 2021-12-28 0.6       full_history          211  -38%
+VCL          2023-02-15 2023-02-15 0.5       ratio_mismatch          0  +21%
+classes: already_adjusted=7, full_history=6, full_history(gap>35%)=6, ratio_mismatch=1
+chunks spanning 2021-01-01..2025-09-23: 21 (21 compressed). After --apply, recompress now or let the 12h policy do it:
+  SELECT compress_chunk('_timescaledb_internal._hyper_8_801_chunk');
+  SELECT compress_chunk('_timescaledb_internal._hyper_8_802_chunk');
+  SELECT compress_chunk('_timescaledb_internal._hyper_8_803_chunk');
+  SELECT compress_chunk('_timescaledb_internal._hyper_8_804_chunk');
+  SELECT compress_chunk('_timescaledb_internal._hyper_8_805_chunk');
+  SELECT compress_chunk('_timescaledb_internal._hyper_8_806_chunk');
+  SELECT compress_chunk('_timescaledb_internal._hyper_8_807_chunk');
+  SELECT compress_chunk('_timescaledb_internal._hyper_8_808_chunk');
+  SELECT compress_chunk('_timescaledb_internal._hyper_8_809_chunk');
+  SELECT compress_chunk('_timescaledb_internal._hyper_8_796_chunk');
+  SELECT compress_chunk('_timescaledb_internal._hyper_8_797_chunk');
+  SELECT compress_chunk('_timescaledb_internal._hyper_8_798_chunk');
+  SELECT compress_chunk('_timescaledb_internal._hyper_8_799_chunk');
+  SELECT compress_chunk('_timescaledb_internal._hyper_8_800_chunk');
+  SELECT compress_chunk('_timescaledb_internal._hyper_8_19_chunk');
+  SELECT compress_chunk('_timescaledb_internal._hyper_8_20_chunk');
+  SELECT compress_chunk('_timescaledb_internal._hyper_8_21_chunk');
+  SELECT compress_chunk('_timescaledb_internal._hyper_8_22_chunk');
+  SELECT compress_chunk('_timescaledb_internal._hyper_8_14_chunk');
+  SELECT compress_chunk('_timescaledb_internal._hyper_8_15_chunk');
+  SELECT compress_chunk('_timescaledb_internal._hyper_8_16_chunk');
+
+PROPOSAL (not applied) - duplicate series, PB Fintech:
+  POLICYBAZAAR  2025-05-22 .. 2026-10-21  355 rows
+  POLICYBZR     2021-11-15 .. 2026-12-03  1257 rows
+  nse_stocks POLICYBAZAAR: isin INE9L0Z01011
+  nse_stocks POLICYBZR: isin INE417T01026
+  overlap 355 dates, identical close on 349. Canonical: POLICYBZR (the NSE ticker; ISIN INE417T01026). Merge = delete POLICYBAZAAR rows after re-pointing any reader/writer of that name; needs its own approval.
+stock_ohlcv[CHEMBOND]: update (done) 1077
+stock_ohlcv[EDELWEISS]: update (done) 598
+stock_ohlcv[MIRZAINT]: update (done) 556
+stock_ohlcv[QUESS]: update (done) 1061
+stock_ohlcv[SHANKARA]: update (done) 1173
+stock_ohlcv[VCL]: update (done) 211
+APPLIED (committed)

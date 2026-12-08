@@ -202,12 +202,15 @@ interface TableFreshnessConfig {
    *  writer, so a quiet vendor passes while a dead writer (parent job not succeeding) still fails. Only
    *  valid when the parent reports failure if any of its steps fails, as ml-daily-ops does (AF-20261006-02). */
   writerJob?: string;
+  /** Row filter, for a table several writers share. */
+  where?: string;
 }
 
 function makeFreshnessCheck(cfg: TableFreshnessConfig): DataQualityCheck {
   // Cast the aggregate, not the column: MAX(col::text) cannot use an index on col.
   const maxCol = cfg.nativeDateColumn ? `MAX(${cfg.dateColumn})::text` : `MAX(${cfg.dateColumn})`;
   const useTradingDays = cfg.tradingDayAware !== false;
+  const from = cfg.where ? `${cfg.table} WHERE ${cfg.where}` : cfg.table;
   return {
     id: cfg.id,
     label: cfg.label,
@@ -216,8 +219,8 @@ function makeFreshnessCheck(cfg: TableFreshnessConfig): DataQualityCheck {
     sql: cfg.writerJob
       ? `SELECT ${maxCol} AS last_date,
                 (SELECT to_timestamp(last_success_at / 1000.0) FROM job_heartbeat WHERE job_name = '${cfg.writerJob}') AS writer_ran_at
-         FROM ${cfg.table}`
-      : `SELECT ${maxCol} AS last_date FROM ${cfg.table}`,
+         FROM ${from}`
+      : `SELECT ${maxCol} AS last_date FROM ${from}`,
     evaluate: (row, now) => {
       const staleFn = useTradingDays ? tradingDaysStale : daysStale;
       let stale = staleFn(row?.last_date, now);
@@ -488,6 +491,9 @@ const TABLE_FRESHNESS_CHECKS: TableFreshnessConfig[] = [
     category: 'fundamentals', critical: false, table: 'trendlyne_dvm_scores', dateColumn: 'date', warnDays: 10, failDays: 16 },
   { id: 'proprietary-scores-history-freshness', label: 'proprietary_scores_history (Altman/Ohlson/Graham/DuPont)',
     category: 'fundamentals', critical: false, table: 'proprietary_scores_history', dateColumn: 'date', warnDays: 3, failDays: 5 },
+  { id: 'tickertape-scorecard-freshness', label: 'proprietary_scores_history (Tickertape scorecard, weekly)',
+    category: 'fundamentals', critical: false, table: 'proprietary_scores_history', where: "source = 'tickertape'",
+    dateColumn: 'date', tradingDayAware: false, warnDays: 9, failDays: 16 },
   { id: 'working-capital-history-recency', label: 'working_capital_history (monthly cash-conversion-cycle)',
     category: 'fundamentals', critical: false, table: 'working_capital_history', dateColumn: 'fetched_at', warnDays: 45 },
   // 2026-08-11: marketsmojo_financials_fetcher.py -- MarketsMojo's get-financials (qtype=qoq,

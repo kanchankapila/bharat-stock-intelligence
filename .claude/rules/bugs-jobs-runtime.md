@@ -206,6 +206,8 @@ Entries naming `dl-retrain-weekly`, `dl_trainer`, `dl_engine` or `dl_sequence_lo
 
 ## Repairs, fallbacks and skip-lists that don't do what they say
 
+- **A freshness skip on a table several vendors write, without a source filter (2026-12-08, AF-20261208-02).** `tickertape_scorecard_fetcher` skipped all stocks because other vendors' rows in `proprietary_scores_history` looked fresh; the job reported success for three months and the table-level freshness check stayed green. Pass `filter_stale_symbols(..., source=...)` on a shared table, and give each writer of that table its own freshness check (`where:` in `makeFreshnessCheck`).
+
 - **A "checked recently, so skip" window longer than the data's publication rhythm hides a whole publication season (2026-12-03, AF-20261203-05).** `marketsmojo_financials_fetcher` skipped any symbol checked in the last 90 days; its one full crawl was 09-06, so the Oct-Nov results season was never asked for (7 symbols held the Sep quarter on 12-03, the vendor had it). `fetched_at` kept moving, so freshness passed, and the frozen reader was blamed on a dead vendor. Let an event override the age skip (here: the exchange shows a filed quarter newer than the stored one) and monitor coverage of the newest expected period. **Tell:** a skip keyed only on check age, beside data that arrives in seasons.
 - **A repair path can share the exact failure mode it repairs — and then the repair IS the crash
   site.** The idiom for discarding a possibly-dead connection is `conn.close(); conn = connect()`.

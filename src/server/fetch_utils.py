@@ -410,13 +410,15 @@ def cap_to_run_budget(rows, label: str, requests_per_row: int = 1,
 # ── Smart Delta-Fetch (Skip Already-Fresh Symbols) ───────────────────────────
 
 def filter_stale_symbols(conn, symbols: list, table_name: str,
-                         date_col: str = "date", as_of_date: str | None = None) -> list:
+                         date_col: str = "date", as_of_date: str | None = None,
+                         source: str | None = None) -> list:
     """Filter out symbols that already have an up-to-date row in `table_name` for `as_of_date`.
 
     Accepts `symbols` as either a list of string symbols ['RELIANCE', 'TCS'] or a list of tuples
     [('RELIANCE', 'RI'), ('TCS', 'TCS')] matching fetcher loops.
 
-    Returns the subset of `symbols` that are missing or stale.
+    Returns the subset of `symbols` that are missing or stale. Pass `source` for a table several
+    vendors write, or another vendor's fresh row marks the symbol done.
     """
     if not symbols:
         return []
@@ -425,7 +427,11 @@ def filter_stale_symbols(conn, symbols: list, table_name: str,
     try:
         cur = conn.cursor()
         query = f"SELECT DISTINCT symbol FROM {table_name} WHERE {date_col} >= ?"
-        cur.execute(query, (target_date,))
+        params = (target_date,)
+        if source:
+            query += " AND source = ?"
+            params += (source,)
+        cur.execute(query, params)
         rows = cur.fetchall()
         fresh_symbols = set()
         for r in rows:
