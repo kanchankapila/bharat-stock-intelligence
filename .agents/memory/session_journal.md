@@ -749,3 +749,13 @@ Shadow arm pushed and live. Open from the checks: AF-20261127-01/-02/-03. Check 
 ## 2026-12-07 — PyneCore backtest and fill-path trap (Claude)
 - Daily-bar backtests with stops or limits that fill inside the bar can manufacture returns that pass both selection and confirmation: random entries with a tight trailing stop earned +30%/+17% a year (t 16/11). Controls that only fill at the open cannot catch it. Re-grade with exits at the close and run a random-entry control with the same exit before believing any such result.
 - The other two passers' exits do the same with random entries (+7/+3 and +25/+23). No PyneCore strategy is worth integrating now (`research/out/pynecore-20261207/results.md`). HeatCharting now streams only in market hours (AF-20261207-03, deploy-pending).
+
+## 2026-12-08 — Generated strategy repair (Copilot)
+- Repaired the generated 9-EMA strategy and its Reel code generator; added a one-stock CSV replay with next-open entries/exits, gap-aware stops and explicit costs.
+- Historical replay remains untrusted until it has corporate-action-consistent OHLCV and point-in-time news. Existing findings AF-20261112-12 and AF-20261030-16 cover those substrate gaps; AF-20261108-02 remains the broader strategy evidence gate.
+- Seven focused tests passed and Pylance syntax/diagnostics were clean. Full pytest was blocked because `PGTEST_DB` is unset; no production DB or live service was touched. No additional durable memory or recurring-bug rule was needed.
+
+## 2026-12-08 - Stored gap-up candidates in the 9-EMA strategy
+- User clarified the entry filter: use the existing local `calc_gap_up` data and select gaps of 5% or higher. Strategy now reads the stored `metric_value` for that source only; NiftyTrader screen percentages are not treated as opening-gap percentages.
+- Added candidate selection and per-symbol/date attachment to OHLCV bars. The 9-EMA pullback/stop/next-open replay remains intact; no news field is needed for this candidate-only setup.
+- Latest stored completed batch: 28 candidates on 2026-12-07 at 16:50 IST, not a live 2026-12-08 list. Focused tests: 9 passed; Pylance clean. Full pytest was not run because `PGTEST_DB` is unset. No service restart or live trading integration.

@@ -12788,3 +12788,16 @@ Closed AF-20261127-06, AF-20261120-02 and AF-20261119-24 on live reads (11:22-11
 - HeatCharting stream and orderflow history poll now run only while the market is open (AF-20261207-03, committed, not deployed).
 - Reviewed the shared tree: committed and pushed Copilot's factor test and Market Lab with their notes; held the orderflow focus/option-chain additions (AF-20261207-01). CI green on `4fb399f0`. Full vitest 2,662 passed, 46 skipped.
 - Found unflagged bad bars: TRENT (two dates) and a TMPV price-basis seam (AF-20261207-02, production untouched).
+
+## 2026-12-08 (Copilot) — generated 9-EMA strategy and replay
+
+- Repaired the standalone strategy's syntax and signal rules: momentum must be a positive-news-backed close move or opening gap of at least 5%; pullbacks expire after five sessions; entry and EMA-exit execution are delayed to the next open in the replay. Stop gaps fill at the open, with fixed per-side costs.
+- Fixed the Reel generator to remove only matched Markdown fences, AST-validate output, load `GEMINI_API_KEY` from the environment, defer optional imports, and propagate failures. The previous embedded key was removed; rotate it if it was valid or used.
+- The replay accepts one-stock CSV data with `Date`, OHLCV and `Positive_News`. No historical performance was claimed: the current mixed/unknown price basis and mutable news `fetched_at` do not support a reliable point-in-time replay (existing findings AF-20261112-12, AF-20261030-16; broader strategy evidence AF-20261108-02).
+- Verification: focused tests 7 passed; Pylance syntax checks and diagnostics were clean. Full pytest was not run because `PGTEST_DB` is unset; no database was guessed or touched. No live replay, production write or deployment.
+
+## 2026-12-08 (Copilot) - stored 5% gap-up candidates in the 9-EMA strategy
+
+- Superseding the earlier trigger: the strategy now selects only `calc_gap_up` rows with `metric_value >= 5%`; it no longer requires a news flag or treats a close-only gain as a setup. The helper maps stored `(trade_date, symbol)` candidates onto daily bars; other provider screen percentages are excluded.
+- The latest stored completed batch was 2026-12-07: 28 local candidates at 5%+, captured at 16:50 IST. This is not a current intraday list. Existing price-basis findings still prevent treating the replay as performance evidence.
+- The CLI accepts OHLCV CSV plus a `mover_snapshots` gap CSV and NSE symbol. The new source filter was negative-controlled (test failed before the change); focused strategy tests pass (9), Pylance diagnostics are clean. Full pytest remains blocked because `PGTEST_DB` is unset; no live service or trading path was changed.
