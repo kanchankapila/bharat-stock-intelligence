@@ -167,7 +167,8 @@ def _parse_time(value: Optional[str]) -> Optional[datetime]:
 
 
 def _freshness_probe(conn, table: str, column: str, lag_hours: Optional[float],
-                     data_type: Optional[str] = None) -> Dict[str, Any]:
+                     data_type: Optional[str] = None,
+                     timeout_ms: Optional[int] = None) -> Dict[str, Any]:
     """One `SELECT max(<col>)` against one table, guarded by identifier validation.
 
     **A DATE freshness column is read as the END of the day it names, not its midnight.**
@@ -179,7 +180,23 @@ def _freshness_probe(conn, table: str, column: str, lag_hours: Optional[float],
     """
     _ident_check(table, "table")
     _ident_check(column, "column")
-    row = conn.execute(f"SELECT max({column})::text AS v FROM {table}").fetchone()
+    sql = f"SELECT max({column})::text AS v FROM {table}"
+    if timeout_ms is None:
+        row = conn.execute(sql).fetchone()
+    else:
+        if timeout_ms <= 0:
+            raise ValueError("timeout_ms must be positive")
+        from sqlalchemy import text
+
+        # Use the underlying connection: the facade rolls back the WHOLE transaction
+        # on SQL failure, which would discard the caller's work and the savepoint.
+        raw = conn._conn
+        with raw.begin_nested():
+            previous = raw.execute(text("SHOW statement_timeout")).scalar_one()
+            setting = text("SELECT set_config('statement_timeout', :value, true)")
+            raw.execute(setting, {"value": f"{timeout_ms}ms"})
+            row = raw.execute(text(sql)).mappings().first()
+            raw.execute(setting, {"value": previous})
     value = (row or {}).get("v")
     parsed = _parse_time(value)
     out: Dict[str, Any] = {"table": table, "column": column, "value": value,
@@ -215,14 +232,16 @@ def _freshness_probe(conn, table: str, column: str, lag_hours: Optional[float],
 
 
 def coverage(onto: Ontology, conn=None, fresh: bool = False,
-             max_listed: int = 200) -> Dict[str, Any]:
+             max_listed: int = 200, timeout_ms: int = 5000) -> Dict[str, Any]:
     """Diff the documented layer against the live database (and optionally its freshness).
 
-    `ok` is False on exactly three conditions: a documented table that does not exist, a bound
-    column that does not exist, or a metric whose declared source table is gone. An
+    `ok` is False for missing documented tables, bound columns or metric sources, and
+    for failed freshness probes (including server-side timeouts). An
     undocumented live table is a *gap*, not drift — the ontology documents the tables it makes
     semantic claims about, not every table in the database.
     """
+    if timeout_ms <= 0:
+        raise ValueError("timeout_ms must be positive")
     c, owns = _open(conn)
     try:
         schema = current_schema(c)
@@ -260,7 +279,7 @@ def coverage(onto: Ontology, conn=None, fresh: bool = False,
                 try:
                     freshness.append(_freshness_probe(
                         c, table, card.freshness_column, card.expected_lag_hours,
-                        live[table].get(card.freshness_column)))
+                        live[table].get(card.freshness_column), timeout_ms=timeout_ms))
                 except Exception as exc:          # noqa: BLE001 - reported, not raised
                     freshness.append({"table": table, "column": card.freshness_column,
                                       "verdict": "error", "detail": str(exc)[:200]})
@@ -292,7 +311,8 @@ def coverage(onto: Ontology, conn=None, fresh: bool = False,
                     100.0 * decision_bearing_documented / len(DECISION_BEARING_TABLES), 1
                 ),
             },
-            "ok": not missing_tables and not missing_columns and not metrics_missing_source,
+            "ok": (not missing_tables and not missing_columns and not metrics_missing_source
+                   and not any(f.get("verdict") == "error" for f in freshness)),
             "drift": {
                 "missing_tables": missing_tables,
                 "missing_columns": missing_columns,

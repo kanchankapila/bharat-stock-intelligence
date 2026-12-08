@@ -50,3 +50,26 @@ def test_counts_are_stable_enough_to_catch_an_accidental_deletion():
     assert s["metrics"] >= 15
     assert s["vocabularies"] >= 25
     assert s["vocabulary_terms"] >= 100
+
+
+def test_feature_store_schema_has_contracts_without_live_database():
+    import re
+    from pathlib import Path
+
+    schema = (Path(__file__).resolve().parents[3] / "db" / "schema.postgres.sql").read_text(
+        encoding="utf-8"
+    )
+    match = re.search(
+        r'CREATE TABLE IF NOT EXISTS "feature_store" \((.*?)\n\);', schema, re.S
+    )
+    assert match, "feature_store schema not found"
+    columns = set(re.findall(r'^\s+"(\w+)" ', match.group(1), re.M))
+    onto = build_ontology()
+    bound = {b.column for b in onto.bindings_for_table("feature_store")}
+    assert columns == bound
+    for column in columns:
+        binding = next(b for b in onto.bindings_for_table("feature_store") if b.column == column)
+        prop = onto.property_by_name(binding.property)
+        assert prop is not None, column
+        if column.startswith("target_"):
+            assert prop.is_label and not prop.is_feature, column

@@ -18,6 +18,55 @@ from ontology import build_ontology  # noqa: E402
 from ontology.cli import main  # noqa: E402
 
 
+def test_offline_build_never_opens_database_and_is_reproducible(monkeypatch, tmp_path):
+    import db_compat
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("offline build attempted database access")
+
+    monkeypatch.setattr(db_compat, "connect", forbidden)
+    first = tmp_path / "Windows path with spaces"
+    second = tmp_path / "unix-output"
+    assert main(["build", "--no-store", "--out", str(first)]) == 0
+    assert main(["build", "--no-store", "--out", str(second)]) == 0
+    assert {p.name: p.read_bytes() for p in first.iterdir()} == {
+        p.name: p.read_bytes() for p in second.iterdir()
+    }
+
+
+def test_requested_coverage_failure_does_not_export_or_materialize(monkeypatch, tmp_path):
+    from ontology import cli
+
+    def unavailable(*args, **kwargs):
+        raise RuntimeError("fixture database unavailable")
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("failed coverage must stop the build")
+
+    monkeypatch.setattr(cli.introspect, "coverage", unavailable)
+    monkeypatch.setattr(cli.store, "sync", forbidden)
+    assert main(["build", "--coverage", "--out", str(tmp_path)]) == 1
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_requested_coverage_drift_is_failure_but_report_is_exported(monkeypatch, tmp_path):
+    from ontology import cli
+
+    monkeypatch.setattr(cli.introspect, "coverage", lambda *a, **k: {"ok": False})
+    assert main(["export", "--coverage", "--out", str(tmp_path)]) == 1
+    assert (tmp_path / "coverage.json").exists()
+
+
+def test_materialization_requires_installed_schema(monkeypatch):
+    from ontology import cli
+
+    monkeypatch.setattr(cli, "sync_ontology_contracts",
+                        lambda **kwargs: {"status": "unavailable", "datasets": 0, "features": 0})
+    monkeypatch.setattr(cli, "sync_identity", lambda: {"status": "unavailable"})
+    assert main(["contracts"]) == 1
+    assert main(["identity"]) == 1
+
+
 def _run(*args):
     return subprocess.run(
         [sys.executable, "-m", "ontology", *args],

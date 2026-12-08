@@ -173,11 +173,17 @@ def test_graph_fact_claim_and_evidence_round_trip(pg_db_conn):
 
 
 def test_ontology_contracts_materialize_cards_and_feature_guardrails(pg_db_conn):
+    from ontology import build_ontology
+
     result = sync_ontology_contracts(conn=pg_db_conn)
     pg_db_conn.commit()
     assert result["status"] == "ok"
     assert result["datasets"] >= 45
     assert result["features"] >= 200
+    actual = pg_db_conn.execute(
+        "SELECT dataset FROM market_data_contract WHERE active = TRUE"
+    ).fetchall()
+    assert {row["dataset"] for row in actual} == {card.table for card in build_ontology().cards}
     row = pg_db_conn.execute(
         "SELECT usable_as_feature, is_label, leakage_risk FROM semantic_feature_definition WHERE property_name = ?",
         ("win_probability",),
@@ -187,10 +193,40 @@ def test_ontology_contracts_materialize_cards_and_feature_guardrails(pg_db_conn)
     assert row["leakage_risk"] == "high"
     old = pg_db_conn.execute(
         "SELECT count(1) AS n FROM market_data_contract "
-        "WHERE dataset = ? AND version <> '1.1.0' AND active = TRUE",
-        ("stock_ohlcv",),
+        "WHERE dataset = ? AND version <> ? AND active = TRUE",
+        ("stock_ohlcv", build_ontology().version),
     ).fetchone()
     assert old["n"] == 0
+
+
+def test_owned_contract_transaction_rolls_back_on_failure(monkeypatch):
+    import pytest
+    import semantic_contracts
+
+    class BrokenConnection:
+        committed = False
+        rolled_back = False
+        closed = False
+
+        def execute(self, *args):
+            raise RuntimeError("fixture write failure")
+
+        def commit(self):
+            self.committed = True
+
+        def rollback(self):
+            self.rolled_back = True
+
+        def close(self):
+            self.closed = True
+
+    conn = BrokenConnection()
+    monkeypatch.setattr(semantic_contracts, "connect", lambda: conn)
+    monkeypatch.setattr(semantic_contracts, "contract_schema_available", lambda c: True)
+    with pytest.raises(RuntimeError, match="fixture write failure"):
+        sync_ontology_contracts()
+    assert conn.rolled_back and conn.closed
+    assert not conn.committed
 
 
 

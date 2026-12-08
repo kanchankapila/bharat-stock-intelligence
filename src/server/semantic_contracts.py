@@ -50,8 +50,8 @@ def sync_ontology_contracts(conn=None, onto=None) -> Dict[str, Any]:
                 "WHERE dataset = ? AND version <> ?",
                 [card.table, onto.version],
             )
-        conn.execute(
-            """INSERT INTO market_data_contract
+            conn.execute(
+                """INSERT INTO market_data_contract
                    (contract_key, dataset, version, grain, cadence, unit, time_semantics,
                     source_kind, training_use, ontology_version, contract, active, updated_at)
                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CAST(? AS jsonb), TRUE, now())
@@ -96,8 +96,13 @@ def sync_ontology_contracts(conn=None, onto=None) -> Dict[str, Any]:
                     prop.leakage_risk, prop.pit_notes, _json(bindings), prop.is_feature, prop.is_label,
                 ],
             )
-        return {"status": "ok", "datasets": len(onto.cards), "features": len(onto.properties)}
-    finally:
         if owns:
             conn.commit()
+        return {"status": "ok", "datasets": len(onto.cards), "features": len(onto.properties)}
+    except Exception:
+        if owns:
+            conn.rollback()
+        raise
+    finally:
+        if owns:
             conn.close()

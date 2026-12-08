@@ -148,6 +148,17 @@ against its own session's universe, every miss gets one cause (`call_attribution
 `.claude/rules/scoring-authority.md`.
 
 ## Contracts To Preserve
+- **Semantics are contracts, not scoring authority:** `src/server/ontology/definitions/`
+  authors data grain, units, timing, label/leakage restrictions and physical bindings.
+  `semantic_contracts.py` materializes those definitions; `semantic_evidence.py` records
+  evidence, quality state and producer watermarks alongside canonical decisions.
+  Static ontology verification is database-independent; live coverage is specific to the
+  configured target and does not establish completeness or predictive value. See
+  `docs/market-semantic-layer.md` for Windows and Unix build/verification commands.
+  These metadata do not automatically certify every model input, change ranker scores or
+  replace provider resolvers. Missing evidence and unpublished upstream completeness remain
+  unknown. Web terminology and extracted strategy/causal claims are sourced research context,
+  never measured edge or permission to promote a model.
 - **One database:** PostgreSQL/TimescaleDB is the production database. Do not add a SQLite runtime
   path; Python tests use the explicit PostgreSQL test helpers described in `CLAUDE.md`.
 - **One stock identity:** the NSE symbol is canonical. Provider identifiers map from it and must

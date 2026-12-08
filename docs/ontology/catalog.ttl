@@ -2057,7 +2057,7 @@ bsis:feature_store     rdf:type dcat:Dataset, schema:Dataset ;
     bsis:freshnessColumn "date" ;
     bsis:writtenBy "feature_engineering.py" ;
     bsis:caveat "Values are the engineering layer's own output, so their meaning is set by `feature_engineering.py` at a specific commit — cite the feature version when a result depends on it.", "Pre-rebuild rows are not comparable with post-rebuild rows.", "Fast-growing hypertable, so compression and retention apply and deep history may be compressed away." ;
-    schema:variableMeasured _:pv_feature_store_symbol, _:pv_feature_store_date, _:pv_feature_store_timeframe, _:pv_feature_store_sma50, _:pv_feature_store_sma200, _:pv_feature_store_above_sma200, _:pv_feature_store_macd, _:pv_feature_store_adx, _:pv_feature_store_bb_width, _:pv_feature_store_vwap, _:pv_feature_store_rsi_14, _:pv_feature_store_atr_14, _:pv_feature_store_volume_ratio_20d .
+    schema:variableMeasured _:pv_feature_store_symbol, _:pv_feature_store_date, _:pv_feature_store_timeframe, _:pv_feature_store_sma50, _:pv_feature_store_sma200, _:pv_feature_store_above_sma200, _:pv_feature_store_macd, _:pv_feature_store_adx, _:pv_feature_store_bb_width, _:pv_feature_store_vwap, _:pv_feature_store_rsi_14, _:pv_feature_store_atr_14, _:pv_feature_store_volume_ratio_20d, _:pv_feature_store_ret_1d, _:pv_feature_store_ret_5d, _:pv_feature_store_ret_15d, _:pv_feature_store_ret_21d, _:pv_feature_store_ret_63d, _:pv_feature_store_ret_126d, _:pv_feature_store_ret_252d, _:pv_feature_store_ret_12m_ex1m, _:pv_feature_store_sma20, _:pv_feature_store_ema8, _:pv_feature_store_ema21, _:pv_feature_store_dist_sma20_pct, _:pv_feature_store_dist_sma200_pct, _:pv_feature_store_rsi_28, _:pv_feature_store_macd_signal, _:pv_feature_store_macd_hist, _:pv_feature_store_di_plus, _:pv_feature_store_di_minus, _:pv_feature_store_stoch_k, _:pv_feature_store_stoch_d, _:pv_feature_store_cci, _:pv_feature_store_williams_r, _:pv_feature_store_atr_pct, _:pv_feature_store_bb_upper, _:pv_feature_store_bb_lower, _:pv_feature_store_bb_pct, _:pv_feature_store_hist_vol_21d, _:pv_feature_store_hist_vol_63d, _:pv_feature_store_vol_regime, _:pv_feature_store_volume_ratio_5d, _:pv_feature_store_obv, _:pv_feature_store_obv_slope, _:pv_feature_store_vwap_dist_pct, _:pv_feature_store_trend_1d, _:pv_feature_store_trend_1w, _:pv_feature_store_trend_1m, _:pv_feature_store_mtf_alignment_score, _:pv_feature_store_pcr_oi, _:pv_feature_store_pcr_vol, _:pv_feature_store_iv_rank, _:pv_feature_store_iv_skew, _:pv_feature_store_max_pain, _:pv_feature_store_fii_3d_net, _:pv_feature_store_fii_10d_net, _:pv_feature_store_dii_3d_net, _:pv_feature_store_delivery_pct, _:pv_feature_store_trailing_pe, _:pv_feature_store_pb, _:pv_feature_store_roe, _:pv_feature_store_debt_to_equity, _:pv_feature_store_op_margins, _:pv_feature_store_rev_growth, _:pv_feature_store_eps_growth, _:pv_feature_store_piotroski_f, _:pv_feature_store_earnings_yield, _:pv_feature_store_nifty_vix, _:pv_feature_store_nifty_pe, _:pv_feature_store_advance_decline_ratio, _:pv_feature_store_nifty_ret_5d, _:pv_feature_store_nifty_ret_21d, _:pv_feature_store_us_10y_yield, _:pv_feature_store_dxy, _:pv_feature_store_crude_ret_5d, _:pv_feature_store_gold_ret_5d, _:pv_feature_store_sp500_ret_5d, _:pv_feature_store_news_sentiment_score, _:pv_feature_store_news_impact_count, _:pv_feature_store_target_ret_1d, _:pv_feature_store_target_ret_5d, _:pv_feature_store_target_ret_15d, _:pv_feature_store_target_dir_1d, _:pv_feature_store_target_dir_5d, _:pv_feature_store_target_dir_15d, _:pv_feature_store_computed_at, _:pv_feature_store_insider_buy_pct_90d, _:pv_feature_store_block_deal_net_qty, _:pv_feature_store_block_deal_value_cr, _:pv_feature_store_block_deal_net_qty_5d, _:pv_feature_store_block_deal_value_cr_5d, _:pv_feature_store_call_wall_dist_pct, _:pv_feature_store_put_wall_dist_pct, _:pv_feature_store_near_expiry_gamma, _:pv_feature_store_sector_ret_5d, _:pv_feature_store_sector_ret_21d, _:pv_feature_store_price_to_book, _:pv_feature_store_analyst_buy_pct, _:pv_feature_store_analyst_target_mean, _:pv_feature_store_analyst_target_upside_pct, _:pv_feature_store_analyst_n, _:pv_feature_store_broker_recos_90d, _:pv_feature_store_days_to_next_earnings, _:pv_feature_store_days_since_last_earnings, _:pv_feature_store_last_eps_surprise_pct, _:pv_feature_store_last_beat_score, _:pv_feature_store_earnings_in_5d, _:pv_feature_store_delivery_z_20d, _:pv_feature_store_delivery_pct_chg_5d, _:pv_feature_store_delivery_qty_5d, _:pv_feature_store_nifty_pcr .
 
 _:pv_feature_store_symbol     rdf:type schema:PropertyValue ;
     schema:name "symbol" ;
@@ -2119,6 +2119,466 @@ _:pv_feature_store_atr_14     rdf:type schema:PropertyValue ;
 _:pv_feature_store_volume_ratio_20d     rdf:type schema:PropertyValue ;
     schema:name "volume_ratio_20d" ;
     schema:description "Volume ratio" ;
+    schema:unitText "ratio" .
+
+_:pv_feature_store_ret_1d     rdf:type schema:PropertyValue ;
+    schema:name "ret_1d" ;
+    schema:description "Return 1 session" ;
+    schema:unitText "ratio" .
+
+_:pv_feature_store_ret_5d     rdf:type schema:PropertyValue ;
+    schema:name "ret_5d" ;
+    schema:description "Return 5 sessions" ;
+    schema:unitText "ratio" .
+
+_:pv_feature_store_ret_15d     rdf:type schema:PropertyValue ;
+    schema:name "ret_15d" ;
+    schema:description "Return 15 sessions" ;
+    schema:unitText "ratio" .
+
+_:pv_feature_store_ret_21d     rdf:type schema:PropertyValue ;
+    schema:name "ret_21d" ;
+    schema:description "Return 21 sessions" ;
+    schema:unitText "ratio" .
+
+_:pv_feature_store_ret_63d     rdf:type schema:PropertyValue ;
+    schema:name "ret_63d" ;
+    schema:description "Return 63 sessions" ;
+    schema:unitText "ratio" .
+
+_:pv_feature_store_ret_126d     rdf:type schema:PropertyValue ;
+    schema:name "ret_126d" ;
+    schema:description "Return 126 sessions" ;
+    schema:unitText "ratio" .
+
+_:pv_feature_store_ret_252d     rdf:type schema:PropertyValue ;
+    schema:name "ret_252d" ;
+    schema:description "Return 252 sessions" ;
+    schema:unitText "ratio" .
+
+_:pv_feature_store_ret_12m_ex1m     rdf:type schema:PropertyValue ;
+    schema:name "ret_12m_ex1m" ;
+    schema:description "12-1 momentum" ;
+    schema:unitText "ratio" .
+
+_:pv_feature_store_sma20     rdf:type schema:PropertyValue ;
+    schema:name "sma20" ;
+    schema:description "SMA 20" ;
+    schema:unitText "per_share_INR" .
+
+_:pv_feature_store_ema8     rdf:type schema:PropertyValue ;
+    schema:name "ema8" ;
+    schema:description "EMA 8" ;
+    schema:unitText "per_share_INR" .
+
+_:pv_feature_store_ema21     rdf:type schema:PropertyValue ;
+    schema:name "ema21" ;
+    schema:description "EMA 21" ;
+    schema:unitText "per_share_INR" .
+
+_:pv_feature_store_dist_sma20_pct     rdf:type schema:PropertyValue ;
+    schema:name "dist_sma20_pct" ;
+    schema:description "Distance from SMA20" ;
+    schema:unitText "ratio" .
+
+_:pv_feature_store_dist_sma200_pct     rdf:type schema:PropertyValue ;
+    schema:name "dist_sma200_pct" ;
+    schema:description "Distance from SMA200" ;
+    schema:unitText "ratio" .
+
+_:pv_feature_store_rsi_28     rdf:type schema:PropertyValue ;
+    schema:name "rsi_28" ;
+    schema:description "RSI (28)" .
+
+_:pv_feature_store_macd_signal     rdf:type schema:PropertyValue ;
+    schema:name "macd_signal" ;
+    schema:description "MACD signal" ;
+    schema:unitText "per_share_INR" .
+
+_:pv_feature_store_macd_hist     rdf:type schema:PropertyValue ;
+    schema:name "macd_hist" ;
+    schema:description "MACD histogram" ;
+    schema:unitText "per_share_INR" .
+
+_:pv_feature_store_di_plus     rdf:type schema:PropertyValue ;
+    schema:name "di_plus" ;
+    schema:description "+DI" .
+
+_:pv_feature_store_di_minus     rdf:type schema:PropertyValue ;
+    schema:name "di_minus" ;
+    schema:description "-DI" .
+
+_:pv_feature_store_stoch_k     rdf:type schema:PropertyValue ;
+    schema:name "stoch_k" ;
+    schema:description "Stochastic %K" .
+
+_:pv_feature_store_stoch_d     rdf:type schema:PropertyValue ;
+    schema:name "stoch_d" ;
+    schema:description "Stochastic %D" .
+
+_:pv_feature_store_cci     rdf:type schema:PropertyValue ;
+    schema:name "cci" ;
+    schema:description "CCI" .
+
+_:pv_feature_store_williams_r     rdf:type schema:PropertyValue ;
+    schema:name "williams_r" ;
+    schema:description "Williams %R" .
+
+_:pv_feature_store_atr_pct     rdf:type schema:PropertyValue ;
+    schema:name "atr_pct" ;
+    schema:description "ATR as fraction of price" ;
+    schema:unitText "ratio" .
+
+_:pv_feature_store_bb_upper     rdf:type schema:PropertyValue ;
+    schema:name "bb_upper" ;
+    schema:description "Bollinger upper" ;
+    schema:unitText "per_share_INR" .
+
+_:pv_feature_store_bb_lower     rdf:type schema:PropertyValue ;
+    schema:name "bb_lower" ;
+    schema:description "Bollinger lower" ;
+    schema:unitText "per_share_INR" .
+
+_:pv_feature_store_bb_pct     rdf:type schema:PropertyValue ;
+    schema:name "bb_pct" ;
+    schema:description "Bollinger %B" ;
+    schema:unitText "ratio" .
+
+_:pv_feature_store_hist_vol_21d     rdf:type schema:PropertyValue ;
+    schema:name "hist_vol_21d" ;
+    schema:description "Historical volatility 21" ;
+    schema:unitText "ratio" .
+
+_:pv_feature_store_hist_vol_63d     rdf:type schema:PropertyValue ;
+    schema:name "hist_vol_63d" ;
+    schema:description "Historical volatility 63" ;
+    schema:unitText "ratio" .
+
+_:pv_feature_store_vol_regime     rdf:type schema:PropertyValue ;
+    schema:name "vol_regime" ;
+    schema:description "Volatility regime" .
+
+_:pv_feature_store_volume_ratio_5d     rdf:type schema:PropertyValue ;
+    schema:name "volume_ratio_5d" ;
+    schema:description "Volume ratio 5" ;
+    schema:unitText "ratio" .
+
+_:pv_feature_store_obv     rdf:type schema:PropertyValue ;
+    schema:name "obv" ;
+    schema:description "On-balance volume" .
+
+_:pv_feature_store_obv_slope     rdf:type schema:PropertyValue ;
+    schema:name "obv_slope" ;
+    schema:description "OBV slope" .
+
+_:pv_feature_store_vwap_dist_pct     rdf:type schema:PropertyValue ;
+    schema:name "vwap_dist_pct" ;
+    schema:description "Distance from 20-session VWAP" ;
+    schema:unitText "ratio" .
+
+_:pv_feature_store_trend_1d     rdf:type schema:PropertyValue ;
+    schema:name "trend_1d" ;
+    schema:description "Trend (5 sessions)" .
+
+_:pv_feature_store_trend_1w     rdf:type schema:PropertyValue ;
+    schema:name "trend_1w" ;
+    schema:description "Trend (25 sessions)" .
+
+_:pv_feature_store_trend_1m     rdf:type schema:PropertyValue ;
+    schema:name "trend_1m" ;
+    schema:description "Trend (63 sessions)" .
+
+_:pv_feature_store_mtf_alignment_score     rdf:type schema:PropertyValue ;
+    schema:name "mtf_alignment_score" ;
+    schema:description "Multi-timeframe alignment" .
+
+_:pv_feature_store_pcr_oi     rdf:type schema:PropertyValue ;
+    schema:name "pcr_oi" ;
+    schema:description "PCR (open interest)" ;
+    schema:unitText "ratio" .
+
+_:pv_feature_store_pcr_vol     rdf:type schema:PropertyValue ;
+    schema:name "pcr_vol" ;
+    schema:description "PCR (volume)" ;
+    schema:unitText "ratio" .
+
+_:pv_feature_store_iv_rank     rdf:type schema:PropertyValue ;
+    schema:name "iv_rank" ;
+    schema:description "IV rank" ;
+    schema:unitText "percent" .
+
+_:pv_feature_store_iv_skew     rdf:type schema:PropertyValue ;
+    schema:name "iv_skew" ;
+    schema:description "IV skew" ;
+    schema:unitText "ratio" .
+
+_:pv_feature_store_max_pain     rdf:type schema:PropertyValue ;
+    schema:name "max_pain" ;
+    schema:description "Max pain" ;
+    schema:unitText "index_points" .
+
+_:pv_feature_store_fii_3d_net     rdf:type schema:PropertyValue ;
+    schema:name "fii_3d_net" ;
+    schema:description "FII net 3-day flow" ;
+    schema:unitText "ratio" .
+
+_:pv_feature_store_fii_10d_net     rdf:type schema:PropertyValue ;
+    schema:name "fii_10d_net" ;
+    schema:description "FII net 10-day flow" .
+
+_:pv_feature_store_dii_3d_net     rdf:type schema:PropertyValue ;
+    schema:name "dii_3d_net" ;
+    schema:description "DII net 3-day flow" ;
+    schema:unitText "ratio" .
+
+_:pv_feature_store_delivery_pct     rdf:type schema:PropertyValue ;
+    schema:name "delivery_pct" ;
+    schema:description "Delivery percentage" ;
+    schema:unitText "percent" .
+
+_:pv_feature_store_trailing_pe     rdf:type schema:PropertyValue ;
+    schema:name "trailing_pe" ;
+    schema:description "Trailing P/E" .
+
+_:pv_feature_store_pb     rdf:type schema:PropertyValue ;
+    schema:name "pb" ;
+    schema:description "P/B (legacy column)" .
+
+_:pv_feature_store_roe     rdf:type schema:PropertyValue ;
+    schema:name "roe" ;
+    schema:description "ROE" .
+
+_:pv_feature_store_debt_to_equity     rdf:type schema:PropertyValue ;
+    schema:name "debt_to_equity" ;
+    schema:description "Debt to equity" ;
+    schema:unitText "percent" .
+
+_:pv_feature_store_op_margins     rdf:type schema:PropertyValue ;
+    schema:name "op_margins" ;
+    schema:description "Operating margin" .
+
+_:pv_feature_store_rev_growth     rdf:type schema:PropertyValue ;
+    schema:name "rev_growth" ;
+    schema:description "Revenue growth" .
+
+_:pv_feature_store_eps_growth     rdf:type schema:PropertyValue ;
+    schema:name "eps_growth" ;
+    schema:description "EPS growth" .
+
+_:pv_feature_store_piotroski_f     rdf:type schema:PropertyValue ;
+    schema:name "piotroski_f" ;
+    schema:description "Piotroski F (feature)" .
+
+_:pv_feature_store_earnings_yield     rdf:type schema:PropertyValue ;
+    schema:name "earnings_yield" ;
+    schema:description "Earnings yield" .
+
+_:pv_feature_store_nifty_vix     rdf:type schema:PropertyValue ;
+    schema:name "nifty_vix" ;
+    schema:description "India VIX" .
+
+_:pv_feature_store_nifty_pe     rdf:type schema:PropertyValue ;
+    schema:name "nifty_pe" ;
+    schema:description "Nifty P/E" .
+
+_:pv_feature_store_advance_decline_ratio     rdf:type schema:PropertyValue ;
+    schema:name "advance_decline_ratio" ;
+    schema:description "Advance/decline ratio" ;
+    schema:unitText "ratio" .
+
+_:pv_feature_store_nifty_ret_5d     rdf:type schema:PropertyValue ;
+    schema:name "nifty_ret_5d" ;
+    schema:description "Nifty return 5" ;
+    schema:unitText "ratio" .
+
+_:pv_feature_store_nifty_ret_21d     rdf:type schema:PropertyValue ;
+    schema:name "nifty_ret_21d" ;
+    schema:description "Nifty return 21" ;
+    schema:unitText "ratio" .
+
+_:pv_feature_store_us_10y_yield     rdf:type schema:PropertyValue ;
+    schema:name "us_10y_yield" ;
+    schema:description "US 10-year yield" .
+
+_:pv_feature_store_dxy     rdf:type schema:PropertyValue ;
+    schema:name "dxy" ;
+    schema:description "Dollar index" .
+
+_:pv_feature_store_crude_ret_5d     rdf:type schema:PropertyValue ;
+    schema:name "crude_ret_5d" ;
+    schema:description "Crude return 5" ;
+    schema:unitText "ratio" .
+
+_:pv_feature_store_gold_ret_5d     rdf:type schema:PropertyValue ;
+    schema:name "gold_ret_5d" ;
+    schema:description "Gold return 5" ;
+    schema:unitText "ratio" .
+
+_:pv_feature_store_sp500_ret_5d     rdf:type schema:PropertyValue ;
+    schema:name "sp500_ret_5d" ;
+    schema:description "S&P 500 return 5" ;
+    schema:unitText "ratio" .
+
+_:pv_feature_store_news_sentiment_score     rdf:type schema:PropertyValue ;
+    schema:name "news_sentiment_score" ;
+    schema:description "News sentiment (3 observations)" .
+
+_:pv_feature_store_news_impact_count     rdf:type schema:PropertyValue ;
+    schema:name "news_impact_count" ;
+    schema:description "News impact count" ;
+    schema:unitText "count" .
+
+_:pv_feature_store_target_ret_1d     rdf:type schema:PropertyValue ;
+    schema:name "target_ret_1d" ;
+    schema:description "Target return 1d" ;
+    schema:unitText "ratio" .
+
+_:pv_feature_store_target_ret_5d     rdf:type schema:PropertyValue ;
+    schema:name "target_ret_5d" ;
+    schema:description "Target return 5d" ;
+    schema:unitText "ratio" .
+
+_:pv_feature_store_target_ret_15d     rdf:type schema:PropertyValue ;
+    schema:name "target_ret_15d" ;
+    schema:description "Target return 15d" ;
+    schema:unitText "ratio" .
+
+_:pv_feature_store_target_dir_1d     rdf:type schema:PropertyValue ;
+    schema:name "target_dir_1d" ;
+    schema:description "Target direction 1d" .
+
+_:pv_feature_store_target_dir_5d     rdf:type schema:PropertyValue ;
+    schema:name "target_dir_5d" ;
+    schema:description "Target direction 5d" .
+
+_:pv_feature_store_target_dir_15d     rdf:type schema:PropertyValue ;
+    schema:name "target_dir_15d" ;
+    schema:description "Target direction 15d" .
+
+_:pv_feature_store_computed_at     rdf:type schema:PropertyValue ;
+    schema:name "computed_at" ;
+    schema:description "Computed at" .
+
+_:pv_feature_store_insider_buy_pct_90d     rdf:type schema:PropertyValue ;
+    schema:name "insider_buy_pct_90d" ;
+    schema:description "Insider buy share 90d" ;
+    schema:unitText "ratio" .
+
+_:pv_feature_store_block_deal_net_qty     rdf:type schema:PropertyValue ;
+    schema:name "block_deal_net_qty" ;
+    schema:description "Block deal net qty" ;
+    schema:unitText "shares" .
+
+_:pv_feature_store_block_deal_value_cr     rdf:type schema:PropertyValue ;
+    schema:name "block_deal_value_cr" ;
+    schema:description "Block deal value" ;
+    schema:unitText "crore_INR" .
+
+_:pv_feature_store_block_deal_net_qty_5d     rdf:type schema:PropertyValue ;
+    schema:name "block_deal_net_qty_5d" ;
+    schema:description "Block deal net qty 5d" ;
+    schema:unitText "shares" .
+
+_:pv_feature_store_block_deal_value_cr_5d     rdf:type schema:PropertyValue ;
+    schema:name "block_deal_value_cr_5d" ;
+    schema:description "Block deal value 5d" ;
+    schema:unitText "crore_INR" .
+
+_:pv_feature_store_call_wall_dist_pct     rdf:type schema:PropertyValue ;
+    schema:name "call_wall_dist_pct" ;
+    schema:description "Distance to call wall" ;
+    schema:unitText "percent" .
+
+_:pv_feature_store_put_wall_dist_pct     rdf:type schema:PropertyValue ;
+    schema:name "put_wall_dist_pct" ;
+    schema:description "Distance to put wall" ;
+    schema:unitText "percent" .
+
+_:pv_feature_store_near_expiry_gamma     rdf:type schema:PropertyValue ;
+    schema:name "near_expiry_gamma" ;
+    schema:description "Near-expiry flag" .
+
+_:pv_feature_store_sector_ret_5d     rdf:type schema:PropertyValue ;
+    schema:name "sector_ret_5d" ;
+    schema:description "Sector return 5" ;
+    schema:unitText "percent" .
+
+_:pv_feature_store_sector_ret_21d     rdf:type schema:PropertyValue ;
+    schema:name "sector_ret_21d" ;
+    schema:description "Sector return 21" ;
+    schema:unitText "percent" .
+
+_:pv_feature_store_price_to_book     rdf:type schema:PropertyValue ;
+    schema:name "price_to_book" ;
+    schema:description "Price to book" ;
+    schema:unitText "percent" .
+
+_:pv_feature_store_analyst_buy_pct     rdf:type schema:PropertyValue ;
+    schema:name "analyst_buy_pct" ;
+    schema:description "Analyst buy share" ;
+    schema:unitText "percent" .
+
+_:pv_feature_store_analyst_target_mean     rdf:type schema:PropertyValue ;
+    schema:name "analyst_target_mean" ;
+    schema:description "Analyst target mean" ;
+    schema:unitText "per_share_INR" .
+
+_:pv_feature_store_analyst_target_upside_pct     rdf:type schema:PropertyValue ;
+    schema:name "analyst_target_upside_pct" ;
+    schema:description "Analyst target upside" ;
+    schema:unitText "percent" .
+
+_:pv_feature_store_analyst_n     rdf:type schema:PropertyValue ;
+    schema:name "analyst_n" ;
+    schema:description "Analyst count" ;
+    schema:unitText "count" .
+
+_:pv_feature_store_broker_recos_90d     rdf:type schema:PropertyValue ;
+    schema:name "broker_recos_90d" ;
+    schema:description "Broker recommendations 90d" ;
+    schema:unitText "count" .
+
+_:pv_feature_store_days_to_next_earnings     rdf:type schema:PropertyValue ;
+    schema:name "days_to_next_earnings" ;
+    schema:description "Days to earnings" ;
+    schema:unitText "count" .
+
+_:pv_feature_store_days_since_last_earnings     rdf:type schema:PropertyValue ;
+    schema:name "days_since_last_earnings" ;
+    schema:description "Days since earnings" ;
+    schema:unitText "count" .
+
+_:pv_feature_store_last_eps_surprise_pct     rdf:type schema:PropertyValue ;
+    schema:name "last_eps_surprise_pct" ;
+    schema:description "Last EPS surprise" ;
+    schema:unitText "percent" .
+
+_:pv_feature_store_last_beat_score     rdf:type schema:PropertyValue ;
+    schema:name "last_beat_score" ;
+    schema:description "Last earnings beat score" .
+
+_:pv_feature_store_earnings_in_5d     rdf:type schema:PropertyValue ;
+    schema:name "earnings_in_5d" ;
+    schema:description "Earnings within 5 days" .
+
+_:pv_feature_store_delivery_z_20d     rdf:type schema:PropertyValue ;
+    schema:name "delivery_z_20d" ;
+    schema:description "Delivery z-score 20" ;
+    schema:unitText "ratio" .
+
+_:pv_feature_store_delivery_pct_chg_5d     rdf:type schema:PropertyValue ;
+    schema:name "delivery_pct_chg_5d" ;
+    schema:description "Delivery % change 5" ;
+    schema:unitText "percentage_points" .
+
+_:pv_feature_store_delivery_qty_5d     rdf:type schema:PropertyValue ;
+    schema:name "delivery_qty_5d" ;
+    schema:description "Delivery qty 5d" ;
+    schema:unitText "shares" .
+
+_:pv_feature_store_nifty_pcr     rdf:type schema:PropertyValue ;
+    schema:name "nifty_pcr" ;
+    schema:description "Nifty PCR" ;
     schema:unitText "ratio" .
 
 bsis:unified_recommendations     rdf:type dcat:Dataset, schema:Dataset ;

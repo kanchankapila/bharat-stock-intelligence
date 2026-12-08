@@ -1508,10 +1508,9 @@ def export_all(onto: Ontology, out_dir: str, coverage: Optional[Dict[str, Any]] 
     if coverage is not None:
         manifest["coverage"] = coverage
     else:
-        manifest["coverage"] = {"status": "unavailable",
-                                "note": "no database reachable; coverage.json was not written. "
-                                        "If a coverage.json is still present it is stale and "
-                                        "must not be read as a current verdict."}
+        manifest["coverage"] = {"status": "not-requested",
+                                "note": "Static export only; no live schema or freshness claim. "
+                                        "Run ontology coverage against the intended database."}
 
     blob = json.dumps(manifest, indent=2, ensure_ascii=False) + "\n"
     manifest["files"].append(_write(out_dir, "manifest.json", blob))

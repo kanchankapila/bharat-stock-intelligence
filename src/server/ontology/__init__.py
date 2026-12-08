@@ -3,9 +3,8 @@ Bharat Stock Intelligence — market ontology, semantic layer and knowledge grap
 
 Why this exists
 ---------------
-`bharat_intel` (240 public tables, 5.7 years of OHLCV, 106K news items, 12M screener
-appearances) is the platform's only real asset, but its meaning lives in the heads of the
-engines that write it and in a 98 KB prose report. That is a bad interface for two classes
+The database's meaning must be explicit rather than living only in the heads of the
+engines that write it or in prose reports. This matters for two classes
 of consumer this repo now has:
 
   1. **Models** — a trainer needs to know, per column, whether it is a *feature*, a
@@ -47,9 +46,9 @@ Contract with the rest of the repo
   percent signs, and a `%` reaching psycopg2 through a bind-parameter path is parsed as a
   parameter marker (`.claude/rules/recurring-bugs.md`). Percentages are expressed as
   `* 100.0`.
-* **Deleting a column is a breaking change to this layer too.** `verify` reports drift, and
-  `tests/test_ontology_definitions.py` fails the suite when a binding names a table or
-  column that no longer exists live.
+* **Deleting a column is a breaking change to this layer too.** `verify` checks authored
+  integrity offline; `coverage` checks bindings against the target database. A Mac schema
+  observation is not proof of Windows production coverage.
 
 Quick start
 -----------
@@ -89,4 +88,4 @@ __all__ = [
     "vocab",
 ]
 
-__version__ = "1.1.0"
+__version__ = vocab.ONTOLOGY_VERSION

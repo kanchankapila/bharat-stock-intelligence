@@ -44,7 +44,8 @@ the full rules, the dead-vendor lookup order and the shared-backlog contract are
 
 Not done until the relevant check has actually run and passed — claiming "done" without one is this repo's most repeated failure.
 Set `PGTEST_DB` explicitly to a dedicated test database before running database-backed Vitest or
-pytest gates. An explicit name alone does not verify that the database is safe; check the target
+pytest gates — in the shell or in `.env` (the runners copy only `PGTEST_*` keys from `.env`, never
+`POSTGRES_URL`; a shell value wins). An explicit name alone does not verify that the database is safe; check the target
 first. `node scripts/test_database_preflight.mjs` performs a read-only inventory of the `PGTEST_*`
 target and refuses user tables in the inspected schemas; it is a point-in-time check, not a guarantee
 that every test uses that target or that it will remain empty. Inspect any refusal; never clear a
@@ -83,7 +84,8 @@ Query before reading source files: `& (Get-Content graphify-out/.graphify_python
 - **Four signal tables, and that is the ceiling**: `unified_signals`, `technical_signals`, `signal_outcomes`,
   `unified_signal_outcomes`.
 - **NSE symbol is the only canonical identifier**; provider ids derive from it, never by convention.
-- **Postgres/TimescaleDB (`:5433`) is the only database** — and a developer's Postgres IS production. Python
+- **Postgres/TimescaleDB is the only database** — use the configured target (Mac `:5432`, Windows `:5433`),
+  and a developer's Postgres IS production. Python
   tests use `pg_memory_conn()` / `pg_conn` / `pg_db_conn`, never `sqlite3.connect`; test against an EMPTY
   database (`PGTEST_DB=<empty db> pytest ...`) before believing a pass. Several tables are compressed
   hypertables where a predicate-wide `UPDATE` / `ADD CONSTRAINT` fails or destroys compression.

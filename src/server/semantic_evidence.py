@@ -28,8 +28,8 @@ from datetime import datetime, timezone
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
 from db_compat import connect
+from ontology.vocab import ONTOLOGY_VERSION
 
-ONTOLOGY_VERSION = "1.1.0"
 RANKER_POLICY_VERSION = "unified_ranker.legacy-live-v1"
 FEATURE_SET_VERSION = "feature_store.legacy-unversioned-live"
 _SYMBOL_RE = re.compile(r"^[A-Z0-9&$\-]{1,20}$")

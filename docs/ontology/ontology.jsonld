@@ -42,7 +42,7 @@
         "@id": "owl:Ontology"
       },
       "dct:title": "Bharat Stock Intelligence — market knowledge graph",
-      "owl:versionInfo": "1.1.0",
+      "owl:versionInfo": "1.2.0",
       "dct:description": "A semantic layer over the bharat_intel Postgres database: entity types, properties with timing/leakage semantics, typed relations, executable metrics, controlled vocabularies and table-level data cards.",
       "dct:license": "Repository has no LICENSE file; the layer itself is published under the terms of that repository. Aligned external standards keep their own licenses — see standards.txt."
     },
@@ -3037,6 +3037,9 @@
           "@id": "bsis:technical_signals.computed_at"
         },
         {
+          "@id": "bsis:feature_store.computed_at"
+        },
+        {
           "@id": "bsis:unified_recommendations.computed_at"
         },
         {
@@ -3744,9 +3747,14 @@
         "@type": "xsd:boolean"
       },
       "qudt:unit": "index_points",
-      "bsi:boundTo": {
-        "@id": "bsis:index_max_pain.max_pain"
-      }
+      "bsi:boundTo": [
+        {
+          "@id": "bsis:index_max_pain.max_pain"
+        },
+        {
+          "@id": "bsis:feature_store.max_pain"
+        }
+      ]
     },
     {
       "@id": "bsip:market_cap",
@@ -4034,6 +4042,9 @@
         },
         {
           "@id": "bsis:technical_signals.delivery_pct"
+        },
+        {
+          "@id": "bsis:feature_store.delivery_pct"
         }
       ]
     },
@@ -4374,9 +4385,14 @@
         "@type": "xsd:boolean"
       },
       "qudt:unit": "percent",
-      "bsi:boundTo": {
-        "@id": "bsis:fundamentals_history.debt_to_equity"
-      }
+      "bsi:boundTo": [
+        {
+          "@id": "bsis:fundamentals_history.debt_to_equity"
+        },
+        {
+          "@id": "bsis:feature_store.debt_to_equity"
+        }
+      ]
     },
     {
       "@id": "bsip:price_to_book",
@@ -4401,9 +4417,14 @@
         "@type": "xsd:boolean"
       },
       "qudt:unit": "percent",
-      "bsi:boundTo": {
-        "@id": "bsis:fundamentals_history.price_to_book"
-      }
+      "bsi:boundTo": [
+        {
+          "@id": "bsis:fundamentals_history.price_to_book"
+        },
+        {
+          "@id": "bsis:feature_store.price_to_book"
+        }
+      ]
     },
     {
       "@id": "bsip:pct_above_200dma",
@@ -4708,9 +4729,14 @@
         "@type": "xsd:boolean"
       },
       "qudt:unit": "ratio",
-      "bsi:boundTo": {
-        "@id": "bsis:technical_signals.fii_3d_net"
-      }
+      "bsi:boundTo": [
+        {
+          "@id": "bsis:technical_signals.fii_3d_net"
+        },
+        {
+          "@id": "bsis:feature_store.fii_3d_net"
+        }
+      ]
     },
     {
       "@id": "bsip:dii_3d_net",
@@ -4735,9 +4761,14 @@
         "@type": "xsd:boolean"
       },
       "qudt:unit": "ratio",
-      "bsi:boundTo": {
-        "@id": "bsis:technical_signals.dii_3d_net"
-      }
+      "bsi:boundTo": [
+        {
+          "@id": "bsis:technical_signals.dii_3d_net"
+        },
+        {
+          "@id": "bsis:feature_store.dii_3d_net"
+        }
+      ]
     },
     {
       "@id": "bsip:unified_score",
@@ -11283,6 +11314,9 @@
         },
         {
           "@id": "bsis:technical_signals.pcr_oi"
+        },
+        {
+          "@id": "bsis:feature_store.pcr_oi"
         }
       ]
     },
@@ -11309,9 +11343,14 @@
         "@type": "xsd:boolean"
       },
       "qudt:unit": "percent",
-      "bsi:boundTo": {
-        "@id": "bsis:technical_signals.iv_rank"
-      }
+      "bsi:boundTo": [
+        {
+          "@id": "bsis:technical_signals.iv_rank"
+        },
+        {
+          "@id": "bsis:feature_store.iv_rank"
+        }
+      ]
     },
     {
       "@id": "bsip:current_price",
@@ -12084,6 +12123,2407 @@
           "@id": "bsis:nse_participant_positions.total_short"
         }
       ]
+    },
+    {
+      "@id": "bsip:ret_1d",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "Return 1 session",
+      "rdfs:comment": "Close-to-close return over 1 session, a fraction.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "derived",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "qudt:unit": "ratio",
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.ret_1d"
+      }
+    },
+    {
+      "@id": "bsip:ret_5d",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "Return 5 sessions",
+      "rdfs:comment": "Close-to-close return over 5 sessions, a fraction.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "derived",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "qudt:unit": "ratio",
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.ret_5d"
+      }
+    },
+    {
+      "@id": "bsip:ret_15d",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "Return 15 sessions",
+      "rdfs:comment": "Close-to-close return over 15 sessions, a fraction.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "derived",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "qudt:unit": "ratio",
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.ret_15d"
+      }
+    },
+    {
+      "@id": "bsip:ret_21d",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "Return 21 sessions",
+      "rdfs:comment": "Close-to-close return over 21 sessions, a fraction.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "derived",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "qudt:unit": "ratio",
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.ret_21d"
+      }
+    },
+    {
+      "@id": "bsip:ret_63d",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "Return 63 sessions",
+      "rdfs:comment": "Close-to-close return over 63 sessions, a fraction.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "derived",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "qudt:unit": "ratio",
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.ret_63d"
+      }
+    },
+    {
+      "@id": "bsip:ret_126d",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "Return 126 sessions",
+      "rdfs:comment": "Close-to-close return over 126 sessions, a fraction.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "derived",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "qudt:unit": "ratio",
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.ret_126d"
+      }
+    },
+    {
+      "@id": "bsip:ret_252d",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "Return 252 sessions",
+      "rdfs:comment": "Close-to-close return over 252 sessions, a fraction.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "derived",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "qudt:unit": "ratio",
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.ret_252d"
+      }
+    },
+    {
+      "@id": "bsip:ret_12m_ex1m",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "12-1 momentum",
+      "rdfs:comment": "252-session return minus the 21-session return, not a geometric ex-month return.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "derived",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "qudt:unit": "ratio",
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.ret_12m_ex1m"
+      }
+    },
+    {
+      "@id": "bsip:dist_sma20_pct",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "Distance from SMA20",
+      "rdfs:comment": "(close - SMA20) / SMA20, a fraction despite the `_pct` name.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "derived",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "qudt:unit": "ratio",
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.dist_sma20_pct"
+      }
+    },
+    {
+      "@id": "bsip:dist_sma200_pct",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "Distance from SMA200",
+      "rdfs:comment": "(close - SMA200) / SMA200, a fraction despite the `_pct` name.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "derived",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "qudt:unit": "ratio",
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.dist_sma200_pct"
+      }
+    },
+    {
+      "@id": "bsip:atr_pct",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "ATR as fraction of price",
+      "rdfs:comment": "14-session ATR divided by close.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "derived",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "qudt:unit": "ratio",
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.atr_pct"
+      }
+    },
+    {
+      "@id": "bsip:bb_pct",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "Bollinger %B",
+      "rdfs:comment": "Position of close inside the 20-session Bollinger band (0 = lower, 1 = upper).",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "derived",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "qudt:unit": "ratio",
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.bb_pct"
+      }
+    },
+    {
+      "@id": "bsip:vwap_dist_pct",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "Distance from 20-session VWAP",
+      "rdfs:comment": "(close - rolling 20-session VWAP) / VWAP, a fraction. Was a since-inception VWAP before 2026-10-11.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "derived",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "qudt:unit": "ratio",
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.vwap_dist_pct"
+      }
+    },
+    {
+      "@id": "bsip:hist_vol_21d",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "Historical volatility 21",
+      "rdfs:comment": "Annualised std-dev of 21 daily log returns.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "derived",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "qudt:unit": "ratio",
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.hist_vol_21d"
+      }
+    },
+    {
+      "@id": "bsip:hist_vol_63d",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "Historical volatility 63",
+      "rdfs:comment": "Annualised std-dev of 63 daily log returns.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "derived",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "qudt:unit": "ratio",
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.hist_vol_63d"
+      }
+    },
+    {
+      "@id": "bsip:volume_ratio_5d",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "Volume ratio 5",
+      "rdfs:comment": "Session volume over its 5-session mean.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "derived",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "qudt:unit": "ratio",
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.volume_ratio_5d"
+      }
+    },
+    {
+      "@id": "bsip:delivery_z_20d",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "Delivery z-score 20",
+      "rdfs:comment": "Delivery measure's z-score against its own 20-session mean and std.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "derived",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "qudt:unit": "ratio",
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.delivery_z_20d"
+      }
+    },
+    {
+      "@id": "bsip:delivery_pct_chg_5d",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "Delivery % change 5",
+      "rdfs:comment": "Change in delivery percentage over 5 sessions.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "derived",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "qudt:unit": "percentage_points",
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.delivery_pct_chg_5d"
+      }
+    },
+    {
+      "@id": "bsip:sector_ret_5d",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "Sector return 5",
+      "rdfs:comment": "Sector return over 5 sessions; fallback is the mean peer return in percent.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "derived",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "qudt:unit": "percent",
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.sector_ret_5d"
+      }
+    },
+    {
+      "@id": "bsip:sector_ret_21d",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "Sector return 21",
+      "rdfs:comment": "Sector return over 21 sessions; fallback is the mean peer return in percent.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "derived",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "qudt:unit": "percent",
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.sector_ret_21d"
+      }
+    },
+    {
+      "@id": "bsip:nifty_ret_5d",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "Nifty return 5",
+      "rdfs:comment": "Nifty 50 return over 5 sessions, forward-filled at most FFILL_LIMIT_DAYS.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "derived",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "qudt:unit": "ratio",
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.nifty_ret_5d"
+      }
+    },
+    {
+      "@id": "bsip:nifty_ret_21d",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "Nifty return 21",
+      "rdfs:comment": "Nifty 50 return over 21 sessions.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "derived",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "qudt:unit": "ratio",
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.nifty_ret_21d"
+      }
+    },
+    {
+      "@id": "bsip:crude_ret_5d",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "Crude return 5",
+      "rdfs:comment": "Crude-oil 5-session return from macro_asset_prices.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "derived",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "qudt:unit": "ratio",
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.crude_ret_5d"
+      }
+    },
+    {
+      "@id": "bsip:gold_ret_5d",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "Gold return 5",
+      "rdfs:comment": "Gold 5-session return from macro_asset_prices.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "derived",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "qudt:unit": "ratio",
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.gold_ret_5d"
+      }
+    },
+    {
+      "@id": "bsip:sp500_ret_5d",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "S&P 500 return 5",
+      "rdfs:comment": "S&P 500 return over 5 US sessions; verify publication alignment before an NSE decision.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "derived",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "qudt:unit": "ratio",
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.sp500_ret_5d"
+      }
+    },
+    {
+      "@id": "bsip:call_wall_dist_pct",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "Distance to call wall",
+      "rdfs:comment": "(largest-call-OI strike - spot) / spot x 100 for the nearest expiry.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "derived",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "qudt:unit": "percent",
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.call_wall_dist_pct"
+      }
+    },
+    {
+      "@id": "bsip:put_wall_dist_pct",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "Distance to put wall",
+      "rdfs:comment": "(spot - largest-put-OI strike) / spot x 100 for the nearest expiry.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "derived",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "qudt:unit": "percent",
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.put_wall_dist_pct"
+      }
+    },
+    {
+      "@id": "bsip:iv_skew",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "IV skew",
+      "rdfs:comment": "Put-minus-call implied-volatility skew from the option chain.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "derived",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "qudt:unit": "ratio",
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.iv_skew"
+      }
+    },
+    {
+      "@id": "bsip:pcr_vol",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "PCR (volume)",
+      "rdfs:comment": "Put-call ratio measured on traded volume.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "derived",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "qudt:unit": "ratio",
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.pcr_vol"
+      }
+    },
+    {
+      "@id": "bsip:nifty_pcr",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "Nifty PCR",
+      "rdfs:comment": "Index put-call ratio; market-wide, the same for every symbol on a date.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "derived",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "qudt:unit": "ratio",
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.nifty_pcr"
+      }
+    },
+    {
+      "@id": "bsip:advance_decline_ratio",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "Advance/decline ratio",
+      "rdfs:comment": "Market breadth; market-wide per date.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "derived",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "qudt:unit": "ratio",
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.advance_decline_ratio"
+      }
+    },
+    {
+      "@id": "bsip:sma20",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "SMA 20",
+      "rdfs:comment": "20-session simple moving average level.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "derived",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "qudt:unit": "per_share_INR",
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.sma20"
+      }
+    },
+    {
+      "@id": "bsip:ema8",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "EMA 8",
+      "rdfs:comment": "8-session exponential moving average level.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "derived",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "qudt:unit": "per_share_INR",
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.ema8"
+      }
+    },
+    {
+      "@id": "bsip:ema21",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "EMA 21",
+      "rdfs:comment": "21-session exponential moving average level.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "derived",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "qudt:unit": "per_share_INR",
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.ema21"
+      }
+    },
+    {
+      "@id": "bsip:bb_upper",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "Bollinger upper",
+      "rdfs:comment": "Upper 20-session Bollinger band.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "derived",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "qudt:unit": "per_share_INR",
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.bb_upper"
+      }
+    },
+    {
+      "@id": "bsip:bb_lower",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "Bollinger lower",
+      "rdfs:comment": "Lower 20-session Bollinger band.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "derived",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "qudt:unit": "per_share_INR",
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.bb_lower"
+      }
+    },
+    {
+      "@id": "bsip:rsi_28",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "RSI (28)",
+      "rdfs:comment": "28-period RSI.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "score",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "derived",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.rsi_28"
+      }
+    },
+    {
+      "@id": "bsip:macd_signal",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "MACD signal",
+      "rdfs:comment": "MACD signal-line value.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "derived",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "qudt:unit": "per_share_INR",
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.macd_signal"
+      }
+    },
+    {
+      "@id": "bsip:macd_hist",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "MACD histogram",
+      "rdfs:comment": "MACD line minus signal line.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "derived",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "qudt:unit": "per_share_INR",
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.macd_hist"
+      }
+    },
+    {
+      "@id": "bsip:di_plus",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "+DI",
+      "rdfs:comment": "Positive directional indicator (ADX family).",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "score",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "derived",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.di_plus"
+      }
+    },
+    {
+      "@id": "bsip:di_minus",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "-DI",
+      "rdfs:comment": "Negative directional indicator (ADX family).",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "score",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "derived",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.di_minus"
+      }
+    },
+    {
+      "@id": "bsip:stoch_k",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "Stochastic %K",
+      "rdfs:comment": "Stochastic oscillator %K, 0-100.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "score",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "derived",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.stoch_k"
+      }
+    },
+    {
+      "@id": "bsip:stoch_d",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "Stochastic %D",
+      "rdfs:comment": "Smoothed %K, 0-100.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "score",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "derived",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.stoch_d"
+      }
+    },
+    {
+      "@id": "bsip:cci",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "CCI",
+      "rdfs:comment": "Commodity channel index.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "score",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "derived",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.cci"
+      }
+    },
+    {
+      "@id": "bsip:williams_r",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "Williams %R",
+      "rdfs:comment": "Williams %R, -100 to 0.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "score",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "derived",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.williams_r"
+      }
+    },
+    {
+      "@id": "bsip:obv",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "On-balance volume",
+      "rdfs:comment": "Cumulative OBV level; depends on series length, compare slopes, not levels.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "score",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "derived",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.obv"
+      }
+    },
+    {
+      "@id": "bsip:obv_slope",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "OBV slope",
+      "rdfs:comment": "Least-squares slope of OBV over 10 sessions.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "score",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "derived",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.obv_slope"
+      }
+    },
+    {
+      "@id": "bsip:trend_1d",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "Trend (5 sessions)",
+      "rdfs:comment": "+1/0/-1 from the fitted slope of 5 closes (named 1d for history).",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "score",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "derived",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.trend_1d"
+      }
+    },
+    {
+      "@id": "bsip:trend_1w",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "Trend (25 sessions)",
+      "rdfs:comment": "+1/0/-1 from the fitted slope of 25 closes.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "score",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "derived",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.trend_1w"
+      }
+    },
+    {
+      "@id": "bsip:trend_1m",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "Trend (63 sessions)",
+      "rdfs:comment": "+1/0/-1 from the fitted slope of 63 closes.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "score",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "derived",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.trend_1m"
+      }
+    },
+    {
+      "@id": "bsip:mtf_alignment_score",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "Multi-timeframe alignment",
+      "rdfs:comment": "Mean of trend_1d, trend_1w and trend_1m, -1 to +1.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "score",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "derived",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.mtf_alignment_score"
+      }
+    },
+    {
+      "@id": "bsip:news_sentiment_score",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "News sentiment (3 observations)",
+      "rdfs:comment": "Mean over 3 news-bearing dates, not necessarily trading sessions; limited forward-fill.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "score",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "derived",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.news_sentiment_score"
+      }
+    },
+    {
+      "@id": "bsip:last_beat_score",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "Last earnings beat score",
+      "rdfs:comment": "Latest beat score joined by quarter_date; this is not proof of filing-time availability.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "score",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "derived",
+      "bsi:leakageRisk": "high",
+      "bsi:usableAsFeature": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "bsi:pointInTimeNote": "Quarter-end as-of joins do not establish when the filing became known. Do not train on this field until publication-time correctness is verified.",
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.last_beat_score"
+      }
+    },
+    {
+      "@id": "bsip:vol_regime",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "Volatility regime",
+      "rdfs:comment": "LOW/MED/HIGH/SPIKE from hist_vol_21d against EXPANDING quantiles (no look-ahead since 2026-10-11); MED until a year of history exists.",
+      "rdfs:range": {
+        "@id": "xsd:string"
+      },
+      "bsi:semanticType": "enum",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "derived",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "skos:inScheme": {
+        "@id": "bsiv:feature_volatility_regime"
+      },
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.vol_regime"
+      }
+    },
+    {
+      "@id": "bsip:trailing_pe",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "Trailing P/E",
+      "rdfs:comment": "Close / consolidated TTM EPS from trendlyne_eps_history with the producer's fixed quarterly lag.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "vendor",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.trailing_pe"
+      }
+    },
+    {
+      "@id": "bsip:pb",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "P/B (legacy column)",
+      "rdfs:comment": "Legacy price-to-book column; price_to_book is the written one.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "vendor",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.pb"
+      }
+    },
+    {
+      "@id": "bsip:roe",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "ROE",
+      "rdfs:comment": "Return on equity, as-of joined from fundamentals_history.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "vendor",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.roe"
+      }
+    },
+    {
+      "@id": "bsip:op_margins",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "Operating margin",
+      "rdfs:comment": "Operating margin, as-of joined from fundamentals_history.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "vendor",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.op_margins"
+      }
+    },
+    {
+      "@id": "bsip:rev_growth",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "Revenue growth",
+      "rdfs:comment": "Same-statement year-on-year revenue growth from MarketsMojo quarterly history, with a fixed reporting lag.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "vendor",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.rev_growth"
+      }
+    },
+    {
+      "@id": "bsip:eps_growth",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "EPS growth",
+      "rdfs:comment": "Same-statement year-on-year EPS growth from MarketsMojo quarterly history, with a fixed reporting lag.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "vendor",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.eps_growth"
+      }
+    },
+    {
+      "@id": "bsip:piotroski_f",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "Piotroski F (feature)",
+      "rdfs:comment": "0-9 Piotroski score, as-of joined.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "vendor",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.piotroski_f"
+      }
+    },
+    {
+      "@id": "bsip:earnings_yield",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "Earnings yield",
+      "rdfs:comment": "Trailing-twelve-month EPS / close; NaN when EPS is zero.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "vendor",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.earnings_yield"
+      }
+    },
+    {
+      "@id": "bsip:nifty_vix",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "India VIX",
+      "rdfs:comment": "India VIX level; market-wide.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "vendor",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.nifty_vix"
+      }
+    },
+    {
+      "@id": "bsip:nifty_pe",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "Nifty P/E",
+      "rdfs:comment": "Nifty 50 P/E from index_valuation; market-wide.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "vendor",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.nifty_pe"
+      }
+    },
+    {
+      "@id": "bsip:us_10y_yield",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "US 10-year yield",
+      "rdfs:comment": "US 10-year treasury yield; global context.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "vendor",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.us_10y_yield"
+      }
+    },
+    {
+      "@id": "bsip:dxy",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "Dollar index",
+      "rdfs:comment": "DXY level; global context.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "vendor",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.dxy"
+      }
+    },
+    {
+      "@id": "bsip:near_expiry_gamma",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "Near-expiry flag",
+      "rdfs:comment": "Legacy name: 1 when the nearest option expiry is within 7 calendar days, else 0; not gamma exposure.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "flag",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "vendor",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.near_expiry_gamma"
+      }
+    },
+    {
+      "@id": "bsip:analyst_target_mean",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "Analyst target mean",
+      "rdfs:comment": "Mean analyst price target from a backward as-of snapshot with a 35-calendar-day staleness tolerance.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "vendor",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "qudt:unit": "per_share_INR",
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.analyst_target_mean"
+      }
+    },
+    {
+      "@id": "bsip:analyst_target_upside_pct",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "Analyst target upside",
+      "rdfs:comment": "(target mean / close - 1) x 100, a percent.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "derived",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "qudt:unit": "percent",
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.analyst_target_upside_pct"
+      }
+    },
+    {
+      "@id": "bsip:analyst_buy_pct",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "Analyst buy share",
+      "rdfs:comment": "Percentage of analysts rating Buy, 0-100.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "vendor",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "qudt:unit": "percent",
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.analyst_buy_pct"
+      }
+    },
+    {
+      "@id": "bsip:last_eps_surprise_pct",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "Last EPS surprise",
+      "rdfs:comment": "Surprise percent of the latest quarter_date, not a verified publication timestamp.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "vendor",
+      "bsi:leakageRisk": "high",
+      "bsi:usableAsFeature": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "qudt:unit": "percent",
+      "bsi:pointInTimeNote": "Joined on quarter_date, not filing availability; not certified point-in-time.",
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.last_eps_surprise_pct"
+      }
+    },
+    {
+      "@id": "bsip:insider_buy_pct_90d",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "Insider buy share 90d",
+      "rdfs:comment": "Open-market buy quantity / (buy + sell quantity) over 90 calendar days after a 7-day disclosure lag; no activity defaults to 0.5.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "derived",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "qudt:unit": "ratio",
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.insider_buy_pct_90d"
+      }
+    },
+    {
+      "@id": "bsip:block_deal_value_cr",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "Block deal value",
+      "rdfs:comment": "Block/bulk deal value for the session, crore INR.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "derived",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "qudt:unit": "crore_INR",
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.block_deal_value_cr"
+      }
+    },
+    {
+      "@id": "bsip:block_deal_value_cr_5d",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "Block deal value 5d",
+      "rdfs:comment": "Block/bulk deal value over 5 sessions, crore INR.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "derived",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "qudt:unit": "crore_INR",
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.block_deal_value_cr_5d"
+      }
+    },
+    {
+      "@id": "bsip:block_deal_net_qty",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "Block deal net qty",
+      "rdfs:comment": "Net buy-minus-sell block/bulk deal shares, session.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "derived",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "qudt:unit": "shares",
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.block_deal_net_qty"
+      }
+    },
+    {
+      "@id": "bsip:block_deal_net_qty_5d",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "Block deal net qty 5d",
+      "rdfs:comment": "Net block/bulk deal shares over 5 sessions.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "derived",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "qudt:unit": "shares",
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.block_deal_net_qty_5d"
+      }
+    },
+    {
+      "@id": "bsip:delivery_qty_5d",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "Delivery qty 5d",
+      "rdfs:comment": "Delivered shares over 5 sessions.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "derived",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "qudt:unit": "shares",
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.delivery_qty_5d"
+      }
+    },
+    {
+      "@id": "bsip:fii_10d_net",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "FII net 10-day flow",
+      "rdfs:comment": "Foreign-institutional net cash flow over ten sessions; published next morning (FII_LAG_DAYS).",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "vendor",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.fii_10d_net"
+      }
+    },
+    {
+      "@id": "bsip:analyst_n",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "Analyst count",
+      "rdfs:comment": "Number of analysts in the latest estimate snapshot.",
+      "rdfs:range": {
+        "@id": "xsd:integer"
+      },
+      "bsi:semanticType": "count",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "derived",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "qudt:unit": "count",
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.analyst_n"
+      }
+    },
+    {
+      "@id": "bsip:broker_recos_90d",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "Broker recommendations 90d",
+      "rdfs:comment": "Broker recommendation count over 90 days.",
+      "rdfs:range": {
+        "@id": "xsd:integer"
+      },
+      "bsi:semanticType": "count",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "derived",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "qudt:unit": "count",
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.broker_recos_90d"
+      }
+    },
+    {
+      "@id": "bsip:news_impact_count",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "News impact count",
+      "rdfs:comment": "HIGH-impact article count summed over 5 news-bearing dates, with limited forward-fill.",
+      "rdfs:range": {
+        "@id": "xsd:integer"
+      },
+      "bsi:semanticType": "count",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "derived",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "qudt:unit": "count",
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.news_impact_count"
+      }
+    },
+    {
+      "@id": "bsip:days_since_last_earnings",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "Days since earnings",
+      "rdfs:comment": "Calendar days since the last results date.",
+      "rdfs:range": {
+        "@id": "xsd:integer"
+      },
+      "bsi:semanticType": "count",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "derived",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "qudt:unit": "count",
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.days_since_last_earnings"
+      }
+    },
+    {
+      "@id": "bsip:days_to_next_earnings",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "Days to earnings",
+      "rdfs:comment": "Calendar days to the next scheduled results date; schedule known in advance.",
+      "rdfs:range": {
+        "@id": "xsd:integer"
+      },
+      "bsi:semanticType": "count",
+      "bsi:timing": "lagging",
+      "bsi:derivation": "derived",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "qudt:unit": "count",
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.days_to_next_earnings"
+      }
+    },
+    {
+      "@id": "bsip:earnings_in_5d",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "Earnings within 5 days",
+      "rdfs:comment": "1 when a known results date falls within 5 calendar days inclusive, else NULL (not 0).",
+      "rdfs:range": {
+        "@id": "xsd:boolean"
+      },
+      "bsi:semanticType": "flag",
+      "bsi:timing": "context",
+      "bsi:derivation": "derived",
+      "bsi:leakageRisk": "none",
+      "bsi:usableAsFeature": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.earnings_in_5d"
+      }
+    },
+    {
+      "@id": "bsip:target_ret_1d",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "Target return 1d",
+      "rdfs:comment": "close.pct_change(1).shift(-2): the 1-session return starting at T+1. A LABEL; never an input.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "label",
+      "bsi:timing": "target",
+      "bsi:derivation": "label",
+      "bsi:leakageRisk": "target",
+      "bsi:usableAsFeature": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "qudt:unit": "ratio",
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.target_ret_1d"
+      }
+    },
+    {
+      "@id": "bsip:target_ret_5d",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "Target return 5d",
+      "rdfs:comment": "5-session return starting at T+1. A LABEL.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "label",
+      "bsi:timing": "target",
+      "bsi:derivation": "label",
+      "bsi:leakageRisk": "target",
+      "bsi:usableAsFeature": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "qudt:unit": "ratio",
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.target_ret_5d"
+      }
+    },
+    {
+      "@id": "bsip:target_ret_15d",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "Target return 15d",
+      "rdfs:comment": "15-session return starting at T+1. A LABEL.",
+      "rdfs:range": {
+        "@id": "xsd:decimal"
+      },
+      "bsi:semanticType": "label",
+      "bsi:timing": "target",
+      "bsi:derivation": "label",
+      "bsi:leakageRisk": "target",
+      "bsi:usableAsFeature": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "qudt:unit": "ratio",
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.target_ret_15d"
+      }
+    },
+    {
+      "@id": "bsip:target_dir_1d",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "Target direction 1d",
+      "rdfs:comment": "1 if target_ret_1d > 0, NULL while the window is unmatured (AF-20261202-10). A LABEL.",
+      "rdfs:range": {
+        "@id": "xsd:integer"
+      },
+      "bsi:semanticType": "label",
+      "bsi:timing": "target",
+      "bsi:derivation": "label",
+      "bsi:leakageRisk": "target",
+      "bsi:usableAsFeature": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.target_dir_1d"
+      }
+    },
+    {
+      "@id": "bsip:target_dir_5d",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "Target direction 5d",
+      "rdfs:comment": "Sign of target_ret_5d; NULL while unmatured. A LABEL.",
+      "rdfs:range": {
+        "@id": "xsd:integer"
+      },
+      "bsi:semanticType": "label",
+      "bsi:timing": "target",
+      "bsi:derivation": "label",
+      "bsi:leakageRisk": "target",
+      "bsi:usableAsFeature": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.target_dir_5d"
+      }
+    },
+    {
+      "@id": "bsip:target_dir_15d",
+      "rdf:type": {
+        "@id": "owl:DatatypeProperty"
+      },
+      "rdfs:label": "Target direction 15d",
+      "rdfs:comment": "Sign of target_ret_15d; NULL while unmatured. A LABEL.",
+      "rdfs:range": {
+        "@id": "xsd:integer"
+      },
+      "bsi:semanticType": "label",
+      "bsi:timing": "target",
+      "bsi:derivation": "label",
+      "bsi:leakageRisk": "target",
+      "bsi:usableAsFeature": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      },
+      "bsi:isLabel": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "bsi:boundTo": {
+        "@id": "bsis:feature_store.target_dir_15d"
+      }
     },
     {
       "@id": "bsir:instrumentHasBar",
@@ -14000,6 +16440,66 @@
       "skos:notation": "CRASH",
       "skos:prefLabel": "Crash",
       "skos:definition": "Acute drawdown; filters should suppress entries."
+    },
+    {
+      "@id": "bsiv:feature_volatility_regime",
+      "rdf:type": {
+        "@id": "skos:ConceptScheme"
+      },
+      "rdfs:comment": "Per-symbol historical-volatility bucket, distinct from the market HMM regime. Derived from feature_engineering.py's expanding quantile comparisons (source reviewed 2026-12-08), not a live population census.",
+      "bsiv:source": "feature_store.vol_regime",
+      "bsiv:openEnded": {
+        "@value": "false",
+        "@type": "xsd:boolean"
+      }
+    },
+    {
+      "@id": "bsiv:feature_volatility_regime.low",
+      "rdf:type": {
+        "@id": "skos:Concept"
+      },
+      "skos:inScheme": {
+        "@id": "bsiv:feature_volatility_regime"
+      },
+      "skos:notation": "LOW",
+      "skos:prefLabel": "Low",
+      "skos:definition": "At or below the expanding 33rd percentile of 21-session historical volatility."
+    },
+    {
+      "@id": "bsiv:feature_volatility_regime.med",
+      "rdf:type": {
+        "@id": "skos:Concept"
+      },
+      "skos:inScheme": {
+        "@id": "bsiv:feature_volatility_regime"
+      },
+      "skos:notation": "MED",
+      "skos:prefLabel": "Medium",
+      "skos:definition": "Above the 33rd and at or below the 67th percentile; also the warm-up default."
+    },
+    {
+      "@id": "bsiv:feature_volatility_regime.high",
+      "rdf:type": {
+        "@id": "skos:Concept"
+      },
+      "skos:inScheme": {
+        "@id": "bsiv:feature_volatility_regime"
+      },
+      "skos:notation": "HIGH",
+      "skos:prefLabel": "High",
+      "skos:definition": "Above the 67th and at or below the 90th percentile."
+    },
+    {
+      "@id": "bsiv:feature_volatility_regime.spike",
+      "rdf:type": {
+        "@id": "skos:Concept"
+      },
+      "skos:inScheme": {
+        "@id": "bsiv:feature_volatility_regime"
+      },
+      "skos:notation": "SPIKE",
+      "skos:prefLabel": "Spike",
+      "skos:definition": "Above the expanding 90th percentile."
     },
     {
       "@id": "bsiv:conviction",
@@ -21567,6 +24067,303 @@
         },
         {
           "@id": "_:col_feature_store_volume_ratio_20d"
+        },
+        {
+          "@id": "_:col_feature_store_ret_1d"
+        },
+        {
+          "@id": "_:col_feature_store_ret_5d"
+        },
+        {
+          "@id": "_:col_feature_store_ret_15d"
+        },
+        {
+          "@id": "_:col_feature_store_ret_21d"
+        },
+        {
+          "@id": "_:col_feature_store_ret_63d"
+        },
+        {
+          "@id": "_:col_feature_store_ret_126d"
+        },
+        {
+          "@id": "_:col_feature_store_ret_252d"
+        },
+        {
+          "@id": "_:col_feature_store_ret_12m_ex1m"
+        },
+        {
+          "@id": "_:col_feature_store_sma20"
+        },
+        {
+          "@id": "_:col_feature_store_ema8"
+        },
+        {
+          "@id": "_:col_feature_store_ema21"
+        },
+        {
+          "@id": "_:col_feature_store_dist_sma20_pct"
+        },
+        {
+          "@id": "_:col_feature_store_dist_sma200_pct"
+        },
+        {
+          "@id": "_:col_feature_store_rsi_28"
+        },
+        {
+          "@id": "_:col_feature_store_macd_signal"
+        },
+        {
+          "@id": "_:col_feature_store_macd_hist"
+        },
+        {
+          "@id": "_:col_feature_store_di_plus"
+        },
+        {
+          "@id": "_:col_feature_store_di_minus"
+        },
+        {
+          "@id": "_:col_feature_store_stoch_k"
+        },
+        {
+          "@id": "_:col_feature_store_stoch_d"
+        },
+        {
+          "@id": "_:col_feature_store_cci"
+        },
+        {
+          "@id": "_:col_feature_store_williams_r"
+        },
+        {
+          "@id": "_:col_feature_store_atr_pct"
+        },
+        {
+          "@id": "_:col_feature_store_bb_upper"
+        },
+        {
+          "@id": "_:col_feature_store_bb_lower"
+        },
+        {
+          "@id": "_:col_feature_store_bb_pct"
+        },
+        {
+          "@id": "_:col_feature_store_hist_vol_21d"
+        },
+        {
+          "@id": "_:col_feature_store_hist_vol_63d"
+        },
+        {
+          "@id": "_:col_feature_store_vol_regime"
+        },
+        {
+          "@id": "_:col_feature_store_volume_ratio_5d"
+        },
+        {
+          "@id": "_:col_feature_store_obv"
+        },
+        {
+          "@id": "_:col_feature_store_obv_slope"
+        },
+        {
+          "@id": "_:col_feature_store_vwap_dist_pct"
+        },
+        {
+          "@id": "_:col_feature_store_trend_1d"
+        },
+        {
+          "@id": "_:col_feature_store_trend_1w"
+        },
+        {
+          "@id": "_:col_feature_store_trend_1m"
+        },
+        {
+          "@id": "_:col_feature_store_mtf_alignment_score"
+        },
+        {
+          "@id": "_:col_feature_store_pcr_oi"
+        },
+        {
+          "@id": "_:col_feature_store_pcr_vol"
+        },
+        {
+          "@id": "_:col_feature_store_iv_rank"
+        },
+        {
+          "@id": "_:col_feature_store_iv_skew"
+        },
+        {
+          "@id": "_:col_feature_store_max_pain"
+        },
+        {
+          "@id": "_:col_feature_store_fii_3d_net"
+        },
+        {
+          "@id": "_:col_feature_store_fii_10d_net"
+        },
+        {
+          "@id": "_:col_feature_store_dii_3d_net"
+        },
+        {
+          "@id": "_:col_feature_store_delivery_pct"
+        },
+        {
+          "@id": "_:col_feature_store_trailing_pe"
+        },
+        {
+          "@id": "_:col_feature_store_pb"
+        },
+        {
+          "@id": "_:col_feature_store_roe"
+        },
+        {
+          "@id": "_:col_feature_store_debt_to_equity"
+        },
+        {
+          "@id": "_:col_feature_store_op_margins"
+        },
+        {
+          "@id": "_:col_feature_store_rev_growth"
+        },
+        {
+          "@id": "_:col_feature_store_eps_growth"
+        },
+        {
+          "@id": "_:col_feature_store_piotroski_f"
+        },
+        {
+          "@id": "_:col_feature_store_earnings_yield"
+        },
+        {
+          "@id": "_:col_feature_store_nifty_vix"
+        },
+        {
+          "@id": "_:col_feature_store_nifty_pe"
+        },
+        {
+          "@id": "_:col_feature_store_advance_decline_ratio"
+        },
+        {
+          "@id": "_:col_feature_store_nifty_ret_5d"
+        },
+        {
+          "@id": "_:col_feature_store_nifty_ret_21d"
+        },
+        {
+          "@id": "_:col_feature_store_us_10y_yield"
+        },
+        {
+          "@id": "_:col_feature_store_dxy"
+        },
+        {
+          "@id": "_:col_feature_store_crude_ret_5d"
+        },
+        {
+          "@id": "_:col_feature_store_gold_ret_5d"
+        },
+        {
+          "@id": "_:col_feature_store_sp500_ret_5d"
+        },
+        {
+          "@id": "_:col_feature_store_news_sentiment_score"
+        },
+        {
+          "@id": "_:col_feature_store_news_impact_count"
+        },
+        {
+          "@id": "_:col_feature_store_target_ret_1d"
+        },
+        {
+          "@id": "_:col_feature_store_target_ret_5d"
+        },
+        {
+          "@id": "_:col_feature_store_target_ret_15d"
+        },
+        {
+          "@id": "_:col_feature_store_target_dir_1d"
+        },
+        {
+          "@id": "_:col_feature_store_target_dir_5d"
+        },
+        {
+          "@id": "_:col_feature_store_target_dir_15d"
+        },
+        {
+          "@id": "_:col_feature_store_computed_at"
+        },
+        {
+          "@id": "_:col_feature_store_insider_buy_pct_90d"
+        },
+        {
+          "@id": "_:col_feature_store_block_deal_net_qty"
+        },
+        {
+          "@id": "_:col_feature_store_block_deal_value_cr"
+        },
+        {
+          "@id": "_:col_feature_store_block_deal_net_qty_5d"
+        },
+        {
+          "@id": "_:col_feature_store_block_deal_value_cr_5d"
+        },
+        {
+          "@id": "_:col_feature_store_call_wall_dist_pct"
+        },
+        {
+          "@id": "_:col_feature_store_put_wall_dist_pct"
+        },
+        {
+          "@id": "_:col_feature_store_near_expiry_gamma"
+        },
+        {
+          "@id": "_:col_feature_store_sector_ret_5d"
+        },
+        {
+          "@id": "_:col_feature_store_sector_ret_21d"
+        },
+        {
+          "@id": "_:col_feature_store_price_to_book"
+        },
+        {
+          "@id": "_:col_feature_store_analyst_buy_pct"
+        },
+        {
+          "@id": "_:col_feature_store_analyst_target_mean"
+        },
+        {
+          "@id": "_:col_feature_store_analyst_target_upside_pct"
+        },
+        {
+          "@id": "_:col_feature_store_analyst_n"
+        },
+        {
+          "@id": "_:col_feature_store_broker_recos_90d"
+        },
+        {
+          "@id": "_:col_feature_store_days_to_next_earnings"
+        },
+        {
+          "@id": "_:col_feature_store_days_since_last_earnings"
+        },
+        {
+          "@id": "_:col_feature_store_last_eps_surprise_pct"
+        },
+        {
+          "@id": "_:col_feature_store_last_beat_score"
+        },
+        {
+          "@id": "_:col_feature_store_earnings_in_5d"
+        },
+        {
+          "@id": "_:col_feature_store_delivery_z_20d"
+        },
+        {
+          "@id": "_:col_feature_store_delivery_pct_chg_5d"
+        },
+        {
+          "@id": "_:col_feature_store_delivery_qty_5d"
+        },
+        {
+          "@id": "_:col_feature_store_nifty_pcr"
         }
       ]
     },
@@ -21700,6 +24497,897 @@
       "bsi:semanticType": "ratio",
       "bsi:leakageRisk": "none",
       "bsi:note": "20-day base window."
+    },
+    {
+      "@id": "_:col_feature_store_ret_1d",
+      "bsi:columnName": "ret_1d",
+      "bsi:property": {
+        "@id": "bsip:ret_1d"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_ret_5d",
+      "bsi:columnName": "ret_5d",
+      "bsi:property": {
+        "@id": "bsip:ret_5d"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_ret_15d",
+      "bsi:columnName": "ret_15d",
+      "bsi:property": {
+        "@id": "bsip:ret_15d"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_ret_21d",
+      "bsi:columnName": "ret_21d",
+      "bsi:property": {
+        "@id": "bsip:ret_21d"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_ret_63d",
+      "bsi:columnName": "ret_63d",
+      "bsi:property": {
+        "@id": "bsip:ret_63d"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_ret_126d",
+      "bsi:columnName": "ret_126d",
+      "bsi:property": {
+        "@id": "bsip:ret_126d"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_ret_252d",
+      "bsi:columnName": "ret_252d",
+      "bsi:property": {
+        "@id": "bsip:ret_252d"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_ret_12m_ex1m",
+      "bsi:columnName": "ret_12m_ex1m",
+      "bsi:property": {
+        "@id": "bsip:ret_12m_ex1m"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_sma20",
+      "bsi:columnName": "sma20",
+      "bsi:property": {
+        "@id": "bsip:sma20"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_ema8",
+      "bsi:columnName": "ema8",
+      "bsi:property": {
+        "@id": "bsip:ema8"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_ema21",
+      "bsi:columnName": "ema21",
+      "bsi:property": {
+        "@id": "bsip:ema21"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_dist_sma20_pct",
+      "bsi:columnName": "dist_sma20_pct",
+      "bsi:property": {
+        "@id": "bsip:dist_sma20_pct"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_dist_sma200_pct",
+      "bsi:columnName": "dist_sma200_pct",
+      "bsi:property": {
+        "@id": "bsip:dist_sma200_pct"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_rsi_28",
+      "bsi:columnName": "rsi_28",
+      "bsi:property": {
+        "@id": "bsip:rsi_28"
+      },
+      "bsi:semanticType": "score",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_macd_signal",
+      "bsi:columnName": "macd_signal",
+      "bsi:property": {
+        "@id": "bsip:macd_signal"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_macd_hist",
+      "bsi:columnName": "macd_hist",
+      "bsi:property": {
+        "@id": "bsip:macd_hist"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_di_plus",
+      "bsi:columnName": "di_plus",
+      "bsi:property": {
+        "@id": "bsip:di_plus"
+      },
+      "bsi:semanticType": "score",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_di_minus",
+      "bsi:columnName": "di_minus",
+      "bsi:property": {
+        "@id": "bsip:di_minus"
+      },
+      "bsi:semanticType": "score",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_stoch_k",
+      "bsi:columnName": "stoch_k",
+      "bsi:property": {
+        "@id": "bsip:stoch_k"
+      },
+      "bsi:semanticType": "score",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_stoch_d",
+      "bsi:columnName": "stoch_d",
+      "bsi:property": {
+        "@id": "bsip:stoch_d"
+      },
+      "bsi:semanticType": "score",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_cci",
+      "bsi:columnName": "cci",
+      "bsi:property": {
+        "@id": "bsip:cci"
+      },
+      "bsi:semanticType": "score",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_williams_r",
+      "bsi:columnName": "williams_r",
+      "bsi:property": {
+        "@id": "bsip:williams_r"
+      },
+      "bsi:semanticType": "score",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_atr_pct",
+      "bsi:columnName": "atr_pct",
+      "bsi:property": {
+        "@id": "bsip:atr_pct"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_bb_upper",
+      "bsi:columnName": "bb_upper",
+      "bsi:property": {
+        "@id": "bsip:bb_upper"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_bb_lower",
+      "bsi:columnName": "bb_lower",
+      "bsi:property": {
+        "@id": "bsip:bb_lower"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_bb_pct",
+      "bsi:columnName": "bb_pct",
+      "bsi:property": {
+        "@id": "bsip:bb_pct"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_hist_vol_21d",
+      "bsi:columnName": "hist_vol_21d",
+      "bsi:property": {
+        "@id": "bsip:hist_vol_21d"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_hist_vol_63d",
+      "bsi:columnName": "hist_vol_63d",
+      "bsi:property": {
+        "@id": "bsip:hist_vol_63d"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_vol_regime",
+      "bsi:columnName": "vol_regime",
+      "bsi:property": {
+        "@id": "bsip:vol_regime"
+      },
+      "bsi:semanticType": "enum",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_volume_ratio_5d",
+      "bsi:columnName": "volume_ratio_5d",
+      "bsi:property": {
+        "@id": "bsip:volume_ratio_5d"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_obv",
+      "bsi:columnName": "obv",
+      "bsi:property": {
+        "@id": "bsip:obv"
+      },
+      "bsi:semanticType": "score",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_obv_slope",
+      "bsi:columnName": "obv_slope",
+      "bsi:property": {
+        "@id": "bsip:obv_slope"
+      },
+      "bsi:semanticType": "score",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_vwap_dist_pct",
+      "bsi:columnName": "vwap_dist_pct",
+      "bsi:property": {
+        "@id": "bsip:vwap_dist_pct"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_trend_1d",
+      "bsi:columnName": "trend_1d",
+      "bsi:property": {
+        "@id": "bsip:trend_1d"
+      },
+      "bsi:semanticType": "score",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_trend_1w",
+      "bsi:columnName": "trend_1w",
+      "bsi:property": {
+        "@id": "bsip:trend_1w"
+      },
+      "bsi:semanticType": "score",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_trend_1m",
+      "bsi:columnName": "trend_1m",
+      "bsi:property": {
+        "@id": "bsip:trend_1m"
+      },
+      "bsi:semanticType": "score",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_mtf_alignment_score",
+      "bsi:columnName": "mtf_alignment_score",
+      "bsi:property": {
+        "@id": "bsip:mtf_alignment_score"
+      },
+      "bsi:semanticType": "score",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_pcr_oi",
+      "bsi:columnName": "pcr_oi",
+      "bsi:property": {
+        "@id": "bsip:pcr_oi"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_pcr_vol",
+      "bsi:columnName": "pcr_vol",
+      "bsi:property": {
+        "@id": "bsip:pcr_vol"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_iv_rank",
+      "bsi:columnName": "iv_rank",
+      "bsi:property": {
+        "@id": "bsip:iv_rank"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_iv_skew",
+      "bsi:columnName": "iv_skew",
+      "bsi:property": {
+        "@id": "bsip:iv_skew"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_max_pain",
+      "bsi:columnName": "max_pain",
+      "bsi:property": {
+        "@id": "bsip:max_pain"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_fii_3d_net",
+      "bsi:columnName": "fii_3d_net",
+      "bsi:property": {
+        "@id": "bsip:fii_3d_net"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_fii_10d_net",
+      "bsi:columnName": "fii_10d_net",
+      "bsi:property": {
+        "@id": "bsip:fii_10d_net"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_dii_3d_net",
+      "bsi:columnName": "dii_3d_net",
+      "bsi:property": {
+        "@id": "bsip:dii_3d_net"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_delivery_pct",
+      "bsi:columnName": "delivery_pct",
+      "bsi:property": {
+        "@id": "bsip:delivery_pct"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_trailing_pe",
+      "bsi:columnName": "trailing_pe",
+      "bsi:property": {
+        "@id": "bsip:trailing_pe"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_pb",
+      "bsi:columnName": "pb",
+      "bsi:property": {
+        "@id": "bsip:pb"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_roe",
+      "bsi:columnName": "roe",
+      "bsi:property": {
+        "@id": "bsip:roe"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_debt_to_equity",
+      "bsi:columnName": "debt_to_equity",
+      "bsi:property": {
+        "@id": "bsip:debt_to_equity"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_op_margins",
+      "bsi:columnName": "op_margins",
+      "bsi:property": {
+        "@id": "bsip:op_margins"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_rev_growth",
+      "bsi:columnName": "rev_growth",
+      "bsi:property": {
+        "@id": "bsip:rev_growth"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_eps_growth",
+      "bsi:columnName": "eps_growth",
+      "bsi:property": {
+        "@id": "bsip:eps_growth"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_piotroski_f",
+      "bsi:columnName": "piotroski_f",
+      "bsi:property": {
+        "@id": "bsip:piotroski_f"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_earnings_yield",
+      "bsi:columnName": "earnings_yield",
+      "bsi:property": {
+        "@id": "bsip:earnings_yield"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_nifty_vix",
+      "bsi:columnName": "nifty_vix",
+      "bsi:property": {
+        "@id": "bsip:nifty_vix"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_nifty_pe",
+      "bsi:columnName": "nifty_pe",
+      "bsi:property": {
+        "@id": "bsip:nifty_pe"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_advance_decline_ratio",
+      "bsi:columnName": "advance_decline_ratio",
+      "bsi:property": {
+        "@id": "bsip:advance_decline_ratio"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_nifty_ret_5d",
+      "bsi:columnName": "nifty_ret_5d",
+      "bsi:property": {
+        "@id": "bsip:nifty_ret_5d"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_nifty_ret_21d",
+      "bsi:columnName": "nifty_ret_21d",
+      "bsi:property": {
+        "@id": "bsip:nifty_ret_21d"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_us_10y_yield",
+      "bsi:columnName": "us_10y_yield",
+      "bsi:property": {
+        "@id": "bsip:us_10y_yield"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_dxy",
+      "bsi:columnName": "dxy",
+      "bsi:property": {
+        "@id": "bsip:dxy"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_crude_ret_5d",
+      "bsi:columnName": "crude_ret_5d",
+      "bsi:property": {
+        "@id": "bsip:crude_ret_5d"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_gold_ret_5d",
+      "bsi:columnName": "gold_ret_5d",
+      "bsi:property": {
+        "@id": "bsip:gold_ret_5d"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_sp500_ret_5d",
+      "bsi:columnName": "sp500_ret_5d",
+      "bsi:property": {
+        "@id": "bsip:sp500_ret_5d"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_news_sentiment_score",
+      "bsi:columnName": "news_sentiment_score",
+      "bsi:property": {
+        "@id": "bsip:news_sentiment_score"
+      },
+      "bsi:semanticType": "score",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_news_impact_count",
+      "bsi:columnName": "news_impact_count",
+      "bsi:property": {
+        "@id": "bsip:news_impact_count"
+      },
+      "bsi:semanticType": "count",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_target_ret_1d",
+      "bsi:columnName": "target_ret_1d",
+      "bsi:property": {
+        "@id": "bsip:target_ret_1d"
+      },
+      "bsi:semanticType": "label",
+      "bsi:leakageRisk": "target"
+    },
+    {
+      "@id": "_:col_feature_store_target_ret_5d",
+      "bsi:columnName": "target_ret_5d",
+      "bsi:property": {
+        "@id": "bsip:target_ret_5d"
+      },
+      "bsi:semanticType": "label",
+      "bsi:leakageRisk": "target"
+    },
+    {
+      "@id": "_:col_feature_store_target_ret_15d",
+      "bsi:columnName": "target_ret_15d",
+      "bsi:property": {
+        "@id": "bsip:target_ret_15d"
+      },
+      "bsi:semanticType": "label",
+      "bsi:leakageRisk": "target"
+    },
+    {
+      "@id": "_:col_feature_store_target_dir_1d",
+      "bsi:columnName": "target_dir_1d",
+      "bsi:property": {
+        "@id": "bsip:target_dir_1d"
+      },
+      "bsi:semanticType": "label",
+      "bsi:leakageRisk": "target"
+    },
+    {
+      "@id": "_:col_feature_store_target_dir_5d",
+      "bsi:columnName": "target_dir_5d",
+      "bsi:property": {
+        "@id": "bsip:target_dir_5d"
+      },
+      "bsi:semanticType": "label",
+      "bsi:leakageRisk": "target"
+    },
+    {
+      "@id": "_:col_feature_store_target_dir_15d",
+      "bsi:columnName": "target_dir_15d",
+      "bsi:property": {
+        "@id": "bsip:target_dir_15d"
+      },
+      "bsi:semanticType": "label",
+      "bsi:leakageRisk": "target"
+    },
+    {
+      "@id": "_:col_feature_store_computed_at",
+      "bsi:columnName": "computed_at",
+      "bsi:property": {
+        "@id": "bsip:computed_at"
+      },
+      "bsi:semanticType": "timestamp",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_insider_buy_pct_90d",
+      "bsi:columnName": "insider_buy_pct_90d",
+      "bsi:property": {
+        "@id": "bsip:insider_buy_pct_90d"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_block_deal_net_qty",
+      "bsi:columnName": "block_deal_net_qty",
+      "bsi:property": {
+        "@id": "bsip:block_deal_net_qty"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_block_deal_value_cr",
+      "bsi:columnName": "block_deal_value_cr",
+      "bsi:property": {
+        "@id": "bsip:block_deal_value_cr"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_block_deal_net_qty_5d",
+      "bsi:columnName": "block_deal_net_qty_5d",
+      "bsi:property": {
+        "@id": "bsip:block_deal_net_qty_5d"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_block_deal_value_cr_5d",
+      "bsi:columnName": "block_deal_value_cr_5d",
+      "bsi:property": {
+        "@id": "bsip:block_deal_value_cr_5d"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_call_wall_dist_pct",
+      "bsi:columnName": "call_wall_dist_pct",
+      "bsi:property": {
+        "@id": "bsip:call_wall_dist_pct"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_put_wall_dist_pct",
+      "bsi:columnName": "put_wall_dist_pct",
+      "bsi:property": {
+        "@id": "bsip:put_wall_dist_pct"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_near_expiry_gamma",
+      "bsi:columnName": "near_expiry_gamma",
+      "bsi:property": {
+        "@id": "bsip:near_expiry_gamma"
+      },
+      "bsi:semanticType": "flag",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_sector_ret_5d",
+      "bsi:columnName": "sector_ret_5d",
+      "bsi:property": {
+        "@id": "bsip:sector_ret_5d"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_sector_ret_21d",
+      "bsi:columnName": "sector_ret_21d",
+      "bsi:property": {
+        "@id": "bsip:sector_ret_21d"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_price_to_book",
+      "bsi:columnName": "price_to_book",
+      "bsi:property": {
+        "@id": "bsip:price_to_book"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_analyst_buy_pct",
+      "bsi:columnName": "analyst_buy_pct",
+      "bsi:property": {
+        "@id": "bsip:analyst_buy_pct"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_analyst_target_mean",
+      "bsi:columnName": "analyst_target_mean",
+      "bsi:property": {
+        "@id": "bsip:analyst_target_mean"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_analyst_target_upside_pct",
+      "bsi:columnName": "analyst_target_upside_pct",
+      "bsi:property": {
+        "@id": "bsip:analyst_target_upside_pct"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_analyst_n",
+      "bsi:columnName": "analyst_n",
+      "bsi:property": {
+        "@id": "bsip:analyst_n"
+      },
+      "bsi:semanticType": "count",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_broker_recos_90d",
+      "bsi:columnName": "broker_recos_90d",
+      "bsi:property": {
+        "@id": "bsip:broker_recos_90d"
+      },
+      "bsi:semanticType": "count",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_days_to_next_earnings",
+      "bsi:columnName": "days_to_next_earnings",
+      "bsi:property": {
+        "@id": "bsip:days_to_next_earnings"
+      },
+      "bsi:semanticType": "count",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_days_since_last_earnings",
+      "bsi:columnName": "days_since_last_earnings",
+      "bsi:property": {
+        "@id": "bsip:days_since_last_earnings"
+      },
+      "bsi:semanticType": "count",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_last_eps_surprise_pct",
+      "bsi:columnName": "last_eps_surprise_pct",
+      "bsi:property": {
+        "@id": "bsip:last_eps_surprise_pct"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:leakageRisk": "high"
+    },
+    {
+      "@id": "_:col_feature_store_last_beat_score",
+      "bsi:columnName": "last_beat_score",
+      "bsi:property": {
+        "@id": "bsip:last_beat_score"
+      },
+      "bsi:semanticType": "score",
+      "bsi:leakageRisk": "high"
+    },
+    {
+      "@id": "_:col_feature_store_earnings_in_5d",
+      "bsi:columnName": "earnings_in_5d",
+      "bsi:property": {
+        "@id": "bsip:earnings_in_5d"
+      },
+      "bsi:semanticType": "flag",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_delivery_z_20d",
+      "bsi:columnName": "delivery_z_20d",
+      "bsi:property": {
+        "@id": "bsip:delivery_z_20d"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_delivery_pct_chg_5d",
+      "bsi:columnName": "delivery_pct_chg_5d",
+      "bsi:property": {
+        "@id": "bsip:delivery_pct_chg_5d"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_delivery_qty_5d",
+      "bsi:columnName": "delivery_qty_5d",
+      "bsi:property": {
+        "@id": "bsip:delivery_qty_5d"
+      },
+      "bsi:semanticType": "measure",
+      "bsi:leakageRisk": "none"
+    },
+    {
+      "@id": "_:col_feature_store_nifty_pcr",
+      "bsi:columnName": "nifty_pcr",
+      "bsi:property": {
+        "@id": "bsip:nifty_pcr"
+      },
+      "bsi:semanticType": "ratio",
+      "bsi:leakageRisk": "none"
     },
     {
       "@id": "bsis:unified_recommendations",

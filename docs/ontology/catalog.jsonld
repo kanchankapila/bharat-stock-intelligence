@@ -4920,6 +4920,303 @@
         },
         {
           "@id": "_:pv_feature_store_volume_ratio_20d"
+        },
+        {
+          "@id": "_:pv_feature_store_ret_1d"
+        },
+        {
+          "@id": "_:pv_feature_store_ret_5d"
+        },
+        {
+          "@id": "_:pv_feature_store_ret_15d"
+        },
+        {
+          "@id": "_:pv_feature_store_ret_21d"
+        },
+        {
+          "@id": "_:pv_feature_store_ret_63d"
+        },
+        {
+          "@id": "_:pv_feature_store_ret_126d"
+        },
+        {
+          "@id": "_:pv_feature_store_ret_252d"
+        },
+        {
+          "@id": "_:pv_feature_store_ret_12m_ex1m"
+        },
+        {
+          "@id": "_:pv_feature_store_sma20"
+        },
+        {
+          "@id": "_:pv_feature_store_ema8"
+        },
+        {
+          "@id": "_:pv_feature_store_ema21"
+        },
+        {
+          "@id": "_:pv_feature_store_dist_sma20_pct"
+        },
+        {
+          "@id": "_:pv_feature_store_dist_sma200_pct"
+        },
+        {
+          "@id": "_:pv_feature_store_rsi_28"
+        },
+        {
+          "@id": "_:pv_feature_store_macd_signal"
+        },
+        {
+          "@id": "_:pv_feature_store_macd_hist"
+        },
+        {
+          "@id": "_:pv_feature_store_di_plus"
+        },
+        {
+          "@id": "_:pv_feature_store_di_minus"
+        },
+        {
+          "@id": "_:pv_feature_store_stoch_k"
+        },
+        {
+          "@id": "_:pv_feature_store_stoch_d"
+        },
+        {
+          "@id": "_:pv_feature_store_cci"
+        },
+        {
+          "@id": "_:pv_feature_store_williams_r"
+        },
+        {
+          "@id": "_:pv_feature_store_atr_pct"
+        },
+        {
+          "@id": "_:pv_feature_store_bb_upper"
+        },
+        {
+          "@id": "_:pv_feature_store_bb_lower"
+        },
+        {
+          "@id": "_:pv_feature_store_bb_pct"
+        },
+        {
+          "@id": "_:pv_feature_store_hist_vol_21d"
+        },
+        {
+          "@id": "_:pv_feature_store_hist_vol_63d"
+        },
+        {
+          "@id": "_:pv_feature_store_vol_regime"
+        },
+        {
+          "@id": "_:pv_feature_store_volume_ratio_5d"
+        },
+        {
+          "@id": "_:pv_feature_store_obv"
+        },
+        {
+          "@id": "_:pv_feature_store_obv_slope"
+        },
+        {
+          "@id": "_:pv_feature_store_vwap_dist_pct"
+        },
+        {
+          "@id": "_:pv_feature_store_trend_1d"
+        },
+        {
+          "@id": "_:pv_feature_store_trend_1w"
+        },
+        {
+          "@id": "_:pv_feature_store_trend_1m"
+        },
+        {
+          "@id": "_:pv_feature_store_mtf_alignment_score"
+        },
+        {
+          "@id": "_:pv_feature_store_pcr_oi"
+        },
+        {
+          "@id": "_:pv_feature_store_pcr_vol"
+        },
+        {
+          "@id": "_:pv_feature_store_iv_rank"
+        },
+        {
+          "@id": "_:pv_feature_store_iv_skew"
+        },
+        {
+          "@id": "_:pv_feature_store_max_pain"
+        },
+        {
+          "@id": "_:pv_feature_store_fii_3d_net"
+        },
+        {
+          "@id": "_:pv_feature_store_fii_10d_net"
+        },
+        {
+          "@id": "_:pv_feature_store_dii_3d_net"
+        },
+        {
+          "@id": "_:pv_feature_store_delivery_pct"
+        },
+        {
+          "@id": "_:pv_feature_store_trailing_pe"
+        },
+        {
+          "@id": "_:pv_feature_store_pb"
+        },
+        {
+          "@id": "_:pv_feature_store_roe"
+        },
+        {
+          "@id": "_:pv_feature_store_debt_to_equity"
+        },
+        {
+          "@id": "_:pv_feature_store_op_margins"
+        },
+        {
+          "@id": "_:pv_feature_store_rev_growth"
+        },
+        {
+          "@id": "_:pv_feature_store_eps_growth"
+        },
+        {
+          "@id": "_:pv_feature_store_piotroski_f"
+        },
+        {
+          "@id": "_:pv_feature_store_earnings_yield"
+        },
+        {
+          "@id": "_:pv_feature_store_nifty_vix"
+        },
+        {
+          "@id": "_:pv_feature_store_nifty_pe"
+        },
+        {
+          "@id": "_:pv_feature_store_advance_decline_ratio"
+        },
+        {
+          "@id": "_:pv_feature_store_nifty_ret_5d"
+        },
+        {
+          "@id": "_:pv_feature_store_nifty_ret_21d"
+        },
+        {
+          "@id": "_:pv_feature_store_us_10y_yield"
+        },
+        {
+          "@id": "_:pv_feature_store_dxy"
+        },
+        {
+          "@id": "_:pv_feature_store_crude_ret_5d"
+        },
+        {
+          "@id": "_:pv_feature_store_gold_ret_5d"
+        },
+        {
+          "@id": "_:pv_feature_store_sp500_ret_5d"
+        },
+        {
+          "@id": "_:pv_feature_store_news_sentiment_score"
+        },
+        {
+          "@id": "_:pv_feature_store_news_impact_count"
+        },
+        {
+          "@id": "_:pv_feature_store_target_ret_1d"
+        },
+        {
+          "@id": "_:pv_feature_store_target_ret_5d"
+        },
+        {
+          "@id": "_:pv_feature_store_target_ret_15d"
+        },
+        {
+          "@id": "_:pv_feature_store_target_dir_1d"
+        },
+        {
+          "@id": "_:pv_feature_store_target_dir_5d"
+        },
+        {
+          "@id": "_:pv_feature_store_target_dir_15d"
+        },
+        {
+          "@id": "_:pv_feature_store_computed_at"
+        },
+        {
+          "@id": "_:pv_feature_store_insider_buy_pct_90d"
+        },
+        {
+          "@id": "_:pv_feature_store_block_deal_net_qty"
+        },
+        {
+          "@id": "_:pv_feature_store_block_deal_value_cr"
+        },
+        {
+          "@id": "_:pv_feature_store_block_deal_net_qty_5d"
+        },
+        {
+          "@id": "_:pv_feature_store_block_deal_value_cr_5d"
+        },
+        {
+          "@id": "_:pv_feature_store_call_wall_dist_pct"
+        },
+        {
+          "@id": "_:pv_feature_store_put_wall_dist_pct"
+        },
+        {
+          "@id": "_:pv_feature_store_near_expiry_gamma"
+        },
+        {
+          "@id": "_:pv_feature_store_sector_ret_5d"
+        },
+        {
+          "@id": "_:pv_feature_store_sector_ret_21d"
+        },
+        {
+          "@id": "_:pv_feature_store_price_to_book"
+        },
+        {
+          "@id": "_:pv_feature_store_analyst_buy_pct"
+        },
+        {
+          "@id": "_:pv_feature_store_analyst_target_mean"
+        },
+        {
+          "@id": "_:pv_feature_store_analyst_target_upside_pct"
+        },
+        {
+          "@id": "_:pv_feature_store_analyst_n"
+        },
+        {
+          "@id": "_:pv_feature_store_broker_recos_90d"
+        },
+        {
+          "@id": "_:pv_feature_store_days_to_next_earnings"
+        },
+        {
+          "@id": "_:pv_feature_store_days_since_last_earnings"
+        },
+        {
+          "@id": "_:pv_feature_store_last_eps_surprise_pct"
+        },
+        {
+          "@id": "_:pv_feature_store_last_beat_score"
+        },
+        {
+          "@id": "_:pv_feature_store_earnings_in_5d"
+        },
+        {
+          "@id": "_:pv_feature_store_delivery_z_20d"
+        },
+        {
+          "@id": "_:pv_feature_store_delivery_pct_chg_5d"
+        },
+        {
+          "@id": "_:pv_feature_store_delivery_qty_5d"
+        },
+        {
+          "@id": "_:pv_feature_store_nifty_pcr"
         }
       ]
     },
@@ -5035,6 +5332,862 @@
       },
       "schema:name": "volume_ratio_20d",
       "schema:description": "Volume ratio",
+      "schema:unitText": "ratio"
+    },
+    {
+      "@id": "_:pv_feature_store_ret_1d",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "ret_1d",
+      "schema:description": "Return 1 session",
+      "schema:unitText": "ratio"
+    },
+    {
+      "@id": "_:pv_feature_store_ret_5d",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "ret_5d",
+      "schema:description": "Return 5 sessions",
+      "schema:unitText": "ratio"
+    },
+    {
+      "@id": "_:pv_feature_store_ret_15d",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "ret_15d",
+      "schema:description": "Return 15 sessions",
+      "schema:unitText": "ratio"
+    },
+    {
+      "@id": "_:pv_feature_store_ret_21d",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "ret_21d",
+      "schema:description": "Return 21 sessions",
+      "schema:unitText": "ratio"
+    },
+    {
+      "@id": "_:pv_feature_store_ret_63d",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "ret_63d",
+      "schema:description": "Return 63 sessions",
+      "schema:unitText": "ratio"
+    },
+    {
+      "@id": "_:pv_feature_store_ret_126d",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "ret_126d",
+      "schema:description": "Return 126 sessions",
+      "schema:unitText": "ratio"
+    },
+    {
+      "@id": "_:pv_feature_store_ret_252d",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "ret_252d",
+      "schema:description": "Return 252 sessions",
+      "schema:unitText": "ratio"
+    },
+    {
+      "@id": "_:pv_feature_store_ret_12m_ex1m",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "ret_12m_ex1m",
+      "schema:description": "12-1 momentum",
+      "schema:unitText": "ratio"
+    },
+    {
+      "@id": "_:pv_feature_store_sma20",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "sma20",
+      "schema:description": "SMA 20",
+      "schema:unitText": "per_share_INR"
+    },
+    {
+      "@id": "_:pv_feature_store_ema8",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "ema8",
+      "schema:description": "EMA 8",
+      "schema:unitText": "per_share_INR"
+    },
+    {
+      "@id": "_:pv_feature_store_ema21",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "ema21",
+      "schema:description": "EMA 21",
+      "schema:unitText": "per_share_INR"
+    },
+    {
+      "@id": "_:pv_feature_store_dist_sma20_pct",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "dist_sma20_pct",
+      "schema:description": "Distance from SMA20",
+      "schema:unitText": "ratio"
+    },
+    {
+      "@id": "_:pv_feature_store_dist_sma200_pct",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "dist_sma200_pct",
+      "schema:description": "Distance from SMA200",
+      "schema:unitText": "ratio"
+    },
+    {
+      "@id": "_:pv_feature_store_rsi_28",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "rsi_28",
+      "schema:description": "RSI (28)"
+    },
+    {
+      "@id": "_:pv_feature_store_macd_signal",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "macd_signal",
+      "schema:description": "MACD signal",
+      "schema:unitText": "per_share_INR"
+    },
+    {
+      "@id": "_:pv_feature_store_macd_hist",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "macd_hist",
+      "schema:description": "MACD histogram",
+      "schema:unitText": "per_share_INR"
+    },
+    {
+      "@id": "_:pv_feature_store_di_plus",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "di_plus",
+      "schema:description": "+DI"
+    },
+    {
+      "@id": "_:pv_feature_store_di_minus",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "di_minus",
+      "schema:description": "-DI"
+    },
+    {
+      "@id": "_:pv_feature_store_stoch_k",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "stoch_k",
+      "schema:description": "Stochastic %K"
+    },
+    {
+      "@id": "_:pv_feature_store_stoch_d",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "stoch_d",
+      "schema:description": "Stochastic %D"
+    },
+    {
+      "@id": "_:pv_feature_store_cci",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "cci",
+      "schema:description": "CCI"
+    },
+    {
+      "@id": "_:pv_feature_store_williams_r",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "williams_r",
+      "schema:description": "Williams %R"
+    },
+    {
+      "@id": "_:pv_feature_store_atr_pct",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "atr_pct",
+      "schema:description": "ATR as fraction of price",
+      "schema:unitText": "ratio"
+    },
+    {
+      "@id": "_:pv_feature_store_bb_upper",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "bb_upper",
+      "schema:description": "Bollinger upper",
+      "schema:unitText": "per_share_INR"
+    },
+    {
+      "@id": "_:pv_feature_store_bb_lower",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "bb_lower",
+      "schema:description": "Bollinger lower",
+      "schema:unitText": "per_share_INR"
+    },
+    {
+      "@id": "_:pv_feature_store_bb_pct",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "bb_pct",
+      "schema:description": "Bollinger %B",
+      "schema:unitText": "ratio"
+    },
+    {
+      "@id": "_:pv_feature_store_hist_vol_21d",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "hist_vol_21d",
+      "schema:description": "Historical volatility 21",
+      "schema:unitText": "ratio"
+    },
+    {
+      "@id": "_:pv_feature_store_hist_vol_63d",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "hist_vol_63d",
+      "schema:description": "Historical volatility 63",
+      "schema:unitText": "ratio"
+    },
+    {
+      "@id": "_:pv_feature_store_vol_regime",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "vol_regime",
+      "schema:description": "Volatility regime"
+    },
+    {
+      "@id": "_:pv_feature_store_volume_ratio_5d",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "volume_ratio_5d",
+      "schema:description": "Volume ratio 5",
+      "schema:unitText": "ratio"
+    },
+    {
+      "@id": "_:pv_feature_store_obv",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "obv",
+      "schema:description": "On-balance volume"
+    },
+    {
+      "@id": "_:pv_feature_store_obv_slope",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "obv_slope",
+      "schema:description": "OBV slope"
+    },
+    {
+      "@id": "_:pv_feature_store_vwap_dist_pct",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "vwap_dist_pct",
+      "schema:description": "Distance from 20-session VWAP",
+      "schema:unitText": "ratio"
+    },
+    {
+      "@id": "_:pv_feature_store_trend_1d",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "trend_1d",
+      "schema:description": "Trend (5 sessions)"
+    },
+    {
+      "@id": "_:pv_feature_store_trend_1w",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "trend_1w",
+      "schema:description": "Trend (25 sessions)"
+    },
+    {
+      "@id": "_:pv_feature_store_trend_1m",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "trend_1m",
+      "schema:description": "Trend (63 sessions)"
+    },
+    {
+      "@id": "_:pv_feature_store_mtf_alignment_score",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "mtf_alignment_score",
+      "schema:description": "Multi-timeframe alignment"
+    },
+    {
+      "@id": "_:pv_feature_store_pcr_oi",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "pcr_oi",
+      "schema:description": "PCR (open interest)",
+      "schema:unitText": "ratio"
+    },
+    {
+      "@id": "_:pv_feature_store_pcr_vol",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "pcr_vol",
+      "schema:description": "PCR (volume)",
+      "schema:unitText": "ratio"
+    },
+    {
+      "@id": "_:pv_feature_store_iv_rank",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "iv_rank",
+      "schema:description": "IV rank",
+      "schema:unitText": "percent"
+    },
+    {
+      "@id": "_:pv_feature_store_iv_skew",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "iv_skew",
+      "schema:description": "IV skew",
+      "schema:unitText": "ratio"
+    },
+    {
+      "@id": "_:pv_feature_store_max_pain",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "max_pain",
+      "schema:description": "Max pain",
+      "schema:unitText": "index_points"
+    },
+    {
+      "@id": "_:pv_feature_store_fii_3d_net",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "fii_3d_net",
+      "schema:description": "FII net 3-day flow",
+      "schema:unitText": "ratio"
+    },
+    {
+      "@id": "_:pv_feature_store_fii_10d_net",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "fii_10d_net",
+      "schema:description": "FII net 10-day flow"
+    },
+    {
+      "@id": "_:pv_feature_store_dii_3d_net",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "dii_3d_net",
+      "schema:description": "DII net 3-day flow",
+      "schema:unitText": "ratio"
+    },
+    {
+      "@id": "_:pv_feature_store_delivery_pct",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "delivery_pct",
+      "schema:description": "Delivery percentage",
+      "schema:unitText": "percent"
+    },
+    {
+      "@id": "_:pv_feature_store_trailing_pe",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "trailing_pe",
+      "schema:description": "Trailing P/E"
+    },
+    {
+      "@id": "_:pv_feature_store_pb",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "pb",
+      "schema:description": "P/B (legacy column)"
+    },
+    {
+      "@id": "_:pv_feature_store_roe",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "roe",
+      "schema:description": "ROE"
+    },
+    {
+      "@id": "_:pv_feature_store_debt_to_equity",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "debt_to_equity",
+      "schema:description": "Debt to equity",
+      "schema:unitText": "percent"
+    },
+    {
+      "@id": "_:pv_feature_store_op_margins",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "op_margins",
+      "schema:description": "Operating margin"
+    },
+    {
+      "@id": "_:pv_feature_store_rev_growth",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "rev_growth",
+      "schema:description": "Revenue growth"
+    },
+    {
+      "@id": "_:pv_feature_store_eps_growth",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "eps_growth",
+      "schema:description": "EPS growth"
+    },
+    {
+      "@id": "_:pv_feature_store_piotroski_f",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "piotroski_f",
+      "schema:description": "Piotroski F (feature)"
+    },
+    {
+      "@id": "_:pv_feature_store_earnings_yield",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "earnings_yield",
+      "schema:description": "Earnings yield"
+    },
+    {
+      "@id": "_:pv_feature_store_nifty_vix",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "nifty_vix",
+      "schema:description": "India VIX"
+    },
+    {
+      "@id": "_:pv_feature_store_nifty_pe",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "nifty_pe",
+      "schema:description": "Nifty P/E"
+    },
+    {
+      "@id": "_:pv_feature_store_advance_decline_ratio",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "advance_decline_ratio",
+      "schema:description": "Advance/decline ratio",
+      "schema:unitText": "ratio"
+    },
+    {
+      "@id": "_:pv_feature_store_nifty_ret_5d",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "nifty_ret_5d",
+      "schema:description": "Nifty return 5",
+      "schema:unitText": "ratio"
+    },
+    {
+      "@id": "_:pv_feature_store_nifty_ret_21d",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "nifty_ret_21d",
+      "schema:description": "Nifty return 21",
+      "schema:unitText": "ratio"
+    },
+    {
+      "@id": "_:pv_feature_store_us_10y_yield",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "us_10y_yield",
+      "schema:description": "US 10-year yield"
+    },
+    {
+      "@id": "_:pv_feature_store_dxy",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "dxy",
+      "schema:description": "Dollar index"
+    },
+    {
+      "@id": "_:pv_feature_store_crude_ret_5d",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "crude_ret_5d",
+      "schema:description": "Crude return 5",
+      "schema:unitText": "ratio"
+    },
+    {
+      "@id": "_:pv_feature_store_gold_ret_5d",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "gold_ret_5d",
+      "schema:description": "Gold return 5",
+      "schema:unitText": "ratio"
+    },
+    {
+      "@id": "_:pv_feature_store_sp500_ret_5d",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "sp500_ret_5d",
+      "schema:description": "S&P 500 return 5",
+      "schema:unitText": "ratio"
+    },
+    {
+      "@id": "_:pv_feature_store_news_sentiment_score",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "news_sentiment_score",
+      "schema:description": "News sentiment (3 observations)"
+    },
+    {
+      "@id": "_:pv_feature_store_news_impact_count",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "news_impact_count",
+      "schema:description": "News impact count",
+      "schema:unitText": "count"
+    },
+    {
+      "@id": "_:pv_feature_store_target_ret_1d",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "target_ret_1d",
+      "schema:description": "Target return 1d",
+      "schema:unitText": "ratio"
+    },
+    {
+      "@id": "_:pv_feature_store_target_ret_5d",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "target_ret_5d",
+      "schema:description": "Target return 5d",
+      "schema:unitText": "ratio"
+    },
+    {
+      "@id": "_:pv_feature_store_target_ret_15d",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "target_ret_15d",
+      "schema:description": "Target return 15d",
+      "schema:unitText": "ratio"
+    },
+    {
+      "@id": "_:pv_feature_store_target_dir_1d",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "target_dir_1d",
+      "schema:description": "Target direction 1d"
+    },
+    {
+      "@id": "_:pv_feature_store_target_dir_5d",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "target_dir_5d",
+      "schema:description": "Target direction 5d"
+    },
+    {
+      "@id": "_:pv_feature_store_target_dir_15d",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "target_dir_15d",
+      "schema:description": "Target direction 15d"
+    },
+    {
+      "@id": "_:pv_feature_store_computed_at",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "computed_at",
+      "schema:description": "Computed at"
+    },
+    {
+      "@id": "_:pv_feature_store_insider_buy_pct_90d",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "insider_buy_pct_90d",
+      "schema:description": "Insider buy share 90d",
+      "schema:unitText": "ratio"
+    },
+    {
+      "@id": "_:pv_feature_store_block_deal_net_qty",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "block_deal_net_qty",
+      "schema:description": "Block deal net qty",
+      "schema:unitText": "shares"
+    },
+    {
+      "@id": "_:pv_feature_store_block_deal_value_cr",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "block_deal_value_cr",
+      "schema:description": "Block deal value",
+      "schema:unitText": "crore_INR"
+    },
+    {
+      "@id": "_:pv_feature_store_block_deal_net_qty_5d",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "block_deal_net_qty_5d",
+      "schema:description": "Block deal net qty 5d",
+      "schema:unitText": "shares"
+    },
+    {
+      "@id": "_:pv_feature_store_block_deal_value_cr_5d",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "block_deal_value_cr_5d",
+      "schema:description": "Block deal value 5d",
+      "schema:unitText": "crore_INR"
+    },
+    {
+      "@id": "_:pv_feature_store_call_wall_dist_pct",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "call_wall_dist_pct",
+      "schema:description": "Distance to call wall",
+      "schema:unitText": "percent"
+    },
+    {
+      "@id": "_:pv_feature_store_put_wall_dist_pct",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "put_wall_dist_pct",
+      "schema:description": "Distance to put wall",
+      "schema:unitText": "percent"
+    },
+    {
+      "@id": "_:pv_feature_store_near_expiry_gamma",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "near_expiry_gamma",
+      "schema:description": "Near-expiry flag"
+    },
+    {
+      "@id": "_:pv_feature_store_sector_ret_5d",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "sector_ret_5d",
+      "schema:description": "Sector return 5",
+      "schema:unitText": "percent"
+    },
+    {
+      "@id": "_:pv_feature_store_sector_ret_21d",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "sector_ret_21d",
+      "schema:description": "Sector return 21",
+      "schema:unitText": "percent"
+    },
+    {
+      "@id": "_:pv_feature_store_price_to_book",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "price_to_book",
+      "schema:description": "Price to book",
+      "schema:unitText": "percent"
+    },
+    {
+      "@id": "_:pv_feature_store_analyst_buy_pct",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "analyst_buy_pct",
+      "schema:description": "Analyst buy share",
+      "schema:unitText": "percent"
+    },
+    {
+      "@id": "_:pv_feature_store_analyst_target_mean",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "analyst_target_mean",
+      "schema:description": "Analyst target mean",
+      "schema:unitText": "per_share_INR"
+    },
+    {
+      "@id": "_:pv_feature_store_analyst_target_upside_pct",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "analyst_target_upside_pct",
+      "schema:description": "Analyst target upside",
+      "schema:unitText": "percent"
+    },
+    {
+      "@id": "_:pv_feature_store_analyst_n",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "analyst_n",
+      "schema:description": "Analyst count",
+      "schema:unitText": "count"
+    },
+    {
+      "@id": "_:pv_feature_store_broker_recos_90d",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "broker_recos_90d",
+      "schema:description": "Broker recommendations 90d",
+      "schema:unitText": "count"
+    },
+    {
+      "@id": "_:pv_feature_store_days_to_next_earnings",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "days_to_next_earnings",
+      "schema:description": "Days to earnings",
+      "schema:unitText": "count"
+    },
+    {
+      "@id": "_:pv_feature_store_days_since_last_earnings",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "days_since_last_earnings",
+      "schema:description": "Days since earnings",
+      "schema:unitText": "count"
+    },
+    {
+      "@id": "_:pv_feature_store_last_eps_surprise_pct",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "last_eps_surprise_pct",
+      "schema:description": "Last EPS surprise",
+      "schema:unitText": "percent"
+    },
+    {
+      "@id": "_:pv_feature_store_last_beat_score",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "last_beat_score",
+      "schema:description": "Last earnings beat score"
+    },
+    {
+      "@id": "_:pv_feature_store_earnings_in_5d",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "earnings_in_5d",
+      "schema:description": "Earnings within 5 days"
+    },
+    {
+      "@id": "_:pv_feature_store_delivery_z_20d",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "delivery_z_20d",
+      "schema:description": "Delivery z-score 20",
+      "schema:unitText": "ratio"
+    },
+    {
+      "@id": "_:pv_feature_store_delivery_pct_chg_5d",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "delivery_pct_chg_5d",
+      "schema:description": "Delivery % change 5",
+      "schema:unitText": "percentage_points"
+    },
+    {
+      "@id": "_:pv_feature_store_delivery_qty_5d",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "delivery_qty_5d",
+      "schema:description": "Delivery qty 5d",
+      "schema:unitText": "shares"
+    },
+    {
+      "@id": "_:pv_feature_store_nifty_pcr",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "nifty_pcr",
+      "schema:description": "Nifty PCR",
       "schema:unitText": "ratio"
     },
     {

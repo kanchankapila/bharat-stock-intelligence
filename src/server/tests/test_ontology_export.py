@@ -295,7 +295,7 @@ class TestManifest:
         """A stale coverage.json must not be mistaken for a current verdict."""
         out = tempfile.mkdtemp()
         manifest = export.export_all(onto, out, coverage=None)
-        assert manifest["coverage"]["status"] == "unavailable"
+        assert manifest["coverage"]["status"] == "not-requested"
         assert not os.path.exists(os.path.join(out, "coverage.json"))
 
 

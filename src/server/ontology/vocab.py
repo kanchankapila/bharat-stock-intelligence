@@ -1,14 +1,14 @@
 """
 Controlled vocabularies (SKOS) and ontology namespaces.
 
-Every term set below was **read out of the live database**, not invented: the `source`
-field names the exact `table.column` the values came from, so any term can be re-verified
-with one query. Term sets whose underlying column is written by an open-ended producer
+Term sets name their physical `table.column` in `source`. Most were read out of the live
+database; producer-derived sets identify that provenance in their description instead of
+claiming observed population coverage. Term sets written by an open-ended producer
 (screener names, model versions, trigger classes) are flagged `open=True` — the enumerated
 terms are the ones observed at capture time, not a closed enumeration, and a reader must
 not treat absence from the list as impossibility.
 
-Verified 2026-09-21 against `bharat_intel` @ 127.0.0.1:5433.
+Original database snapshot: 2026-09-21 against `bharat_intel` @ 127.0.0.1:5433.
 """
 from dataclasses import dataclass
 from typing import Optional, Tuple
@@ -16,7 +16,7 @@ from typing import Optional, Tuple
 # ── Namespaces ────────────────────────────────────────────────────────────────
 
 BASE_URI = "https://bharat-stock-intelligence.dev/ontology/"
-ONTOLOGY_VERSION = "1.1.0"
+ONTOLOGY_VERSION = "1.2.0"
 
 NAMESPACES = {
     "bsi": BASE_URI + "market#",       # entity classes (T-Box)
@@ -192,7 +192,7 @@ def _t(notation: str, label: str, definition: str = "",
 
 
 def vocabularies() -> Tuple[Vocabulary, ...]:
-    """Every controlled vocabulary, each pointing at the column it was read from."""
+    """Every controlled vocabulary, each pointing at its physical source column."""
     out = []
     out += [
         Vocabulary(
@@ -219,6 +219,19 @@ def vocabularies() -> Tuple[Vocabulary, ...]:
                 _t("SIDEWAYS", "Sideways", "Range-bound; mean-reversion favoured."),
                 _t("HIGH_VOL", "High volatility", "Realised volatility elevated."),
                 _t("CRASH", "Crash", "Acute drawdown; filters should suppress entries."),
+            ),
+        ),
+        Vocabulary(
+            "feature_volatility_regime",
+            "Per-symbol historical-volatility bucket, distinct from the market HMM regime. "
+            "Derived from feature_engineering.py's expanding quantile comparisons "
+            "(source reviewed 2026-12-08), not a live population census.",
+            "feature_store.vol_regime",
+            (
+                _t("LOW", "Low", "At or below the expanding 33rd percentile of 21-session historical volatility."),
+                _t("MED", "Medium", "Above the 33rd and at or below the 67th percentile; also the warm-up default."),
+                _t("HIGH", "High", "Above the 67th and at or below the 90th percentile."),
+                _t("SPIKE", "Spike", "Above the expanding 90th percentile."),
             ),
         ),
         Vocabulary(

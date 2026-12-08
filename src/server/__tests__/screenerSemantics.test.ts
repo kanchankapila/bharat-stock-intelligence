@@ -1,7 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import { execFileSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { analyzeScreener, screenerTitle } from '../screenerSemantics';
+import { PYTHON } from '../pythonRunner';
 
 vi.mock('../dbAsync', () => ({ dbAll: vi.fn(), dbTransaction: vi.fn() }));
 
@@ -53,7 +55,8 @@ describe('shared screener semantics', () => {
   });
 
   it('matches the Python implementation on all shared examples', () => {
-    const python = process.platform === 'win32' ? 'backend-python/venv/Scripts/python.exe' : 'python';
+    // The repo venv where it exists (a Mac has no bare `python`); CI's Node job has no venv, only `python`.
+    const python = existsSync(PYTHON) ? PYTHON : 'python';
     const code = "import json,sys;sys.path.insert(0,'src/server');from screener_semantics import analyze_screener;print(json.dumps([analyze_screener(n) for n in json.load(sys.stdin)]))";
     const actual = JSON.parse(execFileSync(python, ['-c', code], {
       cwd: path.resolve('.'), input: JSON.stringify(cases.map(([name]) => name)), encoding: 'utf8',

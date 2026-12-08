@@ -58,21 +58,28 @@ def cmd_export(onto: Ontology, args: argparse.Namespace) -> int:
     # probe, so the manifest shipped without the very report the flag asks for.
     if getattr(args, "coverage", False) or getattr(args, "fresh", False):
         try:
-            coverage_report = introspect.coverage(onto, fresh=getattr(args, "fresh", False))
-        except Exception as exc:                  # noqa: BLE001 - export still proceeds
-            _print(f"coverage unavailable ({type(exc).__name__}: {exc}); exporting without it")
+            coverage_report = introspect.coverage(
+                onto, fresh=getattr(args, "fresh", False),
+                timeout_ms=getattr(args, "timeout_ms", 5000),
+            )
+        except Exception as exc:                  # noqa: BLE001 - reported as failure
+            _print(f"coverage failed: {type(exc).__name__}: {exc}")
+            return 1
     manifest = export.export_all(onto, args.out, coverage=coverage_report)
     _print(f"wrote {len(manifest['files'])} artifacts to {args.out}")
     for row in manifest["files"]:
         _print(f"  {row['file']:<22} {row['bytes']:>9,} bytes  {row['sha256'][:12]}")
-    return 0
+    return 0 if coverage_report is None or coverage_report["ok"] else 1
 
 
 def cmd_build(onto: Ontology, args: argparse.Namespace) -> int:
     rc = cmd_verify(onto, args)
     if rc != 0:
         return rc
-    rc = 0 if getattr(args, "no_export", False) else cmd_export(onto, args)
+    if getattr(args, "no_export", False):
+        rc = cmd_coverage(onto, args) if args.coverage or args.fresh else 0
+    else:
+        rc = cmd_export(onto, args)
     if rc != 0 or args.no_store:
         return rc
     rc = cmd_store(onto, args)
@@ -88,13 +95,13 @@ def cmd_contracts(onto: Ontology, args: argparse.Namespace) -> int:
         f"contracts {result['status']}: {result['datasets']} data cards, "
         f"{result['features']} semantic properties"
     )
-    return 0 if result["status"] in {"ok", "unavailable"} else 1
+    return 0 if result["status"] == "ok" else 1
 
 
 def cmd_identity(onto: Ontology, args: argparse.Namespace) -> int:
     result = sync_identity()
     _print(json.dumps(result, indent=2, default=str, sort_keys=True))
-    return 0 if result.get("status") in {"ok", "unavailable"} else 1
+    return 0 if result.get("status") == "ok" else 1
 
 
 def cmd_store(onto: Ontology, args: argparse.Namespace) -> int:
@@ -134,11 +141,13 @@ def cmd_reset(onto: Optional[Ontology], args: argparse.Namespace) -> int:
 
 
 def cmd_coverage(onto: Ontology, args: argparse.Namespace) -> int:
-    report = introspect.coverage(onto, fresh=args.fresh)
-    if args.out:
+    report = introspect.coverage(
+        onto, fresh=args.fresh, timeout_ms=getattr(args, "timeout_ms", 5000)
+    )
+    if args.command == "coverage" and args.out:
         introspect.write_coverage(args.out, report)
         _print(f"wrote {args.out}")
-    if args.json:
+    if getattr(args, "json", False):
         _print(json.dumps(report, indent=2, ensure_ascii=False))
     else:
         c = report["counts"]
@@ -228,6 +237,13 @@ def cmd_stats(onto: Ontology, args: argparse.Namespace) -> int:
 
 
 
+def _positive_timeout(value: str) -> int:
+    timeout = int(value)
+    if timeout <= 0:
+        raise argparse.ArgumentTypeError("timeout must be positive")
+    return timeout
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="ontology",
@@ -253,7 +269,8 @@ def build_parser() -> argparse.ArgumentParser:
     b.add_argument("--no-export", action="store_true",
                    help="skip writing artifacts to disk (the scheduled refresh only needs the DB)")
     b.add_argument("--fresh", action="store_true", help="probe freshness during coverage")
-    b.set_defaults(coverage=True)
+    b.add_argument("--coverage", action="store_true",
+                   help="include target-specific live coverage (off by default)")
 
     st = sub.add_parser("store", help="create/refresh the kg_* tables and views")
     st.add_argument("--dry-run", action="store_true",
@@ -264,6 +281,9 @@ def build_parser() -> argparse.ArgumentParser:
     c.add_argument("--fresh", action="store_true", help="run SELECT max(freshness_column)")
     c.add_argument("--json", action="store_true")
     c.add_argument("--out", help="also write coverage.json here")
+    for parser in (e, b, c):
+        parser.add_argument("--timeout-ms", type=_positive_timeout, default=5000,
+                            help="server-side timeout per freshness probe (default: 5000)")
 
     a = sub.add_parser("ask", help="lexical search over every concept")
     a.add_argument("query")

@@ -25,40 +25,100 @@ The layer does **not** treat `unified_score`, a vector similarity, vendor sentim
 `trade_reasoning` as a calibrated probability or independent proof. PostgreSQL remains the system
 of record; the graph is a typed projection.
 
-## Deployment order
+## Portable builds and target-specific verification
 
-1. Apply the additive migration with the repository's normal migration runner:
+Authored definitions are versioned source, not a discovery dump from whichever database is
+nearby. Static generation is designed to be independent of host paths and database contents;
+the Windows runtime still needs its own verification, tracked in AF-20261208-10.
+Do not regenerate contracts from sampled rows or replace production coverage with a Mac
+snapshot. A larger database does not require loading its OHLCV, feature history or news
+into memory to build the ontology.
+
+Run these commands from the **repository root**, using its installed Python environment.
+Database commands use the configured target; do not assume the same port on every host
+(the current Mac installation uses 5432, the Windows installation uses 5433). Never put
+credentials in reports or commit them.
+
+### Windows PowerShell
+
+```powershell
+$py = Join-Path (Get-Location) 'backend-python/venv/Scripts/python.exe'
+$env:PYTHONPATH = Join-Path (Get-Location) 'src/server'
+$out = Join-Path $env:TEMP 'bsi-ontology'
+& $py -m ontology verify
+if ($LASTEXITCODE -ne 0) { throw 'Ontology verification failed' }
+& $py -m ontology build --no-store --out "$out"
+if ($LASTEXITCODE -ne 0) { throw 'Static ontology build failed' }
+```
+
+### macOS/Linux
+
+```bash
+export PYTHONPATH="$PWD/src/server"
+backend-python/venv/bin/python -m ontology verify &&
+backend-python/venv/bin/python -m ontology build --no-store --out "${TMPDIR:-/tmp}/bsi-ontology"
+```
+
+`build --no-store` is offline unless `--coverage` or `--fresh` is explicitly supplied.
+Artifacts use UTF-8/LF, and paths with spaces are supported. A static manifest says
+`not-requested` for coverage; that is not a database-health verdict. Exporting into a directory
+removes an older `coverage.json` when no new report was requested, so use a separate directory
+for target observations you want to retain.
+
+### Deployment order
+
+1. Apply the additive migration, if needed, with the normal migration runner against the
+   intended configured target:
 
    ```powershell
-   $env:POSTGRES_URL = '<production-or-target-postgres-url>'
    npm run migrate:up
+   if ($LASTEXITCODE -ne 0) { throw 'Migration failed' }
    ```
 
-2. Validate the authored ontology before materializing it:
+2. Inspect target schema coverage before materializing:
 
    ```powershell
-   Set-Location d:\Github\bharat-stock-intelligence\src\server
-   $env:PYTHONDONTWRITEBYTECODE = '1'
-   ..\..\backend-python\venv\Scripts\python.exe -m ontology verify
+   & $py -m ontology coverage --json --out "$out-windows-coverage.json"
+   if ($LASTEXITCODE -ne 0) { throw 'Inspect target schema drift before proceeding' }
    ```
 
-3. Materialize the ontology, executable contracts, and canonical identity graph:
+   Coverage without `--fresh` reads schema metadata, not historical rows. An undocumented
+   table is a visible semantic gap, not necessarily drift; inspect the gap lists rather than
+   treating `ok` as complete consumer coverage. The decision-bearing census is still an
+   authored scope, not a proof that every active SQL reader was discovered.
+
+3. Materialize the ontology, contracts and identity projection:
 
    ```powershell
-   ..\..\backend-python\venv\Scripts\python.exe -m ontology build `
-     --out d:\Github\bharat-stock-intelligence\docs\ontology `
-     --coverage
+   & $py -m ontology build --no-export
+   if ($LASTEXITCODE -ne 0) { throw 'Ontology materialization failed' }
    ```
 
    `build` is ordered: verify → export → `kg_*` store → contracts → identity sync. If the target
    database does not have the semantic migration, contracts and identity report `unavailable`
-   rather than silently pretending to be materialized.
+   and exit nonzero. These are separate transactions, not an all-or-nothing deployment.
+   After correcting a failure, rerun and query the active contract version back. Contract
+   materialization scales with authored cards/properties; identity sync reads the instrument
+   master, not the historical feature panel.
 
-4. For a dry run against the authored definitions without writing PostgreSQL:
+4. Freshness is a separate, optional data probe:
 
    ```powershell
-   ..\..\backend-python\venv\Scripts\python.exe -m ontology store --dry-run
+   & $py -m ontology coverage --fresh --timeout-ms 5000 `
+     --json --out "$out-windows-freshness.json"
+   if ($LASTEXITCODE -ne 0) { throw 'Inspect drift or failed freshness probes' }
    ```
+
+   Each `MAX(freshness_column)` has a server-side timeout. On a large unindexed table it may
+   time out: the report records an error and exits nonzero, rather than claiming success or
+   leaving an uncancelled query behind. Probes run sequentially; this bounds each query, not
+   the entire command. A stale verdict is reported separately from probe failure; inspect
+   the report's `stale` list even when the schema matches. The timeout is restored and a
+   failed probe rolls back only its savepoint, preserving caller-owned transactions.
+
+   For a write-free materialization plan, use `ontology store --dry-run`. Unix database
+   commands are identical after substituting `backend-python/venv/bin/python` for `& $py`.
+   Do not benchmark Windows materialization throughput from the smaller Mac database.
 
 ## Read-only decision surface
 
@@ -122,24 +182,96 @@ that distinction.
   RSI from `backfill_technical_features.py`, AF-20261119-15); do not compare RSI values across
   writers or dates until that row closes.
 
-## Current follow-up work
+## Evidence limits and tracked work
 
-- Run the migration and `ontology build` in the target environment; this session validated both
-  DDL and the full schema snapshot only in isolated PostgreSQL schemas.
-- Backfill the existing identity and decision evidence from historical runs as a separate,
-  measured operation. The current ranker integration covers new runs.
-- Add scheduled producer watermarks for each decision-critical upstream job; the table is ready,
-  but producer-by-producer coverage is not yet complete.
-- Add measured claim extraction/verification for unstructured filings and transcripts before
-  allowing those claims to influence a publishable decision.
-- Consider a read-only graph projection to Neo4j only after measured traversal workloads justify
-  it; PostgreSQL remains authoritative for now.
+The shared backlog is [audit-findings.md](audit-findings.md), not this runbook. Windows target
+verification and the remaining semantic-consumer work are tracked by AF-20261208-10.
+Feature bindings describe stored columns; they do not prove that every trainer enforces them.
+In particular, the active ensemble constructs derived features from several sources, while
+the retired DL loader has a separate feature list. Do not equate either with every
+`feature_store` column or revive the retired loader merely to demonstrate coverage.
+
+Watermark support is not producer-wide completeness. Missing upstream watermarks remain
+unknown; a fresh row or an output count equal to itself is not evidence that the expected
+input universe was processed. Identity remains a projection, not a replacement provider
+resolver. Historical evidence backfill and unstructured claim verification require separate
+point-in-time validation before influencing a decision.
+
+### External knowledge review (2026-12-08)
+
+These are references, not installed dependencies or measured trading strategies:
+
+| Repository | Useful idea | Decision and boundary |
+|---|---|---|
+| [nse-xbrl-parser](https://github.com/eggmasonvalue/nse-xbrl-parser) | Preserve filing concept, period, statement basis, dimensions, unit and precision together, instead of flattening labels into one value. README and public API expose context-preserving facts and taxonomy-backed views. | Useful design reference for filing evidence. Its manifest requires Python >=3.12; GitHub reports no license and the inspected root has no license file. Do not vendor/install it into the Windows runtime without permission, runtime compatibility checks, and filing-fixture validation. Bundled taxonomy rights also need review. |
+| [Indian stock-market knowledge representation](https://github.com/vaishnavi-88/A-Knowledge-Representation-System-for-Indian-Stock-Market) | Formal concept analysis over fundamental-ratio attributes. The repository contains spreadsheets and a C concept-lattice implementation. | Educational clustering reference, not a production market vocabulary or a demonstrated forecasting edge. GitHub reports no license. Do not import its snapshots, thresholds or code as executable authority. |
+| [EconomicKG](https://github.com/rahulsamant37/majorproject-economickg) | Separate entity extraction, relation extraction, retrieval and explanation for macroeconomic documents. | Extracted causal language is a candidate claim, not verified causation. The inspected extractor uses an LLM with regex/keyword fallback, including co-occurrence rules that emit causal relations. GitHub reports no license. No new Neo4j service or scoring dependency is justified by this review. |
+| [Tapetide MCP](https://github.com/Tapetide-hq/nse-bse-indian-stock-market-data-mcp) | Tool-catalog and read-only research interface reference. | Its MIT-licensed local entrypoint is a bridge to a remote authenticated service, not a self-contained NSE/BSE ingestion engine. Code licensing does not establish market-data reuse rights or price-adjustment accuracy. No credentials, private prompts or internal data were sent to it, and it was not installed or connected. |
+
+Web terminology may enrich explanation/retrieval only when it carries a source, retrieval
+date, definition, units, applicable market/horizon and verification status. Strategy descriptions
+remain hypotheses: promotion needs this repository's point-in-time, cost-aware measurement.
+External names do not override canonical NSE identity, the authored contracts or the ranker.
+
+### TheOneTrade organization review (2026-12-08)
+
+The public inventory was checked through every page of GitHub repository search with
+`org:theonetrade fork:true`; the default search omits forks, including important research
+examples. The tables cover every returned repository. All non-fork roots and the fork
+READMEs were screened; selected candidates were inspected beyond their descriptions,
+using manifests, source files, upstream license headers and selected tests.
+This was a source review, not an execution audit, Windows certification or new backtest.
+No external code, skills, MCP servers or dependencies were installed by this review.
+
+| Repository | Useful content and fit | Decision and boundary |
+|---|---|---|
+| [pynecore-strategies](https://github.com/theonetrade/pynecore-strategies) | An offline Pine/Python research corpus with original sources, parameter metadata and separate trade/statistics/bar outputs. Useful for reproducible research adapters, not another live engine. | Already evaluated locally under AF-20261207-09; the recorded pilot nominated nothing. The newer measurement note also identifies daily-bar exit-fill artifacts. Do not restart the same search merely because the corpus is large. Its README says its own runs check execution, not profitability, and did not repeat upstream TradingView equivalence verification. Root MIT does not replace individual Pine licenses: the inspected MACD source has MPL-2.0 terms. |
+| [pynecore-indicators](https://github.com/theonetrade/pynecore-indicators) | Same-time-of-day volume comparison is a useful intraday research concept; indicator values, drawings and strategy trades have distinct output contracts. | Do not copy the bundle under its root MIT license: the inspected [Volume by Time](https://github.com/theonetrade/pynecore-indicators/blob/master/assets/volume-by-time-luxalgo-intraday-volume-profile-with-historical-average.pine) and clustered-profile sources carry CC BY-NC-SA-4.0 terms. The compiled volume-by-time implementation adds the current bar before computing its average; that is not a prior-session-only surprise baseline. A causal NSE baseline would need completed bars, prior-session slots, the exchange calendar, timezone and missing-slot policy. |
+| [pynecore-skills](https://github.com/theonetrade/pynecore-skills) | MIT-licensed documentation, CLI discovery and [file-provider template](https://github.com/theonetrade/pynecore-skills/tree/main/skills/pynecore-plugin/templates/pynecore-fileprovider) illustrate explicit provider contracts and offline replay. | Reference only; do not globally install third-party agent instructions or replace this repository's rules. An isolated research export can use files, but no SQLite production path or crypto calendar should enter BSI. Python compatibility and actual Windows execution remain separate checks. |
+| [garch](https://github.com/theonetrade/garch) | MIT TypeScript volatility-model implementations; [forecast source](https://github.com/theonetrade/garch/blob/master/src/predict.ts) exposes units, convergence/data warnings and reliability, while scale-invariance tests exercise numerical behavior. | A possible risk-band research comparator, not directional alpha or calibrated Buy probability. The inspected high-level interval type is intraday-only and its annualization assumes continuous crypto trading. It is not a drop-in NSE daily forecaster. Any evaluation needs a session-aware definition, held-out coverage/QLIKE comparisons and simple volatility baselines before adoption. |
+| [volume-anomaly](https://github.com/theonetrade/volume-anomaly) | Time-separated baseline/detection windows, robust volume/rate statistics and calibration diagnostics. Manifest declares MIT and no runtime dependencies; no root license file was listed. | Its [input contract](https://github.com/theonetrade/volume-anomaly/blob/master/src/types.ts) needs timestamped trades, quantities and aggressor-side information: OHLCV cannot reconstruct that stream. Its opt-in evaluation uses a BTC trade day and statistical burst labels, not NSE forward returns. Treat `confidence`, `moveScore` and direction as source-specific outputs, not platform probabilities or evidence of institutional buying. |
+| [pump-anomaly](https://github.com/theonetrade/pump-anomaly) | MIT source includes [candle-adapter conformance checks](https://github.com/theonetrade/pump-anomaly/blob/master/src/doctor.ts), explicit [bar-open/range/entry timing](https://github.com/theonetrade/pump-anomaly/blob/master/src/candle.ts), and an [all-fit-attempt ledger](https://github.com/theonetrade/pump-anomaly/blob/master/src/meta-ledger.ts) to expose repeated model selection. These are useful testing/provenance patterns. | Do not import a pump detector or its trade plans. Synthetic tests and its certification policy do not establish NSE edge. Preserve separate feature cutoffs and future-label windows; transfer the contract-testing idea, not its UTC fixed-step assumptions, default fees, thresholds or refit schedule. Author-cluster ideas are only an analogy for correlated screener evidence, not proof of independent sources. |
+| [trading-signals-mcp](https://github.com/theonetrade/trading-signals-mcp) | MIT stdio MCP server registers separate timeframe, book and indicator tools. Useful interface reference. | Its advertised data source is Binance, not an NSE resolver or adjustment source. BSI already has a read-only decision-tool boundary: extend that authority if needed rather than adding an independent signal/MCP stack. Tool names and indicator prose do not validate their market interpretation. |
+| [trading-agents-docker](https://github.com/theonetrade/trading-agents-docker) | A REST/Docker wrapper and explicit vendor-tool substitution around TradingAgents; Windows launcher scripts are listed. | Not a semantic ontology or a replacement for the canonical ranker. The inspected startup selects only social/news analysts despite the README listing a market analyst; exchange tools fetch Binance daily bars and stock-only fundamentals are stubbed. No root license was listed, and upstream/dependency rights need separate checking. Its LLM verdicts must not become facts, probabilities or live trade authority. |
+| [theonetrade](https://github.com/theonetrade/theonetrade) and [theonetrade.github.io](https://github.com/theonetrade/theonetrade.github.io) | The first manifest identifies a Next.js landing site; the second contains published static assets. | The repository description advertises trading infrastructure, but the inspected root README/manifest describe marketing-site code, not that engine. No backend integration is justified by these repositories. |
+| [.github](https://github.com/theonetrade/.github) | Organization profile links an ecosystem hosted under `tripolskypetr/backtest-kit`; the organization also carries a fork assessed below. | Discovery pointer only. The profile's claim that look-ahead is impossible is not an established property of BSI or evidence of point-in-time news correctness. The upstream project and installed package versions were not independently executed or certified. |
+| [balance](https://github.com/theonetrade/balance) | Archived React/MobX/chart frontend; inspected manifest uses the older Create React App stack. | No migration recommended: it adds a second UI architecture without fixing a demonstrated BSI requirement. |
+
+Forks are not independent confirmations of their shared framework or performance claims.
+The following screening distinguishes source-checked ideas from README-only examples;
+unreviewed licensing/dependency rights are not implied by public visibility.
+
+| Fork | Evidence and useful idea | Decision and boundary |
+|---|---|---|
+| [backtest-news-claims](https://github.com/theonetrade/backtest-news-claims) | Strongest semantic fit: [Agent.ts](https://github.com/theonetrade/backtest-news-claims/blob/main/classes/Agent.ts) defines structured price claims with direction, horizon and source quote, then checks quote inclusion; [Dataset.ts](https://github.com/theonetrade/backtest-news-claims/blob/main/classes/Dataset.ts) filters publication time/TTL and keeps article text in a bounded day cache with a file-offset index. | Useful reference for BSI's candidate-claim/evidence boundary and bounded retrieval. The price guard uses digit-substring matching, not exact numeric verification; source availability is assumed from article metadata, not established first observation. Its LLMs place trades, unlike BSI's explanation-only contract. No root license was listed. Do not copy code, article data, prompts or autonomous execution; an extracted quoted claim still needs verification. |
+| [backtest-stock-dividend](https://github.com/theonetrade/backtest-stock-dividend) | MIT; separates price PnL from cash distributions through `commitDividend`. Inspected the reference strategy and [UzSEDividends.ts](https://github.com/theonetrade/backtest-stock-dividend/blob/main/content/2021/classes/UzSEDividends.ts). | The README describes a yearly hold, but current reference code is dividend capture before a future decision. `getUpcoming` supplies the eventual amount using an assumed advance-notice window, without a historical announcement timestamp. Accrual uses the decision date, not established ex-date entitlement/payment. This is not a point-in-time NSE dividend backtest or adjusted-price source. Separate cashflows are a useful accounting idea only; avoid double counting dividends already in a total-return series. |
+| [backtest-kit](https://github.com/theonetrade/backtest-kit) | MIT runtime; inspected [exchange.ts](https://github.com/theonetrade/backtest-kit/blob/master/src/function/exchange.ts), whose readers require execution/method context and delegate to the exchange service. | Time-context propagation and common replay/live interfaces are design references, not reasons to replace BSI's harness. The same API surface also exposes future-candle access; context presence alone does not prove consumer isolation, filing/news availability, adjusted prices or valid fills. No end-to-end equivalence or Windows/database-scale benchmark was run. |
+| [backtest-kit-redis-postgres-pgpool-docker](https://github.com/theonetrade/backtest-kit-redis-postgres-pgpool-docker) | MIT; source-checked `SignalDbService`/`CandleDbService` use atomic conflict updates with `RETURNING`, and cache the returned row's ID instead of performing a second lookup to obtain it. | Closest infrastructure fit to PostgreSQL/Redis BSI, but the upsert pattern already exists in the contract writer. Do not add TypeORM, Pgpool or another cluster merely to reuse it. Cached IDs still lead to database reads, so replica read-after-write guarantees require separate validation. Its immutable-candle conflict policy must not prevent vendor corrections or corporate-action rebasing in BSI. |
+| [uzse-backtest-app](https://github.com/theonetrade/uzse-backtest-app) | Source-checked trade-to-OHLCV aggregation and composite candle identity. | Reject its gap-fill policy: [build-candles.ts](https://github.com/theonetrade/uzse-backtest-app/blob/master/scripts/build-candles.ts) manufactures zero-volume carry-forward bars throughout every UTC day, including non-trading days. This would recreate BSI's ghost-bar problem, not solve it. NSE resampling needs the actual session calendar and explicit missing/synthetic-bar status. |
+| [backtest-index-fund](https://github.com/theonetrade/backtest-index-fund) | README-screened historical-universe snapshots and explicit portfolio allocation assumptions. | Not a validated NSE strategy. Description says weekly, README says quarterly; daily Yahoo candles are sampled into a minute feed, which supplies no real intrabar path. Do not infer minute execution validity, adopt the BTC/gold gate or transplant reported returns. |
+| [ai-trading-mcp](https://github.com/theonetrade/ai-trading-mcp) and [wallet-manager](https://github.com/theonetrade/wallet-manager) | README-screened separation between tool transport and operation errors, order reconciliation, and cancel/verify/sell sequencing. | Broker operations, not read-only research. The wallet README explicitly says real orders and no dry-run mode. Do not install, connect credentials, enable trade tools or copy an autonomous LLM execution loop into BSI. |
+| [backtest-ollama-crontab](https://github.com/theonetrade/backtest-ollama-crontab) and [backtest-ollama-casual](https://github.com/theonetrade/backtest-ollama-casual) | README-screened separation of source direction, entry-zone reachability, exit management and evaluation horizon; useful ablation questions. | Small, crypto/Telegram-specific research, not a transferable accuracy claim. LLM request cost, deleted/edited messages, first-seen timestamps and historical universe/exit assumptions need independent validation. No strategy or filtering rule selected. |
+| [backtest-kit-redis-mongo-docker](https://github.com/theonetrade/backtest-kit-redis-mongo-docker) and [backtest-kit-minio-s3-docker](https://github.com/theonetrade/backtest-kit-minio-s3-docker) | README-screened persistence adapters that separate durable state from lookup caches. | BSI already requires PostgreSQL as the source of truth. No MongoDB/MinIO migration or duplicate persistence stack is justified; advertised latency/storage claims were not benchmarked here. |
+| [backtest-monorepo-parallel](https://github.com/theonetrade/backtest-monorepo-parallel) | README-screened shared connection pools and concurrent symbol runs. | Its speed headline is extrapolated from a short hot-cache replay, not a benchmark of Windows BSI or its larger database. Do not copy unbounded parallelism or bypass the existing heavy-job slot/resource guards. |
+| [backtest-kit-skills](https://github.com/theonetrade/backtest-kit-skills) | README-screened API/reference and agent-task examples. | Documentation reference only. Do not install global skills or replace repository policy; any future adoption requires independent code/license/version review. |
+
+**Assessment:** the strongest transferable ideas are adapter conformance tests, explicit
+bar-availability/range contracts, quote-backed candidate claims, bounded retrieval,
+separate distribution cashflows, numerical invariants and complete experiment provenance.
+Those fit the existing semantic contracts and measurement harnesses; they do not justify a
+new graph database, ranker or broker. Forecasting/anomaly packages remain optional research
+comparators, not selected dependencies. None of the inspected material establishes a remedy
+for BSI's NSE corporate-action/adjusted-OHLCV defects. Those remain under AF-20261208-04.
+Semantic consumer and Windows qualification remain under AF-20261208-10; this review does
+not close them or certify any third-party performance claim.
 
 ## Regenerating the ontology docs
 
-After editing anything under `src/server/ontology/definitions/` or `vocab.py`, run from `src/server`:
-`python -m ontology verify` (must report no issues) and then
-`python -m ontology export` (writes the repo-root `docs/ontology`), and commit the regenerated `docs/ontology/*`.
+After editing definitions or vocabularies, run the offline verification/build above.
+To regenerate the checked-in static docs, use `python -m ontology export` with
+`PYTHONPATH=src/server` (the default output is repo-root `docs/ontology`, independent of cwd).
+Commit the regenerated static artifacts. Target-specific coverage belongs in a separate report;
+never present it as a portable build result or overwrite it with another host's observations.
 
 ## Verification
 
