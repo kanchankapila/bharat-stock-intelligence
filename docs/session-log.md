@@ -12801,3 +12801,8 @@ Closed AF-20261127-06, AF-20261120-02 and AF-20261119-24 on live reads (11:22-11
 - Superseding the earlier trigger: the strategy now selects only `calc_gap_up` rows with `metric_value >= 5%`; it no longer requires a news flag or treats a close-only gain as a setup. The helper maps stored `(trade_date, symbol)` candidates onto daily bars; other provider screen percentages are excluded.
 - The latest stored completed batch was 2026-12-07: 28 local candidates at 5%+, captured at 16:50 IST. This is not a current intraday list. Existing price-basis findings still prevent treating the replay as performance evidence.
 - The CLI accepts OHLCV CSV plus a `mover_snapshots` gap CSV and NSE symbol. The new source filter was negative-controlled (test failed before the change); focused strategy tests pass (9), Pylance diagnostics are clean. Full pytest remains blocked because `PGTEST_DB` is unset; no live service or trading path was changed.
+
+## 2026-12-08 (Copilot) - PM2 log export request
+
+- The repository is public and `.gitignore` intentionally excludes runtime logs. The local PM2 process-log window contains 57 files and about 173 MiB across 2026-11-24 to 2026-12-08; raw logs were not added to Git.
+- Published a compact redacted aggregate at `docs/pm2-log-summary-2026-11-24-to-2026-12-08.md`. Its marker counts are line-level diagnostics, not incident counts or a production health verdict.

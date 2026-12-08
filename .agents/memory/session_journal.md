@@ -759,3 +759,7 @@ Shadow arm pushed and live. Open from the checks: AF-20261127-01/-02/-03. Check 
 - User clarified the entry filter: use the existing local `calc_gap_up` data and select gaps of 5% or higher. Strategy now reads the stored `metric_value` for that source only; NiftyTrader screen percentages are not treated as opening-gap percentages.
 - Added candidate selection and per-symbol/date attachment to OHLCV bars. The 9-EMA pullback/stop/next-open replay remains intact; no news field is needed for this candidate-only setup.
 - Latest stored completed batch: 28 candidates on 2026-12-07 at 16:50 IST, not a live 2026-12-08 list. Focused tests: 9 passed; Pylance clean. Full pytest was not run because `PGTEST_DB` is unset. No service restart or live trading integration.
+
+## 2026-12-08 - PM2 log export request
+- Kept raw runtime logs out of the public repository. Added a redacted aggregate summary for the available 2026-11-24 through 2026-12-08 PM2 logs at `docs/pm2-log-summary-2026-11-24-to-2026-12-08.md`.
+- The candidate window had 57 files; line-marker totals are not distinct incidents or a live-health conclusion.
