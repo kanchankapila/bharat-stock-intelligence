@@ -27,6 +27,9 @@ const SHARED_EXCLUDE = [
 
 export default defineConfig(({mode}) => {
   const env = loadEnv(mode, '.', '');
+  // Test-DB settings may live in .env (PGTEST_* only — never POSTGRES_URL, see vitest.globalSetup.ts);
+  // a value already in the shell wins.
+  for (const [key, value] of Object.entries(loadEnv(mode, '.', 'PGTEST_'))) process.env[key] ??= value;
   return {
     plugins: [react(), tailwindcss()],
     // NO `define` for GEMINI_API_KEY (removed 2026-08-15). `define` is a literal text

@@ -1165,10 +1165,9 @@ def repair_positive_stop_outcomes(conn: ConnWrapper, dry: bool, backup_dir: str 
         w = csv.writer(fh)
         w.writerow(['id', 'symbol', 'signal_date', 'horizon_days', 'return_pct', 'outcome', 'exit_reason'])
         w.writerows(rows)
-    conn.execute("UPDATE unified_signal_outcomes SET exit_reason = 'STOP_LOSS' "
-                 "WHERE outcome = 'STOP_LOSS' AND return_pct > 0 AND exit_reason IS NULL")
     done = safe_keyed_update(
-        conn, "UPDATE unified_signal_outcomes SET outcome = ? WHERE id = ? AND outcome = 'STOP_LOSS'",
+        conn, "UPDATE unified_signal_outcomes SET outcome = ?, "
+        "exit_reason = COALESCE(exit_reason, 'STOP_LOSS') WHERE id = ? AND outcome = 'STOP_LOSS'",
         updates, batch_size=500)
     _log(f"  regraded {done} rows (backup {backup_dir})")
 

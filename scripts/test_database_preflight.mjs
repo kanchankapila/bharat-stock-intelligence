@@ -1,6 +1,14 @@
 #!/usr/bin/env node
+import { existsSync, readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
+import dotenv from 'dotenv';
 import pg from 'pg';
+
+// Only PGTEST_* keys: a POSTGRES_URL in .env must never reach a test runner's DSN.
+export function pgtestDotenv(file = '.env') {
+  if (!existsSync(file)) return {};
+  return Object.fromEntries(Object.entries(dotenv.parse(readFileSync(file))).filter(([k]) => k.startsWith('PGTEST_')));
+}
 
 export function testDatabaseConfig(env) {
   const database = env.PGTEST_DB?.trim();
@@ -39,7 +47,7 @@ export async function inspectTestDatabase(client) {
 }
 
 async function main() {
-  const config = testDatabaseConfig(process.env);
+  const config = testDatabaseConfig({ ...pgtestDotenv(), ...process.env });
   const client = new pg.Client(config);
   try {
     await client.connect();

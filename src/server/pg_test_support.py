@@ -32,6 +32,42 @@ PG = dict(host="127.0.0.1", port=5433, user="bharat", password="bharat", dbname=
 SCHEMA_SQL = pathlib.Path(__file__).resolve().parents[2] / "db" / "schema.postgres.sql"
 assert SCHEMA_SQL.exists(), f"schema.postgres.sql not found at {SCHEMA_SQL}"
 
+DOTENV = SCHEMA_SQL.parents[1] / ".env"
+
+
+def _dotenv_values(path) -> dict:
+    path = pathlib.Path(path)
+    if not path.exists():
+        return {}
+    from dotenv import dotenv_values
+    return {k: v for k, v in dotenv_values(path).items() if v is not None}
+
+
+def load_pgtest_dotenv(path=DOTENV) -> None:
+    """Copy PGTEST_* (and nothing else) from .env into os.environ; a shell value wins."""
+    for key, value in _dotenv_values(path).items():
+        if key.startswith("PGTEST_"):
+            os.environ.setdefault(key, value)
+
+
+def live_pg_params(path=DOTENV) -> dict:
+    """The real instance live_datasource tests reach: POSTGRES_URL from the shell or .env, else PG.
+    Read without exporting it, so it cannot leak into a throwaway-schema test's environment."""
+    url = os.environ.get("POSTGRES_URL") or _dotenv_values(path).get("POSTGRES_URL")
+    if not url:
+        return dict(PG)
+    from psycopg2.extensions import parse_dsn
+    url = url.replace("postgresql+psycopg2://", "postgresql://", 1)
+    params = {**PG, **parse_dsn(url)}
+    params["port"] = int(params["port"])
+    return params
+
+
+load_pgtest_dotenv()
+# A local test instance never uses GSS; with a Kerberos config present libpq tries GSSAPI first on
+# every connect and the plaintext retry can overrun pg_available()'s 3 s timeout (2026-12-08).
+os.environ.setdefault("PGGSSENCMODE", "disable")
+
 # Fixed, arbitrary classid for the two-int pg_advisory_lock() form (see purge_orphan_schemas
 # and conftest._pg_session_schema). Distinct from db_compat.try_advisory_lock's single-bigint
 # form -- Postgres tags the two forms differently in pg_locks (field2/field3 differ), so this

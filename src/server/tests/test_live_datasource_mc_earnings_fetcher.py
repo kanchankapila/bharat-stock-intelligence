@@ -25,7 +25,7 @@ import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.dirname(__file__))
-from pg_test_support import pg_memory_conn  # noqa: E402
+from pg_test_support import live_pg_params, pg_memory_conn  # noqa: E402
 import mc_earnings_fetcher as mef
 from live_datasource_helpers import assert_looks_like_ticker, assert_numeric_and_finite
 
@@ -39,8 +39,7 @@ def _resolve_real_mcsymbol_map(scids):
         return {}
     try:
         import psycopg2
-        conn = psycopg2.connect(host="127.0.0.1", port=5433, user="bharat",
-                                 password="bharat", dbname="bharat_intel", connect_timeout=3)
+        conn = psycopg2.connect(**live_pg_params(), connect_timeout=3)
         cur = conn.cursor()
         cur.execute(
             "SELECT mcsymbol, symbol FROM nse_stocks WHERE mcsymbol = ANY(%s)",

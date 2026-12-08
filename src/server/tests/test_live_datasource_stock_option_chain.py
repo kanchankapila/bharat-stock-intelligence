@@ -11,10 +11,6 @@ nearest-expiry default exactly as production does, and separately asserts atm_iv
 plausible fraction (not exactly 0.0) when present.
 """
 import os
-
-os.environ["POSTGRES_HOST"] = "127.0.0.1"
-os.environ["POSTGRES_PORT"] = "5433"
-
 import sys
 
 import pytest

@@ -4,8 +4,8 @@ in its own module) and its DB-write functions use genuinely Postgres-only SQL (N
 ANY(ARRAY[...]), FILTER (WHERE ...), to_char()) with no SQLite-portable fallback -- so a
 throwaway in-memory sqlite DB can't exercise the write path at all.
 
-Instead this test isolates itself inside the REAL local Postgres instance (127.0.0.1:5433,
-the same one every other DB-backed live_datasource test in this repo reaches) using a
+Instead this test isolates itself inside the REAL local Postgres instance (POSTGRES_URL from
+.env, default 127.0.0.1:5433 -- the same one every other DB-backed live_datasource test in this repo reaches) using a
 dedicated schema + search_path shadowing: shadow tables named identically to the real
 nse_stocks/corporate_actions/technical_signals are created in a throwaway schema, and
 `SET search_path` makes every unqualified table reference in the fetcher's own SQL resolve
@@ -17,15 +17,14 @@ import os
 
 import pytest
 
-os.environ["POSTGRES_HOST"] = "127.0.0.1"
-os.environ["POSTGRES_PORT"] = "5433"
-
 import sys
 from datetime import date
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from pg_test_support import drop_throwaway_schema
+from pg_test_support import drop_throwaway_schema, live_pg_params
+
+_LIVE_PG = live_pg_params()
 sys.path.insert(0, os.path.dirname(__file__))
 
 try:
@@ -46,8 +45,7 @@ def _pg_reachable() -> bool:
     if not _PG_REACHABLE:
         return False
     try:
-        conn = psycopg2.connect(host="127.0.0.1", port=5433, user="bharat",
-                                 password="bharat", dbname="bharat_intel", connect_timeout=3)
+        conn = psycopg2.connect(**_LIVE_PG, connect_timeout=3)
         conn.close()
         return True
     except Exception:
@@ -79,7 +77,7 @@ class TestMcCorporateCalendarFetcherLiveDataSource:
         connection, isolated to a throwaway schema via search_path shadowing so no
         production table is ever touched."""
         if not _pg_reachable():
-            pytest.skip("no local Postgres reachable at 127.0.0.1:5433")
+            pytest.skip(f"no local Postgres reachable at {_LIVE_PG['host']}:{_LIVE_PG['port']}")
 
         # use_postgres()/translate() (db_compat.py) read USE_POSTGRES from the environment
         # fresh on every call, not just at import time -- another live_datasource test module
@@ -96,8 +94,7 @@ class TestMcCorporateCalendarFetcherLiveDataSource:
         events = mcc._parse_events(combined)
         assert events, "no real events to exercise the write path with"
 
-        admin = psycopg2.connect(host="127.0.0.1", port=5433, user="bharat",
-                                  password="bharat", dbname="bharat_intel")
+        admin = psycopg2.connect(**_LIVE_PG)
         admin.autocommit = True
         acur = admin.cursor()
         drop_throwaway_schema(admin, REAL_SCHEMA)

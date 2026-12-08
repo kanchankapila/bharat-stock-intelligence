@@ -413,21 +413,42 @@ class TestPositiveStopOutcomes:
     """AF-20261117-19: 4,099 unified_signal_outcomes rows were stored as STOP_LOSS with a positive
     net return (scale-out then stop); every reader counts STOP_LOSS as a decisive loss."""
 
-    def test_regrades_only_profitable_stops_and_keeps_a_backup(self, monkeypatch, tmp_path):
+    @pytest.mark.parametrize("deadlock", [False, True])
+    def test_regrades_only_profitable_stops_and_keeps_a_backup(self, monkeypatch, tmp_path, deadlock):
         import outcome_resolver
         monkeypatch.setattr(outcome_resolver, 'get_volatility_threshold', lambda *a: 0.5)
         conn = pg_memory_conn()
         conn.execute("""CREATE TABLE unified_signal_outcomes (id SERIAL PRIMARY KEY, symbol TEXT,
             signal_date DATE, horizon_days INTEGER, return_pct DOUBLE PRECISION, outcome TEXT, exit_reason TEXT)""")
-        for sym, ret, out, why in (('A', 0.7, 'STOP_LOSS', 'STOP_LOSS'), ('B', 0.2, 'STOP_LOSS', None),
+        for sym, ret, out, why in (('A', 0.7, 'STOP_LOSS', 'TRAILING_STOP'), ('B', 0.2, 'STOP_LOSS', None),
                                    ('C', -3.0, 'STOP_LOSS', 'STOP_LOSS'), ('D', 2.0, 'WIN', 'TARGET')):
             conn.execute("INSERT INTO unified_signal_outcomes (symbol, signal_date, horizon_days, return_pct, outcome, exit_reason) "
                          "VALUES (?, '2026-10-01', 5, ?, ?, ?)", (sym, ret, out, why))
         conn.commit()
-        dir_mod.repair_positive_stop_outcomes(conn, False, backup_dir=str(tmp_path))
+        class Deadlock(Exception):
+            pgcode = "40P01"
+
+        class DeadlockingConnection:
+            deadlocked = False
+
+            def __getattr__(self, name):
+                return getattr(conn, name)
+
+            def execute(self, sql, params=()):
+                if sql.startswith("UPDATE unified_signal_outcomes SET outcome") and not self.deadlocked:
+                    self.deadlocked = True
+                    conn.rollback()
+                    raise Deadlock("first batch lost its transaction")
+                return conn.execute(sql, params)
+
+        write_conn = DeadlockingConnection() if deadlock else conn
+        monkeypatch.setattr("hypertable_safe_write.time.sleep", lambda _: None)
+        dir_mod.repair_positive_stop_outcomes(write_conn, False, backup_dir=str(tmp_path))
+        if deadlock:
+            assert write_conn.deadlocked
         got = {r[0]: (r[1], r[2]) for r in conn.execute(
             "SELECT symbol, outcome, exit_reason FROM unified_signal_outcomes").fetchall()}
-        assert got == {'A': ('WIN', 'STOP_LOSS'), 'B': ('NEUTRAL', 'STOP_LOSS'),
+        assert got == {'A': ('WIN', 'TRAILING_STOP'), 'B': ('NEUTRAL', 'STOP_LOSS'),
                        'C': ('STOP_LOSS', 'STOP_LOSS'), 'D': ('WIN', 'TARGET')}
         assert len((tmp_path / 'unified_signal_outcomes.csv').read_text().strip().splitlines()) == 3
 
