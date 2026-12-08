@@ -127,7 +127,7 @@ def main() -> None:
         from fetch_utils import filter_stale_symbols
         fresh_cutoff = (date.today() - timedelta(days=7)).isoformat()
         stale_stocks = filter_stale_symbols(con, stocks, "proprietary_scores_history",
-                                            date_col="date", as_of_date=fresh_cutoff)
+                                            date_col="date", as_of_date=fresh_cutoff, source="tickertape")
         skipped = len(stocks) - len(stale_stocks)
         if skipped > 0:
             print(f"[TickertapeScorecard] Smart weekly skip: {skipped}/{len(stocks)} stocks already fresh within last 7 days. Processing {len(stale_stocks)} remaining.")
