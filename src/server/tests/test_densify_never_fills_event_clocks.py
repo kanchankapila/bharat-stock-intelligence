@@ -8,7 +8,9 @@ to the filler unless they are in NEVER_FILL.
 """
 import densify_feature_matrix as densify
 
-EVENT_CLOCKS = ("days_to_next_results", "earnings_shocker_flag")
+# AF-20261205-03: the dividend / board-meeting clocks and the yield stamped with them.
+EVENT_CLOCKS = ("days_to_next_results", "earnings_shocker_flag",
+                "days_to_ex_div", "days_to_board_meeting", "upcoming_div_pct")
 
 
 def test_event_clock_columns_are_never_fill_candidates(pg_conn):
@@ -18,11 +20,14 @@ def test_event_clock_columns_are_never_fill_candidates(pg_conn):
             symbol TEXT, date DATE,
             days_to_next_results DOUBLE PRECISION,
             earnings_shocker_flag DOUBLE PRECISION,
+            days_to_ex_div DOUBLE PRECISION,
+            days_to_board_meeting DOUBLE PRECISION,
+            upcoming_div_pct DOUBLE PRECISION,
             some_fundamental DOUBLE PRECISION
         )
     """)
     for sym in ("AAA", "BBB", "CCC", "DDD"):
-        conn.execute("INSERT INTO technical_signals VALUES (?, '2026-10-06', NULL, NULL, NULL)", (sym,))
+        conn.execute("INSERT INTO technical_signals VALUES (?, '2026-10-06', NULL, NULL, NULL, NULL, NULL, NULL)", (sym,))
     conn.commit()
 
     cols = densify.sparse_columns(conn, "2026-10-06")

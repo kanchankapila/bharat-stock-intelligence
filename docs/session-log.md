@@ -12837,6 +12837,7 @@ Closed AF-20261127-06, AF-20261120-02 and AF-20261119-24 on live reads (11:22-11
 - Re-checked the due rows: closed AF-20261207-03, -03-16, -03-17, -04-08, -05-05, -06-05 and -02-15 on live evidence; the rest carry a new recheck date and reason in the ledger.
 - Found and fixed AF-20261208-02: the Tickertape scorecard weekly run had been skipping every stock. Full run due 12-12.
 - AF-20261205-03: `densify_feature_matrix.py` copies the two event countdowns forward. The code is unchanged: the copies are in the training history too, so the owner has to pick between clearing them and dropping the features.
+- AF-20261205-03, later the same evening: owner approved clearing. Added the three event columns to `NEVER_FILL` and cleared the copies behind a local `pg_dump` (51,565 ex-div rows, 103,559 board-meeting rows; read-back clean). Retrain follows after 00:30.
 
 ## 2026-12-08 (Copilot) - concurrent incoming review and verified log-fix integration
 
@@ -12844,3 +12845,5 @@ Closed AF-20261127-06, AF-20261120-02 and AF-20261119-24 on live reads (11:22-11
 - Preserved only the overlapping ledger and session log with the owner's approval, merged both histories, and retained the incoming Windows observations separately from the Mac source audit. Reviewed the retained repair artifacts as historical evidence, including the superseded broken-regex steps; none was executed and no retired route was restored.
 - Combined targeted validation: 299 Vitest tests and 49 pytest tests passed, with explicit dedicated-test-database preflight; tsc, findings and backlog checks passed. The ledger checker still reports its existing legacy duplicate-ID warnings. The archived patch retains its literal context spaces; non-patch staged whitespace validation passed.
 - User selected publication without Mac deployment. Runtime rows AF-20261208-05/-15/-16 remain DEPLOY-PENDING for Windows readback; residual configuration, model, source and recovery gaps remain in their linked ledger rows. Unrelated shared-worktree edits and machine-local Postgres settings are excluded.
+- Another concurrent push, 9f062598, arrived before publication. Reviewed its producer exclusion, guarded dry-run/apply repair and preservation tests; retained its separately attributed Windows repair evidence. No repair, training or promotion was run from this Mac.
+- With that second integration, the combined targeted Python suite passed 64 tests, including the repair dry-run, backup refusal and valid-row preservation cases. Recurring-bug, ledger, backlog and staged-whitespace checks passed; the TypeScript candidate is unchanged from the earlier 299-test/typecheck run.

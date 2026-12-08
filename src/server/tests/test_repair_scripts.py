@@ -253,3 +253,44 @@ def test_ghost_bars_apply_refuses_without_dump(pg_conn):
     _seed_ghosts(pg_conn)
     assert m.main(['--apply'], conn=pg_conn) == 2
     assert _flags(pg_conn) == []
+
+
+# ── AF-20261205-03: copied dividend / board-meeting countdowns ───────────────
+
+def _seed_countdowns(conn):
+    conn.execute("CREATE TABLE technical_signals (symbol TEXT, date DATE, days_to_ex_div DOUBLE PRECISION, "
+                 "days_to_board_meeting DOUBLE PRECISION, upcoming_div_pct DOUBLE PRECISION)")
+    conn.execute("CREATE TABLE corporate_actions (symbol TEXT, ex_date DATE, action_type TEXT)")
+    conn.executemany("INSERT INTO technical_signals VALUES (?, ?, ?, ?, ?)", [
+        ('AAA', '2026-11-02', 3, 0, 1.5),       # ex-date confirmed by the source row
+        ('BBB', '2026-11-02', 0, 4, 2.0),       # no dividend behind it: a copy
+        ('CCC', '2026-11-02', None, None, 1.0),  # yield with no countdown
+        ('AAA', '2026-12-08', None, 7, None),   # after --board-until: a real stamp
+    ])
+    conn.executemany("INSERT INTO corporate_actions VALUES (?, ?, ?)", [
+        ('AAA', '2026-11-05', 'DIVIDEND'), ('BBB', '2026-11-02', 'SPLIT')])
+    conn.commit()
+
+
+def _countdowns(conn):
+    return [tuple(r) for r in _q(conn, "SELECT symbol, date::text, days_to_ex_div, days_to_board_meeting, "
+                                       "upcoming_div_pct FROM technical_signals ORDER BY date, symbol")]
+
+
+def test_countdown_clocks_dry_run_then_apply(pg_conn, dump, capsys):
+    m = _load('repair_countdown_clocks')
+    _seed_countdowns(pg_conn)
+    before = _countdowns(pg_conn)
+    assert m.main([], conn=pg_conn) == 0
+    out = capsys.readouterr().out
+    assert 'ex_div: would change 2' in out
+    assert 'board_meeting: would change 2' in out
+    assert _countdowns(pg_conn) == before
+    assert m.main(['--apply'], conn=pg_conn) == 2
+    assert m.main(['--apply', '--dump-path', dump], conn=pg_conn) == 0
+    assert _countdowns(pg_conn) == [
+        ('AAA', '2026-11-02', 3, None, 1.5),
+        ('BBB', '2026-11-02', None, None, None),
+        ('CCC', '2026-11-02', None, None, None),
+        ('AAA', '2026-12-08', None, 7, None),
+    ]
