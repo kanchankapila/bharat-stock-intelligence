@@ -81,6 +81,9 @@ NEVER_FILL = {
     # flagged 74% of the universe as reporting within 2 days. earnings_shocker_flag is a
     # point-in-time vendor flag, not a standing state.
     'days_to_next_results', 'earnings_shocker_flag',
+    # Same class (AF-20261205-03): the dividend and board-meeting clocks, and the yield stamped
+    # with the ex-date. About 96% of stored ex-div countdowns matched no dividend.
+    'days_to_ex_div', 'days_to_board_meeting', 'upcoming_div_pct',
     'close', 'cmp', 'open', 'high', 'low', 'volume', 'change_pct',
     'entry_zone', 'stop_loss', 'targets', 'setup_quality', 'time_horizon',
     'enrichment_ffill_age_days',   # this script's own bookkeeping column

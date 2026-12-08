@@ -12813,3 +12813,4 @@ Closed AF-20261127-06, AF-20261120-02 and AF-20261119-24 on live reads (11:22-11
 - Re-checked the due rows: closed AF-20261207-03, -03-16, -03-17, -04-08, -05-05, -06-05 and -02-15 on live evidence; the rest carry a new recheck date and reason in the ledger.
 - Found and fixed AF-20261208-02: the Tickertape scorecard weekly run had been skipping every stock. Full run due 12-12.
 - AF-20261205-03: `densify_feature_matrix.py` copies the two event countdowns forward. The code is unchanged: the copies are in the training history too, so the owner has to pick between clearing them and dropping the features.
+- AF-20261205-03, later the same evening: owner approved clearing. Added the three event columns to `NEVER_FILL` and cleared the copies behind a local `pg_dump` (51,565 ex-div rows, 103,559 board-meeting rows; read-back clean). Retrain follows after 00:30.
