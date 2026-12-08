@@ -12806,3 +12806,10 @@ Closed AF-20261127-06, AF-20261120-02 and AF-20261119-24 on live reads (11:22-11
 
 - The repository is public and `.gitignore` intentionally excludes runtime logs. The local PM2 process-log window contains 57 files and about 173 MiB across 2026-11-24 to 2026-12-08; raw logs were not added to Git.
 - Published a compact redacted aggregate at `docs/pm2-log-summary-2026-11-24-to-2026-12-08.md`. Its marker counts are line-level diagnostics, not incident counts or a production health verdict.
+
+## 2026-12-08 (Claude) - uncommitted-change cleanup and due ledger rows
+
+- Removed the HeatCharting `focus` call, `focus`/`heat`/`chain`/`expiries` routes and the option-chain panel (AF-20261207-01, closes after the restart) and 36 uncited log, dry-run and patch files. The repo is public, so data snapshots stay local.
+- Re-checked the due rows: closed AF-20261207-03, -03-16, -03-17, -04-08, -05-05, -06-05 and -02-15 on live evidence; the rest carry a new recheck date and reason in the ledger.
+- Found and fixed AF-20261208-02: the Tickertape scorecard weekly run had been skipping every stock. Full run due 12-12.
+- AF-20261205-03: `densify_feature_matrix.py` copies the two event countdowns forward. The code is unchanged: the copies are in the training history too, so the owner has to pick between clearing them and dropping the features.

@@ -1,0 +1,40 @@
+derive_adjustments: 2026-11-09 (2874/3433) look like the session before them is missing or partial (a real ex-date touches ~1% of names); nothing inferred for those dates
+reclassified 2829 2026-10-06 other -> split 0.5 | FVSPLT FRM RS 10 TO RS 5
+reclassified 3213 2026-11-06 other -> split 0.2 | FV SPLT FRM RS 5 TO RE 1
+reclassified 3746 2026-10-08 other -> split 0.2 | FVSPLT FRM RS 10 TO RS 2
+reclassified 3018 2026-10-16 other -> split 0.2 | FVSPLT FRM RS 5 TO RE 1
+reclassified 65 2026-10-22 other -> split 0.1 | FV SPLT FRM RS10 TO RE1
+reclassified 4070 2026-10-23 other -> split 0.2 | FVSPLT FRM RS 10 TO RS 2
+reclassified 3868 2026-11-16 other -> split 0.1 | FVSPLT FRM RS 10 TO RE 1
+reclassified 3885 2026-11-05 other -> split 0.1 | FVSPLT FRM RS 10 TO RE 1
+reclassified 16 2026-11-27 other -> split 0.4 | FV SPLT FRM RS 5 TO RS 2
+reclassified 3083 2026-11-30 other -> split 0.2 | FVSPLT FRM RS 10 TO RS 2
+reclassified 1498 2026-12-10 other -> split 0.2 | FVSPLT FRM RS 10 TO RS 2
+reclassified 852 2026-12-10 other -> split 0.2 | FVSPLT FRM RS 5 TO RE 1
+events reclassified: 12
+suspect flags changed: 9
+adjustments upserted: 10
+adjustments 682 -> 692
+ added   BLSE 2026-10-06 0.5 nse_pr_bc_observed_gap
+ added   BUILDPRO 2026-10-08 0.2 nse_pr_bc_observed_gap
+ added   BANSALWIRE 2026-10-16 0.2 nse_pr_bc_observed_gap
+ added   JSWDULUX 2026-10-22 0.1 nse_pr_bc_observed_gap
+ added   AZADIND 2026-10-23 0.2 nse_pr_bc_observed_gap
+ added   GNRL 2026-11-05 0.1 nse_pr_bc_observed_gap
+ added   KMEW 2026-11-06 0.2 nse_pr_bc_observed_gap
+ added   BNAGROCHEM 2026-11-16 0.1 nse_pr_bc_observed_gap
+ added   VGL 2026-11-27 0.4 nse_pr_bc_observed_gap
+ added   INTERARCH 2026-11-30 0.2 nse_pr_bc_observed_gap
+unflagged: [('AZADIND', '2026-10-23'), ('BANSALWIRE', '2026-10-16'), ('BNAGROCHEM', '2026-11-16'), ('BUILDPRO', '2026-10-08'), ('GNRL', '2026-11-05'), ('INTERARCH', '2026-11-30'), ('JSWDULUX', '2026-10-22'), ('KMEW', '2026-11-06'), ('VGL', '2026-11-27')]
+newly flagged: []
+ panel largest fall since 09-01 BLSE -0.052 2026-10-09
+ panel largest fall since 09-01 BUILDPRO -0.2 2026-10-30
+ panel largest fall since 09-01 BANSALWIRE -0.064 2026-10-22
+ panel largest fall since 09-01 JSWDULUX -0.052 2026-10-23
+ panel largest fall since 09-01 AZADIND -0.12 2026-10-30
+ panel largest fall since 09-01 GNRL -0.113 2026-11-06
+ panel largest fall since 09-01 KMEW -0.061 2026-10-21
+ panel largest fall since 09-01 BNAGROCHEM -0.099 2026-10-09
+ panel largest fall since 09-01 VGL -0.109 2026-10-23
+ panel largest fall since 09-01 INTERARCH -0.04 2026-10-13
+COMMITTED

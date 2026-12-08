@@ -1,0 +1,178 @@
+3IINFOLTD    2025-09-26 rights 2:9 @ 17  factor 0.9478  already_adjusted
+ABINFRA      2025-03-10 rights 1:5 @ 28.5  factor 0.8856  apply
+ADROITINFO   2024-01-19 rights 3:2 @ 15  factor 0.7056  already_adjusted
+AJOONI       2022-11-25 rights 29:30 @ 6  factor 0.8818  apply
+AJOONI       2024-05-07 rights 1:1 @ 5  factor 0.8817  apply
+AKG          2022-12-16 rights 2:1 @ 12  factor 0.4428  apply
+AKSHAR       2024-08-23 rights 13:8 @ 1  factor 0.6623  apply
+APCL         2022-12-16 rights 1:2 @ 197  factor 0.9397  apply
+ASIANTILES   2021-09-08 rights 19:29 @ 100  factor 0.8452  already_adjusted
+ASIANTILES   2022-04-11 rights 30:37 @ 63  factor 0.7956  basis_mismatch
+ATL          2025-11-14 rights 3:19 @ 20  factor 0.9376  already_adjusted
+AURUM        2022-04-12 rights 3:2 @ 80  factor 0.7276  apply
+AVANTEL      2025-05-07 rights 10:121 @ 40  factor 0.9504  apply
+AVONMORE     2024-12-12 rights 5:24 @ 10  factor 0.9351  apply
+BALKRISHNA   2024-03-15 rights 2:1 @ 21  factor 0.6914  basis_mismatch
+BASML        2021-09-08 rights 21:20 @ 30  factor 0.6437  already_adjusted
+BEARDSELL    2021-12-16 rights 1:3 @ 10  factor 0.9338  already_adjusted
+BHAGCHEM     2022-04-07 rights 4:17 @ 391  factor 0.8749  already_adjusted
+BHANDARI     2024-06-19 rights 15:32 @ 6.26  factor 0.9097  apply
+BHANDARI     2026-02-25 rights 4:5 @ 2.56  factor 0.8743  already_adjusted
+BONLON       2026-11-25 rights 1:1 @ 30  factor 0.8927  apply
+CALSOFT      2025-01-15 rights 3:1 @ 10  factor 0.5779  basis_mismatch
+CAPTRUST     2025-10-10 rights 1:1 @ 14  factor 0.6560  already_adjusted
+CENTEXT      2026-09-15 rights 3:8 @ 15  factor 0.9101  apply
+CGCL         2023-02-17 rights 11:64 @ 474  factor 0.9457  apply
+CYBERMEDIA   2025-08-01 rights 2:5 @ 15.8  factor 0.9410  already_adjusted
+DELPHIFX     2025-10-14 rights 23:49 @ 183  factor 0.9200  already_adjusted
+DHANBANK     2024-12-27 rights 14:25 @ 21  factor 0.8115  apply
+DUCON        2024-08-30 rights 1:4 @ 7  factor 0.9243  apply
+DUCON        2026-08-25 rights 10:13 @ 1  factor 0.7064  apply
+ESSENTIA     2026-05-20 rights 161:250 @ 1.45  factor 0.9444  already_adjusted
+EVONILE      2026-11-11 rights 5:12 @ 860  factor 0.8415  apply
+GANGAFORGE   2026-07-02 rights 3:2 @ 1.63  factor 0.7944  apply
+GATECHDVR    2024-07-16 rights 1:1 @ 1  factor 0.6548  apply
+GENESYS      2026-08-06 rights 3:5 @ 50  factor 0.6820  basis_mismatch
+GEOJITFSL    2024-10-07 rights 1:6 @ 50  factor 0.9004  apply
+GLOBE        2024-02-23 rights 1:1 @ 3  factor 0.8191  apply
+GLOBE        2025-01-17 rights 1:2 @ 3  factor 0.8675  apply
+GREENPOWER   2023-08-18 rights 19:62 @ 10  factor 0.9208  apply
+GREENPOWER   2024-08-13 rights 10:51 @ 13  factor 0.9255  apply
+HCC          2025-12-05 rights 277:630 @ 12.5  factor 0.8418  already_adjusted
+HERITGFOOD   2023-01-20 rights 1:1 @ 5  factor 0.5071  already_adjusted
+HILTON       2022-10-20 rights 2:5 @ 55  factor 0.9401  apply
+HILTON       2025-12-26 rights 14:29 @ 28.32  factor 0.8848  already_adjusted
+HILTON       2026-02-24 rights 29:60 @ 16.68  factor 0.9506  already_adjusted
+INDOWIND     2023-01-13 rights 2:5 @ 12  factor 0.9348  apply
+INDOWIND     2024-07-16 rights 1:5 @ 22.5  factor 0.9498  apply
+JAIPURKURT   2024-07-04 rights 100:224 @ 30  factor 0.8644  apply
+JAYKAY       2026-08-28 rights 3:19 @ 75  factor 0.9239  apply
+JETFREIGHT   2023-01-11 rights 1:1 @ 16.25  factor 0.8635  apply
+JYOTISTRUC   2024-03-21 rights 6:37 @ 15  factor 0.9505  apply
+JYOTISTRUC   2025-02-10 rights 9:26 @ 16  factor 0.8958  apply
+KEEPLEARN    2024-05-14 rights 7:9 @ 1  factor 0.6348  apply
+KESORAMIND   2021-09-16 rights 133:274 @ 50  factor 0.8555  basis_mismatch
+KRISHIVAL    2025-12-17 rights 45:301 @ 300  factor 0.9497  already_adjusted
+KSHITIJPOL   2024-06-18 rights 4:5 @ 6.4  factor 0.9250  apply
+LIBAS        2022-09-15 rights 1:2 @ 21  factor 0.9318  apply
+LLOYDSENGG   2025-04-28 rights 9:34 @ 32  factor 0.8843  apply
+LLOYDSENT    2025-08-14 rights 1:5 @ 39  factor 0.9145  already_adjusted
+MAHAPEXLTD   2026-03-20 rights 1:1 @ 10  factor 0.5394  already_adjusted
+MAHLIFE      2025-05-23 rights 3:8 @ 257  factor 0.9188  already_adjusted
+MAHLOG       2025-07-23 rights 3:8 @ 277  factor 0.9126  already_adjusted
+MAXIND       2025-04-29 rights 19:100 @ 150  factor 0.9447  apply
+MITCON       2024-06-20 rights 6:19 @ 76  factor 0.8601  apply
+MOKSH        2024-12-20 rights 14:23 @ 15  factor 0.8776  apply
+NACLIND      2025-12-12 rights 5:31 @ 76.7  factor 0.9167  already_adjusted
+NAGREEKEXP   2024-01-30 rights 3:2 @ 20  factor 0.5499  apply
+NARMADA      2024-09-13 rights 9:5 @ 10  factor 0.6241  apply
+NDTV         2025-09-12 rights 3:4 @ 82  factor 0.7938  already_adjusted
+NECCLTD      2023-06-02 rights 9:10 @ 18  factor 0.9257  apply
+NGIL         2022-03-30 rights 1:4 @ 120  factor 0.9022  apply
+NGIL         2024-05-30 rights 4:10 @ 25  factor 0.8501  apply
+ORIENTALTL   2024-09-05 rights 3:2 @ 11  factor 0.7756  apply
+PATELENG     2023-02-06 rights 1:2 @ 12.6  factor 0.9101  apply
+PNBHOUSING   2023-04-05 rights 29:54 @ 275  factor 0.8282  apply
+PRAXIS       2021-09-07 rights 11:8 @ 11.35  factor 0.5400  already_adjusted
+PRAXIS       2023-05-30 rights 13:20 @ 10  factor 0.8096  apply
+ROML         2023-02-09 rights 1:1 @ 30  factor 0.7340  apply
+RPPINFRA     2021-09-17 rights 3:5 @ 30  factor 0.7545  already_adjusted
+RSWM         2022-12-16 rights 1:1 @ 100  factor 0.6409  basis_mismatch
+RUSHIL       2023-04-13 rights 1:3 @ 153  factor 0.8801  apply
+SADHNANIQ    2024-09-13 rights 1:3 @ 6.06  factor 0.7687  apply
+SADHNANIQ    2026-02-18 rights 8:1 @ 1  factor 0.2696  already_adjusted
+SARVESHWAR   2025-08-22 rights 12:47 @ 6  factor 0.9495  already_adjusted
+SEPC         2025-05-23 rights 11:50 @ 10  factor 0.9428  already_adjusted
+SHIVAMAUTO   2021-12-09 rights 2:9 @ 18  factor 0.9308  already_adjusted
+SHIVAMAUTO   2026-10-15 rights 19:25 @ 12  factor 0.8367  apply
+SHRADHA      2025-09-16 rights 3:5 @ 40  factor 0.8634  already_adjusted
+SHREERAMA    2023-05-30 rights 11:10 @ 9  factor 0.8740  apply
+SICALLOG     2026-02-18 rights 11:5 @ 64  factor 0.8337  already_adjusted
+SILGO        2024-02-22 rights 1:1 @ 25  factor 0.8571  apply
+SILGO        2026-01-05 rights 3:10 @ 60  factor 0.9403  already_adjusted
+SMLMAH       2026-11-20 rights 2:7 @ 3506  factor 0.9150  apply
+SOLARA       2024-05-15 rights 1:3 @ 375  factor 0.9215  apply
+SOUTHBANK    2024-02-27 rights 1:4 @ 22  factor 0.9186  apply
+SPANDANA     2025-07-24 rights 10:41 @ 230  factor 0.9510  already_adjusted
+STALLION     2026-02-11 rights 19:41 @ 99  factor 0.8502  already_adjusted
+SUMEETINDS   2026-06-12 rights 8:25 @ 11.86  factor 0.8620  already_adjusted
+SUVEN        2022-10-17 rights 1:2 @ 55  factor 0.9213  apply
+SUVIDHAA     2026-11-04 rights 3:8 @ 1.5  factor 0.9298  apply
+SUZLON       2022-10-03 rights 5:21 @ 5  factor 0.9182  apply
+TEMBO        2022-08-08 rights 9:25 @ 91  factor 0.9129  apply
+TEXRAIL      2021-10-21 rights 2:7 @ 23  factor 0.9080  already_adjusted
+TIL          2024-03-22 rights 28:10 @ 10  factor 0.2764  apply
+UTKARSHBNK   2025-10-14 rights 8:13 @ 14  factor 0.8489  already_adjusted
+VALIANTLAB   2025-07-18 rights 1:4 @ 75  factor 0.9288  already_adjusted
+VARDMNPOLY   2024-08-28 rights 7:23 @ 6  factor 0.8823  apply
+VHLTD        2026-08-20 rights 6:7 @ 115  factor 0.9372  apply
+VIJIFIN      2024-05-15 rights 8:11 @ 1.5  factor 0.7430  apply
+VIKASECO     2021-06-09 rights 13:10 @ 1.35  factor 0.7227  basis_mismatch
+VIKASECO     2021-11-24 rights 12:25 @ 1.6  factor 0.8644  apply
+VIKASLIFE    2021-05-20 rights 2:5 @ 1.85  factor 0.8675  already_adjusted
+VINEETLAB    2025-12-23 rights 13:12 @ 30  factor 0.8439  already_adjusted
+VINNY        2024-08-14 rights 1:1 @ 2  factor 0.7070  apply
+WOCKPHARMA   2022-03-08 rights 3:10 @ 225  factor 0.9218  already_adjusted
+classes: already_adjusted=41, apply=67, basis_mismatch=7, no_bars=22, out_of_the_money=4, small=78
+ohlcv_adjustment_factors: insert (done) 102
+stock_ohlcv[ABINFRA]: update (done) 563
+stock_ohlcv[AJOONI]: update (done) 1269
+stock_ohlcv[AKG]: update (done) 485
+stock_ohlcv[AKSHAR]: update (done) 560
+stock_ohlcv[APCL]: update (done) 485
+stock_ohlcv[AURUM]: update (done) 316
+stock_ohlcv[AVANTEL]: update (done) 189
+stock_ohlcv[AVONMORE]: update (done) 480
+stock_ohlcv[BHANDARI]: update (done) 857
+stock_ohlcv[BONLON]: update (done) 188
+stock_ohlcv[CENTEXT]: update (done) 1417
+stock_ohlcv[CGCL]: update (done) 529
+stock_ohlcv[DHANBANK]: update (done) 988
+stock_ohlcv[DUCON]: update (done) 2309
+stock_ohlcv[EVONILE]: update (done) 837
+stock_ohlcv[GANGAFORGE]: update (done) 1347
+stock_ohlcv[GATECHDVR]: update (done) 678
+stock_ohlcv[GEOJITFSL]: update (done) 932
+stock_ohlcv[GLOBE]: update (done) 1729
+stock_ohlcv[GREENPOWER]: update (done) 1546
+stock_ohlcv[HILTON]: update (done) 446
+stock_ohlcv[INDOWIND]: update (done) 1377
+stock_ohlcv[JAIPURKURT]: update (done) 804
+stock_ohlcv[JAYKAY]: update (done) 186
+stock_ohlcv[JETFREIGHT]: update (done) 386
+stock_ohlcv[JYOTISTRUC]: update (done) 1773
+stock_ohlcv[KEEPLEARN]: update (done) 585
+stock_ohlcv[KSHITIJPOL]: update (done) 647
+stock_ohlcv[LIBAS]: update (done) 422
+stock_ohlcv[LLOYDSENGG]: update (done) 1069
+stock_ohlcv[MAXIND]: update (done) 1070
+stock_ohlcv[MITCON]: update (done) 737
+stock_ohlcv[MOKSH]: update (done) 964
+stock_ohlcv[NAGREEKEXP]: update (done) 762
+stock_ohlcv[NARMADA]: update (done) 561
+stock_ohlcv[NECCLTD]: update (done) 598
+stock_ohlcv[NGIL]: update (done) 837
+stock_ohlcv[ORIENTALTL]: update (done) 911
+stock_ohlcv[PATELENG]: update (done) 520
+stock_ohlcv[PNBHOUSING]: update (done) 559
+stock_ohlcv[PRAXIS]: update (done) 595
+stock_ohlcv[ROML]: update (done) 514
+stock_ohlcv[RUSHIL]: update (done) 564
+stock_ohlcv[SADHNANIQ]: update (done) 339
+stock_ohlcv[SHIVAMAUTO]: update (done) 1437
+stock_ohlcv[SHREERAMA]: update (done) 595
+stock_ohlcv[SILGO]: update (done) 742
+stock_ohlcv[SMLMAH]: update (done) 1463
+stock_ohlcv[SOLARA]: update (done) 833
+stock_ohlcv[SOUTHBANK]: update (done) 782
+stock_ohlcv[SUVEN]: update (done) 443
+stock_ohlcv[SUVIDHAA]: update (done) 1389
+stock_ohlcv[SUZLON]: update (done) 434
+stock_ohlcv[TEMBO]: update (done) 392
+stock_ohlcv[TIL]: update (done) 795
+stock_ohlcv[VARDMNPOLY]: update (done) 896
+stock_ohlcv[VHLTD]: update (done) 869
+stock_ohlcv[VIJIFIN]: update (done) 833
+stock_ohlcv[VIKASECO]: update (done) 220
+stock_ohlcv[VINNY]: update (done) 561
+APPLIED (committed)
