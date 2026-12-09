@@ -27,7 +27,7 @@ from . import ai, alignment, export, introspect, search, standards, store, vocab
 from .definitions import build_ontology
 from .model import Ontology
 from semantic_contracts import sync_ontology_contracts
-from semantic_identity import sync_identity
+from semantic_identity import audit_identity_drift, sync_identity
 
 DEFAULT_OUT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..", "docs", "ontology"))
 
@@ -99,6 +99,10 @@ def cmd_contracts(onto: Ontology, args: argparse.Namespace) -> int:
 
 
 def cmd_identity(onto: Ontology, args: argparse.Namespace) -> int:
+    if getattr(args, "audit_drift", False):
+        result = audit_identity_drift()
+        _print(json.dumps(result, indent=2, default=str, sort_keys=True))
+        return 0 if result["status"] == "complete" else 1
     result = sync_identity()
     _print(json.dumps(result, indent=2, default=str, sort_keys=True))
     return 0 if result.get("status") == "ok" else 1
@@ -255,7 +259,9 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("stats", help="counts, standards and alignment as JSON")
     sub.add_parser("standards", help="the adopted standards stack and their licenses")
     sub.add_parser("contracts", help="materialize ontology data/feature contracts when the migration is installed")
-    sub.add_parser("identity", help="synchronize issuer/instrument/listing/provider identities")
+    identity = sub.add_parser("identity", help="synchronize issuer/instrument/listing/provider identities")
+    identity.add_argument("--audit-drift", action="store_true",
+                          help="read-only comparison with source declarations; do not repair mappings")
 
     e = sub.add_parser("export", help="write every artifact")
     e.add_argument("--out", default=DEFAULT_OUT)

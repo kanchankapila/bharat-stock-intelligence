@@ -25,6 +25,23 @@ The layer does **not** treat `unified_score`, a vector similarity, vendor sentim
 `trade_reasoning` as a calibrated probability or independent proof. PostgreSQL remains the system
 of record; the graph is a typed projection.
 
+### Collected data: role before use
+
+| Data family | Correct role | Required boundary |
+|---|---|---|
+| OHLCV and corporate actions | Observed prices, entry/exit substrate and price-derived features | Canonical NSE identity, per-row adjustment basis, suspect-bar exclusion and completed-bar availability |
+| Filing financials and vendor fundamentals | Dated issuer facts and separately identified vendor estimates | Preserve reporting period, consolidation basis, units, filing/source identity and first availability; current snapshots are not historical PIT facts |
+| Delivery, F&O positioning and option chains | Ownership/positioning proxies and market-risk context | Respect publication lag, contract/expiry grain and observation time; insufficient-history defaults are not measured ranks |
+| Screeners and news | Candidate membership, provider opinion and source-backed claims | A semantic bullish label is not forward-return evidence; overlapping providers are not independent votes |
+| Technical and quant scores | Derived component inputs and research diagnostics | Keep producer, scale, horizon and recipe; `stock_scores` is a screener/news composite, not a pure fundamental observation |
+| ML probabilities | Model output subject to artifact, feature-contract, calibration and edge qualification | Missing features must not become silent zero inputs; raw dispersion does not override a no-trust gate |
+| Canonical recommendations and published plans | Decision-support output, with frozen generation and executable-entry context | Daily authority remains `unified_recommendations`; intraday ranking is a separate session product, not another daily final score |
+| Outcomes and attribution | Labels and research feedback | Never direct model inputs; preserve label definition, horizon, entry convention, costs and untouched holdout |
+
+These are usage boundaries, not a claim that every stored column already meets them. The authored
+cards identify concrete writers and caveats; an undocumented unit, derivation or availability
+remains uncertified rather than receiving an invented predictive interpretation.
+
 ## Portable builds and target-specific verification
 
 Authored definitions are versioned source, not a discovery dump from whichever database is
@@ -153,7 +170,8 @@ A decision is not considered fully reconstructed unless its event records:
 - logical session and generation time;
 - an explicit knowledge-cutoff bound and cutoff kind;
 - ranker policy and feature-set versions;
-- active model versions available at generation time;
+- observed registry versions trained before generation, explicitly distinguished from verified
+  historical activation;
 - critical data-quality state;
 - upstream completeness watermarks;
 - structured support, contradiction, context, and veto evidence;
@@ -186,16 +204,33 @@ that distinction.
 
 The shared backlog is [audit-findings.md](audit-findings.md), not this runbook. Windows target
 verification and the remaining semantic-consumer work are tracked by AF-20261208-10.
-Feature bindings describe stored columns; they do not prove that every trainer enforces them.
-In particular, the active ensemble constructs derived features from several sources, while
-the retired DL loader has a separate feature list. Do not equate either with every
-`feature_store` column or revive the retired loader merely to demonstrate coverage.
+Ontology 1.2.1 adds source cards checked against the active ensemble's actual training and scoring
+queries. The ensemble rejects authored label/high-leakage/forbidden input names at numeric reads,
+training and inference, and rejects missing or duplicate artifact features instead of zero-filling
+them. This is a bounded exclusion guard, not certification of every derived feature's units,
+availability, aliases or historical point-in-time join. Artifact compatibility still needs target
+replay; the retired DL loader must not be revived to demonstrate coverage.
 
 Watermark support is not producer-wide completeness. Missing upstream watermarks remain
 unknown; a fresh row or an output count equal to itself is not evidence that the expected
-input universe was processed. Identity remains a projection, not a replacement provider
-resolver. Historical evidence backfill and unstructured claim verification require separate
-point-in-time validation before influencing a decision.
+input universe was processed. Decision snapshots exclude post-generation watermarks, quality
+results and model training records. Current quality/registry tables do not reconstruct overwritten
+check results or historical model activation: the payload names these limits explicitly.
+The ranker supplies an independent candidate universe and generation context, so partial and
+entirely missing output batches cannot certify themselves complete. Malformed evidence and
+mixed generations are rejected rather than silently skipped or conflated.
+
+`ontology identity --audit-drift` is read-only and compares master declarations with their typed
+projection; it does not directly verify provider identifiers or replace the resolver. Historical
+evidence backfill and unstructured claim verification require separate point-in-time validation
+before influencing a decision.
+
+The 2026-12-09 read-only Mac lifecycle trace failed on missing upstream outputs despite populated
+canonical recommendations. Its local registry is empty and its ensemble artifact absent; these are
+local provisioning findings under AF-20261208-17, not reproduction of the Windows accuracy report.
+End-to-end public-reader qualification and column-level semantic coverage remain under
+AF-20261208-10. No scoring weights, thresholds, models or production history were changed to
+manufacture a green trace.
 
 ### External knowledge review (2026-12-08)
 

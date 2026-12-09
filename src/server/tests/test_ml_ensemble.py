@@ -30,6 +30,77 @@ def _make_feature_df(n=10):
 
 
 class TestNoLookAheadFeatures:
+    def test_numeric_feature_reads_obey_changed_ontology_restrictions(self, monkeypatch):
+        from dataclasses import replace
+        import ontology
+        import semantic_contracts
+
+        onto = ontology.build_ontology()
+        binding = next(
+            b for b in onto.bindings if b.table == "technical_signals" and b.column == "rsi"
+        )
+        onto.properties = tuple(
+            replace(prop, leakage_risk="high") if prop.name == binding.property else prop
+            for prop in onto.properties
+        )
+        monkeypatch.setattr(ontology, "build_ontology", lambda: onto)
+        semantic_contracts._forbidden_model_inputs.cache_clear()
+        try:
+            with pytest.raises(ValueError, match="Forbidden model input.*rsi"):
+                build_features(_make_feature_df(1))
+        finally:
+            semantic_contracts._forbidden_model_inputs.cache_clear()
+
+    @pytest.mark.parametrize("column", ["target_ret_5d", "win_probability"])
+    def test_training_rejects_forbidden_feature_columns(self, column):
+        X = pd.DataFrame({column: [0.1, 0.2]})
+        with pytest.raises(ValueError, match="Forbidden model input"):
+            train_ensemble(X, pd.Series([0, 1]))
+
+    @pytest.mark.parametrize("column", ["target_ret_5d", "win_probability"])
+    def test_prediction_rejects_forbidden_feature_columns(self, column):
+        from src.server.ml_ensemble import predict_proba_ensemble
+
+        class Estimator:
+            def predict_proba(self, X):
+                return np.tile([0.4, 0.6], (len(X), 1))
+
+        model = {"base_models": [("fixture", Estimator())], "meta": Estimator()}
+        with pytest.raises(ValueError, match="Forbidden model input"):
+            predict_proba_ensemble(model, pd.DataFrame({column: [0.1]}))
+
+    def test_scoring_does_not_invent_removed_model_features(self, monkeypatch):
+        import src.server.ml_ensemble as me
+
+        def unexpected_prediction(model, X):
+            pytest.fail("Scoring invented a removed feature instead of rejecting the model")
+
+        monkeypatch.setattr(me, "load_pending_signals", _make_feature_df)
+        monkeypatch.setattr(me, "predict_proba_ensemble", unexpected_prediction)
+        with pytest.raises(ValueError, match="Missing model inputs.*removed_feature"):
+            me.score_pending(None, {"feature_names": ["rsi", "removed_feature"]})
+
+    def test_valid_feature_subset_preserves_model_order_and_values(self):
+        from src.server.ml_ensemble import predict_proba_ensemble
+
+        class Estimator:
+            def predict_proba(self, X):
+                assert list(X.columns) == ["adx", "rsi"]
+                assert X.iloc[0].tolist() == [25.0, 50.0]
+                return np.tile([0.4, 0.6], (len(X), 1))
+
+        class Meta:
+            def predict_proba(self, X):
+                return np.tile([0.3, 0.7], (len(X), 1))
+
+        model = {
+            "base_models": [("fixture", Estimator())],
+            "meta": Meta(),
+            "feature_names": ["adx", "rsi"],
+        }
+        X = build_features(_make_feature_df(1))
+        assert predict_proba_ensemble(model, X).tolist() == pytest.approx([0.7])
+
     def test_screener_score_not_in_features(self):
         df = _make_feature_df()
         X = build_features(df)

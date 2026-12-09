@@ -6,9 +6,8 @@
  * systems flag in advance, and how many did we call the WRONG WAY (a flyer we rated Sell, a
  * diver we rated Buy — the CELLO failure, sharper than a plain miss).
  *
- * It writes `high_flyer_daily_stats` / `high_flyer_retrospective`, whose only reader was a
- * widget on the v4 dashboard — and v4 is not the default shell (v6 is). So the numbers were
- * computed every night and landed somewhere nobody opens. This module sends them.
+ * It writes `high_flyer_daily_stats` / `high_flyer_retrospective`. This module surfaces
+ * those diagnostic results in Telegram and the morning brief.
  *
  * Deliberately NOT a new BullMQ queue: it is called at the tail of ml-daily-ops, immediately
  * after the retrospective writes, so it can never report a stale day.
@@ -40,6 +39,7 @@ export interface PriorCallBuckets {
   wrong: number;
   hold: number;    // the ranker HAD an opinion and it was "stand aside"
   unrated: number; // no unified_recommendations row at all — a coverage gap, not an abstention
+  unknown?: number;
 }
 
 /** AF-20261007-02: these were one `neutral` bucket, and the report rendered it as "unrated".
@@ -51,7 +51,7 @@ export interface AccuracyDigest {
   date: string;
   flyers: number;
   divers: number;
-  /** Ranked universe size — the denominator of the mover base rate. */
+  /** OHLCV diagnostic universe size, not necessarily the prior ranking's universe. */
   universeN: number;
   /** recall.unified: share of today's flyers OUR ranking had rated Buy beforehand. NOT
    *  recall.any — see buildAccuracyDigest for why the union is uninformative. */
@@ -69,9 +69,11 @@ export interface AccuracyDigest {
   liquidFlyers: number;
   /** For the flyers we HAD rated Buy/Strong Buy: mean close-to-close move, and mean move from
    *  that session's OPEN — the earliest entry a reader of the previous evening's digest could
-   *  take. The difference is the overnight gap, which is not capturable (AF-20261007-06). */
+   *  take. The gap is compounded per stock, not the difference of the mean returns. */
   confirmedMeanReturnPct: number | null;
   confirmedMeanOpenToClosePct: number | null;
+  confirmedMeanGapPct?: number | null;
+  confirmedEntryN?: number;
   wrongBearish: number;
   wrongBullish: number;
   /** Nifty's move that day, and how many wrong-direction calls still cleared the +/-4% mover
@@ -93,8 +95,9 @@ const SELL_SET = new Set(['Sell', 'Strong Sell']);
 function priorBucket(prior: string | null, isFlyer: boolean): keyof PriorCallBuckets {
   if (!prior) return 'unrated';
   if (prior === 'Hold') return 'hold';
-  if (isFlyer) return BUY_SET.has(prior) ? 'correct' : SELL_SET.has(prior) ? 'wrong' : 'hold';
-  return SELL_SET.has(prior) ? 'correct' : BUY_SET.has(prior) ? 'wrong' : 'hold';
+  if (!BUY_SET.has(prior) && !SELL_SET.has(prior)) return 'unknown';
+  if (isFlyer) return BUY_SET.has(prior) ? 'correct' : 'wrong';
+  return SELL_SET.has(prior) ? 'correct' : 'wrong';
 }
 
 function parseRecall(raw: unknown): Record<string, unknown> {
@@ -164,7 +167,9 @@ export async function buildAccuracyDigest(): Promise<AccuracyDigest | null> {
   for (const row of todayRows) {
     const isFlyer = finiteOr(row.return_pct, 0) >= 0;
     const target = isFlyer ? flyerCalls : diverCalls;
-    target[priorBucket(row.prior_classification, isFlyer)]++;
+    const bucket = priorBucket(row.prior_classification, isFlyer);
+    if (bucket === 'unknown') target.unknown = (target.unknown ?? 0) + 1;
+    else target[bucket]++;
   }
 
   // The reciprocal of worstCalls: the flyers we RATED Buy/Strong Buy in advance and that
@@ -207,6 +212,13 @@ export async function buildAccuracyDigest(): Promise<AccuracyDigest | null> {
     if (r.classification && SELL_SET.has(r.classification)) sellRatedN += finiteOr(r.c, 0);
     if (r.classification && BUY_SET.has(r.classification)) buyRatedN += finiteOr(r.c, 0);
   }
+  // Precision was computed over predicted symbols intersected with the retrospective's
+  // price-floor universe. Counting the entire history batch prints a different denominator.
+  const flagged = recall.flagged_n;
+  if (flagged && typeof flagged === 'object' && 'unified' in flagged &&
+      typeof flagged.unified === 'number' && Number.isInteger(flagged.unified) && flagged.unified >= 0) {
+    buyRatedN = flagged.unified;
+  }
 
   // The capturable half of today's confirmed calls, plus how much of the mover population is
   // tradeable. One query, FILTERed, because both numbers are read off the same rows.
@@ -214,17 +226,25 @@ export async function buildAccuracyDigest(): Promise<AccuracyDigest | null> {
     confirmed_n: number | null;
     c2c: number | null;
     o2c: number | null;
+    gap: number | null;
     liquid_flyers: number | null;
   }>(
-    `SELECT COUNT(*) FILTER (WHERE prior_classification IN ('Buy','Strong Buy'))::int AS confirmed_n,
-            AVG(return_pct)        FILTER (WHERE prior_classification IN ('Buy','Strong Buy')) AS c2c,
-            AVG(open_to_close_pct) FILTER (WHERE prior_classification IN ('Buy','Strong Buy')) AS o2c,
-            COUNT(*) FILTER (WHERE adt_20d >= ?)::int AS liquid_flyers
-       FROM high_flyer_retrospective
-      WHERE date = ? AND direction = 'up'`,
-    [TRADEABLE_ADT, today.date]
+    `WITH flyers AS (
+       SELECT * FROM high_flyer_retrospective WHERE date = ? AND direction = 'up'
+     ), observed AS (
+       SELECT * FROM flyers WHERE prior_classification IN ('Buy','Strong Buy')
+         AND return_pct > '-Infinity'::float8 AND return_pct < 'Infinity'::float8
+         AND open_to_close_pct > -100 AND open_to_close_pct < 'Infinity'::float8
+     )
+     SELECT COUNT(*)::int AS confirmed_n,
+            AVG(return_pct) AS c2c, AVG(open_to_close_pct) AS o2c,
+            AVG(((1 + return_pct::float8 / 100) /
+                 (1 + open_to_close_pct::float8 / 100) - 1) * 100) AS gap,
+            (SELECT COUNT(*) FROM flyers WHERE adt_20d >= ?)::int AS liquid_flyers
+       FROM observed`,
+    [today.date, TRADEABLE_ADT]
   );
-  const cap = capturable[0] ?? { confirmed_n: null, c2c: null, o2c: null, liquid_flyers: null };
+  const cap = capturable[0] ?? { confirmed_n: null, c2c: null, o2c: null, gap: null, liquid_flyers: null };
 
   const nifty = await dbAll<{ close: number; date: string }>(
     `SELECT close, date::text AS date FROM stock_ohlcv
@@ -265,6 +285,8 @@ export async function buildAccuracyDigest(): Promise<AccuracyDigest | null> {
     liquidFlyers: finiteOr(cap.liquid_flyers, 0),
     confirmedMeanReturnPct: finiteOrNull(cap.c2c),
     confirmedMeanOpenToClosePct: finiteOrNull(cap.o2c),
+    confirmedMeanGapPct: finiteOrNull(cap.gap),
+    confirmedEntryN: finiteOr(cap.confirmed_n, 0),
     wrongBearish: finiteOr(recall.wrong_bearish_miss, 0),
     wrongBullish: finiteOr(recall.wrong_bullish_miss, 0),
     marketPct,
@@ -295,13 +317,12 @@ export async function buildAccuracyDigest(): Promise<AccuracyDigest | null> {
   };
 }
 
-/** Share of the ranked universe that moved enough to count as a mover. The null hypothesis
- *  every count in this report has to be read against. */
+/** Share of the OHLCV diagnostic universe counted as a mover. */
 function baseRate(movers: number, universeN: number): number | null {
   return universeN > 0 ? movers / universeN : null;
 }
 
-/** How many of a rated bucket would have moved against us by chance alone. */
+/** Uniform-label reference, approximate because the populations are not matched. */
 function expectedByChance(ratedN: number, movers: number, universeN: number): number | null {
   const p = baseRate(movers, universeN);
   return p === null ? null : ratedN * p;
@@ -326,16 +347,18 @@ const pct = (v: number | null) => (v === null ? 'n/a' : `${(v * 100).toFixed(0)}
 /**
  * The line that keeps this report honest about what was buyable. `return_pct` is
  * close(D-1) -> close(D); a call published the evening before can only be entered at D's open,
- * so `c2c - o2c` is the overnight gap and is not available to anyone reading the digest.
+ * the gap must be compounded per stock, not obtained by subtracting cohort means.
  * Returns null when the columns are unpopulated (rows written before AF-20261007-06) — an
  * absent line is honest, an `n/a` beside a real figure invites reading the gap as zero.
  */
 function capturableLine(d: AccuracyDigest): string | null {
   if (d.confirmedMeanReturnPct === null || d.confirmedMeanOpenToClosePct === null) return null;
-  const gap = d.confirmedMeanReturnPct - d.confirmedMeanOpenToClosePct;
-  return `Of that move, ${d.confirmedMeanOpenToClosePct.toFixed(2)}% was available *from the open* ` +
-    `(close-to-close ${d.confirmedMeanReturnPct.toFixed(2)}%; ${gap.toFixed(2)}% was the overnight gap, ` +
-    'which a reader of last evening\'s digest could not buy).';
+  const cohort = d.confirmedEntryN === undefined ? 'Buy-rated flyers with observed opens'
+    : `${d.confirmedEntryN} of ${d.flyerCalls.correct} Buy-rated flyers with observed opens`;
+  const gap = d.confirmedMeanGapPct == null ? '' : `; ${d.confirmedMeanGapPct.toFixed(2)}% overnight gap`;
+  return `For ${cohort}: ${d.confirmedMeanOpenToClosePct.toFixed(2)}% *from the open* ` +
+    `(close-to-close ${d.confirmedMeanReturnPct.toFixed(2)}%${gap}). ` +
+    'winner-conditioned, before costs; not the return of all Buy calls.';
 }
 
 /** How much of the mover population a reader could actually trade. */
@@ -350,7 +373,7 @@ export function formatAccuracyScorecard(d: AccuracyDigest): string {
   const base = baseRate(d.flyers, d.universeN);
   const lines = [
     `Last session: ${d.flyers} stocks made a high, ${d.divers} made a low ` +
-      `(${pct(base)} of ${d.universeN} ranked names).`,
+      `(${pct(base)} of ${d.universeN} diagnostic names).`,
     `Our Buy list: ${d.flyerCalls.correct} of them were rated Buy beforehand ` +
       `(caught ${pct(d.recallOwn)} of the movers; ${pct(d.precisionOwn)} of our Buy calls ` +
       `flew vs a ${pct(base)} base rate).`,
@@ -361,7 +384,7 @@ export function formatAccuracyScorecard(d: AccuracyDigest): string {
   const exp = expectedWrongByChance(d);
   lines.push(
     `Called the wrong way: ${wrong}` +
-      (exp === null ? '' : ` (≈${Math.round(exp)} expected by chance)`) + '.'
+      (exp === null ? '' : ` (≈${Math.round(exp)} uniform-label reference; unmatched universes)`) + '.'
   );
   return lines.join('\n');
 }
@@ -383,9 +406,9 @@ export function formatAccuracyDigest(d: AccuracyDigest): string {
       (alarm ? '  ← below floor' : '')
   );
 
-  const hasDir = (b: PriorCallBuckets) => b.correct + b.wrong > 0;
+  const hasDiagnosticCalls = (b: PriorCallBuckets) => b.correct + b.wrong + (b.unknown ?? 0) > 0;
 
-  if (hasDir(d.flyerCalls) || hasDir(d.diverCalls)) {
+  if (hasDiagnosticCalls(d.flyerCalls) || hasDiagnosticCalls(d.diverCalls)) {
     lines.push('');
     const splitLine = (
       label: string, total: number, b: PriorCallBuckets,
@@ -395,7 +418,8 @@ export function formatAccuracyDigest(d: AccuracyDigest): string {
       return `${label} ${total}: ✅ ${agree} ${b.correct} (${sh(b.correct)}%) · ` +
         `❌ ${opposite} ${b.wrong} (${sh(b.wrong)}%) · ` +
         // Hold is a CALL (stand aside); only `unrated` is a coverage gap (AF-20261007-02).
-        `Hold ${b.hold} (${sh(b.hold)}%) · not ranked ${b.unrated} (${sh(b.unrated)}%)`;
+        `Hold ${b.hold} (${sh(b.hold)}%) · not ranked ${b.unrated} (${sh(b.unrated)}%)` +
+        (b.unknown ? ` · unknown label ${b.unknown} (${sh(b.unknown)}%)` : '');
     };
     lines.push(splitLine('Made high (flyers)', d.flyers, d.flyerCalls, 'as recommended (Buy/Strong Buy)', 'we said Sell/Strong Sell'));
     lines.push(splitLine('Made low (divers)', d.divers, d.diverCalls, 'as recommended (Sell/Strong Sell)', 'we said Buy/Strong Buy'));
@@ -413,13 +437,10 @@ export function formatAccuracyDigest(d: AccuracyDigest): string {
     lines.push('');
     const exp = expectedWrongByChance(d);
     const observed = d.wrongBearish + d.wrongBullish;
-    // AF-20261007-03: the count alone reads as a failure at any value. A Sell rating on a
-    // name with a 6.5% daily chance of a +4% pop is EXPECTED to be "wrong" 6.5% of the time;
-    // only an excess over that is evidence of anything.
+    // The OHLCV population and rated/price-filtered populations differ. This is a
+    // descriptive approximation, not a matched random-label test or evidence of edge.
     const verdict = exp === null ? ''
-      // AF-20261105-06: a count under chance varies by about sqrt(expected) a day; 62 against 57 is noise.
-      : observed > exp + 2 * Math.sqrt(exp) ? `  ← worse than chance (≈${Math.round(exp)})`
-      : `  (≈${Math.round(exp)} expected by chance)`;
+      : `  (≈${Math.round(exp)} uniform-label reference; unmatched universes)`;
     lines.push(`Wrong-direction calls: *${observed}*${verdict}`);
     lines.push(`  ${d.wrongBearish} rated Sell then rallied · ${d.wrongBullish} rated Buy then fell`);
     if (d.marketPct != null && d.wrongBeyondMarket != null) {

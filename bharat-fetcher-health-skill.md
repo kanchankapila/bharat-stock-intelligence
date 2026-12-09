@@ -56,9 +56,9 @@ This skill uses the `bharat-intelligence` MCP server which exposes:
    failed window/symbols, then re-run that fetcher over it with run_fetcher.
 3. Monitor job_heartbeat / the next daily digest for the re-run's outcome
 4. If same fetcher fails repeatedly: check upstream data source.
-   **Lookup alternate working sources in the 3,000+ discovery registry:**
-   - Query `market_endpoint_registry` in Postgres (:5433, 3,450 live working endpoints; `v_working_market_endpoints`, `v_stock_screeners`, `v_fno_endpoints`).
-   - Run `python -m url_explorer.ingest --find-alternates "<targets>" --exclude <failing-host>` from `src/server` to check `url_endpoints` (834 templates).
+   **Lookup candidate alternate sources, then verify their current payloads:**
+   - Query the configured Postgres target's `market_endpoint_registry` (`v_working_market_endpoints`, `v_stock_screeners`, `v_fno_endpoints`). Recorded validation is historical evidence, not current working-source status.
+   - Run `python -m url_explorer.ingest --find-alternates "<targets>" --exclude <failing-host>` from `src/server` to check `url_endpoints`.
    - Check the optional local `urls_v2.db` corpus if present (the flat `unique_urls.txt` was deleted 2026-10-23; `git show c2ceae0e^:unique_urls.txt`) and `DATA_FETCHING_GUIDE.md` for proven headers, cookies, and payload shapes.
 ```
 

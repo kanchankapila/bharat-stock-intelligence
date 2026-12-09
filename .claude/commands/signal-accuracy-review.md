@@ -22,25 +22,38 @@ Filter `is_suspect = 1` and apply the ≥₹1cr ADT liquidity floor. A +127,900%
 
 ## 2. What did we say beforehand?
 
-For each mover, pull the system's **pre-move** call — the snapshot dated strictly *before* the move:
+For each mover, pull the system's **pre-move** call — a snapshot generated before the declared executable entry:
 
-- `unified_recommendations` (classification, conviction, `generated_at`)
+- `unified_recommendations_history` (classification, conviction, `generated_at`)
 - `unified_signals`, `intraday_recommendations`
 - `high_flyer_candidates` (yesterday's watchlist)
 
-**`unified_recommendations.computed_at` is a bare TEXT date.** A same-day manual re-run silently overwrites the 07:30 cron row, so grading a session against its own date's row can be look-ahead. Filter `generated_at < computed_at 03:45 UTC` (NSE opens 09:15 IST). Rows predating that column are NULL and cannot be trusted as pre-market.
+**`computed_at` is a logical session, not an availability timestamp.** The current table is mutable;
+use the frozen history batch selected by `high_flyer_retrospective._load_prior_batch`, retain its
+exact `generated_at`, and require generation before the evaluated session's 09:15 IST open.
+The logical session may equal the day being evaluated. A later run for the same session is not
+a pre-move forecast. Missing history is unverified timing, not a verified zero-recall batch.
 
-**`unified_signals` where `signal_source='technical'` needs a DIFFERENT entry convention than every other source — found 2026-08-22, do not re-derive.** `technical_analysis_engine.py` stamps `signal_date` to the session it just analyzed (`logical_write_floor()`, by design, not a bug), but the job runs post-close the same day (`created_at` ~18:00-19:30 IST). So a `technical` row's `signal_date` is the day it *describes*, not a forecast — it's only tradeable at the *next* session's open. Grading it at its own `signal_date`'s open (the convention every other source uses) is look-ahead-safe but throws almost the entire source away: it had zero rows with `created_at` before that day's 03:45 UTC open on 5 of 6 trading days checked. For `signal_source='technical'` specifically, enter at the NEXT trading session's open (no `created_at` provenance filter needed — same-evening writes are trivially before the next day's open); every other source (`AI`, `screener`, `technical_scan`) keeps the same-`signal_date`-open convention above. Full derivation: `.claude/rules/measurement.md`'s "Weekly re-measurement, 2026-08-22" section.
+**Technical EOD signals describe the completed bar, not a forecast for that bar's open.**
+Use the next exchange trading session's open, not a calendar-day offset. Preserve each source's
+declared entry convention, but always require its actual creation/availability before that entry:
+late retries and backfills invalidate the assumption that every technical row arrived the same
+evening. Do not extrapolate historical scheduling observations into a provenance exemption.
+See `.claude/rules/measurement.md` for the dated source-specific measurements.
 
 ## 3. Classify every miss
 
-Three buckets, and the distinction matters more than the hit rate:
+Keep intentional abstention separate from missing coverage:
 
 | Bucket | Meaning |
 |---|---|
 | **Not flagged** | absent from every list — check whether it was *excluded* (RL gate, universe filter, quality gate) rather than merely unranked |
 | **Wrong direction** | rated Sell and rallied, or rated Buy and fell — the sharpest failure, and the one plain recall hides |
 | **Correctly flagged** | it worked; note which engine caught it |
+| **Hold** | an explicit stand-aside call, not missing coverage |
+
+Unsupported labels are a separate data-integrity bucket, never Hold. Include both strong tiers
+in directional mappings and require all buckets to sum to the evaluated population.
 
 For anything in the first bucket, trace *where* the symbol dropped out by walking the actual pipeline. A plausible-sounding cause from reading code is a hypothesis, not a finding, until traced end to end. Both times this was skipped, the first-pass explanation turned out to be wrong.
 
@@ -48,14 +61,22 @@ For anything in the first bucket, trace *where* the symbol dropped out by walkin
 
 Report per-date, then average. **Never pooled** — pooling has flipped or inflated a conclusion three separate times in this repo.
 
-State plainly, as an explicit percentage breakdown across all three buckets from step 3 (not just a
+State plainly, as an explicit percentage breakdown across all buckets from step 3 (not just a
 single "hit rate"), per date and then averaged:
 - **% matched** — correctly flagged, direction agreed with what the market did
 - **% opposite** — wrong-direction (rated Sell and rallied, or Buy and fell)
 - **% not flagged** — absent from every list
+- **% Hold**, and unsupported-label counts if present
 - the raw counts and date count behind each percentage — a percentage with n<20 is decoration, say so
 - whether the sample is large enough to mean anything (over ~39 ranker dates, mostly it isn't)
 - named examples with their traced cause, especially every "opposite" one — that bucket is the one plain recall hides
+
+Reconcile displayed Buy counts to the stored precision denominator, not every history row.
+Compare close-to-close and open-to-close returns on the same observed-entry cohort; compound
+the gap per stock. A mean conditioned on stocks that subsequently flew is gross and selected,
+not the executable return of all Buy calls. An unmatched-universe uniform-label reference is
+not a chance test or evidence of underperformance. Changing the historical ex-post price floor
+requires the versioned matched-cohort measurement in AF-20261030-09.
 
 ## 5. The thing to expect
 

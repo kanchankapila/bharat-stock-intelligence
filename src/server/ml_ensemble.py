@@ -41,6 +41,7 @@ import pandas as pd
 
 from db_compat import connect, read_df, use_postgres, ConnWrapper, now_utc_iso
 from as_of import as_of_join_sql
+from semantic_contracts import validate_feature_inputs
 from model_promotion import (clears_promotion_bar, rejections_since,
                               staleness_override_applies,
                               live_edge_verdict, live_edge_is_unproven, promotion_decision,
@@ -153,6 +154,7 @@ def build_features(df: pd.DataFrame) -> pd.DataFrame:
         """Numeric Series for `col`, robust to the column being absent entirely. Production SQL
         always supplies it (Series); tests / partial joins may not, where df.get(col, scalar)
         would yield a scalar and break .fillna()."""
+        validate_feature_inputs((col,))
         s = df[col] if col in df.columns else pd.Series(default, index=df.index)
         if isinstance(s, pd.DataFrame):
             s = s.iloc[:, 0]
@@ -3282,6 +3284,7 @@ def _compute_holdout_split(X: pd.DataFrame, dates: pd.Series | None, embargo: in
 
 def train_ensemble(X: pd.DataFrame, y: pd.Series, dates: pd.Series | None = None,
                    horizon_days: int = 15, min_samples: int = 30, tuned_params: dict | None = None):
+    validate_feature_inputs(X.columns)
     from sklearn.metrics import roc_auc_score, precision_score, recall_score, f1_score
 
     print(f"[Ensemble] Training on {len(X)} samples  (win_rate={y.mean():.1%})")
@@ -3442,7 +3445,22 @@ def train_ensemble(X: pd.DataFrame, y: pd.Series, dates: pd.Series | None = None
     }
 
 
+def _align_model_features(X: pd.DataFrame, feature_names) -> pd.DataFrame:
+    names = list(feature_names)
+    validate_feature_inputs(names)
+    if len(set(names)) != len(names) or not X.columns.is_unique:
+        raise ValueError("Duplicate model inputs")
+    missing = sorted(set(names) - set(X.columns))
+    if missing:
+        raise ValueError(f"Missing model inputs: {missing}; rebuild/replay the model contract, not zero-fill")
+    return X.loc[:, names].astype(np.float32)
+
+
 def predict_proba_ensemble(ensemble: dict, X: pd.DataFrame) -> np.ndarray:
+    if "feature_names" in ensemble:
+        X = _align_model_features(X, ensemble["feature_names"])
+    else:
+        validate_feature_inputs(X.columns)
     base_probs = np.column_stack([
         m.predict_proba(X)[:, 1] for _, m in ensemble['base_models']
     ])
@@ -3781,11 +3799,7 @@ def score_pending(conn: ConnWrapper, ensemble: dict) -> int:
     print(f"[Ensemble] Scoring {len(df)} pending signals...")
     X = build_features(df)
 
-    # Align columns to training feature set
-    for col in ensemble['feature_names']:
-        if col not in X.columns:
-            X[col] = 0.0
-    X = X[ensemble['feature_names']].astype(np.float32)
+    X = _align_model_features(X, ensemble['feature_names'])
 
     probs = predict_proba_ensemble(ensemble, X)
     threshold = ensemble.get('optimal_threshold', 0.45)
@@ -4358,10 +4372,7 @@ def incremental_update(n_days: int = 3, n_rounds: int = 20, dry_run: bool = Fals
         return True
 
     feature_names = ensemble.get('feature_names', list(X.columns))
-    for col in feature_names:
-        if col not in X.columns:
-            X[col] = 0.0
-    X_aligned = X[feature_names].astype(np.float32)
+    X_aligned = _align_model_features(X, feature_names)
 
     # Held-out gate: carve the most recent slice out of training (df/X/y are already sorted by
     # signal_date ASC from the query), train only on what's left, and discard the update rather

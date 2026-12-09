@@ -16,12 +16,13 @@ flowchart LR
   end
   subgraph observation["Observations (point-in-time facts)"]
     direction TB
+    MarketContextObservation["External market context<br/>credit_rating_events, historical_fno_sen..."]
     Observation["Observation"]
     Bar["Daily bar<br/>stock_ohlcv"]
     IntradayBar["Intraday bar<br/>intraday_ohlcv"]
     DeliveryObservation["Delivery observation<br/>stock_delivery_data, stock_delivery_volu..."]
     CorporateAction["Corporate action<br/>corporate_actions, nse_results_filings"]
-    FundamentalSnapshot["Fundamental snapshot<br/>fundamentals_history"]
+    FundamentalSnapshot["Fundamental snapshot<br/>fundamentals_history, stock_fundamentals"]
     AnalystEstimate["Analyst estimate<br/>analyst_estimates_history"]
     EarningsSurprise["Earnings surprise<br/>eps_surprise_history"]
     InsiderTransaction["Insider transaction<br/>insider_trades"]
@@ -87,6 +88,7 @@ flowchart LR
   Listing -.->|subclass| Instrument
   Equity -.->|subclass| Instrument
   CompanyProfile -.->|subclass| Instrument
+  MarketContextObservation -.->|subclass| Observation
   Bar -.->|subclass| Observation
   IntradayBar -.->|subclass| Observation
   DeliveryObservation -.->|subclass| Observation
@@ -200,6 +202,14 @@ flowchart LR
   tbl_technical_signals["technical_signals"]:::tbl -.-> TechnicalSignal
   tbl_technical_signal_observations["technical_signal_observations"]:::tbl -.-> TechnicalSignalObservation
   tbl_feature_store["feature_store"]:::tbl -.-> FeatureVector
+  tbl_stock_fundamentals["stock_fundamentals"]:::tbl -.-> FundamentalSnapshot
+  tbl_credit_rating_events["credit_rating_events"]:::tbl -.-> MarketContextObservation
+  tbl_historical_fno_sentiment["historical_fno_sentiment"]:::tbl -.-> MarketContextObservation
+  tbl_macro_asset_prices["macro_asset_prices"]:::tbl -.-> MarketContextObservation
+  tbl_mc_pricefeed_daily["mc_pricefeed_daily"]:::tbl -.-> MarketContextObservation
+  tbl_mc_sector_earnings["mc_sector_earnings"]:::tbl -.-> MarketContextObservation
+  tbl_proprietary_scores_history["proprietary_scores_history"]:::tbl -.-> MarketContextObservation
+  tbl_sector_fo_sentiment["sector_fo_sentiment"]:::tbl -.-> MarketContextObservation
   tbl_unified_recommendations["unified_recommendations"]:::tbl -.-> Recommendation
   tbl_unified_recommendations_history["unified_recommendations_history"]:::tbl -.-> Recommendation
   tbl_recommendation_log["recommendation_log"]:::tbl -.-> Recommendation

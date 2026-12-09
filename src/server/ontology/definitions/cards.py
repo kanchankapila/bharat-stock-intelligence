@@ -363,16 +363,96 @@ def cards() -> Tuple[DataCard, ...]:
 
         _c("feature_store", "Feature store", "FeatureVector",
            ("symbol", "date", "timeframe"),
-           "The rolling feature panel the models train on: returns, moving averages, "
-           "oscillators, volatility, volume and flow families.",
+           "Raw engineered returns, moving averages, oscillators, volatility, volume "
+           "and flow observations alongside explicitly separated forward labels.",
            cadence="daily", fresh="date", lag=5.0, use="caution",
            writers=("feature_engineering.py",),
+           forbidden=("target_ret_1d", "target_ret_5d", "target_ret_15d",
+                      "target_dir_1d", "target_dir_5d", "target_dir_15d"),
            caveats=("Values are the engineering layer's own output, so their meaning is set "
                     "by `feature_engineering.py` at a specific commit — cite the feature "
                     "version when a result depends on it.",
+                    "The active ensemble selects particular columns through its own SQL "
+                    "and derives a separate model matrix; this is not its complete input schema.",
                     "Pre-rebuild rows are not comparable with post-rebuild rows.",
                     "Fast-growing hypertable, so compression and retention apply and deep "
                     "history may be compressed away.")),
+
+        _c("stock_fundamentals", "Current fundamental values", "FundamentalSnapshot", ("symbol",),
+           "Latest fundamental and valuation fields used by the ensemble's scoring query.",
+           cadence="vendor_periodic", fresh="last_updated", use="caution",
+           caveats=("Current snapshot, not historical availability: do not replace the "
+                    "training loader's dated fundamentals_history join with this table.",
+                    "Provider ratio units and missing values retain their source meanings; "
+                    "a fresh row does not establish per-field coverage.")),
+
+        _c("credit_rating_events", "Credit rating announcements", "MarketContextObservation",
+           ("bse_code", "announcement_date", "rating_agency"),
+           "Announcement-dated rating actions counted by the ensemble's credit features.",
+           cadence="event_driven", fresh="fetched_at", use="caution",
+           writers=("credit_rating_fetcher.py",),
+           caveats=("Join through the verified stock identity, not company-name similarity.",
+                    "Announcement date is economic time; fetched_at records ingestion. "
+                    "Historical joins must not imply earlier platform knowledge.")),
+
+        _c("historical_fno_sentiment", "Historical stock derivatives context", "MarketContextObservation",
+           ("symbol", "date"),
+           "Stock-level PCR, max pain and implied-volatility observations selected as of "
+           "the signal session by the ensemble.",
+           cadence="per_session", fresh="updated_at", use="caution",
+           writers=("pcr_fetcher.py",),
+           caveats=("Aggregated positioning, not an expiry/strike option chain or a forecast.",
+                    "Same-session date alone does not establish intraday availability.")),
+
+        _c("macro_asset_prices", "Macro series observations", "MarketContextObservation", ("date", "symbol"),
+           "Named market-wide series supplying the ensemble's macro context.",
+           cadence="per_session", fresh="fetched_at", use="caution",
+           writers=("global_macro_fetcher.py", "mc_global_macro_fetcher.py",
+                    "india_macro_fetcher.py", "market_regime_fetcher.py", "fii_dii_fetcher.py",
+                    "pcr_fetcher.py", "preopen_fetcher.py", "mc_eco_calendar_fetcher.py",
+                    "mc_earnings_fetcher.py", "mf_sector_flow_fetcher.py", "mmi_fetcher.py",
+                    "nt_vix_fetcher.py"),
+           caveats=("close is a storage slot, not a common unit: series include prices, "
+                    "yields, percentages, flows and derived indicators.",
+                    "Different markets close at different times; date joins alone do not "
+                    "prove every series was available at an NSE decision cutoff.")),
+
+        _c("mc_pricefeed_daily", "MoneyControl daily price context", "MarketContextObservation",
+           ("symbol", "date"),
+           "Captured price, valuation, delivery and momentum fields used as ensemble "
+           "fallbacks when corresponding technical projection fields are missing.",
+           cadence="per_session", use="caution", writers=("mc_pricefeed_fetcher.py",),
+           caveats=("Vendor-derived metrics retain vendor definitions and units.",
+                    "Fallback copies are not independent corroborating sources; a dated "
+                    "snapshot is not proof of its availability before a historical decision.")),
+
+        _c("mc_sector_earnings", "Current sector earnings context", "MarketContextObservation",
+           ("sector_name",),
+           "Latest sector earnings-growth aggregates used as ensemble context.",
+           cadence="vendor_periodic", fresh="fetched_at", use="caution",
+           writers=("mc_earnings_fetcher.py",),
+           caveats=("Current sector snapshot without a historical period key. Its use on "
+                    "historical training rows is not point-in-time certified.",)),
+
+        _c("proprietary_scores_history", "Vendor score observations", "MarketContextObservation",
+           ("symbol", "date", "source", "score_type"),
+           "Dated provider scores pivoted into the ensemble's financial-distress and "
+           "valuation inputs.",
+           cadence="vendor_periodic", fresh="updated_at", use="caution",
+           writers=("moneycontrol_fetcher.py", "mc_stockvitals_history_fetcher.py",
+                    "tickertape_scorecard_fetcher.py"),
+           caveats=("Preserve both source and score_type; score_value has no universal unit.",
+                    "Vendor opinion is not an outcome label, calibrated probability or "
+                    "independent measured edge.")),
+
+        _c("sector_fo_sentiment", "Sector derivatives aggregates", "MarketContextObservation",
+           ("sector", "date"),
+           "Sector PCR and call/put open-interest aggregates used by the ensemble.",
+           cadence="per_session", use="caution", writers=("sector_fo_proxy.py",),
+           caveats=("symbol_count describes observed contributors, not the expected sector "
+                    "universe. A populated aggregate does not establish completeness.",
+                    "PCR is dimensionless; total_call_oi and total_put_oi retain the "
+                    "upstream contract-count basis.")),
 
         _c("unified_recommendations", "Served recommendations", "Recommendation",
            ("symbol", "computed_at", "timeframe"),

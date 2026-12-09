@@ -1038,6 +1038,9 @@ export const RETIRED_TECHNICAL_SIGNAL_COLUMNS: Record<string, string> = {
   cs_score:
     'cs_ranker DECOMMISSIONED 2026-08-31 (live CV AUC 0.176, worse than random). Its --score job ' +
     'is unscheduled, so the column is permanently NULL by design, not by defect.',
+  movement_probability:
+    'movement_predictor removed from the nightly chain on 2026-11-19 (AF-20261119-18); ' +
+    'no measured consumer justified daily retraining. Re-enable only with measured consumer evidence.',
 };
 
 /** SQL literal list for {@link RETIRED_TECHNICAL_SIGNAL_COLUMNS}. */
@@ -1964,26 +1967,6 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
       return { status: 'pass', detail: `${label} retrain last ran ${fmtDays(runAge)} ago; active model is ${fmtDays(activeAge)} old, AUC/rho ${row.active_auc ?? 'n/a'}` };
     },
   })),
-  {
-    // AF-20260927-20: the retrain's exit code and heartbeat read the same at 9% of the universe
-    // as at 100%, so a run that trained 207 of 2,216 symbols was green for weeks. 0.95 leaves room
-    // for symbols with no usable windows; no full-universe run exists yet to measure that against.
-    id: 'dl-training-coverage',
-    label: 'BiLSTM retrain trained on the universe',
-    category: 'ml',
-    critical: false,
-    sql: `SELECT notes, trained_at FROM model_registry WHERE model_name = 'BiLSTM' ORDER BY id DESC LIMIT 1`,
-    evaluate: (row) => {
-      if (!row) return { status: 'warn', detail: 'No BiLSTM retrain in model_registry' };
-      let coverage: { symbols_requested?: number; symbols_trained?: number; training_stop_reason?: string | null } | null = null;
-      try { coverage = row.notes ? JSON.parse(row.notes) : null; } catch { coverage = null; }
-      if (!coverage?.symbols_requested) return { status: 'warn', detail: 'Latest BiLSTM retrain recorded no coverage' };
-      const { symbols_requested: requested, symbols_trained: trained = 0, training_stop_reason: reason } = coverage;
-      const detail = `Latest BiLSTM retrain trained ${trained} of ${requested} symbols (${(100 * trained / requested).toFixed(1)}%)`;
-      if (trained / requested < 0.95) return { status: 'warn', detail: reason ? `${detail}, stopped by ${reason}` : detail };
-      return { status: 'pass', detail };
-    },
-  },
   {
     id: 'feature-store-freshness',
     label: 'feature_store freshness',
@@ -3544,12 +3527,13 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
     // stops being read), and it buried the real finding: the only 3 checks in the whole 106 with
     // a LITERALLY FROZEN detail string were the genuinely structurally-dead ones.
     //
-    // The discriminator is the measured value, not the verdict: `detail` carries the numbers each
+    // The candidate discriminator is the measured value, not the verdict: `detail` carries the numbers each
     // check just read ("Latest x row is 0.1d old", "2,208/2,366 (93.3%)"). A check whose detail
     // still MOVES is reading live input and its green is earned -- it could fail the moment that
-    // input turns bad. A check whose detail is byte-identical across 200+ runs is reading a frozen
-    // input, and THAT is the one that cannot fail. Measured on this DB: 103 moving vs 3 frozen.
-    // So stuck_good now means frozen-detail only, and the verdict-changing half is reported
+    // input turns bad. Byte-identical detail is only a candidate for investigation: a live
+    // uniqueness guard can remain at zero until a bad row arrives. Do not infer frozen input
+    // or inability to fail without source-freshness evidence and a failing control.
+    // So stuck_good means unchanged-detail only, and the verdict-changing half is reported
     // separately as context so a real transition is still visible.
     //
     // The data_quality_results join below is deliberate: without it, a check deleted from
@@ -3611,12 +3595,12 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
         const parts: string[] = [];
         if (bad > 0) {
           parts.push(
-            `${bad} check(s) have returned the SAME non-pass verdict on every one of their last 10+ runs: ${row?.stuck_bad_ids}. Either the defect is real and unactioned, or the check cannot pass — both mean it is currently providing no signal.`
+            `${bad} check(s) have returned the SAME non-pass verdict on every one of their last 10+ runs: ${row?.stuck_bad_ids}. Reconcile each with its existing finding: an unresolved defect or documented no-trust state may legitimately persist; the history alone does not prove the check is broken.`
           );
         }
         if (good > 0) {
           parts.push(
-            `${good} check(s) have passed on every one of their last 200+ runs AND reported a byte-identical measured value each time — reading a frozen input, so they cannot currently fail: ${row?.stuck_good_ids}.`
+            `${good} check(s) have passed on every one of their last 200+ runs AND reported a byte-identical measured value each time: ${row?.stuck_good_ids}. Candidates to investigate, not proof of frozen input: a healthy uniqueness invariant can legitimately remain zero. Check source freshness and demonstrate a failing control before declaring a monitor dead.`
           );
         }
         if (earned > 0) {

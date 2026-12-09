@@ -108,6 +108,15 @@
       <data key="tables">company_profiles</data>
       <data key="description">Narrative and high-level attributes about the issuer behind a ticker.</data>
     </node>
+    <node id="class:MarketContextObservation">
+      <data key="kind">class</data>
+      <data key="label">External market context</data>
+      <data key="layer">observation</data>
+      <data key="realization">table</data>
+      <data key="grain">source-specific natural key</data>
+      <data key="tables">credit_rating_events, historical_fno_sentiment, macro_asset_prices, mc_pricefeed_daily, mc_sector_earnings, proprietary_scores_history, sector_fo_sentiment</data>
+      <data key="description">Provider observations consumed by the ensemble: credit actions, derivatives aggregates, macro series and vendor scores. Each data card declares its own grain and availability caveats.</data>
+    </node>
     <node id="class:Observation">
       <data key="kind">class</data>
       <data key="label">Observation</data>
@@ -157,7 +166,7 @@
       <data key="layer">observation</data>
       <data key="realization">table</data>
       <data key="grain">(symbol, as_of_date)</data>
-      <data key="tables">fundamentals_history</data>
+      <data key="tables">fundamentals_history, stock_fundamentals</data>
       <data key="description">Vendor-supplied accounting ratios and market-cap for a symbol, captured with an as-of date. Lagging information: the publication delay is the point-in-time risk.</data>
     </node>
     <node id="class:AnalystEstimate">
@@ -918,7 +927,94 @@
       <data key="training_use">caution</data>
       <data key="writers">feature_engineering.py</data>
       <data key="pk">symbol, date, timeframe</data>
-      <data key="description">The rolling feature panel the models train on: returns, moving averages, oscillators, volatility, volume and flow families.</data>
+      <data key="description">Raw engineered returns, moving averages, oscillators, volatility, volume and flow observations alongside explicitly separated forward labels.</data>
+    </node>
+    <node id="table:stock_fundamentals">
+      <data key="kind">table</data>
+      <data key="label">Current fundamental values</data>
+      <data key="entity">FundamentalSnapshot</data>
+      <data key="grain">(symbol)</data>
+      <data key="cadence">vendor_periodic</data>
+      <data key="training_use">caution</data>
+      <data key="pk">symbol</data>
+      <data key="description">Latest fundamental and valuation fields used by the ensemble's scoring query.</data>
+    </node>
+    <node id="table:credit_rating_events">
+      <data key="kind">table</data>
+      <data key="label">Credit rating announcements</data>
+      <data key="entity">MarketContextObservation</data>
+      <data key="grain">(bse_code, announcement_date, rating_agency)</data>
+      <data key="cadence">event_driven</data>
+      <data key="training_use">caution</data>
+      <data key="writers">credit_rating_fetcher.py</data>
+      <data key="pk">bse_code, announcement_date, rating_agency</data>
+      <data key="description">Announcement-dated rating actions counted by the ensemble's credit features.</data>
+    </node>
+    <node id="table:historical_fno_sentiment">
+      <data key="kind">table</data>
+      <data key="label">Historical stock derivatives context</data>
+      <data key="entity">MarketContextObservation</data>
+      <data key="grain">(symbol, date)</data>
+      <data key="cadence">per_session</data>
+      <data key="training_use">caution</data>
+      <data key="writers">pcr_fetcher.py</data>
+      <data key="pk">symbol, date</data>
+      <data key="description">Stock-level PCR, max pain and implied-volatility observations selected as of the signal session by the ensemble.</data>
+    </node>
+    <node id="table:macro_asset_prices">
+      <data key="kind">table</data>
+      <data key="label">Macro series observations</data>
+      <data key="entity">MarketContextObservation</data>
+      <data key="grain">(date, symbol)</data>
+      <data key="cadence">per_session</data>
+      <data key="training_use">caution</data>
+      <data key="writers">global_macro_fetcher.py, mc_global_macro_fetcher.py, india_macro_fetcher.py, market_regime_fetcher.py, fii_dii_fetcher.py, pcr_fetcher.py, preopen_fetcher.py, mc_eco_calendar_fetcher.py, mc_earnings_fetcher.py, mf_sector_flow_fetcher.py, mmi_fetcher.py, nt_vix_fetcher.py</data>
+      <data key="pk">date, symbol</data>
+      <data key="description">Named market-wide series supplying the ensemble's macro context.</data>
+    </node>
+    <node id="table:mc_pricefeed_daily">
+      <data key="kind">table</data>
+      <data key="label">MoneyControl daily price context</data>
+      <data key="entity">MarketContextObservation</data>
+      <data key="grain">(symbol, date)</data>
+      <data key="cadence">per_session</data>
+      <data key="training_use">caution</data>
+      <data key="writers">mc_pricefeed_fetcher.py</data>
+      <data key="pk">symbol, date</data>
+      <data key="description">Captured price, valuation, delivery and momentum fields used as ensemble fallbacks when corresponding technical projection fields are missing.</data>
+    </node>
+    <node id="table:mc_sector_earnings">
+      <data key="kind">table</data>
+      <data key="label">Current sector earnings context</data>
+      <data key="entity">MarketContextObservation</data>
+      <data key="grain">(sector_name)</data>
+      <data key="cadence">vendor_periodic</data>
+      <data key="training_use">caution</data>
+      <data key="writers">mc_earnings_fetcher.py</data>
+      <data key="pk">sector_name</data>
+      <data key="description">Latest sector earnings-growth aggregates used as ensemble context.</data>
+    </node>
+    <node id="table:proprietary_scores_history">
+      <data key="kind">table</data>
+      <data key="label">Vendor score observations</data>
+      <data key="entity">MarketContextObservation</data>
+      <data key="grain">(symbol, date, source, score_type)</data>
+      <data key="cadence">vendor_periodic</data>
+      <data key="training_use">caution</data>
+      <data key="writers">moneycontrol_fetcher.py, mc_stockvitals_history_fetcher.py, tickertape_scorecard_fetcher.py</data>
+      <data key="pk">symbol, date, source, score_type</data>
+      <data key="description">Dated provider scores pivoted into the ensemble's financial-distress and valuation inputs.</data>
+    </node>
+    <node id="table:sector_fo_sentiment">
+      <data key="kind">table</data>
+      <data key="label">Sector derivatives aggregates</data>
+      <data key="entity">MarketContextObservation</data>
+      <data key="grain">(sector, date)</data>
+      <data key="cadence">per_session</data>
+      <data key="training_use">caution</data>
+      <data key="writers">sector_fo_proxy.py</data>
+      <data key="pk">sector, date</data>
+      <data key="description">Sector PCR and call/put open-interest aggregates used by the ensemble.</data>
     </node>
     <node id="table:unified_recommendations">
       <data key="kind">table</data>
@@ -1573,640 +1669,667 @@
     <edge id="e2" source="class:CompanyProfile" target="class:Instrument">
       <data key="edge_label">subclass_of</data>
     </edge>
-    <edge id="e3" source="class:Bar" target="class:Observation">
+    <edge id="e3" source="class:MarketContextObservation" target="class:Observation">
       <data key="edge_label">subclass_of</data>
     </edge>
-    <edge id="e4" source="class:IntradayBar" target="class:Observation">
+    <edge id="e4" source="class:Bar" target="class:Observation">
       <data key="edge_label">subclass_of</data>
     </edge>
-    <edge id="e5" source="class:DeliveryObservation" target="class:Observation">
+    <edge id="e5" source="class:IntradayBar" target="class:Observation">
       <data key="edge_label">subclass_of</data>
     </edge>
-    <edge id="e6" source="class:CorporateAction" target="class:Observation">
+    <edge id="e6" source="class:DeliveryObservation" target="class:Observation">
       <data key="edge_label">subclass_of</data>
     </edge>
-    <edge id="e7" source="class:FundamentalSnapshot" target="class:Observation">
+    <edge id="e7" source="class:CorporateAction" target="class:Observation">
       <data key="edge_label">subclass_of</data>
     </edge>
-    <edge id="e8" source="class:AnalystEstimate" target="class:Observation">
+    <edge id="e8" source="class:FundamentalSnapshot" target="class:Observation">
       <data key="edge_label">subclass_of</data>
     </edge>
-    <edge id="e9" source="class:EarningsSurprise" target="class:Observation">
+    <edge id="e9" source="class:AnalystEstimate" target="class:Observation">
       <data key="edge_label">subclass_of</data>
     </edge>
-    <edge id="e10" source="class:InsiderTransaction" target="class:Observation">
+    <edge id="e10" source="class:EarningsSurprise" target="class:Observation">
       <data key="edge_label">subclass_of</data>
     </edge>
-    <edge id="e11" source="class:BlockDeal" target="class:Observation">
+    <edge id="e11" source="class:InsiderTransaction" target="class:Observation">
       <data key="edge_label">subclass_of</data>
     </edge>
-    <edge id="e12" source="class:MFHolding" target="class:Observation">
+    <edge id="e12" source="class:BlockDeal" target="class:Observation">
       <data key="edge_label">subclass_of</data>
     </edge>
-    <edge id="e13" source="class:NewsItem" target="class:Observation">
+    <edge id="e13" source="class:MFHolding" target="class:Observation">
       <data key="edge_label">subclass_of</data>
     </edge>
-    <edge id="e14" source="class:OptionChainRow" target="class:Observation">
+    <edge id="e14" source="class:NewsItem" target="class:Observation">
       <data key="edge_label">subclass_of</data>
     </edge>
-    <edge id="e15" source="class:FuturesPositioning" target="class:Observation">
+    <edge id="e15" source="class:OptionChainRow" target="class:Observation">
       <data key="edge_label">subclass_of</data>
     </edge>
-    <edge id="e16" source="class:IndexDerivativesSnapshot" target="class:Observation">
+    <edge id="e16" source="class:FuturesPositioning" target="class:Observation">
       <data key="edge_label">subclass_of</data>
     </edge>
-    <edge id="e17" source="class:ParticipantPositioning" target="class:Observation">
+    <edge id="e17" source="class:IndexDerivativesSnapshot" target="class:Observation">
       <data key="edge_label">subclass_of</data>
     </edge>
-    <edge id="e18" source="class:TradabilityConstraint" target="class:Observation">
+    <edge id="e18" source="class:ParticipantPositioning" target="class:Observation">
       <data key="edge_label">subclass_of</data>
     </edge>
-    <edge id="e19" source="class:MoverSnapshot" target="class:Observation">
+    <edge id="e19" source="class:TradabilityConstraint" target="class:Observation">
       <data key="edge_label">subclass_of</data>
     </edge>
-    <edge id="e20" source="class:FeatureVector" target="class:PlatformOutput">
+    <edge id="e20" source="class:MoverSnapshot" target="class:Observation">
       <data key="edge_label">subclass_of</data>
     </edge>
-    <edge id="e21" source="class:TechnicalSignal" target="class:PlatformOutput">
+    <edge id="e21" source="class:FeatureVector" target="class:PlatformOutput">
       <data key="edge_label">subclass_of</data>
     </edge>
-    <edge id="e22" source="class:EngineScore" target="class:PlatformOutput">
+    <edge id="e22" source="class:TechnicalSignal" target="class:PlatformOutput">
       <data key="edge_label">subclass_of</data>
     </edge>
-    <edge id="e23" source="class:Recommendation" target="class:PlatformOutput">
+    <edge id="e23" source="class:EngineScore" target="class:PlatformOutput">
       <data key="edge_label">subclass_of</data>
     </edge>
-    <edge id="e24" source="class:ModelArtifact" target="class:PlatformOutput">
+    <edge id="e24" source="class:Recommendation" target="class:PlatformOutput">
       <data key="edge_label">subclass_of</data>
     </edge>
-    <edge id="e25" source="class:FeatureImportance" target="class:PlatformOutput">
+    <edge id="e25" source="class:ModelArtifact" target="class:PlatformOutput">
       <data key="edge_label">subclass_of</data>
     </edge>
-    <edge id="e26" source="class:EdgeReading" target="class:OutcomeRecord">
+    <edge id="e26" source="class:FeatureImportance" target="class:PlatformOutput">
       <data key="edge_label">subclass_of</data>
     </edge>
-    <edge id="e27" source="class:SignalOutcome" target="class:OutcomeRecord">
+    <edge id="e27" source="class:EdgeReading" target="class:OutcomeRecord">
       <data key="edge_label">subclass_of</data>
     </edge>
-    <edge id="e28" source="class:SignalExcursion" target="class:OutcomeRecord">
+    <edge id="e28" source="class:SignalOutcome" target="class:OutcomeRecord">
       <data key="edge_label">subclass_of</data>
     </edge>
-    <edge id="e29" source="class:ScreenerAppearance" target="class:CandidateRecord">
+    <edge id="e29" source="class:SignalExcursion" target="class:OutcomeRecord">
       <data key="edge_label">subclass_of</data>
     </edge>
-    <edge id="e30" source="class:ScreenerOutcome" target="class:OutcomeRecord">
+    <edge id="e30" source="class:ScreenerAppearance" target="class:CandidateRecord">
       <data key="edge_label">subclass_of</data>
     </edge>
-    <edge id="e31" source="class:EventTrigger" target="class:CandidateRecord">
+    <edge id="e31" source="class:ScreenerOutcome" target="class:OutcomeRecord">
       <data key="edge_label">subclass_of</data>
     </edge>
-    <edge id="e32" source="class:TechnicalSignalObservation" target="class:GovernanceRecord">
+    <edge id="e32" source="class:EventTrigger" target="class:CandidateRecord">
       <data key="edge_label">subclass_of</data>
     </edge>
-    <edge id="e33" source="class:Endpoint" target="class:GovernanceRecord">
+    <edge id="e33" source="class:TechnicalSignalObservation" target="class:GovernanceRecord">
       <data key="edge_label">subclass_of</data>
     </edge>
-    <edge id="e34" source="class:JobRun" target="class:GovernanceRecord">
+    <edge id="e34" source="class:Endpoint" target="class:GovernanceRecord">
       <data key="edge_label">subclass_of</data>
     </edge>
-    <edge id="e35" source="class:DataQualityCheck" target="class:GovernanceRecord">
+    <edge id="e35" source="class:JobRun" target="class:GovernanceRecord">
       <data key="edge_label">subclass_of</data>
     </edge>
-    <edge id="e36" source="class:DataContract" target="class:GovernanceRecord">
+    <edge id="e36" source="class:DataQualityCheck" target="class:GovernanceRecord">
       <data key="edge_label">subclass_of</data>
     </edge>
-    <edge id="e37" source="class:FeatureDefinition" target="class:GovernanceRecord">
+    <edge id="e37" source="class:DataContract" target="class:GovernanceRecord">
       <data key="edge_label">subclass_of</data>
     </edge>
-    <edge id="e38" source="class:DataWatermark" target="class:GovernanceRecord">
+    <edge id="e38" source="class:FeatureDefinition" target="class:GovernanceRecord">
       <data key="edge_label">subclass_of</data>
     </edge>
-    <edge id="e39" source="class:GraphNode" target="class:GovernanceRecord">
+    <edge id="e39" source="class:DataWatermark" target="class:GovernanceRecord">
       <data key="edge_label">subclass_of</data>
     </edge>
-    <edge id="e40" source="class:GraphEdge" target="class:GovernanceRecord">
+    <edge id="e40" source="class:GraphNode" target="class:GovernanceRecord">
       <data key="edge_label">subclass_of</data>
     </edge>
-    <edge id="e41" source="class:EvidenceRecord" target="class:GovernanceRecord">
+    <edge id="e41" source="class:GraphEdge" target="class:GovernanceRecord">
       <data key="edge_label">subclass_of</data>
     </edge>
-    <edge id="e42" source="table:stock_ohlcv" target="class:Bar">
+    <edge id="e42" source="class:EvidenceRecord" target="class:GovernanceRecord">
+      <data key="edge_label">subclass_of</data>
+    </edge>
+    <edge id="e43" source="table:stock_ohlcv" target="class:Bar">
+      <data key="edge_label">realizes</data>
+    </edge>
+    <edge id="e44" source="table:intraday_ohlcv" target="class:IntradayBar">
+      <data key="edge_label">realizes</data>
+    </edge>
+    <edge id="e45" source="table:stock_delivery_data" target="class:DeliveryObservation">
+      <data key="edge_label">realizes</data>
+    </edge>
+    <edge id="e46" source="table:stock_delivery_volume" target="class:DeliveryObservation">
+      <data key="edge_label">realizes</data>
+    </edge>
+    <edge id="e47" source="table:stock_master" target="class:Equity">
+      <data key="edge_label">realizes</data>
+    </edge>
+    <edge id="e48" source="table:company_profiles" target="class:CompanyProfile">
+      <data key="edge_label">realizes</data>
+    </edge>
+    <edge id="e49" source="table:corporate_actions" target="class:CorporateAction">
+      <data key="edge_label">realizes</data>
+    </edge>
+    <edge id="e50" source="table:fundamentals_history" target="class:FundamentalSnapshot">
+      <data key="edge_label">realizes</data>
+    </edge>
+    <edge id="e51" source="table:analyst_estimates_history" target="class:AnalystEstimate">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e43" source="table:intraday_ohlcv" target="class:IntradayBar">
+    <edge id="e52" source="table:eps_surprise_history" target="class:EarningsSurprise">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e44" source="table:stock_delivery_data" target="class:DeliveryObservation">
+    <edge id="e53" source="table:insider_trades" target="class:InsiderTransaction">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e45" source="table:stock_delivery_volume" target="class:DeliveryObservation">
+    <edge id="e54" source="table:block_deals" target="class:BlockDeal">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e46" source="table:stock_master" target="class:Equity">
+    <edge id="e55" source="table:stock_mf_holdings" target="class:MFHolding">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e47" source="table:company_profiles" target="class:CompanyProfile">
+    <edge id="e56" source="table:news_sentiment_items" target="class:NewsItem">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e48" source="table:corporate_actions" target="class:CorporateAction">
+    <edge id="e57" source="table:news_symbol_link" target="class:NewsItem">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e49" source="table:fundamentals_history" target="class:FundamentalSnapshot">
+    <edge id="e58" source="table:nse_corporate_announcements" target="class:NewsItem">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e50" source="table:analyst_estimates_history" target="class:AnalystEstimate">
+    <edge id="e59" source="table:nse_results_filings" target="class:CorporateAction">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e51" source="table:eps_surprise_history" target="class:EarningsSurprise">
+    <edge id="e60" source="table:so_option_chain" target="class:OptionChainRow">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e52" source="table:insider_trades" target="class:InsiderTransaction">
+    <edge id="e61" source="table:stock_futures_oi_history" target="class:FuturesPositioning">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e53" source="table:block_deals" target="class:BlockDeal">
+    <edge id="e62" source="table:nse_participant_positions" target="class:ParticipantPositioning">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e54" source="table:stock_mf_holdings" target="class:MFHolding">
+    <edge id="e63" source="table:nse_fo_ban_list" target="class:TradabilityConstraint">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e55" source="table:news_sentiment_items" target="class:NewsItem">
+    <edge id="e64" source="table:fno_rollover" target="class:FuturesPositioning">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e56" source="table:news_symbol_link" target="class:NewsItem">
+    <edge id="e65" source="table:index_max_pain" target="class:IndexDerivativesSnapshot">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e57" source="table:nse_corporate_announcements" target="class:NewsItem">
+    <edge id="e66" source="table:nt_index_pcr_ts" target="class:IndexDerivativesSnapshot">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e58" source="table:nse_results_filings" target="class:CorporateAction">
+    <edge id="e67" source="table:mover_snapshots" target="class:MoverSnapshot">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e59" source="table:so_option_chain" target="class:OptionChainRow">
+    <edge id="e68" source="table:stock_event_triggers" target="class:EventTrigger">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e60" source="table:stock_futures_oi_history" target="class:FuturesPositioning">
+    <edge id="e69" source="table:market_regimes" target="class:RegimeState">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e61" source="table:nse_participant_positions" target="class:ParticipantPositioning">
+    <edge id="e70" source="table:market_breadth" target="class:BreadthObservation">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e62" source="table:nse_fo_ban_list" target="class:TradabilityConstraint">
+    <edge id="e71" source="table:intraday_regime_history" target="class:RegimeState">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e63" source="table:fno_rollover" target="class:FuturesPositioning">
+    <edge id="e72" source="table:sector_rrg_history" target="class:SectorRotationPoint">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e64" source="table:index_max_pain" target="class:IndexDerivativesSnapshot">
+    <edge id="e73" source="table:technical_signals" target="class:TechnicalSignal">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e65" source="table:nt_index_pcr_ts" target="class:IndexDerivativesSnapshot">
+    <edge id="e74" source="table:technical_signal_observations" target="class:TechnicalSignalObservation">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e66" source="table:mover_snapshots" target="class:MoverSnapshot">
+    <edge id="e75" source="table:feature_store" target="class:FeatureVector">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e67" source="table:stock_event_triggers" target="class:EventTrigger">
+    <edge id="e76" source="table:stock_fundamentals" target="class:FundamentalSnapshot">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e68" source="table:market_regimes" target="class:RegimeState">
+    <edge id="e77" source="table:credit_rating_events" target="class:MarketContextObservation">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e69" source="table:market_breadth" target="class:BreadthObservation">
+    <edge id="e78" source="table:historical_fno_sentiment" target="class:MarketContextObservation">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e70" source="table:intraday_regime_history" target="class:RegimeState">
+    <edge id="e79" source="table:macro_asset_prices" target="class:MarketContextObservation">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e71" source="table:sector_rrg_history" target="class:SectorRotationPoint">
+    <edge id="e80" source="table:mc_pricefeed_daily" target="class:MarketContextObservation">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e72" source="table:technical_signals" target="class:TechnicalSignal">
+    <edge id="e81" source="table:mc_sector_earnings" target="class:MarketContextObservation">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e73" source="table:technical_signal_observations" target="class:TechnicalSignalObservation">
+    <edge id="e82" source="table:proprietary_scores_history" target="class:MarketContextObservation">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e74" source="table:feature_store" target="class:FeatureVector">
+    <edge id="e83" source="table:sector_fo_sentiment" target="class:MarketContextObservation">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e75" source="table:unified_recommendations" target="class:Recommendation">
+    <edge id="e84" source="table:unified_recommendations" target="class:Recommendation">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e76" source="table:unified_recommendations_history" target="class:Recommendation">
+    <edge id="e85" source="table:unified_recommendations_history" target="class:Recommendation">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e77" source="table:recommendation_log" target="class:Recommendation">
+    <edge id="e86" source="table:recommendation_log" target="class:Recommendation">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e78" source="table:call_attribution" target="class:SignalOutcome">
+    <edge id="e87" source="table:call_attribution" target="class:SignalOutcome">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e79" source="table:intraday_recommendations" target="class:Recommendation">
+    <edge id="e88" source="table:intraday_recommendations" target="class:Recommendation">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e80" source="table:intraday_recommendations_history" target="class:Recommendation">
+    <edge id="e89" source="table:intraday_recommendations_history" target="class:Recommendation">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e81" source="table:intraday_recommendation_outcomes" target="class:SignalOutcome">
+    <edge id="e90" source="table:intraday_recommendation_outcomes" target="class:SignalOutcome">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e82" source="table:unified_signals" target="class:TechnicalSignal">
+    <edge id="e91" source="table:unified_signals" target="class:TechnicalSignal">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e83" source="table:confluence_signals" target="class:EngineScore">
+    <edge id="e92" source="table:confluence_signals" target="class:EngineScore">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e84" source="table:engine_composite_scores" target="class:EngineScore">
+    <edge id="e93" source="table:engine_composite_scores" target="class:EngineScore">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e85" source="table:signal_outcomes" target="class:SignalOutcome">
+    <edge id="e94" source="table:signal_outcomes" target="class:SignalOutcome">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e86" source="table:unified_signal_outcomes" target="class:SignalOutcome">
+    <edge id="e95" source="table:unified_signal_outcomes" target="class:SignalOutcome">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e87" source="table:signal_excursions" target="class:SignalExcursion">
+    <edge id="e96" source="table:signal_excursions" target="class:SignalExcursion">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e88" source="table:screener_master" target="class:Screener">
+    <edge id="e97" source="table:screener_master" target="class:Screener">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e89" source="table:stock_scores" target="class:EngineScore">
+    <edge id="e98" source="table:stock_scores" target="class:EngineScore">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e90" source="table:live_screener_appearances" target="class:ScreenerAppearance">
+    <edge id="e99" source="table:live_screener_appearances" target="class:ScreenerAppearance">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e91" source="table:live_screener_outcomes" target="class:ScreenerOutcome">
+    <edge id="e100" source="table:live_screener_outcomes" target="class:ScreenerOutcome">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e92" source="table:job_heartbeat" target="class:JobRun">
+    <edge id="e101" source="table:job_heartbeat" target="class:JobRun">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e93" source="table:data_quality_results" target="class:DataQualityCheck">
+    <edge id="e102" source="table:data_quality_results" target="class:DataQualityCheck">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e94" source="table:model_registry" target="class:ModelArtifact">
+    <edge id="e103" source="table:model_registry" target="class:ModelArtifact">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e95" source="table:feature_importance_log" target="class:FeatureImportance">
+    <edge id="e104" source="table:feature_importance_log" target="class:FeatureImportance">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e96" source="table:factor_edge_history" target="class:EdgeReading">
+    <edge id="e105" source="table:factor_edge_history" target="class:EdgeReading">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e97" source="table:market_endpoint_registry" target="class:Endpoint">
+    <edge id="e106" source="table:market_endpoint_registry" target="class:Endpoint">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e98" source="table:url_endpoints" target="class:Endpoint">
+    <edge id="e107" source="table:url_endpoints" target="class:Endpoint">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e99" source="table:nse_stocks" target="class:Equity">
+    <edge id="e108" source="table:nse_stocks" target="class:Equity">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e100" source="table:mc_scid_map" target="class:ScripCodeMapping">
+    <edge id="e109" source="table:mc_scid_map" target="class:ScripCodeMapping">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e101" source="table:market_issuer" target="class:Issuer">
+    <edge id="e110" source="table:market_issuer" target="class:Issuer">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e102" source="table:market_instrument" target="class:Instrument">
+    <edge id="e111" source="table:market_instrument" target="class:Instrument">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e103" source="table:market_listing" target="class:Listing">
+    <edge id="e112" source="table:market_listing" target="class:Listing">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e104" source="table:market_identifier" target="class:ProviderIdentifier">
+    <edge id="e113" source="table:market_identifier" target="class:ProviderIdentifier">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e105" source="table:market_identifier_gap" target="class:ProviderIdentifier">
+    <edge id="e114" source="table:market_identifier_gap" target="class:ProviderIdentifier">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e106" source="table:market_graph_node" target="class:GraphNode">
+    <edge id="e115" source="table:market_graph_node" target="class:GraphNode">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e107" source="table:market_graph_edge" target="class:GraphEdge">
+    <edge id="e116" source="table:market_graph_edge" target="class:GraphEdge">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e108" source="table:market_evidence" target="class:EvidenceRecord">
+    <edge id="e117" source="table:market_evidence" target="class:EvidenceRecord">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e109" source="table:market_claim" target="class:MarketClaim">
+    <edge id="e118" source="table:market_claim" target="class:MarketClaim">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e110" source="table:market_claim_evidence" target="class:EvidenceRecord">
+    <edge id="e119" source="table:market_claim_evidence" target="class:EvidenceRecord">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e111" source="table:market_decision_event" target="class:DecisionEvent">
+    <edge id="e120" source="table:market_decision_event" target="class:DecisionEvent">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e112" source="table:market_decision_evidence" target="class:DecisionEvent">
+    <edge id="e121" source="table:market_decision_evidence" target="class:DecisionEvent">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e113" source="table:market_decision_outcome" target="class:DecisionOutcome">
+    <edge id="e122" source="table:market_decision_outcome" target="class:DecisionOutcome">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e114" source="table:market_data_contract" target="class:DataContract">
+    <edge id="e123" source="table:market_data_contract" target="class:DataContract">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e115" source="table:semantic_feature_definition" target="class:FeatureDefinition">
+    <edge id="e124" source="table:semantic_feature_definition" target="class:FeatureDefinition">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e116" source="table:market_data_watermark" target="class:DataWatermark">
+    <edge id="e125" source="table:market_data_watermark" target="class:DataWatermark">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e117" source="table:screener_catalog" target="class:Screener">
+    <edge id="e126" source="table:screener_catalog" target="class:Screener">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e118" source="table:telegram_report_log" target="class:JobRun">
+    <edge id="e127" source="table:telegram_report_log" target="class:JobRun">
       <data key="edge_label">realizes</data>
     </edge>
-    <edge id="e119" source="class:Equity" target="class:Bar">
+    <edge id="e128" source="class:Equity" target="class:Bar">
       <data key="edge_label">relation</data>
       <data key="edge_label">instrumentHasBar</data>
       <data key="edge_cardinality">1:N</data>
       <data key="edge_graded_status">live</data>
     </edge>
-    <edge id="e120" source="class:Equity" target="class:IntradayBar">
+    <edge id="e129" source="class:Equity" target="class:IntradayBar">
       <data key="edge_label">relation</data>
       <data key="edge_label">instrumentHasIntradayBar</data>
       <data key="edge_cardinality">1:N</data>
       <data key="edge_graded_status">live</data>
     </edge>
-    <edge id="e121" source="class:Equity" target="class:DeliveryObservation">
+    <edge id="e130" source="class:Equity" target="class:DeliveryObservation">
       <data key="edge_label">relation</data>
       <data key="edge_label">instrumentHasDelivery</data>
       <data key="edge_cardinality">1:N</data>
       <data key="edge_graded_status">research-candidate</data>
     </edge>
-    <edge id="e122" source="class:Equity" target="class:CorporateAction">
+    <edge id="e131" source="class:Equity" target="class:CorporateAction">
       <data key="edge_label">relation</data>
       <data key="edge_label">instrumentHasCorporateAction</data>
       <data key="edge_cardinality">1:N</data>
       <data key="edge_graded_status">live</data>
     </edge>
-    <edge id="e123" source="class:Equity" target="class:FundamentalSnapshot">
+    <edge id="e132" source="class:Equity" target="class:FundamentalSnapshot">
       <data key="edge_label">relation</data>
       <data key="edge_label">instrumentHasFundamentalSnapshot</data>
       <data key="edge_cardinality">1:N</data>
       <data key="edge_graded_status">measured</data>
     </edge>
-    <edge id="e124" source="class:Equity" target="class:AnalystEstimate">
+    <edge id="e133" source="class:Equity" target="class:AnalystEstimate">
       <data key="edge_label">relation</data>
       <data key="edge_label">instrumentHasAnalystEstimate</data>
       <data key="edge_cardinality">1:N</data>
       <data key="edge_graded_status">ungraded</data>
     </edge>
-    <edge id="e125" source="class:Equity" target="class:EarningsSurprise">
+    <edge id="e134" source="class:Equity" target="class:EarningsSurprise">
       <data key="edge_label">relation</data>
       <data key="edge_label">instrumentHasEarningsSurprise</data>
       <data key="edge_cardinality">1:N</data>
       <data key="edge_graded_status">ungraded</data>
     </edge>
-    <edge id="e126" source="class:Equity" target="class:InsiderTransaction">
+    <edge id="e135" source="class:Equity" target="class:InsiderTransaction">
       <data key="edge_label">relation</data>
       <data key="edge_label">instrumentHasInsiderTransaction</data>
       <data key="edge_cardinality">1:N</data>
       <data key="edge_graded_status">measured</data>
     </edge>
-    <edge id="e127" source="class:Equity" target="class:BlockDeal">
+    <edge id="e136" source="class:Equity" target="class:BlockDeal">
       <data key="edge_label">relation</data>
       <data key="edge_label">instrumentHasBlockDeal</data>
       <data key="edge_cardinality">1:N</data>
       <data key="edge_graded_status">measured</data>
     </edge>
-    <edge id="e128" source="class:Equity" target="class:MFHolding">
+    <edge id="e137" source="class:Equity" target="class:MFHolding">
       <data key="edge_label">relation</data>
       <data key="edge_label">instrumentHasMFHolding</data>
       <data key="edge_cardinality">1:N</data>
       <data key="edge_graded_status">ungraded</data>
     </edge>
-    <edge id="e129" source="class:Equity" target="class:OptionChainRow">
+    <edge id="e138" source="class:Equity" target="class:OptionChainRow">
       <data key="edge_label">relation</data>
       <data key="edge_label">instrumentHasOptionChain</data>
       <data key="edge_cardinality">1:N</data>
       <data key="edge_graded_status">ungraded</data>
     </edge>
-    <edge id="e130" source="class:Equity" target="class:FuturesPositioning">
+    <edge id="e139" source="class:Equity" target="class:FuturesPositioning">
       <data key="edge_label">relation</data>
       <data key="edge_label">instrumentHasFuturesPositioning</data>
       <data key="edge_cardinality">1:N</data>
       <data key="edge_graded_status">low-data</data>
     </edge>
-    <edge id="e131" source="class:Equity" target="class:FeatureVector">
+    <edge id="e140" source="class:Equity" target="class:FeatureVector">
       <data key="edge_label">relation</data>
       <data key="edge_label">instrumentHasFeatureVector</data>
       <data key="edge_cardinality">1:N</data>
       <data key="edge_graded_status">live</data>
     </edge>
-    <edge id="e132" source="class:Equity" target="class:TechnicalSignal">
+    <edge id="e141" source="class:Equity" target="class:TechnicalSignal">
       <data key="edge_label">relation</data>
       <data key="edge_label">instrumentHasTechnicalSignal</data>
       <data key="edge_cardinality">1:N</data>
       <data key="edge_graded_status">live</data>
     </edge>
-    <edge id="e133" source="class:Equity" target="class:Recommendation">
+    <edge id="e142" source="class:Equity" target="class:Recommendation">
       <data key="edge_label">relation</data>
       <data key="edge_label">instrumentServedRecommendation</data>
       <data key="edge_cardinality">1:N</data>
       <data key="edge_graded_status">live</data>
     </edge>
-    <edge id="e134" source="class:TechnicalSignal" target="class:SignalOutcome">
+    <edge id="e143" source="class:TechnicalSignal" target="class:SignalOutcome">
       <data key="edge_label">relation</data>
       <data key="edge_label">signalResolvedToOutcome</data>
       <data key="edge_cardinality">N:1</data>
       <data key="edge_graded_status">live</data>
     </edge>
-    <edge id="e135" source="class:SignalOutcome" target="class:SignalExcursion">
+    <edge id="e144" source="class:SignalOutcome" target="class:SignalExcursion">
       <data key="edge_label">relation</data>
       <data key="edge_label">outcomeHasExcursion</data>
       <data key="edge_cardinality">1:1</data>
       <data key="edge_graded_status">live</data>
     </edge>
-    <edge id="e136" source="class:NewsItem" target="class:Equity">
+    <edge id="e145" source="class:NewsItem" target="class:Equity">
       <data key="edge_label">relation</data>
       <data key="edge_label">newsMentionsInstrument</data>
       <data key="edge_cardinality">N:M</data>
       <data key="edge_graded_status">measured</data>
     </edge>
-    <edge id="e137" source="class:Equity" target="class:EventTrigger">
+    <edge id="e146" source="class:Equity" target="class:EventTrigger">
       <data key="edge_label">relation</data>
       <data key="edge_label">instrumentHasEventTrigger</data>
       <data key="edge_cardinality">1:N</data>
       <data key="edge_graded_status">ungraded</data>
     </edge>
-    <edge id="e138" source="class:Equity" target="class:MoverSnapshot">
+    <edge id="e147" source="class:Equity" target="class:MoverSnapshot">
       <data key="edge_label">relation</data>
       <data key="edge_label">instrumentHasMoverSnapshot</data>
       <data key="edge_cardinality">1:N</data>
       <data key="edge_graded_status">measured</data>
     </edge>
-    <edge id="e139" source="class:Screener" target="class:Equity">
+    <edge id="e148" source="class:Screener" target="class:Equity">
       <data key="edge_label">relation</data>
       <data key="edge_label">screenerSurfacesInstrument</data>
       <data key="edge_cardinality">N:M</data>
       <data key="edge_graded_status">live</data>
     </edge>
-    <edge id="e140" source="class:ScreenerAppearance" target="class:ScreenerOutcome">
+    <edge id="e149" source="class:ScreenerAppearance" target="class:ScreenerOutcome">
       <data key="edge_label">relation</data>
       <data key="edge_label">appearanceHasOutcome</data>
       <data key="edge_cardinality">1:1</data>
       <data key="edge_graded_status">live</data>
     </edge>
-    <edge id="e141" source="class:Index" target="class:IndexDerivativesSnapshot">
+    <edge id="e150" source="class:Index" target="class:IndexDerivativesSnapshot">
       <data key="edge_label">relation</data>
       <data key="edge_label">indexHasDerivativesSnapshot</data>
       <data key="edge_cardinality">1:N</data>
       <data key="edge_graded_status">ungraded</data>
     </edge>
-    <edge id="e142" source="class:RegimeState" target="class:Bar">
+    <edge id="e151" source="class:RegimeState" target="class:Bar">
       <data key="edge_label">relation</data>
       <data key="edge_label">regimeConditionsBar</data>
       <data key="edge_cardinality">1:N</data>
       <data key="edge_graded_status">live</data>
     </edge>
-    <edge id="e143" source="class:RegimeState" target="class:EngineScore">
+    <edge id="e152" source="class:RegimeState" target="class:EngineScore">
       <data key="edge_label">relation</data>
       <data key="edge_label">regimeModulatesEngineWeight</data>
       <data key="edge_cardinality">1:N</data>
       <data key="edge_graded_status">live</data>
     </edge>
-    <edge id="e144" source="class:SectorRotationPoint" target="class:Equity">
+    <edge id="e153" source="class:SectorRotationPoint" target="class:Equity">
       <data key="edge_label">relation</data>
       <data key="edge_label">sectorRotationInformsInstrument</data>
       <data key="edge_cardinality">N:M</data>
       <data key="edge_graded_status">research-candidate</data>
     </edge>
-    <edge id="e145" source="class:EdgeReading" target="class:ModelArtifact">
+    <edge id="e154" source="class:EdgeReading" target="class:ModelArtifact">
       <data key="edge_label">relation</data>
       <data key="edge_label">edgeReadingGatesModelInput</data>
       <data key="edge_cardinality">N:1</data>
       <data key="edge_graded_status">measured</data>
     </edge>
-    <edge id="e146" source="class:ModelArtifact" target="class:FeatureImportance">
+    <edge id="e155" source="class:ModelArtifact" target="class:FeatureImportance">
       <data key="edge_label">relation</data>
       <data key="edge_label">modelProducesImportance</data>
       <data key="edge_cardinality">1:N</data>
       <data key="edge_graded_status">live</data>
     </edge>
-    <edge id="e147" source="class:Endpoint" target="class:Observation">
+    <edge id="e156" source="class:Endpoint" target="class:Observation">
       <data key="edge_label">relation</data>
       <data key="edge_label">endpointServesObservation</data>
       <data key="edge_cardinality">N:M</data>
       <data key="edge_graded_status">live</data>
     </edge>
-    <edge id="e148" source="class:Issuer" target="class:Instrument">
+    <edge id="e157" source="class:Issuer" target="class:Instrument">
       <data key="edge_label">relation</data>
       <data key="edge_label">issuerIssuesInstrument</data>
       <data key="edge_cardinality">1:N</data>
       <data key="edge_graded_status">live</data>
     </edge>
-    <edge id="e149" source="class:Instrument" target="class:Listing">
+    <edge id="e158" source="class:Instrument" target="class:Listing">
       <data key="edge_label">relation</data>
       <data key="edge_label">instrumentHasListing</data>
       <data key="edge_cardinality">1:N</data>
       <data key="edge_graded_status">live</data>
     </edge>
-    <edge id="e150" source="class:Instrument" target="class:ProviderIdentifier">
+    <edge id="e159" source="class:Instrument" target="class:ProviderIdentifier">
       <data key="edge_label">relation</data>
       <data key="edge_label">instrumentHasProviderIdentifier</data>
       <data key="edge_cardinality">1:N</data>
       <data key="edge_graded_status">live</data>
     </edge>
-    <edge id="e151" source="class:GraphNode" target="class:GraphNode">
+    <edge id="e160" source="class:GraphNode" target="class:GraphNode">
       <data key="edge_label">relation</data>
       <data key="edge_label">graphNodeConnects</data>
       <data key="edge_cardinality">1:N</data>
       <data key="edge_graded_status">live</data>
     </edge>
-    <edge id="e152" source="class:EvidenceRecord" target="class:MarketClaim">
+    <edge id="e161" source="class:EvidenceRecord" target="class:MarketClaim">
       <data key="edge_label">relation</data>
       <data key="edge_label">evidenceSupportsClaim</data>
       <data key="edge_cardinality">N:M</data>
       <data key="edge_graded_status">ungraded</data>
     </edge>
-    <edge id="e153" source="class:DecisionEvent" target="class:EvidenceRecord">
+    <edge id="e162" source="class:DecisionEvent" target="class:EvidenceRecord">
       <data key="edge_label">relation</data>
       <data key="edge_label">decisionHasEvidence</data>
       <data key="edge_cardinality">1:N</data>
       <data key="edge_graded_status">live</data>
     </edge>
-    <edge id="e154" source="class:DecisionEvent" target="class:DecisionOutcome">
+    <edge id="e163" source="class:DecisionEvent" target="class:DecisionOutcome">
       <data key="edge_label">relation</data>
       <data key="edge_label">decisionHasOutcome</data>
       <data key="edge_cardinality">1:N</data>
       <data key="edge_graded_status">live</data>
     </edge>
-    <edge id="e155" source="class:DataContract" target="class:FeatureDefinition">
+    <edge id="e164" source="class:DataContract" target="class:FeatureDefinition">
       <data key="edge_label">relation</data>
       <data key="edge_label">contractDescribesFeature</data>
       <data key="edge_cardinality">N:M</data>
       <data key="edge_graded_status">live</data>
     </edge>
-    <edge id="e156" source="class:DataWatermark" target="class:DecisionEvent">
+    <edge id="e165" source="class:DataWatermark" target="class:DecisionEvent">
       <data key="edge_label">relation</data>
       <data key="edge_label">watermarkGatesDecision</data>
       <data key="edge_cardinality">1:N</data>
       <data key="edge_graded_status">live</data>
     </edge>
-    <edge id="e157" source="class:JobRun" target="class:PlatformOutput">
+    <edge id="e166" source="class:JobRun" target="class:PlatformOutput">
       <data key="edge_label">relation</data>
       <data key="edge_label">jobProducesOutput</data>
       <data key="edge_cardinality">1:N</data>
       <data key="edge_graded_status">live</data>
     </edge>
-    <edge id="e158" source="metric:delivery_surprise_z" target="table:stock_delivery_data">
+    <edge id="e167" source="metric:delivery_surprise_z" target="table:stock_delivery_data">
       <data key="edge_label">derived_from</data>
     </edge>
-    <edge id="e159" source="metric:close_price" target="table:stock_ohlcv">
+    <edge id="e168" source="metric:close_price" target="table:stock_ohlcv">
       <data key="edge_label">derived_from</data>
     </edge>
-    <edge id="e160" source="metric:delivery_pct_latest" target="table:stock_delivery_data">
+    <edge id="e169" source="metric:delivery_pct_latest" target="table:stock_delivery_data">
       <data key="edge_label">derived_from</data>
     </edge>
-    <edge id="e161" source="metric:delivery_pct_30d_average" target="table:stock_delivery_data">
+    <edge id="e170" source="metric:delivery_pct_30d_average" target="table:stock_delivery_data">
       <data key="edge_label">derived_from</data>
     </edge>
-    <edge id="e162" source="metric:rsi_14_latest" target="table:technical_signals">
+    <edge id="e171" source="metric:rsi_14_latest" target="table:technical_signals">
       <data key="edge_label">derived_from</data>
     </edge>
-    <edge id="e163" source="metric:signal_win_rate_5d" target="table:signal_outcomes">
+    <edge id="e172" source="metric:signal_win_rate_5d" target="table:signal_outcomes">
       <data key="edge_label">derived_from</data>
     </edge>
-    <edge id="e164" source="metric:usable_factor_readings_5d" target="table:factor_edge_history">
+    <edge id="e173" source="metric:usable_factor_readings_5d" target="table:factor_edge_history">
       <data key="edge_label">derived_from</data>
     </edge>
-    <edge id="e165" source="metric:unified_score_latest" target="table:unified_recommendations">
+    <edge id="e174" source="metric:unified_score_latest" target="table:unified_recommendations">
       <data key="edge_label">derived_from</data>
     </edge>
-    <edge id="e166" source="metric:confluence_score_latest" target="table:confluence_signals">
+    <edge id="e175" source="metric:confluence_score_latest" target="table:confluence_signals">
       <data key="edge_label">derived_from</data>
     </edge>
-    <edge id="e167" source="metric:index_pcr_latest" target="table:nt_index_pcr_ts">
+    <edge id="e176" source="metric:index_pcr_latest" target="table:nt_index_pcr_ts">
       <data key="edge_label">derived_from</data>
     </edge>
-    <edge id="e168" source="metric:rollover_pct_latest" target="table:fno_rollover">
+    <edge id="e177" source="metric:rollover_pct_latest" target="table:fno_rollover">
       <data key="edge_label">derived_from</data>
     </edge>
-    <edge id="e169" source="metric:market_breadth_latest" target="table:market_breadth">
+    <edge id="e178" source="metric:market_breadth_latest" target="table:market_breadth">
       <data key="edge_label">derived_from</data>
     </edge>
-    <edge id="e170" source="metric:current_regime" target="table:market_regimes">
+    <edge id="e179" source="metric:current_regime" target="table:market_regimes">
       <data key="edge_label">derived_from</data>
     </edge>
-    <edge id="e171" source="metric:asm_flag_latest" target="table:technical_signals">
+    <edge id="e180" source="metric:asm_flag_latest" target="table:technical_signals">
       <data key="edge_label">derived_from</data>
     </edge>
-    <edge id="e172" source="metric:analyst_consensus_latest" target="table:analyst_estimates_history">
+    <edge id="e181" source="metric:analyst_consensus_latest" target="table:analyst_estimates_history">
       <data key="edge_label">derived_from</data>
     </edge>
-    <edge id="e173" source="metric:screener_5d_forward_return" target="table:live_screener_outcomes">
+    <edge id="e182" source="metric:screener_5d_forward_return" target="table:live_screener_outcomes">
       <data key="edge_label">derived_from</data>
     </edge>
-    <edge id="e174" source="metric:news_sentiment_5d" target="table:news_symbol_link">
+    <edge id="e183" source="metric:news_sentiment_5d" target="table:news_symbol_link">
       <data key="edge_label">derived_from</data>
     </edge>
-    <edge id="e175" source="metric:excursion_path_5d" target="table:signal_excursions">
+    <edge id="e184" source="metric:excursion_path_5d" target="table:signal_excursions">
       <data key="edge_label">derived_from</data>
     </edge>
   </graph>

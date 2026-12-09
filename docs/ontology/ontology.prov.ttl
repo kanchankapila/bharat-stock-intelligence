@@ -116,8 +116,8 @@ bsis:insider_trades     rdf:type prov:Entity ;
     bsis:cadence "event_driven" ;
     prov:wasGeneratedBy bsi:job_moneycontrol-fetcher-py .
 
-bsi:job_moneycontrol-fetcher-py     rdf:type prov:Activity ;
-    rdfs:label "moneycontrol_fetcher.py" .
+bsi:job_moneycontrol-fetcher-py     rdf:type prov:Activity, prov:Activity ;
+    rdfs:label "moneycontrol_fetcher.py", "moneycontrol_fetcher.py" .
 
 bsis:block_deals     rdf:type prov:Entity ;
     dct:title "Block and bulk deals" ;
@@ -309,6 +309,96 @@ bsis:feature_store     rdf:type prov:Entity ;
     bsis:cadence "daily" ;
     bsis:expectedLagHours "5.0"^^xsd:decimal ;
     prov:wasGeneratedBy bsi:job_feature-engineering-py .
+
+bsis:stock_fundamentals     rdf:type prov:Entity ;
+    dct:title "Current fundamental values" ;
+    bsis:cadence "vendor_periodic" .
+
+bsis:credit_rating_events     rdf:type prov:Entity ;
+    dct:title "Credit rating announcements" ;
+    bsis:cadence "event_driven" ;
+    prov:wasGeneratedBy bsi:job_credit-rating-fetcher-py .
+
+bsi:job_credit-rating-fetcher-py     rdf:type prov:Activity ;
+    rdfs:label "credit_rating_fetcher.py" .
+
+bsis:historical_fno_sentiment     rdf:type prov:Entity ;
+    dct:title "Historical stock derivatives context" ;
+    bsis:cadence "per_session" ;
+    prov:wasGeneratedBy bsi:job_pcr-fetcher-py .
+
+bsi:job_pcr-fetcher-py     rdf:type prov:Activity, prov:Activity ;
+    rdfs:label "pcr_fetcher.py", "pcr_fetcher.py" .
+
+bsis:macro_asset_prices     rdf:type prov:Entity ;
+    dct:title "Macro series observations" ;
+    bsis:cadence "per_session" ;
+    prov:wasGeneratedBy bsi:job_global-macro-fetcher-py, bsi:job_mc-global-macro-fetcher-py, bsi:job_india-macro-fetcher-py, bsi:job_market-regime-fetcher-py, bsi:job_fii-dii-fetcher-py, bsi:job_pcr-fetcher-py, bsi:job_preopen-fetcher-py, bsi:job_mc-eco-calendar-fetcher-py, bsi:job_mc-earnings-fetcher-py, bsi:job_mf-sector-flow-fetcher-py, bsi:job_mmi-fetcher-py, bsi:job_nt-vix-fetcher-py .
+
+bsi:job_global-macro-fetcher-py     rdf:type prov:Activity ;
+    rdfs:label "global_macro_fetcher.py" .
+
+bsi:job_mc-global-macro-fetcher-py     rdf:type prov:Activity ;
+    rdfs:label "mc_global_macro_fetcher.py" .
+
+bsi:job_india-macro-fetcher-py     rdf:type prov:Activity ;
+    rdfs:label "india_macro_fetcher.py" .
+
+bsi:job_market-regime-fetcher-py     rdf:type prov:Activity ;
+    rdfs:label "market_regime_fetcher.py" .
+
+bsi:job_fii-dii-fetcher-py     rdf:type prov:Activity ;
+    rdfs:label "fii_dii_fetcher.py" .
+
+bsi:job_preopen-fetcher-py     rdf:type prov:Activity ;
+    rdfs:label "preopen_fetcher.py" .
+
+bsi:job_mc-eco-calendar-fetcher-py     rdf:type prov:Activity ;
+    rdfs:label "mc_eco_calendar_fetcher.py" .
+
+bsi:job_mc-earnings-fetcher-py     rdf:type prov:Activity, prov:Activity ;
+    rdfs:label "mc_earnings_fetcher.py", "mc_earnings_fetcher.py" .
+
+bsi:job_mf-sector-flow-fetcher-py     rdf:type prov:Activity ;
+    rdfs:label "mf_sector_flow_fetcher.py" .
+
+bsi:job_mmi-fetcher-py     rdf:type prov:Activity ;
+    rdfs:label "mmi_fetcher.py" .
+
+bsi:job_nt-vix-fetcher-py     rdf:type prov:Activity ;
+    rdfs:label "nt_vix_fetcher.py" .
+
+bsis:mc_pricefeed_daily     rdf:type prov:Entity ;
+    dct:title "MoneyControl daily price context" ;
+    bsis:cadence "per_session" ;
+    prov:wasGeneratedBy bsi:job_mc-pricefeed-fetcher-py .
+
+bsi:job_mc-pricefeed-fetcher-py     rdf:type prov:Activity ;
+    rdfs:label "mc_pricefeed_fetcher.py" .
+
+bsis:mc_sector_earnings     rdf:type prov:Entity ;
+    dct:title "Current sector earnings context" ;
+    bsis:cadence "vendor_periodic" ;
+    prov:wasGeneratedBy bsi:job_mc-earnings-fetcher-py .
+
+bsis:proprietary_scores_history     rdf:type prov:Entity ;
+    dct:title "Vendor score observations" ;
+    bsis:cadence "vendor_periodic" ;
+    prov:wasGeneratedBy bsi:job_moneycontrol-fetcher-py, bsi:job_mc-stockvitals-history-fetcher-py, bsi:job_tickertape-scorecard-fetcher-py .
+
+bsi:job_mc-stockvitals-history-fetcher-py     rdf:type prov:Activity ;
+    rdfs:label "mc_stockvitals_history_fetcher.py" .
+
+bsi:job_tickertape-scorecard-fetcher-py     rdf:type prov:Activity ;
+    rdfs:label "tickertape_scorecard_fetcher.py" .
+
+bsis:sector_fo_sentiment     rdf:type prov:Entity ;
+    dct:title "Sector derivatives aggregates" ;
+    bsis:cadence "per_session" ;
+    prov:wasGeneratedBy bsi:job_sector-fo-proxy-py .
+
+bsi:job_sector-fo-proxy-py     rdf:type prov:Activity ;
+    rdfs:label "sector_fo_proxy.py" .
 
 bsis:unified_recommendations     rdf:type prov:Entity ;
     dct:title "Served recommendations" ;

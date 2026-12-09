@@ -102,6 +102,12 @@ def classes() -> Tuple[ClassDef, ...]:
 
     # ── observations ──────────────────────────────────────────────────────────
     out += [
+        C("MarketContextObservation", "External market context", "observation",
+          "Provider observations consumed by the ensemble: credit actions, derivatives "
+          "aggregates, macro series and vendor scores. Each data card declares its own "
+          "grain and availability caveats.",
+          parents=("Observation",), grain="source-specific natural key"),
+
         C("Observation", "Observation", "observation",
           "Abstract parent for anything measured at a point in time without the platform "
           "adding an opinion to it. Raw or vendor-supplied; never a label.",

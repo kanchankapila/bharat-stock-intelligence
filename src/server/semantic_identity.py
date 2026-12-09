@@ -391,6 +391,70 @@ def sync_identity(conn=None) -> Dict[str, Any]:
 
 
 
+def audit_identity_drift(conn=None) -> Dict[str, Any]:
+    """Compare the projection with source declarations, not with provider truth."""
+    owns = conn is None
+    if owns:
+        conn = connect()
+    try:
+        if owns:
+            conn.execute("SET TRANSACTION READ ONLY")
+            conn.execute("SET LOCAL statement_timeout = '5s'")
+        if not identity_schema_available(conn):
+            return {"status": "unavailable", "reason": "identity migration is not installed"}
+        rows = _load_master_rows(conn)
+        expected = set()
+        invalid = []
+        for row in rows:
+            symbol = str(row.get("symbol") or "").strip().upper()
+            if not _SYMBOL_RE.fullmatch(symbol):
+                invalid.append(symbol)
+                continue
+            _, key, basis, _, _ = _identity_keys(row)
+            if basis == "isin":
+                expected.add((key, "iso", "isin", _valid_isin(row["isin"])))
+            expected.update(
+                (key, provider, scheme, value)
+                for provider, scheme, value, _ in _provider_identifiers(row)
+            )
+        projected = conn.execute(
+            "SELECT i.instrument_key, mi.provider, mi.scheme, mi.identifier_value "
+            "FROM market_identifier mi JOIN market_instrument i "
+            "ON i.instrument_id = mi.instrument_id "
+            "WHERE mi.source = 'nse_stocks' AND mi.valid_to IS NULL "
+            "AND mi.mapping_status = 'verified'"
+        ).fetchall()
+        actual = {
+            (row["instrument_key"], row["provider"], row["scheme"], row["identifier_value"])
+            for row in projected
+        }
+        missing, unexpected = expected - actual, actual - expected
+
+        def sample(values):
+            return [
+                dict(zip(("instrument_key", "provider", "scheme", "identifier_value"), item))
+                for item in sorted(values)[:50]
+            ]
+
+        return {
+            "status": "unknown" if not rows else "partial" if missing or unexpected or invalid else "complete",
+            "scope": "nse_stocks_declarations_vs_identity_projection",
+            "master_rows": len(rows),
+            "expected_mappings": len(expected),
+            "projected_mappings": len(actual),
+            "missing_count": len(missing),
+            "unexpected_count": len(unexpected),
+            "missing": sample(missing),
+            "unexpected": sample(unexpected),
+            "invalid_master_symbols": invalid,
+            "provider_ids_live_verified": False,
+            "resolver_behavior_changed": False,
+        }
+    finally:
+        if owns:
+            conn.close()
+
+
 def resolve_identifier(value: str, provider: Optional[str] = None) -> Dict[str, Any]:
     """Resolve a provider-qualified identifier without guessing on collisions."""
     identifier = str(value or "").strip()

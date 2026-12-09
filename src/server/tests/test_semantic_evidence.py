@@ -4,6 +4,7 @@ import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
+import pytest
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 from semantic_contracts import sync_ontology_contracts
@@ -100,7 +101,7 @@ def test_decision_evidence_persists_quality_and_watermark_snapshot(pg_db_conn):
     assert event["knowledge_cutoff_kind"] == "generation_upper_bound"
     assert "unified_score_is_not_probability" in event["guardrails"]
     assert event["quality_snapshot"]["status"] == "warn"
-    assert event["data_watermarks"]["status"] == "complete"
+    assert event["data_watermarks"]["status"] == "unknown"
     assert {row["relation"] for row in evidence} >= {"supports", "context"}
     assert claim["predicate"] == "canonical_recommendation"
     assert claim["claim_status"] == "inferred"
@@ -109,6 +110,124 @@ def test_decision_evidence_persists_quality_and_watermark_snapshot(pg_db_conn):
     assert {row["relation"] for row in claim_links} >= {"supports", "context"}
     assert outcome["label_definition"] == "path_barrier"
     assert outcome["return_pct"] == 1.25
+
+
+def test_watermark_snapshot_is_session_and_knowledge_bounded(pg_db_conn):
+    from semantic_evidence import _watermark_snapshot
+
+    conn = pg_db_conn
+    conn.execute("DELETE FROM market_data_watermark")
+    conn.executemany(
+        "INSERT INTO market_data_watermark "
+        "(dataset, partition_key, as_of, completeness_status, recorded_at) "
+        "VALUES (?, ?, CAST(? AS timestamptz), ?, CAST(? AS timestamptz))",
+        [
+            ("stock_ohlcv", "2026-09-24", "2026-09-24", "complete", "2026-09-24T10:00:00Z"),
+            ("stock_ohlcv", "2026-09-25", "2026-09-25", "complete", "2026-09-25T09:00:00Z"),
+            ("stock_ohlcv", "2026-09-26", "2026-09-26", "complete", "2026-09-25T09:00:00Z"),
+            ("feature_store", "2026-09-25", "2026-09-25", "complete", "2026-09-25T11:00:00Z"),
+            ("technical_signals", "ALL", "2026-09-26", "complete", "2026-09-25T09:00:00Z"),
+        ],
+    )
+    report = _watermark_snapshot(
+        conn, session="2026-09-25", known_at="2026-09-25T10:00:00Z",
+    )
+    assert set(report["datasets"]) == {"stock_ohlcv"}
+    assert len(report["datasets"]["stock_ohlcv"]) == 1
+    assert report["datasets"]["stock_ohlcv"][0]["partition_key"] == "2026-09-25"
+    assert report["status"] == "unknown"
+    assert report["reported_status"] == "complete"
+
+
+def test_ranker_watermark_does_not_use_output_as_expected_universe(pg_db_conn):
+    conn = pg_db_conn
+    conn.execute("DELETE FROM market_decision_evidence")
+    conn.execute("DELETE FROM market_decision_event")
+    conn.execute("DELETE FROM market_data_watermark")
+    persist_decision_evidence_bundles(conn, [_recommendation()])
+    row = conn.execute(
+        "SELECT expected_rows, accepted_rows, completeness_status FROM market_data_watermark "
+        "WHERE dataset = 'unified_recommendations'"
+    ).fetchone()
+    assert row["expected_rows"] is None
+    assert row["accepted_rows"] == 1
+    assert row["completeness_status"] == "unknown"
+
+
+def test_ranker_watermark_uses_independent_candidate_universe(pg_db_conn):
+    conn = pg_db_conn
+    conn.execute("DELETE FROM market_decision_evidence")
+    conn.execute("DELETE FROM market_decision_event")
+    conn.execute("DELETE FROM market_data_watermark")
+    persist_decision_evidence_bundles(
+        conn, [_recommendation()], expected_symbols={"RELIANCE", "INFY"},
+    )
+    row = conn.execute(
+        "SELECT expected_rows, accepted_rows, rejected_rows, completeness_status "
+        "FROM market_data_watermark WHERE dataset = 'unified_recommendations'"
+    ).fetchone()
+    assert tuple(row[key] for key in ("expected_rows", "accepted_rows", "rejected_rows")) == (2, 1, 1)
+    assert row["completeness_status"] == "partial"
+
+
+def test_ranker_watermark_records_a_completely_missing_output_batch(pg_db_conn):
+    pg_db_conn.execute("DELETE FROM market_data_watermark")
+    rec = _recommendation()
+    with pytest.raises(ValueError, match="explicit batch context"):
+        persist_decision_evidence_bundles(pg_db_conn, [], expected_symbols={"RELIANCE", "INFY"})
+    assert persist_decision_evidence_bundles(
+        pg_db_conn, [], expected_symbols={"RELIANCE", "INFY"},
+        batch_session=rec["computed_at"], batch_generated_at=rec["generated_at"],
+    ) == 0
+    row = pg_db_conn.execute(
+        "SELECT expected_rows, accepted_rows, rejected_rows, completeness_status "
+        "FROM market_data_watermark WHERE dataset = 'unified_recommendations'"
+    ).fetchone()
+    assert tuple(row[key] for key in ("expected_rows", "accepted_rows", "rejected_rows")) == (2, 0, 2)
+    assert row["completeness_status"] == "partial"
+
+
+def test_independent_output_universe_cannot_merge_different_generations(pg_db_conn):
+    first = _recommendation()
+    second = {**first, "symbol": "INFY", "generated_at": "2026-09-25T11:00:00+00:00"}
+    with pytest.raises(ValueError, match="single generation"):
+        persist_decision_evidence_bundles(
+            pg_db_conn, [second, first], expected_symbols={"RELIANCE", "INFY"},
+        )
+
+
+def test_incomplete_recommendation_evidence_is_not_silently_skipped(pg_db_conn):
+    rec = _recommendation()
+    del rec["generated_at"]
+    with pytest.raises(ValueError, match="Missing recommendation evidence fields"):
+        persist_decision_evidence_bundles(pg_db_conn, [rec], expected_symbols={"RELIANCE"})
+
+
+def test_decision_evidence_excludes_post_generation_quality_and_models(pg_db_conn):
+    pg_db_conn.execute("DELETE FROM market_decision_evidence")
+    pg_db_conn.execute("DELETE FROM market_decision_event")
+    pg_db_conn.execute("DELETE FROM data_quality_results")
+    pg_db_conn.execute("DELETE FROM model_registry")
+    rec = _recommendation()
+    for name, instant in (("before", "2026-09-25T09:00:00+00:00"), ("after", "2026-09-25T11:00:00+00:00")):
+        pg_db_conn.execute(
+            "INSERT INTO data_quality_results (check_id, label, category, critical, status, detail, checked_at) "
+            "VALUES (?, ?, 'semantic', 1, 'FAIL', 'cutoff control', ?)",
+            [name, name, int(datetime.fromisoformat(instant).timestamp() * 1000)],
+        )
+        pg_db_conn.execute(
+            "INSERT INTO model_registry (model_name, model_version, model_type, is_active, trained_at) "
+            "VALUES (?, 'cutoff-control', 'test', 1, CAST(? AS timestamptz))",
+            [name, instant],
+        )
+    persist_decision_evidence_bundles(pg_db_conn, [rec])
+    event = pg_db_conn.execute("SELECT quality_snapshot, model_versions FROM market_decision_event").fetchone()
+    assert (
+        [check["check_id"] for check in event["quality_snapshot"]["checks"]],
+        [model["model_name"] for model in event["model_versions"]],
+    ) == (["before"], ["before"])
+    assert event["quality_snapshot"]["scope"] == "current_results_before_cutoff_not_full_history"
+    assert event["model_versions"][0]["activation_history_verified"] is False
 
 
 def test_graph_fact_claim_and_evidence_round_trip(pg_db_conn):
@@ -295,6 +414,29 @@ def test_identity_sync_retires_ids_the_master_no_longer_carries(pg_db_conn):
     for current in ("9999", "4596"):
         row = state(current)
         assert row["mapping_status"] == "verified" and row["valid_to"] is None, current
+
+
+def test_identity_drift_reports_source_changes_without_repairing_projection(pg_db_conn):
+    from semantic_identity import audit_identity_drift
+
+    conn = pg_db_conn
+    for table in ("market_identifier_gap", "market_identifier", "market_listing",
+                  "market_instrument", "market_issuer", "market_graph_edge", "market_graph_node"):
+        conn.execute("DELETE FROM " + table)
+    _seed_identity_master(conn)
+    sync_identity(conn=conn)
+    assert audit_identity_drift(conn=conn)["status"] == "complete"
+    conn.execute("UPDATE nse_stocks SET tlid = '9999' WHERE symbol = 'AAA'")
+    report = audit_identity_drift(conn=conn)
+    assert report["status"] == "partial"
+    assert report["missing_count"] == report["unexpected_count"] == 1
+    assert report["missing"][0]["identifier_value"] == "9999"
+    assert report["unexpected"][0]["identifier_value"] == "11"
+    assert report["provider_ids_live_verified"] is False
+    stored = conn.execute(
+        "SELECT identifier_value FROM market_identifier WHERE provider = 'trendlyne'"
+    ).fetchall()
+    assert {row["identifier_value"] for row in stored} == {"11"}
 
 
 def test_migration_and_schema_snapshot_declare_the_same_semantic_tables(pg_schema):

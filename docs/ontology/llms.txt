@@ -1,6 +1,6 @@
 # Bharat Stock Intelligence — Market Knowledge Graph
 
-> A semantic layer over the `bharat_intel` Postgres database: 61 entity classes, 404 semantic properties, 77 table data cards, 39 typed relations, 18 executable metrics and 36 controlled vocabularies. Every fact here is generated from `src/server/ontology/definitions/`, which validates against the live schema.
+> A semantic layer over the `bharat_intel` Postgres database: 62 entity classes, 409 semantic properties, 85 table data cards, 39 typed relations, 18 executable metrics and 36 controlled vocabularies. Every fact here is generated from `src/server/ontology/definitions/`, which validates against the live schema.
 
 ## Guardrails (read before using any column as a feature)
 
@@ -40,12 +40,13 @@
 
 ### Observations (point-in-time facts)
 
+- **MarketContextObservation** (External market context): Provider observations consumed by the ensemble: credit actions, derivatives aggregates, macro series and vendor scores. Each data card declares its own grain and availability caveats. — `credit_rating_events, historical_fno_sentiment, macro_asset_prices, mc_pricefeed_daily, mc_sector_earnings, proprietary_scores_history, sector_fo_sentiment`
 - **Observation** (Observation): Abstract parent for anything measured at a point in time without the platform adding an opinion to it. Raw or vendor-supplied; never a label.
 - **Bar** (Daily bar): One daily OHLCV bar per symbol per trading session — the platform's only self-owned source of truth. — `stock_ohlcv`
 - **IntradayBar** (Intraday bar): Sub-daily OHLCV with VWAP. Currently a single interval (15m) of recent history. — `intraday_ohlcv`
 - **DeliveryObservation** (Delivery observation): The deliverable-to-traded quantity ratio — the highest-frequency ownership-behaviour proxy the platform owns, and a T+1 lag by construction. — `stock_delivery_data, stock_delivery_volume`
 - **CorporateAction** (Corporate action): A capital-structure event with a price consequence (dividend, split, bonus, rights) plus the record/ex dates that make it usable point-in-time. — `corporate_actions, nse_results_filings`
-- **FundamentalSnapshot** (Fundamental snapshot): Vendor-supplied accounting ratios and market-cap for a symbol, captured with an as-of date. Lagging information: the publication delay is the point-in-time risk. — `fundamentals_history`
+- **FundamentalSnapshot** (Fundamental snapshot): Vendor-supplied accounting ratios and market-cap for a symbol, captured with an as-of date. Lagging information: the publication delay is the point-in-time risk. — `fundamentals_history, stock_fundamentals`
 - **AnalystEstimate** (Analyst estimate): Consensus ratings, target prices and next-period estimates captured as a dated snapshot. Genuinely leading information; short panel relative to the news table. — `analyst_estimates_history`
 - **EarningsSurprise** (Earnings surprise): Actual versus estimated net profit and revenue for a quarter, with the surprise computed per line. Coincident for the print, leading for the drift after it. — `eps_surprise_history`
 - **InsiderTransaction** (Insider transaction): A promoter/insider buy or sell filing. Leading in principle; graded weak as a standalone signal on this platform and kept as a confluence input. — `insider_trades`

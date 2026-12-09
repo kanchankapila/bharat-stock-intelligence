@@ -327,7 +327,7 @@ max(validated_at) FROM market_endpoint_registry`). The row counts in the table a
 caveat 1's NiftyTrader point still holds (41 rows on the retired host, none on the new one).
 
 **Order of lookup:** this registry (broadest) → `url_endpoints` /
-`--find-alternates` above (834 templates, carries our own fetch health) → repo grep → ask the
+`--find-alternates` above (recorded discovery and fetch evidence, not current health) → repo grep → ask the
 user with the per-route breakdown. Both catalogs are candidate generators; neither is a verdict.
 
 **Caveats measured live 2026-09-13 — do not skip these, each one would mislead you:**

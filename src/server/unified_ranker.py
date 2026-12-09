@@ -3617,9 +3617,12 @@ class UnifiedRanker:
         # commit writes an auditable bundle for every result in the run.
         try:
             from semantic_evidence import persist_decision_evidence_bundles
-            evidence_count = persist_decision_evidence_bundles(self.conn, results)
+            evidence_count = persist_decision_evidence_bundles(
+                self.conn, results, expected_symbols=all_symbols,
+                batch_session=str(today), batch_generated_at=generated_at,
+            )
+            self.conn.commit()
             if evidence_count:
-                self.conn.commit()
                 print(f"[UnifiedRanker] persisted {evidence_count} semantic decision bundles", file=sys.stderr)
         except Exception as e:
             self._degraded(f"semantic decision evidence unavailable: {e}")

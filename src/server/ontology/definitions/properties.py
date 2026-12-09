@@ -64,6 +64,11 @@ def _groups() -> Tuple[Tuple[Dict, list], ...]:
              "Meaning of a provider identifier, such as ticker, scrip_code or company_id."),
             ("identifier_value", "Identifier value",
              "Provider-issued identifier value; comparable only within the same provider and scheme."),
+            ("bse_scrip_code", "BSE scrip code",
+             "BSE-issued security code. Resolve through the verified stock master, never "
+             "interpret it as another provider's identifier."),
+            ("macro_series_key", "Macro series key",
+             "Storage key of a market-wide macro series, not an NSE equity symbol."),
             ("identity_basis", "Identity basis",
              "Evidence used to construct an issuer or instrument identity."),
             ("mapping_status", "Mapping status",
@@ -91,12 +96,19 @@ def _groups() -> Tuple[Tuple[Dict, list], ...]:
             ("source", "Source",
              "Which provider or fetcher wrote the row. Provenance is per-row on this "
              "platform, so this is the first column to check before trusting a value."),
+            ("rating_agency", "Rating agency",
+             "Agency assigning a credit rating; part of the announcement's natural key."),
+            ("vendor_score_type", "Vendor score type",
+             "Provider-specific score definition. Interpret score values only within "
+             "their source and score type, never on a universal score scale."),
             ("session", "Session",
              "Trading-session segment a row belongs to (block deals carry this)."),
         ]),
 
         # ── time coordinates ───────────────────────────────────────────────────
         (_g("timestamp", "date", "context", "raw", unit="calendar_day"), [
+            ("rating_announced_on", "Rating announcement date",
+             "Calendar date the credit action was announced, not platform receipt time."),
             ("date", "Date",
              "Trading-session date. Day cuts are Asia/Kolkata: a date column is a session, "
              "not a midnight-to-midnight instant."),

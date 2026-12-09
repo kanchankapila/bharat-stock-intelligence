@@ -1,36 +1,32 @@
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('../dbAsync', () => ({
-  dbGet: vi.fn(),
-  dbAll: vi.fn(),
-  dbRun: vi.fn(),
-  dbExec: vi.fn(),
+  dbGet: vi.fn(async () => undefined),
+  dbAll: vi.fn(async () => [
+    { check_id: 'dl-training-coverage', label: 'BiLSTM retrain', category: 'ml', critical: 0,
+      status: 'pass', detail: 'Archived retrain trained all symbols' },
+    { check_id: 'feature-store-freshness', label: 'feature_store freshness', category: 'ml', critical: 0,
+      status: 'pass', detail: 'Latest feature row is fresh' },
+  ]),
+  dbRun: vi.fn(async () => 0),
+  dbExec: vi.fn(async () => {}),
 }));
 
-const { DATA_QUALITY_CHECKS } = await import('../dataQualityChecks');
-const check = DATA_QUALITY_CHECKS.find(c => c.id === 'dl-training-coverage')!;
-const evaluate = (notes: string | null) => check.evaluate({ notes, trained_at: '2026-11-01' }, new Date());
+const { getLatestDataQualityResults, runDataQualityChecks } = await import('../dataQualityChecks');
+const { dbRun } = await import('../dbAsync');
 
-describe('dl-training-coverage', () => {
-  it('warns on the shortfall that read as success (AF-20260927-20)', () => {
-    const result = evaluate(JSON.stringify({
-      symbols_requested: 2216, symbols_trained: 200, training_stop_reason: 'train_budget',
-    }));
-    expect(result.status).toBe('warn');
-    expect(result.detail).toContain('200 of 2216');
-    expect(result.detail).toContain('9.0%');
-    expect(result.detail).toContain('train_budget');
+describe('retired DL coverage does not masquerade as current health', () => {
+  it('filters the archived verdict from public results but preserves active feature-store monitoring', async () => {
+    expect(await getLatestDataQualityResults()).toMatchObject([{ id: 'feature-store-freshness' }]);
   });
 
-  it('passes a full run, so the warning carries information', () => {
-    const result = evaluate(JSON.stringify({
-      symbols_requested: 2216, symbols_trained: 2210, training_stop_reason: null,
-    }));
-    expect(result.status).toBe('pass');
-  });
-
-  it('warns rather than passing a row with no coverage recorded', () => {
-    expect(evaluate(null).status).toBe('warn');
-    expect(evaluate('REJECTED: not json').status).toBe('warn');
+  it('does not regenerate the retired verdict and removes it from the snapshot live set', async () => {
+    const results = await runDataQualityChecks(new Date('2026-12-09T02:30:00Z'));
+    expect(results.some(r => r.id === 'dl-training-coverage')).toBe(false);
+    expect(results.some(r => r.id === 'feature-store-freshness')).toBe(true);
+    const purge = vi.mocked(dbRun).mock.calls.find(([sql]) => sql.startsWith('DELETE FROM data_quality_results'));
+    expect(purge).toBeDefined();
+    expect(purge![1]).not.toContain('dl-training-coverage');
+    expect(purge![1]).toContain('feature-store-freshness');
   });
 });

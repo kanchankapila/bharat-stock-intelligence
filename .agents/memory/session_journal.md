@@ -782,3 +782,9 @@ Shadow arm pushed and live. Open from the checks: AF-20261127-01/-02/-03. Check 
 - Full structured stderr exposed ordinary exceptions hidden by generic messages and the old non-Windows outside-kill label. Collector now preserves context and separates stderr causes; no raw logs are published.
 - Added negative-controlled empty-cohort fixes for shared report session dtype and earnings event-column retention; both report test files pass 42 tests. Optional Telegram skip and non-Windows diagnosis repairs preserve real configured failures and Windows memory enforcement.
 - User chose verified publication only, with deployment on Windows. AF-20261208-05/-15/-16 remain DEPLOY-PENDING; -17/-18/-20 track unverified provisioning, residual execution and provider/universe delivery; -19 accepts only demonstrated guards. No Mac service, credential, model artifact or production-data change. Broader semantic/frontend/research/test-environment work remains outside this verified publication.
+
+## 2026-12-09 - pipeline trace and bounded consumer enforcement (Copilot)
+
+- Fixed report cohort/gap/label defects and retired-monitor mismatches with negative controls; AF-20261209-01..06 retain Windows deployment/readback.
+- Qualified ontology 1.2.1 input exclusions, artifact alignment, generation-bounded evidence and independent empty-batch completeness. Full tsc/Vitest/pytest pass; code/build doctor guards pass while existing local runtime/DQ remains red.
+- Actual local lifecycle and source/schema probes expose provisioning and uncertified semantics, not predictive edge. AF-20261208-10/-12/-17 remain the only backlog for target replay, public readers, PIT coverage and upstream delivery; no new database or production data write was required.

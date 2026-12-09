@@ -16,7 +16,7 @@ from typing import Optional, Tuple
 # ── Namespaces ────────────────────────────────────────────────────────────────
 
 BASE_URI = "https://bharat-stock-intelligence.dev/ontology/"
-ONTOLOGY_VERSION = "1.2.0"
+ONTOLOGY_VERSION = "1.2.1"
 
 NAMESPACES = {
     "bsi": BASE_URI + "market#",       # entity classes (T-Box)

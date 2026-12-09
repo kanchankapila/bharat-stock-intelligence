@@ -2,10 +2,36 @@
 from __future__ import annotations
 
 import json
-from typing import Any, Dict, Optional
+from functools import lru_cache
+from typing import Any, Dict, Iterable, Optional
 
 from db_compat import connect
 from semantic_evidence import contract_schema_available
+
+
+@lru_cache(maxsize=1)
+def _forbidden_model_inputs() -> Dict[str, str]:
+    from ontology import build_ontology
+
+    onto = build_ontology()
+    properties = {prop.name: prop for prop in onto.properties}
+    forbidden = {}
+    for binding in onto.bindings:
+        prop = properties[binding.property]
+        if prop.is_label or prop.leakage_risk == "high":
+            forbidden[binding.column] = f"{binding.ref}: {prop.leakage_risk}"
+    for card in onto.cards:
+        for column in card.forbidden_columns:
+            forbidden[column] = f"{card.table}.{column}: forbidden by data contract"
+    return forbidden
+
+
+def validate_feature_inputs(columns: Iterable[str]) -> None:
+    """Reject authored labels/forbidden inputs, without certifying undocumented inputs."""
+    forbidden = _forbidden_model_inputs()
+    violations = sorted({forbidden[column] for column in columns if column in forbidden})
+    if violations:
+        raise ValueError("Forbidden model input: " + "; ".join(violations))
 
 
 def _json(value: Any) -> str:

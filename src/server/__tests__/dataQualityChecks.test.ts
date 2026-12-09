@@ -1696,6 +1696,17 @@ describe('dq-uninformative-checks', () => {
 
   it('is registered', () => expect(check).toBeDefined());
 
+  it('does not claim constant healthy measurements prove a monitor cannot fail', () => {
+    const r = check.evaluate!({
+      judged: 50, stuck_bad: 0, stuck_good: 2,
+      stuck_good_ids: 'nse-stocks-mcsymbol-unique, nse-stocks-tlid-unique',
+    }, now);
+    expect(r.status).toBe('warn');
+    expect(r.detail).toContain('investigate');
+    expect(r.detail).not.toContain('cannot currently fail');
+    expect(r.detail).not.toContain('reading a frozen input');
+  });
+
   it('NEGATIVE CONTROL: an always-PASS check whose measured value is FROZEN is flagged (was invisible pre-fix)', () => {
     // Found live 2026-08-17 (/threshold-calibration-audit): the SQL only ever computed
     // stuck_bad, so a check that is structurally incapable of ever failing had no way to
@@ -1866,6 +1877,18 @@ describe('technical-signals-feature-coverage — self-baselining (AF-20260816-11
     for (const col of Object.keys(RETIRED_TECHNICAL_SIGNAL_COLUMNS)) {
       expect(check.sql).toContain(`'${col}'`);
     }
+  });
+
+  it('does not report the deliberately retired movement model as an unexplained writer death', () => {
+    const check = byId('technical-signals-feature-coverage');
+    expect(check.sql).toContain("'movement_probability'");
+    expect(RETIRED_TECHNICAL_SIGNAL_COLUMNS.movement_probability).toMatch(/AF-20261119-18/);
+    const result = check.evaluate!({
+      newly_dead_count: 0, retired_dead_cols: 'movement_probability',
+      recent_dates: 10, ref_dates: 10,
+    }, now);
+    expect(result.status).toBe('pass');
+    expect(result.detail).toContain('movement_probability');
   });
 
   it('every recorded retirement carries a non-empty reason (an entry cannot be added silently)', () => {

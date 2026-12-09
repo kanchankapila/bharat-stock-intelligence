@@ -561,6 +561,109 @@ _:CompanyProfile_fundamental_score_prop     sh:path bsip:fundamental_score ;
     sh:order "6"^^xsd:integer ;
     bsi:unit "score_0_100" .
 
+bsi:MarketContextObservationShape     rdf:type sh:NodeShape ;
+    sh:targetClass bsi:MarketContextObservation ;
+    sh:name "External market context" ;
+    sh:description "Provider observations consumed by the ensemble: credit actions, derivatives aggregates, macro series and vendor scores. Each data card declares its own grain and availability caveats." ;
+    bsi:grain "source-specific natural key" ;
+    sh:property _:MarketContextObservation_bse_scrip_code_prop, _:MarketContextObservation_rating_announced_on_prop, _:MarketContextObservation_rating_agency_prop, _:MarketContextObservation_symbol_prop, _:MarketContextObservation_fetched_at_prop, _:MarketContextObservation_date_prop, _:MarketContextObservation_last_updated_prop, _:MarketContextObservation_pcr_oi_prop, _:MarketContextObservation_pcr_vol_prop, _:MarketContextObservation_max_pain_prop, _:MarketContextObservation_iv_skew_prop, _:MarketContextObservation_macro_series_key_prop, _:MarketContextObservation_sector_prop, _:MarketContextObservation_source_prop, _:MarketContextObservation_vendor_score_type_prop .
+
+_:MarketContextObservation_bse_scrip_code_prop     sh:path bsip:bse_scrip_code ;
+    sh:name "BSE scrip code" ;
+    sh:description "BSE-issued security code. Resolve through the verified stock master, never interpret it as another provider's identifier." ;
+    sh:datatype xsd:string ;
+    sh:order "1"^^xsd:integer .
+
+_:MarketContextObservation_rating_announced_on_prop     sh:path bsip:rating_announced_on ;
+    sh:name "Rating announcement date" ;
+    sh:description "Calendar date the credit action was announced, not platform receipt time." ;
+    sh:datatype xsd:date ;
+    sh:order "2"^^xsd:integer ;
+    bsi:unit "calendar_day" .
+
+_:MarketContextObservation_rating_agency_prop     sh:path bsip:rating_agency ;
+    sh:name "Rating agency" ;
+    sh:description "Agency assigning a credit rating; part of the announcement's natural key." ;
+    sh:datatype xsd:string ;
+    sh:order "3"^^xsd:integer .
+
+_:MarketContextObservation_symbol_prop     sh:path bsip:symbol ;
+    sh:name "Symbol" ;
+    sh:description "Exchange ticker, NSE/BSE convention embedded in the string. The platform's universal join key across ~40 tables." ;
+    sh:datatype xsd:string ;
+    sh:order "4"^^xsd:integer .
+
+_:MarketContextObservation_fetched_at_prop     sh:path bsip:fetched_at ;
+    sh:name "Fetched at" ;
+    sh:description "When the provider response was received — distinct from the date the observation refers to." ;
+    sh:datatype xsd:dateTime ;
+    sh:order "5"^^xsd:integer .
+
+_:MarketContextObservation_date_prop     sh:path bsip:date ;
+    sh:name "Date" ;
+    sh:description "Trading-session date. Day cuts are Asia/Kolkata: a date column is a session, not a midnight-to-midnight instant." ;
+    sh:datatype xsd:date ;
+    sh:order "6"^^xsd:integer ;
+    bsi:unit "calendar_day" .
+
+_:MarketContextObservation_last_updated_prop     sh:path bsip:last_updated ;
+    sh:name "Last updated" ;
+    sh:description "Writer-supplied modification stamp. Trust it only when the writer is known to set it on every write." ;
+    sh:datatype xsd:dateTime ;
+    sh:order "7"^^xsd:integer .
+
+_:MarketContextObservation_pcr_oi_prop     sh:path bsip:pcr_oi ;
+    sh:name "PCR (open interest)" ;
+    sh:description "Put-call ratio measured on open interest." ;
+    sh:datatype xsd:decimal ;
+    sh:order "8"^^xsd:integer ;
+    bsi:unit "ratio" .
+
+_:MarketContextObservation_pcr_vol_prop     sh:path bsip:pcr_vol ;
+    sh:name "PCR (volume)" ;
+    sh:description "Put-call ratio measured on traded volume." ;
+    sh:datatype xsd:decimal ;
+    sh:order "9"^^xsd:integer ;
+    bsi:unit "ratio" .
+
+_:MarketContextObservation_max_pain_prop     sh:path bsip:max_pain ;
+    sh:name "Max pain" ;
+    sh:description "Strike at which the largest number of option contracts expire worthless." ;
+    sh:datatype xsd:decimal ;
+    sh:order "10"^^xsd:integer ;
+    bsi:unit "index_points" .
+
+_:MarketContextObservation_iv_skew_prop     sh:path bsip:iv_skew ;
+    sh:name "IV skew" ;
+    sh:description "Put-minus-call implied-volatility skew from the option chain." ;
+    sh:datatype xsd:decimal ;
+    sh:order "11"^^xsd:integer ;
+    bsi:unit "ratio" .
+
+_:MarketContextObservation_macro_series_key_prop     sh:path bsip:macro_series_key ;
+    sh:name "Macro series key" ;
+    sh:description "Storage key of a market-wide macro series, not an NSE equity symbol." ;
+    sh:datatype xsd:string ;
+    sh:order "12"^^xsd:integer .
+
+_:MarketContextObservation_sector_prop     sh:path bsip:sector ;
+    sh:name "Sector" ;
+    sh:description "Industry grouping label as supplied by the writing fetcher. No canonical table backs it, so a cross-table sector join can silently lose names." ;
+    sh:datatype xsd:string ;
+    sh:order "13"^^xsd:integer .
+
+_:MarketContextObservation_source_prop     sh:path bsip:source ;
+    sh:name "Source" ;
+    sh:description "Which provider or fetcher wrote the row. Provenance is per-row on this platform, so this is the first column to check before trusting a value." ;
+    sh:datatype xsd:string ;
+    sh:order "14"^^xsd:integer .
+
+_:MarketContextObservation_vendor_score_type_prop     sh:path bsip:vendor_score_type ;
+    sh:name "Vendor score type" ;
+    sh:description "Provider-specific score definition. Interpret score values only within their source and score type, never on a universal score scale." ;
+    sh:datatype xsd:string ;
+    sh:order "15"^^xsd:integer .
+
 bsi:ObservationShape     rdf:type sh:NodeShape ;
     sh:targetClass bsi:Observation ;
     sh:name "Observation" ;
@@ -890,7 +993,7 @@ bsi:FundamentalSnapshotShape     rdf:type sh:NodeShape ;
     sh:name "Fundamental snapshot" ;
     sh:description "Vendor-supplied accounting ratios and market-cap for a symbol, captured with an as-of date. Lagging information: the publication delay is the point-in-time risk." ;
     bsi:grain "(symbol, as_of_date)" ;
-    sh:property _:FundamentalSnapshot_symbol_prop, _:FundamentalSnapshot_as_of_date_prop, _:FundamentalSnapshot_market_cap_prop, _:FundamentalSnapshot_return_on_equity_prop, _:FundamentalSnapshot_debt_to_equity_prop, _:FundamentalSnapshot_operating_margins_prop, _:FundamentalSnapshot_revenue_growth_prop, _:FundamentalSnapshot_earnings_growth_prop, _:FundamentalSnapshot_price_to_book_prop, _:FundamentalSnapshot_piotroski_f_score_prop, _:FundamentalSnapshot_pledge_pct_prop, _:FundamentalSnapshot_captured_at_prop .
+    sh:property _:FundamentalSnapshot_symbol_prop, _:FundamentalSnapshot_as_of_date_prop, _:FundamentalSnapshot_market_cap_prop, _:FundamentalSnapshot_return_on_equity_prop, _:FundamentalSnapshot_debt_to_equity_prop, _:FundamentalSnapshot_operating_margins_prop, _:FundamentalSnapshot_revenue_growth_prop, _:FundamentalSnapshot_earnings_growth_prop, _:FundamentalSnapshot_price_to_book_prop, _:FundamentalSnapshot_piotroski_f_score_prop, _:FundamentalSnapshot_pledge_pct_prop, _:FundamentalSnapshot_captured_at_prop, _:FundamentalSnapshot_last_updated_prop .
 
 _:FundamentalSnapshot_symbol_prop     sh:path bsip:symbol ;
     sh:name "Symbol" ;
@@ -975,6 +1078,12 @@ _:FundamentalSnapshot_captured_at_prop     sh:path bsip:captured_at ;
     sh:description "Snapshot capture time for vendor grids that are otherwise undated." ;
     sh:datatype xsd:dateTime ;
     sh:order "12"^^xsd:integer .
+
+_:FundamentalSnapshot_last_updated_prop     sh:path bsip:last_updated ;
+    sh:name "Last updated" ;
+    sh:description "Writer-supplied modification stamp. Trust it only when the writer is known to set it on every write." ;
+    sh:datatype xsd:dateTime ;
+    sh:order "13"^^xsd:integer .
 
 bsi:AnalystEstimateShape     rdf:type sh:NodeShape ;
     sh:targetClass bsi:AnalystEstimate ;
@@ -7761,32 +7870,62 @@ bsis:feature_store.news_impact_count     rdf:type sh:NodeShape ;
 bsis:feature_store.target_ret_1d     rdf:type sh:NodeShape ;
     sh:targetNode bsis:feature_store.target_ret_1d ;
     sh:path bsip:target_ret_1d ;
-    sh:readOnly true .
+    sh:readOnly true ;
+    sh:property _:feature_store_target_ret_1d_forbidden .
+
+('bnode', '_:feature_store_target_ret_1d_forbidden')     sh:path bsip:target_ret_1d ;
+    sh:maxCount "0"^^xsd:integer ;
+    bsi:forbidden "Documented as never-usable as a feature for this table." .
 
 bsis:feature_store.target_ret_5d     rdf:type sh:NodeShape ;
     sh:targetNode bsis:feature_store.target_ret_5d ;
     sh:path bsip:target_ret_5d ;
-    sh:readOnly true .
+    sh:readOnly true ;
+    sh:property _:feature_store_target_ret_5d_forbidden .
+
+('bnode', '_:feature_store_target_ret_5d_forbidden')     sh:path bsip:target_ret_5d ;
+    sh:maxCount "0"^^xsd:integer ;
+    bsi:forbidden "Documented as never-usable as a feature for this table." .
 
 bsis:feature_store.target_ret_15d     rdf:type sh:NodeShape ;
     sh:targetNode bsis:feature_store.target_ret_15d ;
     sh:path bsip:target_ret_15d ;
-    sh:readOnly true .
+    sh:readOnly true ;
+    sh:property _:feature_store_target_ret_15d_forbidden .
+
+('bnode', '_:feature_store_target_ret_15d_forbidden')     sh:path bsip:target_ret_15d ;
+    sh:maxCount "0"^^xsd:integer ;
+    bsi:forbidden "Documented as never-usable as a feature for this table." .
 
 bsis:feature_store.target_dir_1d     rdf:type sh:NodeShape ;
     sh:targetNode bsis:feature_store.target_dir_1d ;
     sh:path bsip:target_dir_1d ;
-    sh:readOnly true .
+    sh:readOnly true ;
+    sh:property _:feature_store_target_dir_1d_forbidden .
+
+('bnode', '_:feature_store_target_dir_1d_forbidden')     sh:path bsip:target_dir_1d ;
+    sh:maxCount "0"^^xsd:integer ;
+    bsi:forbidden "Documented as never-usable as a feature for this table." .
 
 bsis:feature_store.target_dir_5d     rdf:type sh:NodeShape ;
     sh:targetNode bsis:feature_store.target_dir_5d ;
     sh:path bsip:target_dir_5d ;
-    sh:readOnly true .
+    sh:readOnly true ;
+    sh:property _:feature_store_target_dir_5d_forbidden .
+
+('bnode', '_:feature_store_target_dir_5d_forbidden')     sh:path bsip:target_dir_5d ;
+    sh:maxCount "0"^^xsd:integer ;
+    bsi:forbidden "Documented as never-usable as a feature for this table." .
 
 bsis:feature_store.target_dir_15d     rdf:type sh:NodeShape ;
     sh:targetNode bsis:feature_store.target_dir_15d ;
     sh:path bsip:target_dir_15d ;
-    sh:readOnly true .
+    sh:readOnly true ;
+    sh:property _:feature_store_target_dir_15d_forbidden .
+
+('bnode', '_:feature_store_target_dir_15d_forbidden')     sh:path bsip:target_dir_15d ;
+    sh:maxCount "0"^^xsd:integer ;
+    bsi:forbidden "Documented as never-usable as a feature for this table." .
 
 bsis:feature_store.computed_at     rdf:type sh:NodeShape ;
     sh:targetNode bsis:feature_store.computed_at ;
@@ -7891,6 +8030,171 @@ bsis:feature_store.delivery_qty_5d     rdf:type sh:NodeShape ;
 bsis:feature_store.nifty_pcr     rdf:type sh:NodeShape ;
     sh:targetNode bsis:feature_store.nifty_pcr ;
     sh:path bsip:nifty_pcr .
+
+bsis:stock_fundamentals.symbol     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:stock_fundamentals.symbol ;
+    sh:path bsip:symbol ;
+    sh:minCount "1"^^xsd:integer .
+
+bsis:stock_fundamentals.last_updated     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:stock_fundamentals.last_updated ;
+    sh:path bsip:last_updated .
+
+bsis:stock_fundamentals.market_cap     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:stock_fundamentals.market_cap ;
+    sh:path bsip:market_cap .
+
+bsis:stock_fundamentals.return_on_equity     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:stock_fundamentals.return_on_equity ;
+    sh:path bsip:return_on_equity .
+
+bsis:stock_fundamentals.debt_to_equity     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:stock_fundamentals.debt_to_equity ;
+    sh:path bsip:debt_to_equity .
+
+bsis:stock_fundamentals.operating_margins     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:stock_fundamentals.operating_margins ;
+    sh:path bsip:operating_margins .
+
+bsis:stock_fundamentals.revenue_growth     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:stock_fundamentals.revenue_growth ;
+    sh:path bsip:revenue_growth .
+
+bsis:stock_fundamentals.earnings_growth     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:stock_fundamentals.earnings_growth ;
+    sh:path bsip:earnings_growth .
+
+bsis:stock_fundamentals.price_to_book     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:stock_fundamentals.price_to_book ;
+    sh:path bsip:price_to_book .
+
+bsis:stock_fundamentals.piotroski_f_score     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:stock_fundamentals.piotroski_f_score ;
+    sh:path bsip:piotroski_f_score .
+
+bsis:credit_rating_events.bse_code     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:credit_rating_events.bse_code ;
+    sh:path bsip:bse_scrip_code ;
+    sh:minCount "1"^^xsd:integer .
+
+bsis:credit_rating_events.announcement_date     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:credit_rating_events.announcement_date ;
+    sh:path bsip:rating_announced_on ;
+    sh:minCount "1"^^xsd:integer .
+
+bsis:credit_rating_events.rating_agency     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:credit_rating_events.rating_agency ;
+    sh:path bsip:rating_agency ;
+    sh:minCount "1"^^xsd:integer .
+
+bsis:credit_rating_events.symbol     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:credit_rating_events.symbol ;
+    sh:path bsip:symbol .
+
+bsis:credit_rating_events.fetched_at     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:credit_rating_events.fetched_at ;
+    sh:path bsip:fetched_at .
+
+bsis:historical_fno_sentiment.symbol     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:historical_fno_sentiment.symbol ;
+    sh:path bsip:symbol ;
+    sh:minCount "1"^^xsd:integer .
+
+bsis:historical_fno_sentiment.date     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:historical_fno_sentiment.date ;
+    sh:path bsip:date ;
+    sh:minCount "1"^^xsd:integer .
+
+bsis:historical_fno_sentiment.updated_at     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:historical_fno_sentiment.updated_at ;
+    sh:path bsip:last_updated .
+
+bsis:historical_fno_sentiment.pcr_oi     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:historical_fno_sentiment.pcr_oi ;
+    sh:path bsip:pcr_oi .
+
+bsis:historical_fno_sentiment.pcr_vol     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:historical_fno_sentiment.pcr_vol ;
+    sh:path bsip:pcr_vol .
+
+bsis:historical_fno_sentiment.max_pain     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:historical_fno_sentiment.max_pain ;
+    sh:path bsip:max_pain .
+
+bsis:historical_fno_sentiment.iv_skew     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:historical_fno_sentiment.iv_skew ;
+    sh:path bsip:iv_skew .
+
+bsis:macro_asset_prices.date     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:macro_asset_prices.date ;
+    sh:path bsip:date ;
+    sh:minCount "1"^^xsd:integer .
+
+bsis:macro_asset_prices.symbol     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:macro_asset_prices.symbol ;
+    sh:path bsip:macro_series_key ;
+    sh:minCount "1"^^xsd:integer .
+
+bsis:macro_asset_prices.fetched_at     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:macro_asset_prices.fetched_at ;
+    sh:path bsip:fetched_at .
+
+bsis:mc_pricefeed_daily.symbol     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:mc_pricefeed_daily.symbol ;
+    sh:path bsip:symbol ;
+    sh:minCount "1"^^xsd:integer .
+
+bsis:mc_pricefeed_daily.date     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:mc_pricefeed_daily.date ;
+    sh:path bsip:date ;
+    sh:minCount "1"^^xsd:integer .
+
+bsis:mc_sector_earnings.sector_name     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:mc_sector_earnings.sector_name ;
+    sh:path bsip:sector ;
+    sh:minCount "1"^^xsd:integer .
+
+bsis:mc_sector_earnings.fetched_at     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:mc_sector_earnings.fetched_at ;
+    sh:path bsip:fetched_at .
+
+bsis:proprietary_scores_history.symbol     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:proprietary_scores_history.symbol ;
+    sh:path bsip:symbol ;
+    sh:minCount "1"^^xsd:integer .
+
+bsis:proprietary_scores_history.date     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:proprietary_scores_history.date ;
+    sh:path bsip:date ;
+    sh:minCount "1"^^xsd:integer .
+
+bsis:proprietary_scores_history.source     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:proprietary_scores_history.source ;
+    sh:path bsip:source ;
+    sh:minCount "1"^^xsd:integer .
+
+bsis:proprietary_scores_history.score_type     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:proprietary_scores_history.score_type ;
+    sh:path bsip:vendor_score_type ;
+    sh:minCount "1"^^xsd:integer .
+
+bsis:proprietary_scores_history.updated_at     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:proprietary_scores_history.updated_at ;
+    sh:path bsip:last_updated .
+
+bsis:sector_fo_sentiment.sector     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:sector_fo_sentiment.sector ;
+    sh:path bsip:sector ;
+    sh:minCount "1"^^xsd:integer .
+
+bsis:sector_fo_sentiment.date     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:sector_fo_sentiment.date ;
+    sh:path bsip:date ;
+    sh:minCount "1"^^xsd:integer .
+
+bsis:sector_fo_sentiment.sector_pcr     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:sector_fo_sentiment.sector_pcr ;
+    sh:path bsip:pcr_oi .
 
 bsis:unified_recommendations.symbol     rdf:type sh:NodeShape ;
     sh:targetNode bsis:unified_recommendations.symbol ;

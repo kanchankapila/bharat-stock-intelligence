@@ -4859,10 +4859,10 @@
         }
       ],
       "dct:title": "Feature store",
-      "dct:description": "The rolling feature panel the models train on: returns, moving averages, oscillators, volatility, volume and flow families.",
+      "dct:description": "Raw engineered returns, moving averages, oscillators, volatility, volume and flow observations alongside explicitly separated forward labels.",
       "dct:identifier": "feature_store",
       "schema:name": "feature_store",
-      "schema:description": "The rolling feature panel the models train on: returns, moving averages, oscillators, volatility, volume and flow families.",
+      "schema:description": "Raw engineered returns, moving averages, oscillators, volatility, volume and flow observations alongside explicitly separated forward labels.",
       "dct:accrualPeriodicity": "daily",
       "bsis:cadence": "daily",
       "bsis:grain": "(symbol, date, timeframe)",
@@ -4878,6 +4878,7 @@
       "bsis:writtenBy": "feature_engineering.py",
       "bsis:caveat": [
         "Values are the engineering layer's own output, so their meaning is set by `feature_engineering.py` at a specific commit — cite the feature version when a result depends on it.",
+        "The active ensemble selects particular columns through its own SQL and derives a separate model matrix; this is not its complete input schema.",
         "Pre-rebuild rows are not comparable with post-rebuild rows.",
         "Fast-growing hypertable, so compression and retention apply and deep history may be compressed away."
       ],
@@ -6188,6 +6189,723 @@
       },
       "schema:name": "nifty_pcr",
       "schema:description": "Nifty PCR",
+      "schema:unitText": "ratio"
+    },
+    {
+      "@id": "bsis:stock_fundamentals",
+      "rdf:type": [
+        {
+          "@id": "dcat:Dataset"
+        },
+        {
+          "@id": "schema:Dataset"
+        }
+      ],
+      "dct:title": "Current fundamental values",
+      "dct:description": "Latest fundamental and valuation fields used by the ensemble's scoring query.",
+      "dct:identifier": "stock_fundamentals",
+      "schema:name": "stock_fundamentals",
+      "schema:description": "Latest fundamental and valuation fields used by the ensemble's scoring query.",
+      "dct:accrualPeriodicity": "vendor_periodic",
+      "bsis:cadence": "vendor_periodic",
+      "bsis:grain": "(symbol)",
+      "bsis:primaryKey": "symbol",
+      "bsis:trainingUse": "caution",
+      "bsis:entity": {
+        "@id": "bsi:FundamentalSnapshot"
+      },
+      "dcat:inCatalog": {
+        "@id": "bsi:catalog"
+      },
+      "bsis:freshnessColumn": "last_updated",
+      "bsis:caveat": [
+        "Current snapshot, not historical availability: do not replace the training loader's dated fundamentals_history join with this table.",
+        "Provider ratio units and missing values retain their source meanings; a fresh row does not establish per-field coverage."
+      ],
+      "schema:variableMeasured": [
+        {
+          "@id": "_:pv_stock_fundamentals_symbol"
+        },
+        {
+          "@id": "_:pv_stock_fundamentals_last_updated"
+        },
+        {
+          "@id": "_:pv_stock_fundamentals_market_cap"
+        },
+        {
+          "@id": "_:pv_stock_fundamentals_return_on_equity"
+        },
+        {
+          "@id": "_:pv_stock_fundamentals_debt_to_equity"
+        },
+        {
+          "@id": "_:pv_stock_fundamentals_operating_margins"
+        },
+        {
+          "@id": "_:pv_stock_fundamentals_revenue_growth"
+        },
+        {
+          "@id": "_:pv_stock_fundamentals_earnings_growth"
+        },
+        {
+          "@id": "_:pv_stock_fundamentals_price_to_book"
+        },
+        {
+          "@id": "_:pv_stock_fundamentals_piotroski_f_score"
+        }
+      ]
+    },
+    {
+      "@id": "_:pv_stock_fundamentals_symbol",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "symbol",
+      "schema:description": "Symbol"
+    },
+    {
+      "@id": "_:pv_stock_fundamentals_last_updated",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "last_updated",
+      "schema:description": "Last updated"
+    },
+    {
+      "@id": "_:pv_stock_fundamentals_market_cap",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "market_cap",
+      "schema:description": "Market capitalisation",
+      "schema:unitText": "INR_or_crore_UNDECLARED"
+    },
+    {
+      "@id": "_:pv_stock_fundamentals_return_on_equity",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "return_on_equity",
+      "schema:description": "Return on equity",
+      "schema:unitText": "percent"
+    },
+    {
+      "@id": "_:pv_stock_fundamentals_debt_to_equity",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "debt_to_equity",
+      "schema:description": "Debt to equity",
+      "schema:unitText": "percent"
+    },
+    {
+      "@id": "_:pv_stock_fundamentals_operating_margins",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "operating_margins",
+      "schema:description": "Operating margin",
+      "schema:unitText": "percent"
+    },
+    {
+      "@id": "_:pv_stock_fundamentals_revenue_growth",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "revenue_growth",
+      "schema:description": "Revenue growth",
+      "schema:unitText": "percent"
+    },
+    {
+      "@id": "_:pv_stock_fundamentals_earnings_growth",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "earnings_growth",
+      "schema:description": "Earnings growth",
+      "schema:unitText": "percent"
+    },
+    {
+      "@id": "_:pv_stock_fundamentals_price_to_book",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "price_to_book",
+      "schema:description": "Price to book",
+      "schema:unitText": "percent"
+    },
+    {
+      "@id": "_:pv_stock_fundamentals_piotroski_f_score",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "piotroski_f_score",
+      "schema:description": "Piotroski F-score",
+      "schema:unitText": "score_0_100"
+    },
+    {
+      "@id": "bsis:credit_rating_events",
+      "rdf:type": [
+        {
+          "@id": "dcat:Dataset"
+        },
+        {
+          "@id": "schema:Dataset"
+        }
+      ],
+      "dct:title": "Credit rating announcements",
+      "dct:description": "Announcement-dated rating actions counted by the ensemble's credit features.",
+      "dct:identifier": "credit_rating_events",
+      "schema:name": "credit_rating_events",
+      "schema:description": "Announcement-dated rating actions counted by the ensemble's credit features.",
+      "dct:accrualPeriodicity": "event_driven",
+      "bsis:cadence": "event_driven",
+      "bsis:grain": "(bse_code, announcement_date, rating_agency)",
+      "bsis:primaryKey": "bse_code, announcement_date, rating_agency",
+      "bsis:trainingUse": "caution",
+      "bsis:entity": {
+        "@id": "bsi:MarketContextObservation"
+      },
+      "dcat:inCatalog": {
+        "@id": "bsi:catalog"
+      },
+      "bsis:freshnessColumn": "fetched_at",
+      "bsis:writtenBy": "credit_rating_fetcher.py",
+      "bsis:caveat": [
+        "Join through the verified stock identity, not company-name similarity.",
+        "Announcement date is economic time; fetched_at records ingestion. Historical joins must not imply earlier platform knowledge."
+      ],
+      "schema:variableMeasured": [
+        {
+          "@id": "_:pv_credit_rating_events_bse_code"
+        },
+        {
+          "@id": "_:pv_credit_rating_events_announcement_date"
+        },
+        {
+          "@id": "_:pv_credit_rating_events_rating_agency"
+        },
+        {
+          "@id": "_:pv_credit_rating_events_symbol"
+        },
+        {
+          "@id": "_:pv_credit_rating_events_fetched_at"
+        }
+      ]
+    },
+    {
+      "@id": "_:pv_credit_rating_events_bse_code",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "bse_code",
+      "schema:description": "BSE scrip code"
+    },
+    {
+      "@id": "_:pv_credit_rating_events_announcement_date",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "announcement_date",
+      "schema:description": "Rating announcement date",
+      "schema:unitText": "calendar_day"
+    },
+    {
+      "@id": "_:pv_credit_rating_events_rating_agency",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "rating_agency",
+      "schema:description": "Rating agency"
+    },
+    {
+      "@id": "_:pv_credit_rating_events_symbol",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "symbol",
+      "schema:description": "Symbol"
+    },
+    {
+      "@id": "_:pv_credit_rating_events_fetched_at",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "fetched_at",
+      "schema:description": "Fetched at"
+    },
+    {
+      "@id": "bsis:historical_fno_sentiment",
+      "rdf:type": [
+        {
+          "@id": "dcat:Dataset"
+        },
+        {
+          "@id": "schema:Dataset"
+        }
+      ],
+      "dct:title": "Historical stock derivatives context",
+      "dct:description": "Stock-level PCR, max pain and implied-volatility observations selected as of the signal session by the ensemble.",
+      "dct:identifier": "historical_fno_sentiment",
+      "schema:name": "historical_fno_sentiment",
+      "schema:description": "Stock-level PCR, max pain and implied-volatility observations selected as of the signal session by the ensemble.",
+      "dct:accrualPeriodicity": "per_session",
+      "bsis:cadence": "per_session",
+      "bsis:grain": "(symbol, date)",
+      "bsis:primaryKey": "symbol, date",
+      "bsis:trainingUse": "caution",
+      "bsis:entity": {
+        "@id": "bsi:MarketContextObservation"
+      },
+      "dcat:inCatalog": {
+        "@id": "bsi:catalog"
+      },
+      "bsis:freshnessColumn": "updated_at",
+      "bsis:writtenBy": "pcr_fetcher.py",
+      "bsis:caveat": [
+        "Aggregated positioning, not an expiry/strike option chain or a forecast.",
+        "Same-session date alone does not establish intraday availability."
+      ],
+      "schema:variableMeasured": [
+        {
+          "@id": "_:pv_historical_fno_sentiment_symbol"
+        },
+        {
+          "@id": "_:pv_historical_fno_sentiment_date"
+        },
+        {
+          "@id": "_:pv_historical_fno_sentiment_updated_at"
+        },
+        {
+          "@id": "_:pv_historical_fno_sentiment_pcr_oi"
+        },
+        {
+          "@id": "_:pv_historical_fno_sentiment_pcr_vol"
+        },
+        {
+          "@id": "_:pv_historical_fno_sentiment_max_pain"
+        },
+        {
+          "@id": "_:pv_historical_fno_sentiment_iv_skew"
+        }
+      ]
+    },
+    {
+      "@id": "_:pv_historical_fno_sentiment_symbol",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "symbol",
+      "schema:description": "Symbol"
+    },
+    {
+      "@id": "_:pv_historical_fno_sentiment_date",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "date",
+      "schema:description": "Date",
+      "schema:unitText": "calendar_day"
+    },
+    {
+      "@id": "_:pv_historical_fno_sentiment_updated_at",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "updated_at",
+      "schema:description": "Last updated"
+    },
+    {
+      "@id": "_:pv_historical_fno_sentiment_pcr_oi",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "pcr_oi",
+      "schema:description": "PCR (open interest)",
+      "schema:unitText": "ratio"
+    },
+    {
+      "@id": "_:pv_historical_fno_sentiment_pcr_vol",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "pcr_vol",
+      "schema:description": "PCR (volume)",
+      "schema:unitText": "ratio"
+    },
+    {
+      "@id": "_:pv_historical_fno_sentiment_max_pain",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "max_pain",
+      "schema:description": "Max pain",
+      "schema:unitText": "index_points"
+    },
+    {
+      "@id": "_:pv_historical_fno_sentiment_iv_skew",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "iv_skew",
+      "schema:description": "IV skew",
+      "schema:unitText": "ratio"
+    },
+    {
+      "@id": "bsis:macro_asset_prices",
+      "rdf:type": [
+        {
+          "@id": "dcat:Dataset"
+        },
+        {
+          "@id": "schema:Dataset"
+        }
+      ],
+      "dct:title": "Macro series observations",
+      "dct:description": "Named market-wide series supplying the ensemble's macro context.",
+      "dct:identifier": "macro_asset_prices",
+      "schema:name": "macro_asset_prices",
+      "schema:description": "Named market-wide series supplying the ensemble's macro context.",
+      "dct:accrualPeriodicity": "per_session",
+      "bsis:cadence": "per_session",
+      "bsis:grain": "(date, symbol)",
+      "bsis:primaryKey": "date, symbol",
+      "bsis:trainingUse": "caution",
+      "bsis:entity": {
+        "@id": "bsi:MarketContextObservation"
+      },
+      "dcat:inCatalog": {
+        "@id": "bsi:catalog"
+      },
+      "bsis:freshnessColumn": "fetched_at",
+      "bsis:writtenBy": [
+        "global_macro_fetcher.py",
+        "mc_global_macro_fetcher.py",
+        "india_macro_fetcher.py",
+        "market_regime_fetcher.py",
+        "fii_dii_fetcher.py",
+        "pcr_fetcher.py",
+        "preopen_fetcher.py",
+        "mc_eco_calendar_fetcher.py",
+        "mc_earnings_fetcher.py",
+        "mf_sector_flow_fetcher.py",
+        "mmi_fetcher.py",
+        "nt_vix_fetcher.py"
+      ],
+      "bsis:caveat": [
+        "close is a storage slot, not a common unit: series include prices, yields, percentages, flows and derived indicators.",
+        "Different markets close at different times; date joins alone do not prove every series was available at an NSE decision cutoff."
+      ],
+      "schema:variableMeasured": [
+        {
+          "@id": "_:pv_macro_asset_prices_date"
+        },
+        {
+          "@id": "_:pv_macro_asset_prices_symbol"
+        },
+        {
+          "@id": "_:pv_macro_asset_prices_fetched_at"
+        }
+      ]
+    },
+    {
+      "@id": "_:pv_macro_asset_prices_date",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "date",
+      "schema:description": "Date",
+      "schema:unitText": "calendar_day"
+    },
+    {
+      "@id": "_:pv_macro_asset_prices_symbol",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "symbol",
+      "schema:description": "Macro series key"
+    },
+    {
+      "@id": "_:pv_macro_asset_prices_fetched_at",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "fetched_at",
+      "schema:description": "Fetched at"
+    },
+    {
+      "@id": "bsis:mc_pricefeed_daily",
+      "rdf:type": [
+        {
+          "@id": "dcat:Dataset"
+        },
+        {
+          "@id": "schema:Dataset"
+        }
+      ],
+      "dct:title": "MoneyControl daily price context",
+      "dct:description": "Captured price, valuation, delivery and momentum fields used as ensemble fallbacks when corresponding technical projection fields are missing.",
+      "dct:identifier": "mc_pricefeed_daily",
+      "schema:name": "mc_pricefeed_daily",
+      "schema:description": "Captured price, valuation, delivery and momentum fields used as ensemble fallbacks when corresponding technical projection fields are missing.",
+      "dct:accrualPeriodicity": "per_session",
+      "bsis:cadence": "per_session",
+      "bsis:grain": "(symbol, date)",
+      "bsis:primaryKey": "symbol, date",
+      "bsis:trainingUse": "caution",
+      "bsis:entity": {
+        "@id": "bsi:MarketContextObservation"
+      },
+      "dcat:inCatalog": {
+        "@id": "bsi:catalog"
+      },
+      "bsis:writtenBy": "mc_pricefeed_fetcher.py",
+      "bsis:caveat": [
+        "Vendor-derived metrics retain vendor definitions and units.",
+        "Fallback copies are not independent corroborating sources; a dated snapshot is not proof of its availability before a historical decision."
+      ],
+      "schema:variableMeasured": [
+        {
+          "@id": "_:pv_mc_pricefeed_daily_symbol"
+        },
+        {
+          "@id": "_:pv_mc_pricefeed_daily_date"
+        }
+      ]
+    },
+    {
+      "@id": "_:pv_mc_pricefeed_daily_symbol",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "symbol",
+      "schema:description": "Symbol"
+    },
+    {
+      "@id": "_:pv_mc_pricefeed_daily_date",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "date",
+      "schema:description": "Date",
+      "schema:unitText": "calendar_day"
+    },
+    {
+      "@id": "bsis:mc_sector_earnings",
+      "rdf:type": [
+        {
+          "@id": "dcat:Dataset"
+        },
+        {
+          "@id": "schema:Dataset"
+        }
+      ],
+      "dct:title": "Current sector earnings context",
+      "dct:description": "Latest sector earnings-growth aggregates used as ensemble context.",
+      "dct:identifier": "mc_sector_earnings",
+      "schema:name": "mc_sector_earnings",
+      "schema:description": "Latest sector earnings-growth aggregates used as ensemble context.",
+      "dct:accrualPeriodicity": "vendor_periodic",
+      "bsis:cadence": "vendor_periodic",
+      "bsis:grain": "(sector_name)",
+      "bsis:primaryKey": "sector_name",
+      "bsis:trainingUse": "caution",
+      "bsis:entity": {
+        "@id": "bsi:MarketContextObservation"
+      },
+      "dcat:inCatalog": {
+        "@id": "bsi:catalog"
+      },
+      "bsis:freshnessColumn": "fetched_at",
+      "bsis:writtenBy": "mc_earnings_fetcher.py",
+      "bsis:caveat": "Current sector snapshot without a historical period key. Its use on historical training rows is not point-in-time certified.",
+      "schema:variableMeasured": [
+        {
+          "@id": "_:pv_mc_sector_earnings_sector_name"
+        },
+        {
+          "@id": "_:pv_mc_sector_earnings_fetched_at"
+        }
+      ]
+    },
+    {
+      "@id": "_:pv_mc_sector_earnings_sector_name",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "sector_name",
+      "schema:description": "Sector"
+    },
+    {
+      "@id": "_:pv_mc_sector_earnings_fetched_at",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "fetched_at",
+      "schema:description": "Fetched at"
+    },
+    {
+      "@id": "bsis:proprietary_scores_history",
+      "rdf:type": [
+        {
+          "@id": "dcat:Dataset"
+        },
+        {
+          "@id": "schema:Dataset"
+        }
+      ],
+      "dct:title": "Vendor score observations",
+      "dct:description": "Dated provider scores pivoted into the ensemble's financial-distress and valuation inputs.",
+      "dct:identifier": "proprietary_scores_history",
+      "schema:name": "proprietary_scores_history",
+      "schema:description": "Dated provider scores pivoted into the ensemble's financial-distress and valuation inputs.",
+      "dct:accrualPeriodicity": "vendor_periodic",
+      "bsis:cadence": "vendor_periodic",
+      "bsis:grain": "(symbol, date, source, score_type)",
+      "bsis:primaryKey": "symbol, date, source, score_type",
+      "bsis:trainingUse": "caution",
+      "bsis:entity": {
+        "@id": "bsi:MarketContextObservation"
+      },
+      "dcat:inCatalog": {
+        "@id": "bsi:catalog"
+      },
+      "bsis:freshnessColumn": "updated_at",
+      "bsis:writtenBy": [
+        "moneycontrol_fetcher.py",
+        "mc_stockvitals_history_fetcher.py",
+        "tickertape_scorecard_fetcher.py"
+      ],
+      "bsis:caveat": [
+        "Preserve both source and score_type; score_value has no universal unit.",
+        "Vendor opinion is not an outcome label, calibrated probability or independent measured edge."
+      ],
+      "schema:variableMeasured": [
+        {
+          "@id": "_:pv_proprietary_scores_history_symbol"
+        },
+        {
+          "@id": "_:pv_proprietary_scores_history_date"
+        },
+        {
+          "@id": "_:pv_proprietary_scores_history_source"
+        },
+        {
+          "@id": "_:pv_proprietary_scores_history_score_type"
+        },
+        {
+          "@id": "_:pv_proprietary_scores_history_updated_at"
+        }
+      ]
+    },
+    {
+      "@id": "_:pv_proprietary_scores_history_symbol",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "symbol",
+      "schema:description": "Symbol"
+    },
+    {
+      "@id": "_:pv_proprietary_scores_history_date",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "date",
+      "schema:description": "Date",
+      "schema:unitText": "calendar_day"
+    },
+    {
+      "@id": "_:pv_proprietary_scores_history_source",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "source",
+      "schema:description": "Source"
+    },
+    {
+      "@id": "_:pv_proprietary_scores_history_score_type",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "score_type",
+      "schema:description": "Vendor score type"
+    },
+    {
+      "@id": "_:pv_proprietary_scores_history_updated_at",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "updated_at",
+      "schema:description": "Last updated"
+    },
+    {
+      "@id": "bsis:sector_fo_sentiment",
+      "rdf:type": [
+        {
+          "@id": "dcat:Dataset"
+        },
+        {
+          "@id": "schema:Dataset"
+        }
+      ],
+      "dct:title": "Sector derivatives aggregates",
+      "dct:description": "Sector PCR and call/put open-interest aggregates used by the ensemble.",
+      "dct:identifier": "sector_fo_sentiment",
+      "schema:name": "sector_fo_sentiment",
+      "schema:description": "Sector PCR and call/put open-interest aggregates used by the ensemble.",
+      "dct:accrualPeriodicity": "per_session",
+      "bsis:cadence": "per_session",
+      "bsis:grain": "(sector, date)",
+      "bsis:primaryKey": "sector, date",
+      "bsis:trainingUse": "caution",
+      "bsis:entity": {
+        "@id": "bsi:MarketContextObservation"
+      },
+      "dcat:inCatalog": {
+        "@id": "bsi:catalog"
+      },
+      "bsis:writtenBy": "sector_fo_proxy.py",
+      "bsis:caveat": [
+        "symbol_count describes observed contributors, not the expected sector universe. A populated aggregate does not establish completeness.",
+        "PCR is dimensionless; total_call_oi and total_put_oi retain the upstream contract-count basis."
+      ],
+      "schema:variableMeasured": [
+        {
+          "@id": "_:pv_sector_fo_sentiment_sector"
+        },
+        {
+          "@id": "_:pv_sector_fo_sentiment_date"
+        },
+        {
+          "@id": "_:pv_sector_fo_sentiment_sector_pcr"
+        }
+      ]
+    },
+    {
+      "@id": "_:pv_sector_fo_sentiment_sector",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "sector",
+      "schema:description": "Sector"
+    },
+    {
+      "@id": "_:pv_sector_fo_sentiment_date",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "date",
+      "schema:description": "Date",
+      "schema:unitText": "calendar_day"
+    },
+    {
+      "@id": "_:pv_sector_fo_sentiment_sector_pcr",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "sector_pcr",
+      "schema:description": "PCR (open interest)",
       "schema:unitText": "ratio"
     },
     {

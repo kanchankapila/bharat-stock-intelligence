@@ -67,6 +67,19 @@ def test_materialization_requires_installed_schema(monkeypatch):
     assert main(["identity"]) == 1
 
 
+def test_identity_drift_is_read_only_and_returns_nonzero_for_a_gap(monkeypatch):
+    from ontology import cli
+
+    def forbidden():
+        pytest.fail("Identity drift audit must not synchronize or repair mappings")
+
+    monkeypatch.setattr(cli, "sync_identity", forbidden)
+    monkeypatch.setattr(cli, "audit_identity_drift", lambda: {"status": "partial", "missing_count": 1})
+    assert main(["identity", "--audit-drift"]) == 1
+    monkeypatch.setattr(cli, "audit_identity_drift", lambda: {"status": "complete", "missing_count": 0})
+    assert main(["identity", "--audit-drift"]) == 0
+
+
 def _run(*args):
     return subprocess.run(
         [sys.executable, "-m", "ontology", *args],

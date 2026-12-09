@@ -50,3 +50,22 @@ def test_score_query_supplies_every_training_column(monkeypatch, pg_db_conn):
     assert len(train) > 200 and len(score) > 200, "scan found too few columns to be meaningful"
     missing = train - score - TRAIN_ONLY - ADDED_AFTER_SCORE_QUERY
     assert not missing, f"trained on but constant at inference: {sorted(missing)}"
+
+
+@pytest.mark.parametrize("label", ["triple_barrier", "win_loss"])
+def test_active_ensemble_queries_have_authored_source_cards(monkeypatch, pg_db_conn, label):
+    from ontology import build_ontology
+
+    queries = [
+        _sql_of(monkeypatch, me.load_training_data, label),
+        _sql_of(monkeypatch, me.load_pending_signals),
+        "SELECT " + me.full_feature_train_sql()[0] + " FROM signal_outcomes so "
+        + me.full_feature_train_sql()[1],
+    ]
+    cards = {card.table for card in build_ontology().cards}
+    for sql in queries:
+        _columns(pg_db_conn, sql)
+        tables = set(re.findall(
+            r"\b(?:FROM|JOIN)\s+(?!LATERAL\b)([a-z_][a-z0-9_]*)", sql, re.I,
+        ))
+        assert not tables - cards, f"active ensemble sources without cards: {sorted(tables - cards)}"

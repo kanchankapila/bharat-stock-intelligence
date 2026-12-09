@@ -168,26 +168,35 @@ def build_decision_evidence(rec: Dict[str, Any]) -> List[Dict[str, Any]]:
     return rows
 
 
-def _quality_snapshot(conn) -> Dict[str, Any]:
+def _quality_snapshot(conn, *, known_at: Any) -> Dict[str, Any]:
     if not _table_exists(conn, "data_quality_results"):
         return {"status": "unavailable", "checks": []}
     rows = conn.execute(
         "SELECT check_id, status, detail, checked_at FROM data_quality_results "
-        "WHERE critical = 1 ORDER BY check_id"
+        "WHERE critical = 1 AND checked_at <= EXTRACT(EPOCH FROM CAST(? AS timestamptz)) * 1000 "
+        "ORDER BY check_id",
+        [known_at],
     ).fetchall()
     checks = [dict(row) for row in rows]
     statuses = {str(row.get("status", "")).upper() for row in checks}
     status = "fail" if statuses & {"FAIL", "ERROR"} else "warn" if "WARN" in statuses else "pass" if checks else "unknown"
-    return {"status": status, "checked_at": datetime.now(timezone.utc).isoformat(), "checks": checks}
+    return {
+        "status": status, "checked_at": datetime.now(timezone.utc).isoformat(), "checks": checks,
+        "scope": "current_results_before_cutoff_not_full_history",
+    }
 
 
-def _watermark_snapshot(conn) -> Dict[str, Any]:
+def _watermark_snapshot(conn, *, session: str, known_at: Any) -> Dict[str, Any]:
     if not _table_exists(conn, "market_data_watermark"):
         return {"status": "unavailable", "datasets": {}}
     rows = conn.execute(
-        "SELECT dataset, partition_key, as_of, completeness_status, input_watermark, "
-        "output_watermark, rejected_rows, source_version, recorded_at "
-        "FROM market_data_watermark ORDER BY dataset, partition_key"
+        "SELECT DISTINCT ON (dataset) dataset, partition_key, as_of, completeness_status, input_watermark, "
+        "output_watermark, expected_rows, accepted_rows, rejected_rows, source_version, recorded_at "
+        "FROM market_data_watermark WHERE partition_key IN (?, 'ALL') "
+        "AND (as_of IS NULL OR (as_of AT TIME ZONE 'UTC')::date <= CAST(? AS date)) "
+        "AND recorded_at <= CAST(? AS timestamptz) "
+        "ORDER BY dataset, CASE WHEN partition_key = ? THEN 0 ELSE 1 END, recorded_at DESC",
+        [session, session, known_at, session],
     ).fetchall()
     datasets: Dict[str, Any] = {}
     for row in rows:
@@ -197,18 +206,26 @@ def _watermark_snapshot(conn) -> Dict[str, Any]:
         item["recorded_at"] = str(item["recorded_at"]) if item.get("recorded_at") is not None else None
         datasets.setdefault(key, []).append(item)
     statuses = {str(row.get("completeness_status")) for row in rows}
-    overall = "blocked" if "blocked" in statuses else "partial" if "partial" in statuses else "complete" if rows else "unknown"
-    return {"status": overall, "datasets": datasets}
+    reported = "blocked" if "blocked" in statuses else "partial" if "partial" in statuses else "complete" if statuses == {"complete"} else "unknown"
+    return {
+        "status": reported if reported in {"blocked", "partial"} else "unknown",
+        "reported_status": reported,
+        "scope": "observed_producer_watermarks_only",
+        "session": session,
+        "datasets": datasets,
+    }
 
 
-def _active_model_versions(conn) -> List[Dict[str, Any]]:
+def _active_model_versions(conn, *, known_at: Any) -> List[Dict[str, Any]]:
     if not _table_exists(conn, "model_registry"):
         return []
     rows = conn.execute(
         "SELECT model_name, model_version, model_type, horizon_days, cv_roc_auc, test_roc_auc "
-        "FROM model_registry WHERE is_active = 1 ORDER BY model_name"
+        "FROM model_registry WHERE is_active = 1 AND trained_at <= CAST(? AS timestamptz) "
+        "ORDER BY model_name",
+        [known_at],
     ).fetchall()
-    return [dict(row) for row in rows]
+    return [{**dict(row), "activation_history_verified": False} for row in rows]
 
 
 def _guardrails(rec: Dict[str, Any], quality: Dict[str, Any], models: Sequence[Dict[str, Any]]) -> List[str]:
@@ -244,7 +261,12 @@ def _event_row(rec: Dict[str, Any], quality: Dict[str, Any], watermarks: Dict[st
     )
 
 
-def persist_decision_evidence_bundles(conn, recommendations: Iterable[Dict[str, Any]]) -> int:
+def persist_decision_evidence_bundles(
+    conn, recommendations: Iterable[Dict[str, Any]], *,
+    expected_symbols: Optional[Iterable[str]] = None,
+    batch_session: Optional[str] = None,
+    batch_generated_at: Optional[datetime | str] = None,
+) -> int:
     """Persist recommendation evidence without changing the canonical ranker result.
 
     The function intentionally does not commit. The caller owns the surrounding
@@ -253,16 +275,42 @@ def persist_decision_evidence_bundles(conn, recommendations: Iterable[Dict[str, 
     """
     if not semantic_schema_available(conn):
         return 0
-    quality = _quality_snapshot(conn)
-    watermarks = _watermark_snapshot(conn)
-    models = _active_model_versions(conn)
     recs = list(recommendations)
+    expected = set(expected_symbols) if expected_symbols is not None else None
+    if (batch_session is None) != (batch_generated_at is None):
+        raise ValueError("Both batch session and generation timestamp are required")
+    batches = set()
+    for rec in recs:
+        missing_fields = [field for field in ("symbol", "computed_at", "generated_at") if not rec.get(field)]
+        if missing_fields:
+            raise ValueError(f"Missing recommendation evidence fields: {missing_fields}")
+        batches.add((str(rec["computed_at"]), str(rec["generated_at"])))
+    declared_batch = (batch_session, str(batch_generated_at)) if batch_session is not None else None
+    if declared_batch is not None and batches - {declared_batch}:
+        raise ValueError("Recommendation evidence must match the declared single generation")
+    if expected is not None and len(batches) > 1:
+        raise ValueError("An independent output universe requires a single generation")
+    if expected and not recs and declared_batch is None:
+        raise ValueError("Empty recommendation output requires explicit batch context")
+    if expected is not None:
+        unexpected = {rec["symbol"] for rec in recs if rec.get("symbol")} - expected
+        if unexpected:
+            raise ValueError(f"Recommendations outside the declared candidate universe: {sorted(unexpected)}")
     event_rows = []
     evidence_rows: List[Tuple[Any, ...]] = []
+    snapshots = {}
+    partitions = {declared_batch: set()} if declared_batch is not None else {}
     for rec in recs:
-        if not rec.get("symbol") or not rec.get("computed_at") or not rec.get("generated_at"):
-            continue
+        batch = (str(rec["computed_at"]), str(rec["generated_at"]))
+        if batch not in snapshots:
+            snapshots[batch] = (
+                _quality_snapshot(conn, known_at=rec["generated_at"]),
+                _watermark_snapshot(conn, session=batch[0], known_at=rec["generated_at"]),
+                _active_model_versions(conn, known_at=rec["generated_at"]),
+            )
+        quality, watermarks, models = snapshots[batch]
         event_rows.append(_event_row(rec, quality, watermarks, models))
+        partitions.setdefault(batch, set()).add(rec["symbol"])
         key = decision_key(rec)
         observed_at = rec["generated_at"]
         for item in build_decision_evidence(rec):
@@ -311,8 +359,6 @@ def persist_decision_evidence_bundles(conn, recommendations: Iterable[Dict[str, 
     if graph_schema_available(conn):
         relation_map = {"supports": "supports", "contradicts": "opposes", "context": "context", "veto": "opposes"}
         for rec in recs:
-            if not rec.get("symbol") or not rec.get("computed_at") or not rec.get("generated_at"):
-                continue
             key = decision_key(rec)
             claim_key = f"claim:{key}"
             direction = _direction(rec.get("classification"))
@@ -366,20 +412,21 @@ def persist_decision_evidence_bundles(conn, recommendations: Iterable[Dict[str, 
                     note=item["note"],
                 )
     if _table_exists(conn, "market_data_watermark"):
-        first = recs[0] if recs else {}
-        record_dataset_watermark(
-            conn,
-            dataset="unified_recommendations",
-            partition_key=str(first.get("computed_at", "ALL")),
-            completeness_status="complete" if recs else "partial",
-            as_of=first.get("computed_at"),
-            output_watermark=first.get("generated_at"),
-            expected_rows=len(recs),
-            accepted_rows=len(recs),
-            rejected_rows=0,
-            source_version=RANKER_POLICY_VERSION,
-            run_ref=first.get("generated_at"),
-        )
+        for (session, generated), symbols in partitions.items():
+            missing = expected - symbols if expected is not None else None
+            record_dataset_watermark(
+                conn,
+                dataset="unified_recommendations",
+                partition_key=session,
+                completeness_status="unknown" if missing is None else "partial" if missing else "complete",
+                as_of=session,
+                output_watermark=generated,
+                expected_rows=len(expected) if expected is not None else None,
+                accepted_rows=len(symbols),
+                rejected_rows=len(missing) if missing is not None else None,
+                source_version=RANKER_POLICY_VERSION,
+                run_ref=generated,
+            )
     return len(event_rows)
 
 

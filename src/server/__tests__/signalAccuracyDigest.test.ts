@@ -82,6 +82,20 @@ describe('buildAccuracyDigest', () => {
     await seed({});
   });
 
+  it('does not turn an unsupported prior label into an intentional Hold', async () => {
+    await seed({
+      stats: [['2026-10-06', 100, 3, RECALL({ unified: 0 })]],
+      retro: [
+        ['UNKNOWN', '2026-10-06', 5, 0, 'Unexpected label'],
+        ['HOLD', '2026-10-06', 5, 0, 'Hold'],
+        ['ABSENT', '2026-10-06', 5, 0, null],
+      ],
+    });
+    const digest = await buildAccuracyDigest();
+    expect(digest?.flyerCalls).toEqual({ correct: 0, wrong: 0, hold: 1, unrated: 1, unknown: 1 });
+    expect(formatAccuracyDigest(digest!)).toContain('unknown label 1');
+  });
+
   it('counts ratings from the same latest pre-open batch that grades the report', async () => {
     await seed({ stats: [['2026-08-11', 2000, 4, RECALL({
       recommendation_basis: 'pre_open_history_v1', recommendation_generated_at: '2026-08-10T17:00:00Z',
@@ -102,6 +116,21 @@ describe('buildAccuracyDigest', () => {
     const digest = await buildAccuracyDigest();
     expect(digest?.priorTimingVerified).toBe(false);
     expect(formatAccuracyDigest(digest!)).toContain('Prior-call timing is unverified');
+  });
+
+  it('uses the stored precision denominator instead of counting out-of-universe Buy calls', async () => {
+    await seed({ stats: [['2026-08-11', 2000, 4, RECALL({
+      recommendation_basis: 'pre_open_history_v1', recommendation_generated_at: '2026-08-10T17:00:00Z',
+      precision: { unified: 0.5 }, flagged_n: { unified: 2 },
+    })]] });
+    await dbTransaction(async tx => {
+      await tx.run(`INSERT INTO "${SCHEMA}".unified_recommendations_history
+        (symbol,computed_at,generated_at,classification) VALUES
+        ('AAA','2026-08-11','2026-08-10T17:00:00Z','Buy'),
+        ('BBB','2026-08-11','2026-08-10T17:00:00Z','Strong Buy'),
+        ('OUTSIDE','2026-08-11','2026-08-10T17:00:00Z','Buy')`);
+    });
+    expect(await buildAccuracyDigest()).toMatchObject({ buyRatedN: 2, precisionOwn: 0.5 });
   });
 
   it('labels a trend containing dates without a verified pre-open batch', async () => {
@@ -342,17 +371,18 @@ describe('honest-headline fixes (AF-20261007-01/02/03)', () => {
       sellRatedN: 298, buyRatedN: 179, wrongBearish: 14, wrongBullish: 1,
     });
     const line = out.split('\n').find(l => l.includes('Wrong-direction'))!;
-    expect(line).toMatch(/expected by chance/i);
+    expect(line).toMatch(/uniform-label reference/i);
+    expect(line).toMatch(/unmatched universes/i);
     expect(line).toMatch(/24/);   // 298*158/2424 + 179*58/2424 = ~24 expected
     expect(line).not.toMatch(/🚨|← /);       // 15 observed < 21 expected: not an alarm
   });
 
-  it('does alarm when wrong-direction calls exceed the chance expectation', () => {
+  it('does not infer statistical underperformance from unmatched universes', () => {
     const out = formatAccuracyDigest({
       ...base, flyers: 158, divers: 58, universeN: 2424,
       sellRatedN: 298, buyRatedN: 179, wrongBearish: 60, wrongBullish: 0,
     });
-    expect(out.split('\n').find(l => l.includes('Wrong-direction'))!).toMatch(/worse than chance/i);
+    expect(out.split('\n').find(l => l.includes('Wrong-direction'))!).not.toMatch(/worse than chance/i);
   });
 
   it('does not call an excess inside normal daily noise worse than chance (AF-20261105-06)', () => {
@@ -362,7 +392,7 @@ describe('honest-headline fixes (AF-20261007-01/02/03)', () => {
     });
     const line = out.split('\n').find(l => l.includes('Wrong-direction'))!;
     expect(line).not.toMatch(/worse than chance/i);
-    expect(line).toMatch(/expected by chance/i);
+    expect(line).toMatch(/uniform-label reference/i);
   });
 
   it('separates a market-wide rally from a stock-specific miss (AF-20261105-06)', () => {
@@ -411,6 +441,36 @@ describe('honest-headline fixes (AF-20261007-01/02/03)', () => {
 // capturable half beside it, and how much of the population is tradeable at all.
 // ---------------------------------------------------------------------------
 describe('capturable-move reporting (AF-20261007-06)', () => {
+  it('compounds each gap and compares means over the same observed entry cohort', async () => {
+    await seed({
+      stats: [['2026-10-06', 2424, 3, RECALL({ unified: 1, diver_n: 0 })]],
+      retro: [
+        ['A', '2026-10-06', 20, 0, 'Buy', 10, 500_000_000],
+        ['B', '2026-10-06', 80, 0, 'Buy', null, 200_000_000],
+        ['C', '2026-10-06', 10, 0, 'Strong Buy', -5, 200_000_000],
+      ],
+    });
+    // A: previous close 100, open 110, close 120. C: 100, 95, 110.
+    expect(await buildAccuracyDigest()).toMatchObject({
+      confirmedMeanReturnPct: 15, confirmedMeanOpenToClosePct: 2.5,
+      confirmedMeanGapPct: expect.closeTo(12.440191, 5), confirmedEntryN: 2,
+    });
+  });
+
+  it('discloses the winner-conditioned gross cohort instead of implying all Buy calls earned it', async () => {
+    await seed({
+      stats: [['2026-10-06', 2424, 2, RECALL({ unified: 1, diver_n: 0 })]],
+      retro: [
+        ['A', '2026-10-06', 20, 0, 'Buy', 10, 500_000_000],
+        ['B', '2026-10-06', 80, 0, 'Buy', null, 200_000_000],
+      ],
+    });
+    const out = formatAccuracyDigest((await buildAccuracyDigest())!);
+    expect(out).toContain('1 of 2 Buy-rated flyers');
+    expect(out).toContain('winner-conditioned');
+    expect(out).toContain('before costs');
+    expect(out).toContain('9.09% overnight gap');
+  });
   it('reads the mean close-to-close and open-to-close of the calls we got right', async () => {
     await seed({
       stats: [['2026-10-06', 2424, 3, RECALL({ unified: 0.2, diver_n: 0 })]],
