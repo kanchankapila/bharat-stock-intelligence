@@ -281,7 +281,7 @@ export const screenersRouter = router({
     .input(z.object({
       category:    z.string().optional(),
       subcategory: z.string().optional(),
-      source:      z.enum(['trendlyne', 'moneycontrol', 'etnow']).optional(),
+      source:      z.enum(['trendlyne', 'moneycontrol', 'etnow', 'et_marketstats']).optional(),
       horizon:     z.enum(['5d', '10d', '20d', '60d', '120d']).default('20d'),
       tier:        z.enum(['A', 'B', 'C', 'D', 'Unranked']).optional(),
       limit:       z.number().min(1).max(200).default(50),
