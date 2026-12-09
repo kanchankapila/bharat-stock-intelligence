@@ -29,6 +29,8 @@ import { PlanTimeline } from './PlanTimeline';
 import { CompanyAnnouncements, FnoBanBadge } from './NseExchangeData';
 import { V1TradeRiskCalculatorWidget } from './V1TradeRiskCalculatorWidget';
 import { ProfileAnalysisProvenance } from './ProfileAnalysisProvenance';
+import { StructureTab } from './priceLab/StructureTab';
+import { ResearchNoteTab } from './priceLab/ResearchNoteTab';
 
 // Same O(1) lookup maps App.tsx builds at module scope for the same purpose (avoids O(n)
 // .find() on every stock detail open) -- duplicated here rather than imported from App.tsx,
@@ -267,6 +269,8 @@ export const V1StockDetails: React.FC<{
           { id: 'insights', label: 'Overview' },
           { id: 'ai-insights', label: 'AI Insights' },
           { id: 'technicals', label: 'Technical' },
+          { id: 'structure', label: 'Structure' },
+          { id: 'research-note', label: 'Research Note' },
           { id: 'fundamentals', label: 'Fundamental' },
           { id: 'financials', label: 'Financials' },
           { id: 'peers', label: 'Peers' },
@@ -729,9 +733,11 @@ export const V1StockDetails: React.FC<{
           {/* Enhancement-plan #10/#13: derivatives + ownership tabs */}
           {activeTab === 'derivatives' && <React.Suspense fallback={<PageFallback />}><StockDerivativesTab symbol={symbol} /></React.Suspense>}
           {activeTab === 'ownership' && <React.Suspense fallback={<PageFallback />}><StockOwnershipTab symbol={symbol} /></React.Suspense>}
+          {activeTab === 'structure' && <Card className="p-4"><StructureTab symbol={symbol} /></Card>}
+          {activeTab === 'research-note' && <Card className="p-4"><ResearchNoteTab symbol={symbol} onSelectStock={onSelectStock} /></Card>}
 
           {/* Other tabs can be implemented similarly */}
-          {activeTab !== 'insights' && activeTab !== 'ai-insights' && activeTab !== 'fno' && activeTab !== 'technicals' && activeTab !== 'fundamentals' && activeTab !== 'financials' && activeTab !== 'peers' && activeTab !== 'mf' && activeTab !== 'news' && activeTab !== 'mc' && activeTab !== 'trendlyne' && activeTab !== 'derivatives' && activeTab !== 'ownership' && (
+          {activeTab !== 'insights' && activeTab !== 'ai-insights' && activeTab !== 'fno' && activeTab !== 'technicals' && activeTab !== 'fundamentals' && activeTab !== 'financials' && activeTab !== 'peers' && activeTab !== 'mf' && activeTab !== 'news' && activeTab !== 'mc' && activeTab !== 'trendlyne' && activeTab !== 'derivatives' && activeTab !== 'ownership' && activeTab !== 'structure' && activeTab !== 'research-note' && (
             <div className="flex flex-col items-center justify-center py-20 glass-strong rounded-2xl border border-slate-800/50 border-dashed">
                <Activity className="w-12 h-12 text-slate-200 animate-pulse mb-4" />
                <h3 className="text-slate-400 font-black text-lg uppercase tracking-tighter italic">Coming to Bharat Stock Pro</h3>

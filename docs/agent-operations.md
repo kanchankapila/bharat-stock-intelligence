@@ -41,6 +41,25 @@ rewrite with its own README; the live app does not import it and it is not yet s
 changes nothing a user sees. The earlier `greenfield/` and `bharatquant/` rebuilds were removed 2026-10-03
 (never wired in); a reference to either is stale and the code is in git history.
 
+### macOS development box (AF-20261207-06)
+
+The selected deployment host is Windows and CI is Linux; these are development notes, not Windows qualification.
+Install application dependencies from `backend-python/requirements.txt` using the platform-appropriate torch build;
+the untracked root requirements file is not the CI dependency authority.
+- Configure a compatible PostgreSQL/TimescaleDB installation. This Mac uses port 5432; Windows Docker uses 5433.
+  Keep UTC timestamp semantics consistent with CI. `PGTEST_DB` must name a separate, verified-empty test database:
+  setting its port alone does not isolate tests. Never clear an existing database to pass the preflight.
+- XGBoost/LightGBM may require Homebrew `libomp`. Configure Redis with the repository's authenticated,
+  noeviction/AOF settings rather than an unauthenticated development default.
+- AF-20261207-06 reproduced a duplicate OpenMP crash on one Apple Silicon environment. Its local workaround
+  aligned torch's bundled runtime with Homebrew's after retaining the original library. This is package-specific
+  environment repair, not a portable instruction to overwrite installed libraries. Reinstallation can undo it;
+  reproduce the conflict and verify both import orders before applying any approved environment repair.
+- Where GSSAPI-first connections cause the documented delay, `PGGSSENCMODE=disable` avoids that negotiation;
+  this does not disable PostgreSQL TLS. Test helpers already default it (AF-20261208-07).
+- The OpenBLAS cap tests inspect the actual NumPy backend. They skip only when it reports no OpenBLAS pool,
+  rather than assuming every macOS wheel uses Accelerate.
+
 ## Layout
 
 ```

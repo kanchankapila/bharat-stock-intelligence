@@ -22,24 +22,28 @@ afterEach(() => {
   else process.env.OPENBLAS_NUM_THREADS = saved;
 });
 
-function resolvedThreads(stdout: string): number {
-  const m = stdout.match(/OPENBLAS_THREADS=(\d+)/);
+function resolvedThreads(stdout: string): number | null {
+  const m = stdout.match(/OPENBLAS_THREADS=(\d+|none)/);
   expect(m, `fixture printed no OpenBLAS count: ${stdout}`).not.toBeNull();
-  return Number(m![1]);
+  return m![1] === 'none' ? null : Number(m![1]);
 }
 
 // Needs the interpreter runPython spawns. CI's Node job has no backend-python venv, so every case
 // failed there with `spawn ... ENOENT` (main, 2026-11-10) -- a missing runtime, not the cap.
 describe.runIf(existsSync(PYTHON))('runPython OpenBLAS thread cap', () => {
-  it('caps OpenBLAS at 8 threads by default', async () => {
+  it('caps OpenBLAS at 8 threads by default', async (context) => {
     delete process.env.OPENBLAS_NUM_THREADS;
     const r = await runPython(FIXTURE, [], 120_000);
-    expect(resolvedThreads(r.stdout)).toBe(Math.min(8, os.cpus().length));
+    const threads = resolvedThreads(r.stdout);
+    if (threads === null) context.skip('NumPy reports no OpenBLAS pool on this runtime');
+    expect(threads).toBe(Math.min(8, os.cpus().length));
   }, 150_000);
 
-  it('lets an operator-set OPENBLAS_NUM_THREADS win', async () => {
+  it('lets an operator-set OPENBLAS_NUM_THREADS win', async (context) => {
     process.env.OPENBLAS_NUM_THREADS = '3';
     const r = await runPython(FIXTURE, [], 120_000);
-    expect(resolvedThreads(r.stdout)).toBe(3);
+    const threads = resolvedThreads(r.stdout);
+    if (threads === null) context.skip('NumPy reports no OpenBLAS pool on this runtime');
+    expect(threads).toBe(3);
   }, 150_000);
 });

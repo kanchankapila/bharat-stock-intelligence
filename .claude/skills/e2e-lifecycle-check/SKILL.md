@@ -1,6 +1,6 @@
 ---
 name: e2e-lifecycle-check
-description: Run one end-to-end lifecycle check over 10 real stocks (default, the day's top movers inside the tradeable universe) — every scoring engine, the ML ensemble, the RL Q-table/gate, the reward engine, outcome resolution and the canonical ranker — and report per-stage PASS/FAIL plus the final Buy/Sell/Hold for each name. Use when asked to "run an end-to-end test", "check the whole pipeline works", "smoke-test the scoring/ML/RL stack", "does the system still produce recommendations", or after a deploy/restart/migration that touched the scoring or ML path.
+description: Run one end-to-end lifecycle check over 10 real stocks (default, the day's top movers inside the tradeable universe) — every scoring engine, the ML ensemble, the track-record advisory, the reward engine, outcome resolution and the canonical ranker — and report per-stage PASS/FAIL plus the final Buy/Sell/Hold for each name. Use when asked to "run an end-to-end test", "check the whole pipeline works", "smoke-test the scoring/ML stack", "does the system still produce recommendations", or after a deploy/restart/migration that touched the scoring or ML path.
 ---
 
 # End-to-end lifecycle check
@@ -15,6 +15,7 @@ One command, from the repo root, ~2–4 minutes:
 ```powershell
 backend-python/venv/Scripts/python.exe src/server/e2e_lifecycle_check.py --n 10
 ```
+(macOS/Linux: `backend-python/venv/bin/python`.)
 
 Exit 0 = PASS, exit 1 = FAIL. `--json out.json` writes the full report. Use the venv, not bare
 `python` — that is a different install with a different sklearn.
@@ -34,7 +35,7 @@ healthy:
 |---|---|---|
 | **alive** | map empty universe-wide, or collapsed below 100 symbols | **FAIL** |
 | **alive** | `_degraded_count` rose — a getter swallowed an exception and still returned data | **FAIL** |
-| **fresh** | newest row older than the stage's tolerance (daily tables 5d, RL/reward 10d) | **FAIL** |
+| **fresh** | newest row older than the stage's tolerance (daily tables 5d, reward weights 10d) | **FAIL** |
 | **coverage** | symbol absent from a live, fresh stage | reported, **not fatal** |
 
 Freshness is not decoration: `COUNT(*) > 0` only asks "did this table ever have a row", so a
@@ -63,7 +64,9 @@ reimplements the logic under test passes against the unfixed source):
 - **8 blended engines** — ml, cs, confluence, technical, dl, breakout, smart_money, screener
   (`cs` and `dl` report as disabled SKIP stages; DL inference was retired 2026-11-11, AF-20261111-01)
 - **ML** — `win_probability` (ml_ensemble), `feature_store`, `engine_composite_scores`
-- **RL** — `rl_q_table`, `rl_episodes`, and `_passes_rl_gate` per symbol (who got excluded)
+- **Track-record advisory** — `_get_rl_gate_map` / `_passes_rl_gate` per symbol over
+  `recommendation_log`; advisory since 2026-10-05, it flags but excludes no one. The `rl_q_table` /
+  `rl_episodes` stages went with `rl_agent.py` (removed 2026-08-31, tables dropped)
 - **Reward engine** — `signal_type_weights`, `signal_source_weights`
 - **Outcome resolution** — `signal_outcomes`, `signal_excursions.tb_label`
 - **Other scoring authorities** — `stock_scores` (scoring_engine), `quant_scores`, multi-factor,
@@ -113,8 +116,8 @@ use `--run-ranker` merely to test an enum; production writes require separate au
   `_get_confluence_scores` alone takes ~15s over `confluence_signals`' 4.5M rows, and heavy DB
   contention has made it degrade once. The script's `statement_timeout` is 180s for that reason.
 - `input:event_triggers` reporting `date=<older> (NOT <session>)` is normal, not a failure:
-  `event_triggers.py` writes after the ranker's 07:30 IST run, so the advisory disclosure is a
-  day behind. It only fails if the table has nothing within 5 days at any date.
+  `event_triggers.py` runs inside ml-daily-ops (6:50 PM IST), so a check run before that reads the
+  previous session's triggers. It only fails if the table has nothing within 5 days at any date.
 - Coverage gaps concentrate on names with no `technical_signals` row (the daily grid did not
   reach them). That is a data-coverage question for `backfill_technical_features.py`, not a
   broken stage.
@@ -128,5 +131,5 @@ only then call it closed.
 ## Maintaining this
 
 The verdict logic lives in one pure function, `stage_verdict()`, pinned by
-`src/server/tests/test_e2e_lifecycle_check.py` (13 tests, no DB, negative-controlled: deleting
-the degraded and stale branches fails 3 of them). Change the tolerances there, not inline.
+`src/server/tests/test_e2e_lifecycle_check.py` (no DB, negative-controlled: deleting the degraded
+and stale branches fails tests there). Change the tolerances there, not inline.

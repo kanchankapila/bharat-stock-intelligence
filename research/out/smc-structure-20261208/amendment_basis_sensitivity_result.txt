@@ -1,0 +1,36 @@
+LOCAL-PANEL  ledger AF-20261207-04  panel: {'symbols': 2538, 'first': '2021-09-24', 'last': '2026-12-07', 'eligible_bars_h10': 1095277}
+gate PIT: 6402 rows checked, 0 differ   gate0 max abs diff: 0.00e+00   runtime 29s
+
+PRIMARY h=10: excess vs equal-weight eligible universe, per signal date, NW t, Holm over 14.
+Bullish tested on NET excess (>0); bearish tested on GROSS excess (<0, avoid/exit filter).
+event                 dir  events  dates  gross%  cost%    net% t(test)       p  holm_p     H1%     H2% verdict
+bos_up               bull   13618    976  -0.210  0.286  -0.495   -3.46  0.0005  0.0038  -0.481  -0.509 FAIL
+choch_up             bull   14724    990  -0.383  0.289  -0.672   -5.06  0.0000  0.0000  -0.439  -0.905 FAIL
+sweep_low            bull   27380   1000  -0.023  0.290  -0.314   -4.16  0.0000  0.0003  -0.426  -0.202 FAIL
+fvg_bull_retest      bull   34493   1012  -0.070  0.287  -0.357   -6.88  0.0000  0.0000  -0.313  -0.400 FAIL
+ob_bull_retest       bull   16829   1006  -0.068  0.287  -0.356   -4.79  0.0000  0.0000  -0.325  -0.387 FAIL
+struct_trend=+1      bull   49101   1011  -0.100  0.287  -0.387   -6.59  0.0000  0.0000  -0.346  -0.428 FAIL
+fvg_bull_open>bear   bull   52251   1010   0.019  0.288  -0.268   -4.99  0.0000  0.0000  -0.192  -0.345 FAIL
+bos_down             bear   14429    952  -0.247  0.292  -0.540   -1.80  0.0711  0.2132  -0.277  -0.217 FAIL
+choch_down           bear   15772    960  -0.090  0.288  -0.378   -0.78  0.4325  0.4325  -0.166  -0.014 FAIL
+sweep_high           bear   27224   1011  -0.278  0.289  -0.567   -4.23  0.0000  0.0002  -0.134  -0.421 AVOID-PASS
+fvg_bear_retest      bear   27571   1010  -0.183  0.287  -0.470   -2.96  0.0031  0.0156  -0.194  -0.171 AVOID-PASS
+ob_bear_retest       bear   18659   1011  -0.204  0.291  -0.496   -2.90  0.0037  0.0156  -0.102  -0.306 AVOID-PASS
+struct_trend=-1      bear   48345   1012  -0.065  0.291  -0.357   -1.30  0.1923  0.3846  -0.100  -0.029 FAIL
+fvg_bear_open>bull   bear   39773   1013  -0.218  0.291  -0.510   -3.21  0.0013  0.0079  -0.324  -0.113 AVOID-PASS
+
+SECONDARY h=5 (descriptive only, no Holm): gross% (t) / net% (t)
+bos_up                 15919 ev   987 d  gross  -0.271 (t -2.96)  net  -0.556 (t -6.08)
+choch_up               14940 ev   997 d  gross  -0.345 (t -3.81)  net  -0.635 (t -7.00)
+sweep_low              32815 ev  1008 d  gross  -0.088 (t -1.78)  net  -0.380 (t -7.63)
+fvg_bull_retest        45405 ev  1017 d  gross  -0.020 (t -0.61)  net  -0.307 (t -9.50)
+ob_bull_retest         18200 ev  1014 d  gross  -0.021 (t -0.41)  net  -0.308 (t -6.05)
+struct_trend=+1        85171 ev  1018 d  gross  -0.032 (t -0.98)  net  -0.319 (t -9.86)
+fvg_bull_open>bear     89779 ev  1017 d  gross   0.005 (t  0.16)  net  -0.281 (t -8.47)
+bos_down               16923 ev   964 d  gross  -0.208 (t -2.34)  net  -0.501 (t -5.63)
+choch_down             15988 ev   968 d  gross  -0.093 (t -1.08)  net  -0.381 (t -4.41)
+sweep_high             32642 ev  1016 d  gross  -0.189 (t -4.25)  net  -0.478 (t -10.74)
+fvg_bear_retest        35164 ev  1016 d  gross  -0.202 (t -5.91)  net  -0.488 (t -14.33)
+ob_bear_retest         20556 ev  1017 d  gross  -0.202 (t -4.43)  net  -0.494 (t -10.84)
+struct_trend=-1        83126 ev  1018 d  gross  -0.036 (t -1.25)  net  -0.328 (t -11.49)
+fvg_bear_open>bull     66165 ev  1017 d  gross  -0.118 (t -3.56)  net  -0.409 (t -12.34)

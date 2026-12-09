@@ -93,7 +93,7 @@ Full incident narrative and investigation detail behind every claim below:
 used to sit at the top of this file was moved there on 2026-09-04, verbatim — nothing was deleted,
 only relocated, so a fact missing here is one line away in history, not lost).
 
-## Snapshot — dated entries, newest first (latest 2026-12-03); the older sections below them were re-verified live 2026-09-10
+## Snapshot — dated entries, newest first (latest 2026-12-08); the older sections below them were re-verified live 2026-09-10
 
 Review note 2026-12-03: several 2026-10-08/09 entries cite scripts that lived only in a review scratchpad
 (`retro_scorecard.py`, `engine_ablation.py`, `h_*.py`, `n_*.py`, `p_*.py`, `c2_*.py`) and are not in the repo, so those numbers
@@ -104,6 +104,18 @@ This section is a dated status board, not a verdict list. A claim carrying an ol
 in this file is not wrong, it is *unrefreshed* — check the date before quoting it, and re-run
 rather than assume. Full narrative for anything here: `docs/measurement-history.md`.
 
+### 2026-12-08 — smart-money structure events (BOS/CHoCH, sweeps, FVG/order-block retests): no long entry; four weak avoid filters (AF-20261207-04)
+
+**LOCAL-PANEL only** (Mac Yahoo panel, 2,538 active symbols, 2021-09-24..2026-12-07; survivorship-biased). Pre-registered
+in `research/out/smc-structure-20261208/PREREGISTRATION.md`; gate 0 and a point-in-time gate passed. h10 next-open,
+excess vs the equal-weight eligible universe, Holm over 14. **0 of 7 bullish events pass**: all are significantly
+negative net (bos_up -0.52%, choch_up -0.65%, struct_trend=+1 -0.39%), and bos_up / choch_up are negative before cost,
+i.e. short-term reversal after a break. Four bearish events underperform by 0.17-0.26% gross (sweep_high,
+fvg_bear_retest, ob_bear_retest, more open bear FVGs than bull; Holm p <= 0.024), less than the ~0.29% round trip, so at
+most a "do not buy today" filter. Zero-control: random entries ~0 (|t| <= 1.05). Unchanged when windows touching the
+panel's basis errors are excluded (AF-20261208-22). Do not use as a feature or ranker input; the avoid filters need a
+production-panel reproduction first.
+
 ### 2026-12-07 - daily-bar backtests with stops or targets inside the bar overstate returns (public PyneCore strategies)
 
 346 public strategies on 199 large NSE stocks, rules fixed first: 3 of 272 eligible passed. Random entries with each
@@ -111,6 +123,27 @@ passer's own exit rule are also clearly positive (net excess +30/+17, +7/+3, +25
 and with exits moved to the close nothing passes. Daily bars cannot settle how much of the three is real; 15-minute bars
 (only from 2026-06 for the large caps checked) could help for the last six months. Before quoting any daily-bar result with trailing, stop or limit exits, run random entries with the
 same exit. Detail: `research/out/pynecore-20261207/results.md`.
+
+### 2026-12-07 — market-lab's 23 daily swing setups and a PyneCore pilot: nothing clears costs (AF-20261207-08, AF-20261207-09)
+
+**LOCAL-PANEL only:** a Mac Postgres filled the same day by `backfill_ohlcv.py` from Yahoo (today's ACTIVE `nse_stocks`, so
+survivorship-biased in favour of long setups), 2021-09-24..2026-12-07, 2,535 symbols. Reproduce on production before quoting.
+
+- **Swing setups** (`src/server/price_setups.py`, ported from market-lab, MIT). Pre-registered in
+  `research/out/swing-setups-20261207/PREREGISTRATION.md`; `run_study.py`, `result.txt` beside it. Gate 0: 20/20
+  forward returns equal independent SQL (max diff 0). Entry next open, h10 open-to-open, excess over the equal-weight
+  eligible universe (>= Rs 5 cr ADT), minus the delivery round trip (~0.28%), Newey-West t on signal dates, Holm over 23.
+  **0 of 23 pass** (reproduced with today's `price_setups.py`, and unchanged when windows touching the panel's basis errors are excluded, 2026-12-08: AF-20261208-21 and AF-20261208-22). Gross excess is -0.2% to +0.5% per event; only EMA20/SMA50 cross (+0.07% net, t 0.44) and VCP
+  (+0.05%, t 0.30) are positive after cost. "Pullback to 50 SMA" is Holm-significant the wrong way (-0.41%, t -3.79).
+  h5 is negative for all 23; h20 is within noise except three negatives (lower Bollinger, engulfing, hammer).
+  These are the classic daily breakout / pullback / mean-reversion entries; do not re-propose them as a feature or an
+  arm without a new reason.
+- **PyneCore pilot** (`research/out/pyne-pilot-20261207/`, pre-registered; `pynesys-pynecore` 6.16.3 in an isolated venv,
+  not a repo dependency). 100 symbols ranked by mean traded value over 2022, graded from 2023-01-02. Feasibility: 1,498 of
+  1,500 runs completed; the 2 failures were a first-run `.toml` race under parallel runs and succeed on a rerun.
+  **Indicators:** 0 of 10 show ordering (h10 rank IC between -0.019 and +0.012, best |t_nw| 1.73, no p_cal < 0.16).
+  **Strategies:** 0 of 5 nominated. The per-trade means of PMax (+0.71% net) and AlphaTrend (+0.56%) come from a few
+  dates with clustered entries; per entry date they are about 0 (t -0.06 / 0.00). Chandelier exit is negative (t -2.63).
 
 ### 2026-12-03 (evening) — the four unblocked EVIDENCE rows (AF-20261103-11, AF-20261118-03, AF-20261113-27, AF-20261119-15)
 

@@ -19,18 +19,16 @@ import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from pg_test_support import drop_throwaway_schema
+from pg_test_support import _pg_dsn, drop_throwaway_schema
 
 psycopg2 = pytest.importorskip("psycopg2")
 
 SCHEMA = "t_nanpurge"
 
-PG = dict(host="127.0.0.1", port=5433, user="bharat", password="bharat", dbname="bharat_intel")
-
 
 def _pg_available():
     try:
-        psycopg2.connect(connect_timeout=3, **PG).close()
+        psycopg2.connect(connect_timeout=3, **_pg_dsn()).close()
         return True
     except Exception:
         return False
@@ -69,7 +67,7 @@ def conn():
     _prev = os.environ.get("USE_POSTGRES")
     os.environ["USE_POSTGRES"] = "true"
 
-    admin = psycopg2.connect(**PG)
+    admin = psycopg2.connect(**_pg_dsn())
     admin.autocommit = True
     cur = admin.cursor()
     drop_throwaway_schema(admin, SCHEMA)
@@ -90,7 +88,7 @@ def conn():
             ('NANHOLD',  '2026-07-25', 'NaN',       'Hold'),
             ('INFBUY',   '2026-07-25', 'Infinity',  'Buy')
     """)
-    work = psycopg2.connect(**PG)
+    work = psycopg2.connect(**_pg_dsn())
     work.cursor().execute(f"SET search_path TO {SCHEMA}, public")
     work.commit()
     try:

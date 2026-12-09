@@ -1,0 +1,53 @@
+panel: {'symbols': 2535, 'first': '2021-09-24', 'last': '2026-12-07', 'eligible_bars_h10': 1113507}
+gate0 max abs diff: 0.00e+00
+
+PRIMARY h=10 (net excess vs equal-weight eligible universe, per signal date; NW t; Holm over 23)
+setup                           events  dates  gross%  cost%    net%      t       p  holm     H1%     H2% verdict
+20-day breakout                  11956    958   0.130  0.283  -0.256  -1.74  0.0816 False  -0.384  -0.129 FAIL
+55-day breakout                  10274    951   0.076  0.283  -0.295  -1.78  0.0744 False  -0.480  -0.110 FAIL
+52-week high + volume             7075    932   0.204  0.285  -0.181  -0.92  0.3553 False  -0.496   0.134 FAIL
+Pullback to 20 EMA               15840    988   0.111  0.285  -0.343  -2.27  0.0231 False  -0.072  -0.615 FAIL
+Pullback to 50 SMA               16277   1002  -0.009  0.286  -0.409  -3.79  0.0001  True  -0.374  -0.444 FAIL
+RSI(2) dip                       23258    980   0.350  0.286  -0.115  -1.10  0.2729 False   0.015  -0.244 FAIL
+3 down days in uptrend           17339    980   0.411  0.286  -0.026  -0.19  0.8517 False   0.129  -0.182 FAIL
+Close under lower Bollinger       7636    850   0.135  0.285  -0.492  -2.70  0.0070 False  -0.610  -0.373 FAIL
+Volatility squeeze break          2585    737   0.042  0.286  -0.315  -1.30  0.1936 False  -0.388  -0.243 FAIL
+NR7 breakout                     11622    946   0.062  0.284  -0.219  -1.40  0.1611 False  -0.345  -0.094 FAIL
+Inside-day breakout               7410    916   0.064  0.284  -0.199  -1.14  0.2535 False  -0.184  -0.213 FAIL
+Bull flag                         2705    700  -0.039  0.290  -0.231  -0.87  0.3819 False   0.060  -0.522 FAIL
+EMA20/SMA50 cross                 5899    940   0.521  0.289   0.071   0.44  0.6591 False   0.180  -0.038 FAIL
+Golden cross                      2653    793  -0.132  0.290  -0.008  -0.03  0.9732 False   0.080  -0.095 FAIL
+MACD cross > 0                    9539    956   0.197  0.284  -0.271  -1.64  0.1000 False  -0.459  -0.084 FAIL
+Supertrend flip                   6797    930  -0.067  0.285  -0.390  -2.01  0.0441 False  -0.143  -0.637 FAIL
+ADX trend dip-buy                 8703    920   0.021  0.288  -0.451  -2.59  0.0097 False  -0.130  -0.771 FAIL
+Bullish engulfing @EMA            6199    897  -0.105  0.285  -0.329  -2.11  0.0345 False  -0.512  -0.146 FAIL
+Hammer @MA                        9273    963   0.120  0.283  -0.423  -2.77  0.0057 False  -0.391  -0.456 FAIL
+Pocket pivot                      9126    986   0.171  0.285  -0.209  -1.48  0.1388 False  -0.129  -0.289 FAIL
+Gap & go                          1972    748  -0.203  0.292  -0.451  -1.31  0.1899 False  -0.196  -0.705 FAIL
+VCP tightening break              8333    945   0.323  0.285   0.053   0.30  0.7614 False  -0.316   0.422 FAIL
+RS leader dip-buy                 9771    959   0.099  0.286  -0.380  -2.36  0.0184 False  -0.123  -0.637 FAIL
+
+SECONDARY (descriptive only): net excess % per signal date, t
+20-day breakout                h5  -0.306 (t -2.78)   h20   0.042 (t  0.16)
+55-day breakout                h5  -0.340 (t -2.99)   h20  -0.022 (t -0.08)
+52-week high + volume          h5  -0.281 (t -1.92)   h20   0.175 (t  0.55)
+Pullback to 20 EMA             h5  -0.395 (t -4.72)   h20  -0.306 (t -1.49)
+Pullback to 50 SMA             h5  -0.418 (t -6.09)   h20  -0.288 (t -1.77)
+RSI(2) dip                     h5  -0.084 (t -1.07)   h20  -0.186 (t -1.09)
+3 down days in uptrend         h5  -0.075 (t -0.90)   h20  -0.068 (t -0.31)
+Close under lower Bollinger    h5  -0.405 (t -3.20)   h20  -0.675 (t -2.47)
+Volatility squeeze break       h5  -0.492 (t -2.85)   h20  -0.096 (t -0.28)
+NR7 breakout                   h5  -0.280 (t -2.74)   h20  -0.273 (t -1.21)
+Inside-day breakout            h5  -0.462 (t -4.39)   h20  -0.213 (t -0.96)
+Bull flag                      h5  -0.353 (t -1.94)   h20   0.006 (t  0.02)
+EMA20/SMA50 cross              h5  -0.117 (t -1.04)   h20   0.215 (t  0.82)
+Golden cross                   h5  -0.158 (t -0.94)   h20  -0.039 (t -0.11)
+MACD cross > 0                 h5  -0.280 (t -2.52)   h20  -0.136 (t -0.51)
+Supertrend flip                h5  -0.411 (t -3.36)   h20  -0.221 (t -0.91)
+ADX trend dip-buy              h5  -0.302 (t -2.77)   h20  -0.254 (t -1.02)
+Bullish engulfing @EMA         h5  -0.361 (t -3.20)   h20  -0.457 (t -2.00)
+Hammer @MA                     h5  -0.277 (t -3.24)   h20  -0.419 (t -2.03)
+Pocket pivot                   h5  -0.300 (t -3.16)   h20  -0.081 (t -0.39)
+Gap & go                       h5  -0.632 (t -2.47)   h20   0.018 (t  0.04)
+VCP tightening break           h5  -0.209 (t -1.59)   h20   0.459 (t  1.66)
+RS leader dip-buy              h5  -0.446 (t -4.39)   h20  -0.209 (t -0.84)

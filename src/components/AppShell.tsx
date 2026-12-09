@@ -97,6 +97,7 @@ const NAV_GROUPS: NavGroup[] = [
       { icon: TrendingUp, label: 'Options Desk', id: 'options-desk' },
       { icon: Zap,     label: 'Trendlyne',  id: 'trendlyne'   },
       { icon: ChartCandlestick, label: 'Chart Patterns', id: 'chart-patterns' },
+      { icon: ChartCandlestick, label: 'Swing Lab', id: 'swing-lab' },
       { icon: Star,    label: 'Premium Screeners', id: 'premium-screeners' },
       { icon: Search,     label: 'Discover',    id: 'discover'    },
       { icon: Briefcase,  label: 'Smart Money', id: 'smart-money' },

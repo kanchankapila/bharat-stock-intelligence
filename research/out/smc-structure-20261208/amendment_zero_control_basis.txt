@@ -1,0 +1,8 @@
+ZERO-CONTROL h10: gross excess vs equal-weight eligible universe, per date, NW t
+  trend=+1           564283 mean +0.026%  t +0.54  dates 1215
+  trend=-1           549159 mean -0.055%  t -1.48  dates 1215
+  other                  26 mean -0.446%  t -0.28  dates 26
+  random seed 1             mean -0.012%  t -0.30  dates 1014
+  random seed 2             mean +0.002%  t +0.06  dates 1014
+  random seed 3             mean +0.043%  t +1.05  dates 1014
+BASIS SENSITIVITY: events dropped 14665, kept 972962 (all horizons); result in amendment_basis_sensitivity_result.txt/.json

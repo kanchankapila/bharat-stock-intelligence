@@ -30,6 +30,7 @@ import { aiRouter }         from "./routers/ai.router";
 import { portfolioRouter }      from "./routers/portfolio.router";
 import { sectorsRouter }        from "./routers/sectors.router";
 import { edgeRouter }           from "./routers/edge.router";
+import { priceLabRouter }       from "./routers/priceLab.router";
 
 export const appRouter = mergeRouters(
   userRouter,
@@ -62,6 +63,7 @@ export const appRouter = mergeRouters(
   portfolioRouter,
   sectorsRouter,
   edgeRouter,
+  priceLabRouter,
 );
 
 export type AppRouter = typeof appRouter;

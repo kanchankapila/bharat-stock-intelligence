@@ -61,6 +61,7 @@ const StockChatbot       = React.lazy(() => import('../components/StockChatbot')
 const JobsDashboardPage   = React.lazy(() => import('../components/JobsDashboardPage'));
 const EarlyHoursSpotter   = React.lazy(() => import('../components/EarlyHoursSpotter'));
 const ChartPatternsPage   = React.lazy(() => import('../components/ChartPatternsPage'));
+const SwingLabPage        = React.lazy(() => import('../components/SwingLabPage'));
 const IntradayPage       = React.lazy(() => import('../components/IntradayPage'));
 const MoneyFlowPage      = React.lazy(() => import('../components/MoneyFlowPage').then(m => ({ default: m.MoneyFlowPage })));
 const V1Backtest            = React.lazy(() => import('../components/V1Backtest').then(m => ({ default: m.V1Backtest })));
@@ -285,6 +286,11 @@ const V1Routes = ({
                             <Route path="/chart-patterns" element={
                                 <V1PageFrame title="Chart Patterns" kicker="MC PRO · TECHNICAL PICKS">
                                     <ChartPatternsPage onSelectStock={onSelectStock} />
+                                </V1PageFrame>
+                            } />
+                            <Route path="/swing-lab" element={
+                                <V1PageFrame title="Swing Lab" kicker="LATEST STORED BAR · RESEARCH, NOT PICKS">
+                                    <SwingLabPage onSelectStock={onSelectStock} />
                                 </V1PageFrame>
                             } />
                             <Route path="/early-spotter" element={<EarlyHoursSpotter onSelectStock={onSelectStock} />} />

@@ -238,7 +238,7 @@ git clone https://github.com/kanchankapila/bharat-stock-intelligence
 cd bharat-stock-intelligence
 
 npm install
-pip install -r requirements.txt
+python -m pip install -r backend-python/requirements.txt
 ```
 
 ### 2. Configure environment

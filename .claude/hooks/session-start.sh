@@ -63,14 +63,32 @@ if [ "${CLAUDE_CODE_REMOTE:-}" != "true" ]; then
     problems=$((problems+1))
   fi
 
-  # pg_isready is not installed on this box (the old check silently skipped), so probe the
-  # socket with bash's /dev/tcp, bounded so a black-holed port cannot stall session start.
-  pg_port="$(grep -E '^\s*POSTGRES_PORT\s*=' .env 2>/dev/null | head -1 | cut -d= -f2 | tr -d '[:space:]')"
-  pg_port="${pg_port:-5433}"
-  if timeout 3 bash -c "exec 3<>/dev/tcp/127.0.0.1/$pg_port" 2>/dev/null; then
+  # pg_isready/coreutils are optional; Node bounds the probe on every supported platform.
+  pg_port="${POSTGRES_PORT:-$(grep -E '^[[:space:]]*POSTGRES_PORT[[:space:]]*=' .env 2>/dev/null | head -1 | cut -d= -f2- | tr -d "[:space:]\"'")}"
+  if [ -z "$pg_port" ]; then
+    pg_url="${POSTGRES_URL:-$(grep -E '^[[:space:]]*POSTGRES_URL[[:space:]]*=' .env 2>/dev/null | head -1 | cut -d= -f2-)}"
+    if [ -n "$pg_url" ]; then
+      pg_port="$(printf '%s' "$pg_url" | node -e '
+        try {
+          const input = require("node:fs").readFileSync(0, "utf8").trim().replace(/^["\x27]|["\x27]$/g, "");
+          const url = new URL(input);
+          if (!["postgres:", "postgresql:"].includes(url.protocol)) process.exit(1);
+          process.stdout.write(url.port || "5432");
+        } catch { process.exit(1); }
+      ' 2>/dev/null)" || pg_port="invalid-config"
+    fi
+  fi
+  pg_port="${pg_port:-$(node -p "process.platform === 'darwin' ? '5432' : '5433'")}"
+  if node -e '
+    const socket = require("node:net").createConnection({ host: "127.0.0.1", port: Number(process.argv[1]) });
+    socket.setTimeout(3000);
+    socket.on("connect", () => { socket.destroy(); process.exit(0); });
+    socket.on("error", () => { socket.destroy(); process.exit(1); });
+    socket.on("timeout", () => { socket.destroy(); process.exit(1); });
+  ' "$pg_port" 2>/dev/null; then
     say "  ✓ Postgres reachable on 127.0.0.1:$pg_port — read-only queries: backend-python/venv/Scripts/python.exe scripts/sql.py \"<SQL>\""
   else
-    say "  ! Postgres NOT reachable on 127.0.0.1:$pg_port — start it: docker compose up -d timescaledb"
+    say "  ! Postgres NOT reachable on 127.0.0.1:$pg_port — start it: docker compose up -d timescaledb (Windows) / brew services start postgresql@18 (macOS)"
     problems=$((problems+1))
   fi
 

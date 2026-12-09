@@ -1,0 +1,37 @@
+FEASIBILITY (runs ok / failed)
+  indicator:alphatrend_o50NYLAZ                                                100 /   0 []
+  indicator:cumulative_delta_volume_vB1T3EMp                                   100 /   0 []
+  indicator:fisherrsi_SWMIQVzR                                                 100 /   0 []
+  indicator:gaussian_channel_dw_WpVY7GKW                                       100 /   0 []
+  indicator:laguerre_rsi_B094baNp                                              100 /   0 []
+  indicator:quantitative_qualitative_estimation_qqe_0vn4HZ7O                   100 /   0 []
+  indicator:range_filter_dw_lut7sBgG                                           100 /   0 []
+  indicator:redk_trader_pressure_index_tpx_v1_0_v8sBugsW                       100 /   0 []
+  indicator:ttm_squeeze_pro_0drMdHsO                                            99 /   1 ['Error: R0037: `/private/tmp/pyne-src/scripts/indicator_ttm_squeeze_pro_0drMdHsO.toml`: the data is invalid: the [script] section is missing.']
+  indicator:zlsma_zero_lag_lsma_3LGnSrQN                                        99 /   1 ['Error: R0037: `/private/tmp/pyne-src/scripts/indicator_zlsma_zero_lag_lsma_3LGnSrQN.toml`: the data is invalid: the [script] section is missing.']
+  strategy:alphatrend_strategy_3wdQu7P3                                        100 /   0 []
+  strategy:chandelier_exit_strategy_yca6gmSk                                   100 /   0 []
+  strategy:gaussian_channel_strategy_erJi1tWf                                  100 /   0 []
+  strategy:kama_strategy_kaufman_s_adaptive_moving_average_h8cfMnVH            100 /   0 []
+  strategy:profit_maximizer_pmax_strategy_long_short_v6Ws9H9j                  100 /   0 []
+
+INDICATORS (daily rank IC vs open->open h=10, from 2023-01-02; Holm over 10)
+  indicator                                            column              lvl dates   meanIC   t_nw   p_cal      H1      H2  placebo label
+  laguerre_rsi_B094baNp                                LaRSI              Fals   957   0.0058   0.45  0.7093  0.0294 -0.0177   0.0012 NONE
+  ttm_squeeze_pro_0drMdHsO                             MOM                Fals   957  -0.0003  -0.03  0.9798  0.0231 -0.0237   0.0020 NONE
+  quantitative_qualitative_estimation_qqe_0vn4HZ7O     FAST               Fals   957   0.0052   0.39  0.7503  0.0161 -0.0056   0.0005 NONE
+  range_filter_dw_lut7sBgG                             Filter             True   957  -0.0078  -0.78  0.5226 -0.0107 -0.0049  -0.0008 NONE
+  alphatrend_o50NYLAZ                                  Plot               True   957  -0.0057  -0.51  0.6771 -0.0130  0.0016  -0.0005 NONE
+  gaussian_channel_dw_WpVY7GKW                         Filter             True   957   0.0112   0.82  0.5006  0.0270 -0.0045   0.0005 NONE
+  zlsma_zero_lag_lsma_3LGnSrQN                         Plot               True   957  -0.0186  -1.73  0.1600 -0.0544  0.0172   0.0001 NONE
+  redk_trader_pressure_index_tpx_v1_0_v8sBugsW         Bull Pressure      Fals   957  -0.0122  -1.32  0.2837 -0.0212 -0.0032   0.0004 NONE
+  cumulative_delta_volume_vB1T3EMp                     CDV Candles (open) Fals   957   0.0121   1.00  0.4139  0.0388 -0.0145   0.0019 NONE
+  fisherrsi_SWMIQVzR                                   RSI                Fals   957  -0.0003  -0.03  0.9800  0.0021 -0.0028  -0.0001 NONE
+
+STRATEGIES (long trades from 2023-01-02; excess vs equal-weight universe; delivery cost)
+  strategy                                                   trades  gross%    net%  days   NW t nominated
+  kama_strategy_kaufman_s_adaptive_moving_average_h8cfMnVH     1843   0.118  -0.127  39.0  -0.83 False
+  gaussian_channel_strategy_erJi1tWf                           3147   0.342   0.096  25.1  -0.14 False
+  chandelier_exit_strategy_yca6gmSk                             881  -0.384  -0.629  30.0  -2.63 False
+  profit_maximizer_pmax_strategy_long_short_v6Ws9H9j            569   0.950   0.705 134.2  -0.06 False
+  alphatrend_strategy_3wdQu7P3                                 1240   0.803   0.557  65.3   0.00 False

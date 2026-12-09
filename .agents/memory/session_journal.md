@@ -764,6 +764,25 @@ Shadow arm pushed and live. Open from the checks: AF-20261127-01/-02/-03. Check 
 - Kept raw runtime logs out of the public repository. Added a redacted aggregate summary for the available 2026-11-24 through 2026-12-08 PM2 logs at `docs/pm2-log-summary-2026-11-24-to-2026-12-08.md`.
 - The candidate window had 57 files; line-marker totals are not distinct incidents or a live-health conclusion.
 
+## 2026-12-08 - portable semantic contracts and TheOneTrade review (Copilot)
+
+- Fixed executable contract materialization and owned-transaction rollback; independent Mac readback matches all authored cards and preserves feature_store outcome-label restrictions (AF-20261208-09). Static builds are offline by default; target coverage is explicit and bounded, not a portable build-health claim. Regenerated artifacts and cross-process/path-with-spaces checks passed.
+- Stored feature contracts do not certify active derived model inputs or universal filing-time correctness. Windows host verification, actual consumer enforcement, producer completeness and identity-source comparison remain in the sole shared ledger, AF-20261208-10; they were not completed by documenting bindings.
+- TheOneTrade review includes forked repositories: source-screened useful evidence/retrieval/testing/accounting ideas, and rejected noncommercial Pine reuse, synthetic non-trading bars, assumed advance dividend knowledge, crypto session defaults and LLM execution authority. Detailed scope and decisions are in the semantic-layer runbook; no dependency or strategy selected.
+- Final gates: tsc passed; full Vitest 2,662 passed / 55 skipped; full pytest 4,689 passed / 294 skipped; focused semantic tests 86 passed. Doctor remains operationally red and document inventory checks differ from the empty Mac catalog. No commit/push/merge or application restart. Existing memory index pointers remain valid; no new durable memory or recurring-bug rule added. Graphify was unavailable.
+
+## 2026-12-08 - reviewed integration held at runtime qualification (Copilot)
+
+- Incoming 9-EMA helper/tests and inventory correction combine cleanly with the outgoing factor parser fix in an isolated worktree; focused tests/typecheck pass. The old learning-loop branch contains no missing implementation relative to its already-landed PR 146; it should not be remerged to clear a branch list.
+- User excluded Mac PostgreSQL settings from publication. Shared local environment/permission edits and Docker defaults remain untouched. Local log rotation was installed/configured with explicit approval; no app restart.
+- Refreshed DQ still fails on actual runtime/data/model/receipt gaps. Seeded stocks are present but lack provider/F&O/official reconciliation metadata, and daily feature_store rows do exist: earlier empty-feature-store wording was wrong and is corrected. Target qualification and the merge blocker are recorded in AF-20261208-10/-11; nothing newly committed or pushed.
+
+## 2026-12-08 - integration local, publication permission-blocked (Copilot)
+
+- Local main is now reviewed merge `75d3d31f` (three incoming commits plus original outgoing `4fb8c1bf`); exact committed-tree tsc, full Vitest and full pytest passed. User-provided Windows doctor clears the selected operational target, not semantic qualification or deployment.
+- Push was denied with HTTP 403; remote remains `82ff02fe` and no candidate CI exists. AF-20261208-11 now records the authorized-write-access blocker. Approved document-only stash/reconciliation preserved incoming and local entries without including Mac settings or other unfinished edits.
+- Read-only Mac inspection confirmed partial/empty datasource delivery and missing fields despite current OHLCV. These observations cannot be transferred to Windows or treated as proof the vendors are down. Evidence and limits are in the session log; unfinished semantic work remains AF-20261208-10.
+
 ## 2026-12-08 - source provenance checks and restored push authentication (Copilot)
 
 - Added source/producer annotations to the session-only all-column feature coverage CSV. Real price-feature recomputation matched 705 non-label values across five stocks/three dates; labels, external price truth and complete history are not certified by that result.
@@ -788,3 +807,11 @@ Shadow arm pushed and live. Open from the checks: AF-20261127-01/-02/-03. Check 
 - Fixed report cohort/gap/label defects and retired-monitor mismatches with negative controls; AF-20261209-01..06 retain Windows deployment/readback.
 - Qualified ontology 1.2.1 input exclusions, artifact alignment, generation-bounded evidence and independent empty-batch completeness. Full tsc/Vitest/pytest pass; code/build doctor guards pass while existing local runtime/DQ remains red.
 - Actual local lifecycle and source/schema probes expose provisioning and uncertified semantics, not predictive edge. AF-20261208-10/-12/-17 remain the only backlog for target replay, public readers, PIT coverage and upstream delivery; no new database or production data write was required.
+
+## 2026-12-09 - remaining research/environment publication review (Copilot)
+
+- Reviewed mounted Swing Lab/stock tabs, pure price structure, research archives and portable environment changes. Fixed missing/zero/nonfinite PAT claims, independent filing-loss evidence, evidence-file errors and typed public Python/study boundaries; reused the existing expensive-procedure limiter/cache.
+- Negative controls failed for note/file/schema boundaries, early/non-strict pivots, centered SMA, scanner nonfinite values/bounded work/partial status and the unbounded hook. Restored every mutation; the price-library hash matches the current SMC freeze. Final focused checks: 92 Vitest passed, two runtime-qualified OpenBLAS skips; 99 pytest passed; typecheck/full build passed.
+- Original/rerun swing aggregates preserve results within about 2.01e-8 but total symbol inventories differ, so identical-panel replay is not certified. No new full study, ranking change, model artifact or production-history write. Full local DB suites remain owed to isolated exact-SHA CI during the protected market window.
+- AF-20261207-05 and AF-20261209-07 retain Windows deployment/qualification; AF-20261208-04 retains the production basis scan. Excluded/preserved greenfield, root requirements and local permissions under AF-20261209-08; unavailable frontend customization remains AF-20261209-09. Complete local doctor evidence remains red on existing runtime/DQ roots, reconciled under the existing ledger IDs.
+- No new durable memory or duplicate recurring-rule entry was warranted; regressions protect the fixes. The memory index stays unchanged and Graphify remains unavailable.

@@ -528,6 +528,39 @@ Empirical audits in `urls-explorer` verified three high-value official exchange 
    `GET https://api.moneycontrol.com/mcapi/v1/indices/chart/exchange-advdec?ex=N` returns active advances,
    declines, and unchanged counts.
 
+## Chart-history endpoints and their adjustment basis: MoneyControl techCharts vs ET (2026-12-08 probe)
+
+These are dated observations for the sampled instruments, not current health guarantees or universal adjustment
+contracts. An observed ET `EQ` alias is not permission to construct provider identifiers by suffix: resolve and verify
+the returned NSE identity/ISIN per instrument before production use.
+
+Both answer anonymously in TradingView UDF shape (`s`, `t`, `o`, `h`, `l`, `c`, `v`). Measured against TEJ raw closes
+on BEL, TECHM, TRENT, E2E, DBEIL, VGL, TMPV and RELIANCE:
+
+| | MoneyControl `priceapi.moneycontrol.com/techCharts/indianMarket/stock/history` | ET `etapi.indiatimes.com/charts/mrkts/history` |
+|---|---|---|
+| symbol | plain NSE symbol (`BEL`) | NSE symbol + `EQ` (`BELEQ`); bare `BEL` is a different (likely BSE) series |
+| price adjustment | split, bonus **and demerger** (TMPV smooth across 2025-10-14) | split and bonus; demerger **not** adjusted; VGL's 5:2 split applied as /3.5 (a fake +40% day) |
+| volume adjustment | yes | **no** (pre-bonus volume is raw) |
+| dividends | not adjusted | not adjusted |
+| intraday bars | back-adjusted | **raw** (TECHM 15-min reads 1,839 the day before its 1:1 bonus) |
+| `resolution` | `1`,`3`,`5`,`15`,`30`,`60`,`1D`,`1W`,`1M`; anything else is an explicit error / `no_data` | `1`,`5`,`15`(`30` returns 15),`60`,`1d`; `1w`/`1M`/`W` return DAILY; unknown values (`15m`,`5m`,`1h`,`240`) silently return 1-MINUTE bars |
+| depth | daily from listing; 5/15/30/60-min exactly 1 year; 1/3-min capped by `countback` | daily to 2003+; 15-min from 2020-08; 60-min from 2023-07; 1-min ~11 months; a 5-min full range errors at the CDN, fetch in chunks |
+| window | **`countback` decides**: last countback+1 bars ending at `to`, past `from`; `countback=0` errors | `from`/`to` honoured for daily; `countback=0` = no limit |
+| quirks | 15-min sums to daily volume within 0.1% and its 15:30 bar carries the official close; occasional zero-volume 15:15 bar | hourly series has an extra `15:01` bar larger than the day; 15:15 15-min bar always zero volume; 1-min has duplicate timestamps; one intraday close disagreed with the daily close (TECHM 2026-11-30) |
+
+`techCharts/indianMarket/stock/marks?symbol=X&from=..&to=..&resolution=1D` returns the symbol's whole corporate-action
+history whatever the window: `label` D (dividend amount) / B (bonus ratio) / S (split ratio) / R (rights ratio +
+premium), `time` = ex-date, details as HTML in `text`. It omits demergers and capital reductions (AQYLON) and has
+some `Rs.0.00` dividend rows.
+
+Use: MC daily is the reference series for basis checks (`scripts/ohlcv_mc_basis_scan.py`, AF-20261208-04); a break
+against it still needs the exchange raw value before a repair. ET is the only one with 15-min history before the last
+year, stored raw and adjusted with a verified factor table. Both re-adjust history after the fact, so record the
+adjustment basis with every stored bar.
+The basis-scan CLI writes a partial report but exits nonzero for failed fetches, absent overlap or invalid prices.
+Its `common_dates` count covers usable positive finite price pairs; a zero-break report is not proof of full coverage.
+
 ## Economic Times screener V2 pagination protocol & page-clamp trap
 
 Tested across `screenerByScreenerIdForWeb`, `technical-data`, and `intraday-stats` (POST endpoints):
