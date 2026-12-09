@@ -40,6 +40,7 @@ Rules apply even when you only *quote* a number without touching a file — read
 | `onboard-data-source` | adding a URL/API as a fetcher |
 | `e2e-lifecycle-check` | tracing 10 real stocks through every pipeline stage |
 | `run-bharat-stock-intelligence` | starting and driving the web app / screenshots |
+| `frontend-feature` | changing mounted v1 UI features with real producer contracts and route verification |
 | `trade-desk`, `screener-combo-predictor` | daily trading loop and intraday pick lists |
 
 ## Review commands (`.claude/commands/*.md`)

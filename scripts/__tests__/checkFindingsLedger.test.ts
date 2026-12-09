@@ -122,12 +122,12 @@ describe('checkFindingsLedger.validate', { timeout: 60_000 }, () => {
       '| AF-20260930-97 | 2026-09-30 | x | bug | EVIDENCE | open\x0b | — | — |',
       '| AF-20260930-97 | 2026-09-30 | x | bug | EVIDENCE | open | — | — |',
     ].join('\n')).join('\n');
-    // pre-rule duplicates warn, never fail
+    // Evidence requirements remain date-scoped, but active IDs must always be unique.
     const old = validateDetailed(table(
       '| AF-20260801-02 | 2026-08-01 | x | a | EVIDENCE | open | — | — |',
       '| AF-20260801-02 | 2026-08-01 | x | a | EVIDENCE | restated | — | — |'));
-    expect(old.problems).toEqual([]);
-    expect(old.warnings.join()).toMatch(/duplicate ID/);
+    expect(old.problems.join()).toMatch(/duplicate ID/);
+    expect(old.warnings).toEqual([]);
     expect(out).toMatch(/outside any table/);
     expect(out).toMatch(/10 cells in a 8-column table/);
     expect(out).toMatch(/vertical-tab/);
@@ -163,6 +163,18 @@ describe('findings ledger with an archive file', () => {
   const row = (id: string) => `| ${id} | 2026-10-01 | c | f | EVIDENCE | calendar-blocked | x | 2026-10-02 |`;
   const tbl = (...ids: string[]) =>
     ['| ID | Found | Class | Finding | Lane | Status | Immunized | Closed |', '|---|---|---|---|---|---|---|---|', ...ids.map(row)].join('\n');
+
+  it('keeps pre-rule archive history grandfathered without allowing modern duplicate IDs', () => {
+    const legacy = table(
+      '| AF-20260801-01 | 2026-08-01 | c | f | ACCEPT | accepted | — | 2026-08-02 |',
+      '| AF-20260801-01 | 2026-08-01 | c | f | ACCEPT | historical update | — | 2026-08-03 |',
+    );
+    const history = validateDetailed(legacy, { archive: true });
+    expect(history.problems).toEqual([]);
+    expect(history.warnings.join()).toMatch(/duplicate ID/);
+    expect(validateDetailed(tbl('AF-20261001-01', 'AF-20261001-01'), { archive: true }).problems.join())
+      .toMatch(/duplicate ID/);
+  });
 
   it('treats an archived row as present and still reports one that is in neither file', () => {
     const before = [tbl('AF-20261001-01', 'AF-20261001-02', 'AF-20261001-03'), ''];

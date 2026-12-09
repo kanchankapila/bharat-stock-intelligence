@@ -44,6 +44,17 @@ describe('AGENTS.md / CONTEXT.md name only real things, and every real skill/com
     expect(missing, 'add these to AGENTS.md').toEqual([]);
   });
 
+  it('every inventoried skill has readable, nonempty runtime instructions', () => {
+    const section = docs['AGENTS.md'].split('## Skills ')[1]?.split('## Review commands')[0];
+    expect(section, 'missing Skills inventory').toBeDefined();
+    const declared = [...section.matchAll(/`([a-z][a-z0-9-]+)`/g)].map(m => m[1]);
+    expect(declared.length).toBeGreaterThan(10);
+    for (const name of declared) {
+      const file = `.claude/skills/${name}/SKILL.md`;
+      expect(readFileSync(file, 'utf8').trim(), `${name} cannot load empty instructions`).not.toBe('');
+    }
+  });
+
   for (const [name, text] of Object.entries(docs)) {
     it(`every file path cited in ${name} exists`, () => {
       const cited = [...text.matchAll(/`([\w.\-/]+\.(?:md|py|ts|tsx|mjs|cjs|json|sql|sh|txt|yaml))`/g)]

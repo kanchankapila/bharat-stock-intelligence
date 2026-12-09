@@ -14,6 +14,8 @@ the unfixed code, then passing, and named in the ledger row's `Immunized` cell.
 
 `docs/audit-findings.md` is the **only** open/pending tracker (stable `AF-YYYYMMDD-NN` ids; never delete
 a row, close it; closed rows may move to `docs/audit-findings-archive.md`, which is history and not a second queue; search both files before adding an ID). Do not create another "things to do later" file — three were retired for drifting.
+Current-ledger IDs must be unique regardless of discovery date. Preserve pre-rule historical
+restatements in the archive; their grandfathering does not permit duplicate active records.
 Findings are not GitHub issues; GitHub (`kanchankapila/bharat-stock-intelligence`, via `gh`) is for PRs.
 
 ### Shared backlog — every agent and model

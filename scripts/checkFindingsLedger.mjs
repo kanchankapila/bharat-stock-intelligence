@@ -6,9 +6,9 @@
 //   node scripts/checkFindingsLedger.mjs            # exit 1 on any violation
 //   node scripts/checkFindingsLedger.mjs <file>     # validate another ledger (tests use this)
 //
-// Enforced for rows FOUND on/after RULE_START only -- older rows predate the rule and were
-// closed under the previous standard; re-judging them retroactively would flag hundreds of
-// legitimate historical closes. Structure is checked for every row.
+// Evidence requirements apply from RULE_START; older closes retain their original standard.
+// Structure and active-ID uniqueness are checked for every row. Historical restatements belong
+// in the archive, not as duplicate current records.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -108,7 +108,7 @@ export function validate(text) {
   return validateDetailed(text).problems;
 }
 
-export function validateDetailed(text) {
+export function validateDetailed(text, { archive = false } = {}) {
   const problems = [];
   const warnings = [];
   if (text.includes('\x0b')) problems.push('ledger contains a vertical-tab control character (\\x0b)');
@@ -137,9 +137,7 @@ export function validateDetailed(text) {
     if (width !== 8) return; // cross-reference sub-tables
     const [id, found, , , lane, status, immunized, closed] = c;
     if (seen.has(id)) {
-      // Pre-rule history restates some rows as status updates in later tables, and one real
-      // collision (AF-20260823-77) exists -- report those, fail only on new duplicates.
-      (found < RULE_START ? warnings : problems).push(`L${n} ${id}: duplicate ID (also L${seen.get(id)})`);
+      (archive && found < RULE_START ? warnings : problems).push(`L${n} ${id}: duplicate ID (also L${seen.get(id)})`);
     }
     seen.set(id, n);
     if (!/^[-—]?$/.test(closed) && !isDate(closed)) problems.push(`L${n} ${id}: Closed cell must be empty or start with the closing date, not "${closed.slice(0, 20)}"`);
@@ -183,10 +181,10 @@ export function crossFileDuplicates(ledger, archive) {
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const file = resolve(ROOT, process.argv[2] ?? 'docs/audit-findings.md');
   const current = readFileSync(file, 'utf8');
-  const { problems, warnings } = validateDetailed(current);
+  const { problems, warnings } = validateDetailed(current, { archive: file === resolve(ROOT, ARCHIVE) });
   if (!process.argv[2]) {
     const archive = existsSync(resolve(ROOT, ARCHIVE)) ? readFileSync(resolve(ROOT, ARCHIVE), 'utf8') : '';
-    const archived = validateDetailed(archive);
+    const archived = validateDetailed(archive, { archive: true });
     problems.push(...archived.problems.map(p => `archive ${p}`));
     problems.push(...crossFileDuplicates(current, archive).map(id => `${id}: used in both the ledger and the archive`));
     const atHead = path => {

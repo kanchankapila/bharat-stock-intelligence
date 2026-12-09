@@ -2,6 +2,17 @@
 
 Lean, incremental checkpoint of decisions / known bugs / state. Newest first.
 
+## 2026-12-09 - Low-data backlog reconciliation
+
+- Restored the canonical frontend-feature skill and proved actual activation; its inventory-derived
+  missing-file regression failed first. Closure: AF-20261209-09 in docs/audit-findings.md.
+- Active ledger IDs are unique for every date. Four exact historical copies were archived, not lost;
+  legacy archive history stays grandfathered. Closure and regression evidence: AF-20261209-10.
+- The approved company-profile pause is accepted under AF-20261017-08, not restored generation.
+  Shared Gemini provisioning/re-enable remains AF-20261202-04. Windows deployment remains pending.
+- Focused tests passed 113; typecheck and ledger/backlog checks passed. No production writes,
+  restarts, models or ranking changes. The shared ledger remains the only pending-work tracker.
+
 ## 2026-10-23 — Day Trader Skills Phase 1: US → NSE Adaptation
 
 - **Task:** Complete trader skill adaptations from US markets (NYSE/EST) to Indian markets (NSE/IST).
