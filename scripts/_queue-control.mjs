@@ -20,7 +20,7 @@ const QUEUE_NAMES = [
   'agent-data-scientist', 'agent-strategist', 'agent-auditor', 'agent-optimizer',
   'unified-ranker', 'company-profiles-sync', 'quant-eod-sync', 'trendlyne-daily-fetch',
   'trendlyne-midweek', 'trendlyne-ratios-monthly', 'tickertape-scorecard',
-  'live-screener-collect', 'trendlyne-checklist-cycle', 'preopen-snapshot',
+  'live-screener-collect', 'trendlyne-checklist-cycle', 'preopen-snapshot', 'intraday-preopen',
   'market-regime-refresh', 'closed-day-early-batch', 'job-digest',
 ];
 

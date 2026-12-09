@@ -25,7 +25,7 @@ describe('morning brief lifecycle honesty', () => {
       date: '2026-10-09',
       regime: 'NEUTRAL',
       longTerm: [{ symbol: 'POSITIONAL' }],
-      intraday: [{ symbol: 'EXPIRED_INTRADAY', source: 'intraday' }, { symbol: 'TODAY_UNIFIED', source: 'unified' }],
+      intraday: [{ symbol: 'TODAY_UNIFIED', source: 'unified' }],
       intradayGated: false,
       intradayGateReason: null,
       totalBuys: 2,
@@ -33,16 +33,10 @@ describe('morning brief lifecycle honesty', () => {
     renderDigest.mockReturnValue('POSITIONAL PICKS');
   });
 
-  it('never sends the prior session intraday calls in a pre-open brief', async () => {
+  it('asks the builder for today\'s pre-open engine rows only, never the prior session\'s', async () => {
     const { buildMorningBrief } = await import('../morningBrief');
-    const result = await buildMorningBrief();
-    const rendered = renderDigest.mock.calls[0][0];
-
-    expect(rendered.longTerm).toEqual([{ symbol: 'POSITIONAL' }]);
-    expect(rendered.intraday.map((p: { symbol: string }) => p.symbol)).not.toContain('EXPIRED_INTRADAY');
-    expect(rendered.intradayGated).toBe(true);
-    expect(rendered.intradayGateReason).toMatch(/generated after.*market opens/i);
-    expect(result.picks).toBe(1);
+    await buildMorningBrief();
+    expect(buildRecommendationsDigest).toHaveBeenCalledWith({ engineIntraday: 'today' });
   });
 
   // 2026-11-12 audit: the 22:30 ranking's INTRADAY rows are FOR the next session (valid_until =

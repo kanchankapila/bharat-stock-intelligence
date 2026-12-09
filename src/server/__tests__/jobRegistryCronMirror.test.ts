@@ -172,6 +172,7 @@ describe('JOB_REGISTRY cronPattern/everyMs mirror consistency', () => {
     { jobName: 'news-sentiment', marker: "'news-sentiment-refresh'", label: 'newsSentimentQueue (15-min cadence)' },
     { jobName: 'trendlyne-intraday', marker: "'trendlyne-intraday-scan'", label: 'trendlyneIntradayQueue' },
     { jobName: 'intraday-fetcher', marker: "'intraday-fetcher'", label: 'intradayFetcherQueue' },
+    { jobName: 'intraday-preopen', marker: "'intraday-preopen-daily'", label: 'intradayPreopenQueue' },
     { jobName: 'preopen-snapshot', marker: "'preopen-daily'", label: 'preopenQueue' },
     { jobName: 'nse-bulk-block', marker: "'nse-bulk-block-daily'", label: 'nseBulkBlockQueue' },
     { jobName: 'nse-orderbook-depth', marker: "'nse-orderbook-depth-intraday'", label: 'orderbookDepthQueue' },

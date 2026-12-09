@@ -3014,6 +3014,43 @@ export async function initQueues(): Promise<boolean> {
       { connection, concurrency: 1, lockDuration: 3 * 60_000 });
     console.log('[QUEUE] Pre-open snapshot scheduled at 9:10 AM IST (weekdays)');
 
+    // ── Pre-open intraday ranking (02:20 UTC = 07:50 IST, weekdays) ─────────────────────────────
+    // The 15-min intraday chain below only runs inside 09:15-15:30 IST, so before this job existed
+    // there was NO intraday ranking before the open and the 08:55 brief could only carry the prior
+    // session's expired rows. This runs the same regime -> ranker chain once pre-open so the brief
+    // has today's calls. preopen-snapshot stays at 09:10 IST: NSE's per-stock pre-open IEP only
+    // exists 09:00-09:08, so it cannot move earlier, and the ranker does not consume it.
+    // Inputs available pre-open: macro/VIX/PCR, prior-session screeners and breakout_probability,
+    // daily-close CMP/ATR. The same-day components (15m reversal, live screeners) have no data yet
+    // and the ranker's renormalisation over present components handles that.
+    const QUEUE_INTRADAY_PREOPEN = 'intraday-preopen';
+    const intradayPreopenQueue = new Queue(QUEUE_INTRADAY_PREOPEN, { connection });
+    await addJobWithCatchup(intradayPreopenQueue, 'intraday-preopen-daily', {}, {
+      repeat: { pattern: '20 2 * * 1-5', tz: 'Etc/UTC' },
+      jobId: 'intraday-preopen-daily',
+      removeOnComplete: 3, removeOnFail: 3,
+    });
+    const intradayPreopenWorker = new Worker(QUEUE_INTRADAY_PREOPEN,
+      async (job) => {
+        if (await shouldSkipOnTradingHoliday(job)) return { skipped: true };
+        // A restart catch-up after the open would stamp a pre-open ranking over live cycles'
+        // numbers; the 15-min chain owns the session from 09:15 IST.
+        const ist = new Date(Date.now() + 5.5 * 3600_000);
+        if (ist.getUTCHours() * 60 + ist.getUTCMinutes() >= 9 * 60 + 15) return { skipped: true };
+        const T = new StepTracker('intraday-preopen');
+        await T.runQuiet('market_regime_fetcher', () => runPython('market_regime_fetcher.py', [], 60_000));
+        await T.runQuiet('pcr_fetcher_preopen', () => runPython('pcr_fetcher.py', ['--gex'], 90_000));
+        await T.runQuiet('intraday_regime', () => runPython('intraday_regime.py', [], 60_000));
+        await T.runQuiet('intraday_ranker_preopen', () => runPython('intraday_ranker.py', [], 5 * 60_000));
+        const verdict = T.finish();
+        return { skipped: false, success: verdict.ok, failedSteps: verdict.failedSteps, monitorAlreadyRecorded: verdict.monitorAlreadyRecorded };
+      },
+      { connection, concurrency: 1, lockDuration: 10 * 60_000 });
+    intradayPreopenWorker.on('failed', (job, err) => {
+      recordHeartbeat('intraday-preopen', 'failed', err?.message, bullJobDurationMs(job));
+    });
+    console.log('[QUEUE] Pre-open intraday ranking scheduled at 7:50 AM IST (weekdays)');
+
     // ── NSE bulk/block deal archive (14:40 UTC = 20:10 IST, weekdays; 14:30 collides with trendlyne-weekly on Tuesdays) ──────────────────────
     // AF-20261008-38. archives.nseindia.com's bulk.csv/block.csv hold ONLY the latest trading
     // day (09-Oct was published 19:07 IST) and are overwritten the next evening, so a missed day

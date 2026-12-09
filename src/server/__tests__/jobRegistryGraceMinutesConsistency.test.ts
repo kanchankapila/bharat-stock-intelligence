@@ -142,6 +142,7 @@ describe('JOB_REGISTRY.graceMinutes consistency', () => {
     'research-premarket': "jobName: 'research-premarket-daily'",
     'research-postclose': "jobName: 'research-postclose-daily'",
     'dl-macro-fetch': "jobName: 'dl-macro-daily'",
+    'intraday-preopen': "'intraday-preopen-daily'",
     'preopen-snapshot': "'preopen-daily'",
     'nse-bulk-block': "'nse-bulk-block-daily'",
     'nse-orderbook-depth': "'nse-orderbook-depth-intraday'",

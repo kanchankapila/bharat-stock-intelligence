@@ -129,17 +129,11 @@ export async function buildMorningBrief(
   state?: BriefState,
   stateReason: string | null = null,
 ): Promise<{ text: string; picks: number; state: BriefState }> {
-  const digest = await buildRecommendationsDigest();
-  // The dedicated intraday engine's rows are from the PRIOR session and expired at its close; its
-  // calls for today come only after the open. The unified ranker's INTRADAY rows from last night's
-  // 22:30 run are FOR today (valid_until = today's 15:30; the query requires valid_until > now),
-  // so they stay: this is the one send that lands before that session opens (2026-11-12 audit).
-  const preOpenDigest = {
-    ...digest,
-    intraday: digest.intraday.filter(p => p.source === 'unified'),
-    intradayGated: true,
-    intradayGateReason: 'the dedicated intraday engine\'s calls are generated after the market opens; its prior-session calls have expired',
-  };
+  // The dedicated intraday engine contributes only the pre-open run the 07:50 IST intraday-preopen
+  // job wrote TODAY ('today' mode); its prior-session rows expired at that session's close. The
+  // unified ranker's INTRADAY rows from last night's 22:30 run are FOR today (valid_until =
+  // today's 15:30; the query requires valid_until > now) and are topped up behind the engine's.
+  const preOpenDigest = await buildRecommendationsDigest({ engineIntraday: 'today' });
   const picks = preOpenDigest.longTerm.length;
 
   // Neither honesty block may fail the send: a brief without the scorecard is worse than no

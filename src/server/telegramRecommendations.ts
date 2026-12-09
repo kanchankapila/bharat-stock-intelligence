@@ -252,17 +252,20 @@ export async function fetchUnifiedIntradayPicks(limit = MAX_PICKS_PER_HORIZON): 
  * filtering on Buy here inherits the gate rather than re-deriving it -- there is no way for
  * this digest to publish an intraday call the engine itself has suppressed.
  */
-export async function fetchIntradayPicks(limit = MAX_PICKS_PER_HORIZON): Promise<Pick[]> {
+export async function fetchIntradayPicks(
+  limit = MAX_PICKS_PER_HORIZON,
+  onlyDate?: string,
+): Promise<Pick[]> {
   const rows = await dbAll<any>(
     `SELECT symbol, intraday_score, conviction_level, classification, cmp, entry_price,
             stop_loss, target_1, risk_reward, reasoning, bullish_count
        FROM intraday_recommendations
-      WHERE substring(computed_at, 1, 10) = (
-              SELECT max(substring(computed_at, 1, 10)) FROM intraday_recommendations)
+      WHERE substring(computed_at, 1, 10) = ${onlyDate ? '?' : `(
+              SELECT max(substring(computed_at, 1, 10)) FROM intraday_recommendations)`}
         AND classification IN (?, ?)
       ORDER BY intraday_score DESC
       LIMIT ?`,
-    [...BUY_CLASSIFICATIONS, limit],
+    [...(onlyDate ? [onlyDate] : []), ...BUY_CLASSIFICATIONS, limit],
   );
   return rows.map((r) => ({
     symbol: r.symbol,
@@ -287,14 +290,14 @@ export async function fetchIntradayPicks(limit = MAX_PICKS_PER_HORIZON): Promise
  * Detect the closed gate from what the engine already writes, rather than recomputing the
  * trailing-PnL check here (two implementations of the same rule would drift).
  */
-export async function fetchIntradayGateState(): Promise<{ gated: boolean; reason: string | null }> {
+export async function fetchIntradayGateState(onlyDate?: string): Promise<{ gated: boolean; reason: string | null }> {
   const row = await dbAll<any>(
     `SELECT reasoning FROM intraday_recommendations
-      WHERE substring(computed_at, 1, 10) = (
-              SELECT max(substring(computed_at, 1, 10)) FROM intraday_recommendations)
+      WHERE substring(computed_at, 1, 10) = ${onlyDate ? '?' : `(
+              SELECT max(substring(computed_at, 1, 10)) FROM intraday_recommendations)`}
         AND reasoning LIKE ?
       LIMIT 1`,
-    ['%EMISSION GATED%'],
+    [...(onlyDate ? [onlyDate] : []), '%EMISSION GATED%'],
   );
   if (row.length === 0) return { gated: false, reason: null };
   return {
@@ -314,14 +317,40 @@ export async function fetchCallState(): Promise<DigestData['call']> {
   }
 }
 
-export async function buildRecommendationsDigest(): Promise<DigestData> {
-  const [longTerm, engineIntraday, unifiedIntraday, gate, call] = await Promise.all([
+/**
+ * Which rows of the dedicated intraday engine a send may carry. The engine's rows are only
+ * actionable on the session they were ranked for, so:
+ *   'today'  -- the pre-open send: only the run the 07:50 IST intraday-preopen job wrote today.
+ *   'none'   -- the post-close digest: every engine row is from a session that has already ended.
+ *   'latest' -- legacy/preview behaviour (most recent session, whatever it was).
+ */
+export type EngineIntradayMode = 'today' | 'none' | 'latest';
+
+function istDate(now = Date.now()): string {
+  return new Date(now + 5.5 * 3600_000).toISOString().slice(0, 10);
+}
+
+export async function buildRecommendationsDigest(
+  opts: { engineIntraday?: EngineIntradayMode } = {},
+): Promise<DigestData> {
+  const mode = opts.engineIntraday ?? 'latest';
+  const onlyDate = mode === 'today' ? istDate() : undefined;
+  const [longTerm, engineIntraday, unifiedIntraday, engineGate, call] = await Promise.all([
     fetchLongTermPicks(),
-    fetchIntradayPicks(),
+    mode === 'none' ? Promise.resolve([] as Pick[]) : fetchIntradayPicks(MAX_PICKS_PER_HORIZON, onlyDate),
     fetchUnifiedIntradayPicks(),
-    fetchIntradayGateState(),
+    mode === 'none' ? Promise.resolve({ gated: false, reason: null }) : fetchIntradayGateState(onlyDate),
     fetchCallState(),
   ]);
+  let gate = engineGate;
+  if (mode === 'today' && engineIntraday.length === 0 && !engineGate.gated) {
+    const ran = await dbAll<any>(
+      `SELECT 1 FROM intraday_recommendations WHERE substring(computed_at, 1, 10) = ? LIMIT 1`, [onlyDate],
+    );
+    if (ran.length === 0) {
+      gate = { gated: true, reason: "today's pre-open intraday ranking did not run" };
+    }
+  }
 
   // Dedicated intraday engine first, then top up from the unified ranker's intraday-horizon
   // rows (skipping any symbol already present) so the section is never silently empty while
@@ -453,8 +482,10 @@ export function splitForTelegram(text: string, limit = 3900): string[] {
   return chunks;
 }
 
-export async function sendRecommendationsDigest(): Promise<{ sent: boolean; picks: number }> {
-  const data = await buildRecommendationsDigest();
+export async function sendRecommendationsDigest(
+  opts: { engineIntraday?: EngineIntradayMode } = {},
+): Promise<{ sent: boolean; picks: number }> {
+  const data = await buildRecommendationsDigest(opts);
   const picks = data.longTerm.length + data.intraday.length;
 
   if (picks === 0 && !data.intradayGated) {

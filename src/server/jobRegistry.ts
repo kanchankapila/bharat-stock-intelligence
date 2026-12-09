@@ -110,6 +110,9 @@ export const JOB_REGISTRY: JobScheduleEntry[] = [
   { jobName: 'research-premarket', label: 'Premarket Research', cronPattern: '0 3 * * 1-5', graceMinutes: 60, critical: false },
   { jobName: 'research-postclose', label: 'Postclose Research', cronPattern: '45 10 * * 1-5', graceMinutes: 60, critical: false },
   { jobName: 'dl-macro-fetch', label: 'DL Macro Fetcher', cronPattern: '30 2 * * 1-5', graceMinutes: 60, critical: false },
+  // 07:50 IST, ahead of the 08:20 morning-brief that carries its ranking; no-ops on holidays and
+  // after the open (queues.ts, 'intraday-preopen-daily').
+  { jobName: 'intraday-preopen', label: 'Pre-Open Intraday Ranking', cronPattern: '20 2 * * 1-5', graceMinutes: 45, critical: false },
   { jobName: 'preopen-snapshot', label: 'Preopen Snapshot', cronPattern: '40 3 * * 1-5', graceMinutes: 45, critical: false },
   { jobName: 'nse-bulk-block', label: 'NSE Bulk/Block Deal Archive', cronPattern: '40 14 * * 1-5', graceMinutes: 45, critical: false },
   { jobName: 'nse-orderbook-depth', label: 'NSE F&O Order-Book Depth', cronPattern: '50 3,5,7 * * 1-5', graceMinutes: 45, critical: false },
