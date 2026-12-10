@@ -165,8 +165,6 @@ def _resolve_batch(conn, dry_run, after, cutoffs=None):
     if not pending:
         return 0, 0, after
 
-    print(f"[LiveScreenerResolver] Resolving {len(pending)} pending appearances...")
-
     symbols = {row[1] for row in pending}
     min_run_ts = min(str(row[4])[:10] for row in pending)
     max_run_ts = max(str(row[4])[:10] for row in pending)
@@ -271,8 +269,9 @@ def resolve_outcomes(dry_run=False, conn=None, budget_s=RUN_BUDGET_S):
             if selected < MAX_PER_RUN or dry_run:
                 break          # drained (or a dry run: one page is enough to show the shape)
             if time.monotonic() - started > budget_s:
-                print(f"[LiveScreenerResolver] Time budget ({budget_s}s) spent after {pages} pages; "
-                      f"the rest is picked up next run.")
+                print(f"[LiveScreenerResolver] Time budget ({budget_s}s) spent after {pages} pages, "
+                      f"{selected_total} examined; "
+                      f"the rest is picked up next run.", file=sys.stderr)
                 break
 
         if selected_total == 0:
@@ -282,7 +281,7 @@ def resolve_outcomes(dry_run=False, conn=None, budget_s=RUN_BUDGET_S):
             print(f"[LiveScreenerResolver] Dry-run: {resolved_total} would be resolved.")
         else:
             print(f"[LiveScreenerResolver] Resolved {resolved_total} outcomes "
-                  f"({selected_total} examined, {pages} pages).")
+                  f"({selected_total} examined, {pages} pages, {time.monotonic() - started:.0f}s).")
             prune_old_appearances(conn)
 
     except Exception as e:

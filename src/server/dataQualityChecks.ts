@@ -268,10 +268,9 @@ const TABLE_FRESHNESS_CHECKS: TableFreshnessConfig[] = [
   { id: 'factor-edge-ranker-grade-freshness', label: 'factor_edge_history: unified_recommendations grade (ranker IC readers)',
     category: 'scoring', critical: false, table: 'factor_edge_history', dateColumn: 'run_at', tradingDayAware: false,
     where: "table_name = 'unified_recommendations'", warnDays: 8, failDays: 15 },
-  // AF-20261210-07: graded outputs that a report or trainer reads. live_screener_outcomes lagged two sessions
-  // behind its appearances (resolver budget spent on rows whose horizon had not closed) with every check green.
-  { id: 'live-screener-outcomes-freshness', label: 'live_screener_outcomes (resolved live-screener appearances)',
-    category: 'signals', critical: false, table: 'live_screener_outcomes', dateColumn: 'appeared_at', warnDays: 1, failDays: 2 },
+  // AF-20261210-07: graded outputs that a report or trainer reads had no freshness check. live_screener_outcomes is
+  // left out: MAX(appeared_at) is an unindexed 1.5 s scan and cannot see a partly resolved day; the resolver reports
+  // a spent budget on stderr instead.
   { id: 'intraday-recommendation-outcomes-freshness', label: 'intraday_recommendation_outcomes (graded intraday calls)',
     category: 'signals', critical: false, table: 'intraday_recommendation_outcomes', dateColumn: 'resolved_at',
     nativeDateColumn: true, warnDays: 3, failDays: 5 },
