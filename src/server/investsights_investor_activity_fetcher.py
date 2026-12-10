@@ -59,6 +59,7 @@ Run:
 
 import argparse
 import sys
+import time
 
 import requests
 
@@ -176,7 +177,16 @@ def load_nse_universe() -> set:
     return {(r["symbol"] or "").upper() for r in rows if r.get("symbol")}
 
 
-def run(limit: int = 60, activity_limit: int = 100) -> int:
+# runPython kills this step at 300 s (queues.ts). No investor fetch starts after 180 s: the investor
+# list and the one investor in flight can each add a retry_get (3 x 30 s timeouts + backoff).
+# ponytail: investors run in the vendor's order, so a cut-short run refreshes the same leaders; rotate
+# by last fetched_at if outages ever last several days.
+DEFAULT_BUDGET_SEC = 180
+
+
+def run(limit: int = 60, activity_limit: int = 100,
+        budget_sec: float = DEFAULT_BUDGET_SEC, now=time.monotonic) -> int:
+    deadline = now() + budget_sec
     session = requests.Session()
     session.headers.update(HEADERS)
     conn = connect()
@@ -185,8 +195,14 @@ def run(limit: int = 60, activity_limit: int = 100) -> int:
         universe = load_nse_universe()
         investors = fetch_superstar_investors(session, limit=limit)
         _log(f"{len(investors)} superstar investors found")
-        total_seen = total_stored = skipped = failed_investors = 0
-        for inv in investors:
+        total_seen = total_stored = skipped = failed_investors = deferred = 0
+        for i, inv in enumerate(investors):
+            if now() > deadline:
+                deferred = len(investors) - i
+                print(f"[InvestsightsInvestorActivity] {budget_sec:.0f}s budget reached: "
+                      f"{deferred}/{len(investors)} investors deferred to the next run",
+                      file=sys.stderr, flush=True)
+                break
             slug = inv.get("slug")
             if not slug:
                 continue

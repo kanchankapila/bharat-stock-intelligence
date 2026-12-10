@@ -90,6 +90,11 @@ def _num(raw, k):
     return None if f != f else f
 
 
+# runPython kills this step at 1,200 s (queues.ts). Stop starting symbols at 1,080 s: the one in
+# flight can add a retry_get (3 x 20 s timeouts + backoff), so the run ends with its summary.
+DEFAULT_BUDGET_SEC = 1080
+
+
 def fetch_pe_band(session: requests.Session, symbol: str) -> dict | None:
     resp = retry_get(session, f"{BASE}/{symbol}", params={"days": DAYS_LOOKBACK}, timeout=20)
     payload = resp.json()
@@ -161,18 +166,27 @@ def store_rows(conn: ConnWrapper, rows: list[dict], known: dict[str, str] | None
 def _load_universe(conn: ConnWrapper, symbol_filter: str | None, limit: int) -> list[str]:
     if symbol_filter:
         return [symbol_filter.upper()]
+    # The universe is still the top `limit` by market cap; within it the stalest go first, so a
+    # run cut short by its budget (AF-20261210-11 sibling) leaves the oldest symbols for the next.
     rows = conn.execute("""
-        SELECT symbol FROM nse_stocks WHERE status = 'ACTIVE' AND market_cap IS NOT NULL
-        ORDER BY market_cap DESC LIMIT ?
+        SELECT u.symbol FROM (
+            SELECT symbol, market_cap FROM nse_stocks WHERE status = 'ACTIVE' AND market_cap IS NOT NULL
+            ORDER BY market_cap DESC LIMIT ?) u
+        LEFT JOIN (SELECT symbol, MAX(date) AS last_date FROM investsights_pe_band_history
+                   GROUP BY symbol) h ON h.symbol = u.symbol
+        ORDER BY h.last_date ASC NULLS FIRST, u.market_cap DESC
     """, (limit,)).fetchall()
     return [r["symbol"] if hasattr(r, "keys") else r[0] for r in rows]
 
 
-def run(symbol_filter: str | None = None, limit: int = 300) -> dict:
+def run(symbol_filter: str | None = None, limit: int = 300,
+        budget_sec: float = DEFAULT_BUDGET_SEC, now=time.monotonic) -> dict:
+    deadline = now() + budget_sec
     session = requests.Session()
     session.headers.update(HEADERS)
     conn = connect()
-    result = {"attempted": 0, "symbols_fetched": 0, "symbols_stored": 0, "rows_stored": 0}
+    result = {"attempted": 0, "symbols_fetched": 0, "symbols_stored": 0, "rows_stored": 0,
+              "deferred": 0}
     # ponytail: fail-fast on a dead endpoint (this fetcher's own /pe-band route went 404
     # for every symbol shortly after onboarding, see module docstring) instead of grinding
     # through the full --limit with a 3-attempt retry_get backoff per symbol every night --
@@ -184,7 +198,10 @@ def run(symbol_filter: str | None = None, limit: int = 300) -> dict:
         through = logical_write_floor(conn)
         universe = _load_universe(conn, symbol_filter, limit)
         _log(f"fetching PE bands for {len(universe)} symbols...")
-        for symbol in universe:
+        for i, symbol in enumerate(universe):
+            if now() > deadline:
+                result["deferred"] = len(universe) - i
+                break
             result["attempted"] += 1
             try:
                 data = fetch_pe_band(session, symbol)
@@ -201,6 +218,10 @@ def run(symbol_filter: str | None = None, limit: int = 300) -> dict:
             time.sleep(RATE_LIMIT_SEC)
         _log(f"done: {result['symbols_stored']}/{result['attempted']} symbols, "
              f"{result['rows_stored']} rows")
+        if result["deferred"]:
+            print(f"[InvestsightsPEBand] {budget_sec:.0f}s budget reached: {result['attempted']}/"
+                  f"{len(universe)} attempted, {result['deferred']} deferred to the next run "
+                  f"(stalest first)", file=sys.stderr, flush=True)
     finally:
         conn.close()
     return result

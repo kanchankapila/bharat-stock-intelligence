@@ -44,6 +44,7 @@ import sys
 import time
 
 import requests
+from concurrent.futures import ThreadPoolExecutor
 
 from db_compat import connect, ConnWrapper
 from as_of import logical_trading_date
@@ -51,7 +52,11 @@ from as_of import logical_trading_date
 URL = "https://investsights.in/api/v2/advanced-screener/query"
 SOURCE = "investsights"
 PAGE_SIZE = 100
-RATE_LIMIT_SEC = 0.2
+# runPython kills this step at 120 s (queues.ts) and serial pagination took 64-76 s on normal days
+# (2026-12-05..08), so a slow vendor day killed it with nothing stored (12-09, 12-10). Pages go
+# 4 at a time and none starts after 50 s: one in flight can add a retry_post (3 x 20 s + backoff).
+MAX_WORKERS = 4
+DEFAULT_BUDGET_SEC = 50
 
 HEADERS = {
     "User-Agent": (
@@ -89,25 +94,41 @@ def fetch_page(session: requests.Session, offset: int) -> dict:
     return resp.json()
 
 
-def fetch_all_rows(session: requests.Session, max_rows: int = 6000) -> list[dict]:
-    """Paginate the full screener. Stops on an empty page or once `total` is reached --
-    whichever comes first, so a mid-fetch total-count drift can't spin forever."""
-    rows: list[dict] = []
-    offset = 0
-    total = None
-    while offset < max_rows:
-        payload = fetch_page(session, offset)
-        if not isinstance(payload, dict) or not payload.get("success"):
-            break
-        page = payload.get("data") or []
-        if not page:
-            break
-        rows.extend(page)
-        total = payload.get("total")
-        offset += len(page)
-        if total is not None and offset >= total:
-            break
-        time.sleep(RATE_LIMIT_SEC)
+def fetch_all_rows(session: requests.Session, max_rows: int = 6000,
+                   deadline: float = float("inf"), now=time.monotonic) -> list[dict]:
+    """Paginate the full screener: the first page gives `total`, the rest are fetched
+    MAX_WORKERS at a time (the API caps a page at 100 rows whatever `limit` asks for, measured
+    2026-12-10). No page is started after `deadline`; whatever arrived is returned, in offset
+    order, so a slow-vendor run stores a partial snapshot instead of being killed with none."""
+    first = fetch_page(session, 0)
+    if not isinstance(first, dict) or not first.get("success") or not first.get("data"):
+        return []
+    rows: list[dict] = list(first["data"])
+    total = min(int(first.get("total") or len(rows)), max_rows)
+    offsets = list(range(len(rows), total, PAGE_SIZE))
+
+    def _get(offset):
+        if now() > deadline:
+            return offset, None
+        try:
+            payload = fetch_page(session, offset)
+        except Exception as e:  # one failed page must not discard the others
+            _log(f"page at offset {offset} failed ({e})")
+            return offset, None
+        ok = isinstance(payload, dict) and payload.get("success")
+        return offset, (payload.get("data") or []) if ok else None
+
+    pages = {}
+    with ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
+        for offset, page in pool.map(_get, offsets):
+            if page is not None:
+                pages[offset] = page
+    for offset in sorted(pages):
+        rows.extend(pages[offset])
+    missing = len(offsets) - len(pages)
+    if missing:
+        print(f"[InvestsightsFactorScores] {missing}/{len(offsets) + 1} pages not fetched "
+              f"(deadline or errors); storing {len(rows)}/{total} rows", file=sys.stderr, flush=True)
     return rows
 
 
@@ -162,7 +183,8 @@ def store_rows(conn: ConnWrapper, rows: list[dict]) -> int:
     return len(rows)
 
 
-def run() -> dict:
+def run(budget_sec: float = DEFAULT_BUDGET_SEC, now=time.monotonic) -> dict:
+    deadline = now() + budget_sec
     session = requests.Session()
     session.headers.update(HEADERS)
     conn = connect()
@@ -170,7 +192,7 @@ def run() -> dict:
     try:
         ensure_schema(conn)
         fetched_date = logical_trading_date()
-        raw_rows = fetch_all_rows(session)
+        raw_rows = fetch_all_rows(session, deadline=deadline, now=now)
         result["fetched"] = len(raw_rows)
         _log(f"fetched {len(raw_rows)} screener rows across pagination")
 
