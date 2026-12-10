@@ -192,7 +192,7 @@ LIVE_EDGE_MIN_IC = 0.03
 LIVE_EDGE_MIN_AUC = 0.55
 LIVE_EDGE_MIN_DATES = 20
 # ponytail: weekly grade (ml-weekly-retrain) plus one missed run; nothing smarter than an age bound.
-# A 2026-09-27 reading decided the 2026-12-09 promotion because nothing re-graded it (AF-20261210-06).
+# A 2026-09-27 reading decided the 2026-12-09 promotion because nothing re-graded it (AF-20261210-12).
 LIVE_EDGE_MAX_AGE_DAYS = 15
 
 

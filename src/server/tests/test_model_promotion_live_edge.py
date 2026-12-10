@@ -48,7 +48,7 @@ class _FakeConn:
 
 class TestLiveEdgeVerdict:
     def test_stale_reading_is_not_evidence(self):
-        # AF-20261210-06: the 2026-12-09 promotion was decided on a 74-day-old grade nothing
+        # AF-20261210-12: the 2026-12-09 promotion was decided on a 74-day-old grade nothing
         # had refreshed. A reading older than the weekly cadence plus a missed run is ungraded.
         old = (datetime.datetime.now() - datetime.timedelta(days=74)).isoformat()
         assert live_edge_verdict(_FakeConn(row=(0.0978, 0.5122, 34, old)), "t", "c") is None

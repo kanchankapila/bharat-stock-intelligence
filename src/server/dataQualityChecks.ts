@@ -260,7 +260,7 @@ const TABLE_FRESHNESS_CHECKS: TableFreshnessConfig[] = [
   { id: 'call-attribution-freshness', label: 'call_attribution (why each published Buy hit or missed)',
     category: 'scoring', critical: false, table: 'call_attribution', dateColumn: 'computed_at',
     nativeDateColumn: true, warnDays: 3, failDays: 6 },
-  // AF-20261210-06: ml-weekly-retrain grades these keys weekly; a reader trusts the latest run with no age check
+  // AF-20261210-12: ml-weekly-retrain grades these keys weekly; a reader trusts the latest run with no age check
   // of its own (the 2026-12-09 promotion read a 74-day-old grade). run_at is naive local ISO text.
   { id: 'factor-edge-promotion-gate-grade-freshness', label: 'factor_edge_history: win_probability open-entry grade (ml_ensemble promotion gate)',
     category: 'scoring', critical: false, table: 'factor_edge_history', dateColumn: 'run_at', tradingDayAware: false,
