@@ -4,6 +4,7 @@ import { mcFetchJson } from './mcApiService';
 import { parseMcScannerDetailResponse } from './contracts/marketFeeds';
 import { rowGroups, rowGroupsWith, bulkUpsert } from './dbBulk';
 import { delay } from './lib/async';
+import { looksLikeFailedScrape, observedSession } from './screenerSyncGuard';
 import fs from 'fs';
 import path from 'path';
 import { isIntradayScreener } from './trendlyneScreener';
@@ -281,17 +282,19 @@ export async function syncMoneyControlScreeners(timeframeFilter?: 'intraday' | '
           .map(r => r.symbol).filter(Boolean)
       );
 
-      const STOCK_COLS = 6;
+      const STOCK_COLS = 7;
       const buildStockUpsertSql = (n: number) => `
-        INSERT INTO moneycontrol_screener_stocks (scan_id, mcsymbol, stock_name, symbol, first_seen, last_seen)
+        INSERT INTO moneycontrol_screener_stocks (scan_id, mcsymbol, stock_name, symbol, first_seen, last_seen, observed_session)
         VALUES ${rowGroups(n, STOCK_COLS)}
         ON CONFLICT(scan_id, mcsymbol) DO UPDATE SET
           stock_name = excluded.stock_name,
           symbol     = excluded.symbol,
-          last_seen  = excluded.last_seen
+          last_seen  = excluded.last_seen,
+          observed_session = excluded.observed_session
       `;
       const currentSymbols = new Set<string>();
       const today = new Date().toISOString().slice(0, 10);
+      const session = observedSession();
       const incomingMcSymbols = new Set<string>();
       // Deduped by mcsymbol (a later duplicate row overwrites an earlier one, matching the
       // sequential per-row upserts) because Postgres rejects an ON CONFLICT DO UPDATE that
@@ -303,7 +306,7 @@ export async function syncMoneyControlScreeners(timeframeFilter?: 'intraday' | '
         const stkname = stock.stkname;
         if (mcsymbol) {
           const nseSymbol = getSymbolFromMcsymbol(mcsymbol);
-          stockRowsByMc.set(mcsymbol, [config.scanId, mcsymbol, stkname, nseSymbol, today, today]);
+          stockRowsByMc.set(mcsymbol, [config.scanId, mcsymbol, stkname, nseSymbol, today, today, session]);
           incomingMcSymbols.add(mcsymbol);
           if (nseSymbol) currentSymbols.add(nseSymbol);
           if (stkname) mappingsToUpdate.set(stkname.toUpperCase().trim(), mcsymbol);
@@ -314,7 +317,12 @@ export async function syncMoneyControlScreeners(timeframeFilter?: 'intraday' | '
       // Remove stocks no longer in screener — one statement; the diff is bounded by one screener's membership
       const existingRows = await dbAll<{ mcsymbol: string }>(`SELECT mcsymbol FROM moneycontrol_screener_stocks WHERE scan_id = ?`,
         [config.scanId]);
-      const toDelete = existingRows.filter(r => !incomingMcSymbols.has(r.mcsymbol));
+      const toDelete = looksLikeFailedScrape(existingRows.length, incomingMcSymbols.size)
+        ? []
+        : existingRows.filter(r => !incomingMcSymbols.has(r.mcsymbol));
+      if (existingRows.length && looksLikeFailedScrape(existingRows.length, incomingMcSymbols.size)) {
+        console.warn(`[MC screener] ${config.scanId}: ${incomingMcSymbols.size} incoming vs ${existingRows.length} stored looks like a failed scrape; keeping stored rows`);
+      }
       if (toDelete.length) {
         await dbRun(
           `DELETE FROM moneycontrol_screener_stocks WHERE scan_id = ? AND mcsymbol IN (${toDelete.map(() => '?').join(',')})`,

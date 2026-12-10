@@ -198,13 +198,13 @@ class IntradayRanker:
     def __init__(self, conn=None):
         self.conn = conn or connect()
 
-    def _intraday_membership(self):
+    def _intraday_membership(self, session=None):
         """Screener memberships restricted to intraday-relevant screeners (same join shape as
-        unified_ranker._get_screener_membership, filtered to investment_horizon IN
-        ('intraday', 'short_term')). 'short_term' is included alongside 'intraday' because
-        screener_catalog_enricher.py inserts rows under that coarser label for screeners
-        screener_scoring_v2.csv doesn't classify -- excluding it left ~109 real screeners
-        (vs. ~92 tagged 'intraday') invisible to this ranker."""
+        unified_ranker._get_screener_membership, filtered to investment_horizon =
+        'intraday'). Swing screeners are excluded on purpose (owner decision 2026-12-10: intraday
+        returns are reversal-driven, not trend-driven). The old 'short_term' arm matched no live row;
+        the live vocabulary is in screener_reference.py. With `session` (an IST date) only members
+        observed in that session count -- the shadow arm of AF-20261210-06."""
         membership = {}
 
         def add(sym, bias, conf, cat, sub, name):
@@ -228,22 +228,26 @@ class IntradayRanker:
              "FROM trendlyne_screener_stocks ss "
              "JOIN screener_catalog sc ON sc.screener_id=ss.screener_id AND LOWER(sc.source)='trendlyne' "
              "LEFT JOIN trendlyne_screeners ts ON ts.screener_id=sc.screener_id "
-             "WHERE sc.investment_horizon IN ('intraday', 'short_term') "
+             "WHERE sc.investment_horizon = 'intraday' "
              "AND (ss.symbol IS NULL OR ss.symbol NOT LIKE '%://%')"),
             ("SELECT ss.symbol, sc.signal_bias, sc.confidence, sc.category, sc.subcategory, "
              "COALESCE(sc.screener_name, sc.screener_id) sname "
              "FROM moneycontrol_screener_stocks ss "
              "JOIN screener_catalog sc ON sc.screener_id=ss.scan_id AND LOWER(sc.source)='moneycontrol' "
-             "WHERE sc.investment_horizon IN ('intraday', 'short_term')"),
+             "WHERE sc.investment_horizon = 'intraday'"),
             ("SELECT ss.symbol, sc.signal_bias, sc.confidence, sc.category, sc.subcategory, "
              "COALESCE(sc.screener_name, sc.screener_id) sname "
              "FROM etnow_screener_stocks ss "
              "JOIN screener_catalog sc ON sc.screener_id=ss.screener_id AND LOWER(sc.source)='etnow' "
-             "WHERE sc.investment_horizon IN ('intraday', 'short_term')"),
+             "WHERE sc.investment_horizon = 'intraday'"),
         ]
         for sql in queries:
             try:
-                for r in self.conn.execute(sql).fetchall():
+                params = ()
+                if session:
+                    sql += " AND ss.observed_session = ?"
+                    params = (session,)
+                for r in self.conn.execute(sql, params).fetchall():
                     add(r["symbol"], r["signal_bias"], r["confidence"],
                         r["category"], r["subcategory"], r["sname"])
             except Exception as e:
@@ -670,8 +674,29 @@ class IntradayRanker:
             out[sym] = (cmp_, atr)
         return out
 
+    def _record_session_shadow(self, session):
+        """Shadow arm (AF-20261210-06): the screener score from members observed ONLY in today's
+        session, persisted per session so it can be graded against the live score over ~20
+        sessions before anything switches. Never affects emitted signals."""
+        try:
+            members = self._intraday_membership(session=session)
+            scores, bulls, bears = compute_screener_stock_scores(members, {})
+            rows = [(session, sym, float(sc), int(bulls.get(sym, 0)), int(bears.get(sym, 0)))
+                    for sym, sc in scores.items()]
+            for row in rows:
+                self.conn.execute(
+                    "INSERT INTO intraday_session_shadow (session_date, symbol, screener_score, bull_hits, bear_hits) "
+                    "VALUES (?, ?, ?, ?, ?) ON CONFLICT (session_date, symbol) DO UPDATE SET "
+                    "screener_score = excluded.screener_score, bull_hits = excluded.bull_hits, "
+                    "bear_hits = excluded.bear_hits, computed_at = now()", row)
+            self.conn.commit()
+            print(f"[IntradayRanker] session shadow: {len(rows)} symbols observed in {session}")
+        except Exception as e:
+            print(f"[IntradayRanker] session shadow skipped: {str(e)[:100]}", file=sys.stderr)
+
     def run(self):
         membership = self._intraday_membership()
+        self._record_session_shadow(datetime.now(timezone(timedelta(hours=5, minutes=30))).date().isoformat())
         screener_scores, bull_counts, bear_counts = compute_screener_stock_scores(membership, {})
         screener_shadow, _, _ = compute_screener_stock_scores(membership, {}, cat_weights=SHADOW_CAT_WT)
         breakout_scores = self._breakout_scores()

@@ -19,7 +19,8 @@ outcome_resolver grades the same signals in unified_signal_outcomes with costs; 
 lifecycle a reader sees.
 
 Statuses a reader can meet: ACTIVE (open), COMPLETED / FAILED / EXPIRED (written here), and
-INVALIDATED_CONFLICT -- written by trendlyneScreener.ts when the same symbol-day fires both a BUY
+WITHDRAWN (a screener-driven swing/positional signal whose symbol left every screener list; see
+withdraw_lapsed_signals) and INVALIDATED_CONFLICT -- written by trendlyneScreener.ts when the same symbol-day fires both a BUY
 and a SELL (the screener scan carries no direction). That row is withdrawn, not a trade: this
 module never reopens it and outcome_resolver skips it.
 
@@ -180,10 +181,38 @@ def run(conn, dry_run: bool = False, now=None) -> dict:
             conn.execute("UPDATE unified_signals SET horizon_sessions = ? WHERE horizon_sessions IS NULL "
                          "AND signal_source = ?", (h, source))
     counts['rec_log_expired'] = expire_stale_recommendations(conn, dry_run)
+    counts['withdrawn'] = withdraw_lapsed_signals(conn, dry_run)
     conn.commit()
     counts = dict(counts)
     print(f"[signal-lifecycle] {len(rows)} active examined; closed {counts}")
     return counts
+
+
+MEMBERSHIP_TABLES = ('trendlyne_screener_stocks', 'moneycontrol_screener_stocks',
+                     'etnow_screener_stocks', 'et_marketstats_screener_stocks')
+
+
+def withdraw_lapsed_signals(conn, dry_run: bool = False, today=None) -> int:
+    """ACTIVE swing/positional signals driven by screeners whose symbol is on no screener list now
+    -> WITHDRAWN (AF-20261210-06). Price-only signals have no non-price driver and are untouched, as
+    are intraday-source signals (they close inside their own session). The signal stops being a new
+    entry; outcome_resolver still grades it. Skipped when any membership table has no sighting in
+    the last 3 days: an empty or stale table is a failed sync, not a lapse."""
+    today = today or datetime.now(IST).date()
+    fresh_after = (today - timedelta(days=3)).isoformat()
+    for table in MEMBERSHIP_TABLES:
+        n = conn.execute(f"SELECT COUNT(*) FROM {table} WHERE last_seen >= ?", (fresh_after,)).fetchone()[0]
+        if not n:
+            return 0
+    union = " UNION ".join(f"SELECT symbol FROM {t}" for t in MEMBERSHIP_TABLES)
+    where = ("status = 'ACTIVE' AND signal_source <> 'screener' AND "
+             "(COALESCE(screener_tier1_count, 0) > 0 OR COALESCE(screener_momentum_score, 0) > 0) "
+             f"AND symbol NOT IN ({union})")
+    n = conn.execute(f"SELECT COUNT(*) FROM unified_signals WHERE {where}").fetchone()[0]
+    if n and not dry_run:
+        conn.execute(f"UPDATE unified_signals SET status = 'WITHDRAWN', closed_at = ?, "
+                     f"exit_reason = 'DRIVER_LAPSED' WHERE {where}", (today.isoformat(),))
+    return int(n)
 
 
 def expire_stale_recommendations(conn, dry_run: bool = False) -> int:
