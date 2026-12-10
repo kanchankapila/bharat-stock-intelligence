@@ -73,6 +73,32 @@ class TestParseNiftytraderChain:
         out = parse_niftytrader_chain({"opDatas": [_row(100, 10, 10)]}, "X")
         assert out["expiry"] == "2026-06-30"
 
+    def test_gex_fetched_at_is_timezone_aware(self):
+        # A naive datetime.now() is IST wall-clock on the Windows host; a UTC Postgres session
+        # stores it as UTC, so fetched_at read 5.5h in the future (2026-12-10).
+        import datetime
+        import pcr_fetcher
+
+        captured = []
+
+        class _Conn:
+            def execute(self, _sql, params):
+                captured.append(params)
+
+        class _Begin:
+            def __enter__(self):
+                return _Conn()
+
+            def __exit__(self, *a):
+                return False
+
+        f = pcr_fetcher.PCRFetcher.__new__(pcr_fetcher.PCRFetcher)
+        f.engine = type("E", (), {"begin": lambda self: _Begin()})()
+        f.save_nifty_gex({"dealer_gex": 1.0, "pcr_oi": 1.0, "put_oi_change": 1.0, "call_oi_change": 1.0})
+        assert captured
+        for p in captured:
+            assert datetime.datetime.fromisoformat(p["fetched_at"]).utcoffset() is not None
+
     def test_uses_optionchain_key_fallback(self):
         out = parse_niftytrader_chain({"optionChain": [_row(100, 10, 10)]}, "X")
         assert out is not None and out["call_oi"] == 10

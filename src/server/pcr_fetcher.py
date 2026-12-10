@@ -332,7 +332,7 @@ class PCRFetcher:
         # 2026-09-04 from here, 152 dated 2026-09-03 from there), which every consumer joining
         # on (symbol, date) then reads as a coverage collapse.
         today = logical_write_floor(fallback=datetime.date.today().isoformat())
-        now   = datetime.datetime.now().isoformat()
+        now   = datetime.datetime.now(datetime.timezone.utc).isoformat()
         saved = 0
 
         with self.engine.begin() as conn:
@@ -515,7 +515,7 @@ class PCRFetcher:
     def save_nifty_gex(self, gex: dict) -> None:
         """Write Nifty GEX and related metrics to macro_asset_prices."""
         today = datetime.date.today().isoformat()
-        now   = datetime.datetime.now().isoformat()
+        now   = datetime.datetime.now(datetime.timezone.utc).isoformat()
 
         rows = [
             ("NIFTY_GEX",              gex["dealer_gex"]),
