@@ -1,0 +1,9 @@
+#!/bin/sh
+# Runs after every successful `git pull` / merge on the deployment host.
+# Enable once per clone:  git config core.hooksPath .githooks
+# Opt in per host with DEPLOY_ON_PULL=1 (Windows only; the Mac must not deploy on its own pulls).
+# Detached so the pull returns immediately; deploy_on_pull.mjs may wait for queue jobs to drain.
+[ "$DEPLOY_ON_PULL" = "1" ] || exit 0
+mkdir -p logs
+nohup node scripts/deploy_on_pull.mjs >> logs/deploy-on-pull.log 2>&1 &
+exit 0

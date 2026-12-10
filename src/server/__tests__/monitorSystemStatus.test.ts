@@ -15,6 +15,7 @@ vi.mock('../dbAsync', () => ({
       return { t: '2026-08-04' };
     }
     if (sql.includes('market_regimes')) return { t: '2026-07-05T11:12:07.704Z' };
+    if (sql.includes('screener_weight_history')) return { t: '2026-11-29T07:40:28.165Z' };
     return { t: null };
   }),
   dbAll: vi.fn(async (sql: string) => {
@@ -123,6 +124,27 @@ describe('getSystemStatus (extracted)', () => {
     expect(regime).toBeDefined();
     expect(regime!.runState).toBe('failed');
     expect(regime!.error).toMatch(/run --mode train first/);
+  });
+
+  it('reports the failed attempt time separately from the last successful output time', async () => {
+    jobHeartbeatRows.length = 0;
+    jobHeartbeatRows.push({
+      job_name: 'strategy-optimizer',
+      last_status: 'failed',
+      last_run_at: new Date('2026-12-06T05:00:00Z').getTime(),
+      last_success_at: new Date('2026-11-29T07:40:28.165Z').getTime(),
+      last_error: 'connection closed',
+      run_count: 10,
+      fail_count: 1,
+    });
+
+    const status = await getSystemStatus(new Date('2026-12-10T12:00:00Z'));
+    const optimizer = status.find(s => s.id === 'strategy-optimizer');
+    expect(optimizer).toMatchObject({
+      runState: 'failed',
+      lastRunAt: '2026-11-29T07:40:28.165Z',
+      lastFailureAt: '2026-12-06T05:00:00.000Z',
+    });
   });
 
   it('still reports "stale" (not "failed") when job_heartbeat has no failure evidence at all', async () => {

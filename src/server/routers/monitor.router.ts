@@ -499,7 +499,9 @@ export async function getSystemStatus(now: Date = new Date()) {
       ...s,
       lastRunAt,
       lastSuccessAt: hb?.lastSuccessAt ?? (runState === 'success' ? lastRunAt : null),
-      lastFailureAt: runState === 'failed' ? lastRunAt : null,
+      lastFailureAt: heartbeatFailed
+        ? hb?.lastRunAt ?? null
+        : runState === 'failed' && rawState === 'failed' ? storedRanAt : null,
       nextScheduledAt,
       runCount: hb?.runCount ?? 0,
       failCount: hb?.failCount ?? 0,

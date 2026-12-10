@@ -127,11 +127,21 @@ describe('checkAndAlertStaleScripts', () => {
 
   it('sends one Telegram alert for a critical script in failed state', async () => {
     mockGetSystemStatus.mockResolvedValue([
-      { id: 'fii-dii-fetcher', label: 'FII/DII Fetcher', runState: 'failed', lastRunAt: '2026-07-02T09:00:00Z', critical: true, error: 'boom' },
+      {
+        id: 'fii-dii-fetcher',
+        label: 'FII/DII Fetcher',
+        runState: 'failed',
+        lastRunAt: '2026-07-01T09:00:00Z',
+        lastFailureAt: '2026-07-02T09:00:00Z',
+        critical: true,
+        error: 'boom',
+      },
     ]);
     await checkAndAlertStaleScripts(new Date('2026-07-02T12:00:00Z'));
     expect(mockSend).toHaveBeenCalledTimes(1);
     expect(mockSend.mock.calls[0][0]).toContain('FII/DII Fetcher');
+    expect(mockSend.mock.calls[0][0]).toContain('Last failure: 2026-07-02T09:00:00Z');
+    expect(mockSend.mock.calls[0][0]).not.toContain('Last run: 2026-07-01T09:00:00Z');
   });
 
   // 2026-11-13 (AF-20261113-22): at 23:56 IST on 11-12 the freshness probe for Feature Engineering
@@ -297,6 +307,22 @@ describe('buildDailyDigest', () => {
     // Healthy, never-before-seen "Noncritical Job" isn't spammed into the digest body —
     // first-seen keys are recorded but not diffed/listed until the next run.
     expect(digest).toContain('Noncritical Job');
+  });
+
+  it('shows the failed attempt time instead of the prior success time', async () => {
+    mockGetSystemStatus.mockResolvedValue([
+      {
+        id: 'strategy-optimizer',
+        label: 'Strategy Optimizer',
+        runState: 'failed',
+        lastRunAt: '2026-11-29T07:40:28.165Z',
+        lastFailureAt: '2026-12-06T05:00:00.000Z',
+      },
+    ] as any);
+
+    const digest = await buildDailyDigest(new Date('2026-12-10T15:00:00Z'));
+    expect(digest).toContain('Strategy Optimizer (failed, last: 2026-12-06T05:00:00.000Z)');
+    expect(digest).not.toContain('Strategy Optimizer (failed, last: 2026-11-29T07:40:28.165Z)');
   });
 
   it('lists every job expected on the IST date with its actual daily run status', async () => {

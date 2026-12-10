@@ -239,7 +239,9 @@ export async function checkAndAlertStaleScripts(now: Date = new Date()): Promise
     if (await wasAlreadyAlerted(s.id, startOfToday)) continue;
 
     const errorLine = s.error ? `\nLast error: \`${sanitizeMarkdown(String(s.error).slice(0, 300))}\`` : '';
-    const text = `⚠️ *Critical engine ${s.runState}*: \`${sanitizeMarkdown(s.label)}\`\nLast run: ${s.lastRunAt ?? 'never'}${errorLine}`;
+    const lastAt = s.runState === 'failed' ? s.lastFailureAt ?? s.lastRunAt : s.lastRunAt;
+    const lastLabel = s.runState === 'failed' ? 'Last failure' : 'Last run';
+    const text = `⚠️ *Critical engine ${s.runState}*: \`${sanitizeMarkdown(s.label)}\`\n${lastLabel}: ${lastAt ?? 'never'}${errorLine}`;
     await telegramService.sendMarkdownMessage(text);
     await markAlerted(s.id, startOfToday.getTime());
   }
@@ -484,7 +486,8 @@ export async function buildDailyDigest(now: Date = new Date()): Promise<string> 
     const isProblem = state === 'stale' || state === 'failed';
 
     if (isProblem) {
-      attention.push(`${scriptIcon(state)} ${s.label} (${state}, last: ${s.lastRunAt ?? 'never'})`);
+      const lastAt = state === 'failed' ? s.lastFailureAt ?? s.lastRunAt : s.lastRunAt;
+      attention.push(`${scriptIcon(state)} ${s.label} (${state}, last: ${lastAt ?? 'never'})`);
     }
 
     if (prev === undefined) continue;
