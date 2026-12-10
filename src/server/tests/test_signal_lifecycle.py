@@ -58,7 +58,12 @@ def _db():
         CREATE TABLE unified_signals (id INTEGER PRIMARY KEY, symbol TEXT, signal_date TIMESTAMPTZ,
             signal_generated_at TIMESTAMPTZ, signal_source TEXT, signal_type TEXT,
             entry_price REAL, target_price REAL, stop_loss REAL, status TEXT,
-            horizon_sessions SMALLINT, closed_at DATE, exit_price DOUBLE PRECISION, exit_reason TEXT);
+            horizon_sessions SMALLINT, closed_at DATE, exit_price DOUBLE PRECISION, exit_reason TEXT,
+            screener_tier1_count INTEGER, screener_momentum_score REAL);
+        CREATE TABLE trendlyne_screener_stocks (symbol TEXT, last_seen TIMESTAMPTZ);
+        CREATE TABLE moneycontrol_screener_stocks (symbol TEXT, last_seen TIMESTAMPTZ);
+        CREATE TABLE etnow_screener_stocks (symbol TEXT, last_seen TIMESTAMPTZ);
+        CREATE TABLE et_marketstats_screener_stocks (symbol TEXT, last_seen TIMESTAMPTZ);
         CREATE TABLE stock_ohlcv (symbol TEXT, date DATE, open REAL, high REAL, low REAL, close REAL,
             is_suspect INTEGER DEFAULT 0);
         CREATE TABLE intraday_ohlcv (symbol TEXT, datetime TIMESTAMPTZ, interval TEXT,
@@ -212,3 +217,27 @@ def test_module_docstring_names_every_status_a_reader_can_see():
     reader's map of the lifecycle, did not list -- 18,230 screener rows sat in it unexplained."""
     for status in ('ACTIVE', 'COMPLETED', 'FAILED', 'EXPIRED', 'INVALIDATED_CONFLICT'):
         assert status in sl.__doc__, status
+
+
+def test_screener_driven_signal_is_withdrawn_when_symbol_leaves_every_list():
+    conn = _db()
+    today = dt.date(2026, 12, 10)
+    for t in sl.MEMBERSHIP_TABLES:
+        conn.execute(f"INSERT INTO {t} VALUES ('STAYS', ?)", (today.isoformat(),))
+    conn.executemany(
+        "INSERT INTO unified_signals (id, symbol, signal_source, status, screener_tier1_count) VALUES (?,?,?,?,?)",
+        [(1, 'GONE', 'technical', 'ACTIVE', 2), (2, 'STAYS', 'technical', 'ACTIVE', 2),
+         (3, 'GONE', 'technical', 'ACTIVE', 0), (4, 'GONE', 'screener', 'ACTIVE', 2)])
+    assert sl.withdraw_lapsed_signals(conn, today=today) == 1
+    got = dict(conn.execute("SELECT id, status FROM unified_signals").fetchall())
+    assert got == {1: 'WITHDRAWN', 2: 'ACTIVE', 3: 'ACTIVE', 4: 'ACTIVE'}
+
+
+def test_withdraw_is_skipped_when_a_membership_table_is_empty():
+    conn = _db()
+    today = dt.date(2026, 12, 10)
+    for t in sl.MEMBERSHIP_TABLES[:3]:
+        conn.execute(f"INSERT INTO {t} VALUES ('X', ?)", (today.isoformat(),))
+    conn.execute("INSERT INTO unified_signals (id, symbol, signal_source, status, screener_tier1_count) "
+                 "VALUES (1, 'GONE', 'technical', 'ACTIVE', 2)")
+    assert sl.withdraw_lapsed_signals(conn, today=today) == 0

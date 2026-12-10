@@ -608,6 +608,7 @@ CREATE TABLE IF NOT EXISTS "et_marketstats_screener_stocks" (
   "raw_data" TEXT,
   "first_seen" TEXT,
   "last_seen" TEXT,
+  "observed_session" DATE,
   PRIMARY KEY ("screener_key", "symbol")
 );
 CREATE INDEX idx_ems_stock_symbol ON public.et_marketstats_screener_stocks USING btree (symbol);
@@ -646,6 +647,7 @@ CREATE TABLE IF NOT EXISTS "etnow_screener_stocks" (
   "stock_name" TEXT,
   "first_seen" TEXT,
   "last_seen" TEXT,
+  "observed_session" DATE,
   PRIMARY KEY ("screener_id", "symbol")
 );
 
@@ -2421,6 +2423,7 @@ CREATE TABLE IF NOT EXISTS "moneycontrol_screener_stocks" (
   "symbol" TEXT,
   "first_seen" TEXT,
   "last_seen" TEXT,
+  "observed_session" DATE,
   PRIMARY KEY ("scan_id", "mcsymbol")
 );
 CREATE INDEX idx_mss_mcsymbol ON public.moneycontrol_screener_stocks USING btree (mcsymbol);
@@ -3319,6 +3322,30 @@ CREATE INDEX idx_sa_screener ON public.screener_appearances USING btree (screene
 CREATE INDEX idx_scap_symbol ON public.screener_appearances USING btree (symbol, appeared_date DESC);
 
 -- ── screener_catalog ─────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS "intraday_session_shadow" (
+  "session_date" DATE NOT NULL,
+  "symbol" TEXT NOT NULL,
+  "screener_score" DOUBLE PRECISION NOT NULL,
+  "bull_hits" INTEGER NOT NULL DEFAULT 0,
+  "bear_hits" INTEGER NOT NULL DEFAULT 0,
+  "computed_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY ("session_date", "symbol")
+);
+
+CREATE TABLE IF NOT EXISTS "screener_bias_overrides" (
+  "source" TEXT NOT NULL,
+  "screener_id" TEXT NOT NULL,
+  "previous_bias" TEXT,
+  "corrected_bias" TEXT CHECK (corrected_bias IN ('bullish', 'bearish', 'neutral')),
+  "reason" TEXT NOT NULL,
+  "applied_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
+  "previous_horizon" TEXT,
+  "corrected_horizon" TEXT,
+  "previous_master_bias" TEXT,
+  "previous_master_timeframe" TEXT,
+  PRIMARY KEY ("source", "screener_id")
+);
+
 CREATE TABLE IF NOT EXISTS "screener_catalog" (
   "screener_id" TEXT NOT NULL,
   "source" TEXT NOT NULL,
@@ -4990,6 +5017,7 @@ CREATE TABLE IF NOT EXISTS "trendlyne_screener_stocks" (
   "symbol" TEXT,
   "first_seen" TEXT,
   "last_seen" TEXT,
+  "observed_session" DATE,
   PRIMARY KEY ("screener_id", "stock_id")
 );
 CREATE INDEX idx_tss_stock_id ON public.trendlyne_screener_stocks USING btree (stock_id);

@@ -3,6 +3,7 @@ import { fetchETnowScreener } from './etnow';
 import { getSymbolFromMcsymbol } from './stockMapping';
 import { rowGroups, rowGroupsWith, bulkUpsert } from './dbBulk';
 import { delay } from './lib/async';
+import { looksLikeFailedScrape, observedSession } from './screenerSyncGuard';
 
 export async function getETnowStockCount(): Promise<number> {
   try {
@@ -48,13 +49,14 @@ export async function syncETnowScreeners(timeframeFilter?: 'intraday' | 'long_te
 
   console.log(`📊 Fetching data for ${screeners.length} ETNow screeners...`);
 
-  const STOCK_COLS = 5;
+  const STOCK_COLS = 6;
   const buildStockUpsertSql = (n: number) => `
-    INSERT INTO etnow_screener_stocks (screener_id, symbol, stock_name, first_seen, last_seen)
+    INSERT INTO etnow_screener_stocks (screener_id, symbol, stock_name, first_seen, last_seen, observed_session)
     VALUES ${rowGroups(n, STOCK_COLS)}
     ON CONFLICT(screener_id, symbol) DO UPDATE SET
       stock_name = excluded.stock_name,
-      last_seen  = excluded.last_seen
+      last_seen  = excluded.last_seen,
+      observed_session = excluded.observed_session
   `;
 
   for (const screener of screeners) {
@@ -112,7 +114,12 @@ export async function syncETnowScreeners(timeframeFilter?: 'intraday' | 'long_te
         // Remove exits — one statement; the diff is bounded by a single screener's membership
         const existing = await tx.all<{ symbol: string }>(`SELECT symbol FROM etnow_screener_stocks WHERE screener_id = ?`,
           [screener.screener_id]);
-        const toRemove = existing.filter(r => !incomingSymbols.has(r.symbol));
+        const toRemove = looksLikeFailedScrape(existing.length, incomingSymbols.size)
+          ? []
+          : existing.filter(r => !incomingSymbols.has(r.symbol));
+        if (existing.length && looksLikeFailedScrape(existing.length, incomingSymbols.size)) {
+          console.warn(`[ETNow] ${screener.screener_id}: ${incomingSymbols.size} incoming vs ${existing.length} stored looks like a failed scrape; keeping stored rows`);
+        }
         if (toRemove.length) {
           await tx.run(
             `DELETE FROM etnow_screener_stocks WHERE screener_id = ? AND symbol IN (${toRemove.map(() => '?').join(',')})`,
@@ -129,7 +136,7 @@ export async function syncETnowScreeners(timeframeFilter?: 'intraday' | 'long_te
           if (rawSymbol) {
             const nseSymbol = rawSymbol.replace(/-NSE$/i, '').replace(/EQ$/i, '').replace(/BE$/i, '').trim();
             if (nseSymbol) {
-              rowsBySymbol.set(nseSymbol, [screener.screener_id, nseSymbol, stockName, today, today]);
+              rowsBySymbol.set(nseSymbol, [screener.screener_id, nseSymbol, stockName, today, today, observedSession()]);
               currentSymbols.add(nseSymbol);
             }
           }

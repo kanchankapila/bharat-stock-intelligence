@@ -54,7 +54,7 @@ test('a non-numeric stockId (e.g. the NSE symbol itself) is never upserted', asy
   // exactly one such call, and it carries the real numeric stockId, never the symbol.
   const upsertCalls = tx.run.mock.calls.filter((c: any[]) => String(c[0]).includes('INSERT INTO trendlyne_screener_stocks'));
   expect(upsertCalls).toHaveLength(1);
-  expect(upsertCalls[0][1]).toEqual(['cci-overbought', '59', 'REALSYM', expect.any(String), expect.any(String)]);
+  expect(upsertCalls[0][1]).toEqual(['cci-overbought', '59', 'REALSYM', expect.any(String), expect.any(String), expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/)]);
   expect(tx.run.mock.calls.some((c: any[]) => c[1]?.includes('ALLCARGO'))).toBe(false);
 });
 
@@ -97,7 +97,7 @@ test('the row\'s own NSE symbol is stored, not a stocklist lookup that misses un
   await saveScreenerStocksToDB('adx-mild', [{ stockId: '2106579', name: 'JG Chemicals Ltd.', symbol: 'JGCHEM' }]);
 
   const upsert = tx.run.mock.calls.find((c: any[]) => String(c[0]).includes('INSERT INTO trendlyne_screener_stocks'));
-  expect(upsert![1]).toEqual(['adx-mild', '2106579', 'JGCHEM', expect.any(String), expect.any(String)]);
+  expect(upsert![1]).toEqual(['adx-mild', '2106579', 'JGCHEM',   expect.any(String), expect.any(String), expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/)]);
 });
 
 test('fetchTrendlyneScreenerData takes the symbol from the NSEcode column', async () => {

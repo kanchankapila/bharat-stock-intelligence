@@ -1,6 +1,7 @@
 import sys
 from pathlib import Path
 import json
+from screener_reference import lapsed_symbols
 import datetime
 import pandas as pd
 import difflib
@@ -84,6 +85,7 @@ def ml_alignment_points(wp) -> int:
     if wp is None:
         return 8  # neutral if no ML signal
     return min(20, int(wp * 24))   # wp=0.55 -> 13pts, wp=0.80 -> 19pts
+
 
 
 class AlphaQuantScoringEngine:
@@ -1143,8 +1145,31 @@ class AlphaQuantScoringEngine:
                         last_updated=excluded.last_updated
                 """), breakdowns)
 
+                self._withdraw_lapsed_scores(conn, results)
+
         print("Ranking and scoring complete!")
         self._log_recommendations(results)
+
+    def _withdraw_lapsed_scores(self, conn, results: list):
+        """Drop stock_scores rows whose drivers lapsed: the symbol was not scored in this run.
+
+        Scores are upserts, so without this a stock that left every screener keeps its old score
+        forever. A run that scored under half of a timeframe's stored rows is treated as a failed or
+        partial run and removes nothing for that timeframe (AF-20261210-06).
+        """
+        scored = {}
+        for r in results:
+            scored.setdefault(r['timeframe'], set()).add(r['symbol'])
+        for timeframe, symbols in scored.items():
+            stored = {row[0] for row in conn.execute(
+                text("SELECT symbol FROM stock_scores WHERE timeframe = :tf"), {'tf': timeframe})}
+            lapsed = lapsed_symbols(stored, symbols)
+            if not lapsed:
+                continue
+            params = {'tf': timeframe, 'syms': list(lapsed)}
+            conn.execute(text("DELETE FROM stock_scores WHERE timeframe = :tf AND symbol = ANY(:syms)"), params)
+            conn.execute(text("DELETE FROM stock_factor_breakdown WHERE timeframe = :tf AND symbol = ANY(:syms)"), params)
+            print(f"Withdrew {len(lapsed)} lapsed {timeframe} scores")
 
     def _restrict_to_tradeable_universe(self, candidates: list) -> list:
         """Drop recommendations for symbols that are not real, priceable NSE instruments.

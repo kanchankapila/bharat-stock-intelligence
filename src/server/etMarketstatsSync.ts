@@ -1,6 +1,7 @@
 import { dbAll, dbRun, dbTransaction } from './dbAsync';
 import { rowGroups, rowGroupsWith, bulkUpsert } from './dbBulk';
 import { delay } from './lib/async';
+import { looksLikeFailedScrape, observedSession } from './screenerSyncGuard';
 import {
   initEtMarketstatsScreeners, getEtMarketstatsScreenerDefs,
   fetchEtMarketstatsScreener, getFieldValue, cleanNseSymbol, extractMetricRows,
@@ -57,17 +58,18 @@ export async function syncEtMarketstatsScreeners(timeframeFilter?: 'intraday' | 
 
   console.log(`[ET_MARKETSTATS] Fetching ${defs.length} screeners...`);
 
-  const STOCK_COLS = 10;
+  const STOCK_COLS = 11;
   const buildStockUpsertSql = (n: number) => `
     INSERT INTO et_marketstats_screener_stocks
-      (screener_key, symbol, stock_name, asset_id, exchange_id, last_traded_price, percent_change, raw_data, first_seen, last_seen)
+      (screener_key, symbol, stock_name, asset_id, exchange_id, last_traded_price, percent_change, raw_data, first_seen, last_seen, observed_session)
     VALUES ${rowGroups(n, STOCK_COLS)}
     ON CONFLICT(screener_key, symbol) DO UPDATE SET
       stock_name = excluded.stock_name,
       last_traded_price = excluded.last_traded_price,
       percent_change = excluded.percent_change,
       raw_data = excluded.raw_data,
-      last_seen = excluded.last_seen
+      last_seen = excluded.last_seen,
+      observed_session = excluded.observed_session
   `;
   // ON CONFLICT target is (source, scan_id) -- screener_master's PK, not scan_id alone (which
   // MC and ETnow independently collide on; see the 2026-08-04 screener_master memory). Not just
@@ -136,7 +138,7 @@ export async function syncEtMarketstatsScreeners(timeframeFilter?: 'intraday' | 
         stockRowsByKey.set(`${def.screenerKey}|${symbol}`, [
           def.screenerKey, symbol, record.assetName || null, record.assetId || null,
           record.assetExchangeId || null, ltp, pctChg, JSON.stringify(record.data || []),
-          today, today,
+          today, today, observedSession(),
         ]);
 
         // Structured extraction into mc_general_metrics — makes every field this
@@ -152,7 +154,12 @@ export async function syncEtMarketstatsScreeners(timeframeFilter?: 'intraday' | 
       await dbTransaction(async (tx) => {
         const existing = await tx.all<{ symbol: string }>(
           `SELECT symbol FROM et_marketstats_screener_stocks WHERE screener_key = ?`, [def.screenerKey]);
-        const toRemove = existing.filter(r => !incomingSymbols.has(r.symbol));
+        const toRemove = looksLikeFailedScrape(existing.length, incomingSymbols.size)
+          ? []
+          : existing.filter(r => !incomingSymbols.has(r.symbol));
+        if (existing.length && looksLikeFailedScrape(existing.length, incomingSymbols.size)) {
+          console.warn(`[ET_MARKETSTATS] ${def.screenerKey}: ${incomingSymbols.size} incoming vs ${existing.length} stored looks like a failed scrape; keeping stored rows`);
+        }
         if (toRemove.length) {
           await tx.run(
             `DELETE FROM et_marketstats_screener_stocks WHERE screener_key = ? AND symbol IN (${toRemove.map(() => '?').join(',')})`,
