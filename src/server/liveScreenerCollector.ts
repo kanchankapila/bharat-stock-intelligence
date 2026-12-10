@@ -92,17 +92,13 @@ export async function runLiveScreenerCollection() {
   const timestamp = new Date().toISOString();
   console.log(`[LIVE-SCREENER-COLLECTOR] Starting run at ${timestamp}`);
 
-  let runResult;
-  try {
-    runResult = await dbRun(
-      `INSERT INTO live_screener_runs (timestamp, filters_completed, total_filters, status, error_log)
-       VALUES (?, ?, ?, ?, ?) RETURNING id`,
-      [timestamp, 0, LIVE_SCREENER_FILTERS.length, 'RUNNING', '']
-    );
-  } catch (err: any) {
-    console.error('[LIVE-SCREENER-COLLECTOR] Failed to insert run record:', err.message);
-    return;
-  }
+  // Run-record failures propagate (AF-20261209-16): returning here let the queue go on to
+  // scoring and report success over a run that was never recorded.
+  const runResult = await dbRun(
+    `INSERT INTO live_screener_runs (timestamp, filters_completed, total_filters, status, error_log)
+     VALUES (?, ?, ?, ?, ?) RETURNING id`,
+    [timestamp, 0, LIVE_SCREENER_FILTERS.length, 'RUNNING', '']
+  );
 
   const runId = runResult.lastInsertRowid;
   let completed = 0;
@@ -142,17 +138,13 @@ export async function runLiveScreenerCollection() {
   const status = completed === LIVE_SCREENER_FILTERS.length ? 'SUCCESS' : (completed > 0 ? 'PARTIAL' : 'FAILED');
   const errorLog = errors.join('\n');
 
-  try {
-    await dbRun(
-      `UPDATE live_screener_runs
-       SET filters_completed = ?, status = ?, error_log = ?
-       WHERE id = ?`,
-      [completed, status, errorLog, runId]
-    );
-    console.log(`[LIVE-SCREENER-COLLECTOR] Run ${runId} completed with status: ${status} (${completed}/${LIVE_SCREENER_FILTERS.length} completed)`);
-  } catch (err: any) {
-    console.error(`[LIVE-SCREENER-COLLECTOR] Failed to update run status for id ${runId}:`, err.message);
-  }
+  await dbRun(
+    `UPDATE live_screener_runs
+     SET filters_completed = ?, status = ?, error_log = ?
+     WHERE id = ?`,
+    [completed, status, errorLog, runId]
+  );
+  console.log(`[LIVE-SCREENER-COLLECTOR] Run ${runId} completed with status: ${status} (${completed}/${LIVE_SCREENER_FILTERS.length} completed)`);
 
   // Every filter failing is not a "completed" run — throw so the BullMQ worker/setInterval
   // fallback mark this job FAILED and the job_heartbeat dashboard reflects reality instead of

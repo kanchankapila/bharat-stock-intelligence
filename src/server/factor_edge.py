@@ -12,7 +12,9 @@ forward horizon (and optionally per market regime), it reports:
 
 No look-ahead: a score at date D is only ever compared to prices at D+N. Suspect OHLCV bars
 (is_suspect) are excluded. Cross-sectional excess return (vs the universe median that day)
-strips out market beta so we measure stock-selection, not direction.
+removes the common market move on that date; it does NOT beta-neutralize -- a high-beta name
+still out- or under-performs the median with the market, so a score correlated with beta can
+show "edge" here that is market exposure, not stock selection.
 
 Reusable for any table with (symbol, date, <score>) columns:
   python factor_edge.py --table trendlyne_dvm_scores --scores d_score,v_score,m_score

@@ -81,18 +81,37 @@ async function processEtnowScreenerSync(job: Job): Promise<{ success: boolean; s
   return { success: true };
 }
 
-async function processEtMarketstatsSync(job: Job): Promise<{ success: boolean; skipped?: boolean }> {
+/**
+ * Per-definition outcome -> job verdict (AF-20261209-21). Both provider syncs catch each
+ * screener's error and carry on, so without this a run that saved almost nothing still read
+ * green. Every definition failing throws; a failure share above `maxFailShare` degrades.
+ */
+export function screenerSyncVerdict(
+  provider: string,
+  c: { attempted: number; failed: number },
+  maxFailShare: number,
+): { success: boolean; failedSteps?: string[] } {
+  if (c.attempted > 0 && c.failed >= c.attempted) {
+    throw new Error(`${provider}: all ${c.attempted} screener definitions failed`);
+  }
+  if (c.attempted > 0 && c.failed / c.attempted > maxFailShare) {
+    return { success: false, failedSteps: [`${provider}: ${c.failed}/${c.attempted} screener definitions failed`] };
+  }
+  return { success: true };
+}
+
+async function processEtMarketstatsSync(job: Job): Promise<{ success: boolean; skipped?: boolean; failedSteps?: string[] }> {
   if (await shouldSkipOnTradingHoliday(job)) {
     console.log('[QUEUE] et-marketstats-sync skipped — trading holiday, nothing new to sync');
     return { success: true, skipped: true };
   }
   console.log('[QUEUE] Starting scheduled ET Marketstats screener sync...');
   const { syncEtMarketstatsScreeners } = await import('../etMarketstatsSync');
-  await syncEtMarketstatsScreeners();
-  return { success: true };
+  // Baseline 95/95 every run (pm2-out.log 2026-12-07..09), so any definition failing is news.
+  return screenerSyncVerdict('et_marketstats', await syncEtMarketstatsScreeners(), 0);
 }
 
-async function processTrendlyneScreenerSync(job: Job): Promise<{ success: boolean; skipped?: boolean }> {
+async function processTrendlyneScreenerSync(job: Job): Promise<{ success: boolean; skipped?: boolean; failedSteps?: string[] }> {
   if (await shouldSkipOnTradingHoliday(job)) {
     console.log('[QUEUE] trendlyne-screener-sync skipped — trading holiday, nothing new to sync');
     return { success: true, skipped: true };
@@ -106,7 +125,9 @@ async function processTrendlyneScreenerSync(job: Job): Promise<{ success: boolea
   // et-marketstats-sync siblings (18:00-18:40 IST) rather than left in the 22:00/22:30 slot.
   const result = await syncAllScreenerStocksToDB();
   if (!result.success) throw new Error(`Trendlyne screener sync failed: ${result.error}`);
-  return { success: true };
+  // ponytail: 1% ceiling. Baseline is 3-4 of 1,013 definitions unsaved per run (pm2-out.log
+  // 2026-12-07..09, gated/empty screeners); retune if that baseline moves.
+  return screenerSyncVerdict('trendlyne', { attempted: result.attempted ?? 0, failed: result.failed ?? 0 }, 0.01);
 }
 
 // processScreenerSyncsMaster (removed 2026-09-04) used to live here: a "consolidated master"

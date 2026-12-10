@@ -119,7 +119,6 @@ for (const [label, value, where] of figures) {
 // unreachable so a developer without a running database still gets a useful check.
 if (CHECK) {
   const claude = readFileSync(join(ROOT, 'CLAUDE.md'), 'utf8');
-  const ledgerRule = readFileSync(join(ROOT, '.claude/rules/findings-ledger.md'), 'utf8');
   const context = readFileSync(join(ROOT, 'CONTEXT.md'), 'utf8');
   const stale = [];
   // Digit-boundary match lives in quotesNumber.mjs (unit-tested there).
@@ -138,14 +137,8 @@ if (CHECK) {
   // The console.* count is quoted in logger.ts (and mirrored in server.ts), not CLAUDE.md.
   const loggerSrc = readFileSync(join(ROOT, 'src', 'server', 'logger.ts'), 'utf8');
   expect(loggerSrc, String(consoleSites), 'logger.ts console.* call-site count');
-  // The registry method split is written with thousands separators ("2,864 GET / 544 POST"),
-  // so match the grouped form rather than the bare integer.
-  if (registryGet !== null && registryPost !== null && registryTotal !== null) {
-    const grouped = (n) => n.toLocaleString('en-US');
-    expect(ledgerRule, `${grouped(registryGet)} GET / ${registryPost} POST`, 'findings-ledger.md registry method split');
-    expect(ledgerRule, grouped(registryTotal), 'findings-ledger.md registry total');
-  }
-  expect(ledgerRule, urlEndpoints === null ? null : String(urlEndpoints), 'findings-ledger.md url_endpoints count');
+  // findings-ledger.md stopped quoting the registry/url_endpoints counts (b74de4ba); the
+  // guidance scan below still catches any doc that copies them.
   // Every current-guidance doc that copies these figures (dated reports and logs are history).
   const guidance = execFileSync('git', ['ls-files', '*.md'], { cwd: ROOT, encoding: 'utf8' }).split('\n')
     // existsSync: ls-files still lists a document deleted but not yet committed.

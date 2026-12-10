@@ -31,7 +31,9 @@ export async function getEtMarketstatsStockCount(): Promise<number> {
  * leaderboard/detail/appearance-history + confluenceEngine.ts) picks it up automatically,
  * and track entries/exits via screener_appearances. Mirrors etnowScreenerSync.ts.
  */
-export async function syncEtMarketstatsScreeners(timeframeFilter?: 'intraday' | 'long_term', screenerKeys?: string[]): Promise<void> {
+export interface ScreenerSyncCounts { attempted: number; synced: number; failed: number }
+
+export async function syncEtMarketstatsScreeners(timeframeFilter?: 'intraday' | 'long_term', screenerKeys?: string[]): Promise<ScreenerSyncCounts> {
   console.log(`[ET_MARKETSTATS] Starting sync (filter: ${timeframeFilter || 'all'})...`);
 
   let defs = await getEtMarketstatsScreenerDefs();
@@ -52,7 +54,7 @@ export async function syncEtMarketstatsScreeners(timeframeFilter?: 'intraday' | 
 
   if (defs.length === 0) {
     console.warn('[ET_MARKETSTATS] No screener definitions to sync.');
-    return;
+    return { attempted: 0, synced: 0, failed: 0 };
   }
 
   console.log(`[ET_MARKETSTATS] Fetching ${defs.length} screeners...`);
@@ -194,6 +196,7 @@ export async function syncEtMarketstatsScreeners(timeframeFilter?: 'intraday' | 
   }
 
   console.log(`[ET_MARKETSTATS] Sync complete: ${synced} succeeded, ${failed} failed.`);
+  return { attempted: defs.length, synced, failed };
 }
 
 export async function findEtMarketstatsScreenersByStock(symbol: string): Promise<Array<{

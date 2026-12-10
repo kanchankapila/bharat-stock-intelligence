@@ -188,6 +188,8 @@ export async function saveScreenerStocksToDB(
         symbol    = excluded.symbol,
         last_seen = excluded.last_seen
     `;
+    // Write errors propagate (AF-20261209-21): the sync loop counts them as failed screeners
+    // instead of reporting the screener saved.
 
     // Snapshot previous active symbols BEFORE delete
     const prevSymbols = new Set<string>(
@@ -270,7 +272,8 @@ export async function saveScreenerStocksToDB(
       });
     }
   } catch (error) {
-    console.error(`❌ Error saving screener stocks to DB:`, error);
+    console.error(`❌ Error saving screener stocks to DB for ${screenerId}:`, error);
+    throw error;
   }
 }
 
@@ -1208,7 +1211,7 @@ export async function syncAllScreenerStocksToDB(timeframeFilter?: 'intraday' | '
       if (v.timestamp < cutoff) cache.delete(k);
     }
 
-    return { success: true, count: successCount };
+    return { success: true, count: successCount, attempted: screeners.length, failed: screeners.length - successCount };
   } catch (error) {
     console.error('❌ Error during full screener sync:', error);
     return { success: false, error: String(error) };

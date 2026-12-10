@@ -2832,7 +2832,8 @@ export async function initQueues(): Promise<boolean> {
     // Each filter selected once, parallel requests (ThreadPoolExecutor), append-only.
     // Runs every 15 minutes from 09:15-15:30 IST (03:45-10:00 UTC).
     // The Python script checks market hours at runtime and skips outside 09:15-15:30 IST.
-    // 28 filters x ~1000 rows each = ~28k rows per run, ~224k rows/day (8 runs x 28 filters).
+    // Each run requests every filter in niftytrader_live_screener_job.FILTER_CATALOG once; the
+    // isMarketOpen() guard below limits real runs to the in-session */15 slots.
     ntLiveFilterQueue = new Queue(QUEUE_NT_LIVE_FILTER, { connection });
     // addJobWithCatchup, not a raw add — same 2026-09-08 dead-repeatable failure as
     // intraday-fetcher (see the comment there for the mechanism); this queue was one of
@@ -2860,7 +2861,7 @@ export async function initQueues(): Promise<boolean> {
           console.log('[QUEUE] nt-live-filter-capture skipped — outside NSE market hours');
           return { skipped: true };
         }
-        // 600s timeout: 71 filters x 15s timeout each / 5 concurrency = ~213s minimum
+        // 600s timeout: len(FILTER_CATALOG) requests x 15s per-request timeout / 5 concurrency.
         await runPython('niftytrader_live_screener_job.py', ['--concurrency', '5'], 600_000);
         return { skipped: false };
       },

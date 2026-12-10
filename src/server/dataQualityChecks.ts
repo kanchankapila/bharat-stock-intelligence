@@ -731,6 +731,16 @@ const TABLE_FRESHNESS_CHECKS: TableFreshnessConfig[] = [
     category: 'signals', critical: false, table: 'unified_signals', dateColumn: 'signal_date', warnDays: 3, failDays: 5 },
   { id: 'screener-appearances-freshness', label: 'screener_appearances (feeds screener_momentum_score)',
     category: 'signals', critical: true, table: 'screener_appearances', dateColumn: 'appeared_date', warnDays: 3, failDays: 5 },
+  // AF-20261209-21: any provider's sync refreshes screener_appearances, so that check cannot see
+  // one provider going stale. Each sync sets last_seen on every current member (text YYYY-MM-DD).
+  { id: 'trendlyne-screener-stocks-freshness', label: 'trendlyne_screener_stocks (Trendlyne membership sync)',
+    category: 'signals', critical: false, table: 'trendlyne_screener_stocks', dateColumn: 'last_seen', warnDays: 2, failDays: 4 },
+  { id: 'moneycontrol-screener-stocks-freshness', label: 'moneycontrol_screener_stocks (MoneyControl membership sync)',
+    category: 'signals', critical: false, table: 'moneycontrol_screener_stocks', dateColumn: 'last_seen', warnDays: 2, failDays: 4 },
+  { id: 'etnow-screener-stocks-freshness', label: 'etnow_screener_stocks (ETnow membership sync)',
+    category: 'signals', critical: false, table: 'etnow_screener_stocks', dateColumn: 'last_seen', warnDays: 2, failDays: 4 },
+  { id: 'et-marketstats-screener-stocks-freshness', label: 'et_marketstats_screener_stocks (ET Marketstats membership sync)',
+    category: 'signals', critical: false, table: 'et_marketstats_screener_stocks', dateColumn: 'last_seen', warnDays: 2, failDays: 4 },
   // Found 2026-08-13 (fetcher-accuracy-review sweep): screener_master/screener_catalog -- the
   // EXACT tables corrupted by the 2026-07-23 Trendlyne-id incident (2.1M rows, 7 tables) --
   // had ZERO freshness coverage, still, a full audit cycle later. screener_catalog has no
