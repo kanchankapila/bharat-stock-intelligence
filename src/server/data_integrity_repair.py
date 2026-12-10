@@ -31,6 +31,7 @@ import os
 import json
 import re
 
+import db_compat
 from db_compat import connect, ConnWrapper
 from sql_translate import use_postgres
 from hypertable_safe_write import safe_keyed_update
@@ -306,19 +307,22 @@ def repair_news_link(conn: ConnWrapper, dry: bool) -> None:
             pairs.append((str(nid), u, pub, score))
     _log(f"  extracted {len(pairs)} (news, symbol) pairs; {skipped} non-master tags skipped")
     if pairs and not dry:
-        for i in range(0, len(pairs), 1000):
-            for p in pairs[i:i + 1000]:
-                conn.execute(
-                    "INSERT INTO news_symbol_link (news_id, symbol, published_at, sentiment_score) "
-                    "VALUES (?,?,?,?) ON CONFLICT(news_id, symbol) DO NOTHING", p)
-            conn.commit()
+        # Send only the links the index lacks: re-sending all ~250k, one round trip each, took the
+        # step to ~230 s and past its budget (AF-20261210-13).
+        current = {(p[0], p[1]): p for p in pairs}
+        existing = {tuple(r) for r in conn.execute(
+            "SELECT news_id, symbol FROM news_symbol_link").fetchall()}
+        new = [p for k, p in current.items() if k not in existing]
+        db_compat.executemany_batched(
+            conn, "INSERT INTO news_symbol_link (news_id, symbol, published_at, sentiment_score) "
+                  "VALUES (?,?,?,?) ON CONFLICT(news_id, symbol) DO NOTHING", new)
+        conn.commit()
+        _log(f"  inserted {len(new)} new links")
         # A full rebuild must also drop links the current tags no longer support, or a re-tagging
         # cleanup never reaches this index (AF-20261202-07). Skipped when the read came back empty.
-        current = {(p[0], p[1]) for p in pairs}
-        stale = [k for k in (tuple(r) for r in conn.execute(
-            "SELECT news_id, symbol FROM news_symbol_link").fetchall()) if k not in current]
-        for k in stale:
-            conn.execute("DELETE FROM news_symbol_link WHERE news_id = ? AND symbol = ?", k)
+        stale = [k for k in existing if k not in current]
+        db_compat.executemany_batched(
+            conn, "DELETE FROM news_symbol_link WHERE news_id = ? AND symbol = ?", stale)
         conn.commit()
         _log(f"  removed {len(stale)} links no longer in the item's tags")
     n = conn.execute("SELECT count(*) FROM news_symbol_link").fetchone()[0]

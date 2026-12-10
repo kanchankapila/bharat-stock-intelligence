@@ -540,3 +540,35 @@ class TestNewsSymbolLinkMirrorsCurrentTags:
         conn = self._make_db([('n1', '["UNIONBANK"]')])
         dir_mod.repair_news_link(conn, dry=True)
         assert ('n1', 'BANKINDIA') in self._links(conn)
+
+    def test_only_missing_links_are_sent(self, monkeypatch):
+        # AF-20261210-13: the nightly rebuild re-sent all ~251k links one round trip each, so the step
+        # grew to ~230 s and hit its 300 s budget on 2026-12-10. A link already indexed is not sent again.
+        conn = self._make_db([('n1', '["UNIONBANK"]'), ('n2', '["LODHA"]')])
+        sent = []
+
+        class _Recording:
+            def __init__(self, inner):
+                self._inner = inner
+
+            def __getattr__(self, name):
+                return getattr(self._inner, name)
+
+            def execute(self, sql, params=()):
+                if sql.lstrip().upper().startswith('INSERT INTO NEWS_SYMBOL_LINK'):
+                    sent.append((params[0], params[1]))
+                return self._inner.execute(sql, params)
+
+        import db_compat
+        real_batched = db_compat.executemany_batched
+
+        def _batched(c, sql, rows, page_size=1000):
+            rows = list(rows)
+            if 'INSERT INTO NEWS_SYMBOL_LINK' in sql.upper():
+                sent.extend((r[0], r[1]) for r in rows)
+            return real_batched(c, sql, rows, page_size)
+
+        monkeypatch.setattr(db_compat, 'executemany_batched', _batched)
+        dir_mod.repair_news_link(_Recording(conn), dry=False)
+        assert sent == [('n2', 'LODHA')]
+        assert self._links(conn) == [('n1', 'UNIONBANK'), ('n2', 'LODHA')]
