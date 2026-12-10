@@ -29,6 +29,7 @@ BLOCK_HDR = "Date,Symbol,Security Name,Client Name,Buy/Sell,Quantity Traded,Trad
 class TestParser:
     def test_real_bulk_rows_parse_typed(self):
         rows, stats = bb.parse_csv(BULK, "bulk", KNOWN)
+        assert stats.pop("unmapped_names") == {"TFCILTD": 3}
         assert stats == {"raw": 11, "unmapped": 3, "unkeyable": 0, "empty_file": False}
         assert len(rows) == 8
         r = rows[0]
@@ -139,9 +140,10 @@ class TestRun:
 
     def test_run_writes_both_files_and_reports(self, pg_conn):
         bb.ensure_schema(pg_conn)
-        c, sess = self._client([_Resp(200, BULK), _Resp(200, BLOCK_EMPTY)])
+        c, sess = self._client([_Resp(200, BULK), _Resp(200, _master("ACEVECTOR")),
+                                _Resp(200, BLOCK_EMPTY)])
         stats = bb.run(pg_conn, c, KNOWN)
-        assert sess.urls == [bb.URL.format(kind="bulk"), bb.URL.format(kind="block")]
+        assert sess.urls == [bb.URL.format(kind="bulk"), bb.EQUITY_MASTER_URL, bb.URL.format(kind="block")]
         assert stats["bulk"]["written"] == 8 and stats["block"]["written"] == 0
         assert stats["bulk"]["trade_dates"] == ["2026-10-09"] and stats["stop"] is None
 
@@ -150,3 +152,28 @@ class TestRun:
         c, _ = self._client([_Resp(404, "<html>")])
         stats = bb.run(pg_conn, c, KNOWN)
         assert stats["stop"].startswith("error") and stats["bulk"]["written"] == 0
+
+    def test_listing_day_symbol_is_admitted_from_nse_equity_master(self, pg_conn, monkeypatch):
+        # AF-20261210-08: ENCUBE listed 10-DEC-2026 and its bulk deals arrived the same evening;
+        # nse_stocks is only synced on Saturdays and bulk.csv is a last-day snapshot, so the rows
+        # were dropped for good. NSE's own EQUITY_L carries the symbol on listing day.
+        monkeypatch.setattr(bb.nem, "MIN_EQUITY_ROWS", 1)
+        bb.ensure_schema(pg_conn)
+        c, sess = self._client([_Resp(200, BULK), _Resp(200, _master("TFCILTD")),
+                                _Resp(200, BLOCK_EMPTY)])
+        stats = bb.run(pg_conn, c, KNOWN)
+        assert stats["bulk"]["written"] == 11 and stats["bulk"]["unmapped"] == 0
+        assert sess.urls.count(bb.EQUITY_MASTER_URL) == 1
+
+    def test_unreadable_master_skips_the_unknown_rows_but_keeps_the_rest(self, pg_conn):
+        bb.ensure_schema(pg_conn)
+        c, _ = self._client([_Resp(200, BULK), _Resp(200, "<html>blocked</html>"),
+                             _Resp(200, BLOCK_EMPTY)])
+        stats = bb.run(pg_conn, c, KNOWN)
+        assert stats["stop"] is None
+        assert stats["bulk"]["written"] == 8 and stats["bulk"]["unmapped"] == 3
+
+
+def _master(*symbols):
+    head = "SYMBOL,NAME OF COMPANY, SERIES, DATE OF LISTING, PAID UP VALUE, MARKET LOT, ISIN NUMBER, FACE VALUE\n"
+    return head + "".join(f"{s},{s} Ltd,EQ,10-DEC-2026,1,1,INE000A0{i:04d},1\n" for i, s in enumerate(symbols))

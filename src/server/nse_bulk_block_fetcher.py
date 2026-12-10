@@ -16,8 +16,10 @@ client_name, deal_type), and on 09-Oct 67 (client, symbol) pairs appear on BOTH 
 would keep one side and silently drop the other. This key adds side, quantity and price.
 
 The file's Symbol is already the NSE symbol; a row is kept only if that symbol is in nse_stocks or
-traded in nse_universe_history in the last 60 days (SME names are only in the latter). Anything else
-is counted and reported, never mapped. 'NIL'/'-' quantities and prices stay NULL.
+traded in nse_universe_history in the last 60 days (SME names are only in the latter). A listing-day
+name is in neither (nse_stocks is synced on Saturdays) and bulk.csv has no backfill, so a symbol
+outside both is checked once against NSE's own EQUITY_L.csv before it is skipped (AF-20261210-08,
+ENCUBE listed and traded in bulk on 2026-12-10). Anything else is counted and reported, never mapped. 'NIL'/'-' quantities and prices stay NULL.
 
     python nse_bulk_block_fetcher.py
 """
@@ -29,6 +31,7 @@ import io
 import sys
 from collections import Counter
 
+import nse_equity_master_fetcher as nem
 from db_compat import connect, executemany_batched
 from nse_filings_common import (
     BudgetExhausted, NseBlocked, NseClient, NseFetchError, clean_text, parse_date, parse_num,
@@ -36,6 +39,7 @@ from nse_filings_common import (
 
 TABLE = "nse_bulk_block_deals"
 URL = "https://nsearchives.nseindia.com/content/equities/{kind}.csv"
+EQUITY_MASTER_URL = "https://nsearchives.nseindia.com/content/equities/EQUITY_L.csv"
 PREFIX = "[NSE-BULK-BLOCK]"
 KEY = ("deal_type", "trade_date", "symbol", "client_name", "buy_sell", "quantity", "price")
 COLUMNS = KEY + ("security_name", "value_cr", "remarks", "source")
@@ -113,10 +117,18 @@ def parse_csv(text: str, deal_type: str, known: set[str]) -> tuple[list[dict], d
         }
         rows[row_key(r)] = r
     stats["unmapped"] = sum(unmapped.values())
-    if unmapped:
-        print(f"{PREFIX} {deal_type}: {stats['unmapped']} row(s) with a symbol outside nse_stocks/"
-              f"nse_universe_history, skipped: {dict(unmapped.most_common(10))}", file=sys.stderr)
+    stats["unmapped_names"] = unmapped
     return list(rows.values()), stats
+
+
+def listed_symbols(client: NseClient) -> set[str]:
+    """NSE's current equity master; an empty set if it cannot be read (the unknown rows are then
+    skipped and reported exactly as before, the known ones still land)."""
+    try:
+        return {r["symbol"] for r in nem.parse_equity_master(client.get_text(EQUITY_MASTER_URL))}
+    except (NseFetchError, ValueError) as exc:
+        print(f"{PREFIX} EQUITY_L.csv unreadable, listing-day symbols stay skipped: {exc}", file=sys.stderr)
+        return set()
 
 
 def row_key(r: dict) -> tuple:
@@ -136,10 +148,21 @@ def upsert(conn, rows: list[dict]) -> int:
 
 
 def run(conn, client: NseClient, known: set[str]) -> dict:
-    stats = {"stop": None}
+    stats, listed = {"stop": None}, None
     try:
         for kind in ("bulk", "block"):
-            rows, s = parse_csv(client.get_text(URL.format(kind=kind)), kind, known)
+            text = client.get_text(URL.format(kind=kind))
+            rows, s = parse_csv(text, kind, known)
+            if s["unmapped"] and listed is None:
+                listed = listed_symbols(client)
+                if listed & s["unmapped_names"].keys():
+                    known = known | listed
+                    rows, s = parse_csv(text, kind, known)
+            unmapped = s.pop("unmapped_names")
+            if unmapped:
+                print(f"{PREFIX} {kind}: {s['unmapped']} row(s) with a symbol outside nse_stocks/"
+                      f"nse_universe_history/EQUITY_L, skipped: {dict(unmapped.most_common(10))}",
+                      file=sys.stderr)
             s["written"] = upsert(conn, rows)
             s["trade_dates"] = sorted({r["trade_date"].isoformat() for r in rows})
             stats[kind] = s

@@ -181,6 +181,11 @@ export async function getStaleJobs(): Promise<Array<{ job: string; hoursStale: n
       // DL inference and retraining retired 2026-11-11 (AF-20261111-01).
       'dl-trainer', 'dl-retrain-emergency', 'dl-retrain-weekly', 'dl-engine-infer',
       'model-registry-active-BiLSTM',
+      // AF-20261210-09: movement predictor retired 2026-11-19 (AF-20261119-18); the two
+      // Trendlyne ml-daily-ops checks replaced 2026-11-20 (AF-20261120-01); the dl-training-coverage
+      // DQ check removed 2026-12-09 (AF-20261209-04), which also dropped it from dataQualityIds.
+      'movement-predictor-train', 'trendlyne-fno-activity-freshness',
+      'trendlyne-market-insights-recency', 'dl-training-coverage',
     ]);
     // These are StepTracker children. Their parent owns the cron, holiday gate and failure
     // verdict; applying this function's anonymous 26h fallback to a weekly/holiday-skipped
@@ -189,6 +194,8 @@ export async function getStaleJobs(): Promise<Array<{ job: string; hoursStale: n
       'nse-equity-master',
       'screener-performance-compute',
       'live-screener-ml-train',
+      // Weekly nse-sync (Sat 02:00) children; a T.run failure fails the parent's verdict.
+      'mc-code-backfill', 'ticker-mapping-audit',
     ]);
 
     const rows = await dbAll('SELECT job_name, last_status, last_success_at FROM job_heartbeat') as

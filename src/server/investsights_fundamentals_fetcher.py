@@ -100,6 +100,9 @@ RATE_LIMIT_SEC = 0.3
 # Live-measured 2026-08-28: 8 concurrent workers against investsights.in, 16/16 ok, 5.62x
 # speedup, zero errors introduced -- see _fetch_one()'s docstring for the full measurement.
 MAX_WORKERS = 8
+# AF-20261210-11: runPython kills this step at 1,200s. Stop starting calls at 1,080s; the call in
+# flight can add one retry_get (3 x 20s timeouts + backoff, ~65s), so the run ends with its summary.
+DEFAULT_BUDGET_SEC = 1080
 
 HEADERS = {
     "User-Agent": (
@@ -282,9 +285,14 @@ def store_row(conn: ConnWrapper, row: dict | None) -> int:
 def _load_universe(conn: ConnWrapper, symbol_filter: str | None, limit: int) -> list[str]:
     if symbol_filter:
         return [symbol_filter.upper()]
+    # Stalest first (never fetched first of all), then market cap: a run cut short by its budget
+    # leaves the oldest rows for the next run instead of re-fetching the same large caps.
     rows = conn.execute("""
-        SELECT symbol FROM nse_stocks WHERE status = 'ACTIVE' AND market_cap IS NOT NULL
-        ORDER BY market_cap DESC LIMIT ?
+        SELECT s.symbol FROM nse_stocks s
+        LEFT JOIN (SELECT symbol, MAX(fetched_date) AS last_fetched
+                   FROM investsights_fundamentals_history GROUP BY symbol) h ON h.symbol = s.symbol
+        WHERE s.status = 'ACTIVE' AND s.market_cap IS NOT NULL
+        ORDER BY h.last_fetched ASC NULLS FIRST, s.market_cap DESC LIMIT ?
     """, (limit,)).fetchall()
     return [r["symbol"] if hasattr(r, "keys") else r[0] for r in rows]
 
@@ -299,28 +307,36 @@ def fetch_and_store_one(session: requests.Session, conn: ConnWrapper, symbol: st
     return store_row(conn, row) > 0
 
 
-def _fetch_one(session: requests.Session, symbol: str):
+class _Deferred(Exception):
+    """The run's budget ran out before this symbol was fetched."""
+
+
+def _fetch_one(session: requests.Session, symbol: str, deadline: float = float("inf"),
+               now=time.monotonic):
     """4 HTTP calls per symbol -- the network-only half of fetch_and_store_one(), split out so
     it can run in a worker thread while parse_row()/store_row() stay on the main thread (DB
     writes must not happen off multiple worker threads sharing one connection). Live-measured
     2026-08-28 against investsights.in: 8 concurrent workers, 16/16 ok, 5.62x speedup, zero
     errors introduced -- same host, no documented WAF/rate-limit history unlike Trendlyne."""
     try:
-        ttm = fetch_ttm(session, symbol)
-        growth = fetch_growth_metrics(session, symbol)
-        dcf = fetch_dcf(session, symbol)
-        fmp = fetch_fmp_ratios(session, symbol)
+        out = []
+        for fetch in (fetch_ttm, fetch_growth_metrics, fetch_dcf, fetch_fmp_ratios):
+            if now() > deadline:
+                return symbol, None, None, None, None, _Deferred()
+            out.append(fetch(session, symbol))
         time.sleep(RATE_LIMIT_SEC)
-        return symbol, ttm, growth, dcf, fmp, None
+        return (symbol, *out, None)
     except Exception as e:
         return symbol, None, None, None, None, e
 
 
-def run(symbol_filter: str | None = None, limit: int = 2500) -> dict:
+def run(symbol_filter: str | None = None, limit: int = 2500,
+        budget_sec: float = DEFAULT_BUDGET_SEC, now=time.monotonic) -> dict:
+    deadline = now() + budget_sec
     session = requests.Session()
     session.headers.update(HEADERS)
     conn = connect()
-    result = {"attempted": 0, "stored": 0}
+    result = {"attempted": 0, "stored": 0, "deferred": 0}
     try:
         ensure_schema(conn)
         universe = _load_universe(conn, symbol_filter, limit)
@@ -330,9 +346,14 @@ def run(symbol_filter: str | None = None, limit: int = 2500) -> dict:
         # single-threaded on the main thread as futures resolve -- same pattern as
         # mc_pricefeed_fetcher.py / the marketsmojo_*_fetcher.py siblings.
         with ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
-            futures = [pool.submit(_fetch_one, session, symbol) for symbol in universe]
+            # Past the deadline the queued tasks return _Deferred without a request, so the
+            # pool drains in milliseconds.
+            futures = [pool.submit(_fetch_one, session, symbol, deadline, now) for symbol in universe]
             for fut in as_completed(futures):
                 symbol, ttm, growth, dcf, fmp, err = fut.result()
+                if isinstance(err, _Deferred):
+                    result["deferred"] += 1
+                    continue
                 result["attempted"] += 1
                 if err is not None:
                     _log(f"{symbol}: failed ({err})")
@@ -344,6 +365,10 @@ def run(symbol_filter: str | None = None, limit: int = 2500) -> dict:
                 except Exception as e:
                     _log(f"{symbol}: failed ({e})")
         _log(f"done: {result['stored']}/{result['attempted']} symbols stored")
+        if result["deferred"]:
+            print(f"[InvestsightsFundamentals] {budget_sec:.0f}s budget reached: "
+                  f"{result['stored']}/{len(universe)} stored, {result['deferred']} deferred "
+                  f"to the next run (stalest first)", file=sys.stderr, flush=True)
     finally:
         conn.close()
     return result

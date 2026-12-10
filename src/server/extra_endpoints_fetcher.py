@@ -19,10 +19,13 @@ import argparse
 import json
 import os
 import sys
+import urllib.error
+import urllib.parse
 import urllib.request
 import ssl
 import threading
 import time
+from collections import Counter, deque
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from datetime import datetime
 from db_compat import connect
@@ -78,6 +81,49 @@ class HostPacer:
 
 
 _PACER = HostPacer(HOST_MIN_INTERVAL_S)
+
+# AF-20261210-10: a host that times out on most requests holds every worker for its full timeout
+# and starves the other hosts' tasks. Of a host's last BREAKER_WINDOW results, BREAKER_TRIP
+# timeouts/connection failures open its circuit for the rest of the run. HTTP status errors
+# (404 for an uncovered symbol) never count: the host answered.
+BREAKER_WINDOW = 20
+BREAKER_TRIP = 15
+
+
+class HostCircuitOpen(RuntimeError):
+    pass
+
+
+def _is_transient(exc) -> bool:
+    if isinstance(exc, urllib.error.HTTPError):
+        return False
+    return isinstance(exc, (urllib.error.URLError, TimeoutError, ConnectionError, ssl.SSLError))
+
+
+class HostBreaker:
+    """Per-host circuit breaker, open for the rest of the run once tripped. Thread-safe."""
+
+    def __init__(self):
+        self._lock = threading.Lock()
+        self._recent = {}
+        self.open = set()
+
+    def check(self, url: str) -> None:
+        if urllib.parse.urlsplit(url).hostname in self.open:
+            raise HostCircuitOpen(urllib.parse.urlsplit(url).hostname)
+
+    def record(self, url: str, exc) -> None:
+        host = urllib.parse.urlsplit(url).hostname
+        with self._lock:
+            recent = self._recent.setdefault(host, deque(maxlen=BREAKER_WINDOW))
+            recent.append(exc is not None and _is_transient(exc))
+            if host not in self.open and len(recent) == BREAKER_WINDOW and sum(recent) >= BREAKER_TRIP:
+                self.open.add(host)
+                print(f"[BREAKER] {host}: {sum(recent)} of the last {BREAKER_WINDOW} requests timed "
+                      f"out or failed to connect; skipping it for the rest of this run", file=sys.stderr)
+
+
+_BREAKER = HostBreaker()
 
 
 def apply_scope(stock_endpoints, scope, parsed_endpoints):
@@ -141,6 +187,7 @@ def ensure_schema(con) -> None:
     con.commit()
 
 def fetch_url(url: str) -> str:
+    _BREAKER.check(url)
     _PACER.wait(url)
     ctx = ssl.create_default_context()
     ctx.check_hostname = False
@@ -149,8 +196,14 @@ def fetch_url(url: str) -> str:
     # 20s, not 10s: Tapetide's api.tapetide.com (promoted 2026-07-30) live-verified needing
     # 10-20s under this fetcher's real 8-worker concurrent load -- 10s silently dropped every
     # tapetide_* fetch (confirmed: 0 rows written, no error surfaced beyond a log line).
-    with urllib.request.urlopen(req, context=ctx, timeout=20) as response:
-        return response.read().decode('utf-8')
+    try:
+        with urllib.request.urlopen(req, context=ctx, timeout=20) as response:
+            data = response.read().decode('utf-8')
+    except Exception as exc:
+        _BREAKER.record(url, exc)
+        raise
+    _BREAKER.record(url, None)
+    return data
 
 
 def iter_fetched_tasks(tasks, fetch_fn=fetch_url, max_workers=MAX_WORKERS,
@@ -288,7 +341,7 @@ def main():
 
     # Fetch concurrently (I/O-bound), write on the main thread with batched commits. The
     # bounded iterator prevents completed Futures from retaining every response until EOF.
-    done = 0
+    done, skipped = 0, Counter()
     for symbol, name, data, error in iter_fetched_tasks(tasks):
         if error is None and name == TAPETIDE_PAGE_TASK:
             try:
@@ -297,6 +350,8 @@ def main():
                 print(f"  Error decoding Tapetide page for {symbol}: {exc}", file=sys.stderr)
         elif error is None:
             save_response(cur, symbol, name, data)
+        elif isinstance(error, HostCircuitOpen):
+            skipped[name] += 1
         else:
             print(f"  Error fetching {name} for {symbol}: {error}", file=sys.stderr)
         done += 1
@@ -306,6 +361,8 @@ def main():
 
     con.commit()
     con.close()
+    if skipped:
+        print(f"[BREAKER] skipped after the circuit opened: {dict(skipped)}", file=sys.stderr)
     print("Fetching completed successfully.")
 
     # The parse step deliberately does NOT run here any more. It used to, as the last statement

@@ -296,6 +296,13 @@ describe('getStaleJobs', () => {
       'nse-equity-master',
       'screener-performance-compute',
       'live-screener-ml-train',
+      // AF-20261210-09: retired producers/checks and two more weekly nse-sync children.
+      'movement-predictor-train',
+      'trendlyne-fno-activity-freshness',
+      'trendlyne-market-insights-recency',
+      'dl-training-coverage',
+      'mc-code-backfill',
+      'ticker-mapping-audit',
     ]) {
       mockRows.push({ job_name, last_success_at: old, last_error: null, last_alert_sent_at: null });
     }
