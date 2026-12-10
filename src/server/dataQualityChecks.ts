@@ -260,6 +260,14 @@ const TABLE_FRESHNESS_CHECKS: TableFreshnessConfig[] = [
   { id: 'call-attribution-freshness', label: 'call_attribution (why each published Buy hit or missed)',
     category: 'scoring', critical: false, table: 'call_attribution', dateColumn: 'computed_at',
     nativeDateColumn: true, warnDays: 3, failDays: 6 },
+  // AF-20261210-06: ml-weekly-retrain grades these keys weekly; a reader trusts the latest run with no age check
+  // of its own (the 2026-12-09 promotion read a 74-day-old grade). run_at is naive local ISO text.
+  { id: 'factor-edge-promotion-gate-grade-freshness', label: 'factor_edge_history: win_probability open-entry grade (ml_ensemble promotion gate)',
+    category: 'scoring', critical: false, table: 'factor_edge_history', dateColumn: 'run_at', tradingDayAware: false,
+    where: "table_name = 'technical_signals__open_entry' AND score_col = 'win_probability'", warnDays: 8, failDays: 15 },
+  { id: 'factor-edge-ranker-grade-freshness', label: 'factor_edge_history: unified_recommendations grade (ranker IC readers)',
+    category: 'scoring', critical: false, table: 'factor_edge_history', dateColumn: 'run_at', tradingDayAware: false,
+    where: "table_name = 'unified_recommendations'", warnDays: 8, failDays: 15 },
   { id: 'nse-equity-master-freshness', label: 'nse_stocks official NSE equity/ETF master reconciliation',
     category: 'reference', critical: true, table: 'nse_stocks', dateColumn: 'exchange_master_updated_at',
     tradingDayAware: false, warnDays: 10, failDays: 16 },

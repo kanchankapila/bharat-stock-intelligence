@@ -191,9 +191,13 @@ def file_staleness_override_applies(baseline_metrics: dict | None,
 LIVE_EDGE_MIN_IC = 0.03
 LIVE_EDGE_MIN_AUC = 0.55
 LIVE_EDGE_MIN_DATES = 20
+# ponytail: weekly grade (ml-weekly-retrain) plus one missed run; nothing smarter than an age bound.
+# A 2026-09-27 reading decided the 2026-12-09 promotion because nothing re-graded it (AF-20261210-06).
+LIVE_EDGE_MAX_AGE_DAYS = 15
 
 
-def live_edge_verdict(conn, table_name: str, score_col: str) -> Optional[dict]:
+def live_edge_verdict(conn, table_name: str, score_col: str,
+                      max_age_days: int = LIVE_EDGE_MAX_AGE_DAYS) -> Optional[dict]:
     """Realized-forward-return reading for a scored column, from the most recent factor_edge.py
     run recorded in factor_edge_history.
 
@@ -202,10 +206,11 @@ def live_edge_verdict(conn, table_name: str, score_col: str) -> Optional[dict]:
     so being generous to the incumbent keeps the override conservative -- it can only fire when
     even the incumbent's best horizon fails.
 
-    Returns None if the column has never been graded."""
+    Returns None if the column has never been graded, or its latest grade is older than
+    max_age_days (an old reading describes an older model and an older tape)."""
     try:
         row = conn.execute(
-            "SELECT MAX(rank_ic), MAX(hit_auc), MAX(dates) FROM factor_edge_history "
+            "SELECT MAX(rank_ic), MAX(hit_auc), MAX(dates), MAX(run_at) FROM factor_edge_history "
             "WHERE table_name = ? AND score_col = ? AND run_at = ("
             "  SELECT MAX(run_at) FROM factor_edge_history "
             "  WHERE table_name = ? AND score_col = ?)",
@@ -220,6 +225,12 @@ def live_edge_verdict(conn, table_name: str, score_col: str) -> Optional[dict]:
             pass
         return None
     if not row or row[0] is None or row[1] is None:
+        return None
+    # run_at is naive local ISO text written by factor_edge.py on this host.
+    graded = datetime.datetime.fromisoformat(str(row[3]))
+    if graded.tzinfo is not None:
+        graded = graded.astimezone().replace(tzinfo=None)
+    if (datetime.datetime.now() - graded).days > max_age_days:
         return None
     return {'rank_ic': float(row[0]), 'hit_auc': float(row[1]), 'dates': int(row[2] or 0)}
 

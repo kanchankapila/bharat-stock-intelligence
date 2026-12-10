@@ -7,6 +7,7 @@ model's live output scored hit_auc 0.493/0.512/0.535 at 1/5/21d in factor_edge_h
 chance. staleness_override_applies() cannot break that deadlock, because a model that keeps
 winning on CV never accumulates the rejections that override needs.
 """
+import datetime
 import os
 import sys
 
@@ -46,8 +47,16 @@ class _FakeConn:
 
 
 class TestLiveEdgeVerdict:
+    def test_stale_reading_is_not_evidence(self):
+        # AF-20261210-06: the 2026-12-09 promotion was decided on a 74-day-old grade nothing
+        # had refreshed. A reading older than the weekly cadence plus a missed run is ungraded.
+        old = (datetime.datetime.now() - datetime.timedelta(days=74)).isoformat()
+        assert live_edge_verdict(_FakeConn(row=(0.0978, 0.5122, 34, old)), "t", "c") is None
+        fresh = (datetime.datetime.now() - datetime.timedelta(days=6)).isoformat()
+        assert live_edge_verdict(_FakeConn(row=(0.0978, 0.5122, 34, fresh)), "t", "c") is not None
+
     def test_reads_best_horizon_of_the_latest_run(self):
-        conn = _FakeConn(row=(0.1004, 0.5351, 34))
+        conn = _FakeConn(row=(0.1004, 0.5351, 34, datetime.datetime.now().isoformat()))
         v = live_edge_verdict(conn, "technical_signals", "win_probability")
         assert v == {"rank_ic": pytest.approx(0.1004), "hit_auc": pytest.approx(0.5351), "dates": 34}
         # Must scope to the most recent run, not pool every run ever recorded.

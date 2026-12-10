@@ -1885,6 +1885,14 @@ async function processMlWeeklyRetrain(_job: Job): Promise<{ success: boolean; sk
      '--scores', 'win_probability,cs_score,breakout_probability,signal_score',
      '--horizons', '1,5,21', '--persist'], 15 * 60_000)
     .catch(e => T.fail('factor_edge (technical_signals)', e));
+  // The ensemble's promotion gate reads the OPEN-entry grade of win_probability
+  // (ml_ensemble.LIVE_EDGE_TABLE). Nothing scheduled it, so the 2026-12-09 promotion was decided
+  // on a 2026-09-27 reading (AF-20261210-06). Same budget as the close-entry run above (~28s on 2026-12-06).
+  await runPython('factor_edge.py',
+    ['--table', 'technical_signals', '--date-col', 'date', '--entry', 'open',
+     '--scores', 'win_probability,cs_score,breakout_probability,signal_score',
+     '--horizons', '1,5,21', '--persist'], 15 * 60_000)
+    .catch(e => T.fail('factor_edge (technical_signals open entry)', e));
   // mc_stock_futures_oi_fetcher.py's own docstring/queues.ts comment says this table "must be
   // graded through factor_edge.py like everything else before anything consumes it" -- that
   // grading call never existed until now, so the table was accumulating rows with no scheduled

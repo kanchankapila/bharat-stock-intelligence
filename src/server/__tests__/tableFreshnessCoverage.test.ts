@@ -87,7 +87,6 @@ const EXCLUDED_TABLES: Record<string, string> = {
   stock_master: 'legacy provider-id master (nse_stocks is the canonical, checked master)',
   et_mf_universe: 'ET mutual-fund universe reference (small slow-changing ref)',
   technical_scans: 'TS technical scan output; derived',
-  factor_edge_history: 'factor_edge.py research backtest log; derived',
   feature_importance_log: 'ML feature importance bookkeeping; derived',
   signal_portfolio_correlation: 'correlationService.ts research output; derived',
   signal_type_stats_history: 'weight-history bookkeeping (excluded by policy)',
