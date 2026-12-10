@@ -97,7 +97,6 @@ const EXCLUDED_TABLES: Record<string, string> = {
   recommendation_log: 'ml_ensemble/outcome_resolver action log; derived',
   early_hours_predictions: 'early_hours_predictor.py DL prediction output; derived (DL output)',
   intraday_recommendations_history: 'intraday_ranker.py output history; derived',
-  intraday_recommendation_outcomes: 'intraday_outcome_resolver.py resolved outcomes; derived',
   intraday_regime_history: 'intraday_regime.py regime history; derived',
   intraday_strategy_lifts: 'intraday_strategy_learner.py strategy output; derived',
   high_flyer_candidates: 'high_flyer_retrospective.py research output; derived',

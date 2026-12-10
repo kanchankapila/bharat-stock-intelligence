@@ -41,6 +41,7 @@ def _patch(monkeypatch, page):
     monkeypatch.setattr(lsr, "_load_price_series",
                         lambda symbols, start: {"AAA": lsr._PriceSeries(DATES, CLOSES)})
     monkeypatch.setattr(lsr, "_load_intraday_close_series", lambda symbols, start, end: {})
+    monkeypatch.setattr(lsr, "_session_cutoffs", lambda conn: lsr.cutoffs_from_dates(DATES))
 
 
 def _outcome_ids(conn):
@@ -78,6 +79,34 @@ def test_rows_that_can_never_resolve_do_not_hold_the_head_of_the_queue(monkeypat
     lsr.resolve_outcomes(conn=conn)
 
     assert _outcome_ids(conn) == [3, 4, 5]
+
+
+def test_rows_waiting_on_an_unclosed_horizon_do_not_hold_the_head_of_the_queue(monkeypatch):
+    """AF-20261210-07: every row with return_5d NULL was re-selected on every run, so ~1M rows
+    whose fifth session had not closed filled each 14-minute budget and new appearances got
+    no outcome (2026-12-08: 5,740 of 262,786; 2026-12-09: none). A one-page run must reach the
+    new appearance and the row whose fifth session has closed, and skip the ones still waiting."""
+    conn = _db([(1, "AAA", 100.0, "2026-09-08T04:00:00"), (2, "AAA", 100.0, "2026-09-08T04:00:00"),
+                (3, "AAA", 100.0, "2026-09-09T04:00:00"), (4, "AAA", 100.0, "2026-09-02T04:00:00")])
+    for app_id, day in ((1, "2026-09-08"), (2, "2026-09-08"), (4, "2026-09-02")):
+        conn.execute("INSERT INTO live_screener_outcomes (appearance_id, symbol, filter_key, appeared_at, "
+                     "entry_price, return_1d, return_3d, return_5d, return_intraday) "
+                     "VALUES (?, 'AAA', 'F', ?, 100.0, 1.0, 1.0, NULL, 0.0)", (app_id, day))
+    conn.commit()
+    _patch(monkeypatch, page=2)
+
+    lsr.resolve_outcomes(conn=conn, budget_s=-1)
+
+    assert 3 in _outcome_ids(conn)
+    r5 = dict(conn.execute("SELECT appearance_id, return_5d FROM live_screener_outcomes").fetchall())
+    assert r5[4] is not None
+    assert r5[1] is None and r5[2] is None
+
+
+def test_cutoffs_name_the_nth_latest_session():
+    # A row dated D has its n-th later session once D < the n-th latest stored session.
+    assert lsr.cutoffs_from_dates(DATES) == {1: "2026-09-11", 3: "2026-09-09", 5: "2026-09-07"}
+    assert lsr.cutoffs_from_dates([]) == {1: "9999-12-31", 3: "9999-12-31", 5: "9999-12-31"}
 
 
 def test_dry_run_writes_nothing(monkeypatch):

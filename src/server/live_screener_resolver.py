@@ -114,13 +114,36 @@ def _load_intraday_close_series(symbols, start_date: str, end_date_exclusive: st
     return {(r["symbol"], r["d"]): r["close"] for _, r in last.iterrows()}
 
 
-def _resolve_batch(conn, dry_run, after):
+HORIZONS = (1, 3, 5)
+
+
+def cutoffs_from_dates(dates) -> dict:
+    """{n: date}: an appearance dated D has its n-th later session stored once D < the n-th latest
+    session (_PriceSeries.n_days_after). With too little history every row stays eligible."""
+    latest = sorted({str(d)[:10] for d in dates}, reverse=True)
+    return {n: latest[n - 1] if len(latest) >= n else "9999-12-31" for n in HORIZONS}
+
+
+def _session_cutoffs(conn) -> dict:
+    rows = conn.execute(
+        "SELECT DISTINCT date FROM stock_ohlcv WHERE symbol = ? AND date >= current_date - 30 "
+        "ORDER BY date DESC LIMIT 5", (NIFTY_SYMBOL,)).fetchall()
+    return cutoffs_from_dates(r[0] for r in rows)
+
+
+def _resolve_batch(conn, dry_run, after, cutoffs=None):
     """Resolve one MAX_PER_RUN page of pending appearances, oldest first, starting strictly
     after the keyset `after` = (created_at, id). Returns (selected, resolved, last_key).
 
     `after` is what stops a row that cannot resolve (no price series: `continue` below, so no
-    outcome row is ever written) from being re-selected as the head of every page."""
+    outcome row is ever written) from being re-selected as the head of every page.
+
+    A row that already has an outcome comes back only when a missing horizon's session has
+    closed (`cutoffs`). Re-selecting every NULL return_5d each run filled the whole budget with
+    ~1M rows that could not change, and new appearances got no outcome (AF-20261210-07)."""
+    cutoffs = cutoffs or cutoffs_from_dates([])
     cursor_sql = "AND (r.created_at, a.id) > (?, ?)" if after else ""
+    day = "substr(r.created_at::text, 1, 10)"
     pending = conn.execute(f"""
         SELECT a.id          AS app_id,
                a.symbol,
@@ -130,11 +153,14 @@ def _resolve_batch(conn, dry_run, after):
         FROM   live_screener_appearances a
         JOIN   live_screener_runs r ON a.run_id = r.id
         LEFT   JOIN live_screener_outcomes o ON a.id = o.appearance_id
-        WHERE  (o.appearance_id IS NULL OR o.return_5d IS NULL OR o.return_intraday IS NULL)
+        WHERE  (o.appearance_id IS NULL OR o.return_intraday IS NULL
+                OR (o.return_1d IS NULL AND {day} < ?)
+                OR (o.return_3d IS NULL AND {day} < ?)
+                OR (o.return_5d IS NULL AND {day} < ?))
                {cursor_sql}
         ORDER  BY r.created_at ASC, a.id ASC
         LIMIT  {MAX_PER_RUN}
-    """, tuple(after) if after else ()).fetchall()
+    """, (cutoffs[1], cutoffs[3], cutoffs[5]) + (tuple(after) if after else ())).fetchall()
 
     if not pending:
         return 0, 0, after
@@ -236,8 +262,9 @@ def resolve_outcomes(dry_run=False, conn=None, budget_s=RUN_BUDGET_S):
     try:
         started = time.monotonic()
         after, selected_total, resolved_total, pages = None, 0, 0, 0
+        cutoffs = _session_cutoffs(conn)
         while True:
-            selected, resolved, after = _resolve_batch(conn, dry_run, after)
+            selected, resolved, after = _resolve_batch(conn, dry_run, after, cutoffs)
             pages += 1
             selected_total += selected
             resolved_total += resolved
