@@ -1643,6 +1643,11 @@ async function processMlWeeklyData(_job: Job): Promise<{ success: boolean; skipp
     .catch(e => T.fail('marketsmojo_financials_fetcher', e));
   await runPython('marketsmojo_shareholding_fetcher.py', [], 40 * 60_000)
     .catch(e => T.fail('marketsmojo_shareholding_fetcher', e));
+  // NSE shareholding master (AF-20261211-06): a full refresh once per quarterly filing deadline
+  // (21 Jan/Apr/Jul/Oct); other weeks ask only the ~45 symbols NSE has never served. Measured
+  // 2026-12-11: 1,541 symbols in 33 min at 1.5 s spacing; a budget-cut run resumes next Friday.
+  await runPython('nse_shareholding_master_fetcher.py', ['--if-due', '--max-requests', '2500'], 75 * 60_000)
+    .catch(e => T.fail('nse_shareholding_master_fetcher', e));
   await runPython('marketsmojo_fintrend_fetcher.py', [], 40 * 60_000)
     .catch(e => T.fail('marketsmojo_fintrend_fetcher', e));
   // Frozen forward test of the score just captured (AF-20261019-02); reads only, seconds.

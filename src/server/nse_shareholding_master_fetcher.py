@@ -17,16 +17,18 @@ Point-in-time caveats measured on TCS and M&M:
     python nse_shareholding_master_fetcher.py --limit 50 --max-requests 60
     python nse_shareholding_master_fetcher.py                  # whole F&O + ADT>=Rs1cr universe, resumable
     python nse_shareholding_master_fetcher.py --symbol TCS --refresh
+    python nse_shareholding_master_fetcher.py --if-due --max-requests 2500   # ml-weekly-data (Friday)
 """
 from __future__ import annotations
 
 import argparse
 import sys
+from datetime import date, datetime
 from urllib.parse import quote
 
 from db_compat import connect, executemany_batched
 from nse_filings_common import (
-    NSE_API, BudgetExhausted, NseBlocked, NseClient, NseFetchError, clean_text, parse_date,
+    IST, NSE_API, BudgetExhausted, NseBlocked, NseClient, NseFetchError, clean_text, parse_date,
     parse_num, parse_ts,
 )
 
@@ -78,6 +80,25 @@ def load_universe(conn) -> list[str]:
         WHERE s.fno_eligible = 1 OR a.adt >= {MIN_ADT_RUPEES}
         ORDER BY COALESCE(s.fno_eligible, 0) DESC, a.adt DESC NULLS LAST, s.symbol""").fetchall()
     return [r[0] for r in rows]
+
+
+FILING_DEADLINE_DAY = 21  # SEBI LODR Reg. 31: the pattern is filed within 21 days of quarter end
+
+
+def latest_filing_deadline(today: date) -> date:
+    """The most recent quarterly filing deadline on or before `today` (21 Jan/Apr/Jul/Oct)."""
+    return max(d for y in (today.year - 1, today.year) for m in (1, 4, 7, 10)
+               if (d := date(y, m, FILING_DEADLINE_DAY)) <= today)
+
+
+def due_symbols(conn, symbols: list[str], today: date) -> list[str]:
+    """Symbols not fetched since the latest filing deadline, in universe order. A weekly `--if-due`
+    run therefore refreshes everything once per quarter, resumes next week if its budget ran out,
+    and does nothing in between. Revisions filed after a quarter's refresh wait for the next one."""
+    fresh = {r[0] for r in conn.execute(
+        f"SELECT symbol FROM {TABLE} GROUP BY symbol HAVING MAX(fetched_at) >= CAST(? AS date)",
+        (latest_filing_deadline(today).isoformat(),)).fetchall()}
+    return [s for s in symbols if s not in fresh]
 
 
 def parse_quarter(raw: dict, symbol: str) -> dict | None:
@@ -166,6 +187,8 @@ def main(argv=None) -> int:
     ap.add_argument("--symbol", help="one or more comma-separated NSE symbols instead of the universe")
     ap.add_argument("--limit", type=int, help="first N symbols of the (remaining) universe")
     ap.add_argument("--refresh", action="store_true", help="re-fetch symbols already in the table")
+    ap.add_argument("--if-due", action="store_true",
+                    help="weekly job mode: only symbols not fetched since the latest quarterly filing deadline")
     ap.add_argument("--max-requests", type=int, default=800)
     ap.add_argument("--min-interval", type=float, default=1.5)
     args = ap.parse_args(argv)
@@ -173,7 +196,9 @@ def main(argv=None) -> int:
     conn = connect()
     ensure_schema(conn)
     symbols = [s.strip().upper() for s in args.symbol.split(",")] if args.symbol else load_universe(conn)
-    if not args.refresh:
+    if args.if_due:
+        symbols = due_symbols(conn, symbols, datetime.now(IST).date())
+    elif not args.refresh:
         have = {r[0] for r in conn.execute(f"SELECT DISTINCT symbol FROM {TABLE}").fetchall()}
         symbols = [s for s in symbols if s not in have]
     if args.limit:

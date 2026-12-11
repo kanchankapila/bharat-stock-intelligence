@@ -539,6 +539,17 @@ const TABLE_FRESHNESS_CHECKS: TableFreshnessConfig[] = [
   // crawl-recency check as the other marketsmojo_* fundamentals tables above.
   { id: 'marketsmojo-shareholding-history-recency', label: 'marketsmojo_shareholding_history (quarterly Promoter/FII/MF/Insurance/DII/NII holding %)',
     category: 'fundamentals', critical: false, table: 'marketsmojo_shareholding_history', dateColumn: 'fetched_at', warnDays: 45 },
+  // nse_shareholding_master_fetcher.py --if-due (ml-weekly-data, AF-20261211-06) refreshes every
+  // symbol once per filing deadline (21 Jan/Apr/Jul/Oct, at most 92 days apart), so fetched_at
+  // legitimately stands still for a quarter; calendar days, past the next deadline plus a week.
+  { id: 'nse-shareholding-history-recency', label: 'nse_shareholding_history (NSE shareholding master, refreshed once per quarterly filing deadline)',
+    category: 'fundamentals', critical: false, table: 'nse_shareholding_history', dateColumn: 'fetched_at',
+    tradingDayAware: false, warnDays: 100, failDays: 130 },
+  // intraday_ranker.py's session shadow arm (AF-20261210-06), written every ranker run.
+  { id: 'intraday-session-shadow-recency', label: 'intraday_session_shadow (session-observed screener score, shadow arm)',
+    category: 'scoring', critical: false, table: 'intraday_session_shadow', dateColumn: 'session_date',
+    nativeDateColumn: true, warnDays: 2, failDays: 5,
+    emptyDetail: 'intraday_session_shadow is empty: screener syncs stamp observed_session in the evening, the ranker asks for the current session, so no member ever matches (AF-20261211-10)' },
   // finstack_cashflow_fetcher.py (landed 2026-09-01) -- quarterly OCF/CFI/CFF/capex/FCF via the
   // FinStack MCP server (a yfinance-backed wrapper; vendor coverage is a real subset of NSE names,
   // see the fetcher's own docstring). Found missing this check entirely by the 2026-09-03

@@ -117,7 +117,7 @@ const EXCLUDED_TABLES: Record<string, string> = {
   dalalos_financial_trends_history: 'backfill_financial_trends_all.py research backfill; research',
   nse_pit_disclosures: 'nse_pit_fetcher.py one-shot backfill; NSE serves nothing disseminated after 2026-05-02 (AF-20261008-33), so no cadence can be asserted; research',
   nse_results_filings: 'nse_results_filings_fetcher.py backfill (legacy to 2025-02 + integrated filing to date); add a --daily job and a freshness entry before relying on it live; research',
-  nse_shareholding_history: 'nse_shareholding_master_fetcher.py quarterly-disclosure backfill; refreshed by hand with --refresh until scheduled; research',
+  screener_bias_overrides: 'scripts/apply_screener_bias_overrides.py --apply audit log of reviewed bias corrections; event-driven, empty until a correction is applied; config',
   trendlyne_checklist: 'trendlyneChecklistCycle.ts checklist cycle state; research',
   trendlyne_screener_pk_history: 'trendlyne_screener_discovery.py screener-discovery log; research',
   trendlyne_technical_snapshots: 'technicalIntelligenceService.ts Trendlyne snapshot; derived',

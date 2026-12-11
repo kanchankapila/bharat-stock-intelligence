@@ -366,6 +366,35 @@ class TestShareholdingDb:
         assert stats["written"] == 20 and stats["stop"] is None
 
 
+class TestShareholdingDue:
+    """The weekly `--if-due` run: a full refresh once per quarterly filing deadline (21 days after
+    quarter end), resumable across weeks, and a no-op in between (AF-20261211-06)."""
+
+    def test_latest_deadline_is_the_21st_after_each_quarter_end(self):
+        assert shp.latest_filing_deadline(date(2026, 12, 11)) == date(2026, 10, 21)
+        assert shp.latest_filing_deadline(date(2027, 1, 21)) == date(2027, 1, 21)
+        assert shp.latest_filing_deadline(date(2027, 1, 20)) == date(2026, 10, 21)
+        assert shp.latest_filing_deadline(date(2026, 4, 2)) == date(2026, 1, 21)
+
+    def test_due_symbols_are_those_not_fetched_since_the_deadline(self, pg_conn):
+        shp.ensure_schema(pg_conn)
+        for sym, fetched in (("FRESH", "2026-10-25"), ("STALE", "2026-10-01")):
+            pg_conn.execute(
+                "INSERT INTO nse_shareholding_history (symbol, quarter_end, broadcast_ts, fetched_at) "
+                "VALUES (?, '2026-06-30', '2026-07-15T10:00:00+05:30', ?)", (sym, fetched))
+        pg_conn.commit()
+        due = shp.due_symbols(pg_conn, ["NEW", "FRESH", "STALE"], date(2026, 12, 11))
+        assert due == ["NEW", "STALE"]
+
+    def test_negative_control_nothing_is_due_once_everything_was_fetched_after_the_deadline(self, pg_conn):
+        shp.ensure_schema(pg_conn)
+        pg_conn.execute(
+            "INSERT INTO nse_shareholding_history (symbol, quarter_end, broadcast_ts, fetched_at) "
+            "VALUES ('FRESH', '2026-09-30', '2026-10-15T10:00:00+05:30', '2026-12-11')")
+        pg_conn.commit()
+        assert shp.due_symbols(pg_conn, ["FRESH"], date(2026, 12, 11)) == []
+
+
 # ─── results: integrated-filing endpoint (successor from 2025-04) ───────────
 
 IF_MASTER = MASTER + [("DONEAR", None), ("TNTELE", None), ("INOXWIND", None)]  # EXPLEOSOL left out
