@@ -139,16 +139,47 @@ _UPSERT = """
         low    = excluded.low,
         close  = excluded.close,
         volume = excluded.volume,
-        vwap   = excluded.vwap
+        vwap   = COALESCE(excluded.vwap, intraday_ohlcv.vwap)
+    WHERE (intraday_ohlcv.datetime::timestamptz AT TIME ZONE 'Asia/Kolkata')::date
+          >= (now() AT TIME ZONE 'Asia/Kolkata')::date
 """
+# Only the current session's bars are rewritten. MoneyControl back-adjusts history after a
+# split/bonus and countback returns weeks of bars, so a refetch would put earlier sessions on the
+# new basis (AF-20261211-01); intraday_ohlcv stays raw, which the graders rely on (AF-20261118-07).
+# ponytail: a vendor correction to a past session's bar is not applied either; refetch with a
+# delete first if one is ever needed.
+
+
+def _without_new_bars_on_stored_past_sessions(bars):
+    """Drop bars for an earlier session that already has stored bars: a vendor that re-adjusted
+    its history would fill a missing slot on the new basis (KAPSTON 2026-12-03: one bar at 120.51
+    beside 25 at ~600, AF-20261211-01). A past session with nothing stored is still backfilled."""
+    today = datetime.datetime.now(_IST).date()
+    past = [(b, dt) for b in bars if (dt := _parse_db_dt(b["datetime"])) is not None and dt.date() < today]
+    if not past:
+        return bars
+    syms = sorted({b["symbol"] for b, _ in past})
+    lo = min(dt for _, dt in past).replace(hour=0, minute=0, second=0, microsecond=0)
+    rows = query_all(
+        f"SELECT symbol, interval, datetime FROM intraday_ohlcv "
+        f"WHERE symbol IN ({','.join(['?'] * len(syms))}) AND datetime >= ?",
+        (*syms, lo.isoformat()))
+    stored = {(r["symbol"], r["interval"], d.date()) for r in rows if (d := _parse_db_dt(r["datetime"]))}
+    drop = {id(b) for b, dt in past if (b["symbol"], b["interval"], dt.date()) in stored}
+    return [b for b in bars if id(b) not in drop]
 
 
 def _upsert_bars(bars):
-    """One symbol's bars in one transaction and one round trip (plain executemany is one per row)."""
+    """One symbol's bars in one transaction and one round trip (plain executemany is one per row).
+    Returns the number of bars sent after the stored-session filter."""
+    bars = _without_new_bars_on_stored_past_sessions(bars)
+    if not bars:
+        return 0
     with get_engine().begin() as conn:
         executemany_batched(conn, _UPSERT, [
             (b["symbol"], b["datetime"], b["open"], b["high"], b["low"],
              b["close"], b["volume"], b["vwap"], b["interval"]) for b in bars])
+    return len(bars)
 
 # Minutes per bar, keyed by the `interval` label written to intraday_ohlcv. Used to reject
 # off-grid bars (see _is_on_grid).
@@ -419,8 +450,7 @@ def run(
         nonlocal total, failed
         bars = parse_bars(data, symbol, known_open_days=known_open.get(symbol))
         if bars:
-            _upsert_bars(bars)
-            total += len(bars)
+            total += _upsert_bars(bars)
             if source:
                 from_source[source] += 1
         else:
@@ -499,8 +529,7 @@ def run(
                 data = None
             bars = parse_bars(data, internal, known_open_days=known_open.get(internal))
             if bars:
-                _upsert_bars(bars)
-                total += len(bars)
+                total += _upsert_bars(bars)
                 idx_ok += 1
 
     # Surface partial failure explicitly -- an aggregate "N bars upserted for M symbols"

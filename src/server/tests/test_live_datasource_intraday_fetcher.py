@@ -10,6 +10,7 @@ pattern already established for the nt_* NiftyTrader fetchers.
 """
 import os
 import sys
+import contextlib
 import time
 
 import pytest
@@ -43,8 +44,14 @@ class _CaptureDB:
             return []          # no prior bars: parse_bars then applies no known-open-day skip
         return self.symbol_rows
 
-    def executemany(self, sql, rows):
+    def executemany_batched(self, conn, sql, rows, page_size=1000):
         self.upserts.extend((sql, row) for row in rows)
+
+    def get_engine(self):
+        return self
+
+    def begin(self):
+        return contextlib.nullcontext()
 
 
 @pytest.mark.live_datasource
@@ -80,20 +87,19 @@ class TestIntradayFetcherLiveDataSource:
         for b in bars[:5]:
             assert_numeric_and_finite(b["close"], context="yahoo.close")
 
-    def test_run_writes_ml_usable_rows_via_own_upsert(self):
-        """Runs the fetcher's real run() end-to-end (real fetch, real parse) with query_all/
-        executemany monkeypatched to a capture object standing in for the DB -- exercises the
-        fetcher's own write path, not a hand-rolled reimplementation."""
+    def test_run_writes_ml_usable_rows_via_own_upsert(self, monkeypatch):
+        """Runs the fetcher's real run() end-to-end (real fetch, real parse) with query_all,
+        get_engine and executemany_batched patched to a capture object standing in for the DB --
+        exercises the fetcher's own write path, not a hand-rolled reimplementation. It patched
+        the per-row executemany the batched writer replaced (2026-10-28) and errored, unseen
+        behind the live gate, until 2026-12-11."""
         cap = _CaptureDB(symbol_rows=[{"symbol": REAL_SYMBOL}])
-        orig_query_all, orig_executemany = itf.query_all, itf.executemany
-        itf.query_all, itf.executemany = cap.query_all, cap.executemany
-        try:
-            total = itf.run(lookback_days=3, symbols=[REAL_SYMBOL])
-        finally:
-            itf.query_all, itf.executemany = orig_query_all, orig_executemany
+        for name in ("query_all", "get_engine", "executemany_batched"):
+            monkeypatch.setattr(itf, name, getattr(cap, name))
+        total = itf.run(lookback_days=3, symbols=[REAL_SYMBOL])
 
         assert total > 0, "run() reported 0 bars written for a real, liquid, well-known symbol"
-        assert cap.upserts, "run() never called executemany() against intraday_ohlcv"
+        assert cap.upserts, "run() never called executemany_batched() against intraday_ohlcv"
         # _UPSERT param order: (symbol, datetime, open, high, low, close, volume, vwap, interval)
         for sql, row in cap.upserts[:5]:
             symbol, dt, o, h, l, c, v, vwap, interval = row

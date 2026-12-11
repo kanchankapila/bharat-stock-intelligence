@@ -413,6 +413,66 @@ class TestKnownOpenDaysEndToEnd:
         assert rows and all(r[0] is None for r in rows)
 
 
+class TestStoredBarsKeepTheirBasis:
+    """MoneyControl back-adjusts its 15m history after a split or bonus, and countback returns
+    weeks of bars per call, so a refetch after an ex-date rewrote already-stored sessions on the
+    new basis while older ones kept the old: SPAL 2026-12-07 held bars at 995 and 196 on one day
+    (AF-20261211-01). intraday_ohlcv is the raw series the graders rely on (AF-20261118-07)."""
+
+    def _scaled(self, base_ts, k):
+        return lambda *_a: {
+            "t": [base_ts, base_ts + 900, base_ts + 1800],
+            "o": [100.0 * k] * 3, "h": [105.0 * k] * 3, "l": [98.0 * k] * 3, "c": [103.0 * k] * 3,
+            "v": [10000, 11000, 12000],
+        }
+
+    def _closes(self, con):
+        return [r[0] for r in con.execute(
+            "SELECT close FROM intraday_ohlcv WHERE symbol='INFY' ORDER BY datetime").fetchall()]
+
+    def test_past_session_is_not_rewritten_by_a_rebased_refetch(self):
+        con = _make_db([("INFY", "IT")])
+        itf.run(fetch_fn=self._scaled(SESSION_OPEN_TS, 1.0))
+        itf.run(fetch_fn=self._scaled(SESSION_OPEN_TS, 0.2))
+        assert self._closes(con) == pytest.approx([103.0] * 3)
+
+    def test_a_missing_slot_on_a_stored_past_session_is_not_filled_on_the_new_basis(self):
+        # Live 2026-12-11: KAPSTON 2026-12-03 gained a 120.51 bar beside 25 bars at ~600.
+        con = _make_db([("INFY", "IT")])
+        itf.run(fetch_fn=self._scaled(SESSION_OPEN_TS, 1.0))
+        wider = self._scaled(SESSION_OPEN_TS, 0.2)()
+        for k in ("t", "o", "h", "l", "c", "v"):
+            wider[k] = wider[k] + [wider[k][-1] + (900 if k == "t" else 0)]
+        itf.run(fetch_fn=lambda *_a: wider)
+        assert self._closes(con) == pytest.approx([103.0] * 3)
+
+    def test_current_session_bars_still_update(self):
+        con = _make_db([("INFY", "IT")])
+        today = TestKnownOpenDaysEndToEnd()._today_session_open()
+        itf.run(fetch_fn=self._scaled(today, 1.0), lookback_days=1)
+        itf.run(fetch_fn=self._scaled(today, 1.1), lookback_days=1)
+        assert self._closes(con) == pytest.approx([103.0 * 1.1] * 3)
+
+    def test_a_null_vwap_does_not_erase_a_stored_one(self):
+        con = _make_db([("INFY", "IT")])
+        today = TestKnownOpenDaysEndToEnd()._today_session_open()
+        itf.run(fetch_fn=self._scaled(today, 1.0), lookback_days=1)
+        bars = itf.parse_bars(self._scaled(today, 1.0)(), "INFY")
+        assert all(b["vwap"] is not None for b in bars)
+        itf._upsert_bars([{**b, "vwap": None} for b in bars])
+        vwaps = [r[0] for r in con.execute("SELECT vwap FROM intraday_ohlcv WHERE symbol='INFY'").fetchall()]
+        assert len(vwaps) == 3 and all(v is not None for v in vwaps)
+
+
+def test_every_intraday_ohlcv_writer_uses_the_shared_upsert():
+    """moneycontrol_fetcher wrote its own copy of the upsert (vwap NULL on every crawled bar)."""
+    import glob
+    writers = sorted(
+        os.path.basename(p) for p in glob.glob(os.path.join(SERVER_DIR, "*.py"))
+        if "INSERT INTO intraday_ohlcv" in open(p, encoding="utf-8", errors="ignore").read())
+    assert writers == ["intraday_fetcher.py"]
+
+
 # ── Dual-source (MC + Yahoo) dispatch ───────────────────────────────────────────
 
 class TestDualSourceFetch:

@@ -483,20 +483,10 @@ class MoneyControlFetcher:
                 })
 
             if rows:
-                with self.engine.begin() as conn:
-                    # Write to database
-                    for r in rows:
-                        conn.execute(text("""
-                            INSERT INTO intraday_ohlcv (symbol, datetime, open, high, low, close, volume, vwap, interval)
-                            VALUES (:symbol, :datetime, :open, :high, :low, :close, :volume, :vwap, :interval)
-                            ON CONFLICT(symbol, datetime, interval) DO UPDATE SET
-                                open   = excluded.open,
-                                high   = excluded.high,
-                                low    = excluded.low,
-                                close  = excluded.close,
-                                volume = excluded.volume,
-                                vwap   = excluded.vwap
-                        """), r)
+                # The shared upsert keeps past sessions on their stored basis and never replaces
+                # a computed VWAP with this path's NULL (AF-20261211-01).
+                from intraday_fetcher import _upsert_bars
+                _upsert_bars(rows)
                 print(f"[MC Fetcher] Ingested {len(rows)} intraday 15m bars for {symbol}")
         except Exception as e:
             print(f"[MC Fetcher] Intraday parse error for {symbol}: {e}", file=sys.stderr)
