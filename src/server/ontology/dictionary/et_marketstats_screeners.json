@@ -1,0 +1,110 @@
+{
+ "table": "et_marketstats_screeners",
+ "purpose": "Catalog of Economic Times marketstats technical screeners (label, endpoint, operand/operation rule).",
+ "grain": "(screener_key): one row per screener",
+ "category": "screener",
+ "status": "live",
+ "producers": [
+  "src/server/etMarketstats.ts"
+ ],
+ "source": "ET marketstats, registered by etMarketstats.ts.",
+ "training_use": "context",
+ "scoring": {
+  "verdict": "context_only",
+  "reason": "Catalog/definitions."
+ },
+ "caveats": [],
+ "columns": {
+  "id": {
+   "meaning": "Surrogate row id assigned by the database.",
+   "unit": "integer",
+   "terminology": "surrogate key",
+   "reference": null,
+   "caveat": null
+  },
+  "screener_key": {
+   "meaning": "Screener key.",
+   "unit": "text",
+   "terminology": "screener id",
+   "reference": null,
+   "caveat": null
+  },
+  "label": {
+   "meaning": "Display label.",
+   "unit": "text",
+   "terminology": "screener name",
+   "reference": null,
+   "caveat": null
+  },
+  "endpoint": {
+   "meaning": "ET endpoint family (technical-data, intraday-stats).",
+   "unit": "text",
+   "terminology": "endpoint",
+   "reference": null,
+   "caveat": null
+  },
+  "view_id": {
+   "meaning": "ET view id.",
+   "unit": "integer",
+   "terminology": "view id",
+   "reference": null,
+   "caveat": null
+  },
+  "first_operand": {
+   "meaning": "Left operand of the screener rule (e.g. currentRsi).",
+   "unit": "text",
+   "terminology": "rule operand",
+   "reference": null,
+   "caveat": null
+  },
+  "operation_type": {
+   "meaning": "Comparison (Above, Below, CrossedAbove, CrossedBelow).",
+   "unit": "text",
+   "terminology": "rule operator",
+   "reference": null,
+   "caveat": null
+  },
+  "second_operand": {
+   "meaning": "Right operand (value or field).",
+   "unit": "text",
+   "terminology": "rule operand",
+   "reference": null,
+   "caveat": null
+  },
+  "api_type": {
+   "meaning": "ET API type (mostly empty).",
+   "unit": "text",
+   "terminology": "API type",
+   "reference": null,
+   "caveat": null
+  },
+  "duration": {
+   "meaning": "Rule duration (1D).",
+   "unit": "text",
+   "terminology": "duration",
+   "reference": null,
+   "caveat": null
+  },
+  "timespan": {
+   "meaning": "Rule timespan (mostly empty).",
+   "unit": "text",
+   "terminology": "timespan",
+   "reference": null,
+   "caveat": null
+  },
+  "screener_page_url": {
+   "meaning": "ET page URL.",
+   "unit": "text",
+   "terminology": "URL",
+   "reference": null,
+   "caveat": null
+  },
+  "last_updated": {
+   "meaning": "Last catalog refresh.",
+   "unit": "timestamp",
+   "terminology": "refresh time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

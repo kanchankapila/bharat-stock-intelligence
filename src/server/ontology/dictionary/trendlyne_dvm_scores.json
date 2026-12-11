@@ -1,0 +1,85 @@
+{
+ "table": "trendlyne_dvm_scores",
+ "purpose": "Trendlyne Durability, Valuation and Momentum scores (0-100) with colour bands per stock per day.",
+ "grain": "(symbol, date)",
+ "category": "vendor_score",
+ "status": "live",
+ "producers": [
+  "src/server/syncProprietaryScores.ts",
+  "src/server/trendlyne_fundamentals_fetcher.py"
+ ],
+ "source": "trendlyne_fundamentals_fetcher.py; syncProprietaryScores.ts.",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "already_used",
+  "reason": "Feeds dvm_* features; Trendlyne m_score has a known historical-backfill issue (memory historical_doc_backfill)."
+ },
+ "caveats": [
+  "Latest 2026-12-04; Trendlyne account deactivated 2026-11-18."
+ ],
+ "columns": {
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "date": {
+   "meaning": "Trading session the row describes (IST calendar date).",
+   "unit": "date",
+   "terminology": "session date",
+   "reference": null,
+   "caveat": null
+  },
+  "d_score": {
+   "meaning": "Durability score.",
+   "unit": "0-100",
+   "terminology": "durability",
+   "reference": null,
+   "caveat": null
+  },
+  "v_score": {
+   "meaning": "Valuation score.",
+   "unit": "0-100",
+   "terminology": "valuation score",
+   "reference": null,
+   "caveat": null
+  },
+  "m_score": {
+   "meaning": "Momentum score.",
+   "unit": "0-100",
+   "terminology": "momentum score",
+   "reference": null,
+   "caveat": null
+  },
+  "d_color": {
+   "meaning": "positive, neutral, negative or invalid.",
+   "unit": "text",
+   "terminology": "band",
+   "reference": null,
+   "caveat": null
+  },
+  "v_color": {
+   "meaning": "Valuation band.",
+   "unit": "text",
+   "terminology": "band",
+   "reference": null,
+   "caveat": null
+  },
+  "m_color": {
+   "meaning": "Momentum band.",
+   "unit": "text",
+   "terminology": "band",
+   "reference": null,
+   "caveat": null
+  },
+  "fetched_at": {
+   "meaning": "Fetch time (text).",
+   "unit": "timestamp text",
+   "terminology": "fetch time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

@@ -1,0 +1,131 @@
+{
+ "table": "market_sentiment_snapshots",
+ "purpose": "Intraday snapshots of aggregate news sentiment (score, label, bullish/bearish counts), NIFTY bias with support/resistance, and global cues.",
+ "grain": "(id/snapshot_at): one row per snapshot",
+ "category": "news_events",
+ "status": "live",
+ "producers": [
+  "src/server/newsSentimentService.ts"
+ ],
+ "source": "newsSentimentService.ts.",
+ "training_use": "context",
+ "scoring": {
+  "verdict": "context_only",
+  "reason": "Market-wide mood widget; news sentiment has no next-day edge."
+ },
+ "caveats": [],
+ "columns": {
+  "id": {
+   "meaning": "Surrogate row id assigned by the database.",
+   "unit": "integer",
+   "terminology": "surrogate key",
+   "reference": null,
+   "caveat": null
+  },
+  "snapshot_at": {
+   "meaning": "Snapshot time.",
+   "unit": "timestamp",
+   "terminology": "snapshot time",
+   "reference": null,
+   "caveat": null
+  },
+  "overall_score": {
+   "meaning": "Aggregate sentiment score.",
+   "unit": "score",
+   "terminology": "sentiment score",
+   "reference": null,
+   "caveat": null
+  },
+  "overall_label": {
+   "meaning": "Fear/Neutral/Greed label.",
+   "unit": "text",
+   "terminology": "sentiment label",
+   "reference": null,
+   "caveat": null
+  },
+  "bullish_count": {
+   "meaning": "Bullish items.",
+   "unit": "count",
+   "terminology": "bullish",
+   "reference": null,
+   "caveat": null
+  },
+  "bearish_count": {
+   "meaning": "Bearish items.",
+   "unit": "count",
+   "terminology": "bearish",
+   "reference": null,
+   "caveat": null
+  },
+  "neutral_count": {
+   "meaning": "Neutral items.",
+   "unit": "count",
+   "terminology": "neutral",
+   "reference": null,
+   "caveat": null
+  },
+  "high_impact_count": {
+   "meaning": "High-impact items.",
+   "unit": "count",
+   "terminology": "high impact",
+   "reference": null,
+   "caveat": null
+  },
+  "nifty_bias": {
+   "meaning": "Bullish/Bearish/Neutral NIFTY bias.",
+   "unit": "text",
+   "terminology": "index bias",
+   "reference": null,
+   "caveat": null
+  },
+  "nifty_support": {
+   "meaning": "Computed NIFTY support level.",
+   "unit": "index points",
+   "terminology": "support",
+   "reference": null,
+   "caveat": null
+  },
+  "nifty_resistance": {
+   "meaning": "Computed resistance level.",
+   "unit": "index points",
+   "terminology": "resistance",
+   "reference": null,
+   "caveat": null
+  },
+  "nifty_last_close": {
+   "meaning": "Latest NIFTY close.",
+   "unit": "index points",
+   "terminology": "close",
+   "reference": null,
+   "caveat": null
+  },
+  "global_cue": {
+   "meaning": "Positive/Mixed/Negative global markets.",
+   "unit": "text",
+   "terminology": "global cue",
+   "reference": null,
+   "caveat": null
+  },
+  "global_score": {
+   "meaning": "Global markets score.",
+   "unit": "score",
+   "terminology": "global score",
+   "reference": null,
+   "caveat": null
+  },
+  "key_themes_json": {
+   "meaning": "Dominant news themes (JSON).",
+   "unit": "json",
+   "terminology": "themes",
+   "reference": null,
+   "caveat": null
+  },
+  "source_count": {
+   "meaning": "Items read.",
+   "unit": "count",
+   "terminology": "sources",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

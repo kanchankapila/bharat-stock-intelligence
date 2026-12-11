@@ -1,0 +1,56 @@
+{
+ "table": "marketsmojo_shareholding_history",
+ "purpose": "Quarterly shareholding pattern per stock from MarketsMojo (promoter, FII, DII, MF, NII... percentages), long format.",
+ "grain": "(symbol, category, period_date): one value per holder category per quarter",
+ "category": "ownership_flows",
+ "status": "live",
+ "producers": [
+  "src/server/marketsmojo_shareholding_fetcher.py"
+ ],
+ "source": "MarketsMojo.",
+ "training_use": "allowed",
+ "scoring": {
+  "verdict": "candidate",
+  "reason": "Institutional holding change is a classic factor; Trendlyne institutional holding read IC +0.054 (p_cal 0.028, not Holm-significant, 2026-12-03)."
+ },
+ "caveats": [
+  "period_date is the quarter end; filings arrive up to ~3 weeks later."
+ ],
+ "columns": {
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "category": {
+   "meaning": "Holder category (promoter_holdings_pct, fii_holdings_pct...).",
+   "unit": "text",
+   "terminology": "holder category",
+   "reference": null,
+   "caveat": null
+  },
+  "period_date": {
+   "meaning": "Quarter end.",
+   "unit": "date",
+   "terminology": "quarter end",
+   "reference": null,
+   "caveat": null
+  },
+  "value": {
+   "meaning": "Holding percentage.",
+   "unit": "percent",
+   "terminology": "holding",
+   "reference": null,
+   "caveat": null
+  },
+  "fetched_at": {
+   "meaning": "Fetch date (text).",
+   "unit": "date text",
+   "terminology": "fetch date",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

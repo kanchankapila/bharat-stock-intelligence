@@ -1,0 +1,91 @@
+{
+ "table": "sector_rrg_history",
+ "purpose": "Relative Rotation Graph per sector (RS-ratio, RS-momentum, quadrant Leading/Weakening/Lagging/Improving) from InvestSights.",
+ "grain": "(sector, week_date): one row per sector per reading",
+ "category": "macro_market",
+ "status": "live",
+ "producers": [
+  "src/server/investsights_sector_intel_fetcher.py"
+ ],
+ "source": "InvestSights sector intelligence.",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "candidate",
+  "reason": "Sector rotation quadrant is a common tilt; untested here as a stock-level conditioner."
+ },
+ "caveats": [
+  "week_date is actually daily since June 2026 despite the name."
+ ],
+ "columns": {
+  "sector": {
+   "meaning": "Sector label from the source's own taxonomy (not harmonised across vendors).",
+   "unit": "text",
+   "terminology": "sector",
+   "reference": null,
+   "caveat": null
+  },
+  "week_date": {
+   "meaning": "Reading date.",
+   "unit": "date",
+   "terminology": "as-of date",
+   "reference": null,
+   "caveat": null
+  },
+  "rs_ratio": {
+   "meaning": "JdK RS-ratio (100 = in line with benchmark).",
+   "unit": "index",
+   "terminology": "RS-ratio",
+   "reference": null,
+   "caveat": null
+  },
+  "rs_momentum": {
+   "meaning": "JdK RS-momentum.",
+   "unit": "index",
+   "terminology": "RS-momentum",
+   "reference": null,
+   "caveat": null
+  },
+  "sector_return": {
+   "meaning": "Sector return over the window.",
+   "unit": "percent",
+   "terminology": "sector return",
+   "reference": null,
+   "caveat": null
+  },
+  "stocks_count": {
+   "meaning": "Stocks in the sector basket.",
+   "unit": "count",
+   "terminology": "sample size",
+   "reference": null,
+   "caveat": null
+  },
+  "quadrant": {
+   "meaning": "Leading, Weakening, Lagging or Improving.",
+   "unit": "text",
+   "terminology": "RRG quadrant",
+   "reference": null,
+   "caveat": null
+  },
+  "weeks_window": {
+   "meaning": "Window.",
+   "unit": "weeks",
+   "terminology": "window",
+   "reference": null,
+   "caveat": null
+  },
+  "source": {
+   "meaning": "Which provider or code path wrote the row.",
+   "unit": "text",
+   "terminology": "provenance",
+   "reference": null,
+   "caveat": null
+  },
+  "fetched_at": {
+   "meaning": "Fetch time (text).",
+   "unit": "timestamp text",
+   "terminology": "fetch time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

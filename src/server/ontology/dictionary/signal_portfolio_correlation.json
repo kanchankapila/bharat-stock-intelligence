@@ -1,0 +1,89 @@
+{
+ "table": "signal_portfolio_correlation",
+ "purpose": "Correlation of a signal's stock with a user's portfolio holdings (hedge potential, momentum alignment).",
+ "grain": "(id): one row per (signal, holding)",
+ "category": "operations",
+ "status": "dormant",
+ "producers": [
+  "src/server/correlationService.ts"
+ ],
+ "source": "correlationService.ts.",
+ "training_use": "forbidden",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "Empty UI helper."
+ },
+ "caveats": [],
+ "columns": {
+  "id": {
+   "meaning": "Surrogate row id assigned by the database.",
+   "unit": "integer",
+   "terminology": "surrogate key",
+   "reference": null,
+   "caveat": null
+  },
+  "signal_id": {
+   "meaning": "Signal.",
+   "unit": "id",
+   "terminology": "signal id",
+   "reference": null,
+   "caveat": null
+  },
+  "portfolio_symbol": {
+   "meaning": "Holding.",
+   "unit": "text",
+   "terminology": "holding",
+   "reference": null,
+   "caveat": null
+  },
+  "signal_symbol": {
+   "meaning": "Signal stock.",
+   "unit": "text",
+   "terminology": "signal stock",
+   "reference": null,
+   "caveat": null
+  },
+  "weight": {
+   "meaning": "Holding weight.",
+   "unit": "0-1",
+   "terminology": "weight",
+   "reference": null,
+   "caveat": null
+  },
+  "correlation_score": {
+   "meaning": "Return correlation.",
+   "unit": "-1..1",
+   "terminology": "correlation",
+   "reference": null,
+   "caveat": null
+  },
+  "co_movement_pct": {
+   "meaning": "Share of days moving together.",
+   "unit": "percent",
+   "terminology": "co-movement",
+   "reference": null,
+   "caveat": null
+  },
+  "hedge_potential": {
+   "meaning": "1 if it hedges.",
+   "unit": "flag",
+   "terminology": "hedge flag",
+   "reference": null,
+   "caveat": null
+  },
+  "momentum_alignment": {
+   "meaning": "1 if momentum agrees.",
+   "unit": "flag",
+   "terminology": "alignment flag",
+   "reference": null,
+   "caveat": null
+  },
+  "computed_at": {
+   "meaning": "Computation time.",
+   "unit": "timestamp",
+   "terminology": "computation time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

@@ -1,0 +1,111 @@
+{
+ "table": "market_graph_node",
+ "purpose": "Nodes of the market identity graph: issuers, instruments and listings, with canonical NSE symbol where one exists.",
+ "grain": "(node_id): one row per entity",
+ "category": "reference_master",
+ "status": "live",
+ "producers": [
+  "src/server/semantic_evidence.py",
+  "src/server/semantic_identity.py"
+ ],
+ "source": "Semantic identity layer (bitemporal), built from nse_stocks by semantic_identity.py.",
+ "training_use": "context",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "Identity metadata."
+ },
+ "caveats": [],
+ "columns": {
+  "node_id": {
+   "meaning": "Node id.",
+   "unit": "integer",
+   "terminology": "surrogate key",
+   "reference": null,
+   "caveat": null
+  },
+  "node_key": {
+   "meaning": "Stable node key.",
+   "unit": "text",
+   "terminology": "node key",
+   "reference": null,
+   "caveat": null
+  },
+  "node_type": {
+   "meaning": "issuer, instrument or listing.",
+   "unit": "text",
+   "terminology": "node type",
+   "reference": null,
+   "caveat": null
+  },
+  "label": {
+   "meaning": "Display name.",
+   "unit": "text",
+   "terminology": "label",
+   "reference": null,
+   "caveat": null
+  },
+  "canonical_symbol": {
+   "meaning": "NSE symbol where the node maps to one.",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "attributes": {
+   "meaning": "Extra attributes such as sector/industry (JSON).",
+   "unit": "jsonb",
+   "terminology": "attributes",
+   "reference": null,
+   "caveat": null
+  },
+  "valid_from": {
+   "meaning": "Start of validity of the fact (unset on most rows).",
+   "unit": "timestamp",
+   "terminology": "valid from",
+   "reference": null,
+   "caveat": null
+  },
+  "valid_to": {
+   "meaning": "End of validity; NULL while current.",
+   "unit": "timestamp",
+   "terminology": "valid to",
+   "reference": null,
+   "caveat": null
+  },
+  "available_at": {
+   "meaning": "When the fact became knowable.",
+   "unit": "timestamp",
+   "terminology": "availability time",
+   "reference": null,
+   "caveat": null
+  },
+  "recorded_at": {
+   "meaning": "When the fact was recorded.",
+   "unit": "timestamp",
+   "terminology": "record time",
+   "reference": null,
+   "caveat": null
+  },
+  "source": {
+   "meaning": "Which provider or code path wrote the row.",
+   "unit": "text",
+   "terminology": "provenance",
+   "reference": null,
+   "caveat": null
+  },
+  "source_ref": {
+   "meaning": "Source row reference (table:key).",
+   "unit": "text",
+   "terminology": "source ref",
+   "reference": null,
+   "caveat": null
+  },
+  "revision": {
+   "meaning": "Revision tag (unused).",
+   "unit": "text",
+   "terminology": "revision",
+   "reference": null,
+   "caveat": "100% NULL"
+  }
+ }
+}

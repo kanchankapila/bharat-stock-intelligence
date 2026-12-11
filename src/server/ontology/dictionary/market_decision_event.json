@@ -1,0 +1,159 @@
+{
+ "table": "market_decision_event",
+ "purpose": "Semantic layer: one immutable decision record per published recommendation, with knowledge cutoff, model/feature versions, score, classification, vetoes and guardrails, for point-in-time audit and grading.",
+ "grain": "(decision_key): one row per stock per ranker batch",
+ "category": "model_output",
+ "status": "live",
+ "producers": [
+  "src/server/semantic_evidence.py"
+ ],
+ "source": "semantic_evidence.py from unified_recommendations.",
+ "training_use": "forbidden",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "Audit record of the ranker's output; graded via market_decision_outcome."
+ },
+ "caveats": [],
+ "columns": {
+  "decision_key": {
+   "meaning": "Stable decision id.",
+   "unit": "text",
+   "terminology": "decision key",
+   "reference": null,
+   "caveat": null
+  },
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "computed_at": {
+   "meaning": "Session the decision is for (text date).",
+   "unit": "date text",
+   "terminology": "decision session",
+   "reference": null,
+   "caveat": null
+  },
+  "generated_at": {
+   "meaning": "When the producer generated this row.",
+   "unit": "timestamp",
+   "terminology": "generation time",
+   "reference": null,
+   "caveat": null
+  },
+  "knowledge_cutoff": {
+   "meaning": "Latest time any input could have been known.",
+   "unit": "timestamp",
+   "terminology": "knowledge cutoff",
+   "reference": null,
+   "caveat": null
+  },
+  "knowledge_cutoff_kind": {
+   "meaning": "How the cutoff was derived.",
+   "unit": "text",
+   "terminology": "cutoff kind",
+   "reference": null,
+   "caveat": null
+  },
+  "source_table": {
+   "meaning": "Table the decision came from.",
+   "unit": "text",
+   "terminology": "source table",
+   "reference": null,
+   "caveat": null
+  },
+  "source_key": {
+   "meaning": "Row key in that table.",
+   "unit": "text",
+   "terminology": "source key",
+   "reference": null,
+   "caveat": null
+  },
+  "ranker_policy_version": {
+   "meaning": "Ranker policy version.",
+   "unit": "text",
+   "terminology": "policy version",
+   "reference": null,
+   "caveat": null
+  },
+  "feature_set_version": {
+   "meaning": "Feature set version.",
+   "unit": "text",
+   "terminology": "feature version",
+   "reference": null,
+   "caveat": null
+  },
+  "model_versions": {
+   "meaning": "Models in force (JSON, with their CV AUC).",
+   "unit": "jsonb",
+   "terminology": "model versions",
+   "reference": null,
+   "caveat": null
+  },
+  "score": {
+   "meaning": "unified_score (not a probability).",
+   "unit": "score 0-100",
+   "terminology": "unified score",
+   "reference": null,
+   "caveat": null
+  },
+  "classification": {
+   "meaning": "Strong Buy / Buy / Hold / Sell / Strong Sell.",
+   "unit": "text",
+   "terminology": "classification",
+   "reference": null,
+   "caveat": null
+  },
+  "timeframe": {
+   "meaning": "Timeframe label (mostly empty).",
+   "unit": "text",
+   "terminology": "timeframe",
+   "reference": null,
+   "caveat": null
+  },
+  "decision_status": {
+   "meaning": "advisory.",
+   "unit": "text",
+   "terminology": "decision status",
+   "reference": null,
+   "caveat": null
+  },
+  "quality_snapshot": {
+   "meaning": "Data quality at decision time (JSON).",
+   "unit": "jsonb",
+   "terminology": "quality snapshot",
+   "reference": null,
+   "caveat": null
+  },
+  "data_watermarks": {
+   "meaning": "Input watermarks (JSON).",
+   "unit": "jsonb",
+   "terminology": "watermarks",
+   "reference": null,
+   "caveat": null
+  },
+  "veto_reasons": {
+   "meaning": "Vetoes applied (JSON list).",
+   "unit": "jsonb",
+   "terminology": "vetoes",
+   "reference": null,
+   "caveat": null
+  },
+  "guardrails": {
+   "meaning": "Interpretation guardrails (JSON list).",
+   "unit": "jsonb",
+   "terminology": "guardrails",
+   "reference": null,
+   "caveat": null
+  },
+  "created_at": {
+   "meaning": "When the row was first inserted.",
+   "unit": "timestamp",
+   "terminology": "row creation time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

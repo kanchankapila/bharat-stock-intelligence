@@ -1,0 +1,98 @@
+{
+ "table": "preopen_stock_snapshot",
+ "purpose": "Per-stock NSE pre-open (09:00-09:08) snapshot at ~09:10: indicative equilibrium price, gap vs previous close, buy/sell quantity and imbalance.",
+ "grain": "(symbol, snapshot_date): one row per stock per morning",
+ "category": "intraday",
+ "status": "live",
+ "producers": [
+  "src/server/preopen_fetcher.py"
+ ],
+ "source": "NSE pre-open API via preopen_fetcher.py.",
+ "training_use": "allowed",
+ "scoring": {
+  "verdict": "already_used",
+  "reason": "Feeds early-hours predictor and the gap-up delay shadow arm; gap effects revert and do not pay after cost."
+ },
+ "caveats": [
+  "A few snapshots carry 03:40 UTC-like times from early runs."
+ ],
+ "columns": {
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "snapshot_date": {
+   "meaning": "Session.",
+   "unit": "date",
+   "terminology": "session date",
+   "reference": null,
+   "caveat": null
+  },
+  "iep": {
+   "meaning": "Indicative equilibrium price.",
+   "unit": "INR",
+   "terminology": "IEP",
+   "reference": null,
+   "caveat": null
+  },
+  "prev_close": {
+   "meaning": "Previous close.",
+   "unit": "INR",
+   "terminology": "previous close",
+   "reference": null,
+   "caveat": null
+  },
+  "iep_gap_pct": {
+   "meaning": "IEP vs previous close.",
+   "unit": "percent",
+   "terminology": "pre-open gap",
+   "reference": null,
+   "caveat": null
+  },
+  "total_buy_qty": {
+   "meaning": "Pre-open buy quantity.",
+   "unit": "shares",
+   "terminology": "buy quantity",
+   "reference": null,
+   "caveat": null
+  },
+  "total_sell_qty": {
+   "meaning": "Pre-open sell quantity.",
+   "unit": "shares",
+   "terminology": "sell quantity",
+   "reference": null,
+   "caveat": null
+  },
+  "preopen_imbalance": {
+   "meaning": "(buy-sell)/(buy+sell).",
+   "unit": "-1..1",
+   "terminology": "order imbalance",
+   "reference": null,
+   "caveat": null
+  },
+  "last_price": {
+   "meaning": "Last price at capture.",
+   "unit": "INR",
+   "terminology": "LTP",
+   "reference": null,
+   "caveat": null
+  },
+  "fetched_at": {
+   "meaning": "Fetch time (text ISO, IST).",
+   "unit": "timestamp text",
+   "terminology": "fetch time",
+   "reference": null,
+   "caveat": null
+  },
+  "total_traded_volume": {
+   "meaning": "Pre-open matched volume.",
+   "unit": "shares",
+   "terminology": "volume",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

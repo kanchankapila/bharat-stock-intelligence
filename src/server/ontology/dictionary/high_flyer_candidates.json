@@ -1,0 +1,61 @@
+{
+ "table": "high_flyer_candidates",
+ "purpose": "Daily list of stocks whose precursor pattern resembles past high flyers (big up-days), with the matched precursors and a score.",
+ "grain": "(date, symbol, method_version): one row per candidate per day",
+ "category": "model_output",
+ "status": "live",
+ "producers": [
+  "src/server/high_flyer_retrospective.py"
+ ],
+ "source": "high_flyer_retrospective.py.",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "The high-flyer gate graded -0.61%/day net, t -3.88 (2026-11-25): no edge."
+ },
+ "caveats": [],
+ "columns": {
+  "date": {
+   "meaning": "Trading session the row describes (IST calendar date).",
+   "unit": "date",
+   "terminology": "session date",
+   "reference": null,
+   "caveat": null
+  },
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "score": {
+   "meaning": "Precursor-match score.",
+   "unit": "score",
+   "terminology": "candidate score",
+   "reference": null,
+   "caveat": null
+  },
+  "precursors": {
+   "meaning": "Comma-separated precursor flags that fired.",
+   "unit": "text",
+   "terminology": "precursors",
+   "reference": null,
+   "caveat": null
+  },
+  "computed_at": {
+   "meaning": "When computed (text).",
+   "unit": "timestamp text",
+   "terminology": "compute time",
+   "reference": null,
+   "caveat": null
+  },
+  "method_version": {
+   "meaning": "legacy or two_tail_date_cluster_v1.",
+   "unit": "text",
+   "terminology": "method version",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

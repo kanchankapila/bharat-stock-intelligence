@@ -1,0 +1,144 @@
+{
+ "table": "fii_dii_flow",
+ "purpose": "Daily FII/FPI and DII buy, sell and net in Indian cash equities, plus FPI by segment and MF flows; market-wide flow input to features and the money-flow pages.",
+ "grain": "(date): one row per trading session, market-wide",
+ "category": "ownership_flows",
+ "status": "live",
+ "producers": [
+  "src/server/fii_dii_backfill.py",
+  "src/server/fii_dii_fetcher.py",
+  "src/server/fii_dii_history_fetcher.py"
+ ],
+ "source": "NSE provisional FII/DII figures, NSDL FPI segments, InvestSights/TradeBrains fallbacks; the owner may paste a missing day (AF-20261205-04).",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "already_used",
+  "reason": "Rolling sums (fii_3d_net, dii_3d_net) are model features; market-wide, so it conditions, it cannot rank within a date."
+ },
+ "caveats": [
+  "Provisional figures are revised by NSDL later.",
+  "fii_net is CASH equity only; fii_net_all_segments is the all-segment figure.",
+  "Buy/sell legs are NULL on ~70% (only net from some sources)."
+ ],
+ "columns": {
+  "date": {
+   "meaning": "Trading session the row describes (IST calendar date).",
+   "unit": "date",
+   "terminology": "session date",
+   "reference": null,
+   "caveat": null
+  },
+  "fii_buy": {
+   "meaning": "FII gross purchases, cash equity.",
+   "unit": "INR crore",
+   "terminology": "FII buy",
+   "reference": null,
+   "caveat": null
+  },
+  "fii_sell": {
+   "meaning": "FII gross sales, cash equity.",
+   "unit": "INR crore",
+   "terminology": "FII sell",
+   "reference": null,
+   "caveat": null
+  },
+  "fii_net": {
+   "meaning": "FII/FPI net purchase in cash equity.",
+   "unit": "INR crore",
+   "terminology": "FII net",
+   "reference": null,
+   "caveat": null
+  },
+  "dii_buy": {
+   "meaning": "DII gross purchases.",
+   "unit": "INR crore",
+   "terminology": "DII buy",
+   "reference": null,
+   "caveat": null
+  },
+  "dii_sell": {
+   "meaning": "DII gross sales.",
+   "unit": "INR crore",
+   "terminology": "DII sell",
+   "reference": null,
+   "caveat": null
+  },
+  "dii_net": {
+   "meaning": "DII net purchase.",
+   "unit": "INR crore",
+   "terminology": "DII net",
+   "reference": null,
+   "caveat": null
+  },
+  "source": {
+   "meaning": "Which provider or code path wrote the row.",
+   "unit": "text",
+   "terminology": "provenance",
+   "reference": null,
+   "caveat": null
+  },
+  "fetched_at": {
+   "meaning": "When the producer fetched this data from its source.",
+   "unit": "timestamp",
+   "terminology": "fetch time",
+   "reference": null,
+   "caveat": null
+  },
+  "fii_equity": {
+   "meaning": "FPI net investment in equity (NSDL, all routes).",
+   "unit": "INR crore",
+   "terminology": "FPI equity",
+   "reference": null,
+   "caveat": null
+  },
+  "fii_debt": {
+   "meaning": "FPI net investment in debt.",
+   "unit": "INR crore",
+   "terminology": "FPI debt",
+   "reference": null,
+   "caveat": null
+  },
+  "fii_derivatives": {
+   "meaning": "FPI net in derivatives.",
+   "unit": "INR crore",
+   "terminology": "FPI derivatives",
+   "reference": null,
+   "caveat": null
+  },
+  "fii_net_all_segments": {
+   "meaning": "FPI net across all segments.",
+   "unit": "INR crore",
+   "terminology": "FPI total",
+   "reference": null,
+   "caveat": null
+  },
+  "mf_equity": {
+   "meaning": "Mutual-fund net equity investment.",
+   "unit": "INR crore",
+   "terminology": "MF equity",
+   "reference": null,
+   "caveat": null
+  },
+  "mf_debt": {
+   "meaning": "MF net debt investment.",
+   "unit": "INR crore",
+   "terminology": "MF debt",
+   "reference": null,
+   "caveat": null
+  },
+  "mf_derivatives": {
+   "meaning": "MF net derivatives.",
+   "unit": "INR crore",
+   "terminology": "MF derivatives",
+   "reference": null,
+   "caveat": null
+  },
+  "mf_total": {
+   "meaning": "MF net across segments.",
+   "unit": "INR crore",
+   "terminology": "MF total",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

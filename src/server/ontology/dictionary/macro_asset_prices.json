@@ -1,0 +1,74 @@
+{
+ "table": "macro_asset_prices",
+ "purpose": "Daily closes and returns of macro assets (crude, gold, DXY, S&P 500, US 10Y) used for macro features and the market mood pages.",
+ "grain": "(date, symbol): one row per asset per day (hypertable)",
+ "category": "macro_market",
+ "status": "live",
+ "producers": [
+  "src/server/fii_dii_fetcher.py",
+  "src/server/global_macro_fetcher.py",
+  "src/server/india_macro_fetcher.py",
+  "src/server/market_regime_fetcher.py",
+  "src/server/mc_earnings_fetcher.py",
+  "src/server/mc_eco_calendar_fetcher.py",
+  "src/server/mc_global_macro_fetcher.py",
+  "src/server/mf_sector_flow_fetcher.py",
+  "src/server/mmi_fetcher.py",
+  "src/server/nt_vix_fetcher.py",
+  "src/server/pcr_fetcher.py",
+  "src/server/preopen_fetcher.py"
+ ],
+ "source": "global_macro_fetcher.py, india_macro_fetcher.py, market_regime_fetcher.py (Yahoo).",
+ "training_use": "context",
+ "scoring": {
+  "verdict": "already_used",
+  "reason": "5-day returns feed feature_store macro columns; market-wide context only."
+ },
+ "caveats": [
+  "US10Y is a yield level, not a price; its ret columns are yield changes."
+ ],
+ "columns": {
+  "date": {
+   "meaning": "Trading session the row describes (IST calendar date).",
+   "unit": "date",
+   "terminology": "session date",
+   "reference": null,
+   "caveat": null
+  },
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "close": {
+   "meaning": "Close (price, index or yield level).",
+   "unit": "asset units",
+   "terminology": "close",
+   "reference": null,
+   "caveat": null
+  },
+  "ret_1d": {
+   "meaning": "1-day change.",
+   "unit": "percent",
+   "terminology": "1-day return",
+   "reference": null,
+   "caveat": null
+  },
+  "ret_5d": {
+   "meaning": "5-day return.",
+   "unit": "fraction",
+   "terminology": "5-day return",
+   "reference": null,
+   "caveat": null
+  },
+  "fetched_at": {
+   "meaning": "When the producer fetched this data from its source.",
+   "unit": "timestamp",
+   "terminology": "fetch time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

@@ -1,0 +1,112 @@
+{
+ "table": "market_decision_outcome",
+ "purpose": "Realised outcome of each decision at 1/5/15 sessions (next-open entry): return, MFE, MAE, status.",
+ "grain": "(decision_key, label_definition, horizon_days): one row per decision per horizon",
+ "category": "signal_grading",
+ "status": "live",
+ "producers": [
+  "src/server/semantic_evidence.py"
+ ],
+ "source": "semantic_evidence.py / decision_outcome_resolver.py from stock_ohlcv.",
+ "training_use": "labels",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "Outcome labels."
+ },
+ "caveats": [
+  "outcome_status is pending|resolved|invalid (CHECK constraint)."
+ ],
+ "columns": {
+  "decision_key": {
+   "meaning": "market_decision_event key.",
+   "unit": "text",
+   "terminology": "decision key",
+   "reference": null,
+   "caveat": null
+  },
+  "label_definition": {
+   "meaning": "next_open_close: entry at next open, exit at close after horizon.",
+   "unit": "text",
+   "terminology": "label definition",
+   "reference": null,
+   "caveat": null
+  },
+  "horizon_days": {
+   "meaning": "Horizon.",
+   "unit": "sessions",
+   "terminology": "horizon",
+   "reference": null,
+   "caveat": null
+  },
+  "outcome_status": {
+   "meaning": "pending, resolved or invalid.",
+   "unit": "text",
+   "terminology": "status",
+   "reference": null,
+   "caveat": null
+  },
+  "entry_price": {
+   "meaning": "Entry price.",
+   "unit": "INR",
+   "terminology": "entry",
+   "reference": null,
+   "caveat": null
+  },
+  "exit_price": {
+   "meaning": "Exit price.",
+   "unit": "INR",
+   "terminology": "exit",
+   "reference": null,
+   "caveat": null
+  },
+  "return_pct": {
+   "meaning": "Realised return.",
+   "unit": "percent",
+   "terminology": "label",
+   "reference": null,
+   "caveat": "LABEL"
+  },
+  "mfe_pct": {
+   "meaning": "Maximum favourable excursion.",
+   "unit": "percent",
+   "terminology": "MFE",
+   "reference": null,
+   "caveat": "LABEL"
+  },
+  "mae_pct": {
+   "meaning": "Maximum adverse excursion.",
+   "unit": "percent",
+   "terminology": "MAE",
+   "reference": null,
+   "caveat": "LABEL"
+  },
+  "resolved_at": {
+   "meaning": "When resolved.",
+   "unit": "timestamp",
+   "terminology": "resolve time",
+   "reference": null,
+   "caveat": null
+  },
+  "source_table": {
+   "meaning": "Price table used.",
+   "unit": "text",
+   "terminology": "source table",
+   "reference": null,
+   "caveat": null
+  },
+  "source_ref": {
+   "meaning": "Date range of bars used.",
+   "unit": "text",
+   "terminology": "source ref",
+   "reference": null,
+   "caveat": null
+  },
+  "created_at": {
+   "meaning": "When the row was first inserted.",
+   "unit": "timestamp",
+   "terminology": "row creation time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

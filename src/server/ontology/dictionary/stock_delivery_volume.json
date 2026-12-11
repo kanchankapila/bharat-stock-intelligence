@@ -1,0 +1,69 @@
+{
+ "table": "stock_delivery_volume",
+ "purpose": "NSE delivery data per stock per series from the bhavcopy (traded vs deliverable quantity).",
+ "grain": "(symbol, date, series)",
+ "category": "price",
+ "status": "live",
+ "producers": [
+  "src/server/delivery_volume_fetcher.py",
+  "src/server/reconcile_stock_ohlcv_from_bhavcopy.py"
+ ],
+ "source": "delivery_volume_fetcher.py; reconcile_stock_ohlcv_from_bhavcopy.py.",
+ "training_use": "allowed",
+ "scoring": {
+  "verdict": "already_used",
+  "reason": "Delivery trend features."
+ },
+ "caveats": [],
+ "columns": {
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "date": {
+   "meaning": "Trading session the row describes (IST calendar date).",
+   "unit": "date",
+   "terminology": "session date",
+   "reference": null,
+   "caveat": null
+  },
+  "series": {
+   "meaning": "NSE series code (EQ, BE, SM...).",
+   "unit": "text",
+   "terminology": "series",
+   "reference": null,
+   "caveat": null
+  },
+  "qty_traded": {
+   "meaning": "Traded quantity.",
+   "unit": "shares",
+   "terminology": "volume",
+   "reference": null,
+   "caveat": null
+  },
+  "deliverable_qty": {
+   "meaning": "Deliverable quantity.",
+   "unit": "shares",
+   "terminology": "delivery quantity",
+   "reference": null,
+   "caveat": null
+  },
+  "delivery_pct": {
+   "meaning": "Deliverable share.",
+   "unit": "percent",
+   "terminology": "delivery percent",
+   "reference": null,
+   "caveat": null
+  },
+  "fetched_at": {
+   "meaning": "Fetch time (text).",
+   "unit": "timestamp text",
+   "terminology": "fetch time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

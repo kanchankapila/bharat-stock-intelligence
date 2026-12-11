@@ -1,0 +1,49 @@
+{
+ "table": "gdelt_sentiment",
+ "purpose": "Daily average news tone per stock from the GDELT global news index, an ml_ensemble sentiment input.",
+ "grain": "(symbol, date): one row per stock per day",
+ "category": "news_events",
+ "status": "stale",
+ "producers": [
+  "src/server/gdeltService.ts"
+ ],
+ "source": "GDELT DOC API via gdeltService.ts.",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "already_used",
+  "reason": "An ml_ensemble feature; news sentiment has no next-day edge (2026-09-26, 2026-12-02)."
+ },
+ "caveats": [
+  "No rows after 2026-09-13: the producer stopped; the feature is a constant default since then."
+ ],
+ "columns": {
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "date": {
+   "meaning": "Trading session the row describes (IST calendar date).",
+   "unit": "date",
+   "terminology": "session date",
+   "reference": null,
+   "caveat": null
+  },
+  "avg_tone": {
+   "meaning": "GDELT average tone of articles mentioning the company (-100..100, mostly -10..10).",
+   "unit": "tone",
+   "terminology": "GDELT tone",
+   "reference": null,
+   "caveat": null
+  },
+  "computed_at": {
+   "meaning": "When computed (text).",
+   "unit": "timestamp text",
+   "terminology": "compute time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

@@ -1,0 +1,72 @@
+{
+ "table": "live_screener_appearances",
+ "purpose": "Every intraday live-screener hit: which stock matched which filter in which collector run, with price and change at that time.",
+ "grain": "(id): one row per (run, filter, symbol) hit",
+ "category": "screener",
+ "status": "live",
+ "producers": [
+  "src/server/liveScreenerCollector.ts",
+  "src/server/live_capitulation_screener.py",
+  "src/server/live_screener_resolver.py"
+ ],
+ "source": "liveScreenerCollector.ts (MoneyControl/NT intraday filters) and live_capitulation_screener.py.",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "already_used",
+  "reason": "Feeds the intraday ranker and live-screener ML; intraday screeners rank the wrong way (2026-11-26)."
+ },
+ "caveats": [
+  "~26M rows; scan by run_id or symbol, never unbounded."
+ ],
+ "columns": {
+  "id": {
+   "meaning": "Surrogate row id assigned by the database.",
+   "unit": "integer",
+   "terminology": "surrogate key",
+   "reference": null,
+   "caveat": null
+  },
+  "run_id": {
+   "meaning": "live_screener_runs id of the collector run.",
+   "unit": "integer",
+   "terminology": "run id",
+   "reference": null,
+   "caveat": null
+  },
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "filter_key": {
+   "meaning": "Screener filter that matched.",
+   "unit": "text",
+   "terminology": "filter",
+   "reference": null,
+   "caveat": null
+  },
+  "price": {
+   "meaning": "Price at the hit.",
+   "unit": "INR",
+   "terminology": "price",
+   "reference": null,
+   "caveat": null
+  },
+  "change_per": {
+   "meaning": "Day change at the hit.",
+   "unit": "percent",
+   "terminology": "percent change",
+   "reference": null,
+   "caveat": null
+  },
+  "volume": {
+   "meaning": "Volume at the hit (mostly empty).",
+   "unit": "shares",
+   "terminology": "volume",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

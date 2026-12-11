@@ -1,0 +1,75 @@
+{
+ "table": "high_flyer_daily_stats",
+ "purpose": "Per-day summary of the high-flyer retrospective: universe size, number of flyers and divers, recall of each predictor, precursor counts.",
+ "grain": "(date): one row per session",
+ "category": "signal_grading",
+ "status": "live",
+ "producers": [
+  "src/server/high_flyer_retrospective.py"
+ ],
+ "source": "high_flyer_retrospective.py.",
+ "training_use": "forbidden",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "Grading summary."
+ },
+ "caveats": [],
+ "columns": {
+  "date": {
+   "meaning": "Trading session the row describes (IST calendar date).",
+   "unit": "date",
+   "terminology": "session date",
+   "reference": null,
+   "caveat": null
+  },
+  "universe_n": {
+   "meaning": "Stocks in the graded universe.",
+   "unit": "count",
+   "terminology": "universe size",
+   "reference": null,
+   "caveat": null
+  },
+  "flyer_n": {
+   "meaning": "Stocks that made a big up-move.",
+   "unit": "count",
+   "terminology": "flyers",
+   "reference": null,
+   "caveat": null
+  },
+  "recall_json": {
+   "meaning": "Share of flyers each predictor had flagged beforehand (JSON).",
+   "unit": "json",
+   "terminology": "recall",
+   "reference": null,
+   "caveat": null
+  },
+  "precursor_counts_json": {
+   "meaning": "How many flyers showed each precursor.",
+   "unit": "json",
+   "terminology": "precursor counts",
+   "reference": null,
+   "caveat": null
+  },
+  "computed_at": {
+   "meaning": "When computed (text).",
+   "unit": "timestamp text",
+   "terminology": "compute time",
+   "reference": null,
+   "caveat": null
+  },
+  "diver_n": {
+   "meaning": "Stocks that made a big down-move.",
+   "unit": "count",
+   "terminology": "divers",
+   "reference": null,
+   "caveat": null
+  },
+  "diver_precursor_counts_json": {
+   "meaning": "Precursor counts among divers.",
+   "unit": "json",
+   "terminology": "precursor counts",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

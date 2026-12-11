@@ -1,0 +1,54 @@
+{
+ "table": "market_claim_evidence",
+ "purpose": "Links each claim to the evidence items behind it and whether each supports, opposes or only contextualises it.",
+ "grain": "(claim_key, evidence_key): one row per link",
+ "category": "model_output",
+ "status": "live",
+ "producers": [
+  "src/server/semantic_evidence.py"
+ ],
+ "source": "semantic_evidence.py.",
+ "training_use": "forbidden",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "Audit links."
+ },
+ "caveats": [],
+ "columns": {
+  "claim_key": {
+   "meaning": "market_claim key.",
+   "unit": "text",
+   "terminology": "claim key",
+   "reference": null,
+   "caveat": null
+  },
+  "evidence_key": {
+   "meaning": "market_evidence key.",
+   "unit": "text",
+   "terminology": "evidence key",
+   "reference": null,
+   "caveat": null
+  },
+  "relation": {
+   "meaning": "supports, opposes or context.",
+   "unit": "text",
+   "terminology": "relation",
+   "reference": null,
+   "caveat": null
+  },
+  "contribution": {
+   "meaning": "Weight of the evidence (unused).",
+   "unit": "score",
+   "terminology": "contribution",
+   "reference": null,
+   "caveat": "100% NULL"
+  },
+  "note": {
+   "meaning": "Why the evidence is linked.",
+   "unit": "text",
+   "terminology": "note",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

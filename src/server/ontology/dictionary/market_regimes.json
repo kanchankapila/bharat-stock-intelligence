@@ -1,0 +1,79 @@
+{
+ "table": "market_regimes",
+ "purpose": "Daily market regime label (BULL, BEAR, SIDEWAYS, HIGH_VOL, CRASH) from the HMM regime detector, with posterior, state and Viterbi path; selects the ranker's regime weights.",
+ "grain": "(date): one row per session",
+ "category": "macro_market",
+ "status": "live",
+ "producers": [
+  "scripts/repair/repair_regime_backfilled.py",
+  "src/server/regime_detector.py"
+ ],
+ "source": "regime_detector.py (HMM on index/breadth features).",
+ "training_use": "context",
+ "scoring": {
+  "verdict": "already_used",
+  "reason": "Selects REGIME_WEIGHTS in the ranker; market-wide."
+ },
+ "caveats": [
+  "backfilled rows are not what was live on that day; 5 lone backfilled rows on non-session dates were deleted (AF-20261203-13).",
+  "The 16:45 run sees the previous session's A/D (one-session lag)."
+ ],
+ "columns": {
+  "date": {
+   "meaning": "Trading session the row describes (IST calendar date).",
+   "unit": "date",
+   "terminology": "session date",
+   "reference": null,
+   "caveat": null
+  },
+  "regime": {
+   "meaning": "Regime label.",
+   "unit": "text",
+   "terminology": "market regime",
+   "reference": null,
+   "caveat": null
+  },
+  "regime_prob": {
+   "meaning": "HMM posterior probability of that regime.",
+   "unit": "probability",
+   "terminology": "regime probability",
+   "reference": null,
+   "caveat": null
+  },
+  "hmm_state": {
+   "meaning": "Raw HMM state index.",
+   "unit": "integer",
+   "terminology": "HMM state",
+   "reference": null,
+   "caveat": null
+  },
+  "viterbi_path_json": {
+   "meaning": "Most likely recent state path (JSON).",
+   "unit": "json",
+   "terminology": "Viterbi path",
+   "reference": null,
+   "caveat": null
+  },
+  "features_json": {
+   "meaning": "Input features used (JSON).",
+   "unit": "json",
+   "terminology": "features",
+   "reference": null,
+   "caveat": null
+  },
+  "computed_at": {
+   "meaning": "When computed.",
+   "unit": "timestamp",
+   "terminology": "compute time",
+   "reference": null,
+   "caveat": null
+  },
+  "backfilled": {
+   "meaning": "true if written after the fact.",
+   "unit": "boolean",
+   "terminology": "backfilled",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

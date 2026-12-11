@@ -1,0 +1,75 @@
+{
+ "table": "sector_correlation_pairs",
+ "purpose": "InvestSights sector-pair return correlations over a rolling ~60-day window, tagged diversifier or redundant.",
+ "grain": "(data_date, sector_a, sector_b): one row per sector pair per day",
+ "category": "macro_market",
+ "status": "live",
+ "producers": [
+  "src/server/investsights_sector_intel_fetcher.py"
+ ],
+ "source": "InvestSights sector intelligence.",
+ "training_use": "context",
+ "scoring": {
+  "verdict": "context_only",
+  "reason": "Portfolio-construction context, not a stock signal."
+ },
+ "caveats": [],
+ "columns": {
+  "data_date": {
+   "meaning": "Day of the reading.",
+   "unit": "date",
+   "terminology": "as-of date",
+   "reference": null,
+   "caveat": null
+  },
+  "sector_a": {
+   "meaning": "First sector.",
+   "unit": "text",
+   "terminology": "sector",
+   "reference": null,
+   "caveat": null
+  },
+  "sector_b": {
+   "meaning": "Second sector.",
+   "unit": "text",
+   "terminology": "sector",
+   "reference": null,
+   "caveat": null
+  },
+  "correlation": {
+   "meaning": "Return correlation over the window.",
+   "unit": "-1..1",
+   "terminology": "correlation",
+   "reference": null,
+   "caveat": null
+  },
+  "period_days": {
+   "meaning": "Window length.",
+   "unit": "days",
+   "terminology": "window",
+   "reference": null,
+   "caveat": null
+  },
+  "pair_type": {
+   "meaning": "diversifier or redundant (only extreme pairs).",
+   "unit": "text",
+   "terminology": "pair type",
+   "reference": null,
+   "caveat": null
+  },
+  "source": {
+   "meaning": "Which provider or code path wrote the row.",
+   "unit": "text",
+   "terminology": "provenance",
+   "reference": null,
+   "caveat": null
+  },
+  "fetched_at": {
+   "meaning": "Fetch time (text).",
+   "unit": "timestamp text",
+   "terminology": "fetch time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

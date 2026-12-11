@@ -1,0 +1,183 @@
+{
+ "table": "mc_chart_patterns",
+ "purpose": "MoneyControl chart-pattern trade plans (pattern, timeframe, entry, target, stop, status, analyst).",
+ "grain": "(id/pattern_id): one row per pattern call",
+ "category": "vendor_score",
+ "status": "live",
+ "producers": [
+  "src/server/mc_chart_patterns_fetcher.py"
+ ],
+ "source": "MoneyControl technical picks via mc_chart_patterns_fetcher.py.",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "Graded 2026-10-23/26: 185 stops vs 26 targets, net -2.34%/trade; every timeframe negative."
+ },
+ "caveats": [
+  "end_date 1970-01-01 means none.",
+  "Shared MC codes once misbooked rows (AF-20261118-06)."
+ ],
+ "columns": {
+  "id": {
+   "meaning": "Surrogate row id assigned by the database.",
+   "unit": "integer",
+   "terminology": "surrogate key",
+   "reference": null,
+   "caveat": null
+  },
+  "mcsymbol": {
+   "meaning": "MoneyControl code.",
+   "unit": "text",
+   "terminology": "MC code",
+   "reference": null,
+   "caveat": null
+  },
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "pattern_id": {
+   "meaning": "MC pattern id.",
+   "unit": "integer",
+   "terminology": "pattern id",
+   "reference": null,
+   "caveat": null
+  },
+  "pattern_name": {
+   "meaning": "Pattern (Falling Channel, Triangle...).",
+   "unit": "text",
+   "terminology": "pattern",
+   "reference": null,
+   "caveat": null
+  },
+  "comment": {
+   "meaning": "MC's comment (Bullish Breakout...).",
+   "unit": "text",
+   "terminology": "comment",
+   "reference": null,
+   "caveat": null
+  },
+  "time_frame": {
+   "meaning": "Chart timeframe (30 mins .. 1 week).",
+   "unit": "text",
+   "terminology": "timeframe",
+   "reference": null,
+   "caveat": null
+  },
+  "exchange": {
+   "meaning": "Exchange code (NSE/BSE).",
+   "unit": "text",
+   "terminology": "exchange",
+   "reference": null,
+   "caveat": null
+  },
+  "p_status": {
+   "meaning": "New, Updated or Closed.",
+   "unit": "text",
+   "terminology": "pattern status",
+   "reference": null,
+   "caveat": null
+  },
+  "is_closed": {
+   "meaning": "Y/N.",
+   "unit": "text",
+   "terminology": "closed flag",
+   "reference": null,
+   "caveat": null
+  },
+  "entry_price": {
+   "meaning": "Suggested entry.",
+   "unit": "INR",
+   "terminology": "entry",
+   "reference": null,
+   "caveat": null
+  },
+  "target_price": {
+   "meaning": "Target.",
+   "unit": "INR",
+   "terminology": "target",
+   "reference": null,
+   "caveat": null
+  },
+  "stoploss_price": {
+   "meaning": "Stop loss.",
+   "unit": "INR",
+   "terminology": "stop",
+   "reference": null,
+   "caveat": null
+  },
+  "target_return_pct": {
+   "meaning": "Target distance.",
+   "unit": "percent",
+   "terminology": "target return",
+   "reference": null,
+   "caveat": null
+  },
+  "stoploss_pct": {
+   "meaning": "Stop distance.",
+   "unit": "percent",
+   "terminology": "stop distance",
+   "reference": null,
+   "caveat": null
+  },
+  "cmp": {
+   "meaning": "Price when captured.",
+   "unit": "INR",
+   "terminology": "CMP",
+   "reference": null,
+   "caveat": null
+  },
+  "metadata_json": {
+   "meaning": "Extra MC fields (JSON text).",
+   "unit": "json text",
+   "terminology": "metadata",
+   "reference": null,
+   "caveat": null
+  },
+  "end_date": {
+   "meaning": "Pattern validity end.",
+   "unit": "date",
+   "terminology": "end date",
+   "reference": null,
+   "caveat": null
+  },
+  "analyst_name": {
+   "meaning": "Analyst.",
+   "unit": "text",
+   "terminology": "analyst",
+   "reference": null,
+   "caveat": null
+  },
+  "analyst_image": {
+   "meaning": "Analyst image URL.",
+   "unit": "text",
+   "terminology": "URL",
+   "reference": null,
+   "caveat": null
+  },
+  "fetched_at": {
+   "meaning": "When the producer fetched this data from its source.",
+   "unit": "timestamp",
+   "terminology": "fetch time",
+   "reference": null,
+   "caveat": null
+  },
+  "direction": {
+   "meaning": "buy, sell or sideways.",
+   "unit": "text",
+   "terminology": "direction",
+   "reference": null,
+   "caveat": null
+  },
+  "created_at": {
+   "meaning": "Creation time from MC (text).",
+   "unit": "timestamp text",
+   "terminology": "creation time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

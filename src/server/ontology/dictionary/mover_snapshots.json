@@ -1,0 +1,77 @@
+{
+ "table": "mover_snapshots",
+ "purpose": "Daily snapshots of mover lists (gap up/down, open=high/low, top gainers/losers, volume shockers) from NiftyTrader and computed sources, with rank and metric.",
+ "grain": "(source, trade_date, symbol): one row per stock per list per day",
+ "category": "screener",
+ "status": "live",
+ "producers": [
+  "src/server/mover_screener_fetcher.py"
+ ],
+ "source": "mover_screener_fetcher.py.",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "context_only",
+  "reason": "Describes who moved; used for reverse-engineering movers, not as a forward signal (gap/first-bar effects revert and do not pay)."
+ },
+ "caveats": [
+  "Most lists are end-of-day: same-day movers, not predictions."
+ ],
+ "columns": {
+  "source": {
+   "meaning": "Which provider or code path wrote the row.",
+   "unit": "text",
+   "terminology": "provenance",
+   "reference": null,
+   "caveat": null
+  },
+  "trade_date": {
+   "meaning": "Trading session the row describes (IST calendar date).",
+   "unit": "date",
+   "terminology": "session date",
+   "reference": null,
+   "caveat": null
+  },
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "rank": {
+   "meaning": "Rank within the list.",
+   "unit": "rank",
+   "terminology": "rank",
+   "reference": null,
+   "caveat": null
+  },
+  "pct_change": {
+   "meaning": "Day change.",
+   "unit": "percent",
+   "terminology": "percent change",
+   "reference": null,
+   "caveat": null
+  },
+  "metric_value": {
+   "meaning": "List-specific metric (gap %, volume ratio...).",
+   "unit": "varies",
+   "terminology": "metric",
+   "reference": null,
+   "caveat": null
+  },
+  "captured_at": {
+   "meaning": "Capture time (text ISO).",
+   "unit": "timestamp text",
+   "terminology": "capture time",
+   "reference": null,
+   "caveat": null
+  },
+  "payload_json": {
+   "meaning": "Raw row (JSON text).",
+   "unit": "json text",
+   "terminology": "raw payload",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

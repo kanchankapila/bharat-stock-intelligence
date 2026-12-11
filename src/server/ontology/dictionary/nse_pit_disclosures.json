@@ -1,0 +1,234 @@
+{
+ "table": "nse_pit_disclosures",
+ "purpose": "NSE insider-trading (SEBI PIT Regulation 7) disclosures: who traded, category, mode, quantity, value, holdings before and after, and when it was disseminated.",
+ "grain": "(id/pid): one row per disclosure",
+ "category": "ownership_flows",
+ "status": "stale",
+ "producers": [
+  "src/server/nse_pit_fetcher.py"
+ ],
+ "source": "NSE corporate PIT API via nse_pit_fetcher.py.",
+ "training_use": "allowed",
+ "scoring": {
+  "verdict": "candidate",
+  "reason": "Promoter market purchases are a classic signal; history from 2021 with dissemination_ts for point-in-time. Not refreshed since 2026-10-09; untested."
+ },
+ "caveats": [
+  "Last fetch 2026-10-09: stale until the fetcher is scheduled.",
+  "Use dissemination_ts, not transaction dates, for availability.",
+  "intimation_dt has typos (2028 dates).",
+  "buy/sell qty columns are almost all 0; use sec_acq with transaction_type."
+ ],
+ "columns": {
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "nse_symbol_raw": {
+   "meaning": "Symbol as NSE printed it.",
+   "unit": "text",
+   "terminology": "raw symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "company_name": {
+   "meaning": "Company name as the source spells it.",
+   "unit": "text",
+   "terminology": "company name",
+   "reference": null,
+   "caveat": null
+  },
+  "did": {
+   "meaning": "NSE disclosure id (empty).",
+   "unit": "text",
+   "terminology": "disclosure id",
+   "reference": null,
+   "caveat": null
+  },
+  "pid": {
+   "meaning": "NSE record id.",
+   "unit": "text",
+   "terminology": "record id",
+   "reference": null,
+   "caveat": null
+  },
+  "acq_name": {
+   "meaning": "Name of the person/entity trading.",
+   "unit": "text",
+   "terminology": "acquirer",
+   "reference": null,
+   "caveat": null
+  },
+  "person_category": {
+   "meaning": "Promoters, Promoter Group, Employees, Other...",
+   "unit": "text",
+   "terminology": "person category",
+   "reference": null,
+   "caveat": null
+  },
+  "acq_mode": {
+   "meaning": "Market Purchase, Market Sale, ESOP, Pledge...",
+   "unit": "text",
+   "terminology": "acquisition mode",
+   "reference": null,
+   "caveat": null
+  },
+  "transaction_type": {
+   "meaning": "Buy, Sell, Pledge, Pledge Revoke...",
+   "unit": "text",
+   "terminology": "transaction type",
+   "reference": null,
+   "caveat": null
+  },
+  "sec_type": {
+   "meaning": "Security type.",
+   "unit": "text",
+   "terminology": "security type",
+   "reference": null,
+   "caveat": null
+  },
+  "derivative_type": {
+   "meaning": "Derivative type (empty).",
+   "unit": "text",
+   "terminology": "derivative type",
+   "reference": null,
+   "caveat": "100% NULL"
+  },
+  "sec_acq": {
+   "meaning": "Securities transacted.",
+   "unit": "shares",
+   "terminology": "quantity",
+   "reference": null,
+   "caveat": null
+  },
+  "sec_val": {
+   "meaning": "Value transacted.",
+   "unit": "INR",
+   "terminology": "value",
+   "reference": null,
+   "caveat": null
+  },
+  "before_shares": {
+   "meaning": "Holding before.",
+   "unit": "shares",
+   "terminology": "holding before",
+   "reference": null,
+   "caveat": null
+  },
+  "before_pct": {
+   "meaning": "Holding before.",
+   "unit": "percent",
+   "terminology": "holding before",
+   "reference": null,
+   "caveat": null
+  },
+  "after_shares": {
+   "meaning": "Holding after.",
+   "unit": "shares",
+   "terminology": "holding after",
+   "reference": null,
+   "caveat": null
+  },
+  "after_pct": {
+   "meaning": "Holding after.",
+   "unit": "percent",
+   "terminology": "holding after",
+   "reference": null,
+   "caveat": null
+  },
+  "buy_qty": {
+   "meaning": "Derivative buy quantity (mostly 0).",
+   "unit": "contracts",
+   "terminology": "buy quantity",
+   "reference": null,
+   "caveat": null
+  },
+  "buy_value": {
+   "meaning": "Derivative buy value (mostly 0).",
+   "unit": "INR",
+   "terminology": "buy value",
+   "reference": null,
+   "caveat": null
+  },
+  "sell_qty": {
+   "meaning": "Derivative sell quantity (mostly 0).",
+   "unit": "contracts",
+   "terminology": "sell quantity",
+   "reference": null,
+   "caveat": null
+  },
+  "sell_value": {
+   "meaning": "Derivative sell value (mostly 0).",
+   "unit": "INR",
+   "terminology": "sell value",
+   "reference": null,
+   "caveat": null
+  },
+  "transaction_from": {
+   "meaning": "Trade period start.",
+   "unit": "date",
+   "terminology": "transaction from",
+   "reference": null,
+   "caveat": null
+  },
+  "transaction_to": {
+   "meaning": "Trade period end.",
+   "unit": "date",
+   "terminology": "transaction to",
+   "reference": null,
+   "caveat": null
+  },
+  "intimation_dt": {
+   "meaning": "Date the company was told.",
+   "unit": "date",
+   "terminology": "intimation date",
+   "reference": null,
+   "caveat": null
+  },
+  "dissemination_ts": {
+   "meaning": "When NSE published it (availability).",
+   "unit": "timestamp",
+   "terminology": "dissemination time",
+   "reference": null,
+   "caveat": null
+  },
+  "exchange": {
+   "meaning": "Exchange code (NSE/BSE).",
+   "unit": "text",
+   "terminology": "exchange",
+   "reference": null,
+   "caveat": null
+  },
+  "anex": {
+   "meaning": "Regulation clause 7(2) or 7(3).",
+   "unit": "text",
+   "terminology": "PIT clause",
+   "reference": null,
+   "caveat": null
+  },
+  "remarks": {
+   "meaning": "Remarks (empty).",
+   "unit": "text",
+   "terminology": "remarks",
+   "reference": null,
+   "caveat": "100% NULL"
+  },
+  "xbrl_url": {
+   "meaning": "XBRL URL.",
+   "unit": "text",
+   "terminology": "URL",
+   "reference": null,
+   "caveat": null
+  },
+  "fetched_at": {
+   "meaning": "When the producer fetched this data from its source.",
+   "unit": "timestamp",
+   "terminology": "fetch time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

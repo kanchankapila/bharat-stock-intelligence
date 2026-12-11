@@ -1,0 +1,68 @@
+{
+ "table": "moneycontrol_screeners",
+ "purpose": "Catalog of MoneyControl scans (scan id, category, name, pro/tech type, bullish flag).",
+ "grain": "(scan_id): one row per scan",
+ "category": "screener",
+ "status": "live",
+ "producers": [
+  "src/server/moneycontrolScreener.ts"
+ ],
+ "source": "moneycontrolScreener.ts.",
+ "training_use": "context",
+ "scoring": {
+  "verdict": "context_only",
+  "reason": "Catalog/definitions."
+ },
+ "caveats": [],
+ "columns": {
+  "id": {
+   "meaning": "Surrogate row id assigned by the database.",
+   "unit": "integer",
+   "terminology": "surrogate key",
+   "reference": null,
+   "caveat": null
+  },
+  "scan_id": {
+   "meaning": "Scan id.",
+   "unit": "text",
+   "terminology": "screener id",
+   "reference": null,
+   "caveat": null
+  },
+  "cat_id": {
+   "meaning": "MC category id.",
+   "unit": "text",
+   "terminology": "category id",
+   "reference": null,
+   "caveat": null
+  },
+  "screener_name": {
+   "meaning": "Scan name.",
+   "unit": "text",
+   "terminology": "screener name",
+   "reference": null,
+   "caveat": null
+  },
+  "type": {
+   "meaning": "pro or tech.",
+   "unit": "text",
+   "terminology": "scan type",
+   "reference": null,
+   "caveat": null
+  },
+  "is_positive": {
+   "meaning": "1 if the scan is bullish.",
+   "unit": "flag",
+   "terminology": "bullish flag",
+   "reference": null,
+   "caveat": null
+  },
+  "last_updated": {
+   "meaning": "Last refresh.",
+   "unit": "timestamp",
+   "terminology": "refresh time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

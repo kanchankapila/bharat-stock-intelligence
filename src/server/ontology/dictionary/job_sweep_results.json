@@ -1,0 +1,110 @@
+{
+ "table": "job_sweep_results",
+ "purpose": "Results of manual job sweeps (each job run once under control, with tables written and row deltas), used to verify the scheduler.",
+ "grain": "(sweep_id, job_name): one row per job per sweep",
+ "category": "operations",
+ "status": "dormant",
+ "producers": [
+  "scripts/runJobSweep.ts"
+ ],
+ "source": "runJobSweep.ts (last sweep 2026-10-12).",
+ "training_use": "forbidden",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "Operations audit."
+ },
+ "caveats": [],
+ "columns": {
+  "id": {
+   "meaning": "Surrogate row id assigned by the database.",
+   "unit": "integer",
+   "terminology": "surrogate key",
+   "reference": null,
+   "caveat": null
+  },
+  "sweep_id": {
+   "meaning": "Sweep label.",
+   "unit": "text",
+   "terminology": "sweep id",
+   "reference": null,
+   "caveat": null
+  },
+  "job_name": {
+   "meaning": "Job swept.",
+   "unit": "text",
+   "terminology": "job name",
+   "reference": null,
+   "caveat": null
+  },
+  "lane": {
+   "meaning": "Sweep lane (N, S, fix-verify, weekend-required, control).",
+   "unit": "text",
+   "terminology": "lane",
+   "reference": null,
+   "caveat": null
+  },
+  "started_at": {
+   "meaning": "Run start.",
+   "unit": "timestamp",
+   "terminology": "start time",
+   "reference": null,
+   "caveat": null
+  },
+  "finished_at": {
+   "meaning": "Run end.",
+   "unit": "timestamp",
+   "terminology": "end time",
+   "reference": null,
+   "caveat": null
+  },
+  "duration_ms": {
+   "meaning": "Run duration.",
+   "unit": "ms",
+   "terminology": "duration",
+   "reference": null,
+   "caveat": null
+  },
+  "status": {
+   "meaning": "success, skipped, failed, timeout or control.",
+   "unit": "text",
+   "terminology": "status",
+   "reference": null,
+   "caveat": null
+  },
+  "stderr_class": {
+   "meaning": "clean or real_error.",
+   "unit": "text",
+   "terminology": "stderr class",
+   "reference": null,
+   "caveat": null
+  },
+  "error": {
+   "meaning": "Error text.",
+   "unit": "text",
+   "terminology": "error",
+   "reference": null,
+   "caveat": null
+  },
+  "tables_written": {
+   "meaning": "Tables the run wrote (JSON).",
+   "unit": "jsonb",
+   "terminology": "tables written",
+   "reference": null,
+   "caveat": null
+  },
+  "row_delta": {
+   "meaning": "Rows added.",
+   "unit": "count",
+   "terminology": "row delta",
+   "reference": null,
+   "caveat": null
+  },
+  "notes": {
+   "meaning": "Free-text notes written by the producer.",
+   "unit": "text",
+   "terminology": "notes",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

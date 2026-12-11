@@ -1,0 +1,105 @@
+{
+ "table": "nse_ipo_calendar",
+ "purpose": "NSE IPO calendar (past, current and upcoming issues: dates, price band, size, series, subscription, listing date).",
+ "grain": "(symbol, phase): one row per issue",
+ "category": "reference_master",
+ "status": "live",
+ "producers": [
+  "src/server/nse_ipo_calendar_fetcher.py"
+ ],
+ "source": "NSE via nse_ipo_calendar_fetcher.py.",
+ "training_use": "context",
+ "scoring": {
+  "verdict": "context_only",
+  "reason": "Calendar."
+ },
+ "caveats": [
+  "Dates are text in NSE's display format (09-Sep-2026)."
+ ],
+ "columns": {
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "phase": {
+   "meaning": "past, current or upcoming.",
+   "unit": "text",
+   "terminology": "phase",
+   "reference": null,
+   "caveat": null
+  },
+  "company_name": {
+   "meaning": "Company name as the source spells it.",
+   "unit": "text",
+   "terminology": "company name",
+   "reference": null,
+   "caveat": null
+  },
+  "issue_start_date": {
+   "meaning": "Bid open date (text).",
+   "unit": "date text",
+   "terminology": "issue open",
+   "reference": null,
+   "caveat": null
+  },
+  "issue_end_date": {
+   "meaning": "Bid close date (text).",
+   "unit": "date text",
+   "terminology": "issue close",
+   "reference": null,
+   "caveat": null
+  },
+  "price_range": {
+   "meaning": "Price band text.",
+   "unit": "text",
+   "terminology": "price band",
+   "reference": null,
+   "caveat": null
+  },
+  "issue_size": {
+   "meaning": "Shares offered (text).",
+   "unit": "text",
+   "terminology": "issue size",
+   "reference": null,
+   "caveat": null
+  },
+  "series": {
+   "meaning": "NSE series code (EQ, BE, SM...).",
+   "unit": "text",
+   "terminology": "series",
+   "reference": null,
+   "caveat": null
+  },
+  "status": {
+   "meaning": "Lifecycle/status label set by the producer.",
+   "unit": "text",
+   "terminology": "status",
+   "reference": null,
+   "caveat": null
+  },
+  "subscription_times": {
+   "meaning": "Times subscribed.",
+   "unit": "ratio",
+   "terminology": "subscription",
+   "reference": null,
+   "caveat": null
+  },
+  "listing_date": {
+   "meaning": "Listing date (text).",
+   "unit": "date text",
+   "terminology": "listing date",
+   "reference": null,
+   "caveat": null
+  },
+  "fetched_at": {
+   "meaning": "Fetch time (text).",
+   "unit": "timestamp text",
+   "terminology": "fetch time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

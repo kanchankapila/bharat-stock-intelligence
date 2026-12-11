@@ -1,0 +1,84 @@
+{
+ "table": "niftytrader_live_screener_snapshots",
+ "purpose": "Every NiftyTrader live-screener membership captured intraday (filter, rank, change, raw payload), ~1M rows a day.",
+ "grain": "(id): one row per (capture, filter, symbol)",
+ "category": "screener",
+ "status": "live",
+ "producers": [
+  "src/server/niftytrader_live_screener_job.py"
+ ],
+ "source": "niftytrader_live_screener_job.py.",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "context_only",
+  "reason": "Raw intraday membership; the graded derivative is live_screener_*."
+ },
+ "caveats": [
+  "~27M rows; always filter by trade_date."
+ ],
+ "columns": {
+  "id": {
+   "meaning": "Surrogate row id assigned by the database.",
+   "unit": "integer",
+   "terminology": "surrogate key",
+   "reference": null,
+   "caveat": null
+  },
+  "filter_name": {
+   "meaning": "NiftyTrader filter.",
+   "unit": "text",
+   "terminology": "filter",
+   "reference": null,
+   "caveat": null
+  },
+  "trade_date": {
+   "meaning": "Session (text date).",
+   "unit": "date text",
+   "terminology": "session date",
+   "reference": null,
+   "caveat": null
+  },
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "rank": {
+   "meaning": "Rank within the filter.",
+   "unit": "rank",
+   "terminology": "rank",
+   "reference": null,
+   "caveat": null
+  },
+  "pct_change": {
+   "meaning": "Day change at capture.",
+   "unit": "percent",
+   "terminology": "percent change",
+   "reference": null,
+   "caveat": null
+  },
+  "captured_at": {
+   "meaning": "Capture time (text ISO, UTC).",
+   "unit": "timestamp text",
+   "terminology": "capture time",
+   "reference": null,
+   "caveat": null
+  },
+  "payload_json": {
+   "meaning": "Raw row (JSON text).",
+   "unit": "json text",
+   "terminology": "raw payload",
+   "reference": null,
+   "caveat": null
+  },
+  "created_at": {
+   "meaning": "Insert time (text).",
+   "unit": "timestamp text",
+   "terminology": "creation time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

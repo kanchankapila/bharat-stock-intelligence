@@ -1,0 +1,82 @@
+{
+ "table": "mover_study_results",
+ "purpose": "Results of the weekly reverse-engineering study of movers: cohort lifts, factor ICs, engine hit rates per mover class.",
+ "grain": "(id): one row per (run, study, class, factor, metric)",
+ "category": "research",
+ "status": "live",
+ "producers": [
+  "src/server/reverse_engineering_study.py"
+ ],
+ "source": "reverse_engineering_study.py (weekly).",
+ "training_use": "forbidden",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "Research output."
+ },
+ "caveats": [],
+ "columns": {
+  "id": {
+   "meaning": "Surrogate row id assigned by the database.",
+   "unit": "integer",
+   "terminology": "surrogate key",
+   "reference": null,
+   "caveat": null
+  },
+  "run_at": {
+   "meaning": "Study run time (text).",
+   "unit": "timestamp text",
+   "terminology": "run time",
+   "reference": null,
+   "caveat": null
+  },
+  "study_kind": {
+   "meaning": "cohort_lift, factor_ic, engine_hit_rate...",
+   "unit": "text",
+   "terminology": "study kind",
+   "reference": null,
+   "caveat": null
+  },
+  "class_name": {
+   "meaning": "Mover class studied.",
+   "unit": "text",
+   "terminology": "mover class",
+   "reference": null,
+   "caveat": null
+  },
+  "factor": {
+   "meaning": "Factor tested.",
+   "unit": "text",
+   "terminology": "factor",
+   "reference": null,
+   "caveat": null
+  },
+  "metric": {
+   "meaning": "Statistic (spearman_ic, lift_q3_over_q1, hit_rate...).",
+   "unit": "text",
+   "terminology": "metric",
+   "reference": null,
+   "caveat": null
+  },
+  "value": {
+   "meaning": "Statistic value.",
+   "unit": "varies",
+   "terminology": "value",
+   "reference": null,
+   "caveat": null
+  },
+  "n_obs": {
+   "meaning": "Observations.",
+   "unit": "count",
+   "terminology": "sample size",
+   "reference": null,
+   "caveat": null
+  },
+  "detail_json": {
+   "meaning": "Extra detail (JSON text).",
+   "unit": "json text",
+   "terminology": "detail",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

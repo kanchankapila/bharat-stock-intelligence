@@ -1,0 +1,82 @@
+{
+ "table": "v_stock_screeners",
+ "purpose": "View: registry endpoints that are stock screeners.",
+ "grain": "(id)",
+ "category": "reference_master",
+ "status": "live",
+ "producers": [
+  "db/schema.postgres.sql (view)"
+ ],
+ "source": "View over market_endpoint_registry.",
+ "training_use": "forbidden",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "Catalog view."
+ },
+ "caveats": [],
+ "columns": {
+  "id": {
+   "meaning": "Surrogate row id assigned by the database.",
+   "unit": "integer",
+   "terminology": "surrogate key",
+   "reference": null,
+   "caveat": null
+  },
+  "endpoint_name": {
+   "meaning": "Endpoint name.",
+   "unit": "text",
+   "terminology": "endpoint",
+   "reference": null,
+   "caveat": null
+  },
+  "provider": {
+   "meaning": "Vendor.",
+   "unit": "text",
+   "terminology": "provider",
+   "reference": null,
+   "caveat": null
+  },
+  "category": {
+   "meaning": "Category.",
+   "unit": "text",
+   "terminology": "category",
+   "reference": null,
+   "caveat": null
+  },
+  "sub_category": {
+   "meaning": "Sub-category.",
+   "unit": "text",
+   "terminology": "sub-category",
+   "reference": null,
+   "caveat": null
+  },
+  "http_method": {
+   "meaning": "Method.",
+   "unit": "text",
+   "terminology": "method",
+   "reference": null,
+   "caveat": null
+  },
+  "target_url": {
+   "meaning": "URL.",
+   "unit": "text",
+   "terminology": "URL",
+   "reference": null,
+   "caveat": null
+  },
+  "request_payload": {
+   "meaning": "Request body.",
+   "unit": "json",
+   "terminology": "payload",
+   "reference": null,
+   "caveat": null
+  },
+  "use_case": {
+   "meaning": "What it is for.",
+   "unit": "text",
+   "terminology": "use case",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

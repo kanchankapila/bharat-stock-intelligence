@@ -1,0 +1,54 @@
+{
+ "table": "live_screener_ml_scores",
+ "purpose": "Win probability per stock from the live-screener ML ranker for each collector run.",
+ "grain": "(run_id, symbol): one row per stock per run",
+ "category": "model_output",
+ "status": "live",
+ "producers": [
+  "src/server/live_screener_ml_ranker.py"
+ ],
+ "source": "live_screener_ml_ranker.py.",
+ "training_use": "forbidden",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "Ungraded against next-bar returns; intraday rankings so far read negative."
+ },
+ "caveats": [],
+ "columns": {
+  "run_id": {
+   "meaning": "Collector run id.",
+   "unit": "integer",
+   "terminology": "run id",
+   "reference": null,
+   "caveat": null
+  },
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "win_probability": {
+   "meaning": "Model probability that the hit resolves as a win.",
+   "unit": "probability",
+   "terminology": "win probability",
+   "reference": null,
+   "caveat": null
+  },
+  "model_version": {
+   "meaning": "Training timestamp of the model.",
+   "unit": "text",
+   "terminology": "model version",
+   "reference": null,
+   "caveat": null
+  },
+  "computed_at": {
+   "meaning": "When scored.",
+   "unit": "timestamp",
+   "terminology": "compute time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

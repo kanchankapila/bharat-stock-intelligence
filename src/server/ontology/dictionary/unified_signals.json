@@ -1,0 +1,190 @@
+{
+ "table": "unified_signals",
+ "purpose": "Every directional signal from every source (technical, screener, AI, technical_scan, screener surfacing): entry, target, stop, confidence, reasoning, lifecycle status, exit.",
+ "grain": "(id): one row per signal",
+ "category": "model_output",
+ "status": "live",
+ "producers": [
+  "scripts/resolve_stuck_unified_signals.py",
+  "src/server/data_integrity_repair.py",
+  "src/server/screener_signal_generator.py",
+  "src/server/signal_lifecycle.py",
+  "src/server/signals.ts",
+  "src/server/technicalSignalsService.ts",
+  "src/server/technical_analysis_engine.py",
+  "src/server/trendlyneScreener.ts"
+ ],
+ "source": "signal_lifecycle.py, screener_signal_generator.py and the TS signal services.",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "already_used",
+  "reason": "One of the four signal tables; graded in unified_signal_outcomes."
+ },
+ "caveats": [
+  "screener_momentum_score, screener_tier1_count, screener_cat_breadth are 100% NULL.",
+  "signal_date is midnight UTC; use signal_generated_at for availability."
+ ],
+ "columns": {
+  "id": {
+   "meaning": "Surrogate row id assigned by the database.",
+   "unit": "integer",
+   "terminology": "surrogate key",
+   "reference": null,
+   "caveat": null
+  },
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "signal_date": {
+   "meaning": "Signal session.",
+   "unit": "timestamp",
+   "terminology": "signal date",
+   "reference": null,
+   "caveat": null
+  },
+  "signal_source": {
+   "meaning": "technical, screener, AI, technical_scan, SCREENER_SURFACING.",
+   "unit": "text",
+   "terminology": "signal source",
+   "reference": null,
+   "caveat": null
+  },
+  "signal_type": {
+   "meaning": "Bullish, Bearish, BUY, SELL, HOLD.",
+   "unit": "text",
+   "terminology": "direction",
+   "reference": null,
+   "caveat": null
+  },
+  "entry_price": {
+   "meaning": "Entry price.",
+   "unit": "INR",
+   "terminology": "entry",
+   "reference": null,
+   "caveat": null
+  },
+  "target_price": {
+   "meaning": "Target.",
+   "unit": "INR",
+   "terminology": "target",
+   "reference": null,
+   "caveat": null
+  },
+  "stop_loss": {
+   "meaning": "Stop.",
+   "unit": "INR",
+   "terminology": "stop",
+   "reference": null,
+   "caveat": null
+  },
+  "confidence_score": {
+   "meaning": "Confidence.",
+   "unit": "0-100",
+   "terminology": "confidence",
+   "reference": null,
+   "caveat": null
+  },
+  "reasoning": {
+   "meaning": "Why (JSON text).",
+   "unit": "json text",
+   "terminology": "reasoning",
+   "reference": null,
+   "caveat": null
+  },
+  "technical_score": {
+   "meaning": "Technical score.",
+   "unit": "count",
+   "terminology": "technical score",
+   "reference": null,
+   "caveat": null
+  },
+  "quant_score": {
+   "meaning": "Quant score.",
+   "unit": "0-100",
+   "terminology": "quant score",
+   "reference": null,
+   "caveat": null
+  },
+  "ai_reasoning": {
+   "meaning": "Pattern names (JSON list).",
+   "unit": "json text",
+   "terminology": "AI reasoning",
+   "reference": null,
+   "caveat": null
+  },
+  "status": {
+   "meaning": "Lifecycle/status label set by the producer.",
+   "unit": "text",
+   "terminology": "status",
+   "reference": null,
+   "caveat": null
+  },
+  "signal_generated_at": {
+   "meaning": "When the signal was created.",
+   "unit": "timestamp",
+   "terminology": "generation time",
+   "reference": null,
+   "caveat": null
+  },
+  "created_at": {
+   "meaning": "When the row was first inserted.",
+   "unit": "timestamp",
+   "terminology": "row creation time",
+   "reference": null,
+   "caveat": null
+  },
+  "screener_momentum_score": {
+   "meaning": "Unused.",
+   "unit": "score",
+   "terminology": "screener momentum",
+   "reference": null,
+   "caveat": "100% NULL"
+  },
+  "screener_tier1_count": {
+   "meaning": "Unused.",
+   "unit": "count",
+   "terminology": "tier-1 screeners",
+   "reference": null,
+   "caveat": "100% NULL"
+  },
+  "screener_cat_breadth": {
+   "meaning": "Unused.",
+   "unit": "count",
+   "terminology": "category breadth",
+   "reference": null,
+   "caveat": "100% NULL"
+  },
+  "horizon_sessions": {
+   "meaning": "Holding horizon.",
+   "unit": "sessions",
+   "terminology": "horizon",
+   "reference": null,
+   "caveat": null
+  },
+  "closed_at": {
+   "meaning": "Close date.",
+   "unit": "date",
+   "terminology": "close date",
+   "reference": null,
+   "caveat": null
+  },
+  "exit_price": {
+   "meaning": "Exit price.",
+   "unit": "INR",
+   "terminology": "exit",
+   "reference": null,
+   "caveat": null
+  },
+  "exit_reason": {
+   "meaning": "STOP, TARGET, TIME_EXIT, NO_BARS...",
+   "unit": "text",
+   "terminology": "exit reason",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

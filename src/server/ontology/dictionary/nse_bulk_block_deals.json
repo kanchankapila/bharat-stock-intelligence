@@ -1,0 +1,103 @@
+{
+ "table": "nse_bulk_block_deals",
+ "purpose": "NSE bulk and block deals (client, side, quantity, price, value) per session.",
+ "grain": "(deal_type, trade_date, symbol, client_name, buy_sell, quantity, price): one row per deal",
+ "category": "ownership_flows",
+ "status": "live",
+ "producers": [
+  "src/server/nse_bulk_block_fetcher.py"
+ ],
+ "source": "NSE archives via nse_bulk_block_fetcher.py.",
+ "training_use": "allowed",
+ "scoring": {
+  "verdict": "already_used",
+  "reason": "Block-deal net quantity/value are feature_store columns (very sparse)."
+ },
+ "caveats": [],
+ "columns": {
+  "deal_type": {
+   "meaning": "bulk or block.",
+   "unit": "text",
+   "terminology": "deal type",
+   "reference": null,
+   "caveat": null
+  },
+  "trade_date": {
+   "meaning": "Trading session the row describes (IST calendar date).",
+   "unit": "date",
+   "terminology": "session date",
+   "reference": null,
+   "caveat": null
+  },
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "client_name": {
+   "meaning": "Buyer/seller name.",
+   "unit": "text",
+   "terminology": "client",
+   "reference": null,
+   "caveat": null
+  },
+  "buy_sell": {
+   "meaning": "BUY or SELL.",
+   "unit": "text",
+   "terminology": "side",
+   "reference": null,
+   "caveat": null
+  },
+  "quantity": {
+   "meaning": "Shares.",
+   "unit": "shares",
+   "terminology": "quantity",
+   "reference": null,
+   "caveat": null
+  },
+  "price": {
+   "meaning": "Deal price.",
+   "unit": "INR",
+   "terminology": "price",
+   "reference": null,
+   "caveat": null
+  },
+  "security_name": {
+   "meaning": "Security name.",
+   "unit": "text",
+   "terminology": "security",
+   "reference": null,
+   "caveat": null
+  },
+  "value_cr": {
+   "meaning": "Deal value.",
+   "unit": "INR crore",
+   "terminology": "value",
+   "reference": null,
+   "caveat": null
+  },
+  "remarks": {
+   "meaning": "NSE remarks (empty).",
+   "unit": "text",
+   "terminology": "remarks",
+   "reference": null,
+   "caveat": "100% NULL"
+  },
+  "source": {
+   "meaning": "Which provider or code path wrote the row.",
+   "unit": "text",
+   "terminology": "provenance",
+   "reference": null,
+   "caveat": null
+  },
+  "fetched_at": {
+   "meaning": "When the producer fetched this data from its source.",
+   "unit": "timestamp",
+   "terminology": "fetch time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

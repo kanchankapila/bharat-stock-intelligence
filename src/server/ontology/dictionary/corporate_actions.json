@@ -1,0 +1,72 @@
+{
+ "table": "corporate_actions",
+ "purpose": "Declared corporate actions per stock (dividends, splits, bonuses, results dates, other) with their ex-date; the input to price-basis adjustment (ohlcv_adjust), outcome rescaling and event flags.",
+ "grain": "(symbol, ex_date, action_type, source): one row per declared action per provider",
+ "category": "reference_master",
+ "status": "live",
+ "producers": [
+  "src/server/mc_corporate_calendar_fetcher.py",
+  "src/server/ohlcv_quality.py"
+ ],
+ "source": "MoneyControl corporate calendar, NSE corporate-actions archive/bulk, yfinance, Sensibull.",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "context_only",
+  "reason": "An event calendar: it conditions prices and windows (adjustment, event flags), it does not rank stocks by itself."
+ },
+ "caveats": [
+  "ratio is NULL on 94% of rows (dividends and ratio-less demergers/OTHER); a NULL-ratio split leaves a fake -60..-90% return unless promote_declared_seams handles it.",
+  "A shared MoneyControl code once booked one company's actions under another symbol (AF-20261118-06); judge prices by TEJ/NSE, not this table alone."
+ ],
+ "columns": {
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "ex_date": {
+   "meaning": "Ex-date of the action: first session the stock trades without the entitlement.",
+   "unit": "date",
+   "terminology": "ex-date",
+   "reference": null,
+   "caveat": null
+  },
+  "action_type": {
+   "meaning": "Kind of action: DIVIDEND, SPLIT, BONUS, OTHER, or a results/board-meeting entry.",
+   "unit": "text",
+   "terminology": "corporate action type",
+   "reference": null,
+   "caveat": null
+  },
+  "ratio": {
+   "meaning": "Split/bonus ratio as a price factor (e.g. 2 for 1:2); NULL for dividends and ratio-less actions.",
+   "unit": "ratio",
+   "terminology": "adjustment ratio",
+   "reference": null,
+   "caveat": "NULL on 94% of rows"
+  },
+  "amount": {
+   "meaning": "Cash dividend per share.",
+   "unit": "INR per share",
+   "terminology": "dividend amount",
+   "reference": null,
+   "caveat": "Some providers send percent of face value; outcome_resolver ignores amounts above 20% of entry"
+  },
+  "source": {
+   "meaning": "Which provider or code path wrote the row.",
+   "unit": "text",
+   "terminology": "provenance",
+   "reference": null,
+   "caveat": null
+  },
+  "ingested_at": {
+   "meaning": "When the row was written (text timestamp, UTC).",
+   "unit": "timestamp text",
+   "terminology": "ingest time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

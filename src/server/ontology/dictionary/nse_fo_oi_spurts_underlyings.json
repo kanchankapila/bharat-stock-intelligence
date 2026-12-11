@@ -1,0 +1,124 @@
+{
+ "table": "nse_fo_oi_spurts_underlyings",
+ "purpose": "NSE OI-spurts screen per underlying: latest and previous OI, change, average, volume and values.",
+ "grain": "(trade_date, symbol): one row per underlying per day",
+ "category": "derivatives",
+ "status": "live",
+ "producers": [
+  "src/server/nse_fo_activity_fetcher.py"
+ ],
+ "source": "NSE API via nse_fo_activity_fetcher.py.",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "context_only",
+  "reason": "Same OI-change family as above: orders by reversal, does not pay."
+ },
+ "caveats": [],
+ "columns": {
+  "trade_date": {
+   "meaning": "Trading session the row describes (IST calendar date).",
+   "unit": "date",
+   "terminology": "session date",
+   "reference": null,
+   "caveat": null
+  },
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "latest_oi": {
+   "meaning": "Latest OI.",
+   "unit": "contracts",
+   "terminology": "OI",
+   "reference": null,
+   "caveat": null
+  },
+  "prev_oi": {
+   "meaning": "Previous OI.",
+   "unit": "contracts",
+   "terminology": "previous OI",
+   "reference": null,
+   "caveat": null
+  },
+  "change_in_oi": {
+   "meaning": "OI change.",
+   "unit": "contracts",
+   "terminology": "OI change",
+   "reference": null,
+   "caveat": null
+  },
+  "avg_in_oi": {
+   "meaning": "Average OI change.",
+   "unit": "percent",
+   "terminology": "average OI change",
+   "reference": null,
+   "caveat": null
+  },
+  "volume": {
+   "meaning": "Shares traded in the session.",
+   "unit": "shares",
+   "terminology": "volume",
+   "reference": null,
+   "caveat": null
+  },
+  "fut_value": {
+   "meaning": "Futures value.",
+   "unit": "INR lakh",
+   "terminology": "futures value",
+   "reference": null,
+   "caveat": null
+  },
+  "opt_value": {
+   "meaning": "Options value.",
+   "unit": "INR lakh",
+   "terminology": "options value",
+   "reference": null,
+   "caveat": null
+  },
+  "total_value": {
+   "meaning": "Total value.",
+   "unit": "INR lakh",
+   "terminology": "total value",
+   "reference": null,
+   "caveat": null
+  },
+  "prem_value": {
+   "meaning": "Premium value.",
+   "unit": "INR lakh",
+   "terminology": "premium value",
+   "reference": null,
+   "caveat": null
+  },
+  "underlying_value": {
+   "meaning": "Underlying price.",
+   "unit": "INR",
+   "terminology": "underlying",
+   "reference": null,
+   "caveat": null
+  },
+  "snapshot_at": {
+   "meaning": "NSE snapshot time.",
+   "unit": "timestamp",
+   "terminology": "snapshot time",
+   "reference": null,
+   "caveat": null
+  },
+  "source": {
+   "meaning": "Which provider or code path wrote the row.",
+   "unit": "text",
+   "terminology": "provenance",
+   "reference": null,
+   "caveat": null
+  },
+  "fetched_at": {
+   "meaning": "When the producer fetched this data from its source.",
+   "unit": "timestamp",
+   "terminology": "fetch time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

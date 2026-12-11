@@ -1,0 +1,92 @@
+{
+ "table": "earnings_calendar_snapshots",
+ "purpose": "Daily snapshots of the upcoming results calendar (expected result date and consensus EPS/revenue) so a later reader can see what was known on each date.",
+ "grain": "(snapshot_date, provider_symbol, result_date): one row per company per snapshot",
+ "category": "news_events",
+ "status": "live",
+ "producers": [
+  "src/server/investsights_earnings_calendar_fetcher.py"
+ ],
+ "source": "InvestSights (FMP-backed) earnings calendar, daily.",
+ "training_use": "allowed",
+ "scoring": {
+  "verdict": "context_only",
+  "reason": "A point-in-time event calendar; useful for event windows and the days-to-results countdown, not a ranking signal."
+ },
+ "caveats": [
+  "symbol is NULL on ~3% (provider symbols with no NSE mapping).",
+  "EPS estimates are missing on about half the rows."
+ ],
+ "columns": {
+  "snapshot_date": {
+   "meaning": "Date the calendar was captured.",
+   "unit": "date",
+   "terminology": "snapshot date",
+   "reference": null,
+   "caveat": null
+  },
+  "provider_symbol": {
+   "meaning": "Provider ticker (Yahoo-style, e.g. SWIGGY.NS).",
+   "unit": "text",
+   "terminology": "provider symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "result_date": {
+   "meaning": "Expected results date as known on the snapshot date.",
+   "unit": "date",
+   "terminology": "expected result date",
+   "reference": null,
+   "caveat": null
+  },
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "exchange": {
+   "meaning": "Exchange code (NSE/BSE).",
+   "unit": "text",
+   "terminology": "exchange",
+   "reference": null,
+   "caveat": null
+  },
+  "eps_estimated": {
+   "meaning": "Consensus EPS estimate for the quarter.",
+   "unit": "INR",
+   "terminology": "consensus EPS",
+   "reference": null,
+   "caveat": null
+  },
+  "revenue_estimated": {
+   "meaning": "Consensus revenue estimate.",
+   "unit": "INR",
+   "terminology": "consensus revenue",
+   "reference": null,
+   "caveat": null
+  },
+  "is_announced": {
+   "meaning": "1 if the results had already been announced.",
+   "unit": "flag",
+   "terminology": "announced flag",
+   "reference": null,
+   "caveat": null
+  },
+  "source": {
+   "meaning": "Which provider or code path wrote the row.",
+   "unit": "text",
+   "terminology": "provenance",
+   "reference": null,
+   "caveat": null
+  },
+  "known_at": {
+   "meaning": "When the snapshot was written.",
+   "unit": "timestamp",
+   "terminology": "knowledge time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

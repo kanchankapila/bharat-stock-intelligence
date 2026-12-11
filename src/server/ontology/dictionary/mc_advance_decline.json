@@ -1,0 +1,68 @@
+{
+ "table": "mc_advance_decline",
+ "purpose": "Daily advances, declines and unchanged counts on NSE and BSE from MoneyControl.",
+ "grain": "(date, exchange): one row per exchange per day",
+ "category": "macro_market",
+ "status": "live",
+ "producers": [
+  "src/server/mc_advance_decline_fetcher.py"
+ ],
+ "source": "MoneyControl.",
+ "training_use": "context",
+ "scoring": {
+  "verdict": "already_used",
+  "reason": "Breadth input to market_breadth."
+ },
+ "caveats": [],
+ "columns": {
+  "date": {
+   "meaning": "Trading session the row describes (IST calendar date).",
+   "unit": "date",
+   "terminology": "session date",
+   "reference": null,
+   "caveat": null
+  },
+  "exchange": {
+   "meaning": "Exchange code (NSE/BSE).",
+   "unit": "text",
+   "terminology": "exchange",
+   "reference": null,
+   "caveat": null
+  },
+  "advances": {
+   "meaning": "Stocks that rose.",
+   "unit": "count",
+   "terminology": "advances",
+   "reference": null,
+   "caveat": null
+  },
+  "declines": {
+   "meaning": "Stocks that fell.",
+   "unit": "count",
+   "terminology": "declines",
+   "reference": null,
+   "caveat": null
+  },
+  "unchanged": {
+   "meaning": "Unchanged.",
+   "unit": "count",
+   "terminology": "unchanged",
+   "reference": null,
+   "caveat": null
+  },
+  "adv_dec_ratio": {
+   "meaning": "Advances / (advances + declines).",
+   "unit": "fraction",
+   "terminology": "A/D ratio",
+   "reference": null,
+   "caveat": null
+  },
+  "fetched_at": {
+   "meaning": "Fetch time (text).",
+   "unit": "timestamp text",
+   "terminology": "fetch time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

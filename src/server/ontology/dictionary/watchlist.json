@@ -1,0 +1,75 @@
+{
+ "table": "watchlist",
+ "purpose": "User watchlists (symbol, price when added).",
+ "grain": "(userId, symbol)",
+ "category": "operations",
+ "status": "dormant",
+ "producers": [
+  "src/server/routers/user.router.ts"
+ ],
+ "source": "user.router.ts.",
+ "training_use": "forbidden",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "User data; empty."
+ },
+ "caveats": [],
+ "columns": {
+  "userId": {
+   "meaning": "User.",
+   "unit": "text",
+   "terminology": "user id",
+   "reference": null,
+   "caveat": null
+  },
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "addedAt": {
+   "meaning": "Added.",
+   "unit": "timestamp",
+   "terminology": "added time",
+   "reference": null,
+   "caveat": null
+  },
+  "price": {
+   "meaning": "Price when added.",
+   "unit": "INR",
+   "terminology": "price",
+   "reference": null,
+   "caveat": null
+  },
+  "name": {
+   "meaning": "Display name as the source spells it.",
+   "unit": "text",
+   "terminology": "name",
+   "reference": null,
+   "caveat": null
+  },
+  "source": {
+   "meaning": "Which provider or code path wrote the row.",
+   "unit": "text",
+   "terminology": "provenance",
+   "reference": null,
+   "caveat": null
+  },
+  "created_at": {
+   "meaning": "When the row was first inserted.",
+   "unit": "timestamp",
+   "terminology": "row creation time",
+   "reference": null,
+   "caveat": null
+  },
+  "updated_at": {
+   "meaning": "When the row was last modified.",
+   "unit": "timestamp",
+   "terminology": "row update time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

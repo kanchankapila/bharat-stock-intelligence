@@ -1,0 +1,145 @@
+{
+ "table": "signal_actions",
+ "purpose": "User actions on a signal (executed, entry/exit actual vs recommended, P&L).",
+ "grain": "(id): one row per user action",
+ "category": "operations",
+ "status": "dormant",
+ "producers": [
+  "src/server/routers/signals.router.ts"
+ ],
+ "source": "signals.router.ts (user input).",
+ "training_use": "forbidden",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "User journal; empty."
+ },
+ "caveats": [],
+ "columns": {
+  "id": {
+   "meaning": "Surrogate row id assigned by the database.",
+   "unit": "integer",
+   "terminology": "surrogate key",
+   "reference": null,
+   "caveat": null
+  },
+  "signal_id": {
+   "meaning": "Signal acted on.",
+   "unit": "id",
+   "terminology": "signal id",
+   "reference": null,
+   "caveat": null
+  },
+  "signal_source": {
+   "meaning": "Signal table/source.",
+   "unit": "text",
+   "terminology": "signal source",
+   "reference": null,
+   "caveat": null
+  },
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "user_id": {
+   "meaning": "User.",
+   "unit": "text",
+   "terminology": "user id",
+   "reference": null,
+   "caveat": null
+  },
+  "action_type": {
+   "meaning": "Action taken.",
+   "unit": "text",
+   "terminology": "action",
+   "reference": null,
+   "caveat": null
+  },
+  "executed_at": {
+   "meaning": "When.",
+   "unit": "timestamp",
+   "terminology": "execution time",
+   "reference": null,
+   "caveat": null
+  },
+  "quantity": {
+   "meaning": "Shares.",
+   "unit": "shares",
+   "terminology": "quantity",
+   "reference": null,
+   "caveat": null
+  },
+  "entry_price_rec": {
+   "meaning": "Recommended entry.",
+   "unit": "INR",
+   "terminology": "recommended entry",
+   "reference": null,
+   "caveat": null
+  },
+  "entry_actual": {
+   "meaning": "Actual entry.",
+   "unit": "INR",
+   "terminology": "entry price",
+   "reference": null,
+   "caveat": null
+  },
+  "target_price_rec": {
+   "meaning": "Recommended target.",
+   "unit": "INR",
+   "terminology": "target",
+   "reference": null,
+   "caveat": null
+  },
+  "exit_price_actual": {
+   "meaning": "Actual exit.",
+   "unit": "INR",
+   "terminology": "exit price",
+   "reference": null,
+   "caveat": null
+  },
+  "exit_date": {
+   "meaning": "Exit time.",
+   "unit": "timestamp",
+   "terminology": "exit time",
+   "reference": null,
+   "caveat": null
+  },
+  "pnl": {
+   "meaning": "Profit/loss.",
+   "unit": "INR",
+   "terminology": "P&L",
+   "reference": null,
+   "caveat": null
+  },
+  "pnl_pct": {
+   "meaning": "Profit/loss.",
+   "unit": "percent",
+   "terminology": "P&L",
+   "reference": null,
+   "caveat": null
+  },
+  "notes": {
+   "meaning": "Free-text notes written by the producer.",
+   "unit": "text",
+   "terminology": "notes",
+   "reference": null,
+   "caveat": null
+  },
+  "created_at": {
+   "meaning": "When the row was first inserted.",
+   "unit": "timestamp",
+   "terminology": "row creation time",
+   "reference": null,
+   "caveat": null
+  },
+  "updated_at": {
+   "meaning": "When the row was last modified.",
+   "unit": "timestamp",
+   "terminology": "row update time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

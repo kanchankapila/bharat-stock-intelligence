@@ -1,0 +1,54 @@
+{
+ "table": "v_endpoint_discovery_summary",
+ "purpose": "View: endpoint counts and mean latency per provider/category/method.",
+ "grain": "(provider, category, http_method)",
+ "category": "reference_master",
+ "status": "live",
+ "producers": [
+  "db/schema.postgres.sql (view)"
+ ],
+ "source": "View over the endpoint registry.",
+ "training_use": "forbidden",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "Catalog view."
+ },
+ "caveats": [],
+ "columns": {
+  "provider": {
+   "meaning": "Vendor.",
+   "unit": "text",
+   "terminology": "provider",
+   "reference": null,
+   "caveat": null
+  },
+  "category": {
+   "meaning": "Category.",
+   "unit": "text",
+   "terminology": "category",
+   "reference": null,
+   "caveat": null
+  },
+  "http_method": {
+   "meaning": "Method.",
+   "unit": "text",
+   "terminology": "method",
+   "reference": null,
+   "caveat": null
+  },
+  "endpoint_count": {
+   "meaning": "Endpoints.",
+   "unit": "count",
+   "terminology": "endpoints",
+   "reference": null,
+   "caveat": null
+  },
+  "avg_latency_ms": {
+   "meaning": "Mean latency.",
+   "unit": "ms",
+   "terminology": "latency",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

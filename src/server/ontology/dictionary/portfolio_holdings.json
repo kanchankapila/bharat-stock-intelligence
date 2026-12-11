@@ -1,0 +1,96 @@
+{
+ "table": "portfolio_holdings",
+ "purpose": "User portfolio holdings entered in the app (quantity, buy/sell price and date).",
+ "grain": "(id): one row per holding",
+ "category": "operations",
+ "status": "dormant",
+ "producers": [
+  "src/server/routers/portfolio.router.ts"
+ ],
+ "source": "portfolio.router.ts (user input).",
+ "training_use": "forbidden",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "User data; empty."
+ },
+ "caveats": [],
+ "columns": {
+  "id": {
+   "meaning": "Surrogate row id assigned by the database.",
+   "unit": "integer",
+   "terminology": "surrogate key",
+   "reference": null,
+   "caveat": null
+  },
+  "userId": {
+   "meaning": "Owning user.",
+   "unit": "text",
+   "terminology": "user id",
+   "reference": null,
+   "caveat": null
+  },
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "quantity": {
+   "meaning": "Shares held.",
+   "unit": "shares",
+   "terminology": "quantity",
+   "reference": null,
+   "caveat": null
+  },
+  "buyPrice": {
+   "meaning": "Buy price.",
+   "unit": "INR",
+   "terminology": "buy price",
+   "reference": null,
+   "caveat": null
+  },
+  "buyDate": {
+   "meaning": "Buy date (text).",
+   "unit": "date text",
+   "terminology": "buy date",
+   "reference": null,
+   "caveat": null
+  },
+  "sellPrice": {
+   "meaning": "Sell price.",
+   "unit": "INR",
+   "terminology": "sell price",
+   "reference": null,
+   "caveat": null
+  },
+  "sellDate": {
+   "meaning": "Sell date (text).",
+   "unit": "date text",
+   "terminology": "sell date",
+   "reference": null,
+   "caveat": null
+  },
+  "notes": {
+   "meaning": "Free-text notes written by the producer.",
+   "unit": "text",
+   "terminology": "notes",
+   "reference": null,
+   "caveat": null
+  },
+  "createdAt": {
+   "meaning": "Created.",
+   "unit": "timestamp",
+   "terminology": "creation time",
+   "reference": null,
+   "caveat": null
+  },
+  "updatedAt": {
+   "meaning": "Updated.",
+   "unit": "timestamp",
+   "terminology": "update time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

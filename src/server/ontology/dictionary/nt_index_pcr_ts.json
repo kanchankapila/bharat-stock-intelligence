@@ -1,0 +1,79 @@
+{
+ "table": "nt_index_pcr_ts",
+ "purpose": "Intraday time series of index PCR, volume PCR and change-OI PCR per index and expiry (NiftyTrader), plus India VIX rows.",
+ "grain": "(index_name, ts, expiry): one row per index per timestamp",
+ "category": "derivatives",
+ "status": "live",
+ "producers": [
+  "src/server/nt_pcr_ts_fetcher.py",
+  "src/server/nt_vix_fetcher.py"
+ ],
+ "source": "NiftyTrader via nt_pcr_ts_fetcher.py and nt_vix_fetcher.py.",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "already_used",
+  "reason": "Index PCR feeds market-regime features (feature_engineering.py)."
+ },
+ "caveats": [
+  "The VIX writer stores VIX level in pcr for its own index_name rows (values like 24000 are index levels mis-stored by old rows).",
+  "ts is text; parse before ordering."
+ ],
+ "columns": {
+  "index_name": {
+   "meaning": "Index (or VIX).",
+   "unit": "text",
+   "terminology": "index",
+   "reference": null,
+   "caveat": null
+  },
+  "ts": {
+   "meaning": "Timestamp (text, IST).",
+   "unit": "timestamp text",
+   "terminology": "time",
+   "reference": null,
+   "caveat": null
+  },
+  "expiry": {
+   "meaning": "Expiry (text).",
+   "unit": "date text",
+   "terminology": "expiry",
+   "reference": null,
+   "caveat": null
+  },
+  "pcr": {
+   "meaning": "Put/call OI ratio (VIX level for VIX rows).",
+   "unit": "ratio",
+   "terminology": "PCR",
+   "reference": null,
+   "caveat": null
+  },
+  "volume_pcr": {
+   "meaning": "Put/call volume ratio.",
+   "unit": "ratio",
+   "terminology": "volume PCR",
+   "reference": null,
+   "caveat": null
+  },
+  "change_oi_pcr": {
+   "meaning": "Put/call OI-change ratio.",
+   "unit": "ratio",
+   "terminology": "change-OI PCR",
+   "reference": null,
+   "caveat": null
+  },
+  "index_close": {
+   "meaning": "Index level.",
+   "unit": "index points",
+   "terminology": "index close",
+   "reference": null,
+   "caveat": null
+  },
+  "fetched_at": {
+   "meaning": "Fetch time (text).",
+   "unit": "timestamp text",
+   "terminology": "fetch time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

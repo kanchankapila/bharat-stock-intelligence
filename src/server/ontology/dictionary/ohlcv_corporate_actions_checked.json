@@ -1,0 +1,33 @@
+{
+ "table": "ohlcv_corporate_actions_checked",
+ "purpose": "Which symbols the OHLCV quality job last checked for unapplied corporate actions, and when.",
+ "grain": "(symbol): one row per symbol",
+ "category": "operations",
+ "status": "live",
+ "producers": [
+  "src/server/ohlcv_quality.py"
+ ],
+ "source": "ohlcv_quality.py.",
+ "training_use": "forbidden",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "Bookkeeping."
+ },
+ "caveats": [],
+ "columns": {
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "checked_at": {
+   "meaning": "Last check time.",
+   "unit": "timestamp",
+   "terminology": "check time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

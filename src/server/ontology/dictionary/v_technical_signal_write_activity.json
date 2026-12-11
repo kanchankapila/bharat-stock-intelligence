@@ -1,0 +1,82 @@
+{
+ "table": "v_technical_signal_write_activity",
+ "purpose": "View: per (symbol, date, column, hour) how many writes and which writers touched technical_signals: the runtime lineage ledger.",
+ "grain": "(symbol, signal_date, column_name, write_hour)",
+ "category": "operations",
+ "status": "live",
+ "producers": [
+  "db/schema.postgres.sql (view)"
+ ],
+ "source": "View over the technical_signals write-observation ledger.",
+ "training_use": "forbidden",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "Lineage/debugging."
+ },
+ "caveats": [],
+ "columns": {
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "signal_date": {
+   "meaning": "technical_signals date.",
+   "unit": "date",
+   "terminology": "signal date",
+   "reference": null,
+   "caveat": null
+  },
+  "column_name": {
+   "meaning": "Column written.",
+   "unit": "text",
+   "terminology": "column",
+   "reference": null,
+   "caveat": null
+  },
+  "write_hour": {
+   "meaning": "Hour bucket.",
+   "unit": "timestamp",
+   "terminology": "write hour",
+   "reference": null,
+   "caveat": null
+  },
+  "write_count": {
+   "meaning": "Writes.",
+   "unit": "count",
+   "terminology": "writes",
+   "reference": null,
+   "caveat": null
+  },
+  "writer_count": {
+   "meaning": "Distinct writers.",
+   "unit": "count",
+   "terminology": "writers",
+   "reference": null,
+   "caveat": null
+  },
+  "writers": {
+   "meaning": "Writer names.",
+   "unit": "text[]",
+   "terminology": "writers",
+   "reference": null,
+   "caveat": null
+  },
+  "first_write_at": {
+   "meaning": "First write.",
+   "unit": "timestamp",
+   "terminology": "first write",
+   "reference": null,
+   "caveat": null
+  },
+  "last_write_at": {
+   "meaning": "Last write.",
+   "unit": "timestamp",
+   "terminology": "last write",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

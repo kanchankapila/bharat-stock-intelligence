@@ -1,0 +1,171 @@
+{
+ "table": "news_sentiment_items",
+ "purpose": "Scored news items: sentiment label and score, impact, category, tagged symbols, sector, and FinBERT tone probabilities; the source of news features.",
+ "grain": "(id): one row per news item",
+ "category": "news_events",
+ "status": "live",
+ "producers": [
+  "scripts/retag_news.ts",
+  "src/server/finbert_scorer.py",
+  "src/server/newsSentimentService.ts"
+ ],
+ "source": "newsSentimentService.ts; FinBERT tone by finbert_scorer.py; retags by retag_news.ts.",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "already_used",
+  "reason": "Feeds news_sentiment_score / news_impact_count features; no next-day edge on corrected tags."
+ },
+ "caveats": [
+  "Scores are frozen at insert; published_at is not always the availability time (August onward is trustworthy).",
+  "FinBERT tone columns are 88% NULL."
+ ],
+ "columns": {
+  "id": {
+   "meaning": "Item id.",
+   "unit": "text",
+   "terminology": "item id",
+   "reference": null,
+   "caveat": null
+  },
+  "title": {
+   "meaning": "Headline or title text from the source.",
+   "unit": "text",
+   "terminology": "title",
+   "reference": null,
+   "caveat": null
+  },
+  "summary": {
+   "meaning": "Summary/subject.",
+   "unit": "text",
+   "terminology": "summary",
+   "reference": null,
+   "caveat": null
+  },
+  "source": {
+   "meaning": "Which provider or code path wrote the row.",
+   "unit": "text",
+   "terminology": "provenance",
+   "reference": null,
+   "caveat": null
+  },
+  "source_type": {
+   "meaning": "INDIAN or GLOBAL.",
+   "unit": "text",
+   "terminology": "source type",
+   "reference": null,
+   "caveat": null
+  },
+  "url": {
+   "meaning": "Source URL of the item.",
+   "unit": "text",
+   "terminology": "URL",
+   "reference": null,
+   "caveat": null
+  },
+  "published_at": {
+   "meaning": "Publication time.",
+   "unit": "timestamp",
+   "terminology": "publish time",
+   "reference": null,
+   "caveat": null
+  },
+  "fetched_at": {
+   "meaning": "When the producer fetched this data from its source.",
+   "unit": "timestamp",
+   "terminology": "fetch time",
+   "reference": null,
+   "caveat": null
+  },
+  "sentiment": {
+   "meaning": "BULLISH, BEARISH or NEUTRAL.",
+   "unit": "text",
+   "terminology": "sentiment",
+   "reference": null,
+   "caveat": null
+  },
+  "sentiment_score": {
+   "meaning": "-1..1 score.",
+   "unit": "-1..1",
+   "terminology": "sentiment score",
+   "reference": null,
+   "caveat": null
+  },
+  "impact": {
+   "meaning": "LOW, MEDIUM or HIGH.",
+   "unit": "text",
+   "terminology": "impact",
+   "reference": null,
+   "caveat": null
+  },
+  "category": {
+   "meaning": "News category.",
+   "unit": "text",
+   "terminology": "category",
+   "reference": null,
+   "caveat": null
+  },
+  "symbols_json": {
+   "meaning": "Tagged NSE symbols (JSON list).",
+   "unit": "json",
+   "terminology": "tagged symbols",
+   "reference": null,
+   "caveat": null
+  },
+  "sector": {
+   "meaning": "Sector label from the source's own taxonomy (not harmonised across vendors).",
+   "unit": "text",
+   "terminology": "sector",
+   "reference": null,
+   "caveat": null
+  },
+  "ai_scored": {
+   "meaning": "1 if scored by an LLM.",
+   "unit": "flag",
+   "terminology": "AI scored",
+   "reference": null,
+   "caveat": null
+  },
+  "tone_pos": {
+   "meaning": "FinBERT positive probability.",
+   "unit": "probability",
+   "terminology": "FinBERT positive",
+   "reference": null,
+   "caveat": null
+  },
+  "tone_neg": {
+   "meaning": "FinBERT negative probability.",
+   "unit": "probability",
+   "terminology": "FinBERT negative",
+   "reference": null,
+   "caveat": null
+  },
+  "tone_neu": {
+   "meaning": "FinBERT neutral probability.",
+   "unit": "probability",
+   "terminology": "FinBERT neutral",
+   "reference": null,
+   "caveat": null
+  },
+  "tone_label": {
+   "meaning": "FinBERT label.",
+   "unit": "text",
+   "terminology": "FinBERT label",
+   "reference": null,
+   "caveat": null
+  },
+  "tone_score": {
+   "meaning": "FinBERT score of the label.",
+   "unit": "probability",
+   "terminology": "FinBERT score",
+   "reference": null,
+   "caveat": null
+  },
+  "sentiment_conflict": {
+   "meaning": "Disagreement between rule sentiment and FinBERT.",
+   "unit": "0-1",
+   "terminology": "sentiment conflict",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

@@ -1,0 +1,110 @@
+{
+ "table": "nse_corporate_announcements",
+ "purpose": "NSE corporate announcements (category, subject, attachment, industry, announced/disseminated times).",
+ "grain": "(seq_id): one row per announcement",
+ "category": "news_events",
+ "status": "live",
+ "producers": [
+  "src/server/nse_corporate_announcements_fetcher.py"
+ ],
+ "source": "NSE API via nse_corporate_announcements_fetcher.py.",
+ "training_use": "allowed",
+ "scoring": {
+  "verdict": "context_only",
+  "reason": "Event source for classifiers and timing; categories condition, they do not rank."
+ },
+ "caveats": [],
+ "columns": {
+  "seq_id": {
+   "meaning": "NSE sequence id.",
+   "unit": "text",
+   "terminology": "announcement id",
+   "reference": null,
+   "caveat": null
+  },
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "isin": {
+   "meaning": "ISIN of the security (12 characters; INE + 4-char issuer + 2-char instrument + check).",
+   "unit": "text",
+   "terminology": "ISIN",
+   "reference": null,
+   "caveat": null
+  },
+  "company_name": {
+   "meaning": "Company name as the source spells it.",
+   "unit": "text",
+   "terminology": "company name",
+   "reference": null,
+   "caveat": null
+  },
+  "category": {
+   "meaning": "NSE announcement category.",
+   "unit": "text",
+   "terminology": "category",
+   "reference": null,
+   "caveat": null
+  },
+  "summary": {
+   "meaning": "Subject text.",
+   "unit": "text",
+   "terminology": "summary",
+   "reference": null,
+   "caveat": null
+  },
+  "attachment_url": {
+   "meaning": "Attachment PDF URL ('-' if none).",
+   "unit": "text",
+   "terminology": "URL",
+   "reference": null,
+   "caveat": null
+  },
+  "industry": {
+   "meaning": "Industry label from the source's own taxonomy.",
+   "unit": "text",
+   "terminology": "industry",
+   "reference": null,
+   "caveat": null
+  },
+  "announced_at": {
+   "meaning": "Company submission time.",
+   "unit": "timestamp",
+   "terminology": "announcement time",
+   "reference": null,
+   "caveat": null
+  },
+  "disseminated_at": {
+   "meaning": "NSE dissemination time (when the market could know).",
+   "unit": "timestamp",
+   "terminology": "dissemination time",
+   "reference": null,
+   "caveat": null
+  },
+  "has_xbrl": {
+   "meaning": "true if an XBRL file is attached.",
+   "unit": "boolean",
+   "terminology": "XBRL flag",
+   "reference": null,
+   "caveat": null
+  },
+  "source": {
+   "meaning": "Which provider or code path wrote the row.",
+   "unit": "text",
+   "terminology": "provenance",
+   "reference": null,
+   "caveat": null
+  },
+  "fetched_at": {
+   "meaning": "When the producer fetched this data from its source.",
+   "unit": "timestamp",
+   "terminology": "fetch time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

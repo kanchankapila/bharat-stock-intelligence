@@ -1,0 +1,154 @@
+{
+ "table": "nse_participant_positions",
+ "purpose": "NSE participant-wise open interest and volume (Client, DII, FII, Pro, Total) by instrument and side, daily since 2022.",
+ "grain": "(trade_date, kind, client_type): one row per participant per measure per day",
+ "category": "derivatives",
+ "status": "live",
+ "producers": [
+  "src/server/nse_fo_market_positioning_fetcher.py"
+ ],
+ "source": "NSE archives (fao_participant_oi / vol) via nse_fo_market_positioning_fetcher.py.",
+ "training_use": "allowed",
+ "scoring": {
+  "verdict": "candidate",
+  "reason": "Market-level positioning (FII index-futures long/short ratio) has history back to 2022; a timing context, not a cross-sectional ranker. Untested."
+ },
+ "caveats": [
+  "Market-wide, not per stock."
+ ],
+ "columns": {
+  "trade_date": {
+   "meaning": "Trading session the row describes (IST calendar date).",
+   "unit": "date",
+   "terminology": "session date",
+   "reference": null,
+   "caveat": null
+  },
+  "kind": {
+   "meaning": "oi (open interest) or vol (volume).",
+   "unit": "text",
+   "terminology": "measure",
+   "reference": null,
+   "caveat": null
+  },
+  "client_type": {
+   "meaning": "CLIENT, DII, FII, PRO or TOTAL.",
+   "unit": "text",
+   "terminology": "participant",
+   "reference": null,
+   "caveat": null
+  },
+  "fut_idx_long": {
+   "meaning": "Long index futures.",
+   "unit": "contracts",
+   "terminology": "index futures long",
+   "reference": null,
+   "caveat": null
+  },
+  "fut_idx_short": {
+   "meaning": "Short index futures.",
+   "unit": "contracts",
+   "terminology": "index futures short",
+   "reference": null,
+   "caveat": null
+  },
+  "fut_stk_long": {
+   "meaning": "Long stock futures.",
+   "unit": "contracts",
+   "terminology": "stock futures long",
+   "reference": null,
+   "caveat": null
+  },
+  "fut_stk_short": {
+   "meaning": "Short stock futures.",
+   "unit": "contracts",
+   "terminology": "stock futures short",
+   "reference": null,
+   "caveat": null
+  },
+  "opt_idx_call_long": {
+   "meaning": "Long index calls.",
+   "unit": "contracts",
+   "terminology": "index call long",
+   "reference": null,
+   "caveat": null
+  },
+  "opt_idx_put_long": {
+   "meaning": "Long index puts.",
+   "unit": "contracts",
+   "terminology": "index put long",
+   "reference": null,
+   "caveat": null
+  },
+  "opt_idx_call_short": {
+   "meaning": "Short index calls.",
+   "unit": "contracts",
+   "terminology": "index call short",
+   "reference": null,
+   "caveat": null
+  },
+  "opt_idx_put_short": {
+   "meaning": "Short index puts.",
+   "unit": "contracts",
+   "terminology": "index put short",
+   "reference": null,
+   "caveat": null
+  },
+  "opt_stk_call_long": {
+   "meaning": "Long stock calls.",
+   "unit": "contracts",
+   "terminology": "stock call long",
+   "reference": null,
+   "caveat": null
+  },
+  "opt_stk_put_long": {
+   "meaning": "Long stock puts.",
+   "unit": "contracts",
+   "terminology": "stock put long",
+   "reference": null,
+   "caveat": null
+  },
+  "opt_stk_call_short": {
+   "meaning": "Short stock calls.",
+   "unit": "contracts",
+   "terminology": "stock call short",
+   "reference": null,
+   "caveat": null
+  },
+  "opt_stk_put_short": {
+   "meaning": "Short stock puts.",
+   "unit": "contracts",
+   "terminology": "stock put short",
+   "reference": null,
+   "caveat": null
+  },
+  "total_long": {
+   "meaning": "Total long contracts.",
+   "unit": "contracts",
+   "terminology": "total long",
+   "reference": null,
+   "caveat": null
+  },
+  "total_short": {
+   "meaning": "Total short contracts.",
+   "unit": "contracts",
+   "terminology": "total short",
+   "reference": null,
+   "caveat": null
+  },
+  "source": {
+   "meaning": "Which provider or code path wrote the row.",
+   "unit": "text",
+   "terminology": "provenance",
+   "reference": null,
+   "caveat": null
+  },
+  "fetched_at": {
+   "meaning": "When the producer fetched this data from its source.",
+   "unit": "timestamp",
+   "terminology": "fetch time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

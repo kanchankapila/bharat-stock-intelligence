@@ -1,0 +1,98 @@
+{
+ "table": "stock_corporate_action_history",
+ "purpose": "MoneyControl corporate-action history (dividend, bonus, rights, split) with announce/record dates, ratio and amount, back to the 1990s.",
+ "grain": "(symbol, action_type, event_key)",
+ "category": "reference_master",
+ "status": "live",
+ "producers": [
+  "src/server/mc_corporate_actions_fetcher.py"
+ ],
+ "source": "mc_corporate_actions_fetcher.py.",
+ "training_use": "context",
+ "scoring": {
+  "verdict": "context_only",
+  "reason": "Event reference for adjustment factors and dividend features."
+ },
+ "caveats": [
+  "MC dates use 0000-00-00 for unknowns (see event_key)."
+ ],
+ "columns": {
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "action_type": {
+   "meaning": "dividend, bonus, rights or split.",
+   "unit": "text",
+   "terminology": "action type",
+   "reference": null,
+   "caveat": null
+  },
+  "event_key": {
+   "meaning": "Dedup key built from MC fields.",
+   "unit": "text",
+   "terminology": "event key",
+   "reference": null,
+   "caveat": null
+  },
+  "announce_date": {
+   "meaning": "Announcement date.",
+   "unit": "date",
+   "terminology": "announcement date",
+   "reference": null,
+   "caveat": null
+  },
+  "record_date": {
+   "meaning": "Record date.",
+   "unit": "date",
+   "terminology": "record date",
+   "reference": null,
+   "caveat": null
+  },
+  "ratio_text": {
+   "meaning": "Ratio as printed (1:1).",
+   "unit": "text",
+   "terminology": "ratio",
+   "reference": null,
+   "caveat": null
+  },
+  "ratio_factor": {
+   "meaning": "Price adjustment factor implied.",
+   "unit": "ratio",
+   "terminology": "adjustment factor",
+   "reference": null,
+   "caveat": null
+  },
+  "amount": {
+   "meaning": "Dividend per share.",
+   "unit": "INR per share",
+   "terminology": "dividend",
+   "reference": null,
+   "caveat": null
+  },
+  "detail": {
+   "meaning": "Raw MC fields (JSON text).",
+   "unit": "json text",
+   "terminology": "detail",
+   "reference": null,
+   "caveat": null
+  },
+  "source": {
+   "meaning": "Which provider or code path wrote the row.",
+   "unit": "text",
+   "terminology": "provenance",
+   "reference": null,
+   "caveat": null
+  },
+  "fetched_at": {
+   "meaning": "Fetch time (text).",
+   "unit": "timestamp text",
+   "terminology": "fetch time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

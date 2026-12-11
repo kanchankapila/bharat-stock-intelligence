@@ -1,0 +1,82 @@
+{
+ "table": "market_identifier_gap",
+ "purpose": "Provider identifiers that could not be mapped to exactly one instrument (ambiguous or unknown), with candidates and retry counts.",
+ "grain": "(provider, scheme, identifier_value): one row per unresolved id",
+ "category": "reference_master",
+ "status": "live",
+ "producers": [
+  "src/server/semantic_identity.py"
+ ],
+ "source": "Semantic identity layer (bitemporal), built from nse_stocks by semantic_identity.py.",
+ "training_use": "forbidden",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "Data-quality worklist."
+ },
+ "caveats": [],
+ "columns": {
+  "provider": {
+   "meaning": "Provider of the id.",
+   "unit": "text",
+   "terminology": "provider",
+   "reference": null,
+   "caveat": null
+  },
+  "scheme": {
+   "meaning": "Id scheme.",
+   "unit": "text",
+   "terminology": "id scheme",
+   "reference": null,
+   "caveat": null
+  },
+  "identifier_value": {
+   "meaning": "The provider id.",
+   "unit": "text",
+   "terminology": "provider id",
+   "reference": null,
+   "caveat": null
+  },
+  "instrument_id": {
+   "meaning": "Resolved instrument (never set here).",
+   "unit": "integer",
+   "terminology": "instrument id",
+   "reference": null,
+   "caveat": "100% NULL"
+  },
+  "reason": {
+   "meaning": "Why it is unresolved.",
+   "unit": "text",
+   "terminology": "reason",
+   "reference": null,
+   "caveat": null
+  },
+  "candidate_instrument_ids": {
+   "meaning": "Candidate instruments.",
+   "unit": "integer[]",
+   "terminology": "candidates",
+   "reference": null,
+   "caveat": null
+  },
+  "first_seen": {
+   "meaning": "First seen.",
+   "unit": "timestamp",
+   "terminology": "first seen",
+   "reference": null,
+   "caveat": null
+  },
+  "last_seen": {
+   "meaning": "Last seen.",
+   "unit": "timestamp",
+   "terminology": "last seen",
+   "reference": null,
+   "caveat": null
+  },
+  "attempts": {
+   "meaning": "Resolution attempts.",
+   "unit": "count",
+   "terminology": "attempts",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

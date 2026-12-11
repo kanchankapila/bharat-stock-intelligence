@@ -1,0 +1,380 @@
+{
+ "table": "tl_financial_quality",
+ "purpose": "Financial-quality ratios per stock per as-of date: TTM cash flows, FCF yield, ROCE, coverage, EV/EBITDA, cash-flow CAGRs, and bank ratios (NIM, NPA, capital adequacy).",
+ "grain": "(symbol, as_of_date)",
+ "category": "fundamentals",
+ "status": "live",
+ "producers": [
+  "src/server/financial_ratios_fetcher.py"
+ ],
+ "source": "financial_ratios_fetcher.py (Trendlyne / MoneyControl financials).",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "candidate",
+  "reason": "Quality factors (ROCE, FCF yield, coverage) are classic; history starts 2026-07 so they are LOW-DATA for now."
+ },
+ "caveats": [
+  "capex_ttm, fcf_ttm, ebit_ttm, interest_expense_ttm, fcf_yield are 100% NULL: use the *_approx columns and read fcf_basis.",
+  "Bank ratios are 98% NULL (banks only).",
+  "TTM cash flows are in INR crore; market_cap is in INR."
+ ],
+ "columns": {
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "as_of_date": {
+   "meaning": "Date the values were true as of (point-in-time anchor).",
+   "unit": "date",
+   "terminology": "as-of date",
+   "reference": null,
+   "caveat": null
+  },
+  "cfo_ttm": {
+   "meaning": "Operating cash flow, trailing 12 months.",
+   "unit": "INR crore",
+   "terminology": "CFO",
+   "reference": null,
+   "caveat": null
+  },
+  "capex_ttm": {
+   "meaning": "Capex TTM.",
+   "unit": "INR crore",
+   "terminology": "capex",
+   "reference": null,
+   "caveat": "100% NULL"
+  },
+  "fcf_ttm": {
+   "meaning": "FCF TTM.",
+   "unit": "INR crore",
+   "terminology": "FCF",
+   "reference": null,
+   "caveat": "100% NULL"
+  },
+  "ebit_ttm": {
+   "meaning": "EBIT TTM.",
+   "unit": "INR crore",
+   "terminology": "EBIT",
+   "reference": null,
+   "caveat": "100% NULL"
+  },
+  "interest_expense_ttm": {
+   "meaning": "Interest expense TTM.",
+   "unit": "INR crore",
+   "terminology": "interest",
+   "reference": null,
+   "caveat": "100% NULL"
+  },
+  "market_cap": {
+   "meaning": "Market cap.",
+   "unit": "INR",
+   "terminology": "market cap",
+   "reference": null,
+   "caveat": null
+  },
+  "fcf_yield": {
+   "meaning": "FCF / market cap.",
+   "unit": "ratio",
+   "terminology": "FCF yield",
+   "reference": null,
+   "caveat": "100% NULL"
+  },
+  "interest_coverage": {
+   "meaning": "EBIT / interest.",
+   "unit": "ratio",
+   "terminology": "interest coverage",
+   "reference": null,
+   "caveat": null
+  },
+  "fetched_at": {
+   "meaning": "Fetch time (text).",
+   "unit": "timestamp text",
+   "terminology": "fetch time",
+   "reference": null,
+   "caveat": null
+  },
+  "cfi_ttm": {
+   "meaning": "Investing cash flow TTM.",
+   "unit": "INR crore",
+   "terminology": "CFI",
+   "reference": null,
+   "caveat": null
+  },
+  "fcf_ttm_approx": {
+   "meaning": "CFO + CFI proxy for FCF.",
+   "unit": "INR crore",
+   "terminology": "FCF proxy",
+   "reference": null,
+   "caveat": null
+  },
+  "fcf_yield_approx": {
+   "meaning": "Free cash flow / market cap.",
+   "unit": "percent",
+   "terminology": "FCF yield",
+   "reference": null,
+   "caveat": null
+  },
+  "roce": {
+   "meaning": "Return on capital employed.",
+   "unit": "percent",
+   "terminology": "ROCE",
+   "reference": null,
+   "caveat": null
+  },
+  "roce_trend": {
+   "meaning": "ROCE change.",
+   "unit": "percent points",
+   "terminology": "ROCE trend",
+   "reference": null,
+   "caveat": null
+  },
+  "quick_ratio": {
+   "meaning": "Quick ratio.",
+   "unit": "ratio",
+   "terminology": "quick ratio",
+   "reference": null,
+   "caveat": null
+  },
+  "ev_ebitda": {
+   "meaning": "EV / EBITDA.",
+   "unit": "ratio",
+   "terminology": "EV/EBITDA",
+   "reference": null,
+   "caveat": null
+  },
+  "asset_turnover": {
+   "meaning": "Revenue / assets.",
+   "unit": "ratio",
+   "terminology": "asset turnover",
+   "reference": null,
+   "caveat": null
+  },
+  "cfo_growth": {
+   "meaning": "Operating cash flow growth.",
+   "unit": "percent",
+   "terminology": "CFO growth",
+   "reference": null,
+   "caveat": null
+  },
+  "nim": {
+   "meaning": "Net interest margin (banks).",
+   "unit": "percent",
+   "terminology": "NIM",
+   "reference": null,
+   "caveat": null
+  },
+  "cost_to_income": {
+   "meaning": "Cost-to-income (banks).",
+   "unit": "percent",
+   "terminology": "cost/income",
+   "reference": null,
+   "caveat": null
+  },
+  "int_income_earning_assets": {
+   "meaning": "Interest income / earning assets.",
+   "unit": "percent",
+   "terminology": "yield on assets",
+   "reference": null,
+   "caveat": null
+  },
+  "non_int_income_earning_assets": {
+   "meaning": "Non-interest income / earning assets.",
+   "unit": "percent",
+   "terminology": "fee yield",
+   "reference": null,
+   "caveat": null
+  },
+  "op_profit_earning_assets": {
+   "meaning": "Operating profit / earning assets.",
+   "unit": "percent",
+   "terminology": "operating return",
+   "reference": null,
+   "caveat": null
+  },
+  "op_expense_earning_assets": {
+   "meaning": "Operating expense / earning assets.",
+   "unit": "percent",
+   "terminology": "opex ratio",
+   "reference": null,
+   "caveat": null
+  },
+  "int_exp_earning_assets": {
+   "meaning": "Interest expense / earning assets.",
+   "unit": "percent",
+   "terminology": "cost of funds",
+   "reference": null,
+   "caveat": null
+  },
+  "capital_adequacy": {
+   "meaning": "Capital adequacy ratio.",
+   "unit": "percent",
+   "terminology": "CAR",
+   "reference": null,
+   "caveat": null
+  },
+  "tier1_capital": {
+   "meaning": "Tier-1 capital ratio.",
+   "unit": "percent",
+   "terminology": "tier 1",
+   "reference": null,
+   "caveat": null
+  },
+  "tier2_capital": {
+   "meaning": "Tier-2 capital ratio.",
+   "unit": "percent",
+   "terminology": "tier 2",
+   "reference": null,
+   "caveat": null
+  },
+  "gross_npa_pct": {
+   "meaning": "Gross NPA.",
+   "unit": "percent",
+   "terminology": "GNPA",
+   "reference": null,
+   "caveat": null
+  },
+  "net_npa_pct": {
+   "meaning": "Net NPA.",
+   "unit": "percent",
+   "terminology": "NNPA",
+   "reference": null,
+   "caveat": null
+  },
+  "net_npa_to_advances": {
+   "meaning": "Net NPA / advances.",
+   "unit": "percent",
+   "terminology": "NNPA ratio",
+   "reference": null,
+   "caveat": null
+  },
+  "num_branches": {
+   "meaning": "Branches.",
+   "unit": "count",
+   "terminology": "branches",
+   "reference": null,
+   "caveat": null
+  },
+  "int_income_per_employee": {
+   "meaning": "Interest income per employee.",
+   "unit": "INR",
+   "terminology": "productivity",
+   "reference": null,
+   "caveat": null
+  },
+  "np_per_employee": {
+   "meaning": "Net profit per employee.",
+   "unit": "INR",
+   "terminology": "productivity",
+   "reference": null,
+   "caveat": null
+  },
+  "business_per_employee": {
+   "meaning": "Business per employee.",
+   "unit": "INR",
+   "terminology": "productivity",
+   "reference": null,
+   "caveat": null
+  },
+  "int_income_per_branch": {
+   "meaning": "Interest income per branch.",
+   "unit": "INR",
+   "terminology": "productivity",
+   "reference": null,
+   "caveat": null
+  },
+  "np_per_branch": {
+   "meaning": "Net profit per branch.",
+   "unit": "INR",
+   "terminology": "productivity",
+   "reference": null,
+   "caveat": null
+  },
+  "interest_coverage_post_tax": {
+   "meaning": "Post-tax interest coverage.",
+   "unit": "ratio",
+   "terminology": "interest coverage",
+   "reference": null,
+   "caveat": null
+  },
+  "lt_de_ratio": {
+   "meaning": "Long-term debt / equity.",
+   "unit": "ratio",
+   "terminology": "LT D/E",
+   "reference": null,
+   "caveat": null
+  },
+  "cfi_growth": {
+   "meaning": "Investing cash flow growth.",
+   "unit": "percent",
+   "terminology": "CFI growth",
+   "reference": null,
+   "caveat": null
+  },
+  "cff_growth": {
+   "meaning": "Financing cash flow growth.",
+   "unit": "percent",
+   "terminology": "CFF growth",
+   "reference": null,
+   "caveat": null
+  },
+  "cfo_cagr_3y": {
+   "meaning": "3-year CFO CAGR.",
+   "unit": "percent",
+   "terminology": "CAGR",
+   "reference": null,
+   "caveat": null
+  },
+  "cfi_cagr_3y": {
+   "meaning": "3-year CFI CAGR.",
+   "unit": "percent",
+   "terminology": "CAGR",
+   "reference": null,
+   "caveat": null
+  },
+  "cff_cagr_3y": {
+   "meaning": "3-year CFF CAGR.",
+   "unit": "percent",
+   "terminology": "CAGR",
+   "reference": null,
+   "caveat": null
+  },
+  "cfo_cagr_5y": {
+   "meaning": "5-year CFO CAGR.",
+   "unit": "percent",
+   "terminology": "CAGR",
+   "reference": null,
+   "caveat": null
+  },
+  "cfi_cagr_5y": {
+   "meaning": "5-year CFI CAGR.",
+   "unit": "percent",
+   "terminology": "CAGR",
+   "reference": null,
+   "caveat": null
+  },
+  "cff_cagr_5y": {
+   "meaning": "5-year CFF CAGR.",
+   "unit": "percent",
+   "terminology": "CAGR",
+   "reference": null,
+   "caveat": null
+  },
+  "fcf_basis": {
+   "meaning": "capex (true FCF) or proxy.",
+   "unit": "text",
+   "terminology": "FCF basis",
+   "reference": null,
+   "caveat": null
+  },
+  "fcf_ttm_as_of": {
+   "meaning": "Period end the TTM FCF refers to.",
+   "unit": "date",
+   "terminology": "FCF as-of",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

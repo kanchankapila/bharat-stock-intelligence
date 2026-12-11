@@ -1,0 +1,85 @@
+{
+ "table": "mc_broker_reco",
+ "purpose": "Individual broker recommendations posted on MoneyControl (broker, call, recommended price, target, dates).",
+ "grain": "(scid, organization, recommend_date): one row per broker call",
+ "category": "vendor_score",
+ "status": "live",
+ "producers": [
+  "src/server/mc_broker_reco_fetcher.py"
+ ],
+ "source": "MoneyControl broker research.",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "Graded 2026-10-26: BUY calls lose to the universe (20-session excess -1.22%, t -2.6)."
+ },
+ "caveats": [
+  "Keyed by MC scId, not NSE symbol.",
+  "recommend_date is display text ('29 Oct, 2026')."
+ ],
+ "columns": {
+  "scid": {
+   "meaning": "MoneyControl company code.",
+   "unit": "text",
+   "terminology": "MC scId",
+   "reference": null,
+   "caveat": null
+  },
+  "stock_name": {
+   "meaning": "Company name.",
+   "unit": "text",
+   "terminology": "company name",
+   "reference": null,
+   "caveat": null
+  },
+  "organization": {
+   "meaning": "Broker.",
+   "unit": "text",
+   "terminology": "broker",
+   "reference": null,
+   "caveat": null
+  },
+  "recommend_flag": {
+   "meaning": "BUY, ACCUMULATE, HOLD, NEUTRAL, REDUCE...",
+   "unit": "text",
+   "terminology": "recommendation",
+   "reference": null,
+   "caveat": null
+  },
+  "recommended_price": {
+   "meaning": "Price at the call.",
+   "unit": "INR",
+   "terminology": "reco price",
+   "reference": null,
+   "caveat": null
+  },
+  "target": {
+   "meaning": "Target price.",
+   "unit": "INR",
+   "terminology": "target",
+   "reference": null,
+   "caveat": null
+  },
+  "entry_date": {
+   "meaning": "When MC posted it (text).",
+   "unit": "timestamp text",
+   "terminology": "posting time",
+   "reference": null,
+   "caveat": null
+  },
+  "recommend_date": {
+   "meaning": "Report date as printed.",
+   "unit": "date text",
+   "terminology": "report date",
+   "reference": null,
+   "caveat": null
+  },
+  "fetched_at": {
+   "meaning": "Fetch time (text).",
+   "unit": "timestamp text",
+   "terminology": "fetch time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

@@ -1,0 +1,103 @@
+{
+ "table": "stock_event_triggers",
+ "purpose": "Per stock per day event context: screener exits (bullish/bearish) in 5 days, bullish tenure, news count, sentiment and attention percentile, and named triggers.",
+ "grain": "(date, symbol)",
+ "category": "screener",
+ "status": "live",
+ "producers": [
+  "src/server/event_triggers.py"
+ ],
+ "source": "event_triggers.py.",
+ "training_use": "allowed",
+ "scoring": {
+  "verdict": "already_used",
+  "reason": "Feeds event features in feature_engineering and the ranker input."
+ },
+ "caveats": [],
+ "columns": {
+  "date": {
+   "meaning": "Trading session the row describes (IST calendar date).",
+   "unit": "date",
+   "terminology": "session date",
+   "reference": null,
+   "caveat": null
+  },
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "bullish_exits_5d": {
+   "meaning": "Bullish screeners the stock left in 5 days.",
+   "unit": "count",
+   "terminology": "bullish exits",
+   "reference": null,
+   "caveat": null
+  },
+  "bearish_exits_5d": {
+   "meaning": "Bearish screeners left in 5 days.",
+   "unit": "count",
+   "terminology": "bearish exits",
+   "reference": null,
+   "caveat": null
+  },
+  "bullish_tenure_days": {
+   "meaning": "Days on bullish screeners.",
+   "unit": "days",
+   "terminology": "bullish tenure",
+   "reference": null,
+   "caveat": null
+  },
+  "active_bullish": {
+   "meaning": "Bullish screeners it is on now.",
+   "unit": "count",
+   "terminology": "active bullish",
+   "reference": null,
+   "caveat": null
+  },
+  "news_count_5d": {
+   "meaning": "News items in 5 days.",
+   "unit": "count",
+   "terminology": "news count",
+   "reference": null,
+   "caveat": null
+  },
+  "news_sent_5d": {
+   "meaning": "Mean news sentiment in 5 days.",
+   "unit": "-1..1",
+   "terminology": "news sentiment",
+   "reference": null,
+   "caveat": null
+  },
+  "news_attention_pctile": {
+   "meaning": "News attention percentile vs universe.",
+   "unit": "0-1",
+   "terminology": "attention percentile",
+   "reference": null,
+   "caveat": null
+  },
+  "triggers": {
+   "meaning": "Named triggers (SCREENER_SUPPORT_FADING, CROWDED_NEWS...).",
+   "unit": "text",
+   "terminology": "triggers",
+   "reference": null,
+   "caveat": null
+  },
+  "computed_at": {
+   "meaning": "Computation time (text).",
+   "unit": "timestamp text",
+   "terminology": "computation time",
+   "reference": null,
+   "caveat": null
+  },
+  "bullish_exit_ratio_5d": {
+   "meaning": "Bullish exits / (bullish exits + active).",
+   "unit": "0-1",
+   "terminology": "exit ratio",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

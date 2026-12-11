@@ -1,0 +1,103 @@
+{
+ "table": "market_issuer",
+ "purpose": "Issuers (companies) with legal name and identity basis.",
+ "grain": "(issuer_id): one row per issuer",
+ "category": "reference_master",
+ "status": "live",
+ "producers": [
+  "src/server/semantic_identity.py"
+ ],
+ "source": "Semantic identity layer (bitemporal), built from nse_stocks by semantic_identity.py.",
+ "training_use": "context",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "Identity metadata."
+ },
+ "caveats": [],
+ "columns": {
+  "issuer_id": {
+   "meaning": "Issuer id.",
+   "unit": "integer",
+   "terminology": "surrogate key",
+   "reference": null,
+   "caveat": null
+  },
+  "issuer_key": {
+   "meaning": "Stable key.",
+   "unit": "text",
+   "terminology": "issuer key",
+   "reference": null,
+   "caveat": null
+  },
+  "legal_name": {
+   "meaning": "Legal name.",
+   "unit": "text",
+   "terminology": "legal name",
+   "reference": null,
+   "caveat": null
+  },
+  "identity_basis": {
+   "meaning": "isin_issuer_prefix or provisional_symbol.",
+   "unit": "text",
+   "terminology": "identity basis",
+   "reference": null,
+   "caveat": null
+  },
+  "confidence": {
+   "meaning": "1 or 0.35.",
+   "unit": "0-1",
+   "terminology": "confidence",
+   "reference": null,
+   "caveat": null
+  },
+  "attributes": {
+   "meaning": "Extra attributes such as sector/industry (JSON).",
+   "unit": "jsonb",
+   "terminology": "attributes",
+   "reference": null,
+   "caveat": null
+  },
+  "valid_from": {
+   "meaning": "Start of validity of the fact (unset on most rows).",
+   "unit": "timestamp",
+   "terminology": "valid from",
+   "reference": null,
+   "caveat": null
+  },
+  "valid_to": {
+   "meaning": "End of validity; NULL while current.",
+   "unit": "timestamp",
+   "terminology": "valid to",
+   "reference": null,
+   "caveat": null
+  },
+  "available_at": {
+   "meaning": "When the fact became knowable.",
+   "unit": "timestamp",
+   "terminology": "availability time",
+   "reference": null,
+   "caveat": null
+  },
+  "recorded_at": {
+   "meaning": "When the fact was recorded.",
+   "unit": "timestamp",
+   "terminology": "record time",
+   "reference": null,
+   "caveat": null
+  },
+  "source": {
+   "meaning": "Which provider or code path wrote the row.",
+   "unit": "text",
+   "terminology": "provenance",
+   "reference": null,
+   "caveat": null
+  },
+  "source_ref": {
+   "meaning": "Source row reference (table:key).",
+   "unit": "text",
+   "terminology": "source ref",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

@@ -1,0 +1,40 @@
+{
+ "table": "finstack_cashflow_checked",
+ "purpose": "Bookkeeping of which symbols the finstack cash-flow fetcher has tried and whether the vendor returned data, so it does not re-query empties.",
+ "grain": "(symbol): latest check per symbol",
+ "category": "operations",
+ "status": "stale",
+ "producers": [
+  "src/server/finstack_cashflow_fetcher.py"
+ ],
+ "source": "finstack_cashflow_fetcher.py.",
+ "training_use": "forbidden",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "Crawl bookkeeping."
+ },
+ "caveats": [],
+ "columns": {
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "verdict": {
+   "meaning": "ok if data came back, empty if not.",
+   "unit": "text",
+   "terminology": "check verdict",
+   "reference": null,
+   "caveat": null
+  },
+  "checked_at": {
+   "meaning": "When checked (text ISO).",
+   "unit": "timestamp text",
+   "terminology": "check time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

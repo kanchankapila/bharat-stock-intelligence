@@ -1,0 +1,113 @@
+{
+ "table": "preopen_snapshot",
+ "purpose": "Market-level pre-open snapshot each morning (GIFT Nifty level and change, Dow futures, Nasdaq, a global risk score).",
+ "grain": "(snapshot_date): one row per morning",
+ "category": "macro_market",
+ "status": "live",
+ "producers": [
+  "src/server/preopen_fetcher.py"
+ ],
+ "source": "preopen_fetcher.py.",
+ "training_use": "context",
+ "scoring": {
+  "verdict": "context_only",
+  "reason": "Market-level gap context."
+ },
+ "caveats": [
+  "hang_seng_pct, nikkei_pct, asia_sentiment are 100% NULL.",
+  "global_risk_score currently equals gift_nifty_pct."
+ ],
+ "columns": {
+  "snapshot_date": {
+   "meaning": "Morning of the snapshot.",
+   "unit": "date",
+   "terminology": "session date",
+   "reference": null,
+   "caveat": null
+  },
+  "snapshot_time": {
+   "meaning": "Capture time (text, IST).",
+   "unit": "time text",
+   "terminology": "capture time",
+   "reference": null,
+   "caveat": null
+  },
+  "gift_nifty": {
+   "meaning": "GIFT Nifty level.",
+   "unit": "index points",
+   "terminology": "GIFT Nifty",
+   "reference": null,
+   "caveat": null
+  },
+  "gift_nifty_chg": {
+   "meaning": "GIFT Nifty change.",
+   "unit": "index points",
+   "terminology": "change",
+   "reference": null,
+   "caveat": null
+  },
+  "gift_nifty_pct": {
+   "meaning": "GIFT Nifty change.",
+   "unit": "percent",
+   "terminology": "change",
+   "reference": null,
+   "caveat": null
+  },
+  "dj_futures": {
+   "meaning": "Dow futures level.",
+   "unit": "index points",
+   "terminology": "Dow futures",
+   "reference": null,
+   "caveat": null
+  },
+  "dj_futures_pct": {
+   "meaning": "Dow futures change.",
+   "unit": "percent",
+   "terminology": "change",
+   "reference": null,
+   "caveat": null
+  },
+  "hang_seng_pct": {
+   "meaning": "Hang Seng change.",
+   "unit": "percent",
+   "terminology": "change",
+   "reference": null,
+   "caveat": "100% NULL"
+  },
+  "nikkei_pct": {
+   "meaning": "Nikkei change.",
+   "unit": "percent",
+   "terminology": "change",
+   "reference": null,
+   "caveat": "100% NULL"
+  },
+  "nasdaq_pct": {
+   "meaning": "Nasdaq change.",
+   "unit": "percent",
+   "terminology": "change",
+   "reference": null,
+   "caveat": null
+  },
+  "asia_sentiment": {
+   "meaning": "Asia sentiment score.",
+   "unit": "score",
+   "terminology": "sentiment",
+   "reference": null,
+   "caveat": "100% NULL"
+  },
+  "global_risk_score": {
+   "meaning": "Global risk score.",
+   "unit": "percent",
+   "terminology": "risk score",
+   "reference": null,
+   "caveat": null
+  },
+  "fetched_at": {
+   "meaning": "Fetch time (text).",
+   "unit": "timestamp text",
+   "terminology": "fetch time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

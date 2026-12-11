@@ -1,0 +1,113 @@
+{
+ "table": "eps_surprise_history",
+ "purpose": "Quarterly results versus consensus per stock (net profit, revenue and EPS actual, estimate and surprise) from MoneyControl.",
+ "grain": "(scid, quarter): one row per company per results announcement",
+ "category": "fundamentals",
+ "status": "live",
+ "producers": [
+  "src/server/eps_surprise_fetcher.py"
+ ],
+ "source": "MoneyControl earnings bulk API, mapped by MC code to NSE symbol.",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "candidate",
+  "reason": "Beat/miss is information about relative drift (E1 spread +0.89%, Holm-significant) but the long-positive book failed after cost (2026-12-03)."
+ },
+ "caveats": [
+  "quarter holds the announcement date as text ('Nov 05, 2026'), not the fiscal quarter.",
+  "Mapped through MoneyControl codes; shared codes were a past defect (AF-20260918-02)."
+ ],
+ "columns": {
+  "scid": {
+   "meaning": "MoneyControl company code.",
+   "unit": "text",
+   "terminology": "MC scId",
+   "reference": null,
+   "caveat": null
+  },
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "quarter": {
+   "meaning": "Announcement date as MoneyControl prints it (text).",
+   "unit": "text",
+   "terminology": "announcement date",
+   "reference": null,
+   "caveat": null
+  },
+  "np_actual": {
+   "meaning": "Reported net profit.",
+   "unit": "INR crore",
+   "terminology": "PAT actual",
+   "reference": null,
+   "caveat": null
+  },
+  "np_estimate": {
+   "meaning": "Consensus net profit.",
+   "unit": "INR crore",
+   "terminology": "PAT estimate",
+   "reference": null,
+   "caveat": null
+  },
+  "np_surprise": {
+   "meaning": "Net profit surprise as MC reports it.",
+   "unit": "percent",
+   "terminology": "PAT surprise",
+   "reference": null,
+   "caveat": null
+  },
+  "rev_actual": {
+   "meaning": "Reported revenue.",
+   "unit": "INR crore",
+   "terminology": "revenue actual",
+   "reference": null,
+   "caveat": null
+  },
+  "rev_estimate": {
+   "meaning": "Consensus revenue.",
+   "unit": "INR crore",
+   "terminology": "revenue estimate",
+   "reference": null,
+   "caveat": null
+  },
+  "rev_surprise": {
+   "meaning": "(actual - estimate) / estimate.",
+   "unit": "percent",
+   "terminology": "revenue surprise",
+   "reference": null,
+   "caveat": null
+  },
+  "eps_actual": {
+   "meaning": "Reported EPS.",
+   "unit": "INR",
+   "terminology": "EPS actual",
+   "reference": null,
+   "caveat": null
+  },
+  "eps_estimate": {
+   "meaning": "Consensus EPS.",
+   "unit": "INR",
+   "terminology": "EPS estimate",
+   "reference": null,
+   "caveat": null
+  },
+  "eps_surprise": {
+   "meaning": "(actual - estimate) / estimate.",
+   "unit": "percent",
+   "terminology": "EPS surprise",
+   "reference": null,
+   "caveat": null
+  },
+  "fetched_at": {
+   "meaning": "When fetched (text timestamp, UTC).",
+   "unit": "timestamp text",
+   "terminology": "fetch time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

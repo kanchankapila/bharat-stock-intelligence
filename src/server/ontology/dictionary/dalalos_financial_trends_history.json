@@ -1,0 +1,164 @@
+{
+ "table": "dalalos_financial_trends_history",
+ "purpose": "Quarterly financial trends per stock (revenue, net income, EPS, margins, QoQ/YoY growth) backfilled from MarketsMojo ('Dalalos'), used by earnings_preview and the earnings page.",
+ "grain": "(symbol, period_end, period_type, statement_type): one row per quarter per statement basis",
+ "category": "fundamentals",
+ "status": "dormant",
+ "producers": [
+  "src/server/backfill_financial_trends_all.py",
+  "src/server/dalalos_financial_trends_backfill.py"
+ ],
+ "source": "MarketsMojo financials ('Dalalos' rows are Mojo), one backfill on 2026-08-31.",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "context_only",
+  "reason": "Feeds earnings_preview's growth inputs; the Phase 0 audit rejected Dalalos net income for research (AF-20261104-04)."
+ },
+ "caveats": [
+  "Growth must be computed within one statement basis; a one-row-per-period dedupe compared consolidated with standalone (AF-20261203-08).",
+  "Values are in rupees, rounded to 0.1 crore steps in the source (100000.0 multiples).",
+  "No new rows since the 2026-08-31 backfill."
+ ],
+ "columns": {
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "period_end": {
+   "meaning": "Quarter end date.",
+   "unit": "date",
+   "terminology": "fiscal period end",
+   "reference": null,
+   "caveat": null
+  },
+  "period_type": {
+   "meaning": "Always quarterly.",
+   "unit": "text",
+   "terminology": "period type",
+   "reference": null,
+   "caveat": null
+  },
+  "fiscal_label": {
+   "meaning": "Indian fiscal quarter label (Q1 = Apr-Jun; FY26 ends 2026-03-31).",
+   "unit": "text",
+   "terminology": "fiscal quarter",
+   "reference": null,
+   "caveat": null
+  },
+  "isin": {
+   "meaning": "ISIN (empty in this table).",
+   "unit": "text",
+   "terminology": "ISIN",
+   "reference": null,
+   "caveat": "100% NULL"
+  },
+  "statement_type": {
+   "meaning": "consolidate(d) or standalone statement.",
+   "unit": "text",
+   "terminology": "statement basis",
+   "reference": null,
+   "caveat": null
+  },
+  "revenue": {
+   "meaning": "Revenue for the quarter.",
+   "unit": "INR",
+   "terminology": "revenue",
+   "reference": null,
+   "caveat": null
+  },
+  "revenue_basis": {
+   "meaning": "Which line was used as revenue (empty).",
+   "unit": "text",
+   "terminology": "revenue basis",
+   "reference": null,
+   "caveat": "100% NULL"
+  },
+  "net_income": {
+   "meaning": "Net profit for the quarter.",
+   "unit": "INR",
+   "terminology": "PAT",
+   "reference": null,
+   "caveat": null
+  },
+  "eps": {
+   "meaning": "Earnings per share for the quarter.",
+   "unit": "INR",
+   "terminology": "EPS",
+   "reference": null,
+   "caveat": null
+  },
+  "ebitda_margin": {
+   "meaning": "EBITDA / revenue.",
+   "unit": "fraction",
+   "terminology": "EBITDA margin",
+   "reference": null,
+   "caveat": null
+  },
+  "net_margin": {
+   "meaning": "Net income / revenue.",
+   "unit": "fraction",
+   "terminology": "net margin",
+   "reference": null,
+   "caveat": null
+  },
+  "net_margin_delta": {
+   "meaning": "Change in net margin versus the prior quarter.",
+   "unit": "fraction",
+   "terminology": "margin change",
+   "reference": null,
+   "caveat": null
+  },
+  "qoq_revenue_growth": {
+   "meaning": "Quarter-on-quarter revenue growth.",
+   "unit": "fraction",
+   "terminology": "QoQ growth",
+   "reference": null,
+   "caveat": "coarse values (0, 1, -0.5) on small caps from rounding"
+  },
+  "qoq_net_income_growth": {
+   "meaning": "Quarter-on-quarter net income growth.",
+   "unit": "fraction",
+   "terminology": "QoQ growth",
+   "reference": null,
+   "caveat": null
+  },
+  "yoy_revenue_growth": {
+   "meaning": "Year-on-year revenue growth versus the same quarter last year.",
+   "unit": "fraction",
+   "terminology": "YoY growth",
+   "reference": null,
+   "caveat": null
+  },
+  "revenue_cagr": {
+   "meaning": "Multi-year revenue CAGR (empty).",
+   "unit": "fraction",
+   "terminology": "CAGR",
+   "reference": null,
+   "caveat": "100% NULL"
+  },
+  "net_income_cagr": {
+   "meaning": "Multi-year net income CAGR (empty).",
+   "unit": "fraction",
+   "terminology": "CAGR",
+   "reference": null,
+   "caveat": "100% NULL"
+  },
+  "source": {
+   "meaning": "Which provider or code path wrote the row.",
+   "unit": "text",
+   "terminology": "provenance",
+   "reference": null,
+   "caveat": null
+  },
+  "fetched_at": {
+   "meaning": "When the producer fetched this data from its source.",
+   "unit": "timestamp",
+   "terminology": "fetch time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

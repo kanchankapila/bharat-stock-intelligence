@@ -1,0 +1,120 @@
+{
+ "table": "fundamentals_history",
+ "purpose": "Daily point-in-time snapshot of key fundamentals per stock (52-week high, Piotroski, D/E, margins, ROE, growth, earnings yield, P/B, market cap, pledge) as known that day.",
+ "grain": "(symbol, as_of_date): one row per stock per snapshot date",
+ "category": "fundamentals",
+ "status": "live",
+ "producers": [
+  "src/server/fundamentals_snapshot.py"
+ ],
+ "source": "fundamentals_snapshot.py: Yahoo primary, InvestSights ROE fallback, pledge from shareholding.",
+ "training_use": "allowed",
+ "scoring": {
+  "verdict": "already_used",
+  "reason": "Feeds the quality gate and confluence's fundamental overlay; point-in-time so safe for research."
+ },
+ "caveats": [
+  "ROE coverage jumped 6% -> 78% on 2026-09-20 when the InvestSights fallback landed; earlier snapshots are thin.",
+  "debt_to_equity is in Yahoo's percent form (34 = 0.34x)."
+ ],
+ "columns": {
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "as_of_date": {
+   "meaning": "Date the values were true as of (point-in-time anchor).",
+   "unit": "date",
+   "terminology": "as-of date",
+   "reference": null,
+   "caveat": null
+  },
+  "fifty_two_week_high": {
+   "meaning": "52-week high price.",
+   "unit": "INR",
+   "terminology": "52-week high",
+   "reference": null,
+   "caveat": null
+  },
+  "piotroski_f_score": {
+   "meaning": "Piotroski F-score.",
+   "unit": "0-9",
+   "terminology": "F-score",
+   "reference": null,
+   "caveat": null
+  },
+  "debt_to_equity": {
+   "meaning": "Debt / equity (Yahoo percent form).",
+   "unit": "percent",
+   "terminology": "D/E",
+   "reference": null,
+   "caveat": null
+  },
+  "operating_margins": {
+   "meaning": "Operating margin.",
+   "unit": "fraction",
+   "terminology": "operating margin",
+   "reference": null,
+   "caveat": null
+  },
+  "return_on_equity": {
+   "meaning": "Return on equity.",
+   "unit": "fraction",
+   "terminology": "ROE",
+   "reference": null,
+   "caveat": null
+  },
+  "revenue_growth": {
+   "meaning": "Revenue growth YoY.",
+   "unit": "fraction",
+   "terminology": "revenue growth",
+   "reference": null,
+   "caveat": null
+  },
+  "earnings_growth": {
+   "meaning": "Earnings growth YoY.",
+   "unit": "fraction",
+   "terminology": "earnings growth",
+   "reference": null,
+   "caveat": null
+  },
+  "earnings_yield": {
+   "meaning": "EPS / price.",
+   "unit": "percent",
+   "terminology": "earnings yield",
+   "reference": null,
+   "caveat": null
+  },
+  "price_to_book": {
+   "meaning": "Price / book.",
+   "unit": "ratio",
+   "terminology": "P/B",
+   "reference": null,
+   "caveat": null
+  },
+  "market_cap": {
+   "meaning": "Market capitalisation.",
+   "unit": "INR",
+   "terminology": "market cap",
+   "reference": null,
+   "caveat": null
+  },
+  "captured_at": {
+   "meaning": "When the snapshot was captured.",
+   "unit": "timestamp",
+   "terminology": "capture time",
+   "reference": null,
+   "caveat": null
+  },
+  "pledge_pct": {
+   "meaning": "Promoter shares pledged.",
+   "unit": "percent",
+   "terminology": "promoter pledge",
+   "reference": null,
+   "caveat": "89% NULL"
+  }
+ }
+}

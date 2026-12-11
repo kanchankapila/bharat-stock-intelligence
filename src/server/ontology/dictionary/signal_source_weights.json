@@ -1,0 +1,98 @@
+{
+ "table": "signal_source_weights",
+ "purpose": "Reward-engine weight per signal source by regime and sector, from that source's graded win rate, return and Sharpe.",
+ "grain": "(signal_source, regime, sector): one row per cell",
+ "category": "model_output",
+ "status": "live",
+ "producers": [
+  "src/server/reward_engine.py"
+ ],
+ "source": "reward_engine.py.",
+ "training_use": "forbidden",
+ "scoring": {
+  "verdict": "already_used",
+  "reason": "Learned multipliers; small cells and a corrupt Sharpe (-7e15) show the numbers are not reliable."
+ },
+ "caveats": [
+  "avg_sharpe_ratio contains -7.2e15 from a zero-variance division."
+ ],
+ "columns": {
+  "signal_source": {
+   "meaning": "Signal source.",
+   "unit": "text",
+   "terminology": "signal source",
+   "reference": null,
+   "caveat": null
+  },
+  "regime": {
+   "meaning": "Market regime.",
+   "unit": "text",
+   "terminology": "regime",
+   "reference": null,
+   "caveat": null
+  },
+  "sector": {
+   "meaning": "Sector label from the source's own taxonomy (not harmonised across vendors).",
+   "unit": "text",
+   "terminology": "sector",
+   "reference": null,
+   "caveat": null
+  },
+  "win_rate": {
+   "meaning": "Win share.",
+   "unit": "0-1",
+   "terminology": "win rate",
+   "reference": null,
+   "caveat": null
+  },
+  "avg_return_pct": {
+   "meaning": "Mean return.",
+   "unit": "percent",
+   "terminology": "average return",
+   "reference": null,
+   "caveat": null
+  },
+  "total_signals": {
+   "meaning": "Graded signals.",
+   "unit": "count",
+   "terminology": "sample size",
+   "reference": null,
+   "caveat": null
+  },
+  "total_wins": {
+   "meaning": "Wins.",
+   "unit": "count",
+   "terminology": "wins",
+   "reference": null,
+   "caveat": null
+  },
+  "total_losses": {
+   "meaning": "Losses.",
+   "unit": "count",
+   "terminology": "losses",
+   "reference": null,
+   "caveat": null
+  },
+  "avg_sharpe_ratio": {
+   "meaning": "Mean Sharpe.",
+   "unit": "ratio",
+   "terminology": "Sharpe",
+   "reference": null,
+   "caveat": null
+  },
+  "weight_multiplier": {
+   "meaning": "Weight applied (floor 0.3).",
+   "unit": "ratio",
+   "terminology": "weight",
+   "reference": null,
+   "caveat": null
+  },
+  "last_updated": {
+   "meaning": "When the row was last refreshed by its producer.",
+   "unit": "timestamp",
+   "terminology": "refresh time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

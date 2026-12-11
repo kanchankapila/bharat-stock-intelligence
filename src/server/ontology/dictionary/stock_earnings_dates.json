@@ -1,0 +1,84 @@
+{
+ "table": "stock_earnings_dates",
+ "purpose": "MoneyControl results calendar: upcoming and past results dates per company, with when we learned each date (known_at).",
+ "grain": "(scid, result_date)",
+ "category": "reference_master",
+ "status": "live",
+ "producers": [
+  "src/server/mc_earnings_fetcher.py"
+ ],
+ "source": "mc_earnings_fetcher.py.",
+ "training_use": "allowed",
+ "scoring": {
+  "verdict": "already_used",
+  "reason": "Feeds days_to_next_results; known_at keeps it point in time."
+ },
+ "caveats": [
+  "Keyed by MC scid, not NSE symbol: map through nse_stocks.mcsymbol proven by ISIN."
+ ],
+ "columns": {
+  "scid": {
+   "meaning": "MoneyControl scid.",
+   "unit": "text",
+   "terminology": "MC code",
+   "reference": null,
+   "caveat": null
+  },
+  "result_date": {
+   "meaning": "Results date.",
+   "unit": "date",
+   "terminology": "results date",
+   "reference": null,
+   "caveat": null
+  },
+  "stock_name": {
+   "meaning": "Name per MC.",
+   "unit": "text",
+   "terminology": "company name",
+   "reference": null,
+   "caveat": null
+  },
+  "result_type": {
+   "meaning": "Quarter label (Q2 FY26-27).",
+   "unit": "text",
+   "terminology": "quarter",
+   "reference": null,
+   "caveat": null
+  },
+  "result_time": {
+   "meaning": "Time of day (usually unavailable).",
+   "unit": "text",
+   "terminology": "results time",
+   "reference": null,
+   "caveat": null
+  },
+  "market_cap": {
+   "meaning": "Market cap per MC.",
+   "unit": "INR crore",
+   "terminology": "market cap",
+   "reference": null,
+   "caveat": null
+  },
+  "exchange": {
+   "meaning": "N (NSE) or B (BSE).",
+   "unit": "text",
+   "terminology": "exchange",
+   "reference": null,
+   "caveat": null
+  },
+  "fetched_at": {
+   "meaning": "Fetch time (text).",
+   "unit": "timestamp text",
+   "terminology": "fetch time",
+   "reference": null,
+   "caveat": null
+  },
+  "known_at": {
+   "meaning": "First time we saw this date.",
+   "unit": "timestamp",
+   "terminology": "known at",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

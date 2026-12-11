@@ -1,0 +1,224 @@
+{
+ "table": "so_option_chain",
+ "purpose": "End-of-day stock option chains per strike (premium, volume, OI, IV, greeks, buildup) for both calls and puts.",
+ "grain": "(symbol, date, expiry, strike): one row per strike",
+ "category": "derivatives",
+ "status": "live",
+ "producers": [
+  "src/server/so_option_chain_fetcher.py"
+ ],
+ "source": "so_option_chain_fetcher.py.",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "already_used",
+  "reason": "Source for iv_rank, iv_skew, expected_move and GEX proxies (all ~91% NULL in technical_signals: F&O names only)."
+ },
+ "caveats": [
+  "Price/IV NULL on illiquid strikes (64-74%)."
+ ],
+ "columns": {
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "date": {
+   "meaning": "Trading session the row describes (IST calendar date).",
+   "unit": "date",
+   "terminology": "session date",
+   "reference": null,
+   "caveat": null
+  },
+  "expiry": {
+   "meaning": "Expiry (text).",
+   "unit": "date text",
+   "terminology": "expiry",
+   "reference": null,
+   "caveat": null
+  },
+  "strike": {
+   "meaning": "Strike.",
+   "unit": "INR",
+   "terminology": "strike",
+   "reference": null,
+   "caveat": null
+  },
+  "ce_price": {
+   "meaning": "Call premium.",
+   "unit": "INR",
+   "terminology": "call premium",
+   "reference": null,
+   "caveat": null
+  },
+  "ce_volume": {
+   "meaning": "Call volume.",
+   "unit": "contracts",
+   "terminology": "call volume",
+   "reference": null,
+   "caveat": null
+  },
+  "ce_oi": {
+   "meaning": "Call open interest.",
+   "unit": "shares",
+   "terminology": "call OI",
+   "reference": null,
+   "caveat": null
+  },
+  "ce_oi_chg_pct": {
+   "meaning": "Call OI change.",
+   "unit": "percent",
+   "terminology": "call OI change",
+   "reference": null,
+   "caveat": null
+  },
+  "ce_iv": {
+   "meaning": "Call implied volatility.",
+   "unit": "percent",
+   "terminology": "call IV",
+   "reference": null,
+   "caveat": null
+  },
+  "ce_iv_chg": {
+   "meaning": "Call IV change.",
+   "unit": "vol points",
+   "terminology": "call IV change",
+   "reference": null,
+   "caveat": null
+  },
+  "ce_delta": {
+   "meaning": "Call delta.",
+   "unit": "greek",
+   "terminology": "delta",
+   "reference": null,
+   "caveat": null
+  },
+  "ce_gamma": {
+   "meaning": "Call gamma.",
+   "unit": "greek",
+   "terminology": "gamma",
+   "reference": null,
+   "caveat": null
+  },
+  "ce_theta": {
+   "meaning": "Call theta.",
+   "unit": "INR per day",
+   "terminology": "theta",
+   "reference": null,
+   "caveat": null
+  },
+  "ce_vega": {
+   "meaning": "Call vega.",
+   "unit": "greek",
+   "terminology": "vega",
+   "reference": null,
+   "caveat": null
+  },
+  "ce_rho": {
+   "meaning": "Call rho.",
+   "unit": "greek",
+   "terminology": "rho",
+   "reference": null,
+   "caveat": null
+  },
+  "ce_buildup": {
+   "meaning": "Call OI buildup label (Long Build Up, Short Covering...).",
+   "unit": "text",
+   "terminology": "call buildup",
+   "reference": null,
+   "caveat": null
+  },
+  "pe_price": {
+   "meaning": "Put premium.",
+   "unit": "INR",
+   "terminology": "put premium",
+   "reference": null,
+   "caveat": null
+  },
+  "pe_volume": {
+   "meaning": "Put volume.",
+   "unit": "contracts",
+   "terminology": "put volume",
+   "reference": null,
+   "caveat": null
+  },
+  "pe_oi": {
+   "meaning": "Put open interest.",
+   "unit": "shares",
+   "terminology": "put OI",
+   "reference": null,
+   "caveat": null
+  },
+  "pe_oi_chg_pct": {
+   "meaning": "Put OI change.",
+   "unit": "percent",
+   "terminology": "put OI change",
+   "reference": null,
+   "caveat": null
+  },
+  "pe_iv": {
+   "meaning": "Put implied volatility.",
+   "unit": "percent",
+   "terminology": "put IV",
+   "reference": null,
+   "caveat": null
+  },
+  "pe_iv_chg": {
+   "meaning": "Put IV change.",
+   "unit": "vol points",
+   "terminology": "put IV change",
+   "reference": null,
+   "caveat": null
+  },
+  "pe_delta": {
+   "meaning": "Put delta.",
+   "unit": "greek",
+   "terminology": "delta",
+   "reference": null,
+   "caveat": null
+  },
+  "pe_gamma": {
+   "meaning": "Put gamma.",
+   "unit": "greek",
+   "terminology": "gamma",
+   "reference": null,
+   "caveat": null
+  },
+  "pe_theta": {
+   "meaning": "Put theta.",
+   "unit": "INR per day",
+   "terminology": "theta",
+   "reference": null,
+   "caveat": null
+  },
+  "pe_vega": {
+   "meaning": "Put vega.",
+   "unit": "greek",
+   "terminology": "vega",
+   "reference": null,
+   "caveat": null
+  },
+  "pe_rho": {
+   "meaning": "Put rho.",
+   "unit": "greek",
+   "terminology": "rho",
+   "reference": null,
+   "caveat": null
+  },
+  "pe_buildup": {
+   "meaning": "Put OI buildup label (Long Build Up, Short Covering...).",
+   "unit": "text",
+   "terminology": "put buildup",
+   "reference": null,
+   "caveat": null
+  },
+  "fetched_at": {
+   "meaning": "Fetch time (text).",
+   "unit": "timestamp text",
+   "terminology": "fetch time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

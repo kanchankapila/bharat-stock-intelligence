@@ -1,0 +1,83 @@
+{
+ "table": "job_heartbeat",
+ "purpose": "Latest run state of every scheduled job and data-quality check (last status, run/success times, counts, last error, last alert), read by the staleness monitor and dashboards.",
+ "grain": "(job_name): one row per job or check",
+ "category": "operations",
+ "status": "live",
+ "producers": [
+  "scripts/backup_pg.py",
+  "scripts/check_deploy_drift.mjs",
+  "scripts/check_port_drift.mjs",
+  "scripts/deploy_on_pull.mjs",
+  "src/server/dataQualityChecks.ts",
+  "src/server/jobHeartbeat.ts"
+ ],
+ "source": "jobHeartbeat.ts, dataQualityChecks.ts and several scripts.",
+ "training_use": "forbidden",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "Operations state."
+ },
+ "caveats": [
+  "Times are epoch milliseconds.",
+  "A NULL row means unmonitored, not healthy."
+ ],
+ "columns": {
+  "job_name": {
+   "meaning": "Job or check id.",
+   "unit": "text",
+   "terminology": "job name",
+   "reference": null,
+   "caveat": null
+  },
+  "last_status": {
+   "meaning": "success or failed.",
+   "unit": "text",
+   "terminology": "last status",
+   "reference": null,
+   "caveat": null
+  },
+  "last_run_at": {
+   "meaning": "Last run (epoch ms).",
+   "unit": "epoch ms",
+   "terminology": "last run",
+   "reference": null,
+   "caveat": null
+  },
+  "last_success_at": {
+   "meaning": "Last successful run (epoch ms).",
+   "unit": "epoch ms",
+   "terminology": "last success",
+   "reference": null,
+   "caveat": null
+  },
+  "last_error": {
+   "meaning": "Error of the last failure.",
+   "unit": "text",
+   "terminology": "last error",
+   "reference": null,
+   "caveat": null
+  },
+  "run_count": {
+   "meaning": "Total runs recorded.",
+   "unit": "count",
+   "terminology": "run count",
+   "reference": null,
+   "caveat": null
+  },
+  "fail_count": {
+   "meaning": "Total failures recorded.",
+   "unit": "count",
+   "terminology": "fail count",
+   "reference": null,
+   "caveat": null
+  },
+  "last_alert_sent_at": {
+   "meaning": "Last alert sent (epoch ms).",
+   "unit": "epoch ms",
+   "terminology": "last alert",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

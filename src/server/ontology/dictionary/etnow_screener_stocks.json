@@ -1,0 +1,64 @@
+{
+ "table": "etnow_screener_stocks",
+ "purpose": "Current members of each ET Now screener (fundamental/technical screens), with first/last seen dates.",
+ "grain": "(screener_id, symbol): one row per current membership",
+ "category": "screener",
+ "status": "live",
+ "producers": [
+  "src/server/etnowScreenerSync.ts"
+ ],
+ "source": "ET Now screener API via etnowScreenerSync.ts.",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "already_used",
+  "reason": "Feeds confluence, red-flag vetoes and the screener score."
+ },
+ "caveats": [
+  "Current-state snapshot; first_seen is NULL on 42%.",
+  "Some ETnow screens act as red-flag vetoes (Low Debt / Decreasing Losses, AF-20261106-04)."
+ ],
+ "columns": {
+  "screener_id": {
+   "meaning": "ET Now screener id.",
+   "unit": "text",
+   "terminology": "screener id",
+   "reference": null,
+   "caveat": null
+  },
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "stock_name": {
+   "meaning": "Company name as ET prints it.",
+   "unit": "text",
+   "terminology": "company name",
+   "reference": null,
+   "caveat": null
+  },
+  "first_seen": {
+   "meaning": "First date seen in the screener.",
+   "unit": "date text",
+   "terminology": "first seen",
+   "reference": null,
+   "caveat": null
+  },
+  "last_seen": {
+   "meaning": "Latest date seen.",
+   "unit": "date text",
+   "terminology": "last seen",
+   "reference": null,
+   "caveat": null
+  },
+  "observed_session": {
+   "meaning": "Trading session of the observation.",
+   "unit": "date",
+   "terminology": "session date",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

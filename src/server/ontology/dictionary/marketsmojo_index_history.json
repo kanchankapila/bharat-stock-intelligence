@@ -1,0 +1,54 @@
+{
+ "table": "marketsmojo_index_history",
+ "purpose": "Daily price history of indices (NIFTY sector/size indices and some global exchanges) from MarketsMojo, used for sector returns and benchmarks.",
+ "grain": "(index_id, date): one row per index per day",
+ "category": "macro_market",
+ "status": "live",
+ "producers": [
+  "src/server/marketsmojo_index_fetcher.py"
+ ],
+ "source": "MarketsMojo index API.",
+ "training_use": "context",
+ "scoring": {
+  "verdict": "context_only",
+  "reason": "Benchmarks and sector context."
+ },
+ "caveats": [],
+ "columns": {
+  "index_id": {
+   "meaning": "Mojo index id.",
+   "unit": "integer",
+   "terminology": "index id",
+   "reference": null,
+   "caveat": null
+  },
+  "name": {
+   "meaning": "Display name as the source spells it.",
+   "unit": "text",
+   "terminology": "name",
+   "reference": null,
+   "caveat": null
+  },
+  "date": {
+   "meaning": "Trading session the row describes (IST calendar date).",
+   "unit": "date",
+   "terminology": "session date",
+   "reference": null,
+   "caveat": null
+  },
+  "price": {
+   "meaning": "Index close.",
+   "unit": "index points",
+   "terminology": "close",
+   "reference": null,
+   "caveat": null
+  },
+  "fetched_at": {
+   "meaning": "Fetch date (text).",
+   "unit": "date text",
+   "terminology": "fetch date",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

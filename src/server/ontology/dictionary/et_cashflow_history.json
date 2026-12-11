@@ -1,0 +1,64 @@
+{
+ "table": "et_cashflow_history",
+ "purpose": "Annual cash-flow statement lines (operating, investing, financing) per stock from Economic Times.",
+ "grain": "(symbol, year_ending): one row per fiscal year",
+ "category": "fundamentals",
+ "status": "dormant",
+ "producers": [
+  "src/server/financial_ratios_fetcher.py"
+ ],
+ "source": "Economic Times financials, fetched 2026-09-19 by financial_ratios_fetcher.py.",
+ "training_use": "allowed",
+ "scoring": {
+  "verdict": "candidate",
+  "reason": "Cash-flow quality (CFO vs profit) is untested here; needs filing-date as-of discipline first."
+ },
+ "caveats": [
+  "year_ending is text; values are in INR crore.",
+  "Annual figures become known months after year end: never join on year_ending as if known then."
+ ],
+ "columns": {
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "year_ending": {
+   "meaning": "Fiscal year end (text YYYY-MM-DD).",
+   "unit": "date text",
+   "terminology": "fiscal year end",
+   "reference": null,
+   "caveat": null
+  },
+  "cfo": {
+   "meaning": "Cash flow from operating activities.",
+   "unit": "INR crore",
+   "terminology": "CFO",
+   "reference": null,
+   "caveat": null
+  },
+  "cfi": {
+   "meaning": "Cash flow from investing activities.",
+   "unit": "INR crore",
+   "terminology": "CFI",
+   "reference": null,
+   "caveat": null
+  },
+  "cff": {
+   "meaning": "Cash flow from financing activities.",
+   "unit": "INR crore",
+   "terminology": "CFF",
+   "reference": null,
+   "caveat": null
+  },
+  "fetched_at": {
+   "meaning": "When fetched (text timestamp).",
+   "unit": "timestamp text",
+   "terminology": "fetch time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

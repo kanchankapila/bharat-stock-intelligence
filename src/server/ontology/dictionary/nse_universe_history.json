@@ -1,0 +1,120 @@
+{
+ "table": "nse_universe_history",
+ "purpose": "Full NSE bhavcopy per session since 2021 (every series: OHLC, prev close, average price, volume, turnover, trades, delivery): survivorship-free raw prices.",
+ "grain": "(date, symbol, series): one row per security per session",
+ "category": "price",
+ "status": "live",
+ "producers": [
+  "src/server/nse_bhavcopy_fetcher.py"
+ ],
+ "source": "NSE bhavcopy archives via nse_bhavcopy_fetcher.py.",
+ "training_use": "allowed",
+ "scoring": {
+  "verdict": "already_used",
+  "reason": "Raw exchange truth behind ghost-bar, split and rights repairs and survivorship-free studies; delivery % feeds delivery features."
+ },
+ "caveats": [
+  "Raw (unadjusted) prices.",
+  "float4 storage shows noise like 999.98999 (store precision, not the exchange's)."
+ ],
+ "columns": {
+  "date": {
+   "meaning": "Trading session the row describes (IST calendar date).",
+   "unit": "date",
+   "terminology": "session date",
+   "reference": null,
+   "caveat": null
+  },
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "series": {
+   "meaning": "NSE series code (EQ, BE, SM...).",
+   "unit": "text",
+   "terminology": "series",
+   "reference": null,
+   "caveat": null
+  },
+  "prev_close": {
+   "meaning": "Previous close (NSE's, adjusted for actions on ex-date).",
+   "unit": "INR",
+   "terminology": "previous close",
+   "reference": null,
+   "caveat": null
+  },
+  "open": {
+   "meaning": "Session open price.",
+   "unit": "INR",
+   "terminology": "open",
+   "reference": null,
+   "caveat": null
+  },
+  "high": {
+   "meaning": "Session high price.",
+   "unit": "INR",
+   "terminology": "high",
+   "reference": null,
+   "caveat": null
+  },
+  "low": {
+   "meaning": "Session low price.",
+   "unit": "INR",
+   "terminology": "low",
+   "reference": null,
+   "caveat": null
+  },
+  "close": {
+   "meaning": "Session close price.",
+   "unit": "INR",
+   "terminology": "close",
+   "reference": null,
+   "caveat": null
+  },
+  "avg_price": {
+   "meaning": "Volume-weighted average price.",
+   "unit": "INR",
+   "terminology": "VWAP",
+   "reference": null,
+   "caveat": null
+  },
+  "volume": {
+   "meaning": "Shares traded in the session.",
+   "unit": "shares",
+   "terminology": "volume",
+   "reference": null,
+   "caveat": null
+  },
+  "turnover_lacs": {
+   "meaning": "Turnover.",
+   "unit": "INR lakh",
+   "terminology": "turnover",
+   "reference": null,
+   "caveat": null
+  },
+  "num_trades": {
+   "meaning": "Number of trades.",
+   "unit": "count",
+   "terminology": "trades",
+   "reference": null,
+   "caveat": null
+  },
+  "deliv_qty": {
+   "meaning": "Delivered quantity.",
+   "unit": "shares",
+   "terminology": "delivery quantity",
+   "reference": null,
+   "caveat": null
+  },
+  "deliv_pct": {
+   "meaning": "Delivery share of volume.",
+   "unit": "percent",
+   "terminology": "delivery percent",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

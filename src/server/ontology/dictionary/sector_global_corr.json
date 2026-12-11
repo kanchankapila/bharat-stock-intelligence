@@ -1,0 +1,56 @@
+{
+ "table": "sector_global_corr",
+ "purpose": "21- and 63-day correlation of each sector's returns with global benchmarks (S&P 500, DXY, crude, gold).",
+ "grain": "(date, sector, benchmark): one row per sector per benchmark per day",
+ "category": "macro_market",
+ "status": "live",
+ "producers": [
+  "src/server/sector_global_corr.py"
+ ],
+ "source": "sector_global_corr.py.",
+ "training_use": "allowed",
+ "scoring": {
+  "verdict": "already_used",
+  "reason": "Feeds technical_signals.sector_global_corr_21d."
+ },
+ "caveats": [
+  "corr_63d is 91% NULL (needs 63 sessions of overlap)."
+ ],
+ "columns": {
+  "date": {
+   "meaning": "Trading session the row describes (IST calendar date).",
+   "unit": "date",
+   "terminology": "session date",
+   "reference": null,
+   "caveat": null
+  },
+  "sector": {
+   "meaning": "Sector label from the source's own taxonomy (not harmonised across vendors).",
+   "unit": "text",
+   "terminology": "sector",
+   "reference": null,
+   "caveat": null
+  },
+  "benchmark": {
+   "meaning": "SP500, DXY, CRUDE or GOLD.",
+   "unit": "text",
+   "terminology": "benchmark",
+   "reference": null,
+   "caveat": null
+  },
+  "corr_21d": {
+   "meaning": "21-session return correlation.",
+   "unit": "-1..1",
+   "terminology": "correlation",
+   "reference": null,
+   "caveat": null
+  },
+  "corr_63d": {
+   "meaning": "63-session return correlation.",
+   "unit": "-1..1",
+   "terminology": "correlation",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

@@ -1,0 +1,120 @@
+{
+ "table": "nse_shareholding_history",
+ "purpose": "NSE shareholding-pattern filings per stock per quarter (promoter, public, employee-trust %), with submission and broadcast times and revisions.",
+ "grain": "(symbol, quarter_end, revised...): one row per filing",
+ "category": "ownership_flows",
+ "status": "stale",
+ "producers": [
+  "src/server/nse_shareholding_master_fetcher.py"
+ ],
+ "source": "NSE shareholding API via nse_shareholding_master_fetcher.py.",
+ "training_use": "allowed",
+ "scoring": {
+  "verdict": "candidate",
+  "reason": "Point-in-time promoter-holding change (broadcast_ts) from 2022; untested as a factor. Not refreshed since 2026-10-09."
+ },
+ "caveats": [
+  "Last fetch 2026-10-09.",
+  "Revised filings repeat a quarter; pick by broadcast_ts."
+ ],
+ "columns": {
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "isin": {
+   "meaning": "ISIN of the security (12 characters; INE + 4-char issuer + 2-char instrument + check).",
+   "unit": "text",
+   "terminology": "ISIN",
+   "reference": null,
+   "caveat": null
+  },
+  "company_name": {
+   "meaning": "Company name as the source spells it.",
+   "unit": "text",
+   "terminology": "company name",
+   "reference": null,
+   "caveat": null
+  },
+  "quarter_end": {
+   "meaning": "Quarter end.",
+   "unit": "date",
+   "terminology": "quarter end",
+   "reference": null,
+   "caveat": null
+  },
+  "promoter_pct": {
+   "meaning": "Promoter and promoter-group holding.",
+   "unit": "percent",
+   "terminology": "promoter holding",
+   "reference": null,
+   "caveat": null
+  },
+  "public_pct": {
+   "meaning": "Public holding.",
+   "unit": "percent",
+   "terminology": "public holding",
+   "reference": null,
+   "caveat": null
+  },
+  "employee_trusts_pct": {
+   "meaning": "Employee benefit trusts.",
+   "unit": "percent",
+   "terminology": "employee trusts",
+   "reference": null,
+   "caveat": null
+  },
+  "submission_date": {
+   "meaning": "Submission date.",
+   "unit": "date",
+   "terminology": "submission date",
+   "reference": null,
+   "caveat": null
+  },
+  "broadcast_ts": {
+   "meaning": "NSE broadcast time (availability).",
+   "unit": "timestamp",
+   "terminology": "broadcast time",
+   "reference": null,
+   "caveat": null
+  },
+  "revised": {
+   "meaning": "N or Revised.",
+   "unit": "text",
+   "terminology": "revision flag",
+   "reference": null,
+   "caveat": null
+  },
+  "revision_date": {
+   "meaning": "Revision date.",
+   "unit": "date",
+   "terminology": "revision date",
+   "reference": null,
+   "caveat": null
+  },
+  "record_id": {
+   "meaning": "NSE record id.",
+   "unit": "text",
+   "terminology": "record id",
+   "reference": null,
+   "caveat": null
+  },
+  "xbrl_url": {
+   "meaning": "XBRL URL.",
+   "unit": "text",
+   "terminology": "URL",
+   "reference": null,
+   "caveat": null
+  },
+  "fetched_at": {
+   "meaning": "When the producer fetched this data from its source.",
+   "unit": "timestamp",
+   "terminology": "fetch time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

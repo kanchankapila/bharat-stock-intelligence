@@ -1,0 +1,69 @@
+{
+ "table": "live_screener_runs",
+ "purpose": "One row per intraday live-screener collector run with completion counts and errors.",
+ "grain": "(id): one row per run",
+ "category": "operations",
+ "status": "live",
+ "producers": [
+  "src/server/liveScreenerCollector.ts",
+  "src/server/live_capitulation_screener.py"
+ ],
+ "source": "liveScreenerCollector.ts, live_capitulation_screener.py.",
+ "training_use": "forbidden",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "Run log."
+ },
+ "caveats": [],
+ "columns": {
+  "id": {
+   "meaning": "Surrogate row id assigned by the database.",
+   "unit": "integer",
+   "terminology": "surrogate key",
+   "reference": null,
+   "caveat": null
+  },
+  "timestamp": {
+   "meaning": "Run time (text).",
+   "unit": "timestamp text",
+   "terminology": "run time",
+   "reference": null,
+   "caveat": null
+  },
+  "filters_completed": {
+   "meaning": "Filters that returned.",
+   "unit": "count",
+   "terminology": "completed",
+   "reference": null,
+   "caveat": null
+  },
+  "total_filters": {
+   "meaning": "Filters attempted.",
+   "unit": "count",
+   "terminology": "total",
+   "reference": null,
+   "caveat": null
+  },
+  "status": {
+   "meaning": "SUCCESS, PARTIAL, FAILED or RUNNING.",
+   "unit": "text",
+   "terminology": "status",
+   "reference": null,
+   "caveat": null
+  },
+  "error_log": {
+   "meaning": "Per-filter errors.",
+   "unit": "text",
+   "terminology": "errors",
+   "reference": null,
+   "caveat": null
+  },
+  "created_at": {
+   "meaning": "When the row was first inserted.",
+   "unit": "timestamp",
+   "terminology": "row creation time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

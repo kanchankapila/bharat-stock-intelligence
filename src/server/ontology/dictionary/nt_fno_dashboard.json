@@ -1,0 +1,147 @@
+{
+ "table": "nt_fno_dashboard",
+ "purpose": "NiftyTrader F&O dashboard per stock per session: price, max pain, PCR, call/put OI and volume, OI changes and an OI direction score.",
+ "grain": "(symbol, date): one row per F&O stock per session",
+ "category": "derivatives",
+ "status": "live",
+ "producers": [
+  "src/server/nt_dashboard_fetcher.py"
+ ],
+ "source": "NiftyTrader via nt_dashboard_fetcher.py.",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "context_only",
+  "reason": "Stock PCR / max-pain: option-chain families have shown no paying cross-sectional edge; NSE OI is in lots elsewhere (memory 2026-11-27)."
+ },
+ "caveats": [
+  "OI here is shares; NSE option-chain OI is lots."
+ ],
+ "columns": {
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "date": {
+   "meaning": "Trading session the row describes (IST calendar date).",
+   "unit": "date",
+   "terminology": "session date",
+   "reference": null,
+   "caveat": null
+  },
+  "ltp": {
+   "meaning": "Last price.",
+   "unit": "INR",
+   "terminology": "LTP",
+   "reference": null,
+   "caveat": null
+  },
+  "change_pct": {
+   "meaning": "Day change.",
+   "unit": "percent",
+   "terminology": "percent change",
+   "reference": null,
+   "caveat": null
+  },
+  "lot_size": {
+   "meaning": "Lot size.",
+   "unit": "shares",
+   "terminology": "lot size",
+   "reference": null,
+   "caveat": null
+  },
+  "max_pain": {
+   "meaning": "Max-pain strike.",
+   "unit": "INR",
+   "terminology": "max pain",
+   "reference": null,
+   "caveat": null
+  },
+  "max_pain_dist_pct": {
+   "meaning": "Price distance from max pain.",
+   "unit": "percent",
+   "terminology": "max pain distance",
+   "reference": null,
+   "caveat": null
+  },
+  "pcr": {
+   "meaning": "Put/call OI ratio.",
+   "unit": "ratio",
+   "terminology": "PCR",
+   "reference": null,
+   "caveat": null
+  },
+  "total_calls_oi": {
+   "meaning": "Call OI.",
+   "unit": "shares",
+   "terminology": "call OI",
+   "reference": null,
+   "caveat": null
+  },
+  "total_puts_oi": {
+   "meaning": "Put OI.",
+   "unit": "shares",
+   "terminology": "put OI",
+   "reference": null,
+   "caveat": null
+  },
+  "total_oi": {
+   "meaning": "Total OI.",
+   "unit": "shares",
+   "terminology": "OI",
+   "reference": null,
+   "caveat": null
+  },
+  "total_calls_vol": {
+   "meaning": "Call volume.",
+   "unit": "shares",
+   "terminology": "call volume",
+   "reference": null,
+   "caveat": null
+  },
+  "total_puts_vol": {
+   "meaning": "Put volume.",
+   "unit": "shares",
+   "terminology": "put volume",
+   "reference": null,
+   "caveat": null
+  },
+  "option_volume": {
+   "meaning": "Total option volume.",
+   "unit": "shares",
+   "terminology": "option volume",
+   "reference": null,
+   "caveat": null
+  },
+  "calls_oi_change": {
+   "meaning": "Call OI change.",
+   "unit": "shares",
+   "terminology": "call OI change",
+   "reference": null,
+   "caveat": null
+  },
+  "puts_oi_change": {
+   "meaning": "Put OI change.",
+   "unit": "shares",
+   "terminology": "put OI change",
+   "reference": null,
+   "caveat": null
+  },
+  "oi_direction": {
+   "meaning": "Signed OI-change score (puts minus calls, scaled).",
+   "unit": "ratio",
+   "terminology": "OI direction",
+   "reference": null,
+   "caveat": null
+  },
+  "fetched_at": {
+   "meaning": "Fetch time (text).",
+   "unit": "timestamp text",
+   "terminology": "fetch time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

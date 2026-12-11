@@ -1,0 +1,103 @@
+{
+ "table": "url_fields",
+ "purpose": "Profile of every JSON field returned by catalog endpoints (type, fill rate, cardinality, numeric range, universe overlap).",
+ "grain": "(id)",
+ "category": "reference_master",
+ "status": "dormant",
+ "producers": [
+  "src/server/url_explorer/store.py"
+ ],
+ "source": "url catalog store (store.py).",
+ "training_use": "forbidden",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "Source profiling."
+ },
+ "caveats": [],
+ "columns": {
+  "id": {
+   "meaning": "Surrogate row id assigned by the database.",
+   "unit": "integer",
+   "terminology": "surrogate key",
+   "reference": null,
+   "caveat": null
+  },
+  "endpoint_id": {
+   "meaning": "Endpoint.",
+   "unit": "id",
+   "terminology": "endpoint id",
+   "reference": null,
+   "caveat": null
+  },
+  "run_at": {
+   "meaning": "Timestamp of the run that wrote the row; rows of one run share it.",
+   "unit": "timestamp",
+   "terminology": "run id time",
+   "reference": null,
+   "caveat": null
+  },
+  "field_path": {
+   "meaning": "JSON path.",
+   "unit": "text",
+   "terminology": "field",
+   "reference": null,
+   "caveat": null
+  },
+  "dtype": {
+   "meaning": "string, numeric, other.",
+   "unit": "text",
+   "terminology": "type",
+   "reference": null,
+   "caveat": null
+  },
+  "fill_rate": {
+   "meaning": "Non-null share.",
+   "unit": "0-1",
+   "terminology": "fill rate",
+   "reference": null,
+   "caveat": null
+  },
+  "cardinality": {
+   "meaning": "Distinct values.",
+   "unit": "count",
+   "terminology": "cardinality",
+   "reference": null,
+   "caveat": null
+  },
+  "num_min": {
+   "meaning": "Minimum.",
+   "unit": "varies",
+   "terminology": "min",
+   "reference": null,
+   "caveat": null
+  },
+  "num_max": {
+   "meaning": "Maximum.",
+   "unit": "varies",
+   "terminology": "max",
+   "reference": null,
+   "caveat": null
+  },
+  "num_mean": {
+   "meaning": "Mean.",
+   "unit": "varies",
+   "terminology": "mean",
+   "reference": null,
+   "caveat": null
+  },
+  "universe_overlap_pct": {
+   "meaning": "Share of our universe covered.",
+   "unit": "0-1",
+   "terminology": "universe overlap",
+   "reference": null,
+   "caveat": null
+  },
+  "changed_vs_last": {
+   "meaning": "1 if changed since last profile.",
+   "unit": "flag",
+   "terminology": "changed",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

@@ -1,0 +1,105 @@
+{
+ "table": "stock_earnings_beats",
+ "purpose": "Per-stock quarterly EPS vs consensus (actual, average/high/low estimate, surprise %, beat type).",
+ "grain": "(symbol, quarter_date, period_type)",
+ "category": "fundamentals",
+ "status": "live",
+ "producers": [
+  "src/server/earnings_surprise_fetcher.py"
+ ],
+ "source": "earnings_surprise_fetcher.py (MoneyControl).",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "already_used",
+  "reason": "Feeds eps_beat_* features; EPS surprise has information but no paying book."
+ },
+ "caveats": [
+  "No availability timestamp: quarter_date is the period, not when the surprise was known; 69% lack estimates."
+ ],
+ "columns": {
+  "id": {
+   "meaning": "Surrogate row id assigned by the database.",
+   "unit": "integer",
+   "terminology": "surrogate key",
+   "reference": null,
+   "caveat": null
+  },
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "quarter_date": {
+   "meaning": "Quarter end.",
+   "unit": "date",
+   "terminology": "period end",
+   "reference": null,
+   "caveat": null
+  },
+  "period_type": {
+   "meaning": "quarterly or annual.",
+   "unit": "text",
+   "terminology": "period type",
+   "reference": null,
+   "caveat": null
+  },
+  "beat_type": {
+   "meaning": "positive, negative or inline.",
+   "unit": "text",
+   "terminology": "beat type",
+   "reference": null,
+   "caveat": null
+  },
+  "beat_score": {
+   "meaning": "+1 beat, 0 inline, -1 miss.",
+   "unit": "-1..1",
+   "terminology": "beat score",
+   "reference": null,
+   "caveat": null
+  },
+  "eps_actual": {
+   "meaning": "Reported EPS.",
+   "unit": "INR",
+   "terminology": "actual EPS",
+   "reference": null,
+   "caveat": null
+  },
+  "eps_avg": {
+   "meaning": "Consensus mean EPS.",
+   "unit": "INR",
+   "terminology": "consensus",
+   "reference": null,
+   "caveat": null
+  },
+  "eps_high": {
+   "meaning": "Highest estimate.",
+   "unit": "INR",
+   "terminology": "high estimate",
+   "reference": null,
+   "caveat": null
+  },
+  "eps_low": {
+   "meaning": "Lowest estimate.",
+   "unit": "INR",
+   "terminology": "low estimate",
+   "reference": null,
+   "caveat": null
+  },
+  "surprise_pct": {
+   "meaning": "(actual - consensus)/",
+   "unit": "consensus",
+   "terminology": ".",
+   "reference": null,
+   "caveat": "percent"
+  },
+  "fetched_at": {
+   "meaning": "Fetch time (text).",
+   "unit": "timestamp text",
+   "terminology": "fetch time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

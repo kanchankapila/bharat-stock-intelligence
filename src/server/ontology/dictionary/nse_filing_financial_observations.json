@@ -1,0 +1,82 @@
+{
+ "table": "nse_filing_financial_observations",
+ "purpose": "Raw observations of NSE XBRL financial-results filings (payload as filed), kept so parses can be re-derived.",
+ "grain": "(id): one row per filing observation",
+ "category": "fundamentals",
+ "status": "live",
+ "producers": [
+  "src/server/nse_xbrl_fundamentals_fetcher.py"
+ ],
+ "source": "nse_xbrl_fundamentals_fetcher.py.",
+ "training_use": "forbidden",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "Raw store behind nse_filing_financials."
+ },
+ "caveats": [],
+ "columns": {
+  "id": {
+   "meaning": "Surrogate row id assigned by the database.",
+   "unit": "integer",
+   "terminology": "surrogate key",
+   "reference": null,
+   "caveat": null
+  },
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "period_end": {
+   "meaning": "Quarter end.",
+   "unit": "date",
+   "terminology": "period end",
+   "reference": null,
+   "caveat": null
+  },
+  "consolidated": {
+   "meaning": "true if consolidated.",
+   "unit": "boolean",
+   "terminology": "consolidated",
+   "reference": null,
+   "caveat": null
+  },
+  "broadcast_ts": {
+   "meaning": "NSE broadcast time (availability).",
+   "unit": "timestamp",
+   "terminology": "broadcast time",
+   "reference": null,
+   "caveat": null
+  },
+  "filing_period": {
+   "meaning": "NSE filing period (Integrated).",
+   "unit": "text",
+   "terminology": "filing period",
+   "reference": null,
+   "caveat": null
+  },
+  "observed_at": {
+   "meaning": "When observed.",
+   "unit": "timestamp",
+   "terminology": "observation time",
+   "reference": null,
+   "caveat": null
+  },
+  "source_url": {
+   "meaning": "XBRL URL.",
+   "unit": "text",
+   "terminology": "URL",
+   "reference": null,
+   "caveat": null
+  },
+  "payload": {
+   "meaning": "Raw source payload kept for audit/reparse.",
+   "unit": "json",
+   "terminology": "raw payload",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

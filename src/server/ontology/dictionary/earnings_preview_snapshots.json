@@ -1,0 +1,112 @@
+{
+ "table": "earnings_preview_snapshots",
+ "purpose": "Pre-results 'earnings preview' scores per stock for the upcoming quarter (equal-weight and learned variants, percentile, decile, features), frozen per as-of date for forward grading.",
+ "grain": "(as_of_date, symbol, period_end, model_version): one row per stock per scoring date",
+ "category": "model_output",
+ "status": "live",
+ "producers": [
+  "src/server/earnings_preview.py"
+ ],
+ "source": "earnings_preview.py.",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "candidate",
+  "reason": "pat_yoy-based preview IC was strong in sample (+0.25..+0.39); the reaction book failed as pre-registered, so it is a forward-test candidate, not a ranker input."
+ },
+ "caveats": [
+  "Basis fix 2026-12-03 changed 92 pat_yoy values (AF-20261203-08)."
+ ],
+ "columns": {
+  "as_of_date": {
+   "meaning": "Date the values were true as of (point-in-time anchor).",
+   "unit": "date",
+   "terminology": "as-of date",
+   "reference": null,
+   "caveat": null
+  },
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "period_end": {
+   "meaning": "Quarter being previewed.",
+   "unit": "date",
+   "terminology": "fiscal period end",
+   "reference": null,
+   "caveat": null
+  },
+  "model_version": {
+   "meaning": "Preview model version (ep-v2, ep-v3).",
+   "unit": "text",
+   "terminology": "model version",
+   "reference": null,
+   "caveat": null
+  },
+  "expected_date": {
+   "meaning": "Expected results date.",
+   "unit": "date",
+   "terminology": "expected result date",
+   "reference": null,
+   "caveat": null
+  },
+  "score": {
+   "meaning": "Score used for ranking (equals score_learned in current versions).",
+   "unit": "score",
+   "terminology": "preview score",
+   "reference": null,
+   "caveat": null
+  },
+  "score_eq": {
+   "meaning": "Equal-weight combination of the preview features.",
+   "unit": "z-score",
+   "terminology": "equal-weight score",
+   "reference": null,
+   "caveat": null
+  },
+  "score_learned": {
+   "meaning": "Learned-weight combination.",
+   "unit": "z-score",
+   "terminology": "learned score",
+   "reference": null,
+   "caveat": null
+  },
+  "score_pct": {
+   "meaning": "Cross-sectional percentile of score.",
+   "unit": "percentile",
+   "terminology": "score percentile",
+   "reference": null,
+   "caveat": null
+  },
+  "decile": {
+   "meaning": "Decile of score (10 = best).",
+   "unit": "decile",
+   "terminology": "decile",
+   "reference": null,
+   "caveat": null
+  },
+  "n_features": {
+   "meaning": "How many preview features were available.",
+   "unit": "count",
+   "terminology": "feature count",
+   "reference": null,
+   "caveat": null
+  },
+  "features": {
+   "meaning": "The input feature values (JSON).",
+   "unit": "json",
+   "terminology": "features",
+   "reference": null,
+   "caveat": null
+  },
+  "created_at": {
+   "meaning": "When the row was first inserted.",
+   "unit": "timestamp",
+   "terminology": "row creation time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

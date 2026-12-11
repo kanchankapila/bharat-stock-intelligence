@@ -1,0 +1,173 @@
+{
+ "table": "nse_fo_activity_contracts",
+ "purpose": "NSE F&O activity screens per session (long/short buildup, unwinding, most active): contract, price change, OI change, turnover.",
+ "grain": "(trade_date, screen, rank): one row per listed contract per screen",
+ "category": "derivatives",
+ "status": "live",
+ "producers": [
+  "src/server/nse_fo_activity_fetcher.py"
+ ],
+ "source": "NSE API via nse_fo_activity_fetcher.py.",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "context_only",
+  "reason": "Day-after descriptions of positioning; all-expiry OI change orders stocks by reversal but no book pays after cost (2026-12-02)."
+ },
+ "caveats": [],
+ "columns": {
+  "trade_date": {
+   "meaning": "Trading session the row describes (IST calendar date).",
+   "unit": "date",
+   "terminology": "session date",
+   "reference": null,
+   "caveat": null
+  },
+  "screen": {
+   "meaning": "Screen name (long_buildup, short_covering, most_active...).",
+   "unit": "text",
+   "terminology": "screen",
+   "reference": null,
+   "caveat": null
+  },
+  "rank": {
+   "meaning": "Rank on the screen.",
+   "unit": "rank",
+   "terminology": "rank",
+   "reference": null,
+   "caveat": null
+  },
+  "identifier": {
+   "meaning": "NSE contract identifier.",
+   "unit": "text",
+   "terminology": "contract id",
+   "reference": null,
+   "caveat": null
+  },
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "instrument_type": {
+   "meaning": "FUTSTK, FUTIDX, OPTSTK, OPTIDX.",
+   "unit": "text",
+   "terminology": "instrument type",
+   "reference": null,
+   "caveat": null
+  },
+  "expiry": {
+   "meaning": "Contract expiry.",
+   "unit": "date",
+   "terminology": "expiry",
+   "reference": null,
+   "caveat": null
+  },
+  "option_type": {
+   "meaning": "Call or Put.",
+   "unit": "text",
+   "terminology": "option type",
+   "reference": null,
+   "caveat": null
+  },
+  "strike": {
+   "meaning": "Strike price.",
+   "unit": "INR",
+   "terminology": "strike",
+   "reference": null,
+   "caveat": null
+  },
+  "ltp": {
+   "meaning": "Last traded price.",
+   "unit": "INR",
+   "terminology": "LTP",
+   "reference": null,
+   "caveat": null
+  },
+  "pchange": {
+   "meaning": "Price change.",
+   "unit": "percent",
+   "terminology": "percent change",
+   "reference": null,
+   "caveat": null
+  },
+  "contracts": {
+   "meaning": "Contracts traded.",
+   "unit": "count",
+   "terminology": "contracts",
+   "reference": null,
+   "caveat": null
+  },
+  "turnover": {
+   "meaning": "Turnover.",
+   "unit": "INR lakh",
+   "terminology": "turnover",
+   "reference": null,
+   "caveat": null
+  },
+  "premium_turnover": {
+   "meaning": "Premium turnover.",
+   "unit": "INR lakh",
+   "terminology": "premium turnover",
+   "reference": null,
+   "caveat": null
+  },
+  "open_interest": {
+   "meaning": "Open interest.",
+   "unit": "contracts",
+   "terminology": "OI",
+   "reference": null,
+   "caveat": null
+  },
+  "prev_oi": {
+   "meaning": "Previous OI.",
+   "unit": "contracts",
+   "terminology": "previous OI",
+   "reference": null,
+   "caveat": null
+  },
+  "change_in_oi": {
+   "meaning": "OI change.",
+   "unit": "contracts",
+   "terminology": "OI change",
+   "reference": null,
+   "caveat": null
+  },
+  "pchange_in_oi": {
+   "meaning": "OI change.",
+   "unit": "percent",
+   "terminology": "OI change",
+   "reference": null,
+   "caveat": null
+  },
+  "underlying_value": {
+   "meaning": "Underlying price.",
+   "unit": "INR",
+   "terminology": "underlying",
+   "reference": null,
+   "caveat": null
+  },
+  "snapshot_at": {
+   "meaning": "NSE snapshot time.",
+   "unit": "timestamp",
+   "terminology": "snapshot time",
+   "reference": null,
+   "caveat": null
+  },
+  "source": {
+   "meaning": "Which provider or code path wrote the row.",
+   "unit": "text",
+   "terminology": "provenance",
+   "reference": null,
+   "caveat": null
+  },
+  "fetched_at": {
+   "meaning": "When the producer fetched this data from its source.",
+   "unit": "timestamp",
+   "terminology": "fetch time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

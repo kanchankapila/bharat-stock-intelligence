@@ -1,0 +1,68 @@
+{
+ "table": "users",
+ "purpose": "App user accounts.",
+ "grain": "(id)",
+ "category": "operations",
+ "status": "dormant",
+ "producers": [
+  "src/server/routers/user.router.ts"
+ ],
+ "source": "user.router.ts.",
+ "training_use": "forbidden",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "Personal data; empty."
+ },
+ "caveats": [],
+ "columns": {
+  "id": {
+   "meaning": "Surrogate row id assigned by the database.",
+   "unit": "integer",
+   "terminology": "surrogate key",
+   "reference": null,
+   "caveat": null
+  },
+  "email": {
+   "meaning": "Email.",
+   "unit": "text",
+   "terminology": "email",
+   "reference": null,
+   "caveat": "Personal data."
+  },
+  "name": {
+   "meaning": "Display name as the source spells it.",
+   "unit": "text",
+   "terminology": "name",
+   "reference": null,
+   "caveat": null
+  },
+  "photoURL": {
+   "meaning": "Avatar URL.",
+   "unit": "text",
+   "terminology": "avatar",
+   "reference": null,
+   "caveat": null
+  },
+  "createdAt": {
+   "meaning": "Created (legacy).",
+   "unit": "timestamp",
+   "terminology": "creation time",
+   "reference": null,
+   "caveat": null
+  },
+  "created_at": {
+   "meaning": "When the row was first inserted.",
+   "unit": "timestamp",
+   "terminology": "row creation time",
+   "reference": null,
+   "caveat": null
+  },
+  "updated_at": {
+   "meaning": "When the row was last modified.",
+   "unit": "timestamp",
+   "terminology": "row update time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

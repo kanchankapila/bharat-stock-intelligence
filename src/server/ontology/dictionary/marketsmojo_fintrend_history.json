@@ -1,0 +1,61 @@
+{
+ "table": "marketsmojo_fintrend_history",
+ "purpose": "MarketsMojo 'financial trend' score per stock per results date (Very negative .. Very positive), with direction.",
+ "grain": "(symbol, date): one row per results update",
+ "category": "vendor_score",
+ "status": "live",
+ "producers": [
+  "src/server/marketsmojo_fintrend_fetcher.py"
+ ],
+ "source": "MarketsMojo.",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "candidate",
+  "reason": "Has its own forward test (fintrend_forward_test.py); not in the ranker."
+ },
+ "caveats": [],
+ "columns": {
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "date": {
+   "meaning": "Trading session the row describes (IST calendar date).",
+   "unit": "date",
+   "terminology": "session date",
+   "reference": null,
+   "caveat": null
+  },
+  "score": {
+   "meaning": "Mojo financial-trend score.",
+   "unit": "score",
+   "terminology": "fin trend score",
+   "reference": null,
+   "caveat": null
+  },
+  "fin_trend_dir": {
+   "meaning": "1 positive, 0 flat, -1 negative.",
+   "unit": "-1..1",
+   "terminology": "trend direction",
+   "reference": null,
+   "caveat": null
+  },
+  "fin_txt": {
+   "meaning": "Text grade (Very positive .. Very negative).",
+   "unit": "text",
+   "terminology": "fin trend grade",
+   "reference": null,
+   "caveat": null
+  },
+  "fetched_at": {
+   "meaning": "Fetch date (text).",
+   "unit": "date text",
+   "terminology": "fetch date",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

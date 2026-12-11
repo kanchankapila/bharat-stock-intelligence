@@ -1,0 +1,86 @@
+{
+ "table": "live_screener_outcomes",
+ "purpose": "Realised returns (intraday, 1, 3 and 5 sessions) after each live-screener appearance, filled by the resolver.",
+ "grain": "(appearance_id): one row per appearance",
+ "category": "signal_grading",
+ "status": "live",
+ "producers": [
+  "src/server/live_screener_resolver.py"
+ ],
+ "source": "live_screener_resolver.py.",
+ "training_use": "labels",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "Outcome labels."
+ },
+ "caveats": [
+  "Resolver capacity is under review (AF-20261210-07); recent days may be incomplete.",
+  "appeared_at is a text date.",
+  "return_intraday holds some NaN."
+ ],
+ "columns": {
+  "appearance_id": {
+   "meaning": "live_screener_appearances id.",
+   "unit": "integer",
+   "terminology": "appearance id",
+   "reference": null,
+   "caveat": null
+  },
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "filter_key": {
+   "meaning": "Filter that matched.",
+   "unit": "text",
+   "terminology": "filter",
+   "reference": null,
+   "caveat": null
+  },
+  "appeared_at": {
+   "meaning": "Session of the appearance (text).",
+   "unit": "date text",
+   "terminology": "appearance date",
+   "reference": null,
+   "caveat": null
+  },
+  "entry_price": {
+   "meaning": "Entry reference price.",
+   "unit": "INR",
+   "terminology": "entry",
+   "reference": null,
+   "caveat": null
+  },
+  "return_1d": {
+   "meaning": "Return after 1 session.",
+   "unit": "percent",
+   "terminology": "label",
+   "reference": null,
+   "caveat": "LABEL"
+  },
+  "return_3d": {
+   "meaning": "Return after 3 sessions.",
+   "unit": "percent",
+   "terminology": "label",
+   "reference": null,
+   "caveat": "LABEL"
+  },
+  "return_5d": {
+   "meaning": "Return after 5 sessions.",
+   "unit": "percent",
+   "terminology": "label",
+   "reference": null,
+   "caveat": "LABEL"
+  },
+  "return_intraday": {
+   "meaning": "Return from the hit to the session close.",
+   "unit": "percent",
+   "terminology": "label",
+   "reference": null,
+   "caveat": "LABEL"
+  }
+ }
+}

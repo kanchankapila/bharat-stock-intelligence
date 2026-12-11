@@ -1,0 +1,68 @@
+{
+ "table": "data_quality_results",
+ "purpose": "Latest verdict of every data-quality check (one row per check), read by the heartbeat monitor, the ontology and dashboards.",
+ "grain": "(check_id): one row per check, overwritten each sweep",
+ "category": "operations",
+ "status": "live",
+ "producers": [
+  "src/server/dataQualityChecks.ts"
+ ],
+ "source": "dataQualityChecks.ts sweep.",
+ "training_use": "forbidden",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "Monitoring output."
+ },
+ "caveats": [],
+ "columns": {
+  "check_id": {
+   "meaning": "Data-quality check identifier.",
+   "unit": "text",
+   "terminology": "check id",
+   "reference": null,
+   "caveat": null
+  },
+  "label": {
+   "meaning": "Human-readable check name.",
+   "unit": "text",
+   "terminology": "check label",
+   "reference": null,
+   "caveat": null
+  },
+  "category": {
+   "meaning": "Area the check covers (fundamentals, signals, flows...).",
+   "unit": "text",
+   "terminology": "check category",
+   "reference": null,
+   "caveat": null
+  },
+  "critical": {
+   "meaning": "1 if a fail should fail the data-quality job.",
+   "unit": "flag",
+   "terminology": "critical flag",
+   "reference": null,
+   "caveat": null
+  },
+  "status": {
+   "meaning": "pass, warn, fail or error.",
+   "unit": "text",
+   "terminology": "check verdict",
+   "reference": null,
+   "caveat": null
+  },
+  "detail": {
+   "meaning": "Explanation of the verdict.",
+   "unit": "text",
+   "terminology": "check detail",
+   "reference": null,
+   "caveat": null
+  },
+  "checked_at": {
+   "meaning": "Sweep time in epoch milliseconds.",
+   "unit": "epoch ms",
+   "terminology": "check time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

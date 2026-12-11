@@ -1,0 +1,117 @@
+{
+ "table": "market_data_contract",
+ "purpose": "Versioned data contracts per dataset (grain, cadence, time semantics, training use) generated from the ontology cards, so consumers can check what a dataset promises.",
+ "grain": "(contract_key): one row per dataset contract version",
+ "category": "config",
+ "status": "live",
+ "producers": [
+  "src/server/semantic_contracts.py"
+ ],
+ "source": "semantic_contracts.py from ontology cards.",
+ "training_use": "forbidden",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "Metadata."
+ },
+ "caveats": [],
+ "columns": {
+  "contract_key": {
+   "meaning": "Contract id.",
+   "unit": "text",
+   "terminology": "contract key",
+   "reference": null,
+   "caveat": null
+  },
+  "dataset": {
+   "meaning": "Table the contract covers.",
+   "unit": "text",
+   "terminology": "dataset",
+   "reference": null,
+   "caveat": null
+  },
+  "version": {
+   "meaning": "Contract version.",
+   "unit": "text",
+   "terminology": "version",
+   "reference": null,
+   "caveat": null
+  },
+  "grain": {
+   "meaning": "Declared row grain.",
+   "unit": "text",
+   "terminology": "grain",
+   "reference": null,
+   "caveat": null
+  },
+  "cadence": {
+   "meaning": "Declared write cadence.",
+   "unit": "text",
+   "terminology": "cadence",
+   "reference": null,
+   "caveat": null
+  },
+  "unit": {
+   "meaning": "Declared unit (unused).",
+   "unit": "text",
+   "terminology": "unit",
+   "reference": null,
+   "caveat": "100% NULL"
+  },
+  "time_semantics": {
+   "meaning": "How to read its time columns.",
+   "unit": "text",
+   "terminology": "time semantics",
+   "reference": null,
+   "caveat": null
+  },
+  "source_kind": {
+   "meaning": "Where the contract came from (ontology_data_card).",
+   "unit": "text",
+   "terminology": "source kind",
+   "reference": null,
+   "caveat": null
+  },
+  "training_use": {
+   "meaning": "allowed / caution / context / labels / forbidden.",
+   "unit": "text",
+   "terminology": "training use",
+   "reference": null,
+   "caveat": null
+  },
+  "ontology_version": {
+   "meaning": "Ontology version that generated it.",
+   "unit": "text",
+   "terminology": "ontology version",
+   "reference": null,
+   "caveat": null
+  },
+  "contract": {
+   "meaning": "Full contract (JSON).",
+   "unit": "jsonb",
+   "terminology": "contract",
+   "reference": null,
+   "caveat": null
+  },
+  "active": {
+   "meaning": "Whether this version is current.",
+   "unit": "boolean",
+   "terminology": "active",
+   "reference": null,
+   "caveat": null
+  },
+  "created_at": {
+   "meaning": "When the row was first inserted.",
+   "unit": "timestamp",
+   "terminology": "row creation time",
+   "reference": null,
+   "caveat": null
+  },
+  "updated_at": {
+   "meaning": "When the row was last modified.",
+   "unit": "timestamp",
+   "terminology": "row update time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

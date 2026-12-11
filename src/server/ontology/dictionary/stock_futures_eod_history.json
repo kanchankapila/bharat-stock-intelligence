@@ -1,0 +1,110 @@
+{
+ "table": "stock_futures_eod_history",
+ "purpose": "NSE F&O bhavcopy futures per contract per session since 2024 (close, settle, contracts, OI, OI change, near/next rank, expiry-day flag).",
+ "grain": "(symbol, trade_date, expiry, instrument)",
+ "category": "derivatives",
+ "status": "live",
+ "producers": [
+  "src/server/nse_fo_bhav_history_fetcher.py"
+ ],
+ "source": "nse_fo_bhav_history_fetcher.py (NSE F&O bhavcopy).",
+ "training_use": "allowed",
+ "scoring": {
+  "verdict": "candidate",
+  "reason": "Point-in-time futures OI and basis with two years of depth; basis h1 was the one powered USABLE reading under the old rule. Needs a cost-aware test."
+ },
+ "caveats": [],
+ "columns": {
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "trade_date": {
+   "meaning": "Session.",
+   "unit": "date",
+   "terminology": "session date",
+   "reference": null,
+   "caveat": null
+  },
+  "expiry": {
+   "meaning": "Expiry.",
+   "unit": "date",
+   "terminology": "expiry",
+   "reference": null,
+   "caveat": null
+  },
+  "instrument": {
+   "meaning": "STK or IDX.",
+   "unit": "text",
+   "terminology": "instrument",
+   "reference": null,
+   "caveat": null
+  },
+  "expiry_rank": {
+   "meaning": "1 = near month, 2 = next.",
+   "unit": "rank",
+   "terminology": "expiry rank",
+   "reference": null,
+   "caveat": null
+  },
+  "is_expiry_day": {
+   "meaning": "true on expiry.",
+   "unit": "boolean",
+   "terminology": "expiry day",
+   "reference": null,
+   "caveat": null
+  },
+  "close": {
+   "meaning": "Session close price.",
+   "unit": "INR",
+   "terminology": "close",
+   "reference": null,
+   "caveat": null
+  },
+  "settle": {
+   "meaning": "Settlement price.",
+   "unit": "INR",
+   "terminology": "settlement",
+   "reference": null,
+   "caveat": null
+  },
+  "contracts_traded": {
+   "meaning": "Contracts traded.",
+   "unit": "contracts",
+   "terminology": "contracts",
+   "reference": null,
+   "caveat": null
+  },
+  "open_interest": {
+   "meaning": "Open interest.",
+   "unit": "shares",
+   "terminology": "OI",
+   "reference": null,
+   "caveat": null
+  },
+  "oi_change": {
+   "meaning": "OI change.",
+   "unit": "shares",
+   "terminology": "OI change",
+   "reference": null,
+   "caveat": null
+  },
+  "source": {
+   "meaning": "Which provider or code path wrote the row.",
+   "unit": "text",
+   "terminology": "provenance",
+   "reference": null,
+   "caveat": null
+  },
+  "fetched_at": {
+   "meaning": "Fetch time.",
+   "unit": "timestamp",
+   "terminology": "fetch time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

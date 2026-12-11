@@ -1,0 +1,99 @@
+{
+ "table": "et_marketstats_screener_stocks",
+ "purpose": "Current members of each Economic Times marketstats technical screener, with first/last seen dates.",
+ "grain": "(screener_key, symbol): one row per current membership",
+ "category": "screener",
+ "status": "live",
+ "producers": [
+  "src/server/etMarketstatsSync.ts"
+ ],
+ "source": "ET marketstats API via etMarketstatsSync.ts.",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "already_used",
+  "reason": "Feeds confluence and the screener score; screeners as trades lose (AF-20261026-72)."
+ },
+ "caveats": [
+  "Current-state snapshot: history lives in screener_appearances, not here.",
+  "first_seen/last_seen are text dates."
+ ],
+ "columns": {
+  "screener_key": {
+   "meaning": "ET marketstats screener key.",
+   "unit": "text",
+   "terminology": "screener id",
+   "reference": null,
+   "caveat": null
+  },
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "stock_name": {
+   "meaning": "Company name as ET prints it.",
+   "unit": "text",
+   "terminology": "company name",
+   "reference": null,
+   "caveat": null
+  },
+  "asset_id": {
+   "meaning": "ET internal company id.",
+   "unit": "text",
+   "terminology": "ET company id",
+   "reference": null,
+   "caveat": null
+  },
+  "exchange_id": {
+   "meaning": "ET exchange id (50 NSE, 47 BSE).",
+   "unit": "text",
+   "terminology": "exchange id",
+   "reference": null,
+   "caveat": null
+  },
+  "last_traded_price": {
+   "meaning": "Price when captured.",
+   "unit": "INR",
+   "terminology": "LTP",
+   "reference": null,
+   "caveat": null
+  },
+  "percent_change": {
+   "meaning": "Day change when captured.",
+   "unit": "percent",
+   "terminology": "percent change",
+   "reference": null,
+   "caveat": null
+  },
+  "raw_data": {
+   "meaning": "Raw ET row (JSON text).",
+   "unit": "json text",
+   "terminology": "raw payload",
+   "reference": null,
+   "caveat": null
+  },
+  "first_seen": {
+   "meaning": "First date the stock was seen in this screener.",
+   "unit": "date text",
+   "terminology": "first seen",
+   "reference": null,
+   "caveat": null
+  },
+  "last_seen": {
+   "meaning": "Latest date it was seen.",
+   "unit": "date text",
+   "terminology": "last seen",
+   "reference": null,
+   "caveat": null
+  },
+  "observed_session": {
+   "meaning": "Trading session of the observation.",
+   "unit": "date",
+   "terminology": "session date",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

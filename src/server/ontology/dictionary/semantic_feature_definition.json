@@ -1,0 +1,138 @@
+{
+ "table": "semantic_feature_definition",
+ "purpose": "The semantic feature contract: one definition per feature/property (description, type, unit, timing, derivation, leakage risk, point-in-time notes, physical table/column bindings).",
+ "grain": "(feature_key, version): one row per feature definition version",
+ "category": "config",
+ "status": "live",
+ "producers": [
+  "src/server/semantic_contracts.py"
+ ],
+ "source": "semantic_contracts.py from src/server/ontology.",
+ "training_use": "forbidden",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "Metadata about features, the sibling of this dictionary."
+ },
+ "caveats": [],
+ "columns": {
+  "feature_key": {
+   "meaning": "Feature id.",
+   "unit": "text",
+   "terminology": "feature key",
+   "reference": null,
+   "caveat": null
+  },
+  "property_name": {
+   "meaning": "Property name.",
+   "unit": "text",
+   "terminology": "property",
+   "reference": null,
+   "caveat": null
+  },
+  "version": {
+   "meaning": "Contract version.",
+   "unit": "semver",
+   "terminology": "version",
+   "reference": null,
+   "caveat": null
+  },
+  "description": {
+   "meaning": "What the feature means.",
+   "unit": "text",
+   "terminology": "description",
+   "reference": null,
+   "caveat": null
+  },
+  "semantic_type": {
+   "meaning": "measure, dimension, ratio, identifier, score.",
+   "unit": "text",
+   "terminology": "semantic type",
+   "reference": null,
+   "caveat": null
+  },
+  "datatype": {
+   "meaning": "decimal, string, integer, json, timestamp.",
+   "unit": "text",
+   "terminology": "datatype",
+   "reference": null,
+   "caveat": null
+  },
+  "unit": {
+   "meaning": "Unit (percent, ratio, score_0_100...).",
+   "unit": "text",
+   "terminology": "unit",
+   "reference": null,
+   "caveat": null
+  },
+  "timing": {
+   "meaning": "leading, coincident, lagging, target, context.",
+   "unit": "text",
+   "terminology": "timing",
+   "reference": null,
+   "caveat": null
+  },
+  "derivation": {
+   "meaning": "raw, vendor, platform, derived, label.",
+   "unit": "text",
+   "terminology": "derivation",
+   "reference": null,
+   "caveat": null
+  },
+  "leakage_risk": {
+   "meaning": "none, low, high, target.",
+   "unit": "text",
+   "terminology": "leakage risk",
+   "reference": null,
+   "caveat": null
+  },
+  "pit_notes": {
+   "meaning": "Point-in-time caveats.",
+   "unit": "text",
+   "terminology": "PIT notes",
+   "reference": null,
+   "caveat": null
+  },
+  "physical_bindings": {
+   "meaning": "Tables/columns that hold it (JSON).",
+   "unit": "json",
+   "terminology": "bindings",
+   "reference": null,
+   "caveat": null
+  },
+  "usable_as_feature": {
+   "meaning": "Allowed as a model input.",
+   "unit": "boolean",
+   "terminology": "feature flag",
+   "reference": null,
+   "caveat": null
+  },
+  "is_label": {
+   "meaning": "Is an outcome label.",
+   "unit": "boolean",
+   "terminology": "label flag",
+   "reference": null,
+   "caveat": null
+  },
+  "active": {
+   "meaning": "Currently active.",
+   "unit": "boolean",
+   "terminology": "active flag",
+   "reference": null,
+   "caveat": null
+  },
+  "created_at": {
+   "meaning": "When the row was first inserted.",
+   "unit": "timestamp",
+   "terminology": "row creation time",
+   "reference": null,
+   "caveat": null
+  },
+  "updated_at": {
+   "meaning": "When the row was last modified.",
+   "unit": "timestamp",
+   "terminology": "row update time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

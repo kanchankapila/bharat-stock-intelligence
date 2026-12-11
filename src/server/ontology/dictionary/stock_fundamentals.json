@@ -1,0 +1,233 @@
+{
+ "table": "stock_fundamentals",
+ "purpose": "Current fundamentals per stock from Yahoo-style quote summary (P/E, P/B, EPS, 52-week range, margins, growth, ROE, Piotroski F-score).",
+ "grain": "(symbol)",
+ "category": "fundamentals",
+ "status": "live",
+ "producers": [
+  "src/server/fundamentalsSyncService.ts"
+ ],
+ "source": "fundamentalsSyncService.ts.",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "already_used",
+  "reason": "Feeds valuation and quality in scoring; current-state only, so not testable historically."
+ },
+ "caveats": [
+  "Overwritten: no history; do not backtest on it.",
+  "Fractions, not percent, for ROE/margins/growth (0.147 = 14.7%).",
+  "created_at/updated_at are 100% NULL."
+ ],
+ "columns": {
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "trailing_pe": {
+   "meaning": "Trailing P/E.",
+   "unit": "ratio",
+   "terminology": "P/E",
+   "reference": null,
+   "caveat": null
+  },
+  "forward_pe": {
+   "meaning": "Forward P/E.",
+   "unit": "ratio",
+   "terminology": "forward P/E",
+   "reference": null,
+   "caveat": null
+  },
+  "price_to_book": {
+   "meaning": "P/B.",
+   "unit": "ratio",
+   "terminology": "P/B",
+   "reference": null,
+   "caveat": null
+  },
+  "book_value": {
+   "meaning": "Book value per share.",
+   "unit": "INR",
+   "terminology": "book value",
+   "reference": null,
+   "caveat": null
+  },
+  "earnings_yield": {
+   "meaning": "E/P.",
+   "unit": "percent",
+   "terminology": "earnings yield",
+   "reference": null,
+   "caveat": null
+  },
+  "eps_ttm": {
+   "meaning": "Trailing EPS.",
+   "unit": "INR",
+   "terminology": "EPS",
+   "reference": null,
+   "caveat": null
+  },
+  "eps_forward": {
+   "meaning": "Forward EPS.",
+   "unit": "INR",
+   "terminology": "forward EPS",
+   "reference": null,
+   "caveat": null
+  },
+  "market_cap": {
+   "meaning": "Market cap.",
+   "unit": "INR",
+   "terminology": "market cap",
+   "reference": null,
+   "caveat": null
+  },
+  "shares_outstanding": {
+   "meaning": "Shares outstanding.",
+   "unit": "shares",
+   "terminology": "shares outstanding",
+   "reference": null,
+   "caveat": null
+  },
+  "fifty_two_week_high": {
+   "meaning": "52-week high.",
+   "unit": "INR",
+   "terminology": "52w high",
+   "reference": null,
+   "caveat": null
+  },
+  "fifty_two_week_low": {
+   "meaning": "52-week low.",
+   "unit": "INR",
+   "terminology": "52w low",
+   "reference": null,
+   "caveat": null
+  },
+  "fifty_two_week_change_pct": {
+   "meaning": "52-week change.",
+   "unit": "percent",
+   "terminology": "52w change",
+   "reference": null,
+   "caveat": null
+  },
+  "sma200": {
+   "meaning": "200-day average.",
+   "unit": "INR",
+   "terminology": "SMA200",
+   "reference": null,
+   "caveat": null
+  },
+  "price_vs_sma200_pct": {
+   "meaning": "Price vs SMA200.",
+   "unit": "percent",
+   "terminology": "SMA200 distance",
+   "reference": null,
+   "caveat": null
+  },
+  "avg_volume_3m": {
+   "meaning": "3-month average volume.",
+   "unit": "shares",
+   "terminology": "average volume",
+   "reference": null,
+   "caveat": null
+  },
+  "dividend_yield": {
+   "meaning": "Dividend yield.",
+   "unit": "percent",
+   "terminology": "dividend yield",
+   "reference": null,
+   "caveat": null
+  },
+  "analyst_rating": {
+   "meaning": "Mean rating text (1 = Strong Buy).",
+   "unit": "text",
+   "terminology": "analyst rating",
+   "reference": null,
+   "caveat": null
+  },
+  "debt_to_equity": {
+   "meaning": "Debt/equity.",
+   "unit": "ratio",
+   "terminology": "D/E",
+   "reference": null,
+   "caveat": null
+  },
+  "return_on_equity": {
+   "meaning": "ROE.",
+   "unit": "fraction",
+   "terminology": "ROE",
+   "reference": null,
+   "caveat": null
+  },
+  "revenue_growth": {
+   "meaning": "Revenue growth.",
+   "unit": "fraction",
+   "terminology": "revenue growth",
+   "reference": null,
+   "caveat": null
+  },
+  "earnings_growth": {
+   "meaning": "Earnings growth.",
+   "unit": "fraction",
+   "terminology": "earnings growth",
+   "reference": null,
+   "caveat": null
+  },
+  "operating_margins": {
+   "meaning": "Operating margin.",
+   "unit": "fraction",
+   "terminology": "operating margin",
+   "reference": null,
+   "caveat": null
+  },
+  "current_ratio": {
+   "meaning": "Current ratio.",
+   "unit": "ratio",
+   "terminology": "current ratio",
+   "reference": null,
+   "caveat": null
+  },
+  "piotroski_f_score": {
+   "meaning": "Piotroski F-score.",
+   "unit": "0-9",
+   "terminology": "F-score",
+   "reference": null,
+   "caveat": null
+  },
+  "phase1_synced_at": {
+   "meaning": "Phase-1 sync time.",
+   "unit": "timestamp",
+   "terminology": "sync time",
+   "reference": null,
+   "caveat": null
+  },
+  "phase2_synced_at": {
+   "meaning": "Phase-2 sync time.",
+   "unit": "timestamp",
+   "terminology": "sync time",
+   "reference": null,
+   "caveat": null
+  },
+  "last_updated": {
+   "meaning": "When the row was last refreshed by its producer.",
+   "unit": "timestamp",
+   "terminology": "refresh time",
+   "reference": null,
+   "caveat": null
+  },
+  "created_at": {
+   "meaning": "When the row was first inserted.",
+   "unit": "timestamp",
+   "terminology": "row creation time",
+   "reference": null,
+   "caveat": null
+  },
+  "updated_at": {
+   "meaning": "When the row was last modified.",
+   "unit": "timestamp",
+   "terminology": "row update time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

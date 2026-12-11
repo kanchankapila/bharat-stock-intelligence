@@ -1,0 +1,49 @@
+{
+ "table": "news_symbol_link",
+ "purpose": "One row per (news item, symbol) link with publication time and sentiment, the join table news features read.",
+ "grain": "(news_id, symbol): one row per link",
+ "category": "news_events",
+ "status": "live",
+ "producers": [
+  "src/server/data_integrity_repair.py"
+ ],
+ "source": "data_integrity_repair.py rebuild from news_sentiment_items.",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "already_used",
+  "reason": "Join table for news features."
+ },
+ "caveats": [
+  "4,076 stale links were found 2026-12-02 (AF-20261202-07); rebuilt from corrected tags."
+ ],
+ "columns": {
+  "news_id": {
+   "meaning": "news_sentiment_items id.",
+   "unit": "text",
+   "terminology": "news id",
+   "reference": null,
+   "caveat": null
+  },
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "published_at": {
+   "meaning": "Publication time.",
+   "unit": "timestamp",
+   "terminology": "publish time",
+   "reference": null,
+   "caveat": null
+  },
+  "sentiment_score": {
+   "meaning": "Item sentiment.",
+   "unit": "-1..1",
+   "terminology": "sentiment score",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

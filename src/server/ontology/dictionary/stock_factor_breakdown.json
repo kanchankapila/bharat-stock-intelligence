@@ -1,0 +1,84 @@
+{
+ "table": "stock_factor_breakdown",
+ "purpose": "Current per-stock factor contributions to the scoring-engine score (technical, fundamental, valuation, news...) per timeframe.",
+ "grain": "(symbol, timeframe)",
+ "category": "model_output",
+ "status": "live",
+ "producers": [
+  "src/server/scoring_engine.py"
+ ],
+ "source": "scoring_engine.py.",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "already_used",
+  "reason": "Explains the score; momentum and delivery are always 0."
+ },
+ "caveats": [
+  "Some symbols are numeric provider codes (13510368): a known leak class."
+ ],
+ "columns": {
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "timeframe": {
+   "meaning": "long_term or intraday.",
+   "unit": "text",
+   "terminology": "timeframe",
+   "reference": null,
+   "caveat": null
+  },
+  "technical": {
+   "meaning": "Technical factor contribution.",
+   "unit": "score points",
+   "terminology": "technical factor",
+   "reference": null,
+   "caveat": null
+  },
+  "fundamental": {
+   "meaning": "Fundamental contribution.",
+   "unit": "score points",
+   "terminology": "fundamental factor",
+   "reference": null,
+   "caveat": null
+  },
+  "momentum": {
+   "meaning": "Momentum contribution (always 0).",
+   "unit": "score points",
+   "terminology": "momentum factor",
+   "reference": null,
+   "caveat": null
+  },
+  "valuation": {
+   "meaning": "Valuation contribution.",
+   "unit": "score points",
+   "terminology": "valuation factor",
+   "reference": null,
+   "caveat": null
+  },
+  "delivery": {
+   "meaning": "Delivery contribution (always 0).",
+   "unit": "score points",
+   "terminology": "delivery factor",
+   "reference": null,
+   "caveat": null
+  },
+  "news": {
+   "meaning": "News contribution.",
+   "unit": "score points",
+   "terminology": "news factor",
+   "reference": null,
+   "caveat": null
+  },
+  "last_updated": {
+   "meaning": "When the row was last refreshed by its producer.",
+   "unit": "timestamp",
+   "terminology": "refresh time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

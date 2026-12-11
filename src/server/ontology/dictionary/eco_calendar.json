@@ -1,0 +1,119 @@
+{
+ "table": "eco_calendar",
+ "purpose": "Global economic calendar (rate decisions, inflation, PMIs, auctions) with actual, previous and consensus values.",
+ "grain": "(calendar_id): one row per event",
+ "category": "macro_market",
+ "status": "live",
+ "producers": [
+  "src/server/mc_eco_calendar_fetcher.py"
+ ],
+ "source": "MoneyControl economic calendar.",
+ "training_use": "context",
+ "scoring": {
+  "verdict": "context_only",
+  "reason": "Market-wide macro events; condition regime/volatility, cannot rank stocks within a date."
+ },
+ "caveats": [
+  "Values are text with units ('0.2%'); parse before use."
+ ],
+ "columns": {
+  "calendar_id": {
+   "meaning": "Provider event id.",
+   "unit": "text",
+   "terminology": "event id",
+   "reference": null,
+   "caveat": null
+  },
+  "event_date": {
+   "meaning": "Date of the event.",
+   "unit": "date",
+   "terminology": "event date",
+   "reference": null,
+   "caveat": null
+  },
+  "event_time": {
+   "meaning": "Local time of release (HH:MM, IST).",
+   "unit": "text",
+   "terminology": "release time",
+   "reference": null,
+   "caveat": null
+  },
+  "country": {
+   "meaning": "ISO-3 country/area code.",
+   "unit": "text",
+   "terminology": "country code",
+   "reference": null,
+   "caveat": null
+  },
+  "country_name": {
+   "meaning": "Country name.",
+   "unit": "text",
+   "terminology": "country",
+   "reference": null,
+   "caveat": null
+  },
+  "event_name": {
+   "meaning": "Event title.",
+   "unit": "text",
+   "terminology": "event",
+   "reference": null,
+   "caveat": null
+  },
+  "category": {
+   "meaning": "Event category (Interest Rate, Inflation Rate...).",
+   "unit": "text",
+   "terminology": "category",
+   "reference": null,
+   "caveat": null
+  },
+  "impact": {
+   "meaning": "Expected market impact 1 (low) to 3 (high).",
+   "unit": "level",
+   "terminology": "impact",
+   "reference": null,
+   "caveat": null
+  },
+  "actual": {
+   "meaning": "Released value (text, with unit).",
+   "unit": "text",
+   "terminology": "actual",
+   "reference": null,
+   "caveat": null
+  },
+  "previous": {
+   "meaning": "Previous period's value.",
+   "unit": "text",
+   "terminology": "previous",
+   "reference": null,
+   "caveat": null
+  },
+  "consensus": {
+   "meaning": "Consensus forecast.",
+   "unit": "text",
+   "terminology": "consensus",
+   "reference": null,
+   "caveat": null
+  },
+  "reference": {
+   "meaning": "Reference period of the figure (e.g. 'Jul').",
+   "unit": "text",
+   "terminology": "reference period",
+   "reference": null,
+   "caveat": null
+  },
+  "symbol": {
+   "meaning": "Provider series code for the indicator.",
+   "unit": "text",
+   "terminology": "indicator code",
+   "reference": null,
+   "caveat": null
+  },
+  "fetched_at": {
+   "meaning": "When fetched (text ISO timestamp).",
+   "unit": "timestamp text",
+   "terminology": "fetch time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

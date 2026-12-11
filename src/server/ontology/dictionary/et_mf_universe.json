@@ -1,0 +1,54 @@
+{
+ "table": "et_mf_universe",
+ "purpose": "Mutual-fund scheme ids discovered on Economic Times, with their AMC, used to drive per-scheme sector-allocation fetches.",
+ "grain": "(schemeid): one row per scheme",
+ "category": "reference_master",
+ "status": "dormant",
+ "producers": [
+  "src/server/mf_sector_allocation_fetcher.py"
+ ],
+ "source": "ET mutual-fund pages via mf_sector_allocation_fetcher.py (last 2026-08-27).",
+ "training_use": "forbidden",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "Crawl frontier, not data."
+ },
+ "caveats": [],
+ "columns": {
+  "schemeid": {
+   "meaning": "ET scheme id.",
+   "unit": "text",
+   "terminology": "scheme id",
+   "reference": null,
+   "caveat": null
+  },
+  "amcid": {
+   "meaning": "ET AMC id.",
+   "unit": "text",
+   "terminology": "AMC id",
+   "reference": null,
+   "caveat": null
+  },
+  "amc_slug": {
+   "meaning": "AMC URL slug.",
+   "unit": "text",
+   "terminology": "AMC slug",
+   "reference": null,
+   "caveat": null
+  },
+  "first_seen": {
+   "meaning": "First date seen.",
+   "unit": "date",
+   "terminology": "first seen",
+   "reference": null,
+   "caveat": null
+  },
+  "last_seen": {
+   "meaning": "Last date seen.",
+   "unit": "date",
+   "terminology": "last seen",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

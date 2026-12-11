@@ -1,0 +1,84 @@
+{
+ "table": "finstack_cashflow_history",
+ "purpose": "Quarterly/annual cash-flow lines (OCF, CFI, CFF, capex, FCF) from the finstack MCP (yfinance-backed).",
+ "grain": "(symbol, period_end): one row per period",
+ "category": "fundamentals",
+ "status": "dormant",
+ "producers": [
+  "src/server/finstack_cashflow_fetcher.py"
+ ],
+ "source": "finstack MCP wrapping yfinance with <symbol>.NS.",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "candidate",
+  "reason": "Too few symbols (~17) to test; et_cashflow_history is the broader source."
+ },
+ "caveats": [
+  "Before AF-20260912-01 bare symbols resolved to US companies (USD statements); only INR rows are valid."
+ ],
+ "columns": {
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "period_end": {
+   "meaning": "Period end (text date).",
+   "unit": "date text",
+   "terminology": "period end",
+   "reference": null,
+   "caveat": null
+  },
+  "ocf": {
+   "meaning": "Operating cash flow.",
+   "unit": "INR",
+   "terminology": "OCF",
+   "reference": null,
+   "caveat": null
+  },
+  "cfi": {
+   "meaning": "Investing cash flow.",
+   "unit": "INR",
+   "terminology": "CFI",
+   "reference": null,
+   "caveat": null
+  },
+  "cff": {
+   "meaning": "Financing cash flow.",
+   "unit": "INR",
+   "terminology": "CFF",
+   "reference": null,
+   "caveat": null
+  },
+  "capex": {
+   "meaning": "Capital expenditure.",
+   "unit": "INR",
+   "terminology": "capex",
+   "reference": null,
+   "caveat": null
+  },
+  "fcf": {
+   "meaning": "Free cash flow (OCF - capex).",
+   "unit": "INR",
+   "terminology": "FCF",
+   "reference": null,
+   "caveat": null
+  },
+  "currency": {
+   "meaning": "Reporting currency; must be INR.",
+   "unit": "text",
+   "terminology": "currency",
+   "reference": null,
+   "caveat": null
+  },
+  "fetched_at": {
+   "meaning": "When fetched (text).",
+   "unit": "timestamp text",
+   "terminology": "fetch time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

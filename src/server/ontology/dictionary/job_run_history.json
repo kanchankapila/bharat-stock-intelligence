@@ -1,0 +1,63 @@
+{
+ "table": "job_run_history",
+ "purpose": "Append-only log of job runs (status, error, duration), used by failure watch and job reports.",
+ "grain": "(id): one row per job run",
+ "category": "operations",
+ "status": "live",
+ "producers": [
+  "src/server/jobHeartbeat.ts"
+ ],
+ "source": "jobHeartbeat.ts.",
+ "training_use": "forbidden",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "Operations log."
+ },
+ "caveats": [
+  "duration_ms is summed from tracked steps, not wall-clock runtime."
+ ],
+ "columns": {
+  "id": {
+   "meaning": "Surrogate row id assigned by the database.",
+   "unit": "integer",
+   "terminology": "surrogate key",
+   "reference": null,
+   "caveat": null
+  },
+  "job_name": {
+   "meaning": "Job id.",
+   "unit": "text",
+   "terminology": "job name",
+   "reference": null,
+   "caveat": null
+  },
+  "status": {
+   "meaning": "success or failed.",
+   "unit": "text",
+   "terminology": "run status",
+   "reference": null,
+   "caveat": null
+  },
+  "ran_at": {
+   "meaning": "Run time.",
+   "unit": "timestamp",
+   "terminology": "run time",
+   "reference": null,
+   "caveat": null
+  },
+  "error": {
+   "meaning": "Error text on failure.",
+   "unit": "text",
+   "terminology": "error",
+   "reference": null,
+   "caveat": null
+  },
+  "duration_ms": {
+   "meaning": "Duration of tracked steps.",
+   "unit": "ms",
+   "terminology": "duration",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

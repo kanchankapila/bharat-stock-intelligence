@@ -1,0 +1,103 @@
+{
+ "table": "daily_research_reports",
+ "purpose": "The platform's generated pre-market and post-close research report (regime, sentiment, FII flow, top picks, AI blurbs) served by the research router and chatbot.",
+ "grain": "(report_date, report_type): one row per report",
+ "category": "research",
+ "status": "live",
+ "producers": [
+  "src/server/researchEngine.ts"
+ ],
+ "source": "researchEngine.ts, composed from the platform's own tables.",
+ "training_use": "forbidden",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "Derived output of other tables; grading it would grade the ranker twice."
+ },
+ "caveats": [],
+ "columns": {
+  "id": {
+   "meaning": "Surrogate row id assigned by the database.",
+   "unit": "integer",
+   "terminology": "surrogate key",
+   "reference": null,
+   "caveat": null
+  },
+  "report_date": {
+   "meaning": "Session the report is for.",
+   "unit": "date",
+   "terminology": "report date",
+   "reference": null,
+   "caveat": null
+  },
+  "report_type": {
+   "meaning": "PRE_MARKET or POST_CLOSE.",
+   "unit": "text",
+   "terminology": "report type",
+   "reference": null,
+   "caveat": null
+  },
+  "status": {
+   "meaning": "GENERATING while being built, READY when complete.",
+   "unit": "text",
+   "terminology": "status",
+   "reference": null,
+   "caveat": null
+  },
+  "generated_at": {
+   "meaning": "When generation finished.",
+   "unit": "timestamp",
+   "terminology": "generation time",
+   "reference": null,
+   "caveat": null
+  },
+  "market_regime": {
+   "meaning": "Market regime label at generation (BULL, BEAR, SIDEWAYS, HIGH_VOL...).",
+   "unit": "text",
+   "terminology": "market regime",
+   "reference": null,
+   "caveat": null
+  },
+  "sentiment_score": {
+   "meaning": "Aggregate market sentiment score shown in the report.",
+   "unit": "score",
+   "terminology": "sentiment score",
+   "reference": null,
+   "caveat": null
+  },
+  "fii_net_5d": {
+   "meaning": "FII cash net flow summed over the last 5 sessions.",
+   "unit": "INR crore",
+   "terminology": "FII 5-day net",
+   "reference": null,
+   "caveat": null
+  },
+  "top_picks_json": {
+   "meaning": "Top picks listed in the report (JSON).",
+   "unit": "json",
+   "terminology": "picks",
+   "reference": null,
+   "caveat": null
+  },
+  "report_json": {
+   "meaning": "Full report body (JSON).",
+   "unit": "json",
+   "terminology": "report body",
+   "reference": null,
+   "caveat": null
+  },
+  "ai_blurbs_json": {
+   "meaning": "LLM-written commentary snippets (JSON).",
+   "unit": "json",
+   "terminology": "AI commentary",
+   "reference": null,
+   "caveat": null
+  },
+  "error_message": {
+   "meaning": "Error text if generation failed (empty on success).",
+   "unit": "text",
+   "terminology": "error",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

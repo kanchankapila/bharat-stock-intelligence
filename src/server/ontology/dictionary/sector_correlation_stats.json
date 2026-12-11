@@ -1,0 +1,82 @@
+{
+ "table": "sector_correlation_stats",
+ "purpose": "InvestSights per-sector return statistics over the same window (average daily return, volatility, total return).",
+ "grain": "(data_date, sector): one row per sector per day",
+ "category": "macro_market",
+ "status": "live",
+ "producers": [
+  "src/server/investsights_sector_intel_fetcher.py"
+ ],
+ "source": "InvestSights sector intelligence.",
+ "training_use": "context",
+ "scoring": {
+  "verdict": "context_only",
+  "reason": "Sector context."
+ },
+ "caveats": [],
+ "columns": {
+  "data_date": {
+   "meaning": "Day of the reading.",
+   "unit": "date",
+   "terminology": "as-of date",
+   "reference": null,
+   "caveat": null
+  },
+  "sector": {
+   "meaning": "Sector label from the source's own taxonomy (not harmonised across vendors).",
+   "unit": "text",
+   "terminology": "sector",
+   "reference": null,
+   "caveat": null
+  },
+  "avg_daily_return": {
+   "meaning": "Mean daily return.",
+   "unit": "percent",
+   "terminology": "average return",
+   "reference": null,
+   "caveat": null
+  },
+  "volatility": {
+   "meaning": "Daily return standard deviation.",
+   "unit": "percent",
+   "terminology": "volatility",
+   "reference": null,
+   "caveat": null
+  },
+  "total_return": {
+   "meaning": "Return over the window.",
+   "unit": "percent",
+   "terminology": "window return",
+   "reference": null,
+   "caveat": null
+  },
+  "data_points": {
+   "meaning": "Sessions in the window.",
+   "unit": "count",
+   "terminology": "sample size",
+   "reference": null,
+   "caveat": null
+  },
+  "period_days": {
+   "meaning": "Window length.",
+   "unit": "days",
+   "terminology": "window",
+   "reference": null,
+   "caveat": null
+  },
+  "source": {
+   "meaning": "Which provider or code path wrote the row.",
+   "unit": "text",
+   "terminology": "provenance",
+   "reference": null,
+   "caveat": null
+  },
+  "fetched_at": {
+   "meaning": "Fetch time (text).",
+   "unit": "timestamp text",
+   "terminology": "fetch time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

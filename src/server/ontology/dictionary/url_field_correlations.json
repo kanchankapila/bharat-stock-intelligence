@@ -1,0 +1,82 @@
+{
+ "table": "url_field_correlations",
+ "purpose": "Correlation/IC of an endpoint field with trailing returns from one exploration run.",
+ "grain": "(id)",
+ "category": "research",
+ "status": "dormant",
+ "producers": [
+  "src/server/url_explorer/store.py"
+ ],
+ "source": "url catalog store (store.py).",
+ "training_use": "forbidden",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "Exploration residue (8 rows, empty stats)."
+ },
+ "caveats": [],
+ "columns": {
+  "id": {
+   "meaning": "Surrogate row id assigned by the database.",
+   "unit": "integer",
+   "terminology": "surrogate key",
+   "reference": null,
+   "caveat": null
+  },
+  "endpoint_id": {
+   "meaning": "Endpoint.",
+   "unit": "id",
+   "terminology": "endpoint id",
+   "reference": null,
+   "caveat": null
+  },
+  "run_at": {
+   "meaning": "Timestamp of the run that wrote the row; rows of one run share it.",
+   "unit": "timestamp",
+   "terminology": "run id time",
+   "reference": null,
+   "caveat": null
+  },
+  "field_path": {
+   "meaning": "JSON path.",
+   "unit": "text",
+   "terminology": "field",
+   "reference": null,
+   "caveat": null
+  },
+  "target": {
+   "meaning": "Return target.",
+   "unit": "text",
+   "terminology": "target",
+   "reference": null,
+   "caveat": null
+  },
+  "n": {
+   "meaning": "Observations.",
+   "unit": "count",
+   "terminology": "sample size",
+   "reference": null,
+   "caveat": null
+  },
+  "pearson": {
+   "meaning": "Pearson r.",
+   "unit": "-1..1",
+   "terminology": "Pearson",
+   "reference": null,
+   "caveat": null
+  },
+  "spearman": {
+   "meaning": "Spearman rho.",
+   "unit": "-1..1",
+   "terminology": "Spearman",
+   "reference": null,
+   "caveat": null
+  },
+  "ic": {
+   "meaning": "Information coefficient.",
+   "unit": "-1..1",
+   "terminology": "IC",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

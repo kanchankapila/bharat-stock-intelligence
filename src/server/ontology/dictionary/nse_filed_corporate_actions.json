@@ -1,0 +1,103 @@
+{
+ "table": "nse_filed_corporate_actions",
+ "purpose": "Corporate actions parsed from NSE filings via InvestSights (dividend per share, record/ex/filing dates, categories).",
+ "grain": "(source_url): one row per filing",
+ "category": "reference_master",
+ "status": "stale",
+ "producers": [
+  "src/server/investsights_corporate_actions_fetcher.py"
+ ],
+ "source": "InvestSights NSE filings feed.",
+ "training_use": "context",
+ "scoring": {
+  "verdict": "context_only",
+  "reason": "Small event list (~80 rows)."
+ },
+ "caveats": [],
+ "columns": {
+  "source_url": {
+   "meaning": "Filing URL.",
+   "unit": "text",
+   "terminology": "URL",
+   "reference": null,
+   "caveat": null
+  },
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "company_name": {
+   "meaning": "Company name as the source spells it.",
+   "unit": "text",
+   "terminology": "company name",
+   "reference": null,
+   "caveat": null
+  },
+  "category": {
+   "meaning": "Pipe-separated categories (board_meeting",
+   "unit": "dividend",
+   "terminology": "results...).",
+   "reference": null,
+   "caveat": "text"
+  },
+  "headline": {
+   "meaning": "Filing headline.",
+   "unit": "text",
+   "terminology": "headline",
+   "reference": null,
+   "caveat": null
+  },
+  "dividend_per_share": {
+   "meaning": "Declared dividend.",
+   "unit": "INR per share",
+   "terminology": "dividend",
+   "reference": null,
+   "caveat": null
+  },
+  "record_date": {
+   "meaning": "Record date.",
+   "unit": "date",
+   "terminology": "record date",
+   "reference": null,
+   "caveat": null
+  },
+  "ex_date": {
+   "meaning": "Ex-date.",
+   "unit": "date",
+   "terminology": "ex-date",
+   "reference": null,
+   "caveat": "94% NULL"
+  },
+  "filing_date": {
+   "meaning": "Filing date.",
+   "unit": "date",
+   "terminology": "filing date",
+   "reference": null,
+   "caveat": null
+  },
+  "upcoming": {
+   "meaning": "1 if the event is upcoming.",
+   "unit": "flag",
+   "terminology": "upcoming",
+   "reference": null,
+   "caveat": null
+  },
+  "source": {
+   "meaning": "Which provider or code path wrote the row.",
+   "unit": "text",
+   "terminology": "provenance",
+   "reference": null,
+   "caveat": null
+  },
+  "fetched_at": {
+   "meaning": "Fetch time (text).",
+   "unit": "timestamp text",
+   "terminology": "fetch time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

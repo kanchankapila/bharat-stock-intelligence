@@ -1,0 +1,96 @@
+{
+ "table": "nt_index_change_oi",
+ "purpose": "Per-strike change in index option OI and its value at the close, per index, expiry and session (NiftyTrader).",
+ "grain": "(index_name, date, expiry, strike): one row per strike",
+ "category": "derivatives",
+ "status": "live",
+ "producers": [
+  "src/server/nt_change_oi_fetcher.py"
+ ],
+ "source": "NiftyTrader via nt_change_oi_fetcher.py.",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "context_only",
+  "reason": "Index option structure: market-level context."
+ },
+ "caveats": [],
+ "columns": {
+  "index_name": {
+   "meaning": "Index (NIFTY50, BANKNIFTY, SENSEX...).",
+   "unit": "text",
+   "terminology": "index",
+   "reference": null,
+   "caveat": null
+  },
+  "date": {
+   "meaning": "Trading session the row describes (IST calendar date).",
+   "unit": "date",
+   "terminology": "session date",
+   "reference": null,
+   "caveat": null
+  },
+  "expiry": {
+   "meaning": "Expiry (text).",
+   "unit": "date text",
+   "terminology": "expiry",
+   "reference": null,
+   "caveat": null
+  },
+  "strike": {
+   "meaning": "Strike.",
+   "unit": "index points",
+   "terminology": "strike",
+   "reference": null,
+   "caveat": null
+  },
+  "snap_time": {
+   "meaning": "Snapshot time (text, IST).",
+   "unit": "timestamp text",
+   "terminology": "snapshot time",
+   "reference": null,
+   "caveat": null
+  },
+  "index_close": {
+   "meaning": "Index level.",
+   "unit": "index points",
+   "terminology": "index close",
+   "reference": null,
+   "caveat": null
+  },
+  "calls_change_oi": {
+   "meaning": "Call OI change.",
+   "unit": "contracts",
+   "terminology": "call OI change",
+   "reference": null,
+   "caveat": null
+  },
+  "calls_change_oi_val": {
+   "meaning": "Call OI change value.",
+   "unit": "INR",
+   "terminology": "call OI change value",
+   "reference": null,
+   "caveat": null
+  },
+  "puts_change_oi": {
+   "meaning": "Put OI change.",
+   "unit": "contracts",
+   "terminology": "put OI change",
+   "reference": null,
+   "caveat": null
+  },
+  "puts_change_oi_val": {
+   "meaning": "Put OI change value.",
+   "unit": "INR",
+   "terminology": "put OI change value",
+   "reference": null,
+   "caveat": null
+  },
+  "fetched_at": {
+   "meaning": "Fetch time (text).",
+   "unit": "timestamp text",
+   "terminology": "fetch time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

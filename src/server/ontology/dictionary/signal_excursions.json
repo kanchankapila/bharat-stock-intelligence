@@ -1,0 +1,135 @@
+{
+ "table": "signal_excursions",
+ "purpose": "Path statistics of every technical/confluence signal per horizon: max favourable and adverse excursion, which came first, trailing-stop exit, ATR, triple-barrier label.",
+ "grain": "(symbol, signal_date, horizon_days): one row per signal per horizon",
+ "category": "signal_grading",
+ "status": "live",
+ "producers": [
+  "scripts/repair/repair_excursions_after_sweep.py",
+  "src/server/exit_labeler.py"
+ ],
+ "source": "exit_labeler.py; repaired by repair_excursions_after_sweep.py.",
+ "training_use": "labels",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "Outcome labels for exit research; never a feature."
+ },
+ "caveats": [
+  "Uses future prices by construction.",
+  "Daily bars: intrabar stop fills are optimistic (memory 2026-12-07)."
+ ],
+ "columns": {
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "signal_date": {
+   "meaning": "Signal date.",
+   "unit": "date",
+   "terminology": "signal date",
+   "reference": null,
+   "caveat": null
+  },
+  "horizon_days": {
+   "meaning": "Horizon.",
+   "unit": "sessions",
+   "terminology": "horizon",
+   "reference": null,
+   "caveat": null
+  },
+  "entry_price": {
+   "meaning": "Entry price used.",
+   "unit": "INR",
+   "terminology": "entry",
+   "reference": null,
+   "caveat": null
+  },
+  "mfe_pct": {
+   "meaning": "Max favourable excursion.",
+   "unit": "percent",
+   "terminology": "MFE",
+   "reference": null,
+   "caveat": null
+  },
+  "mae_pct": {
+   "meaning": "Max adverse excursion.",
+   "unit": "percent",
+   "terminology": "MAE",
+   "reference": null,
+   "caveat": null
+  },
+  "days_to_mfe": {
+   "meaning": "Sessions to MFE.",
+   "unit": "sessions",
+   "terminology": "days to MFE",
+   "reference": null,
+   "caveat": null
+  },
+  "days_to_mae": {
+   "meaning": "Sessions to MAE.",
+   "unit": "sessions",
+   "terminology": "days to MAE",
+   "reference": null,
+   "caveat": null
+  },
+  "mfe_before_mae": {
+   "meaning": "1 if MFE came first.",
+   "unit": "flag",
+   "terminology": "MFE first",
+   "reference": null,
+   "caveat": null
+  },
+  "trail_exit_pct": {
+   "meaning": "Return of a trailing-stop exit.",
+   "unit": "percent",
+   "terminology": "trailing exit return",
+   "reference": null,
+   "caveat": null
+  },
+  "trail_exit_day": {
+   "meaning": "Session the trailing stop fired.",
+   "unit": "sessions",
+   "terminology": "trailing exit day",
+   "reference": null,
+   "caveat": null
+  },
+  "horizon_close_pct": {
+   "meaning": "Return at horizon close.",
+   "unit": "percent",
+   "terminology": "horizon return",
+   "reference": null,
+   "caveat": null
+  },
+  "computed_at": {
+   "meaning": "Computation time.",
+   "unit": "timestamp",
+   "terminology": "computation time",
+   "reference": null,
+   "caveat": null
+  },
+  "atr_pct": {
+   "meaning": "ATR at entry.",
+   "unit": "percent",
+   "terminology": "ATR",
+   "reference": null,
+   "caveat": null
+  },
+  "tb_label": {
+   "meaning": "Triple-barrier label (1 = upper barrier first).",
+   "unit": "flag",
+   "terminology": "triple-barrier label",
+   "reference": null,
+   "caveat": null
+  },
+  "vol_rank": {
+   "meaning": "Volatility rank at entry.",
+   "unit": "0-1",
+   "terminology": "volatility rank",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

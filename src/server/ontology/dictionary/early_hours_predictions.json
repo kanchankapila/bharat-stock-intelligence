@@ -1,0 +1,98 @@
+{
+ "table": "early_hours_predictions",
+ "purpose": "Pre-open list of stocks expected to move early in the session, scored from the pre-open auction gap, order-book imbalance, delivery spike and corporate actions.",
+ "grain": "(symbol, date): one row per picked stock per session",
+ "category": "model_output",
+ "status": "live",
+ "producers": [
+  "src/server/early_hours_predictor.py"
+ ],
+ "source": "early_hours_predictor.py at ~09:10 IST from NSE pre-open data.",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "Graded 2026-11-26 and 2026-12-02: no edge (excess ~0, long -0.35%/trade net); its gap preference points the wrong way (gaps fade)."
+ },
+ "caveats": [
+  "283 stale-date rescores exist; exclude rows whose computed_at is not on the session date."
+ ],
+ "columns": {
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "date": {
+   "meaning": "Trading session the row describes (IST calendar date).",
+   "unit": "date",
+   "terminology": "session date",
+   "reference": null,
+   "caveat": null
+  },
+  "score": {
+   "meaning": "Composite early-move score (0-100).",
+   "unit": "score",
+   "terminology": "early-hours score",
+   "reference": null,
+   "caveat": null
+  },
+  "iep_gap_pct": {
+   "meaning": "Pre-open indicative equilibrium price versus previous close.",
+   "unit": "percent",
+   "terminology": "IEP gap",
+   "reference": null,
+   "caveat": null
+  },
+  "preopen_imbalance": {
+   "meaning": "Pre-open order-book buy share minus sell share.",
+   "unit": "fraction",
+   "terminology": "order imbalance",
+   "reference": null,
+   "caveat": null
+  },
+  "delivery_spike_pct": {
+   "meaning": "Change in delivery volume versus its recent average.",
+   "unit": "percent",
+   "terminology": "delivery spike",
+   "reference": null,
+   "caveat": null
+  },
+  "has_corporate_action": {
+   "meaning": "1 if a corporate action/board meeting is due.",
+   "unit": "flag",
+   "terminology": "event flag",
+   "reference": null,
+   "caveat": null
+  },
+  "corporate_action_title": {
+   "meaning": "Title of that corporate action.",
+   "unit": "text",
+   "terminology": "event title",
+   "reference": null,
+   "caveat": null
+  },
+  "breakout_signals": {
+   "meaning": "Comma-separated technical breakout labels at the time.",
+   "unit": "text",
+   "terminology": "breakout labels",
+   "reference": null,
+   "caveat": null
+  },
+  "reasons_json": {
+   "meaning": "Human-readable reasons for the pick (JSON list).",
+   "unit": "json",
+   "terminology": "reasons",
+   "reference": null,
+   "caveat": null
+  },
+  "computed_at": {
+   "meaning": "When the pick was computed (text timestamp, UTC).",
+   "unit": "timestamp text",
+   "terminology": "compute time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

@@ -1,0 +1,75 @@
+{
+ "table": "stock_block_deal_daily",
+ "purpose": "Per stock per day aggregate of block deals (buy, sell, net quantity, value, count).",
+ "grain": "(symbol, date)",
+ "category": "ownership_flows",
+ "status": "live",
+ "producers": [
+  "src/server/block_deal_fetcher.py"
+ ],
+ "source": "block_deal_fetcher.py.",
+ "training_use": "allowed",
+ "scoring": {
+  "verdict": "already_used",
+  "reason": "Feeds block_deal_* features (98% NULL: rare events)."
+ },
+ "caveats": [],
+ "columns": {
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "date": {
+   "meaning": "Trading session the row describes (IST calendar date).",
+   "unit": "date",
+   "terminology": "session date",
+   "reference": null,
+   "caveat": null
+  },
+  "buy_qty": {
+   "meaning": "Bought.",
+   "unit": "shares",
+   "terminology": "buy quantity",
+   "reference": null,
+   "caveat": null
+  },
+  "sell_qty": {
+   "meaning": "Sold.",
+   "unit": "shares",
+   "terminology": "sell quantity",
+   "reference": null,
+   "caveat": null
+  },
+  "net_qty": {
+   "meaning": "Net bought.",
+   "unit": "shares",
+   "terminology": "net quantity",
+   "reference": null,
+   "caveat": null
+  },
+  "total_value_cr": {
+   "meaning": "Total value.",
+   "unit": "INR crore",
+   "terminology": "value",
+   "reference": null,
+   "caveat": null
+  },
+  "deal_count": {
+   "meaning": "Deals.",
+   "unit": "count",
+   "terminology": "deals",
+   "reference": null,
+   "caveat": null
+  },
+  "fetched_at": {
+   "meaning": "Fetch time (text).",
+   "unit": "timestamp text",
+   "terminology": "fetch time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

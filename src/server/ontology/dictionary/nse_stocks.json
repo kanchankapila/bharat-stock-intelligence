@@ -1,0 +1,293 @@
+{
+ "table": "nse_stocks",
+ "purpose": "The stock master: one row per NSE symbol with name, sector, ISIN, status, index memberships, F&O eligibility, surveillance flags, vendor ids and universe admission.",
+ "grain": "(symbol): one row per symbol",
+ "category": "reference_master",
+ "status": "live",
+ "producers": [
+  "scripts/syncAllStockMappings.ts",
+  "scripts/sync_mc_scid_map.py",
+  "scripts/updateSectors.ts",
+  "src/server/asm_gsm_fetcher.py",
+  "src/server/backfill_sector_industry.py",
+  "src/server/backfill_sector_mc.py",
+  "src/server/backfill_sectors.py",
+  "src/server/dataQualityChecks.ts",
+  "src/server/exit_labeler.py",
+  "src/server/index_membership_fetcher.py",
+  "src/server/nseService.ts",
+  "src/server/nse_equity_master_fetcher.py",
+  "src/server/sync_nt_fno_symbols.py"
+ ],
+ "source": "NSE equity master (syncAllStockMappings.ts), sector updates, ASM/GSM fetcher, vendor id sync (sync_mc_scid_map.py...).",
+ "training_use": "context",
+ "scoring": {
+  "verdict": "context_only",
+  "reason": "Universe and identity: every reader joins it; it holds no forecast."
+ },
+ "caveats": [
+  "Vendor ids (mcsymbol, tlid, stockid, fincode...) must be proven by ISIN, not by name (memory 2026-12-03).",
+  "Index flags and pe_ratio are current, not point in time."
+ ],
+ "columns": {
+  "id": {
+   "meaning": "Surrogate row id assigned by the database.",
+   "unit": "integer",
+   "terminology": "surrogate key",
+   "reference": null,
+   "caveat": null
+  },
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "name": {
+   "meaning": "Display name as the source spells it.",
+   "unit": "text",
+   "terminology": "name",
+   "reference": null,
+   "caveat": null
+  },
+  "sector": {
+   "meaning": "Sector label from the source's own taxonomy (not harmonised across vendors).",
+   "unit": "text",
+   "terminology": "sector",
+   "reference": null,
+   "caveat": null
+  },
+  "industry": {
+   "meaning": "Industry label from the source's own taxonomy.",
+   "unit": "text",
+   "terminology": "industry",
+   "reference": null,
+   "caveat": null
+  },
+  "isin": {
+   "meaning": "ISIN of the security (12 characters; INE + 4-char issuer + 2-char instrument + check).",
+   "unit": "text",
+   "terminology": "ISIN",
+   "reference": null,
+   "caveat": null
+  },
+  "listing_date": {
+   "meaning": "Listing date.",
+   "unit": "date",
+   "terminology": "listing date",
+   "reference": null,
+   "caveat": null
+  },
+  "exchange": {
+   "meaning": "Exchange code (NSE/BSE).",
+   "unit": "text",
+   "terminology": "exchange",
+   "reference": null,
+   "caveat": null
+  },
+  "status": {
+   "meaning": "Lifecycle/status label set by the producer.",
+   "unit": "text",
+   "terminology": "status",
+   "reference": null,
+   "caveat": null
+  },
+  "market_cap": {
+   "meaning": "Market capitalisation (current).",
+   "unit": "INR crore",
+   "terminology": "market cap",
+   "reference": null,
+   "caveat": null
+  },
+  "pe_ratio": {
+   "meaning": "Price/earnings (current).",
+   "unit": "ratio",
+   "terminology": "P/E",
+   "reference": null,
+   "caveat": null
+  },
+  "dividend_yield": {
+   "meaning": "Dividend yield.",
+   "unit": "percent",
+   "terminology": "dividend yield",
+   "reference": null,
+   "caveat": null
+  },
+  "last_updated": {
+   "meaning": "When the row was last refreshed by its producer.",
+   "unit": "timestamp",
+   "terminology": "refresh time",
+   "reference": null,
+   "caveat": null
+  },
+  "mcsymbol": {
+   "meaning": "MoneyControl code.",
+   "unit": "text",
+   "terminology": "MC code",
+   "reference": null,
+   "caveat": null
+  },
+  "tlid": {
+   "meaning": "Trendlyne stock id.",
+   "unit": "text",
+   "terminology": "Trendlyne id",
+   "reference": null,
+   "caveat": null
+  },
+  "tlname": {
+   "meaning": "Trendlyne slug.",
+   "unit": "text",
+   "terminology": "Trendlyne slug",
+   "reference": null,
+   "caveat": null
+  },
+  "is_asm": {
+   "meaning": "1 if under NSE Additional Surveillance.",
+   "unit": "flag",
+   "terminology": "ASM",
+   "reference": null,
+   "caveat": null
+  },
+  "gsm_stage": {
+   "meaning": "Graded Surveillance stage (0 = none).",
+   "unit": "stage",
+   "terminology": "GSM stage",
+   "reference": null,
+   "caveat": null
+  },
+  "surveillance_updated_at": {
+   "meaning": "Surveillance refresh date (text).",
+   "unit": "date text",
+   "terminology": "refresh time",
+   "reference": null,
+   "caveat": null
+  },
+  "is_nifty50": {
+   "meaning": "Nifty 50 member.",
+   "unit": "flag",
+   "terminology": "index member",
+   "reference": null,
+   "caveat": null
+  },
+  "is_nifty100": {
+   "meaning": "Nifty 100 member.",
+   "unit": "flag",
+   "terminology": "index member",
+   "reference": null,
+   "caveat": null
+  },
+  "is_nifty200": {
+   "meaning": "Nifty 200 member.",
+   "unit": "flag",
+   "terminology": "index member",
+   "reference": null,
+   "caveat": null
+  },
+  "is_midcap150": {
+   "meaning": "Midcap 150 member.",
+   "unit": "flag",
+   "terminology": "index member",
+   "reference": null,
+   "caveat": null
+  },
+  "is_smallcap250": {
+   "meaning": "Smallcap 250 member.",
+   "unit": "flag",
+   "terminology": "index member",
+   "reference": null,
+   "caveat": null
+  },
+  "index_flags_updated_at": {
+   "meaning": "Index flags refresh (text).",
+   "unit": "date text",
+   "terminology": "refresh time",
+   "reference": null,
+   "caveat": null
+  },
+  "fno_eligible": {
+   "meaning": "1 if in the F&O segment.",
+   "unit": "flag",
+   "terminology": "F&O eligible",
+   "reference": null,
+   "caveat": null
+  },
+  "lot_size": {
+   "meaning": "F&O lot size.",
+   "unit": "shares",
+   "terminology": "lot size",
+   "reference": null,
+   "caveat": null
+  },
+  "fno_lot_updated_at": {
+   "meaning": "Lot size refresh (text).",
+   "unit": "timestamp text",
+   "terminology": "refresh time",
+   "reference": null,
+   "caveat": null
+  },
+  "stockid": {
+   "meaning": "MarketsMojo stock id.",
+   "unit": "text",
+   "terminology": "MarketsMojo id",
+   "reference": null,
+   "caveat": null
+  },
+  "companyid": {
+   "meaning": "ET company id.",
+   "unit": "text",
+   "terminology": "ET id",
+   "reference": null,
+   "caveat": null
+  },
+  "tickertape_sid": {
+   "meaning": "Tickertape sid.",
+   "unit": "text",
+   "terminology": "Tickertape id",
+   "reference": null,
+   "caveat": null
+  },
+  "fincode": {
+   "meaning": "Accord/AceEquity fincode.",
+   "unit": "text",
+   "terminology": "fincode",
+   "reference": null,
+   "caveat": null
+  },
+  "scripcode": {
+   "meaning": "BSE scrip code.",
+   "unit": "text",
+   "terminology": "BSE code",
+   "reference": null,
+   "caveat": null
+  },
+  "instrument_type": {
+   "meaning": "equity.",
+   "unit": "text",
+   "terminology": "instrument type",
+   "reference": null,
+   "caveat": null
+  },
+  "exchange_master_updated_at": {
+   "meaning": "Last NSE master sync.",
+   "unit": "timestamp",
+   "terminology": "refresh time",
+   "reference": null,
+   "caveat": null
+  },
+  "admission_sessions": {
+   "meaning": "Sessions traded in the admission window.",
+   "unit": "count",
+   "terminology": "admission sessions",
+   "reference": null,
+   "caveat": null
+  },
+  "admission_reason": {
+   "meaning": "Why the symbol is or is not in the tradeable universe.",
+   "unit": "text",
+   "terminology": "admission reason",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

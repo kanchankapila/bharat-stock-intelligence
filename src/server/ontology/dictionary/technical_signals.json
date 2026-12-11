@@ -1,0 +1,2221 @@
+{
+ "table": "technical_signals",
+ "purpose": "The per-stock per-session feature row: technical indicators, signals that fired, model probabilities, and ~250 enrichment columns from fundamentals, flows, options, screeners and vendor scores. ml_ensemble trains and scores on it.",
+ "grain": "(symbol, date): one row per stock per session",
+ "category": "model_output",
+ "status": "live",
+ "producers": [
+  "scripts/repair/repair_countdown_clocks.py",
+  "scripts/repair/repair_event_clocks.py",
+  "src/server/analyst_revision.py",
+  "src/server/asm_gsm_fetcher.py",
+  "src/server/avwap_features.py",
+  "src/server/backfill_sector_ret_pattern_fired.py",
+  "src/server/backfill_technical_features.py",
+  "src/server/backfill_working_capital_signals.py",
+  "src/server/block_deal_fetcher.py",
+  "src/server/breakout_classifier.py",
+  "src/server/bse_event_classifier.py",
+  "src/server/commodity_sensitivity.py",
+  "src/server/credit_rating_fetcher.py",
+  "src/server/cs_ranker.py",
+  "src/server/delivery_trend_fetcher.py",
+  "src/server/delivery_volume_fetcher.py",
+  "src/server/densify_feature_matrix.py",
+  "src/server/earnings_beat_features.py",
+  "src/server/eps_surprise_fetcher.py",
+  "src/server/expiry_features.py",
+  "src/server/extra_features_parser.py",
+  "src/server/financial_ratios_fetcher.py",
+  "src/server/flyer_classifier.py",
+  "src/server/fno_rollover_fetcher.py",
+  "src/server/fundamentals_snapshot.py",
+  "src/server/hv_features.py",
+  "src/server/index_membership_fetcher.py",
+  "src/server/insider_features.py",
+  "src/server/insider_transactions_fetcher.py",
+  "src/server/intraday_features.py",
+  "src/server/iv_features.py",
+  "src/server/mc_broker_reco_fetcher.py",
+  "src/server/mc_chart_patterns_fetcher.py",
+  "src/server/mc_corporate_calendar_fetcher.py",
+  "src/server/mc_earnings_fetcher.py",
+  "src/server/mc_price_features_ohlcv.py",
+  "src/server/mc_pricefeed_fetcher.py",
+  "src/server/mc_techscanner_fetcher.py",
+  "src/server/mf_holdings_fetcher.py",
+  "src/server/mf_sector_flow_fetcher.py",
+  "src/server/mf_stock_holdings_fetcher.py",
+  "src/server/ml_calibration.py",
+  "src/server/ml_ensemble.py",
+  "src/server/ml_signal_scorer.py",
+  "src/server/movement_predictor.py",
+  "src/server/nt_dashboard_fetcher.py",
+  "src/server/oi_delta_features.py",
+  "src/server/online_learner.py",
+  "src/server/ownership_relative.py",
+  "src/server/pead_model.py",
+  "src/server/preopen_fetcher.py",
+  "src/server/reconcile_stock_ohlcv_from_bhavcopy.py",
+  "src/server/relative_strength.py",
+  "src/server/screener_features_fetcher.py",
+  "src/server/sector_global_corr.py",
+  "src/server/stock_option_chain_fetcher.py",
+  "src/server/strategySignalsService.ts",
+  "src/server/syncProprietaryScores.ts",
+  "src/server/technicalSignalsService.ts",
+  "src/server/trendlyne_adv_tech_fetcher.py",
+  "src/server/trendlyne_fundamentals_fetcher.py",
+  "src/server/trendlyne_overview_fetcher.py",
+  "src/server/trendlyne_price_analysis_fetcher.py",
+  "src/server/working_capital_fetcher.py"
+ ],
+ "source": "technicalSignalsService.ts writes the base row; ~65 Python enrichers update their own columns (see docs/technical-signals-lineage.md).",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "already_used",
+  "reason": "One of the four signal tables and the model's feature matrix. Per-column edge is graded in factor_edge_history; none is USABLE as of 2026-12-11."
+ },
+ "caveats": [
+  "One row per (symbol, date), but columns are written by ~65 producers at different times: a column's value is as of its own writer's run, not the row's date (see docs/technical-signals-lineage.md).",
+  "Wide coverage gaps: F&O-only (~91% NULL), vendor scrapes (~45-90% NULL); a NULL is not a zero.",
+  "Some columns are forward-filled by densify_feature_matrix.py; check enrichment_ffill_age_days before trusting freshness."
+ ],
+ "columns": {
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "date": {
+   "meaning": "Trading session the row describes (IST calendar date).",
+   "unit": "date",
+   "terminology": "session date",
+   "reference": null,
+   "caveat": null
+  },
+  "signals_json": {
+   "meaning": "Technical signals that fired that day (JSON list of type/strength/detail).",
+   "unit": "json text",
+   "terminology": "signal list",
+   "reference": null,
+   "caveat": null
+  },
+  "signal_score": {
+   "meaning": "Count-weighted score of the signals that fired.",
+   "unit": "count",
+   "terminology": "signal score",
+   "reference": null,
+   "caveat": null
+  },
+  "rsi": {
+   "meaning": "14-period RSI.",
+   "unit": "0-100",
+   "terminology": "RSI",
+   "reference": null,
+   "caveat": "Two definitions share this column (AF-20261119-15): read the writer before comparing dates."
+  },
+  "sma50": {
+   "meaning": "50-session simple moving average.",
+   "unit": "INR",
+   "terminology": "SMA50",
+   "reference": null,
+   "caveat": null
+  },
+  "sma200": {
+   "meaning": "200-session simple moving average.",
+   "unit": "INR",
+   "terminology": "SMA200",
+   "reference": null,
+   "caveat": null
+  },
+  "macd": {
+   "meaning": "MACD line (12/26 EMA difference).",
+   "unit": "INR",
+   "terminology": "MACD",
+   "reference": null,
+   "caveat": null
+  },
+  "macd_signal": {
+   "meaning": "MACD signal line (9 EMA of MACD).",
+   "unit": "INR",
+   "terminology": "MACD signal",
+   "reference": null,
+   "caveat": null
+  },
+  "bb_width": {
+   "meaning": "Bollinger band width / middle band.",
+   "unit": "ratio",
+   "terminology": "Bollinger width",
+   "reference": null,
+   "caveat": null
+  },
+  "volume_ratio": {
+   "meaning": "Volume vs its recent average.",
+   "unit": "ratio",
+   "terminology": "volume ratio",
+   "reference": null,
+   "caveat": null
+  },
+  "above_sma200": {
+   "meaning": "1 if price is above SMA200.",
+   "unit": "flag",
+   "terminology": "above SMA200",
+   "reference": null,
+   "caveat": null
+  },
+  "cmp": {
+   "meaning": "Price when the row was written (not necessarily the close).",
+   "unit": "INR",
+   "terminology": "current price",
+   "reference": null,
+   "caveat": null
+  },
+  "change_pct": {
+   "meaning": "Day change at write time.",
+   "unit": "percent",
+   "terminology": "percent change",
+   "reference": null,
+   "caveat": null
+  },
+  "ai_insight": {
+   "meaning": "LLM commentary (rarely populated).",
+   "unit": "text",
+   "terminology": "AI insight",
+   "reference": null,
+   "caveat": null
+  },
+  "entry_zone": {
+   "meaning": "Suggested entry range text.",
+   "unit": "text",
+   "terminology": "entry zone",
+   "reference": null,
+   "caveat": null
+  },
+  "stop_loss": {
+   "meaning": "Suggested stop text.",
+   "unit": "text",
+   "terminology": "stop loss",
+   "reference": null,
+   "caveat": null
+  },
+  "targets": {
+   "meaning": "Suggested targets text.",
+   "unit": "text",
+   "terminology": "targets",
+   "reference": null,
+   "caveat": null
+  },
+  "setup_quality": {
+   "meaning": "Low, Medium or High.",
+   "unit": "text",
+   "terminology": "setup quality",
+   "reference": null,
+   "caveat": null
+  },
+  "time_horizon": {
+   "meaning": "Swing (3-7D) or Positional (2-4W).",
+   "unit": "text",
+   "terminology": "time horizon",
+   "reference": null,
+   "caveat": null
+  },
+  "computed_at": {
+   "meaning": "When the producer computed this row.",
+   "unit": "timestamp",
+   "terminology": "compute time",
+   "reference": null,
+   "caveat": null
+  },
+  "adx": {
+   "meaning": "14-period ADX trend strength.",
+   "unit": "0-100",
+   "terminology": "ADX",
+   "reference": null,
+   "caveat": null
+  },
+  "nifty_regime": {
+   "meaning": "Market regime on the date (BULL, BEAR, SIDEWAYS, HIGH_VOL, CRASH).",
+   "unit": "text",
+   "terminology": "regime",
+   "reference": null,
+   "caveat": null
+  },
+  "delivery_pct": {
+   "meaning": "Delivery share of volume.",
+   "unit": "percent",
+   "terminology": "delivery percent",
+   "reference": null,
+   "caveat": null
+  },
+  "fii_3d_net": {
+   "meaning": "FII net cash flow over 3 sessions (market-level).",
+   "unit": "INR crore",
+   "terminology": "FII flow",
+   "reference": null,
+   "caveat": null
+  },
+  "win_probability": {
+   "meaning": "ml_ensemble P(win) for the row.",
+   "unit": "probability",
+   "terminology": "win probability",
+   "reference": null,
+   "caveat": "No demonstrated forward edge; see factor_edge_history."
+  },
+  "created_at": {
+   "meaning": "When the row was first inserted.",
+   "unit": "timestamp",
+   "terminology": "row creation time",
+   "reference": null,
+   "caveat": null
+  },
+  "updated_at": {
+   "meaning": "When the row was last modified.",
+   "unit": "timestamp",
+   "terminology": "row update time",
+   "reference": null,
+   "caveat": null
+  },
+  "news_sentiment_score": {
+   "meaning": "Mean news sentiment for the symbol.",
+   "unit": "-1..1",
+   "terminology": "news sentiment",
+   "reference": null,
+   "caveat": null
+  },
+  "pcr_oi": {
+   "meaning": "Stock put/call OI ratio.",
+   "unit": "ratio",
+   "terminology": "PCR",
+   "reference": null,
+   "caveat": null
+  },
+  "pcr_vol": {
+   "meaning": "Stock put/call volume ratio.",
+   "unit": "ratio",
+   "terminology": "volume PCR",
+   "reference": null,
+   "caveat": null
+  },
+  "fii_10d_net": {
+   "meaning": "FII net flow over 10 sessions.",
+   "unit": "INR crore",
+   "terminology": "FII flow",
+   "reference": null,
+   "caveat": null
+  },
+  "dii_3d_net": {
+   "meaning": "DII net flow over 3 sessions.",
+   "unit": "INR crore",
+   "terminology": "DII flow",
+   "reference": null,
+   "caveat": null
+  },
+  "sector_ret_5d": {
+   "meaning": "Sector return over 5 sessions.",
+   "unit": "percent",
+   "terminology": "sector return",
+   "reference": null,
+   "caveat": null
+  },
+  "sector_ret_21d": {
+   "meaning": "Sector return over 21 sessions.",
+   "unit": "percent",
+   "terminology": "sector return",
+   "reference": null,
+   "caveat": null
+  },
+  "calibrated_win_probability": {
+   "meaning": "Isotonic-calibrated win probability.",
+   "unit": "probability",
+   "terminology": "calibrated probability",
+   "reference": null,
+   "caveat": null
+  },
+  "iv_rank": {
+   "meaning": "Current IV's rank in its own history.",
+   "unit": "0-1",
+   "terminology": "IV rank",
+   "reference": null,
+   "caveat": null
+  },
+  "iv_skew": {
+   "meaning": "Put IV minus call IV.",
+   "unit": "vol points",
+   "terminology": "IV skew",
+   "reference": null,
+   "caveat": null
+  },
+  "rs_rank_21d": {
+   "meaning": "Cross-sectional rank of 21-session return.",
+   "unit": "0-1",
+   "terminology": "relative strength rank",
+   "reference": null,
+   "caveat": null
+  },
+  "rs_rank_63d": {
+   "meaning": "Cross-sectional rank of 63-session return.",
+   "unit": "0-1",
+   "terminology": "relative strength rank",
+   "reference": null,
+   "caveat": null
+  },
+  "insider_buy_pct_90d": {
+   "meaning": "Insider buys as share of insider trades in 90 days.",
+   "unit": "0-1",
+   "terminology": "insider buy share",
+   "reference": null,
+   "caveat": null
+  },
+  "opening_range_break": {
+   "meaning": "+1 broke above, -1 below the opening range, 0 neither.",
+   "unit": "-1..1",
+   "terminology": "opening-range break",
+   "reference": null,
+   "caveat": null
+  },
+  "vwap_deviation_pct": {
+   "meaning": "Close vs session VWAP.",
+   "unit": "percent",
+   "terminology": "VWAP deviation",
+   "reference": null,
+   "caveat": null
+  },
+  "first_hour_vol_share": {
+   "meaning": "Share of volume traded in the first hour.",
+   "unit": "0-1",
+   "terminology": "first-hour volume share",
+   "reference": null,
+   "caveat": null
+  },
+  "cs_score": {
+   "meaning": "Cross-sectional ranker output.",
+   "unit": "0-100",
+   "terminology": "cross-sectional score",
+   "reference": null,
+   "caveat": "Measured 0.0 IC."
+  },
+  "avwap_deviation_pct": {
+   "meaning": "Price vs anchored VWAP.",
+   "unit": "percent",
+   "terminology": "AVWAP deviation",
+   "reference": null,
+   "caveat": null
+  },
+  "oi_net_change_pct": {
+   "meaning": "Futures OI change.",
+   "unit": "percent",
+   "terminology": "OI change",
+   "reference": null,
+   "caveat": null
+  },
+  "eps_beat_last_q": {
+   "meaning": "+1 beat, 0 inline, -1 miss last quarter.",
+   "unit": "-1..1",
+   "terminology": "EPS beat",
+   "reference": null,
+   "caveat": null
+  },
+  "eps_beat_streak_4q": {
+   "meaning": "Beats in the last 4 quarters.",
+   "unit": "count",
+   "terminology": "beat streak",
+   "reference": null,
+   "caveat": null
+  },
+  "eps_miss_streak_4q": {
+   "meaning": "Misses in the last 4 quarters.",
+   "unit": "count",
+   "terminology": "miss streak",
+   "reference": null,
+   "caveat": null
+  },
+  "eps_surprise_last_yr": {
+   "meaning": "Annual EPS surprise.",
+   "unit": "percent",
+   "terminology": "EPS surprise",
+   "reference": null,
+   "caveat": null
+  },
+  "eps_estimate_dispersion": {
+   "meaning": "Spread of analyst EPS estimates / mean.",
+   "unit": "ratio",
+   "terminology": "estimate dispersion",
+   "reference": null,
+   "caveat": null
+  },
+  "rollover_pct": {
+   "meaning": "Futures rollover.",
+   "unit": "percent",
+   "terminology": "rollover",
+   "reference": null,
+   "caveat": null
+  },
+  "cost_of_carry_ann": {
+   "meaning": "Futures basis annualised.",
+   "unit": "percent",
+   "terminology": "cost of carry",
+   "reference": null,
+   "caveat": null
+  },
+  "mf_holding_pct": {
+   "meaning": "Mutual-fund holding.",
+   "unit": "percent",
+   "terminology": "MF holding",
+   "reference": null,
+   "caveat": null
+  },
+  "mf_fund_count": {
+   "meaning": "Funds holding the stock.",
+   "unit": "count",
+   "terminology": "fund count",
+   "reference": null,
+   "caveat": null
+  },
+  "mf_chg_vs_prev": {
+   "meaning": "Change in MF holding vs previous month.",
+   "unit": "percent points",
+   "terminology": "MF change",
+   "reference": null,
+   "caveat": null
+  },
+  "sector_global_corr_21d": {
+   "meaning": "Sector's 21-session correlation with its benchmark.",
+   "unit": "-1..1",
+   "terminology": "correlation",
+   "reference": null,
+   "caveat": null
+  },
+  "sector_benchmark": {
+   "meaning": "Benchmark used (SP500, DXY, CRUDE, GOLD).",
+   "unit": "text",
+   "terminology": "benchmark",
+   "reference": null,
+   "caveat": null
+  },
+  "block_deal_net_qty": {
+   "meaning": "Net block-deal quantity.",
+   "unit": "shares",
+   "terminology": "block net quantity",
+   "reference": null,
+   "caveat": null
+  },
+  "block_deal_value_cr": {
+   "meaning": "Block-deal value.",
+   "unit": "INR crore",
+   "terminology": "block value",
+   "reference": null,
+   "caveat": null
+  },
+  "eps_ttm": {
+   "meaning": "Trailing-twelve-month EPS.",
+   "unit": "INR",
+   "terminology": "EPS",
+   "reference": null,
+   "caveat": null
+  },
+  "eps_growth_yoy": {
+   "meaning": "EPS growth year on year.",
+   "unit": "percent",
+   "terminology": "EPS growth",
+   "reference": null,
+   "caveat": null
+  },
+  "eps_growth_qoq": {
+   "meaning": "EPS growth quarter on quarter.",
+   "unit": "percent",
+   "terminology": "EPS growth",
+   "reference": null,
+   "caveat": null
+  },
+  "eps_acceleration": {
+   "meaning": "Change in EPS growth rate.",
+   "unit": "percent points",
+   "terminology": "EPS acceleration",
+   "reference": null,
+   "caveat": null
+  },
+  "pe_ttm": {
+   "meaning": "Trailing P/E.",
+   "unit": "ratio",
+   "terminology": "P/E",
+   "reference": null,
+   "caveat": null
+  },
+  "dvm_durability": {
+   "meaning": "Trendlyne Durability score.",
+   "unit": "0-100",
+   "terminology": "durability",
+   "reference": null,
+   "caveat": null
+  },
+  "dvm_valuation": {
+   "meaning": "Trendlyne Valuation score.",
+   "unit": "0-100",
+   "terminology": "valuation score",
+   "reference": null,
+   "caveat": null
+  },
+  "dvm_momentum": {
+   "meaning": "Trendlyne Momentum score.",
+   "unit": "0-100",
+   "terminology": "momentum score",
+   "reference": null,
+   "caveat": null
+  },
+  "pe_pct_rank_252d": {
+   "meaning": "P/E percentile within its own year.",
+   "unit": "0-100",
+   "terminology": "P/E percentile",
+   "reference": null,
+   "caveat": null
+  },
+  "pe_vs_median_1yr": {
+   "meaning": "P/E vs its 1-year median.",
+   "unit": "percent",
+   "terminology": "P/E vs median",
+   "reference": null,
+   "caveat": null
+  },
+  "pb_pct_rank_252d": {
+   "meaning": "P/B percentile within its own year.",
+   "unit": "0-100",
+   "terminology": "P/B percentile",
+   "reference": null,
+   "caveat": null
+  },
+  "div_yield_ttm": {
+   "meaning": "Trailing dividend yield.",
+   "unit": "percent",
+   "terminology": "dividend yield",
+   "reference": null,
+   "caveat": null
+  },
+  "ma_bull_frac": {
+   "meaning": "Share of moving averages that are bullish (Trendlyne).",
+   "unit": "0-1",
+   "terminology": "MA bullish share",
+   "reference": null,
+   "caveat": null
+  },
+  "osc_bull_frac": {
+   "meaning": "Share of oscillators that are bullish (Trendlyne).",
+   "unit": "0-1",
+   "terminology": "oscillator bullish share",
+   "reference": null,
+   "caveat": null
+  },
+  "adx_tl": {
+   "meaning": "ADX per Trendlyne.",
+   "unit": "0-100",
+   "terminology": "ADX",
+   "reference": null,
+   "caveat": null
+  },
+  "atr_pct_tl": {
+   "meaning": "ATR / price per Trendlyne.",
+   "unit": "percent",
+   "terminology": "ATR",
+   "reference": null,
+   "caveat": null
+  },
+  "mfi_tl": {
+   "meaning": "Money Flow Index per Trendlyne.",
+   "unit": "0-100",
+   "terminology": "MFI",
+   "reference": null,
+   "caveat": null
+  },
+  "pivot_dist_pct_tl": {
+   "meaning": "Price vs pivot.",
+   "unit": "percent",
+   "terminology": "pivot distance",
+   "reference": null,
+   "caveat": null
+  },
+  "delivery_avg_1m_tl": {
+   "meaning": "1-month average delivery.",
+   "unit": "percent",
+   "terminology": "delivery average",
+   "reference": null,
+   "caveat": null
+  },
+  "beta_1y_tl": {
+   "meaning": "1-year beta.",
+   "unit": "ratio",
+   "terminology": "beta",
+   "reference": null,
+   "caveat": null
+  },
+  "ret_1m_tl": {
+   "meaning": "1-month return.",
+   "unit": "percent",
+   "terminology": "return",
+   "reference": null,
+   "caveat": null
+  },
+  "ret_3m_tl": {
+   "meaning": "3-month return.",
+   "unit": "percent",
+   "terminology": "return",
+   "reference": null,
+   "caveat": null
+  },
+  "ret_6m_tl": {
+   "meaning": "6-month return.",
+   "unit": "percent",
+   "terminology": "return",
+   "reference": null,
+   "caveat": null
+  },
+  "ret_1y_tl": {
+   "meaning": "1-year return.",
+   "unit": "percent",
+   "terminology": "return",
+   "reference": null,
+   "caveat": null
+  },
+  "analyst_upside_pct": {
+   "meaning": "Consensus target vs price.",
+   "unit": "percent",
+   "terminology": "analyst upside",
+   "reference": null,
+   "caveat": null
+  },
+  "analyst_count": {
+   "meaning": "Analysts covering.",
+   "unit": "count",
+   "terminology": "analyst count",
+   "reference": null,
+   "caveat": null
+  },
+  "analyst_buy_pct": {
+   "meaning": "Share of Buy ratings.",
+   "unit": "percent",
+   "terminology": "buy share",
+   "reference": null,
+   "caveat": null
+  },
+  "roe_annual": {
+   "meaning": "Annual ROE.",
+   "unit": "percent",
+   "terminology": "ROE",
+   "reference": null,
+   "caveat": null
+  },
+  "roce_annual": {
+   "meaning": "Annual ROCE.",
+   "unit": "percent",
+   "terminology": "ROCE",
+   "reference": null,
+   "caveat": null
+  },
+  "ebitda_margin": {
+   "meaning": "EBITDA margin.",
+   "unit": "percent",
+   "terminology": "EBITDA margin",
+   "reference": null,
+   "caveat": null
+  },
+  "np_margin": {
+   "meaning": "Net profit margin.",
+   "unit": "percent",
+   "terminology": "net margin",
+   "reference": null,
+   "caveat": null
+  },
+  "promoter_pct": {
+   "meaning": "Promoter holding.",
+   "unit": "percent",
+   "terminology": "promoter holding",
+   "reference": null,
+   "caveat": null
+  },
+  "fii_pct": {
+   "meaning": "FII holding.",
+   "unit": "percent",
+   "terminology": "FII holding",
+   "reference": null,
+   "caveat": null
+  },
+  "pledge_pct": {
+   "meaning": "Promoter shares pledged.",
+   "unit": "percent",
+   "terminology": "pledge",
+   "reference": null,
+   "caveat": null
+  },
+  "rev_growth_yoy_q": {
+   "meaning": "Quarterly revenue growth YoY.",
+   "unit": "percent",
+   "terminology": "revenue growth",
+   "reference": null,
+   "caveat": null
+  },
+  "np_growth_yoy_q": {
+   "meaning": "Quarterly net profit growth YoY.",
+   "unit": "percent",
+   "terminology": "profit growth",
+   "reference": null,
+   "caveat": null
+  },
+  "days_since_dividend": {
+   "meaning": "Sessions since the last dividend.",
+   "unit": "days",
+   "terminology": "days since dividend",
+   "reference": null,
+   "caveat": null
+  },
+  "last_dividend_amt": {
+   "meaning": "Last dividend.",
+   "unit": "INR per share",
+   "terminology": "dividend",
+   "reference": null,
+   "caveat": null
+  },
+  "mc_52w_high_dist_pct": {
+   "meaning": "Price vs 52-week high.",
+   "unit": "percent",
+   "terminology": "52w high distance",
+   "reference": null,
+   "caveat": null
+  },
+  "mc_52w_low_dist_pct": {
+   "meaning": "Price vs 52-week low.",
+   "unit": "percent",
+   "terminology": "52w low distance",
+   "reference": null,
+   "caveat": null
+  },
+  "mc_days_from_52wh": {
+   "meaning": "Sessions since the 52-week high.",
+   "unit": "days",
+   "terminology": "days from high",
+   "reference": null,
+   "caveat": null
+  },
+  "mc_cagr_3y": {
+   "meaning": "3-year price CAGR.",
+   "unit": "percent",
+   "terminology": "CAGR",
+   "reference": null,
+   "caveat": null
+  },
+  "mc_cagr_5y": {
+   "meaning": "5-year price CAGR.",
+   "unit": "percent",
+   "terminology": "CAGR",
+   "reference": null,
+   "caveat": null
+  },
+  "mc_ind_pe": {
+   "meaning": "Industry P/E.",
+   "unit": "ratio",
+   "terminology": "industry P/E",
+   "reference": null,
+   "caveat": null
+  },
+  "mc_pe_vs_ind": {
+   "meaning": "(P/E - industry P/E) / industry P/E.",
+   "unit": "ratio",
+   "terminology": "P/E vs industry",
+   "reference": null,
+   "caveat": null
+  },
+  "mc_consensus_pe": {
+   "meaning": "Forward P/E on consensus EPS.",
+   "unit": "ratio",
+   "terminology": "consensus P/E",
+   "reference": null,
+   "caveat": null
+  },
+  "mc_ma50_dist_pct": {
+   "meaning": "Price vs 50-day average.",
+   "unit": "percent",
+   "terminology": "MA distance",
+   "reference": null,
+   "caveat": null
+  },
+  "mc_ma200_dist_pct": {
+   "meaning": "Price vs 200-day average.",
+   "unit": "percent",
+   "terminology": "MA distance",
+   "reference": null,
+   "caveat": null
+  },
+  "mc_del_pct_20d": {
+   "meaning": "20-day delivery.",
+   "unit": "percent",
+   "terminology": "delivery",
+   "reference": null,
+   "caveat": null
+  },
+  "mc_vol_ratio": {
+   "meaning": "Volume vs average.",
+   "unit": "ratio",
+   "terminology": "volume ratio",
+   "reference": null,
+   "caveat": null
+  },
+  "mc_circuit_dist_pct": {
+   "meaning": "Price distance to the circuit limit.",
+   "unit": "percent",
+   "terminology": "circuit distance",
+   "reference": null,
+   "caveat": null
+  },
+  "mc_cp_bull_count": {
+   "meaning": "Bullish chart patterns active.",
+   "unit": "count",
+   "terminology": "bullish patterns",
+   "reference": null,
+   "caveat": null
+  },
+  "mc_cp_bear_count": {
+   "meaning": "Bearish chart patterns active.",
+   "unit": "count",
+   "terminology": "bearish patterns",
+   "reference": null,
+   "caveat": null
+  },
+  "mc_cp_net_score": {
+   "meaning": "Bullish minus bearish patterns.",
+   "unit": "count",
+   "terminology": "pattern score",
+   "reference": null,
+   "caveat": null
+  },
+  "mc_cp_avg_target_pct": {
+   "meaning": "Mean pattern target vs price.",
+   "unit": "percent",
+   "terminology": "pattern target",
+   "reference": null,
+   "caveat": null
+  },
+  "tl_vs_nifty_1m": {
+   "meaning": "1-month return minus Nifty.",
+   "unit": "percent",
+   "terminology": "relative return",
+   "reference": null,
+   "caveat": null
+  },
+  "tl_vs_nifty_3m": {
+   "meaning": "3-month return minus Nifty.",
+   "unit": "percent",
+   "terminology": "relative return",
+   "reference": null,
+   "caveat": null
+  },
+  "tl_vs_nifty_6m": {
+   "meaning": "6-month return minus Nifty.",
+   "unit": "percent",
+   "terminology": "relative return",
+   "reference": null,
+   "caveat": null
+  },
+  "tl_vs_ind_1m": {
+   "meaning": "1-month return minus industry.",
+   "unit": "percent",
+   "terminology": "relative return",
+   "reference": null,
+   "caveat": null
+  },
+  "tl_vs_ind_3m": {
+   "meaning": "3-month return minus industry.",
+   "unit": "percent",
+   "terminology": "relative return",
+   "reference": null,
+   "caveat": null
+  },
+  "tl_seasonal_month_5y": {
+   "meaning": "Mean return of this calendar month over 5 years.",
+   "unit": "percent",
+   "terminology": "seasonality",
+   "reference": null,
+   "caveat": null
+  },
+  "tl_dist_3m_high_pct": {
+   "meaning": "Distance below 3-month high.",
+   "unit": "percent",
+   "terminology": "3m high distance",
+   "reference": null,
+   "caveat": null
+  },
+  "tl_dist_3m_low_pct": {
+   "meaning": "Distance above 3-month low.",
+   "unit": "percent",
+   "terminology": "3m low distance",
+   "reference": null,
+   "caveat": null
+  },
+  "mc_cagr_10y": {
+   "meaning": "10-year price CAGR.",
+   "unit": "percent",
+   "terminology": "CAGR",
+   "reference": null,
+   "caveat": null
+  },
+  "mc_consensus_pb": {
+   "meaning": "Forward P/B on consensus.",
+   "unit": "ratio",
+   "terminology": "consensus P/B",
+   "reference": null,
+   "caveat": null
+  },
+  "mc_ma30_dist_pct": {
+   "meaning": "Price vs 30-day average.",
+   "unit": "percent",
+   "terminology": "MA distance",
+   "reference": null,
+   "caveat": null
+  },
+  "mc_ma150_dist_pct": {
+   "meaning": "Price vs 150-day average.",
+   "unit": "percent",
+   "terminology": "MA distance",
+   "reference": null,
+   "caveat": null
+  },
+  "mc_del_pct_3d": {
+   "meaning": "3-day delivery.",
+   "unit": "percent",
+   "terminology": "delivery",
+   "reference": null,
+   "caveat": null
+  },
+  "mc_del_pct_5d": {
+   "meaning": "5-day delivery.",
+   "unit": "percent",
+   "terminology": "delivery",
+   "reference": null,
+   "caveat": null
+  },
+  "mc_del_acceleration": {
+   "meaning": "Short vs long delivery change.",
+   "unit": "ratio",
+   "terminology": "delivery acceleration",
+   "reference": null,
+   "caveat": null
+  },
+  "mc_fno_eligible": {
+   "meaning": "1 if F&O eligible.",
+   "unit": "flag",
+   "terminology": "F&O eligible",
+   "reference": null,
+   "caveat": null
+  },
+  "mc_3d_return": {
+   "meaning": "3-day return.",
+   "unit": "percent",
+   "terminology": "return",
+   "reference": null,
+   "caveat": null
+  },
+  "mc_ytd_return": {
+   "meaning": "Year-to-date return.",
+   "unit": "percent",
+   "terminology": "return",
+   "reference": null,
+   "caveat": null
+  },
+  "mc_price_cash": {
+   "meaning": "Price / cash per share.",
+   "unit": "ratio",
+   "terminology": "price to cash",
+   "reference": null,
+   "caveat": null
+  },
+  "mc_consensus_eps": {
+   "meaning": "Consensus EPS.",
+   "unit": "INR",
+   "terminology": "consensus EPS",
+   "reference": null,
+   "caveat": null
+  },
+  "mc_eps_vs_cons": {
+   "meaning": "EPS vs consensus.",
+   "unit": "percent",
+   "terminology": "EPS vs consensus",
+   "reference": null,
+   "caveat": null
+  },
+  "mc_pe_fwd_discount": {
+   "meaning": "Forward P/E discount to trailing.",
+   "unit": "ratio",
+   "terminology": "forward discount",
+   "reference": null,
+   "caveat": null
+  },
+  "nt_max_pain_dist_pct": {
+   "meaning": "Price vs max pain.",
+   "unit": "percent",
+   "terminology": "max pain distance",
+   "reference": null,
+   "caveat": null
+  },
+  "nt_oi_direction": {
+   "meaning": "Signed OI-change score.",
+   "unit": "ratio",
+   "terminology": "OI direction",
+   "reference": null,
+   "caveat": null
+  },
+  "nt_pcr": {
+   "meaning": "Put/call OI ratio.",
+   "unit": "ratio",
+   "terminology": "PCR",
+   "reference": null,
+   "caveat": null
+  },
+  "nt_option_volume_log": {
+   "meaning": "log of option volume.",
+   "unit": "log shares",
+   "terminology": "option volume",
+   "reference": null,
+   "caveat": null
+  },
+  "days_to_next_results": {
+   "meaning": "Sessions to the next results date (from known_at-safe calendar).",
+   "unit": "days",
+   "terminology": "days to results",
+   "reference": null,
+   "caveat": null
+  },
+  "earnings_category_yoy": {
+   "meaning": "Results category YoY (-2..2).",
+   "unit": "category",
+   "terminology": "earnings category",
+   "reference": null,
+   "caveat": null
+  },
+  "earnings_category_qoq": {
+   "meaning": "Results category QoQ (-2..2).",
+   "unit": "category",
+   "terminology": "earnings category",
+   "reference": null,
+   "caveat": null
+  },
+  "earnings_np_growth_yoy": {
+   "meaning": "Net profit growth YoY (bucketed).",
+   "unit": "percent",
+   "terminology": "profit growth",
+   "reference": null,
+   "caveat": null
+  },
+  "earnings_np_growth_qoq": {
+   "meaning": "Net profit growth QoQ (bucketed).",
+   "unit": "percent",
+   "terminology": "profit growth",
+   "reference": null,
+   "caveat": null
+  },
+  "earnings_shocker_flag": {
+   "meaning": "1 if on MC's earnings-shocker list.",
+   "unit": "flag",
+   "terminology": "earnings shocker",
+   "reference": null,
+   "caveat": null
+  },
+  "earnings_shocker_gain": {
+   "meaning": "Price move after the shocker.",
+   "unit": "percent",
+   "terminology": "shocker move",
+   "reference": null,
+   "caveat": null
+  },
+  "mc_broker_buy_7d": {
+   "meaning": "Broker buy calls in 7 days.",
+   "unit": "count",
+   "terminology": "broker buys",
+   "reference": null,
+   "caveat": null
+  },
+  "mc_broker_sell_7d": {
+   "meaning": "Broker sell calls in 7 days.",
+   "unit": "count",
+   "terminology": "broker sells",
+   "reference": null,
+   "caveat": null
+  },
+  "mc_broker_upside": {
+   "meaning": "Mean broker target vs price.",
+   "unit": "percent",
+   "terminology": "broker upside",
+   "reference": null,
+   "caveat": null
+  },
+  "hv_10d": {
+   "meaning": "10-session historical volatility (annualised).",
+   "unit": "percent",
+   "terminology": "HV",
+   "reference": null,
+   "caveat": null
+  },
+  "hv_20d": {
+   "meaning": "20-session HV.",
+   "unit": "percent",
+   "terminology": "HV",
+   "reference": null,
+   "caveat": null
+  },
+  "hv_30d": {
+   "meaning": "30-session HV.",
+   "unit": "percent",
+   "terminology": "HV",
+   "reference": null,
+   "caveat": "Contains NaN."
+  },
+  "hv_60d": {
+   "meaning": "60-session HV.",
+   "unit": "percent",
+   "terminology": "HV",
+   "reference": null,
+   "caveat": "Contains NaN."
+  },
+  "iv_hv_ratio": {
+   "meaning": "IV / HV.",
+   "unit": "ratio",
+   "terminology": "IV/HV",
+   "reference": null,
+   "caveat": "Contains NaN."
+  },
+  "eps_revision_3m_pct": {
+   "meaning": "Consensus EPS revision over 3 months.",
+   "unit": "percent",
+   "terminology": "EPS revision",
+   "reference": null,
+   "caveat": null
+  },
+  "target_revision_3m_pct": {
+   "meaning": "Consensus target revision over 3 months.",
+   "unit": "percent",
+   "terminology": "target revision",
+   "reference": null,
+   "caveat": null
+  },
+  "analyst_count_chg": {
+   "meaning": "Change in analyst count.",
+   "unit": "count",
+   "terminology": "coverage change",
+   "reference": null,
+   "caveat": null
+  },
+  "rs_vs_sector_21d": {
+   "meaning": "21-session return minus sector.",
+   "unit": "percent",
+   "terminology": "relative strength",
+   "reference": null,
+   "caveat": null
+  },
+  "rs_vs_sector_63d": {
+   "meaning": "63-session return minus sector.",
+   "unit": "percent",
+   "terminology": "relative strength",
+   "reference": null,
+   "caveat": null
+  },
+  "asm_flag": {
+   "meaning": "1 if under ASM surveillance.",
+   "unit": "flag",
+   "terminology": "ASM",
+   "reference": null,
+   "caveat": null
+  },
+  "gsm_stage": {
+   "meaning": "GSM stage (0 = none).",
+   "unit": "stage",
+   "terminology": "GSM stage",
+   "reference": null,
+   "caveat": null
+  },
+  "crude_corr_90d": {
+   "meaning": "90-session correlation with crude.",
+   "unit": "-1..1",
+   "terminology": "correlation",
+   "reference": null,
+   "caveat": null
+  },
+  "gold_corr_90d": {
+   "meaning": "90-session correlation with gold.",
+   "unit": "-1..1",
+   "terminology": "correlation",
+   "reference": null,
+   "caveat": null
+  },
+  "dxy_corr_90d": {
+   "meaning": "90-session correlation with the dollar index.",
+   "unit": "-1..1",
+   "terminology": "correlation",
+   "reference": null,
+   "caveat": null
+  },
+  "sp500_corr_90d": {
+   "meaning": "90-session correlation with the S&P 500.",
+   "unit": "-1..1",
+   "terminology": "correlation",
+   "reference": null,
+   "caveat": null
+  },
+  "is_nifty50": {
+   "meaning": "Nifty 50 member.",
+   "unit": "flag",
+   "terminology": "index member",
+   "reference": null,
+   "caveat": null
+  },
+  "is_nifty100": {
+   "meaning": "Nifty 100 member.",
+   "unit": "flag",
+   "terminology": "index member",
+   "reference": null,
+   "caveat": null
+  },
+  "is_nifty200": {
+   "meaning": "Nifty 200 member.",
+   "unit": "flag",
+   "terminology": "index member",
+   "reference": null,
+   "caveat": null
+  },
+  "is_midcap150": {
+   "meaning": "Midcap 150 member.",
+   "unit": "flag",
+   "terminology": "index member",
+   "reference": null,
+   "caveat": null
+  },
+  "is_smallcap250": {
+   "meaning": "Smallcap 250 member.",
+   "unit": "flag",
+   "terminology": "index member",
+   "reference": null,
+   "caveat": null
+  },
+  "nifty_tier": {
+   "meaning": "Smallest index tier containing it (50/100/200/250, 0 = none).",
+   "unit": "tier",
+   "terminology": "index tier",
+   "reference": null,
+   "caveat": null
+  },
+  "pledge_chg_90d": {
+   "meaning": "Pledge change over 90 days.",
+   "unit": "percent points",
+   "terminology": "pledge change",
+   "reference": null,
+   "caveat": null
+  },
+  "iep_gap_pct": {
+   "meaning": "Pre-open IEP gap.",
+   "unit": "percent",
+   "terminology": "pre-open gap",
+   "reference": null,
+   "caveat": null
+  },
+  "preopen_imbalance": {
+   "meaning": "Pre-open order imbalance.",
+   "unit": "-1..1",
+   "terminology": "imbalance",
+   "reference": null,
+   "caveat": null
+  },
+  "expected_move_pct": {
+   "meaning": "Option-implied expected move to expiry.",
+   "unit": "percent",
+   "terminology": "expected move",
+   "reference": null,
+   "caveat": null
+  },
+  "stock_gex_proxy": {
+   "meaning": "Gamma-exposure proxy from the option chain.",
+   "unit": "ratio",
+   "terminology": "GEX proxy",
+   "reference": null,
+   "caveat": null
+  },
+  "eps_surprise_q1": {
+   "meaning": "EPS surprise last quarter.",
+   "unit": "percent",
+   "terminology": "EPS surprise",
+   "reference": null,
+   "caveat": null
+  },
+  "eps_surprise_q2": {
+   "meaning": "EPS surprise two quarters ago.",
+   "unit": "percent",
+   "terminology": "EPS surprise",
+   "reference": null,
+   "caveat": null
+  },
+  "eps_beat_streak": {
+   "meaning": "Consecutive beats.",
+   "unit": "count",
+   "terminology": "beat streak",
+   "reference": null,
+   "caveat": null
+  },
+  "eps_miss_after_streak": {
+   "meaning": "1 if a miss followed a beat streak (always 0).",
+   "unit": "flag",
+   "terminology": "miss after streak",
+   "reference": null,
+   "caveat": null
+  },
+  "rev_surprise_q1": {
+   "meaning": "Revenue surprise last quarter.",
+   "unit": "percent",
+   "terminology": "revenue surprise",
+   "reference": null,
+   "caveat": null
+  },
+  "interest_coverage": {
+   "meaning": "EBIT / interest.",
+   "unit": "ratio",
+   "terminology": "interest coverage",
+   "reference": null,
+   "caveat": null
+  },
+  "fcf_positive": {
+   "meaning": "1 if free cash flow is positive.",
+   "unit": "flag",
+   "terminology": "FCF positive",
+   "reference": null,
+   "caveat": null
+  },
+  "debt_coverage_risk": {
+   "meaning": "1 if debt coverage is weak.",
+   "unit": "flag",
+   "terminology": "debt risk",
+   "reference": null,
+   "caveat": null
+  },
+  "delivery_trend_30d": {
+   "meaning": "Delivery % change over 30 days.",
+   "unit": "percent points",
+   "terminology": "delivery trend",
+   "reference": null,
+   "caveat": null
+  },
+  "block_deal_flag": {
+   "meaning": "1 if a block deal happened.",
+   "unit": "flag",
+   "terminology": "block deal",
+   "reference": null,
+   "caveat": null
+  },
+  "block_deal_direction": {
+   "meaning": "+1 net buy, -1 net sell.",
+   "unit": "-1..1",
+   "terminology": "block direction",
+   "reference": null,
+   "caveat": null
+  },
+  "short_interest_proxy": {
+   "meaning": "Short-interest proxy from F&O OI.",
+   "unit": "ratio",
+   "terminology": "short interest",
+   "reference": null,
+   "caveat": null
+  },
+  "promoter_buy_90d_cr": {
+   "meaning": "Promoter buys in 90 days.",
+   "unit": "INR crore",
+   "terminology": "promoter buys",
+   "reference": null,
+   "caveat": null
+  },
+  "promoter_sell_90d_cr": {
+   "meaning": "Promoter sells in 90 days.",
+   "unit": "INR crore",
+   "terminology": "promoter sells",
+   "reference": null,
+   "caveat": null
+  },
+  "promoter_net_90d": {
+   "meaning": "Promoter net in 90 days.",
+   "unit": "INR crore",
+   "terminology": "promoter net",
+   "reference": null,
+   "caveat": null
+  },
+  "insider_buy_flag": {
+   "meaning": "1 if any insider buy in the window.",
+   "unit": "flag",
+   "terminology": "insider buy",
+   "reference": null,
+   "caveat": null
+  },
+  "insider_sell_flag": {
+   "meaning": "1 if any insider sell.",
+   "unit": "flag",
+   "terminology": "insider sell",
+   "reference": null,
+   "caveat": null
+  },
+  "rating_upgrade_180d": {
+   "meaning": "Credit-rating upgrades in 180 days.",
+   "unit": "count",
+   "terminology": "rating upgrades",
+   "reference": null,
+   "caveat": null
+  },
+  "rating_downgrade_180d": {
+   "meaning": "Credit-rating downgrades in 180 days.",
+   "unit": "count",
+   "terminology": "rating downgrades",
+   "reference": null,
+   "caveat": null
+  },
+  "days_since_upgrade": {
+   "meaning": "Days since the last upgrade.",
+   "unit": "days",
+   "terminology": "days since upgrade",
+   "reference": null,
+   "caveat": null
+  },
+  "mf_sector_flow_pct": {
+   "meaning": "MF flow into the stock's sector.",
+   "unit": "percent",
+   "terminology": "sector MF flow",
+   "reference": null,
+   "caveat": null
+  },
+  "receivables_days_ttm": {
+   "meaning": "Receivable days.",
+   "unit": "days",
+   "terminology": "DSO",
+   "reference": null,
+   "caveat": null
+  },
+  "ccc_ttm": {
+   "meaning": "Cash conversion cycle.",
+   "unit": "days",
+   "terminology": "CCC",
+   "reference": null,
+   "caveat": null
+  },
+  "ccc_trend": {
+   "meaning": "CCC change.",
+   "unit": "days",
+   "terminology": "CCC trend",
+   "reference": null,
+   "caveat": null
+  },
+  "wc_deteriorating": {
+   "meaning": "1 if working capital is deteriorating.",
+   "unit": "flag",
+   "terminology": "WC deteriorating",
+   "reference": null,
+   "caveat": null
+  },
+  "wc_improving": {
+   "meaning": "1 if improving.",
+   "unit": "flag",
+   "terminology": "WC improving",
+   "reference": null,
+   "caveat": null
+  },
+  "pead_score": {
+   "meaning": "Post-earnings-drift model score.",
+   "unit": "score",
+   "terminology": "PEAD score",
+   "reference": null,
+   "caveat": null
+  },
+  "event_signal_score": {
+   "meaning": "BSE announcement classifier score.",
+   "unit": "score",
+   "terminology": "event score",
+   "reference": null,
+   "caveat": null
+  },
+  "event_type_flags": {
+   "meaning": "Announcement types detected.",
+   "unit": "text",
+   "terminology": "event types",
+   "reference": null,
+   "caveat": null
+  },
+  "days_to_ex_div": {
+   "meaning": "Days to the next ex-dividend date.",
+   "unit": "days",
+   "terminology": "days to ex-date",
+   "reference": null,
+   "caveat": null
+  },
+  "days_to_board_meeting": {
+   "meaning": "Days to the next board meeting.",
+   "unit": "days",
+   "terminology": "days to meeting",
+   "reference": null,
+   "caveat": null
+  },
+  "upcoming_div_pct": {
+   "meaning": "Announced dividend vs price.",
+   "unit": "percent",
+   "terminology": "dividend yield",
+   "reference": null,
+   "caveat": null
+  },
+  "positive_turnaround": {
+   "meaning": "1 if profit turned from loss to gain.",
+   "unit": "flag",
+   "terminology": "turnaround",
+   "reference": null,
+   "caveat": null
+  },
+  "negative_turnaround": {
+   "meaning": "1 if profit turned to loss.",
+   "unit": "flag",
+   "terminology": "turnaround",
+   "reference": null,
+   "caveat": null
+  },
+  "screener_bull_count": {
+   "meaning": "Bullish screeners flagging the stock.",
+   "unit": "count",
+   "terminology": "bullish screeners",
+   "reference": null,
+   "caveat": null
+  },
+  "screener_bear_count": {
+   "meaning": "Bearish screeners flagging it.",
+   "unit": "count",
+   "terminology": "bearish screeners",
+   "reference": null,
+   "caveat": null
+  },
+  "screener_cat_breadth": {
+   "meaning": "Distinct screener categories firing (0-19).",
+   "unit": "count",
+   "terminology": "category breadth",
+   "reference": null,
+   "caveat": null
+  },
+  "screener_tier1_count": {
+   "meaning": "Tier-A/B screeners (bayesian score > 0.5).",
+   "unit": "count",
+   "terminology": "tier-1 screeners",
+   "reference": null,
+   "caveat": null
+  },
+  "screener_momentum_score": {
+   "meaning": "Bayesian-weighted screener momentum.",
+   "unit": "score",
+   "terminology": "screener momentum",
+   "reference": null,
+   "caveat": null
+  },
+  "screener_streak_days": {
+   "meaning": "Longest consecutive days on one screener.",
+   "unit": "days",
+   "terminology": "screener streak",
+   "reference": null,
+   "caveat": null
+  },
+  "screener_name_signal": {
+   "meaning": "0/1/2 = bear/neutral/bull from the best screener's name.",
+   "unit": "category",
+   "terminology": "name signal",
+   "reference": null,
+   "caveat": null
+  },
+  "screener_alpha_score": {
+   "meaning": "Mean 20-day alpha of bullish screeners flagging it.",
+   "unit": "percent",
+   "terminology": "screener alpha",
+   "reference": null,
+   "caveat": null
+  },
+  "atm_iv": {
+   "meaning": "At-the-money implied volatility.",
+   "unit": "percent",
+   "terminology": "ATM IV",
+   "reference": null,
+   "caveat": "99% NULL"
+  },
+  "signal_type": {
+   "meaning": "How the row was created: GRID (daily grid row) or BACKFILL.",
+   "unit": "text",
+   "terminology": "row origin",
+   "reference": null,
+   "caveat": "Not a technical signal type despite the name."
+  },
+  "fcf_yield_approx": {
+   "meaning": "Free cash flow / market cap.",
+   "unit": "percent",
+   "terminology": "FCF yield",
+   "reference": null,
+   "caveat": null
+  },
+  "breakout_probability": {
+   "meaning": "Breakout classifier probability.",
+   "unit": "probability",
+   "terminology": "breakout probability",
+   "reference": null,
+   "caveat": null
+  },
+  "mc_bullish_scan_count": {
+   "meaning": "Bullish MC scans the stock is on.",
+   "unit": "count",
+   "terminology": "bullish scans",
+   "reference": null,
+   "caveat": null
+  },
+  "mc_scan_52w_high": {
+   "meaning": "1 if on MC's 52-week-high scan.",
+   "unit": "flag",
+   "terminology": "52w high scan",
+   "reference": null,
+   "caveat": null
+  },
+  "mc_scan_squeeze_bo": {
+   "meaning": "1 if on MC's squeeze-breakout scan.",
+   "unit": "flag",
+   "terminology": "squeeze breakout",
+   "reference": null,
+   "caveat": null
+  },
+  "mc_tech_rating": {
+   "meaning": "MC technical rating.",
+   "unit": "score",
+   "terminology": "tech rating",
+   "reference": null,
+   "caveat": null
+  },
+  "call_wall_dist_pct": {
+   "meaning": "Distance to the largest call-OI strike.",
+   "unit": "percent",
+   "terminology": "call wall",
+   "reference": null,
+   "caveat": "96% NULL"
+  },
+  "put_wall_dist_pct": {
+   "meaning": "Distance to the largest put-OI strike.",
+   "unit": "percent",
+   "terminology": "put wall",
+   "reference": null,
+   "caveat": "96% NULL"
+  },
+  "near_expiry_gamma": {
+   "meaning": "1 near monthly expiry when gamma effects are large.",
+   "unit": "flag",
+   "terminology": "expiry gamma",
+   "reference": null,
+   "caveat": null
+  },
+  "roce": {
+   "meaning": "Return on capital employed (from tl_financial_quality).",
+   "unit": "percent",
+   "terminology": "ROCE",
+   "reference": null,
+   "caveat": null
+  },
+  "roce_trend": {
+   "meaning": "ROCE change.",
+   "unit": "percent points",
+   "terminology": "ROCE trend",
+   "reference": null,
+   "caveat": null
+  },
+  "quick_ratio": {
+   "meaning": "(Current assets minus inventory) over current liabilities.",
+   "unit": "ratio",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "ev_ebitda": {
+   "meaning": "EV / EBITDA.",
+   "unit": "ratio",
+   "terminology": "EV/EBITDA",
+   "reference": null,
+   "caveat": null
+  },
+  "asset_turnover": {
+   "meaning": "Revenue / assets.",
+   "unit": "ratio",
+   "terminology": "asset turnover",
+   "reference": null,
+   "caveat": null
+  },
+  "cfo_growth": {
+   "meaning": "Operating cash flow growth.",
+   "unit": "percent",
+   "terminology": "CFO growth",
+   "reference": null,
+   "caveat": null
+  },
+  "mf_net_share_chg_pct": {
+   "meaning": "Net change in MF-held shares.",
+   "unit": "percent",
+   "terminology": "MF share change",
+   "reference": null,
+   "caveat": null
+  },
+  "mf_funds_adding": {
+   "meaning": "Funds adding.",
+   "unit": "count",
+   "terminology": "funds adding",
+   "reference": null,
+   "caveat": null
+  },
+  "mf_funds_trimming": {
+   "meaning": "Funds trimming.",
+   "unit": "count",
+   "terminology": "funds trimming",
+   "reference": null,
+   "caveat": null
+  },
+  "mf_add_trim_ratio": {
+   "meaning": "Adding / trimming funds.",
+   "unit": "ratio",
+   "terminology": "add/trim ratio",
+   "reference": null,
+   "caveat": null
+  },
+  "mf_pct": {
+   "meaning": "Mutual fund holding, latest point of MFHOLD.",
+   "unit": "% (0-100)",
+   "terminology": "MF holding: domestic mutual funds' stake.",
+   "reference": null,
+   "caveat": "NULL on ~36%."
+  },
+  "promoter_chg_qoq": {
+   "meaning": "Change in promoter_pct between the latest and previous point of the PROMPCT series (latest minus previous).",
+   "unit": "% (0-100)",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Percentage points, not percent change."
+  },
+  "fii_chg_qoq": {
+   "meaning": "Change in fii_pct between the latest and previous point of FIIHOLD.",
+   "unit": "% (0-100)",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Percentage points."
+  },
+  "mf_chg_qoq": {
+   "meaning": "Change in mf_pct between the latest and previous point of MFHOLD.",
+   "unit": "% (0-100)",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Percentage points."
+  },
+  "pledge_chg_qoq": {
+   "meaning": "Change in pledge_pct between the latest and previous point of PROMPLEDGE.",
+   "unit": "% (0-100)",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Percentage points; -100 values exist (pledge released or data gap)."
+  },
+  "mf_avg_pct_assets": {
+   "meaning": "Mean weight in holding funds.",
+   "unit": "percent",
+   "terminology": "fund weight",
+   "reference": null,
+   "caveat": null
+  },
+  "mf_big_fund_flow": {
+   "meaning": "Flow from the largest funds.",
+   "unit": "percent",
+   "terminology": "big-fund flow",
+   "reference": null,
+   "caveat": null
+  },
+  "mf_flow_vs_sector": {
+   "meaning": "MF flow vs its sector.",
+   "unit": "percent",
+   "terminology": "relative flow",
+   "reference": null,
+   "caveat": null
+  },
+  "mf_flow_rank": {
+   "meaning": "Cross-sectional rank of MF flow.",
+   "unit": "0-1",
+   "terminology": "flow rank",
+   "reference": null,
+   "caveat": null
+  },
+  "ext_fii_holding_pct": {
+   "meaning": "FII holding per external endpoint.",
+   "unit": "percent",
+   "terminology": "FII holding",
+   "reference": null,
+   "caveat": null
+  },
+  "ext_dii_holding_pct": {
+   "meaning": "DII holding per external endpoint.",
+   "unit": "percent",
+   "terminology": "DII holding",
+   "reference": null,
+   "caveat": null
+  },
+  "ext_fii_qoq_chg": {
+   "meaning": "FII holding change QoQ.",
+   "unit": "percent points",
+   "terminology": "FII change",
+   "reference": null,
+   "caveat": null
+  },
+  "ext_dii_qoq_chg": {
+   "meaning": "DII holding change QoQ.",
+   "unit": "percent points",
+   "terminology": "DII change",
+   "reference": null,
+   "caveat": null
+  },
+  "ext_t80_tech_score": {
+   "meaning": "Trading80 technical score.",
+   "unit": "score",
+   "terminology": "vendor tech score",
+   "reference": null,
+   "caveat": null
+  },
+  "ext_t80_quality_rank": {
+   "meaning": "Trading80 quality rank.",
+   "unit": "rank",
+   "terminology": "vendor quality rank",
+   "reference": null,
+   "caveat": null
+  },
+  "ext_t80_valuation_rank": {
+   "meaning": "Trading80 valuation rank.",
+   "unit": "rank",
+   "terminology": "vendor valuation rank",
+   "reference": null,
+   "caveat": null
+  },
+  "ext_t80_financial_pts": {
+   "meaning": "Trading80 financial points.",
+   "unit": "points",
+   "terminology": "vendor financial points",
+   "reference": null,
+   "caveat": null
+  },
+  "ext_mojo_quality_rank": {
+   "meaning": "MarketsMojo quality rank.",
+   "unit": "rank",
+   "terminology": "vendor quality rank",
+   "reference": null,
+   "caveat": null
+  },
+  "ext_mojo_valuation_rank": {
+   "meaning": "MarketsMojo valuation rank.",
+   "unit": "rank",
+   "terminology": "vendor valuation rank",
+   "reference": null,
+   "caveat": null
+  },
+  "ext_mojo_financial_pts": {
+   "meaning": "MarketsMojo financial points.",
+   "unit": "points",
+   "terminology": "vendor financial points",
+   "reference": null,
+   "caveat": null
+  },
+  "movement_probability": {
+   "meaning": "Movement predictor probability of a large move.",
+   "unit": "probability",
+   "terminology": "movement probability",
+   "reference": null,
+   "caveat": null
+  },
+  "days_to_expiry": {
+   "meaning": "Calendar days from trade_date to expiry.",
+   "unit": "days",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Calendar, not trading, days."
+  },
+  "is_expiry_day": {
+   "meaning": "1 on the stock's F&O expiry day.",
+   "unit": "flag",
+   "terminology": "expiry day",
+   "reference": null,
+   "caveat": null
+  },
+  "next_expiry_iv": {
+   "meaning": "ATM implied volatility of the next listed expiry (from nt_fno_expiry), computed the same way from a second chain call.",
+   "unit": "fraction (0-1)",
+   "terminology": "Next-month IV: the IV one expiry further out.",
+   "reference": null,
+   "caveat": "NULL on about 53% of rows: added later, best-effort, and missing when the second call fails."
+  },
+  "iv_term_slope": {
+   "meaning": "next_expiry_iv - atm_iv. Negative means near-term IV above far-term IV.",
+   "unit": "fraction (0-1)",
+   "terminology": "IV term structure: contango (positive slope) vs backwardation (negative slope, near-term stress or an event).",
+   "reference": null,
+   "caveat": "NULL whenever next_expiry_iv is NULL."
+  },
+  "nim": {
+   "meaning": "Net interest margin (banks).",
+   "unit": "percent",
+   "terminology": "NIM",
+   "reference": null,
+   "caveat": null
+  },
+  "cost_to_income": {
+   "meaning": "Cost-to-income (banks).",
+   "unit": "percent",
+   "terminology": "cost/income",
+   "reference": null,
+   "caveat": null
+  },
+  "int_income_earning_assets": {
+   "meaning": "Interest income / earning assets.",
+   "unit": "percent",
+   "terminology": "yield on assets",
+   "reference": null,
+   "caveat": null
+  },
+  "non_int_income_earning_assets": {
+   "meaning": "Non-interest income / earning assets.",
+   "unit": "percent",
+   "terminology": "fee yield",
+   "reference": null,
+   "caveat": null
+  },
+  "op_profit_earning_assets": {
+   "meaning": "Operating profit / earning assets.",
+   "unit": "percent",
+   "terminology": "operating return",
+   "reference": null,
+   "caveat": null
+  },
+  "op_expense_earning_assets": {
+   "meaning": "Operating expense / earning assets.",
+   "unit": "percent",
+   "terminology": "opex ratio",
+   "reference": null,
+   "caveat": null
+  },
+  "int_exp_earning_assets": {
+   "meaning": "Interest expense / earning assets.",
+   "unit": "percent",
+   "terminology": "cost of funds",
+   "reference": null,
+   "caveat": null
+  },
+  "capital_adequacy": {
+   "meaning": "Capital adequacy ratio.",
+   "unit": "percent",
+   "terminology": "CAR",
+   "reference": null,
+   "caveat": null
+  },
+  "tier1_capital": {
+   "meaning": "Tier-1 capital ratio.",
+   "unit": "percent",
+   "terminology": "tier 1",
+   "reference": null,
+   "caveat": null
+  },
+  "tier2_capital": {
+   "meaning": "Tier-2 capital ratio.",
+   "unit": "percent",
+   "terminology": "tier 2",
+   "reference": null,
+   "caveat": null
+  },
+  "gross_npa_pct": {
+   "meaning": "Gross NPA.",
+   "unit": "percent",
+   "terminology": "GNPA",
+   "reference": null,
+   "caveat": null
+  },
+  "net_npa_pct": {
+   "meaning": "Net NPA.",
+   "unit": "percent",
+   "terminology": "NNPA",
+   "reference": null,
+   "caveat": null
+  },
+  "net_npa_to_advances": {
+   "meaning": "Net NPA / advances.",
+   "unit": "percent",
+   "terminology": "NNPA ratio",
+   "reference": null,
+   "caveat": null
+  },
+  "num_branches": {
+   "meaning": "Branches.",
+   "unit": "count",
+   "terminology": "branches",
+   "reference": null,
+   "caveat": null
+  },
+  "int_income_per_employee": {
+   "meaning": "Interest income per employee.",
+   "unit": "INR",
+   "terminology": "productivity",
+   "reference": null,
+   "caveat": null
+  },
+  "np_per_employee": {
+   "meaning": "Net profit per employee.",
+   "unit": "INR",
+   "terminology": "productivity",
+   "reference": null,
+   "caveat": null
+  },
+  "business_per_employee": {
+   "meaning": "Business per employee.",
+   "unit": "INR",
+   "terminology": "productivity",
+   "reference": null,
+   "caveat": null
+  },
+  "int_income_per_branch": {
+   "meaning": "Interest income per branch.",
+   "unit": "INR",
+   "terminology": "productivity",
+   "reference": null,
+   "caveat": null
+  },
+  "np_per_branch": {
+   "meaning": "Net profit per branch.",
+   "unit": "INR",
+   "terminology": "productivity",
+   "reference": null,
+   "caveat": null
+  },
+  "interest_coverage_post_tax": {
+   "meaning": "Post-tax interest coverage.",
+   "unit": "ratio",
+   "terminology": "interest coverage",
+   "reference": null,
+   "caveat": null
+  },
+  "lt_de_ratio": {
+   "meaning": "Long-term debt / equity.",
+   "unit": "ratio",
+   "terminology": "LT D/E",
+   "reference": null,
+   "caveat": null
+  },
+  "cfi_growth": {
+   "meaning": "Investing cash flow growth.",
+   "unit": "percent",
+   "terminology": "CFI growth",
+   "reference": null,
+   "caveat": null
+  },
+  "cff_growth": {
+   "meaning": "Financing cash flow growth.",
+   "unit": "percent",
+   "terminology": "CFF growth",
+   "reference": null,
+   "caveat": null
+  },
+  "cfo_cagr_3y": {
+   "meaning": "3-year CFO CAGR.",
+   "unit": "percent",
+   "terminology": "CAGR",
+   "reference": null,
+   "caveat": null
+  },
+  "cfi_cagr_3y": {
+   "meaning": "3-year CFI CAGR.",
+   "unit": "percent",
+   "terminology": "CAGR",
+   "reference": null,
+   "caveat": null
+  },
+  "cff_cagr_3y": {
+   "meaning": "3-year CFF CAGR.",
+   "unit": "percent",
+   "terminology": "CAGR",
+   "reference": null,
+   "caveat": null
+  },
+  "cfo_cagr_5y": {
+   "meaning": "5-year CFO CAGR.",
+   "unit": "percent",
+   "terminology": "CAGR",
+   "reference": null,
+   "caveat": null
+  },
+  "cfi_cagr_5y": {
+   "meaning": "5-year CFI CAGR.",
+   "unit": "percent",
+   "terminology": "CAGR",
+   "reference": null,
+   "caveat": null
+  },
+  "cff_cagr_5y": {
+   "meaning": "5-year CFF CAGR.",
+   "unit": "percent",
+   "terminology": "CAGR",
+   "reference": null,
+   "caveat": null
+  },
+  "ext_is_overall_score": {
+   "meaning": "InvestSights overall score.",
+   "unit": "score",
+   "terminology": "vendor score",
+   "reference": null,
+   "caveat": null
+  },
+  "ext_is_percentile_rank": {
+   "meaning": "InvestSights percentile rank.",
+   "unit": "percentile",
+   "terminology": "vendor rank",
+   "reference": null,
+   "caveat": null
+  },
+  "ext_tt_score": {
+   "meaning": "Tapetide score.",
+   "unit": "0-100",
+   "terminology": "vendor score",
+   "reference": null,
+   "caveat": null
+  },
+  "enrichment_ffill_age_days": {
+   "meaning": "How many days old a forward-filled enrichment value is (densify_feature_matrix bookkeeping).",
+   "unit": "days",
+   "terminology": "fill age",
+   "reference": null,
+   "caveat": null
+  },
+  "flyer_probability": {
+   "meaning": "High-flyer classifier probability.",
+   "unit": "probability",
+   "terminology": "flyer probability",
+   "reference": null,
+   "caveat": "Populated on one date only."
+  },
+  "win_probability_scored_at": {
+   "meaning": "When win_probability was scored.",
+   "unit": "timestamp",
+   "terminology": "scoring time",
+   "reference": null,
+   "caveat": null
+  },
+  "preopen_volume": {
+   "meaning": "Pre-open matched volume.",
+   "unit": "shares",
+   "terminology": "pre-open volume",
+   "reference": null,
+   "caveat": null
+  },
+  "fcf_basis": {
+   "meaning": "capex (true FCF) or proxy.",
+   "unit": "text",
+   "terminology": "FCF basis",
+   "reference": null,
+   "caveat": null
+  },
+  "fcf_ttm_as_of": {
+   "meaning": "Period end the TTM FCF refers to.",
+   "unit": "date",
+   "terminology": "FCF as-of",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

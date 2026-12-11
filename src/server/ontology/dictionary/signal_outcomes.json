@@ -1,0 +1,129 @@
+{
+ "table": "signal_outcomes",
+ "purpose": "Graded outcomes of technical and confluence signals per horizon (entry, exit, return, WIN/LOSS/NEUTRAL/STOP_LOSS).",
+ "grain": "(symbol, signal_date, horizon_days, signal_source): one row per signal per horizon",
+ "category": "signal_grading",
+ "status": "live",
+ "producers": [
+  "src/server/confluence_outcome_tracker.py",
+  "src/server/data_integrity_repair.py",
+  "src/server/outcome_resolver.py"
+ ],
+ "source": "outcome_resolver.py, confluence_outcome_tracker.py; repairs by data_integrity_repair.py.",
+ "training_use": "labels",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "One of the four signal tables; outcome labels, not inputs."
+ },
+ "caveats": [
+  "label_definition changed (terminal_pct2 vs path_barrier): never pool across it.",
+  "is_suspect = 1 rows are excluded from grading."
+ ],
+ "columns": {
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "signal_date": {
+   "meaning": "Signal date.",
+   "unit": "date",
+   "terminology": "signal date",
+   "reference": null,
+   "caveat": null
+  },
+  "horizon_days": {
+   "meaning": "Horizon.",
+   "unit": "sessions",
+   "terminology": "horizon",
+   "reference": null,
+   "caveat": null
+  },
+  "entry_price": {
+   "meaning": "Entry price.",
+   "unit": "INR",
+   "terminology": "entry",
+   "reference": null,
+   "caveat": null
+  },
+  "check_date": {
+   "meaning": "Exit/check date.",
+   "unit": "date",
+   "terminology": "exit date",
+   "reference": null,
+   "caveat": null
+  },
+  "exit_price": {
+   "meaning": "Exit price.",
+   "unit": "INR",
+   "terminology": "exit",
+   "reference": null,
+   "caveat": null
+  },
+  "return_pct": {
+   "meaning": "Return.",
+   "unit": "percent",
+   "terminology": "return",
+   "reference": null,
+   "caveat": null
+  },
+  "outcome": {
+   "meaning": "WIN, LOSS, NEUTRAL, STOP_LOSS or PENDING.",
+   "unit": "text",
+   "terminology": "outcome",
+   "reference": null,
+   "caveat": null
+  },
+  "signal_score": {
+   "meaning": "Signal score at entry.",
+   "unit": "count",
+   "terminology": "signal score",
+   "reference": null,
+   "caveat": null
+  },
+  "signals_json": {
+   "meaning": "Signals that fired (JSON text).",
+   "unit": "json text",
+   "terminology": "signal list",
+   "reference": null,
+   "caveat": null
+  },
+  "computed_at": {
+   "meaning": "Grading time.",
+   "unit": "timestamp",
+   "terminology": "computation time",
+   "reference": null,
+   "caveat": null
+  },
+  "max_return_pct": {
+   "meaning": "Best return within the horizon.",
+   "unit": "percent",
+   "terminology": "max return",
+   "reference": null,
+   "caveat": null
+  },
+  "label_definition": {
+   "meaning": "terminal_pct2 or path_barrier.",
+   "unit": "text",
+   "terminology": "label definition",
+   "reference": null,
+   "caveat": null
+  },
+  "is_suspect": {
+   "meaning": "1 if the price path is suspect.",
+   "unit": "flag",
+   "terminology": "suspect flag",
+   "reference": null,
+   "caveat": null
+  },
+  "signal_source": {
+   "meaning": "confluence or technical.",
+   "unit": "text",
+   "terminology": "signal source",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

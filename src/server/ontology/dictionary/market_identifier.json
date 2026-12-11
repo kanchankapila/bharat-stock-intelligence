@@ -1,0 +1,117 @@
+{
+ "table": "market_identifier",
+ "purpose": "Provider identifiers (MoneyControl, MarketsMojo, Trading80, NSE, ISIN...) mapped to instruments with a verification status and confidence, bitemporal.",
+ "grain": "(identifier_id): one row per (provider, scheme, value) mapping version",
+ "category": "reference_master",
+ "status": "live",
+ "producers": [
+  "src/server/semantic_identity.py"
+ ],
+ "source": "Semantic identity layer (bitemporal), built from nse_stocks by semantic_identity.py.",
+ "training_use": "context",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "Identity metadata; provider ids are accepted only when the vendor payload carries NSE's ISIN."
+ },
+ "caveats": [],
+ "columns": {
+  "identifier_id": {
+   "meaning": "Mapping id.",
+   "unit": "integer",
+   "terminology": "surrogate key",
+   "reference": null,
+   "caveat": null
+  },
+  "mapping_key": {
+   "meaning": "Stable mapping key.",
+   "unit": "text",
+   "terminology": "mapping key",
+   "reference": null,
+   "caveat": null
+  },
+  "instrument_id": {
+   "meaning": "market_instrument id.",
+   "unit": "integer",
+   "terminology": "instrument id",
+   "reference": null,
+   "caveat": null
+  },
+  "provider": {
+   "meaning": "Provider of the id.",
+   "unit": "text",
+   "terminology": "provider",
+   "reference": null,
+   "caveat": null
+  },
+  "scheme": {
+   "meaning": "Id scheme (company_id, security_id, ticker, isin...).",
+   "unit": "text",
+   "terminology": "id scheme",
+   "reference": null,
+   "caveat": null
+  },
+  "identifier_value": {
+   "meaning": "The provider id.",
+   "unit": "text",
+   "terminology": "provider id",
+   "reference": null,
+   "caveat": null
+  },
+  "mapping_status": {
+   "meaning": "verified or rejected.",
+   "unit": "text",
+   "terminology": "mapping status",
+   "reference": null,
+   "caveat": null
+  },
+  "confidence": {
+   "meaning": "Confidence of the mapping.",
+   "unit": "0-1",
+   "terminology": "confidence",
+   "reference": null,
+   "caveat": null
+  },
+  "valid_from": {
+   "meaning": "Start of validity of the fact (unset on most rows).",
+   "unit": "timestamp",
+   "terminology": "valid from",
+   "reference": null,
+   "caveat": null
+  },
+  "valid_to": {
+   "meaning": "End of validity; NULL while current.",
+   "unit": "timestamp",
+   "terminology": "valid to",
+   "reference": null,
+   "caveat": null
+  },
+  "available_at": {
+   "meaning": "When the fact became knowable.",
+   "unit": "timestamp",
+   "terminology": "availability time",
+   "reference": null,
+   "caveat": null
+  },
+  "recorded_at": {
+   "meaning": "When the fact was recorded.",
+   "unit": "timestamp",
+   "terminology": "record time",
+   "reference": null,
+   "caveat": null
+  },
+  "source": {
+   "meaning": "Which provider or code path wrote the row.",
+   "unit": "text",
+   "terminology": "provenance",
+   "reference": null,
+   "caveat": null
+  },
+  "source_ref": {
+   "meaning": "Source row reference (table:key).",
+   "unit": "text",
+   "terminology": "source ref",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

@@ -1,0 +1,138 @@
+{
+ "table": "url_endpoints",
+ "purpose": "The 830-template vendor endpoint catalog: host, path skeleton, params, provider, category, what features it can feed, last run status.",
+ "grain": "(id): one row per endpoint template",
+ "category": "reference_master",
+ "status": "live",
+ "producers": [
+  "src/server/url_explorer/store.py"
+ ],
+ "source": "url catalog store (store.py).",
+ "training_use": "forbidden",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "Catalog of sources, not data."
+ },
+ "caveats": [],
+ "columns": {
+  "id": {
+   "meaning": "Surrogate row id assigned by the database.",
+   "unit": "integer",
+   "terminology": "surrogate key",
+   "reference": null,
+   "caveat": null
+  },
+  "template": {
+   "meaning": "URL template.",
+   "unit": "text",
+   "terminology": "template",
+   "reference": null,
+   "caveat": null
+  },
+  "host": {
+   "meaning": "Host.",
+   "unit": "text",
+   "terminology": "host",
+   "reference": null,
+   "caveat": null
+  },
+  "path_skeleton": {
+   "meaning": "Path with params abstracted.",
+   "unit": "text",
+   "terminology": "path",
+   "reference": null,
+   "caveat": null
+  },
+  "param_keys": {
+   "meaning": "Parameter names (JSON).",
+   "unit": "json text",
+   "terminology": "params",
+   "reference": null,
+   "caveat": null
+  },
+  "method": {
+   "meaning": "HTTP method.",
+   "unit": "text",
+   "terminology": "method",
+   "reference": null,
+   "caveat": null
+  },
+  "n_urls": {
+   "meaning": "Concrete URLs seen.",
+   "unit": "count",
+   "terminology": "URLs",
+   "reference": null,
+   "caveat": null
+  },
+  "last_run_at": {
+   "meaning": "Last probe (text).",
+   "unit": "timestamp text",
+   "terminology": "probe time",
+   "reference": null,
+   "caveat": null
+  },
+  "last_status": {
+   "meaning": "ok or fail reason.",
+   "unit": "text",
+   "terminology": "probe status",
+   "reference": null,
+   "caveat": null
+  },
+  "provider": {
+   "meaning": "Vendor.",
+   "unit": "text",
+   "terminology": "provider",
+   "reference": null,
+   "caveat": null
+  },
+  "category": {
+   "meaning": "Category.",
+   "unit": "text",
+   "terminology": "category",
+   "reference": null,
+   "caveat": null
+  },
+  "description": {
+   "meaning": "What it returns.",
+   "unit": "text",
+   "terminology": "description",
+   "reference": null,
+   "caveat": null
+  },
+  "feature_targets_json": {
+   "meaning": "Features it can feed (JSON).",
+   "unit": "json text",
+   "terminology": "feature targets",
+   "reference": null,
+   "caveat": null
+  },
+  "sources_json": {
+   "meaning": "Where the template came from (JSON).",
+   "unit": "json text",
+   "terminology": "sources",
+   "reference": null,
+   "caveat": null
+  },
+  "refs_json": {
+   "meaning": "Related endpoints (JSON).",
+   "unit": "json text",
+   "terminology": "references",
+   "reference": null,
+   "caveat": null
+  },
+  "updated_at": {
+   "meaning": "Update time (text).",
+   "unit": "timestamp text",
+   "terminology": "update time",
+   "reference": null,
+   "caveat": null
+  },
+  "verified_json": {
+   "meaning": "Probe tally (JSON).",
+   "unit": "json text",
+   "terminology": "verification",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

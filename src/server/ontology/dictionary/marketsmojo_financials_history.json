@@ -1,0 +1,65 @@
+{
+ "table": "marketsmojo_financials_history",
+ "purpose": "Long-format quarterly/annual statement line items per stock from MarketsMojo (every line item per period, standalone and consolidated).",
+ "grain": "(symbol, statement, period_label, line_item): one value per line per period",
+ "category": "fundamentals",
+ "status": "live",
+ "producers": [
+  "src/server/marketsmojo_financials_fetcher.py"
+ ],
+ "source": "MarketsMojo financials API.",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "candidate",
+  "reason": "Broadest statement history; needs filing-date as-of discipline before any test (period labels are not availability dates)."
+ },
+ "caveats": [
+  "~5.8M rows; filter by symbol.",
+  "period_label like 'dec24' is the period, not when it became public.",
+  "Values are in rupees crore as Mojo reports; some lines are ratios/percent."
+ ],
+ "columns": {
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "statement": {
+   "meaning": "standalone or consolidate(d).",
+   "unit": "text",
+   "terminology": "statement basis",
+   "reference": null,
+   "caveat": null
+  },
+  "period_label": {
+   "meaning": "Period code (mon+yy, e.g. sep26).",
+   "unit": "text",
+   "terminology": "period",
+   "reference": null,
+   "caveat": null
+  },
+  "line_item": {
+   "meaning": "Statement line (e.g. Depreciation, PAT Margin).",
+   "unit": "text",
+   "terminology": "line item",
+   "reference": null,
+   "caveat": null
+  },
+  "value": {
+   "meaning": "Value of the line.",
+   "unit": "INR crore or percent",
+   "terminology": "value",
+   "reference": null,
+   "caveat": null
+  },
+  "fetched_at": {
+   "meaning": "Fetch date (text).",
+   "unit": "date text",
+   "terminology": "fetch date",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

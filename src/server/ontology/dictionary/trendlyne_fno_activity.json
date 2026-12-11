@@ -1,0 +1,196 @@
+{
+ "table": "trendlyne_fno_activity",
+ "purpose": "Trendlyne F&O screens per session (OI gainers/losers, most active by value): option contract, price, volume, OI, IV, greeks, buildup.",
+ "grain": "(date, screen_type, rank)",
+ "category": "derivatives",
+ "status": "stale",
+ "producers": [
+  "src/server/trendlyne_fno_activity_fetcher.py"
+ ],
+ "source": "trendlyne_fno_activity_fetcher.py.",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "context_only",
+  "reason": "Day-after positioning descriptions; stale since 2026-11-17."
+ },
+ "caveats": [
+  "ttv 1e13 is a vendor sentinel."
+ ],
+ "columns": {
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "date": {
+   "meaning": "Trading session the row describes (IST calendar date).",
+   "unit": "date",
+   "terminology": "session date",
+   "reference": null,
+   "caveat": null
+  },
+  "expiry": {
+   "meaning": "Expiry (text).",
+   "unit": "date text",
+   "terminology": "expiry",
+   "reference": null,
+   "caveat": null
+  },
+  "screen_type": {
+   "meaning": "oi-gainers, oi-losers, most-active-value.",
+   "unit": "text",
+   "terminology": "screen",
+   "reference": null,
+   "caveat": null
+  },
+  "rank": {
+   "meaning": "Rank.",
+   "unit": "rank",
+   "terminology": "rank",
+   "reference": null,
+   "caveat": null
+  },
+  "option_type": {
+   "meaning": "CALL or PUT.",
+   "unit": "text",
+   "terminology": "option type",
+   "reference": null,
+   "caveat": null
+  },
+  "strike": {
+   "meaning": "Strike.",
+   "unit": "INR",
+   "terminology": "strike",
+   "reference": null,
+   "caveat": null
+  },
+  "ltp": {
+   "meaning": "Premium.",
+   "unit": "INR",
+   "terminology": "LTP",
+   "reference": null,
+   "caveat": null
+  },
+  "day_change_pct": {
+   "meaning": "Premium change.",
+   "unit": "percent",
+   "terminology": "percent change",
+   "reference": null,
+   "caveat": null
+  },
+  "volume": {
+   "meaning": "Shares traded in the session.",
+   "unit": "shares",
+   "terminology": "volume",
+   "reference": null,
+   "caveat": null
+  },
+  "volume_chg_pct": {
+   "meaning": "Volume change.",
+   "unit": "percent",
+   "terminology": "volume change",
+   "reference": null,
+   "caveat": null
+  },
+  "ttv": {
+   "meaning": "Traded value.",
+   "unit": "INR",
+   "terminology": "traded value",
+   "reference": null,
+   "caveat": null
+  },
+  "oi": {
+   "meaning": "Open interest.",
+   "unit": "shares",
+   "terminology": "OI",
+   "reference": null,
+   "caveat": null
+  },
+  "oi_change": {
+   "meaning": "OI change.",
+   "unit": "shares",
+   "terminology": "OI change",
+   "reference": null,
+   "caveat": null
+  },
+  "oi_change_pct": {
+   "meaning": "OI change.",
+   "unit": "percent",
+   "terminology": "OI change",
+   "reference": null,
+   "caveat": null
+  },
+  "iv": {
+   "meaning": "Implied volatility.",
+   "unit": "percent",
+   "terminology": "IV",
+   "reference": null,
+   "caveat": null
+  },
+  "iv_change_pct": {
+   "meaning": "IV change.",
+   "unit": "percent",
+   "terminology": "IV change",
+   "reference": null,
+   "caveat": null
+  },
+  "spot": {
+   "meaning": "Underlying.",
+   "unit": "INR",
+   "terminology": "spot",
+   "reference": null,
+   "caveat": null
+  },
+  "delta": {
+   "meaning": "Delta.",
+   "unit": "greek",
+   "terminology": "delta",
+   "reference": null,
+   "caveat": null
+  },
+  "gamma": {
+   "meaning": "Gamma.",
+   "unit": "greek",
+   "terminology": "gamma",
+   "reference": null,
+   "caveat": null
+  },
+  "theta": {
+   "meaning": "Theta.",
+   "unit": "INR per day",
+   "terminology": "theta",
+   "reference": null,
+   "caveat": null
+  },
+  "vega": {
+   "meaning": "Vega.",
+   "unit": "greek",
+   "terminology": "vega",
+   "reference": null,
+   "caveat": null
+  },
+  "rho": {
+   "meaning": "Rho.",
+   "unit": "greek",
+   "terminology": "rho",
+   "reference": null,
+   "caveat": null
+  },
+  "buildup": {
+   "meaning": "OI buildup label.",
+   "unit": "text",
+   "terminology": "buildup",
+   "reference": null,
+   "caveat": null
+  },
+  "fetched_at": {
+   "meaning": "Fetch time (text).",
+   "unit": "timestamp text",
+   "terminology": "fetch time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

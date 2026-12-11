@@ -1,0 +1,92 @@
+{
+ "table": "historical_fno_sentiment",
+ "purpose": "Daily option-chain sentiment per F&O stock: put/call ratios by OI and volume, max pain, total call and put OI.",
+ "grain": "(symbol, date): one row per F&O stock per session",
+ "category": "derivatives",
+ "status": "live",
+ "producers": [
+  "src/server/pcr_fetcher.py"
+ ],
+ "source": "NSE option chain via pcr_fetcher.py.",
+ "training_use": "allowed",
+ "scoring": {
+  "verdict": "already_used",
+  "reason": "PCR is an ml_ensemble/exit_policy feature; stock PCR h5 IC +0.02, no edge (P1, 2026-12-03)."
+ },
+ "caveats": [
+  "NSE OI is in lots in some feeds; this table's OI is in shares.",
+  "atm_iv and iv_skew are 99% NULL."
+ ],
+ "columns": {
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "date": {
+   "meaning": "Trading session the row describes (IST calendar date).",
+   "unit": "date",
+   "terminology": "session date",
+   "reference": null,
+   "caveat": null
+  },
+  "pcr_oi": {
+   "meaning": "Put OI / call OI.",
+   "unit": "ratio",
+   "terminology": "PCR (OI)",
+   "reference": null,
+   "caveat": null
+  },
+  "pcr_vol": {
+   "meaning": "Put volume / call volume.",
+   "unit": "ratio",
+   "terminology": "PCR (volume)",
+   "reference": null,
+   "caveat": null
+  },
+  "max_pain": {
+   "meaning": "Strike where option writers lose least at expiry.",
+   "unit": "INR",
+   "terminology": "max pain",
+   "reference": null,
+   "caveat": null
+  },
+  "atm_iv": {
+   "meaning": "At-the-money implied volatility.",
+   "unit": "percent",
+   "terminology": "ATM IV",
+   "reference": null,
+   "caveat": "99% NULL"
+  },
+  "iv_skew": {
+   "meaning": "Put minus call IV.",
+   "unit": "vol points",
+   "terminology": "IV skew",
+   "reference": null,
+   "caveat": "99% NULL"
+  },
+  "total_ce_oi": {
+   "meaning": "Total call open interest.",
+   "unit": "shares",
+   "terminology": "call OI",
+   "reference": null,
+   "caveat": null
+  },
+  "total_pe_oi": {
+   "meaning": "Total put open interest.",
+   "unit": "shares",
+   "terminology": "put OI",
+   "reference": null,
+   "caveat": null
+  },
+  "updated_at": {
+   "meaning": "When written.",
+   "unit": "timestamp",
+   "terminology": "update time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

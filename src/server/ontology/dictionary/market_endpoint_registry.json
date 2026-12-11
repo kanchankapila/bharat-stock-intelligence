@@ -1,0 +1,203 @@
+{
+ "table": "market_endpoint_registry",
+ "purpose": "Registry of ~3,450 discovered vendor endpoints (provider, domain, URL template, params, headers, auth, last HTTP status, latency), the first place to look for an alternate when a source fails.",
+ "grain": "(id/uid): one row per endpoint",
+ "category": "config",
+ "status": "live",
+ "producers": [
+  "scripts/sync_endpoint_validation.py"
+ ],
+ "source": "sync_endpoint_validation.py.",
+ "training_use": "forbidden",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "Source catalog."
+ },
+ "caveats": [
+  "is_working means HTTP 200 at validated_at, not that the payload carries data."
+ ],
+ "columns": {
+  "id": {
+   "meaning": "Surrogate row id assigned by the database.",
+   "unit": "integer",
+   "terminology": "surrogate key",
+   "reference": null,
+   "caveat": null
+  },
+  "uid": {
+   "meaning": "Stable endpoint uid.",
+   "unit": "text",
+   "terminology": "endpoint uid",
+   "reference": null,
+   "caveat": null
+  },
+  "endpoint_name": {
+   "meaning": "Endpoint name.",
+   "unit": "text",
+   "terminology": "endpoint",
+   "reference": null,
+   "caveat": null
+  },
+  "provider": {
+   "meaning": "Vendor.",
+   "unit": "text",
+   "terminology": "provider",
+   "reference": null,
+   "caveat": null
+  },
+  "data_domain": {
+   "meaning": "EQUITY, FNO_DERIVATIVES, MACRO, COMMODITY.",
+   "unit": "text",
+   "terminology": "domain",
+   "reference": null,
+   "caveat": null
+  },
+  "category": {
+   "meaning": "Endpoint category.",
+   "unit": "text",
+   "terminology": "category",
+   "reference": null,
+   "caveat": null
+  },
+  "sub_category": {
+   "meaning": "Sub-category.",
+   "unit": "text",
+   "terminology": "sub-category",
+   "reference": null,
+   "caveat": null
+  },
+  "scope": {
+   "meaning": "MARKET_WIDE, SINGLE_STOCK or INDEX.",
+   "unit": "text",
+   "terminology": "scope",
+   "reference": null,
+   "caveat": null
+  },
+  "update_frequency": {
+   "meaning": "Vendor update cadence.",
+   "unit": "text",
+   "terminology": "cadence",
+   "reference": null,
+   "caveat": null
+  },
+  "use_case": {
+   "meaning": "What it is for.",
+   "unit": "text",
+   "terminology": "use case",
+   "reference": null,
+   "caveat": null
+  },
+  "http_method": {
+   "meaning": "GET or POST.",
+   "unit": "text",
+   "terminology": "HTTP method",
+   "reference": null,
+   "caveat": null
+  },
+  "target_url": {
+   "meaning": "Concrete URL probed.",
+   "unit": "text",
+   "terminology": "URL",
+   "reference": null,
+   "caveat": null
+  },
+  "url_template": {
+   "meaning": "URL template with placeholders.",
+   "unit": "text",
+   "terminology": "URL template",
+   "reference": null,
+   "caveat": null
+  },
+  "required_params": {
+   "meaning": "Parameters the template needs.",
+   "unit": "text[]",
+   "terminology": "params",
+   "reference": null,
+   "caveat": null
+  },
+  "request_headers": {
+   "meaning": "Minimum headers known to work.",
+   "unit": "jsonb",
+   "terminology": "headers",
+   "reference": null,
+   "caveat": null
+  },
+  "request_payload": {
+   "meaning": "POST payload.",
+   "unit": "jsonb",
+   "terminology": "payload",
+   "reference": null,
+   "caveat": null
+  },
+  "output_data_format": {
+   "meaning": "JSON, JSONP, HTML or TEXT.",
+   "unit": "text",
+   "terminology": "format",
+   "reference": null,
+   "caveat": null
+  },
+  "output_fields": {
+   "meaning": "Fields in the response.",
+   "unit": "text[]",
+   "terminology": "fields",
+   "reference": null,
+   "caveat": null
+  },
+  "auth_type": {
+   "meaning": "NONE or a cookie handshake.",
+   "unit": "text",
+   "terminology": "auth",
+   "reference": null,
+   "caveat": null
+  },
+  "http_status_code": {
+   "meaning": "Last HTTP status.",
+   "unit": "integer",
+   "terminology": "HTTP status",
+   "reference": null,
+   "caveat": null
+  },
+  "is_working": {
+   "meaning": "HTTP 200 at last validation.",
+   "unit": "boolean",
+   "terminology": "working",
+   "reference": null,
+   "caveat": null
+  },
+  "response_bytes": {
+   "meaning": "Response size.",
+   "unit": "bytes",
+   "terminology": "size",
+   "reference": null,
+   "caveat": null
+  },
+  "response_kb": {
+   "meaning": "Response size.",
+   "unit": "KB",
+   "terminology": "size",
+   "reference": null,
+   "caveat": null
+  },
+  "latency_ms": {
+   "meaning": "Response latency.",
+   "unit": "ms",
+   "terminology": "latency",
+   "reference": null,
+   "caveat": null
+  },
+  "sample_info": {
+   "meaning": "Shape summary of the response.",
+   "unit": "text",
+   "terminology": "sample",
+   "reference": null,
+   "caveat": null
+  },
+  "validated_at": {
+   "meaning": "Last validation time.",
+   "unit": "timestamp",
+   "terminology": "validation time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

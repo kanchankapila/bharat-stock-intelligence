@@ -1,0 +1,108 @@
+{
+ "table": "stock_ohlcv",
+ "purpose": "The canonical daily price table: adjusted OHLCV per stock per session, with suspect flags and the adjustment basis.",
+ "grain": "(symbol, date)",
+ "category": "price",
+ "status": "live",
+ "producers": [
+  "scripts/repair/flag_ghost_bars.py",
+  "scripts/repair/repair_double_adjusted_history.py",
+  "scripts/repair/repair_rights_adjustment.py",
+  "scripts/repair/repair_single_bars.py",
+  "scripts/repair/repair_tej_truth.py",
+  "scripts/repair/repair_unadjusted_splits.py",
+  "src/server/backfill_ohlcv.py",
+  "src/server/data_integrity_repair.py",
+  "src/server/global_macro_fetcher.py",
+  "src/server/hypertable_safe_write.py",
+  "src/server/liveStockData.ts",
+  "src/server/mc_index_ohlc_fetcher.py",
+  "src/server/mc_ohlcv_backfill.py",
+  "src/server/ohlcv_quality.py",
+  "src/server/reconcile_stock_ohlcv_from_bhavcopy.py",
+  "src/server/screener_ohlcv_backfill.py"
+ ],
+ "source": "Bhavcopy reconcile plus repair scripts (flag_ghost_bars, split/rights repairs) over the price fetchers.",
+ "training_use": "allowed",
+ "scoring": {
+  "verdict": "already_used",
+  "reason": "Every return, label and technical indicator starts here."
+ },
+ "caveats": [
+  "Exclude is_suspect = 1 rows (closed-session ghost bars).",
+  "adjustment_basis differs by row: split_only vs split_dividend vs raw; know which before computing returns.",
+  "pg_stat shows rows~0 because it is a compressed hypertable; it holds millions of rows."
+ ],
+ "columns": {
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "date": {
+   "meaning": "Trading session the row describes (IST calendar date).",
+   "unit": "date",
+   "terminology": "session date",
+   "reference": null,
+   "caveat": null
+  },
+  "open": {
+   "meaning": "Session open price.",
+   "unit": "INR",
+   "terminology": "open",
+   "reference": null,
+   "caveat": null
+  },
+  "high": {
+   "meaning": "Session high price.",
+   "unit": "INR",
+   "terminology": "high",
+   "reference": null,
+   "caveat": null
+  },
+  "low": {
+   "meaning": "Session low price.",
+   "unit": "INR",
+   "terminology": "low",
+   "reference": null,
+   "caveat": null
+  },
+  "close": {
+   "meaning": "Session close price.",
+   "unit": "INR",
+   "terminology": "close",
+   "reference": null,
+   "caveat": null
+  },
+  "volume": {
+   "meaning": "Shares traded in the session.",
+   "unit": "shares",
+   "terminology": "volume",
+   "reference": null,
+   "caveat": null
+  },
+  "is_suspect": {
+   "meaning": "1 if the bar is suspect.",
+   "unit": "flag",
+   "terminology": "suspect flag",
+   "reference": null,
+   "caveat": null
+  },
+  "adjustment_basis": {
+   "meaning": "nse_bhavcopy_raw, split_only or split_dividend.",
+   "unit": "text",
+   "terminology": "adjustment basis",
+   "reference": null,
+   "caveat": null
+  },
+  "suspect_reason": {
+   "meaning": "Why it is suspect.",
+   "unit": "text",
+   "terminology": "suspect reason",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

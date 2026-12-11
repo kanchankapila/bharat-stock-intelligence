@@ -1,0 +1,103 @@
+{
+ "table": "market_decision_evidence",
+ "purpose": "Evidence items attached to each decision (component scores, coverage, vendor opinion aggregates) with their availability time and how they bear on it.",
+ "grain": "(decision_key, evidence_key): one row per evidence item per decision",
+ "category": "model_output",
+ "status": "live",
+ "producers": [
+  "src/server/semantic_evidence.py"
+ ],
+ "source": "semantic_evidence.py.",
+ "training_use": "forbidden",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "Audit detail."
+ },
+ "caveats": [],
+ "columns": {
+  "decision_key": {
+   "meaning": "market_decision_event key.",
+   "unit": "text",
+   "terminology": "decision key",
+   "reference": null,
+   "caveat": null
+  },
+  "evidence_key": {
+   "meaning": "Evidence id (e.g. component:confluence).",
+   "unit": "text",
+   "terminology": "evidence key",
+   "reference": null,
+   "caveat": null
+  },
+  "relation": {
+   "meaning": "supports, contradicts or context.",
+   "unit": "text",
+   "terminology": "relation",
+   "reference": null,
+   "caveat": null
+  },
+  "evidence_type": {
+   "meaning": "component_score, coverage or vendor_opinion_aggregate.",
+   "unit": "text",
+   "terminology": "evidence type",
+   "reference": null,
+   "caveat": null
+  },
+  "metric": {
+   "meaning": "Metric name.",
+   "unit": "text",
+   "terminology": "metric",
+   "reference": null,
+   "caveat": null
+  },
+  "value_json": {
+   "meaning": "Metric value(s) (JSON).",
+   "unit": "jsonb",
+   "terminology": "value",
+   "reference": null,
+   "caveat": null
+  },
+  "source_table": {
+   "meaning": "Source table.",
+   "unit": "text",
+   "terminology": "source table",
+   "reference": null,
+   "caveat": null
+  },
+  "source_ref": {
+   "meaning": "SYMBOL:date reference.",
+   "unit": "text",
+   "terminology": "source ref",
+   "reference": null,
+   "caveat": null
+  },
+  "observed_at": {
+   "meaning": "When observed.",
+   "unit": "timestamp",
+   "terminology": "observation time",
+   "reference": null,
+   "caveat": null
+  },
+  "available_at": {
+   "meaning": "When it became available.",
+   "unit": "timestamp",
+   "terminology": "availability time",
+   "reference": null,
+   "caveat": null
+  },
+  "confidence_kind": {
+   "meaning": "What kind of confidence the value carries (not a probability).",
+   "unit": "text",
+   "terminology": "confidence kind",
+   "reference": null,
+   "caveat": null
+  },
+  "note": {
+   "meaning": "Interpretation note.",
+   "unit": "text",
+   "terminology": "note",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

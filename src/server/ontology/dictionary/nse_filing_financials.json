@@ -1,0 +1,197 @@
+{
+ "table": "nse_filing_financials",
+ "purpose": "Parsed quarterly results from NSE XBRL filings (revenue, PAT, PBT, EPS, assets, YTD cash flow), dated by NSE broadcast time: the point-in-time results source.",
+ "grain": "(symbol, period_end, consolidated, broadcast_ts): one row per filing",
+ "category": "fundamentals",
+ "status": "live",
+ "producers": [
+  "src/server/nse_xbrl_fundamentals_fetcher.py"
+ ],
+ "source": "NSE XBRL via nse_xbrl_fundamentals_fetcher.py.",
+ "training_use": "allowed",
+ "scoring": {
+  "verdict": "candidate",
+  "reason": "The cleanest point-in-time fundamentals (broadcast_ts is when the market knew); feeds earnings_preview and research notes. Post-results drift tests use it."
+ },
+ "caveats": [
+  "Mixed units: read unit_scale (Lakhs, Crores, Millions) before comparing.",
+  "Revisions carry is_original false; use the original for first-report studies."
+ ],
+ "columns": {
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "period_end": {
+   "meaning": "Quarter end.",
+   "unit": "date",
+   "terminology": "period end",
+   "reference": null,
+   "caveat": null
+  },
+  "consolidated": {
+   "meaning": "true if consolidated.",
+   "unit": "boolean",
+   "terminology": "consolidated",
+   "reference": null,
+   "caveat": null
+  },
+  "broadcast_ts": {
+   "meaning": "NSE broadcast time.",
+   "unit": "timestamp",
+   "terminology": "broadcast time",
+   "reference": null,
+   "caveat": null
+  },
+  "filing_period": {
+   "meaning": "NSE filing period.",
+   "unit": "text",
+   "terminology": "filing period",
+   "reference": null,
+   "caveat": null
+  },
+  "relating_to": {
+   "meaning": "Original or Revision.",
+   "unit": "text",
+   "terminology": "filing kind",
+   "reference": null,
+   "caveat": null
+  },
+  "is_original": {
+   "meaning": "true for the first filing.",
+   "unit": "boolean",
+   "terminology": "original flag",
+   "reference": null,
+   "caveat": null
+  },
+  "period_start": {
+   "meaning": "Quarter start.",
+   "unit": "date",
+   "terminology": "period start",
+   "reference": null,
+   "caveat": null
+  },
+  "revenue": {
+   "meaning": "Revenue from operations.",
+   "unit": "unit_scale",
+   "terminology": "revenue",
+   "reference": null,
+   "caveat": null
+  },
+  "total_income": {
+   "meaning": "Total income.",
+   "unit": "unit_scale",
+   "terminology": "total income",
+   "reference": null,
+   "caveat": null
+  },
+  "pat": {
+   "meaning": "Profit after tax.",
+   "unit": "unit_scale",
+   "terminology": "PAT",
+   "reference": null,
+   "caveat": null
+  },
+  "pat_owners": {
+   "meaning": "PAT attributable to owners.",
+   "unit": "unit_scale",
+   "terminology": "PAT to owners",
+   "reference": null,
+   "caveat": null
+  },
+  "pbt": {
+   "meaning": "Profit before tax.",
+   "unit": "unit_scale",
+   "terminology": "PBT",
+   "reference": null,
+   "caveat": null
+  },
+  "tax_expense": {
+   "meaning": "Tax expense.",
+   "unit": "unit_scale",
+   "terminology": "tax",
+   "reference": null,
+   "caveat": null
+  },
+  "finance_costs": {
+   "meaning": "Finance costs.",
+   "unit": "unit_scale",
+   "terminology": "interest",
+   "reference": null,
+   "caveat": null
+  },
+  "eps_basic": {
+   "meaning": "Basic EPS.",
+   "unit": "INR",
+   "terminology": "EPS",
+   "reference": null,
+   "caveat": null
+  },
+  "total_assets": {
+   "meaning": "Total assets (half-year filings).",
+   "unit": "unit_scale",
+   "terminology": "total assets",
+   "reference": null,
+   "caveat": null
+  },
+  "cfo_ytd": {
+   "meaning": "Operating cash flow year to date.",
+   "unit": "unit_scale",
+   "terminology": "CFO YTD",
+   "reference": null,
+   "caveat": null
+  },
+  "revenue_ytd": {
+   "meaning": "Revenue year to date.",
+   "unit": "unit_scale",
+   "terminology": "revenue YTD",
+   "reference": null,
+   "caveat": null
+  },
+  "pat_ytd": {
+   "meaning": "PAT year to date.",
+   "unit": "unit_scale",
+   "terminology": "PAT YTD",
+   "reference": null,
+   "caveat": null
+  },
+  "unit_scale": {
+   "meaning": "Lakhs, Crores or Millions.",
+   "unit": "text",
+   "terminology": "unit scale",
+   "reference": null,
+   "caveat": null
+  },
+  "xbrl_kind": {
+   "meaning": "Taxonomy (indas, nbfc, bank, insurance, nonindas).",
+   "unit": "text",
+   "terminology": "XBRL taxonomy",
+   "reference": null,
+   "caveat": null
+  },
+  "parse_error": {
+   "meaning": "Why parsing failed, if it did.",
+   "unit": "text",
+   "terminology": "parse error",
+   "reference": null,
+   "caveat": null
+  },
+  "source_url": {
+   "meaning": "XBRL URL.",
+   "unit": "text",
+   "terminology": "URL",
+   "reference": null,
+   "caveat": null
+  },
+  "parsed_at": {
+   "meaning": "Parse time.",
+   "unit": "timestamp",
+   "terminology": "parse time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

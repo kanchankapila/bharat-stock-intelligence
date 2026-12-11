@@ -1,0 +1,119 @@
+{
+ "table": "ndtv_fno_basis",
+ "purpose": "Per-stock futures basis, roll spread, rollover, OI change and PCR from NDTV Profit's F&O page.",
+ "grain": "(symbol, date): one row per F&O stock per session",
+ "category": "derivatives",
+ "status": "live",
+ "producers": [
+  "src/server/ndtv_fno_basis_fetcher.py"
+ ],
+ "source": "NDTV Profit F&O data.",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "candidate",
+  "reason": "basis h1 was the only powered USABLE reading under the old rule (close entry); open entry reads +0.073 / 0.537 (AF-20261210-15). Needs a cost-aware test."
+ },
+ "caveats": [
+  "Placeholder values (1, 0) appear when NDTV has no quote; filter them."
+ ],
+ "columns": {
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "date": {
+   "meaning": "Trading session the row describes (IST calendar date).",
+   "unit": "date",
+   "terminology": "session date",
+   "reference": null,
+   "caveat": null
+  },
+  "spot_price": {
+   "meaning": "Underlying price.",
+   "unit": "INR",
+   "terminology": "spot",
+   "reference": null,
+   "caveat": null
+  },
+  "future_1m": {
+   "meaning": "Near-month futures price.",
+   "unit": "INR",
+   "terminology": "futures price",
+   "reference": null,
+   "caveat": null
+  },
+  "future_2m": {
+   "meaning": "Next-month futures price.",
+   "unit": "INR",
+   "terminology": "futures price",
+   "reference": null,
+   "caveat": null
+  },
+  "basis": {
+   "meaning": "Futures minus spot.",
+   "unit": "INR",
+   "terminology": "basis",
+   "reference": null,
+   "caveat": null
+  },
+  "roll_spread": {
+   "meaning": "Next-month minus near-month futures.",
+   "unit": "INR",
+   "terminology": "roll spread",
+   "reference": null,
+   "caveat": null
+  },
+  "rollover_pct": {
+   "meaning": "Rollover share.",
+   "unit": "percent",
+   "terminology": "rollover",
+   "reference": null,
+   "caveat": null
+  },
+  "open_interest": {
+   "meaning": "Open interest.",
+   "unit": "contracts",
+   "terminology": "OI",
+   "reference": null,
+   "caveat": null
+  },
+  "oi_change_pct": {
+   "meaning": "OI change.",
+   "unit": "percent",
+   "terminology": "OI change",
+   "reference": null,
+   "caveat": null
+  },
+  "put_call_ratio": {
+   "meaning": "Put/call ratio.",
+   "unit": "ratio",
+   "terminology": "PCR",
+   "reference": null,
+   "caveat": null
+  },
+  "broadcasted_at": {
+   "meaning": "NDTV broadcast time (text).",
+   "unit": "timestamp text",
+   "terminology": "publish time",
+   "reference": null,
+   "caveat": null
+  },
+  "source": {
+   "meaning": "Which provider or code path wrote the row.",
+   "unit": "text",
+   "terminology": "provenance",
+   "reference": null,
+   "caveat": null
+  },
+  "fetched_at": {
+   "meaning": "Fetch time (text).",
+   "unit": "timestamp text",
+   "terminology": "fetch time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

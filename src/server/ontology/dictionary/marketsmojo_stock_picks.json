@@ -1,0 +1,110 @@
+{
+ "table": "marketsmojo_stock_picks",
+ "purpose": "MarketsMojo's own published stock-pick lists with entry/exit and returns versus BSE 500.",
+ "grain": "(id): one row per pick",
+ "category": "vendor_score",
+ "status": "live",
+ "producers": [
+  "src/server/marketsmojo_stock_picks_fetcher.py"
+ ],
+ "source": "MarketsMojo stock picks.",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "candidate",
+  "reason": "Only a handful of rows; too few to grade."
+ },
+ "caveats": [],
+ "columns": {
+  "id": {
+   "meaning": "Surrogate row id assigned by the database.",
+   "unit": "integer",
+   "terminology": "surrogate key",
+   "reference": null,
+   "caveat": null
+  },
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "list_name": {
+   "meaning": "Pick list (activestocks, allstocks).",
+   "unit": "text",
+   "terminology": "list",
+   "reference": null,
+   "caveat": null
+  },
+  "added_date_label": {
+   "meaning": "Date added as Mojo prints it.",
+   "unit": "text",
+   "terminology": "added date",
+   "reference": null,
+   "caveat": null
+  },
+  "exit_date_label": {
+   "meaning": "Exit date or 'Currently Live'.",
+   "unit": "text",
+   "terminology": "exit date",
+   "reference": null,
+   "caveat": null
+  },
+  "is_open": {
+   "meaning": "1 if still open.",
+   "unit": "flag",
+   "terminology": "open",
+   "reference": null,
+   "caveat": null
+  },
+  "entry_price": {
+   "meaning": "Entry price.",
+   "unit": "INR",
+   "terminology": "entry",
+   "reference": null,
+   "caveat": null
+  },
+  "exit_price": {
+   "meaning": "Exit price.",
+   "unit": "INR",
+   "terminology": "exit",
+   "reference": null,
+   "caveat": null
+  },
+  "change_pct": {
+   "meaning": "Return since entry.",
+   "unit": "percent",
+   "terminology": "return",
+   "reference": null,
+   "caveat": null
+  },
+  "current_price": {
+   "meaning": "Current price.",
+   "unit": "INR",
+   "terminology": "price",
+   "reference": null,
+   "caveat": null
+  },
+  "bse500_return_pct": {
+   "meaning": "BSE 500 return over the same period.",
+   "unit": "percent",
+   "terminology": "benchmark return",
+   "reference": null,
+   "caveat": null
+  },
+  "source": {
+   "meaning": "Which provider or code path wrote the row.",
+   "unit": "text",
+   "terminology": "provenance",
+   "reference": null,
+   "caveat": null
+  },
+  "fetched_at": {
+   "meaning": "Fetch time (text).",
+   "unit": "timestamp text",
+   "terminology": "fetch time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

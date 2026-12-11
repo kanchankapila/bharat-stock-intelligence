@@ -1,0 +1,115 @@
+{
+ "table": "factor_edge_history",
+ "purpose": "Every persisted grading of a score column against forward returns by factor_edge.py (rank IC, hit AUC, calibrated IC p, effective dates, verdict) per table, regime and horizon; the evidence the promotion gate and measurement.md read.",
+ "grain": "(run_at, table_name, score_col, regime, horizon_days): one row per graded reading",
+ "category": "signal_grading",
+ "status": "live",
+ "producers": [
+  "src/server/assembly_ablation.py",
+  "src/server/factor_edge.py"
+ ],
+ "source": "factor_edge.py --persist (daily sweep and ad hoc), assembly_ablation.py.",
+ "training_use": "forbidden",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "It IS the measurement of other columns."
+ },
+ "caveats": [
+  "table_name '<t>__open_entry' rows are next-open entry; bare names are close entry (an upper bound). Never mix.",
+  "eff_dates/symbols are NULL before 2026-09-12 and ic_p before 2026-12-11; verdicts written before each change used an older rule and are not comparable.",
+  "Since 2026-12-11 USABLE = |IC| >= 0.03 and ic_p < 0.05; before that it needed hit_AUC >= 0.55 (AF-20261210-15)."
+ ],
+ "columns": {
+  "run_at": {
+   "meaning": "Run timestamp (text ISO); rows of one run share it.",
+   "unit": "timestamp text",
+   "terminology": "run id time",
+   "reference": null,
+   "caveat": null
+  },
+  "table_name": {
+   "meaning": "Graded table, suffixed __open_entry for next-open-entry gradings.",
+   "unit": "text",
+   "terminology": "graded table",
+   "reference": null,
+   "caveat": null
+  },
+  "score_col": {
+   "meaning": "Graded score column.",
+   "unit": "text",
+   "terminology": "score column",
+   "reference": null,
+   "caveat": null
+  },
+  "regime": {
+   "meaning": "ALL or the market regime the reading is restricted to.",
+   "unit": "text",
+   "terminology": "market regime",
+   "reference": null,
+   "caveat": null
+  },
+  "horizon_days": {
+   "meaning": "Forward-return horizon.",
+   "unit": "sessions",
+   "terminology": "horizon",
+   "reference": null,
+   "caveat": null
+  },
+  "rank_ic": {
+   "meaning": "Mean per-date Spearman correlation of score with forward return.",
+   "unit": "correlation",
+   "terminology": "rank IC",
+   "reference": null,
+   "caveat": null
+  },
+  "hit_auc": {
+   "meaning": "AUC of score for an above-median forward return, pooled across dates.",
+   "unit": "AUC",
+   "terminology": "hit AUC",
+   "reference": null,
+   "caveat": "pooled, not per date; no longer gates the verdict"
+  },
+  "n": {
+   "meaning": "Rows graded.",
+   "unit": "count",
+   "terminology": "sample size",
+   "reference": null,
+   "caveat": null
+  },
+  "dates": {
+   "meaning": "Distinct dates graded (overlapping windows).",
+   "unit": "count",
+   "terminology": "dates",
+   "reference": null,
+   "caveat": null
+  },
+  "verdict": {
+   "meaning": "USABLE / no edge / LOW-DATA / DEGENERATE-XS / n/a under the rule in force at run_at.",
+   "unit": "text",
+   "terminology": "verdict",
+   "reference": null,
+   "caveat": null
+  },
+  "eff_dates": {
+   "meaning": "dates / horizon: approximate independent periods.",
+   "unit": "count",
+   "terminology": "effective dates",
+   "reference": null,
+   "caveat": "NULL before 2026-09-12"
+  },
+  "symbols": {
+   "meaning": "Distinct symbols in the panel.",
+   "unit": "count",
+   "terminology": "cross-section width",
+   "reference": null,
+   "caveat": "NULL before 2026-09-12"
+  },
+  "ic_p": {
+   "meaning": "Two-sided calibrated Newey-West p-value of the daily IC series (signal_eval.calibrated_nw).",
+   "unit": "p-value",
+   "terminology": "calibrated IC p",
+   "reference": null,
+   "caveat": "NULL before 2026-12-11"
+  }
+ }
+}

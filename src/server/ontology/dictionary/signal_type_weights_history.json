@@ -1,0 +1,61 @@
+{
+ "table": "signal_type_weights_history",
+ "purpose": "Daily snapshots of signal_type_weights.",
+ "grain": "(snapshot_date, signal_type, regime, sector)",
+ "category": "model_output",
+ "status": "live",
+ "producers": [
+  "src/server/reward_engine.py"
+ ],
+ "source": "reward_engine.py.",
+ "training_use": "forbidden",
+ "scoring": {
+  "verdict": "context_only",
+  "reason": "History."
+ },
+ "caveats": [],
+ "columns": {
+  "snapshot_date": {
+   "meaning": "Snapshot day.",
+   "unit": "date",
+   "terminology": "snapshot date",
+   "reference": null,
+   "caveat": null
+  },
+  "signal_type": {
+   "meaning": "Signal type.",
+   "unit": "text",
+   "terminology": "signal type",
+   "reference": null,
+   "caveat": null
+  },
+  "regime": {
+   "meaning": "Regime.",
+   "unit": "text",
+   "terminology": "regime",
+   "reference": null,
+   "caveat": null
+  },
+  "sector": {
+   "meaning": "Sector label from the source's own taxonomy (not harmonised across vendors).",
+   "unit": "text",
+   "terminology": "sector",
+   "reference": null,
+   "caveat": null
+  },
+  "weight": {
+   "meaning": "Weight.",
+   "unit": "ratio",
+   "terminology": "weight",
+   "reference": null,
+   "caveat": null
+  },
+  "sample_count": {
+   "meaning": "Graded signals.",
+   "unit": "count",
+   "terminology": "sample size",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

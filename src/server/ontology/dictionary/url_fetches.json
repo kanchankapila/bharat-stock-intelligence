@@ -1,0 +1,96 @@
+{
+ "table": "url_fetches",
+ "purpose": "Log of catalog probe fetches (concrete URL, status, latency, body).",
+ "grain": "(id)",
+ "category": "operations",
+ "status": "dormant",
+ "producers": [
+  "src/server/url_explorer/store.py"
+ ],
+ "source": "url catalog store (store.py).",
+ "training_use": "forbidden",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "Probe log."
+ },
+ "caveats": [],
+ "columns": {
+  "id": {
+   "meaning": "Surrogate row id assigned by the database.",
+   "unit": "integer",
+   "terminology": "surrogate key",
+   "reference": null,
+   "caveat": null
+  },
+  "endpoint_id": {
+   "meaning": "url_endpoints.id.",
+   "unit": "id",
+   "terminology": "endpoint id",
+   "reference": null,
+   "caveat": null
+  },
+  "concrete_url": {
+   "meaning": "URL fetched.",
+   "unit": "text",
+   "terminology": "URL",
+   "reference": null,
+   "caveat": null
+  },
+  "params_json": {
+   "meaning": "Params (JSON).",
+   "unit": "json text",
+   "terminology": "params",
+   "reference": null,
+   "caveat": null
+  },
+  "fetched_at": {
+   "meaning": "Fetch time (text).",
+   "unit": "timestamp text",
+   "terminology": "fetch time",
+   "reference": null,
+   "caveat": null
+  },
+  "http_status": {
+   "meaning": "HTTP status.",
+   "unit": "code",
+   "terminology": "HTTP status",
+   "reference": null,
+   "caveat": null
+  },
+  "latency_ms": {
+   "meaning": "Latency.",
+   "unit": "ms",
+   "terminology": "latency",
+   "reference": null,
+   "caveat": null
+  },
+  "ok": {
+   "meaning": "1 if OK.",
+   "unit": "flag",
+   "terminology": "ok",
+   "reference": null,
+   "caveat": null
+  },
+  "response_bytes": {
+   "meaning": "Size.",
+   "unit": "bytes",
+   "terminology": "size",
+   "reference": null,
+   "caveat": null
+  },
+  "raw_json": {
+   "meaning": "Raw source payload kept for audit/reparse.",
+   "unit": "json",
+   "terminology": "raw payload",
+   "reference": null,
+   "caveat": null
+  },
+  "error": {
+   "meaning": "Error.",
+   "unit": "text",
+   "terminology": "error",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

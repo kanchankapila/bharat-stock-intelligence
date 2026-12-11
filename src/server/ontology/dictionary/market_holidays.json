@@ -1,0 +1,42 @@
+{
+ "table": "market_holidays",
+ "purpose": "NSE trading holidays, derived from sessions with no trading in stock_ohlcv plus the published calendar; used by as_of trading-day arithmetic.",
+ "grain": "(date, exchange): one row per holiday",
+ "category": "reference_master",
+ "status": "live",
+ "producers": [
+  "src/server/data_integrity_repair.py"
+ ],
+ "source": "data_integrity_repair.py (derived) and the NSE holiday list.",
+ "training_use": "context",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "Calendar."
+ },
+ "caveats": [
+  "Rows marked 'derived' were inferred from missing bars; a data outage can masquerade as a holiday."
+ ],
+ "columns": {
+  "date": {
+   "meaning": "Trading session the row describes (IST calendar date).",
+   "unit": "date",
+   "terminology": "session date",
+   "reference": null,
+   "caveat": null
+  },
+  "exchange": {
+   "meaning": "Exchange code (NSE/BSE).",
+   "unit": "text",
+   "terminology": "exchange",
+   "reference": null,
+   "caveat": null
+  },
+  "description": {
+   "meaning": "Holiday name or how it was derived.",
+   "unit": "text",
+   "terminology": "description",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

@@ -1,0 +1,84 @@
+{
+ "table": "credit_rating_events",
+ "purpose": "Credit-rating announcements (upgrade, downgrade, reaffirm) filed on BSE, resolved to an NSE symbol where the issuer is listed; feeds the ml_ensemble credit_* features.",
+ "grain": "(bse_code, announcement_date, rating_agency, headline): one row per announcement",
+ "category": "news_events",
+ "status": "live",
+ "producers": [
+  "src/server/credit_rating_fetcher.py"
+ ],
+ "source": "BSE corporate announcements (rating category), parsed by credit_rating_fetcher.py.",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "already_used",
+  "reason": "Upgrade/downgrade counts are ml_ensemble features (credit_trend, credit_upgraded, credit_x_score); thin, since most ratings are on unlisted debt."
+ },
+ "caveats": [
+  "symbol is blank on roughly half the rows: unlisted issuers, trusts and InvITs, plus sentinel ISINs (XXX000X00000) and ambiguous issuer prefixes deliberately left unmapped."
+ ],
+ "columns": {
+  "bse_code": {
+   "meaning": "BSE scrip code of the filer.",
+   "unit": "text",
+   "terminology": "BSE scrip code",
+   "reference": null,
+   "caveat": null
+  },
+  "symbol": {
+   "meaning": "NSE symbol resolved from the ISIN issuer prefix; blank when unlisted or ambiguous.",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": "blank is common and correct"
+  },
+  "isin": {
+   "meaning": "ISIN of the rated instrument (often a debenture, not the equity); sentinel values mean none was filed.",
+   "unit": "text",
+   "terminology": "ISIN",
+   "reference": null,
+   "caveat": null
+  },
+  "announcement_date": {
+   "meaning": "Date the rating action was announced on BSE.",
+   "unit": "date",
+   "terminology": "announcement date",
+   "reference": null,
+   "caveat": null
+  },
+  "rating_agency": {
+   "meaning": "Agency that issued the rating (CRISIL, CARE, ICRA, India Ratings...).",
+   "unit": "text",
+   "terminology": "credit rating agency",
+   "reference": null,
+   "caveat": null
+  },
+  "action": {
+   "meaning": "Parsed action: UPGRADE, DOWNGRADE, REAFFIRM or UNKNOWN.",
+   "unit": "text",
+   "terminology": "rating action",
+   "reference": null,
+   "caveat": null
+  },
+  "instrument_type": {
+   "meaning": "Instrument the rating covers, when parsed (mostly empty).",
+   "unit": "text",
+   "terminology": "rated instrument",
+   "reference": null,
+   "caveat": null
+  },
+  "headline": {
+   "meaning": "Announcement headline as filed.",
+   "unit": "text",
+   "terminology": "headline",
+   "reference": null,
+   "caveat": null
+  },
+  "fetched_at": {
+   "meaning": "When the announcement was fetched (text timestamp, UTC).",
+   "unit": "timestamp text",
+   "terminology": "fetch time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

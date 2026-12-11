@@ -1,0 +1,112 @@
+{
+ "table": "high_flyer_retrospective",
+ "purpose": "Every big mover of a session (up flyer or down diver) with its return, volume, which of the platform's predictors had called it beforehand, its prior classification and whether that call was wrong.",
+ "grain": "(symbol, date): one row per big mover per session",
+ "category": "signal_grading",
+ "status": "live",
+ "producers": [
+  "src/server/high_flyer_retrospective.py"
+ ],
+ "source": "high_flyer_retrospective.py (reverse-engineering of top gainers/losers).",
+ "training_use": "labels",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "It is an outcome table (who moved); a label, not an input."
+ },
+ "caveats": [
+  "The 4%+ mover bar is not market-adjusted."
+ ],
+ "columns": {
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "date": {
+   "meaning": "Trading session the row describes (IST calendar date).",
+   "unit": "date",
+   "terminology": "session date",
+   "reference": null,
+   "caveat": null
+  },
+  "return_pct": {
+   "meaning": "Session close-to-close return.",
+   "unit": "percent",
+   "terminology": "daily return",
+   "reference": null,
+   "caveat": null
+  },
+  "volume_ratio": {
+   "meaning": "Volume / recent average.",
+   "unit": "ratio",
+   "terminology": "relative volume",
+   "reference": null,
+   "caveat": null
+  },
+  "new_52w_high": {
+   "meaning": "1 if the session set a new 52-week high.",
+   "unit": "flag",
+   "terminology": "52-week high",
+   "reference": null,
+   "caveat": null
+  },
+  "predicted_by": {
+   "meaning": "Platform predictors that flagged it beforehand (comma list).",
+   "unit": "text",
+   "terminology": "predicted by",
+   "reference": null,
+   "caveat": null
+  },
+  "precursors": {
+   "meaning": "Precursor flags present before the move.",
+   "unit": "text",
+   "terminology": "precursors",
+   "reference": null,
+   "caveat": null
+  },
+  "computed_at": {
+   "meaning": "When computed (text).",
+   "unit": "timestamp text",
+   "terminology": "compute time",
+   "reference": null,
+   "caveat": null
+  },
+  "direction": {
+   "meaning": "up (flyer) or down (diver).",
+   "unit": "text",
+   "terminology": "direction",
+   "reference": null,
+   "caveat": null
+  },
+  "wrong_call": {
+   "meaning": "1 if the prior classification pointed the other way.",
+   "unit": "flag",
+   "terminology": "wrong call",
+   "reference": null,
+   "caveat": null
+  },
+  "prior_classification": {
+   "meaning": "The stock's unified classification before the move.",
+   "unit": "text",
+   "terminology": "classification",
+   "reference": null,
+   "caveat": null
+  },
+  "open_to_close_pct": {
+   "meaning": "Session open-to-close return.",
+   "unit": "percent",
+   "terminology": "intraday return",
+   "reference": null,
+   "caveat": null
+  },
+  "adt_20d": {
+   "meaning": "20-session average daily traded value.",
+   "unit": "INR",
+   "terminology": "ADT",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

@@ -1,0 +1,33 @@
+{
+ "table": "marketsmojo_financials_checked",
+ "purpose": "Bookkeeping of when each symbol's MarketsMojo financials were last checked.",
+ "grain": "(symbol): latest check",
+ "category": "operations",
+ "status": "live",
+ "producers": [
+  "src/server/marketsmojo_financials_fetcher.py"
+ ],
+ "source": "marketsmojo_financials_fetcher.py.",
+ "training_use": "forbidden",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "Crawl bookkeeping."
+ },
+ "caveats": [],
+ "columns": {
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "checked_at": {
+   "meaning": "Last check.",
+   "unit": "timestamp",
+   "terminology": "check time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

@@ -1,0 +1,69 @@
+{
+ "table": "stock_delivery_data",
+ "purpose": "Daily delivery quantity and percentage per stock (NSE security-wise delivery).",
+ "grain": "(symbol, date)",
+ "category": "price",
+ "status": "live",
+ "producers": [
+  "src/server/data_integrity_repair.py",
+  "src/server/deliveryFetcher.ts"
+ ],
+ "source": "deliveryFetcher.ts; repairs by data_integrity_repair.py.",
+ "training_use": "allowed",
+ "scoring": {
+  "verdict": "already_used",
+  "reason": "Delivery % features; delivery-in-ranker was rejected (working-tree triage 2026-08-12)."
+ },
+ "caveats": [],
+ "columns": {
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "date": {
+   "meaning": "Trading session the row describes (IST calendar date).",
+   "unit": "date",
+   "terminology": "session date",
+   "reference": null,
+   "caveat": null
+  },
+  "delivery_pct": {
+   "meaning": "Delivered share of traded quantity.",
+   "unit": "percent",
+   "terminology": "delivery percent",
+   "reference": null,
+   "caveat": null
+  },
+  "delivery_qty": {
+   "meaning": "Delivered quantity.",
+   "unit": "shares",
+   "terminology": "delivery quantity",
+   "reference": null,
+   "caveat": null
+  },
+  "traded_qty": {
+   "meaning": "Traded quantity.",
+   "unit": "shares",
+   "terminology": "volume",
+   "reference": null,
+   "caveat": null
+  },
+  "trades": {
+   "meaning": "Number of trades.",
+   "unit": "count",
+   "terminology": "trades",
+   "reference": null,
+   "caveat": null
+  },
+  "updated_at": {
+   "meaning": "When the row was last modified.",
+   "unit": "timestamp",
+   "terminology": "row update time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

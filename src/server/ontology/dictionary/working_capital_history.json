@@ -1,0 +1,85 @@
+{
+ "table": "working_capital_history",
+ "purpose": "Annual working-capital cycle per stock (receivable, inventory, payable days, cash conversion cycle, revenue, COGS proxy).",
+ "grain": "(symbol, fiscal_year)",
+ "category": "fundamentals",
+ "status": "stale",
+ "producers": [
+  "src/server/working_capital_fetcher.py"
+ ],
+ "source": "working_capital_fetcher.py.",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "already_used",
+  "reason": "Feeds ccc_* / wc_* features; annual and fetched once (2026-08)."
+ },
+ "caveats": [
+  "fiscal_year is text; availability is months after the year end.",
+  "receivables_days near 0 for many rows suggests unit mismatch; verify before use."
+ ],
+ "columns": {
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "fiscal_year": {
+   "meaning": "Fiscal year end (text).",
+   "unit": "date text",
+   "terminology": "fiscal year",
+   "reference": null,
+   "caveat": null
+  },
+  "receivables_days": {
+   "meaning": "Receivable days.",
+   "unit": "days",
+   "terminology": "DSO",
+   "reference": null,
+   "caveat": null
+  },
+  "inventory_days": {
+   "meaning": "Inventory days.",
+   "unit": "days",
+   "terminology": "DIO",
+   "reference": null,
+   "caveat": null
+  },
+  "payables_days": {
+   "meaning": "Payable days.",
+   "unit": "days",
+   "terminology": "DPO",
+   "reference": null,
+   "caveat": null
+  },
+  "ccc": {
+   "meaning": "Cash conversion cycle.",
+   "unit": "days",
+   "terminology": "CCC",
+   "reference": null,
+   "caveat": null
+  },
+  "revenue_fy": {
+   "meaning": "Revenue.",
+   "unit": "INR crore",
+   "terminology": "revenue",
+   "reference": null,
+   "caveat": null
+  },
+  "cogs_proxy_fy": {
+   "meaning": "COGS proxy.",
+   "unit": "INR crore",
+   "terminology": "COGS",
+   "reference": null,
+   "caveat": null
+  },
+  "fetched_at": {
+   "meaning": "Fetch time (text).",
+   "unit": "timestamp text",
+   "terminology": "fetch time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

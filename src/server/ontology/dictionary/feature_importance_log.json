@@ -1,0 +1,68 @@
+{
+ "table": "feature_importance_log",
+ "purpose": "Feature importances of each trained ml_ensemble model, ranked, for diagnostics and the ML page.",
+ "grain": "(model_id, feature_name): one row per feature per trained model",
+ "category": "model_output",
+ "status": "live",
+ "producers": [
+  "src/server/ml_ensemble.py"
+ ],
+ "source": "ml_ensemble.py after training.",
+ "training_use": "forbidden",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "Model diagnostics."
+ },
+ "caveats": [],
+ "columns": {
+  "id": {
+   "meaning": "Surrogate row id assigned by the database.",
+   "unit": "integer",
+   "terminology": "surrogate key",
+   "reference": null,
+   "caveat": null
+  },
+  "model_id": {
+   "meaning": "model_registry id of the trained model.",
+   "unit": "integer",
+   "terminology": "model id",
+   "reference": null,
+   "caveat": null
+  },
+  "model_name": {
+   "meaning": "Model family (ensemble).",
+   "unit": "text",
+   "terminology": "model name",
+   "reference": null,
+   "caveat": null
+  },
+  "computed_at": {
+   "meaning": "When the importances were computed (training time).",
+   "unit": "timestamp",
+   "terminology": "compute time",
+   "reference": null,
+   "caveat": null
+  },
+  "feature_name": {
+   "meaning": "Feature name.",
+   "unit": "text",
+   "terminology": "feature",
+   "reference": null,
+   "caveat": null
+  },
+  "importance": {
+   "meaning": "Split-count/gain importance from the tree model (not comparable across models).",
+   "unit": "score",
+   "terminology": "feature importance",
+   "reference": null,
+   "caveat": null
+  },
+  "rank_position": {
+   "meaning": "1 = most important.",
+   "unit": "rank",
+   "terminology": "rank",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

@@ -1,0 +1,224 @@
+{
+ "table": "nse_orderbook_depth",
+ "purpose": "Snapshots of the NSE five-level order book per stock (bids, asks, total buy/sell quantity, impact cost), captured a few times a day since 2026-12-03.",
+ "grain": "(symbol, observed_at): one row per stock per snapshot",
+ "category": "intraday",
+ "status": "live",
+ "producers": [
+  "src/server/nse_orderbook_depth_fetcher.py"
+ ],
+ "source": "NSE quote-equity API via nse_orderbook_depth_fetcher.py.",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "context_only",
+  "reason": "Measures real spreads and impact cost for the cost model (cost-review 2026-12-03); too short a history to test as a signal."
+ },
+ "caveats": [
+  "Started 2026-12-03; a few snapshots a day, not a time series."
+ ],
+ "columns": {
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "observed_at": {
+   "meaning": "When we captured the snapshot.",
+   "unit": "timestamp",
+   "terminology": "capture time",
+   "reference": null,
+   "caveat": null
+  },
+  "nse_time": {
+   "meaning": "NSE's timestamp on the quote.",
+   "unit": "timestamp",
+   "terminology": "exchange time",
+   "reference": null,
+   "caveat": null
+  },
+  "last_price": {
+   "meaning": "Last traded price.",
+   "unit": "INR",
+   "terminology": "LTP",
+   "reference": null,
+   "caveat": null
+  },
+  "bid_price_1": {
+   "meaning": "Bid price at depth level 1.",
+   "unit": "INR",
+   "terminology": "bid price L1",
+   "reference": null,
+   "caveat": null
+  },
+  "bid_qty_1": {
+   "meaning": "Bid quantity at depth level 1.",
+   "unit": "shares",
+   "terminology": "bid quantity L1",
+   "reference": null,
+   "caveat": null
+  },
+  "bid_price_2": {
+   "meaning": "Bid price at depth level 2.",
+   "unit": "INR",
+   "terminology": "bid price L2",
+   "reference": null,
+   "caveat": null
+  },
+  "bid_qty_2": {
+   "meaning": "Bid quantity at depth level 2.",
+   "unit": "shares",
+   "terminology": "bid quantity L2",
+   "reference": null,
+   "caveat": null
+  },
+  "bid_price_3": {
+   "meaning": "Bid price at depth level 3.",
+   "unit": "INR",
+   "terminology": "bid price L3",
+   "reference": null,
+   "caveat": null
+  },
+  "bid_qty_3": {
+   "meaning": "Bid quantity at depth level 3.",
+   "unit": "shares",
+   "terminology": "bid quantity L3",
+   "reference": null,
+   "caveat": null
+  },
+  "bid_price_4": {
+   "meaning": "Bid price at depth level 4.",
+   "unit": "INR",
+   "terminology": "bid price L4",
+   "reference": null,
+   "caveat": null
+  },
+  "bid_qty_4": {
+   "meaning": "Bid quantity at depth level 4.",
+   "unit": "shares",
+   "terminology": "bid quantity L4",
+   "reference": null,
+   "caveat": null
+  },
+  "bid_price_5": {
+   "meaning": "Bid price at depth level 5.",
+   "unit": "INR",
+   "terminology": "bid price L5",
+   "reference": null,
+   "caveat": null
+  },
+  "bid_qty_5": {
+   "meaning": "Bid quantity at depth level 5.",
+   "unit": "shares",
+   "terminology": "bid quantity L5",
+   "reference": null,
+   "caveat": null
+  },
+  "ask_price_1": {
+   "meaning": "Ask price at depth level 1.",
+   "unit": "INR",
+   "terminology": "ask price L1",
+   "reference": null,
+   "caveat": null
+  },
+  "ask_qty_1": {
+   "meaning": "Ask quantity at depth level 1.",
+   "unit": "shares",
+   "terminology": "ask quantity L1",
+   "reference": null,
+   "caveat": null
+  },
+  "ask_price_2": {
+   "meaning": "Ask price at depth level 2.",
+   "unit": "INR",
+   "terminology": "ask price L2",
+   "reference": null,
+   "caveat": null
+  },
+  "ask_qty_2": {
+   "meaning": "Ask quantity at depth level 2.",
+   "unit": "shares",
+   "terminology": "ask quantity L2",
+   "reference": null,
+   "caveat": null
+  },
+  "ask_price_3": {
+   "meaning": "Ask price at depth level 3.",
+   "unit": "INR",
+   "terminology": "ask price L3",
+   "reference": null,
+   "caveat": null
+  },
+  "ask_qty_3": {
+   "meaning": "Ask quantity at depth level 3.",
+   "unit": "shares",
+   "terminology": "ask quantity L3",
+   "reference": null,
+   "caveat": null
+  },
+  "ask_price_4": {
+   "meaning": "Ask price at depth level 4.",
+   "unit": "INR",
+   "terminology": "ask price L4",
+   "reference": null,
+   "caveat": null
+  },
+  "ask_qty_4": {
+   "meaning": "Ask quantity at depth level 4.",
+   "unit": "shares",
+   "terminology": "ask quantity L4",
+   "reference": null,
+   "caveat": null
+  },
+  "ask_price_5": {
+   "meaning": "Ask price at depth level 5.",
+   "unit": "INR",
+   "terminology": "ask price L5",
+   "reference": null,
+   "caveat": null
+  },
+  "ask_qty_5": {
+   "meaning": "Ask quantity at depth level 5.",
+   "unit": "shares",
+   "terminology": "ask quantity L5",
+   "reference": null,
+   "caveat": null
+  },
+  "total_buy_qty": {
+   "meaning": "Total pending buy quantity.",
+   "unit": "shares",
+   "terminology": "total bid quantity",
+   "reference": null,
+   "caveat": null
+  },
+  "total_sell_qty": {
+   "meaning": "Total pending sell quantity.",
+   "unit": "shares",
+   "terminology": "total ask quantity",
+   "reference": null,
+   "caveat": null
+  },
+  "traded_volume": {
+   "meaning": "Volume traded so far today.",
+   "unit": "shares",
+   "terminology": "volume",
+   "reference": null,
+   "caveat": null
+  },
+  "impact_cost": {
+   "meaning": "NSE impact cost for a standard order.",
+   "unit": "percent",
+   "terminology": "impact cost",
+   "reference": null,
+   "caveat": null
+  },
+  "cas_status": {
+   "meaning": "true during a call-auction session.",
+   "unit": "boolean",
+   "terminology": "call auction flag",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

@@ -1,0 +1,322 @@
+{
+ "table": "trendlyne_adv_tech_daily",
+ "purpose": "Trendlyne advanced technicals per stock per session: MA/oscillator bull-bear counts, RSI, MACD, ADX, ATR, MFI, CCI, ROC, pivots, returns 1d-5y, delivery averages, volume averages, betas.",
+ "grain": "(symbol, date)",
+ "category": "price",
+ "status": "live",
+ "producers": [
+  "src/server/trendlyne_adv_tech_fetcher.py"
+ ],
+ "source": "trendlyne_adv_tech_fetcher.py.",
+ "training_use": "allowed",
+ "scoring": {
+  "verdict": "already_used",
+  "reason": "Source of *_tl columns in technical_signals; vendor technicals duplicate what we compute."
+ },
+ "caveats": [
+  "Trendlyne account deactivated 2026-11-18: check freshness before use."
+ ],
+ "columns": {
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "date": {
+   "meaning": "Trading session the row describes (IST calendar date).",
+   "unit": "date",
+   "terminology": "session date",
+   "reference": null,
+   "caveat": null
+  },
+  "ma_bull": {
+   "meaning": "Bullish moving averages.",
+   "unit": "count",
+   "terminology": "MA bullish",
+   "reference": null,
+   "caveat": null
+  },
+  "ma_bear": {
+   "meaning": "Bearish moving averages.",
+   "unit": "count",
+   "terminology": "MA bearish",
+   "reference": null,
+   "caveat": null
+  },
+  "osc_bull": {
+   "meaning": "Bullish oscillators.",
+   "unit": "count",
+   "terminology": "oscillator bullish",
+   "reference": null,
+   "caveat": null
+  },
+  "osc_bear": {
+   "meaning": "Bearish oscillators.",
+   "unit": "count",
+   "terminology": "oscillator bearish",
+   "reference": null,
+   "caveat": null
+  },
+  "rsi": {
+   "meaning": "RSI.",
+   "unit": "0-100",
+   "terminology": "RSI",
+   "reference": null,
+   "caveat": null
+  },
+  "macd": {
+   "meaning": "MACD.",
+   "unit": "INR",
+   "terminology": "MACD",
+   "reference": null,
+   "caveat": null
+  },
+  "macd_hist": {
+   "meaning": "MACD histogram.",
+   "unit": "INR",
+   "terminology": "MACD histogram",
+   "reference": null,
+   "caveat": null
+  },
+  "adx": {
+   "meaning": "ADX.",
+   "unit": "0-100",
+   "terminology": "ADX",
+   "reference": null,
+   "caveat": null
+  },
+  "atr": {
+   "meaning": "Average true range.",
+   "unit": "INR",
+   "terminology": "ATR",
+   "reference": null,
+   "caveat": null
+  },
+  "mfi": {
+   "meaning": "Money Flow Index.",
+   "unit": "0-100",
+   "terminology": "MFI",
+   "reference": null,
+   "caveat": null
+  },
+  "cci": {
+   "meaning": "Commodity Channel Index.",
+   "unit": "index",
+   "terminology": "CCI",
+   "reference": null,
+   "caveat": null
+  },
+  "roc_21": {
+   "meaning": "21-day rate of change.",
+   "unit": "percent",
+   "terminology": "ROC",
+   "reference": null,
+   "caveat": null
+  },
+  "roc_125": {
+   "meaning": "125-day rate of change.",
+   "unit": "percent",
+   "terminology": "ROC",
+   "reference": null,
+   "caveat": null
+  },
+  "william": {
+   "meaning": "Williams %R.",
+   "unit": "-100..0",
+   "terminology": "Williams %R",
+   "reference": null,
+   "caveat": null
+  },
+  "uo": {
+   "meaning": "Ultimate Oscillator.",
+   "unit": "0-100",
+   "terminology": "UO",
+   "reference": null,
+   "caveat": null
+  },
+  "momentum_score": {
+   "meaning": "Trendlyne momentum score.",
+   "unit": "0-100",
+   "terminology": "momentum score",
+   "reference": null,
+   "caveat": null
+  },
+  "current_price": {
+   "meaning": "Price.",
+   "unit": "INR",
+   "terminology": "price",
+   "reference": null,
+   "caveat": null
+  },
+  "pivot": {
+   "meaning": "Pivot point.",
+   "unit": "INR",
+   "terminology": "pivot",
+   "reference": null,
+   "caveat": null
+  },
+  "r1": {
+   "meaning": "First resistance.",
+   "unit": "INR",
+   "terminology": "R1",
+   "reference": null,
+   "caveat": null
+  },
+  "s1": {
+   "meaning": "First support.",
+   "unit": "INR",
+   "terminology": "S1",
+   "reference": null,
+   "caveat": null
+  },
+  "pivot_dist_pct": {
+   "meaning": "Price vs pivot.",
+   "unit": "percent",
+   "terminology": "pivot distance",
+   "reference": null,
+   "caveat": null
+  },
+  "ret_1d": {
+   "meaning": "1-day return.",
+   "unit": "percent",
+   "terminology": "return",
+   "reference": null,
+   "caveat": null
+  },
+  "ret_1w": {
+   "meaning": "1-week return.",
+   "unit": "percent",
+   "terminology": "return",
+   "reference": null,
+   "caveat": null
+  },
+  "ret_1m": {
+   "meaning": "1-month return.",
+   "unit": "percent",
+   "terminology": "return",
+   "reference": null,
+   "caveat": null
+  },
+  "ret_3m": {
+   "meaning": "3-month return.",
+   "unit": "percent",
+   "terminology": "return",
+   "reference": null,
+   "caveat": null
+  },
+  "ret_6m": {
+   "meaning": "6-month return.",
+   "unit": "percent",
+   "terminology": "return",
+   "reference": null,
+   "caveat": null
+  },
+  "ret_1y": {
+   "meaning": "1-year return.",
+   "unit": "percent",
+   "terminology": "return",
+   "reference": null,
+   "caveat": null
+  },
+  "ret_3y": {
+   "meaning": "3-year return.",
+   "unit": "percent",
+   "terminology": "return",
+   "reference": null,
+   "caveat": null
+  },
+  "ret_5y": {
+   "meaning": "5-year return.",
+   "unit": "percent",
+   "terminology": "return",
+   "reference": null,
+   "caveat": null
+  },
+  "delivery_pct_day": {
+   "meaning": "Delivery today.",
+   "unit": "percent",
+   "terminology": "delivery",
+   "reference": null,
+   "caveat": null
+  },
+  "delivery_pct_week": {
+   "meaning": "Delivery this week.",
+   "unit": "percent",
+   "terminology": "delivery",
+   "reference": null,
+   "caveat": null
+  },
+  "delivery_pct_1m": {
+   "meaning": "Delivery 1 month.",
+   "unit": "percent",
+   "terminology": "delivery",
+   "reference": null,
+   "caveat": null
+  },
+  "delivery_pct_6m": {
+   "meaning": "Delivery 6 months.",
+   "unit": "percent",
+   "terminology": "delivery",
+   "reference": null,
+   "caveat": null
+  },
+  "vol_avg_day": {
+   "meaning": "Volume today.",
+   "unit": "shares",
+   "terminology": "volume",
+   "reference": null,
+   "caveat": null
+  },
+  "vol_avg_week": {
+   "meaning": "Weekly average volume.",
+   "unit": "shares",
+   "terminology": "average volume",
+   "reference": null,
+   "caveat": null
+  },
+  "vol_avg_1m": {
+   "meaning": "Monthly average volume.",
+   "unit": "shares",
+   "terminology": "average volume",
+   "reference": null,
+   "caveat": null
+  },
+  "beta_1m": {
+   "meaning": "1-month beta.",
+   "unit": "ratio",
+   "terminology": "beta",
+   "reference": null,
+   "caveat": null
+  },
+  "beta_3m": {
+   "meaning": "3-month beta.",
+   "unit": "ratio",
+   "terminology": "beta",
+   "reference": null,
+   "caveat": null
+  },
+  "beta_1y": {
+   "meaning": "1-year beta.",
+   "unit": "ratio",
+   "terminology": "beta",
+   "reference": null,
+   "caveat": null
+  },
+  "beta_3y": {
+   "meaning": "3-year beta.",
+   "unit": "ratio",
+   "terminology": "beta",
+   "reference": null,
+   "caveat": null
+  },
+  "fetched_at": {
+   "meaning": "Fetch time (text).",
+   "unit": "timestamp text",
+   "terminology": "fetch time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

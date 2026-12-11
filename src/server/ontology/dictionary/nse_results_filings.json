@@ -1,0 +1,169 @@
+{
+ "table": "nse_results_filings",
+ "purpose": "Index of NSE financial-results filings (period, audited, consolidated, Ind-AS flags, filing and broadcast times, XBRL URL): the results calendar as it actually happened.",
+ "grain": "(symbol, period_end, period, consolidated, relating_to...): one row per filing",
+ "category": "fundamentals",
+ "status": "live",
+ "producers": [
+  "src/server/nse_results_filings_fetcher.py"
+ ],
+ "source": "NSE corporate financial-results API via nse_results_filings_fetcher.py.",
+ "training_use": "allowed",
+ "scoring": {
+  "verdict": "context_only",
+  "reason": "Event dates (when results landed) for earnings_preview, post-results drift and staleness skips; the numbers are parsed into nse_filing_financials."
+ },
+ "caveats": [
+  "broadcast_ts is the availability time; filing_ts can precede it.",
+  "32% of rows (older API shape) lack isin/period_start/flags."
+ ],
+ "columns": {
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "nse_symbol_raw": {
+   "meaning": "Symbol as NSE printed it.",
+   "unit": "text",
+   "terminology": "raw symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "isin": {
+   "meaning": "ISIN of the security (12 characters; INE + 4-char issuer + 2-char instrument + check).",
+   "unit": "text",
+   "terminology": "ISIN",
+   "reference": null,
+   "caveat": null
+  },
+  "company_name": {
+   "meaning": "Company name as the source spells it.",
+   "unit": "text",
+   "terminology": "company name",
+   "reference": null,
+   "caveat": null
+  },
+  "period_start": {
+   "meaning": "Period start.",
+   "unit": "date",
+   "terminology": "period start",
+   "reference": null,
+   "caveat": null
+  },
+  "period_end": {
+   "meaning": "Period end.",
+   "unit": "date",
+   "terminology": "period end",
+   "reference": null,
+   "caveat": null
+  },
+  "period": {
+   "meaning": "Quarterly, Annual or Integrated.",
+   "unit": "text",
+   "terminology": "filing period",
+   "reference": null,
+   "caveat": null
+  },
+  "relating_to": {
+   "meaning": "Quarter label or Original.",
+   "unit": "text",
+   "terminology": "relating to",
+   "reference": null,
+   "caveat": null
+  },
+  "audited": {
+   "meaning": "Audited or Un-Audited.",
+   "unit": "text",
+   "terminology": "audit status",
+   "reference": null,
+   "caveat": null
+  },
+  "consolidated": {
+   "meaning": "Consolidated, Standalone or Non-Consolidated.",
+   "unit": "text",
+   "terminology": "consolidation",
+   "reference": null,
+   "caveat": null
+  },
+  "cumulative": {
+   "meaning": "Cumulative or Non-cumulative.",
+   "unit": "text",
+   "terminology": "cumulative",
+   "reference": null,
+   "caveat": null
+  },
+  "ind_as": {
+   "meaning": "Accounting standard (Ind-AS New, NBFC-IND, Non-Ind-AS).",
+   "unit": "text",
+   "terminology": "accounting standard",
+   "reference": null,
+   "caveat": null
+  },
+  "bank_flag": {
+   "meaning": "N, B (bank), F (financial).",
+   "unit": "text",
+   "terminology": "bank flag",
+   "reference": null,
+   "caveat": null
+  },
+  "re_ind": {
+   "meaning": "Restatement indicator.",
+   "unit": "text",
+   "terminology": "restatement flag",
+   "reference": null,
+   "caveat": null
+  },
+  "filing_ts": {
+   "meaning": "Company filing time.",
+   "unit": "timestamp",
+   "terminology": "filing time",
+   "reference": null,
+   "caveat": null
+  },
+  "broadcast_ts": {
+   "meaning": "NSE broadcast time.",
+   "unit": "timestamp",
+   "terminology": "broadcast time",
+   "reference": null,
+   "caveat": null
+  },
+  "exch_diss_ts": {
+   "meaning": "Exchange dissemination time.",
+   "unit": "timestamp",
+   "terminology": "dissemination time",
+   "reference": null,
+   "caveat": null
+  },
+  "seq_number": {
+   "meaning": "NSE sequence number.",
+   "unit": "text",
+   "terminology": "sequence id",
+   "reference": null,
+   "caveat": null
+  },
+  "xbrl_url": {
+   "meaning": "XBRL URL.",
+   "unit": "text",
+   "terminology": "URL",
+   "reference": null,
+   "caveat": null
+  },
+  "fetched_at": {
+   "meaning": "When the producer fetched this data from its source.",
+   "unit": "timestamp",
+   "terminology": "fetch time",
+   "reference": null,
+   "caveat": null
+  },
+  "first_observed_at": {
+   "meaning": "When we first saw the filing (only since late 2026).",
+   "unit": "timestamp",
+   "terminology": "first observed",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

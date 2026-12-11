@@ -1,0 +1,82 @@
+{
+ "table": "signal_type_stats",
+ "purpose": "Win rate and mean/median return per technical signal type per horizon per regime (current).",
+ "grain": "(signal_type, horizon_days, market_regime): one row per cell",
+ "category": "signal_grading",
+ "status": "live",
+ "producers": [
+  "src/server/technicalSignalsService.ts"
+ ],
+ "source": "technicalSignalsService.ts.",
+ "training_use": "forbidden",
+ "scoring": {
+  "verdict": "context_only",
+  "reason": "Track-record display."
+ },
+ "caveats": [],
+ "columns": {
+  "signal_type": {
+   "meaning": "Technical signal type.",
+   "unit": "text",
+   "terminology": "signal type",
+   "reference": null,
+   "caveat": null
+  },
+  "horizon_days": {
+   "meaning": "Horizon.",
+   "unit": "sessions",
+   "terminology": "horizon",
+   "reference": null,
+   "caveat": null
+  },
+  "market_regime": {
+   "meaning": "Regime or ALL.",
+   "unit": "text",
+   "terminology": "regime",
+   "reference": null,
+   "caveat": null
+  },
+  "total_occurrences": {
+   "meaning": "Graded signals.",
+   "unit": "count",
+   "terminology": "sample size",
+   "reference": null,
+   "caveat": null
+  },
+  "win_count": {
+   "meaning": "Wins.",
+   "unit": "count",
+   "terminology": "wins",
+   "reference": null,
+   "caveat": null
+  },
+  "avg_return_pct": {
+   "meaning": "Mean return.",
+   "unit": "percent",
+   "terminology": "average return",
+   "reference": null,
+   "caveat": null
+  },
+  "median_return_pct": {
+   "meaning": "Median return.",
+   "unit": "percent",
+   "terminology": "median return",
+   "reference": null,
+   "caveat": null
+  },
+  "win_rate": {
+   "meaning": "Win share.",
+   "unit": "0-1",
+   "terminology": "win rate",
+   "reference": null,
+   "caveat": null
+  },
+  "last_computed": {
+   "meaning": "Computation time.",
+   "unit": "timestamp",
+   "terminology": "computation time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

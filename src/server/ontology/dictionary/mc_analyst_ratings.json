@@ -1,0 +1,84 @@
+{
+ "table": "mc_analyst_ratings",
+ "purpose": "MoneyControl analyst consensus per stock: final rating and the share of analysts at each rating.",
+ "grain": "(symbol, fetched_at): one row per stock per fetch",
+ "category": "vendor_score",
+ "status": "stale",
+ "producers": [
+  "src/server/moneycontrol_fetcher.py"
+ ],
+ "source": "MoneyControl via moneycontrol_fetcher.py.",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "candidate",
+  "reason": "Analyst consensus as a level reads negative here (target upside IC -0.023, 2026-10-26)."
+ },
+ "caveats": [
+  "The *_count columns hold percentages of analysts, not counts."
+ ],
+ "columns": {
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "final_rating": {
+   "meaning": "Consensus rating.",
+   "unit": "text",
+   "terminology": "consensus rating",
+   "reference": null,
+   "caveat": null
+  },
+  "analyst_count": {
+   "meaning": "Number of analysts.",
+   "unit": "count",
+   "terminology": "analysts",
+   "reference": null,
+   "caveat": null
+  },
+  "buy_count": {
+   "meaning": "Share of analysts at Buy.",
+   "unit": "percent",
+   "terminology": "buy share",
+   "reference": null,
+   "caveat": null
+  },
+  "outperform_count": {
+   "meaning": "Share at Outperform.",
+   "unit": "percent",
+   "terminology": "outperform share",
+   "reference": null,
+   "caveat": null
+  },
+  "hold_count": {
+   "meaning": "Share at Hold.",
+   "unit": "percent",
+   "terminology": "hold share",
+   "reference": null,
+   "caveat": null
+  },
+  "underperform_count": {
+   "meaning": "Share at Underperform.",
+   "unit": "percent",
+   "terminology": "underperform share",
+   "reference": null,
+   "caveat": null
+  },
+  "sell_count": {
+   "meaning": "Share at Sell.",
+   "unit": "percent",
+   "terminology": "sell share",
+   "reference": null,
+   "caveat": null
+  },
+  "fetched_at": {
+   "meaning": "Fetch date (text).",
+   "unit": "date text",
+   "terminology": "fetch date",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

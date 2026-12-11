@@ -1,0 +1,56 @@
+{
+ "table": "etnow_screeners",
+ "purpose": "Catalog of ET Now screeners (id, name with description, query condition).",
+ "grain": "(screener_id): one row per screener",
+ "category": "screener",
+ "status": "live",
+ "producers": [
+  "src/server/import_et_screeners.ts"
+ ],
+ "source": "Imported once from ET Now (import_et_screeners.ts, 2026-05-15).",
+ "training_use": "context",
+ "scoring": {
+  "verdict": "context_only",
+  "reason": "Catalog/definitions."
+ },
+ "caveats": [
+  "screener_name concatenates the name and its description."
+ ],
+ "columns": {
+  "id": {
+   "meaning": "Surrogate row id assigned by the database.",
+   "unit": "integer",
+   "terminology": "surrogate key",
+   "reference": null,
+   "caveat": null
+  },
+  "screener_id": {
+   "meaning": "ET Now screener id.",
+   "unit": "text",
+   "terminology": "screener id",
+   "reference": null,
+   "caveat": null
+  },
+  "screener_name": {
+   "meaning": "Name followed by description.",
+   "unit": "text",
+   "terminology": "screener name",
+   "reference": null,
+   "caveat": null
+  },
+  "query_condition": {
+   "meaning": "The screen's query rule.",
+   "unit": "text",
+   "terminology": "screen rule",
+   "reference": null,
+   "caveat": null
+  },
+  "last_updated": {
+   "meaning": "Catalog import time.",
+   "unit": "timestamp",
+   "terminology": "refresh time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

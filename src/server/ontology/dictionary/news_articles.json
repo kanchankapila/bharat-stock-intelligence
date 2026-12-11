@@ -1,0 +1,84 @@
+{
+ "table": "news_articles",
+ "purpose": "News and exchange announcements with category, sentiment and tagged symbols, served to the news pages (twin of news_sentiment_items).",
+ "grain": "(id): one row per article",
+ "category": "news_events",
+ "status": "live",
+ "producers": [
+  "src/server/newsSentimentService.ts"
+ ],
+ "source": "newsSentimentService.ts (Google News, NSE/BSE announcements, MoneyControl...).",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "context_only",
+  "reason": "News sentiment has no next-day edge (IC -0.008, 2026-12-02)."
+ },
+ "caveats": [
+  "Written together with news_sentiment_items; tags differed between the two before AF-20261130-04."
+ ],
+ "columns": {
+  "id": {
+   "meaning": "Article id.",
+   "unit": "text",
+   "terminology": "article id",
+   "reference": null,
+   "caveat": null
+  },
+  "title": {
+   "meaning": "Headline or title text from the source.",
+   "unit": "text",
+   "terminology": "title",
+   "reference": null,
+   "caveat": null
+  },
+  "summary": {
+   "meaning": "Article summary or announcement subject.",
+   "unit": "text",
+   "terminology": "summary",
+   "reference": null,
+   "caveat": null
+  },
+  "source": {
+   "meaning": "Which provider or code path wrote the row.",
+   "unit": "text",
+   "terminology": "provenance",
+   "reference": null,
+   "caveat": null
+  },
+  "sentiment": {
+   "meaning": "Positive/Neutral/Negative.",
+   "unit": "text",
+   "terminology": "sentiment",
+   "reference": null,
+   "caveat": null
+  },
+  "category": {
+   "meaning": "GENERAL, EARNINGS, POLICY, SECTOR, IPO.",
+   "unit": "text",
+   "terminology": "category",
+   "reference": null,
+   "caveat": null
+  },
+  "url": {
+   "meaning": "Source URL of the item.",
+   "unit": "text",
+   "terminology": "URL",
+   "reference": null,
+   "caveat": null
+  },
+  "symbols": {
+   "meaning": "Tagged NSE symbols (comma text).",
+   "unit": "text",
+   "terminology": "tagged symbols",
+   "reference": null,
+   "caveat": null
+  },
+  "timestamp": {
+   "meaning": "Publication time.",
+   "unit": "timestamp",
+   "terminology": "publish time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

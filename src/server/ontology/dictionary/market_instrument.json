@@ -1,0 +1,124 @@
+{
+ "table": "market_instrument",
+ "purpose": "Instruments (equity shares) with issuer, ISIN and how their identity was established.",
+ "grain": "(instrument_id): one row per instrument",
+ "category": "reference_master",
+ "status": "live",
+ "producers": [
+  "src/server/semantic_identity.py"
+ ],
+ "source": "Semantic identity layer (bitemporal), built from nse_stocks by semantic_identity.py.",
+ "training_use": "context",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "Identity metadata."
+ },
+ "caveats": [],
+ "columns": {
+  "instrument_id": {
+   "meaning": "Instrument id.",
+   "unit": "integer",
+   "terminology": "surrogate key",
+   "reference": null,
+   "caveat": null
+  },
+  "instrument_key": {
+   "meaning": "Stable key.",
+   "unit": "text",
+   "terminology": "instrument key",
+   "reference": null,
+   "caveat": null
+  },
+  "issuer_id": {
+   "meaning": "market_issuer id.",
+   "unit": "integer",
+   "terminology": "issuer id",
+   "reference": null,
+   "caveat": null
+  },
+  "name": {
+   "meaning": "Instrument name.",
+   "unit": "text",
+   "terminology": "name",
+   "reference": null,
+   "caveat": null
+  },
+  "instrument_type": {
+   "meaning": "equity.",
+   "unit": "text",
+   "terminology": "instrument type",
+   "reference": null,
+   "caveat": null
+  },
+  "isin": {
+   "meaning": "ISIN of the security (12 characters; INE + 4-char issuer + 2-char instrument + check).",
+   "unit": "text",
+   "terminology": "ISIN",
+   "reference": null,
+   "caveat": null
+  },
+  "identity_basis": {
+   "meaning": "isin or provisional_symbol.",
+   "unit": "text",
+   "terminology": "identity basis",
+   "reference": null,
+   "caveat": null
+  },
+  "confidence": {
+   "meaning": "1 for ISIN-based, 0.35 for provisional.",
+   "unit": "0-1",
+   "terminology": "confidence",
+   "reference": null,
+   "caveat": null
+  },
+  "attributes": {
+   "meaning": "Extra attributes such as sector/industry (JSON).",
+   "unit": "jsonb",
+   "terminology": "attributes",
+   "reference": null,
+   "caveat": null
+  },
+  "valid_from": {
+   "meaning": "Start of validity of the fact (unset on most rows).",
+   "unit": "timestamp",
+   "terminology": "valid from",
+   "reference": null,
+   "caveat": null
+  },
+  "valid_to": {
+   "meaning": "End of validity; NULL while current.",
+   "unit": "timestamp",
+   "terminology": "valid to",
+   "reference": null,
+   "caveat": null
+  },
+  "available_at": {
+   "meaning": "When the fact became knowable.",
+   "unit": "timestamp",
+   "terminology": "availability time",
+   "reference": null,
+   "caveat": null
+  },
+  "recorded_at": {
+   "meaning": "When the fact was recorded.",
+   "unit": "timestamp",
+   "terminology": "record time",
+   "reference": null,
+   "caveat": null
+  },
+  "source": {
+   "meaning": "Which provider or code path wrote the row.",
+   "unit": "text",
+   "terminology": "provenance",
+   "reference": null,
+   "caveat": null
+  },
+  "source_ref": {
+   "meaning": "Source row reference (table:key).",
+   "unit": "text",
+   "terminology": "source ref",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

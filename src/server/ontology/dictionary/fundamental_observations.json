@@ -1,0 +1,61 @@
+{
+ "table": "fundamental_observations",
+ "purpose": "Append-only change log of vendor fundamental/estimate tables (Trendlyne quality, MC earnings forecast, MC hits/misses): a baseline row then one row per observed change, so revisions can be studied point-in-time.",
+ "grain": "(observation_id): one row per observed insert/update of a source row",
+ "category": "fundamentals",
+ "status": "live",
+ "producers": [
+  "migrations/20261024120000_fundamental-observations.sql (database triggers)"
+ ],
+ "source": "Database triggers / change capture on the source tables (no Python writer).",
+ "training_use": "allowed",
+ "scoring": {
+  "verdict": "candidate",
+  "reason": "The only point-in-time history of consensus revisions (from 2026-10-24); feeds the earnings-revision shadow arm."
+ },
+ "caveats": [],
+ "columns": {
+  "observation_id": {
+   "meaning": "Surrogate id.",
+   "unit": "integer",
+   "terminology": "surrogate key",
+   "reference": null,
+   "caveat": null
+  },
+  "source_table": {
+   "meaning": "Table whose row changed.",
+   "unit": "text",
+   "terminology": "source table",
+   "reference": null,
+   "caveat": null
+  },
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "observed_at": {
+   "meaning": "When the change was captured.",
+   "unit": "timestamp",
+   "terminology": "observation time",
+   "reference": null,
+   "caveat": null
+  },
+  "observation_kind": {
+   "meaning": "BASELINE (initial copy), INSERT or UPDATE.",
+   "unit": "text",
+   "terminology": "change kind",
+   "reference": null,
+   "caveat": null
+  },
+  "values_json": {
+   "meaning": "The row's values at that time.",
+   "unit": "jsonb",
+   "terminology": "row snapshot",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

@@ -1,0 +1,128 @@
+{
+ "table": "dl_model_performance",
+ "purpose": "Daily evaluation and drift rows for the deep-learning model (accuracy, AUC, drift score, retrain flag).",
+ "grain": "(model_name, eval_date, horizon_days): one row per evaluation date",
+ "category": "model_output",
+ "status": "stale",
+ "producers": [
+  "src/server/data_integrity_repair.py",
+  "src/server/drift_detector.py"
+ ],
+ "source": "drift_detector.py (drift rows) and dl_engine.py training metrics.",
+ "training_use": "forbidden",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "Model diagnostics of a retired engine."
+ },
+ "caveats": [
+  "8 rows once held a unit test's sentinel 0.58/0.55 under model_version 'current' (AF-20260930-01, cleared).",
+  "Accuracy/AUC are NULL on 92% of rows; recent rows carry only drift_score."
+ ],
+ "columns": {
+  "id": {
+   "meaning": "Surrogate row id assigned by the database.",
+   "unit": "integer",
+   "terminology": "surrogate key",
+   "reference": null,
+   "caveat": null
+  },
+  "model_name": {
+   "meaning": "Model family.",
+   "unit": "text",
+   "terminology": "model name",
+   "reference": null,
+   "caveat": null
+  },
+  "model_version": {
+   "meaning": "'current' for drift rows or a trained version tag.",
+   "unit": "text",
+   "terminology": "model version",
+   "reference": null,
+   "caveat": null
+  },
+  "eval_date": {
+   "meaning": "Date of the evaluation.",
+   "unit": "date",
+   "terminology": "evaluation date",
+   "reference": null,
+   "caveat": null
+  },
+  "horizon_days": {
+   "meaning": "Label horizon evaluated.",
+   "unit": "sessions",
+   "terminology": "horizon",
+   "reference": null,
+   "caveat": null
+  },
+  "directional_accuracy": {
+   "meaning": "Share of correct up/down calls.",
+   "unit": "fraction",
+   "terminology": "directional accuracy",
+   "reference": null,
+   "caveat": null
+  },
+  "roc_auc": {
+   "meaning": "ROC AUC on the evaluation set.",
+   "unit": "AUC",
+   "terminology": "ROC AUC",
+   "reference": null,
+   "caveat": null
+  },
+  "precision_up": {
+   "meaning": "Precision of up calls (never written).",
+   "unit": "fraction",
+   "terminology": "precision",
+   "reference": null,
+   "caveat": "100% NULL"
+  },
+  "recall_up": {
+   "meaning": "Recall of up calls (never written).",
+   "unit": "fraction",
+   "terminology": "recall",
+   "reference": null,
+   "caveat": "100% NULL"
+  },
+  "f1_score": {
+   "meaning": "F1 of up calls (never written).",
+   "unit": "fraction",
+   "terminology": "F1",
+   "reference": null,
+   "caveat": "100% NULL"
+  },
+  "sharpe_ratio": {
+   "meaning": "Sharpe of a model-driven book (never written).",
+   "unit": "ratio",
+   "terminology": "Sharpe",
+   "reference": null,
+   "caveat": "100% NULL"
+  },
+  "profit_factor": {
+   "meaning": "Gross profit / gross loss (never written).",
+   "unit": "ratio",
+   "terminology": "profit factor",
+   "reference": null,
+   "caveat": "100% NULL"
+  },
+  "sample_count": {
+   "meaning": "Rows evaluated (never written).",
+   "unit": "count",
+   "terminology": "sample size",
+   "reference": null,
+   "caveat": "100% NULL"
+  },
+  "drift_score": {
+   "meaning": "Mean PSI across features versus the training window.",
+   "unit": "PSI",
+   "terminology": "population stability index",
+   "reference": null,
+   "caveat": null
+  },
+  "retrain_triggered": {
+   "meaning": "1 if this evaluation triggered a retrain.",
+   "unit": "flag",
+   "terminology": "retrain flag",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

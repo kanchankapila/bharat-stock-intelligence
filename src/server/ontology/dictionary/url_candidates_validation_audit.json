@@ -1,0 +1,138 @@
+{
+ "table": "url_candidates_validation_audit",
+ "purpose": "One-off validation of candidate vendor URLs (status, working flag, bytes, latency, format, sample keys).",
+ "grain": "(id)",
+ "category": "operations",
+ "status": "dormant",
+ "producers": [
+  "scripts/sync_endpoint_validation.py"
+ ],
+ "source": "sync_endpoint_validation.py (2026-11-02).",
+ "training_use": "forbidden",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "Endpoint discovery bookkeeping."
+ },
+ "caveats": [],
+ "columns": {
+  "id": {
+   "meaning": "Surrogate row id assigned by the database.",
+   "unit": "integer",
+   "terminology": "surrogate key",
+   "reference": null,
+   "caveat": null
+  },
+  "uid": {
+   "meaning": "Candidate id.",
+   "unit": "text",
+   "terminology": "candidate id",
+   "reference": null,
+   "caveat": null
+  },
+  "method": {
+   "meaning": "HTTP method.",
+   "unit": "text",
+   "terminology": "method",
+   "reference": null,
+   "caveat": null
+  },
+  "url": {
+   "meaning": "Source URL of the item.",
+   "unit": "text",
+   "terminology": "URL",
+   "reference": null,
+   "caveat": null
+  },
+  "provider": {
+   "meaning": "Vendor.",
+   "unit": "text",
+   "terminology": "provider",
+   "reference": null,
+   "caveat": null
+  },
+  "category": {
+   "meaning": "Endpoint category.",
+   "unit": "text",
+   "terminology": "category",
+   "reference": null,
+   "caveat": null
+  },
+  "name": {
+   "meaning": "Display name as the source spells it.",
+   "unit": "text",
+   "terminology": "name",
+   "reference": null,
+   "caveat": null
+  },
+  "payload": {
+   "meaning": "Request body.",
+   "unit": "text",
+   "terminology": "payload",
+   "reference": null,
+   "caveat": null
+  },
+  "headers": {
+   "meaning": "Request headers (JSON text).",
+   "unit": "json text",
+   "terminology": "headers",
+   "reference": null,
+   "caveat": null
+  },
+  "status_code": {
+   "meaning": "HTTP status.",
+   "unit": "code",
+   "terminology": "HTTP status",
+   "reference": null,
+   "caveat": null
+  },
+  "is_working": {
+   "meaning": "true if usable.",
+   "unit": "boolean",
+   "terminology": "working",
+   "reference": null,
+   "caveat": null
+  },
+  "response_bytes": {
+   "meaning": "Response size.",
+   "unit": "bytes",
+   "terminology": "size",
+   "reference": null,
+   "caveat": null
+  },
+  "latency_ms": {
+   "meaning": "Latency.",
+   "unit": "ms",
+   "terminology": "latency",
+   "reference": null,
+   "caveat": null
+  },
+  "data_format": {
+   "meaning": "JSON, JSONP, UNKNOWN, ERROR.",
+   "unit": "text",
+   "terminology": "format",
+   "reference": null,
+   "caveat": null
+  },
+  "sample_info": {
+   "meaning": "Top-level keys seen.",
+   "unit": "text",
+   "terminology": "sample",
+   "reference": null,
+   "caveat": null
+  },
+  "error_msg": {
+   "meaning": "Error.",
+   "unit": "text",
+   "terminology": "error",
+   "reference": null,
+   "caveat": null
+  },
+  "validated_at": {
+   "meaning": "Validation time.",
+   "unit": "timestamp",
+   "terminology": "validation time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

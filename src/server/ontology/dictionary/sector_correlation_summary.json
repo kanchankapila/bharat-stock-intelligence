@@ -1,0 +1,68 @@
+{
+ "table": "sector_correlation_summary",
+ "purpose": "InvestSights one-line market summary of sector correlations (average pairwise correlation, share of pairs above 0.7, takeaway).",
+ "grain": "(data_date): one row per day",
+ "category": "macro_market",
+ "status": "live",
+ "producers": [
+  "src/server/investsights_sector_intel_fetcher.py"
+ ],
+ "source": "InvestSights sector intelligence.",
+ "training_use": "context",
+ "scoring": {
+  "verdict": "context_only",
+  "reason": "Market-level context."
+ },
+ "caveats": [],
+ "columns": {
+  "data_date": {
+   "meaning": "Day.",
+   "unit": "date",
+   "terminology": "as-of date",
+   "reference": null,
+   "caveat": null
+  },
+  "avg_pairwise_correlation": {
+   "meaning": "Mean pairwise correlation.",
+   "unit": "-1..1",
+   "terminology": "average correlation",
+   "reference": null,
+   "caveat": null
+  },
+  "pct_pairs_above_0_7": {
+   "meaning": "Share of pairs with correlation above 0.7.",
+   "unit": "percent",
+   "terminology": "high-correlation share",
+   "reference": null,
+   "caveat": null
+  },
+  "total_pairs": {
+   "meaning": "Pairs counted.",
+   "unit": "count",
+   "terminology": "pairs",
+   "reference": null,
+   "caveat": null
+  },
+  "takeaway": {
+   "meaning": "Vendor text summary.",
+   "unit": "text",
+   "terminology": "takeaway",
+   "reference": null,
+   "caveat": null
+  },
+  "source": {
+   "meaning": "Which provider or code path wrote the row.",
+   "unit": "text",
+   "terminology": "provenance",
+   "reference": null,
+   "caveat": null
+  },
+  "fetched_at": {
+   "meaning": "Fetch time (text).",
+   "unit": "timestamp text",
+   "terminology": "fetch time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

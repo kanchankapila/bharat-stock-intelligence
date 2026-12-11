@@ -1,0 +1,40 @@
+{
+ "table": "pgmigrations",
+ "purpose": "node-pg-migrate's ledger of applied migrations.",
+ "grain": "(id): one row per applied migration",
+ "category": "operations",
+ "status": "live",
+ "producers": [
+  "node-pg-migrate (npm run migrate:up)"
+ ],
+ "source": "node-pg-migrate (npm run migrate:up).",
+ "training_use": "forbidden",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "Schema bookkeeping."
+ },
+ "caveats": [],
+ "columns": {
+  "id": {
+   "meaning": "Surrogate row id assigned by the database.",
+   "unit": "integer",
+   "terminology": "surrogate key",
+   "reference": null,
+   "caveat": null
+  },
+  "name": {
+   "meaning": "Display name as the source spells it.",
+   "unit": "text",
+   "terminology": "name",
+   "reference": null,
+   "caveat": null
+  },
+  "run_on": {
+   "meaning": "When the migration ran.",
+   "unit": "timestamp",
+   "terminology": "applied time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

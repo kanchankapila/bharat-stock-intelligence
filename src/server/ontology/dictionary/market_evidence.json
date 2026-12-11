@@ -1,0 +1,103 @@
+{
+ "table": "market_evidence",
+ "purpose": "Semantic layer: the evidence items themselves (component scores, coverage, vendor aggregates) with content, observed/available/recorded times and extraction method.",
+ "grain": "(evidence_key): one row per evidence item",
+ "category": "model_output",
+ "status": "live",
+ "producers": [
+  "src/server/semantic_evidence.py"
+ ],
+ "source": "semantic_evidence.py.",
+ "training_use": "forbidden",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "Audit store."
+ },
+ "caveats": [],
+ "columns": {
+  "evidence_key": {
+   "meaning": "Evidence id.",
+   "unit": "text",
+   "terminology": "evidence key",
+   "reference": null,
+   "caveat": null
+  },
+  "source_type": {
+   "meaning": "component_score, coverage or vendor_opinion_aggregate.",
+   "unit": "text",
+   "terminology": "source type",
+   "reference": null,
+   "caveat": null
+  },
+  "source_ref": {
+   "meaning": "Source reference.",
+   "unit": "text",
+   "terminology": "source ref",
+   "reference": null,
+   "caveat": null
+  },
+  "source_uri": {
+   "meaning": "Source URI (unused).",
+   "unit": "text",
+   "terminology": "URI",
+   "reference": null,
+   "caveat": "100% NULL"
+  },
+  "content_hash": {
+   "meaning": "Content hash (unused).",
+   "unit": "text",
+   "terminology": "hash",
+   "reference": null,
+   "caveat": "100% NULL"
+  },
+  "content": {
+   "meaning": "Evidence content (JSON).",
+   "unit": "jsonb",
+   "terminology": "content",
+   "reference": null,
+   "caveat": null
+  },
+  "observed_at": {
+   "meaning": "When observed.",
+   "unit": "timestamp",
+   "terminology": "observation time",
+   "reference": null,
+   "caveat": null
+  },
+  "available_at": {
+   "meaning": "When available.",
+   "unit": "timestamp",
+   "terminology": "availability time",
+   "reference": null,
+   "caveat": null
+  },
+  "recorded_at": {
+   "meaning": "When recorded.",
+   "unit": "timestamp",
+   "terminology": "record time",
+   "reference": null,
+   "caveat": null
+  },
+  "extraction_method": {
+   "meaning": "Producer that extracted it.",
+   "unit": "text",
+   "terminology": "method",
+   "reference": null,
+   "caveat": null
+  },
+  "extraction_version": {
+   "meaning": "Extraction version.",
+   "unit": "text",
+   "terminology": "version",
+   "reference": null,
+   "caveat": null
+  },
+  "quality_status": {
+   "meaning": "candidate (unreviewed).",
+   "unit": "text",
+   "terminology": "quality status",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

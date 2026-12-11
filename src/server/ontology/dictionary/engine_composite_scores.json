@@ -1,0 +1,56 @@
+{
+ "table": "engine_composite_scores",
+ "purpose": "Equal-weight composite of the per-engine scores per stock per day, a research benchmark for the ranker blend.",
+ "grain": "(symbol, date): one row per stock per session",
+ "category": "model_output",
+ "status": "stale",
+ "producers": [
+  "src/server/engine_composite.py"
+ ],
+ "source": "engine_composite.py.",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "Graded repeatedly: the IC-real-but-AUC-stalls shape, no cost-aware edge; research benchmark only."
+ },
+ "caveats": [
+  "Latest date 2026-12-04 at catalog-stats time; check the job before relying on freshness."
+ ],
+ "columns": {
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "date": {
+   "meaning": "Trading session the row describes (IST calendar date).",
+   "unit": "date",
+   "terminology": "session date",
+   "reference": null,
+   "caveat": null
+  },
+  "composite": {
+   "meaning": "Mean of the available engine scores.",
+   "unit": "score 0-100",
+   "terminology": "engine composite",
+   "reference": null,
+   "caveat": null
+  },
+  "n_engines": {
+   "meaning": "How many engines contributed.",
+   "unit": "count",
+   "terminology": "engine coverage",
+   "reference": null,
+   "caveat": null
+  },
+  "computed_at": {
+   "meaning": "When computed (text ISO timestamp).",
+   "unit": "timestamp text",
+   "terminology": "compute time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

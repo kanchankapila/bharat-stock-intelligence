@@ -1,0 +1,54 @@
+{
+ "table": "macro_indicators",
+ "purpose": "Long history of macro indicator values (crude, gold, DXY, S&P 500, US 10Y) back to 2020, used for backfills and regime inputs.",
+ "grain": "(indicator_name, date): one row per indicator per day",
+ "category": "macro_market",
+ "status": "live",
+ "producers": [
+  "src/server/global_macro_fetcher.py"
+ ],
+ "source": "global_macro_fetcher.py.",
+ "training_use": "context",
+ "scoring": {
+  "verdict": "context_only",
+  "reason": "Market-wide macro history."
+ },
+ "caveats": [],
+ "columns": {
+  "id": {
+   "meaning": "Surrogate row id assigned by the database.",
+   "unit": "integer",
+   "terminology": "surrogate key",
+   "reference": null,
+   "caveat": null
+  },
+  "indicator_name": {
+   "meaning": "Indicator code.",
+   "unit": "text",
+   "terminology": "indicator",
+   "reference": null,
+   "caveat": null
+  },
+  "date": {
+   "meaning": "Trading session the row describes (IST calendar date).",
+   "unit": "date",
+   "terminology": "session date",
+   "reference": null,
+   "caveat": null
+  },
+  "value": {
+   "meaning": "Indicator value on the date.",
+   "unit": "asset units",
+   "terminology": "value",
+   "reference": null,
+   "caveat": null
+  },
+  "created_at": {
+   "meaning": "When the row was first inserted.",
+   "unit": "timestamp",
+   "terminology": "row creation time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

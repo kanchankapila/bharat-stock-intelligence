@@ -1,0 +1,106 @@
+{
+ "table": "fno_rollover",
+ "purpose": "Per-stock F&O rollover around expiry: near/next-month open interest, rollover %, annualised cost of carry, spot and near-month close.",
+ "grain": "(symbol, date): one row per F&O stock per session",
+ "category": "derivatives",
+ "status": "live",
+ "producers": [
+  "src/server/fno_rollover_fetcher.py"
+ ],
+ "source": "NSE F&O bhavcopy via fno_rollover_fetcher.py.",
+ "training_use": "allowed",
+ "scoring": {
+  "verdict": "context_only",
+  "reason": "rollover_pct graded negative/no edge on stock_futures_oi_history; useful context near expiry."
+ },
+ "caveats": [
+  "OI here is in shares (NSE reports lots elsewhere).",
+  "Expiry fields are text dates."
+ ],
+ "columns": {
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "date": {
+   "meaning": "Trading session the row describes (IST calendar date).",
+   "unit": "date",
+   "terminology": "session date",
+   "reference": null,
+   "caveat": null
+  },
+  "near_expiry": {
+   "meaning": "Near-month futures expiry (text date).",
+   "unit": "date text",
+   "terminology": "near expiry",
+   "reference": null,
+   "caveat": null
+  },
+  "next_expiry": {
+   "meaning": "Next-month expiry.",
+   "unit": "date text",
+   "terminology": "next expiry",
+   "reference": null,
+   "caveat": null
+  },
+  "near_oi": {
+   "meaning": "Near-month futures open interest.",
+   "unit": "shares",
+   "terminology": "open interest",
+   "reference": null,
+   "caveat": null
+  },
+  "next_oi": {
+   "meaning": "Next-month OI.",
+   "unit": "shares",
+   "terminology": "open interest",
+   "reference": null,
+   "caveat": null
+  },
+  "total_oi": {
+   "meaning": "OI across expiries.",
+   "unit": "shares",
+   "terminology": "open interest",
+   "reference": null,
+   "caveat": null
+  },
+  "rollover_pct": {
+   "meaning": "Next+far OI share of total OI.",
+   "unit": "percent",
+   "terminology": "rollover",
+   "reference": null,
+   "caveat": null
+  },
+  "cost_of_carry_ann": {
+   "meaning": "Annualised futures premium over spot.",
+   "unit": "percent per year",
+   "terminology": "cost of carry",
+   "reference": null,
+   "caveat": null
+  },
+  "spot_price": {
+   "meaning": "Underlying cash price.",
+   "unit": "INR",
+   "terminology": "spot",
+   "reference": null,
+   "caveat": null
+  },
+  "near_close": {
+   "meaning": "Near-month futures close.",
+   "unit": "INR",
+   "terminology": "futures close",
+   "reference": null,
+   "caveat": null
+  },
+  "fetched_at": {
+   "meaning": "When the producer fetched this data from its source.",
+   "unit": "timestamp",
+   "terminology": "fetch time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

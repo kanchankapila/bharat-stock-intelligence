@@ -1,0 +1,47 @@
+{
+ "table": "nse_fo_ban_list",
+ "purpose": "Securities in the NSE F&O ban period (market-wide position limit above 95%) per session.",
+ "grain": "(trade_date, symbol): one row per banned stock per day",
+ "category": "derivatives",
+ "status": "live",
+ "producers": [
+  "src/server/nse_fo_market_positioning_fetcher.py"
+ ],
+ "source": "NSE archives via nse_fo_market_positioning_fetcher.py.",
+ "training_use": "context",
+ "scoring": {
+  "verdict": "context_only",
+  "reason": "A tradability constraint, not a forecast."
+ },
+ "caveats": [],
+ "columns": {
+  "trade_date": {
+   "meaning": "Trading session the row describes (IST calendar date).",
+   "unit": "date",
+   "terminology": "session date",
+   "reference": null,
+   "caveat": null
+  },
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "source": {
+   "meaning": "Which provider or code path wrote the row.",
+   "unit": "text",
+   "terminology": "provenance",
+   "reference": null,
+   "caveat": null
+  },
+  "fetched_at": {
+   "meaning": "When the producer fetched this data from its source.",
+   "unit": "timestamp",
+   "terminology": "fetch time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

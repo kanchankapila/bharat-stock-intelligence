@@ -1,0 +1,199 @@
+{
+ "table": "deep_learning_predictions",
+ "purpose": "Per-stock predictions of the retired LSTM/TFT deep-learning engine (up/down probabilities at 1/5/15 days, expected return, confidence) plus the realised outcome filled later.",
+ "grain": "(symbol, prediction_date, model_version): one row per prediction",
+ "category": "model_output",
+ "status": "retired",
+ "producers": [
+  "src/server/dl_engine.py",
+  "src/server/outcome_resolver.py"
+ ],
+ "source": "dl_engine.py inference; outcome columns by outcome_resolver.py.",
+ "training_use": "forbidden",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "DL engine retired 2026-11-11 (AF-20261111-01) after chance-level purged-CV AUC and heavy saturation; dl_score weight is 0."
+ },
+ "caveats": [
+  "Pre-2026-09-13 rows were served on raw (unscaled) inputs (AF-20260913-01).",
+  "prob_up_5d is pinned near 0 or 1 on a large share of rows (saturation).",
+  "No rows after 2026-11-11."
+ ],
+ "columns": {
+  "id": {
+   "meaning": "Surrogate row id assigned by the database.",
+   "unit": "integer",
+   "terminology": "surrogate key",
+   "reference": null,
+   "caveat": null
+  },
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "prediction_date": {
+   "meaning": "Session the prediction was made for.",
+   "unit": "date",
+   "terminology": "prediction date",
+   "reference": null,
+   "caveat": null
+  },
+  "model_name": {
+   "meaning": "Model family (LSTM_TFT_ENSEMBLE).",
+   "unit": "text",
+   "terminology": "model name",
+   "reference": null,
+   "caveat": null
+  },
+  "model_version": {
+   "meaning": "Registered model version that produced the row.",
+   "unit": "text",
+   "terminology": "model version",
+   "reference": null,
+   "caveat": null
+  },
+  "prob_up_1d": {
+   "meaning": "Predicted probability the stock rises over 1 session.",
+   "unit": "probability",
+   "terminology": "P(up)",
+   "reference": null,
+   "caveat": null
+  },
+  "prob_up_5d": {
+   "meaning": "Predicted probability of a rise over 5 sessions.",
+   "unit": "probability",
+   "terminology": "P(up)",
+   "reference": null,
+   "caveat": "saturated"
+  },
+  "prob_up_15d": {
+   "meaning": "Predicted probability of a rise over 15 sessions.",
+   "unit": "probability",
+   "terminology": "P(up)",
+   "reference": null,
+   "caveat": null
+  },
+  "prob_dn_1d": {
+   "meaning": "Predicted probability of a fall over 1 session.",
+   "unit": "probability",
+   "terminology": "P(down)",
+   "reference": null,
+   "caveat": null
+  },
+  "prob_dn_5d": {
+   "meaning": "Predicted probability of a fall over 5 sessions.",
+   "unit": "probability",
+   "terminology": "P(down)",
+   "reference": null,
+   "caveat": null
+  },
+  "prob_dn_15d": {
+   "meaning": "Predicted probability of a fall over 15 sessions.",
+   "unit": "probability",
+   "terminology": "P(down)",
+   "reference": null,
+   "caveat": null
+  },
+  "exp_ret_1d": {
+   "meaning": "Expected 1-session return (never written).",
+   "unit": "fraction",
+   "terminology": "expected return",
+   "reference": null,
+   "caveat": "100% NULL"
+  },
+  "exp_ret_5d": {
+   "meaning": "Model's expected 5-session return.",
+   "unit": "fraction",
+   "terminology": "expected return",
+   "reference": null,
+   "caveat": null
+  },
+  "exp_ret_15d": {
+   "meaning": "Model's expected 15-session return.",
+   "unit": "fraction",
+   "terminology": "expected return",
+   "reference": null,
+   "caveat": null
+  },
+  "confidence": {
+   "meaning": "Model's own confidence score.",
+   "unit": "score",
+   "terminology": "confidence",
+   "reference": null,
+   "caveat": null
+  },
+  "uncertainty": {
+   "meaning": "Model's own uncertainty estimate (MC-dropout style).",
+   "unit": "score",
+   "terminology": "uncertainty",
+   "reference": null,
+   "caveat": null
+  },
+  "regime": {
+   "meaning": "Market regime at prediction time.",
+   "unit": "text",
+   "terminology": "market regime",
+   "reference": null,
+   "caveat": null
+  },
+  "regime_confidence": {
+   "meaning": "Regime detector's posterior for that regime.",
+   "unit": "probability",
+   "terminology": "regime confidence",
+   "reference": null,
+   "caveat": null
+  },
+  "top_features_json": {
+   "meaning": "Top contributing features (never written).",
+   "unit": "json",
+   "terminology": "attribution",
+   "reference": null,
+   "caveat": "100% NULL"
+  },
+  "attention_json": {
+   "meaning": "Attention weights (never written).",
+   "unit": "json",
+   "terminology": "attention",
+   "reference": null,
+   "caveat": "100% NULL"
+  },
+  "actual_ret_5d": {
+   "meaning": "Realised 5-session return, filled by the resolver.",
+   "unit": "percent",
+   "terminology": "realised return",
+   "reference": null,
+   "caveat": "label, never an input"
+  },
+  "actual_ret_15d": {
+   "meaning": "Realised 15-session return.",
+   "unit": "percent",
+   "terminology": "realised return",
+   "reference": null,
+   "caveat": "label, never an input"
+  },
+  "outcome_5d": {
+   "meaning": "UP/DOWN/FLAT label of the realised 5-session move.",
+   "unit": "text",
+   "terminology": "outcome label",
+   "reference": null,
+   "caveat": "label"
+  },
+  "outcome_15d": {
+   "meaning": "UP/DOWN/FLAT label of the realised 15-session move.",
+   "unit": "text",
+   "terminology": "outcome label",
+   "reference": null,
+   "caveat": "label"
+  },
+  "created_at": {
+   "meaning": "When the row was first inserted.",
+   "unit": "timestamp",
+   "terminology": "row creation time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

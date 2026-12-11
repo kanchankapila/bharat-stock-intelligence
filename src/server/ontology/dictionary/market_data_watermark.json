@@ -1,0 +1,103 @@
+{
+ "table": "market_data_watermark",
+ "purpose": "Completeness watermark per dataset publish (expected/accepted/rejected rows), so a reader knows whether a ranker batch was complete.",
+ "grain": "(dataset, partition_key, as_of): one row per publish",
+ "category": "operations",
+ "status": "live",
+ "producers": [
+  "src/server/semantic_evidence.py"
+ ],
+ "source": "semantic_evidence.py.",
+ "training_use": "forbidden",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "Metadata."
+ },
+ "caveats": [],
+ "columns": {
+  "dataset": {
+   "meaning": "Dataset watermarked.",
+   "unit": "text",
+   "terminology": "dataset",
+   "reference": null,
+   "caveat": null
+  },
+  "partition_key": {
+   "meaning": "Partition (ALL).",
+   "unit": "text",
+   "terminology": "partition",
+   "reference": null,
+   "caveat": null
+  },
+  "as_of": {
+   "meaning": "As-of time of the batch.",
+   "unit": "timestamp",
+   "terminology": "as-of",
+   "reference": null,
+   "caveat": null
+  },
+  "input_watermark": {
+   "meaning": "Input data watermark (mostly empty).",
+   "unit": "text",
+   "terminology": "input watermark",
+   "reference": null,
+   "caveat": null
+  },
+  "output_watermark": {
+   "meaning": "Output batch watermark.",
+   "unit": "text",
+   "terminology": "output watermark",
+   "reference": null,
+   "caveat": null
+  },
+  "expected_rows": {
+   "meaning": "Rows expected.",
+   "unit": "count",
+   "terminology": "expected rows",
+   "reference": null,
+   "caveat": null
+  },
+  "accepted_rows": {
+   "meaning": "Rows accepted.",
+   "unit": "count",
+   "terminology": "accepted rows",
+   "reference": null,
+   "caveat": null
+  },
+  "rejected_rows": {
+   "meaning": "Rows rejected.",
+   "unit": "count",
+   "terminology": "rejected rows",
+   "reference": null,
+   "caveat": null
+  },
+  "completeness_status": {
+   "meaning": "complete or partial.",
+   "unit": "text",
+   "terminology": "completeness",
+   "reference": null,
+   "caveat": null
+  },
+  "source_version": {
+   "meaning": "Producer version.",
+   "unit": "text",
+   "terminology": "source version",
+   "reference": null,
+   "caveat": null
+  },
+  "run_ref": {
+   "meaning": "Producer run reference.",
+   "unit": "text",
+   "terminology": "run ref",
+   "reference": null,
+   "caveat": null
+  },
+  "recorded_at": {
+   "meaning": "When recorded.",
+   "unit": "timestamp",
+   "terminology": "record time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

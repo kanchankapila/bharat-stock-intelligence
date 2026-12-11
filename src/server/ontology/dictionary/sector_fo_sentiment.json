@@ -1,0 +1,63 @@
+{
+ "table": "sector_fo_sentiment",
+ "purpose": "Sector put/call ratio built by summing stock option OI per sector each session.",
+ "grain": "(sector, date): one row per sector per day",
+ "category": "derivatives",
+ "status": "live",
+ "producers": [
+  "src/server/sector_fo_proxy.py"
+ ],
+ "source": "sector_fo_proxy.py from stock option chains.",
+ "training_use": "allowed",
+ "scoring": {
+  "verdict": "already_used",
+  "reason": "Feeds an ml_ensemble sector feature."
+ },
+ "caveats": [
+  "Sectors with 1-2 F&O stocks give noisy ratios (see symbol_count)."
+ ],
+ "columns": {
+  "sector": {
+   "meaning": "Sector label from the source's own taxonomy (not harmonised across vendors).",
+   "unit": "text",
+   "terminology": "sector",
+   "reference": null,
+   "caveat": null
+  },
+  "date": {
+   "meaning": "Trading session the row describes (IST calendar date).",
+   "unit": "date",
+   "terminology": "session date",
+   "reference": null,
+   "caveat": null
+  },
+  "sector_pcr": {
+   "meaning": "Put OI / call OI over the sector's F&O stocks.",
+   "unit": "ratio",
+   "terminology": "sector PCR",
+   "reference": null,
+   "caveat": null
+  },
+  "total_call_oi": {
+   "meaning": "Summed call OI.",
+   "unit": "contracts",
+   "terminology": "call OI",
+   "reference": null,
+   "caveat": null
+  },
+  "total_put_oi": {
+   "meaning": "Summed put OI.",
+   "unit": "contracts",
+   "terminology": "put OI",
+   "reference": null,
+   "caveat": null
+  },
+  "symbol_count": {
+   "meaning": "F&O stocks summed.",
+   "unit": "count",
+   "terminology": "sample size",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

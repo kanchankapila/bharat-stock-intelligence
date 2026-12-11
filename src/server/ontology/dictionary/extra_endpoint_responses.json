@@ -1,0 +1,47 @@
+{
+ "table": "extra_endpoint_responses",
+ "purpose": "Raw JSON responses of assorted per-stock vendor endpoints (InvestSights pros/cons, DCF, MF holdings...) cached for parsers.",
+ "grain": "(symbol, endpoint_name): latest response per stock per endpoint",
+ "category": "vendor_score",
+ "status": "live",
+ "producers": [
+  "src/server/extra_endpoints_fetcher.py"
+ ],
+ "source": "extra_endpoints_fetcher.py.",
+ "training_use": "forbidden",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "Raw cache; parsed fields live in other tables."
+ },
+ "caveats": [],
+ "columns": {
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "endpoint_name": {
+   "meaning": "Which vendor endpoint the response came from.",
+   "unit": "text",
+   "terminology": "endpoint",
+   "reference": null,
+   "caveat": null
+  },
+  "response_json": {
+   "meaning": "Response body (JSON text).",
+   "unit": "json text",
+   "terminology": "raw payload",
+   "reference": null,
+   "caveat": null
+  },
+  "updated_at": {
+   "meaning": "When the response was stored (text).",
+   "unit": "timestamp text",
+   "terminology": "update time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

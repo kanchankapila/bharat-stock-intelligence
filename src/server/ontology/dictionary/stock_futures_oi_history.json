@@ -1,0 +1,140 @@
+{
+ "table": "stock_futures_oi_history",
+ "purpose": "MoneyControl stock futures per session: OI, OI change, buildup label, rollover, OI PCR, futures vs spot price, basis, volume.",
+ "grain": "(source, symbol, date, expiry)",
+ "category": "derivatives",
+ "status": "live",
+ "producers": [
+  "src/server/mc_stock_futures_oi_fetcher.py"
+ ],
+ "source": "mc_stock_futures_oi_fetcher.py.",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "already_used",
+  "reason": "Feeds OI/rollover features; OI-change families do not pay after cost."
+ },
+ "caveats": [
+  "open_interest 2147483647 is an int32 overflow sentinel."
+ ],
+ "columns": {
+  "source": {
+   "meaning": "Which provider or code path wrote the row.",
+   "unit": "text",
+   "terminology": "provenance",
+   "reference": null,
+   "caveat": null
+  },
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "date": {
+   "meaning": "Trading session the row describes (IST calendar date).",
+   "unit": "date",
+   "terminology": "session date",
+   "reference": null,
+   "caveat": null
+  },
+  "expiry": {
+   "meaning": "Expiry (text).",
+   "unit": "date text",
+   "terminology": "expiry",
+   "reference": null,
+   "caveat": null
+  },
+  "open_interest": {
+   "meaning": "Open interest.",
+   "unit": "shares",
+   "terminology": "OI",
+   "reference": null,
+   "caveat": null
+  },
+  "oi_change": {
+   "meaning": "OI change.",
+   "unit": "shares",
+   "terminology": "OI change",
+   "reference": null,
+   "caveat": null
+  },
+  "oi_pct_change": {
+   "meaning": "OI change.",
+   "unit": "percent",
+   "terminology": "OI change",
+   "reference": null,
+   "caveat": null
+  },
+  "oi_buildup": {
+   "meaning": "Long/Short Buildup/Unwinding/Covering.",
+   "unit": "text",
+   "terminology": "OI buildup",
+   "reference": null,
+   "caveat": null
+  },
+  "rollover_pct": {
+   "meaning": "Rollover.",
+   "unit": "percent",
+   "terminology": "rollover",
+   "reference": null,
+   "caveat": null
+  },
+  "oi_pcr": {
+   "meaning": "Option OI put/call ratio.",
+   "unit": "ratio",
+   "terminology": "PCR",
+   "reference": null,
+   "caveat": null
+  },
+  "futures_price": {
+   "meaning": "Futures price.",
+   "unit": "INR",
+   "terminology": "futures price",
+   "reference": null,
+   "caveat": null
+  },
+  "spot_price": {
+   "meaning": "Spot price.",
+   "unit": "INR",
+   "terminology": "spot",
+   "reference": null,
+   "caveat": null
+  },
+  "basis": {
+   "meaning": "Futures minus spot.",
+   "unit": "INR",
+   "terminology": "basis",
+   "reference": null,
+   "caveat": null
+  },
+  "contracts": {
+   "meaning": "Contracts traded.",
+   "unit": "contracts",
+   "terminology": "contracts",
+   "reference": null,
+   "caveat": null
+  },
+  "futures_volume": {
+   "meaning": "Futures volume.",
+   "unit": "shares",
+   "terminology": "volume",
+   "reference": null,
+   "caveat": null
+  },
+  "lot_size": {
+   "meaning": "Lot size.",
+   "unit": "shares",
+   "terminology": "lot size",
+   "reference": null,
+   "caveat": null
+  },
+  "fetched_at": {
+   "meaning": "Fetch time (text ISO).",
+   "unit": "timestamp text",
+   "terminology": "fetch time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

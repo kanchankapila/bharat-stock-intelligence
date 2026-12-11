@@ -1,0 +1,65 @@
+{
+ "table": "market_breadth",
+ "purpose": "Daily market breadth: share of stocks above the 200-DMA, advance/decline ratio, share at 20-day highs, net new highs minus lows.",
+ "grain": "(date): one row per session",
+ "category": "macro_market",
+ "status": "live",
+ "producers": [
+  "src/server/market_breadth.py",
+  "src/server/mc_advance_decline_fetcher.py"
+ ],
+ "source": "market_breadth.py and mc_advance_decline_fetcher.py.",
+ "training_use": "context",
+ "scoring": {
+  "verdict": "already_used",
+  "reason": "Regime/exit-policy and feature input; market-wide."
+ },
+ "caveats": [
+  "A --days N top-up once nulled older pct_above_200dma rows (AF-20261129-03).",
+  "One thin session (Muhurat) once collapsed breadth to a handful of names (AF-20261129-01)."
+ ],
+ "columns": {
+  "date": {
+   "meaning": "Trading session the row describes (IST calendar date).",
+   "unit": "date",
+   "terminology": "session date",
+   "reference": null,
+   "caveat": null
+  },
+  "pct_above_200dma": {
+   "meaning": "Share of stocks closing above their 200-DMA.",
+   "unit": "fraction",
+   "terminology": "breadth above 200-DMA",
+   "reference": null,
+   "caveat": null
+  },
+  "adv_decline_ratio": {
+   "meaning": "Advancers / (advancers + decliners).",
+   "unit": "fraction",
+   "terminology": "A/D ratio",
+   "reference": null,
+   "caveat": "written ~19:50 IST; the 16:45 regime run sees the previous session"
+  },
+  "pct_at_20d_high": {
+   "meaning": "Share of stocks at a 20-day high.",
+   "unit": "fraction",
+   "terminology": "20-day highs",
+   "reference": null,
+   "caveat": null
+  },
+  "net_highs_lows": {
+   "meaning": "(new highs - new lows) / universe.",
+   "unit": "fraction",
+   "terminology": "net highs-lows",
+   "reference": null,
+   "caveat": null
+  },
+  "computed_at": {
+   "meaning": "When computed (text ISO).",
+   "unit": "timestamp text",
+   "terminology": "compute time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

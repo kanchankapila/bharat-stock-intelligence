@@ -1,0 +1,68 @@
+{
+ "table": "signal_type_weights",
+ "purpose": "Reward-engine weight per technical signal type by regime and sector (0.3 floor, 2.0 cap).",
+ "grain": "(signal_type, regime, sector)",
+ "category": "model_output",
+ "status": "live",
+ "producers": [
+  "src/server/reward_engine.py"
+ ],
+ "source": "reward_engine.py.",
+ "training_use": "forbidden",
+ "scoring": {
+  "verdict": "already_used",
+  "reason": "Learned multipliers used by technical scoring; unmeasured as edge."
+ },
+ "caveats": [],
+ "columns": {
+  "id": {
+   "meaning": "Surrogate row id assigned by the database.",
+   "unit": "integer",
+   "terminology": "surrogate key",
+   "reference": null,
+   "caveat": null
+  },
+  "signal_type": {
+   "meaning": "Signal type.",
+   "unit": "text",
+   "terminology": "signal type",
+   "reference": null,
+   "caveat": null
+  },
+  "regime": {
+   "meaning": "Regime.",
+   "unit": "text",
+   "terminology": "regime",
+   "reference": null,
+   "caveat": null
+  },
+  "sector": {
+   "meaning": "Sector label from the source's own taxonomy (not harmonised across vendors).",
+   "unit": "text",
+   "terminology": "sector",
+   "reference": null,
+   "caveat": null
+  },
+  "weight": {
+   "meaning": "Weight multiplier.",
+   "unit": "ratio",
+   "terminology": "weight",
+   "reference": null,
+   "caveat": null
+  },
+  "sample_count": {
+   "meaning": "Graded signals behind it.",
+   "unit": "count",
+   "terminology": "sample size",
+   "reference": null,
+   "caveat": null
+  },
+  "last_updated": {
+   "meaning": "Update time (text).",
+   "unit": "timestamp text",
+   "terminology": "update time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

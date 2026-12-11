@@ -1,0 +1,71 @@
+{
+ "table": "moneycontrol_screener_stocks",
+ "purpose": "Current members of each MoneyControl pro/technical scan, with first/last seen.",
+ "grain": "(scan_id, mcsymbol): one row per current membership",
+ "category": "screener",
+ "status": "live",
+ "producers": [
+  "src/server/moneycontrolScreener.ts"
+ ],
+ "source": "MoneyControl scans via moneycontrolScreener.ts.",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "already_used",
+  "reason": "Feeds confluence and the screener score; screeners as trades lose (AF-20261026-72)."
+ },
+ "caveats": [
+  "symbol is NULL on 10% (unmapped MC codes).",
+  "Current-state snapshot; history is in screener_appearances."
+ ],
+ "columns": {
+  "scan_id": {
+   "meaning": "MoneyControl scan id.",
+   "unit": "text",
+   "terminology": "screener id",
+   "reference": null,
+   "caveat": null
+  },
+  "mcsymbol": {
+   "meaning": "MoneyControl code.",
+   "unit": "text",
+   "terminology": "MC code",
+   "reference": null,
+   "caveat": null
+  },
+  "stock_name": {
+   "meaning": "Name as MC prints it.",
+   "unit": "text",
+   "terminology": "company name",
+   "reference": null,
+   "caveat": null
+  },
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "first_seen": {
+   "meaning": "First seen in the scan (text date).",
+   "unit": "date text",
+   "terminology": "first seen",
+   "reference": null,
+   "caveat": null
+  },
+  "last_seen": {
+   "meaning": "Last seen (text date).",
+   "unit": "date text",
+   "terminology": "last seen",
+   "reference": null,
+   "caveat": null
+  },
+  "observed_session": {
+   "meaning": "Session of the observation.",
+   "unit": "date",
+   "terminology": "session date",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

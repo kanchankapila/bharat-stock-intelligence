@@ -1,0 +1,47 @@
+{
+ "table": "nt_fno_expiry",
+ "purpose": "F&O symbols with their upcoming expiries and lot sizes from NiftyTrader.",
+ "grain": "(symbol, expiry): one row per symbol per expiry",
+ "category": "reference_master",
+ "status": "live",
+ "producers": [
+  "src/server/sync_nt_fno_symbols.py"
+ ],
+ "source": "NiftyTrader via sync_nt_fno_symbols.py.",
+ "training_use": "context",
+ "scoring": {
+  "verdict": "context_only",
+  "reason": "Calendar/reference."
+ },
+ "caveats": [],
+ "columns": {
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "exchange": {
+   "meaning": "Exchange code (NSE/BSE).",
+   "unit": "text",
+   "terminology": "exchange",
+   "reference": null,
+   "caveat": null
+  },
+  "expiry": {
+   "meaning": "Expiry date (text).",
+   "unit": "date text",
+   "terminology": "expiry",
+   "reference": null,
+   "caveat": null
+  },
+  "lot_size": {
+   "meaning": "Lot size.",
+   "unit": "shares",
+   "terminology": "lot size",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

@@ -1,0 +1,78 @@
+{
+ "table": "mc_earnings_forecast",
+ "purpose": "MoneyControl consensus forecasts per stock per fiscal year (EPS, revenue, net profit: high, low, average and actual).",
+ "grain": "(symbol, date, metric_type): one row per fiscal year per metric (latest consensus only)",
+ "category": "fundamentals",
+ "status": "live",
+ "producers": [
+  "src/server/moneycontrol_fetcher.py"
+ ],
+ "source": "MoneyControl via moneycontrol_fetcher.py.",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "candidate",
+  "reason": "Keeps only the latest consensus; revisions are testable only through fundamental_observations (from 2026-10-24) and the earnings-revision shadow arm."
+ },
+ "caveats": [
+  "date is a fiscal-year label ('Mar 2027'), not an observation date.",
+  "Overwritten in place: no history here."
+ ],
+ "columns": {
+  "symbol": {
+   "meaning": "NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "date": {
+   "meaning": "Fiscal year the forecast is for (text, 'Mar 2027').",
+   "unit": "text",
+   "terminology": "fiscal year",
+   "reference": null,
+   "caveat": null
+  },
+  "metric_type": {
+   "meaning": "eps, revenue or netProfit.",
+   "unit": "text",
+   "terminology": "metric",
+   "reference": null,
+   "caveat": null
+  },
+  "high": {
+   "meaning": "Highest analyst estimate.",
+   "unit": "INR or INR crore",
+   "terminology": "high estimate",
+   "reference": null,
+   "caveat": null
+  },
+  "low": {
+   "meaning": "Lowest estimate.",
+   "unit": "INR or INR crore",
+   "terminology": "low estimate",
+   "reference": null,
+   "caveat": null
+  },
+  "avg": {
+   "meaning": "Mean estimate (consensus).",
+   "unit": "INR or INR crore",
+   "terminology": "consensus",
+   "reference": null,
+   "caveat": null
+  },
+  "actual": {
+   "meaning": "Reported value once known.",
+   "unit": "INR or INR crore",
+   "terminology": "actual",
+   "reference": null,
+   "caveat": null
+  },
+  "fetched_at": {
+   "meaning": "Fetch time (text).",
+   "unit": "timestamp text",
+   "terminology": "fetch time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}
