@@ -183,13 +183,12 @@ def file_staleness_override_applies(baseline_metrics: dict | None,
 # than from a since-fixed leak, and therefore invisible to the age/rejection-count math (a
 # model that keeps winning on CV never accumulates rejections, so it never goes "stale").
 #
-# Thresholds deliberately mirror factor_edge.py's own _verdict(): USABLE requires
-# |rank_IC| >= 0.03 AND hit_AUC >= 0.55, and a reading under MIN_DATES_RELIABLE=20 dates is
-# LOW-DATA. Keeping one bar means "the gate says the incumbent has no edge" and "measurement.md
-# says the incumbent has no edge" can never disagree.
+# The bar is factor_edge.py's own persisted verdict, not a copy of its thresholds: the incumbent
+# holds an edge when its latest run reads USABLE on the whole universe (regime ALL). Until
+# 2026-12-11 this file mirrored the old rule (|rank_IC| >= 0.03 AND hit_AUC >= 0.55); the owner
+# replaced the AUC half with a calibrated significance test on the daily IC series
+# (AF-20261210-15), and reading the verdict means the two can never drift apart again.
 
-LIVE_EDGE_MIN_IC = 0.03
-LIVE_EDGE_MIN_AUC = 0.55
 LIVE_EDGE_MIN_DATES = 20
 # ponytail: weekly grade (ml-weekly-retrain) plus one missed run; nothing smarter than an age bound.
 # A 2026-09-27 reading decided the 2026-12-09 promotion because nothing re-graded it (AF-20261210-12).
@@ -201,16 +200,17 @@ def live_edge_verdict(conn, table_name: str, score_col: str,
     """Realized-forward-return reading for a scored column, from the most recent factor_edge.py
     run recorded in factor_edge_history.
 
-    Takes the BEST horizon of that run (MAX over rank_ic/hit_auc/dates), deliberately: this
-    reading is used to decide whether an incumbent's edge is too weak to defend its CV baseline,
-    so being generous to the incumbent keeps the override conservative -- it can only fire when
-    even the incumbent's best horizon fails.
+    Takes the BEST horizon of that run (MAX over rank_ic/hit_auc/dates, and USABLE on any
+    horizon), deliberately: this reading is used to decide whether an incumbent's edge is too weak
+    to defend its CV baseline, so being generous to the incumbent keeps the override conservative
+    -- it can only fire when even the incumbent's best horizon fails.
 
     Returns None if the column has never been graded, or its latest grade is older than
     max_age_days (an old reading describes an older model and an older tape)."""
     try:
         row = conn.execute(
-            "SELECT MAX(rank_ic), MAX(hit_auc), MAX(dates), MAX(run_at) FROM factor_edge_history "
+            "SELECT MAX(rank_ic), MAX(hit_auc), MAX(dates), MAX(run_at), "
+            "BOOL_OR(regime = 'ALL' AND verdict = 'USABLE') FROM factor_edge_history "
             "WHERE table_name = ? AND score_col = ? AND run_at = ("
             "  SELECT MAX(run_at) FROM factor_edge_history "
             "  WHERE table_name = ? AND score_col = ?)",
@@ -232,28 +232,27 @@ def live_edge_verdict(conn, table_name: str, score_col: str,
         graded = graded.astimezone().replace(tzinfo=None)
     if (datetime.datetime.now() - graded).days > max_age_days:
         return None
-    return {'rank_ic': float(row[0]), 'hit_auc': float(row[1]), 'dates': int(row[2] or 0)}
+    return {'rank_ic': float(row[0]), 'hit_auc': float(row[1]), 'dates': int(row[2] or 0),
+            'usable': bool(row[4])}
 
 
 def live_edge_is_unproven(verdict: Optional[dict],
-                           min_ic: float = LIVE_EDGE_MIN_IC,
-                           min_auc: float = LIVE_EDGE_MIN_AUC,
                            min_dates: int = LIVE_EDGE_MIN_DATES) -> Tuple[bool, str]:
     """(is_unproven, reason) for a live_edge_verdict() reading.
 
     "Unmeasured" is NOT the same as "measured and bad", and this returns False for both the
     never-graded and the too-thin case on purpose: a newly-scored column with 3 dates behind it
     must not be allowed to override its own baseline on no evidence. Only a reading with
-    >= min_dates dates that still fails the USABLE bar counts as unproven."""
+    >= min_dates dates whose factor_edge verdict is not USABLE counts as unproven."""
     if not verdict:
         return False, "no realized-edge reading yet"
     if verdict['dates'] < min_dates:
         return False, f"realized-edge reading too thin ({verdict['dates']} dates < {min_dates})"
-    if abs(verdict['rank_ic']) >= min_ic and verdict['hit_auc'] >= min_auc:
-        return False, (f"live edge holds (rank_ic={verdict['rank_ic']:.4f}, "
-                        f"hit_auc={verdict['hit_auc']:.4f}, {verdict['dates']} dates)")
-    return True, (f"live rank_ic={verdict['rank_ic']:.4f} / hit_auc={verdict['hit_auc']:.4f} over "
-                   f"{verdict['dates']} dates fails IC>={min_ic} AND AUC>={min_auc}")
+    if verdict['usable']:
+        return False, (f"live edge holds: factor_edge reads USABLE (rank_ic={verdict['rank_ic']:.4f}, "
+                        f"{verdict['dates']} dates)")
+    return True, (f"live rank_ic={verdict['rank_ic']:.4f} over {verdict['dates']} dates is not USABLE "
+                   f"(factor_edge: |IC| >= 0.03 and calibrated IC p < 0.05)")
 
 @dataclass(frozen=True)
 class PromotionDecision:

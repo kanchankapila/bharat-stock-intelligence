@@ -22,8 +22,8 @@ import ml_ensemble
 
 
 # The real live reading for technical_signals.win_probability, 2026-08-21.
-DEAD_EDGE = {"rank_ic": 0.1004, "hit_auc": 0.5351, "dates": 34}
-REAL_EDGE = {"rank_ic": 0.0800, "hit_auc": 0.5800, "dates": 40}
+DEAD_EDGE = {"rank_ic": 0.1004, "hit_auc": 0.5351, "dates": 34, "usable": False}
+REAL_EDGE = {"rank_ic": 0.0800, "hit_auc": 0.5800, "dates": 40, "usable": True}
 # model_registry id=220: best CV of all 59 registered ensemble candidates.
 INCUMBENT = {"id": 220, "cv_auc": 0.7664, "test_auc": 0.6767,
              "trained_at": "2026-08-09T16:22:07+00:00", "label": "horizon"}

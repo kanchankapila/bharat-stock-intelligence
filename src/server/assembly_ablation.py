@@ -322,18 +322,21 @@ def main(start, horizons, entry, persist, min_per_date, min_n):
             if res is None:
                 print(f"{arm:<32}{N:>5}d{'--':>10}{'--':>10}{'--':>9}{'--':>7}  insufficient")
                 continue
-            mic, auc, n, dates = res
-            vd = fe._verdict(mic, auc, dates)
+            mic, auc, n, dates, symbols, ic_p = res
+            vd = fe._verdict(mic, ic_p, dates, symbols, N)
             print(f"{arm:<32}{N:>5}d{mic:>10.4f}{auc:>10.4f}{n:>9}{dates:>7}  {vd}")
             if persist:
                 suffix = "" if entry == "close" else "__open_entry"
                 con.execute(
                     "INSERT INTO factor_edge_history "
-                    "(run_at,table_name,score_col,regime,horizon_days,rank_ic,hit_auc,n,dates,verdict) "
-                    "VALUES (?,?,?,?,?,?,?,?,?,?) ON CONFLICT DO NOTHING",
+                    "(run_at,table_name,score_col,regime,horizon_days,rank_ic,hit_auc,n,dates,verdict,"
+                    "eff_dates,symbols,ic_p) "
+                    "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT DO NOTHING",
                     (run_at, f"assembly_ablation{suffix}", arm, "ALL", N,
                      None if mic != mic else round(mic, 4),
-                     None if auc != auc else round(auc, 4), n, dates, vd))
+                     None if auc != auc else round(auc, 4), n, dates, vd,
+                     round(fe._effective_dates(dates, N), 2), symbols,
+                     None if ic_p != ic_p else round(ic_p, 4)))
         print()
     if persist:
         con.commit()

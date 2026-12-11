@@ -685,6 +685,7 @@ CREATE TABLE IF NOT EXISTS "factor_edge_history" (
   "verdict" TEXT,
   "eff_dates" REAL,
   "symbols" INTEGER,
+  "ic_p" REAL,
   PRIMARY KEY ("run_at", "table_name", "score_col", "regime", "horizon_days")
 );
 

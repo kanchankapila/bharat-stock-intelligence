@@ -121,8 +121,12 @@ rather than assume. Full narrative for anything here: `docs/measurement-history.
   USABLE rows are superseded, so none remains. At h5, 11 columns graded `no edge`, 5 read DEGENERATE-XS (41-symbol banking
   ratios) and 62 are LOW-DATA. Those 62 started later than the table and hold only 62-76 dates; they reach 100 in about
   2027-01-18..02-03. `flyer_probability` is no longer written.
-- **Judgement, not a frozen result:** gate options are with the owner (AF-20261210-15). Until a decision, quote "no edge" as
-  "fails AUC >= 0.55, which needs IC ~0.11", and state the IC beside it.
+- **The bar changed on 2026-12-11.** The owner chose this after the results above, so it is a ruling, not a frozen result
+  (AF-20261210-15). `USABLE` now means |rank IC| >= 0.03 AND calibrated Newey-West p < 0.05 on the daily IC series
+  (`signal_eval.calibrated_nw`, two-sided, persisted as `factor_edge_history.ic_p`). hit_AUC is still reported but no
+  longer gates. `model_promotion` reads that persisted verdict. **Verdicts written before 2026-12-11 used the AUC rule and
+  are not comparable** (their `ic_p` is NULL). USABLE is one test per reading, not corrected for multiple testing across
+  columns. It says the ordering is real, not that it pays: `factor_backtest.py` remains the arbiter.
 
 ### 2026-12-08 — smart-money structure events (BOS/CHoCH, sweeps, FVG/order-block retests): no long entry; four weak avoid filters (AF-20261207-04)
 

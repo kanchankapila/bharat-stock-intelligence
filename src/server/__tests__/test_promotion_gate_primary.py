@@ -30,9 +30,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from model_promotion import promotion_decision
 
-PROVEN = {"rank_ic": 0.08, "hit_auc": 0.57, "dates": 40}
-FAILING = {"rank_ic": 0.001, "hit_auc": 0.50, "dates": 40}
-THIN = {"rank_ic": 0.30, "hit_auc": 0.80, "dates": 3}
+PROVEN = {"rank_ic": 0.08, "hit_auc": 0.57, "dates": 40, "usable": True}
+FAILING = {"rank_ic": 0.001, "hit_auc": 0.50, "dates": 40, "usable": False}
+THIN = {"rank_ic": 0.30, "hit_auc": 0.80, "dates": 3, "usable": True}
 
 
 def d(**kw):

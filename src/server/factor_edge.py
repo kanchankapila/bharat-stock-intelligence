@@ -21,9 +21,10 @@ Reusable for any table with (symbol, date, <score>) columns:
   python factor_edge.py --table technical_signals --scores ext_t80_tech_score,ext_mojo_quality_rank --by-regime
   python factor_edge.py --table trendlyne_dvm_scores --scores m_score --horizons 5,10,21,63 --quantiles
 
-Verdict thresholds (per horizon, needs dates>=20 to count): usable factor if |rank_IC|>=0.03
-AND hit_AUC>=0.55; otherwise "no edge". Momentum-style scores are expected to invert sign in
-mean-reverting regimes, so read IC sign alongside AUC.
+Verdict thresholds (per horizon, needs eff_dates>=20 and symbols>=50 to count): usable factor if
+|rank_IC|>=0.03 AND the daily IC series is significant (calibrated Newey-West p < 0.05, see
+_verdict); otherwise "no edge". hit_AUC is reported, not gated. Momentum-style scores are expected
+to invert sign in mean-reverting regimes, so read IC sign.
 """
 import argparse
 import re
@@ -37,12 +38,15 @@ from scipy.stats import spearmanr
 from sklearn.metrics import roc_auc_score
 
 from db_compat import connect
+from signal_eval import calibrated_nw
 
 MIN_DATES_RELIABLE = 20
 # factor_backtest.py -- this repo's own arbiter -- forms top-50 portfolios. A factor whose
 # universe cannot fill one is not measurable as a cross-sectional signal here, however clean
 # its rank IC looks. Measured 2026-09-12: pledge_chg_qoq read AUC 0.605 on 26 symbols.
 MIN_SYMBOLS_XS = 50
+MIN_ABS_IC = 0.03
+MAX_IC_P = 0.05
 
 
 def _load(con, table, symbol_col, date_col, scores):
@@ -124,7 +128,8 @@ def _metrics(d, score, N, min_per_date, min_n):
     mic = float(ics.mean()) if len(ics) else float("nan")
     y = (d[f"xs_{N}"] > 0).astype(int)
     auc = float(roc_auc_score(y, d[score])) if y.nunique() > 1 else float("nan")
-    return mic, auc, len(d), int(d["date"].nunique()), int(d["symbol"].nunique())
+    ic_p = calibrated_nw(ics.sort_index(), N)["p_cal"]
+    return mic, auc, len(d), int(d["date"].nunique()), int(d["symbol"].nunique()), ic_p
 
 
 def _mean_benchmark(d, score, N, min_per_date, top_k=50):
@@ -177,14 +182,23 @@ def _effective_dates(dates, horizon):
     return dates / max(horizon, 1)
 
 
-def _verdict(mic, auc, dates, symbols, horizon):
+def _verdict(mic, ic_p, dates, symbols, horizon):
+    """USABLE = an economically non-trivial rank IC that is also distinguishable from zero.
+
+    Owner decision 2026-12-11 (AF-20261210-15). The old second half, hit_AUC >= 0.55, needs a rank
+    IC of about 0.11 under a per-date Gaussian model, so it decided every verdict: of 31 powered
+    readings it passed one. `ic_p` is signal_eval.calibrated_nw's p for the daily IC series: a
+    Newey-West t read against a simulated null with the same overlap, because the raw HAC t
+    over-rejects at these lengths. A USABLE reading is an ordering claim; whether a book pays is
+    still factor_backtest.py's call.
+    """
     if symbols < MIN_SYMBOLS_XS:
         return "DEGENERATE-XS"
     if _effective_dates(dates, horizon) < MIN_DATES_RELIABLE:
         return "LOW-DATA"
-    if np.isnan(mic) or np.isnan(auc):
+    if np.isnan(mic) or np.isnan(ic_p):
         return "n/a"
-    if abs(mic) >= 0.03 and auc >= 0.55:
+    if abs(mic) >= MIN_ABS_IC and ic_p < MAX_IC_P:
         return "USABLE"
     return "no edge"
 
@@ -204,6 +218,7 @@ def _ensure_history(con):
             eff_dates     REAL,
             symbols       INTEGER,
             verdict       TEXT,
+            ic_p          REAL,
             PRIMARY KEY (run_at, table_name, score_col, regime, horizon_days)
         )
     """)
@@ -258,7 +273,7 @@ def run(table, scores, symbol_col, date_col, horizons, by_regime, min_per_date, 
         groups = [("ALL", m)] + [(r, g) for r, g in m.groupby("regime")]
 
     print()
-    print(f"{'score':22} {'regime':9} {'horiz':5} {'rank_IC':>8} {'hit_AUC':>8} {'n':>7} {'dates':>6} {'eff':>7} {'syms':>5}  "
+    print(f"{'score':22} {'regime':9} {'horiz':5} {'rank_IC':>8} {'IC_p':>6} {'hit_AUC':>8} {'n':>7} {'dates':>6} {'eff':>7} {'syms':>5}  "
           f"{'top50_exc':>9} {'t_eff':>6}  verdict")
     print("-" * 116)
     for score in scores:
@@ -267,8 +282,8 @@ def run(table, scores, symbol_col, date_col, horizons, by_regime, min_per_date, 
                 res = _metrics(g, score, N, min_per_date, min_n)
                 if res is None:
                     continue
-                mic, auc, n, dates, symbols = res
-                vd = _verdict(mic, auc, dates, symbols, N)
+                mic, auc, n, dates, symbols, ic_p = res
+                vd = _verdict(mic, ic_p, dates, symbols, N)
                 eff = _effective_dates(dates, N)
                 exc, t_eff, _ = _mean_benchmark(g, score, N, min_per_date)
                 # A positive rank_IC beside a NEGATIVE top50_exc is the median-beater trap: the
@@ -276,7 +291,7 @@ def run(table, scores, symbol_col, date_col, horizons, by_regime, min_per_date, 
                 # here rather than leaving it to be rediscovered by a backtest.
                 flag = "  <-- median-beater: +IC but top-50 LOSES to universe mean" \
                     if (mic == mic and exc == exc and mic > 0 and exc < 0) else ""
-                print(f"{score:22} {reg_name:9} {N:4}d {mic:8.3f} {auc:8.3f} {n:7} {dates:6} "
+                print(f"{score:22} {reg_name:9} {N:4}d {mic:8.3f} {ic_p:6.3f} {auc:8.3f} {n:7} {dates:6} "
                       f"{eff:7.1f} {symbols:5}  "
                       f"{'n/a' if exc != exc else f'{exc*100:+8.3f}%'} "
                       f"{'n/a' if t_eff != t_eff else f'{t_eff:6.2f}'}  {vd}{flag}")
@@ -286,12 +301,13 @@ def run(table, scores, symbol_col, date_col, horizons, by_regime, min_per_date, 
                     con.execute(
                         "INSERT INTO factor_edge_history "
                         "(run_at,table_name,score_col,regime,horizon_days,rank_ic,hit_auc,n,dates,"
-                        "eff_dates,symbols,verdict) "
-                        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT DO NOTHING",
+                        "eff_dates,symbols,verdict,ic_p) "
+                        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT DO NOTHING",
                         (run_at, history_table, score, reg_name, N,
                          None if mic != mic else round(mic, 4),
                          None if auc != auc else round(auc, 4),
-                         n, dates, round(eff, 2), symbols, vd),
+                         n, dates, round(eff, 2), symbols, vd,
+                         None if ic_p != ic_p else round(ic_p, 4)),
                     )
 
     if persist:

@@ -33,7 +33,7 @@ import factor_edge as fe
 
 def test_narrow_cross_section_is_not_usable():
     """26 symbols cannot produce a cross-sectional verdict, however good the numbers look."""
-    vd = fe._verdict(mic=0.1915, auc=0.6051, dates=45, symbols=26, horizon=21)
+    vd = fe._verdict(mic=0.1915, ic_p=0.001, dates=45, symbols=26, horizon=21)
     assert vd != "USABLE", (
         f"a 26-symbol panel read {vd!r}; pledge_chg_qoq's real 2026-09-11 reading"
     )
@@ -41,7 +41,7 @@ def test_narrow_cross_section_is_not_usable():
 
 def test_overlapping_windows_do_not_count_as_independent_dates():
     """33 daily dates at h=21 is ~1.6 independent observations, not 33."""
-    vd = fe._verdict(mic=0.1877, auc=0.6203, dates=33, symbols=1005, horizon=21)
+    vd = fe._verdict(mic=0.1877, ic_p=0.001, dates=33, symbols=1005, horizon=21)
     assert vd != "USABLE", (
         f"33 dates at h=21 read {vd!r}; that is 1.6 independent periods "
         f"against MIN_DATES_RELIABLE={fe.MIN_DATES_RELIABLE}"
@@ -55,13 +55,13 @@ def test_a_genuinely_powered_panel_still_reads_usable():
     500 daily dates at h=5 is 100 independent periods across 200 names -- if this reads
     anything but USABLE the guard has stopped discriminating and is a mute button.
     """
-    vd = fe._verdict(mic=0.08, auc=0.58, dates=500, symbols=200, horizon=5)
+    vd = fe._verdict(mic=0.08, ic_p=0.001, dates=500, symbols=200, horizon=5)
     assert vd == "USABLE", f"a well-powered panel read {vd!r}"
 
 
 def test_raw_date_count_alone_no_longer_clears_the_bar():
     """The exact shape of the bug: enough raw dates, nowhere near enough independent ones."""
-    powered = fe._verdict(mic=0.08, auc=0.58, dates=500, symbols=200, horizon=5)
-    same_dates_long_horizon = fe._verdict(mic=0.08, auc=0.58, dates=25, symbols=200, horizon=21)
+    powered = fe._verdict(mic=0.08, ic_p=0.001, dates=500, symbols=200, horizon=5)
+    same_dates_long_horizon = fe._verdict(mic=0.08, ic_p=0.001, dates=25, symbols=200, horizon=21)
     assert powered == "USABLE"
     assert same_dates_long_horizon == "LOW-DATA"

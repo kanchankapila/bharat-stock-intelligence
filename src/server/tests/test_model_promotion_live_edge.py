@@ -14,8 +14,7 @@ import sys
 import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from model_promotion import (live_edge_verdict, live_edge_is_unproven,
-                             LIVE_EDGE_MIN_IC, LIVE_EDGE_MIN_AUC, LIVE_EDGE_MIN_DATES)
+from model_promotion import live_edge_verdict, live_edge_is_unproven, LIVE_EDGE_MIN_DATES
 
 
 class _FakeCursor:
@@ -51,14 +50,17 @@ class TestLiveEdgeVerdict:
         # AF-20261210-12: the 2026-12-09 promotion was decided on a 74-day-old grade nothing
         # had refreshed. A reading older than the weekly cadence plus a missed run is ungraded.
         old = (datetime.datetime.now() - datetime.timedelta(days=74)).isoformat()
-        assert live_edge_verdict(_FakeConn(row=(0.0978, 0.5122, 34, old)), "t", "c") is None
+        assert live_edge_verdict(_FakeConn(row=(0.0978, 0.5122, 34, old, False)), "t", "c") is None
         fresh = (datetime.datetime.now() - datetime.timedelta(days=6)).isoformat()
-        assert live_edge_verdict(_FakeConn(row=(0.0978, 0.5122, 34, fresh)), "t", "c") is not None
+        assert live_edge_verdict(_FakeConn(row=(0.0978, 0.5122, 34, fresh, False)), "t", "c") is not None
 
     def test_reads_best_horizon_of_the_latest_run(self):
-        conn = _FakeConn(row=(0.1004, 0.5351, 34, datetime.datetime.now().isoformat()))
+        conn = _FakeConn(row=(0.1004, 0.5351, 34, datetime.datetime.now().isoformat(), True))
         v = live_edge_verdict(conn, "technical_signals", "win_probability")
-        assert v == {"rank_ic": pytest.approx(0.1004), "hit_auc": pytest.approx(0.5351), "dates": 34}
+        assert v == {"rank_ic": pytest.approx(0.1004), "hit_auc": pytest.approx(0.5351), "dates": 34,
+                     "usable": True}
+        # The bar is the harness's own verdict on the whole universe, not a copy of its thresholds.
+        assert "verdict = 'USABLE'" in conn.sql and "regime = 'ALL'" in conn.sql
         # Must scope to the most recent run, not pool every run ever recorded.
         assert "MAX(run_at)" in conn.sql
         assert conn.params == ("technical_signals", "win_probability",
@@ -80,12 +82,13 @@ class TestLiveEdgeIsUnproven:
     def test_the_real_incumbent_reading_is_unproven(self):
         """The actual live reading for technical_signals.win_probability on 2026-08-21."""
         unproven, reason = live_edge_is_unproven(
-            {"rank_ic": 0.1004, "hit_auc": 0.5351, "dates": 34})
+            {"rank_ic": 0.1004, "hit_auc": 0.5351, "dates": 34, "usable": False})
         assert unproven is True
-        assert "0.5351" in reason
+        assert "not USABLE" in reason
 
     def test_a_real_edge_is_defended(self):
-        unproven, _ = live_edge_is_unproven({"rank_ic": 0.08, "hit_auc": 0.58, "dates": 40})
+        unproven, _ = live_edge_is_unproven(
+            {"rank_ic": 0.08, "hit_auc": 0.58, "dates": 40, "usable": True})
         assert unproven is False
 
     def test_never_graded_is_not_unproven(self):
@@ -97,23 +100,19 @@ class TestLiveEdgeIsUnproven:
 
     def test_thin_reading_is_not_unproven(self):
         unproven, reason = live_edge_is_unproven(
-            {"rank_ic": 0.001, "hit_auc": 0.40, "dates": LIVE_EDGE_MIN_DATES - 1})
+            {"rank_ic": 0.001, "hit_auc": 0.40, "dates": LIVE_EDGE_MIN_DATES - 1, "usable": False})
         assert unproven is False, "a LOW-DATA reading must not be allowed to override"
         assert "too thin" in reason
 
-    def test_exactly_at_the_bar_is_defended(self):
+    def test_a_significant_ic_with_auc_near_chance_is_defended(self):
+        # AF-20261210-15: the dominant shape in measurement.md (real rank IC, AUC stalled near
+        # chance) read "unproven" under the old AUC >= 0.55 half. The owner replaced that half with
+        # a significance test on the IC series; the harness's USABLE verdict now carries it.
         unproven, _ = live_edge_is_unproven(
-            {"rank_ic": LIVE_EDGE_MIN_IC, "hit_auc": LIVE_EDGE_MIN_AUC,
-             "dates": LIVE_EDGE_MIN_DATES})
+            {"rank_ic": 0.047, "hit_auc": 0.506, "dates": 122, "usable": True})
         assert unproven is False
 
-    def test_ic_clears_but_auc_fails_is_unproven(self):
-        # The dominant shape in measurement.md: real rank IC, AUC stalled near chance.
-        unproven, _ = live_edge_is_unproven({"rank_ic": 0.12, "hit_auc": 0.54, "dates": 30})
+    def test_a_large_ic_the_harness_did_not_find_significant_is_unproven(self):
+        unproven, _ = live_edge_is_unproven(
+            {"rank_ic": 0.12, "hit_auc": 0.60, "dates": 30, "usable": False})
         assert unproven is True
-
-    def test_negative_ic_counts_as_magnitude(self):
-        # A significantly INVERTED score is not "no signal" -- mirrors factor_edge._verdict's
-        # abs(rank_IC), which exists because momentum-style factors legitimately invert.
-        unproven, _ = live_edge_is_unproven({"rank_ic": -0.20, "hit_auc": 0.60, "dates": 30})
-        assert unproven is False

@@ -141,10 +141,10 @@ def grade_tier(panel, score, tier, horizons=HORIZONS) -> list[dict]:
         d[f"xs_{h}"] = d[key] - d.groupby("date")[key].transform("median")
         res = _metrics(d, "score", h, MIN_SYMBOLS_XS, MIN_N)
         if res is None:
-            mic = auc = float("nan")
+            mic = auc = ic_p = float("nan")
             n, dates, symbols = len(d), int(d["date"].nunique()), int(d["symbol"].nunique())
         else:
-            mic, auc, n, dates, symbols = res
+            mic, auc, n, dates, symbols, ic_p = res
         med_x, mean_x, t_x = _topdecile_excess(d, key, h, MIN_SYMBOLS_XS)
         # Same books, UNclipped returns. factor_backtest benchmarks the raw universe mean, so this is the column
         # comparable with the record; the winsorised one shows how much of a t depends on the clipping.
@@ -154,7 +154,7 @@ def grade_tier(panel, score, tier, horizons=HORIZONS) -> list[dict]:
             "tier": tier, "horizon": h, "label_col": col, "label_convention": conv,
             "rank_ic": mic, "ic_t_eff": _ic_t_eff(d, key, h, MIN_SYMBOLS_XS) if res else float("nan"),
             "hit_auc": auc, "n": n, "dates": dates, "eff_dates": _effective_dates(dates, h), "symbols": symbols,
-            "verdict": _verdict(mic, auc, dates, symbols, h),
+            "ic_p": ic_p, "verdict": _verdict(mic, ic_p, dates, symbols, h),
             "median_benchmark_excess": med_x, "mean_benchmark_excess": mean_x,
             "mean_excess_net_pct": mean_x - ROUND_TRIP_COST_PCT, "mean_excess_t_eff": t_x,
             # +IC machinery beside a book that loses to the universe MEAN: right skew sits in the names the score avoids.
