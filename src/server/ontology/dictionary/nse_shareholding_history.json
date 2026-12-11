@@ -11,7 +11,7 @@
  "training_use": "allowed",
  "scoring": {
   "verdict": "candidate",
-  "reason": "Point-in-time promoter-holding change (broadcast_ts) from 2022; untested as a factor. Not refreshed since 2026-10-09."
+  "reason": "Point-in-time promoter-holding change (broadcast_ts) from 2022; untested as a factor. Refreshed by hand only: last run 2026-10-09, so the September-2026 quarter filings are missing."
  },
  "caveats": [
   "Last fetch 2026-10-09.",

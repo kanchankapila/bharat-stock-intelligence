@@ -11,10 +11,10 @@
  "training_use": "allowed",
  "scoring": {
   "verdict": "candidate",
-  "reason": "Promoter market purchases are a classic signal; history from 2021 with dissemination_ts for point-in-time. Not refreshed since 2026-10-09; untested."
+  "reason": "Promoter market purchases are a classic signal; history 2021 to 2026-05-02 with dissemination_ts for point-in-time. Untested as a ranker input."
  },
  "caveats": [
-  "Last fetch 2026-10-09: stale until the fetcher is scheduled.",
+  "One-shot backfill: the NSE endpoint serves nothing disseminated after 2026-05-02 (tableFreshnessCoverage exclusion, AF-20261008-33), so the table cannot be kept current from it.",
   "Use dissemination_ts, not transaction dates, for availability.",
   "intimation_dt has typos (2028 dates).",
   "buy/sell qty columns are almost all 0; use sec_acq with transaction_type."
