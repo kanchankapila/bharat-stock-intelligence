@@ -1,0 +1,33 @@
+{
+ "table": "agent_strategy_picks",
+ "purpose": "Daily top-5 stock picks per timeframe from the strategist agent, with an entry zone around the current price, an ATR-based stop and three R-multiple targets, a blended score and conviction label. Shown on the agents and AI routers; graded next day by the auditor agent into agent_audit_reports.",
+ "grain": "(run_date, timeframe, rank): one row per pick, up to 5 per timeframe per run",
+ "category": "model_output",
+ "status": "live",
+ "producers": ["src/server/agents/strategist_agent.py"],
+ "source": "derived: technical_signals (today's rows, cmp, signals_json, time_horizon), quant_scores.rank_composite, confluence_signals, market_regimes, stock_ohlcv (ATR)",
+ "training_use": "forbidden",
+ "scoring": {"verdict": "not_applicable", "reason": "An output built from existing scoring inputs (quant_scores, confluence_signals, technical_signals); a parallel pick list, not an input. Depth is thin anyway (103 symbols, median 1 date per symbol)."},
+ "caveats": ["Not the canonical ranking; unified_recommendations is. This is a separate agent list.", "The 15% 'reliability' term looks up screener_reliability by symbol, but that map is keyed by scan_id, so it is always the default 50.", "Prices are the CMP from technical_signals or confluence_signals at run time; levels are not adjusted for later corporate actions.", "The intraday timeframe is attempted but only swing, positional and investment appear in production."],
+ "columns": {
+  "id": {"meaning": "Surrogate row id.", "unit": "id", "terminology": null, "reference": null, "caveat": null},
+  "run_date": {"meaning": "Local date the strategist ran.", "unit": "date", "terminology": null, "reference": null, "caveat": null},
+  "timeframe": {"meaning": "Holding-period bucket. Investment candidates are the top 50 by quant_scores.rank_composite; others are today's technical_signals rows assigned by time_horizon text or long-term signal types (default swing).", "unit": "enum: swing,positional,investment", "terminology": "swing = days to weeks; positional = weeks to months; investment = months+", "reference": null, "caveat": null},
+  "symbol": {"meaning": "NSE symbol of the pick.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "rank": {"meaning": "Position 1-5 within the timeframe by composite_score.", "unit": "count", "terminology": null, "reference": null, "caveat": null},
+  "conviction": {"meaning": "HIGH when composite_score >= 75 and the stock has >= 3 technical signals today; MEDIUM when score >= 60; else LOW.", "unit": "enum: HIGH,MEDIUM,LOW", "terminology": null, "reference": null, "caveat": null},
+  "entry_zone_low": {"meaning": "CMP * 0.995.", "unit": "INR", "terminology": "entry zone", "reference": null, "caveat": null},
+  "entry_zone_high": {"meaning": "CMP * 1.005.", "unit": "INR", "terminology": "entry zone", "reference": null, "caveat": null},
+  "stop_loss": {"meaning": "Entry mid - 2 x ATR(14) from the last 15 stock_ohlcv bars; entry mid * 0.97 when ATR is unavailable.", "unit": "INR", "terminology": "ATR stop: stop placed a multiple of Average True Range below entry", "reference": null, "caveat": null},
+  "target_1": {"meaning": "Entry mid + 1.5R, where R = entry mid - stop_loss.", "unit": "INR", "terminology": "R-multiple target", "reference": null, "caveat": null},
+  "target_2": {"meaning": "Entry mid + 2.5R.", "unit": "INR", "terminology": "R-multiple target", "reference": null, "caveat": null},
+  "target_3": {"meaning": "Entry mid + 4.0R.", "unit": "INR", "terminology": "R-multiple target", "reference": null, "caveat": null},
+  "composite_score": {"meaning": "0.35*quant_rank + 0.30*min(confluence_score,100) + 0.20*(50 + regime bonus) + 0.15*reliability (always 50); regime bonus +15 when BULL regime and bullish screener sentiment, -15 when BULL and bearish.", "unit": "score 0-100", "terminology": null, "reference": null, "caveat": "Reliability term is constant (see caveats)."},
+  "quant_rank": {"meaning": "quant_scores.rank_composite for the symbol (50 when missing).", "unit": "score 0-100", "terminology": null, "reference": null, "caveat": "The 50 default hides missing data."},
+  "confluence_score": {"meaning": "confluence_signals.confluence_score for the symbol (0 when missing).", "unit": "score 0-100", "terminology": "screener confluence", "reference": null, "caveat": null},
+  "regime_alignment": {"meaning": "ALIGNED when screener sentiment is bullish and the latest market_regimes regime is BULL; OPPOSED when bearish in BULL; else NEUTRAL.", "unit": "enum: ALIGNED,OPPOSED,NEUTRAL", "terminology": null, "reference": null, "caveat": null},
+  "supporting_signals_json": {"meaning": "First 5 entries of today's technical_signals.signals_json for the symbol ({type, strength, detail}).", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "narrative": {"meaning": "LLM narrative for the timeframe, stored on the rank-1 row only (empty string on others), or an error string.", "unit": "text", "terminology": null, "reference": null, "caveat": "Empty on ranks 2-5."},
+  "created_at": {"meaning": "Row insert time (column default).", "unit": "timestamptz UTC", "terminology": null, "reference": null, "caveat": null}
+ }
+}

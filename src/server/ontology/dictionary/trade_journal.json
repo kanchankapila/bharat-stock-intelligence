@@ -1,0 +1,38 @@
+{
+ "table": "trade_journal",
+ "purpose": "Journal of the owner's real trades, graded against what the backtest says the same trade should have earned: model (open-to-close from stock_ohlcv) versus real (actual fills) excess return over the liquid-universe mean, net of costs, and the gap between them (execution drag). Built to check the screener-combo setup's edge survives real fills; deep_panel_score.py also reads it.",
+ "grain": "(id): one row per logged trade",
+ "category": "research",
+ "status": "dormant",
+ "producers": ["src/server/trade_journal.py"],
+ "source": "derived: user-entered trades (trade_journal.py log, or the offline JSONL synced later) graded with stock_ohlcv",
+ "training_use": "forbidden",
+ "scoring": {"verdict": "not_applicable", "reason": "Empty (0 rows on 2026-12-10). It is a grading record of the owner's own trades, not a per-stock market input."},
+ "caveats": [
+  "Empty: no trade has been logged to Postgres (rows may exist only in the offline trade_journal.jsonl).",
+  "excess_return_pct treats every trade as long ((exit - entry)/entry); a SHORT trade's real and model excess are sign-wrong.",
+  "Grading uses the same-day open->close bar of trade_date, so it matches only intraday open-to-close trades; multi-day holds are mis-graded.",
+  "Cost is screener_combo_finder.COST_PCT (0.30% round trip since AF-20261126-13); rows graded earlier used 0.15%."
+ ],
+ "columns": {
+  "id": {"meaning": "Writer-issued 12-hex-char uuid fragment, so an offline row synced twice upserts.", "unit": "id", "terminology": null, "reference": null, "caveat": null},
+  "setup": {"meaning": "Name of the setup the trade followed, lower-cased.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "symbol": {"meaning": "NSE symbol, upper-cased.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "signal_date": {"meaning": "Date the setup signalled.", "unit": "date", "terminology": null, "reference": null, "caveat": null},
+  "trade_date": {"meaning": "Date the trade was executed; grading uses this session's bar.", "unit": "date", "terminology": null, "reference": null, "caveat": null},
+  "side": {"meaning": "Trade direction.", "unit": "enum: LONG, SHORT", "terminology": null, "reference": null, "caveat": "Ignored by the grading math (long-only formula)."},
+  "qty": {"meaning": "Quantity traded.", "unit": "shares", "terminology": null, "reference": null, "caveat": null},
+  "entry_price": {"meaning": "Actual entry fill.", "unit": "INR", "terminology": null, "reference": null, "caveat": null},
+  "exit_price": {"meaning": "Actual exit fill.", "unit": "INR", "terminology": null, "reference": null, "caveat": null},
+  "notes": {"meaning": "Free-text notes.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "logged_at": {"meaning": "UTC time the trade was logged.", "unit": "timestamptz UTC", "terminology": null, "reference": null, "caveat": null},
+  "model_open": {"meaning": "stock_ohlcv open of the symbol on trade_date (the backtest's assumed entry).", "unit": "INR", "terminology": null, "reference": null, "caveat": "NULL until graded; stays NULL if the symbol was outside the liquid universe that day."},
+  "model_close": {"meaning": "stock_ohlcv close on trade_date (the backtest's assumed exit).", "unit": "INR", "terminology": null, "reference": null, "caveat": null},
+  "universe_ret": {"meaning": "Mean open-to-close return of the liquid universe (MIN_PRICE / MIN_ADTV filters) on trade_date.", "unit": "fraction (0-1)", "terminology": null, "reference": null, "caveat": "A fraction (0.004 = 0.4%), unlike the *_pct columns."},
+  "model_excess_pct": {"meaning": "((model_close - model_open)/model_open - COST_PCT/100 - universe_ret) x 100.", "unit": "% (0-100)", "terminology": "Excess return: return over the benchmark (here the universe mean), net of costs.", "reference": null, "caveat": null},
+  "real_excess_pct": {"meaning": "Same formula on the actual entry and exit fills.", "unit": "% (0-100)", "terminology": null, "reference": null, "caveat": null},
+  "slippage_pct": {"meaning": "model_excess_pct - real_excess_pct: execution drag (positive = real fills did worse than the model).", "unit": "% (0-100)", "terminology": "Slippage: the gap between the modelled and the achieved price.", "reference": null, "caveat": null},
+  "synced_at": {"meaning": "Time an offline-logged row was pushed into Postgres by 'sync'.", "unit": "timestamptz UTC", "terminology": null, "reference": null, "caveat": null},
+  "created_at": {"meaning": "Row creation time in Postgres.", "unit": "timestamptz UTC", "terminology": null, "reference": null, "caveat": null}
+ }
+}

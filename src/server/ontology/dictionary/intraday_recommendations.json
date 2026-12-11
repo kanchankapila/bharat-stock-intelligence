@@ -1,0 +1,157 @@
+{
+ "table": "intraday_recommendations",
+ "purpose": "Latest intraday pick per stock per session: the intraday score (screener, breakout and reversal components with regime and news tilts), the Buy/Sell/Hold class, conviction and, for gate-open buys, entry/stop/target and size. Served on IntradayPage, commandCenter and market routers, Telegram alerts and scoringService.ts.",
+ "grain": "(symbol, computed_at): one row per stock per session, overwritten each ranker cycle (latest cycle wins)",
+ "category": "model_output",
+ "status": "live",
+ "producers": [
+  "src/server/intraday_ranker.py"
+ ],
+ "source": "derived: live screener memberships, breakout model scores, intraday_ohlcv reversal score, news sentiment, intraday_regime_history, stock_ohlcv ATR",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "This IS the intraday scoring output, not an input to the daily ranker. Grading lives in intraday_recommendation_outcomes."
+ },
+ "caveats": [
+  "Overwritten in place every cycle; for what was known at a given time use intraday_recommendations_history (append-only per cycle).",
+  "Live-facing and gate-aware: when the emission gate is closed a Buy/Sell is shown as Hold with NULL entry/stop/target; the raw pre-gate class is only in the history table.",
+  "Two timestamps: computed_at is the session date as text; computed_ts is the last write time.",
+  "reasoning is generated text, not evidence."
+ ],
+ "columns": {
+  "symbol": {
+   "meaning": "NSE symbol.",
+   "unit": "text",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "computed_at": {
+   "meaning": "Logical trading date of the session (as_of.logical_trading_date()), text YYYY-MM-DD.",
+   "unit": "date",
+   "terminology": null,
+   "reference": null,
+   "caveat": "A date, not a timestamp, despite the name."
+  },
+  "intraday_regime": {
+   "meaning": "Intraday regime label used for the tilt (from intraday_regime.py).",
+   "unit": "enum: RISK_ON, NEUTRAL, RISK_OFF",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "intraday_score": {
+   "meaning": "Weighted mean of present components (screener 0.40, breakout 0.20, reversal 0.40, or learned weights) x regime tilt (1.15/1.0/0.80) x news multiplier, clipped 0-100.",
+   "unit": "score 0-100",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Components missing for a stock are dropped and weights renormalised, so scores from different component sets are not comparable."
+  },
+  "conviction_level": {
+   "meaning": "Direction-aware conviction bucket from unified_ranker._conviction on the displayed class.",
+   "unit": "enum: S_ELITE, A_HIGH, B_MEDIUM, C_LOW, D_MARGINAL",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "classification": {
+   "meaning": "Displayed action from unified_ranker._classify(score, bull, bear), downgraded to Hold when the emission gate is closed.",
+   "unit": "enum: Strong Buy, Buy, Hold, Sell, Strong Sell",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Gate-aware; the pre-gate class is in the history table."
+  },
+  "screener_score": {
+   "meaning": "Aggregate intraday screener evidence for the stock (compute_screener_stock_scores over the session's memberships).",
+   "unit": "score 0-100",
+   "terminology": null,
+   "reference": null,
+   "caveat": "NULL when the stock appeared on no screener."
+  },
+  "breakout_score": {
+   "meaning": "Breakout model probability x 100.",
+   "unit": "score 0-100",
+   "terminology": "Breakout probability: modelled chance of a breakout move.",
+   "reference": null,
+   "caveat": null
+  },
+  "bullish_count": {
+   "meaning": "Number of bullish-bias screeners the stock appeared on this session.",
+   "unit": "count",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "bearish_count": {
+   "meaning": "Number of bearish-bias screeners the stock appeared on this session.",
+   "unit": "count",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "cmp": {
+   "meaning": "Current price at the cycle: today's last intraday_ohlcv close, else the latest daily close.",
+   "unit": "INR",
+   "terminology": "CMP: current market price.",
+   "reference": null,
+   "caveat": "Only for buy-pool rows (97% NULL)."
+  },
+  "entry_price": {
+   "meaning": "Suggested entry, equal to cmp.",
+   "unit": "INR",
+   "terminology": null,
+   "reference": null,
+   "caveat": "97% NULL."
+  },
+  "stop_loss": {
+   "meaning": "cmp x (1 - clamp(0.6 x ATR/cmp, 0.5%, 3%)), ATR = Wilder ATR on 30 daily bars.",
+   "unit": "INR",
+   "terminology": "Stop loss.",
+   "reference": null,
+   "caveat": null
+  },
+  "target_1": {
+   "meaning": "cmp x (1 + clamp(1.0 x ATR/cmp, 0.8%, 5%)).",
+   "unit": "INR",
+   "terminology": "Target.",
+   "reference": null,
+   "caveat": null
+  },
+  "risk_reward": {
+   "meaning": "Target distance over stop distance.",
+   "unit": "ratio",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Mostly the constant 1.67 (1.0/0.6 ATR multiples)."
+  },
+  "position_size_pct": {
+   "meaning": "Suggested allocation: breakout-probability bet size x regime tilt (x0.7 on F&O expiry or imminent results) divided by ATR%, normalised across the pool, x100. Zeroed in the last minutes before close.",
+   "unit": "% (0-100)",
+   "terminology": null,
+   "reference": null,
+   "caveat": "0 for every non-buy row."
+  },
+  "reasoning": {
+   "meaning": "Generated explanation: screener counts, class, regime, reversal, breakout P, news, gate and event-risk notes.",
+   "unit": "text",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Generated text; never a feature."
+  },
+  "computed_ts": {
+   "meaning": "DB time of the latest upsert (CURRENT_TIMESTAMP).",
+   "unit": "timestamp (no zone, server local)",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "news_sentiment": {
+   "meaning": "Stock's recent news sentiment used for the multiplier, rounded to 3 decimals.",
+   "unit": "ratio",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Range -1..1 by construction; 53% NULL (no news)."
+  }
+ }
+}

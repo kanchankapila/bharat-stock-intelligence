@@ -1,0 +1,35 @@
+{
+ "table": "mc_earnings_rapid",
+ "purpose": "MoneyControl 'Results Rapid' quarterly result classifications (better/worse performance, positive/negative turnaround, plus the all-results 'latest results' list) with headline revenue and net profit. mc_earnings_fetcher.py projects the latest yoy/qoq row per stock into technical_signals.earnings_category_* / earnings_np_growth_* / positive_turnaround / negative_turnaround, which ml_ensemble.py and exit_policy.py read.",
+ "grain": "(scid, sub_type, category): one row per MoneyControl company code per comparison basis per result list; a stock appears in 'LR' and in one of BP/WP/PT/NT for the same result, and a superseded quarter is overwritten only if the same category recurs",
+ "category": "fundamentals",
+ "status": "live",
+ "producers": ["src/server/mc_earnings_fetcher.py"],
+ "source": "MoneyControl api.moneycontrol.com/mcapi/v1/earnings/rapid-results (type=BP|WP|PT|NT|LR, subType=yoy|qoq)",
+ "training_use": "caution",
+ "scoring": {"verdict": "already_used", "reason": "mc_earnings_fetcher.update_technical_signals_earnings copies category_score and np_growth of the most recent result_date per symbol into technical_signals (earnings_category_yoy/qoq, earnings_np_growth_yoy/qoq, positive_turnaround, negative_turnaround); ml_ensemble.py and exit_policy.py read those columns."},
+ "caveats": [
+  "No NSE symbol column: scid is MoneyControl's company code and must be mapped through mc_symbol_map / nse_stocks.mcsymbol; MC codes have collided across companies (see memory mc_code_collisions_and_basis_seams_2026_11_18).",
+  "The PK is not dated: an older quarter's row survives in a category the stock did not land in this quarter, so always pick the latest parsed result_date per (scid, sub_type), never the most extreme category_score.",
+  "result_date is free text like 'November 13, 2026'; sort it with TO_DATE(result_date,'FMMonth DD, YYYY'), not as a string.",
+  "ltp and change_pct are the price on the day the list was fetched, not on the result date.",
+  "fetched_at is the last upsert time, so a row's first-availability time is lost; point-in-time joins can leak a later reclassification."
+ ],
+ "columns": {
+  "scid": {"meaning": "MoneyControl company code (scId, item[6] of the API row).", "unit": "id", "terminology": "MoneyControl scId: the vendor's internal company identifier", "reference": null, "caveat": "Not an NSE symbol; map via mc_symbol_map. Some codes look like other tickers (e.g. 'BSE' is Reliance Infrastructure)."},
+  "sub_type": {"meaning": "Comparison basis requested from the API: yoy compares with the same quarter last year, qoq with the previous quarter.", "unit": "enum: yoy, qoq", "terminology": "YoY / QoQ: year-on-year / quarter-on-quarter comparison", "reference": null, "caveat": null},
+  "category": {"meaning": "Which MoneyControl results list the row came from. Measured on live rows: BP rows all have np_growth > 0; WP all <= 0; PT all have np_prev < 0 and growth > 0 (loss to profit); NT all have np_curr < 0 and np_prev >= 0 (profit to loss); LR overlaps all four and is the all-results list.", "unit": "enum: BP, WP, PT, NT, LR", "terminology": "BP better performance, WP worse performance, PT positive turnaround, NT negative turnaround, LR latest results (every reported result)", "reference": null, "caveat": "Letter meanings are inferred from the profit-sign profile of the live rows; LR is not a judgement."},
+  "result_date": {"meaning": "Date MoneyControl lists for the result announcement (item[0]).", "unit": "text date 'Month DD, YYYY'", "terminology": null, "reference": null, "caveat": "Text, not a date type; parse before sorting."},
+  "stock_name": {"meaning": "MoneyControl short display name of the company (item[1]).", "unit": "text", "terminology": null, "reference": null, "caveat": "Short names are ambiguous (e.g. 'Reliance'); never join on it."},
+  "ltp": {"meaning": "Last traded price shown in the list at fetch time (item[3]).", "unit": "INR", "terminology": "LTP: last traded price", "reference": null, "caveat": "Fetch-time price, unadjusted for later corporate actions."},
+  "change_pct": {"meaning": "That day's price change shown in the list at fetch time (item[4]).", "unit": "% (0-100 scale, signed)", "terminology": null, "reference": null, "caveat": "Not the reaction to the result unless fetched on the result day."},
+  "revenue_curr": {"meaning": "Revenue of the reported quarter, from the quarterData row whose label contains 'revenue'.", "unit": "INR crore", "terminology": "Revenue from operations (Ind-AS top line)", "reference": null, "caveat": "Checked: Infosys 49,244 and Reliance 330,601 match their quarterly revenue in crore. Consolidated vs standalone is whatever MC lists; small values like 0-4 are micro-caps, not missing data."},
+  "revenue_prev": {"meaning": "Revenue of the comparison quarter (year-ago for yoy, previous quarter for qoq).", "unit": "INR crore", "terminology": null, "reference": null, "caveat": null},
+  "revenue_growth": {"meaning": "Vendor-computed revenue change vs the comparison quarter.", "unit": "% (0-100 scale, signed)", "terminology": null, "reference": null, "caveat": "NULL in about 9% of rows (vendor gave no growth, e.g. zero base); -100 means revenue went to zero."},
+  "np_curr": {"meaning": "Net profit of the reported quarter, from the quarterData row whose label contains 'net profit'.", "unit": "INR crore", "terminology": "Net profit (PAT): profit after tax", "reference": null, "caveat": "Negative = loss."},
+  "np_prev": {"meaning": "Net profit of the comparison quarter.", "unit": "INR crore", "terminology": null, "reference": null, "caveat": null},
+  "np_growth": {"meaning": "Vendor-computed net profit change vs the comparison quarter.", "unit": "% (0-100 scale, signed)", "terminology": null, "reference": null, "caveat": "Unstable around a near-zero or negative base (values of several hundred percent are common); NULL in about 10% of rows."},
+  "category_score": {"meaning": "Repo mapping of category to an ordinal: BP=2, PT=1, LR=0, WP=-1, NT=-2 (CATEGORY_SCORE in mc_earnings_fetcher.py).", "unit": "score -2..2", "terminology": null, "reference": null, "caveat": "LR=0 does not mean an in-line result; it means the row came from the all-results list. The projection orders by latest result_date first so LR ties are possible."},
+  "fetched_at": {"meaning": "Time of the last upsert of this row.", "unit": "timestamptz UTC stored as text", "terminology": null, "reference": null, "caveat": "Overwritten on every refetch; not the first-seen time."}
+ }
+}

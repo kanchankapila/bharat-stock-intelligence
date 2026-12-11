@@ -1,0 +1,23 @@
+{
+ "table": "mc_stock_scans",
+ "purpose": "Which MoneyControl technical/candlestick scans a stock appeared in on the stock-scans widget (e.g. 'VWAP Breakout', 'Intraday SuperTrend Rider - Bearish', candlestick patterns). Read only by dataQualityChecks.ts.",
+ "grain": "(symbol, scan_name): one row per stock per scan it was ever seen in; never deleted",
+ "category": "screener",
+ "status": "live",
+ "producers": ["src/server/moneycontrol_fetcher.py"],
+ "source": "MoneyControl www.moneycontrol.com/mc/widget/stockscans HTML widget (scraped with BeautifulSoup)",
+ "training_use": "caution",
+ "scoring": {"verdict": "context_only", "reason": "No scoring reader (dataQualityChecks.ts only). Not a candidate as stored: the key has no date, a stock's row is never removed when it leaves a scan and fetched_at is last-seen, so membership on a given session cannot be reconstructed (1,929 symbols, median 4 distinct fetch times). Dated screener membership lives in the screener tables."},
+ "caveats": [
+  "Membership is cumulative: a row means the stock was seen in that scan at least once, last at fetched_at, not that it is in it now.",
+  "Many scans are intraday (VWAP, SuperTrend); the crawl time decides which ones a stock shows.",
+  "Premium scans have description 'Premium Scanner (Details locked)'.",
+  "248 distinct scan names; names are vendor text and can change."
+ ],
+ "columns": {
+  "symbol": {"meaning": "NSE symbol the fetcher processed.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "scan_name": {"meaning": "Scan title from the widget box heading (boxHead), e.g. 'VWAP Breakout', 'Bullish Engulfing'.", "unit": "text", "terminology": "VWAP: volume-weighted average price; SuperTrend: ATR-based trailing trend indicator", "reference": null, "caveat": null},
+  "description": {"meaning": "Sub-text of the box (qtrYr element): the scan's category or explanation, e.g. 'Single Candlestick Pattern', 'Stocks experiencing higher-than-average volume today.'", "unit": "text", "terminology": null, "reference": null, "caveat": "'Premium Scanner (Details locked)' replaces subscriber-only text."},
+  "fetched_at": {"meaning": "Last time the stock was seen in this scan (reset on every upsert).", "unit": "timestamptz UTC stored as text", "terminology": null, "reference": null, "caveat": "Last-seen, not first-seen."}
+ }
+}

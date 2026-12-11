@@ -1,0 +1,101 @@
+{
+ "table": "investsights_pe_band_history",
+ "purpose": "Per-stock daily P/E-band series: the stock's P/E and five band levels showing where it sits against its own valuation history. InvestSights rows give price-level bands; a one-off Trendlyne-derived backfill gives P/E-multiple bands. Read only by dataQualityChecks.ts.",
+ "grain": "(symbol, date, source): one row per stock per chart date per source",
+ "category": "fundamentals",
+ "status": "live",
+ "producers": [
+  "src/server/investsights_pe_band_fetcher.py",
+  "src/server/backfill_pe_valuation_bands.py"
+ ],
+ "source": "InvestSights api/v2/market/pe-band/{symbol}?days=1095 (source='investsights'); backfill_pe_valuation_bands.py trailing 3-year P/E percentiles (source='trendlyne_pe_derived')",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "context_only",
+  "reason": "Per-stock, but InvestSights rebuilds every historical chart point from its current bands, so rows dated on or before 2026-11-17 are NOT point-in-time (a backtest read a look-ahead IC of 0.42); only rows appended after 2026-11-17 (about 3 weeks) are honest. Too thin to measure yet; revisit once months of append-only rows exist."
+ },
+ "caveats": [
+  "Band units differ by source: investsights bands are PRICE levels in INR (band x EPS), trendlyne_pe_derived bands are P/E MULTIPLES. Never mix sources.",
+  "Rows dated on or before 2026-11-17 are vendor-rewritten history (look-ahead); the fetcher is append-only since 2026-11-18 (AF-20261019-02).",
+  "trendlyne_pe_derived rows have NULL price and cover only a short window (2026-07 to 2026-08)."
+ ],
+ "columns": {
+  "symbol": {
+   "meaning": "NSE symbol (InvestSights uses bare NSE symbols).",
+   "unit": "text",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "date": {
+   "meaning": "Chart date of the point.",
+   "unit": "date",
+   "terminology": null,
+   "reference": null,
+   "caveat": "See the 2026-11-17 point-in-time cutoff."
+  },
+  "price": {
+   "meaning": "Stock price on the chart date (InvestSights).",
+   "unit": "INR",
+   "terminology": null,
+   "reference": null,
+   "caveat": "NULL for trendlyne_pe_derived rows."
+  },
+  "pe": {
+   "meaning": "Stock P/E on the date.",
+   "unit": "ratio",
+   "terminology": "Trailing P/E.",
+   "reference": null,
+   "caveat": null
+  },
+  "band_low": {
+   "meaning": "Lowest band: InvestSights low band price level; backfill 10th percentile of trailing 3-year P/E.",
+   "unit": "INR (investsights) | ratio (trendlyne_pe_derived)",
+   "terminology": "P/E band: price levels at fixed P/E multiples from the stock's own history.",
+   "reference": null,
+   "caveat": "Unit depends on source."
+  },
+  "band_mid_low": {
+   "meaning": "Second band: InvestSights mid_low; backfill 25th percentile P/E.",
+   "unit": "INR (investsights) | ratio (trendlyne_pe_derived)",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Unit depends on source."
+  },
+  "band_median": {
+   "meaning": "Middle band: InvestSights median; backfill 50th percentile P/E.",
+   "unit": "INR (investsights) | ratio (trendlyne_pe_derived)",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Unit depends on source."
+  },
+  "band_mid_high": {
+   "meaning": "Fourth band: InvestSights mid_high; backfill 75th percentile P/E.",
+   "unit": "INR (investsights) | ratio (trendlyne_pe_derived)",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Unit depends on source."
+  },
+  "band_high": {
+   "meaning": "Top band: InvestSights high; backfill 90th percentile P/E.",
+   "unit": "INR (investsights) | ratio (trendlyne_pe_derived)",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Unit depends on source; InvestSights' band percentiles are not documented."
+  },
+  "source": {
+   "meaning": "Which writer produced the row.",
+   "unit": "enum: investsights, trendlyne_pe_derived",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "fetched_at": {
+   "meaning": "Write time (text with UTC offset).",
+   "unit": "timestamptz UTC",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

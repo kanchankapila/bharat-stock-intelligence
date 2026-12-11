@@ -1,0 +1,45 @@
+{
+ "table": "index_provider_map",
+ "purpose": "Maps each platform index name to the id a provider uses for it, so index fetchers (MoneyControl OHLC/PE, Trendlyne, NiftyTrader) and indexValuationService.ts can call the provider without hard-coded ids.",
+ "grain": "(index_name, provider): one provider id per index per provider",
+ "category": "reference_master",
+ "status": "live",
+ "producers": [
+  "src/server/sync_mc_index_map.py",
+  "src/server/sync_nt_fno_symbols.py",
+  "src/server/sync_tl_index_map.py"
+ ],
+ "source": "MoneyControl index lists (mc_ohlc, mc_pe), Trendlyne index/sector/industry lists (trendlyne, trendlyne_sector, trendlyne_industry), NiftyTrader F&O index list (nt_index, nt_index_bse)",
+ "training_use": "context",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "Identifier mapping only; no values to score."
+ },
+ "caveats": [
+  "No 'mc_oi' rows exist: mc_index_oi_fetcher.py falls back to its hard-coded {in;NSX: NIFTY50, in;nbx: NIFTYBANK}.",
+  "trendlyne_sector and trendlyne_industry index_name values are sector/industry names, not indices."
+ ],
+ "columns": {
+  "index_name": {
+   "meaning": "Platform's canonical index (or Trendlyne sector/industry) name, e.g. NIFTY50, NIFTYBANK.",
+   "unit": "text",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "provider": {
+   "meaning": "Which provider id space the row belongs to.",
+   "unit": "enum: mc_ohlc, mc_pe, trendlyne, trendlyne_sector, trendlyne_industry, nt_index, nt_index_bse",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "provider_id": {
+   "meaning": "The provider's own id for that index (MoneyControl numeric id, Trendlyne numeric id, NiftyTrader slug such as nifty).",
+   "unit": "id",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Never derive by convention; read it from this table."
+  }
+ }
+}

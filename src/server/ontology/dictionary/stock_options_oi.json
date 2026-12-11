@@ -1,0 +1,32 @@
+{
+ "table": "stock_options_oi",
+ "purpose": "Daily per-stock nearest-expiry option open interest and put-call ratio from NiftyTrader, plus the ATM IV mirrored from stock_option_features. Feeds the PCR_EXTREME signal and pcr_oi in technicalSignalsService.ts, iv_rank / iv_skew via iv_features.py, and oi_net_change_pct via oi_delta_features.py.",
+ "grain": "(symbol, date, expiry): one row per stock per fetch date per expiry (in practice the nearest expiry)",
+ "category": "derivatives",
+ "status": "live",
+ "producers": ["src/server/pcr_fetcher.py", "src/server/stock_option_chain_fetcher.py", "backend-python/app/pcr_engine.py"],
+ "source": "NiftyTrader option-chain-data API (nearest expiry)",
+ "training_use": "allowed",
+ "scoring": {"verdict": "already_used", "reason": "technicalSignalsService.ts reads the latest pcr per symbol (date <= scanDate) for PCR_EXTREME and pcr_oi; iv_features.py reads atm_iv/iv_skew to compute iv_rank onto technical_signals; oi_delta_features.py computes oi_net_change_pct; ml_ensemble.py uses iv_rank and oi_net_change_pct."},
+ "caveats": [
+  "Three writers. pcr_fetcher.py / pcr_engine.py own the OI and PCR columns; stock_option_chain_fetcher.py inserts a row (if absent) and on conflict only overwrites atm_iv and fetched_at.",
+  "call_oi = total_call_oi and put_oi = total_put_oi, and market_pcr = pcr, in every writer: the duplicate columns carry no extra information. market_pcr is NOT a market-wide PCR and NOT a volume PCR (AF-20261005-07).",
+  "fetched_at before 2026-12-10 from pcr_fetcher.py was naive IST wall-clock stored as UTC, so it reads 5h30m late (AF-20261210-04, closed for pcr_fetcher.py). backend-python/app/pcr_engine.py still stamps datetime.now() naive.",
+  "OI is in shares as NiftyTrader reports it, while NSE's own chain uses lots.",
+  "History from 2026-05-25 only (median 105 dates over ~229 symbols)."
+ ],
+ "columns": {
+  "symbol": {"meaning": "NSE symbol of the F&O underlying.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "date": {"meaning": "Calendar date of the fetch run (date.today()).", "unit": "date", "terminology": null, "reference": null, "caveat": null},
+  "expiry": {"meaning": "Expiry of the chain, from the first payload row's expiry_date (the nearest expiry).", "unit": "date", "terminology": "Expiry: last trading day of the option series.", "reference": null, "caveat": "Stored as text; '' if the vendor omitted it."},
+  "call_oi": {"meaning": "Sum of call open interest across all strikes of the nearest expiry (identical to total_call_oi).", "unit": "shares", "terminology": "Open interest: contracts outstanding, expressed in shares.", "reference": null, "caveat": "Duplicate of total_call_oi."},
+  "put_oi": {"meaning": "Sum of put open interest across all strikes of the nearest expiry (identical to total_put_oi).", "unit": "shares", "terminology": "Open interest (puts).", "reference": null, "caveat": "Duplicate of total_put_oi."},
+  "pcr": {"meaning": "Put-call ratio by open interest: total_put_oi / total_call_oi; NULL when call OI is 0.", "unit": "ratio", "terminology": "PCR (OI): put OI divided by call OI; high values are read as hedging/bearish positioning or contrarian-bullish.", "reference": null, "caveat": "Nearest expiry only, so it jumps around expiry rollover."},
+  "total_call_oi": {"meaning": "Sum of call OI across all strikes of the chain.", "unit": "shares", "terminology": null, "reference": null, "caveat": null},
+  "total_put_oi": {"meaning": "Sum of put OI across all strikes of the chain.", "unit": "shares", "terminology": null, "reference": null, "caveat": null},
+  "market_pcr": {"meaning": "Set equal to pcr by every writer.", "unit": "ratio", "terminology": null, "reference": null, "caveat": "Misleading name: not a market-wide PCR and not a volume PCR. Do not use as a separate feature (AF-20261005-07)."},
+  "fetched_at": {"meaning": "Time of the last write.", "unit": "timestamptz UTC", "terminology": null, "reference": null, "caveat": "Rows from pcr_fetcher.py before 2026-12-10 are shifted +5h30m (IST wall-clock stored as UTC)."},
+  "atm_iv": {"meaning": "ATM implied volatility mirrored from stock_option_features.atm_iv by stock_option_chain_fetcher.py (Black-Scholes on the ATM call LTP); pcr_fetcher.py computes it from vendor IVs only when they are non-zero.", "unit": "fraction (0-1)", "terminology": "Implied volatility, annualised.", "reference": null, "caveat": "NiftyTrader leaves equity IVs at 0, so the pcr_fetcher path writes NULL; nearly all values come from the chain fetcher."},
+  "iv_skew": {"meaning": "Intended OTM put IV minus OTM call IV around ATM; NULL on 99.9% of rows because NiftyTrader returns zero equity IVs and the chain fetcher writes NULL.", "unit": "fraction (0-1)", "terminology": "IV skew: difference in implied volatility between downside puts and upside calls.", "reference": null, "caveat": "Effectively dead; use stock_option_features_history.skew_95_105 for a real skew."}
+ }
+}

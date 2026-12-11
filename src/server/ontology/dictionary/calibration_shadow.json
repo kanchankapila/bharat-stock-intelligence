@@ -1,0 +1,20 @@
+{
+ "table": "calibration_shadow",
+ "purpose": "Shadow arm for probability calibration (AF-20261008-17 / AF-20261001-48): an isotonic calibration fitted separately per horizon (1, 5, 15 sessions) on graded technical-signal outcomes, applied to the newest technical_signals.win_probability and frozen before the next session opens, so it can be graded forward against the live pooled calibration. Nothing reads it for scoring.",
+ "grain": "(symbol, date, horizon_days): one frozen calibrated probability per stock per signal date per horizon",
+ "category": "model_output",
+ "status": "live",
+ "producers": ["src/server/ml_calibration.py"],
+ "source": "derived: technical_signals.win_probability, isotonic fit on signal_outcomes (signal_source='technical', outcome WIN vs LOSS/STOP_LOSS)",
+ "training_use": "forbidden",
+ "scoring": {"verdict": "not_applicable", "reason": "A shadow transform of an existing model output (technical_signals.win_probability), written only to be graded; not an independent input. Depth 2,342 symbols x 28 dates since 2026-10-29."},
+ "caveats": ["Rows are frozen with ON CONFLICT DO NOTHING and only written while the latest signal date is before its next 09:15 IST open; a late night run writes nothing for that date.", "Each horizon has its own base rate (1d ~38% WIN, 5d ~64%, 15d ~79% measured 2026-09-24), so prob is not comparable across horizon_days.", "Rows with win_probability exactly 0.5 (the placeholder) are excluded.", "Outcome labels come from signal_outcomes, whose WIN definition is the repo's grading rule, not net-of-cost excess return."],
+ "columns": {
+  "symbol": {"meaning": "NSE symbol.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "date": {"meaning": "technical_signals signal date the probability belongs to.", "unit": "date", "terminology": null, "reference": null, "caveat": null},
+  "horizon_days": {"meaning": "Outcome horizon the calibrator was fitted for.", "unit": "enum: 1,5,15", "terminology": "holding horizon in trading sessions", "reference": null, "caveat": null},
+  "prob": {"meaning": "Isotonic-calibrated probability that the signal is graded WIN at this horizon, from the raw win_probability.", "unit": "fraction (0-1)", "terminology": "calibrated probability (isotonic regression)", "reference": null, "caveat": "Horizon-specific base rate."},
+  "fit_max": {"meaning": "Latest signal date among the outcomes the calibrator was fitted on (ISO date text); only signals dated after it are written.", "unit": "text", "terminology": null, "reference": null, "caveat": "Text, not date."},
+  "fitted_at": {"meaning": "When the row was frozen (default now()).", "unit": "timestamptz UTC", "terminology": null, "reference": null, "caveat": null}
+ }
+}

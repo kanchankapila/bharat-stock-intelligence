@@ -1,0 +1,24 @@
+{
+ "table": "trendlyne_pe_history",
+ "purpose": "Daily trailing P/E per stock. History up to 2026-06-29 is a one-time Trendlyne backfill (vendor's current view, back to 2013-2016); from 2026-07-10 the MoneyControl price feed appends today's P/E daily. Read by trendlyne_fundamentals_fetcher.py for pe_pct_rank_252d / pe_vs_median_1yr (which ml_ensemble.py uses via technical_signals), by factor_backtest.py value factors and by backfill_pe_valuation_bands.py.",
+ "grain": "(symbol, date): one row per stock per date",
+ "category": "fundamentals",
+ "status": "live",
+ "producers": ["src/server/mc_pricefeed_fetcher.py"],
+ "source": "Trendlyne valuation history backfill (to 2026-06-29), then MoneyControl price feed PE field (from 2026-07-10)",
+ "training_use": "caution",
+ "scoring": {"verdict": "already_used", "reason": "trendlyne_fundamentals_fetcher.py computes pe_pct_rank_252d and pe_vs_median_1yr from the last 253 rows; ml_ensemble.py reads those from technical_signals as model features. factor_backtest.py reads pe_ttm for value factors. feature_engineering.py deliberately does NOT use it for trailing_pe (standalone basis)."},
+ "caveats": [
+  "Source seam at 2026-07-10: before it, Trendlyne consolidated-style P/E; after it, MoneyControl P/E, which is standalone-based for some groups. Verified 2026-12-10: ADANIPORTS 29.96 on 2026-06-29 vs 269.88 on 2026-07-10; RELIANCE 21.8 vs 40.4. A 252-day percentile rank that straddles the seam is comparing two definitions.",
+  "There is a gap with no rows between 2026-06-30 and 2026-07-09.",
+  "The pre-seam history was backfilled in one pass (fetched_at 2026-06-30..2026-07-01), so it is the vendor's current view of the past, not a point-in-time series; restatements leak in.",
+  "Negative values are loss-makers (negative TTM EPS), not errors; do not rank them as cheap.",
+  "Despite the trendlyne_ prefix, every row since 2026-07-10 comes from MoneyControl."
+ ],
+ "columns": {
+  "symbol": {"meaning": "NSE trading symbol.", "unit": "text", "terminology": "NSE symbol: the platform's canonical stock identifier.", "reference": null, "caveat": null},
+  "date": {"meaning": "Session date the P/E applies to (the fetch date for the MoneyControl rows).", "unit": "date", "terminology": null, "reference": null, "caveat": null},
+  "pe_ttm": {"meaning": "Price / trailing-twelve-month EPS. MoneyControl rows store the price feed's PE field rounded to 4 decimals; older rows are Trendlyne's historical PE TTM.", "unit": "ratio", "terminology": "P/E TTM: share price divided by earnings per share over the last four reported quarters.", "reference": null, "caveat": "Basis changes at 2026-07-10 (consolidated vs standalone); negative when TTM EPS is negative."},
+  "fetched_at": {"meaning": "When the row was last written (CURRENT_TIMESTAMP on insert/upsert).", "unit": "timestamptz IST/UTC", "terminology": null, "reference": null, "caveat": "TEXT with a +00 (UTC) offset. For pre-seam rows it is the backfill time, not the observation time."}
+ }
+}

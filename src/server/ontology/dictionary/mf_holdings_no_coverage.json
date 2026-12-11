@@ -1,0 +1,19 @@
+{
+ "table": "mf_holdings_no_coverage",
+ "purpose": "Skip-cache for mf_holdings_fetcher.py: symbols for which ET's shareholding endpoint answered cleanly but showed no mutual-fund holding, so the next runs within the cache window do not re-request them. An optimisation only; nothing else reads it.",
+ "grain": "(symbol): one row per symbol last confirmed to have no MF holding data",
+ "category": "operations",
+ "status": "live",
+ "producers": ["src/server/mf_holdings_fetcher.py"],
+ "source": "derived: mf_holdings_fetcher.py run outcome against ET marketservices.indiatimes.com/marketservices/shareholding",
+ "training_use": "forbidden",
+ "scoring": {"verdict": "not_applicable", "reason": "Fetcher bookkeeping, not market data."},
+ "caveats": [
+  "A row means 'no MF holding reported by the vendor as of checked_at', not 'zero MF ownership' in the exchange filing.",
+  "Only rows with checked_at within the fetcher's window are honoured; older rows are ignored, not deleted."
+ ],
+ "columns": {
+  "symbol": {"meaning": "NSE symbol confirmed to have no MF holding in the vendor response.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "checked_at": {"meaning": "Local date (date.today()) the absence was last confirmed.", "unit": "date as text (YYYY-MM-DD)", "terminology": null, "reference": null, "caveat": null}
+ }
+}

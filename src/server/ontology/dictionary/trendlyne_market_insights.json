@@ -1,0 +1,29 @@
+{
+ "table": "trendlyne_market_insights",
+ "purpose": "Trendlyne's pre-classified corporate-event feed (order wins, target upgrades, block deals, IPO listings, management changes...), one row per event already resolved to an NSE ticker. Only dataQualityChecks.ts referenced it; it was replaced by nse_corporate_announcements (AF-20261120-01) and is no longer scheduled.",
+ "grain": "(symbol, label, event_time): one row per Trendlyne-tagged event for one stock at one minute; id is the composite key",
+ "category": "news_events",
+ "status": "retired",
+ "producers": ["src/server/trendlyne_market_insight_fetcher.py"],
+ "source": "Trendlyne https://trendlyne.com/equity/api/market-insight/ (unparameterized, hard-capped at the latest 200 events, about 10 days)",
+ "training_use": "forbidden",
+ "scoring": {"verdict": "not_applicable", "reason": "No scoring reader (only dataQualityChecks.ts mentioned it). Retired: last fetch 2026-11-17, replaced by nse_corporate_announcements; depth is shallow (58 fetch dates, 675 symbols, median 2 events per symbol) and each fetch only sees the last ~200 events, so history is gappy. The fetcher docstring warns label polarity is unmeasured."},
+ "caveats": [
+  "Retired feed: max fetched_at 2026-11-17; the Trendlyne account was deactivated 2026-11-18 and NSE corporate announcements replaced it.",
+  "Each call returns only the latest 200 events, so the archive has holes wherever the daily fetch missed a day.",
+  "label is a vendor tag, not a validated sentiment; do not map it to bullish/bearish without a measurement against realized returns.",
+  "event_time and fetched_at are TEXT, not timestamps; event_time is naive IST, fetched_at carries a +00 (UTC) offset.",
+  "Symbols with no NSE match (new IPO listings, InvITs, numeric codes) were dropped at ingest, so the table is not a complete event list."
+ ],
+ "columns": {
+  "id": {"meaning": "Row key built by the fetcher as 'trendlyne:<symbol>:<label>:<event_time>' because the feed has no stable per-event id.", "unit": "id", "terminology": null, "reference": null, "caveat": "A re-tagged event (same stock and minute, different label) becomes a separate row."},
+  "symbol": {"meaning": "NSE trading symbol from the payload's NSEcode, kept only when it is in the NSE universe.", "unit": "text", "terminology": "NSE symbol: the exchange trading code, the platform's canonical stock identifier.", "reference": null, "caveat": null},
+  "label": {"meaning": "Trendlyne's event-type tag from a fixed vendor taxonomy (about 55 values, e.g. Order Win, Positive Outlook, Block Deal, Fundraise, Target Upgrade, Estimates Beat/Miss, IPO Listing, CEO Appointment).", "unit": "text", "terminology": "Market insight label: Trendlyne's category for a corporate event or broker action.", "reference": "https://trendlyne.com/equity/api/market-insight/", "caveat": "Polarity is not validated; see the table caveat."},
+  "notification": {"meaning": "Trendlyne's one-line human-readable event text (payload field notification), NULL when blank.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "event_time": {"meaning": "Event time parsed from the payload's timeStamp string ('14 Aug, 2026  3:31 PM (IST)') and stored as 'YYYY-MM-DD HH:MM:SS'; unparseable rows were dropped.", "unit": "timestamptz IST/UTC", "terminology": null, "reference": null, "caveat": "TEXT column holding naive IST local time, minute precision; cast before comparing."},
+  "n_color": {"meaning": "Trendlyne's display colour hint (payload nColor). Every stored row is 'neutral'.", "unit": "text", "terminology": null, "reference": null, "caveat": "Constant 'neutral'; carries no information."},
+  "source_url": {"meaning": "Trendlyne page the event links to (payload completeUrl or url): a post, an equity page or a consensus-estimates page.", "unit": "text", "terminology": null, "reference": null, "caveat": "The numeric id in /equity/<id>/ paths is Trendlyne's company id, not an event id."},
+  "source": {"meaning": "Provider tag, always 'trendlyne'.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "fetched_at": {"meaning": "When the row was last written by the fetcher (DB default CURRENT_TIMESTAMP, refreshed on upsert).", "unit": "timestamptz IST/UTC", "terminology": null, "reference": null, "caveat": "TEXT column with a +00 (UTC) offset; it is the capture time, not the event time."}
+ }
+}

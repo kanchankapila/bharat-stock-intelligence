@@ -1,0 +1,89 @@
+{
+ "table": "intraday_ohlcv",
+ "purpose": "15-minute OHLCV bars (with session VWAP) for NSE stocks and a few indices, the intraday price panel behind the intraday ranker's live price, the intraday outcome resolver, intraday_features.py and the live screener resolver.",
+ "grain": "(symbol, datetime, interval): one row per stock per 15-minute bar",
+ "category": "intraday",
+ "status": "live",
+ "producers": [
+  "src/server/intraday_fetcher.py",
+  "src/server/moneycontrol_fetcher.py"
+ ],
+ "source": "MoneyControl TechCharts history (resolution=15, keyed by raw NSE ticker) and Yahoo Finance v8/finance/chart <symbol>.NS interval=15m, universe split between them with fallback; indices (NIFTY50, NIFTYBANK, NIFTYIT, NIFTYMIDCAP, INDIAVIX) from Yahoo caret tickers",
+ "training_use": "allowed",
+ "scoring": {
+  "verdict": "already_used",
+  "reason": "intraday_features.py computes microstructure features from these bars; intraday_ranker.py takes today's last bar close as cmp; intraday_outcome_resolver.py and live_screener_resolver.py grade against them."
+ },
+ "caveats": [
+  "Shallow history (from about 2026-06-15): not a substitute for stock_ohlcv in long-horizon studies.",
+  "datetime is the bar START, stored timestamptz (UTC); 03:45 UTC = 09:15 IST.",
+  "Two providers fill different symbols with no per-row source column; the same stock can switch provider between cycles.",
+  "Zero OHLC values and zero volume appear on illiquid names (about 5% NULL OHLC); filter before computing returns.",
+  "Hypertable: the planner's row estimate reads 0; count with a bounded time predicate."
+ ],
+ "columns": {
+  "symbol": {
+   "meaning": "NSE symbol (or platform index name such as NIFTY50 for index bars).",
+   "unit": "text",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Index series share the column; intraday_ranker excludes them."
+  },
+  "datetime": {
+   "meaning": "Bar start time.",
+   "unit": "timestamptz IST/UTC",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Stored as UTC; convert to Asia/Kolkata for session times."
+  },
+  "open": {
+   "meaning": "Bar open price.",
+   "unit": "INR",
+   "terminology": null,
+   "reference": null,
+   "caveat": "0 on some illiquid bars."
+  },
+  "high": {
+   "meaning": "Bar high.",
+   "unit": "INR",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "low": {
+   "meaning": "Bar low.",
+   "unit": "INR",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "close": {
+   "meaning": "Bar close (last price in the bar).",
+   "unit": "INR",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "volume": {
+   "meaning": "Shares traded in the bar.",
+   "unit": "shares",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Index bars carry 0 or NULL volume."
+  },
+  "vwap": {
+   "meaning": "Session-cumulative VWAP up to this bar: sum(typical price x volume)/sum(volume) from the session's first bar, typical = (H+L+C)/3. NULL when the day's opening bar is missing from the fetch window.",
+   "unit": "INR",
+   "terminology": "VWAP: volume-weighted average price since the open.",
+   "reference": null,
+   "caveat": "62% NULL by design (no open bar in window, or no volume); computed by the writer, not supplied by the provider."
+  },
+  "interval": {
+   "meaning": "Bar length label.",
+   "unit": "enum: 15m",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

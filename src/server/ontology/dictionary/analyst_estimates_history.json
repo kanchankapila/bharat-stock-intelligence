@@ -1,0 +1,27 @@
+{
+ "table": "analyst_estimates_history",
+ "purpose": "Daily point-in-time snapshot of sell-side analyst consensus per stock: number of analysts, consensus rating, the buy/hold/sell split, 12-month price targets and next-year EPS and revenue estimates. Feeds ML features (feature_engineering._merge_analyst_consensus, ml_ensemble, dl_engine), analyst_revision and the earnings preview.",
+ "grain": "(symbol, as_of_date): one row per stock per IST capture date; a same-day rerun replaces the row",
+ "category": "fundamentals",
+ "status": "live",
+ "producers": ["src/server/analyst_estimates_snapshot.py"],
+ "source": "MoneyControl mcapi v1 stock/estimates (analyst-rating, price-forecast, earning-forecast, consolidated, keyed by MC scId = nse_stocks.mcsymbol); missing target/n_analysts/rating/EPS fields filled from Yahoo Finance (yfinance <symbol>.NS info) only for stocks MC covers",
+ "training_use": "caution",
+ "scoring": {"verdict": "already_used", "reason": "feature_engineering.py builds analyst_buy_pct, analyst_target_mean, analyst_target_upside_pct and analyst_n from it (AS-OF, 35-day tolerance); ml_ensemble.py and dl_engine.py join it AS-OF. Depth: 2,358 symbols, 94 dates since 2026-06-21, but median only 2 dates per symbol."},
+ "caveats": ["buy_count, hold_count and sell_count are PERCENTAGES of analysts (they sum to ~100; verified live 2026-12-10: INFY n=41 has 46/41/12), not counts, despite the names. feature_engineering.py treats buy_count as a percent; ml_ensemble.py's analyst_buy_pct divides buy_count by n_analysts and clips to 1, which saturates for most stocks.", "Same-day reruns overwrite the row (captured_at moves), so the table cannot prove what was known before a decision cutoff within the day.", "Median depth is only 2 dates per symbol: most stocks have few snapshots, so revisions are thin.", "Mixed sources: MC writes finalRating in its own casing (Buy, Outperform), the Yahoo fallback writes the uppercased recommendationKey (BUY, NONE...).", "The ontology card lists trendlyne_analyst_targets_fetcher.py as writer; the actual writer is analyst_estimates_snapshot.py (MoneyControl/Yahoo). Trendlyne broker targets live in trendlyne_analyst_targets."],
+ "columns": {
+  "symbol": {"meaning": "NSE symbol (from nse_stocks; MC data fetched by its mcsymbol).", "unit": "text", "terminology": null, "reference": null, "caveat": "Provider id is nse_stocks.mcsymbol; a wrong mapping books another company's consensus."},
+  "as_of_date": {"meaning": "IST calendar date of the snapshot.", "unit": "date", "terminology": "as-of date", "reference": null, "caveat": null},
+  "n_analysts": {"meaning": "Number of analysts covering the stock (MC analystCount, else Yahoo numberOfAnalystOpinions); NULL when 0.", "unit": "count", "terminology": "analyst coverage", "reference": null, "caveat": null},
+  "final_rating": {"meaning": "Consensus rating label (MC finalRating, else Yahoo recommendationKey uppercased).", "unit": "text", "terminology": "consensus recommendation (Buy/Outperform/Hold/Underperform/Sell)", "reference": null, "caveat": "Casing differs by source; normalise before grouping."},
+  "buy_count": {"meaning": "Share of analysts rating Buy or Outperform: sum of MC ratings[].value whose name contains BUY or OUTPERFORM.", "unit": "% (0-100)", "terminology": "buy recommendation share", "reference": null, "caveat": "A percentage, not a count (see table caveats)."},
+  "hold_count": {"meaning": "Share of analysts rating Hold or Neutral (MC ratings[].value).", "unit": "% (0-100)", "terminology": "hold recommendation share", "reference": null, "caveat": "A percentage, not a count."},
+  "sell_count": {"meaning": "Share of analysts rating Sell or Underperform (MC ratings[].value).", "unit": "% (0-100)", "terminology": "sell recommendation share", "reference": null, "caveat": "A percentage, not a count."},
+  "target_high": {"meaning": "Highest analyst 12-month price target (MC price-forecast high, else Yahoo targetHighPrice).", "unit": "INR", "terminology": "price target", "reference": null, "caveat": "Not adjusted for later splits or bonuses."},
+  "target_mean": {"meaning": "Mean analyst 12-month price target (MC price-forecast mean, else Yahoo targetMeanPrice).", "unit": "INR", "terminology": "consensus price target", "reference": null, "caveat": "Compare with a price on the same basis; a split after as_of_date makes upside look huge."},
+  "target_low": {"meaning": "Lowest analyst 12-month price target.", "unit": "INR", "terminology": "price target", "reference": null, "caveat": null},
+  "eps_est_next": {"meaning": "Consensus average EPS estimate for the next unreported annual period (first MC earning-forecast eps entry with no actual; consolidated, frequency=12), else Yahoo forwardEps.", "unit": "INR", "terminology": "forward EPS estimate", "reference": null, "caveat": "Fiscal-year roll changes which year 'next' refers to."},
+  "revenue_est_next": {"meaning": "Consensus average revenue estimate for the next unreported annual period (MC earning-forecast revenue).", "unit": "INR crore", "terminology": "forward revenue estimate", "reference": null, "caveat": "MC only; NULL for ~38% of rows. Unit checked by magnitude (RELIANCE 1,266,007 = about 12.7 lakh crore)."},
+  "captured_at": {"meaning": "When the row was last written (now() on insert and on same-day update).", "unit": "timestamptz UTC", "terminology": null, "reference": null, "caveat": "Moves on a same-day rerun."}
+ }
+}

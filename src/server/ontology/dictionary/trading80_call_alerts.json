@@ -1,0 +1,34 @@
+{
+ "table": "trading80_call_alerts",
+ "purpose": "Archive of Trading80's own published buy/sell calls: newly opened calls ('new' list) and updates on open calls ('changes' list), each with target, stop-loss, current price, the vendor's potential and running performance, and a self-reported probable success rate. Archived for cross-checking; not used in scoring.",
+ "grain": "(id): one row per Trading80 call per list ('new' keyed by Trading80's call id, 'changes' by stockid + call time label)",
+ "category": "vendor_score",
+ "status": "live",
+ "producers": ["src/server/trading80_call_alerts_fetcher.py"],
+ "source": "Trading80 calls API (frapi.trading80.com/callsapi/getCallAlerts?w=yes), lists data.new and data.changes",
+ "training_use": "caution",
+ "scoring": {"verdict": "context_only", "reason": "No scoring reader (dataQualityChecks.ts, queues.ts, endpoint_registry.py only). Too thin to be a candidate: about 152 rows over ~100 symbols, median 1 row per symbol, ~10 calls a day. It is a third-party model's opinion; the analogous MarketsMojo directional call measured negative (measurement.md)."},
+ "caveats": [
+  "Upserts overwrite cmp, performance_pct and the labels on every re-fetch, so cmp is the LATEST price the vendor showed, not the price at the call.",
+  "call_time_label has no year: an intraday time ('09:49 am') on the call day, later a 'DD Mon' label. Use fetched_at (first insert) to date the call.",
+  "The same call can appear once in 'new' and again (with a different id) in 'changes'.",
+  "prob_success_label is the vendor's own marketing claim, not a measured win rate.",
+  "Symbol is resolved from the vendor stockid via scripts/stocklist.json (the MarketsMojo id space); calls on unmapped stockids are dropped."
+ ],
+ "columns": {
+  "id": {"meaning": "'trading80:<list>:<call id>' for new calls; 'trading80:changes:<stockid>:<calltime>' for change rows, whose upstream id is always null.", "unit": "id", "terminology": null, "reference": null, "caveat": null},
+  "symbol": {"meaning": "NSE symbol mapped from the vendor's stockid.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "list_name": {"meaning": "Which vendor list the row came from.", "unit": "enum: new, changes", "terminology": null, "reference": null, "caveat": null},
+  "call_time_label": {"meaning": "Vendor calltime text: a clock time for a same-day call or a 'DD Mon' date.", "unit": "text", "terminology": null, "reference": null, "caveat": "No year; not parseable as a date on its own."},
+  "call_type": {"meaning": "Direction of the call.", "unit": "enum: BUY, SELL", "terminology": null, "reference": null, "caveat": null},
+  "call_duration": {"meaning": "Vendor call horizon code; observed D and W (read as daily/intraday and weekly).", "unit": "enum: D, W", "terminology": null, "reference": null, "caveat": "Meaning of the codes is inferred from the values, not documented by the vendor; NULL on change rows."},
+  "target_price": {"meaning": "Vendor target price (tprice).", "unit": "INR", "terminology": null, "reference": null, "caveat": null},
+  "stop_loss": {"meaning": "Vendor stop-loss price (SL).", "unit": "INR", "terminology": null, "reference": null, "caveat": null},
+  "cmp": {"meaning": "Current market price as the vendor showed it at the latest fetch.", "unit": "INR", "terminology": "CMP: current market price.", "reference": null, "caveat": "Overwritten on each fetch."},
+  "potential_pct": {"meaning": "Vendor potential: distance from cmp to target in the call's direction, percent (checked: VOLTAS SELL (1224.4 - 1173.54)/1224.4 = 4.15).", "unit": "% (0-100)", "terminology": null, "reference": null, "caveat": "NULL on change rows (29%)."},
+  "performance_pct": {"meaning": "Vendor-reported return of the call so far, percent.", "unit": "% (0-100)", "terminology": null, "reference": null, "caveat": "Vendor's figure; 10 and 5 look like capped/rounded closes at target."},
+  "prob_success_label": {"meaning": "Vendor text 'Call Probable Success Rate: NN%'.", "unit": "text", "terminology": null, "reference": null, "caveat": "Self-reported, unvalidated; text, not a number."},
+  "source": {"meaning": "Constant 'trading80'.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "fetched_at": {"meaning": "Time the row was first inserted (column default); not refreshed by the upsert.", "unit": "timestamptz UTC", "terminology": null, "reference": null, "caveat": "Stored as text."}
+ }
+}

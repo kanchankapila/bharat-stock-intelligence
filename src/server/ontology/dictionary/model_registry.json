@@ -1,0 +1,38 @@
+{
+ "table": "model_registry",
+ "purpose": "One row per trained model version of every ML engine (stacking ensemble, BiLSTM, confluence breakout model, exit-policy regressors, cross-sectional ranker, online SGD) with training size, cross-validation and test metrics, feature count, top features, artefact path, label horizon and an is_active flag. Engines and the ranker read it to find the active model; ml.router.ts and monitor.router.ts show it.",
+ "grain": "(id): one row per training run that registered a model",
+ "category": "model_output",
+ "status": "live",
+ "producers": ["src/server/ml_ensemble.py", "src/server/dl_trainer.py", "src/server/confluence_ml_engine.py", "src/server/exit_policy.py", "src/server/cs_ranker.py", "src/server/ml_signal_scorer.py", "src/server/online_learner.py"],
+ "source": "derived: training runs of the repo's ML engines",
+ "training_use": "forbidden",
+ "scoring": {"verdict": "not_applicable", "reason": "Model metadata, not a market observation; unified_ranker.py and engines read it only to locate the active model version."},
+ "caveats": [
+  "Never quote cv_roc_auc as evidence of edge (memory ml_label_and_promotion_gate_2026_08_21): it comes from each engine's own CV scheme, includes NaN and 0 sentinels, and is not a forward-return measurement.",
+  "is_active=1 marks the model the engine selected; a registered model is not necessarily serving, and promotion gates live in model_promotion.py.",
+  "Metric columns are populated per engine: test_roc_auc, precision, recall and f1 are 83% NULL; training_samples is NULL or -1 when unknown.",
+  "model_type naming is inconsistent for the same engine (BiLSTM vs deep_learning).",
+  "model_path is an absolute Windows path on the host that trained it."
+ ],
+ "columns": {
+  "id": {"meaning": "Surrogate primary key.", "unit": "id", "terminology": null, "reference": null, "caveat": null},
+  "model_name": {"meaning": "Engine name.", "unit": "enum: ensemble, BiLSTM, confluence_ml, exit_policy, cs_ranker, online_sgd", "terminology": null, "reference": null, "caveat": null},
+  "model_version": {"meaning": "Version label assigned by the engine at registration.", "unit": "text", "terminology": null, "reference": null, "caveat": "Not globally unique across engines; compare within model_name."},
+  "model_type": {"meaning": "Algorithm/role label, e.g. Stacking Ensemble, deep_learning, breakout_probability, GradientBoosting Regressor Pair, LightGBM Regressor, OnlineSGD.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "trained_at": {"meaning": "Time the model was trained/registered.", "unit": "timestamptz UTC", "terminology": null, "reference": null, "caveat": null},
+  "training_samples": {"meaning": "Number of training rows used.", "unit": "count", "terminology": null, "reference": null, "caveat": "-1 or NULL when not recorded."},
+  "cv_roc_auc": {"meaning": "Cross-validated ROC AUC reported by the engine.", "unit": "fraction (0-1)", "terminology": "ROC AUC: probability a random positive is ranked above a random negative; 0.5 is chance", "reference": null, "caveat": "NaN and 0 occur as sentinels; not edge evidence."},
+  "cv_accuracy": {"meaning": "Cross-validated accuracy reported by the engine.", "unit": "fraction (0-1)", "terminology": null, "reference": null, "caveat": "69% NULL; multiclass accuracies around 0.38-0.40 are not comparable with binary ones."},
+  "test_roc_auc": {"meaning": "ROC AUC on the engine's held-out test split.", "unit": "fraction (0-1)", "terminology": null, "reference": null, "caveat": "83% NULL."},
+  "precision_score": {"meaning": "Precision on the test split.", "unit": "fraction (0-1)", "terminology": "Precision: share of predicted positives that were positive", "reference": null, "caveat": "83% NULL."},
+  "recall_score": {"meaning": "Recall on the test split.", "unit": "fraction (0-1)", "terminology": "Recall: share of actual positives predicted positive", "reference": null, "caveat": "Values near 1.0 indicate a model predicting nearly everything positive."},
+  "f1_score": {"meaning": "F1 on the test split.", "unit": "fraction (0-1)", "terminology": "F1: harmonic mean of precision and recall", "reference": null, "caveat": null},
+  "feature_count": {"meaning": "Number of input features the model was trained on.", "unit": "count", "terminology": null, "reference": null, "caveat": null},
+  "top_features_json": {"meaning": "JSON list of {feature, importance} for the most important features.", "unit": "text (JSON)", "terminology": null, "reference": null, "caveat": "Importance scale depends on the algorithm (split counts for LightGBM)."},
+  "model_path": {"meaning": "Filesystem path of the saved model artefact.", "unit": "text", "terminology": null, "reference": null, "caveat": "Absolute local path; 65% NULL."},
+  "is_active": {"meaning": "1 if this version is the engine's active model, else 0.", "unit": "boolean (0/1)", "terminology": null, "reference": null, "caveat": null},
+  "horizon_days": {"meaning": "Forward horizon of the training label.", "unit": "days (trading sessions)", "terminology": null, "reference": null, "caveat": "15 for most engines, 5 for cs_ranker."},
+  "notes": {"meaning": "Free-text run notes, e.g. 'label=triple_barrier', 'label=horizon', 'Incremental update - N new outcomes'.", "unit": "text", "terminology": "Triple-barrier label: outcome is whichever of profit target, stop or time limit is hit first", "reference": null, "caveat": null}
+ }
+}

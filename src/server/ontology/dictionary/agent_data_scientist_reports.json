@@ -1,0 +1,27 @@
+{
+ "table": "agent_data_scientist_reports",
+ "purpose": "Daily platform data-health report from the 'data scientist' agent: OHLCV coverage and staleness, fundamentals freshness, the active model's cross-validated AUC, signal resolution rate, a weighted data-quality score and grade, a list of issues and an LLM narrative. The strategist agent reads the latest grade and aborts its picks on grade D; the agents router shows it.",
+ "grain": "(run_date): one row per agent run (normally one per day)",
+ "category": "operations",
+ "status": "live",
+ "producers": ["src/server/agents/data_scientist_agent.py"],
+ "source": "derived: stock_ohlcv, stock_fundamentals, model_registry, signal_outcomes",
+ "training_use": "forbidden",
+ "scoring": {"verdict": "not_applicable", "reason": "Platform-wide health metrics, not per stock."},
+ "caveats": ["model_auc is model_registry.cv_roc_auc of the newest active model; the repo's measurement rules say cv_roc_auc is not evidence of edge (it is a fold-level CV number, see .claude/rules/measurement.md).", "data_quality_score is a home-made weighted blend; grade thresholds A>=85, B>=70, C>=55, else D.", "Some rows store NaN in data_quality_score.", "Narratives are often '[Narrative unavailable: ...]' error strings."],
+ "columns": {
+  "id": {"meaning": "Surrogate row id.", "unit": "id", "terminology": null, "reference": null, "caveat": null},
+  "run_date": {"meaning": "Local date the agent ran.", "unit": "date", "terminology": null, "reference": null, "caveat": null},
+  "ohlcv_coverage_pct": {"meaning": "Share of symbols in stock_ohlcv that have at least 240 daily rows: COUNT(symbols with >=240 rows) / COUNT(DISTINCT symbol) * 100.", "unit": "% (0-100)", "terminology": "history coverage (about one year of sessions)", "reference": null, "caveat": "Counts rows, not recent continuity."},
+  "stale_symbols_count": {"meaning": "Number of symbols whose latest stock_ohlcv date is older than 3 calendar days before the run.", "unit": "count", "terminology": null, "reference": null, "caveat": "Calendar days, so it rises over weekends and holidays."},
+  "fundamentals_fresh_count": {"meaning": "Rows in stock_fundamentals whose phase1_synced_at is within the last 7 days.", "unit": "count", "terminology": null, "reference": null, "caveat": null},
+  "model_auc": {"meaning": "cv_roc_auc of the most recently trained active model in model_registry (0 if none).", "unit": "ratio", "terminology": "ROC AUC: probability a random positive is ranked above a random negative (0.5 = chance)", "reference": null, "caveat": "Cross-validation AUC, not a forward measurement."},
+  "model_drift_detected": {"meaning": "1 when model_auc fell by more than 0.03 versus the previous report's model_auc, else 0.", "unit": "boolean", "terminology": "model drift", "reference": null, "caveat": "Stored as integer 0/1."},
+  "signal_resolution_rate": {"meaning": "Share of signal_outcomes rows whose outcome is not 'PENDING'.", "unit": "% (0-100)", "terminology": null, "reference": null, "caveat": null},
+  "data_quality_score": {"meaning": "0.35*ohlcv_coverage_pct + 0.25*min(model_auc*100,100) + 0.25*signal_resolution_rate + 0.15*fundamentals fresh share (%).", "unit": "score 0-100", "terminology": null, "reference": null, "caveat": "Can be NaN."},
+  "quality_grade": {"meaning": "Letter grade from data_quality_score: A>=85, B>=70, C>=55, else D. Grade D makes the strategist skip its run.", "unit": "enum: A,B,C,D", "terminology": null, "reference": null, "caveat": null},
+  "issues_json": {"meaning": "JSON list of {severity, issue}: HIGH when >50 stale symbols or AUC drift, MEDIUM when resolution <70% or OHLCV coverage <80%.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "narrative": {"meaning": "LLM-written summary of the report (narrative_client.get_narrative), or an error string.", "unit": "text", "terminology": null, "reference": null, "caveat": "Often '[Narrative unavailable: ...]'."},
+  "created_at": {"meaning": "Row insert time (column default).", "unit": "timestamptz UTC", "terminology": null, "reference": null, "caveat": null}
+ }
+}

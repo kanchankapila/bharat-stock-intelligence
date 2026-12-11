@@ -1,0 +1,32 @@
+{
+ "table": "stock_scores",
+ "purpose": "Latest screener-driven score per stock and timeframe from scoring_engine.py: a 0-100 score, a Buy/Sell classification, a heuristic confidence, the dominant factor domain and the screener hits behind it. unified_ranker.py reads the long_term score (as its 'fundamental scores' input); the UI's Top Rated views, the chatbot and MCP tools read it directly.",
+ "grain": "(symbol, timeframe): one current row per stock per timeframe (long_term, intraday), overwritten on every scoring run",
+ "category": "model_output",
+ "status": "live",
+ "producers": ["src/server/scoring_engine.py"],
+ "source": "derived: screener memberships (live screener tables via scoring_engine.py), technical_composite_scores, ML win_probability, market regime score",
+ "training_use": "caution",
+ "scoring": {"verdict": "already_used", "reason": "It is a scoring output that is also an input: unified_ranker.py _get_fundamental_scores() reads score WHERE timeframe='long_term' into the canonical ranking."},
+ "caveats": [
+  "Latest-state table: the upsert overwrites score, classification and reasons each run, so there is no history; it cannot be used for a backtest without leaking the current value into the past.",
+  "Keyed on (symbol, timeframe), not per domain: the ontology card's 'one row per domain' wording does not match the writer.",
+  "symbol includes non-NSE identifiers from screener payloads (sample '13510368'); about 5,200 distinct symbols, far more than the tradeable universe.",
+  "confidence is a heuristic points total capped 5..95, not a calibrated probability (ontology marks it forbidden as an input).",
+  "created_at is NULL on about 95% of rows (rows predating the column); updated_at is the last scoring run."
+ ],
+ "columns": {
+  "symbol": {"meaning": "Symbol as it appears in the screener memberships that were scored (usually the NSE symbol).", "unit": "text", "terminology": null, "reference": null, "caveat": "Not filtered to the NSE universe; numeric vendor codes occur."},
+  "timeframe": {"meaning": "Scoring horizon the screeners were grouped into: long_term (fundamental screeners always count) or intraday.", "unit": "enum: long_term, intraday", "terminology": null, "reference": null, "caveat": null},
+  "score": {"meaning": "50 + 2 x final_score, clamped to 0..100, where final_score sums signed screener weights plus technical-composite, market-regime and signal-quality adjustments. Above 50 is net bullish.", "unit": "score 0-100", "terminology": null, "reference": null, "caveat": "50 is neutral, not missing; many rows sit at exactly 50."},
+  "confidence": {"meaning": "Heuristic conviction: source points + category points + ML-alignment points + screener-count points + technical-composite points (max 120), minus a divergence penalty when bullish and bearish screeners disagree, scaled to 100 and clamped 5..95.", "unit": "score 0-100", "terminology": null, "reference": null, "caveat": "Not a probability and not calibrated; direction-agnostic."},
+  "classification": {"meaning": "Label from final_score: > 30 Strong Buy, > 10 Buy, < -20 Strong Sell, < -5 Sell, else Hold.", "unit": "enum: Strong Buy, Buy, Hold, Sell, Strong Sell", "terminology": null, "reference": null, "caveat": "Thresholds are on final_score, not on the 0-100 score."},
+  "top_domain": {"meaning": "Factor domain with the largest absolute contribution (factor_breakdown key, capitalised), 'Other' if none.", "unit": "enum: Technical, Fundamental, Valuation, News, Other, ...", "terminology": null, "reference": null, "caveat": null},
+  "positive_count": {"meaning": "Number of bullish screener hits counted for the stock in this timeframe.", "unit": "count", "terminology": null, "reference": null, "caveat": null},
+  "negative_count": {"meaning": "Number of bearish screener hits counted.", "unit": "count", "terminology": null, "reference": null, "caveat": null},
+  "reasons": {"meaning": "JSON array of the screener hits (name, sentiment, source, category), bullish first then bearish.", "unit": "text", "terminology": null, "reference": null, "caveat": "JSON stored as text."},
+  "last_updated": {"meaning": "ISO-8601 UTC time of the scoring run that wrote the row (now_utc_iso()).", "unit": "timestamptz UTC", "terminology": null, "reference": null, "caveat": "Stored as text with +00:00 offset."},
+  "created_at": {"meaning": "First time the (symbol, timeframe) row was inserted; not refreshed on update.", "unit": "timestamptz UTC", "terminology": null, "reference": null, "caveat": "NULL on about 95% of rows (older than the column)."},
+  "updated_at": {"meaning": "Time of the last upsert (now()).", "unit": "timestamptz UTC", "terminology": null, "reference": null, "caveat": null}
+ }
+}

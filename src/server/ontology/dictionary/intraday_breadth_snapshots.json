@@ -1,0 +1,107 @@
+{
+ "table": "intraday_breadth_snapshots",
+ "purpose": "Point-in-time intraday market breadth (advancers, decliners, average change and a 0-1 risk-on score) computed from the whole-universe live quote array about every 5 minutes. intraday_regime.py fuses the latest breadth_score into the intraday regime; monitor.router.ts serves it.",
+ "grain": "snapshot_at: one row per breadth computation (about every 5 minutes while the Node server refreshes quotes)",
+ "category": "intraday",
+ "status": "live",
+ "producers": [
+  "src/server/intradayBreadth.ts"
+ ],
+ "source": "derived: liveStockData whole-universe quote array (changePct per stock) in the Node server",
+ "training_use": "context",
+ "scoring": {
+  "verdict": "context_only",
+  "reason": "Market-wide, not per-stock. Used only as an input to the intraday regime (intraday_regime.py), which tilts the intraday score."
+ },
+ "caveats": [
+  "Written from the Node server's refresh loop, not a scheduled job: a restart or slow refresh leaves gaps and stale latest rows; intraday_regime.py discards a snapshot older than 20 minutes.",
+  "Snapshots are written outside market hours too if the loop runs; filter to 09:15-15:30 IST for session breadth.",
+  "Skipped (no row) when fewer than 50 quotes have a finite change."
+ ],
+ "columns": {
+  "snapshot_at": {
+   "meaning": "UTC ISO timestamp (with Z) when the snapshot was computed; primary key.",
+   "unit": "text",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Text, UTC."
+  },
+  "date": {
+   "meaning": "First 10 characters of snapshot_at: the UTC calendar date.",
+   "unit": "date",
+   "terminology": null,
+   "reference": null,
+   "caveat": "UTC date; equals the IST session date during market hours."
+  },
+  "adv": {
+   "meaning": "Count of stocks with changePct > +0.1%.",
+   "unit": "count",
+   "terminology": "Advancers.",
+   "reference": null,
+   "caveat": "Moves within +/-0.1% count as unchanged."
+  },
+  "dec": {
+   "meaning": "Count of stocks with changePct < -0.1%.",
+   "unit": "count",
+   "terminology": "Decliners.",
+   "reference": null,
+   "caveat": null
+  },
+  "unch": {
+   "meaning": "Count of stocks within +/-0.1%.",
+   "unit": "count",
+   "terminology": "Unchanged.",
+   "reference": null,
+   "caveat": null
+  },
+  "total": {
+   "meaning": "Stocks with a finite changePct in the quote array.",
+   "unit": "count",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Universe size varies between snapshots."
+  },
+  "adv_decline_ratio": {
+   "meaning": "adv / (adv + dec); 0.5 when both are zero.",
+   "unit": "fraction (0-1)",
+   "terminology": "Advance-decline ratio, here as the advancers' share of movers.",
+   "reference": null,
+   "caveat": "Not the classic adv/dec quotient (which is unbounded); this is bounded 0-1."
+  },
+  "pct_positive": {
+   "meaning": "adv / total.",
+   "unit": "fraction (0-1)",
+   "terminology": "Share of the universe advancing.",
+   "reference": null,
+   "caveat": null
+  },
+  "avg_change_pct": {
+   "meaning": "Mean changePct across the universe (equal-weighted).",
+   "unit": "% (0-100)",
+   "terminology": "Net thrust: average percent change.",
+   "reference": null,
+   "caveat": "Equal-weighted; small caps dominate."
+  },
+  "breadth_score": {
+   "meaning": "0.6 x adv_decline_ratio + 0.4 x logistic(avg_change_pct / 0.75).",
+   "unit": "score 0-1",
+   "terminology": "Risk-on breadth composite.",
+   "reference": null,
+   "caveat": null
+  },
+  "risk_tilt": {
+   "meaning": "RISK_ON if breadth_score >= 0.62, RISK_OFF if <= 0.38, else NEUTRAL.",
+   "unit": "enum: RISK_ON, NEUTRAL, RISK_OFF",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Breadth-only label; the fused intraday regime is in intraday_regime_history."
+  },
+  "computed_at": {
+   "meaning": "Same UTC ISO timestamp as snapshot_at.",
+   "unit": "text",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

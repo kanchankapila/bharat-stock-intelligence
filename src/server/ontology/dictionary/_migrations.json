@@ -1,0 +1,16 @@
+{
+ "table": "_migrations",
+ "purpose": "Bookkeeping for schema changes: one row per migration or idempotent ALTER that the server's startup schema step has applied, so a warm restart does not re-issue them. Read by pgClient.ts to report the schema version.",
+ "grain": "(name): one row per applied migration or startup ALTER",
+ "category": "operations",
+ "status": "live",
+ "producers": ["src/server/pgClient.ts"],
+ "source": "derived: written by the server's own startup migration step (pgEnsureColumns in pgClient.ts creates it IF NOT EXISTS)",
+ "training_use": "forbidden",
+ "scoring": {"verdict": "not_applicable", "reason": "Schema bookkeeping, not market data; no per-stock content."},
+ "caveats": ["Names for startup ALTERs are derived from the ALTER text (pgClient.ts alterMigrationName, written by pgEnsureColumns), so they are not file names under migrations/.", "Not the same as the tracking table node-pg-migrate keeps for `npm run migrate:up` (package.json: node-pg-migrate up); check both when asking whether a migration ran."],
+ "columns": {
+  "name": {"meaning": "Identifier of the applied migration or startup ALTER (primary key; INSERT ... ON CONFLICT (name) DO NOTHING in pgClient.ts).", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "applied_at": {"meaning": "When the row was recorded (column default now()).", "unit": "timestamptz UTC", "terminology": null, "reference": null, "caveat": null}
+ }
+}

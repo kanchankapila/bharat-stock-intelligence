@@ -1,0 +1,25 @@
+{
+ "table": "stock_mf_holdings",
+ "purpose": "Mutual-fund ownership level per stock (percent of shares held by MFs, from the latest quarterly shareholding pattern) and its quarter-on-quarter change, captured weekly from ET Markets. The same values are copied, point-in-time gated, into technical_signals.mf_holding_pct / mf_chg_vs_prev, which ml_ensemble.py reads.",
+ "grain": "(symbol, date): one row per stock per fetch run, where date is the run date, not the disclosure quarter",
+ "category": "ownership_flows",
+ "status": "live",
+ "producers": ["src/server/mf_holdings_fetcher.py"],
+ "source": "ET Markets (marketservices.indiatimes.com/marketservices/shareholding?companyid=...), summary.mf.percentage and summary.mf.changeQoQ",
+ "training_use": "allowed",
+ "scoring": {"verdict": "already_used", "reason": "mf_holdings_fetcher.py copies mf_holding_pct and chg_vs_prev into technical_signals (mf_holding_pct, mf_chg_vs_prev) from the disclosure date + 30 days; ml_ensemble.py builds features mf_holding_pct, mf_chg_vs_prev and mf_x_score from those columns."},
+ "caveats": [
+  "date is the fetch date, not the quarter the holding describes: the same quarterly value repeats across weekly rows until the next filing. The card's 'per disclosure date' wording is wrong for this writer.",
+  "Quarterly SEBI shareholding data; the writer assumes it becomes public 30 days after quarter-end (an assumption, not a measured per-company filing date).",
+  "Shallow history: 10 fetch dates from 2026-08-13; the table cannot reconstruct older quarters.",
+  "num_funds is NULL on every row: the ET endpoint has no fund count. Fund count lives in technical_signals.mf_fund_count from mf_stock_holdings_fetcher.py."
+ ],
+ "columns": {
+  "symbol": {"meaning": "NSE symbol, mapped from the ET companyid in scripts/stocklist.json.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "date": {"meaning": "The calendar date the fetcher ran (its 'today'), the conflict key with symbol.", "unit": "date", "terminology": null, "reference": null, "caveat": "Not the shareholding quarter-end; do not treat a row as new information on this date."},
+  "mf_holding_pct": {"meaning": "Percent of the company's shares held by mutual funds in the latest disclosed shareholding pattern (ET summary.mf.percentage), rounded to 4 dp.", "unit": "% (0-100)", "terminology": "MF holding: the mutual-fund sub-category of institutional (DII) shareholding in the SEBI quarterly shareholding pattern.", "reference": null, "caveat": "0 means ET reported zero MF holding, which is common for small caps."},
+  "num_funds": {"meaning": "Intended count of mutual-fund schemes holding the stock; never written by the current fetcher (NULL on every row).", "unit": "count", "terminology": null, "reference": null, "caveat": "Dead column: use technical_signals.mf_fund_count instead."},
+  "chg_vs_prev": {"meaning": "Change in MF holding percent versus the prior quarter (ET summary.mf.changeQoQ).", "unit": "% (0-100)", "terminology": "QoQ change: quarter-on-quarter change in percentage points of ownership.", "reference": null, "caveat": "Percentage points, not a relative percent change. NULL (4%) when ET gives no prior quarter."},
+  "fetched_at": {"meaning": "Timestamp of the last insert or update of this row.", "unit": "timestamptz UTC", "terminology": null, "reference": null, "caveat": "Stored as text, not timestamptz."}
+ }
+}

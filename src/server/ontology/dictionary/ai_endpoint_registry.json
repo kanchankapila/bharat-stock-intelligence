@@ -1,0 +1,30 @@
+{
+ "table": "ai_endpoint_registry",
+ "purpose": "Audit copy of the validated endpoint registry: the hand-curated extra endpoints (curated_extra) plus every row of the root ai_endpoint_memory.json discovery catalogue (ai_memory), each with its URL template, required provider ids, target features and validation result. Only enabled, parser-ready entries are fetched by extra_endpoints_fetcher; the url_explorer ingest reads the table.",
+ "grain": "(endpoint_name): one row per catalogued endpoint; the whole set is deleted and rewritten on every sync",
+ "category": "config",
+ "status": "live",
+ "producers": ["src/server/endpoint_registry.py"],
+ "source": "derived: CURATED_EXTRA_ENDPOINTS in endpoint_registry.py and the repo-root ai_endpoint_memory.json catalogue (URLs from Tickertape, Trendlyne, MoneyControl, StockEdge, ET Now, Sensibull, InvestSights and others)",
+ "training_use": "forbidden",
+ "scoring": {"verdict": "not_applicable", "reason": "Endpoint metadata, not market data."},
+ "caveats": ["sync_registry_to_db deletes all curated_extra and ai_memory rows and reinserts them, so updated_at is the same for every row and there is no history.", "ai_memory rows are always enabled=0 and parser_ready=0: they are a discovery catalogue, not a fetch plan.", "updated_at is stored as ISO text of local time (datetime.now().isoformat()), not a timestamptz."],
+ "columns": {
+  "endpoint_name": {"meaning": "Registry name of the endpoint; ai_memory rows are 'ai_memory_<raw_id>'.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "source": {"meaning": "Which list the entry came from: curated_extra (hand-written in endpoint_registry.py) or ai_memory (ai_endpoint_memory.json).", "unit": "enum: curated_extra,ai_memory", "terminology": null, "reference": null, "caveat": null},
+  "raw_id": {"meaning": "The record's id in ai_endpoint_memory.json (or ROW-nnnn when missing); NULL for most curated entries.", "unit": "id", "terminology": null, "reference": null, "caveat": null},
+  "provider": {"meaning": "Data vendor named by the catalogue entry (Tickertape, Trendlyne, MoneyControl, StockEdge, ETNow / Economic Times, ...).", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "category": {"meaning": "Catalogue topic of the endpoint, e.g. 'Fundamental Financials & Valuation', 'Screener & Quantitative Discovery'.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "scope": {"meaning": "'stock' when the URL template needs a per-stock id, else 'market'.", "unit": "enum: stock,market", "terminology": null, "reference": null, "caveat": null},
+  "http_method": {"meaning": "HTTP method of the endpoint.", "unit": "enum: GET,POST", "terminology": null, "reference": null, "caveat": "POST ai_memory entries are marked invalid (unsupported_method)."},
+  "data_format": {"meaning": "Response format declared by the catalogue.", "unit": "enum: JSON,JSONP", "terminology": null, "reference": null, "caveat": null},
+  "url_template": {"meaning": "Endpoint URL with stock-id query parameters replaced by placeholders such as {symbol}, {mcsymbol}, {companyid}, {stockid}.", "unit": "text", "terminology": null, "reference": null, "caveat": "Placeholder ids must be derived from the NSE symbol via the identity layer, never by convention."},
+  "required_ids_json": {"meaning": "JSON list of the id placeholders the template needs (e.g. [\"mcsymbol\"], [\"symbol\"]).", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "feature_targets_json": {"meaning": "JSON list of feature names the endpoint is meant to feed (curated targets or the catalogue's harmonizedFields).", "unit": "text", "terminology": null, "reference": null, "caveat": "Aspirational for ai_memory rows; nothing fetches them."},
+  "enabled": {"meaning": "1 if the extra-endpoints fetcher may call this endpoint.", "unit": "boolean", "terminology": null, "reference": null, "caveat": "Integer 0/1."},
+  "parser_ready": {"meaning": "1 if a parser exists to turn the response into stored values.", "unit": "boolean", "terminology": null, "reference": null, "caveat": "Integer 0/1."},
+  "validation_status": {"meaning": "'invalid' when any validation error was found for the entry, else 'valid'.", "unit": "enum: valid,invalid", "terminology": null, "reference": null, "caveat": null},
+  "validation_errors_json": {"meaning": "JSON list of validation errors: default_placeholder (a query value 'default' with no known sample), unsupported_method, unsupported_data_format, missing_id, invalid_scheme, missing_host, memory_file_* errors.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "updated_at": {"meaning": "Local time of the sync that wrote the row, ISO-8601 text.", "unit": "text", "terminology": null, "reference": null, "caveat": "Text, local (IST) wall time without zone."}
+ }
+}

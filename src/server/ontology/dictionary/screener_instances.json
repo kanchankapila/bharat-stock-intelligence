@@ -1,0 +1,26 @@
+{
+ "table": "screener_instances",
+ "purpose": "Per-screener instance layer of the url_explorer endpoint catalog: for each vendor screener (Trendlyne, ETnow, MoneyControl) the endpoint, captured query condition/payload, vendor taxonomy and the external urls-explorer fetch result, so a screener can be replicated or re-fetched. Ingested once from urls-explorer's screener_replicate_helper.md; read by url_explorer fetch_pass.py.",
+ "grain": "(provider, scan_id): one row per vendor screener",
+ "category": "reference_master",
+ "status": "stale",
+ "producers": ["src/server/url_explorer/store.py", "src/server/url_explorer/screeners.py"],
+ "source": "urls-explorer repository: screener_replicate_helper.md (instances) and screener_fetch_report_new.csv (ue_status / ue_stocks_count)",
+ "training_use": "forbidden",
+ "scoring": {"verdict": "not_applicable", "reason": "Endpoint catalog metadata, not market data; one-time ingest on 2026-09-13."},
+ "caveats": ["Single ingest on 2026-09-13; not refreshed.", "ue_status/ue_stocks_count are urls-explorer's own measured results at its fetch time, external evidence, not current health.", "category/sentiment/timeframe use the helper file's taxonomy (title-case, e.g. 'Technical_trend', 'Long term'), not screener_catalog's."],
+ "columns": {
+  "provider": {"meaning": "Screener provider.", "unit": "enum: Trendlyne,ETnow,MoneyControl", "terminology": null, "reference": null, "caveat": null},
+  "scan_id": {"meaning": "Provider's screener id.", "unit": "id", "terminology": null, "reference": null, "caveat": "Provider-local: key with provider."},
+  "name": {"meaning": "Screener name (may include its description text).", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "category": {"meaning": "Category from the urls-explorer helper taxonomy (e.g. Technical, Technical_trend, Fundamental, Other).", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "sentiment": {"meaning": "Bias from the helper taxonomy.", "unit": "enum: Bullish,Bearish,Neutral", "terminology": null, "reference": null, "caveat": "Not the platform's reviewed bias (screener_catalog.signal_bias)."},
+  "timeframe": {"meaning": "Timeframe from the helper taxonomy.", "unit": "enum: Long term,Intraday", "terminology": null, "reference": null, "caveat": null},
+  "endpoint": {"meaning": "URL of the endpoint that returns the screener's results (e.g. ET screenerByScreenerIdForWeb, etapi technical-data, Trendlyne kayal, MoneyControl proscanner).", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "query_condition": {"meaning": "Captured query condition or payload defining the screener (from the helper file).", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "description": {"meaning": "Description text of the screener (provider prefix plus vendor description).", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "ue_status": {"meaning": "Fetch status urls-explorer recorded for this screener (e.g. SUCCESS).", "unit": "text", "terminology": null, "reference": null, "caveat": "External, dated evidence."},
+  "ue_stocks_count": {"meaning": "Number of stocks the urls-explorer fetch returned for this screener.", "unit": "count", "terminology": null, "reference": null, "caveat": "Page-capped values (100, 250) are common."},
+  "updated_at": {"meaning": "When the row was ingested (UTC ISO string).", "unit": "timestamptz UTC", "terminology": null, "reference": null, "caveat": "Stored as TEXT."}
+ }
+}

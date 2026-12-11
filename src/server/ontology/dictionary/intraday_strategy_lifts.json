@@ -1,0 +1,79 @@
+{
+ "table": "intraday_strategy_lifts",
+ "purpose": "Per learning run, the in-sample win rate and lift of intraday LONG paper trades bucketed by signal dimension (breakout, news, regime, screener breadth, conviction), used to propose shadow candidate weights in app_settings.intraday_candidate_weights.",
+ "grain": "(as_of, dimension, bucket): one row per learner run per signal bucket",
+ "category": "signal_grading",
+ "status": "live",
+ "producers": [
+  "src/server/intraday_strategy_learner.py"
+ ],
+ "source": "derived: intraday_recommendation_outcomes (LONG, WIN/LOSS only, trailing 60 days) joined to the first eligible intraday_recommendations_history cycle",
+ "training_use": "forbidden",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "In-sample bucket statistics over outcome labels; they do not validate a policy and must not feed a model."
+ },
+ "caveats": [
+  "In-sample and overlapping: consecutive as_of runs share almost the same 60-day window.",
+  "NEUTRAL outcomes are excluded, so win_rate is wins over WIN+LOSS only.",
+  "Buckets under 15 trades are written but ignored for weights."
+ ],
+ "columns": {
+  "as_of": {
+   "meaning": "Logical trading date of the learner run.",
+   "unit": "date",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Text."
+  },
+  "dimension": {
+   "meaning": "Signal dimension bucketed.",
+   "unit": "enum: breakout, news, regime, screener_breadth, conviction",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "bucket": {
+   "meaning": "Bucket within the dimension: breakout high (>=60)/low/none; news positive (>0.2)/negative (<-0.2)/neutral; regime label; screener_breadth multi (>=2 bullish)/single/none; conviction level.",
+   "unit": "text",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "n": {
+   "meaning": "Resolved LONG trades in the bucket over the window.",
+   "unit": "count",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "wins": {
+   "meaning": "WIN outcomes in the bucket.",
+   "unit": "count",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "win_rate": {
+   "meaning": "wins / n.",
+   "unit": "fraction (0-1)",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "lift": {
+   "meaning": "Bucket win rate over the window's base win rate.",
+   "unit": "ratio",
+   "terminology": "Lift: >1 means the bucket wins more often than average.",
+   "reference": null,
+   "caveat": null
+  },
+  "avg_pnl": {
+   "meaning": "Mean net pnl_pct of the bucket's trades.",
+   "unit": "% (0-100)",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Percent units."
+  }
+ }
+}

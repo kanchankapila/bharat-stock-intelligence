@@ -1,0 +1,27 @@
+{
+ "table": "trendlyne_analyst_targets",
+ "purpose": "Individual broker research reports per stock as listed on Trendlyne's stock overview: broker, report date, target price, price at recommendation and rating. feature_engineering.py counts them into broker_recos_90d; the Earnings Preview page shows them.",
+ "grain": "(symbol, reco_date, broker): one row per broker report per stock per report date",
+ "category": "vendor_score",
+ "status": "live",
+ "producers": ["src/server/trendlyne_overview_fetcher.py"],
+ "source": "Trendlyne stock overview page/API, recent broker reports (recoDate, postAuthor, targetPrice, recoPrice, rating)",
+ "training_use": "allowed",
+ "scoring": {"verdict": "already_used", "reason": "feature_engineering.py builds broker_recos_90d: the count of reports with reco_date in the trailing 90 days AND known_at <= the feature date (point-in-time). target_price and rating are not used as features here; analyst_target_mean / analyst_buy_pct come from analyst_estimates_history instead."},
+ "caveats": [
+  "Coverage is only the recent reports Trendlyne lists at fetch time; history starts 2026-07-05 (known_at), so older reco_dates were captured late. Use known_at, not reco_date, for availability.",
+  "broker is Trendlyne's free-text author name: the same house appears under several spellings (ICICI Direct vs ICICI Securities Limited).",
+  "rating vocabulary is broker-specific (Buy, Accumulate, Add, Hold, Neutral, Reduce, Sell, ... and empty string); normalise before counting.",
+  "reco_date falls back to the fetch date when Trendlyne omits recoDate."
+ ],
+ "columns": {
+  "symbol": {"meaning": "NSE symbol.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "reco_date": {"meaning": "Date of the broker report (Trendlyne recoDate; fetch date if missing).", "unit": "date", "terminology": null, "reference": null, "caveat": "Event date, not the date the platform learned of it."},
+  "broker": {"meaning": "Brokerage that published the report (Trendlyne postAuthor).", "unit": "text", "terminology": null, "reference": null, "caveat": "Inconsistent spellings across reports."},
+  "target_price": {"meaning": "Broker's price target.", "unit": "INR", "terminology": "Target price: the analyst's expected price, usually 12 months out.", "reference": null, "caveat": "NULL about 7%."},
+  "reco_price": {"meaning": "Market price of the stock at the time of the recommendation (Trendlyne recoPrice).", "unit": "INR", "terminology": null, "reference": null, "caveat": "Not adjusted for later splits/bonuses."},
+  "rating": {"meaning": "Broker's recommendation label.", "unit": "text", "terminology": null, "reference": null, "caveat": "Free text, may be empty."},
+  "fetched_at": {"meaning": "Last time the row was inserted or updated.", "unit": "timestamptz UTC", "terminology": null, "reference": null, "caveat": "Stored as text; refreshed on every re-fetch, so it is not the first-seen time."},
+  "known_at": {"meaning": "First time the platform stored this report; immutable (default on insert, not in the update list).", "unit": "timestamptz UTC", "terminology": null, "reference": null, "caveat": "Use with reco_date for point-in-time features (DB comment)."}
+ }
+}

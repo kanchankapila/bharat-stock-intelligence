@@ -1,0 +1,33 @@
+{
+ "table": "stock_master",
+ "purpose": "Legacy instrument master: one row per exchange ticker with its ISIN and the vendor-private ids used to reach that instrument at each provider. Superseded by nse_stocks (the canonical, checked master) and src/data/stocklist.ts; the only live reader is deep_panel_grade.py, which takes (symbol, isin) pairs from it.",
+ "grain": "(symbol): one row per ticker",
+ "category": "reference_master",
+ "status": "dormant",
+ "producers": [],
+ "source": "derived: a one-off 2026-08-27 load from src/data/stocklist.ts (every row carries the same updated_at); no writer exists in the repo",
+ "training_use": "context",
+ "scoring": {"verdict": "not_applicable", "reason": "Identity/mapping table, not a per-stock measurement. Only reader outside the ontology is deep_panel_grade.py (symbol->isin lookup). tableFreshnessCoverage.test.ts classes it as a legacy provider-id master."},
+ "caveats": [
+  "Frozen snapshot: all 2,001 rows share updated_at 2026-08-27 20:31 UTC and no repo code writes it, so renames, new listings and corrected vendor ids since then are missing. Use nse_stocks or src/data/stocklist.ts for current mappings.",
+  "Keyed on ticker, not ISIN: a company listed on both NSE and BSE can be two rows here.",
+  "Every vendor id column is private to its provider; joining one vendor's id to another's is a defect.",
+  "sector and industry are NULL on every row (0 non-null); sector lives on the signal tables and nse_stocks."
+ ],
+ "columns": {
+  "symbol": {"meaning": "NSE trading symbol (the platform's canonical identifier).", "unit": "text", "terminology": "NSE symbol: the exchange ticker, e.g. HDFCBANK.", "reference": null, "caveat": "Snapshot of 2026-08-27; renamed symbols keep their old ticker here."},
+  "company_name": {"meaning": "Company name as carried in stocklist.ts at load time.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "isin": {"meaning": "International Securities Identification Number of the equity line.", "unit": "id", "terminology": "ISIN: 12-character ISO 6166 security id; Indian equities start INE.", "reference": null, "caveat": "About 1% NULL. ISIN changes on some corporate actions (face-value split), so an old ISIN can be stale."},
+  "mcsymbol": {"meaning": "MoneyControl's private instrument code (e.g. HDF01) used in MoneyControl priceapi URLs.", "unit": "id", "terminology": null, "reference": null, "caveat": "MoneyControl codes collided across companies in the past (AF-20261118-06); verify by the ISIN that priceapi .../equitycash/{code} returns."},
+  "stockid": {"meaning": "MarketsMojo's own numeric stock Id, used by the marketsmojo_* fetchers.", "unit": "id", "terminology": null, "reference": null, "caveat": "Was mis-documented as a MoneyControl id until 2026-12-04; it is MarketsMojo's (data-sources.md). About 9% NULL."},
+  "tlid": {"meaning": "Trendlyne's numeric instrument id.", "unit": "id", "terminology": null, "reference": null, "caveat": null},
+  "tlname": {"meaning": "Trendlyne's kebab-case URL slug for the company (e.g. hdfc-bank-ltd), paired with tlid in Trendlyne URLs.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "companyid": {"meaning": "Economic Times (ET Markets) numeric company id, used for ET companypagedata endpoints.", "unit": "id", "terminology": null, "reference": null, "caveat": "The ontology binding calls it a MoneyControl company id; data-sources.md's provider-id table names it the ET/ETnow companyid. Verify against ET's isinCode before use."},
+  "tickertape_sid": {"meaning": "Tickertape's private security id (a ticker-like slug such as AUFI).", "unit": "id", "terminology": null, "reference": null, "caveat": "Often differs from the NSE symbol; about 10% NULL."},
+  "scripcode": {"meaning": "BSE scrip code (six-digit numeric BSE security code, e.g. 500180).", "unit": "id", "terminology": "BSE scrip code: BSE's numeric identifier for a listed security.", "reference": null, "caveat": "About 11% NULL (NSE-only listings)."},
+  "fincode": {"meaning": "Provider-private numeric company code; samples are the BSE scrip code with a different leading digit (500180 -> 100180), the pattern of a financial-data vendor code.", "unit": "id", "terminology": null, "reference": null, "caveat": "Which vendor issues it is not documented consistently (bindings say Finology; data-sources.md lists it beside BSE). Do not use it as a BSE scrip code."},
+  "sector": {"meaning": "Intended sector label; NULL on every row.", "unit": "text", "terminology": null, "reference": null, "caveat": "Dead column: 0 non-null of 2,001 rows."},
+  "industry": {"meaning": "Intended industry label; NULL on every row.", "unit": "text", "terminology": null, "reference": null, "caveat": "Dead column: 0 non-null."},
+  "updated_at": {"meaning": "Time the row was loaded; one value (2026-08-27 20:31:18 UTC) for every row.", "unit": "timestamptz UTC", "terminology": null, "reference": null, "caveat": "Says when the snapshot was taken, not when the mapping was verified."}
+ }
+}

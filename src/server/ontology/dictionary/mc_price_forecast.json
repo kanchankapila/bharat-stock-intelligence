@@ -1,0 +1,24 @@
+{
+ "table": "mc_price_forecast",
+ "purpose": "MoneyControl's analyst 12-month price-target range (lowest, mean and highest target) per stock, snapshotted on each fetch day. Read only by dataQualityChecks.ts today.",
+ "grain": "(symbol, fetched_at): one row per stock per fetch date",
+ "category": "fundamentals",
+ "status": "live",
+ "producers": ["src/server/moneycontrol_fetcher.py"],
+ "source": "MoneyControl api.moneycontrol.com/mcapi/v1/stock/estimates/price-forecast (scId, ex=N)",
+ "training_use": "caution",
+ "scoring": {"verdict": "candidate", "reason": "Per-stock and point-in-time by fetch date, with no scoring reader (only dataQualityChecks.ts). Implied upside (mean/close - 1) and target dispersion ((high-low)/mean) could rank stocks. Depth is thin: 976 symbols, median 8 fetch dates per symbol, about 35-55 stocks refreshed per day in Dec 2026 (rotating crawl). Check overlap with analyst_estimates_history.target_mean (another consensus source) before measuring; no edge is claimed."},
+ "caveats": [
+  "Coverage is a rotating crawl of about 40-55 stocks a day, so a stock's latest target can be weeks old; carry forward with an age limit.",
+  "Targets are in the vendor's current price basis; after a split or bonus old rows are on the pre-action basis while stock_ohlcv may be adjusted.",
+  "Stocks without analyst coverage have no row; absence is not a zero target.",
+  "Number of contributing analysts is not stored."
+ ],
+ "columns": {
+  "symbol": {"meaning": "NSE symbol the fetcher processed (mapped to the MoneyControl scId for the call).", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "high": {"meaning": "Highest analyst price target in the consensus (payload 'high').", "unit": "INR", "terminology": "Price target: an analyst's expected share price, usually 12 months ahead", "reference": null, "caveat": null},
+  "mean": {"meaning": "Mean analyst price target (payload 'mean').", "unit": "INR", "terminology": "Consensus target price", "reference": null, "caveat": "Checked HDFCBANK 2026-11-20: low 830, mean 962, high 1270 vs close 846."},
+  "low": {"meaning": "Lowest analyst price target (payload 'low').", "unit": "INR", "terminology": null, "reference": null, "caveat": "low = mean = high when a single analyst covers the stock."},
+  "fetched_at": {"meaning": "Fetch date (fetcher's date_today); part of the primary key.", "unit": "date as text (YYYY-MM-DD)", "terminology": null, "reference": null, "caveat": "Calendar date of the fetch, not when analysts revised."}
+ }
+}

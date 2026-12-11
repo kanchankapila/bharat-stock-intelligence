@@ -1,0 +1,186 @@
+{
+ "table": "screener_reliability",
+ "purpose": "Per-screener reliability summary from confluence_outcome_tracker.py: for each screener's CURRENT member symbols, the win rate and mean return of those symbols' confluence signal outcomes at 7 and 30 days, combined into a 0-100 reliability_score; screener_performance.py also copies its win_rate_5d..120d from screener_performance_v2. Read by the confluence router, the strategist agent and the UI.",
+ "grain": "(source, scan_id): one row per screener",
+ "category": "signal_grading",
+ "status": "live",
+ "producers": [
+  "src/server/confluence_outcome_tracker.py",
+  "src/server/screener_performance.py",
+  "src/server/monitoringService.ts"
+ ],
+ "source": "derived: current *_screener_stocks members joined to signal_outcomes (signal_source='confluence', h7/h30); win_rate_5d..120d from screener_performance_v2",
+ "training_use": "forbidden",
+ "scoring": {
+  "verdict": "context_only",
+  "reason": "Screener-level display/agent context; not point-in-time and not a ranker input."
+ },
+ "caveats": [
+  "wins_7d/win_rate_7d/30d grade the CURRENT members' confluence outcomes from any date, not outcomes that followed membership in the screener: not a measure of the screener's own calls, and not point-in-time.",
+  "wins_1d, wins_3d, wins_14d, win_rate_1d and avg_holding_days are always 0 (never computed).",
+  "Two families of win rate with different definitions live side by side (7d/30d from confluence outcomes vs 5d..120d from screener_appearances)."
+ ],
+ "columns": {
+  "scan_id": {
+   "meaning": "Provider's screener id.",
+   "unit": "id",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Key with source."
+  },
+  "screener_name": {
+   "meaning": "Screener name.",
+   "unit": "text",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "source": {
+   "meaning": "Screener provider (lower-case).",
+   "unit": "enum: trendlyne,etnow,moneycontrol",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "total_signals": {
+   "meaning": "Number of graded h7 confluence outcomes (WIN/LOSS/NEUTRAL) across the screener's current members.",
+   "unit": "count",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "wins_1d": {
+   "meaning": "Never computed.",
+   "unit": "count",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Always 0."
+  },
+  "wins_3d": {
+   "meaning": "Never computed.",
+   "unit": "count",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Always 0."
+  },
+  "wins_7d": {
+   "meaning": "Count of h7 confluence outcomes that are WIN (LOSS for a bearish screener).",
+   "unit": "count",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "wins_14d": {
+   "meaning": "Never computed.",
+   "unit": "count",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Always 0."
+  },
+  "wins_30d": {
+   "meaning": "Count of h30 confluence outcomes that are WIN (LOSS for bearish).",
+   "unit": "count",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "win_rate_1d": {
+   "meaning": "Never computed.",
+   "unit": "fraction (0-1)",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Always 0."
+  },
+  "win_rate_7d": {
+   "meaning": "wins_7d / total h7 outcomes.",
+   "unit": "fraction (0-1)",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "win_rate_30d": {
+   "meaning": "wins_30d / total h30 outcomes.",
+   "unit": "fraction (0-1)",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "avg_return_7d": {
+   "meaning": "Mean sign-adjusted return_pct of decisive h7 outcomes.",
+   "unit": "% (0-100)",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "avg_return_30d": {
+   "meaning": "Mean sign-adjusted return_pct of decisive h30 outcomes.",
+   "unit": "% (0-100)",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "max_drawdown": {
+   "meaning": "Largest sign-adjusted loss among h30 outcomes, as a positive percent.",
+   "unit": "% (0-100)",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Worst single outcome, not a path drawdown."
+  },
+  "avg_holding_days": {
+   "meaning": "Never computed.",
+   "unit": "days",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Always 0."
+  },
+  "reliability_score": {
+   "meaning": "min(100, max(0, win_rate_7d x 40 + win_rate_30d x 30 + clip(avg_return_7d,0,10)/10 x 20 + (1 - min(max_drawdown,20)/20) x 10)).",
+   "unit": "score 0-100",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "last_updated": {
+   "meaning": "When the row was last upserted.",
+   "unit": "timestamptz UTC",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "win_rate_5d": {
+   "meaning": "Copied from screener_performance_v2.wr_5d (screener_appearances 5-session win rate).",
+   "unit": "fraction (0-1)",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "win_rate_10d": {
+   "meaning": "Copied from screener_performance_v2.wr_10d.",
+   "unit": "fraction (0-1)",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "win_rate_20d": {
+   "meaning": "Copied from screener_performance_v2.wr_20d.",
+   "unit": "fraction (0-1)",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "win_rate_60d": {
+   "meaning": "Copied from screener_performance_v2.wr_60d.",
+   "unit": "fraction (0-1)",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "win_rate_120d": {
+   "meaning": "Copied from screener_performance_v2.wr_120d.",
+   "unit": "fraction (0-1)",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

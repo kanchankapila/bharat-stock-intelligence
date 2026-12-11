@@ -1,0 +1,34 @@
+deep_learning_predictions    close prob_up_15d            h1  IC -0.0108 pooled 0.4924 per-date 0.4920 dates 80 eff 80.0 no edge -> no edge
+deep_learning_predictions    close prob_up_1d             h1  IC -0.0041 pooled 0.4964 per-date 0.4968 dates 80 eff 80.0 no edge -> no edge
+deep_learning_predictions    close prob_up_5d             h1  IC +0.0034 pooled 0.5005 per-date 0.5019 dates 80 eff 80.0 no edge -> no edge
+engine_composite_scores      close composite              h1  IC +0.0170 pooled 0.5060 per-date 0.5087 dates 114 eff 114.0 no edge -> no edge
+engine_composite_scores      close composite              h5  IC +0.0447 pooled 0.5178 per-date 0.5232 dates 113 eff 22.6 no edge -> no edge
+stock_futures_oi_history     close basis                  h1  IC +0.1368 pooled 0.5667 per-date 0.5658 dates 67 eff 67.0 USABLE -> USABLE
+stock_futures_oi_history     close oi_change              h1  IC +0.0082 pooled 0.5047 per-date 0.5052 dates 67 eff 67.0 no edge -> no edge
+stock_futures_oi_history     close oi_pcr                 h1  IC +0.0130 pooled 0.5059 per-date 0.5049 dates 67 eff 67.0 no edge -> no edge
+stock_futures_oi_history     close oi_pct_change          h1  IC +0.0095 pooled 0.5068 per-date 0.5056 dates 67 eff 67.0 no edge -> no edge
+stock_futures_oi_history     close rollover_pct           h1  IC +0.0076 pooled 0.5016 per-date 0.5038 dates 67 eff 67.0 no edge -> no edge
+stock_futures_oi_history     open  basis                  h1  IC +0.0732 pooled 0.5379 per-date 0.5373 dates 66 eff 66.0 no edge -> no edge
+stock_futures_oi_history     open  oi_change              h1  IC +0.0068 pooled 0.5043 per-date 0.5045 dates 66 eff 66.0 no edge -> no edge
+stock_futures_oi_history     open  oi_pcr                 h1  IC +0.0107 pooled 0.5075 per-date 0.5049 dates 66 eff 66.0 no edge -> no edge
+stock_futures_oi_history     open  oi_pct_change          h1  IC +0.0024 pooled 0.5062 per-date 0.5059 dates 66 eff 66.0 no edge -> no edge
+stock_futures_oi_history     open  rollover_pct           h1  IC +0.0035 pooled 0.4996 per-date 0.5001 dates 66 eff 66.0 no edge -> no edge
+technical_signals            close breakout_probability   h1  IC -0.0040 pooled 0.4978 per-date 0.4974 dates 101 eff 101.0 no edge -> no edge
+technical_signals            close breakout_probability   h5  IC -0.0030 pooled 0.4991 per-date 0.4985 dates 97 eff 19.4 LOW-DATA -> LOW-DATA
+technical_signals            close cs_score               h1  IC +0.0392 pooled 0.5065 per-date 0.5157 dates 59 eff 59.0 no edge -> no edge
+technical_signals            close cs_score               h5  IC +0.0358 pooled 0.5055 per-date 0.5181 dates 59 eff 11.8 LOW-DATA -> LOW-DATA
+technical_signals            close signal_score           h1  IC +0.0046 pooled 0.5019 per-date 0.5022 dates 127 eff 127.0 no edge -> no edge
+technical_signals            close signal_score           h5  IC +0.0167 pooled 0.5049 per-date 0.5061 dates 123 eff 24.6 no edge -> no edge
+technical_signals            close win_probability        h1  IC +0.0128 pooled 0.4997 per-date 0.5072 dates 127 eff 127.0 no edge -> no edge
+technical_signals            close win_probability        h5  IC +0.0469 pooled 0.5060 per-date 0.5242 dates 123 eff 24.6 no edge -> no edge
+technical_signals            open  win_probability        h1  IC +0.0093 pooled 0.4995 per-date 0.5031 dates 126 eff 126.0 no edge -> no edge
+technical_signals            open  win_probability        h5  IC +0.0460 pooled 0.5060 per-date 0.5245 dates 122 eff 24.4 no edge -> no edge
+trendlyne_adv_tech_daily     open  momentum_score         h1  IC +0.0036 pooled 0.5022 per-date 0.5039 dates 89 eff 89.0 no edge -> no edge
+unified_recommendations      open  breakout_score         h1  IC -0.0089 pooled 0.4955 per-date 0.4966 dates 69 eff 69.0 no edge -> no edge
+unified_recommendations      open  confluence_score       h1  IC +0.0120 pooled 0.5041 per-date 0.5059 dates 69 eff 69.0 no edge -> no edge
+unified_recommendations      open  ml_score               h1  IC +0.0164 pooled 0.5045 per-date 0.5061 dates 69 eff 69.0 no edge -> no edge
+unified_recommendations      open  technical_score        h1  IC +0.0091 pooled 0.5051 per-date 0.5033 dates 69 eff 69.0 no edge -> no edge
+unified_recommendations      open  unified_score          h1  IC +0.0191 pooled 0.5087 per-date 0.5088 dates 69 eff 69.0 no edge -> no edge
+
+31 readings; verdicts changed: 0
+mean(per-date - pooled) AUC: +0.0026

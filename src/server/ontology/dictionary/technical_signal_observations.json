@@ -1,0 +1,30 @@
+{
+ "table": "technical_signal_observations",
+ "purpose": "Append-only, transaction-time journal of every INSERT, UPDATE and DELETE applied to technical_signals, written by a database trigger. Lets an audit reconstruct when each technical_signals column value appeared and which writer set it (point-in-time lineage and writer-collision forensics, AF-20261015-25).",
+ "grain": "(observation_id): one row per mutated technical_signals row per statement; an UPDATE that changes nothing is not journaled",
+ "category": "operations",
+ "status": "live",
+ "producers": ["migrations/20261015234500_technical-signal-observation-ledger.sql (trigger technical_signals_observation_journal -> journal_technical_signal_mutation())"],
+ "source": "derived: database trigger on technical_signals",
+ "training_use": "context",
+ "scoring": {"verdict": "not_applicable", "reason": "Provenance ledger of writes to technical_signals, not a market measurement. It is the right tool to check a feature's real availability time (recorded_at) before scoring with it, but it is not itself a feature."},
+ "caveats": [
+  "Huge (about 14.8 million rows and growing with every technical_signals write); always filter by symbol, signal_date or recorded_at (indexed) and avoid full scans.",
+  "recorded_at is when the platform wrote the value, not when the underlying information became public: a backfill writes old signal_dates with today's recorded_at.",
+  "History starts when the trigger was installed (2026-10-15); earlier technical_signals values have no journal.",
+  "Immutable: a BEFORE UPDATE/DELETE trigger raises 'append-only'.",
+  "writer_hint is 'unknown' or a connection application_name when the writer did not set bsi.writer."
+ ],
+ "columns": {
+  "observation_id": {"meaning": "Surrogate key (BIGSERIAL), increasing in write order.", "unit": "id", "terminology": null, "reference": null, "caveat": null},
+  "symbol": {"meaning": "technical_signals.symbol of the mutated row (OLD.symbol for a DELETE).", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "signal_date": {"meaning": "technical_signals.date of the mutated row.", "unit": "date", "terminology": null, "reference": null, "caveat": "The business date of the row, not the write date."},
+  "operation": {"meaning": "Trigger operation.", "unit": "enum: INSERT, UPDATE, DELETE", "terminology": null, "reference": null, "caveat": null},
+  "recorded_at": {"meaning": "clock_timestamp() at the moment the trigger ran.", "unit": "timestamptz UTC", "terminology": "Transaction time: when the database recorded a fact, as opposed to the fact's valid/economic time.", "reference": null, "caveat": null},
+  "transaction_id": {"meaning": "txid_current() of the writing transaction; groups the rows one statement or job wrote together.", "unit": "id", "terminology": null, "reference": null, "caveat": null},
+  "writer_hint": {"meaning": "Session setting bsi.writer, else application_name, else 'unknown'; repo writers set values like 'bsi:mc_price_features_ohlcv.py'.", "unit": "text", "terminology": null, "reference": null, "caveat": "Provenance metadata, not a feature."},
+  "changed_columns": {"meaning": "Sorted array of the technical_signals columns that this mutation set or changed (all non-null columns for an INSERT, the differing columns for an UPDATE, every column for a DELETE).", "unit": "text", "terminology": null, "reference": null, "caveat": "GIN-indexed; query with changed_columns @> ARRAY['col']."},
+  "values_json": {"meaning": "New values of the changed columns (for DELETE, the whole deleted row minus symbol/date).", "unit": "text", "terminology": null, "reference": null, "caveat": "jsonb; numbers keep the column's stored type."},
+  "previous_values_json": {"meaning": "Old values of the changed columns for an UPDATE; '{}' for DELETE; NULL for INSERT.", "unit": "text", "terminology": null, "reference": null, "caveat": null}
+ }
+}

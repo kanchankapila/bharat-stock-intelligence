@@ -1,0 +1,27 @@
+{
+ "table": "mc_general_metrics",
+ "purpose": "Generic entity-attribute-value store for per-stock vendor metrics that have no dedicated table: ET Marketstats screener columns (returns, Bollinger bands, valuation, margins), and MoneyControl technicals, essentials, insights and consolidated-page fields. Read by etMarketstats.ts for the screener views and by dataQualityChecks.ts for freshness.",
+ "grain": "(symbol, source_api, metric_group, metric_name, fetched_at): one value per stock per vendor feed per metric per fetch day",
+ "category": "vendor_score",
+ "status": "live",
+ "producers": ["src/server/etMarketstatsSync.ts", "src/server/mcApiService.ts", "src/server/moneycontrol_fetcher.py"],
+ "source": "ET Markets marketstats screener API (source_api=et_marketstats); MoneyControl mcapi technicals, essentials, insights and the consolidated stock page (technicals, mc-essentials, mc-insights, mc_consolidated)",
+ "training_use": "caution",
+ "scoring": {"verdict": "context_only", "reason": "No ranker, feature_engineering, scoring_engine or ml_ensemble reader; readers are etMarketstats.ts (screener display) and dataQualityChecks.ts. Not a clean candidate: the et_marketstats rows exist only for stocks that appeared on a screener's page 1 that day (selection-biased coverage), most metrics are vendor copies of quantities derivable from stock_ohlcv (returns, Bollinger bands, volume), and the MoneyControl feeds stopped in Aug-Sep 2026 (RELIANCE: technicals/mc-essentials/mc-insights last 2026-08-31, mc_consolidated last 2026-09-20)."},
+ "caveats": [
+  "Unit depends on metric_name, not on the column: returns are percent, marketCap and value are INR crore (RELIANCE marketCap 1,730,541), volume is shares, percentB is a fraction, prices are INR.",
+  "The same metric_name repeats under several metric_group values on one day (one per ET screener the stock appeared in); deduplicate by (symbol, metric_name, fetched_at).",
+  "Coverage is screener membership: absence of a row means the stock was not on that screener's first page, not a zero.",
+  "Over 8 million rows and no date index usable for wide scans; filter by symbol first or the query times out.",
+  "fetched_at is a date string (YYYY-MM-DD) of the fetch, not a market-session timestamp."
+ ],
+ "columns": {
+  "symbol": {"meaning": "NSE symbol (ET rows cleaned of -NSE/EQ/BE suffixes by cleanNseSymbol; MC rows use the symbol the fetcher was processing, upper-cased).", "unit": "text", "terminology": null, "reference": null, "caveat": "ET suffix-stripping can collide for symbols that genuinely end in EQ or BE."},
+  "source_api": {"meaning": "Which feed wrote the row.", "unit": "enum: et_marketstats, technicals, mc-insights, mc-essentials, mc_consolidated", "terminology": null, "reference": null, "caveat": "Only et_marketstats is still written as of 2026-12-10."},
+  "metric_group": {"meaning": "Sub-section of the feed: for ET, the screener the row came from (e.g. bollinger-band, most-active-value, relative-returns, or a fixed name for the four extra views); for MC, the payload section (overall, financials, valuation, shareholding, classification, historical_rating, ...).", "unit": "text", "terminology": null, "reference": null, "caveat": "For ET this is a membership label, not a semantic grouping of the metric."},
+  "metric_name": {"meaning": "Vendor field name copied as-is (e.g. R1DayReturn, marketCap, pe, percentB_BollingerBand, currentUpperBollingerBand; for mc-essentials the question text; for mc_consolidated e.g. bull_flag, sentiment_text).", "unit": "text", "terminology": "e.g. %B: (price - lower band)/(upper - lower); R1MonthReturn: 1-month price return", "reference": null, "caveat": "About 257 distinct names; meanings follow the vendor's definitions."},
+  "metric_value_num": {"meaning": "Numeric value of the metric when it parses as a number.", "unit": "varies by metric_name (percent, INR, INR crore, shares, fraction, score)", "terminology": null, "reference": null, "caveat": "NULL when the value is text; for mc_consolidated bull_flag it is a repo-derived -1/0/1 from the sentiment text."},
+  "metric_value_text": {"meaning": "Text value when the metric is not numeric (MC overall indication, essentials answers, insights labels, sentiment text); NULL for most ET rows.", "unit": "text", "terminology": null, "reference": null, "caveat": "97% NULL; MC technicals 'overall' rows store str(v) here even when numeric."},
+  "fetched_at": {"meaning": "Fetch date the row belongs to; part of the primary key so each day is a separate snapshot.", "unit": "date as text (YYYY-MM-DD)", "terminology": null, "reference": null, "caveat": "Calendar date of the fetch, which can be a non-trading day."}
+ }
+}

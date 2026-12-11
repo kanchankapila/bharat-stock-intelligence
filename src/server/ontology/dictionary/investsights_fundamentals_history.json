@@ -1,0 +1,313 @@
+{
+ "table": "investsights_fundamentals_history",
+ "purpose": "Daily per-stock snapshot of InvestSights fundamentals: TTM statement levels, FMP-computed ratios (including Piotroski and Altman Z), annual growth metrics and an FMP DCF fair value. fundamentals_snapshot.py, quantScoringService.ts and feature_engineering.py use its return_on_equity to fill ROE where Yahoo's has decayed.",
+ "grain": "(symbol, fetched_date): one row per stock per platform trading date the fetch ran",
+ "category": "fundamentals",
+ "status": "live",
+ "producers": [
+  "src/server/investsights_fundamentals_fetcher.py"
+ ],
+ "source": "InvestSights api/v2/fundamentals/{symbol}/ttm, /fmp-ratios?period=annual&limit=1, /growth-metrics?period=annual&limit=1, /dcf-valuation (FMP-derived data)",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "already_used",
+  "reason": "return_on_equity is read as-of fetched_date by fundamentals_snapshot.py (COALESCE fallback for stock_fundamentals.return_on_equity), quantScoringService.ts and feature_engineering.py (DL path ROE gap fill). The other columns (DCF upside, Altman Z, interest coverage, growth) are per-stock and point-in-time since 2026-08-13 (~86 fetch dates, ~2,400 symbols) but unread: candidates for measurement."
+ },
+ "caveats": [
+  "Snapshot of the vendor's latest annual/TTM figures, keyed by fetch date; the figures change only when the vendor ingests a new period, so consecutive rows are mostly identical.",
+  "ttm_* levels are in RUPEES (not crore): RELIANCE ttm_revenue 1.199e13.",
+  "Ratios, margins and growth are FRACTIONS (0.09 = 9%), unlike investsights_factor_scores which stores percents.",
+  "TTM sub-statements carry different period end dates inside the vendor payload; only the fmp-ratios period_end_date is stored.",
+  "A run can be partial (2026-12-10 has 310 rows vs ~2,490 on full days); do not treat a missing symbol on a date as a delisting.",
+  "Exact 0 appears for unavailable ratios; dcf_value can be legitimately negative."
+ ],
+ "columns": {
+  "symbol": {
+   "meaning": "NSE symbol (InvestSights' native key).",
+   "unit": "text",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "fetched_date": {
+   "meaning": "Platform logical trading date of the fetch; the as-of key readers use.",
+   "unit": "date",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "ttm_revenue": {
+   "meaning": "TTM revenue from the ttm income statement.",
+   "unit": "INR",
+   "terminology": "TTM: trailing twelve months.",
+   "reference": null,
+   "caveat": "Rupees."
+  },
+  "ttm_ebitda": {
+   "meaning": "TTM EBITDA.",
+   "unit": "INR",
+   "terminology": "EBITDA: earnings before interest, tax, depreciation and amortisation.",
+   "reference": null,
+   "caveat": "Rupees."
+  },
+  "ttm_net_profit": {
+   "meaning": "TTM net profit.",
+   "unit": "INR",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Rupees; can be negative."
+  },
+  "ttm_total_assets": {
+   "meaning": "Total assets from the latest balance sheet.",
+   "unit": "INR",
+   "terminology": null,
+   "reference": null,
+   "caveat": "A stock (balance) figure, not trailing."
+  },
+  "ttm_total_debt": {
+   "meaning": "Total debt from the latest balance sheet.",
+   "unit": "INR",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "ttm_shareholders_equity": {
+   "meaning": "Shareholders' equity from the latest balance sheet.",
+   "unit": "INR",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "ttm_operating_cash_flow": {
+   "meaning": "TTM operating cash flow.",
+   "unit": "INR",
+   "terminology": "CFO.",
+   "reference": null,
+   "caveat": "81% NULL."
+  },
+  "ttm_free_cash_flow": {
+   "meaning": "TTM free cash flow (CFO minus capex).",
+   "unit": "INR",
+   "terminology": "FCF.",
+   "reference": null,
+   "caveat": "81% NULL."
+  },
+  "pe_ratio": {
+   "meaning": "FMP annual P/E.",
+   "unit": "ratio",
+   "terminology": "P/E.",
+   "reference": null,
+   "caveat": null
+  },
+  "price_to_book": {
+   "meaning": "FMP price-to-book.",
+   "unit": "ratio",
+   "terminology": "P/B.",
+   "reference": null,
+   "caveat": null
+  },
+  "price_to_sales": {
+   "meaning": "FMP price-to-sales.",
+   "unit": "ratio",
+   "terminology": "P/S.",
+   "reference": null,
+   "caveat": null
+  },
+  "ev_to_ebitda": {
+   "meaning": "FMP enterprise value over EBITDA.",
+   "unit": "ratio",
+   "terminology": "EV/EBITDA.",
+   "reference": null,
+   "caveat": null
+  },
+  "gross_profit_margin": {
+   "meaning": "Gross profit over revenue.",
+   "unit": "fraction (0-1)",
+   "terminology": null,
+   "reference": null,
+   "caveat": "1 or 0 appear for banks/financials without a COGS line."
+  },
+  "operating_profit_margin": {
+   "meaning": "Operating profit over revenue.",
+   "unit": "fraction (0-1)",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "net_profit_margin": {
+   "meaning": "Net profit over revenue.",
+   "unit": "fraction (0-1)",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "return_on_equity": {
+   "meaning": "Net income over shareholders' equity (FMP).",
+   "unit": "fraction (0-1)",
+   "terminology": "ROE.",
+   "reference": null,
+   "caveat": "The column the platform reads; Pearson 0.96 vs yfinance ROE on the overlap, same fraction scale."
+  },
+  "return_on_assets": {
+   "meaning": "Net income over total assets.",
+   "unit": "fraction (0-1)",
+   "terminology": "ROA.",
+   "reference": null,
+   "caveat": null
+  },
+  "return_on_capital_employed": {
+   "meaning": "EBIT over capital employed.",
+   "unit": "fraction (0-1)",
+   "terminology": "ROCE.",
+   "reference": null,
+   "caveat": null
+  },
+  "current_ratio": {
+   "meaning": "Current assets over current liabilities.",
+   "unit": "ratio",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "quick_ratio": {
+   "meaning": "(Current assets minus inventory) over current liabilities.",
+   "unit": "ratio",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "debt_to_equity": {
+   "meaning": "Total debt over equity.",
+   "unit": "ratio",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Ratio (0.28 = 0.28x), not Yahoo's percent form."
+  },
+  "interest_coverage": {
+   "meaning": "EBIT over interest expense.",
+   "unit": "ratio",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Very large values when interest is near zero."
+  },
+  "piotroski_score": {
+   "meaning": "FMP Piotroski F-score.",
+   "unit": "count",
+   "terminology": "Piotroski F-score: 0-9 checklist of profitability, leverage and efficiency changes.",
+   "reference": null,
+   "caveat": "FMP's computation; differs from historical_fundamentals.piotroski_score."
+  },
+  "altman_z_score": {
+   "meaning": "FMP Altman Z-score.",
+   "unit": "ratio",
+   "terminology": "Altman Z: bankruptcy-risk score; below ~1.8 distressed, above ~3 safe (manufacturing calibration).",
+   "reference": null,
+   "caveat": "60% NULL; calibration is poor for financials."
+  },
+  "eps_basic": {
+   "meaning": "Basic EPS for the fiscal year.",
+   "unit": "INR",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "dividend_yield": {
+   "meaning": "Dividend yield.",
+   "unit": "fraction (0-1)",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Fraction (0.0041 = 0.41%)."
+  },
+  "fiscal_year": {
+   "meaning": "Fiscal year label of the ratio period (Indian FY: FY26 = Apr 2025-Mar 2026).",
+   "unit": "text",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "period_end_date": {
+   "meaning": "Period end of the fmp-ratios record.",
+   "unit": "date",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Reporting period, not when it became known."
+  },
+  "revenue_growth": {
+   "meaning": "Annual revenue growth.",
+   "unit": "fraction (0-1)",
+   "terminology": null,
+   "reference": null,
+   "caveat": "-1 = -100% artefacts."
+  },
+  "net_income_growth": {
+   "meaning": "Annual net income growth.",
+   "unit": "fraction (0-1)",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "eps_growth": {
+   "meaning": "Annual EPS growth.",
+   "unit": "fraction (0-1)",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Explodes from small bases (24 = +2,400%)."
+  },
+  "operating_income_growth": {
+   "meaning": "Annual operating income growth.",
+   "unit": "fraction (0-1)",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "free_cash_flow_growth": {
+   "meaning": "Annual FCF growth.",
+   "unit": "fraction (0-1)",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Values clipped at +/-1 appear."
+  },
+  "dcf_stock_price": {
+   "meaning": "Stock price the DCF compared against.",
+   "unit": "INR",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "dcf_value": {
+   "meaning": "FMP DCF fair value per share.",
+   "unit": "INR",
+   "terminology": "DCF: discounted cash flow intrinsic value.",
+   "reference": null,
+   "caveat": "Can be negative and still flagged reliable."
+  },
+  "dcf_upside_pct": {
+   "meaning": "(dcf_value - dcf_stock_price)/dcf_stock_price x 100, as supplied.",
+   "unit": "% (0-100)",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Percent, unlike the fraction columns."
+  },
+  "dcf_reliable": {
+   "meaning": "Vendor's reliable flag for the DCF.",
+   "unit": "boolean",
+   "terminology": null,
+   "reference": null,
+   "caveat": "0/1 integer; NULL when absent."
+  },
+  "source": {
+   "meaning": "Provider.",
+   "unit": "enum: investsights",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "fetched_at": {
+   "meaning": "Write time (text with UTC offset).",
+   "unit": "timestamptz UTC",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

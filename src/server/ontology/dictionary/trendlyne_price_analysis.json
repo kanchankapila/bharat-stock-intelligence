@@ -1,0 +1,284 @@
+{
+ "table": "trendlyne_price_analysis",
+ "purpose": "Daily snapshot of Trendlyne's price-performance page per stock: period returns of the stock, NIFTY 50 and its industry, relative returns, 5-year monthly seasonality and distance from the 3-month high/low. The fetcher also copies eight of these into technical_signals tl_* columns, which ml_ensemble.py reads as features; monitor.router.ts reports its freshness.",
+ "grain": "(symbol, date): one row per stock per fetch date",
+ "category": "vendor_score",
+ "status": "live",
+ "producers": [
+  "src/server/trendlyne_price_analysis_fetcher.py"
+ ],
+ "source": "Trendlyne https://trendlyne.com/share-price/price-performance-analysis/{tlid}/?format=json",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "already_used",
+  "reason": "The fetcher writes alpha_nifty_1m/3m/6m, alpha_ind_1m/3m, the current month's seasonal value and dist_3m_high/low into technical_signals (tl_vs_nifty_*, tl_vs_ind_*, tl_seasonal_month_5y, tl_dist_3m_*); ml_ensemble.py reads those as tl_alpha_*, tl_seasonality, tl_3m_high_dist, tl_3m_low_dist. The table itself is not read by a scorer."
+ },
+ "caveats": [
+  "Every return is derivable from our own stock_ohlcv; the vendor columns duplicate price data and inherit Trendlyne's price basis (corporate-action adjustment not verified).",
+  "Coverage per date varies with the WAF allowance (about 800-2,200 symbols per day in late 2026); history starts 2026-06-30.",
+  "Sign trap: dist_3m_high_pct is stored positive, while ml_ensemble.py expects <= 0 and clips it to [-40, 0]; the feature is constant 0 in the model.",
+  "On a same-day re-run the 3y/5y return columns are not updated (missing from the ON CONFLICT list).",
+  "Percent values (5 = 5%), not fractions."
+ ],
+ "columns": {
+  "symbol": {
+   "meaning": "NSE trading symbol (resolved from the Trendlyne tlid).",
+   "unit": "text",
+   "terminology": "NSE symbol: the platform's canonical stock identifier.",
+   "reference": null,
+   "caveat": null
+  },
+  "date": {
+   "meaning": "Fetch date of the snapshot (logical trading date of the run).",
+   "unit": "date",
+   "terminology": null,
+   "reference": null,
+   "caveat": "A snapshot date, not the vendor's as-of time; weekend dates occur."
+  },
+  "fetched_at": {
+   "meaning": "When the row was last written (CURRENT_TIMESTAMP on upsert).",
+   "unit": "timestamptz IST/UTC",
+   "terminology": null,
+   "reference": null,
+   "caveat": "TEXT with a +00 (UTC) offset."
+  },
+  "stock_ret_1m": {
+   "meaning": "Stock's price return over 1 Mth, from Trendlyne returnsComparison (Stock column, period row '1 Mth').",
+   "unit": "% (0-100)",
+   "terminology": "Point-to-point price return over the period, in percent.",
+   "reference": "https://trendlyne.com/share-price/price-performance-analysis/",
+   "caveat": "Percent, can be negative; 0.0 can mean no history rather than a flat stock."
+  },
+  "nifty_ret_1m": {
+   "meaning": "NIFTY 50 return over 1 Mth from the same returnsComparison row (Nifty50 column).",
+   "unit": "% (0-100)",
+   "terminology": "NIFTY 50: NSE's 50-stock benchmark index.",
+   "reference": null,
+   "caveat": "Same for every stock on a date; market context only."
+  },
+  "stock_ret_3m": {
+   "meaning": "Stock's price return over 3 Mths, from Trendlyne returnsComparison (Stock column, period row '3 Mths').",
+   "unit": "% (0-100)",
+   "terminology": "Point-to-point price return over the period, in percent.",
+   "reference": "https://trendlyne.com/share-price/price-performance-analysis/",
+   "caveat": "Percent, can be negative; 0.0 can mean no history rather than a flat stock."
+  },
+  "nifty_ret_3m": {
+   "meaning": "NIFTY 50 return over 3 Mths from the same returnsComparison row (Nifty50 column).",
+   "unit": "% (0-100)",
+   "terminology": "NIFTY 50: NSE's 50-stock benchmark index.",
+   "reference": null,
+   "caveat": "Same for every stock on a date; market context only."
+  },
+  "stock_ret_6m": {
+   "meaning": "Stock's price return over 6 Mths, from Trendlyne returnsComparison (Stock column, period row '6 Mths').",
+   "unit": "% (0-100)",
+   "terminology": "Point-to-point price return over the period, in percent.",
+   "reference": "https://trendlyne.com/share-price/price-performance-analysis/",
+   "caveat": "Percent, can be negative; 0.0 can mean no history rather than a flat stock."
+  },
+  "nifty_ret_6m": {
+   "meaning": "NIFTY 50 return over 6 Mths from the same returnsComparison row (Nifty50 column).",
+   "unit": "% (0-100)",
+   "terminology": "NIFTY 50: NSE's 50-stock benchmark index.",
+   "reference": null,
+   "caveat": "Same for every stock on a date; market context only."
+  },
+  "stock_ret_1y": {
+   "meaning": "Stock's price return over 1 Yr, from Trendlyne returnsComparison (Stock column, period row '1 Yr').",
+   "unit": "% (0-100)",
+   "terminology": "Point-to-point price return over the period, in percent.",
+   "reference": "https://trendlyne.com/share-price/price-performance-analysis/",
+   "caveat": "Percent, can be negative; 0.0 can mean no history rather than a flat stock."
+  },
+  "nifty_ret_1y": {
+   "meaning": "NIFTY 50 return over 1 Yr from the same returnsComparison row (Nifty50 column).",
+   "unit": "% (0-100)",
+   "terminology": "NIFTY 50: NSE's 50-stock benchmark index.",
+   "reference": null,
+   "caveat": "Same for every stock on a date; market context only."
+  },
+  "stock_ret_3y": {
+   "meaning": "Stock's price return over 3 Yrs, from Trendlyne returnsComparison (Stock column, period row '3 Yrs').",
+   "unit": "% (0-100)",
+   "terminology": "Point-to-point price return over the period, in percent.",
+   "reference": "https://trendlyne.com/share-price/price-performance-analysis/",
+   "caveat": "Not refreshed on conflict: the upsert's UPDATE list omits the 3y/5y columns, so a same-day re-run keeps the first value. Stored with more decimals than the 1m-1y columns; whether Trendlyne annualizes it is unverified."
+  },
+  "nifty_ret_3y": {
+   "meaning": "NIFTY 50 return over 3 Yrs from the same returnsComparison row (Nifty50 column).",
+   "unit": "% (0-100)",
+   "terminology": "NIFTY 50: NSE's 50-stock benchmark index.",
+   "reference": null,
+   "caveat": "Not refreshed on same-day conflict."
+  },
+  "stock_ret_5y": {
+   "meaning": "Stock's price return over 5 Yrs, from Trendlyne returnsComparison (Stock column, period row '5 Yrs').",
+   "unit": "% (0-100)",
+   "terminology": "Point-to-point price return over the period, in percent.",
+   "reference": "https://trendlyne.com/share-price/price-performance-analysis/",
+   "caveat": "Not refreshed on conflict: the upsert's UPDATE list omits the 3y/5y columns, so a same-day re-run keeps the first value. Stored with more decimals than the 1m-1y columns; whether Trendlyne annualizes it is unverified."
+  },
+  "nifty_ret_5y": {
+   "meaning": "NIFTY 50 return over 5 Yrs from the same returnsComparison row (Nifty50 column).",
+   "unit": "% (0-100)",
+   "terminology": "NIFTY 50: NSE's 50-stock benchmark index.",
+   "reference": null,
+   "caveat": "Not refreshed on same-day conflict."
+  },
+  "ind_ret_1m": {
+   "meaning": "Return of the stock's Trendlyne industry over 1 Mth (returnsComparison Industry column).",
+   "unit": "% (0-100)",
+   "terminology": "Industry return: Trendlyne's market-cap industry index for the stock's industry.",
+   "reference": null,
+   "caveat": "Industry classification is Trendlyne's, not NSE's."
+  },
+  "ind_ret_3m": {
+   "meaning": "Return of the stock's Trendlyne industry over 3 Mths (returnsComparison Industry column).",
+   "unit": "% (0-100)",
+   "terminology": "Industry return: Trendlyne's market-cap industry index for the stock's industry.",
+   "reference": null,
+   "caveat": "Industry classification is Trendlyne's, not NSE's."
+  },
+  "ind_ret_6m": {
+   "meaning": "Return of the stock's Trendlyne industry over 6 Mths (returnsComparison Industry column).",
+   "unit": "% (0-100)",
+   "terminology": "Industry return: Trendlyne's market-cap industry index for the stock's industry.",
+   "reference": null,
+   "caveat": "Industry classification is Trendlyne's, not NSE's."
+  },
+  "alpha_nifty_1m": {
+   "meaning": "Computed by the fetcher: stock_ret_1m - nifty_ret_1m, rounded to 2 decimals (relative return vs NIFTY 50 over 1 month). Copied into technical_signals.tl_vs_nifty_1m.",
+   "unit": "% (0-100)",
+   "terminology": "Relative return ('alpha' here): stock return minus benchmark return. Not a regression alpha.",
+   "reference": null,
+   "caveat": "Simple difference, not risk-adjusted."
+  },
+  "alpha_nifty_3m": {
+   "meaning": "Computed by the fetcher: stock_ret_3m - nifty_ret_3m, rounded to 2 decimals (relative return vs NIFTY 50 over 3 months). Copied into technical_signals.tl_vs_nifty_3m.",
+   "unit": "% (0-100)",
+   "terminology": "Relative return ('alpha' here): stock return minus benchmark return. Not a regression alpha.",
+   "reference": null,
+   "caveat": "Simple difference, not risk-adjusted."
+  },
+  "alpha_nifty_6m": {
+   "meaning": "Computed by the fetcher: stock_ret_6m - nifty_ret_6m, rounded to 2 decimals (relative return vs NIFTY 50 over 6 months). Copied into technical_signals.tl_vs_nifty_6m.",
+   "unit": "% (0-100)",
+   "terminology": "Relative return ('alpha' here): stock return minus benchmark return. Not a regression alpha.",
+   "reference": null,
+   "caveat": "Simple difference, not risk-adjusted."
+  },
+  "alpha_ind_1m": {
+   "meaning": "Computed by the fetcher: stock_ret_1m - ind_ret_1m (relative return vs the stock's industry over 1 month). Copied into technical_signals.tl_vs_ind_1m.",
+   "unit": "% (0-100)",
+   "terminology": "Industry-relative return: stock return minus industry return.",
+   "reference": null,
+   "caveat": "Simple difference, not risk-adjusted."
+  },
+  "alpha_ind_3m": {
+   "meaning": "Computed by the fetcher: stock_ret_3m - ind_ret_3m (relative return vs the stock's industry over 3 months). Copied into technical_signals.tl_vs_ind_3m.",
+   "unit": "% (0-100)",
+   "terminology": "Industry-relative return: stock return minus industry return.",
+   "reference": null,
+   "caveat": "Simple difference, not risk-adjusted."
+  },
+  "seasonal_jan": {
+   "meaning": "The stock's average return in calendar month 1 (Jan) over the last 5 years, from returnsPatternData.Monthly['5Yr Avg'] entry m=1. The current month's value is copied to technical_signals.tl_seasonal_month_5y.",
+   "unit": "% (0-100)",
+   "terminology": "Monthly seasonality: mean of the stock's returns in the same calendar month across past years.",
+   "reference": null,
+   "caveat": "NULL on about 19% of rows (stocks with too little history). A 5-year average of 5 observations; noisy."
+  },
+  "seasonal_feb": {
+   "meaning": "The stock's average return in calendar month 2 (Feb) over the last 5 years, from returnsPatternData.Monthly['5Yr Avg'] entry m=2. The current month's value is copied to technical_signals.tl_seasonal_month_5y.",
+   "unit": "% (0-100)",
+   "terminology": "Monthly seasonality: mean of the stock's returns in the same calendar month across past years.",
+   "reference": null,
+   "caveat": "NULL on about 19% of rows (stocks with too little history). A 5-year average of 5 observations; noisy."
+  },
+  "seasonal_mar": {
+   "meaning": "The stock's average return in calendar month 3 (Mar) over the last 5 years, from returnsPatternData.Monthly['5Yr Avg'] entry m=3. The current month's value is copied to technical_signals.tl_seasonal_month_5y.",
+   "unit": "% (0-100)",
+   "terminology": "Monthly seasonality: mean of the stock's returns in the same calendar month across past years.",
+   "reference": null,
+   "caveat": "NULL on about 19% of rows (stocks with too little history). A 5-year average of 5 observations; noisy."
+  },
+  "seasonal_apr": {
+   "meaning": "The stock's average return in calendar month 4 (Apr) over the last 5 years, from returnsPatternData.Monthly['5Yr Avg'] entry m=4. The current month's value is copied to technical_signals.tl_seasonal_month_5y.",
+   "unit": "% (0-100)",
+   "terminology": "Monthly seasonality: mean of the stock's returns in the same calendar month across past years.",
+   "reference": null,
+   "caveat": "NULL on about 19% of rows (stocks with too little history). A 5-year average of 5 observations; noisy."
+  },
+  "seasonal_may": {
+   "meaning": "The stock's average return in calendar month 5 (May) over the last 5 years, from returnsPatternData.Monthly['5Yr Avg'] entry m=5. The current month's value is copied to technical_signals.tl_seasonal_month_5y.",
+   "unit": "% (0-100)",
+   "terminology": "Monthly seasonality: mean of the stock's returns in the same calendar month across past years.",
+   "reference": null,
+   "caveat": "NULL on about 19% of rows (stocks with too little history). A 5-year average of 5 observations; noisy."
+  },
+  "seasonal_jun": {
+   "meaning": "The stock's average return in calendar month 6 (Jun) over the last 5 years, from returnsPatternData.Monthly['5Yr Avg'] entry m=6. The current month's value is copied to technical_signals.tl_seasonal_month_5y.",
+   "unit": "% (0-100)",
+   "terminology": "Monthly seasonality: mean of the stock's returns in the same calendar month across past years.",
+   "reference": null,
+   "caveat": "NULL on about 19% of rows (stocks with too little history). A 5-year average of 5 observations; noisy."
+  },
+  "seasonal_jul": {
+   "meaning": "The stock's average return in calendar month 7 (Jul) over the last 5 years, from returnsPatternData.Monthly['5Yr Avg'] entry m=7. The current month's value is copied to technical_signals.tl_seasonal_month_5y.",
+   "unit": "% (0-100)",
+   "terminology": "Monthly seasonality: mean of the stock's returns in the same calendar month across past years.",
+   "reference": null,
+   "caveat": "NULL on about 19% of rows (stocks with too little history). A 5-year average of 5 observations; noisy."
+  },
+  "seasonal_aug": {
+   "meaning": "The stock's average return in calendar month 8 (Aug) over the last 5 years, from returnsPatternData.Monthly['5Yr Avg'] entry m=8. The current month's value is copied to technical_signals.tl_seasonal_month_5y.",
+   "unit": "% (0-100)",
+   "terminology": "Monthly seasonality: mean of the stock's returns in the same calendar month across past years.",
+   "reference": null,
+   "caveat": "NULL on about 19% of rows (stocks with too little history). A 5-year average of 5 observations; noisy."
+  },
+  "seasonal_sep": {
+   "meaning": "The stock's average return in calendar month 9 (Sep) over the last 5 years, from returnsPatternData.Monthly['5Yr Avg'] entry m=9. The current month's value is copied to technical_signals.tl_seasonal_month_5y.",
+   "unit": "% (0-100)",
+   "terminology": "Monthly seasonality: mean of the stock's returns in the same calendar month across past years.",
+   "reference": null,
+   "caveat": "NULL on about 19% of rows (stocks with too little history). A 5-year average of 5 observations; noisy."
+  },
+  "seasonal_oct": {
+   "meaning": "The stock's average return in calendar month 10 (Oct) over the last 5 years, from returnsPatternData.Monthly['5Yr Avg'] entry m=10. The current month's value is copied to technical_signals.tl_seasonal_month_5y.",
+   "unit": "% (0-100)",
+   "terminology": "Monthly seasonality: mean of the stock's returns in the same calendar month across past years.",
+   "reference": null,
+   "caveat": "NULL on about 19% of rows (stocks with too little history). A 5-year average of 5 observations; noisy."
+  },
+  "seasonal_nov": {
+   "meaning": "The stock's average return in calendar month 11 (Nov) over the last 5 years, from returnsPatternData.Monthly['5Yr Avg'] entry m=11. The current month's value is copied to technical_signals.tl_seasonal_month_5y.",
+   "unit": "% (0-100)",
+   "terminology": "Monthly seasonality: mean of the stock's returns in the same calendar month across past years.",
+   "reference": null,
+   "caveat": "NULL on about 19% of rows (stocks with too little history). A 5-year average of 5 observations; noisy."
+  },
+  "seasonal_dec": {
+   "meaning": "The stock's average return in calendar month 12 (Dec) over the last 5 years, from returnsPatternData.Monthly['5Yr Avg'] entry m=12. The current month's value is copied to technical_signals.tl_seasonal_month_5y.",
+   "unit": "% (0-100)",
+   "terminology": "Monthly seasonality: mean of the stock's returns in the same calendar month across past years.",
+   "reference": null,
+   "caveat": "NULL on about 19% of rows (stocks with too little history). A 5-year average of 5 observations; noisy."
+  },
+  "dist_3m_high_pct": {
+   "meaning": "How far the price sits below its 3-month (quarter) high, from returnsDeepDive row 'Qtr', column index 7.",
+   "unit": "% (0-100)",
+   "terminology": "Distance from period high: (period high - price) / price-or-high, in percent.",
+   "reference": null,
+   "caveat": "Stored as a POSITIVE number (0..92 on 2026-12-10; 0 rows negative), although the fetcher docstring says 'negative = below high'. ml_ensemble.py clips technical_signals.tl_dist_3m_high_pct to [-40, 0], so every real value becomes 0 there. Rows before 2026-08-06 may hold the 3-year distance (label-matching bug)."
+  },
+  "dist_3m_low_pct": {
+   "meaning": "How far the price sits above its 3-month (quarter) low, from returnsDeepDive row 'Qtr', column index 8.",
+   "unit": "% (0-100)",
+   "terminology": "Distance from period low: price above the period low, in percent.",
+   "reference": null,
+   "caveat": "Before the 2026-08-06 fix the 'Qtr' match also hit '3 Yr', so older rows may hold the 3-year distance."
+  }
+ }
+}

@@ -1,0 +1,103 @@
+{
+ "table": "insider_trades",
+ "purpose": "Promoter, director and designated-person buy/sell disclosures (SEBI PIT) per stock. insider_features.py turns it into insider_buy_pct_90d and related features read by feature_engineering.py and ml_ensemble.py, and unified_ranker.py uses the derived technical_signals.insider_buy_pct_90d in its smart-money component; also shown on StockOwnershipTab and FlowTerminalPage.",
+ "grain": "one row per disclosed insider transaction; natural key about (symbol, date_iso, acquirerName); id is a surrogate",
+ "category": "ownership_flows",
+ "status": "live",
+ "producers": [
+  "src/server/moneycontrol_fetcher.py",
+  "src/server/tickertape_deals_fetcher.py",
+  "src/server/data_integrity_repair.py"
+ ],
+ "source": "MoneyControl stock page insider-trade boxes (source NULL, the dominant writer) and Tickertape analyze.api /stocks/deals insider categories (source='tickertape'); data_integrity_repair.py only back-filled date_iso",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "already_used",
+  "reason": "feature_engineering.py imports insider_buy_pct_series from insider_features.py and reads insider_trades by date_iso (90-day window, 7-day disclosure lag); ml_ensemble.py uses the resulting insider features; unified_ranker.py smart-money component reads the derived technical_signals.insider_buy_pct_90d."
+ },
+ "caveats": [
+  "Two writers with different conventions: MoneyControl rows have source NULL, free-text typeOfTransaction (e.g. 'Acquisition - Market Purchase') and valueInr computed as qty x price; Tickertape rows have source 'tickertape', typeOfTransaction BUY/SELL and pct_transacted.",
+  "Disclosures arrive with a lag after the trade: treat the date as the earliest knowable time only after the disclosure lag (feature_engineering applies 7 days).",
+  "Graded weak standalone on this platform (ontology card); retained as a confluence input.",
+  "valueInr is rupees, not crore; 0 means MoneyControl had no price for the row, not a zero-value trade."
+ ],
+ "columns": {
+  "id": {
+   "meaning": "Surrogate key: a Postgres sequence for MoneyControl rows; a number derived from Tickertape's deal _id (_insider_id) for Tickertape rows.",
+   "unit": "id",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "symbol": {
+   "meaning": "NSE symbol of the company whose shares were traded.",
+   "unit": "text",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "acquirerName": {
+   "meaning": "Name of the insider who bought or sold (MC box heading, Tickertape client).",
+   "unit": "text",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Free text with inconsistent casing; the same person appears under several spellings."
+  },
+  "category": {
+   "meaning": "Insider category: MC designation text (Promoter, Promoter Group, Director, Designated Person, ...) or Tickertape category ('Insider - Promoter', ...). 'Unknown' when MC had none.",
+   "unit": "text",
+   "terminology": "SEBI PIT person category: the insider's relationship to the company.",
+   "reference": null,
+   "caveat": "Two vocabularies from two sources."
+  },
+  "typeOfTransaction": {
+   "meaning": "Side and mode of the deal: MC button text (e.g. 'Acquisition - Market Purchase', 'Disposal - Market Sale', 'Acquisition - ESOP', default 'Trade'); Tickertape rows BUY or SELL.",
+   "unit": "text",
+   "terminology": "Transaction mode: market purchase/sale, ESOP allotment, off-market transfer, pledge, etc.",
+   "reference": null,
+   "caveat": "Only open-market buys are informative; ESOP and inter-se transfers are not discretionary trades. insider_features.py matches its own BUY_TYPES/SELL_TYPES lists."
+  },
+  "quantity": {
+   "meaning": "Number of shares in the transaction.",
+   "unit": "shares",
+   "terminology": null,
+   "reference": null,
+   "caveat": "0 when MC had no quantity."
+  },
+  "valueInr": {
+   "meaning": "Transaction value: MC computes quantity x price; Tickertape value field.",
+   "unit": "INR",
+   "terminology": "Transaction value in rupees.",
+   "reference": null,
+   "caveat": "Rupees, not crore; 0 = no price available."
+  },
+  "date": {
+   "meaning": "Transaction/disclosure date as text; normalised to ISO by data_integrity_repair.py, older MC rows were '22 May, 2026' display format.",
+   "unit": "text",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Use date_iso."
+  },
+  "date_iso": {
+   "meaning": "ISO date parsed from date; the column readers filter on.",
+   "unit": "date",
+   "terminology": null,
+   "reference": null,
+   "caveat": "MC date is the date shown on the insider box, which is the disclosure/transaction date MC displays; apply a disclosure lag before use."
+  },
+  "pct_transacted": {
+   "meaning": "Tickertape pctTransacted: the deal size as a percent of the company's shares (float).",
+   "unit": "% (0-100)",
+   "terminology": "Percent transacted: shares traded as a share of float/capital.",
+   "reference": null,
+   "caveat": "Only Tickertape rows (97% NULL)."
+  },
+  "source": {
+   "meaning": "Writer provenance: 'tickertape' or NULL (MoneyControl).",
+   "unit": "enum: tickertape, NULL",
+   "terminology": null,
+   "reference": null,
+   "caveat": "NULL means MoneyControl, not unknown."
+  }
+ }
+}

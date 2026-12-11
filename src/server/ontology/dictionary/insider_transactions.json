@@ -1,0 +1,93 @@
+{
+ "table": "insider_transactions",
+ "purpose": "NSE corporates-pit (SEBI Prohibition of Insider Trading) filings per stock with mode, value and before/after holding percent. Shown on FlowTerminalPage via misc.router.ts; no feature or ranker reader (features moved to insider_trades).",
+ "grain": "(symbol, person_name, transaction_date, transaction_mode): one row per filing line",
+ "category": "ownership_flows",
+ "status": "stale",
+ "producers": [
+  "src/server/insider_transactions_fetcher.py"
+ ],
+ "source": "NSE corporates-pit API (SEBI PIT Regulation 7 disclosures)",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "context_only",
+  "reason": "Last written 2026-10-02 (weekly job in processMlWeeklyRetrain, not producing since), median 1 fetch per symbol; feature_engineering.py and the ranker read insider_trades instead. Its distinctive fields (before_pct/after_pct holding change) could matter, but the table is stale, so it is not a live candidate until the fetcher writes again."
+ },
+ "caveats": [
+  "Stale: newest fetched_at 2026-10-02.",
+  "person_name is '-' for many NSE filings; the PK falls back to an empty string when missing.",
+  "value_cr is NSE secVal divided by 1e7; 0 or very small values are common (rounded to 4 decimals)."
+ ],
+ "columns": {
+  "symbol": {
+   "meaning": "NSE symbol queried.",
+   "unit": "text",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "person_name": {
+   "meaning": "Acquirer/disposer name from NSE personName/acqName.",
+   "unit": "text",
+   "terminology": null,
+   "reference": null,
+   "caveat": "'-' when NSE leaves it blank."
+  },
+  "person_category": {
+   "meaning": "NSE personCategory: Promoters, Promoter Group, Director, Employees/Designated Employees, KMP, ...",
+   "unit": "text",
+   "terminology": "SEBI PIT person category.",
+   "reference": null,
+   "caveat": null
+  },
+  "transaction_mode": {
+   "meaning": "NSE acqMode: Market Purchase, Market Sale, ESOP, Inter-se-Transfer, Off Market, Pledge creation/revoke, ...",
+   "unit": "text",
+   "terminology": "Acquisition/disposal mode.",
+   "reference": null,
+   "caveat": "Pledge and inter-se rows are not economic trades."
+  },
+  "quantity": {
+   "meaning": "Shares acquired or disposed (NSE secAcq, or secDis when secAcq absent).",
+   "unit": "shares",
+   "terminology": null,
+   "reference": null,
+   "caveat": "The side is in transaction_mode, not the sign."
+  },
+  "value_cr": {
+   "meaning": "Transaction value, NSE secVal (rupees) divided by 1e7.",
+   "unit": "INR crore",
+   "terminology": null,
+   "reference": null,
+   "caveat": "NULL when the computed value was 0."
+  },
+  "before_pct": {
+   "meaning": "NSE befAcqSharesPer: insider's shareholding before the transaction (fixed 2026-08-07, NULL earlier).",
+   "unit": "% (0-100)",
+   "terminology": "Pre-transaction holding percent.",
+   "reference": null,
+   "caveat": "0 for many filings where NSE leaves it unpopulated."
+  },
+  "after_pct": {
+   "meaning": "NSE afterAcqSharesPer: holding after the transaction.",
+   "unit": "% (0-100)",
+   "terminology": "Post-transaction holding percent.",
+   "reference": null,
+   "caveat": null
+  },
+  "transaction_date": {
+   "meaning": "Date parsed from the NSE row's date/transactionDate field.",
+   "unit": "date",
+   "terminology": null,
+   "reference": null,
+   "caveat": "NSE's PIT 'date' field is the disclosure (broadcast) timestamp, not the acquisition-from/to dates, which are not stored."
+  },
+  "fetched_at": {
+   "meaning": "When the row was written (text timestamp with UTC offset).",
+   "unit": "timestamptz UTC",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Stored as text."
+  }
+ }
+}

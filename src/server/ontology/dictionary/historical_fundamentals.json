@@ -1,0 +1,144 @@
+{
+ "table": "historical_fundamentals",
+ "purpose": "Weekly point-in-time snapshot of Yahoo Finance valuation and quality ratios per NSE stock, kept so factor research can see what the ratios were on a past date (stock_fundamentals holds only the latest). Read by factor_backtest.py, reverse_engineering_study.py, dalalos_financial_trends_backfill.py and dataQualityChecks.ts; no ranker or feature reader.",
+ "grain": "(symbol, date): one row per stock per sync run; runs are weekly (Saturday ~03:00 UTC), so dates are Saturdays, not sessions",
+ "category": "fundamentals",
+ "status": "live",
+ "producers": [
+  "src/server/fundamentalsSyncService.ts"
+ ],
+ "source": "Yahoo Finance: v7/finance/quote (phase 1 valuation fields) and v10/finance/quoteSummary financialData+defaultKeyStatistics (phase 2), symbol <NSE>.NS",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "candidate",
+  "reason": "Per-stock, point-in-time weekly snapshots: 2,656 symbols, median 46 dates per symbol (2026-06-30 to 2026-12-05). No reader in feature_engineering.py, unified_ranker.py, scoring_engine.py or ml_ensemble.py uses it; only research scripts read it. Its value is the history of valuation ratios (P/E, P/B, earnings yield) that stock_fundamentals overwrites. Overlaps other fundamentals vendors (InvestSights, Trendlyne), so measure it against those before adding."
+ },
+ "caveats": [
+  "date is the UTC calendar date of the sync run (new Date().toISOString()), not a trading session; runs land on Saturdays, so join to prices with an as-of (<=) join, not equality.",
+  "Ratios mix units: debt_to_equity is Yahoo's percent form (30 = 0.30x), while roe, revenue_growth, operating_margin and net_margin are fractions (0.10 = 10%), and earnings_yield is a percent.",
+  "trailing_pe, forward_pe, price_to_book and earnings_yield use Yahoo's price at sync time, so they move with price as well as with fundamentals.",
+  "Phase 1 and phase 2 upsert the same (symbol, date) row separately; a row can carry only one phase's columns when the other phase failed.",
+  "roce is never written (100% NULL by design: Yahoo's modules do not expose it); use tl_financial_quality.roce."
+ ],
+ "columns": {
+  "symbol": {
+   "meaning": "NSE trading symbol, from the Yahoo ticker with '.NS' stripped.",
+   "unit": "text",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Yahoo uses the NSE symbol; a renamed symbol starts a new series."
+  },
+  "date": {
+   "meaning": "UTC calendar date of the weekly sync run that captured the row.",
+   "unit": "date",
+   "terminology": null,
+   "reference": null,
+   "caveat": "A Saturday run date, not a session date."
+  },
+  "trailing_pe": {
+   "meaning": "Yahoo trailingPE: price divided by trailing-twelve-month EPS at sync time.",
+   "unit": "ratio",
+   "terminology": "Trailing P/E: price over the last four quarters' earnings per share.",
+   "reference": null,
+   "caveat": "NULL when EPS is zero or negative (Yahoo omits it)."
+  },
+  "forward_pe": {
+   "meaning": "Yahoo forwardPE: price divided by Yahoo's forward EPS estimate.",
+   "unit": "ratio",
+   "terminology": "Forward P/E: price over next-year consensus EPS.",
+   "reference": null,
+   "caveat": "57% NULL: most Indian small caps have no estimate; some values are tiny (0.1) from bad estimates."
+  },
+  "price_to_book": {
+   "meaning": "Yahoo priceToBook: price divided by book value per share.",
+   "unit": "ratio",
+   "terminology": "P/B: market price over book value per share.",
+   "reference": null,
+   "caveat": "Negative when book value is negative; implausibly small values (0.0x) appear where Yahoo's book value is in a different currency/scale."
+  },
+  "book_value": {
+   "meaning": "Yahoo bookValue: book value (shareholders' equity) per share.",
+   "unit": "INR",
+   "terminology": "Book value per share: net worth divided by shares outstanding.",
+   "reference": null,
+   "caveat": "Per share, not total; can be negative."
+  },
+  "earnings_yield": {
+   "meaning": "Computed in the writer as 100 / trailingPE when trailingPE > 0.",
+   "unit": "% (0-100)",
+   "terminology": "Earnings yield: EPS over price, the inverse of P/E.",
+   "reference": null,
+   "caveat": "Percent, not fraction; NULL whenever trailing_pe is NULL or non-positive."
+  },
+  "eps_ttm": {
+   "meaning": "Yahoo epsTrailingTwelveMonths: earnings per share over the last twelve months.",
+   "unit": "INR",
+   "terminology": "EPS (TTM): net profit over the last four quarters divided by shares.",
+   "reference": null,
+   "caveat": null
+  },
+  "eps_forward": {
+   "meaning": "Yahoo epsForward: consensus EPS estimate for the next fiscal year.",
+   "unit": "INR",
+   "terminology": "Forward EPS: analysts' expected EPS.",
+   "reference": null,
+   "caveat": "Sparse (57% NULL)."
+  },
+  "revenue_growth": {
+   "meaning": "Yahoo financialData.revenueGrowth: year-on-year growth of the latest quarter's revenue.",
+   "unit": "fraction (0-1)",
+   "terminology": "Revenue growth (YoY, quarterly).",
+   "reference": null,
+   "caveat": "Fraction: 0.12 = 12%."
+  },
+  "debt_to_equity": {
+   "meaning": "Yahoo financialData.debtToEquity: total debt over shareholders' equity, as Yahoo reports it.",
+   "unit": "% (0-100)",
+   "terminology": "Debt-to-equity: leverage, total debt over equity.",
+   "reference": null,
+   "caveat": "Yahoo's percent form: median about 30 means 0.30x; values above 100 mean debt exceeds equity. Do not compare with fraction-form D/E from other vendors without dividing by 100."
+  },
+  "roe": {
+   "meaning": "Yahoo financialData.returnOnEquity: trailing net income over average equity.",
+   "unit": "fraction (0-1)",
+   "terminology": "ROE: return on shareholders' equity.",
+   "reference": null,
+   "caveat": "Fraction (0.10 = 10%); 42% NULL."
+  },
+  "roce": {
+   "meaning": "Never written; Yahoo's financialData/defaultKeyStatistics do not expose ROCE.",
+   "unit": "fraction (0-1)",
+   "terminology": "ROCE: return on capital employed.",
+   "reference": null,
+   "caveat": "Always NULL; use tl_financial_quality.roce."
+  },
+  "operating_margin": {
+   "meaning": "Yahoo financialData.operatingMargins: operating income over revenue (TTM).",
+   "unit": "fraction (0-1)",
+   "terminology": "Operating margin.",
+   "reference": null,
+   "caveat": "Fraction; exact 0 is common for financials where Yahoo has no operating line."
+  },
+  "net_margin": {
+   "meaning": "Yahoo financialData.profitMargins: net income over revenue (TTM). Written since 2026-08-07.",
+   "unit": "fraction (0-1)",
+   "terminology": "Net profit margin.",
+   "reference": null,
+   "caveat": "NULL on rows before 2026-08-07 (60% NULL overall)."
+  },
+  "piotroski_score": {
+   "meaning": "Writer's own 0-9 score from Yahoo fields: ROA>0, operating cash flow>0, earnings growth>0, OCF>net income, D/E<100%, current ratio>1, shares outstanding present, gross margin>0, revenue growth>0.",
+   "unit": "count",
+   "terminology": "Piotroski F-score: a 9-point checklist of profitability, leverage and efficiency.",
+   "reference": null,
+   "caveat": "Not the textbook F-score: it uses single-period levels, not year-on-year changes, and the 'no dilution' point is awarded whenever sharesOutstanding exists."
+  },
+  "updated_at": {
+   "meaning": "When the row was last upserted by either phase.",
+   "unit": "timestamptz UTC",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

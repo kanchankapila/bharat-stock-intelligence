@@ -1,0 +1,24 @@
+{
+ "table": "screener_bias_overrides",
+ "purpose": "Audit and enforcement record for manually reviewed screener bias/horizon corrections (AF-20261210-06): scripts/apply_screener_bias_overrides.py writes one row per corrected screener with the previous and corrected labels, and a trigger on screener_catalog re-applies corrected_bias so writers that re-derive labels cannot revert them. --rollback restores the previous values from this table.",
+ "grain": "(source, screener_id): one override per screener",
+ "category": "config",
+ "status": "dormant",
+ "producers": ["scripts/apply_screener_bias_overrides.py"],
+ "source": "derived: name-based human review in config/screener_reference.csv applied to screener_catalog / screener_master",
+ "training_use": "forbidden",
+ "scoring": {"verdict": "not_applicable", "reason": "Configuration of screener labels, not market data; it changes screener_catalog.signal_bias and screener_master.inferred_sentiment, which feed the screener scores. Empty (0 rows) on 2026-12-10: the script has not been run with --apply."},
+ "caveats": ["0 rows at inventory time: the override set is prepared but not applied.", "Any label change alters screener features and the confluence/screener scores; a 2026-11-21 replay found an earlier semantic relabeling HARMFUL (measurement.md), so applying overrides needs its own measurement.", "source is matched with lower(source) against screener_catalog/screener_master, whose source casing differs."],
+ "columns": {
+  "source": {"meaning": "Screener provider of the overridden screener (lower-case).", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "screener_id": {"meaning": "Provider's screener id (screener_catalog.screener_id / screener_master.scan_id).", "unit": "id", "terminology": null, "reference": null, "caveat": "Provider-local: key with source."},
+  "previous_bias": {"meaning": "screener_catalog.signal_bias before the override (live_bias in the reference file).", "unit": "enum: bullish,bearish,neutral", "terminology": null, "reference": null, "caveat": "Used by --rollback."},
+  "corrected_bias": {"meaning": "Reviewed bias written to screener_catalog.signal_bias and screener_master.inferred_sentiment; enforced by a trigger.", "unit": "enum: bullish,bearish,neutral", "terminology": null, "reference": null, "caveat": "NULL means only the horizon is corrected."},
+  "reason": {"meaning": "Why the override exists, e.g. 'name-based review (AF-20261210-06)'.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "applied_at": {"meaning": "When the override row was inserted (DB default now()).", "unit": "timestamptz UTC", "terminology": null, "reference": null, "caveat": null},
+  "previous_horizon": {"meaning": "screener_catalog.investment_horizon before the override.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "corrected_horizon": {"meaning": "Reviewed horizon; set to 'intraday' only for single-session event screeners that were stored as swing/medium_term, else NULL.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "previous_master_bias": {"meaning": "screener_master.inferred_sentiment before the override (for rollback).", "unit": "enum: bullish,bearish,neutral", "terminology": null, "reference": null, "caveat": null},
+  "previous_master_timeframe": {"meaning": "screener_master.inferred_timeframe before the override (for rollback).", "unit": "text", "terminology": null, "reference": null, "caveat": null}
+ }
+}

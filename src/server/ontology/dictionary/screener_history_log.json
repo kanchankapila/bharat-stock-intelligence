@@ -1,0 +1,20 @@
+{
+ "table": "screener_history_log",
+ "purpose": "Simplified entry/exit log of Trendlyne and MoneyControl screener memberships, written alongside screener_appearances by the screener syncs. screener_features_fetcher.py reads it to compute screener_streak_days (the longest run a stock has spent in any one screener).",
+ "grain": "(symbol, screener_id, entry_date, source): one membership episode per stock per screener per entry day",
+ "category": "screener",
+ "status": "live",
+ "producers": ["src/server/trendlyneScreener.ts", "src/server/moneycontrolScreener.ts"],
+ "source": "Trendlyne and MoneyControl screener result lists (membership diff between syncs)",
+ "training_use": "caution",
+ "scoring": {"verdict": "already_used", "reason": "screener_features_fetcher.py derives screener_streak_days from it, a screener feature stamped onto technical_signals; it duplicates screener_appearances for two providers."},
+ "caveats": ["Duplicates screener_appearances (Trendlyne and MoneyControl only, no ET sources, no returns).", "screener_id is provider-local: key with source.", "screener_streak_days measures open episodes up to CURRENT_DATE, so recomputing it for a past date leaks later membership (not point-in-time).", "Full-table queries time out (1.6M rows, no symbol index); filter carefully."],
+ "columns": {
+  "symbol": {"meaning": "NSE symbol returned by the screener.", "unit": "text", "terminology": "NSE trading symbol", "reference": null, "caveat": null},
+  "screener_id": {"meaning": "Provider's screener id (Trendlyne screener id / MoneyControl scan id).", "unit": "id", "terminology": null, "reference": null, "caveat": "Not unique across sources."},
+  "entry_date": {"meaning": "Sync date on which the stock entered the screener.", "unit": "date", "terminology": null, "reference": null, "caveat": null},
+  "exit_date": {"meaning": "Sync date on which the stock was first missing from the screener; NULL while still a member.", "unit": "date", "terminology": null, "reference": null, "caveat": "~29% NULL = open episodes."},
+  "source": {"meaning": "Screener provider.", "unit": "enum: trendlyne,moneycontrol", "terminology": null, "reference": null, "caveat": null},
+  "updated_at": {"meaning": "When the row was inserted or last updated (exit stamp).", "unit": "timestamptz UTC", "terminology": null, "reference": null, "caveat": null}
+ }
+}

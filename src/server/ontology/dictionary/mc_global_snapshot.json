@@ -1,0 +1,42 @@
+{
+ "table": "mc_global_snapshot",
+ "purpose": "Daily snapshot of global market context from MoneyControl: 15 world indices, currency pairs, US-listed Indian ADRs and commodities, with multi-period returns, index technicals and MC's technical rating, plus two repo aggregates (ASIA_SENTIMENT, ADRS_BULLISH_PCT). The same fetch also writes price and ret_1d into macro_asset_prices, which is the copy downstream features read; this table is read only by dataQualityChecks.ts.",
+ "grain": "(symbol, date): one row per global instrument per fetch date",
+ "category": "macro_market",
+ "status": "live",
+ "producers": ["src/server/mc_global_macro_fetcher.py"],
+ "source": "MoneyControl global indices overview and technical, currencies, Indian ADRs and commodities endpoints (mc_global_macro_fetcher.py)",
+ "training_use": "context",
+ "scoring": {"verdict": "context_only", "reason": "Market-wide series (42 instruments, 120 dates), not per-stock; no scoring reader of this table. The price/ret_1d copy in macro_asset_prices is the macro feature path."},
+ "caveats": [
+  "date is the local calendar date of the fetch (datetime.date.today()), not the instrument's own session date; US and European closes may be the previous session's.",
+  "price is a storage slot: index level, currency rate, ADR price in USD, commodity price, or a percentage for the two aggregate rows.",
+  "Columns are populated per category: ret_1w..ret_1y and 52-week fields only for indices and commodities; sma50/sma200/rsi/macd/adx only for indices (about 67% NULL overall).",
+  "For currencies and ADRs, high_52w/low_52w are filled from the payload's high/low fields, which are not documented as 52-week values; a 0 means missing.",
+  "Rows were re-upserted on rerun; fetched_at shows the last write."
+ ],
+ "columns": {
+  "symbol": {"meaning": "Repo code for the instrument (e.g. NIKKEI, HANGSENG, USDINR, BRENT, GOLD_MC; ADRs use the upper-cased MC short name with spaces as underscores; ASIA_SENTIMENT and ADRS_BULLISH_PCT are computed aggregates).", "unit": "text", "terminology": "ADR: American Depositary Receipt, a US-listed certificate for shares of a non-US company", "reference": null, "caveat": "Not an NSE symbol; ADR codes are truncated to 20 characters."},
+  "name": {"meaning": "Vendor display name of the instrument.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "category": {"meaning": "Instrument class: index_<region> from the MC region heading (index_us, index_european, index_asian), currency, adr, commodity, aggregate.", "unit": "enum: index_us, index_european, index_asian, currency, adr, commodity, aggregate", "terminology": null, "reference": null, "caveat": null},
+  "date": {"meaning": "Fetch date the snapshot is stored under.", "unit": "date (IST calendar date of the run)", "terminology": null, "reference": null, "caveat": "Not the instrument's trading date."},
+  "price": {"meaning": "Last price at fetch time; for ASIA_SENTIMENT the mean 1-day % change of 5 Asian ex-India indices; for ADRS_BULLISH_PCT the percent of Indian ADRs that closed up.", "unit": "varies: index points, currency rate, USD (ADRs), commodity price, % (aggregates)", "terminology": null, "reference": null, "caveat": "Mixed units by category."},
+  "ret_1d": {"meaning": "1-day percent change (vendor percent_change; for currencies computed from ltp vs prevclose; for ASIA_SENTIMENT equals price).", "unit": "% (0-100 scale, signed)", "terminology": null, "reference": null, "caveat": "NULL for ADRS_BULLISH_PCT."},
+  "ret_1w": {"meaning": "Vendor 1-week percent change (weekly_per_change).", "unit": "% (0-100 scale, signed)", "terminology": null, "reference": null, "caveat": "Indices and commodities only."},
+  "ret_1m": {"meaning": "Vendor 1-month percent change.", "unit": "% (0-100 scale, signed)", "terminology": null, "reference": null, "caveat": "Indices and commodities only."},
+  "ret_3m": {"meaning": "Vendor 3-month percent change.", "unit": "% (0-100 scale, signed)", "terminology": null, "reference": null, "caveat": "Indices and commodities only."},
+  "ret_6m": {"meaning": "Vendor 6-month percent change.", "unit": "% (0-100 scale, signed)", "terminology": null, "reference": null, "caveat": "Indices and commodities only."},
+  "ret_ytd": {"meaning": "Vendor year-to-date percent change.", "unit": "% (0-100 scale, signed)", "terminology": "YTD: since the first trading day of the calendar year", "reference": null, "caveat": "Indices and commodities only."},
+  "ret_1y": {"meaning": "Vendor 1-year percent change.", "unit": "% (0-100 scale, signed)", "terminology": null, "reference": null, "caveat": "Indices and commodities only."},
+  "high_52w": {"meaning": "52-week high (indices, commodities); for currencies and ADRs the payload's 'high' field.", "unit": "same unit as price", "terminology": "52-week high: highest price over the trailing year", "reference": null, "caveat": "0 appears for missing values; for currencies/ADRs likely a day high, not 52-week."},
+  "low_52w": {"meaning": "52-week low (indices, commodities); for currencies and ADRs the payload's 'low' field.", "unit": "same unit as price", "terminology": null, "reference": null, "caveat": "0 appears for missing values."},
+  "sma50": {"meaning": "Vendor 50-day simple moving average of the index.", "unit": "index points", "terminology": "SMA: simple moving average", "reference": null, "caveat": "Indices only."},
+  "sma200": {"meaning": "Vendor 200-day simple moving average of the index.", "unit": "index points", "terminology": null, "reference": null, "caveat": "Indices only."},
+  "rsi": {"meaning": "Vendor RSI of the index.", "unit": "score 0-100", "terminology": "RSI: relative strength index, a 0-100 momentum oscillator (usually 14-period)", "reference": null, "caveat": "Period not stated by the vendor; indices only."},
+  "macd": {"meaning": "Vendor MACD value of the index.", "unit": "index points", "terminology": "MACD: 12-period EMA minus 26-period EMA", "reference": null, "caveat": "Scale depends on index level; not comparable across indices."},
+  "adx": {"meaning": "Vendor ADX of the index.", "unit": "score 0-100", "terminology": "ADX: average directional index, trend strength regardless of direction", "reference": null, "caveat": "Indices only."},
+  "technical_rating": {"meaning": "MoneyControl's technical rating text for the instrument.", "unit": "enum: Very Bullish, Bullish, Neutral, Bearish, Very Bearish, --, empty", "terminology": null, "reference": null, "caveat": "Empty for currencies, ADRs and aggregates."},
+  "rating_score": {"meaning": "Repo mapping of technical_rating: Very Bullish 2, Bullish 1, Neutral/--/empty 0, Bearish -1, Very Bearish -2.", "unit": "score -2..2", "terminology": null, "reference": null, "caveat": "0 means unrated as well as neutral."},
+  "fetched_at": {"meaning": "UTC time of the write (datetime.utcnow().isoformat()).", "unit": "timestamp UTC stored as ISO text (no zone suffix)", "terminology": null, "reference": null, "caveat": "No timezone marker; it is UTC."}
+ }
+}

@@ -1,0 +1,26 @@
+{
+ "table": "mc_price_shockers",
+ "purpose": "MoneyControl 'price shockers' list: stocks with a large price move since their latest quarterly result, with the gain since the result date. mc_earnings_fetcher.py flags the stocks on the CURRENT list into technical_signals.earnings_shocker_flag / earnings_shocker_gain (read by ml_ensemble.py, movement_predictor.py, exit_policy.py, densify_feature_matrix.py); mover_screener_fetcher.py and reverse_engineering_study.py also read it.",
+ "grain": "(scid): one row per MoneyControl company code, holding the latest result it was listed for; never purged",
+ "category": "news_events",
+ "status": "live",
+ "producers": ["src/server/mc_earnings_fetcher.py"],
+ "source": "MoneyControl api.moneycontrol.com/mcapi/v1/earnings/price-shockers",
+ "training_use": "caution",
+ "scoring": {"verdict": "already_used", "reason": "_backfill_shockers writes earnings_shocker_flag and earnings_shocker_gain into technical_signals for the session, read by ml_ensemble.py, movement_predictor.py, exit_policy.py and densify_feature_matrix.py."},
+ "caveats": [
+  "Keyed on scid and never purged: it holds every stock that was ever a shocker. Only rows within one hour of MAX(fetched_at) are the vendor's current list (A-02 2026-10-08: the flag had read 1 on 89% of the universe).",
+  "No history: an earlier listing for the same scid is overwritten, so the table cannot be replayed point-in-time.",
+  "scid is the MoneyControl code; map through mc_symbol_map.",
+  "Whether the list includes falls as well as gains is set by the vendor; observed gain_since_result values are mostly 0 or negative in the stored rows."
+ ],
+ "columns": {
+  "scid": {"meaning": "MoneyControl company code (item[0]).", "unit": "id", "terminology": null, "reference": null, "caveat": "Not an NSE symbol."},
+  "stock_name": {"meaning": "Vendor display name (item[2]).", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "result_date": {"meaning": "Date of the result the move is measured from, parsed from the vendor's 'DD/MM/YY' string.", "unit": "date", "terminology": null, "reference": null, "caveat": "When the feed lists a code for several results, only the latest result_date is kept."},
+  "gain_since_result": {"meaning": "Vendor's price change from the result date to the fetch time (item[6]).", "unit": "% (0-100 scale, signed)", "terminology": "Post-earnings drift (PEAD): continued price movement in the direction of an earnings surprise", "reference": null, "caveat": "Reference price on the result date is the vendor's; not reproducible exactly from our bars."},
+  "ltp": {"meaning": "Last traded price at fetch time (item[4]).", "unit": "INR", "terminology": "LTP: last traded price", "reference": null, "caveat": null},
+  "change_pct": {"meaning": "Day's price change at fetch time (item[5]).", "unit": "% (0-100 scale, signed)", "terminology": null, "reference": null, "caveat": null},
+  "fetched_at": {"meaning": "Time the row was last written (default CURRENT_TIMESTAMP, reset on update); identifies the current list.", "unit": "timestamptz UTC stored as text", "terminology": null, "reference": null, "caveat": "Compare with MAX(fetched_at) to select the current list."}
+ }
+}

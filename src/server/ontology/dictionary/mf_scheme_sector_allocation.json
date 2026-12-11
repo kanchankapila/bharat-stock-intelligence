@@ -1,0 +1,28 @@
+{
+ "table": "mf_scheme_sector_allocation",
+ "purpose": "Per-scheme monthly top-sector holdings of Indian equity mutual funds from Economic Times (sector weight, rupee value and month-on-month change). It is the raw layer that mf_sector_allocation_fetcher.py aggregates into mf_sector_allocation, macro_asset_prices MF_FLOW_* series and technical_signals.mf_sector_flow_pct.",
+ "grain": "(schemeid, holding_date, sector): one row per ET scheme per portfolio disclosure month-end per canonical sector",
+ "category": "ownership_flows",
+ "status": "live",
+ "producers": ["src/server/mf_sector_allocation_fetcher.py"],
+ "source": "Economic Times mcxlivefeeds.indiatimes.com/mf/topsectorforportfolio.htm?schemeid= (JSONP), scheme ids discovered from ET AMC pages",
+ "training_use": "caution",
+ "scoring": {"verdict": "already_used", "reason": "Aggregated mean mom_change_pct per sector becomes technical_signals.mf_sector_flow_pct (read by ml_ensemble.py and exit_policy.py) via mf_sector_allocation_fetcher.aggregate_and_propagate; the per-scheme rows themselves are not read by a scorer."},
+ "caveats": [
+  "Top-N endpoint, not a full portfolio: a sector appears for a scheme only when it is among that scheme's largest sectors (often 1-5 rows), so invest_pct averages are conditional and biased upward.",
+  "Direct and regular plans of the same fund are separate schemeids with the same portfolio, so cross-scheme means double-weight funds with more plan variants.",
+  "Debt and index schemes return no sectors and are absent.",
+  "Monthly disclosures arrive with a lag after holding_date; use fetched_at for availability, not holding_date.",
+  "Missing numeric fields are stored as 0 (float(x or 0)), not NULL."
+ ],
+ "columns": {
+  "schemeid": {"meaning": "Economic Times scheme id (from /mf/<seo>/mffactsheet/schemeid-M.cms links).", "unit": "id", "terminology": null, "reference": null, "caveat": "ET's id, not AMFI scheme code."},
+  "holding_date": {"meaning": "Portfolio disclosure date (holdingDate), normally a month-end.", "unit": "date", "terminology": "Monthly portfolio disclosure: SEBI requires funds to publish holdings as of each month-end", "reference": null, "caveat": null},
+  "sector": {"meaning": "Repo canonical sector name mapped from the ET sector name by canonical_sector() (13 values, e.g. Financials, Consumer Discretionary).", "unit": "text", "terminology": null, "reference": null, "caveat": "Several ET names can map to one canonical sector; the PK is on the canonical name."},
+  "et_sector_name": {"meaning": "ET's original sector label (sectorName), e.g. Financial, Automobile.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "invest_pct": {"meaning": "Share of the scheme's assets in that sector (sectorInvestmentPercent).", "unit": "% (0-100)", "terminology": null, "reference": null, "caveat": null},
+  "invest_value_cr": {"meaning": "Value of the scheme's holdings in that sector (sectorInvestmentValue).", "unit": "INR crore", "terminology": null, "reference": null, "caveat": null},
+  "mom_change_pct": {"meaning": "Change of the sector weight vs the previous month (monthOnMonthChange).", "unit": "percentage points", "terminology": null, "reference": null, "caveat": "Mixes active reallocation with market drift of the sector's prices."},
+  "fetched_at": {"meaning": "Time the row was written (column default).", "unit": "timestamptz UTC", "terminology": null, "reference": null, "caveat": "Not updated on conflict, so it is the first-write time."}
+ }
+}

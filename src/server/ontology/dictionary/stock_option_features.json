@@ -1,0 +1,34 @@
+{
+ "table": "stock_option_features",
+ "purpose": "Daily per-stock option-chain summary for F&O stocks from NiftyTrader's nearest-expiry chain: ATM straddle-implied expected move, ATM implied volatility, next-expiry IV and term slope, total call/put OI and a near-money OI-imbalance proxy. The same values are patched onto technical_signals (expected_move_pct, stock_gex_proxy, atm_iv, next_expiry_iv, iv_term_slope) and iv_features.py reads spot from here for call/put wall distances.",
+ "grain": "(symbol, date): one row per F&O stock per fetch date, for the nearest listed expiry",
+ "category": "derivatives",
+ "status": "live",
+ "producers": ["src/server/stock_option_chain_fetcher.py"],
+ "source": "NiftyTrader option-chain-data API (www.niftytrader.in/api/niftytrader/option/option-chain-data), nearest expiry plus a second call for the next listed expiry",
+ "training_use": "allowed",
+ "scoring": {"verdict": "already_used", "reason": "stock_option_chain_fetcher.py patches expected_move_pct, stock_gex_proxy, atm_iv, next_expiry_iv and iv_term_slope onto technical_signals; ml_ensemble.py builds features expected_move_pct, stock_gex_proxy, low_expected_move, iv_term_slope and iv_term_backwardation from them. iv_features.py reads spot from this table."},
+ "caveats": [
+  "A snapshot of the chain at fetch time, not an end-of-day settlement: LTPs, OI and spot reflect when the job ran (fetched_at), and near-expiry rows can show stale 0.05 LTPs for illiquid strikes.",
+  "Only about 230 F&O stocks and history from 2026-06-30 (median 109 dates per symbol); stock_option_features_history is the deep (2021+) bhavcopy-derived equivalent.",
+  "gex_proxy is an OI imbalance, not a real dealer gamma exposure: no greeks or position signs are used.",
+  "ATM IV is a Black-Scholes inversion of the ATM call LTP with time to expiry measured from the run date; on expiry day T is near zero and the IV is unreliable."
+ ],
+ "columns": {
+  "symbol": {"meaning": "NSE symbol of the F&O underlying.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "date": {"meaning": "Calendar date the fetcher ran (date.today()), conflict key with symbol.", "unit": "date", "terminology": null, "reference": null, "caveat": "A run after midnight or on a holiday stamps the calendar date, not the last session."},
+  "expiry": {"meaning": "Expiry date of the chain used (the first row's expiry_date from the NiftyTrader payload: the nearest expiry).", "unit": "date", "terminology": "Expiry: the last trading day of the option contract series; Indian stock options are monthly.", "reference": null, "caveat": "Stored as text YYYY-MM-DD."},
+  "spot": {"meaning": "Underlying spot price from the payload (spotPrice, else the first row's index_close / last_price).", "unit": "INR", "terminology": null, "reference": null, "caveat": "Intraday price at fetch time, not the official close."},
+  "atm_strike": {"meaning": "Strike closest to spot in the chain.", "unit": "INR", "terminology": "ATM (at-the-money) strike: the strike nearest the underlying price.", "reference": null, "caveat": null},
+  "atm_call_ltp": {"meaning": "Last traded price of the ATM call (calls_ltp).", "unit": "INR", "terminology": "LTP: last traded price, per share (premium).", "reference": null, "caveat": "0 when the vendor has no price; 0.05 is the tick-size floor and usually means no real trade."},
+  "atm_put_ltp": {"meaning": "Last traded price of the ATM put (puts_ltp).", "unit": "INR", "terminology": "LTP: last traded price, per share.", "reference": null, "caveat": "Same 0 / 0.05 traps as atm_call_ltp."},
+  "expected_move_pct": {"meaning": "(atm_call_ltp + atm_put_ltp) / spot x 100: the ATM straddle price as a percent of spot, the market's implied move to expiry.", "unit": "% (0-100)", "terminology": "Straddle-implied move: the cost of an ATM call plus put approximates the expected absolute move to expiry.", "reference": null, "caveat": "Horizon is to expiry, so it shrinks mechanically as expiry nears; compare only at equal days-to-expiry. 0 when both LTPs are missing."},
+  "total_call_oi": {"meaning": "Sum of call open interest across every strike in the nearest-expiry chain.", "unit": "shares", "terminology": "Open interest: outstanding (not yet closed) contracts, here expressed in shares as NiftyTrader reports it.", "reference": null, "caveat": "NSE's own option chain quotes OI in lots; this vendor's values are in shares. Do not mix with lot-based sources."},
+  "total_put_oi": {"meaning": "Sum of put open interest across every strike in the nearest-expiry chain.", "unit": "shares", "terminology": "Open interest (puts).", "reference": null, "caveat": "Shares, not lots."},
+  "gex_proxy": {"meaning": "(put OI - call OI) / (put OI + call OI) over strikes within +/-5% of spot; 0 when there is no near-money OI.", "unit": "ratio", "terminology": "GEX (gamma exposure) proxy: a crude stand-in for dealer gamma positioning; the writer reads >0 as dealers long gamma (price-dampening).", "reference": null, "caveat": "Bounded -1..1; it is an OI imbalance, not gamma. Patched onto technical_signals as stock_gex_proxy."},
+  "fetched_at": {"meaning": "UTC time of the write (datetime.utcnow().isoformat()).", "unit": "timestamptz UTC", "terminology": null, "reference": null, "caveat": "Stored as text without a zone marker; it is UTC."},
+  "atm_iv": {"meaning": "Black-Scholes implied volatility of the ATM call, inverted from its LTP with T = days from the run date to expiry / 365.", "unit": "fraction (0-1)", "terminology": "Implied volatility (IV): the annualised volatility that makes the model price equal the market price.", "reference": null, "caveat": "Annualised fraction (0.27 = 27%). NULL (5%) when the call LTP is 0 or the inversion fails."},
+  "next_expiry_iv": {"meaning": "ATM implied volatility of the next listed expiry (from nt_fno_expiry), computed the same way from a second chain call.", "unit": "fraction (0-1)", "terminology": "Next-month IV: the IV one expiry further out.", "reference": null, "caveat": "NULL on about 53% of rows: added later, best-effort, and missing when the second call fails."},
+  "iv_term_slope": {"meaning": "next_expiry_iv - atm_iv. Negative means near-term IV above far-term IV.", "unit": "fraction (0-1)", "terminology": "IV term structure: contango (positive slope) vs backwardation (negative slope, near-term stress or an event).", "reference": null, "caveat": "NULL whenever next_expiry_iv is NULL."}
+ }
+}

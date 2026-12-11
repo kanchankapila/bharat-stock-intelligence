@@ -1,0 +1,186 @@
+{
+ "table": "screener_performance_v2",
+ "purpose": "Current per-screener performance summary: win rates, mean/median returns, alpha vs NIFTY, a Sharpe-like ratio and the Bayesian composite score and tier, recomputed by screener_performance.py from all graded screener_appearances (plus a confluence proxy where appearances are missing). Its tier is synced to screener_master and its win rates to screener_reliability; the screener UI and screener_signal_generator.py read it.",
+ "grain": "(screener_id, source): one row per screener, overwritten each run",
+ "category": "signal_grading",
+ "status": "live",
+ "producers": [
+  "src/server/screener_performance.py"
+ ],
+ "source": "derived: screener_appearances outcomes; proxy outcomes from confluence_signals x signal_outcomes",
+ "training_use": "forbidden",
+ "scoring": {
+  "verdict": "context_only",
+  "reason": "Current-snapshot screener grades (uses every resolved outcome up to now, so not point-in-time); feeds screener_master.tier and the UI. Point-in-time scoring uses screener_performance_history instead."
+ },
+ "caveats": [
+  "Not point-in-time: computed from all outcomes resolved so far; use screener_performance_history for backtests.",
+  "Returns are sign-flipped for screeners whose screener_master.inferred_sentiment is bearish (a fall counts as a win); neutral/unclassified keep the raw sign.",
+  "max_drawdown is the WORST single 20-session return among appearances (negative %), not a path drawdown.",
+  "avg_ret_5d, avg_ret_10d and avg_ret_120d are not computed by the current code (~99-100% NULL); alpha_20d is NULL whenever proxy rows (no benchmark) are mixed in.",
+  "source is title-case here (Trendlyne, ETnow, MoneyControl) unlike screener_appearances."
+ ],
+ "columns": {
+  "screener_id": {
+   "meaning": "Provider's screener id.",
+   "unit": "id",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Key with source."
+  },
+  "source": {
+   "meaning": "Screener provider.",
+   "unit": "enum: Trendlyne,ETnow,MoneyControl,et_marketstats",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "total_appearances": {
+   "meaning": "Count of all screener_appearances episodes for the screener (graded or not).",
+   "unit": "count",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "resolved_count": {
+   "meaning": "Number of 20-session outcomes used (graded appearances plus proxy outcomes).",
+   "unit": "count",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "wr_5d": {
+   "meaning": "Share of graded appearances with a positive sign-adjusted 5-session return.",
+   "unit": "fraction (0-1)",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "wr_10d": {
+   "meaning": "Same at 10 sessions.",
+   "unit": "fraction (0-1)",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "wr_20d": {
+   "meaning": "Same at 20 sessions (includes proxy outcomes).",
+   "unit": "fraction (0-1)",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "wr_60d": {
+   "meaning": "Same at 60 sessions.",
+   "unit": "fraction (0-1)",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "wr_120d": {
+   "meaning": "Same at 120 sessions.",
+   "unit": "fraction (0-1)",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Thin: few appearances are 120 sessions old."
+  },
+  "avg_ret_5d": {
+   "meaning": "Intended mean 5-session return; not written by the current code.",
+   "unit": "% (0-100)",
+   "terminology": null,
+   "reference": null,
+   "caveat": "~99% NULL (legacy rows)."
+  },
+  "avg_ret_10d": {
+   "meaning": "Intended mean 10-session return; not written by the current code.",
+   "unit": "% (0-100)",
+   "terminology": null,
+   "reference": null,
+   "caveat": "~99% NULL."
+  },
+  "avg_ret_20d": {
+   "meaning": "Mean sign-adjusted 20-session return over resolved outcomes.",
+   "unit": "% (0-100)",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "avg_ret_60d": {
+   "meaning": "Mean sign-adjusted 60-session return.",
+   "unit": "% (0-100)",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "avg_ret_120d": {
+   "meaning": "Intended mean 120-session return; never written.",
+   "unit": "% (0-100)",
+   "terminology": null,
+   "reference": null,
+   "caveat": "100% NULL."
+  },
+  "alpha_20d": {
+   "meaning": "Mean of (sign-adjusted return_20d - nifty_ret_20d), only when every outcome has a benchmark.",
+   "unit": "% (0-100)",
+   "terminology": "Alpha vs NIFTY",
+   "reference": null,
+   "caveat": "~98% NULL because proxy outcomes have no benchmark."
+  },
+  "alpha_60d": {
+   "meaning": "Mean of (sign-adjusted return_60d - nifty_ret_20d) where counts line up.",
+   "unit": "% (0-100)",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Subtracts the 20-session NIFTY return from a 60-session stock return: not a like-for-like alpha."
+  },
+  "sharpe_20d": {
+   "meaning": "Mean / standard deviation of the sign-adjusted 20-session returns (not annualised, no risk-free rate).",
+   "unit": "ratio",
+   "terminology": "Sharpe-like ratio",
+   "reference": null,
+   "caveat": null
+  },
+  "max_drawdown": {
+   "meaning": "Minimum (worst) sign-adjusted 20-session return among outcomes.",
+   "unit": "% (0-100)",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Not a path drawdown; 0 when no outcomes."
+  },
+  "median_ret_20d": {
+   "meaning": "Median sign-adjusted 20-session return.",
+   "unit": "% (0-100)",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "bayesian_score": {
+   "meaning": "Composite screener quality: 0.40 x Bayesian-shrunk 20d win rate (prior = mean win rate of screeners with >= 10 resolved, K_PRIOR 8 early / larger later) + 0.30 x clip((alpha_20d+5)/15) + 0.20 x clip(sharpe_20d/3) + 0.10 x (1 - min(|worst 20d return|,20)/20).",
+   "unit": "fraction (0-1)",
+   "terminology": "Bayesian shrinkage",
+   "reference": null,
+   "caveat": null
+  },
+  "tier": {
+   "meaning": "Tier from bayesian_score: A >= 0.70, B >= 0.55, C >= 0.40, else D; Unranked below 5 resolved appearances. Synced to screener_master.tier.",
+   "unit": "enum: A,B,C,D,Unranked",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "data_source": {
+   "meaning": "Which outcomes fed the row: appearances only, proxy only (confluence_signals x signal_outcomes), or mixed.",
+   "unit": "enum: appearances,proxy,mixed",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Proxy joins on symbol without date alignment (approximation)."
+  },
+  "last_computed": {
+   "meaning": "When the row was last recomputed.",
+   "unit": "timestamptz UTC",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

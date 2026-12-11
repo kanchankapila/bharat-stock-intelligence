@@ -1,0 +1,94 @@
+{
+ "table": "screener_sector_rotation",
+ "purpose": "Daily sector-level aggregate of screener signals: per NSE sector, the summed bullish/bearish screener counts of its stocks (from technical_signals screener features), net score, tier-1 count, average category breadth, day-on-day change and top stocks by screener momentum. Feeds the sector intelligence page and sector/screener routers.",
+ "grain": "(sector, date): one row per sector per day",
+ "category": "screener",
+ "status": "live",
+ "producers": [
+  "src/server/screener_sector_rotation.py"
+ ],
+ "source": "derived: technical_signals screener_* features (latest row per symbol within 2 trading days) joined to nse_stocks.sector; fallback screener_appearances",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "context_only",
+  "reason": "Sector-level, not per-stock; displayed in the sector UI. No ranker reads it. 120 dates from 2026-07-01."
+ },
+ "caveats": [
+  "Counts are SUMS over a sector's stocks, so large sectors dominate; normalise by stock_count before comparing sectors.",
+  "momentum_change compares with the previous CALENDAR day's row, so it is NULL after weekends/holidays (~20% NULL).",
+  "'Unknown' sector collects stocks without nse_stocks.sector.",
+  "Inherits the screener-feature population boundaries (2026-11-23 membership window change)."
+ ],
+ "columns": {
+  "sector": {
+   "meaning": "NSE sector name from nse_stocks.sector (14 values incl. Unknown).",
+   "unit": "text",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "date": {
+   "meaning": "Logical trading date of the run.",
+   "unit": "date",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Stored as TEXT-compatible date."
+  },
+  "bull_count": {
+   "meaning": "Sum over the sector's stocks of technical_signals.screener_bull_count (bullish screener memberships).",
+   "unit": "count",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "bear_count": {
+   "meaning": "Sum of screener_bear_count over the sector's stocks.",
+   "unit": "count",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "net_score": {
+   "meaning": "bull_count - bear_count.",
+   "unit": "count",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "stock_count": {
+   "meaning": "Number of the sector's stocks with screener features in the window.",
+   "unit": "count",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "tier1_bull_count": {
+   "meaning": "Sum of screener_tier1_count (memberships in top-tier screeners) over the sector's stocks.",
+   "unit": "count",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "breadth_score": {
+   "meaning": "Average screener_cat_breadth (distinct screener categories per stock) across the sector's stocks.",
+   "unit": "count",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "momentum_change": {
+   "meaning": "net_score minus the sector's net_score on the previous calendar day.",
+   "unit": "count",
+   "terminology": null,
+   "reference": null,
+   "caveat": "NULL when no row exists for the previous calendar day."
+  },
+  "top_stocks": {
+   "meaning": "JSON array of up to 10 symbols in the sector with the highest screener_momentum_score.",
+   "unit": "text",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

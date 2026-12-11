@@ -1,0 +1,26 @@
+{
+ "table": "mc_estimates_hits_misses",
+ "purpose": "MoneyControl's per-quarter EPS beat/miss history (consolidated EPS actual and the vendor's positive/negative/inline classification) for each stock. earnings_preview.py reads symbol, quarter and type as an input to the Earnings Preview page's results-strength forecast.",
+ "grain": "(symbol, quarter): one row per stock per fiscal quarter label",
+ "category": "fundamentals",
+ "status": "live",
+ "producers": ["src/server/moneycontrol_fetcher.py"],
+ "source": "MoneyControl api.moneycontrol.com/mcapi/v1/stock/estimates/hits-misses (type=eps, financialType=C)",
+ "training_use": "caution",
+ "scoring": {"verdict": "context_only", "reason": "Only earnings_preview.py (Earnings Preview research/page) reads it; no ranker, feature_engineering or ml_ensemble reader. Not a clean candidate: about 609 symbols with multi-year quarter history, but the row carries no result-announcement date and fetched_at is last-seen, so the moment a classification became known cannot be reconstructed without joining a result-date source."},
+ "caveats": [
+  "estimates and surprise are 100% NULL: MoneyControl's API returns empty strings for them (live-verified 2026-08-07); only actual and type are populated.",
+  "quarter is a text label ('Mar 2026'); sorting it as text is lexicographic, not chronological.",
+  "fetched_at is overwritten on every refetch (last-seen), not the publication time.",
+  "actual is rounded to whole rupees in the vendor response, so small EPS changes are invisible."
+ ],
+ "columns": {
+  "symbol": {"meaning": "NSE symbol the fetcher was processing (mapped from the MoneyControl scId before the call).", "unit": "text", "terminology": null, "reference": null, "caveat": "Correct only as far as the symbol-to-scId mapping is correct."},
+  "quarter": {"meaning": "Fiscal quarter the EPS belongs to, as the vendor labels it by quarter-end month.", "unit": "text 'Mon YYYY'", "terminology": "Indian fiscal quarters end Jun, Sep, Dec, Mar", "reference": null, "caveat": "Text; parse with TO_DATE(quarter,'Mon YYYY') to sort."},
+  "actual": {"meaning": "Reported consolidated EPS for the quarter (request type=eps, financialType=C).", "unit": "INR per share", "terminology": "EPS: earnings per share, net profit attributable to equity holders divided by shares outstanding", "reference": null, "caveat": "Whole-rupee values (Infosys 15-21, Reliance 11-20 per quarter); negative for a loss."},
+  "estimates": {"meaning": "Consensus EPS estimate field from the vendor; always NULL because the API returns an empty string.", "unit": "INR per share", "terminology": "Consensus estimate: average analyst forecast", "reference": null, "caveat": "Dead column (100% NULL)."},
+  "surprise": {"meaning": "Vendor surprise field (actual vs estimate); always NULL because the API returns an empty string.", "unit": "% (0-100 scale) if ever populated", "terminology": "Earnings surprise: actual minus consensus", "reference": null, "caveat": "Dead column (100% NULL); unit unverified because no value has ever been stored."},
+  "type": {"meaning": "MoneyControl's classification of the quarter against consensus.", "unit": "enum: positive, negative, inline", "terminology": "Beat (positive), miss (negative), in line with estimates", "reference": null, "caveat": "Vendor's threshold for 'inline' is undocumented; the underlying estimate is not stored, so the classification cannot be re-derived."},
+  "fetched_at": {"meaning": "Time this row was last written by the fetcher (CURRENT_TIMESTAMP on insert or update).", "unit": "timestamptz UTC stored as text", "terminology": null, "reference": null, "caveat": "Last-seen, not first-seen."}
+ }
+}

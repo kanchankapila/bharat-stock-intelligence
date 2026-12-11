@@ -1,0 +1,29 @@
+{
+ "table": "screener_catalog",
+ "purpose": "Enriched catalog of vendor screeners (Trendlyne, MoneyControl, ET Marketstats, ETnow) carrying the platform's inferred signal bias, category, investment horizon and confidence per screener. unified_ranker.py joins current screener memberships to it to build the screener/confluence inputs, intraday_ranker.py does the same intraday, and many screener studies read it.",
+ "grain": "(screener_id, source): one row per vendor screener",
+ "category": "reference_master",
+ "status": "live",
+ "producers": ["src/server/unified_ranker.py (seed_screener_catalog from screener_scoring_v2.csv)", "src/server/screener_catalog_enricher.py", "src/server/trendlyne_screener_discovery.py", "src/server/screener_performance.py", "src/server/fix_screener_catalog_source_casing.py", "scripts/reclassify_screener_sentiments_all.py", "scripts/apply_screener_bias_overrides.py", "scripts/repair_et_support_screeners.ts"],
+ "source": "derived: vendor screener names/ids plus this platform's keyword classification and a hand-built scoring CSV (screener_scoring_v2.csv)",
+ "training_use": "context",
+ "scoring": {"verdict": "already_used", "reason": "unified_ranker.py (~L2002-2005) reads signal_bias, confidence, category, subcategory and investment_horizon for every current membership; intraday_ranker.py joins it too. Per-screener metadata, not per-stock data."},
+ "caveats": ["source has casing drift (trendlyne vs Trendlyne, etnow vs ETnow): always join with LOWER(source) (ontology card).", "signal_bias, category and horizon are INFERRED by this platform from screener names, not vendor metadata; a 2026-11-21 replay found a semantic relabeling harmful (measurement.md).", "score_0_100, tier, sub_mod and horiz_mult come only from the static seed CSV (~60% of rows), NULL for screeners discovered later.", "screener_id is provider-local and can be a slug of the name for CSV-seeded rows."],
+ "columns": {
+  "screener_id": {"meaning": "Provider's screener id (Trendlyne screener id, MoneyControl scan id, ET/ETnow id or key), or a slug of the name for rows seeded from the scoring CSV without an id.", "unit": "id", "terminology": null, "reference": null, "caveat": "Key with source."},
+  "source": {"meaning": "Screener provider.", "unit": "text", "terminology": null, "reference": null, "caveat": "Mixed casing (7 distinct values for 4 providers)."},
+  "screener_name": {"meaning": "Vendor's screener name, often followed by its description text.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "category": {"meaning": "Platform category of the screener (technical, fundamental, valuation, sector_theme, other, ...).", "unit": "text", "terminology": null, "reference": null, "caveat": "24 values, inferred."},
+  "subcategory": {"meaning": "Finer platform sub-category (e.g. relative_or_absolute_value, intraday, sector_or_theme).", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "signal_bias": {"meaning": "Direction the screener implies for its members: bullish, bearish or neutral (keyword classification, category default, or a reviewed override).", "unit": "enum: bullish,bearish,neutral", "terminology": null, "reference": null, "caveat": "Inferred; overrides in screener_bias_overrides are enforced by a trigger."},
+  "investment_horizon": {"meaning": "Holding horizon the screener's signal is meant for.", "unit": "enum: intraday,short_term,swing,medium_term,long_term", "terminology": null, "reference": null, "caveat": "6 distinct values observed."},
+  "confidence": {"meaning": "Confidence of the bias classification (category default 0.65, keyword/CSV values 0.6-0.9); weights the membership in screener scores.", "unit": "fraction (0-1)", "terminology": null, "reference": null, "caveat": "Classification confidence, not a hit rate."},
+  "score_0_100": {"meaning": "Screener quality score from the hand-built scoring CSV (screener_scoring_v2.csv).", "unit": "score 0-100", "terminology": null, "reference": null, "caveat": "Static seed; NULL for ~40% of rows."},
+  "tier": {"meaning": "Reliability tier label from the scoring CSV (S - Elite, A - High, B - Medium, C - Low, D - Marginal).", "unit": "text", "terminology": null, "reference": null, "caveat": "Static seed; screener_master.tier is a different, performance-based tier."},
+  "sub_mod": {"meaning": "Sub-category modifier from the scoring CSV (0.7-1.1), default 1.0.", "unit": "ratio", "terminology": null, "reference": null, "caveat": "Static seed."},
+  "horiz_mult": {"meaning": "Horizon multiplier from the scoring CSV (0.7-1.1), default 0.95.", "unit": "ratio", "terminology": null, "reference": null, "caveat": "Static seed."},
+  "signal_keywords": {"meaning": "Comma-separated signal tags extracted from the screener name by regex (e.g. momentum, reversal, earnings_event, dividend_event).", "unit": "text", "terminology": null, "reference": null, "caveat": "Empty string when no pattern matched."},
+  "screener_url": {"meaning": "Vendor page URL of the screener (e.g. https://trendlyne.com/equity/screeners/<id>/view/).", "unit": "text", "terminology": null, "reference": null, "caveat": "~60% NULL."},
+  "fetched_at": {"meaning": "When the row was last discovered/refreshed.", "unit": "timestamptz UTC", "terminology": null, "reference": null, "caveat": "Stored as TEXT."}
+ }
+}

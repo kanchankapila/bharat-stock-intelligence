@@ -1,0 +1,26 @@
+{
+ "table": "trendlyne_screener_stocks",
+ "purpose": "Current membership of each tracked Trendlyne screener: which stocks pass it now. Rows are deleted when a stock leaves, so it is a current-state snapshot, not history. Read by unified_ranker.py (bull/bear screener tally), scoring_engine.py, intraday_ranker.py, confluenceEngine.ts, movement_predictor.py and screener_features_fetcher.py.",
+ "grain": "(screener_id, stock_id): one row per screener per member stock, current state only",
+ "category": "screener",
+ "status": "live",
+ "producers": ["src/server/trendlyneScreener.ts"],
+ "source": "Trendlyne screener result pages (trendlyne.com/equity/screeners/<pk>/...)",
+ "training_use": "caution",
+ "scoring": {"verdict": "already_used", "reason": "unified_ranker.py joins it with screener_catalog/trendlyne_screeners for its screener bull/bear tally; scoring_engine.py reads it for screener appearances; intraday_ranker.py and movement_predictor.py also read it. Membership history for replay is in screener_appearances, not here."},
+ "caveats": [
+  "No history: leavers are DELETEd, so it cannot be replayed point-in-time (measurement.md). Use screener_appearances for entry/exit history.",
+  "stock_id is Trendlyne's numeric company id; non-numeric ids are rejected since AF-20261119-04 (previously ~51% of rows were symbol-keyed duplicates that double-counted memberships).",
+  "symbol is NULL on about 30% of rows (2026-12-10: 57,161 of 81,522 rows have a symbol); join on symbol drops those memberships. Resolve via nse_stocks.tlid, never by guessing.",
+  "If a scrape looks failed (far fewer members than stored), stored rows are kept unchanged; their observed_session/last_seen then lag, so filter on observed_session for a same-day view.",
+  "Membership is a candidate generator, not evidence; screener polarity has not cleared measurement."
+ ],
+ "columns": {
+  "screener_id": {"meaning": "Screener slug; joins to trendlyne_screeners.screener_id and screener_catalog.screener_id (source 'trendlyne').", "unit": "id", "terminology": "Screener: a saved stock filter; membership means the stock currently passes its conditions.", "reference": null, "caveat": null},
+  "stock_id": {"meaning": "Trendlyne's numeric company id (tlid) of the member, stored as text; only digit strings are written.", "unit": "id", "terminology": null, "reference": null, "caveat": "Provider id, not an NSE symbol; data-sources.md says resolve tlids from nse_stocks.tlid, not from this table."},
+  "symbol": {"meaning": "NSE symbol the writer resolved for the member (payload NSEcode via the canonical mapping, else the stocklist mapping); NULL when unresolved.", "unit": "text", "terminology": "NSE symbol: the platform's canonical stock identifier.", "reference": null, "caveat": "NULL on ~30% of rows."},
+  "first_seen": {"meaning": "Date (YYYY-MM-DD) the stock entered this screener in its current, unbroken membership stint; not updated on conflict.", "unit": "date", "terminology": null, "reference": null, "caveat": "TEXT; the writer uses the UTC date (toISOString), so runs before 05:30 IST stamp the previous day. A stock that left and re-entered gets a new first_seen. NULL on ~14% (legacy rows)."},
+  "last_seen": {"meaning": "Date (YYYY-MM-DD) of the latest sync that saw the stock in the screener.", "unit": "date", "terminology": null, "reference": null, "caveat": "TEXT, UTC date as above."},
+  "observed_session": {"meaning": "IST trading date of the sync that last wrote the row (observedSession(): now + 5:30, date part). Added 2026-12-10 (AF-20261210-06) so intraday scoring can read only today's memberships.", "unit": "date", "terminology": null, "reference": null, "caveat": "Brand new: NULL on every row as of 2026-12-10 (no sync with the new writer has run yet); until it fills, a filter on it drops everything."}
+ }
+}

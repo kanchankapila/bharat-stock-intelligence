@@ -1,0 +1,22 @@
+{
+ "table": "mc_swot_history",
+ "purpose": "Dated log of MoneyControl's SWOT bullet points (strength, weakness, opportunity, threat) for a stock, captured as a side effect when the consolidated MoneyControl stock view is loaded in the app. Counts per category go to mc_general_metrics (source_api mc_consolidated); this table keeps the text. Read only by dataQualityChecks.ts.",
+ "grain": "(symbol, category, item_text, fetched_at): one row per SWOT bullet per stock per UTC fetch date",
+ "category": "vendor_score",
+ "status": "stale",
+ "producers": ["src/server/mcApiService.ts"],
+ "source": "MoneyControl SWOT feed fetched by mcApiService.fetchMcSwot within the consolidated stock view",
+ "training_use": "forbidden",
+ "scoring": {"verdict": "not_applicable", "reason": "Captured only when a user opens a stock page: 27 symbols, median 1 date per symbol, last write 2026-11-30. Coverage is driven by user browsing, so it is selection-biased and too thin to rank stocks."},
+ "caveats": [
+  "Not a scheduled feed: rows exist only for stocks someone viewed, on the days they viewed them.",
+  "Free-text vendor bullets (83 distinct); they are rule-generated labels such as 'Company with Zero Promoter Pledge', not analyst notes.",
+  "fetched_at is the UTC calendar date of the view (new Date().toISOString()), which can be the previous IST date before 05:30 IST."
+ ],
+ "columns": {
+  "symbol": {"meaning": "NSE symbol of the stock page (upper-cased).", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "category": {"meaning": "SWOT quadrant the bullet belongs to.", "unit": "enum: strength, weakness, opportunity, threat", "terminology": "SWOT: strengths, weaknesses, opportunities, threats", "reference": null, "caveat": null},
+  "item_text": {"meaning": "The vendor's bullet text, e.g. 'Rising Cash Flow from Operations and Low Debt'.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "fetched_at": {"meaning": "UTC date the stock view was loaded.", "unit": "date as text (YYYY-MM-DD, UTC)", "terminology": null, "reference": null, "caveat": "Insert-only (ON CONFLICT DO NOTHING); one set of rows per view date."}
+ }
+}

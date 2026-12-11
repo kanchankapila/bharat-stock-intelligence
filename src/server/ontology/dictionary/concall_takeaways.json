@@ -1,0 +1,26 @@
+{
+ "table": "concall_takeaways",
+ "purpose": "InvestSights' AI-written summary of each company's quarterly earnings conference call: a key takeaway and a tone assessment, stored verbatim as reference text (not scored). Shown in the concall widget, earnings preview, flow terminal and MC stock panel; read by earnings_preview.py and the market-intelligence MCP.",
+ "grain": "(id = is:<symbol>:<fiscal_year>:<quarter>): one row per company per fiscal quarter",
+ "category": "news_events",
+ "status": "live",
+ "producers": ["src/server/investsights_concall_fetcher.py"],
+ "source": "InvestSights api/v2/concall/recent?limit=N (most recent N summaries across all companies)",
+ "training_use": "caution",
+ "scoring": {"verdict": "context_only", "reason": "Free text with no numeric score; the fetcher deliberately does not score it. A tone feature would need its own validation. 686 symbols, median 1 row per symbol (one per quarter)."},
+ "caveats": ["Join as-of on announcement_date (when the company disclosed the concall to the exchange), never on generated_at or fetched_at, which are later.", "The endpoint returns only the most recent N items across all companies; a concall that drops out of the window before a fetch is never captured, so coverage is incomplete.", "key_takeaway and tone_assessment are third-party AI output, not the transcript.", "quarter and fiscal_year are Indian fiscal periods (FY27 = April 2026 to March 2027).", "Dates are stored as TEXT in generated_at and fetched_at."],
+ "columns": {
+  "id": {"meaning": "Deterministic key 'is:<SYMBOL>:<fiscal_year>:<quarter>' (the API has no id).", "unit": "id", "terminology": null, "reference": null, "caveat": null},
+  "symbol": {"meaning": "NSE symbol (rows outside nse_stocks are dropped).", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "company_name": {"meaning": "Company name as given by InvestSights.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "quarter": {"meaning": "Fiscal quarter of the results the call discussed.", "unit": "enum: Q1,Q2,Q3,Q4", "terminology": "Indian fiscal quarter (Q1 = Apr-Jun)", "reference": null, "caveat": null},
+  "fiscal_year": {"meaning": "Fiscal year label of the quarter.", "unit": "text", "terminology": "Indian fiscal year (FY27 = Apr 2026 - Mar 2027)", "reference": null, "caveat": null},
+  "key_takeaway": {"meaning": "InvestSights AI summary of the call's main points.", "unit": "text", "terminology": "concall: earnings conference call with analysts", "reference": null, "caveat": "Third-party AI text."},
+  "tone_assessment": {"meaning": "InvestSights AI assessment of management tone on the call.", "unit": "text", "terminology": null, "reference": null, "caveat": "Prose, not a score."},
+  "transcript_source": {"meaning": "Where InvestSights got the transcript.", "unit": "enum: finedge,provider,audio_stt", "terminology": "audio_stt = speech-to-text from the call audio", "reference": null, "caveat": "audio_stt summaries may carry transcription errors."},
+  "announcement_date": {"meaning": "Date the company disclosed the concall to the exchange; the as-of key.", "unit": "date", "terminology": null, "reference": null, "caveat": null},
+  "generated_at": {"meaning": "When InvestSights generated the summary, as text from the API.", "unit": "text", "terminology": null, "reference": null, "caveat": "Provenance only; later than announcement_date."},
+  "source": {"meaning": "Constant 'investsights'.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "fetched_at": {"meaning": "When the row was first written (default CURRENT_TIMESTAMP), as text.", "unit": "text", "terminology": null, "reference": null, "caveat": null}
+ }
+}

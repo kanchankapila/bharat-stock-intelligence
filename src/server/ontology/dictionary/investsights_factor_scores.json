@@ -1,0 +1,136 @@
+{
+ "table": "investsights_factor_scores",
+ "purpose": "Daily cross-sectional snapshot of InvestSights' advanced-screener row per stock (market cap, price, P/E, ROE, ROCE, D/E, revenue growth, margin, 1-month return). Read only by dataQualityChecks.ts; feature_engineering.py deliberately does not use its roe.",
+ "grain": "(symbol, fetched_date): one row per stock per platform trading date the fetch ran",
+ "category": "vendor_score",
+ "status": "live",
+ "producers": [
+  "src/server/investsights_factor_scores_fetcher.py"
+ ],
+ "source": "InvestSights POST api/v2/advanced-screener/query (fixed 13-column shape, 100 rows per page, market-cap ranked), rows resolved against nse_stocks",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "context_only",
+  "reason": "Per-stock and daily since 2026-08-13 (81 dates, ~2,550 symbols), but it restates fundamentals the same vendor provides in investsights_fundamentals_history (which feature_engineering and fundamentals_snapshot already use); feature_engineering.py notes its roe is a different definition (percent scale, sign flips, Pearson 0.77 vs yfinance) and rejected it. Only return_1m is not a duplicate, and that is derivable from stock_ohlcv."
+ },
+ "caveats": [
+  "Units differ from the sibling investsights_fundamentals_history: roe, roce, revenue_growth_yoy and net_profit_margin are PERCENT here (8.98 = 8.98%), while that table stores fractions; debt_to_equity is a ratio (0.44 = 0.44x).",
+  "No per-row as-of date from the vendor: the payload has one last_synced time; fetched_date is the platform's logical trading date of the fetch.",
+  "The fetch was killed on slow vendor days (2026-12-09, 12-10) by the 120 s step timeout, leaving no rows for those dates; the parallel-page fix is in the fetcher (AF-20261210-10/-11) but the server running on 2026-12-10 predated it.",
+  "Exact 0 is used for missing values in several columns (pe_ratio, roce, revenue_growth_yoy); -100 revenue growth marks a vendor artefact."
+ ],
+ "columns": {
+  "symbol": {
+   "meaning": "NSE symbol (vendor row symbol matched to nse_stocks).",
+   "unit": "text",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "fetched_date": {
+   "meaning": "Platform logical trading date of the fetch.",
+   "unit": "date",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Not the vendor's data date."
+  },
+  "company_name": {
+   "meaning": "Vendor company name.",
+   "unit": "text",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "sector": {
+   "meaning": "Vendor sector label (Morningstar-style: Industrials, Consumer Cyclical, Basic Materials, ...).",
+   "unit": "text",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Vendor taxonomy, not NSE's."
+  },
+  "market_cap": {
+   "meaning": "Market capitalisation.",
+   "unit": "INR crore",
+   "terminology": null,
+   "reference": null,
+   "caveat": "RELIANCE about 18.1 lakh crore = 1,812,001.8."
+  },
+  "close_price": {
+   "meaning": "Vendor's last close price at its last sync.",
+   "unit": "INR",
+   "terminology": null,
+   "reference": null,
+   "caveat": "May lag the platform's close by a day."
+  },
+  "change_pct": {
+   "meaning": "Vendor's one-day price change.",
+   "unit": "% (0-100)",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "pe_ratio": {
+   "meaning": "Price-to-earnings ratio.",
+   "unit": "ratio",
+   "terminology": "P/E.",
+   "reference": null,
+   "caveat": "0 = missing."
+  },
+  "roe": {
+   "meaning": "Return on equity.",
+   "unit": "% (0-100)",
+   "terminology": "ROE.",
+   "reference": null,
+   "caveat": "Percent scale and a different definition from investsights_fundamentals_history.return_on_equity (fraction)."
+  },
+  "roce": {
+   "meaning": "Return on capital employed.",
+   "unit": "% (0-100)",
+   "terminology": "ROCE: EBIT over capital employed.",
+   "reference": null,
+   "caveat": "0 = missing."
+  },
+  "debt_to_equity": {
+   "meaning": "Debt-to-equity.",
+   "unit": "ratio",
+   "terminology": "D/E.",
+   "reference": null,
+   "caveat": "Ratio, not percent."
+  },
+  "revenue_growth_yoy": {
+   "meaning": "Year-on-year revenue growth.",
+   "unit": "% (0-100)",
+   "terminology": null,
+   "reference": null,
+   "caveat": "-100 and 0 appear as artefacts."
+  },
+  "net_profit_margin": {
+   "meaning": "Net profit margin.",
+   "unit": "% (0-100)",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "return_1m": {
+   "meaning": "One-month price return.",
+   "unit": "% (0-100)",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Price-derived; check against stock_ohlcv."
+  },
+  "source": {
+   "meaning": "Provider.",
+   "unit": "enum: investsights",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "fetched_at": {
+   "meaning": "Insert time (text with UTC offset).",
+   "unit": "timestamptz UTC",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

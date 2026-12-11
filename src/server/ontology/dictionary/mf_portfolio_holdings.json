@@ -1,0 +1,32 @@
+{
+ "table": "mf_portfolio_holdings",
+ "purpose": "A signed-in user's own mutual-fund holdings ledger (scheme, units, buy and sell NAV and dates), maintained by hand through the portfolio router (getMfHoldings, addMfHolding, updateMfHolding, closeMfHolding). User data, not market data.",
+ "grain": "(id): one row per user-entered MF lot",
+ "category": "config",
+ "status": "stale",
+ "producers": ["src/server/routers/portfolio.router.ts"],
+ "source": "user input via the portfolio tRPC router",
+ "training_use": "forbidden",
+ "scoring": {"verdict": "not_applicable", "reason": "Personal portfolio records; 0 rows in production and not market data."},
+ "caveats": [
+  "Empty in production (0 rows): the feature exists but has never been used.",
+  "Private per-user data scoped by userId; never export or join into research outputs.",
+  "currentNav is whatever the user typed (defaults to buyNav); it is not refreshed from any NAV feed."
+ ],
+ "columns": {
+  "id": {"meaning": "Surrogate primary key.", "unit": "id", "terminology": null, "reference": null, "caveat": null},
+  "userId": {"meaning": "Authenticated user's id (ctx.uid) who owns the lot.", "unit": "id", "terminology": null, "reference": null, "caveat": "Personal identifier."},
+  "schemeName": {"meaning": "Mutual fund scheme name as typed by the user.", "unit": "text", "terminology": "Scheme: a specific mutual fund plan", "reference": null, "caveat": "Free text, not linked to any scheme code."},
+  "folioNumber": {"meaning": "User's folio number with the fund house (optional).", "unit": "text", "terminology": "Folio: an investor's account number at an AMC", "reference": null, "caveat": "Personal identifier."},
+  "category": {"meaning": "User-entered fund category (e.g. equity, debt), optional.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "units": {"meaning": "Number of fund units held in the lot.", "unit": "count (units)", "terminology": null, "reference": null, "caveat": null},
+  "buyNav": {"meaning": "NAV per unit at purchase.", "unit": "INR", "terminology": "NAV: net asset value per unit", "reference": null, "caveat": null},
+  "buyDate": {"meaning": "Purchase date as entered.", "unit": "date as text", "terminology": null, "reference": null, "caveat": "Not format-validated beyond non-empty."},
+  "currentNav": {"meaning": "Latest NAV as entered by the user (defaults to buyNav).", "unit": "INR", "terminology": null, "reference": null, "caveat": "Not auto-updated."},
+  "sellNav": {"meaning": "NAV at which the lot was closed (closeMfHolding).", "unit": "INR", "terminology": null, "reference": null, "caveat": "NULL while the lot is open."},
+  "sellDate": {"meaning": "Date the lot was closed.", "unit": "date as text", "terminology": null, "reference": null, "caveat": "NULL while open."},
+  "notes": {"meaning": "User's free-text notes.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "createdAt": {"meaning": "Row creation time.", "unit": "timestamptz", "terminology": null, "reference": null, "caveat": null},
+  "updatedAt": {"meaning": "Last update time (set on close/update).", "unit": "timestamptz", "terminology": null, "reference": null, "caveat": null}
+ }
+}

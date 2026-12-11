@@ -1,0 +1,100 @@
+{
+ "table": "index_option_oi",
+ "purpose": "Per-strike call and put open interest and day change for NIFTY50 and NIFTYBANK options, the raw chain behind MoneyControl's index_max_pain rows. Read only by dataQualityChecks.ts and scripts/integrity_sweep.py.",
+ "grain": "(index_name, date, expiry, strike): one row per strike per expiry per session",
+ "category": "derivatives",
+ "status": "live",
+ "producers": [
+  "src/server/mc_index_oi_fetcher.py"
+ ],
+ "source": "MoneyControl priceapi technicalCompanyData/oiData/oi-change-chart (count=25, about 17 strikes around ATM, 3 nearest expiries)",
+ "training_use": "context",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "Index options chain, not per-stock; nothing in the scoring path reads it and it cannot rank stocks."
+ },
+ "caveats": [
+  "Only the ~17 strikes MoneyControl returns around ATM, not the full chain; sums over strikes are partial.",
+  "When MoneyControl serves an older date block than the requested session and that date already has rows, the writer skips instead of backdating (2026-08-25 fix), so a missing session is possible.",
+  "ce_ltp and pe_ltp are always NULL: the endpoint carries no per-strike price."
+ ],
+ "columns": {
+  "index_name": {
+   "meaning": "Platform index name (NIFTY50 or NIFTYBANK) mapped from MoneyControl scId.",
+   "unit": "text",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "date": {
+   "meaning": "Session date: the latest date key in MoneyControl's results block.",
+   "unit": "date",
+   "terminology": null,
+   "reference": null,
+   "caveat": "MC can serve T-1 data during day T."
+  },
+  "expiry": {
+   "meaning": "Option expiry date as YYYY-MM-DD text.",
+   "unit": "date",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "strike": {
+   "meaning": "Option strike price.",
+   "unit": "index points",
+   "terminology": "Strike price.",
+   "reference": null,
+   "caveat": null
+  },
+  "ce_oi": {
+   "meaning": "Call open interest at this strike (MC callOi).",
+   "unit": "shares",
+   "terminology": "Open interest: contracts outstanding at the close.",
+   "reference": null,
+   "caveat": "Shares (contracts x lot size; NIFTY values are multiples of the 65 lot), not lots; 29% NULL."
+  },
+  "pe_oi": {
+   "meaning": "Put open interest at this strike (MC putOi).",
+   "unit": "shares",
+   "terminology": "Open interest.",
+   "reference": null,
+   "caveat": "Shares, not lots."
+  },
+  "ce_oi_change": {
+   "meaning": "Change in call open interest versus the previous session.",
+   "unit": "shares",
+   "terminology": "Change in OI: build-up (positive) or unwinding (negative).",
+   "reference": null,
+   "caveat": null
+  },
+  "pe_oi_change": {
+   "meaning": "Change in put open interest versus the previous session.",
+   "unit": "shares",
+   "terminology": "Change in OI.",
+   "reference": null,
+   "caveat": null
+  },
+  "ce_ltp": {
+   "meaning": "Call last traded price; never populated because the endpoint has no LTP field.",
+   "unit": "INR",
+   "terminology": "LTP: last traded premium.",
+   "reference": null,
+   "caveat": "Always NULL."
+  },
+  "pe_ltp": {
+   "meaning": "Put last traded price; never populated.",
+   "unit": "INR",
+   "terminology": "LTP.",
+   "reference": null,
+   "caveat": "Always NULL."
+  },
+  "fetched_at": {
+   "meaning": "UTC time of the fetch run, ISO text with Z.",
+   "unit": "text",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

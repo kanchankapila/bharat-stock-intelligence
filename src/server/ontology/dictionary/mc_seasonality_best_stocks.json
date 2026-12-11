@@ -1,0 +1,31 @@
+{
+ "table": "mc_seasonality_best_stocks",
+ "purpose": "MoneyControl seasonality 'high probability stocks' lists: for each calendar month, up to 50 stocks that have historically risen (bullish) or fallen (bearish) in that month in most tracked years, with the average, best and worst monthly move. Served by getMcSeasonality (moneycontrol.router.ts) to the Seasonality calendar; refreshed weekly from trendlyneWeekly.jobs.ts.",
+ "grain": "(tab_type, sc_id, year, month): one row per list direction per stock per calendar month per fetch year",
+ "category": "research",
+ "status": "live",
+ "producers": ["src/server/moneycontrol_fetcher.py"],
+ "source": "MoneyControl api.moneycontrol.com/mcapi/v1/market/seasonality-analysis/get-best-month-stocks (tab=hps, trend=bullish|bearish, limit=50)",
+ "training_use": "caution",
+ "scoring": {"verdict": "context_only", "reason": "Read only by the moneycontrol router (UI) and dataQualityChecks.ts. Not a candidate: a static historical aggregate keyed on MC code, capped at 50 names per month and direction, with no point-in-time history (year is the fetch year and rows are overwritten), so it cannot be backtested without look-ahead; month-of-year seasonality can be computed from stock_ohlcv directly if wanted."},
+ "caveats": [
+  "tot_yr is the number of years the stock moved in the list's direction in that month and total_yr the number of years tracked (Biocon December: 14 of 18). The fetcher comment claiming total_yr == tot_yr holds for only about 10% of rows.",
+  "max_pct and min_pct look computed over the qualifying years only (bullish rows all have min_pct > 0 even when tot_yr < total_yr), so they overstate consistency.",
+  "Keyed on MoneyControl sc_id, not NSE symbol.",
+  "year is the calendar year of the fetch, not a year of the underlying data; the statistic is the vendor's full history up to the fetch.",
+  "Selection by past consistency is a classic data-mined pattern; small samples (4-18 years)."
+ ],
+ "columns": {
+  "tab_type": {"meaning": "Direction of the list requested (trend parameter): bullish = stocks that historically rose in the month, bearish = fell.", "unit": "enum: bullish, bearish", "terminology": null, "reference": null, "caveat": "Stored as the trend word, not MC's 'hps' tab code."},
+  "sc_id": {"meaning": "MoneyControl company code.", "unit": "id", "terminology": null, "reference": null, "caveat": "Map via nse_stocks.mcsymbol / mc_scid_map."},
+  "sc_fullname": {"meaning": "Company name from the vendor.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "year": {"meaning": "Calendar year of the fetch (datetime.now().year) passed to the API.", "unit": "year", "terminology": null, "reference": null, "caveat": "Only 2026 exists."},
+  "month": {"meaning": "Calendar month the seasonality statistic describes (1-12).", "unit": "month number", "terminology": "Seasonality: a recurring calendar pattern in returns", "reference": null, "caveat": null},
+  "avg_pct": {"meaning": "Vendor average monthly price change for the stock in that month (avg_perchg).", "unit": "% (0-100 scale, signed)", "terminology": null, "reference": null, "caveat": "Possibly averaged over qualifying years only."},
+  "max_pct": {"meaning": "Vendor largest monthly change in that month (max_perchg).", "unit": "% (0-100 scale, signed)", "terminology": null, "reference": null, "caveat": "For bearish rows this is the smallest fall (closest to zero)."},
+  "min_pct": {"meaning": "Vendor smallest monthly change in that month (min_perchg).", "unit": "% (0-100 scale, signed)", "terminology": null, "reference": null, "caveat": "For bearish rows this is the largest fall."},
+  "total_yr": {"meaning": "Number of years of history the vendor tracked for that stock and month (total_yr).", "unit": "count (years)", "terminology": null, "reference": null, "caveat": null},
+  "tot_yr": {"meaning": "Number of those years in which the month moved in the list's direction (tot_yr).", "unit": "count (years)", "terminology": null, "reference": null, "caveat": "Inferred from tot_yr <= total_yr on every row and the 'high probability' framing; vendor does not document the field."},
+  "fetched_at": {"meaning": "Time of the last upsert.", "unit": "timestamptz UTC stored as text", "terminology": null, "reference": null, "caveat": null}
+ }
+}

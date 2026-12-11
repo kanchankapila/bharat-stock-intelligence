@@ -1,0 +1,122 @@
+{
+ "table": "institutional_deal_signals",
+ "purpose": "MoneyControl's ranked weekly aggregate of the largest institutional bulk/block buyers and sellers per stock. unified_ranker.py sums buy-side deal_value_cr_1w into its smart-money component; also shown on InstitutionalDealFeed and recorded by ranker_input_snapshot.py.",
+ "grain": "(id = mc:<action>:<ds_id>): one row per MoneyControl aggregate row (stock x counterparty x side over the trailing week)",
+ "category": "ownership_flows",
+ "status": "live",
+ "producers": [
+  "src/server/institutional_deals_fetcher.py"
+ ],
+ "source": "MoneyControl mcapi/v1/deals/insight?range=1W&dealsType=topInvestor&action=buy|sell",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "already_used",
+  "reason": "unified_ranker.py reads SUM(deal_value_cr_1w) for action='buy' since a cutoff date into the smart-money component (500 crore in 2 weeks scales to 100)."
+ },
+ "caveats": [
+  "Weekly aggregate, not single deals: deal_value_cr_1w is the total over the week and does NOT equal quantity x deal_price, which describe one representative deal.",
+  "deal_date is the disclosure date; join strictly as-of the next session.",
+  "The same deal reappears on later fetches while it stays in the 1-week window; summing across fetches double counts unless de-duplicated by id.",
+  "Only the top investors MoneyControl ranks are present (295 symbols): absence is not zero activity."
+ ],
+ "columns": {
+  "id": {
+   "meaning": "Provider-namespaced key mc:<action>:<ds_id>.",
+   "unit": "id",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "symbol": {
+   "meaning": "NSE symbol from the MoneyControl row, validated against the NSE universe.",
+   "unit": "text",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "exchange": {
+   "meaning": "Exchange of the deal (always NSE in practice).",
+   "unit": "text",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "sector": {
+   "meaning": "MoneyControl sector label for the stock.",
+   "unit": "text",
+   "terminology": null,
+   "reference": null,
+   "caveat": "MoneyControl taxonomy, not NSE's."
+  },
+  "action": {
+   "meaning": "Side of the aggregate.",
+   "unit": "enum: buy, sell",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "deal_type": {
+   "meaning": "Bulk or block deal.",
+   "unit": "enum: bulk, block",
+   "terminology": "Bulk deal: a trade over 0.5% of equity in the normal window; block deal: a single trade of at least INR 10 crore in the special block window.",
+   "reference": null,
+   "caveat": null
+  },
+  "deal_date": {
+   "meaning": "Date of the representative deal (disclosure date).",
+   "unit": "date",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "counterparty": {
+   "meaning": "MoneyControl boughtBy, the institution on this side (used for both buy and sell rows).",
+   "unit": "text",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Despite MC's field name it is the counterparty on either side."
+  },
+  "quantity": {
+   "meaning": "Shares in the representative deal.",
+   "unit": "shares",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Not the weekly total."
+  },
+  "deal_price": {
+   "meaning": "Price of the representative deal.",
+   "unit": "INR",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "deal_value_cr_1w": {
+   "meaning": "MoneyControl dealValue: aggregate value of all deals rolled into the row over the 1-week window.",
+   "unit": "INR crore",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Already in crore at source."
+  },
+  "deals_count_1w": {
+   "meaning": "MoneyControl dealsCount: number of deals in the aggregate.",
+   "unit": "count",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "source": {
+   "meaning": "Provider.",
+   "unit": "enum: moneycontrol",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "fetched_at": {
+   "meaning": "When the row was inserted (DB default timestamp, text with UTC offset).",
+   "unit": "timestamptz UTC",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Stored as text."
+  }
+ }
+}

@@ -1,0 +1,24 @@
+{
+ "table": "mc_stock_vitals",
+ "purpose": "Latest MoneyControl 'stock vitals' widget scores per stock: Altman Z score, Ohlson O score, Graham number and DuPont ROE, each with the vendor's one-line interpretation. Each fetch also writes the numeric score into proprietary_scores_history (source 'moneycontrol'), which is the dated copy; this table is read only by dataQualityChecks.ts.",
+ "grain": "(symbol, metric_name): one row per stock per vitals metric, overwritten on each fetch",
+ "category": "vendor_score",
+ "status": "live",
+ "producers": ["src/server/moneycontrol_fetcher.py"],
+ "source": "MoneyControl www.moneycontrol.com/mc/widget/stockvitals HTML widget (scraped with BeautifulSoup)",
+ "training_use": "caution",
+ "scoring": {"verdict": "context_only", "reason": "No scoring reader of this table (only dataQualityChecks.ts). It keeps only the latest value (median 1 fetch date per symbol across 1,965 symbols), so it is not point-in-time; the dated history of the same scores is proprietary_scores_history, which is where any measurement should start. The scores are deterministic functions of reported financials, so they partly duplicate fundamentals the platform already holds."},
+ "caveats": [
+  "score is TEXT: DuPont values carry a '%' suffix, and blank or '-' means the vendor had no value (Graham Number blank for 894 of 1,965 stocks, typically loss-makers).",
+  "Two spellings of one metric exist ('DuPont Score' and 'Dupont Score'); the 23 'Dupont Score' rows are all blank.",
+  "Latest-only: a stock's row may be months old if the crawl has not revisited it; check fetched_at.",
+  "Vendor computation inputs (standalone vs consolidated, which period) are undocumented."
+ ],
+ "columns": {
+  "symbol": {"meaning": "NSE symbol the fetcher processed.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "metric_name": {"meaning": "Widget card heading naming the metric.", "unit": "enum: Altman Z Score, Ohlson O score, Graham Number, DuPont Score, Dupont Score", "terminology": "Altman Z: bankruptcy-risk score (above about 3 safe, below 1.8 distress); Ohlson O: bankruptcy-probability score (lower is safer); Graham number: sqrt(22.5 x EPS x book value per share), a fair-value ceiling; DuPont: ROE decomposed into margin x turnover x leverage", "reference": null, "caveat": null},
+  "score": {"meaning": "Score text from the card: a number for Altman Z, Ohlson O and Graham Number (INR per share for Graham), ROE with a % sign for DuPont.", "unit": "text (number; Graham Number in INR; DuPont in % 0-100)", "terminology": null, "reference": null, "caveat": "Parse with care: strip '%', treat '' and '-' as NULL. INFY: Altman 7.35, Ohlson -5.61, Graham 607.81, DuPont 31.74%."},
+  "description": {"meaning": "Vendor's interpretation sentence (e.g. 'Altman Z Score of 7.35 indicates that it is in the Safe Zone', 'ROE of 31.74% is greater than Industry Median of 11.08%').", "unit": "text", "terminology": null, "reference": null, "caveat": "Contains the industry median for DuPont, which is not stored elsewhere."},
+  "fetched_at": {"meaning": "Time of the last upsert.", "unit": "timestamptz UTC stored as text", "terminology": null, "reference": null, "caveat": null}
+ }
+}

@@ -1,0 +1,33 @@
+{
+ "table": "technical_composite_scores",
+ "purpose": "Latest rule-based technical composite score per stock (0-100) built from Trendlyne's advanced technical-analysis payload: eight point buckets (trend, momentum, oscillator, volume/delivery, ADX strength, candlestick, pivot, beta risk) plus bullish/bearish flag lists and a templated insight text. scoring_engine.py adds it into stock_scores; quantScoringService.ts reads it too.",
+ "grain": "(symbol): one current row per stock, overwritten on each refresh",
+ "category": "vendor_score",
+ "status": "live",
+ "producers": ["src/server/technicalIntelligenceService.ts"],
+ "source": "derived: Trendlyne advanced technical analysis endpoint (daily timeframe), raw payload kept in trendlyne_technical_snapshots",
+ "training_use": "caution",
+ "scoring": {"verdict": "already_used", "reason": "scoring_engine.py loads composite_score for every symbol: it adds up to 20 confidence points, adds composite/10 to the technical factor and shifts final_score by (composite - 50)/10, feeding stock_scores and through it unified_ranker.py. quantScoringService.ts also reads it."},
+ "caveats": [
+  "Latest-state table with no history: unusable for backtests (each row is the value at its own last_updated).",
+  "Rows refresh in a stalest-first rotation of about 110 names a trading day (Trendlyne WAF allowance), so a row can be weeks old; on 2026-12-10, 565 of 2,474 rows were older than 30 days (oldest 2026-07-15). scoring_engine.py reads them with no age filter.",
+  "Missing Trendlyne fields default to neutral values (RSI 50, ADX 20, beta 1, stochastic 50), so a sparse payload still yields a mid-range score rather than NULL.",
+  "ai_insight is a fixed text template, not a model output; its 'Overall Probability' is just the composite score."
+ ],
+ "columns": {
+  "symbol": {"meaning": "NSE symbol.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "trend_score": {"meaning": "Up to 25 points: 12.5 x (bullish SMAs / total SMAs) + 12.5 x (bullish EMAs / total EMAs) from Trendlyne's ma_signal.", "unit": "score 0-25", "terminology": "Moving-average signal: count of SMAs/EMAs the price trades above.", "reference": null, "caveat": null},
+  "momentum_score": {"meaning": "Up to 20 points: 8 if RSI > 60, 4 if 40-60, 0 below; plus Trendlyne momentum score / 100 x 12.", "unit": "score 0-20", "terminology": "RSI: 14-period relative strength index (0-100).", "reference": null, "caveat": null},
+  "oscillator_score": {"meaning": "7.5 if MACD > signal line, plus 7.5 if stochastic %K(14,3,3) > 50.", "unit": "enum: 0, 7.5, 15", "terminology": "MACD crossover and stochastic oscillator.", "reference": null, "caveat": null},
+  "volume_score": {"meaning": "10 if the latest delivery percent (volume_analysis tableData[0][2]) > 60, 5 if > 40, else 0.", "unit": "enum: 0, 5, 10", "terminology": "Delivery %: share of traded volume that was delivered rather than squared off intraday.", "reference": null, "caveat": "Measures delivery, not volume."},
+  "trend_strength_score": {"meaning": "10 if ADX > 25, else 5.", "unit": "enum: 5, 10", "terminology": "ADX: average directional index, trend strength regardless of direction.", "reference": null, "caveat": null},
+  "candlestick_score": {"meaning": "5 if Trendlyne lists an active bullish candlestick pattern, 0 if only bearish, 2.5 if none.", "unit": "enum: 0, 2.5, 5", "terminology": null, "reference": null, "caveat": null},
+  "support_resistance_score": {"meaning": "10 if current price is above the classic pivot point, else 0.", "unit": "enum: 0, 10", "terminology": "Pivot point: (H+L+C)/3 of the previous period, a support/resistance reference.", "reference": null, "caveat": null},
+  "risk_score": {"meaning": "5 if beta < 1.2, else 2 (beta from Trendlyne beta_analysis).", "unit": "enum: 2, 5", "terminology": "Beta: sensitivity of the stock's returns to the market's.", "reference": null, "caveat": null},
+  "composite_score": {"meaning": "Sum of the eight bucket scores.", "unit": "score 0-100", "terminology": null, "reference": null, "caveat": "Rule-based, uncalibrated; neutral defaults inflate it on sparse payloads."},
+  "bullish_flags": {"meaning": "JSON array of bullish rule hits (Above SMA50/200, Golden Cross, RSI Strong, MACD Bullish, Strong Delivery > 60%, ADX Strong Trend, Bullish Candle: <name>, Trading Above Pivot).", "unit": "text", "terminology": null, "reference": null, "caveat": "JSON stored as text."},
+  "bearish_flags": {"meaning": "JSON array of bearish rule hits (Below SMA50/200, Death Cross, RSI Weak, MACD Bearish, Weak Delivery < 40%, ADX Weak Trend (<25), Bearish Candle, Trading Below Pivot).", "unit": "text", "terminology": null, "reference": null, "caveat": "'ADX Weak Trend' is listed as bearish though ADX is directionless."},
+  "ai_insight": {"meaning": "Templated summary text (score, flag counts, RSI, ADX, 'Overall Probability' = composite score). No model is called.", "unit": "text", "terminology": null, "reference": null, "caveat": "Not AI output and not a probability."},
+  "last_updated": {"meaning": "Time this stock's row was last recomputed.", "unit": "timestamptz UTC", "terminology": null, "reference": null, "caveat": "Check age before use; rotation leaves rows weeks old."}
+ }
+}

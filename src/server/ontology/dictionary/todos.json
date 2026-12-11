@@ -1,0 +1,26 @@
+{
+ "table": "todos",
+ "purpose": "Per-user to-do items for the app's ToDo page (todo.router.ts add/update/delete/list). Holds 4 rows created on 2026-05-16.",
+ "grain": "(id): one row per to-do item",
+ "category": "config",
+ "status": "dormant",
+ "producers": ["src/server/routers/todo.router.ts"],
+ "source": "derived: user input from the ToDo page",
+ "training_use": "forbidden",
+ "scoring": {"verdict": "not_applicable", "reason": "Application to-do list; no market content."},
+ "caveats": [
+  "All 4 rows have userId NULL, so the router's list query (WHERE \"userId\" = current user) never returns them; they predate the auth layer (2026-07-23).",
+  "Column names createdAt / updatedAt / userId are camelCase and must be double-quoted in SQL."
+ ],
+ "columns": {
+  "id": {"meaning": "Item id.", "unit": "id", "terminology": null, "reference": null, "caveat": null},
+  "title": {"meaning": "Item title.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "description": {"meaning": "Free-text item description.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "status": {"meaning": "Workflow state.", "unit": "enum: PENDING, IN_PROGRESS, COMPLETED", "terminology": null, "reference": null, "caveat": null},
+  "category": {"meaning": "Free-text category (default IDEAS).", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "priority": {"meaning": "Priority.", "unit": "enum: LOW, MEDIUM, HIGH", "terminology": null, "reference": null, "caveat": "Sorted as text by the list query, so the order is not LOW < MEDIUM < HIGH."},
+  "createdAt": {"meaning": "Creation time.", "unit": "timestamptz UTC", "terminology": null, "reference": null, "caveat": null},
+  "updatedAt": {"meaning": "Time of the last update through the router.", "unit": "timestamptz UTC", "terminology": null, "reference": null, "caveat": null},
+  "userId": {"meaning": "Owning user's auth uid; the router scopes every query to it.", "unit": "id", "terminology": null, "reference": null, "caveat": "NULL on every existing row."}
+ }
+}

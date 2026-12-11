@@ -1,0 +1,30 @@
+{
+ "table": "provider_score_consistency_audit",
+ "purpose": "Results of a one-off research study (provider_score_reverse_engineering.py) comparing vendor scores (Trendlyne, Tickertape, NiftyTrader, MoneyControl) and the internal quant engine with each other and with forward returns. providerScoreConsistencyService.ts reads it to show the study on the monitor UI.",
+ "grain": "(id): one row per (run, metric_type, factor pair or factor x horizon)",
+ "category": "research",
+ "status": "stale",
+ "producers": ["src/server/provider_score_reverse_engineering.py"],
+ "source": "derived: proprietary_scores_history, trendlyne_dvm_scores, quant_scores, unified_recommendations and forward returns from ohlcv",
+ "training_use": "forbidden",
+ "scoring": {"verdict": "not_applicable", "reason": "Study output with one run (2026-08-27, 61 rows); not per-stock, so it cannot rank stocks."},
+ "caveats": ["Single run on 2026-08-27; not refreshed.", "spearman_ic is a POOLED Spearman across all (symbol, date) rows, not a per-date cross-sectional IC averaged over dates, so overlapping windows and date effects inflate it; read measurement.md before quoting it.", "NaN metrics were written as 0.0, so a 0 can mean 'not computable'."],
+ "columns": {
+  "id": {"meaning": "Surrogate key.", "unit": "id", "terminology": null, "reference": null, "caveat": null},
+  "run_at": {"meaning": "When the study run inserted the row (DB default CURRENT_TIMESTAMP).", "unit": "timestamptz UTC", "terminology": null, "reference": null, "caveat": null},
+  "metric_type": {"meaning": "Which analysis the row belongs to: cross_provider_consistency (factor A vs factor B agreement) or market_growth_performance (one factor vs forward return).", "unit": "enum: cross_provider_consistency,market_growth_performance", "terminology": null, "reference": null, "caveat": null},
+  "provider_a": {"meaning": "Provider of the first (or only) factor.", "unit": "enum: trendlyne,tickertape,niftytrader,moneycontrol,quant_engine,unified_composite", "terminology": null, "reference": null, "caveat": null},
+  "provider_b": {"meaning": "Provider of the second factor in a consistency comparison.", "unit": "text", "terminology": null, "reference": null, "caveat": "NULL for market_growth_performance rows."},
+  "factor_a": {"meaning": "Display name of the first factor, e.g. 'Trendlyne Momentum', 'Quant Engine Value'; scores are converted to cross-sectional percentiles before comparison.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "factor_b": {"meaning": "Display name of the second factor in a consistency comparison.", "unit": "text", "terminology": null, "reference": null, "caveat": "NULL for market_growth_performance rows."},
+  "horizon_days": {"meaning": "Forward-return horizon in trading days for market_growth_performance rows (5, 21 or 63 evaluated; 5 and 21 present).", "unit": "days", "terminology": null, "reference": null, "caveat": "NULL for consistency rows."},
+  "sample_count": {"meaning": "Number of (symbol, date) rows with both values non-null that the metric used.", "unit": "count", "terminology": null, "reference": null, "caveat": null},
+  "spearman_ic": {"meaning": "Spearman rank correlation: between factor A and factor B (consistency rows) or between the factor and the forward return (growth rows), pooled over all rows.", "unit": "ratio", "terminology": "Information coefficient (IC): rank correlation of a score with the subsequent return", "reference": null, "caveat": "Pooled, not per-date; 0.0 also stands for NaN."},
+  "concordance_pct": {"meaning": "Percent of rows where both factors fall in the same tercile bucket (bearish <=33.3, neutral <=66.6, bullish above).", "unit": "% (0-100)", "terminology": null, "reference": null, "caveat": "NULL for growth rows."},
+  "q5_return": {"meaning": "Mean forward return of the top quintile of the factor (quintiles by rank over the pooled sample), times 100.", "unit": "% (0-100)", "terminology": "Q5 = top quintile", "reference": null, "caveat": "Gross of costs; NULL for consistency rows."},
+  "q1_return": {"meaning": "Mean forward return of the bottom quintile of the factor, times 100.", "unit": "% (0-100)", "terminology": "Q1 = bottom quintile", "reference": null, "caveat": "NULL for consistency rows."},
+  "quintile_lift": {"meaning": "q5_return minus q1_return.", "unit": "% (0-100)", "terminology": "Long-short quintile spread", "reference": null, "caveat": "NULL for consistency rows."},
+  "win_rate_pct": {"meaning": "Percent of top-quintile rows with a positive forward return.", "unit": "% (0-100)", "terminology": null, "reference": null, "caveat": "Not excess over the market; NULL for consistency rows."},
+  "details": {"meaning": "JSON naming the internal columns compared: {col_a, col_b} or {col, ret_col}.", "unit": "text", "terminology": null, "reference": null, "caveat": null}
+ }
+}

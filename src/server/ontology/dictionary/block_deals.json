@@ -1,0 +1,119 @@
+{
+ "table": "block_deals",
+ "purpose": "Per-deal table of record for NSE bulk and block deals (large negotiated or high-volume trades with a named client), merged from Tickertape, MoneyControl and NSE. feature_engineering._merge_block_deals aggregates it per day into block_deal_value_cr, block_deal_net_qty and their 5-session sums; shown on the Flow Terminal and stock ownership tab.",
+ "grain": "(id): one row per reported deal; id is source-namespaced (tt:<id>, mcbd_<hash>, <SYMBOL>_<date>_<n> for NSE)",
+ "category": "ownership_flows",
+ "status": "live",
+ "producers": [
+  "src/server/tickertape_deals_fetcher.py",
+  "src/server/mc_block_deal_history_fetcher.py",
+  "src/server/block_deal_fetcher.py"
+ ],
+ "source": "Tickertape analyze.api.tickertape.in/stocks/deals (Bulk/Block only); MoneyControl mcapi v1 extdata/mc-block-data by scId; NSE api/block-deal and api/historical/block-deals",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "already_used",
+  "reason": "feature_engineering.py _merge_block_deals builds block_deal_value_cr, block_deal_net_qty (hole-fill), block_deal_net_qty_5d and block_deal_value_cr_5d from it, de-duplicating across sources (tickertape > moneycontrol > nse); ml_ensemble consumes block_deal_value_cr. Depth: 1,925 symbols, 293 dates since 2024-08-26, median 2 dates per symbol (events are sparse)."
+ },
+ "caveats": [
+  "The same trade is re-reported by several sources with different ids; de-duplicate on (symbol, date, qty, price, side) with source priority tickertape > moneycontrol > nse, as feature_engineering.py does (AF-20261126-04).",
+  "value_cr is INR crore (rupees / 1e7).",
+  "trade_type and category casing differ by source (buy/BUY, block/Block); normalise with LOWER/UPPER.",
+  "NSE-source rows carry no trade_type; the side is inferred from the session label ('Session 1' = buy) by block_deal_fetcher, a weak rule.",
+  "Sparse event data: most stock-days have no row; a missing row means no reported deal, not zero flow from an unknown day.",
+  "The ontology card names writer block_deals_fetcher.py; the file is block_deal_fetcher.py, and tickertape_deals_fetcher.py is the main writer."
+ ],
+ "columns": {
+  "id": {
+   "meaning": "Row key: 'tt:<Tickertape _id>', 'mcbd_<sha1 of source|symbol|date|client|side|qty|price>', or '<SYMBOL>_<date>_<index>' for NSE rows.",
+   "unit": "id",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Different ids for the same trade across sources."
+  },
+  "symbol": {
+   "meaning": "NSE symbol of the traded stock.",
+   "unit": "text",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "date": {
+   "meaning": "Trade date of the deal.",
+   "unit": "date",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "session": {
+   "meaning": "NSE block-deal window label (session or clientType field), only on NSE-source rows.",
+   "unit": "enum: Session 1,Session 2",
+   "terminology": "block deal window: NSE runs block deals in separate short windows (a morning and an afternoon session) apart from the normal market",
+   "reference": null,
+   "caveat": "NULL on 99% of rows; used as a buy-side proxy only for NSE rows."
+  },
+  "qty": {
+   "meaning": "Number of shares in the deal.",
+   "unit": "shares",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "price": {
+   "meaning": "Deal price per share (Tickertape avgPrice, MC traded price, NSE lastPrice/price).",
+   "unit": "INR",
+   "terminology": "deal price (weighted average for bulk deals)",
+   "reference": null,
+   "caveat": "A transacted price, not a session close."
+  },
+  "value_cr": {
+   "meaning": "Deal value: source value / 1e7, or qty * price / 1e7 when the source gives none.",
+   "unit": "INR crore",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Absolute size; not comparable across market caps (use pct_transacted)."
+  },
+  "fetched_at": {
+   "meaning": "When the row was written or last refreshed, as text.",
+   "unit": "text",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Text column; format varies by writer."
+  },
+  "pct_transacted": {
+   "meaning": "Deal size as a percent of the company's float/shares (Tickertape pctTransacted, MC perTraded). DB comment: 'Deal size as % of float. Cross-sectionally comparable, unlike qty/value_cr.'",
+   "unit": "% (0-100)",
+   "terminology": "percent of equity transacted",
+   "reference": null,
+   "caveat": "NULL on NSE rows; small values (0.01 = 0.01%)."
+  },
+  "client_name": {
+   "meaning": "Counterparty named in the disclosure (buyer or seller).",
+   "unit": "text",
+   "terminology": "client / counterparty",
+   "reference": null,
+   "caveat": "Spelling differs across sources."
+  },
+  "trade_type": {
+   "meaning": "Side taken by client_name: buy or sell. DB comment: 'buy | sell -- the side taken by client_name, not the market.'",
+   "unit": "enum: buy,sell,BUY,SELL",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Lowercase from Tickertape, uppercase from MoneyControl; NULL for NSE rows."
+  },
+  "category": {
+   "meaning": "Deal category: Bulk or Block (Tickertape casing), block (MoneyControl).",
+   "unit": "enum: Bulk,Block,block",
+   "terminology": "bulk deal: a day's trades by one client in a scrip above 0.5% of its listed shares, done in the normal window; block deal: a single large negotiated trade done in the separate block window (minimum size set by SEBI; block values here cluster at Rs 25 crore and above)",
+   "reference": null,
+   "caveat": "Mixed case."
+  },
+  "source": {
+   "meaning": "Fetcher that wrote the row.",
+   "unit": "enum: tickertape,moneycontrol,nse",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

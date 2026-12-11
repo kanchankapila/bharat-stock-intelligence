@@ -1,0 +1,72 @@
+{
+ "table": "index_valuation",
+ "purpose": "Daily index-level valuation history (P/E, P/B, EPS, dividend yield) for NSE/BSE indices. feature_engineering.py reads NIFTY50 pe as the market-context feature nifty_pe; also served on IndexValuationPage via indexValuationService.ts and indices.router.ts.",
+ "grain": "(index_name, date): one row per index per calendar day with a published value",
+ "category": "macro_market",
+ "status": "live",
+ "producers": [
+  "src/server/nifty_pe_fetcher.py"
+ ],
+ "source": "MoneyControl mcapi/v1/indices/fundamentals graph/pe, graph/pb and overview (recent history); Trendlyne mapp/v1/stock/chart-data PE_TTM, PBV, EPS_TTM (full history back to 2003 with --full)",
+ "training_use": "context",
+ "scoring": {
+  "verdict": "already_used",
+  "reason": "feature_engineering.py _merge_market_context reads index_valuation WHERE index_name='NIFTY50' into the feature nifty_pe (forward-filled, bounded). Index-level, so it conditions the model rather than ranking stocks."
+ },
+ "caveats": [
+  "Upserts COALESCE each field, so a row can combine MoneyControl and Trendlyne values written at different times; there is no per-row source column.",
+  "div_yield and eps come only from MoneyControl's overview call, which writes today's row only: div_yield is 98% NULL and has no history.",
+  "Index P/E methodology is the provider's (NSE publishes free-float P/E for NIFTY indices); MC and Trendlyne values can differ slightly for the same date."
+ ],
+ "columns": {
+  "index_name": {
+   "meaning": "Platform index name (NIFTY50, NIFTYBANK, NIFTY500, ...), mapped from MoneyControl indId via index_provider_map provider mc_pe.",
+   "unit": "text",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "date": {
+   "meaning": "Date the valuation point refers to, from the provider's chart series; today's date for overview values.",
+   "unit": "date",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "pe": {
+   "meaning": "Index price-to-earnings ratio (MC graph/pe or Trendlyne PE_TTM).",
+   "unit": "ratio",
+   "terminology": "Index P/E: index market value over the constituents' aggregate trailing earnings.",
+   "reference": null,
+   "caveat": null
+  },
+  "pb": {
+   "meaning": "Index price-to-book ratio (MC graph/pb or Trendlyne PBV).",
+   "unit": "ratio",
+   "terminology": "Index P/B: index market value over aggregate book value.",
+   "reference": null,
+   "caveat": null
+  },
+  "div_yield": {
+   "meaning": "Index dividend yield from MC overview div_yield (fixed 2026-08-07; earlier rows NULL).",
+   "unit": "% (0-100)",
+   "terminology": "Dividend yield: trailing dividends over price.",
+   "reference": null,
+   "caveat": "Only current-day rows from the overview; 98% NULL, sample values look rounded (0, 1)."
+  },
+  "fetched_at": {
+   "meaning": "Local time of the write, ISO text without zone (Python datetime.now()).",
+   "unit": "text",
+   "terminology": null,
+   "reference": null,
+   "caveat": "No timezone suffix; host local time (IST on the production host)."
+  },
+  "eps": {
+   "meaning": "Index trailing-twelve-month EPS (MC overview ttmEps with commas stripped, or Trendlyne EPS_TTM).",
+   "unit": "index points",
+   "terminology": "Index EPS: index level divided by P/E, earnings per index unit.",
+   "reference": null,
+   "caveat": "Zeros appear where a source wrote 0 instead of NULL."
+  }
+ }
+}

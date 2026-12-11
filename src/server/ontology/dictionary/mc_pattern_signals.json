@@ -1,0 +1,26 @@
+{
+ "table": "mc_pattern_signals",
+ "purpose": "Daily per-stock aggregate of MoneyControl's active technical-picks chart patterns (counts of active buy and sell patterns, their net, and the mean target return of the buy patterns). The same values are copied into technical_signals.mc_cp_* which ml_ensemble.py and exit_policy.py read; the pattern-level rows are in mc_chart_patterns.",
+ "grain": "(symbol, date): one row per stock per logical trading date the fetcher processed it",
+ "category": "vendor_score",
+ "status": "live",
+ "producers": ["src/server/mc_chart_patterns_fetcher.py"],
+ "source": "MoneyControl api.moneycontrol.com/mcapi/technicalpicks/chart-patterns (bulk market call; per-scid in --force-serial mode)",
+ "training_use": "caution",
+ "scoring": {"verdict": "already_used", "reason": "compute_and_upsert_signals copies bull_count, bear_count, net_score and avg_target_pct into technical_signals.mc_cp_bull_count / mc_cp_bear_count / mc_cp_net_score / mc_cp_avg_target_pct, read by ml_ensemble.py and exit_policy.py."},
+ "caveats": [
+  "Coverage changed with the fetch mode: Jul-Aug 2026 wrote about 2,000-2,300 stocks a day (93-98% with no pattern); from Sep-Oct 2026 the bulk call writes only about 90-130 stocks a day, almost all with a pattern. Before Sep a missing row means not fetched; after, a missing row means no active pattern.",
+  "Only patterns with p_status New or Updated count as active; MC's own pattern lifecycle decides when one expires.",
+  "date is logical_trading_date() of the run, so an after-midnight run is stored under the previous session; some Friday rows were re-dated in Dec 2026 (research/out/friday-rerun-20261205).",
+  "Vendor-detected patterns, not reproducible from our bars."
+ ],
+ "columns": {
+  "symbol": {"meaning": "NSE symbol, mapped from the MoneyControl scId via mc_symbol_map.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "date": {"meaning": "Logical trading date of the fetch run (as_of.logical_trading_date).", "unit": "date", "terminology": null, "reference": null, "caveat": "The fetch moment is later than the session close; use fetched_at for availability."},
+  "bull_count": {"meaning": "Number of active (New/Updated) patterns with direction buy for the stock.", "unit": "count", "terminology": "Chart pattern: a recognised price formation (double bottom, ascending triangle, cup and handle) that a technical analyst reads as a continuation or reversal", "reference": null, "caveat": "Observed range 0-4; vendor caps the list at 12."},
+  "bear_count": {"meaning": "Number of active patterns with direction sell or short.", "unit": "count", "terminology": null, "reference": null, "caveat": "Observed values 0 or 1 only; sell patterns are rare in this feed."},
+  "net_score": {"meaning": "bull_count minus bear_count.", "unit": "count (signed)", "terminology": null, "reference": null, "caveat": null},
+  "avg_target_pct": {"meaning": "Mean of target_return_pct over the active buy patterns: the vendor's expected move from entry price to target, in percent, rounded to 2 decimals.", "unit": "% (0-100 scale)", "terminology": "Target return: (target price - entry price) / entry price", "reference": null, "caveat": "NULL (92% of rows) when there is no active buy pattern; it is a vendor target, not a realised return."},
+  "fetched_at": {"meaning": "Time the row was last written (column default CURRENT_TIMESTAMP, reset on update).", "unit": "timestamptz UTC stored as text", "terminology": null, "reference": null, "caveat": "Rows written before the default existed may be empty."}
+ }
+}

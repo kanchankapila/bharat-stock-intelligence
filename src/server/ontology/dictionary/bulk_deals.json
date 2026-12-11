@@ -1,0 +1,23 @@
+{
+ "table": "bulk_deals",
+ "purpose": "Legacy bulk-deal table created by moneycontrol_fetcher's schema step for a feature merged 2026-05-19 and reverted 2026-05-21. Nothing writes it; block_deals is the live replacement (dataQualityChecks.ts).",
+ "grain": "(id): one row per deal",
+ "category": "ownership_flows",
+ "status": "dormant",
+ "producers": [],
+ "source": "UNKNOWN: rows were written by a reverted 2026-05 feature; no writer remains in the repo",
+ "training_use": "forbidden",
+ "scoring": {"verdict": "not_applicable", "reason": "8 rows over 2 dates, no writer; use block_deals."},
+ "caveats": ["The 8 rows do not match real market prices (RELIANCE at 2,950.40 on 2026-05-19 when stock_ohlcv closes at 1,322.70; round quantities, marquee client names): treat them as seed or test data, not real disclosures.", "camelCase column names, unlike the live deal tables."],
+ "columns": {
+  "id": {"meaning": "Surrogate row id.", "unit": "id", "terminology": null, "reference": null, "caveat": null},
+  "date": {"meaning": "Deal date.", "unit": "date", "terminology": null, "reference": null, "caveat": null},
+  "symbol": {"meaning": "NSE symbol.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "clientName": {"meaning": "Counterparty name.", "unit": "text", "terminology": null, "reference": null, "caveat": "Values look synthetic."},
+  "dealType": {"meaning": "Client's side.", "unit": "enum: BUY,SELL", "terminology": null, "reference": null, "caveat": null},
+  "quantity": {"meaning": "Shares traded.", "unit": "shares", "terminology": null, "reference": null, "caveat": null},
+  "price": {"meaning": "Deal price per share.", "unit": "INR", "terminology": null, "reference": null, "caveat": "Inconsistent with stock_ohlcv for the same date."},
+  "valueCr": {"meaning": "Deal value, quantity * price / 1e7.", "unit": "INR crore", "terminology": null, "reference": null, "caveat": null},
+  "source": {"meaning": "Exchange label.", "unit": "enum: NSE,BSE", "terminology": null, "reference": null, "caveat": null}
+ }
+}

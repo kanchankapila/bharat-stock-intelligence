@@ -1,0 +1,163 @@
+{
+ "table": "intraday_recommendations_history",
+ "purpose": "Append-only trail of every intraday ranker cycle per stock with the PRE-gate class and shadow entry/stop/target, so the outcome resolver can paper-trade the first Buy/Sell cycle of each day and the strategy learner can join outcomes back to signals.",
+ "grain": "(symbol, cycle_at): one row per stock per ranker cycle (every ~15 minutes in market hours)",
+ "category": "model_output",
+ "status": "live",
+ "producers": [
+  "src/server/intraday_ranker.py"
+ ],
+ "source": "derived: same inputs as intraday_recommendations",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "Output log of the intraday ranker, read by intraday_outcome_resolver.py and intraday_strategy_learner.py; not a ranking input."
+ },
+ "caveats": [
+  "classification is the RAW pre-gate class (unlike intraday_recommendations), and entry/stop/target are shadow geometry computed for raw Buy and Sell rows, including short-side geometry for Sells.",
+  "cmp and entry_price are the same value here.",
+  "Large (3.5M rows): always filter on computed_at."
+ ],
+ "columns": {
+  "symbol": {
+   "meaning": "NSE symbol.",
+   "unit": "text",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "computed_at": {
+   "meaning": "Logical trading date of the session, text YYYY-MM-DD.",
+   "unit": "date",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "cycle_at": {
+   "meaning": "UTC ISO timestamp (no zone suffix) of this ranker cycle; with symbol the key.",
+   "unit": "text",
+   "terminology": null,
+   "reference": null,
+   "caveat": "UTC without a zone marker."
+  },
+  "intraday_regime": {
+   "meaning": "Intraday regime at the cycle.",
+   "unit": "enum: RISK_ON, NEUTRAL, RISK_OFF",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "intraday_score": {
+   "meaning": "Intraday composite score at the cycle (see intraday_recommendations).",
+   "unit": "score 0-100",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "conviction_level": {
+   "meaning": "Conviction bucket of the displayed (gate-aware) class.",
+   "unit": "enum: S_ELITE, A_HIGH, B_MEDIUM, C_LOW, D_MARGINAL",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Computed on the gated class while classification is the raw one."
+  },
+  "classification": {
+   "meaning": "Raw pre-gate class from _classify(score, bull, bear).",
+   "unit": "enum: Strong Buy, Buy, Hold, Sell, Strong Sell",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "screener_score": {
+   "meaning": "Live screener score.",
+   "unit": "score 0-100",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "breakout_score": {
+   "meaning": "Breakout probability x 100.",
+   "unit": "score 0-100",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "news_sentiment": {
+   "meaning": "News sentiment used for the multiplier.",
+   "unit": "ratio",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "bullish_count": {
+   "meaning": "Bullish screener appearances this session.",
+   "unit": "count",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "bearish_count": {
+   "meaning": "Bearish screener appearances this session.",
+   "unit": "count",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "cmp": {
+   "meaning": "Shadow entry price (cmp at the cycle) for raw Buy/Sell rows.",
+   "unit": "INR",
+   "terminology": null,
+   "reference": null,
+   "caveat": "92% NULL (Hold rows)."
+  },
+  "entry_price": {
+   "meaning": "Same as cmp: the shadow entry.",
+   "unit": "INR",
+   "terminology": null,
+   "reference": null,
+   "caveat": "The resolver re-anchors to the next bar's open."
+  },
+  "stop_loss": {
+   "meaning": "Shadow stop: below entry for longs, above for shorts.",
+   "unit": "INR",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "target_1": {
+   "meaning": "Shadow target: above entry for longs, below for shorts.",
+   "unit": "INR",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "risk_reward": {
+   "meaning": "Target over stop distance.",
+   "unit": "ratio",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "position_size_pct": {
+   "meaning": "Gate-aware live size from the cycle.",
+   "unit": "% (0-100)",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "screener_score_shadow": {
+   "meaning": "Screener score recomputed with SHADOW_CAT_WT category weights (intraday category weighted like technical momentum), for shadow comparison only.",
+   "unit": "score 0-100",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Never affects emitted signals; 75% NULL."
+  },
+  "reversal_score": {
+   "meaning": "Intraday reversal component scored from today's 15m bars.",
+   "unit": "score 0-100",
+   "terminology": null,
+   "reference": null,
+   "caveat": "92% NULL; added later than other columns."
+  }
+ }
+}

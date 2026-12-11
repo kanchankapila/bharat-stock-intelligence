@@ -1,0 +1,20 @@
+{
+ "table": "technical_scans",
+ "purpose": "30-minute cache of the on-demand per-stock 'technical scan' (signal list, volatility label, candlestick narrative) built by technicalScanner.ts for the UI. Nothing else reads it.",
+ "grain": "(symbol): one cached scan per stock, overwritten on each request older than 30 minutes",
+ "category": "operations",
+ "status": "stale",
+ "producers": ["src/server/technicalScanner.ts"],
+ "source": "derived: MoneyControl technical indicators (fetchTechIndicators), historical OHLC and live quote via marketData.ts / liveStockData.ts",
+ "training_use": "forbidden",
+ "scoring": {"verdict": "not_applicable", "reason": "A UI response cache of 29 rows with no history; no reader other than technicalScanner.ts itself. The volatility and candlestick fields are canned text, not measurements."},
+ "caveats": [
+  "Only 29 rows, last written 2026-11-20: populated only when someone opens a scan.",
+  "Inside data, volatility.score is a constant 45 (65 on a 'Strong' indication) and candlestickAnalysis.pattern is chosen from the vendor's overall indication (Hammer / Shooting Star / Bullish Engulfing), not detected from bars. Do not treat either as data."
+ ],
+ "columns": {
+  "symbol": {"meaning": "NSE symbol scanned.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "data": {"meaning": "JSON ScanResult: {symbol, timestamp, volatility{score,label,description}, candlestickAnalysis{pattern,explanation}, signals[{type,label,sentiment,description}]} with signals such as Golden/Death Cross, Above/Below 200 DMA, RSI Overbought/Oversold, MACD Crossover, Near 52W High.", "unit": "text", "terminology": null, "reference": null, "caveat": "volatility and candlestick parts are placeholders, not computed."},
+  "timestamp": {"meaning": "Time the scan was cached; a read within 30 minutes returns the cache.", "unit": "timestamptz UTC", "terminology": null, "reference": null, "caveat": null}
+ }
+}

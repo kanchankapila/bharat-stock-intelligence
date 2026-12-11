@@ -1,0 +1,58 @@
+{
+ "table": "screener_membership_runs",
+ "purpose": "Append-only audit record of each screener_features_fetcher.py run: the full membership set (symbol, source, screener_id) it used to build that day's screener features, with the capture time. It lets a later replay reproduce exactly what the job saw, since screener_appearances is mutated in place.",
+ "grain": "(id): one row per feature-build invocation; several per as_of_date when the job re-runs",
+ "category": "screener",
+ "status": "live",
+ "producers": [
+  "src/server/screener_features_fetcher.py"
+ ],
+ "source": "derived: screener_appearances / provider membership tables as read by screener_features_fetcher.py",
+ "training_use": "context",
+ "scoring": {
+  "verdict": "context_only",
+  "reason": "Provenance record of the membership input behind screener_momentum_score and the other screener features in technical_signals; used by replays (measure_screener_semantic_repair.py, measure_veto_removal_replay.py) and data-quality checks, not read by a ranker."
+ },
+ "caveats": [
+  "Population boundary 2026-11-23 (AF-20261106-04): rows before it hold the 3-day appearance window (~57k memberships a day, missing ~48% of open memberships); from 2026-11-23 the capture records the gated open set (~110k a day). Never pool across it.",
+  "Starts 2026-10-30 (29 dates on 2026-12-10).",
+  "memberships is a large JSONB array; filter by as_of_date before expanding it."
+ ],
+ "columns": {
+  "id": {
+   "meaning": "Surrogate key (identity).",
+   "unit": "id",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "as_of_date": {
+   "meaning": "Session the feature build was for.",
+   "unit": "date",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "captured_at": {
+   "meaning": "clock_timestamp() when the run's membership was recorded, after the input was read: a conservative cutoff for when the complete set was available.",
+   "unit": "timestamptz UTC",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "membership_count": {
+   "meaning": "Number of (symbol, source, screener_id) memberships in the run.",
+   "unit": "count",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Jumps at the 2026-11-23 boundary."
+  },
+  "memberships": {
+   "meaning": "JSON array of [symbol, source, screener_id] triples the run used.",
+   "unit": "text",
+   "terminology": null,
+   "reference": null,
+   "caveat": "JSONB."
+  }
+ }
+}

@@ -1,0 +1,87 @@
+{
+ "table": "screener_performance_history",
+ "purpose": "Point-in-time daily history of each screener's Bayesian quality score and tier, computed from screener_appearances outcomes resolved strictly before as_of_date minus a 30-day resolution lag (phase_f_pit in screener_performance.py). screener_features_fetcher.py reads it so screener features use only the score knowable on that date.",
+ "grain": "(source, screener_id, as_of_date): one score per screener per day",
+ "category": "signal_grading",
+ "status": "live",
+ "producers": [
+  "src/server/screener_performance.py"
+ ],
+ "source": "derived: screener_appearances (return_20d, nifty_ret_20d, outcome_20d) and screener_master sentiment",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "already_used",
+  "reason": "screener_features_fetcher.py reads the as-of bayesian_score/tier to weight screener memberships in the screener features (screener_momentum_score etc. on technical_signals)."
+ },
+ "caveats": [
+  "Returns are sign-flipped for screeners whose screener_master.inferred_sentiment is bearish (a fall counts as a win); neutral/unclassified keep the raw sign.",
+  "Outcomes are 20-session returns from the appearance-day CLOSE, so the score grades an entry that intraday screeners cannot fill.",
+  "Cutoff is as_of_date minus 30 calendar days, a proxy for 20 trading days.",
+  "Score built from the same outcomes as the labels: not itself an outcome."
+ ],
+ "columns": {
+  "screener_id": {
+   "meaning": "Provider's screener id.",
+   "unit": "id",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Key with source."
+  },
+  "as_of_date": {
+   "meaning": "Date the score is valid for: only appearances with appeared_date before as_of_date - 30 days are used.",
+   "unit": "date",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "bayesian_score": {
+   "meaning": "Composite screener quality: 0.40 x Bayesian-shrunk 20d win rate (prior = mean win rate of screeners with >= 10 resolved, K_PRIOR 8 early / larger later) + 0.30 x clip((alpha_20d+5)/15) + 0.20 x clip(sharpe_20d/3) + 0.10 x (1 - min(|worst 20d return|,20)/20).",
+   "unit": "fraction (0-1)",
+   "terminology": "Bayesian shrinkage: pulls a small-sample win rate toward the population mean",
+   "reference": null,
+   "caveat": null
+  },
+  "tier": {
+   "meaning": "Tier from bayesian_score: A >= 0.70, B >= 0.55, C >= 0.40, else D; Unranked below 5 resolved appearances.",
+   "unit": "enum: A,B,C,D,Unranked",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "wr_20d": {
+   "meaning": "Raw (unshrunk) share of resolved appearances with a positive (sign-adjusted) 20-session return.",
+   "unit": "fraction (0-1)",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Returns are sign-flipped for screeners whose screener_master.inferred_sentiment is bearish (a fall counts as a win); neutral/unclassified keep the raw sign."
+  },
+  "alpha_20d": {
+   "meaning": "Mean of (sign-adjusted return_20d - nifty_ret_20d) over resolved appearances, when every row has a NIFTY return.",
+   "unit": "% (0-100)",
+   "terminology": "Alpha vs NIFTY",
+   "reference": null,
+   "caveat": "NULL when any benchmark value is missing."
+  },
+  "resolved_count": {
+   "meaning": "Number of resolved appearances behind the score.",
+   "unit": "count",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "computed_at": {
+   "meaning": "When the row was written (CURRENT_TIMESTAMP).",
+   "unit": "timestamptz UTC",
+   "terminology": null,
+   "reference": null,
+   "caveat": "timestamp without time zone; server runs UTC."
+  },
+  "source": {
+   "meaning": "Screener provider (lower-case).",
+   "unit": "enum: trendlyne,moneycontrol,etnow,et_marketstats",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

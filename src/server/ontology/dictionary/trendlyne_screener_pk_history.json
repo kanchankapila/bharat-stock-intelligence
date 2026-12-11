@@ -1,0 +1,20 @@
+{
+ "table": "trendlyne_screener_pk_history",
+ "purpose": "Every Trendlyne screener primary key (screenpk) ever seen for each screener slug, so an old pk stays discoverable when trendlyne_screeners.screenpk is overwritten by a new one (screener-pk-collision bug class). Audit trail only; nothing reads it.",
+ "grain": "(screener_id, screenpk): one row per screener slug per Trendlyne pk observed",
+ "category": "reference_master",
+ "status": "live",
+ "producers": ["src/server/trendlyne_screener_discovery.py"],
+ "source": "Trendlyne screener discovery (trendlyne.com/equity/screeners/<pk>/...)",
+ "training_use": "forbidden",
+ "scoring": {"verdict": "not_applicable", "reason": "Identifier history for screeners, not per-stock data; no reader in the repo."},
+ "caveats": [
+  "A screener slug with two rows means Trendlyne re-used the slug for a different pk (or the reverse); membership rows keyed on the slug cannot tell which pk they came from."
+ ],
+ "columns": {
+  "screener_id": {"meaning": "Platform's screener key: the Trendlyne screener's URL slug (e.g. 'best-bargains-screener:-above-line-growth,-below-line-valuations'); joins to trendlyne_screeners.screener_id.", "unit": "id", "terminology": "Screener: a saved stock filter whose members are the stocks currently passing its conditions.", "reference": null, "caveat": null},
+  "screenpk": {"meaning": "Trendlyne's numeric screener primary key, as text (the <pk> in /equity/screeners/<pk>/view/).", "unit": "id", "terminology": null, "reference": null, "caveat": "Stored as TEXT."},
+  "first_seen": {"meaning": "When discovery first saw this (slug, pk) pair (CURRENT_TIMESTAMP on insert).", "unit": "timestamptz IST/UTC", "terminology": null, "reference": null, "caveat": "History starts 2026-08-18, when the table was added; earlier pks are not recorded."},
+  "last_seen": {"meaning": "Most recent discovery run that saw this pair (updated on every conflict).", "unit": "timestamptz IST/UTC", "terminology": null, "reference": null, "caveat": null}
+ }
+}

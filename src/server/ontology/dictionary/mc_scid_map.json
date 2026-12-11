@@ -1,0 +1,24 @@
+{
+ "table": "mc_scid_map",
+ "purpose": "Fallback crosswalk from MoneyControl's earnings-feed company code (scid) to the NSE symbol, for companies nse_stocks.mcsymbol cannot place (mostly recent IPO and SME listings). feature_engineering._merge_earnings_clock joins stock_earnings_dates through nse_stocks first, then this table.",
+ "grain": "(scid): one row per resolved MoneyControl code",
+ "category": "reference_master",
+ "status": "stale",
+ "producers": ["scripts/sync_mc_scid_map.py"],
+ "source": "MoneyControl autosuggestion API (www.moneycontrol.com/mccode/common/autosuggestion_solr.php), exact sc_id match only",
+ "training_use": "context",
+ "scoring": {"verdict": "not_applicable", "reason": "Identifier crosswalk, not a measurement; used by feature_engineering.py only to join scid-keyed earnings dates to symbols."},
+ "caveats": [
+  "Only written when sync_mc_scid_map.py is run; last write 2026-09-14 (521 rows), so listings since then fall back to nse_stocks only.",
+  "Two rows have symbol '-' (A02 Aplab PP, SIA02 Spice Islands): the autosuggestion payload had no NSE symbol (BSE-only names). Filter symbol <> '-' before joining.",
+  "resolved_at is when the mapping was created, never re-verified; MoneyControl codes have been reused and collided across companies (memory mc_code_collisions_and_basis_seams_2026_11_18).",
+  "The earnings scid can differ from the price-page code for the same company (Shiprocket SL25 vs SL26)."
+ ],
+ "columns": {
+  "scid": {"meaning": "MoneyControl company code as it appears in stock_earnings_dates.", "unit": "id", "terminology": "MoneyControl scId", "reference": null, "caveat": "Primary key; ON CONFLICT DO NOTHING, so a wrong mapping is never overwritten by a rerun."},
+  "symbol": {"meaning": "NSE symbol parsed from the autosuggestion display payload ('ISIN, SYMBOL, scrip code').", "unit": "text", "terminology": null, "reference": null, "caveat": "'-' means the company has no NSE symbol."},
+  "stock_name": {"meaning": "Company name from stock_earnings_dates that was used as the search query.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "source": {"meaning": "How the mapping was resolved; always 'autosuggest-name' (search by name, accept only an exact sc_id match).", "unit": "enum: autosuggest-name", "terminology": null, "reference": null, "caveat": null},
+  "resolved_at": {"meaning": "Insert time (default CURRENT_TIMESTAMP).", "unit": "timestamptz UTC stored as text", "terminology": null, "reference": null, "caveat": "Creation time, not last verification."}
+ }
+}

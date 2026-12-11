@@ -1,0 +1,93 @@
+{
+ "table": "intraday_regime_history",
+ "purpose": "Every 15-minute intraday regime nowcast (RISK_ON/NEUTRAL/RISK_OFF) with the composite and the inputs that produced it (VIX, MMI, USDINR change, Nifty basis, breadth, PCR). The latest label is published to app_settings.intraday_regime and tilts intraday_ranker.py; edge.router.ts serves history.",
+ "grain": "computed_at: one row per regime computation (every ~15 minutes in market hours)",
+ "category": "macro_market",
+ "status": "live",
+ "producers": [
+  "src/server/intraday_regime.py"
+ ],
+ "source": "derived: macro_asset_prices (INDIAVIX/INDIA_VIX, INDIA_MMI, USDINR_CHG_PCT, NIFTY_BASIS_PCT, NIFTY_PUT_CALL_OI_RATIO) and intraday_breadth_snapshots",
+ "training_use": "context",
+ "scoring": {
+  "verdict": "context_only",
+  "reason": "Market-wide state; intraday_ranker.py applies it as a score tilt. Not per-stock."
+ },
+ "caveats": [
+  "Inputs missing today are dropped and weights renormalised, so composites built from different input sets are not comparable.",
+  "basis is the ANNUALISED futures basis in percent, which explodes near expiry (values beyond +/-100 are common); the fusion uses only its sign.",
+  "mmi is 92% NULL: the MMI feed rarely has a row for today."
+ ],
+ "columns": {
+  "computed_at": {
+   "meaning": "DB CURRENT_TIMESTAMP at write; primary key.",
+   "unit": "timestamptz UTC",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Stored as text."
+  },
+  "date": {
+   "meaning": "DB CURRENT_DATE at write.",
+   "unit": "date",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Server-local date; same as the IST session date on the production host."
+  },
+  "regime": {
+   "meaning": "RISK_ON if composite >= 0.25, RISK_OFF if <= -0.25, else NEUTRAL.",
+   "unit": "enum: RISK_ON, NEUTRAL, RISK_OFF",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "composite": {
+   "meaning": "Weighted mean of sub-scores in [-1,1]: breadth 0.30, VIX 0.25, MMI 0.20, USDINR 0.15, PCR 0.15, basis 0.10, renormalised over present inputs.",
+   "unit": "score -1 to 1",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Not 0-100."
+  },
+  "vix": {
+   "meaning": "India VIX close for today from macro_asset_prices.",
+   "unit": "index points",
+   "terminology": "India VIX: NSE's 30-day implied volatility index of NIFTY options.",
+   "reference": null,
+   "caveat": "Sub-score steps: <12 +1, <15 +0.5, <20 0, <28 -0.5, else -1."
+  },
+  "mmi": {
+   "meaning": "Tickertape Market Mood Index today.",
+   "unit": "score 0-100",
+   "terminology": "Market Mood Index: Tickertape's fear-greed gauge (50 neutral).",
+   "reference": null,
+   "caveat": "92% NULL."
+  },
+  "usdinr_chg": {
+   "meaning": "USDINR percent change today.",
+   "unit": "% (0-100)",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Positive = rupee weakening = risk-off."
+  },
+  "basis": {
+   "meaning": "NIFTY_BASIS_PCT: (near futures - spot)/spot x 100 x 365/days to expiry.",
+   "unit": "% (0-100)",
+   "terminology": "Futures basis: futures premium over spot; contango when positive.",
+   "reference": null,
+   "caveat": "Annualised: huge near expiry; use the sign."
+  },
+  "breadth_score": {
+   "meaning": "Latest intraday_breadth_snapshots.breadth_score if under 20 minutes old.",
+   "unit": "score 0-1",
+   "terminology": null,
+   "reference": null,
+   "caveat": "NULL when the breadth snapshot was stale."
+  },
+  "pcr": {
+   "meaning": "NIFTY put-call OI ratio today from macro_asset_prices.",
+   "unit": "ratio",
+   "terminology": "PCR (OI).",
+   "reference": null,
+   "caveat": "Sub-score (1-pcr)/0.35 clipped."
+  }
+ }
+}

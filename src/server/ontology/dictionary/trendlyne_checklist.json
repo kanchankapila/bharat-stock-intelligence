@@ -1,0 +1,26 @@
+{
+ "table": "trendlyne_checklist",
+ "purpose": "Latest Trendlyne 'checklist' per stock: a set of yes/no quality questions (Financials, Ownership, Value And Momentum, Peer Comparison, Banking) with the count passed and a percent score. Served to the stock page through trendlyneService.ts; refreshed in a rotating cycle by trendlyneChecklistCycle.ts.",
+ "grain": "(symbol): one current row per stock, overwritten each cycle",
+ "category": "vendor_score",
+ "status": "stale",
+ "producers": ["src/server/trendlyneChecklistCycle.ts"],
+ "source": "Trendlyne stock checklist (via trendlyneService.ts), for symbols with a Trendlyne tlid in nse_stocks",
+ "training_use": "caution",
+ "scoring": {"verdict": "context_only", "reason": "No scoring reader (trendlyneService.ts UI and pgClient.ts only). Not a candidate: a latest-state snapshot with no history (one row per symbol, 6 fetch dates, last 2026-11-24), so it cannot be measured point-in-time, and its questions restate vendor scores (Durability, Piotroski) that exist elsewhere."},
+ "caveats": [
+  "No history: each cycle overwrites the row, so the value is as of fetched_at only.",
+  "A failed fetch writes score NULL, total 0, yes_count 0 for a new symbol (markChecklistAttempted); an existing row keeps its old answers with a new fetched_at, so fetched_at does not prove the data is fresh.",
+  "Last write 2026-11-24; the Trendlyne account behind this path was found deactivated on 2026-11-18 (memory note), so the cycle may not be completing.",
+  "Banking-specific questions appear only for about 41 banks, so total differs by stock (23 or 26)."
+ ],
+ "columns": {
+  "symbol": {"meaning": "NSE symbol.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "score": {"meaning": "yes_count / total x 100, rounded to one decimal (checked: 8/23 = 34.8).", "unit": "% (0-100)", "terminology": null, "reference": null, "caveat": "NULL when the fetch failed."},
+  "total": {"meaning": "Number of checklist questions answered for the stock.", "unit": "count", "terminology": null, "reference": null, "caveat": "0 marks a failed fetch."},
+  "yes_count": {"meaning": "Number of questions answered true.", "unit": "count", "terminology": null, "reference": null, "caveat": null},
+  "insight": {"meaning": "Optional vendor insight text; NULL on every row.", "unit": "text", "terminology": null, "reference": null, "caveat": "Dead column."},
+  "checklist_data": {"meaning": "JSON object of sections (Financials, Ownership, Value And Momentum, Peer Comparison, Banking), each a list of {question, answer: true/false}, e.g. 'Company has Low Debt?'.", "unit": "text", "terminology": "Trendlyne checklist: vendor's pass/fail screen of fundamentals, ownership, valuation/momentum and peers.", "reference": null, "caveat": "JSON stored as text; question wording is the vendor's."},
+  "fetched_at": {"meaning": "Time of the last fetch attempt for the symbol in the current cycle.", "unit": "timestamptz UTC", "terminology": null, "reference": null, "caveat": "Updated even when the fetch failed."}
+ }
+}

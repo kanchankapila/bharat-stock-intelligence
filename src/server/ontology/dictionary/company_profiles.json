@@ -1,0 +1,22 @@
+{
+ "table": "company_profiles",
+ "purpose": "One profile per company: the Trendlyne company description plus an LLM's read of it (high growth scope, in the news for growth, a 0-100 growth score and an analysis text). Shown in the price-lab research note and fundamentals/monitor routers and ingested by the chatbot.",
+ "grain": "(symbol): one row per stock, overwritten on re-analysis",
+ "category": "fundamentals",
+ "status": "stale",
+ "producers": ["src/server/companyProfileSyncService.ts"],
+ "source": "derived: Trendlyne company_description from trendlyne_stock_profile (latest non-null), analysed by the Gemini or Bedrock LLM (src/services/aiService.ts analyzeCompanyProfile)",
+ "training_use": "caution",
+ "scoring": {"verdict": "context_only", "reason": "Not read by any scoring module. growth_score is an LLM opinion on a static description, not a point-in-time observation; only 388 symbols, one snapshot each, last written 2026-10-05; 293 of 388 rows have growth_score 0 (failed analyses)."},
+ "caveats": ["growth_score, high_growth_scope and in_news_for_growth are LLM judgements, not measured data; a failed LLM call stores growth_score 0 and false flags, indistinguishable from a real 0.", "ai_analysis often holds an error message ('AI analysis is temporarily unavailable...').", "No history: the row is overwritten, so it cannot be joined as-of.", "Last written 2026-10-05 (stale).", "The ontology card names writer company_profile_fetcher.py; the writer is companyProfileSyncService.ts."],
+ "columns": {
+  "symbol": {"meaning": "NSE symbol (primary key).", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "company_name": {"meaning": "Company name from the stock list.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "description": {"meaning": "Trendlyne company description text (latest non-null trendlyne_stock_profile.company_description).", "unit": "text", "terminology": null, "reference": null, "caveat": "Vendor free text."},
+  "high_growth_scope": {"meaning": "1 when the LLM judged the company to have high growth scope, else 0.", "unit": "boolean", "terminology": null, "reference": null, "caveat": "0 also on LLM failure."},
+  "in_news_for_growth": {"meaning": "1 when the LLM judged the company to be in the news for growth, else 0.", "unit": "boolean", "terminology": null, "reference": null, "caveat": "The LLM sees only the description, not news."},
+  "growth_score": {"meaning": "LLM-assigned growth score from the description (schema 'growth_score: 0-100'); 0 when missing.", "unit": "score 0-100", "terminology": null, "reference": null, "caveat": "0 means failure as often as a real score."},
+  "ai_analysis": {"meaning": "LLM free-text analysis, or an error message.", "unit": "text", "terminology": null, "reference": null, "caveat": "Often an error string."},
+  "last_updated": {"meaning": "When the row was last written.", "unit": "timestamptz UTC", "terminology": null, "reference": null, "caveat": null}
+ }
+}

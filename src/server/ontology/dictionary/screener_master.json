@@ -1,0 +1,32 @@
+{
+ "table": "screener_master",
+ "purpose": "Master list of vendor screeners (Trendlyne, MoneyControl, ETnow, ET Marketstats) with the platform's inferred sentiment, category, timeframe, classification confidence, performance tier and optional weight override. confluenceEngine.ts, scoring_engine.py and quantScoringService.ts (screener confluence) join memberships to it to weight each screener; the chatbot and studies read it too.",
+ "grain": "(scan_id, source): one row per vendor screener",
+ "category": "reference_master",
+ "status": "live",
+ "producers": ["src/server/trendlyneScreener.ts", "src/server/moneycontrolScreener.ts", "src/server/etnowScreenerSync.ts", "src/server/etMarketstatsSync.ts", "src/server/scoring_engine.py", "src/server/screenerClassifier.ts", "src/server/screener_catalog_enricher.py", "src/server/screener_performance.py", "src/server/strategy_optimizer.py", "src/server/agents/optimizer_agent.py", "src/server/trendlyne_screener_discovery.py", "scripts/reclassify_screener_sentiments_all.py", "scripts/apply_screener_bias_overrides.py", "scripts/repair_et_support_screeners.ts"],
+ "source": "vendor screener lists (ids, names) plus this platform's keyword classification and screener performance grading",
+ "training_use": "caution",
+ "scoring": {"verdict": "already_used", "reason": "inferred_sentiment and confidence drive quant_scores screener confluence (quantScoringService.ts), confluenceEngine.ts weights (weight_override or confidence x 10) and scoring_engine.py screener scoring. Per-screener metadata, not per-stock data."},
+ "caveats": ["Sentiment, category and tier are INFERRED by this platform: model output about a vendor product, not vendor metadata (ontology card).", "A screener is a candidate generator, never evidence; screener-derived scores no longer clear the USABLE bar.", "scan_id is provider-local; Trendlyne and MoneyControl ids collide, always key on (scan_id, source). source is title-case here (Trendlyne, MoneyControl, ETnow) unlike screener_appearances.", "created_at and updated_at are 100% NULL (dead columns); use last_updated."],
+ "columns": {
+  "scan_id": {"meaning": "Provider's screener id (Trendlyne screener id, MoneyControl scan id, ETnow/ET id or key).", "unit": "id", "terminology": null, "reference": null, "caveat": "Not unique across sources."},
+  "name": {"meaning": "Vendor's screener name, often followed by its description.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "source": {"meaning": "Screener provider.", "unit": "enum: Trendlyne,MoneyControl,ETnow,et_marketstats", "terminology": null, "reference": null, "caveat": "Casing differs from other screener tables."},
+  "inferred_sentiment": {"meaning": "Direction the platform assigns to the screener (keyword/category classification, reviewed overrides).", "unit": "enum: bullish,bearish,neutral", "terminology": null, "reference": null, "caveat": "Inferred."},
+  "inferred_category": {"meaning": "Platform category (technical, fundamental, valuation, intraday, other, ...).", "unit": "text", "terminology": null, "reference": null, "caveat": "22 values."},
+  "inferred_timeframe": {"meaning": "Platform holding-period class for the screener.", "unit": "enum: intraday,positional,long_term", "terminology": null, "reference": null, "caveat": null},
+  "confidence": {"meaning": "Confidence of the sentiment classification; quantScoringService weights memberships by it (default 0.5) and confluenceEngine uses round(confidence x 10) as weight when no override exists.", "unit": "fraction (0-1)", "terminology": null, "reference": null, "caveat": "Classification confidence, not a hit rate."},
+  "weight_override": {"meaning": "Per-screener weight set by strategy_optimizer.py / optimizer_agent.py (Trendlyne only) or by scoring_engine from the scoring CSV tier; replaces the confidence-derived weight in confluenceEngine and scoring_engine.", "unit": "ratio", "terminology": null, "reference": null, "caveat": "~43% NULL (no override)."},
+  "last_updated": {"meaning": "When the screener's metadata or membership was last refreshed (syncs set it with stocks_synced_at).", "unit": "timestamptz UTC", "terminology": null, "reference": null, "caveat": null},
+  "signal_type_tag": {"meaning": "Signal-type tag of the screener from the NLP/keyword classifier (e.g. RSI, FUNDAMENTAL, SECTOR, earnings_event, OTHER).", "unit": "text", "terminology": null, "reference": null, "caveat": "81 values in mixed casing from two taggers."},
+  "created_at": {"meaning": "Intended row creation time; never written.", "unit": "timestamptz UTC", "terminology": null, "reference": null, "caveat": "100% NULL."},
+  "updated_at": {"meaning": "Intended update time; never written.", "unit": "timestamptz UTC", "terminology": null, "reference": null, "caveat": "100% NULL; use last_updated."},
+  "subcategory": {"meaning": "Finer platform sub-category (e.g. moving_average_trend, relative_strength, trend_indicator, uncategorized).", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "tier": {"meaning": "Performance tier synced from screener_performance_v2: A/B/C/D by Bayesian composite (>=0.70 A, >=0.55 B, >=0.40 C, else D), Unranked with fewer than 5 graded appearances.", "unit": "enum: A,B,C,D,Unranked", "terminology": null, "reference": null, "caveat": "Based on 20-day returns from the appearance-day close; only D, C and Unranked present now."},
+  "category_confidence": {"meaning": "Confidence of the category classification written by screenerClassifier.ts.", "unit": "fraction (0-1)", "terminology": null, "reference": null, "caveat": null},
+  "classified_by": {"meaning": "Which classifier set the category/sentiment.", "unit": "enum: keyword", "terminology": null, "reference": null, "caveat": "Only 'keyword' observed."},
+  "stocks_synced_at": {"meaning": "When the screener's member list was last synced (stamped by the provider syncs).", "unit": "date", "terminology": null, "reference": null, "caveat": "Stored as TEXT; ~7% NULL (never synced)."},
+  "screener_url": {"meaning": "Vendor page URL of the screener.", "unit": "text", "terminology": null, "reference": null, "caveat": "~81% NULL."}
+ }
+}

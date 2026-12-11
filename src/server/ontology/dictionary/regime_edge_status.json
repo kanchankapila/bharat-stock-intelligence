@@ -1,0 +1,25 @@
+{
+ "table": "regime_edge_status",
+ "purpose": "Per-market-regime trust record for the ML win_probability: how well it separated WIN from LOSS (AUC), its Brier-optimal calibration slope, and whether the regime has enough distinct days and episodes to be trusted. ml_calibration.regime_edge_weight() reads it to shrink win_probability toward 0.5 (edge_adjusted_probability) in unified_ranker.py and scoring_engine.py when edge adjustment is enabled.",
+ "grain": "(regime): one row per NIFTY regime plus a __GLOBAL__ pooled row, overwritten each run",
+ "category": "model_output",
+ "status": "live",
+ "producers": ["src/server/ml_calibration.py"],
+ "source": "derived: signal_outcomes (signal_source='technical', WIN/LOSS/STOP_LOSS) joined to technical_signals.win_probability and nifty_regime",
+ "training_use": "forbidden",
+ "scoring": {"verdict": "already_used", "reason": "Not a per-stock input; it is a gate/shrinkage weight consumed by unified_ranker.py (~L1935, ~L2089) and scoring_engine.py via load_regime_edge_status / regime_edge_weight."},
+ "caveats": ["Built from realised outcomes, so it is a label-derived summary: never a model feature.", "AUC near 0.5 (or below) and calib_slope <= 0 mean win_probability carries no usable information in that regime (on 2026-12-10 HIGH_VOL AUC 0.46, BULL slope -1.19).", "Rows for a regime not seen in the latest run keep their old computed_at (UNKNOWN row from 2026-11-17).", "computed_at is a naive UTC ISO string stored as text."],
+ "columns": {
+  "regime": {"meaning": "NIFTY regime label from technical_signals.nifty_regime (BULL, BEAR, SIDEWAYS, HIGH_VOL, CRASH, UNKNOWN), or __GLOBAL__ for the pooled row.", "unit": "text", "terminology": "Market regime", "reference": null, "caveat": null},
+  "auc": {"meaning": "Horizon-stratified ROC AUC of win_probability against WIN (1) vs LOSS/STOP_LOSS (0) outcomes in that regime, n-weighted across horizons; rows with p = 0.5 (unscored default) excluded.", "unit": "fraction (0-1)", "terminology": "AUC: probability a random winner gets a higher score than a random loser; 0.5 = no skill", "reference": null, "caveat": "NULL when below the per-stratum sample floor."},
+  "auc_n": {"meaning": "Number of graded signals behind auc after stratum floors.", "unit": "count", "terminology": null, "reference": null, "caveat": "Signals on the same day are not independent; distinct_days is the real sample size."},
+  "distinct_days": {"meaning": "Distinct signal dates with graded outcomes in the regime.", "unit": "count", "terminology": null, "reference": null, "caveat": null},
+  "episodes": {"meaning": "Number of separate regime stretches: dates split wherever the gap exceeds 5 days (count_episodes).", "unit": "count", "terminology": null, "reference": null, "caveat": null},
+  "ready": {"meaning": "1 if distinct_days >= 20 and episodes >= 2 (enough evidence to trust the regime's own numbers), else 0; a not-ready regime falls back to __GLOBAL__.", "unit": "boolean", "terminology": null, "reference": null, "caveat": "Stored as integer 0/1."},
+  "first_day": {"meaning": "Earliest signal date with a graded outcome in the regime.", "unit": "date", "terminology": null, "reference": null, "caveat": "Stored as ISO text."},
+  "last_day": {"meaning": "Latest signal date with a graded outcome in the regime.", "unit": "date", "terminology": null, "reference": null, "caveat": "Stored as ISO text."},
+  "computed_at": {"meaning": "When the row was last computed (datetime.utcnow().isoformat()).", "unit": "timestamptz UTC", "terminology": null, "reference": null, "caveat": "Naive UTC text, not a timestamptz."},
+  "calib_slope": {"meaning": "Brier-optimal shrinkage weight for edge_adjusted_probability: sum(d*(y-0.5))/sum(d*d) with d = win_probability-0.5, horizon-stratified then n-weighted. <1 = over-confident, ~0 = no usable information, <0 = inverted. Drives regime_edge_weight().", "unit": "ratio", "terminology": "Calibration slope", "reference": null, "caveat": "Negative means the probability ranks backwards in that regime."},
+  "calib_slope_n": {"meaning": "Rows behind calib_slope after per-stratum sample floors (AUC_MIN_STRATUM_N).", "unit": "count", "terminology": null, "reference": null, "caveat": null}
+ }
+}

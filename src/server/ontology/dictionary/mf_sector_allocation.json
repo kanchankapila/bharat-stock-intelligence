@@ -1,0 +1,22 @@
+{
+ "table": "mf_sector_allocation",
+ "purpose": "Monthly mutual-fund sector allocation aggregate: per canonical sector, total rupee holdings and an allocation percentage. Shown on the Sectors page (sectors.router.ts, SectorIntelTab.tsx); the month-on-month flow derived alongside it is propagated to macro_asset_prices and technical_signals.mf_sector_flow_pct.",
+ "grain": "(month, sector): one row per calendar month per canonical sector",
+ "category": "ownership_flows",
+ "status": "live",
+ "producers": ["src/server/mf_sector_allocation_fetcher.py", "src/server/mf_sector_flow_fetcher.py"],
+ "source": "derived: mf_scheme_sector_allocation (ET top-sector feed); earlier months possibly from the retired AMFI portfolio-disclosure path in mf_sector_flow_fetcher.py",
+ "training_use": "context",
+ "scoring": {"verdict": "context_only", "reason": "Sector-level monthly series (57 rows, 5 months), not per-stock. The per-stock projection technical_signals.mf_sector_flow_pct is what ml_ensemble.py reads; this table is UI and watchdog context."},
+ "caveats": [
+  "Two writers with different definitions: mf_sector_allocation_fetcher.py writes aum_pct as the MEAN of top-N scheme weights (sector rows sum to about 133-141%), mf_sector_flow_fetcher.py writes aum_pct as share of total equity AUM (sums to 100). The 2026-08 month sums to 97.9% and aum_cr is ten times smaller, consistent with the other writer or a partial run.",
+  "aum_cr from the ET path sums sector values across schemes, double-counting direct and regular plans of the same fund.",
+  "Only the freshest month is recomputed per run; schemes whose latest disclosure is older are dropped from that month."
+ ],
+ "columns": {
+  "month": {"meaning": "Disclosure month (YYYY-MM, from holding_date).", "unit": "text YYYY-MM", "terminology": null, "reference": null, "caveat": null},
+  "sector": {"meaning": "Canonical sector name.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "aum_cr": {"meaning": "Sum of invest_value_cr across schemes for that sector and month (ET path), or AMFI AUM in the sector converted from lakh to crore (AMFI path).", "unit": "INR crore", "terminology": "AUM: assets under management", "reference": null, "caveat": "Plan-variant double counting; not comparable across the two writers."},
+  "aum_pct": {"meaning": "ET path: mean invest_pct across schemes listing the sector among their top sectors. AMFI path: sector AUM / total AUM * 100.", "unit": "% (0-100)", "terminology": null, "reference": null, "caveat": "Not an allocation share on the ET path; rows do not sum to 100."}
+ }
+}

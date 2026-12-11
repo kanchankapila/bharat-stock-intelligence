@@ -1,0 +1,28 @@
+{
+ "table": "mf_stock_holdings",
+ "purpose": "Monthly per-stock mutual-fund ownership flow aggregated from ET's 'funds investing in this stock' list: how many schemes hold the stock, total shares they hold, net share change vs the prior month, and how many schemes added or trimmed. The fetcher projects net_share_chg_pct and num_funds into technical_signals.mf_net_share_chg_pct / mf_fund_count with a 14-day disclosure lag; ml_ensemble.py, exit_policy.py and ownership_relative.py read those, and trendlyne_overview_fetcher.py reads this table.",
+ "grain": "(symbol, as_of_date): one row per stock per MF portfolio month-end",
+ "category": "ownership_flows",
+ "status": "live",
+ "producers": ["src/server/mf_stock_holdings_fetcher.py"],
+ "source": "Economic Times mfapps.indiatimes.com/Ulip/mfsInvestingInStock.htm (companyid from scripts/stocklist.json)",
+ "training_use": "allowed",
+ "scoring": {"verdict": "already_used", "reason": "mf_stock_holdings_fetcher.py writes technical_signals.mf_net_share_chg_pct and mf_fund_count (point-in-time gated at as_of_date + 14 days), read by ml_ensemble.py, exit_policy.py and ownership_relative.py."},
+ "caveats": [
+  "The 2026-08-31 month is truncated: RELIANCE 83 funds and HDFCBANK 107 vs about 640-720 in other months, so its totals and net_share_chg_pct are partial-page artefacts; check num_funds against neighbours before using a month.",
+  "Schemes are counted per plan variant as ET lists them, so num_funds and total_shares_held may double-count direct and regular plans (HDFCBANK total_shares_held 3.2 billion is high against its share count); treat levels with caution and prefer changes.",
+  "as_of_date is the portfolio month-end; the data is public only about 10-14 days later. Use as_of_date + 14 days (or fetched_at) for availability.",
+  "Rows are overwritten on refetch of the same month."
+ ],
+ "columns": {
+  "symbol": {"meaning": "NSE symbol (via ET companyid map).", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "as_of_date": {"meaning": "Portfolio month-end the holdings refer to (assetDate of the fund rows).", "unit": "date", "terminology": "Monthly MF portfolio disclosure", "reference": null, "caveat": "Not the publication date."},
+  "num_funds": {"meaning": "Number of schemes holding the stock (ET totalRecords, else rows fetched).", "unit": "count", "terminology": "Ownership breadth", "reference": null, "caveat": "Plan variants may count separately."},
+  "total_shares_held": {"meaning": "Sum of numberOfSharesHeld across the schemes fetched.", "unit": "shares", "terminology": null, "reference": null, "caveat": "Possible plan double count."},
+  "net_change_shares": {"meaning": "Sum of changeInNumberOfShares across schemes vs the previous month.", "unit": "shares (signed)", "terminology": "Net MF buying/selling in the stock", "reference": null, "caveat": null},
+  "net_share_chg_pct": {"meaning": "net_change_shares / (total_shares_held - net_change_shares) * 100: percent change in MF-held shares month over month.", "unit": "% (0-100 scale, signed)", "terminology": "Accumulation/distribution by mutual funds", "reference": null, "caveat": "NULL when the implied prior holding is 0 (new position)."},
+  "funds_adding": {"meaning": "Number of schemes whose share change was positive.", "unit": "count", "terminology": null, "reference": null, "caveat": null},
+  "funds_trimming": {"meaning": "Number of schemes whose share change was negative.", "unit": "count", "terminology": null, "reference": null, "caveat": null},
+  "fetched_at": {"meaning": "Time of the last write.", "unit": "timestamptz UTC stored as text", "terminology": null, "reference": null, "caveat": null}
+ }
+}

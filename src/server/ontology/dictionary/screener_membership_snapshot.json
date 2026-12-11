@@ -1,0 +1,51 @@
+{
+ "table": "screener_membership_snapshot",
+ "purpose": "Point-in-time membership set behind each day's screener features: which stock was counted as a member of which screener on as_of_date when screener_features_fetcher.py built the features. Read by screener_combo_finder.py, screener_tenure_mover_analysis.py and data-quality checks.",
+ "grain": "(as_of_date, symbol, source, screener_id): one membership per stock per screener per feature date",
+ "category": "screener",
+ "status": "live",
+ "producers": [
+  "src/server/screener_features_fetcher.py"
+ ],
+ "source": "derived: screener_appearances (open memberships) as read by screener_features_fetcher.py",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "context_only",
+  "reason": "It is the input snapshot of the screener features (screener_momentum_score etc.) that are already used; studies read it, no ranker reads it directly. ~96 dates, 4,626 symbols, 4.5M rows."
+ },
+ "caveats": [
+  "Population boundary 2026-11-23 (AF-20261106-04): rows before it hold the 3-day appearance window (~57k memberships a day, missing ~48% of open memberships); from 2026-11-23 the capture records the gated open set (~110k a day). Never pool across it.",
+  "source 'legacy_unknown' marks rows captured before the source column existed: their screener_id cannot be tied to a provider.",
+  "screener_id is provider-local: key with source."
+ ],
+ "columns": {
+  "as_of_date": {
+   "meaning": "Feature date the membership was counted for.",
+   "unit": "date",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "symbol": {
+   "meaning": "NSE symbol that was a member.",
+   "unit": "text",
+   "terminology": "NSE trading symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "screener_id": {
+   "meaning": "Provider's screener id (also non-numeric codes such as OHLC_D_I_10DSTOCHBEAR for ET sources).",
+   "unit": "id",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Provider-local."
+  },
+  "source": {
+   "meaning": "Screener provider of the membership.",
+   "unit": "enum: trendlyne,moneycontrol,et_marketstats,etnow,legacy_unknown",
+   "terminology": null,
+   "reference": null,
+   "caveat": "legacy_unknown = pre-source-column rows."
+  }
+ }
+}

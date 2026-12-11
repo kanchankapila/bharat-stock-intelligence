@@ -1,0 +1,32 @@
+{
+ "table": "trendlyne_screeners",
+ "purpose": "Catalog of Trendlyne screeners the platform tracks: name, Trendlyne pk and URL, the screener's query, member count, and a platform-inferred sentiment/category/timeframe. Joined by unified_ranker.py, scoring_engine.py, intraday_ranker.py, confluenceEngine.ts and screener_features_fetcher.py to label memberships in trendlyne_screener_stocks.",
+ "grain": "screener_id: one row per Trendlyne screener slug",
+ "category": "screener",
+ "status": "live",
+ "producers": ["src/server/trendlyne_screener_discovery.py", "src/server/trendlyneScreener.ts", "src/server/screener_catalog_enricher.py"],
+ "source": "Trendlyne screener pages (trendlyne.com/equity/screeners/<pk>/view/) via discovery; sentiment/category/timeframe inferred by this platform",
+ "training_use": "context",
+ "scoring": {"verdict": "context_only", "reason": "Screener metadata, not per-stock data. Scorers (unified_ranker.py, scoring_engine.py, intraday_ranker.py) join it for screener names and polarity; the per-stock membership lives in trendlyne_screener_stocks."},
+ "caveats": [
+  "sentiment, category and timeframe are inferred by keyword rules in categorizeScreener (trendlyneScreener.ts) or the discovery script, not supplied by Trendlyne; treat them as unvalidated labels.",
+  "screenpk can be overwritten when Trendlyne reassigns a slug; old pks are in trendlyne_screener_pk_history.",
+  "query_text often shows 'None' where Trendlyne's field name did not resolve, so it is not a reliable machine-readable filter definition.",
+  "The canonical enriched screener catalog across providers is screener_catalog; join with LOWER(source)."
+ ],
+ "columns": {
+  "id": {"meaning": "Surrogate row id (bigint); screener_catalog_enricher.py uses it to address rows when backfilling screener_url.", "unit": "id", "terminology": null, "reference": null, "caveat": null},
+  "screener_id": {"meaning": "Platform's screener key: the Trendlyne screener's URL slug (unique).", "unit": "id", "terminology": "Screener: a saved stock filter whose members are the stocks currently passing its conditions.", "reference": null, "caveat": null},
+  "screener_name": {"meaning": "Trendlyne's display name of the screener (e.g. 'Bullish Harami (Bullish Reversal)', 'ASM/GSM stock list').", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "screenpk": {"meaning": "Trendlyne's numeric screener primary key, as text; last value seen for this slug.", "unit": "id", "terminology": null, "reference": null, "caveat": "Overwritten on re-discovery; history in trendlyne_screener_pk_history."},
+  "description": {"meaning": "Screener description from Trendlyne, or '<name> from Trendlyne' when the TS writer had none.", "unit": "text", "terminology": null, "reference": null, "caveat": "Sometimes empty or a generic phrase ('Bullish Trend')."},
+  "last_updated": {"meaning": "When a writer last upserted the row (CURRENT_TIMESTAMP).", "unit": "timestamptz IST/UTC", "terminology": null, "reference": null, "caveat": "Rows not re-discovered keep an old value (some from 2026-05-11)."},
+  "sentiment": {"meaning": "Platform-inferred polarity of the screener from keywords in name/description (bearish words like sell/breakdown/overbought checked first, then bullish words like buy/breakout/oversold).", "unit": "enum: bullish,bearish,neutral", "terminology": null, "reference": null, "caveat": "Keyword inference, not measured against returns; measurement.md warns screener polarity is not evidence."},
+  "category": {"meaning": "Platform-inferred screener family from keywords.", "unit": "enum: technical,fundamental,valuation,delivery,intraday", "terminology": null, "reference": null, "caveat": "Inferred."},
+  "timeframe": {"meaning": "Platform-inferred holding horizon the screener targets.", "unit": "enum: intraday,positional,long_term", "terminology": null, "reference": null, "caveat": "Inferred; the TS categorizer only emits intraday/long_term, the discovery script also writes positional."},
+  "screener_url": {"meaning": "Trendlyne URL of the screener, https://trendlyne.com/equity/screeners/<screenpk>/view/ (backfilled from screenpk by screener_catalog_enricher.py).", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "query_text": {"meaning": "The screener's filter expression as returned in Trendlyne's screen object 'query' field.", "unit": "text", "terminology": null, "reference": null, "caveat": "Field names frequently render as 'None' (e.g. 'None < 0 and None > 0'); NULL on about 2%."},
+  "stock_count": {"meaning": "Number of member stocks the discovery run received for this screener (len of the stocks list).", "unit": "count", "terminology": null, "reference": null, "caveat": "Appears capped at 100 (the page size); 100 means 'at least 100'. 0 can mean an empty screener or a gated/failed fetch."},
+  "source_tags": {"meaning": "Column added by trendlyne_screener_discovery.py but never written; NULL on every row.", "unit": "null if not applicable", "terminology": null, "reference": null, "caveat": "Dead column."}
+ }
+}

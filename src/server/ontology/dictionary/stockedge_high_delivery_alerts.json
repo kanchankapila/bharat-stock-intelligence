@@ -1,0 +1,32 @@
+{
+ "table": "stockedge_high_delivery_alerts",
+ "purpose": "Archive of StockEdge's daily 'Higher Delivery Quantity' widget: the handful of stocks (about 5 a day) whose delivery quantity is a large multiple of their 5-day average. Kept for archival and cross-check value; nothing in scoring reads it.",
+ "grain": "(id): one row per StockEdge alert, i.e. one stock on one alert date",
+ "category": "screener",
+ "status": "live",
+ "producers": ["src/server/stockedge_high_delivery_fetcher.py"],
+ "source": "StockEdge widgets API (api.stockedge.com/Api/WidgetsApi/GetHighDeliveryQuantityStocks)",
+ "training_use": "caution",
+ "scoring": {"verdict": "context_only", "reason": "No scoring reader (only dataQualityChecks.ts and queues.ts). Not a candidate: only ~5 rows per day (about 234 rows, 238 symbols, median 1 date per symbol), and the same delivery-spike construct (delivery_spike / delivery_trend) is already measured as dead in measurement.md; the full-universe delivery data in the bhavcopy tables covers it."},
+ "caveats": [
+  "A top-N alert list, not a panel: absence of a stock means it was not in StockEdge's short list, not that delivery was normal.",
+  "Rows whose Symb is not in the platform universe are dropped at parse time.",
+  "security_id and slug are StockEdge-private; never join them to another provider's ids."
+ ],
+ "columns": {
+  "id": {"meaning": "'stockedge:' + StockEdge's alert ID; primary key.", "unit": "id", "terminology": null, "reference": null, "caveat": null},
+  "alert_date": {"meaning": "Date of the alert (first 10 chars of the API's Date), the session whose delivery is reported.", "unit": "date", "terminology": null, "reference": null, "caveat": null},
+  "symbol": {"meaning": "NSE symbol from the API's Symb field (verified to be real NSE tickers), upper-cased.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "security_id": {"meaning": "StockEdge's own numeric SecurityID.", "unit": "id", "terminology": null, "reference": null, "caveat": "StockEdge-private; unrelated to any stocklist.json id."},
+  "exch": {"meaning": "Exchange of the alert (always NSE so far).", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "name": {"meaning": "Company name as StockEdge shows it.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "times_delivery_qty": {"meaning": "Info.TimesDQ: the session's delivery quantity divided by the trailing 5-day average delivery quantity (checked: 31,809,934 / 4,273,100 = 7.44).", "unit": "ratio", "terminology": "Delivery quantity: shares traded that resulted in actual delivery (not squared off intraday), from NSE's security-wise delivery data.", "reference": null, "caveat": null},
+  "delivery_qty": {"meaning": "Info.DQ1: the session's delivery quantity.", "unit": "shares", "terminology": "Delivery quantity.", "reference": null, "caveat": null},
+  "avg_5d_delivery_qty": {"meaning": "Info.Avg5DQ: average delivery quantity over the previous 5 sessions.", "unit": "shares", "terminology": null, "reference": null, "caveat": null},
+  "close": {"meaning": "Info.C1: closing price of the alert session.", "unit": "INR", "terminology": null, "reference": null, "caveat": "StockEdge's price, unadjusted for later corporate actions."},
+  "close_chg_pct": {"meaning": "Info.C1ZG: percent change of the close versus the previous close.", "unit": "% (0-100)", "terminology": null, "reference": null, "caveat": "Signed percent (10.45 = +10.45%)."},
+  "slug": {"meaning": "StockEdge's URL slug for the company (e.g. jsw-energy).", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "source": {"meaning": "Constant 'stockedge'.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "fetched_at": {"meaning": "Time the row was first inserted (column default CURRENT_TIMESTAMP).", "unit": "timestamptz UTC", "terminology": null, "reference": null, "caveat": "Stored as text; not refreshed on update."}
+ }
+}

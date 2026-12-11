@@ -1,0 +1,273 @@
+{
+ "table": "unified_recommendations",
+ "purpose": "The canonical served recommendation per stock per session: the blended unified_score from all engines, conviction tier, Buy/Sell/Hold classification, entry/stop/target plan for actionable names and a position size. Written by unified_ranker.py; read by the v1 UI, Telegram digests, trade plans, grading scripts and many routers.",
+ "grain": "(symbol, computed_at): one row per stock per logical session; a re-run replaces the row",
+ "category": "model_output",
+ "status": "live",
+ "producers": [
+  "src/server/unified_ranker.py",
+  "src/server/data_integrity_repair.py"
+ ],
+ "source": "derived: engine score tables (screener memberships, ml/dl/technical/confluence/cs/breakout/smart-money scores, fundamentals) blended by unified_ranker.py",
+ "training_use": "forbidden",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "This IS the canonical scoring output (scoring-authority.md); it is not an input to itself. Feeding unified_score back as a feature leaks the platform's own output."
+ },
+ "caveats": [
+  "A re-run replaces rows for the same computed_at (and purges symbols it did not score), so this table holds the LAST run per session; use unified_recommendations_history for snapshots.",
+  "computed_at is the session the row is FOR (evening runs stamp the next session) and is TEXT; generated_at is the real run time.",
+  "conviction_level is direction-agnostic; read it with classification.",
+  "Engine score columns are NULL when the engine had no row; dl_score, cs_score and smart_money_score are measured 0.0 contributors.",
+  "position_size_pct is in percent (sums to ~100 per session).",
+  "The ranker has no demonstrated forward-return edge; read measurement.md before any reweighting.",
+  "data_integrity_repair.py deletes NaN, ghost-symbol and weekend-dated rows."
+ ],
+ "columns": {
+  "symbol": {
+   "meaning": "NSE symbol.",
+   "unit": "text",
+   "terminology": "NSE symbol: the platform's canonical stock identifier.",
+   "reference": null,
+   "caveat": null
+  },
+  "computed_at": {
+   "meaning": "Logical session the recommendation is FOR, as 'YYYY-MM-DD' text. An evening run stamps the NEXT trading session (run 2026-12-10 17:14 UTC wrote computed_at 2026-12-11).",
+   "unit": "date",
+   "terminology": null,
+   "reference": null,
+   "caveat": "TEXT, not a date; may be a weekend/holiday label. Carries no time-of-day: use generated_at for timing."
+  },
+  "generated_at": {
+   "meaning": "Wall-clock instant of the ranker run that produced the row (set once per run).",
+   "unit": "timestamptz IST/UTC",
+   "terminology": null,
+   "reference": null,
+   "caveat": "To keep only pre-market rows when grading, require generated_at < computed_at 03:45 UTC (09:15 IST open)."
+  },
+  "regime": {
+   "meaning": "Market regime label the ranker applied on that run (drives regime-specific weights).",
+   "unit": "enum: BULL,BEAR,SIDEWAYS,HIGH_VOL",
+   "terminology": "Market regime: the platform's classification of the overall market state.",
+   "reference": null,
+   "caveat": "Same for every row of a run."
+  },
+  "unified_score": {
+   "meaning": "The canonical blended score: weighted blend of the present engine scores, after penalties (quality, red flag, high-vol veto, crowding). 50 = neutral, above 50 bullish, below bearish.",
+   "unit": "score 0-100",
+   "terminology": "Unified score: this platform's composite rank score.",
+   "reference": null,
+   "caveat": "The ranker has no demonstrated forward-return edge (CLAUDE.md, measurement.md); it is a platform output, not a feature for predicting returns."
+  },
+  "conviction_level": {
+   "meaning": "Conviction tier from the directional strength of unified_score away from neutral: S_ELITE >= 80, A_HIGH >= 65, B_MEDIUM >= 45, C_LOW >= 25, else D_MARGINAL.",
+   "unit": "enum: S_ELITE,A_HIGH,B_MEDIUM,C_LOW,D_MARGINAL",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Direction-agnostic: S_ELITE is both Strong Buy and Strong Sell. Always read with classification."
+  },
+  "classification": {
+   "meaning": "Action label from the blended score thresholds (screener counts get no vote on direction since 2026-08-10).",
+   "unit": "enum: Strong Buy,Buy,Hold,Sell,Strong Sell",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "fundamental_score": {
+   "meaning": "Fundamental composite for the symbol, read by the ranker from the fundamentals scoring (vendor-derived).",
+   "unit": "score 0-100",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Vendor-derived; 50 and 100 are common placeholder-like values."
+  },
+  "engine_coverage_count": {
+   "meaning": "Number of engines whose score was present AND non-constant for the symbol (len(present)); backs the UI's 'N engines' badge.",
+   "unit": "count",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Coverage, not a market feature."
+  },
+  "entry_zone_low": {
+   "meaning": "Lower bound of the advised entry price zone; set only for actionable (Buy/Strong Buy) rows.",
+   "unit": "INR",
+   "terminology": null,
+   "reference": null,
+   "caveat": "NULL on ~91% (non-actionable rows)."
+  },
+  "stop_loss": {
+   "meaning": "Advised protective stop price for actionable rows.",
+   "unit": "INR",
+   "terminology": "Stop-loss: price at which the position is exited to cap the loss.",
+   "reference": null,
+   "caveat": "NULL on non-actionable rows."
+  },
+  "target_1": {
+   "meaning": "First advised target price for actionable rows.",
+   "unit": "INR",
+   "terminology": null,
+   "reference": null,
+   "caveat": "NULL on non-actionable rows."
+  },
+  "position_size_pct": {
+   "meaning": "Recommended portfolio weight: conviction x inverse-volatility weights normalised and capped, then penalised for trading cost and sector concentration.",
+   "unit": "% (0-100)",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Percent of portfolio: a day's rows sum to ~100 (checked 2026-12-07..11), not a 0-1 fraction despite the ontology's 'ratio'. 0 for non-actionable rows."
+  },
+  "sector": {
+   "meaning": "Sector label; backfilled from nse_stocks when the ranker had none.",
+   "unit": "text",
+   "terminology": null,
+   "reference": null,
+   "caveat": "No canonical sector table backs it; cross-table sector joins can lose names."
+  },
+  "screener_stock_score": {
+   "meaning": "Screener engine score: aggregate evidence from the stock's screener memberships (Trendlyne/MoneyControl/ET), as blended by unified_ranker.py. NULL when the engine produced no row for the symbol (written NULL, not 0, since AF-20260818-31); an engine that collapsed to a constant is still reported here but excluded from the blend.",
+   "unit": "score 0-100",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Screener membership is a candidate generator; its polarity has not cleared measurement."
+  },
+  "ml_score": {
+   "meaning": "ML ensemble engine score (ml_ensemble.py prediction scaled 0-100). NULL when the engine produced no row for the symbol (written NULL, not 0, since AF-20260818-31); an engine that collapsed to a constant is still reported here but excluded from the blend.",
+   "unit": "score 0-100",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Many values sit near 50 (an uninformative default); measured to add only ~+0.02 rank quality."
+  },
+  "confluence_score": {
+   "meaning": "Confluence engine score: agreement across independent evidence sources (confluence_signals). NULL when the engine produced no row for the symbol (written NULL, not 0, since AF-20260818-31); an engine that collapsed to a constant is still reported here but excluded from the blend.",
+   "unit": "score 0-100",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "technical_score": {
+   "meaning": "Rule-based technical engine score. NULL when the engine produced no row for the symbol (written NULL, not 0, since AF-20260818-31); an engine that collapsed to a constant is still reported here but excluded from the blend.",
+   "unit": "score 0-100",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "dl_score": {
+   "meaning": "Deep-learning (BiLSTM, dl_engine.py) engine score: prob_up_5d x 100. NULL when the engine produced no row for the symbol (written NULL, not 0, since AF-20260818-31); an engine that collapsed to a constant is still reported here but excluded from the blend.",
+   "unit": "score 0-100",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Measured 0.0 contribution and paused; values cluster at 0 and 100 (saturation)."
+  },
+  "cs_score": {
+   "meaning": "Cross-sectional rank engine score. NULL when the engine produced no row for the symbol (written NULL, not 0, since AF-20260818-31); an engine that collapsed to a constant is still reported here but excluded from the blend.",
+   "unit": "score 0-100",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Measured 0.0 across all regimes; NULL on most rows."
+  },
+  "breakout_score": {
+   "meaning": "Breakout-probability model score. NULL when the engine produced no row for the symbol (written NULL, not 0, since AF-20260818-31); an engine that collapsed to a constant is still reported here but excluded from the blend.",
+   "unit": "score 0-100",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "smart_money_score": {
+   "meaning": "Smart-money (flow aggregation) engine score. NULL when the engine produced no row for the symbol (written NULL, not 0, since AF-20260818-31); an engine that collapsed to a constant is still reported here but excluded from the blend.",
+   "unit": "score 0-100",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Measured 0.0 across all regimes; NULL on ~70% of rows."
+  },
+  "id": {
+   "meaning": "Surrogate row id.",
+   "unit": "id",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Not stable across re-runs; use (symbol, computed_at)."
+  },
+  "avg_engine_track_record": {
+   "meaning": "Average actual_return_pct of recommendation_log rows generated in the last 90 days; one value per run, identical on every row.",
+   "unit": "% (0-100)",
+   "terminology": null,
+   "reference": null,
+   "caveat": "A platform-wide number, not per-stock."
+  },
+  "bullish_screener_count": {
+   "meaning": "Number of the stock's screener memberships whose screener has an inferred bullish bias.",
+   "unit": "count",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Bias is inferred metadata; counts inherit the screener tables' coverage gaps."
+  },
+  "bearish_screener_count": {
+   "meaning": "Number of the stock's screener memberships with an inferred bearish bias.",
+   "unit": "count",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "screener_names_json": {
+   "meaning": "JSON object listing contributing screeners: {categories, bull_screeners, bear_screeners}.",
+   "unit": "text",
+   "terminology": null,
+   "reference": null,
+   "caveat": "TEXT holding JSON."
+  },
+  "entry_zone_high": {
+   "meaning": "Upper bound of the advised entry zone (actionable rows only).",
+   "unit": "INR",
+   "terminology": null,
+   "reference": null,
+   "caveat": "NULL on ~91%."
+  },
+  "target_2": {
+   "meaning": "Second advised target price (actionable rows only).",
+   "unit": "INR",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "target_3": {
+   "meaning": "Third advised target price (actionable rows only).",
+   "unit": "INR",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "risk_reward": {
+   "meaning": "Target distance over stop distance for the served plan.",
+   "unit": "ratio",
+   "terminology": "Risk/reward: expected gain to target divided by loss to stop.",
+   "reference": null,
+   "caveat": null
+  },
+  "timeframe": {
+   "meaning": "Horizon label of the served plan.",
+   "unit": "enum: INTRADAY,SWING,POSITIONAL,LONG_TERM",
+   "terminology": null,
+   "reference": null,
+   "caveat": "NULL on non-actionable rows."
+  },
+  "trade_reasoning": {
+   "meaning": "Generated text explaining the row (e.g. '0 bullish / 0 bearish screener signals (Hold); regime SIDEWAYS').",
+   "unit": "text",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Explanation, never evidence; forbidden as a feature."
+  },
+  "est_cost_bps": {
+   "meaning": "Estimated round-trip trading cost for the symbol and its trade type, the same estimate the sizing penalty used (cost fraction x 10,000).",
+   "unit": "count",
+   "terminology": "Basis point (bps): 0.01%.",
+   "reference": null,
+   "caveat": "Unit is basis points (172 = 1.72%). NULL on ~49% (no cost estimate)."
+  },
+  "valid_until": {
+   "meaning": "Deadline after which the served plan expires, derived from the plan timeframe and anchored on the entry session (valid_until_for).",
+   "unit": "timestamptz IST/UTC",
+   "terminology": null,
+   "reference": null,
+   "caveat": "NULL when there is no plan (non-actionable rows)."
+  }
+ }
+}

@@ -1,0 +1,27 @@
+{
+ "table": "screener_appearances",
+ "purpose": "Episode log of stock membership in vendor screeners (Trendlyne, MoneyControl, ET Marketstats, ETnow): one row when a stock first appears on a screener on a date, closed with exited_date when a later sync no longer returns it, plus forward returns graded by screener_performance.py. It is the membership history behind screener performance, event triggers, the membership replay and factor studies.",
+ "grain": "(screener_id, symbol, appeared_date) per source: one membership episode per stock per screener per start day",
+ "category": "screener",
+ "status": "live",
+ "producers": ["src/server/trendlyneScreener.ts", "src/server/moneycontrolScreener.ts", "src/server/etMarketstatsSync.ts", "src/server/etnowScreenerSync.ts", "src/server/screener_performance.py"],
+ "source": "Trendlyne / MoneyControl / ET Marketstats / ETnow screener result lists (membership); forward returns derived from stock_ohlcv and NIFTY closes",
+ "training_use": "caution",
+ "scoring": {"verdict": "already_used", "reason": "Membership episodes feed screener_performance (Bayesian screener scores), event_triggers.py and the screener membership replay; the ranker's screener features are built from current *_screener_stocks membership and screener_membership_snapshot, so this table is the historical twin rather than a direct ranker input. The return_* columns are labels."},
+ "caveats": ["screener_id is a provider-local id: the same number can mean different screeners in different sources (20 provider-shared ids), so always key on (source, screener_id).", "appeared_date is the sync day at 00:00 UTC, not the moment of appearance; use appeared_at (from 2026-08-11) for intraday entry timing.", "return_* columns are measured from the CLOSE on or after appeared_date, i.e. the appearance day's own close: an untradeable entry for an intraday screener, and labels, never features.", "An episode that sat through a dead sync cannot be detected; 24% of episodes vanish before the next open (measurement.md 2026-10-26).", "Exit rules driven by leaving the screener create survivorship if graded on closed episodes only (measurement.md)."],
+ "columns": {
+  "screener_id": {"meaning": "Provider's screener id (Trendlyne screener id, MoneyControl scan id, ET/ETnow screener id or code).", "unit": "id", "terminology": null, "reference": null, "caveat": "Not unique across sources."},
+  "source": {"meaning": "Screener provider.", "unit": "enum: trendlyne,moneycontrol,et_marketstats,etnow", "terminology": null, "reference": null, "caveat": "Lower-case here; screener_master uses title-case (Trendlyne, MoneyControl, ETnow)."},
+  "symbol": {"meaning": "NSE symbol returned by the screener.", "unit": "text", "terminology": "NSE trading symbol", "reference": null, "caveat": "4,379 distinct values: includes names outside the active equity universe."},
+  "appeared_date": {"meaning": "Sync date on which the stock was first seen on the screener for this episode (midnight UTC of that date).", "unit": "date", "terminology": null, "reference": null, "caveat": "Stored as timestamptz at 00:00 UTC; read the date part."},
+  "exited_date": {"meaning": "Sync date on which the stock was first missing from the screener, closing the episode.", "unit": "date", "terminology": null, "reference": null, "caveat": "NULL = still a member (open episode)."},
+  "return_5d": {"meaning": "Stock return from the close on/after appeared_date to the close 5 trading bars later, x100.", "unit": "% (0-100)", "terminology": null, "reference": null, "caveat": "Label; raw closes; entry is the appearance-day close."},
+  "return_10d": {"meaning": "Same, 10 trading bars later.", "unit": "% (0-100)", "terminology": null, "reference": null, "caveat": "Label."},
+  "return_20d": {"meaning": "Same, 20 trading bars later.", "unit": "% (0-100)", "terminology": null, "reference": null, "caveat": "Label."},
+  "return_60d": {"meaning": "Same, 60 trading bars later.", "unit": "% (0-100)", "terminology": null, "reference": null, "caveat": "Label."},
+  "return_120d": {"meaning": "Same, 120 trading bars later.", "unit": "% (0-100)", "terminology": null, "reference": null, "caveat": "Label; ~95% NULL because few episodes are 120 sessions old."},
+  "nifty_ret_20d": {"meaning": "NIFTY return over the same 20-bar window, x100, the benchmark for outcome_20d.", "unit": "% (0-100)", "terminology": null, "reference": null, "caveat": null},
+  "outcome_20d": {"meaning": "20-session grade: WIN if return_20d beats nifty_ret_20d by more than 0.5 pp, LOSS if it trails by more than 0.5 pp, else NEUTRAL (absolute +/-1% when NIFTY is missing); PENDING until 20 bars exist.", "unit": "enum: WIN,LOSS,NEUTRAL,PENDING", "terminology": null, "reference": null, "caveat": "Label."},
+  "appeared_at": {"meaning": "Wall-clock instant the sync first observed this symbol on this screener on that day (first write wins). NULL for rows before 2026-08-11. Use this, never appeared_date, to time an intraday screener entry: join to intraday_ohlcv on the 15-minute bar containing appeared_at.", "unit": "timestamptz UTC", "terminology": null, "reference": null, "caveat": "Not inferable for pre-2026-08-11 rows."}
+ }
+}

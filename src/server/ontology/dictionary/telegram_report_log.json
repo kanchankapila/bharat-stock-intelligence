@@ -1,0 +1,23 @@
+{
+ "table": "telegram_report_log",
+ "purpose": "Delivery log of every outbound Telegram report or alert the platform sends: when, whether delivery succeeded, how many message chunks, and the full text. Read by telegram.router.ts (report history) and technicalSignalsService.ts.",
+ "grain": "(id): one row per report send attempt",
+ "category": "operations",
+ "status": "live",
+ "producers": ["src/server/telegramService.ts"],
+ "source": "derived: platform-generated Telegram messages",
+ "training_use": "forbidden",
+ "scoring": {"verdict": "not_applicable", "reason": "Operational delivery log, never a market feature."},
+ "caveats": [
+  "A failed log write is swallowed after the send, so a missing row does not prove nothing was sent.",
+  "The ontology card lists telegram.ts and recPlanAlerts.ts as writers; the INSERT is in telegramService.ts logReport()."
+ ],
+ "columns": {
+  "id": {"meaning": "Serial key.", "unit": "id", "terminology": null, "reference": null, "caveat": null},
+  "sent_at": {"meaning": "Time the row was written, right after the send attempt (default now()).", "unit": "timestamptz UTC", "terminology": null, "reference": null, "caveat": null},
+  "ok": {"meaning": "True when Telegram accepted every chunk; false when the send failed.", "unit": "boolean", "terminology": null, "reference": null, "caveat": null},
+  "chunk_count": {"meaning": "Number of Telegram messages the text was split into (Telegram's per-message length limit).", "unit": "count", "terminology": null, "reference": null, "caveat": null},
+  "chars": {"meaning": "Length of the full report text in characters.", "unit": "count", "terminology": null, "reference": null, "caveat": null},
+  "text": {"meaning": "Full Markdown text of the report as sent.", "unit": "text", "terminology": null, "reference": null, "caveat": "May contain emoji and Markdown markup."}
+ }
+}

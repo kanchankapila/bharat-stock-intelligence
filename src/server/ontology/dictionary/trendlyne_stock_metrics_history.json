@@ -1,0 +1,157 @@
+{
+ "table": "trendlyne_stock_metrics_history",
+ "purpose": "Daily snapshot of 16 Trendlyne screener metrics per stock (market cap, P/E, PEG, P/B, institutional holding, growth, margins, Piotroski F, relative performance, ROE/ROA), stored so they can be measured once history accumulates. Deliberately not wired into scoring (see the writer's comment); only dataQualityChecks.ts reads it.",
+ "grain": "(symbol, date): one row per stock per fetch date",
+ "category": "fundamentals",
+ "status": "live",
+ "producers": [
+  "src/server/trendlyneDailyFetchService.ts"
+ ],
+ "source": "Trendlyne bulk custom-query screener, https://kayal.trendlyne.com/broker-webview/kayal/all-in-one-screener-data-get/ (anonymous, 100 stocks per page, columns= Trendlyne unique_names); before 2026-11-19 a per-symbol logged-in getStockMetricParameterList call",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "candidate",
+  "reason": "Per-stock, daily, point-in-time snapshots that no scorer reads (the writer keeps it unwired on purpose until measured). Depth is still thin: 83 dates 2026-08-15..2026-12-10, 2,312 symbols, median 15 dates per symbol (about 2,300 symbols per day since the 2026-11-19 bulk switch). piotroski_f and instihold_pct are the only columns not already duplicated by other valuation/fundamental tables; measurement.md found the closest institutional-holding analogue inverted, so it is a candidate for measurement only."
+ },
+ "caveats": [
+  "Values are Trendlyne's consolidated-basis figures, which differ from MoneyControl's: RELIANCE pe_ttm 21.08 here vs 38.08 in trendlyne_pe_history on 2026-12-10.",
+  "Source changed 2026-11-19 from a per-symbol call to the bulk screener; parity was within 1.5-2.4% median, so a small level shift is possible at that date.",
+  "Non-numeric or missing vendor values are stored NULL, never 0; but the vendor itself reports 0 for some fields (e.g. instihold_pct 0, peg_ttm 0).",
+  "Percent columns are 0-100 scale (38.46 = 38.46%)."
+ ],
+ "columns": {
+  "symbol": {
+   "meaning": "NSE symbol the bulk-query row carries.",
+   "unit": "text",
+   "terminology": "NSE symbol: the platform's canonical stock identifier.",
+   "reference": null,
+   "caveat": null
+  },
+  "date": {
+   "meaning": "Fetch date of the snapshot.",
+   "unit": "date",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "mcap_q": {
+   "meaning": "Market capitalisation (Trendlyne MCAP_Q).",
+   "unit": "INR crore",
+   "terminology": "Market cap: share price x shares outstanding.",
+   "reference": "https://kayal.trendlyne.com/broker-webview/kayal/all-in-one-screener-data-get/",
+   "caveat": "RELIANCE 1,730,541 on 2026-12-10, i.e. INR crore."
+  },
+  "pe_ttm": {
+   "meaning": "Price / trailing-twelve-month EPS (Trendlyne PE_TTM).",
+   "unit": "ratio",
+   "terminology": "P/E TTM: price over last four quarters' EPS.",
+   "reference": "https://kayal.trendlyne.com/broker-webview/kayal/all-in-one-screener-data-get/",
+   "caveat": "Consolidated-basis; not comparable with the MoneyControl rows in trendlyne_pe_history."
+  },
+  "peg_ttm": {
+   "meaning": "PEG ratio on TTM figures (Trendlyne PEG_TTM): P/E divided by EPS growth.",
+   "unit": "ratio",
+   "terminology": "PEG: P/E divided by earnings growth rate; below 1 is conventionally 'cheap for its growth'.",
+   "reference": "https://kayal.trendlyne.com/broker-webview/kayal/all-in-one-screener-data-get/",
+   "caveat": "Negative when growth is negative (RELIANCE -17.59); 0 often means not computable."
+  },
+  "pbv_a": {
+   "meaning": "Price / book value on the latest annual book value (Trendlyne PBV_A).",
+   "unit": "ratio",
+   "terminology": "P/B: price over book value per share.",
+   "reference": "https://kayal.trendlyne.com/broker-webview/kayal/all-in-one-screener-data-get/",
+   "caveat": null
+  },
+  "instihold_pct": {
+   "meaning": "Institutional holding: share of equity held by institutions (FII + DII), Trendlyne INSTIHOLD.",
+   "unit": "% (0-100)",
+   "terminology": "Institutional holding: combined foreign and domestic institutional shareholding.",
+   "reference": "https://kayal.trendlyne.com/broker-webview/kayal/all-in-one-screener-data-get/",
+   "caveat": "Quarterly disclosure value repeated daily; changes only after a new shareholding filing. Median 6.18 on 2026-12-10."
+  },
+  "rev_growth_qtr_yoy_pct": {
+   "meaning": "Revenue growth, latest quarter vs same quarter last year (Trendlyne REV4Q_Q).",
+   "unit": "% (0-100)",
+   "terminology": "YoY quarterly growth.",
+   "reference": "https://kayal.trendlyne.com/broker-webview/kayal/all-in-one-screener-data-get/",
+   "caveat": null
+  },
+  "rev_growth_ttm_pct": {
+   "meaning": "Revenue growth on a trailing-twelve-month basis (Trendlyne SR_TTM_GROWTH).",
+   "unit": "% (0-100)",
+   "terminology": null,
+   "reference": "https://kayal.trendlyne.com/broker-webview/kayal/all-in-one-screener-data-get/",
+   "caveat": null
+  },
+  "np_growth_qtr_yoy_pct": {
+   "meaning": "Net profit growth, latest quarter vs same quarter last year (Trendlyne NP_Q_GROWTH).",
+   "unit": "% (0-100)",
+   "terminology": null,
+   "reference": "https://kayal.trendlyne.com/broker-webview/kayal/all-in-one-screener-data-get/",
+   "caveat": null
+  },
+  "np_growth_ttm_pct": {
+   "meaning": "Net profit growth on a TTM basis (Trendlyne NP_TTM_GROWTH).",
+   "unit": "% (0-100)",
+   "terminology": null,
+   "reference": "https://kayal.trendlyne.com/broker-webview/kayal/all-in-one-screener-data-get/",
+   "caveat": null
+  },
+  "op_margin_qtr_pct": {
+   "meaning": "Operating profit margin for the latest quarter (Trendlyne OPMPCT_Q).",
+   "unit": "% (0-100)",
+   "terminology": "Operating margin: operating profit / revenue.",
+   "reference": "https://kayal.trendlyne.com/broker-webview/kayal/all-in-one-screener-data-get/",
+   "caveat": null
+  },
+  "op_margin_ttm_pct": {
+   "meaning": "Operating profit margin on TTM figures (Trendlyne OPMPCT_TTM).",
+   "unit": "% (0-100)",
+   "terminology": null,
+   "reference": "https://kayal.trendlyne.com/broker-webview/kayal/all-in-one-screener-data-get/",
+   "caveat": null
+  },
+  "piotroski_f": {
+   "meaning": "Piotroski F-score (Trendlyne PITROSKI_F): 0-9 count of passed accounting tests on profitability, leverage/liquidity and operating efficiency.",
+   "unit": "count",
+   "terminology": "Piotroski F-score: nine binary tests; 8-9 strong, 0-2 weak.",
+   "reference": "https://en.wikipedia.org/wiki/Piotroski_F-score",
+   "caveat": "Integer 0-9 stored as double; annual-statement based, so it changes rarely."
+  },
+  "relp_nifty50_qtr_change_pct": {
+   "meaning": "Stock's relative performance vs NIFTY 50 over the last quarter (Trendlyne relp_nifty50_qtrChangeP).",
+   "unit": "% (0-100)",
+   "terminology": "Relative performance: stock return minus benchmark return.",
+   "reference": "https://kayal.trendlyne.com/broker-webview/kayal/all-in-one-screener-data-get/",
+   "caveat": "Derivable from our own prices."
+  },
+  "relp_sector_qtr_change_pct": {
+   "meaning": "Stock's relative performance vs its sector over the last quarter (Trendlyne relp_sector_qtrChangeP).",
+   "unit": "% (0-100)",
+   "terminology": null,
+   "reference": "https://kayal.trendlyne.com/broker-webview/kayal/all-in-one-screener-data-get/",
+   "caveat": "Sector is Trendlyne's classification."
+  },
+  "roe_a": {
+   "meaning": "Return on equity, latest annual (Trendlyne ROE_A).",
+   "unit": "% (0-100)",
+   "terminology": "ROE: net profit / shareholders' equity.",
+   "reference": "https://kayal.trendlyne.com/broker-webview/kayal/all-in-one-screener-data-get/",
+   "caveat": null
+  },
+  "roa_a": {
+   "meaning": "Return on assets, latest annual (Trendlyne ROA_A).",
+   "unit": "% (0-100)",
+   "terminology": "ROA: net profit / total assets.",
+   "reference": "https://kayal.trendlyne.com/broker-webview/kayal/all-in-one-screener-data-get/",
+   "caveat": null
+  },
+  "fetched_at": {
+   "meaning": "When the row was last written (CURRENT_TIMESTAMP).",
+   "unit": "timestamptz IST/UTC",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

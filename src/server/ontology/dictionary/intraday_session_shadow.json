@@ -1,0 +1,64 @@
+{
+ "table": "intraday_session_shadow",
+ "purpose": "Shadow arm for AF-20261210-06: the intraday screener score computed only from screener members observed in the current session, stored per session so it can be graded against the live score over about 20 sessions before anything switches. Never affects emitted signals.",
+ "grain": "(session_date, symbol): one row per stock per session",
+ "category": "research",
+ "status": "stale",
+ "producers": [
+  "src/server/intraday_ranker.py"
+ ],
+ "source": "derived: live screener memberships observed in the session (compute_screener_stock_scores)",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "Shadow measurement of a candidate change to the intraday screener score; empty so far, with no reader."
+ },
+ "caveats": [
+  "Empty on 2026-12-10: the writer was added in commit 27af51b5 (AF-20261210-06) and the running ranker predates it; status will become live once the ranker restarts and runs.",
+  "A shadow arm: do not use as a signal until the planned ~20-session comparison is done."
+ ],
+ "columns": {
+  "session_date": {
+   "meaning": "IST calendar date of the ranker run.",
+   "unit": "date",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "symbol": {
+   "meaning": "NSE symbol.",
+   "unit": "text",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "screener_score": {
+   "meaning": "Screener score from members observed only in this session.",
+   "unit": "score 0-100",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "bull_hits": {
+   "meaning": "Bullish screener appearances counted in this session.",
+   "unit": "count",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "bear_hits": {
+   "meaning": "Bearish screener appearances counted in this session.",
+   "unit": "count",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "computed_at": {
+   "meaning": "Time of the latest upsert (now()).",
+   "unit": "timestamptz UTC",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

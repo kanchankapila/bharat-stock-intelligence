@@ -1,0 +1,123 @@
+{
+ "table": "intraday_recommendation_outcomes",
+ "purpose": "Same-session paper-trade results of intraday Buy/Sell recommendations on 15-minute bars: entry at the next bar's open, stop/target/close exit, net PnL after costs and WIN/LOSS/NEUTRAL. Drives the intraday emission gate, intraday_strategy_lifts and the accuracy shown by market.router.ts.",
+ "grain": "(symbol, computed_at, direction): one row per stock per session per side (first Buy or first Sell cycle)",
+ "category": "signal_grading",
+ "status": "live",
+ "producers": [
+  "src/server/intraday_outcome_resolver.py"
+ ],
+ "source": "derived: intraday_recommendations_history (first eligible cycle) graded on intraday_ohlcv",
+ "training_use": "labels",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "Outcome labels; intraday_ranker.py reads trailing realised edge from it for the emission gate. Never a feature."
+ },
+ "caveats": [
+  "Outcome-side end to end: every price and PnL column is post-entry.",
+  "pnl_pct is net of 10 bps entry slippage and 2 x 20 bps commission; exit_price is the raw price level touched.",
+  "When stop and target fall in the same 15-minute bar the stop is assumed first (conservative).",
+  "day_high/day_low/day_close are POST-ENTRY extremes and last close, not the whole session.",
+  "target_1/stop_loss are re-anchored to the actual entry (signal geometry preserved), so they differ from the history row."
+ ],
+ "columns": {
+  "symbol": {
+   "meaning": "NSE symbol.",
+   "unit": "text",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "computed_at": {
+   "meaning": "Session date of the recommendation, text YYYY-MM-DD.",
+   "unit": "date",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "entry_price": {
+   "meaning": "Open of the first 15m bar strictly after the signal's cycle_at (before slippage).",
+   "unit": "INR",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Outcome-side."
+  },
+  "target_1": {
+   "meaning": "Target re-anchored to entry_price with the signal's percent distance.",
+   "unit": "INR",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "stop_loss": {
+   "meaning": "Stop re-anchored to entry_price with the signal's percent distance.",
+   "unit": "INR",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "day_high": {
+   "meaning": "Highest high from the entry bar to the last bar of the session.",
+   "unit": "INR",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Post-entry only."
+  },
+  "day_low": {
+   "meaning": "Lowest low from the entry bar onward.",
+   "unit": "INR",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Post-entry only."
+  },
+  "day_close": {
+   "meaning": "Close of the session's last 15m bar.",
+   "unit": "INR",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "exit_price": {
+   "meaning": "Price level at exit: stop, target or last-bar close.",
+   "unit": "INR",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "exit_reason": {
+   "meaning": "Which barrier closed the paper trade.",
+   "unit": "enum: TARGET, STOP, CLOSE",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "pnl_pct": {
+   "meaning": "Net return: gross (exit vs slipped fill, sign by direction) minus 0.40% round-trip commission.",
+   "unit": "% (0-100)",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Percent units (-3.5 = -3.5%)."
+  },
+  "outcome": {
+   "meaning": "WIN if pnl_pct > 0.2, LOSS if < -0.2, else NEUTRAL.",
+   "unit": "enum: WIN, LOSS, NEUTRAL",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Driven by net PnL, not by which barrier was hit."
+  },
+  "resolved_at": {
+   "meaning": "DB time of the resolution upsert.",
+   "unit": "timestamp (no zone, server local)",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "direction": {
+   "meaning": "Side graded.",
+   "unit": "enum: LONG, SHORT",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

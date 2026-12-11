@@ -1,0 +1,87 @@
+{
+ "table": "index_max_pain",
+ "purpose": "Per index and expiry, the option max-pain strike, put-call ratio on open interest, and total call/put open interest for the session. Written by two providers side by side; read by dataQualityChecks.ts and the ontology signal layer, not by any ranker.",
+ "grain": "(source, index_name, date, expiry): one row per provider per index per session per option expiry",
+ "category": "derivatives",
+ "status": "live",
+ "producers": [
+  "src/server/mc_index_oi_fetcher.py",
+  "src/server/nt_oi_snapshot_fetcher.py"
+ ],
+ "source": "MoneyControl priceapi oiData/oi-change-chart (NIFTY50, NIFTYBANK; about 17 strikes around ATM) and NiftyTrader option OI snapshot (full chain, several NSE and BSE indices)",
+ "training_use": "context",
+ "scoring": {
+  "verdict": "context_only",
+  "reason": "Index-level, not per-stock: it can only condition a market regime, never rank stocks. No scoring reader uses it."
+ },
+ "caveats": [
+  "The two sources are not comparable: MoneyControl rows cover only the ~17 strikes the oi-change-chart returns, so their totals are a fraction of NiftyTrader's full-chain totals and their max pain is computed on a truncated chain.",
+  "Always filter on source; the primary key includes it because both providers write the same (index, date, expiry).",
+  "Max pain is a mechanical calculation from open interest, not a forecast (ontology card)."
+ ],
+ "columns": {
+  "index_name": {
+   "meaning": "Platform index identifier (NIFTY50, NIFTYBANK, SENSEX, BANKEX, NIFTYFINSRV, NIFTYMIDSELECT, FOCIT).",
+   "unit": "text",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Mapped from provider ids via index_provider_map; MoneyControl falls back to a hard-coded map (in;NSX, in;nbx)."
+  },
+  "date": {
+   "meaning": "Session the open interest belongs to. MoneyControl: the latest date key in the response; NiftyTrader: the run's trading date.",
+   "unit": "date",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "expiry": {
+   "meaning": "Option expiry date as YYYY-MM-DD text.",
+   "unit": "date",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Stored as text; several expiries per index per date."
+  },
+  "max_pain": {
+   "meaning": "Strike that minimises total writer payout: for each candidate settlement strike, sum of max(0, settlement-strike)*call OI + max(0, strike-settlement)*put OI over all strikes; the strike with the lowest sum.",
+   "unit": "index points",
+   "terminology": "Max pain: the expiry price at which option buyers in aggregate lose the most (option writers pay the least).",
+   "reference": null,
+   "caveat": "Computed on whatever strikes the provider returned; MoneyControl's truncated chain biases it toward ATM."
+  },
+  "pcr_oi": {
+   "meaning": "Total put OI divided by total call OI over the stored strikes for that expiry.",
+   "unit": "ratio",
+   "terminology": "PCR (OI): put open interest over call open interest; above 1 means more puts outstanding.",
+   "reference": null,
+   "caveat": "NULL when total call OI is 0; MC and NT values differ because of chain coverage."
+  },
+  "total_ce_oi": {
+   "meaning": "Sum of call open interest over the strikes the provider returned.",
+   "unit": "shares",
+   "terminology": "Call (CE) open interest: outstanding call contracts.",
+   "reference": null,
+   "caveat": "Shares (contracts x lot size), as both providers report; not lots. A partial-chain sum for MoneyControl."
+  },
+  "total_pe_oi": {
+   "meaning": "Sum of put open interest over the strikes the provider returned.",
+   "unit": "shares",
+   "terminology": "Put (PE) open interest: outstanding put contracts.",
+   "reference": null,
+   "caveat": "Shares, not lots; partial-chain sum for MoneyControl."
+  },
+  "fetched_at": {
+   "meaning": "Provenance time as text. MoneyControl: UTC fetch time with Z suffix; NiftyTrader: the snapshot time from the payload (IST, e.g. 15:20:00, no zone).",
+   "unit": "text",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Mixed formats and zones by source; do not parse as one timezone."
+  },
+  "source": {
+   "meaning": "Provider that wrote the row.",
+   "unit": "enum: moneycontrol, niftytrader",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

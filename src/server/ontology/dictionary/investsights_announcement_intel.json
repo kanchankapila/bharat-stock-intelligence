@@ -1,0 +1,122 @@
+{
+ "table": "investsights_announcement_intel",
+ "purpose": "Per-stock corporate filings feed (exchange announcements, results, investor presentations, concall transcripts, annual reports, credit ratings, PIT disclosures) from InvestSights, stored as filing metadata with PDF links and AI-availability flags. Read only by dataQualityChecks.ts; no feature or UI reader.",
+ "grain": "(source, uid): one row per filing item, re-upserted on each fetch",
+ "category": "news_events",
+ "status": "live",
+ "producers": [
+  "src/server/investsights_announcement_intel_fetcher.py"
+ ],
+ "source": "InvestSights api/v2/market-pulse/stock/{symbol}/documents (top ~200-254 stocks by market cap)",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "context_only",
+  "reason": "Event metadata (titles, categories, dates) for only 254 large caps; no numeric signal and no reader. Could tag events (credit-rating actions, results dates) but it is not a ranking input as stored."
+ },
+ "caveats": [
+  "Covers only the top ~250 stocks by market cap (the fetcher's --limit), not the universe.",
+  "Re-upserted on every fetch with no first-seen time: fetched_at is the insert default and is not refreshed on update, so it is not when the platform first knew of the filing unless the row was new.",
+  "announcement_date can lie far back (filings history back several years); the PIT-relevant time is announcement_datetime where present (68% NULL).",
+  "extra_json shape differs by category."
+ ],
+ "columns": {
+  "source": {
+   "meaning": "Provider key.",
+   "unit": "enum: investsights",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "uid": {
+   "meaning": "InvestSights filing id, globally unique across categories (prefixes ann_, doc_, rat_ observed).",
+   "unit": "id",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Provider-issued; key with source."
+  },
+  "symbol": {
+   "meaning": "NSE symbol queried (InvestSights uses bare NSE symbols).",
+   "unit": "text",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "category": {
+   "meaning": "InvestSights filing category of the item.",
+   "unit": "enum: announcement, result, presentation, concall, annual_report, credit_rating, ... (14 values)",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "origin": {
+   "meaning": "The item's own 'source' field: where InvestSights got it.",
+   "unit": "enum: company_announcement, corporate_document, credit_rating, nse, nse_pit",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Renamed from the payload's 'source' to avoid clashing with the provider column."
+  },
+  "title": {
+   "meaning": "Filing title, e.g. 'Announcement under Regulation 30 (LODR)-Earnings Call Transcript'.",
+   "unit": "text",
+   "terminology": "Regulation 30 (SEBI LODR): the rule requiring listed companies to disclose material events to the exchange.",
+   "reference": null,
+   "caveat": null
+  },
+  "description": {
+   "meaning": "Filing description or exchange summary text; for PIT items the person category.",
+   "unit": "text",
+   "terminology": null,
+   "reference": null,
+   "caveat": "27% NULL."
+  },
+  "pdf_link": {
+   "meaning": "Link to the filing PDF (often nsearchives.nseindia.com).",
+   "unit": "text",
+   "terminology": null,
+   "reference": null,
+   "caveat": "35% NULL."
+  },
+  "announcement_date": {
+   "meaning": "Filing date reported by InvestSights.",
+   "unit": "date",
+   "terminology": null,
+   "reference": null,
+   "caveat": "For documents this can be a period date (e.g. quarter end 2026-03-31) rather than a dissemination date."
+  },
+  "announcement_datetime": {
+   "meaning": "Filing timestamp when InvestSights has one, ISO text without zone.",
+   "unit": "text",
+   "terminology": null,
+   "reference": null,
+   "caveat": "68% NULL; zone not stated (exchange timestamps are IST)."
+  },
+  "has_ai_analysis": {
+   "meaning": "1 if InvestSights offers an AI analysis for the filing.",
+   "unit": "boolean",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Stored as 0/1 integer."
+  },
+  "has_ai_research": {
+   "meaning": "1 if InvestSights offers AI research content for the filing.",
+   "unit": "boolean",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "extra_json": {
+   "meaning": "Raw JSON of the item's 'extra' object: exchange/raw_category for announcements, doc_type/fiscal_year for documents, agency/instrument_type/outlook for ratings.",
+   "unit": "text",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Shape varies by category; parse per category."
+  },
+  "fetched_at": {
+   "meaning": "Row insert time (DB default, text with UTC offset).",
+   "unit": "timestamptz UTC",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Not updated on re-upsert."
+  }
+ }
+}

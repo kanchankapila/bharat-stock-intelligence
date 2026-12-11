@@ -1,0 +1,28 @@
+{
+ "table": "mc_sector_earnings",
+ "purpose": "Latest MoneyControl sector-level earnings growth for the current results season: aggregate market cap and quarter-on-quarter / year-on-year growth in revenue, net profit and gross/operating profit per sector. ml_ensemble.py joins it to each stock through nse_stocks.sector as sector-tailwind context; exit_policy.py also reads it.",
+ "grain": "(sector_name): one row per MoneyControl sector, overwritten on each fetch",
+ "category": "fundamentals",
+ "status": "live",
+ "producers": ["src/server/mc_earnings_fetcher.py"],
+ "source": "MoneyControl api.moneycontrol.com/mcapi/v1/earnings/get-performers-detailed (sortBy=all, type=all)",
+ "training_use": "caution",
+ "scoring": {"verdict": "already_used", "reason": "ml_ensemble.py LEFT JOINs mc_sector_earnings on sector_name = nse_stocks.sector (around lines 1365, 1620, 1916, 2189) for sector earnings features; exit_policy.py reads it too."},
+ "caveats": [
+  "Current snapshot only (33 rows, no period key): joining it to historical training rows applies today's sector growth to the past, which is look-ahead.",
+  "The join is on sector name text: MoneyControl sector names (e.g. 'Software & IT Services', 'Automobile & Ancillaries') must equal nse_stocks.sector exactly, otherwise the features are NULL.",
+  "Growth figures aggregate only companies that have reported so far in the season; early in a season they are a small, biased sample.",
+  "gp_* holds whichever of gross profit, operating profit or EBITDA the vendor row was labelled with."
+ ],
+ "columns": {
+  "sector_name": {"meaning": "MoneyControl sector name (item[0]).", "unit": "text", "terminology": null, "reference": null, "caveat": "Join key to nse_stocks.sector; spelling must match."},
+  "market_cap": {"meaning": "Aggregate market capitalisation of the sector's companies (item[1]).", "unit": "INR crore", "terminology": null, "reference": null, "caveat": "Banks 6,227,862 on 2026-12-10; unit inferred from magnitude (about 62 lakh crore)."},
+  "rev_growth_yoy": {"meaning": "Sector aggregate revenue/sales growth vs the same quarter last year.", "unit": "% (0-100 scale, signed)", "terminology": null, "reference": null, "caveat": null},
+  "rev_growth_qoq": {"meaning": "Sector aggregate revenue growth vs the previous quarter.", "unit": "% (0-100 scale, signed)", "terminology": null, "reference": null, "caveat": null},
+  "np_growth_yoy": {"meaning": "Sector aggregate net profit growth year-on-year.", "unit": "% (0-100 scale, signed)", "terminology": "Net profit (PAT)", "reference": null, "caveat": "Swings wildly when a large constituent has a one-off (Automobile -75.4%)."},
+  "np_growth_qoq": {"meaning": "Sector aggregate net profit growth quarter-on-quarter.", "unit": "% (0-100 scale, signed)", "terminology": null, "reference": null, "caveat": null},
+  "gp_growth_yoy": {"meaning": "Sector aggregate gross profit / operating profit / EBITDA growth year-on-year (whichever label the vendor used).", "unit": "% (0-100 scale, signed)", "terminology": "EBITDA: earnings before interest, tax, depreciation and amortisation", "reference": null, "caveat": "Metric label is not stored."},
+  "gp_growth_qoq": {"meaning": "Same profit measure, quarter-on-quarter growth.", "unit": "% (0-100 scale, signed)", "terminology": null, "reference": null, "caveat": null},
+  "fetched_at": {"meaning": "Time of the last upsert.", "unit": "timestamptz UTC stored as text", "terminology": null, "reference": null, "caveat": null}
+ }
+}

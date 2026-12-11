@@ -1,0 +1,26 @@
+{
+ "table": "agent_optimizer_reports",
+ "purpose": "Daily log of the optimizer agent: it averages recent agent_audit_reports hit rates, nudges screener_master.weight_override for signal types whose audited hit rate is below 45% or above 65%, flags timeframes below 55%, and triggers the full strategy optimizer after five consecutive bad days. Shown on the agents router.",
+ "grain": "(run_date): one row per optimizer run",
+ "category": "operations",
+ "status": "live",
+ "producers": ["src/server/agents/optimizer_agent.py"],
+ "source": "derived: agent_audit_reports (last 120 rows), screener_master",
+ "training_use": "forbidden",
+ "scoring": {"verdict": "not_applicable", "reason": "Run log of a weight-tuning agent, no per-stock content."},
+ "caveats": ["new_win_rate is written with the same value as baseline_win_rate and improvement_pct is hard-coded 0.0; neither measures the effect of any change.", "In production weights_changed is always 0 and changes_json always '{}' (single distinct values): the signal-type names never match a screener_master row with a weight_override.", "Rates are built on agent_audit_reports.hit_rate, which is a mark-to-latest-close grade, not a fixed-horizon win rate."],
+ "columns": {
+  "id": {"meaning": "Surrogate row id.", "unit": "id", "terminology": null, "reference": null, "caveat": null},
+  "run_date": {"meaning": "Local date the optimizer ran.", "unit": "date", "terminology": null, "reference": null, "caveat": null},
+  "trigger": {"meaning": "'performance_drop' when the full optimizer was triggered (at least 5 of the last 7 days' average hit_rate < 50), else 'scheduled'.", "unit": "enum: scheduled,performance_drop", "terminology": null, "reference": null, "caveat": null},
+  "baseline_win_rate": {"meaning": "Mean over timeframes of the per-timeframe average agent_audit_reports.hit_rate across the last 120 audit rows.", "unit": "% (0-100)", "terminology": "win rate", "reference": null, "caveat": "Average of audit hit rates, which exclude open picks."},
+  "new_win_rate": {"meaning": "Written equal to baseline_win_rate (placeholder).", "unit": "% (0-100)", "terminology": null, "reference": null, "caveat": "Not a post-change measurement."},
+  "improvement_pct": {"meaning": "Hard-coded 0.0 placeholder.", "unit": "%", "terminology": null, "reference": null, "caveat": "Always 0."},
+  "weights_changed": {"meaning": "1 if any screener_master.weight_override was changed this run, else 0.", "unit": "boolean", "terminology": null, "reference": null, "caveat": "Always 0 in production."},
+  "full_optimizer_triggered": {"meaning": "1 when the full strategy optimizer (AlphaQuant API) was triggered this run, else 0.", "unit": "boolean", "terminology": null, "reference": null, "caveat": null},
+  "changes_json": {"meaning": "JSON map signal type -> {before, after} weight_override values changed this run (x0.88 when audited hit rate <45, x1.10 when >65).", "unit": "text", "terminology": null, "reference": null, "caveat": "Always '{}' in production."},
+  "underperforming_segments_json": {"meaning": "JSON map timeframe -> average audited hit rate, for timeframes below 55%.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "narrative": {"meaning": "LLM-written rationale (narrative_client.get_narrative), or an error string.", "unit": "text", "terminology": null, "reference": null, "caveat": "Often '[Narrative unavailable: ...]'."},
+  "created_at": {"meaning": "Row insert time (column default).", "unit": "timestamptz UTC", "terminology": null, "reference": null, "caveat": null}
+ }
+}

@@ -23,7 +23,7 @@ import os
 import sys
 from typing import List, Optional
 
-from . import ai, alignment, export, introspect, search, standards, store, vocab
+from . import ai, alignment, dictionary, export, introspect, search, standards, store, vocab
 from .definitions import build_ontology
 from .model import Ontology
 from semantic_contracts import sync_ontology_contracts
@@ -142,6 +142,27 @@ def cmd_reset(onto: Optional[Ontology], args: argparse.Namespace) -> int:
     dropped = store.reset()
     _print(f"dropped {len(dropped)} kg_* tables and their views: {', '.join(dropped)}")
     return 0
+
+
+def cmd_dictionary(onto: Ontology, args: argparse.Namespace) -> int:
+    docs = dictionary.load()
+    issues = dictionary.validate(docs)
+    cols = sum(len(d.get("columns", {})) for d in docs.values())
+    _print(f"dictionary: {len(docs)} tables, {cols:,} columns")
+    for issue in issues:
+        _print(f"  - {issue}")
+    if args.offline:
+        return 1 if issues else 0
+    live = {t: c for t, c in introspect.live_columns().items()
+            if not t.startswith((introspect.SELF_PREFIX, "pg_"))}
+    gaps = dictionary.live_gaps(docs, live)
+    if args.json:
+        _print(json.dumps(gaps, indent=2))
+    for key, items in gaps.items():
+        _print(f"  {key:30} {len(items):,}" + (f"  e.g. {', '.join(items[:5])}" if items else ""))
+    blocking = issues or any(gaps[k] for k in gaps if k != "unknown_meaning")
+    _print("FAIL" if blocking else "OK: every live table and column has an entry")
+    return 1 if blocking else 0
 
 
 def cmd_coverage(onto: Ontology, args: argparse.Namespace) -> int:
@@ -291,6 +312,10 @@ def build_parser() -> argparse.ArgumentParser:
         parser.add_argument("--timeout-ms", type=_positive_timeout, default=5000,
                             help="server-side timeout per freshness probe (default: 5000)")
 
+    d = sub.add_parser("dictionary", help="validate the per-table data dictionary and diff it against live columns")
+    d.add_argument("--offline", action="store_true", help="shape checks only, no database")
+    d.add_argument("--json", action="store_true")
+
     a = sub.add_parser("ask", help="lexical search over every concept")
     a.add_argument("query")
     a.add_argument("--kinds", help="comma-separated: " + ",".join(search.KINDS))
@@ -380,6 +405,7 @@ _COMMANDS = {
     "store": cmd_store,
     "reset": cmd_reset,
     "coverage": cmd_coverage,
+    "dictionary": cmd_dictionary,
     "ask": cmd_ask,
     "context": cmd_context,
     "card": cmd_card,

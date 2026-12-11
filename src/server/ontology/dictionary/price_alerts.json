@@ -1,0 +1,23 @@
+{
+ "table": "price_alerts",
+ "purpose": "User-defined price alerts: a logged-in user asks to be notified when a stock crosses above or falls below a price. alerts.router.ts creates and cancels them; the stock-refresh handler in queues.ts checks ACTIVE alerts against the live quote and marks them TRIGGERED, broadcasting an SSE alert.",
+ "grain": "(id): one row per alert a user created",
+ "category": "operations",
+ "status": "stale",
+ "producers": ["src/server/routers/alerts.router.ts", "src/server/queues.ts"],
+ "source": "user input (tRPC alerts router); trigger price from the live quote cache (liveStockData.getOrRefreshAllStocks)",
+ "training_use": "forbidden",
+ "scoring": {"verdict": "not_applicable", "reason": "User workflow state, not market data; the table held 0 rows at inventory time."},
+ "caveats": ["Empty at inventory time (row estimate 0): the feature exists but no alert has been stored.", "Alerts are checked only when the stock-refresh job runs, so a cross between refreshes that reverts is missed; triggeredPrice is the refresh quote, not the exact cross price."],
+ "columns": {
+  "id": {"meaning": "Surrogate key of the alert.", "unit": "id", "terminology": null, "reference": null, "caveat": null},
+  "userId": {"meaning": "Id of the authenticated user who created the alert (ctx.uid from the auth layer).", "unit": "id", "terminology": null, "reference": null, "caveat": null},
+  "symbol": {"meaning": "NSE symbol the alert watches, upper-cased on insert.", "unit": "text", "terminology": "NSE trading symbol", "reference": null, "caveat": null},
+  "condition": {"meaning": "Direction of the cross that fires the alert: ABOVE fires when price >= thresholdPrice, BELOW when price <= thresholdPrice.", "unit": "enum: ABOVE,BELOW", "terminology": null, "reference": null, "caveat": null},
+  "thresholdPrice": {"meaning": "Price level the user chose; must be positive.", "unit": "INR", "terminology": null, "reference": null, "caveat": null},
+  "status": {"meaning": "Lifecycle state: ACTIVE on create, TRIGGERED when the cross is seen, CANCELLED when the user cancels.", "unit": "enum: ACTIVE,TRIGGERED,CANCELLED", "terminology": null, "reference": null, "caveat": null},
+  "createdAt": {"meaning": "When the alert was created (DB default).", "unit": "timestamptz UTC", "terminology": null, "reference": null, "caveat": null},
+  "triggeredAt": {"meaning": "When the refresh job saw the cross and marked the alert TRIGGERED (now()).", "unit": "timestamptz UTC", "terminology": null, "reference": null, "caveat": "NULL until triggered."},
+  "triggeredPrice": {"meaning": "Live quote price at the refresh that triggered the alert.", "unit": "INR", "terminology": null, "reference": null, "caveat": "Refresh-time price, can overshoot the threshold."}
+ }
+}

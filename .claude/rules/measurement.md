@@ -93,7 +93,7 @@ Full incident narrative and investigation detail behind every claim below:
 used to sit at the top of this file was moved there on 2026-09-04, verbatim — nothing was deleted,
 only relocated, so a fact missing here is one line away in history, not lost).
 
-## Snapshot — dated entries, newest first (latest 2026-12-08); the older sections below them were re-verified live 2026-09-10
+## Snapshot — dated entries, newest first (latest 2026-12-11); the older sections below them were re-verified live 2026-09-10
 
 Review note 2026-12-03: several 2026-10-08/09 entries cite scripts that lived only in a review scratchpad
 (`retro_scorecard.py`, `engine_ablation.py`, `h_*.py`, `n_*.py`, `p_*.py`, `c2_*.py`) and are not in the repo, so those numbers
@@ -103,6 +103,26 @@ Commit the script of every new measurement under `research/out/<name>/`.
 This section is a dated status board, not a verdict list. A claim carrying an older date elsewhere
 in this file is not wrong, it is *unrefreshed* — check the date before quoting it, and re-run
 rather than assume. Full narrative for anything here: `docs/measurement-history.md`.
+
+### 2026-12-11 — is the USABLE bar reachable? Pooled vs per-date AUC; the LOW-DATA backlog re-graded (AF-20261210-15, AF-20261210-16)
+
+- **The AUC half decides every verdict, not the IC half.** For a per-date Gaussian model, AUC >= 0.55 needs a rank IC of about
+  0.11-0.12. That is two to four times what published equity factors reach. Simulated IC -> AUC: 0.03 -> 0.512,
+  0.05 -> 0.524, 0.10 -> 0.546, 0.15 -> 0.571 (`research/out/measurement-practicality-20261210/auc_vs_ic.py`). Live data
+  agrees: `win_probability` h5 reads IC +0.047 with per-date AUC 0.524.
+- **`hit_AUC` is pooled across dates** (`factor_edge._metrics`), against this file's own per-date rule. Re-graded read-only
+  per date on all 31 powered readings (eff >= 20, symbols >= 50), the effect is small: per-date minus pooled averages
+  +0.003, at most +0.018, and **no verdict changes** (`perdate_auc.py`, `perdate_auc_result.txt`). The only powered
+  reading that clears is `stock_futures_oi_history.basis` h1, close entry (IC +0.137, AUC 0.566); open entry it reads
+  +0.073 / 0.537.
+- **Calendar cost of the eff_dates floor** (20 x h dates on a forward-only source, at one date a session): about 100 sessions
+  at h5, 1.3 years at h21, and about 5 years at h63. Do not roll LOW-DATA weekly at h21/h63 on sources that began in 2026.
+- **LOW-DATA backlog, `technical_signals` open entry, 78 columns, persisted 2026-12-11T07:48:16:** the 21 stale 2026-09-11
+  USABLE rows are superseded, so none remains. At h5, 11 columns graded `no edge`, 5 read DEGENERATE-XS (41-symbol banking
+  ratios) and 62 are LOW-DATA. Those 62 started later than the table and hold only 62-76 dates; they reach 100 in about
+  2027-01-18..02-03. `flyer_probability` is no longer written.
+- **Judgement, not a frozen result:** gate options are with the owner (AF-20261210-15). Until a decision, quote "no edge" as
+  "fails AUC >= 0.55, which needs IC ~0.11", and state the IC beside it.
 
 ### 2026-12-08 — smart-money structure events (BOS/CHoCH, sweeps, FVG/order-block retests): no long entry; four weak avoid filters (AF-20261207-04)
 

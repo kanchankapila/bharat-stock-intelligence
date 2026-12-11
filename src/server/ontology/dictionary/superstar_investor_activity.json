@@ -1,0 +1,30 @@
+{
+ "table": "superstar_investor_activity",
+ "purpose": "Named 'superstar' investor portfolio changes from InvestSights: which large, tracked investor (LIC, Government Pension Fund Global, SBI Life, ...) entered, exited, increased or decreased a stake in which stock, per shareholding disclosure period. Shown on the ownership and flow-terminal pages via fundamentals.router.ts.",
+ "grain": "(id): one row per InvestSights change record, i.e. one investor x stock x disclosure period",
+ "category": "ownership_flows",
+ "status": "stale",
+ "producers": ["src/server/investsights_investor_activity_fetcher.py"],
+ "source": "InvestSights API v2 (investsights.in/api/v2/investors/?only_superstars=true and /investors/{slug}/activity, recent_changes)",
+ "training_use": "caution",
+ "scoring": {"verdict": "context_only", "reason": "Per-stock and dated by disclosure period, but too shallow to measure: only 4 distinct period_end_date values (2026-03 to 2026-09), ~1,100 symbols, median 6 rows per symbol, covering ~90 investors. No scoring reader (feature_engineering.py, ml_ensemble.py, unified_ranker.py do not reference it). Revisit as a candidate once several more quarters accumulate."},
+ "caveats": [
+  "period_end_date is InvestSights' curr_period_date, stored as-is: the disclosure becomes public weeks after it (SEBI shareholding filings lag the quarter). The fetcher applies no publication lag; a consumer must add one before any as-of join.",
+  "fetched_at is set only on first insert (the upsert does not refresh it), so max(fetched_at) shows when a NEW change last arrived, not when the job last ran. Latest is 2026-11-30.",
+  "The ml-daily-ops InvestSights steps, including this fetcher, timed out on 2026-12-10 during a vendor slowdown (AF-20261210-10).",
+  "Rows whose vendor symbol is not an nse_stocks ticker (BSE numeric scrip codes) are dropped, so BSE-only holdings are absent, not zero.",
+  "Only investors flagged superstar by InvestSights are fetched; absence of a row does not mean no institutional change."
+ ],
+ "columns": {
+  "id": {"meaning": "'is:' + InvestSights' change id; primary key.", "unit": "id", "terminology": null, "reference": null, "caveat": null},
+  "investor_slug": {"meaning": "InvestSights' URL slug for the investor (e.g. life-insurance-corporation-of-india).", "unit": "id", "terminology": null, "reference": null, "caveat": "InvestSights-private."},
+  "investor_name": {"meaning": "Investor display name from InvestSights.", "unit": "text", "terminology": "Superstar investor: InvestSights' label for prominent tracked holders whose 1%+ stakes appear in shareholding filings.", "reference": null, "caveat": null},
+  "symbol": {"meaning": "NSE symbol of the stock (vendor symbol kept only if it matches an nse_stocks ticker).", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "change_type": {"meaning": "Kind of portfolio change versus the previous disclosure.", "unit": "enum: entry, exit, increase, decrease", "terminology": "Entry/exit: the holder first appears in / disappears from the disclosed list of 1%+ shareholders.", "reference": null, "caveat": "An 'exit' can mean the stake fell below the 1% disclosure threshold, not a full sale."},
+  "curr_pct_holding": {"meaning": "The investor's holding in the stock in the current period, percent of shares (vendor curr_pct_holding).", "unit": "% (0-100)", "terminology": null, "reference": null, "caveat": "0 on exits; NULL about 7%."},
+  "pct_holding_change": {"meaning": "Change in the investor's holding versus the prior period (vendor pct_holding_change).", "unit": "% (0-100)", "terminology": null, "reference": null, "caveat": "Percentage points of shareholding, not relative change."},
+  "period_end_date": {"meaning": "InvestSights' curr_period_date: the shareholding period the change belongs to, stored as the first day of the period's month (e.g. 2026-09-01 for the September 2026 quarter).", "unit": "date", "terminology": null, "reference": null, "caveat": "Period marker, not the public disclosure date; month-start values are the vendor's convention."},
+  "source": {"meaning": "Constant 'investsights'.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "fetched_at": {"meaning": "Time the row was first inserted (column default).", "unit": "timestamptz UTC", "terminology": null, "reference": null, "caveat": "Stored as text; not refreshed on update."}
+ }
+}

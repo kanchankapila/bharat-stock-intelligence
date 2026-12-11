@@ -1,0 +1,100 @@
+{
+ "table": "screener_weight_history",
+ "purpose": "History of strategy_optimizer.py runs: scipy differential_evolution searches for category and source weights of the scoring engine that maximise a blend of win rate, profit factor and Sharpe of top-quartile signals, with the baseline vs optimised win rate and the held-out improvement. Read by the ML and monitor routers and a data-quality check.",
+ "grain": "(id): one row per optimizer run",
+ "category": "model_output",
+ "status": "stale",
+ "producers": [
+  "src/server/strategy_optimizer.py"
+ ],
+ "source": "derived: historical strategy performance / signal outcomes optimised by strategy_optimizer.py",
+ "training_use": "forbidden",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "Optimizer output (weights), not per-stock data; last run 2026-10-24. Its per-screener overrides land in screener_master.weight_override."
+ },
+ "caveats": [
+  "Last written 2026-10-24 (71 runs since 2026-05-23).",
+  "Weights fitted to maximise win rate on past outcomes: an in-sample search; improvement_pct is the only held-out number.",
+  "notes is always NULL."
+ ],
+ "columns": {
+  "id": {
+   "meaning": "Surrogate key.",
+   "unit": "id",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "snapshot_at": {
+   "meaning": "When the run was saved.",
+   "unit": "timestamptz UTC",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "optimization_method": {
+   "meaning": "Search method.",
+   "unit": "enum: differential_evolution",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "category_weights_json": {
+   "meaning": "JSON of optimised category weights (fundamental, technical, momentum, valuation, delivery, sector, news, other), bounded [0.2, 2.0].",
+   "unit": "text",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "source_weights_json": {
+   "meaning": "JSON of optimised provider weights (Trendlyne, MoneyControl, ETnow), bounded [0.5, 1.5].",
+   "unit": "text",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "screener_overrides_json": {
+   "meaning": "JSON of per-screener weight overrides (0.8 + 0.4 x screener win rate / mean win rate, clipped 0.5-1.8) written to screener_master.weight_override with --apply.",
+   "unit": "text",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "baseline_win_rate": {
+   "meaning": "Win rate (share of WIN outcomes) of the top-quartile signals under the default weights.",
+   "unit": "fraction (0-1)",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "optimized_win_rate": {
+   "meaning": "Win rate of the top-quartile signals under the optimised weights.",
+   "unit": "fraction (0-1)",
+   "terminology": null,
+   "reference": null,
+   "caveat": "In-sample unless stated otherwise."
+  },
+  "improvement_pct": {
+   "meaning": "Relative improvement of the optimised over the baseline objective on the held-out test split: (optimised_test / baseline_test - 1) x 100.",
+   "unit": "% (0-100)",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Improvement of the blended objective, not of the win rate."
+  },
+  "training_samples": {
+   "meaning": "Number of outcome rows the optimizer used.",
+   "unit": "count",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "notes": {
+   "meaning": "Free-text notes; never written.",
+   "unit": "text",
+   "terminology": null,
+   "reference": null,
+   "caveat": "100% NULL."
+  }
+ }
+}

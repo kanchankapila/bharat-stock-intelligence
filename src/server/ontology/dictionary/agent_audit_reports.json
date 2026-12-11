@@ -1,0 +1,32 @@
+{
+ "table": "agent_audit_reports",
+ "purpose": "Daily self-audit of the strategist agent: for each timeframe it grades the previous run's agent_strategy_picks against the latest close (target hit, stop hit or still open) and stores hit rate, average return, a profit factor and an LLM narrative. Shown on the agents router and read by the optimizer agent.",
+ "grain": "(run_date, timeframe): one row per audit run per pick timeframe (swing, positional, investment)",
+ "category": "signal_grading",
+ "status": "live",
+ "producers": ["src/server/agents/auditor_agent.py"],
+ "source": "derived: agent_strategy_picks graded against stock_ohlcv latest close",
+ "training_use": "forbidden",
+ "scoring": {"verdict": "not_applicable", "reason": "Aggregate per timeframe, not per stock; a grading report of the agent picks, and its grading is not a fixed-horizon measurement."},
+ "caveats": ["Grading is mark-to-latest-close, not a fixed horizon: a pick is HIT if the latest close >= target_1, MISS if <= stop_loss, else OPEN. Intrabar touches are ignored and the horizon differs from run to run.", "nifty_return_pct is 0 in every row (single distinct value): the auditor looks up '^NSEI' in stock_ohlcv and falls back to 0 when no price is found, so alpha_pct equals avg_return_pct.", "hit_rate is hits/(hits+misses), excluding open picks, and is 0 when nothing resolved; it is not a win rate over all picks.", "Many narratives are error strings ('[Narrative unavailable: ...]')."],
+ "columns": {
+  "id": {"meaning": "Surrogate row id.", "unit": "id", "terminology": null, "reference": null, "caveat": null},
+  "run_date": {"meaning": "Local date the audit ran (datetime.now()).", "unit": "date", "terminology": null, "reference": null, "caveat": null},
+  "audit_for_date": {"meaning": "The run_date of the agent_strategy_picks batch being audited (most recent pick run before run_date).", "unit": "date", "terminology": null, "reference": null, "caveat": null},
+  "timeframe": {"meaning": "Pick timeframe the row grades.", "unit": "enum: swing,positional,investment", "terminology": "swing = days to weeks; positional = weeks to months; investment = months+", "reference": null, "caveat": null},
+  "total_picks": {"meaning": "Number of picks in that timeframe in the audited batch.", "unit": "count", "terminology": null, "reference": null, "caveat": null},
+  "hits": {"meaning": "Picks whose latest close is at or above target_1.", "unit": "count", "terminology": "target hit", "reference": null, "caveat": "Close-only check against the latest close, not a touch."},
+  "misses": {"meaning": "Picks whose latest close is at or below stop_loss.", "unit": "count", "terminology": "stop hit", "reference": null, "caveat": null},
+  "open_positions": {"meaning": "Picks neither hit nor stopped, plus picks with no price or no entry zone.", "unit": "count", "terminology": null, "reference": null, "caveat": "Includes unpriced picks, so it is not purely 'still running'."},
+  "hit_rate": {"meaning": "hits / (hits + misses) * 100; 0 when no pick resolved.", "unit": "% (0-100)", "terminology": "hit rate", "reference": null, "caveat": "Excludes open picks; 0 can mean 'nothing resolved'."},
+  "avg_return_pct": {"meaning": "Mean of (latest close - entry mid) / entry mid * 100 over priced picks, where entry mid = (entry_zone_low + entry_zone_high)/2.", "unit": "%", "terminology": null, "reference": null, "caveat": null},
+  "profit_factor": {"meaning": "Sum of positive returns / absolute sum of negative returns, each floored at 0.001.", "unit": "ratio", "terminology": "profit factor: gross gains over gross losses", "reference": null, "caveat": "The 0.001 floor makes it explode (values in the thousands) when no pick lost."},
+  "nifty_return_pct": {"meaning": "Intended NIFTY 50 close-to-close return from audit_for_date to the latest date; looks up symbol '^NSEI' in stock_ohlcv.", "unit": "%", "terminology": "benchmark return", "reference": null, "caveat": "Always 0 in production (no '^NSEI' price found, fallback 0)."},
+  "alpha_pct": {"meaning": "avg_return_pct - nifty_return_pct.", "unit": "%", "terminology": "alpha: excess return over the benchmark", "reference": null, "caveat": "Equals avg_return_pct because nifty_return_pct is 0."},
+  "best_pick": {"meaning": "NSE symbol with the highest return among priced picks.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "worst_pick": {"meaning": "NSE symbol with the lowest return among priced picks.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "signal_attribution_json": {"meaning": "JSON map signal type -> percent of picks carrying that supporting signal that were HIT.", "unit": "text", "terminology": null, "reference": null, "caveat": "Tiny samples (5-25 picks); values are mostly 0."},
+  "narrative": {"meaning": "LLM-written four-sentence audit narrative (narrative_client.get_narrative), or an error string when the LLM was unavailable.", "unit": "text", "terminology": null, "reference": null, "caveat": "Often '[Narrative unavailable: ...]'."},
+  "created_at": {"meaning": "Row insert time (column default).", "unit": "timestamptz UTC", "terminology": null, "reference": null, "caveat": null}
+ }
+}

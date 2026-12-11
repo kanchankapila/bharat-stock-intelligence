@@ -1,0 +1,22 @@
+{
+ "table": "trendlyne_technical_snapshots",
+ "purpose": "Latest raw JSON of Trendlyne's advanced technical-analysis page per stock (moving averages, oscillators, pivots, beta, candlesticks). technicalIntelligenceService.ts stores it, derives technical_composite_scores from it, and reads last_updated to decide which stocks to refresh next; nothing else reads the JSON.",
+ "grain": "(symbol, timeframe): one row per stock per timeframe, overwritten on each fetch (latest only)",
+ "category": "vendor_score",
+ "status": "live",
+ "producers": ["src/server/technicalIntelligenceService.ts"],
+ "source": "Trendlyne https://trendlyne.com/equity/api/stock/adv-technical-analysis/{tlid}/{duration}/?format=json",
+ "training_use": "forbidden",
+ "scoring": {"verdict": "context_only", "reason": "Not read by a scorer directly; its parsed form is technical_composite_scores, which quantScoringService.ts reads. The JSON holds indicators we compute ourselves from stock_ohlcv (vendor duplicate) and keeps no history, so it cannot be a point-in-time training input."},
+ "caveats": [
+  "Latest snapshot only: each fetch overwrites the row, so there is no history.",
+  "Refreshed in a rotating daily slice (oldest first, size TRENDLYNE_TA_DAILY_SLICE), so rows range in age; last_updated runs from 2026-07-15 to 2026-12-10.",
+  "Indicators duplicate what the platform computes from its own prices; vendor price basis unverified."
+ ],
+ "columns": {
+  "symbol": {"meaning": "NSE symbol the snapshot was fetched for (via the Trendlyne TA tlid mapping).", "unit": "text", "terminology": "NSE symbol: the platform's canonical stock identifier.", "reference": null, "caveat": null},
+  "timeframe": {"meaning": "Bar timeframe requested: D (daily), W (weekly) or M (monthly). Only D occurs.", "unit": "enum: D,W,M", "terminology": null, "reference": null, "caveat": "Always 'D' in production."},
+  "data_json": {"meaning": "The full API response as JSON text: head (status) and body.parameters with keys such as sma_parameters, ema_parameters, rsi, macd, adx, atr, cci, mfi, STOCH*, pivot_points, beta_analysis, candlesticks_active, current_price, day_change.", "unit": "text", "terminology": null, "reference": null, "caveat": "TEXT, cast to jsonb to query. Shape is the vendor's and can change without notice."},
+  "last_updated": {"meaning": "When the snapshot was last fetched and stored (CURRENT_TIMESTAMP).", "unit": "timestamptz IST/UTC", "terminology": null, "reference": null, "caveat": "Also the refresh-order key: oldest rows are fetched first."}
+ }
+}

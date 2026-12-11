@@ -1,0 +1,20 @@
+{
+ "table": "backtest_strategies",
+ "purpose": "User-saved backtest strategy definitions from the ML router's saveBacktestStrategy mutation (name, symbol, timeframe and a JSON parameter blob), listed back by getBacktestStrategies.",
+ "grain": "(id): one row per saved strategy",
+ "category": "config",
+ "status": "dormant",
+ "producers": ["src/server/routers/ml.router.ts"],
+ "source": "derived: user input from the frontend",
+ "training_use": "forbidden",
+ "scoring": {"verdict": "not_applicable", "reason": "Empty table of user-saved settings."},
+ "caveats": ["Empty in production (0 rows): the save path exists but has never been used."],
+ "columns": {
+  "id": {"meaning": "Surrogate row id.", "unit": "id", "terminology": null, "reference": null, "caveat": null},
+  "name": {"meaning": "User-given strategy name.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "symbol": {"meaning": "NSE symbol the strategy was saved for.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "timeframe": {"meaning": "Timeframe string from the request input.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "params": {"meaning": "JSON.stringify of the strategy parameters object from the request.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "createdAt": {"meaning": "Insert time (column default).", "unit": "timestamptz UTC", "terminology": null, "reference": null, "caveat": null}
+ }
+}

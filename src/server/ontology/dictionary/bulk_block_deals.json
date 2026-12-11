@@ -1,0 +1,95 @@
+{
+ "table": "bulk_block_deals",
+ "purpose": "Raw NSE bulk and block deals captured by delivery_trend_fetcher (NSE live APIs with a MoneyControl deals/list fallback), from which it derives technical_signals.block_deal_flag (5-day block value > 20 cr) and block_deal_direction. Also read by screenerClassifier.ts and data-quality checks.",
+ "grain": "(source, symbol, deal_date, client_name, deal_type): one row per client per deal type per day per source",
+ "category": "ownership_flows",
+ "status": "live",
+ "producers": [
+  "src/server/delivery_trend_fetcher.py"
+ ],
+ "source": "NSE bulk-deals and block-deal live APIs; MoneyControl deals/list (NSE rows only, mapped by sc_id)",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "already_used",
+  "reason": "delivery_trend_fetcher.py turns it into technical_signals.block_deal_flag and block_deal_direction, which reach the feature set through technical_signals. Thin: 414 symbols, median 1 date per symbol; block_deals is the broader table of record."
+ },
+ "caveats": [
+  "The natural key has no side, quantity or price: when one client both bought and sold the same stock the same day, one side overwrites the other. nse_bulk_block_deals was created for that reason.",
+  "NSE-path rows are dated date.today() at fetch time, not by the deal's own date; a post-midnight run stamps the wrong date. MoneyControl rows use the row's deal_date.",
+  "NSE block rows have an empty client_name (168 of 173), so they collapse onto one key per symbol/day.",
+  "66 'insider' rows (last 2026-07-01) came from an earlier writer no longer in the repo.",
+  "Overlaps block_deals and nse_bulk_block_deals; do not sum across tables."
+ ],
+ "columns": {
+  "symbol": {
+   "meaning": "NSE symbol (MoneyControl rows mapped from sc_id; ambiguous sc_ids skipped).",
+   "unit": "text",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "deal_date": {
+   "meaning": "Deal date: the MoneyControl row's deal_date, or the fetch date for NSE rows.",
+   "unit": "date",
+   "terminology": null,
+   "reference": null,
+   "caveat": "NSE rows use the run date."
+  },
+  "deal_type": {
+   "meaning": "bulk, block, or legacy insider.",
+   "unit": "enum: bulk,block,insider",
+   "terminology": "bulk deal: one client's trades in a scrip above 0.5% of listed shares in a day; block deal: a single large trade in the separate block window",
+   "reference": null,
+   "caveat": "insider rows are legacy."
+  },
+  "client_name": {
+   "meaning": "Client named in the deal (NSE clientName, MoneyControl boughtBy), lower-cased in many rows.",
+   "unit": "text",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Empty string for most NSE block rows."
+  },
+  "buy_sell": {
+   "meaning": "Client's side: BUY when the source side field starts with B, else SELL.",
+   "unit": "enum: BUY,SELL",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Anything unrecognised becomes SELL."
+  },
+  "quantity": {
+   "meaning": "Shares traded in the deal.",
+   "unit": "shares",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "price": {
+   "meaning": "Trade price or weighted average price per share.",
+   "unit": "INR",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "value_cr": {
+   "meaning": "Deal value: NSE totalTradedValue / 1e7, MoneyControl dealValue (already crore), or quantity * price / 1e7 when missing.",
+   "unit": "INR crore",
+   "terminology": null,
+   "reference": null,
+   "caveat": "0 when the source gave no value and no price."
+  },
+  "fetched_at": {
+   "meaning": "When the row was written or last updated, as text.",
+   "unit": "text",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Mixed formats (ISO local and timestamptz text)."
+  },
+  "source": {
+   "meaning": "Origin of the row.",
+   "unit": "enum: nse,moneycontrol",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

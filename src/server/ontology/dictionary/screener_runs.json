@@ -1,0 +1,86 @@
+{
+ "table": "screener_runs",
+ "purpose": "Run log of screener discovery/fetch runs. In practice only trendlyne_screener_discovery.py writes it: one row per daily Trendlyne discovery run with the number of distinct stocks found across all screeners. The screeners router has a separate run-logging path whose columns (symbol_count, triggered_by) do not exist in the Postgres table.",
+ "grain": "(run_id): one row per discovery run (one per day per mode)",
+ "category": "operations",
+ "status": "live",
+ "producers": [
+  "src/server/trendlyne_screener_discovery.py",
+  "src/server/routers/screeners.router.ts"
+ ],
+ "source": "derived: Trendlyne screener discovery run",
+ "training_use": "forbidden",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "Operational run log, not market data."
+ },
+ "caveats": [
+  "params_json and records_json are 100% NULL; screener_id is always 'ALL_TRENDLYNE' and top_n always 0.",
+  "screeners.router.ts inserts symbol_count/triggered_by columns that the Postgres table lacks, so that path cannot write here."
+ ],
+ "columns": {
+  "run_id": {
+   "meaning": "Run key, e.g. tl_discovery_<YYYY-MM-DD>_<mode>.",
+   "unit": "id",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "screener_id": {
+   "meaning": "Screener the run covered; always 'ALL_TRENDLYNE' for discovery runs.",
+   "unit": "text",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "source": {
+   "meaning": "Run type: discovery_<mode> (observed discovery_known).",
+   "unit": "text",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "run_ts": {
+   "meaning": "When the run was logged (NOW()).",
+   "unit": "timestamptz UTC",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "params_json": {
+   "meaning": "Intended run parameters JSON; never written.",
+   "unit": "text",
+   "terminology": null,
+   "reference": null,
+   "caveat": "100% NULL."
+  },
+  "top_n": {
+   "meaning": "Intended top-N parameter; always 0.",
+   "unit": "count",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Constant 0."
+  },
+  "raw_count": {
+   "meaning": "Number of distinct stocks the discovery run found across Trendlyne screeners.",
+   "unit": "count",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "records_json": {
+   "meaning": "Intended result payload JSON; never written.",
+   "unit": "text",
+   "terminology": null,
+   "reference": null,
+   "caveat": "100% NULL."
+  },
+  "status": {
+   "meaning": "Run status.",
+   "unit": "enum: COMPLETED",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  }
+ }
+}
