@@ -114,6 +114,55 @@ def _load_intraday_close_series(symbols, start_date: str, end_date_exclusive: st
     return {(r["symbol"], r["d"]): r["close"] for _, r in last.iterrows()}
 
 
+def _load_raw_closes(symbols, start_date: str, end_date_exclusive: str) -> dict:
+    """{(symbol, date): exchange close} from nse_universe_history. It is never back-adjusted, so it
+    shares the basis of the live entry price and of intraday bars (AF-20261211-08)."""
+    if not symbols:
+        return {}
+    df = read_df(
+        "SELECT symbol, date, close FROM nse_universe_history WHERE symbol = ANY(?) AND date >= ? "
+        "AND date < ? AND series IN ('EQ','BE','SM','ST') AND close > 0",
+        (sorted(set(symbols)), start_date, end_date_exclusive),
+    )
+    return {(r["symbol"], str(r["date"])[:10]): float(r["close"]) for _, r in df.iterrows()}
+
+
+def _same_day_exit(entry_price, intraday_close, raw_close, entry_close):
+    """The first raw-basis candidate within INTRADAY_DEVIATION_CAP of the live entry price.
+    Comparing against the daily close instead rejected every raw bar on a day before a split (the
+    daily series is back-adjusted) and graded the trade at the adjusted close: F-1, e.g. -49.5%.
+    The last resort keeps return_intraday non-NULL, which the pending query would re-select."""
+    for c in (intraday_close, raw_close):
+        if c is not None and entry_price and abs(c - entry_price) / entry_price <= INTRADAY_DEVIATION_CAP:
+            return c
+    return entry_close
+
+
+def _grade(symbol, entry_price, run_ts, prices, intraday_closes, raw_closes):
+    """(r1, r3, r5, r_intraday, alpha_3d) for one appearance: the job's and the regrade's arithmetic."""
+    series = prices.get(symbol)
+    entry_close = series.on_or_after(run_ts) if series else None
+    if entry_close is None:
+        entry_close = entry_price      # use live price as fallback
+    c1 = series.n_days_after(run_ts, 1) if series else None
+    c3 = series.n_days_after(run_ts, 3) if series else None
+    c5 = series.n_days_after(run_ts, 5) if series else None
+    r1, r3, r5 = _ret(entry_close, c1), _ret(entry_close, c3), _ret(entry_close, c5)
+    # Same-day exit, from entry_price: the live price captured the moment the NiftyTrader filter
+    # matched, which is what an intraday trade would actually enter at.
+    r_intraday = _ret(entry_price, _same_day_exit(entry_price, intraday_closes.get((symbol, run_ts)),
+                                                  raw_closes.get((symbol, run_ts)), entry_close))
+    alpha_3d = None
+    nifty = prices.get(NIFTY_SYMBOL)
+    if r3 is not None and nifty is not None:
+        n_e = nifty.on_or_after(run_ts)
+        n3 = nifty.n_days_after(run_ts, 3)
+        if n_e and n3:
+            nifty_r3 = _ret(n_e, n3)
+            alpha_3d = round(r3 - nifty_r3, 4) if nifty_r3 is not None else None
+    return r1, r3, r5, r_intraday, alpha_3d
+
+
 HORIZONS = (1, 3, 5)
 
 
@@ -171,49 +220,18 @@ def _resolve_batch(conn, dry_run, after, cutoffs=None):
     intraday_end_bound = (datetime.date.fromisoformat(max_run_ts) + datetime.timedelta(days=1)).isoformat()
     prices = _load_price_series(symbols, min_run_ts)
     intraday_closes = _load_intraday_close_series(symbols, min_run_ts, intraday_end_bound)
+    raw_closes = _load_raw_closes(symbols, min_run_ts, intraday_end_bound)
 
     resolved = 0
     to_write = []
-    nifty = prices.get(NIFTY_SYMBOL)
 
     for row in pending:
         app_id, symbol, filter_key, entry_price, run_ts = (
             row[0], row[1], row[2], row[3], str(row[4])[:10]
         )
-        series = prices.get(symbol)
-
-        entry_close = series.on_or_after(run_ts) if series else None
-        if entry_close is None:
-            entry_close = entry_price      # use live price as fallback
-
-        c1 = series.n_days_after(run_ts, 1) if series else None
-        c3 = series.n_days_after(run_ts, 3) if series else None
-        c5 = series.n_days_after(run_ts, 5) if series else None
-
-        r1, r3, r5 = _ret(entry_close, c1), _ret(entry_close, c3), _ret(entry_close, c5)
-
-        # Same-day exit: last intraday bar on the appearance date, falling back to the
-        # daily close when intraday_fetcher.py had no bars that day. entry_price (not
-        # entry_close) is the base here -- it is the live price captured the moment the
-        # NiftyTrader filter matched, which is what an intraday trade would actually enter at.
-        same_day_close = intraday_closes.get((symbol, run_ts))
-        if same_day_close is not None and entry_close:
-            if abs(same_day_close - entry_close) / entry_close > INTRADAY_DEVIATION_CAP:
-                same_day_close = None
-        if same_day_close is None:
-            same_day_close = entry_close
-        r_intraday = _ret(entry_price, same_day_close)
-
+        r1, r3, r5, r_intraday, alpha_3d = _grade(symbol, entry_price, run_ts, prices, intraday_closes, raw_closes)
         if r1 is None and r3 is None and r5 is None and r_intraday is None:
             continue
-
-        alpha_3d = None
-        if r3 is not None and nifty is not None:
-            n_e = nifty.on_or_after(run_ts)
-            n3 = nifty.n_days_after(run_ts, 3)
-            if n_e and n3:
-                nifty_r3 = _ret(n_e, n3)
-                alpha_3d = round(r3 - nifty_r3, 4) if nifty_r3 is not None else None
 
         if dry_run:
             print(f"  [DRY] {app_id} {symbol}: intraday={r_intraday}% 1d={r1}% 3d={r3}% 5d={r5}% alpha3d={alpha_3d}%")
@@ -239,6 +257,61 @@ def _resolve_batch(conn, dry_run, after, cutoffs=None):
 
     last = pending[-1]
     return len(pending), resolved, (last[4], last[0])
+
+
+# An outcome is graded once, from stock_ohlcv as it stands then. A split or bonus back-adjusted into
+# stock_ohlcv AFTER that leaves the row on the old basis for ever: TECHM's pre-bonus week read a
+# median return_5d of -45.6% for a +2..9% move (AF-20261211-08). Each run re-grades the appearances
+# in the WINDOW_BEFORE_EX_DAYS before every ex-date of the last REGRADE_LOOKBACK_DAYS and writes the
+# rows whose returns changed.
+# ponytail: an adjustment that lands more than REGRADE_LOOKBACK_DAYS after its ex-date is missed;
+# run `--regrade-since=YYYY-MM-DD` after such a repair.
+REGRADE_LOOKBACK_DAYS = 30
+WINDOW_BEFORE_EX_DAYS = 14
+
+
+def _changed(old, new):
+    return any((o is None) != (n is None) or (o is not None and abs(o - n) > 1e-3) for o, n in zip(old, new))
+
+
+def regrade_adjusted_windows(conn, since: str, window_days: int = WINDOW_BEFORE_EX_DAYS,
+                             dry_run=False, backup_path=None) -> tuple:
+    """Re-grade outcomes of appearances dated in the `window_days` before an ex-date on/after `since`
+    and write those whose returns changed. Returns (candidates, changed)."""
+    rows = conn.execute("""
+        SELECT DISTINCT a.id, a.symbol, a.price, r.created_at,
+               o.return_1d, o.return_3d, o.return_5d, o.return_intraday
+        FROM   ohlcv_adjustment_factors f
+        JOIN   live_screener_appearances a ON a.symbol = f.symbol
+        JOIN   live_screener_runs r ON r.id = a.run_id
+        JOIN   live_screener_outcomes o ON o.appearance_id = a.id
+        WHERE  f.ex_date >= ? AND abs(f.factor - 1) > 0.02
+          AND  r.created_at::date >= f.ex_date - ? AND r.created_at::date < f.ex_date
+    """, (since, window_days)).fetchall()
+    if not rows:
+        return 0, 0
+    symbols = {r[1] for r in rows}
+    days = sorted(str(r[3])[:10] for r in rows)
+    end = (datetime.date.fromisoformat(days[-1]) + datetime.timedelta(days=1)).isoformat()
+    prices = _load_price_series(symbols, days[0])
+    intraday_closes = _load_intraday_close_series(symbols, days[0], end)
+    raw_closes = _load_raw_closes(symbols, days[0], end)
+    changes = []
+    for app_id, symbol, price, created_at, *old in rows:
+        new = _grade(symbol, price, str(created_at)[:10], prices, intraday_closes, raw_closes)[:4]
+        if _changed(old, new):
+            changes.append((app_id, symbol, str(created_at)[:10], old, new))
+    if changes and not dry_run:
+        if backup_path:
+            import csv
+            with open(backup_path, "w", newline="") as fh:
+                w = csv.writer(fh)
+                w.writerow(["appearance_id", "symbol", "day", "return_1d", "return_3d", "return_5d", "return_intraday"])
+                w.writerows([c[0], c[1], c[2], *c[3]] for c in changes)
+        conn.executemany("UPDATE live_screener_outcomes SET return_1d = ?, return_3d = ?, return_5d = ?, "
+                         "return_intraday = ? WHERE appearance_id = ?", [(*c[4], c[0]) for c in changes])
+        conn.commit()
+    return len(rows), len(changes)
 
 
 def resolve_outcomes(dry_run=False, conn=None, budget_s=RUN_BUDGET_S):
@@ -273,6 +346,11 @@ def resolve_outcomes(dry_run=False, conn=None, budget_s=RUN_BUDGET_S):
                       f"{selected_total} examined; "
                       f"the rest is picked up next run.", file=sys.stderr)
                 break
+
+        since = (datetime.date.today() - datetime.timedelta(days=REGRADE_LOOKBACK_DAYS)).isoformat()
+        candidates, changed = regrade_adjusted_windows(conn, since, dry_run=dry_run)
+        print(f"[LiveScreenerResolver] Adjustment regrade since {since}: {changed} of {candidates} "
+              f"outcomes changed{' (dry run)' if dry_run else ''}.")
 
         if selected_total == 0:
             print("[LiveScreenerResolver] No pending appearances to resolve.")
@@ -337,5 +415,24 @@ def prune_old_appearances(conn, retention_days: int = RETENTION_DAYS) -> int:
         return 0
 
 
+def _regrade_cli(since, window_days, dry_run, backup_path):
+    if not try_advisory_lock("live_screener_resolver"):
+        print("[LiveScreenerResolver] Another run is already in progress — skipping.")
+        return
+    conn = connect()
+    try:
+        candidates, changed = regrade_adjusted_windows(conn, since, window_days, dry_run, backup_path)
+        print(f"[LiveScreenerResolver] Regrade since {since}, {window_days}d before each ex-date: "
+              f"{changed} of {candidates} outcomes changed{' (dry run, nothing written)' if dry_run else ''}.")
+    finally:
+        conn.close()
+        release_advisory_lock("live_screener_resolver")
+
+
 if __name__ == "__main__":
-    resolve_outcomes("--dry-run" in sys.argv)
+    opts = dict(a[2:].split("=", 1) for a in sys.argv[1:] if a.startswith("--") and "=" in a)
+    if "regrade-since" in opts:
+        _regrade_cli(opts["regrade-since"], int(opts.get("window-days", WINDOW_BEFORE_EX_DAYS)),
+                     "--dry-run" in sys.argv, opts.get("backup"))
+    else:
+        resolve_outcomes("--dry-run" in sys.argv)

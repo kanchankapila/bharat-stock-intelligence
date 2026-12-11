@@ -24,6 +24,7 @@ def _db(appearances):
         CREATE TABLE live_screener_outcomes (
             appearance_id BIGINT PRIMARY KEY, symbol TEXT, filter_key TEXT, appeared_at TEXT,
             entry_price REAL, return_1d REAL, return_3d REAL, return_5d REAL, return_intraday REAL);
+        CREATE TABLE ohlcv_adjustment_factors (symbol TEXT, ex_date DATE, factor REAL, source TEXT);
     """)
     for i, (app_id, symbol, price, created_at) in enumerate(appearances):
         conn.execute("INSERT INTO live_screener_runs (id, created_at) VALUES (?, ?)", (app_id, created_at))
@@ -41,6 +42,7 @@ def _patch(monkeypatch, page):
     monkeypatch.setattr(lsr, "_load_price_series",
                         lambda symbols, start: {"AAA": lsr._PriceSeries(DATES, CLOSES)})
     monkeypatch.setattr(lsr, "_load_intraday_close_series", lambda symbols, start, end: {})
+    monkeypatch.setattr(lsr, "_load_raw_closes", lambda symbols, start, end: {})
     monkeypatch.setattr(lsr, "_session_cutoffs", lambda conn: lsr.cutoffs_from_dates(DATES))
 
 
@@ -116,3 +118,55 @@ def test_dry_run_writes_nothing(monkeypatch):
     lsr.resolve_outcomes(dry_run=True, conn=conn)
 
     assert _outcome_ids(conn) == []
+
+
+def _returns(conn, app_id):
+    return conn.execute("SELECT return_1d, return_3d, return_5d, return_intraday FROM live_screener_outcomes "
+                        "WHERE appearance_id = ?", (app_id,)).fetchone()
+
+
+# AF-20261211-08. stock_ohlcv is back-adjusted after a split; intraday bars and the live entry price
+# are raw. Below, the daily series (101 on 09-02) is half the raw price (entry 200).
+
+def test_intraday_exit_is_read_on_the_entry_price_basis(monkeypatch):
+    conn = _db([(1, "AAA", 200.0, "2026-09-02T04:00:00")])
+    _patch(monkeypatch, page=10)
+    monkeypatch.setattr(lsr, "_load_intraday_close_series", lambda symbols, start, end: {("AAA", "2026-09-02"): 202.0})
+
+    lsr.resolve_outcomes(conn=conn)
+
+    assert _returns(conn, 1)[3] == 1.0
+
+
+def test_without_an_intraday_bar_the_raw_exchange_close_is_the_same_day_exit(monkeypatch):
+    conn = _db([(1, "AAA", 200.0, "2026-09-02T04:00:00")])
+    _patch(monkeypatch, page=10)
+    monkeypatch.setattr(lsr, "_load_raw_closes", lambda symbols, start, end: {("AAA", "2026-09-02"): 204.0})
+
+    lsr.resolve_outcomes(conn=conn)
+
+    assert _returns(conn, 1)[3] == 2.0
+
+
+def test_a_row_graded_before_its_split_was_adjusted_is_regraded_once_the_adjustment_lands(monkeypatch):
+    import datetime
+    today = datetime.date.today()
+    days = [(today - datetime.timedelta(days=12 - i)).isoformat() for i in range(11)]
+    conn = _db([(1, "AAA", 102.0, days[2] + "T04:00:00"), (2, "AAA", 108.0, days[8] + "T04:00:00")])
+    stale = (-1.0, -2.0, -45.0, 0.5)
+    for app_id, day in ((1, days[2]), (2, days[8])):
+        conn.execute("INSERT INTO live_screener_outcomes (appearance_id, symbol, filter_key, appeared_at, entry_price, "
+                     "return_1d, return_3d, return_5d, return_intraday) VALUES (?, 'AAA', 'F', ?, 100.0, ?, ?, ?, ?)",
+                     (app_id, day, *stale))
+    conn.execute("INSERT INTO ohlcv_adjustment_factors (symbol, ex_date, factor, source) VALUES ('AAA', ?, 0.5, 't')",
+                 (days[5],))
+    conn.commit()
+    _patch(monkeypatch, page=10)
+    monkeypatch.setattr(lsr, "_load_price_series", lambda symbols, start: {"AAA": lsr._PriceSeries(days, CLOSES)})
+    monkeypatch.setattr(lsr, "_session_cutoffs", lambda conn: lsr.cutoffs_from_dates(days))
+
+    lsr.resolve_outcomes(conn=conn)
+
+    r1, r3, r5, _ = _returns(conn, 1)
+    assert (r1, r3, r5) == (lsr._ret(102.0, 103.0), lsr._ret(102.0, 105.0), lsr._ret(102.0, 107.0))
+    assert tuple(_returns(conn, 2)) == stale  # after the ex-date: outside the window, left alone
