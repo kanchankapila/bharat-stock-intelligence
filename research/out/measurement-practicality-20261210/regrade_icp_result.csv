@@ -1,0 +1,32 @@
+table,entry,score,h,ic,ic_p,auc,dates,syms,verdict_new,verdict_pooled
+deep_learning_predictions,close,prob_up_15d,1,-0.0108,0.026,0.4924,80,2408,no edge,no edge
+deep_learning_predictions,close,prob_up_1d,1,-0.0041,0.3087,0.4964,80,2408,no edge,no edge
+deep_learning_predictions,close,prob_up_5d,1,0.0034,0.4689,0.5005,80,2408,no edge,no edge
+engine_composite_scores,close,composite,1,0.017,0.1112,0.506,114,2433,no edge,no edge
+engine_composite_scores,close,composite,5,0.0447,0.0307,0.5179,114,2433,USABLE,no edge
+stock_futures_oi_history,close,basis,1,0.1379,0.0002,0.5674,68,229,USABLE,USABLE
+stock_futures_oi_history,close,oi_change,1,0.0076,0.5279,0.5045,68,229,no edge,no edge
+stock_futures_oi_history,close,oi_pcr,1,0.0144,0.2462,0.5063,68,229,no edge,no edge
+stock_futures_oi_history,close,oi_pct_change,1,0.009,0.3509,0.5068,68,229,no edge,no edge
+stock_futures_oi_history,close,rollover_pct,1,0.0073,0.4396,0.5017,68,229,no edge,no edge
+stock_futures_oi_history,open,basis,1,0.0743,0.0002,0.5385,67,229,USABLE,no edge
+stock_futures_oi_history,open,oi_change,1,0.0072,0.5501,0.5043,67,229,no edge,no edge
+stock_futures_oi_history,open,oi_pcr,1,0.0095,0.3964,0.5067,67,229,no edge,no edge
+stock_futures_oi_history,open,oi_pct_change,1,0.003,0.7833,0.5063,67,229,no edge,no edge
+stock_futures_oi_history,open,rollover_pct,1,0.0043,0.6956,0.5002,67,229,no edge,no edge
+technical_signals,close,breakout_probability,1,-0.0042,0.6303,0.4976,102,2399,no edge,no edge
+technical_signals,close,breakout_probability,5,-0.003,0.873,0.499,98,2396,LOW-DATA,LOW-DATA
+technical_signals,close,cs_score,1,0.0392,0.0815,0.5065,59,2244,no edge,no edge
+technical_signals,close,cs_score,5,0.0358,0.2897,0.5055,59,2244,LOW-DATA,LOW-DATA
+technical_signals,close,signal_score,1,0.0049,0.0922,0.5019,128,2439,no edge,no edge
+technical_signals,close,signal_score,5,0.0173,0.0052,0.5051,124,2436,no edge,no edge
+technical_signals,close,win_probability,1,0.013,0.1367,0.4999,128,2439,no edge,no edge
+technical_signals,close,win_probability,5,0.0464,0.026,0.5059,124,2436,USABLE,no edge
+technical_signals,open,win_probability,1,0.0087,0.3022,0.4993,127,2439,no edge,no edge
+technical_signals,open,win_probability,5,0.0456,0.026,0.506,123,2423,USABLE,no edge
+trendlyne_adv_tech_daily,open,momentum_score,1,0.0034,0.7196,0.5019,90,2309,no edge,no edge
+unified_recommendations,open,breakout_score,1,-0.0098,0.3089,0.495,70,2378,no edge,no edge
+unified_recommendations,open,confluence_score,1,0.0112,0.2384,0.5035,70,2587,no edge,no edge
+unified_recommendations,open,ml_score,1,0.0156,0.076,0.5044,70,2529,no edge,no edge
+unified_recommendations,open,technical_score,1,0.0077,0.0577,0.5041,70,2529,no edge,no edge
+unified_recommendations,open,unified_score,1,0.0182,0.0037,0.508,70,2589,no edge,no edge

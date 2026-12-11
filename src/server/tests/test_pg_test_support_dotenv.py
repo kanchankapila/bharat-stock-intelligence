@@ -16,7 +16,10 @@ def _env_file(tmp_path, body):
 
 def test_load_pgtest_dotenv_sets_only_missing_pgtest_keys(tmp_path, monkeypatch):
     f = _env_file(tmp_path, "PGTEST_PORT=5432\nPGTEST_DB=from_file\nPOSTGRES_URL=postgresql://x@prod:1/real\n")
-    monkeypatch.delenv("PGTEST_PORT", raising=False)
+    # setenv first: delenv of an ABSENT key records nothing, so the 5432 the loader writes below
+    # outlived this test and sent every later pg_db test to a closed port (40 errors, 2026-12-11).
+    monkeypatch.setenv("PGTEST_PORT", "")
+    monkeypatch.delenv("PGTEST_PORT")
     monkeypatch.delenv("POSTGRES_URL", raising=False)
     monkeypatch.setenv("PGTEST_DB", "from_shell")
 
@@ -98,3 +101,11 @@ def test_an_explicit_gssencmode_wins(monkeypatch):
     monkeypatch.setenv("PGGSSENCMODE", "prefer")
     importlib.reload(pts)
     assert os.environ["PGGSSENCMODE"] == "prefer"
+
+
+_PGTEST_PORT_AT_IMPORT = os.environ.get("PGTEST_PORT")
+
+
+def test_zz_no_earlier_test_in_this_file_leaked_pgtest_port():
+    # Last in file order on purpose: every pg_db test after this module reads PGTEST_PORT.
+    assert os.environ.get("PGTEST_PORT") == _PGTEST_PORT_AT_IMPORT

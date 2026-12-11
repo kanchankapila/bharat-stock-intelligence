@@ -338,6 +338,17 @@ class TestShareholdingParser:
         raw["pr_and_prgrp"] = "-"
         assert shp.parse_quarter(raw, "M&M")["promoter_pct"] is None
 
+    def test_no_data_found_envelope_is_an_empty_symbol_not_a_crawl_stop(self):
+        # 2026-12-11: NSE answered ADANIPORTS with this envelope once (a retry minutes later served
+        # 47 quarters) and the whole 1,541-symbol refresh stopped at symbol 36 (AF-20261211-06).
+        assert shp.parse_response({"data": [], "msg": "no data found"}, "ADANIPORTS") == ([], 0)
+
+    def test_negative_control_other_dict_envelopes_still_raise(self):
+        with pytest.raises(NseFetchError):
+            shp.parse_response({"error": "blocked"}, "TCS")
+        with pytest.raises(NseFetchError):
+            shp.parse_response({"data": [{"symbol": "TCS"}], "msg": "no data found"}, "TCS")
+
 
 class TestShareholdingDb:
     def test_upsert_idempotent_and_resume_skips_symbols_present(self, pg_conn):

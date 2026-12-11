@@ -104,6 +104,10 @@ def parse_quarter(raw: dict, symbol: str) -> dict | None:
 def parse_response(payload, symbol: str) -> tuple[list[dict], int]:
     """-> (rows, n_rejected). A row whose own `symbol` is a different company is rejected, never
     stored under the requested name."""
+    # NSE's no-data sentinel (ADANIPORTS 2026-12-11, served 47 quarters on retry): an empty symbol,
+    # not a reason to stop the crawl. Any other dict is still an error envelope.
+    if isinstance(payload, dict) and payload.get("data") == [] and payload.get("msg") == "no data found":
+        return [], 0
     if not isinstance(payload, list):
         raise NseFetchError(f"unexpected shareholding payload for {symbol}: {str(payload)[:200]}")
     rows, bad = {}, 0
