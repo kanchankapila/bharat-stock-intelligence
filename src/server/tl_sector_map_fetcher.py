@@ -193,7 +193,7 @@ def parse_members(body: dict, level: str, tl_id: int, snapshot_date, isin_map: d
             "mcap_cr": _num(r.get("mcap_q")), "price": _num(r.get("currentPrice")),
             "pe_ttm": _num(r.get("PE_TTM")), "peg_ttm": _num(r.get("PEG_TTM")), "roe": _num(r.get("ROE_A")),
             "roa": _num(r.get("ROA_A")), "piotroski": _num(r.get("PITROSKI_F")),
-            "sales_yoy_q": _num(r.get("SR_Q")), "profit_yoy_q": _num(r.get("NP_Q_GROWTH")),
+            "sales_yoy_q": _num(r.get("REV4Q_Q")), "profit_yoy_q": _num(r.get("NP_Q_GROWTH")),
             "profit_yoy_a": _num(r.get("NP_A_GROWTH")), "div_yield": _num(r.get("DIVIDEND_YIELD_1_YR")),
             "durability": _num(s.get("DURABILITY_METRIC_val")), "valuation": _num(s.get("VALUATION_METRIC_val")),
             "momentum": _num(s.get("MOMENTUM_METRIC_val")),

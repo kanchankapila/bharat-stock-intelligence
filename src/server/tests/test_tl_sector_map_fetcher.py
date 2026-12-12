@@ -126,7 +126,7 @@ def test_store_is_idempotent_and_a_failed_breadth_call_keeps_the_stored_value():
 
 def _member(isin, code, bse="500001", sid=1):
     return {"stockName": f"Co {code}", "mcap_q": 100.0, "currentPrice": 10.0, "PE_TTM": 15.0, "PEG_TTM": None,
-            "ROE_A": 10.0, "ROA_A": 5.0, "PITROSKI_F": 6.0, "SR_Q": 5.0, "NP_Q_GROWTH": 7.0, "NP_A_GROWTH": 8.0,
+            "ROE_A": 10.0, "ROA_A": 5.0, "PITROSKI_F": 6.0, "SR_Q": 73188.0, "REV4Q_Q": 11.2, "NP_Q_GROWTH": 7.0, "NP_A_GROWTH": 8.0,
             "DIVIDEND_YIELD_1_YR": 1.0,
             "stock": {"ISIN": isin, "NSEcode": code, "BSEcode": bse, "stock_id": sid, "DURABILITY_METRIC_val": None,
                       "VALUATION_METRIC_val": 40.0, "MOMENTUM_METRIC_val": 50.0}}
@@ -138,6 +138,7 @@ def test_members_resolve_through_isin_and_unlisted_names_keep_symbol_null():
     assert bad == 1 and len(rows) == 2
     assert {r["isin"]: r["symbol"] for r in rows} == {"INE000A01010": "AAA", "INE000B01010": None}
     assert rows[0]["valuation"] == 40.0 and rows[0]["durability"] is None
+    assert rows[0]["sales_yoy_q"] == 11.2, "sales_yoy_q is the YoY growth percent (REV4Q_Q), not the quarter's revenue (SR_Q)"
 
 
 def _seed_snapshot_rows(n_sector=2, n_industry=3):
