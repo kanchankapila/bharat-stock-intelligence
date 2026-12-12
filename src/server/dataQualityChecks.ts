@@ -539,7 +539,7 @@ const TABLE_FRESHNESS_CHECKS: TableFreshnessConfig[] = [
   // crawl-recency check as the other marketsmojo_* fundamentals tables above.
   { id: 'marketsmojo-shareholding-history-recency', label: 'marketsmojo_shareholding_history (quarterly Promoter/FII/MF/Insurance/DII/NII holding %)',
     category: 'fundamentals', critical: false, table: 'marketsmojo_shareholding_history', dateColumn: 'fetched_at', warnDays: 45 },
-  // nse_shareholding_master_fetcher.py --if-due (ml-weekly-data, AF-20261211-06) refreshes every
+  // nse_shareholding_master_fetcher.py --if-due (`nse-shareholding-master`, quarterly, AF-20261211-06) refreshes every
   // symbol once per filing deadline (21 Jan/Apr/Jul/Oct, at most 92 days apart), so fetched_at
   // legitimately stands still for a quarter; calendar days, past the next deadline plus a week.
   { id: 'nse-shareholding-history-recency', label: 'nse_shareholding_history (NSE shareholding master, refreshed once per quarterly filing deadline)',

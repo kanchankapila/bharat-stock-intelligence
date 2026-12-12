@@ -180,6 +180,9 @@ export const JOB_REGISTRY: JobScheduleEntry[] = [
   // failure that left 106,980 of them, and nothing noticed because no monitor tracked this job.
   { jobName: 'stuck-signal-resolver', label: 'Stuck Signal Resolver (path-based)', cronPattern: '0 11 * * 1-5', graceMinutes: 90, critical: true },
   { jobName: 'equisense-sync', label: 'Equisense results/filings/concalls', cronPattern: '0 12 * * *', graceMinutes: 60, critical: false },
+  // Quarterly (AF-20261211-06): 01:00 IST on the 22nd..28th of Jan/Apr/Jul/Oct, after the SEBI 21-day filing
+  // deadline. Day 1 is the ~33 min full crawl, later nights resume or no-op. graceMinutes 120 > the 75 min budget.
+  { jobName: 'nse-shareholding-master', label: 'NSE shareholding master (quarterly)', cronPattern: '30 19 21-27 1,4,7,10 *', graceMinutes: 120, critical: false },
   // graceMinutes 60 -> 270: the Worker's own lockDuration is 4h (240min, "covers the full
   // daily ops run" per queues.ts's own comment) and processMlDailyOps is wrapped in
   // withJobTimeout(..., 3.5h then, 3.9h since 2026-11-13) -- 60min grace flagged 'late' (critical: true, real Telegram

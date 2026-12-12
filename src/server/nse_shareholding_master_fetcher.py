@@ -17,7 +17,7 @@ Point-in-time caveats measured on TCS and M&M:
     python nse_shareholding_master_fetcher.py --limit 50 --max-requests 60
     python nse_shareholding_master_fetcher.py                  # whole F&O + ADT>=Rs1cr universe, resumable
     python nse_shareholding_master_fetcher.py --symbol TCS --refresh
-    python nse_shareholding_master_fetcher.py --if-due --max-requests 2500   # ml-weekly-data (Friday)
+    python nse_shareholding_master_fetcher.py --if-due --max-requests 2500   # `nse-shareholding-master` job (01:00 IST, 22nd-28th of Jan/Apr/Jul/Oct)
 """
 from __future__ import annotations
 

@@ -31,6 +31,7 @@ export const QUEUE_OUTCOME_RESOLVER   = 'outcome-resolver';
 export const QUEUE_ONTOLOGY_REFRESH   = 'ontology-refresh';
 export const QUEUE_STUCK_SIGNAL_RESOLVER = 'stuck-signal-resolver';
 export const QUEUE_EQUISENSE_SYNC = 'equisense-sync';
+export const QUEUE_NSE_SHAREHOLDING = 'nse-shareholding-master';
 
 /**
  * Resolve outcomes at the given horizon. Prefer the in-process ml-api HTTP call (:8000),
@@ -345,5 +346,31 @@ export async function registerOperationsJobs(connection: any) {
     lockRenewTime: 10 * 60 * 1000,
   });
 
-  return { researchPremarket, researchPostclose, outcomeResolver, chatbotReingest, ontologyRefresh, stuckSignalResolver, equisenseSync };
+  // NSE shareholding master (AF-20261211-06). SEBI LODR Reg. 31 gives a listed company 21 days after
+  // quarter end to file, so the full refresh belongs right after 21 Jan/Apr/Jul/Oct, not every week.
+  // 19:30 UTC on the 21st = 01:00 IST on the 22nd: the deadline day is over, NSE is closed, and the
+  // 00:18 screener-performance tail has finished. It repeats daily through the 28th (IST) because
+  // `--if-due` only asks symbols not fetched since the deadline: day 1 does the ~33 min full crawl
+  // (1,541 symbols at 1.5 s spacing), a budget-cut or host-down run resumes the next night, and
+  // every later night is a no-op of a few seconds. Ceiling: a company that files after its first
+  // fetch is picked up at the next quarter's refresh, or by hand with `--refresh --symbol X`.
+  const nseShareholding = await registerRepeatableJob({
+    connection,
+    queueName: QUEUE_NSE_SHAREHOLDING,
+    jobName: 'nse-shareholding-master',
+    repeat: { pattern: '30 19 21-27 1,4,7,10 *' },
+    jobId: 'nse-shareholding-master',
+    removeOnComplete: 3,
+    removeOnFail: 3,
+    processor: async () => {
+      await runPython('nse_shareholding_master_fetcher.py', ['--if-due', '--max-requests', '2500'], 75 * 60_000);
+      return { success: true };
+    },
+    monitorName: 'nse-shareholding-master',
+    concurrency: 1,
+    lockDuration: 90 * 60 * 1000,
+    lockRenewTime: 10 * 60 * 1000,
+  });
+
+  return { researchPremarket, researchPostclose, outcomeResolver, chatbotReingest, ontologyRefresh, stuckSignalResolver, equisenseSync, nseShareholding };
 }
