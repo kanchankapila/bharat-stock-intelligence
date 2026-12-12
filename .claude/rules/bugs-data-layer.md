@@ -323,6 +323,8 @@ Split out of `recurring-bugs.md` (the index) on 2026-09-26 so each area loads on
   2026-11-18, plus a collision guard). Tell: `SELECT upper(trim(mcsymbol)) FROM nse_stocks WHERE status='ACTIVE'
   GROUP BY 1 HAVING count(DISTINCT symbol) > 1` must return 0.
 
+- **A vendor field picked by a name that sounds right can hold a different quantity, and a fixture value that fits both hides it (2026-12-13, AF-20261212-10).** `tl_sector_map_fetcher` stored Trendlyne's `SR_Q` (the quarter's revenue, Rs cr) in `sales_yoy_q`; the growth field is `REV4Q_Q`. The unit test fed `SR_Q: 5.0`, which reads as a plausible growth percent, so it passed; the first real read showed TCS at +73188%, found only by reading the rendered member table, not by any green check. **Rule:** map every member column from the payload's own `tableHeaders` (`unique_name`, `name`, `unit`), and give each fixture field a magnitude that is wrong for every other candidate (revenue 73188.0 vs growth 11.2). **Tell:** a percent-labelled column whose max is in the thousands or whose values track company size (`mcap` rank order). Regression: `test_tl_sector_map_fetcher.py::test_members_resolve_through_isin_and_unlisted_names_keep_symbol_null` (red on `73188.0 == 11.2` before the fix).
+
 - **A reverse map built from a provider-id column is ambiguous unless you prove the column is
   unique, and a dict comprehension silently resolves the ambiguity by file position.**
   `mcsymbol` in `stocklist.json` looks like a unique MoneyControl code and is not: **39 of 1,940
