@@ -1,5 +1,19 @@
 # Session Log — Bharat Stock Intelligence
 
+## 2026-12-11/12 - IC-significance USABLE bar, data dictionary, quarterly shareholding job (Claude)
+
+Origin: the owner's request to close open audit rows and judge whether `measurement.md` is practically reachable. Detail lives in the ledger rows named below; this entry is the index.
+
+- **Measurement (AF-20261210-15, closed 12-11).** `factor_edge._verdict()` and `model_promotion.live_edge_is_unproven()` shared a bar (`|IC| >= 0.03 AND pooled hit_AUC >= 0.55`) that cannot be met by a real IC of 0.05 (AUC 0.55 needs IC about 0.11-0.12) and pooled AUC across dates. Owner chose option (c): USABLE = `|IC| >= 0.03` and calibrated Newey-West `ic_p < 0.05` (5de45c28, `ic_p` migration applied). Frozen outcome: 1 of 31 powered readings USABLE; under the ruling: 5 of 31 (`regrade_icp.py`, 31 tests at p < 0.05 give about 1.5 by chance; only `stock_futures_oi_history.basis` h1 survives Bonferroni). The ruling is judgement, labelled as such in the row.
+- **Promotion gate (AF-20261210-12, open until the 12-13 retrain).** The 16:35 IST open-entry grade ran and persisted `ic_p`; `live_edge_verdict` now reads usable=True (rank IC 0.0458, 127 dates), so the retrain applies the CV bar.
+- **Ontology.** Data dictionary now covers all 276 live tables / 4,101 columns (f5ff264c, a7aea058).
+- **Shareholding (AF-20261211-06, deploy-pending).** `nse_shareholding_master_fetcher.py`: the NSE `{'data': [], 'msg': 'no data found'}` envelope is an empty symbol, not a crawl stop (it aborted the first refresh at symbol 36). Refresh took symbols holding the Sep-30 quarter from 191 to 1,509; 43 are perpetually empty (renamed or ETF). New `--if-due` (21-day SEBI deadline rule) is wired into `ml-weekly-data`; it goes live at the next bharat-server restart (owner deferred to the ~23:45 slot) and closes on the first Friday run (2026-12-18 23:30 IST).
+- **Test leak (AF-20261211-09, closed).** `monkeypatch.delenv(key, raising=False)` on an absent key records nothing, so a later direct `os.environ` write outlives the test: `PGTEST_PORT=5432` leaked and 40 `pg_db` setups errored. Fixed with `setenv("")` then `delenv`, plus a guard test; clean full run 4,797 passed, 281 skipped, 0 errors.
+- **Coverage gate.** `tableFreshnessCoverage.test.ts` had been red on main for `intraday_session_shadow` and `screener_bias_overrides`; added a real check for the first and a justified exclusion for the second, plus a real check for `nse_shareholding_history`.
+- **Opened for the owner (AF-20261211-10).** The screener shadow arm can never observe: it filters on today's IST `observed_session` but all four membership syncs run 18:00-18:40 IST, so the clock never starts. Needs a decision from AF-20261210-06's owner.
+- **Left to other sessions, not touched:** vitest `docNumbersOffline` (`logger.ts` console count drift) and the SPAL/KAPSTON split repair work in `scripts/repair/` (uncommitted peer edits).
+- **Still to read:** AF-20261210-14 on `ml-daily-ops` (three InvestSights steps inside budget; `investsights_factor_scores` about 2,564 symbols for 12-11), kept out of the 18:50-00:30 window.
+
 ## 2026-12-12 - Equisense endpoint batch catalogued (catalog-only)
 
 Probed the 43 pasted `equisense.ai/api/v1` URLs once each (42 HTTP 200; `/events` answers 405 to GET and needs POST) and registered 33 templates as `curated_extra` rows in `endpoint_registry.py` (`EQUISENSE_ENDPOINTS`, all `enabled=False`, so the extra-endpoints fetcher never calls them), synced to `ai_endpoint_registry` and `url_endpoints` with probe evidence in `url_fetches` so `fetch_pass` does not crawl them. `--find-alternates` now ranks them for `delivery_pct`, `promoter_holding` and the other mapped targets.

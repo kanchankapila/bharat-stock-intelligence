@@ -854,3 +854,12 @@ Shadow arm pushed and live. Open from the checks: AF-20261127-01/-02/-03. Check 
 - `strategy_optimizer.py --dry-run` completed the 13-minute path that died on 12-06; real confirmation is the 12-13 ml-weekly-retrain.
 - SPAL/KAPSTON repair (AF-20261211-03): scoped dry-run 1,472 + 1,475 bars; dump `backups/bharat_intel_20261212_105844.dump` (8.56 GB, finished 11:27). The `--apply` was refused by the auto-mode classifier, so it is NOT applied; it needs the owner's go-ahead.
 - Equisense batch (43 pasted URLs) catalogued, catalog-only: 33 templates in EQUISENSE_ENDPOINTS (enabled=False) -> ai_endpoint_registry + url_endpoints with probe evidence so fetch_pass skips them. robots.txt disallows /api/ except a short allow-list (13 templates allowed, 20 disallowed); I probed all 43 once and paged 112 requests of a disallowed route before checking robots - disclosed, no further requests. Open: owner decision on using disallowed routes.
+
+
+## 2026-12-12 - IC-significance bar, shareholding quarterly job, env-leak class (Claude)
+
+- USABLE now means |IC| >= 0.03 and calibrated Newey-West ic_p < 0.05 (owner's option c, AF-20261210-15); 5 of 31 powered readings clear it, 1 under the old pooled-AUC bar. Treat it as a per-reading screen: about 1.5 pass by chance, only `stock_futures_oi_history.basis` h1 survives Bonferroni.
+- The promotion gate now reads the persisted `live_edge_verdict` (usable=True, IC 0.0458, 127 dates); AF-20261210-12 closes on the 12-13 retrain log.
+- NSE shareholding master is scheduled: `ml-weekly-data` runs `--if-due` (21-day filing deadline). Deploy-pending until the ~23:45 bharat-server restart; close AF-20261211-06 on the first Friday run (12-18).
+- `monkeypatch.delenv(k, raising=False)` on an ABSENT key is a no-op for restore, so a later direct os.environ write leaks (PGTEST_PORT=5432 broke 40 setups). Use `setenv(k, "")` then `delenv(k)`.
+- AF-20261211-10 (shadow arm cannot observe) waits on the owner. SPAL/KAPSTON repair edits in scripts/repair/ are a peer session's, uncommitted.
