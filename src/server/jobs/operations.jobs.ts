@@ -24,6 +24,7 @@ import { retryOnConnectionError } from '../localServiceRetry';
 import log from '../logger';
 import { shouldSkipOnTradingHoliday } from '../marketStatusService';
 import { StepTracker } from '../jobSteps';
+import { withTrendlyneSlot } from '../trendlyneGate';
 
 export const QUEUE_RESEARCH_PREMARKET = 'research-premarket';
 export const QUEUE_RESEARCH_POSTCLOSE = 'research-postclose';
@@ -388,7 +389,7 @@ export async function registerOperationsJobs(connection: any) {
     removeOnComplete: 3,
     removeOnFail: 3,
     processor: async () => {
-      await runPython('tl_sector_map_fetcher.py', [], 15 * 60_000);
+      await withTrendlyneSlot(() => runPython('tl_sector_map_fetcher.py', [], 15 * 60_000));
       return { success: true };
     },
     monitorName: 'tl-sector-map',

@@ -417,8 +417,8 @@ export const MONITOR_SCRIPTS = [
     heartbeatName: 'trendlyne-ratios-monthly',
     staleLimitHours: 260,
     cronPatterns: ['30 0 * * 6'],
-    // Parent heartbeat lands only after the whole batch, whose BullMQ lock is 270 minutes.
-    graceMinutes: 280,
+    // Parent heartbeat lands only after the whole batch, whose BullMQ lock is 290 minutes.
+    graceMinutes: 290,
   },
   {
     id: 'working-capital',
