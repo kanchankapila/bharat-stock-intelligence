@@ -224,6 +224,14 @@ export function getFieldValue(record: EtMarketstatsRecord, keyId: string): strin
   return field?.filterFormatValue ?? field?.value ?? null;
 }
 
+/** ET's exchange id for BSE listings (NSE is '50'). AF-20261209-20: 1,057 BSE-listed rows came back under symbols
+ *  that are not NSE tickers (11 matched `nse_stocks`, all one company), so BSE rows were screener members of nothing. */
+export const ET_BSE_EXCHANGE_ID = '47';
+
+export function isBseListing(record: { assetExchangeId?: string | number | null }): boolean {
+  return String(record.assetExchangeId ?? '').trim() === ET_BSE_EXCHANGE_ID;
+}
+
 export function cleanNseSymbol(rawSymbol: string): string {
   return rawSymbol.replace(/-NSE$/i, '').replace(/EQ$/i, '').replace(/BE$/i, '').trim();
 }

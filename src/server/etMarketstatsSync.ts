@@ -4,7 +4,7 @@ import { delay } from './lib/async';
 import { looksLikeFailedScrape, observedSession } from './screenerSyncGuard';
 import {
   initEtMarketstatsScreeners, getEtMarketstatsScreenerDefs,
-  fetchEtMarketstatsScreener, getFieldValue, cleanNseSymbol, extractMetricRows,
+  fetchEtMarketstatsScreener, getFieldValue, cleanNseSymbol, extractMetricRows, isBseListing,
   type EtMarketstatsScreenerDef,
 } from './etMarketstats';
 
@@ -110,7 +110,7 @@ export async function syncEtMarketstatsScreeners(timeframeFilter?: 'intraday' | 
 
       for (const record of records) {
         const raw = record.assetSymbol || '';
-        if (!raw) continue;
+        if (!raw || isBseListing(record)) continue;
         const symbol = cleanNseSymbol(raw);
         if (symbol) incomingSymbols.add(symbol);
       }
@@ -130,7 +130,7 @@ export async function syncEtMarketstatsScreeners(timeframeFilter?: 'intraday' | 
 
       for (const record of records) {
         const raw = record.assetSymbol || '';
-        if (!raw) continue;
+        if (!raw || isBseListing(record)) continue;
         const symbol = cleanNseSymbol(raw);
         if (!symbol) continue;
 
