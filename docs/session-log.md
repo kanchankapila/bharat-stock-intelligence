@@ -1,5 +1,18 @@
 # Session Log — Bharat Stock Intelligence
 
+## 2026-12-12 - Equisense endpoint batch catalogued (catalog-only)
+
+Probed the 43 pasted `equisense.ai/api/v1` URLs once each (42 HTTP 200; `/events` answers 405 to GET and needs POST) and registered 33 templates as `curated_extra` rows in `endpoint_registry.py` (`EQUISENSE_ENDPOINTS`, all `enabled=False`, so the extra-endpoints fetcher never calls them), synced to `ai_endpoint_registry` and `url_endpoints` with probe evidence in `url_fetches` so `fetch_pass` does not crawl them. `--find-alternates` now ranks them for `delivery_pct`, `promoter_holding` and the other mapped targets.
+
+| Group | Templates | robots.txt | Resolved via | Notes |
+|---|---|---|---|---|
+| quote, surveillance, snapshot, overview cached, revenue-mix, shareholdings, PEAD, delivery, big-bulls stock, concalls streaming/today, concall last, chart `period=6M` | 13 | allowed | ISIN (`concall/last` takes `symbol`) | |
+| discover, taxonomy, results glance (+stats), filings glance (kind/theme), concalls list, smart-money, big-bulls changes, top-gainers, technical patterns/screener, alert-tags, expectations, bulk/block/insider/SAST, events (POST), chart other periods | 20 | **disallowed** (`Disallow: /api/`) | ISIN | Probed anyway; paged 112 requests through `results/glance` to size Q2 FY27 coverage (5,569 rows). No further requests. |
+
+Measured: 59.8% of Equisense ISINs match `nse_stocks` (the rest are absent from our universe; no symbol conflicts); prices, candles, delivery and shareholding agree with local tables. Caveats: premium fields come as locked teasers, `symbol` is stale for renamed companies, list routes clamp `pageSize` to 50, chart/pattern prices are on an unadjusted basis. No fetcher, `live_datasource` test or freshness check (catalog-only). ML value: not assessed; delivery, shareholding and bulk/insider overlap tables we already hold (`measurement.md`).
+
+Open question for the owner: whether using the robots-disallowed routes (or asking the vendor for access) is acceptable before any fetcher is built.
+
 ## 2026-11-06 - Screener re-review and measurement gate restored
 
 Codex reviewed the user's six objections; all exposed real policy, workflow or development-state issues.

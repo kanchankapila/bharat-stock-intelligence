@@ -145,6 +145,71 @@ class EndpointDefinition:
         return json.dumps(list(self.validation_errors), sort_keys=True)
 
 
+_EQ = "https://equisense.ai/api/v1/"
+_EQ_OWN = "Ownership & Institutional Holdings"
+_EQ_FIN = "Fundamental Financials & Valuation"
+_EQ_PX = "Price & Technical Charts"
+_EQ_NEWS = "News, Filings & AI Sentiment"
+_EQ_DISC = "Screener & Quantitative Discovery"
+_EQ_ACT = "Corporate Actions & Governance"
+
+
+def _eq(name, path, ids, category, targets=(), scope=None, method="GET"):
+    """Catalog-only Equisense entry (2026-12-12): never enabled, so the extra-endpoints fetcher
+    skips it. Anonymous, ISIN-keyed. robots.txt opens only the families listed in
+    EQUISENSE_ROBOTS_ALLOWED; the rest sit under `Disallow: /api/`."""
+    return EndpointDefinition(
+        name=f"equisense_{name}", url_template=_EQ + path,
+        scope=scope or ("stock" if ids else "market"), required_ids=tuple(ids),
+        source="curated_extra", provider="Equisense", category=category,
+        http_method=method, feature_targets=tuple(targets), enabled=False, parser_ready=False,
+    )
+
+
+EQUISENSE_ROBOTS_ALLOWED = frozenset({
+    "equisense_quote", "equisense_surveillance", "equisense_snapshot", "equisense_overview_cached",
+    "equisense_revenue_mix", "equisense_shareholdings", "equisense_pead", "equisense_delivery",
+    "equisense_big_bulls_stock", "equisense_concalls_streaming", "equisense_concalls_today",
+    "equisense_concall_last", "equisense_chart_6m",
+})
+
+EQUISENSE_ENDPOINTS: tuple[EndpointDefinition, ...] = (
+    _eq("quote", "stock/quote?isin={isin}", ("isin",), _EQ_PX, ("last_price", "day_high", "day_low", "volume", "market_cap")),
+    _eq("surveillance", "stock/surveillance?isin={isin}", ("isin",), _EQ_ACT, ("exchange",)),
+    _eq("snapshot", "company/snapshot?isin={isin}&tab=overview", ("isin",), _EQ_FIN, ("pe_ratio", "pb_ratio", "market_cap")),
+    _eq("overview_cached", "company-overview/cached?isin={isin}", ("isin",), _EQ_FIN, ("pe_ratio", "revenue", "net_income", "debt_to_equity")),
+    _eq("revenue_mix", "company-overview/revenue-mix?isin={isin}", ("isin",), _EQ_FIN, ("revenue",)),
+    _eq("expectations", "company-overview/expectations?isin={isin}", ("isin",), "Analyst Estimates & Price Targets", ("eps_estimate", "target_price")),
+    _eq("shareholdings", "shareholdings/{isin}", ("isin",), _EQ_OWN, ("promoter_holding", "pledged_pct", "fii_net_flow", "dii_net_flow")),
+    _eq("pead", "results/{isin}/pead", ("isin",), _EQ_FIN, ("eps_estimate", "announcement_date")),
+    _eq("delivery", "prices/{isin}/delivery", ("isin",), _EQ_PX, ("delivery_pct", "volume")),
+    _eq("chart_6m", "chart/{isin}?period=6M&indicators=sma20,sma50,sma200&corporateActions=true", ("isin",), _EQ_PX, ("ohlc_vector", "vwap")),
+    _eq("chart_1y", "chart/{isin}?period=1Y&indicators=sma20,sma50,sma200&corporateActions=true", ("isin",), _EQ_PX, ("ohlc_vector",)),
+    _eq("big_bulls_stock", "big-bulls/stock/{isin}", ("isin",), _EQ_OWN, ("fii_net_flow", "dii_net_flow")),
+    _eq("big_bulls_changes", "big-bulls/changes?days=45&limit=300&side=ALL", (), _EQ_OWN, ("fii_net_flow", "dii_net_flow")),
+    _eq("bulk_deals", "equities/info/bulk-deals/{isin}", ("isin",), _EQ_OWN, ("volume",)),
+    _eq("block_deals", "block-deals/by-isin/{isin}", ("isin",), _EQ_OWN, ("volume",)),
+    _eq("insider_trading", "equities/info/insider-trading/{isin}", ("isin",), _EQ_ACT),
+    _eq("sast_trading", "equities/info/sast-trading/{isin}?limit=200", ("isin",), _EQ_ACT),
+    _eq("events_result", "events?type=RESULT&startTime={start_ms}&endTime={end_ms}&pageSize=1000&sort=asc&excludeCompleted=true&whole=true&page=1", (), _EQ_ACT, ("announcement_date",), method="POST"),
+    _eq("discover", "discover", (), _EQ_DISC),
+    _eq("discover_taxonomy", "discover/taxonomy", (), _EQ_DISC),
+    _eq("results_glance", "discover/results/glance?page=0&pageSize=20&quarter={quarter}&fy={fy}", (), _EQ_FIN, ("revenue", "net_income")),
+    _eq("results_glance_stats", "discover/results/glance/stats?quarter={quarter}&fy={fy}", (), _EQ_FIN),
+    _eq("filings_glance", "discover/filings/glance?kind={kind}&page=0&pageSize=20", (), _EQ_NEWS, ("headline", "announcement_date")),
+    _eq("filings_glance_theme", "discover/filings/glance?kind=theme&page=0&pageSize=20&theme={theme}", (), _EQ_NEWS, ("headline", "announcement_date")),
+    _eq("concalls", "concalls?page=0&pageSize=20&board={board}&quarter={quarter}&fy={fy}", (), _EQ_NEWS, ("sentiment_score", "headline")),
+    _eq("concalls_streaming", "concalls/streaming", (), _EQ_NEWS),
+    _eq("concalls_today", "concalls/today", (), _EQ_NEWS),
+    _eq("concall_last", "concall/last?symbol={symbol}", ("symbol",), _EQ_NEWS, ("sentiment_score", "headline")),
+    _eq("smart_money_recent", "smart-money/recent?source={source}&days=14&page=0&pageSize=30", (), _EQ_OWN, ("fii_net_flow", "dii_net_flow")),
+    _eq("top_gainers", "stock/top-gainers?limit=50", (), _EQ_DISC, ("rank", "last_price")),
+    _eq("technical_patterns", "technicals/patterns?detected=true&page=0&pageSize=30&sort=RECENT&timeframe=DAILY&confirmed=true", (), _EQ_PX, ("breakout_flag", "momentum_score")),
+    _eq("technical_screener", "technicals/screener?page=0&pageSize=30&sort=TURNOVER", (), _EQ_DISC, ("rank", "momentum_score")),
+    _eq("alert_tags_highlights", "alert-tags/highlights", (), _EQ_NEWS),
+)
+
+
 CURATED_EXTRA_ENDPOINTS: tuple[EndpointDefinition, ...] = (
     EndpointDefinition(
         name="marketservices_shareholding",
@@ -607,6 +672,7 @@ CURATED_EXTRA_ENDPOINTS: tuple[EndpointDefinition, ...] = (
         enabled=True,
         parser_ready=True,
     ),
+    *EQUISENSE_ENDPOINTS,
 )
 
 

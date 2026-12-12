@@ -216,3 +216,14 @@ def test_registry_sync_persists_curated_and_memory_rows():
     )
     row = cur.fetchone()
     assert row == ("ai_memory", 0, 0, "valid", '["symbol"]')
+
+
+def test_equisense_catalog_entries_are_registered_but_never_fetched():
+    from endpoint_registry import EQUISENSE_ENDPOINTS, EQUISENSE_ROBOTS_ALLOWED
+
+    names = {e.name for e in EQUISENSE_ENDPOINTS}
+    assert EQUISENSE_ROBOTS_ALLOWED <= names
+    assert all(not e.enabled and not e.parser_ready for e in EQUISENSE_ENDPOINTS)
+    assert {e.name for e in EQUISENSE_ENDPOINTS if e.http_method == "POST"} == {"equisense_events_result"}
+    fetchable = {e.name for group in get_fetchable_endpoints(list(CURATED_EXTRA_ENDPOINTS)) for e in group}
+    assert not fetchable & names

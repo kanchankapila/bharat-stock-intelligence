@@ -593,6 +593,10 @@ Tested across `screenerByScreenerIdForWeb`, `technical-data`, and `intraday-stat
 - **Blur flag (`is_blur=1`)**: Mover endpoints (`/market_Gainersloser/getData`) and peer endpoints mark
   certain fields with `is_blur=1`. Verify field-level entitlement before consuming.
 
+## Equisense (`equisense.ai/api/v1`, catalogued 2026-12-12, no fetcher)
+
+Anonymous, ISIN-keyed JSON; the Equisense templates are in `EQUISENSE_ENDPOINTS` (`endpoint_registry.py`, `enabled=False`) and `url_endpoints`, each description starting `[robots:ALLOWED]` or `[robots:DISALLOWED]`. `robots.txt` disallows `/api/` and opens only a short allow-list (`EQUISENSE_ROBOTS_ALLOWED`: quote, surveillance, snapshot, overview cached, revenue-mix, shareholdings, PEAD, delivery, big-bulls stock, concalls streaming/today, `concall/last?symbol=`, chart `period=6M`). **Do not fetch a `DISALLOWED` route without the owner's decision.** Match on ISIN (59.8% of its ISINs are in `nse_stocks`); its `symbol` is stale for renamed companies. Premium fields arrive as locked teasers, list routes clamp `pageSize` to 50, `/events` is POST-only. Before building a fetcher, check the table you would write against `delivery_trend_fetcher`, the shareholding tables and the bulk/insider tables, which it largely duplicates.
+
 ## Specialized catalog feeds: StockEdge, SapphireBroking, TapeTide
 
 - **StockEdge**: `GET https://api.stockedge.com/Api/IPODashboardApi/GetOngoingIPOs` provides structured ongoing
