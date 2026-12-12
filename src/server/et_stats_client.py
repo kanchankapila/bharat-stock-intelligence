@@ -127,7 +127,10 @@ def fetch_et_stats(
             print(f"  [ET_Stats {events}] companyId={company_id} HTTP {r.status_code}")
             return None
         data = r.json()
-        rows = data.get(result_key, {}).get("list", [])
+        block = data.get(result_key, {})
+        # A company with only consolidated statements (AGL, LEAPIND) leaves `list` empty and
+        # serves them under `clist` (AF-20261212-02).
+        rows = block.get("list") or block.get("clist") or []
         return rows if rows else None
     except Exception as e:
         print(f"  [ET_Stats {events}] error: {e}")

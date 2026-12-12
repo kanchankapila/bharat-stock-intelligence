@@ -77,3 +77,29 @@ def test_fetch_et_stats_returns_none_on_non_200():
     result = esc.fetch_et_stats("11945", "Ratio", fake_session)
 
     assert result is None
+
+
+def test_fetch_et_stats_falls_back_to_clist_when_only_consolidated_rows_exist():
+    """AF-20261212-02: AGL (Allcargo Global) and LEAPIND answer bType=all with an empty `list` and
+    their consolidated statements under `clist`; reading only `list` reported them as no data."""
+    fake_response = MagicMock()
+    fake_response.status_code = 200
+    fake_response.json.return_value = {
+        "resultRatiosStatement": {"list": [], "clist": [{"interestCoverage": "5.40"}]}
+    }
+    fake_session = MagicMock()
+    fake_session.get.return_value = fake_response
+
+    assert esc.fetch_et_stats("2237285", "Ratio", fake_session) == [{"interestCoverage": "5.40"}]
+
+
+def test_fetch_et_stats_prefers_list_over_clist():
+    fake_response = MagicMock()
+    fake_response.status_code = 200
+    fake_response.json.return_value = {
+        "resultRatiosStatement": {"list": [{"interestCoverage": "1.0"}], "clist": [{"interestCoverage": "9.0"}]}
+    }
+    fake_session = MagicMock()
+    fake_session.get.return_value = fake_response
+
+    assert esc.fetch_et_stats("1", "Ratio", fake_session) == [{"interestCoverage": "1.0"}]
