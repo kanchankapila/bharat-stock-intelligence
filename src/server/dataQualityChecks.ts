@@ -2737,6 +2737,30 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
     },
   },
   {
+    id: 'screener-history-log-open-episodes-unique',
+    label: 'screener_history_log: a (provider, screener, symbol) with more than one open episode',
+    category: 'reference',
+    critical: false,
+    // AF-20261203-18: until 2026-11-20 another writer's unscoped exit closed screener_appearances the same
+    // day while the log row stayed open, so MoneyControl logged a new open episode per symbol per day:
+    // 401,625 open rows in 7,623 pairs. screener_features_fetcher reads CURRENT_DATE - entry_date of every
+    // open row, so each ghost row inflated screener_streak_days. Repaired 2026-12-13 (24,237 open remain).
+    sql: `SELECT COUNT(*) AS pairs, COALESCE(MAX(n), 0) AS worst,
+                 COALESCE(string_agg(DISTINCT source, ', '), '') AS sources
+          FROM (SELECT source, screener_id, symbol, COUNT(*) AS n FROM screener_history_log
+                WHERE exit_date IS NULL GROUP BY 1, 2, 3 HAVING COUNT(*) > 1) d`,
+    evaluate: (row) => {
+      const n = Number(row?.pairs) || 0;
+      if (n > 0) return {
+        status: 'fail',
+        detail: `${n} (screener, symbol) pair(s) hold more than one open episode (worst ${Number(row?.worst) || 0}, `
+          + `source: ${String(row?.sources)}); each extra open row inflates screener_streak_days. Close all but the newest `
+          + `episode per pair after checking the writer's exit predicate (AF-20261203-18)`,
+      };
+      return { status: 'pass', detail: 'No (provider, screener, symbol) has more than one open episode' };
+    },
+  },
+  {
     id: 'nse-stocks-tlid-unique',
     label: 'nse_stocks: a Trendlyne id carried by more than one active stock',
     category: 'reference',

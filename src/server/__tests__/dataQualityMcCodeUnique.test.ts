@@ -33,3 +33,20 @@ describe('nse-stocks-tlid-unique', () => {
     expect(check.evaluate({ shared: 0, ids: '' }, new Date()).status).toBe('pass');
   });
 });
+
+// AF-20261203-18: MoneyControl logged a new open episode per symbol per day (401,625 open rows in 7,623 pairs).
+describe('screener-history-log-open-episodes-unique', () => {
+  const check = DATA_QUALITY_CHECKS.find((c) => c.id === 'screener-history-log-open-episodes-unique')!;
+
+  it('fails when a pair holds more than one open episode', () => {
+    expect(check).toBeDefined();
+    const r = check.evaluate({ pairs: 7623, worst: 110, sources: 'moneycontrol' }, new Date());
+    expect(r.status).toBe('fail');
+    expect(r.detail).toContain('7623');
+    expect(r.detail).toContain('moneycontrol');
+  });
+
+  it('passes when every pair has at most one open episode', () => {
+    expect(check.evaluate({ pairs: 0, worst: 0, sources: '' }, new Date()).status).toBe('pass');
+  });
+});
