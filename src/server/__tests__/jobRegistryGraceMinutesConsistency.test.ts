@@ -178,6 +178,7 @@ describe('JOB_REGISTRY.graceMinutes consistency', () => {
     // budget is 30min, so the lock can legitimately hold for ~30min plus queueing, and a
     // first run against a real backlog is the slowest case it will ever see.
     'stuck-signal-resolver': "jobName: 'stuck-signal-resolver'",
+    'equisense-sync': "jobName: 'equisense-sync'",
     'ml-daily-ops': 'mlDailyOpsWorker = new Worker',
     'trendlyne-daily-fetch': 'trendlyneDailyFetchWorker = new Worker',
     'ml-weekly-data': 'mlWeeklyDataWorker = new Worker',

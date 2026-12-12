@@ -221,6 +221,7 @@ describe('JOB_REGISTRY cronPattern/everyMs mirror consistency', () => {
     // had no scheduled resolver at all -- the logic existed in scripts/ but nothing invoked it,
     // so the registry entry is the whole fix and this pin is what keeps it wired.
     { jobName: 'stuck-signal-resolver', marker: "jobName: 'stuck-signal-resolver'", label: 'operations.jobs.ts' },
+    { jobName: 'equisense-sync', marker: "jobName: 'equisense-sync'", label: 'operations.jobs.ts' },
     { jobName: 'trendlyne-ratios-monthly', marker: "jobName: 'trendlyne-ratios-monthly-check'", label: 'trendlyneWeekly.jobs.ts' },
     { jobName: 'mover-study-weekly', marker: "'mover-study-weekly'", label: 'queues.ts' },
     { jobName: 'nt-live-filter-capture', marker: "'nt-live-filter-slot'", label: 'queues.ts' },

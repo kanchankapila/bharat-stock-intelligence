@@ -30,6 +30,7 @@ export const QUEUE_RESEARCH_POSTCLOSE = 'research-postclose';
 export const QUEUE_OUTCOME_RESOLVER   = 'outcome-resolver';
 export const QUEUE_ONTOLOGY_REFRESH   = 'ontology-refresh';
 export const QUEUE_STUCK_SIGNAL_RESOLVER = 'stuck-signal-resolver';
+export const QUEUE_EQUISENSE_SYNC = 'equisense-sync';
 
 /**
  * Resolve outcomes at the given horizon. Prefer the in-process ml-api HTTP call (:8000),
@@ -321,5 +322,28 @@ export async function registerOperationsJobs(connection: any) {
     lockRenewTime: 10 * 60 * 1000,
   });
 
-  return { researchPremarket, researchPostclose, outcomeResolver, chatbotReingest, ontologyRefresh, stuckSignalResolver };
+  // Equisense results / filings / concall readings (equisense_fetcher.py, owner-approved 2026-12-12; the
+  // routes are outside the vendor's robots.txt allow-list, so the fetcher is single-threaded and paced).
+  // 12:00 UTC = 17:30 IST daily including weekends (filings and results land on Saturdays): after the
+  // exchange filings of the day and before ml-daily-ops (13:20 UTC). Incremental runs stop at the first
+  // page already stored (~15 requests); the 20 min budget covers a results-season day at the page caps.
+  const equisenseSync = await registerRepeatableJob({
+    connection,
+    queueName: QUEUE_EQUISENSE_SYNC,
+    jobName: 'equisense-sync',
+    repeat: { pattern: '0 12 * * *' },
+    jobId: 'equisense-sync',
+    removeOnComplete: 3,
+    removeOnFail: 3,
+    processor: async () => {
+      await runPython('equisense_fetcher.py', [], 20 * 60_000);
+      return { success: true };
+    },
+    monitorName: 'equisense-sync',
+    concurrency: 1,
+    lockDuration: 30 * 60 * 1000,
+    lockRenewTime: 10 * 60 * 1000,
+  });
+
+  return { researchPremarket, researchPostclose, outcomeResolver, chatbotReingest, ontologyRefresh, stuckSignalResolver, equisenseSync };
 }

@@ -584,6 +584,110 @@ CREATE TABLE IF NOT EXISTS "eps_surprise_history" (
   PRIMARY KEY ("scid", "quarter")
 );
 
+-- ── equisense_concalls ─────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS "equisense_concalls" (
+  "id" TEXT NOT NULL,
+  "content_hash" TEXT NOT NULL,
+  "isin" TEXT NOT NULL,
+  "symbol" TEXT,
+  "vendor_symbol" TEXT,
+  "company_name" TEXT,
+  "sector" TEXT,
+  "event_kind" TEXT,
+  "quarter" SMALLINT,
+  "fy" SMALLINT,
+  "event_at" TIMESTAMPTZ,
+  "short_summary" TEXT,
+  "management_guidance" TEXT,
+  "tags" TEXT,
+  "management_tone" TEXT,
+  "management_tone_reason" TEXT,
+  "guidance_revision" TEXT,
+  "guidance_revision_reason" TEXT,
+  "guidance_source" TEXT,
+  "guidance_delivery" TEXT,
+  "conviction_level" TEXT,
+  "analyst_sentiment" TEXT,
+  "management_candor" TEXT,
+  "recording_link" TEXT,
+  "raw" JSONB,
+  "first_seen_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY ("id", "content_hash")
+);
+CREATE INDEX equisense_concalls_isin_idx ON public.equisense_concalls USING btree (isin, event_at);
+CREATE INDEX equisense_concalls_seen_idx ON public.equisense_concalls USING btree (first_seen_at);
+
+-- ── equisense_filings ─────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS "equisense_filings" (
+  "id" TEXT NOT NULL,
+  "content_hash" TEXT NOT NULL,
+  "isin" TEXT NOT NULL,
+  "symbol" TEXT,
+  "vendor_symbol" TEXT,
+  "company_name" TEXT,
+  "sector" TEXT,
+  "filed_at" TIMESTAMPTZ,
+  "label" TEXT,
+  "info_type" TEXT,
+  "info_types" TEXT[],
+  "headline" TEXT,
+  "reason" TEXT,
+  "summary" TEXT,
+  "impact_score" DOUBLE PRECISION,
+  "impact_direction" TEXT,
+  "desk_judged" BOOLEAN,
+  "reading_pending" BOOLEAN,
+  "negative" BOOLEAN,
+  "pdf_url" TEXT,
+  "raw" JSONB,
+  "first_seen_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY ("id", "content_hash")
+);
+CREATE INDEX equisense_filings_isin_idx ON public.equisense_filings USING btree (isin, filed_at);
+CREATE INDEX equisense_filings_seen_idx ON public.equisense_filings USING btree (first_seen_at);
+
+-- ── equisense_results ─────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS "equisense_results" (
+  "id" TEXT NOT NULL,
+  "content_hash" TEXT NOT NULL,
+  "isin" TEXT NOT NULL,
+  "symbol" TEXT,
+  "vendor_symbol" TEXT,
+  "company_name" TEXT,
+  "sector" TEXT,
+  "quarter" SMALLINT,
+  "fy" SMALLINT,
+  "period_type" TEXT,
+  "unit" TEXT,
+  "announced_at" TIMESTAMPTZ,
+  "revenue" DOUBLE PRECISION,
+  "ebitda" DOUBLE PRECISION,
+  "profit_after_tax" DOUBLE PRECISION,
+  "opm" DOUBLE PRECISION,
+  "diluted_eps" DOUBLE PRECISION,
+  "revenue_yoy" DOUBLE PRECISION,
+  "ebitda_yoy" DOUBLE PRECISION,
+  "pat_yoy" DOUBLE PRECISION,
+  "opm_yoy_bps" DOUBLE PRECISION,
+  "eps_yoy" DOUBLE PRECISION,
+  "revenue_seq" DOUBLE PRECISION,
+  "pat_seq" DOUBLE PRECISION,
+  "result_verdict" TEXT,
+  "balance_sheet_health" TEXT,
+  "pead_index" DOUBLE PRECISION,
+  "pead_label" TEXT,
+  "pead_reason" TEXT,
+  "drift_confidence" DOUBLE PRECISION,
+  "ecs_score" DOUBLE PRECISION,
+  "summary_text" TEXT,
+  "pdf_url" TEXT,
+  "raw" JSONB,
+  "first_seen_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY ("id", "content_hash")
+);
+CREATE INDEX equisense_results_isin_idx ON public.equisense_results USING btree (isin, fy, quarter);
+CREATE INDEX equisense_results_seen_idx ON public.equisense_results USING btree (first_seen_at);
+
 -- ── et_cashflow_history ─────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS "et_cashflow_history" (
   "symbol" TEXT NOT NULL,
@@ -1219,6 +1323,17 @@ CREATE TABLE IF NOT EXISTS "intraday_regime_history" (
   "basis" DOUBLE PRECISION,
   "breadth_score" DOUBLE PRECISION,
   "pcr" REAL
+);
+
+-- ── intraday_session_shadow ─────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS "intraday_session_shadow" (
+  "session_date" DATE NOT NULL,
+  "symbol" TEXT NOT NULL,
+  "screener_score" DOUBLE PRECISION NOT NULL,
+  "bull_hits" INTEGER NOT NULL DEFAULT 0,
+  "bear_hits" INTEGER NOT NULL DEFAULT 0,
+  "computed_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY ("session_date", "symbol")
 );
 
 -- ── intraday_strategy_lifts ─────────────────────────────────────────────
@@ -3322,22 +3437,12 @@ CREATE INDEX idx_sa_date ON public.screener_appearances USING btree (appeared_da
 CREATE INDEX idx_sa_screener ON public.screener_appearances USING btree (screener_id);
 CREATE INDEX idx_scap_symbol ON public.screener_appearances USING btree (symbol, appeared_date DESC);
 
--- ── screener_catalog ─────────────────────────────────────────────
-CREATE TABLE IF NOT EXISTS "intraday_session_shadow" (
-  "session_date" DATE NOT NULL,
-  "symbol" TEXT NOT NULL,
-  "screener_score" DOUBLE PRECISION NOT NULL,
-  "bull_hits" INTEGER NOT NULL DEFAULT 0,
-  "bear_hits" INTEGER NOT NULL DEFAULT 0,
-  "computed_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
-  PRIMARY KEY ("session_date", "symbol")
-);
-
+-- ── screener_bias_overrides ─────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS "screener_bias_overrides" (
   "source" TEXT NOT NULL,
   "screener_id" TEXT NOT NULL,
   "previous_bias" TEXT,
-  "corrected_bias" TEXT CHECK (corrected_bias IN ('bullish', 'bearish', 'neutral')),
+  "corrected_bias" TEXT,
   "reason" TEXT NOT NULL,
   "applied_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
   "previous_horizon" TEXT,
@@ -3347,6 +3452,7 @@ CREATE TABLE IF NOT EXISTS "screener_bias_overrides" (
   PRIMARY KEY ("source", "screener_id")
 );
 
+-- ── screener_catalog ─────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS "screener_catalog" (
   "screener_id" TEXT NOT NULL,
   "source" TEXT NOT NULL,

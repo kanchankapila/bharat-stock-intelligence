@@ -14,6 +14,22 @@ Origin: the owner's request to close open audit rows and judge whether `measurem
 - **Left to other sessions, not touched:** vitest `docNumbersOffline` (`logger.ts` console count drift) and the SPAL/KAPSTON split repair work in `scripts/repair/` (uncommitted peer edits).
 - **Still to read:** AF-20261210-14 on `ml-daily-ops` (three InvestSights steps inside budget; `investsights_factor_scores` about 2,564 symbols for 12-11), kept out of the 18:50-00:30 window.
 
+## 2026-12-12 - Equisense results, filings and concalls fetcher built (owner-approved)
+
+Owner approved using the robots-disallowed routes for three families (results glance, filings glance, concalls list). Built `equisense_fetcher.py` (honest user agent, one request per 1.5 s, stop at the first stored page, page caps), migration `20261212120000_equisense-tables.sql` (`equisense_results`, `equisense_filings`, `equisense_concalls`, versioned by `(id, content_hash)`), job `equisense-sync` (daily 17:30 IST, `operations.jobs.ts`, mirrored in `jobRegistry.ts`), three `TABLE_FRESHNESS_CHECKS` entries, 18 tests in `test_equisense_fetcher.py` (real Postgres via `bharat_pgtest`, each negative-controlled) and `test_live_datasource_equisense.py` (run, 4 passed).
+
+| Group | Resolved via | Rows after first fill | Resolved to a symbol | Table |
+|---|---|---|---|---|
+| results glance | ISIN -> `nse_stocks.symbol` | 2,000 (announced 2026-11-12..12-12) | 616 (31%) | `equisense_results` |
+| concalls list | ISIN | 2,000 (events 2026-09-01..12-10) | 1,520 (76%) | `equisense_concalls` |
+| filings glance (10 listings) | ISIN | 6,086 (filed 2025-12-12..12-12) | 3,854 (63%) | `equisense_filings` |
+
+Measured before building: `resultAnnouncementEpoch` is never later than NSE's first broadcast of the same result (2,263 matched ISINs, median 1.7 h earlier), so it is kept as provenance and `first_seen_at` is the only as-of key. The concalls route ignores its quarter/fy/year/board filters, and includes business-update calls with null quarter. 392 of 5,569 Q2 FY27 rows have revenue 0.0 with a non-zero PAT, stored as received. The first fill found two things the tests then pinned: a filing's `label` is the listing it was reached from (5 duplicate versions, now excluded from the hash), and results are revised soon after announcement (52 of ~200 re-read rows changed pdfUrl and the financial values within hours), which is why a revision is a new row.
+
+ML value (Phase 8): not testable yet. History starts 2026-12-12 for `first_seen_at`; the vendor's own history reaches back further but its AI labels may have been written retroactively, so nothing before the capture date is point-in-time. `measurement.md` already records concall tone as no edge (475 events) and order-win reactions as over inside 15 minutes; `guidanceRevision` (RAISED/MAINTAINED/LOWERED) is the one construction we have not measured. Nothing is wired to the ranker.
+
+Left for the owner: other Equisense routes that overlap tables we hold (top-gainers, smart-money, technical patterns/screener, expectations, bulk/block/insider/SAST, events) stay catalog-only.
+
 ## 2026-12-12 - Equisense endpoint batch catalogued (catalog-only)
 
 Probed the 43 pasted `equisense.ai/api/v1` URLs once each (42 HTTP 200; `/events` answers 405 to GET and needs POST) and registered 33 templates as `curated_extra` rows in `endpoint_registry.py` (`EQUISENSE_ENDPOINTS`, all `enabled=False`, so the extra-endpoints fetcher never calls them), synced to `ai_endpoint_registry` and `url_endpoints` with probe evidence in `url_fetches` so `fetch_pass` does not crawl them. `--find-alternates` now ranks them for `delivery_pct`, `promoter_holding` and the other mapped targets.

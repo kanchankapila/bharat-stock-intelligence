@@ -584,6 +584,18 @@ const TABLE_FRESHNESS_CHECKS: TableFreshnessConfig[] = [
   // 2026-08-06 urls.txt data analysis (docs/url_explorer) -- see investsights_concall_fetcher.py.
   // Sparse by nature: the source's own "recent" window only has content when companies are
   // actively holding earnings calls, so a quiet week outside results season is not a failure.
+  // Equisense (2026-12-12), see equisense_fetcher.py. first_seen_at is OUR capture time, so these read "is the
+  // daily equisense-sync still landing new versions": results and concalls are seasonal (a quiet week outside
+  // results season is not an outage), filings arrive every day including weekends.
+  { id: 'equisense-filings-freshness', label: 'equisense_filings (AI-read exchange filings, newest first-seen)',
+    category: 'fundamentals', critical: false, table: 'equisense_filings', dateColumn: 'first_seen_at',
+    nativeDateColumn: true, tradingDayAware: false, warnDays: 3, failDays: 6 },
+  { id: 'equisense-results-freshness', label: 'equisense_results (AI-read quarterly results)',
+    category: 'fundamentals', critical: false, table: 'equisense_results', dateColumn: 'first_seen_at',
+    nativeDateColumn: true, tradingDayAware: false, warnDays: 21 },
+  { id: 'equisense-concalls-freshness', label: 'equisense_concalls (AI concall readings)',
+    category: 'fundamentals', critical: false, table: 'equisense_concalls', dateColumn: 'first_seen_at',
+    nativeDateColumn: true, tradingDayAware: false, warnDays: 14 },
   { id: 'concall-takeaways-recency', label: 'concall_takeaways (AI concall tone/takeaway)',
     category: 'fundamentals', critical: false, table: 'concall_takeaways', dateColumn: 'announcement_date', warnDays: 14 },
   // 2026-08-07 urls.txt open-source sourcing pass -- see mc_corporate_actions_fetcher.py /
