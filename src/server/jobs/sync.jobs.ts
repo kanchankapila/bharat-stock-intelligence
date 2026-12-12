@@ -250,6 +250,11 @@ async function processNSESync(_job: Job): Promise<{ success: boolean; stockCount
     // The static seed supplies mappings/classifications; the exchange masters decide which
     // instruments are active equities. Run this before downstream universe consumers.
     await T.run('nse-equity-master', () => runPython('nse_equity_master_fetcher.py', [], 120_000));
+    // AF-20261212-07: a name admitted ACTIVE here has no bar for the session the evening reconcile already
+    // ran for, so the critical ohlcv-bhavcopy-coverage check read warn until the next evening (8 names on
+    // 2026-12-12). Fill-only for the latest bhavcopy date: never corrects an existing row, no-op when the
+    // file is not there.
+    await T.run('reconcile-newly-admitted', () => runPython('reconcile_stock_ohlcv_from_bhavcopy.py', ['--overwrite=false'], 300_000));
     // Real sector/industry source (2026-08-05): backfill_sectors.py alone was a structural
     // no-op for ~95% of the universe -- its only source, confluence_signals.sector, is itself
     // populated from nse_stocks.sector (see confluenceEngine.ts's nseMap), so it can never
