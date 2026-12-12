@@ -596,6 +596,15 @@ const TABLE_FRESHNESS_CHECKS: TableFreshnessConfig[] = [
   { id: 'equisense-concalls-freshness', label: 'equisense_concalls (AI concall readings)',
     category: 'fundamentals', critical: false, table: 'equisense_concalls', dateColumn: 'first_seen_at',
     nativeDateColumn: true, tradingDayAware: false, warnDays: 14 },
+  // Trendlyne sector/industry/index map (2026-12-12), see tl_sector_map_fetcher.py. snapshot_date is the vendor's own
+  // data date, so a holiday run does not add a row: the daily table reads stale only past a long weekend. Member
+  // lists are refreshed in slices over about a week, so the newest member date moves at least weekly.
+  { id: 'tl-sector-snapshots-freshness', label: 'tl_sector_snapshots (Trendlyne sector/industry/index returns and breadth)',
+    category: 'macro', critical: false, table: 'tl_sector_snapshots', dateColumn: 'snapshot_date',
+    nativeDateColumn: true, warnDays: 3, failDays: 6 },
+  { id: 'tl-sector-members-freshness', label: 'tl_sector_members (Trendlyne sector/industry member lists, ISIN keyed)',
+    category: 'macro', critical: false, table: 'tl_sector_members', dateColumn: 'snapshot_date',
+    nativeDateColumn: true, tradingDayAware: false, warnDays: 9, failDays: 16 },
   { id: 'concall-takeaways-recency', label: 'concall_takeaways (AI concall tone/takeaway)',
     category: 'fundamentals', critical: false, table: 'concall_takeaways', dateColumn: 'announcement_date', warnDays: 14 },
   // 2026-08-07 urls.txt open-source sourcing pass -- see mc_corporate_actions_fetcher.py /

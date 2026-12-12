@@ -14,6 +14,7 @@ import { fetchIndexFullDetails, fetchIndexFundamentals, fetchIndexTechnicals } f
 import { fetchSectorTechnicalTrends } from '../sectorApiService';
 import { getOrRefreshAllStocks } from '../liveStockData';
 import { generateStockAnalysis } from '../../services/aiService';
+import { buildTlSectorMap, toTlRow } from '../tlSectorInsights';
 
 // Standard mapping between Sector definitions, MoneyControl IDs, and Database Taxonomy
 export interface SectorDefinition {
@@ -837,6 +838,62 @@ export const sectorsRouter = router({
       return rows;
     }, 3600);
   }),
+
+  // ─── 5b. Trendlyne sector / industry / index map (tl_sector_snapshots, AF-20261212-10) ───
+  // Latest vendor-dated snapshot plus the one before it (for rank change). History starts the day the
+  // tl-sector-map job first ran, so `snapshots` tells the page how much history exists instead of implying more.
+  getTlSectorMap: publicProcedure.query(async () => {
+    return fetchWithCache('sectors:tl-map', async () => {
+      const cols = `level, tl_id, name, parent_sector, nse_code, companies_count,
+        chg_1d, chg_1w, chg_1m, chg_3m, chg_6m, chg_1y, chg_3y, chg_5y, chg_10y,
+        adv_1d, dec_1d, adv_1w, dec_1w, adv_1m, dec_1m, adv_3m, dec_3m, adv_1y, dec_1y,
+        score, pe, peg, pb, roe, div_yield, sales_yoy, profit_yoy, price, high_52w, low_52w`;
+      const dates = await dbAll<any>(`
+        SELECT snapshot_date::text AS d, MAX(data_asof)::text AS data_asof, MAX(fetched_at)::text AS fetched_at
+        FROM tl_sector_snapshots GROUP BY snapshot_date ORDER BY snapshot_date DESC LIMIT 2
+      `);
+      if (dates.length === 0) return { empty: true as const };
+      const [latest, previous] = dates;
+      const load = (d: string) => dbAll<any>(`SELECT ${cols} FROM tl_sector_snapshots WHERE snapshot_date = ?::date`, [d]);
+      const [rows, prevRows, hist] = await Promise.all([
+        load(latest.d),
+        previous ? load(previous.d) : Promise.resolve([] as any[]),
+        dbGet<any>(`SELECT COUNT(DISTINCT snapshot_date)::int AS n, MIN(snapshot_date)::text AS first FROM tl_sector_snapshots`),
+      ]);
+      const map = buildTlSectorMap(rows.map(toTlRow), previous ? prevRows.map(toTlRow) : null);
+      return {
+        empty: false as const,
+        snapshotDate: latest.d as string,
+        previousSnapshotDate: (previous?.d ?? null) as string | null,
+        dataAsOf: latest.data_asof as string | null,
+        capturedAt: latest.fetched_at as string,
+        snapshots: Number(hist?.n ?? 1),
+        firstSnapshotDate: (hist?.first ?? latest.d) as string,
+        ...map,
+      };
+    }, 600);
+  }),
+
+  getTlSectorMembers: publicProcedure
+    .input(z.object({ level: z.enum(['sector', 'industry']), tlId: z.number().int().positive() }))
+    .query(async ({ input }) => {
+      return fetchWithCache(`sectors:tl-members:${input.level}:${input.tlId}`, async () => {
+        const head = await dbGet<any>(`
+          SELECT MAX(snapshot_date)::text AS d, MAX(fetched_at)::text AS fetched_at
+          FROM tl_sector_members WHERE level = ? AND tl_id = ?
+        `, [input.level, input.tlId]);
+        if (!head?.d) return { empty: true as const, members: [] as any[] };
+        const members = await dbAll<any>(`
+          SELECT isin, symbol, nse_code, name, mcap_cr, price, pe_ttm, peg_ttm, roe, piotroski,
+                 sales_yoy_q, profit_yoy_q, div_yield, durability, valuation, momentum
+          FROM tl_sector_members
+          WHERE level = ? AND tl_id = ? AND snapshot_date = ?::date
+          ORDER BY mcap_cr DESC NULLS LAST
+          LIMIT 300
+        `, [input.level, input.tlId, head.d]);
+        return { empty: false as const, snapshotDate: head.d as string, capturedAt: head.fetched_at as string, members };
+      }, 900);
+    }),
 
   // ─── 6. On-Demand AI Sector Analyst Briefing ───────────────────────────────
   generateSectorAiBriefing: expensiveProcedure

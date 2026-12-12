@@ -179,6 +179,7 @@ describe('JOB_REGISTRY.graceMinutes consistency', () => {
     // first run against a real backlog is the slowest case it will ever see.
     'stuck-signal-resolver': "jobName: 'stuck-signal-resolver'",
     'equisense-sync': "jobName: 'equisense-sync'",
+    'tl-sector-map': "jobName: 'tl-sector-map'",
     'nse-shareholding-master': "jobName: 'nse-shareholding-master'",
     'ml-daily-ops': 'mlDailyOpsWorker = new Worker',
     'trendlyne-daily-fetch': 'trendlyneDailyFetchWorker = new Worker',

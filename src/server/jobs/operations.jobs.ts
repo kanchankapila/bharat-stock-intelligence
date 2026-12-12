@@ -31,6 +31,7 @@ export const QUEUE_OUTCOME_RESOLVER   = 'outcome-resolver';
 export const QUEUE_ONTOLOGY_REFRESH   = 'ontology-refresh';
 export const QUEUE_STUCK_SIGNAL_RESOLVER = 'stuck-signal-resolver';
 export const QUEUE_EQUISENSE_SYNC = 'equisense-sync';
+export const QUEUE_TL_SECTOR_MAP = 'tl-sector-map';
 export const QUEUE_NSE_SHAREHOLDING = 'nse-shareholding-master';
 
 /**
@@ -372,5 +373,29 @@ export async function registerOperationsJobs(connection: any) {
     lockRenewTime: 10 * 60 * 1000,
   });
 
-  return { researchPremarket, researchPostclose, outcomeResolver, chatbotReingest, ontologyRefresh, stuckSignalResolver, equisenseSync, nseShareholding };
+  // Trendlyne sector / industry / index map (tl_sector_map_fetcher.py, AF-20261212-10). 11:45 UTC = 17:15 IST on
+  // trading days: Trendlyne's end-of-day figures (vendor timestamp 15:31 IST) are final, and it is clear of the
+  // 18:50 IST ml-daily-ops chain. Anonymous, sequential, 3 s apart: 5 overall calls plus a stalest-first slice of at
+  // most 25 member lists (the WAF allowance is a request COUNT shared with the other Trendlyne jobs), so 156 lists
+  // converge within a week. snapshot_date comes from the vendor's own timestamp, so a holiday run rewrites the last
+  // session's row instead of adding a day.
+  const tlSectorMap = await registerRepeatableJob({
+    connection,
+    queueName: QUEUE_TL_SECTOR_MAP,
+    jobName: 'tl-sector-map',
+    repeat: { pattern: '45 11 * * 1-5' },
+    jobId: 'tl-sector-map',
+    removeOnComplete: 3,
+    removeOnFail: 3,
+    processor: async () => {
+      await runPython('tl_sector_map_fetcher.py', [], 15 * 60_000);
+      return { success: true };
+    },
+    monitorName: 'tl-sector-map',
+    concurrency: 1,
+    lockDuration: 20 * 60 * 1000,
+    lockRenewTime: 5 * 60 * 1000,
+  });
+
+  return { researchPremarket, researchPostclose, outcomeResolver, chatbotReingest, ontologyRefresh, stuckSignalResolver, equisenseSync, nseShareholding, tlSectorMap };
 }

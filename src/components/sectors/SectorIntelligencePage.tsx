@@ -19,9 +19,10 @@ interface SectorIntelligencePageProps {
 }
 
 import { SectorIntelTab } from './SectorIntelTab';
+import { TlSectorMapTab } from './TlSectorMapTab';
 import { AsOfLine } from '../AsOfLine';
 
-type DeskTab = 'overview' | 'rotation' | 'derivatives' | 'deepdive' | 'intel';
+type DeskTab = 'overview' | 'rotation' | 'derivatives' | 'deepdive' | 'intel' | 'tlmap';
 type Timeframe = '1d' | '5d' | '1m' | '3m' | '6m' | '1y';
 
 export const SectorIntelligencePage: React.FC<SectorIntelligencePageProps> = ({
@@ -335,6 +336,19 @@ export const SectorIntelligencePage: React.FC<SectorIntelligencePageProps> = ({
           >
             <Compass className="w-4 h-4" />
             RRG & Correlation
+          </button>
+
+          <button
+            onClick={() => setActiveTab('tlmap')}
+            className={cn(
+              "px-4 py-2 rounded-xl text-xs font-bold tracking-wide transition-all flex items-center gap-2 border",
+              activeTab === 'tlmap'
+                ? "bg-fuchsia-500/10 text-fuchsia-400 border-fuchsia-500/30 shadow-lg shadow-fuchsia-500/10"
+                : "bg-slate-900/60 text-slate-400 border-slate-800 hover:text-white hover:bg-slate-800"
+            )}
+          >
+            <Activity className="w-4 h-4" />
+            Sector & Industry Map
           </button>
         </div>
 
@@ -1175,6 +1189,12 @@ export const SectorIntelligencePage: React.FC<SectorIntelligencePageProps> = ({
       {activeTab === 'intel' && (
         <div className="bsi-intel-panel min-w-0">
           <SectorIntelTab />
+        </div>
+      )}
+
+      {activeTab === 'tlmap' && (
+        <div className="bsi-intel-panel min-w-0">
+          <TlSectorMapTab onSelectStock={onSelectStock} />
         </div>
       )}
     </div>
