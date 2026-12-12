@@ -845,3 +845,11 @@ Shadow arm pushed and live. Open from the checks: AF-20261127-01/-02/-03. Check 
 - Fixed `lastFailureAt` so monitor failures retain the heartbeat attempt time instead of the prior successful output time; daily and 15-minute notifications now use the failure timestamp. Regression tests failed before the change. AF-20261210-01 tracks Windows deployment/readback.
 - The selected Windows target remains inaccessible from this Mac session (AF-20261208-17). Local Mac database/service gaps were recorded only as local evidence, not transferred to Windows. No production writes, restarts or forward-test history changes.
 - The LOW-DATA forward-test label remains protocol-correct; lowering the frozen independent-window floor would not create evidence. Full Vitest retains one unrelated stale-doc-count failure; `tsc`, focused tests, findings and backlog checks passed. No new durable memory or recurring-bug rule was needed.
+
+## 2026-12-12 - digest follow-up: pe-band, EIL, optimizer, SPAL/KAPSTON (Claude)
+
+- A peer session fixed and committed the pe-band no-EPS abort and the ratios small-tail gate (f45f836b, AF-20261212-01..03) while I did the same pe-band edit; my test file went into its commit. Check `git log` and the ledger for `AF-20261212` before starting on a digest item.
+- Ran `investsights_pe_band_fetcher.py` against production: 288/300 symbols, 306 rows (the 10 never-stored new listings sorted first and tripped the 10-in-a-row abort).
+- EIL (MoneyControl code) was on CLCIND and ELCIDIN; cleared CLCIND (AF-20261212-04, rollback csv in research/out/af-20261212). The payload has no ISIN, so ownership is by name.
+- `strategy_optimizer.py --dry-run` completed the 13-minute path that died on 12-06; real confirmation is the 12-13 ml-weekly-retrain.
+- SPAL/KAPSTON repair (AF-20261211-03): scoped dry-run 1,472 + 1,475 bars; dump `backups/bharat_intel_20261212_105844.dump` (8.56 GB, finished 11:27). The `--apply` was refused by the auto-mode classifier, so it is NOT applied; it needs the owner's go-ahead.
