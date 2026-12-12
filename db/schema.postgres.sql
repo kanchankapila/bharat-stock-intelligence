@@ -584,6 +584,35 @@ CREATE TABLE IF NOT EXISTS "eps_surprise_history" (
   PRIMARY KEY ("scid", "quarter")
 );
 
+-- ── equisense_big_bulls ─────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS "equisense_big_bulls" (
+  "id" TEXT NOT NULL,
+  "content_hash" TEXT NOT NULL,
+  "isin" TEXT NOT NULL,
+  "symbol" TEXT,
+  "vendor_symbol" TEXT,
+  "company_name" TEXT,
+  "bull_id" TEXT,
+  "bull_name" TEXT,
+  "kind" TEXT,
+  "direction" TEXT,
+  "source" TEXT,
+  "event_at" TIMESTAMPTZ,
+  "quarter_label" TEXT,
+  "percent" DOUBLE PRECISION,
+  "prev_percent" DOUBLE PRECISION,
+  "shares" DOUBLE PRECISION,
+  "shares_now" DOUBLE PRECISION,
+  "percent_of_equity" DOUBLE PRECISION,
+  "price" DOUBLE PRECISION,
+  "value_rupees" DOUBLE PRECISION,
+  "raw" JSONB NOT NULL,
+  "first_seen_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY ("id", "content_hash")
+);
+CREATE INDEX equisense_big_bulls_isin_idx ON public.equisense_big_bulls USING btree (isin, event_at DESC);
+CREATE INDEX equisense_big_bulls_seen_idx ON public.equisense_big_bulls USING btree (first_seen_at DESC);
+
 -- ── equisense_concalls ─────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS "equisense_concalls" (
   "id" TEXT NOT NULL,
@@ -617,6 +646,55 @@ CREATE TABLE IF NOT EXISTS "equisense_concalls" (
 CREATE INDEX equisense_concalls_isin_idx ON public.equisense_concalls USING btree (isin, event_at);
 CREATE INDEX equisense_concalls_seen_idx ON public.equisense_concalls USING btree (first_seen_at);
 
+-- ── equisense_deals ─────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS "equisense_deals" (
+  "id" TEXT NOT NULL,
+  "content_hash" TEXT NOT NULL,
+  "isin" TEXT NOT NULL,
+  "symbol" TEXT,
+  "vendor_symbol" TEXT,
+  "company_name" TEXT,
+  "source" TEXT,
+  "deal_type" TEXT,
+  "trade_date" DATE,
+  "disclosure_date" DATE,
+  "net_quantity" DOUBLE PRECISION,
+  "net_value_rupees" DOUBLE PRECISION,
+  "gross_value_rupees" DOUBLE PRECISION,
+  "price" DOUBLE PRECISION,
+  "num_counterparties" INTEGER,
+  "top_counterparty" TEXT,
+  "num_legs" INTEGER,
+  "person_category" TEXT,
+  "mode" TEXT,
+  "raw" JSONB NOT NULL,
+  "first_seen_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY ("id", "content_hash")
+);
+CREATE INDEX equisense_deals_isin_idx ON public.equisense_deals USING btree (isin, trade_date DESC);
+CREATE INDEX equisense_deals_seen_idx ON public.equisense_deals USING btree (first_seen_at DESC);
+
+-- ── equisense_events ─────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS "equisense_events" (
+  "id" TEXT NOT NULL,
+  "content_hash" TEXT NOT NULL,
+  "isin" TEXT,
+  "symbol" TEXT,
+  "vendor_symbol" TEXT,
+  "company_name" TEXT,
+  "event_type" TEXT,
+  "event_status" TEXT,
+  "event_at" TIMESTAMPTZ,
+  "announced_at" TIMESTAMPTZ,
+  "purpose" TEXT,
+  "details_url" TEXT,
+  "raw" JSONB NOT NULL,
+  "first_seen_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY ("id", "content_hash")
+);
+CREATE INDEX equisense_events_isin_idx ON public.equisense_events USING btree (isin, event_at DESC);
+CREATE INDEX equisense_events_seen_idx ON public.equisense_events USING btree (first_seen_at DESC);
+
 -- ── equisense_filings ─────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS "equisense_filings" (
   "id" TEXT NOT NULL,
@@ -645,6 +723,37 @@ CREATE TABLE IF NOT EXISTS "equisense_filings" (
 );
 CREATE INDEX equisense_filings_isin_idx ON public.equisense_filings USING btree (isin, filed_at);
 CREATE INDEX equisense_filings_seen_idx ON public.equisense_filings USING btree (first_seen_at);
+
+-- ── equisense_patterns ─────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS "equisense_patterns" (
+  "id" TEXT NOT NULL,
+  "content_hash" TEXT NOT NULL,
+  "isin" TEXT NOT NULL,
+  "symbol" TEXT,
+  "vendor_symbol" TEXT,
+  "company_name" TEXT,
+  "family" TEXT,
+  "direction" TEXT,
+  "stage" TEXT,
+  "timeframe" TEXT,
+  "detected_at" TIMESTAMPTZ,
+  "base_start_at" TIMESTAMPTZ,
+  "base_end_at" TIMESTAMPTZ,
+  "as_of_session" TIMESTAMPTZ,
+  "pivot" DOUBLE PRECISION,
+  "invalidation" DOUBLE PRECISION,
+  "base_high" DOUBLE PRECISION,
+  "base_low" DOUBLE PRECISION,
+  "trigger_close" DOUBLE PRECISION,
+  "volume_multiple" DOUBLE PRECISION,
+  "depth_percent" DOUBLE PRECISION,
+  "price_basis" TEXT,
+  "raw" JSONB NOT NULL,
+  "first_seen_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY ("id", "content_hash")
+);
+CREATE INDEX equisense_patterns_isin_idx ON public.equisense_patterns USING btree (isin, detected_at DESC);
+CREATE INDEX equisense_patterns_seen_idx ON public.equisense_patterns USING btree (first_seen_at DESC);
 
 -- ── equisense_results ─────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS "equisense_results" (
@@ -687,6 +796,32 @@ CREATE TABLE IF NOT EXISTS "equisense_results" (
 );
 CREATE INDEX equisense_results_isin_idx ON public.equisense_results USING btree (isin, fy, quarter);
 CREATE INDEX equisense_results_seen_idx ON public.equisense_results USING btree (first_seen_at);
+
+-- ── equisense_top_gainers ─────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS "equisense_top_gainers" (
+  "id" TEXT NOT NULL,
+  "content_hash" TEXT NOT NULL,
+  "isin" TEXT NOT NULL,
+  "symbol" TEXT,
+  "vendor_symbol" TEXT,
+  "company_name" TEXT,
+  "sector" TEXT,
+  "as_of_date" DATE,
+  "rank" SMALLINT,
+  "p_change" DOUBLE PRECISION,
+  "cmp" DOUBLE PRECISION,
+  "turnover" DOUBLE PRECISION,
+  "vol_multiple" DOUBLE PRECISION,
+  "delivery_pct" DOUBLE PRECISION,
+  "delivery_multiple" DOUBLE PRECISION,
+  "pct_from_week_high52" DOUBLE PRECISION,
+  "reason" TEXT,
+  "raw" JSONB NOT NULL,
+  "first_seen_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY ("id", "content_hash")
+);
+CREATE INDEX equisense_top_gainers_isin_idx ON public.equisense_top_gainers USING btree (isin, as_of_date DESC);
+CREATE INDEX equisense_top_gainers_seen_idx ON public.equisense_top_gainers USING btree (first_seen_at DESC);
 
 -- ── et_cashflow_history ─────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS "et_cashflow_history" (

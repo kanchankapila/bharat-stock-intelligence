@@ -14,7 +14,9 @@ from pg_test_support import pg_memory_conn  # noqa: E402
 
 import equisense_fetcher as eq
 
-MIGRATION = os.path.join(os.path.dirname(__file__), "..", "..", "..", "migrations", "20261212120000_equisense-tables.sql")
+_MIG = os.path.join(os.path.dirname(__file__), "..", "..", "..", "migrations")
+MIGRATIONS = [os.path.join(_MIG, "20261212120000_equisense-tables.sql"),
+              os.path.join(_MIG, "20261213010000_equisense-market-feeds.sql")]
 ISIN_MAP = {"INE871Z01013": "DLCL", "INE0DRT01018": "FABINO"}
 
 RESULT = {
@@ -92,10 +94,10 @@ class TestContentHash:
 
 def _db():
     con = pg_memory_conn()
-    sql = open(MIGRATION, encoding="utf-8").read()
-    sql = re.sub(r"--[^\n]*", "", sql)
-    for stmt in [s.strip() for s in sql.split(";") if s.strip()]:
-        con.execute(stmt)
+    for path in MIGRATIONS:
+        sql = re.sub(r"--[^\n]*", "", open(path, encoding="utf-8").read())
+        for stmt in [x.strip() for x in sql.split(";") if x.strip()]:
+            con.execute(stmt)
     con.commit()
     return con
 
@@ -183,3 +185,173 @@ class TestIsinMap:
         ]
         monkeypatch.setattr(eq, "query_all", lambda *_a, **_k: rows)
         assert eq.load_isin_map() == {"INE1": "NEW", "INE3": "ONLY"}
+
+
+# ---- market-wide list feeds (owner widened the approval 2026-12-13); shapes copied from live payloads ----
+DEAL = {
+    "source": "BULK", "dealDate": "2026-12-11", "tradeDate": "2026-12-11", "disclosureDate": None,
+    "isin": "INE871Z01013", "symbol": "OLDNAME", "securityName": "Dr Lalchandani Labs", "dealType": "SELL",
+    "netQuantity": -311623, "netValueRupees": -59018877.01, "grossValueRupees": 9787567050.19, "price": 208.24,
+    "numCounterparties": 1, "topCounterparty": "GRAVITON RESEARCH CAPITAL LLP", "numLegs": 2,
+    "personCategory": None, "mode": None, "marketCap": 59962.29, "pe": None,
+    "listPrice": {"cmp": 217.23, "changePct": 12.67}, "counterparties": [{"name": "GRAVITON", "netQuantity": -311623}],
+}
+BULL = {
+    "id": "SHP_mukul_agrawal_INE0DRT01018_2027_3", "bullId": "mukul_agrawal", "bullName": "Mukul Agrawal",
+    "isin": "INE0DRT01018", "symbol": "FABINO", "companyName": "Fabino", "kind": "SHP_NEW", "direction": "BUY",
+    "source": "SHP", "eventDateEpoch": 1796927400000, "quarterLabel": "11 Dec 2026", "percent": 1.84,
+    "prevPercent": None, "shares": 2224791, "sharesNow": 2224791, "percentOfEquity": None, "price": None,
+    "valueRupees": None, "valueCr": 112.0, "lastPrice": 503.55, "marketCapCr": 6094.12, "pe": None, "ecsScore": None,
+}
+GAINERS = {
+    "asOf": 1796985000000, "limit": 50, "window": "TODAY", "rows": [
+        {"isin": "INE871Z01013", "symbol": "DLCL", "companyName": "Dr Lalchandani Labs", "sector": "Healthcare",
+         "marketCap": 11415.81, "pe": 22.59, "reason": None, "cmp": 798.1, "volMultiple": 16.2, "deliveryPct": 6.74,
+         "deliveryMultiple": 0.18, "pctFromWeekHigh52": -0.08, "turnover": 1753.99, "pChange": 14.74},
+        {"isin": "INE0DRT01018", "symbol": "FABINO", "companyName": "Fabino", "sector": "Healthcare", "cmp": 22.0,
+         "pChange": 9.0, "turnover": 5.0},
+    ],
+}
+PATTERN_STOCK = {
+    "id": "run1:INE871Z01013", "runId": "run1", "isin": "INE871Z01013", "symbol": "DLCL", "company": "Dr Lalchandani",
+    "priceBasis": "UNADJUSTED_PRICE", "asOfSession": 1796927400000, "latestBarSession": 1796927400000,
+    "patterns": [
+        {"id": "INE871Z01013:RANGE_BREAKOUT:1794421800000:1796927400000:shapes-v4:DAILY", "family": "RANGE_BREAKOUT",
+         "direction": "BULLISH", "stage": "FRESH", "detectedAt": 1796927400000, "baseStartAt": 1794421800000,
+         "baseEndAt": 1796841000000, "pivot": 196.39, "invalidation": 169.0, "baseHigh": 196.39, "baseLow": 169.0,
+         "triggerClose": 217.23, "volumeMultiple": 8.15, "depthPercent": 13.94, "evidence": {"durationSessions": 20},
+         "timeframe": "DAILY"},
+        {"id": "INE871Z01013:CUP:1:2:shapes-v4:DAILY", "family": "CUP", "direction": "BULLISH", "stage": "DEVELOPING",
+         "detectedAt": 1796927400000, "timeframe": "DAILY"},
+    ],
+}
+EVENT = {
+    "eventId": "INE0QHY01011_Q2_FY2027_RESULT", "stockName": "Gconnect Logitech", "stockSymbol": "GCONNECT",
+    "eventType": "RESULT", "eventStatus": "SCHEDULED", "eventDateTime": 1796841000000,
+    "eventAnnouncementTime": 1796648642000, "purpose": "To approve Un-Audited Financials",
+    "detailsUrl": "https://www.bseindia.com/x.pdf", "createdAt": 1796648654351, "updatedAt": 1796648654351,
+}
+
+
+def _raw_pager(pages, key="content"):
+    """Serves the raw vendor envelope the real fetch_page returns for each feed, counting calls."""
+    calls = []
+
+    def fetch(_s, path, params, **_k):
+        calls.append((path, dict(params)))
+        i = params.get("page", 0)
+        return pages(i, params) if callable(pages) else pages[min(i, len(pages) - 1)]
+    fetch.calls = calls
+    return fetch
+
+
+class TestMarketFeedParsers:
+    def test_deal_id_is_derived_from_the_economic_key_and_symbol_from_isin(self):
+        r = eq.parse_deal(DEAL, ISIN_MAP)
+        assert r["id"] == "BULK:2026-12-11:INE871Z01013:SELL::" and r["symbol"] == "DLCL"
+        assert r["net_quantity"] == -311623 and r["trade_date"].isoformat() == "2026-12-11"
+        assert r["top_counterparty"] == "GRAVITON RESEARCH CAPITAL LLP" and r["vendor_symbol"] == "OLDNAME"
+
+    def test_deals_that_differ_only_by_person_category_or_mode_keep_separate_ids(self):
+        base = eq.parse_deal({**DEAL, "source": "BLOCK"}, ISIN_MAP)["id"]
+        assert eq.parse_deal({**DEAL, "source": "BLOCK", "personCategory": "Promoter"}, ISIN_MAP)["id"] != base
+        assert eq.parse_deal({**DEAL, "source": "BLOCK", "mode": "Market"}, ISIN_MAP)["id"] != base
+
+    def test_deal_without_a_date_or_isin_is_skipped(self):
+        assert eq.parse_deal({**DEAL, "tradeDate": None, "dealDate": None}, ISIN_MAP) is None
+        assert eq.parse_deal({**DEAL, "isin": None}, ISIN_MAP) is None
+
+    def test_deal_price_context_is_not_stored_or_hashed(self):
+        assert eq.parse_deal({**DEAL, "marketCap": 1.0}, ISIN_MAP)["content_hash"] == eq.parse_deal(DEAL, ISIN_MAP)["content_hash"]
+        assert "listPrice" not in eq.parse_deal(DEAL, ISIN_MAP)["raw"]
+
+    def test_big_bull_price_derived_fields_do_not_make_a_new_version(self):
+        a = eq.parse_big_bull(BULL, ISIN_MAP)
+        b = eq.parse_big_bull({**BULL, "lastPrice": 999.0, "valueCr": 1.0, "marketCapCr": 1.0}, ISIN_MAP)
+        assert a["content_hash"] == b["content_hash"] and a["symbol"] == "FABINO" and a["kind"] == "SHP_NEW"
+        assert a["event_at"].isoformat().startswith("2026-12-1")
+        assert eq.parse_big_bull({**BULL, "percent": 2.5}, ISIN_MAP)["content_hash"] != a["content_hash"]
+
+    def test_top_gainer_id_carries_the_vendor_as_of_date_and_rank_is_position(self):
+        rows = eq.unpack_top_gainers(GAINERS)[0]
+        a, b = (eq.parse_top_gainer(r, ISIN_MAP) for r in rows)
+        assert a["id"] == "2026-12-11:INE871Z01013" and a["rank"] == 1 and b["rank"] == 2
+        assert a["as_of_date"].isoformat() == "2026-12-11" and a["p_change"] == 14.74
+        assert "marketCap" not in a["raw"]
+
+    def test_patterns_flatten_to_one_row_per_pattern_with_the_stock_identity(self):
+        rows, has_next = eq.unpack_patterns({"content": [PATTERN_STOCK], "hasNext": True})
+        assert has_next is True and len(rows) == 2
+        r = eq.parse_pattern(rows[0], ISIN_MAP)
+        assert r["id"].endswith(":DAILY") and r["symbol"] == "DLCL" and r["family"] == "RANGE_BREAKOUT"
+        assert r["stage"] == "FRESH" and r["pivot"] == 196.39 and r["price_basis"] == "UNADJUSTED_PRICE"
+        assert r["as_of_session"] is not None
+
+    def test_pattern_stage_change_is_a_new_version_but_a_new_session_alone_is_not(self):
+        rows, _ = eq.unpack_patterns({"content": [PATTERN_STOCK], "hasNext": False})
+        base = eq.parse_pattern(rows[0], ISIN_MAP)["content_hash"]
+        later = eq.parse_pattern({**rows[0], "asOfSession": 1797927400000}, ISIN_MAP)["content_hash"]
+        moved = eq.parse_pattern({**rows[0], "stage": "TRIGGERED"}, ISIN_MAP)["content_hash"]
+        assert later == base and moved != base
+
+    def test_event_isin_comes_from_the_event_id_prefix(self):
+        r = eq.parse_event(EVENT, {"INE0QHY01011": "GCONNECT"})
+        assert r["isin"] == "INE0QHY01011" and r["symbol"] == "GCONNECT" and r["event_type"] == "RESULT"
+        assert r["event_at"] is not None and r["purpose"].startswith("To approve")
+        assert eq.parse_event({**EVENT, "eventId": "weird"}, {})["isin"] is None
+        assert eq.parse_event({**EVENT, "updatedAt": 5}, {})["content_hash"] == eq.parse_event(EVENT, {})["content_hash"]
+
+
+class TestMarketFeedCrawl:
+    def test_deals_early_stop_like_the_other_listings(self):
+        con = _db()
+        p0 = {"content": [DEAL, {**DEAL, "dealType": "BUY"}], "hasNext": True}
+        p1 = {"content": [{**DEAL, "isin": "INE0DRT01018"}], "hasNext": False}
+        s1 = eq.crawl(None, con, "deals", ISIN_MAP, pace=0, fetch=_raw_pager([p0, p1]))
+        assert s1["new"] == 3 and s1["pages"] == 2
+        s2 = eq.crawl(None, con, "deals", ISIN_MAP, pace=0, fetch=_raw_pager([p0, p1]))
+        assert s2["new"] == 0 and s2["pages"] == 1
+
+    def test_deals_ask_for_the_all_sources_window(self):
+        f = _raw_pager([{"content": [], "hasNext": False}])
+        eq.crawl(None, _db(), "deals", ISIN_MAP, pace=0, fetch=f)
+        params = f.calls[0][1]
+        assert params["source"] == "ALL" and params["days"] == 14 and params["pageSize"] == 50
+
+    def test_big_bulls_is_one_unpaged_request_and_idempotent(self):
+        con = _db()
+        f = _raw_pager([[BULL]])
+        s = eq.crawl(None, con, "big_bulls", ISIN_MAP, pace=0, fetch=f)
+        assert s["new"] == 1 and len(f.calls) == 1 and "page" not in f.calls[0][1]
+        assert eq.crawl(None, con, "big_bulls", ISIN_MAP, pace=0, fetch=_raw_pager([[BULL]]))["new"] == 0
+
+    def test_top_gainers_store_a_snapshot_and_a_rerun_adds_nothing(self):
+        con = _db()
+        s = eq.crawl(None, con, "top_gainers", ISIN_MAP, pace=0, fetch=_raw_pager([GAINERS]))
+        assert s["new"] == 2 and s["unresolved"] == 0
+        assert eq.crawl(None, con, "top_gainers", ISIN_MAP, pace=0, fetch=_raw_pager([GAINERS]))["new"] == 0
+        assert con.execute("SELECT count(*) FROM equisense_top_gainers WHERE rank = 1").fetchone()[0] == 1
+
+    def test_patterns_do_not_early_stop_because_a_later_page_can_move_stage(self):
+        con = _db()
+        s2 = {**PATTERN_STOCK, "id": "run1:INE0DRT01018", "isin": "INE0DRT01018",
+              "patterns": [{**PATTERN_STOCK["patterns"][0], "id": "INE0DRT01018:RB:DAILY"}]}
+        pages = [{"content": [PATTERN_STOCK], "hasNext": True}, {"content": [s2], "hasNext": False}]
+        eq.crawl(None, con, "patterns", ISIN_MAP, pace=0, fetch=_raw_pager(pages))
+        moved = {**s2, "patterns": [{**s2["patterns"][0], "stage": "TRIGGERED"}]}
+        pages2 = [pages[0], {"content": [moved], "hasNext": False}]
+        f = _raw_pager(pages2)
+        s = eq.crawl(None, con, "patterns", ISIN_MAP, pace=0, fetch=f)
+        assert len(f.calls) == 2 and s["new"] == 1, "an unchanged first page must not hide a changed second page"
+
+    def test_events_are_a_post_with_a_dated_window_and_one_based_pages(self):
+        con = _db()
+        f = _raw_pager(lambda i, p: {"items": [EVENT], "totalPages": 1, "page": 1})
+        s = eq.crawl(None, con, "events", {"INE0QHY01011": "GCONNECT"}, pace=0, fetch=f)
+        assert s["new"] == 1 and f.calls[0][1]["page"] == 1 and f.calls[0][1]["type"] == "RESULT"
+        assert f.calls[0][1]["endTime"] > f.calls[0][1]["startTime"] > 1_600_000_000_000
+        assert eq.SOURCES["events"]["method"] == "POST"
+
+    def test_every_new_feed_is_a_registered_source_with_a_stored_table(self):
+        for name in ("deals", "big_bulls", "top_gainers", "patterns", "events"):
+            assert eq.SOURCES[name]["table"] in eq.COLS

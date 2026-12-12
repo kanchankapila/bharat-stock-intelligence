@@ -596,6 +596,24 @@ const TABLE_FRESHNESS_CHECKS: TableFreshnessConfig[] = [
   { id: 'equisense-concalls-freshness', label: 'equisense_concalls (AI concall readings)',
     category: 'fundamentals', critical: false, table: 'equisense_concalls', dateColumn: 'first_seen_at',
     nativeDateColumn: true, tradingDayAware: false, warnDays: 14 },
+  // Equisense market feeds (2026-12-13), alternates to our own flow/mover/pattern sources. Same clock: first_seen_at.
+  // Deals and big-bulls only land on trading days, so a long weekend is 3-4 quiet days; patterns and the gainer
+  // board are rewritten per session; events (upcoming board meetings) are sparse outside results season.
+  { id: 'equisense-deals-freshness', label: 'equisense_deals (bulk/block deals, newest first-seen)',
+    category: 'flows', critical: false, table: 'equisense_deals', dateColumn: 'first_seen_at',
+    nativeDateColumn: true, tradingDayAware: false, warnDays: 4, failDays: 8 },
+  { id: 'equisense-big-bulls-freshness', label: 'equisense_big_bulls (named-investor stake changes)',
+    category: 'flows', critical: false, table: 'equisense_big_bulls', dateColumn: 'first_seen_at',
+    nativeDateColumn: true, tradingDayAware: false, warnDays: 7 },
+  { id: 'equisense-top-gainers-freshness', label: 'equisense_top_gainers (vendor end-of-day gainer board)',
+    category: 'signals', critical: false, table: 'equisense_top_gainers', dateColumn: 'first_seen_at',
+    nativeDateColumn: true, tradingDayAware: false, warnDays: 4, failDays: 8 },
+  { id: 'equisense-patterns-freshness', label: 'equisense_patterns (detected chart patterns)',
+    category: 'signals', critical: false, table: 'equisense_patterns', dateColumn: 'first_seen_at',
+    nativeDateColumn: true, tradingDayAware: false, warnDays: 4, failDays: 8 },
+  { id: 'equisense-events-freshness', label: 'equisense_events (upcoming results board meetings)',
+    category: 'fundamentals', critical: false, table: 'equisense_events', dateColumn: 'first_seen_at',
+    nativeDateColumn: true, tradingDayAware: false, warnDays: 21 },
   // Trendlyne sector/industry/index map (2026-12-12), see tl_sector_map_fetcher.py. snapshot_date is the vendor's own
   // data date, so a holiday run does not add a row: the daily table reads stale only past a long weekend. Member
   // lists are refreshed in slices over about a week, so the newest member date moves at least weekly.
