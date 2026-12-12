@@ -226,3 +226,110 @@ def test_in_band_demerger_factor_applies_only_when_a_declared_action_made_it(pg_
         assert after[('DMRG', d[8])] == before[('DMRG', d[8])]
     else:
         assert [after[('DMRG', x)] for x in d] == [before[('DMRG', x)] for x in d]
+
+
+# ── --auto (owner decision 2026-12-12, AF-20261211-03): only what TEJ confirms, nothing else ────────
+
+def _changed(before, after):
+    return {k[0] for k in before if before[k] != after[k]}
+
+
+def test_auto_repairs_only_symbols_whose_actions_tej_confirms(pg_conn, dump):
+    m, d = _load(), _seed(pg_conn)
+    before = _snap(pg_conn)
+    assert m.main(['--auto', '--apply', '--dump-path', dump], conn=pg_conn,
+                  confirm=lambda sym, a: sym == 'SPLT') == 0
+    assert _changed(before, _snap(pg_conn)) == {'SPLT'}
+
+
+def test_auto_leaves_everything_manual_when_tej_confirms_nothing(pg_conn, dump, capsys):
+    m, d = _load(), _seed(pg_conn)
+    before = _snap(pg_conn)
+    assert m.main(['--auto', '--apply', '--dump-path', dump], conn=pg_conn,
+                  confirm=lambda sym, a: False) == 0
+    assert _snap(pg_conn) == before
+    assert 'left manual' in capsys.readouterr().out
+
+
+def test_auto_holds_a_symbol_whose_seam_does_not_match_its_factor(pg_conn, dump):
+    m, d = _load(), _seed(pg_conn)
+    before = _snap(pg_conn)
+    m.main(['--auto', '--apply', '--dump-path', dump], conn=pg_conn, confirm=lambda sym, a: True)
+    assert 'MISM' not in _changed(before, _snap(pg_conn))
+
+
+def test_tej_confirms_needs_the_same_factor_inside_the_window(pg_conn):
+    m = _load()
+    act = {'ex': date(2026, 12, 10), 'factor': 0.2}
+    assert m.tej_confirms([(date(2026, 12, 10), 0.2)], act)
+    assert m.tej_confirms([(date(2026, 12, 8), 0.2)], act)
+    assert not m.tej_confirms([(date(2026, 12, 10), 0.25)], act)
+    assert not m.tej_confirms([(date(2026, 11, 20), 0.2)], act)
+    assert not m.tej_confirms([], act)
+
+
+def test_an_unreachable_tej_confirms_nothing_and_fails_the_run(pg_conn, dump, monkeypatch):
+    m, d = _load(), _seed(pg_conn)
+    import repair_tej_truth as tej
+
+    def boom(sym):
+        raise RuntimeError('TEJ answered HTTP 503')
+    monkeypatch.setattr(tej, 'fetch_actions', boom)
+    before = _snap(pg_conn)
+    assert m.main(['--auto', '--apply', '--dump-path', dump], conn=pg_conn) == 1
+    assert _snap(pg_conn) == before
+
+
+def test_auto_takes_the_newest_verified_dump_and_refuses_without_one(pg_conn, tmp_path, monkeypatch):
+    import os, time
+    m, d = _load(), _seed(pg_conn)
+    monkeypatch.setenv('PG_BACKUP_DIR', str(tmp_path))
+    before = _snap(pg_conn)
+    assert m.main(['--auto', '--apply'], conn=pg_conn, confirm=lambda s, a: True) == 2
+    assert _snap(pg_conn) == before
+    stale = tmp_path / 'bharat_intel_20261101_231500.dump'
+    stale.write_bytes(b'PGDMP\x01\x0e\x00' + b'\x00' * 64)
+    os.utime(stale, (time.time() - 40 * 3600,) * 2)
+    (tmp_path / 'bharat_intel_20261212_105844.dump.partial').write_bytes(b'PGDMP' + b'\x00' * 64)
+    (tmp_path / 'bharat_intel_20261212_000000.dump').write_bytes(b'not a dump')
+    assert m.find_recent_dump() is None
+    good = tmp_path / 'bharat_intel_20261212_110000.dump'
+    good.write_bytes(b'PGDMP\x01\x0e\x00' + b'\x00' * 64)
+    assert m.find_recent_dump() == str(good)
+    assert m.main(['--auto', '--apply'], conn=pg_conn, confirm=lambda sym, a: sym == 'SPLT') == 0
+    assert _changed(before, _snap(pg_conn)) == {'SPLT'}
+
+
+def test_auto_holds_a_symbol_that_also_shows_an_unreviewed_seam(pg_conn, dump):
+    m = _load()
+    pg_conn.execute("CREATE TABLE stock_ohlcv (symbol TEXT, date DATE, open FLOAT8, high FLOAT8, "
+                    "low FLOAT8, close FLOAT8, volume BIGINT, is_suspect BIGINT DEFAULT 0)")
+    pg_conn.execute("CREATE TABLE ohlcv_adjustment_factors (symbol TEXT, ex_date DATE, factor REAL, source TEXT)")
+    pg_conn.execute("CREATE TABLE stock_corporate_action_history (symbol TEXT, action_type TEXT, "
+                    "record_date DATE, ratio_factor REAL)")
+    days = [D0 + timedelta(days=i) for i in range(30)]
+    closes = [100] * 9 + [50] * 11 + [25] * 10
+    for dd, c in zip(days, closes):
+        pg_conn.execute("INSERT INTO stock_ohlcv (symbol, date, open, high, low, close, volume) "
+                        "VALUES ('TWOA',?,?,?,?,?,1000)", (dd, c, c * 1.01, c * 0.99, c))
+    pg_conn.execute("INSERT INTO ohlcv_adjustment_factors VALUES ('TWOA', ?, 0.2, 'mc')", (days[9],))   # 0.5 seen
+    pg_conn.execute("INSERT INTO ohlcv_adjustment_factors VALUES ('TWOA', ?, 0.5, 'mc')", (days[20],))  # clean
+    pg_conn.commit()
+    before = _snap(pg_conn)
+    m.main(['--auto', '--apply', '--dump-path', dump], conn=pg_conn, confirm=lambda sym, a: True)
+    assert _snap(pg_conn) == before
+    m.main(['--apply', '--dump-path', dump], conn=pg_conn)
+    assert _snap(pg_conn) != before, 'the manual run still repairs the clean action'
+
+
+def test_scheduled_entry_runs_the_repair_in_auto_apply_mode(monkeypatch):
+    import runpy, sys
+    _load()
+    sys.path.insert(0, os.path.join(REPO, 'scripts', 'repair'))
+    import repair_unadjusted_splits as rus
+    seen = []
+    monkeypatch.setattr(sys, 'argv', ['auto_split_repair.py'])
+    monkeypatch.setattr(rus, 'main', lambda argv=None, conn=None, confirm=None: seen.append(argv) or 0)
+    with pytest.raises(SystemExit) as e:
+        runpy.run_path(os.path.join(REPO, 'src', 'server', 'auto_split_repair.py'), run_name='__main__')
+    assert e.value.code == 0 and seen == [['--auto', '--apply']]

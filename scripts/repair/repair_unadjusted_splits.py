@@ -29,6 +29,13 @@ compress_chunk calls recompress them.
 
     python scripts/repair/repair_unadjusted_splits.py                 # dry-run
     python scripts/repair/repair_unadjusted_splits.py --apply --dump-path stock_ohlcv.dump
+
+Automatic mode (owner decision 2026-12-12, AF-20261211-03): `--auto` repairs a symbol only when EVERY
+action the data shows for it is a clean split/bonus whose factor TEJ lists on the same ex-date window
+(api.tejhq.dev/v1/actions/{symbol}, within TEJ_TOL); anything else (ratio mismatch, inverse-only,
+no TEJ row, TEJ unreachable) is reported and left for a manual run. With --apply it takes the newest
+verified nightly dump itself (PG_BACKUP_DIR or backups/, within MAX_DUMP_AGE_HOURS) and refuses
+without one. Run on a schedule through src/server/auto_split_repair.py.
 """
 from __future__ import annotations
 
@@ -38,7 +45,7 @@ import sys
 from datetime import date, timedelta
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _common import Op, parser, run  # noqa: E402
+from _common import Op, dump_problem, parser, run  # noqa: E402
 from ohlcv_adjust import DEADBAND  # noqa: E402  no real action is closer to 1.0 than this
 
 TOL = 0.10          # |observed seam ratio / factor - 1|: IRCTC's ex-date session moved 10.6%
@@ -49,6 +56,9 @@ REPORT_GAP = 0.35   # the AF-20261008-37 threshold, for the summary only
 CIRCUIT_BAND = (0.75, 1.25)
 DECLARED_SOURCES = ('declared_action_seam', 'declared_action')
 RAW_TOL = 0.02      # stored/raw vs the expected basis: Yahoo-sourced bars sit within ~0.5% of raw
+TEJ_TOL = 1e-4      # --auto: TEJ's factor against the one the repair would apply; a different ratio is not 'exact'
+APPLICABLE = ('full_history', 'seam_segment')
+UNREVIEWED = ('ratio_mismatch', 'review_inverse_only')
 
 _PREFILTER = f"""
 WITH s AS (
@@ -215,9 +225,9 @@ def _raw_closes(conn, symbol):
         (symbol,)).fetchall()}
 
 
-def plan(conn, only=None):
+def plan(conn, only=None, confirm=None):
     conn.execute("SET LOCAL timescaledb.max_tuples_decompressed_per_dml_transaction = 0")
-    ops, notes, summary, touched = [], [], {}, []
+    ops, notes, summary, touched, held_n = [], [], {}, [], 0
     has_raw = _has(conn, 'nse_universe_history')
     symbols = [r[0] for r in conn.execute(_PREFILTER).fetchall()]
     if only:
@@ -229,6 +239,14 @@ def plan(conn, only=None):
         by_date = {b[0]: b for b in series}
         idx = {b[0]: i for i, b in enumerate(series)}
         acts = find_actions(series, _events(conn, sym), _raw_closes(conn, sym) if has_raw else None)
+        if confirm:
+            held = [a for a in acts if a['cls'] in UNREVIEWED
+                    or (a['cls'] in APPLICABLE and a['dates'] and not confirm(sym, a))]
+            if held:
+                held_n += 1
+                notes.append(f"{sym:12s} left manual: " + ", ".join(
+                    f"{a['ex']} x{a['factor']:.4g} {a['cls']}" for a in held))
+                continue
         for a in acts:
             if a['cls'] in ('already_adjusted', 'circuit_band_undeclared'):
                 summary[a['cls']] = summary.get(a['cls'], 0) + 1
@@ -256,6 +274,8 @@ def plan(conn, only=None):
                       "low = o.low * v.m, close = o.close * v.m, "
                       f"volume = round(o.volume / v.m)::bigint {_UPDATE_FROM}", params))
     notes.append("classes: " + ", ".join(f"{k}={v}" for k, v in sorted(summary.items())))
+    if confirm:
+        notes.append(f"auto: {len(ops)} symbols repaired, {held_n} left manual")
     if touched and _has_chunks(conn):
         lo, hi = min(t[1] for t in touched), max(t[2] for t in touched)
         ch = conn.execute(
@@ -275,12 +295,58 @@ def _has_chunks(conn):
                              "'timescaledb_information' AND table_name = 'chunks'").fetchall())
 
 
-def main(argv=None, conn=None) -> int:
+def tej_confirms(factors, action):
+    """True when one of TEJ's [(ex_date, factor)] sits within WINDOW_DAYS of the action's ex-date and
+    equals the factor the repair would apply."""
+    return any(abs((ex - action['ex']).days) <= WINDOW_DAYS and abs(f / action['factor'] - 1) <= TEJ_TOL
+               for ex, f in factors)
+
+
+def make_tej_confirm(errors):
+    """confirm(symbol, action) over the live TEJ feed, one request per symbol; a failed fetch counts in
+    `errors` and confirms nothing."""
+    import repair_tej_truth as tej
+    cache = {}
+
+    def confirm(sym, action):
+        if sym not in cache:
+            try:
+                cache[sym] = tej.tej_factors(tej.fetch_actions(sym).get("data", []))
+            except Exception as e:      # an unreachable feed must hold the repair, not crash the run
+                errors.append(f"{sym}: {e}")
+                cache[sym] = []
+        return tej_confirms(cache[sym], action)
+    return confirm
+
+
+def find_recent_dump():
+    """Newest verified nightly dump (backup_pg publishes `.dump` only after reading it back) that
+    dump_problem accepts, else None."""
+    from pathlib import Path
+    base = Path(os.environ.get("PG_BACKUP_DIR") or Path(__file__).resolve().parents[2] / "backups")
+    for p in sorted(base.glob("bharat_intel_*.dump"), key=lambda q: q.stat().st_mtime, reverse=True):
+        if dump_problem(str(p)) is None:
+            return str(p)
+    return None
+
+
+def main(argv=None, conn=None, confirm=None) -> int:
     ap = parser(__doc__)
     ap.add_argument("--symbols", help="comma-separated: repair only these (each verified against TEJ/Yahoo first)")
+    ap.add_argument("--auto", action="store_true",
+                    help="repair only symbols whose every action TEJ confirms; pick the newest nightly dump")
     args = ap.parse_args(argv)
     only = {s.strip().upper() for s in args.symbols.split(",") if s.strip()} if args.symbols else None
-    return run(args, conn, lambda c: plan(c, only))
+    errors: list = []
+    if args.auto:
+        confirm = confirm or make_tej_confirm(errors)
+        if args.apply and not args.dump_path:
+            args.dump_path = find_recent_dump()
+    rc = run(args, conn, lambda c: plan(c, only, confirm if args.auto else None))
+    if errors:
+        print(f"TEJ unreachable for {len(errors)} symbols, left manual: " + "; ".join(errors[:5]))
+        return rc or 1
+    return rc
 
 
 if __name__ == "__main__":

@@ -1247,8 +1247,10 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
     // AF-20261008-41. ohlcv_adjust.py writes adjustment FACTORS, not adjusted bars, while
     // stock_ohlcv's daily writers append raw prices. That left 76 split/bonus-shaped gaps for
     // technicals, ATR geometry and outcome graders to read as real moves. The repair is an
-    // explicit, backup-gated production rewrite; this monitor deliberately does not automate
-    // it. It detects a recurrence early and names the dry-run-first repair. The verdict window
+    // explicit, backup-gated production rewrite. Since 2026-12-12 (AF-20261211-03) ml-daily-ops runs
+    // auto_split_repair.py, which applies it to a symbol whose every action TEJ confirms; this monitor
+    // names what that leaves (no TEJ row, ratio mismatch, no factor row yet) for a manual run of the
+    // dry-run-first repair. The verdict window
     // is the last 10 sessions so already-triaged historical ratio mismatches do not warn
     // forever; 45 days of bars gives LAG() prior history at the left edge. Seam definition is
     // repair_unadjusted_splits.py's: zero-volume bars are synthetic and dropped before LAG, and

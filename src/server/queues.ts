@@ -883,6 +883,13 @@ async function processMlDailyOps(job: Job): Promise<{ success: boolean; skipped?
   await T.run('reconcile-stock-ohlcv',
     () => runPython('reconcile_stock_ohlcv_from_bhavcopy.py', [], 10 * 60_000));
 
+  // Back-adjust a split/bonus whose factor TEJ confirms (owner decision 2026-12-12, AF-20261211-03):
+  // before bad-print flagging and outcome labels, which would otherwise read the ex-date as a -80%
+  // move. Takes the newest verified nightly dump itself and refuses without one; anything TEJ does
+  // not confirm stays a manual run of scripts/repair/repair_unadjusted_splits.py. Measured 62 s.
+  await runPython('auto_split_repair.py', [], 10 * 60_000)
+    .catch(e => T.fail('auto-split-repair', e));
+
   // Flag bad-print OHLCV bars first so outcome labels skip them (ohlcv_quality.is_suspect).
   await runPython('ohlcv_quality.py', ['--no-ingest'], 600_000)
     .catch(e => T.fail('ohlcv_quality flag', e));
