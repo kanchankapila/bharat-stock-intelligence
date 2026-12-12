@@ -400,4 +400,148 @@ WHERE e.symbol = :symbol AND e.horizon_days = 5 AND e.signal_date <= :as_of""",
                    "different distributions and must not be averaged together.",
                    "Path statistics make stop placement answerable: the terminal return alone "
                    "cannot say whether the trade was ever viable.")),
+
+        # Added 2026-12-12 from INDIAN_MARKET_TRADING_KNOWLEDGE.md. The thresholds are that
+        # document's conventions, not measurements on this platform; the metrics expose
+        # the platform's own columns so the conventions can be tested, not assumed.
+        M(name="vix_mmi_latest",
+          label="India VIX and Market Mood Index, latest",
+          description="The most recent India VIX and Market Mood Index readings at or "
+                      "before the as-of date, with the convention band each falls in.",
+          sql="""SELECT r.vix, r.mmi, r.date AS as_of,
+       CASE WHEN r.vix IS NULL THEN NULL
+            WHEN r.vix < 12 THEN 'calm'
+            WHEN r.vix < 15 THEN 'normal'
+            WHEN r.vix < 20 THEN 'neutral'
+            WHEN r.vix <= 28 THEN 'elevated'
+            ELSE 'panic' END AS vix_band,
+       CASE WHEN r.mmi IS NULL THEN NULL
+            WHEN r.mmi < 30 THEN 'extreme_fear'
+            WHEN r.mmi < 50 THEN 'fear'
+            WHEN r.mmi < 70 THEN 'greed'
+            ELSE 'extreme_greed' END AS mmi_zone
+FROM intraday_regime_history r
+WHERE r.date <= :as_of AND (r.vix IS NOT NULL OR r.mmi IS NOT NULL)
+ORDER BY r.date DESC, r.computed_at DESC
+LIMIT 1""",
+          entity="RegimeState", source_tables=("intraday_regime_history",),
+          unit="index_points", grain="per session snapshot", cadence="intraday",
+          timing="context", derivation="vendor", graded_status="ungraded",
+          params=("as_of",),
+          synonyms=("vix", "india vix", "volatility index", "mmi", "market mood index",
+                    "fear and greed", "risk appetite"),
+          caveats=("Band edges (12 / 15 / 20 / 28 for VIX, 30 / 50 / 70 for MMI) come from an "
+                   "external playbook; no reading here has been graded against forward "
+                   "returns, so a band is a label, not a signal.",
+                   "`mmi` is filled on a small share of rows (196 of 2,540 on 2026-12-12) "
+                   "while `vix` is nearly complete: a NULL band means unrecorded, not neutral.",
+                   "Observed 2026-07..12 range is narrow (VIX 10.4 to 18.4, MMI 45 to 65), so "
+                   "the elevated and panic bands have never been observed on this platform.",
+                   "A regime gate here only re-blends engine weights; it is not a position-size "
+                   "rule until a measured edge says so.")),
+
+        M(name="fo_ban_flag_latest",
+          label="F&O ban flag for a session",
+          description="Whether the symbol is on the exchange F&O ban list for the as-of "
+                      "session, plus the latest ban date this platform has captured.",
+          sql="""SELECT EXISTS (
+           SELECT 1 FROM nse_fo_ban_list b
+           WHERE b.symbol = :symbol AND b.trade_date = CAST(:as_of AS date)
+       ) AS in_ban_list,
+       (SELECT max(b2.trade_date) FROM nse_fo_ban_list b2
+        WHERE b2.trade_date <= CAST(:as_of AS date)) AS latest_captured_ban_date""",
+          entity="TradabilityConstraint", source_tables=("nse_fo_ban_list",),
+          unit=None, grain="(symbol, trade_date)", cadence="daily",
+          timing="coincident", derivation="vendor", graded_status="live",
+          synonyms=("fno ban", "f&o ban", "ban period", "mwpl", "position limit",
+                    "no fresh positions"),
+          caveats=("A TRADABILITY CONSTRAINT, not a signal: new positions in a banned "
+                   "contract are disallowed regardless of the setup.",
+                   "No row on a day nothing is banned, so `in_ban_list` false means either not "
+                   "banned or not captured: compare `latest_captured_ban_date` to the as-of "
+                   "date. History starts 2026-11-19 because NSE serves only the current file.",
+                   "`trade_date` is the NEXT session the ban applies to, as published.")),
+
+        M(name="futures_oi_buildup_latest",
+          label="Futures OI buildup, latest near-month row",
+          description="The most recent stock-futures open-interest buildup label with its "
+                      "percentage OI change, rollover and basis for the nearest expiry.",
+          sql="""SELECT f.oi_buildup, f.oi_pct_change, f.rollover_pct, f.basis,
+       f.expiry, f.date AS as_of
+FROM stock_futures_oi_history f
+WHERE f.symbol = :symbol AND f.date <= :as_of AND f.source = 'moneycontrol'
+ORDER BY f.date DESC, f.expiry ASC
+LIMIT 1""",
+          entity="FuturesPositioning", source_tables=("stock_futures_oi_history",),
+          unit="percent", grain="(symbol, date, expiry)", cadence="daily",
+          timing="coincident", derivation="vendor", graded_status="low-data",
+          graded_evidence="About 70 session dates since 2026-08-21; too few independent "
+                          "periods to grade, so any correlation is a calendar artefact.",
+          params=("symbol", "as_of"),
+          synonyms=("long buildup", "short buildup", "short covering", "long unwinding",
+                    "oi buildup", "open interest change", "futures positioning"),
+          caveats=("Near-month only and distorted in expiry week, when positions roll: sum "
+                   "all expiries or exclude expiry week before measuring (AF-20261119-09).",
+                   "Restricted to the MoneyControl source: the NSE bhavcopy rows follow a "
+                   "different expiry coverage and must not be mixed into one panel.",
+                   "`oi_buildup` spells 'Buildup'; the option-chain table spells 'Build Up'.")),
+
+        M(name="fii_dii_net_flow_20d",
+          label="FII and DII net flow, trailing 20 sessions",
+          description="Sum of the foreign and domestic institutional net cash-market flow "
+                      "over the 20 most recent sessions at or before the as-of date.",
+          sql="""SELECT sum(t.fii_net) AS fii_net_20d, sum(t.dii_net) AS dii_net_20d,
+       count(*) AS sessions, min(t.date) AS from_date, max(t.date) AS as_of
+FROM (SELECT f.date, f.fii_net, f.dii_net
+      FROM fii_dii_flow f
+      WHERE f.date <= :as_of AND f.fii_net IS NOT NULL
+      ORDER BY f.date DESC
+      LIMIT 20) t""",
+          entity="MarketContextObservation", source_tables=("fii_dii_flow",),
+          unit="crore_INR", grain="rolling 20 sessions", cadence="daily",
+          timing="coincident", derivation="vendor", graded_status="ungraded",
+          params=("as_of",),
+          synonyms=("fii flow", "fii net", "dii net", "institutional flow", "foreign selling",
+                    "fii dii"),
+          caveats=("Market-wide: identical for every stock, so context or regime input only; "
+                   "it cannot rank stocks.",
+                   "The window can cross a provider change (investsights, tradebrains, NSE) and "
+                   "the providers measure different segments: compare `sessions` to 20 and do "
+                   "not read a level across the seam.",
+                   "The newest rows may be NSE_PROVISIONAL and are revised when the final file "
+                   "lands.",
+                   "A 'sustained FII outflow is risk-off' rule is a convention from an external "
+                   "playbook; no flow input has been graded on this platform.")),
+
+        M(name="earnings_next_result_date",
+          label="Next scheduled results date",
+          description="The next results date for the symbol in the most recent calendar "
+                      "snapshot the platform could have seen by the as-of date, and the "
+                      "days remaining.",
+          sql="""WITH latest AS (
+    SELECT max(c.snapshot_date) AS sd
+    FROM earnings_calendar_snapshots c
+    WHERE c.symbol = :symbol AND c.snapshot_date <= CAST(:as_of AS date)
+      AND c.known_at < CAST(:as_of AS date) + 1
+)
+SELECT min(c.result_date) AS next_result_date,
+       min(c.result_date) - CAST(:as_of AS date) AS days_to_result,
+       (SELECT sd FROM latest) AS snapshot_date
+FROM earnings_calendar_snapshots c
+WHERE c.symbol = :symbol AND c.snapshot_date = (SELECT sd FROM latest)
+  AND c.result_date >= CAST(:as_of AS date)""",
+          entity="MarketContextObservation", source_tables=("earnings_calendar_snapshots",),
+          unit="days", grain="(symbol, as-of session)", cadence="daily",
+          timing="leading", derivation="vendor", graded_status="low-data",
+          graded_evidence="Snapshots start 2026-11-17; no earnings-window effect can be "
+                          "graded, so the haircut convention is untested here.",
+          synonyms=("results date", "earnings date", "earnings in window", "event risk",
+                    "board meeting", "quarterly results"),
+          caveats=("Point-in-time by construction: only snapshots known by the as-of date are "
+                   "read. A date a provider later moved is not visible to an earlier as-of.",
+                   "NULL means no scheduled result in the latest snapshot, which is not proof "
+                   "that none exists: about 3% of rows have no resolved symbol, and a provider "
+                   "can omit an event.",
+                   "The convention of halving size when results fall within 0 to 7 days comes "
+                   "from an external playbook and is untested here.")),
     )

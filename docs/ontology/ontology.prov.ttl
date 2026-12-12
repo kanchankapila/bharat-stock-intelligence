@@ -201,6 +201,28 @@ bsis:nse_participant_positions     rdf:type prov:Entity ;
 bsi:job_nse-fo-market-positioning-fetcher-py     rdf:type prov:Activity, prov:Activity ;
     rdfs:label "nse_fo_market_positioning_fetcher.py", "nse_fo_market_positioning_fetcher.py" .
 
+bsis:fii_dii_flow     rdf:type prov:Entity ;
+    dct:title "FII and DII daily cash-market flow" ;
+    bsis:cadence "daily" ;
+    prov:wasGeneratedBy bsi:job_fii-dii-fetcher-py, bsi:job_fii-dii-history-fetcher-py, bsi:job_fii-dii-backfill-py .
+
+bsi:job_fii-dii-fetcher-py     rdf:type prov:Activity, prov:Activity ;
+    rdfs:label "fii_dii_fetcher.py", "fii_dii_fetcher.py" .
+
+bsi:job_fii-dii-history-fetcher-py     rdf:type prov:Activity ;
+    rdfs:label "fii_dii_history_fetcher.py" .
+
+bsi:job_fii-dii-backfill-py     rdf:type prov:Activity ;
+    rdfs:label "fii_dii_backfill.py" .
+
+bsis:earnings_calendar_snapshots     rdf:type prov:Entity ;
+    dct:title "Earnings calendar snapshots" ;
+    bsis:cadence "daily" ;
+    prov:wasGeneratedBy bsi:job_investsights-earnings-calendar-fetcher-py .
+
+bsi:job_investsights-earnings-calendar-fetcher-py     rdf:type prov:Activity ;
+    rdfs:label "investsights_earnings_calendar_fetcher.py" .
+
 bsis:nse_fo_ban_list     rdf:type prov:Entity ;
     dct:title "F&O ban list" ;
     bsis:cadence "daily" ;
@@ -346,9 +368,6 @@ bsi:job_india-macro-fetcher-py     rdf:type prov:Activity ;
 
 bsi:job_market-regime-fetcher-py     rdf:type prov:Activity ;
     rdfs:label "market_regime_fetcher.py" .
-
-bsi:job_fii-dii-fetcher-py     rdf:type prov:Activity ;
-    rdfs:label "fii_dii_fetcher.py" .
 
 bsi:job_preopen-fetcher-py     rdf:type prov:Activity ;
     rdfs:label "preopen_fetcher.py" .
@@ -779,3 +798,23 @@ bsim:news_sentiment_5d     rdf:type prov:Entity ;
 bsim:excursion_path_5d     rdf:type prov:Entity ;
     rdfs:label "Excursion path, 5-day horizon" ;
     prov:wasDerivedFrom bsis:signal_excursions .
+
+bsim:vix_mmi_latest     rdf:type prov:Entity ;
+    rdfs:label "India VIX and Market Mood Index, latest" ;
+    prov:wasDerivedFrom bsis:intraday_regime_history .
+
+bsim:fo_ban_flag_latest     rdf:type prov:Entity ;
+    rdfs:label "F&O ban flag for a session" ;
+    prov:wasDerivedFrom bsis:nse_fo_ban_list .
+
+bsim:futures_oi_buildup_latest     rdf:type prov:Entity ;
+    rdfs:label "Futures OI buildup, latest near-month row" ;
+    prov:wasDerivedFrom bsis:stock_futures_oi_history .
+
+bsim:fii_dii_net_flow_20d     rdf:type prov:Entity ;
+    rdfs:label "FII and DII net flow, trailing 20 sessions" ;
+    prov:wasDerivedFrom bsis:fii_dii_flow .
+
+bsim:earnings_next_result_date     rdf:type prov:Entity ;
+    rdfs:label "Next scheduled results date" ;
+    prov:wasDerivedFrom bsis:earnings_calendar_snapshots .

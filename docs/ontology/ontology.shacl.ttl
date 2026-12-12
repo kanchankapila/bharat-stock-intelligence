@@ -566,30 +566,32 @@ bsi:MarketContextObservationShape     rdf:type sh:NodeShape ;
     sh:name "External market context" ;
     sh:description "Provider observations consumed by the ensemble: credit actions, derivatives aggregates, macro series and vendor scores. Each data card declares its own grain and availability caveats." ;
     bsi:grain "source-specific natural key" ;
-    sh:property _:MarketContextObservation_bse_scrip_code_prop, _:MarketContextObservation_rating_announced_on_prop, _:MarketContextObservation_rating_agency_prop, _:MarketContextObservation_symbol_prop, _:MarketContextObservation_fetched_at_prop, _:MarketContextObservation_date_prop, _:MarketContextObservation_last_updated_prop, _:MarketContextObservation_pcr_oi_prop, _:MarketContextObservation_pcr_vol_prop, _:MarketContextObservation_max_pain_prop, _:MarketContextObservation_iv_skew_prop, _:MarketContextObservation_macro_series_key_prop, _:MarketContextObservation_sector_prop, _:MarketContextObservation_source_prop, _:MarketContextObservation_vendor_score_type_prop .
+    sh:property _:MarketContextObservation_date_prop, _:MarketContextObservation_fii_net_flow_prop, _:MarketContextObservation_dii_net_flow_prop, _:MarketContextObservation_source_prop, _:MarketContextObservation_fetched_at_prop, _:MarketContextObservation_snapshot_date_prop, _:MarketContextObservation_provider_symbol_prop, _:MarketContextObservation_symbol_prop, _:MarketContextObservation_result_date_prop, _:MarketContextObservation_exchange_prop, _:MarketContextObservation_eps_estimate_prop, _:MarketContextObservation_known_at_prop, _:MarketContextObservation_bse_scrip_code_prop, _:MarketContextObservation_rating_announced_on_prop, _:MarketContextObservation_rating_agency_prop, _:MarketContextObservation_last_updated_prop, _:MarketContextObservation_pcr_oi_prop, _:MarketContextObservation_pcr_vol_prop, _:MarketContextObservation_max_pain_prop, _:MarketContextObservation_iv_skew_prop, _:MarketContextObservation_macro_series_key_prop, _:MarketContextObservation_sector_prop, _:MarketContextObservation_vendor_score_type_prop .
 
-_:MarketContextObservation_bse_scrip_code_prop     sh:path bsip:bse_scrip_code ;
-    sh:name "BSE scrip code" ;
-    sh:description "BSE-issued security code. Resolve through the verified stock master, never interpret it as another provider's identifier." ;
-    sh:datatype xsd:string ;
-    sh:order "1"^^xsd:integer .
-
-_:MarketContextObservation_rating_announced_on_prop     sh:path bsip:rating_announced_on ;
-    sh:name "Rating announcement date" ;
-    sh:description "Calendar date the credit action was announced, not platform receipt time." ;
+_:MarketContextObservation_date_prop     sh:path bsip:date ;
+    sh:name "Date" ;
+    sh:description "Trading-session date. Day cuts are Asia/Kolkata: a date column is a session, not a midnight-to-midnight instant." ;
     sh:datatype xsd:date ;
-    sh:order "2"^^xsd:integer ;
+    sh:order "1"^^xsd:integer ;
     bsi:unit "calendar_day" .
 
-_:MarketContextObservation_rating_agency_prop     sh:path bsip:rating_agency ;
-    sh:name "Rating agency" ;
-    sh:description "Agency assigning a credit rating; part of the announcement's natural key." ;
-    sh:datatype xsd:string ;
-    sh:order "3"^^xsd:integer .
+_:MarketContextObservation_fii_net_flow_prop     sh:path bsip:fii_net_flow ;
+    sh:name "FII daily net flow" ;
+    sh:description "Foreign-institutional net cash-market flow for one session, INR crore. Providers differ in segment and finality (provisional rows are later replaced), so do not splice the series across sources without checking." ;
+    sh:datatype xsd:decimal ;
+    sh:order "2"^^xsd:integer ;
+    bsi:unit "crore_INR" .
 
-_:MarketContextObservation_symbol_prop     sh:path bsip:symbol ;
-    sh:name "Symbol" ;
-    sh:description "Exchange ticker, NSE/BSE convention embedded in the string. The platform's universal join key across ~40 tables." ;
+_:MarketContextObservation_dii_net_flow_prop     sh:path bsip:dii_net_flow ;
+    sh:name "DII daily net flow" ;
+    sh:description "Domestic-institutional net cash-market flow for one session, INR crore. Same provider and finality caveats as the FII figure." ;
+    sh:datatype xsd:decimal ;
+    sh:order "3"^^xsd:integer ;
+    bsi:unit "crore_INR" .
+
+_:MarketContextObservation_source_prop     sh:path bsip:source ;
+    sh:name "Source" ;
+    sh:description "Which provider or fetcher wrote the row. Provenance is per-row on this platform, so this is the first column to check before trusting a value." ;
     sh:datatype xsd:string ;
     sh:order "4"^^xsd:integer .
 
@@ -599,70 +601,121 @@ _:MarketContextObservation_fetched_at_prop     sh:path bsip:fetched_at ;
     sh:datatype xsd:dateTime ;
     sh:order "5"^^xsd:integer .
 
-_:MarketContextObservation_date_prop     sh:path bsip:date ;
-    sh:name "Date" ;
-    sh:description "Trading-session date. Day cuts are Asia/Kolkata: a date column is a session, not a midnight-to-midnight instant." ;
+_:MarketContextObservation_snapshot_date_prop     sh:path bsip:snapshot_date ;
+    sh:name "Snapshot date" ;
+    sh:description "Day a provider's calendar was captured; the same event reappears on every snapshot until it passes." ;
     sh:datatype xsd:date ;
     sh:order "6"^^xsd:integer ;
     bsi:unit "calendar_day" .
+
+_:MarketContextObservation_provider_symbol_prop     sh:path bsip:provider_symbol ;
+    sh:name "Provider symbol" ;
+    sh:description "The ticker exactly as a vendor spelled it, before resolution to the NSE symbol. Part of an event key when resolution is incomplete; never a join key to other tables." ;
+    sh:datatype xsd:string ;
+    sh:order "7"^^xsd:integer .
+
+_:MarketContextObservation_symbol_prop     sh:path bsip:symbol ;
+    sh:name "Symbol" ;
+    sh:description "Exchange ticker, NSE/BSE convention embedded in the string. The platform's universal join key across ~40 tables." ;
+    sh:datatype xsd:string ;
+    sh:order "8"^^xsd:integer .
+
+_:MarketContextObservation_result_date_prop     sh:path bsip:result_date ;
+    sh:name "Results date" ;
+    sh:description "Scheduled date a company reports quarterly results. A schedule is knowable only from the instant a provider published it, and it moves." ;
+    sh:datatype xsd:date ;
+    sh:order "9"^^xsd:integer ;
+    bsi:unit "calendar_day" .
+
+_:MarketContextObservation_exchange_prop     sh:path bsip:exchange ;
+    sh:name "Exchange" ;
+    sh:description "Venue: NSE or BSE. Usually encoded inside `symbol`, but carried as its own column in seven tables — `nse_stocks.exchange` is the canonical one. That column-count is the reason `Exchange` is modelled as a reference class rather than a table." ;
+    sh:datatype xsd:string ;
+    sh:order "10"^^xsd:integer .
+
+_:MarketContextObservation_eps_estimate_prop     sh:path bsip:eps_estimate ;
+    sh:name "EPS estimate" ;
+    sh:description "Consensus EPS estimate for the quarter." ;
+    sh:datatype xsd:decimal ;
+    sh:order "11"^^xsd:integer ;
+    bsi:unit "per_share_INR" .
+
+_:MarketContextObservation_known_at_prop     sh:path bsip:known_at ;
+    sh:name "Known at" ;
+    sh:description "First instant the platform could have known the row (not the instant it describes). The point-in-time guard for event calendars: filter on it, not on the event date." ;
+    sh:datatype xsd:dateTime ;
+    sh:order "12"^^xsd:integer .
+
+_:MarketContextObservation_bse_scrip_code_prop     sh:path bsip:bse_scrip_code ;
+    sh:name "BSE scrip code" ;
+    sh:description "BSE-issued security code. Resolve through the verified stock master, never interpret it as another provider's identifier." ;
+    sh:datatype xsd:string ;
+    sh:order "13"^^xsd:integer .
+
+_:MarketContextObservation_rating_announced_on_prop     sh:path bsip:rating_announced_on ;
+    sh:name "Rating announcement date" ;
+    sh:description "Calendar date the credit action was announced, not platform receipt time." ;
+    sh:datatype xsd:date ;
+    sh:order "14"^^xsd:integer ;
+    bsi:unit "calendar_day" .
+
+_:MarketContextObservation_rating_agency_prop     sh:path bsip:rating_agency ;
+    sh:name "Rating agency" ;
+    sh:description "Agency assigning a credit rating; part of the announcement's natural key." ;
+    sh:datatype xsd:string ;
+    sh:order "15"^^xsd:integer .
 
 _:MarketContextObservation_last_updated_prop     sh:path bsip:last_updated ;
     sh:name "Last updated" ;
     sh:description "Writer-supplied modification stamp. Trust it only when the writer is known to set it on every write." ;
     sh:datatype xsd:dateTime ;
-    sh:order "7"^^xsd:integer .
+    sh:order "16"^^xsd:integer .
 
 _:MarketContextObservation_pcr_oi_prop     sh:path bsip:pcr_oi ;
     sh:name "PCR (open interest)" ;
     sh:description "Put-call ratio measured on open interest." ;
     sh:datatype xsd:decimal ;
-    sh:order "8"^^xsd:integer ;
+    sh:order "17"^^xsd:integer ;
     bsi:unit "ratio" .
 
 _:MarketContextObservation_pcr_vol_prop     sh:path bsip:pcr_vol ;
     sh:name "PCR (volume)" ;
     sh:description "Put-call ratio measured on traded volume." ;
     sh:datatype xsd:decimal ;
-    sh:order "9"^^xsd:integer ;
+    sh:order "18"^^xsd:integer ;
     bsi:unit "ratio" .
 
 _:MarketContextObservation_max_pain_prop     sh:path bsip:max_pain ;
     sh:name "Max pain" ;
     sh:description "Strike at which the largest number of option contracts expire worthless." ;
     sh:datatype xsd:decimal ;
-    sh:order "10"^^xsd:integer ;
+    sh:order "19"^^xsd:integer ;
     bsi:unit "index_points" .
 
 _:MarketContextObservation_iv_skew_prop     sh:path bsip:iv_skew ;
     sh:name "IV skew" ;
     sh:description "Put-minus-call implied-volatility skew from the option chain." ;
     sh:datatype xsd:decimal ;
-    sh:order "11"^^xsd:integer ;
+    sh:order "20"^^xsd:integer ;
     bsi:unit "ratio" .
 
 _:MarketContextObservation_macro_series_key_prop     sh:path bsip:macro_series_key ;
     sh:name "Macro series key" ;
     sh:description "Storage key of a market-wide macro series, not an NSE equity symbol." ;
     sh:datatype xsd:string ;
-    sh:order "12"^^xsd:integer .
+    sh:order "21"^^xsd:integer .
 
 _:MarketContextObservation_sector_prop     sh:path bsip:sector ;
     sh:name "Sector" ;
     sh:description "Industry grouping label as supplied by the writing fetcher. No canonical table backs it, so a cross-table sector join can silently lose names." ;
     sh:datatype xsd:string ;
-    sh:order "13"^^xsd:integer .
-
-_:MarketContextObservation_source_prop     sh:path bsip:source ;
-    sh:name "Source" ;
-    sh:description "Which provider or fetcher wrote the row. Provenance is per-row on this platform, so this is the first column to check before trusting a value." ;
-    sh:datatype xsd:string ;
-    sh:order "14"^^xsd:integer .
+    sh:order "22"^^xsd:integer .
 
 _:MarketContextObservation_vendor_score_type_prop     sh:path bsip:vendor_score_type ;
     sh:name "Vendor score type" ;
     sh:description "Provider-specific score definition. Interpret score values only within their source and score type, never on a universal score scale." ;
     sh:datatype xsd:string ;
-    sh:order "15"^^xsd:integer .
+    sh:order "23"^^xsd:integer .
 
 bsi:ObservationShape     rdf:type sh:NodeShape ;
     sh:targetClass bsi:Observation ;
@@ -7038,6 +7091,62 @@ bsis:nse_participant_positions.source     rdf:type sh:NodeShape ;
 bsis:nse_participant_positions.fetched_at     rdf:type sh:NodeShape ;
     sh:targetNode bsis:nse_participant_positions.fetched_at ;
     sh:path bsip:fetched_at .
+
+bsis:fii_dii_flow.date     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:fii_dii_flow.date ;
+    sh:path bsip:date ;
+    sh:minCount "1"^^xsd:integer .
+
+bsis:fii_dii_flow.fii_net     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:fii_dii_flow.fii_net ;
+    sh:path bsip:fii_net_flow .
+
+bsis:fii_dii_flow.dii_net     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:fii_dii_flow.dii_net ;
+    sh:path bsip:dii_net_flow .
+
+bsis:fii_dii_flow.source     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:fii_dii_flow.source ;
+    sh:path bsip:source .
+
+bsis:fii_dii_flow.fetched_at     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:fii_dii_flow.fetched_at ;
+    sh:path bsip:fetched_at .
+
+bsis:earnings_calendar_snapshots.snapshot_date     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:earnings_calendar_snapshots.snapshot_date ;
+    sh:path bsip:snapshot_date ;
+    sh:minCount "1"^^xsd:integer .
+
+bsis:earnings_calendar_snapshots.provider_symbol     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:earnings_calendar_snapshots.provider_symbol ;
+    sh:path bsip:provider_symbol ;
+    sh:minCount "1"^^xsd:integer .
+
+bsis:earnings_calendar_snapshots.symbol     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:earnings_calendar_snapshots.symbol ;
+    sh:path bsip:symbol .
+
+bsis:earnings_calendar_snapshots.result_date     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:earnings_calendar_snapshots.result_date ;
+    sh:path bsip:result_date ;
+    sh:minCount "1"^^xsd:integer .
+
+bsis:earnings_calendar_snapshots.exchange     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:earnings_calendar_snapshots.exchange ;
+    sh:path bsip:exchange .
+
+bsis:earnings_calendar_snapshots.eps_estimated     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:earnings_calendar_snapshots.eps_estimated ;
+    sh:path bsip:eps_estimate .
+
+bsis:earnings_calendar_snapshots.source     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:earnings_calendar_snapshots.source ;
+    sh:path bsip:source .
+
+bsis:earnings_calendar_snapshots.known_at     rdf:type sh:NodeShape ;
+    sh:targetNode bsis:earnings_calendar_snapshots.known_at ;
+    sh:path bsip:known_at .
 
 bsis:nse_fo_ban_list.trade_date     rdf:type sh:NodeShape ;
     sh:targetNode bsis:nse_fo_ban_list.trade_date ;

@@ -54,6 +54,8 @@ A finding may stay **open** only for one of these reasons, stated in its row:
   3. If present, the optional local raw URL corpus `urls_v2.db` (SQLite: `url_catalog`, `url_data`; gitignored and
      absent from a fresh checkout). The older flat list unique_urls.txt was deleted 2026-10-23 (`c2ceae0e`);
      read it with `git show c2ceae0e^:unique_urls.txt`.
+  3b. The market-data atlas (`http://127.0.0.1:8090/api/search-data?q=<metric>&status=200`, or read-only
+     `D:/Github/urls-explorer/db/market_data_ontology.sqlite`): discovery only, a 200 there is a past capture (`data-sources.md`, "Market-data atlas").
   4. Grep the repo for sibling endpoints and probe route by route with the MINIMUM headers (start from none — adding a token can lower access).
   5. Only then ask the user, with the per-route breakdown and alternates ruled in or out — never "this vendor is dead".
 - **Depends on an earlier fix** — genuinely sequential; name the blocking row.

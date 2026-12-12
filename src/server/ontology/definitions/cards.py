@@ -239,6 +239,34 @@ def cards() -> Tuple[DataCard, ...]:
                     "Served back to 2022-01-03; nightly from 2026-11-19, history only after the "
                     "one-off backfill (AF-20261119-19). Ungraded.")),
 
+        _c("fii_dii_flow", "FII and DII daily cash-market flow", "MarketContextObservation", ("date",),
+           "Market-wide net buy/sell value of foreign and domestic institutions per session, INR crore.",
+           cadence="daily", fresh="fetched_at", use="context",
+           writers=("fii_dii_fetcher.py", "fii_dii_history_fetcher.py", "fii_dii_backfill.py"),
+           caveats=("Market-wide: one value per day, identical for every stock, so it is regime or "
+                    "timing context with no cross-section to rank stocks on.",
+                    "One row per date. `source` is the LAST writer while the nets are merged with "
+                    "COALESCE, so a row can mix providers: investsights (2016 to 2026-12-03), "
+                    "tradebrains (2023-11 to 2026-09), NSE and NSE_PROVISIONAL (latest). Mean absolute "
+                    "`fii_net` by source runs from about 1,400 to 4,700, so the sources do not "
+                    "measure the same segment: never splice or difference across a source change.",
+                    "`NSE_PROVISIONAL` rows are replaced when the final file lands; a value read on "
+                    "the day can differ from the same date read later.",
+                    "Ungraded: no measurement of any flow input yet.")),
+
+        _c("earnings_calendar_snapshots", "Earnings calendar snapshots", "MarketContextObservation",
+           ("snapshot_date", "provider_symbol", "result_date"),
+           "Provider-published results dates as captured on each snapshot day, with consensus "
+           "estimates and an announced flag.",
+           cadence="daily", fresh="known_at", use="context",
+           writers=("investsights_earnings_calendar_fetcher.py",),
+           caveats=("Point-in-time: filter on `known_at <= as_of`, never on `result_date` alone. A "
+                    "scheduled date moves, and the same event repeats on every snapshot until it "
+                    "passes.",
+                    "`provider_symbol` is the vendor spelling; `symbol` is NULL on about 3% of rows "
+                    "(unresolved), so an event can be missing for a name that has one.",
+                    "History starts 2026-11-17: no earnings window can be reconstructed before it.")),
+
         _c("nse_fo_ban_list", "F&O ban list", "TradabilityConstraint", ("trade_date", "symbol"),
            "Securities in the F&O ban period for a trade date (open interest above 95% of the "
            "market-wide position limit).",

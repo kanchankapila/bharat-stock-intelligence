@@ -3090,6 +3090,232 @@
       "schema:description": "Fetched at"
     },
     {
+      "@id": "bsis:fii_dii_flow",
+      "rdf:type": [
+        {
+          "@id": "dcat:Dataset"
+        },
+        {
+          "@id": "schema:Dataset"
+        }
+      ],
+      "dct:title": "FII and DII daily cash-market flow",
+      "dct:description": "Market-wide net buy/sell value of foreign and domestic institutions per session, INR crore.",
+      "dct:identifier": "fii_dii_flow",
+      "schema:name": "fii_dii_flow",
+      "schema:description": "Market-wide net buy/sell value of foreign and domestic institutions per session, INR crore.",
+      "dct:accrualPeriodicity": "daily",
+      "bsis:cadence": "daily",
+      "bsis:grain": "(date)",
+      "bsis:primaryKey": "date",
+      "bsis:trainingUse": "context",
+      "bsis:entity": {
+        "@id": "bsi:MarketContextObservation"
+      },
+      "dcat:inCatalog": {
+        "@id": "bsi:catalog"
+      },
+      "bsis:freshnessColumn": "fetched_at",
+      "bsis:writtenBy": [
+        "fii_dii_fetcher.py",
+        "fii_dii_history_fetcher.py",
+        "fii_dii_backfill.py"
+      ],
+      "bsis:caveat": [
+        "Market-wide: one value per day, identical for every stock, so it is regime or timing context with no cross-section to rank stocks on.",
+        "One row per date. `source` is the LAST writer while the nets are merged with COALESCE, so a row can mix providers: investsights (2016 to 2026-12-03), tradebrains (2023-11 to 2026-09), NSE and NSE_PROVISIONAL (latest). Mean absolute `fii_net` by source runs from about 1,400 to 4,700, so the sources do not measure the same segment: never splice or difference across a source change.",
+        "`NSE_PROVISIONAL` rows are replaced when the final file lands; a value read on the day can differ from the same date read later.",
+        "Ungraded: no measurement of any flow input yet."
+      ],
+      "schema:variableMeasured": [
+        {
+          "@id": "_:pv_fii_dii_flow_date"
+        },
+        {
+          "@id": "_:pv_fii_dii_flow_fii_net"
+        },
+        {
+          "@id": "_:pv_fii_dii_flow_dii_net"
+        },
+        {
+          "@id": "_:pv_fii_dii_flow_source"
+        },
+        {
+          "@id": "_:pv_fii_dii_flow_fetched_at"
+        }
+      ]
+    },
+    {
+      "@id": "_:pv_fii_dii_flow_date",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "date",
+      "schema:description": "Date",
+      "schema:unitText": "calendar_day"
+    },
+    {
+      "@id": "_:pv_fii_dii_flow_fii_net",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "fii_net",
+      "schema:description": "FII daily net flow",
+      "schema:unitText": "crore_INR"
+    },
+    {
+      "@id": "_:pv_fii_dii_flow_dii_net",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "dii_net",
+      "schema:description": "DII daily net flow",
+      "schema:unitText": "crore_INR"
+    },
+    {
+      "@id": "_:pv_fii_dii_flow_source",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "source",
+      "schema:description": "Source"
+    },
+    {
+      "@id": "_:pv_fii_dii_flow_fetched_at",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "fetched_at",
+      "schema:description": "Fetched at"
+    },
+    {
+      "@id": "bsis:earnings_calendar_snapshots",
+      "rdf:type": [
+        {
+          "@id": "dcat:Dataset"
+        },
+        {
+          "@id": "schema:Dataset"
+        }
+      ],
+      "dct:title": "Earnings calendar snapshots",
+      "dct:description": "Provider-published results dates as captured on each snapshot day, with consensus estimates and an announced flag.",
+      "dct:identifier": "earnings_calendar_snapshots",
+      "schema:name": "earnings_calendar_snapshots",
+      "schema:description": "Provider-published results dates as captured on each snapshot day, with consensus estimates and an announced flag.",
+      "dct:accrualPeriodicity": "daily",
+      "bsis:cadence": "daily",
+      "bsis:grain": "(snapshot_date, provider_symbol, result_date)",
+      "bsis:primaryKey": "snapshot_date, provider_symbol, result_date",
+      "bsis:trainingUse": "context",
+      "bsis:entity": {
+        "@id": "bsi:MarketContextObservation"
+      },
+      "dcat:inCatalog": {
+        "@id": "bsi:catalog"
+      },
+      "bsis:freshnessColumn": "known_at",
+      "bsis:writtenBy": "investsights_earnings_calendar_fetcher.py",
+      "bsis:caveat": [
+        "Point-in-time: filter on `known_at <= as_of`, never on `result_date` alone. A scheduled date moves, and the same event repeats on every snapshot until it passes.",
+        "`provider_symbol` is the vendor spelling; `symbol` is NULL on about 3% of rows (unresolved), so an event can be missing for a name that has one.",
+        "History starts 2026-11-17: no earnings window can be reconstructed before it."
+      ],
+      "schema:variableMeasured": [
+        {
+          "@id": "_:pv_earnings_calendar_snapshots_snapshot_date"
+        },
+        {
+          "@id": "_:pv_earnings_calendar_snapshots_provider_symbol"
+        },
+        {
+          "@id": "_:pv_earnings_calendar_snapshots_symbol"
+        },
+        {
+          "@id": "_:pv_earnings_calendar_snapshots_result_date"
+        },
+        {
+          "@id": "_:pv_earnings_calendar_snapshots_exchange"
+        },
+        {
+          "@id": "_:pv_earnings_calendar_snapshots_eps_estimated"
+        },
+        {
+          "@id": "_:pv_earnings_calendar_snapshots_source"
+        },
+        {
+          "@id": "_:pv_earnings_calendar_snapshots_known_at"
+        }
+      ]
+    },
+    {
+      "@id": "_:pv_earnings_calendar_snapshots_snapshot_date",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "snapshot_date",
+      "schema:description": "Snapshot date",
+      "schema:unitText": "calendar_day"
+    },
+    {
+      "@id": "_:pv_earnings_calendar_snapshots_provider_symbol",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "provider_symbol",
+      "schema:description": "Provider symbol"
+    },
+    {
+      "@id": "_:pv_earnings_calendar_snapshots_symbol",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "symbol",
+      "schema:description": "Symbol"
+    },
+    {
+      "@id": "_:pv_earnings_calendar_snapshots_result_date",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "result_date",
+      "schema:description": "Results date",
+      "schema:unitText": "calendar_day"
+    },
+    {
+      "@id": "_:pv_earnings_calendar_snapshots_exchange",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "exchange",
+      "schema:description": "Exchange"
+    },
+    {
+      "@id": "_:pv_earnings_calendar_snapshots_eps_estimated",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "eps_estimated",
+      "schema:description": "EPS estimate",
+      "schema:unitText": "per_share_INR"
+    },
+    {
+      "@id": "_:pv_earnings_calendar_snapshots_source",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "source",
+      "schema:description": "Source"
+    },
+    {
+      "@id": "_:pv_earnings_calendar_snapshots_known_at",
+      "rdf:type": {
+        "@id": "schema:PropertyValue"
+      },
+      "schema:name": "known_at",
+      "schema:description": "Known at"
+    },
+    {
       "@id": "bsis:nse_fo_ban_list",
       "rdf:type": [
         {

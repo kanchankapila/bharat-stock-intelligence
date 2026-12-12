@@ -1,6 +1,6 @@
 """A metric is only useful if its SQL actually runs against the real schema.
 
-The ontology documents 17 measures with runnable SQL. A metric whose SQL references a
+The ontology documents its measures with runnable SQL. A metric whose SQL references a
 renamed column, or a typo'd table, is worse than absent: an agent or a model will trust the
 name, run the query, and get a runtime error — or worse, a plausible-looking wrong answer.
 `validate_metric_sql()` catches the static problems; this file catches the live ones, by

@@ -42,6 +42,9 @@ def _groups() -> Tuple[Tuple[Dict, list], ...]:
             ("isin", "ISIN",
              "ISO 6166 identifier. The only globally-unique key here; coverage is partial, "
              "which makes an ISIN-first instrument master a project, not a rename."),
+            ("provider_symbol", "Provider symbol",
+             "The ticker exactly as a vendor spelled it, before resolution to the NSE symbol. "
+             "Part of an event key when resolution is incomplete; never a join key to other tables."),
             ("scid", "MoneyControl scid",
              "Vendor-private MoneyControl id. Reachable from `symbol` only through "
              "`mc_scid_map`, and comparable to no other vendor's id."),
@@ -126,6 +129,12 @@ def _groups() -> Tuple[Tuple[Dict, list], ...]:
             ("expiry", "Expiry",
              "Derivative contract expiry. Several expiries coexist per symbol per date."),
             ("week_date", "Week date", "Weekly anchor used by the sector-rotation panel."),
+            ("result_date", "Results date",
+             "Scheduled date a company reports quarterly results. A schedule is knowable only "
+             "from the instant a provider published it, and it moves."),
+            ("snapshot_date", "Snapshot date",
+             "Day a provider's calendar was captured; the same event reappears on every "
+             "snapshot until it passes."),
         ]),
         (_g("timestamp", "timestamp", "context", "raw"), [
             ("datetime", "Timestamp", "Intraday bar timestamp, Asia/Kolkata."),
@@ -136,6 +145,10 @@ def _groups() -> Tuple[Tuple[Dict, list], ...]:
             ("fetched_at", "Fetched at",
              "When the provider response was received — distinct from the date the "
              "observation refers to."),
+            ("known_at", "Known at",
+             "First instant the platform could have known the row (not the instant it "
+             "describes). The point-in-time guard for event calendars: filter on it, not on "
+             "the event date."),
             ("captured_at", "Captured at",
              "Snapshot capture time for vendor grids that are otherwise undated."),
             ("published_at", "Published at",
@@ -224,6 +237,13 @@ def _groups() -> Tuple[Tuple[Dict, list], ...]:
              "not leading."),
             ("dii_3d_net", "DII net 3-day flow", "Domestic-institutional net flow over three "
                                                   "sessions."),
+            ("fii_net_flow", "FII daily net flow",
+             "Foreign-institutional net cash-market flow for one session, INR crore. Providers "
+             "differ in segment and finality (provisional rows are later replaced), so do not "
+             "splice the series across sources without checking."),
+            ("dii_net_flow", "DII daily net flow",
+             "Domestic-institutional net cash-market flow for one session, INR crore. Same "
+             "provider and finality caveats as the FII figure."),
         ]),
 
         # ── platform scores ────────────────────────────────────────────────────
@@ -859,6 +879,10 @@ OVERRIDES: Dict[str, Dict] = {
         "unit": "percent", "leakage_risk": "high",
         "pit_notes": "Joined on quarter_date, not filing availability; not certified point-in-time.",
     },
+    "fii_net_flow": {"semantic_type": "measure", "unit": "crore_INR", "timing": "coincident",
+                    "derivation": "vendor"},
+    "dii_net_flow": {"semantic_type": "measure", "unit": "crore_INR", "timing": "coincident",
+                    "derivation": "vendor"},
     "block_deal_value_cr": {"unit": "crore_INR", "derivation": "derived"},
     "block_deal_value_cr_5d": {"unit": "crore_INR", "derivation": "derived"},
     "block_deal_net_qty": {"unit": "shares", "derivation": "derived"},

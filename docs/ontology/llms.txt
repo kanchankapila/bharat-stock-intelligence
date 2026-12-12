@@ -1,6 +1,6 @@
 # Bharat Stock Intelligence — Market Knowledge Graph
 
-> A semantic layer over the `bharat_intel` Postgres database: 62 entity classes, 409 semantic properties, 85 table data cards, 39 typed relations, 18 executable metrics and 36 controlled vocabularies. Every fact here is generated from `src/server/ontology/definitions/`, which validates against the live schema.
+> A semantic layer over the `bharat_intel` Postgres database: 62 entity classes, 415 semantic properties, 87 table data cards, 39 typed relations, 23 executable metrics and 38 controlled vocabularies. Every fact here is generated from `src/server/ontology/definitions/`, which validates against the live schema.
 
 ## Guardrails (read before using any column as a feature)
 
@@ -40,7 +40,7 @@
 
 ### Observations (point-in-time facts)
 
-- **MarketContextObservation** (External market context): Provider observations consumed by the ensemble: credit actions, derivatives aggregates, macro series and vendor scores. Each data card declares its own grain and availability caveats. — `credit_rating_events, historical_fno_sentiment, macro_asset_prices, mc_pricefeed_daily, mc_sector_earnings, proprietary_scores_history, sector_fo_sentiment`
+- **MarketContextObservation** (External market context): Provider observations consumed by the ensemble: credit actions, derivatives aggregates, macro series and vendor scores. Each data card declares its own grain and availability caveats. — `fii_dii_flow, earnings_calendar_snapshots, credit_rating_events, historical_fno_sentiment, macro_asset_prices, mc_pricefeed_daily, mc_sector_earnings, proprietary_scores_history, sector_fo_sentiment`
 - **Observation** (Observation): Abstract parent for anything measured at a point in time without the platform adding an opinion to it. Raw or vendor-supplied; never a label.
 - **Bar** (Daily bar): One daily OHLCV bar per symbol per trading session — the platform's only self-owned source of truth. — `stock_ohlcv`
 - **IntradayBar** (Intraday bar): Sub-daily OHLCV with VWAP. Currently a single interval (15m) of recent history. — `intraday_ohlcv`

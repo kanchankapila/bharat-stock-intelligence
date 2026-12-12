@@ -930,6 +930,78 @@ For exact header dictionaries, session cookie initialization (e.g. SapphireBroki
 columns and existing scripts, then the registries, optional local corpus and wired providers.
 Registry records are historical evidence; verify candidate endpoints and request shapes live.
 
+### 9.6 Market-data atlas (`127.0.0.1:8090`) — discovery, identifiers and request shapes (2026-12-12)
+
+The sibling repo `urls-explorer` serves a concept index (`/api/ontology`, `/api/search-data`,
+`/api/endpoints`) over its captured endpoints: 11,794 captures, 13 datasources, 26 concepts, 10 playbooks,
+~305k indexed JSON key paths. Counts are a 2026-12-12 snapshot. **Rules, start-up steps when the service is
+down, and the read-only SQLite fallback are in `.claude/rules/data-sources.md` ("Market-data atlas").** In
+short: search it by concept after our tables and `market_endpoint_registry`; it is discovery only (never a
+runtime dependency, never imported); a `200` is a past capture; its concept tags are regex matches.
+
+#### Which ticker goes where
+
+`nse_stocks` is the live mapping master (2,620 rows, 2,567 `ACTIVE`; 2026-12-12 counts of non-null ids:
+`isin` 2,620, `mcsymbol` 2,609, `stockid` 2,542, `companyid` 2,533, `tickertape_sid` 2,546,
+`tlid` 2,322, `tlname` 2,268, `fincode` 2,384, `scripcode` 2,262). `src/data/stocklist.ts` is its seed and mirror for
+the TypeScript resolvers (`stockMapping.ts`); the owner confirmed on 2026-12-12 that `nse_stocks` is the master; the legacy `stock_master` has only 2,001 rows and no `sector`.
+Provider ids are derived from the NSE symbol through these columns, never by convention. Index ids live in
+`index_provider_map(index_name, provider, provider_id)` (561 rows). Parameter names below are what the atlas
+captures show; confirm each one live before building on it.
+
+| Provider (host family) | Identifier it wants | Our column | Parameters seen in captures |
+|---|---|---|---|
+| MoneyControl `priceapi` (`pricefeed/{nse,bse}/equitycash/{code}`) | MC code in the **path** | `mcsymbol` | none; payload carries `NSEID`/`isinid`, use them to verify the code |
+| MoneyControl `priceapi` techCharts / `techindicator/{D,W,M}/{code}` | NSE **symbol** (`M&M`, `BAJAJ-AUTO` accepted) / MC code | `symbol` / `mcsymbol` | `resolution` (`1D`, intraday values), `from`/`to` unix seconds, `classic=true`; adjusted basis, see `data-sources.md` §chart-history |
+| MoneyControl `api.moneycontrol.com/mcapi/*` and `www.moneycontrol.com/mc/widget/*` | `scId` = MC code (also `sc_did`); some widgets take `symbol` (NSE) | `mcsymbol` / `symbol` | `deviceType=W`, `ex=N`, `period=D`, `section=BALANCE_SHEET`, `limit`, `page`, `start`; estimates/hits-misses partly `displayLock`ed unauthenticated |
+| MoneyControl screeners | none (market-wide) | n/a | `catId`, `scanId`, `limit`, `page`, `type=high` |
+| NiftyTrader (`api.`/`webapi.`/`www.niftytrader.in`) | **lowercase NSE symbol slug**: `adanient`, `bajaj-auto`, `nam-india`, `m&m`, `gvt&d` (URL-encode `&` as `%26`) | `symbol` lower-cased | `exchange=nse`, **explicit** `expiryDate` on option-chain (the atlas caveat; `1900-01-01` appears as an unset sentinel in captures), `interval=5`, `start_time`/`end_time` (`HH:MM:SS`), `atmBelow`/`atmAbove`; POST bodies take `symbol`,`exchange`,`expiryDate`,`strikePrice` (comma list),`interval` (`5min`); option-chain OI is shares, NSE's is lots |
+| Trendlyne `kayal` custom queries | none | n/a | `screenpk`, `pageNumber`, `perPageCount`, `groupType`, `groupName`; bulk: `query`, `columns`, `sortBy`, `order`, `plan` |
+| Trendlyne stock pages / `mapp` | `tlid` (numeric) and `tlname` (slug) **and** the NSE symbol in the path | `tlid`, `tlname`, `symbol` | `expDate` (date in the path for F&O), `mtype`, `screenType` |
+| Economic Times / ETnow `marketservices`, `etapi` | `companyid` (numeric); charts take `SYMBOL` + series | `companyid` | POST body for screeners: `screenerId`, `viewId`, `pageno` (**1-based, clamps**), `pagesize`, `filterType`, `filterValue`, `sort`, `queryCondition`, `deviceId=web`, `apiType` |
+| MarketsMojo `frapi` | MarketsMojo's own `Id` (`sid` / `stockID`) | `stockid` | `se`, `exchange=0`, `per_page` (cap 50), `cardlist`; `is_blur=1` marks paywalled fields; needs `Referer` |
+| Trading80 `frapi.trading80.com` | numeric `sid` (the MarketsMojo family) | `stockid` | verify against the stock page's ISIN before use |
+| Tickertape | `sids` (comma list of `tickertape_sid` slugs such as `RLXO`) in the query or path | `tickertape_sid` | `type=index`, `keys[]`, `duration=1w`, `universe=LargeCap`; map via `(symbol, isin, sid)` and check `ts` age |
+| Upstox V3 | instrument key `NSE_EQ|{isin}` (`%7C` encoded) | derived from `isin` | path `…/minutes/{interval}/{to}/{from}`; `intraday/` variant for today; Bearer token on gated routes |
+| Finology `ticker.finology.in/*.ashx` | `fincode`; BSE `scripcode`; some take `symbol`+`exc=BSE` | `fincode`, `scripcode`, `symbol` | `type=Y`, `from_date`/`to_date` (`dd-mm-yyyy`), `page`, `size` |
+| NSE (`nseindia.com`, `nsearchives`) | NSE `symbol` (URL-encode `&`, `M%26M`) + series; index names with spaces | `symbol` | `index=equities`, `from_date`/`to_date` (`dd-mm-yyyy`), `type`, `page`, `size`; cookie preflight on the home page |
+| InvestSights | NSE `symbol` in the path (`/fundamentals/{SYMBOL}`); `scId` on some routes | `symbol` (path); numeric `scId` is not an InvestSights id | `period=annual`, `days`, `days_back`, `days_ahead`, `limit`, `index=NIF50` |
+| StockEdge | its own security id, not stored | none (`SecurityID` seen only in alert payloads next to `Symb`) | `lang=en`, `FromDate`/`ToDate` (ISO), `page`, `pageSize` |
+| TejHQ / SapphireBroking / TapeTide | NSE `symbol` (Sapphire also needs its session cookie) | `symbol` | see the sections above |
+
+**Numeric ids in atlas URLs are often another provider's id, not a new one (checked 2026-12-12).** The atlas fills URL 
+templates by substituting sample ids across hosts, so `scId=16552` (InvestSights), `companyid=984165` (MoneyControl widget) and 
+`scId=640544` (StockEdge) are placeholders: `11945` is BEL's ET `companyid`, `640544` is CAPLIPOINT's MarketsMojo `stockid`, 
+`16552` is YESBANK's ET `companyid` and `107685` is WIPRO's `fincode`, all already in `nse_stocks`; `984165` matches no column. The 
+routes that took them answered 404, "Bad request" or `No data available`, and InvestSights answers `No data available` for the 
+MoneyControl code too. So: MoneyControl widgets key on `scId` = `mcsymbol` or on `symbol`; InvestSights keys on the NSE 
+`symbol` in the path; neither needs a new column. StockEdge's `SecurityID` is real (its alert payloads carry `SecurityID`, `Symb`, 
+`Name`) but no route that lists id to symbol in bulk was found, so it is accrued only from payloads we already fetch, and no 
+column was added: the vendor's per-stock surface is deliberately not promoted (`endpoint_registry.py`).
+
+#### Families seen in the atlas that no repo code or rule mentions (candidates, not decisions)
+
+Found by normalizing symbol, ISIN, date, build-hash and numeric path segments, then dropping ads, banners,
+help, learn, login, openid, lottie and CMS routes, and checking each family's last path segment against
+`src/`, `scripts/`, `backend-python/` and these docs. This is a name match, so a family wired under another
+name shows up here; treat it as a lead list. 299 raw names remained, about 150 after removing noise.
+
+| Provider | Families (concept) | Why it might matter |
+|---|---|---|
+| MoneyControl `mc/widget/*` | `fno-ban-list`, `iv-percentile`, `oi-heatmaps`, `oi-pcr-trend`, `futures-data`, `fii-dii-daily`, `delivery-scanners`, `momentum-rankings`, `splits-bonuses`, `insider-deals`, `exchange-filings`, `board-meetings`, `dividend-calendar`, `earnings-surprises`, `consensus-ratings`, `pe-pb-bands`, `ratio-analysis`, `research-reports`, `pivot-levels`, `vwap-intraday`, `symbol-resolution` | Event-risk calendar, F&O ban history (our `nse_fo_ban_list` holds 16 dates), IV rank, a corporate-action cross-check |
+| MoneyControl `mcapi` / `priceapi` | `earnings/estimate-performance`, `quarterly-earning/profit-loss` and `peers-comparison`, `stock/estimates/check-forecast`, `stock/market-depth`, `sector/gainer-loser`, `technicals/market-mood`, `oiData/getFnoOiTrends`, index `techindicator`, global bond yields | Estimates, depth, sector breadth |
+| NiftyTrader | `Option/historical-greeks` and `intraday-greeks`, `Symbol/stock-iv-data`, `delta-option-chain`, `option-hottest`, `trending-oi-data`, `future-expiry-data`, `Resource/open-analysis`, `gap-analysis`, `nse-break-out-data`, `index-contribution`, `derivative-summary-data`, `bulk-deal-data`, `top-gainers-historical-data`; `www.` `_next/data` PCR pages per index and commodity | Greeks and IV history (we have none), gap and open analysis, index contribution |
+| Trendlyne | `equity/api/events/calendar`, `api/next/financials/*`, high-volume and new-high screeners, mutual-fund routes | Event calendar, MF flows |
+| InvestSights | `market/market-momentum`, `psychology`, `market-risk-premium`, `economic-events`, `economic-indicators`, `earnings-season`, `fmp-dividends`, `stocks/{SYM}/score-history` | A vendor sentiment gauge, macro calendar |
+| StockEdge | `GetLatestFIIAndMain…`, `GetTrendingStockInsights`, `GetSectorPeerList`, `GetTechnicalIndicator`, `GetLatestBulkDeals` | Needs its own security id first |
+| Tickertape | `screener/screens/load/SCR{n}`, `stocks/infolite`, `mmi/now` | MMI, we store `intraday_regime_history.mmi` already: find which source writes it first |
+| ET | `etinsights ET_TechnicalIndicator/*`, `et-screener/sector-listing-data`, `sector-summary`, `bselivefeeds technicalscreener`, `ET_Stats/getMarketBand` | Sector ranking beyond the top-25 trap |
+| NSE | `chart-databyindex-preopen`, `eventnotification`, `holiday-master` | Pre-open and calendar cross-checks |
+
+Everything here follows the existing onboarding contract (§11): identity from `nse_stocks`, a
+`live_datasource` test, a `dataQualityChecks.ts` freshness entry, and the owner's go-ahead per the standing
+alternate-source rule. Building any of these is separate work.
+
 ## 10. Scheduling and Ownership
 
 The source of truth for scheduling is the BullMQ registration code, not prose documentation:

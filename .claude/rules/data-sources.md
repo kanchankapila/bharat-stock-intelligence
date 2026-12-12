@@ -36,6 +36,9 @@ feature, a constraint or a model is underperforming.
    present, also inspect the recovered `unique_urls.txt`; with full Git history the deleted
    version remains available through `git show c2ceae0e^:unique_urls.txt`. Concrete paths can
    differ even when the catalog groups them into one structural template.
+   **Then the market-data atlas** (`http://127.0.0.1:8090`, section "Market-data atlas" below):
+   a concept search over ~11.8k captured endpoints. Search it by concept before declaring a gap
+   and before onboarding anything.
 4. **The vendor APIs already wired in** — MoneyControl, Trendlyne, NiftyTrader, MarketsMojo,
    InvestSights all expose far more than the fields currently consumed.
 
@@ -106,13 +109,14 @@ active stock carries. DQ check `nse-stocks-mcsymbol-unique` fails on any shared 
 
 ### Resolution Files
 
-- **`src/data/stocklist.ts`** — authoritative mapping table; holds all provider fields, and coverage is partial and varies by field: `isin`/`mcsymbol` are near-complete, while `companyid`, `stockid` and `tickertape_sid` are missing on roughly a third of rows (re-count by parsing the `stockData` array; the 2026-12-03 figures are in that day's `docs/session-log.md` entry). Always preferred.
+- **`nse_stocks` (Postgres) — the live mapping master (owner confirmed 2026-12-12).** One row per NSE symbol with `isin`, `mcsymbol`, `stockid`, `companyid`, `tickertape_sid`, `tlid`, `tlname`, `fincode`, `scripcode`, `sector`, `fno_eligible`, `status`. Python fetchers, jobs, the data-quality checks (`nse-stocks-mcsymbol-unique`) and every new fetcher read it. Measured 2026-12-12 against `scripts/stocklist.json`: `nse_stocks` has 2,567 ACTIVE rows, 39 of them absent from the file; on the 2,528 symbols in both, `isin` differs on 4, `stockid` on 2, `companyid` on 3, `tickertape_sid` on 3, `mcsymbol` on none, and `tlid` on 53 (the table fills 2,293 against the file's 2,242). Re-run that comparison before relying on the numbers.
+- **`src/data/stocklist.ts` / `scripts/stocklist.json`** — the seed and mirror of that table for the TypeScript resolvers and the MarketsMojo fetchers (`load_sid_map()`), where a missing field is filled by an autocomplete resolver and persisted. A value that differs from `nse_stocks` is a defect in one of them: prove it by ISIN on the provider's own payload and fix both; never pick one by file order.
 - **`src/data/nseStocks.ts`** — master list of 2000+ NSE stocks; NSE symbol + basic info only, no provider mappings.
 - **`src/server/stockMapping.ts`** — lookup functions; `stocklist.ts` takes precedence over `nseStocks.ts`.
 
 ### Resolution Order (for any new provider)
 
-1. **`stocklist.ts` first** — call `getStockMapping(nseTicker)` to get the full `StockMapping` object and read the provider's field directly.
+1. **The mapping master first** — Python reads `nse_stocks`; TypeScript calls `getStockMapping(nseTicker)` (`stocklist.ts`, the mirror) to get the full `StockMapping` object and read the provider's field directly.
 2. **Provider autocomplete API second** — if the stock is not in `stocklist.ts`, or its row has an empty value for the field you need, call the provider's search/autocomplete endpoint with the NSE symbol and cache the result in the `scIdCache` pattern already used for MoneyControl (`scIdCache` in `stockMapping.ts`). Absent rows are now rare; the per-field gaps above are the common reason to reach this step.
 3. **ISIN as fallback** — if the provider accepts ISIN, `StockMapping.isin` was populated on every row on 2026-12-03, but check the value is non-empty rather than assuming it.
 4. **Never guess** — do not construct provider IDs by convention. Each provider's ID scheme is opaque and must be resolved explicitly.
@@ -270,6 +274,70 @@ Related failure shape, different cause: a vendor that answers but *rations* — 
 `trendlyne_waf_request_allowance_2026_08_17` in memory and `so_option_chain_fetcher.py`'s
 `resume_order()`. A cumulative request allowance also presents as "this source doesn't work",
 but no amount of asking helps there; rotation does.
+
+### Market-data atlas (`127.0.0.1:8090`, added 2026-12-12) — search it by concept, always
+
+The sibling repo `D:/Github/urls-explorer` serves a concept-indexed catalog of its captured
+endpoints. **Whenever you look for data, a field, an alternate source, or the request shape for a
+provider, search it after your own tables and `market_endpoint_registry` and before writing "no
+source".** It answers "which provider carries X, under which id, with which parameters".
+
+```powershell
+curl "http://127.0.0.1:8090/api/search-data?q=vwap&status=200&limit=30"          # free text over urls, json keys, aliases
+curl "http://127.0.0.1:8090/api/search-data?concept=estimates.eps_forecast&status=200"
+curl "http://127.0.0.1:8090/api/ontology"      # concepts, relations, datasources (id scheme, headers, caveats), playbooks
+curl "http://127.0.0.1:8090/api/endpoints?limit=50"   # paged endpoint list
+python D:/Github/urls-explorer/build_market_ontology_db.py --search "vwap"        # same index, CLI (read-only)
+```
+
+**Starting it when it is down** (`curl http://127.0.0.1:8090/api/ontology` refuses or times out):
+
+1. Check the port first so you do not start a second copy:
+   `Get-NetTCPConnection -LocalPort 8090 -State Listen -ErrorAction SilentlyContinue`. If something
+   listens but does not answer, it is wedged: `Stop-Process -Id <OwningProcess>` (confirm in
+   `Get-CimInstance Win32_Process -Filter "ProcessId=<id>"` that the command line is `data_atlas_server.py`
+   before you stop anything).
+2. Check the index exists: `Test-Path D:/Github/urls-explorer/db/market_data_ontology.sqlite` (about 300 MB).
+   If it is missing, build it once from the sibling repo (slow, reads `db/urls_v2.db` and the JSON key-value
+   catalog; never run it while the server is answering a query):
+   `cd D:/Github/urls-explorer; python build_market_ontology_db.py`. A bare run **rebuilds**; only `--search`
+   and `--concept` are read-only.
+3. Start it detached, bound to loopback only, from the sibling repo (it resolves `db/` and
+   `all_market_sources.csv` relative to its own folder):
+   ```powershell
+   Start-Process python -ArgumentList "data_atlas_server.py","--port","8090" -WorkingDirectory "D:\Github\urls-explorer" -WindowStyle Hidden
+   ```
+   The interpreter needs that repo's `requirements.txt` (`pip install -r requirements.txt` there if the
+   import of `market_data_client` fails). It is stdlib `ThreadingHTTPServer`, no auth: never bind it to
+   anything but `127.0.0.1`.
+4. Verify with `curl "http://127.0.0.1:8090/api/ontology"` (expect `concepts`, `relations`, `datasources`,
+   `playbooks`). A `{"error": "market_data_ontology.sqlite not built"}` body means step 2.
+5. Do not call `/api/probe` (the UI's "Probe Live") from an agent loop: it makes real requests to the
+   providers. Probe a candidate yourself, once, with the minimum headers.
+6. Still down? Use the read-only SQLite fallback below, and say so in your report.
+
+**Service down and cannot start?** Read the file directly and read-only:
+`sqlite3.connect("file:D:/Github/urls-explorer/db/market_data_ontology.sqlite?mode=ro", uri=True)`
+(tables `datasources`, `endpoints`, `endpoint_kv_fields`, `ontology_concepts`, `ontology_relations`,
+`analytical_playbooks`, `concept_field_mappings`; `fts_data_search` is the FTS5 index).
+
+Limits that are not negotiable:
+
+1. **Discovery only.** The atlas is a localhost process over SQLite from another repo. Production code,
+   fetchers, jobs and tests never import it or call port 8090; this repo's database is Postgres.
+2. **A row is a historical capture, not a live source.** `latest_http_status=200` says it answered once
+   (see "An HTTP-200 historical snapshot is not a live source" below). Probe live with the minimum
+   headers before trusting it, and onboard through the `onboard-data-source` skill: identity,
+   `live_datasource` test, freshness check.
+3. **Its concept tags are regexes, not semantics.** `investsights` VWAP is filed under "Fundamentals &
+   Estimates"; `screener.membership` alone carries 126k fields. Use the tags to find candidates; never
+   copy its domains, mappings or playbook text into the authored ontology as facts.
+4. **Identity still comes from our master.** A URL carries whatever id its provider uses; read the
+   parameter table in `docs/DATA_SOURCE_INTEGRATION_GUIDE.md` §9.6 and resolve from `nse_stocks`
+   (never construct an id). The repo is public: describe endpoint families in docs, keep bulk URL lists,
+   sample values and any cookie or token value out of commits.
+5. **Terms of use and robots still apply.** An endpoint being in the atlas is not owner approval (see the
+   Equisense section).
 
 ### Catalog-assisted alternate lookup (added 2026-09-13)
 

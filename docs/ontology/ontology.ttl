@@ -155,7 +155,7 @@ bsi:MarketContextObservation     rdf:type owl:Class ;
     bsi:realization "table" ;
     bsi:grain "source-specific natural key" ;
     rdfs:subClassOf bsi:Observation ;
-    bsi:realizedBy bsis:credit_rating_events, bsis:historical_fno_sentiment, bsis:macro_asset_prices, bsis:mc_pricefeed_daily, bsis:mc_sector_earnings, bsis:proprietary_scores_history, bsis:sector_fo_sentiment .
+    bsi:realizedBy bsis:fii_dii_flow, bsis:earnings_calendar_snapshots, bsis:credit_rating_events, bsis:historical_fno_sentiment, bsis:macro_asset_prices, bsis:mc_pricefeed_daily, bsis:mc_sector_earnings, bsis:proprietary_scores_history, bsis:sector_fo_sentiment .
 
 bsi:Observation     rdf:type owl:Class ;
     rdfs:label "Observation"^^xsd:string ;
@@ -707,7 +707,7 @@ bsip:symbol     rdf:type owl:DatatypeProperty ;
     bsi:leakageRisk "none" ;
     bsi:usableAsFeature "false"^^xsd:boolean ;
     bsi:isLabel "false"^^xsd:boolean ;
-    bsi:boundTo bsis:stock_ohlcv.symbol, bsis:intraday_ohlcv.symbol, bsis:stock_delivery_data.symbol, bsis:stock_delivery_volume.symbol, bsis:stock_master.symbol, bsis:company_profiles.symbol, bsis:corporate_actions.symbol, bsis:fundamentals_history.symbol, bsis:stock_fundamentals.symbol, bsis:credit_rating_events.symbol, bsis:historical_fno_sentiment.symbol, bsis:mc_pricefeed_daily.symbol, bsis:proprietary_scores_history.symbol, bsis:analyst_estimates_history.symbol, bsis:eps_surprise_history.symbol, bsis:insider_trades.symbol, bsis:block_deals.symbol, bsis:stock_mf_holdings.symbol, bsis:news_symbol_link.symbol, bsis:so_option_chain.symbol, bsis:nse_fo_ban_list.symbol, bsis:stock_futures_oi_history.symbol, bsis:fno_rollover.symbol, bsis:mover_snapshots.symbol, bsis:stock_event_triggers.symbol, bsis:technical_signals.symbol, bsis:feature_store.symbol, bsis:unified_recommendations.symbol, bsis:recommendation_log.symbol, bsis:call_attribution.symbol, bsis:unified_recommendations_history.symbol, bsis:intraday_recommendations.symbol, bsis:intraday_recommendations_history.symbol, bsis:intraday_recommendation_outcomes.symbol, bsis:unified_signals.symbol, bsis:confluence_signals.symbol, bsis:engine_composite_scores.symbol, bsis:stock_scores.symbol, bsis:signal_outcomes.symbol, bsis:unified_signal_outcomes.symbol, bsis:signal_excursions.symbol, bsis:nse_results_filings.symbol, bsis:nse_corporate_announcements.symbol, bsis:live_screener_appearances.symbol, bsis:live_screener_outcomes.symbol, bsis:nse_stocks.symbol, bsis:mc_scid_map.symbol, bsis:market_listing.symbol, bsis:market_graph_node.canonical_symbol, bsis:market_decision_event.symbol, bsis:technical_signal_observations.symbol ;
+    bsi:boundTo bsis:stock_ohlcv.symbol, bsis:intraday_ohlcv.symbol, bsis:stock_delivery_data.symbol, bsis:stock_delivery_volume.symbol, bsis:stock_master.symbol, bsis:company_profiles.symbol, bsis:corporate_actions.symbol, bsis:fundamentals_history.symbol, bsis:stock_fundamentals.symbol, bsis:credit_rating_events.symbol, bsis:historical_fno_sentiment.symbol, bsis:mc_pricefeed_daily.symbol, bsis:proprietary_scores_history.symbol, bsis:analyst_estimates_history.symbol, bsis:eps_surprise_history.symbol, bsis:insider_trades.symbol, bsis:block_deals.symbol, bsis:stock_mf_holdings.symbol, bsis:news_symbol_link.symbol, bsis:so_option_chain.symbol, bsis:earnings_calendar_snapshots.symbol, bsis:nse_fo_ban_list.symbol, bsis:stock_futures_oi_history.symbol, bsis:fno_rollover.symbol, bsis:mover_snapshots.symbol, bsis:stock_event_triggers.symbol, bsis:technical_signals.symbol, bsis:feature_store.symbol, bsis:unified_recommendations.symbol, bsis:recommendation_log.symbol, bsis:call_attribution.symbol, bsis:unified_recommendations_history.symbol, bsis:intraday_recommendations.symbol, bsis:intraday_recommendations_history.symbol, bsis:intraday_recommendation_outcomes.symbol, bsis:unified_signals.symbol, bsis:confluence_signals.symbol, bsis:engine_composite_scores.symbol, bsis:stock_scores.symbol, bsis:signal_outcomes.symbol, bsis:unified_signal_outcomes.symbol, bsis:signal_excursions.symbol, bsis:nse_results_filings.symbol, bsis:nse_corporate_announcements.symbol, bsis:live_screener_appearances.symbol, bsis:live_screener_outcomes.symbol, bsis:nse_stocks.symbol, bsis:mc_scid_map.symbol, bsis:market_listing.symbol, bsis:market_graph_node.canonical_symbol, bsis:market_decision_event.symbol, bsis:technical_signal_observations.symbol ;
     skos:closeMatch fibo-sec-sec-id:TickerSymbol ;
     bsi:alignmentRationale "[fibo-sec-sec-id:TickerSymbol] Ours is simultaneously the ticker AND the platform's primary join key across ~40 tables. FIBO treats a ticker as one identifier among several on a listing, which is why FIBO-correct joins key on the instrument rather than the ticker." ;
     bsi:verifiedFrom "https://github.com/edmcouncil/fibo (published prefix declarations) + FIBO IRI space under spec.edmcouncil.org; class symbols cross-checked against declared FIBO type stereotypes. Fetched 2026-09-21." .
@@ -723,6 +723,18 @@ bsip:isin     rdf:type owl:DatatypeProperty ;
     bsi:usableAsFeature "false"^^xsd:boolean ;
     bsi:isLabel "false"^^xsd:boolean ;
     bsi:boundTo bsis:stock_master.isin, bsis:nse_results_filings.isin, bsis:nse_corporate_announcements.isin, bsis:nse_stocks.isin, bsis:market_instrument.isin .
+
+bsip:provider_symbol     rdf:type owl:DatatypeProperty ;
+    rdfs:label "Provider symbol" ;
+    rdfs:comment "The ticker exactly as a vendor spelled it, before resolution to the NSE symbol. Part of an event key when resolution is incomplete; never a join key to other tables." ;
+    rdfs:range xsd:string ;
+    bsi:semanticType "identifier" ;
+    bsi:timing "context" ;
+    bsi:derivation "raw" ;
+    bsi:leakageRisk "none" ;
+    bsi:usableAsFeature "false"^^xsd:boolean ;
+    bsi:isLabel "false"^^xsd:boolean ;
+    bsi:boundTo bsis:earnings_calendar_snapshots.provider_symbol .
 
 bsip:scid     rdf:type owl:DatatypeProperty ;
     rdfs:label "MoneyControl scid" ;
@@ -927,7 +939,7 @@ bsip:exchange     rdf:type owl:DatatypeProperty ;
     bsi:leakageRisk "none" ;
     bsi:usableAsFeature "true"^^xsd:boolean ;
     bsi:isLabel "false"^^xsd:boolean ;
-    bsi:boundTo bsis:nse_stocks.exchange, bsis:market_listing.exchange .
+    bsi:boundTo bsis:earnings_calendar_snapshots.exchange, bsis:nse_stocks.exchange, bsis:market_listing.exchange .
 
 bsip:series     rdf:type owl:DatatypeProperty ;
     rdfs:label "Series" ;
@@ -963,7 +975,7 @@ bsip:source     rdf:type owl:DatatypeProperty ;
     bsi:leakageRisk "none" ;
     bsi:usableAsFeature "true"^^xsd:boolean ;
     bsi:isLabel "false"^^xsd:boolean ;
-    bsi:boundTo bsis:corporate_actions.source, bsis:proprietary_scores_history.source, bsis:insider_trades.source, bsis:block_deals.source, bsis:news_sentiment_items.source, bsis:nse_participant_positions.source, bsis:nse_fo_ban_list.source, bsis:stock_futures_oi_history.source, bsis:index_max_pain.source, bsis:mover_snapshots.source, bsis:sector_rrg_history.source, bsis:recommendation_log.source, bsis:screener_catalog.source, bsis:nse_corporate_announcements.source, bsis:screener_master.source, bsis:factor_edge_history.table_name, bsis:market_endpoint_registry.provider, bsis:url_endpoints.host, bsis:url_endpoints.provider, bsis:market_issuer.source, bsis:market_instrument.source, bsis:market_listing.source, bsis:market_identifier.source, bsis:market_graph_node.source, bsis:market_graph_edge.source, bsis:technical_signal_observations.writer_hint .
+    bsi:boundTo bsis:corporate_actions.source, bsis:proprietary_scores_history.source, bsis:insider_trades.source, bsis:block_deals.source, bsis:news_sentiment_items.source, bsis:nse_participant_positions.source, bsis:fii_dii_flow.source, bsis:earnings_calendar_snapshots.source, bsis:nse_fo_ban_list.source, bsis:stock_futures_oi_history.source, bsis:index_max_pain.source, bsis:mover_snapshots.source, bsis:sector_rrg_history.source, bsis:recommendation_log.source, bsis:screener_catalog.source, bsis:nse_corporate_announcements.source, bsis:screener_master.source, bsis:factor_edge_history.table_name, bsis:market_endpoint_registry.provider, bsis:url_endpoints.host, bsis:url_endpoints.provider, bsis:market_issuer.source, bsis:market_instrument.source, bsis:market_listing.source, bsis:market_identifier.source, bsis:market_graph_node.source, bsis:market_graph_edge.source, bsis:technical_signal_observations.writer_hint .
 
 bsip:rating_agency     rdf:type owl:DatatypeProperty ;
     rdfs:label "Rating agency" ;
@@ -1025,7 +1037,7 @@ bsip:date     rdf:type owl:DatatypeProperty ;
     bsi:usableAsFeature "false"^^xsd:boolean ;
     bsi:isLabel "false"^^xsd:boolean ;
     qudt:unit "calendar_day" ;
-    bsi:boundTo bsis:stock_ohlcv.date, bsis:stock_delivery_data.date, bsis:stock_delivery_volume.date, bsis:historical_fno_sentiment.date, bsis:macro_asset_prices.date, bsis:mc_pricefeed_daily.date, bsis:proprietary_scores_history.date, bsis:sector_fo_sentiment.date, bsis:insider_trades.date_iso, bsis:block_deals.date, bsis:stock_mf_holdings.date, bsis:so_option_chain.date, bsis:nse_participant_positions.trade_date, bsis:nse_fo_ban_list.trade_date, bsis:stock_futures_oi_history.date, bsis:fno_rollover.date, bsis:index_max_pain.date, bsis:mover_snapshots.trade_date, bsis:stock_event_triggers.date, bsis:market_regimes.date, bsis:market_breadth.date, bsis:intraday_regime_history.date, bsis:technical_signals.date, bsis:feature_store.date, bsis:engine_composite_scores.date, bsis:market_listing.listed_from, bsis:market_listing.listed_to .
+    bsi:boundTo bsis:stock_ohlcv.date, bsis:stock_delivery_data.date, bsis:stock_delivery_volume.date, bsis:historical_fno_sentiment.date, bsis:macro_asset_prices.date, bsis:mc_pricefeed_daily.date, bsis:proprietary_scores_history.date, bsis:sector_fo_sentiment.date, bsis:insider_trades.date_iso, bsis:block_deals.date, bsis:stock_mf_holdings.date, bsis:so_option_chain.date, bsis:nse_participant_positions.trade_date, bsis:fii_dii_flow.date, bsis:nse_fo_ban_list.trade_date, bsis:stock_futures_oi_history.date, bsis:fno_rollover.date, bsis:index_max_pain.date, bsis:mover_snapshots.trade_date, bsis:stock_event_triggers.date, bsis:market_regimes.date, bsis:market_breadth.date, bsis:intraday_regime_history.date, bsis:technical_signals.date, bsis:feature_store.date, bsis:engine_composite_scores.date, bsis:market_listing.listed_from, bsis:market_listing.listed_to .
 
 bsip:signal_date     rdf:type owl:DatatypeProperty ;
     rdfs:label "Signal date" ;
@@ -1109,6 +1121,32 @@ bsip:week_date     rdf:type owl:DatatypeProperty ;
     qudt:unit "calendar_day" ;
     bsi:boundTo bsis:sector_rrg_history.week_date .
 
+bsip:result_date     rdf:type owl:DatatypeProperty ;
+    rdfs:label "Results date" ;
+    rdfs:comment "Scheduled date a company reports quarterly results. A schedule is knowable only from the instant a provider published it, and it moves." ;
+    rdfs:range xsd:date ;
+    bsi:semanticType "timestamp" ;
+    bsi:timing "context" ;
+    bsi:derivation "raw" ;
+    bsi:leakageRisk "none" ;
+    bsi:usableAsFeature "false"^^xsd:boolean ;
+    bsi:isLabel "false"^^xsd:boolean ;
+    qudt:unit "calendar_day" ;
+    bsi:boundTo bsis:earnings_calendar_snapshots.result_date .
+
+bsip:snapshot_date     rdf:type owl:DatatypeProperty ;
+    rdfs:label "Snapshot date" ;
+    rdfs:comment "Day a provider's calendar was captured; the same event reappears on every snapshot until it passes." ;
+    rdfs:range xsd:date ;
+    bsi:semanticType "timestamp" ;
+    bsi:timing "context" ;
+    bsi:derivation "raw" ;
+    bsi:leakageRisk "none" ;
+    bsi:usableAsFeature "false"^^xsd:boolean ;
+    bsi:isLabel "false"^^xsd:boolean ;
+    qudt:unit "calendar_day" ;
+    bsi:boundTo bsis:earnings_calendar_snapshots.snapshot_date .
+
 bsip:datetime     rdf:type owl:DatatypeProperty ;
     rdfs:label "Timestamp" ;
     rdfs:comment "Intraday bar timestamp, Asia/Kolkata." ;
@@ -1144,7 +1182,19 @@ bsip:fetched_at     rdf:type owl:DatatypeProperty ;
     bsi:leakageRisk "none" ;
     bsi:usableAsFeature "false"^^xsd:boolean ;
     bsi:isLabel "false"^^xsd:boolean ;
-    bsi:boundTo bsis:stock_delivery_data.updated_at, bsis:stock_delivery_volume.fetched_at, bsis:corporate_actions.ingested_at, bsis:credit_rating_events.fetched_at, bsis:macro_asset_prices.fetched_at, bsis:mc_sector_earnings.fetched_at, bsis:eps_surprise_history.fetched_at, bsis:block_deals.fetched_at, bsis:stock_mf_holdings.fetched_at, bsis:so_option_chain.fetched_at, bsis:nse_participant_positions.fetched_at, bsis:nse_fo_ban_list.fetched_at, bsis:stock_futures_oi_history.fetched_at, bsis:fno_rollover.fetched_at, bsis:index_max_pain.fetched_at, bsis:nt_index_pcr_ts.fetched_at, bsis:sector_rrg_history.fetched_at, bsis:screener_catalog.fetched_at, bsis:nse_results_filings.fetched_at, bsis:nse_corporate_announcements.fetched_at .
+    bsi:boundTo bsis:stock_delivery_data.updated_at, bsis:stock_delivery_volume.fetched_at, bsis:corporate_actions.ingested_at, bsis:credit_rating_events.fetched_at, bsis:macro_asset_prices.fetched_at, bsis:mc_sector_earnings.fetched_at, bsis:eps_surprise_history.fetched_at, bsis:block_deals.fetched_at, bsis:stock_mf_holdings.fetched_at, bsis:so_option_chain.fetched_at, bsis:nse_participant_positions.fetched_at, bsis:fii_dii_flow.fetched_at, bsis:nse_fo_ban_list.fetched_at, bsis:stock_futures_oi_history.fetched_at, bsis:fno_rollover.fetched_at, bsis:index_max_pain.fetched_at, bsis:nt_index_pcr_ts.fetched_at, bsis:sector_rrg_history.fetched_at, bsis:screener_catalog.fetched_at, bsis:nse_results_filings.fetched_at, bsis:nse_corporate_announcements.fetched_at .
+
+bsip:known_at     rdf:type owl:DatatypeProperty ;
+    rdfs:label "Known at" ;
+    rdfs:comment "First instant the platform could have known the row (not the instant it describes). The point-in-time guard for event calendars: filter on it, not on the event date." ;
+    rdfs:range xsd:dateTime ;
+    bsi:semanticType "timestamp" ;
+    bsi:timing "context" ;
+    bsi:derivation "raw" ;
+    bsi:leakageRisk "none" ;
+    bsi:usableAsFeature "false"^^xsd:boolean ;
+    bsi:isLabel "false"^^xsd:boolean ;
+    bsi:boundTo bsis:earnings_calendar_snapshots.known_at .
 
 bsip:captured_at     rdf:type owl:DatatypeProperty ;
     rdfs:label "Captured at" ;
@@ -1766,6 +1816,32 @@ bsip:dii_3d_net     rdf:type owl:DatatypeProperty ;
     bsi:isLabel "false"^^xsd:boolean ;
     qudt:unit "ratio" ;
     bsi:boundTo bsis:technical_signals.dii_3d_net, bsis:feature_store.dii_3d_net .
+
+bsip:fii_net_flow     rdf:type owl:DatatypeProperty ;
+    rdfs:label "FII daily net flow" ;
+    rdfs:comment "Foreign-institutional net cash-market flow for one session, INR crore. Providers differ in segment and finality (provisional rows are later replaced), so do not splice the series across sources without checking." ;
+    rdfs:range xsd:decimal ;
+    bsi:semanticType "measure" ;
+    bsi:timing "coincident" ;
+    bsi:derivation "vendor" ;
+    bsi:leakageRisk "none" ;
+    bsi:usableAsFeature "true"^^xsd:boolean ;
+    bsi:isLabel "false"^^xsd:boolean ;
+    qudt:unit "crore_INR" ;
+    bsi:boundTo bsis:fii_dii_flow.fii_net .
+
+bsip:dii_net_flow     rdf:type owl:DatatypeProperty ;
+    rdfs:label "DII daily net flow" ;
+    rdfs:comment "Domestic-institutional net cash-market flow for one session, INR crore. Same provider and finality caveats as the FII figure." ;
+    rdfs:range xsd:decimal ;
+    bsi:semanticType "measure" ;
+    bsi:timing "coincident" ;
+    bsi:derivation "vendor" ;
+    bsi:leakageRisk "none" ;
+    bsi:usableAsFeature "true"^^xsd:boolean ;
+    bsi:isLabel "false"^^xsd:boolean ;
+    qudt:unit "crore_INR" ;
+    bsi:boundTo bsis:fii_dii_flow.dii_net .
 
 bsip:unified_score     rdf:type owl:DatatypeProperty ;
     rdfs:label "Unified score" ;
@@ -4299,7 +4375,7 @@ bsip:eps_estimate     rdf:type owl:DatatypeProperty ;
     bsi:usableAsFeature "true"^^xsd:boolean ;
     bsi:isLabel "false"^^xsd:boolean ;
     qudt:unit "per_share_INR" ;
-    bsi:boundTo bsis:eps_surprise_history.eps_estimate .
+    bsi:boundTo bsis:eps_surprise_history.eps_estimate, bsis:earnings_calendar_snapshots.eps_estimated .
 
 bsip:eps_surprise     rdf:type owl:DatatypeProperty ;
     rdfs:label "EPS surprise" ;
@@ -6587,6 +6663,97 @@ bsim:excursion_path_5d     rdf:type bsim:Metric ;
     bsim:caveat "LABEL-SHAPED. MFE/MAE describe what already happened; they are never inputs.", "The horizon is pinned to 5 sessions — a 1-day and a 20-day path are different distributions and must not be averaged together.", "Path statistics make stop placement answerable: the terminal return alone cannot say whether the trade was ever viable." ;
     skos:altLabel "mfe", "mae", "excursion", "drawdown", "stop loss study", "favourable excursion" .
 
+bsim:vix_mmi_latest     rdf:type bsim:Metric ;
+    rdfs:label "India VIX and Market Mood Index, latest" ;
+    rdfs:comment "The most recent India VIX and Market Mood Index readings at or before the as-of date, with the convention band each falls in." ;
+    bsim:entity bsi:RegimeState ;
+    bsim:sql "SELECT r.vix, r.mmi, r.date AS as_of,\n       CASE WHEN r.vix IS NULL THEN NULL\n            WHEN r.vix < 12 THEN 'calm'\n            WHEN r.vix < 15 THEN 'normal'\n            WHEN r.vix < 20 THEN 'neutral'\n            WHEN r.vix <= 28 THEN 'elevated'\n            ELSE 'panic' END AS vix_band,\n       CASE WHEN r.mmi IS NULL THEN NULL\n            WHEN r.mmi < 30 THEN 'extreme_fear'\n            WHEN r.mmi < 50 THEN 'fear'\n            WHEN r.mmi < 70 THEN 'greed'\n            ELSE 'extreme_greed' END AS mmi_zone\nFROM intraday_regime_history r\nWHERE r.date <= :as_of AND (r.vix IS NOT NULL OR r.mmi IS NOT NULL)\nORDER BY r.date DESC, r.computed_at DESC\nLIMIT 1" ;
+    bsim:params "as_of" ;
+    bsim:grain "per session snapshot" ;
+    bsim:cadence "intraday" ;
+    bsim:timing "context" ;
+    bsim:derivation "vendor" ;
+    bsim:leakageRisk "none" ;
+    bsim:gradedStatus "ungraded" ;
+    bsim:cheapToRun "true"^^xsd:boolean ;
+    bsim:unit "index_points" ;
+    bsim:derivedFrom bsis:intraday_regime_history ;
+    bsim:caveat "Band edges (12 / 15 / 20 / 28 for VIX, 30 / 50 / 70 for MMI) come from an external playbook; no reading here has been graded against forward returns, so a band is a label, not a signal.", "`mmi` is filled on a small share of rows (196 of 2,540 on 2026-12-12) while `vix` is nearly complete: a NULL band means unrecorded, not neutral.", "Observed 2026-07..12 range is narrow (VIX 10.4 to 18.4, MMI 45 to 65), so the elevated and panic bands have never been observed on this platform.", "A regime gate here only re-blends engine weights; it is not a position-size rule until a measured edge says so." ;
+    skos:altLabel "vix", "india vix", "volatility index", "mmi", "market mood index", "fear and greed", "risk appetite" .
+
+bsim:fo_ban_flag_latest     rdf:type bsim:Metric ;
+    rdfs:label "F&O ban flag for a session" ;
+    rdfs:comment "Whether the symbol is on the exchange F&O ban list for the as-of session, plus the latest ban date this platform has captured." ;
+    bsim:entity bsi:TradabilityConstraint ;
+    bsim:sql "SELECT EXISTS (\n           SELECT 1 FROM nse_fo_ban_list b\n           WHERE b.symbol = :symbol AND b.trade_date = CAST(:as_of AS date)\n       ) AS in_ban_list,\n       (SELECT max(b2.trade_date) FROM nse_fo_ban_list b2\n        WHERE b2.trade_date <= CAST(:as_of AS date)) AS latest_captured_ban_date" ;
+    bsim:params "symbol, as_of" ;
+    bsim:grain "(symbol, trade_date)" ;
+    bsim:cadence "daily" ;
+    bsim:timing "coincident" ;
+    bsim:derivation "vendor" ;
+    bsim:leakageRisk "none" ;
+    bsim:gradedStatus "live" ;
+    bsim:cheapToRun "true"^^xsd:boolean ;
+    bsim:derivedFrom bsis:nse_fo_ban_list ;
+    bsim:caveat "A TRADABILITY CONSTRAINT, not a signal: new positions in a banned contract are disallowed regardless of the setup.", "No row on a day nothing is banned, so `in_ban_list` false means either not banned or not captured: compare `latest_captured_ban_date` to the as-of date. History starts 2026-11-19 because NSE serves only the current file.", "`trade_date` is the NEXT session the ban applies to, as published." ;
+    skos:altLabel "fno ban", "f&o ban", "ban period", "mwpl", "position limit", "no fresh positions" .
+
+bsim:futures_oi_buildup_latest     rdf:type bsim:Metric ;
+    rdfs:label "Futures OI buildup, latest near-month row" ;
+    rdfs:comment "The most recent stock-futures open-interest buildup label with its percentage OI change, rollover and basis for the nearest expiry." ;
+    bsim:entity bsi:FuturesPositioning ;
+    bsim:sql "SELECT f.oi_buildup, f.oi_pct_change, f.rollover_pct, f.basis,\n       f.expiry, f.date AS as_of\nFROM stock_futures_oi_history f\nWHERE f.symbol = :symbol AND f.date <= :as_of AND f.source = 'moneycontrol'\nORDER BY f.date DESC, f.expiry ASC\nLIMIT 1" ;
+    bsim:params "symbol, as_of" ;
+    bsim:grain "(symbol, date, expiry)" ;
+    bsim:cadence "daily" ;
+    bsim:timing "coincident" ;
+    bsim:derivation "vendor" ;
+    bsim:leakageRisk "none" ;
+    bsim:gradedStatus "low-data" ;
+    bsim:cheapToRun "true"^^xsd:boolean ;
+    bsim:unit "percent" ;
+    bsim:gradedEvidence "About 70 session dates since 2026-08-21; too few independent periods to grade, so any correlation is a calendar artefact." ;
+    bsim:derivedFrom bsis:stock_futures_oi_history ;
+    bsim:caveat "Near-month only and distorted in expiry week, when positions roll: sum all expiries or exclude expiry week before measuring (AF-20261119-09).", "Restricted to the MoneyControl source: the NSE bhavcopy rows follow a different expiry coverage and must not be mixed into one panel.", "`oi_buildup` spells 'Buildup'; the option-chain table spells 'Build Up'." ;
+    skos:altLabel "long buildup", "short buildup", "short covering", "long unwinding", "oi buildup", "open interest change", "futures positioning" .
+
+bsim:fii_dii_net_flow_20d     rdf:type bsim:Metric ;
+    rdfs:label "FII and DII net flow, trailing 20 sessions" ;
+    rdfs:comment "Sum of the foreign and domestic institutional net cash-market flow over the 20 most recent sessions at or before the as-of date." ;
+    bsim:entity bsi:MarketContextObservation ;
+    bsim:sql "SELECT sum(t.fii_net) AS fii_net_20d, sum(t.dii_net) AS dii_net_20d,\n       count(*) AS sessions, min(t.date) AS from_date, max(t.date) AS as_of\nFROM (SELECT f.date, f.fii_net, f.dii_net\n      FROM fii_dii_flow f\n      WHERE f.date <= :as_of AND f.fii_net IS NOT NULL\n      ORDER BY f.date DESC\n      LIMIT 20) t" ;
+    bsim:params "as_of" ;
+    bsim:grain "rolling 20 sessions" ;
+    bsim:cadence "daily" ;
+    bsim:timing "coincident" ;
+    bsim:derivation "vendor" ;
+    bsim:leakageRisk "none" ;
+    bsim:gradedStatus "ungraded" ;
+    bsim:cheapToRun "true"^^xsd:boolean ;
+    bsim:unit "crore_INR" ;
+    bsim:derivedFrom bsis:fii_dii_flow ;
+    bsim:caveat "Market-wide: identical for every stock, so context or regime input only; it cannot rank stocks.", "The window can cross a provider change (investsights, tradebrains, NSE) and the providers measure different segments: compare `sessions` to 20 and do not read a level across the seam.", "The newest rows may be NSE_PROVISIONAL and are revised when the final file lands.", "A 'sustained FII outflow is risk-off' rule is a convention from an external playbook; no flow input has been graded on this platform." ;
+    skos:altLabel "fii flow", "fii net", "dii net", "institutional flow", "foreign selling", "fii dii" .
+
+bsim:earnings_next_result_date     rdf:type bsim:Metric ;
+    rdfs:label "Next scheduled results date" ;
+    rdfs:comment "The next results date for the symbol in the most recent calendar snapshot the platform could have seen by the as-of date, and the days remaining." ;
+    bsim:entity bsi:MarketContextObservation ;
+    bsim:sql "WITH latest AS (\n    SELECT max(c.snapshot_date) AS sd\n    FROM earnings_calendar_snapshots c\n    WHERE c.symbol = :symbol AND c.snapshot_date <= CAST(:as_of AS date)\n      AND c.known_at < CAST(:as_of AS date) + 1\n)\nSELECT min(c.result_date) AS next_result_date,\n       min(c.result_date) - CAST(:as_of AS date) AS days_to_result,\n       (SELECT sd FROM latest) AS snapshot_date\nFROM earnings_calendar_snapshots c\nWHERE c.symbol = :symbol AND c.snapshot_date = (SELECT sd FROM latest)\n  AND c.result_date >= CAST(:as_of AS date)" ;
+    bsim:params "symbol, as_of" ;
+    bsim:grain "(symbol, as-of session)" ;
+    bsim:cadence "daily" ;
+    bsim:timing "leading" ;
+    bsim:derivation "vendor" ;
+    bsim:leakageRisk "none" ;
+    bsim:gradedStatus "low-data" ;
+    bsim:cheapToRun "true"^^xsd:boolean ;
+    bsim:unit "days" ;
+    bsim:gradedEvidence "Snapshots start 2026-11-17; no earnings-window effect can be graded, so the haircut convention is untested here." ;
+    bsim:derivedFrom bsis:earnings_calendar_snapshots ;
+    bsim:caveat "Point-in-time by construction: only snapshots known by the as-of date are read. A date a provider later moved is not visible to an earlier as-of.", "NULL means no scheduled result in the latest snapshot, which is not proof that none exists: about 3% of rows have no resolved symbol, and a provider can omit an event.", "The convention of halving size when results fall within 0 to 7 days comes from an external playbook and is untested here." ;
+    skos:altLabel "results date", "earnings date", "earnings in window", "event risk", "board meeting", "quarterly results" .
+
 bsiv:timeframe     rdf:type skos:ConceptScheme ;
     rdfs:comment "Trading horizon an engine or signal is expressed on. Uppercase in the canonical signal tables; `screener_master.inferred_timeframe` uses a lowercase subset — normalise before joining the two." ;
     bsiv:source "unified_recommendations.timeframe" ;
@@ -7573,6 +7740,70 @@ bsiv:trade_type.sell     rdf:type skos:Concept, skos:Concept ;
     skos:notation "SELL", "sell" ;
     skos:prefLabel "Sell", "sell (lowercase)" ;
     skos:definition "", "" .
+
+bsiv:vix_band     rdf:type skos:ConceptScheme ;
+    rdfs:comment "Volatility band for India VIX. Edges are the conventions in INDIAN_MARKET_TRADING_KNOWLEDGE.md (2026-12-12), not measured thresholds: the platform has observed only 10.4 to 18.4 since 2026-07." ;
+    bsiv:source "intraday_regime_history.vix" ;
+    bsiv:openEnded "false"^^xsd:boolean .
+
+bsiv:vix_band.calm     rdf:type skos:Concept ;
+    skos:inScheme bsiv:vix_band ;
+    skos:notation "calm" ;
+    skos:prefLabel "Calm" ;
+    skos:definition "VIX below 12." .
+
+bsiv:vix_band.normal     rdf:type skos:Concept ;
+    skos:inScheme bsiv:vix_band ;
+    skos:notation "normal" ;
+    skos:prefLabel "Normal" ;
+    skos:definition "VIX from 12 to below 15." .
+
+bsiv:vix_band.neutral     rdf:type skos:Concept ;
+    skos:inScheme bsiv:vix_band ;
+    skos:notation "neutral" ;
+    skos:prefLabel "Neutral" ;
+    skos:definition "VIX from 15 to below 20." .
+
+bsiv:vix_band.elevated     rdf:type skos:Concept ;
+    skos:inScheme bsiv:vix_band ;
+    skos:notation "elevated" ;
+    skos:prefLabel "Elevated" ;
+    skos:definition "VIX from 20 to 28: wider stops, smaller size." .
+
+bsiv:vix_band.panic     rdf:type skos:Concept ;
+    skos:inScheme bsiv:vix_band ;
+    skos:notation "panic" ;
+    skos:prefLabel "Panic" ;
+    skos:definition "VIX above 28." .
+
+bsiv:mmi_zone     rdf:type skos:ConceptScheme ;
+    rdfs:comment "Zone for the Market Mood Index (0 to 100 sentiment gauge). Edges are the conventions in INDIAN_MARKET_TRADING_KNOWLEDGE.md (2026-12-12); a zone is a label until graded against forward returns." ;
+    bsiv:source "intraday_regime_history.mmi" ;
+    bsiv:openEnded "false"^^xsd:boolean .
+
+bsiv:mmi_zone.extreme-fear     rdf:type skos:Concept ;
+    skos:inScheme bsiv:mmi_zone ;
+    skos:notation "extreme_fear" ;
+    skos:prefLabel "Extreme fear" ;
+    skos:definition "MMI below 30." .
+
+bsiv:mmi_zone.fear     rdf:type skos:Concept ;
+    skos:inScheme bsiv:mmi_zone ;
+    skos:notation "fear" ;
+    skos:prefLabel "Fear" ;
+    skos:definition "MMI from 30 to below 50." .
+
+bsiv:mmi_zone.greed     rdf:type skos:Concept ;
+    skos:inScheme bsiv:mmi_zone ;
+    skos:notation "greed" ;
+    skos:prefLabel "Greed" ;
+    skos:definition "MMI from 50 to below 70." .
+
+bsiv:mmi_zone.extreme-greed     rdf:type skos:Concept ;
+    skos:inScheme bsiv:mmi_zone ;
+    skos:notation "extreme_greed" ;
+    skos:prefLabel "Extreme greed" ;
+    skos:definition "MMI 70 or above." .
 
 bsiv:option_side     rdf:type skos:ConceptScheme ;
     rdfs:comment "Which leg of an option contract a row or column describes." ;
@@ -9213,6 +9444,111 @@ _:col_nse_participant_positions_source     bsi:columnName "source" ;
 
 _:col_nse_participant_positions_fetched_at     bsi:columnName "fetched_at" ;
     bsi:property bsip:fetched_at ;
+    bsi:semanticType "timestamp" ;
+    bsi:leakageRisk "none" .
+
+bsis:fii_dii_flow     rdf:type bsi:Table ;
+    rdfs:label "FII and DII daily cash-market flow" ;
+    rdfs:comment "Market-wide net buy/sell value of foreign and domestic institutions per session, INR crore." ;
+    bsi:realizes bsi:MarketContextObservation ;
+    bsi:rowClass bsit:fii_dii_flow ;
+    bsi:grain "(date)" ;
+    bsi:cadence "daily" ;
+    bsi:trainingUse "context" ;
+    bsi:primaryKey "date" ;
+    bsi:freshnessColumn "fetched_at" ;
+    bsi:writtenBy "fii_dii_fetcher.py", "fii_dii_history_fetcher.py", "fii_dii_backfill.py" ;
+    bsi:caveat "Market-wide: one value per day, identical for every stock, so it is regime or timing context with no cross-section to rank stocks on.", "One row per date. `source` is the LAST writer while the nets are merged with COALESCE, so a row can mix providers: investsights (2016 to 2026-12-03), tradebrains (2023-11 to 2026-09), NSE and NSE_PROVISIONAL (latest). Mean absolute `fii_net` by source runs from about 1,400 to 4,700, so the sources do not measure the same segment: never splice or difference across a source change.", "`NSE_PROVISIONAL` rows are replaced when the final file lands; a value read on the day can differ from the same date read later.", "Ungraded: no measurement of any flow input yet." ;
+    bsi:hasColumn _:col_fii_dii_flow_date, _:col_fii_dii_flow_fii_net, _:col_fii_dii_flow_dii_net, _:col_fii_dii_flow_source, _:col_fii_dii_flow_fetched_at .
+
+bsit:fii_dii_flow     rdf:type owl:Class ;
+    rdfs:label "fii_dii_flow row" ;
+    rdfs:comment "A row of fii_dii_flow. Grain: (date). Subclass of MarketContextObservation; the physical contract (column set) lives in bsi:fii_dii_flowShape." ;
+    rdfs:subClassOf bsi:MarketContextObservation .
+
+_:col_fii_dii_flow_date     bsi:columnName "date" ;
+    bsi:property bsip:date ;
+    bsi:semanticType "timestamp" ;
+    bsi:leakageRisk "none" .
+
+_:col_fii_dii_flow_fii_net     bsi:columnName "fii_net" ;
+    bsi:property bsip:fii_net_flow ;
+    bsi:semanticType "measure" ;
+    bsi:leakageRisk "none" ;
+    bsi:note "Net of buy and sell, INR crore; the writer is `source`." .
+
+_:col_fii_dii_flow_dii_net     bsi:columnName "dii_net" ;
+    bsi:property bsip:dii_net_flow ;
+    bsi:semanticType "measure" ;
+    bsi:leakageRisk "none" .
+
+_:col_fii_dii_flow_source     bsi:columnName "source" ;
+    bsi:property bsip:source ;
+    bsi:semanticType "dimension" ;
+    bsi:leakageRisk "none" ;
+    bsi:note "NSE, NSE_PROVISIONAL, investsights or tradebrains: one source per date." .
+
+_:col_fii_dii_flow_fetched_at     bsi:columnName "fetched_at" ;
+    bsi:property bsip:fetched_at ;
+    bsi:semanticType "timestamp" ;
+    bsi:leakageRisk "none" .
+
+bsis:earnings_calendar_snapshots     rdf:type bsi:Table ;
+    rdfs:label "Earnings calendar snapshots" ;
+    rdfs:comment "Provider-published results dates as captured on each snapshot day, with consensus estimates and an announced flag." ;
+    bsi:realizes bsi:MarketContextObservation ;
+    bsi:rowClass bsit:earnings_calendar_snapshots ;
+    bsi:grain "(snapshot_date, provider_symbol, result_date)" ;
+    bsi:cadence "daily" ;
+    bsi:trainingUse "context" ;
+    bsi:primaryKey "snapshot_date", "provider_symbol", "result_date" ;
+    bsi:freshnessColumn "known_at" ;
+    bsi:writtenBy "investsights_earnings_calendar_fetcher.py" ;
+    bsi:caveat "Point-in-time: filter on `known_at <= as_of`, never on `result_date` alone. A scheduled date moves, and the same event repeats on every snapshot until it passes.", "`provider_symbol` is the vendor spelling; `symbol` is NULL on about 3% of rows (unresolved), so an event can be missing for a name that has one.", "History starts 2026-11-17: no earnings window can be reconstructed before it." ;
+    bsi:hasColumn _:col_earnings_calendar_snapshots_snapshot_date, _:col_earnings_calendar_snapshots_provider_symbol, _:col_earnings_calendar_snapshots_symbol, _:col_earnings_calendar_snapshots_result_date, _:col_earnings_calendar_snapshots_exchange, _:col_earnings_calendar_snapshots_eps_estimated, _:col_earnings_calendar_snapshots_source, _:col_earnings_calendar_snapshots_known_at .
+
+bsit:earnings_calendar_snapshots     rdf:type owl:Class ;
+    rdfs:label "earnings_calendar_snapshots row" ;
+    rdfs:comment "A row of earnings_calendar_snapshots. Grain: (snapshot_date, provider_symbol, result_date). Subclass of MarketContextObservation; the physical contract (column set) lives in bsi:earnings_calendar_snapshotsShape." ;
+    rdfs:subClassOf bsi:MarketContextObservation .
+
+_:col_earnings_calendar_snapshots_snapshot_date     bsi:columnName "snapshot_date" ;
+    bsi:property bsip:snapshot_date ;
+    bsi:semanticType "timestamp" ;
+    bsi:leakageRisk "none" .
+
+_:col_earnings_calendar_snapshots_provider_symbol     bsi:columnName "provider_symbol" ;
+    bsi:property bsip:provider_symbol ;
+    bsi:semanticType "identifier" ;
+    bsi:leakageRisk "none" .
+
+_:col_earnings_calendar_snapshots_symbol     bsi:columnName "symbol" ;
+    bsi:property bsip:symbol ;
+    bsi:semanticType "identifier" ;
+    bsi:leakageRisk "none" .
+
+_:col_earnings_calendar_snapshots_result_date     bsi:columnName "result_date" ;
+    bsi:property bsip:result_date ;
+    bsi:semanticType "timestamp" ;
+    bsi:leakageRisk "none" .
+
+_:col_earnings_calendar_snapshots_exchange     bsi:columnName "exchange" ;
+    bsi:property bsip:exchange ;
+    bsi:semanticType "dimension" ;
+    bsi:leakageRisk "none" .
+
+_:col_earnings_calendar_snapshots_eps_estimated     bsi:columnName "eps_estimated" ;
+    bsi:property bsip:eps_estimate ;
+    bsi:semanticType "measure" ;
+    bsi:leakageRisk "none" .
+
+_:col_earnings_calendar_snapshots_source     bsi:columnName "source" ;
+    bsi:property bsip:source ;
+    bsi:semanticType "dimension" ;
+    bsi:leakageRisk "none" .
+
+_:col_earnings_calendar_snapshots_known_at     bsi:columnName "known_at" ;
+    bsi:property bsip:known_at ;
     bsi:semanticType "timestamp" ;
     bsi:leakageRisk "none" .
 

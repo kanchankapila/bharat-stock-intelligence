@@ -300,6 +300,60 @@ for BSI's NSE corporate-action/adjusted-OHLCV defects. Those remain under AF-202
 Semantic consumer and Windows qualification remain under AF-20261208-10; this review does
 not close them or certify any third-party performance claim.
 
+### Trading-knowledge review (2026-12-12)
+
+Sources: [INDIAN_MARKET_TRADING_KNOWLEDGE.md](../INDIAN_MARKET_TRADING_KNOWLEDGE.md) (a synthesis of SwingEdge
+Academy material, RRG/sector-rotation practice and `urls-explorer` research) and the 10 `analytical_playbooks`
+in the atlas ([data-sources.md](../.claude/rules/data-sources.md), "Market-data atlas"). Both are **hypotheses
+with a source and a retrieval date, not measured edges**; the atlas playbooks are authored text attached to
+regex-tagged concepts. Nothing below changes a score, weight, label or model input.
+
+**What was taken into the authored ontology.** Vocabularies `vix_band` and `mmi_zone` (edges are the
+document's conventions; this platform has only seen VIX 10.4 to 18.4 and MMI 45 to 65 since 2026-07, so the
+upper bands are unobserved), and three runnable metrics on tables that already have data cards:
+`vix_mmi_latest`, `fo_ban_flag_latest`, `futures_oi_buildup_latest`. The RRG-quadrant and OI-buildup
+vocabularies already existed. Each metric carries its caveats and a `graded_status` of `ungraded`, `live` (a
+tradability constraint) or `low-data`.
+
+**What was not taken, and why.**
+- *Sector RRG quadrant per symbol.* `sector_rrg_history` uses InvestSights' 20 sector names (Banking,
+  Automobile, FMCG, ...) with 159 daily snapshots since 2026-05-12 (31 calendar weeks, each a rolling 12-week window, so overlapping); `nse_stocks.sector` uses 13 GICS-style names (Materials,
+  Industrials, ...) and `investsights_factor_scores.sector` a third taxonomy. No table crosswalks a symbol to the
+  RRG sectors, so a per-symbol metric would need an invented mapping. Blocked on an owner decision.
+- *20-day FII net flow* (`fii_dii_flow`) and *earnings-in-window* (`earnings_calendar_snapshots`, keyed by
+  `symbol` with `known_at`): both tables lack a data card and property bindings, and the ontology refuses a
+  metric whose source table has no card. Write the cards first.
+- *The atlas's concept tags and playbook prose*, because they are regex matches (see its limits).
+
+**Playbook to data map.** "Verdict" quotes this repo's own record in
+[measurement.md](../.claude/rules/measurement.md) (dated there; re-run before quoting). The cost wall still
+stands: the platform's delivery round trip is about 0.28% in the 2026-12-07 study (0.222% statutory), and the
+ranker has no demonstrated forward-return edge.
+
+| Playbook (source claim) | BSI tables | Verdict already on record | What a valid test still needs |
+|---|---|---|---|
+| VCP / volume-surge breakout | `stock_ohlcv`, `technical_signals`, `stock_delivery_data` | `price_setups.py` swing study, 2026-12-07: 0 of 23 setups pass after costs; VCP +0.05% net (t 0.30). Classic breakout and pullback entries are not to be re-proposed without a new reason. | Only a *new* reason: delivery % as a conditioner on a setup, pre-registered with a stated horizon and a cost-aware book. |
+| Institutional delivery accumulation | `stock_delivery_data`, `stock_delivery_volume`, `nse_shareholding_history` | Delivery trend (5d minus 20d), 2024-2026: h5 IC +0.0248 (t +4.89, halves agree) but top decile -0.12% net (t -1.77): ranks, does not pay. T+1 lag: never same-session. | Delivery as a filter on the combined reversal book below, not as a standalone entry. |
+| VWAP / anchored-VWAP pullback | `intraday_ohlcv`, `stock_ohlcv` | Intraday H5 VWAP deviation fails on halves (IC -0.083); on ADT >= Rs 5 cr it orders stocks the *reversal* way and no book clears costs. Anchored VWAP is untested: nothing stores an anchor. | An anchor table (earnings date, swing low) with completed-bar availability, then a pre-registered test. |
+| Sector rotation / RRG leadership | `sector_rrg_history`, `screener_sector_rotation`, `nse_stocks.sector` | Sector-relative 5d return, 2024-2026: h5 IC -0.0322 (t -4.52), a reversal, not leadership continuation; does not pay. RRG itself is `low-data` (overlapping 12-week windows, about 2 to 3 independent ones so far) and has no symbol crosswalk. | The crosswalk (owner decision), then a history long enough for 20+ non-overlapping windows. |
+| Breadth and regime exposure scaling (1.0x / 0.6x / 0.3x) | `market_breadth`, `market_regimes`, `intraday_breadth_snapshots`, `intraday_regime_history`, `fii_dii_flow` | Regime is a weight gate, not alpha (relation graded in `relations.py`). The exposure multipliers are untested here. | A walk-forward comparison of drawdown and net return with and without the gate, defined before looking. |
+| F&O long buildup + put-writing support | `stock_futures_oi_history`, `so_option_chain`, `index_option_oi`, `nt_index_pcr_ts` | All-expiry futures OI change is a *reversal* input: h5 IC -0.0174 (t -4.42); long lowest quintile -23.3 bps after 0.30% (t -5.91). The "long buildup is bullish" direction is contradicted. PCR panels are low-data. | Per-stock PCR history long enough to grade; until then context only. |
+| Analyst revision / earnings catalyst | `analyst_estimates_history`, `mc_earnings_forecast`, `trendlyne_analyst_targets`, `stock_earnings_beats` | PEAD proxies not significant and underpowered (3 periods, t -1.79). Results *strength* is forecastable before the filing; the price reaction is not (2026-10-27). | Revision series with first-seen timestamps, 12+ months. |
+| Cash-conversion quality screen | `finstack_cashflow_history`, `et_cashflow_history`, `fundamentals_history` | Book-to-price not significant; cash-conversion untested. Mixing annual and quarterly cash flows is a known trap. | A point-in-time fundamentals panel with the reporting-basis column. |
+| Corporate-action and event guard | `corporate_actions`, `stock_earnings_dates`, `earnings_calendar_snapshots`, `nse_fo_ban_list`, `technical_signals.asm_flag` | A risk guard, so it is judged by tail loss avoided, not by return. Ban history exists only from 2026-11-19. | Count gap losses in flagged versus unflagged names over the guard window. |
+| Pre-open auction imbalance | `preopen_snapshot`, `preopen_stock_snapshot` | The 09:08 snapshot is hypothesis H2 in the intraday study in `measurement.md`; read its row before proposing anything. | Same-day IEP versus prior close with the auction-completion state. |
+
+**Making the best use of the data, as the record supports it.** (1) Treat exchange gates (surveillance, F&O
+ban, results-window, corporate-action seams, regime) as filters and risk limits: they remove losses rather than
+claim returns. (2) Several short-horizon inputs order stocks by *reversal* (gaps, sector-relative moves, VWAP
+deviation, OI build-up), and none clears the round trip alone. The one direction the record names as untested is
+combining them into a single reversal score and testing that as one pre-registered, cost-aware book, with
+delivery trend and the gates above as conditioners. That is a measurement task for the owner to approve, not a
+change made here. (3) The knowledge document's factor claims (12-1 momentum works; 5-day spikes revert) are
+not adopted: `momentum_12_1` read t=1.45 on this platform, and the 2026-09-26 refresh flipped the
+`mean_reversion_14` verdict on the liquid panel, so quote neither without re-running them. (4) A candidate
+counts as USABLE only at |IC| >= 0.03 with `ic_p` < 0.05.
+
 ## Regenerating the ontology docs
 
 After editing definitions or vocabularies, run the offline verification/build above.

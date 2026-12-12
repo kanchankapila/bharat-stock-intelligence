@@ -470,6 +470,23 @@ def vocabularies() -> Tuple[Vocabulary, ...]:
                     _t("sell", "sell (lowercase)")), open=True),
     ]
     out += [
+        Vocabulary("vix_band", "Volatility band for India VIX. Edges are the conventions in "
+                   "INDIAN_MARKET_TRADING_KNOWLEDGE.md (2026-12-12), not measured thresholds: "
+                   "the platform has observed only 10.4 to 18.4 since 2026-07.",
+                   "intraday_regime_history.vix",
+                   (_t("calm", "Calm", "VIX below 12."),
+                    _t("normal", "Normal", "VIX from 12 to below 15."),
+                    _t("neutral", "Neutral", "VIX from 15 to below 20."),
+                    _t("elevated", "Elevated", "VIX from 20 to 28: wider stops, smaller size."),
+                    _t("panic", "Panic", "VIX above 28."))),
+        Vocabulary("mmi_zone", "Zone for the Market Mood Index (0 to 100 sentiment gauge). "
+                   "Edges are the conventions in INDIAN_MARKET_TRADING_KNOWLEDGE.md "
+                   "(2026-12-12); a zone is a label until graded against forward returns.",
+                   "intraday_regime_history.mmi",
+                   (_t("extreme_fear", "Extreme fear", "MMI below 30."),
+                    _t("fear", "Fear", "MMI from 30 to below 50."),
+                    _t("greed", "Greed", "MMI from 50 to below 70."),
+                    _t("extreme_greed", "Extreme greed", "MMI 70 or above."))),
         Vocabulary("option_side", "Which leg of an option contract a row or column describes.",
                    "authored",
                    (_t("CE", "Call", "Call option leg."), _t("PE", "Put", "Put option leg."))),

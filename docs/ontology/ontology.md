@@ -10,12 +10,12 @@ table, and which external standard it aligns to.
 | | |
 |---|---|
 | Classes | 62 |
-| Properties | 409 |
-| Data cards (tables) | 85 |
-| Column bindings | 1008 |
+| Properties | 415 |
+| Data cards (tables) | 87 |
+| Column bindings | 1021 |
 | Typed relations | 39 |
-| Executable metrics | 18 |
-| Controlled vocabularies | 36 (164 terms) |
+| Executable metrics | 23 |
+| Controlled vocabularies | 38 (173 terms) |
 
 ## How to use it
 
@@ -83,7 +83,7 @@ flowchart LR
   end
   subgraph observation["Observations (point-in-time facts)"]
     direction TB
-    MarketContextObservation["External market context<br/>credit_rating_events, historical_fno_sen..."]
+    MarketContextObservation["External market context<br/>fii_dii_flow, earnings_calendar_snapshot..."]
     Observation["Observation"]
     Bar["Daily bar<br/>stock_ohlcv"]
     IntradayBar["Intraday bar<br/>intraday_ohlcv"]
@@ -256,6 +256,8 @@ flowchart LR
   tbl_so_option_chain["so_option_chain"]:::tbl -.-> OptionChainRow
   tbl_stock_futures_oi_history["stock_futures_oi_history"]:::tbl -.-> FuturesPositioning
   tbl_nse_participant_positions["nse_participant_positions"]:::tbl -.-> ParticipantPositioning
+  tbl_fii_dii_flow["fii_dii_flow"]:::tbl -.-> MarketContextObservation
+  tbl_earnings_calendar_snapshots["earnings_calendar_snapshots"]:::tbl -.-> MarketContextObservation
   tbl_nse_fo_ban_list["nse_fo_ban_list"]:::tbl -.-> TradabilityConstraint
   tbl_fno_rollover["fno_rollover"]:::tbl -.-> FuturesPositioning
   tbl_index_max_pain["index_max_pain"]:::tbl -.-> IndexDerivativesSnapshot
@@ -424,7 +426,7 @@ Provider observations consumed by the ensemble: credit actions, derivatives aggr
 
 - **Grain**: source-specific natural key
 - **Subclass of**: `Observation`
-- **Realized by**: `credit_rating_events`, `historical_fno_sentiment`, `macro_asset_prices`, `mc_pricefeed_daily`, `mc_sector_earnings`, `proprietary_scores_history`, `sector_fo_sentiment`
+- **Realized by**: `fii_dii_flow`, `earnings_calendar_snapshots`, `credit_rating_events`, `historical_fno_sentiment`, `macro_asset_prices`, `mc_pricefeed_daily`, `mc_sector_earnings`, `proprietary_scores_history`, `sector_fo_sentiment`
 
 #### `Observation` — Observation
 
@@ -967,7 +969,7 @@ excluded, and the two are not the same case.
 | `decision_status` | dimension | — | context | raw | none | yes | — | 1 |
 | `derivation` | dimension | — | context | raw | none | yes | — | 1 |
 | `evidence_type` | dimension | — | context | raw | none | yes | — | 1 |
-| `exchange` | dimension | — | context | raw | none | yes | — | 2 |
+| `exchange` | dimension | — | context | raw | none | yes | — | 3 |
 | `extraction_method` | dimension | — | context | raw | none | yes | — | 1 |
 | `grain` | dimension | — | context | raw | none | yes | — | 1 |
 | `horizon` | dimension | — | context | raw | none | yes | — | 2 |
@@ -994,7 +996,7 @@ excluded, and the two are not the same case.
 | `semantic_type` | dimension | — | context | raw | none | yes | — | 1 |
 | `series` | dimension | — | context | raw | none | yes | — | 4 |
 | `session` | dimension | — | context | raw | none | yes | — | 1 |
-| `source` | dimension | — | context | raw | none | yes | — | 25 |
+| `source` | dimension | — | context | raw | none | yes | — | 27 |
 | `source_kind` | dimension | — | context | raw | none | yes | — | 1 |
 | `source_table` | dimension | — | context | raw | none | yes | — | 3 |
 | `source_type` | dimension | — | context | raw | none | yes | — | 1 |
@@ -1069,6 +1071,7 @@ excluded, and the two are not the same case.
 | `partition_key` | identifier | — | context | raw | none | NO | — | 1 |
 | `property_name` | identifier | — | context | raw | none | NO | — | 1 |
 | `provider` | identifier | — | context | raw | none | NO | — | 2 |
+| `provider_symbol` | identifier | — | context | raw | none | NO | — | 1 |
 | `ranker_policy_version` | identifier | — | context | raw | none | NO | — | 1 |
 | `revision` | identifier | — | context | raw | none | NO | — | 1 |
 | `run_ref` | identifier | — | context | raw | none | NO | — | 1 |
@@ -1079,7 +1082,7 @@ excluded, and the two are not the same case.
 | `source_uri` | identifier | — | context | raw | none | NO | — | 1 |
 | `source_version` | identifier | — | context | raw | none | NO | — | 1 |
 | `superseded_by` | identifier | — | context | raw | none | NO | — | 1 |
-| `symbol` | identifier | — | context | raw | none | NO | — | 51 |
+| `symbol` | identifier | — | context | raw | none | NO | — | 52 |
 | `attributes` | json | — | context | platform | none | NO | — | 4 |
 | `candidate_instrument_ids` | json | — | context | platform | none | NO | — | 1 |
 | `content` | json | — | context | platform | none | NO | — | 2 |
@@ -1134,6 +1137,7 @@ excluded, and the two are not the same case.
 | `deliverable_qty` | measure | shares | coincident | raw | none | yes | — | 1 |
 | `delivery_qty` | measure | shares | lagging | raw | none | yes | — | 1 |
 | `delivery_qty_5d` | measure | shares | lagging | derived | none | yes | — | 1 |
+| `dii_net_flow` | measure | crore_INR | coincident | vendor | none | yes | — | 1 |
 | `dxy` | measure | — | lagging | vendor | none | yes | — | 1 |
 | `earnings_yield` | measure | — | lagging | vendor | none | yes | — | 1 |
 | `ema21` | measure | per_share_INR | lagging | derived | none | yes | — | 1 |
@@ -1142,11 +1146,12 @@ excluded, and the two are not the same case.
 | `entry_zone_high` | measure | per_share_INR | coincident | platform | none | yes | — | 2 |
 | `entry_zone_low` | measure | per_share_INR | coincident | platform | none | yes | — | 3 |
 | `eps_actual` | measure | per_share_INR | coincident | vendor | none | yes | — | 1 |
-| `eps_estimate` | measure | per_share_INR | coincident | vendor | none | yes | — | 1 |
+| `eps_estimate` | measure | per_share_INR | coincident | vendor | none | yes | — | 2 |
 | `eps_growth` | measure | — | lagging | vendor | none | yes | — | 1 |
 | `eps_surprise` | measure | per_share_INR | coincident | vendor | none | yes | — | 1 |
 | `exit_price` | measure | per_share_INR | coincident | raw | high | NO | — | 5 |
 | `fii_10d_net` | measure | — | lagging | vendor | none | yes | — | 1 |
+| `fii_net_flow` | measure | crore_INR | coincident | vendor | none | yes | — | 1 |
 | `futures_price` | measure | per_share_INR | coincident | vendor | none | yes | — | 1 |
 | `high` | measure | per_share_INR | coincident | raw | none | yes | — | 3 |
 | `insider_buy_pct_90d` | measure | ratio | lagging | derived | none | yes | — | 1 |
@@ -1321,15 +1326,16 @@ excluded, and the two are not the same case.
 | `check_date` | timestamp | calendar_day | context | raw | high | NO | — | 3 |
 | `computed_at` | timestamp | — | context | raw | none | NO | — | 23 |
 | `created_at` | timestamp | — | context | raw | none | NO | — | 5 |
-| `date` | timestamp | calendar_day | context | raw | none | NO | — | 26 |
+| `date` | timestamp | calendar_day | context | raw | none | NO | — | 27 |
 | `datetime` | timestamp | — | context | raw | none | NO | — | 2 |
 | `ex_date` | timestamp | calendar_day | context | raw | none | NO | — | 1 |
 | `expiry` | timestamp | calendar_day | context | raw | none | NO | — | 6 |
-| `fetched_at` | timestamp | — | context | raw | none | NO | — | 20 |
+| `fetched_at` | timestamp | — | context | raw | none | NO | — | 21 |
 | `first_seen` | timestamp | — | context | raw | none | NO | — | 1 |
 | `generated_at` | timestamp | — | context | raw | none | NO | — | 3 |
 | `input_watermark` | timestamp | — | context | raw | none | NO | — | 1 |
 | `knowledge_cutoff` | timestamp | — | context | raw | none | NO | — | 1 |
+| `known_at` | timestamp | — | context | raw | none | NO | — | 1 |
 | `last_seen` | timestamp | — | context | raw | none | NO | — | 1 |
 | `last_updated` | timestamp | — | context | raw | none | NO | — | 11 |
 | `observed_at` | timestamp | — | context | raw | none | NO | — | 3 |
@@ -1338,7 +1344,9 @@ excluded, and the two are not the same case.
 | `rating_announced_on` | timestamp | calendar_day | context | raw | none | NO | — | 1 |
 | `recorded_at` | timestamp | — | context | raw | none | NO | — | 10 |
 | `resolved_at` | timestamp | — | context | raw | none | NO | — | 3 |
+| `result_date` | timestamp | calendar_day | context | raw | none | NO | — | 1 |
 | `signal_date` | timestamp | calendar_day | context | raw | none | NO | — | 7 |
+| `snapshot_date` | timestamp | calendar_day | context | raw | none | NO | — | 1 |
 | `updated_at` | timestamp | — | context | raw | none | NO | — | 2 |
 | `valid_from` | timestamp | — | context | raw | none | NO | — | 7 |
 | `valid_to` | timestamp | — | context | raw | none | NO | — | 6 |
@@ -1777,6 +1785,137 @@ FROM signal_excursions e
 WHERE e.symbol = :symbol AND e.horizon_days = 5 AND e.signal_date <= :as_of
 ```
 
+### `vix_mmi_latest` — India VIX and Market Mood Index, latest
+
+The most recent India VIX and Market Mood Index readings at or before the as-of date, with the convention band each falls in.
+
+- **Of**: `RegimeState`  ·  **Unit**: index_points  ·  **Grain**: per session snapshot
+- **Cadence**: intraday  ·  **Timing**: context  ·  **Derivation**: vendor
+- **Leakage risk**: none  ·  **Graded**: ungraded
+- **Sources**: `intraday_regime_history`
+- **Safe to run live**: yes
+- **Caveat**: Band edges (12 / 15 / 20 / 28 for VIX, 30 / 50 / 70 for MMI) come from an external playbook; no reading here has been graded against forward returns, so a band is a label, not a signal.
+- **Caveat**: `mmi` is filled on a small share of rows (196 of 2,540 on 2026-12-12) while `vix` is nearly complete: a NULL band means unrecorded, not neutral.
+- **Caveat**: Observed 2026-07..12 range is narrow (VIX 10.4 to 18.4, MMI 45 to 65), so the elevated and panic bands have never been observed on this platform.
+- **Caveat**: A regime gate here only re-blends engine weights; it is not a position-size rule until a measured edge says so.
+
+```sql
+SELECT r.vix, r.mmi, r.date AS as_of,
+       CASE WHEN r.vix IS NULL THEN NULL
+            WHEN r.vix < 12 THEN 'calm'
+            WHEN r.vix < 15 THEN 'normal'
+            WHEN r.vix < 20 THEN 'neutral'
+            WHEN r.vix <= 28 THEN 'elevated'
+            ELSE 'panic' END AS vix_band,
+       CASE WHEN r.mmi IS NULL THEN NULL
+            WHEN r.mmi < 30 THEN 'extreme_fear'
+            WHEN r.mmi < 50 THEN 'fear'
+            WHEN r.mmi < 70 THEN 'greed'
+            ELSE 'extreme_greed' END AS mmi_zone
+FROM intraday_regime_history r
+WHERE r.date <= :as_of AND (r.vix IS NOT NULL OR r.mmi IS NOT NULL)
+ORDER BY r.date DESC, r.computed_at DESC
+LIMIT 1
+```
+
+### `fo_ban_flag_latest` — F&O ban flag for a session
+
+Whether the symbol is on the exchange F&O ban list for the as-of session, plus the latest ban date this platform has captured.
+
+- **Of**: `TradabilityConstraint`  ·  **Unit**: —  ·  **Grain**: (symbol, trade_date)
+- **Cadence**: daily  ·  **Timing**: coincident  ·  **Derivation**: vendor
+- **Leakage risk**: none  ·  **Graded**: live
+- **Sources**: `nse_fo_ban_list`
+- **Safe to run live**: yes
+- **Caveat**: A TRADABILITY CONSTRAINT, not a signal: new positions in a banned contract are disallowed regardless of the setup.
+- **Caveat**: No row on a day nothing is banned, so `in_ban_list` false means either not banned or not captured: compare `latest_captured_ban_date` to the as-of date. History starts 2026-11-19 because NSE serves only the current file.
+- **Caveat**: `trade_date` is the NEXT session the ban applies to, as published.
+
+```sql
+SELECT EXISTS (
+           SELECT 1 FROM nse_fo_ban_list b
+           WHERE b.symbol = :symbol AND b.trade_date = CAST(:as_of AS date)
+       ) AS in_ban_list,
+       (SELECT max(b2.trade_date) FROM nse_fo_ban_list b2
+        WHERE b2.trade_date <= CAST(:as_of AS date)) AS latest_captured_ban_date
+```
+
+### `futures_oi_buildup_latest` — Futures OI buildup, latest near-month row
+
+The most recent stock-futures open-interest buildup label with its percentage OI change, rollover and basis for the nearest expiry.
+
+- **Of**: `FuturesPositioning`  ·  **Unit**: percent  ·  **Grain**: (symbol, date, expiry)
+- **Cadence**: daily  ·  **Timing**: coincident  ·  **Derivation**: vendor
+- **Leakage risk**: none  ·  **Graded**: low-data
+- **Evidence**: About 70 session dates since 2026-08-21; too few independent periods to grade, so any correlation is a calendar artefact.
+- **Sources**: `stock_futures_oi_history`
+- **Safe to run live**: yes
+- **Caveat**: Near-month only and distorted in expiry week, when positions roll: sum all expiries or exclude expiry week before measuring (AF-20261119-09).
+- **Caveat**: Restricted to the MoneyControl source: the NSE bhavcopy rows follow a different expiry coverage and must not be mixed into one panel.
+- **Caveat**: `oi_buildup` spells 'Buildup'; the option-chain table spells 'Build Up'.
+
+```sql
+SELECT f.oi_buildup, f.oi_pct_change, f.rollover_pct, f.basis,
+       f.expiry, f.date AS as_of
+FROM stock_futures_oi_history f
+WHERE f.symbol = :symbol AND f.date <= :as_of AND f.source = 'moneycontrol'
+ORDER BY f.date DESC, f.expiry ASC
+LIMIT 1
+```
+
+### `fii_dii_net_flow_20d` — FII and DII net flow, trailing 20 sessions
+
+Sum of the foreign and domestic institutional net cash-market flow over the 20 most recent sessions at or before the as-of date.
+
+- **Of**: `MarketContextObservation`  ·  **Unit**: crore_INR  ·  **Grain**: rolling 20 sessions
+- **Cadence**: daily  ·  **Timing**: coincident  ·  **Derivation**: vendor
+- **Leakage risk**: none  ·  **Graded**: ungraded
+- **Sources**: `fii_dii_flow`
+- **Safe to run live**: yes
+- **Caveat**: Market-wide: identical for every stock, so context or regime input only; it cannot rank stocks.
+- **Caveat**: The window can cross a provider change (investsights, tradebrains, NSE) and the providers measure different segments: compare `sessions` to 20 and do not read a level across the seam.
+- **Caveat**: The newest rows may be NSE_PROVISIONAL and are revised when the final file lands.
+- **Caveat**: A 'sustained FII outflow is risk-off' rule is a convention from an external playbook; no flow input has been graded on this platform.
+
+```sql
+SELECT sum(t.fii_net) AS fii_net_20d, sum(t.dii_net) AS dii_net_20d,
+       count(*) AS sessions, min(t.date) AS from_date, max(t.date) AS as_of
+FROM (SELECT f.date, f.fii_net, f.dii_net
+      FROM fii_dii_flow f
+      WHERE f.date <= :as_of AND f.fii_net IS NOT NULL
+      ORDER BY f.date DESC
+      LIMIT 20) t
+```
+
+### `earnings_next_result_date` — Next scheduled results date
+
+The next results date for the symbol in the most recent calendar snapshot the platform could have seen by the as-of date, and the days remaining.
+
+- **Of**: `MarketContextObservation`  ·  **Unit**: days  ·  **Grain**: (symbol, as-of session)
+- **Cadence**: daily  ·  **Timing**: leading  ·  **Derivation**: vendor
+- **Leakage risk**: none  ·  **Graded**: low-data
+- **Evidence**: Snapshots start 2026-11-17; no earnings-window effect can be graded, so the haircut convention is untested here.
+- **Sources**: `earnings_calendar_snapshots`
+- **Safe to run live**: yes
+- **Caveat**: Point-in-time by construction: only snapshots known by the as-of date are read. A date a provider later moved is not visible to an earlier as-of.
+- **Caveat**: NULL means no scheduled result in the latest snapshot, which is not proof that none exists: about 3% of rows have no resolved symbol, and a provider can omit an event.
+- **Caveat**: The convention of halving size when results fall within 0 to 7 days comes from an external playbook and is untested here.
+
+```sql
+WITH latest AS (
+    SELECT max(c.snapshot_date) AS sd
+    FROM earnings_calendar_snapshots c
+    WHERE c.symbol = :symbol AND c.snapshot_date <= CAST(:as_of AS date)
+      AND c.known_at < CAST(:as_of AS date) + 1
+)
+SELECT min(c.result_date) AS next_result_date,
+       min(c.result_date) - CAST(:as_of AS date) AS days_to_result,
+       (SELECT sd FROM latest) AS snapshot_date
+FROM earnings_calendar_snapshots c
+WHERE c.symbol = :symbol AND c.snapshot_date = (SELECT sd FROM latest)
+  AND c.result_date >= CAST(:as_of AS date)
+```
+
 ## Controlled vocabularies
 
 Every term set was read out of the live database. `open` marks a scheme whose producer is open-ended: the terms listed are what was observed at capture time, and absence from the list does not mean a value cannot occur.
@@ -2188,6 +2327,33 @@ Source: `block_deals.trade_type`
 | `SELL` | Sell |  | — |
 | `buy` | buy (lowercase) |  | — |
 | `sell` | sell (lowercase) |  | — |
+
+### `vix_band` (closed) — 5 terms
+
+Volatility band for India VIX. Edges are the conventions in INDIAN_MARKET_TRADING_KNOWLEDGE.md (2026-12-12), not measured thresholds: the platform has observed only 10.4 to 18.4 since 2026-07.
+
+Source: `intraday_regime_history.vix`
+
+| notation | label | definition | broader |
+|---|---|---|---|
+| `calm` | Calm | VIX below 12. | — |
+| `normal` | Normal | VIX from 12 to below 15. | — |
+| `neutral` | Neutral | VIX from 15 to below 20. | — |
+| `elevated` | Elevated | VIX from 20 to 28: wider stops, smaller size. | — |
+| `panic` | Panic | VIX above 28. | — |
+
+### `mmi_zone` (closed) — 4 terms
+
+Zone for the Market Mood Index (0 to 100 sentiment gauge). Edges are the conventions in INDIAN_MARKET_TRADING_KNOWLEDGE.md (2026-12-12); a zone is a label until graded against forward returns.
+
+Source: `intraday_regime_history.mmi`
+
+| notation | label | definition | broader |
+|---|---|---|---|
+| `extreme_fear` | Extreme fear | MMI below 30. | — |
+| `fear` | Fear | MMI from 30 to below 50. | — |
+| `greed` | Greed | MMI from 50 to below 70. | — |
+| `extreme_greed` | Extreme greed | MMI 70 or above. | — |
 
 ### `option_side` (closed) — 2 terms
 
@@ -2795,6 +2961,54 @@ NSE participant-wise open interest and volume: FII, DII, Pro and Client long/sho
 | `total_short` | `participant_contracts` | measure | none | yes | total short. |
 | `source` | `source` | dimension | none | yes | — |
 | `fetched_at` | `fetched_at` | timestamp | none | NO | — |
+
+### `fii_dii_flow` — FII and DII daily cash-market flow
+
+Market-wide net buy/sell value of foreign and domestic institutions per session, INR crore.
+
+- **Entity**: `MarketContextObservation`  ·  **Grain**: (date)
+- **Primary key**: `date`
+- **Cadence**: daily
+- **Freshness column**: `fetched_at`
+- **Writers**: `fii_dii_fetcher.py`, `fii_dii_history_fetcher.py`, `fii_dii_backfill.py`
+- **Training use**: **context**
+- **Caveat**: Market-wide: one value per day, identical for every stock, so it is regime or timing context with no cross-section to rank stocks on.
+- **Caveat**: One row per date. `source` is the LAST writer while the nets are merged with COALESCE, so a row can mix providers: investsights (2016 to 2026-12-03), tradebrains (2023-11 to 2026-09), NSE and NSE_PROVISIONAL (latest). Mean absolute `fii_net` by source runs from about 1,400 to 4,700, so the sources do not measure the same segment: never splice or difference across a source change.
+- **Caveat**: `NSE_PROVISIONAL` rows are replaced when the final file lands; a value read on the day can differ from the same date read later.
+- **Caveat**: Ungraded: no measurement of any flow input yet.
+
+| column | property | type | leakage | feature? | note |
+|---|---|---|---|---|---|
+| `date` | `date` | timestamp | none | NO | — |
+| `fii_net` | `fii_net_flow` | measure | none | yes | Net of buy and sell, INR crore; the writer is `source`. |
+| `dii_net` | `dii_net_flow` | measure | none | yes | — |
+| `source` | `source` | dimension | none | yes | NSE, NSE_PROVISIONAL, investsights or tradebrains: one source per date. |
+| `fetched_at` | `fetched_at` | timestamp | none | NO | — |
+
+### `earnings_calendar_snapshots` — Earnings calendar snapshots
+
+Provider-published results dates as captured on each snapshot day, with consensus estimates and an announced flag.
+
+- **Entity**: `MarketContextObservation`  ·  **Grain**: (snapshot_date, provider_symbol, result_date)
+- **Primary key**: `snapshot_date`, `provider_symbol`, `result_date`
+- **Cadence**: daily
+- **Freshness column**: `known_at`
+- **Writers**: `investsights_earnings_calendar_fetcher.py`
+- **Training use**: **context**
+- **Caveat**: Point-in-time: filter on `known_at <= as_of`, never on `result_date` alone. A scheduled date moves, and the same event repeats on every snapshot until it passes.
+- **Caveat**: `provider_symbol` is the vendor spelling; `symbol` is NULL on about 3% of rows (unresolved), so an event can be missing for a name that has one.
+- **Caveat**: History starts 2026-11-17: no earnings window can be reconstructed before it.
+
+| column | property | type | leakage | feature? | note |
+|---|---|---|---|---|---|
+| `snapshot_date` | `snapshot_date` | timestamp | none | NO | — |
+| `provider_symbol` | `provider_symbol` | identifier | none | NO | — |
+| `symbol` | `symbol` | identifier | none | NO | — |
+| `result_date` | `result_date` | timestamp | none | NO | — |
+| `exchange` | `exchange` | dimension | none | yes | — |
+| `eps_estimated` | `eps_estimate` | measure | none | yes | — |
+| `source` | `source` | dimension | none | yes | — |
+| `known_at` | `known_at` | timestamp | none | NO | — |
 
 ### `nse_fo_ban_list` — F&O ban list
 

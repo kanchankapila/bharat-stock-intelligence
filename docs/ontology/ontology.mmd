@@ -16,7 +16,7 @@ flowchart LR
   end
   subgraph observation["Observations (point-in-time facts)"]
     direction TB
-    MarketContextObservation["External market context<br/>credit_rating_events, historical_fno_sen..."]
+    MarketContextObservation["External market context<br/>fii_dii_flow, earnings_calendar_snapshot..."]
     Observation["Observation"]
     Bar["Daily bar<br/>stock_ohlcv"]
     IntradayBar["Intraday bar<br/>intraday_ohlcv"]
@@ -189,6 +189,8 @@ flowchart LR
   tbl_so_option_chain["so_option_chain"]:::tbl -.-> OptionChainRow
   tbl_stock_futures_oi_history["stock_futures_oi_history"]:::tbl -.-> FuturesPositioning
   tbl_nse_participant_positions["nse_participant_positions"]:::tbl -.-> ParticipantPositioning
+  tbl_fii_dii_flow["fii_dii_flow"]:::tbl -.-> MarketContextObservation
+  tbl_earnings_calendar_snapshots["earnings_calendar_snapshots"]:::tbl -.-> MarketContextObservation
   tbl_nse_fo_ban_list["nse_fo_ban_list"]:::tbl -.-> TradabilityConstraint
   tbl_fno_rollover["fno_rollover"]:::tbl -.-> FuturesPositioning
   tbl_index_max_pain["index_max_pain"]:::tbl -.-> IndexDerivativesSnapshot
