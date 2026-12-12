@@ -100,7 +100,8 @@ def fetch_pe_band(session: requests.Session, symbol: str) -> dict | None:
     payload = resp.json()
     if not isinstance(payload, dict) or not payload.get("success"):
         return None
-    return payload.get("data")
+    # success:true with data:null ("EPS data not available", new listings) is an answer, not an outage.
+    return payload.get("data") or {}
 
 
 def parse_chart_rows(symbol: str, data: dict | None) -> list[dict]:
@@ -211,7 +212,7 @@ def run(symbol_filter: str | None = None, limit: int = 300,
                 if n:
                     result["symbols_stored"] += 1
                     result["rows_stored"] += n
-                tracker.record(symbol, ok=bool(rows))
+                tracker.record(symbol, ok=bool(rows) or data == {})
             except Exception as e:
                 _log(f"{symbol}: failed ({e})")
                 tracker.record(symbol, ok=False)

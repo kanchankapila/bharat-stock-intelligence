@@ -804,7 +804,9 @@ def main() -> None:
     tracker = FetchTracker(
         "financial_ratios_fetcher",
         fail_threshold=0.15,
-        min_total_for_threshold=10,
+        # The 20-day cadence skip leaves a tail of the never-writable (ET has no CashFlow/Ratio for AGL,
+        # LEAPIND): 2 of an 11-name tail read as 18% and failed the weekly job (AF-20261212).
+        min_total_for_threshold=100,
         abort_after_consecutive_fails=20,
     )
 
@@ -840,6 +842,8 @@ def main() -> None:
     )
     con.close()
     tracker.finish()
+    if tracker.total >= 10 and not tracker.succeeded:
+        sys.exit(1)  # a small tail is judged on whether anything landed, not on its rate; AGL/LEAPIND alone never fail it
 
 
 if __name__ == "__main__":

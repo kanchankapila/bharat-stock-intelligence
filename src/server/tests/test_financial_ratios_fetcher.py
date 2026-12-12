@@ -719,3 +719,36 @@ class TestUpsertCashflowHistory:
 
     def test_empty_rows_is_a_noop(self, pg_conn):
         frf.upsert_cashflow_history("BEL", [], pg_conn)  # must not raise
+
+
+class TestResumedSliceFailureGate:
+    """AF-20261212: the 20-day cadence skip leaves a tail of never-writable names (ET has no
+    CashFlow/Ratio for AGL, LEAPIND); 2 of an 11-name tail read as 18% and failed the Saturday job."""
+
+    def _run_main(self, monkeypatch, outcomes):
+        stocks = [(f"S{i}", str(i)) for i in range(len(outcomes))]
+        monkeypatch.setattr(sys, "argv", ["financial_ratios_fetcher.py"])
+        monkeypatch.setattr(frf, "connect", lambda: MagicMock())
+        monkeypatch.setattr(frf, "ensure_schema", lambda con: None)
+        monkeypatch.setattr(frf, "load_stocks", lambda s, n: stocks)
+        monkeypatch.setattr(frf, "logical_write_floor", lambda con, fallback=None: "2026-12-11")
+        monkeypatch.setattr("fetch_utils.filter_stale_symbols", lambda con, st, *a, **k: st)
+
+        def fake_process(symbol, *a, **k):
+            if not outcomes[int(symbol[1:])]:
+                raise RuntimeError("ET_Stats returned no CashFlow or Ratio data")
+            return {}
+
+        monkeypatch.setattr(frf, "process_stock", fake_process)
+        frf.main()
+
+    def test_two_permanent_misses_in_a_small_tail_do_not_fail_the_run(self, monkeypatch):
+        self._run_main(monkeypatch, [True, False] + [True] * 8 + [False])
+
+    def test_a_tail_where_nothing_landed_still_fails(self, monkeypatch):
+        with pytest.raises(SystemExit) as exc:
+            self._run_main(monkeypatch, [False] * 12)
+        assert exc.value.code == 1
+
+    def test_the_two_permanent_misses_alone_do_not_fail_the_run(self, monkeypatch):
+        self._run_main(monkeypatch, [False, False])

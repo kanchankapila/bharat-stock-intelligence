@@ -126,3 +126,39 @@ def test_factor_scores_fetches_every_page_on_a_normal_day(monkeypatch):
     monkeypatch.setattr(fs, "fetch_page", page)
     rows = fs.fetch_all_rows(None)
     assert [r["symbol"] for r in rows] == [f"S{i}" for i in range(554)]
+
+
+def test_pe_band_no_eps_envelope_is_an_answer_not_an_outage(monkeypatch):
+    """AF-20261212-01: 10 newly listed top-300 names reply success:true, data:null ("EPS data not
+    available"). They never store a row, so they sort first every night; counting them as failures
+    tripped the 10-consecutive abort before any real symbol was fetched (ml-daily-ops red 7/7)."""
+    universe = [f"NEW{i}" for i in range(10)] + ["REAL"]
+    seen = []
+
+    class _Resp:
+        def __init__(self, payload):
+            self._p = payload
+
+        def json(self):
+            return self._p
+
+    def get(session, url, **k):
+        sym = url.rsplit("/", 1)[1]
+        seen.append(sym)
+        if sym == "REAL":
+            return _Resp({"success": True, "data": {"chart": [{"date": "2026-12-10", "price": 1}]}})
+        return _Resp({"success": True, "data": None, "message": "EPS data not available"})
+
+    monkeypatch.setattr(pb, "retry_get", get)
+    monkeypatch.setattr(pb, "connect", lambda: _Conn())
+    monkeypatch.setattr(pb, "ensure_schema", lambda c: None)
+    monkeypatch.setattr(pb, "load_known_max_dates", lambda c: {})
+    monkeypatch.setattr(pb, "logical_write_floor", lambda c: "2026-12-10")
+    monkeypatch.setattr(pb, "_load_universe", lambda c, s, n: universe)
+    monkeypatch.setattr(pb, "RATE_LIMIT_SEC", 0)
+    monkeypatch.setattr(pb, "store_rows", lambda conn, rows, known, through: len(rows))
+
+    result = pb.run()
+
+    assert seen[-1] == "REAL"
+    assert result["symbols_stored"] == 1
