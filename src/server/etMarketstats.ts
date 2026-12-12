@@ -186,6 +186,7 @@ export interface EtMarketstatsResponse {
 export async function fetchEtMarketstatsScreener(
   def: Pick<EtMarketstatsScreenerDef, 'endpoint' | 'viewId' | 'firstOperand' | 'operationType' | 'secondOperand' | 'apiType' | 'duration' | 'timespan'>,
   pagesize = 100,
+  pageno = 1,
 ): Promise<EtMarketstatsResponse> {
   const url = def.endpoint === 'intraday-stats' ? INTRADAY_STATS_URL : TECHNICAL_DATA_URL;
   const body: Record<string, unknown> = {
@@ -194,7 +195,7 @@ export async function fetchEtMarketstatsScreener(
     filterType: 'index',
     sort: [],
     pagesize,
-    pageno: 1,
+    pageno,
   };
   if (def.endpoint === 'intraday-stats') {
     body.apiType = def.apiType;
@@ -217,6 +218,33 @@ export async function fetchEtMarketstatsScreener(
     throw new Error(`ET Marketstats fetch failed (${def.endpoint}): ${response.status} ${response.statusText}`);
   }
   return response.json();
+}
+
+export const ET_PAGE_SIZE = 1000;
+export const ET_MAX_PAGES = 6;
+
+/** Every page of one screener (AF-20261209-19: 78 of 95 lists hold more than the 100 rows page 1 returns, so
+ *  membership was the top of an arbitrary ordering and flickered). pagesize 1000 needs at most 5 requests for the
+ *  largest list measured (4,033 rows). A failed later page throws: a partial list would read as exits for every
+ *  symbol on the missing pages. */
+export async function fetchEtMarketstatsAllPages(
+  def: Parameters<typeof fetchEtMarketstatsScreener>[0],
+  opts: { pageSize?: number; maxPages?: number; delayMs?: number; fetchPage?: typeof fetchEtMarketstatsScreener } = {},
+): Promise<EtMarketstatsResponse> {
+  const pageSize = opts.pageSize ?? ET_PAGE_SIZE;
+  const maxPages = opts.maxPages ?? ET_MAX_PAGES;
+  const fetchPage = opts.fetchPage ?? fetchEtMarketstatsScreener;
+  const first = await fetchPage(def, pageSize, 1);
+  const total = Number(first.pageSummary?.totalRecords) || first.dataList?.length || 0;
+  const pages = Math.ceil(total / pageSize);
+  if (pages > maxPages) throw new Error(`ET Marketstats list has ${total} rows (${pages} pages > ${maxPages}); refusing a partial membership`);
+  const dataList = [...(first.dataList || [])];
+  for (let n = 2; n <= pages; n++) {
+    if (opts.delayMs) await new Promise((r) => setTimeout(r, opts.delayMs));
+    const next = await fetchPage(def, pageSize, n);
+    dataList.push(...(next.dataList || []));
+  }
+  return { ...first, dataList };
 }
 
 export function getFieldValue(record: EtMarketstatsRecord, keyId: string): string | null {

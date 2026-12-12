@@ -4,7 +4,7 @@ import { delay } from './lib/async';
 import { looksLikeFailedScrape, observedSession } from './screenerSyncGuard';
 import {
   initEtMarketstatsScreeners, getEtMarketstatsScreenerDefs,
-  fetchEtMarketstatsScreener, getFieldValue, cleanNseSymbol, extractMetricRows, isBseListing,
+  fetchEtMarketstatsAllPages, getFieldValue, cleanNseSymbol, extractMetricRows, isBseListing,
   type EtMarketstatsScreenerDef,
 } from './etMarketstats';
 
@@ -90,7 +90,7 @@ export async function syncEtMarketstatsScreeners(timeframeFilter?: 'intraday' | 
 
   for (const def of defs) {
     try {
-      const response = await fetchEtMarketstatsScreener(def);
+      const response = await fetchEtMarketstatsAllPages(def, { delayMs: 500 });
       const records = response.dataList || [];
 
       await dbRun(upsertMasterSql, [def.screenerKey, def.label, isIntradayScreener(def.label) ? 'intraday' : 'long_term']);
