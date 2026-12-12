@@ -16,7 +16,7 @@ Origin: the owner's request to close open audit rows and judge whether `measurem
 
 ## 2026-12-12 - Equisense results, filings and concalls fetcher built (owner-approved)
 
-Owner approved using the robots-disallowed routes for three families (results glance, filings glance, concalls list). Built `equisense_fetcher.py` (honest user agent, one request per 1.5 s, stop at the first stored page, page caps), migration `20261212120000_equisense-tables.sql` (`equisense_results`, `equisense_filings`, `equisense_concalls`, versioned by `(id, content_hash)`), job `equisense-sync` (daily 17:30 IST, `operations.jobs.ts`, mirrored in `jobRegistry.ts`), three `TABLE_FRESHNESS_CHECKS` entries, 18 tests in `test_equisense_fetcher.py` (real Postgres via `bharat_pgtest`, each negative-controlled) and `test_live_datasource_equisense.py` (run, 4 passed).
+Owner approved using the robots-disallowed routes for three families (results glance, filings glance, concalls list). Built `equisense_fetcher.py` (honest user agent, one request per 1.5 s, stop at the first stored page, page caps), migration `20261212120000_equisense-tables.sql` (`equisense_results`, `equisense_filings`, `equisense_concalls`, versioned by `(id, content_hash)`), job `equisense-sync` (daily 18:15 IST, `operations.jobs.ts`, mirrored in `jobRegistry.ts`), three `TABLE_FRESHNESS_CHECKS` entries, 18 tests in `test_equisense_fetcher.py` (real Postgres via `bharat_pgtest`, each negative-controlled) and `test_live_datasource_equisense.py` (run, 4 passed).
 
 | Group | Resolved via | Rows after first fill | Resolved to a symbol | Table |
 |---|---|---|---|---|

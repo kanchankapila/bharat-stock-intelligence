@@ -325,14 +325,14 @@ export async function registerOperationsJobs(connection: any) {
 
   // Equisense results / filings / concall readings (equisense_fetcher.py, owner-approved 2026-12-12; the
   // routes are outside the vendor's robots.txt allow-list, so the fetcher is single-threaded and paced).
-  // 12:00 UTC = 17:30 IST daily including weekends (filings and results land on Saturdays): after the
+  // 12:45 UTC = 18:15 IST daily including weekends (filings and results land on Saturdays): after the
   // exchange filings of the day and before ml-daily-ops (13:20 UTC). Incremental runs stop at the first
   // page already stored (~15 requests); the 20 min budget covers a results-season day at the page caps.
   const equisenseSync = await registerRepeatableJob({
     connection,
     queueName: QUEUE_EQUISENSE_SYNC,
     jobName: 'equisense-sync',
-    repeat: { pattern: '0 12 * * *' },
+    repeat: { pattern: '45 12 * * *' },
     jobId: 'equisense-sync',
     removeOnComplete: 3,
     removeOnFail: 3,
