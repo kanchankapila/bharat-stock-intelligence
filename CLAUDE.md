@@ -30,6 +30,12 @@ subagents and hooks: `AGENTS.md`. Services, layout, hook enforcement and full ar
 
 `docs/session-log.md` is the historical changelog (over 12,000 lines and growing — never load it whole; grep a dated entry).
 
+## Standing owner rule (2026-12-12): alternate source, fix, ask
+
+1. When a datasource does not work properly, **look for an alternate source** (other tables, `market_endpoint_registry`, `--find-alternates`, vendors already wired in) before accepting the gap.
+2. **Fix the issue in the same pass as reporting it.**
+3. **Ask the owner whenever anything is unclear**; never declare a source dead or substitute a non-equivalent one on assumption.
+
 ## Resolve findings, don't just log them
 
 A finding is done only when **fixed, verified against live production, and closed with a date and
