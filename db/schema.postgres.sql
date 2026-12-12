@@ -2380,6 +2380,23 @@ CREATE TABLE IF NOT EXISTS "mc_pricefeed_daily" (
 );
 CREATE INDEX idx_mcpf_sym ON public.mc_pricefeed_daily USING btree (symbol, date DESC);
 
+-- ── mc_quarterly_estimates ─────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS "mc_quarterly_estimates" (
+  "symbol" TEXT NOT NULL,
+  "quarter" TEXT NOT NULL,
+  "metric" TEXT NOT NULL,
+  "basis" TEXT NOT NULL,
+  "period_end" DATE,
+  "actual" DOUBLE PRECISION,
+  "estimate" DOUBLE PRECISION,
+  "surprise_pct" DOUBLE PRECISION,
+  "label" TEXT,
+  "first_seen_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
+  "fetched_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY ("symbol", "quarter", "metric", "basis")
+);
+CREATE INDEX mc_quarterly_estimates_period_idx ON public.mc_quarterly_estimates USING btree (period_end, metric);
+
 -- ── mc_scid_map ─────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS "mc_scid_map" (
   "scid" TEXT NOT NULL PRIMARY KEY,

@@ -225,8 +225,10 @@ export const JOB_REGISTRY: JobScheduleEntry[] = [
   // (20min budget, measured ~3.3min real) + ohlcv_adjust.py --cross-validate --persist (10min
   // budget, measured ~9s real) = 60min more worst-case, same additive convention as every prior
   // bump on this entry.
+  // graceMinutes 270 -> 290: 2026-12-12 added mc_quarterly_estimates_fetcher.py (10min budget, measured 2m26s)
+  // and the 10min moneycontrol_fetcher --seasonality step was never counted: +20min worst case.
   // cronPattern 30 12 * * 0 -> 30 0 * * 6 (2026-08-09): moved to 06:00 IST Saturday (early morning, ahead of the 07:30-11:30+ IST Saturday cluster)
-  { jobName: 'trendlyne-ratios-monthly', label: 'ET Ratios (weekly) + Corporate Actions/OHLCV Adjust (weekly) + Working Capital/MF Holdings/MC StockVitals History (monthly)', cronPattern: '30 0 * * 6', graceMinutes: 270, critical: false },
+  { jobName: 'trendlyne-ratios-monthly', label: 'ET Ratios (weekly) + Corporate Actions/OHLCV Adjust (weekly) + Working Capital/MF Holdings/MC StockVitals History (monthly)', cronPattern: '30 0 * * 6', graceMinutes: 290, critical: false },
   { jobName: 'dl-feature-refresh', label: 'DL Feature Refresh', cronPattern: '30 11 * * 1-5', graceMinutes: 90, critical: false },
 
   // ml-daily-ops (cron '20 13 * * 1-5', see queues.ts processMlDailyOps) writes each of its

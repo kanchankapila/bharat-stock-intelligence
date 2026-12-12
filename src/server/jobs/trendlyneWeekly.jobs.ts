@@ -168,6 +168,13 @@ export async function processTrendlyneRatiosMonthly(_job: Job): Promise<{ succes
   // real run needs more.
   await step('mc_corporate_actions_fetcher', runPython('mc_corporate_actions_fetcher.py', [], 30 * 60_000));
 
+  // Latest-quarter revenue / net-profit consensus vs actual -> mc_quarterly_estimates (AF-20261212-08),
+  // the replacement for mc_estimates_hits_misses.estimates/.surprise that MoneyControl stopped sending.
+  // Weekly is enough: the endpoint keeps showing a company's newest quarter until it reports the next, so
+  // a weekly poll cannot miss one. Measured 2026-12-12: 2,565 stocks x 2 metrics in 2m26s at
+  // BATCH_SIZE=15 (the same host and concurrency as the step above); 10 min is ~4x headroom.
+  await step('mc_quarterly_estimates_fetcher', runPython('mc_quarterly_estimates_fetcher.py', [], 10 * 60_000));
+
   // ohlcv_adjust.py had NO scheduled run at all before this (its own docstring only documents
   // manual `--report`/`--persist` invocation) -- so ohlcv_adjustment_factors, which
   // backtester.load_bhavcopy_adjusted() depends on for every delisted-symbol backtest, was
@@ -264,7 +271,7 @@ export async function registerTrendlyneWeeklyJobs(connection: any) {
     // job -- see that file's comment for the full worst-case-budget derivation. lockRenewTime
     // below already re-extends the lock every 10min while the worker is alive, so this ceiling
     // mainly protects against a genuinely stalled/dead worker, not normal long-running steps.
-    lockDuration: 270 * 60 * 1000,
+    lockDuration: 290 * 60 * 1000, // 270 -> 290 with jobRegistry.ts graceMinutes (mc_quarterly_estimates_fetcher, 2026-12-12)
     lockRenewTime: 10 * 60 * 1000,
     monitorFn: updateMonitorState,
   });

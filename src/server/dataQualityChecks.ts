@@ -606,6 +606,13 @@ const TABLE_FRESHNESS_CHECKS: TableFreshnessConfig[] = [
   // months old with no staleness implied; what matters is whether the crawl itself is current.
   { id: 'stock-corporate-action-history-freshness', label: 'stock_corporate_action_history (MC per-stock dividends/bonus/splits/rights)',
     category: 'fundamentals', critical: false, table: 'stock_corporate_action_history', dateColumn: 'fetched_at', warnDays: 10, failDays: 16 },
+  // mc_quarterly_estimates (AF-20261212-08): fetched_at moves only when a consensus/actual CHANGED, i.e. in
+  // results season (mid Jan-Feb, Apr-May, Jul-Aug, Oct-Nov); the longest quiet gap is ~2 months. The writer is
+  // a weekly step of trendlyne-ratios-monthly, which throws when any step fails and whose script exits 1 when
+  // no stock returns a row, so writerJob lets a quiet season pass while a dead writer or source still fails.
+  { id: 'mc-quarterly-estimates-freshness', label: 'mc_quarterly_estimates (MC latest-quarter revenue/net-profit consensus vs actual)',
+    category: 'fundamentals', critical: false, table: 'mc_quarterly_estimates', dateColumn: 'fetched_at',
+    nativeDateColumn: true, warnDays: 10, failDays: 16, writerJob: 'trendlyne-ratios-monthly' },
   { id: 'nse-filed-corporate-actions-freshness', label: 'nse_filed_corporate_actions (InvestSights, sourced from real NSE filings)',
     category: 'fundamentals', critical: false, table: 'nse_filed_corporate_actions', dateColumn: 'fetched_at', warnDays: 3, failDays: 5 },
   { id: 'earnings-calendar-snapshots-freshness', label: 'earnings_calendar_snapshots (InvestSights forward earnings calendar, one view per day)',
