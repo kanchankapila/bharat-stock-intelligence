@@ -13,6 +13,7 @@ Run: python screener_catalog_enricher.py
 """
 import re
 from db_compat import connect
+from screener_policy_candidates import apply_oscillator_policy, measured_oscillator_bias
 import sys
 
 # ── Signal keyword patterns (same as trendlyne_screener_discovery.py) ────────
@@ -105,6 +106,9 @@ BEARISH_KEYWORDS = r"breakdown|sell|short|fall|decline|bearish|overbought|death.
 
 def classify_screener(name: str, source: str = '', screener_id: str = '') -> str | None:
     nl = (name or '').lower()
+    measured = measured_oscillator_bias(nl)
+    if measured:
+        return measured
     if 'turnaround' in nl and 'loss to profit' in nl:
         return 'bullish'
     # AF-20261105-03: 'Low Debt Stocks' / 'Decreasing Quarterly Losses' read bearish via their ETnow
@@ -402,7 +406,9 @@ def run():
 
     master_neutrals, catalog_neutrals = reclassify_directional_neutrals(con)
     synced_biases = sync_catalog_bias_from_master(con)
+    oscillator_relabelled = apply_oscillator_policy(con)
     con.commit()
+    print(f"[CatalogEnricher] oscillator policy: {oscillator_relabelled} rows relabelled (AF-20261213-04)")
     print(f"[CatalogEnricher] directional neutrals: {master_neutrals} master / {catalog_neutrals} catalog corrected")
     print(f"[CatalogEnricher] screener_catalog: {synced_biases} signal biases accepted from screener_master")
 

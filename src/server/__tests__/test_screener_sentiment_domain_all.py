@@ -14,12 +14,9 @@ answer for everything, which broke nine pre-existing tests in
 backtest (oversold -1.25%/mo, t=-4.26, 0 of 6 years positive; overbought t=-0.18, no signal
 either way) contradicts the plain-English reading.
 
-KNOWN, UNRESOLVED DISAGREEMENT -- see docs/audit-findings.md AF-20260829-11 / AF-20260829-12.
-The two layers give opposite answers on the oversold/overbought families: this path says
-`15 min CCI Oversold` is bullish, `domain_override` says bearish on measured evidence.
-test_known_layer_disagreement_is_visible below pins that so it cannot drift silently. It is
-recorded, not resolved: picking a winner is a scoring change and `.claude/rules/measurement.md`
-requires it be measured first.
+RESOLVED 2026-12-13 (AF-20261213-04, which closes the oscillator part of AF-20260829-11): the two layers
+used to disagree on oversold/overbought. The write path now follows the measured rule, after a
+pre-registered replay read SHIP; test_oscillator_extremes_follow_the_measured_rule pins it.
 """
 import unittest
 import os
@@ -33,9 +30,7 @@ class TestScreenerDomainClassification(unittest.TestCase):
 
     def test_bullish_classifications(self):
         bullish_names = [
-            "15 min CCI Oversold",
             "15 min ROC Trending Up",
-            "15 min Willaims %R in Oversold zone",
             "Annual Profit Growth higher than Industry Profit Growth",
             "Annual revenue and EPS positive surprise",
             "Broker Reco and Target Upgrades in the Past Six Months",
@@ -54,7 +49,8 @@ class TestScreenerDomainClassification(unittest.TestCase):
         bearish_names = [
             "15 min ROC Trending Down",
             "15 min Williams %R crossed -80 from above",
-            "15 min Williams %R in Overbought zone",
+            "15 min CCI Oversold",
+            "15 min Willaims %R in Oversold zone",
             "Annual Profit Growth less than Industry Profit Growth",
             "Annual revenue and EPS negative surprise",
             "Broker downgrades in price or recommendation in the past one month",
@@ -70,6 +66,7 @@ class TestScreenerDomainClassification(unittest.TestCase):
 
     def test_truly_neutral_classifications(self):
         neutral_names = [
+            "15 min Williams %R in Overbought zone",
             "15 min ADX Mild Trending Stocks",
             "ADX Trending Stocks",
             "AI stocks in India",
@@ -82,30 +79,20 @@ class TestScreenerDomainClassification(unittest.TestCase):
             if override is not None:
                 self.assertEqual(override, 'neutral', f"Failed for {name}")
 
+    def test_oscillator_extremes_follow_the_measured_rule(self):
+        """AF-20261213-04 (wired 2026-12-13, replay SHIP): oversold bearish, overbought neutral, on the
+        write path AND domain_override. Replaces the AF-20260829-11 pin of their disagreement."""
+        for name, want in (('15 min CCI Oversold', 'bearish'), ('15 min Williams %R in Overbought zone', 'neutral')):
+            write_path, _, _, _ = sce.resolve_screener_defaults('technical', 'neutral', name)
+            self.assertEqual(write_path, want)
+            self.assertEqual(NLPScreenerInference.domain_override(name.lower()), want)
+
     def test_screener_defaults_preserves_existing_non_neutral_sentiment(self):
         bias, _, _, _ = sce.resolve_screener_defaults('other', 'bullish', 'Some Custom Screener')
         self.assertEqual(bias, 'bullish')
 
         bias_bearish, _, _, _ = sce.resolve_screener_defaults('other', 'bearish', 'Some Custom Screener')
         self.assertEqual(bias_bearish, 'bearish')
-
-    def test_known_layer_disagreement_is_visible(self):
-        """The oversold/overbought families are labelled OPPOSITELY by the two layers.
-
-        Not a bug being asserted as correct -- a known, recorded conflict (AF-20260829-11)
-        pinned so it cannot change silently in either direction. domain_override follows the
-        backtest; the write path follows the name. Resolving it needs a measurement, not a
-        preference.
-        """
-        write_path, _, _, _ = sce.resolve_screener_defaults(
-            'technical', 'neutral', '15 min CCI Oversold')
-        measured = NLPScreenerInference.domain_override('15 min cci oversold')
-        self.assertEqual(write_path, 'bullish')
-        self.assertEqual(measured, 'bearish')
-        self.assertNotEqual(
-            write_path, measured,
-            "The two layers now agree -- if that was deliberate, delete this test and record "
-            "which one won in docs/audit-findings.md AF-20260829-11.")
 
 class MeasuredRedFlagScreenersStayBearish(unittest.TestCase):
     """AF-20261105-03: relabelling these two bullish removed the x0.5 red-flag veto, and the replay

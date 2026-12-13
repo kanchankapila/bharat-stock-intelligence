@@ -104,7 +104,7 @@ def test_neutral_membership_has_exactly_zero_directional_contribution():
 
 def test_candidate_does_not_override_logged_production_oscillator_policy():
     from screener_catalog_enricher import classify_screener
-    assert classify_screener('15 min CCI Oversold') == 'bullish'
+    assert classify_screener('15 min CCI Oversold') == 'bearish'
     assert analyze_screener('15 min CCI Oversold')['semantic_bias'] == 'neutral'
 
 

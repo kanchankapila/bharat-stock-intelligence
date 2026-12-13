@@ -27,6 +27,7 @@ import datetime
 from collections import defaultdict
 from db_compat import connect, executemany_batched
 from as_of import logical_trading_date
+from screener_policy_candidates import measured_oscillator_bias
 import sys
 
 # ── NLP keyword mappings for screener names ──────────────────────────────────
@@ -52,9 +53,15 @@ BEAR_KEYWORDS = [
     "insider.*sell", "promoter.*sell",
 ]
 
+SIGNAL_FOR_BIAS = {"bullish": 2.0, "neutral": 1.0, "bearish": 0.0}
+
+
 def _name_to_signal(name: str) -> float:
     """Returns 2.0=bull, 1.0=neutral, 0.0=bear from screener name keywords."""
     t = name.lower()
+    measured = measured_oscillator_bias(t)
+    if measured:
+        return SIGNAL_FOR_BIAS[measured]
     for pat in BEAR_KEYWORDS:
         # escape dots only when they are literal word separators (not inside regex like .*)
         safe = pat if any(c in pat for c in r"()*+?[]{}^$|\\") else re.escape(pat).replace(r"\.", r"[\s\-]?")
