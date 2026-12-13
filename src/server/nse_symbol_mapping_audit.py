@@ -18,6 +18,7 @@ from fetch_utils import retry_get
 from nse_equity_master_fetcher import EQUITY_MASTER_URL, HEADERS, parse_equity_master
 from semantic_evidence import record_dataset_watermark
 
+MIN_ADMISSION_SESSIONS = 60  # same rule as nse_equity_master_fetcher.MIN_ADMISSION_SESSIONS
 SYMBOL_CHANGE_URL = "https://nsearchives.nseindia.com/content/equities/symbolchange.csv"
 MIN_SYMBOL_CHANGES = 500
 ROOT = Path(__file__).resolve().parents[2]
@@ -108,6 +109,7 @@ def _value(value: Any) -> str:
 def build_audit(
     equity_rows: list[dict[str, Any]], changes: list[dict[str, Any]], master_rows: list[dict[str, Any]],
     static_sources: dict[str, list[dict[str, Any]]],
+    admission_sessions: dict[str, int] | None = None,
 ) -> dict[str, Any]:
     current = {row["symbol"].strip().upper() for row in equity_rows}
     official_by_symbol = {row["symbol"].strip().upper(): row for row in equity_rows}
@@ -132,7 +134,7 @@ def build_audit(
             if source == "stocklist.ts":
                 stocklist_by_symbol[symbol] = row
             target = resolve_current_symbol(symbol, changes, current)
-            if target and target != symbol:
+            if target and target != symbol and symbol not in current:  # a symbol NSE still lists was reused, not renamed away
                 findings.append({"kind": "stale_ticker", "source": source, "symbol": symbol,
                                  "expected_symbol": target})
             if symbol in current:
@@ -152,8 +154,12 @@ def build_audit(
     for symbol in sorted((active & current) - set(stocklist_by_symbol)):
         findings.append({"kind": "missing_static_mapping", "source": "stocklist.ts", "symbol": symbol})
 
+    pending_admission: list[str] = []
     for symbol in sorted(current - active):
         row = by_symbol.get(symbol)
+        if admission_sessions is not None and admission_sessions.get(symbol, 0) < MIN_ADMISSION_SESSIONS:
+            pending_admission.append(symbol)  # a new listing below the 60-session rule is working as designed
+            continue
         reason = _value((row or {}).get("admission_reason")) or "no nse_stocks row"
         findings.append({"kind": "nse_master_not_active", "source": "nse_stocks", "symbol": symbol,
                          "detail": reason})
@@ -202,6 +208,7 @@ def build_audit(
         "static_source_rows": {source: len(rows) for source, rows in sorted(static_sources.items())},
         "finding_counts": dict(sorted(counts.items())),
         "findings": findings,
+        "pending_admission": pending_admission,
         "provider_ids_live_verified": False,
     }
 
@@ -217,7 +224,12 @@ def run_audit(persist: bool = True) -> dict[str, Any]:
             "SELECT symbol, name, isin, status, admission_reason, mcsymbol, tlid, stockid, companyid, "
             "tickertape_sid, fincode, scripcode FROM nse_stocks WHERE symbol IS NOT NULL"
         ).fetchall()]
-        report = build_audit(equity_rows, changes, master_rows, _static_sources())
+        listed = [row["symbol"].strip().upper() for row in equity_rows]
+        admission_sessions = {row[0]: int(row[1]) for row in conn.execute(
+            "SELECT symbol, count(DISTINCT date) FROM nse_universe_history "
+            "WHERE date >= (SELECT max(date) FROM nse_universe_history) - 365 AND symbol = ANY(?) GROUP BY symbol",
+            (listed,)).fetchall()}
+        report = build_audit(equity_rows, changes, master_rows, _static_sources(), admission_sessions)
         if persist:
             record_dataset_watermark(
                 conn, dataset="nse_ticker_mapping_audit", completeness_status=report["status"],

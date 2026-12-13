@@ -595,13 +595,6 @@
     "finology_symbol": "AHCL"
   },
   {
-    "symbol": "AHL",
-    "name": "Ahluwalia Contracts (India) Ltd.",
-    "fincode": 132811,
-    "scripcode": 532811,
-    "finology_symbol": "AHLUCONT"
-  },
-  {
     "symbol": "AHLADA",
     "name": "Ahlada Engineers Ltd.",
     "fincode": 290073,
@@ -1512,13 +1505,6 @@
     "finology_symbol": "ATL"
   },
   {
-    "symbol": "ATLANTA",
-    "name": "Atlanta Electricals Ltd.",
-    "fincode": 288028,
-    "scripcode": 544527,
-    "finology_symbol": "ATLANTAELE"
-  },
-  {
     "symbol": "ATLANTAA",
     "name": "Atlantaa Ltd.",
     "fincode": 132759,
@@ -1972,13 +1958,6 @@
     "fincode": 103722,
     "scripcode": 503722,
     "finology_symbol": "BANSWRAS"
-  },
-  {
-    "symbol": "BARBEQUE",
-    "name": "Sayaji Hotels Ltd.",
-    "fincode": 123710,
-    "scripcode": 523710,
-    "finology_symbol": "SAYAJIHOTL"
   },
   {
     "symbol": "BASF",
@@ -3395,13 +3374,6 @@
     "finology_symbol": "CRAMC"
   },
   {
-    "symbol": "CREATIVE",
-    "name": "Creative Eye Ltd.",
-    "fincode": 132392,
-    "scripcode": 532392,
-    "finology_symbol": "CREATIVEYE"
-  },
-  {
     "symbol": "CREATIVEYE",
     "name": "Creative Eye Ltd.",
     "fincode": 132392,
@@ -4697,13 +4669,6 @@
     "finology_symbol": "EVERESTIND"
   },
   {
-    "symbol": "EXCEL",
-    "name": "Excel Industries Ltd.",
-    "fincode": 100650,
-    "scripcode": 500650,
-    "finology_symbol": "EXCELINDUS"
-  },
-  {
     "symbol": "EXCELINDUS",
     "name": "Excel Industries Ltd.",
     "fincode": 100650,
@@ -5059,13 +5024,6 @@
     "fincode": 132155,
     "scripcode": 532155,
     "finology_symbol": "GAIL"
-  },
-  {
-    "symbol": "GAL",
-    "name": "Gallantt Ispat Ltd.",
-    "fincode": 132726,
-    "scripcode": 532726,
-    "finology_symbol": "GALLANTT"
   },
   {
     "symbol": "GALAPREC",
@@ -6321,13 +6279,6 @@
     "finology_symbol": "HIKAL"
   },
   {
-    "symbol": "HIL",
-    "name": "Hilton Metal Forging Ltd.",
-    "fincode": 132847,
-    "scripcode": 532847,
-    "finology_symbol": "HILTON"
-  },
-  {
     "symbol": "HILINFRA",
     "name": "Highway Infrastructure Ltd.",
     "fincode": 277546,
@@ -6636,7 +6587,7 @@
     "finology_symbol": "ICICIGI"
   },
   {
-    "symbol": "ICICIPRULI",
+    "symbol": "ICICILIFE",
     "name": "ICICI Prudential Life Insurance Company Ltd.",
     "fincode": 210258,
     "scripcode": 540133,
@@ -12418,13 +12369,6 @@
     "finology_symbol": "RETAIL"
   },
   {
-    "symbol": "REVATHI",
-    "name": "Revathi Equipment India Ltd.",
-    "fincode": 316959,
-    "scripcode": 544246,
-    "finology_symbol": "RVTH"
-  },
-  {
     "symbol": "RGL",
     "name": "Renaissance Global Ltd.",
     "fincode": 132923,
@@ -12878,13 +12822,6 @@
     "fincode": 315904,
     "scripcode": 544282,
     "finology_symbol": "SAGILITY"
-  },
-  {
-    "symbol": "SAH",
-    "name": "Sahyadri Industries Ltd.",
-    "fincode": 132841,
-    "scripcode": 532841,
-    "finology_symbol": "SAHYADRI"
   },
   {
     "symbol": "SAHLIBHFI",

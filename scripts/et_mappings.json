@@ -630,13 +630,6 @@
     "et_seoname": "anlon-healthcare-ltd"
   },
   {
-    "symbol": "AHL",
-    "name": "Ahluwalia Contracts (India) Ltd.",
-    "companyid": "5704",
-    "et_symbol": "AHLUCONTEQ",
-    "et_seoname": "ahluwalia-contracts-india-ltd"
-  },
-  {
     "symbol": "AHLADA",
     "name": "Ahlada Engineers Ltd.",
     "companyid": "68906",
@@ -971,13 +964,6 @@
     "companyid": "15806",
     "et_symbol": "AMDINDEQ",
     "et_seoname": "amd-industries-ltd"
-  },
-  {
-    "symbol": "AMIORG",
-    "name": "Amir Chand Jagdish Kumar (Exports) Ltd.",
-    "companyid": "57095",
-    "et_symbol": "AMIRCHANDEQ",
-    "et_seoname": "amir-chand-jagdish-kumar-exports-ltd"
   },
   {
     "symbol": "AMJLAND",
@@ -1622,13 +1608,6 @@
     "companyid": "2116783",
     "et_symbol": "ATLEQ",
     "et_seoname": "allcargo-terminals-ltd"
-  },
-  {
-    "symbol": "ATLANTA",
-    "name": "Atlanta Electricals Ltd.",
-    "companyid": "2256230",
-    "et_symbol": "ATLANTAELEEQ",
-    "et_seoname": "atlanta-electricals-ltd"
   },
   {
     "symbol": "ATLANTAA",
@@ -3626,13 +3605,6 @@
     "et_seoname": "cravatex-ltd"
   },
   {
-    "symbol": "CREATIVE",
-    "name": "Creative Castings Ltd.",
-    "companyid": "5401",
-    "et_symbol": "CREATIVE",
-    "et_seoname": "creative-castings-ltd"
-  },
-  {
     "symbol": "CREATIVEYE",
     "name": "Creative Eye Ltd.",
     "companyid": "3637",
@@ -5005,13 +4977,6 @@
     "et_seoname": "everest-industries-ltd"
   },
   {
-    "symbol": "EXCEL",
-    "name": "Excel Industries Ltd.",
-    "companyid": "13778",
-    "et_symbol": "EXCELINDUSEQ",
-    "et_seoname": "excel-industries-ltd"
-  },
-  {
     "symbol": "EXCELINDUS",
     "name": "Excel Industries Ltd.",
     "companyid": "13778",
@@ -5367,13 +5332,6 @@
     "companyid": "4845",
     "et_symbol": "GAILEQ",
     "et_seoname": "gail-india-ltd"
-  },
-  {
-    "symbol": "GAL",
-    "name": "Gallantt Ispat Ltd.",
-    "companyid": "15271",
-    "et_symbol": "GALLANTTEQ",
-    "et_seoname": "gallantt-ispat-ltd"
   },
   {
     "symbol": "GALAPREC",
@@ -6629,13 +6587,6 @@
     "et_seoname": "hikal-ltd"
   },
   {
-    "symbol": "HIL",
-    "name": "Highway Infrastructure Ltd.",
-    "companyid": "2232247",
-    "et_symbol": "HILINFRABE",
-    "et_seoname": "highway-infrastructure-ltd"
-  },
-  {
     "symbol": "HILINFRA",
     "name": "Highway Infrastructure Ltd.",
     "companyid": "2232247",
@@ -6965,7 +6916,7 @@
     "et_seoname": "icici-lombard-general-insurance-company-ltd"
   },
   {
-    "symbol": "ICICIPRULI",
+    "symbol": "ICICILIFE",
     "name": "ICICI Prudential Life Insurance Company Ltd.",
     "companyid": "1898",
     "et_symbol": "ICICIPRULIEQ",
@@ -11740,10 +11691,10 @@
   },
   {
     "symbol": "PAR",
-    "name": "Paradeep Phosphates Ltd.",
-    "companyid": "4549",
-    "et_symbol": "PARADEEPEQ",
-    "et_seoname": "paradeep-phosphates-ltd"
+    "name": "Par Drugs & Chemicals Ltd.",
+    "companyid": "55812",
+    "et_symbol": "PAREQ",
+    "et_seoname": "par-drugs-chemicals-ltd"
   },
   {
     "symbol": "PARACABLES",
@@ -13587,13 +13538,6 @@
     "et_seoname": "sagility-ltd"
   },
   {
-    "symbol": "SAH",
-    "name": "Sahana System Ltd.",
-    "companyid": "2122927",
-    "et_symbol": "SAHANASM",
-    "et_seoname": "sahana-system-ltd"
-  },
-  {
     "symbol": "SAHLIBHFI",
     "name": "Shalibhadra Finance Ltd.",
     "companyid": "7257",
@@ -14267,10 +14211,10 @@
   },
   {
     "symbol": "SHANTI",
-    "name": "Shanthi Gears Ltd.",
-    "companyid": "13127",
-    "et_symbol": "SHANTIGEAREQ",
-    "et_seoname": "shanthi-gears-ltd"
+    "name": "Shanti Overseas (India) Ltd.",
+    "companyid": "66463",
+    "et_symbol": "SHANTIEQ",
+    "et_seoname": "shanti-overseas-india-ltd"
   },
   {
     "symbol": "SHANTIGEAR",
@@ -14495,13 +14439,6 @@
     "companyid": "12307",
     "et_symbol": "SHREYANINDEQ",
     "et_seoname": "shreyans-industries-ltd"
-  },
-  {
-    "symbol": "SHREYAS",
-    "name": "Shreyas Intermediates Ltd.",
-    "companyid": "7894",
-    "et_symbol": "SHREYASI",
-    "et_seoname": "shreyas-intermediates-ltd"
   },
   {
     "symbol": "SHRIAHIMSA",
