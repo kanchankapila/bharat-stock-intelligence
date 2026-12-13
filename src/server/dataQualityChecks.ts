@@ -4518,7 +4518,11 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
                  COUNT(*) FILTER (
                    WHERE validated_at >= NOW() - INTERVAL '30 days'
                  )::int AS recent,
-                 MAX(validated_at) AS last_validated_at
+                 MAX(validated_at) AS last_validated_at,
+                 (SELECT string_agg(provider || ' ' || n, ', ' ORDER BY n DESC)
+                    FROM (SELECT provider, COUNT(*) AS n FROM market_endpoint_registry
+                           WHERE validated_at IS NULL OR validated_at < NOW() - INTERVAL '30 days'
+                           GROUP BY provider) s) AS stale_by_provider
             FROM market_endpoint_registry`,
     evaluate: (row, now) => {
       const at = now instanceof Date ? now : new Date();
@@ -4530,9 +4534,10 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
       }
       const days = Math.floor((at.getTime() - last) / 86_400_000);
       if (recent < total) {
+        const byProvider = row?.stale_by_provider ? `; stale: ${row.stale_by_provider}` : '';
         return {
           status: 'warn',
-          detail: `${recent}/${total} endpoint registry rows were validated in the last 30d; the remainder are stale discovery evidence (latest validation ${days}d ago).`,
+          detail: `${recent}/${total} endpoint registry rows were validated in the last 30d; the remainder are stale discovery evidence (latest validation ${days}d ago)${byProvider}.`,
         };
       }
       if (days > 30) {

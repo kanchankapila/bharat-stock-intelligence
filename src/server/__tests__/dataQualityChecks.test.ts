@@ -204,6 +204,9 @@ describe('DATA_QUALITY_CHECKS registry', () => {
     const partial = check.evaluate({ total: 10, recent: 1, last_validated_at: '2026-10-14T12:00:00Z' }, now);
     expect(partial.status).toBe('warn');
     expect(partial.detail).toContain('1/10');
+    expect(check.sql).toMatch(/stale_by_provider/);
+    const named = check.evaluate({ total: 10, recent: 7, last_validated_at: '2026-10-14T12:00:00Z', stale_by_provider: 'Trendlyne 2, NSE India 1' }, now);
+    expect(named.detail).toContain('stale: Trendlyne 2, NSE India 1');
     const stale = check.evaluate({ total: 10, recent: 0, last_validated_at: '2026-09-13T12:00:00Z' }, now);
     expect(stale.status).toBe('warn');
     expect(stale.detail).toContain('discovery evidence');
