@@ -34,7 +34,8 @@ def _days(n):
 
 def _seed(conn):
     conn.execute("CREATE TABLE stock_ohlcv (symbol TEXT, date DATE, open FLOAT8, high FLOAT8, "
-                 "low FLOAT8, close FLOAT8, volume BIGINT, is_suspect BIGINT DEFAULT 0)")
+                 "low FLOAT8, close FLOAT8, volume BIGINT, is_suspect BIGINT DEFAULT 0, "
+                 "adjustment_basis TEXT DEFAULT 'nse_bhavcopy_raw')")
     conn.execute("CREATE TABLE ohlcv_adjustment_factors (symbol TEXT, ex_date DATE, factor REAL, source TEXT)")
     conn.execute("CREATE TABLE stock_corporate_action_history (symbol TEXT, action_type TEXT, "
                  "record_date DATE, ratio_factor REAL)")
@@ -76,6 +77,19 @@ def test_split_gap_backward_adjusted_exactly_once(pg_conn, dump):
     assert [s[('SPLT', x)] for x in d] == [(50.0, 2000)] * 6 + [(50.0, 1000)] * 6
     assert m.main(['--apply', '--dump-path', dump], conn=pg_conn) == 0
     assert _snap(pg_conn) == s, 'second run must change nothing'
+
+
+def test_rewritten_bars_are_relabelled_split_only_and_untouched_bars_keep_their_label(pg_conn, dump):
+    # KAPSTON/SPAL 2026-12: the repair rescaled prices but left adjustment_basis at nse_bhavcopy_raw, so a bar
+    # that equals raw x factor still claimed to be raw. Bars at or after the ex-date are already on the new basis.
+    m, d = _load(), _seed(pg_conn)
+    assert m.main(['--apply', '--dump-path', dump], conn=pg_conn) == 0
+    got = {date.fromisoformat(str(r[0])[:10]): r[1] for r in pg_conn.execute(
+        "SELECT date, adjustment_basis FROM stock_ohlcv WHERE symbol = 'SPLT'").fetchall()}
+    assert [got[x] for x in d[:6]] == ['split_only'] * 6
+    assert [got[x] for x in d[6:]] == ['nse_bhavcopy_raw'] * 6
+    other = {r[0] for r in pg_conn.execute("SELECT adjustment_basis FROM stock_ohlcv WHERE symbol = 'CRSH'").fetchall()}
+    assert other == {'nse_bhavcopy_raw'}, 'a symbol the repair did not touch keeps its label'
 
 
 def test_crash_and_ratio_mismatch_untouched(pg_conn, dump):
@@ -303,7 +317,8 @@ def test_auto_takes_the_newest_verified_dump_and_refuses_without_one(pg_conn, tm
 def test_auto_holds_a_symbol_that_also_shows_an_unreviewed_seam(pg_conn, dump):
     m = _load()
     pg_conn.execute("CREATE TABLE stock_ohlcv (symbol TEXT, date DATE, open FLOAT8, high FLOAT8, "
-                    "low FLOAT8, close FLOAT8, volume BIGINT, is_suspect BIGINT DEFAULT 0)")
+                    "low FLOAT8, close FLOAT8, volume BIGINT, is_suspect BIGINT DEFAULT 0, "
+                 "adjustment_basis TEXT DEFAULT 'nse_bhavcopy_raw')")
     pg_conn.execute("CREATE TABLE ohlcv_adjustment_factors (symbol TEXT, ex_date DATE, factor REAL, source TEXT)")
     pg_conn.execute("CREATE TABLE stock_corporate_action_history (symbol TEXT, action_type TEXT, "
                     "record_date DATE, ratio_factor REAL)")

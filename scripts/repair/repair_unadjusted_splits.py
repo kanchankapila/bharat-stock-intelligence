@@ -271,7 +271,7 @@ def plan(conn, only=None, confirm=None):
         ops.append(Op(f"stock_ohlcv[{sym}]", "update",
                       _COUNT,
                       "UPDATE stock_ohlcv o SET open = o.open * v.m, high = o.high * v.m, "  # hypertable-wide-ok: keyed per (symbol, date) by _UPDATE_FROM's join
-                      "low = o.low * v.m, close = o.close * v.m, "
+                      "low = o.low * v.m, close = o.close * v.m, adjustment_basis = 'split_only', "
                       f"volume = round(o.volume / v.m)::bigint {_UPDATE_FROM}", params))
     notes.append("classes: " + ", ".join(f"{k}={v}" for k, v in sorted(summary.items())))
     if confirm:

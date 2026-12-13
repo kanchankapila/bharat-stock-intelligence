@@ -49,7 +49,7 @@ views:
       close_split_adjusted_recomputed: {expr: "close_raw_nse * exp(sum(ln(factor))) over factors with ex_date in (bar date, today]", unit: INR, note: "split/bonus only; never future-dated factors; NOT dividend-adjusted"}
     valid_filters: ["is_suspect = 0 (already applied)", "is_price_adjusted = false (unadjusted bars only)", "session_date BETWEEN a AND b"]
     guardrails:
-      - "price_basis_label is the label of the last write, not a guarantee: KAPSTON bars labelled nse_bhavcopy_raw were 0.2 x the NSE raw close. Decide basis from stored_over_raw."
+      - "price_basis_label is the writer's stamp. Before 2026-12-13 split repairs left it at nse_bhavcopy_raw (KAPSTON bars were 0.2 x the NSE raw close; 904 rows relabelled, AF-20261213-*). A split_only bar with no later action equals raw, so decide basis from stored_over_raw."
       - "A return series spanning a split ex_date must use one basis for the whole window."
       - "adjusted_close (total return, dividends included) is NOT available: TODO until dividends are in a factor table."
 

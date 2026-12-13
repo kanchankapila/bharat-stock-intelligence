@@ -38,7 +38,8 @@ OUTPUT_HYPERTABLES = ["feature_store", "confluence_signals"]  # platform outputs
 QUIRKS = {
     "stock_ohlcv": [
         "Prices are RUPEES (float), volume is SHARES. No series column: rows come from NSE bhavcopy, series is not retained.",
-        "adjustment_basis is per ROW: nse_bhavcopy_raw (unadjusted), split_only, split_dividend coexist in one symbol's history. Never compute returns across a mix.",
+        "adjustment_basis is per ROW and is the WRITER's stamp: nse_bhavcopy_raw (inserted from NSE bhavcopy), split_only (split/bonus/demerger applied, or NULL by convention), split_dividend (vendor series, dividends included). Several coexist in one symbol's history: never compute returns across a mix.",
+        "Before 2026-12-13 the split repair left rewritten bars labelled nse_bhavcopy_raw (904 rows, 27 symbols, relabelled and now stamped by the repair). A split_only bar with no later corporate action equals the raw close, so decide basis from close / nse_universe_history.close when it matters.",
         "Filter is_suspect = 0 (ghost bars on closed sessions are flagged, not deleted).",
         "Index and ETF proxies (NIFTY50, NIFTYBANK, NIFTYBEES ...) live in the same table as pseudo-symbols.",
         "date is a DATE with no timezone: it is the IST trading date. History starts 2021-01-01.",
@@ -109,6 +110,11 @@ QUIRKS = {
 }
 
 
+def lit(value: str) -> str:
+    """SQL string literal for catalog names this script itself defines (no user input reaches it)."""
+    return "'" + value.replace("'", "''") + "'"
+
+
 def main() -> None:
     dsn = database_url().replace("postgresql+psycopg2://", "postgresql://", 1)
     conn = psycopg2.connect(dsn, options="-c default_transaction_read_only=on -c statement_timeout=60000")
@@ -148,9 +154,9 @@ def main() -> None:
     }
     cur.execute(
         "select table_name, column_name, data_type from information_schema.columns "
-        "where table_schema = 'public' and table_name = any(%s) and "
+        f"where table_schema = 'public' and table_name in ({', '.join(lit(t) for t in CORE)}) and "
         "(data_type = 'timestamp without time zone' or (data_type = 'text' and column_name ~ '(_at|date|time|expiry)$')) "
-        "order by 1, ordinal_position", (CORE,),
+        "order by 1, ordinal_position"
     )
     for t, c, dt in cur.fetchall():
         out["timestamp_hygiene"].setdefault(t, {})[c] = (
@@ -159,7 +165,7 @@ def main() -> None:
     for t in CORE + OUTPUT_HYPERTABLES:
         cur.execute(
             "select column_name, data_type, is_nullable from information_schema.columns "
-            "where table_schema = 'public' and table_name = %s order by ordinal_position", (t,),
+            f"where table_schema = 'public' and table_name = {lit(t)} order by ordinal_position",
         )
         cols = cur.fetchall()
         if not cols:
@@ -201,7 +207,7 @@ def main() -> None:
         if os.path.exists(card_path):
             purpose = (json.load(open(card_path, encoding="utf-8")).get("purpose") or "")[:140] or None
         if t in hyper:
-            cur.execute("select approximate_row_count(%s::regclass)", (f"public.{t}",))
+            cur.execute(f"select approximate_row_count({lit('public.' + t)}::regclass)")
             rows = cur.fetchone()[0]
         else:
             rows = live.get(t)

@@ -863,3 +863,9 @@ Shadow arm pushed and live. Open from the checks: AF-20261127-01/-02/-03. Check 
 - NSE shareholding master is scheduled: `ml-weekly-data` runs `--if-due` (21-day filing deadline). Deploy-pending until the ~23:45 bharat-server restart; close AF-20261211-06 on the first Friday run (12-18).
 - `monkeypatch.delenv(k, raising=False)` on an ABSENT key is a no-op for restore, so a later direct os.environ write leaks (PGTEST_PORT=5432 broke 40 setups). Use `setenv(k, "")` then `delenv(k)`.
 - AF-20261211-10 (shadow arm cannot observe) waits on the owner. SPAL/KAPSTON repair edits in scripts/repair/ are a peer session's, uncommitted.
+
+## 2026-12-13 - market_semantics layer and the adjustment_basis relabel (Claude)
+- `market_semantics/` is committed; the `semantic` schema is live via migration `20261213130000_semantic-layer-views` (file kept byte-identical to `market_semantics/semantic_layer.sql`). Query `semantic.*` with symbol plus a date range.
+- `pg_stat_user_tables` counts chunk tables (780); real base tables are 287. Do not quote the 780.
+- A ticker has no effective dates in `market_identifier`; 40 tickers have a listing-less twin instrument. Join via `semantic.symbol_alias` (listing-backed only).
+- `stock_ohlcv.adjustment_basis` is the writer's stamp. The split repair now stamps `split_only`; 904 earlier bars relabelled (rollback `backups/stock_ohlcv_adjustment_basis_pre_20261213.csv`). `bharat_pgtest` is the empty test DB (`PGTEST_DB=bharat_pgtest`).

@@ -84,7 +84,7 @@ domain_rules:
       evidence: secondary
   prices:
     - id: one-basis-per-series
-      rule: "Never compare or compound prices across a split, bonus or demerger ex_date unless the whole window is on one basis. stock_ohlcv mixes bases per row and the label is unreliable; test stored/raw close against nse_universe_history. Index pseudo-symbols and ETF proxies live in the same table."
+      rule: "Never compare or compound prices across a split, bonus or demerger ex_date unless the whole window is on one basis. stock_ohlcv mixes bases per row and the label is the writer's stamp (repairs stamped it only from 2026-12-13), so test stored/raw close against nse_universe_history. Index pseudo-symbols and ETF proxies live in the same table."
       evidence: "repo (price_basis_tej_authority memory, recurring-bugs) + data (KAPSTON label vs value)"
     - id: exclude-suspect
       rule: "is_suspect = 1 bars (ghost bars on closed sessions, copied sessions) are excluded, not corrected."

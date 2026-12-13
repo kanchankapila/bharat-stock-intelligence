@@ -1,5 +1,5 @@
 generated_by: market_semantics/build_data_dictionary.py (live catalog + src/server/ontology/dictionary)
-database: 'bharat_intel (PostgreSQL + TimescaleDB 2.30.0), schema public: 287 base tables, 5 hypertables, 0 continuous
+database: 'bharat_intel (PostgreSQL + TimescaleDB 2.30.0), schema public: 292 base tables, 5 hypertables, 0 continuous
   aggregates (computed at generation time)'
 scope: 'market data core; every other table: docs/ontology/ontology.md and `python -m ontology card <table>`'
 global_conventions:
@@ -799,8 +799,12 @@ tables:
     quirks:
     - 'Prices are RUPEES (float), volume is SHARES. No series column: rows come from NSE bhavcopy, series is not
       retained.'
-    - 'adjustment_basis is per ROW: nse_bhavcopy_raw (unadjusted), split_only, split_dividend coexist in one symbol''s
-      history. Never compute returns across a mix.'
+    - 'adjustment_basis is per ROW and is the WRITER''s stamp: nse_bhavcopy_raw (inserted from NSE bhavcopy), split_only
+      (split/bonus/demerger applied, or NULL by convention), split_dividend (vendor series, dividends included).
+      Several coexist in one symbol''s history: never compute returns across a mix.'
+    - Before 2026-12-13 the split repair left rewritten bars labelled nse_bhavcopy_raw (904 rows, 27 symbols, relabelled
+      and now stamped by the repair). A split_only bar with no later corporate action equals the raw close, so decide
+      basis from close / nse_universe_history.close when it matters.
     - Filter is_suspect = 0 (ghost bars on closed sessions are flagged, not deleted).
     - Index and ETF proxies (NIFTY50, NIFTYBANK, NIFTYBEES ...) live in the same table as pseudo-symbols.
     - 'date is a DATE with no timezone: it is the IST trading date. History starts 2021-01-01.'
@@ -2599,7 +2603,7 @@ table_index:
       purpose: 'InvestSights'' AI-written summary of each company''s quarterly earnings conference call: a key takeaway
         and a tone assessment, stored verbatim'
     confluence_signals:
-      approx_rows: 6895823
+      approx_rows: 6901284
       hypertable: true
       pk: *id001
       purpose: 'Every 30 minutes, a screener-confluence score per stock: how many and which bullish/bearish screeners
@@ -2636,13 +2640,13 @@ table_index:
       purpose: Quarterly financial trends per stock (revenue, net income, EPS, margins, QoQ/YoY growth) backfilled
         from MarketsMojo ('Dalalos'), used by ea
     data_quality_history:
-      approx_rows: 2158047
+      approx_rows: 2169745
       hypertable: false
       pk: null
       purpose: Append-only history of every data-quality check verdict, one row per check per sweep; lets a reader
         see when a check started failing.
     data_quality_results:
-      approx_rows: 258
+      approx_rows: 266
       hypertable: false
       pk:
       - check_id
@@ -2712,8 +2716,29 @@ table_index:
       - quarter
       purpose: Quarterly results versus consensus per stock (net profit, revenue and EPS actual, estimate and surprise)
         from MoneyControl.
+    equisense_big_bulls:
+      approx_rows: 36
+      hypertable: false
+      pk:
+      - id
+      - content_hash
+      purpose: null
     equisense_concalls:
       approx_rows: 1959
+      hypertable: false
+      pk:
+      - id
+      - content_hash
+      purpose: null
+    equisense_deals:
+      approx_rows: 1265
+      hypertable: false
+      pk:
+      - id
+      - content_hash
+      purpose: null
+    equisense_events:
+      approx_rows: 12
       hypertable: false
       pk:
       - id
@@ -2726,8 +2751,22 @@ table_index:
       - id
       - content_hash
       purpose: null
+    equisense_patterns:
+      approx_rows: 769
+      hypertable: false
+      pk:
+      - id
+      - content_hash
+      purpose: null
     equisense_results:
       approx_rows: 2052
+      hypertable: false
+      pk:
+      - id
+      - content_hash
+      purpose: null
+    equisense_top_gainers:
+      approx_rows: 52
       hypertable: false
       pk:
       - id
@@ -2955,7 +2994,7 @@ table_index:
       purpose: Point-in-time intraday market breadth (advancers, decliners, average change and a 0-1 risk-on score)
         computed from the whole-universe live q
     intraday_ohlcv:
-      approx_rows: 7108655
+      approx_rows: 7251235
       hypertable: true
       pk: *id007
       purpose: 15-minute OHLCV bars (with session VWAP) for NSE stocks and a few indices, the intraday price panel
@@ -3042,14 +3081,14 @@ table_index:
       purpose: 'Per-stock daily P/E-band series: the stock''s P/E and five band levels showing where it sits against
         its own valuation history. InvestSights '
     job_heartbeat:
-      approx_rows: 372
+      approx_rows: 380
       hypertable: false
       pk:
       - job_name
       purpose: Latest run state of every scheduled job and data-quality check (last status, run/success times, counts,
         last error, last alert), read by the
     job_run_history:
-      approx_rows: 102905
+      approx_rows: 103145
       hypertable: false
       pk:
       - id
@@ -3069,14 +3108,14 @@ table_index:
       - object_iri
       purpose: null
     kg_binding:
-      approx_rows: 1008
+      approx_rows: 1021
       hypertable: false
       pk:
       - table_name
       - column_name
       purpose: null
     kg_card:
-      approx_rows: 85
+      approx_rows: 87
       hypertable: false
       pk:
       - table_name
@@ -3100,13 +3139,13 @@ table_index:
       - key
       purpose: null
     kg_metric:
-      approx_rows: 18
+      approx_rows: 23
       hypertable: false
       pk:
       - name
       purpose: null
     kg_property:
-      approx_rows: 409
+      approx_rows: 415
       hypertable: false
       pk:
       - name
@@ -3118,14 +3157,14 @@ table_index:
       - name
       purpose: null
     kg_term:
-      approx_rows: 164
+      approx_rows: 173
       hypertable: false
       pk:
       - vocabulary
       - notation
       purpose: null
     kg_vocabulary:
-      approx_rows: 36
+      approx_rows: 38
       hypertable: false
       pk:
       - name
@@ -3193,7 +3232,7 @@ table_index:
       purpose: Links each claim to the evidence items behind it and whether each supports, opposes or only contextualises
         it.
     market_data_contract:
-      approx_rows: 164
+      approx_rows: 166
       hypertable: false
       pk:
       - contract_key
@@ -3245,13 +3284,13 @@ table_index:
       purpose: 'Semantic layer: the evidence items themselves (component scores, coverage, vendor aggregates) with
         content, observed/available/recorded time'
     market_graph_edge:
-      approx_rows: 5281
+      approx_rows: 5303
       hypertable: false
       pk:
       - edge_id
       purpose: Edges of the market identity graph (issuer ISSUES instrument, instrument LISTED_AS listing), bitemporal.
     market_graph_node:
-      approx_rows: 10408
+      approx_rows: 10436
       hypertable: false
       pk:
       - node_id
@@ -3264,13 +3303,13 @@ table_index:
       purpose: NSE trading holidays, derived from sessions with no trading in stock_ohlcv plus the published calendar;
         used by as_of trading-day arithmetic
     market_identifier:
-      approx_rows: 25407
+      approx_rows: 25452
       hypertable: false
       pk: *id010
       purpose: Provider identifiers (MoneyControl, MarketsMojo, Trading80, NSE, ISIN...) mapped to instruments with
         a verification status and confidence, b
     market_identifier_gap:
-      approx_rows: 160
+      approx_rows: 163
       hypertable: false
       pk:
       - provider
@@ -3279,17 +3318,17 @@ table_index:
       purpose: Provider identifiers that could not be mapped to exactly one instrument (ambiguous or unknown), with
         candidates and retry counts.
     market_instrument:
-      approx_rows: 2629
+      approx_rows: 2639
       hypertable: false
       pk: *id011
       purpose: Instruments (equity shares) with issuer, ISIN and how their identity was established.
     market_issuer:
-      approx_rows: 2597
+      approx_rows: 2605
       hypertable: false
       pk: *id012
       purpose: Issuers (companies) with legal name and identity basis.
     market_listing:
-      approx_rows: 2610
+      approx_rows: 2620
       hypertable: false
       pk: *id013
       purpose: Exchange listings of instruments (NSE equity) with symbol, status and listing dates.
@@ -3301,7 +3340,7 @@ table_index:
       purpose: Daily market regime label (BULL, BEAR, SIDEWAYS, HIGH_VOL, CRASH) from the HMM regime detector, with
         posterior, state and Viterbi path; sele
     market_sentiment_snapshots:
-      approx_rows: 669
+      approx_rows: 672
       hypertable: false
       pk:
       - id
@@ -3486,7 +3525,7 @@ table_index:
       purpose: Fallback crosswalk from MoneyControl's earnings-feed company code (scid) to the NSE symbol, for companies
         nse_stocks.mcsymbol cannot place (
     mc_seasonality_best_stocks:
-      approx_rows: 1390
+      approx_rows: 1383
       hypertable: false
       pk:
       - tab_type
@@ -3568,7 +3607,7 @@ table_index:
       purpose: 'Monthly per-stock mutual-fund ownership flow aggregated from ET''s ''funds investing in this stock''
         list: how many schemes hold the stock, tot'
     model_registry:
-      approx_rows: 440
+      approx_rows: 441
       hypertable: false
       pk:
       - id
@@ -3611,14 +3650,14 @@ table_index:
       - date
       purpose: Per-stock futures basis, roll spread, rollover, OI change and PCR from NDTV Profit's F&O page.
     news_articles:
-      approx_rows: 269744
+      approx_rows: 269950
       hypertable: false
       pk:
       - id
       purpose: News and exchange announcements with category, sentiment and tagged symbols, served to the news pages
         (twin of news_sentiment_items).
     news_sentiment_items:
-      approx_rows: 269739
+      approx_rows: 269945
       hypertable: false
       pk:
       - id
@@ -3797,7 +3836,7 @@ table_index:
       purpose: Intraday time series of index PCR, volume PCR and change-OI PCR per index and expiry (NiftyTrader),
         plus India VIX rows.
     ohlcv_adjustment_factors:
-      approx_rows: 2847
+      approx_rows: 2849
       hypertable: false
       pk: *id020
       purpose: 'Price-adjustment factors per symbol per ex-date (splits, bonuses, rights, demergers), with the source
@@ -3809,7 +3848,7 @@ table_index:
       - symbol
       purpose: Which symbols the OHLCV quality job last checked for unapplied corporate actions, and when.
     pgmigrations:
-      approx_rows: 221
+      approx_rows: 223
       hypertable: false
       pk:
       - id
@@ -4052,7 +4091,7 @@ table_index:
       purpose: Relative Rotation Graph per sector (RS-ratio, RS-momentum, quadrant Leading/Weakening/Lagging/Improving)
         from InvestSights.
     semantic_feature_definition:
-      approx_rows: 1128
+      approx_rows: 1134
       hypertable: false
       pk:
       - feature_key
@@ -4238,7 +4277,7 @@ table_index:
       purpose: Mutual-fund ownership level per stock (percent of shares held by MFs, from the latest quarterly shareholding
         pattern) and its quarter-on-qua
     stock_ohlcv:
-      approx_rows: 2859954
+      approx_rows: 2857031
       hypertable: true
       pk: *id028
       purpose: 'The canonical daily price table: adjusted OHLCV per stock per session, with suspect flags and the
@@ -4315,14 +4354,14 @@ table_index:
       purpose: 30-minute cache of the on-demand per-stock 'technical scan' (signal list, volatility label, candlestick
         narrative) built by technicalScanner
     technical_signal_observations:
-      approx_rows: 16596382
+      approx_rows: 16829297
       hypertable: false
       pk:
       - observation_id
       purpose: Append-only, transaction-time journal of every INSERT, UPDATE and DELETE applied to technical_signals,
         written by a database trigger. Lets a
     technical_signals:
-      approx_rows: 243984
+      approx_rows: 243083
       hypertable: false
       pk:
       - symbol
@@ -4330,7 +4369,7 @@ table_index:
       purpose: 'The per-stock per-session feature row: technical indicators, signals that fired, model probabilities,
         and ~250 enrichment columns from funda'
     telegram_report_log:
-      approx_rows: 1360
+      approx_rows: 1362
       hypertable: false
       pk:
       - id
@@ -4383,7 +4422,7 @@ table_index:
       purpose: 'Archive of Trading80''s own published buy/sell calls: newly opened calls (''new'' list) and updates
         on open calls (''changes'' list), each with t'
     trendlyne_adv_tech_daily:
-      approx_rows: 168374
+      approx_rows: 168378
       hypertable: false
       pk:
       - symbol
@@ -4391,7 +4430,7 @@ table_index:
       purpose: 'Trendlyne advanced technicals per stock per session: MA/oscillator bull-bear counts, RSI, MACD,
         ADX, ATR, MFI, CCI, ROC, pivots, returns 1d-'
     trendlyne_analyst_targets:
-      approx_rows: 4142
+      approx_rows: 4174
       hypertable: false
       pk:
       - symbol
@@ -4407,21 +4446,21 @@ table_index:
       purpose: 'Latest Trendlyne ''checklist'' per stock: a set of yes/no quality questions (Financials, Ownership,
         Value And Momentum, Peer Comparison, Banki'
     trendlyne_div_yield_history:
-      approx_rows: 71918
+      approx_rows: 72111
       hypertable: false
       pk:
       - symbol
       - date
       purpose: Quarterly dividend-yield history per stock from Trendlyne.
     trendlyne_dvm_scores:
-      approx_rows: 71030
+      approx_rows: 71385
       hypertable: false
       pk:
       - symbol
       - date
       purpose: Trendlyne Durability, Valuation and Momentum scores (0-100) with colour bands per stock per day.
     trendlyne_eps_history:
-      approx_rows: 72194
+      approx_rows: 72375
       hypertable: false
       pk:
       - symbol
@@ -4463,7 +4502,7 @@ table_index:
       purpose: Daily trailing P/E per stock. History up to 2026-06-29 is a one-time Trendlyne backfill (vendor's
         current view, back to 2013-2016); from 202
     trendlyne_price_analysis:
-      approx_rows: 209670
+      approx_rows: 210836
       hypertable: false
       pk:
       - symbol
@@ -4502,7 +4541,7 @@ table_index:
       purpose: Daily snapshot of 16 Trendlyne screener metrics per stock (market cap, P/E, PEG, P/B, institutional
         holding, growth, margins, Piotroski F, r
     trendlyne_stock_profile:
-      approx_rows: 16259
+      approx_rows: 16905
       hypertable: false
       pk:
       - symbol
