@@ -127,8 +127,9 @@ async function fetchWithTimeout(url: string, init: RequestInit = {}): Promise<Re
   }
 }
 
-async function fetchBatchYahooFinance(
+export async function fetchBatchYahooFinance(
   symbols: string[],
+  retriedAfter401 = false,
 ): Promise<Map<string, MarketData>> {
   const session = await ensureYahooFinanceSession();
   const requestHeaders: Record<string, string> = {
@@ -151,6 +152,16 @@ async function fetchBatchYahooFinance(
   const response = await fetchWithTimeout(url, {
     headers: requestHeaders,
   });
+
+  if (response.status === 401 && !retriedAfter401) {
+    // The cookie/crumb pair is dead (or the handshake timed out and we sent no crumb). Drop it
+    // only if no concurrent batch already replaced it, re-handshake (deduplicated) and retry once.
+    if (!session || yfCrumb === session.crumb) {
+      yfCookie = null;
+      yfCrumb = null;
+    }
+    return fetchBatchYahooFinance(symbols, true);
+  }
 
   if (!response.ok) {
     console.error(`[LIVE DATA] Yahoo Finance batch fetch failed with status ${response.status}`);
