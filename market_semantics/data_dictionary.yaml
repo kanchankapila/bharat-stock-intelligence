@@ -1,0 +1,4608 @@
+generated_by: market_semantics/build_data_dictionary.py (live catalog + src/server/ontology/dictionary)
+database: 'bharat_intel (PostgreSQL + TimescaleDB 2.30.0), schema public: 287 base tables, 5 hypertables, 0 continuous
+  aggregates (computed at generation time)'
+scope: 'market data core; every other table: docs/ontology/ontology.md and `python -m ontology card <table>`'
+global_conventions:
+  price_unit: INR rupees as float (never paise)
+  quantity_unit: shares unless a column says lots; option/futures OI stored in shares, NSE publishes lots
+  timezone: DATE columns are IST trading dates; TIMESTAMPTZ is an absolute instant (UTC); see timestamp_hygiene
+    for the naive-TIMESTAMP and TEXT-typed time columns that need a cast
+  canonical_key: NSE symbol (text). ISIN is the cross-listing and rename-proof key; BSE scrip codes live in market_identifier
+  price_basis: raw bhavcopy vs split_only vs split_dividend, see stock_ohlcv.adjustment_basis
+timestamp_hygiene:
+  corporate_actions:
+    ingested_at: 'TEXT: cast before comparing (ISO 8601 strings; verify the format per table)'
+  fno_rollover:
+    near_expiry: 'TEXT: cast before comparing (ISO 8601 strings; verify the format per table)'
+    next_expiry: 'TEXT: cast before comparing (ISO 8601 strings; verify the format per table)'
+    fetched_at: 'NAIVE timestamp: timezone unknown, treat as UTC unless the writer says otherwise'
+  index_max_pain:
+    expiry: 'TEXT: cast before comparing (ISO 8601 strings; verify the format per table)'
+    fetched_at: 'TEXT: cast before comparing (ISO 8601 strings; verify the format per table)'
+  nse_stocks:
+    surveillance_updated_at: 'TEXT: cast before comparing (ISO 8601 strings; verify the format per table)'
+    index_flags_updated_at: 'TEXT: cast before comparing (ISO 8601 strings; verify the format per table)'
+    fno_lot_updated_at: 'TEXT: cast before comparing (ISO 8601 strings; verify the format per table)'
+  nt_fno_expiry:
+    expiry: 'TEXT: cast before comparing (ISO 8601 strings; verify the format per table)'
+  nt_index_pcr_ts:
+    expiry: 'TEXT: cast before comparing (ISO 8601 strings; verify the format per table)'
+    fetched_at: 'TEXT: cast before comparing (ISO 8601 strings; verify the format per table)'
+  so_option_chain:
+    expiry: 'TEXT: cast before comparing (ISO 8601 strings; verify the format per table)'
+    fetched_at: 'TEXT: cast before comparing (ISO 8601 strings; verify the format per table)'
+  so_stock_oi_summary:
+    expiry: 'TEXT: cast before comparing (ISO 8601 strings; verify the format per table)'
+    fetched_at: 'TEXT: cast before comparing (ISO 8601 strings; verify the format per table)'
+  stock_delivery_volume:
+    fetched_at: 'TEXT: cast before comparing (ISO 8601 strings; verify the format per table)'
+  stock_futures_oi_history:
+    expiry: 'TEXT: cast before comparing (ISO 8601 strings; verify the format per table)'
+    fetched_at: 'TEXT: cast before comparing (ISO 8601 strings; verify the format per table)'
+tables:
+  market_instrument:
+    is_hypertable: false
+    time_column: null
+    chunk_interval: null
+    compressed: false
+    grain: '(instrument_id): one row per instrument'
+    primary_key: &id011
+    - instrument_id
+    business_meaning: Instruments (equity shares) with issuer, ISIN and how their identity was established.
+    quirks:
+    - 'Canonical identity (instrument_id, ISIN). Bitemporal: valid_from/valid_to (business) and available_at/recorded_at
+      (knowledge).'
+    - isin may be provisional where identity_basis is symbol-only; check identity_basis and confidence.
+    columns:
+      instrument_id:
+        data_type: bigint
+        nullable: false
+        unit: integer
+        business_meaning: Instrument id.
+        quirk: null
+      instrument_key:
+        data_type: text
+        nullable: false
+        unit: text
+        business_meaning: Stable key.
+        quirk: null
+      issuer_id:
+        data_type: bigint
+        nullable: false
+        unit: integer
+        business_meaning: market_issuer id.
+        quirk: null
+      name:
+        data_type: text
+        nullable: false
+        unit: text
+        business_meaning: Instrument name.
+        quirk: null
+      instrument_type:
+        data_type: text
+        nullable: false
+        unit: text
+        business_meaning: equity.
+        quirk: null
+      isin:
+        data_type: text
+        nullable: true
+        unit: text
+        business_meaning: ISIN of the security (12 characters; INE + 4-char issuer + 2-char instrument + check).
+        quirk: null
+      identity_basis:
+        data_type: text
+        nullable: false
+        unit: text
+        business_meaning: isin or provisional_symbol.
+        quirk: null
+      confidence:
+        data_type: double precision
+        nullable: false
+        unit: 0-1
+        business_meaning: 1 for ISIN-based, 0.35 for provisional.
+        quirk: null
+      attributes:
+        data_type: jsonb
+        nullable: false
+        unit: jsonb
+        business_meaning: Extra attributes such as sector/industry (JSON).
+        quirk: null
+      valid_from:
+        data_type: timestamp with time zone
+        nullable: true
+        unit: timestamp
+        business_meaning: Start of validity of the fact (unset on most rows).
+        quirk: null
+      valid_to:
+        data_type: timestamp with time zone
+        nullable: true
+        unit: timestamp
+        business_meaning: End of validity; NULL while current.
+        quirk: null
+      available_at:
+        data_type: timestamp with time zone
+        nullable: false
+        unit: timestamp
+        business_meaning: When the fact became knowable.
+        quirk: null
+      recorded_at:
+        data_type: timestamp with time zone
+        nullable: false
+        unit: timestamp
+        business_meaning: When the fact was recorded.
+        quirk: null
+      source:
+        data_type: text
+        nullable: false
+        unit: text
+        business_meaning: Which provider or code path wrote the row.
+        quirk: null
+      source_ref:
+        data_type: text
+        nullable: true
+        unit: text
+        business_meaning: Source row reference (table:key).
+        quirk: null
+  market_listing:
+    is_hypertable: false
+    time_column: null
+    chunk_interval: null
+    compressed: false
+    grain: '(listing_id): one row per listing'
+    primary_key: &id013
+    - listing_id
+    business_meaning: Exchange listings of instruments (NSE equity) with symbol, status and listing dates.
+    quirks:
+    - One row per exchange/segment/symbol; only NSE equity is populated (no BSE listings, no F&O contracts).
+    columns:
+      listing_id:
+        data_type: bigint
+        nullable: false
+        unit: integer
+        business_meaning: Listing id.
+        quirk: null
+      listing_key:
+        data_type: text
+        nullable: false
+        unit: text
+        business_meaning: Stable key.
+        quirk: null
+      instrument_id:
+        data_type: bigint
+        nullable: false
+        unit: integer
+        business_meaning: market_instrument id.
+        quirk: null
+      exchange:
+        data_type: text
+        nullable: false
+        unit: text
+        business_meaning: Exchange code (NSE/BSE).
+        quirk: null
+      market_segment:
+        data_type: text
+        nullable: false
+        unit: text
+        business_meaning: equity.
+        quirk: null
+      symbol:
+        data_type: text
+        nullable: false
+        unit: text
+        business_meaning: NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).
+        quirk: null
+      status:
+        data_type: text
+        nullable: false
+        unit: text
+        business_meaning: active, inactive or delisted.
+        quirk: null
+      listed_from:
+        data_type: date
+        nullable: true
+        unit: date
+        business_meaning: Listing date.
+        quirk: null
+      listed_to:
+        data_type: date
+        nullable: true
+        unit: date
+        business_meaning: Delisting date.
+        quirk: null
+      attributes:
+        data_type: jsonb
+        nullable: false
+        unit: jsonb
+        business_meaning: Extra attributes such as sector/industry (JSON).
+        quirk: null
+      valid_from:
+        data_type: timestamp with time zone
+        nullable: true
+        unit: timestamp
+        business_meaning: Start of validity of the fact (unset on most rows).
+        quirk: null
+      valid_to:
+        data_type: timestamp with time zone
+        nullable: true
+        unit: timestamp
+        business_meaning: End of validity; NULL while current.
+        quirk: null
+      available_at:
+        data_type: timestamp with time zone
+        nullable: false
+        unit: timestamp
+        business_meaning: When the fact became knowable.
+        quirk: null
+      recorded_at:
+        data_type: timestamp with time zone
+        nullable: false
+        unit: timestamp
+        business_meaning: When the fact was recorded.
+        quirk: null
+      source:
+        data_type: text
+        nullable: false
+        unit: text
+        business_meaning: Which provider or code path wrote the row.
+        quirk: null
+      source_ref:
+        data_type: text
+        nullable: true
+        unit: text
+        business_meaning: Source row reference (table:key).
+        quirk: null
+  market_identifier:
+    is_hypertable: false
+    time_column: null
+    chunk_interval: null
+    compressed: false
+    grain: '(identifier_id): one row per (provider, scheme, value) mapping version'
+    primary_key: &id010
+    - identifier_id
+    business_meaning: Provider identifiers (MoneyControl, MarketsMojo, Trading80, NSE, ISIN...) mapped to instruments
+      with a verification status and confidence, bitemporal.
+    quirks:
+    - Provider ids (moneycontrol, tickertape, trendlyne, bse scrip_code ...). Use mapping_status = 'verified' only;
+      'rejected' rows are proven collisions.
+    - Filter valid_to IS NULL for the current mapping.
+    columns:
+      identifier_id:
+        data_type: bigint
+        nullable: false
+        unit: integer
+        business_meaning: Mapping id.
+        quirk: null
+      mapping_key:
+        data_type: text
+        nullable: false
+        unit: text
+        business_meaning: Stable mapping key.
+        quirk: null
+      instrument_id:
+        data_type: bigint
+        nullable: false
+        unit: integer
+        business_meaning: market_instrument id.
+        quirk: null
+      provider:
+        data_type: text
+        nullable: false
+        unit: text
+        business_meaning: Provider of the id.
+        quirk: null
+      scheme:
+        data_type: text
+        nullable: false
+        unit: text
+        business_meaning: Id scheme (company_id, security_id, ticker, isin...).
+        quirk: null
+      identifier_value:
+        data_type: text
+        nullable: false
+        unit: text
+        business_meaning: The provider id.
+        quirk: null
+      mapping_status:
+        data_type: text
+        nullable: false
+        unit: text
+        business_meaning: verified or rejected.
+        quirk: null
+      confidence:
+        data_type: double precision
+        nullable: false
+        unit: 0-1
+        business_meaning: Confidence of the mapping.
+        quirk: null
+      valid_from:
+        data_type: timestamp with time zone
+        nullable: false
+        unit: timestamp
+        business_meaning: Start of validity of the fact (unset on most rows).
+        quirk: null
+      valid_to:
+        data_type: timestamp with time zone
+        nullable: true
+        unit: timestamp
+        business_meaning: End of validity; NULL while current.
+        quirk: null
+      available_at:
+        data_type: timestamp with time zone
+        nullable: false
+        unit: timestamp
+        business_meaning: When the fact became knowable.
+        quirk: null
+      recorded_at:
+        data_type: timestamp with time zone
+        nullable: false
+        unit: timestamp
+        business_meaning: When the fact was recorded.
+        quirk: null
+      source:
+        data_type: text
+        nullable: false
+        unit: text
+        business_meaning: Which provider or code path wrote the row.
+        quirk: null
+      source_ref:
+        data_type: text
+        nullable: true
+        unit: text
+        business_meaning: Source row reference (table:key).
+        quirk: null
+  market_issuer:
+    is_hypertable: false
+    time_column: null
+    chunk_interval: null
+    compressed: false
+    grain: '(issuer_id): one row per issuer'
+    primary_key: &id012
+    - issuer_id
+    business_meaning: Issuers (companies) with legal name and identity basis.
+    quirks: []
+    columns:
+      issuer_id:
+        data_type: bigint
+        nullable: false
+        unit: integer
+        business_meaning: Issuer id.
+        quirk: null
+      issuer_key:
+        data_type: text
+        nullable: false
+        unit: text
+        business_meaning: Stable key.
+        quirk: null
+      legal_name:
+        data_type: text
+        nullable: false
+        unit: text
+        business_meaning: Legal name.
+        quirk: null
+      identity_basis:
+        data_type: text
+        nullable: false
+        unit: text
+        business_meaning: isin_issuer_prefix or provisional_symbol.
+        quirk: null
+      confidence:
+        data_type: double precision
+        nullable: false
+        unit: 0-1
+        business_meaning: 1 or 0.35.
+        quirk: null
+      attributes:
+        data_type: jsonb
+        nullable: false
+        unit: jsonb
+        business_meaning: Extra attributes such as sector/industry (JSON).
+        quirk: null
+      valid_from:
+        data_type: timestamp with time zone
+        nullable: true
+        unit: timestamp
+        business_meaning: Start of validity of the fact (unset on most rows).
+        quirk: null
+      valid_to:
+        data_type: timestamp with time zone
+        nullable: true
+        unit: timestamp
+        business_meaning: End of validity; NULL while current.
+        quirk: null
+      available_at:
+        data_type: timestamp with time zone
+        nullable: false
+        unit: timestamp
+        business_meaning: When the fact became knowable.
+        quirk: null
+      recorded_at:
+        data_type: timestamp with time zone
+        nullable: false
+        unit: timestamp
+        business_meaning: When the fact was recorded.
+        quirk: null
+      source:
+        data_type: text
+        nullable: false
+        unit: text
+        business_meaning: Which provider or code path wrote the row.
+        quirk: null
+      source_ref:
+        data_type: text
+        nullable: true
+        unit: text
+        business_meaning: Source row reference (table:key).
+        quirk: null
+  nse_stocks:
+    is_hypertable: false
+    time_column: null
+    chunk_interval: null
+    compressed: false
+    grain: '(symbol): one row per symbol'
+    primary_key: &id016
+    - id
+    business_meaning: 'The stock master: one row per NSE symbol with name, sector, ISIN, status, index memberships,
+      F&O eligibility, surveillance flags, vendor ids and universe admission.'
+    quirks:
+    - Mapping master for NSE symbol -> ISIN, sector, lot_size, fno_eligible, index-membership flags, vendor ids.
+    - status ACTIVE / INACTIVE (suspended or inside the admission window) / DELISTED; instrument_type 'equity' |
+      'etf'.
+    - lot_size is only populated for fno_eligible = 1.
+    - Vendor ids (mcsymbol, tlid, stockid, fincode...) must be proven by ISIN, not by name (memory 2026-12-03).
+    - Index flags and pe_ratio are current, not point in time.
+    columns:
+      id:
+        data_type: bigint
+        nullable: false
+        unit: integer
+        business_meaning: Surrogate row id assigned by the database.
+        quirk: null
+      symbol:
+        data_type: text
+        nullable: false
+        unit: text
+        business_meaning: NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).
+        quirk: null
+      name:
+        data_type: text
+        nullable: false
+        unit: text
+        business_meaning: Display name as the source spells it.
+        quirk: null
+      sector:
+        data_type: text
+        nullable: true
+        unit: text
+        business_meaning: Sector label from the source's own taxonomy (not harmonised across vendors).
+        quirk: null
+      industry:
+        data_type: text
+        nullable: true
+        unit: text
+        business_meaning: Industry label from the source's own taxonomy.
+        quirk: null
+      isin:
+        data_type: text
+        nullable: true
+        unit: text
+        business_meaning: ISIN of the security (12 characters; INE + 4-char issuer + 2-char instrument + check).
+        quirk: null
+      listing_date:
+        data_type: date
+        nullable: true
+        unit: date
+        business_meaning: Listing date.
+        quirk: null
+      exchange:
+        data_type: text
+        nullable: true
+        unit: text
+        business_meaning: Exchange code (NSE/BSE).
+        quirk: null
+      status:
+        data_type: text
+        nullable: true
+        unit: text
+        business_meaning: Lifecycle/status label set by the producer.
+        quirk: null
+      market_cap:
+        data_type: double precision
+        nullable: true
+        unit: INR crore
+        business_meaning: Market capitalisation (current).
+        quirk: null
+      pe_ratio:
+        data_type: double precision
+        nullable: true
+        unit: ratio
+        business_meaning: Price/earnings (current).
+        quirk: null
+      dividend_yield:
+        data_type: double precision
+        nullable: true
+        unit: percent
+        business_meaning: Dividend yield.
+        quirk: null
+      last_updated:
+        data_type: timestamp with time zone
+        nullable: true
+        unit: timestamp
+        business_meaning: When the row was last refreshed by its producer.
+        quirk: null
+      mcsymbol:
+        data_type: text
+        nullable: true
+        unit: text
+        business_meaning: MoneyControl code.
+        quirk: null
+      tlid:
+        data_type: text
+        nullable: true
+        unit: text
+        business_meaning: Trendlyne stock id.
+        quirk: null
+      tlname:
+        data_type: text
+        nullable: true
+        unit: text
+        business_meaning: Trendlyne slug.
+        quirk: null
+      is_asm:
+        data_type: bigint
+        nullable: true
+        unit: flag
+        business_meaning: 1 if under NSE Additional Surveillance.
+        quirk: null
+      gsm_stage:
+        data_type: bigint
+        nullable: true
+        unit: stage
+        business_meaning: Graded Surveillance stage (0 = none).
+        quirk: null
+      surveillance_updated_at:
+        data_type: text
+        nullable: true
+        unit: date text
+        business_meaning: Surveillance refresh date (text).
+        quirk: null
+      is_nifty50:
+        data_type: bigint
+        nullable: true
+        unit: flag
+        business_meaning: Nifty 50 member.
+        quirk: null
+      is_nifty100:
+        data_type: bigint
+        nullable: true
+        unit: flag
+        business_meaning: Nifty 100 member.
+        quirk: null
+      is_nifty200:
+        data_type: bigint
+        nullable: true
+        unit: flag
+        business_meaning: Nifty 200 member.
+        quirk: null
+      is_midcap150:
+        data_type: bigint
+        nullable: true
+        unit: flag
+        business_meaning: Midcap 150 member.
+        quirk: null
+      is_smallcap250:
+        data_type: bigint
+        nullable: true
+        unit: flag
+        business_meaning: Smallcap 250 member.
+        quirk: null
+      index_flags_updated_at:
+        data_type: text
+        nullable: true
+        unit: date text
+        business_meaning: Index flags refresh (text).
+        quirk: null
+      fno_eligible:
+        data_type: bigint
+        nullable: true
+        unit: flag
+        business_meaning: 1 if in the F&O segment.
+        quirk: null
+      lot_size:
+        data_type: double precision
+        nullable: true
+        unit: shares
+        business_meaning: F&O lot size.
+        quirk: null
+      fno_lot_updated_at:
+        data_type: text
+        nullable: true
+        unit: timestamp text
+        business_meaning: Lot size refresh (text).
+        quirk: null
+      stockid:
+        data_type: text
+        nullable: true
+        unit: text
+        business_meaning: MarketsMojo stock id.
+        quirk: null
+      companyid:
+        data_type: text
+        nullable: true
+        unit: text
+        business_meaning: ET company id.
+        quirk: null
+      tickertape_sid:
+        data_type: text
+        nullable: true
+        unit: text
+        business_meaning: Tickertape sid.
+        quirk: null
+      fincode:
+        data_type: text
+        nullable: true
+        unit: text
+        business_meaning: Accord/AceEquity fincode.
+        quirk: null
+      scripcode:
+        data_type: text
+        nullable: true
+        unit: text
+        business_meaning: BSE scrip code.
+        quirk: null
+      instrument_type:
+        data_type: text
+        nullable: false
+        unit: text
+        business_meaning: equity.
+        quirk: null
+      exchange_master_updated_at:
+        data_type: timestamp with time zone
+        nullable: true
+        unit: timestamp
+        business_meaning: Last NSE master sync.
+        quirk: null
+      admission_sessions:
+        data_type: bigint
+        nullable: true
+        unit: count
+        business_meaning: Sessions traded in the admission window.
+        quirk: null
+      admission_reason:
+        data_type: text
+        nullable: true
+        unit: text
+        business_meaning: Why the symbol is or is not in the tradeable universe.
+        quirk: null
+  stock_master:
+    is_hypertable: false
+    time_column: null
+    chunk_interval: null
+    compressed: false
+    grain: '(symbol): one row per ticker'
+    primary_key: &id027
+    - symbol
+    business_meaning: 'Legacy instrument master: one row per exchange ticker with its ISIN and the vendor-private
+      ids used to reach that instrument at each provider. Superseded by nse_stocks (the canonical, checked master)
+      and src/data/stocklist.ts; the only live reader is deep_panel_grade.py, which takes (symbol, isin) pairs from
+      it.'
+    quirks:
+    - Older identity table (about 2,000 rows). Prefer nse_stocks or market_instrument for new work.
+    - 'Frozen snapshot: all 2,001 rows share updated_at 2026-08-27 20:31 UTC and no repo code writes it, so renames,
+      new listings and corrected vendor ids since then are missing. Use nse_stocks or src/data/stocklist.ts for
+      current mappings.'
+    - 'Keyed on ticker, not ISIN: a company listed on both NSE and BSE can be two rows here.'
+    - Every vendor id column is private to its provider; joining one vendor's id to another's is a defect.
+    - sector and industry are NULL on every row (0 non-null); sector lives on the signal tables and nse_stocks.
+    columns:
+      symbol:
+        data_type: text
+        nullable: false
+        unit: text
+        business_meaning: NSE trading symbol (the platform's canonical identifier).
+        quirk: Snapshot of 2026-08-27; renamed symbols keep their old ticker here.
+      company_name:
+        data_type: text
+        nullable: false
+        unit: text
+        business_meaning: Company name as carried in stocklist.ts at load time.
+        quirk: null
+      isin:
+        data_type: text
+        nullable: true
+        unit: id
+        business_meaning: International Securities Identification Number of the equity line.
+        quirk: About 1% NULL. ISIN changes on some corporate actions (face-value split), so an old ISIN can be stale.
+      mcsymbol:
+        data_type: text
+        nullable: true
+        unit: id
+        business_meaning: MoneyControl's private instrument code (e.g. HDF01) used in MoneyControl priceapi URLs.
+        quirk: MoneyControl codes collided across companies in the past (AF-20261118-06); verify by the ISIN that
+          priceapi .../equitycash/{code} returns.
+      stockid:
+        data_type: text
+        nullable: true
+        unit: id
+        business_meaning: MarketsMojo's own numeric stock Id, used by the marketsmojo_* fetchers.
+        quirk: Was mis-documented as a MoneyControl id until 2026-12-04; it is MarketsMojo's (data-sources.md).
+          About 9% NULL.
+      tlid:
+        data_type: text
+        nullable: true
+        unit: id
+        business_meaning: Trendlyne's numeric instrument id.
+        quirk: null
+      tlname:
+        data_type: text
+        nullable: true
+        unit: text
+        business_meaning: Trendlyne's kebab-case URL slug for the company (e.g. hdfc-bank-ltd), paired with tlid
+          in Trendlyne URLs.
+        quirk: null
+      companyid:
+        data_type: text
+        nullable: true
+        unit: id
+        business_meaning: Economic Times (ET Markets) numeric company id, used for ET companypagedata endpoints.
+        quirk: The ontology binding calls it a MoneyControl company id; data-sources.md's provider-id table names
+          it the ET/ETnow companyid. Verify against ET's isinCode before use.
+      tickertape_sid:
+        data_type: text
+        nullable: true
+        unit: id
+        business_meaning: Tickertape's private security id (a ticker-like slug such as AUFI).
+        quirk: Often differs from the NSE symbol; about 10% NULL.
+      scripcode:
+        data_type: text
+        nullable: true
+        unit: id
+        business_meaning: BSE scrip code (six-digit numeric BSE security code, e.g. 500180).
+        quirk: About 11% NULL (NSE-only listings).
+      fincode:
+        data_type: text
+        nullable: true
+        unit: id
+        business_meaning: Provider-private numeric company code; samples are the BSE scrip code with a different
+          leading digit (500180 -> 100180), the pattern of a financial-data vendor code.
+        quirk: Which vendor issues it is not documented consistently (bindings say Finology; data-sources.md lists
+          it beside BSE). Do not use it as a BSE scrip code.
+      sector:
+        data_type: text
+        nullable: true
+        unit: text
+        business_meaning: Intended sector label; NULL on every row.
+        quirk: 'Dead column: 0 non-null of 2,001 rows.'
+      industry:
+        data_type: text
+        nullable: true
+        unit: text
+        business_meaning: Intended industry label; NULL on every row.
+        quirk: 'Dead column: 0 non-null.'
+      updated_at:
+        data_type: timestamp with time zone
+        nullable: true
+        unit: timestamptz UTC
+        business_meaning: Time the row was loaded; one value (2026-08-27 20:31:18 UTC) for every row.
+        quirk: Says when the snapshot was taken, not when the mapping was verified.
+  stock_ohlcv:
+    is_hypertable: true
+    time_column: date
+    chunk_interval: 90 days, 0:00:00
+    compressed: true
+    grain: (symbol, date)
+    primary_key: &id028
+    - symbol
+    - date
+    business_meaning: 'The canonical daily price table: adjusted OHLCV per stock per session, with suspect flags
+      and the adjustment basis.'
+    quirks:
+    - 'Prices are RUPEES (float), volume is SHARES. No series column: rows come from NSE bhavcopy, series is not
+      retained.'
+    - 'adjustment_basis is per ROW: nse_bhavcopy_raw (unadjusted), split_only, split_dividend coexist in one symbol''s
+      history. Never compute returns across a mix.'
+    - Filter is_suspect = 0 (ghost bars on closed sessions are flagged, not deleted).
+    - Index and ETF proxies (NIFTY50, NIFTYBANK, NIFTYBEES ...) live in the same table as pseudo-symbols.
+    - 'date is a DATE with no timezone: it is the IST trading date. History starts 2021-01-01.'
+    - 'Compressed hypertable: pg_stat_user_tables shows 0 rows; use approximate_row_count().'
+    - Exclude is_suspect = 1 rows (closed-session ghost bars).
+    - 'adjustment_basis differs by row: split_only vs split_dividend vs raw; know which before computing returns.'
+    - pg_stat shows rows~0 because it is a compressed hypertable; it holds millions of rows.
+    columns:
+      symbol:
+        data_type: text
+        nullable: false
+        unit: text
+        business_meaning: NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).
+        quirk: null
+      date:
+        data_type: date
+        nullable: false
+        unit: date
+        business_meaning: Trading session the row describes (IST calendar date).
+        quirk: null
+      open:
+        data_type: double precision
+        nullable: true
+        unit: INR
+        business_meaning: Session open price.
+        quirk: null
+      high:
+        data_type: double precision
+        nullable: true
+        unit: INR
+        business_meaning: Session high price.
+        quirk: null
+      low:
+        data_type: double precision
+        nullable: true
+        unit: INR
+        business_meaning: Session low price.
+        quirk: null
+      close:
+        data_type: double precision
+        nullable: true
+        unit: INR
+        business_meaning: Session close price.
+        quirk: null
+      volume:
+        data_type: bigint
+        nullable: true
+        unit: shares
+        business_meaning: Shares traded in the session.
+        quirk: null
+      is_suspect:
+        data_type: bigint
+        nullable: true
+        unit: flag
+        business_meaning: 1 if the bar is suspect.
+        quirk: null
+      adjustment_basis:
+        data_type: text
+        nullable: true
+        unit: text
+        business_meaning: nse_bhavcopy_raw, split_only or split_dividend.
+        quirk: null
+      suspect_reason:
+        data_type: text
+        nullable: true
+        unit: text
+        business_meaning: Why it is suspect.
+        quirk: null
+  intraday_ohlcv:
+    is_hypertable: true
+    time_column: datetime
+    chunk_interval: 7 days, 0:00:00
+    compressed: true
+    grain: '(symbol, datetime, interval): one row per stock per 15-minute bar'
+    primary_key: &id007
+    - symbol
+    - datetime
+    - interval
+    business_meaning: 15-minute OHLCV bars (with session VWAP) for NSE stocks and a few indices, the intraday price
+      panel behind the intraday ranker's live price, the intraday outcome resolver, intraday_features.py and the
+      live screener resolver.
+    quirks:
+    - Only interval = '15m'. No tick, order-book or 1-minute data exists in this database.
+    - 'datetime is TIMESTAMPTZ (stored UTC) and labels the bar START: 09:15 IST ... 15:15 IST, plus a 15:30 IST
+      bar that is mostly zero-volume.'
+    - 'vwap is the SESSION-cumulative VWAP at the bar, not the bar''s own VWAP: do not average it across bars.'
+    - Zero-volume bars carry the previous close in OHLC (flat) and must not be read as a trade.
+    - About one year of history. F&O stocks stopped continuous trading at 15:15 from 2026-08-03 (secondary source).
+    - 'Shallow history (from about 2026-06-15): not a substitute for stock_ohlcv in long-horizon studies.'
+    - datetime is the bar START, stored timestamptz (UTC); 03:45 UTC = 09:15 IST.
+    - Two providers fill different symbols with no per-row source column; the same stock can switch provider between
+      cycles.
+    - Zero OHLC values and zero volume appear on illiquid names (about 5% NULL OHLC); filter before computing returns.
+    - 'Hypertable: the planner''s row estimate reads 0; count with a bounded time predicate.'
+    columns:
+      symbol:
+        data_type: text
+        nullable: false
+        unit: text
+        business_meaning: NSE symbol (or platform index name such as NIFTY50 for index bars).
+        quirk: Index series share the column; intraday_ranker excludes them.
+      datetime:
+        data_type: timestamp with time zone
+        nullable: false
+        unit: timestamptz IST/UTC
+        business_meaning: Bar start time.
+        quirk: Stored as UTC; convert to Asia/Kolkata for session times.
+      open:
+        data_type: double precision
+        nullable: true
+        unit: INR
+        business_meaning: Bar open price.
+        quirk: 0 on some illiquid bars.
+      high:
+        data_type: double precision
+        nullable: true
+        unit: INR
+        business_meaning: Bar high.
+        quirk: null
+      low:
+        data_type: double precision
+        nullable: true
+        unit: INR
+        business_meaning: Bar low.
+        quirk: null
+      close:
+        data_type: double precision
+        nullable: true
+        unit: INR
+        business_meaning: Bar close (last price in the bar).
+        quirk: null
+      volume:
+        data_type: bigint
+        nullable: true
+        unit: shares
+        business_meaning: Shares traded in the bar.
+        quirk: Index bars carry 0 or NULL volume.
+      vwap:
+        data_type: double precision
+        nullable: true
+        unit: INR
+        business_meaning: 'Session-cumulative VWAP up to this bar: sum(typical price x volume)/sum(volume) from
+          the session''s first bar, typical = (H+L+C)/3. NULL when the day''s opening bar is missing from the fetch
+          window.'
+        quirk: 62% NULL by design (no open bar in window, or no volume); computed by the writer, not supplied by
+          the provider.
+      interval:
+        data_type: text
+        nullable: false
+        unit: 'enum: 15m'
+        business_meaning: Bar length label.
+        quirk: null
+  nse_universe_history:
+    is_hypertable: false
+    time_column: null
+    chunk_interval: null
+    compressed: false
+    grain: '(date, symbol, series): one row per security per session'
+    primary_key: &id017
+    - date
+    - symbol
+    - series
+    business_meaning: 'Full NSE bhavcopy per session since 2021 (every series: OHLC, prev close, average price,
+      volume, turnover, trades, delivery): survivorship-free raw prices.'
+    quirks:
+    - Full NSE bhavcopy incl. every series (EQ, BE, BZ, SM, ST); filter series = 'EQ' for standard cash equity.
+      2021-01-01 onwards.
+    - Prices are RAW (unadjusted for splits/bonus). turnover_lacs is Rs lakh (1e5), not crore.
+    - prev_close lets a split/bonus ex_date be detected as close/prev_close mismatch.
+    - Raw (unadjusted) prices.
+    - float4 storage shows noise like 999.98999 (store precision, not the exchange's).
+    columns:
+      date:
+        data_type: date
+        nullable: false
+        unit: date
+        business_meaning: Trading session the row describes (IST calendar date).
+        quirk: null
+      symbol:
+        data_type: text
+        nullable: false
+        unit: text
+        business_meaning: NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).
+        quirk: null
+      series:
+        data_type: text
+        nullable: false
+        unit: text
+        business_meaning: NSE series code (EQ, BE, SM...).
+        quirk: null
+      prev_close:
+        data_type: double precision
+        nullable: true
+        unit: INR
+        business_meaning: Previous close (NSE's, adjusted for actions on ex-date).
+        quirk: null
+      open:
+        data_type: double precision
+        nullable: true
+        unit: INR
+        business_meaning: Session open price.
+        quirk: null
+      high:
+        data_type: double precision
+        nullable: true
+        unit: INR
+        business_meaning: Session high price.
+        quirk: null
+      low:
+        data_type: double precision
+        nullable: true
+        unit: INR
+        business_meaning: Session low price.
+        quirk: null
+      close:
+        data_type: double precision
+        nullable: true
+        unit: INR
+        business_meaning: Session close price.
+        quirk: null
+      avg_price:
+        data_type: double precision
+        nullable: true
+        unit: INR
+        business_meaning: Volume-weighted average price.
+        quirk: null
+      volume:
+        data_type: bigint
+        nullable: true
+        unit: shares
+        business_meaning: Shares traded in the session.
+        quirk: null
+      turnover_lacs:
+        data_type: double precision
+        nullable: true
+        unit: INR lakh
+        business_meaning: Turnover.
+        quirk: null
+      num_trades:
+        data_type: bigint
+        nullable: true
+        unit: count
+        business_meaning: Number of trades.
+        quirk: null
+      deliv_qty:
+        data_type: bigint
+        nullable: true
+        unit: shares
+        business_meaning: Delivered quantity.
+        quirk: null
+      deliv_pct:
+        data_type: double precision
+        nullable: true
+        unit: percent
+        business_meaning: Delivery share of volume.
+        quirk: null
+  macro_asset_prices:
+    is_hypertable: true
+    time_column: date
+    chunk_interval: 365 days, 0:00:00
+    compressed: false
+    grain: '(date, symbol): one row per asset per day (hypertable)'
+    primary_key: &id008
+    - date
+    - symbol
+    business_meaning: Daily closes and returns of macro assets (crude, gold, DXY, S&P 500, US 10Y) used for macro
+      features and the market mood pages.
+    quirks:
+    - Global macro and index series (not NSE equities); not compressed, yearly chunks.
+    - US10Y is a yield level, not a price; its ret columns are yield changes.
+    columns:
+      date:
+        data_type: date
+        nullable: false
+        unit: date
+        business_meaning: Trading session the row describes (IST calendar date).
+        quirk: null
+      symbol:
+        data_type: text
+        nullable: false
+        unit: text
+        business_meaning: NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).
+        quirk: null
+      close:
+        data_type: double precision
+        nullable: true
+        unit: asset units
+        business_meaning: Close (price, index or yield level).
+        quirk: null
+      ret_1d:
+        data_type: double precision
+        nullable: true
+        unit: percent
+        business_meaning: 1-day change.
+        quirk: null
+      ret_5d:
+        data_type: double precision
+        nullable: true
+        unit: fraction
+        business_meaning: 5-day return.
+        quirk: null
+      fetched_at:
+        data_type: timestamp with time zone
+        nullable: true
+        unit: timestamp
+        business_meaning: When the producer fetched this data from its source.
+        quirk: null
+  corporate_actions:
+    is_hypertable: false
+    time_column: null
+    chunk_interval: null
+    compressed: false
+    grain: '(symbol, ex_date, action_type, source): one row per declared action per provider'
+    primary_key: &id002
+    - symbol
+    - ex_date
+    - action_type
+    business_meaning: Declared corporate actions per stock (dividends, splits, bonuses, results dates, other) with
+      their ex-date; the input to price-basis adjustment (ohlcv_adjust), outcome rescaling and event flags.
+    quirks:
+    - 'action_type: DIVIDEND, SPLIT, BONUS, OTHER, DIVIDEND_SPECIAL, plus a few non-price rows (''Quarterly Results'').
+      Filter to price-affecting types before adjusting.'
+    - 'ratio/amount are often NULL: a SPLIT with NULL ratio cannot be applied from this table alone; use ohlcv_adjustment_factors
+      or TEJ/NSE.'
+    - ex_date may be in the future (announced, not yet effective); ingested_at is TEXT.
+    - ratio is NULL on 94% of rows (dividends and ratio-less demergers/OTHER); a NULL-ratio split leaves a fake
+      -60..-90% return unless promote_declared_seams handles it.
+    - A shared MoneyControl code once booked one company's actions under another symbol (AF-20261118-06); judge
+      prices by TEJ/NSE, not this table alone.
+    columns:
+      symbol:
+        data_type: text
+        nullable: false
+        unit: text
+        business_meaning: NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).
+        quirk: null
+      ex_date:
+        data_type: date
+        nullable: false
+        unit: date
+        business_meaning: 'Ex-date of the action: first session the stock trades without the entitlement.'
+        quirk: null
+      action_type:
+        data_type: text
+        nullable: false
+        unit: text
+        business_meaning: 'Kind of action: DIVIDEND, SPLIT, BONUS, OTHER, or a results/board-meeting entry.'
+        quirk: null
+      ratio:
+        data_type: double precision
+        nullable: true
+        unit: ratio
+        business_meaning: Split/bonus ratio as a price factor (e.g. 2 for 1:2); NULL for dividends and ratio-less
+          actions.
+        quirk: NULL on 94% of rows
+      amount:
+        data_type: double precision
+        nullable: true
+        unit: INR per share
+        business_meaning: Cash dividend per share.
+        quirk: Some providers send percent of face value; outcome_resolver ignores amounts above 20% of entry
+      source:
+        data_type: text
+        nullable: true
+        unit: text
+        business_meaning: Which provider or code path wrote the row.
+        quirk: null
+      ingested_at:
+        data_type: text
+        nullable: true
+        unit: timestamp text
+        business_meaning: When the row was written (text timestamp, UTC).
+        quirk: null
+  ohlcv_adjustment_factors:
+    is_hypertable: false
+    time_column: null
+    chunk_interval: null
+    compressed: false
+    grain: '(symbol, ex_date): one row per corporate-action adjustment'
+    primary_key: &id020
+    - symbol
+    - ex_date
+    business_meaning: 'Price-adjustment factors per symbol per ex-date (splits, bonuses, rights, demergers), with
+      the source that justified each: the single factor table that turns raw prices into adjusted ones.'
+    quirks:
+    - factor multiplies prices BEFORE ex_date (e.g. 0.2 for a 1:5 split). One factor per (symbol, ex_date).
+    - 'Not an authority for its own output: validate against NSE corporateActions / TEJ before trusting a repair.'
+    - Judge factors by TEJ/NSE actions, never by a price gap alone (memory 2026-11-15).
+    columns:
+      symbol:
+        data_type: text
+        nullable: false
+        unit: text
+        business_meaning: NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).
+        quirk: null
+      ex_date:
+        data_type: date
+        nullable: false
+        unit: date
+        business_meaning: Ex-date.
+        quirk: null
+      factor:
+        data_type: real
+        nullable: false
+        unit: ratio
+        business_meaning: Multiply prices before ex_date by this.
+        quirk: null
+      source:
+        data_type: text
+        nullable: true
+        unit: text
+        business_meaning: Which provider or code path wrote the row.
+        quirk: null
+  stock_delivery_data:
+    is_hypertable: false
+    time_column: null
+    chunk_interval: null
+    compressed: false
+    grain: (symbol, date)
+    primary_key: &id023
+    - symbol
+    - date
+    business_meaning: Daily delivery quantity and percentage per stock (NSE security-wise delivery).
+    quirks:
+    - 'delivery_pct is percent (0-100), not a fraction. T+1: the figure for session D is published after D''s close
+      and the row is stamped later (updated_at).'
+    - delivery_qty and traded_qty are SHARES.
+    columns:
+      symbol:
+        data_type: text
+        nullable: false
+        unit: text
+        business_meaning: NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).
+        quirk: null
+      date:
+        data_type: date
+        nullable: false
+        unit: date
+        business_meaning: Trading session the row describes (IST calendar date).
+        quirk: null
+      delivery_pct:
+        data_type: double precision
+        nullable: true
+        unit: percent
+        business_meaning: Delivered share of traded quantity.
+        quirk: null
+      delivery_qty:
+        data_type: bigint
+        nullable: true
+        unit: shares
+        business_meaning: Delivered quantity.
+        quirk: null
+      traded_qty:
+        data_type: bigint
+        nullable: true
+        unit: shares
+        business_meaning: Traded quantity.
+        quirk: null
+      trades:
+        data_type: bigint
+        nullable: true
+        unit: count
+        business_meaning: Number of trades.
+        quirk: null
+      updated_at:
+        data_type: timestamp with time zone
+        nullable: true
+        unit: timestamp
+        business_meaning: When the row was last modified.
+        quirk: null
+  stock_delivery_volume:
+    is_hypertable: false
+    time_column: null
+    chunk_interval: null
+    compressed: false
+    grain: (symbol, date, series)
+    primary_key: &id024
+    - symbol
+    - date
+    business_meaning: NSE delivery data per stock per series from the bhavcopy (traded vs deliverable quantity).
+    quirks:
+    - Has a series column; filter series = 'EQ' before aggregating.
+    columns:
+      symbol:
+        data_type: text
+        nullable: false
+        unit: text
+        business_meaning: NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).
+        quirk: null
+      date:
+        data_type: date
+        nullable: false
+        unit: date
+        business_meaning: Trading session the row describes (IST calendar date).
+        quirk: null
+      series:
+        data_type: text
+        nullable: true
+        unit: text
+        business_meaning: NSE series code (EQ, BE, SM...).
+        quirk: null
+      qty_traded:
+        data_type: bigint
+        nullable: true
+        unit: shares
+        business_meaning: Traded quantity.
+        quirk: null
+      deliverable_qty:
+        data_type: bigint
+        nullable: true
+        unit: shares
+        business_meaning: Deliverable quantity.
+        quirk: null
+      delivery_pct:
+        data_type: real
+        nullable: true
+        unit: percent
+        business_meaning: Deliverable share.
+        quirk: null
+      fetched_at:
+        data_type: text
+        nullable: true
+        unit: timestamp text
+        business_meaning: Fetch time (text).
+        quirk: null
+  stock_futures_eod_history:
+    is_hypertable: false
+    time_column: null
+    chunk_interval: null
+    compressed: false
+    grain: (symbol, trade_date, expiry, instrument)
+    primary_key: &id025
+    - symbol
+    - trade_date
+    - expiry
+    business_meaning: NSE F&O bhavcopy futures per contract per session since 2024 (close, settle, contracts, OI,
+      OI change, near/next rank, expiry-day flag).
+    quirks:
+    - 'NSE EOD per futures contract: expiry DATE, expiry_rank (1 = near), instrument. open_interest and oi_change
+      are in SHARES.'
+    columns:
+      symbol:
+        data_type: text
+        nullable: false
+        unit: text
+        business_meaning: NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).
+        quirk: null
+      trade_date:
+        data_type: date
+        nullable: false
+        unit: date
+        business_meaning: Session.
+        quirk: null
+      expiry:
+        data_type: date
+        nullable: false
+        unit: date
+        business_meaning: Expiry.
+        quirk: null
+      instrument:
+        data_type: text
+        nullable: false
+        unit: text
+        business_meaning: STK or IDX.
+        quirk: null
+      expiry_rank:
+        data_type: integer
+        nullable: false
+        unit: rank
+        business_meaning: 1 = near month, 2 = next.
+        quirk: null
+      is_expiry_day:
+        data_type: boolean
+        nullable: false
+        unit: boolean
+        business_meaning: true on expiry.
+        quirk: null
+      close:
+        data_type: double precision
+        nullable: true
+        unit: INR
+        business_meaning: Session close price.
+        quirk: null
+      settle:
+        data_type: double precision
+        nullable: true
+        unit: INR
+        business_meaning: Settlement price.
+        quirk: null
+      contracts_traded:
+        data_type: double precision
+        nullable: true
+        unit: contracts
+        business_meaning: Contracts traded.
+        quirk: null
+      open_interest:
+        data_type: double precision
+        nullable: true
+        unit: shares
+        business_meaning: Open interest.
+        quirk: null
+      oi_change:
+        data_type: double precision
+        nullable: true
+        unit: shares
+        business_meaning: OI change.
+        quirk: null
+      source:
+        data_type: text
+        nullable: false
+        unit: text
+        business_meaning: Which provider or code path wrote the row.
+        quirk: null
+      fetched_at:
+        data_type: timestamp with time zone
+        nullable: false
+        unit: timestamp
+        business_meaning: Fetch time.
+        quirk: null
+  stock_futures_oi_history:
+    is_hypertable: false
+    time_column: null
+    chunk_interval: null
+    compressed: false
+    grain: (source, symbol, date, expiry)
+    primary_key: &id026
+    - source
+    - symbol
+    - date
+    - expiry
+    business_meaning: 'MoneyControl stock futures per session: OI, OI change, buildup label, rollover, OI PCR, futures
+      vs spot price, basis, volume.'
+    quirks:
+    - Vendor aggregate per (symbol, date, expiry). expiry is TEXT (YYYY-MM-DD). lot_size is carried per row; open_interest
+      is SHARES.
+    - oi_buildup is a vendor label (Long Buildup, Short Covering ...), not derived here.
+    - open_interest 2147483647 is an int32 overflow sentinel.
+    columns:
+      source:
+        data_type: text
+        nullable: false
+        unit: text
+        business_meaning: Which provider or code path wrote the row.
+        quirk: null
+      symbol:
+        data_type: text
+        nullable: false
+        unit: text
+        business_meaning: NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).
+        quirk: null
+      date:
+        data_type: date
+        nullable: false
+        unit: date
+        business_meaning: Trading session the row describes (IST calendar date).
+        quirk: null
+      expiry:
+        data_type: text
+        nullable: false
+        unit: date text
+        business_meaning: Expiry (text).
+        quirk: null
+      open_interest:
+        data_type: double precision
+        nullable: true
+        unit: shares
+        business_meaning: Open interest.
+        quirk: null
+      oi_change:
+        data_type: double precision
+        nullable: true
+        unit: shares
+        business_meaning: OI change.
+        quirk: null
+      oi_pct_change:
+        data_type: double precision
+        nullable: true
+        unit: percent
+        business_meaning: OI change.
+        quirk: null
+      oi_buildup:
+        data_type: text
+        nullable: true
+        unit: text
+        business_meaning: Long/Short Buildup/Unwinding/Covering.
+        quirk: null
+      rollover_pct:
+        data_type: double precision
+        nullable: true
+        unit: percent
+        business_meaning: Rollover.
+        quirk: null
+      oi_pcr:
+        data_type: double precision
+        nullable: true
+        unit: ratio
+        business_meaning: Option OI put/call ratio.
+        quirk: null
+      futures_price:
+        data_type: double precision
+        nullable: true
+        unit: INR
+        business_meaning: Futures price.
+        quirk: null
+      spot_price:
+        data_type: double precision
+        nullable: true
+        unit: INR
+        business_meaning: Spot price.
+        quirk: null
+      basis:
+        data_type: double precision
+        nullable: true
+        unit: INR
+        business_meaning: Futures minus spot.
+        quirk: null
+      contracts:
+        data_type: double precision
+        nullable: true
+        unit: contracts
+        business_meaning: Contracts traded.
+        quirk: null
+      futures_volume:
+        data_type: double precision
+        nullable: true
+        unit: shares
+        business_meaning: Futures volume.
+        quirk: null
+      lot_size:
+        data_type: double precision
+        nullable: true
+        unit: shares
+        business_meaning: Lot size.
+        quirk: null
+      fetched_at:
+        data_type: text
+        nullable: false
+        unit: timestamp text
+        business_meaning: Fetch time (text ISO).
+        quirk: null
+  fno_rollover:
+    is_hypertable: false
+    time_column: null
+    chunk_interval: null
+    compressed: false
+    grain: '(symbol, date): one row per F&O stock per session'
+    primary_key: &id005
+    - symbol
+    - date
+    business_meaning: 'Per-stock F&O rollover around expiry: near/next-month open interest, rollover %, annualised
+      cost of carry, spot and near-month close.'
+    quirks:
+    - OI here is in shares (NSE reports lots elsewhere).
+    - Expiry fields are text dates.
+    columns:
+      symbol:
+        data_type: text
+        nullable: false
+        unit: text
+        business_meaning: NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).
+        quirk: null
+      date:
+        data_type: date
+        nullable: false
+        unit: date
+        business_meaning: Trading session the row describes (IST calendar date).
+        quirk: null
+      near_expiry:
+        data_type: text
+        nullable: true
+        unit: date text
+        business_meaning: Near-month futures expiry (text date).
+        quirk: null
+      next_expiry:
+        data_type: text
+        nullable: true
+        unit: date text
+        business_meaning: Next-month expiry.
+        quirk: null
+      near_oi:
+        data_type: bigint
+        nullable: true
+        unit: shares
+        business_meaning: Near-month futures open interest.
+        quirk: null
+      next_oi:
+        data_type: bigint
+        nullable: true
+        unit: shares
+        business_meaning: Next-month OI.
+        quirk: null
+      total_oi:
+        data_type: bigint
+        nullable: true
+        unit: shares
+        business_meaning: OI across expiries.
+        quirk: null
+      rollover_pct:
+        data_type: real
+        nullable: true
+        unit: percent
+        business_meaning: Next+far OI share of total OI.
+        quirk: null
+      cost_of_carry_ann:
+        data_type: real
+        nullable: true
+        unit: percent per year
+        business_meaning: Annualised futures premium over spot.
+        quirk: null
+      spot_price:
+        data_type: real
+        nullable: true
+        unit: INR
+        business_meaning: Underlying cash price.
+        quirk: null
+      near_close:
+        data_type: real
+        nullable: true
+        unit: INR
+        business_meaning: Near-month futures close.
+        quirk: null
+      fetched_at:
+        data_type: timestamp without time zone
+        nullable: true
+        unit: timestamp
+        business_meaning: When the producer fetched this data from its source.
+        quirk: null
+  so_option_chain:
+    is_hypertable: false
+    time_column: null
+    chunk_interval: null
+    compressed: false
+    grain: '(symbol, date, expiry, strike): one row per strike'
+    primary_key: &id021
+    - symbol
+    - date
+    - expiry
+    - strike
+    business_meaning: End-of-day stock option chains per strike (premium, volume, OI, IV, greeks, buildup) for both
+      calls and puts.
+    quirks:
+    - ce_oi / pe_oi are SHARES (NSE publishes LOTS; the fetcher converts). Compare with nse lot_size before mixing
+      sources.
+    - expiry is TEXT. One row per (symbol, date, expiry, strike); strike is a rupee price.
+    - NiftyTrader fallback rows have zero greeks/IV intraday.
+    - Price/IV NULL on illiquid strikes (64-74%).
+    columns:
+      symbol:
+        data_type: text
+        nullable: false
+        unit: text
+        business_meaning: NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).
+        quirk: null
+      date:
+        data_type: date
+        nullable: false
+        unit: date
+        business_meaning: Trading session the row describes (IST calendar date).
+        quirk: null
+      expiry:
+        data_type: text
+        nullable: false
+        unit: date text
+        business_meaning: Expiry (text).
+        quirk: null
+      strike:
+        data_type: double precision
+        nullable: false
+        unit: INR
+        business_meaning: Strike.
+        quirk: null
+      ce_price:
+        data_type: double precision
+        nullable: true
+        unit: INR
+        business_meaning: Call premium.
+        quirk: null
+      ce_volume:
+        data_type: double precision
+        nullable: true
+        unit: contracts
+        business_meaning: Call volume.
+        quirk: null
+      ce_oi:
+        data_type: double precision
+        nullable: true
+        unit: shares
+        business_meaning: Call open interest.
+        quirk: null
+      ce_oi_chg_pct:
+        data_type: double precision
+        nullable: true
+        unit: percent
+        business_meaning: Call OI change.
+        quirk: null
+      ce_iv:
+        data_type: double precision
+        nullable: true
+        unit: percent
+        business_meaning: Call implied volatility.
+        quirk: null
+      ce_iv_chg:
+        data_type: double precision
+        nullable: true
+        unit: vol points
+        business_meaning: Call IV change.
+        quirk: null
+      ce_delta:
+        data_type: double precision
+        nullable: true
+        unit: greek
+        business_meaning: Call delta.
+        quirk: null
+      ce_gamma:
+        data_type: double precision
+        nullable: true
+        unit: greek
+        business_meaning: Call gamma.
+        quirk: null
+      ce_theta:
+        data_type: double precision
+        nullable: true
+        unit: INR per day
+        business_meaning: Call theta.
+        quirk: null
+      ce_vega:
+        data_type: double precision
+        nullable: true
+        unit: greek
+        business_meaning: Call vega.
+        quirk: null
+      ce_rho:
+        data_type: double precision
+        nullable: true
+        unit: greek
+        business_meaning: Call rho.
+        quirk: null
+      ce_buildup:
+        data_type: text
+        nullable: true
+        unit: text
+        business_meaning: Call OI buildup label (Long Build Up, Short Covering...).
+        quirk: null
+      pe_price:
+        data_type: double precision
+        nullable: true
+        unit: INR
+        business_meaning: Put premium.
+        quirk: null
+      pe_volume:
+        data_type: double precision
+        nullable: true
+        unit: contracts
+        business_meaning: Put volume.
+        quirk: null
+      pe_oi:
+        data_type: double precision
+        nullable: true
+        unit: shares
+        business_meaning: Put open interest.
+        quirk: null
+      pe_oi_chg_pct:
+        data_type: double precision
+        nullable: true
+        unit: percent
+        business_meaning: Put OI change.
+        quirk: null
+      pe_iv:
+        data_type: double precision
+        nullable: true
+        unit: percent
+        business_meaning: Put implied volatility.
+        quirk: null
+      pe_iv_chg:
+        data_type: double precision
+        nullable: true
+        unit: vol points
+        business_meaning: Put IV change.
+        quirk: null
+      pe_delta:
+        data_type: double precision
+        nullable: true
+        unit: greek
+        business_meaning: Put delta.
+        quirk: null
+      pe_gamma:
+        data_type: double precision
+        nullable: true
+        unit: greek
+        business_meaning: Put gamma.
+        quirk: null
+      pe_theta:
+        data_type: double precision
+        nullable: true
+        unit: INR per day
+        business_meaning: Put theta.
+        quirk: null
+      pe_vega:
+        data_type: double precision
+        nullable: true
+        unit: greek
+        business_meaning: Put vega.
+        quirk: null
+      pe_rho:
+        data_type: double precision
+        nullable: true
+        unit: greek
+        business_meaning: Put rho.
+        quirk: null
+      pe_buildup:
+        data_type: text
+        nullable: true
+        unit: text
+        business_meaning: Put OI buildup label (Long Build Up, Short Covering...).
+        quirk: null
+      fetched_at:
+        data_type: text
+        nullable: true
+        unit: timestamp text
+        business_meaning: Fetch time (text).
+        quirk: null
+  so_stock_oi_summary:
+    is_hypertable: false
+    time_column: null
+    chunk_interval: null
+    compressed: false
+    grain: (symbol, date, expiry)
+    primary_key: &id022
+    - symbol
+    - date
+    - expiry
+    business_meaning: 'Per-stock option summary per session: max pain, ATM strike, MWPL usage, call/put IV, PCR.'
+    quirks:
+    - 'mwpl is MWPL utilisation in PERCENT (can exceed 100: SAIL 115.3 on 2026-12-11). Entry to ban is >95; exit
+      only at <=80, so a name at 91% can still be banned. nse_fo_ban_list is the authority.'
+    - fut_price, fut_oi, fut_oi_chg are 100% NULL.
+    columns:
+      symbol:
+        data_type: text
+        nullable: false
+        unit: text
+        business_meaning: NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).
+        quirk: null
+      date:
+        data_type: date
+        nullable: false
+        unit: date
+        business_meaning: Trading session the row describes (IST calendar date).
+        quirk: null
+      expiry:
+        data_type: text
+        nullable: false
+        unit: date text
+        business_meaning: Expiry (text).
+        quirk: null
+      max_pain:
+        data_type: double precision
+        nullable: true
+        unit: INR
+        business_meaning: Max-pain strike.
+        quirk: null
+      atm:
+        data_type: double precision
+        nullable: true
+        unit: INR
+        business_meaning: At-the-money strike.
+        quirk: null
+      mwpl:
+        data_type: double precision
+        nullable: true
+        unit: percent
+        business_meaning: Market-wide position limit used.
+        quirk: null
+      iv_call:
+        data_type: double precision
+        nullable: true
+        unit: percent
+        business_meaning: ATM call IV.
+        quirk: null
+      iv_put:
+        data_type: double precision
+        nullable: true
+        unit: percent
+        business_meaning: ATM put IV.
+        quirk: null
+      pcr:
+        data_type: double precision
+        nullable: true
+        unit: ratio
+        business_meaning: Put/call OI ratio.
+        quirk: null
+      fut_price:
+        data_type: double precision
+        nullable: true
+        unit: INR
+        business_meaning: Futures price.
+        quirk: 100% NULL
+      fut_oi:
+        data_type: double precision
+        nullable: true
+        unit: contracts
+        business_meaning: Futures OI.
+        quirk: 100% NULL
+      fut_oi_chg:
+        data_type: double precision
+        nullable: true
+        unit: contracts
+        business_meaning: Futures OI change.
+        quirk: 100% NULL
+      fetched_at:
+        data_type: text
+        nullable: true
+        unit: timestamp text
+        business_meaning: Fetch time (text).
+        quirk: null
+  nt_index_pcr_ts:
+    is_hypertable: false
+    time_column: null
+    chunk_interval: null
+    compressed: false
+    grain: '(index_name, ts, expiry): one row per index per timestamp'
+    primary_key: &id019
+    - index_name
+    - ts
+    - expiry
+    business_meaning: Intraday time series of index PCR, volume PCR and change-OI PCR per index and expiry (NiftyTrader),
+      plus India VIX rows.
+    quirks:
+    - The VIX writer stores VIX level in pcr for its own index_name rows (values like 24000 are index levels mis-stored
+      by old rows).
+    - ts is text; parse before ordering.
+    columns:
+      index_name:
+        data_type: text
+        nullable: false
+        unit: text
+        business_meaning: Index (or VIX).
+        quirk: null
+      ts:
+        data_type: text
+        nullable: false
+        unit: timestamp text
+        business_meaning: Timestamp (text, IST).
+        quirk: null
+      expiry:
+        data_type: text
+        nullable: false
+        unit: date text
+        business_meaning: Expiry (text).
+        quirk: null
+      pcr:
+        data_type: double precision
+        nullable: true
+        unit: ratio
+        business_meaning: Put/call OI ratio (VIX level for VIX rows).
+        quirk: null
+      volume_pcr:
+        data_type: double precision
+        nullable: true
+        unit: ratio
+        business_meaning: Put/call volume ratio.
+        quirk: null
+      change_oi_pcr:
+        data_type: double precision
+        nullable: true
+        unit: ratio
+        business_meaning: Put/call OI-change ratio.
+        quirk: null
+      index_close:
+        data_type: double precision
+        nullable: true
+        unit: index points
+        business_meaning: Index level.
+        quirk: null
+      fetched_at:
+        data_type: text
+        nullable: true
+        unit: timestamp text
+        business_meaning: Fetch time (text).
+        quirk: null
+  index_max_pain:
+    is_hypertable: false
+    time_column: null
+    chunk_interval: null
+    compressed: false
+    grain: '(source, index_name, date, expiry): one row per provider per index per session per option expiry'
+    primary_key: &id006
+    - source
+    - index_name
+    - date
+    - expiry
+    business_meaning: Per index and expiry, the option max-pain strike, put-call ratio on open interest, and total
+      call/put open interest for the session. Written by two providers side by side; read by dataQualityChecks.ts
+      and the ontology signal layer, not by any ranker.
+    quirks:
+    - 'The two sources are not comparable: MoneyControl rows cover only the ~17 strikes the oi-change-chart returns,
+      so their totals are a fraction of NiftyTrader''s full-chain totals and their max pain is computed on a truncated
+      chain.'
+    - Always filter on source; the primary key includes it because both providers write the same (index, date, expiry).
+    - Max pain is a mechanical calculation from open interest, not a forecast (ontology card).
+    columns:
+      index_name:
+        data_type: text
+        nullable: false
+        unit: text
+        business_meaning: Platform index identifier (NIFTY50, NIFTYBANK, SENSEX, BANKEX, NIFTYFINSRV, NIFTYMIDSELECT,
+          FOCIT).
+        quirk: Mapped from provider ids via index_provider_map; MoneyControl falls back to a hard-coded map (in;NSX,
+          in;nbx).
+      date:
+        data_type: date
+        nullable: false
+        unit: date
+        business_meaning: 'Session the open interest belongs to. MoneyControl: the latest date key in the response;
+          NiftyTrader: the run''s trading date.'
+        quirk: null
+      expiry:
+        data_type: text
+        nullable: false
+        unit: date
+        business_meaning: Option expiry date as YYYY-MM-DD text.
+        quirk: Stored as text; several expiries per index per date.
+      max_pain:
+        data_type: double precision
+        nullable: true
+        unit: index points
+        business_meaning: 'Strike that minimises total writer payout: for each candidate settlement strike, sum
+          of max(0, settlement-strike)*call OI + max(0, strike-settlement)*put OI over all strikes; the strike with
+          the lowest sum.'
+        quirk: Computed on whatever strikes the provider returned; MoneyControl's truncated chain biases it toward
+          ATM.
+      pcr_oi:
+        data_type: double precision
+        nullable: true
+        unit: ratio
+        business_meaning: Total put OI divided by total call OI over the stored strikes for that expiry.
+        quirk: NULL when total call OI is 0; MC and NT values differ because of chain coverage.
+      total_ce_oi:
+        data_type: bigint
+        nullable: true
+        unit: shares
+        business_meaning: Sum of call open interest over the strikes the provider returned.
+        quirk: Shares (contracts x lot size), as both providers report; not lots. A partial-chain sum for MoneyControl.
+      total_pe_oi:
+        data_type: bigint
+        nullable: true
+        unit: shares
+        business_meaning: Sum of put open interest over the strikes the provider returned.
+        quirk: Shares, not lots; partial-chain sum for MoneyControl.
+      fetched_at:
+        data_type: text
+        nullable: false
+        unit: text
+        business_meaning: 'Provenance time as text. MoneyControl: UTC fetch time with Z suffix; NiftyTrader: the
+          snapshot time from the payload (IST, e.g. 15:20:00, no zone).'
+        quirk: Mixed formats and zones by source; do not parse as one timezone.
+      source:
+        data_type: text
+        nullable: false
+        unit: 'enum: moneycontrol, niftytrader'
+        business_meaning: Provider that wrote the row.
+        quirk: null
+  nt_fno_expiry:
+    is_hypertable: false
+    time_column: null
+    chunk_interval: null
+    compressed: false
+    grain: '(symbol, expiry): one row per symbol per expiry'
+    primary_key: &id018
+    - symbol
+    - exchange
+    - expiry
+    business_meaning: F&O symbols with their upcoming expiries and lot sizes from NiftyTrader.
+    quirks:
+    - expiry is TEXT; lot_size is the contract lot. Present expiries run to 2027-09.
+    columns:
+      symbol:
+        data_type: text
+        nullable: false
+        unit: text
+        business_meaning: NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).
+        quirk: null
+      exchange:
+        data_type: text
+        nullable: false
+        unit: text
+        business_meaning: Exchange code (NSE/BSE).
+        quirk: null
+      expiry:
+        data_type: text
+        nullable: false
+        unit: date text
+        business_meaning: Expiry date (text).
+        quirk: null
+      lot_size:
+        data_type: bigint
+        nullable: true
+        unit: shares
+        business_meaning: Lot size.
+        quirk: null
+  nse_fo_ban_list:
+    is_hypertable: false
+    time_column: null
+    chunk_interval: null
+    compressed: false
+    grain: '(trade_date, symbol): one row per banned stock per day'
+    primary_key: &id014
+    - trade_date
+    - symbol
+    business_meaning: Securities in the NSE F&O ban period (market-wide position limit above 95%) per session.
+    quirks:
+    - Official list of symbols in the F&O ban period. trade_date is the EFFECTIVE session (rows for 2026-12-14 were
+      fetched 2026-12-11), i.e. the day the restriction applies, not the day it was computed.
+    - Absence of a row means NOT banned only if that trade_date was fetched; check the max(trade_date) before concluding.
+    columns:
+      trade_date:
+        data_type: date
+        nullable: false
+        unit: date
+        business_meaning: Trading session the row describes (IST calendar date).
+        quirk: null
+      symbol:
+        data_type: text
+        nullable: false
+        unit: text
+        business_meaning: NSE trading symbol of the stock (the canonical identifier; provider ids derive from it).
+        quirk: null
+      source:
+        data_type: text
+        nullable: false
+        unit: text
+        business_meaning: Which provider or code path wrote the row.
+        quirk: null
+      fetched_at:
+        data_type: timestamp with time zone
+        nullable: false
+        unit: timestamp
+        business_meaning: When the producer fetched this data from its source.
+        quirk: null
+  nse_participant_positions:
+    is_hypertable: false
+    time_column: null
+    chunk_interval: null
+    compressed: false
+    grain: '(trade_date, kind, client_type): one row per participant per measure per day'
+    primary_key: &id015
+    - trade_date
+    - kind
+    - client_type
+    business_meaning: NSE participant-wise open interest and volume (Client, DII, FII, Pro, Total) by instrument
+      and side, daily since 2022.
+    quirks:
+    - Contract counts by participant (Client, DII, FII, Pro); kind distinguishes OI from volume.
+    - Market-wide, not per stock.
+    columns:
+      trade_date:
+        data_type: date
+        nullable: false
+        unit: date
+        business_meaning: Trading session the row describes (IST calendar date).
+        quirk: null
+      kind:
+        data_type: text
+        nullable: false
+        unit: text
+        business_meaning: oi (open interest) or vol (volume).
+        quirk: null
+      client_type:
+        data_type: text
+        nullable: false
+        unit: text
+        business_meaning: CLIENT, DII, FII, PRO or TOTAL.
+        quirk: null
+      fut_idx_long:
+        data_type: double precision
+        nullable: true
+        unit: contracts
+        business_meaning: Long index futures.
+        quirk: null
+      fut_idx_short:
+        data_type: double precision
+        nullable: true
+        unit: contracts
+        business_meaning: Short index futures.
+        quirk: null
+      fut_stk_long:
+        data_type: double precision
+        nullable: true
+        unit: contracts
+        business_meaning: Long stock futures.
+        quirk: null
+      fut_stk_short:
+        data_type: double precision
+        nullable: true
+        unit: contracts
+        business_meaning: Short stock futures.
+        quirk: null
+      opt_idx_call_long:
+        data_type: double precision
+        nullable: true
+        unit: contracts
+        business_meaning: Long index calls.
+        quirk: null
+      opt_idx_put_long:
+        data_type: double precision
+        nullable: true
+        unit: contracts
+        business_meaning: Long index puts.
+        quirk: null
+      opt_idx_call_short:
+        data_type: double precision
+        nullable: true
+        unit: contracts
+        business_meaning: Short index calls.
+        quirk: null
+      opt_idx_put_short:
+        data_type: double precision
+        nullable: true
+        unit: contracts
+        business_meaning: Short index puts.
+        quirk: null
+      opt_stk_call_long:
+        data_type: double precision
+        nullable: true
+        unit: contracts
+        business_meaning: Long stock calls.
+        quirk: null
+      opt_stk_put_long:
+        data_type: double precision
+        nullable: true
+        unit: contracts
+        business_meaning: Long stock puts.
+        quirk: null
+      opt_stk_call_short:
+        data_type: double precision
+        nullable: true
+        unit: contracts
+        business_meaning: Short stock calls.
+        quirk: null
+      opt_stk_put_short:
+        data_type: double precision
+        nullable: true
+        unit: contracts
+        business_meaning: Short stock puts.
+        quirk: null
+      total_long:
+        data_type: double precision
+        nullable: true
+        unit: contracts
+        business_meaning: Total long contracts.
+        quirk: null
+      total_short:
+        data_type: double precision
+        nullable: true
+        unit: contracts
+        business_meaning: Total short contracts.
+        quirk: null
+      source:
+        data_type: text
+        nullable: false
+        unit: text
+        business_meaning: Which provider or code path wrote the row.
+        quirk: null
+      fetched_at:
+        data_type: timestamp with time zone
+        nullable: false
+        unit: timestamp
+        business_meaning: When the producer fetched this data from its source.
+        quirk: null
+  market_holidays:
+    is_hypertable: false
+    time_column: null
+    chunk_interval: null
+    compressed: false
+    grain: '(date, exchange): one row per holiday'
+    primary_key: &id009
+    - date
+    - exchange
+    business_meaning: NSE trading holidays, derived from sessions with no trading in stock_ohlcv plus the published
+      calendar; used by as_of trading-day arithmetic.
+    quirks:
+    - Only NSE/BSE trading holidays already published (no 2027 list at 2026-12-13). Weekends are not stored.
+    - Rows marked 'derived' were inferred from missing bars; a data outage can masquerade as a holiday.
+    columns:
+      date:
+        data_type: date
+        nullable: false
+        unit: date
+        business_meaning: Trading session the row describes (IST calendar date).
+        quirk: null
+      exchange:
+        data_type: text
+        nullable: false
+        unit: text
+        business_meaning: Exchange code (NSE/BSE).
+        quirk: null
+      description:
+        data_type: text
+        nullable: true
+        unit: text
+        business_meaning: Holiday name or how it was derived.
+        quirk: null
+  fii_dii_flow:
+    is_hypertable: false
+    time_column: null
+    chunk_interval: null
+    compressed: false
+    grain: '(date): one row per trading session, market-wide'
+    primary_key: &id004
+    - date
+    business_meaning: Daily FII/FPI and DII buy, sell and net in Indian cash equities, plus FPI by segment and MF
+      flows; market-wide flow input to features and the money-flow pages.
+    quirks:
+    - Provisional figures are revised by NSDL later.
+    - fii_net is CASH equity only; fii_net_all_segments is the all-segment figure.
+    - Buy/sell legs are NULL on ~70% (only net from some sources).
+    columns:
+      date:
+        data_type: date
+        nullable: false
+        unit: date
+        business_meaning: Trading session the row describes (IST calendar date).
+        quirk: null
+      fii_buy:
+        data_type: double precision
+        nullable: true
+        unit: INR crore
+        business_meaning: FII gross purchases, cash equity.
+        quirk: null
+      fii_sell:
+        data_type: double precision
+        nullable: true
+        unit: INR crore
+        business_meaning: FII gross sales, cash equity.
+        quirk: null
+      fii_net:
+        data_type: double precision
+        nullable: true
+        unit: INR crore
+        business_meaning: FII/FPI net purchase in cash equity.
+        quirk: null
+      dii_buy:
+        data_type: double precision
+        nullable: true
+        unit: INR crore
+        business_meaning: DII gross purchases.
+        quirk: null
+      dii_sell:
+        data_type: double precision
+        nullable: true
+        unit: INR crore
+        business_meaning: DII gross sales.
+        quirk: null
+      dii_net:
+        data_type: double precision
+        nullable: true
+        unit: INR crore
+        business_meaning: DII net purchase.
+        quirk: null
+      source:
+        data_type: text
+        nullable: true
+        unit: text
+        business_meaning: Which provider or code path wrote the row.
+        quirk: null
+      fetched_at:
+        data_type: timestamp with time zone
+        nullable: true
+        unit: timestamp
+        business_meaning: When the producer fetched this data from its source.
+        quirk: null
+      fii_equity:
+        data_type: double precision
+        nullable: true
+        unit: INR crore
+        business_meaning: FPI net investment in equity (NSDL, all routes).
+        quirk: null
+      fii_debt:
+        data_type: double precision
+        nullable: true
+        unit: INR crore
+        business_meaning: FPI net investment in debt.
+        quirk: null
+      fii_derivatives:
+        data_type: double precision
+        nullable: true
+        unit: INR crore
+        business_meaning: FPI net in derivatives.
+        quirk: null
+      fii_net_all_segments:
+        data_type: double precision
+        nullable: true
+        unit: INR crore
+        business_meaning: FPI net across all segments.
+        quirk: null
+      mf_equity:
+        data_type: double precision
+        nullable: true
+        unit: INR crore
+        business_meaning: Mutual-fund net equity investment.
+        quirk: null
+      mf_debt:
+        data_type: double precision
+        nullable: true
+        unit: INR crore
+        business_meaning: MF net debt investment.
+        quirk: null
+      mf_derivatives:
+        data_type: double precision
+        nullable: true
+        unit: INR crore
+        business_meaning: MF net derivatives.
+        quirk: null
+      mf_total:
+        data_type: double precision
+        nullable: true
+        unit: INR crore
+        business_meaning: MF net across segments.
+        quirk: null
+  feature_store:
+    is_hypertable: true
+    time_column: date
+    chunk_interval: 90 days, 0:00:00
+    compressed: true
+    grain: '(symbol, date, timeframe): one row per stock per session (compressed hypertable)'
+    primary_key: &id003
+    - symbol
+    - date
+    - timeframe
+    business_meaning: The daily per-stock feature matrix (technical, volume, options, flows, fundamentals, macro,
+      news, analyst, delivery) plus forward-return labels; the training/research panel behind ml_ensemble, deep_panel
+      and many gradings.
+    quirks:
+    - Stored RAW since 2026-09-10; before that every column (labels included) was per-symbol RobustScaled (AF-20260910-18).
+    - target_* are LABELS (T+1 entry) and must never be inputs.
+    - Six warm-up zero-filled columns (adx, di_plus, di_minus, atr_14, atr_pct, above_sma200) are in deep_panel.FAKE_ZERO_COLUMNS.
+    - Market-wide columns (VIX, flows, index returns, macro) are identical for every stock on a date.
+    - 'Compressed hypertable: never run predicate-wide UPDATEs.'
+    role: 'platform OUTPUT: never a feature (leakage). Columns: python -m ontology card feature_store'
+  confluence_signals:
+    is_hypertable: true
+    time_column: computed_at
+    chunk_interval: 7 days, 0:00:00
+    compressed: true
+    grain: '(symbol, computed_at): one row per flagged stock per engine run (about every 30 minutes)'
+    primary_key: &id001
+    - symbol
+    - computed_at
+    business_meaning: 'Every 30 minutes, a screener-confluence score per stock: how many and which bullish/bearish
+      screeners flag it, weighted, plus trend, volume, momentum and fundamental overlays, a conviction band, an
+      ATR-based long trade setup and an ML breakout probability. It is the ranker''s load-bearing engine input (unified_ranker._get_confluence_scores)
+      and is read by the strategist agent, chatbot and accuracy scorecards.'
+    quirks:
+    - Very large (~1.9M rows, many runs per day); always filter on computed_at and take the latest run per symbol
+      as-of.
+    - 'computed_at is TIMESTAMPTZ here, but TEXT on unified_recommendations: cast across the join.'
+    - screener_weights_json records weights at scoring time; applying today's weights to old rows is look-ahead.
+    - 'sector_strength_score is misnamed: it is the stock''s own quant_scores.momentum_score scaled to 0-8 (corr
+      1.000, audit C-01 2026-10-08), with no sector input.'
+    - 'confluence_score is floored at 0: a net-bearish stock scores low but the bearish signal is not negative;
+      check bearish_screener_count.'
+    - 'Trade setup columns are NULL (~63%) for net-bearish names or when price/ATR are missing: long-only geometry.'
+    - ml_trend_probability and ai_conclusion are always NULL (no writer).
+    - trade_reasoning is forbidden as a feature (text built from the score itself).
+    role: 'platform OUTPUT: never a feature (leakage). Columns: python -m ontology card confluence_signals'
+table_index:
+  note: 'every base table; approx_rows from pg_stat n_live_tup (hypertables: approximate_row_count). purpose is
+    null when no data card exists (src/server/ontology/dictionary).'
+  tables:
+    _migrations:
+      approx_rows: 130
+      hypertable: false
+      pk:
+      - name
+      purpose: 'Bookkeeping for schema changes: one row per migration or idempotent ALTER that the server''s startup
+        schema step has applied, so a warm resta'
+    agent_audit_reports:
+      approx_rows: 309
+      hypertable: false
+      pk:
+      - id
+      purpose: 'Daily self-audit of the strategist agent: for each timeframe it grades the previous run''s agent_strategy_picks
+        against the latest close (tar'
+    agent_data_scientist_reports:
+      approx_rows: 165
+      hypertable: false
+      pk:
+      - id
+      purpose: 'Daily platform data-health report from the ''data scientist'' agent: OHLCV coverage and staleness,
+        fundamentals freshness, the active model''s '
+    agent_optimizer_reports:
+      approx_rows: 159
+      hypertable: false
+      pk:
+      - id
+      purpose: 'Daily log of the optimizer agent: it averages recent agent_audit_reports hit rates, nudges screener_master.weight_override
+        for signal types '
+    agent_strategy_picks:
+      approx_rows: 1271
+      hypertable: false
+      pk:
+      - id
+      purpose: Daily top-5 stock picks per timeframe from the strategist agent, with an entry zone around the current
+        price, an ATR-based stop and three R-
+    ai_endpoint_registry:
+      approx_rows: 1091
+      hypertable: false
+      pk:
+      - endpoint_name
+      purpose: 'Audit copy of the validated endpoint registry: the hand-curated extra endpoints (curated_extra)
+        plus every row of the root ai_endpoint_memor'
+    analyst_estimates_history:
+      approx_rows: 101165
+      hypertable: false
+      pk:
+      - symbol
+      - as_of_date
+      purpose: 'Daily point-in-time snapshot of sell-side analyst consensus per stock: number of analysts, consensus
+        rating, the buy/hold/sell split, 12-mon'
+    app_settings:
+      approx_rows: 126
+      hypertable: false
+      pk:
+      - key
+      purpose: 'Key-value store for runtime state shared across services: job monitor states, learned weights and
+        optimizer outputs, frozen research protoco'
+    backtest_strategies:
+      approx_rows: 0
+      hypertable: false
+      pk:
+      - id
+      purpose: User-saved backtest strategy definitions from the ML router's saveBacktestStrategy mutation (name,
+        symbol, timeframe and a JSON parameter bl
+    backtesting_runs:
+      approx_rows: 2569
+      hypertable: false
+      pk:
+      - id
+      purpose: 'Stored results of portfolio backtests: the strategy config, summary statistics (return, CAGR, Sharpe,
+        Sortino, Calmar, drawdown, benchmark a'
+    block_deals:
+      approx_rows: 26394
+      hypertable: false
+      pk:
+      - id
+      purpose: 'Per-deal table of record for NSE bulk and block deals (large negotiated or high-volume trades with
+        a named client), merged from Tickertape, '
+    bulk_block_deals:
+      approx_rows: 2268
+      hypertable: false
+      pk:
+      - source
+      - symbol
+      - deal_date
+      - client_name
+      - deal_type
+      purpose: Raw NSE bulk and block deals captured by delivery_trend_fetcher (NSE live APIs with a MoneyControl
+        deals/list fallback), from which it deriv
+    bulk_deals:
+      approx_rows: 8
+      hypertable: false
+      pk:
+      - id
+      purpose: Legacy bulk-deal table created by moneycontrol_fetcher's schema step for a feature merged 2026-05-19
+        and reverted 2026-05-21. Nothing writes
+    calibration_shadow:
+      approx_rows: 193059
+      hypertable: false
+      pk:
+      - symbol
+      - date
+      - horizon_days
+      purpose: 'Shadow arm for probability calibration (AF-20261008-17 / AF-20261001-48): an isotonic calibration
+        fitted separately per horizon (1, 5, 15 se'
+    call_attribution:
+      approx_rows: 11621
+      hypertable: false
+      pk:
+      - symbol
+      - call_session
+      - horizon
+      purpose: 'Grading and failure attribution for every published Buy / Strong Buy (AF-20261119): entry at the
+        next session''s open, exit `horizon` session'
+    company_profiles:
+      approx_rows: 388
+      hypertable: false
+      pk:
+      - symbol
+      purpose: 'One profile per company: the Trendlyne company description plus an LLM''s read of it (high growth
+        scope, in the news for growth, a 0-100 grow'
+    concall_takeaways:
+      approx_rows: 810
+      hypertable: false
+      pk:
+      - id
+      purpose: 'InvestSights'' AI-written summary of each company''s quarterly earnings conference call: a key takeaway
+        and a tone assessment, stored verbatim'
+    confluence_signals:
+      approx_rows: 6895823
+      hypertable: true
+      pk: *id001
+      purpose: 'Every 30 minutes, a screener-confluence score per stock: how many and which bullish/bearish screeners
+        flag it, weighted, plus trend, volume,'
+    corporate_actions:
+      approx_rows: 27219
+      hypertable: false
+      pk: *id002
+      purpose: Declared corporate actions per stock (dividends, splits, bonuses, results dates, other) with their
+        ex-date; the input to price-basis adjustm
+    credit_rating_events:
+      approx_rows: 999
+      hypertable: false
+      pk:
+      - bse_code
+      - announcement_date
+      - rating_agency
+      purpose: Credit-rating announcements (upgrade, downgrade, reaffirm) filed on BSE, resolved to an NSE symbol
+        where the issuer is listed; feeds the ml_
+    daily_research_reports:
+      approx_rows: 251
+      hypertable: false
+      pk:
+      - id
+      purpose: The platform's generated pre-market and post-close research report (regime, sentiment, FII flow,
+        top picks, AI blurbs) served by the researc
+    dalalos_financial_trends_history:
+      approx_rows: 62655
+      hypertable: false
+      pk:
+      - symbol
+      - period_end
+      - period_type
+      purpose: Quarterly financial trends per stock (revenue, net income, EPS, margins, QoQ/YoY growth) backfilled
+        from MarketsMojo ('Dalalos'), used by ea
+    data_quality_history:
+      approx_rows: 2158047
+      hypertable: false
+      pk: null
+      purpose: Append-only history of every data-quality check verdict, one row per check per sweep; lets a reader
+        see when a check started failing.
+    data_quality_results:
+      approx_rows: 258
+      hypertable: false
+      pk:
+      - check_id
+      purpose: Latest verdict of every data-quality check (one row per check), read by the heartbeat monitor, the
+        ontology and dashboards.
+    deep_learning_predictions:
+      approx_rows: 228369
+      hypertable: false
+      pk:
+      - id
+      purpose: 'Per-stock predictions of the retired LSTM/TFT deep-learning engine (up/down probabilities at 1/5/15
+        days, expected return, confidence) plus '
+    dl_model_performance:
+      approx_rows: 116
+      hypertable: false
+      pk:
+      - id
+      purpose: Daily evaluation and drift rows for the deep-learning model (accuracy, AUC, drift score, retrain
+        flag).
+    early_hours_predictions:
+      approx_rows: 19234
+      hypertable: false
+      pk:
+      - symbol
+      - date
+      purpose: Pre-open list of stocks expected to move early in the session, scored from the pre-open auction gap,
+        order-book imbalance, delivery spike an
+    earnings_calendar_snapshots:
+      approx_rows: 20901
+      hypertable: false
+      pk:
+      - snapshot_date
+      - provider_symbol
+      - result_date
+      purpose: Daily snapshots of the upcoming results calendar (expected result date and consensus EPS/revenue)
+        so a later reader can see what was known o
+    earnings_preview_snapshots:
+      approx_rows: 5392
+      hypertable: false
+      pk:
+      - as_of_date
+      - symbol
+      - period_end
+      - model_version
+      purpose: 'Pre-results ''earnings preview'' scores per stock for the upcoming quarter (equal-weight and learned
+        variants, percentile, decile, features), '
+    eco_calendar:
+      approx_rows: 1971
+      hypertable: false
+      pk:
+      - calendar_id
+      purpose: Global economic calendar (rate decisions, inflation, PMIs, auctions) with actual, previous and consensus
+        values.
+    engine_composite_scores:
+      approx_rows: 224239
+      hypertable: false
+      pk:
+      - symbol
+      - date
+      purpose: Equal-weight composite of the per-engine scores per stock per day, a research benchmark for the ranker
+        blend.
+    eps_surprise_history:
+      approx_rows: 1564
+      hypertable: false
+      pk:
+      - scid
+      - quarter
+      purpose: Quarterly results versus consensus per stock (net profit, revenue and EPS actual, estimate and surprise)
+        from MoneyControl.
+    equisense_concalls:
+      approx_rows: 1959
+      hypertable: false
+      pk:
+      - id
+      - content_hash
+      purpose: null
+    equisense_filings:
+      approx_rows: 6098
+      hypertable: false
+      pk:
+      - id
+      - content_hash
+      purpose: null
+    equisense_results:
+      approx_rows: 2052
+      hypertable: false
+      pk:
+      - id
+      - content_hash
+      purpose: null
+    et_cashflow_history:
+      approx_rows: 15441
+      hypertable: false
+      pk:
+      - symbol
+      - year_ending
+      purpose: Annual cash-flow statement lines (operating, investing, financing) per stock from Economic Times.
+    et_marketstats_screener_stocks:
+      approx_rows: 10313
+      hypertable: false
+      pk:
+      - screener_key
+      - symbol
+      purpose: Current members of each Economic Times marketstats technical screener, with first/last seen dates.
+    et_marketstats_screeners:
+      approx_rows: 98
+      hypertable: false
+      pk:
+      - id
+      purpose: Catalog of Economic Times marketstats technical screeners (label, endpoint, operand/operation rule).
+    et_mf_universe:
+      approx_rows: 3891
+      hypertable: false
+      pk:
+      - schemeid
+      purpose: Mutual-fund scheme ids discovered on Economic Times, with their AMC, used to drive per-scheme sector-allocation
+        fetches.
+    etnow_screener_stocks:
+      approx_rows: 7249
+      hypertable: false
+      pk:
+      - screener_id
+      - symbol
+      purpose: Current members of each ET Now screener (fundamental/technical screens), with first/last seen dates.
+    etnow_screeners:
+      approx_rows: 438
+      hypertable: false
+      pk:
+      - id
+      purpose: Catalog of ET Now screeners (id, name with description, query condition).
+    extra_endpoint_responses:
+      approx_rows: 52013
+      hypertable: false
+      pk:
+      - symbol
+      - endpoint_name
+      purpose: Raw JSON responses of assorted per-stock vendor endpoints (InvestSights pros/cons, DCF, MF holdings...)
+        cached for parsers.
+    factor_edge_history:
+      approx_rows: 7056
+      hypertable: false
+      pk:
+      - run_at
+      - table_name
+      - score_col
+      - regime
+      - horizon_days
+      purpose: Every persisted grading of a score column against forward returns by factor_edge.py (rank IC, hit
+        AUC, calibrated IC p, effective dates, ver
+    feature_importance_log:
+      approx_rows: 1290
+      hypertable: false
+      pk:
+      - id
+      purpose: Feature importances of each trained ml_ensemble model, ranked, for diagnostics and the ML page.
+    feature_store:
+      approx_rows: 2836527
+      hypertable: true
+      pk: *id003
+      purpose: The daily per-stock feature matrix (technical, volume, options, flows, fundamentals, macro, news,
+        analyst, delivery) plus forward-return lab
+    fii_dii_flow:
+      approx_rows: 2686
+      hypertable: false
+      pk: *id004
+      purpose: Daily FII/FPI and DII buy, sell and net in Indian cash equities, plus FPI by segment and MF flows;
+        market-wide flow input to features and th
+    finstack_cashflow_checked:
+      approx_rows: 2586
+      hypertable: false
+      pk:
+      - symbol
+      purpose: Bookkeeping of which symbols the finstack cash-flow fetcher has tried and whether the vendor returned
+        data, so it does not re-query empties.
+    finstack_cashflow_history:
+      approx_rows: 197
+      hypertable: false
+      pk:
+      - symbol
+      - period_end
+      purpose: Quarterly/annual cash-flow lines (OCF, CFI, CFF, capex, FCF) from the finstack MCP (yfinance-backed).
+    fno_rollover:
+      approx_rows: 22822
+      hypertable: false
+      pk: *id005
+      purpose: 'Per-stock F&O rollover around expiry: near/next-month open interest, rollover %, annualised cost
+        of carry, spot and near-month close.'
+    fundamental_observations:
+      approx_rows: 64968
+      hypertable: false
+      pk:
+      - observation_id
+      purpose: 'Append-only change log of vendor fundamental/estimate tables (Trendlyne quality, MC earnings forecast,
+        MC hits/misses): a baseline row then '
+    fundamentals_history:
+      approx_rows: 289529
+      hypertable: false
+      pk:
+      - symbol
+      - as_of_date
+      purpose: 'Daily point-in-time snapshot of key fundamentals per stock (52-week high, Piotroski, D/E, margins,
+        ROE, growth, earnings yield, P/B, market '
+    gdelt_sentiment:
+      approx_rows: 14243
+      hypertable: false
+      pk:
+      - symbol
+      - date
+      purpose: Daily average news tone per stock from the GDELT global news index, an ml_ensemble sentiment input.
+    high_flyer_candidates:
+      approx_rows: 4522
+      hypertable: false
+      pk:
+      - date
+      - symbol
+      purpose: Daily list of stocks whose precursor pattern resembles past high flyers (big up-days), with the matched
+        precursors and a score.
+    high_flyer_daily_stats:
+      approx_rows: 97
+      hypertable: false
+      pk:
+      - date
+      purpose: 'Per-day summary of the high-flyer retrospective: universe size, number of flyers and divers, recall
+        of each predictor, precursor counts.'
+    high_flyer_retrospective:
+      approx_rows: 20112
+      hypertable: false
+      pk:
+      - symbol
+      - date
+      purpose: 'Every big mover of a session (up flyer or down diver) with its return, volume, which of the platform''s
+        predictors had called it beforehand, '
+    historical_fno_sentiment:
+      approx_rows: 1835
+      hypertable: false
+      pk:
+      - symbol
+      - date
+      purpose: 'Daily option-chain sentiment per F&O stock: put/call ratios by OI and volume, max pain, total call
+        and put OI.'
+    historical_fundamentals:
+      approx_rows: 107591
+      hypertable: false
+      pk:
+      - symbol
+      - date
+      purpose: Weekly point-in-time snapshot of Yahoo Finance valuation and quality ratios per NSE stock, kept so
+        factor research can see what the ratios w
+    index_max_pain:
+      approx_rows: 1359
+      hypertable: false
+      pk: *id006
+      purpose: Per index and expiry, the option max-pain strike, put-call ratio on open interest, and total call/put
+        open interest for the session. Written
+    index_option_oi:
+      approx_rows: 9645
+      hypertable: false
+      pk:
+      - index_name
+      - date
+      - expiry
+      - strike
+      purpose: Per-strike call and put open interest and day change for NIFTY50 and NIFTYBANK options, the raw chain
+        behind MoneyControl's index_max_pain r
+    index_provider_map:
+      approx_rows: 561
+      hypertable: false
+      pk:
+      - index_name
+      - provider
+      purpose: Maps each platform index name to the id a provider uses for it, so index fetchers (MoneyControl OHLC/PE,
+        Trendlyne, NiftyTrader) and indexVa
+    index_valuation:
+      approx_rows: 210739
+      hypertable: false
+      pk:
+      - index_name
+      - date
+      purpose: Daily index-level valuation history (P/E, P/B, EPS, dividend yield) for NSE/BSE indices. feature_engineering.py
+        reads NIFTY50 pe as the mark
+    insider_trades:
+      approx_rows: 121634
+      hypertable: false
+      pk:
+      - id
+      purpose: Promoter, director and designated-person buy/sell disclosures (SEBI PIT) per stock. insider_features.py
+        turns it into insider_buy_pct_90d an
+    insider_transactions:
+      approx_rows: 23596
+      hypertable: false
+      pk:
+      - symbol
+      - person_name
+      - transaction_date
+      - transaction_mode
+      purpose: NSE corporates-pit (SEBI Prohibition of Insider Trading) filings per stock with mode, value and before/after
+        holding percent. Shown on FlowT
+    institutional_deal_signals:
+      approx_rows: 2405
+      hypertable: false
+      pk:
+      - id
+      purpose: MoneyControl's ranked weekly aggregate of the largest institutional bulk/block buyers and sellers
+        per stock. unified_ranker.py sums buy-side
+    intraday_breadth_snapshots:
+      approx_rows: 3513
+      hypertable: false
+      pk:
+      - snapshot_at
+      purpose: Point-in-time intraday market breadth (advancers, decliners, average change and a 0-1 risk-on score)
+        computed from the whole-universe live q
+    intraday_ohlcv:
+      approx_rows: 7108655
+      hypertable: true
+      pk: *id007
+      purpose: 15-minute OHLCV bars (with session VWAP) for NSE stocks and a few indices, the intraday price panel
+        behind the intraday ranker's live price,
+    intraday_recommendation_outcomes:
+      approx_rows: 32435
+      hypertable: false
+      pk:
+      - symbol
+      - computed_at
+      - direction
+      purpose: 'Same-session paper-trade results of intraday Buy/Sell recommendations on 15-minute bars: entry at
+        the next bar''s open, stop/target/close exi'
+    intraday_recommendations:
+      approx_rows: 160990
+      hypertable: false
+      pk:
+      - symbol
+      - computed_at
+      purpose: 'Latest intraday pick per stock per session: the intraday score (screener, breakout and reversal
+        components with regime and news tilts), the '
+    intraday_recommendations_history:
+      approx_rows: 3589164
+      hypertable: false
+      pk:
+      - symbol
+      - cycle_at
+      purpose: Append-only trail of every intraday ranker cycle per stock with the PRE-gate class and shadow entry/stop/target,
+        so the outcome resolver can
+    intraday_regime_history:
+      approx_rows: 2540
+      hypertable: false
+      pk:
+      - computed_at
+      purpose: Every 15-minute intraday regime nowcast (RISK_ON/NEUTRAL/RISK_OFF) with the composite and the inputs
+        that produced it (VIX, MMI, USDINR chan
+    intraday_session_shadow:
+      approx_rows: 0
+      hypertable: false
+      pk:
+      - session_date
+      - symbol
+      purpose: 'Shadow arm for AF-20261210-06: the intraday screener score computed only from screener members observed
+        in the current session, stored per s'
+    intraday_strategy_lifts:
+      approx_rows: 1556
+      hypertable: false
+      pk:
+      - as_of
+      - dimension
+      - bucket
+      purpose: Per learning run, the in-sample win rate and lift of intraday LONG paper trades bucketed by signal
+        dimension (breakout, news, regime, screen
+    investsights_announcement_intel:
+      approx_rows: 47186
+      hypertable: false
+      pk:
+      - source
+      - uid
+      purpose: Per-stock corporate filings feed (exchange announcements, results, investor presentations, concall
+        transcripts, annual reports, credit ratin
+    investsights_factor_scores:
+      approx_rows: 198292
+      hypertable: false
+      pk:
+      - symbol
+      - fetched_date
+      purpose: Daily cross-sectional snapshot of InvestSights' advanced-screener row per stock (market cap, price,
+        P/E, ROE, ROCE, D/E, revenue growth, mar
+    investsights_fundamentals_history:
+      approx_rows: 148669
+      hypertable: false
+      pk:
+      - symbol
+      - fetched_date
+      purpose: 'Daily per-stock snapshot of InvestSights fundamentals: TTM statement levels, FMP-computed ratios
+        (including Piotroski and Altman Z), annual '
+    investsights_pe_band_history:
+      approx_rows: 379511
+      hypertable: false
+      pk:
+      - symbol
+      - date
+      purpose: 'Per-stock daily P/E-band series: the stock''s P/E and five band levels showing where it sits against
+        its own valuation history. InvestSights '
+    job_heartbeat:
+      approx_rows: 372
+      hypertable: false
+      pk:
+      - job_name
+      purpose: Latest run state of every scheduled job and data-quality check (last status, run/success times, counts,
+        last error, last alert), read by the
+    job_run_history:
+      approx_rows: 102905
+      hypertable: false
+      pk:
+      - id
+      purpose: Append-only log of job runs (status, error, duration), used by failure watch and job reports.
+    job_sweep_results:
+      approx_rows: 49
+      hypertable: false
+      pk:
+      - id
+      purpose: Results of manual job sweeps (each job run once under control, with tables written and row deltas),
+        used to verify the scheduler.
+    kg_alignment:
+      approx_rows: 14
+      hypertable: false
+      pk:
+      - subject
+      - object_iri
+      purpose: null
+    kg_binding:
+      approx_rows: 1008
+      hypertable: false
+      pk:
+      - table_name
+      - column_name
+      purpose: null
+    kg_card:
+      approx_rows: 85
+      hypertable: false
+      pk:
+      - table_name
+      purpose: null
+    kg_class:
+      approx_rows: 62
+      hypertable: false
+      pk:
+      - name
+      purpose: null
+    kg_guardrail:
+      approx_rows: 10
+      hypertable: false
+      pk:
+      - ordinal
+      purpose: null
+    kg_meta:
+      approx_rows: 5
+      hypertable: false
+      pk:
+      - key
+      purpose: null
+    kg_metric:
+      approx_rows: 18
+      hypertable: false
+      pk:
+      - name
+      purpose: null
+    kg_property:
+      approx_rows: 409
+      hypertable: false
+      pk:
+      - name
+      purpose: null
+    kg_relation:
+      approx_rows: 39
+      hypertable: false
+      pk:
+      - name
+      purpose: null
+    kg_term:
+      approx_rows: 164
+      hypertable: false
+      pk:
+      - vocabulary
+      - notation
+      purpose: null
+    kg_vocabulary:
+      approx_rows: 36
+      hypertable: false
+      pk:
+      - name
+      purpose: null
+    live_screener_appearances:
+      approx_rows: 26590575
+      hypertable: false
+      pk:
+      - id
+      purpose: 'Every intraday live-screener hit: which stock matched which filter in which collector run, with
+        price and change at that time.'
+    live_screener_ml_scores:
+      approx_rows: 2298111
+      hypertable: false
+      pk:
+      - run_id
+      - symbol
+      purpose: Win probability per stock from the live-screener ML ranker for each collector run.
+    live_screener_outcomes:
+      approx_rows: 26308590
+      hypertable: false
+      pk:
+      - appearance_id
+      purpose: Realised returns (intraday, 1, 3 and 5 sessions) after each live-screener appearance, filled by the
+        resolver.
+    live_screener_runs:
+      approx_rows: 3454
+      hypertable: false
+      pk:
+      - id
+      purpose: One row per intraday live-screener collector run with completion counts and errors.
+    macro_asset_prices:
+      approx_rows: 20151
+      hypertable: true
+      pk: *id008
+      purpose: Daily closes and returns of macro assets (crude, gold, DXY, S&P 500, US 10Y) used for macro features
+        and the market mood pages.
+    macro_indicators:
+      approx_rows: 12072
+      hypertable: false
+      pk:
+      - id
+      purpose: Long history of macro indicator values (crude, gold, DXY, S&P 500, US 10Y) back to 2020, used for
+        backfills and regime inputs.
+    market_breadth:
+      approx_rows: 1473
+      hypertable: false
+      pk:
+      - date
+      purpose: 'Daily market breadth: share of stocks above the 200-DMA, advance/decline ratio, share at 20-day
+        highs, net new highs minus lows.'
+    market_claim:
+      approx_rows: 104298
+      hypertable: false
+      pk:
+      - claim_key
+      purpose: 'Semantic layer: one claim per published recommendation (subject stock, predicate, value, stance,
+        horizon), with when it became available; th'
+    market_claim_evidence:
+      approx_rows: 888737
+      hypertable: false
+      pk:
+      - claim_key
+      - evidence_key
+      purpose: Links each claim to the evidence items behind it and whether each supports, opposes or only contextualises
+        it.
+    market_data_contract:
+      approx_rows: 164
+      hypertable: false
+      pk:
+      - contract_key
+      purpose: Versioned data contracts per dataset (grain, cadence, time semantics, training use) generated from
+        the ontology cards, so consumers can chec
+    market_data_watermark:
+      approx_rows: 52
+      hypertable: false
+      pk:
+      - dataset
+      - partition_key
+      purpose: Completeness watermark per dataset publish (expected/accepted/rejected rows), so a reader knows whether
+        a ranker batch was complete.
+    market_decision_event:
+      approx_rows: 141348
+      hypertable: false
+      pk:
+      - decision_key
+      purpose: 'Semantic layer: one immutable decision record per published recommendation, with knowledge cutoff,
+        model/feature versions, score, classifica'
+    market_decision_evidence:
+      approx_rows: 1223093
+      hypertable: false
+      pk:
+      - decision_key
+      - evidence_key
+      purpose: Evidence items attached to each decision (component scores, coverage, vendor opinion aggregates)
+        with their availability time and how they b
+    market_decision_outcome:
+      approx_rows: 416460
+      hypertable: false
+      pk:
+      - decision_key
+      - label_definition
+      - horizon_days
+      purpose: 'Realised outcome of each decision at 1/5/15 sessions (next-open entry): return, MFE, MAE, status.'
+    market_endpoint_registry:
+      approx_rows: 3450
+      hypertable: false
+      pk:
+      - id
+      purpose: Registry of ~3,450 discovered vendor endpoints (provider, domain, URL template, params, headers,
+        auth, last HTTP status, latency), the first
+    market_evidence:
+      approx_rows: 888805
+      hypertable: false
+      pk:
+      - evidence_key
+      purpose: 'Semantic layer: the evidence items themselves (component scores, coverage, vendor aggregates) with
+        content, observed/available/recorded time'
+    market_graph_edge:
+      approx_rows: 5281
+      hypertable: false
+      pk:
+      - edge_id
+      purpose: Edges of the market identity graph (issuer ISSUES instrument, instrument LISTED_AS listing), bitemporal.
+    market_graph_node:
+      approx_rows: 10408
+      hypertable: false
+      pk:
+      - node_id
+      purpose: 'Nodes of the market identity graph: issuers, instruments and listings, with canonical NSE symbol
+        where one exists.'
+    market_holidays:
+      approx_rows: 85
+      hypertable: false
+      pk: *id009
+      purpose: NSE trading holidays, derived from sessions with no trading in stock_ohlcv plus the published calendar;
+        used by as_of trading-day arithmetic
+    market_identifier:
+      approx_rows: 25407
+      hypertable: false
+      pk: *id010
+      purpose: Provider identifiers (MoneyControl, MarketsMojo, Trading80, NSE, ISIN...) mapped to instruments with
+        a verification status and confidence, b
+    market_identifier_gap:
+      approx_rows: 160
+      hypertable: false
+      pk:
+      - provider
+      - scheme
+      - identifier_value
+      purpose: Provider identifiers that could not be mapped to exactly one instrument (ambiguous or unknown), with
+        candidates and retry counts.
+    market_instrument:
+      approx_rows: 2629
+      hypertable: false
+      pk: *id011
+      purpose: Instruments (equity shares) with issuer, ISIN and how their identity was established.
+    market_issuer:
+      approx_rows: 2597
+      hypertable: false
+      pk: *id012
+      purpose: Issuers (companies) with legal name and identity basis.
+    market_listing:
+      approx_rows: 2610
+      hypertable: false
+      pk: *id013
+      purpose: Exchange listings of instruments (NSE equity) with symbol, status and listing dates.
+    market_regimes:
+      approx_rows: 766
+      hypertable: false
+      pk:
+      - date
+      purpose: Daily market regime label (BULL, BEAR, SIDEWAYS, HIGH_VOL, CRASH) from the HMM regime detector, with
+        posterior, state and Viterbi path; sele
+    market_sentiment_snapshots:
+      approx_rows: 669
+      hypertable: false
+      pk:
+      - id
+      purpose: Intraday snapshots of aggregate news sentiment (score, label, bullish/bearish counts), NIFTY bias
+        with support/resistance, and global cues.
+    marketsmojo_financials_checked:
+      approx_rows: 2663
+      hypertable: false
+      pk:
+      - symbol
+      purpose: Bookkeeping of when each symbol's MarketsMojo financials were last checked.
+    marketsmojo_financials_history:
+      approx_rows: 5755763
+      hypertable: false
+      pk:
+      - symbol
+      - statement
+      - period_label
+      - line_item
+      purpose: Long-format quarterly/annual statement line items per stock from MarketsMojo (every line item per
+        period, standalone and consolidated).
+    marketsmojo_fintrend_history:
+      approx_rows: 48951
+      hypertable: false
+      pk:
+      - symbol
+      - date
+      purpose: MarketsMojo 'financial trend' score per stock per results date (Very negative .. Very positive),
+        with direction.
+    marketsmojo_index_history:
+      approx_rows: 189207
+      hypertable: false
+      pk:
+      - index_id
+      - date
+      purpose: Daily price history of indices (NIFTY sector/size indices and some global exchanges) from MarketsMojo,
+        used for sector returns and benchmark
+    marketsmojo_shareholding_history:
+      approx_rows: 104849
+      hypertable: false
+      pk:
+      - symbol
+      - category
+      - period_date
+      purpose: Quarterly shareholding pattern per stock from MarketsMojo (promoter, FII, DII, MF, NII... percentages),
+        long format.
+    marketsmojo_stock_picks:
+      approx_rows: 8
+      hypertable: false
+      pk:
+      - id
+      purpose: MarketsMojo's own published stock-pick lists with entry/exit and returns versus BSE 500.
+    marketsmojo_technical_history:
+      approx_rows: 22287697
+      hypertable: false
+      pk:
+      - symbol
+      - indicator
+      - period
+      - date
+      purpose: Daily/weekly/monthly MarketsMojo technical grades per stock per indicator (MA, MACD, OBV, RSI, Bollinger...)
+        with a numeric flag.
+    mc_advance_decline:
+      approx_rows: 205
+      hypertable: false
+      pk:
+      - date
+      - exchange
+      purpose: Daily advances, declines and unchanged counts on NSE and BSE from MoneyControl.
+    mc_analyst_ratings:
+      approx_rows: 8900
+      hypertable: false
+      pk:
+      - symbol
+      - fetched_at
+      purpose: 'MoneyControl analyst consensus per stock: final rating and the share of analysts at each rating.'
+    mc_broker_reco:
+      approx_rows: 3741
+      hypertable: false
+      pk:
+      - scid
+      - organization
+      - entry_date
+      purpose: Individual broker recommendations posted on MoneyControl (broker, call, recommended price, target,
+        dates).
+    mc_chart_patterns:
+      approx_rows: 1182
+      hypertable: false
+      pk:
+      - id
+      purpose: MoneyControl chart-pattern trade plans (pattern, timeframe, entry, target, stop, status, analyst).
+    mc_earnings_forecast:
+      approx_rows: 9063
+      hypertable: false
+      pk:
+      - symbol
+      - date
+      - metric_type
+      purpose: 'MoneyControl consensus forecasts per stock per fiscal year (EPS, revenue, net profit: high, low,
+        average and actual).'
+    mc_earnings_rapid:
+      approx_rows: 20850
+      hypertable: false
+      pk:
+      - scid
+      - sub_type
+      - category
+      purpose: 'MoneyControl ''Results Rapid'' quarterly result classifications (better/worse performance, positive/negative
+        turnaround, plus the all-results '
+    mc_estimates_hits_misses:
+      approx_rows: 4925
+      hypertable: false
+      pk:
+      - symbol
+      - quarter
+      purpose: MoneyControl's per-quarter EPS beat/miss history (consolidated EPS actual and the vendor's positive/negative/inline
+        classification) for each
+    mc_general_metrics:
+      approx_rows: 8108764
+      hypertable: false
+      pk:
+      - symbol
+      - source_api
+      - metric_group
+      - metric_name
+      - fetched_at
+      purpose: 'Generic entity-attribute-value store for per-stock vendor metrics that have no dedicated table:
+        ET Marketstats screener columns (returns, Bo'
+    mc_global_snapshot:
+      approx_rows: 4862
+      hypertable: false
+      pk:
+      - symbol
+      - date
+      purpose: 'Daily snapshot of global market context from MoneyControl: 15 world indices, currency pairs, US-listed
+        Indian ADRs and commodities, with mul'
+    mc_pattern_signals:
+      approx_rows: 106909
+      hypertable: false
+      pk:
+      - symbol
+      - date
+      purpose: Daily per-stock aggregate of MoneyControl's active technical-picks chart patterns (counts of active
+        buy and sell patterns, their net, and th
+    mc_price_forecast:
+      approx_rows: 8743
+      hypertable: false
+      pk:
+      - symbol
+      - fetched_at
+      purpose: 'MoneyControl''s analyst 12-month price-target range (lowest, mean and highest target) per stock,
+        snapshotted on each fetch day. Read only by '
+    mc_price_shockers:
+      approx_rows: 3072
+      hypertable: false
+      pk:
+      - scid
+      purpose: 'MoneyControl ''price shockers'' list: stocks with a large price move since their latest quarterly
+        result, with the gain since the result date.'
+    mc_pricefeed_daily:
+      approx_rows: 267332
+      hypertable: false
+      pk:
+      - symbol
+      - date
+      purpose: 'Daily per-stock snapshot of MoneyControl''s NSE equity-cash price feed: price, valuation ratios
+        (standalone and consolidated), long-horizon C'
+    mc_quarterly_estimates:
+      approx_rows: 1898
+      hypertable: false
+      pk:
+      - symbol
+      - quarter
+      - metric
+      - basis
+      purpose: null
+    mc_scid_map:
+      approx_rows: 521
+      hypertable: false
+      pk:
+      - scid
+      purpose: Fallback crosswalk from MoneyControl's earnings-feed company code (scid) to the NSE symbol, for companies
+        nse_stocks.mcsymbol cannot place (
+    mc_seasonality_best_stocks:
+      approx_rows: 1390
+      hypertable: false
+      pk:
+      - tab_type
+      - sc_id
+      - year
+      - month
+      purpose: 'MoneyControl seasonality ''high probability stocks'' lists: for each calendar month, up to 50 stocks
+        that have historically risen (bullish) or'
+    mc_sector_earnings:
+      approx_rows: 33
+      hypertable: false
+      pk:
+      - sector_name
+      purpose: 'Latest MoneyControl sector-level earnings growth for the current results season: aggregate market
+        cap and quarter-on-quarter / year-on-year '
+    mc_stock_scans:
+      approx_rows: 92218
+      hypertable: false
+      pk:
+      - symbol
+      - scan_name
+      purpose: Which MoneyControl technical/candlestick scans a stock appeared in on the stock-scans widget (e.g.
+        'VWAP Breakout', 'Intraday SuperTrend Rid
+    mc_stock_vitals:
+      approx_rows: 7884
+      hypertable: false
+      pk:
+      - symbol
+      - metric_name
+      purpose: 'Latest MoneyControl ''stock vitals'' widget scores per stock: Altman Z score, Ohlson O score, Graham
+        number and DuPont ROE, each with the vend'
+    mc_swot_history:
+      approx_rows: 942
+      hypertable: false
+      pk:
+      - symbol
+      - category
+      - item_text
+      - fetched_at
+      purpose: Dated log of MoneyControl's SWOT bullet points (strength, weakness, opportunity, threat) for a stock,
+        captured as a side effect when the con
+    mf_holdings_no_coverage:
+      approx_rows: 868
+      hypertable: false
+      pk:
+      - symbol
+      purpose: 'Skip-cache for mf_holdings_fetcher.py: symbols for which ET''s shareholding endpoint answered cleanly
+        but showed no mutual-fund holding, so t'
+    mf_portfolio_holdings:
+      approx_rows: 0
+      hypertable: false
+      pk:
+      - id
+      purpose: A signed-in user's own mutual-fund holdings ledger (scheme, units, buy and sell NAV and dates), maintained
+        by hand through the portfolio rou
+    mf_scheme_sector_allocation:
+      approx_rows: 37158
+      hypertable: false
+      pk:
+      - schemeid
+      - holding_date
+      - sector
+      purpose: Per-scheme monthly top-sector holdings of Indian equity mutual funds from Economic Times (sector
+        weight, rupee value and month-on-month chan
+    mf_sector_allocation:
+      approx_rows: 58
+      hypertable: false
+      pk:
+      - month
+      - sector
+      purpose: 'Monthly mutual-fund sector allocation aggregate: per canonical sector, total rupee holdings and
+        an allocation percentage. Shown on the Secto'
+    mf_stock_holdings:
+      approx_rows: 6086
+      hypertable: false
+      pk:
+      - symbol
+      - as_of_date
+      purpose: 'Monthly per-stock mutual-fund ownership flow aggregated from ET''s ''funds investing in this stock''
+        list: how many schemes hold the stock, tot'
+    model_registry:
+      approx_rows: 440
+      hypertable: false
+      pk:
+      - id
+      purpose: One row per trained model version of every ML engine (stacking ensemble, BiLSTM, confluence breakout
+        model, exit-policy regressors, cross-se
+    moneycontrol_screener_stocks:
+      approx_rows: 34271
+      hypertable: false
+      pk:
+      - scan_id
+      - mcsymbol
+      purpose: Current members of each MoneyControl pro/technical scan, with first/last seen.
+    moneycontrol_screeners:
+      approx_rows: 133
+      hypertable: false
+      pk:
+      - id
+      purpose: Catalog of MoneyControl scans (scan id, category, name, pro/tech type, bullish flag).
+    mover_snapshots:
+      approx_rows: 1334882
+      hypertable: false
+      pk:
+      - source
+      - trade_date
+      - symbol
+      purpose: Daily snapshots of mover lists (gap up/down, open=high/low, top gainers/losers, volume shockers)
+        from NiftyTrader and computed sources, with
+    mover_study_results:
+      approx_rows: 340203
+      hypertable: false
+      pk:
+      - id
+      purpose: 'Results of the weekly reverse-engineering study of movers: cohort lifts, factor ICs, engine hit
+        rates per mover class.'
+    ndtv_fno_basis:
+      approx_rows: 17406
+      hypertable: false
+      pk:
+      - symbol
+      - date
+      purpose: Per-stock futures basis, roll spread, rollover, OI change and PCR from NDTV Profit's F&O page.
+    news_articles:
+      approx_rows: 269744
+      hypertable: false
+      pk:
+      - id
+      purpose: News and exchange announcements with category, sentiment and tagged symbols, served to the news pages
+        (twin of news_sentiment_items).
+    news_sentiment_items:
+      approx_rows: 269739
+      hypertable: false
+      pk:
+      - id
+      purpose: 'Scored news items: sentiment label and score, impact, category, tagged symbols, sector, and FinBERT
+        tone probabilities; the source of news f'
+    news_symbol_link:
+      approx_rows: 252930
+      hypertable: false
+      pk:
+      - news_id
+      - symbol
+      purpose: One row per (news item, symbol) link with publication time and sentiment, the join table news features
+        read.
+    niftytrader_live_screener_snapshots:
+      approx_rows: 27995430
+      hypertable: false
+      pk:
+      - id
+      purpose: Every NiftyTrader live-screener membership captured intraday (filter, rank, change, raw payload),
+        ~1M rows a day.
+    nse_bulk_block_deals:
+      approx_rows: 5619
+      hypertable: false
+      pk: null
+      purpose: NSE bulk and block deals (client, side, quantity, price, value) per session.
+    nse_corporate_announcements:
+      approx_rows: 25758
+      hypertable: false
+      pk:
+      - seq_id
+      purpose: NSE corporate announcements (category, subject, attachment, industry, announced/disseminated times).
+    nse_filed_corporate_actions:
+      approx_rows: 80
+      hypertable: false
+      pk:
+      - source_url
+      purpose: Corporate actions parsed from NSE filings via InvestSights (dividend per share, record/ex/filing
+        dates, categories).
+    nse_filing_financial_observations:
+      approx_rows: 2286
+      hypertable: false
+      pk:
+      - id
+      purpose: Raw observations of NSE XBRL financial-results filings (payload as filed), kept so parses can be
+        re-derived.
+    nse_filing_financials:
+      approx_rows: 9899
+      hypertable: false
+      pk:
+      - symbol
+      - period_end
+      - consolidated
+      - broadcast_ts
+      - filing_period
+      purpose: 'Parsed quarterly results from NSE XBRL filings (revenue, PAT, PBT, EPS, assets, YTD cash flow),
+        dated by NSE broadcast time: the point-in-ti'
+    nse_fo_activity_contracts:
+      approx_rows: 2240
+      hypertable: false
+      pk:
+      - trade_date
+      - screen
+      - identifier
+      purpose: 'NSE F&O activity screens per session (long/short buildup, unwinding, most active): contract, price
+        change, OI change, turnover.'
+    nse_fo_ban_list:
+      approx_rows: 41
+      hypertable: false
+      pk: *id014
+      purpose: Securities in the NSE F&O ban period (market-wide position limit above 95%) per session.
+    nse_fo_oi_spurts_underlyings:
+      approx_rows: 3582
+      hypertable: false
+      pk:
+      - trade_date
+      - symbol
+      purpose: 'NSE OI-spurts screen per underlying: latest and previous OI, change, average, volume and values.'
+    nse_ipo_calendar:
+      approx_rows: 428
+      hypertable: false
+      pk:
+      - symbol
+      - phase
+      purpose: 'NSE IPO calendar (past, current and upcoming issues: dates, price band, size, series, subscription,
+        listing date).'
+    nse_orderbook_depth:
+      approx_rows: 4167
+      hypertable: false
+      pk:
+      - symbol
+      - observed_at
+      purpose: Snapshots of the NSE five-level order book per stock (bids, asks, total buy/sell quantity, impact
+        cost), captured a few times a day since 20
+    nse_participant_positions:
+      approx_rows: 12210
+      hypertable: false
+      pk: *id015
+      purpose: NSE participant-wise open interest and volume (Client, DII, FII, Pro, Total) by instrument and side,
+        daily since 2022.
+    nse_pit_disclosures:
+      approx_rows: 99566
+      hypertable: false
+      pk:
+      - symbol
+      - did
+      - dissemination_ts
+      purpose: 'NSE insider-trading (SEBI PIT Regulation 7) disclosures: who traded, category, mode, quantity, value,
+        holdings before and after, and when it'
+    nse_results_filings:
+      approx_rows: 93518
+      hypertable: false
+      pk:
+      - symbol
+      - period_end
+      - period
+      - consolidated
+      - broadcast_ts
+      purpose: 'Index of NSE financial-results filings (period, audited, consolidated, Ind-AS flags, filing and
+        broadcast times, XBRL URL): the results cale'
+    nse_shareholding_history:
+      approx_rows: 51308
+      hypertable: false
+      pk:
+      - symbol
+      - quarter_end
+      - broadcast_ts
+      purpose: NSE shareholding-pattern filings per stock per quarter (promoter, public, employee-trust %), with
+        submission and broadcast times and revisio
+    nse_stocks:
+      approx_rows: 2620
+      hypertable: false
+      pk: *id016
+      purpose: 'The stock master: one row per NSE symbol with name, sector, ISIN, status, index memberships, F&O
+        eligibility, surveillance flags, vendor ids'
+    nse_universe_history:
+      approx_rows: 3559422
+      hypertable: false
+      pk: *id017
+      purpose: 'Full NSE bhavcopy per session since 2021 (every series: OHLC, prev close, average price, volume,
+        turnover, trades, delivery): survivorship-f'
+    nt_fno_dashboard:
+      approx_rows: 22502
+      hypertable: false
+      pk:
+      - symbol
+      - date
+      purpose: 'NiftyTrader F&O dashboard per stock per session: price, max pain, PCR, call/put OI and volume, OI
+        changes and an OI direction score.'
+    nt_fno_expiry:
+      approx_rows: 2004
+      hypertable: false
+      pk: *id018
+      purpose: F&O symbols with their upcoming expiries and lot sizes from NiftyTrader.
+    nt_index_change_oi:
+      approx_rows: 126923
+      hypertable: false
+      pk:
+      - index_name
+      - date
+      - expiry
+      - strike
+      purpose: Per-strike change in index option OI and its value at the close, per index, expiry and session (NiftyTrader).
+    nt_index_oi_eod:
+      approx_rows: 126741
+      hypertable: false
+      pk:
+      - index_name
+      - date
+      - expiry
+      - strike
+      purpose: 'End-of-day index option chain per strike: call/put OI, OI change, volume and OI value (NiftyTrader).'
+    nt_index_pcr_ts:
+      approx_rows: 419338
+      hypertable: false
+      pk: *id019
+      purpose: Intraday time series of index PCR, volume PCR and change-OI PCR per index and expiry (NiftyTrader),
+        plus India VIX rows.
+    ohlcv_adjustment_factors:
+      approx_rows: 2847
+      hypertable: false
+      pk: *id020
+      purpose: 'Price-adjustment factors per symbol per ex-date (splits, bonuses, rights, demergers), with the source
+        that justified each: the single factor'
+    ohlcv_corporate_actions_checked:
+      approx_rows: 2633
+      hypertable: false
+      pk:
+      - symbol
+      purpose: Which symbols the OHLCV quality job last checked for unapplied corporate actions, and when.
+    pgmigrations:
+      approx_rows: 221
+      hypertable: false
+      pk:
+      - id
+      purpose: node-pg-migrate's ledger of applied migrations.
+    portfolio_holdings:
+      approx_rows: 0
+      hypertable: false
+      pk:
+      - id
+      purpose: User portfolio holdings entered in the app (quantity, buy/sell price and date).
+    preopen_snapshot:
+      approx_rows: 110
+      hypertable: false
+      pk:
+      - snapshot_date
+      purpose: Market-level pre-open snapshot each morning (GIFT Nifty level and change, Dow futures, Nasdaq, a
+        global risk score).
+    preopen_stock_snapshot:
+      approx_rows: 150136
+      hypertable: false
+      pk:
+      - symbol
+      - snapshot_date
+      purpose: 'Per-stock NSE pre-open (09:00-09:08) snapshot at ~09:10: indicative equilibrium price, gap vs previous
+        close, buy/sell quantity and imbalanc'
+    price_alerts:
+      approx_rows: 0
+      hypertable: false
+      pk:
+      - id
+      purpose: 'User-defined price alerts: a logged-in user asks to be notified when a stock crosses above or falls
+        below a price. alerts.router.ts creates '
+    proprietary_scores_history:
+      approx_rows: 1095401
+      hypertable: false
+      pk:
+      - symbol
+      - date
+      - source
+      - score_type
+      purpose: Long-format store of dated vendor/proprietary stock scores from several providers (Trendlyne DVM
+        legs, a NiftyTrader-derived technical ratin
+    provider_score_consistency_audit:
+      approx_rows: 61
+      hypertable: false
+      pk:
+      - id
+      purpose: Results of a one-off research study (provider_score_reverse_engineering.py) comparing vendor scores
+        (Trendlyne, Tickertape, NiftyTrader, Mon
+    quant_scores:
+      approx_rows: 2442
+      hypertable: false
+      pk:
+      - symbol
+      purpose: 'Current per-stock quant factor snapshot: price momentum, volatility, Sharpe/Sortino/beta/VaR, copied
+        fundamentals, screener confluence and p'
+    quant_scores_history:
+      approx_rows: 199071
+      hypertable: false
+      pk:
+      - symbol
+      - snapshot_date
+      purpose: Daily append-only copy of quant_scores keyed by snapshot_date, so past quant ranks and risk values
+        can be read point-in-time (quant_scores i
+    recommendation_log:
+      approx_rows: 124928
+      hypertable: false
+      pk:
+      - id
+      purpose: 'Published long-only trade plans (BUY / STRONG_BUY): entry, published stop, targets T1-T3, cost estimate,
+        the ratcheted trailing stop, lifecy'
+    regime_edge_status:
+      approx_rows: 7
+      hypertable: false
+      pk:
+      - regime
+      purpose: 'Per-market-regime trust record for the ML win_probability: how well it separated WIN from LOSS (AUC),
+        its Brier-optimal calibration slope, a'
+    screener_appearances:
+      approx_rows: 2411423
+      hypertable: false
+      pk:
+      - source
+      - screener_id
+      - symbol
+      - appeared_date
+      purpose: 'Episode log of stock membership in vendor screeners (Trendlyne, MoneyControl, ET Marketstats, ETnow):
+        one row when a stock first appears on '
+    screener_bias_overrides:
+      approx_rows: 0
+      hypertable: false
+      pk:
+      - source
+      - screener_id
+      purpose: 'Audit and enforcement record for manually reviewed screener bias/horizon corrections (AF-20261210-06):
+        scripts/apply_screener_bias_overrides'
+    screener_catalog:
+      approx_rows: 2549
+      hypertable: false
+      pk:
+      - screener_id
+      - source
+      purpose: Enriched catalog of vendor screeners (Trendlyne, MoneyControl, ET Marketstats, ETnow) carrying the
+        platform's inferred signal bias, category
+    screener_history_log:
+      approx_rows: 1673357
+      hypertable: false
+      pk:
+      - symbol
+      - screener_id
+      - entry_date
+      - source
+      purpose: 'Simplified entry/exit log of Trendlyne and MoneyControl screener memberships, written alongside
+        screener_appearances by the screener syncs. '
+    screener_instances:
+      approx_rows: 1624
+      hypertable: false
+      pk:
+      - provider
+      - scan_id
+      purpose: 'Per-screener instance layer of the url_explorer endpoint catalog: for each vendor screener (Trendlyne,
+        ETnow, MoneyControl) the endpoint, ca'
+    screener_master:
+      approx_rows: 1682
+      hypertable: false
+      pk:
+      - source
+      - scan_id
+      purpose: Master list of vendor screeners (Trendlyne, MoneyControl, ETnow, ET Marketstats) with the platform's
+        inferred sentiment, category, timeframe
+    screener_membership_runs:
+      approx_rows: 57
+      hypertable: false
+      pk:
+      - id
+      purpose: 'Append-only audit record of each screener_features_fetcher.py run: the full membership set (symbol,
+        source, screener_id) it used to build th'
+    screener_membership_snapshot:
+      approx_rows: 5037314
+      hypertable: false
+      pk:
+      - as_of_date
+      - symbol
+      - source
+      - screener_id
+      purpose: 'Point-in-time membership set behind each day''s screener features: which stock was counted as a
+        member of which screener on as_of_date when s'
+    screener_performance_history:
+      approx_rows: 134435
+      hypertable: false
+      pk:
+      - source
+      - screener_id
+      - as_of_date
+      purpose: Point-in-time daily history of each screener's Bayesian quality score and tier, computed from screener_appearances
+        outcomes resolved strictl
+    screener_performance_v2:
+      approx_rows: 1682
+      hypertable: false
+      pk:
+      - screener_id
+      - source
+      purpose: 'Current per-screener performance summary: win rates, mean/median returns, alpha vs NIFTY, a Sharpe-like
+        ratio and the Bayesian composite sco'
+    screener_reliability:
+      approx_rows: 1484
+      hypertable: false
+      pk:
+      - source
+      - scan_id
+      purpose: 'Per-screener reliability summary from confluence_outcome_tracker.py: for each screener''s CURRENT
+        member symbols, the win rate and mean retur'
+    screener_runs:
+      approx_rows: 113
+      hypertable: false
+      pk:
+      - run_id
+      purpose: 'Run log of screener discovery/fetch runs. In practice only trendlyne_screener_discovery.py writes
+        it: one row per daily Trendlyne discovery '
+    screener_sector_rotation:
+      approx_rows: 1667
+      hypertable: false
+      pk:
+      - sector
+      - date
+      purpose: 'Daily sector-level aggregate of screener signals: per NSE sector, the summed bullish/bearish screener
+        counts of its stocks (from technical_s'
+    screener_weight_history:
+      approx_rows: 71
+      hypertable: false
+      pk:
+      - id
+      purpose: 'History of strategy_optimizer.py runs: scipy differential_evolution searches for category and source
+        weights of the scoring engine that maxi'
+    sector_correlation_pairs:
+      approx_rows: 15466
+      hypertable: false
+      pk:
+      - data_date
+      - sector_a
+      - sector_b
+      purpose: InvestSights sector-pair return correlations over a rolling ~60-day window, tagged diversifier or
+        redundant.
+    sector_correlation_stats:
+      approx_rows: 1674
+      hypertable: false
+      pk:
+      - data_date
+      - sector
+      purpose: InvestSights per-sector return statistics over the same window (average daily return, volatility,
+        total return).
+    sector_correlation_summary:
+      approx_rows: 86
+      hypertable: false
+      pk:
+      - data_date
+      purpose: InvestSights one-line market summary of sector correlations (average pairwise correlation, share
+        of pairs above 0.7, takeaway).
+    sector_fo_sentiment:
+      approx_rows: 1032
+      hypertable: false
+      pk:
+      - sector
+      - date
+      purpose: Sector put/call ratio built by summing stock option OI per sector each session.
+    sector_global_corr:
+      approx_rows: 701
+      hypertable: false
+      pk:
+      - date
+      - sector
+      purpose: 21- and 63-day correlation of each sector's returns with global benchmarks (S&P 500, DXY, crude,
+        gold).
+    sector_rrg_history:
+      approx_rows: 2943
+      hypertable: false
+      pk:
+      - sector
+      - week_date
+      purpose: Relative Rotation Graph per sector (RS-ratio, RS-momentum, quadrant Leading/Weakening/Lagging/Improving)
+        from InvestSights.
+    semantic_feature_definition:
+      approx_rows: 1128
+      hypertable: false
+      pk:
+      - feature_key
+      purpose: 'The semantic feature contract: one definition per feature/property (description, type, unit, timing,
+        derivation, leakage risk, point-in-time'
+    signal_actions:
+      approx_rows: 0
+      hypertable: false
+      pk:
+      - id
+      purpose: User actions on a signal (executed, entry/exit actual vs recommended, P&L).
+    signal_excursions:
+      approx_rows: 776505
+      hypertable: false
+      pk:
+      - symbol
+      - signal_date
+      - horizon_days
+      purpose: 'Path statistics of every technical/confluence signal per horizon: max favourable and adverse excursion,
+        which came first, trailing-stop exit'
+    signal_outcomes:
+      approx_rows: 1792414
+      hypertable: false
+      pk:
+      - symbol
+      - signal_date
+      - horizon_days
+      - signal_source
+      purpose: Graded outcomes of technical and confluence signals per horizon (entry, exit, return, WIN/LOSS/NEUTRAL/STOP_LOSS).
+    signal_portfolio_correlation:
+      approx_rows: 0
+      hypertable: false
+      pk:
+      - id
+      purpose: Correlation of a signal's stock with a user's portfolio holdings (hedge potential, momentum alignment).
+    signal_source_weights:
+      approx_rows: 264
+      hypertable: false
+      pk:
+      - signal_source
+      - regime
+      - sector
+      purpose: Reward-engine weight per signal source by regime and sector, from that source's graded win rate,
+        return and Sharpe.
+    signal_type_stats:
+      approx_rows: 368
+      hypertable: false
+      pk:
+      - signal_type
+      - horizon_days
+      - market_regime
+      purpose: Win rate and mean/median return per technical signal type per horizon per regime (current).
+    signal_type_stats_history:
+      approx_rows: 29976
+      hypertable: false
+      pk:
+      - snapshot_date
+      - signal_type
+      - horizon_days
+      - market_regime
+      purpose: Daily snapshots of signal_type_stats.
+    signal_type_weights:
+      approx_rows: 1051
+      hypertable: false
+      pk:
+      - id
+      purpose: Reward-engine weight per technical signal type by regime and sector (0.3 floor, 2.0 cap).
+    signal_type_weights_history:
+      approx_rows: 72300
+      hypertable: false
+      pk:
+      - snapshot_date
+      - signal_type
+      - regime
+      - sector
+      purpose: Daily snapshots of signal_type_weights.
+    so_option_chain:
+      approx_rows: 1179758
+      hypertable: false
+      pk: *id021
+      purpose: End-of-day stock option chains per strike (premium, volume, OI, IV, greeks, buildup) for both calls
+        and puts.
+    so_stock_oi_summary:
+      approx_rows: 15431
+      hypertable: false
+      pk: *id022
+      purpose: 'Per-stock option summary per session: max pain, ATM strike, MWPL usage, call/put IV, PCR.'
+    stock_block_deal_daily:
+      approx_rows: 149
+      hypertable: false
+      pk:
+      - symbol
+      - date
+      purpose: Per stock per day aggregate of block deals (buy, sell, net quantity, value, count).
+    stock_corporate_action_history:
+      approx_rows: 34103
+      hypertable: false
+      pk:
+      - symbol
+      - action_type
+      - event_key
+      purpose: MoneyControl corporate-action history (dividend, bonus, rights, split) with announce/record dates,
+        ratio and amount, back to the 1990s.
+    stock_delivery_data:
+      approx_rows: 889870
+      hypertable: false
+      pk: *id023
+      purpose: Daily delivery quantity and percentage per stock (NSE security-wise delivery).
+    stock_delivery_volume:
+      approx_rows: 318700
+      hypertable: false
+      pk: *id024
+      purpose: NSE delivery data per stock per series from the bhavcopy (traded vs deliverable quantity).
+    stock_earnings_beats:
+      approx_rows: 3073
+      hypertable: false
+      pk:
+      - id
+      purpose: Per-stock quarterly EPS vs consensus (actual, average/high/low estimate, surprise %, beat type).
+    stock_earnings_dates:
+      approx_rows: 8423
+      hypertable: false
+      pk:
+      - scid
+      - result_date
+      purpose: 'MoneyControl results calendar: upcoming and past results dates per company, with when we learned
+        each date (known_at).'
+    stock_event_triggers:
+      approx_rows: 206965
+      hypertable: false
+      pk:
+      - date
+      - symbol
+      purpose: 'Per stock per day event context: screener exits (bullish/bearish) in 5 days, bullish tenure, news
+        count, sentiment and attention percentile,'
+    stock_factor_breakdown:
+      approx_rows: 10157
+      hypertable: false
+      pk:
+      - symbol
+      - timeframe
+      purpose: Current per-stock factor contributions to the scoring-engine score (technical, fundamental, valuation,
+        news...) per timeframe.
+    stock_factor_breakdown_history:
+      approx_rows: 1019202
+      hypertable: false
+      pk:
+      - symbol
+      - timeframe
+      - snapshot_date
+      purpose: Daily snapshots of stock_factor_breakdown with the regime.
+    stock_fundamentals:
+      approx_rows: 2660
+      hypertable: false
+      pk:
+      - symbol
+      purpose: Current fundamentals per stock from Yahoo-style quote summary (P/E, P/B, EPS, 52-week range, margins,
+        growth, ROE, Piotroski F-score).
+    stock_futures_eod_history:
+      approx_rows: 570419
+      hypertable: false
+      pk: *id025
+      purpose: NSE F&O bhavcopy futures per contract per session since 2024 (close, settle, contracts, OI, OI change,
+        near/next rank, expiry-day flag).
+    stock_futures_oi_history:
+      approx_rows: 14950
+      hypertable: false
+      pk: *id026
+      purpose: 'MoneyControl stock futures per session: OI, OI change, buildup label, rollover, OI PCR, futures
+        vs spot price, basis, volume.'
+    stock_master:
+      approx_rows: 2001
+      hypertable: false
+      pk: *id027
+      purpose: 'Legacy instrument master: one row per exchange ticker with its ISIN and the vendor-private ids used
+        to reach that instrument at each provide'
+    stock_mf_holdings:
+      approx_rows: 10169
+      hypertable: false
+      pk:
+      - symbol
+      - date
+      purpose: Mutual-fund ownership level per stock (percent of shares held by MFs, from the latest quarterly shareholding
+        pattern) and its quarter-on-qua
+    stock_ohlcv:
+      approx_rows: 2859954
+      hypertable: true
+      pk: *id028
+      purpose: 'The canonical daily price table: adjusted OHLCV per stock per session, with suspect flags and the
+        adjustment basis.'
+    stock_option_features:
+      approx_rows: 23581
+      hypertable: false
+      pk:
+      - symbol
+      - date
+      purpose: 'Daily per-stock option-chain summary for F&O stocks from NiftyTrader''s nearest-expiry chain: ATM
+        straddle-implied expected move, ATM implied'
+    stock_option_features_history:
+      approx_rows: 285976
+      hypertable: false
+      pk:
+      - symbol
+      - trade_date
+      - expiry
+      purpose: Exchange-derived daily option features per F&O underlying back to 2021, reduced in memory from NSE's
+        F&O bhavcopy (old format to 2024-07-05,
+    stock_options_oi:
+      approx_rows: 22977
+      hypertable: false
+      pk:
+      - symbol
+      - date
+      - expiry
+      purpose: Daily per-stock nearest-expiry option open interest and put-call ratio from NiftyTrader, plus the
+        ATM IV mirrored from stock_option_features
+    stock_scores:
+      approx_rows: 10157
+      hypertable: false
+      pk:
+      - symbol
+      - timeframe
+      purpose: 'Latest screener-driven score per stock and timeframe from scoring_engine.py: a 0-100 score, a Buy/Sell
+        classification, a heuristic confidenc'
+    stockedge_high_delivery_alerts:
+      approx_rows: 240
+      hypertable: false
+      pk:
+      - id
+      purpose: 'Archive of StockEdge''s daily ''Higher Delivery Quantity'' widget: the handful of stocks (about
+        5 a day) whose delivery quantity is a large mul'
+    strategy_performance:
+      approx_rows: 273
+      hypertable: false
+      pk:
+      - perf_key
+      - horizon_days
+      - market_regime
+      purpose: Aggregate track record of the platform's technical signals, sliced by signal type, sector, score
+        bucket, NIFTY regime and overall, at 5- and
+    superstar_investor_activity:
+      approx_rows: 9106
+      hypertable: false
+      pk:
+      - id
+      purpose: 'Named ''superstar'' investor portfolio changes from InvestSights: which large, tracked investor
+        (LIC, Government Pension Fund Global, SBI Life'
+    technical_composite_scores:
+      approx_rows: 2474
+      hypertable: false
+      pk:
+      - symbol
+      purpose: 'Latest rule-based technical composite score per stock (0-100) built from Trendlyne''s advanced technical-analysis
+        payload: eight point bucket'
+    technical_scans:
+      approx_rows: 29
+      hypertable: false
+      pk:
+      - symbol
+      purpose: 30-minute cache of the on-demand per-stock 'technical scan' (signal list, volatility label, candlestick
+        narrative) built by technicalScanner
+    technical_signal_observations:
+      approx_rows: 16596382
+      hypertable: false
+      pk:
+      - observation_id
+      purpose: Append-only, transaction-time journal of every INSERT, UPDATE and DELETE applied to technical_signals,
+        written by a database trigger. Lets a
+    technical_signals:
+      approx_rows: 243984
+      hypertable: false
+      pk:
+      - symbol
+      - date
+      purpose: 'The per-stock per-session feature row: technical indicators, signals that fired, model probabilities,
+        and ~250 enrichment columns from funda'
+    telegram_report_log:
+      approx_rows: 1360
+      hypertable: false
+      pk:
+      - id
+      purpose: 'Delivery log of every outbound Telegram report or alert the platform sends: when, whether delivery
+        succeeded, how many message chunks, and t'
+    tl_financial_quality:
+      approx_rows: 23856
+      hypertable: false
+      pk:
+      - symbol
+      - as_of_date
+      purpose: 'Financial-quality ratios per stock per as-of date: TTM cash flows, FCF yield, ROCE, coverage, EV/EBITDA,
+        cash-flow CAGRs, and bank ratios (N'
+    tl_sector_members:
+      approx_rows: 5142
+      hypertable: false
+      pk:
+      - snapshot_date
+      - level
+      - tl_id
+      - isin
+      purpose: null
+    tl_sector_snapshots:
+      approx_rows: 358
+      hypertable: false
+      pk:
+      - snapshot_date
+      - level
+      - tl_id
+      purpose: null
+    todos:
+      approx_rows: 4
+      hypertable: false
+      pk:
+      - id
+      purpose: Per-user to-do items for the app's ToDo page (todo.router.ts add/update/delete/list). Holds 4 rows
+        created on 2026-05-16.
+    trade_journal:
+      approx_rows: 0
+      hypertable: false
+      pk:
+      - id
+      purpose: 'Journal of the owner''s real trades, graded against what the backtest says the same trade should
+        have earned: model (open-to-close from stock'
+    trading80_call_alerts:
+      approx_rows: 157
+      hypertable: false
+      pk:
+      - id
+      purpose: 'Archive of Trading80''s own published buy/sell calls: newly opened calls (''new'' list) and updates
+        on open calls (''changes'' list), each with t'
+    trendlyne_adv_tech_daily:
+      approx_rows: 168374
+      hypertable: false
+      pk:
+      - symbol
+      - date
+      purpose: 'Trendlyne advanced technicals per stock per session: MA/oscillator bull-bear counts, RSI, MACD,
+        ADX, ATR, MFI, CCI, ROC, pivots, returns 1d-'
+    trendlyne_analyst_targets:
+      approx_rows: 4142
+      hypertable: false
+      pk:
+      - symbol
+      - reco_date
+      - broker
+      purpose: 'Individual broker research reports per stock as listed on Trendlyne''s stock overview: broker, report
+        date, target price, price at recommenda'
+    trendlyne_checklist:
+      approx_rows: 2240
+      hypertable: false
+      pk:
+      - symbol
+      purpose: 'Latest Trendlyne ''checklist'' per stock: a set of yes/no quality questions (Financials, Ownership,
+        Value And Momentum, Peer Comparison, Banki'
+    trendlyne_div_yield_history:
+      approx_rows: 71918
+      hypertable: false
+      pk:
+      - symbol
+      - date
+      purpose: Quarterly dividend-yield history per stock from Trendlyne.
+    trendlyne_dvm_scores:
+      approx_rows: 71030
+      hypertable: false
+      pk:
+      - symbol
+      - date
+      purpose: Trendlyne Durability, Valuation and Momentum scores (0-100) with colour bands per stock per day.
+    trendlyne_eps_history:
+      approx_rows: 72194
+      hypertable: false
+      pk:
+      - symbol
+      - date
+      purpose: Quarterly trailing EPS history per stock from Trendlyne.
+    trendlyne_fno_activity:
+      approx_rows: 52856
+      hypertable: false
+      pk:
+      - symbol
+      - date
+      - expiry
+      - screen_type
+      - option_type
+      - strike
+      purpose: 'Trendlyne F&O screens per session (OI gainers/losers, most active by value): option contract, price,
+        volume, OI, IV, greeks, buildup.'
+    trendlyne_market_insights:
+      approx_rows: 1501
+      hypertable: false
+      pk:
+      - id
+      purpose: Trendlyne's pre-classified corporate-event feed (order wins, target upgrades, block deals, IPO listings,
+        management changes...), one row per
+    trendlyne_pb_history:
+      approx_rows: 4350872
+      hypertable: false
+      pk:
+      - symbol
+      - date
+      purpose: Daily price-to-book per stock. History up to 2026-06-29 is a one-time Trendlyne backfill; from 2026-07-10
+        the MoneyControl price feed append
+    trendlyne_pe_history:
+      approx_rows: 4312621
+      hypertable: false
+      pk:
+      - symbol
+      - date
+      purpose: Daily trailing P/E per stock. History up to 2026-06-29 is a one-time Trendlyne backfill (vendor's
+        current view, back to 2013-2016); from 202
+    trendlyne_price_analysis:
+      approx_rows: 209670
+      hypertable: false
+      pk:
+      - symbol
+      - date
+      purpose: 'Daily snapshot of Trendlyne''s price-performance page per stock: period returns of the stock, NIFTY
+        50 and its industry, relative returns, 5-'
+    trendlyne_screener_pk_history:
+      approx_rows: 1059
+      hypertable: false
+      pk:
+      - screener_id
+      - screenpk
+      purpose: Every Trendlyne screener primary key (screenpk) ever seen for each screener slug, so an old pk stays
+        discoverable when trendlyne_screeners.s
+    trendlyne_screener_stocks:
+      approx_rows: 81673
+      hypertable: false
+      pk:
+      - screener_id
+      - stock_id
+      purpose: 'Current membership of each tracked Trendlyne screener: which stocks pass it now. Rows are deleted
+        when a stock leaves, so it is a current-st'
+    trendlyne_screeners:
+      approx_rows: 1013
+      hypertable: false
+      pk:
+      - id
+      purpose: 'Catalog of Trendlyne screeners the platform tracks: name, Trendlyne pk and URL, the screener''s
+        query, member count, and a platform-inferred '
+    trendlyne_stock_metrics_history:
+      approx_rows: 63993
+      hypertable: false
+      pk:
+      - symbol
+      - date
+      purpose: Daily snapshot of 16 Trendlyne screener metrics per stock (market cap, P/E, PEG, P/B, institutional
+        holding, growth, margins, Piotroski F, r
+    trendlyne_stock_profile:
+      approx_rows: 16259
+      hypertable: false
+      pk:
+      - symbol
+      - date
+      purpose: 'Per-stock fundamental profile from two Trendlyne pages: latest annual financials and ratios, latest
+        shareholding and its change, 5-year CAGR'
+    trendlyne_technical_snapshots:
+      approx_rows: 2474
+      hypertable: false
+      pk:
+      - symbol
+      - timeframe
+      purpose: Latest raw JSON of Trendlyne's advanced technical-analysis page per stock (moving averages, oscillators,
+        pivots, beta, candlesticks). techni
+    unified_recommendations:
+      approx_rows: 184376
+      hypertable: false
+      pk:
+      - id
+      purpose: 'The canonical served recommendation per stock per session: the blended unified_score from all engines,
+        conviction tier, Buy/Sell/Hold classi'
+    unified_recommendations_history:
+      approx_rows: 253583
+      hypertable: false
+      pk:
+      - symbol
+      - generated_at
+      purpose: 'Append-only snapshot of every unified_ranker.py run: one row per stock per run, with the raw win-probability
+        meta-label and penalty record, '
+    unified_signal_outcomes:
+      approx_rows: 753319
+      hypertable: false
+      pk:
+      - id
+      purpose: 'Graded outcomes of every unified signal per horizon: entry/exit price and time, return, intraday
+        best/worst, outcome and exit reason.'
+    unified_signals:
+      approx_rows: 306076
+      hypertable: false
+      pk:
+      - id
+      purpose: 'Every directional signal from every source (technical, screener, AI, technical_scan, screener surfacing):
+        entry, target, stop, confidence, r'
+    url_candidates_validation_audit:
+      approx_rows: 4477
+      hypertable: false
+      pk:
+      - id
+      purpose: One-off validation of candidate vendor URLs (status, working flag, bytes, latency, format, sample
+        keys).
+    url_endpoints:
+      approx_rows: 867
+      hypertable: false
+      pk:
+      - id
+      purpose: 'The 830-template vendor endpoint catalog: host, path skeleton, params, provider, category, what
+        features it can feed, last run status.'
+    url_fetches:
+      approx_rows: 2072
+      hypertable: false
+      pk:
+      - id
+      purpose: Log of catalog probe fetches (concrete URL, status, latency, body).
+    url_field_correlations:
+      approx_rows: 8
+      hypertable: false
+      pk:
+      - id
+      purpose: Correlation/IC of an endpoint field with trailing returns from one exploration run.
+    url_fields:
+      approx_rows: 8739
+      hypertable: false
+      pk:
+      - id
+      purpose: Profile of every JSON field returned by catalog endpoints (type, fill rate, cardinality, numeric
+        range, universe overlap).
+    url_params:
+      approx_rows: 2433
+      hypertable: false
+      pk:
+      - id
+      purpose: Parameters of each catalog endpoint (name, location, inferred type, sample values).
+    users:
+      approx_rows: 0
+      hypertable: false
+      pk:
+      - id
+      purpose: App user accounts.
+    watchlist:
+      approx_rows: 0
+      hypertable: false
+      pk:
+      - userId
+      - symbol
+      purpose: User watchlists (symbol, price when added).
+    working_capital_history:
+      approx_rows: 8999
+      hypertable: false
+      pk:
+      - symbol
+      - fiscal_year
+      purpose: Annual working-capital cycle per stock (receivable, inventory, payable days, cash conversion cycle,
+        revenue, COGS proxy).

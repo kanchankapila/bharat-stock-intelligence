@@ -1,0 +1,137 @@
+# Lightweight domain ontology: entities, links, and the rules a strategy generator must obey.
+# Scope: what an agent needs to query market data correctly. The full generated ontology (62 classes, 415 properties,
+# 23 metrics) is docs/ontology/ontology.md; do not duplicate it here. Facts below are tagged by evidence:
+#   data       = measured in the live database on 2026-12-13
+#   repo       = established in this repo's rules/ledger (cite given)
+#   secondary  = from broker/news pages, NOT checked against an NSE circular; confirm before relying on it
+version: 1
+
+entities:
+  Company:
+    key: isin
+    table: market_instrument
+    note: "issuer = market_issuer. ISIN can change on a split/face-value change (BAJFINANCE INE296A01024 -> INE296A01032): the old ISIN survives as a listing-less orphan instrument."
+  ListedInstrument:
+    key: nse_symbol
+    tables: [market_listing, nse_stocks, stock_master]
+    note: "NSE only. No BSE listing rows exist. BSE scrip codes are vendor mappings in market_identifier (scheme=scrip_code, provider=bse, 2,281 verified)."
+    attributes: [series_in_bhavcopy, status(active|inactive|delisted), instrument_type(equity|etf), sector, industry, lot_size, fno_eligible]
+  DailyBar:
+    key: [symbol, date]
+    tables: [stock_ohlcv, nse_universe_history]
+    note: "stock_ohlcv = platform price truth (mixed adjustment bases); nse_universe_history = raw bhavcopy, all series."
+  IntradayBar:
+    key: [symbol, datetime, interval]
+    table: intraday_ohlcv
+    note: "interval = 15m only."
+  CorporateAction:
+    key: [symbol, ex_date, action_type]
+    tables: [corporate_actions, ohlcv_adjustment_factors]
+    types: [DIVIDEND, DIVIDEND_SPECIAL, SPLIT, BONUS, OTHER]
+  DerivativeContract:
+    key: [underlying, expiry, instrument]
+    tables: [stock_futures_eod_history, stock_futures_oi_history, so_option_chain, nt_fno_expiry]
+    note: "Futures are one row per (underlying, trade_date, expiry); options are one row per strike with CE and PE legs side by side. No contract master table exists: a contract is (underlying, expiry[, strike, CE|PE])."
+    instrument_values: [STK, IDX]
+  TradabilityConstraint:
+    tables: [nse_fo_ban_list, nse_stocks(is_asm, gsm_stage)]
+  Index:
+    note: "No index master. Index levels sit in stock_ohlcv as pseudo-symbols (NIFTY50, NIFTYBANK, NIFTYIT, ...), derivatives in index_* and nt_index_* tables, index membership as boolean flags on nse_stocks (is_nifty50 ... is_smallcap250). Index weights are NOT stored."
+  Sector:
+    note: "Free text on nse_stocks.sector / industry (and tl_sector_members, mc_sector_cache.json). Not a resolved scheme: two vendors can spell one sector differently."
+  Participant:
+    table: nse_participant_positions
+    values: [CLIENT, DII, FII, PRO, TOTAL]
+  TradingCalendar:
+    table: market_holidays
+    note: "NSE holidays only; no 2027 list at 2026-12-13."
+
+relationships:
+  - {from: Company, to: ListedInstrument, via: "market_instrument.instrument_id = market_listing.instrument_id", cardinality: "1:N (a rename leaves an old inactive/delisted row; filter status='active')"}
+  - {from: ListedInstrument, to: DailyBar, via: "market_listing.symbol = stock_ohlcv.symbol", cardinality: "1:N"}
+  - {from: ListedInstrument, to: IntradayBar, via: "symbol", cardinality: "1:N"}
+  - {from: ListedInstrument, to: CorporateAction, via: "symbol (NOT isin: corporate_actions has no isin)", cardinality: "1:N"}
+  - {from: ListedInstrument, to: DerivativeContract, via: "underlying = symbol; lot size from nse_stocks.lot_size", cardinality: "1:N, only fno_eligible = 1 (223 stocks)"}
+  - {from: DerivativeContract, to: TradabilityConstraint, via: "nse_fo_ban_list.symbol = underlying and trade_date = session"}
+  - {from: ListedInstrument, to: Index, via: "nse_stocks.is_nifty50 ... flags", cardinality: "M:N flattened to booleans"}
+  - {from: ListedInstrument, to: Sector, via: "nse_stocks.sector / industry"}
+
+hierarchies:
+  security: "Company (ISIN) > ListedInstrument (NSE symbol) > DailyBar | IntradayBar | DerivativeContract"
+  derivative: "underlying > expiry > strike > CE|PE"
+  classification: "Sector > Industry > Company"
+
+domain_rules:
+  identity:
+    - id: nse-symbol-is-the-key
+      rule: "Join price, delivery, F&O and signal tables on NSE symbol. Provider ids (MoneyControl, Trendlyne, ...) are not symbols and collide (62 mcsymbol values map to >1 symbol)."
+      evidence: repo (.claude/rules/data-sources.md, bugs-data-layer.md)
+    - id: rename-timeline-missing
+      rule: "A ticker has no effective dates in this database. Never assume today's symbol existed in 2021. Any panel crossing a rename must be joined through ISIN or NSE symbolchange.csv, and the sessions of the predecessor symbol counted."
+      evidence: data (market_identifier.valid_from is the ingest date; old and new ticker both valid_to NULL)
+    - id: isin-changes-after-splits
+      rule: "Do not use ISIN as an unbroken company key across a split or face-value change (BAJFINANCE INE296A01024 -> INE296A01032), and do not trust every instrument row: 40 tickers have a listing-less twin instrument, either under the pre-change ISIN (BAJFINANCE) or provisional with a NULL ISIN (ADANIPOWER, identity_basis provisional_symbol, confidence 0.35)."
+      evidence: data
+    - id: no-cross-exchange-aggregation
+      rule: "This database is NSE-only. Never add BSE volume or OI to an NSE figure; the same security trades on both. If a BSE source is added, dedupe by ISIN and exchange before summing."
+      evidence: data (no BSE bars or listings)
+  series:
+    - id: cash-equity-is-eq
+      rule: "Standard cash equity is series EQ. BE and BZ are trade-for-trade (no intraday; delivery only); SM is the SME board, ST SME trade-for-trade. A stock moves between EQ and BE at surveillance reviews. Filter series = 'EQ' on nse_universe_history and stock_delivery_volume before aggregating; stock_ohlcv has no series column."
+      evidence: "secondary for definitions (BZ rationale differs between sources: check NSE legend of series); data for the codes present (EQ 25,138, SM 3,379, BE 1,571, ST 737, BZ 298 rows since 2026-12-01)"
+    - id: be-bz-not-intraday
+      rule: "Never generate an intraday or short-sell strategy on a symbol currently in BE, BZ or ST."
+      evidence: secondary
+  prices:
+    - id: one-basis-per-series
+      rule: "Never compare or compound prices across a split, bonus or demerger ex_date unless the whole window is on one basis. stock_ohlcv mixes bases per row and the label is unreliable; test stored/raw close against nse_universe_history. Index pseudo-symbols and ETF proxies live in the same table."
+      evidence: "repo (price_basis_tej_authority memory, recurring-bugs) + data (KAPSTON label vs value)"
+    - id: exclude-suspect
+      rule: "is_suspect = 1 bars (ghost bars on closed sessions, copied sessions) are excluded, not corrected."
+      evidence: repo
+    - id: future-factors
+      rule: "ohlcv_adjustment_factors holds announced future ex_dates (BOSCHLTD 2026-12-23). Applying them early deflates every historical price. Bound by ex_date <= as-of date."
+      evidence: data
+    - id: intraday-is-raw
+      rule: "intraday_ohlcv is unadjusted; do not mix with daily bars across a split. Never rewrite a stored past session from a vendor that re-adjusts history."
+      evidence: repo (AF-20261211-01)
+    - id: point-in-time
+      rule: "Entry is the NEXT session open after the signal date. Delivery for session D is published after D's close (T+1 lag). Any feature must be knowable before entry."
+      evidence: repo (docs/ontology/llms.txt guardrails)
+  units:
+    - id: shares-not-lots
+      rule: "Quantities and OI are shares. NSE publishes F&O OI in lots; so_option_chain stores shares. Convert with the CURRENT nse_stocks.lot_size only; historical lot sizes are not stored, so historical contract counts cannot be exactly reconstructed."
+      evidence: repo (option_chain_sources_checked_2026_11_27) + data
+    - id: turnover-units
+      rule: "nse_universe_history.turnover_lacs is rupees lakh (1e5). block_deals values are crores. delivery_pct is percent 0-100."
+      evidence: data + repo
+  derivatives:
+    - id: fno-ban-before-new-positions
+      rule: "Before opening a NEW futures/option position, require NOT semantic.is_fno_banned(symbol, entry_session). In ban, only closing or reducing is allowed. Entry to ban when market-wide OI exceeds 95% of MWPL, exit when it falls to 80%, so MWPL below 95% does not mean tradable. nse_fo_ban_list.trade_date is the effective session (published the evening before). Absence of a row is 'not banned' only if that date was fetched."
+      evidence: "data for the effective-date convention and for the hysteresis (AMBUJACEM 92.4% and APLAPOLLO 84.2% were on the 2026-12-14 ban list). Thresholds 95/80 and the delta-adjusted FutEq basis come from secondary reports of an NSE Clearing circular implementing SEBI/HO/MRD/TPD-1/P/CIR/2025/79 (new methodology from 2025-10-01, position-limit change from 2025-12-08); the NSE text was not read."
+    - id: expiry-conventions
+      rule: "Stock and index derivative expiries observed in the data are overwhelmingly TUESDAYS (14 of 20 distinct stock-futures expiries since mid-2025; Monday/Thursday occur around holidays and an earlier rule). When the expiry day is a holiday, expiry moves to the previous trading day. Weekly expiries exist for index options only (secondary source). Never hardcode a weekday: read expiry from nt_fno_expiry / stock_futures_eod_history.expiry."
+      evidence: "data for Tuesday; secondary for the holiday-shift rule and weekly index series"
+    - id: roll-by-expiry-rank
+      rule: "Continuous futures series: roll on expiry_rank (1 = near), never on a calendar rule, and never sum rank 1 and rank 2 open interest into one number."
+      evidence: data
+    - id: lot-size-eligibility
+      rule: "Trade F&O only for nse_stocks.fno_eligible = 1 (223 symbols). lot_size is NULL otherwise. Lots change by NSE revision; the stored value is the current one."
+      evidence: data
+  intraday_sessions:
+    - id: session-windows
+      rule: "Pre-open 09:00-09:15 IST, continuous 09:15-15:30 IST. intraday_ohlcv bars are labelled by START time in UTC; use bar_start_ist. Bars without volume are not trades."
+      evidence: data (bar-start distribution 09:15..15:30 IST)
+    - id: closing-auction
+      rule: "F&O stocks stopped continuous trading at 15:15 from 2026-08-03 and a closing auction runs after it; a further schedule change (auction 15:30-15:40) is reported from 2026-12-07. Any intraday exit, last-bar or close-price rule must be checked against which side of those dates it falls on."
+      evidence: "SECONDARY ONLY. Sources found by search, not read (nsearchives.nseindia.com timed out): NSE/FAOP/74467 (2026-05-29) sets 2026-08-03 as the F&O go-live; news reports a 20-minute auction 15:15-15:35 first, trimmed to a 10-minute auction 15:30-15:40 from 2026-12-07 (derivatives to ~15:40-15:45). Ledger AF-20261130-03. OWNER: confirm against the circulars."
+  evidence_discipline:
+    - id: ranker-edge
+      rule: "The platform's ranking (unified_recommendations) has no demonstrated forward-return edge; never present a screener, score or backtest from this database as a recommendation. Read .claude/rules/measurement.md before quoting any accuracy, win-rate or IC."
+      evidence: repo (CLAUDE.md)
+    - id: never-features
+      rule: "Output tables (technical_signals, feature_store, confluence_signals, *_signals, *_outcomes, unified_recommendations) must not be features for a model that predicts something derived from them."
+      evidence: repo (docs/ontology/llms.txt)
+    - id: no-advice
+      rule: "Descriptions of data semantics only; nothing here is investment advice."
+      evidence: repo

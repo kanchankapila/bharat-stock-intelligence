@@ -1,0 +1,131 @@
+# Machine-readable catalog for market_semantics/semantic_layer.sql. Read before writing SQL.
+# Validation 2026-12-13 (read-only): every view body passed EXPLAIN; equity_daily, instrument_master, futures_daily,
+# pcr_oi_daily, fno_ban_current and trading_day were also run on real rows; the session_phase CASE was run on real 15m bars
+# (09:15 and 15:15 -> CONTINUOUS, 15:30 -> CLOSING_AUCTION); expiry text matched ISO date on every so_option_chain row.
+# After the migration was applied: equity_daily, equity_intraday_15m, option_chain, is_fno_banned and instrument_master were
+# read back from the real semantic.* objects. NOT run: the cagg proposal (still commented out in semantic_layer.sql).
+# STATUS: the semantic.* views and functions are LIVE since 2026-12-13 (migration 20261213130000_semantic-layer-views).
+# The migration file must stay byte-identical to market_semantics/semantic_layer.sql.
+# Companion: ontology.yaml (rules), data_dictionary.yaml (columns), docs/ontology/ontology.md (all other tables).
+
+version: 1
+timezone: Asia/Kolkata
+conventions:
+  price: INR rupees (float)
+  quantity: shares (never lots unless the name says lots)
+  date_columns: DATE = IST trading date; TIMESTAMPTZ = UTC instant, convert with AT TIME ZONE 'Asia/Kolkata'
+  required_filters_always: "symbol (or underlying) AND a date range. stock_ohlcv, intraday_ohlcv, feature_store, confluence_signals are compressed hypertables; never SELECT without a time predicate."
+
+views:
+  semantic.instrument_master:
+    base_tables: [market_instrument, market_listing, nse_stocks, market_identifier]
+    grain: one row per NSE listing (2,610); one row per company only with is_primary_listing = true
+    key: [nse_symbol]
+    dimensions: [nse_symbol, isin, name, sector, industry, listing_status, is_fno, in_nifty50, in_nifty100, in_nifty200, in_midcap150, in_smallcap250, under_asm, gsm_stage, bse_scrip_code]
+    measures:
+      fno_lot_size: {expr: fno_lot_size, unit: shares per lot, note: CURRENT lot only; historical lots are not stored}
+    valid_filters: ["listing_status = 'active'", "is_primary_listing", "is_fno"]
+    guardrails: ["No BSE listing rows and no F&O contract rows exist; bse_scrip_code is a vendor mapping."]
+
+  semantic.symbol_alias:
+    base_tables: [market_identifier, market_instrument, market_listing]
+    grain: one row per (instrument, NSE ticker ever mapped), only instruments that have an NSE listing
+    dimensions: [instrument_id, isin, nse_symbol, is_current_listing_symbol]
+    guardrails: ["No effective dates: cannot resolve a ticker on a past date. Backfill from NSE symbolchange.csv."]
+
+  semantic.equity_daily:
+    base_tables: [stock_ohlcv, nse_universe_history, stock_delivery_data, ohlcv_adjustment_factors, symbol_alias]
+    grain: one row per (symbol, session_date)
+    time_column: session_date
+    time_grain: 1 trading day (IST)
+    required_filters: [symbol, "session_date range"]
+    dimensions: [symbol, isin, session_date, price_basis_label, is_price_adjusted]
+    measures:
+      close:           {expr: close, unit: INR, note: "as stored; see is_price_adjusted before comparing across dates"}
+      volume_shares:   {expr: volume_shares, unit: shares}
+      vwap_daily:      {expr: "turnover_lacs * 100000.0 / NULLIF(volume, 0)", unit: INR, source: nse_universe_history (= NSE avg_price)}
+      delivery_pct:    {expr: "100.0 * delivery_qty / NULLIF(traded_qty, 0)", unit: percent 0-100, lag: T+1}
+      stored_over_raw: {expr: "close / NULLIF(close_raw_nse, 0)", unit: ratio, note: "1.0 means the stored bar equals the NSE raw close"}
+      close_split_adjusted_recomputed: {expr: "close_raw_nse * exp(sum(ln(factor))) over factors with ex_date in (bar date, today]", unit: INR, note: "split/bonus only; never future-dated factors; NOT dividend-adjusted"}
+    valid_filters: ["is_suspect = 0 (already applied)", "is_price_adjusted = false (unadjusted bars only)", "session_date BETWEEN a AND b"]
+    guardrails:
+      - "price_basis_label is the label of the last write, not a guarantee: KAPSTON bars labelled nse_bhavcopy_raw were 0.2 x the NSE raw close. Decide basis from stored_over_raw."
+      - "A return series spanning a split ex_date must use one basis for the whole window."
+      - "adjusted_close (total return, dividends included) is NOT available: TODO until dividends are in a factor table."
+
+  semantic.equity_intraday_15m:
+    base_tables: [intraday_ohlcv]
+    grain: one row per (symbol, bar_start_utc), interval fixed at 15m
+    time_column: bar_start_utc
+    time_grain: 15 minutes, bar labelled by START (09:15 IST ... 15:15 IST, plus a 15:30 bar)
+    required_filters: [symbol, "bar_start_utc range"]
+    dimensions: [symbol, session_date, session_phase, is_no_trade_bar]
+    measures:
+      volume_shares: {expr: volume_shares, unit: shares}
+      session_vwap_at_bar: {expr: vwap, unit: INR, note: "session-cumulative VWAP; take last(), never avg()"}
+    valid_filters: ["is_no_trade_bar = false", "session_phase = 'CONTINUOUS'"]
+    guardrails:
+      - "No tick, order-book or 1m data exists; a 5m rollup is impossible."
+      - "Raw (unadjusted) basis: do not mix with stock_ohlcv on a split day."
+      - "About 13% of bars (2026-12-10/11) carry zero volume with the carried close: they are not trades."
+
+  semantic.futures_daily:
+    base_tables: [stock_futures_eod_history]
+    grain: one row per (underlying, trade_date, expiry); instrument STK or IDX
+    time_column: trade_date
+    time_grain: 1 trading day
+    required_filters: [underlying, "trade_date range"]
+    dimensions: [underlying, expiry, instrument, expiry_rank, is_expiry_day]
+    measures:
+      open_interest_shares: {expr: open_interest, unit: shares}
+      oi_change_shares:     {expr: oi_change, unit: shares}
+      oi_change_pct:        {expr: "100.0 * (open_interest - lag(open_interest) OVER (PARTITION BY underlying, expiry ORDER BY trade_date)) / NULLIF(lag(open_interest) OVER (...), 0)", unit: percent}
+    valid_filters: ["expiry_rank = 1 (near month)", "expiry >= trade_date"]
+    guardrails: ["Lots = shares / nse_stocks.lot_size (current lot only).", "Volume/OI of different expiries must not be summed as one contract."]
+
+  semantic.option_chain:
+    base_tables: [so_option_chain]
+    grain: one row per (underlying, trade_date, expiry, strike)
+    required_filters: [underlying, trade_date, expiry]
+    dimensions: [underlying, trade_date, expiry, strike]
+    measures:
+      ce_oi_shares: {expr: ce_oi, unit: shares, note: NSE publishes lots; the fetcher converts}
+      pe_oi_shares: {expr: pe_oi, unit: shares}
+    guardrails: ["IV and greeks of 0 are missing data on fallback-sourced rows.", "Strike window is vendor-limited."]
+
+  semantic.pcr_oi_daily:
+    base_tables: [so_option_chain]
+    grain: one row per (underlying, trade_date, expiry)
+    measures:
+      pcr_oi:     {expr: "sum(pe_oi) / NULLIF(sum(ce_oi), 0)", unit: ratio, definition: "put open interest / call open interest"}
+      pcr_volume: {expr: "sum(pe_volume) / NULLIF(sum(ce_volume), 0)", unit: ratio}
+    guardrails: ["PCR is invariant to the lots/shares scale, so a PCR cross-check cannot detect a unit error.", "Computed over the stored strike window only."]
+
+  semantic.fno_ban_current:
+    base_tables: [nse_fo_ban_list, so_stock_oi_summary]
+    grain: one row per banned symbol for the latest published session
+    dimensions: [symbol, ban_effective_session]
+    measures:
+      mwpl_utilisation_pct_latest: {expr: so_stock_oi_summary.mwpl, unit: percent of MWPL}
+    guardrails: ["ban_effective_session is the session the ban APPLIES to, published the evening before.", "Entry above 95%, exit at or below 80%: a name below 95% can still be banned."]
+
+  semantic.trading_day:
+    base_tables: [market_holidays]
+    grain: one row per NSE trading day (Mon-Fri minus holidays)
+    guardrails: ["market_holidays has no 2027 list yet: dates after 2026-12-31 are unreliable.", "Special Saturday sessions are not stored."]
+
+functions:
+  semantic.session_phase(ts timestamptz): {returns: "CLOSED | PRE_OPEN | CONTINUOUS | CLOSING_AUCTION", note: "PRE_OPEN 09:00-09:15 IST; CONTINUOUS 09:15-15:30; CLOSING_AUCTION 15:30-15:40 is UNVERIFIED (secondary source, effective 2026-12-07); F&O 15:15 cutoff since 2026-08-03 not modelled"}
+  semantic.is_fno_banned(sym text, on_date date): {returns: boolean, note: "true only if the row exists for that effective session"}
+
+continuous_aggregates:
+  status: "none exist today; one proposal (semantic.intraday_1h_ist) is commented out in semantic_layer.sql section 6, undryrun"
+  why_not_more: "5m and 1m are impossible (15m is the finest data); a daily cagg from 15m would disagree with the authoritative bhavcopy daily bar."
+
+derived_metric_formulas:
+  delivery_pct: "100 * delivery_qty / traded_qty (shares, T+1)"
+  vwap_daily: "turnover_lacs * 1e5 / volume"
+  oi_change: "open_interest_t - open_interest_{t-1} within the same (underlying, expiry)"
+  pcr_oi: "sum(pe_oi) / sum(ce_oi)"
+  adjusted_close_split: "close_raw_nse * product(factor where bar_date < ex_date <= today)"
+  adjusted_close_total_return: "TODO: needs dividends as factors; ohlcv_adjustment_factors is split/bonus only"

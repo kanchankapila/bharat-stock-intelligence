@@ -116,3 +116,13 @@ Query before reading source files: `& (Get-Content graphify-out/.graphify_python
 durable (update `MEMORY.md`); add a recurring bug class to `recurring-bugs.md`; close what you fixed in
 `docs/audit-findings.md` (date + evidence) and state why anything left open is still open. Run `graphify update .`
 if files changed significantly.
+
+## Market semantics (read before writing market-data SQL)
+
+Before writing any SQL, data pipeline or trading strategy against this database, read `market_semantics/ontology.yaml`
+(domain rules and guardrails) and `market_semantics/semantic_metrics.yaml` (units, grains, exact metric expressions).
+`market_semantics/data_dictionary.yaml` lists the core market-data tables; regenerate it with
+`backend-python/venv/Scripts/python.exe market_semantics/build_data_dictionary.py` after a schema change.
+`market_semantics/semantic_layer.sql` is live as the `semantic` schema (migration `20261213130000_semantic-layer-views`;
+keep the two files byte-identical). Prefer `semantic.*` views over raw tables and always filter symbol plus a date range.
+Tables outside that scope: `docs/ontology/ontology.md`.
