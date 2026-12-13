@@ -245,7 +245,12 @@ class IntradayRanker:
             try:
                 params = ()
                 if session:
-                    sql += " AND ss.observed_session = ?"
+                    # The syncs stamp their own evening date, so during session D the newest stamp
+                    # is the last completed session: read the newest stamp strictly before D per
+                    # table (AF-20261211-10). Never D or later, so the arm stays point-in-time.
+                    table = sql.split(" FROM ", 1)[1].split(" ", 1)[0]
+                    sql += (f" AND ss.observed_session = (SELECT MAX(o.observed_session) "
+                            f"FROM {table} o WHERE o.observed_session < ?)")
                     params = (session,)
                 for r in self.conn.execute(sql, params).fetchall():
                     add(r["symbol"], r["signal_bias"], r["confidence"],
