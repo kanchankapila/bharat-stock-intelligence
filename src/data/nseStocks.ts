@@ -424,7 +424,7 @@ const nseStocksSeedData: NSEStock[] = [
     "name": "Adani Power Limited",
     "sector": "Energy",
     "industry": "Power Generation",
-    "isin": "INE814Y01011",
+    "isin": "INE814H01029",
     "listing_date": "2009-01-22"
   },
   {
@@ -2049,7 +2049,7 @@ const nseStocksSeedData: NSEStock[] = [
     "name": "Bajaj Finance Limited",
     "sector": "Financials",
     "industry": "Finance",
-    "isin": "INE296A01024",
+    "isin": "INE296A01032",
     "listing_date": "2007-08-17"
   },
   {
@@ -2201,7 +2201,7 @@ const nseStocksSeedData: NSEStock[] = [
     "name": "Bansal Wire Industries Limited",
     "sector": "Unknown",
     "industry": "Unknown",
-    "isin": "INE0B9K01025",
+    "isin": "INE0B9K01033",
     "listing_date": "2024-07-10"
   },
   {
@@ -2729,7 +2729,7 @@ const nseStocksSeedData: NSEStock[] = [
     "name": "BLS E-Services Limited",
     "sector": "Unknown",
     "industry": "Unknown",
-    "isin": "INE0NLT01010",
+    "isin": "INE0NLT01028",
     "listing_date": "2024-02-06"
   },
   {
@@ -2801,7 +2801,7 @@ const nseStocksSeedData: NSEStock[] = [
     "name": "BN Agrochem Limited",
     "sector": "Unknown",
     "industry": "Unknown",
-    "isin": "INE00HZ01011",
+    "isin": "INE00HZ01029",
     "listing_date": "2026-04-20"
   },
   {
@@ -3001,7 +3001,7 @@ const nseStocksSeedData: NSEStock[] = [
     "name": "Shankara Buildpro Limited",
     "sector": "Unknown",
     "industry": "Unknown",
-    "isin": "INE24OJ01011",
+    "isin": "INE24OJ01029",
     "listing_date": "2026-01-09"
   },
   {
@@ -3185,7 +3185,7 @@ const nseStocksSeedData: NSEStock[] = [
     "name": "AvenuesAI Limited",
     "sector": "Unknown",
     "industry": "Unknown",
-    "isin": "INE483S01020",
+    "isin": "INE483S01038",
     "listing_date": "2016-04-04"
   },
   {
@@ -3563,7 +3563,7 @@ const nseStocksSeedData: NSEStock[] = [
     "name": "Coal India Limited",
     "sector": "Energy",
     "industry": "Mining",
-    "isin": "INE522D01021",
+    "isin": "INE522F01014",
     "listing_date": "1997-12-15"
   },
   {
@@ -4019,7 +4019,7 @@ const nseStocksSeedData: NSEStock[] = [
     "name": "Deepak Builders & Engineers India Limited",
     "sector": "Unknown",
     "industry": "Unknown",
-    "isin": "INE0OPA01019",
+    "isin": "INE0OPA01027",
     "listing_date": "2024-10-28"
   },
   {
@@ -4603,7 +4603,7 @@ const nseStocksSeedData: NSEStock[] = [
     "name": "Dr. Reddy's Laboratories Limited",
     "sector": "Healthcare",
     "industry": "Pharmaceuticals",
-    "isin": "INE089A01023",
+    "isin": "INE089A01031",
     "listing_date": "1992-10-05"
   },
   {
@@ -4683,7 +4683,7 @@ const nseStocksSeedData: NSEStock[] = [
     "name": "E2E Networks Limited",
     "sector": "Unknown",
     "industry": "Unknown",
-    "isin": "INE255Z01019",
+    "isin": "INE255Z01027",
     "listing_date": "2022-04-12"
   },
   {
@@ -6083,7 +6083,7 @@ const nseStocksSeedData: NSEStock[] = [
     "name": "Gujarat Natural Resources Limited",
     "sector": "Unknown",
     "industry": "Unknown",
-    "isin": "INE207H01018",
+    "isin": "INE207H01026",
     "listing_date": "2026-04-20"
   },
   {
@@ -7323,7 +7323,7 @@ const nseStocksSeedData: NSEStock[] = [
     "name": "Idea Cellular Limited",
     "sector": "Telecommunications",
     "industry": "Telecom",
-    "isin": "INE168A01036",
+    "isin": "INE669E01016",
     "listing_date": "2007-10-25"
   },
   {
@@ -7860,7 +7860,7 @@ const nseStocksSeedData: NSEStock[] = [
     "name": "Interarch Building Solutions Limited",
     "sector": "Unknown",
     "industry": "Unknown",
-    "isin": "INE00M901018",
+    "isin": "INE00M901026",
     "listing_date": "2024-08-26"
   },
   {
@@ -7924,7 +7924,7 @@ const nseStocksSeedData: NSEStock[] = [
     "name": "IPCA Laboratories Limited",
     "sector": "Healthcare",
     "industry": "Pharmaceuticals",
-    "isin": "INE571E01017",
+    "isin": "INE571A01038",
     "listing_date": "1996-09-26"
   },
   {
@@ -8284,7 +8284,7 @@ const nseStocksSeedData: NSEStock[] = [
     "name": "Jindal Steel & Power Limited",
     "sector": "Materials",
     "industry": "Steel",
-    "isin": "INE749E01025",
+    "isin": "INE749A01030",
     "listing_date": "2005-03-23"
   },
   {
@@ -8389,7 +8389,7 @@ const nseStocksSeedData: NSEStock[] = [
     "name": "Jupiter Life Line Hospitals Limited",
     "sector": "Unknown",
     "industry": "Unknown",
-    "isin": "INE682M01012",
+    "isin": "INE682M01020",
     "listing_date": "2023-09-18"
   },
   {
@@ -8477,7 +8477,7 @@ const nseStocksSeedData: NSEStock[] = [
     "name": "JSW Dulux Limited",
     "sector": "Unknown",
     "industry": "Unknown",
-    "isin": "INE133A01011",
+    "isin": "INE133A01029",
     "listing_date": "2001-06-28"
   },
   {
@@ -8749,7 +8749,7 @@ const nseStocksSeedData: NSEStock[] = [
     "name": "Kapston Services Limited",
     "sector": "Unknown",
     "industry": "Unknown",
-    "isin": "INE542Z01028",
+    "isin": "INE542Z01036",
     "listing_date": "2020-05-27"
   },
   {
@@ -9029,7 +9029,7 @@ const nseStocksSeedData: NSEStock[] = [
     "name": "Kirloskar Pneumatic Company Limited",
     "sector": "Unknown",
     "industry": "Unknown",
-    "isin": "INE811A01020",
+    "isin": "INE811A01038",
     "listing_date": "2023-04-26"
   },
   {
@@ -9069,7 +9069,7 @@ const nseStocksSeedData: NSEStock[] = [
     "name": "Knowledge Marine & Engineering Works Limited",
     "sector": "Unknown",
     "industry": "Unknown",
-    "isin": "INE0CJD01029",
+    "isin": "INE0CJD01037",
     "listing_date": "2024-11-14"
   },
   {
@@ -9214,7 +9214,7 @@ const nseStocksSeedData: NSEStock[] = [
     "name": "KPIT Technologies Limited",
     "sector": "Information Technology",
     "industry": "IT Services",
-    "isin": "INE571A01038",
+    "isin": "INE04I401011",
     "listing_date": "2006-01-09"
   },
   {
@@ -9262,7 +9262,7 @@ const nseStocksSeedData: NSEStock[] = [
     "name": "Krishana Phoschem Limited",
     "sector": "Unknown",
     "industry": "Unknown",
-    "isin": "INE506W01012",
+    "isin": "INE506W01020",
     "listing_date": "2019-08-22"
   },
   {
@@ -9442,7 +9442,7 @@ const nseStocksSeedData: NSEStock[] = [
     "listing_date": "2026-04-20"
   },
   {
-    "symbol": "LAL",
+    "symbol": "MONTEIL",
     "name": "Lorenzini Apparels Limited",
     "sector": "Unknown",
     "industry": "Unknown",
@@ -9567,7 +9567,7 @@ const nseStocksSeedData: NSEStock[] = [
     "name": "Le Merite Exports Limited",
     "sector": "Unknown",
     "industry": "Unknown",
-    "isin": "INE0G1L01017",
+    "isin": "INE0G1L01025",
     "listing_date": "2025-12-12"
   },
   {
@@ -10030,7 +10030,7 @@ const nseStocksSeedData: NSEStock[] = [
     "listing_date": "2017-11-10"
   },
   {
-    "symbol": "MAHSCOOTER",
+    "symbol": "BAJAJNIV",
     "name": "Maharashtra Scooters Limited",
     "sector": "Unknown",
     "industry": "Unknown",
@@ -10130,7 +10130,7 @@ const nseStocksSeedData: NSEStock[] = [
     "name": "Manappuram Finance Limited",
     "sector": "Financials",
     "industry": "Finance",
-    "isin": "INE017A01033",
+    "isin": "INE522D01027",
     "listing_date": "2008-10-17"
   },
   {
@@ -10402,7 +10402,7 @@ const nseStocksSeedData: NSEStock[] = [
     "name": "Madhya Bharat Agro Products Limited",
     "sector": "Unknown",
     "industry": "Unknown",
-    "isin": "INE900L01010",
+    "isin": "INE900L01028",
     "listing_date": "2019-08-22"
   },
   {
@@ -10907,7 +10907,7 @@ const nseStocksSeedData: NSEStock[] = [
     "name": "Mphasis Limited",
     "sector": "Information Technology",
     "industry": "IT Services",
-    "isin": "INE171K01035",
+    "isin": "INE356A01018",
     "listing_date": "2006-10-20"
   },
   {
@@ -11083,7 +11083,7 @@ const nseStocksSeedData: NSEStock[] = [
     "name": "Mangalam Worldwide Limited",
     "sector": "Unknown",
     "industry": "Unknown",
-    "isin": "INE0JYY01011",
+    "isin": "INE0JYY01029",
     "listing_date": "2025-09-18"
   },
   {
@@ -11155,7 +11155,7 @@ const nseStocksSeedData: NSEStock[] = [
     "name": "Narmada Agrobase Limited",
     "sector": "Unknown",
     "industry": "Unknown",
-    "isin": "INE117Z01011",
+    "isin": "INE117Z01029",
     "listing_date": "2022-10-27"
   },
   {
@@ -11203,7 +11203,7 @@ const nseStocksSeedData: NSEStock[] = [
     "name": "Info Edge (India) Limited",
     "sector": "Information Technology",
     "industry": "Internet Services",
-    "isin": "INE663F01024",
+    "isin": "INE663F01032",
     "listing_date": "2006-10-25"
   },
   {
@@ -11909,7 +11909,7 @@ const nseStocksSeedData: NSEStock[] = [
     "name": "Olectra Greentech Limited",
     "sector": "Consumer Discretionary",
     "industry": "Automobiles",
-    "isin": "INE797C01012",
+    "isin": "INE260D01016",
     "listing_date": "2016-10-21"
   },
   {
@@ -12405,7 +12405,7 @@ const nseStocksSeedData: NSEStock[] = [
     "name": "One97 Communications Limited",
     "sector": "Information Technology",
     "industry": "Fintech",
-    "isin": "INE491H01014",
+    "isin": "INE982J01020",
     "listing_date": "2021-11-18"
   },
   {
@@ -12469,7 +12469,7 @@ const nseStocksSeedData: NSEStock[] = [
     "name": "Persistent Systems Limited",
     "sector": "Information Technology",
     "industry": "IT Services",
-    "isin": "INE262H01013",
+    "isin": "INE262H01021",
     "listing_date": "2007-08-13"
   },
   {
@@ -12709,7 +12709,7 @@ const nseStocksSeedData: NSEStock[] = [
     "name": "PNB Housing Finance Limited",
     "sector": "Financials",
     "industry": "Finance",
-    "isin": "INE112A01028",
+    "isin": "INE572E01012",
     "listing_date": "2006-09-29"
   },
   {
@@ -12749,7 +12749,7 @@ const nseStocksSeedData: NSEStock[] = [
     "name": "Pondy Oxides & Chemicals Limited",
     "sector": "Unknown",
     "industry": "Unknown",
-    "isin": "INE063E01053",
+    "isin": "INE063E01061",
     "listing_date": "2023-03-06"
   },
   {
@@ -13890,7 +13890,7 @@ const nseStocksSeedData: NSEStock[] = [
     "listing_date": "2016-11-22"
   },
   {
-    "symbol": "ROML",
+    "symbol": "RAJCC",
     "name": "Raj Oil Mills Limited",
     "sector": "Unknown",
     "industry": "Unknown",
@@ -15159,7 +15159,7 @@ const nseStocksSeedData: NSEStock[] = [
     "name": "Shriram Finance Limited",
     "sector": "Financials",
     "industry": "Finance",
-    "isin": "INE068A01028",
+    "isin": "INE721A01047",
     "listing_date": "2007-12-11"
   },
   {
@@ -15631,7 +15631,7 @@ const nseStocksSeedData: NSEStock[] = [
     "name": "S. P. Apparels Limited",
     "sector": "Unknown",
     "industry": "Unknown",
-    "isin": "INE212I01016",
+    "isin": "INE212I01024",
     "listing_date": "2016-08-12"
   },
   {
@@ -16408,7 +16408,7 @@ const nseStocksSeedData: NSEStock[] = [
     "name": "Taal Tech Limited",
     "sector": "Unknown",
     "industry": "Unknown",
-    "isin": "INE524T01011",
+    "isin": "INE524T01029",
     "listing_date": "2026-04-20"
   },
   {
@@ -16577,7 +16577,7 @@ const nseStocksSeedData: NSEStock[] = [
     "name": "Tata Steel Limited",
     "sector": "Materials",
     "industry": "Steel",
-    "isin": "INE081A01012",
+    "isin": "INE081A01020",
     "listing_date": "1991-08-13"
   },
   {
@@ -16617,7 +16617,7 @@ const nseStocksSeedData: NSEStock[] = [
     "name": "TCC Concept Limited",
     "sector": "Unknown",
     "industry": "Unknown",
-    "isin": "INE887D01016",
+    "isin": "INE887D01024",
     "listing_date": "2026-02-25"
   },
   {
@@ -16665,7 +16665,7 @@ const nseStocksSeedData: NSEStock[] = [
     "name": "TD Power Systems Limited",
     "sector": "Unknown",
     "industry": "Unknown",
-    "isin": "INE419M01027",
+    "isin": "INE419M01035",
     "listing_date": "2011-09-08"
   },
   {
@@ -16737,7 +16737,7 @@ const nseStocksSeedData: NSEStock[] = [
     "name": "Tembo Global Industries Limited",
     "sector": "Unknown",
     "industry": "Unknown",
-    "isin": "INE869Y01010",
+    "isin": "INE869Y01028",
     "listing_date": "2021-04-23"
   },
   {
@@ -17485,7 +17485,7 @@ const nseStocksSeedData: NSEStock[] = [
     "listing_date": "2010-07-12"
   },
   {
-    "symbol": "UMIYA-MRO",
+    "symbol": "MROTEK",
     "name": "UMIYA BUILDCON LIMITED",
     "sector": "Unknown",
     "industry": "Unknown",
@@ -17921,7 +17921,7 @@ const nseStocksSeedData: NSEStock[] = [
     "name": "VARVEE GLOBAL LIMITED",
     "sector": "Unknown",
     "industry": "Unknown",
-    "isin": "INE273D01027",
+    "isin": "INE273D01035",
     "listing_date": "2006-11-21"
   },
   {

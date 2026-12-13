@@ -203,7 +203,7 @@
     "finology_symbol": "ABCAPITAL"
   },
   {
-    "symbol": "ABCOTS",
+    "symbol": "ABCIND",
     "name": "AB Cotspin India Ltd.",
     "fincode": 302435,
     "scripcode": 544522,
@@ -910,7 +910,7 @@
     "finology_symbol": "AMDIND"
   },
   {
-    "symbol": "AMIRCHAND",
+    "symbol": "AEROPLANE",
     "name": "Amir Chand Jagdish Kumar (Exports) Ltd.",
     "fincode": 290685,
     "scripcode": 544743,
@@ -1344,7 +1344,7 @@
     "finology_symbol": "ASHIANA"
   },
   {
-    "symbol": "ASHIKA",
+    "symbol": "ASHIKAG",
     "name": "Ashika Global Securities Ltd.",
     "fincode": 224205,
     "scripcode": 543766,
@@ -6209,7 +6209,7 @@
     "finology_symbol": "HECPROJECT"
   },
   {
-    "symbol": "HEG",
+    "symbol": "HEGAM",
     "name": "HEG Ltd.",
     "fincode": 109631,
     "scripcode": 509631,
@@ -8568,7 +8568,7 @@
     "finology_symbol": "LAKPRE"
   },
   {
-    "symbol": "LAL",
+    "symbol": "MONTEIL",
     "name": "Lorenzini Apparels Ltd.",
     "fincode": 287624,
     "scripcode": 540952,
@@ -8960,7 +8960,7 @@
     "finology_symbol": "LYKALABS"
   },
   {
-    "symbol": "LYPSAGEMS",
+    "symbol": "AURUS",
     "name": "Lypsa Gems & Jewellery Ltd.",
     "fincode": 236500,
     "scripcode": 534532,
@@ -9093,7 +9093,7 @@
     "finology_symbol": "MAHLOG"
   },
   {
-    "symbol": "MAHSCOOTER",
+    "symbol": "BAJAJNIV",
     "name": "Maharashtra Scooters Ltd.",
     "fincode": 100266,
     "scripcode": 500266,
@@ -10598,7 +10598,7 @@
     "finology_symbol": "NOVAAGRI"
   },
   {
-    "symbol": "NOVARTIND",
+    "symbol": "EVONILE",
     "name": "Novartis India Ltd.",
     "fincode": 100672,
     "scripcode": 500672,
@@ -12572,7 +12572,7 @@
     "finology_symbol": "ROLLT"
   },
   {
-    "symbol": "ROML",
+    "symbol": "RAJCC",
     "name": "Raj Oil Mills Ltd.",
     "fincode": 209040,
     "scripcode": 533093,
@@ -13062,7 +13062,7 @@
     "finology_symbol": "SANGHVIMOV"
   },
   {
-    "symbol": "SANGINITA",
+    "symbol": "AGASTYAEN",
     "name": "Sanginita Chemicals Ltd.",
     "fincode": 252145,
     "scripcode": 0,
@@ -13874,7 +13874,7 @@
     "finology_symbol": "SILINV"
   },
   {
-    "symbol": "SILLYMONKS",
+    "symbol": "CRESTO",
     "name": "Silly Monks Entertainment Ltd.",
     "fincode": 288090,
     "scripcode": 0,
@@ -15855,7 +15855,7 @@
     "finology_symbol": "UMESLTD"
   },
   {
-    "symbol": "UMIYA-MRO",
+    "symbol": "MROTEK",
     "name": "Umiya Buildcon Ltd.",
     "fincode": 132376,
     "scripcode": 532376,
@@ -16835,13 +16835,6 @@
     "finology_symbol": "WONDERLA"
   },
   {
-    "symbol": "WORTH",
-    "name": "Worth Peripherals Ltd.",
-    "fincode": 287262,
-    "scripcode": 544577,
-    "finology_symbol": "WORTHPERI"
-  },
-  {
     "symbol": "WORTHPERI",
     "name": "Worth Peripherals Ltd.",
     "fincode": 287262,
@@ -17022,13 +17015,6 @@
     "fincode": 121163,
     "scripcode": 521163,
     "finology_symbol": "ZODIACLOTH"
-  },
-  {
-    "symbol": "ZOMATO",
-    "name": "Eternal Ltd.",
-    "fincode": 252306,
-    "scripcode": 543320,
-    "finology_symbol": "ETERNAL"
   },
   {
     "symbol": "ZOTA",

@@ -2128,13 +2128,6 @@
     "et_seoname": "banswara-syntex-ltd"
   },
   {
-    "symbol": "BARBEQUE",
-    "name": "United Foodbrands Ltd.",
-    "companyid": "23725",
-    "et_symbol": "UFBLEQ",
-    "et_seoname": "united-foodbrands-ltd"
-  },
-  {
     "symbol": "BASF",
     "name": "BASF India Ltd.",
     "companyid": "13981",
@@ -6524,7 +6517,7 @@
     "et_seoname": "hec-infra-projects-ltd"
   },
   {
-    "symbol": "HEG",
+    "symbol": "HEGAM",
     "name": "HEG Ltd.",
     "companyid": "13630",
     "et_symbol": "HEGEQ",
@@ -7425,13 +7418,6 @@
     "companyid": "22411",
     "et_symbol": "INDUSTOWEREQ",
     "et_seoname": "indus-towers-ltd"
-  },
-  {
-    "symbol": "INFIBEAM",
-    "name": "AvenuesAI Ltd.",
-    "companyid": "64057",
-    "et_symbol": "CCAVENUEEQ",
-    "et_seoname": "avenuesai-ltd"
   },
   {
     "symbol": "INFOBEAN",
@@ -9457,7 +9443,7 @@
     "et_seoname": "lyka-labs-ltd"
   },
   {
-    "symbol": "LYPSAGEMS",
+    "symbol": "AURUS",
     "name": "Lypsa Gems & Jewellery Ltd.",
     "companyid": "4775",
     "et_symbol": "LYPSAGEMSEQ",
@@ -9590,7 +9576,7 @@
     "et_seoname": "mahindra-logistics-ltd"
   },
   {
-    "symbol": "MAHSCOOTER",
+    "symbol": "BAJAJNIV",
     "name": "Maharashtra Scooters Ltd.",
     "companyid": "11421",
     "et_symbol": "MAHSCOOTEREQ",
@@ -11193,7 +11179,7 @@
     "et_seoname": "nova-agritech-ltd"
   },
   {
-    "symbol": "NOVARTIND",
+    "symbol": "EVONILE",
     "name": "Novartis India Ltd.",
     "companyid": "13653",
     "et_symbol": "NOVARTINDEQ",
@@ -13279,7 +13265,7 @@
     "et_seoname": "rolta-india-ltd"
   },
   {
-    "symbol": "ROML",
+    "symbol": "RAJCC",
     "name": "Raj Oil Mills Ltd.",
     "companyid": "29155",
     "et_symbol": "ROMLEQ",
@@ -13790,7 +13776,7 @@
     "et_seoname": "sanghvi-movers-ltd"
   },
   {
-    "symbol": "SANGINITA",
+    "symbol": "AGASTYAEN",
     "name": "Sanginita Chemicals Ltd.",
     "companyid": "39765",
     "et_symbol": "SANGINITABE",
@@ -13881,7 +13867,7 @@
     "et_seoname": "sasken-technologies-ltd"
   },
   {
-    "symbol": "SASTASUNDR",
+    "symbol": "HEALTHX",
     "name": "Health X Platform Ltd.",
     "companyid": "32314",
     "et_symbol": "HEALTHXEQ",
@@ -14131,13 +14117,6 @@
     "companyid": "20750",
     "et_symbol": "SEPCEQ",
     "et_seoname": "sepc-ltd"
-  },
-  {
-    "symbol": "SEQUENT",
-    "name": "Viyash Scientific Ltd.",
-    "companyid": "3782",
-    "et_symbol": "VIYASHEQ",
-    "et_seoname": "viyash-scientific-ltd"
   },
   {
     "symbol": "SERVOTECH",
@@ -14693,7 +14672,7 @@
     "et_seoname": "sil-investments-ltd"
   },
   {
-    "symbol": "SILLYMONKS",
+    "symbol": "CRESTO",
     "name": "Silly Monks Entertainment Ltd.",
     "companyid": "67378",
     "et_symbol": "SILLYMONKSEQ",
@@ -17813,13 +17792,6 @@
     "companyid": "52803",
     "et_symbol": "WONDERLAEQ",
     "et_seoname": "wonderla-holidays-ltd"
-  },
-  {
-    "symbol": "WORTH",
-    "name": "Worth Peripherals Ltd.",
-    "companyid": "42652",
-    "et_symbol": "WORTHPERIEQ",
-    "et_seoname": "worth-peripherals-ltd"
   },
   {
     "symbol": "WORTHPERI",
