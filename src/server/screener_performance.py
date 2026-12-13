@@ -63,7 +63,13 @@ def compute_return(entry, exit_p):
 
 # -- Phase A: Bootstrap proxy -------------------------------------------------
 
-def phase_a_bootstrap(conn: ConnWrapper) -> dict:
+# AF-20261209-13: signal_outcomes holds 1d/5d/15d labels for the same signal. Without a horizon filter the
+# proxy pooled all three (36% / 34% / 30% of rows, one signal up to three times) and phase_c treated the blend as
+# 20-day evidence. 5 is the horizon the comment below always intended; None restores the pooled list (replay only).
+PROXY_HORIZON_DAYS = 5
+
+
+def phase_a_bootstrap(conn: ConnWrapper, horizon_days: int | None = PROXY_HORIZON_DAYS) -> dict:
     """
     Build screener_id -> [(return_pct, outcome)] mapping from:
       confluence_signals.screener_ids_json (which screeners were active for a symbol)
@@ -84,8 +90,9 @@ def phase_a_bootstrap(conn: ConnWrapper) -> dict:
           AND return_pct IS NOT NULL
           AND signal_source = 'technical'
           AND (is_suspect IS NULL OR is_suspect = 0)
+          AND (? IS NULL OR horizon_days = ?)
         ORDER BY horizon_days DESC, signal_date DESC
-    """).fetchall()
+    """, (horizon_days, horizon_days)).fetchall()
 
     if not outcomes:
         print("[PhaseA] No resolved outcomes found. Skipping bootstrap.")

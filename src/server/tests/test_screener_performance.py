@@ -211,6 +211,34 @@ def test_phase_a_drops_source_less_proxy_for_colliding_screeners():
     assert set(outcomes) == {'unique-id'}
 
 
+def test_phase_a_proxy_uses_one_declared_horizon():
+    """AF-20261209-13: the same signal resolves at 1d, 5d and 15d; the proxy must not pool them."""
+    conn = make_db()
+    conn.executemany(
+        "INSERT INTO screener_master (scan_id, source, inferred_sentiment) VALUES (?, ?, ?)",
+        [('unique-id', 'etnow', 'bullish')],
+    )
+    signal_date = (TODAY - datetime.timedelta(days=20)).isoformat()
+    for h, ret in ((1, 1.0), (5, 3.0), (15, 9.0)):
+        conn.execute(
+            "INSERT INTO signal_outcomes "
+            "(symbol, signal_date, horizon_days, return_pct, outcome, signal_source) "
+            "VALUES ('AAA', ?, ?, ?, 'WIN', 'technical')",
+            (signal_date, h, ret),
+        )
+    conn.execute(
+        "INSERT INTO confluence_signals (symbol, screener_ids_json, computed_at) VALUES ('AAA', ?, ?)",
+        (json.dumps(['unique-id']), signal_date),
+    )
+    conn.commit()
+
+    declared = phase_a_bootstrap(CastStrippingConn(conn))
+    assert declared['unique-id'] == [(3.0, 'WIN')]
+
+    pooled = phase_a_bootstrap(CastStrippingConn(conn), horizon_days=None)
+    assert sorted(r for r, _ in pooled['unique-id']) == [1.0, 3.0, 9.0]
+
+
 # NOTE: compute_pit_scores() (Phase F) has the identical sign-awareness fix applied, covered in
 # test_screener_pit_scores.py (that file already owns compute_pit_scores' test fixture/FakeConn
 # pattern -- see test_screener_pit_scores_sign_flips_bearish_screener there) rather than
