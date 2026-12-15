@@ -887,3 +887,4 @@ Shadow arm pushed and live. Open from the checks: AF-20261127-01/-02/-03. Check 
 - CI run 49517358273 passed Python and smoke jobs but failed its dependency-security gate on three `css-what` and two `protobufjs` advisories.
 - Added patched root overrides (`css-what` 8.1.0, `protobufjs` 7.6.6) and normalized lockfile URLs to public npm tarballs. `security:check`, TypeScript, build and a Trendlyne parser compatibility check pass; Vitest's database-backed run awaits CI because no explicit local `PGTEST_DB` was set.
 - No deployment or restart. No durable memory or recurring-bug rule update was warranted.
+- CI run 49520654110 then exposed a stale mock for the ET Marketstats sync: production calls `fetchEtMarketstatsAllPages` and `isBseListing`, but the test stubbed the old page-one fetch and omitted the BSE predicate. Updated the mock; local database preflight confirmed `bharat_pgtest` does not exist, so no local Vitest was run and CI must verify.

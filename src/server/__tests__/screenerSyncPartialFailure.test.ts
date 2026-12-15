@@ -9,10 +9,11 @@ const dbAsync = vi.hoisted(() => ({
 const etApi = vi.hoisted(() => ({
   initEtMarketstatsScreeners: vi.fn(),
   getEtMarketstatsScreenerDefs: vi.fn(),
-  fetchEtMarketstatsScreener: vi.fn(),
+  fetchEtMarketstatsAllPages: vi.fn(),
   getFieldValue: vi.fn(),
   cleanNseSymbol: vi.fn((s: string) => s),
   extractMetricRows: vi.fn(() => []),
+  isBseListing: vi.fn(() => false),
 }));
 
 vi.mock('../dbAsync', () => dbAsync);
@@ -28,7 +29,7 @@ beforeEach(() => {
   for (const fn of Object.values(dbAsync)) fn.mockReset();
   dbAsync.dbAll.mockResolvedValue([]);
   dbAsync.dbRun.mockResolvedValue(undefined);
-  etApi.fetchEtMarketstatsScreener.mockReset();
+  etApi.fetchEtMarketstatsAllPages.mockReset();
 });
 
 describe('ET Marketstats sync reports per-definition outcomes', () => {
@@ -37,7 +38,7 @@ describe('ET Marketstats sync reports per-definition outcomes', () => {
       { screenerKey: 'a', label: 'Broken' },
       { screenerKey: 'b', label: 'Fine' },
     ]);
-    etApi.fetchEtMarketstatsScreener
+    etApi.fetchEtMarketstatsAllPages
       .mockRejectedValueOnce(new Error('HTTP 503'))
       .mockResolvedValueOnce({ dataList: [{ assetSymbol: 'TCS', data: [] }] });
     dbAsync.dbTransaction.mockImplementation(async (cb: any) => cb({ all: vi.fn().mockResolvedValue([]), run: vi.fn() }));
