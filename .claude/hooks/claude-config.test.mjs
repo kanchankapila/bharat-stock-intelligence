@@ -55,6 +55,22 @@ describe('AGENTS.md / CONTEXT.md name only real things, and every real skill/com
     }
   });
 
+  it('test-running skills use the isolated PostgreSQL target and complete pytest scope', () => {
+    const skillFiles = readdirSync('.claude/skills', { withFileTypes: true })
+      .filter(d => d.isDirectory())
+      .map(d => `.claude/skills/${d.name}/SKILL.md`);
+    for (const file of skillFiles) {
+      const text = readFileSync(file, 'utf8');
+      if (!/^[^\n]*-m pytest/m.test(text)) continue;
+      expect(text, `${file} must specify the dedicated test DB`).toContain('PGTEST_DB');
+      expect(text, `${file} must run the DB preflight`).toContain('test_database_preflight.mjs');
+      expect(text, `${file} must use the project Python venv`).toContain('backend-python/venv');
+      if (text.includes('src/server/__tests__/')) {
+        expect(text, `${file} must include the chatbot tests`).toContain('tests/chatbot/');
+      }
+    }
+  });
+
   for (const [name, text] of Object.entries(docs)) {
     it(`every file path cited in ${name} exists`, () => {
       const cited = [...text.matchAll(/`([\w.\-/]+\.(?:md|py|ts|tsx|mjs|cjs|json|sql|sh|txt|yaml))`/g)]

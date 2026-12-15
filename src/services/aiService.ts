@@ -6,13 +6,22 @@ import {
   generateStockAnalysis as generateBedrockStockAnalysis,
   analyzeCompanyProfile as analyzeBedrockCompanyProfile
 } from './bedrockService';
+import {
+  generateStockVerdict as generateLmStudioStockAnalysis,
+  analyzeCompanyProfile as analyzeLmStudioCompanyProfile,
+} from './lmStudioService';
 
 // ponytail: Ollama removed 2026-08-20 (local model didn't fit this box's 8GB VRAM, and the
 // AI-sourced signal path measured net-negative anyway — see measurement.md). No third local
-// option was added back in; bedrock/gemini are the only two providers now.
-const AI_PROVIDER = process.env.AI_PROVIDER || (
-  (process.env.AWS_ACCESS_KEY_ID && process.env.AWS_SECRET_ACCESS_KEY) ? 'bedrock' : 'gemini'
-);
+// option was added back in; bedrock/gemini were the only two providers. LM Studio (OpenAI-compatible,
+// runs on weekends) is used when no Gemini key exists (AF-20261202-04); AI_PROVIDER overrides.
+export function resolveAiProvider(env: NodeJS.ProcessEnv = process.env): string {
+  if (env.AI_PROVIDER) return env.AI_PROVIDER;
+  if (env.AWS_ACCESS_KEY_ID && env.AWS_SECRET_ACCESS_KEY) return 'bedrock';
+  if (!env.GEMINI_API_KEY?.trim() && env.LM_STUDIO_BASE_URL) return 'lmstudio';
+  return 'gemini';
+}
+const AI_PROVIDER = resolveAiProvider();
 
 export interface StockAnalysis {
   sentiment: string;
@@ -38,6 +47,10 @@ export async function generateStockAnalysis(symbol: string, data: any): Promise<
     console.log(`[AI] Routing stock analysis for ${symbol} to Amazon Bedrock (Claude)`);
     return generateBedrockStockAnalysis(symbol, data);
   }
+  if (AI_PROVIDER === 'lmstudio') {
+    console.log(`[AI] Routing stock analysis for ${symbol} to LM Studio`);
+    return generateLmStudioStockAnalysis(symbol, data) as any;
+  }
   console.log(`[AI] Routing stock analysis for ${symbol} to Google Gemini`);
   return generateGeminiStockAnalysis(symbol, data) as any;
 }
@@ -46,6 +59,10 @@ export async function analyzeCompanyProfile(symbol: string, description: string)
   if (AI_PROVIDER === 'bedrock') {
     console.log(`[AI] Routing profile analysis for ${symbol} to Amazon Bedrock (Claude)`);
     return analyzeBedrockCompanyProfile(symbol, description);
+  }
+  if (AI_PROVIDER === 'lmstudio') {
+    console.log(`[AI] Routing profile analysis for ${symbol} to LM Studio`);
+    return analyzeLmStudioCompanyProfile(symbol, description) as any;
   }
   console.log(`[AI] Routing profile analysis for ${symbol} to Google Gemini`);
   return analyzeGeminiCompanyProfile(symbol, description) as any;

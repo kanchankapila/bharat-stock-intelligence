@@ -44,9 +44,10 @@ describe('getSystemStatus (extracted)', () => {
     const profiles = status.find(s => s.id === 'company-profiles-sync');
 
     expect(process.env.GEMINI_API_KEY).toBeFalsy();
+    expect(process.env.LM_STUDIO_BASE_URL).toBeFalsy();
     expect(profiles).toMatchObject({
       runState: 'disabled',
-      disabledReason: 'GEMINI_API_KEY not set (AF-20261017-08)',
+      disabledReason: 'GEMINI_API_KEY and LM_STUDIO_BASE_URL not set (AF-20261017-08)',
     });
   });
 

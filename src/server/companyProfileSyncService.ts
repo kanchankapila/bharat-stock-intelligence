@@ -1,6 +1,6 @@
 import { dbAll, dbRun } from './dbAsync';
 import { runPython } from './pythonRunner';
-import { analyzeCompanyProfile } from '../services/aiService';
+import { analyzeCompanyProfile, resolveAiProvider } from '../services/aiService';
 
 // Company profile/fundamentals data is near-static, so trendlyne_overview_fetcher.py now
 // scrapes each NSE stock ONCE, ever (skips any symbol that already has a trendlyne_stock_profile
@@ -48,12 +48,9 @@ export function profileSyncVerdict(
 export async function syncAndAnalyzeCompanyProfiles() {
   console.log('[PROFILE SYNC] Fetching Trendlyne overview + company descriptions (also feeds the ML overview features)...');
 
-  // Stable per-day shard so the same day-of-year always covers the same slice — no state to
-  // track between runs, and restarts/catch-up re-running the same day just re-covers that shard.
-  const dayOfYear = Math.floor(
-    (Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) / 86_400_000,
-  );
-  const shardIndex = dayOfYear % SHARD_COUNT;
+  // Stable per-week shard: consecutive Sunday runs advance the shard, including across year-end.
+  const weekIndex = Math.floor(Date.now() / (7 * 86_400_000));
+  const shardIndex = weekIndex % SHARD_COUNT;
 
   // trendlyne_overview_fetcher.py fetches overview-second-part once per stock and writes
   // both the ML-facing financial/shareholding/analyst fields AND the company description
@@ -69,7 +66,7 @@ export async function syncAndAnalyzeCompanyProfiles() {
   // Descriptions change slowly. This default needs about 13 calls/day for a 2,350-name
   // universe, fitting the observed 20-call/day free quota while leaving retry headroom.
   const reanalysisDays = configuredPositiveInt('COMPANY_PROFILE_REANALYSIS_DAYS', 180);
-  const dailyLimit = configuredPositiveInt('COMPANY_PROFILE_AI_DAILY_LIMIT', 15);
+  const dailyLimit = configuredPositiveInt('COMPANY_PROFILE_AI_DAILY_LIMIT', resolveAiProvider() === 'lmstudio' ? 150 : 15);
   const reanalysisCutoff = new Date(Date.now() - reanalysisDays * 24 * 60 * 60 * 1000).toISOString();
   // AF-20260920-01: this used to read tsp.company_description off the row at MAX(date), which
   // is wrong whenever the most recent scrape failed to extract the description (a transient

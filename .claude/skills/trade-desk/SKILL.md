@@ -14,6 +14,10 @@ below is sourced from it. If you are about to say a setup works, that file is wh
 claim has to come from, and `references/edge-inventory.md` next to this file is the
 one-page distillation of what is tradeable and what is already dead.
 
+Activate `backend-python/venv` before running the Python examples below
+(`source backend-python/venv/bin/activate` on macOS/Linux, or
+`backend-python\venv\Scripts\Activate.ps1` in PowerShell). Do not use system Python.
+
 **Load the `trade_desk_skill` memory entry before generating a trade plan.** Per `CLAUDE.md`'s
 memory-index rule — it accumulates things worth not rediscovering session to session: known
 execution-drag figures, any change to `EXPECTED_EXCESS_PCT`/`EXPECTED_T` since a

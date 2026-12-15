@@ -1,6 +1,6 @@
 ---
 name: session-close
-description: Run this repo's "Closing a session" checklist from CLAUDE.md — append docs/session-log.md, update the memory index at C:\Users\amitk\.claude\projects\d--Github-bharat-stock-intelligence\memory\, and check whether a bug class belongs in .claude/rules/recurring-bugs.md — against what this session actually changed, not from memory of the checklist. Use at the end of a substantive session, or when asked to close out / wrap up / log this session.
+description: Run this repo's "Closing a session" checklist from CLAUDE.md — append docs/session-log.md and .agents/memory/session_journal.md, update the memory index, and check whether a bug class belongs in .claude/rules/recurring-bugs.md — against what this session actually changed, not from memory of the checklist. Use at the end of a substantive session, or when asked to close out / wrap up / log this session.
 ---
 
 # Session Close
@@ -36,17 +36,24 @@ style (date header, prose, code/table references with `file:line`). Skip this st
 session was pure exploration/review with zero durable finding — say so explicitly rather than
 silently skipping.
 
-## 2. Memory
+## 2. Repository session journal
 
-Read `C:\Users\amitk\.claude\projects\d--Github-bharat-stock-intelligence\memory\MEMORY.md` first
-— check whether this session's finding extends an existing memory file (most sessions do; this
+Append a dated section to `.agents/memory/session_journal.md` for this session, following its
+existing format. Record durable discoveries and link the relevant findings-ledger IDs; do not
+create a second pending-work list.
+
+## 3. Memory
+
+Read `.agents/memory/MEMORY.md` and
+`C:\Users\amitk\.claude\projects\d--Github-bharat-stock-intelligence\memory\MEMORY.md` first
+when available — check whether this session's finding extends an existing memory file (most sessions do; this
 repo's own memory index was consolidated once specifically because near-duplicate dated files
 had piled up) before creating a new one. Follow the memory-type rules from CLAUDE.md's
 system context (user/feedback/project/reference) — only save what's durable and non-obvious;
 code patterns, file paths, and anything re-derivable from the repo don't belong here. If nothing
 this session rises to that bar, say so rather than manufacturing a memory to fill the step.
 
-## 3. `.claude/rules/`
+## 4. `.claude/rules/`
 
 Ask: did this session hit a bug whose *shape* (not just its specific instance) would bite a
 future session again? If yes and it's a genuinely new class, add it to
@@ -58,7 +65,7 @@ file's own entries show that pattern (e.g. the skip-path-stamped-as-success clas
 times and lives as one entry, not five). If nothing new surfaced, say so — most sessions won't
 add a rule, and that's fine.
 
-## 3b. Findings ledger — validate, don't just append
+## 4b. Findings ledger — validate, don't just append
 
 If this session added or closed any `docs/audit-findings.md` row, run `npm run findings:check`
 and make it exit 0 for your rows. It fails when a closed FIX row names no regression test/check
@@ -66,7 +73,7 @@ that exists, when an open row states none of the four allowed reasons, and when 
 longer parses. Per CLAUDE.md, a finding is reported AND fixed AND tested in the same session; a
 row that only reports is unfinished work, and this is the step that notices.
 
-## 4. Report
+## 5. Report
 
 State plainly which of the four were done, which were explicitly skipped and why, and whether
 `graphify update .` is warranted (significant file/structure changes, not a one-line fix).

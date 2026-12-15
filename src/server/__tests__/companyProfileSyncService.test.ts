@@ -13,15 +13,18 @@ vi.mock('../dbAsync', () => ({
 const mockAnalyze = vi.fn().mockResolvedValue({ high_growth_scope: true, in_news_for_growth: false, growth_score: 80, reasoning: 'Strong fundamentals' });
 vi.mock('../../services/aiService', () => ({
   analyzeCompanyProfile: mockAnalyze,
+  resolveAiProvider: vi.fn(() => 'gemini'),
 }));
 
 const { syncAndAnalyzeCompanyProfiles } = await import('../companyProfileSyncService');
+const { resolveAiProvider } = await import('../../services/aiService');
 
 beforeEach(() => {
   mockRunPython.mockClear();
   mockDbAll.mockClear();
   mockDbRun.mockClear();
   mockAnalyze.mockClear();
+  vi.mocked(resolveAiProvider).mockReturnValue('gemini');
   mockAnalyze.mockResolvedValue({ high_growth_scope: true, in_news_for_growth: false, growth_score: 80, reasoning: 'Strong fundamentals' });
 });
 
@@ -92,4 +95,28 @@ test('stops the batch after a daily quota error', async () => {
   expect(mockAnalyze).toHaveBeenCalledTimes(1);
   expect(mockDbRun).not.toHaveBeenCalled();
   expect(result).toMatchObject({ success: false, processed: 0, failed: 1 });
+});
+
+test('weekly runs rotate the scrape shard (a day-of-year shard would repeat on every Sunday)', async () => {
+  mockDbAll.mockResolvedValue([]);
+  const shards: string[] = [];
+  vi.useFakeTimers();
+  try {
+    for (const d of ['2026-12-06', '2026-12-13', '2026-12-20', '2026-12-27']) {
+      vi.setSystemTime(new Date(`${d}T04:30:00Z`));
+      mockRunPython.mockClear();
+      await syncAndAnalyzeCompanyProfiles();
+      shards.push(mockRunPython.mock.calls[0][1][1]);
+    }
+  } finally {
+    vi.useRealTimers();
+  }
+  expect(new Set(shards).size).toBe(4);
+});
+
+test('uses a larger bounded weekly batch for local LM Studio', async () => {
+  vi.mocked(resolveAiProvider).mockReturnValue('lmstudio');
+  mockDbAll.mockResolvedValue([]);
+  await syncAndAnalyzeCompanyProfiles();
+  expect(mockDbAll.mock.calls[0][1][1]).toBe(150);
 });

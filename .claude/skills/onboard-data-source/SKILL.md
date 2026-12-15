@@ -20,6 +20,9 @@ catch (the 2026-07-23 incident: a blind "column 0" fallback silently wrote a scr
 a `symbol` column for its entire life because nothing had ever actually looked at the real
 response).
 
+Use `backend-python/venv` for repository Python commands (`Scripts/python.exe` on Windows,
+`bin/python` on macOS/Linux), never the system interpreter.
+
 ## Phase 0 — Intake the batch
 
 One URL and twenty URLs go through the same phases below — this phase is what keeps twenty
@@ -238,7 +241,8 @@ wrote).
 Run it for real before considering this phase done:
 ```bash
 RUN_LIVE_DATASOURCE_TESTS=1 npx vitest run <path>          # TS
-RUN_LIVE_DATASOURCE_TESTS=1 python -m pytest <path> -v     # Python
+# Windows PowerShell: $env:RUN_LIVE_DATASOURCE_TESTS="1"; backend-python/venv/Scripts/python.exe -m pytest <path> -v
+# macOS/Linux: RUN_LIVE_DATASOURCE_TESTS=1 backend-python/venv/bin/python -m pytest <path> -v
 ```
 A test you didn't run is not a test that passed.
 
@@ -323,8 +327,12 @@ Call out explicitly, don't bury in the table:
 ```bash
 npx tsc --noEmit                                            # any .ts change
 npx vitest run                                               # any .ts logic change
-python -m pytest src/server/__tests__/ src/server/tests/ -q  # any .py change
+backend-python/venv/Scripts/python.exe -m pytest src/server/__tests__/ src/server/tests/ tests/chatbot/ -q  # Windows
+# macOS/Linux: backend-python/venv/bin/python -m pytest src/server/__tests__/ src/server/tests/ tests/chatbot/ -q
 ```
+Before database-backed pytest, explicitly set `PGTEST_DB` to a dedicated empty test database and
+run `node scripts/test_database_preflight.mjs`. Inspect any refusal; never clear a database or use
+`POSTGRES_URL` as the test target.
 Plus the live_datasource test actually run once per fetcher (Phase 6), the freshness check
 present for every new table/column (Phase 7), and — only for a URL you're proposing feed the
 ranker/scoring, not just land in its own table — the Phase 8 backtest evidence. Close the loop

@@ -408,30 +408,24 @@ export async function registerSyncJobs(connection: any) {
     jobName: 'sync-company-profiles',
     // Was weekly (single run covering the full NSE-master-list universe) -- but the underlying
     // scrape takes ~3.6h while runPython caps it at 70 min, so the weekly run NEVER completed
-    // (7/7 failures, last_success_at always null). syncAndAnalyzeCompanyProfiles() now shards
-    // the universe into 1/7ths internally and picks a shard by day-of-year, so daily runs each
-    // cover a fast (~30 min) slice and full coverage completes every 7 days -- same cadence as
-    // before, but each individual run actually fits its budget and can succeed.
+    // (7/7 failures, last_success_at always null). syncAndAnalyzeCompanyProfiles() shards
+    // the universe into 1/7ths; weekly runs rotate through each shard, covering the full initial
+    // backfill every 7 weeks while keeping the local AI workload to its weekend window.
     //
-    // Kept running all 7 days (not Mon-Fri) deliberately -- the day-of-year sharding needs one
-    // run per CALENDAR day to complete full coverage every 7 days; restricting to weekdays would
-    // stretch that to ~9-10 calendar days. Moved from 4:00 UTC (9:30 IST, mid-market-hours -- the
-    // one daily sync in this file that wasn't off-hours) to 15:30 UTC (21:00 IST, well after the
-    // 15:30 IST close and clear of the 22:00-23:35 IST EOD job cluster) -- found in the 2026-07-30
-    // fifth full-stack-audit pass.
-    repeat: { pattern: '30 15 * * *' }, // Daily (all 7 days), 15:30 UTC = 21:00 IST
-    // Every run fails without the AI key (AF-20261017-08); user chose 2026-10-29 to unschedule
-    // until one is configured. Setting GEMINI_API_KEY and restarting re-enables it.
-    unscheduledReason: process.env.GEMINI_API_KEY ? undefined : 'GEMINI_API_KEY not set (AF-20261017-08)',
-    jobId: 'company-profiles-sync-daily',
+    // Weekly, Sunday 00:30 UTC = 06:00 IST (AF-20261202-04): local LM Studio is weekend-only.
+    // The early Sunday slot is before other Sunday jobs (10:30, 14:00 IST), the market is closed,
+    // and no other cron runs here. Consecutive runs rotate all 7 scrape shards by week.
+    repeat: { pattern: '30 0 * * 0' },
+    // Requires an AI backend; re-enabled by GEMINI_API_KEY or LM_STUDIO_BASE_URL + restart.
+    unscheduledReason: (process.env.GEMINI_API_KEY || process.env.LM_STUDIO_BASE_URL) ? undefined : 'GEMINI_API_KEY and LM_STUDIO_BASE_URL not set (AF-20261017-08)',
+    jobId: 'company-profiles-sync-weekly',
     removeOnComplete: 3,
     removeOnFail: 3,
     processor: processCompanyProfilesSync,
     monitorName: 'company-profiles-sync',
     concurrency: 1,
-    // Each shard's runPython call is bounded at 70 min (comfortably covers a ~30-min
-    // 1/7-universe slice); lockDuration keeps headroom above that single call.
-    lockDuration: 90 * 60 * 1000,
+    // Scrape takes up to 70 min; leave room for the larger local-model Sunday batch.
+    lockDuration: 240 * 60 * 1000, // 70-min scrape plus local-model batch
     lockRenewTime: 15 * 60 * 1000,
     stalledInterval: 15 * 60 * 1000,
     maxStalledCount: 3,

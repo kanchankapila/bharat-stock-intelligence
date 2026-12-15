@@ -644,7 +644,8 @@ def _load_preopen_recommendations(trade_dates) -> pd.DataFrame | None:
     dmax = (ts.max() + pd.Timedelta(days=1)).strftime("%Y-%m-%d")
     try:
         recs = pd.read_sql(
-            "SELECT symbol, classification, generated_at FROM unified_recommendations "
+            "SELECT symbol, classification, generated_at, valid_until "
+            "FROM unified_recommendations "
             f"WHERE generated_at >= '{dmin}' AND generated_at < '{dmax}'",
             get_engine(),
         )
@@ -653,6 +654,7 @@ def _load_preopen_recommendations(trade_dates) -> pd.DataFrame | None:
               file=sys.stderr)
         return None
     recs["generated_at"] = pd.to_datetime(recs["generated_at"], utc=True, errors="coerce")
+    recs["valid_until"] = pd.to_datetime(recs["valid_until"], utc=True, errors="coerce")
     return recs.dropna(subset=["symbol", "classification", "generated_at"])
 
 
@@ -662,9 +664,10 @@ def _preopen_snapshot(recs: pd.DataFrame, trade_date) -> pd.DataFrame:
     A same-session post-open overwrite must never grade the session it was written in.
     """
     cutoff = pd.Timestamp(str(trade_date), tz="UTC") + pd.Timedelta(hours=3, minutes=45)
-    return (recs[(recs["generated_at"] < cutoff)
-                 & (recs["generated_at"] >= cutoff - pd.Timedelta(days=7))]
-            .sort_values("generated_at").drop_duplicates("symbol", keep="last"))
+    latest = (recs[(recs["generated_at"] < cutoff)
+                   & (recs["generated_at"] >= cutoff - pd.Timedelta(days=7))]
+              .sort_values("generated_at").drop_duplicates("symbol", keep="last"))
+    return latest[latest["valid_until"] > cutoff]
 
 
 _MOVER_BUCKETS = ("matched", "opposite", "rated_hold", "no_coverage", "flat_outcome")
@@ -1016,6 +1019,8 @@ def write_report(run_at: str, ev: pd.DataFrame, ic: pd.DataFrame, lift: pd.DataF
         "the gap before it occurred.",
         "- IC or lift is exploratory until it repeats across enough independent dates; never "
         "change a live weight from one date or a pooled row count.",
+        "- `t_stat` is the naive per-date mean/standard-error ratio; it is descriptive only, "
+        "not Newey-West or multiple-testing adjusted, and is not inferential evidence.",
         "- Hit-rate near 0% = the engine never saw the mover coming; that gap, not the math, "
         "is the first thing to fix.",
     ]

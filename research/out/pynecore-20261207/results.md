@@ -58,10 +58,13 @@ What this shows, and what it does not:
 - Dropping each passer's five best stocks lowers the figures (super_8 confirmation +9.8% to +5.9%) but
   leaves all of them positive, so one bad price series is not the cause.
 
-**What would help:** re-filling these three on 15-minute bars. An earlier version of this file said they cover the
-confirmation period. That was wrong: 2024-03-26 is the table's first date across all symbols, and for the three
-stocks checked the bars start on 2026-06-15, about 110 sessions. Retest not yet run (see the addendum in
-`PREREGISTRATION.md`).
+**No 15-minute retest result exists.** The first trade-identity check failed (887 of 1,694 trades differed across
+three stocks). The 2026-12-15 code review also found that the current runner evaluates a strategy on every supplied
+bar, so replacing daily bars with 15-minute bars changes signal cadence; it does not isolate fill mechanics. A
+valid follow-up must freeze the daily signals and replay only execution, then pass the full daily-input identity
+control before any result is read (see the review amendment in `PREREGISTRATION.md`). An earlier version of this
+file also overstated intraday coverage: although the table's first date across all symbols is 2024-03-26, the bars
+for the three checked stocks start on 2026-06-15, about 110 sessions.
 
 Seven strategies stay positive in both periods under both fill rules. None of them is clearly better than
 holding (t above 2) in both periods.

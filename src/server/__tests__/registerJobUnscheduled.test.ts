@@ -17,7 +17,7 @@ import { registerRepeatableJob } from '../jobs/registerJob';
 // repeatable is cleared and not re-added, while its worker still runs a manual enqueue.
 const cfg = (extra: Record<string, unknown> = {}) => ({
   queueName: 'company-profiles-sync', jobName: 'sync-company-profiles', connection: {} as any,
-  repeat: { pattern: '30 15 * * *' }, jobId: 'company-profiles-sync-daily',
+  repeat: { pattern: '30 0 * * 0' }, jobId: 'company-profiles-sync-weekly',
   processor: vi.fn(), monitorName: 'company-profiles-sync', ...extra,
 }) as any;
 
@@ -25,7 +25,7 @@ describe('registerRepeatableJob unscheduledReason', () => {
   beforeEach(() => {
     delete process.env.SCHEDULER_PAUSED;
     for (const f of Object.values(q)) f.mockReset();
-    q.getRepeatableJobs.mockResolvedValue([{ key: 'stale-key', id: 'company-profiles-sync-daily', name: 'sync-company-profiles', next: Date.now() + 1e6 }]);
+    q.getRepeatableJobs.mockResolvedValue([{ key: 'stale-key', id: 'company-profiles-sync-weekly', name: 'sync-company-profiles', next: Date.now() + 1e6 }]);
     q.getJobs.mockResolvedValue([]);
   });
 

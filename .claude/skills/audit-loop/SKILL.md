@@ -192,9 +192,13 @@ For each FIX-lane item, in this order — none of these steps is optional:
 ```bash
 npx tsc --noEmit                                          # any .ts change
 npx vitest run                                            # any .ts logic change
-backend-python/venv/Scripts/python.exe -m pytest src/server/__tests__/ src/server/tests/   # any .py change
+backend-python/venv/Scripts/python.exe -m pytest src/server/__tests__/ src/server/tests/ tests/chatbot/   # any .py change
 npm run schema:drift                                      # any migration
 ```
+
+Before database-backed pytest, explicitly set `PGTEST_DB` to a dedicated empty test database and
+run `node scripts/test_database_preflight.mjs`. Inspect any refusal; never clear a database or use
+`POSTGRES_URL` as the test target.
 
 Then the three this repo added because the above were not enough:
 

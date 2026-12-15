@@ -9,6 +9,13 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 import reverse_engineering_study as study  # noqa: E402
 
 
+def _active_recommendations(rows):
+    recs = pd.DataFrame(rows)
+    if "valid_until" not in recs.columns:
+        recs["valid_until"] = "2026-10-05T10:00:00Z"
+    return recs
+
+
 def test_default_truth_excludes_whole_market_snapshots():
     assert "nteod_universe" not in study.DEFAULT_MOVER_CLASSES
     assert not any(name.endswith("_market") for name in study.DEFAULT_MOVER_CLASSES)
@@ -150,8 +157,29 @@ def test_rank_ic_constant_factor_is_nan_without_numpy_warning():
     assert not captured
 
 
-def test_canonical_accuracy_reports_all_three_buckets(monkeypatch):
+def test_preopen_snapshot_excludes_expired_and_unknown_validity_calls():
     recs = pd.DataFrame([
+        {"symbol": "ACTIVE", "classification": "Buy",
+         "generated_at": "2026-10-04T17:00:00Z", "valid_until": "2026-10-05T10:00:00Z"},
+        {"symbol": "EXPIRED", "classification": "Buy",
+         "generated_at": "2026-10-03T17:00:00Z", "valid_until": "2026-10-05T10:00:00Z"},
+        {"symbol": "EXPIRED", "classification": "Buy",
+         "generated_at": "2026-10-04T17:00:00Z", "valid_until": "2026-10-04T10:00:00Z"},
+        {"symbol": "UNKNOWN", "classification": "Buy",
+         "generated_at": "2026-10-03T17:00:00Z", "valid_until": "2026-10-05T10:00:00Z"},
+        {"symbol": "UNKNOWN", "classification": "Buy",
+         "generated_at": "2026-10-04T17:00:00Z", "valid_until": None},
+    ])
+    recs["generated_at"] = pd.to_datetime(recs["generated_at"], utc=True)
+    recs["valid_until"] = pd.to_datetime(recs["valid_until"], utc=True)
+
+    snapshot = study._preopen_snapshot(recs, "2026-10-05")
+
+    assert snapshot["symbol"].tolist() == ["ACTIVE"]
+
+
+def test_canonical_accuracy_reports_all_three_buckets(monkeypatch):
+    recs = _active_recommendations([
         {"symbol": "A", "classification": "Buy", "generated_at": "2026-10-04T17:00:00Z"},
         {"symbol": "B", "classification": "Sell", "generated_at": "2026-10-04T17:00:00Z"},
         {"symbol": "C", "classification": "Hold", "generated_at": "2026-10-04T17:00:00Z"},
@@ -173,7 +201,7 @@ def test_canonical_accuracy_reports_all_three_buckets(monkeypatch):
 
 
 def test_canonical_accuracy_excludes_dates_before_snapshot_history(monkeypatch):
-    recs = pd.DataFrame([
+    recs = _active_recommendations([
         {"symbol": "A", "classification": "Buy", "generated_at": "2026-10-04T17:00:00Z"},
     ])
     monkeypatch.setattr(study, "get_engine", lambda: object())
@@ -266,7 +294,7 @@ def test_canonical_accuracy_grades_strong_sell_as_a_directional_call(monkeypatch
     ranking (204 of 2,354 on 2026-10-24), so the omission silently removed the whole
     high-conviction short book from matched/opposite and inflated not_flagged.
     """
-    recs = pd.DataFrame([
+    recs = _active_recommendations([
         {"symbol": "SSDOWN", "classification": "Strong Sell", "generated_at": "2026-10-04T17:00:00Z"},
         {"symbol": "SSUP", "classification": "Strong Sell", "generated_at": "2026-10-04T17:00:00Z"},
         {"symbol": "SBDOWN", "classification": "Strong Buy", "generated_at": "2026-10-04T17:00:00Z"},
@@ -290,7 +318,7 @@ def test_canonical_accuracy_splits_not_flagged_into_its_three_causes(monkeypatch
     merged bucket read 77% on 2026-10-23 and sent every reader to the wrong fix. Keeps
     `not_flagged` as the sum so existing consumers are unchanged.
     """
-    recs = pd.DataFrame([
+    recs = _active_recommendations([
         {"symbol": "HELD", "classification": "Hold", "generated_at": "2026-10-04T17:00:00Z"},
         {"symbol": "FLAT", "classification": "Buy", "generated_at": "2026-10-04T17:00:00Z"},
     ])
@@ -431,7 +459,7 @@ def test_factor_summary_shows_c2c_and_o2c_side_by_side():
 # --- call_confusion: Type I and Type II on one snapshot -------------------------------------
 
 def _confusion_frames():
-    recs = pd.DataFrame([
+    recs = _active_recommendations([
         {"symbol": s, "classification": c, "generated_at": "2026-10-04T17:00:00Z"}
         for s, c in [("L1", "Buy"), ("L2", "Strong Buy"), ("L3", "Buy"),
                      ("S1", "Sell"), ("S2", "Strong Sell"), ("S3", "Sell"),
@@ -474,8 +502,8 @@ def test_call_confusion_grades_every_call_against_the_universe_with_nulls(monkey
 
 
 def test_call_confusion_counts_strong_sell_as_a_short_call(monkeypatch):
-    recs = pd.DataFrame([{"symbol": "SS", "classification": "Strong Sell",
-                          "generated_at": "2026-10-04T17:00:00Z"}])
+    recs = _active_recommendations([{"symbol": "SS", "classification": "Strong Sell",
+                                     "generated_at": "2026-10-04T17:00:00Z"}])
     monkeypatch.setattr(study, "get_engine", lambda: object())
     monkeypatch.setattr(pd, "read_sql", lambda *_a, **_k: recs.copy())
     eligible = pd.DataFrame([{"trade_date": "2026-10-05", "symbol": "SS", "fwd_ret": -2.0},
@@ -487,8 +515,8 @@ def test_call_confusion_counts_strong_sell_as_a_short_call(monkeypatch):
 
 
 def test_call_confusion_excludes_dates_before_snapshot_history(monkeypatch):
-    recs = pd.DataFrame([{"symbol": "A", "classification": "Buy",
-                          "generated_at": "2026-10-04T17:00:00Z"}])
+    recs = _active_recommendations([{"symbol": "A", "classification": "Buy",
+                                     "generated_at": "2026-10-04T17:00:00Z"}])
     monkeypatch.setattr(study, "get_engine", lambda: object())
     monkeypatch.setattr(pd, "read_sql", lambda *_a, **_k: recs.copy())
     eligible = pd.DataFrame([{"trade_date": "2026-09-01", "symbol": "A", "fwd_ret": 3.0},
@@ -519,14 +547,24 @@ def test_call_confusion_reaches_the_report(monkeypatch, tmp_path):
     assert "call confusion" in text.lower() and "universe_up_rate" in text
 
 
+def test_report_discloses_t_stat_inference_limits(tmp_path):
+    out = tmp_path / "r.md"
+    study.write_report(
+        "run", pd.DataFrame(), pd.DataFrame(), pd.DataFrame(), pd.DataFrame(),
+        pd.DataFrame(), str(out),
+    )
+    text = out.read_text(encoding="utf-8")
+    assert "`t_stat` is the naive per-date mean/standard-error ratio" in text
+
+
 # --- final fix wave: o2c grading of pre-open calls, grader_version, o2c sign consistency ----
 
 def _gap_only_calls_frames():
     """Every long call rose close-to-close only because of the overnight gap."""
     longs = ["L1", "L2", "L3", "L4"]
     others = ["N1", "N2", "N3", "N4", "N5", "N6"]
-    recs = pd.DataFrame([{"symbol": s, "classification": "Buy",
-                          "generated_at": "2026-10-04T17:00:00Z"} for s in longs])
+    recs = _active_recommendations([{"symbol": s, "classification": "Buy",
+                                     "generated_at": "2026-10-04T17:00:00Z"} for s in longs])
     rows = []
     for i, s in enumerate(longs):
         rows.append({"trade_date": "2026-10-05", "symbol": s, "fwd_ret": 2.0,

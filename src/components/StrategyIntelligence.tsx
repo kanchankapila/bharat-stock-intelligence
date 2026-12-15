@@ -13,6 +13,8 @@ import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Toolti
 import { marketHoursRefetchInterval } from '../lib/timeFormat';
 import { PriceFreshnessBadge } from './PriceFreshnessBadge';
 import type { FactorBacktestFactor } from '../server/factorBacktestOutput';
+import { auth } from '../lib/firebase';
+import { onAuthStateChanged } from 'firebase/auth';
 
 type Strategy = 'composite' | 'momentum' | 'quality' | 'value' | 'confluence' | 'investment_picks';
 
@@ -207,6 +209,8 @@ function formatBacktestMetric(value: number | null | undefined, suffix = '%') {
 export function FactorBacktestLab() {
   const [factor, setFactor] = useState<FactorBacktestFactor>('momentum_12_1');
   const [jobId, setJobId] = useState<string | null>(null);
+  const [signedIn, setSignedIn] = useState(Boolean(auth.currentUser));
+  useEffect(() => onAuthStateChanged(auth, user => setSignedIn(Boolean(user))), []);
   const enqueue = trpc.runFactorBacktest.useMutation({
     onSuccess: ({ jobId: nextJobId }) => setJobId(nextJobId),
   });
@@ -236,6 +240,11 @@ export function FactorBacktestLab() {
     ? Object.entries(result.excess_by_year_pct).sort(([a], [b]) => Number(a) - Number(b))
     : [];
   const benchmarkSane = result?.benchmark_sane === true;
+  const queueErrorMessage = enqueue.error?.message === 'Missing bearer token'
+    ? 'Sign in with an admin account to queue this run.'
+    : enqueue.error?.message === 'Admin access required'
+      ? 'Your account is not authorized to queue this admin-only run.'
+      : enqueue.error?.message;
 
   return (
     <section className="v1-card space-y-4 p-4 md:p-5">
@@ -270,16 +279,26 @@ export function FactorBacktestLab() {
         <button
           type="button"
           onClick={() => {
+            if (!auth.currentUser) {
+              setSignedIn(false);
+              return;
+            }
             setJobId(null);
             enqueue.mutate({ factor });
           }}
-          disabled={isRunning}
+          disabled={!signedIn || isRunning}
           className="v1-btn-primary inline-flex items-center justify-center gap-2 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {isRunning ? <Loader2 className="h-4 w-4 animate-spin" /> : <BarChart3 className="h-4 w-4" />}
           {enqueue.isPending ? 'Queueing…' : checkingStatus ? 'Checking status…' : queued === 'waiting' || queued === 'delayed' ? 'Queued…' : queued === 'active' ? 'Running…' : 'Run factor test'}
         </button>
       </div>
+
+      {!signedIn && (
+        <p role="status" className="text-xs text-amber-300">
+          Sign in with an admin account to queue this run.
+        </p>
+      )}
 
       {factor === 'value_book_to_price' && (
         <p className="rounded-lg border border-amber-500/20 bg-amber-500/[0.04] px-3 py-2 text-xs text-amber-200">
@@ -294,9 +313,9 @@ export function FactorBacktestLab() {
         <span className="rounded-lg border border-slate-800 bg-slate-950/50 px-3 py-2">Survivorship fill enabled · no shorts</span>
       </div>
 
-      {enqueue.error && (
+      {queueErrorMessage && (
         <p role="alert" className="text-xs text-rose-300">
-          Could not queue the backtest: {enqueue.error.message}
+          Could not queue the backtest: {queueErrorMessage}
         </p>
       )}
       {status.error && (

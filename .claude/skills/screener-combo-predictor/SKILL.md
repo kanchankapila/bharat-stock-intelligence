@@ -14,6 +14,10 @@ Read `.claude/rules/measurement.md` and `.claude/rules/recurring-bugs.md` in ful
 touching any of it. This skill is *inside* the scope of `verify-gate.mjs`'s backtest
 requirement — a change to combination selection is a scoring change.
 
+Use `backend-python/venv` for every Python command below. Activate it from the repository root
+(`source backend-python/venv/bin/activate` on macOS/Linux, or
+`backend-python\venv\Scripts\Activate.ps1` in PowerShell); do not use system Python.
+
 ---
 
 ## The priors you are not allowed to ignore
@@ -279,9 +283,14 @@ demonstrated edge.
 ## Definition of done
 
 ```bash
-python -m pytest src/server/__tests__/ src/server/tests/   # any .py change
+backend-python/venv/Scripts/python.exe -m pytest src/server/__tests__/ src/server/tests/ tests/chatbot/   # Windows
+# macOS/Linux: backend-python/venv/bin/python -m pytest src/server/__tests__/ src/server/tests/ tests/chatbot/
 npx tsc --noEmit && npx vitest run                          # any .ts change
 ```
+
+Before database-backed pytest, explicitly set `PGTEST_DB` to a dedicated empty test database and
+run `node scripts/test_database_preflight.mjs`. Inspect any refusal; never clear a database or
+use `POSTGRES_URL` as the test target.
 
 Plus, for any change to combination selection or ranking:
 

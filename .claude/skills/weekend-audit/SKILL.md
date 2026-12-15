@@ -60,12 +60,16 @@ and actual changed output before describing a repair as live.
 ```bash
 npx tsc --noEmit
 npx vitest run
-backend-python/venv/Scripts/python.exe -m pytest src/server/__tests__/ src/server/tests/ -q
+backend-python/venv/Scripts/python.exe -m pytest src/server/__tests__/ src/server/tests/ tests/chatbot/ -q
 backend-python/venv/Scripts/python.exe scripts/check_recurring_bugs.py
 npm run findings:check      # ledger: closed FIX rows cite a real test, open rows state a reason, tables parse
 npm run schema:drift
 npm run build
 ```
+
+Before database-backed pytest, explicitly set `PGTEST_DB` to a dedicated empty test database and
+run `node scripts/test_database_preflight.mjs`. Inspect any refusal; never clear a database or use
+`POSTGRES_URL` as the test target. Include `tests/chatbot/` in the pytest gate.
 
 `check_recurring_bugs.py` normally runs on changed files in CI — run it over the whole tree here;
 that is the only pass that sees a class hiding in a file nobody touched this week. Use

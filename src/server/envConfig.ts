@@ -48,8 +48,8 @@ export function validateEnv(): void {
   }
 
   // ── Soft gaps: degraded but functional ──────────────────────────────────────
-  if (!process.env.GEMINI_API_KEY) {
-    WARN.push('GEMINI_API_KEY not set — AI stock-signal/profile analysis and the chatbot will fail (no local Ollama fallback since 2026-08-20).');
+  if (!process.env.GEMINI_API_KEY && !process.env.LM_STUDIO_BASE_URL) {
+    WARN.push('GEMINI_API_KEY and LM_STUDIO_BASE_URL not set — AI stock-signal/profile analysis and the chatbot will fail (no local Ollama fallback since 2026-08-20).');
   }
 
   if (process.env.AI_PROVIDER === 'bedrock') {

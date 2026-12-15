@@ -1,11 +1,16 @@
+import json
 import os
+import re
 import time
 import logging
+
+import requests
 
 logger = logging.getLogger(__name__)
 
 # ponytail: Ollama removed 2026-08-20 (local model didn't fit this box's VRAM; see
-# measurement.md/CLAUDE.md session notes). Gemini is now the only chatbot LLM backend.
+# measurement.md/CLAUDE.md session notes). Gemini is the primary backend; LM Studio (OpenAI-compatible,
+# local, runs on weekends) is used when no Gemini key is set (AF-20261202-04).
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
 # 2026-09-20: gemini-2.0-flash RETIRED by Google (404 on every call) -> gemini-3.6-flash
 # per the API's own replacement recommendation (same fix as geminiService.ts).
@@ -13,11 +18,74 @@ GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.6-flash")
 
 _cached_llm = None
 
+_THINK = re.compile(r"<think>.*?</think>", re.S)
+
+
+def _lm_studio_url() -> str:
+    return os.getenv("LM_STUDIO_BASE_URL", "").rstrip("/")
+
+
+def _make_lm_studio_chat():
+    from langchain_core.language_models.chat_models import BaseChatModel
+    from langchain_core.messages import AIMessage, AIMessageChunk
+    from langchain_core.outputs import ChatGeneration, ChatGenerationChunk, ChatResult
+
+    roles = {"human": "user", "ai": "assistant", "system": "system"}
+
+    class LMStudioChat(BaseChatModel):
+        base_url: str
+        model: str = "qwen3-8b"
+        timeout: float = 300.0
+
+        @property
+        def _llm_type(self) -> str:
+            return "lmstudio"
+
+        def _payload(self, messages, stream: bool):
+            return {
+                "model": self.model,
+                "messages": [{"role": roles.get(m.type, "user"), "content": str(m.content)} for m in messages],
+                "stream": stream,
+            }
+
+        def _generate(self, messages, stop=None, run_manager=None, **kwargs):
+            r = requests.post(f"{self.base_url}/chat/completions", json=self._payload(messages, False),
+                              headers={"Authorization": f"Bearer {os.getenv('LM_STUDIO_API_KEY', 'sk-lmstudio')}"},
+                              timeout=self.timeout)
+            r.raise_for_status()
+            text = _THINK.sub("", r.json()["choices"][0]["message"]["content"] or "").strip()
+            return ChatResult(generations=[ChatGeneration(message=AIMessage(content=text))])
+
+        def _stream(self, messages, stop=None, run_manager=None, **kwargs):
+            with requests.post(f"{self.base_url}/chat/completions", json=self._payload(messages, True),
+                               headers={"Authorization": f"Bearer {os.getenv('LM_STUDIO_API_KEY', 'sk-lmstudio')}"},
+                               timeout=self.timeout, stream=True) as r:
+                r.raise_for_status()
+                in_think = False
+                for line in r.iter_lines(decode_unicode=True):
+                    if not line or not line.startswith("data:") or line.strip() == "data: [DONE]":
+                        continue
+                    delta = json.loads(line[5:]).get("choices", [{}])[0].get("delta", {}).get("content") or ""
+                    if "<think>" in delta:
+                        in_think = True
+                    if not in_think and delta:
+                        yield ChatGenerationChunk(message=AIMessageChunk(content=delta))
+                    if "</think>" in delta:
+                        in_think = False
+
+    return LMStudioChat(base_url=_lm_studio_url(), model=os.getenv("LM_STUDIO_MODEL", "qwen3-8b"))
+
 
 def get_llm():
-    """Return the Gemini chat model. Cached after first call."""
+    """Return the chat model: Gemini when keyed (or LLM_PROVIDER=gemini), else local LM Studio. Cached."""
     global _cached_llm
     if _cached_llm is not None:
+        return _cached_llm
+
+    provider = os.getenv("LLM_PROVIDER", "").lower()
+    if provider == "lmstudio" or (provider != "gemini" and not GEMINI_API_KEY and _lm_studio_url()):
+        _cached_llm = _make_lm_studio_chat()
+        logger.info(f"Using LM Studio model at {_lm_studio_url()}")
         return _cached_llm
 
     if not GEMINI_API_KEY:

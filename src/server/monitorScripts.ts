@@ -325,21 +325,18 @@ export const MONITOR_SCRIPTS = [
     label: 'Company Profile & AI Sync',
     category: 'Data',
     critical: false,
-    description: 'Fetches Trendlyne company descriptions and scores high-growth potential via Gemini AI.',
-    // Actually daily, all 7 days, 21:00 IST (sync.jobs.ts 'sync-company-profiles', 30 15 * * *)
-    // -- shards the universe by day-of-year, one run/day needed for full coverage every ~7
-    // days. Label corrected 2026-08-03 (was stale "Bi-weekly Sunday", pure display text with
-    // no effect on the staleLimitHours=360 threshold below, which was already generously
-    // sized for the real daily cadence).
-    schedule: 'Daily (all 7 days), universe sharded across ~7 days',
+    description: 'Fetches Trendlyne company descriptions and scores high-growth potential via the configured AI provider.',
+    // Weekly, Sunday 06:00 IST (sync.jobs.ts 'sync-company-profiles', 30 0 * * 0): the AI
+    // backend is weekend-only local LM Studio (AF-20261202-04); the universe is sharded by week.
+    schedule: 'Weekly (Sunday 06:00 IST), universe sharded by week',
     pyScript: null,
     queueName: 'company-profiles-sync',
     staleLimitHours: 360,
-    cronPatterns: ['30 15 * * *'],
-    graceMinutes: 100,
-    disabledReason: process.env.GEMINI_API_KEY
+    cronPatterns: ['30 0 * * 0'],
+    graceMinutes: 260,
+    disabledReason: (process.env.GEMINI_API_KEY || process.env.LM_STUDIO_BASE_URL)
       ? undefined
-      : 'GEMINI_API_KEY not set (AF-20261017-08)',
+      : 'GEMINI_API_KEY and LM_STUDIO_BASE_URL not set (AF-20261017-08)',
   },
   {
     id: 'trendlyne-fundamentals',

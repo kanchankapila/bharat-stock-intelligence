@@ -7,14 +7,21 @@ user-invocable: true
 
 # Verify Gate Runner
 
-Runs the three mandatory verification gates used by `verify-gate.mjs`:
+Runs the mandatory verification gates used by `verify-gate.mjs`:
 
 1. **`npx tsc --noEmit`** — TypeScript type checking (TS/TSX files changed)
 2. **`npx vitest run`** — Vitest unit tests (TS/TSX files changed)
-3. **`python -m pytest src/server/__tests__/ src/server/tests/`** — Python integration tests (PY files changed)
+3. **Python tests (PY files changed)** — Windows:
+   `backend-python/venv/Scripts/python.exe -m pytest src/server/__tests__/ src/server/tests/ tests/chatbot/`;
+   macOS/Linux: `backend-python/venv/bin/python -m pytest src/server/__tests__/ src/server/tests/ tests/chatbot/`.
 
 Plus, for signal/scoring logic changes:
-4. **`python src/server/factor_backtest.py`** — Measurement gate (only if touching unified_ranker.py, scoring_engine.py, etc.)
+4. **`backend-python/venv` Python running `src/server/factor_backtest.py`** — Measurement gate (only if touching unified_ranker.py, scoring_engine.py, etc.)
+
+Before any database-backed pytest gate, explicitly set `PGTEST_DB` to a dedicated empty test
+database and run `node scripts/test_database_preflight.mjs`. Inspect any refusal; never clear a
+database to make the check pass, and never let tests fall back to `POSTGRES_URL`.
+Use `backend-python/venv` (`bin/python` on macOS/Linux, `Scripts/python.exe` on Windows).
 
 ## Invocation
 
@@ -62,7 +69,7 @@ Changed files: 35
 Gates Status:
   ✅ tsc --noEmit                          PASS (0.2s)
   ✅ npx vitest run                        PASS (27.96s, 1066 passed)
-  ✅ python -m pytest src/server/...       PASS (9m 41s, 2097 passed)
+  ✅ backend-python/venv Python -m pytest ... PASS (9m 41s, 2097 passed)
 
 Result: ALL GATES PASSED ✅
 
@@ -91,7 +98,7 @@ the live tree, where a job could run the reverted code against production.
 - Catches: logic errors, broken tests, API contract violations
 
 ### Pytest Gate
-- All Python tests in `src/server/__tests__/` and `src/server/tests/` pass
+- All Python tests in `src/server/__tests__/`, `src/server/tests/`, and `tests/chatbot/` pass
 - Catches: ML logic errors, SQL dialect issues, fixture failures
 
 ### Factor Backtest Gate (optional)
@@ -107,8 +114,8 @@ the live tree, where a job could run the reverted code against production.
 
 **Pytest hangs or times out?**
 - This is normal for Postgres integration tests (~10 minutes)
-- Check: is POSTGRES_URL set and reachable?
-- Run: `npx pm2 logs ml-api` to see if the database is responding
+- Check that the isolated `PGTEST_DB` target is reachable; do not use `POSTGRES_URL` for tests.
+- Run the read-only database preflight before retrying.
 
 **Vitest fails but same test passes locally?**
 - Check: did you edit a fixture or conftest file?

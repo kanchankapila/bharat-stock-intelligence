@@ -52,3 +52,16 @@ Written AFTER the daily results were known and BEFORE any 15-minute fill was run
 3. The identity check failed on its first run (3 stocks: 887 of 1,694 trades differ from the daily run). No result
    is read until the cause is known. If the magnified engine fills a single daily bar differently, the daily-fill arm
    to compare against becomes the single-bar magnified run, and that is recorded here.
+
+### Review amendment, 2026-12-15 — daily signal cadence is not preserved by a 15-minute input
+
+Ledger: AF-20261215-04. Code review found that `run_strategies.py` passes every supplied bar directly to
+`ScriptRunner.run_iter()`. Replacing daily input with 15-minute bars therefore reevaluates each strategy on each
+15-minute bar; the current runner does not freeze the original daily signal timestamps or entry decisions. The
+addendum's "signals unchanged" assumption is not established, and the failed first identity check is a blocker,
+not a fill result. No 15-minute results have been read.
+
+Before any retest, preserve the daily signal decisions and replay only their execution/fill behavior on the
+intraday path, or implement an adapter that demonstrably does so. Require the all-daily input identity control to
+match the original daily trades before reading any retest result. If the adapter cannot preserve order semantics,
+the retest cannot answer the pre-registered fill question.

@@ -869,3 +869,16 @@ Shadow arm pushed and live. Open from the checks: AF-20261127-01/-02/-03. Check 
 - `pg_stat_user_tables` counts chunk tables (780); real base tables are 287. Do not quote the 780.
 - A ticker has no effective dates in `market_identifier`; 40 tickers have a listing-less twin instrument. Join via `semantic.symbol_alias` (listing-backed only).
 - `stock_ohlcv.adjustment_basis` is the writer's stamp. The split repair now stamps `split_only`; 904 earlier bars relabelled (rollback `backups/stock_ohlcv_adjustment_basis_pre_20261213.csv`). `bharat_pgtest` is the empty test DB (`PGTEST_DB=bharat_pgtest`).
+
+## 2026-12-15 - study/skill review and master tracker (Copilot)
+- The master tracker is generated from `docs/audit-findings.md`; it currently shows 147/317 rows open and 97 rows due for recheck. Keep the ledger as the only backlog.
+- Corrected pre-open grading to exclude an expired or unknown-validity latest recommendation without falling back to an older call; the saved report now labels its simple `t_stat` descriptive only. PyneCore's proposed 15-minute test remains invalid until daily signals are held fixed and the identity control passes (AF-20261215-01, AF-20261215-04).
+- Updated test-runner skills with dedicated `PGTEST_DB`/preflight/full pytest scope and added explicit project-venv guidance to Python workflow skills. No skills were removed because each has a distinct workflow.
+- Reviewed a targeted subset of saved studies; no extra result correction was justified. Full suite and live production readback remain unverified; 35 focused Python tests and 16 skill-config tests passed. `check_recurring_bugs.py` flagged a batch-bounded executor comprehension (max 15); inspection indicates a conservative heuristic, not evidence of an unbounded queue.
+- Owner chose to leave Windows production work pending until an approved execution context is available; restart is authorized only after LM Studio is configured and the host is idle. No production restart or write occurred.
+- No new durable memory or recurring-bug class. Windows memory was unavailable on this Mac.
+
+## 2026-12-15 - factor-backtest auth gate (Copilot)
+- The signed-out `/strategy` page exposed an admin-only factor-backtest queue action, causing the exact missing-bearer-token error. Added Firebase auth-state gating and clear sign-in/admin messaging without weakening the backend admin procedure.
+- The focused regression failed before the change and passes after it; TypeScript check and production frontend build pass. No production restart or queue action occurred.
+- Owner chose to leave deployment pending until an approved Windows production context is available; no restart or queue action was authorized. AF-20261215-05 tracks post-deployment route verification; current master tracker is 148 open of 318 rows. No new durable memory or recurring-bug class was warranted.
