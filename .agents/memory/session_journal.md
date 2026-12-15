@@ -882,3 +882,8 @@ Shadow arm pushed and live. Open from the checks: AF-20261127-01/-02/-03. Check 
 - The signed-out `/strategy` page exposed an admin-only factor-backtest queue action, causing the exact missing-bearer-token error. Added Firebase auth-state gating and clear sign-in/admin messaging without weakening the backend admin procedure.
 - The focused regression failed before the change and passes after it; TypeScript check and production frontend build pass. No production restart or queue action occurred.
 - Owner chose to leave deployment pending until an approved Windows production context is available; no restart or queue action was authorized. AF-20261215-05 tracks post-deployment route verification; current master tracker is 148 open of 318 rows. No new durable memory or recurring-bug class was warranted.
+
+## 2026-12-15 - CI dependency security follow-up (Copilot)
+- CI run 49517358273 passed Python and smoke jobs but failed its dependency-security gate on three `css-what` and two `protobufjs` advisories.
+- Added patched root overrides (`css-what` 8.1.0, `protobufjs` 7.6.6) and normalized lockfile URLs to public npm tarballs. `security:check`, TypeScript, build and a Trendlyne parser compatibility check pass; Vitest's database-backed run awaits CI because no explicit local `PGTEST_DB` was set.
+- No deployment or restart. No durable memory or recurring-bug rule update was warranted.

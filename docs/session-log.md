@@ -13072,3 +13072,9 @@ Closed AF-20261127-06, AF-20261120-02 and AF-20261119-24 on live reads (11:22-11
 - The signed-out `/strategy` page exposed the admin-only queue action, which sent no bearer token and surfaced the server's raw auth failure. `FactorBacktestLab` now follows Firebase auth state, disables queueing while signed out, and explains that a configured admin account is required; the server's `adminProcedure` remains unchanged.
 - The regression in `src/components/StrategyIntelligence.test.ts` failed before the UI change and passes now. `npx tsc --noEmit` and `npm run build` pass; build reports the existing dynamic-import and large-chunk warnings. No production restart or backtest queue was performed.
 - The owner chose to leave deployment pending until an approved Windows production context is available; no restart or queue action was authorized. AF-20261215-05 remains open for post-deployment verification of the production `/strategy` route. The tracker reports 148 open of 318 rows.
+
+## 2026-12-15 (Copilot) - CI dependency security follow-up
+
+- CI run 49517358273 passed `python-tests` and `smoke-test` but stopped at the dependency audit before build and unit tests. The audit identified three `css-what` advisories and two `protobufjs` advisories.
+- Added root overrides for patched `css-what` 8.1.0 and `protobufjs` 7.6.6; lockfile tarballs use public npm registry URLs. The security gate now reports zero advisories; TypeScript check, frontend build and a Trendlyne Cheerio parser compatibility check pass. Local DB-backed Vitest was not run because `PGTEST_DB` was not configured; CI rerun is pending.
+- No production deployment or restart was performed. No new durable memory or recurring-bug class was warranted.
