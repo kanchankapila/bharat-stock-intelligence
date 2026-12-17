@@ -61,6 +61,15 @@ async function processCorporateActionsIngest(_job: Job): Promise<{ success: bool
   return { success: true };
 }
 
+// AF-20261121-02: the intraday live-screener model has shown no live edge (deployed AUC 0.378) and
+// the pre-registered 2026-12-17 study found no holdout directional value in its filters, while the
+// nightly retrain cost up to 30 min and timed out twice in ten days. Train on the Friday chain only
+// (a run past midnight reads Saturday IST); --score keeps running every 15 minutes.
+export function isLiveScreenerTrainDay(now: Date = new Date()): boolean {
+  const day = now.toLocaleDateString('en-US', { timeZone: 'Asia/Kolkata', weekday: 'short' });
+  return day === 'Fri' || day === 'Sat';
+}
+
 async function processScreenerPerf(job: Job): Promise<{ success: boolean; skipped?: boolean; failedSteps?: string[]; monitorAlreadyRecorded?: boolean } | void> {
   // 2026-08-07: skip entirely on a trading holiday -- every phase here (discovery/enrichment,
   // Bayesian tier scoring, PIT snapshot, live-screener train/backtest) re-derives from
@@ -151,7 +160,13 @@ async function processScreenerPerf(job: Job): Promise<{ success: boolean; skippe
   // i.e. the budget had no headroom left at all, which recurring-bugs.md records as the
   // repeated defect: a budget sized against the work as it was when the budget was set, then
   // never revisited as the work grew. A timeout here throws away work already done.
-  await T.run('live-screener-ml-train', () => runPython('live_screener_ml_ranker.py', ['--train'], 30 * 60_000));
+  // Weekly since 2026-12-17 (AF-20261121-02): see isLiveScreenerTrainDay. No row is stamped on the
+  // other nights; the step is parent-managed in jobHeartbeat.ts, so the skip is not a false success.
+  if (isLiveScreenerTrainDay()) {
+    await T.run('live-screener-ml-train', () => runPython('live_screener_ml_ranker.py', ['--train'], 30 * 60_000));
+  } else {
+    console.log('[QUEUE] live-screener-ml-train skipped: weekly (Friday chain) since AF-20261121-02');
+  }
 
   // 9. Auto-backtest top combinations so frontend cockpit always has fresh performance data
   // 10 -> 35 min (2026-10-02, measured). Its intraday sibling directly below was ALREADY raised
