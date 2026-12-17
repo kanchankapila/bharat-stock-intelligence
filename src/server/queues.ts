@@ -1397,6 +1397,11 @@ async function processMlDailyOps(job: Job): Promise<{ success: boolean; skipped?
   // failed) and a --train --score after, which overwrote it. Scoring separately keeps the
   // fallback with one pass. Its blend weight in unified_ranker is 0 (AF-20261026-44); the
   // reader that keeps it scheduled is intraday_ranker.py's W_BREAKOUT.
+  // The survivorship fill the classifier trains through admits a delisted symbol only when nse_symbol_isin
+  // names its ISIN, and rejects one with no row (AF-20261213-08), so a stale table quietly shrinks the fill.
+  // Newest CM bhavcopy only: one request when the file is out, up to seven look-backs when it is not.
+  await runPython('nse_symbol_isin_fetcher.py', ['--recent'], 5 * 60_000)
+    .catch(e => T.fail('nse_symbol_isin', e));
   await T.run('breakout-classifier-train', () => runPython('breakout_classifier.py', ['--train'], 30 * 60_000));
   await runPython('breakout_classifier.py', ['--score'], 3 * 60_000)
     .catch(e => T.fail('breakout_classifier score', e));

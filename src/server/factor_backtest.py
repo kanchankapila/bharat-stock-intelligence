@@ -31,7 +31,8 @@ THE THREE THINGS MOST BACKTESTS GET WRONG, AND WHAT IS DONE HERE
    2026-12-13 (AF-20261213-08): the fill admits only delisted EQUITIES. Of 1,084 bhavcopy-only symbols, 496 were
    ETFs/funds (INF ISIN), 219 rights entitlements (-RE), 140 old tickers of companies already held under the new
    symbol (written off at -100% on the rename), 216 real equities. Every verdict recorded before that date came
-   from the unfiltered fill; measurement.md carries the reruns as `WAS ->`.
+   from the unfiltered fill. The reruns are NOT yet in measurement.md (AF-20261213-08, research/out/af-20261213-08/rerun.py):
+   until they are, read every row there as legacy (unfiltered fill, clamp 50).
 
 2. LOOK-AHEAD. A rank computed from date D's close cannot be traded at date D's close. Entry
    and exit are both at the NEXT session's OPEN, so a position formed on D is bought at D+1
@@ -147,8 +148,9 @@ DEFAULT_START = '2021-01-01'
 # trustworthy and must say so rather than silently absorbing it into the mean.
 # 2026-12-13 (AF-20261213-08): 50 -> 300. This is a JUDGEMENT made after seeing results, not a frozen rule: a +-50% cap
 # on a 21-session holding return truncated genuine winners (73 clamped holdings in the momentum book, 3 at 300), a bias
-# against high-variance factors that the write-off at MISSING_EXIT_PCT does not share. Readings at 50 are kept beside
-# the 300 ones in measurement.md. Clamped counts are still reported.
+# against high-variance factors that the write-off at MISSING_EXIT_PCT does not share. Readings at 50 are meant to sit
+# beside the 300 ones in measurement.md; that rerun is pending (AF-20261213-08), so the 50 arm is the frozen reading and
+# 300 is a ruling. Clamped counts are still reported.
 RETURN_CLAMP_PCT = 300.0
 
 # Missing-exit convention (2026-08-10). A position whose next-rebalance price is absent used to
