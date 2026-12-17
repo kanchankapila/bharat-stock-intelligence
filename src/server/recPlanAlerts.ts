@@ -149,7 +149,7 @@ export function naiveUtcIso(raw: string | null | undefined): string | null {
  * One plan's touch outcome from its alert stamps (AF-20261217-04); NULL when it touched neither level.
  * A target is never alerted after a stop (detectPlanHits), so stamps from different 15-minute ticks mean the
  * target came first: only stamps from the same tick are ambiguous.
- * ponytail: no TRAIL class here. trailing_stop keeps ratcheting after a stop alert, so today's value cannot say
+ * No TRAIL class (AF-20261217-04): trailing_stop keeps ratcheting after a stop alert, so today's value cannot say
  * whether the stop that fired was above entry (58 of 171 checked were not); needs the level stamped at alert time.
  */
 export const HIT_KIND_SQL = `(CASE
