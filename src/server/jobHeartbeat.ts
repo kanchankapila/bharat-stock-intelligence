@@ -186,6 +186,8 @@ export async function getStaleJobs(): Promise<Array<{ job: string; hoursStale: n
       // DQ check removed 2026-12-09 (AF-20261209-04), which also dropped it from dataQualityIds.
       'movement-predictor-train', 'trendlyne-fno-activity-freshness',
       'trendlyne-market-insights-recency', 'dl-training-coverage',
+      // AF-20261023-01: NiftyTrader per-filter snapshot writer and its freshness check retired 2026-12-17.
+      'nt-live-filter-capture', 'nt-live-screener-freshness',
     ]);
     // These are StepTracker children. Their parent owns the cron, holiday gate and failure
     // verdict; applying this function's anonymous 26h fallback to a weekly/holiday-skipped

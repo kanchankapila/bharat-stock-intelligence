@@ -303,6 +303,9 @@ describe('getStaleJobs', () => {
       'dl-training-coverage',
       'mc-code-backfill',
       'ticker-mapping-audit',
+      // AF-20261023-01: snapshot writer and its freshness check retired 2026-12-17.
+      'nt-live-filter-capture',
+      'nt-live-screener-freshness',
     ]) {
       mockRows.push({ job_name, last_success_at: old, last_error: null, last_alert_sent_at: null });
     }
