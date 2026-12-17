@@ -37,6 +37,25 @@ def parser(description: str) -> argparse.ArgumentParser:
     return ap
 
 
+# `pg_dump -t <hypertable>` dumps only the EMPTY parent table; the rows live in
+# `_timescaledb_internal._hyper_*` chunks (AF-20261217-09: a 3.5 KB "dump" gated 1,729 writes).
+# Source: SELECT hypertable_name FROM timescaledb_information.hypertables.
+HYPERTABLES = (b"stock_ohlcv", b"intraday_ohlcv", b"feature_store", b"confluence_signals", b"macro_asset_prices")
+_TOC_SCAN_BYTES = 8 * 1024 * 1024  # a -Fc dump lists its TOC (plain strings) before any data block
+
+
+def _hypertable_problem(path: str, head: bytes) -> str | None:
+    if not head.startswith(b"PGDMP"):
+        return None
+    with open(path, "rb") as f:
+        toc = f.read(_TOC_SCAN_BYTES)
+    named = [t.decode() for t in HYPERTABLES if t in toc]
+    if named and b"_hyper_" not in toc:
+        return (f"{path!r} names hypertable(s) {', '.join(named)} but holds no `_hyper_*` chunk data: pg_dump -t dumps only "
+                "the empty parent. Dump the chunks too, or take a whole-database dump")
+    return None
+
+
 def dump_problem(path: str | None) -> str | None:
     """Why `path` is not an acceptable pre-repair dump, or None if it is."""
     if not path:
@@ -48,6 +67,9 @@ def dump_problem(path: str | None) -> str | None:
     # -Fc custom format starts with the magic PGDMP; plain format carries this banner.
     if not (head.startswith(b"PGDMP") or b"PostgreSQL database dump" in head):
         return f"{path!r} does not look like a pg_dump file"
+    problem = _hypertable_problem(path, head)
+    if problem:
+        return problem
     age_h = (time.time() - os.path.getmtime(path)) / 3600
     if age_h > MAX_DUMP_AGE_HOURS:
         return f"dump {path!r} is {age_h:.0f}h old; take a fresh one (max {MAX_DUMP_AGE_HOURS}h)"
