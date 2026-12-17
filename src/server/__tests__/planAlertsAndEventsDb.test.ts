@@ -47,8 +47,8 @@ describe('recPlanAlerts SQL (AF-20261117-15)', () => {
 });
 
 describe('HIT_KIND_SQL classifies by alert order (AF-20261217-04)', () => {
-  it('target then a later stop is a target; same tick is both; a trail at/above entry is not a stop-loss', async () => {
-    const { HIT_KIND_SQL } = await import('../recPlanAlerts');
+  it('target then a later stop is a target, windowed on the target date; only the same tick is both', async () => {
+    const { HIT_AT_SQL, HIT_KIND_SQL } = await import('../recPlanAlerts');
     await dbRun(`DELETE FROM "${SCHEMA}".recommendation_log WHERE symbol LIKE 'HK%'`);
     await dbRun(
       `INSERT INTO "${SCHEMA}".recommendation_log
@@ -62,8 +62,13 @@ describe('HIT_KIND_SQL classifies by alert order (AF-20261217-04)', () => {
     const rows = await dbAll<{ symbol: string; k: string | null }>(
       `SELECT symbol, ${HIT_KIND_SQL} AS k FROM "${SCHEMA}".recommendation_log WHERE symbol LIKE 'HK%' ORDER BY symbol`);
     expect(Object.fromEntries(rows.map(r => [r.symbol, r.k]))).toEqual({
-      HKB: 'BOTH', HKL: 'STOP', HKN: null, HKR: 'TRAIL', HKT: 'TARGET',
+      HKB: 'BOTH', HKL: 'STOP', HKN: null, HKR: 'STOP', HKT: 'TARGET',
     });
+    // The router's window: a target on 12-03 is not a hit inside a window that starts on its later stop's day.
+    const inWindow = await dbAll<{ symbol: string }>(
+      `SELECT symbol FROM "${SCHEMA}".recommendation_log WHERE symbol LIKE 'HK%'
+          AND (${HIT_AT_SQL} AT TIME ZONE 'Asia/Kolkata')::date >= '2026-12-09'::date ORDER BY symbol`);
+    expect(inWindow.map(r => r.symbol)).toEqual(['HKL', 'HKR']);
   });
 });
 

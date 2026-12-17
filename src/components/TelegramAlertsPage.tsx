@@ -87,7 +87,6 @@ interface PlanOutcome {
   plans: number;
   targetHits: number;
   stopHits: number;
-  trailHits: number;
   bothHits: number;
   neither: number;
   successPct: number | null;
@@ -123,7 +122,6 @@ const PlanOutcomeTable: React.FC<{ title: string; rows?: PlanOutcome[] }> = ({ t
             <th className="py-1.5 pr-2 text-right">PLANS</th>
             <th className="py-1.5 pr-2 text-right">TARGET</th>
             <th className="py-1.5 pr-2 text-right">STOP</th>
-            <th className="py-1.5 pr-2 text-right" title="Trailing stop hit at or above entry: a protected exit, not a stop-loss">TRAILED</th>
             <th className="py-1.5 pr-2 text-right" title="Target and stop in the same 15-minute tick: order unknown">BOTH</th>
             <th className="py-1.5 pr-2 text-right">NO LEVEL</th>
             <th className="py-1.5 pr-2 text-right">SUCCESS</th>
@@ -140,7 +138,6 @@ const PlanOutcomeTable: React.FC<{ title: string; rows?: PlanOutcome[] }> = ({ t
                 <td className="py-1.5 pr-2 text-right text-slate-300">{r.plans}</td>
                 <td className="py-1.5 pr-2 text-right text-emerald-400">{r.targetHits}</td>
                 <td className="py-1.5 pr-2 text-right text-rose-400">{r.stopHits}</td>
-                <td className="py-1.5 pr-2 text-right text-sky-400">{r.trailHits}</td>
                 <td className="py-1.5 pr-2 text-right text-yellow-400">{r.bothHits}</td>
                 <td className="py-1.5 pr-2 text-right text-slate-400">
                   {r.neither} <span className="text-slate-600">({r.plans ? Math.round((r.neither / r.plans) * 100) : 0}%)</span>
@@ -187,7 +184,7 @@ interface TelegramAlertsPageProps {
 
 export const TelegramAlertsPage: React.FC<TelegramAlertsPageProps> = ({ onSelectStock }) => {
   const [days, setDays] = useState<number>(7);
-  const [outcomeFilter, setOutcomeFilter] = useState<'ALL' | 'TARGET' | 'STOP' | 'TRAIL' | 'BOTH'>('ALL');
+  const [outcomeFilter, setOutcomeFilter] = useState<'ALL' | 'TARGET' | 'STOP' | 'BOTH'>('ALL');
   const [search, setSearch] = useState('');
 
   const { data, isLoading, isFetching, refetch } = trpc.getTelegram15mAlertFeed.useQuery(
@@ -278,7 +275,7 @@ export const TelegramAlertsPage: React.FC<TelegramAlertsPageProps> = ({ onSelect
         <KpiChip
           label="Stop alerts"
           value={summary ? String(summary.stopHits) : '—'}
-          sub={summary ? `+ ${summary.trailHits} trailed at/above entry${summary.bothHits > 0 ? `, ${summary.bothHits} both` : ''} · ${windowLabel}` : `Fired · ${windowLabel}`}
+          sub={summary && summary.bothHits > 0 ? `+ ${summary.bothHits} touched both in one tick · ${windowLabel}` : `Fired · ${windowLabel}`}
           up={false}
           accent={rose}
           icon={<ShieldAlert size={9} />}
@@ -291,9 +288,9 @@ export const TelegramAlertsPage: React.FC<TelegramAlertsPageProps> = ({ onSelect
       </div>
       <p className="mb-3 text-slate-500" style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 10 }}>
         Plans are published about 20:30 IST and watched on 15-min bars from the next session's open, so a plan made today
-        appears here tomorrow. Success = target first among plans that hit the target or a losing stop; a target touched
-        before a later stop counts as target, and a trailing stop hit at or above entry is counted as Trailed, not as a
-        stop-loss. Break-even = the success rate the plans' own target and stop distances need to stop losing money, before
+        appears here tomorrow. Success = target first among plans that hit one level; a target touched before a later
+        stop (including a trailing stop) counts as target, and Both means the two were touched in the same 15-min tick.
+        Stop counts include trailing stops, some of them at or above entry. Break-even = the success rate the plans' own target and stop distances need to stop losing money, before
         costs. Net/plan = mean graded return after the next-open fill and costs. Long-term plans are re-published daily,
         so one stock can hold several open plans. Long-term plans stay open for weeks, so their "no level" count includes
         plans still running.
@@ -310,7 +307,7 @@ export const TelegramAlertsPage: React.FC<TelegramAlertsPageProps> = ({ onSelect
             <SectionLabel>Alerted Recommendations (15-min Bars)</SectionLabel>
             <div className="flex flex-wrap items-center gap-2">
               <div className="flex items-center gap-1 bg-slate-900/70 border border-slate-800 rounded-lg p-1">
-                {(['ALL', 'TARGET', 'STOP', 'TRAIL', 'BOTH'] as const).map((f) => (
+                {(['ALL', 'TARGET', 'STOP', 'BOTH'] as const).map((f) => (
                   <button
                     key={f}
                     onClick={() => setOutcomeFilter(f)}
@@ -361,18 +358,15 @@ export const TelegramAlertsPage: React.FC<TelegramAlertsPageProps> = ({ onSelect
                 <tbody>
                   {filteredAlerts.map((r) => {
                     const effectiveStop = r.trailingStop ?? r.stopLoss;
-                    const badgeColor = r.hitKind === 'TARGET' ? emerald : r.hitKind === 'STOP' ? rose : r.hitKind === 'TRAIL' ? '#38bdf8' : hold;
+                    const badgeColor = r.hitKind === 'TARGET' ? emerald : r.hitKind === 'STOP' ? rose : hold;
                     const badgeBg =
                       r.hitKind === 'TARGET'
                         ? 'rgba(34,197,94,0.12)'
                         : r.hitKind === 'STOP'
                         ? 'rgba(239,68,68,0.12)'
-                        : r.hitKind === 'TRAIL'
-                        ? 'rgba(56,189,248,0.12)'
                         : 'rgba(234,179,8,0.12)';
                     const badgeText =
-                      r.hitKind === 'TARGET' ? 'TARGET REACHED' : r.hitKind === 'STOP' ? 'STOP LOSS HIT'
-                        : r.hitKind === 'TRAIL' ? 'TRAILED ≥ ENTRY' : 'BOTH SAME TICK';
+                      r.hitKind === 'TARGET' ? 'TARGET REACHED' : r.hitKind === 'STOP' ? 'STOP HIT' : 'BOTH SAME TICK';
 
                     return (
                       <tr

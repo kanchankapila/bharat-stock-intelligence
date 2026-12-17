@@ -3,7 +3,7 @@ import { router, publicProcedure, adminProcedure } from "../trpc";
 import { telegramService } from "../telegramService";
 import { dbAll, dbGet, dbRun } from "../dbAsync";
 import { invalidateNiftyTraderToken } from "../niftytraderService";
-import { HIT_KIND_SQL, istWindowStart, summarizePlanCohort, type PlanCohortRow } from "../recPlanAlerts";
+import { HIT_AT_SQL, HIT_KIND_SQL, istWindowStart, summarizePlanCohort, type PlanCohortRow } from "../recPlanAlerts";
 
 // Mutations that write global app credentials (bot token, broker session token) require
 // adminProcedure — an authenticated user AND uid ∈ ADMIN_UIDS — since these aren't
@@ -133,7 +133,7 @@ export const telegramRouter = router({
   getTelegram15mAlertFeed: publicProcedure
     .input(z.object({
       days: z.number().int().min(0).max(90).default(7),
-      outcomeFilter: z.enum(['ALL', 'TARGET', 'STOP', 'TRAIL', 'BOTH']).default('ALL'),
+      outcomeFilter: z.enum(['ALL', 'TARGET', 'STOP', 'BOTH']).default('ALL'),
       limit: z.number().int().min(10).max(500).default(200),
     }).optional())
     .query(async ({ input }) => {
@@ -145,15 +145,14 @@ export const telegramRouter = router({
       const now = new Date();
       const start = istWindowStart(now, days);
       const windowClause = start
-        ? `AND (GREATEST(COALESCE(target_alerted_at, '-infinity'::timestamptz), COALESCE(stop_alerted_at, '-infinity'::timestamptz)) AT TIME ZONE 'Asia/Kolkata')::date >= ?::date`
+        ? `AND (${HIT_AT_SQL} AT TIME ZONE 'Asia/Kolkata')::date >= ?::date`
         : '';
       const windowParams = start ? [start] : [];
 
-      const summaryRow = await dbGet<{ target_hits: string | number; stop_hits: string | number; trail_hits: string | number; both_hits: string | number }>(
+      const summaryRow = await dbGet<{ target_hits: string | number; stop_hits: string | number; both_hits: string | number }>(
         `SELECT
            COUNT(*) FILTER (WHERE k = 'TARGET') AS target_hits,
            COUNT(*) FILTER (WHERE k = 'STOP') AS stop_hits,
-           COUNT(*) FILTER (WHERE k = 'TRAIL') AS trail_hits,
            COUNT(*) FILTER (WHERE k = 'BOTH') AS both_hits
          FROM (SELECT ${HIT_KIND_SQL} AS k FROM recommendation_log
                 WHERE (stop_alerted_at IS NOT NULL OR target_alerted_at IS NOT NULL)
@@ -162,7 +161,6 @@ export const telegramRouter = router({
       );
       const targetHits = Number(summaryRow?.target_hits ?? 0);
       const stopHits = Number(summaryRow?.stop_hits ?? 0);
-      const trailHits = Number(summaryRow?.trail_hits ?? 0);
       const bothHits = Number(summaryRow?.both_hits ?? 0);
 
       // Plan cohort: every BUY/STRONG_BUY plan whose watched sessions fall in the window, including the ones
@@ -173,7 +171,6 @@ export const telegramRouter = router({
                 COUNT(*) AS plans,
                 COUNT(*) FILTER (WHERE ${HIT_KIND_SQL} = 'TARGET') AS target,
                 COUNT(*) FILTER (WHERE ${HIT_KIND_SQL} = 'STOP') AS stop,
-                COUNT(*) FILTER (WHERE ${HIT_KIND_SQL} = 'TRAIL') AS trail,
                 COUNT(*) FILTER (WHERE ${HIT_KIND_SQL} = 'BOTH') AS both,
                 AVG(CASE WHEN entry_price > 0 AND target_1 > entry_price AND stop_loss < entry_price
                          THEN (entry_price - stop_loss) / (target_1 - stop_loss) END) AS avg_break_even,
@@ -209,7 +206,7 @@ export const telegramRouter = router({
         actual_return_pct: number | null;
         stop_alerted_at: string | null;
         target_alerted_at: string | null;
-        hit_kind: 'TARGET' | 'STOP' | 'TRAIL' | 'BOTH';
+        hit_kind: 'TARGET' | 'STOP' | 'BOTH';
       }>(
         `SELECT id, symbol, rec_type, signal_date::text AS signal_date, ${HIT_KIND_SQL} AS hit_kind,
                 generated_at::text AS generated_at, timeframe, source, status, outcome,
@@ -221,10 +218,7 @@ export const telegramRouter = router({
           WHERE (stop_alerted_at IS NOT NULL OR target_alerted_at IS NOT NULL)
             ${windowClause}
             ${filterClause}
-          ORDER BY GREATEST(
-            COALESCE(target_alerted_at, '-infinity'::timestamptz),
-            COALESCE(stop_alerted_at, '-infinity'::timestamptz)
-          ) DESC
+          ORDER BY ${HIT_AT_SQL} DESC
           LIMIT ?`,
         [...windowParams, limit],
       );
@@ -244,17 +238,16 @@ export const telegramRouter = router({
 
       return {
         summary: {
-          totalAlerts: targetHits + stopHits + trailHits + bothHits,
+          totalAlerts: targetHits + stopHits + bothHits,
           targetHits,
           stopHits,
-          trailHits,
           bothHits,
         },
         timeframes,
         todayTimeframes,
         alerts: alertRows.map((r) => {
           const hitKind = r.hit_kind;
-          const hitAt = hitKind === 'TARGET' ? r.target_alerted_at : r.stop_alerted_at ?? r.target_alerted_at;
+          const hitAt = r.target_alerted_at ?? r.stop_alerted_at;
           return {
             id: Number(r.id),
             symbol: r.symbol,

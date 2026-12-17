@@ -112,7 +112,7 @@ describe('15-min alert monitor window and per-timeframe summary (AF-20261202-08)
       { grp: 'intraday', plans: '100', target: '10', stop: '20', both: '2', avg_break_even: 0.378 },
     ]);
     expect(s).toEqual({
-      timeframe: 'intraday', plans: 100, targetHits: 10, stopHits: 20, trailHits: 0, bothHits: 2, neither: 68,
+      timeframe: 'intraday', plans: 100, targetHits: 10, stopHits: 20, bothHits: 2, neither: 68,
       successPct: 33.3, breakEvenPct: 37.8, graded: 0, avgNetReturnPct: null,
     });
   });
@@ -124,12 +124,12 @@ describe('15-min alert monitor window and per-timeframe summary (AF-20261202-08)
     expect(s.neither).toBe(5);
   });
 
-  it('keeps trailed exits at or above entry out of the stop-loss count and reports graded net return (AF-20261217-04)', () => {
+  it('reports graded net return beside success (AF-20261217-04)', () => {
     const [s] = summarizePlanCohort([{
-      grp: 'long_term', plans: '100', target: '20', stop: '30', both: '0', trail: '10',
+      grp: 'long_term', plans: '100', target: '20', stop: '30', both: '0',
       avg_break_even: 0.36, graded: '40', avg_net_return: 0.0612,
     }]);
-    expect(s).toMatchObject({ targetHits: 20, stopHits: 30, trailHits: 10, neither: 40, successPct: 40, graded: 40, avgNetReturnPct: 0.06 });
+    expect(s).toMatchObject({ targetHits: 20, stopHits: 30, neither: 50, successPct: 40, graded: 40, avgNetReturnPct: 0.06 });
   });
 });
 

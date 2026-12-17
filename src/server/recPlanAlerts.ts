@@ -141,16 +141,19 @@ export function naiveUtcIso(raw: string | null | undefined): string | null {
 /**
  * One plan's touch outcome from its alert stamps (AF-20261217-04); NULL when it touched neither level.
  * A target is never alerted after a stop (detectPlanHits), so stamps from different 15-minute ticks mean the
- * target came first: only stamps from the same tick are ambiguous. A trailing stop at or above entry is a
- * protected exit, not a stop-loss. Reads the current trailing_stop, which can only have ratcheted up.
+ * target came first: only stamps from the same tick are ambiguous.
+ * ponytail: no TRAIL class here. trailing_stop keeps ratcheting after a stop alert, so today's value cannot say
+ * whether the stop that fired was above entry (58 of 171 checked were not); needs the level stamped at alert time.
  */
 export const HIT_KIND_SQL = `(CASE
   WHEN target_alerted_at IS NOT NULL AND stop_alerted_at IS NOT NULL
        AND abs(extract(epoch FROM target_alerted_at - stop_alerted_at)) < 300 THEN 'BOTH'
   WHEN target_alerted_at IS NOT NULL THEN 'TARGET'
-  WHEN stop_alerted_at IS NOT NULL AND trailing_stop > COALESCE(stop_loss, 0) AND trailing_stop >= entry_price THEN 'TRAIL'
   WHEN stop_alerted_at IS NOT NULL THEN 'STOP'
 END)`;
+
+/** When the plan's own outcome happened: a target stamp (TARGET or same-tick BOTH) wins over a later stop. */
+export const HIT_AT_SQL = `COALESCE(target_alerted_at, stop_alerted_at)`;
 
 export interface PlanCohortRow {
   grp: string;
@@ -158,14 +161,13 @@ export interface PlanCohortRow {
   target: number | string;
   stop: number | string;
   both: number | string;
-  trail?: number | string;
   avg_break_even: number | string | null;
   graded?: number | string;
   avg_net_return?: number | string | null;
 }
 
 /**
- * Per-timeframe plan outcomes. Success = target first among plans that hit the target or a losing stop;
+ * Per-timeframe plan outcomes. Success = target first among plans that hit one level;
  * break-even = the success rate a plan needs, (E-S)/(T-S). Graded net return is outcome_resolver's verdict
  * (next-open fill, costs), the number that says whether the plans make money.
  */
@@ -173,14 +175,13 @@ export function summarizePlanCohort(rows: PlanCohortRow[]) {
   const pct = (v: number) => Number((v * 100).toFixed(1));
   return rows.map((r) => {
     const plans = Number(r.plans), targetHits = Number(r.target), stopHits = Number(r.stop), bothHits = Number(r.both);
-    const trailHits = Number(r.trail ?? 0);
     const decided = targetHits + stopHits;
     const be = r.avg_break_even == null ? null : Number(r.avg_break_even);
     const net = r.avg_net_return == null ? null : Number(r.avg_net_return);
     return {
       timeframe: r.grp,
-      plans, targetHits, stopHits, trailHits, bothHits,
-      neither: plans - targetHits - stopHits - trailHits - bothHits,
+      plans, targetHits, stopHits, bothHits,
+      neither: plans - targetHits - stopHits - bothHits,
       successPct: decided > 0 ? pct(targetHits / decided) : null,
       breakEvenPct: be != null && Number.isFinite(be) ? pct(be) : null,
       graded: Number(r.graded ?? 0),
