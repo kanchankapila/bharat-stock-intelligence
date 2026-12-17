@@ -279,20 +279,7 @@ export const JOB_REGISTRY: JobScheduleEntry[] = [
   // random) and its blend weight zeroed — see unified_ranker.py's REGIME_WEIGHTS note.
   { jobName: 'backtest-optimizer', label: 'ML Weekly Retrain: Backtest Optimizer', cronPattern: '0 5 * * 0', graceMinutes: 400, critical: false },
   { jobName: 'mover-study-weekly', label: 'Mover Reverse Engineering Study', cronPattern: '30 8 * * 0', graceMinutes: 180, critical: false },
-  // Registered 2026-09-04 alongside the job itself. Without an entry here the name still gets a
-  // job_heartbeat row (its worker calls recordHeartbeat directly), and getStaleJobs() applies a
-  // generic 26h staleness warning to any heartbeat whose name is in NEITHER JOB_REGISTRY,
-  // MONITOR_SCRIPTS nor DATA_QUALITY_CHECKS -- so an unregistered live job emits a permanent
-  // false STALE alert every day. graceMinutes 180 because the capture legitimately stops at the
-  // 15:30 IST close while the coarse '*/15 3-10' cron keeps firing until 16:15 IST.
-  // lateDeadlineCronPatterns (2026-09-22, same fix as live-screener-collect above): without
-  // them the deadline was judged against the raw cron's 10:45 UTC tail while the last real
-  // capture lands at 10:00:29 UTC (verified live), so grace could never rescue it -- 10:45 +
-  // 180min grace = 13:45 UTC, still hours before the evening digest that reported this job
-  // "~6.6h late" every day. Pinning the deadline to the last slot that does real work (10:00)
-  // makes last_success_at >= expectedAt, i.e. never late after a normal close.
-  { jobName: 'nt-live-filter-capture', label: 'NiftyTrader Live Filter Capture', cronPattern: '*/15 3-10 * * 1-5', graceMinutes: 180, critical: false,
-    lateDeadlineCronPatterns: ['45 3 * * 1-5', '*/15 4-9 * * 1-5', '0 10 * * 1-5'] },
+  // nt-live-filter-capture removed 2026-12-17 (AF-20261023-01): its table was never read.
 
   // job-digest (queues.ts '20 17 * * *', runs all 7 days)
   { jobName: 'job-digest', label: 'Daily Job Digest (Telegram)', cronPattern: '20 17 * * *', graceMinutes: 60, critical: false },

@@ -302,7 +302,7 @@ if (client) {
     ['quant-eod-sync', 30, 'nse-daily', { hourUtc: 16, minuteUtc: 30, graceMinutes: 360 }],
     ['outcome-resolver', 30, 'nse-daily', { hourUtc: 2, minuteUtc: 0, graceMinutes: 45 }],
     ['trendlyne-midweek', 24 * 9],
-    ['nt-live-filter-capture', 20, 'nse-intraday'], ['technical-scan', 24 * 3, 'nse-intraday'],
+    ['technical-scan', 24 * 3, 'nse-intraday'],
   ];
   let nseHolidays = [];
   try {

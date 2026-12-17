@@ -226,7 +226,6 @@ describe('JOB_REGISTRY cronPattern/everyMs mirror consistency', () => {
     { jobName: 'nse-shareholding-master', marker: "jobName: 'nse-shareholding-master'", label: 'operations.jobs.ts' },
     { jobName: 'trendlyne-ratios-monthly', marker: "jobName: 'trendlyne-ratios-monthly-check'", label: 'trendlyneWeekly.jobs.ts' },
     { jobName: 'mover-study-weekly', marker: "'mover-study-weekly'", label: 'queues.ts' },
-    { jobName: 'nt-live-filter-capture', marker: "'nt-live-filter-slot'", label: 'queues.ts' },
     { jobName: 'job-digest', marker: "jobName: 'job-digest-daily'", label: 'digests.jobs.ts' },
 
     { jobName: 'job-digest-morning', marker: "jobName: 'job-digest-morning'", label: 'digests.jobs.ts (morning send)' },

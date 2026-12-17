@@ -146,10 +146,6 @@ add_cron "mover-intraday-capture" "*/15 4-10 * * 1-5" \
     "Capture intraday mover screener snapshots (NT live cross-section). Runs every 15 min during market hours." \
     "bharat-fetcher-health"
 
-add_cron "nt-live-filter-capture" "*/15 4-10 * * 1-5" \
-    "Capture per-filter live screener data from NiftyTrader. Runs every 15 min during market hours." \
-    "bharat-fetcher-health"
-
 # ============================================================
 # POST-MARKET JOBS (Weekdays, after close)
 # ============================================================

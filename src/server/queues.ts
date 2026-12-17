@@ -117,15 +117,10 @@ export const QUEUE_MOVER_CAPTURE       = 'mover-screener-capture';
 // Intraday slot capture of the NT live cross-section (mover_screener_fetcher.py
 // --intraday): one POST -> ntlive_<HHMM>_market + local screens, several times a day.
 export const QUEUE_MOVER_INTRADAY      = 'mover-intraday-capture';
-// Per-filter live screener capture (niftytrader_live_screener_job.py):
-// each filter selected once, parallel requests, append-only, every 15 min during market hours
-export const QUEUE_NT_LIVE_FILTER       = 'nt-live-filter-capture';
 let moverQueue: Queue | undefined;
 let moverWorker: Worker | undefined;
 let moverIntradayQueue: Queue | undefined;
 let moverIntradayWorker: Worker | undefined;
-let ntLiveFilterQueue: Queue | undefined;
-let ntLiveFilterWorker: Worker | undefined;
 export { QUEUE_RESEARCH_PREMARKET, QUEUE_RESEARCH_POSTCLOSE, QUEUE_OUTCOME_RESOLVER } from './jobs/operations.jobs';
 export { QUEUE_SCREENER_PERFORMANCE, QUEUE_COMPANY_PROFILES_SYNC, QUEUE_TICKERTAPE_SCORECARD } from './jobs/sync.jobs';
 export { QUEUE_NSE_SYNC, QUEUE_ANALYST_ESTIMATES_SYNC } from './jobs/sync.jobs';
@@ -2861,55 +2856,6 @@ export async function initQueues(): Promise<boolean> {
     moverIntradayWorker.on('failed', (job, err) => {
       console.error('[QUEUE] mover-intraday-capture failed:', err.message);
       recordHeartbeat('mover-intraday-capture', 'failed', err?.message, bullJobDurationMs(job));
-    });
-
-    // ── NiftyTrader Live Filter capture (*/15 during market hours, weekdays):
-    // Each filter selected once, parallel requests (ThreadPoolExecutor), append-only.
-    // Runs every 15 minutes from 09:15-15:30 IST (03:45-10:00 UTC).
-    // The Python script checks market hours at runtime and skips outside 09:15-15:30 IST.
-    // Each run requests every filter in niftytrader_live_screener_job.FILTER_CATALOG once; the
-    // isMarketOpen() guard below limits real runs to the in-session */15 slots.
-    ntLiveFilterQueue = new Queue(QUEUE_NT_LIVE_FILTER, { connection });
-    // addJobWithCatchup, not a raw add — same 2026-09-08 dead-repeatable failure as
-    // intraday-fetcher (see the comment there for the mechanism); this queue was one of
-    // the two the DQ freshness checks caught live (2 trading days of zero captures).
-    await addJobWithCatchup(ntLiveFilterQueue, 'nt-live-filter-slot', {}, {
-      repeat: { pattern: '*/15 3-10 * * 1-5', tz: 'Etc/UTC' },  // 09:15-15:30 IST (with runtime check)
-      jobId: 'nt-live-filter-slot',
-      removeOnComplete: 3,
-      removeOnFail: 3,
-    });
-    ntLiveFilterWorker = new Worker(
-      QUEUE_NT_LIVE_FILTER,
-      async () => {
-        if (await shouldSkipOnTradingHoliday({ name: 'nt-live-filter-slot' })) {
-          return { skipped: true };
-        }
-        // The cron is '*/15 3-10 * * 1-5' -- a coarse hour range that fires from 08:30 IST to
-        // 16:15 IST, wider than the real 09:15-15:30 session, and the Python script no-ops
-        // outside those hours. Without this guard those out-of-session invocations returned
-        // { skipped: false } and the completed handler stamped 'success', overwriting whatever
-        // the last REAL capture reported -- recurring-bugs.md's skip-path-stamped-as-success
-        // class, which has already recurred 6 times in this repo. Same isMarketOpen() guard the
-        // sibling intraday workers use.
-        if (!(await isMarketOpen())) {
-          console.log('[QUEUE] nt-live-filter-capture skipped — outside NSE market hours');
-          return { skipped: true };
-        }
-        // 600s timeout: len(FILTER_CATALOG) requests x 15s per-request timeout / 5 concurrency.
-        await runPython('niftytrader_live_screener_job.py', ['--concurrency', '5'], 600_000);
-        return { skipped: false };
-      },
-      { connection, concurrency: 1, lockDuration: 15 * 60 * 1000, lockRenewTime: 3 * 60 * 1000 },
-    );
-    ntLiveFilterWorker.on('completed', (job, result?: { skipped?: boolean }) => {
-      console.log('[QUEUE] nt-live-filter-capture completed');
-      if (result?.skipped) return;
-      recordHeartbeat('nt-live-filter-capture', 'success', undefined, bullJobDurationMs(job));
-    });
-    ntLiveFilterWorker.on('failed', (job, err) => {
-      console.error('[QUEUE] nt-live-filter-capture failed:', err.message);
-      recordHeartbeat('nt-live-filter-capture', 'failed', err?.message, bullJobDurationMs(job));
     });
 
     // ── Mover STUDY (weekly, Sunday 14:00 IST = 08:30 UTC): rebuilds computed classes

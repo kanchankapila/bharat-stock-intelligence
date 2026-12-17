@@ -752,7 +752,6 @@ _EAGER_SUBMIT_BASELINE_COUNTS = {
     "src/server/mc_stockvitals_history_fetcher.py": 1,
     "src/server/mc_techscanner_fetcher.py": 2,
     "src/server/moneycontrol_fetcher.py": 1,
-    "src/server/niftytrader_live_screener_job.py": 1,
     "src/server/pcr_fetcher.py": 1,
     "src/server/stock_option_chain_fetcher.py": 1,
     "src/server/tickertape_scorecard_fetcher.py": 1,
