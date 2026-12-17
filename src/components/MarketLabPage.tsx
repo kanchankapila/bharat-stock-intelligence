@@ -17,6 +17,7 @@ import { MarketLabOhlcChart } from './MarketLabOhlcChart';
 import { MarketLabCompanyResearch, SectorRotationReplay } from './MarketLabResearchPanels';
 import { FactorBacktestLab, normalizeMarketIndexQuote } from './StrategyIntelligence';
 import { QueryError } from './IntelligenceQueryError';
+import { ClosedAtHighForwardTest } from './ClosedAtHighForwardTest';
 
 type MoverRow = {
   symbol_name?: string;
@@ -500,6 +501,8 @@ export function MarketLabPage({
         <SectorRotationReplay />
         <MarketLabCompanyResearch symbol={activeSymbol} />
       </div>
+
+      <ClosedAtHighForwardTest onSelectStock={onSelectStock} />
 
       <section
         id="market-lab-strategy-research"

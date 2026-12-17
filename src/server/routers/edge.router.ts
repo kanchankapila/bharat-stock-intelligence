@@ -91,6 +91,13 @@ export const edgeRouter = router({
     };
   }),
 
+  // Closed-at-the-high forward test (closed_at_high_shadow.py, AF-20261217-12). Research only: not a pick list.
+  getClosedAtHighShadow: publicProcedure.query(async () => {
+    const row = await dbGet<{ value: string | null; asof: string | null }>(
+      `SELECT value, CAST("updatedAt" AS TEXT) AS asof FROM app_settings WHERE key = 'closed_at_high_shadow'`);
+    return { report: parsePyJson<Record<string, any>>(row?.value), asOf: row?.asof ?? null };
+  }),
+
   // Every forecast logged for one company before its results, newest first: how the call moved as the date neared.
   getEarningsPreviewLog: publicProcedure
     .input(z.object({ symbol: z.string().min(1).max(32) }))

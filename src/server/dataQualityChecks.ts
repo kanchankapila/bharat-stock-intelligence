@@ -2368,6 +2368,27 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
     },
   },
   {
+    id: 'closed-at-high-shadow-freshness',
+    label: 'closed_at_high_shadow snapshot (pre-registered closed-at-the-high forward arm, written by ml-daily-ops)',
+    category: 'scoring',
+    critical: false,
+    // AF-20261217-12: graded sessions are append-only, and the page's next-open candidate list is only useful if the
+    // snapshot was rebuilt from the latest bhavcopy session, so a lag between the two is reported too.
+    sql: `SELECT "updatedAt" AS last_date, (value::jsonb)->'live'->>'latest_session' AS latest_session,
+                 (SELECT MAX(date)::text FROM nse_universe_history WHERE date >= CURRENT_DATE - 14) AS bhav_latest
+          FROM app_settings WHERE key = 'closed_at_high_shadow'`,
+    evaluate: (row, now) => {
+      const stale = tradingDaysStale(row?.last_date, now);
+      if (stale == null) return { status: 'warn', detail: 'No closed_at_high_shadow snapshot yet - run closed_at_high_shadow.py --persist (ml-daily-ops does this nightly)' };
+      if (stale > 6) return { status: 'fail', detail: `closed_at_high_shadow snapshot is ${fmtDays(stale)} old - the forward arm has stopped accumulating` };
+      if (stale > 3) return { status: 'warn', detail: `closed_at_high_shadow snapshot is ${fmtDays(stale)} old` };
+      if (row?.bhav_latest && row?.latest_session && row.bhav_latest > row.latest_session) {
+        return { status: 'warn', detail: `candidates are from ${row.latest_session} but bhavcopy has ${row.bhav_latest} - the arm ran before the day's bhavcopy` };
+      }
+      return { status: 'pass', detail: `closed_at_high_shadow snapshot ${fmtDays(stale)} old, candidates from ${row?.latest_session ?? '?'}` };
+    },
+  },
+  {
     id: 'earnings-preview-freshness',
     label: 'earnings preview snapshot + append-only forecast log (earnings_preview.py, ml-daily-ops)',
     category: 'fundamentals',

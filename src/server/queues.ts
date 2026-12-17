@@ -842,6 +842,13 @@ async function processMlDailyOps(job: Job): Promise<{ success: boolean; skipped?
   // the ones that died. Runs before the quality/feature steps so today's row is available.
   await T.run('nse-bhavcopy-fetcher', () => runPython('nse_bhavcopy_fetcher.py', [], 10 * 60_000));
 
+  // Pre-registered closed-at-the-high forward arm (AF-20261217-12, docs/audits/2026-12-17-...): reads only the bhavcopy
+  // rows written just above, so it sits here and its next-open candidate list exists before the open it is for.
+  // Grades each session once into one app_settings snapshot, changes no score or call, exits 2 on protocol drift;
+  // watched by `closed-at-high-shadow-freshness`.
+  await runPython('closed_at_high_shadow.py', ['--persist'], 5 * 60_000)
+    .catch(e => T.fail('closed_at_high_shadow', e));
+
   // Exchange F&O files (AF-20261119-19). Both read their sessions from the nse_universe_history row
   // written just above and look back 10 days, so a night that misses a file (published late, NSE
   // block) is filled on the next run. nse_fo_bhav_history_fetcher was a one-shot backfill whose
