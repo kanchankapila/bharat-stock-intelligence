@@ -22,6 +22,7 @@ Run:  python ownership_relative.py
 import argparse
 import datetime
 
+import numpy as np
 import pandas as pd
 
 from db_compat import read_df, executemany, connect, translate
@@ -79,11 +80,27 @@ def build_ownership_features(rows: pd.DataFrame) -> pd.DataFrame:
     return out.dropna(subset=["mf_flow_vs_sector", "mf_flow_rank"], how="all")
 
 
+def only_changed(feats: pd.DataFrame, stored: pd.DataFrame) -> pd.DataFrame:
+    """Drop rows whose computed values already equal what technical_signals stores (AF-20261217-13: the
+    nightly step re-UPDATEd all ~29,700 stamped rows one by one, 152 s of a 300 s budget, to rewrite
+    values that had not changed). stored: symbol, date, cur_vs, cur_rank. Stored columns are REAL, so
+    compare in float32; NULL equals NULL."""
+    m = feats[["symbol", "date"]].merge(stored, on=["symbol", "date"], how="left")
+
+    def f32(col):
+        return pd.to_numeric(col, errors="coerce").to_numpy(dtype="float32")
+
+    same = (np.isclose(f32(feats["mf_flow_vs_sector"]), f32(m["cur_vs"]), rtol=1e-5, atol=1e-6, equal_nan=True)
+            & np.isclose(f32(feats["mf_flow_rank"]), f32(m["cur_rank"]), rtol=1e-5, atol=1e-6, equal_nan=True))
+    return feats[~same]
+
+
 def run(only_date: str | None = None) -> int:
     ensure_schema()
 
     rows = read_df(
-        "SELECT ts.symbol, ts.date, ts.mf_net_share_chg_pct AS mf_flow, ns.sector "
+        "SELECT ts.symbol, ts.date, ts.mf_net_share_chg_pct AS mf_flow, ns.sector, "
+        "ts.mf_flow_vs_sector AS cur_vs, ts.mf_flow_rank AS cur_rank "
         "FROM technical_signals ts "
         "LEFT JOIN nse_stocks ns ON ns.symbol = ts.symbol "
         "WHERE ts.mf_net_share_chg_pct IS NOT NULL"
@@ -101,8 +118,9 @@ def run(only_date: str | None = None) -> int:
         # finishes after midnight IST -- see as_of.logical_trading_date's docstring.
         target = logical_trading_date() if only_date == "today" else only_date
         feats = feats[feats["date"] == target]
+    feats = only_changed(feats, rows[["symbol", "date", "cur_vs", "cur_rank"]])
     if feats.empty:
-        print("[OWN] No ownership-relative features to write.")
+        print("[OWN] No ownership-relative feature differs from what is stored.")
         return 0
 
     def _fval(v):

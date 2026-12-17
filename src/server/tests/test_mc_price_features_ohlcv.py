@@ -4,6 +4,8 @@ Every case here is a point-in-time property, not a value check: a feature may on
 data up to and including the row it describes. The two bugs these lock down both produced
 plausible-looking numbers while reading data the stock could not yet have made.
 """
+import re
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -107,3 +109,55 @@ class TestVolumeRatio:
     def test_nan_before_min_periods(self):
         out = compute_features(_ohlcv([100.0] * 5))
         assert out["mc_vol_ratio"].isna().all()
+
+
+class TestSessionsWindow:
+    """AF-20261217-10: the nightly step rewrote every technical_signals row of all history and timed out
+    at its 25 min budget under contention; --sessions N must touch only the newest N sessions."""
+
+    @staticmethod
+    def _run(monkeypatch, sessions):
+        import mc_price_features_ohlcv as m
+
+        all_dates = list(pd.bdate_range("2026-12-01", periods=15).strftime("%Y-%m-%d"))
+        written = []
+
+        class _Cur:
+            def executemany(self, sql, rows):
+                written.extend(rows)
+
+        class _Con:
+            def cursor(self):
+                return _Cur()
+
+            def commit(self):
+                pass
+
+        def fake_read_df(sql, params=()):
+            s = " ".join(sql.split())
+            if s.startswith("SELECT DISTINCT symbol"):
+                return pd.DataFrame({"symbol": ["AAA"]})
+            if "FROM stock_ohlcv" in s:
+                o = _ohlcv(list(range(100, 160)), start="2026-10-01")
+                return o
+            if "FROM technical_signals" in s and "symbol" in s:
+                keep = [d for d in all_dates if not ("date >= ?" in s and d < str(params[1]))]
+                return pd.DataFrame({"date": keep})
+            # global "newest N sessions" lookup
+            n = int(re.search(r"LIMIT (\d+)", s).group(1))
+            return pd.DataFrame({"date": sorted(all_dates)[-n:]})
+
+        monkeypatch.setattr(m, "read_df", fake_read_df)
+        monkeypatch.setattr(m, "connect", lambda: _Con())
+        monkeypatch.setattr(m, "translate", lambda s: s)
+        m.run(None) if sessions is None else m.run(None, sessions=sessions)
+        return sorted({r[-1] for r in written}), all_dates
+
+    def test_only_newest_sessions_are_updated(self, monkeypatch):
+        dates, all_dates = self._run(monkeypatch, 3)
+        assert dates == all_dates[-3:]
+
+    def test_default_is_the_bounded_window_the_nightly_step_relies_on(self, monkeypatch):
+        # queues.ts calls the script with no arguments, so the default IS the nightly behaviour.
+        dates, all_dates = self._run(monkeypatch, None)
+        assert dates == all_dates[-10:]

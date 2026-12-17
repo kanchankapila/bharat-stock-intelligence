@@ -38,3 +38,36 @@ def test_thin_day_and_small_sector_leave_features_na(monkeypatch):
 def test_empty_input_returns_empty():
     assert own.build_ownership_features(pd.DataFrame()).empty
     assert own.build_ownership_features(pd.DataFrame(columns=["symbol", "date"])).empty
+
+
+class TestOnlyChanged:
+    """AF-20261217-13: the nightly step re-UPDATEd all ~29,700 stamped rows one at a time (152 s of a 300 s
+    budget) although nearly every value already stored was identical."""
+
+    def test_rewrites_only_rows_whose_stored_value_differs(self):
+        import numpy as np
+        from ownership_relative import only_changed
+
+        feats = pd.DataFrame({
+            "symbol": ["A", "B", "C", "D"],
+            "date": ["2026-12-16"] * 4,
+            "mf_flow_vs_sector": [0.1234567, 1.5, pd.NA, 2.0],
+            "mf_flow_rank": [0.25, 0.5, 0.75, 1.0],
+        })
+        stored = pd.DataFrame({
+            "symbol": ["A", "B", "C", "D"],
+            "date": ["2026-12-16"] * 4,
+            # A: identical once stored as float32 (REAL); B: differs; C: both NULL; D: stored NULL, computed value
+            "cur_vs": [float(np.float32(0.1234567)), 9.9, None, None],
+            "cur_rank": [0.25, 0.5, 0.75, 1.0],
+        })
+        out = only_changed(feats, stored)
+        assert list(out["symbol"]) == ["B", "D"]
+
+    def test_a_row_with_nothing_stored_yet_is_written(self):
+        from ownership_relative import only_changed
+
+        feats = pd.DataFrame({"symbol": ["A"], "date": ["2026-12-17"],
+                              "mf_flow_vs_sector": [0.5], "mf_flow_rank": [0.5]})
+        stored = pd.DataFrame({"symbol": [], "date": [], "cur_vs": [], "cur_rank": []})
+        assert list(only_changed(feats, stored)["symbol"]) == ["A"]

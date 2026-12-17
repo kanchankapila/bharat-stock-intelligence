@@ -17,7 +17,8 @@ computes them correctly for every (symbol, date) in technical_signals and OVERWR
 possibly-stale.
 
 Run:
-    python mc_price_features_ohlcv.py                # all symbols/dates in technical_signals
+    python mc_price_features_ohlcv.py                # newest 10 sessions of technical_signals (nightly)
+    python mc_price_features_ohlcv.py --all          # all symbols/dates (after a repaired stock_ohlcv bar)
     python mc_price_features_ohlcv.py --symbols BEL,INFY
 """
 import argparse
@@ -104,7 +105,18 @@ def compute_features(ohlcv: pd.DataFrame) -> pd.DataFrame:
                "mc_52w_low_dist_pct", "mc_days_from_52wh", "mc_ytd_return", "mc_vol_ratio"]]
 
 
-def run(only: list[str] | None = None) -> dict:
+DEFAULT_SESSIONS = 10
+
+
+def run(only: list[str] | None = None, sessions: int | None = DEFAULT_SESSIONS) -> dict:
+    # sessions=N rewrites only technical_signals' newest N sessions; 0/None rewrites all history. The nightly
+    # step (queues.ts passes no args) used to rewrite all history and measured 27 min against a 25 min budget
+    # (AF-20261217-13); rows older than a few sessions only change when a stock_ohlcv bar is repaired, which
+    # is a manual `--all` run.
+    cutoff = None
+    if sessions:
+        newest = read_df(f"SELECT date FROM technical_signals GROUP BY date ORDER BY date DESC LIMIT {int(sessions)}")
+        cutoff = str(pd.to_datetime(newest["date"]).min().date())
     symbols_df = read_df(
         "SELECT DISTINCT symbol FROM technical_signals" +
         (f" WHERE symbol IN ({','.join(chr(39)+s+chr(39) for s in only)})" if only else "")
@@ -116,7 +128,8 @@ def run(only: list[str] | None = None) -> dict:
     updated, skipped = 0, 0
     for i, sym in enumerate(symbols):
         ts_dates = read_df(
-            "SELECT date FROM technical_signals WHERE symbol = ? ORDER BY date", (sym,)
+            "SELECT date FROM technical_signals WHERE symbol = ?" + (" AND date >= ?" if cutoff else "") + " ORDER BY date",
+            (sym, cutoff) if cutoff else (sym,),
         )
         if ts_dates.empty:
             continue
@@ -176,6 +189,8 @@ def run(only: list[str] | None = None) -> dict:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Point-in-time mc_* price feature recompute from stock_ohlcv")
     parser.add_argument("--symbols", help="Comma-separated specific NSE symbols")
+    parser.add_argument("--sessions", type=int, default=DEFAULT_SESSIONS, help="Only rewrite the newest N technical_signals sessions")
+    parser.add_argument("--all", action="store_true", help="Rewrite all history (slow: ~27 min for the universe)")
     args = parser.parse_args()
     only = [s.strip().upper() for s in args.symbols.split(",")] if args.symbols else None
-    run(only)
+    run(only, 0 if args.all else args.sessions)

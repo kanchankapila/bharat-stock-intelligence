@@ -47,13 +47,23 @@ const CATCHUP_STAGGER_MS = 5 * 60_000;
 export const HEAVY_MAKEUP_JOBS = new Set<string>([
   'ml-weekly-retrain', 'ml-weekly-data', 'dl-retrain-weekly', 'dl-trainer',
   'exit-policy-train', 'strategy-optimizer', 'backtest-optimizer', 'mover-study-weekly',
+  // AF-20261217-13: the 18:50 IST post-close batch (3-4.5 h). Its make-up ran 08:47-12:41 IST on
+  // 2026-12-17: six fetchers starved for Python slots held by the intraday jobs, nse_fo_activity refused
+  // a mid-session snapshot, and the run hit its budget guard.
+  'ml-daily-ops',
 ]);
 
 const MARKET_OPEN_MIN_IST = 9 * 60 + 15;    // 09:15 IST
 const MARKET_CLOSE_MIN_IST = 15 * 60 + 30;  // 15:30 IST
 const POST_CLOSE_BUFFER_MS = 15 * 60_000;
+/** A heavy run started this long before the open still runs into it. 270 min is the longest measured:
+ *  ml-daily-ops took 271 min on 2026-12-17 (jobRegistry graceMinutes 270). AF-20261217-13: its make-up was
+ *  requeued at 07:57 IST, before the open, so an "is the market open" test said no deferral; it started
+ *  08:47 and ran 4 h through the session. */
+const HEAVY_RUN_MAX_MIN = 270;
 
-/** ms from `now` until NSE's close (plus a buffer), or 0 if the market is not open.
+/** ms from `now` until NSE's close (plus a buffer) when a heavy run started now would touch the session
+ *  (from HEAVY_RUN_MAX_MIN before the open until the close, session days only), else 0.
  *
  *  Deliberately clock-only -- no holiday lookup. isMarketOpen() is async and reads the holiday
  *  calendar, and importing it here would make every orphan reclaim depend on that call
@@ -65,7 +75,7 @@ export function msUntilMarketCloseIST(now: number = Date.now()): number {
   const dow = ist.getUTCDay();
   if (dow === 0 || dow === 6) return 0;
   const minutes = ist.getUTCHours() * 60 + ist.getUTCMinutes();
-  if (minutes < MARKET_OPEN_MIN_IST || minutes >= MARKET_CLOSE_MIN_IST) return 0;
+  if (minutes < MARKET_OPEN_MIN_IST - HEAVY_RUN_MAX_MIN || minutes >= MARKET_CLOSE_MIN_IST) return 0;
   return (MARKET_CLOSE_MIN_IST - minutes) * 60_000 + POST_CLOSE_BUFFER_MS;
 }
 let _catchupSlot = 0;
@@ -425,10 +435,13 @@ export async function addJobWithCatchup(
           `is already active/waiting/delayed -- skipping duplicate catch-up.`,
         );
       } else {
-        const delay = _catchupSlot++ * CATCHUP_STAGGER_MS;
+        // A missed-slot catch-up honours the same placement rule as an orphan make-up (HEAVY_MAKEUP_JOBS).
+        const marketDeferMs = HEAVY_MAKEUP_JOBS.has(jobName) ? msUntilMarketCloseIST(now) : 0;
+        const delay = _catchupSlot++ * CATCHUP_STAGGER_MS + marketDeferMs;
         console.log(
           `[QUEUE] Job ${jobName} in ${queue.name} missed its scheduled run. ` +
-          `Catch-up queued with a ${delay / 60_000}min stagger.`,
+          `Catch-up queued with a ${delay / 60_000}min delay` +
+          (marketDeferMs > 0 ? ' (deferred past the NSE close).' : ' stagger.'),
         );
         const catchupOpts = { ...opts };
         delete catchupOpts.repeat;
