@@ -105,12 +105,13 @@ describe('session-start / Postgres socket probe', () => {
     await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
     try {
       const port = server.address().port;
-      writeFileSync(join(dir, '.env'), `POSTGRES_PORT="${port}"\n`);
       const source = readFileSync(new URL('./session-start.sh', import.meta.url), 'utf8');
       const block = source.slice(source.indexOf('  # pg_isready'), source.indexOf('  # ── token-reduction'));
       const command = `say() { printf '%s\\n' "$*"; }; problems=0;\n${block}`;
-      const env = { ...process.env, POSTGRES_PORT: '', POSTGRES_URL: '' };
-      const reachable = spawnSync('bash', ['-c', command], { cwd: dir, env, encoding: 'utf8', timeout: 6000 });
+      const env = { ...process.env, POSTGRES_PORT: String(port), POSTGRES_URL: '' };
+      const bash = pickBash();
+      expect(bash).not.toBeNull();
+      const reachable = spawnSync(bash, ['-c', command], { cwd: process.cwd(), env, encoding: 'utf8', timeout: 6000 });
       expect(reachable.error).toBeUndefined();
       expect(reachable.stdout).toContain(`Postgres reachable on 127.0.0.1:${port}`);
 
@@ -126,15 +127,15 @@ describe('session-start / Postgres socket probe', () => {
         };
       `);
       const start = Date.now();
-      const pending = spawnSync('bash', ['-c', command], {
-        cwd: dir, env: { ...env, NODE_OPTIONS: `--require=${preload}` }, encoding: 'utf8', timeout: 6000,
+      const pending = spawnSync(bash, ['-c', command], {
+        cwd: process.cwd(), env: { ...env, NODE_OPTIONS: `--require=${preload}` }, encoding: 'utf8', timeout: 6000,
       });
       expect(pending.error).toBeUndefined();
       expect(pending.stdout).toContain(`Postgres NOT reachable on 127.0.0.1:${port}`);
       expect(Date.now() - start).toBeLessThan(5500);
     } finally {
       await new Promise(resolve => server.close(resolve));
-      rmSync(dir, { recursive: true, force: true });
+      rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
     }
   }, 15_000);
 });
