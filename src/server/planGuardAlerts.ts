@@ -3,7 +3,8 @@
  *
  * Runs inside the 15-minute intraday pipeline (market hours only). Sends one Telegram message listing
  * plans that newly opened below their stop, touched the stop or target, opened above the entry zone
- * and never came back, or got high-impact bearish news after publication. Each (symbol, state) and
+ * and never came back, or got high-impact bearish news after publication. Older still-open picks
+ * (WATCHED_PLANS_SQL) report only stop and target touches, labelled with their plan date. Each (symbol, state) and
  * each headline is sent at most once per IST day. Report only: nothing here changes a score.
  */
 import { dbAll, dbGet, dbRun } from './dbAsync';
@@ -16,8 +17,36 @@ const KEY_PREFIX = 'plan_guard_alerted:';
 
 interface PlanRow {
   symbol: string; computed_at: unknown; entry_zone_low: number | null; entry_zone_high: number | null;
-  stop_loss: number | null; target_1: number | null;
+  stop_loss: number | null; target_1: number | null; current: boolean;
 }
+
+/**
+ * Every top-tier Buy published in the last 30 days (top 60 of its own run, the tier Best Picks and the
+ * evening digest publish), latest plan per stock, still inside valid_until and not yet through its stop
+ * or target in a session after publication. Watching only today's top 60 left a stock that dropped out
+ * of the list unwatched while its published plan was still open (AF-20261217-05). `current` marks the
+ * latest run; today's touches are judged from the live quote, not from stored bars.
+ */
+export const WATCHED_PLANS_SQL = `
+  WITH tiers AS (
+    SELECT symbol, computed_at, entry_zone_low, entry_zone_high, stop_loss, target_1, valid_until, unified_score,
+           ROW_NUMBER() OVER (PARTITION BY computed_at ORDER BY unified_score DESC) AS rn
+      FROM unified_recommendations
+     WHERE computed_at::date >= (SELECT MAX(computed_at) FROM unified_recommendations)::date - 30
+       AND classification IN ('Buy', 'Strong Buy') AND conviction_level IN ('S_ELITE', 'A_HIGH')),
+  latest AS (SELECT DISTINCT ON (symbol) * FROM tiers WHERE rn <= 60 ORDER BY symbol, computed_at DESC)
+  SELECT l.symbol, l.computed_at, l.entry_zone_low, l.entry_zone_high, l.stop_loss, l.target_1, l.unified_score,
+         l.computed_at = (SELECT MAX(computed_at) FROM unified_recommendations) AS current
+    FROM latest l
+   WHERE (l.valid_until IS NULL OR l.valid_until >= now())
+     AND NOT EXISTS (
+       SELECT 1 FROM intraday_ohlcv b
+        WHERE b.symbol = l.symbol
+          AND b.datetime >= ((l.computed_at::date + 1)::timestamp AT TIME ZONE 'Asia/Kolkata')
+          AND b.datetime < ((now() AT TIME ZONE 'Asia/Kolkata')::date::timestamp AT TIME ZONE 'Asia/Kolkata')
+          AND (b.low <= l.stop_loss OR b.high >= l.target_1))`;
+
+const OLDER_PLAN_STATES = new Set(['GAPPED_BELOW_STOP', 'STOP_HIT', 'STOP_AND_TARGET_TOUCHED', 'TARGET_HIT']);
 
 /** Pure: the alert lines not yet sent today, and the updated sent-set. */
 export function newAlertLines(
@@ -64,16 +93,10 @@ export function formatOpenActionableSummary(picks: OpenActionablePick[], istDate
 
 export async function sendPlanGuardAlerts(now: Date = new Date()): Promise<{ skipped?: string; sent: number }> {
   const live = await loadLiveQuotes();
-  // Same TOP tier the Best Picks page and the evening digest publish.
-  const plans = await dbAll<PlanRow>(
-    `SELECT symbol, computed_at, entry_zone_low, entry_zone_high, stop_loss, target_1
-       FROM unified_recommendations
-      WHERE computed_at = (SELECT MAX(computed_at) FROM unified_recommendations)
-        AND classification IN ('Buy', 'Strong Buy') AND conviction_level IN ('S_ELITE', 'A_HIGH')
-      ORDER BY unified_score DESC LIMIT 60`,
-  );
+  const plans = await dbAll<PlanRow>(`SELECT * FROM (${WATCHED_PLANS_SQL}) w ORDER BY current DESC, unified_score DESC`);
   if (!plans.length) return { skipped: 'no published plans', sent: 0 };
-  if (!sessionAfterPublish(plans[0].computed_at, live)) return { skipped: 'no live session since publication', sent: 0 };
+  const newest = plans.map((p) => String(p.computed_at)).sort().at(-1);
+  if (!sessionAfterPublish(newest, live)) return { skipped: 'no live session since publication', sent: 0 };
 
   const risk = await fetchEventRisk(plans.map((p) => ({ symbol: p.symbol, publishedAt: p.computed_at })));
   const items: Array<{ key: string; line: string }> = [];
@@ -82,10 +105,11 @@ export async function sendPlanGuardAlerts(now: Date = new Date()): Promise<{ ski
     const quote = live.quotes.get(p.symbol);
     const levels = planLevels(p as unknown as Record<string, unknown>);
     const check = livePlanCheck(levels, quote);
-    if (check?.invalidated) {
+    if (check?.invalidated && (p.current || OLDER_PLAN_STATES.has(check.state))) {
       const px = quote?.price != null ? ` (₹${quote.price})` : '';
-      items.push({ key: `${p.symbol}:${check.state}`, line: `• *${sanitizeMarkdown(p.symbol)}* ${sanitizeMarkdown(check.label)}${px}` });
-    } else if (check && quote?.price != null && (check.state === 'IN_ENTRY_ZONE' || check.state === 'BELOW_ENTRY')) {
+      const of = p.current ? '' : ` (plan of ${String(p.computed_at).slice(0, 10)})`;
+      items.push({ key: `${p.symbol}:${check.state}`, line: `• *${sanitizeMarkdown(p.symbol)}* ${sanitizeMarkdown(check.label)}${of}${px}` });
+    } else if (p.current && check && quote?.price != null && (check.state === 'IN_ENTRY_ZONE' || check.state === 'BELOW_ENTRY')) {
       openActionable.push({
         symbol: p.symbol,
         price: quote.price,

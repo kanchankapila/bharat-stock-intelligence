@@ -16,6 +16,8 @@ vi.mock('../telegramService', () => ({
   sanitizeMarkdown: (s: string) => s,
   telegramService: { isConfigured: async () => true, sendMarkdownMessage: mockSend },
 }));
+const mockLive = vi.hoisted(() => vi.fn());
+vi.mock('../liveQuotes', () => ({ loadLiveQuotes: mockLive }));
 const { dbAll, dbRun } = await import('../dbAsync');
 const { checkRecPlanHits } = await import('../recPlanAlerts');
 const { fetchPlanEvents } = await import('../planEvents');
@@ -147,5 +149,62 @@ describe('fetchPlanEvents SQL (AF-20261117-14)', () => {
        VALUES ('EVT', 'dividend', 'k1', '2026-11-24'), ('EVT', 'split', 'k2', '2026-12-15')`);
     const events = await fetchPlanEvents([{ symbol: 'EVT', validUntil: '2026-11-28' }], NOW);
     expect(events.get('EVT')).toEqual(['Ex-dividend 24 Nov']);
+  });
+});
+
+describe('WATCHED_PLANS_SQL: a published top-tier Buy is watched until its own stop, target or expiry (AF-20261217-05)', () => {
+  beforeEach(async () => {
+    mockSend.mockReset();
+    await dbRun(`DELETE FROM "${SCHEMA}".unified_recommendations`);
+    await dbRun(`DELETE FROM "${SCHEMA}".intraday_ohlcv WHERE symbol LIKE 'W%'`);
+    const fillers = Array.from({ length: 60 }, (_, i) => `('F${String(i).padStart(2, '0')}', 3, ${200 + i}, 'A_HIGH', 'Buy', NULL)`).join(', ');
+    await dbRun(
+      `INSERT INTO "${SCHEMA}".unified_recommendations
+         (symbol, computed_at, regime, unified_score, conviction_level, classification,
+          entry_zone_low, entry_zone_high, stop_loss, target_1, valid_until)
+       SELECT v.symbol, (d.t - v.ago)::text, 'BULL', v.score, v.conv, v.cls, 98, 102, 95, 110,
+              CASE WHEN v.valid_days IS NULL THEN NULL ELSE now() + v.valid_days * interval '1 day' END
+         FROM (SELECT (now() AT TIME ZONE 'Asia/Kolkata')::date AS t) d,
+              (VALUES ('WCUR', 0, 90, 'A_HIGH', 'Buy', 5), ('WNEW', 0, 80, 'S_ELITE', 'Strong Buy', 5),
+                      ('WOLD', 2, 70, 'A_HIGH', 'Buy', 5), ('WHIT', 2, 69, 'A_HIGH', 'Buy', 5),
+                      ('WSAME', 2, 67, 'A_HIGH', 'Buy', 5), ('WTODAY', 2, 66, 'A_HIGH', 'Buy', 5),
+                      ('WNEW', 2, 68, 'A_HIGH', 'Buy', 5), ('WEXP', 2, 65, 'A_HIGH', 'Buy', -1),
+                      ('WSELL', 2, 64, 'A_HIGH', 'Sell', 5), ('WLOW', 2, 63, 'B_MEDIUM', 'Buy', 5),
+                      ('WRANK', 3, 1, 'A_HIGH', 'Buy', 5), ${fillers}) AS v(symbol, ago, score, conv, cls, valid_days)`);
+    // WHIT touched its stop in a session after publication; WSAME only on its own publication day; WTODAY only today.
+    await dbRun(
+      `INSERT INTO "${SCHEMA}".intraday_ohlcv (symbol, datetime, open, high, low, close, volume, interval)
+       SELECT v.symbol, ((d.t - v.ago)::timestamp + interval '10 hours') AT TIME ZONE 'Asia/Kolkata', 96, 97, 94, 96, 10, '15m'
+         FROM (SELECT (now() AT TIME ZONE 'Asia/Kolkata')::date AS t) d,
+              (VALUES ('WHIT', 1), ('WSAME', 2), ('WTODAY', 0)) AS v(symbol, ago)`);
+  });
+
+  it('keeps older still-open picks beside the latest run, once per stock, and drops closed, expired, Sell, low-tier and past-rank picks', async () => {
+    const { WATCHED_PLANS_SQL } = await import('../planGuardAlerts');
+    const rows = await dbAll<{ symbol: string; current: boolean }>(
+      `SELECT symbol, current FROM (${WATCHED_PLANS_SQL}) w WHERE symbol LIKE 'W%' ORDER BY symbol`);
+    expect(rows.map((r) => `${r.symbol} ${r.current}`)).toEqual(
+      ['WCUR true', 'WNEW true', 'WOLD false', 'WSAME false', 'WTODAY false']);
+  });
+
+  it('alerts an older pick only on a stop or target touch, labelled with its plan date', async () => {
+    const { sendPlanGuardAlerts } = await import('../planGuardAlerts');
+    const today = (await dbAll<{ t: string }>(`SELECT ((now() AT TIME ZONE 'Asia/Kolkata')::date)::text AS t`))[0].t;
+    const asOf = new Date(`${today}T11:00:00+05:30`);
+    await dbRun(`DELETE FROM "${SCHEMA}".app_settings WHERE key = ?`, [`plan_guard_alerted:${today}`]);
+    const gappedUp = { price: 106, open: 105, high: 107, low: 104.5, changePct: 0, prevClose: 100 };
+    const stopped = { price: 96, open: 99, high: 99.5, low: 94.5, changePct: 0, prevClose: 100 };
+    mockLive.mockResolvedValue({
+      asOf: asOf.toISOString(), marketOpen: true,
+      quotes: new Map([['WCUR', { symbol: 'WCUR', ...gappedUp }], ['WOLD', { symbol: 'WOLD', ...gappedUp }],
+                       ['WSAME', { symbol: 'WSAME', ...stopped }]]),
+    });
+    await sendPlanGuardAlerts(asOf);
+    expect(mockSend).toHaveBeenCalledTimes(1);
+    const msg = String(mockSend.mock.calls[0][0]);
+    expect(msg).toContain('*WCUR* Opened above the entry zone');
+    expect(msg).not.toContain('WOLD');
+    expect(msg).toContain(`*WSAME* Stop touched today: plan invalid (plan of ${(await dbAll<{ d: string }>(
+      `SELECT (((now() AT TIME ZONE 'Asia/Kolkata')::date) - 2)::text AS d`))[0].d})`);
   });
 });
