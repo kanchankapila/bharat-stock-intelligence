@@ -11,7 +11,9 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "src", "s
 
 
 def _load(monkeypatch, **env):
-    for k in ("GEMINI_API_KEY", "LM_STUDIO_BASE_URL", "LLM_PROVIDER"):
+    for k in ("GEMINI_API_KEY", "LLM_PROVIDER",
+              "LM_STUDIO_BASE_URL", "LM_STUDIO_MODEL", "LM_STUDIO_API_KEY",
+              "AI_PROVIDER_LM_STUDIO_BASE_URL", "AI_PROVIDER_LM_STUDIO_MODEL", "AI_PROVIDER_LM_STUDIO_API_KEY"):
         monkeypatch.delenv(k, raising=False)
     for k, v in env.items():
         monkeypatch.setenv(k, v)
@@ -28,6 +30,18 @@ def test_no_gemini_key_and_no_lm_studio_still_raises(monkeypatch):
 def test_lm_studio_used_when_gemini_key_missing(monkeypatch):
     llm = _load(monkeypatch, LM_STUDIO_BASE_URL="http://localhost:1234/v1")
     assert type(llm.get_llm()).__name__ == "LMStudioChat"
+
+
+def test_existing_ai_provider_lm_studio_settings_are_used(monkeypatch):
+    llm = _load(
+        monkeypatch,
+        AI_PROVIDER_LM_STUDIO_BASE_URL="http://localhost:1234/v1",
+        AI_PROVIDER_LM_STUDIO_MODEL="qwen/qwen3.8-27b",
+        AI_PROVIDER_LM_STUDIO_API_KEY="local-test-key",
+    )
+    model = llm.get_llm()
+    assert model.base_url == "http://localhost:1234/v1"
+    assert model.model == "qwen/qwen3.8-27b"
 
 
 def test_invoke_posts_openai_payload_and_strips_think(monkeypatch):

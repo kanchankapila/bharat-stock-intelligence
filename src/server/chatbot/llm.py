@@ -22,7 +22,7 @@ _THINK = re.compile(r"<think>.*?</think>", re.S)
 
 
 def _lm_studio_url() -> str:
-    return os.getenv("LM_STUDIO_BASE_URL", "").rstrip("/")
+    return (os.getenv("LM_STUDIO_BASE_URL") or os.getenv("AI_PROVIDER_LM_STUDIO_BASE_URL", "")).rstrip("/")
 
 
 def _make_lm_studio_chat():
@@ -50,7 +50,7 @@ def _make_lm_studio_chat():
 
         def _generate(self, messages, stop=None, run_manager=None, **kwargs):
             r = requests.post(f"{self.base_url}/chat/completions", json=self._payload(messages, False),
-                              headers={"Authorization": f"Bearer {os.getenv('LM_STUDIO_API_KEY', 'sk-lmstudio')}"},
+                              headers={"Authorization": f"Bearer {os.getenv('LM_STUDIO_API_KEY') or os.getenv('AI_PROVIDER_LM_STUDIO_API_KEY', 'sk-lmstudio')}"},
                               timeout=self.timeout)
             r.raise_for_status()
             text = _THINK.sub("", r.json()["choices"][0]["message"]["content"] or "").strip()
@@ -58,7 +58,7 @@ def _make_lm_studio_chat():
 
         def _stream(self, messages, stop=None, run_manager=None, **kwargs):
             with requests.post(f"{self.base_url}/chat/completions", json=self._payload(messages, True),
-                               headers={"Authorization": f"Bearer {os.getenv('LM_STUDIO_API_KEY', 'sk-lmstudio')}"},
+                               headers={"Authorization": f"Bearer {os.getenv('LM_STUDIO_API_KEY') or os.getenv('AI_PROVIDER_LM_STUDIO_API_KEY', 'sk-lmstudio')}"},
                                timeout=self.timeout, stream=True) as r:
                 r.raise_for_status()
                 in_think = False
@@ -73,7 +73,8 @@ def _make_lm_studio_chat():
                     if "</think>" in delta:
                         in_think = False
 
-    return LMStudioChat(base_url=_lm_studio_url(), model=os.getenv("LM_STUDIO_MODEL", "qwen3-8b"))
+    model = os.getenv("LM_STUDIO_MODEL") or os.getenv("AI_PROVIDER_LM_STUDIO_MODEL", "qwen3-8b")
+    return LMStudioChat(base_url=_lm_studio_url(), model=model)
 
 
 def get_llm():
