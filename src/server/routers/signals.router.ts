@@ -283,9 +283,11 @@ export const signalsRouter = router({
     }),
 
   getSignalTracking: publicProcedure
-    .input(z.object({ days: z.number().default(30) }).optional())
+    .input(z.object({ days: z.number().default(30), limit: z.number().int().min(1).max(20000).optional() }).optional())
     .query(async ({ input }) => {
       const days = input?.days ?? 30;
+      // `limit` keeps the newest N rows (AF-20261217-09): without it the window is returned whole, 31.6 MB for 30 days.
+      const limit = input?.limit;
       // Latest close per signal symbol. Was `WHERE (symbol, date) IN (SELECT symbol, MAX(date)
       // FROM stock_ohlcv GROUP BY symbol)` (full GROUP BY + re-scan), then a ROW_NUMBER()
       // window CTE -- both scanned the ENTIRE 42M-row stock_ohlcv hypertable (live-verified
@@ -313,7 +315,8 @@ export const signalsRouter = router({
         ) lp ON true
         WHERE us.signal_generated_at >= ?
         ORDER BY us.signal_generated_at DESC
-      `, [daysAgoIso(days)]);
+        ${limit ? 'LIMIT ?' : ''}
+      `, limit ? [daysAgoIso(days), limit] : [daysAgoIso(days)]);
     }),
 
   setAISignalMinConfidence: adminProcedure

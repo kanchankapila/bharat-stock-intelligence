@@ -156,7 +156,9 @@
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px -12px rgba(0, 0, 0, 0.5);
 }
 .v6-root .v5-kpi-val,
-.v6-root .v5-mini-val {
+.v6-root .v5-kpi-value,
+.v6-root .v5-mini-val,
+.v6-root .v5-mini-value {
   font-family: var(--font-data);
   font-feature-settings: "tnum", "zero";
 }
