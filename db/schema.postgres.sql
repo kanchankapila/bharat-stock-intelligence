@@ -3215,6 +3215,17 @@ CREATE INDEX idx_nse_stocks_symbol_gin ON public.nse_stocks USING gin (symbol gi
 CREATE INDEX idx_nse_symbol ON public.nse_stocks USING btree (symbol);
 CREATE UNIQUE INDEX uq_nse_stocks_symbol ON public.nse_stocks USING btree (symbol);
 
+-- ── nse_symbol_isin ─────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS "nse_symbol_isin" (
+  "symbol" TEXT NOT NULL,
+  "isin" TEXT NOT NULL,
+  "series" TEXT,
+  "first_seen" DATE NOT NULL,
+  "last_seen" DATE NOT NULL,
+  PRIMARY KEY ("symbol", "isin")
+);
+CREATE INDEX idx_nse_symbol_isin_isin ON public.nse_symbol_isin USING btree (isin);
+
 -- ── nse_universe_history ─────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS "nse_universe_history" (
   "date" DATE NOT NULL,

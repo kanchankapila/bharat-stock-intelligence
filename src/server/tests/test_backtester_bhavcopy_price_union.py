@@ -31,7 +31,18 @@ def _fake_read_df(nse_universe_rows=None, adjustment_rows=None, stock_ohlcv_rows
     adjustment_rows = adjustment_rows if adjustment_rows is not None else []
     stock_ohlcv_rows = stock_ohlcv_rows if stock_ohlcv_rows is not None else []
 
+    import re
+
     def fake(query, *args, **kwargs):
+        # every symbol is a distinct INE equity: the admission filter (AF-20261213-08) passes it
+        if 'FROM nse_symbol_isin WHERE symbol IN' in query:
+            syms = re.findall(r"'([^']+)'", query)
+            return pd.DataFrame([(s, 'INE' + s) for s in syms], columns=['symbol', 'isin'])
+        if 'FROM nse_symbol_isin WHERE isin IN' in query:
+            syms = [i[3:] for i in re.findall(r"'([^']+)'", query)]
+            return pd.DataFrame([(s, 'INE' + s) for s in syms], columns=['symbol', 'isin'])
+        if 'SELECT symbol, date FROM stock_ohlcv' in query:
+            return pd.DataFrame([], columns=['symbol', 'date'])
         if 'FROM ohlcv_adjustment_factors' in query:
             cols = ['symbol', 'ex_date', 'factor']
             return pd.DataFrame(adjustment_rows, columns=cols)

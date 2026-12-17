@@ -100,6 +100,28 @@ def _kelly_fraction(win_prob: float | None, target: float | None, entry: float, 
     return min(max(f, 0.0), MAX_KELLY_FRAC)
 
 
+
+RENAMED_COVERAGE = 0.90
+
+
+def fill_rejections(isins: dict, dates: dict, successor_dates: dict) -> dict:
+    """Why a bhavcopy-only symbol must NOT be admitted to the survivorship fill (AF-20261213-08).
+
+    Only a delisted EQUITY belongs there. Keyed by symbol; admitted symbols are absent.
+    not_equity: any non-INE ISIN (INF fund/ETF, IN9 rights entitlement or partly paid).
+    no_isin: nothing proves what it is. renamed_duplicate: the old ticker of a company whose
+    successor symbol in stock_ohlcv already covers >= RENAMED_COVERAGE of its days.
+    """
+    out = {}
+    for sym, ids in isins.items():
+        if not ids:
+            out[sym] = 'no_isin'
+        elif not all(i.startswith('INE') for i in ids):
+            out[sym] = 'not_equity'
+        elif dates.get(sym) and len(dates[sym] & successor_dates.get(sym, set())) >= RENAMED_COVERAGE * len(dates[sym]):
+            out[sym] = 'renamed_duplicate'
+    return out
+
 class Backtester:
     def __init__(self):
         self.conn = connect()
@@ -294,15 +316,28 @@ class Backtester:
         """
         if not symbols:
             return pd.DataFrame()
-        sym_list = "','".join(symbols)
         try:
-            df = read_df(f"""
-                SELECT symbol, date, open, high, low, close, volume
-                FROM nse_universe_history
-                WHERE symbol IN ('{sym_list}') AND series IN ('EQ','BE')
-                  AND date BETWEEN '{start}' AND '{end}'
-                ORDER BY symbol, date
-            """)
+            isins = self._symbol_isins(symbols)
+            candidates = [s for s in symbols if isins.get(s) and all(i.startswith('INE') for i in isins[s])]
+            df = pd.DataFrame()
+            if candidates:
+                sym_list = "','".join(candidates)
+                df = read_df(f"""
+                    SELECT symbol, date, open, high, low, close, volume
+                    FROM nse_universe_history
+                    WHERE symbol IN ('{sym_list}') AND series IN ('EQ','BE')
+                      AND date BETWEEN '{start}' AND '{end}'
+                    ORDER BY symbol, date
+                """)
+            rejected = fill_rejections(
+                isins, *self._renamed_inputs(df, candidates, isins, start, end))
+            if rejected:
+                kinds = pd.Series(list(rejected.values())).value_counts().to_dict()
+                print(f"[Backtester] survivorship fill rejected {len(rejected)} symbols: {kinds}")
+            df = df[~df['symbol'].isin(rejected)] if not df.empty else df
+            if df.empty:
+                return df
+            sym_list = "','".join(df['symbol'].unique())
             fac = read_df(f"""
                 SELECT symbol, ex_date, factor FROM ohlcv_adjustment_factors
                 WHERE symbol IN ('{sym_list}')
@@ -334,6 +369,43 @@ class Backtester:
         print(f"[Backtester] bhavcopy fallback: {df['symbol'].nunique()} symbols, "
               f"{len(df)} bars, {n_adj} split adjustments applied")
         return df
+
+    @staticmethod
+    def _symbol_isins(symbols: list[str]) -> dict[str, set[str]]:
+        sym_list = "','".join(symbols)
+        rows = read_df(f"SELECT symbol, isin FROM nse_symbol_isin WHERE symbol IN ('{sym_list}')")
+        out: dict[str, set[str]] = {s: set() for s in symbols}
+        for sym, isin in zip(rows['symbol'], rows['isin']):
+            out.setdefault(sym, set()).add(str(isin))
+        return out
+
+    @staticmethod
+    def _renamed_inputs(df, candidates, isins, start, end):
+        """(dates, successor_dates) per candidate: the days it has bars, and the days any OTHER
+        symbol sharing its ISIN has bars in stock_ohlcv (the renamed company's new ticker)."""
+        if df.empty:
+            return {}, {}
+        all_isins = sorted({i for s in candidates for i in isins[s]})
+        isin_list = "','".join(all_isins)
+        peers = read_df(f"SELECT symbol, isin FROM nse_symbol_isin WHERE isin IN ('{isin_list}')")
+        by_isin: dict[str, set[str]] = {}
+        for sym, isin in zip(peers['symbol'], peers['isin']):
+            by_isin.setdefault(str(isin), set()).add(sym)
+        successors = {s: set().union(*(by_isin.get(i, set()) for i in isins[s])) - {s} for s in candidates}
+        peer_syms = sorted(set().union(*successors.values())) if successors else []
+        peer_dates: dict[str, set] = {}
+        if peer_syms:
+            peer_list = "','".join(peer_syms)
+            bars = read_df(f"""SELECT symbol, date FROM stock_ohlcv
+                WHERE symbol IN ('{peer_list}') AND date BETWEEN '{start}' AND '{end}'
+                  AND COALESCE(is_suspect, 0) = 0""")
+            for sym, d in zip(bars['symbol'], pd.to_datetime(bars['date'])):
+                peer_dates.setdefault(sym, set()).add(d)
+        dates: dict[str, set] = {}
+        for sym, d in zip(df['symbol'], pd.to_datetime(df['date'])):
+            dates.setdefault(sym, set()).add(d)
+        succ = {s: set().union(*(peer_dates.get(p, set()) for p in successors[s])) for s in dates}
+        return dates, succ
 
     def load_nifty(self, start: str, end: str) -> pd.Series:
         sym_list = "','".join(NIFTY_SYMBOLS)

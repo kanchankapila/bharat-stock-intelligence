@@ -28,6 +28,10 @@ THE THREE THINGS MOST BACKTESTS GET WRONG, AND WHAT IS DONE HERE
    `Backtester.load_bhavcopy_adjusted` (reused, not duplicated -- it already handles the
    raw-vs-split-adjusted seam a naive UNION would reintroduce), mirroring the pattern
    `breakout_classifier.py` already uses. Disable with --no-survivorship-fill to measure the bias.
+   2026-12-13 (AF-20261213-08): the fill admits only delisted EQUITIES. Of 1,084 bhavcopy-only symbols, 496 were
+   ETFs/funds (INF ISIN), 219 rights entitlements (-RE), 140 old tickers of companies already held under the new
+   symbol (written off at -100% on the rename), 216 real equities. Every verdict recorded before that date came
+   from the unfiltered fill; measurement.md carries the reruns as `WAS ->`.
 
 2. LOOK-AHEAD. A rank computed from date D's close cannot be traded at date D's close. Entry
    and exit are both at the NEXT session's OPEN, so a position formed on D is bought at D+1
@@ -141,7 +145,11 @@ DEFAULT_START = '2021-01-01'
 # (RELIANCE 2022-06-16). is_suspect already removes the known-bad ones; this catches whatever
 # slipped through. Every clamp is COUNTED and REPORTED -- a run that clamps a lot is not
 # trustworthy and must say so rather than silently absorbing it into the mean.
-RETURN_CLAMP_PCT = 50.0
+# 2026-12-13 (AF-20261213-08): 50 -> 300. This is a JUDGEMENT made after seeing results, not a frozen rule: a +-50% cap
+# on a 21-session holding return truncated genuine winners (73 clamped holdings in the momentum book, 3 at 300), a bias
+# against high-variance factors that the write-off at MISSING_EXIT_PCT does not share. Readings at 50 are kept beside
+# the 300 ones in measurement.md. Clamped counts are still reported.
+RETURN_CLAMP_PCT = 300.0
 
 # Missing-exit convention (2026-08-10). A position whose next-rebalance price is absent used to
 # contribute exactly 0% to the strategy while being silently DROPPED from the benchmark two
@@ -477,6 +485,7 @@ def load_price_panel(start: str = DEFAULT_START,
     if px.empty:
         raise RuntimeError(f"no stock_ohlcv rows in {start}..{end}")
     px['date'] = pd.to_datetime(px['date']).dt.strftime('%Y-%m-%d')
+    px = _drop_funds(px)
     n_base = px['symbol'].nunique()
 
     if survivorship_fill:
@@ -1157,6 +1166,22 @@ def _add_beta_and_idio_vol(px: pd.DataFrame) -> pd.DataFrame:
     # NIFTY50 is a market proxy, not an investable constituent of this cross-section.
     px = px[px['symbol'] != 'NIFTY50']
     return px
+
+
+def _drop_funds(px: pd.DataFrame) -> pd.DataFrame:
+    """Drop symbols whose every recorded ISIN is a fund (not INE...): NIFTYBEES sat in the low-volatility
+    book as a cash-like holding (AF-20261213-08). Symbols with no ISIN row stay: only a provable fund goes."""
+    try:
+        funds = read_df("SELECT symbol FROM nse_symbol_isin GROUP BY symbol "
+                        "HAVING bool_and(isin NOT LIKE 'INE%')")
+    except Exception as e:                                  # noqa: BLE001
+        print(f"[FactorBacktest] WARNING: fund drop skipped ({str(e)[:110]}); funds stay in the panel.",
+              file=sys.stderr)
+        return px
+    drop = set(funds['symbol']) & set(px['symbol'].unique())
+    if drop:
+        print(f"[FactorBacktest] dropped {len(drop)} fund symbols from stock_ohlcv (non-INE ISIN)")
+    return px[~px['symbol'].isin(drop)]
 
 
 def _fill_delisted(px: pd.DataFrame, start: str, end: str) -> pd.DataFrame:

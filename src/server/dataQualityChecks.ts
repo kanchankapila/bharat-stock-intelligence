@@ -628,6 +628,12 @@ const TABLE_FRESHNESS_CHECKS: TableFreshnessConfig[] = [
   { id: 'tl-sector-members-freshness', label: 'tl_sector_members (Trendlyne sector/industry member lists, ISIN keyed)',
     category: 'macro', critical: false, table: 'tl_sector_members', dateColumn: 'snapshot_date',
     nativeDateColumn: true, tradingDayAware: false, warnDays: 9, failDays: 16 },
+  // NSE symbol -> ISIN (2026-12-13, AF-20261213-08), see nse_symbol_isin_fetcher.py. The backtest survivorship fill fails
+  // closed on a symbol it has no ISIN for, so a stale table silently shrinks the delisted-name fill; last_seen only
+  // advances when --recent runs, so this reads stale if nobody schedules or runs it.
+  { id: 'nse-symbol-isin-freshness', label: 'nse_symbol_isin (bhavcopy ISIN per symbol, survivorship-fill admission)',
+    category: 'ohlcv', critical: false, table: 'nse_symbol_isin', dateColumn: 'last_seen',
+    nativeDateColumn: true, tradingDayAware: false, warnDays: 45, failDays: 120 },
   { id: 'concall-takeaways-recency', label: 'concall_takeaways (AI concall tone/takeaway)',
     category: 'fundamentals', critical: false, table: 'concall_takeaways', dateColumn: 'announcement_date', warnDays: 14 },
   // 2026-08-07 urls.txt open-source sourcing pass -- see mc_corporate_actions_fetcher.py /

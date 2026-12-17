@@ -92,15 +92,18 @@ class TestMissingExitSymmetry:
         assert r['universe_per_period_pct'] < 0   # benchmark took the same hit
 
     def test_the_convention_is_not_clamped_away(self):
-        """RETURN_CLAMP_PCT is a bad-bar guard for OBSERVED prices; clamping a -100% write-off
-        to -50% would quietly restore the optimism."""
-        assert abs(fb.MISSING_EXIT_PCT) > fb.RETURN_CLAMP_PCT
+        """The observed-price guard must not clamp the separate missing-exit write-off."""
         px = _panel(delist={'SYM11'}, delist_from=30)
         deep = fb.run_backtest(px, 'momentum_12_1', rebalance_days=5, top_k=3,
                                cost_bps_per_side=0.0, missing_exit_pct=-100.0)
         mild = fb.run_backtest(px, 'momentum_12_1', rebalance_days=5, top_k=3,
                                cost_bps_per_side=0.0, missing_exit_pct=-10.0)
+        beyond_clamp = fb.run_backtest(
+            px, 'momentum_12_1', rebalance_days=5, top_k=3,
+            cost_bps_per_side=0.0, missing_exit_pct=-(fb.RETURN_CLAMP_PCT + 1),
+        )
         assert deep['net_per_period_pct'] < mild['net_per_period_pct']
+        assert beyond_clamp['net_per_period_pct'] < deep['net_per_period_pct']
 
     def test_summary_reports_the_assumption(self):
         r = fb.run_backtest(_panel(), 'momentum_12_1', rebalance_days=5, top_k=3)
