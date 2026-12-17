@@ -1296,8 +1296,11 @@ async function processMlDailyOps(job: Job): Promise<{ success: boolean; skipped?
   // right before this fix, which failed ml-daily-ops outright since this is a T.run() step).
   // Same "give it real headroom for a once-daily batch step" pattern already applied to
   // screener_performance.py/quant-eod-sync/alphaQuant.score elsewhere in this file.
-  await T.run('performance-tracker', () => runPython('performance_tracker.py', ['--horizon', '5'], 15 * 60_000));
-  await runPython('performance_tracker.py', ['--horizon', '15'], 15 * 60_000)
+  // The 2026-12-15 run had grown to 235,590 resolved outcomes and hit the 15min budget under
+  // nightly DB contention. Prior 224k-row runs completed in ~7min; double the old budget to
+  // 30min, leaving clear headroom while the parent job's 390min grace remains unchanged.
+  await T.run('performance-tracker', () => runPython('performance_tracker.py', ['--horizon', '5'], 30 * 60_000));
+  await runPython('performance_tracker.py', ['--horizon', '15'], 30 * 60_000)
     .catch(e => T.fail('performance_tracker(15)', e));
 
   // ── feature-matrix hygiene (2026-07-31 bias audit) ──────────────────────────────
@@ -1805,8 +1808,12 @@ async function processMlWeeklyRetrain(_job: Job): Promise<{ success: boolean; sk
   // Soft failure: if ml-ensemble-train crashes (e.g. ValueError in score_pending), log the
   // warning but let the weekly job continue to breakout_classifier, strategy-optimizer, etc.
   // and always reach T.finish() so the heartbeat is written.
+  // 2026-12-13: killed at its 90min budget in the 12-13 chain (training rows had grown: 26 -> 90+ min over recent
+  // weeks). Re-run alone the same day: 16:05:55 -> 17:23:29 = 77.6min, exit 0, registered id 442 (so 90min left 16%
+  // headroom, not the 2x the neighbouring steps carry). 150min = 1.9x that measurement; the worker lockDuration
+  // (6h) and the job's graceMinutes (390) still dwarf it.
   await T.run('ml-ensemble-train', tolerateCompletedCrash(T, 'ml-ensemble-train',
-    () => runPython('ml_ensemble.py', ['--train', '--tune', '--score', '--label', 'triple_barrier'], 90 * 60_000)))
+    () => runPython('ml_ensemble.py', ['--train', '--tune', '--score', '--label', 'triple_barrier'], 150 * 60_000)))
     .catch(e => T.fail('ml-ensemble-train', e));
   // cs-ranker-train REMOVED 2026-08-31 alongside the daily score and the blend weight:
   // training a model whose live CV AUC (0.176) is worse than a coin flip only spends

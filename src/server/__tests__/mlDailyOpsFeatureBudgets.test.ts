@@ -17,4 +17,16 @@ describe('ml-daily-ops full-universe feature budgets', () => {
       expect(match![1].trim()).toBe('10 * 60_000');
     },
   );
+
+  it.each(['5', '15'])(
+    'gives performance_tracker horizon %s at least the measured 30-minute budget',
+    (horizon) => {
+      const match = queuesSource.match(
+        new RegExp(`runPython\\('performance_tracker\\.py', \\['--horizon', '${horizon}'\\], ([^\\n)]+)\\)`),
+      );
+
+      expect(match, `performance_tracker horizon ${horizon} runPython call not found`).not.toBeNull();
+      expect(match![1].trim()).toBe('30 * 60_000');
+    },
+  );
 });

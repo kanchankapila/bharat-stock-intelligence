@@ -27,6 +27,17 @@ describe('promotion-gate training steps are tracked by StepTracker, not a bare .
   });
 });
 
+// AF-20261213-09: ml_ensemble --train ran 77.6 min standalone on an idle host (2026-12-13) and
+// was killed at its 90 min budget inside the weekly chain the same day. Budget >= ~1.9x standalone.
+describe('ml-ensemble-train budget covers its measured runtime', () => {
+  const src = readFileSync(join(__dirname, '..', 'queues.ts'), 'utf8');
+  it('allows about twice the 77.6 min standalone run', () => {
+    const m = src.match(/runPython\('ml_ensemble\.py', \['--train', '--tune', '--score'[^\]]*\], (\d+) \* 60_000\)/);
+    expect(m, 'ml_ensemble.py --train call not found in queues.ts').not.toBeNull();
+    expect(Number(m![1])).toBeGreaterThanOrEqual(150);
+  });
+});
+
 // AF-20261119-18: breakout scores once per run (train, then score with the active model), and the
 // retired no-edge movement predictor stays off the nightly chain.
 describe('nightly model chain does no redundant or retired work', () => {
