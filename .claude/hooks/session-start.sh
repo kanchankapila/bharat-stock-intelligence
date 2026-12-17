@@ -45,7 +45,25 @@ if [ "${CLAUDE_CODE_REMOTE:-}" != "true" ]; then
   say "[session-start] local environment — checking, not installing."
   problems=0
 
-  [ -d node_modules ] || { say "  ! node_modules missing — run: npm install"; problems=$((problems+1)); }
+  # pm2 starts bharat-server and engine-worker from tsx/dist/cli.mjs (ecosystem.config.cjs). A
+  # half-wiped node_modules keeps the directory but not the file: on 2026-12-16 both apps crashed
+  # at import for ~10 h while pm2 listed them online (AF-20261217-01).
+  [ -f node_modules/tsx/dist/cli.mjs ] || { say "  ! node_modules incomplete (no tsx/dist/cli.mjs) — run: npm ci, then pm2 restart bharat-server engine-worker"; problems=$((problems+1)); }
+
+  # Informational, not a verification problem: nothing scheduled runs while this is down.
+  app_port="${PORT:-$(grep -E '^[[:space:]]*PORT[[:space:]]*=' .env 2>/dev/null | head -1 | cut -d= -f2- | tr -d "[:space:]\"'")}"
+  app_port="${app_port:-3000}"
+  if node -e '
+    const req = require("node:http").get({ host: "127.0.0.1", port: Number(process.argv[1]), path: "/api/health", timeout: 3000 },
+      res => { res.resume(); process.exit(res.statusCode === 200 ? 0 : 1); });
+    req.on("error", () => process.exit(1));
+    req.on("timeout", () => { req.destroy(); process.exit(1); });
+  ' "$app_port" 2>/dev/null; then
+    say "  ✓ bharat-server answers on 127.0.0.1:$app_port/api/health"
+  else
+    say "  ! bharat-server NOT answering on 127.0.0.1:$app_port/api/health — no scheduled job runs; read logs/pm2-err.log (pm2 'online' is not proof)"
+  fi
+
 
   if [ -d backend-python/venv ]; then
     say "  ✓ backend-python/venv present (PYTHON_PATH production uses)"

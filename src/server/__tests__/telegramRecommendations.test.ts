@@ -134,6 +134,14 @@ describe('splitForTelegram', () => {
 });
 
 describe('renderDigest', () => {
+  it('shows the entry zone the R:R was computed from (worst fill = zone high)', () => {
+    // MOTHERSON 2026-12-16: SL 164.85, T1 177.29, R:R 1.19 from zone high 170.54. Showing only
+    // the zone low (167.46) made the printed numbers imply R:R 3.77.
+    const text = renderDigest(digest({ longTerm: [pick({
+      entry: 167.46, entryHigh: 170.54, stopLoss: 164.85, target: 177.29, riskReward: 1.19,
+    })] }));
+    expect(text).toContain('Entry 167.46–170.54 · SL 164.85 · Target 177.29 · R:R 1.19 (from 170.54)');
+  });
   it('does not attach a stale hard-coded denominator to active engine coverage', () => {
     const text = renderDigest(digest({ longTerm: [pick({ engineCoverage: 2 })] }));
     expect(text).toContain('2 contributing engines');

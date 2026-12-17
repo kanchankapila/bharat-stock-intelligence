@@ -35,6 +35,8 @@ export interface Pick {
   score: number | null;
   conviction: string | null;
   entry: number | null;
+  /** Top of the entry zone; the ranker computes risk_reward from it (worst fill). */
+  entryHigh?: number | null;
   stopLoss: number | null;
   target: number | null;
   riskReward: number | null;
@@ -185,6 +187,7 @@ export async function fetchLongTermPicks(limit = MAX_PICKS_PER_HORIZON): Promise
       score: r.unified_score,
       conviction: r.conviction_level,
       entry: r.entry_zone_low,
+      entryHigh: r.entry_zone_high,
       stopLoss: r.stop_loss,
       target: r.target_1,
       riskReward: r.risk_reward,
@@ -212,7 +215,7 @@ export async function fetchLongTermPicks(limit = MAX_PICKS_PER_HORIZON): Promise
 export async function fetchUnifiedIntradayPicks(limit = MAX_PICKS_PER_HORIZON): Promise<Pick[]> {
   const rows = await dbAll<any>(
     `SELECT symbol, unified_score, conviction_level, classification,
-            entry_zone_low, stop_loss, target_1, risk_reward, sector,
+            entry_zone_low, entry_zone_high, stop_loss, target_1, risk_reward, sector,
             trade_reasoning, screener_names_json, engine_coverage_count, bullish_screener_count
        FROM unified_recommendations
       WHERE substring(computed_at, 1, 10) = (
@@ -233,6 +236,7 @@ export async function fetchUnifiedIntradayPicks(limit = MAX_PICKS_PER_HORIZON): 
       score: r.unified_score,
       conviction: r.conviction_level,
       entry: r.entry_zone_low,
+      entryHigh: r.entry_zone_high,
       stopLoss: r.stop_loss,
       target: r.target_1,
       riskReward: r.risk_reward,
@@ -398,10 +402,12 @@ function renderPick(p: Pick, idx: number): string {
   if (p.planEvents?.length) lines.push(`📅 Before this plan expires: ${sanitizeMarkdown(p.planEvents.join(' · '))}`);
 
   if (p.entry != null || p.stopLoss != null || p.target != null) {
+    const zone = p.entryHigh != null && p.entry != null && p.entryHigh > p.entry;
     const rr = p.riskReward != null && Number.isFinite(p.riskReward)
-      ? ` · R:R ${p.riskReward.toFixed(2)}`
+      ? ` · R:R ${p.riskReward.toFixed(2)}${zone ? ` (from ${fmtPrice(p.entryHigh!)})` : ''}`
       : '';
-    lines.push(`💰 Entry ${fmtPrice(p.entry)} · SL ${fmtPrice(p.stopLoss)} · Target ${fmtPrice(p.target)}${rr}`);
+    const entry = zone ? `${fmtPrice(p.entry)}–${fmtPrice(p.entryHigh!)}` : fmtPrice(p.entry);
+    lines.push(`💰 Entry ${entry} · SL ${fmtPrice(p.stopLoss)} · Target ${fmtPrice(p.target)}${rr}`);
   }
 
   // The narrative's count is confluence's own scoring set; the screener line uses the ranker's
