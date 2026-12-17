@@ -171,6 +171,18 @@ class _Con:
         pass
 
 
+def test_eligible_list_comes_from_the_latest_bhavcopy_session_when_stock_ohlcv_runs_a_day_ahead():
+    df, dates = _bhav()
+    _set(df, "S0", dates[-1], close=105.0, high=105.0)
+    sessions = pd.DatetimeIndex(list(dates) + [dates[-1] + pd.offsets.BDay(1)])   # stock_ohlcv only
+    f = cah.build_frame(df, P, sessions)
+    live = cah.live_lists(f, sessions, P, complete=set(dates))
+    assert live["latest_session"] == dates[-1].date().isoformat()
+    assert [c["symbol"] for c in live["candidates"]] == ["S0"]
+    assert live["in_trade_formed"] == dates[-2].date().isoformat()
+    assert live["calendar_latest"] == sessions[-1].date().isoformat()
+
+
 def test_a_changed_rule_is_refused_as_protocol_drift():
     con = _Con({"hash": "0000000000000000", "protocol": {}})
     with pytest.raises(cah.ProtocolDrift):

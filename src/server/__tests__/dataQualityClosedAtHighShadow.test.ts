@@ -55,4 +55,16 @@ describe('closed-at-high-shadow-freshness', () => {
       /await runPython\('closed_at_high_shadow\.py', \['--persist'\], [^)]*\)\n\s*\.catch\(e => T\.fail\('closed_at_high_shadow', e\)\);/,
     );
   });
+
+  it('the pre-open job refetches the bhavcopy and rebuilds the eligible list before the open', () => {
+    // NSE usually publishes the day's file near 23:55 IST, after ml-daily-ops, so without this the list is a day late.
+    const queues = readFileSync(join(__dirname, '..', 'queues.ts'), 'utf8').replace(/\r\n/g, '\n');
+    const start = queues.indexOf("'intraday-preopen-daily', {}");
+    const body = queues.slice(start, queues.indexOf('T.finish()', start));
+    const bhav = body.indexOf("runPython('nse_bhavcopy_fetcher.py', []");
+    const arm = body.indexOf("runPython('closed_at_high_shadow.py', ['--persist']");
+    expect(start).toBeGreaterThan(0);
+    expect(bhav).toBeGreaterThan(0);
+    expect(arm).toBeGreaterThan(bhav);
+  });
 });

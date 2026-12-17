@@ -206,9 +206,15 @@ def summarise(days: list, p: dict = PROTOCOL) -> dict:
             "verdict_event_days": p["verdict_event_days"]}
 
 
-def live_lists(f: pd.DataFrame, sessions: pd.DatetimeIndex, p: dict = PROTOCOL) -> dict:
-    """Events on the latest session (watch the next open) and on the one before (entered at the latest open)."""
-    out = {"latest_session": sessions[-1].date().isoformat(), "candidates": [], "in_trade": [],
+def live_lists(f: pd.DataFrame, sessions: pd.DatetimeIndex, p: dict = PROTOCOL, complete: set | None = None) -> dict:
+    """Events on the latest bhavcopy session (watch the next open) and on the one before (entered at the latest open).
+    `calendar_latest` is the newest session on the union calendar; past `latest_session` means NSE's file for it has
+    not landed yet, so the list is for an open that may already have happened."""
+    calendar_latest = sessions[-1].date().isoformat()
+    if complete is not None:
+        sessions = pd.DatetimeIndex([d for d in sessions if d in complete])
+    out = {"latest_session": sessions[-1].date().isoformat(), "calendar_latest": calendar_latest,
+           "candidates": [], "in_trade": [],
            "in_trade_formed": sessions[-2].date().isoformat() if len(sessions) > 1 else None}
     for r in f[(f.date == sessions[-1]) & f.event].sort_values("adt_lacs", ascending=False).itertuples():
         out["candidates"].append({"symbol": r.symbol, "ret_pct": round(r.ret * 100, 2), "close": float(r.close),
@@ -282,7 +288,7 @@ def run(con, persist: bool = False, protocol: dict = PROTOCOL) -> dict:
                if d >= pd.Timestamp(protocol["start_date"]) and d not in ready and d.date().isoformat() not in done]
     out = {"protocol_hash": h, "protocol": protocol, "in_sample": IN_SAMPLE,
            "generated_at": dt.datetime.now().astimezone().isoformat(timespec="seconds"),
-           "summary": summarise(days, protocol), "live": live_lists(f, sessions, protocol),
+           "summary": summarise(days, protocol), "live": live_lists(f, sessions, protocol, complete),
            "pending": pending, "sessions": days}
     if persist:
         con.execute('INSERT INTO app_settings (key, value, "updatedAt") VALUES (?, ?, now()) '

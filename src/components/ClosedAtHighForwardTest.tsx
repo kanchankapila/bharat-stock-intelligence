@@ -111,6 +111,11 @@ export function ClosedAtHighForwardTest({ onSelectStock }: { onSelectStock: (sym
               <div className="border-b border-slate-800 bg-slate-950/50 px-3 py-2">
                 <p className="text-xs font-bold text-white">Eligible for the next open</p>
                 <p className="text-[10px] text-slate-500">Closed at the high on {live?.latest_session ?? '—'}; buy only if the next open is below the max entry price</p>
+                {live?.calendar_latest && live?.latest_session && live.calendar_latest > live.latest_session && (
+                  <p className="mt-1 text-[10px] font-semibold text-amber-400">
+                    NSE's file for {live.calendar_latest} is not loaded yet, so this list is for an open that has already passed. It is rebuilt at 07:50 IST.
+                  </p>
+                )}
               </div>
               {(live?.candidates ?? []).length === 0 ? (
                 <p className="px-3 py-4 text-xs text-slate-400">No stock qualified on {live?.latest_session ?? 'the latest session'}. That happens on about half of sessions.</p>

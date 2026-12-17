@@ -3,6 +3,11 @@
 Written 2026-12-17, before any forward session exists (the latest bhavcopy row in the database when the rules were
 written was 2026-12-16). Research only: it changes no score, weight, published call or entry.
 
+Amendment, 2026-12-17 about 21:00 IST, before the first `--persist` and before any D+1 outcome existed (the
+2026-12-17 bhavcopy was loaded): the grading wait and the union session calendar below were added so a bhavcopy
+day not yet loaded cannot be graded as a two-night hold. It changes when a session is graded, not how. The
+snapshot is also rebuilt at 07:50 IST by the pre-open job, because NSE usually publishes after the evening run.
+
 ## Question
 Owner question (2026-12-17): from which stocks made a high on which day, is there a pattern that predicts the next
 day's move? A next-day event study over every EQ stock, 2021-01-01..2026-12-16 (research/out/af-20261217-12/), answered

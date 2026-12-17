@@ -3031,6 +3031,10 @@ export async function initQueues(): Promise<boolean> {
         await T.runQuiet('pcr_fetcher_preopen', () => runPython('pcr_fetcher.py', ['--gex'], 90_000));
         await T.runQuiet('intraday_regime', () => runPython('intraday_regime.py', [], 60_000));
         await T.runQuiet('intraday_ranker_preopen', () => runPython('intraday_ranker.py', [], 5 * 60_000));
+        // NSE usually publishes the day's bhavcopy near 23:55 IST, after ml-daily-ops has fetched, so the closed-at-high
+        // eligible list built there is most nights for an open already past (AF-20261217-12). Rebuild it before the open.
+        await T.runQuiet('nse_bhavcopy_preopen', () => runPython('nse_bhavcopy_fetcher.py', [], 5 * 60_000));
+        await T.runQuiet('closed_at_high_preopen', () => runPython('closed_at_high_shadow.py', ['--persist'], 5 * 60_000));
         const verdict = T.finish();
         return { skipped: false, success: verdict.ok, failedSteps: verdict.failedSteps, monitorAlreadyRecorded: verdict.monitorAlreadyRecorded };
       },
