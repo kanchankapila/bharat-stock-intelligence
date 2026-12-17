@@ -161,22 +161,25 @@ describe('WATCHED_PLANS_SQL: a published top-tier Buy is watched until its own s
     await dbRun(
       `INSERT INTO "${SCHEMA}".unified_recommendations
          (symbol, computed_at, regime, unified_score, conviction_level, classification,
-          entry_zone_low, entry_zone_high, stop_loss, target_1, valid_until)
+          entry_zone_low, entry_zone_high, stop_loss, target_1, valid_until, generated_at)
        SELECT v.symbol, (d.t - v.ago)::text, 'BULL', v.score, v.conv, v.cls, 98, 102, 95, 110,
-              CASE WHEN v.valid_days IS NULL THEN NULL ELSE now() + v.valid_days * interval '1 day' END
+              CASE WHEN v.valid_days IS NULL THEN NULL ELSE now() + v.valid_days * interval '1 day' END,
+              ((d.t - v.ago - 1)::timestamp + interval '22 hours 30 minutes') AT TIME ZONE 'Asia/Kolkata'
          FROM (SELECT (now() AT TIME ZONE 'Asia/Kolkata')::date AS t) d,
               (VALUES ('WCUR', 0, 90, 'A_HIGH', 'Buy', 5), ('WNEW', 0, 80, 'S_ELITE', 'Strong Buy', 5),
                       ('WOLD', 2, 70, 'A_HIGH', 'Buy', 5), ('WHIT', 2, 69, 'A_HIGH', 'Buy', 5),
                       ('WSAME', 2, 67, 'A_HIGH', 'Buy', 5), ('WTODAY', 2, 66, 'A_HIGH', 'Buy', 5),
+                      ('WPRE', 2, 62, 'A_HIGH', 'Buy', 5),
                       ('WNEW', 2, 68, 'A_HIGH', 'Buy', 5), ('WEXP', 2, 65, 'A_HIGH', 'Buy', -1),
                       ('WSELL', 2, 64, 'A_HIGH', 'Sell', 5), ('WLOW', 2, 63, 'B_MEDIUM', 'Buy', 5),
                       ('WRANK', 3, 1, 'A_HIGH', 'Buy', 5), ${fillers}) AS v(symbol, ago, score, conv, cls, valid_days)`);
-    // WHIT touched its stop in a session after publication; WSAME only on its own publication day; WTODAY only today.
+    // A run dated D is published the evening before D. WHIT touched its stop on D+1, WSAME on D itself (both
+    // after publication); WPRE only on D-1, before publication; WTODAY only today (left to the live quote).
     await dbRun(
       `INSERT INTO "${SCHEMA}".intraday_ohlcv (symbol, datetime, open, high, low, close, volume, interval)
        SELECT v.symbol, ((d.t - v.ago)::timestamp + interval '10 hours') AT TIME ZONE 'Asia/Kolkata', 96, 97, 94, 96, 10, '15m'
          FROM (SELECT (now() AT TIME ZONE 'Asia/Kolkata')::date AS t) d,
-              (VALUES ('WHIT', 1), ('WSAME', 2), ('WTODAY', 0)) AS v(symbol, ago)`);
+              (VALUES ('WHIT', 1), ('WSAME', 2), ('WPRE', 3), ('WTODAY', 0)) AS v(symbol, ago)`);
   });
 
   it('keeps older still-open picks beside the latest run, once per stock, and drops closed, expired, Sell, low-tier and past-rank picks', async () => {
@@ -184,7 +187,7 @@ describe('WATCHED_PLANS_SQL: a published top-tier Buy is watched until its own s
     const rows = await dbAll<{ symbol: string; current: boolean }>(
       `SELECT symbol, current FROM (${WATCHED_PLANS_SQL}) w WHERE symbol LIKE 'W%' ORDER BY symbol`);
     expect(rows.map((r) => `${r.symbol} ${r.current}`)).toEqual(
-      ['WCUR true', 'WNEW true', 'WOLD false', 'WSAME false', 'WTODAY false']);
+      ['WCUR true', 'WNEW true', 'WOLD false', 'WPRE false', 'WTODAY false']);
   });
 
   it('alerts an older pick only on a stop or target touch, labelled with its plan date', async () => {
@@ -197,14 +200,14 @@ describe('WATCHED_PLANS_SQL: a published top-tier Buy is watched until its own s
     mockLive.mockResolvedValue({
       asOf: asOf.toISOString(), marketOpen: true,
       quotes: new Map([['WCUR', { symbol: 'WCUR', ...gappedUp }], ['WOLD', { symbol: 'WOLD', ...gappedUp }],
-                       ['WSAME', { symbol: 'WSAME', ...stopped }]]),
+                       ['WPRE', { symbol: 'WPRE', ...stopped }]]),
     });
     await sendPlanGuardAlerts(asOf);
     expect(mockSend).toHaveBeenCalledTimes(1);
     const msg = String(mockSend.mock.calls[0][0]);
     expect(msg).toContain('*WCUR* Opened above the entry zone');
     expect(msg).not.toContain('WOLD');
-    expect(msg).toContain(`*WSAME* Stop touched today: plan invalid (plan of ${(await dbAll<{ d: string }>(
+    expect(msg).toContain(`*WPRE* Stop touched today: plan invalid (plan of ${(await dbAll<{ d: string }>(
       `SELECT (((now() AT TIME ZONE 'Asia/Kolkata')::date) - 2)::text AS d`))[0].d})`);
   });
 });

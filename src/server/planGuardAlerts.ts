@@ -23,13 +23,14 @@ interface PlanRow {
 /**
  * Every top-tier Buy published in the last 30 days (top 60 of its own run, the tier Best Picks and the
  * evening digest publish), latest plan per stock, still inside valid_until and not yet through its stop
- * or target in a session after publication. Watching only today's top 60 left a stock that dropped out
+ * or target after publication (generated_at: a run dated D is published the evening before D, so D's
+ * own session counts). Watching only today's top 60 left a stock that dropped out
  * of the list unwatched while its published plan was still open (AF-20261217-05). `current` marks the
  * latest run; today's touches are judged from the live quote, not from stored bars.
  */
 export const WATCHED_PLANS_SQL = `
   WITH tiers AS (
-    SELECT symbol, computed_at, entry_zone_low, entry_zone_high, stop_loss, target_1, valid_until, unified_score,
+    SELECT symbol, computed_at, generated_at, entry_zone_low, entry_zone_high, stop_loss, target_1, valid_until, unified_score,
            ROW_NUMBER() OVER (PARTITION BY computed_at ORDER BY unified_score DESC) AS rn
       FROM unified_recommendations
      WHERE computed_at::date >= (SELECT MAX(computed_at) FROM unified_recommendations)::date - 30
@@ -42,7 +43,7 @@ export const WATCHED_PLANS_SQL = `
      AND NOT EXISTS (
        SELECT 1 FROM intraday_ohlcv b
         WHERE b.symbol = l.symbol
-          AND b.datetime >= ((l.computed_at::date + 1)::timestamp AT TIME ZONE 'Asia/Kolkata')
+          AND b.datetime > COALESCE(l.generated_at, l.computed_at::date::timestamp AT TIME ZONE 'Asia/Kolkata')
           AND b.datetime < ((now() AT TIME ZONE 'Asia/Kolkata')::date::timestamp AT TIME ZONE 'Asia/Kolkata')
           AND (b.low <= l.stop_loss OR b.high >= l.target_1))`;
 
@@ -121,7 +122,8 @@ export async function sendPlanGuardAlerts(now: Date = new Date()): Promise<{ ski
       });
     }
     for (const h of risk.get(p.symbol) ?? []) {
-      items.push({ key: `${p.symbol}:news:${h}`, line: `• *${sanitizeMarkdown(p.symbol)}* news since plan: ${sanitizeMarkdown(h)}` });
+      const of = p.current ? '' : ` (plan of ${String(p.computed_at).slice(0, 10)})`;
+      items.push({ key: `${p.symbol}:news:${h}`, line: `• *${sanitizeMarkdown(p.symbol)}*${of} news since plan: ${sanitizeMarkdown(h)}` });
     }
   }
 
