@@ -285,9 +285,10 @@ export const TelegramAlertsPage: React.FC<TelegramAlertsPageProps> = ({ onSelect
         appears here tomorrow. A stock's long-term Buy is re-issued daily while it stays a Buy; those re-issues are the
         same position, counted once from the first plan until it stops, reaches target or is graded. Success = target
         first among positions that hit one level; a target touched before a later stop counts as target, Trail is a
-        trailing stop that fired at or above entry (recorded from 2026-12-17; earlier ones count as Stop), and Both means
-        target and stop in the same 15-min tick. Break-even = the success rate the plans' own target and stop distances
-        need to stop losing money, before costs. Net = mean graded return after the next-open fill and costs. Long-term
+        trailing stop that fired at or above the published entry price (recorded from 2026-12-17; earlier ones count as
+        Stop), and Both means target and stop in the same 15-min tick. Break-even = the success rate the plans' own target
+        and stop distances need to stop losing money, before costs; it treats every non-target exit as a full stop-loss, so
+        it is conservative once Trail is non-zero. Net = mean graded return after the next-open fill and costs. Long-term
         positions stay open for weeks, so their "no level" count includes positions still running. These levels are
         scoring_engine's and can differ from the Best Picks plan for the same stock.
       </p>

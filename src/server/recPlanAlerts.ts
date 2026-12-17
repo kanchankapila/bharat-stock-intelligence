@@ -107,23 +107,37 @@ export const HIT_KIND_SQL = `(CASE
   WHEN stop_alerted_at IS NOT NULL THEN 'STOP'
 END)`;
 
+/** The IST date a plan stopped being open: first stop, target or grading; an expired plan with none, at its horizon. */
+const closedOn = (a: string) => `COALESCE(
+  (LEAST(${a}.stop_alerted_at, ${a}.target_alerted_at, ${a}.resolved_at) AT TIME ZONE 'Asia/Kolkata')::date,
+  CASE WHEN ${a}.status <> 'ACTIVE' THEN ${a}.signal_date + (COALESCE(${a}.horizon_days, 15) * 7 / 5)::int END)`;
+
 /**
- * Row `r` opens a position (AF-20261217-06): no earlier plan of the same stock, timeframe and source is still open on
- * r's signal date. scoring_engine re-issues a long-term plan every day while the stock stays a Buy; those re-issues are
- * the same position, so counting each would count one move up to 15 times. A plan is open until its first stop,
- * target or grading (whichever is first, IST date) falls on or before r's signal date.
- * The 60-day lookback only bounds the scan: long-term plans resolve ~27 days after signal (measured 2026-12-17).
+ * Row `r` opens a position (AF-20261217-06). scoring_engine re-issues a long-term plan every day while the stock stays a
+ * Buy; a re-issue while a position is open is that position, not a new trade. Positions chain per stock, timeframe and
+ * source: the first plan opens one, and the next opens with the first plan signalled on or after the day the current
+ * position's own plan closed (a trader who was stopped out re-enters on the next Buy, even while older re-issues are
+ * still open). Open positions (no close yet) take every later re-issue.
  */
-export const POSITION_START_SQL = `NOT EXISTS (
-  SELECT 1 FROM recommendation_log p
-   WHERE p.symbol = r.symbol
-     AND COALESCE(p.timeframe, '') = COALESCE(r.timeframe, '')
-     AND p.source IS NOT DISTINCT FROM r.source
-     AND p.rec_type IN ('BUY', 'STRONG_BUY')
-     AND p.signal_date < r.signal_date
-     AND p.signal_date >= r.signal_date - 60
-     AND (LEAST(p.stop_alerted_at, p.target_alerted_at, p.resolved_at) IS NULL
-          OR (LEAST(p.stop_alerted_at, p.target_alerted_at, p.resolved_at) AT TIME ZONE 'Asia/Kolkata')::date > r.signal_date))`;
+export const POSITION_START_SQL = `r.id IN (
+  WITH RECURSIVE starts AS (
+    SELECT * FROM (
+      SELECT DISTINCT ON (symbol, COALESCE(timeframe, ''), source)
+             id, symbol, timeframe, source, signal_date, ${closedOn('f')} AS closed_on
+        FROM recommendation_log f
+       WHERE rec_type IN ('BUY', 'STRONG_BUY') AND ${ALERTED_PLAN_SQL}
+       ORDER BY symbol, COALESCE(timeframe, ''), source, signal_date, id) seed
+    UNION ALL
+    SELECT n.* FROM starts s
+     CROSS JOIN LATERAL (
+       SELECT p.id, p.symbol, p.timeframe, p.source, p.signal_date, ${closedOn('p')} AS closed_on
+         FROM recommendation_log p
+        WHERE p.symbol = s.symbol AND COALESCE(p.timeframe, '') = COALESCE(s.timeframe, '')
+          AND p.source IS NOT DISTINCT FROM s.source AND p.rec_type IN ('BUY', 'STRONG_BUY')
+          AND p.signal_date > s.signal_date AND p.signal_date >= s.closed_on
+        ORDER BY p.signal_date, p.id LIMIT 1) n
+     WHERE s.closed_on IS NOT NULL)
+  SELECT id FROM starts)`;
 
 /** When the plan's own outcome happened: a target stamp (TARGET or same-tick BOTH) wins over a later stop. */
 export const HIT_AT_SQL = `COALESCE(target_alerted_at, stop_alerted_at)`;

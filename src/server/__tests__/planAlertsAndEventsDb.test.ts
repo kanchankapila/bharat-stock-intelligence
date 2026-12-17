@@ -99,7 +99,7 @@ describe('HIT_KIND_SQL classifies by alert order (AF-20261217-04)', () => {
 });
 
 describe('POSITION_START_SQL: one position per stock while its plan is open (AF-20261217-06)', () => {
-  it('a re-issued plan joins the open position; a plan after the position closed starts a new one', async () => {
+  it('a re-issued plan joins the open position; the first plan after that position closed starts the next', async () => {
     const { POSITION_START_SQL } = await import('../recPlanAlerts');
     await dbRun(`DELETE FROM "${SCHEMA}".recommendation_log WHERE symbol LIKE 'EP%'`);
     await dbRun(
@@ -114,13 +114,24 @@ describe('POSITION_START_SQL: one position per stock while its plan is open (AF-
               ('EPC', 'BUY', '2026-11-04', now(), 'long_term', 'scoring_engine', 'ACTIVE', 100, 95, 110, NULL, NULL),
               ('EPD', 'BUY', '2026-11-02', now(), 'long_term', 'scoring_engine', 'ACTIVE', 100, 95, 110, NULL, NULL),
               ('EPD', 'BUY', '2026-11-03', now(), NULL, 'technical_scan', 'ACTIVE', 100, 95, 110, NULL, NULL)`);
+    // EPE: the first plan stops on 11-05 while the 11-03 re-issue is still open; the 11-06 Buy is a re-entry.
+    // EPF: an EXPIRED plan that was never stamped or graded closes at its horizon (5 sessions ~ 7 days, 11-09).
+    await dbRun(
+      `INSERT INTO "${SCHEMA}".recommendation_log
+         (symbol, rec_type, signal_date, generated_at, timeframe, source, status, horizon_days, entry_price, stop_loss, target_1, stop_alerted_at)
+       VALUES ('EPE', 'BUY', '2026-11-02', now(), 'long_term', 'scoring_engine', 'ACTIVE', 15, 100, 95, 110, '2026-11-05T05:00:00Z'),
+              ('EPE', 'BUY', '2026-11-03', now(), 'long_term', 'scoring_engine', 'ACTIVE', 15, 100, 90, 110, NULL),
+              ('EPE', 'BUY', '2026-11-06', now(), 'long_term', 'scoring_engine', 'ACTIVE', 15, 96, 91, 106, NULL),
+              ('EPF', 'BUY', '2026-11-02', now(), 'long_term', 'scoring_engine', 'EXPIRED', 5, 100, 95, 110, NULL),
+              ('EPF', 'BUY', '2026-11-05', now(), 'long_term', 'scoring_engine', 'ACTIVE', 5, 100, 95, 110, NULL),
+              ('EPF', 'BUY', '2026-11-12', now(), 'long_term', 'scoring_engine', 'ACTIVE', 5, 100, 95, 110, NULL)`);
     const rows = await dbAll<{ k: string }>(
       `SELECT r.symbol || ' ' || r.signal_date::text AS k FROM "${SCHEMA}".recommendation_log r
         WHERE r.symbol LIKE 'EP%' AND ${POSITION_START_SQL} ORDER BY 1`);
     // EPB's first plan stopped on 11-03 (IST), the day of the next plan: that plan enters on 11-04 as a new position.
     expect(rows.map(r => r.k)).toEqual([
       'EPA 2026-11-02', 'EPB 2026-11-02', 'EPB 2026-11-03', 'EPC 2026-11-02', 'EPC 2026-11-04',
-      'EPD 2026-11-02', 'EPD 2026-11-03',
+      'EPD 2026-11-02', 'EPD 2026-11-03', 'EPE 2026-11-02', 'EPE 2026-11-06', 'EPF 2026-11-02', 'EPF 2026-11-12',
     ]);
   });
 });
