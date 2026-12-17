@@ -16,7 +16,7 @@ describe('job readiness registry', () => {
     expect(entries.filter(j => j.jobName === 'company-profiles-sync')).toHaveLength(1);
     expect(entries.find(j => j.jobName === 'company-profiles-sync')).toMatchObject({
       scheduled: true,
-      cronPatterns: ['30 0 * * 0'],
+      cronPatterns: ['15 19 * * 6'],
     });
   });
 });

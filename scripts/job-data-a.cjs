@@ -14,10 +14,10 @@ b.push(j('research-premarket','Pre-Market Research','08:30 IST','Mon-Fri','Resea
 b.push(j('outcome-resolver','Outcome Resolver','09:30 IST','Mon-Fri','Research','Trade P&L resolution','Python','outcome_resolver.py'));
 b.push(j('research-postclose','Post-Close Research','16:15 IST','Mon-Fri','Research','Post-close report','Internal','DB data'));
 b.push(j('chatbot-reingest','Chatbot Reingest','01:30 IST','Daily','ML/AI','Embeddings re-ingestion','Ollama','news_articles, stock_fundamentals'));
-b.push(j('agent-data-scientist','Agent: Data Scientist','07:00 IST','Mon-Fri','Agent','Data quality report','Python','agents/data_scientist_agent.py'));
-b.push(j('agent-strategist','Agent: Strategist','08:50 IST','Mon-Fri','Agent','Strategy picks','Python','agents/strategist_agent.py'));
-b.push(j('agent-auditor','Agent: Auditor','16:30 IST','Mon-Fri','Agent','Trade audit report','Python','agents/auditor_agent.py'));
-b.push(j('agent-optimizer','Agent: Optimizer','17:30 IST','Mon-Fri','Agent','ML weight optimization','Python','agents/optimizer_agent.py'));
+b.push(j('agent-data-scientist','Agent: Data Scientist','00:45 IST','Tue-Sat','Agent','Data quality report','Python','agents/data_scientist_agent.py'));
+b.push(j('agent-strategist','Agent: Strategist','01:05 IST','Tue-Sat','Agent','Strategy picks','Python','agents/strategist_agent.py'));
+b.push(j('agent-auditor','Agent: Auditor','01:25 IST','Tue-Sat','Agent','Trade audit report','Python','agents/auditor_agent.py'));
+b.push(j('agent-optimizer','Agent: Optimizer','02:10 IST','Tue-Sat','Agent','ML weight optimization','Python','agents/optimizer_agent.py'));
 b.push(j('stock-scoring','Stock Scoring','18:30 IST','Mon-Fri','Scoring','Composite score recalc','Internal','recalculateScores()'));
 b.push(j('quant-scoring','Quant Scoring','20:50 IST','Mon-Fri','Scoring','Quantitative scoring','Internal','quantScoringService'));
 b.push(j('confluence-compute','Confluence Compute','22:30-07:59 IST (30min)','Daily','Confluence','Signal computation','Python','confluence_compute.py'));

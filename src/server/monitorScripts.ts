@@ -326,13 +326,13 @@ export const MONITOR_SCRIPTS = [
     category: 'Data',
     critical: false,
     description: 'Fetches Trendlyne company descriptions and scores high-growth potential via the configured AI provider.',
-    // Weekly, Sunday 06:00 IST (sync.jobs.ts 'sync-company-profiles', 30 0 * * 0): the AI
-    // backend is weekend-only local LM Studio (AF-20261202-04); the universe is sharded by week.
-    schedule: 'Weekly (Sunday 06:00 IST), universe sharded by week',
+    // Weekly, Sunday 00:45 IST (sync.jobs.ts 'sync-company-profiles', 15 19 * * 6 UTC): the AI
+    // backend is the local LM Studio model (AF-20261202-04), run after 00:30 IST; sharded by week.
+    schedule: 'Weekly (Sunday 00:45 IST), universe sharded by week',
     pyScript: null,
     queueName: 'company-profiles-sync',
     staleLimitHours: 360,
-    cronPatterns: ['30 0 * * 0'],
+    cronPatterns: ['15 19 * * 6'],
     graceMinutes: 260,
     disabledReason: (process.env.GEMINI_API_KEY || process.env.LM_STUDIO_BASE_URL)
       ? undefined

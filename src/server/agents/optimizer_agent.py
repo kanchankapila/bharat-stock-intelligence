@@ -7,7 +7,6 @@ overall win rate stays below 50% for 5+ consecutive days.
 import json
 import sys
 from collections import defaultdict
-from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -15,6 +14,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 import requests
 from sqlalchemy import text
+from as_of import logical_trading_date
 from db_compat import get_engine, translate
 from narrative_client import get_narrative
 
@@ -28,7 +28,9 @@ def _clamp(v: float) -> float:
 
 
 def run() -> dict:
-    today = datetime.now().strftime("%Y-%m-%d")
+    # Runs at 00:45-02:10 IST, after the evening chain: "today" is the trading day whose close
+    # was just processed, not the calendar date the clock has already rolled to (AF-20261217-11).
+    today = logical_trading_date()
 
     with ENGINE.connect() as conn:
         # 30-day audit rows

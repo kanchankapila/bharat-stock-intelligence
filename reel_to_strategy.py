@@ -3,6 +3,8 @@ import os
 import shutil
 import subprocess
 
+import requests
+
 
 WHISPER_MODEL = "small"
 AUDIO_FILENAME = "temp_reel_audio.mp3"
@@ -76,14 +78,32 @@ def transcribe_audio(audio_path: str, model_size: str) -> str:
     return result["text"].strip()
 
 
-def generate_python_strategy(transcript: str, api_key: str) -> str:
-    """Ask Gemini for Python code and validate its syntax before returning it."""
-    if not api_key.strip():
-        raise ValueError("Set GEMINI_API_KEY before requesting code generation")
-    from google import genai
+def _lm_studio_url() -> str:
+    return (os.environ.get("LM_STUDIO_BASE_URL") or os.environ.get("AI_PROVIDER_LM_STUDIO_BASE_URL", "")).rstrip("/")
+
+
+def _lm_studio_complete(prompt: str) -> str:
+    r = requests.post(
+        f"{_lm_studio_url()}/chat/completions",
+        headers={"Authorization": f"Bearer {os.environ.get('LM_STUDIO_API_KEY') or os.environ.get('AI_PROVIDER_LM_STUDIO_API_KEY', 'sk-lmstudio')}"},
+        json={
+            "model": os.environ.get("LM_STUDIO_MODEL") or os.environ.get("AI_PROVIDER_LM_STUDIO_MODEL", ""),
+            "messages": [{"role": "user", "content": prompt}],
+            "temperature": 0.2,
+        },
+        timeout=900,
+    )
+    r.raise_for_status()
+    return r.json()["choices"][0]["message"]["content"]
+
+
+def generate_python_strategy(transcript: str, api_key: str = "") -> str:
+    """Ask the local LM Studio model (Gemini only when LM Studio is unconfigured) for Python
+    code and validate its syntax before returning it."""
+    if not _lm_studio_url() and not api_key.strip():
+        raise ValueError("Set LM_STUDIO_BASE_URL (or GEMINI_API_KEY) before requesting code generation")
 
     print("[3/3] Converting transcript into Python trading strategy...")
-    client = genai.Client(api_key=api_key)
     prompt = f"""
     You are an expert algorithmic trading developer.
     Read the following audio transcript from a trading Reel. It may be in Hindi,
@@ -98,19 +118,23 @@ def generate_python_strategy(transcript: str, api_key: str) -> str:
     Transcript:
     "{transcript}"
     """
-    response = client.models.generate_content(
-        model="gemini-3.5-flash-lite",
-        contents=prompt,
-    )
-    if not response.text:
+    if _lm_studio_url():
+        text = _lm_studio_complete(prompt)
+    else:
+        from google import genai
+
+        text = genai.Client(api_key=api_key).models.generate_content(
+            model="gemini-3.5-flash-lite", contents=prompt,
+        ).text
+    if not text:
         raise ValueError("The model returned no strategy code")
-    return clean_generated_code(response.text)
+    return clean_generated_code(text)
 
 
 def main() -> None:
     api_key = os.environ.get("GEMINI_API_KEY", "")
-    if not api_key:
-        raise RuntimeError("Set GEMINI_API_KEY in the environment")
+    if not api_key and not _lm_studio_url():
+        raise RuntimeError("Set LM_STUDIO_BASE_URL (or GEMINI_API_KEY) in the environment")
 
     reel_url = "https://www.instagram.com/reel/DgmHjZ4spQ4/?jplx=MXc0ZnNlenN2NjBoZA=="
     try:

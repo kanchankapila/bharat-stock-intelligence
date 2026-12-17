@@ -143,10 +143,10 @@ export const JOB_REGISTRY: JobScheduleEntry[] = [
   // critical:false — a single missed slice is made up by the next one; only a sustained outage
   // matters, which the 60min grace against a 20min cadence is what catches.
   { jobName: 'trendlyne-catchup', label: 'Trendlyne Catch-up Slice', cronPattern: '*/15 0-15,20-23 * * *', graceMinutes: 60, critical: false }, // 21:30-01:29 IST excluded: post-close peak (AF-20260917-24)
-  { jobName: 'agent-data-scientist', label: 'Agent: Data Scientist', cronPattern: '30 1 * * 1-5', graceMinutes: 60, critical: false },
-  { jobName: 'agent-strategist', label: 'Agent: Strategist', cronPattern: '20 3 * * 1-5', graceMinutes: 60, critical: false },
-  { jobName: 'agent-auditor', label: 'Agent: Auditor', cronPattern: '10 11 * * 1-5', graceMinutes: 60, critical: false },
-  { jobName: 'agent-optimizer', label: 'Agent: Optimizer', cronPattern: '0 12 * * 1-5', graceMinutes: 60, critical: false },
+  { jobName: 'agent-data-scientist', label: 'Agent: Data Scientist', cronPattern: '15 19 * * 1-5', graceMinutes: 60, critical: false },
+  { jobName: 'agent-strategist', label: 'Agent: Strategist', cronPattern: '35 19 * * 1-5', graceMinutes: 60, critical: false },
+  { jobName: 'agent-auditor', label: 'Agent: Auditor', cronPattern: '55 19 * * 1-5', graceMinutes: 60, critical: false },
+  { jobName: 'agent-optimizer', label: 'Agent: Optimizer', cronPattern: '40 20 * * 1-5', graceMinutes: 60, critical: false },
   // graceMinutes 45 -> 75 (AF-20260917-20): the Worker's lockDuration is now 55 min
   // (covering the raised 45-min runPython budget), and jobRegistryGraceMinutesConsistency
   // asserts grace >= lock — 45 vs 55 would fail it. Real runs measure 7-12 min; the grace

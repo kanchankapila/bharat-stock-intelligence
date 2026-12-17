@@ -2173,9 +2173,9 @@ export async function initQueues(): Promise<boolean> {
       processAISignal,
       {
         connection,
-        // AI provider is Gemini (Ollama removed 2026-08-20 — no local model-load cost to
-        // worry about) and the quant/surveillance gates run before the LLM call, so this
-        // stays conservative mainly to respect Gemini's own rate limits, not model-load time.
+        // AI provider is local LM Studio when configured (resolveAiProvider; one model serves requests
+        // in turn, so more than 2 would only queue) and the quant/surveillance gates run before the
+        // LLM call, so this stays conservative.
         concurrency: 2,
         lockDuration: 600000,    // 10 minutes
         lockRenewTime: 180000,   // 3 minutes renewal

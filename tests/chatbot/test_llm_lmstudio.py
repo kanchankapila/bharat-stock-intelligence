@@ -27,6 +27,16 @@ def test_no_gemini_key_and_no_lm_studio_still_raises(monkeypatch):
         llm.get_llm()
 
 
+def test_lm_studio_wins_over_a_gemini_key_unless_llm_provider_says_gemini(monkeypatch):
+    llm = _load(monkeypatch, GEMINI_API_KEY="k", LM_STUDIO_BASE_URL="http://localhost:1234/v1")
+    assert type(llm.get_llm()).__name__ == "LMStudioChat"
+
+
+def test_llm_provider_gemini_still_selects_gemini(monkeypatch):
+    llm = _load(monkeypatch, GEMINI_API_KEY="k", LLM_PROVIDER="gemini", LM_STUDIO_BASE_URL="http://localhost:1234/v1")
+    assert type(llm.get_llm()).__name__ != "LMStudioChat"
+
+
 def test_lm_studio_used_when_gemini_key_missing(monkeypatch):
     llm = _load(monkeypatch, LM_STUDIO_BASE_URL="http://localhost:1234/v1")
     assert type(llm.get_llm()).__name__ == "LMStudioChat"

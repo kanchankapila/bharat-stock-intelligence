@@ -37,7 +37,8 @@ async function processAgentStrategist(_job: Job): Promise<{ success: boolean; sk
     SELECT symbol, timeframe, entry_zone_low, entry_zone_high,
            stop_loss, target_1, target_2, target_3, composite_score, narrative
     FROM agent_strategy_picks
-    WHERE date(run_date)::text = date('now') AND conviction = 'HIGH'
+    WHERE run_date = (SELECT MAX(run_date) FROM agent_strategy_picks)
+      AND created_at > now() - interval '3 hours' AND conviction = 'HIGH'
     ORDER BY composite_score DESC
   `);
 
@@ -107,7 +108,10 @@ export async function registerAgentJobs(connection: any) {
     connection,
     queueName: QUEUE_AGENT_DATA_SCIENTIST,
     jobName: 'agent-ds-daily',
-    repeat: { pattern: '30 1 * * 1-5' }, // 07:00 IST
+    // 00:45 IST Tue-Sat (UTC Mon-Fri 19:15): after the evening chain and the 23:15 pg_dump, with the
+    // LLM running on the local LM Studio model (AF-20261217-11). The four agents run in dependency
+    // order: data-scientist -> strategist -> auditor -> optimizer. UTC cron, so '1-5' is Mon-Fri evening.
+    repeat: { pattern: '15 19 * * 1-5' },
     jobId: 'agent-ds-daily',
     removeOnComplete: 3,
     removeOnFail: 3,
@@ -124,9 +128,9 @@ export async function registerAgentJobs(connection: any) {
     connection,
     queueName: QUEUE_AGENT_STRATEGIST,
     jobName: 'agent-strat-daily',
-    // 08:50 IST. Moved off 08:30 IST 2026-07-31 — it started on the same minute as
-    // research-premarket. Still comfortably pre-open (09:15 IST).
-    repeat: { pattern: '20 3 * * 1-5' },
+    // 01:05 IST, 20 min after the data-scientist (its quality gate) and before the auditor. Picks are
+    // for the next session; run_date is the close it was built from (logical trading date).
+    repeat: { pattern: '35 19 * * 1-5' },
     jobId: 'agent-strat-daily',
     removeOnComplete: 3,
     removeOnFail: 3,
@@ -140,10 +144,8 @@ export async function registerAgentJobs(connection: any) {
     connection,
     queueName: QUEUE_AGENT_AUDITOR,
     jobName: 'agent-audit-daily',
-    // 16:40 IST. The stuck-signal resolver owns 16:30 because it must close intraday signals
-    // immediately after the session; starting this non-critical analysis job on the same minute
-    // needlessly competed for Python/DB capacity at the close.
-    repeat: { pattern: '10 11 * * 1-5' },
+    // 01:25 IST, after the strategist; audits the previous run's picks against the close.
+    repeat: { pattern: '55 19 * * 1-5' },
     jobId: 'agent-audit-daily',
     removeOnComplete: 3,
     removeOnFail: 3,
@@ -157,7 +159,8 @@ export async function registerAgentJobs(connection: any) {
     connection,
     queueName: QUEUE_AGENT_OPTIMIZER,
     jobName: 'agent-optim-daily',
-    repeat: { pattern: '0 12 * * 1-5' }, // 17:30 IST
+    // 02:10 IST, after the auditor (it reads the audit reports) and the 01:30 chatbot re-ingest.
+    repeat: { pattern: '40 20 * * 1-5' },
     jobId: 'agent-optim-daily',
     removeOnComplete: 3,
     removeOnFail: 3,

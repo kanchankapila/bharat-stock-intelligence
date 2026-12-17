@@ -6,7 +6,7 @@ import { offlineMessage } from '../StockChatbot';
 describe('StockChatbot offline message', () => {
   it('names the missing LLM key when the service is up but has no LLM', () => {
     expect(offlineMessage({ status: 'degraded', llm: 'unavailable', graph_ready: true }))
-      .toMatch(/GEMINI_API_KEY/);
+      .toMatch(/LM_STUDIO_BASE_URL/);
   });
 
   it('says the service is not running when /health is unreachable', () => {

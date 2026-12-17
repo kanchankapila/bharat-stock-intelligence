@@ -6,13 +6,13 @@ actual price data and writes per-timeframe audit reports.
 import json
 import sys
 from collections import defaultdict
-from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from sqlalchemy import text
+from as_of import logical_trading_date
 from db_compat import get_engine, translate
 from narrative_client import get_narrative
 
@@ -32,7 +32,9 @@ def _get_price(conn, symbol: str, as_of: str | None = None) -> float | None:
 
 
 def run() -> dict:
-    today = datetime.now().strftime("%Y-%m-%d")
+    # Runs at 00:45-02:10 IST, after the evening chain: "today" is the trading day whose close
+    # was just processed, not the calendar date the clock has already rolled to (AF-20261217-11).
+    today = logical_trading_date()
 
     with ENGINE.connect() as conn:
         # Most recent previous strategy run

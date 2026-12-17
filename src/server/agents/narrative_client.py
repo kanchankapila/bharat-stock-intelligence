@@ -1,5 +1,8 @@
 import os
+import re
 import sys
+
+import requests
 
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
 # 2026-09-20: gemini-2.0-flash RETIRED by Google (404 on every call) -> gemini-3.6-flash
@@ -7,6 +10,34 @@ GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
 GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.6-flash")
 
 _cached_llm = None
+_THINK = re.compile(r"<think>.*?</think>", re.S)
+
+
+def _lm_studio_url() -> str:
+    return (os.environ.get("LM_STUDIO_BASE_URL") or os.environ.get("AI_PROVIDER_LM_STUDIO_BASE_URL", "")).rstrip("/")
+
+
+def _use_lm_studio() -> bool:
+    """Local LM Studio whenever it is configured; Gemini only when LLM_PROVIDER=gemini says so
+    or no LM Studio URL exists (same rule as chatbot/llm.py and aiService.ts)."""
+    return os.environ.get("LLM_PROVIDER", "").lower() != "gemini" and bool(_lm_studio_url())
+
+
+def _lm_studio_narrative(prompt: str) -> str:
+    # 600 s: the first request after boot makes LM Studio load the model into memory.
+    r = requests.post(
+        f"{_lm_studio_url()}/chat/completions",
+        headers={"Authorization": f"Bearer {os.environ.get('LM_STUDIO_API_KEY') or os.environ.get('AI_PROVIDER_LM_STUDIO_API_KEY', 'sk-lmstudio')}"},
+        json={
+            "model": os.environ.get("LM_STUDIO_MODEL") or os.environ.get("AI_PROVIDER_LM_STUDIO_MODEL", ""),
+            "messages": [{"role": "user", "content": prompt}],
+            "temperature": 0.3,
+            "max_tokens": 700,
+        },
+        timeout=600,
+    )
+    r.raise_for_status()
+    return _THINK.sub("", r.json()["choices"][0]["message"]["content"]).strip()
 
 
 def _get_llm():
@@ -18,13 +49,16 @@ def _get_llm():
 
 
 def get_narrative(prompt: str) -> str:
-    """Call Gemini and return generated text. Returns a fallback string on any error (no
-    GEMINI_API_KEY, network failure, etc.) -- callers (auditor_agent.py, strategist_agent.py,
+    """Call the local LM Studio model (Gemini only when LM Studio is not configured or
+    LLM_PROVIDER=gemini) and return generated text. Returns a fallback string on any error (no
+    backend configured, network failure, etc.) -- callers (auditor_agent.py, strategist_agent.py,
     optimizer_agent.py, data_scientist_agent.py) treat the narrative as best-effort prose over
     numbers they've already computed, not something to crash the run over."""
     try:
+        if _use_lm_studio():
+            return _lm_studio_narrative(prompt)
         if not GEMINI_API_KEY:
-            raise RuntimeError("GEMINI_API_KEY is not set")
+            raise RuntimeError("no LLM backend: set LM_STUDIO_BASE_URL (or GEMINI_API_KEY)")
         resp = _get_llm().invoke(prompt)
         return str(getattr(resp, "content", resp)).strip()
     except Exception as exc:

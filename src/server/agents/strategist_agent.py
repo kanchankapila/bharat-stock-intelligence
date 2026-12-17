@@ -1,17 +1,17 @@
 """
 Strategist Agent
-Runs at 08:30 IST daily. Produces ranked picks for 4 timeframes using
+Runs at 01:05 IST (after the evening chain, on the day's close). Produces ranked picks for 4 timeframes using
 quant_scores + confluence + regime alignment, with Gemini narratives.
 """
 import json
 import sys
-from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from sqlalchemy import text
+from as_of import logical_trading_date
 from db_compat import get_engine, translate
 from narrative_client import get_narrative
 
@@ -136,7 +136,9 @@ def _conviction(score: float, n_signals: int) -> str:
 
 
 def run() -> dict:
-    today = datetime.now().strftime("%Y-%m-%d")
+    # Runs at 00:45-02:10 IST, after the evening chain: "today" is the trading day whose close
+    # was just processed, not the calendar date the clock has already rolled to (AF-20261217-11).
+    today = logical_trading_date()
 
     with ENGINE.connect() as conn:
         # Quality gate from DS report
@@ -169,6 +171,8 @@ def run() -> dict:
         """))).fetchall()
         reliability_map: dict[str, float] = {r[0]: float(r[1] or 50) for r in rel_rows}
 
+        # A re-run for the same trading day replaces its picks instead of doubling them.
+        conn.execute(text(translate("DELETE FROM agent_strategy_picks WHERE run_date = :rd")), {"rd": today})
         total_inserted = 0
         high_conviction_picks: list[dict] = []
 

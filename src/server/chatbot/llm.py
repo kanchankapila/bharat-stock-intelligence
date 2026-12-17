@@ -9,8 +9,9 @@ import requests
 logger = logging.getLogger(__name__)
 
 # ponytail: Ollama removed 2026-08-20 (local model didn't fit this box's VRAM; see
-# measurement.md/CLAUDE.md session notes). Gemini is the primary backend; LM Studio (OpenAI-compatible,
-# local, runs on weekends) is used when no Gemini key is set (AF-20261202-04).
+# measurement.md/CLAUDE.md session notes). LM Studio (OpenAI-compatible, local) is used whenever
+# LM_STUDIO_BASE_URL is set, a Gemini key or not (AF-20261202-04; 2026-12-17); Gemini is the backend
+# only when LM Studio is unconfigured or LLM_PROVIDER=gemini.
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
 # 2026-09-20: gemini-2.0-flash RETIRED by Google (404 on every call) -> gemini-3.6-flash
 # per the API's own replacement recommendation (same fix as geminiService.ts).
@@ -78,13 +79,13 @@ def _make_lm_studio_chat():
 
 
 def get_llm():
-    """Return the chat model: Gemini when keyed (or LLM_PROVIDER=gemini), else local LM Studio. Cached."""
+    """Return the chat model: local LM Studio when configured (unless LLM_PROVIDER=gemini), else Gemini. Cached."""
     global _cached_llm
     if _cached_llm is not None:
         return _cached_llm
 
     provider = os.getenv("LLM_PROVIDER", "").lower()
-    if provider == "lmstudio" or (provider != "gemini" and not GEMINI_API_KEY and _lm_studio_url()):
+    if provider == "lmstudio" or (provider != "gemini" and _lm_studio_url()):
         _cached_llm = _make_lm_studio_chat()
         logger.info(f"Using LM Studio model at {_lm_studio_url()}")
         return _cached_llm

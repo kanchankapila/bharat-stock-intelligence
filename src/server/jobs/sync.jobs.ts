@@ -427,10 +427,10 @@ export async function registerSyncJobs(connection: any) {
     // the universe into 1/7ths; weekly runs rotate through each shard, covering the full initial
     // backfill every 7 weeks while keeping the local AI workload to its weekend window.
     //
-    // Weekly, Sunday 00:30 UTC = 06:00 IST (AF-20261202-04): local LM Studio is weekend-only.
-    // The early Sunday slot is before other Sunday jobs (10:30, 14:00 IST), the market is closed,
-    // and no other cron runs here. Consecutive runs rotate all 7 scrape shards by week.
-    repeat: { pattern: '30 0 * * 0' },
+    // Weekly, Saturday 19:15 UTC = Sunday 00:45 IST (AF-20261202-04; moved off 06:00 IST
+    // 2026-12-17): the local LM Studio model runs after 00:30 IST when host load is lowest, before
+    // the other Sunday jobs (10:30, 14:00 IST). Consecutive runs rotate all 7 scrape shards by week.
+    repeat: { pattern: '15 19 * * 6' },
     // Requires an AI backend; re-enabled by GEMINI_API_KEY or LM_STUDIO_BASE_URL + restart.
     unscheduledReason: (process.env.GEMINI_API_KEY || process.env.LM_STUDIO_BASE_URL) ? undefined : 'GEMINI_API_KEY and LM_STUDIO_BASE_URL not set (AF-20261017-08)',
     jobId: 'company-profiles-sync-weekly',

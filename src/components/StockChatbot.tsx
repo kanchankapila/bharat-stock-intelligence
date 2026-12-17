@@ -89,7 +89,7 @@ interface HealthStatus {
 
 /** Why chat is unavailable. A running service with no LLM key answers /health 503 + llm "unavailable". */
 export function offlineMessage(health: HealthStatus | null): string {
-  if (health?.llm === 'unavailable') return 'No LLM configured — set GEMINI_API_KEY in .env and restart chatbot';
+  if (health?.llm === 'unavailable') return 'No LLM configured — set LM_STUDIO_BASE_URL in .env and restart chatbot';
   return 'Chatbot service not running — start it with pm2 start chatbot';
 }
 

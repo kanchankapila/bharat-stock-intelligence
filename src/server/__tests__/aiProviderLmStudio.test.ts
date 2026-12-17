@@ -5,9 +5,9 @@ import { generateStockVerdict } from '../../services/lmStudioService';
 describe('LM Studio fallback (AF-20261202-04)', () => {
   afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 
-  it('picks lmstudio only when Gemini and AWS keys are absent', () => {
+  it('picks lmstudio whenever it is configured (AWS keys and AI_PROVIDER still win)', () => {
     expect(resolveAiProvider({ LM_STUDIO_BASE_URL: 'http://x/v1' } as any)).toBe('lmstudio');
-    expect(resolveAiProvider({ LM_STUDIO_BASE_URL: 'http://x/v1', GEMINI_API_KEY: 'k' } as any)).toBe('gemini');
+    expect(resolveAiProvider({ LM_STUDIO_BASE_URL: 'http://x/v1', GEMINI_API_KEY: 'k' } as any)).toBe('lmstudio');
     expect(resolveAiProvider({ GEMINI_API_KEY: '  ', LM_STUDIO_BASE_URL: 'http://x/v1' } as any)).toBe('lmstudio');
     expect(resolveAiProvider({} as any)).toBe('gemini');
     expect(resolveAiProvider({ AI_PROVIDER: 'gemini', LM_STUDIO_BASE_URL: 'http://x/v1' } as any)).toBe('gemini');
