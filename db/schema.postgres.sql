@@ -3571,7 +3571,8 @@ CREATE TABLE IF NOT EXISTS "recommendation_log" (
   "cost_adjusted_target_1" DOUBLE PRECISION,
   "trailing_stop" DOUBLE PRECISION,
   "stop_alerted_at" TIMESTAMPTZ,
-  "target_alerted_at" TIMESTAMPTZ
+  "target_alerted_at" TIMESTAMPTZ,
+  "stop_alerted_level" DOUBLE PRECISION
 );
 CREATE UNIQUE INDEX idx_rec_log_uniq ON public.recommendation_log USING btree (symbol, signal_date, timeframe, source);
 CREATE INDEX idx_rec_outcome ON public.recommendation_log USING btree (outcome, signal_date DESC);

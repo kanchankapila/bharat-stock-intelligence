@@ -3710,7 +3710,7 @@ One row per published BUY / STRONG_BUY plan: entry, published stop, targets T1-T
 - **Never as features**: `outcome`, `actual_return_pct`, `trailing_stop`
 - **Caveat**: `stop_loss` is the PUBLISHED stop and is immutable after publication; the ratchet lives in `trailing_stop` (AF-20261117-03). Grading uses `stop_loss` as the initial stop.
 - **Caveat**: Graded from the next session's OPEN (AF-20261117-12), with levels rescaled to the back-adjusted price basis when a split or bonus falls inside the window (AF-20261117-13 / AF-20261118-05).
-- **Caveat**: `stop_alerted_at` / `target_alerted_at` are delivery stamps of the intraday Telegram alert (AF-20261117-15), not outcomes.
+- **Caveat**: `stop_alerted_at` / `target_alerted_at` are the first intraday touch of the stop / target (AF-20261117-15; recorded without a Telegram message since AF-20261217-05), and `stop_alerted_level` is the stop that fired; not outcomes.
 - **Caveat**: Long-only: short setups are never written here.
 
 | column | property | type | leakage | feature? | note |

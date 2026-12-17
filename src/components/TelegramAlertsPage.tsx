@@ -87,6 +87,7 @@ interface PlanOutcome {
   plans: number;
   targetHits: number;
   stopHits: number;
+  trailHits: number;
   bothHits: number;
   neither: number;
   successPct: number | null;
@@ -103,15 +104,16 @@ const PlanOutcomeTable: React.FC<{ title: string; rows?: PlanOutcome[] }> = ({ t
     {!rows ? (
       <div className="text-slate-500" style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 11 }}>Loading…</div>
     ) : rows.length === 0 ? (
-      <div className="text-slate-500" style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 11 }}>No plans watched in this window.</div>
+      <div className="text-slate-500" style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 11 }}>No positions watched in this window.</div>
     ) : (
       <table className="w-full text-left border-collapse" style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 11 }}>
         <thead>
           <tr className="border-b border-slate-800/80 text-slate-500" style={{ fontSize: 10 }}>
             <th className="py-1.5 pr-2">TIMEFRAME</th>
-            <th className="py-1.5 pr-2 text-right">PLANS</th>
+            <th className="py-1.5 pr-2 text-right" title="One per stock while its plan is open: daily re-issues of an open Buy are the same position">POSITIONS</th>
             <th className="py-1.5 pr-2 text-right">TARGET</th>
             <th className="py-1.5 pr-2 text-right">STOP</th>
+            <th className="py-1.5 pr-2 text-right" title="Trailing stop fired at or above entry: a protected exit, not a stop-loss">TRAIL</th>
             <th className="py-1.5 pr-2 text-right" title="Target and stop in the same 15-minute tick: order unknown">BOTH</th>
             <th className="py-1.5 pr-2 text-right">NO LEVEL</th>
             <th className="py-1.5 pr-2 text-right">SUCCESS</th>
@@ -128,6 +130,7 @@ const PlanOutcomeTable: React.FC<{ title: string; rows?: PlanOutcome[] }> = ({ t
                 <td className="py-1.5 pr-2 text-right text-slate-300">{r.plans}</td>
                 <td className="py-1.5 pr-2 text-right text-emerald-400">{r.targetHits}</td>
                 <td className="py-1.5 pr-2 text-right text-rose-400">{r.stopHits}</td>
+                <td className="py-1.5 pr-2 text-right text-orange-400">{r.trailHits}</td>
                 <td className="py-1.5 pr-2 text-right text-yellow-400">{r.bothHits}</td>
                 <td className="py-1.5 pr-2 text-right text-slate-400">
                   {r.neither} <span className="text-slate-600">({r.plans ? Math.round((r.neither / r.plans) * 100) : 0}%)</span>
@@ -137,7 +140,7 @@ const PlanOutcomeTable: React.FC<{ title: string; rows?: PlanOutcome[] }> = ({ t
                 </td>
                 <td className="py-1.5 pr-2 text-right text-slate-300">{r.breakEvenPct != null ? `${r.breakEvenPct.toFixed(1)}%` : '—'}</td>
                 <td className="py-1.5 text-right" style={{ color: r.avgNetReturnPct == null ? '#64748b' : r.avgNetReturnPct > 0 ? emerald : rose }}
-                    title={`${r.graded} graded plans`}>
+                    title={`${r.graded} graded positions`}>
                   {r.avgNetReturnPct != null ? `${r.avgNetReturnPct > 0 ? '+' : ''}${r.avgNetReturnPct.toFixed(2)}%` : '—'}
                 </td>
               </tr>
@@ -174,7 +177,7 @@ interface TelegramAlertsPageProps {
 
 export const TelegramAlertsPage: React.FC<TelegramAlertsPageProps> = ({ onSelectStock }) => {
   const [days, setDays] = useState<number>(7);
-  const [outcomeFilter, setOutcomeFilter] = useState<'ALL' | 'TARGET' | 'STOP' | 'BOTH'>('ALL');
+  const [outcomeFilter, setOutcomeFilter] = useState<'ALL' | 'TARGET' | 'STOP' | 'TRAIL' | 'BOTH'>('ALL');
   const [search, setSearch] = useState('');
 
   const { data, isLoading, isFetching, refetch } = trpc.getTelegram15mAlertFeed.useQuery(
@@ -205,13 +208,14 @@ export const TelegramAlertsPage: React.FC<TelegramAlertsPageProps> = ({ onSelect
             style={{ fontFamily: FONT_FAMILY_DISPLAY, fontSize: 10, color: amber, letterSpacing: 3, textTransform: 'uppercase' }}
           >
             <Bell size={12} />
-            15-MINUTE TELEGRAM ALERTS MONITOR
+            15-MINUTE PLAN LEVEL MONITOR
           </div>
           <h1 style={{ fontFamily: FONT_FAMILY_DISPLAY, fontSize: 18, fontWeight: 700, color: '#f8fafc', marginTop: 2 }}>
             Target &amp; Stop-Loss Hit Tracker
           </h1>
           <p style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 11, color: '#94a3b8', marginTop: 2 }}>
-            Tracks every 15-min intraday alert from recommendation generation through target reached or stop loss hit.
+            Scoring-engine plans from generation to target reached or stop hit, one row per position. These touches are
+            recorded, not sent: Telegram carries the published Best Picks plans (dispatch feed, right).
           </p>
         </div>
 
@@ -251,17 +255,21 @@ export const TelegramAlertsPage: React.FC<TelegramAlertsPageProps> = ({ onSelect
       {/* KPI Chips */}
       <div className="flex flex-wrap gap-2 mb-3">
         <KpiChip
-          label="Target alerts"
+          label="Target reached"
           value={summary ? String(summary.targetHits) : '—'}
-          sub={`Fired · ${windowLabel}`}
+          sub={`Positions · ${windowLabel}`}
           up={true}
           accent={emerald}
           icon={<Target size={9} />}
         />
         <KpiChip
-          label="Stop alerts"
+          label="Stop-loss hit"
           value={summary ? String(summary.stopHits) : '—'}
-          sub={summary && summary.bothHits > 0 ? `+ ${summary.bothHits} touched both in one tick · ${windowLabel}` : `Fired · ${windowLabel}`}
+          sub={[
+            summary && summary.trailHits > 0 ? `+ ${summary.trailHits} trailed out at/above entry` : null,
+            summary && summary.bothHits > 0 ? `+ ${summary.bothHits} touched both in one tick` : null,
+            `Positions · ${windowLabel}`,
+          ].filter(Boolean).join(' · ')}
           up={false}
           accent={rose}
           icon={<ShieldAlert size={9} />}
@@ -269,17 +277,19 @@ export const TelegramAlertsPage: React.FC<TelegramAlertsPageProps> = ({ onSelect
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-3 mb-3 [&>*]:min-w-0">
-        <PlanOutcomeTable title={`Plan outcomes · ${windowLabel}`} rows={data?.timeframes} />
-        <PlanOutcomeTable title="Plan outcomes · today's session" rows={data?.todayTimeframes} />
+        <PlanOutcomeTable title={`Position outcomes · ${windowLabel}`} rows={data?.timeframes} />
+        <PlanOutcomeTable title="Position outcomes · today's session" rows={data?.todayTimeframes} />
       </div>
       <p className="mb-3 text-slate-500" style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 10 }}>
-        Plans are published about 20:30 IST and watched on 15-min bars from the next session's open, so a plan made today
-        appears here tomorrow. Success = target first among plans that hit one level; a target touched before a later
-        stop (including a trailing stop) counts as target, and Both means the two were touched in the same 15-min tick.
-        Stop counts include trailing stops, some of them at or above entry. Break-even = the success rate the plans' own target and stop distances need to stop losing money, before
-        costs. Net/plan = mean graded return after the next-open fill and costs. Long-term plans are re-published daily,
-        so one stock can hold several open plans. Long-term plans stay open for weeks, so their "no level" count includes
-        plans still running.
+        Plans are logged about 20:30 IST and watched on 15-min bars from the next session's open, so a plan made today
+        appears here tomorrow. A stock's long-term Buy is re-issued daily while it stays a Buy; those re-issues are the
+        same position, counted once from the first plan until it stops, reaches target or is graded. Success = target
+        first among positions that hit one level; a target touched before a later stop counts as target, Trail is a
+        trailing stop that fired at or above entry (recorded from 2026-12-17; earlier ones count as Stop), and Both means
+        target and stop in the same 15-min tick. Break-even = the success rate the plans' own target and stop distances
+        need to stop losing money, before costs. Net = mean graded return after the next-open fill and costs. Long-term
+        positions stay open for weeks, so their "no level" count includes positions still running. These levels are
+        scoring_engine's and can differ from the Best Picks plan for the same stock.
       </p>
 
       {/* Main Content Grid */}
@@ -290,10 +300,10 @@ export const TelegramAlertsPage: React.FC<TelegramAlertsPageProps> = ({ onSelect
           style={{ borderTopColor: emerald, borderRadius: 10, padding: '14px 16px' }}
         >
           <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <SectionLabel>Alerted Recommendations (15-min Bars)</SectionLabel>
+            <SectionLabel>Plan level touches (15-min bars) · one row per position</SectionLabel>
             <div className="flex flex-wrap items-center gap-2">
               <div className="flex items-center gap-1 bg-slate-900/70 border border-slate-800 rounded-lg p-1">
-                {(['ALL', 'TARGET', 'STOP', 'BOTH'] as const).map((f) => (
+                {(['ALL', 'TARGET', 'STOP', 'TRAIL', 'BOTH'] as const).map((f) => (
                   <button
                     key={f}
                     onClick={() => setOutcomeFilter(f)}
@@ -302,7 +312,7 @@ export const TelegramAlertsPage: React.FC<TelegramAlertsPageProps> = ({ onSelect
                       outcomeFilter === f ? 'bg-slate-700 text-white' : 'text-slate-400 hover:text-slate-200'
                     }`}
                   >
-                    {f === 'ALL' ? 'All' : f === 'TARGET' ? 'Target' : f === 'STOP' ? 'Stop' : 'Both'}
+                    {f === 'ALL' ? 'All' : f === 'TARGET' ? 'Target' : f === 'STOP' ? 'Stop' : f === 'TRAIL' ? 'Trail' : 'Both'}
                   </button>
                 ))}
               </div>
@@ -321,11 +331,11 @@ export const TelegramAlertsPage: React.FC<TelegramAlertsPageProps> = ({ onSelect
 
           {isLoading ? (
             <div className="py-12 text-center text-slate-400" style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 12 }}>
-              Loading 15-minute Telegram alert history…
+              Loading 15-minute plan level history…
             </div>
           ) : filteredAlerts.length === 0 ? (
             <div className="py-12 text-center text-slate-500" style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 12 }}>
-              No 15-minute target or stop-loss alerts found for this filter.
+              No 15-minute target or stop touches found for this filter.
             </div>
           ) : (
             <div className="overflow-x-auto">
@@ -344,15 +354,15 @@ export const TelegramAlertsPage: React.FC<TelegramAlertsPageProps> = ({ onSelect
                 <tbody>
                   {filteredAlerts.map((r) => {
                     const effectiveStop = r.trailingStop ?? r.stopLoss;
-                    const badgeColor = r.hitKind === 'TARGET' ? emerald : r.hitKind === 'STOP' ? rose : hold;
-                    const badgeBg =
-                      r.hitKind === 'TARGET'
-                        ? 'rgba(34,197,94,0.12)'
-                        : r.hitKind === 'STOP'
-                        ? 'rgba(239,68,68,0.12)'
-                        : 'rgba(234,179,8,0.12)';
-                    const badgeText =
-                      r.hitKind === 'TARGET' ? 'TARGET REACHED' : r.hitKind === 'STOP' ? 'STOP HIT' : 'BOTH SAME TICK';
+                    const badge = {
+                      TARGET: { color: emerald, bg: 'rgba(34,197,94,0.12)', text: 'TARGET REACHED' },
+                      STOP: { color: rose, bg: 'rgba(239,68,68,0.12)', text: 'STOP HIT' },
+                      TRAIL: { color: amber, bg: 'rgba(249,115,22,0.12)', text: 'TRAILED ≥ ENTRY' },
+                      BOTH: { color: hold, bg: 'rgba(234,179,8,0.12)', text: 'BOTH SAME TICK' },
+                    }[r.hitKind];
+                    const badgeColor = badge.color;
+                    const badgeBg = badge.bg;
+                    const badgeText = badge.text;
 
                     return (
                       <tr
@@ -387,8 +397,9 @@ export const TelegramAlertsPage: React.FC<TelegramAlertsPageProps> = ({ onSelect
                         </td>
                         <td className="py-2.5 pr-3 text-right text-slate-300">{fmtPrice(r.entryPrice)}</td>
                         <td className="py-2.5 pr-3 text-right text-rose-400">
-                          {fmtPrice(effectiveStop)}
-                          {r.trailingStop != null && r.stopLoss != null && r.trailingStop > r.stopLoss && (
+                          {fmtPrice(r.stopAlertedLevel ?? effectiveStop)}
+                          {r.stopAlertedLevel != null && <span className="block text-[9px] text-slate-500">fired here</span>}
+                          {r.stopAlertedLevel == null && r.trailingStop != null && r.stopLoss != null && r.trailingStop > r.stopLoss && (
                             <span className="block text-[9px] text-slate-500">trail</span>
                           )}
                         </td>

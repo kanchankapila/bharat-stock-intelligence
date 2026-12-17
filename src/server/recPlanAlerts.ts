@@ -1,20 +1,17 @@
 /**
- * Intraday stop/target-hit alerts for open recommendation_log plans (AF-20261117-15).
+ * Intraday stop/target touches of open recommendation_log plans (AF-20261117-15), recorded, not messaged.
  *
- * A published plan's stop or target used to surface only at EOD grading. After each 15-minute
- * intraday-fetcher run this compares today's intraday low/high with each ACTIVE BUY plan's
- * effective stop (`COALESCE(trailing_stop, stop_loss)`, AF-20261117-03) and `target_1`, and sends
- * one Telegram message per tick listing newly touched levels. `stop_alerted_at` /
- * `target_alerted_at` make each event alert once; they are stamped only after delivery succeeds,
- * so a failed send retries on the next tick. Alerts only -- grading stays with outcome_resolver.
+ * After each 15-minute intraday-fetcher run this compares today's intraday low/high with each ACTIVE BUY plan's
+ * effective stop (`COALESCE(trailing_stop, stop_loss)`, AF-20261117-03) and `target_1`, and stamps
+ * `stop_alerted_at` (with `stop_alerted_level`, the stop that fired) / `target_alerted_at` once per event.
+ * No Telegram message (AF-20261217-05): these are scoring_engine's research plans, whose levels differ from the
+ * published plan for the same stock; the published plans' touches go out from planGuardAlerts. Grading stays
+ * with outcome_resolver.
  */
 import { dbAll, dbRun } from './dbAsync';
-import { sanitizeMarkdown, telegramService } from './telegramService';
-
-const MAX_LINES = 40;
 
 /**
- * Plans worth a stop/target alert (AF-20261217-07). Not `intraday`: those plans are logged after the close from
+ * Plans whose touches are recorded (AF-20261217-07). Not `intraday`: those plans are logged after the close from
  * screener membership whose intraday component is a constant (AF-20261210-06) and graded -0.35%/plan a day net
  * (t -2.79, 6 of 20 days positive, 2026-11-17..12-16), so their level touches are noise presented as signals.
  */
@@ -26,7 +23,6 @@ export interface PlanBarRow {
   stop_loss: number | null;
   trailing_stop: number | null;
   target_1: number | null;
-  entry_price?: number | null;
   stop_alerted_at: string | null;
   target_alerted_at: string | null;
   day_low: number | null;
@@ -42,7 +38,6 @@ export interface PlanHit {
   price: number;
   confirmed?: boolean;
   lastPrice?: number;
-  aboveEntry?: boolean;
 }
 
 const num = (v: unknown): number | null => {
@@ -65,7 +60,6 @@ export function detectPlanHits(rows: PlanBarRow[]): PlanHit[] {
     if (stopHit) {
       const trailing = trail != null && (published == null || trail > published);
       const confirmed = lastClose != null ? lastClose <= stop : true;
-      const entry = num(r.entry_price);
       hits.push({
         id: r.id,
         symbol: r.symbol,
@@ -74,7 +68,6 @@ export function detectPlanHits(rows: PlanBarRow[]): PlanHit[] {
         price: low!,
         confirmed,
         ...(lastClose != null ? { lastPrice: lastClose } : {}),
-        ...(trailing && entry != null && stop! >= entry ? { aboveEntry: true } : {}),
       });
     }
     if (target != null && high != null && high >= target && !r.target_alerted_at && !r.stop_alerted_at) {
@@ -82,53 +75,6 @@ export function detectPlanHits(rows: PlanBarRow[]): PlanHit[] {
     }
   }
   return hits;
-}
-
-const LABEL: Record<PlanHit['kind'], string> = {
-  STOP: 'stop', TRAILING_STOP: 'trailing stop', TARGET: 'target',
-};
-
-const MACRO_STOP_VELOCITY_THRESHOLD = 8;
-
-export function formatPlanHits(hits: PlanHit[], istDate: string): string {
-  const both = new Set(
-    hits.filter(h => h.kind === 'TARGET').map(h => h.id)
-      .filter(id => hits.some(h => h.id === id && h.kind !== 'TARGET')),
-  );
-  // Long-term plans are re-published daily, so one stock can hold several open plans: one line and one
-  // macro count per stock, not per plan row (AF-20261217-04).
-  const stopStocks = new Set(hits.filter(h => h.kind !== 'TARGET').map(h => h.symbol));
-  const macroAlert = stopStocks.size >= MACRO_STOP_VELOCITY_THRESHOLD
-    ? [`⚡ *Macro Alert*: High stop velocity (${stopStocks.size} stocks touched a stop in 15m). Broad pullback detected — check index trend before liquidating.`]
-    : [];
-
-  const groups = new Map<string, PlanHit[]>();
-  for (const h of hits) {
-    const key = `${h.symbol}|${h.kind === 'TARGET' ? 'T' : 'S'}`;
-    groups.set(key, [...(groups.get(key) ?? []), h]);
-  }
-  const grouped = [...groups.values()];
-  const lines = grouped.slice(0, MAX_LINES).map(g => {
-    const h = g[0];
-    const plans = g.length > 1 ? ` (${g.length} open plans)` : '';
-    if (h.kind === 'TARGET') {
-      return `• *${sanitizeMarkdown(h.symbol)}* — target ₹${h.level.toFixed(2)} reached (high ₹${h.price.toFixed(2)})${plans}`;
-    }
-    const protectedExit = h.aboveEntry ? ' — at/above entry, gain protected' : '';
-    if (h.confirmed === false && h.lastPrice != null) {
-      return `• *${sanitizeMarkdown(h.symbol)}* — ${LABEL[h.kind]} ₹${h.level.toFixed(2)} wick-grazed (low ₹${h.price.toFixed(2)}, bounced to ₹${h.lastPrice.toFixed(2)})${protectedExit}${plans}`;
-    }
-    return `• *${sanitizeMarkdown(h.symbol)}* — ${LABEL[h.kind]} ₹${h.level.toFixed(2)} touched (low ₹${h.price.toFixed(2)})${protectedExit}${plans}`;
-  });
-  const more = grouped.length - lines.length;
-  return [
-    `🔔 *Plan levels touched* — ${istDate} (15-min bars)`,
-    ...macroAlert,
-    ...lines,
-    ...(more > 0 ? [`…and ${more} more`] : []),
-    ...(both.size ? ['_Stop and target both touched today: 15-min bars cannot tell which came first._'] : []),
-    '_Alert only; EOD grading decides the outcome._',
-  ].join('\n');
 }
 
 /** First IST calendar date of an N-day window ending today; null for "all". */
@@ -149,15 +95,35 @@ export function naiveUtcIso(raw: string | null | undefined): string | null {
  * One plan's touch outcome from its alert stamps (AF-20261217-04); NULL when it touched neither level.
  * A target is never alerted after a stop (detectPlanHits), so stamps from different 15-minute ticks mean the
  * target came first: only stamps from the same tick are ambiguous.
- * No TRAIL class (AF-20261217-04): trailing_stop keeps ratcheting after a stop alert, so today's value cannot say
- * whether the stop that fired was above entry (58 of 171 checked were not); needs the level stamped at alert time.
+ * TRAIL (AF-20261217-05) = a stop that fired at or above entry, judged on `stop_alerted_level` (stamped when it
+ * fired), never on today's trailing_stop, which keeps ratcheting (58 of 171 checked had fired below entry).
+ * Rows stamped before that column existed stay STOP.
  */
 export const HIT_KIND_SQL = `(CASE
   WHEN target_alerted_at IS NOT NULL AND stop_alerted_at IS NOT NULL
        AND abs(extract(epoch FROM target_alerted_at - stop_alerted_at)) < 300 THEN 'BOTH'
   WHEN target_alerted_at IS NOT NULL THEN 'TARGET'
+  WHEN stop_alerted_at IS NOT NULL AND stop_alerted_level >= entry_price THEN 'TRAIL'
   WHEN stop_alerted_at IS NOT NULL THEN 'STOP'
 END)`;
+
+/**
+ * Row `r` opens a position (AF-20261217-06): no earlier plan of the same stock, timeframe and source is still open on
+ * r's signal date. scoring_engine re-issues a long-term plan every day while the stock stays a Buy; those re-issues are
+ * the same position, so counting each would count one move up to 15 times. A plan is open until its first stop,
+ * target or grading (whichever is first, IST date) falls on or before r's signal date.
+ * The 60-day lookback only bounds the scan: long-term plans resolve ~27 days after signal (measured 2026-12-17).
+ */
+export const POSITION_START_SQL = `NOT EXISTS (
+  SELECT 1 FROM recommendation_log p
+   WHERE p.symbol = r.symbol
+     AND COALESCE(p.timeframe, '') = COALESCE(r.timeframe, '')
+     AND p.source IS NOT DISTINCT FROM r.source
+     AND p.rec_type IN ('BUY', 'STRONG_BUY')
+     AND p.signal_date < r.signal_date
+     AND p.signal_date >= r.signal_date - 60
+     AND (LEAST(p.stop_alerted_at, p.target_alerted_at, p.resolved_at) IS NULL
+          OR (LEAST(p.stop_alerted_at, p.target_alerted_at, p.resolved_at) AT TIME ZONE 'Asia/Kolkata')::date > r.signal_date))`;
 
 /** When the plan's own outcome happened: a target stamp (TARGET or same-tick BOTH) wins over a later stop. */
 export const HIT_AT_SQL = `COALESCE(target_alerted_at, stop_alerted_at)`;
@@ -167,6 +133,7 @@ export interface PlanCohortRow {
   plans: number | string;
   target: number | string;
   stop: number | string;
+  trail?: number | string;
   both: number | string;
   avg_break_even: number | string | null;
   graded?: number | string;
@@ -174,7 +141,8 @@ export interface PlanCohortRow {
 }
 
 /**
- * Per-timeframe plan outcomes. Success = target first among plans that hit one level;
+ * Per-timeframe plan outcomes. Success = target first among plans that hit one level (a trailing exit at or
+ * above entry counts as decided without the target);
  * break-even = the success rate a plan needs, (E-S)/(T-S). Graded net return is outcome_resolver's verdict
  * (next-open fill, costs), the number that says whether the plans make money.
  */
@@ -182,13 +150,14 @@ export function summarizePlanCohort(rows: PlanCohortRow[]) {
   const pct = (v: number) => Number((v * 100).toFixed(1));
   return rows.map((r) => {
     const plans = Number(r.plans), targetHits = Number(r.target), stopHits = Number(r.stop), bothHits = Number(r.both);
-    const decided = targetHits + stopHits;
+    const trailHits = Number(r.trail ?? 0);
+    const decided = targetHits + stopHits + trailHits;
     const be = r.avg_break_even == null ? null : Number(r.avg_break_even);
     const net = r.avg_net_return == null ? null : Number(r.avg_net_return);
     return {
       timeframe: r.grp,
-      plans, targetHits, stopHits, bothHits,
-      neither: plans - targetHits - stopHits - bothHits,
+      plans, targetHits, stopHits, trailHits, bothHits,
+      neither: plans - targetHits - stopHits - trailHits - bothHits,
       successPct: decided > 0 ? pct(targetHits / decided) : null,
       breakEvenPct: be != null && Number.isFinite(be) ? pct(be) : null,
       graded: Number(r.graded ?? 0),
@@ -197,12 +166,12 @@ export function summarizePlanCohort(rows: PlanCohortRow[]) {
   });
 }
 
-export async function checkRecPlanHits(now: Date = new Date()): Promise<{ checked: number; alerted: number }> {
+export async function checkRecPlanHits(now: Date = new Date()): Promise<{ checked: number; stamped: number }> {
   const istDate = new Date(now.getTime() + 19_800_000).toISOString().slice(0, 10);
   const sessionStart = `${istDate}T09:15:00+05:30`;
   // Entry is the session after signal_date, so only plans signalled before today are open today.
   const rows = await dbAll<PlanBarRow>(
-    `SELECT r.id, r.symbol, r.stop_loss, r.trailing_stop, r.target_1, r.entry_price,
+    `SELECT r.id, r.symbol, r.stop_loss, r.trailing_stop, r.target_1,
             r.stop_alerted_at, r.target_alerted_at, b.day_low, b.day_high, b.last_close
        FROM recommendation_log r
        JOIN (SELECT symbol, MIN(low) AS day_low, MAX(high) AS day_high,
@@ -217,23 +186,18 @@ export async function checkRecPlanHits(now: Date = new Date()): Promise<{ checke
     [sessionStart, istDate],
   );
   const hits = detectPlanHits(rows);
-  if (!hits.length) return { checked: rows.length, alerted: 0 };
-
-  if (!(await telegramService.isConfigured())) {
-    console.info(`[REC PLAN ALERTS] Telegram not configured or disabled; skipping ${hits.length} plan-level alert(s), nothing stamped`);
-    return { checked: rows.length, alerted: 0 };
-  }
-
-  const delivered = await telegramService.sendMarkdownMessage(formatPlanHits(hits, istDate));
-  if (!delivered) throw new Error(`Telegram delivery failed for ${hits.length} plan-level alert(s)`);
-
-  const stopIds = hits.filter(h => h.kind !== 'TARGET').map(h => h.id);
+  const stops = hits.filter(h => h.kind !== 'TARGET');
   const targetIds = hits.filter(h => h.kind === 'TARGET').map(h => h.id);
-  if (stopIds.length) {
-    await dbRun(`UPDATE recommendation_log SET stop_alerted_at = now() WHERE id IN (${stopIds.map(() => '?').join(',')})`, stopIds);
+  if (stops.length) {
+    await dbRun(
+      `UPDATE recommendation_log r SET stop_alerted_at = now(), stop_alerted_level = v.level
+         FROM (VALUES ${stops.map(() => '(?::bigint, ?::float8)').join(', ')}) AS v(id, level)
+        WHERE r.id = v.id`,
+      stops.flatMap(h => [h.id, h.level]),
+    );
   }
   if (targetIds.length) {
     await dbRun(`UPDATE recommendation_log SET target_alerted_at = now() WHERE id IN (${targetIds.map(() => '?').join(',')})`, targetIds);
   }
-  return { checked: rows.length, alerted: hits.length };
+  return { checked: rows.length, stamped: hits.length };
 }

@@ -37,13 +37,13 @@
   "files": [
     {
       "file": "ontology.ttl",
-      "bytes": 694361,
-      "sha256": "580290d56ab95490d53fcb358d80634ab011ec39702f12de8023f994e4b7b940"
+      "bytes": 694467,
+      "sha256": "6924084e7b7f4a872893f020e7b75cb47145fe43406ff3de227ca0a164402f08"
     },
     {
       "file": "ontology.jsonld",
-      "bytes": 1028043,
-      "sha256": "b5c83b3c0275d232719851548864bc8cd2e72937cde7b5d3a91b607244707d63"
+      "bytes": 1028149,
+      "sha256": "a836f17360c9d3851e734f6ae6c2a02820423d4681c06f935379ae5e7887b1c1"
     },
     {
       "file": "context.jsonld",
@@ -62,18 +62,18 @@
     },
     {
       "file": "catalog.ttl",
-      "bytes": 298993,
-      "sha256": "5e512219201b6cc4ecc6a6d4089657d890f56f3282d4b9afc033a38d9edd90e4"
+      "bytes": 299099,
+      "sha256": "cfe9c7f6b358cb327ab378c037857e8086fb7bc5f183eaa61aa563d601e29095"
     },
     {
       "file": "catalog.jsonld",
-      "bytes": 440215,
-      "sha256": "8a7e45af31fefbd42c9138977f4eb140209c7cda91802a32d21c3fdfbc458744"
+      "bytes": 440321,
+      "sha256": "b519d272501b9b4003c7e549f9c064fa6ef1e615de65343d5c44ccfd57207a9a"
     },
     {
       "file": "ontology.cypher",
-      "bytes": 892912,
-      "sha256": "b7c5bff58804cce285019abc685810c6ae36c1a297ccec2d9c24559810f6b892"
+      "bytes": 893018,
+      "sha256": "21daf06483c3ffd4f7fbee4bb5ff56f5d6870910d9eb98126be3e9da54fa89c9"
     },
     {
       "file": "ontology.graphml",
@@ -87,8 +87,8 @@
     },
     {
       "file": "ontology.md",
-      "bytes": 293458,
-      "sha256": "9907c802df8e7cb1fa834c88f60a45b3d8d08dc8f833b7812004c61440cf3ebc"
+      "bytes": 293564,
+      "sha256": "c16b7b13c42f2c97849ed980222ae062de01c2fefe75d06e60a2762ad8813471"
     },
     {
       "file": "llms.txt",

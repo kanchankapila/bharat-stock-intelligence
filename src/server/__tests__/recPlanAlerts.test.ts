@@ -10,7 +10,7 @@ vi.mock('../telegramService', () => ({
   telegramService: { isConfigured: mockIsConfigured, sendMarkdownMessage: mockSend },
 }));
 
-import { checkRecPlanHits, detectPlanHits, formatPlanHits, istWindowStart, naiveUtcIso, summarizePlanCohort, type PlanBarRow } from '../recPlanAlerts';
+import { checkRecPlanHits, detectPlanHits, istWindowStart, naiveUtcIso, summarizePlanCohort, type PlanBarRow } from '../recPlanAlerts';
 
 const row = (o: Partial<PlanBarRow>): PlanBarRow => ({
   id: 1, symbol: 'ABC', stop_loss: 95, trailing_stop: null, target_1: 110,
@@ -31,20 +31,6 @@ describe('detectPlanHits (AF-20261117-15)', () => {
     expect(confirmed).toMatchObject({ kind: 'STOP', level: 95, price: 94, confirmed: true, lastPrice: 93 });
   });
 
-  it('formats wick graze with bounce price and adds macro warning on stop velocity', () => {
-    const [hit] = detectPlanHits([row({ day_low: 94, last_close: 96 })]);
-    const text = formatPlanHits([hit], '2026-11-23');
-    expect(text).toContain('wick-grazed (low ₹94.00, bounced to ₹96.00)');
-
-    // 8 stops trigger macro warning
-    const eightHits = Array.from({ length: 8 }, (_, i) => ({
-      id: i + 1, symbol: `SYM${i}`, kind: 'STOP' as const, level: 100, price: 98, confirmed: true,
-    }));
-    const macroText = formatPlanHits(eightHits, '2026-11-23');
-    expect(macroText).toContain('Macro Alert');
-    expect(macroText).toContain('8 stocks touched a stop');
-  });
-
   it('flags a target reached and stays silent when no level is touched', () => {
     expect(detectPlanHits([row({ day_high: 111 })])).toEqual([
       expect.objectContaining({ kind: 'TARGET', level: 110 }),
@@ -59,7 +45,7 @@ describe('detectPlanHits (AF-20261117-15)', () => {
   });
 });
 
-describe('checkRecPlanHits delivery', () => {
+describe('checkRecPlanHits records touches and sends nothing (AF-20261217-05)', () => {
   beforeEach(() => {
     mockDbAll.mockReset();
     mockDbRun.mockReset();
@@ -67,34 +53,17 @@ describe('checkRecPlanHits delivery', () => {
     mockIsConfigured.mockReset().mockResolvedValue(true);
   });
 
-  it('stamps the alerted rows only after Telegram accepts the message', async () => {
-    mockDbAll.mockResolvedValue([row({ id: 7, day_low: 90 }), row({ id: 8, day_high: 112 })]);
-    mockSend.mockResolvedValue(true);
+  it('stamps stop and target touches with the stop level that fired, without a Telegram message', async () => {
+    mockDbAll.mockResolvedValue([row({ id: 7, trailing_stop: 97, day_low: 90 }), row({ id: 8, day_high: 112 })]);
     const res = await checkRecPlanHits(new Date('2026-11-18T06:00:00Z'));
-    expect(res.alerted).toBe(2);
-    expect(String(mockSend.mock.calls[0][0])).toContain('2026-11-18');
+    expect(res).toEqual({ checked: 2, stamped: 2 });
+    expect(mockSend).not.toHaveBeenCalled();
     const sql = mockDbRun.mock.calls.map(c => [String(c[0]), c[1]]);
     expect(sql).toEqual([
-      [expect.stringContaining('stop_alerted_at = now()'), [7]],
+      [expect.stringContaining('stop_alerted_level = v.level'), [7, 97]],
       [expect.stringContaining('target_alerted_at = now()'), [8]],
     ]);
     expect(mockDbAll.mock.calls[0][1]).toEqual(['2026-11-18T09:15:00+05:30', '2026-11-18']);
-  });
-
-  it('throws and leaves rows unstamped when delivery fails, so the next tick retries', async () => {
-    mockDbAll.mockResolvedValue([row({ day_low: 90 })]);
-    mockSend.mockResolvedValue(false);
-    await expect(checkRecPlanHits()).rejects.toThrow(/delivery failed/);
-    expect(mockDbRun).not.toHaveBeenCalled();
-  });
-
-  it('skips notification without failing the intraday job when Telegram is unconfigured', async () => {
-    mockDbAll.mockResolvedValue([row({ day_low: 90 })]);
-    mockIsConfigured.mockResolvedValue(false);
-
-    await expect(checkRecPlanHits()).resolves.toEqual({ checked: 1, alerted: 0 });
-    expect(mockSend).not.toHaveBeenCalled();
-    expect(mockDbRun).not.toHaveBeenCalled();
   });
 });
 
@@ -112,7 +81,7 @@ describe('15-min alert monitor window and per-timeframe summary (AF-20261202-08)
       { grp: 'intraday', plans: '100', target: '10', stop: '20', both: '2', avg_break_even: 0.378 },
     ]);
     expect(s).toEqual({
-      timeframe: 'intraday', plans: 100, targetHits: 10, stopHits: 20, bothHits: 2, neither: 68,
+      timeframe: 'intraday', plans: 100, targetHits: 10, stopHits: 20, trailHits: 0, bothHits: 2, neither: 68,
       successPct: 33.3, breakEvenPct: 37.8, graded: 0, avgNetReturnPct: null,
     });
   });
@@ -133,20 +102,10 @@ describe('15-min alert monitor window and per-timeframe summary (AF-20261202-08)
   });
 });
 
-describe('alert message counts stocks, not overlapping plans (AF-20261217-04)', () => {
-  it('lists a stock once with its plan count, and the macro warning counts distinct stocks', () => {
-    const hits = Array.from({ length: 9 }, (_, i) => ({
-      id: i + 1, symbol: 'ONE', kind: 'STOP' as const, level: 100, price: 98, confirmed: true,
-    }));
-    const text = formatPlanHits(hits, '2026-12-17');
-    expect(text.match(/\*ONE\*/g)).toHaveLength(1);
-    expect(text).toContain('(9 open plans)');
-    expect(text).not.toContain('Macro Alert');
-  });
-
-  it('labels a trailing stop at or above entry as a protected exit, not a stop-loss', () => {
-    const [hit] = detectPlanHits([row({ entry_price: 100, trailing_stop: 102, day_low: 101.5 })]);
-    expect(formatPlanHits([hit], '2026-12-17')).toContain('at/above entry, gain protected');
+describe('trailing exits at or above entry are not stop-losses (AF-20261217-05)', () => {
+  it('counts them apart from stops, and as not reaching the target', () => {
+    const [s] = summarizePlanCohort([{ grp: 'long_term', plans: '50', target: '10', stop: '10', trail: '5', both: '0', avg_break_even: 0.36 }]);
+    expect(s).toMatchObject({ targetHits: 10, stopHits: 10, trailHits: 5, neither: 25, successPct: 40 });
   });
 });
 

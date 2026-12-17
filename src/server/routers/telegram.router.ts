@@ -3,7 +3,7 @@ import { router, publicProcedure, adminProcedure } from "../trpc";
 import { telegramService } from "../telegramService";
 import { dbAll, dbGet, dbRun } from "../dbAsync";
 import { invalidateNiftyTraderToken } from "../niftytraderService";
-import { ALERTED_PLAN_SQL, HIT_AT_SQL, HIT_KIND_SQL, istWindowStart, summarizePlanCohort, type PlanCohortRow } from "../recPlanAlerts";
+import { ALERTED_PLAN_SQL, HIT_AT_SQL, HIT_KIND_SQL, POSITION_START_SQL, istWindowStart, summarizePlanCohort, type PlanCohortRow } from "../recPlanAlerts";
 
 // Mutations that write global app credentials (bot token, broker session token) require
 // adminProcedure — an authenticated user AND uid ∈ ADMIN_UIDS — since these aren't
@@ -129,11 +129,14 @@ export const telegramRouter = router({
       }
     }),
 
-  /** 15-minute Telegram plan-level alerts (stop/target hits) + target-vs-stop success %. */
+  /**
+   * 15-minute stop/target touches of scoring_engine plans, one row per position (AF-20261217-06), + success %.
+   * Not sent to Telegram since AF-20261217-05; `dispatches` lists what was sent (published-plan alerts).
+   */
   getTelegram15mAlertFeed: publicProcedure
     .input(z.object({
       days: z.number().int().min(0).max(90).default(7),
-      outcomeFilter: z.enum(['ALL', 'TARGET', 'STOP', 'BOTH']).default('ALL'),
+      outcomeFilter: z.enum(['ALL', 'TARGET', 'STOP', 'TRAIL', 'BOTH']).default('ALL'),
       limit: z.number().int().min(10).max(500).default(200),
     }).optional())
     .query(async ({ input }) => {
@@ -149,37 +152,42 @@ export const telegramRouter = router({
         : '';
       const windowParams = start ? [start] : [];
 
-      const summaryRow = await dbGet<{ target_hits: string | number; stop_hits: string | number; both_hits: string | number }>(
+      const summaryRow = await dbGet<{ target_hits: string | number; stop_hits: string | number; trail_hits: string | number; both_hits: string | number }>(
         `SELECT
            COUNT(*) FILTER (WHERE k = 'TARGET') AS target_hits,
            COUNT(*) FILTER (WHERE k = 'STOP') AS stop_hits,
+           COUNT(*) FILTER (WHERE k = 'TRAIL') AS trail_hits,
            COUNT(*) FILTER (WHERE k = 'BOTH') AS both_hits
-         FROM (SELECT ${HIT_KIND_SQL} AS k FROM recommendation_log
+         FROM (SELECT ${HIT_KIND_SQL} AS k FROM recommendation_log r
                 WHERE (stop_alerted_at IS NOT NULL OR target_alerted_at IS NOT NULL)
                   AND ${ALERTED_PLAN_SQL}
+                  AND ${POSITION_START_SQL}
                   ${windowClause}) x`,
         windowParams,
       );
       const targetHits = Number(summaryRow?.target_hits ?? 0);
       const stopHits = Number(summaryRow?.stop_hits ?? 0);
+      const trailHits = Number(summaryRow?.trail_hits ?? 0);
       const bothHits = Number(summaryRow?.both_hits ?? 0);
 
-      // Plan cohort: every BUY/STRONG_BUY plan whose watched sessions fall in the window, including the ones
-      // that touched neither level. A plan is watched from the session after its signal_date, so the cohort
-      // starts at the last signal_date before the window's first day.
+      // Position cohort: every BUY/STRONG_BUY position opened in the window, including the ones that touched neither
+      // level. A plan is watched from the session after its signal_date, so the cohort starts at the last
+      // signal_date before the window's first day.
       const cohort = (from: string | null) => dbAll<PlanCohortRow>(
         `SELECT COALESCE(timeframe, source, 'other') AS grp,
                 COUNT(*) AS plans,
                 COUNT(*) FILTER (WHERE ${HIT_KIND_SQL} = 'TARGET') AS target,
                 COUNT(*) FILTER (WHERE ${HIT_KIND_SQL} = 'STOP') AS stop,
+                COUNT(*) FILTER (WHERE ${HIT_KIND_SQL} = 'TRAIL') AS trail,
                 COUNT(*) FILTER (WHERE ${HIT_KIND_SQL} = 'BOTH') AS both,
                 AVG(CASE WHEN entry_price > 0 AND target_1 > entry_price AND stop_loss < entry_price
                          THEN (entry_price - stop_loss) / (target_1 - stop_loss) END) AS avg_break_even,
                 COUNT(*) FILTER (WHERE status = 'RESOLVED' AND actual_return_pct IS NOT NULL) AS graded,
                 AVG(actual_return_pct) FILTER (WHERE status = 'RESOLVED') AS avg_net_return
-           FROM recommendation_log
+           FROM recommendation_log r
           WHERE rec_type IN ('BUY', 'STRONG_BUY')
             AND ${ALERTED_PLAN_SQL}
+            AND ${POSITION_START_SQL}
             AND signal_date < (now() AT TIME ZONE 'Asia/Kolkata')::date
             ${from ? `AND signal_date >= (SELECT MAX(signal_date) FROM recommendation_log WHERE signal_date < ?::date)` : ''}
           GROUP BY 1
@@ -208,17 +216,19 @@ export const telegramRouter = router({
         actual_return_pct: number | null;
         stop_alerted_at: string | null;
         target_alerted_at: string | null;
-        hit_kind: 'TARGET' | 'STOP' | 'BOTH';
+        stop_alerted_level: number | null;
+        hit_kind: 'TARGET' | 'STOP' | 'TRAIL' | 'BOTH';
       }>(
         `SELECT id, symbol, rec_type, signal_date::text AS signal_date, ${HIT_KIND_SQL} AS hit_kind,
                 generated_at::text AS generated_at, timeframe, source, status, outcome,
                 entry_price, stop_loss, trailing_stop, target_1,
                 actual_exit_price, actual_return_pct,
                 stop_alerted_at::text AS stop_alerted_at,
-                target_alerted_at::text AS target_alerted_at
-           FROM recommendation_log
+                target_alerted_at::text AS target_alerted_at, stop_alerted_level
+           FROM recommendation_log r
           WHERE (stop_alerted_at IS NOT NULL OR target_alerted_at IS NOT NULL)
             AND ${ALERTED_PLAN_SQL}
+            AND ${POSITION_START_SQL}
             ${windowClause}
             ${filterClause}
           ORDER BY ${HIT_AT_SQL} DESC
@@ -241,9 +251,10 @@ export const telegramRouter = router({
 
       return {
         summary: {
-          totalAlerts: targetHits + stopHits + bothHits,
+          totalAlerts: targetHits + stopHits + trailHits + bothHits,
           targetHits,
           stopHits,
+          trailHits,
           bothHits,
         },
         timeframes,
@@ -269,6 +280,7 @@ export const telegramRouter = router({
             actualReturnPct: r.actual_return_pct,
             stopAlertedAt: r.stop_alerted_at,
             targetAlertedAt: r.target_alerted_at,
+            stopAlertedLevel: r.stop_alerted_level,
             hitKind,
             hitAt,
           };
