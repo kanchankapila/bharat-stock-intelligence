@@ -141,6 +141,17 @@ def test_graded_sessions_are_append_only(monkeypatch):
     assert ready == [pd.Timestamp("2026-12-18")]
 
 
+def test_a_session_waits_while_its_d1_or_d2_bhavcopy_is_missing_then_grades_after_the_refill_window():
+    sess = pd.DatetimeIndex(pd.bdate_range("2026-12-17", periods=6))
+    hole = sess[2]                                   # D of itself, D+1 of sess[1], D+2 of sess[0]
+    complete = set(sess) - {hole}
+    ready = cah.sessions_to_grade(sess, "2026-12-17", set(), complete=complete, max_wait=12)
+    assert sess[0] not in ready and sess[1] not in ready
+    assert ready == [sess[3]]                        # its D+1 and D+2 are both loaded
+    late = cah.sessions_to_grade(sess, "2026-12-17", set(), complete=complete, max_wait=5)
+    assert sess[0] in late and sess[1] not in late   # sess[0] is 5 sessions old, sess[1] only 4
+
+
 class _Con:
     def __init__(self, frozen):
         self.frozen = frozen

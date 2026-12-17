@@ -41,7 +41,9 @@ about 60 trading days"; that was wrong and is withdrawn here.) This arm can reti
 confirm an edge quickly.
 
 ## Frozen rules (the code hashes them into `app_settings['closed_at_high_shadow_protocol']`)
-- Source: `nse_universe_history`, series EQ. A session is a date with at least 1,000 EQ rows.
+- Source: `nse_universe_history`, series EQ. The session calendar is every date with at least 1,000 EQ rows in the
+  bhavcopy or at least 1,000 clean bars in `stock_ohlcv`, so a bhavcopy day not yet loaded is a hole, not a skipped
+  session.
 - Start: signal sessions on or after 2026-12-17.
 - Event on day D: at least 250 prior EQ rows for the symbol; |close/prev_close - 1| <= 35%; close >= high; and
   close/prev_close - 1 >= 4.95%. ADT = mean `turnover_lacs` over the 20 prior rows (minimum 15), excluding D;
@@ -54,7 +56,9 @@ confirm an edge quickly.
 - Benchmark: the same-session equal-weight mean of that return over every row with 250+ prior rows, a valid D, ADT
   >= Rs 5 cr and a valid D+1 bar (exactly the study's universe).
 - Daily figure per tier: mean(trade return - 0.30%) over entered trades minus the benchmark. Event-days are the unit.
-- A session is graded once, when its D+2 open exists, and stored; later runs never recompute it.
+- A session is graded once, when the bhavcopy holds D, D+1 and D+2, and stored; later runs never recompute it. If a
+  bhavcopy day is still missing 12 sessions later (the fetcher refills within 14 days), the session is graded with
+  the missing bar counted as unpriced, never as a longer hold.
 
 ## Verdict
 - **Primary:** Rs 25 cr+ tier, two-sided t over event-days (n - 1 df), alpha 0.05.

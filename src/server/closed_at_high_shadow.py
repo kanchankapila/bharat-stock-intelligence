@@ -36,6 +36,10 @@ PROTOCOL = {
     "start_date": "2026-12-17",
     "source": "nse_universe_history, series EQ; a session is a date with at least session_min_rows EQ rows",
     "session_min_rows": 1000,
+    "calendar": "union of bhavcopy and stock_ohlcv dates with >= session_min_rows rows",
+    "grading": {"rule": "grade D once D, D+1 and D+2 are all in the bhavcopy, or once D is max_wait_sessions old "
+                        "(then a missing bar is unpriced); graded once and never recomputed",
+                "max_wait_sessions": 12},
     "event": {"min_prior_rows": 250, "max_abs_return": 0.35, "min_gain": 0.0495,
               "rule": "close >= high AND close/prev_close - 1 >= min_gain AND |that| <= max_abs_return"},
     "adt": {"definition": "mean turnover_lacs over the 20 prior rows (min 15), excluding day D",
@@ -144,11 +148,15 @@ def grade_session(f: pd.DataFrame, d: pd.Timestamp, nifty_oo: float | None, p: d
             "events": events, "tiers": tiers}
 
 
-def sessions_to_grade(sessions: pd.DatetimeIndex, start: str, stored: set) -> list:
-    """Sessions on or after `start`, not yet stored, whose D+2 open exists."""
+def sessions_to_grade(sessions: pd.DatetimeIndex, start: str, stored: set, complete: set | None = None,
+                      max_wait: int = 12) -> list:
+    """Sessions on or after `start`, not yet stored, whose D+2 session exists. With `complete` (sessions the bhavcopy
+    holds), D, D+1 and D+2 must all be loaded, or the session must be `max_wait` sessions old (the fetcher refills a
+    missed day within its 14-day look-back; after that a missing bar is graded as unpriced, never as a longer hold)."""
     s = pd.DatetimeIndex(sessions)
     return [d for i, d in enumerate(s) if d >= pd.Timestamp(start) and i + 2 < len(s)
-            and d.date().isoformat() not in stored]
+            and d.date().isoformat() not in stored
+            and (complete is None or all(x in complete for x in s[i:i + 3]) or len(s) - 1 - i >= max_wait)]
 
 
 def _stats(x: np.ndarray) -> dict:
@@ -223,12 +231,20 @@ def live_lists(f: pd.DataFrame, sessions: pd.DatetimeIndex, p: dict = PROTOCOL) 
 
 
 def load_bhav(con, since: str) -> pd.DataFrame:
-    bh = pd.DataFrame([tuple(r) for r in con.execute(
-        "SELECT symbol, date::text, prev_close, open, high, low, close, turnover_lacs FROM nse_universe_history "
-        "WHERE series = 'EQ' AND date >= ? AND prev_close > 0 AND open > 0 AND close > 0", (since,)).fetchall()],
+    from db_compat import iter_rows
+    bh = pd.DataFrame(list(iter_rows(
+        con, "SELECT symbol, date::text, prev_close, open, high, low, close, turnover_lacs FROM nse_universe_history "
+             "WHERE series = 'EQ' AND date >= ? AND prev_close > 0 AND open > 0 AND close > 0", (since,))),
         columns=["symbol", "date", "prev_close", "open", "high", "low", "close", "turnover_lacs"])
     bh["date"] = pd.to_datetime(bh["date"])
     return bh.drop_duplicates(["symbol", "date"])
+
+
+def load_ohlcv_sessions(con, since: str, min_rows: int) -> set:
+    """The platform's own trading calendar, so a day missing from the bhavcopy is a hole, not a skipped session."""
+    rows = con.execute("SELECT date::text FROM stock_ohlcv WHERE date >= ? AND COALESCE(is_suspect, 0) = 0 "
+                       "GROUP BY date HAVING count(*) >= ?", (since, min_rows)).fetchall()
+    return {pd.Timestamp(r[0]) for r in rows}
 
 
 def load_nifty_open(con, since: str) -> pd.Series:
@@ -254,14 +270,16 @@ def run(con, persist: bool = False, protocol: dict = PROTOCOL) -> dict:
     # 800 calendar days (~550 sessions): the 250-prior-row rule then matches the full-history study
     since = (pd.Timestamp(anchor) - pd.Timedelta(days=800)).strftime("%Y-%m-%d")
     bh = load_bhav(con, since)
-    sessions = sessions_of(bh, protocol["session_min_rows"])
+    complete = set(sessions_of(bh, protocol["session_min_rows"]))
+    sessions = pd.DatetimeIndex(sorted(complete | load_ohlcv_sessions(con, since, protocol["session_min_rows"])))
     f = build_frame(bh, protocol, sessions)
     nifty = load_nifty_open(con, since)
-    new = [grade_session(f, d, nifty_oo_for(nifty, sessions, d), protocol)
-           for d in sessions_to_grade(sessions, protocol["start_date"], {d["session"] for d in stored})]
+    done = {d["session"] for d in stored}
+    ready = sessions_to_grade(sessions, protocol["start_date"], done, complete, protocol["grading"]["max_wait_sessions"])
+    new = [grade_session(f, d, nifty_oo_for(nifty, sessions, d), protocol) for d in ready]
     days = sorted(stored + new, key=lambda d: d["session"])
-    pending = [d.date().isoformat() for i, d in enumerate(sessions)
-               if d >= pd.Timestamp(protocol["start_date"]) and i + 2 >= len(sessions)]
+    pending = [d.date().isoformat() for d in sessions
+               if d >= pd.Timestamp(protocol["start_date"]) and d not in ready and d.date().isoformat() not in done]
     out = {"protocol_hash": h, "protocol": protocol, "in_sample": IN_SAMPLE,
            "generated_at": dt.datetime.now().astimezone().isoformat(timespec="seconds"),
            "summary": summarise(days, protocol), "live": live_lists(f, sessions, protocol),
