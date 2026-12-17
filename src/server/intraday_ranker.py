@@ -685,7 +685,8 @@ class IntradayRanker:
         sessions before anything switches. Never affects emitted signals."""
         try:
             members = self._intraday_membership(session=session)
-            scores, bulls, bears = compute_screener_stock_scores(members, {})
+            # CAT_BASE_WT gives category 'intraday' (every session member) weight 0, which tied every row at 50.
+            scores, bulls, bears = compute_screener_stock_scores(members, {}, cat_weights=SHADOW_CAT_WT)
             rows = [(session, sym, float(sc), int(bulls.get(sym, 0)), int(bears.get(sym, 0)))
                     for sym, sc in scores.items()]
             for row in rows:

@@ -150,3 +150,23 @@ def test_rename_keeps_its_admission_history(pg_conn):
     master.reconcile_master(pg_conn, equities, etfs, predecessors={"RENAMED": ["OLDSYM"]})
     row = pg_conn.execute("SELECT status, admission_sessions FROM nse_stocks WHERE symbol='RENAMED'").fetchone()
     assert tuple(row) == ("ACTIVE", 70)
+
+
+def test_unreadable_symbol_change_file_still_updates_master_but_fails_the_step(monkeypatch):
+    """AF-20261120-07, 2026-12-17: the fallback was silent (exit 0), so a dead symbol-change file
+    would restart the 60-session clock on every rename with no alert. The master must still be
+    reconciled, then the step must fail so the job digest shows it."""
+    import contextlib
+    calls = []
+    monkeypatch.setattr(master, "fetch_official_masters", lambda: (["E"], ["T"]))
+
+    def boom(*a, **k):
+        raise ConnectionError("403")
+    monkeypatch.setattr(master, "retry_get", boom)
+    monkeypatch.setattr(master, "connect", lambda: contextlib.nullcontext("conn"))
+    monkeypatch.setattr(master, "reconcile_master", lambda conn, e, t, p: calls.append(p) or
+                        {"eligible_snapshot": 1, "active_after": 1, "inactive_total": 0})
+    with pytest.raises(SystemExit) as exc:
+        master.main()
+    assert calls == [{}]
+    assert exc.value.code not in (0, None)

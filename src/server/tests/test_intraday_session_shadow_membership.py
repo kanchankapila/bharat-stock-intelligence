@@ -52,3 +52,20 @@ def test_live_membership_without_session_is_unchanged():
     _seed(conn)
     got = set(ir.IntradayRanker(conn)._intraday_membership())
     assert got == {"OLD", "LAST", "FUTURE", "MCOLD", "MCLAST", "ETLAST"}
+
+
+def test_shadow_score_separates_bullish_from_bearish_intraday_members():
+    """AF-20261210-06, 2026-12-17: every session member is category 'intraday', which CAT_BASE_WT
+    weights 0, so the arm wrote 50.0 for all 9,064 rows (12-14..12-17). It must use SHADOW_CAT_WT."""
+    conn = _db()
+    conn.execute("INSERT INTO screener_catalog VALUES ('trendlyne-2', 'trendlyne', 'intraday', 'bearish', 0.8, 'intraday', 'x', 'B')")
+    conn.execute(
+        "CREATE TABLE intraday_session_shadow (session_date TEXT, symbol TEXT, screener_score REAL, "
+        "bull_hits INT, bear_hits INT, computed_at TIMESTAMPTZ DEFAULT now(), PRIMARY KEY (session_date, symbol))")
+    for sym, sid in (("UP", "trendlyne-1"), ("DOWN", "trendlyne-2"), ("FLAT", "trendlyne-1"), ("FLAT", "trendlyne-2")):
+        conn.execute("INSERT INTO trendlyne_screener_stocks VALUES (?, ?, ?)", (sym, sid, D_LAST))
+    conn.commit()
+    ir.IntradayRanker(conn)._record_session_shadow(TODAY)
+    got = {r["symbol"]: r["screener_score"] for r in conn.execute(
+        "SELECT symbol, screener_score FROM intraday_session_shadow").fetchall()}
+    assert got["UP"] > got["FLAT"] > got["DOWN"], got

@@ -237,6 +237,10 @@ def main() -> None:
     print(f"[NSEMaster] equities={len(equities)} etfs={len(etfs)} "
           f"eligible={result['eligible_snapshot']} active={result['active_after']} "
           f"inactive={result['inactive_total']}")
+    if not predecessors:
+        # AF-20261120-07: the master is already updated; fail the step so a dead file is seen,
+        # since without it every rename restarts the 60-session admission clock.
+        sys.exit("[NSEMaster] symbol-change file unavailable or empty: master updated, renames restart admission")
 
 
 if __name__ == "__main__":
