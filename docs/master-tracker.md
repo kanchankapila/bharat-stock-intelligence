@@ -280,4 +280,399 @@ Reference or narrative material with no tracked follow-up; if one holds an actio
 Hand-maintained summaries (preserved on regeneration); the only part of this file that is edited by hand.
 
 <!-- digests:start -->
+#### audits/2026-11-12-ledger-triage.md
+- **Purpose:** Records read-only verdicts and next steps for 181 findings open at the 2026-11-12 sweep.
+- **Key findings:**
+  - Four batches triaged 181 rows; review reopened AF-20260827-14 and AF-20260930-26 after initial closure.
+  - Score changes remain gated by 20 independent five-session windows; paper-book and sizing shadows require 60 sessions.
+  - Fixable themes included point-in-time input archives, observed-time histories, screener episodes, and SMA NULL handling.
+  - Owner choices included Tapetide access, pinned deployment worktree, host binding, off-host backups, and snapshots at 8,586 MB / ~18.1M rows.
+- **Recommendations still relevant:**
+  - **AF-20261104-01:** capture exact ranker inputs at decision time; test mutation-safe replay.
+  - **AF-20261030-16:** preserve first-observed timestamps and version news/link changes.
+  - **AF-20261021-03:** keep unavailable warm-up features NULL, not zero.
+  - **AF-20261007-05:** defer classification changes until the frozen forward verdict.
+- **Open items:** AF-20261111-02, AF-20261108-02, AF-20261107-06, AF-20261103-11, AF-20261103-12, AF-20261103-13, AF-20261103-17, AF-20261103-07, AF-20261103-08, AF-20261030-05, AF-20261030-13, AF-20261028-07, AF-20261028-06, AF-20261027-06, AF-20261026-45, AF-20261026-73, AF-20261024-04, AF-20261025-01, AF-20261007-05, AF-20261008-05, AF-20261008-16, AF-20261008-17, AF-20261008-21, AF-20261008-22, AF-20261008-25, AF-20261008-27, AF-20261008-39, AF-20261008-42, AF-20260913-07, AF-20260927-18, AF-20260927-19, AF-20261001-48, AF-20261003-08, AF-20261013-07 — complete each registered sample/replay at its gate; do not alter protocols or scores meanwhile. AF-20261106-04, AF-20261104-01, AF-20261030-19, AF-20261030-16, AF-20261030-17, AF-20261030-11, AF-20261030-09, AF-20261021-03, AF-20261025-26, AF-20261024-03, AF-20261004-07, AF-20260930-14, AF-20260929-10 — implement/test the listed fix or complete its specified readback, respecting dependencies. AF-20260905-15 — revisit after the bhavcopy cutover. AF-20261103-15, AF-20261103-05, AF-20261026-54, AF-20261021-07, AF-20261023-01, AF-20261017-11, AF-20260926-08, AF-20260911-04, AF-20260910-05, AF-20260829-11, AF-20260829-12, AF-20260917-14, AF-20260927-10, AF-20260929-08, AF-20260930-26, AF-20261003-09, AF-20261008-30 — record the owner’s choice before operational, administrative, or destructive changes. AF-20261019-02 — finish the frozen financial-trend test and append-only PE-band path.
+- **Delete safety:** KEEP: cited by .agents/memory/session_journal.md and docs/audit-findings.md as historical triage evidence; no .claude citation.
+
+#### expert-review-2026-10-08.md
+- **Purpose:** Reviews October 2026 live evidence on data, rankings, plans, UI, measurement, and architecture.
+- **Key findings:**
+  - At Rs10cr ADT, IC was +0.052 (5d) / +0.069 (10d) across 40 falling-tape sessions; net excess was +0.15% at 0.30% costs and -0.05% at frozen 0.50%.
+  - BUY plans ranged from +1.7% net (June) to -2.4% (September, 68% stopped); intraday averaged -0.5% to -0.9% per signal.
+  - No forward edge before 20 independent windows; the 5d gate was estimated for 2027-02-26.
+  - Probability calibration was overstated: 0.51 predicted vs 0.32 realised; Brier 0.252 vs 0.219 for base rate.
+  - Confluence led the blend; ML measured IC +0.016 and increased complexity without demonstrated marginal value.
+  - ~480 job-hours/month and 97 write-only tables (5.7 GB) motivated staged simplification.
+- **Recommendations still relevant:**
+  - **AF-20261007-05:** keep Buy/Strong Buy changes behind the frozen, liquidity-stratified forward test.
+  - **AF-20261008-05:** retain honest tier disclosures; do not redefine tiers before the common forward gate.
+  - **AF-20261008-17:** grade the per-horizon calibration shadow against live Brier before swapping.
+  - **AF-20261008-27:** defer architecture replacement until the paper-book verdict.
+- **Open items:** AF-20261007-05 — collect the frozen 5d windows to the required gate. AF-20261008-05 — wait for the same arbiter before redefining tiers. AF-20261008-17 — grade shadow calibration at its sample floor. AF-20261008-27 — collect paper-book outcomes before architecture decision.
+- **Delete safety:** KEEP: cited by `.agents/memory/session_journal.md` as historical review provenance; open findings remain in the ledger.
+
+#### expert-review-2026-10-15-systems-audit.md (file removed 2026-12-14; this digest replaces it, full text in git history)
+- **Purpose:** Audits the live data-to-frontend pipeline, with emphasis on price integrity and tradability.
+- **Key findings:**
+  - Found 15 corporate-action price seams, three inside the preceding ten sessions; false -91% returns contaminated downstream measures.
+  - Of the top 50 ranked names, 11 traded below Rs1cr/day and 20 below Rs10cr/day.
+  - All 3,408 endpoint-registry entries appeared working despite validation being 32 days old.
+  - The 264 public tables included 53 empty and 46 with fewer than 100 rows.
+  - 866,574 rows had NULL adjustment basis; 2,259 of 2,419 symbols changed basis within 140 days.
+  - All 104 graded dates were below NIFTY's 200-session mean; evidence did not generalize to a bull regime.
+  - The ranking duplicated aliases such as INDUSIND/INDUSINDBK and LT/LARSEN; the report corrects its mistaken CHOLAFINSV/3MINDIA pairing.
+- **Recommendations still relevant:**
+  - **AF-20261112-12:** continue the unresolved corporate-action/price-history cross-check; do not infer returns across unverified seams.
+  - **AF-20261007-05:** keep liquidity-tier conclusions under the frozen forward-test gate.
+- **Open items:** AF-20261112-12 — complete the remaining cross-source price-history audit. AF-20261007-05 — collect the frozen test before acting on the liquidity result.
+- **Delete safety:** safe: only cited in docs.
+
+#### digest-reverse-audit-2026-10-17.md (file removed 2026-12-14; this digest replaces it, full text in git history)
+- **Purpose:** Audits successfully delivered recommendation messages from 2026-10-05 through 2026-10-16 against observed price paths.
+- **Key findings:**
+  - The 50 published multi-day Buy calls had 14 same-day adverse lows of at least 3%; 19 of 25 matured five-session calls lost, averaging -2.365% gross.
+  - Four of five daily baskets lagged NIFTY; the overlapping windows were explicitly not independent trials.
+  - In 4,004 clean Sell stock-days, 299 closed at least 3% above open and 486 at least 3% below.
+  - A corrected pre-open gap study changed mean rank IC from +0.1384 to -0.2073; samples differed by one date, so not a paired estimate.
+  - One-price entry bars can’t establish fills; follow-up excluded them and flagged 15 of 2,463 swing plans.
+  - The digest now identifies Buy labels as relative ranks, not calibrated win probabilities; no causal stock-move claims were made.
+- **Recommendations still relevant:**
+  - **AF-20261007-05:** do not tune the ranker from this small retrospective; await the non-overlapping, liquidity-stratified forward gate.
+- **Open items:** AF-20261007-05 — continue the frozen forward test to its 20-window threshold.
+- **Delete safety:** safe: only cited in docs.
+
+#### mover_study_report.md
+- **Purpose:** Summarize a reverse-engineering study of mover cohorts, factors, engine hit rates, and pre-open calls.
+- **Key findings / content:**
+  - The run analyzes 7,740 events in 12 classes; cost-of-carry has the strongest listed mover-cohort IC (+0.2503) across only 7 dates, so this is exploratory.
+  - For canonical calls, 2,676 movers span just 4 dates with snapshots: 689 matched, 554 opposite, 1,433 unflagged. Directional precision is 55.43% among calls, not universe-wide accuracy.
+  - Snapshots are unavailable for 9 of 13 event dates; those dates are excluded, not counted as Hold.
+  - Top-20 hit rates are low: confluence 1.73%, intraday 1.17%, technical 1.00%. Pre-open factors must be graded against open-to-close returns; mover-cohort IC is not eligible-universe skill.
+- **Untracked actions:** none; missing snapshots are disclosed and excluded, with no recovery action proposed.
+- **Open items:** none.
+- **Delete safety:** KEEP: cited by `src/server/reverse_engineering_study.py` (default output path) and `README.md` (scheduled report); no unique reusable rule.
+
+#### pm2-log-summary-2026-11-24-to-2026-12-08.md (file removed 2026-12-14; this digest replaces it, full text in git history)
+- **Purpose:** Provide a redacted aggregate summary of locally available PM2 logs, not a production health verdict.
+- **Key findings / content:**
+  - 57 files cover all 15 calendar dates; total volume is 181,026,237 bytes and 1,419,467 lines.
+  - Keyword scans found 21,115 ERROR/FATAL/CRITICAL lines, 120 warning lines, 3,410 traceback headers, and 547 timeout hits.
+  - These are overlapping line-marker counts, not distinct incidents; date coverage does not guarantee every process or stream was complete.
+  - Raw runtime logs and payloads are excluded from the report and Git.
+- **Untracked actions:** none; the report explicitly disclaims incident counts and health conclusions.
+- **Open items:** none.
+- **Delete safety:** safe: only cited in docs; no reusable rule or lineage is unique here.
+
+#### regime-buy-step-attribution-2026-11-03.md
+- **Purpose:** Attribute the October Buy-count swings and investigate conflicting `technical_signals.nifty_regime` values.
+- **Key findings / content:**
+  - On two transitions, regime weights explain about 105% of the Buy-count moves: 307→54 and 46→293; engine scores and gates offset part of each change.
+  - About 94–95% of names tie near technical score 47.5; HIGH_VOL weights cap tied names at 65, below the Buy threshold of 70. This is a count attribution, not evidence one regime earns better returns.
+  - The morning scan collapses labels and uses prior-session timing; the evening grid stamps raw labels. The split affects calibration and sizing, but contributed zero Buys in the tested runs because ML was dropped.
+  - Two transitions, four runs, and unknown counterfactual gates limit the replay. The report proposes preregistered tests; it does not justify changing weights, labels, or thresholds.
+- **Untracked actions:** none; proposals are tracked in AF-20261103-07, -11, -12, AF-20261008-21, and AF-20261026-45; AF-20261103-16 is closed.
+- **Open items:**
+  - AF-20261103-07: Measure Buy/Sell effects on relabeled dates before changing weights or labels.
+  - AF-20261103-11: Replay labels with final breadth inputs; quantify ranking effects before schedule changes.
+  - AF-20261103-12: At the next promoted HMM, compare archived and live labels across 2026.
+  - AF-20261008-21: Replay point-in-time HMM features against the objective benchmark when enough dates accrue.
+  - AF-20261026-45: Re-measure label economics after 20 independent post-change five-session windows.
+- **Delete safety:** KEEP: cited by `docs/audit-findings.md` and `docs/session-log.md`; it contains the full evidence for open AF-20261103-07, not a reusable rule.
+
+#### wrong-direction-case-review-2026-10-29.md
+- **Purpose:** Review six selected frozen Sell calls that rose; this is not an accuracy or profitability estimate.
+- **Key findings / content:**
+  - BSOFT rose 11.89% close-to-close (9.32% open-to-close); AEROFLEX rose 9.37% (1.96% open-to-close), with much of its move at the open.
+  - XBRL results were parsed before the batch, but the ranker did not directly consume that table; mutable timestamps do not prove other inputs were available.
+  - APOLLOPIPE, DCMSRIND, ATLANTAA, and AGIIL lack verified ex-ante catalysts; liquidity and execution matter.
+  - The red-flag multiplier can turn risk warnings into Sell labels; selected misses do not establish causation.
+  - It corrects AGIIL’s batch mismatch and ECLERX’s frozen Hold call, and distinguishes open-to-close from close-to-close returns.
+- **Untracked actions:** none; capture, cutoff, veto, and cohort follow-ups are in the shared ledger.
+- **Open items:**
+  - AF-20261030-05: Replay risk-only abstention against the current veto using immutable inputs and costs.
+  - AF-20261030-09: Measure a prior-session price-floor cohort before changing methodology.
+  - AF-20261030-11: Capture precursor values with reliable timestamps for frozen-cutoff replay.
+  - AF-20261030-13: Test event, conflict, liquidity, and gap hypotheses on frozen cohorts.
+  - AF-20261030-16: Preserve first-seen news/link versions with decisions.
+  - AF-20261008-25: Grade the screener-veto shadow arm on prospective inputs.
+  - AF-20261104-01: Archive consumed inputs; prove later mutations cannot alter replay.
+- **Delete safety:** KEEP: cited by `docs/audit-findings.md` and `docs/session-log.md`; it is evidence for open review findings, not a unique reusable rule.
+
+#### redesign-plan-2026-10-29.md
+- **Purpose:** Propose a phased, measured transition from daily Buy/Sell ranking to cost-aware portfolio construction.
+- **Key findings / content:**
+  - This is a dated proposal; current measurement guidance and ledger status take precedence.
+  - Its evidence then showed no demonstrated post-cost ranking edge, no one-session label clearing estimated costs, and slow factors as unproven candidates.
+  - Target design: point-in-time security master/universe, few graded factors, risk model and optimizer, frozen paper book, then a smaller data surface and dependency-aware orchestration.
+  - Phases 0–5 have exit tests; portfolio replacement is conditional on a paper-book verdict, not an approved change. Do not reweight on the same short panel or build the portfolio before fixing universe identity.
+- **Untracked actions:** none; the plan explicitly delegates actions to linked ledger rows.
+- **Open items:**
+  - AF-20261008-27 / AF-20261007-05 / AF-20261026-73: Await adequate frozen forward evidence before architecture or classification decisions.
+  - AF-20261001-48 / AF-20261008-17: Grade horizon-specific calibration shadows before promotion.
+  - AF-20261008-21: Replay point-in-time regime changes against an objective benchmark.
+  - AF-20261021-03 / AF-20261025-01: Validate warm-up and degenerate inputs before downstream promotion.
+  - AF-20261028-06 / AF-20261028-07: Evaluate sizing and breakout legs against cost-aware forward outcomes.
+  - AF-20261023-01: Obtain the owner’s decision on removing or retaining audited tables.
+  - AF-20261017-11 / AF-20260917-14: Decide off-host recovery and platform-availability plans.
+- **Delete safety:** KEEP: cited by `docs/audit-findings.md` and `docs/superpowers/specs/2026-11-04-clean-slate-rebuild-design.md`; linked to open AF-20261008-27, and is the plan rather than a reusable rule.
+
+#### technical-signals-lineage.md
+- **Purpose:** Generate a static, per-column inventory of candidate writers and readers for `technical_signals`.
+- **Key findings / content:**
+  - The inventory covers 305 columns, 65 writer files, and 78 reader files.
+  - Rows are keyed by `(symbol, date)`, but multiple enrichers write columns at different times; a column’s value is as-of its writer run, not necessarily the row date.
+  - Edges are conservative static candidates, not proof of runtime execution; the immutable observation ledger is runtime authority.
+  - Preserve the point-in-time rule: current/backfilled values alone cannot prove what a decision consumed. The detailed column-by-column map is unique here; the general time caveat is repeated in ontology dictionaries.
+- **Untracked actions:** none.
+- **Open items:** none.
+- **Delete safety:** KEEP: cited by `src/server/ontology/dictionary/technical_signals.json` and `v_technical_signals_current.json`; it is the only detailed column-lineage map.
+
+#### audits/2026-11-19-oi-and-index-contribution-preregistration.md
+- **Purpose:** Pre-register tests of all-expiry futures OI and Moneycontrol index contribution before reading forward returns.
+- **Frozen rules / method:**
+  - OI: 2021-01-01–2026-11-12, 1,448 sessions/307 symbols; liquid universe (ADT20 ≥ Rs 1cr), next-open returns at 1/5/10 sessions, |t| ≥ 2.58 and same IC sign in ≥4/6 years.
+  - Index contribution: validate Pearson ≥0.95; test 5-session rotation using non-overlapping 5-session periods, |t| ≥2.58; conditioner split at trailing-252 median.
+- **Results / conclusions:**
+  - Test A results: not yet measured in this preregistration; pass only leads to cost-aware testing, not ranker weights.
+  - Test B results: not yet measured; ~490 sessions/~98 independent periods, and a pass only leads to a shadow arm.
+- **Open items:** none.
+- **Delete safety:** KEEP: `.claude/rules/measurement.md`, `research/out/af-20261119-09/oi_all_expiry_test.py`, and `research/out/af-20261119-10/index_contribution_test.py` cite/use the frozen protocol.
+
+#### audits/2026-11-19-moneycontrol-endpoint-evaluation.md
+- **Purpose:** Catalogue newly observed Moneycontrol endpoints and decide which merit integration or measurement.
+- **Frozen rules / method:**
+  - Captured 116 endpoint templates from 30 pages; 46 were not already used by the repo. Sampled endpoints with plain curl (browser UA + Referer, no cookies) on 2026-11-19.
+  - Compare returned data against existing coverage and measurement needs; classify USE, MEASURE, ALTERNATE ONLY, or SKIP.
+- **Results / conclusions:**
+  - All listed endpoints returned HTTP 200 with same-day data; `getFnoOiTrends` returns 224 F&O stocks in one call and aggregates expiries, unlike the near-month fetcher.
+  - Five-stock sample showed opposite all-expiry/near-month OI directions (e.g. IRFC +9.07% vs −22.07%); verdict: use for OI test. Index contributions: measure; broker calls, empty macro payload, and other overlapping endpoints: skip/alternate.
+- **Open items:** none.
+- **Delete safety:** KEEP: `research/out/af-20261119-10/register_mc_endpoints.py` uses it; `docs/audit-findings.md` cites it as AF-20261119-09 origin.
+
+#### audits/2026-11-21-screener-membership-preregistration.md
+- **Purpose:** Pre-register whether features built from all live open screener episodes differ from the recent-appearance rule.
+- **Frozen rules / method:**
+  - Compare recent-3-day episodes vs every episode open on date, liveness-gated by `last_seen` within 3 days; drop 20 shared ETnow/MoneyControl screener IDs in both arms.
+  - Sessions 2026-09-01–11-19; next-session open-to-close return, ADT20 ≥Rs1cr, |return|≤40%, ≥50 names; harmful only if paired IC-difference t≤−2 in either half; <20 dates is LOW-DATA.
+- **Results / conclusions:**
+  - Old-arm validation: exact set match on 13/14 dates (Jaccard 1.0000; 0.9937 Nov 5); score correlation 0.9997–1.0000, exact match 67–90% (100% latest).
+  - Of 88,527 open episodes, stale rows were ETnow 32, ET Marketstats 300, MoneyControl 0, Trendlyne 0; hypothesis result not yet measured here.
+- **Open items:** AF-20260829-11 — owner decide keyword-vs-FinBERT tie-break; AF-20260829-12 — owner choose July-label replay or ACCEPT; AF-20261106-04 — replay open-episode features vs current, then rerun; AF-20261120-06 — finish paired replay before source-aware consumers ship.
+- **Delete safety:** KEEP: `.claude/rules/measurement.md`, `scripts/measure_screener_membership_replay.py`, and its frozen report cite/use this protocol.
+
+#### audits/2026-11-21-screener-semantic-replay-rerun-preregistration.md
+- **Purpose:** Pre-register a valid-membership rerun of the screener semantic repair replay.
+- **Frozen rules / method:**
+  - Keep manifest (5,223 decisions), policy and score comparison; next-session open-to-close, ADT≥Rs1cr, |return|≤40%, ≥50 names/date; per-date IC and top-50 excess after 0.32pp costs.
+  - Use confirmed open episodes, drop 20 shared IDs; dates 2026-09-01–11-19. Harm if paired IC-difference t≤−2 in either half; <20 dates LOW-DATA.
+- **Results / conclusions:**
+  - Policy SHA-256 prefix `1447de3f...` matched the manifest on 2026-11-21; script refuses a mismatch.
+  - Rerun results: not yet measured in this preregistration. It authorizes no production change; a non-harmful result does not permit relabeling or veto removal.
+- **Open items:** AF-20260829-11 — owner decide keyword-vs-FinBERT tie-break; AF-20260829-12 — owner choose July-label replay or ACCEPT; AF-20261106-04 — replay open-episode features vs current, then rerun; AF-20261120-06 — finish paired replay before source-aware consumers ship.
+- **Delete safety:** KEEP: `scripts/measure_screener_semantic_repair_episodes.py` and replay JSONs cite/use it. Hash `1447de3f...` is enforced by the script against the frozen manifest; no app_settings hash stated.
+
+#### audits/2026-11-26-gap-up-delay-shadow-preregistration.md
+- **Purpose:** Pre-register a forward shadow test of delaying gap-up Buy entries until the 15:00 bar close.
+- **Frozen rules / method:**
+  - For Buy/Strong Buy names with pre-open gap ≥+1%, compare 15:00-bar-close entry with open; D is gap-up mean saving minus other Buy names’ saving, with ≥1 gap-up and ≥3 controls per day.
+  - One look at first 150 graded days; PASS requires mean D>0, one-sided t≥1.65, both halves positive, and gap-up names’ own saving>0; earlier results stay LOW-DATA.
+- **Results / conclusions:**
+  - In-sample O2 code check: 51 days, 470 gap-up names, D=+0.325%; expressly not forward evidence.
+  - No forward session had opened when registered; forward verdict not yet measured. Adoption after any PASS remains an owner decision.
+- **Open items:** AF-20261126-15 — wait for the 150th graded day; ledger reports 0/150, LOW-DATA.
+- **Delete safety:** KEEP: `src/server/gap_up_delay_shadow.py` and its test implement/pin it; document says protocol hash is frozen in `app_settings` at first persisted run and covers parameters, not code logic.
+
+#### audits/2026-11-26-intraday-blend-arms-preregistration.md
+- **Purpose:** Pre-register whether intraday stock ordering improves when breakout is removed.
+- **Frozen rules / method:**
+  - First 20 sessions from 2026-11-27 with `reversal_score`; compare current A, no-breakout B, reversal-only C, and five-seed shuffled-breakout placebo P.
+  - Weights: screener 0.2982, breakout 0.3018, reversal 0.40. Entry is next 15m bar after cycle; exit last session bar. A validity median correlation ≥0.99; B/C need IC gain ≥0.010, t≥2.43, both halves positive, top-decile excess no worse, beat P; cost 15bps/side.
+- **Results / conclusions:**
+  - Prior 19-session two-part live ranking: IC −0.040, t=−2.94; because reversal was absent and screener was constant, this does not evaluate the published blend.
+  - Frozen 20-session cohort results: not yet measured in this document; passing means better ordering, not profit or an automatic weight change.
+- **Open items:** AF-20261126-10 — grade after 20 sessions record `reversal_score`.
+- **Delete safety:** KEEP: `.claude/rules/measurement.md` and `docs/audit-findings.md` cite the frozen cohort protocol.
+
+#### audits/2026-11-26-intraday-open-signals-preregistration.md
+- **Purpose:** Pre-register five intraday signal tests and a live-screener extension on fresh full-universe bars.
+- **Frozen rules / method:**
+  - F&O, ADT≥Rs10cr; five signals: early-hours output, pre-open imbalance/gap, first-bar return, VWAP deviation. Enter 09:30 (H1–H4) or 10:15 (H5), exit 15:00-bar close; |t|≥2.81 (2.87 after H6).
+  - Winning strategy also needs net book>0, t≥2; fixed data guards, no production-weight changes.
+- **Results / conclusions:**
+  - July benchmark: 23 sessions and 256 configurations; best net at 15bps was −0.004%. This study’s H1–H5 outcomes are not quantified here; H6 was added before its return was read.
+  - H1 fix excluded 283 of 14,420 rows with UTC date mismatch; H6 requires ≥3 members/day and does not use unverified stored outcomes.
+- **Open items:** AF-20261126-10 — grade after 20 sessions record `reversal_score`.
+- **Delete safety:** KEEP: `.claude/rules/measurement.md`, `research/out/intraday-open-signals-20261126/study.py`, and rerun scripts cite/use its frozen study rules.
+
+#### audits/2026-11-26-rerun-and-opportunities-preregistration.md
+- **Purpose:** Pre-register current-data reruns, two intraday opportunities, and a capitulation-triple re-evaluation.
+- **Frozen rules / method:**
+  - Rerun original read-only harnesses without `--persist`; O1 uses F&O names with gaps beyond ±2%, 09:30 entry/15:00 exit, 30bps cost, |t|≥2.47.
+  - O2 tests ≥+1% gap delay against other Buy names (≥1/≥3); triple survives only if absolute or hedgeable return has t≥2 and positive in both 2025 and 2026.
+- **Results / conclusions:**
+  - H3 gap fade was IC −0.035 over 68 pre-open sessions; it motivates in-sample follow-ups only, not a forward result.
+  - Capitulation triple rerun spread was +0.489%, t=3.42 over 433 days; absolute/hedged cost-aware verdict awaited the pre-registered decomposition.
+- **Open items:** AF-20261025-01 — decide after AF-20261126-10 cohort; AF-20261126-10 — grade after 20 sessions record `reversal_score`.
+- **Delete safety:** KEEP: `.claude/rules/measurement.md` and `research/out/rerun-20261126/` scripts cite/use the rerun protocol.
+
+#### audits/2026-11-26-screener-bias-pins-preregistration.md
+- **Purpose:** Pre-register a replay to assess correcting screener labels and name-keyword bias with explicit pins.
+- **Frozen rules / method:**
+  - Replay pinned vs current `screener_momentum_score` on 2026-09-01–11-19, recent-3-day primary membership; same symbols, next-session returns, ADT≥Rs1cr, |return|≤40%, point-in-time Bayesian metadata.
+  - Ship unless pinned-minus-current paired IC t≤−2 in either half; <20 dates is LOW-DATA. Report top-50 net after 0.32% cost; shipping is label correction, not edge.
+- **Results / conclusions:**
+  - 29 catalog rows would change; none is in a risk-red-flag category.
+  - Replay outcome: not yet measured in this preregistration; changes are prohibited until the replay verdict.
+- **Open items:** none.
+- **Delete safety:** KEEP: `src/server/screener_bias_pins.py` and `research/out/screener-intraday-bias-20261126/replay_pins.py` cite/use it; ledger records the later replay decision.
+
+#### audits/2026-11-28-overdue-measurements-preregistration.md
+- **Purpose:** Freeze three overdue measurement methods before reading results; prohibit production changes from any outcome.
+- **Frozen rules / method:**
+  - Downgrade-vs-hold: `plan_rule_measure.py --rule downgrade`, h=5, 25 bps/side; only a positive difference with >=20 effective dates supports reporting exit signals.
+  - Screener momentum: `factor_edge.py`, dates >=2026-08-31, open entry, h=1/5/10; post-change only, no liquidity floor.
+  - Feature ablation: h=5, turnover >=Rs1cr; paired IC difference, LOW-DATA below 20 effective dates, otherwise require |t|>=2.
+- **Results / conclusions:**
+  - No run results are included; measurements remain not yet measured in this document.
+  - Correction: `screener_scoring_v2.csv` contains an earlier partial set; it was not used, and pre-change labels are absent from database tables.
+- **Open items:** AF-20260829-12 — owner decision on post-change evidence; AF-20261008-22/39 — await powered ablation before reassessing macro-series; AF-20261117-16 — rerun after >=20 effective dates (2027-02-15).
+- **Delete safety:** KEEP: `.claude/rules/measurement.md` and `research/out/macro-ablation-20261128/ablate.py` cite/use the frozen rules.
+
+#### audits/2026-12-02-retest-preregistration.md
+- **Purpose:** Pre-register read-only retests of rejected, open and untested short-horizon ideas.
+- **Frozen rules / method:**
+  - Existing harnesses rerun unchanged except end date; overlapping history is reproduction, not independent evidence.
+  - News sentiment: ADT>=Rs10cr, price>=Rs20, next-session entry; |t|>=2.5, same sign in both halves, and top-decile net return beats universe at t>=2.
+  - N2/N3: 2024-01-01..2026-12-01, h=1/5; |t|>=2.5, both halves agree, and net tail-decile excess t>=2. R6 uses Holm 5%; R7 tests combined top-decile books at 0.30% turnover cost.
+- **Results / conclusions:**
+  - R7 in-sample combined book: +0.15% per 5 sessions, t=1.72, Holm p=0.08, FAIL; no out-of-sample claim.
+  - N3 prior period-level IC +0.019, t=5.4, but top decile loses after costs; R2b passed, while R2c's cost-aware book was not yet run.
+- **Open items:** AF-20261111-02 — inspect sizing shadow after 60 forward sessions; AF-20261126-10 — grade after 20 reversal-score sessions; AF-20261126-15 — wait for 150 graded days.
+- **Delete safety:** KEEP: `research/out/retest-20261202/r5_new_tests.py`, `r6_regrade.py`, `r7_combined.py` cite this protocol.
+
+#### audits/2026-12-03-combo-reversal-shadow-preregistration.md
+- **Purpose:** Test whether the R7 sector-relative-return plus delivery-trend book survives a prospective shadow period.
+- **Frozen rules / method:**
+  - Start 2026-12-04; form cohorts every 5 sessions; ADT>=Rs10cr, close>=Rs20, >=1,000 priced symbols/session; entry next open, exit five sessions later.
+  - Three top-decile arms (rebuilt, 30% hold buffer, sector/ADT/volatility-neutralized); 0.30% round-trip cost on changed holdings.
+  - Futility at first 52 cohorts; one verdict at first 150, Holm 5%; pass requires positive mean and positive in at least half of qualifying calendar years.
+- **Results / conclusions:**
+  - R7 in-sample result was +0.15%, t=1.72, Holm p=0.08 (FAIL); no prospective cohort existed when registered.
+  - At 150 cohorts, estimated power is ~20% for +0.15% true excess and 82% for +0.30%; a non-pass means “not shown.”
+- **Open items:** AF-20261203-01 — restart bharat-server to persist cohorts; recheck after three graded cohorts (2027-01-04).
+- **Delete safety:** KEEP: `src/server/combo_reversal_shadow.py` and `src/server/tests/test_combo_reversal_shadow.py` freeze it; code verifies the `app_settings['combo_reversal_shadow_protocol']` hash and rejects drift.
+
+#### audits/2026-12-03-orderbook-depth-preregistration.md
+- **Purpose:** Specify depth capture and a first continuous-session order-book imbalance test.
+- **Frozen rules / method:**
+  - NSE five-level depth; latest F&O stock universe; sweeps at 09:20, 11:20 and 13:20 IST; only 09:20 is judged.
+  - D1 best-five and D2 whole-book imbalance; measure to last eligible 5-minute bar by 15:15, controlling open-to-snapshot return.
+  - First read at 60 sessions with >=150 names; Holm 5%, same sign in halves; pass also requires positive top-vs-bottom decile book net of 0.083% per leg.
+- **Results / conclusions:**
+  - No depth snapshots had been joined to returns; results are not yet measured.
+  - The 60-session design has ~80% power only for daily IC around 0.4 SD (~0.03 if SD=0.08); earliest read projected first week of March 2027.
+- **Open items:** AF-20261203-10 — collect 60 qualifying capture sessions, then run the first read (recheck 2027-03-01).
+- **Delete safety:** KEEP: `src/server/nse_orderbook_depth_fetcher.py` cites this capture protocol.
+
+#### audits/2026-12-03-participant-positions-preregistration.md
+- **Purpose:** Pre-register participant-wise index futures positioning as a NIFTY50 timing signal.
+- **Frozen rules / method:**
+  - F1/F2 follow FII net-long share; C1 fades CLIENT share; exclude expiry and following sessions, and residualize on day-D plus trailing 5-session returns.
+  - Outcomes: next-open to next-open h=1/5; 6 tests, Holm 5%; require expected sign, consistent halves and >=4/5 years.
+  - Book needs alpha>0, calibrated p<0.05, 0.144% round-trip cost and 0.02%/session carry; use larger Newey-West or circular-shift p-value.
+- **Results / conclusions:**
+  - Inventory: 1,214 sessions (2022-01-03..2026-12-02), five participant rows/day; three NIFTY sessions lacked files.
+  - No signal-return test was found; positions are published after close, so usable from D+1 open. Outcomes not yet measured.
+- **Open items:** none
+- **Delete safety:** KEEP: `.claude/rules/measurement.md` and `research/out/participant-20261203/run.py` cite the protocol.
+
+#### audits/2026-12-03-unblocked-measurements-preregistration.md
+- **Purpose:** Freeze read-only EVIDENCE-lane measurements that could run immediately.
+- **Frozen rules / method:**
+  - Common panel: ADT>=Rs10cr, price>=Rs20, >=1,000 names; next-open, h-session exit; 30-return SQL parity gate (1e-9).
+  - Regime replay compares inputs; T1 compares h=5 IC; P1 needs >=60 dates, >=50 names, quintile book, 0.30% cost.
+  - RSI comparison is descriptive; no model promotion; PCR pass needs calibrated p<0.05, positive net and same-sign halves.
+- **Results / conclusions:**
+  - T1 was amended to use 31 nightly snapshots (~6 independent h=5 windows), below the 60-date gate; IC comparison is LOW-DATA.
+  - Other outcomes are absent; several tests were deferred for preregistration or promotion approval.
+- **Open items:** AF-20261021-03 — repair warm-up-zero writer; AF-20261103-07/11 — finish regime-input replay then decide schedule; AF-20261103-12 — recheck HMM swap/archive gate; AF-20261118-03 — wait for 60 dates; AF-20261119-15 — complete RSI-origin comparison; AF-20261203-03 — assess matched results controls after Q3 season.
+- **Delete safety:** KEEP: `.claude/rules/measurement.md`; `research/out/unblocked-20261203/common.py`, `r_regime.py`, `rest.py` cite it.
+
+#### audits/2026-12-03-unused-sources-preregistration.md
+- **Purpose:** Pre-register standard cost-aware tests for collected, unscored data sources.
+- **Frozen rules / method:**
+  - Liquid panel: ADT>=Rs10cr, close>=Rs20, non-suspect, >=1,000 priced names; h=5 next-open entry, point-in-time values only.
+  - Daily tests require >=60 dates and >=50 median names; event tests require >=1,000 dated labels and >=8 seasons.
+  - Holm 5%; pass requires positive net excess and same-sign halves; daily books charge 0.30% on changed names.
+- **Results / conclusions:**
+  - Inventory: estimates/surprise are 100% NULL in 4,864 rows/605 symbols; price forecasts have 8,434 snapshots/968 symbols; Trendlyne history covers 2,299 symbols/77 dates.
+  - Candidate returns were not yet measured; historical consensus revisions are not point-in-time testable, so prospective shadow is required.
+- **Open items:** AF-20261024-04 — continue prospective earnings-revision shadow; AF-20261203-03 — reassess event tests after Q3 season (2027-02-15).
+- **Delete safety:** KEEP: `.claude/rules/measurement.md` and `research/out/unused-sources-20261203/run.py` cite this protocol.
+
+#### audits/2026-12-13-screener-oscillator-policy-preregistration.md
+- **Purpose:** Pre-register a replay of measured oversold/overbought label corrections before wiring the candidate.
+- **Frozen rules / method:**
+  - Compare candidate/current labels on 2026-09-01..2026-11-19; next-session open-to-close, ADT>=Rs1cr, |return|<=40%, cost 0.32%.
+  - Ship unless paired daily rank-IC difference has t<=-2 in either half; fewer than 20 dates is LOW-DATA; also report top-50 net.
+- **Results / conclusions:**
+  - Prior NLP test: oversold t=-4.26, overbought t=-0.18; 83 catalog labels would change (not replay results).
+  - Benchmark was not replayed: alpha_20d is non-null for 2/1,013 Trendlyne rows, 20/133 MoneyControl, 18/438 ETNow and 0/98 ET.
+- **Open items:** none
+- **Delete safety:** KEEP: `research/out/screener-oscillator-policy-20261213/replay_oscillator.py` and `src/server/screener_policy_candidates.py` cite it.
+
+#### audits/2026-11-08-strategy-research-audit.md
+- **Purpose:** Snapshot production data feasibility and an exploratory five-session momentum baseline.
+- **Frozen rules / method:**
+  - Not a preregistered test; baseline: momentum_12_1, 2024-01-01..2026-11-06, rebalance every 5 sessions, top 50, ADT>=Rs10cr, 25 bps/side.
+  - Evaluation contract requires point-in-time liquid universe, next available open, cost/turnover, walk-forward for 5/21-session outcomes, purging and untouched final period; no pass threshold is set.
+- **Results / conclusions:**
+  - 90 five-session periods: +0.1287 percentage points net excess/period (t=0.55); NIFTY500 excess +0.0895 points (t=0.24).
+  - One-way turnover 0.166; 8 missing exits and 5 clamped returns. Results are exploratory and inconclusive, not evidence of profitability.
+- **Open items:** AF-20261008-27 — advance phased redesign review; AF-20261026-73 — evaluate frozen book after 60 forward sessions (earliest 2027-01-22); AF-20261103-08 — recheck cost-aware grading as windows mature.
+- **Delete safety:** KEEP: `.agents/memory/session_journal.md` points to this audit as historical research evidence.
+
+#### measurement-history.md
+- **Purpose:** Append-only investigation narratives documenting how dated measurements, corrections, and verdicts behind `.claude/rules/measurement.md` were derived.
+- **Verdict table:**
+
+| Topic | Verdict | Key number | Date |
+|---|---|---|---|
+| MarketsMojo financial-trend score | Provisional positive; not wired, pending frozen forward test because historical scores may be restated. | 5-session IC 0.029 (t=6.6); 21-session top-50 net +0.89%/period (t=3.0) at 25 bps. | 2026-11-18 |
+| InvestSights PE band history | Void for point-in-time measurement; apparent edge was look-ahead from rewriting history. | Initial IC 0.42 and +3.9%/period (t=7.6) invalid; ACC had 5 band values over 767 rows. | 2026-11-18 |
+| High-flyer daily learner | No edge; shadow-only, withheld from frontend. | After 0.30% round-trip cost: excess −0.4377%/day (t=−2.55), 1,230 observations / 41 dates. | 2026-10-16 |
+| Canonical `unified_score` | No edge; do not treat as tradeable. | 5d rank IC +0.017 over 42 dates (~8.4 effective at h=5; short-panel). | 2026-08-27 |
+| `engine_composite_scores` | No edge under standard harness; remains unwired. | 5d IC +0.083, AUC 0.526 over 46 dates (~9 effective at h=5); 21d AUC 0.540 over 30 dates (~1.4 effective at h=21). | 2026-08-27 |
+| Screener contribution to blend | Harmful in the bisection; `smart_money` inert. | Adding screener costs 0.0136 IC at 5d and 0.0163 at 21d; smart-money arm identical to baseline. | 2026-08-23 |
+| Technical-signal engines | No edge at 1/5/21d with next-open entry. | `win_probability` open-entry IC/AUC: 0.020/0.500, 0.065/0.510, 0.084/0.523 (38 dates at h=21, ~1.8 effective). | 2026-08-27 |
+| `win_probability` native-label grade | Discriminates the model's path-barrier label, but this is not a profit verdict; cost-aware portfolio result says do not trade. | Native-label AUC 0.617 (1d), 0.600 (5d; 63 dates ≈12.6 effective); cost run +1.52%/period, t=1.54, 7 periods, 83.4% turnover. | 2026-08-20 |
+| `mean_reversion_14` portfolio | Long-only oversold composite not significant; do not wire into production. | +0.044%/period, t=+0.64; 278 periods, 2/6 years positive. | 2026-08-20 |
+| Direct emitted-signal grading | No significant edge at any horizon in the expanded sample; technical next-session result remains underpowered. | 1/5/21d t=−1.16/−1.03/−0.43 over 20/19/12 dates; technical next-open 1d +0.11%, t=+2.13 over 12 dates. | 2026-08-22 |
+| `stock_delivery_data.delivery_pct` | Real two-tail direction signal, but not a viable long-only factor after costs. | Quintile spread +0.1917pp/day (t=+7.82); long-only 21d net −1.04%/period (t=−1.48). | 2026-08-12 |
+| `gap_down` and `gap_up` portfolios | Both significantly negative net of costs; turnover trap, not continuation or reversal edge. | 21d t=−3.54 and −3.55; 5d `gap_down` t=−9.0. | 2026-08-13 |
+| Sector-neutral value/momentum | Sector neutralization rejected; it reduced value results even on an identical universe. | Book-to-price +0.821%/mo (t=2.10) control to +0.456%/mo (t=1.14) neutralized. | 2026-08-12 |
+| Individual daily screeners | No individual screener survives multiple-testing correction; population leans negative. | 0/552 survive FDR or Bonferroni; mean 1d excess −0.0596pp (t=−6.46). | 2026-08-11 |
+| Intraday screeners | Nothing established as tradeable; sign is weighting-sensitive and effects do not cover costs. | Row-weighted mean −0.019pp; 11/42 positive; best net at 15 bps −0.004%. | 2026-08-11 |
+| Daily gainer/loser screeners | Descriptive of the move already made, not predictive continuation. | Next-session excess +0.003pp (t=+0.13) overall. | 2026-08-11 |
+| `factor_backtest.py` exit-pricing repair | Harness bug fixed; after remeasurement no factor has a credible positive edge. | 26 factors; `insider_net` rerun t=1.73, below significance and multiple-testing bar. | 2026-08-12 |
+| `factor_backtest.py` daily-rebalance benchmark | Benchmark bug fixed; universe return near-invariant to rebalance interval. | +26.13%/yr at 1d, +23.30% at 5d, +20.31% at 21d. | 2026-08-12 |
+| ML training label / promotion gate | Triple-barrier label avoids path-barrier label inflation; CV values across labels are not comparable and do not establish live edge. | CV AUC 0.7664 (old label) vs 0.5203 (triple barrier); new held-out AUC 0.5384. | 2026-08-21 |
+| BiLSTM promotion | Candidate rejected by saturation guard despite CV AUC; realized edge remains unproven. | Walk-forward AUC 0.6493, but saturation fraction 0.536 exceeded 0.5. | 2026-08-25 |
+| Futures positioning scores | Low-data, no verdict; basis is only a watch candidate, not an edge claim. | 3 dates; basis IC +0.156 on 846 rows. | 2026-08-27 |
+| Recommendation-log regrade | Corrected historical labels make performance market-like, not evidence of ranking edge. | 10,996 rows regraded; 5,071 labels changed; mean net return +1.69% vs +1.61% gross universe. | 2026-11-18 |
+
+- **Open items:**
+  - AF-20261019-02 — Wait for the frozen forward-test decision at 100 sessions (~2027-04); assess the preregistered 3% tier.
+  - AF-20261118-03 — Recheck at 60 dates (2027-01-15); measure unified-ranking impact before changing the multiplier.
+- **Delete safety:** `git grep -n -F "measurement-history" -- . ':!graphify-out' ':!docs/session-log.md'` cites `.claude/hooks/verify-gate.mjs`, `.claude/hooks/verify-gate.test.mjs`, `.claude/rules/measurement.md`, `.claude/rules/ml-model-bugs.md`, `.claude/skills/onboard-data-source/SKILL.md`, `.claude/skills/verify-gate-runner/SKILL.md`, `CONTEXT.md`, `docs/audit-findings-archive.md`, `docs/audits/2026-12-03-participant-positions-preregistration.md`, `docs/measurement-history.md`, `src/server/factor_backtest.py`, `src/server/ml_ensemble.py`, `src/server/queues.ts`, and `src/server/unified_ranker.py`. **KEEP:** `measurement.md` explicitly points here for derivations; deleting loses the evidence trail, method details, and corrections/retractions supporting dated verdicts.
+
+#### audit_e2e_2026-10-24.json
+- **Purpose / result summary:**
+  - Records an end-to-end run for 10 selected movers in a 500-name tradeable universe, BEAR regime (probability 0.7046); canonical batch date is 2026-10-26.
+  - Overall verdict PASS: 25/25 stages alive and zero failures; `win_probability` feature covered 9/10 selected symbols (AVONMORE missing).
+- **Delete safety:** `git grep -n -F "audit_e2e_2026-10-24.json" -- . ':!graphify-out' ':!docs/session-log.md'` returned no cited-by files. Keep if the dated run evidence is needed; deleting loses its selected names, stage/call outputs, and PASS record.
+
+#### factor-drift/*.json
+- `baseline.json` and `run-2026-08-12.json` are factor-drift check snapshots; `git grep -n -F "factor-drift" -- . ':!graphify-out' ':!docs/session-log.md'` finds only `scripts/factor_drift_check.py` (the output-directory writer). Keep to preserve the baseline and dated drift evidence; no other in-repo reference was found.
 <!-- digests:end -->
