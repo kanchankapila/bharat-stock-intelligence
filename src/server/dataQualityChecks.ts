@@ -550,6 +550,11 @@ const TABLE_FRESHNESS_CHECKS: TableFreshnessConfig[] = [
     category: 'scoring', critical: false, table: 'intraday_session_shadow', dateColumn: 'session_date',
     nativeDateColumn: true, warnDays: 2, failDays: 5,
     emptyDetail: 'intraday_session_shadow is empty: screener syncs stamp observed_session in the evening, the ranker asks for the current session, so no member ever matches (AF-20261211-10)' },
+  // market_lab_agreement_shadow.py, written nightly by ml-daily-ops; Market Lab logs only while its app runs on this host.
+  { id: 'market-lab-agreement-shadow-recency', label: 'market_lab_agreement_shadow (Market Lab signals beside our as-of call, shadow arm)',
+    category: 'scoring', critical: false, table: 'market_lab_agreement_shadow', dateColumn: 'rec_date',
+    nativeDateColumn: true, warnDays: 4, failDays: 8,
+    emptyDetail: 'market_lab_agreement_shadow is empty: run market_lab_agreement_shadow.py --persist (exit 2 means the Market Lab ledger was not found)' },
   // finstack_cashflow_fetcher.py (landed 2026-09-01) -- quarterly OCF/CFI/CFF/capex/FCF via the
   // FinStack MCP server (a yfinance-backed wrapper; vendor coverage is a real subset of NSE names,
   // see the fetcher's own docstring). Found missing this check entirely by the 2026-09-03

@@ -1454,6 +1454,12 @@ async function processMlDailyOps(job: Job): Promise<{ success: boolean; skipped?
   await runPython('gap_up_delay_shadow.py', ['--persist'], 5 * 60_000)
     .catch(e => T.fail('gap_up_delay_shadow', e));
 
+  // Market Lab agreement shadow log (docs/audits/2026-12-17-market-lab-agreement-shadow-preregistration.md): stores each
+  // Market Lab signal beside our as-of call, changes no score; exits 2 if its ledger is missing; watched by
+  // `market-lab-agreement-shadow-recency`.
+  await runPython('market_lab_agreement_shadow.py', ['--persist'], 2 * 60_000)
+    .catch(e => T.fail('market_lab_agreement_shadow', e));
+
   // Pre-registered combined reversal + delivery forward arm (AF-20261203-01, docs/audits/2026-12-03-...): grades each
   // newly gradeable 5-session cohort once into one app_settings snapshot, changes no score or call, exits 2 on protocol
   // drift; watched by `combo-reversal-shadow-freshness`. Runs after the day's bhavcopy/delivery rows are in.
