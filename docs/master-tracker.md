@@ -4,12 +4,12 @@
 > A read-only view of [audit-findings.md](./audit-findings.md), the only backlog. Close items there
 > (date + evidence, see `.claude/rules/findings-ledger.md`), then rebuild. Nothing here owns state.
 
-Ledger: 331 rows, **156 open**, 175 closed. Source: `docs/audit-findings.md`.
+Ledger: 331 rows, **155 open**, 176 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
 | Needs a user decision | 38 |
-| Deploy-pending (restart / migration needed) | 15 |
+| Deploy-pending (restart / migration needed) | 14 |
 | Calendar-blocked (waiting on elapsed time) | 43 |
 | Depends on another row | 8 |
 | Evidence / measurement required | 42 |
@@ -81,7 +81,7 @@ Ledger: 331 rows, **156 open**, 175 closed. Source: `docs/audit-findings.md`.
 | AF-20261215-05 | 2026-12-15 | FIX | frontend / factor-backtest-missing-auth-token | Open — needs a user decision: owner chose to leave deployment pending until an approved Windows production context is available. The fix is local and uncommitted; no restart or backtest queue action was authorized. Veri… | 2026-12-22 |
 | AF-20261217-03 | 2026-12-17 | EVIDENCE | monitoring / check-warns-against-rejected-candidate | Open, needs a user decision: (a) retire the check, (b) make it pass with the rejected-candidate count in its detail as information, or (c) keep it warning as a review queue for a future candidate. It is a monitor, not a… | 2026-12-24 |
 
-### Deploy-pending (restart / migration needed) (15)
+### Deploy-pending (restart / migration needed) (14)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -99,7 +99,6 @@ Ledger: 331 rows, **156 open**, 175 closed. Source: `docs/audit-findings.md`.
 | AF-20261210-07 | 2026-12-10 | FIX | data-pipeline / live-screener-resolver-head-of-line | 2026-12-17 read, still not closable. Evening resolver runs against its `RUN_BUDGET_S` of 840 s (`live_screener_resolver.py`): 12-14 23:07 875 s, 12-15 21:54 922 s, 12-15 22:57 936 s, each over budget by 35-96 s and each… | 2026-12-22 |
 | AF-20261212-08 | 2026-12-12 | FIX | data-source / dead-estimate-columns-have-an-alternate | Open, DEPLOY-PENDING: committed (4fa882fe, local) code needs `pm2 restart bharat-server` (the weekly step is in `trendlyneWeekly.jobs.ts`; `JOB_REGISTRY` grace changed); the first scheduled run is Saturday 2026-12-19 06… | 2026-12-19 |
 | AF-20261213-09 | 2026-12-13 | FIX | jobs / ml-ensemble-train-budget | Fixed in code 2026-12-13, Open, DEPLOY-PENDING (`.ts`, needs `pm2 restart bharat-server` before the 2026-12-20 10:30 retrain). Measured, not guessed: a standalone make-up on the idle host ran 16:05:55-17:23:29 IST = 77.… | 2026-12-20 |
-| AF-20261217-10 | 2026-12-17 | FIX | perf / signal-tracking-unbounded-payload | Open - DEPLOY-PENDING (`signals.router.ts` is `.ts`: needs `pm2 restart bharat-server`; until then an old server ignores `limit` and the page still works). Fixed 2026-12-17: optional `limit` (1..20,000) keeps the newest… | 2026-12-18 |
 
 ### Calendar-blocked (waiting on elapsed time) (43)
 
