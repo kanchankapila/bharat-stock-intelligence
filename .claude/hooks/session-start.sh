@@ -50,7 +50,8 @@ if [ "${CLAUDE_CODE_REMOTE:-}" != "true" ]; then
   # at import for ~10 h while pm2 listed them online (AF-20261217-01).
   [ -f node_modules/tsx/dist/cli.mjs ] || { say "  ! node_modules incomplete (no tsx/dist/cli.mjs) — run: npm ci, then pm2 restart bharat-server engine-worker"; problems=$((problems+1)); }
 
-  # Informational, not a verification problem: nothing scheduled runs while this is down.
+  # Not a verification problem, but the closing line must not read "wired correctly" while it is down.
+  app_down=0
   app_port="${PORT:-$(grep -E '^[[:space:]]*PORT[[:space:]]*=' .env 2>/dev/null | head -1 | cut -d= -f2- | tr -d "[:space:]\"'")}"
   app_port="${app_port:-3000}"
   if node -e '
@@ -62,6 +63,7 @@ if [ "${CLAUDE_CODE_REMOTE:-}" != "true" ]; then
     say "  ✓ bharat-server answers on 127.0.0.1:$app_port/api/health"
   else
     say "  ! bharat-server NOT answering on 127.0.0.1:$app_port/api/health — no scheduled job runs; read logs/pm2-err.log (pm2 'online' is not proof)"
+    app_down=1
   fi
 
 
@@ -134,6 +136,8 @@ if [ "${CLAUDE_CODE_REMOTE:-}" != "true" ]; then
 
   if [ "$problems" -gt 0 ]; then
     say "[session-start] $problems issue(s) above. Verification commands may not measure what you think."
+  elif [ "$app_down" -eq 1 ]; then
+    say "[session-start] tooling is wired, but bharat-server is DOWN: production jobs are not running."
   else
     say "[session-start] local environment looks wired correctly."
   fi

@@ -15,7 +15,7 @@ const source = readFileSync(new URL('./session-start.sh', import.meta.url), 'utf
 const start = source.indexOf('  # pm2 starts bharat-server');
 const end = source.indexOf('  if [ -d backend-python/venv ]');
 const block = source.slice(start, end);
-const command = `say() { printf '%s\\n' "$*"; }; problems=0;\n${block}\necho "problems=$problems"`;
+const command = `say() { printf '%s\\n' "$*"; }; problems=0;\n${block}\necho "problems=$problems app_down=$app_down"`;
 
 // Async: spawnSync would block this process's event loop, so the test's own server could not answer.
 async function runIn(cwd, port) {
@@ -29,6 +29,16 @@ describe('session-start / node_modules and app-server probes', () => {
   it('finds both probes in the script', () => {
     expect(start).toBeGreaterThan(0);
     expect(end).toBeGreaterThan(start);
+  });
+
+  it('does not close with "looks wired correctly" while the server is down', async () => {
+    const summary = source.slice(source.indexOf('  if [ "$problems" -gt 0 ]; then'), source.indexOf('  exit 0\nfi'));
+    expect(summary).toContain('looks wired correctly');
+    const run = async (appDown) => (await promisify(execFile)(pickBash(), ['-c',
+      `say() { printf '%s\\n' "$*"; }; problems=0; app_down=${appDown};\n${summary}`], { encoding: 'utf8' })).stdout;
+    expect(await run(1)).toContain('bharat-server is DOWN');
+    expect(await run(1)).not.toContain('looks wired correctly');
+    expect(await run(0)).toContain('looks wired correctly');
   });
 
   it('flags a node_modules that exists but lost the pm2 entry file, and a server that does not answer', async () => {
@@ -48,14 +58,14 @@ describe('session-start / node_modules and app-server probes', () => {
       const healthy = await runIn(whole, port);
       expect(healthy).not.toContain('node_modules incomplete');
       expect(healthy).toContain(`bharat-server answers on 127.0.0.1:${port}`);
-      expect(healthy).toContain('problems=0');
+      expect(healthy).toContain('problems=0 app_down=0');
     } finally {
       await new Promise(resolve => server.close(resolve));
     }
     try {
       const down = await runIn(whole, port);
       expect(down).toContain(`bharat-server NOT answering on 127.0.0.1:${port}`);
-      expect(down).toContain('problems=0');
+      expect(down).toContain('problems=0 app_down=1');
     } finally {
       rmSync(half, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
       rmSync(whole, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });

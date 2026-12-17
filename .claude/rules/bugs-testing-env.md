@@ -131,6 +131,13 @@ Split out of `recurring-bugs.md` (the index) on 2026-09-26 so each area loads on
   20480, observe-first until measured peaks justify tightening) and on the four Python services
   via `ecosystem.config.cjs`'s `pyService` env. Every
   runPython run now logs `peakMemMb`; set ceilings from those, not from estimates.
+  **The same wrapper makes `online` meaningless as a liveness signal (2026-12-16, AF-20261217-01).** With
+  `node_modules/tsx/dist/cli.mjs` gone (95 packages had lost `package.json`), `ProcessContainerFork` failed its
+  ESM import, `logs/pm2-err` printed `ERR_MODULE_NOT_FOUND`, and `pm2 list` showed bharat-server and
+  engine-worker `online` with 0 restarts for ~10 h. Nothing ran and nothing alerted, because the watchdog
+  and the digests live inside the dead server. **Tell:** `online` at ~50-70 MB with no new lines in
+  `logs/pm2-out.log`. Check `curl 127.0.0.1:3000/api/health` and the err log, never the status column;
+  repair with `npm ci` (lockfile-exact). `session-start.sh` now probes both (`session-start-app.test.mjs`).
 - **Registered ≠ running, for a pm2 `cron_restart` job specifically.** `pm2 start` launches it immediately once regardless of schedule; if that first launch fails (dependency not up yet), it settles into `stopped`/`pid 0` and waits for its NEXT cron slot with zero retries — up to 7 days of silent dormancy for a weekly job, indistinguishable in `pm2 list` from healthy idling. Check `pm2 describe <name>` / `pm2 logs` for the actual last failure before concluding "no scheduler exists." After fixing the underlying cause, a `cron_restart` job does not self-heal — `pm2 restart <name>` manually.
 - **A standalone script that imports the DB facade without loading `.env` can silently talk to the wrong backend and print convincing wrong numbers.** Print the resolved connection target and assert a row count against a number you already know from a trusted client before believing an ad hoc script's output. (Structurally closed here 2026-08-15 — `usePostgres()`/`use_postgres()` now default to Postgres unconditionally with no env-var override for any real process, so this specific failure mode is history; the general lesson — verify the connection before trusting the result — still applies to any future default-selection logic.)
 - **A server that binds its port LAST will restart forever on `EADDRINUSE` without pm2 ever detecting instability**, if the crash happens after `min_uptime` has already elapsed (e.g. after initializing other services first). Attach an explicit error handler to the listener so a bind failure surfaces immediately instead of escalating through generic exception handling with the real cause buried in noise.

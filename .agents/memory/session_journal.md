@@ -888,3 +888,8 @@ Shadow arm pushed and live. Open from the checks: AF-20261127-01/-02/-03. Check 
 - Added patched root overrides (`css-what` 8.1.0, `protobufjs` 7.6.6) and normalized lockfile URLs to public npm tarballs. `security:check`, TypeScript, build and a Trendlyne parser compatibility check pass; Vitest's database-backed run awaits CI because no explicit local `PGTEST_DB` was set.
 - No deployment or restart. No durable memory or recurring-bug rule update was warranted.
 - CI run 49520654110 then exposed a stale mock for the ET Marketstats sync: production calls `fetchEtMarketstatsAllPages` and `isBseListing`, but the test stubbed the old page-one fetch and omitted the BSE predicate. Updated the mock; local database preflight confirmed `bharat_pgtest` does not exist, so no local Vitest was run and CI must verify.
+
+## 2026-12-17 - digest triage (Claude)
+- pm2 "online" proved nothing: a half-wiped node_modules (tsx cli.mjs gone) killed bharat-server/engine-worker at import for ~10 h after the 12-16 reboot. Check `curl 127.0.0.1:3000/api/health` and `logs/pm2-err.log`, not `pm2 list`. Fixed by `npm ci` + restart; session-start now probes both (AF-20261217-01).
+- Telegram R:R is computed from entry_zone_high; the message printed zone low. Display fixed, deploy-pending (AF-20261217-02).
+- Host had two unclean power-offs (12-16 22:21, 12-17 ~08:10) plus an update reboot at 02:30 that left services down until logon. Owner question raised under AF-20260917-14.
