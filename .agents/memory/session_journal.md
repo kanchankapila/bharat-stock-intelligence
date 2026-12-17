@@ -893,3 +893,28 @@ Shadow arm pushed and live. Open from the checks: AF-20261127-01/-02/-03. Check 
 - pm2 "online" proved nothing: a half-wiped node_modules (tsx cli.mjs gone) killed bharat-server/engine-worker at import for ~10 h after the 12-16 reboot. Check `curl 127.0.0.1:3000/api/health` and `logs/pm2-err.log`, not `pm2 list`. Fixed by `npm ci` + restart; session-start now probes both (AF-20261217-01).
 - Telegram R:R is computed from entry_zone_high; the message printed zone low. Display fixed, deploy-pending (AF-20261217-02).
 - Host had two unclean power-offs (12-16 22:21, 12-17 ~08:10) plus an update reboot at 02:30 that left services down until logon. Owner question raised under AF-20260917-14.
+
+## 2026-12-17 (afternoon) - /telegram-alerts lifecycle audit (Claude)
+- Page and 15-min alerts misreported outcomes: target-then-stop shown as "both" (409/411 long-term), one line per overlapping plan (6,189 lines = 4,175 stock lines), no graded return. Fixed: HIT_KIND_SQL/HIT_AT_SQL, grouped alert lines, NET/PLAN column (27c729b5, ae32b171; AF-20261217-04).
+- Removed misleading streams (f6936b7e, f9c708a2; AF-20261217-07): intraday plan alerts (-0.35%/plan/day net, t -2.79) and the page's raw ranker panel shown while its emission gate was closed.
+- Open for owner: AF-20261217-05 (two plan tables, different stops), -06 (daily re-issued long-term plans), stop level stamped at alert time (migration). Deploy-pending: bharat-server restart.
+- Incident: my scratch script truncated docs/audit-findings.md (open 'wb' before read; the documented bugs-testing-env class); restored from HEAD, another session's uncommitted ledger hunks lost; owners messaged.
+
+### 2026-12-17 (afternoon) — /telegram-alerts follow-up: owner decisions taken under delegation
+- Pushed 27c729b5..a80a77a8 (owner asked). Owner then delegated the four open decisions ("do what is logically correct and as per market standards").
+- AF-20261217-05: user-facing alerts belong on the published plan. planGuardAlerts already alerts the published top tier, so recPlanAlerts stopped sending Telegram and only stamps touches, now with `stop_alerted_level` (migration 20261217143000). Copying published levels into recommendation_log was rejected on evidence: scoring_engine logs before the ranker (12-16 20:31 vs run dated 12-17), 150/192 published Buys take levels from confluence_signals.
+- AF-20261217-06: option (b), `POSITION_START_SQL`; long-term 15,044 plans -> 852 positions (30 days).
+- AF-20261119-02: STRONG_BUY trailing (on since 70c3d379) left as is; measurement pre-registered, recheck 12-19.
+- Commit 4febbdc9 (local). Deploy order matters: `npm run migrate:up` BEFORE `pm2 restart bharat-server`, else every stop stamp fails and plans retry each tick.
+- Restored the 3 wiped ledger rows (AF-20261213-08/-09, AF-20261215-06) from transcripts into the working copy, uncommitted (they belong to another session).
+- Git Bash vitest "failed to find the current suite" recurred intermittently; PowerShell runs fine.
+- Correction, same afternoon (review): the first position rule ("no earlier plan open") undercounted, since overlapping re-issues kept a stopped-out stock open for weeks (852). Replaced by a chained rule (next position = first plan on/after the current position's own plan closed; EXPIRED never-stamped plans close at horizon): 2,698 long-term / 814 technical_scan positions in 30 days. Commit 8144e133.
+- planGuardAlerts verified as the replacement: 60 "Published plans changed" messages, 43 stop + 17 target lines over 10 sessions; it uses the day's low/high. Gap logged on AF-20261217-05: it watches only the latest run's top 60, so a pick that leaves the tier is unwatched.
+- Only migration 20261217143000 is pending; restart before it breaks /telegram-alerts and the stamps (peers told).
+
+### 2026-12-17 (evening) - review of the uncommitted tree, LM Studio config (Claude)
+- Reviewed every uncommitted change at the owner's request and committed what had a gate behind it: AF-20261213-08 survivorship fill (4 days old, never committed; `nse_symbol_isin` table already live, 7,239 rows), AF-20261213-09 / AF-20261215-06 job budgets (already deployed by the 16:13 and 16:35 restarts), the chatbot's `AI_PROVIDER_LM_STUDIO_*` fallback, a hook test, the ledger rows restored earlier.
+- Held back, with reasons: `SignalReviewPage.tsx` + `v6-theme.css` (a 417-line UI rewrite; Chrome extension not connected, so never rendered), `mc_sector_cache.json` (SAYAJIIND lost its sector, a regression), untracked tooling dirs, `mcp.json`, `research/out/**` (repo is public).
+- The new fetcher had no `live_datasource` test, so `check_recurring_bugs.py` would have failed CI; wrote one and ran it against NSE.
+- LM Studio on this machine: server on 127.0.0.1:1234, `qwen/qwen3.8-27b` and `thinkingmachines/inkling-2-mini` installed, none loaded (first request JIT-loads ~18 GB). `.env` now has `LM_STUDIO_BASE_URL` / `LM_STUDIO_MODEL` (TypeScript reads only these, and treats a missing base URL as "AI unconfigured") and `AI_PROVIDER_LM_STUDIO_MODEL` fixed from the absent `qwen3-8b`. Takes effect after `pm2 restart bharat-server` (TS) and `pm2 restart chatbot` (Python); not done.
+- `test_llm_lmstudio.py::_load` cleared only the old variable names, so it failed on any machine with `AI_PROVIDER_LM_STUDIO_*` set; fixed and negative-controlled.
