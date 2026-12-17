@@ -3,7 +3,7 @@ import { router, publicProcedure, adminProcedure } from "../trpc";
 import { telegramService } from "../telegramService";
 import { dbAll, dbGet, dbRun } from "../dbAsync";
 import { invalidateNiftyTraderToken } from "../niftytraderService";
-import { HIT_AT_SQL, HIT_KIND_SQL, istWindowStart, summarizePlanCohort, type PlanCohortRow } from "../recPlanAlerts";
+import { ALERTED_PLAN_SQL, HIT_AT_SQL, HIT_KIND_SQL, istWindowStart, summarizePlanCohort, type PlanCohortRow } from "../recPlanAlerts";
 
 // Mutations that write global app credentials (bot token, broker session token) require
 // adminProcedure — an authenticated user AND uid ∈ ADMIN_UIDS — since these aren't
@@ -156,6 +156,7 @@ export const telegramRouter = router({
            COUNT(*) FILTER (WHERE k = 'BOTH') AS both_hits
          FROM (SELECT ${HIT_KIND_SQL} AS k FROM recommendation_log
                 WHERE (stop_alerted_at IS NOT NULL OR target_alerted_at IS NOT NULL)
+                  AND ${ALERTED_PLAN_SQL}
                   ${windowClause}) x`,
         windowParams,
       );
@@ -178,6 +179,7 @@ export const telegramRouter = router({
                 AVG(actual_return_pct) FILTER (WHERE status = 'RESOLVED') AS avg_net_return
            FROM recommendation_log
           WHERE rec_type IN ('BUY', 'STRONG_BUY')
+            AND ${ALERTED_PLAN_SQL}
             AND signal_date < (now() AT TIME ZONE 'Asia/Kolkata')::date
             ${from ? `AND signal_date >= (SELECT MAX(signal_date) FROM recommendation_log WHERE signal_date < ?::date)` : ''}
           GROUP BY 1
@@ -216,6 +218,7 @@ export const telegramRouter = router({
                 target_alerted_at::text AS target_alerted_at
            FROM recommendation_log
           WHERE (stop_alerted_at IS NOT NULL OR target_alerted_at IS NOT NULL)
+            AND ${ALERTED_PLAN_SQL}
             ${windowClause}
             ${filterClause}
           ORDER BY ${HIT_AT_SQL} DESC

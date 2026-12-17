@@ -13,6 +13,13 @@ import { sanitizeMarkdown, telegramService } from './telegramService';
 
 const MAX_LINES = 40;
 
+/**
+ * Plans worth a stop/target alert (AF-20261217-07). Not `intraday`: those plans are logged after the close from
+ * screener membership whose intraday component is a constant (AF-20261210-06) and graded -0.35%/plan a day net
+ * (t -2.79, 6 of 20 days positive, 2026-11-17..12-16), so their level touches are noise presented as signals.
+ */
+export const ALERTED_PLAN_SQL = `COALESCE(timeframe, '') <> 'intraday'`;
+
 export interface PlanBarRow {
   id: number;
   symbol: string;
@@ -205,7 +212,8 @@ export async function checkRecPlanHits(now: Date = new Date()): Promise<{ checke
               GROUP BY symbol) b ON b.symbol = r.symbol
       WHERE r.status = 'ACTIVE' AND r.rec_type IN ('BUY', 'STRONG_BUY')
         AND r.signal_date < ?::date
-        AND r.stop_alerted_at IS NULL`,
+        AND r.stop_alerted_at IS NULL
+        AND ${ALERTED_PLAN_SQL}`,
     [sessionStart, istDate],
   );
   const hits = detectPlanHits(rows);

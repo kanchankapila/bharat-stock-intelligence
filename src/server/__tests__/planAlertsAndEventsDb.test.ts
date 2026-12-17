@@ -44,6 +44,22 @@ describe('recPlanAlerts SQL (AF-20261117-15)', () => {
     expect(res.alerted).toBe(2);
     expect(String(mockSend.mock.calls[0][0])).toContain('SBUY');
   });
+
+  it('does not alert intraday plans, whose graded net is negative (AF-20261217-07)', async () => {
+    await dbRun(
+      `INSERT INTO "${SCHEMA}".recommendation_log
+         (symbol, rec_type, signal_date, generated_at, timeframe, source, status, entry_price, stop_loss, target_1)
+       VALUES ('SBUY', 'BUY', '2026-11-18', now(), 'intraday', 'scoring_engine', 'ACTIVE', 100, 95, 110),
+              ('PBUY', 'BUY', '2026-11-18', now(), 'long_term', 'scoring_engine', 'ACTIVE', 100, 95, 110)`);
+    await dbRun(
+      `INSERT INTO "${SCHEMA}".intraday_ohlcv (symbol, datetime, open, high, low, close, volume, interval)
+       VALUES ('SBUY', '2026-11-19T04:00:00Z', 96, 97, 94, 96, 10, '15m'),
+              ('PBUY', '2026-11-19T04:00:00Z', 96, 97, 94, 96, 10, '15m')`);
+    mockSend.mockResolvedValue(true);
+    const res = await checkRecPlanHits(NOW);
+    expect(res.alerted).toBe(1);
+    expect(String(mockSend.mock.calls[0][0])).not.toContain('SBUY');
+  });
 });
 
 describe('HIT_KIND_SQL classifies by alert order (AF-20261217-04)', () => {
