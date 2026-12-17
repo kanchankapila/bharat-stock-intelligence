@@ -4,13 +4,13 @@
 > A read-only view of [audit-findings.md](./audit-findings.md), the only backlog. Close items there
 > (date + evidence, see `.claude/rules/findings-ledger.md`), then rebuild. Nothing here owns state.
 
-Ledger: 331 rows, **155 open**, 176 closed. Source: `docs/audit-findings.md`.
+Ledger: 331 rows, **154 open**, 177 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
 | Needs a user decision | 38 |
 | Deploy-pending (restart / migration needed) | 14 |
-| Calendar-blocked (waiting on elapsed time) | 43 |
+| Calendar-blocked (waiting on elapsed time) | 42 |
 | Depends on another row | 8 |
 | Evidence / measurement required | 42 |
 | Fix lane (actionable now) | 1 |
@@ -100,7 +100,7 @@ Ledger: 331 rows, **155 open**, 176 closed. Source: `docs/audit-findings.md`.
 | AF-20261212-08 | 2026-12-12 | FIX | data-source / dead-estimate-columns-have-an-alternate | Open, DEPLOY-PENDING: committed (4fa882fe, local) code needs `pm2 restart bharat-server` (the weekly step is in `trendlyneWeekly.jobs.ts`; `JOB_REGISTRY` grace changed); the first scheduled run is Saturday 2026-12-19 06… | 2026-12-19 |
 | AF-20261213-09 | 2026-12-13 | FIX | jobs / ml-ensemble-train-budget | Fixed in code 2026-12-13, Open, DEPLOY-PENDING (`.ts`, needs `pm2 restart bharat-server` before the 2026-12-20 10:30 retrain). Measured, not guessed: a standalone make-up on the idle host ran 16:05:55-17:23:29 IST = 77.… | 2026-12-20 |
 
-### Calendar-blocked (waiting on elapsed time) (43)
+### Calendar-blocked (waiting on elapsed time) (42)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -144,7 +144,6 @@ Ledger: 331 rows, **155 open**, 176 closed. Source: `docs/audit-findings.md`.
 | AF-20261215-06 | 2026-12-15 | FIX | job-runtime / performance-tracker-budget | Open — Calendar-blocked: both daily horizon budgets raised to 30 minutes and source regression test passes; verify both horizons complete on the next scheduled `ml-daily-ops` run. Recheck: 2026-12-16. | 2026-12-16 |
 | AF-20261217-04 | 2026-12-17 | FIX | presentation / plan-outcome-misclassification | Open - DEPLOYED 2026-12-17 16:13 IST (`pm2 restart bharat-server`, owner-approved; health ok; full vitest 2777 passed, 1 failed = `docNumbersOffline` count drift from another session's untracked `nse_symbol_isin_fetcher… | 2026-12-18 |
 | AF-20261217-05 | 2026-12-17 | FIX | product / two-plans-per-stock | Open - DEPLOYED 2026-12-17 16:13 IST (`pm2 restart bharat-server`, owner-approved; health ok; full vitest 2777 passed, 1 failed = `docNumbersOffline` count drift from another session's untracked `nse_symbol_isin_fetcher… | 2026-12-18 |
-| AF-20261217-06 | 2026-12-17 | FIX | measurement / overlapping-daily-plans | Open - DEPLOYED 2026-12-17 16:13 IST (`pm2 restart bharat-server`, owner-approved; health ok; full vitest 2777 passed, 1 failed = `docNumbersOffline` count drift from another session's untracked `nse_symbol_isin_fetcher… | 2026-12-18 |
 | AF-20261217-07 | 2026-12-17 | FIX | presentation / alerts-on-negative-edge-streams | Open - DEPLOYED 2026-12-17 16:13 IST (`pm2 restart bharat-server`, owner-approved; health ok; full vitest 2777 passed, 1 failed = `docNumbersOffline` count drift from another session's untracked `nse_symbol_isin_fetcher… | 2026-12-18 |
 | AF-20261217-08 | 2026-12-17 | EVIDENCE | measurement / market-lab-agreement-shadow-verdict | Open - calendar-blocked; recorder DEPLOYED 2026-12-17. Table `market_lab_agreement_shadow` (migration `20261217100000`, applied to production) seeded with 172 rows (73 agree, 25 disagree, 74 neutral, 0 unmatched; 0 rows… | 2027-02-10 |
 
