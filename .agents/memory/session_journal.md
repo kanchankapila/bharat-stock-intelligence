@@ -918,3 +918,9 @@ Shadow arm pushed and live. Open from the checks: AF-20261127-01/-02/-03. Check 
 - The new fetcher had no `live_datasource` test, so `check_recurring_bugs.py` would have failed CI; wrote one and ran it against NSE.
 - LM Studio on this machine: server on 127.0.0.1:1234, `qwen/qwen3.8-27b` and `thinkingmachines/inkling-2-mini` installed, none loaded (first request JIT-loads ~18 GB). `.env` now has `LM_STUDIO_BASE_URL` / `LM_STUDIO_MODEL` (TypeScript reads only these, and treats a missing base URL as "AI unconfigured") and `AI_PROVIDER_LM_STUDIO_MODEL` fixed from the absent `qwen3-8b`. Takes effect after `pm2 restart bharat-server` (TS) and `pm2 restart chatbot` (Python); not done.
 - `test_llm_lmstudio.py::_load` cleared only the old variable names, so it failed on any machine with `AI_PROVIDER_LM_STUDIO_*` set; fixed and negative-controlled.
+
+## 2026-12-17 (evening, Data-quality failures and job health digest)
+- `pg_dump -Fc -t <hypertable>` dumps only the empty parent table; a 3.5 KB file passed `_common.dump_problem` and gated 1,729 production writes. The gate now refuses a dump that names a hypertable but has no `_hyper_*` chunk entry (TOC strings are plain text, no `pg_restore` needed; the host has none, only the container). Export a keyed CSV before any hypertable write anyway.
+- Hypertable single-row UPDATEs with literal predicates work; a multi-row UPDATE joined to another table hit "tuple decompression limit exceeded". Guard repeat runs with a `close > 0.8 x raw` predicate instead of float equality.
+- The NiftyTrader live filters carry no intraday direction (early-movement study, frozen bars); the first-hour range alone forecasts size of move about 6x better than the filter count.
+- Ledger concurrency: two sessions allocated AF-20261217-09 within the hour. Re-read the highest ID right before adding a row, and commit through a private index from the HEAD blob.
