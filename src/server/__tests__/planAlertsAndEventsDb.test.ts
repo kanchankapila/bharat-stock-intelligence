@@ -46,6 +46,27 @@ describe('recPlanAlerts SQL (AF-20261117-15)', () => {
   });
 });
 
+describe('HIT_KIND_SQL classifies by alert order (AF-20261217-04)', () => {
+  it('target then a later stop is a target; same tick is both; a trail at/above entry is not a stop-loss', async () => {
+    const { HIT_KIND_SQL } = await import('../recPlanAlerts');
+    await dbRun(`DELETE FROM "${SCHEMA}".recommendation_log WHERE symbol LIKE 'HK%'`);
+    await dbRun(
+      `INSERT INTO "${SCHEMA}".recommendation_log
+         (symbol, rec_type, signal_date, generated_at, timeframe, source, status, entry_price, stop_loss, trailing_stop, target_1, target_alerted_at, stop_alerted_at)
+       VALUES ('HKT', 'BUY', '2026-12-01', now(), 'long_term', 't', 'ACTIVE', 100, 90, 98, 110, '2026-12-03T05:00:00Z', '2026-12-09T08:00:00Z'),
+              ('HKB', 'BUY', '2026-12-01', now(), 'long_term', 't', 'ACTIVE', 100, 90, NULL, 110, '2026-12-03T05:00:01Z', '2026-12-03T05:00:00Z'),
+              ('HKR', 'BUY', '2026-12-01', now(), 'long_term', 't', 'ACTIVE', 100, 90, 101, 110, NULL, '2026-12-09T08:00:00Z'),
+              ('HKL', 'BUY', '2026-12-01', now(), 'long_term', 't', 'ACTIVE', 100, 90, 95, 110, NULL, '2026-12-09T08:00:00Z'),
+              ('HKN', 'BUY', '2026-12-01', now(), 'long_term', 't', 'ACTIVE', 100, 90, NULL, 110, NULL, NULL)`);
+    const { dbAll } = await import('../dbAsync');
+    const rows = await dbAll<{ symbol: string; k: string | null }>(
+      `SELECT symbol, ${HIT_KIND_SQL} AS k FROM "${SCHEMA}".recommendation_log WHERE symbol LIKE 'HK%' ORDER BY symbol`);
+    expect(Object.fromEntries(rows.map(r => [r.symbol, r.k]))).toEqual({
+      HKB: 'BOTH', HKL: 'STOP', HKN: null, HKR: 'TRAIL', HKT: 'TARGET',
+    });
+  });
+});
+
 describe('fetchPlanEvents SQL (AF-20261117-14)', () => {
   beforeEach(async () => {
     await dbRun(`DELETE FROM "${SCHEMA}".stock_corporate_action_history WHERE symbol = 'EVT'`);

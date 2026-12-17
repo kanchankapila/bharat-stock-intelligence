@@ -19,6 +19,7 @@ export interface PlanBarRow {
   stop_loss: number | null;
   trailing_stop: number | null;
   target_1: number | null;
+  entry_price?: number | null;
   stop_alerted_at: string | null;
   target_alerted_at: string | null;
   day_low: number | null;
@@ -34,6 +35,7 @@ export interface PlanHit {
   price: number;
   confirmed?: boolean;
   lastPrice?: number;
+  aboveEntry?: boolean;
 }
 
 const num = (v: unknown): number | null => {
@@ -56,6 +58,7 @@ export function detectPlanHits(rows: PlanBarRow[]): PlanHit[] {
     if (stopHit) {
       const trailing = trail != null && (published == null || trail > published);
       const confirmed = lastClose != null ? lastClose <= stop : true;
+      const entry = num(r.entry_price);
       hits.push({
         id: r.id,
         symbol: r.symbol,
@@ -64,6 +67,7 @@ export function detectPlanHits(rows: PlanBarRow[]): PlanHit[] {
         price: low!,
         confirmed,
         ...(lastClose != null ? { lastPrice: lastClose } : {}),
+        ...(trailing && entry != null && stop! >= entry ? { aboveEntry: true } : {}),
       });
     }
     if (target != null && high != null && high >= target && !r.target_alerted_at && !r.stop_alerted_at) {
@@ -84,21 +88,32 @@ export function formatPlanHits(hits: PlanHit[], istDate: string): string {
     hits.filter(h => h.kind === 'TARGET').map(h => h.id)
       .filter(id => hits.some(h => h.id === id && h.kind !== 'TARGET')),
   );
-  const stopHits = hits.filter(h => h.kind !== 'TARGET');
-  const macroAlert = stopHits.length >= MACRO_STOP_VELOCITY_THRESHOLD
-    ? [`⚡ *Macro Alert*: High stop velocity (${stopHits.length} stops touched in 15m). Broad pullback detected — check index trend before liquidating.`]
+  // Long-term plans are re-published daily, so one stock can hold several open plans: one line and one
+  // macro count per stock, not per plan row (AF-20261217-04).
+  const stopStocks = new Set(hits.filter(h => h.kind !== 'TARGET').map(h => h.symbol));
+  const macroAlert = stopStocks.size >= MACRO_STOP_VELOCITY_THRESHOLD
+    ? [`⚡ *Macro Alert*: High stop velocity (${stopStocks.size} stocks touched a stop in 15m). Broad pullback detected — check index trend before liquidating.`]
     : [];
 
-  const lines = hits.slice(0, MAX_LINES).map(h => {
+  const groups = new Map<string, PlanHit[]>();
+  for (const h of hits) {
+    const key = `${h.symbol}|${h.kind === 'TARGET' ? 'T' : 'S'}`;
+    groups.set(key, [...(groups.get(key) ?? []), h]);
+  }
+  const grouped = [...groups.values()];
+  const lines = grouped.slice(0, MAX_LINES).map(g => {
+    const h = g[0];
+    const plans = g.length > 1 ? ` (${g.length} open plans)` : '';
     if (h.kind === 'TARGET') {
-      return `• *${sanitizeMarkdown(h.symbol)}* — target ₹${h.level.toFixed(2)} reached (high ₹${h.price.toFixed(2)})`;
+      return `• *${sanitizeMarkdown(h.symbol)}* — target ₹${h.level.toFixed(2)} reached (high ₹${h.price.toFixed(2)})${plans}`;
     }
+    const protectedExit = h.aboveEntry ? ' — at/above entry, gain protected' : '';
     if (h.confirmed === false && h.lastPrice != null) {
-      return `• *${sanitizeMarkdown(h.symbol)}* — ${LABEL[h.kind]} ₹${h.level.toFixed(2)} wick-grazed (low ₹${h.price.toFixed(2)}, bounced to ₹${h.lastPrice.toFixed(2)})`;
+      return `• *${sanitizeMarkdown(h.symbol)}* — ${LABEL[h.kind]} ₹${h.level.toFixed(2)} wick-grazed (low ₹${h.price.toFixed(2)}, bounced to ₹${h.lastPrice.toFixed(2)})${protectedExit}${plans}`;
     }
-    return `• *${sanitizeMarkdown(h.symbol)}* — ${LABEL[h.kind]} ₹${h.level.toFixed(2)} touched (low ₹${h.price.toFixed(2)})`;
+    return `• *${sanitizeMarkdown(h.symbol)}* — ${LABEL[h.kind]} ₹${h.level.toFixed(2)} touched (low ₹${h.price.toFixed(2)})${protectedExit}${plans}`;
   });
-  const more = hits.length - lines.length;
+  const more = grouped.length - lines.length;
   return [
     `🔔 *Plan levels touched* — ${istDate} (15-min bars)`,
     ...macroAlert,
@@ -123,28 +138,53 @@ export function naiveUtcIso(raw: string | null | undefined): string | null {
   return /[zZ]|[+-]\d\d:?\d\d$/.test(raw) ? raw : `${raw}Z`;
 }
 
+/**
+ * One plan's touch outcome from its alert stamps (AF-20261217-04); NULL when it touched neither level.
+ * A target is never alerted after a stop (detectPlanHits), so stamps from different 15-minute ticks mean the
+ * target came first: only stamps from the same tick are ambiguous. A trailing stop at or above entry is a
+ * protected exit, not a stop-loss. Reads the current trailing_stop, which can only have ratcheted up.
+ */
+export const HIT_KIND_SQL = `(CASE
+  WHEN target_alerted_at IS NOT NULL AND stop_alerted_at IS NOT NULL
+       AND abs(extract(epoch FROM target_alerted_at - stop_alerted_at)) < 300 THEN 'BOTH'
+  WHEN target_alerted_at IS NOT NULL THEN 'TARGET'
+  WHEN stop_alerted_at IS NOT NULL AND trailing_stop > COALESCE(stop_loss, 0) AND trailing_stop >= entry_price THEN 'TRAIL'
+  WHEN stop_alerted_at IS NOT NULL THEN 'STOP'
+END)`;
+
 export interface PlanCohortRow {
   grp: string;
   plans: number | string;
   target: number | string;
   stop: number | string;
   both: number | string;
+  trail?: number | string;
   avg_break_even: number | string | null;
+  graded?: number | string;
+  avg_net_return?: number | string | null;
 }
 
-/** Per-timeframe plan outcomes. Break-even = share of decided plans that must hit target first, (E-S)/(T-S). */
+/**
+ * Per-timeframe plan outcomes. Success = target first among plans that hit the target or a losing stop;
+ * break-even = the success rate a plan needs, (E-S)/(T-S). Graded net return is outcome_resolver's verdict
+ * (next-open fill, costs), the number that says whether the plans make money.
+ */
 export function summarizePlanCohort(rows: PlanCohortRow[]) {
   const pct = (v: number) => Number((v * 100).toFixed(1));
   return rows.map((r) => {
     const plans = Number(r.plans), targetHits = Number(r.target), stopHits = Number(r.stop), bothHits = Number(r.both);
+    const trailHits = Number(r.trail ?? 0);
     const decided = targetHits + stopHits;
     const be = r.avg_break_even == null ? null : Number(r.avg_break_even);
+    const net = r.avg_net_return == null ? null : Number(r.avg_net_return);
     return {
       timeframe: r.grp,
-      plans, targetHits, stopHits, bothHits,
-      neither: plans - targetHits - stopHits - bothHits,
+      plans, targetHits, stopHits, trailHits, bothHits,
+      neither: plans - targetHits - stopHits - trailHits - bothHits,
       successPct: decided > 0 ? pct(targetHits / decided) : null,
       breakEvenPct: be != null && Number.isFinite(be) ? pct(be) : null,
+      graded: Number(r.graded ?? 0),
+      avgNetReturnPct: net != null && Number.isFinite(net) ? Number(net.toFixed(2)) : null,
     };
   });
 }
@@ -154,7 +194,7 @@ export async function checkRecPlanHits(now: Date = new Date()): Promise<{ checke
   const sessionStart = `${istDate}T09:15:00+05:30`;
   // Entry is the session after signal_date, so only plans signalled before today are open today.
   const rows = await dbAll<PlanBarRow>(
-    `SELECT r.id, r.symbol, r.stop_loss, r.trailing_stop, r.target_1,
+    `SELECT r.id, r.symbol, r.stop_loss, r.trailing_stop, r.target_1, r.entry_price,
             r.stop_alerted_at, r.target_alerted_at, b.day_low, b.day_high, b.last_close
        FROM recommendation_log r
        JOIN (SELECT symbol, MIN(low) AS day_low, MAX(high) AS day_high,

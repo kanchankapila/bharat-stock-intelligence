@@ -42,7 +42,7 @@ describe('detectPlanHits (AF-20261117-15)', () => {
     }));
     const macroText = formatPlanHits(eightHits, '2026-11-23');
     expect(macroText).toContain('Macro Alert');
-    expect(macroText).toContain('8 stops touched');
+    expect(macroText).toContain('8 stocks touched a stop');
   });
 
   it('flags a target reached and stays silent when no level is touched', () => {
@@ -112,8 +112,8 @@ describe('15-min alert monitor window and per-timeframe summary (AF-20261202-08)
       { grp: 'intraday', plans: '100', target: '10', stop: '20', both: '2', avg_break_even: 0.378 },
     ]);
     expect(s).toEqual({
-      timeframe: 'intraday', plans: 100, targetHits: 10, stopHits: 20, bothHits: 2, neither: 68,
-      successPct: 33.3, breakEvenPct: 37.8,
+      timeframe: 'intraday', plans: 100, targetHits: 10, stopHits: 20, trailHits: 0, bothHits: 2, neither: 68,
+      successPct: 33.3, breakEvenPct: 37.8, graded: 0, avgNetReturnPct: null,
     });
   });
 
@@ -122,6 +122,31 @@ describe('15-min alert monitor window and per-timeframe summary (AF-20261202-08)
     expect(s.successPct).toBeNull();
     expect(s.breakEvenPct).toBeNull();
     expect(s.neither).toBe(5);
+  });
+
+  it('keeps trailed exits at or above entry out of the stop-loss count and reports graded net return (AF-20261217-04)', () => {
+    const [s] = summarizePlanCohort([{
+      grp: 'long_term', plans: '100', target: '20', stop: '30', both: '0', trail: '10',
+      avg_break_even: 0.36, graded: '40', avg_net_return: 0.0612,
+    }]);
+    expect(s).toMatchObject({ targetHits: 20, stopHits: 30, trailHits: 10, neither: 40, successPct: 40, graded: 40, avgNetReturnPct: 0.06 });
+  });
+});
+
+describe('alert message counts stocks, not overlapping plans (AF-20261217-04)', () => {
+  it('lists a stock once with its plan count, and the macro warning counts distinct stocks', () => {
+    const hits = Array.from({ length: 9 }, (_, i) => ({
+      id: i + 1, symbol: 'ONE', kind: 'STOP' as const, level: 100, price: 98, confirmed: true,
+    }));
+    const text = formatPlanHits(hits, '2026-12-17');
+    expect(text.match(/\*ONE\*/g)).toHaveLength(1);
+    expect(text).toContain('(9 open plans)');
+    expect(text).not.toContain('Macro Alert');
+  });
+
+  it('labels a trailing stop at or above entry as a protected exit, not a stop-loss', () => {
+    const [hit] = detectPlanHits([row({ entry_price: 100, trailing_stop: 102, day_low: 101.5 })]);
+    expect(formatPlanHits([hit], '2026-12-17')).toContain('at/above entry, gain protected');
   });
 });
 
