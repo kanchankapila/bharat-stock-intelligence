@@ -60,3 +60,11 @@ No arm, universe, cost, exit, split or bar changes after the first result is pri
 before the affected arm's return is read. A pass is a recommendation and a candidate for a pre-registered forward
 shadow arm, never a weight change. The AF-20261126-10 and AF-20261025-01 cohorts are untouched.
 Script: `research/out/niftytrader-early-movement-20261217/study.py`; data extract kept outside the repo.
+
+## Addendum, 2026-12-17 about 10:20 IST (implementation clarification; still no return read)
+Found while running the script on synthetic data with a planted signal (it recovered it: holdout IC +0.51, shuffled
+control +0.11):
+- A2/A3 "the book on the IC side" means the sign of the composite's mean daily IC over the DISCOVERY sessions. The
+  holdout sign would choose the side with the returns being graded.
+- A4's timed basket is exactly as written: long when B is above the discovery median, short when below. No sign is
+  taken from the data.
