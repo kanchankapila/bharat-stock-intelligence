@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterAll } from 'vitest';
 
 if (!process.env.VITEST_PG_SCHEMA) {
   throw new Error('signalTrackingLimit.test.ts writes fixture rows and refuses to run without VITEST_PG_SCHEMA');
@@ -13,10 +13,19 @@ const caller = createCallerFactory(appRouter)({} as any);
 // 83.6 MB / 7.9 s for 90) to a page that shows 40. `limit` keeps the newest N; callers that pass none are unchanged.
 describe('getSignalTracking limit', () => {
   beforeEach(async () => {
-    await dbRun(`DELETE FROM "${SCHEMA}".unified_signals WHERE symbol LIKE 'TRKLIM%'`);
+    await dbRun(`DELETE FROM "${SCHEMA}".unified_signals WHERE symbol LIKE 'TRKLIM%' OR symbol = 'TRKRIVAL'`);
+    // AF-20261218-01: the schema is shared by every file in the run, and other files insert rows dated now(); the
+    // fixture is dated a day ahead so no concurrent file's row can enter the newest 5. TRKRIVAL is such a row.
     await dbRun(
       `INSERT INTO "${SCHEMA}".unified_signals (symbol, signal_source, signal_type, signal_generated_at)
-       SELECT 'TRKLIM' || g, 'technical', 'BUY', now() - g * interval '1 minute' FROM generate_series(1, 12) AS g`);
+       SELECT 'TRKLIM' || g, 'technical', 'BUY', now() + interval '1 day' - g * interval '1 minute' FROM generate_series(1, 12) AS g`);
+    await dbRun(
+      `INSERT INTO "${SCHEMA}".unified_signals (symbol, signal_source, signal_type, signal_generated_at)
+       VALUES ('TRKRIVAL', 'technical', 'BUY', now())`);
+  });
+
+  afterAll(async () => {
+    await dbRun(`DELETE FROM "${SCHEMA}".unified_signals WHERE symbol LIKE 'TRKLIM%' OR symbol = 'TRKRIVAL'`);
   });
 
   it('returns only the newest N rows when a limit is given', async () => {

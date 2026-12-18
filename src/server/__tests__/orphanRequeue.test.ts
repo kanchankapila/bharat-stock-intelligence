@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import {
   reclaimStaleActiveJobs,
   requeueOrphanedJob,
@@ -28,6 +28,12 @@ vi.mock('../telegramService', () => ({
 }));
 
 const HOUR = 60 * 60_000;
+
+// AF-20261218-02: ml-daily-ops is a HEAVY_MAKEUP_JOB, so requeueOrphanedJob adds msUntilMarketCloseIST(now) to the delay while NSE is
+// open and these tests failed on any run between 09:00 and 15:30 IST. Pin a closed-market instant (Friday 18:30 IST); deferral has its
+// own suite, orphanRequeueMarketHours.test.ts. setSystemTime mocks Date without useFakeTimers; afterEach restores it.
+const AFTER_CLOSE = Date.parse('2026-09-18T13:00:00Z');
+const pinClock = () => vi.setSystemTime(AFTER_CLOSE);
 
 function makeOrphanJob(id: string, processedOn: number) {
   return {
@@ -61,7 +67,8 @@ function fakeQueue(opts: {
 }
 
 describe('requeueOrphanedJob (AF-20260909-06)', () => {
-  beforeEach(() => { vi.clearAllMocks(); });
+  beforeEach(() => { vi.clearAllMocks(); pinClock(); });
+  afterEach(() => { vi.useRealTimers(); });
 
   it('requeues a make-up run for an orphan whose next scheduled slot is far away', async () => {
     const queue = fakeQueue({
@@ -202,7 +209,8 @@ describe('requeueOrphanedJob (AF-20260909-06)', () => {
 });
 
 describe('reclaimStaleActiveJobs wires the requeue in (AF-20260909-06)', () => {
-  beforeEach(() => { vi.clearAllMocks(); });
+  beforeEach(() => { vi.clearAllMocks(); pinClock(); });
+  afterEach(() => { vi.useRealTimers(); });
 
   it('a reclaimed orphan gets its make-up requeued by the reclaim itself', async () => {
     const orphan = makeOrphanJob('old', Date.now() - HOUR);

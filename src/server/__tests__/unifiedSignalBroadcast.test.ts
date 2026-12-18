@@ -9,7 +9,11 @@ const {
 } = await import('../unifiedSignalBroadcast');
 
 const TODAY = new Date().toISOString().slice(0, 10);
-const TEST_SYMBOLS = ['ZZWSBROADCAST1', 'ZZWSBROADCAST2', 'ZZWSBROADCAST3', 'ZZWSBROADCAST4'];
+const TEST_SYMBOLS = ['ZZWSBROADCAST1', 'ZZWSBROADCAST2', 'ZZWSBROADCAST3', 'ZZWSBROADCAST4', 'ZZWSRIVAL'];
+// AF-20261218-03: broadcastCanonicalPicks sends EVERY qualifying row of the table's latest computed_at day, and the schema is shared by
+// every file in the run, so exact-count assertions need rows no other file can out-date. Seed them on a far-future day (the `day`
+// argument is only the dedup key and need not match). ZZWSRIVAL is another file's qualifying row dated today.
+const FAR_DAY = '2099-01-01';
 
 async function cleanup() {
   for (const s of TEST_SYMBOLS) {
@@ -44,6 +48,7 @@ async function seed(row: {
 beforeEach(async () => {
   await cleanup();
   resetBroadcastDedupForTests();
+  await seed({ symbol: 'ZZWSRIVAL', classification: 'Strong Buy', conviction_level: 'S_ELITE', unified_score: 95 });
 });
 afterAll(cleanup);
 
@@ -93,7 +98,7 @@ describe('broadcastCanonicalPicks', () => {
   });
 
   it('does not re-broadcast the same symbol twice on the same day (retry/catchup guard)', async () => {
-    await seed({ symbol: 'ZZWSBROADCAST1', classification: 'Buy', conviction_level: 'A_HIGH', unified_score: 70 });
+    await seed({ symbol: 'ZZWSBROADCAST1', classification: 'Buy', conviction_level: 'A_HIGH', unified_score: 70, computed_at: FAR_DAY });
     const calls: any[] = [];
     const fakeWs = { broadcastNewSignal: (alert: any) => calls.push(alert) };
 
@@ -106,7 +111,7 @@ describe('broadcastCanonicalPicks', () => {
   });
 
   it('resets the dedup guard on a new day', async () => {
-    await seed({ symbol: 'ZZWSBROADCAST1', classification: 'Buy', conviction_level: 'A_HIGH', unified_score: 70 });
+    await seed({ symbol: 'ZZWSBROADCAST1', classification: 'Buy', conviction_level: 'A_HIGH', unified_score: 70, computed_at: FAR_DAY });
     const calls: any[] = [];
     const fakeWs = { broadcastNewSignal: (alert: any) => calls.push(alert) };
 
