@@ -54,6 +54,8 @@ export function ClosedAtHighForwardTest({ onSelectStock }: { onSelectStock: (sym
   const live = rep?.live as Row | undefined;
   const inSample = rep?.in_sample as Row | undefined;
   const graded = ((rep?.sessions ?? []) as Row[]).filter(d => (d.events ?? []).length > 0).slice(-30).reverse();
+  // The evening build runs before NSE publishes day D's file, so both lists are one open behind until 07:50 IST.
+  const lagged = live?.calendar_latest && live?.latest_session && live.calendar_latest > live.latest_session ? String(live.calendar_latest) : null;
   const fut = p?.futility_event_days ?? 120;
   const ver = p?.verdict_event_days ?? 500;
 
@@ -111,9 +113,9 @@ export function ClosedAtHighForwardTest({ onSelectStock }: { onSelectStock: (sym
               <div className="border-b border-slate-800 bg-slate-950/50 px-3 py-2">
                 <p className="text-xs font-bold text-white">Eligible for the next open</p>
                 <p className="text-[10px] text-slate-500">Closed at the high on {live?.latest_session ?? '—'}; buy only if the next open is below the max entry price</p>
-                {live?.calendar_latest && live?.latest_session && live.calendar_latest > live.latest_session && (
+                {lagged && (
                   <p className="mt-1 text-[10px] font-semibold text-amber-400">
-                    NSE's file for {live.calendar_latest} is not loaded yet, so this list is for an open that has already passed. It is rebuilt at 07:50 IST.
+                    NSE's file for {lagged} is not loaded yet, so this list is for an open that has already passed. It is rebuilt at 07:50 IST.
                   </p>
                 )}
               </div>
@@ -144,6 +146,11 @@ export function ClosedAtHighForwardTest({ onSelectStock }: { onSelectStock: (sym
               <div className="border-b border-slate-800 bg-slate-950/50 px-3 py-2">
                 <p className="text-xs font-bold text-white">In the trade now</p>
                 <p className="text-[10px] text-slate-500">Closed at the high on {live?.in_trade_formed ?? '—'}; entered at the {live?.latest_session ?? '—'} open, exits at the next open</p>
+                {lagged && (
+                  <p className="mt-1 text-[10px] font-semibold text-amber-400">
+                    NSE's file for {lagged} is not loaded yet: these trades were already sold at the {lagged} open. It is rebuilt at 07:50 IST.
+                  </p>
+                )}
               </div>
               {(live?.in_trade ?? []).length === 0 ? (
                 <p className="px-3 py-4 text-xs text-slate-400">Nothing qualified on {live?.in_trade_formed ?? 'the previous session'}.</p>
