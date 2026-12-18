@@ -74,6 +74,12 @@ services:
       # (14GB->12GB, plus autoMemoryReclaim=gradual, which WSL2 does NOT do by default --
       # memory freed inside the VM was never being returned to Windows), so the VM budget is
       # 8GB here + ~0.04GB redis + ~1GB VM/kernel overhead = ~9GB of 12GB.
+      # 2026-12-18 correction to the autovacuum term above: the live count is NOT 3. The volume's
+      # postgresql.conf sets autovacuum_max_workers=10, and autovacuum_work_mem was unset, so each
+      # worker fell back to maintenance_work_mem (256MB): a 2.5GB worst case, not 0.77GB.
+      # autovacuum_work_mem=64MB (worst case 0.64GB) and log_temp_files=50MB are now set with
+      # ALTER SYSTEM, so they live in the volume's postgresql.auto.conf, NOT in the command below.
+      # A recreated volume loses them; re-run ALTER SYSTEM + pg_reload_conf() or add -c flags.
       TS_TUNE_MEMORY: 8GB
       TS_TUNE_NUM_CPUS: "4"
     # work_mem 32MB->16MB (2026-09-05). work_mem is allocated PER SORT/HASH NODE, PER
