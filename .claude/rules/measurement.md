@@ -104,6 +104,16 @@ This section is a dated status board, not a verdict list. A claim carrying an ol
 in this file is not wrong, it is *unrefreshed* — check the date before quoting it, and re-run
 rather than assume. Full narrative for anything here: `docs/measurement-history.md`.
 
+### 2026-12-20 — option pricing after 2024-07 and bonus/split announcements: three pre-registered tests, all fail (AF-20261220-14)
+
+Registered before any result (`docs/audits/2026-12-20-new-strategy-tests-preregistration.md`); run once; scripts in `research/out/new-strategies-20261220/`. Next-open entry, served-list liquidity rule applied point in time, 0.30% a round trip, Holm over three one-sided tests. The rebuild check on 2021-01..2024-07 gave IC -0.0422 (H4 published -0.042) and the random control -0.0006.
+
+- **P1, ATM implied minus 20-day realised volatility, 2024-07-08..2026-12, 97 five-session windows: IC -0.0166, t -1.55, p 0.062. FAIL.** H4 passed on 2021-2024 and is not confirmed out of sample. Do not quote H4 as an edge.
+- **P2, cheapest-option fifth held long: -0.057% net per five sessions. FAIL.**
+- **P3, buying the next open after a bonus or split announcement, 20 sessions, 319 events: -2.56% net, t -3.27, the opposite of the expected sign. FAIL.** No unadjusted price seams among the events.
+- **Exploratory, found after the results, so not evidence of an edge:** against 20 stocks matched on date, run-up, volatility and traded value, the announcers lag by 2.33% over the next five sessions (t -4.18, 317 events, 68 months). Every year is negative, 66% of events are negative, and it is -1.08% without the ten worst. F&O names alone show -1.13%, t -1.7, so it is not a short trade. The possible use is "do not buy for five sessions after the announcement", and only after a forward test.
+- Mutual-fund and foreign holding changes have about five usable quarters and cannot be judged yet.
+
 ### 2026-12-11 — is the USABLE bar reachable? Pooled vs per-date AUC; the LOW-DATA backlog re-graded (AF-20261210-15, AF-20261210-16)
 
 - **The AUC half decides every verdict, not the IC half.** For a per-date Gaussian model, AUC >= 0.55 needs a rank IC of about

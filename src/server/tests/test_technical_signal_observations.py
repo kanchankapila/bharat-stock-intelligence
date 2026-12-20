@@ -72,3 +72,20 @@ def test_compatibility_view_tracks_the_current_projection(pg_db_conn):
         ("CURRENT", "2026-10-15"),
     ).fetchone()
     assert row["rsi"] == 61.0
+
+
+def test_an_update_that_only_moves_updated_at_is_not_journalled(pg_db_conn):
+    """Production has a BEFORE trigger stamping updated_at; 73% of the 9 GB ledger was that stamp alone (AF-20261220-15)."""
+    conn = pg_db_conn
+    conn.execute("CREATE OR REPLACE FUNCTION touch_for_test() RETURNS trigger LANGUAGE plpgsql AS "
+                 "$f$ BEGIN NEW.updated_at := clock_timestamp(); RETURN NEW; END $f$")
+    conn.execute("DROP TRIGGER IF EXISTS technical_signals_set_updated_at ON technical_signals")
+    conn.execute("CREATE TRIGGER technical_signals_set_updated_at BEFORE UPDATE ON technical_signals "
+                 "FOR EACH ROW EXECUTE FUNCTION touch_for_test()")
+    conn.execute("INSERT INTO technical_signals (symbol, date, rsi) VALUES (?, ?, ?)", ("NOOP", "2026-10-15", 42.0))
+    for rsi in (42.0, 42.0, 55.0):
+        conn.execute("UPDATE technical_signals SET rsi = ? WHERE symbol = ? AND date = ?", (rsi, "NOOP", "2026-10-15"))
+    rows = conn.execute("SELECT operation, changed_columns FROM technical_signal_observations "
+                        "WHERE symbol = ? ORDER BY observation_id", ("NOOP",)).fetchall()
+    assert [r["operation"] for r in rows] == ["INSERT", "UPDATE"]
+    assert rows[1]["changed_columns"] == ["rsi", "updated_at"]

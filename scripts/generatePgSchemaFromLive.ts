@@ -69,7 +69,13 @@ const observationPostludeOffset = OBSERVATION_MIGRATION.indexOf(OBSERVATION_POST
 if (observationPostludeOffset < 0) {
   throw new Error("technical-signal observation migration is missing its function marker");
 }
-const OBSERVATION_SCHEMA_POSTLUDE = OBSERVATION_MIGRATION.slice(observationPostludeOffset).trim();
+// 20261220180000 replaced the journal function; its Up section supersedes the first definition.
+const JOURNAL_FUNCTION = readFileSync(
+  path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "migrations",
+    "20261220180000_observation-journal-skips-timestamp-only-updates.sql"), "utf8",
+).replace(/\r\n/g, "\n").match(/CREATE OR REPLACE FUNCTION journal_technical_signal_mutation\(\)[\s\S]*?\n\$\$;/)![0];
+const OBSERVATION_SCHEMA_POSTLUDE = OBSERVATION_MIGRATION.slice(observationPostludeOffset).replace(/\r\n/g, "\n")
+  .replace(/^CREATE OR REPLACE FUNCTION journal_technical_signal_mutation\(\)[\s\S]*?\n\$\$;/, () => JOURNAL_FUNCTION).trim();
 const FUNDAMENTAL_MIGRATION = readFileSync(
   path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "migrations",
     "20261024120000_fundamental-observations.sql"), "utf8",

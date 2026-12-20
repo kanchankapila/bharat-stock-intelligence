@@ -146,6 +146,7 @@ describe("buildSchemaFile", () => {
     const sql = buildSchemaFile(data);
     expect(sql).toContain("CREATE OR REPLACE FUNCTION journal_technical_signal_mutation()");
     expect(sql).toContain("CREATE TRIGGER technical_signals_observation_journal");
+    expect(sql).toContain("IF changed - 'updated_at' = '{}'::jsonb THEN");
     expect(sql).toContain("CREATE OR REPLACE VIEW v_technical_signals_current");
   });
 

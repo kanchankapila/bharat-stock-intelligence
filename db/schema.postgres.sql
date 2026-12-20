@@ -5794,7 +5794,8 @@ BEGIN
         previous := previous || jsonb_build_object(column_name, old_row -> column_name);
       END IF;
     END LOOP;
-    IF changed = '{}'::jsonb THEN
+    -- updated_at is stamped by a BEFORE trigger on every write, so alone it means nothing changed.
+    IF changed - 'updated_at' = '{}'::jsonb THEN
       RETURN NEW;
     END IF;
   ELSE
