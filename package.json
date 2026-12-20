@@ -19,6 +19,12 @@
     "ws": "$ws",
     "tsx": {
       "esbuild": "^0.28.1"
+    },
+    "pm2": {
+      "semver": "^7.8.6"
+    },
+    "bullmq": {
+      "semver": "^7.8.6"
     }
   },
   "scripts": {

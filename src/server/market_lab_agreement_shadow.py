@@ -93,16 +93,15 @@ def main(argv=None) -> int:
     ap.add_argument("--ledger", default=LEDGER)
     ap.add_argument("--persist", action="store_true")
     a = ap.parse_args(argv)
-    from db_compat import connect
-    try:
-        con = connect()
-        try:
-            counts = run(con, a.ledger, a.persist)
-        finally:
-            con.close()
-    except FileNotFoundError as e:
-        print(f"[ml-agreement] Market Lab ledger not found: {e}", file=sys.stderr)
+    if not os.path.exists(a.ledger):
+        print(f"[ml-agreement] Market Lab ledger not found: {a.ledger}", file=sys.stderr)
         return 2
+    from db_compat import connect
+    con = connect()
+    try:
+        counts = run(con, a.ledger, a.persist)
+    finally:
+        con.close()
     print(f"[ml-agreement] {'persisted' if a.persist else 'read-only'}: {dict(counts)}")
     return 0
 
