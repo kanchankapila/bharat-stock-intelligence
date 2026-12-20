@@ -61,6 +61,12 @@ async function processCorporateActionsIngest(_job: Job): Promise<{ success: bool
   return { success: true };
 }
 
+/** The Friday evening chain, including a run that passes midnight into Saturday IST. */
+export function isFridayChain(now: Date = new Date()): boolean {
+  const day = now.toLocaleDateString('en-US', { timeZone: 'Asia/Kolkata', weekday: 'short' });
+  return day === 'Fri' || day === 'Sat';
+}
+
 async function processScreenerPerf(job: Job): Promise<{ success: boolean; skipped?: boolean; failedSteps?: string[]; monitorAlreadyRecorded?: boolean } | void> {
   // 2026-08-07: skip entirely on a trading holiday -- every phase here (discovery/enrichment,
   // Bayesian tier scoring, PIT snapshot, live-screener backtest) re-derives from
@@ -132,37 +138,39 @@ async function processScreenerPerf(job: Job): Promise<{ success: boolean; skippe
   await runPython('live_screener_resolver.py', [], 20 * 60_000)
     .catch(e => T.fail('live_screener_resolver', e));
 
-  // 8. Recompute optimal filter combinations using the latest resolved outcomes. Trains both
-  // the swing-horizon model and an isolated same-day intraday model in one run (see
-  // live_screener_optimizer.py's optimize_combinations()).
-  // 25 min (AF-20260917-21, measured): the 5-min budget killed this on 09-16 AND 09-17 at
-  // exactly 300000ms right after "[LiveScreenerOptimizer] Starting optimization" -- peak
-  // 8.5GB on its last completed pass (09-16 22:50 IST), so this is the heaviest step in the
-  // chain and 5 min was never a real ceiling for it.
-  await runPython('live_screener_optimizer.py', [], 25 * 60_000)
-    .catch(e => T.fail('live_screener_optimizer', e));
+  // Weekly (AF-20261220-13): these reread the whole history, so one more day barely moves them.
+  if (isFridayChain()) {
+    // 8. Recompute optimal filter combinations using the latest resolved outcomes. Trains both
+    // the swing-horizon model and an isolated same-day intraday model in one run (see
+    // live_screener_optimizer.py's optimize_combinations()).
+    // 25 min (AF-20260917-21, measured): the 5-min budget killed this on 09-16 AND 09-17 at
+    // exactly 300000ms right after "[LiveScreenerOptimizer] Starting optimization" -- peak
+    // 8.5GB on its last completed pass (09-16 22:50 IST), so this is the heaviest step in the
+    // chain and 5 min was never a real ceiling for it.
+    await runPython('live_screener_optimizer.py', [], 25 * 60_000)
+      .catch(e => T.fail('live_screener_optimizer', e));
 
-  // 9. Auto-backtest top combinations so frontend cockpit always has fresh performance data
-  // 10 -> 35 min (2026-10-02, measured). Its intraday sibling directly below was ALREADY raised
-  // 10 -> 30 min on 2026-09-17 (AF-20260917-21) for precisely this reason, and this leg was left
-  // behind on the old 10-min figure -- so the pair now disagreed by 3x with no measured basis.
-  // Measured 2026-10-02 standalone on an otherwise-idle box: **1345.1s = 22.4 min** to complete
-  // ("[AutoBacktest] Completed. Results available in backtesting_runs"), i.e. the 600000ms budget
-  // killed it at **45% of its real runtime**, discarding a finished backtest. Live proof it is not
-  // a slow outlier: the 10-01/10-02 chain logged "Timed out after 600000ms" on this leg and then
-  // "execution completed" ~21 min later on the retry. The input grows daily (live_screener_
-  // appearances/outcomes), so this is recurring-bugs.md's budget-sized-once-never-revisited class
-  // for the THIRD time on this same chain. 35 min = the measured 22.4 min plus contention headroom
-  // for an evening run; NOT sized to "just above 22", since a completed measurement is a floor
-  // for a workload that only grows.
-  await runPython('backtest_live_screener.py', ['--auto-backtest-top', '5'], 35 * 60_000)
-    .catch(e => T.fail('backtest_live_screener', e));
-  // 30 min (AF-20260917-21, measured): the 10-min budget killed this on 2026-09-17 at
-  // exactly 600000ms; its swing sibling above kept passing, so only the intraday leg was
-  // under-ceiling. Same measured-not-guessed rule as live_screener_ml_ranker's 10->30min
-  // bump two steps above (AF-20260911-16).
-  await runPython('backtest_live_screener.py', ['--auto-backtest-top', '5', '--intraday'], 30 * 60_000)
-    .catch(e => T.fail('backtest_live_screener_intraday', e));
+    // 9. Auto-backtest top combinations so frontend cockpit always has fresh performance data
+    // 10 -> 35 min (2026-10-02, measured). Its intraday sibling directly below was ALREADY raised
+    // 10 -> 30 min on 2026-09-17 (AF-20260917-21) for precisely this reason, and this leg was left
+    // behind on the old 10-min figure -- so the pair now disagreed by 3x with no measured basis.
+    // Measured 2026-10-02 standalone on an otherwise-idle box: **1345.1s = 22.4 min** to complete
+    // ("[AutoBacktest] Completed. Results available in backtesting_runs"), i.e. the 600000ms budget
+    // killed it at **45% of its real runtime**, discarding a finished backtest. Live proof it is not
+    // a slow outlier: the 10-01/10-02 chain logged "Timed out after 600000ms" on this leg and then
+    // "execution completed" ~21 min later on the retry. The input grows daily (live_screener_
+    // appearances/outcomes), so this is recurring-bugs.md's budget-sized-once-never-revisited class
+    // for the THIRD time on this same chain. 35 min = the measured 22.4 min plus contention headroom
+    // for an evening run; NOT sized to "just above 22", since a completed measurement is a floor
+    // for a workload that only grows.
+    await runPython('backtest_live_screener.py', ['--auto-backtest-top', '5'], 35 * 60_000)
+      .catch(e => T.fail('backtest_live_screener', e));
+    // 30 min (AF-20260917-21, measured): the 10-min budget killed this on 2026-09-17 at
+    // exactly 600000ms; its swing sibling above kept passing, so only the intraday leg was
+    // under-ceiling. Measured, not guessed.
+    await runPython('backtest_live_screener.py', ['--auto-backtest-top', '5', '--intraday'], 30 * 60_000)
+      .catch(e => T.fail('backtest_live_screener_intraday', e));
+  }
 
   await T.runQuiet('screener-classification', async () => {
     const { classifyAllScreeners } = await import('../screenerClassifier');
