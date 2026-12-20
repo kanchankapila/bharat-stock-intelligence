@@ -104,6 +104,15 @@ This section is a dated status board, not a verdict list. A claim carrying an ol
 in this file is not wrong, it is *unrefreshed* — check the date before quoting it, and re-run
 rather than assume. Full narrative for anything here: `docs/measurement-history.md`.
 
+### 2026-12-20 — bonus/split announcers lag matched stocks on 2011-2020 prices too: the pre-registered test passes (AF-20261220-17)
+
+Registered and scripted before any pre-2021 price was fetched (`docs/audits/2026-12-20-bonus-announcement-older-data-preregistration.md`, `research/out/bonus-older-20261220/run.py`); run once.
+
+- **Primary, five sessions from the next open, against 20 matched stocks: -1.58%, t -2.09, 175 events in 75 months. PASS.** 2011-2015 -1.53% (t -1.47), 2016-2020 -1.61% (t -1.50). Median -1.68%, 64% negative. Random control t 0.82.
+- Descriptive: 20 sessions -1.11% (t -1.20); bonus -2.11% (t -2.79); split only -0.61% (t -0.54).
+- **Limits.** 284 of 692 announcements could not be matched to a price under today's symbol, and 232 failed the liquidity rule, so this is a partial sample of names that are still listed. Raw prices: any window holding a move beyond -30% or +40% is dropped. Each half alone is weak.
+- **What it supports.** A "do not buy for five sessions after the announcement" caution, run forward before it affects anything. It is not a short signal and not a ranker weight.
+
 ### 2026-12-20 — option pricing after 2024-07 and bonus/split announcements: three pre-registered tests, all fail (AF-20261220-14)
 
 Registered before any result (`docs/audits/2026-12-20-new-strategy-tests-preregistration.md`); run once; scripts in `research/out/new-strategies-20261220/`. Next-open entry, served-list liquidity rule applied point in time, 0.30% a round trip, Holm over three one-sided tests. The rebuild check on 2021-01..2024-07 gave IC -0.0422 (H4 published -0.042) and the random control -0.0006.
