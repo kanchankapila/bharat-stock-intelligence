@@ -380,8 +380,7 @@ def resolve_outcomes(dry_run=False, conn=None, budget_s=RUN_BUDGET_S):
 #
 # This is a GROWTH GUARD, not a space reclaim: the data is currently only ~5 weeks old, so at
 # the default window nothing is deleted today. The window is deliberately far longer than any
-# consumer's lookback -- live_screener_ml_ranker needs >= 10 distinct dates and reads the whole
-# outcome history, and neither live_screener_optimizer nor backtest_live_screener bounds its
+# consumer's lookback -- neither live_screener_optimizer nor backtest_live_screener bounds its
 # own read -- so retention can never silently starve training.
 #
 # The larger win the audit identified (aggregate to a daily per-(symbol, filter) fact and keep

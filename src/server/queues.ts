@@ -487,16 +487,8 @@ async function processLiveScreenerCollect(_job: Job): Promise<{ skipped: boolean
   const T = new StepTracker('live-screener-collect');
   const { runLiveScreenerCollection } = await import('./liveScreenerCollector');
   await runLiveScreenerCollection();
-  // The two scoring steps below are non-fatal to collection but were .catch(console.warn):
-  // live_screener_appearances.ml_win_probability and the capitulation filter_key could stop
-  // being written every 15 min with this job still green.
-
-  // Score this cycle's matches against the currently-active ML model right after
-  // collecting them, so the Intraday Edge tab's ml_win_probability is fresh every 15 min.
-  // No-ops quietly (prints, doesn't throw) until live_screener_ml_ranker.py --train has
-  // produced a first model.
-  await runPython('live_screener_ml_ranker.py', ['--score'], 3 * 60_000)
-    .catch(e => T.fail('live_screener_ml_ranker_score', e));
+  // Non-fatal to collection, but tracked: as a bare .catch(console.warn) the capitulation
+  // filter_key could stop being written every 15 min with this job still green.
 
   // 'todayCapitulation' (2026-08-13): gap-down + opened-at-the-low + top-loser-of-the-day,
   // computed live from intraday_ohlcv (not a NiftyTrader API filter like the ones above).

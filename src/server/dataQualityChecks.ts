@@ -997,14 +997,6 @@ const TABLE_FRESHNESS_CHECKS: TableFreshnessConfig[] = [
   { id: 'et-cashflow-history-recency', label: 'et_cashflow_history (ET Stats cash flow, INR/currency guard)',
     category: 'fundamentals', critical: true, table: 'et_cashflow_history', dateColumn: 'fetched_at',
     tradingDayAware: false, warnDays: 23, failDays: 30 },
-  // 2026-09-14 coverage gap audit: live_screener_ml_scores (live_screener_ml_ranker.py, model
-  // win-probability over the intraday screener universe, 832k rows) -- the ranker ran since
-  // 2026-08 with a heartbeat but no landing-table freshness check, so a silent
-  // write-only-failure would look identical to a healthy run. computed_at is native TIMESTAMPTZ.
-  // Same */15 market-hours cadence as live-screener-runs-freshness -> same 1/2-day thresholds.
-  { id: 'live-screener-ml-scores-freshness', label: 'live_screener_ml_scores (live screener ML win-probability)',
-    category: 'flows', critical: false, table: 'live_screener_ml_scores', dateColumn: 'computed_at',
-    nativeDateColumn: true, tradingDayAware: true, warnDays: 1, failDays: 2 },
   // 2026-09-14 coverage gap audit: intraday_breadth_snapshots (intradayBreadth.ts breadth scan,
   // level-1/level-2 capture every 15 min during market hours, 1,173 rows). Same cadence as its
   // checked sibling market_breadth (date column native DATE).

@@ -61,18 +61,9 @@ async function processCorporateActionsIngest(_job: Job): Promise<{ success: bool
   return { success: true };
 }
 
-// AF-20261121-02: the intraday live-screener model has shown no live edge (deployed AUC 0.378) and
-// the pre-registered 2026-12-17 study found no holdout directional value in its filters, while the
-// nightly retrain cost up to 30 min and timed out twice in ten days. Train on the Friday chain only
-// (a run past midnight reads Saturday IST); --score keeps running every 15 minutes.
-export function isLiveScreenerTrainDay(now: Date = new Date()): boolean {
-  const day = now.toLocaleDateString('en-US', { timeZone: 'Asia/Kolkata', weekday: 'short' });
-  return day === 'Fri' || day === 'Sat';
-}
-
 async function processScreenerPerf(job: Job): Promise<{ success: boolean; skipped?: boolean; failedSteps?: string[]; monitorAlreadyRecorded?: boolean } | void> {
   // 2026-08-07: skip entirely on a trading holiday -- every phase here (discovery/enrichment,
-  // Bayesian tier scoring, PIT snapshot, live-screener train/backtest) re-derives from
+  // Bayesian tier scoring, PIT snapshot, live-screener backtest) re-derives from
   // screener_appearances/signal_outcomes/stock_ohlcv, none of which gained a new row on a day
   // the exchange never opened. Same reasoning as processStockScoring/processQuantScoring.
   if (await shouldSkipOnTradingHoliday(job)) {
@@ -150,23 +141,6 @@ async function processScreenerPerf(job: Job): Promise<{ success: boolean; skippe
   // chain and 5 min was never a real ceiling for it.
   await runPython('live_screener_optimizer.py', [], 25 * 60_000)
     .catch(e => T.fail('live_screener_optimizer', e));
-
-  // 8b. Retrain the ML win-probability classifier on the same freshly-resolved outcomes.
-  // Gated behind a held-out-AUC promotion check inside the script itself, so a worse
-  // retrain never silently replaces a better live model.
-  // AF-20260911-16. Budget raised 10 -> 30min from MEASURED runtimes, not a guess: the training
-  // set grows daily and the last five runs read 3.0, 3.3, 7.9, 5.1 and 10.0min, the last of
-  // which is the 10min cap itself (2026-09-10, "Timed out after 600000ms"). p95 was 9.6min --
-  // i.e. the budget had no headroom left at all, which recurring-bugs.md records as the
-  // repeated defect: a budget sized against the work as it was when the budget was set, then
-  // never revisited as the work grew. A timeout here throws away work already done.
-  // Weekly since 2026-12-17 (AF-20261121-02): see isLiveScreenerTrainDay. No row is stamped on the
-  // other nights; the step is parent-managed in jobHeartbeat.ts, so the skip is not a false success.
-  if (isLiveScreenerTrainDay()) {
-    await T.run('live-screener-ml-train', () => runPython('live_screener_ml_ranker.py', ['--train'], 30 * 60_000));
-  } else {
-    console.log('[QUEUE] live-screener-ml-train skipped: weekly (Friday chain) since AF-20261121-02');
-  }
 
   // 9. Auto-backtest top combinations so frontend cockpit always has fresh performance data
   // 10 -> 35 min (2026-10-02, measured). Its intraday sibling directly below was ALREADY raised

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { trpc } from '../lib/trpc';
-import { Activity, Zap, TrendingUp, TrendingDown, Minus, Filter, X, Brain, BarChart2, Award, Play, Target, Clock, AlertTriangle } from 'lucide-react';
+import { Activity, Zap, TrendingUp, TrendingDown, Minus, Filter, X, Brain, BarChart2, Award, Play, Target, Clock } from 'lucide-react';
 import { cn } from '../lib/utils';
 
 // --- Filter Definitions ---
@@ -64,9 +64,6 @@ export const LiveMarketScreener: React.FC<Props> = ({ onSelectStock }) => {
   const { data: intradayCombos, isLoading: loadingIntradayCombos } = trpc.getLiveScreenerOptimalIntradayCombinations.useQuery();
   const { data: intradaySignals, isLoading: loadingIntradaySignals } = trpc.getLiveScreenerIntradaySignals.useQuery(undefined, {
     refetchInterval: isVisible ? 30000 : false,
-  });
-  const { data: mlModelStatus } = trpc.getLiveScreenerMlModelStatus.useQuery(undefined, {
-    refetchInterval: isVisible ? 60000 : false,
   });
 
   const toggleFilter = (key: string) => {
@@ -474,57 +471,15 @@ export const LiveMarketScreener: React.FC<Props> = ({ onSelectStock }) => {
                 Intraday Edge Ranking
               </h2>
               <p className="text-xs text-slate-500 leading-relaxed font-data">
-                Stocks matching NiftyTrader filters as of the latest 15-min collection cycle. Ranked by a
-                gradient-boosted classifier's learned <strong>same-day</strong> win-probability once trained
-                (backtested against actual EOD screener stock movement, retrained daily, gated so a worse
-                retrain never replaces a better one); falls back to the single-best-filter win-rate / avg-return
-                rule (min 3 resolved samples) until then. Distinct from the AI Strategy tab, which optimizes
+                Stocks matching NiftyTrader filters as of the latest 15-min collection cycle. Ranked by the
+                average <strong>same-day</strong> return of each stock's best matched filter (min 3 resolved
+                samples, before costs). Distinct from the AI Strategy tab, which optimizes
                 for a 1-5 day swing horizon.
               </p>
               {intradaySignals?.asOf && (
                 <p className="text-[10px] font-data text-slate-600 mt-2 flex items-center gap-1.5">
                   <Clock className="w-3 h-3" /> Live matches as of {new Date(intradaySignals.asOf).toLocaleString('en-IN')}
                 </p>
-              )}
-              {mlModelStatus ? (
-                <div className="mt-3 pt-3 border-t border-slate-800/50 flex flex-wrap items-center gap-x-5 gap-y-1 text-[10px] font-data text-slate-400">
-                  <span className="text-indigo-300 font-bold font-display uppercase tracking-wider">ML Ranker Active</span>
-                  <span>Held-out AUC: <strong className="text-slate-200">{mlModelStatus.test_auc?.toFixed(3)}</strong></span>
-                  {mlModelStatus.cv_auc != null && <span>CV AUC: <strong className="text-slate-200">{mlModelStatus.cv_auc.toFixed(3)}</strong></span>}
-                  <span>Base rate: <strong className="text-slate-200">{(mlModelStatus.base_rate * 100).toFixed(1)}%</strong></span>
-                  <span>Trained on: <strong className="text-slate-200">{mlModelStatus.n_samples}</strong> samples</span>
-                  <span>{new Date(mlModelStatus.trained_at).toLocaleString('en-IN')}</span>
-                  {mlModelStatus.live_auc != null && (
-                    <span>
-                      Live AUC ({mlModelStatus.live_auc_rows} resolved):{' '}
-                      <strong className={mlModelStatus.live_edge_proven ? 'text-emerald-300' : 'text-rose-300'}>
-                        {mlModelStatus.live_auc.toFixed(3)}
-                      </strong>
-                    </span>
-                  )}
-                </div>
-              ) : (
-                <p className="text-[10px] font-data text-slate-600 mt-3 pt-3 border-t border-slate-800/50">
-                  No trained ML model yet — execute <code>live_screener_ml_ranker.py --train</code> once enough
-                  same-day outcomes have resolved. Ranking below falls back to the single-best-filter rule until then.
-                </p>
-              )}
-              {/* 2026-08-07: live_edge_proven === false means the deployed model has been
-                  live-graded against real resolved outcomes and shown NO real discrimination
-                  (measured: 0.4615 AUC over 671k rows) despite a respectable held-out test_auc
-                  -- the classic CV/test-doesn't-survive-deployment gap this platform has hit
-                  before. The backend already drops ml_win_probability entirely once this is
-                  true (falls back to the rule-based ranking below); this banner explains why
-                  the "ML XX%" badges disappeared rather than leaving it unexplained. */}
-              {intradaySignals?.mlEdgeProven === false && (
-                <div className="mt-3 pt-3 border-t border-rose-900/40 flex items-start gap-2 text-[10px] font-data text-rose-300">
-                  <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" />
-                  <span>
-                    Trained model shows <strong>no demonstrated live edge</strong> against actual
-                    resolved outcomes — ML scores are hidden and ranking below uses the
-                    rule-based single-best-filter fallback instead.
-                  </span>
-                </div>
               )}
             </div>
 
@@ -541,9 +496,7 @@ export const LiveMarketScreener: React.FC<Props> = ({ onSelectStock }) => {
                 {intradaySignals.stocks.map((s: any) => {
                   const chg = s.change_per ?? 0;
                   const hasEdge = s.best_sample_count > 0;
-                  const hasMl = s.ml_win_probability !== null && s.ml_win_probability !== undefined;
-                  const positive = hasMl ? s.ml_win_probability >= 0.5 : s.edge_score > 0;
-                  const cardClass = !hasEdge && !hasMl ? 'v1-card-neutral' : positive ? 'v1-card-up' : 'v1-card-down';
+                  const cardClass = !hasEdge ? 'v1-card-neutral' : s.edge_score > 0 ? 'v1-card-up' : 'v1-card-down';
                   return (
                     <div
                       key={s.symbol}
@@ -563,11 +516,6 @@ export const LiveMarketScreener: React.FC<Props> = ({ onSelectStock }) => {
                         </div>
                         <div className="text-right">
                           <div className="font-data text-lg font-bold text-slate-100">₹{s.price?.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</div>
-                          {hasMl && (
-                            <div className={cn("font-data text-[10px] font-bold mt-1 px-1.5 py-0.5 rounded inline-block", s.ml_win_probability >= 0.5 ? 'text-emerald-400 bg-emerald-500/10' : 'text-amber-400 bg-amber-500/10')}>
-                              ML {(s.ml_win_probability * 100).toFixed(0)}%
-                            </div>
-                          )}
                         </div>
                       </div>
 

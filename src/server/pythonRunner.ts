@@ -187,8 +187,6 @@ const SCRIPT_PEAK_MB: Record<string, number> = {
   'strategy_optimizer.py': 16870,
   'dl_trainer.py': 15410,
   'live_screener_optimizer.py': 9848,
-  // Keyed with its mode flag: --score is ~1.4GB and runs all day; only --train is heavy.
-  'live_screener_ml_ranker.py --train': 8689,
   'ml_ensemble.py': 8074,
   'feature_engineering.py': 5347,
   'factor_backtest.py': 5285,

@@ -101,20 +101,6 @@ describe('registerRepeatableJob: a skip must not be stamped as a success', () =>
     }
   });
 
-  // The consumer this fix exists for: live_screener_ml_ranker.py --train was a bare .catch,
-  // invisible to screener-performance-daily's monitor. Pins that it now reports through
-  // StepTracker instead of silently swallowing the failure.
-  it('processScreenerPerf tracks live_screener_ml_ranker --train and returns its StepTracker verdict', () => {
-    const src = readFileSync(resolve(__dirname, '../jobs/sync.jobs.ts'), 'utf-8');
-    const body = src.slice(
-      src.indexOf('async function processScreenerPerf'),
-      src.indexOf('async function processCompanyProfilesSync'),
-    );
-    expect(body).toContain("T.run('live-screener-ml-train'");
-    expect(body).toContain('T.finish()');
-    expect(body).toMatch(/return\s*\{\s*success:\s*verdict\.ok/);
-  });
-
   // confluence-compute is the reason this matters: it no-ops ~9h a day, so without the guard a
   // genuine failure inside its work window was overwritten by the next skip within 30 minutes.
   it('confluence-compute returns the skip marker from ALL of its no-op paths', () => {

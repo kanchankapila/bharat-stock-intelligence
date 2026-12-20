@@ -188,6 +188,8 @@ export async function getStaleJobs(): Promise<Array<{ job: string; hoursStale: n
       'trendlyne-market-insights-recency', 'dl-training-coverage',
       // AF-20261023-01: NiftyTrader per-filter snapshot writer and its freshness check retired 2026-12-17.
       'nt-live-filter-capture', 'nt-live-screener-freshness',
+      // AF-20261121-02: live-screener ML model retired 2026-12-20.
+      'live-screener-ml-train', 'live-screener-ml-scores-freshness',
     ]);
     // These are StepTracker children. Their parent owns the cron, holiday gate and failure
     // verdict; applying this function's anonymous 26h fallback to a weekly/holiday-skipped
@@ -195,7 +197,6 @@ export async function getStaleJobs(): Promise<Array<{ job: string; hoursStale: n
     const parentManagedSteps = new Set([
       'nse-equity-master',
       'screener-performance-compute',
-      'live-screener-ml-train',
       // Weekly nse-sync (Sat 02:00) children; a T.run failure fails the parent's verdict.
       'mc-code-backfill', 'ticker-mapping-audit',
     ]);

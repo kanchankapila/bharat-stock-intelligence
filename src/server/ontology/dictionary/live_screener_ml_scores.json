@@ -3,15 +3,13 @@
  "purpose": "Win probability per stock from the live-screener ML ranker for each collector run.",
  "grain": "(run_id, symbol): one row per stock per run",
  "category": "model_output",
- "status": "live",
- "producers": [
-  "src/server/live_screener_ml_ranker.py"
- ],
- "source": "live_screener_ml_ranker.py.",
+ "status": "retired",
+ "producers": [],
+ "source": "Retired live-screener ML model; last written 2026-12-18.",
  "training_use": "forbidden",
  "scoring": {
   "verdict": "not_applicable",
-  "reason": "Ungraded against next-bar returns; intraday rankings so far read negative."
+  "reason": "Graded 2026-12-20 on 67 days: rank IC +0.037 same day, not enough to cover costs (AF-20261209-11)."
  },
  "caveats": [],
  "columns": {

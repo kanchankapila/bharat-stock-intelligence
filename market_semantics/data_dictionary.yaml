@@ -3671,13 +3671,6 @@ table_index:
       - symbol
       purpose: One row per (news item, symbol) link with publication time and sentiment, the join table news features
         read.
-    niftytrader_live_screener_snapshots:
-      approx_rows: 27995430
-      hypertable: false
-      pk:
-      - id
-      purpose: Every NiftyTrader live-screener membership captured intraday (filter, rank, change, raw payload),
-        ~1M rows a day.
     nse_bulk_block_deals:
       approx_rows: 5619
       hypertable: false

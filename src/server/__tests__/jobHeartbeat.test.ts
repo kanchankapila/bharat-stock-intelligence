@@ -306,6 +306,8 @@ describe('getStaleJobs', () => {
       // AF-20261023-01: snapshot writer and its freshness check retired 2026-12-17.
       'nt-live-filter-capture',
       'nt-live-screener-freshness',
+      // AF-20261121-02: live-screener ML model retired 2026-12-20.
+      'live-screener-ml-scores-freshness',
     ]) {
       mockRows.push({ job_name, last_success_at: old, last_error: null, last_alert_sent_at: null });
     }

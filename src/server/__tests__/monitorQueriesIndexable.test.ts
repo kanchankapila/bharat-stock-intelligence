@@ -47,7 +47,6 @@ describe('monitoring probes are index-friendly', () => {
       new RegExp(`ON public\\.${table} USING btree \\(${cols.map(c => `"?${c}"?`).join('(?: DESC)?, ')}(?: DESC)?[,)]`).test(schema);
     const required: Array<[string, string[]]> = [
       ['signal_outcomes', ['signal_source', 'horizon_days', 'computed_at']],
-      ['niftytrader_live_screener_snapshots', ['captured_at']],
       ['technical_signal_observations', ['recorded_at']],
       ['investsights_factor_scores', ['fetched_date']],
       ['mc_general_metrics', ['source_api', 'fetched_at']],
@@ -56,7 +55,6 @@ describe('monitoring probes are index-friendly', () => {
       ['trendlyne_pb_history', ['fetched_at']],
       ['trendlyne_pe_history', ['fetched_at']],
       ['market_decision_evidence', ['available_at']],
-      ['live_screener_ml_scores', ['computed_at']],
       ['news_articles', ['timestamp']],
       ['investsights_fundamentals_history', ['fetched_date']],
       ['market_decision_event', ['created_at']],

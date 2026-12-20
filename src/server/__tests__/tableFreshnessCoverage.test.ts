@@ -44,9 +44,7 @@ for (const t of schemaTables) { if (tokens.has(t)) covered.add(t); }
 
 // Documented exclusions. Each entry MUST carry a reason.
 const EXCLUDED_TABLES: Record<string, string> = {
-  // Writer and freshness check retired 2026-12-17 (AF-20261023-01, owner chose option A): 29.3M rows nothing
-  // reads, kept only until the owner dumps and drops it; the entry and the table go together.
-  niftytrader_live_screener_snapshots: 'writer retired 2026-12-17, pending owner dump and DROP (AF-20261023-01)',
+  live_screener_ml_scores: 'live-screener ML model retired 2026-12-20; old scores kept (AF-20261121-02)',
   // Entered the snapshot on 2026-09-17 when AF-20260917-18's regen absorbed it, and this gate
   // correctly caught it the same run. It is url_explorer catalog bookkeeping written by
   // store.py -- internal tool state, not a market datasource -- so it takes an exclusion for

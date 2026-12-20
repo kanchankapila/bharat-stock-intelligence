@@ -88,10 +88,10 @@ describe('pythonRunner exclusive heavy slot (AF-20260912-13)', () => {
     });
 
     it('weighs a script per --mode, so a light scorer is not queued behind the trainer', () => {
-      expect(isHeavyScript('live_screener_ml_ranker.py', ['--train'])).toBe(true);
-      expect(isHeavyScript('live_screener_ml_ranker.py', ['--score'])).toBe(false);
-      recordObservedPeak('live_screener_ml_ranker.py', 1500, ['--score']);
-      expect(scriptWeightMb('live_screener_ml_ranker.py', ['--score'])).toBe(1500);
+      recordObservedPeak('two_mode_job.py', 8600, ['--train']);
+      recordObservedPeak('two_mode_job.py', 1500, ['--score']);
+      expect(isHeavyScript('two_mode_job.py', ['--train'])).toBe(true);
+      expect(scriptWeightMb('two_mode_job.py', ['--score'])).toBe(1500);
       // A non-flag first arg (dl_trainer's is '--trigger', a flag) still falls back to the base seed.
       expect(scriptWeightMb('dl_trainer.py', ['--trigger', 'scheduled'])).toBe(15410);
     });
