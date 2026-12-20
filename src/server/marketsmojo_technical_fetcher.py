@@ -3,11 +3,8 @@
 MarketsMojo technical_card historical fetcher.
 
 getCardInfo returns a full dated series (not the single current value the already-integrated
-marketsmojo_header_info/getCardInfo techScore card use) for weekly/monthly-period MACD, RSI,
-Bollinger Bands, KST, moving averages, Dow-trend, OBV, and the composite IndiGraph score --
-confirmed live 2026-08-11: 742 daily-dated rows, ~3 years back, unauthenticated. Nothing else
-on the platform stores historical values for these indicators; technical_signals/unified_signals
-only ever hold the latest computed signal, overwritten each run.
+marketsmojo_header_info/getCardInfo techScore card use). Only the composite IndiGraph score is
+stored: confirmed live 2026-08-11 as 742 daily-dated rows, ~3 years back, unauthenticated.
 
 cardlist accepts a comma-separated list and returns every requested card's full series in one
 response, so one HTTP call per stock covers all indicator/period combinations.
@@ -53,16 +50,9 @@ BATCH_GAP_SEC = 0.5
 # at exactly 40 min, normal is 11-17). MM_TECH_DEADLINE_SEC overrides it for a manual run.
 DEADLINE_SEC = float(os.environ.get("MM_TECH_DEADLINE_SEC", 36 * 60))
 
-CARDS = [
-    "sectIndigraph_graph",
-    "sectMacd_macd_w", "sectMacd_macd_m",
-    "sectRsi_rsi_w", "sectRsi_rsi_m",
-    "sectBb_bb_w", "sectBb_bb_m",
-    "sectKst_kst_w", "sectKst_kst_m",
-    "sectMa_ma_w", "sectMa_ma_m",
-    "sectDow_dow_w", "sectDow_dow_m",
-    "sectObv_obv_w", "sectObv_obv_m",
-]
+# The vendor also serves weekly and monthly MACD, RSI, Bollinger, KST, MA, Dow and OBV cards. Nothing read them, they
+# can be recomputed from prices, and every call returns about three years, so they can be refetched (AF-20261220-16).
+CARDS = ["sectIndigraph_graph"]
 _COMMON_KEYS = {"date", "price", "grade", "flag"}
 
 _STOCKLIST_PATH = Path(__file__).resolve().parents[2] / "scripts" / "stocklist.json"

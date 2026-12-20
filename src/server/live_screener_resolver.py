@@ -378,15 +378,13 @@ def resolve_outcomes(dry_run=False, conn=None, budget_s=RUN_BUDGET_S):
 # individual filter is worth ~0.17% gross per trade. Unbounded, that reaches tens of millions
 # of rows within a year.
 #
-# This is a GROWTH GUARD, not a space reclaim: the data is currently only ~5 weeks old, so at
-# the default window nothing is deleted today. The window is deliberately far longer than any
-# consumer's lookback -- neither live_screener_optimizer nor backtest_live_screener bounds its
-# own read -- so retention can never silently starve training.
+# The optimizer and the backtest read whatever is kept, so this window is also their sample. The
+# screens showed no directional value on 67 sessions (AF-20261209-11), so a year is not worth 15 GB.
 #
 # The larger win the audit identified (aggregate to a daily per-(symbol, filter) fact and keep
 # raw rows only briefly) is deliberately NOT done here: it changes the shape every consumer
 # reads and deserves its own pass with a full consumer inventory.
-RETENTION_DAYS = 365
+RETENTION_DAYS = 120  # owner decision 2026-12-20 (AF-20261220-16); was 365
 
 
 def prune_old_appearances(conn, retention_days: int = RETENTION_DAYS) -> int:

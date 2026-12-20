@@ -202,6 +202,12 @@ export async function syncEtMarketstatsScreeners(timeframeFilter?: 'intraday' | 
     }
   }
 
+  // 75-118k metric rows a day that no code reads back: keep a month (AF-20261220-16).
+  if (synced > 0) {
+    await dbRun(`DELETE FROM mc_general_metrics WHERE source_api = 'et_marketstats' AND fetched_at < ?`,
+      [new Date(Date.now() - 30 * 86_400_000).toISOString().slice(0, 10)]);
+  }
+
   console.log(`[ET_MARKETSTATS] Sync complete: ${synced} succeeded, ${failed} failed.`);
   return { attempted: defs.length, synced, failed };
 }

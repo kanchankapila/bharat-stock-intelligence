@@ -50,6 +50,29 @@ describe('ET Marketstats sync reports per-definition outcomes', () => {
   });
 });
 
+describe('ET Marketstats metric retention (AF-20261220-16)', () => {
+  const metricDeletes = () => dbAsync.dbRun.mock.calls.filter(([sql]: any) => /DELETE FROM mc_general_metrics/.test(sql));
+  beforeEach(() => {
+    etApi.getEtMarketstatsScreenerDefs.mockResolvedValue([{ screenerKey: 'a', label: 'A' }]);
+    dbAsync.dbTransaction.mockImplementation(async (cb: any) => cb({ all: vi.fn().mockResolvedValue([]), run: vi.fn() }));
+  });
+
+  it('drops only its own rows older than 30 days after a sync that saved something', async () => {
+    etApi.fetchEtMarketstatsAllPages.mockResolvedValue({ dataList: [{ assetSymbol: 'TCS', data: [] }] });
+    await syncEtMarketstatsScreeners();
+    const [[sql, params]] = metricDeletes() as any;
+    expect(sql).toMatch(/source_api = 'et_marketstats'/);
+    expect((Date.now() - Date.parse(params[0])) / 86_400_000).toBeGreaterThanOrEqual(30);
+    expect((Date.now() - Date.parse(params[0])) / 86_400_000).toBeLessThan(32);
+  });
+
+  it('keeps the old rows when every definition failed', async () => {
+    etApi.fetchEtMarketstatsAllPages.mockRejectedValue(new Error('HTTP 503'));
+    await syncEtMarketstatsScreeners();
+    expect(metricDeletes()).toHaveLength(0);
+  });
+});
+
 describe('Trendlyne save helper', () => {
   it('propagates a write failure so the sync loop counts the screener as failed', async () => {
     dbAsync.dbTransaction.mockRejectedValue(new Error('deadlock detected'));

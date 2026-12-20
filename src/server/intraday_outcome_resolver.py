@@ -429,6 +429,14 @@ def backfill_ungraded(conn, lookback_days: int = 7) -> list:
     return out
 
 
+def prune_history(conn, keep_days: int = 90) -> int:
+    """The longest reader (intraday_strategy_learner) looks back 60 days; graded outcomes live in their own table."""
+    cur = conn.execute("DELETE FROM intraday_recommendations_history WHERE computed_at < ?",
+                       ((date.today() - timedelta(days=keep_days)).isoformat(),))
+    conn.commit()
+    return cur.rowcount
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", default=date.today().isoformat())
@@ -441,4 +449,6 @@ if __name__ == "__main__":
     _conn = connect()
     if args.backfill_days > 0:
         backfill_ungraded(_conn, args.backfill_days)
-    print(json.dumps(resolve(_conn, args.date)))
+    result = resolve(_conn, args.date)
+    prune_history(_conn)
+    print(json.dumps(result))

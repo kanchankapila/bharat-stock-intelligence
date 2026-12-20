@@ -59,11 +59,11 @@ class TestMarketsmojoTechnicalLiveDataSource:
         series = fetch_technical_history(sid, session)
         assert_non_empty_response(series, f"fetch_technical_history(sid={sid})")
 
-        # at least the macd/rsi weekly series should be present with real depth
-        macd_w = series.get(("macd", "w"))
-        assert macd_w, "expected ('macd','w') series in the response — cardlist/parsing shape changed?"
-        assert len(macd_w) > 100, f"expected a multi-year dated series, got {len(macd_w)} rows"
-        for row in macd_w[:5]:
+        # the stored series must be present with real depth
+        graph = series.get(("indigraph", "d"))
+        assert graph, "expected the IndiGraph series in the response — cardlist/parsing shape changed?"
+        assert len(graph) > 100, f"expected a multi-year dated series, got {len(graph)} rows"
+        for row in graph[:5]:
             assert "date" in row and row["date"], f"row missing a real date: {row!r}"
 
     def test_real_stock_stores_ml_usable_rows(self):
@@ -84,10 +84,10 @@ class TestMarketsmojoTechnicalLiveDataSource:
 
         row = conn.execute(
             "SELECT * FROM marketsmojo_technical_history "
-            "WHERE symbol=? AND indicator='macd' AND period='w' ORDER BY date DESC LIMIT 1",
+            "WHERE symbol=? AND indicator='indigraph' AND period='d' ORDER BY date DESC LIMIT 1",
             (REAL_SYMBOL,),
         ).fetchone()
-        assert row is not None, "no macd/w row landed in the throwaway DB after write"
+        assert row is not None, "no indigraph row landed in the throwaway DB after write"
         row = dict(row)
 
         assert_looks_like_ticker(row["symbol"], "stored row symbol")
