@@ -1674,7 +1674,7 @@ any row: `docs/measurement-history.md`.
   | H1 PIT revenue growth, Rs10cr, 21 sessions | 48 | +0.030 | 2.45 | +0.89% | **FAIL** (t just under the bar; stays failed) |
   | H2 PIT PAT growth, Rs10cr, 21 sessions | 48 | +0.034 | 2.77 | +1.03% | **PASS, marginal** |
   | H3 PIT Piotroski | - | - | - | - | **UNTESTABLE** (the dalalos table lacks assets, cash flow, debt, current ratio, gross margin and shares: 7 of 9 components cannot be built; every vendor F-score source starts in 2025/2026) |
-  | H4 ATM IV minus RV20, F&O, 5 sessions | 162 | -0.042 | -4.68 | +0.10% (t 1.0) | **PASS statistically; not tradeable** (net spread ~0 after costs) |
+  | H4 ATM IV minus RV20, F&O, 5 sessions | 162 | -0.042 | -4.68 | +0.10% (t 1.0) | **PASS 2021-2024 only; NOT CONFIRMED 2024-07..2026-12 (IC -0.017, t -1.55, AF-20261220-14); not tradeable** (net spread ~0 after costs) |
   | H5 skew_95_105, F&O, 5 sessions | 162 | +0.024 | +2.88 | -0.49% | **FAIL, wrong sign** (predicted negative) |
   - **H2 detail:** above NIFTY's 200-session mean +0.040 (t 3.0, 38 windows); below it +0.013 (10 windows, LOW-DATA); 4 of 5 years positive (2025 negative on 3 windows); at Rs50cr t 1.79. PAT growth correlates +0.25 with the announcement-day return, but the label leaves that reaction out, so H2 measures the drift AFTER it.
   - **H4 detail:** the predicted sign in every year 2021-2024; same-name controls: random -0.009, momentum +0.031, low-vol -0.013; with realised volatility and the 5-day return removed it is -0.034 (t -3.3); about 0 below the 200-session mean (21 windows). F&O universe only (208 names).
