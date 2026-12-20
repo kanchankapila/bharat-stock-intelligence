@@ -384,6 +384,11 @@ def long_geometry_rr(entry, stop, target):
     return round(reward / risk, 2)
 
 
+def readable_reason(text):
+    """The reason as prose, or None when the source stored its evidence as JSON (unified_signals.reasoning)."""
+    return None if not text or text.lstrip()[:1] in ('[', '{') else text
+
+
 def plan_is_current(last_close, stop, target) -> bool:
     """Is a published long plan still available at the current price? (AF-20261008-01)
 
@@ -3312,7 +3317,8 @@ class UnifiedRanker:
             # prose, and didn't even match this row's own screener_names_payload bull count (24).
             # Only trust the external narrative for an actionable long call; every other
             # classification gets the summary computed from THIS row's own counts.
-            if not et.get('trade_reasoning') or classification not in ('Strong Buy', 'Buy'):
+            et['trade_reasoning'] = readable_reason(et.get('trade_reasoning'))
+            if not et['trade_reasoning'] or classification not in ('Strong Buy', 'Buy'):
                 et['trade_reasoning'] = screener_summary
 
             # Event-trigger disclosure. These are NOT in unified_score and deliberately do not

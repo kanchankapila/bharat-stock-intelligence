@@ -200,9 +200,19 @@ export async function loadFundamentals(): Promise<Map<string, any>> {
          ORDER BY isf.fetched_date DESC LIMIT 1)) AS return_on_equity`
     : 'sf.return_on_equity';
   const rows = await dbAll(`
-    SELECT sf.symbol, sf.trailing_pe, sf.forward_pe, sf.debt_to_equity, ${roe},
+    SELECT sf.symbol,
+           -- Yahoo's PE is the outlier when Trendlyne and MoneyControl agree (AF-20261220-11)
+           CASE WHEN sf.trailing_pe > 0 AND tl.pe > 0 AND mc.pe > 0
+                     AND abs(mc.pe / tl.pe - 1) <= 0.15 AND abs(sf.trailing_pe / tl.pe - 1) > 0.25
+                THEN tl.pe ELSE sf.trailing_pe END AS trailing_pe,
+           sf.forward_pe, sf.debt_to_equity, ${roe},
            sf.operating_margins, sf.revenue_growth, sf.piotroski_f_score, sf.earnings_growth
     FROM stock_fundamentals sf
+    LEFT JOIN nse_stocks n ON n.symbol = sf.symbol
+    LEFT JOIN (SELECT DISTINCT ON (isin) isin, pe_ttm AS pe FROM tl_sector_members
+               WHERE snapshot_date >= CURRENT_DATE - 30 ORDER BY isin, snapshot_date DESC) tl ON tl.isin = n.isin
+    LEFT JOIN (SELECT DISTINCT ON (symbol) symbol, pe FROM mc_pricefeed_daily
+               WHERE date >= CURRENT_DATE - 30 ORDER BY symbol, date DESC) mc ON mc.symbol = sf.symbol
   `) as any[];
   return new Map(rows.map(r => [r.symbol, r]));
 }

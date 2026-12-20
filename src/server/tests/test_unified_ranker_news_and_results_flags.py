@@ -43,3 +43,12 @@ def test_penalty_record_records_bearish_news_flag():
 
 def test_neutral_screener_bias_is_zero():
     assert ur.BIAS_SIGN["neutral"] == 0.0
+
+
+def test_structured_evidence_is_never_shown_as_the_reason():
+    """AF-20261220-07: technical_scan signals keep their evidence as a JSON list in `reasoning`; 28 of 951 served
+    rows published it raw, up to 11,939 characters, under "Why" on the stock page."""
+    assert ur.readable_reason('[{"name": "NSE Announcements", "sentiment": "positive"}]') is None
+    assert ur.readable_reason(' {"a": 1}') is None
+    assert ur.readable_reason('') is None and ur.readable_reason(None) is None
+    assert ur.readable_reason('RADICO: 53 bullish scanners (Golden Cross)') == 'RADICO: 53 bullish scanners (Golden Cross)'

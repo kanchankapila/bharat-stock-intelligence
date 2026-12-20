@@ -29,6 +29,7 @@ from pathlib import Path
 import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from core_universe import core_only  # noqa: E402
 from db_compat import query_all, execute  # noqa: E402
 
 _UA = (
@@ -114,10 +115,13 @@ def _fetch(session: requests.Session, mc: str):
 
 def _targets():
     rows = query_all(
-        "SELECT symbol, mcsymbol FROM nse_stocks "
+        "SELECT symbol, mcsymbol, sector, industry FROM nse_stocks "
         "WHERE mcsymbol IS NOT NULL AND mcsymbol <> '' ORDER BY symbol"
     )
-    return [(r["symbol"], r["mcsymbol"]) for r in rows]
+    # A sector rarely changes: refresh the core names weekly and fill any stock that has none (AF-20261220-08).
+    unset = {r["symbol"] for r in rows if r["sector"] in (None, "", "Unknown") or not r["industry"]}
+    core = {s for s, _ in core_only([(r["symbol"], r["mcsymbol"]) for r in rows])}
+    return [(r["symbol"], r["mcsymbol"]) for r in rows if r["symbol"] in core | unset]
 
 
 def enumerate_sectors(base_delay: float):

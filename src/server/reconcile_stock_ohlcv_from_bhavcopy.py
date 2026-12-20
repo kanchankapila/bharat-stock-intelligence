@@ -40,7 +40,9 @@ Run:
 """
 
 import argparse
+import math
 import sys
+from datetime import date, timedelta
 
 from db_compat import connect, ConnWrapper
 
@@ -225,6 +227,72 @@ def reconcile(conn: ConnWrapper, trade_date: str | None = None, overwrite: bool 
 
 
 
+GAP_LOOKBACK_DAYS = 400     # over a year of sessions: what every long rolling feature reads
+GAP_BASIS_TOL = 0.005
+
+_GAPS_SQL = """
+    WITH raw AS (
+        SELECT DISTINCT ON (u.symbol, u.date) u.symbol, u.date, u.open, u.high, u.low, u.close, u.volume
+          FROM nse_universe_history u JOIN nse_stocks m ON m.symbol = u.symbol
+         WHERE u.date >= CAST(? AS DATE) AND u.series IN ('EQ', 'BE') AND u.close > 0
+         ORDER BY u.symbol, u.date, u.series DESC),          -- EQ before BE
+    j AS (
+        SELECT r.*, o.symbol IS NOT NULL AS held,
+               CASE WHEN o.close > 0 AND COALESCE(o.is_suspect, 0) = 0 THEN o.close / r.close END AS k
+          FROM raw r LEFT JOIN stock_ohlcv o
+            ON o.symbol = r.symbol AND o.date = r.date AND o.date >= CAST(? AS DATE)),
+    g AS (
+        SELECT j.*, COUNT(k) OVER (PARTITION BY symbol ORDER BY date) AS before,
+               COUNT(k) OVER (PARTITION BY symbol ORDER BY date DESC) AS after
+          FROM j)
+    SELECT symbol, date, open, high, low, close, volume,
+           MAX(k) OVER (PARTITION BY symbol, before) AS k_prev,
+           MAX(k) OVER (PARTITION BY symbol, after) AS k_next,
+           MAX(date) FILTER (WHERE k IS NOT NULL) OVER (PARTITION BY symbol, before) AS d_prev,
+           MAX(date) FILTER (WHERE k IS NOT NULL) OVER (PARTITION BY symbol, after) AS d_next, held
+      FROM g
+"""
+
+
+def fill_gaps(conn: ConnWrapper, days: int = GAP_LOOKBACK_DAYS) -> dict:
+    """Insert the sessions the exchange file has and stock_ohlcv lacks (AF-20261220-06).
+
+    reconcile() covers one date, so a name admitted or fetched late kept a hole behind it. Never touches a stored
+    bar. stock_ohlcv is split-adjusted and the file is raw: the factor is the stored/raw close ratio of the next
+    stored session times any split between the two (CORDELIA split 1:10 inside its gap). A gap the stored session
+    before it contradicts is reported, not guessed."""
+    last = conn.execute("SELECT MAX(date) FROM nse_universe_history").fetchone()[0]
+    if not last:
+        return {"filled": 0, "symbols": 0, "ambiguous": 0}
+    since = date.fromisoformat(str(last)[:10]) - timedelta(days=days)
+    splits = {}
+    for sym, ex, factor in conn.execute("SELECT symbol, ex_date, factor FROM ohlcv_adjustment_factors "
+                                        "WHERE ex_date >= ? AND factor > 0", (str(since),)).fetchall():
+        splits.setdefault(sym, []).append((str(ex)[:10], factor))
+
+    def between(sym, after, upto):
+        return math.prod(f for ex, f in splits.get(sym, ()) if str(after)[:10] < ex <= str(upto)[:10])
+
+    rows, ambiguous = [], 0
+    for sym, d, o, h, lo, c, vol, k_prev, k_next, d_prev, d_next, held in conn.execute(
+            f"SELECT * FROM ({_GAPS_SQL}) x WHERE NOT held", (since, since)).fetchall():
+        k = k_next * between(sym, d, d_next) if k_next else k_prev / between(sym, d_prev, d) if k_prev else None
+        if k is None or (k_prev and k_next
+                         and abs(k_next * between(sym, d_prev, d_next) / k_prev - 1) > GAP_BASIS_TOL):
+            ambiguous += 1
+            continue
+        raw_basis = abs(k - 1) <= GAP_BASIS_TOL
+        if raw_basis:
+            k = 1.0
+        rows.append((sym, d, *(round(v * k, 4) if v else None for v in (o, h, lo, c)),
+                     round((vol or 0) / k), "nse_bhavcopy_raw" if raw_basis else "split_only"))
+    if rows:
+        conn.executemany("INSERT INTO stock_ohlcv (symbol, date, open, high, low, close, volume, adjustment_basis, "
+                         "is_suspect) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0) ON CONFLICT (symbol, date) DO NOTHING", rows)
+        conn.commit()
+    return {"filled": len(rows), "symbols": len({r[0] for r in rows}), "ambiguous": ambiguous}
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--date")
@@ -235,6 +303,10 @@ def main() -> int:
     conn = connect()
     try:
         result = reconcile(conn, trade_date=args.date, overwrite=overwrite)
+        if not args.date:
+            gaps = fill_gaps(conn)
+            print(f"[RECONCILE] gaps: filled {gaps['filled']} missing session(s) for {gaps['symbols']} stocks, "
+                  f"{gaps['ambiguous']} left alone (no basis to adjust them by)")
     finally:
         conn.close()
 

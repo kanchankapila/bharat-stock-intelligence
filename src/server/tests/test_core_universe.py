@@ -17,7 +17,8 @@ def _seed(conn, stocks, held=()):
     """stocks: {symbol: (turnover_cr, is_asm, gsm_stage, currently_core)}"""
     conn.execute("CREATE TABLE nse_stocks (symbol TEXT PRIMARY KEY, status TEXT, instrument_type TEXT, "
                  "is_asm BIGINT, gsm_stage BIGINT, core_universe BOOLEAN NOT NULL DEFAULT false)")
-    conn.execute("CREATE TABLE nse_universe_history (symbol TEXT, date DATE, series TEXT, turnover_lacs REAL)")
+    conn.execute("CREATE TABLE nse_universe_history (symbol TEXT, date DATE, series TEXT, turnover_lacs REAL, "
+                 "close REAL DEFAULT 100)")
     conn.execute('CREATE TABLE portfolio_holdings (symbol TEXT, "sellDate" TEXT)')
     for s, (cr, asm, gsm, core) in stocks.items():
         conn.execute("INSERT INTO nse_stocks VALUES (?, 'ACTIVE', 'equity', ?, ?, ?)", (s, asm, gsm, core))
@@ -42,6 +43,16 @@ def test_liquidity_surveillance_and_holdings_decide_membership(pg_conn):
 def test_buffer_keeps_a_member_between_exit_and_entry_floor(pg_conn):
     _seed(pg_conn, {"MEMBER": (4.5, 0, 0, True), "OUTSIDER": (4.5, 0, 0, False), "FADED": (3.5, 0, 0, True)})
     assert cu.refresh_core_universe(pg_conn, min_size=1) == {"MEMBER"}
+
+
+def test_a_stock_too_cheap_to_be_scored_is_not_served(pg_conn):
+    """AF-20261220-09: backfill_technical_features writes no row below Rs 15, so nine members (HCC, JPPOWER...)
+    were ranked with no technical or ML score. Judged on the latest close, with a buffer to re-enter."""
+    _seed(pg_conn, {"CHEAP": (50, 0, 0, True), "BACKATFIFTEEN": (50, 0, 0, False), "MEMBERFIFTEEN": (50, 0, 0, True),
+                    "LIQUID": (9, 0, 0, False), "HELD": (50, 0, 0, False)}, held=["HELD"])
+    pg_conn.execute("UPDATE nse_universe_history SET close = 14.6 WHERE symbol IN ('CHEAP', 'HELD') AND date = ?", (LAST,))
+    pg_conn.execute("UPDATE nse_universe_history SET close = 15.5 WHERE symbol IN ('BACKATFIFTEEN', 'MEMBERFIFTEEN')")
+    assert cu.refresh_core_universe(pg_conn, min_size=1) == {"LIQUID", "MEMBERFIFTEEN", "HELD"}
 
 
 def test_one_spike_day_does_not_admit_a_thin_stock(pg_conn):

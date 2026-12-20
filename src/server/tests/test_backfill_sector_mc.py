@@ -58,3 +58,14 @@ class TestGicsMapCoversLiveMcSectors:
         canonical_values = set(_GICS.values())
         for v in canonical_values:
             assert isinstance(v, str) and v.strip() == v and v != ""
+
+
+def test_targets_are_the_core_names_plus_any_stock_without_a_sector(monkeypatch):
+    """AF-20261220-08: one request per stock over 2,340 stocks ran past its 20-minute budget and failed nse-sync."""
+    import backfill_sector_mc as b
+    rows = [{"symbol": "CORE", "mcsymbol": "C1", "sector": "Energy", "industry": "Oil"},
+            {"symbol": "TINY", "mcsymbol": "T1", "sector": "Energy", "industry": "Oil"},
+            {"symbol": "NEWTINY", "mcsymbol": "N1", "sector": "Unknown", "industry": None}]
+    monkeypatch.setattr(b, "query_all", lambda *_a, **_k: rows)
+    monkeypatch.setattr(b, "core_only", lambda stocks: [s for s in stocks if s[0] == "CORE"])
+    assert b._targets() == [("CORE", "C1"), ("NEWTINY", "N1")]

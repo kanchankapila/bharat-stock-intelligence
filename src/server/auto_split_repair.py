@@ -9,5 +9,31 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "scripts", "repair"))
 from repair_unadjusted_splits import main  # noqa: E402
 
+_PENDING_SQL = """
+    SELECT DISTINCT c.symbol FROM corporate_actions c, (SELECT MAX(date) AS d FROM nse_universe_history) last
+     WHERE c.action_type IN ('SPLIT', 'BONUS') AND CAST(c.ex_date AS DATE) BETWEEN last.d - 10 AND last.d
+       AND NOT EXISTS (SELECT 1 FROM ohlcv_adjustment_factors f
+                        WHERE f.symbol = c.symbol AND CAST(f.ex_date AS DATE) BETWEEN CAST(c.ex_date AS DATE) - 5
+                                                                                  AND CAST(c.ex_date AS DATE) + 5)
+     ORDER BY 1
+"""
+
+
+def refresh_factors(conn) -> list:
+    """Store the factor of a split or bonus that has just gone ex. The weekly ohlcv_adjust run left one up to six
+    days without a factor, and the repair below cannot see an action that has none (AF-20261220-10)."""
+    pending = [r[0] for r in conn.execute(_PENDING_SQL).fetchall()]
+    if pending:
+        import ohlcv_adjust
+        ohlcv_adjust.scan(conn, persist=True)
+        print(f"[auto-split] factor scan run for {', '.join(pending)}")
+    return pending
+
+
 if __name__ == "__main__":
+    try:
+        from db_compat import connect
+        refresh_factors(connect())
+    except Exception as exc:  # the repair still works from the factors already stored
+        print(f"[auto-split] factor refresh failed: {exc}", file=sys.stderr)
     raise SystemExit(main(["--auto", "--apply"] + sys.argv[1:]))

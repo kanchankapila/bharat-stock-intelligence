@@ -1,7 +1,8 @@
 """Re-run the lost 2026-12-18 evening chain with LOGICAL_TRADING_DATE pinned (AF-20261220-02).
 Same recipe as friday-rerun-20261205, plus the signal scan that creates the day's rows, and the ranker last.
 Queue reruns are NOT usable for this: on a Sunday they stamp rows with Sunday's date (AF-20261205-02).
-Telegram is muted: the alerts would be two days old."""
+The scan still sends its Telegram digest: telegramService reads the token from app_settings before the environment, so
+blanking the variables did not mute it on 2026-12-20."""
 import os, subprocess, sys, time
 from pathlib import Path
 

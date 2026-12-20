@@ -291,3 +291,84 @@ class TestReconcileDefaultsToLatestDate:
             "SELECT * FROM stock_ohlcv WHERE symbol='INFY' AND date::text='2026-09-02'"
         ).fetchone())
         assert row['close'] == 1500.0
+
+
+# ── fill_gaps (AF-20261220-06): a name admitted or fetched late kept only the bars since then; PAYTM had 79
+#    sessions missing and read as a +40% one-day move, and 755 core names lacked the 2026-02-01 Budget session.
+def _gap_tables(conn):
+    conn.execute("CREATE TABLE nse_stocks (symbol TEXT PRIMARY KEY)")
+    conn.execute("CREATE TABLE nse_universe_history (date DATE, symbol TEXT, series TEXT, open REAL, high REAL, "
+                 "low REAL, close REAL, volume BIGINT, PRIMARY KEY (date, symbol, series))")
+    conn.execute("CREATE TABLE stock_ohlcv (symbol TEXT, date DATE, open REAL, high REAL, low REAL, close REAL, "
+                 "volume BIGINT, adjustment_basis TEXT, is_suspect INTEGER DEFAULT 0, suspect_reason TEXT, "
+                 "PRIMARY KEY (symbol, date))")
+    conn.execute("CREATE TABLE ohlcv_adjustment_factors (symbol TEXT, ex_date TEXT, factor REAL)")
+
+
+def _raw(conn, sym, day, close, vol=1000, series='EQ'):
+    conn.execute("INSERT INTO nse_universe_history VALUES (?,?,?,?,?,?,?,?)",
+                 (day, sym, series, close, close + 2, close - 2, close, vol))
+
+
+def _bar(conn, sym, day, close, vol=1000):
+    conn.execute("INSERT INTO stock_ohlcv (symbol,date,open,high,low,close,volume) VALUES (?,?,?,?,?,?,?)",
+                 (sym, day, close, close + 2, close - 2, close, vol))
+
+
+def _stored(conn, sym):
+    return {str(r[0])[:10]: (round(r[1], 2), r[2], r[3]) for r in conn.execute(
+        "SELECT date, close, volume, adjustment_basis FROM stock_ohlcv WHERE symbol = ?", (sym,)).fetchall()}
+
+
+def test_fill_gaps_fills_interior_leading_and_trailing_gaps_on_the_stored_basis(pg_conn):
+    from reconcile_stock_ohlcv_from_bhavcopy import fill_gaps
+    _gap_tables(pg_conn)
+    for s in ('SPLIT', 'NEW', 'BEONLY'):
+        pg_conn.execute("INSERT INTO nse_stocks VALUES (?)", (s,))
+    # SPLIT was later split 1:2, so its stored history is at half the raw price and twice the volume
+    for day, raw in (('2026-12-01', 100), ('2026-12-02', 110), ('2026-12-03', 120)):
+        _raw(pg_conn, 'SPLIT', day, raw)
+    _bar(pg_conn, 'SPLIT', '2026-12-01', 50, 2000); _bar(pg_conn, 'SPLIT', '2026-12-03', 60, 2000)
+    # NEW listed on 12-01 and was only admitted on 12-03
+    for day, raw in (('2026-12-01', 200), ('2026-12-02', 210), ('2026-12-03', 220)):
+        _raw(pg_conn, 'NEW', day, raw)
+    _bar(pg_conn, 'NEW', '2026-12-03', 220)
+    # BEONLY moved to trade-to-trade (series BE) on the last session
+    _raw(pg_conn, 'BEONLY', '2026-12-02', 300); _raw(pg_conn, 'BEONLY', '2026-12-03', 310, series='BE')
+    _bar(pg_conn, 'BEONLY', '2026-12-02', 300)
+    _raw(pg_conn, 'NOTTRACKED', '2026-12-02', 10)
+
+    assert fill_gaps(pg_conn, days=30)['filled'] == 4
+    assert _stored(pg_conn, 'SPLIT')['2026-12-02'] == (55.0, 2000, 'split_only')
+    assert _stored(pg_conn, 'NEW')['2026-12-01'] == (200.0, 1000, 'nse_bhavcopy_raw')
+    assert _stored(pg_conn, 'BEONLY')['2026-12-03'] == (310.0, 1000, 'nse_bhavcopy_raw')
+    assert _stored(pg_conn, 'NOTTRACKED') == {}
+    assert fill_gaps(pg_conn, days=30)['filled'] == 0          # idempotent
+
+
+def test_fill_gaps_applies_a_split_that_falls_inside_the_gap(pg_conn):
+    """CORDELIA: admitted after its 1:10 split, so the only stored bars are already on the new basis."""
+    from reconcile_stock_ohlcv_from_bhavcopy import fill_gaps
+    _gap_tables(pg_conn)
+    pg_conn.execute("INSERT INTO nse_stocks VALUES ('C')")
+    pg_conn.execute("INSERT INTO ohlcv_adjustment_factors VALUES ('C', '2026-12-02', 0.1)")
+    for day, raw in (('2026-12-01', 1000), ('2026-12-02', 101), ('2026-12-03', 102)):
+        _raw(pg_conn, 'C', day, raw)
+    _bar(pg_conn, 'C', '2026-12-03', 102)
+    assert fill_gaps(pg_conn, days=30) == {'filled': 2, 'symbols': 1, 'ambiguous': 0}
+    got = _stored(pg_conn, 'C')
+    assert got['2026-12-01'] == (100.0, 10000, 'split_only')
+    assert got['2026-12-02'] == (101.0, 1000, 'nse_bhavcopy_raw')
+
+
+def test_fill_gaps_leaves_a_gap_that_spans_a_basis_change(pg_conn):
+    """Neighbours on different bases do not say which one the missing day belongs to."""
+    from reconcile_stock_ohlcv_from_bhavcopy import fill_gaps
+    _gap_tables(pg_conn)
+    pg_conn.execute("INSERT INTO nse_stocks VALUES ('X')")
+    for day, raw in (('2026-12-01', 100), ('2026-12-02', 100), ('2026-12-03', 50)):
+        _raw(pg_conn, 'X', day, raw)
+    _bar(pg_conn, 'X', '2026-12-01', 50); _bar(pg_conn, 'X', '2026-12-03', 50)
+    res = fill_gaps(pg_conn, days=30)
+    assert (res['filled'], res['ambiguous']) == (0, 1)
+    assert '2026-12-02' not in _stored(pg_conn, 'X')

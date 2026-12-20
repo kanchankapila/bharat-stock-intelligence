@@ -345,6 +345,25 @@ def test_scheduled_entry_runs_the_repair_in_auto_apply_mode(monkeypatch):
     seen = []
     monkeypatch.setattr(sys, 'argv', ['auto_split_repair.py'])
     monkeypatch.setattr(rus, 'main', lambda argv=None, conn=None, confirm=None: seen.append(argv) or 0)
+    monkeypatch.setattr('db_compat.connect', lambda: (_ for _ in ()).throw(RuntimeError('no database')))
     with pytest.raises(SystemExit) as e:
         runpy.run_path(os.path.join(REPO, 'src', 'server', 'auto_split_repair.py'), run_name='__main__')
     assert e.value.code == 0 and seen == [['--auto', '--apply']]
+
+
+def test_a_declared_bonus_without_a_factor_triggers_the_factor_scan(pg_conn, monkeypatch):
+    """AF-20261220-10: factors were stored weekly, so CHOICEIN's 18 Dec bonus read as a -49% day in the ranking."""
+    import auto_split_repair as asr
+    import ohlcv_adjust
+    calls = []
+    monkeypatch.setattr(ohlcv_adjust, 'scan', lambda conn, persist=False: calls.append(persist))
+    pg_conn.execute("CREATE TABLE corporate_actions (symbol TEXT, ex_date TEXT, action_type TEXT)")
+    pg_conn.execute("CREATE TABLE ohlcv_adjustment_factors (symbol TEXT, ex_date TEXT, factor REAL)")
+    pg_conn.execute("CREATE TABLE nse_universe_history (symbol TEXT, date DATE)")
+    pg_conn.execute("INSERT INTO nse_universe_history VALUES ('X', '2026-12-18')")
+    pg_conn.execute("INSERT INTO corporate_actions VALUES ('DIV', '2026-12-18', 'DIVIDEND'), ('OLD', '2026-10-01', 'SPLIT'), "
+                    "('FUTURE', '2026-12-23', 'BONUS'), ('DONE', '2026-12-17', 'SPLIT')")
+    pg_conn.execute("INSERT INTO ohlcv_adjustment_factors VALUES ('DONE', '2026-12-17', 0.5)")
+    assert asr.refresh_factors(pg_conn) == [] and calls == []
+    pg_conn.execute("INSERT INTO corporate_actions VALUES ('CHOICEIN', '2026-12-18', 'BONUS')")
+    assert asr.refresh_factors(pg_conn) == ['CHOICEIN'] and calls == [True]
