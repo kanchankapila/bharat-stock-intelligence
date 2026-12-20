@@ -11,7 +11,11 @@
 #
 #   docker build -f docker/python-base.Dockerfile -t bharat-python-base .   # once, or after
 #                                                                            # requirements.txt changes
-#   docker compose build && docker compose up -d
+#   docker compose --profile apps build && docker compose --profile apps up -d
+#
+# NEVER run these beside pm2 (AF-20261220-02): both attach to the same Redis queues and Postgres. Compose loads this
+# file automatically, so without the profile a plain `docker compose up -d` started a stale image that took production jobs
+# and marked them completed without running them.
 #
 # python-base is a plain image (not a compose service -- it never runs, it's only ever
 # FROM'd) built once and reused by ml-api/chatbot/alphaquant-api: all three run under the
@@ -20,6 +24,7 @@
 # "pull access denied for bharat-python-base" if the line above hasn't been run first.
 services:
   bharat-server:
+    profiles: ["apps"]
     build:
       context: .
       dockerfile: docker/bharat-server.Dockerfile
@@ -49,6 +54,7 @@ services:
       - .env
 
   ml-api:
+    profiles: ["apps"]
     build:
       context: .
       dockerfile: docker/ml-api.Dockerfile
@@ -76,6 +82,7 @@ services:
       - .env
 
   chatbot:
+    profiles: ["apps"]
     build:
       context: .
       dockerfile: docker/chatbot.Dockerfile
@@ -103,6 +110,7 @@ services:
       - .env
 
   alphaquant-api:
+    profiles: ["apps"]
     build:
       context: .
       dockerfile: docker/alphaquant-api.Dockerfile

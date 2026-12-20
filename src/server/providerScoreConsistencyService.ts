@@ -119,7 +119,8 @@ export async function getStockProviderConsistency(symbol: string): Promise<Stock
     SELECT unified_score, generated_at
     FROM unified_recommendations
     WHERE symbol = ?
-    ORDER BY generated_at DESC LIMIT 1
+      AND computed_at = (SELECT MAX(computed_at) FROM unified_recommendations)
+    LIMIT 1
   `, [symbolUpper]);
 
   // 5. Legacy component score, surfaced separately and clearly labelled.

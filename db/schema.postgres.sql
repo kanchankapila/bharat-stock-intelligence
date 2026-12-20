@@ -3202,6 +3202,7 @@ CREATE TABLE IF NOT EXISTS "nse_stocks" (
   "exchange_master_updated_at" TIMESTAMPTZ,
   "admission_sessions" BIGINT,
   "admission_reason" TEXT,
+  "core_universe" BOOLEAN NOT NULL DEFAULT false,
   UNIQUE ("symbol")
 );
 CREATE INDEX idx_nse_industry ON public.nse_stocks USING btree (industry);

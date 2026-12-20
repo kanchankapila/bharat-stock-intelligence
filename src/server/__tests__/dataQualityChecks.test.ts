@@ -1519,9 +1519,10 @@ describe('audit regression guards (2026-08-11)', () => {
     const c = find('unified-recommendations-liquid-coverage');
     // The real 2026-07-29 shape: 8 of 1,534 liquid names ranked while the table held 2,301 rows.
     expect(c.evaluate({ liquid: 1534, covered: 8 }, now).status).toBe('fail');
-    expect(c.evaluate({ liquid: 1519, covered: 700 }, now).status).toBe('warn');
+    expect(c.evaluate({ liquid: 949, covered: 440 }, now).status).toBe('fail');
+    expect(c.evaluate({ liquid: 949, covered: 800 }, now).status).toBe('warn');
     // The real post-fix shape.
-    expect(c.evaluate({ liquid: 1519, covered: 1387 }, now).status).toBe('pass');
+    expect(c.evaluate({ liquid: 949, covered: 940 }, now).status).toBe('pass');
   });
 
   it('liquid-coverage warns rather than dividing by zero on an empty universe', () => {

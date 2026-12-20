@@ -21,6 +21,10 @@ The intraday session has its own separate ranking, `intraday_ranker.py` → `int
 the screener score, AF-20261025-01 / AF-20261126-10); it is not an input to `unified_recommendations` and is not a fourth
 daily producer. `scoring_engine.py` writes only the `long_term` and `intraday` timeframes (no `swing` rows exist; checked 2026-12-03).
 
+**Served universe (AF-20261220-01).** `unified_recommendations` holds only `nse_stocks.core_universe` names (about 950: median
+>= Rs 5 cr/day, not ASM/GSM; `core_universe.py`). `unified_recommendations_history` holds every ranked name: grade, backtest and
+fit on the history, never on the served table, or the cross-section changes at 2026-12-21.
+
 **`stock_scores`/`quant_scores` are inputs to `unified_recommendations`, not duplicates of it** —
 `unified_ranker.py` reads both as component scores, so they cannot be physically merged into the
 table they feed. "Consolidation" here means keeping UI reads from bypassing the canonical table,

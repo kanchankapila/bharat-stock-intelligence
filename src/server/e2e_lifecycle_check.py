@@ -127,6 +127,9 @@ def pick_movers(rk, n):
     """).fetchall()
     ranked = [(r['symbol'], float(r['pct']), float(r['turnover_cr'])) for r in rows]
     tradeable = rk._restrict_to_tradeable_universe({s for s, _, _ in ranked})
+    # Only core-universe names get a served call (AF-20261220-01); an empty flag means it was never filled.
+    core = {r['symbol'] for r in rk.conn.execute("SELECT symbol FROM nse_stocks WHERE core_universe").fetchall()}
+    tradeable = tradeable & core if core else tradeable
     return [t for t in ranked if t[0] in tradeable][:n], len(tradeable)
 
 

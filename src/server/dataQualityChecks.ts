@@ -2820,19 +2820,14 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
   },
   {
     id: 'unified-recommendations-liquid-coverage',
-    label: 'unified_recommendations coverage of the liquid (>=Rs 1cr ADT) universe',
+    label: 'unified_recommendations coverage of the served core universe (nse_stocks.core_universe)',
     category: 'scoring',
     critical: true,
     // Coverage ran 0.3%-0.5% on seven dates in July 2026 while the table still held 800-2,300
     // rows -- it was ranking a universe almost disjoint from the tradeable one, and row count
     // alone (the existing freshness check) read healthy throughout. Post-fix it runs 59%-92%.
-    sql: `WITH liq AS (
-            SELECT s.symbol
-            FROM stock_ohlcv s
-            WHERE s.date = (SELECT MAX(date) FROM stock_ohlcv)
-              AND COALESCE(s.is_suspect, 0) = 0
-              AND s.close * s.volume >= 10000000
-          )
+    // AF-20261220-01: only core_universe names are served, so they are the denominator.
+    sql: `WITH liq AS (SELECT symbol FROM nse_stocks WHERE core_universe)
           SELECT (SELECT COUNT(*) FROM liq) AS liquid,
                  (SELECT COUNT(*) FROM liq
                   WHERE EXISTS (
@@ -2843,11 +2838,11 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
     evaluate: (row) => {
       const liquid = Number(row?.liquid) || 0;
       const covered = Number(row?.covered) || 0;
-      if (liquid === 0) return { status: 'warn', detail: 'No liquid universe on the latest session' };
+      if (liquid === 0) return { status: 'warn', detail: 'nse_stocks.core_universe is empty: every ranked name is being served' };
       const pct = (100 * covered) / liquid;
-      const d = `${covered}/${liquid} liquid names ranked (${pct.toFixed(1)}%)`;
-      if (pct < 25) return { status: 'fail', detail: `${d} — the ranker's universe has diverged from the tradeable one` };
-      if (pct < 50) return { status: 'warn', detail: d };
+      const d = `${covered}/${liquid} core names ranked (${pct.toFixed(1)}%)`;
+      if (pct < 50) return { status: 'fail', detail: `${d} — the ranker's universe has diverged from the tradeable one` };
+      if (pct < 90) return { status: 'warn', detail: d };
       return { status: 'pass', detail: d };
     },
   },

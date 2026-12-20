@@ -37,6 +37,7 @@ import pandas as pd
 from scipy.stats import spearmanr
 from sklearn.metrics import roc_auc_score
 
+from core_universe import SERVED_SINCE
 from db_compat import connect
 from signal_eval import calibrated_nw
 
@@ -51,8 +52,20 @@ MAX_IC_P = 0.05
 
 def _load(con, table, symbol_col, date_col, scores):
     cols = ", ".join([f"{symbol_col} AS symbol", f"{date_col} AS date"] + scores)
+    sql = f"SELECT {cols} FROM {table} WHERE {date_col} IS NOT NULL"
+    if table == "unified_recommendations":
+        # AF-20261220-01: that table serves core-universe names only, and these grades set the ranker's engine
+        # weights. Add back the names the same run ranked but did not serve, so the graded cross-section is unchanged.
+        sql += f"""
+            UNION ALL
+            SELECT {cols} FROM unified_recommendations_history h
+             WHERE h.{date_col} IS NOT NULL AND h.computed_at >= '{SERVED_SINCE}'
+               AND h.generated_at = (SELECT MAX(x.generated_at) FROM unified_recommendations_history x
+                                      WHERE x.computed_at = h.computed_at)
+               AND NOT EXISTS (SELECT 1 FROM unified_recommendations u
+                                WHERE u.symbol = h.symbol AND u.computed_at = h.computed_at)"""
     df = pd.DataFrame(
-        con.execute(f"SELECT {cols} FROM {table} WHERE {date_col} IS NOT NULL").fetchall(),
+        con.execute(sql).fetchall(),
         columns=["symbol", "date"] + scores,
     )
     df["date"] = pd.to_datetime(df["date"])

@@ -11,6 +11,7 @@ import sys
 from pathlib import Path
 from datetime import date, datetime, timedelta, timezone
 
+from core_universe import refresh_core_universe
 from db_compat import connect
 import as_of
 from indian_market_costs import round_trip_cost_bps, equity_trade_type_for_timeframe, participation_from_adt
@@ -2280,6 +2281,17 @@ class UnifiedRanker:
                   f"non-tradeable/unpriced symbols (e.g. {sample})", file=sys.stderr)
         return keep
 
+    def _served_results(self, results):
+        """The rows users see: core-universe names only (AF-20261220-01). Scores, sizes and the history
+        snapshot are computed on every ranked name, so a kept name reads the same as before."""
+        try:
+            core = refresh_core_universe(self.conn)
+        except Exception as e:
+            self.conn.rollback()
+            self._degraded(f"[UnifiedRanker] core universe unavailable ({e}); serving every ranked name")
+            return results
+        return [r for r in results if r['symbol'] in core]
+
     def _get_confluence_scores(self):
         # symbol NOT LIKE guards reject the URL-shaped values a since-fixed
         # trendlyne_screener_discovery.py bug wrote into confluence_signals.symbol
@@ -3481,8 +3493,10 @@ class UnifiedRanker:
             wp = win_probs.get(r['symbol'])
             r['win_probability'] = float(wp) if (wp is not None and math.isfinite(wp)) else None
 
+        served = self._served_results(results)
+        served_symbols = {r['symbol'] for r in served}
         cur = self.conn.cursor()
-        for r in results:
+        for r in served:
             cur.execute('''
                 INSERT INTO unified_recommendations
                 (symbol, computed_at, generated_at, regime, unified_score, conviction_level,
@@ -3534,6 +3548,7 @@ class UnifiedRanker:
                     est_cost_bps=excluded.est_cost_bps
             ''', r)
 
+        for r in results:
             # Append-only point-in-time snapshot. The upsert above deliberately overwrites the
             # row for (symbol, computed_at) -- correct for a table meant to hold the CURRENT
             # ranking, but it destroys what the previous run said. Measured 2026-08-12: 37
@@ -3578,7 +3593,7 @@ class UnifiedRanker:
         # gate, or the non-finite guard above) would keep its stale row and still be ranked
         # by every consumer. Without this, re-running after a fix leaves the old bad rows behind.
         try:
-            scored = [r['symbol'] for r in results]
+            scored = sorted(served_symbols)
             if scored:
                 placeholders = ','.join('?' for _ in scored)
                 cur.execute(
@@ -3618,7 +3633,8 @@ class UnifiedRanker:
         try:
             from semantic_evidence import persist_decision_evidence_bundles
             evidence_count = persist_decision_evidence_bundles(
-                self.conn, results, expected_symbols=all_symbols,
+                self.conn, served,
+                expected_symbols=all_symbols - ({r['symbol'] for r in results} - served_symbols),
                 batch_session=str(today), batch_generated_at=generated_at,
             )
             self.conn.commit()
@@ -3632,7 +3648,7 @@ class UnifiedRanker:
                 pass
 
         breakdown = {}
-        for r in results:
+        for r in served:
             c = r['conviction_level']
             breakdown[c] = breakdown.get(c, 0) + 1
 
@@ -3645,7 +3661,7 @@ class UnifiedRanker:
                 f"to an empty/fallback result this run -- see the lines above for which."
             )
 
-        output = {'success': True, 'stocks_scored': len(results),
+        output = {'success': True, 'stocks_scored': len(results), 'stocks_served': len(served),
                   'conviction_breakdown': breakdown, 'regime': regime,
                   'degraded_count': self._degraded_count}
         print(json.dumps(output))

@@ -162,3 +162,17 @@ def test_swallowed_failures_are_reported_on_stderr(monkeypatch, capsys):
     err = capsys.readouterr().err
     assert "[market_tool] get_signal_accuracy:" in err and "RuntimeError" in err
     assert "second line" not in err
+
+
+def test_a_name_dropped_from_the_served_list_has_no_current_recommendation(db):
+    """AF-20261220-01: the served table keeps each name's last row, so 'newest row per symbol' would hand
+    back an old Buy as today's call once a name leaves the served universe."""
+    import semantic_evidence
+    for sym, day in (("KEPT", "2026-12-18"), ("KEPT", "2026-12-21"), ("DROPPED", "2026-12-18")):
+        db.execute("INSERT INTO unified_recommendations (symbol, computed_at, generated_at, regime, conviction_level, unified_score) "
+                   "VALUES (?, ?, ?, 'BULL', 'HIGH', 70)", (sym, day, f"{day} 07:30:00+05:30"))
+    db.commit()
+    assert str(mt.get_unified_recommendation("KEPT")["computed_at"])[:10] == "2026-12-21"
+    assert mt.get_unified_recommendation("DROPPED") is None
+    assert semantic_evidence._fallback_recommendation("KEPT") is not None
+    assert semantic_evidence._fallback_recommendation("DROPPED") is None

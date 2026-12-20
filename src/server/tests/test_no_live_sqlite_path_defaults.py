@@ -34,6 +34,10 @@ ASSIGNMENT_RE = re.compile(
 )
 
 
+# Another project's ledger that we only read (AF-20261220-04); it is live, not a leftover of ours.
+EXTERNAL_LEDGER = "rec_ledger.sqlite"
+
+
 def _python_files() -> list[Path]:
     return [
         p
@@ -47,6 +51,8 @@ def test_no_module_assigns_a_sqlite_path_literal() -> None:
     for path in _python_files():
         text = path.read_text(encoding="utf-8", errors="replace")
         for match in ASSIGNMENT_RE.finditer(text):
+            if EXTERNAL_LEDGER in match.group():
+                continue
             line_no = text.count("\n", 0, match.start()) + 1
             offenders.append(f"{path.relative_to(SRC.parent.parent)}:{line_no}: {match.group().strip()}")
 

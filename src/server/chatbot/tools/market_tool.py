@@ -723,7 +723,7 @@ def get_unified_recommendation(symbol: str, db_path: str = DB_PATH) -> dict | No
     Source: unified_recommendations (updated daily by unified-ranker-daily-repeatable job).
     Includes: unified_score, conviction_level, ML/DL/confluence/technical sub-scores,
     entry/target/SL zones, risk_reward, trade_reasoning.
-    Falls back to None if the symbol has no entry.
+    None if the latest run did not serve the symbol: an older row is a past call, not today's.
     """
     db = _connect(db_path)
     try:
@@ -737,8 +737,8 @@ def get_unified_recommendation(symbol: str, db_path: str = DB_PATH) -> dict | No
                       target_1, target_2, target_3, risk_reward,
                       timeframe, sector, trade_reasoning
                FROM unified_recommendations
-               WHERE symbol = ?
-               ORDER BY computed_at DESC LIMIT 1""",
+               WHERE symbol = ? AND computed_at = (SELECT MAX(computed_at) FROM unified_recommendations)
+               LIMIT 1""",
             (symbol.upper(),),
         ).fetchone()
 

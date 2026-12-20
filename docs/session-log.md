@@ -13096,3 +13096,13 @@ Closed AF-20261127-06, AF-20261120-02 and AF-20261119-24 on live reads (11:22-11
 - **Mistake:** the pre-repair `pg_dump -t stock_ohlcv` holds no rows (a hypertable parent is empty; the rows are in `_hyper_*` chunks) and the repair gate accepted it. The real rollback was per-symbol CSV exports taken first. Fixed in `scripts/repair/_common.py` (TOC scan; `test_repair_dump_gate.py`, red first) and closed as AF-20261217-09.
 - **TMPV:** 93 bars 2025-06-02..2025-10-13 are on the raw basis while the history before is exactly raw x 0.6 and our own factor row says 0.6 at 2025-10-14. A guarded script and a rollback CSV are in `backups/` (gitignored); the production write was refused by the auto-mode classifier and waits for the owner (AF-20261207-02).
 - **Open for the owner:** the 13 GB `niftytrader_live_screener_snapshots` (recommendation: retire the writer, dump, drop; AF-20261023-01), the TMPV write, push of the local commits, and the full vitest/pytest runs (owed after 16:30 on a non-chain day).
+
+## 2026-12-20 (Claude) - served universe cut to about 950 stocks; stale Docker stack stopped; Friday backfill
+
+- AF-20261220-01: only the served table shrinks (`nse_stocks.core_universe`, `core_universe.py`); history, percentile maths and engine grading stay on the full list because frozen forward tests and engine weights read them.
+- AF-20261220-02: host sleep plus an August Docker app stack on production queues lost the 12-18 evening chain. Containers stopped with owner approval; Compose services moved behind `--profile apps`; 12-18 bhavcopy loaded; chain re-run queued after a restart.
+- AF-20261220-03: coverage of the core names audited. AF-20261220-04: an unrelated pytest guard failure fixed.
+- Not done: fetchers and trainers still run on the full list, so memory and runtime are unchanged.
+- Readers of the served table must pin the latest `computed_at`: three "newest row per symbol" readers would have shown a dropped name's old call as current. Fixed with a regression test.
+- The company-profile job had written nothing since 10-05 because a leftover `AI_PROVIDER=gemini` with no key beat LM Studio; a keyless gemini setting is now ignored.
+- Correction: the Friday chain is NOT rerun through the queue. On a weekend that stamps rows with the weekend date, so it runs directly with `LOGICAL_TRADING_DATE` pinned (`research/out/friday-rerun-20261220/rerun_1218.py`).

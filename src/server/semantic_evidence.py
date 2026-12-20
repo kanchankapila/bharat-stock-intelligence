@@ -508,7 +508,7 @@ def _fallback_recommendation(symbol: str) -> Optional[Dict[str, Any]]:
         row = conn.execute(
             "SELECT symbol, computed_at, generated_at, unified_score, classification, "
             "conviction_level, timeframe, trade_reasoning FROM unified_recommendations "
-            "WHERE symbol = ? ORDER BY generated_at DESC NULLS LAST LIMIT 1",
+            "WHERE symbol = ? AND computed_at = (SELECT MAX(computed_at) FROM unified_recommendations) LIMIT 1",
             [symbol],
         ).fetchone()
         return dict(row) if row else None

@@ -313,6 +313,44 @@ class TestUnifiedRankerRun:
         finally:
             os.unlink(csv_path)
 
+    def test_only_core_names_are_served_but_history_keeps_every_ranked_name(self, monkeypatch):
+        """AF-20261220-01: frozen forward tests grade the history, so only the served table shrinks,
+        and the kept name's score must be the one the full cross-section gives it."""
+        import os
+        import unified_ranker
+        ranker, conn, csv_path = self._setup()
+        try:
+            full = {r['symbol']: r['unified_score'] for r in ranker.run()}
+            assert {'INFY', 'WEAK'} <= set(full)
+            monkeypatch.setattr(unified_ranker, 'refresh_core_universe', lambda _conn: {'INFY'})
+            ranker.run()
+            served = {r['symbol']: r['unified_score'] for r in conn.execute(
+                'SELECT symbol, unified_score FROM unified_recommendations').fetchall()}
+            assert set(served) == {'INFY'}
+            assert abs(served['INFY'] - full['INFY']) < 0.01
+            last = {r[0] for r in conn.execute(
+                'SELECT symbol FROM unified_recommendations_history WHERE generated_at = '
+                '(SELECT MAX(generated_at) FROM unified_recommendations_history)').fetchall()}
+            assert last == set(full)
+        finally:
+            os.unlink(csv_path)
+
+    def test_every_ranked_name_is_served_when_the_core_list_is_unavailable(self, monkeypatch):
+        import os
+        import unified_ranker
+        ranker, conn, csv_path = self._setup()
+
+        def broken(_conn):
+            raise RuntimeError('core list too small')
+        monkeypatch.setattr(unified_ranker, 'refresh_core_universe', broken)
+        try:
+            results = ranker.run()
+            served = {r[0] for r in conn.execute('SELECT symbol FROM unified_recommendations').fetchall()}
+            assert served == {r['symbol'] for r in results}
+            assert ranker._degraded_count > 0
+        finally:
+            os.unlink(csv_path)
+
     def test_history_snapshot_is_append_only_across_reruns(self):
         """A re-run must ADD a snapshot, never replace the previous run's.
 

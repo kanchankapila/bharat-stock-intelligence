@@ -10,7 +10,8 @@ describe('LM Studio fallback (AF-20261202-04)', () => {
     expect(resolveAiProvider({ LM_STUDIO_BASE_URL: 'http://x/v1', GEMINI_API_KEY: 'k' } as any)).toBe('lmstudio');
     expect(resolveAiProvider({ GEMINI_API_KEY: '  ', LM_STUDIO_BASE_URL: 'http://x/v1' } as any)).toBe('lmstudio');
     expect(resolveAiProvider({} as any)).toBe('gemini');
-    expect(resolveAiProvider({ AI_PROVIDER: 'gemini', LM_STUDIO_BASE_URL: 'http://x/v1' } as any)).toBe('gemini');
+    expect(resolveAiProvider({ AI_PROVIDER: 'gemini', GEMINI_API_KEY: 'k', LM_STUDIO_BASE_URL: 'http://x/v1' } as any)).toBe('gemini');
+    expect(resolveAiProvider({ AI_PROVIDER: 'gemini', GEMINI_API_KEY: '', LM_STUDIO_BASE_URL: 'http://x/v1' } as any)).toBe('lmstudio');
   });
 
   it('parses a fenced, think-prefixed verdict and clamps confidence', async () => {
