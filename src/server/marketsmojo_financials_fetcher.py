@@ -31,6 +31,7 @@ from pathlib import Path
 import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from core_universe import core_only
 from db_compat import connect  # noqa: E402
 from marketsmojo_technical_fetcher import HEADERS, load_sid_map  # noqa: E402
 
@@ -215,7 +216,7 @@ def write_financials_history(conn, symbol: str, rows: list, fetched_at: str,
 def run(symbols: list[str] | None = None, full: bool = False) -> None:
     sid_map = load_sid_map()
     explicit_symbols = bool(symbols)
-    symbols = [s.upper() for s in symbols] if symbols else sorted(sid_map.keys())
+    symbols = [s.upper() for s in symbols] if symbols else core_only(sorted(sid_map.keys()))
     session = requests.Session()
     session.headers.update(HEADERS)
     conn = connect()

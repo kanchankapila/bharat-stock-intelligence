@@ -57,6 +57,7 @@ from datetime import date
 
 from curl_cffi import requests
 
+from core_universe import core_only
 from db_compat import connect
 from et_stats_client import as_of_floor
 from as_of import logical_trading_date
@@ -244,6 +245,8 @@ def _load_stocks(symbol_filter: str | None, con) -> list[tuple[str, str]]:
     rows = [(r[0], r[1]) for r in cur.fetchall()]
     if symbol_filter:
         rows = [(s, m) for s, m in rows if s.upper() == symbol_filter.upper()]
+    else:
+        rows = core_only(rows)
     return rows
 
 

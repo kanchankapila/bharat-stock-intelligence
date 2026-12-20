@@ -42,6 +42,7 @@ import requests
 import tl_fetch
 from requests.adapters import HTTPAdapter
 
+from core_universe import core_only
 from db_compat import connect
 from as_of import logical_write_floor
 from fetch_utils import TRENDLYNE_MAX_CONCURRENT, cap_to_run_budget, VendorBlockLatch
@@ -387,6 +388,8 @@ def _load_stocks(symbol_filter: str | None, skip_done_for_date: str | None = Non
     rows = [(e["symbol"], str(e["tlid"])) for e in entries if e.get("symbol") and e.get("tlid")]
     if symbol_filter:
         rows = [(s, t) for s, t in rows if s.upper() == symbol_filter.upper()]
+    else:
+        rows = core_only(rows)
     # Resume, same shape as trendlyne_adv_tech_fetcher.py's loader. Without it every run
     # restarts at the same alphabetical position, so the leading slice is re-fetched forever and
     # coverage never advances past one WAF allowance -- see cap_to_run_budget in fetch_utils.py.

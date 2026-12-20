@@ -36,6 +36,7 @@ import requests
 
 import tl_fetch
 
+from core_universe import core_only
 from db_compat import connect
 from as_of import logical_write_floor
 from fetch_utils import (retry_get, FetchTracker, filter_numeric_tlids,
@@ -363,6 +364,8 @@ def _load_stocks(symbol_filter: str | None, con, skip_done_for_date=None) -> lis
     rows = [(r[0], str(r[1])) for r in cur.fetchall() if r[0] is not None]
     if symbol_filter:
         rows = [(s, t) for s, t in rows if s.upper() == symbol_filter.upper()]
+    else:
+        rows = core_only(rows)
     # Same permanent-404 filter as trendlyne_adv_tech_fetcher.py's sibling loader.
     rows, _ = filter_numeric_tlids(rows, "TLPriceAnalysis")
     # Resume, mirroring the sibling loader in trendlyne_adv_tech_fetcher.py. Without this the

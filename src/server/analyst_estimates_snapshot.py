@@ -21,6 +21,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 
 import requests
 
+from core_universe import core_only
 from db_compat import execute, query_all
 from fetch_utils import retry_get
 
@@ -364,7 +365,7 @@ def run(
             tuple(symbols),
         )
     else:
-        rows = query_all(_SELECT_SYMBOLS)
+        rows = core_only(query_all(_SELECT_SYMBOLS))
 
     if use_live and not rows:
         raise RuntimeError('No active MoneyControl-mapped symbols for analyst estimates')

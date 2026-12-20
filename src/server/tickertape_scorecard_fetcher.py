@@ -30,6 +30,7 @@ from datetime import date, timedelta
 import requests
 
 from as_of import logical_trading_date
+from core_universe import core_only
 from db_compat import connect
 from tickertape_client import HEADERS, fetch_scorecard, load_tickertape_sid_map
 import sys
@@ -99,6 +100,8 @@ def load_stocks(symbol_filter: str | None, limit: int | None) -> list[tuple[str,
     rows = sorted(sid_map.items())
     if symbol_filter:
         rows = [(s, sid) for s, sid in rows if s == symbol_filter.upper()]
+    else:
+        rows = core_only(rows)
     if limit:
         rows = rows[:limit]
     return rows

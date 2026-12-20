@@ -36,6 +36,7 @@ from sqlalchemy import text
 from curl_cffi import requests
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+from core_universe import core_only
 from db_compat import get_engine, use_postgres
 from pydantic import BaseModel, Field
 
@@ -254,9 +255,9 @@ def run(limit: int | None = None, symbol_filter: str | None = None, filed_within
                 {"s": symbol_filter.upper()},
             ).fetchall()
         else:
-            stocks = conn.execute(
+            stocks = core_only(conn.execute(
                 text("SELECT symbol, mcsymbol FROM nse_stocks WHERE status = 'ACTIVE' AND mcsymbol IS NOT NULL AND mcsymbol != '' ORDER BY symbol"),
-            ).fetchall()
+            ).fetchall())
 
         if limit:
             stocks = stocks[:limit]

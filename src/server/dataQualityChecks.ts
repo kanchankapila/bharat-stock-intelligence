@@ -2335,7 +2335,7 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
                         FROM marketsmojo_financials_history GROUP BY symbol)
           SELECT MAX(filed.period_end) AS quarter, COUNT(*) AS filed,
                  COUNT(*) FILTER (WHERE lower(to_char(filed.period_end, 'MonYY')) = ANY(held.labels)) AS stored
-          FROM filed JOIN held USING (symbol)`,
+          FROM filed JOIN held USING (symbol) JOIN nse_stocks n USING (symbol) WHERE n.core_universe`,
     evaluate: (row) => {
       const filed = Number(row?.filed ?? 0);
       const stored = Number(row?.stored ?? 0);
@@ -4258,26 +4258,28 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
     // fetchers' genuinely different date semantics. It is TEXT in production on both tables
     // (information_schema, not assumed), hence the explicit cast.
     //
+    // Core names only since AF-20261220-05: the fetchers no longer visit the rest.
+    //
     // A 4-day window is wide enough that a healthy fetcher always contains at least one full
     // pass -- including across a weekend, when adv_tech legitimately writes nothing from Saturday
     // until the next session's OHLCV lands -- and narrow enough to notice a dead endpoint within
     // 4 days, against the previous check's "never". That latency is the deliberate trade.
     sql: `WITH universe AS (
             SELECT COUNT(*)::float AS n FROM nse_stocks
-             WHERE tlid IS NOT NULL AND tlid ~ '^[0-9]+$'
+             WHERE tlid IS NOT NULL AND tlid ~ '^[0-9]+$' AND core_universe
           )
           SELECT (SELECT n FROM universe) AS universe,
-                 (SELECT COUNT(DISTINCT symbol) FROM trendlyne_adv_tech_daily
-                   WHERE fetched_at::timestamptz >= NOW() - INTERVAL '4 days') AS adv_tech,
+                 (SELECT COUNT(DISTINCT symbol) FROM trendlyne_adv_tech_daily JOIN nse_stocks USING (symbol)
+                   WHERE core_universe AND fetched_at::timestamptz >= NOW() - INTERVAL '4 days') AS adv_tech,
                  (SELECT ROUND((EXTRACT(EPOCH FROM (NOW() - MAX(fetched_at::timestamptz))) / 3600.0)::numeric, 1)
                     FROM trendlyne_adv_tech_daily) AS adv_tech_hrs,
-                 (SELECT COUNT(DISTINCT symbol) FROM trendlyne_price_analysis
-                   WHERE fetched_at::timestamptz >= NOW() - INTERVAL '4 days') AS price_analysis,
+                 (SELECT COUNT(DISTINCT symbol) FROM trendlyne_price_analysis JOIN nse_stocks USING (symbol)
+                   WHERE core_universe AND fetched_at::timestamptz >= NOW() - INTERVAL '4 days') AS price_analysis,
                  (SELECT ROUND((EXTRACT(EPOCH FROM (NOW() - MAX(fetched_at::timestamptz))) / 3600.0)::numeric, 1)
                     FROM trendlyne_price_analysis) AS price_analysis_hrs`,
     evaluate: (row) => {
       const universe = Number(row?.universe ?? 0);
-      if (universe === 0) return { status: 'fail', detail: 'No nse_stocks rows carry a numeric tlid — the mapping itself is broken.' };
+      if (universe === 0) return { status: 'fail', detail: 'No core nse_stocks rows carry a numeric tlid — the mapping itself is broken.' };
       const parts = [
         { name: 'trendlyne_adv_tech_daily', n: Number(row?.adv_tech ?? 0), hrs: row?.adv_tech_hrs },
         { name: 'trendlyne_price_analysis', n: Number(row?.price_analysis ?? 0), hrs: row?.price_analysis_hrs },

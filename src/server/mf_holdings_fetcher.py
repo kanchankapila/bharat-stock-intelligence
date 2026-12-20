@@ -45,6 +45,7 @@ from datetime import date, timedelta
 
 import requests
 
+from core_universe import core_only
 from db_compat import connect
 from et_stats_client import HEADERS, load_companyid_map
 import sys
@@ -286,6 +287,8 @@ def main():
     stocks = sorted(company_map.items())
     if args.symbol:
         stocks = [(s, c) for s, c in stocks if s == args.symbol.upper()]
+    else:
+        stocks = core_only(stocks)
     if args.limit:
         stocks = stocks[:args.limit]
     if not stocks:

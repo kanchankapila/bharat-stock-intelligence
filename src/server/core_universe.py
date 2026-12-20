@@ -4,12 +4,14 @@ A member trades a median of at least Rs 5 cr a day over the last 90 calendar day
 surveillance. An existing member stays until its median falls below Rs 4 cr, so names near the line do not flip
 daily. A stock the owner holds is always a member.
 
-This narrows what unified_ranker SERVES. Collection, the percentile maths, unified_recommendations_history and the
-engine grading in factor_edge all keep the full list: the frozen forward tests and the engine weights depend on it.
+This narrows what unified_ranker SERVES and, through core_only(), which stocks the per-stock vendor fetchers visit.
+Prices, locally computed features, the percentile maths, unified_recommendations_history and the engine grading in
+factor_edge keep the full list: the frozen forward tests and the engine weights depend on it.
 No quality screen is applied, because none has shown an edge (.claude/rules/measurement.md).
 
     python src/server/core_universe.py     # refresh the flag and print the size
 """
+import os
 from datetime import date, timedelta
 
 from db_compat import connect
@@ -53,6 +55,30 @@ def refresh_core_universe(conn, min_size: int = MIN_SIZE) -> set:
         conn.executemany("UPDATE nse_stocks SET core_universe = ? WHERE symbol = ?", changes)
     conn.commit()
     return members
+
+
+def core_only(stocks: list) -> list:
+    """The core names of a per-stock fetch list: symbols, dicts with "symbol", or rows that start with the symbol.
+
+    Returns the list unchanged when the flag cannot be read or is implausibly small, so a bad flag costs run time,
+    never data. COLLECT_FULL_UNIVERSE=1 switches it off (a full backfill, unit tests). Not for prices, the bhavcopy or ASM/GSM: membership itself is computed from those."""
+    if os.environ.get("COLLECT_FULL_UNIVERSE") == "1":
+        return stocks
+    try:
+        conn = connect()
+        try:
+            core = {r[0] for r in conn.execute("SELECT symbol FROM nse_stocks WHERE core_universe").fetchall()}
+        finally:
+            conn.close()
+    except Exception as exc:
+        print(f"[core_universe] flag unreadable ({exc}); collecting all {len(stocks)} stocks")
+        return stocks
+    if len(core) < MIN_SIZE:
+        print(f"[core_universe] only {len(core)} flagged; collecting all {len(stocks)} stocks")
+        return stocks
+    kept = [s for s in stocks if (s if isinstance(s, str) else s["symbol"] if isinstance(s, dict) else s[0]).upper() in core]
+    print(f"[core_universe] {len(kept)} of {len(stocks)} stocks")
+    return kept
 
 
 if __name__ == "__main__":

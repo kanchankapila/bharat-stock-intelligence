@@ -28,6 +28,7 @@ import time
 from collections import Counter, deque
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from datetime import datetime
+from core_universe import core_only
 from db_compat import connect
 from sveltekit_data import TAPETIDE_SECTIONS, decode_data_json, tapetide_payloads
 from endpoint_registry import (
@@ -279,6 +280,8 @@ def main():
         if not stocks:
             print(f"No stock found matching symbol: {args.symbol}")
             sys.exit(1)
+    else:
+        stocks = core_only(stocks)
 
     if args.limit:
         stocks = stocks[:args.limit]

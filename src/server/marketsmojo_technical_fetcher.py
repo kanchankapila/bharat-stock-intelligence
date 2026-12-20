@@ -28,6 +28,7 @@ from pathlib import Path
 import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from core_universe import core_only
 from db_compat import connect, executemany_batched  # noqa: E402
 from pydantic import BaseModel, Field
 
@@ -211,7 +212,7 @@ def run(symbols: list[str] | None = None, full: bool = False,
     deadline_sec = DEADLINE_SEC if deadline_sec is None else deadline_sec
     t0 = clock()
     sid_map = load_sid_map()
-    symbols = [s.upper() for s in symbols] if symbols else sorted(sid_map.keys())
+    symbols = [s.upper() for s in symbols] if symbols else core_only(sorted(sid_map.keys()))
     conn = connect()
     fetched_at = date.today().isoformat()
     known = None if full else load_known_max_dates(conn)

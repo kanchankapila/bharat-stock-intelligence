@@ -36,6 +36,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 
 import requests
 
+from core_universe import core_only
 from db_compat import connect, ConnWrapper
 from fetch_utils import retry_get
 from mc_symbol_map import build_mc_to_symbol
@@ -159,6 +160,8 @@ def _load_stocks(conn: ConnWrapper, symbol_filter: str | None) -> list[tuple[str
     rows = sorted((s, m) for m, s in one.items())
     if symbol_filter:
         rows = [(s, m) for s, m in rows if s.upper() == symbol_filter.upper()]
+    else:
+        rows = core_only(rows)
     return rows
 
 

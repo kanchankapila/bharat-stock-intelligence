@@ -38,6 +38,7 @@ from datetime import date, datetime, timedelta
 
 import requests
 
+from core_universe import core_only
 from db_compat import connect
 from et_stats_client import HEADERS, load_companyid_map
 import sys
@@ -250,6 +251,8 @@ def load_stocks(symbol_filter, limit):
     rows = sorted(load_companyid_map().items())
     if symbol_filter:
         rows = [(s, c) for s, c in rows if s == symbol_filter.upper()]
+    else:
+        rows = core_only(rows)
     if limit:
         rows = rows[:limit]
     return rows

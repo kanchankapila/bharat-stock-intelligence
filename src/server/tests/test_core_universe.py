@@ -73,3 +73,66 @@ def test_engine_grading_still_sees_the_names_that_are_no_longer_served(pg_conn):
     df = factor_edge._load(pg_conn, "unified_recommendations", "symbol", "computed_at", ["ml_score"])
     got = {(r.symbol, str(r.date)[:10], float(r.ml_score)) for r in df.itertuples()}
     assert got == {("CORE", new, 70.0), ("THIN", new, 30.0), ("CORE", old, 60.0)}
+
+
+# --- collection: per-stock vendor fetchers work through core names only (AF-20261220-05) ---
+
+class _FlagConn:
+    def __init__(self, symbols):
+        self.symbols = symbols
+
+    def execute(self, _sql):
+        return self
+
+    def fetchall(self):
+        return [(s,) for s in self.symbols]
+
+    def close(self):
+        pass
+
+
+def _core(monkeypatch, symbols, min_size=2):
+    monkeypatch.delenv("COLLECT_FULL_UNIVERSE", raising=False)
+    monkeypatch.setattr(cu, "connect", lambda: _FlagConn(symbols))
+    monkeypatch.setattr(cu, "MIN_SIZE", min_size)
+
+
+def test_core_only_keeps_core_names_in_order_for_every_row_shape(monkeypatch):
+    _core(monkeypatch, ["TCS", "INFY"])
+    assert cu.core_only(["INFY", "TINY", "TCS"]) == ["INFY", "TCS"]
+    assert cu.core_only([("TINY", "1"), ("tcs", "2")]) == [("tcs", "2")]
+    assert cu.core_only([{"symbol": "TINY"}, {"symbol": "INFY", "companyid": "9"}]) == [{"symbol": "INFY", "companyid": "9"}]
+
+
+def test_core_only_collects_everything_when_the_flag_is_not_usable(monkeypatch):
+    _core(monkeypatch, ["TCS"], min_size=2)
+    assert cu.core_only(["TCS", "TINY"]) == ["TCS", "TINY"], "a half-filled flag must not empty a feed"
+
+    def down():
+        raise OSError("database down")
+    monkeypatch.setattr(cu, "connect", down)
+    assert cu.core_only(["TCS", "TINY"]) == ["TCS", "TINY"]
+
+
+CUT = [
+    "extra_endpoints_fetcher", "working_capital_fetcher", "mf_stock_holdings_fetcher",
+    "financial_ratios_fetcher", "marketsmojo_technical_fetcher", "marketsmojo_financials_fetcher",
+    "marketsmojo_shareholding_fetcher", "marketsmojo_fintrend_fetcher", "finstack_cashflow_fetcher",
+    "mf_holdings_fetcher", "trendlyne_fundamentals_fetcher", "tickertape_scorecard_fetcher",
+    "mc_stockvitals_history_fetcher", "analyst_estimates_snapshot",
+    "mc_quarterly_estimates_fetcher", "earnings_surprise_fetcher",
+    "trendlyne_price_analysis_fetcher", "trendlyne_adv_tech_fetcher",
+    "trendlyne_overview_fetcher",
+]
+
+
+@pytest.mark.parametrize("module", sorted(CUT))
+def test_each_per_stock_fetcher_narrows_its_list_and_never_an_explicit_symbol(module):
+    """Source check: these modules fetch on import-time sessions, so the wiring is read, not run."""
+    import ast
+    src = open(os.path.join(os.path.dirname(__file__), "..", module + ".py"), encoding="utf-8-sig").read()
+    fn = next(n for n in ast.walk(ast.parse(src)) if isinstance(n, ast.FunctionDef)
+              and any(isinstance(c, ast.Call) and getattr(c.func, "id", "") == "core_only" for c in ast.walk(n)))
+    guarded = [n for n in ast.walk(fn) if isinstance(n, (ast.If, ast.IfExp))
+               and any(isinstance(c, ast.Call) and getattr(c.func, "id", "") == "core_only" for c in ast.walk(n))]
+    assert guarded, f"{module}.{fn.name}: core_only must not filter a symbol the caller asked for"

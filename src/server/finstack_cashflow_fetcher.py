@@ -80,6 +80,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
 
+from core_universe import core_only
 from db_compat import connect
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -365,6 +366,8 @@ def load_universe(symbol_filter: list[str] | None, limit: int | None) -> list[st
     if symbol_filter:
         wanted = {s.strip().upper() for s in symbol_filter}
         symbols = [s for s in symbols if s in wanted]
+    else:
+        symbols = core_only(symbols)
     if limit:
         symbols = symbols[:limit]
     return symbols
