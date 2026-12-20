@@ -259,8 +259,8 @@ bsis:mover_snapshots     rdf:type prov:Entity ;
     bsis:expectedLagHours "0.5"^^xsd:decimal ;
     prov:wasGeneratedBy bsi:job_mover-screener-fetcher-py .
 
-bsi:job_mover-screener-fetcher-py     rdf:type prov:Activity, prov:Activity ;
-    rdfs:label "mover_screener_fetcher.py", "mover_screener_fetcher.py" .
+bsi:job_mover-screener-fetcher-py     rdf:type prov:Activity ;
+    rdfs:label "mover_screener_fetcher.py" .
 
 bsis:stock_event_triggers     rdf:type prov:Entity ;
     dct:title "Stock event triggers" ;
@@ -537,15 +537,21 @@ bsis:stock_scores     rdf:type prov:Entity ;
 bsis:live_screener_appearances     rdf:type prov:Entity ;
     dct:title "Live screener appearances" ;
     bsis:cadence "every_15m" ;
-    prov:wasGeneratedBy bsi:job_mover-screener-fetcher-py, bsi:job_live-screener-ml-ranker-py .
+    prov:wasGeneratedBy bsi:job_livescreenercollector-ts, bsi:job_live-capitulation-screener-py .
 
-bsi:job_live-screener-ml-ranker-py     rdf:type prov:Activity, prov:Activity ;
-    rdfs:label "live_screener_ml_ranker.py", "live_screener_ml_ranker.py" .
+bsi:job_livescreenercollector-ts     rdf:type prov:Activity ;
+    rdfs:label "liveScreenerCollector.ts" .
+
+bsi:job_live-capitulation-screener-py     rdf:type prov:Activity ;
+    rdfs:label "live_capitulation_screener.py" .
 
 bsis:live_screener_outcomes     rdf:type prov:Entity ;
     dct:title "Live screener outcomes" ;
     bsis:cadence "every_15m" ;
-    prov:wasGeneratedBy bsi:job_live-screener-ml-ranker-py .
+    prov:wasGeneratedBy bsi:job_live-screener-resolver-py .
+
+bsi:job_live-screener-resolver-py     rdf:type prov:Activity ;
+    rdfs:label "live_screener_resolver.py" .
 
 bsis:job_heartbeat     rdf:type prov:Entity ;
     dct:title "Job heartbeats" ;

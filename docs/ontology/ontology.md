@@ -4105,7 +4105,7 @@ Every live surfacing event: which screener listed which symbol at which instant,
 - **Entity**: `ScreenerAppearance`  ·  **Grain**: (id)
 - **Primary key**: `id`
 - **Cadence**: every_15m
-- **Writers**: `mover_screener_fetcher.py`, `live_screener_ml_ranker.py`
+- **Writers**: `liveScreenerCollector.ts`, `live_capitulation_screener.py`
 - **Training use**: **allowed**
 - **Caveat**: 12.25M rows and growing: always bound a query by run_id or symbol.
 - **Caveat**: `price` is the snapshot at surfacing time, not a session close.
@@ -4129,7 +4129,7 @@ Forward returns attached to each appearance at surfacing time: the platform's la
 - **Primary key**: `appearance_id`, `symbol`
 - **Cadence**: every_15m
 - **Freshness column**: `appeared_at`
-- **Writers**: `live_screener_ml_ranker.py`
+- **Writers**: `live_screener_resolver.py`
 - **Training use**: **labels**
 - **Never as features**: `return_1d`, `return_3d`, `return_5d`, `entry_price`
 - **Caveat**: LABELS ONLY — three horizons share one return property, distinguished by the column name; never average them together.

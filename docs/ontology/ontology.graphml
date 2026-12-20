@@ -1210,7 +1210,7 @@
       <data key="grain">(id)</data>
       <data key="cadence">every_15m</data>
       <data key="training_use">allowed</data>
-      <data key="writers">mover_screener_fetcher.py, live_screener_ml_ranker.py</data>
+      <data key="writers">liveScreenerCollector.ts, live_capitulation_screener.py</data>
       <data key="pk">id</data>
       <data key="description">Every live surfacing event: which screener listed which symbol at which instant, with the price, change and volume at that moment.</data>
     </node>
@@ -1221,7 +1221,7 @@
       <data key="grain">(appearance_id, symbol)</data>
       <data key="cadence">every_15m</data>
       <data key="training_use">labels</data>
-      <data key="writers">live_screener_ml_ranker.py</data>
+      <data key="writers">live_screener_resolver.py</data>
       <data key="pk">appearance_id, symbol</data>
       <data key="description">Forward returns attached to each appearance at surfacing time: the platform's largest pre-labelled dataset.</data>
     </node>

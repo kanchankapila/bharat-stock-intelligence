@@ -10390,8 +10390,8 @@
         "@id": "bsi:catalog"
       },
       "bsis:writtenBy": [
-        "mover_screener_fetcher.py",
-        "live_screener_ml_ranker.py"
+        "liveScreenerCollector.ts",
+        "live_capitulation_screener.py"
       ],
       "bsis:caveat": [
         "12.25M rows and growing: always bound a query by run_id or symbol.",
@@ -10507,7 +10507,7 @@
         "@id": "bsi:catalog"
       },
       "bsis:freshnessColumn": "appeared_at",
-      "bsis:writtenBy": "live_screener_ml_ranker.py",
+      "bsis:writtenBy": "live_screener_resolver.py",
       "bsis:caveat": [
         "LABELS ONLY — three horizons share one return property, distinguished by the column name; never average them together.",
         "The label is a forward return from the SURFACING price, so any attribution belongs to the screener that surfaced it, not to an engine that agreed.",

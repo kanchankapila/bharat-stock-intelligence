@@ -12790,7 +12790,7 @@ bsis:live_screener_appearances     rdf:type bsi:Table ;
     bsi:cadence "every_15m" ;
     bsi:trainingUse "allowed" ;
     bsi:primaryKey "id" ;
-    bsi:writtenBy "mover_screener_fetcher.py", "live_screener_ml_ranker.py" ;
+    bsi:writtenBy "liveScreenerCollector.ts", "live_capitulation_screener.py" ;
     bsi:caveat "12.25M rows and growing: always bound a query by run_id or symbol.", "`price` is the snapshot at surfacing time, not a session close.", "There is no timestamp column on the row itself — time lives on the run, so a time filter must join through it." ;
     bsi:hasColumn _:col_live_screener_appearances_id, _:col_live_screener_appearances_run_id, _:col_live_screener_appearances_symbol, _:col_live_screener_appearances_filter_key, _:col_live_screener_appearances_price, _:col_live_screener_appearances_change_per, _:col_live_screener_appearances_volume .
 
@@ -12847,7 +12847,7 @@ bsis:live_screener_outcomes     rdf:type bsi:Table ;
     bsi:trainingUse "labels" ;
     bsi:primaryKey "appearance_id", "symbol" ;
     bsi:freshnessColumn "appeared_at" ;
-    bsi:writtenBy "live_screener_ml_ranker.py" ;
+    bsi:writtenBy "live_screener_resolver.py" ;
     bsi:forbiddenColumn "return_1d", "return_3d", "return_5d", "entry_price" ;
     bsi:caveat "LABELS ONLY — three horizons share one return property, distinguished by the column name; never average them together.", "The label is a forward return from the SURFACING price, so any attribution belongs to the screener that surfaced it, not to an engine that agreed.", "Coverage is per-appearance and pre-computed, which is why the 3d/5d columns are NULL for recent rows — those are not losses." ;
     bsi:hasColumn _:col_live_screener_outcomes_appearance_id, _:col_live_screener_outcomes_symbol, _:col_live_screener_outcomes_entry_price, _:col_live_screener_outcomes_return_1d, _:col_live_screener_outcomes_return_3d, _:col_live_screener_outcomes_return_5d, _:col_live_screener_outcomes_appeared_at .

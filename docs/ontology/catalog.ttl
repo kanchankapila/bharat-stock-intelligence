@@ -4330,7 +4330,7 @@ bsis:live_screener_appearances     rdf:type dcat:Dataset, schema:Dataset ;
     bsis:trainingUse "allowed" ;
     bsis:entity bsi:ScreenerAppearance ;
     dcat:inCatalog bsi:catalog ;
-    bsis:writtenBy "mover_screener_fetcher.py", "live_screener_ml_ranker.py" ;
+    bsis:writtenBy "liveScreenerCollector.ts", "live_capitulation_screener.py" ;
     bsis:caveat "12.25M rows and growing: always bound a query by run_id or symbol.", "`price` is the snapshot at surfacing time, not a session close.", "There is no timestamp column on the row itself — time lives on the run, so a time filter must join through it." ;
     schema:variableMeasured _:pv_live_screener_appearances_id, _:pv_live_screener_appearances_run_id, _:pv_live_screener_appearances_symbol, _:pv_live_screener_appearances_filter_key, _:pv_live_screener_appearances_price, _:pv_live_screener_appearances_change_per, _:pv_live_screener_appearances_volume .
 
@@ -4378,7 +4378,7 @@ bsis:live_screener_outcomes     rdf:type dcat:Dataset, schema:Dataset ;
     bsis:entity bsi:ScreenerOutcome ;
     dcat:inCatalog bsi:catalog ;
     bsis:freshnessColumn "appeared_at" ;
-    bsis:writtenBy "live_screener_ml_ranker.py" ;
+    bsis:writtenBy "live_screener_resolver.py" ;
     bsis:caveat "LABELS ONLY — three horizons share one return property, distinguished by the column name; never average them together.", "The label is a forward return from the SURFACING price, so any attribution belongs to the screener that surfaced it, not to an engine that agreed.", "Coverage is per-appearance and pre-computed, which is why the 3d/5d columns are NULL for recent rows — those are not losses." ;
     schema:variableMeasured _:pv_live_screener_outcomes_appearance_id, _:pv_live_screener_outcomes_symbol, _:pv_live_screener_outcomes_entry_price, _:pv_live_screener_outcomes_return_1d, _:pv_live_screener_outcomes_return_3d, _:pv_live_screener_outcomes_return_5d, _:pv_live_screener_outcomes_appeared_at .
 

@@ -30729,8 +30729,8 @@
       "bsi:trainingUse": "allowed",
       "bsi:primaryKey": "id",
       "bsi:writtenBy": [
-        "mover_screener_fetcher.py",
-        "live_screener_ml_ranker.py"
+        "liveScreenerCollector.ts",
+        "live_capitulation_screener.py"
       ],
       "bsi:caveat": [
         "12.25M rows and growing: always bound a query by run_id or symbol.",
@@ -30859,7 +30859,7 @@
         "symbol"
       ],
       "bsi:freshnessColumn": "appeared_at",
-      "bsi:writtenBy": "live_screener_ml_ranker.py",
+      "bsi:writtenBy": "live_screener_resolver.py",
       "bsi:forbiddenColumn": [
         "return_1d",
         "return_3d",

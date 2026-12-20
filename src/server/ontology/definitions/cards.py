@@ -672,7 +672,7 @@ def cards() -> Tuple[DataCard, ...]:
            "Every live surfacing event: which screener listed which symbol at which instant, "
            "with the price, change and volume at that moment.",
            cadence="every_15m", use="allowed",
-           writers=("mover_screener_fetcher.py", "live_screener_ml_ranker.py"),
+           writers=("liveScreenerCollector.ts", "live_capitulation_screener.py"),
            caveats=("12.25M rows and growing: always bound a query by run_id or symbol.",
                     "`price` is the snapshot at surfacing time, not a session close.",
                     "There is no timestamp column on the row itself — time lives on the run, "
@@ -683,7 +683,7 @@ def cards() -> Tuple[DataCard, ...]:
            "Forward returns attached to each appearance at surfacing time: the platform's "
            "largest pre-labelled dataset.",
            cadence="every_15m", fresh="appeared_at", use="labels",
-           writers=("live_screener_ml_ranker.py",),
+           writers=("live_screener_resolver.py",),
            forbidden=("return_1d", "return_3d", "return_5d", "entry_price"),
            caveats=("LABELS ONLY — three horizons share one return property, distinguished "
                     "by the column name; never average them together.",
