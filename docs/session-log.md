@@ -13106,3 +13106,11 @@ Closed AF-20261127-06, AF-20261120-02 and AF-20261119-24 on live reads (11:22-11
 - Readers of the served table must pin the latest `computed_at`: three "newest row per symbol" readers would have shown a dropped name's old call as current. Fixed with a regression test.
 - The company-profile job had written nothing since 10-05 because a leftover `AI_PROVIDER=gemini` with no key beat LM Studio; a keyless gemini setting is now ignored.
 - Correction: the Friday chain is NOT rerun through the queue. On a weekend that stamps rows with the weekend date, so it runs directly with `LOGICAL_TRADING_DATE` pinned (`research/out/friday-rerun-20261220/rerun_1218.py`).
+
+## 2026-12-20 (Claude, evening) - collection cut, retention, CI fix, research checks, retrain
+
+- Per-symbol collection now covers the served core names (AF-20261220-05). The weekly retrain still trains on full history with a fixed row cap, so its runtime did not change: 212.6 min on 12-20; exit policy 97.6 min and ensemble 69.4 min, both candidates rejected, live models unchanged.
+- Retention rules added for tables that grew and nothing read (AF-20261220-16). The approved row deletes and the Docker disk shrink are NOT yet run.
+- CI green on c4297b7a after patching `semver`/`vite` advisories and reordering one ledger check; `npm ci` on the live tree still owed (AF-20261220-18).
+- Research: the bonus/split announcer lag passed its pre-registered 2011-2020 test and a forward test is frozen; option IV minus realised volatility was not confirmed. No ranker change.
+- Closed with evidence: AF-20261213-09, AF-20261206-03, AF-20261207-05 and the rows in c18aad02..0a6c9639. 181 of 380 rows remain open by their Closed cell (calendar, evidence or owner decision).

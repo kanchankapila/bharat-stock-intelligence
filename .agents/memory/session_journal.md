@@ -929,3 +929,9 @@ Shadow arm pushed and live. Open from the checks: AF-20261127-01/-02/-03. Check 
 - Only `unified_recommendations` shrinks to the `nse_stocks.core_universe` names (~950). Grade on history, never on the served table. Collection and training still use the full list (AF-20261220-01).
 - An August Docker app stack shared production Redis and completed jobs without running them. `docker ps` before believing a green heartbeat (AF-20261220-02).
 - `scripts/trigger_job.mjs <queue> closed-day-early` on a weekend bypasses the skip but stamps the weekend date. For a lost Friday, run the steps directly with `LOGICAL_TRADING_DATE` pinned.
+
+## 2026-12-20 (evening) - collection cut, retention, CI, retrain (Claude)
+
+- Universe cut does not shorten training (row cap, full history). Retrain 212.6 min, both candidates rejected.
+- Pending: Docker disk shrink (needs the owner at the machine), `npm ci` in the same stopped window, then the approved row deletes (AF-20261220-16).
+- Trap: from Git Bash, `/dev/null` passed to `docker exec` becomes `nul` and writes a real file in the container; use `sh -c '... >/dev/null'`.
