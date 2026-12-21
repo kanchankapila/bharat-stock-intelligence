@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { trpc } from '../lib/trpc';
 import { cn } from '../lib/utils';
 import { Activity, ShieldAlert, Target, Zap, ArrowUp, ArrowDown, ChevronRight } from 'lucide-react';
+import { TermText } from './TermText';
 
 interface OptionChainViewProps {
   defaultSymbol?: string;
@@ -132,7 +133,7 @@ export const OptionChainView: React.FC<OptionChainViewProps> = ({ defaultSymbol,
             {/* Max Pain */}
             <div className="v1-card-neutral p-5 relative overflow-hidden">
               <div className="absolute top-0 right-0 p-4 opacity-10"><Target className="w-16 h-16" /></div>
-              <p className="text-[10px] font-black text-amber-400 font-display uppercase tracking-widest mb-1">Max Pain Strike</p>
+              <p className="text-[10px] font-black text-amber-400 font-display uppercase tracking-widest mb-1"><TermText>Max Pain Strike</TermText></p>
               {maxPain ? (
                 <>
                   <p className="text-3xl font-black text-slate-100 font-data tracking-tighter">
@@ -171,7 +172,7 @@ export const OptionChainView: React.FC<OptionChainViewProps> = ({ defaultSymbol,
               
               <div className="mt-4 pt-4 border-t border-slate-800/50 flex justify-between items-center">
                 <div>
-                  <p className="text-[9px] font-bold text-slate-500 uppercase">ATM PCR</p>
+                  <p className="text-[9px] font-bold text-slate-500 uppercase"><TermText>ATM PCR</TermText></p>
                   <p className={cn(
                     "text-lg font-black font-data",
                     totalPCR > 1 ? "text-emerald-400" : "text-rose-400"
@@ -195,7 +196,7 @@ export const OptionChainView: React.FC<OptionChainViewProps> = ({ defaultSymbol,
                 <p className="text-[10px] font-black text-rose-400 font-display uppercase tracking-widest flex items-center gap-1">
                   <ShieldAlert className="w-3 h-3" /> Major Resistance
                 </p>
-                <span className="text-[9px] font-data text-slate-500">CALL OI</span>
+                <span className="text-[9px] font-data text-slate-500"><TermText>CALL OI</TermText></span>
               </div>
               <div className="space-y-3">
                 {opDatas.sort((a: any, b: any) => b.callOi - a.callOi).slice(0, 3).map((row: any, i: number) => (
@@ -221,7 +222,7 @@ export const OptionChainView: React.FC<OptionChainViewProps> = ({ defaultSymbol,
                 <p className="text-[10px] font-black text-emerald-400 font-display uppercase tracking-widest flex items-center gap-1">
                   <ShieldAlert className="w-3 h-3" /> Major Support
                 </p>
-                <span className="text-[9px] font-data text-slate-500">PUT OI</span>
+                <span className="text-[9px] font-data text-slate-500"><TermText>PUT OI</TermText></span>
               </div>
               <div className="space-y-3">
                 {opDatas.sort((a: any, b: any) => b.putOi - a.putOi).slice(0, 3).map((row: any, i: number) => (
@@ -258,8 +259,8 @@ export const OptionChainView: React.FC<OptionChainViewProps> = ({ defaultSymbol,
                     {showGreeks && <th className="p-3 text-[10px] text-slate-500 font-data text-right font-medium">Γ</th>}
                     {showGreeks && <th className="p-3 text-[10px] text-slate-500 font-data text-right font-medium">Θ</th>}
                     {showGreeks && <th className="p-3 text-[10px] text-slate-500 font-data text-right font-medium">Vega</th>}
-                    <th className="p-3 text-[10px] text-slate-400 font-data text-right font-medium">OI (L)</th>
-                    <th className="p-3 text-[10px] text-slate-400 font-data text-right font-medium">Chg OI</th>
+                    <th className="p-3 text-[10px] text-slate-400 font-data text-right font-medium"><TermText>OI (L)</TermText></th>
+                    <th className="p-3 text-[10px] text-slate-400 font-data text-right font-medium"><TermText>Chg OI</TermText></th>
                     <th className="p-3 text-[10px] text-slate-400 font-data text-center font-medium">Build Up</th>
                     <th className="p-3 text-[10px] text-slate-400 font-data text-right font-medium border-r border-slate-800/50">LTP</th>
 
@@ -267,8 +268,8 @@ export const OptionChainView: React.FC<OptionChainViewProps> = ({ defaultSymbol,
 
                     <th className="p-3 text-[10px] text-slate-400 font-data text-left font-medium border-l border-slate-800/50">LTP</th>
                     <th className="p-3 text-[10px] text-slate-400 font-data text-center font-medium">Build Up</th>
-                    <th className="p-3 text-[10px] text-slate-400 font-data text-left font-medium">Chg OI</th>
-                    <th className="p-3 text-[10px] text-slate-400 font-data text-left font-medium">OI (L)</th>
+                    <th className="p-3 text-[10px] text-slate-400 font-data text-left font-medium"><TermText>Chg OI</TermText></th>
+                    <th className="p-3 text-[10px] text-slate-400 font-data text-left font-medium"><TermText>OI (L)</TermText></th>
                     {showGreeks && <th className="p-3 text-[10px] text-slate-500 font-data text-left font-medium">Δ</th>}
                     {showGreeks && <th className="p-3 text-[10px] text-slate-500 font-data text-left font-medium">Γ</th>}
                     {showGreeks && <th className="p-3 text-[10px] text-slate-500 font-data text-left font-medium">Θ</th>}

@@ -13144,3 +13144,10 @@ Closed AF-20261127-06, AF-20261120-02 and AF-20261119-24 on live reads (11:22-11
 - Fixed: two Yahoo writers stored dividend-adjusted prices in a split-only table; `factor_backtest` now prints the smallest edge its sample could prove.
 - Re-grading the 23 setups on repaired prices still gives 0 of 23. Two lose at the bar a winner would need, eight lean negative, thirteen cannot be told from zero.
 - Applied at 16:04 IST on the owner's yes: 106,074 stored bars put back on the exchange price (AF-20261221-11); about 1,400 odd bars remain (AF-20261221-12). `PRODUCT.md` and the knowledge file are now tracked and linked from `CLAUDE.md`. The official 2027 holiday list was not found (AF-20261221-09).
+
+## 2026-12-21 (Claude) - trading terms explained in the app and in the backend
+
+- `src/shared/glossary.json` holds 34 terms: what each means, what the platform uses it for, which modules serve it, and whether it held up in testing.
+- Pages show it on hover, focus or tap through `TermText.tsx`. The backend reads the same file: `python -m ontology term <term or file.py>`.
+- Corrected two module docstrings that claimed more than testing showed (`relative_strength.py`, `market_breadth.py`), and garbled characters on the sector RRG tab.
+- A test fails if a term points at a module that does not mention it.

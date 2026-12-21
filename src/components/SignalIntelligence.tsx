@@ -8,6 +8,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { trpc } from '../lib/trpc';
 import { cn } from '../lib/utils';
 import { LegacyScoreBanner } from './CanonicalSourceNote';
+import { TermText } from './TermText';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -89,7 +90,7 @@ function FactorBar({ label, value, max, color }: { label: string; value: number 
     // AF-20261026-71: no fundamentals on file is unknown, not a 0 reading.
     return (
       <div className="flex justify-between text-[10px]">
-        <span className="text-slate-400">{label}</span>
+        <span className="text-slate-400"><TermText>{label}</TermText></span>
         <span className="text-slate-500 font-data">—</span>
       </div>
     );
@@ -98,7 +99,7 @@ function FactorBar({ label, value, max, color }: { label: string; value: number 
   return (
     <div className="space-y-1">
       <div className="flex justify-between text-[10px]">
-        <span className="text-slate-400">{label}</span>
+        <span className="text-slate-400"><TermText>{label}</TermText></span>
         <span className="text-slate-300 font-data">{value.toFixed(1)}</span>
       </div>
       <div className="h-1.5 bg-slate-800 rounded-full overflow-hidden">
@@ -113,7 +114,7 @@ function FactorBar({ label, value, max, color }: { label: string; value: number 
 function StatCard({ label, value, sub, color }: { label: string; value: string | number; sub?: string; color?: string }) {
   return (
     <div className="v1-card p-3 flex flex-col gap-0.5">
-      <span className="v1-data-label">{label}</span>
+      <span className="v1-data-label"><TermText>{label}</TermText></span>
       <span className={cn('v1-data-value', color ?? 'text-white')}>{value}</span>
       {sub && <span className="text-[10px] text-slate-500">{sub}</span>}
     </div>
@@ -192,7 +193,7 @@ function AIInsightPanel({ signal }: { signal: ConfluenceSignal }) {
           </div>
           {signal.risk_reward && (
             <div className="flex items-center gap-2 text-xs">
-              <span className="text-slate-500">R:R</span>
+              <span className="text-slate-500"><TermText>R:R</TermText></span>
               <span className="text-white font-bold">1 : {signal.risk_reward}</span>
               <span className="text-slate-500">|</span>
               <span className="text-slate-500">Timeframe</span>
@@ -243,7 +244,7 @@ function AIInsightPanel({ signal }: { signal: ConfluenceSignal }) {
             <div key={r.scan_id} className="flex items-center justify-between text-[10px]">
               <span className="text-slate-400 truncate max-w-[140px]">{r.screener_name}</span>
               <div className="flex items-center gap-2">
-                <span className="text-slate-500">7d Win Rate</span>
+                <span className="text-slate-500"><TermText>7d Win Rate</TermText></span>
                 <span className="font-data text-slate-500" title="This screener win-rate table did not reproduce on remeasurement">Unverified</span>
               </div>
             </div>
@@ -382,7 +383,7 @@ export function SignalIntelligence() {
         <div className="flex-1 min-w-0 v1-card overflow-hidden">
           <div className="px-4 py-3 border-b border-slate-700/50 flex items-center gap-2">
             <Award className="w-4 h-4 text-amber-400" />
-            <span className="v1-title-card">High Conviction Opportunities</span>
+            <span className="v1-title-card"><TermText>High Conviction Opportunities</TermText></span>
             <span className="ml-auto text-[10px] text-slate-500">{signals.length} stocks</span>
           </div>
 
@@ -399,7 +400,7 @@ export function SignalIntelligence() {
                 <thead>
                   <tr className="border-b border-slate-700/50 text-[10px] text-slate-500 font-display uppercase tracking-widest">
                     <th className="px-3 py-2 text-left">Symbol</th>
-                    <th className="px-3 py-2 text-left">Conviction</th>
+                    <th className="px-3 py-2 text-left"><TermText>Conviction</TermText></th>
                     <th className="px-3 py-2 text-right cursor-pointer hover:text-white" onClick={() => toggleSort('confluence_score')}>
                       Score {sortBy === 'confluence_score' && (sortDir === 'desc' ? '↓' : '↑')}
                     </th>
@@ -412,7 +413,7 @@ export function SignalIntelligence() {
                     <th className="px-3 py-2 text-right">Entry</th>
                     <th className="px-3 py-2 text-right">SL</th>
                     <th className="px-3 py-2 text-right">T1</th>
-                    <th className="px-3 py-2 text-right">R:R</th>
+                    <th className="px-3 py-2 text-right"><TermText>R:R</TermText></th>
                     <th className="px-3 py-2 text-center">TF</th>
                     <th className="px-3 py-2 text-left">Sector</th>
                   </tr>
@@ -525,7 +526,7 @@ export function SignalIntelligence() {
                   </div>
                   <div className="text-right shrink-0">
                     <div className="text-xs font-bold text-slate-500" title="This screener win-rate table did not reproduce on remeasurement">Unverified</div>
-                    <div className="text-[10px] text-slate-500">7d win rate</div>
+                    <div className="text-[10px] text-slate-500"><TermText>7d win rate</TermText></div>
                   </div>
                   <div className="w-12 text-right shrink-0">
                     <div className={cn('text-xs font-bold',

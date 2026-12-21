@@ -15,6 +15,7 @@ import { PriceFreshnessBadge } from './PriceFreshnessBadge';
 import type { FactorBacktestFactor } from '../server/factorBacktestOutput';
 import { auth } from '../lib/firebase';
 import { onAuthStateChanged } from 'firebase/auth';
+import { TermText } from './TermText';
 
 type Strategy = 'composite' | 'momentum' | 'quality' | 'value' | 'confluence' | 'investment_picks';
 
@@ -169,7 +170,7 @@ function StrategyMarketPulse() {
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/80 pt-3 text-[10px]">
-          <span className="font-bold uppercase tracking-[0.14em] text-slate-500">Intraday breadth snapshot</span>
+          <span className="font-bold uppercase tracking-[0.14em] text-slate-500"><TermText>Intraday breadth snapshot</TermText></span>
           <span className={cn(
             'tabular-nums',
             breadth?.isStale === false ? 'text-emerald-400' : 'text-amber-400'
@@ -365,7 +366,7 @@ export function FactorBacktestLab() {
                   ['Max drawdown', formatBacktestMetric(result.max_drawdown_pct)],
                 ].map(([label, value]) => (
                   <div key={label} className="rounded-lg border border-slate-800 bg-slate-950/50 px-3 py-2">
-                    <p className="text-[9px] font-bold uppercase tracking-wider text-slate-500">{label}</p>
+                    <p className="text-[9px] font-bold uppercase tracking-wider text-slate-500"><TermText>{label}</TermText></p>
                     <p className="mt-1 font-display text-sm font-bold tabular-nums text-slate-100">{value}</p>
                   </div>
                 ))}

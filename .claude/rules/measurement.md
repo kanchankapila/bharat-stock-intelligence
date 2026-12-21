@@ -230,4 +230,5 @@ Check here before proposing a factor. Re-testing needs a reason: more history, a
    grew from 32 KB to 250 KB that way. `claude-config.test.mjs` fails above 40 KB.
 3. Never edit a frozen protocol or its recorded outcome. If you judge a result differently after seeing it, write the frozen outcome
    and your judgement separately and label the second one.
-4. Update `.claude/skills/trade-desk/references/edge-inventory.md` in the same change if a trading verdict moved.
+4. Update `.claude/skills/trade-desk/references/edge-inventory.md` in the same change if a trading verdict moved, and the term's
+   `status` and `evidence` in `src/shared/glossary.json` (the app shows them to the user).

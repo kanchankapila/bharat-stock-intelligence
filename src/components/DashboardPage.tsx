@@ -33,6 +33,7 @@ import { V1FnOMicrostructureWidget } from './V1FnOMicrostructureWidget';
 import { V1TradeRiskCalculatorWidget } from './V1TradeRiskCalculatorWidget';
 import { dailyCloses } from '../lib/dailyCloses';
 import { buildSignalBatch, refreshFailureMessage, QUEUE_UNAVAILABLE_MESSAGE, INDEX_SYMBOLS } from '../lib/signalBatch';
+import { TermText } from './TermText';
 
 // ─── Fonts injected once ──────────────────────────────────────────────────────
 const FONT_FAMILY_DISPLAY = "'Archivo', sans-serif";
@@ -639,7 +640,7 @@ const DashboardPage: React.FC<DashboardPageProps> = ({
             borderRadius: 10,
             padding: '14px 10px',
           }}>
-            <SectionLabel>Breadth</SectionLabel>
+            <SectionLabel><TermText>Breadth</TermText></SectionLabel>
             <BreadthGauge stocks={stocks} />
             <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 8 }}>
               <div style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 9, color: emerald }}>
@@ -781,7 +782,7 @@ const DashboardPage: React.FC<DashboardPageProps> = ({
             }}>
               <div className="flex items-center justify-between" style={{ marginBottom: 12 }}>
                 <div>
-                  <SectionLabel>INDIA VIX</SectionLabel>
+                  <SectionLabel><TermText>INDIA VIX</TermText></SectionLabel>
                   <div style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 22, fontWeight: 700, color: '#f8fafc', lineHeight: 1 }}>
                     {vixResult.last_trade_price?.toFixed(2)}
                   </div>

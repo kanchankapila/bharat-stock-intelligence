@@ -6,6 +6,7 @@ import {
 import { trpc } from '../lib/trpc';
 import { Card } from './Card';
 import { cn } from '../lib/utils';
+import { TermText } from './TermText';
 
 type AssetTab = 'stocks' | 'mf';
 
@@ -41,7 +42,7 @@ const KpiCard: React.FC<{ label: string; value: string; sub?: string; tone?: 'up
     tone === 'up' && "v1-stat-pill-up",
     tone === 'down' && "v1-stat-pill-down"
   )}>
-    <p className="v1-data-label">{label}</p>
+    <p className="v1-data-label"><TermText>{label}</TermText></p>
     <p className={cn(
       'v1-data-value text-xl mt-1',
       tone === 'up' ? 'text-emerald-400' : tone === 'down' ? 'text-rose-400' : 'text-white',

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Zap } from 'lucide-react';
 import { trpc } from '../lib/trpc';
+import { TermText } from './TermText';
 
 const FONT_DISPLAY = "'Archivo', sans-serif";
 const FONT_MONO = "'IBM Plex Mono', monospace";
@@ -33,7 +34,7 @@ export const V1MacroRegimeHeader: React.FC<{
           <div className="px-2.5 py-1 rounded bg-amber-500/10 border border-amber-500/30 flex items-center gap-1.5">
             <span>{regime?.guidance?.icon ?? '🛡️'}</span>
             <div>
-              <div style={{ fontFamily: FONT_MONO, fontSize: 8, color: '#94a3b8' }}>REGIME</div>
+              <div style={{ fontFamily: FONT_MONO, fontSize: 8, color: '#94a3b8' }}><TermText>REGIME</TermText></div>
               <div style={{ fontFamily: FONT_DISPLAY, fontSize: 13, fontWeight: 700, color: '#f8fafc' }}>
                 {regime?.regime ?? '—'} {regime?.prob ? `(${(regime.prob * 100).toFixed(0)}%)` : ''}
               </div>
@@ -69,7 +70,7 @@ export const V1MacroRegimeHeader: React.FC<{
 
       <div className="grid grid-cols-2 sm:grid-cols-6 gap-2">
         <div className="p-1.5 rounded bg-slate-900/60 border border-slate-800">
-          <span style={{ fontFamily: FONT_MONO, fontSize: 8, color: '#64748b' }}>INDIA VIX</span>
+          <span style={{ fontFamily: FONT_MONO, fontSize: 8, color: '#64748b' }}><TermText>INDIA VIX</TermText></span>
           <div style={{ fontFamily: FONT_MONO, fontSize: 12, fontWeight: 700, color: '#f1f5f9' }}>{vixTile?.close ? vixTile.close.toFixed(2) : '—'}</div>
         </div>
         <div className="p-1.5 rounded bg-slate-900/60 border border-slate-800">

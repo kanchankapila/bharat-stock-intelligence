@@ -6,6 +6,7 @@ import {
   CheckCircle2, Activity, Target, BarChart2, ArrowUpRight, Plus, Minus
 } from 'lucide-react';
 import { cn } from '../lib/utils';
+import { TermText } from './TermText';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -312,7 +313,7 @@ function ExpandedRow({ r, onSelectStock }: { r: SignalRow; onSelectStock: (s: st
               { label: 'News Sent', value: r.news_sentiment_score != null ? `${r.news_sentiment_score >= 0 ? '+' : ''}${r.news_sentiment_score.toFixed(2)}` : '0.00' },
             ].map(({ label, value }) => (
               <div key={label} className="v1-stat-pill p-2 text-center items-center">
-                <div className="text-[9px] font-bold font-display uppercase tracking-wider text-slate-400 mb-0.5">{label}</div>
+                <div className="text-[9px] font-bold font-display uppercase tracking-wider text-slate-400 mb-0.5"><TermText>{label}</TermText></div>
                 <div className="text-xs font-bold text-slate-200">{value ?? '—'}</div>
               </div>
             ))}
@@ -709,7 +710,7 @@ export function DailySignals({ onSelectStock, watchlist = [], onToggleWatchlist 
                   { label: 'Avg Nonprofitable Trade', value: `${winRates.overall.avgLoss.toFixed(2)}%`, color: 'text-rose-400', card: 'v1-card-down' as const },
                 ].map(({ label, value, color, card }) => (
                   <div key={label} className={cn(card, 'p-3 text-center')}>
-                    <div className="v1-data-label mb-1">{label}</div>
+                    <div className="v1-data-label mb-1"><TermText>{label}</TermText></div>
                     <div className={cn('v1-data-value tabular-nums', color)}>{value}</div>
                   </div>
                 ))}

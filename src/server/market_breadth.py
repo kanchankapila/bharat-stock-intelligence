@@ -1,8 +1,9 @@
 """
 Market-Breadth / Internals Engine
 =================================
-`nifty_regime` is a 3-class label; continuous breadth turns the same daily bars into
-leading internals the label can't express — how broad a move is, not just its direction.
+`nifty_regime` is a 3-class label; continuous breadth says how broad a move is, which the label
+cannot. One value per day for the whole market: context for the regime label and the models. It
+cannot rank one stock above another, and nothing here has shown that it leads the market.
 All four series are computed from our own `stock_ohlcv` universe, no new feed, and are
 fully backfillable from history.
 

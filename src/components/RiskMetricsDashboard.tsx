@@ -4,6 +4,7 @@ import {
   Shield, TrendingUp, TrendingDown, AlertTriangle, Activity,
   ChevronDown, ChevronUp, Info, Zap, BarChart2
 } from 'lucide-react';
+import { TermText } from './TermText';
 
 // ── Risk tier colour config ────────────────────────────────────────────────────
 const RISK_TIER_CONFIG = {
@@ -30,7 +31,7 @@ function RadarBar({ label, value, max = 100, color }: { label: string; value: nu
   const pct = value == null ? 0 : Math.min(100, Math.max(0, (value / max) * 100));
   return (
     <div className="flex items-center gap-2 text-xs">
-      <span className="w-24 text-slate-400 text-right">{label}</span>
+      <span className="w-24 text-slate-400 text-right"><TermText>{label}</TermText></span>
       <div className="flex-1 h-1.5 bg-slate-800 rounded-full overflow-hidden">
         <div
           className={`h-full rounded-full transition-all duration-700 ${color}`}
@@ -74,7 +75,7 @@ function MetricCell({ label, value, unit = '', good = 'high', tooltip }: {
 
   return (
     <div className="flex flex-col gap-0.5" title={tooltip}>
-      <span className="text-xs text-slate-500">{label}</span>
+      <span className="text-xs text-slate-500"><TermText>{label}</TermText></span>
       <span className={`text-sm font-data font-bold ${
         value == null ? 'text-slate-600' :
         isGood ? 'text-emerald-400' : 'text-rose-400'
@@ -209,7 +210,7 @@ export const RiskMetricsDashboard: React.FC<Props> = ({ focusSymbol, collapsed =
           <div className="flex flex-wrap items-center gap-3">
             {/* Max Beta filter */}
             <div className="flex items-center gap-2">
-              <span className="text-xs text-slate-400">Max Beta:</span>
+              <span className="text-xs text-slate-400"><TermText>Max Beta:</TermText></span>
               {[undefined, 0.8, 1.0, 1.2, 1.5].map(val => (
                 <button
                   key={val ?? 'any'}
@@ -288,8 +289,8 @@ export const RiskMetricsDashboard: React.FC<Props> = ({ focusSymbol, collapsed =
                   <tr className="text-slate-500 border-b border-slate-800">
                     <th className="text-left py-2 px-2 font-medium">Symbol</th>
                     <th className="text-right py-2 px-2 font-medium">Risk</th>
-                    <th className="text-right py-2 px-2 font-medium">Beta</th>
-                    <th className="text-right py-2 px-2 font-medium">Sharpe</th>
+                    <th className="text-right py-2 px-2 font-medium"><TermText>Beta</TermText></th>
+                    <th className="text-right py-2 px-2 font-medium"><TermText>Sharpe</TermText></th>
                     <th className="text-right py-2 px-2 font-medium">Sortino</th>
                     <th className="text-right py-2 px-2 font-medium">VaR 95%</th>
                     <th className="text-right py-2 px-2 font-medium">MF Score</th>

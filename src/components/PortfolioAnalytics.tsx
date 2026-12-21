@@ -6,6 +6,7 @@ import { correlationCellClass, factorEntries, percent } from '../lib/intelligenc
 import { TabBar, type TabItem } from './TabBar';
 import { MetricTile } from './MetricTile';
 import { QueryError } from './IntelligenceQueryError';
+import { TermText } from './TermText';
 
 const TABS: TabItem[] = [
   { id: 'risk', label: 'Risk & Correlation', icon: BarChart2 },
@@ -123,7 +124,7 @@ export function DvmTile({ symbol }: { symbol: string }) {
         <div className="space-y-1.5">
           {rows.map(([label, cell]) => (
             <div key={label} className="flex items-center justify-between gap-2 text-xs">
-              <span className="text-slate-400">{label}</span>
+              <span className="text-slate-400"><TermText>{label}</TermText></span>
               <span className="font-mono" style={cell?.color ? { color: cell.color } : undefined}>
                 {typeof cell?.score === 'number' ? cell.score.toFixed(0) : '—'}
               </span>

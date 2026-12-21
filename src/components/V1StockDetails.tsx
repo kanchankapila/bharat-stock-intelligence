@@ -31,6 +31,7 @@ import { V1TradeRiskCalculatorWidget } from './V1TradeRiskCalculatorWidget';
 import { ProfileAnalysisProvenance } from './ProfileAnalysisProvenance';
 import { StructureTab } from './priceLab/StructureTab';
 import { ResearchNoteTab } from './priceLab/ResearchNoteTab';
+import { TermText } from './TermText';
 
 // Same O(1) lookup maps App.tsx builds at module scope for the same purpose (avoids O(n)
 // .find() on every stock detail open) -- duplicated here rather than imported from App.tsx,
@@ -765,7 +766,7 @@ export const V1StockDetails: React.FC<{
                     <>
                       <div>
                         <div className="flex justify-between items-center mb-2">
-                          <span className="text-[10px] font-black text-slate-400 font-display uppercase tracking-widest">RSI (14)</span>
+                          <span className="text-[10px] font-black text-slate-400 font-display uppercase tracking-widest"><TermText>RSI (14)</TermText></span>
                           <span className="text-amber-400 font-bold text-xs uppercase tracking-tighter">
                             {rsiInd ? `${rsiInd.indication} (${rsiVal})` : '—'}
                           </span>
@@ -780,13 +781,13 @@ export const V1StockDetails: React.FC<{
 
                       <div className="grid grid-cols-2 gap-4">
                         <div className="p-3 glass-strong rounded-xl border border-slate-800/50">
-                          <p className="text-[8px] font-black text-slate-400 font-display uppercase tracking-widest mb-1">MACD</p>
+                          <p className="text-[8px] font-black text-slate-400 font-display uppercase tracking-widest mb-1"><TermText>MACD</TermText></p>
                           <p className={cn("text-xs font-bold italic", macdInd?.indication === 'Bullish' ? "text-emerald-400" : macdInd?.indication === 'Bearish' ? "text-rose-400" : "text-slate-300")}>
                             {macdInd ? macdInd.indication : '—'}
                           </p>
                         </div>
                         <div className="p-3 glass-strong rounded-xl border border-slate-800/50">
-                          <p className="text-[8px] font-black text-slate-400 font-display uppercase tracking-widest mb-1">Bollinger</p>
+                          <p className="text-[8px] font-black text-slate-400 font-display uppercase tracking-widest mb-1"><TermText>Bollinger</TermText></p>
                           <p className="text-xs font-bold text-slate-300 italic">{bbInd ? bbInd.indication : '—'}</p>
                         </div>
                       </div>

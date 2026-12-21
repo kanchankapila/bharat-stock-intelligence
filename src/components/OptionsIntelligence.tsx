@@ -1,6 +1,7 @@
 import { trpc } from '../lib/trpc';
 import { RefreshCw, AlertCircle } from 'lucide-react';
 import { cn } from '../lib/utils';
+import { TermText } from './TermText';
 
 export default function OptionsIntelligence() {
   const { data: pcrData, isLoading, error, refetch } = trpc.getOptionsIntelligence.useQuery(undefined, {
@@ -47,7 +48,10 @@ export default function OptionsIntelligence() {
           <h2 className="v1-title-page">
             Options Intelligence
           </h2>
-          <p className="text-slate-400 text-sm mt-1">Live Put-Call Ratios for Nifty 50 constituents.</p>
+          <p className="text-slate-400 text-sm mt-1">
+            <TermText>Put-call ratio</TermText> and <TermText>open interest</TermText> for F&amp;O stocks, from the latest stored day.
+            The bullish and bearish words are a market convention: in testing the ratio showed no edge.
+          </p>
         </div>
         <button
           onClick={() => fetchPcr.mutate({})}

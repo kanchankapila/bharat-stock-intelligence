@@ -6,6 +6,7 @@ import {
   FileText, Activity, Layers, CheckCircle2
 } from 'lucide-react';
 import { cn } from '../lib/utils';
+import { TermText } from './TermText';
 
 interface EarlyHoursSpotterProps {
   onSelectStock: (symbol: string) => void;
@@ -148,7 +149,7 @@ export default function EarlyHoursSpotter({ onSelectStock }: EarlyHoursSpotterPr
               <Volume2 className="w-5 h-5" />
             </div>
             <div>
-              <p className="v1-data-label">Top delivery spike</p>
+              <p className="v1-data-label"><TermText>Top delivery spike</TermText></p>
               {topDelSpike && (
                 <p className="v1-data-value text-white mt-0.5 cursor-pointer hover:text-indigo-400" onClick={() => onSelectStock(topDelSpike.symbol)}>
                   {topDelSpike.symbol} <span className="text-indigo-400">+{topDelSpike.deliverySpikePct.toFixed(0)}%</span>
@@ -163,7 +164,7 @@ export default function EarlyHoursSpotter({ onSelectStock }: EarlyHoursSpotterPr
               <FileText className="w-5 h-5" />
             </div>
             <div>
-              <p className="v1-data-label">Event confluence</p>
+              <p className="v1-data-label"><TermText>Event confluence</TermText></p>
               <p className="v1-data-value text-white mt-0.5">{hasNewsCount} <span className="text-xs text-slate-500 font-bold font-display uppercase tracking-widest italic">stocks</span></p>
             </div>
           </div>
@@ -187,7 +188,7 @@ export default function EarlyHoursSpotter({ onSelectStock }: EarlyHoursSpotterPr
                   <th className="pb-4 text-center">Spot Score</th>
                   <th className="pb-4">Pre-Open Imbalance</th>
                   <th className="pb-4 text-center">Opening Gap</th>
-                  <th className="pb-4 text-center">Delivery Spike</th>
+                  <th className="pb-4 text-center"><TermText>Delivery Spike</TermText></th>
                   <th className="pb-4">MA Breakout Signals</th>
                   <th className="pb-4 text-right">Actions</th>
                 </tr>

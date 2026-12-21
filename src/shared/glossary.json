@@ -1,0 +1,502 @@
+{
+  "about": "One plain-language definition per trading term: what it means, what this platform uses it for, and what testing showed. Read by the app (src/components/TermText.tsx) and by the backend (python -m ontology term). Verdicts follow .claude/rules/measurement.md; change both together. Order matters: the first pattern that matches a label wins.",
+  "status_labels": {
+    "context": "Context, not a signal",
+    "practice": "A tool, not a signal",
+    "no_edge": "Tested: no edge found",
+    "costs": "Tested: too small to beat costs",
+    "lead": "Tested: unproven",
+    "untested": "Not tested here"
+  },
+  "terms": [
+    {
+      "id": "iv_rank",
+      "label": "IV rank",
+      "match": "IV (rank|percentile)",
+      "meaning": "Where today's option-implied volatility sits in its own past range. 80 means it has rarely been higher.",
+      "role": "Context for option prices and expected movement. It does not say which way.",
+      "status": "untested",
+      "evidence": "No verdict recorded here for IV rank as a stock-picking signal.",
+      "modules": [
+        "src/server/iv_features.py"
+      ],
+      "signals": []
+    },
+    {
+      "id": "iv_skew",
+      "label": "IV skew",
+      "match": "IV skew",
+      "meaning": "How much more puts cost than calls, measured in implied volatility.",
+      "role": "Shown as option-market context.",
+      "status": "no_edge",
+      "evidence": "Tested in a planned run: the sign came out opposite to the usual claim, and it lost after costs.",
+      "modules": [
+        "src/server/iv_features.py"
+      ],
+      "signals": [
+        "skew_95_105"
+      ]
+    },
+    {
+      "id": "vix",
+      "label": "India VIX",
+      "match": "(India )?VIX",
+      "meaning": "The move the option market expects in the Nifty over the next 30 days, as a yearly percentage.",
+      "role": "Checks the market label: a high-volatility or crash label is ignored when VIX is too low to support it.",
+      "status": "context",
+      "evidence": "Describes the whole market, so it cannot rank one stock above another. The usual bands are conventions, not tested limits.",
+      "modules": [
+        "src/server/market_regime_fetcher.py",
+        "src/server/unified_ranker.py"
+      ],
+      "signals": []
+    },
+    {
+      "id": "iv",
+      "label": "Implied volatility (IV)",
+      "match": "IV",
+      "meaning": "The volatility that an option's price implies. High IV means options are expensive, not that the price will rise.",
+      "role": "Input to option context and movement estimates.",
+      "status": "untested",
+      "evidence": "No verdict recorded for the level. The gap between implied and actual volatility passed once and was not confirmed later.",
+      "modules": [
+        "src/server/iv_features.py"
+      ],
+      "signals": [
+        "atm_iv"
+      ]
+    },
+    {
+      "id": "pcr",
+      "label": "Put-call ratio (PCR)",
+      "match": "PCR|put[-/ ]call ratio",
+      "meaning": "Put contracts divided by call contracts, counted by open positions or by volume traded. Traders argue about whether high is bullish or bearish.",
+      "role": "Shown as option-market context, and used by one technical scan that flags extreme readings.",
+      "status": "no_edge",
+      "evidence": "No useful edge for stocks or the index. A book built on it lost after costs.",
+      "modules": [
+        "src/server/pcr_fetcher.py",
+        "src/server/technicalSignalsService.ts"
+      ],
+      "signals": [
+        "pcr_oi"
+      ]
+    },
+    {
+      "id": "max_pain",
+      "label": "Max pain",
+      "match": "max pain",
+      "meaning": "The strike at which option buyers would lose the most at expiry.",
+      "role": "Shown as expiry context only.",
+      "status": "untested",
+      "evidence": "A calculation, not a forecast. Not validated here.",
+      "modules": [
+        "src/server/mc_index_oi_fetcher.py"
+      ],
+      "signals": [
+        "index_max_pain"
+      ]
+    },
+    {
+      "id": "oi_buildup",
+      "label": "OI buildup",
+      "match": "OI buildup|(long|short) build ?-?up|short covering|long unwinding",
+      "meaning": "A label that pairs the price move with the change in open contracts, such as \"long buildup\" when both rise.",
+      "role": "Describes futures activity on the F&O pages.",
+      "status": "untested",
+      "evidence": "No verdict recorded for the label itself.",
+      "modules": [
+        "src/server/mc_stock_futures_oi_fetcher.py"
+      ],
+      "signals": [
+        "oi_buildup"
+      ]
+    },
+    {
+      "id": "oi_change",
+      "label": "Change in open interest",
+      "match": "OI (chg|change|gainers|losers|shifts)%?|chg OI|change in open interest",
+      "meaning": "How many futures or option contracts were opened or closed since the last reading.",
+      "role": "Shows where positions are being added. It cannot say who is right.",
+      "status": "costs",
+      "evidence": "For futures, a rise is followed by slightly weaker returns, but the pattern is smaller than the cost of trading it.",
+      "modules": [
+        "src/server/mc_stock_futures_oi_fetcher.py"
+      ],
+      "signals": [
+        "futures_oi_change"
+      ]
+    },
+    {
+      "id": "mwpl",
+      "label": "Market-wide position limit",
+      "match": "MWPL|F&O ban|market-wide position limit",
+      "meaning": "The exchange cap on open contracts in one stock. Near the cap, new positions are banned.",
+      "role": "A check before trading: a banned stock cannot take new F&O positions.",
+      "status": "practice",
+      "evidence": "Set by the exchange.",
+      "modules": [
+        "src/server/so_option_chain_fetcher.py"
+      ],
+      "signals": []
+    },
+    {
+      "id": "rollover",
+      "label": "Rollover",
+      "match": "rollover",
+      "meaning": "The share of futures positions moved from the expiring month to the next.",
+      "role": "Describes how futures positions carry over around expiry.",
+      "status": "untested",
+      "evidence": "Only a short history was graded, and that reading was negative.",
+      "modules": [
+        "src/server/fno_rollover_fetcher.py"
+      ],
+      "signals": [
+        "rollover_pct"
+      ]
+    },
+    {
+      "id": "oi",
+      "label": "Open interest (OI)",
+      "match": "OI|open interest",
+      "meaning": "Futures or option contracts still open at the end of a reading. It is not the traded volume.",
+      "role": "Shows how large positions are at each strike or expiry.",
+      "status": "context",
+      "evidence": "\"Support\" and \"resistance\" read from the largest strikes are not tested here.",
+      "modules": [
+        "src/server/mc_stock_futures_oi_fetcher.py",
+        "src/server/so_option_chain_fetcher.py"
+      ],
+      "signals": [
+        "futures_open_interest",
+        "option_open_interest"
+      ]
+    },
+    {
+      "id": "rsi",
+      "label": "RSI",
+      "match": "RSI",
+      "meaning": "A 0 to 100 gauge of how strong recent gains were against recent losses. Above 70 is called overbought, below 30 oversold.",
+      "role": "One input to the technical scan and the confluence model.",
+      "status": "costs",
+      "evidence": "Stocks that fell hard do tend to bounce a little. The bounce is smaller than the cost of trading it.",
+      "modules": [
+        "src/server/technical_analysis_engine.py",
+        "src/server/technicalSignalsService.ts"
+      ],
+      "signals": [
+        "mean_reversion_14"
+      ]
+    },
+    {
+      "id": "macd",
+      "label": "MACD",
+      "match": "MACD",
+      "meaning": "The gap between a fast and a slow moving average of price, used to judge trend and turning points.",
+      "role": "One input to the technical scan.",
+      "status": "no_edge",
+      "evidence": "The MACD cross above zero, held 10 sessions, did not beat the average liquid stock after costs.",
+      "modules": [
+        "src/server/technical_analysis_engine.py",
+        "src/server/price_setups.py"
+      ],
+      "signals": []
+    },
+    {
+      "id": "adx",
+      "label": "ADX",
+      "match": "ADX",
+      "meaning": "How strong a trend is, from 0 to 100, without saying whether it points up or down.",
+      "role": "One input to the technical scan.",
+      "status": "no_edge",
+      "evidence": "Buying dips in stocks with a strong ADX trend did not pay after costs.",
+      "modules": [
+        "src/server/technicalSignalsService.ts",
+        "src/server/price_setups.py"
+      ],
+      "signals": []
+    },
+    {
+      "id": "atr",
+      "label": "ATR",
+      "match": "ATR",
+      "meaning": "The average size of a stock's daily range. A bigger ATR means wider normal swings.",
+      "role": "Sets how far away stops and targets are placed.",
+      "status": "practice",
+      "evidence": "A measure of risk, not direction.",
+      "modules": [
+        "src/server/technical_analysis_engine.py",
+        "src/server/dynamic_exit.py"
+      ],
+      "signals": [
+        "atr_pct"
+      ]
+    },
+    {
+      "id": "bollinger",
+      "label": "Bollinger Bands",
+      "match": "bollinger( bands?)?",
+      "meaning": "A band around the 20-day average that widens when price swings more.",
+      "role": "One input to the technical scan.",
+      "status": "costs",
+      "evidence": "A close below the lower band is followed by a small bounce, which costs wipe out.",
+      "modules": [
+        "src/server/technical_analysis_engine.py",
+        "src/server/price_setups.py"
+      ],
+      "signals": []
+    },
+    {
+      "id": "supertrend",
+      "label": "Supertrend",
+      "match": "supertrend",
+      "meaning": "A trailing line based on ATR that flips when price crosses it.",
+      "role": "One of the swing setups the platform can detect.",
+      "status": "no_edge",
+      "evidence": "Buying the flip clearly lost money after costs, one of two setups in the 23-setup test to do so.",
+      "modules": [
+        "src/server/price_setups.py",
+        "src/server/technicalSignalsService.ts"
+      ],
+      "signals": []
+    },
+    {
+      "id": "vcp",
+      "label": "VCP",
+      "match": "VCP|volatility contraction",
+      "meaning": "Volatility contraction pattern: price swings get smaller before a breakout.",
+      "role": "One of the swing setups the platform can detect.",
+      "status": "no_edge",
+      "evidence": "After costs it was about level with the average liquid stock. The test was too small to rule out a small gain.",
+      "modules": [
+        "src/server/price_setups.py"
+      ],
+      "signals": []
+    },
+    {
+      "id": "smc",
+      "label": "Smart-money structure",
+      "match": "smart-money structure|BOS|CHoCH|FVG|fair[- ]value gaps?|order blocks?",
+      "meaning": "Chart labels for breaks of earlier highs and lows, and for gaps traders expect price to revisit.",
+      "role": "Computed as chart features.",
+      "status": "no_edge",
+      "evidence": "Tested with the chart setups: no edge, or a loss after costs.",
+      "modules": [
+        "src/server/price_setups.py"
+      ],
+      "signals": []
+    },
+    {
+      "id": "vwap",
+      "label": "VWAP",
+      "match": "VWAP",
+      "meaning": "The average price paid today, weighted by volume.",
+      "role": "A reference line for the running session.",
+      "status": "no_edge",
+      "evidence": "Buying a cross of VWAP did not pay after costs.",
+      "modules": [
+        "src/server/avwap_features.py",
+        "src/server/intraday_features.py"
+      ],
+      "signals": []
+    },
+    {
+      "id": "delivery",
+      "label": "Delivery",
+      "match": "delivery( spike|%| percentage| pct)",
+      "meaning": "The share of traded shares that buyers actually took home, not sold the same day.",
+      "role": "Saved beside each technical signal and shown as context.",
+      "status": "costs",
+      "evidence": "Higher delivery does line up with better returns, but a buy-only portfolio built on it lost after costs.",
+      "modules": [
+        "src/server/delivery_volume_fetcher.py",
+        "src/server/technicalSignalsService.ts"
+      ],
+      "signals": [
+        "delivery_pct"
+      ]
+    },
+    {
+      "id": "breadth",
+      "label": "Market breadth",
+      "match": "breadth|(above )?200[- ]DMA( health)?",
+      "meaning": "How many stocks are taking part in a move, not just the index.",
+      "role": "One input to the market label. It describes the tape.",
+      "status": "context",
+      "evidence": "One number for the whole market, so it cannot rank one stock above another.",
+      "modules": [
+        "src/server/market_breadth.py",
+        "src/server/regime_detector.py"
+      ],
+      "signals": [
+        "pct_above_200dma",
+        "adv_decline_ratio"
+      ]
+    },
+    {
+      "id": "regime",
+      "label": "Market regime",
+      "match": "regime",
+      "meaning": "A label for current conditions, such as BULL, SIDEWAYS or HIGH_VOL.",
+      "role": "Changes how the ranking blends its parts. It is not a buy or sell call.",
+      "status": "context",
+      "evidence": "The label alone can move the number of Buys a lot, so a jump in Buys is not a market view.",
+      "modules": [
+        "src/server/regime_detector.py",
+        "src/server/unified_ranker.py"
+      ],
+      "signals": [
+        "market_regime"
+      ]
+    },
+    {
+      "id": "rrg",
+      "label": "Relative rotation graph (RRG)",
+      "match": "RRG|relative rotation graph",
+      "meaning": "A map of which sectors are beating the index, and whether that lead is growing or fading.",
+      "role": "Sector context, supplied by an outside vendor.",
+      "status": "no_edge",
+      "evidence": "Strong sectors reach new highs more often, but buying them did not pay.",
+      "modules": [
+        "src/server/investsights_sector_intel_fetcher.py"
+      ],
+      "signals": []
+    },
+    {
+      "id": "momentum_12_1",
+      "label": "12-1 momentum",
+      "match": "12[–-]1 momentum",
+      "meaning": "A stock's return over the past year, leaving out the last month.",
+      "role": "A research factor.",
+      "status": "lead",
+      "evidence": "About +0.8% a month in 2021-2026, not statistically sure, and it failed a separate 2011-2020 test.",
+      "modules": [
+        "src/server/factor_backtest.py"
+      ],
+      "signals": [
+        "momentum_12_1"
+      ]
+    },
+    {
+      "id": "confluence",
+      "label": "Confluence",
+      "match": "confluence",
+      "meaning": "How many separate checks agree on a stock.",
+      "role": "One of the two parts that make up the published score today.",
+      "status": "no_edge",
+      "evidence": "Agreement between checks has not been shown to earn more after costs.",
+      "modules": [
+        "src/server/confluenceEngine.ts",
+        "src/server/unified_ranker.py"
+      ],
+      "signals": []
+    },
+    {
+      "id": "conviction",
+      "label": "Conviction",
+      "match": "conviction",
+      "meaning": "How far a score sits from neutral, in either direction. A strong Sell also shows high conviction.",
+      "role": "Read it only together with the Buy or Sell label.",
+      "status": "context",
+      "evidence": "Not a measure of quality or of the chance of being right.",
+      "modules": [
+        "src/server/unified_ranker.py"
+      ],
+      "signals": []
+    },
+    {
+      "id": "win_rate",
+      "label": "Win rate",
+      "match": "win rate",
+      "meaning": "The share of trades that ended in profit. Check whether trading costs are counted, because they change the answer.",
+      "role": "The headline for how past calls did, after costs. Always compare it with a random pick on the same days.",
+      "status": "practice",
+      "evidence": "At 5 days, published Buys have won about as often as random picks.",
+      "modules": [
+        "src/server/forward_test_report.py"
+      ],
+      "signals": []
+    },
+    {
+      "id": "risk_reward",
+      "label": "Risk to reward (R:R)",
+      "match": "R:R( ratio)?|risk[: -]?reward",
+      "meaning": "Distance to the target divided by distance to the stop. 2.0 means the target is twice as far away.",
+      "role": "Describes a trade plan. It says nothing about how likely the target is.",
+      "status": "no_edge",
+      "evidence": "Published stop and target plans lost about 0.6% a trade after costs at every setting tried.",
+      "modules": [
+        "src/server/technical_analysis_engine.py",
+        "src/server/confluenceEngine.ts"
+      ],
+      "signals": []
+    },
+    {
+      "id": "sharpe",
+      "label": "Sharpe ratio",
+      "match": "sharpe( ratio)?",
+      "meaning": "Return earned for each unit of ups and downs. Higher is steadier.",
+      "role": "Compares strategies and portfolios with different risk.",
+      "status": "practice",
+      "evidence": "A summary of the past. A high value from a short or much-tuned backtest is usually luck.",
+      "modules": [
+        "src/server/risk_metrics_engine.py",
+        "src/server/signal_eval.py"
+      ],
+      "signals": []
+    },
+    {
+      "id": "beta",
+      "label": "Beta",
+      "match": "(portfolio )?beta",
+      "meaning": "How much a stock or portfolio tends to move when the index moves 1%.",
+      "role": "Shows how much market risk you carry.",
+      "status": "costs",
+      "evidence": "Low-beta stocks rank well on paper, but buying them was mostly a bet on a falling market.",
+      "modules": [
+        "src/server/risk_metrics_engine.py"
+      ],
+      "signals": []
+    },
+    {
+      "id": "ic",
+      "label": "Information coefficient (IC)",
+      "match": "IC",
+      "meaning": "How well a score's order matched the order of later returns. 0 is no link, and 0.02 to 0.05 is normal for a real factor.",
+      "role": "The first test every signal must pass, before costs are considered.",
+      "status": "practice",
+      "evidence": "A good IC alone is not an edge: several signals here have one and still lose after costs.",
+      "modules": [
+        "src/server/factor_edge.py",
+        "src/server/signal_eval.py"
+      ],
+      "signals": []
+    },
+    {
+      "id": "piotroski",
+      "label": "Piotroski F-score",
+      "match": "piotroski( f)?([- ]?score)?",
+      "meaning": "Nine yes-or-no checks on a company's accounts. 8 or 9 is healthy, 0 to 2 is weak.",
+      "role": "One input to the quality score.",
+      "status": "untested",
+      "evidence": "Cannot be tested fairly yet: the dated filings we hold lack most of the nine inputs.",
+      "modules": [
+        "src/server/quantScoringService.ts"
+      ],
+      "signals": []
+    },
+    {
+      "id": "mmi",
+      "label": "Market Mood Index",
+      "match": "market mood index|MMI",
+      "meaning": "Tickertape's 0 to 100 gauge of fear and greed in the market.",
+      "role": "Market-wide context.",
+      "status": "context",
+      "evidence": "One number for the whole market. The fear and greed zones are conventions, not tested limits.",
+      "modules": [
+        "src/server/mmi_fetcher.py"
+      ],
+      "signals": []
+    }
+  ]
+}

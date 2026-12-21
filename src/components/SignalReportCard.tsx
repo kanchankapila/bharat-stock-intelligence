@@ -4,6 +4,7 @@ import { Card } from './Card';
 import { LiveHitRates } from './LiveHitRates';
 import { ForwardTestPanel, ReliabilityPanel } from './EdgeEvidence';
 import { Loader2, ChartLine, TrendingUp, ArrowUpRight, ArrowDownRight, Activity, BarChart2, Target } from 'lucide-react';
+import { TermText } from './TermText';
 
 const formatPct = (value?: number | null) => {
   if (value == null || Number.isNaN(value)) return '—';
@@ -134,7 +135,7 @@ export function SignalReportCard() {
               <strong className="text-white">{formatPct(recentBacktestResults[0]?.cagr_pct)}</strong>
             </div>
             <div className="flex justify-between">
-              <span>Latest backtest win rate</span>
+              <span><TermText>Latest backtest win rate</TermText></span>
               <strong className="text-white">{formatPct(recentBacktestResults[0]?.win_rate)}</strong>
             </div>
           </div>
@@ -189,7 +190,7 @@ export function SignalReportCard() {
               <thead>
                 <tr className="text-slate-400 text-xs uppercase tracking-[0.2em]">
                   <th className="px-3 py-2">Strategy</th>
-                  <th className="px-3 py-2">Trade win rate (backtest)</th>
+                  <th className="px-3 py-2"><TermText>Trade win rate (backtest)</TermText></th>
                   <th className="px-3 py-2">Avg Net Return</th>
                 </tr>
               </thead>
@@ -275,7 +276,7 @@ export function SignalReportCard() {
               <thead>
                 <tr className="text-slate-400 text-xs uppercase tracking-[0.2em]">
                   <th className="px-3 py-2">Strategy</th>
-                  <th className="px-3 py-2">Trade win rate (backtest)</th>
+                  <th className="px-3 py-2"><TermText>Trade win rate (backtest)</TermText></th>
                   <th className="px-3 py-2">Avg net return</th>
                 </tr>
               </thead>
@@ -356,7 +357,7 @@ export function SignalReportCard() {
               <thead>
                 <tr className="text-slate-400 text-xs uppercase tracking-[0.2em]">
                   <th className="px-3 py-2">Run</th>
-                  <th className="px-3 py-2">Backtest win rate</th>
+                  <th className="px-3 py-2"><TermText>Backtest win rate</TermText></th>
                   <th className="px-3 py-2">Backtest return</th>
                 </tr>
               </thead>

@@ -5,6 +5,7 @@ import { QueryError } from './IntelligenceQueryError';
 import { MetricTile } from './MetricTile';
 import { DataHealthChip } from './DataHealthChip';
 import { cn } from '../lib/utils';
+import { TermText } from './TermText';
 
 // getFnoOptionChainSummary (fno.router -> fnoService) returns a strongly-typed FnoChainSummary
 // straight from Trendlyne's smartoptions chain: PCR, max pain, ATM, aggregate OI, average IV per
@@ -160,33 +161,33 @@ export function StockDerivativesTab({ symbol }: { symbol: string }) {
             <h3 className="font-display mb-3">Positioning read</h3>
             <ul className="space-y-3 text-xs">
               <li className="flex items-start justify-between gap-4">
-                <span className="text-slate-400">Put/call ratio (OI)</span>
+                <span className="text-slate-400"><TermText>Put/call ratio (OI)</TermText></span>
                 <span className="text-right text-slate-200">
                   <span className="font-mono text-white">{data.pcr != null ? data.pcr.toFixed(3) : '—'}</span>
                   {pcrRead && <span className="block text-[11px] text-slate-400">{pcrRead.label}</span>}
                 </span>
               </li>
               <li className="flex items-start justify-between gap-4">
-                <span className="text-slate-400">Put/call ratio (volume)</span>
+                <span className="text-slate-400"><TermText>Put/call ratio (volume)</TermText></span>
                 <span className="font-mono text-white">{data.pcrVolume != null ? data.pcrVolume.toFixed(3) : '—'}</span>
               </li>
               <li className="flex items-start justify-between gap-4">
-                <span className="text-slate-400">Total call OI</span>
+                <span className="text-slate-400"><TermText>Total call OI</TermText></span>
                 <span className="font-mono text-[var(--bsi-down)]">{fmtOI(data.callTotalOI)}</span>
               </li>
               <li className="flex items-start justify-between gap-4">
-                <span className="text-slate-400">Total put OI</span>
+                <span className="text-slate-400"><TermText>Total put OI</TermText></span>
                 <span className="font-mono text-[var(--bsi-up)]">{fmtOI(data.putTotalOI)}</span>
               </li>
               <li className="flex items-start justify-between gap-4">
-                <span className="text-slate-400">Average IV (call / put)</span>
+                <span className="text-slate-400"><TermText>Average IV (call / put)</TermText></span>
                 <span className="font-mono text-white">
                   {data.avgCallIV != null ? data.avgCallIV.toFixed(1) : '—'} / {data.avgPutIV != null ? data.avgPutIV.toFixed(1) : '—'}
                 </span>
               </li>
               {data.ivSkew != null && (
                 <li className="flex items-start justify-between gap-4">
-                  <span className="text-slate-400">IV skew</span>
+                  <span className="text-slate-400"><TermText>IV skew</TermText></span>
                   <span className="text-right">
                     <span className="font-mono text-white">{data.ivSkew.toFixed(2)}</span>
                     <span className="block text-[11px] text-slate-400">
@@ -201,7 +202,7 @@ export function StockDerivativesTab({ symbol }: { symbol: string }) {
               )}
               {maxPainDistance != null && (
                 <li className="flex items-start justify-between gap-4">
-                  <span className="text-slate-400">Max pain vs spot</span>
+                  <span className="text-slate-400"><TermText>Max pain vs spot</TermText></span>
                   <span className="text-right">
                     <span className={cn('font-mono', maxPainDistance >= 0 ? 'text-[var(--bsi-up)]' : 'text-[var(--bsi-down)]')}>
                       {maxPainDistance >= 0 ? '+' : ''}{maxPainDistance.toFixed(2)}%

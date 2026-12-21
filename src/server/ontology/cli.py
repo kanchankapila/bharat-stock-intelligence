@@ -335,6 +335,9 @@ def build_parser() -> argparse.ArgumentParser:
     sg.add_argument("name", nargs="?", help="signal name for `show`")
     sg.add_argument("--out", help="export: catalog dir; coverage: file to write")
 
+    tm = sub.add_parser("term", help="plain meaning, purpose and tested verdict of a trading term, or of what a module serves")
+    tm.add_argument("query", help="a term (PCR, max pain) or a module file name (unified_ranker.py)")
+
     s = sub.add_parser("show", help="describe concepts by name")
     s.add_argument("names", nargs="+")
     s.add_argument("--max-chars", type=int, default=2500)
@@ -393,7 +396,18 @@ def cmd_signals(onto: Ontology, args: argparse.Namespace) -> int:
     return 1 if bad else 0
 
 
+def cmd_term(onto: Ontology, args: argparse.Namespace) -> int:
+    from . import glossary
+    found = glossary.find(args.query)
+    if not found:
+        _print(f"no glossary term for {args.query!r}; known: " + ", ".join(t["id"] for t in glossary.load()["terms"]))
+        return 1
+    _print("\n\n".join(glossary.describe(t) for t in found))
+    return 0
+
+
 _COMMANDS = {
+    "term": cmd_term,
     "signals": cmd_signals,
     "verify": cmd_verify,
     "stats": cmd_stats,

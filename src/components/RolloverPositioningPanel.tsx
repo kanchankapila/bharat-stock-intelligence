@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { trpc } from '../lib/trpc';
 import { cn } from '../lib/utils';
 import { Repeat, Search, TrendingDown, TrendingUp, Minus } from 'lucide-react';
+import { TermText } from './TermText';
 
 const TAG_META: Record<string, { label: string; color: string; icon: React.ElementType }> = {
   SHORT_ROLL: { label: 'Short Roll', color: 'text-rose-400 bg-rose-500/10 border-rose-500/20', icon: TrendingDown },
@@ -81,7 +82,7 @@ export const RolloverPositioningPanel: React.FC<{ onSelectStock?: (symbol: strin
 
                   <div className="grid grid-cols-4 gap-3 flex-grow text-center sm:text-left">
                     <div>
-                      <span className="text-[8px] font-black text-slate-500 font-display uppercase tracking-widest block">Rollover %</span>
+                      <span className="text-[8px] font-black text-slate-500 font-display uppercase tracking-widest block"><TermText>Rollover %</TermText></span>
                       <span className="text-xs font-bold text-slate-200 font-data">{r.rollover_pct !== null ? `${r.rollover_pct.toFixed(1)}%` : '—'}</span>
                     </div>
                     <div>
@@ -91,11 +92,11 @@ export const RolloverPositioningPanel: React.FC<{ onSelectStock?: (symbol: strin
                       </span>
                     </div>
                     <div>
-                      <span className="text-[8px] font-black text-slate-500 font-display uppercase tracking-widest block">Near OI</span>
+                      <span className="text-[8px] font-black text-slate-500 font-display uppercase tracking-widest block"><TermText>Near OI</TermText></span>
                       <span className="text-xs font-bold text-slate-300 font-data">{formatOI(r.near_oi)}</span>
                     </div>
                     <div>
-                      <span className="text-[8px] font-black text-slate-500 font-display uppercase tracking-widest block">Next OI</span>
+                      <span className="text-[8px] font-black text-slate-500 font-display uppercase tracking-widest block"><TermText>Next OI</TermText></span>
                       <span className="text-xs font-bold text-slate-300 font-data">{formatOI(r.next_oi)}</span>
                     </div>
                   </div>

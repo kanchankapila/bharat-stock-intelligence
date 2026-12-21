@@ -3,6 +3,7 @@ import { cn } from '../lib/utils';
 import { deriveCallState, publishedTier, type ForwardTestReport } from '../lib/callState';
 import { formatCr } from '../lib/format';
 import { relativeFromNow } from '../lib/timeFormat';
+import { TermText } from './TermText';
 
 // Alpha-page honesty surfaces (spec 2026-10-08 section 2.D). Daily-cadence data: no polling.
 const DAILY = { staleTime: 30 * 60_000, refetchOnWindowFocus: false } as const;
@@ -76,7 +77,7 @@ export function WhatChangedCard() {
 function Pulse({ label, value, sub, title }: { label: string; value: string; sub: string; title?: string }) {
   return (
     <div className="flex flex-col px-2.5 py-1 rounded-md bg-slate-800/60 border border-slate-700/50 min-w-0" title={title}>
-      <span className="text-[9px] uppercase tracking-wide text-slate-500">{label}</span>
+      <span className="text-[9px] uppercase tracking-wide text-slate-500"><TermText>{label}</TermText></span>
       <span className="text-[12px] font-semibold text-slate-200 tabular-nums">{value}</span>
       <span className="text-[9px] text-slate-500 truncate">{sub}</span>
     </div>

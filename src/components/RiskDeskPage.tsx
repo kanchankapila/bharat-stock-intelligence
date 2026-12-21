@@ -5,6 +5,7 @@ import { fmtFixed, n, numOrNull, s } from './deskUtils';
 import { V5KpiStrip } from './V5KpiStrip';
 import { V5DecisionSummaryStrip, V5DeskSkeleton, V5InsightPanel, V5MiniBarChart } from './V5Visuals';
 import { stockDisplayName } from './stockIdentity';
+import { TermText } from './TermText';
 
 export function RiskDeskPage({ onSelectSymbol }: { onSelectSymbol?: (symbol: string) => void }) {
   const [symbol, setSymbol] = useState('RELIANCE');
@@ -87,11 +88,11 @@ export function RiskDeskPage({ onSelectSymbol }: { onSelectSymbol?: (symbol: str
 
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
           <div className="rounded-2xl border border-[var(--v5-border)] bg-[var(--v5-surface-2)] p-3">
-            <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--v5-muted)]">Regime</div>
+            <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--v5-muted)]"><TermText>Regime</TermText></div>
             <div className="mt-1 text-lg font-bold text-[var(--v5-ink)]">{s((regimeQ.data?.current as any)?.regime, 'UNKNOWN')}</div>
           </div>
           <div className="rounded-2xl border border-[var(--v5-border)] bg-[var(--v5-surface-2)] p-3">
-            <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--v5-muted)]">Regime Prob.</div>
+            <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--v5-muted)]"><TermText>Regime Prob.</TermText></div>
             <div className="mt-1 text-lg font-bold text-[var(--v5-ink)]">{regimeProb == null ? '—' : `${(regimeProb * 100).toFixed(1)}%`}</div>
           </div>
           <div className="rounded-2xl border border-[var(--v5-border)] bg-[var(--v5-surface-2)] p-3">
@@ -99,7 +100,7 @@ export function RiskDeskPage({ onSelectSymbol }: { onSelectSymbol?: (symbol: str
             <div className="mt-1 text-lg font-bold text-[var(--v5-ink)]">{n(distributionQ.data?.total)}</div>
           </div>
           <div className="rounded-2xl border border-[var(--v5-border)] bg-[var(--v5-surface-2)] p-3">
-            <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--v5-muted)]">Avg Beta</div>
+            <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--v5-muted)]"><TermText>Avg Beta</TermText></div>
             <div className="mt-1 text-lg font-bold text-[var(--v5-ink)]">{fmtFixed(distributionQ.data?.avgBeta, 2)}</div>
           </div>
           <div className="rounded-2xl border border-[var(--v5-border)] bg-[var(--v5-surface-2)] p-3">
@@ -162,8 +163,8 @@ export function RiskDeskPage({ onSelectSymbol }: { onSelectSymbol?: (symbol: str
                 <th className="px-3 py-2">Sector</th>
                 <th className="px-3 py-2">MF Composite</th>
                 <th className="px-3 py-2">Risk Tier</th>
-                <th className="px-3 py-2">Beta</th>
-                <th className="px-3 py-2">Sharpe</th>
+                <th className="px-3 py-2"><TermText>Beta</TermText></th>
+                <th className="px-3 py-2"><TermText>Sharpe</TermText></th>
               </tr>
             </thead>
             <tbody>
@@ -205,7 +206,7 @@ export function RiskDeskPage({ onSelectSymbol }: { onSelectSymbol?: (symbol: str
 function RiskItem({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-center justify-between rounded-lg border border-[var(--v5-border)] bg-[var(--v5-surface-2)] px-2 py-1.5">
-      <span className="text-xs text-[var(--v5-muted)]">{label}</span>
+      <span className="text-xs text-[var(--v5-muted)]"><TermText>{label}</TermText></span>
       <span className="font-semibold text-[var(--v5-ink)]">{value}</span>
     </div>
   );

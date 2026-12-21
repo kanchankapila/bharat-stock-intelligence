@@ -18,6 +18,7 @@ import { MarketLabCompanyResearch, SectorRotationReplay } from './MarketLabResea
 import { FactorBacktestLab, normalizeMarketIndexQuote } from './StrategyIntelligence';
 import { QueryError } from './IntelligenceQueryError';
 import { ClosedAtHighForwardTest } from './ClosedAtHighForwardTest';
+import { TermText } from './TermText';
 
 type MoverRow = {
   symbol_name?: string;
@@ -415,7 +416,7 @@ export function MarketLabPage({
           })}
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 bg-slate-950/40 px-4 py-3 text-[10px] md:px-5">
-          <span className="font-bold uppercase tracking-[0.14em] text-slate-500">Intraday breadth snapshot</span>
+          <span className="font-bold uppercase tracking-[0.14em] text-slate-500"><TermText>Intraday breadth snapshot</TermText></span>
           <span className={cn(
             'tabular-nums',
             breadthQuery.data?.isStale === false ? 'text-emerald-300' : 'text-amber-300',

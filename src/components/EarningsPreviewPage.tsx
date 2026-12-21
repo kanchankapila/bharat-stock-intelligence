@@ -3,6 +3,7 @@ import { trpc } from '../lib/trpc';
 import { CalendarClock, CheckCircle2, FlaskConical, Database, Search, ChevronDown, ChevronRight, AlertTriangle } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, ReferenceLine } from 'recharts';
 import { cn } from '../lib/utils';
+import { TermText } from './TermText';
 
 // Research surface over earnings_preview.py's nightly snapshot. It forecasts how strong a company's
 // results will be; the backtest shown on the Backtest tab is why it does NOT claim to forecast the price move.
@@ -362,7 +363,7 @@ function BacktestTab({ bt }: { bt: Row | null }) {
       <div className="v1-card p-4 overflow-x-auto">
         <div className="v1-title-card text-sm mb-2">Season by season</div>
         <table className="w-full text-xs">
-          <thead className="text-slate-400"><tr><th className="text-left p-1">Quarter</th><th className="text-right p-1">Results</th><th className="text-right p-1">Scored</th><th className="text-right p-1">Forecast vs growth IC</th><th className="text-right p-1">Forecast vs 5-day move IC</th></tr></thead>
+          <thead className="text-slate-400"><tr><th className="text-left p-1">Quarter</th><th className="text-right p-1">Results</th><th className="text-right p-1">Scored</th><th className="text-right p-1"><TermText>Forecast vs growth IC</TermText></th><th className="text-right p-1"><TermText>Forecast vs 5-day move IC</TermText></th></tr></thead>
           <tbody>
             {(bt.by_season ?? []).map((s: Row) => (
               <tr key={s.season} className="border-t border-slate-800/60">

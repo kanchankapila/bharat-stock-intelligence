@@ -12,6 +12,7 @@ import { ActivityFeed } from './ActivityFeed';
 import { formatISTWithLocal, relativeFromNow } from '../lib/timeFormat';
 import { LegacyScoreBanner } from './CanonicalSourceNote';
 import { parseDecisionMatrixInputs } from './decisionMatrixInputs';
+import { TermText } from './TermText';
 
 const fmt = (n: number | null | undefined, dec = 2) =>
   n == null ? '—' : n.toLocaleString('en-IN', { minimumFractionDigits: dec, maximumFractionDigits: dec });
@@ -110,7 +111,7 @@ export const TradeDecisionCockpit: React.FC<{ onSelectStock: (symbol: string) =>
             item.pct == null ? 'v1-card-neutral' : (item.pct as number) > 0 ? 'v1-card-up' : (item.pct as number) < 0 ? 'v1-card-down' : 'v1-card-neutral',
             'px-3 py-2'
           )}>
-            <p className="v1-data-label">{item.label}</p>
+            <p className="v1-data-label"><TermText>{item.label}</TermText></p>
             {item.v != null ? (
               <>
                 <p className="v1-data-value text-white tabular-nums mt-0.5">
@@ -622,7 +623,7 @@ export const TradeDecisionCockpit: React.FC<{ onSelectStock: (symbol: string) =>
                       },
                     ].map((ind, i) => (
                       <div key={i} className="bg-slate-900/60 border border-slate-800/40 rounded-lg p-2">
-                        <p className="text-[8.5px] text-slate-500 uppercase font-bold">{ind.label}</p>
+                        <p className="text-[8.5px] text-slate-500 uppercase font-bold"><TermText>{ind.label}</TermText></p>
                         <p className="text-xs font-black text-white tabular-nums mt-0.5">{ind.val}</p>
                         <p className={cn('text-[8.5px] font-bold mt-0.5', ind.color)}>{ind.sub}</p>
                       </div>

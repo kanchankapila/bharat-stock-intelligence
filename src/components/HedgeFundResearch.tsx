@@ -8,6 +8,7 @@ import {
   XCircle, Eye, BarChart2, Activity
 } from 'lucide-react';
 import { cn } from '../lib/utils';
+import { TermText } from './TermText';
 
 // --- Types ---
 interface StockPick {
@@ -143,7 +144,7 @@ function ScoreBar({ label, value, max = 100 }: { label: string; value: number | 
   return (
     <div className="space-y-0.5">
       <div className="flex justify-between text-[10px] text-slate-400 font-bold">
-        <span>{label}</span>
+        <span><TermText>{label}</TermText></span>
         <span className="text-white">{value == null ? '—' : value.toFixed(1)}</span>
       </div>
       <div className="h-1.5 bg-slate-800 rounded-full overflow-hidden">
@@ -335,9 +336,9 @@ function TopPicksTable({
         <span className="text-right">Entry</span>
         <span className="text-right">SL</span>
         <span className="text-right">T1</span>
-        <span className="text-right">R:R</span>
+        <span className="text-right"><TermText>R:R</TermText></span>
         <span className="text-right">DL↑</span>
-        <span className="text-center">Regime</span>
+        <span className="text-center"><TermText>Regime</TermText></span>
       </div>
 
       {sorted.map((pick, idx) => {

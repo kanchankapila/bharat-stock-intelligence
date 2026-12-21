@@ -49,6 +49,7 @@ import { Card, SentimentBadge, ValueDisplay, IndicatorRow, CompactMetricCard } f
 import ScreenerDetailsModal from './ScreenerDetailsModal';
 import { PriceFreshnessBadge } from './PriceFreshnessBadge';
 import { ConvictionPill, StockTagRow } from './StockTagRow';
+import { TermText } from './TermText';
 
 const MultiProviderScoreCard: React.FC<{ data: any }> = ({ data }) => {
   if (!data) return null;
@@ -1801,7 +1802,7 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                 parseInt(detailedInsights.financials.piotroskiData.score) >= 7 ? "v1-card-up" :
                 parseInt(detailedInsights.financials.piotroskiData.score) >= 5 ? "v1-card-neutral" : "v1-card-down"
               )}>
-                <p className="text-[9px] font-black text-slate-500 font-display uppercase tracking-widest mb-1">Piotroski Score</p>
+                <p className="text-[9px] font-black text-slate-500 font-display uppercase tracking-widest mb-1"><TermText>Piotroski Score</TermText></p>
                 <p className={cn("text-2xl font-black italic",
                   parseInt(detailedInsights.financials.piotroskiData.score) >= 7 ? "text-emerald-400" :
                   parseInt(detailedInsights.financials.piotroskiData.score) >= 5 ? "text-amber-400" : "text-rose-400"
@@ -3521,12 +3522,12 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                   <div className="space-y-6 pt-2">
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                       <div className="v1-stat-pill p-3 items-center justify-center">
-                        <span className="text-[9px] font-black text-slate-500 font-display uppercase tracking-widest">RSI (14)</span>
+                        <span className="text-[9px] font-black text-slate-500 font-display uppercase tracking-widest"><TermText>RSI (14)</TermText></span>
                         <span className={cn("text-xl font-black italic mt-1", trendlyneTa.body.parameters.rsi?.color === 'positive' ? 'text-emerald-400' : trendlyneTa.body.parameters.rsi?.color === 'negative' ? 'text-rose-400' : 'text-slate-300')}>{trendlyneTa.body.parameters.rsi?.value}</span>
                         <span className="text-[8px] text-slate-400 text-center mt-1">{trendlyneTa.body.parameters.rsi?.insight?.shorttext}</span>
                       </div>
                       <div className="v1-stat-pill p-3 items-center justify-center">
-                        <span className="text-[9px] font-black text-slate-500 font-display uppercase tracking-widest">MACD</span>
+                        <span className="text-[9px] font-black text-slate-500 font-display uppercase tracking-widest"><TermText>MACD</TermText></span>
                         <span className={cn("text-xl font-black italic mt-1", trendlyneTa.body.parameters.macd?.color === 'positive' ? 'text-emerald-400' : trendlyneTa.body.parameters.macd?.color === 'negative' ? 'text-rose-400' : 'text-slate-300')}>{trendlyneTa.body.parameters.macd?.value}</span>
                         <span className="text-[8px] text-slate-400 text-center mt-1">{trendlyneTa.body.parameters.macd?.insight?.shorttext}</span>
                       </div>
@@ -3672,7 +3673,7 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                 {/* Insights / Metrics Grid */}
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
                   <div className="v1-stat-pill p-3 justify-between">
-                    <span className="text-[8px] font-black text-slate-500 font-display uppercase tracking-wider">Expiry PCR (OI)</span>
+                    <span className="text-[8px] font-black text-slate-500 font-display uppercase tracking-wider"><TermText>Expiry PCR (OI)</TermText></span>
                     <span className={cn(
                       "text-base font-black tracking-tight mt-1",
                       (expPcr.pcr_oi ?? 0) >= 1.3 ? "text-emerald-400" : (expPcr.pcr_oi ?? 0) <= 0.6 ? "text-rose-400" : "text-slate-200"
@@ -3685,7 +3686,7 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                   </div>
 
                   <div className="v1-stat-pill p-3 justify-between">
-                    <span className="text-[8px] font-black text-slate-500 font-display uppercase tracking-wider">Max Pain Point</span>
+                    <span className="text-[8px] font-black text-slate-500 font-display uppercase tracking-wider"><TermText>Max Pain Point</TermText></span>
                     <span className="text-base font-black tracking-tight text-blue-400 mt-1">
                       {body.maxPain != null ? `₹${body.maxPain}` : '—'}
                     </span>
@@ -3695,7 +3696,7 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                   </div>
 
                   <div className="v1-stat-pill p-3 justify-between">
-                    <span className="text-[8px] font-black text-slate-500 font-display uppercase tracking-wider">Rollover Score</span>
+                    <span className="text-[8px] font-black text-slate-500 font-display uppercase tracking-wider"><TermText>Rollover Score</TermText></span>
                     <span className="text-base font-black tracking-tight text-amber-400 mt-1">
                       {stockLevel.rollover_percent != null ? `${stockLevel.rollover_percent.toFixed(1)}%` : '—'}
                     </span>
@@ -3705,7 +3706,7 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                   </div>
 
                   <div className="v1-stat-pill p-3 justify-between">
-                    <span className="text-[8px] font-black text-slate-500 font-display uppercase tracking-wider">MWPL Limit %</span>
+                    <span className="text-[8px] font-black text-slate-500 font-display uppercase tracking-wider"><TermText>MWPL Limit %</TermText></span>
                     <span className="text-base font-black tracking-tight text-purple-400 mt-1">
                       {body.MWPL != null ? `${body.MWPL}%` : '—'}
                     </span>
@@ -3779,7 +3780,7 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                             <p className="text-sm font-black text-white mt-0.5">Strike ₹{supportStrike}</p>
                           </div>
                           <div className="text-right">
-                            <p className="text-[8px] font-black text-slate-500 uppercase">Put OI</p>
+                            <p className="text-[8px] font-black text-slate-500 uppercase"><TermText>Put OI</TermText></p>
                             <p className="text-xs font-black text-emerald-400 tabular-nums">{(maxPutOi / 1000).toFixed(1)}k</p>
                           </div>
                         </div>
@@ -3791,7 +3792,7 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                             <p className="text-sm font-black text-white mt-0.5">Strike ₹{resistanceStrike}</p>
                           </div>
                           <div className="text-right">
-                            <p className="text-[8px] font-black text-slate-500 uppercase">Call OI</p>
+                            <p className="text-[8px] font-black text-slate-500 uppercase"><TermText>Call OI</TermText></p>
                             <p className="text-xs font-black text-rose-400 tabular-nums">{(maxCallOi / 1000).toFixed(1)}k</p>
                           </div>
                         </div>
@@ -3813,15 +3814,15 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                     <table className="w-full text-xs">
                       <thead>
                         <tr className="border-b border-white/[0.06] text-[9px] font-black font-display uppercase tracking-widest text-slate-500 bg-slate-900/20">
-                          <th className="py-2 px-3 text-left">OI (Call)</th>
+                          <th className="py-2 px-3 text-left"><TermText>OI (Call)</TermText></th>
                           <th className="py-2 px-2 text-left">Chg%</th>
-                          <th className="py-2 px-2 text-right">IV</th>
+                          <th className="py-2 px-2 text-right"><TermText>IV</TermText></th>
                           <th className="py-2 px-3 text-right">LTP (Call)</th>
                           <th className="py-2 px-3 text-center bg-slate-900/40">Strike</th>
                           <th className="py-2 px-3 text-left">LTP (Put)</th>
-                          <th className="py-2 px-2 text-left">IV</th>
+                          <th className="py-2 px-2 text-left"><TermText>IV</TermText></th>
                           <th className="py-2 px-2 text-right">Chg%</th>
-                          <th className="py-2 px-3 text-right">OI (Put)</th>
+                          <th className="py-2 px-3 text-right"><TermText>OI (Put)</TermText></th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-white/[0.03]">

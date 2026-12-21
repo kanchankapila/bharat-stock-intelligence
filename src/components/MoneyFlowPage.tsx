@@ -8,6 +8,7 @@ import {
 } from 'recharts';
 import { formatISTWithLocal, relativeFromNow } from '../lib/timeFormat';
 import { V4QuickNav } from './V4QuickNav';
+import { TermText } from './TermText';
 
 // fii_dii_flow was deep-backfilled to 2016-01-01 (fii_dii_history_fetcher.py) -- this page
 // is the first place that history gets a real trend view instead of an 8-day snippet.
@@ -33,7 +34,7 @@ function StatCard({ label, value, color, sub }: { label: string; value: string; 
   const cardClass = color.includes('emerald') ? 'v1-card-up' : color.includes('rose') ? 'v1-card-down' : 'v1-card-neutral';
   return (
     <div className={cn(cardClass, 'p-3')}>
-      <div className="v1-data-label">{label}</div>
+      <div className="v1-data-label"><TermText>{label}</TermText></div>
       <div className={cn('v1-data-value mt-0.5', color)}>{value}</div>
       {sub && <div className="text-[10px] text-slate-500 mt-0.5">{sub}</div>}
     </div>

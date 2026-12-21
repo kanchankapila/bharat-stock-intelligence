@@ -1,3 +1,4 @@
+import { TermText } from './TermText';
 type BarItem = {
   label: string;
   value: number | null;
@@ -40,7 +41,7 @@ export function V5MiniBarChart({
         const normalized = hasValue && max > 0 ? Math.max(4, (Math.abs(Number(item.value)) / max) * 100) : 0;
         return (
           <div key={item.label} className="v5-mini-row">
-            <div className="v5-mini-label">{item.label}</div>
+            <div className="v5-mini-label"><TermText>{item.label}</TermText></div>
             <div className="v5-mini-track">
               {hasValue ? (
                 <div
@@ -72,7 +73,7 @@ export function V5InsightPanel({
   const rows = insights.filter((x) => x.trim().length > 0);
   return (
     <div className="v5-insight-panel">
-      <div className="v5-insight-title">{title}</div>
+      <div className="v5-insight-title"><TermText>{title}</TermText></div>
       {rows.length ? (
         <div className="v5-insight-list">
           {rows.map((line, i) => (

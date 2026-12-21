@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { trpc } from '../lib/trpc';
 import { PageFallback } from './PageFallback';
+import { TermText } from './TermText';
 
 const fmt = (x: number | null | undefined, d = 2) => (x == null || !Number.isFinite(x) ? '—' : x.toFixed(d));
 const verdictClass = (v: string) => (v === 'PASS' ? 'text-emerald-400' : v === 'LOW-DATA' ? 'text-slate-400' : 'text-rose-400');
@@ -104,7 +105,7 @@ export function SwingLabPage({ onSelectStock }: { onSelectStock?: (s: string) =>
             <div>
               <p className="text-[10px] text-slate-500 mb-2">{pyne.ledger} · {pyne.universeSize} liquid symbols from 2023 · daily rank IC vs the next 10 days · Holm over 10</p>
               <table className="w-full text-[11px]">
-                <thead className="text-slate-500 text-left"><tr><th>Indicator</th><th>Mean IC</th><th>t</th><th>p (cal)</th><th>Label</th></tr></thead>
+                <thead className="text-slate-500 text-left"><tr><th>Indicator</th><th><TermText>Mean IC</TermText></th><th>t</th><th>p (cal)</th><th>Label</th></tr></thead>
                 <tbody>{pyne.indicators.map(r => (
                   <tr key={r.name} className="border-b border-slate-800/60">
                     <td className="py-1">{r.name.replace(/_[A-Za-z0-9]{8}$/, '').replace(/_/g, ' ')}</td>

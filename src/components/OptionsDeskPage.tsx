@@ -7,6 +7,7 @@ import { V5DecisionSummaryStrip, V5InsightPanel, V5MiniBarChart } from './V5Visu
 import { stockDisplayName } from './stockIdentity';
 import { AsOfLine } from './AsOfLine';
 import { FnoBanList } from './NseExchangeData';
+import { TermText } from './TermText';
 
 export function OptionsDeskPage({ onSelectSymbol }: { onSelectSymbol?: (symbol: string) => void }) {
   const [symbol, setSymbol] = useState('nifty');
@@ -116,7 +117,7 @@ export function OptionsDeskPage({ onSelectSymbol }: { onSelectSymbol?: (symbol: 
       <FnoBanList className="v5-card col-span-12 p-4" onSelectStock={onSelectSymbol} />
 
       <div className="v5-card col-span-12 p-4 xl:col-span-6">
-        <div className="mb-2 flex items-center gap-2"><ShieldAlert className="h-4 w-4 text-[var(--v5-negative)]" /><h3 className="v5-title text-base font-semibold">Top Call OI Resistance</h3></div>
+        <div className="mb-2 flex items-center gap-2"><ShieldAlert className="h-4 w-4 text-[var(--v5-negative)]" /><h3 className="v5-title text-base font-semibold"><TermText>Top Call OI Resistance</TermText></h3></div>
         <div className="space-y-2">
           {topCallOI.map((r: any) => (
             <div key={`c-${n(r.strikePrice)}`} className="flex items-center justify-between rounded-lg border border-[var(--v5-border)] bg-[var(--v5-surface-2)] px-3 py-2">
@@ -130,7 +131,7 @@ export function OptionsDeskPage({ onSelectSymbol }: { onSelectSymbol?: (symbol: 
       </div>
 
       <div className="v5-card col-span-12 p-4 xl:col-span-6">
-        <div className="mb-2 flex items-center gap-2"><Target className="h-4 w-4 text-[var(--v5-positive)]" /><h3 className="v5-title text-base font-semibold">Top Put OI Support</h3></div>
+        <div className="mb-2 flex items-center gap-2"><Target className="h-4 w-4 text-[var(--v5-positive)]" /><h3 className="v5-title text-base font-semibold"><TermText>Top Put OI Support</TermText></h3></div>
         <div className="space-y-2">
           {topPutOI.map((r: any) => (
             <div key={`p-${n(r.strikePrice)}`} className="flex items-center justify-between rounded-lg border border-[var(--v5-border)] bg-[var(--v5-surface-2)] px-3 py-2">
@@ -144,7 +145,7 @@ export function OptionsDeskPage({ onSelectSymbol }: { onSelectSymbol?: (symbol: 
       </div>
 
       <div className="v5-card col-span-12 p-4 xl:col-span-7">
-        <div className="mb-2 flex items-center gap-2"><Layers className="h-4 w-4 text-indigo-700" /><h3 className="v5-title text-base font-semibold">PCR Intelligence Grid</h3></div>
+        <div className="mb-2 flex items-center gap-2"><Layers className="h-4 w-4 text-indigo-700" /><h3 className="v5-title text-base font-semibold"><TermText>PCR Intelligence Grid</TermText></h3></div>
         <div className="mb-3 grid grid-cols-1 gap-3 xl:grid-cols-2">
           <V5MiniBarChart title="Top Call OI Profile" items={callOiBars} />
           <V5MiniBarChart title="Top Put OI Profile" items={putOiBars} />
@@ -155,9 +156,9 @@ export function OptionsDeskPage({ onSelectSymbol }: { onSelectSymbol?: (symbol: 
               <tr className="border-b border-[var(--v5-border)] text-left text-xs uppercase tracking-wide text-[var(--v5-muted)]">
                 <th className="px-3 py-2">Stock</th>
                 <th className="px-3 py-2">Expiry</th>
-                <th className="px-3 py-2">PCR</th>
-                <th className="px-3 py-2">Call OI</th>
-                <th className="px-3 py-2">Put OI</th>
+                <th className="px-3 py-2"><TermText>PCR</TermText></th>
+                <th className="px-3 py-2"><TermText>Call OI</TermText></th>
+                <th className="px-3 py-2"><TermText>Put OI</TermText></th>
               </tr>
             </thead>
             <tbody>
@@ -187,7 +188,7 @@ export function OptionsDeskPage({ onSelectSymbol }: { onSelectSymbol?: (symbol: 
       </div>
 
       <div className="v5-card col-span-12 p-4 xl:col-span-5">
-        <h3 className="v5-title mb-2 text-base font-semibold">Max Pain + Rollover Alerts</h3>
+        <h3 className="v5-title mb-2 text-base font-semibold"><TermText>Max Pain + Rollover Alerts</TermText></h3>
         <div className="mb-3">
           <V5InsightPanel title="Options Insights" insights={optionsInsights} />
         </div>
@@ -237,7 +238,7 @@ export function OptionsDeskPage({ onSelectSymbol }: { onSelectSymbol?: (symbol: 
 function Metric({ title, value }: { title: string; value: string }) {
   return (
     <div className="v1-card p-3">
-      <div className="text-[11px] font-semibold font-display uppercase tracking-wide text-slate-400">{title}</div>
+      <div className="text-[11px] font-semibold font-display uppercase tracking-wide text-slate-400"><TermText>{title}</TermText></div>
       <div className="mt-1 text-lg font-bold font-data text-slate-100">{value}</div>
     </div>
   );

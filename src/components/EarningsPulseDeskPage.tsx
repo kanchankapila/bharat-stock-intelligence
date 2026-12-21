@@ -4,6 +4,7 @@ import { trpc } from '../lib/trpc';
 import { fmtFixed, numOrNull, s } from './deskUtils';
 import { V5KpiStrip } from './V5KpiStrip';
 import { V5DecisionSummaryStrip, V5DeskSkeleton, V5InsightPanel, V5MiniBarChart } from './V5Visuals';
+import { TermText } from './TermText';
 
 export function EarningsPulseDeskPage({
   onSelectSymbol,
@@ -186,7 +187,7 @@ export function EarningsPulseDeskPage({
 function MetricCard({ label, value, toneClass = 'text-[var(--v5-ink)]' }: { label: string; value: string; toneClass?: string }) {
   return (
     <div className="rounded-2xl border border-[var(--v5-border)] bg-[var(--v5-surface-2)] p-3">
-      <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--v5-muted)]">{label}</div>
+      <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--v5-muted)]"><TermText>{label}</TermText></div>
       <div className={`mt-1 text-lg font-bold ${toneClass}`}>{value}</div>
     </div>
   );

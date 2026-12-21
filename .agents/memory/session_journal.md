@@ -951,3 +951,7 @@ Shadow arm pushed and live. Open from the checks: AF-20261127-01/-02/-03. Check 
 ## 2026-12-21 (Claude) - harness controls
 
 - AF-20261221-10: `stock_ohlcv` is split-only, so any Yahoo download into it needs `auto_adjust=False`. A FAIL means "loses after cost" or "not proven"; say which and quote the smallest provable edge.
+
+## 2026-12-21 (Claude) - glossary
+
+- A changed verdict in `measurement.md` must also change `status` and `evidence` in `src/shared/glossary.json`; users read them as hover text.

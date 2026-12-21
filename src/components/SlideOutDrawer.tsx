@@ -7,6 +7,7 @@ import { trpc } from '../lib/trpc';
 import { useStockList } from '../data/lazyStockData';
 import { MCStockInfoPanel } from './MCStockInfoPanel';
 import { SignalPortfolioImpact } from './SignalPortfolioImpact';
+import { TermText } from './TermText';
 
 interface SlideOutDrawerProps {
   symbol: string | null;
@@ -220,7 +221,7 @@ export const SlideOutDrawer: React.FC<SlideOutDrawerProps> = ({
                 
                 <div className="space-y-2">
                   <div className="flex justify-between items-center text-xs">
-                    <span className="font-semibold text-slate-400">Piotroski F-Score</span>
+                    <span className="font-semibold text-slate-400"><TermText>Piotroski F-Score</TermText></span>
                     <span className={cn(
                       "font-black tabular-nums px-2 py-0.5 rounded",
                       quantScore?.piotroski_f_score == null ? "bg-slate-700/30 text-slate-500" :

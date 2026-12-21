@@ -7,6 +7,7 @@ import {
 import { trpc } from '../lib/trpc';
 import { cn } from '../lib/utils';
 import { FnOIndexInsight } from './FnOIndexInsight';
+import { TermText } from './TermText';
 
 // ── Types (loosely mirror intraday_recommendations / getIntradayBreadth) ──────
 interface IntradayRec {
@@ -244,7 +245,7 @@ const IntradayPage: React.FC<{ onSelectStock: (symbol: string) => void }> = ({ o
         return (
           <div className="v1-card p-4 grid grid-cols-2 md:grid-cols-4 gap-4">
             <div>
-              <div className="v1-data-label">Win Rate (30d)</div>
+              <div className="v1-data-label"><TermText>Win Rate (30d)</TermText></div>
               <div className={cn('v1-data-value tabular-nums', winRate >= 50 ? 'text-emerald-300' : 'text-amber-300')}>{winRate.toFixed(1)}%</div>
               <div className="text-[10px] text-slate-600">{wins}W / {Number(a?.losses ?? 0)}L of {total}</div>
             </div>
@@ -308,7 +309,7 @@ const IntradayPage: React.FC<{ onSelectStock: (symbol: string) => void }> = ({ o
                 <th className="text-right font-bold px-2 py-3">LTP</th>
                 <th className="text-right font-bold px-2 py-3">Target</th>
                 <th className="text-right font-bold px-2 py-3">Stop</th>
-                <th className="text-right font-bold px-2 py-3">R:R</th>
+                <th className="text-right font-bold px-2 py-3"><TermText>R:R</TermText></th>
                 <th className="text-right font-bold px-4 py-3">Size</th>
                 <th className="w-8" />
               </tr>
@@ -387,7 +388,7 @@ const Kpi: React.FC<{ icon: React.ElementType; label: string; value: string; acc
       <Icon className={cn('w-5 h-5', accent)} />
     </div>
     <div className="min-w-0">
-      <div className="v1-data-label">{label}</div>
+      <div className="v1-data-label"><TermText>{label}</TermText></div>
       <div className={cn('v1-data-value tabular-nums leading-tight', accent)}>{value}</div>
       <div className="text-[10px] text-slate-600">{sub}</div>
     </div>

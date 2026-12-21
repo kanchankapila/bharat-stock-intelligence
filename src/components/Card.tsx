@@ -1,5 +1,6 @@
 import React from 'react';
 import { cn } from '../lib/utils';
+import { TermText } from './TermText';
 
 export type CardVariant = 'default' | 'elevated' | 'accent' | 'ghost';
 
@@ -66,7 +67,7 @@ export const Card = React.forwardRef<HTMLDivElement, CardProps>(({
       <div className={cn(dense ? 'px-3 py-2.5' : 'px-5 py-3.5', 'border-b border-white/[0.06] flex items-center justify-between bg-white/[0.02]')}>
         <h3 className="text-[10px] font-semibold text-slate-400 flex items-center gap-2 font-display uppercase tracking-[0.14em]">
           {Icon && <Icon className="w-3.5 h-3.5 text-indigo-400/80" />}
-          {title}
+          <TermText>{title}</TermText>
         </h3>
         {action ?? null}
       </div>

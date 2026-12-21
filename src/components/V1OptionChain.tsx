@@ -7,6 +7,7 @@ import { Activity, AlertCircle, Target } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { trpc } from '../lib/trpc';
 import { Card } from './Card';
+import { TermText } from './TermText';
 
 // Extracted from App.tsx (2026-08-02 perf pass) so it's lazy-loaded instead of always
 // bundled into the main entry chunk -- this tab only mounts when a user opens a stock's
@@ -74,7 +75,7 @@ export const V1OptionChain: React.FC<{ symbol: string; stockPrice: number | null
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="p-4 glass border border-slate-800/50 rounded-2xl flex items-center justify-between">
           <div>
-            <p className="text-[10px] font-black text-slate-400 font-display uppercase tracking-widest mb-1">Max Pain Strike</p>
+            <p className="text-[10px] font-black text-slate-400 font-display uppercase tracking-widest mb-1"><TermText>Max Pain Strike</TermText></p>
             <p className="text-2xl font-black text-slate-100 italic">₹{maxPain || '—'}</p>
             <p className="text-[8px] text-slate-400 font-bold uppercase mt-1">Expiry Magnet</p>
           </div>
@@ -85,7 +86,7 @@ export const V1OptionChain: React.FC<{ symbol: string; stockPrice: number | null
 
         <div className="p-4 glass border border-slate-800/50 rounded-2xl flex items-center justify-between">
           <div>
-            <p className="text-[10px] font-black text-slate-400 font-display uppercase tracking-widest mb-1">IV Rank</p>
+            <p className="text-[10px] font-black text-slate-400 font-display uppercase tracking-widest mb-1"><TermText>IV Rank</TermText></p>
             <p className="text-2xl font-black text-slate-100 italic">{ivRank || 'N/A'}</p>
             <p className="text-[8px] text-slate-400 font-bold uppercase mt-1">Volatility vs History</p>
           </div>
@@ -111,7 +112,7 @@ export const V1OptionChain: React.FC<{ symbol: string; stockPrice: number | null
 
         <div className="p-4 glass border border-slate-800/50 rounded-2xl flex items-center justify-between">
           <div>
-            <p className="text-[10px] font-black text-slate-400 font-display uppercase tracking-widest mb-1">IV Percentile</p>
+            <p className="text-[10px] font-black text-slate-400 font-display uppercase tracking-widest mb-1"><TermText>IV Percentile</TermText></p>
             <p className="text-2xl font-black text-emerald-400 italic">{ivPercentile ? `${ivPercentile}%` : 'N/A'}</p>
             <p className="text-[8px] text-slate-400 font-bold uppercase mt-1">Relative Volatility</p>
           </div>

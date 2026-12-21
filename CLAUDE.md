@@ -1,8 +1,8 @@
 # Bharat Stock Intelligence — Claude Instructions
 
 Real-time Indian stock market (NSE/BSE) research and decision-support platform. Express + tRPC
-backend, React 19 + Vite frontend, PostgreSQL/TimescaleDB, BullMQ jobs, 345 non-test Python modules
-in `src/server/` (99 `*_fetcher.py` plus ML engines, jobs and helpers; 934 `.py` files including tests).
+backend, React 19 + Vite frontend, PostgreSQL/TimescaleDB, BullMQ jobs, 346 non-test Python modules
+in `src/server/` (99 `*_fetcher.py` plus ML engines, jobs and helpers; 937 `.py` files including tests).
 
 **Goal:** help one investor decide what to buy, sell or avoid in NSE/BSE cash equities, using the data we collect and methods that
 survive testing. **State (2026-12-21): nothing here has a proven edge after costs.** Work that improves data correctness,
@@ -31,7 +31,8 @@ subagents and hooks: `AGENTS.md`. Services, layout, hook enforcement and full ar
 | any accuracy / win-rate / IC / backtest number | `.claude/rules/measurement.md` |
 | a model, a promotion gate, a measurement harness | `.claude/rules/ml-model-bugs.md` |
 | `docs/audit-findings.md` — opening, updating or closing any finding | `.claude/rules/findings-ledger.md` |
-| an unfamiliar trading term (VCP, RRG, BOS, max pain) | `INDIAN_MARKET_TRADING_KNOWLEDGE.md`: vocabulary and ideas to test, never evidence |
+| an unfamiliar trading term (VCP, RRG, BOS, max pain) | `python -m ontology term <term>` from `src/server`: meaning, purpose here, tested verdict, code (data: `src/shared/glossary.json`, also the app's hover text). Longer background: `INDIAN_MARKET_TRADING_KNOWLEDGE.md`, never evidence |
+| a module whose purpose is unclear | `python -m ontology term <file>.py`, then its docstring |
 | what the product is for, its audience, page wording | `PRODUCT.md`, then `CONTEXT.md` |
 | **anything** — skim before writing Python or SQL | `.claude/rules/recurring-bugs.md` |
 

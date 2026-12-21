@@ -10,6 +10,7 @@ import { cn } from '../lib/utils';
 import { trpc } from '../lib/trpc';
 import type { MarketData } from '../services/marketService';
 import { Card } from './Card';
+import { TermText } from './TermText';
 
 // Extracted from App.tsx (2026-08-02 perf pass) so it's lazy-loaded instead of always
 // bundled into the main entry chunk -- this only mounts when a user opens the Backtest tab.
@@ -257,7 +258,7 @@ export const V1Backtest: React.FC<{ stocks?: MarketData[] }> = () => {
                    ].map(stat => (
                      <div key={stat.label} className="p-5 glass-strong border border-slate-800/50 rounded-2xl relative overflow-hidden group">
                        <stat.icon className="w-4 h-4 text-slate-200 absolute -right-1 -top-1 scale-[300%] rotate-12 opacity-50 group-hover:scale-[400%] transition-transform" />
-                       <p className="v1-data-label relative z-10">{stat.label}</p>
+                       <p className="v1-data-label relative z-10"><TermText>{stat.label}</TermText></p>
                        <p className={cn("v1-data-value mt-2 relative z-10 tracking-tighter", stat.color)}>{stat.value}</p>
                      </div>
                    ))}
@@ -400,7 +401,7 @@ export const V1Backtest: React.FC<{ stocks?: MarketData[] }> = () => {
                 { label: 'Max DD', value: `${wfCombined.max_drawdown_pct ?? 0}%` },
               ].map(stat => (
                 <div key={stat.label} className="p-4 glass-strong border border-slate-800/50 rounded-2xl">
-                  <p className="v1-data-label">{stat.label}</p>
+                  <p className="v1-data-label"><TermText>{stat.label}</TermText></p>
                   <p className="v1-data-value mt-1 text-white tracking-tighter">{stat.value}</p>
                 </div>
               ))}
@@ -415,7 +416,7 @@ export const V1Backtest: React.FC<{ stocks?: MarketData[] }> = () => {
                       <th className="text-left p-2">OOS Window</th>
                       <th className="text-left p-2">Best Params</th>
                       <th className="text-left p-2">Trades</th>
-                      <th className="text-left p-2">OOS Sharpe</th>
+                      <th className="text-left p-2"><TermText>OOS Sharpe</TermText></th>
                       <th className="text-left p-2">OOS Win%</th>
                     </tr>
                   </thead>

@@ -4,6 +4,7 @@ import { trpc } from '../lib/trpc';
 import { Activity, Clock, ShieldCheck, AlertTriangle, Zap } from 'lucide-react';
 import { Card } from './MCCommon';
 import { marketHoursRefetchInterval } from '../lib/timeFormat';
+import { TermText } from './TermText';
 
 interface IndexFnoOverviewProps {
   symbol: string;
@@ -41,7 +42,7 @@ const PCRGauge: React.FC<{ pcr: number }> = ({ pcr }) => {
     <div className="p-5 glass-strong border border-slate-800/50 rounded-2xl">
       <div className="flex items-center justify-between mb-3">
         <div>
-          <p className="text-[10px] font-black text-slate-400 font-display uppercase tracking-widest">Put-Call Ratio (PCR)</p>
+          <p className="text-[10px] font-black text-slate-400 font-display uppercase tracking-widest"><TermText>Put-Call Ratio (PCR)</TermText></p>
           <p className={cn("text-3xl font-black tabular-nums italic mt-1", interpretation.color)}>{pcr.toFixed(2)}</p>
         </div>
         <div className="text-right">
@@ -64,15 +65,15 @@ const PCRGauge: React.FC<{ pcr: number }> = ({ pcr }) => {
 // ── IV Skew Widget ──────────────────────────────────────────────────────────
 const IVSkewWidget: React.FC<{ callIV: number | null; putIV: number | null; skew: number | null }> = ({ callIV, putIV, skew }) => (
   <div className="p-5 glass-strong border border-slate-800/50 rounded-2xl">
-    <p className="text-[10px] font-black text-slate-400 font-display uppercase tracking-widest mb-3">IV Skew (Put IV − Call IV)</p>
+    <p className="text-[10px] font-black text-slate-400 font-display uppercase tracking-widest mb-3"><TermText>IV Skew (Put IV − Call IV)</TermText></p>
     <div className="flex gap-6">
       <div>
-        <p className="text-[9.5px] font-bold text-emerald-500 uppercase mb-1">Call IV (avg)</p>
+        <p className="text-[9.5px] font-bold text-emerald-500 uppercase mb-1"><TermText>Call IV (avg)</TermText></p>
         <p className="text-xl font-black text-emerald-400 tabular-nums italic">{callIV != null ? `${callIV.toFixed(1)}%` : '—'}</p>
       </div>
       <div className="w-px bg-slate-800" />
       <div>
-        <p className="text-[9.5px] font-bold text-rose-500 uppercase mb-1">Put IV (avg)</p>
+        <p className="text-[9.5px] font-bold text-rose-500 uppercase mb-1"><TermText>Put IV (avg)</TermText></p>
         <p className="text-xl font-black text-rose-400 tabular-nums italic">{putIV != null ? `${putIV.toFixed(1)}%` : '—'}</p>
       </div>
       <div className="w-px bg-slate-800" />
@@ -197,7 +198,7 @@ const IndexFnoOverview: React.FC<IndexFnoOverviewProps> = ({ symbol }) => {
             <div><p className="text-[9.5px] font-bold text-slate-400 uppercase">Spot</p><p className="text-sm font-black text-white tabular-nums italic">₹{analysis.spot.toLocaleString('en-IN')}</p></div>
           )}
           {analysis.maxPain != null && (
-            <div><p className="text-[9.5px] font-bold text-slate-400 uppercase">Max Pain</p><p className="text-sm font-black text-amber-400 tabular-nums italic">₹{analysis.maxPain.toLocaleString('en-IN')}</p></div>
+            <div><p className="text-[9.5px] font-bold text-slate-400 uppercase"><TermText>Max Pain</TermText></p><p className="text-sm font-black text-amber-400 tabular-nums italic">₹{analysis.maxPain.toLocaleString('en-IN')}</p></div>
           )}
           {analysis.atm != null && (
             <div><p className="text-[9.5px] font-bold text-slate-400 uppercase">ATM Strike</p><p className="text-sm font-black text-white tabular-nums italic">₹{analysis.atm.toLocaleString('en-IN')}</p></div>
@@ -309,13 +310,13 @@ const IndexFnoOverview: React.FC<IndexFnoOverviewProps> = ({ symbol }) => {
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-4">
             <div>
-              <p className="text-[9.5px] font-bold text-slate-400 uppercase">Total Call OI</p>
+              <p className="text-[9.5px] font-bold text-slate-400 uppercase"><TermText>Total Call OI</TermText></p>
               <p className="text-sm font-black text-emerald-400 tabular-nums italic">
                 {analysis.callTotalOI >= 1e6 ? `${(analysis.callTotalOI / 1e6).toFixed(2)}M` : `${(analysis.callTotalOI / 1000).toFixed(0)}K`}
               </p>
             </div>
             <div>
-              <p className="text-[9.5px] font-bold text-slate-400 uppercase">Total Put OI</p>
+              <p className="text-[9.5px] font-bold text-slate-400 uppercase"><TermText>Total Put OI</TermText></p>
               <p className="text-sm font-black text-rose-400 tabular-nums italic">
                 {analysis.putTotalOI >= 1e6 ? `${(analysis.putTotalOI / 1e6).toFixed(2)}M` : `${(analysis.putTotalOI / 1000).toFixed(0)}K`}
               </p>

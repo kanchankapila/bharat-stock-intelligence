@@ -9,6 +9,7 @@ import { cn } from '../lib/utils';
 import { mlRankLabel, ML_RANK_TOOLTIP } from '../lib/format';
 import { LegacyScoreBanner } from './CanonicalSourceNote';
 import { parseDecisionMatrixInputs, buildMatrixItems } from './decisionMatrixInputs';
+import { TermText } from './TermText';
 
 const fmt = (n: number | null | undefined, dec = 2) =>
   n == null || isNaN(n) ? '—' : n.toLocaleString('en-IN', { minimumFractionDigits: dec, maximumFractionDigits: dec });
@@ -159,7 +160,7 @@ export const UltimateDecisionMatrix: React.FC<Props> = ({
           </div>
 
           <div className="bg-slate-950/50 p-2.5 rounded-xl border border-slate-800/60">
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">INDIA VIX</span>
+            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block"><TermText>INDIA VIX</TermText></span>
             <div className="flex items-baseline gap-2 mt-0.5">
               <span className="text-sm font-mono font-bold text-amber-400">{fmt(vix, 2)}</span>
             </div>
@@ -174,7 +175,7 @@ export const UltimateDecisionMatrix: React.FC<Props> = ({
           </div>
 
           <div className="bg-slate-950/50 p-2.5 rounded-xl border border-slate-800/60">
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">BREADTH</span>
+            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block"><TermText>BREADTH</TermText></span>
             <div className="mt-1 space-y-1">
               <div className="flex justify-between text-[10px] font-mono font-bold">
                 <span className="text-emerald-400">{advances ?? '—'} Adv</span>
@@ -353,7 +354,7 @@ export const UltimateDecisionMatrix: React.FC<Props> = ({
                       <th className="py-3.5 px-3">PRICE / CHG</th>
                       <th className="py-3.5 px-3">VERDICT</th>
                       <th className="py-3.5 px-3 text-center">RANK SCORE</th>
-                      <th className="py-3.5 px-3 text-center">R:R RATIO</th>
+                      <th className="py-3.5 px-3 text-center"><TermText>R:R RATIO</TermText></th>
                       <th className="py-3.5 px-3">TARGET / STOP</th>
                       <th className="py-3.5 px-4">AI REASONING</th>
                       <th className="py-3.5 px-4 text-right">ACTION</th>
@@ -419,13 +420,13 @@ export const UltimateDecisionMatrix: React.FC<Props> = ({
                 {/* Every headline below used to be a hard-coded verdict ("LOW VOLATILITY", "LONG
                     BUILD-UP", "NET ACCUMULATION", "70% allocation") shown whatever the data said
                     (AF-20260930-43). Now: the live value, and only a factual description of it. */}
-                <span className="text-xs font-bold text-slate-400 uppercase">INDIA VIX</span>
+                <span className="text-xs font-bold text-slate-400 uppercase"><TermText>INDIA VIX</TermText></span>
                 <h3 className="text-xl font-black text-amber-400">{fmt(vix, 2)}</h3>
                 <p className="text-xs text-slate-400">Live India VIX (annualised expected 30-day NIFTY volatility, %).</p>
               </div>
 
               <div className="bg-slate-900 border border-slate-800 p-5 rounded-2xl space-y-2">
-                <span className="text-xs font-bold text-slate-400 uppercase">NIFTY PUT/CALL RATIO</span>
+                <span className="text-xs font-bold text-slate-400 uppercase"><TermText>NIFTY PUT/CALL RATIO</TermText></span>
                 <h3 className="text-xl font-black text-cyan-400">{pcrText}</h3>
                 <p className="text-xs text-slate-400">{pcr == null ? 'PCR unavailable.' : pcr >= 1 ? 'More put than call open interest.' : 'More call than put open interest.'}</p>
               </div>
@@ -437,7 +438,7 @@ export const UltimateDecisionMatrix: React.FC<Props> = ({
               </div>
 
               <div className="bg-slate-900 border border-slate-800 p-5 rounded-2xl space-y-2">
-                <span className="text-xs font-bold text-slate-400 uppercase">REGIME GUIDANCE</span>
+                <span className="text-xs font-bold text-slate-400 uppercase"><TermText>REGIME GUIDANCE</TermText></span>
                 <h3 className={cn('text-xl font-black', regime?.regime === 'BULL' ? 'text-emerald-400' : regime?.regime === 'BEAR' || regime?.regime === 'CRASH' ? 'text-rose-400' : 'text-amber-400')}>
                   {regime?.regime ?? '—'}
                 </h3>

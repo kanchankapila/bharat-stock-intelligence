@@ -3,6 +3,7 @@ import { Zap, Activity } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { trpc } from '../lib/trpc';
 import { Card } from './Card';
+import { TermText } from './TermText';
 
 // Extracted from App.tsx (2026-08-02 perf pass) so it's lazy-loaded instead of always
 // bundled into the main entry chunk -- this tab only mounts when a user opens a stock's
@@ -26,7 +27,7 @@ export const V1FnOSignals: React.FC<{ symbol: string }> = ({ symbol }) => {
     <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="p-4 glass-strong border border-slate-800/50 rounded-2xl">
-          <p className="text-[9px] font-black text-slate-400 font-display uppercase tracking-widest mb-1">Put-Call Ratio (PCR)</p>
+          <p className="text-[9px] font-black text-slate-400 font-display uppercase tracking-widest mb-1"><TermText>Put-Call Ratio (PCR)</TermText></p>
           <p className={cn(
             "text-xl font-black italic",
             (fno.marketSentiment?.pcr ?? 0) > 1 ? "text-emerald-400" : "text-rose-400"
@@ -34,12 +35,12 @@ export const V1FnOSignals: React.FC<{ symbol: string }> = ({ symbol }) => {
           <p className="text-[8px] text-slate-400 font-bold uppercase mt-1">{(fno.marketSentiment?.pcr ?? 0) > 1.2 ? 'Bullish Sentiment' : (fno.marketSentiment?.pcr ?? 0) < 0.8 ? 'Bearish Sentiment' : 'Neutral Zone'}</p>
         </div>
         <div className="p-4 glass-strong border border-slate-800/50 rounded-2xl">
-          <p className="text-[9px] font-black text-slate-400 font-display uppercase tracking-widest mb-1">Max Pain Strike</p>
+          <p className="text-[9px] font-black text-slate-400 font-display uppercase tracking-widest mb-1"><TermText>Max Pain Strike</TermText></p>
           <p className="text-xl font-black text-white italic">₹{fno.marketSentiment?.maxPain ?? '—'}</p>
           <p className="text-[8px] text-slate-400 font-bold uppercase mt-1">Expected Expiry Zone</p>
         </div>
         <div className="p-4 glass-strong border border-slate-800/50 rounded-2xl">
-          <p className="text-[9px] font-black text-slate-400 font-display uppercase tracking-widest mb-1">Overall OI Trend</p>
+          <p className="text-[9px] font-black text-slate-400 font-display uppercase tracking-widest mb-1"><TermText>Overall OI Trend</TermText></p>
           <p className="text-xl font-black text-blue-400 italic uppercase">{fno.marketSentiment?.oiTrend ?? '—'}</p>
           <p className="text-[8px] text-slate-400 font-bold uppercase mt-1">Positioning Analysis</p>
         </div>

@@ -2,9 +2,9 @@
 Cross-Sectional Relative-Strength Feature Engine
 =================================================
 The ensemble's momentum is absolute (sector_ret_5d/21d). Cross-sectional rank — where a
-stock's trailing return sits *relative to the whole universe on the same day* — is the most
-robust equity-momentum factor (Jegadeesh-Titman / AQR). It is fully derivable from
-stock_ohlcv, no new feed.
+stock's trailing return sits *relative to the whole universe on the same day* — is the usual
+form of equity momentum (Jegadeesh-Titman). On our data the 1- and 3-month versions showed no
+edge after costs (measurement.md, "Already tested"), so this is a model input, not a signal.
 
 For each (symbol, date) it writes the universe percentile rank of the 21-day and 63-day
 return into technical_signals.rs_rank_21d / rs_rank_63d (0=worst, 1=best). The 63-day return

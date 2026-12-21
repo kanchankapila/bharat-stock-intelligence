@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { trpc } from '../lib/trpc';
 import { Card } from './Card';
 import { Loader2, Activity } from 'lucide-react';
+import { TermText } from './TermText';
 
 type Row = {
   signal_source?: string;
@@ -62,7 +63,7 @@ const retColor = (v?: unknown) => { const n = N(v); return n == null ? 'text-sla
 function StatTile({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone?: string }) {
   return (
     <div className="rounded-xl border border-slate-800 bg-slate-900/60 px-4 py-3">
-      <div className="text-[11px] font-display uppercase tracking-wider text-slate-500">{label}</div>
+      <div className="text-[11px] font-display uppercase tracking-wider text-slate-500"><TermText>{label}</TermText></div>
       <div className={`mt-1 text-2xl font-semibold ${tone ?? 'text-white'}`}>{value}</div>
       {sub && <div className="mt-0.5 text-[11px] text-slate-500">{sub}</div>}
     </div>
@@ -127,7 +128,7 @@ export function LiveHitRates() {
               Emitted-signal outcomes from <code className="text-slate-400">unified_signal_outcomes</code>, by source × regime × horizon,
               one side at a time (Long = target above stop; Short = target below stop, a multi-day short that profits when the
               price falls and needs futures or stock lending in India; Sell calls graded as intraday shorts are on Edge Evidence).
-              <span className="text-slate-200"> Trade win rate</span> = resolved trades whose net, direction-signed return is above zero,
+              <span className="text-slate-200"> <TermText>Trade win rate</TermText></span> = resolved trades whose net, direction-signed return is above zero,
               flat exits included. Resolver WIN is the volatility-threshold label among decisive signals, kept as a diagnostic.
               These are simulated from recorded prices, not broker fills. A low <span className="text-rose-400">decisive</span> rate means signals expire flat before resolving.
               Rows overlap in time, so evidence is counted in independent windows (distinct dates ÷ horizon);
@@ -202,7 +203,7 @@ export function LiveHitRates() {
                 <thead className="sticky top-0 bg-slate-900">
                   <tr className="text-left text-[11px] font-display uppercase tracking-wider text-slate-500">
                     <th className="py-1.5 pr-2">Source</th>
-                    <th className="py-1.5 px-2">Regime</th>
+                    <th className="py-1.5 px-2"><TermText>Regime</TermText></th>
                     <th className="py-1.5 px-2 text-right">Hzn</th>
                     <th className="py-1.5 px-2 text-right">n</th>
                     <th className="py-1.5 px-2 text-right">Windows</th>

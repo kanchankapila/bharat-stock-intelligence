@@ -21,6 +21,7 @@ interface SectorIntelligencePageProps {
 import { SectorIntelTab } from './SectorIntelTab';
 import { TlSectorMapTab } from './TlSectorMapTab';
 import { AsOfLine } from '../AsOfLine';
+import { TermText } from '../TermText';
 
 type DeskTab = 'overview' | 'rotation' | 'derivatives' | 'deepdive' | 'intel' | 'tlmap';
 type Timeframe = '1d' | '5d' | '1m' | '3m' | '6m' | '1y';
@@ -264,7 +265,7 @@ export const SectorIntelligencePage: React.FC<SectorIntelligencePageProps> = ({
               {sectors.filter(s => s.analyst.stance === 'STRONG_OVERWEIGHT' || s.analyst.stance === 'ACCUMULATE_DIPS').length}
             </p>
             <span className="text-xs font-bold text-emerald-400">
-              High Conviction Calls
+              <TermText>High Conviction Calls</TermText>
             </span>
           </div>
         </div>
@@ -615,7 +616,7 @@ export const SectorIntelligencePage: React.FC<SectorIntelligencePageProps> = ({
                       {/* Breadth & Screener Progress */}
                       <div className="space-y-1.5 mb-3 bg-slate-950/60 p-2.5 rounded-xl border border-slate-800/50 text-[11px]">
                         <div className="flex items-center justify-between text-slate-400">
-                          <span>Constituent Breadth:</span>
+                          <span><TermText>Constituent Breadth:</TermText></span>
                           <span className="font-bold text-white">
                             <span className="text-emerald-400">{sector.breadth.advances} Adv</span> / <span className="text-rose-400">{sector.breadth.declines} Dec</span> ({sector.breadth.advPct}%)
                           </span>
@@ -810,7 +811,7 @@ export const SectorIntelligencePage: React.FC<SectorIntelligencePageProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             {/* Buildup Summary Cards */}
             <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-2xl p-4">
-              <span className="text-[10px] font-black text-emerald-400 uppercase tracking-wider">LONG BUILDUP</span>
+              <span className="text-[10px] font-black text-emerald-400 uppercase tracking-wider"><TermText>LONG BUILDUP</TermText></span>
               <p className="text-xl font-black text-white mt-1">
                 {sectors.filter(s => s.derivatives.buildup === 'LONG_BUILDUP').length} Sectors
               </p>
@@ -818,7 +819,7 @@ export const SectorIntelligencePage: React.FC<SectorIntelligencePageProps> = ({
             </div>
 
             <div className="bg-cyan-500/10 border border-cyan-500/30 rounded-2xl p-4">
-              <span className="text-[10px] font-black text-cyan-400 uppercase tracking-wider">SHORT COVERING</span>
+              <span className="text-[10px] font-black text-cyan-400 uppercase tracking-wider"><TermText>SHORT COVERING</TermText></span>
               <p className="text-xl font-black text-white mt-1">
                 {sectors.filter(s => s.derivatives.buildup === 'SHORT_COVERING').length} Sectors
               </p>
@@ -826,7 +827,7 @@ export const SectorIntelligencePage: React.FC<SectorIntelligencePageProps> = ({
             </div>
 
             <div className="bg-rose-500/10 border border-rose-500/30 rounded-2xl p-4">
-              <span className="text-[10px] font-black text-rose-400 uppercase tracking-wider">SHORT BUILDUP</span>
+              <span className="text-[10px] font-black text-rose-400 uppercase tracking-wider"><TermText>SHORT BUILDUP</TermText></span>
               <p className="text-xl font-black text-white mt-1">
                 {sectors.filter(s => s.derivatives.buildup === 'SHORT_BUILDUP').length} Sectors
               </p>
@@ -834,7 +835,7 @@ export const SectorIntelligencePage: React.FC<SectorIntelligencePageProps> = ({
             </div>
 
             <div className="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-4">
-              <span className="text-[10px] font-black text-amber-400 uppercase tracking-wider">LONG UNWINDING</span>
+              <span className="text-[10px] font-black text-amber-400 uppercase tracking-wider"><TermText>LONG UNWINDING</TermText></span>
               <p className="text-xl font-black text-white mt-1">
                 {sectors.filter(s => s.derivatives.buildup === 'LONG_UNWINDING').length} Sectors
               </p>
@@ -853,11 +854,11 @@ export const SectorIntelligencePage: React.FC<SectorIntelligencePageProps> = ({
                 <thead>
                   <tr className="text-slate-500 border-b border-slate-800">
                     <th className="pb-3 font-bold uppercase tracking-wider">Sector</th>
-                    <th className="pb-3 font-bold uppercase tracking-wider text-right">Put-Call Ratio (PCR)</th>
+                    <th className="pb-3 font-bold uppercase tracking-wider text-right"><TermText>Put-Call Ratio (PCR)</TermText></th>
                     <th className="pb-3 font-bold uppercase tracking-wider">F&O Buildup Type</th>
-                    <th className="pb-3 font-bold uppercase tracking-wider">PCR Level</th>
-                    <th className="pb-3 font-bold uppercase tracking-wider text-right">Total Call OI</th>
-                    <th className="pb-3 font-bold uppercase tracking-wider text-right">Total Put OI</th>
+                    <th className="pb-3 font-bold uppercase tracking-wider"><TermText>PCR Level</TermText></th>
+                    <th className="pb-3 font-bold uppercase tracking-wider text-right"><TermText>Total Call OI</TermText></th>
+                    <th className="pb-3 font-bold uppercase tracking-wider text-right"><TermText>Total Put OI</TermText></th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-800/50">
@@ -1005,7 +1006,7 @@ export const SectorIntelligencePage: React.FC<SectorIntelligencePageProps> = ({
                 </div>
 
                 <div className="bg-slate-950/60 p-3 rounded-xl border border-slate-800/60">
-                  <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">200 DMA HEALTH</span>
+                  <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider"><TermText>200 DMA HEALTH</TermText></span>
                   <p className="text-sm font-black text-white mt-0.5">
                     {deepDiveData?.dmaStats?.dma200 ? `₹${deepDiveData.dmaStats.dma200.toLocaleString('en-IN', { maximumFractionDigits: 0 })} (200 DMA)` : 'Bullish Base'}
                   </p>

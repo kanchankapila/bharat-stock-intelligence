@@ -15,6 +15,7 @@ import { RolloverPositioningPanel } from './RolloverPositioningPanel';
 import { isNseMarketOpen } from '../lib/timeFormat';
 import { AsOfLine } from './AsOfLine';
 import { FnoBanList } from './NseExchangeData';
+import { TermText } from './TermText';
 
 interface FnOScannerProps {
   onSelectStock: (symbol: string) => void;
@@ -504,7 +505,7 @@ const FnOIntelligenceCenter: React.FC<FnOScannerProps> = ({ onSelectStock }) => 
 
           {intel.avgOIChg != null && (
             <div className={cn("flex-1 min-w-[130px] p-4", intel.avgOIChg >= 0 ? 'v1-card-up' : 'v1-card-down')}>
-              <p className="v1-data-label mb-1">Avg OI Change</p>
+              <p className="v1-data-label mb-1"><TermText>Avg OI Change</TermText></p>
               <p className={cn("v1-data-value tabular-nums italic",
                 intel.avgOIChg >= 0 ? 'text-emerald-400' : 'text-rose-400')}>
                 {intel.avgOIChg >= 0 ? '+' : ''}{intel.avgOIChg.toFixed(1)}%
@@ -517,7 +518,7 @@ const FnOIntelligenceCenter: React.FC<FnOScannerProps> = ({ onSelectStock }) => 
 
           {intel.avgIV != null && (
             <div className="flex-1 min-w-[130px] v1-card p-4">
-              <p className="v1-data-label mb-1">Avg IV</p>
+              <p className="v1-data-label mb-1"><TermText>Avg IV</TermText></p>
               <p className={cn("v1-data-value tabular-nums italic",
                 intel.avgIV > 30 ? 'text-amber-400' : intel.avgIV > 20 ? 'text-yellow-400' : 'text-slate-300')}>
                 {intel.avgIV.toFixed(1)}%
@@ -582,9 +583,9 @@ const FnOIntelligenceCenter: React.FC<FnOScannerProps> = ({ onSelectStock }) => 
                         <th className="px-3 py-3.5 font-black text-[10px] text-slate-400 font-display uppercase tracking-widest border-b border-slate-800/50 text-center">Type</th>
                       )}
                       {resolvedCols.map(({ def }) => (
-                        <th key={def.label} className="px-5 py-3.5 font-black text-[10px] text-slate-400 font-display uppercase tracking-widest border-b border-slate-800/50 text-right">{def.label}</th>
+                        <th key={def.label} className="px-5 py-3.5 font-black text-[10px] text-slate-400 font-display uppercase tracking-widest border-b border-slate-800/50 text-right"><TermText>{def.label}</TermText></th>
                       ))}
-                      <th className="px-3 py-3.5 font-black text-[10px] text-slate-400 font-display uppercase tracking-widest border-b border-slate-800/50 text-center">OI Flow</th>
+                      <th className="px-3 py-3.5 font-black text-[10px] text-slate-400 font-display uppercase tracking-widest border-b border-slate-800/50 text-center"><TermText>OI Flow</TermText></th>
                       <th className="px-4 py-3.5 font-black text-[10px] text-slate-400 font-display uppercase tracking-widest border-b border-slate-800/50 text-center">Signal</th>
                       <th className="px-4 py-3.5 font-black text-[10px] text-slate-400 font-display uppercase tracking-widest border-b border-slate-800/50 text-right">Go</th>
                     </tr>

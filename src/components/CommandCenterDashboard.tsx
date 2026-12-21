@@ -11,6 +11,7 @@ import { EdgeCallBanner, WhatChangedCard, MarketPulseStrip } from './AlphaHonest
 import { StockTagRow, type TaggableStock } from './StockTagRow';
 import { CanonicalBadge } from './CanonicalSourceNote';
 import { V4QuickNav } from './V4QuickNav';
+import { TermText } from './TermText';
 
 type ConvictionFilter = 'ALL' | 'S_ELITE' | 'A_HIGH' | 'B_MEDIUM' | 'C_LOW' | 'D_MARGINAL';
 type HorizonFilter    = 'ALL' | 'intraday' | 'swing' | 'long_term';
@@ -373,6 +374,7 @@ export function CommandCenterDashboard({ onSelectStock }: { onSelectStock: (sym:
               <div className="flex items-center gap-2 mb-3">
                 <Shield className="w-4 h-4 text-violet-400" />
                 <h2 className="v1-title-section">Ranked plans (EOD)</h2>
+                <span className="text-[10px] text-slate-500"><TermText>R:R</TermText> explained</span>
                 <span className="text-[10px] text-slate-500 ml-auto">
                   {data?.eodPicks?.length ?? 0} stocks · source unified_recommendations · score 0-100 is a rank
                   {earnings?.asOf ? ` · results dates from technical_signals ${earnings.asOf}` : ''}
