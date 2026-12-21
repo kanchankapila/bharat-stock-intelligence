@@ -104,6 +104,13 @@ This section is a dated status board, not a verdict list. A claim carrying an ol
 in this file is not wrong, it is *unrefreshed* — check the date before quoting it, and re-run
 rather than assume. Full narrative for anything here: `docs/measurement-history.md`.
 
+### 2026-12-21 — entry/exit setups that circulate on Instagram: 11 of 12 daily fail, the BTST pass cannot be filled (AF-20261221-04)
+
+- 2012-2026, liquid point-in-time universe with delisted names. No EMA/SMA cross, Supertrend, RSI, MACD, Bollinger, breakout or candle stop-target setup beats a random entry with the same exit at t > 2.
+- BTST (up 3%+, close in the top 5% of the range, 2x volume, sell next open) reads +1.59% a trade only because it buys closes locked at the upper band. Close below the high: +0.28%, 2024-2026 -0.09%. A buy at 15:00: +0.19%, t -0.34.
+- Any buy-at-close backtest must report the share of entries with close = high on a price band.
+- Intraday ORB, VWAP cross and 15m 9/15 EMA lose after 0.18% (101-149 sessions, one regime).
+
 ### 2026-12-21 — calendar-month seasonality rebuilt point in time: three pre-registered tests fail (AF-20261221-03)
 
 Registered and committed first (`docs/audits/2026-12-21-seasonality-preregistration.md`); `research/out/deep-history-20261221/seasonality.py`, `mc_check.py`. Same universe, costs and rules as the entry below; months 2016-01..2026-11.

@@ -13114,3 +13114,9 @@ Closed AF-20261127-06, AF-20261120-02 and AF-20261119-24 on live reads (11:22-11
 - CI green on c4297b7a after patching `semver`/`vite` advisories and reordering one ledger check; `npm ci` on the live tree still owed (AF-20261220-18).
 - Research: the bonus/split announcer lag passed its pre-registered 2011-2020 test and a forward test is frozen; option IV minus realised volatility was not confirmed. No ranker change.
 - Closed with evidence: AF-20261213-09, AF-20261206-03, AF-20261207-05 and the rows in c18aad02..0a6c9639. 181 of 380 rows remain open by their Closed cell (calendar, evidence or owner decision).
+
+## 2026-12-21 (Claude) - Instagram entry/exit setups tested
+
+- Instagram was not reachable; 12 daily and 3 intraday textbook setups pre-registered and tested (AF-20261221-04). Only BTST passed the frozen rule, and its entry mostly cannot be filled. No ranker change.
+- `intraday_fetcher.parse_bars` now drops bars priced 0 or less (AF-20261221-05); the 1,767 stored rows await the owner.
+- Ran the four intraday test files (80 passed). The full pytest suite was not run: market hours.

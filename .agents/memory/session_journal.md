@@ -935,3 +935,7 @@ Shadow arm pushed and live. Open from the checks: AF-20261127-01/-02/-03. Check 
 - Universe cut does not shorten training (row cap, full history). Retrain 212.6 min, both candidates rejected.
 - Pending: Docker disk shrink (needs the owner at the machine), `npm ci` in the same stopped window, then the approved row deletes (AF-20261220-16).
 - Trap: from Git Bash, `/dev/null` passed to `docker exec` becomes `nul` and writes a real file in the container; use `sh -c '... >/dev/null'`.
+
+## 2026-12-21 (Claude) - Instagram setups
+
+- AF-20261221-04: 11/12 fail; BTST pass is a locked-circuit fill illusion. AF-20261221-05: zero-price 15m bars, writer fixed, row delete pending owner.
