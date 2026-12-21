@@ -65,7 +65,7 @@ def fetch_and_store(conn, symbols: list[str]) -> int:
         data = yf.download(
             tickers,
             start=START_DATE,
-            auto_adjust=True,
+            auto_adjust=False,  # True also scales for dividends; this table is split-only (AF-20261221-10)
             group_by="ticker",
             threads=True,
             progress=False,
@@ -98,7 +98,7 @@ def fetch_and_store(conn, symbols: list[str]) -> int:
                     round(float(row["Low"]), 4)  if "Low"  in row else None,
                     round(float(row["Close"]), 4),
                     int(row["Volume"]) if "Volume" in row and row["Volume"] == row["Volume"] else None,
-                    "split_dividend",
+                    "split_only",
                 ))
         except Exception as e:
             print(f"  [WARN] {sym}: {e}", file=sys.stderr)

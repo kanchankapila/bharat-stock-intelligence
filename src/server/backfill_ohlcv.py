@@ -126,11 +126,8 @@ async def _fetch_ohlcv_async(
                         int(volumes[i])   if volumes[i] is not None else 0,
                         # This gap-fill path hits Yahoo's v8 chart API directly (not the
                         # yfinance library), reading `quote.close` -- raw, with NEITHER
-                        # split NOR dividend adjustment applied (unlike this file's other
-                        # writer, _extract_records, which downloads via yf.download(...,
-                        # auto_adjust=True)). A third distinct basis in the same table,
-                        # found while fixing Finding #6 -- tagged accurately rather than
-                        # mislabeled as either of the other two.
+                        # split NOR dividend adjustment applied, so it is tagged apart from
+                        # _extract_records' split-only rows (Finding #6).
                         "unadjusted",
                     ))
                 except (IndexError, TypeError, ValueError):
@@ -229,13 +226,10 @@ def _extract_records(symbol: str, df: pd.DataFrame) -> list:
                 float(row.get("Low",   row["Close"])),
                 float(row["Close"]),
                 int(row.get("Volume", 0)),
-                # Fixed 2026-07-30 (Finding #6, full-stack audit): this writer downloads
-                # with auto_adjust=True (splits AND dividends) while mc_ohlcv_backfill.py's
-                # deep-history rows are split-only -- see that file's
-                # ensure_adjustment_basis_column() docstring for the live-verified
-                # magnitude of the resulting discontinuity. Tagging every row lets
-                # downstream consumers detect a straddling return window.
-                "split_dividend",
+                # Downloads pass auto_adjust=False: Yahoo then returns split-adjusted exchange
+                # prices, the basis of every other row here. With True it also scales each bar
+                # before a dividend, so rows written on different days disagree (AF-20261221-10).
+                "split_only",
             ))
         except Exception:
             continue
@@ -320,7 +314,7 @@ def _try_download(yahoo_symbol: str) -> pd.DataFrame | None:
     last_err = None
     for attempt in range(2):
         try:
-            df = yf.download(ticker, period="1y", progress=False, auto_adjust=True)
+            df = yf.download(ticker, period="1y", progress=False, auto_adjust=False)
             if df is not None and not df.empty:
                 return df
         except Exception as exc:
@@ -394,7 +388,7 @@ def fetch_and_store(conn, symbols: list, batch_size: int = 50):
             try:
                 data = yf.download(
                     tickers, period="1y", group_by="ticker",
-                    threads=True, progress=False, auto_adjust=True,
+                    threads=True, progress=False, auto_adjust=False,
                 )
                 records  = []
                 retry    = []
@@ -484,7 +478,7 @@ def fetch_indices(conn) -> None:
 
     for label, ticker in _get_index_tickers().items():
         try:
-            df = yf.download(ticker, period="2y", progress=False, auto_adjust=True)
+            df = yf.download(ticker, period="2y", progress=False, auto_adjust=False)
             if df is None or df.empty:
                 print(f"[BACKFILL] No data for index {ticker}")
                 continue
@@ -553,7 +547,7 @@ def gap_fill(conn, lookback_days: int = 30) -> None:
         try:
             data = yf.download(
                 tickers, start=cutoff, group_by="ticker",
-                threads=True, progress=False, auto_adjust=True,
+                threads=True, progress=False, auto_adjust=False,
             )
             records = []
             for symbol, ticker in zip(batch, tickers):
@@ -576,7 +570,7 @@ def gap_fill(conn, lookback_days: int = 30) -> None:
             existing_dates = {str(r[0])[:10] for r in conn.execute(
                 "SELECT date FROM stock_ohlcv WHERE symbol=? AND date>=?", (label, cutoff_d)
             ).fetchall()}
-            df = yf.download(ticker, start=cutoff, progress=False, auto_adjust=True)
+            df = yf.download(ticker, start=cutoff, progress=False, auto_adjust=False)
             if df is not None and not df.empty:
                 if isinstance(df.columns, pd.MultiIndex):
                     df.columns = df.columns.get_level_values(0)

@@ -947,3 +947,7 @@ Shadow arm pushed and live. Open from the checks: AF-20261127-01/-02/-03. Check 
 ## 2026-12-21 (Claude) - docs audit
 
 - AF-20261221-08: `measurement.md` is a short rulebook now; put narratives in `docs/measurement-history.md` and grep `.claude/skills`, root `*.md` and memory for the old figure whenever a verdict changes. AF-20261221-09: `market_holidays` has no 2027 rows.
+
+## 2026-12-21 (Claude) - harness controls
+
+- AF-20261221-10: `stock_ohlcv` is split-only, so any Yahoo download into it needs `auto_adjust=False`. A FAIL means "loses after cost" or "not proven"; say which and quote the smallest provable edge.

@@ -1,0 +1,27 @@
+C4 share of random-entry setups that PASS (rule: net>0, p<0.05/23, both halves >0), by planted gross gain per 10-day trade
+   mean cost used 0.29 %
+C5 columns: web view (entry at signal close, no cost, no benchmark) mean and win rate | next-open gross | excess over universe | net | t | smallest gross excess it could have proved (3.9 se + cost) | verdict on file
+   any eligible stock, any day    web   0.65% win   49% |  0.65
+   20-day breakout                web   0.98% win   50% |  0.64 |  0.11 |  -0.37 | -2.53 |  0.85 | clearly loses after cost | FAIL n=13182
+   55-day breakout                web   0.98% win   50% |  0.62 |  0.07 |  -0.35 | -2.17 |  0.90 | clearly loses after cost | FAIL n=11295
+   52-week high + volume          web   1.13% win   51% |  0.76 |  0.11 |  -0.25 | -1.35 |  1.00 | cannot tell from zero | FAIL n=7756
+   Pullback to 20 EMA             web   0.79% win   49% |  0.74 |  0.13 |  -0.27 | -1.94 |  0.83 | cannot tell from zero | FAIL n=17745
+   Pullback to 50 SMA             web   0.58% win   48% |  0.50 | -0.01 |  -0.44 | -4.22 |  0.69 | clearly loses after cost | FAIL n=18444
+   RSI(2) dip                     web   0.97% win   52% |  1.16 |  0.37 |  -0.12 | -1.10 |  0.70 | cannot tell from zero | FAIL n=26313
+   3 down days in uptrend         web   0.98% win   51% |  1.11 |  0.45 |  -0.05 | -0.40 |  0.77 | cannot tell from zero | FAIL n=19337
+   Close under lower Bollinger    web   1.30% win   54% |  1.51 |  0.22 |  -0.36 | -2.15 |  0.94 | clearly loses after cost | FAIL n=8628
+   Volatility squeeze break       web   0.45% win   47% |  0.13 |  0.03 |  -0.50 | -2.40 |  1.11 | clearly loses after cost | FAIL n=2938
+   NR7 breakout                   web   0.62% win   49% |  0.44 |  0.11 |  -0.18 | -1.19 |  0.87 | cannot tell from zero | FAIL n=13001
+   Inside-day breakout            web   0.79% win   49% |  0.61 |  0.13 |  -0.17 | -1.03 |  0.92 | cannot tell from zero | FAIL n=8129
+   Bull flag                      web   1.06% win   50% |  0.73 | -0.13 |  -0.36 | -1.36 |  1.32 | cannot tell from zero | FAIL n=3046
+   EMA20/SMA50 cross              web   0.86% win   50% |  0.83 |  0.49 |  -0.04 | -0.31 |  0.85 | cannot tell from zero | FAIL n=6770
+   Golden cross                   web   0.76% win   49% |  0.70 |  0.03 |   0.09 |  0.42 |  1.10 | cannot tell from zero | FAIL n=3102
+   MACD cross > 0                 web   0.81% win   49% |  0.62 |  0.17 |  -0.30 | -2.02 |  0.87 | clearly loses after cost | FAIL n=10442
+   Supertrend flip                web   0.56% win   48% |  0.29 | -0.07 |  -0.55 | -3.32 |  0.93 | clearly loses after cost | FAIL n=7740
+   ADX trend dip-buy              web   0.91% win   49% |  0.79 |  0.17 |  -0.29 | -1.66 |  0.97 | cannot tell from zero | FAIL n=9563
+   Bullish engulfing @EMA         web   0.38% win   48% |  0.28 | -0.09 |  -0.37 | -2.57 |  0.84 | clearly loses after cost | FAIL n=7452
+   Hammer @MA                     web   0.70% win   50% |  0.74 |  0.10 |  -0.34 | -2.42 |  0.83 | clearly loses after cost | FAIL n=10443
+   Pocket pivot                   web   0.65% win   48% |  0.52 |  0.16 |  -0.13 | -1.00 |  0.80 | cannot tell from zero | FAIL n=10201
+   Gap & go                       web   0.87% win   48% |  0.40 | -0.33 |  -0.76 | -2.44 |  1.50 | clearly loses after cost | FAIL n=2145
+   VCP tightening break           web   1.27% win   52% |  0.95 |  0.35 |  -0.01 | -0.07 |  0.88 | cannot tell from zero | FAIL n=9114
+   RS leader dip-buy              web   0.97% win   50% |  0.83 |  0.22 |  -0.25 | -1.54 |  0.92 | cannot tell from zero | FAIL n=10772

@@ -1,8 +1,8 @@
 """
 OHLCV data-quality guard.
 
-stock_ohlcv is already split/dividend-adjusted (backfill_ohlcv uses yf auto_adjust=True), so
-real corporate actions don't create cliffs. The phantom day-over-day jumps that poison
+stock_ohlcv is split-adjusted, not dividend-adjusted (AF-20261221-10), so splits and bonuses
+don't create cliffs. The phantom day-over-day jumps that poison
 outcome labels are instead (a) bad/duplicate prints from the source feed and (b) the seam
 where raw live appends meet adjusted history around a recent split.
 

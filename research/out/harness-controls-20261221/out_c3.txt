@@ -1,0 +1,7 @@
+rebalances 70 median names 952
+IC 0.00 gross excess  0.025%  net excess -0.445%  mean t -2.39  share of 20 seeds with t>=2: 0.00
+IC 0.02 gross excess  0.437%  net excess -0.033%  mean t -0.23  share of 20 seeds with t>=2: 0.05
+IC 0.03 gross excess  0.638%  net excess  0.168%  mean t  0.81  share of 20 seeds with t>=2: 0.15
+IC 0.04 gross excess  0.851%  net excess  0.381%  mean t  1.90  share of 20 seeds with t>=2: 0.55
+IC 0.05 gross excess  1.060%  net excess  0.590%  mean t  2.99  share of 20 seeds with t>=2: 0.90
+IC 0.10 gross excess  2.101%  net excess  1.631%  mean t  8.26  share of 20 seeds with t>=2: 1.00

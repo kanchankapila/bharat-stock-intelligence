@@ -80,8 +80,8 @@ def fetch_one(sym: str, session: requests.Session, from_year: int) -> tuple:
 
 def ensure_adjustment_basis_column(conn) -> None:
     """Fixed 2026-07-30 (Finding #6, full-stack audit): this writer produces SPLIT-ONLY
-    adjusted prices; the weekly backfill_ohlcv.py (yfinance auto_adjust=True) produces
-    SPLIT+DIVIDEND adjusted prices for the same table -- verified live (ITC.NS, 2026-07-30):
+    adjusted prices; until 2026-12-21 the weekly backfill_ohlcv.py (yfinance auto_adjust=True) produced
+    SPLIT+DIVIDEND adjusted prices for the same table (it is split-only now, AF-20261221-10) -- verified live (ITC.NS, 2026-07-30):
     yfinance's dividend adjustment alone shifted a 90-day-old bar by ~2.65%, a real,
     material discontinuity at whichever row the two writers' date ranges meet, worst for
     high-yield names. Tagging every row with which basis wrote it is the safe, additive

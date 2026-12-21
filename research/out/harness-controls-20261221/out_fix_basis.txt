@@ -1,0 +1,4 @@
+bars with a small false step in: 7955 ; single odd bars (step out and straight back): 2116 in 464 names
+   single odd bars by year {'2021': 713, '2022': 456, '2023': 417, '2024': 51, '2025': 18, '2026': 461} worst dates {'2026-06-02': 251, '2026-02-01': 100, '2026-06-30': 23, '2026-07-16': 14, '2026-06-16': 13, '2026-06-04': 12}
+2025-05-12: names stepping 1056 mean step % -1.07
+bars from 2025-05-12 on, 0.1-15% off raw: 110339 in 1280 names

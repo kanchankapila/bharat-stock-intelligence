@@ -1514,6 +1514,7 @@ def _summarize(df: pd.DataFrame, factor: str, rebalance_days: int, top_k: int,
         'benchmark_sane': benchmark_sane,
         'net_excess_vs_universe_pct': round(float(excess.mean()), 4),
         'excess_t_stat': round(t_stat(excess), 2),
+        'smallest_provable_edge_pct': round(smallest_provable_edge(excess), 4),
         'pct_periods_beating_universe': round(float((excess > 0).mean() * 100), 1),
         'avg_oneway_turnover': round(float(df['turnover'].mean()), 3),
         'annual_cost_drag_pct': round(float(df['cost_pct'].mean() * per_yr), 2),
@@ -1629,6 +1630,14 @@ def regime_breakdown(periods: pd.DataFrame, labels: pd.Series, min_periods: int 
     return sorted(out, key=lambda r: r['regime'])
 
 
+def smallest_provable_edge(excess: pd.Series) -> float:
+    """The true mean excess that a sample this long and this noisy would show at t >= 2 four times in five."""
+    s = excess.dropna()
+    if len(s) < 2 or s.std() == 0:
+        return float('nan')
+    return float((2.0 + 0.84) * s.std() / math.sqrt(len(s)))
+
+
 def _print(r: dict) -> None:
     ls = ' [LONG/SHORT]' if r['long_short'] else ''
     print(f"\n{'='*78}\n{r['factor']}{ls}  |  rebalance {r['rebalance_days']}d  |  "
@@ -1683,7 +1692,9 @@ def _print(r: dict) -> None:
 
     t = r['excess_t_stat']
     if not (isinstance(t, float) and math.isnan(t)) and abs(t) < 2.0:
-        print(f"\n  VERDICT: NOT significant (|t|={abs(t):.2f} < 2). Do not trade this.")
+        print(f"\n  VERDICT: NOT significant (|t|={abs(t):.2f} < 2). Do not trade this.\n"
+              f"     This sample would usually miss a true excess under {r['smallest_provable_edge_pct']}% per "
+              f"period, so it is not evidence of no edge either.")
     elif r['net_excess_vs_universe_pct'] <= 0:
         print("\n  VERDICT: significant but NEGATIVE net of costs. Useful only as an exclusion.")
     else:

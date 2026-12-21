@@ -13137,3 +13137,10 @@ Closed AF-20261127-06, AF-20261120-02 and AF-20261119-24 on live reads (11:22-11
 - `docClaims.test.ts` pinned narrative phrases inside `measurement.md`; those pins now read the history file.
 - Open: the 2027 holiday calendar is empty (AF-20261221-09). `bugs-*.md`, `data-sources.md` and `ml-model-bugs.md` (44-70 KB each) were read for accuracy only in part and not condensed.
 - Tests: `.claude/hooks`, `staleForecasts`, `docClaims` 104 passed; `test_trade_journal.py` 27 passed; `doc:numbers:check`, `findings:check`, `backlog:check` OK. Full suites not run.
+
+## 2026-12-21 (Claude) - are the tests or the data wrong? controls run
+
+- Controls with pass marks written first (AF-20261221-10, `research/out/harness-controls-20261221/`): prices match NSE on 99.66% of name-days, both harnesses recover planted effects, and our momentum book tracks the real Nifty200 Momentum 30 ETF (0.80, after an amendment for ETF splits).
+- Fixed: two Yahoo writers stored dividend-adjusted prices in a split-only table; `factor_backtest` now prints the smallest edge its sample could prove.
+- Re-grading the 23 setups on repaired prices still gives 0 of 23. Ten lose clearly after costs, thirteen are too close to zero to tell.
+- Open: rewriting 106,716 stored bars (AF-20261221-11, needs the owner). The official 2027 holiday list was not found (AF-20261221-09).

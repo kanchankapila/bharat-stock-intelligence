@@ -71,6 +71,8 @@ Only a result past step 4 may change a weight, a size or a label, and that is an
 
 **Returns**
 - One price basis per window. Returns must not cross an unadjusted split, bonus, demerger or rename.
+  `stock_ohlcv` is split-only. About 106,700 bars from 2025-05-12 still carry dividend scaling (1,056 names step down 1.07% that day) until
+  AF-20261221-11 is applied; no setup verdict depended on it.
 - Winsorise forward returns per date at 1% and 99% for ranking work, and print the raw result beside any mean or excess built on
   clipped returns: clipping has turned t 1.6 into t 4.4 here (2026-10-21).
 - Returns are price-only and pre-tax. Compare price-only with price-only: never against a total-return index.
@@ -89,8 +91,15 @@ Only a result past step 4 may change a weight, a size or a label, and that is an
   `factor_backtest.py` periods are already disjoint, so do not divide those again.
 - Under 20 effective dates, or under one year of book periods, the verdict is LOW-DATA. Say what effect the sample could have
   detected; "no evidence at this size" is not "no edge".
+- A FAIL has two meanings; say which. **Loses after cost**: net t of -2 or below. **Not proven**: the interval still holds a useful
+  edge, so quote the smallest edge the sample could prove (`factor_backtest` prints `smallest_provable_edge_pct`). Neither is
+  tradeable. Measured 2026-12-21 (AF-20261221-10): a 5.8-year monthly top-50 book detects an IC of 0.03 in 3 of 20 runs and 0.05 in 18 of 20;
+  a 10-session setup with 5,000 trades needs about 0.75% gross a trade. (The split is a judgement made after those results.)
 - Run a random control through the same code. It must read about zero gross. Reproduce a known result before trusting a new or
   changed harness, and add a placebo when a component joins a blend.
+- The factor and 23-setup harnesses passed such controls on 2026-12-21: planted scores were recovered at the expected size, and a momentum
+  book built from `stock_ohlcv` tracked the listed Nifty200 Momentum 30 ETF (weekly excess correlation 0.80, after an amendment).
+  Method and limits: `research/out/harness-controls-20261221/README.md`.
 - Hold out by time, purge by the label horizon, embargo. Pre-register the rule, the universe, the cost and the number of tests in
   `docs/audits/` and commit it first. One look; a failed test is not rerun with another construction to rescue it.
 
