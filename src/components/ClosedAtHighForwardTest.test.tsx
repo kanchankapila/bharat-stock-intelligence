@@ -31,3 +31,15 @@ describe('ClosedAtHighForwardTest in-trade panel when NSE file lags', () => {
     expect(render('2026-12-16')).not.toContain('already sold');
   });
 });
+
+// From 09:15 the open after latest_session has happened, so no heading may call it "next" or the trades "now".
+describe('ClosedAtHighForwardTest headings stay true at any hour', () => {
+  it('names the session instead of saying next or now', () => {
+    const html = render('2026-12-16');
+    expect(html).toContain('Eligible for the open after 2026-12-16');
+    expect(html).toContain('Latest trades');
+    expect(html).toContain('exits at the open after it');
+    // The section title "next open to the following open" describes the rule, so it stays.
+    expect(html).not.toMatch(/for the next open|at the next open|if the next open|In the trade now/);
+  });
+});

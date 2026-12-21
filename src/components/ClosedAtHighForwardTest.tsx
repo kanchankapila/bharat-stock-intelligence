@@ -111,8 +111,8 @@ export function ClosedAtHighForwardTest({ onSelectStock }: { onSelectStock: (sym
           <div className="grid gap-4 xl:grid-cols-2">
             <div className="overflow-hidden rounded-xl border border-slate-800">
               <div className="border-b border-slate-800 bg-slate-950/50 px-3 py-2">
-                <p className="text-xs font-bold text-white">Eligible for the next open</p>
-                <p className="text-[10px] text-slate-500">Closed at the high on {live?.latest_session ?? '—'}; buy only if the next open is below the max entry price</p>
+                <p className="text-xs font-bold text-white">Eligible for the open after {live?.latest_session ?? '—'}</p>
+                <p className="text-[10px] text-slate-500">Closed at the high on {live?.latest_session ?? '—'}; buy only if that open is below the max entry price</p>
                 {lagged && (
                   <p className="mt-1 text-[10px] font-semibold text-amber-400">
                     NSE's file for {lagged} is not loaded yet, so this list is for an open that has already passed. It is rebuilt at 07:50 IST.
@@ -144,8 +144,8 @@ export function ClosedAtHighForwardTest({ onSelectStock }: { onSelectStock: (sym
 
             <div className="overflow-hidden rounded-xl border border-slate-800">
               <div className="border-b border-slate-800 bg-slate-950/50 px-3 py-2">
-                <p className="text-xs font-bold text-white">In the trade now</p>
-                <p className="text-[10px] text-slate-500">Closed at the high on {live?.in_trade_formed ?? '—'}; entered at the {live?.latest_session ?? '—'} open, exits at the next open</p>
+                <p className="text-xs font-bold text-white">Latest trades</p>
+                <p className="text-[10px] text-slate-500">Closed at the high on {live?.in_trade_formed ?? '—'}; entered at the {live?.latest_session ?? '—'} open, exits at the open after it</p>
                 {lagged && (
                   <p className="mt-1 text-[10px] font-semibold text-amber-400">
                     NSE's file for {lagged} is not loaded yet: these trades were already sold at the {lagged} open. It is rebuilt at 07:50 IST.
