@@ -75,7 +75,7 @@ def get_top_conviction_picks(limit: int = 10, min_score: float = 60.0) -> List[D
 
 
 def analyze_stock_risk(symbol: str) -> Dict[str, Any]:
-    """Retrieves risk score breakdown, volatility metrics, and score details for a given symbol."""
+    """Retrieves the official recommendation, component scores and volatility metrics for a symbol."""
     conn = connect()
     try:
         score_row = conn.execute(
@@ -86,9 +86,18 @@ def analyze_stock_risk(symbol: str) -> Dict[str, Any]:
             [symbol],
         ).fetchone()
 
+        official = conn.execute(
+            """SELECT unified_score, classification, computed_at FROM unified_recommendations
+               WHERE symbol = ? AND computed_at = (SELECT MAX(computed_at) FROM unified_recommendations)""",
+            [symbol],
+        ).fetchone()
+
         return {
             "symbol": symbol,
-            "stock_scores": dict(score_row) if score_row else None,
+            "official_recommendation": dict(official) if official else None,
+            # A component, not a verdict: its own classification/confidence disagree with the ranking.
+            "stock_scores": {k: v for k, v in dict(score_row).items()
+                             if k not in ("classification", "confidence")} if score_row else None,
             "technical_signals": dict(tech_row) if tech_row else None,
             "probability_note": (
                 "Win probability fields are model outputs, not validated trade win probabilities; "

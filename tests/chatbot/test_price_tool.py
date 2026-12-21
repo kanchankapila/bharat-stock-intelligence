@@ -58,6 +58,8 @@ def test_get_earnings_calendar_returns_dict_with_expected_keys(pg_conn, monkeypa
             technical_score REAL, signal_generated_at TEXT);
         CREATE TABLE stock_scores (symbol TEXT, timeframe TEXT, score REAL, classification TEXT,
             confidence REAL, top_domain TEXT, PRIMARY KEY (symbol, timeframe));
+        CREATE TABLE unified_recommendations (symbol TEXT, computed_at TEXT, unified_score REAL,
+            classification TEXT);
     """)
     conn.execute("INSERT INTO nse_stocks VALUES ('INFY','Infosys Ltd','IT','Software')")
     conn.execute("INSERT INTO unified_signals VALUES ('INFY','technical','Bullish',62.0,'2026-08-03T18:00:00')")

@@ -156,6 +156,12 @@ server.tool(
         };
       }
 
+      // The verdict. stock_scores below is a component and its own classification disagrees with it.
+      const official = await dbGet(`
+        SELECT unified_score, classification, computed_at FROM unified_recommendations
+        WHERE symbol = ? AND computed_at = (SELECT MAX(computed_at) FROM unified_recommendations)
+      `, [sym]) as any;
+
       // 2. Quantitative / Strategy Scoring (both horizons)
       const scores = await dbAll("SELECT * FROM stock_scores WHERE symbol = ?", [sym]) as any[];
       const factorBreakdowns = await dbAll("SELECT * FROM stock_factor_breakdown WHERE symbol = ?", [sym]) as any[];
@@ -206,14 +212,18 @@ server.tool(
         markdown += `* **1-Month Return:** ${quantScores.return_1m?.toFixed(2) || "0.00"}% | **3-Month Return:** ${quantScores.return_3m?.toFixed(2) || "0.00"}%\n\n`;
       }
 
-      // Consensus scores
+      markdown += `## 🎯 Official Recommendation\n`;
+      markdown += official
+        ? `**${official.classification}** (ranking score ${official.unified_score?.toFixed(1)} of 100, run ${official.computed_at}). The score is a rank, not a probability.\n\n`
+        : `Not in the latest ranking run, so there is no current recommendation.\n\n`;
+
+      // Component scores
       if (scores.length > 0) {
-        markdown += `## 🧬 Consensus Scoring Models\n`;
+        markdown += `## 🧬 Component Scores (screeners and news, not a recommendation)\n`;
         for (const score of scores) {
           const breakdown = factorBreakdowns.find(b => b.timeframe === score.timeframe);
           markdown += `### Timeframe: \`${score.timeframe}\`\n`;
-          markdown += `* **Score:** ${score.score?.toFixed(2) || "N/A"} (Confidence: ${(score.confidence * 100).toFixed(0)}%)\n`;
-          markdown += `* **Classification:** **${score.classification}** (Primary Driver: ${score.top_domain ?? "n/a"})\n`;
+          markdown += `* **Score:** ${score.score?.toFixed(2) || "N/A"} (Primary Driver: ${score.top_domain ?? "n/a"})\n`;
           if (breakdown) {
             markdown += `* **Factor Breakdown:** Technical: ${breakdown.technical?.toFixed(2) || 0} | Fundamental: ${breakdown.fundamental?.toFixed(2) || 0} | Momentum: ${breakdown.momentum?.toFixed(2) || 0} | Valuation: ${breakdown.valuation?.toFixed(2) || 0} | Delivery: ${breakdown.delivery?.toFixed(2) || 0}\n`;
           }

@@ -13152,6 +13152,16 @@ Closed AF-20261127-06, AF-20261120-02 and AF-20261119-24 on live reads (11:22-11
 - Corrected two module docstrings that claimed more than testing showed (`relative_strength.py`, `market_breadth.py`), and garbled characters on the sector RRG tab.
 - A test fails if a term points at a module that does not mention it.
 
+## 2026-12-21 (Claude) - assistants serve the official verdict
+
+- Owner asked whether model limits explain the ambiguity. Audit of the 34 score/signal tables: most are inputs, history or labels,
+  not competing verdicts. The live ambiguity was several readers serving different verdicts under one name (AF-20261221-13 to -16).
+- Chatbot tools, the Python MCP risk tool and `mcpServer.ts` now take Buy/Sell from the latest `unified_recommendations` run;
+  a name outside that run shows no verdict. The bullish earnings list no longer includes unranked names.
+- The chatbot's fundamental filter compared percent thresholds with stored fractions (ROE > 12 matched 1 of 2,339); fixed.
+- `chatbot` restarted 18:13 and verified through the running service. Full pytest not run (host memory). Open: a stock-profile question
+  overflows the local model's context; learned `signal_type_weights` reach the published score (AF-20261221-14, needs measurement).
+
 ## 2026-12-21 (Claude) - intraday bar repair and data checks (AF-20261221-05)
 
 - Exported, then repaired the bad 15m bars in production and re-graded the outcomes built on them. Counts and what is left open are in the ledger row.

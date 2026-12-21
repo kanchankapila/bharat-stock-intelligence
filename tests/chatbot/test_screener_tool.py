@@ -23,6 +23,9 @@ _DDL = """
         PRIMARY KEY(scan_id, mcsymbol)
     );
     CREATE TABLE nse_stocks (symbol TEXT PRIMARY KEY, name TEXT, sector TEXT, industry TEXT);
+    CREATE TABLE unified_recommendations (
+        symbol TEXT, computed_at TEXT, unified_score REAL, classification TEXT
+    );
     CREATE TABLE stock_scores (
         symbol TEXT, timeframe TEXT, score REAL, classification TEXT,
         confidence REAL, top_domain TEXT, PRIMARY KEY(symbol, timeframe)
@@ -43,6 +46,7 @@ def screener_db(pg_conn, monkeypatch):
     conn.execute("INSERT INTO nse_stocks VALUES ('TCS','TCS','IT','Software')")
     conn.execute("INSERT INTO stock_scores VALUES ('INFY','long_term',82.0,'Strong Buy',0.85,'Fundamental')")
     conn.execute("INSERT INTO stock_scores VALUES ('TCS','long_term',78.0,'Buy',0.80,'Technical')")
+    conn.execute("INSERT INTO unified_recommendations VALUES ('INFY','2026-12-21',76.0,'Buy')")
     conn.commit()
     return patch_tool_connect(monkeypatch, screener_tool, conn)
 
@@ -57,8 +61,8 @@ def test_get_screener_stocks_by_id(screener_db):
 def test_get_screener_stocks_enriched_with_scores(screener_db):
     results = get_screener_stocks("TL_001", db_path=screener_db)
     infy = next(r for r in results if r["symbol"] == "INFY")
-    assert infy["score"] == 82.0
-    assert infy["classification"] == "Strong Buy"
+    assert infy["unified_score"] == 76.0
+    assert infy["classification"] == "Buy"
 
 
 def test_search_screener_uses_chroma(screener_db):

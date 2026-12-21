@@ -38,6 +38,9 @@ def test_db(pg_conn, monkeypatch):
             classification TEXT, top_domain TEXT,
             PRIMARY KEY (symbol, timeframe)
         );
+        CREATE TABLE unified_recommendations (
+            symbol TEXT, computed_at TEXT, unified_score REAL, classification TEXT
+        );
         CREATE TABLE stock_factor_breakdown (
             symbol TEXT, timeframe TEXT,
             technical REAL, fundamental REAL, momentum REAL, valuation REAL,
@@ -74,12 +77,16 @@ def test_db(pg_conn, monkeypatch):
         ("HDFCBANK", "HDFC Bank", "Banking", "Private Bank"),
     ])
     conn.executemany("INSERT INTO stock_fundamentals VALUES (?,?,?,?,?,?,?,?,?,?)", [
-        ("INFY", 22.5, 4.2, 35.0, 12.0, 15.0, 0.1, 750000000000, 8, 2.5),
-        ("HDFCBANK", 18.0, 3.1, 16.5, 8.0, 10.0, 0.5, 1200000000000, 7, 1.2),
+        ("INFY", 22.5, 4.2, 0.35, 0.12, 0.15, 0.1, 750000000000, 8, 2.5),
+        ("HDFCBANK", 18.0, 3.1, 0.165, 0.08, 0.10, 0.5, 1200000000000, 7, 1.2),
     ])
     conn.executemany("INSERT INTO stock_scores VALUES (?,?,?,?,?,?)", [
         ("INFY", "long_term", 82.0, 0.85, "Strong Buy", "Fundamental"),
         ("HDFCBANK", "long_term", 74.0, 0.78, "Buy", "Technical"),
+    ])
+    conn.executemany("INSERT INTO unified_recommendations VALUES (?,?,?,?)", [
+        ("INFY", "2026-12-21", 76.0, "Buy"),
+        ("HDFCBANK", "2026-12-21", 72.0, "Hold"),
     ])
     conn.executemany("INSERT INTO stock_factor_breakdown VALUES (?,?,?,?,?,?)", [
         ("INFY", "long_term", 75.0, 88.0, 70.0, 80.0),
@@ -111,9 +118,10 @@ def test_get_stock_fundamentals_returns_full_profile(test_db):
     assert result["symbol"] == "INFY"
     assert result["name"] == "Infosys Ltd"
     assert result["trailing_pe"] == 22.5
-    assert result["return_on_equity"] == 35.0
-    assert result["score"] == 82.0
-    assert result["classification"] == "Strong Buy"
+    assert result["return_on_equity"] == pytest.approx(0.35)
+    assert result["unified_score"] == 76.0
+    assert result["classification"] == "Buy"
+    assert result["screener_news_score"] == 82.0
     assert result["technical_score"] == 75.0
 
 
@@ -141,8 +149,8 @@ def test_filter_stocks_combined_criteria(test_db):
     assert len(results) >= 1
     for r in results:
         assert r["trailing_pe"] < 25.0
-        assert r["return_on_equity"] > 10.0
-        assert r["score"] >= 70.0
+        assert r["return_on_equity"] > 0.10
+        assert r["unified_score"] >= 70.0
 
 
 def test_get_buy_signals_all(test_db):

@@ -60,17 +60,18 @@ def get_earnings_calendar(days_ahead: int = 14, db_path: str = DB_PATH) -> dict:
     signal_floor = (datetime.now() - timedelta(days=30)).strftime("%Y-%m-%d")
     bullish = conn.execute("""
         SELECT tas.symbol, ns.name, ns.sector, tas.signal_type AS trend,
-               tas.technical_score AS rsi, ss.score, ss.classification
+               tas.technical_score AS rsi, ur.unified_score, ur.classification
         FROM unified_signals tas
         JOIN nse_stocks ns ON tas.symbol = ns.symbol
-        LEFT JOIN stock_scores ss ON tas.symbol = ss.symbol AND ss.timeframe = 'long_term'
+        LEFT JOIN unified_recommendations ur ON ur.symbol = tas.symbol
+             AND ur.computed_at = (SELECT MAX(computed_at) FROM unified_recommendations)
         WHERE tas.signal_source = 'technical' AND tas.signal_type = 'Bullish'
           AND tas.signal_generated_at >= ?
           AND tas.signal_generated_at = (
               SELECT MAX(u2.signal_generated_at) FROM unified_signals u2
               WHERE u2.symbol = tas.symbol AND u2.signal_source = 'technical')
-          AND (ss.classification IN ('Buy','Strong Buy') OR ss.classification IS NULL)
-        ORDER BY ss.score DESC
+          AND ur.classification IN ('Buy','Strong Buy')
+        ORDER BY ur.unified_score DESC NULLS LAST, tas.symbol
         LIMIT 20
     """, (signal_floor,)).fetchall()
     conn.close()

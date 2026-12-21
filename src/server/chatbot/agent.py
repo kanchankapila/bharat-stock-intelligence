@@ -97,7 +97,7 @@ Return JSON with these optional fields (null if not specified):
 - pb_lt: maximum Price-to-Book ratio
 - roe_gt: minimum Return on Equity in %
 - revenue_growth_gt: minimum revenue growth in %
-- min_score: minimum AI score (0-100), default 55
+- min_score: minimum unified_score (0-100), default 55
 
 For vague queries like "fundamentally strong but cheap" or "undervalued quality stocks", use:
 pe_lt: 25, pb_lt: 3, roe_gt: 12, min_score: 60

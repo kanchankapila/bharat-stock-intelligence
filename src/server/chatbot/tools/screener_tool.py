@@ -28,24 +28,26 @@ def get_embedding_fn():
 
 
 def get_screener_stocks(scan_id: str, db_path: str = DB_PATH) -> list[dict]:
-    """Fetch constituent stocks for a screener id, enriched with AI scores."""
+    """Fetch constituent stocks for a screener id, with the official ranking."""
     conn = connect()
 
     rows = conn.execute("""
         SELECT tss.symbol, ns.name, ns.sector,
-               ss.score, ss.classification
+               ur.unified_score, ur.classification
         FROM trendlyne_screener_stocks tss
         JOIN nse_stocks ns ON tss.symbol = ns.symbol
-        LEFT JOIN stock_scores ss ON tss.symbol = ss.symbol AND ss.timeframe = 'long_term'
+        LEFT JOIN unified_recommendations ur ON ur.symbol = tss.symbol
+             AND ur.computed_at = (SELECT MAX(computed_at) FROM unified_recommendations)
         WHERE tss.screener_id = ?
         UNION
         SELECT mss.symbol, ns.name, ns.sector,
-               ss.score, ss.classification
+               ur.unified_score, ur.classification
         FROM moneycontrol_screener_stocks mss
         JOIN nse_stocks ns ON mss.symbol = ns.symbol
-        LEFT JOIN stock_scores ss ON mss.symbol = ss.symbol AND ss.timeframe = 'long_term'
+        LEFT JOIN unified_recommendations ur ON ur.symbol = mss.symbol
+             AND ur.computed_at = (SELECT MAX(computed_at) FROM unified_recommendations)
         WHERE mss.scan_id = ?
-        ORDER BY score DESC
+        ORDER BY unified_score DESC NULLS LAST, symbol
         LIMIT 30
     """, (scan_id, scan_id)).fetchall()
     conn.close()

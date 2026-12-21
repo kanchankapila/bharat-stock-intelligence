@@ -7,4 +7,10 @@ describe('stock profile probability disclosure', () => {
     expect(source.includes('**Win Probability:**')).toBe(false);
     expect(source.includes('Win probability unavailable: model outputs are not validated')).toBe(true);
   });
+
+  it('takes the profile verdict from unified_recommendations, not from a component score', () => {
+    const source = readFileSync(new URL('../mcpServer.ts', import.meta.url), 'utf8');
+    expect(source).toMatch(/FROM unified_recommendations[\s\S]{0,200}MAX\(computed_at\)/);
+    expect(source).not.toMatch(/score\.(classification|confidence)/);
+  });
 });

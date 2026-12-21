@@ -28,6 +28,8 @@ def agent_db(pg_conn, monkeypatch):
             market_cap REAL, piotroski_f_score INTEGER, dividend_yield REAL);
         CREATE TABLE stock_scores(symbol TEXT, timeframe TEXT, score REAL, confidence REAL,
             classification TEXT, top_domain TEXT, PRIMARY KEY(symbol, timeframe));
+        CREATE TABLE unified_recommendations(symbol TEXT, computed_at TEXT, unified_score REAL,
+            classification TEXT);
         CREATE TABLE stock_factor_breakdown(symbol TEXT, timeframe TEXT, technical REAL,
             fundamental REAL, momentum REAL, valuation REAL, PRIMARY KEY(symbol, timeframe));
         CREATE TABLE screener_master(scan_id TEXT PRIMARY KEY, name TEXT, source TEXT,
