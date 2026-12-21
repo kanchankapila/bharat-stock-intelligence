@@ -71,8 +71,8 @@ Only a result past step 4 may change a weight, a size or a label, and that is an
 
 **Returns**
 - One price basis per window. Returns must not cross an unadjusted split, bonus, demerger or rename.
-  `stock_ohlcv` is split-only. About 106,000 bars from 2025-05-12 still carry dividend scaling (1,056 names step down 1.07% that day) until
-  AF-20261221-11 is applied; the 23 daily setups were re-graded on repaired prices and none changed;
+  `stock_ohlcv` is split-only. 106,074 dividend-scaled bars from 2025-05-12 on were repaired on 2026-12-21 (AF-20261221-11), so a
+  study run earlier on 2025-26 bars used slightly different prices. The 23 daily setups were re-graded on repaired prices and none changed;
   other studies that use 2025-26 bars were not re-run.
 - Winsorise forward returns per date at 1% and 99% for ranking work, and print the raw result beside any mean or excess built on
   clipped returns: clipping has turned t 1.6 into t 4.4 here (2026-10-21).

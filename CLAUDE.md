@@ -31,6 +31,8 @@ subagents and hooks: `AGENTS.md`. Services, layout, hook enforcement and full ar
 | any accuracy / win-rate / IC / backtest number | `.claude/rules/measurement.md` |
 | a model, a promotion gate, a measurement harness | `.claude/rules/ml-model-bugs.md` |
 | `docs/audit-findings.md` — opening, updating or closing any finding | `.claude/rules/findings-ledger.md` |
+| an unfamiliar trading term (VCP, RRG, BOS, max pain) | `INDIAN_MARKET_TRADING_KNOWLEDGE.md`: vocabulary and ideas to test, never evidence |
+| what the product is for, its audience, page wording | `PRODUCT.md`, then `CONTEXT.md` |
 | **anything** — skim before writing Python or SQL | `.claude/rules/recurring-bugs.md` |
 
 `docs/session-log.md` is the historical changelog (over 12,000 lines and growing — never load it whole; grep a dated entry).

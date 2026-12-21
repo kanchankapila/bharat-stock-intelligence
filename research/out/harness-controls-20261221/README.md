@@ -58,3 +58,5 @@ year at t 2.01, which does not survive 13 tests. Nifty200 Momentum 30 is -2.0% a
 option or fundamental inputs.
 
 Files: `load.py` caches prices, `c1c2.py`, `c3.py`, `c4c5.py`, `fix_basis.py`; `first_run_c1c2.txt` is the unamended C2 output.
+
+**Later the same day (16:04 IST):** the repair was applied to production (AF-20261221-11). The figures above were measured before it.
