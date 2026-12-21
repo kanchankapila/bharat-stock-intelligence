@@ -955,3 +955,11 @@ Shadow arm pushed and live. Open from the checks: AF-20261127-01/-02/-03. Check 
 ## 2026-12-21 (Claude) - glossary
 
 - A changed verdict in `measurement.md` must also change `status` and `evidence` in `src/shared/glossary.json`; users read them as hover text.
+
+## 2026-12-21 (Claude) - intraday bar repair and data checks (AF-20261221-05)
+
+- Exported, then repaired the bad 15m bars in production and re-graded the outcomes built on them. Counts and what is left open are in the ledger row.
+- A zero price is a -100% fall on a Buy and a +100% WIN on a Sell. The first damage count looked only at Buys and missed 2,436 rows.
+- On 12-18 the jobs stopped about 12:00. A partial past session is never refetched, so only the new core-universe check would have shown it.
+- Added six data-quality checks (zero price, outside exchange range, copied bars, impossible outcomes, core daily, core intraday).
+- Re-run intraday setups on the repaired bars: all three still lose after costs.

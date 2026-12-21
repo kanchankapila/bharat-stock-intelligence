@@ -13151,3 +13151,11 @@ Closed AF-20261127-06, AF-20261120-02 and AF-20261119-24 on live reads (11:22-11
 - Pages show it on hover, focus or tap through `TermText.tsx`. The backend reads the same file: `python -m ontology term <term or file.py>`.
 - Corrected two module docstrings that claimed more than testing showed (`relative_strength.py`, `market_breadth.py`), and garbled characters on the sector RRG tab.
 - A test fails if a term points at a module that does not mention it.
+
+## 2026-12-21 (Claude) - intraday bar repair and data checks (AF-20261221-05)
+
+- Exported, then repaired the bad 15m bars in production and re-graded the outcomes built on them. Counts and what is left open are in the ledger row.
+- A zero price is a -100% fall on a Buy and a +100% WIN on a Sell. The first damage count looked only at Buys and missed 2,436 rows.
+- On 12-18 the jobs stopped about 12:00. A partial past session is never refetched, so only the new core-universe check would have shown it.
+- Added six data-quality checks (zero price, outside exchange range, copied bars, impossible outcomes, core daily, core intraday).
+- Re-run intraday setups on the repaired bars: all three still lose after costs.

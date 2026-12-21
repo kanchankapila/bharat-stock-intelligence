@@ -457,7 +457,7 @@ Split out of `recurring-bugs.md` (the index) on 2026-09-26 so each area loads on
 
 ## A vendor's empty slot stored as a price of 0 (2026-12-21, AF-20261221-05)
 
-- **A writer that stores what the vendor sends turns an empty slot into a 100% fall.** 1,767 15m bars priced 0 booked STOP_LOSS and a -100% excursion on about 6,000 graded outcomes while every freshness check stayed green. Filter at the SHARED upsert (a second writer calls it directly, skipping the parser) and in the reader that grades, because stored rows outlive the writer fix. **Tell:** `min(low) <= 0` on a price table, or an excursion column at -100.
+- **A writer that stores what the vendor sends turns an empty slot into a 100% fall.** 1,767 15m bars priced 0 booked STOP_LOSS and a -100% excursion on about 6,000 graded outcomes while every freshness check stayed green. Filter at the SHARED upsert (a second writer calls it directly, skipping the parser) and in the reader that grades, because stored rows outlive the writer fix. **Tell:** `min(low) <= 0` on a price table, or an excursion column at -100. On a Sell signal the same zero reads as exactly +100% and a WIN, so check both directions (2,436 such rows).
 
 ## Price-derived factor tables and their cleanups (2026-11-15, AF-20261112-12)
 

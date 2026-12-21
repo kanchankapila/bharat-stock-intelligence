@@ -1342,6 +1342,44 @@ describe('audit regression guards (2026-08-11)', () => {
     expect(c.sql).toContain('exit_price IS NULL');
   });
 
+  it('the AF-20261221-05 intraday checks fail on the damage they were written for and pass without it', () => {
+    const zero = find('intraday-ohlcv-bar-plausibility');
+    expect(zero.evaluate({ bad: 3, total: 1000 }, now).status).toBe('fail');
+    expect(zero.evaluate({ bad: 0, total: 1000 }, now).status).toBe('pass');
+    expect(zero.evaluate({ bad: 0, total: 0 }, now).status).toBe('warn');
+    const range = find('intraday-ohlcv-exchange-range');
+    expect(range.evaluate({ outside: 2300, compared: 2356, day: '2026-06-15' }, now).status).toBe('fail');
+    expect(range.evaluate({ outside: 7, compared: 2300, day: '2026-12-18' }, now).status).toBe('pass');
+    const copied = find('intraday-ohlcv-copied-bars');
+    expect(copied.evaluate({ groups: 3, widest: 2356 }, now).status).toBe('fail');
+    const a = copied.evaluate({ groups: 0, widest: 4, checked: 250000 }, now);
+    expect(a.status).toBe('pass');
+    expect(a.detail).not.toBe(copied.evaluate({ groups: 0, widest: 4, checked: 251000 }, now).detail);
+    expect(copied.evaluate({ groups: 0, widest: 0, checked: 0 }, now).status).toBe('warn');
+    const outcomes = find('outcomes-impossible-excursion');
+    expect(outcomes.evaluate({ impossible: 6009, checked: 90000 }, now).status).toBe('fail');
+    expect(outcomes.evaluate({ impossible: 0, checked: 90000 }, now).status).toBe('pass');
+    // A zero price on a Sell signal reads as exactly +100% and a WIN, not as a -100% fall.
+    expect(outcomes.sql).toContain('intraday_max_return_pct BETWEEN 99.99 AND 100.01');
+  });
+
+  it('core-universe checks page on one wrong bar and on a lost session, not on a normal day', () => {
+    const daily = find('core-universe-daily-bars');
+    expect(daily.critical).toBe(true);
+    expect(daily.evaluate({ traded: 949, bad: 0, age_days: 3, day: '2026-12-18' }, now).status).toBe('pass');
+    const one = daily.evaluate({ traded: 949, bad: 1, age_days: 1, day: '2026-12-18', names: 'ABC (no bar)' }, now);
+    expect(one.status).toBe('fail');
+    expect(one.detail).toContain('ABC (no bar)');
+    expect(daily.evaluate({ traded: 949, bad: 0, age_days: 6 }, now).status).toBe('fail');
+    expect(daily.evaluate({ traded: 0, bad: 0 }, now).status).toBe('fail');
+    const intraday = find('core-universe-intraday-bars');
+    expect(intraday.critical).toBe(true);
+    expect(intraday.evaluate({ traded: 949, wrong: 0, gaps: 0 }, now).status).toBe('pass');
+    expect(intraday.evaluate({ traded: 949, wrong: 0, gaps: 8, names: 'X (no bars)' }, now).status).toBe('warn');
+    expect(intraday.evaluate({ traded: 949, wrong: 1, gaps: 0, names: 'X (zero price)' }, now).status).toBe('fail');
+    expect(intraday.evaluate({ traded: 949, wrong: 0, gaps: 941, names: 'X (partial day)' }, now).status).toBe('fail');
+  });
+
   it('ohlcv-bar-plausibility catches mixed-scale daily ranges', () => {
     const check = find('ohlcv-bar-plausibility');
     expect(check.sql).toContain('high / NULLIF(low, 0) > 3');

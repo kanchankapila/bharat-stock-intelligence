@@ -1209,6 +1209,27 @@ def test_a_zero_price_intraday_bar_does_not_stop_out_a_trade(monkeypatch):
     assert ret > 0
 
 
+def test_recommendation_log_targeted_regrade_collects_and_writes_nothing():
+    """AF-20261221-05 repair: `keys` regrades resolved rows into `sink` without touching them."""
+    from outcome_resolver import resolve_recommendation_log
+    conn = make_reclog_db()
+    base = datetime.date.today() - datetime.timedelta(days=20)
+    for i in range(15, -1, -1):
+        conn.execute("INSERT INTO stock_ohlcv (symbol,date,open,high,low,close,volume) VALUES ('KEY',?,100,100,100,100,100000)",
+                     ((base - datetime.timedelta(days=i)).isoformat(),))
+    for off in range(1, 6):
+        conn.execute("INSERT INTO stock_ohlcv (symbol,date,open,high,low,close,volume) VALUES ('KEY',?,100,104,99,103,100000)",
+                     ((base + datetime.timedelta(days=off)).isoformat(),))
+    conn.execute("INSERT INTO recommendation_log (symbol, signal_date, horizon_days, outcome, actual_return_pct, status) "
+                 "VALUES ('KEY', ?, 5, 'LOSS', -100, 'RESOLVED')", (base.isoformat(),))
+    conn.commit()
+    rec_id = conn.execute("SELECT id FROM recommendation_log WHERE symbol='KEY'").fetchone()[0]
+    sink = []
+    resolve_recommendation_log(conn, horizon_days=5, keys=[rec_id], sink=sink)
+    assert [(p[0], p[3]) for p in sink] == [('WIN', rec_id)]
+    assert tuple(conn.execute("SELECT outcome, actual_return_pct FROM recommendation_log WHERE symbol='KEY'").fetchone()) == ('LOSS', -100)
+
+
 def _null_entry_case(raw_intraday=None, monkeypatch=None, status=None):
     from outcome_resolver import resolve_recommendation_log
     import outcome_resolver

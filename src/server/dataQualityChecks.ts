@@ -1267,6 +1267,157 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
     },
   },
   {
+    id: 'intraday-ohlcv-bar-plausibility',
+    label: 'intraday_ohlcv 15m bars have positive prices (last 7 days)',
+    category: 'ohlcv',
+    critical: true,
+    // AF-20261221-05: a vendor's empty slot stored as 0 stopped out ~6,000 graded outcomes while freshness stayed green.
+    sql: `SELECT COUNT(*) FILTER (WHERE open <= 0 OR high <= 0 OR low <= 0 OR close <= 0) AS bad, COUNT(*) AS total
+          FROM intraday_ohlcv WHERE interval = '15m' AND datetime >= NOW() - INTERVAL '7 days'`,
+    evaluate: (row) => {
+      const bad = Number(row?.bad) || 0;
+      const total = Number(row?.total) || 0;
+      if (bad > 0) return { status: 'fail', detail: `${bad} of ${total} bars carry a price of 0 or less` };
+      if (total === 0) return { status: 'warn', detail: 'No 15m bars in the last 7 days to evaluate' };
+      return { status: 'pass', detail: `0 of ${total} bars carry a price of 0 or less` };
+    },
+  },
+  {
+    id: 'intraday-ohlcv-exchange-range',
+    label: '15m bars stay inside the exchange day range (latest exchange session)',
+    category: 'ohlcv',
+    critical: false,
+    // AF-20261221-05: back-adjusted or wrong-instrument bars in the raw 15m table grade trades at false prices.
+    sql: `WITH d AS (SELECT MAX(date) AS d FROM nse_universe_history),
+          b AS (SELECT symbol, MAX(high) AS hi, MIN(low) AS lo FROM intraday_ohlcv
+                WHERE interval = '15m' AND low > 0
+                  AND datetime >= (SELECT d::timestamp AT TIME ZONE 'Asia/Kolkata' FROM d)
+                  AND datetime < (SELECT (d + 1)::timestamp AT TIME ZONE 'Asia/Kolkata' FROM d)
+                GROUP BY symbol)
+          SELECT COUNT(*) FILTER (WHERE b.hi > u.high * 1.02 OR b.lo < u.low * 0.98) AS outside,
+                 COUNT(*) AS compared, MAX(u.date)::text AS day
+          FROM b JOIN nse_universe_history u ON u.symbol = b.symbol AND u.date = (SELECT d FROM d)`,
+    evaluate: (row) => {
+      const outside = Number(row?.outside) || 0;
+      const compared = Number(row?.compared) || 0;
+      if (compared === 0) return { status: 'warn', detail: 'No symbol has both 15m bars and an exchange row for the latest session' };
+      const share = outside / compared;
+      const detail = `${outside} of ${compared} symbols have a 15m price more than 2% outside the exchange range on ${row?.day}`;
+      return { status: share > 0.05 ? 'fail' : share > 0.01 ? 'warn' : 'pass', detail };
+    },
+  },
+  {
+    id: 'intraday-ohlcv-copied-bars',
+    label: 'No identical 15m bar shared by many symbols (fixture or wrong-instrument rows)',
+    category: 'ohlcv',
+    critical: true,
+    // AF-20261221-05: a test wrote the same three bars for 2,356 symbols into production.
+    sql: `SELECT COUNT(*) FILTER (WHERE n > 20) AS groups, COALESCE(MAX(n), 0) AS widest, COALESCE(SUM(n), 0) AS checked
+          FROM (SELECT COUNT(*) AS n FROM intraday_ohlcv
+                WHERE interval = '15m' AND datetime >= NOW() - INTERVAL '7 days' AND volume > 0
+                GROUP BY datetime, open, high, low, close, volume) g`,
+    evaluate: (row) => {
+      const groups = Number(row?.groups) || 0;
+      const checked = Number(row?.checked) || 0;
+      if (groups > 0) return { status: 'fail', detail: `${groups} identical bar(s) shared by more than 20 symbols, the widest by ${row?.widest}` };
+      if (checked === 0) return { status: 'warn', detail: 'No traded 15m bars in the last 7 days to evaluate' };
+      return { status: 'pass', detail: `No bar among ${checked} traded bars is shared by more than 20 symbols` };
+    },
+  },
+  {
+    id: 'outcomes-impossible-excursion',
+    label: 'Graded outcomes have possible prices (last 7 days)',
+    category: 'scoring',
+    critical: false,
+    // AF-20261221-05: a -100% excursion or a zero exit price means the grader read a broken bar.
+    // On a Sell signal the same zero price reads as exactly +100% and books a WIN.
+    sql: `SELECT COUNT(*) FILTER (WHERE intraday_min_return_pct <= -90 OR exit_price <= 0
+                 OR intraday_max_return_pct BETWEEN 99.99 AND 100.01) AS impossible, COUNT(*) AS checked
+          FROM unified_signal_outcomes WHERE computed_at >= NOW() - INTERVAL '7 days'`,
+    evaluate: (row) => {
+      const n = Number(row?.impossible) || 0;
+      const detail = `${n} of ${Number(row?.checked) || 0} outcomes show a price of 0: a fall of 90% or more, exactly +100%, or an exit price of 0 or less`;
+      return { status: n > 100 ? 'fail' : n > 0 ? 'warn' : 'pass', detail };
+    },
+  },
+  {
+    id: 'core-universe-daily-bars',
+    label: 'Core names: every traded stock has a correct daily bar for the last session',
+    category: 'ohlcv',
+    critical: true,
+    // The core names are what gets served and graded first, so one wrong bar is worth a page.
+    // A later split/bonus back-adjusts the stored bar, so it is not compared for those names.
+    sql: `WITH s AS (SELECT MAX(date) AS d FROM nse_universe_history WHERE date < (NOW() AT TIME ZONE 'Asia/Kolkata')::date),
+          p AS (SELECT u.symbol,
+                  CASE WHEN o.symbol IS NULL THEN 'no bar'
+                       WHEN o.is_suspect = 1 THEN 'suspect'
+                       WHEN ABS(o.close / NULLIF(u.close, 0) - 1) > 0.01 AND NOT EXISTS (
+                              SELECT 1 FROM corporate_actions c WHERE c.symbol = u.symbol
+                              AND c.action_type IN ('SPLIT', 'BONUS') AND c.ex_date::text > u.date::text) THEN 'close differs'
+                  END AS why
+                FROM nse_universe_history u
+                JOIN nse_stocks n ON n.symbol = u.symbol AND n.core_universe
+                LEFT JOIN stock_ohlcv o ON o.symbol = u.symbol AND o.date = u.date
+                WHERE u.date = (SELECT d FROM s))
+          SELECT (SELECT d::text FROM s) AS day, (SELECT (NOW() AT TIME ZONE 'Asia/Kolkata')::date - d FROM s) AS age_days,
+                 COUNT(*) AS traded, COUNT(why) AS bad,
+                 (SELECT string_agg(symbol || ' (' || why || ')', ', ') FROM
+                    (SELECT symbol, why FROM p WHERE why IS NOT NULL ORDER BY symbol LIMIT 8) q) AS names
+          FROM p`,
+    evaluate: (row) => {
+      const traded = Number(row?.traded) || 0;
+      const bad = Number(row?.bad) || 0;
+      if (traded === 0) return { status: 'fail', detail: 'No core name has an exchange row for the last session' };
+      if (Number(row?.age_days) > 5) return { status: 'fail', detail: `The exchange file is ${row?.age_days} days old (${row?.day}), so the core bars are unchecked` };
+      if (bad > 0) return { status: 'fail', detail: `${bad} of ${traded} core names have a wrong daily bar on ${row?.day}: ${row?.names}` };
+      return { status: 'pass', detail: `${traded} core names have a matching daily bar on ${row?.day}` };
+    },
+  },
+  {
+    id: 'core-universe-intraday-bars',
+    label: 'Core names: complete and correct 15m bars for the last session',
+    category: 'ohlcv',
+    critical: true,
+    // 2026-12-18: the platform stopped at 12:00 and 941 core names lost the afternoon with every freshness
+    // check green. A full session is 25 bars; weekend special sessions are short by design and skip that test.
+    sql: `WITH s AS (SELECT MAX(date) AS d FROM nse_universe_history WHERE date < (NOW() AT TIME ZONE 'Asia/Kolkata')::date),
+          b AS (SELECT symbol, COUNT(*) AS n, MAX(high) AS hi, MIN(low) AS lo,
+                       COUNT(*) FILTER (WHERE open <= 0 OR high <= 0 OR low <= 0 OR close <= 0) AS z
+                FROM intraday_ohlcv
+                WHERE interval = '15m'
+                  AND datetime >= (SELECT d::timestamp AT TIME ZONE 'Asia/Kolkata' FROM s)
+                  AND datetime < (SELECT (d + 1)::timestamp AT TIME ZONE 'Asia/Kolkata' FROM s)
+                GROUP BY symbol),
+          p AS (SELECT u.symbol,
+                  CASE WHEN b.z > 0 THEN 'zero price'
+                       WHEN b.hi > u.high * 1.02 OR b.lo < u.low * 0.98 THEN 'outside range'
+                       WHEN b.symbol IS NULL THEN 'no bars'
+                       WHEN b.n < 20 AND EXTRACT(ISODOW FROM u.date) < 6 THEN 'partial day'
+                  END AS why
+                FROM nse_universe_history u
+                JOIN nse_stocks n ON n.symbol = u.symbol AND n.core_universe
+                LEFT JOIN b ON b.symbol = u.symbol
+                WHERE u.date = (SELECT d FROM s))
+          SELECT (SELECT d::text FROM s) AS day, COUNT(*) AS traded,
+                 COUNT(*) FILTER (WHERE why IN ('zero price', 'outside range')) AS wrong,
+                 COUNT(*) FILTER (WHERE why IN ('no bars', 'partial day')) AS gaps,
+                 (SELECT string_agg(symbol || ' (' || why || ')', ', ') FROM
+                    (SELECT symbol, why FROM p WHERE why IS NOT NULL
+                     ORDER BY why IN ('zero price', 'outside range') DESC, symbol LIMIT 8) q) AS names
+          FROM p`,
+    evaluate: (row) => {
+      const traded = Number(row?.traded) || 0;
+      const wrong = Number(row?.wrong) || 0;
+      const gaps = Number(row?.gaps) || 0;
+      if (traded === 0) return { status: 'fail', detail: 'No core name has an exchange row for the last session' };
+      const detail = `${wrong} wrong and ${gaps} missing or partial of ${traded} core names on ${row?.day}`
+        + (wrong + gaps > 0 ? `: ${row?.names}` : '');
+      // A handful of names have no 15m feed on a normal day (0-11 over 2026-12-07..17).
+      if (wrong > 0 || gaps / traded > 0.02) return { status: 'fail', detail };
+      return { status: gaps > 0 ? 'warn' : 'pass', detail };
+    },
+  },
+  {
     id: 'ohlcv-corporate-action-gap',
     label: 'No new unadjusted split/bonus-shaped OHLCV gaps near corporate actions',
     category: 'ohlcv',

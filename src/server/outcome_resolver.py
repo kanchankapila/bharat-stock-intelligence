@@ -1569,8 +1569,13 @@ def resolve_recommendation_log(
     dry_run: bool = False,
     relabel_before: str | None = None,
     limit: int = 2000,
+    keys: list | None = None,
+    sink: list | None = None,
 ) -> dict[str, int]:
-    """Resolve recommendation_log.outcome by checking OHLCV data after the signal horizon."""
+    """Resolve recommendation_log.outcome by checking OHLCV data after the signal horizon.
+
+    `keys` = [recommendation_log.id] grades exactly those rows whatever their current outcome (a targeted
+    re-grade after a price repair); `sink` collects (outcome, exit_price, return_pct, id) instead of writing."""
     # Each row is gradeable only once its OWN horizon has passed. A single run-level cutoff let the
     # horizon-1 run grade 15-session rows on one bar (AF-20261118-04).
     horizons = sorted({int(r[0]) for r in conn.execute(
@@ -1581,6 +1586,11 @@ def resolve_recommendation_log(
     cutoff_params = (horizon_days,) + tuple(x for h in horizons for x in (h, _gradeable_cutoff(conn, h)))
 
     pending = conn.execute("""
+        SELECT id, symbol, signal_date, entry_price, stop_loss, target_1,
+               COALESCE(horizon_days, ?) AS rl_horizon
+        FROM recommendation_log
+        WHERE id = ANY(CAST(? AS bigint[]))
+    """, (horizon_days, list(keys))).fetchall() if keys is not None else conn.execute("""
         SELECT id, symbol, signal_date, entry_price, stop_loss, target_1,
                COALESCE(horizon_days, ?) AS rl_horizon
         FROM recommendation_log
@@ -1727,6 +1737,10 @@ def resolve_recommendation_log(
             print(msg)
             continue
 
+        if sink is not None:
+            sink.append((outcome, exit_price, round(return_pct, 4) if return_pct is not None else None, rec_id))
+            continue
+
         conn.execute("""
             UPDATE recommendation_log
             SET outcome = ?,
@@ -1742,7 +1756,7 @@ def resolve_recommendation_log(
         if outcome != 'PENDING':
             resolved += 1
 
-    if not dry_run:
+    if not dry_run and sink is None:
         conn.commit()
 
     print(f"[OutcomeResolver] Resolved {resolved}/{len(rows)} recommendation_log entries.")
