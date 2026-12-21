@@ -13,8 +13,7 @@ const read = (p: string) => readFileSync(path.join(root, p), 'utf8');
 describe('docClaims', () => {
   it('CONTEXT.md states the effective-date range behind the edge claim, not just the LOW-DATA label', () => {
     const ctx = read('CONTEXT.md');
-    expect(ctx).toMatch(/effective dates/i);
-    expect(ctx).toContain('0.2-8.2');
+    expect(ctx).toMatch(/\d+(\.\d+)?-\d+(\.\d+)? effective dates/i);
   });
 
   it('CONTEXT.md marks the current base-weighted and zero-weight ranker engines', () => {
@@ -55,8 +54,8 @@ describe('docClaims', () => {
     expect(r).toContain('misc.router.ts');
   });
 
-  it('measurement.md records the deep-panel tiers and the winsorisation lesson', () => {
-    const m = read('.claude/rules/measurement.md');
+  it('the measurement docs record the deep-panel tiers and the winsorisation lesson', () => {
+    const m = read('docs/measurement-history.md');
     expect(m).toContain('F&O-eligible');
     expect(m).toMatch(/raw t beside the winsorised/i);
     expect(m).toContain('99.5%');
@@ -93,18 +92,17 @@ describe('docClaims', () => {
   });
   it('CONTEXT.md and measurement.md do not claim the withdrawn "41 of 41" row count', () => {
     for (const f of ['CONTEXT.md', '.claude/rules/measurement.md']) expect(read(f)).not.toMatch(/41 of 41|all 41 `factor_edge/);
-    expect(read('CONTEXT.md')).toContain('97 rows, 2026-10-17');
   });
 
-  it('measurement.md states the column-exclusion chain without double counting', () => {
-    const m = read('.claude/rules/measurement.md');
+  it('measurement-history.md states the column-exclusion chain without double counting', () => {
+    const m = read('docs/measurement-history.md');
     expect(m).toContain('53 derived columns -> 6 warm-up-zero-filled');
     expect(m).toContain('-> 47 pinned -> 13 excluded at grading');
     expect(m).toContain('-> 34 scored');
   });
 
-  it('measurement.md records the column-depth feasibility result and the B3 outcome table', () => {
-    const m = read('.claude/rules/measurement.md');
+  it('measurement-history.md records the column-depth feasibility result and the B3 outcome table', () => {
+    const m = read('docs/measurement-history.md');
     expect(m).toContain('(>=60% populated over 2021, including all six labels)');
     expect(m).toContain('~287 independent windows at h=5');
     expect(m).toContain('40.66% win');

@@ -11,8 +11,8 @@ erases it completely. So this grades two different things and reports the gap be
                 the exact quantity screener_combo_finder._day_level_backtest measures.
   real_excess   what YOU earned: your actual fills, same benchmark subtraction.
 
-real minus model is your execution drag. If it is bigger than the 0.53% the setup pays,
-the setup is not tradeable by you at your size, however good the backtest looks.
+real minus model is your execution drag. If it is bigger than the excess the setup showed
+(EXPECTED_EXCESS_PCT), the setup is not tradeable by you at your size, however good the backtest looks.
 
 Everything is per-date-then-averaged and winsorized per .claude/rules/measurement.md's
 panel spec -- pooling trade rows has flipped a conclusion three separate times in this repo.
@@ -50,14 +50,15 @@ from scipy import stats
 from db_compat import execute, read_df
 from screener_combo_finder import COST_PCT, MIN_ADTV, MIN_PRICE
 
-# The tier-1 verdict this journal exists to check its own results against. Sourced from
-# .claude/rules/measurement.md's screener_combo_finder row (reproduced live 2026-08-13:
-# 425 days, spread +0.53%/day net of 15bps, t=+3.61, p=0.0003, 6/6 years positive).
-EXPECTED_EXCESS_PCT = 0.53
-EXPECTED_T = 3.61
+# Full-history excess of the capitulation triple, at the COST_PCT this module charges: +0.47%/day
+# (t 3.32) measured at a 0.183% cost (2026-10-27, AF-20261026-73), less the extra 0.117% to 0.30%.
+# A fixed cost leaves the standard error unchanged. NOT a proven edge: long-only it is
+# +0.16%/day, t 1.08, and 2026 is negative (AF-20261126-13).
+EXPECTED_EXCESS_PCT = 0.35
+EXPECTED_T = 2.5
 
 # Below this many distinct trade dates, report prints the numbers but refuses a verdict.
-# The backtest that produced EXPECTED_EXCESS_PCT had 425 dates; a handful of trades cannot
+# The backtest that produced EXPECTED_EXCESS_PCT had over 400 dates; a handful of trades cannot
 # confirm or refute it, and treating them as if they could is this repo's most repeated
 # measurement error.
 MIN_DATES_FOR_VERDICT = 40
@@ -442,7 +443,7 @@ def report(since: str | None = None) -> dict | None:
         print(f"\nexecution drag (model - realized): "
               f"{model['mean_pct'] - real['mean_pct']:+.2f}%/date")
         print(f"tier-1 expectation:               {EXPECTED_EXCESS_PCT:+.2f}%/date "
-              f"(t={EXPECTED_T}, 425 dates — see .claude/rules/measurement.md)")
+              f"(t={EXPECTED_T}, full history; NO PROVEN EDGE long-only, AF-20261126-13)")
     print(f"\n{verdict(model, real)}\n")
     return {"model": model, "realized": real}
 

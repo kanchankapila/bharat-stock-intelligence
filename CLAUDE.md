@@ -4,6 +4,11 @@ Real-time Indian stock market (NSE/BSE) research and decision-support platform. 
 backend, React 19 + Vite frontend, PostgreSQL/TimescaleDB, BullMQ jobs, 345 non-test Python modules
 in `src/server/` (99 `*_fetcher.py` plus ML engines, jobs and helpers; 932 `.py` files including tests).
 
+**Goal:** help one investor decide what to buy, sell or avoid in NSE/BSE cash equities, using the data we collect and methods that
+survive testing. **State (2026-12-21): nothing here has a proven edge after costs.** Work that improves data correctness,
+point-in-time integrity, cost realism, risk control or honest grading moves the goal. Another indicator, engine or score does not,
+until it passes the bar in `.claude/rules/measurement.md`.
+
 What the product is for and the contracts a change must preserve: `CONTEXT.md`. Skills, commands,
 subagents and hooks: `AGENTS.md`. Services, layout, hook enforcement and full architecture notes:
 `docs/agent-operations.md`.
@@ -45,6 +50,16 @@ tracker for every agent (stable `AF-YYYYMMDD-NN` ids; never delete a row, closed
 A row may stay open only for EVIDENCE, calendar-blocked, needs-a-user-decision or depends-on-another-row;
 the full rules, the dead-vendor lookup order and the shared-backlog contract are in
 `.claude/rules/findings-ledger.md`. Run `npm run backlog:check` and `npm run findings:check` before handing off.
+
+## Quant standard (applies to every signal, score, backtest and trading claim)
+
+- **Test before you build.** Check "Already tested" in `measurement.md`, pre-register, then test. A web article, a vendor score or a social-media setup is a
+  hypothesis, however often it is repeated.
+- **Trade what could have been traded:** next open after the information was public, names with Rs 5 cr or more of daily value at that time, no fill at a locked
+  price band, costs from `indian_market_costs.py`, long-only (cash equity cannot be shorted overnight).
+- **Count honestly:** per date, not pooled; independent windows, not rows; every variant tried, not the survivor. Under 20 independent dates is LOW-DATA.
+- **Say what is known.** Show a call with its horizon, evidence and sample. Never present a score as a probability, a size as conviction, or a backtest as a forecast.
+- **Labels are not features.** Outcomes, plans and rankings never feed a model that predicts them.
 
 ## Definition of done
 

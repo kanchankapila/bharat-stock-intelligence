@@ -1,96 +1,49 @@
-# Edge inventory — what is tradeable here, and what is already dead
+# Edge inventory: what may be traded here
 
-One-page distillation of `.claude/rules/measurement.md` for trading decisions. That file is
-authoritative; this one is the lookup table. **Re-read the source before quoting any number
-from here** — measurement.md's own banner records numbers in it going stale as the panel
-grows (`insider_net` went from "the one significant survivor, t=2.05" to "does not
-reproduce, t=1.73" on a re-run with no code change).
+The trading view of `.claude/rules/measurement.md`, which is authoritative. Read 2026-12-21. Re-read the source before quoting a number.
 
-## Tradeable
+## Proven and tradeable
 
-| Setup | Construct | Result | Notes |
-|---|---|---|---|
-| **capitulation triple** | `gap_down` AND `open_eq_low` AND `top_loser` on session D → long at D+1 open, exit D+1 close | **+0.53%/day excess, net 15bps, t=+3.61, p=0.0003, 425 dates, 6/6 years positive** | Robust: winsorizing *strengthens* it (t 3.69–3.94); dropping the 3 most extreme days still t=3.25. ~1.5 signals/day when it fires. Thin — not capacity-proven at scale. **RE-CHECKED 2026-10-27 at the current 0.183% intraday cost (Finance Act 2026 STT): full history still +0.47%/day, t 3.32, but 2026 YTD is NEGATIVE (-0.14%/day, median -0.59%, win 38%, 68 signal-days), out-of-sample since 2026-08-21 -0.02%/day, and at ADTV >= Rs25cr the edge is zero over the whole history (+0.01%/day, t 0.04; 2023-2026 every year negative). Treat as UNPROVEN in the current tape: say so before sizing any trade on it (AF-20261026-73).** **RE-CHECKED 2026-11-26 (AF-20261126-13): the excess is measured against a universe that fell ~0.18% on signal days; long-only after a 0.30% round trip it is +0.16%/day (t 1.08), minus NIFTY +0.17% (t 1.17), 2026 -0.47% (t -1.79). The harness verdict is now NO PROVEN EDGE.** |
+**Nothing.** No setup, factor, model or published label has passed all four steps in `measurement.md` ("What counts as an edge").
+Any real-money trade taken from this platform is discretionary, and must be described that way.
 
-That is the entire list.
+## Was called an edge, is not
 
-## Explicitly dead — do not build a trade around these
+**Capitulation triple** (`gap_down` and `open_eq_low` and `top_loser` on session D, buy the D+1 open, sell the D+1 close). Its
+original +0.53% a day (t 3.61) was an excess over a universe that was itself falling on those days. Re-checked 2026-10-27
+(AF-20261026-73) and 2026-11-26 (AF-20261126-13): long-only after a 0.30% round trip it earns +0.16% a day (t 1.08), 2026 is -0.47%
+(t -1.79), and it earns nothing on names above Rs 25 cr of daily traded value. `live_capitulation_screener.py` still records it for
+measurement. Do not trade it on the old figure.
 
-- **Every single-leg gap trade.** `gap_down` alone: t=−3.54. `gap_up`: t=−3.55. Both are
-  turnover traps (~90–93% one-way turnover per period). The triple works *because* it is
-  rare and narrow; loosening any leg lands you in these rows.
-- **Momentum, all short horizons.** `momentum_21d`/`63d`/`reversal_21d` negative to t=−3.96.
-  (`momentum_12_1` is NOT dead — see "Positive after costs, not proven" below.)
+## Leads being watched, not for sizing
 
-## Positive after costs, not proven — monthly delivery books (`factor_backtest.py`, 21d, 25bps/side)
+| Lead | Use today |
+|---|---|
+| Bonus and split announcers lag matched stocks for about 5 sessions (AF-20261220-17) | a reason to delay a new buy; not a short |
+| Post-results drift on profit growth, 21 sessions (AF-20261008-42) | forward test, verdict 2027-06-30 |
+| Closed at the day's high, held overnight, Rs 25 cr and above (AF-20261217-12) | forward test, about four years. Next-day follow-through after a high is negative |
+| Momentum 12-1 and book-to-price, monthly | positive on 2021-2026, fading in 2025-2026; momentum failed on 2011-2020 |
+| `breakout_score` | forecasts how far a stock moves, not which way. A reason to size down or widen a stop |
 
-- **`momentum_12_1`**: re-run 2026-09-26 +0.79%/month net excess over the equal-weight ≥₹1cr
-  universe, t=1.61, 55 periods, 4/5 years positive, CAGR 18.2%, Sharpe 0.75, 35% turnover.
-  Decaying (2025 +0.37, 2026 +0.02 per month).
-- **`value_book_to_price`**: +0.78%/month, t=1.99; vendor book-value history may be restated
-  retrospectively (possible look-ahead). Also decaying to ~0 in 2025-2026.
+## Do not use as a reason to buy
 
-Neither clears a multiple-testing bar (~t=3). Unlike every short-horizon setup above, their
-low turnover means costs do not eat them. Re-run both before quoting.
-- **The whole oversold/overbought technical family.** 14 of 23 `feature_store` columns clear
-  a Bonferroni bar and *every one of them is negative*: `stoch_d` −9.28, `williams_r` −9.02,
-  `stoch_k` −9.00, `cci` −7.57, `di_plus` −7.34, `dist_sma20_pct` −6.40, `vwap_dist_pct`
-  −5.78, `volume_ratio_20d` −5.75, `obv_slope` −4.98, `atr_pct` −4.81, `macd_hist` −3.92,
-  `bb_width` −3.15.
-- **Volatility, both tails.** `high_vol` −1.21 *and* `low_vol` −1.66 — the middle outperforms.
-- **Screener consensus.** Bullish consensus IC −0.027, t=−2.36. Sentiment labels are
-  themselves inverted (−0.11pp, t=−4.61) because they are keyword-classified off the
-  screener's *name* and never validated. 0 of 1,563 individual screeners survive FDR.
-- **News sentiment.** Real same-day (+0.13 IC) but −0.03 next-day: the move is over before
-  any entry you can take.
-- **Delivery, insider, ticket size.** `delivery_spike`/`delivery_trend` dead; `ticket_size`
-  significantly *inverted* (t=−2.36); `insider_net` does not reproduce (t=1.73);
-  `delivery_pct` has a real spread but is dead long-only (t=−1.48).
-- **Vendor composite calls.** `mojo_indigraph` (MarketsMojo's own bullish/bearish call):
-  t=−0.15 to −1.26, no edge.
-- **Sector-neutralising anything.** Every sector-neutral variant is worse than its raw
-  parent here — the opposite of the published US result, and confirmed against a control.
+Oversold or overbought indicators, moving-average crosses, VCP, candle and chart patterns, order blocks and structure breaks, 20-day or
+52-week highs, opening-range breakout, VWAP cross, gap up or down, screener counts or consensus, news sentiment, analyst target upside,
+broker calls, vendor ratings, FII or client positions, put-call ratio, delivery percentage alone, sector strength alone. Each was tested
+here and either has no edge or loses after costs. The readings are in `measurement.md`, "Already tested".
 
-## The platform's own outputs — what they are worth
+## What the platform's own outputs are worth
 
-| Surface | Measured value | How to use it |
+| Output | Measured value | Use |
 |---|---|---|
-| `unified_recommendations` (canonical ranker) | `unified_score` 5d rank IC ≈ 0.0001, t=0.02. Only ~2 gradeable pre-market dates exist; needs ~30. | Context only. **Not gradeable yet** — do not quote an accuracy number for it. |
-| `stock_scores` (`scoring_engine.py`) | Input to the ranker. Carried a standing downward bias from neutral screener tags scored as bearish (fixed 2026-08-13, explained ~1% of the universe). | Context only. |
-| `quant_scores` | Input to the ranker. No `date` column — one row per symbol. | Context only. Never `ORDER BY date` it. |
-| `signal_outcomes` win rates | **Check `label_definition` first.** `terminal_pct2` vs `path_barrier` on the same window gave 41–44% vs 88–91%. Not comparable. | Never compare two win rates without checking this. |
+| `unified_recommendations` rank | small positive ordering (rank IC +0.046 at 5 sessions, 14 effective dates); published Buys have not beaten a random liquid pick after costs | context and shortlist, not an instruction |
+| `conviction_level` | does not say how likely the call is to work, and the top 1% by score did worse than the full published set | do not size by it |
+| `position_size_pct` | unvalidated; the API returns it as null | do not quote |
+| `stop_loss`, `target_1..3` | plans lose about 0.6% net at every geometry tried | a price to define risk, not an expected outcome |
+| `calibrated_win_probability` | orders weakly, not a probability | rank only |
+| `signal_outcomes` win rates | two label definitions that cannot be compared | filter `label_definition` first |
 
-An early live grading pass (n=2 dates, not significant) found the ranker's **Strong Sell
-underperforming plain Sell on both dates** — conviction pointing the wrong way — and its Sell
-bucket's win rate flipping with the day's market direction, i.e. reading as beta, not skill.
-Consistent with the zero-IC finding. Treat high conviction as no more informative than low.
+## Moving something into "Proven"
 
-## Not measurable yet — don't spend time here
-
-- **Fundamentals / analyst / ownership / earnings factors.** Every one of those tables has
-  ~30 distinct dates starting 2026-06-30 — 1–2 independent quarterly observations. Calendar
-  constraint, not an engineering one.
-- **F&O positioning** (long/short buildup, short covering). `so_stock_oi_summary.fut_oi` is
-  100% NULL, though `stock_futures_oi_history` (`mc_stock_futures_oi_fetcher.py`, 218 symbols,
-  fixed 2026-11-27 in AF-20261127-01) and `stock_futures_eod_history`
-  (`nse_fo_bhav_history_fetcher.py`) now capture per-stock futures OI. Not yet long enough
-  for a powered multi-year factor verdict.
-- **PEAD / earnings surprise.** `earnings_category_yoy` has 19 trading days of real depth.
-  `pead_model.py`'s own inputs (`eps_growth_yoy`/`_qoq`) are ~100% NULL — dead schema.
-- **`screener_breadth`.** Only 9 periods (`screener_appearances` spans ~2.5 months). Point
-  estimates negative, nowhere near significant. Re-test at 12+ months.
-
-## Before adding anything to the "tradeable" table
-
-1. Run it through `factor_backtest.py` or `screener_combo_finder.py` — the real harness,
-   with the real cost and turnover accounting.
-2. Apply the panel spec: per-date then averaged (never pooled), winsorized, `is_suspect`
-   filtered, ≥₹1cr ADT, next-day open entry.
-3. Correct for how many things you tested. A t=2.2 out of 26 candidates is noise.
-4. Write the verdict into `measurement.md` — including if it failed. The failures are the
-   most valuable rows in that file.
-
-**A backtest script that formats plausible numbers without connecting to the database is
-worse than no backtest**, because the output gets committed and cited as evidence. Five such
-scripts were found and deleted here on 2026-08-12. Before trusting any result: does the
-script actually `.execute()` a query before formatting its numbers?
+Pre-register it, run it through `factor_backtest.py` with `--min-adt 50000000` or `signal_eval.py`, count every variant tried, confirm it on data
+that did not suggest it, record the verdict in `measurement.md` whether it passes or fails, and get the owner's decision.

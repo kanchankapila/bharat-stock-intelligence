@@ -32,6 +32,11 @@ describe('.claude/rules are path-scoped, not always-on', () => {
   }
 });
 
+// It grew from 32 KB to 250 KB by appended dated entries until nobody could load it (2026-12-21).
+it('measurement.md stays a rulebook; the narrative goes to docs/measurement-history.md', () => {
+  expect(readFileSync('.claude/rules/measurement.md').length).toBeLessThan(40_000);
+});
+
 describe('AGENTS.md / CONTEXT.md name only real things, and every real skill/command', () => {
   const docs = { 'AGENTS.md': readFileSync('AGENTS.md', 'utf8'), 'CONTEXT.md': readFileSync('CONTEXT.md', 'utf8') };
 

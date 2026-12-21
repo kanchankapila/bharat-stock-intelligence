@@ -10,7 +10,7 @@ Read `.claude/rules/scoring-authority.md` in full first, specifically the line t
 input tables." Nothing currently checks that this actually holds across the frontend —
 currently one v1 shell (`AppShell` via `V1Routes`; former v2–v6 folded into
 `src/components/v{2,4,5,6}/` since the 2026-08-29 consolidation). Also skim
-`.claude/rules/measurement.md`'s "Known state of the edge" — a surface built
+`.claude/rules/measurement.md`'s "Current state of the edge" — a surface built
 on an input that file has already measured as null-to-negative or inverted is a finding here,
 even if it's technically "the ranker's own input," because a user looking at that surface has
 no way to know it's not the canonical ranking.

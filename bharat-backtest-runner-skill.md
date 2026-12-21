@@ -1,7 +1,7 @@
 ---
 name: bharat-backtest-runner
-description: "Run parameterized backtests with measurement.md gates for Bharat Stock Intelligence."
-version: 1.0.0
+description: "Test a factor or signal with this repo's own harnesses and measurement rules."
+version: 2.0.0
 author: Bharat Stock Intelligence
 license: MIT
 metadata:
@@ -10,112 +10,35 @@ metadata:
     created_by: "agent"
 ---
 
-# Bharat Backtest Runner Skill
+# Bharat backtest runner
 
-Run rigorous backtests following measurement.md discipline: negative-control tests, out-of-sample validation, and promotion gates.
+Read `.claude/rules/measurement.md` first. It holds the panel spec, the evidence a claim needs, and the ideas already tested. This file only maps a question to
+a command. If the two disagree, `measurement.md` is right.
 
-## When to Use
+No factor, model or ranking here currently has a proven edge after costs. Expect a new idea to fail, and report that plainly.
 
-- Testing a new factor/signal before adding to unified_ranker
-- Validating weight changes in scoring engines
-- Running walk-forward optimization via AlphaQuant
-- Measuring forward-return edge of any signal
+## Commands (run in `src/server` with `backend-python/venv`)
 
-## Tools Available
+| Question | Command |
+|---|---|
+| Does a stored score order future returns? | `python factor_edge.py --table unified_recommendations_history --scores unified_score --date-col generated_at --entry open` |
+| Would a long-only book on a factor pay? | `python factor_backtest.py --factor momentum_12_1 --min-adt 50000000 --cost-bps 25` |
+| Does it hold in each regime? | add `--by-regime` |
+| Do published calls make money? | `python forward_test_report.py` |
+| Does a new blend beat the published one? | `python ranker_challenger_gate.py` |
+| Is it significant after the number of things tried? | `signal_eval.py` (`holm`, `benjamini_hochberg`, `deflated_sharpe`) |
 
-- MCP: `bharat-intelligence` tools for data access
-- AlphaQuant API (port 8002): `/backtest`, `/walkforward`, `/optimize`
-- Python: `factor_backtest.py`, `factor_edge.py`, `reverse_engineering_study.py`
+`--cost-bps` is per side. `--min-adt` is in rupees. Run any script with `--help` before relying on a flag.
 
-## Measurement.md Discipline (MANDATORY)
+## Order of work
 
-**Before ANY backtest claim:**
-1. **Negative control**: Revert change → test fails → restore → test passes
-2. **Out-of-sample**: Train/val/test split with embargo periods
-3. **Purged K-fold**: No look-ahead leakage (use `factor_backtest.py --purged`)
-4. **Multiple testing correction**: Bonferroni/Benjamini-Hochberg
-5. **Transaction costs**: Include slippage, brokerage, STT, impact
-6. **Regime stability**: Test across bull/bear/sideways markets
+1. Check "Already tested" and "Not testable" in `measurement.md`.
+2. Write the hypothesis, universe, entry, cost, horizon and number of tests in `docs/audits/`, before looking at a result.
+3. Run it, with a random control through the same code.
+4. Record the verdict, including a failure: one line in `measurement.md`, the narrative in `docs/measurement-history.md`.
+5. Never change `REGIME_WEIGHTS`. Promotion is an owner decision (`.claude/rules/scoring-authority.md`).
 
-## Procedures
+## Point-in-time cautions
 
-### 1. Factor Backtest (Standard)
-```bash
-# Via Hermes chat
-"Run factor backtest for value_book_to_price with purged k-fold, 5-year lookback, include costs"
-```
-Maps to:
-```python
-python factor_backtest.py --factor value_book_to_price --purged --start 2020-01-01 --top-k 50 --costs
-```
-
-### 2. Signal Backtest (Technical/AI)
-```bash
-"Backtest AI signal BUY/SELL with 1% slippage, 5-day horizon, regime-stratified"
-```
-
-### 3. Walk-Forward Optimization
-```bash
-"Run walk-forward optimize for unified_ranker weights, 2020-2024, monthly rebalance"
-```
-Calls AlphaQuant API: `POST /walkforward`
-
-### 4. Reverse Engineering Study
-```bash
-"Run reverse engineering on mover_snapshots to find precursors to 5%+ moves"
-```
-Runs `reverse_engineering_study.py` on ground-truth mover data.
-
-## Promotion Gates (from ml-model-bugs.md)
-
-| Gate | Threshold | Measured On |
-|------|-----------|-------------|
-| IC (Information Coefficient) | > 0.02 (5d), > 0.03 (21d) | Purged OOF |
-| AUC (Directional) | > 0.55 | Purged OOF |
-| Sharpe (Net) | > 1.0 | Walk-forward |
-| Max Drawdown | < 20% | Full period |
-| Turnover | < 100%/month | Live sim |
-| Stability | IC sign consistent across regimes | Regime-stratified |
-
-**No factor enters unified_ranker without passing ALL gates.**
-
-## Common Commands via Hermes
-
-```bash
-# Quick factor check
-"Check IC for momentum_12_1 over last 2 years purged"
-
-# Full validation pipeline
-"Validate breakout_classifier: run factor_edge.py, check AUC, if >0.55 run walkforward"
-
-# Weight optimization
-"Optimize unified_ranker REGIME_WEIGHTS for LOW_VOL regime using last 3 years"
-
-# Emergency: revert and test
-"Revert last weight change, run negative control test on unified_score"
-```
-
-## Data Sources for Backtests
-
-| Table | Purpose | Freshness |
-|-------|---------|-----------|
-| `stock_ohlcv` | Price/volume history | Daily EOD |
-| `technical_signals` | Features + labels | Daily |
-| `unified_signals` | Signal history | Intraday |
-| `signal_outcomes` | Resolved labels | T+1/T+5/T+15 |
-| `mover_snapshots` | Ground truth movers | Intraday |
-| `quant_scores_history` | Factor values PIT | Daily |
-
-## Risk: Common Pitfalls
-
-1. **Using `technical_signals` without date filter** → look-ahead leak
-2. **Not purging embargo periods** → contaminated OOF
-3. **Ignoring transaction costs** → inflated Sharpe
-4. **Single-regime testing** → fails in regime change
-5. **No negative control** → false confidence
-
-## Integration
-
-- Cron job `agent-data-scientist-weekly` runs autonomous research
-- Desktop plugin has "Run Backtest" quick action
-- Webhook from GitHub PR can trigger backtest on factor changes
+`technical_signals` and `unified_signals` are outputs, so do not use them as features for something derived from them. `quant_scores` has no history; use
+`quant_scores_history`. Outcome tables are labels.

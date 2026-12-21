@@ -45,8 +45,8 @@ because a live stage legitimately has no row for every name; collapsing the two 
 useless in both directions.
 
 **This is a plumbing check, not an edge check.** A green run says every stage produced current
-values. It says nothing about whether they predict anything — `unified_score`'s 5d rank IC is
-~0.0001 (`.claude/rules/measurement.md`). Never cite a PASS here as evidence of accuracy.
+values. It says nothing about whether they predict anything: no output here has a proven edge after
+costs (`.claude/rules/measurement.md`, "Current state of the edge"). Never cite a PASS here as evidence of accuracy.
 
 **When a stage reports an outcome or accuracy number, read the instrument before the number.**
 - The outcome/grading stages are graders. Confirm every label tier maps to a direction (both

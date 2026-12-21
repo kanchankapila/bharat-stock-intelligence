@@ -40,7 +40,7 @@ External data providers
   -> Express/tRPC APIs and WebSocket -> the React application, Telegram, and chatbot surfaces
 ```
 
-Daily signal lifecycle, IST weekdays (verified 2026-11-12; crons in `jobRegistry.ts` are UTC and win
+Daily signal lifecycle, IST weekdays (key times re-checked 2026-12-21; crons in `jobRegistry.ts` are UTC and win
 over this summary):
 
 - **08:30-16:00 `technical-scan`, every 30 min.** It reads stored daily bars only, so an in-session scan
@@ -83,28 +83,26 @@ and `dl` was paused by user decision 2026-09-13, then had its inference and retr
 2026-11-11, AF-20261111-01). Their keys and reporting columns remain for telemetry; `dl_score` is no
 longer refreshed. Read the current weights and gates from the code before relying on this dated summary.
 
-Dated readback, 2026-11-02 ranker run (HIGH_VOL): `ml` does not reach the blend. Its `ml_score` had a
-standard deviation of 0.02 against the 3.0 floor in `ZERO_DISPERSION_MIN_SD_BY_ENGINE`, so
-`drop_zero_dispersion_engines` removed it and no row had `engine_coverage_count` above 2. The published
-score is therefore confluence plus technical only. Buy/Strong Buy counts also move with the regime
-label: 278-293 rows on the three BEAR runs of 2026-10-21..23 against 52-74 on the six HIGH_VOL runs of
-2026-10-26..11-02 (the `breakout` removal landed in the same window). Re-read `unified_recommendations`
-for the current picture.
+Dated readback, 2026-12-21: `ml` does not reach the blend. Its `ml_score` has had a daily standard
+deviation of 0.01-0.04 against the 3.0 floor in `ZERO_DISPERSION_MIN_SD_BY_ENGINE`, so
+`drop_zero_dispersion_engines` removes it and no row has `engine_coverage_count` above 2. The published
+score is confluence plus technical only. The number of Buys also moves with the regime label, which can
+change several times in a fortnight.
 
-`position_size_pct` is not a function of the blended score. It is `max(ml_bet, bo_bet) / vol` times a
-confidence multiplier that only shrinks, then cost-penalised, normalised to the gross cap and capped per
-name, sector and correlation cluster (`src/server/unified_ranker.py`, "#6 position size"). `ml_bet` comes from the
-edge-adjusted ML win probability, which the dispersion floor does not gate, but it was about 0.0005 on
-2026-11-02. `bo_bet` is a top-quintile/decile breakout-percentile tilt from the `breakout` engine that is
-weight 0.0 in the blend, and it carried 95% of the sized weight that day. Strong Buy therefore does not
-size larger than Buy (1.04% vs 1.52% mean that day); do not read a size as conviction.
+`position_size_pct` is not a function of the blended score. It is the larger of an ML bet and a breakout
+bet, divided by volatility, then capped, and the breakout engine behind it has zero weight in the blend.
+It is unvalidated and the API returns it as null; do not read a size as conviction.
+
+The served table covers a **core universe of about 950 names** (`src/server/core_universe.py`,
+AF-20261220-01): median traded value of Rs 5 cr a day or more, price of Rs 15 or more, not on ASM or GSM,
+plus held names. `unified_recommendations_history` keeps every ranked name and is the table to grade on.
 
 Outcome resolution, backtests, model evaluation, and monitoring provide feedback for research and
 operations. Do not assume every source follows this exact path or that a feedback loop is
 autonomous; inspect the relevant writer, consumer, and job before changing one.
 
 This checkout currently has 99 Python `*_fetcher.py` modules and 77 `JOB_REGISTRY` entries
-(re-derived 2026-12-03). These are inventory snapshots, not targets or enduring truths; rerun
+(checked by `npm run doc:numbers:check`). These are inventory snapshots, not targets or enduring truths; rerun
 `npm run doc:numbers` and `npm run doc:numbers:check` before quoting or updating them.
 
 ### Main Ownership Boundaries
@@ -125,14 +123,18 @@ running product. (Two earlier rebuilds, `greenfield/` and `bharatquant/`, were n
 2026-10-03; any reference to them is stale.)
 
 ## Measured State Of The Edge
-In the dated measurements cited below, the ranker showed a small positive rank IC, but the cited `unified_recommendations` panel was LOW-DATA:
-every reading in the cited `factor_edge_history` run (97 rows, 2026-10-17) sits below the eff-20 reliability floor, at
-0.2-8.2 effective dates, so that panel gives no usable reading in either direction, and no cost-aware backtest pass was documented in that review. The longer-history deep-panel gradings (2021-2026, 2,431 symbols) are
-separate: no tier reaches AUC 0.55, and the F&O-eligible tier is indistinguishable from zero (see
-`.claude/rules/measurement.md`, 2026-10-21). Most published factors tested here are null or inverted on this data. The realistic goal is a
-modest, honestly-measured cross-sectional edge (rank IC of roughly 0.05-0.10), not high accuracy, and the
-system's job includes not presenting an unproven ranking as trustworthy. Read
-`.claude/rules/measurement.md` before proposing any reweighting — it is usually the wrong fix.
+**No output of this platform has a demonstrated edge that a cash investor can hold after costs.** Read
+2026-12-21: `unified_score` orders next returns slightly (rank IC +0.021 at 1 session, +0.046 at 5), but the
+longer horizons rest on only 2.7-14.2 effective dates, and published Buys have done about as well as a
+random liquid pick once 0.50% a round trip is charged. Longer history (2021-2026) shows the rebuildable
+part of the ranker near zero outside rising markets, and most published factors tested here are null,
+inverted or smaller than their own trading cost.
+
+A realistic goal is a rank IC of roughly 0.02-0.05 that holds out of sample, on liquid names, with turnover
+low enough to keep it. That is a modest edge, not high accuracy, and part of the system's job is not
+presenting an unproven ranking as trustworthy. `.claude/rules/measurement.md` has the current readings, the
+evidence a claim needs and the ideas already tested. Read it before proposing any reweighting, which is
+usually the wrong fix.
 
 What exists today is disclosure, not refusal: the Alpha banner (`src/components/AlphaHonesty.tsx`, `src/lib/callState.ts`),
 the "Unproven ranking" badge on `src/components/HighConvictionPage.tsx` and the forward-test line in the morning brief

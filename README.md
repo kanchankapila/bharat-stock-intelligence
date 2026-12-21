@@ -1,4 +1,4 @@
-# AlphaQuant Pro — Institutional-Grade Indian Stock Intelligence
+# AlphaQuant Pro — Indian Stock Research and Decision Support
 
 A local-first research and decision-support platform for NSE/BSE equities. It combines technical, fundamental, derivatives, macro and news data with models and outcome tracking. These tools do not establish profitable recommendations or automatic improvement; see [measurement guidance](.claude/rules/measurement.md) and [project context](CONTEXT.md).
 
@@ -18,7 +18,7 @@ A local-first research and decision-support platform for NSE/BSE equities. It co
 │  bharat-server  Express + tRPC (300+ procedures) · React frontend   │
 │  :3000          WebSocket at /signals · BullMQ job scheduling       │
 ├─────────────────────────────────────────────────────────────────────┤
-│  ml-api :8000       DL training/inference, outcome resolution       │
+│  ml-api :8000       ML ensemble scoring, outcome resolution         │
 │  chatbot :8001      LangGraph RAG agent · ChromaDB                  │
 │  alphaquant-api     Backtesting, scoring, TV bridge, optimisation   │
 │  :8002                                                               │
@@ -29,8 +29,8 @@ A local-first research and decision-support platform for NSE/BSE equities. It co
 │  technicalSignalsService → confluenceEngine → scoring_engine.py    │
 │                                                                     │
 │  ML Pipeline (Python; inventory: `npm run doc:numbers`)                 │
-│  feature_engineering → regime_detector → ml_ensemble → dl_engine  │
-│  outcome_resolver → performance_tracker → reward_engine → rl_agent │
+│  feature_engineering → regime_detector → ml_ensemble               │
+│  outcome_resolver → performance_tracker → reward_engine            │
 │  strategy_optimizer → backtester                                   │
 │  → unified_ranker.py (canonical cross-source ranking)              │
 ├─────────────────────────────────────────────────────────────────────┤
@@ -61,7 +61,7 @@ testing requirements, and known broken sources.
 | pm2 name | Entry point | Port (env var) | Purpose |
 |---|---|---|---|
 | `bharat-server` | `server.ts` | 3000 (`PORT`) | tRPC API, React frontend, WebSocket at `/signals` |
-| `ml-api` | `src/server/python_api.py` | 8000 (`PYTHON_API_PORT`) | DL training/inference, outcome resolution |
+| `ml-api` | `src/server/python_api.py` | 8000 (`PYTHON_API_PORT`) | ML ensemble scoring, outcome resolution (the DL endpoints remain but nothing calls them) |
 | `chatbot` | `src/server/chatbot/app.py` | 8001 (`CHATBOT_PORT`) | LangGraph RAG agent, ChromaDB |
 | `alphaquant-api` | `backend-python/main.py` | 8002 (`PYTHON_PORT`) | Backtesting, scoring, TV bridge, optimisation |
 | `engine-worker` | `src/server/worker_service.py` | 8005 (`ENGINE_WORKER_PORT`) | Ingestion Governor, MCP server, Engine Worker |
@@ -91,7 +91,6 @@ on a feature, probability, refresh interval or provider description.
 ### Signal Intelligence & Confluence Engine
 - **Multi-screener confluence**: aggregates Trendlyne + MoneyControl + ETnow screeners, deduplicates correlated signals, scores by source/category caps with exponential decay
 - **Consensus bonus**: grants extra score when Technical + Fundamental + Momentum + Delivery domains align
-- **RL-gated output**: Q-learning meta-controller gates signals with `win_probability >= 0.40`
 - **Confluence signals table**: ranked ELITE/STRONG/MODERATE/WEAK opportunities, refreshed every 30 min
 - **Real-time WebSocket**: pushes new signals to connected clients
 
@@ -99,7 +98,7 @@ on a feature, probability, refresh interval or provider description.
 - **2000+ stocks scanned** every 30 minutes for EMA crossovers, RSI divergences, Bollinger Band squeezes, MACD signals, candlestick patterns
 - **Multi-timeframe alignment**: 1D / 1W / 1M trend confirmation with MTF alignment score
 - **Intraday breakouts**: real-time detection during market hours
-- **Win probability**: each signal scored by stacking ensemble (`ml_ensemble.py`)
+- **Win probability**: each signal scored by a stacking ensemble (`ml_ensemble.py`). It ranks weakly, is not a calibrated probability, and does not currently reach the published ranking
 - **Regime-aware signals**: attaches current HMM market regime to every signal
 
 ### Market Regime Detector
@@ -121,7 +120,6 @@ on a feature, probability, refresh interval or provider description.
 - **Outcome Resolver** (`outcome_resolver.py`): labels each signal WIN/LOSS/NEUTRAL/STOP_LOSS against OHLCV at 5-day and 15-day horizons
 - **Performance Tracker** (`performance_tracker.py`): computes win rates, Sharpe, alpha vs Nifty; segments by signal_type / regime / sector / score_bucket
 - **Reward Engine** (`reward_engine.py`): EMA-smoothed reward propagation updates `signal_type_weights`
-- **RL Agent** (`rl_agent.py`): Q-learning meta-controller; logs episodes, updates Q-table daily from resolved outcomes
 - **Strategy Optimizer** (`strategy_optimizer.py`): scipy `differential_evolution` on CATEGORY_WEIGHTS + SOURCE_WEIGHTS; persists to `app_settings`
 - **Drift Detector** (`drift_detector.py`): monitors feature distribution shift; triggers retraining alerts
 
@@ -168,40 +166,29 @@ Visual dashboard for all Python pipeline scripts. Per-script status (Never / Run
 
 Scripts tracked:
 
-> Schedule column verified directly against the registered cron patterns in `queues.ts` /
-> `src/server/jobs/*.jobs.ts` on **2026-08-30**. Several rows moved significantly since this
-> table was last written (2026-08-06) — most notably **Unified Ranker, which reversed direction
-> entirely**: it ran pre-open (7:30 AM IST) as of the last update, then was moved to **post-close
-> (10:30 PM IST)** so all of a day's recommendations/digests/ranker updates finish before 11:30 PM.
-> The three weekly-retrain jobs also moved from Sunday to **Saturday** (part of the closed-day
-> early-scheduling pattern — a market-closed weekday runs batch work in the morning instead of
-> waiting for a close that never comes; Saturday gets the same treatment for weekly jobs).
+> The main jobs only, times in IST. `src/server/jobRegistry.ts` holds every job (its cron patterns are UTC) and wins over this table.
 
-| Script | Schedule | Populates |
+| Job | Schedule | Populates |
 |---|---|---|
-| Technical Signal Scan | Every 30 min, 8:30 AM–4:00 PM IST weekdays | `technical_signals` |
-| DL Macro Fetch | Daily 8:00 AM IST | `macro_asset_prices` |
-| Outcome Resolver | Daily 9:30 AM IST | `signal_outcomes` (1/5/15-day horizons) |
-| Stock/OHLCV Refresh | Daily 4:00 PM IST | `stock_ohlcv` |
-| OHLCV Gap Fill (daily) | Daily 4:15 PM IST, 3-day lookback | `stock_ohlcv` |
-| Market Regime Detector | Daily 4:45 PM IST | `market_regimes` |
-| Feature Engineering (DL) | Daily 5:00 PM IST | `feature_store` |
-| Screener Syncs (ET-Marketstats/Trendlyne/MoneyControl/ETNow) | Daily 6:00–6:40 PM IST | `*_screeners`, `*_screener_stocks` |
-| **ML Daily Ops** (FII/DII, FinBERT, Performance Tracker, ML Ensemble Score, Drift Detector, Reward Engine, RL Agent Update, Signal Type Stats, ~45 more steps) | Daily 6:50 PM IST | `fii_dii_flow`, `technical_signals.{news_sentiment_score,win_probability}`, `strategy_performance`, `dl_model_performance`, `signal_type_weights`, `rl_q_table`, `signal_type_stats` |
-| Stock Scoring | Daily 8:30 PM IST | `stock_scores`, `stock_factor_breakdown` |
-| Quant Scoring | Daily 8:50 PM IST | `quant_scores` |
-| Confluence Outcomes | Daily 9:10 PM IST | confluence-sourced `signal_outcomes` |
-| DL Engine Inference | Daily 9:30 PM IST | `deep_learning_predictions` |
-| Sync Company Profiles | Daily (all 7 days) 9:00 PM IST | company description/profile tables |
-| Chatbot Reingest | Daily (all 7 days) 1:30 AM IST | ChromaDB vector store |
-| Quant EOD Sync | Daily 10:00 PM IST | `proprietary_scores_history` |
-| Screener Performance | Daily 10:10 PM IST (same evening, not next morning) | `screener_performance_history` |
-| **Unified Ranker** | **Daily 10:30 PM IST** (post-close — see note above) | `unified_recommendations` (canonical ranking) |
-| Fundamentals Sync | Weekly **Saturday** 8:30 AM IST | `stock_fundamentals` |
-| ML Ensemble Train, Strategy Optimizer | Weekly **Saturday** 10:30 AM IST | `model_registry`, `app_settings` weights |
-| DL Model Trainer | Weekly **Saturday** 11:30 AM IST | `dl_model_performance` |
-| OHLCV Gap Fill (weekly) | Weekly, Saturday 2:00 AM IST, 30-day lookback | `stock_ohlcv` |
-| Mover Reverse-Engineering Study | Weekly Sunday 12:00 PM IST | `mover_study_results`, `docs/mover_study_report.md` |
+| Outcome Resolver | Weekdays 7:30 AM | `signal_outcomes` (1/5/15-session horizons) |
+| DL Macro Fetch | Weekdays 8:00 AM | `macro_asset_prices` |
+| Morning brief | Weekdays 8:20 AM | Telegram |
+| Intraday bars, regime, intraday ranker | Every 15 min in session | `intraday_ohlcv`, `intraday_recommendations` |
+| Stock/OHLCV Refresh | Weekdays 4:00 PM | `stock_ohlcv` |
+| Stuck-signal resolver | Weekdays 4:30 PM | closes published `unified_signals` |
+| Feature Engineering | Weekdays 5:00 PM | `feature_store` |
+| Screener syncs | Weekdays from 6:00 PM | `*_screeners`, `*_screener_stocks` |
+| **ML Daily Ops** | Weekdays 6:50 PM, about 3 hours | final-bar technical scan, flows, bhavcopy, ML scoring, accuracy reports and shadow tests |
+| Stock Scoring, Quant Scoring | Weekdays 8:30 PM and 8:50 PM | `stock_scores`, `quant_scores` |
+| Confluence Outcomes | Weekdays 9:10 PM | confluence-sourced `signal_outcomes` |
+| Quant EOD Sync | Weekdays 10:00 PM | `proprietary_scores_history` |
+| **Unified Ranker** | **Weekdays 10:30 PM**, after ML Daily Ops and Quant EOD Sync | `unified_recommendations` (canonical ranking) |
+| Recommendations digest | Weekdays 10:40 PM | Telegram |
+| Data-quality report | Daily 3:00 AM | Telegram |
+| ML weekly data | Friday 11:30 PM | training inputs |
+| Fundamentals Sync | Saturday 8:30 AM | `stock_fundamentals` |
+| ML weekly retrain, Strategy Optimizer | Sunday 10:30 AM | `model_registry`, `app_settings` |
+| Mover Reverse-Engineering Study | Sunday 2:00 PM | `mover_study_results`, `docs/mover_study_report.md` |
 
 **Holiday-aware scheduling.** On a mid-week NSE trading holiday (a weekday the exchange is shut —
 not caught by cron's own day-of-week check), a dedicated `closed-day-early-batch` job runs the
@@ -319,9 +306,7 @@ Starts both Express tRPC server (port 3000) and Vite dev server.
 
 ### Daily (illustrative manual invocations — see the schedule table above for real auto-run times)
 
-Every script below is auto-scheduled somewhere between 8:00 AM and 10:30 PM IST, not uniformly
-5 PM — check the table above for the specific time before assuming one from this list. Most of
-these (everything from `fii_dii_fetcher.py` through `ml_ensemble.py --score`) actually run as
+Most of the scripts below are auto-scheduled; check the table above for the time. Most of these (everything from `fii_dii_fetcher.py` through `ml_ensemble.py --score`) actually run as
 steps inside `ml-daily-ops` at 6:50 PM IST, not standalone.
 
 ```bash
@@ -353,15 +338,8 @@ python src/server/performance_tracker.py --horizon 5
 # EMA reward propagation → signal_type_weights
 python src/server/reward_engine.py
 
-# Q-learning agent update → rl_q_table
-python src/server/rl_agent.py --update
-
 # ML ensemble win probability scoring on today's signals
 python src/server/ml_ensemble.py --score
-
-# Deep learning inference → deep_learning_predictions — auto-scheduled by chaining off
-# feature_engineering.py's completion (see the schedule table above), not a fixed time
-python src/server/dl_engine.py --mode infer
 
 # Global macro data (US10Y, DXY, Crude, Gold, SP500)
 python src/server/global_macro_fetcher.py
@@ -372,7 +350,7 @@ python src/server/global_macro_fetcher.py
 > `quant_scores` was always clobbered a few hours later by `quantScoringService.ts`'s own upsert.
 > Still reachable on-demand via the AlphaQuant MCP server's `run_analytical_engine` tool.
 
-### Weekly (Saturday morning — closed-day early scheduling, see the schedule table above)
+### Weekly (see the schedule table above)
 
 ```bash
 # Retrain stacking ensemble (GB + RF + ET + LR)
@@ -414,19 +392,6 @@ python src/server/backfill_ohlcv.py --mode full --start 2020-01-01
 
 # NSE stock master sync
 # Trigger via tRPC: syncNSEStocks
-```
-
-### RL Agent operations
-
-```bash
-# Update Q-table from today's resolved episodes
-python src/server/rl_agent.py --update
-
-# Inspect current Q-table and policy
-python src/server/rl_agent.py --inspect
-
-# Dry run (no DB writes)
-python src/server/rl_agent.py --update --dry-run
 ```
 
 ### Regime Detector operations
@@ -481,7 +446,6 @@ python src/server/feature_engineering.py --lookback 252
 | Screeners | `trendlyne_screeners`, `trendlyne_screener_stocks`, `moneycontrol_screeners`, `moneycontrol_screener_stocks`, `etnow_screeners`, `etnow_screener_stocks`, `screener_master`, `screener_reliability` |
 | ML Models | `model_registry`, `feature_importance_log`, `feature_store`, `deep_learning_predictions`, `dl_model_performance` |
 | ML Ops | `strategy_performance`, `screener_weight_history`, `backtesting_runs`, `signal_type_stats`, `signal_type_weights` |
-| RL | `rl_q_table`, `rl_episodes` |
 | Market Data | `stock_scores`, `stock_factor_breakdown`, `quant_scores`, `market_regimes`, `market_sentiment_snapshots` |
 | Macro | `macro_asset_prices`, `macro_indicators`, `fii_dii_flow` |
 | Options / F&O | `stock_options_oi`, `intraday_ohlcv`, `stock_futures_oi_history` (long/short buildup, rollover, basis), `stock_futures_eod_history` / `stock_option_features_history` (exchange F&O bhavcopy, 2021+, nightly), `nse_participant_positions` (FII/DII/Pro/Client OI and volume), `nse_fo_ban_list` (F&O ban period) |

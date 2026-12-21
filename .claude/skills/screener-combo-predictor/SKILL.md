@@ -10,8 +10,10 @@ same-session edge, **B** emits today's picks before 9:30 AM IST, **C** grades ye
 picks and reverse-engineers the real movers to feed A. Run B daily, C daily after close,
 A weekly or when C reports drift.
 
-Read `.claude/rules/measurement.md` and `.claude/rules/recurring-bugs.md` in full before
-touching any of it. This skill is *inside* the scope of `verify-gate.mjs`'s backtest
+**Status (2026-12-21): no combination found so far has a proven edge, so this is a research loop. Picks are
+for grading, not for trading.**
+
+Read `.claude/rules/measurement.md` and `.claude/rules/recurring-bugs.md` before touching any of it. This skill is *inside* the scope of `verify-gate.mjs`'s backtest
 requirement — a change to combination selection is a scoring change.
 
 Use `backend-python/venv` for every Python command below. Activate it from the repository root
@@ -31,12 +33,12 @@ already dead. **Do not spend a session rediscovering them.**
 | All 1,563 screeners tested individually: **0 survive FDR or Bonferroni** | Never rank single screeners. The unit of search is the **concept tag combination**. |
 | Screener sentiment labels are **inverted** (bullish−bearish = −0.11pp, t=−4.61) and bullish consensus is significantly negative (t=−2.36) | `screener_catalog.signal_bias` and `polarity_hint()` are **variables to test**, never directions to trade. Derive polarity from realized returns. |
 | `gap_up` AND `gap_down` are both significantly negative net of costs (t≈−3.5) — ~90% one-way turnover | A single price-shape flag is a turnover trap. Only narrow AND'd conditions have survived. |
-| 14 of 23 `feature_store` columns are significantly **negative**; every clean-trend/overbought/high-volume reading is inverted | This panel mean-reverts at short horizons. A "strong momentum" combo is a prior-contradicting claim and needs more evidence, not less. |
-| **The best combination found so far, and it is no longer proven**: capitulation triple (`gap_down` AND `open_eq_low` AND `top_loser`), next-session open→close. Full history +0.47%/day at the current 0.183% cost (t 3.32), but **2026 YTD is negative** (−0.14%/day), out-of-sample since 2026-08-21 is negative, and at ADTV ≥ ₹25cr there is no edge at all (t 0.04) — AF-20261026-73. Long-only after a 0.30% round trip: +0.16%/day, t 1.08; the harness verdict is now NO PROVEN EDGE (AF-20261126-13) | Still the incumbent to argue against (it is live in `live_capitulation_screener.py`), but it is **not a proven bar**. Beating it is necessary, not sufficient — a new combo must clear costs on its own, in the current tape. See `.claude/skills/trade-desk/references/edge-inventory.md`. |
-| `unified_recommendations` has too few pre-market dates to grade (clock started 2026-08-12) | Do not use the canonical ranker's accuracy as evidence for or against anything here yet. |
+| Oversold readings order the next 1-10 sessions correctly and overbought ones are weak, but the effect is smaller than the round-trip cost | Expect short-horizon mean reversion, not continuation. A "strong momentum" combo contradicts the evidence and needs more of it. |
+| **Capitulation triple** (`gap_down` AND `open_eq_low` AND `top_loser`, next-session open to close): long-only after 0.30% it is +0.16%/day (t 1.08), 2026 is negative, and it earns nothing at ADTV ≥ ₹25cr. NO PROVEN EDGE (AF-20261026-73, AF-20261126-13) | A comparison row, not a bar to beat. A new combination must pay on its own, long-only. |
+| `unified_score` has a small positive IC but published Buys have not beaten a random liquid pick after costs | Do not use the ranker as evidence for a combination. |
+| The 09:30 list (`early_hours_predictions`) and opening-range breakouts have no tradeable edge | Entering 15 minutes later leaves about nothing before costs. Assume the first bar's move is gone. |
 
-**The shape of every edge found on this data so far is short-horizon mean reversion off a
-panic, not momentum continuation.** Weight your search accordingly.
+**Look for mean reversion after a panic, not continuation, and expect the net result to be zero.**
 
 ---
 
@@ -134,10 +136,10 @@ A combination is promotable only if **all** hold:
    rather than quietly comparing against t=2.
 2. Positive in **≥4 of 6 calendar years**, or an explicit statement that history is too short.
 3. Survives winsorization at 1/2/5% and dropping the 3 most extreme days.
-4. Net of ≥15bps round-trip. Report one-way turnover — a >80% turnover combo needs a much
-   larger gross edge.
-5. Beats the incumbent capitulation triple on the same window, or is genuinely orthogonal to
-   it (report the overlap in signal-days).
+4. Positive **long-only**, net of costs from `indian_market_costs.py` including slippage: intraday about 0.15% at
+   ₹20 cr of daily value and 0.37% at ₹5 cr. Report one-way turnover.
+5. Positive at ₹5 cr of daily value and not carried by names below ₹10 cr.
+6. Repeats on data that did not suggest it (`measurement.md`, "What counts as an edge"). Until then it is a lead.
 
 Fail any one → it is a lead, not a strategy. Say "no proven edge" and stop. **That is a
 successful run of this skill, not a failed one** — the base rate of real findings here is
@@ -155,7 +157,7 @@ is 9:15 IST.**
 
 | IST | UTC | What lands | Usable at 9:30? |
 |---|---|---|---|
-| 03:00 | 21:30 prev | `unified_ranker.py` pre-market batch | yes (prior-day inputs) |
+| 22:30 prev | 17:00 prev | `unified_ranker.py` evening batch | yes (prior-session inputs) |
 | 08:30 | 03:00 | `technical-signals` (every 30 min) | yes |
 | **09:10** | 03:40 | `preopen_fetcher.py` → `preopen_snapshot`, `preopen_stock_snapshot` (**IEP, order-book imbalance**), then `early_hours_predictor.py` → `early_hours_predictions` | **yes — the highest-value pre-open input** |
 | **09:15** | 03:45 | market opens; first `live-screener-collect` + `live_capitulation_screener.py` | yes |
@@ -194,9 +196,9 @@ Emit for each pick: symbol, the combination that fired, the tags, entry referenc
 record must be labelled as such.
 
 Rank by the combination's measured day-level spread. **Do not blend in `unified_score`**
-(rank IC ≈ 0.0001, t=0.02) or `stock_scores` (a documented standing downward bias).
+or `stock_scores`: neither has been shown to pay after costs.
 
-Liquidity floor ≥₹1cr ADT and `is_suspect = 0`, always. Without it you are picking microcaps
+Liquidity floor ≥₹5cr ADT (the served universe) and `is_suspect = 0`, always. Without it you are picking microcaps
 you cannot trade, and this panel's most dramatic phantom edges all came from unfiltered bars.
 
 **If no combination fires today, emit nothing and say so.** A daily pick list that always
@@ -244,7 +246,7 @@ Persist per-combination running stats to `app_settings` via `screener_combo_find
 `_persist()` pattern (`{combo, n_days, spread_pct, t_stat, as_of}`).
 
 Demote a combination when its **live** spread turns negative over ≥20 trading days.
-`live_screener_ml_ranker.py` is the cautionary precedent sitting right next to this: held-out
+`live_screener_ml_ranker.py` (removed 2026-12-20) is the cautionary precedent: held-out
 AUC 0.66, live AUC **0.3778** over 47,559 resolved rows — anti-predictive, its best picks the
 worst performers. Held-out score is not transfer. Gate on live outcomes.
 

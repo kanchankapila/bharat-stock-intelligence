@@ -5,7 +5,7 @@ disable-model-invocation: true
 
 # Measurement Integrity Review
 
-Read `.claude/rules/measurement.md` in full first — the panel spec, the "already tested" table, and the banner at the top exist because this exact class of mistake has produced confident, wrong numbers in this repo repeatedly (a pooled +0.798% that was really +0.098% t=1.22; a −3.44 t-stat that was really −1.28 once the provenance filter was fixed; two separate `factor_backtest.py` benchmark bugs that made dead factors look alive for weeks). This review is for **any** new accuracy/win-rate/IC/backtest claim, and for **any** script that claims to measure or verify one — not just ranker changes.
+Read `.claude/rules/measurement.md` in full first — the panel spec, the "Already tested" table, and the list of traps exist because this exact class of mistake has produced confident, wrong numbers in this repo repeatedly (a pooled +0.798% that was really +0.098% t=1.22; a −3.44 t-stat that was really −1.28 once the provenance filter was fixed; two separate `factor_backtest.py` benchmark bugs that made dead factors look alive for weeks). This review is for **any** new accuracy/win-rate/IC/backtest claim, and for **any** script that claims to measure or verify one — not just ranker changes.
 
 ## 1. Is this measurement even real?
 
@@ -20,7 +20,8 @@ For any cross-sectional forward-return claim:
 - **Per-date, then averaged.** If the script pools across dates before computing significance, the result is untrustworthy regardless of what it shows — this has flipped or inflated a conclusion three separate times here.
 - **Winsorised**, not raw means. A single `+127,900%` bar has produced a phantom edge before.
 - **`is_suspect = 1` filtered out.**
-- **≥₹1cr ADT liquidity floor applied.**
+- **Liquidity floor of ₹5cr ADT, applied point in time** (the served universe). ₹1cr is a sensitivity reading, or a frozen protocol's own rule.
+- **Long-only net return shown at 0.30% and 0.50% a round trip**, on actual turnover, with a random control through the same code.
 - **Next-day OPEN entry**, not same-day close — a signal computed off a close can't be bought at that close.
 - **`label_definition` checked before comparing any two win rates.** `terminal_pct2` and `path_barrier` are not comparable even over the identical calendar window (41–44% vs 88–91%, same underlying dates).
 - **`signal_source` checked before joining `signal_outcomes`.** Three writers share that table; an unfiltered join can pair an outcome with an unrelated signal's features.
@@ -39,4 +40,4 @@ For a fix to signal/scoring logic: revert it, confirm the test that's supposed t
 
 ## 5. Report
 
-State the corrected number plainly, with the sample size (date count, not row count — row count inflates by the number of names per date). If the finding contradicts something in `measurement.md`'s "Known state of the edge," that file needs updating in the same session — an unmeasured signal/scoring change merged without updating measurement evidence is exactly what `verify-gate.mjs` is designed to block, and what got three prior changes (PEAD boost, delivery-in-ranker, screener-sentiment) rejected post-hoc instead of caught up front.
+State the corrected number plainly, with the sample size (date count, not row count — row count inflates by the number of names per date). If the finding contradicts something in `measurement.md`'s "Current state of the edge," that file needs updating in the same session — an unmeasured signal/scoring change merged without updating measurement evidence is exactly what `verify-gate.mjs` is designed to block, and what got three prior changes (PEAD boost, delivery-in-ranker, screener-sentiment) rejected post-hoc instead of caught up front.

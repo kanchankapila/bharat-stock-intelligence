@@ -13127,3 +13127,13 @@ Closed AF-20261127-06, AF-20261120-02 and AF-20261119-24 on live reads (11:22-11
 - `/signals` admits this host only and sends ticks only to subscribers (AF-20261221-06, -07). Trades are classed buy/sell by the quote mid; `orderflow_minute` stores one row per symbol and minute; a frozen test reads it at 60 sessions.
 - Scan alerts carry direction and levels; a new page gets the latest top picks. `useWebSocket` had been holding two sockets per page.
 - Owed: `pm2 restart bharat-server`, full vitest and pytest after 16:30 IST.
+
+## 2026-12-21 (Claude) - instruction, measurement and memory docs audited and rewritten
+
+- `measurement.md` went from 250 KB to about 19 KB: current state of the edge, what counts as an edge, one panel spec (Rs 5 cr point-in-time floor, next open, fills at price bands, net at 0.30% and 0.50%), traps, forward tests, one line per tested idea. The old text is verbatim in `docs/measurement-history.md`; no frozen protocol or verdict was edited. A test caps the file at 40 KB.
+- The "|t| of about 3 before calling a new idea an edge" bar and the Rs 5 cr primary floor are judgements added on 2026-12-21, not results. The frozen forward test keeps Rs 1 cr.
+- `trade-desk` was built around the capitulation triple, which has had no proven edge since 2026-11-26. It is now a freshness, tradeability, sizing and journal loop, paper by default.
+- `scoring-authority.md`, `fable-brain.md`, `CONTEXT.md`, `README.md`, `PRODUCT.md`, two Hermes skills and four memories corrected (AF-20261221-08). `trade_journal.py` no longer quotes +0.53%.
+- `docClaims.test.ts` pinned narrative phrases inside `measurement.md`; those pins now read the history file.
+- Open: the 2027 holiday calendar is empty (AF-20261221-09). `bugs-*.md`, `data-sources.md` and `ml-model-bugs.md` (44-70 KB each) were read for accuracy only in part and not condensed.
+- Tests: `.claude/hooks`, `staleForecasts`, `docClaims` 104 passed; `test_trade_journal.py` 27 passed; `doc:numbers:check`, `findings:check`, `backlog:check` OK. Full suites not run.

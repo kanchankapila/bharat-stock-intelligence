@@ -943,3 +943,7 @@ Shadow arm pushed and live. Open from the checks: AF-20261127-01/-02/-03. Check 
 ## 2026-12-21 (Claude) - order-flow feed
 
 - AF-20261221-07: HeatCharting `bv` is a price-shape estimate, do not back-test it as flow. Real buy/sell exists only forward, in `orderflow_minute`. Server restart pending.
+
+## 2026-12-21 (Claude) - docs audit
+
+- AF-20261221-08: `measurement.md` is a short rulebook now; put narratives in `docs/measurement-history.md` and grep `.claude/skills`, root `*.md` and memory for the old figure whenever a verdict changes. AF-20261221-09: `market_holidays` has no 2027 rows.
