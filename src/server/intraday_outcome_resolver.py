@@ -203,6 +203,7 @@ def _load_bars(conn, d: str, syms: list) -> dict:
         f"""SELECT symbol, datetime, open, high, low, close
             FROM intraday_ohlcv
             WHERE interval = '15m' AND datetime >= ? AND datetime < ?
+              AND open > 0 AND high > 0 AND low > 0 AND close > 0
               AND symbol IN ({ph})
             ORDER BY symbol, datetime""",
         (start.isoformat(), end.isoformat(), *syms)

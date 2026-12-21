@@ -110,6 +110,7 @@ rather than assume. Full narrative for anything here: `docs/measurement-history.
 - BTST (up 3%+, close in the top 5% of the range, 2x volume, sell next open) reads +1.59% a trade only because it buys closes locked at the upper band. Close below the high: +0.28%, 2024-2026 -0.09%. A buy at 15:00: +0.19%, t -0.34.
 - Any buy-at-close backtest must report the share of entries with close = high on a price band.
 - Intraday ORB, VWAP cross and 15m 9/15 EMA lose after 0.18% (101-149 sessions, one regime).
+- **Zero-priced 15m bars (AF-20261221-05) put a -100% low on 6,009 `unified_signal_outcomes` rows; until re-graded, do not quote stop-hit rates or excursions from intraday-graded rows.**
 
 ### 2026-12-21 — calendar-month seasonality rebuilt point in time: three pre-registered tests fail (AF-20261221-03)
 

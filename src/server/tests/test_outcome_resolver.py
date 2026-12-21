@@ -1183,6 +1183,32 @@ def test_reclog_levels_are_rescaled_when_a_split_falls_inside_the_window():
     assert outcome == 'WIN'
 
 
+def test_a_zero_price_intraday_bar_does_not_stop_out_a_trade(monkeypatch):
+    """AF-20261221-05: stored 15m rows priced 0 booked a STOP_LOSS and a -100% excursion."""
+    import outcome_resolver
+    conn = make_reclog_db()
+    conn.execute("CREATE TABLE intraday_ohlcv (symbol TEXT, datetime TIMESTAMPTZ, interval TEXT, "
+                 "open REAL, high REAL, low REAL, close REAL)")
+    monkeypatch.setattr(outcome_resolver, "query_all", lambda sql, p=(): conn.execute(sql, p).fetchall())
+    base = datetime.date.today() - datetime.timedelta(days=20)
+    for i in range(15, -1, -1):
+        conn.execute("INSERT INTO stock_ohlcv (symbol,date,open,high,low,close,volume) VALUES ('ZER',?,100,100,100,100,100000)",
+                     ((base - datetime.timedelta(days=i)).isoformat(),))
+    for off in range(1, 6):
+        d = (base + datetime.timedelta(days=off)).isoformat()
+        conn.execute("INSERT INTO stock_ohlcv (symbol,date,open,high,low,close,volume) VALUES ('ZER',?,100,104,99,103,100000)", (d,))
+        for k in range(5):
+            conn.execute("INSERT INTO intraday_ohlcv VALUES ('ZER',?,'15m',101,104,99,103)", (f"{d}T10:{k * 10:02d}:00+05:30",))
+        conn.execute("INSERT INTO intraday_ohlcv VALUES ('ZER',?,'15m',0,0,0,0)", (f"{d}T12:00:00+05:30",))
+    conn.execute("INSERT INTO recommendation_log (symbol, signal_date, entry_price, stop_loss, target_1, horizon_days, outcome) "
+                 "VALUES ('ZER', ?, 100, 95, 120, 5, 'PENDING')", (base.isoformat(),))
+    conn.commit()
+    outcome_resolver.resolve_recommendation_log(conn, horizon_days=5, dry_run=False)
+    outcome, ret = conn.execute("SELECT outcome, actual_return_pct FROM recommendation_log WHERE symbol='ZER'").fetchone()
+    assert outcome == 'WIN'
+    assert ret > 0
+
+
 def _null_entry_case(raw_intraday=None, monkeypatch=None, status=None):
     from outcome_resolver import resolve_recommendation_log
     import outcome_resolver

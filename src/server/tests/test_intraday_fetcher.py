@@ -461,6 +461,14 @@ class TestStoredBarsKeepTheirBasis:
         itf.run(fetch_fn=lambda *_a: wider)
         assert self._closes(con) == pytest.approx([103.0] * 3)
 
+    def test_the_shared_upsert_drops_zero_priced_bars(self):
+        """moneycontrol_fetcher calls _upsert_bars directly, so parse_bars' guard never sees its bars."""
+        con = _make_db([("INFY", "IT")])
+        bar = lambda t, p: {"symbol": "INFY", "datetime": f"2026-06-15T{t}:00+05:30", "open": p, "high": p, "low": p,
+                            "close": p, "volume": 1, "vwap": None, "interval": "15m"}
+        itf._upsert_bars([bar("09:15", 103.0), bar("09:30", 0.0)])
+        assert self._closes(con) == pytest.approx([103.0])
+
     def test_current_session_bars_still_update(self):
         con = _make_db([("INFY", "IT")])
         today = TestKnownOpenDaysEndToEnd()._today_session_open()

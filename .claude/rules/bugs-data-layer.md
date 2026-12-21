@@ -454,6 +454,10 @@ Split out of `recurring-bugs.md` (the index) on 2026-09-26 so each area loads on
   blocked (compressed hypertable rewrite). AF-20261015-13.
 
 
+## A vendor's empty slot stored as a price of 0 (2026-12-21, AF-20261221-05)
+
+- **A writer that stores what the vendor sends turns an empty slot into a 100% fall.** 1,767 15m bars priced 0 booked STOP_LOSS and a -100% excursion on about 6,000 graded outcomes while every freshness check stayed green. Filter at the SHARED upsert (a second writer calls it directly, skipping the parser) and in the reader that grades, because stored rows outlive the writer fix. **Tell:** `min(low) <= 0` on a price table, or an excursion column at -100.
+
 ## Price-derived factor tables and their cleanups (2026-11-15, AF-20261112-12)
 
 - **A table of adjustment factors derived from prices re-creates its own errors, so cleaning rows without guarding the writer is undone by the next weekly run.** `ohlcv_adjust.scan()` persisted every detected seam: circuit-band days (a gap-up that runs to the +20% limit reads as 7:6; 59 rows), listing days (an IPO's prev_close is the ISSUE price: INTERARCH 1.4286, NAZARA 1.8, UTKARSHBNK 1.6), MoneyControl actions the price never made (19 rows, LAGNAM 0.1), and its upsert overwrote rows from authoritative sources. **Tell:** a factor in 0.75 to 1.25 with no `corporate_actions` row within 5 days; a factor on a symbol's FIRST row after the table starts. **After any cleanup, run the producer read-only and diff what it would insert against what you deleted** (`scan(conn, persist=False)`): that is how the listing-day rows were found, a review of the deleted rows alone did not show them. Guards: `BAND`/`_declared_near`, the first-row rule and the `source = 'bhavcopy_prev_close'` overwrite predicate in `ohlcv_adjust.py`, `_price_contradicts` for MoneyControl rows; tests `test_ohlcv_adjust_band_guard.py`.

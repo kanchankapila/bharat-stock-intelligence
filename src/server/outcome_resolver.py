@@ -1273,11 +1273,7 @@ def _resolve_unified_batch(
                 session_start = datetime.datetime(start_d.year, start_d.month, start_d.day, 9, 15, tzinfo=_IST).isoformat()
                 session_end   = datetime.datetime(end_d.year, end_d.month, end_d.day, 15, 30, tzinfo=_IST).isoformat()
 
-                intra_rows = query_all("""
-                    SELECT datetime, high, low, close FROM intraday_ohlcv
-                    WHERE symbol = ? AND datetime >= ? AND datetime <= ? AND interval = '15m'
-                    ORDER BY datetime ASC
-                """, (sym, session_start, session_end))
+                intra_rows = _intraday_bars(sym, session_start, session_end)
                 if len(intra_rows) >= 5:
                     bars = [(str(b[0]), float(b[1]), float(b[2]), float(b[3])) for b in intra_rows]
                     use_intra = True
@@ -1373,6 +1369,16 @@ def _resolve_unified_batch(
     print(f"[OutcomeResolver] Resolved {resolved}/{len(rows)} unified signals.")
     return {'processed': len(rows), 'resolved': resolved,
             'last_key': (pending[-1][2], pending[-1][0])}
+
+
+def _intraday_bars(sym: str, start: str, end: str):
+    """15m bars for grading. Stored zero-priced rows would trigger any stop (AF-20261221-05)."""
+    return query_all("""
+        SELECT datetime, high, low, close FROM intraday_ohlcv
+        WHERE symbol = ? AND datetime >= ? AND datetime <= ? AND interval = '15m'
+          AND open > 0 AND high > 0 AND low > 0 AND close > 0
+        ORDER BY datetime ASC
+    """, (sym, start, end))
 
 
 def resolve_dl_predictions(conn: ConnWrapper, dry_run: bool = False) -> dict[str, int]:
@@ -1669,11 +1675,7 @@ def resolve_recommendation_log(
                 session_start = datetime.datetime(start_d.year, start_d.month, start_d.day, 9, 15, tzinfo=_IST).isoformat()
                 session_end   = datetime.datetime(end_d.year, end_d.month, end_d.day, 15, 30, tzinfo=_IST).isoformat()
 
-                intra_rows = query_all("""
-                    SELECT datetime, high, low, close FROM intraday_ohlcv
-                    WHERE symbol = ? AND datetime >= ? AND datetime <= ? AND interval = '15m'
-                    ORDER BY datetime ASC
-                """, (sym, session_start, session_end))
+                intra_rows = _intraday_bars(sym, session_start, session_end)
                 if len(intra_rows) >= 5:
                     bars = [(str(b[0]), float(b[1]), float(b[2]), float(b[3])) for b in intra_rows]
                     use_intra = True

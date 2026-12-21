@@ -169,9 +169,15 @@ def _without_new_bars_on_stored_past_sessions(bars):
     return [b for b in bars if id(b) not in drop]
 
 
+def _zero_priced(*prices):
+    """A price of 0 or less is the vendor's empty slot, not a trade (AF-20261221-05)."""
+    return any(x is not None and float(x) <= 0 for x in prices)
+
+
 def _upsert_bars(bars):
     """One symbol's bars in one transaction and one round trip (plain executemany is one per row).
     Returns the number of bars sent after the stored-session filter."""
+    bars = [b for b in bars if not _zero_priced(b["open"], b["high"], b["low"], b["close"])]
     bars = _without_new_bars_on_stored_past_sessions(bars)
     if not bars:
         return 0
@@ -302,8 +308,7 @@ def parse_bars(data: Optional[dict], symbol: str, interval: str = "15m",
             continue
         o, h, l, c = (_at(o_arr, i), _at(h_arr, i), _at(l_arr, i), _at(c_arr, i))
         v = _at(v_arr, i)
-        # a price of 0 or less is the vendor's empty slot, not a trade
-        if any(x is not None and float(x) <= 0 for x in (o, h, l, c)):
+        if _zero_priced(o, h, l, c):   # also keeps it out of the session VWAP
             continue
         raw.append({
             "symbol":   symbol,

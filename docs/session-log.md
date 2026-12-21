@@ -13119,4 +13119,5 @@ Closed AF-20261127-06, AF-20261120-02 and AF-20261119-24 on live reads (11:22-11
 
 - Instagram was not reachable; 12 daily and 3 intraday textbook setups pre-registered and tested (AF-20261221-04). Only BTST passed the frozen rule, and its entry mostly cannot be filled. No ranker change.
 - `intraday_fetcher.parse_bars` now drops bars priced 0 or less (AF-20261221-05); the 1,767 stored rows await the owner.
-- Ran the four intraday test files (80 passed). The full pytest suite was not run: market hours.
+- Follow-up: the shared upsert and both outcome resolvers now skip zero-priced bars; 6,009 graded outcomes carry a -100% low from them (delete + re-grade needs the owner, `ml-api` restart too). AF-20261221-04 reopened for the D12 forward-arm decision.
+- Ran 11 related test files (254 passed). The full pytest suite is owed (run after 16:00 IST): market hours.
