@@ -108,7 +108,7 @@ describe('AI-signal Telegram daily cap (defense-in-depth, 2026-08-06)', () => {
     const httpServer = {} as any;
     wsSignalService.initialize(httpServer);
 
-    expect(mockWebSocketServer).toHaveBeenCalledWith({ server: httpServer, path: '/signals' });
+    expect(mockWebSocketServer).toHaveBeenCalledWith(expect.objectContaining({ server: httpServer, path: '/signals' }));
     wsSignalService.shutdown();
   });
 });

@@ -40,6 +40,31 @@ interface UseWebSocketProps {
   onMessage?: (message: SignalAlert) => void;
 }
 
+// Market ticks arrive about 120 a second. They go to onMessage only: as `lastMessage` they re-rendered
+// the app shell on every frame and buried real alerts under a toast that never closed.
+export function dispatchFrame(
+  raw: string,
+  setAlert: (message: SignalAlert) => void,
+  onMessage?: (message: SignalAlert) => void,
+): void {
+  try {
+    const data: SignalAlert = JSON.parse(raw);
+    // Ignore server-side ping frames
+    if ((data as any).type === '__ping__') return;
+    if (!data.type.startsWith('market_')) setAlert(data);
+    onMessage?.(data);
+  } catch { /* malformed frame — ignore */ }
+}
+
+// Quote and trade frames carry no book fields, so only depth frames may replace a book.
+export function applyDepth<T extends { type: SignalAlert['type']; flow?: MarketFlowPayload }>(
+  book: Record<string, T>,
+  entry: T,
+): Record<string, T> {
+  const hcSym = entry.flow?.hcSym;
+  return entry.type === 'market_depth' && hcSym ? { ...book, [hcSym]: entry } : book;
+}
+
 const BASE_DELAY_MS  = 1_000;
 const MAX_DELAY_MS   = 30_000;
 
@@ -79,15 +104,7 @@ export function useWebSocket({ url, onMessage }: UseWebSocketProps) {
         reconnectCountRef.current = 0;
       };
 
-      ws.onmessage = (event) => {
-        try {
-          const data: SignalAlert = JSON.parse(event.data as string);
-          // Ignore server-side ping frames
-          if ((data as any).type === '__ping__') return;
-          setLastMessage(data);
-          onMessageRef.current?.(data);
-        } catch { /* malformed frame — ignore */ }
-      };
+      ws.onmessage = (event) => dispatchFrame(event.data as string, setLastMessage, onMessageRef.current);
 
       ws.onclose = () => {
         setIsConnected(false);

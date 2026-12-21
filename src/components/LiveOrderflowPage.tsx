@@ -8,7 +8,7 @@ import {
   type UTCTimestamp,
 } from 'lightweight-charts';
 import { Activity, RefreshCw, Wifi, WifiOff } from 'lucide-react';
-import { useWebSocket, type MarketFlowPayload, type SignalAlert } from '../hooks/useWebSocket';
+import { applyDepth, useWebSocket, type MarketFlowPayload, type SignalAlert } from '../hooks/useWebSocket';
 import { isNseMarketOpen } from '../lib/timeFormat';
 
 interface Nifty50Symbol {
@@ -112,9 +112,7 @@ export const LiveOrderflowPage: React.FC = () => {
         flow: msg.marketFlow,
         timestamp: msg.timestamp,
       };
-      if (hcSym) {
-        setDepthBySym((prev) => ({ ...prev, [hcSym]: entry }));
-      }
+      setDepthBySym((prev) => applyDepth(prev, entry));
       setFeedLog((prev) => [entry, ...prev].slice(0, 40));
 
       // Live-tick the active candlestick bar if price updates match selected symbol
@@ -229,7 +227,7 @@ export const LiveOrderflowPage: React.FC = () => {
               const next: Record<string, LiveFeedEntry> = {};
               for (const e of data.recentEvents) {
                 const hcSym = e?.marketFlow?.hcSym;
-                if (hcSym && !next[hcSym]) {
+                if (e?.type === 'market_depth' && hcSym && !next[hcSym]) {
                   next[hcSym] = {
                     id: `${e.timestamp}-${hcSym}`,
                     type: e.type,
@@ -463,7 +461,7 @@ export const LiveOrderflowPage: React.FC = () => {
         </div>
 
         <div className="space-y-4 lg:col-span-4">
-          {/* Live 200-level Orderbook Telemetry */}
+          {/* Live Orderbook (200 levels for one symbol, 5 for the rest) */}
           <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
             <div className="mb-3 flex items-center justify-between">
               <h3 className="flex items-center gap-2 text-sm font-semibold text-white">
@@ -508,7 +506,8 @@ export const LiveOrderflowPage: React.FC = () => {
                   </div>
                 </div>
 
-                <div>
+                {/* A 5-level frame's full book IS its top 5. */}
+                {(activeDepth.flow.bidLevels ?? 0) > 5 && <div>
                   <div className="mb-1 flex justify-between text-slate-300">
                     <span>Full-Book Imbalance</span>
                     <span className="font-mono">{formatImbalance(activeDepth.flow.totalImbalance)}</span>
@@ -516,7 +515,7 @@ export const LiveOrderflowPage: React.FC = () => {
                   <div className="h-2 overflow-hidden rounded-full bg-rose-500/40">
                     <div className="h-full bg-emerald-500 transition-all" style={{ width: `${totalPct}%` }} />
                   </div>
-                </div>
+                </div>}
               </div>
             ) : (
               <p className="text-xs text-slate-400">

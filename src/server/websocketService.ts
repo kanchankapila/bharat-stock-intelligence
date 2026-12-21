@@ -11,8 +11,9 @@
  */
 
 import { WebSocketServer, WebSocket } from 'ws';
-import { Server as HttpServer } from 'http';
+import { Server as HttpServer, type IncomingMessage } from 'http';
 import { telegramService } from './telegramService';
+import { isLoopbackRequest } from './internalAuth';
 
 export interface MarketFlowPayload {
   hcSym: string;
@@ -50,6 +51,19 @@ export interface SignalAlert {
 }
 
 const PING_INTERVAL_MS = 25_000; // below typical NAT/firewall 30s idle timeout
+
+const LOCAL_ORIGIN_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
+
+// The socket carries the owner's paid HeatCharting feed, and a WebSocket gets no CORS protection.
+function isAllowedSignalsClient({ req, origin }: { req: IncomingMessage; origin?: string }): boolean {
+  if (!isLoopbackRequest(req as unknown as Parameters<typeof isLoopbackRequest>[0])) return false;
+  if (!origin) return true;
+  try {
+    return LOCAL_ORIGIN_HOSTS.has(new URL(origin).hostname);
+  } catch {
+    return false;
+  }
+}
 
 // Defense-in-depth cap on AI-sourced Telegram alerts (added 2026-08-06 after a 60+-alert-in-
 // minutes incident). The guard that used to live at this call site was a stale confidence>=85
@@ -116,7 +130,7 @@ export class WebSocketSignalService {
    * Initialize WebSocket server attached to HTTP server
    */
   public initialize(httpServer: HttpServer): void {
-    this.wss = new WebSocketServer({ server: httpServer, path: '/signals' });
+    this.wss = new WebSocketServer({ server: httpServer, path: '/signals', verifyClient: isAllowedSignalsClient });
 
     this.wss.on('connection', (ws: WebSocket) => {
       this.clients.add(ws);
@@ -327,7 +341,7 @@ export class WebSocketSignalService {
       }
     }
 
-    if (sentCount > 0) {
+    if (sentCount > 0 && !alert.type.startsWith('market_')) {
       console.log(
         `[WebSocketService] Broadcast ${alert.type} for ${alert.symbol} to ${sentCount} clients`
       );
