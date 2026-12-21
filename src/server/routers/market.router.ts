@@ -495,7 +495,9 @@ export const marketRouter = router({
       if (input.sector && input.sector !== 'All') {
         data = data.filter(s => s.sector === input.sector);
       }
-      const { minPe, maxPe, minRoe, maxPb, maxDe } = input;
+      const { minPe, maxPe, maxPb } = input;
+      const minRoe = input.minRoe || (input.filter === 'High ROE' ? 15 : undefined);
+      const maxDe = input.maxDe || (input.filter === 'Low Debt' ? 0.5 : undefined);
       if (minPe || maxPe || minRoe || maxPb || maxDe) {
         const rows = await dbAll<any>(
           `SELECT q.symbol, q.trailing_pe, q.return_on_equity, q.debt_to_equity, f.price_to_book

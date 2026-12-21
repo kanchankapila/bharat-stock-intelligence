@@ -28,6 +28,12 @@ it('applies each slider in the unit the page shows', async () => {
   expect(await run({ maxPb: 2 })).toEqual([]);
 });
 
+it('applies the High ROE and Low Debt presets, and lets a slider override them', async () => {
+  expect(await run({ filter: 'High ROE' })).toEqual(['GOOD', 'DEBT']);
+  expect(await run({ filter: 'Low Debt' })).toEqual(['GOOD', 'LOWROE']);
+  expect(await run({ filter: 'Low Debt', maxDe: 2 })).toEqual(['GOOD', 'DEBT', 'LOWROE']);
+});
+
 it('filters nothing while the sliders are at rest', async () => {
   expect(await run({ maxPe: 0, minRoe: 0 })).toHaveLength(5);
 });
