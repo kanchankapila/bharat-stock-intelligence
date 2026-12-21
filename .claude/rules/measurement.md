@@ -104,6 +104,17 @@ This section is a dated status board, not a verdict list. A claim carrying an ol
 in this file is not wrong, it is *unrefreshed* — check the date before quoting it, and re-run
 rather than assume. Full narrative for anything here: `docs/measurement-history.md`.
 
+### 2026-12-21 — calendar-month seasonality rebuilt point in time: three pre-registered tests fail (AF-20261221-03)
+
+Registered and committed first (`docs/audits/2026-12-21-seasonality-preregistration.md`); `research/out/deep-history-20261221/seasonality.py`, `mc_check.py`. Same universe, costs and rules as the entry below; months 2016-01..2026-11.
+
+- **S1 same-month average of the previous 5 years, top fifth: +0.03% a month net (gross +0.44%), t 0.20, 131 months, halves +0.06 / +0.00.** Fail. 3 and 8 years of lookback (descriptive): net +0.05% and +0.11%.
+- **S2 MoneyControl's rule (positive in every one of up to 8 earlier same-month observations): only 10 of 131 months had 20 or more qualifiers (median 5), so the test is LOW-DATA, not a result.** Those 10 months read +1.08% net (t 2.35, p 0.02), which does not clear Holm over three and fails the random control (-0.19%). Not to be rerun with another lookback.
+- **S3 NIFTY 50 month timing (in the 6 months with the best prior 8-year average): +0.01% a month against half the index, t 0.07, 27% of years positive.** Fail. Sell in May (descriptive): May to October averaged +0.91% a month, November to April +0.61%, 2008..2026.
+- **MoneyControl's numbers are reproducible from our prices.** Its `avg_month_performance` includes the current month to date: Inox Wind 4.89% over our 11 earlier Decembers, plus this December's -8.84%, gives its 3.74%; PG Electroplast, Adani Green and IREDA reconcile the same way. So MoneyControl's lists add no information that our prices lack, only a longer history for some names (Gallantt: 18 years against our 16).
+- **`tab=bus` (id is an index: 7 NIFTY 500, 9 NIFTY 50, 6 NEXT 50, 111 MIDCAP 150, 114 SMLCAP 250; 92 in `get-indices-list`)** ranks by `avg_positive_perchg`, the average of the up-years only, which ignores the down-years (Inox Wind +33% in up-Decembers, +3.7% overall). It also carries `curr_month_performance` and a `neg_surprise` flag (this month so far below the usual). All five names it returned on 2026-12-21 were below their usual December. No history of these lists exists, so a test is possible only forward.
+- **What it supports.** Nothing in the ranker. Seasonality as a stock-picking or timing rule is recorded as failed on 2016-2026.
+
 ### 2026-12-21 — six pre-registered strategies on 15 years of prices: five fail, turn of the month passes on a basket you cannot trade (AF-20261221-01)
 
 Registered, committed and amended (twice, dated, before any result) in `docs/audits/2026-12-21-deep-history-strategies-preregistration.md`; scripts in `research/out/deep-history-20261221/` (`run.py`, then three follow-ups named below). NSE bhavcopy 2010-10..2020-12 plus `nse_universe_history` 2021..2026-12-18, returns chained from NSE's own prev_close, point-in-time Rs 5 cr / Rs 15 universe (median 407 names, 204 in 2011 to 1,053 in 2026), top fifth, monthly, next-open entry. Voids all clear (seam share 0.031%, every month had 100+ names). Holm over six.
