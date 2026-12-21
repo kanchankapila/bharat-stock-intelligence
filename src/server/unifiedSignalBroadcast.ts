@@ -75,7 +75,7 @@ export async function getLatestUnifiedRecommendationsDay(): Promise<string | nul
   return row[0]?.d ?? null;
 }
 
-/** The latest ranked day's top picks as one message, for a page that opens after they were broadcast. */
+/** The top picks for the latest ranked session as one message, for a page that opens after they were broadcast. */
 export async function fetchPicksSnapshot(): Promise<SignalAlert | null> {
   const day = await getLatestUnifiedRecommendationsDay();
   const rows = day ? await fetchBroadcastablePicks() : [];

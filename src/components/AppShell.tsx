@@ -602,7 +602,7 @@ export const AppShell: React.FC<AppShellProps> = ({
 
   useEffect(() => {
     if (!lastMessage) return;
-    // The server replays the latest ranking on every connect: announce each ranking date once.
+    // The server replays the latest ranking on every connect: announce each session's picks once.
     if (lastMessage.type === 'picks_snapshot') {
       if (localStorage.getItem('picksSnapshotSeen') === lastMessage.day) return;
       localStorage.setItem('picksSnapshotSeen', lastMessage.day ?? '');

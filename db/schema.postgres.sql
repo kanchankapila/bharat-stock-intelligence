@@ -3353,6 +3353,7 @@ CREATE TABLE IF NOT EXISTS "orderflow_minute" (
   "last_at" TIMESTAMPTZ NOT NULL,
   PRIMARY KEY ("source", "symbol", "minute")
 );
+CREATE INDEX idx_orderflow_minute_minute ON public.orderflow_minute USING btree (minute);
 
 -- ── portfolio_holdings ─────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS "portfolio_holdings" (

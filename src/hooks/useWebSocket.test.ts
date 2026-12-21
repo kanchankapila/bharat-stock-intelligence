@@ -44,6 +44,6 @@ describe('alertText', () => {
       .toEqual({ title: 'Live Alert: INFY', body: 'New SELL signal (technical_scan)' });
     const picks = ['A', 'B', 'C', 'D', 'E'].map((symbol) => ({ symbol }));
     expect(alertText({ type: 'picks_snapshot', symbol: '', timestamp: 't', day: '2026-12-21', picks }))
-      .toEqual({ title: 'Top picks ranked 2026-12-21', body: 'A, B, C and 2 more' });
+      .toEqual({ title: 'Top picks for 2026-12-21', body: 'A, B, C and 2 more' });
   });
 });

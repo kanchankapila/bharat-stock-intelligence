@@ -33,3 +33,14 @@ About 6 names per group per day, so only a large effect can be seen. A pass make
 `nse_orderbook_depth` has its own frozen test (`2026-12-03-orderbook-depth-preregistration.md`) and is not read here.
 
 Reader: `scripts/orderflow_confirmation_report.py`. Retention of `orderflow_minute`: 730 days (the split cannot be refetched).
+
+## Clarifications, written 2026-12-21 with 0 rows in `orderflow_minute`
+
+They fix how the reader reads the rule above; the rule is unchanged.
+
+- A trade is a buy above the mid of the latest best bid and ask, a sell below it, unclear at the mid or when that book is more than 5 s old.
+- A "minute" of the 60 is any stored row from 09:15 to 10:14, with or without a trade in it. The 10:14 row must carry a price.
+- "The latest run computed before the session opens" is the latest `generated_at` before 09:15 IST. `computed_at` is the session date, not a write time.
+- Exit (a) must be a price later than the 10:14 minute.
+- Exit (b) = (exit (a) price / entry) x (next session close / that session close) - 1. It leaves out the move from the last stored price to the official close.
+- The market mean is over every usable name that day, whatever its rating. The 60 dates are the first 60 usable for exit (a).

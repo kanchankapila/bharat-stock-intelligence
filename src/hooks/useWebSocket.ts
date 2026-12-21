@@ -48,7 +48,7 @@ export function alertText(message: SignalAlert): { title: string; body: string }
   if (message.type === 'picks_snapshot') {
     const names = (message.picks ?? []).map((p) => p.symbol);
     const rest = names.length - 3;
-    return { title: `Top picks ranked ${message.day}`, body: names.slice(0, 3).join(', ') + (rest > 0 ? ` and ${rest} more` : '') };
+    return { title: `Top picks for ${message.day}`, body: names.slice(0, 3).join(', ') + (rest > 0 ? ` and ${rest} more` : '') };
   }
   const direction = message.signal?.signalType ? `${message.signal.signalType} ` : '';
   return {
