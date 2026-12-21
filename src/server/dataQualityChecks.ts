@@ -283,6 +283,10 @@ const TABLE_FRESHNESS_CHECKS: TableFreshnessConfig[] = [
   { id: 'nse-equity-master-freshness', label: 'nse_stocks official NSE equity/ETF master reconciliation',
     category: 'reference', critical: true, table: 'nse_stocks', dateColumn: 'exchange_master_updated_at',
     tradingDayAware: false, warnDays: 10, failDays: 16 },
+  // AF-20261220-03: MCX, ABBOTINDIA and BAYERCROP results come only from BSE; longest gap between any two of their filing dates 2021-2026 is 98 days.
+  { id: 'bse-results-filings-freshness', label: 'nse_results_filings: BSE results announcements (names NSE serves none for)',
+    category: 'fundamentals', critical: false, table: 'nse_results_filings', dateColumn: 'broadcast_ts', tradingDayAware: false,
+    where: "period = 'BSE-Announcement'", warnDays: 115, failDays: 140 },
   // ohlcv
   { id: 'nse-universe-history-freshness', label: 'nse_universe_history (survivorship-free PIT universe)',
     category: 'ohlcv', critical: true, table: 'nse_universe_history', dateColumn: 'date', warnDays: 3, failDays: 5 },

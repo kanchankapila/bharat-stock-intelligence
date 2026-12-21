@@ -3110,6 +3110,7 @@ export async function initQueues(): Promise<boolean> {
       async () => {
         const T = new StepTracker('q2-drift-shadow-arm');
         await T.run('nse-results-filings', () => runPython('nse_results_filings_fetcher.py', ['--daily'], 10 * 60_000));
+        await T.run('bse-results-filings', () => runPython('bse_results_filings_fetcher.py', [], 5 * 60_000));
         // Beat/miss for the names that just reported, the same evening (AF-20261119-22). The full
         // universe still refreshes weekly in ml-weekly-data; this keeps results season current.
         await runPython('earnings_surprise_fetcher.py', ['--filed-within-days', '3'], 10 * 60_000)
