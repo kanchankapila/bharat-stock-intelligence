@@ -132,8 +132,8 @@ Only a result past step 4 may change a weight, a size or a label, and that is an
 - `calibrated_win_probability` ranks weakly and is not a probability. It scores worse than a constant base rate (AF-20261008-45).
   Show it as a rank.
 - Published stop and target plans lose about 0.6% net at every geometry tried (AF-20261008-03). The entries are the problem.
-- Intraday-graded `unified_signal_outcomes` were re-graded 2026-12-21 (AF-20261221-05). About 3,200 grades the old bars could not reproduce were left alone and 59 still
-  hold impossible values: exclude `intraday_min_return_pct <= -90` and an `intraday_max_return_pct` of exactly 100.
+- Do not quote stop-hit rates or excursions from intraday-graded `unified_signal_outcomes` until AF-20261221-05 is closed. Re-graded
+  2026-12-21, but about 2,900 grades on changed days could not be reproduced and were left alone, and 845 symbol-days still hold bad bars.
 
 ## Reverse-engineer against what actually happened
 
