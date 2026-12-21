@@ -40,6 +40,12 @@ export function formatNumber(value: number | string | null | undefined, decimals
   return n.toLocaleString('en-IN', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
 }
 
+/** `debt_to_equity` is stored as a percent (Yahoo: 100 = 1x). Every page shows it as a ratio (AF-20261221-19). */
+export function debtToEquityRatio(percent: number | null | undefined): number | null {
+  const n = finite(percent);
+  return n === null ? null : n / 100;
+}
+
 /** Rupee amount with the ₹ symbol, Indian grouping. Whole rupees by default — sub-rupee
  *  precision is noise on every screen in this app except an option premium. */
 export function formatINR(value: number | string | null | undefined, decimals = 0): string {

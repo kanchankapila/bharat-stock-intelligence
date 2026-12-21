@@ -177,7 +177,7 @@ def _tier_summary(days: list, tier: str, p: dict, primary: bool) -> dict:
     s["gross_excess_mean"] = float(np.mean([r["gross_excess"] for _, r in rows])) if rows else None
     nv = [r["net_vs_nifty"] for _, r in rows if r.get("net_vs_nifty") is not None]
     s["net_vs_nifty_mean"] = float(np.mean(nv)) if nv else None
-    years = pd.Series(x).groupby([sess[:4] for sess, _ in rows]) if rows else None
+    years = pd.Series(x).groupby(np.array([sess[:4] for sess, _ in rows])) if rows else None
     s["by_year"] = {y: {"mean": float(v.mean()), "n": int(len(v))} for y, v in years} if rows else {}
     if not primary:
         s["status"] = "DESCRIPTIVE"

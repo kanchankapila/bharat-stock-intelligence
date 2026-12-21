@@ -67,6 +67,8 @@ export async function syncEtMarketstatsScreeners(timeframeFilter?: 'intraday' | 
     VALUES ${rowGroups(n, STOCK_COLS)}
     ON CONFLICT(screener_key, symbol) DO UPDATE SET
       stock_name = excluded.stock_name,
+      asset_id = excluded.asset_id,
+      exchange_id = excluded.exchange_id,
       last_traded_price = excluded.last_traded_price,
       percent_change = excluded.percent_change,
       raw_data = excluded.raw_data,
@@ -204,6 +206,8 @@ export async function syncEtMarketstatsScreeners(timeframeFilter?: 'intraday' | 
 
   // 75-118k metric rows a day that no code reads back: keep a month (AF-20261220-16).
   if (synced > 0) {
+    // BSE rows stored before the filter survive in screeners the failed-scrape guard or retirement skips (AF-20261209-20).
+    await dbRun(`DELETE FROM et_marketstats_screener_stocks WHERE exchange_id = '47'`);
     await dbRun(`DELETE FROM mc_general_metrics WHERE source_api = 'et_marketstats' AND fetched_at < ?`,
       [new Date(Date.now() - 30 * 86_400_000).toISOString().slice(0, 10)]);
   }

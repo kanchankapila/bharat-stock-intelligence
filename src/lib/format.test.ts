@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { DASH, formatNumber, formatINR, formatINRSigned, formatCr, formatPct } from './format';
+import { DASH, debtToEquityRatio, formatNumber, formatINR, formatINRSigned, formatCr, formatPct } from './format';
 
 /**
  * The null/NaN cases are the point of this suite, not the digit formatting. This platform's
@@ -73,5 +73,15 @@ describe('numeric strings from the DB are accepted', () => {
   it('renders a non-numeric string as a dash, not NaN', () => {
     expect(formatINR('N/A')).toBe(DASH);
     expect(formatCr('-')).toBe(DASH);
+  });
+});
+
+describe('debtToEquityRatio', () => {
+  // AF-20261221-19: stock_fundamentals.debt_to_equity is a percent (100 = 1x); pages printed it as a ratio.
+  it('turns the stored percent into a ratio and keeps missing values missing', () => {
+    expect(debtToEquityRatio(29.9)).toBeCloseTo(0.299);
+    expect(debtToEquityRatio(0)).toBe(0);
+    expect(debtToEquityRatio(null)).toBeNull();
+    expect(debtToEquityRatio(undefined)).toBeNull();
   });
 });

@@ -303,6 +303,8 @@ describe('getStaleJobs', () => {
       'dl-training-coverage',
       'mc-code-backfill',
       'ticker-mapping-audit',
+      'reconcile-newly-admitted',
+      'cs-ranker-train',
       // AF-20261023-01: snapshot writer and its freshness check retired 2026-12-17.
       'nt-live-filter-capture',
       'nt-live-screener-freshness',

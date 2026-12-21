@@ -91,12 +91,12 @@ def column_exists(conn, table: str, column: str) -> bool:
 
 def run(args, conn, plan) -> int:
     """Dry-run or apply the ops `plan(conn)` returns as (ops, notes); returns the exit code.
-    `conn` None opens a production connection AFTER the --apply refusal check."""
-    if args.apply:
-        problem = dump_problem(args.dump_path)
-        if problem:
-            print(f"REFUSED: {problem}")
-            return 2
+    `conn` None opens a production connection AFTER the --apply refusal check. An `--auto` run is refused only
+    when it has something to write: a missed nightly backup is not a failure on a night with nothing to repair."""
+    problem = dump_problem(args.dump_path) if args.apply else None
+    if problem and not getattr(args, "auto", False):
+        print(f"REFUSED: {problem}")
+        return 2
     own = conn is None
     if own:
         from db_compat import connect
@@ -105,6 +105,10 @@ def run(args, conn, plan) -> int:
         ops, notes = plan(conn)
         for n in notes:
             print(n)
+        if problem and ops:
+            conn.rollback()
+            print(f"REFUSED: {problem}")
+            return 2
         totals: dict[tuple[str, str], int] = {}
         for op in ops:
             if args.apply:

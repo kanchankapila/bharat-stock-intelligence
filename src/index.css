@@ -1,4 +1,6 @@
-@import "tailwindcss";
+/* Scan only the app: scanning the whole repo let a deleted folder break every page (AF-20261221-22). */
+@import "tailwindcss" source("../src");
+@source "../index.html";
 @import "./styles/variables.css";
 /* v5.css previously loaded only when V5App.tsx itself mounted (its own `import './v5.css'`) --
    but V1Routes.tsx and App.tsx's dashboardVersion==='v6' branches both pull v5's desk-page

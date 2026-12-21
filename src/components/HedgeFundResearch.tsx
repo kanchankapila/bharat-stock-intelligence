@@ -8,6 +8,7 @@ import {
   XCircle, Eye, BarChart2, Activity
 } from 'lucide-react';
 import { cn } from '../lib/utils';
+import { debtToEquityRatio } from '../lib/format';
 import { TermText } from './TermText';
 
 // --- Types ---
@@ -198,7 +199,7 @@ function StockDeepDive({
                 {[
                   ['Trailing PE', pick.trailing_pe?.toFixed(1) ?? '—'],
                   ['ROE (%)', pick.roe?.toFixed(1) ?? '—'],
-                  ['D/E Ratio', pick.debt_to_equity?.toFixed(2) ?? '—'],
+                  ['D/E Ratio', debtToEquityRatio(pick.debt_to_equity)?.toFixed(2) ?? '—'],
                   ['Piotroski', pick.piotroski?.toString() ?? '—'],
                   ['1M Return', pick.return_1m != null ? `${pick.return_1m > 0 ? '+' : ''}${pick.return_1m.toFixed(1)}%` : '—'],
                   ['3M Return', pick.return_3m != null ? `${pick.return_3m > 0 ? '+' : ''}${pick.return_3m.toFixed(1)}%` : '—'],

@@ -495,6 +495,23 @@ export const marketRouter = router({
       if (input.sector && input.sector !== 'All') {
         data = data.filter(s => s.sector === input.sector);
       }
+      const { minPe, maxPe, minRoe, maxPb, maxDe } = input;
+      if (minPe || maxPe || minRoe || maxPb || maxDe) {
+        const rows = await dbAll<any>(
+          `SELECT q.symbol, q.trailing_pe, q.return_on_equity, q.debt_to_equity, f.price_to_book
+           FROM quant_scores q LEFT JOIN stock_fundamentals f ON f.symbol = q.symbol`
+        );
+        // 0 is a slider at rest. A stock with no value cannot be shown to pass, so it is left out.
+        // Stored units: return_on_equity is a fraction, debt_to_equity a percent.
+        const passing = new Set(rows.filter(r =>
+          (!minPe || r.trailing_pe >= minPe) &&
+          (!maxPe || (r.trailing_pe > 0 && r.trailing_pe <= maxPe)) &&
+          (!minRoe || r.return_on_equity * 100 >= minRoe) &&
+          (!maxPb || (r.price_to_book > 0 && r.price_to_book <= maxPb)) &&
+          (!maxDe || (r.debt_to_equity != null && r.debt_to_equity <= maxDe * 100))
+        ).map(r => r.symbol));
+        data = data.filter(s => passing.has(s.symbol));
+      }
       return data.slice(0, 200);
     }),
 

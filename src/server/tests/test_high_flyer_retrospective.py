@@ -345,12 +345,21 @@ class TestCandidateEdgeSummary:
 
         def fake_read(sql, params):
             seen["sql"], seen["params"] = sql, params
-            return pd.DataFrame()
+            return pd.DataFrame(columns=["computed_at", "next_date"])
 
         monkeypatch.setattr(hfr, "read_df", fake_read)
         hfr._candidate_edge_rows("2026-10-16")
         assert "c.method_version = ?" in seen["sql"]
         assert seen["params"][-1] == hfr.CANDIDATE_METHOD_VERSION
+
+    def test_a_list_written_after_the_open_it_is_graded_at_is_not_graded(self, monkeypatch):
+        # 09:15 IST on 14 Dec is 03:45 UTC.
+        monkeypatch.setattr(hfr, "read_df", lambda *_: pd.DataFrame({
+            "symbol": ["NIGHT", "LATE", "BACKFILLED"],
+            "computed_at": ["2026-12-11 16:10:24.88+00", "2026-12-14 03:45:00+00", "2026-12-21 18:02:23.397+00"],
+            "next_date": [pd.Timestamp("2026-12-14").date()] * 3,
+        }))
+        assert list(hfr._candidate_edge_rows("2026-12-21")["symbol"]) == ["NIGHT"]
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -411,3 +420,20 @@ class TestEntryMetrics:
     def test_missing_day_returns_empty(self):
         close, volume, open_px, _ = self._frames_with_open()
         assert entry_metrics(close, volume, open_px, "2099-01-01").empty
+
+
+class TestSessionsToGrade:
+    """AF-20261221-21: a session whose nightly run was lost was never graded."""
+    idx = pd.Index(["2026-12-16", "2026-12-17", "2026-12-18", "2026-12-21"])
+
+    def test_nightly_run_also_grades_sessions_missed_since_the_last_stored_one(self):
+        assert list(hfr.sessions_to_grade(self.idx, "2026-12-21", 0, "2026-12-17")) == ["2026-12-18", "2026-12-21"]
+
+    def test_nothing_missed_or_nothing_stored_grades_only_the_newest(self):
+        assert list(hfr.sessions_to_grade(self.idx, "2026-12-21", 0, "2026-12-18")) == ["2026-12-21"]
+        assert list(hfr.sessions_to_grade(self.idx, "2026-12-21", 0, None)) == ["2026-12-21"]
+
+    def test_an_explicit_backfill_still_wins_and_a_long_gap_is_capped(self):
+        assert list(hfr.sessions_to_grade(self.idx, "2026-12-21", 2, "2026-12-18")) == ["2026-12-17", "2026-12-18", "2026-12-21"]
+        long = pd.Index([f"2026-01-{d:02d}" for d in range(1, 32)])
+        assert len(hfr.sessions_to_grade(long, "2026-01-31", 0, "2026-01-01")) == hfr.MAX_CATCH_UP + 1

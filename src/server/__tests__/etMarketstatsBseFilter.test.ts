@@ -16,4 +16,10 @@ describe('ET Marketstats BSE rows', () => {
     const src = readFileSync(join(__dirname, '..', 'etMarketstatsSync.ts'), 'utf8');
     expect(src.match(/isBseListing\(record\)/g)?.length).toBe(2);
   });
+
+  it('a re-listed row takes the NSE exchange id, then leftover BSE rows are deleted', () => {
+    const src = readFileSync(join(__dirname, '..', 'etMarketstatsSync.ts'), 'utf8');
+    expect(src).toMatch(/exchange_id = excluded\.exchange_id/);
+    expect(src).toMatch(/DELETE FROM et_marketstats_screener_stocks WHERE exchange_id = '47'/);
+  });
 });

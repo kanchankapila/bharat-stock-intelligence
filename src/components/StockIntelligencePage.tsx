@@ -7,7 +7,7 @@ import {
 import { trpc } from '../lib/trpc';
 import { Card } from './Card';
 import { cn } from '../lib/utils';
-import { mlRankLabel, ML_RANK_TOOLTIP } from '../lib/format';
+import { debtToEquityRatio, mlRankLabel, ML_RANK_TOOLTIP } from '../lib/format';
 import { V2LightweightChart } from './V2LightweightChart';
 import { OptionChainView } from './OptionChainView';
 import IndexFnoOverview from './IndexFnoOverview';
@@ -493,7 +493,7 @@ const FundamentalsTab: React.FC<{ symbol: string }> = ({ symbol }) => {
           />
           <MetricCategoryCard
             title="Leverage & Quality"
-            rows={[['Debt/Equity', fundamentals?.debt_to_equity]]}
+            rows={[['Debt/Equity', debtToEquityRatio(fundamentals?.debt_to_equity)]]}
             flagBad={(_, v) => Number(v) > 1.5}
           />
         </div>

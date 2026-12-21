@@ -48,4 +48,8 @@ describe('buildScreenerPayload', () => {
     expect(payloads).toHaveLength(3);
     expect(payloads.map(p => p.id)).toEqual(['trailing_pe', 'debt_to_equity', 'return_on_equity']);
   });
+  it('sends a D/E ratio in the unit the table stores, a percent', () => {
+    expect(buildScreenerPayload([rule({ column: 'debt_to_equity', value: '1.5' })])[0].value).toBe(150);
+    expect(buildScreenerPayload([rule({ column: 'trailing_pe', value: '1.5' })])[0].value).toBe(1.5);
+  });
 });

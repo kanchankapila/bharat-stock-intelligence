@@ -187,3 +187,12 @@ def test_a_changed_rule_is_refused_as_protocol_drift():
     con = _Con({"hash": "0000000000000000", "protocol": {}})
     with pytest.raises(cah.ProtocolDrift):
         cah.run(con, persist=False)
+
+
+def test_the_summary_of_a_graded_session_is_json_with_plain_year_keys():
+    """2026-12-21: the first graded session made by_year keys tuples, and json.dumps failed the nightly step."""
+    import json
+    day = {"session": "2026-12-17", "tiers": {t: {"n_events": 1, "n_entered": 1, "gross_excess": 1.0, "net_excess": 0.7,
+                                                  "net_vs_nifty": 0.5} for t in ("5", "25")}}
+    s = json.loads(json.dumps(cah.summarise([day])))
+    assert s["primary"]["by_year"] == {"2026": {"mean": 0.7, "n": 1}}

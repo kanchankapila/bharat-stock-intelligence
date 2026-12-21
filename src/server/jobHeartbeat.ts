@@ -190,6 +190,8 @@ export async function getStaleJobs(): Promise<Array<{ job: string; hoursStale: n
       'nt-live-filter-capture', 'nt-live-screener-freshness',
       // AF-20261121-02: live-screener ML model retired 2026-12-20.
       'live-screener-ml-train', 'live-screener-ml-scores-freshness',
+      // Retired 2026-08-31; a stale August container re-created its heartbeat row on 2026-12-20 (AF-20261220-02).
+      'cs-ranker-train',
     ]);
     // These are StepTracker children. Their parent owns the cron, holiday gate and failure
     // verdict; applying this function's anonymous 26h fallback to a weekly/holiday-skipped
@@ -198,7 +200,7 @@ export async function getStaleJobs(): Promise<Array<{ job: string; hoursStale: n
       'nse-equity-master',
       'screener-performance-compute',
       // Weekly nse-sync (Sat 02:00) children; a T.run failure fails the parent's verdict.
-      'mc-code-backfill', 'ticker-mapping-audit',
+      'mc-code-backfill', 'ticker-mapping-audit', 'reconcile-newly-admitted',
     ]);
 
     const rows = await dbAll('SELECT job_name, last_status, last_success_at FROM job_heartbeat') as

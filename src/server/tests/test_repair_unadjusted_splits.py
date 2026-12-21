@@ -367,3 +367,24 @@ def test_a_declared_bonus_without_a_factor_triggers_the_factor_scan(pg_conn, mon
     assert asr.refresh_factors(pg_conn) == [] and calls == []
     pg_conn.execute("INSERT INTO corporate_actions VALUES ('CHOICEIN', '2026-12-18', 'BONUS')")
     assert asr.refresh_factors(pg_conn) == ['CHOICEIN'] and calls == [True]
+
+
+def test_auto_run_without_a_dump_passes_when_nothing_needs_repair_and_refuses_when_something_does(monkeypatch, capsys):
+    """2026-12-21: a missed nightly backup failed ml-daily-ops although no split was waiting for repair."""
+    m = _load()
+    writes = []
+    class Con:
+        def rollback(self): pass
+        def commit(self): pass
+        def execute(self, sql, params=()):
+            writes.append(sql)
+            class R:
+                rowcount = 0
+                def fetchall(self): return [[3]]
+            return R()
+    monkeypatch.setattr(m, 'find_recent_dump', lambda: None)
+    monkeypatch.setattr(m, 'plan', lambda *a: ([], []))
+    assert m.main(['--auto', '--apply'], conn=Con(), confirm=lambda s, a: True) == 0
+    monkeypatch.setattr(m, 'plan', lambda *a: ([m.Op('x', 'adjust', 'SELECT 3', 'UPDATE x')], []))
+    assert m.main(['--auto', '--apply'], conn=Con(), confirm=lambda s, a: True) == 2 and writes == []
+    assert 'REFUSED' in capsys.readouterr().out

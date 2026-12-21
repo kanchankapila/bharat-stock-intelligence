@@ -387,13 +387,13 @@ def summarize_candidate_edge(rows: pd.DataFrame) -> dict:
 
 def _candidate_edge_rows(day: str) -> pd.DataFrame:
     cutoff = (pd.Timestamp(day) - pd.Timedelta(days=250)).strftime("%Y-%m-%d")
-    return read_df("""
+    rows = read_df("""
         WITH sessions AS (
           SELECT date, LEAD(date) OVER (ORDER BY date) AS next_date
           FROM (SELECT DISTINCT date FROM stock_ohlcv
                 WHERE date >= ? AND date <= ? AND COALESCE(is_suspect, 0) = 0) d
         )
-        SELECT c.date AS signal_date, c.symbol,
+        SELECT c.date AS signal_date, c.symbol, c.computed_at, s.next_date,
                100.0 * (o.close / o.open - 1.0) AS return_pct,
                100.0 * ((o.close / o.open) - (n.close / n.open)) AS excess_pct
         FROM high_flyer_candidates c
@@ -405,6 +405,10 @@ def _candidate_edge_rows(day: str) -> pd.DataFrame:
         WHERE c.date >= ? AND c.date < ? AND c.method_version = ?
           AND o.open > 0 AND o.close > 0 AND n.open > 0 AND n.close > 0
     """, (cutoff, day, cutoff, day, CANDIDATE_METHOD_VERSION))
+    # A list written after the open it is graded at (outage catch-up, --backfill) was never a forecast.
+    observed = pd.to_datetime(rows["computed_at"], format="mixed", utc=True, errors="coerce")
+    opens = pd.to_datetime(rows["next_date"].map(lambda d: _session_open_utc(str(d)[:10])), utc=True)
+    return rows[observed < opens]
 
 
 # ── I/O + orchestration ──────────────────────────────────────────────────────
@@ -460,6 +464,18 @@ def _load_prior_classification(con, day: str) -> dict:
     return _load_prior_batch(con, day)[0]
 
 
+MAX_CATCH_UP = 10
+
+
+def sessions_to_grade(index, day: str, backfill: int, last_stored: str | None):
+    """The sessions one run grades, oldest first: `day`, plus every session since the last stored one, so a lost
+    night does not leave a hole. Those have no candidate rows yet, so no list made before an open is rewritten."""
+    pos = index.get_loc(day)
+    if not backfill and last_stored in index:
+        backfill = min(MAX_CATCH_UP, max(0, pos - index.get_loc(last_stored) - 1))
+    return index[max(1, pos - backfill): pos + 1]
+
+
 def run(target_date: str | None = None, backfill: int = 0) -> dict:
     con = connect()
     ensure_schema(con)
@@ -487,7 +503,11 @@ def run(target_date: str | None = None, backfill: int = 0) -> dict:
         print("[HFR] Not enough history before target day.")
         return {}
 
-    days = close.index[max(1, day_pos - backfill): day_pos + 1]
+    last_stored = None
+    if target_date is None and not backfill:
+        row = con.execute(translate("SELECT MAX(date) AS d FROM high_flyer_daily_stats WHERE date < ?"), (day,)).fetchone()
+        last_stored = str(row["d"])[:10] if row and row["d"] else None
+    days = sessions_to_grade(close.index, day, backfill, last_stored)
     result = {}
     for d in days:
         result = _process_day(con, close, volume, open_px, d, close.index[close.index.get_loc(d) - 1])
