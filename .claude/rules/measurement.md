@@ -104,6 +104,23 @@ This section is a dated status board, not a verdict list. A claim carrying an ol
 in this file is not wrong, it is *unrefreshed* — check the date before quoting it, and re-run
 rather than assume. Full narrative for anything here: `docs/measurement-history.md`.
 
+### 2026-12-21 — six pre-registered strategies on 15 years of prices: five fail, turn of the month passes on a basket you cannot trade (AF-20261221-01)
+
+Registered, committed and amended (twice, dated, before any result) in `docs/audits/2026-12-21-deep-history-strategies-preregistration.md`; scripts in `research/out/deep-history-20261221/` (`run.py`, then three follow-ups named below). NSE bhavcopy 2010-10..2020-12 plus `nse_universe_history` 2021..2026-12-18, returns chained from NSE's own prev_close, point-in-time Rs 5 cr / Rs 15 universe (median 407 names, 204 in 2011 to 1,053 in 2026), top fifth, monthly, next-open entry. Voids all clear (seam share 0.031%, every month had 100+ names). Holm over six.
+
+| Test | Window | Net excess / month | t | Verdict |
+|---|---|---|---|---|
+| H1 momentum 12-1, earlier decade | 2011-11..2020-12, 110 months | +0.18% (gross +0.35%) | 0.61 | fail; halves +0.19 / +0.17, 50% of years; random control +0.24 (outside the +-0.15 bar) |
+| H2 residual momentum | 2011-11..2026-11, 172 | -0.34% | -2.52 | fail, negative both halves |
+| H3 overnight return | 180 | -0.40% | -2.71 | fail, gross itself negative |
+| H4 illiquidity (0.50% a side) | 180 | -0.53% | -3.31 | fail, gross +0.08% |
+| H5 turn of the month, equal-weight basket | 181 | +0.83% (gross +1.03%) | 3.99 | **pre-registered PASS**; halves +0.76 / +0.88, 88% of years, control -0.01 |
+| H6 strong sector (your question) | 2021-01..2026-11, 70 | +0.28% (gross +0.61%) | 1.35 | fail (p 0.09); 5 of 6 years positive; negative at 0.50% a side |
+
+- **H5 is not an index trade.** Follow-ups run after seeing it, so exploratory: the same statistic with medians and clipped days gives +1.0%, so outliers are not the cause; but NIFTY 50 itself gives gross +0.13% / net -0.07% (t -0.32) on 2011-2020 (+0.52% gross 2021-2026, t 2.04), while NIFTY Next 50 gives net +0.50% on 2011-2020 (t 1.98, 80% of years) and +0.67% on 2021-2026 (t 2.60). The effect sits in the equal-weight mid-liquidity names; the first session of a month averages +0.47% for the basket against +0.03% for all days. Two indices were tried after the result (a mid-cap and a small-cap ticker did not load), so t 1.98 is borderline once corrected. Costs are an assumed 0.10% a side; a basket of 400 to 1,000 names would not trade at that.
+- **Sector strength (descriptive, 2021-2026, 290 non-overlapping 5-session windows, 14 current sector labels).** Chance of a new 20-session high within 5 sessions: weak-sector stocks 24.2%, mid 29.7%, strong-sector 34.9% (unconditional 29.4%). Holding the stock's own state fixed: at a high today 72.8% vs 74.2% (+1.4pp, t 1.5); within 3% of a high 48.1% vs 53.0% (+4.9pp, t 6.9); further away 11.3% vs 14.1% (+2.8pp, t 7.8). So sector strength raises the chance of a high, mostly through the stock already being close to one, but a high is not a return: the paid version (H6) is not significant, and "made a high" events are negative next day (AF-20261217-12).
+- **What it supports.** Nothing goes into the ranker. Open: a forward shadow of the turn-of-month window on the Next 50 (one observation a month), only if the owner wants it (AF-20261221-02). Momentum, residual momentum, overnight, illiquidity and sector strength as standalone long books are recorded as failed and not to be rerun with another construction.
+
 ### 2026-12-20 — bonus/split announcers lag matched stocks on 2011-2020 prices too: the pre-registered test passes (AF-20261220-17)
 
 Registered and scripted before any pre-2021 price was fetched (`docs/audits/2026-12-20-bonus-announcement-older-data-preregistration.md`, `research/out/bonus-older-20261220/run.py`); run once.
