@@ -17,7 +17,7 @@
  */
 
 import { dbGet, dbAll, dbRun, dbTransaction } from './dbAsync';
-import { wsSignalService } from './websocketService';
+import { wsSignalService, type SignalAlert } from './websocketService';
 import { fetchDeliveryMap } from './deliveryFetcher';
 import { getAtrBarriers } from './atrBarriers';
 import { telegramService } from './telegramService';
@@ -1127,6 +1127,29 @@ export function parseMoneyToNumber(s: string | undefined | null): number | null 
 }
 
 /** Label + geometry written to unified_signals and recommendation_log for one scan result. */
+export function scanAlert(
+  r: Pick<SignalResult, 'symbol' | 'cmp' | 'signalScore' | 'signals'>,
+  w: Pick<ReturnType<typeof scanSignalWrites>, 'signalType' | 'entry' | 'target' | 'stop'>,
+  ts: string,
+): SignalAlert {
+  return {
+    type: 'new_signal',
+    symbol: r.symbol,
+    timestamp: ts,
+    price: r.cmp ?? undefined,
+    source: 'technical_scan',
+    generatedAt: ts,
+    signal: {
+      signalType: w.signalType,
+      entryPrice: w.entry,
+      targetPrice: w.target,
+      stopLoss: w.stop,
+      confidence: r.signalScore * 10,
+      reasoning: (r.signals ?? []).join(', '),
+    },
+  };
+}
+
 export function scanSignalWrites(r: SignalResult): {
   signalType: 'BUY' | 'SELL'; entry: number | null;
   target: number | null; stop: number | null;
@@ -1700,14 +1723,7 @@ export async function runTechnicalSignalScan(options: {
             signalTs,
           ]);
           try {
-            wsSignalService.broadcastNewSignal({
-              type: 'new_signal',
-              symbol: r.symbol,
-              timestamp: signalTs,
-              price: r.cmp ?? undefined,
-              source: 'technical_scan',
-              generatedAt: signalTs,
-            });
+            wsSignalService.broadcastNewSignal(scanAlert(r, w, signalTs));
           } catch {
             // broadcast is best-effort; never fail the scan
           }

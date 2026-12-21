@@ -21,6 +21,7 @@
  * double-notify. This module is WebSocket-only.
  */
 import { dbAll } from './dbAsync';
+import type { SignalAlert } from './websocketService';
 
 export interface CanonicalPickRow {
   symbol: string;
@@ -72,6 +73,27 @@ export async function getLatestUnifiedRecommendationsDay(): Promise<string | nul
     `SELECT max(substring(computed_at, 1, 10)) AS d FROM unified_recommendations`,
   );
   return row[0]?.d ?? null;
+}
+
+/** The latest ranked day's top picks as one message, for a page that opens after they were broadcast. */
+export async function fetchPicksSnapshot(): Promise<SignalAlert | null> {
+  const day = await getLatestUnifiedRecommendationsDay();
+  const rows = day ? await fetchBroadcastablePicks() : [];
+  if (!day || !rows.length) return null;
+  return {
+    type: 'picks_snapshot',
+    symbol: '',
+    timestamp: new Date().toISOString(),
+    source: 'UNIFIED',
+    day,
+    picks: rows.map((r) => ({
+      symbol: r.symbol,
+      classification: r.classification,
+      entry: r.entry_zone_low ?? null,
+      target: r.target_1 ?? null,
+      stop: r.stop_loss ?? null,
+    })),
+  };
 }
 
 // Dedup so a BullMQ retry/catchup re-running unified-ranker doesn't re-broadcast the same
@@ -133,9 +155,9 @@ export async function broadcastCanonicalPicks(
         generatedAt: now,
         signal: {
           signalType: 'BUY',
-          entryPrice: r.entry_zone_low ?? 0,
-          targetPrice: r.target_1 ?? 0,
-          stopLoss: r.stop_loss ?? 0,
+          entryPrice: r.entry_zone_low ?? null,
+          targetPrice: r.target_1 ?? null,
+          stopLoss: r.stop_loss ?? null,
           confidence: Math.round(r.unified_score),
           reasoning: r.trade_reasoning ?? `${r.classification} — ${r.conviction_level} conviction`,
         },

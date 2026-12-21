@@ -11,6 +11,7 @@ import { wsSignalService } from './websocketService';
 import { readHeatChartingCookie } from './heatchartingAuth';
 import { isMarketOpen } from './marketStatusService';
 import { isAuthorizedInternalOrUser, isLoopbackRequest, makeRateLimiter } from './internalAuth';
+import { recordDepth, recordTrade, flushOrderflowMinutes } from './orderflowMinutes';
 
 const getNormalizedCookie = () => readHeatChartingCookie();
 const rateLimited = makeRateLimiter({ windowMs: 60_000, max: 30 });
@@ -197,6 +198,7 @@ export function forwardHeatChartingEvent(
       bidLevels: ev.bid_levels,
       askLevels: ev.ask_levels,
     };
+    recordDepth(symbol, flow);
     recordEvent('market_depth', flow, ev.mid_price ?? undefined);
     wsSignalService.broadcastMarketFlow('market_depth', symbol, flow, ev.mid_price ?? undefined);
     return true;
@@ -210,7 +212,8 @@ export function forwardHeatChartingEvent(
   }
 
   if (ev.k === 't') {
-    const flow = { hcSym, qty: ev.qty ?? null, side: ev.side ?? null };
+    const inferred = recordTrade(symbol, ev.price, ev.qty);
+    const flow = { hcSym, qty: ev.qty ?? null, side: ev.side ?? inferred, sideInferred: !ev.side && inferred !== null };
     recordEvent('market_trade', flow, ev.price ?? undefined);
     wsSignalService.broadcastMarketFlow('market_trade', symbol, flow, ev.price ?? undefined);
     return true;
@@ -232,6 +235,7 @@ export function startHeatChartingBridge(
   stopping = false;
   // The stream runs only while the market is open (holiday-aware), checked once a minute.
   const sync = async () => {
+    void flushOrderflowMinutes();
     marketOpen = await isMarketOpen();
     if (stopping) return;
     if (marketOpen) {
@@ -265,6 +269,7 @@ export function stopHeatChartingBridge(): void {
   if (watchTimer) clearInterval(watchTimer);
   watchTimer = null;
   endStream();
+  void flushOrderflowMinutes(Infinity);
 }
 
 function spawnStream(options: Parameters<typeof startHeatChartingBridge>[0] = {}): ChildProcess {

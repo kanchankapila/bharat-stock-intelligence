@@ -938,6 +938,7 @@ const TABLE_FRESHNESS_CHECKS: TableFreshnessConfig[] = [
   { id: 'preopen-stock-snapshot-freshness', label: 'preopen_stock_snapshot (per-stock pre-open IEP/imbalance)',
     category: 'reference', critical: false, table: 'preopen_stock_snapshot', dateColumn: 'snapshot_date', warnDays: 3, failDays: 5 },
   // AF-20261203-10: three sweeps a trading day of best-five depth; a single quiet day is worth a look.
+  { id: 'orderflow-minute-freshness', label: 'orderflow_minute (one-minute order-flow summaries from the HeatCharting stream)', category: 'flows', critical: false, table: 'orderflow_minute', dateColumn: 'minute', warnDays: 3, failDays: 5 },
   { id: 'nse-orderbook-depth-freshness', label: 'nse_orderbook_depth (F&O best-five depth in the continuous session)',
     category: 'flows', critical: false, table: 'nse_orderbook_depth', dateColumn: 'observed_at', warnDays: 3, failDays: 5 },
   { id: 'nt-fno-dashboard-freshness', label: 'nt_fno_dashboard (NiftyTrader F&O dashboard)',

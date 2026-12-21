@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { applyDepth, dispatchFrame } from './useWebSocket';
+import { alertText, applyDepth, dispatchFrame } from './useWebSocket';
 
 const frame = (type: string, extra: object = {}) => JSON.stringify({ type, symbol: 'INFY', timestamp: 't', ...extra });
 
@@ -35,5 +35,15 @@ describe('applyDepth', () => {
     expect(applyDepth(book, { type: 'market_quote', flow: { hcSym: 'A' } })).toBe(book);
     expect(applyDepth(book, { type: 'market_trade', flow: { hcSym: 'A' } })).toBe(book);
     expect(book.A.flow?.bestBid).toBe(1);
+  });
+});
+
+describe('alertText', () => {
+  it('names the direction of a signal and summarises a picks snapshot', () => {
+    expect(alertText({ type: 'new_signal', symbol: 'INFY', timestamp: 't', source: 'technical_scan', signal: { signalType: 'SELL' } as any }))
+      .toEqual({ title: 'Live Alert: INFY', body: 'New SELL signal (technical_scan)' });
+    const picks = ['A', 'B', 'C', 'D', 'E'].map((symbol) => ({ symbol }));
+    expect(alertText({ type: 'picks_snapshot', symbol: '', timestamp: 't', day: '2026-12-21', picks }))
+      .toEqual({ title: 'Top picks ranked 2026-12-21', body: 'A, B, C and 2 more' });
   });
 });

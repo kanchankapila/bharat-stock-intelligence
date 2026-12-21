@@ -97,8 +97,14 @@ export const LiveOrderflowPage: React.FC = () => {
     [symbols, selectedHcSym],
   );
 
+  const tape = feedLog.filter((i) => i.type === 'market_trade' && i.flow?.hcSym === selectedHcSym);
+  const sided = tape.reduce((a, i) => (i.flow?.side === 'buy' ? { ...a, buy: a.buy + (i.flow.qty ?? 0) }
+    : i.flow?.side === 'sell' ? { ...a, sell: a.sell + (i.flow.qty ?? 0) } : a), { buy: 0, sell: 0 });
+  const buyShare = sided.buy + sided.sell > 0 ? Math.round((100 * sided.buy) / (sided.buy + sided.sell)) : null;
+
   const { isConnected } = useWebSocket({
     url: wsUrl,
+    topics: ['market'],
     onMessage: (msg) => {
       if (msg.type !== 'market_depth' && msg.type !== 'market_quote' && msg.type !== 'market_trade') {
         return;
@@ -113,7 +119,9 @@ export const LiveOrderflowPage: React.FC = () => {
         timestamp: msg.timestamp,
       };
       setDepthBySym((prev) => applyDepth(prev, entry));
-      setFeedLog((prev) => [entry, ...prev].slice(0, 40));
+      if (entry.type === 'market_trade' && hcSym === selectedHcSym) {
+        setFeedLog((prev) => [entry, ...prev].slice(0, 40));
+      }
 
       // Live-tick the active candlestick bar if price updates match selected symbol
       const livePrice = msg.price ?? msg.marketFlow?.midPrice;
@@ -452,7 +460,7 @@ export const LiveOrderflowPage: React.FC = () => {
               <div className="flex items-center gap-4 font-mono text-xs text-slate-400">
                 <span>Vol: {latestBar.v?.toLocaleString() ?? '—'}</span>
                 <span className={(latestBar.orderflow_delta ?? 0) >= 0 ? 'text-emerald-400' : 'text-rose-400'}>
-                  Bar Delta: {latestBar.orderflow_delta != null ? `${latestBar.orderflow_delta >= 0 ? '+' : ''}${Math.round(latestBar.orderflow_delta).toLocaleString()}` : '—'}
+                  Vendor delta (est. from price): {latestBar.orderflow_delta != null ? `${latestBar.orderflow_delta >= 0 ? '+' : ''}${Math.round(latestBar.orderflow_delta).toLocaleString()}` : '—'}
                 </span>
               </div>
             )}
@@ -526,24 +534,32 @@ export const LiveOrderflowPage: React.FC = () => {
             )}
           </div>
 
-          {/* Live WebSocket Event Tape */}
+          {/* Buy/sell tape: trades of the selected symbol */}
           <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
-            <h3 className="mb-2 text-sm font-semibold text-white">Live Nifty 50 WebSocket Feed</h3>
-            {feedLog.length === 0 ? (
-              <p className="text-xs text-slate-400">No live stream events received yet in this session.</p>
+            <div className="mb-1 flex items-center justify-between">
+              <h3 className="text-sm font-semibold text-white">Trade Tape ({selectedMeta.sym})</h3>
+              {buyShare != null && (
+                <span className="font-mono text-xs text-slate-300">
+                  {buyShare}% buy / {100 - buyShare}% sell
+                </span>
+              )}
+            </div>
+            <p className="mb-2 text-xs text-slate-400">
+              Buy or sell is estimated from the trade price against the best bid and ask. The split covers the rows shown.
+            </p>
+            {tape.length === 0 ? (
+              <p className="text-xs text-slate-400">No trades received for {selectedMeta.sym} yet.</p>
             ) : (
               <div className="max-h-64 space-y-1.5 overflow-y-auto pr-1 font-mono text-xs">
-                {feedLog.map((item) => (
+                {tape.map((item) => (
                   <div
                     key={item.id}
                     className="flex items-center justify-between rounded border border-slate-800/80 bg-slate-950/70 px-2.5 py-1.5"
                   >
-                    <span className="font-semibold text-slate-200">{item.symbol}</span>
-                    <span className="text-slate-400">
-                      {item.price != null ? `₹${item.price.toFixed(2)}` : item.type}
-                    </span>
-                    <span className={(item.flow?.top5Imbalance ?? 0) >= 0 ? 'text-emerald-400' : 'text-rose-400'}>
-                      {item.flow?.top5Imbalance != null ? formatImbalance(item.flow.top5Imbalance) : item.type}
+                    <span className="text-slate-200">{item.price != null ? `₹${item.price.toFixed(2)}` : '—'}</span>
+                    <span className="text-slate-400">{item.flow?.qty?.toLocaleString() ?? '—'}</span>
+                    <span className={item.flow?.side === 'buy' ? 'text-emerald-400' : item.flow?.side === 'sell' ? 'text-rose-400' : 'text-slate-500'}>
+                      {item.flow?.side ?? 'unclear'}
                     </span>
                   </div>
                 ))}

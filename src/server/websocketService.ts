@@ -27,10 +27,11 @@ export interface MarketFlowPayload {
   askLevels?: number;
   qty?: number | null;
   side?: string | null;
+  sideInferred?: boolean; // side is our quote-rule estimate, not the vendor's
 }
 
 export interface SignalAlert {
-  type: 'new_signal' | 'price_cross' | 'technical_breakthrough' | 'portfolio_move' | 'market_depth' | 'market_quote' | 'market_trade';
+  type: 'new_signal' | 'price_cross' | 'technical_breakthrough' | 'portfolio_move' | 'market_depth' | 'market_quote' | 'market_trade' | 'picks_snapshot';
   symbol: string;
   timestamp: string;
   price?: number;
@@ -40,14 +41,24 @@ export interface SignalAlert {
   source?: string;  // 'AI', 'technical_scan', 'UNIFIED', 'QUANT' — only 'AI' is branched on below
   generatedAt?: string;  // ISO timestamp when signal was generated
   marketFlow?: MarketFlowPayload;
+  day?: string; // picks_snapshot: the ranking's date
+  picks?: PickSummary[];
   signal?: {
     signalType: string;
-    entryPrice: number;
-    targetPrice: number;
-    stopLoss: number;
+    entryPrice: number | null;
+    targetPrice: number | null;
+    stopLoss: number | null;
     confidence: number;
     reasoning: string;
   };
+}
+
+export interface PickSummary {
+  symbol: string;
+  classification: string | null;
+  entry: number | null;
+  target: number | null;
+  stop: number | null;
 }
 
 const PING_INTERVAL_MS = 25_000; // below typical NAT/firewall 30s idle timeout
@@ -122,6 +133,9 @@ function consumeAITelegramBudget(now: Date = new Date()): boolean {
 export class WebSocketSignalService {
   private wss: WebSocketServer | null = null;
   private clients: Set<WebSocket> = new Set();
+  // ~120 ticks a second: only a socket that asks for the 'market' topic gets them.
+  private marketClients = new WeakSet<WebSocket>();
+  private snapshotProvider: (() => Promise<SignalAlert | null>) | null = null;
   private priceThreshold = 0.02; // 2% price move threshold
   private lastPrices: Map<string, number> = new Map();
   private pingTimer: ReturnType<typeof setInterval> | null = null;
@@ -134,6 +148,7 @@ export class WebSocketSignalService {
 
     this.wss.on('connection', (ws: WebSocket) => {
       this.clients.add(ws);
+      void this.sendSnapshot(ws);
 
       ws.on('message', (data: Buffer | string) => {
         try {
@@ -184,12 +199,27 @@ export class WebSocketSignalService {
    */
   private handleClientMessage(ws: WebSocket, msg: any): void {
     if (msg.type === 'subscribe') {
-      console.log(`[WebSocketService] Client subscribed to ${msg.symbol}`);
+      if (Array.isArray(msg.topics) && msg.topics.includes('market')) this.marketClients.add(ws);
+      console.log(`[WebSocketService] Client subscribed to ${msg.topics ?? msg.symbol}`);
       ws.send(JSON.stringify({
         type: 'subscribed',
         symbol: msg.symbol,
         status: 'ok',
       }));
+    }
+  }
+
+  /** What a newly opened page is sent, so a broadcast it was not connected for is not lost. */
+  public setSnapshotProvider(provider: () => Promise<SignalAlert | null>): void {
+    this.snapshotProvider = provider;
+  }
+
+  private async sendSnapshot(ws: WebSocket): Promise<void> {
+    try {
+      const snapshot = await this.snapshotProvider?.();
+      if (snapshot && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(snapshot));
+    } catch (e) {
+      console.warn('[WebSocketService] snapshot failed:', (e as Error).message);
     }
   }
 
@@ -335,6 +365,7 @@ export class WebSocketSignalService {
     let sentCount = 0;
 
     for (const client of this.clients) {
+      if (alert.type.startsWith('market_') && !this.marketClients.has(client)) continue;
       if (client.readyState === WebSocket.OPEN) {
         client.send(message);
         sentCount++;

@@ -172,4 +172,13 @@ describe('heatchartingBridge', () => {
     expect(mockBroadcastMarketFlow).not.toHaveBeenCalled();
     expect(forwardHeatChartingEvent({ k: 'hello' })).toBe(false);
   });
+
+  it('labels a trade that arrives without a side from the latest book, and keeps the vendor side when there is one', () => {
+    const at = { hc_sym: 'IN:NSE_EQ:1', symbol: 'ZZSIDE' };
+    forwardHeatChartingEvent({ ...at, k: 'd', best_bid: 99, best_ask: 101 });
+    mockBroadcastMarketFlow.mockClear();
+    forwardHeatChartingEvent({ ...at, k: 't', price: 101, qty: 5, side: null });
+    forwardHeatChartingEvent({ ...at, k: 't', price: 101, qty: 5, side: 'S' });
+    expect(mockBroadcastMarketFlow.mock.calls.map((c) => [c[2].side, c[2].sideInferred])).toEqual([['buy', true], ['S', false]]);
+  });
 });

@@ -939,3 +939,7 @@ Shadow arm pushed and live. Open from the checks: AF-20261127-01/-02/-03. Check 
 ## 2026-12-21 (Claude) - Instagram setups
 
 - AF-20261221-04: 11/12 fail; BTST pass is a locked-circuit fill illusion. AF-20261221-05: zero-price 15m bars, writer fixed, row delete pending owner.
+
+## 2026-12-21 (Claude) - order-flow feed
+
+- AF-20261221-07: HeatCharting `bv` is a price-shape estimate, do not back-test it as flow. Real buy/sell exists only forward, in `orderflow_minute`. Server restart pending.

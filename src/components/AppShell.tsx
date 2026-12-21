@@ -14,7 +14,7 @@ import { useEscapeKey, SkipLink, MAIN_CONTENT_ID } from '../lib/a11y';
 import { useNseStocks } from '../data/lazyStockData';
 import type { MarketData } from '../services/marketService';
 import type { User as FirebaseUser } from 'firebase/auth';
-import { useWebSocket } from '../hooks/useWebSocket';
+import { alertText, useWebSocket } from '../hooks/useWebSocket';
 import { notifyAlert } from '../lib/browserNotify';
 import { CommandPalette } from './CommandPalette';
 // v6-theme.css's `.v6-root` was built (2026-08-07) specifically to alias v5.css's --v5-* variables
@@ -601,18 +601,22 @@ export const AppShell: React.FC<AppShellProps> = ({
   const { lastMessage, isConnected } = useWebSocket({ url: wsUrl });
 
   useEffect(() => {
-    if (lastMessage) {
-      setToastMessage(lastMessage);
-      const body = lastMessage.type === 'new_signal'
-        ? `New ${lastMessage.signal?.signalType || 'Signal'} generated (${lastMessage.source || 'AI'})`
-        : lastMessage.level || 'Status update';
-      notifyAlert(`Live Alert: ${lastMessage.symbol}`, body);
-      const timer = setTimeout(() => {
-        setToastMessage(null);
-      }, 5000);
-      return () => clearTimeout(timer);
+    if (!lastMessage) return;
+    // The server replays the latest ranking on every connect: announce each ranking date once.
+    if (lastMessage.type === 'picks_snapshot') {
+      if (localStorage.getItem('picksSnapshotSeen') === lastMessage.day) return;
+      localStorage.setItem('picksSnapshotSeen', lastMessage.day ?? '');
     }
+    setToastMessage(lastMessage);
+    const { title, body } = alertText(lastMessage);
+    notifyAlert(title, body);
   }, [lastMessage]);
+
+  useEffect(() => {
+    if (!toastMessage) return;
+    const timer = setTimeout(() => setToastMessage(null), 5000);
+    return () => clearTimeout(timer);
+  }, [toastMessage]);
 
   return (
     // v6-root (v6-theme.css, imported above): bridges v5/v6-origin pages' --v5-*/--v6-* CSS
@@ -737,12 +741,10 @@ export const AppShell: React.FC<AppShellProps> = ({
               </div>
               <div>
                 <h4 className="text-xs font-black text-slate-200 font-display uppercase tracking-wider font-data">
-                  Live Alert: {toastMessage.symbol}
+                  {alertText(toastMessage).title}
                 </h4>
                 <p className="text-[10px] text-indigo-200 mt-0.5 leading-snug">
-                  {toastMessage.type === 'new_signal' 
-                    ? `New ${toastMessage.signal?.signalType || 'Signal'} generated (${toastMessage.source || 'AI'})` 
-                    : toastMessage.level || 'Status update'}
+                  {alertText(toastMessage).body}
                 </p>
               </div>
             </div>

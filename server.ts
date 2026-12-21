@@ -53,6 +53,7 @@ import { initCache } from "./src/server/cacheService";
 import { initQueues, shutdownQueues } from "./src/server/queues";
 import { startRedis, stopRedis } from "./src/server/redisManager";
 import { wsSignalService } from "./src/server/websocketService";  // PHASE 3.2: WebSocket
+import { fetchPicksSnapshot } from './src/server/unifiedSignalBroadcast';
 import { startHeatChartingBridge, stopHeatChartingBridge, handleHeatChartingNifty50, handleHeatChartingHistory, handleHeatChartingStatus } from "./src/server/heatchartingBridge";
 import log from "./src/server/logger";
 import { randomUUID } from "crypto";
@@ -572,6 +573,7 @@ async function startServer() {
   // PHASE 3.2: Create HTTP server and attach WebSocket service
   const httpServer = createHttpServer(app);
   wsSignalService.initialize(httpServer);
+  wsSignalService.setSnapshotProvider(fetchPicksSnapshot);
   startHeatChartingBridge({ nifty50: true });
 
   // A failed bind MUST be handled here. Without a server 'error' listener, Node escalates

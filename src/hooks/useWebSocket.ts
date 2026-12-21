@@ -12,10 +12,11 @@ export interface MarketFlowPayload {
   askLevels?: number;
   qty?: number | null;
   side?: string | null;
+  sideInferred?: boolean;
 }
 
 export interface SignalAlert {
-  type: 'new_signal' | 'price_cross' | 'technical_breakthrough' | 'portfolio_move' | 'market_depth' | 'market_quote' | 'market_trade';
+  type: 'new_signal' | 'price_cross' | 'technical_breakthrough' | 'portfolio_move' | 'market_depth' | 'market_quote' | 'market_trade' | 'picks_snapshot';
   symbol: string;
   timestamp: string;
   price?: number;
@@ -25,11 +26,13 @@ export interface SignalAlert {
   source?: string;
   generatedAt?: string;
   marketFlow?: MarketFlowPayload;
+  day?: string;
+  picks?: { symbol: string }[];
   signal?: {
     signalType: string;
-    entryPrice: number;
-    targetPrice: number;
-    stopLoss: number;
+    entryPrice: number | null;
+    targetPrice: number | null;
+    stopLoss: number | null;
     confidence: number;
     reasoning: string;
   };
@@ -38,6 +41,22 @@ export interface SignalAlert {
 interface UseWebSocketProps {
   url: string;
   onMessage?: (message: SignalAlert) => void;
+  topics?: string[]; // 'market' adds the live ticks; alerts always arrive
+}
+
+export function alertText(message: SignalAlert): { title: string; body: string } {
+  if (message.type === 'picks_snapshot') {
+    const names = (message.picks ?? []).map((p) => p.symbol);
+    const rest = names.length - 3;
+    return { title: `Top picks ranked ${message.day}`, body: names.slice(0, 3).join(', ') + (rest > 0 ? ` and ${rest} more` : '') };
+  }
+  const direction = message.signal?.signalType ? `${message.signal.signalType} ` : '';
+  return {
+    title: `Live Alert: ${message.symbol}`,
+    body: message.type === 'new_signal'
+      ? `New ${direction}signal (${message.source || 'AI'})`
+      : message.level || 'Status update',
+  };
 }
 
 // Market ticks arrive about 120 a second. They go to onMessage only: as `lastMessage` they re-rendered
@@ -50,7 +69,7 @@ export function dispatchFrame(
   try {
     const data: SignalAlert = JSON.parse(raw);
     // Ignore server-side ping frames
-    if ((data as any).type === '__ping__') return;
+    if (['__ping__', 'subscribed'].includes(data.type)) return;
     if (!data.type.startsWith('market_')) setAlert(data);
     onMessage?.(data);
   } catch { /* malformed frame — ignore */ }
@@ -68,7 +87,7 @@ export function applyDepth<T extends { type: SignalAlert['type']; flow?: MarketF
 const BASE_DELAY_MS  = 1_000;
 const MAX_DELAY_MS   = 30_000;
 
-export function useWebSocket({ url, onMessage }: UseWebSocketProps) {
+export function useWebSocket({ url, onMessage, topics }: UseWebSocketProps) {
   const [isConnected, setIsConnected] = useState(false);
   const [lastMessage, setLastMessage] = useState<SignalAlert | null>(null);
 
@@ -101,12 +120,15 @@ export function useWebSocket({ url, onMessage }: UseWebSocketProps) {
       ws.onopen = () => {
         if (destroyedRef.current) { ws.close(); return; }
         setIsConnected(true);
+        if (topics) ws.send(JSON.stringify({ type: 'subscribe', topics }));
         reconnectCountRef.current = 0;
       };
 
       ws.onmessage = (event) => dispatchFrame(event.data as string, setLastMessage, onMessageRef.current);
 
       ws.onclose = () => {
+        // A socket closed by cleanup reports late: reconnecting it would leave two live sockets.
+        if (wsRef.current !== ws) return;
         setIsConnected(false);
         scheduleReconnect();
       };

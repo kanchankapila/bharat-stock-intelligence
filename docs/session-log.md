@@ -13121,3 +13121,9 @@ Closed AF-20261127-06, AF-20261120-02 and AF-20261119-24 on live reads (11:22-11
 - `intraday_fetcher.parse_bars` now drops bars priced 0 or less (AF-20261221-05); the 1,767 stored rows await the owner.
 - Follow-up: the shared upsert and both outcome resolvers now skip zero-priced bars; 6,009 graded outcomes carry a -100% low from them (delete + re-grade needs the owner, `ml-api` restart too). AF-20261221-04 reopened for the D12 forward-arm decision.
 - Ran 11 related test files (254 passed). The full pytest suite is owed (run after 16:00 IST): market hours.
+
+## 2026-12-21 (Claude) - live feed: topics, buy/sell tape, minute store, confirmation test
+
+- `/signals` admits this host only and sends ticks only to subscribers (AF-20261221-06, -07). Trades are classed buy/sell by the quote mid; `orderflow_minute` stores one row per symbol and minute; a frozen test reads it at 60 sessions.
+- Scan alerts carry direction and levels; a new page gets the latest top picks. `useWebSocket` had been holding two sockets per page.
+- Owed: `pm2 restart bharat-server`, full vitest and pytest after 16:30 IST.

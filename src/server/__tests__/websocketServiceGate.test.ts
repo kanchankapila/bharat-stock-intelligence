@@ -42,6 +42,7 @@ describe('/signals broadcast logging', () => {
     service.initialize({} as any);
     const client = { readyState: 1, send: vi.fn() };
     (service as any).clients.add(client);
+    (service as any).marketClients.add(client);
     const log = vi.spyOn(console, 'log').mockImplementation(() => {});
 
     service.broadcastMarketFlow('market_depth', 'RELIANCE', { hcSym: 'x' });
