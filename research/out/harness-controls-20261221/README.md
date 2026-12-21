@@ -34,7 +34,7 @@ the fund by about 62 points, so our prices flatter momentum if anything. They do
 378 days that differ by more than 5 points are mostly splits that bhavcopy leaves unadjusted.
 
 **The defect.** From 2025-05-12, 1,056 names step down by 1.07% on average, because two Yahoo writers stored dividend-adjusted prices in a table
-that is adjusted for splits only. `scripts/repair/repair_dividend_basis.py` finds 106,716 such bars in 1,075 names. The 23 setups were graded again on
+that is adjusted for splits only. `scripts/repair/repair_dividend_basis.py` finds 106,074 such bars in 1,051 names. The 23 setups were graded again on
 repaired prices (`out_c5_repaired_prices.txt`): still 0 of 23 pass, and no net figure moved by more than 0.10 points.
 
 **What the tests could have missed.**
@@ -43,8 +43,10 @@ repaired prices (`out_c5_repaired_prices.txt`): still 0 of 23 pass, and no net f
 - Monthly factor book, 5.8 years, top 50: an IC of 0.03 reached t of 2 in 3 of 20 runs, 0.04 in 11 of 20, 0.05 in 18 of 20. The planted score turns over 94% a
   month; a slower factor pays less cost and is a little easier to detect.
 
-**Judgement added after the results, not a registered rule:** split the 23 failures by net t. Ten lose clearly after costs (t of -2 or below, not
-corrected for 23 tests). Thirteen cannot be told from zero, including "3 down days in an uptrend", the EMA20/SMA50 cross, the golden cross and VCP. Exact figures: `out_c4c5.txt`.
+**Judgement added after the results, not a registered rule:** split the 23 failures by net t. Two lose after costs at the bar a
+winner would have to clear (t of 3.07, corrected for 23 tests): pullback to the 50 SMA and the Supertrend flip. Eight more lean negative (t of -2 or
+below, uncorrected; two setups swap sides of that line on repaired prices). Thirteen cannot be told from zero, including "3 down days in an uptrend",
+the EMA20/SMA50 cross, the golden cross and VCP. The "clearly loses" label printed in the output files uses the looser line. Figures: `out_c4c5.txt`.
 
 **Why the web view looks better (C5).** Any eligible stock on any day gained 0.65% on average over the next 10 sessions with a 49% win rate. The setups shown
 without cost or benchmark gained 0.38% to 1.31% with 47% to 54% wins. Most of what an article shows is the market rising.

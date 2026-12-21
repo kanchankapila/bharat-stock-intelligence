@@ -16,11 +16,15 @@ def _db():
               "is_suspect INTEGER DEFAULT 0, adjustment_basis TEXT, PRIMARY KEY (symbol, date))")
     c.execute("CREATE TABLE nse_universe_history (date DATE, symbol TEXT, series TEXT, open DOUBLE PRECISION, close DOUBLE PRECISION)")
     c.execute("CREATE TABLE ohlcv_adjustment_factors (symbol TEXT, ex_date DATE, factor REAL, source TEXT)")
+    c.execute("CREATE TABLE corporate_actions (symbol TEXT, ex_date DATE, action_type TEXT, ratio DOUBLE PRECISION, amount DOUBLE PRECISION)")
     k = 0.9954
     bars = [("DIV", 100 * k, 110 * k, 90 * k, 105 * k, 0), ("RIGHT", 100, 110, 90, 105, 0), ("PARTIAL", 100, 104, 90, 103, 0),
-            ("BONUS", 90.909, 100, 81.818, 95.4545, 0), ("SPLIT", 50, 55, 45, 52.5, 0), ("QUAR", 100 * k, 110 * k, 90 * k, 105 * k, 1)]
+            ("BONUS", 90.909, 100, 81.818, 95.4545, 0), ("SPLIT", 50, 55, 45, 52.5, 0), ("RIGHTS", 95, 104.5, 85.5, 99.75, 0),
+            ("NODIV", 100 * k, 110 * k, 90 * k, 105 * k, 0), ("QUAR", 100 * k, 110 * k, 90 * k, 105 * k, 1)]
     for s, o, h, l, cl, q in bars:
         c.execute("INSERT INTO stock_ohlcv VALUES (?,?,?,?,?,?,?,?,?)", (s, D, o, h, l, cl, 1000, q, None))
+        if s != "NODIV":  # Rs 0.50 explains a 0.46% gap, not the 5% of an adjusted rights issue
+            c.execute("INSERT INTO corporate_actions VALUES (?, '2026-06-05', 'DIVIDEND', NULL, 0.5)", (s,))
         c.execute("INSERT INTO nse_universe_history VALUES (?,?,?,?,?)", (D, s, "EQ", 100.0, 105.0))
     c.execute("INSERT INTO ohlcv_adjustment_factors VALUES ('BONUS', '2026-08-01', 0.90909, 'x')")
     c.commit()

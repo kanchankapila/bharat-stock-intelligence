@@ -5,6 +5,8 @@ below the exchange price by the dividends paid later, next to split-only bars. A
   - its close is 0.1% to 15% BELOW the official close (nse_universe_history, EQ or BE);
   - its open is off by the SAME ratio (within 0.1%): scaling, not a wrong or part-day print;
   - no split, bonus or rights factor of ours is dated after it: nothing else explains the ratio;
+  - dividends recorded after it are large enough to account for the gap, which rules out an adjusted rights issue
+    (M&MFIN, MIRCELECTR) or an action missing from our factor table;
   - it is not quarantined (is_suspect = 0).
 Rows already right do not match, so a second run changes nothing. Derived tables are not recomputed.
 
@@ -29,7 +31,10 @@ MATCH = """
       AND o.open > 0 AND o.close > 0
       AND o.close / r.rc - 1 BETWEEN -0.15 AND -0.001
       AND ABS((o.open / r.ro) / (o.close / r.rc) - 1) < 0.001
-      AND NOT EXISTS (SELECT 1 FROM ohlcv_adjustment_factors f WHERE f.symbol = o.symbol AND f.ex_date > o.date::date)"""
+      AND NOT EXISTS (SELECT 1 FROM ohlcv_adjustment_factors f WHERE f.symbol = o.symbol AND f.ex_date > o.date::date)
+      AND 1 - o.close / r.rc <= 0.002 + 1.25 / r.rc * (
+          SELECT SUM(a.amount) FROM (SELECT ex_date, MAX(amount) AS amount FROM corporate_actions
+              WHERE symbol = o.symbol AND action_type LIKE 'DIVIDEND%%' AND amount > 0 AND ex_date > o.date::date GROUP BY ex_date) a)"""
 
 
 def plan(conn, rollback_csv=None):
