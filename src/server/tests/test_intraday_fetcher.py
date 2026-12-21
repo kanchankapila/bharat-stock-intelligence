@@ -78,6 +78,21 @@ class TestParseBars:
         assert itf.parse_bars({"t": [], "o": [], "h": [], "l": [], "c": [], "v": []}, "X") == []
 
 
+class TestZeroPriceBarsRejected:
+    def test_a_bar_with_any_zero_price_is_dropped(self):
+        """1,767 stored 15m bars had a price <= 0 (2026-12-21), mostly all-zero zero-volume ones."""
+        payload = {
+            "t": [SESSION_OPEN_TS + i * 900 for i in range(4)],
+            "o": [100.0, 0.0, 138.09, 103.0],
+            "h": [105.0, 0.0, 0.0, 106.0],
+            "l": [98.0, 0.0, 0.0, 101.0],
+            "c": [103.0, 0.0, 138.09, 104.0],
+            "v": [10000, 0, 0, 11000],
+        }
+        bars = itf.parse_bars(payload, "X")
+        assert [b["close"] for b in bars] == [103.0, 104.0]
+
+
 class TestOffGridBarsRejected:
     """Both vendors append the current in-progress quote to the history array stamped at
     request time rather than on the bar grid -- a real 09:30:00 bar plus a bogus 09:30:20 one

@@ -302,6 +302,9 @@ def parse_bars(data: Optional[dict], symbol: str, interval: str = "15m",
             continue
         o, h, l, c = (_at(o_arr, i), _at(h_arr, i), _at(l_arr, i), _at(c_arr, i))
         v = _at(v_arr, i)
+        # a price of 0 or less is the vendor's empty slot, not a trade
+        if any(x is not None and float(x) <= 0 for x in (o, h, l, c)):
+            continue
         raw.append({
             "symbol":   symbol,
             "dt":       dt,
