@@ -13169,3 +13169,4 @@ Closed AF-20261127-06, AF-20261120-02 and AF-20261119-24 on live reads (11:22-11
 - On 12-18 the jobs stopped about 12:00. A partial past session is never refetched, so only the new core-universe check would have shown it.
 - Added six data-quality checks (zero price, outside exchange range, copied bars, impossible outcomes, core daily, core intraday).
 - Re-run intraday setups on the repaired bars: all three still lose after costs.
+- Owner said yes: the Options page no longer labels stocks Bullish or Bearish from the put-call ratio (AF-20261221-17). Pushed with the glossary; CI passed.
