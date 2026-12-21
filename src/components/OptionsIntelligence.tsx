@@ -1,6 +1,5 @@
 import { trpc } from '../lib/trpc';
 import { RefreshCw, AlertCircle } from 'lucide-react';
-import { cn } from '../lib/utils';
 import { TermText } from './TermText';
 
 export default function OptionsIntelligence() {
@@ -50,7 +49,7 @@ export default function OptionsIntelligence() {
           </h2>
           <p className="text-slate-400 text-sm mt-1">
             <TermText>Put-call ratio</TermText> and <TermText>open interest</TermText> for F&amp;O stocks, from the latest stored day.
-            The bullish and bearish words are a market convention: in testing the ratio showed no edge.
+            In testing, a high or low ratio did not predict the price move.
           </p>
         </div>
         <button
@@ -66,39 +65,14 @@ export default function OptionsIntelligence() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
         {pcrData.map((item: any, idx: number) => {
           const pcrValue = parseFloat(item.pcr);
-          let pcrColor = 'text-slate-300';
-          let cardClass = 'v1-card-neutral';
-          let statusText = 'Neutral';
-
-          if (pcrValue > 1.5) {
-            pcrColor = 'text-emerald-400';
-            cardClass = 'v1-card-up';
-            statusText = 'Oversold (Bullish)';
-          } else if (pcrValue < 0.6) {
-            pcrColor = 'text-rose-400';
-            cardClass = 'v1-card-down';
-            statusText = 'Overbought (Bearish)';
-          } else if (pcrValue >= 1.0 && pcrValue <= 1.5) {
-            pcrColor = 'text-emerald-400';
-            cardClass = 'v1-card-up';
-            statusText = 'Mildly Bullish';
-          } else if (pcrValue >= 0.6 && pcrValue < 1.0) {
-            pcrColor = 'text-orange-400';
-            cardClass = 'v1-card-neutral';
-            statusText = 'Mildly Bearish';
-          }
-
           return (
-            <div key={`${item.symbol}-${idx}`} className={cn(cardClass, 'p-4')}>
+            <div key={`${item.symbol}-${idx}`} className="v1-card-neutral p-4">
               <div className="flex justify-between items-start mb-4">
                 <div>
                   <h3 className="font-semibold text-lg text-white">{item.symbol}</h3>
                   <div className="text-xs text-slate-500">Exp: {item.expiry || 'N/A'}</div>
                 </div>
-                <div className={`text-right ${pcrColor}`}>
-                  <div className="text-2xl font-bold">{pcrValue.toFixed(2)}</div>
-                  <div className="text-xs font-display uppercase tracking-wider">{statusText}</div>
-                </div>
+                <div className="text-2xl font-bold text-slate-200">{pcrValue.toFixed(2)}</div>
               </div>
 
               <div className="space-y-2 text-sm">
