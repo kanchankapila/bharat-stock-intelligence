@@ -1,5 +1,9 @@
 # Bharat Stock Intelligence → Hermes Agent Migration Guide
 
+> **Not carried out. Do not follow Phase 3 or 4.** Checked 2026-12-21: Hermes has no scheduled jobs, and BullMQ in `bharat-server`
+> plus two pm2 cron apps still run everything. Registering these crons beside them would run each job twice, and stopping pm2 or
+> removing the queues would stop production. The schedules below are from November; `src/server/jobRegistry.ts` is current.
+
 Complete migration from PM2 + BullMQ to Hermes Agent for scheduling, monitoring, AI access, and multi-agent workflows.
 
 ## Architecture Comparison

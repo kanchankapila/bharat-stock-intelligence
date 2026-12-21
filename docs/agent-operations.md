@@ -24,8 +24,9 @@ check it with the TypeScript compiler before acting on it.
 
 ## Services
 
-Production pm2 runs six long-lived processes (the main five are also started by `npm start`). `.ts` is not hot-reloaded: a change to one
-service is not live in another until that service restarts.
+Production pm2 runs six long-lived processes (`npm start` starts four of them in dev mode: all but `engine-worker` and `bqa-scheduler`). Server `.ts` is not
+hot-reloaded: a change to one service is not live in another until that service restarts. Browser files are the exception: `bharat-server` serves
+them through Vite in middleware mode, so a saved `.tsx` or `.css` is live at once, and one that fails to compile blanks the app for the user.
 
 | pm2 name | Entry point | Port (env var) | Purpose |
 |---|---|---|---|

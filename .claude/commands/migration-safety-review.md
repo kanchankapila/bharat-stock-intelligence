@@ -1,5 +1,5 @@
 ---
-description: Review a new or pending node-pg-migrate migration against this repo's TimescaleDB hypertable constraints, SQLite/Postgres dual-schema drift, and the "written ≠ applied" gap before it runs against production
+description: Review a new or pending node-pg-migrate migration against this repo's TimescaleDB hypertable constraints, schema drift against `db/schema.postgres.sql`, and the "written ≠ applied" gap before it runs against production
 disable-model-invocation: true
 ---
 
@@ -83,7 +83,7 @@ for the deploy half of this review rather than duplicating the steps here.
 
 ## 6. Report
 
-Per migration: hypertable/compression hazards found (if any), SQLite/Postgres drift introduced or
+Per migration: hypertable/compression hazards found (if any), schema drift introduced or
 left unaddressed, pre-existing data that would violate a new constraint (with the count), and
 confirmation (or lack of it) that `migrate:up` actually ran against the real `POSTGRES_URL` and
 `schema:drift` is clean afterward.

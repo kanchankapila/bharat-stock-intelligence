@@ -24,10 +24,8 @@ exist can ever change their mind.
 
 ## 1. Find every verdict that never varies
 
-`psql` is not on PATH here — run SQL via `backend-python/venv` + psycopg2 with `POSTGRES_URL` from
-`.env` (recipe in the `weekend-audit` skill's Lane 4), or a `tsx` script that imports
-`dotenv/config`. Without dotenv a `tsx` script silently reads dev SQLite and prints convincing
-numbers from the wrong database.
+`psql` is not on PATH here. Run read-only SQL with `backend-python/venv/Scripts/python.exe scripts/sql.py "<SQL>"`,
+which prints the host and database it reached.
 
 The signature is one row:
 

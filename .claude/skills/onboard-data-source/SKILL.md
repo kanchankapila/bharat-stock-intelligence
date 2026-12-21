@@ -188,9 +188,7 @@ writing a line, then again before calling this done:
 - NaN handling: `math.isfinite`, never `float(x or 0)` on a value that could be NaN (NaN is
   truthy). Skip rather than coerce to 0.
 - SQL dialect: `?` placeholders through `db_compat`/`sqlTranslate` (never raw `%s` in a
-  Postgres branch), single-token casts (`::float8` not `::double precision`), no
-  Postgres-only functions (`STDDEV`, `DISTINCT ON`, `ANY(ARRAY[])`) if this needs to survive
-  the SQLite dev fallback.
+  Postgres branch). Postgres is the only database, so `DISTINCT ON`, `STDDEV` and `ANY(ARRAY[])` are fine.
 - Write amplification: if the provider has no since-parameter, upsert only rows that actually
   changed (`MAX(date)` per key first) rather than re-writing a whole history every run — the
   marketsmojo incident was a 721:1 write ratio that silently looked like millions of healthy

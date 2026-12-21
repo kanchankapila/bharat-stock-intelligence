@@ -10,7 +10,7 @@ A local-first research and decision-support platform for NSE/BSE equities. It co
 ┌─────────────────────────────────────────────────────────────────────┐
 │  Data Sources                                                       │
 │  MoneyControl · Trendlyne · ETnow · MarketsMojo · Yahoo Finance     │
-│  NSE API · Finnhub · FinBERT NLP · Gemini API · Claude API          │
+│  NSE API · Finnhub · FinBERT NLP · LM Studio (local) or Gemini      │
 └────────────────────────┬────────────────────────────────────────────┘
                          │ fetch + cache (Redis / in-memory)
                          ▼
@@ -67,8 +67,8 @@ testing requirements, and known broken sources.
 | `engine-worker` | `src/server/worker_service.py` | 8005 (`ENGINE_WORKER_PORT`) | Ingestion Governor, MCP server, Engine Worker |
 | `bqa-scheduler` | `bharat_alpha/src/bharat_alpha/cli.py` | — | Bharat Alpha pre-open capture scheduler |
 
-A change to one service is not live in the others, and none of the `.py`/`.ts` files are
-hot-reloaded — a code change needs `pm2 restart <name>` (or `npm start`'s dev-mode watchers).
+A change to server `.ts` or to a long-running Python service needs `pm2 restart <name>`. Python scripts that jobs
+spawn are read fresh on every run. Browser files (`.tsx`, `.css`) are served through Vite and are live as soon as they are saved.
 
 ### Frontend — one v1 shell (2026-08-29 consolidation)
 
@@ -140,14 +140,13 @@ on a feature, probability, refresh interval or provider description.
 - **FinBERT NLP** (`finbert_scorer.py`): sentiment polarity −1.0 to +1.0 with publisher quality-tier multiplier
 - **Institutional flows** (`institutional_quant_engine.py`): FII/DII net flows, block deals, insider trades — on-demand only (not on any automatic schedule since 2026-08, see Python Scripts Reference below)
 - **FII/DII fetcher** (`fii_dii_fetcher.py`): daily institutional data from NSE API
-- **Claude AI re-scoring**: high-impact news re-evaluated by Claude (`ANTHROPIC_API_KEY`)
 
 ### Global Macro
 - **`global_macro_fetcher.py`**: fetches US10Y, DXY, Crude, Gold, SP500, Nifty50 via yfinance into `macro_asset_prices`
 - Macro features fed into feature store and regime detector
 
 ### NSE Stock Discovery
-- **2366+ NSE stocks** with sector, industry, ISIN, market cap, P/E, dividend yield
+- **All active NSE equities with 60 or more observed sessions** (count: `SELECT count(*) FROM nse_stocks WHERE status='ACTIVE'`) with sector, industry, ISIN, market cap, P/E, dividend yield
 - Full-text search, sector/industry cascading filters
 - Card grid and tabular views
 
@@ -159,7 +158,7 @@ on a feature, probability, refresh interval or provider description.
 ### OHLCV Management
 - **`backfill_ohlcv.py`**: gap-fill or full-backfill from Yahoo Finance
   - `--mode gap-fill --lookback 30`: fill recent gaps (weekly)
-  - `--mode full --start 2020-01-01`: complete historical backfill
+  - `--mode full`: complete historical backfill
 
 ### System Monitor (`/monitor`)
 Visual dashboard for all Python pipeline scripts. Per-script status (Never / Running / OK / Stale / Failed), last-run time, key stats, and "Run Now" button. Auto-refreshes every 30 seconds.
@@ -214,9 +213,9 @@ Local analytics MCP server at `ALPHAQUANT_URL` (default `http://127.0.0.1:8002`)
 - Python 3.11+ with pip (production runs 3.11, CI runs 3.12; the pinned `numpy`/`scipy`/`scikit-learn` require 3.11)
 - Redis (optional — falls back to in-memory cache + setInterval)
 
-> **No local LLM since 2026-08-20.** `aiService` routes AI stock-signal/profile analysis and the
-> chatbot to Gemini/Claude only — there is no Ollama fallback. `GEMINI_API_KEY` is effectively
-> required for those features, not optional.
+> **AI features use a local model by default (since 2026-12-14).** With no `GEMINI_API_KEY`, the chatbot and company
+> profiles call LM Studio at `LM_STUDIO_BASE_URL`; with a key they call Gemini. If neither is available they fail
+> with an error rather than inventing an answer. The Ollama and Claude paths were removed.
 
 ### 1. Clone and install dependencies
 
@@ -230,17 +229,13 @@ python -m pip install -r backend-python/requirements.txt
 
 ### 2. Configure environment
 
-Copy `.env` and fill in required keys:
-
-```bash
-cp .env .env.local   # or edit .env directly
-```
+Create `.env` in the repo root (it is gitignored, so a fresh clone has none) with the keys below.
 
 Minimum required to run (all others have safe defaults or are optional):
 
 ```env
 POSTGRES_URL=postgresql://bharat:bharat@localhost:5433/bharat_intel
-GEMINI_API_KEY=your_key               # required — no local LLM fallback (removed 2026-08-20)
+LM_STUDIO_BASE_URL=http://127.0.0.1:1234  # local model for the chatbot and profiles; or set GEMINI_API_KEY
 PYTHON_PATH=/usr/bin/python3          # full path to Python binary
 ```
 
@@ -252,7 +247,6 @@ PYTHON_PATH=/usr/bin/python3          # full path to Python binary
 Optional but recommended:
 
 ```env
-ANTHROPIC_API_KEY=                    # Claude AI for news re-scoring
 FINNHUB_API_KEY=                      # Secondary live price source
 TELEGRAM_BOT_TOKEN=                   # Signal alert notifications
 TELEGRAM_CHAT_ID=
@@ -303,6 +297,9 @@ Starts both Express tRPC server (port 3000) and Vite dev server.
 ---
 
 ## Python Scripts Reference
+
+> On the production host `python` means `backend-python/venv/Scripts/python.exe`; another interpreter has different
+> library versions. These commands write to the database in `POSTGRES_URL`. Do not run one while its job is running.
 
 ### Daily (illustrative manual invocations — see the schedule table above for real auto-run times)
 
@@ -388,7 +385,7 @@ python src/server/feature_engineering.py
 python src/server/regime_detector.py --mode train
 
 # Sync full OHLCV history from scratch
-python src/server/backfill_ohlcv.py --mode full --start 2020-01-01
+python src/server/backfill_ohlcv.py --mode full
 
 # NSE stock master sync
 # Trigger via tRPC: syncNSEStocks
@@ -466,7 +463,7 @@ python src/server/feature_engineering.py --lookback 252
 | Database | PostgreSQL + TimescaleDB (:5433) — the only database any **real process** talks to (`usePostgres()` reads no env var outside a test runner). `db/schema.postgres.sql`, regenerated from live via `npm run schema:regen`, is the schema to trust. `db.ts` has been deleted (`a2a20d2`); there is no SQLite schema file left to mis-read |
 | Cache / Queue | Redis (ioredis) + BullMQ; in-memory + setInterval fallback |
 | Auth | Firebase (Google OAuth) |
-| AI | Google Gemini API, Anthropic Claude (news re-scoring) — no local LLM since 2026-08-20 |
+| AI | LM Studio (local model) or Google Gemini for the chatbot and company profiles; FinBERT for news sentiment |
 | Python Engines | Pandas, NumPy, scikit-learn, SciPy, PyTorch, hmmlearn, ta, yfinance |
 
 ---
@@ -487,13 +484,11 @@ python src/server/feature_engineering.py --lookback 252
 | `CHATBOT_PORT` | `8001` | `chatbot` (LangGraph RAG) service port |
 | `PYTHON_PORT` | `8002` | `alphaquant-api` service port |
 | `ENGINE_WORKER_PORT` | `8005` | `engine-worker` service port |
-| `GEMINI_API_KEY` | — | Google Gemini API key — required for AI features, no local-LLM fallback since 2026-08-20 |
-| `ANTHROPIC_API_KEY` | — | Claude API key for news re-scoring and signal insights |
-| `ANTHROPIC_MODEL` | `claude-haiku-4-5-20251001` | Claude model ID |
+| `LM_STUDIO_BASE_URL`, `LM_STUDIO_MODEL`, `LM_STUDIO_API_KEY` | — | Local model for the chatbot and company profiles when no Gemini key is set |
+| `GEMINI_API_KEY` | — | Google Gemini API key; optional, used instead of LM Studio when set |
 | `FINNHUB_API_KEY` | — | Secondary live price source |
 | `TELEGRAM_BOT_TOKEN` | — | Telegram bot token for signal alerts |
 | `TELEGRAM_CHAT_ID` | — | Telegram chat/channel ID |
-| `PYTHON_BIN` | `python3` | Python alias for MCP server |
 | `PYTHON_PATH` | `python3` (Linux) / full path (Win) | Full Python binary path for BullMQ workers and Monitor |
 | `ALPHAQUANT_URL` | `http://127.0.0.1:8002` | AlphaQuant MCP server URL |
 | `QUOTE_FETCH_TIMEOUT_MS` | `8000` | Yahoo Finance batch request timeout |

@@ -18,7 +18,7 @@
 
 > **Target Audience**: Data engineers, backend developers, and automated ingestion pipelines integrating with Indian financial market data endpoints across Trendlyne, Economic Times / ETnow, MoneyControl, SapphireBroking, NiftyTrader, Tickertape, InvestSights, NSE India, MarketsMojo, and StockEdge.
 >
-> **Status**: Verified Live (`HTTP 200 OK` across all 3,408 endpoints with active response payloads).
+> **Status**: a past capture, not current health. All 3,408 answered HTTP 200 when they were collected; on 2026-12-21 only 1,241 of the 3,450 rows in `market_endpoint_registry` had been validated in the previous 30 days. Probe an endpoint before relying on it.
 
 ---
 

@@ -34,6 +34,18 @@
       "Bash(pm2 stop *)",
       "Bash(pm2 delete *)",
       "Bash(pm2 kill*)",
+      "Bash(npx pm2 restart *)",
+      "Bash(npx pm2 stop *)",
+      "Bash(npx pm2 delete *)",
+      "Bash(npx pm2 kill*)",
+      "PowerShell(pm2 restart *)",
+      "PowerShell(pm2 stop *)",
+      "PowerShell(pm2 delete *)",
+      "PowerShell(pm2 kill*)",
+      "PowerShell(npx pm2 restart *)",
+      "PowerShell(npx pm2 stop *)",
+      "PowerShell(npx pm2 delete *)",
+      "PowerShell(npx pm2 kill*)",
       "Bash(npm run migrate:*)"
     ],
     "deny": [

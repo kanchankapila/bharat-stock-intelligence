@@ -1,0 +1,43 @@
+entry sessions 29  2026-11-06..2026-12-21  forward 0
+weight sets: {'BULL': 20, 'HIGH_VOL': 7, 'BEAR': 1, 'SIDEWAYS': 1}
+recovered weight furthest from its set: 0.0
+rows per date, liquid: penalty-made Sell 159.7  Hold 662.9
+
+===== LOOK-BACK: 29 entry sessions
+
+A. Penalty-made Sell against Hold, 5 session(s)
+  penalty-made Sell, excess                          dates  25 ( 5.0 independent)  mean -0.031%  95% [-0.74, +0.68]  p 0.915
+  Hold, excess                                       dates  25 ( 5.0 independent)  mean -0.025%  95% [-0.10, +0.05]  p 0.438
+  difference                                         dates  25 ( 5.0 independent)  mean -0.006%  95% [-0.75, +0.73]  p 0.986
+    difference while weights were BULL               dates  20 ( 4.0 independent)  mean +0.006%  95% [-1.09, +1.10]  p 0.989
+    difference while weights were HIGH_VOL           dates   4  too few
+    difference while weights were BEAR               dates   1  too few
+    difference while weights were SIDEWAYS           dates   0  too few
+  share down 8% or more: penalty-made Sell 5.3%, Hold 4.3%
+  VERDICT A: LOW-DATA (the rule would read: not settled)
+
+A. Penalty-made Sell against Hold, 1 session(s)
+  penalty-made Sell, excess                          dates  29 (29.0 independent)  mean +0.004%  95% [-0.09, +0.10]  p 0.936
+  Hold, excess                                       dates  29 (29.0 independent)  mean -0.012%  95% [-0.03, +0.01]  p 0.247
+  difference                                         dates  29 (29.0 independent)  mean +0.015%  95% [-0.08, +0.12]  p 0.743
+    difference while weights were BULL               dates  20 (20.0 independent)  mean +0.057%  95% [-0.08, +0.19]  p 0.369
+    difference while weights were HIGH_VOL           dates   7  too few
+    difference while weights were BEAR               dates   1  too few
+    difference while weights were SIDEWAYS           dates   1  too few
+  share down 8% or more: penalty-made Sell 0.3%, Hold 0.1%
+
+B. Share of names changing label between batches, %
+        LIVE  FIXED  PERSIST  batches
+switch                               
+False   12.3   12.3     12.9       23
+True    18.4   11.1     10.8        5
+  all: {'LIVE': 13.35, 'FIXED': 12.09, 'PERSIST': 12.53}
+  Buys per batch, min to max: {'LIVE': (73, 337), 'FIXED': (180, 327), 'PERSIST': (73, 337)}
+  Buys, FIXED minus LIVE, 5 session(s)               dates  25 ( 5.0 independent)  mean -0.009%  95% [-0.13, +0.11]  p 0.866
+  Buys, FIXED minus LIVE, 1 session(s)               dates  29 (29.0 independent)  mean -0.016%  95% [-0.07, +0.04]  p 0.545
+  VERDICT B FIXED: churn falls 1.27 points; LOW-DATA, the rule would read: pass
+  Buys, PERSIST minus LIVE, 5 session(s)             dates  25 ( 5.0 independent)  mean +0.055%  95% [-0.06, +0.17]  p 0.290
+  Buys, PERSIST minus LIVE, 1 session(s)             dates  29 (29.0 independent)  mean +0.004%  95% [-0.02, +0.03]  p 0.727
+  VERDICT B PERSIST: churn falls 0.82 points; LOW-DATA, the rule would read: fail
+
+===== FORWARD: 0 entry sessions

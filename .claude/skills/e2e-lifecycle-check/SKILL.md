@@ -80,7 +80,7 @@ are the pipeline working as designed. `--symbols RELIANCE,INFY` overrides.
 
 ## Not covered — say so rather than implying otherwise
 
-- **No training paths.** `dl_engine --mode train` is a ~10h LSTM; `ml_ensemble --train --tune`
+- **No training paths.** `dl_engine` is retired (AF-20261111-01) and its training took ~10h; `ml_ensemble --train --tune`
   is hours. This checks that trained models are *producing*, not that they retrain.
 - **`quant_scores` is written by `quantScoringService.ts`.** A Python trace verifies the row,
   it can never produce it.

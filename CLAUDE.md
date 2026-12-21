@@ -40,7 +40,7 @@ subagents and hooks: `AGENTS.md`. Services, layout, hook enforcement and full ar
 
 ## Standing owner rule (2026-12-12): alternate source, fix, ask
 
-1. When a datasource does not work properly, **look for an alternate source** (other tables, `market_endpoint_registry`, `--find-alternates`, the market-data atlas at `127.0.0.1:8090` (`data-sources.md`), vendors already wired in) before accepting the gap.
+1. When a datasource does not work properly, **look for an alternate source** (other tables, `market_endpoint_registry`, `--find-alternates`, the market-data atlas at `127.0.0.1:8090` (often not running; start steps in `data-sources.md`), vendors already wired in) before accepting the gap.
 2. **Fix the issue in the same pass as reporting it.**
 3. **Ask the owner whenever anything is unclear**; never declare a source dead or substitute a non-equivalent one on assumption.
 
@@ -116,7 +116,9 @@ Query before reading source files: `& (Get-Content graphify-out/.graphify_python
 - **The ranker has no demonstrated forward-return edge**; read `measurement.md` before proposing any reweighting.
 - **v1 (`src/v1/V1Routes.tsx`) is the only route tree** (TALA at `/tala/*` aside); a fix lands there or it does
   not ship. **Before editing a component, confirm a route renders it** (grep its import). Do not add another surface.
-- **`.ts` is not hot-reloaded and Python services import modules at start** — restart the service you changed.
+- **What goes live when:** server `.ts` and the long-running Python services need a restart. Python scripts that jobs spawn are read fresh on
+  every run. **Files the browser loads (`src/components`, `src/v1`, `src/lib`, CSS) are live the moment you save them**, committed or not:
+  production serves them through Vite. Open the page after editing one (AF-20261221-22).
 
 ## Conventions
 

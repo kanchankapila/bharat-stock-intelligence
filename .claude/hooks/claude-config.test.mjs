@@ -89,3 +89,15 @@ describe('AGENTS.md / CONTEXT.md name only real things, and every real skill/com
     });
   }
 });
+
+describe('stopping production asks first', () => {
+  const { ask } = JSON.parse(readFileSync('.claude/settings.json', 'utf8')).permissions;
+  // Three days without data followed a `pm2 stop all` (2026-12-18, AF-20260917-14); only Bash(pm2 ...) was covered.
+  for (const shell of ['Bash', 'PowerShell']) {
+    for (const verb of ['restart', 'stop', 'delete', 'kill']) {
+      for (const cmd of [`pm2 ${verb}`, `npx pm2 ${verb}`]) {
+        it(`${shell}: ${cmd}`, () => expect(ask.some(r => r.startsWith(`${shell}(${cmd}`))).toBe(true));
+      }
+    }
+  }
+});

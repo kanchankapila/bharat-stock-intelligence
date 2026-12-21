@@ -24,8 +24,8 @@ flag it either way per `/canonical-read-audit`.
 - Multi-word casts (`::double precision`) are valid Postgres; `::float8` is the house spelling.
   (The SQLite-only `stripPgCasts` that could not parse them was deleted 2026-12-03.)
 - `STDDEV`, `DISTINCT ON`, `NOW()`, `ANY(ARRAY[])` — Postgres-only. Every *real* process is on
-  Postgres (`usePostgres()` reads no env var outside a test runner), so these are safe in
-  production; the risk is the **vitest** path, where `dbAsync` still has a SQLite arm. Also watch
+  Postgres (`usePostgres()` reads no env var outside a test runner), so these are safe,
+  including under vitest (`dbAsync` has no SQLite arm). Watch
   the hazard that was always the real one: a query failure behind a `.catch(() => null)` that
   disables a gate silently instead of erroring.
 - Any `ORDER BY <date_column>` — confirm that column actually exists on the queried table via
