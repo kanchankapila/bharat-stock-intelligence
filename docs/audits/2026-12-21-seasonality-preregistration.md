@@ -34,3 +34,12 @@ November to April) on NIFTY; the share of MoneyControl's stored bullish names wh
 ## What a pass means
 A forward shadow, never a ranker weight. A fail is not rerun with another lookback. MoneyControl's lists for the coming month can be logged forward at no
 cost (they already refresh); that arm is a shadow only and needs the owner's decision.
+
+## Addendum 2026-12-21 (after S1-S3 were graded, before this test was run): seasonality as a complement to another signal
+MoneyControl's own description says seasonality is meant "to complement other signals". One extra test, registered here, single so no correction:
+- **S4 momentum with a seasonal filter.** Unfiltered arm: the top fifth by momentum 12-1 (as H1). Filtered arm: the same top fifth, keeping only names whose
+  same-month average over the previous 5 years (at least 4 observed) is above zero; names without that history are dropped from the filtered arm; a month
+  with fewer than 20 names left is skipped and counted. Same universe, costs (0.25% a side on each arm's own turnover) and months 2016-01..last.
+  Metric: paired net excess of the filtered arm minus the unfiltered arm, one-sided t over months. Pass: positive, t >= 1.65, positive in both halves
+  (2016-2020, 2021-last). Not tested and not planned: sub-month windows (weeks of the month), because the daily series for them is a different design.
+A fail is final for this construction.
