@@ -382,7 +382,7 @@
       "label": "Confluence",
       "match": "confluence",
       "meaning": "How many separate checks agree on a stock.",
-      "role": "One of the two parts that make up the published score today.",
+      "role": "Counted on the screener pages, and one of the two parts of the published ranking. These are not the same number.",
       "status": "no_edge",
       "evidence": "Agreement between checks has not been shown to earn more after costs.",
       "modules": [
@@ -394,7 +394,7 @@
     {
       "id": "conviction",
       "label": "Conviction",
-      "match": "conviction",
+      "match": "conviction level",
       "meaning": "How far a score sits from neutral, in either direction. A strong Sell also shows high conviction.",
       "role": "Read it only together with the Buy or Sell label.",
       "status": "context",
@@ -409,7 +409,7 @@
       "label": "Win rate",
       "match": "win rate",
       "meaning": "The share of trades that ended in profit. Check whether trading costs are counted, because they change the answer.",
-      "role": "The headline for how past calls did, after costs. Always compare it with a random pick on the same days.",
+      "role": "Shown for past calls and backtests. Always compare it with a random pick on the same days.",
       "status": "practice",
       "evidence": "At 5 days, published Buys have won about as often as random picks.",
       "modules": [

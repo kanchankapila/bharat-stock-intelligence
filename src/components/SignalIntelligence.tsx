@@ -383,7 +383,7 @@ export function SignalIntelligence() {
         <div className="flex-1 min-w-0 v1-card overflow-hidden">
           <div className="px-4 py-3 border-b border-slate-700/50 flex items-center gap-2">
             <Award className="w-4 h-4 text-amber-400" />
-            <span className="v1-title-card"><TermText>High Conviction Opportunities</TermText></span>
+            <span className="v1-title-card">High Conviction Opportunities</span>
             <span className="ml-auto text-[10px] text-slate-500">{signals.length} stocks</span>
           </div>
 
@@ -400,7 +400,7 @@ export function SignalIntelligence() {
                 <thead>
                   <tr className="border-b border-slate-700/50 text-[10px] text-slate-500 font-display uppercase tracking-widest">
                     <th className="px-3 py-2 text-left">Symbol</th>
-                    <th className="px-3 py-2 text-left"><TermText>Conviction</TermText></th>
+                    <th className="px-3 py-2 text-left">Conviction</th>
                     <th className="px-3 py-2 text-right cursor-pointer hover:text-white" onClick={() => toggleSort('confluence_score')}>
                       Score {sortBy === 'confluence_score' && (sortDir === 'desc' ? '↓' : '↑')}
                     </th>

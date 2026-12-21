@@ -164,7 +164,7 @@ export default function EarlyHoursSpotter({ onSelectStock }: EarlyHoursSpotterPr
               <FileText className="w-5 h-5" />
             </div>
             <div>
-              <p className="v1-data-label"><TermText>Event confluence</TermText></p>
+              <p className="v1-data-label">Event confluence</p>
               <p className="v1-data-value text-white mt-0.5">{hasNewsCount} <span className="text-xs text-slate-500 font-bold font-display uppercase tracking-widest italic">stocks</span></p>
             </div>
           </div>

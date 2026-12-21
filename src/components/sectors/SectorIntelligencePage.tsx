@@ -265,7 +265,7 @@ export const SectorIntelligencePage: React.FC<SectorIntelligencePageProps> = ({
               {sectors.filter(s => s.analyst.stance === 'STRONG_OVERWEIGHT' || s.analyst.stance === 'ACCUMULATE_DIPS').length}
             </p>
             <span className="text-xs font-bold text-emerald-400">
-              <TermText>High Conviction Calls</TermText>
+              High Conviction Calls
             </span>
           </div>
         </div>
@@ -616,7 +616,7 @@ export const SectorIntelligencePage: React.FC<SectorIntelligencePageProps> = ({
                       {/* Breadth & Screener Progress */}
                       <div className="space-y-1.5 mb-3 bg-slate-950/60 p-2.5 rounded-xl border border-slate-800/50 text-[11px]">
                         <div className="flex items-center justify-between text-slate-400">
-                          <span><TermText>Constituent Breadth:</TermText></span>
+                          <span>Constituent Breadth:</span>
                           <span className="font-bold text-white">
                             <span className="text-emerald-400">{sector.breadth.advances} Adv</span> / <span className="text-rose-400">{sector.breadth.declines} Dec</span> ({sector.breadth.advPct}%)
                           </span>
@@ -1006,7 +1006,7 @@ export const SectorIntelligencePage: React.FC<SectorIntelligencePageProps> = ({
                 </div>
 
                 <div className="bg-slate-950/60 p-3 rounded-xl border border-slate-800/60">
-                  <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider"><TermText>200 DMA HEALTH</TermText></span>
+                  <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">200 DMA HEALTH</span>
                   <p className="text-sm font-black text-white mt-0.5">
                     {deepDiveData?.dmaStats?.dma200 ? `₹${deepDiveData.dmaStats.dma200.toLocaleString('en-IN', { maximumFractionDigits: 0 })} (200 DMA)` : 'Bullish Base'}
                   </p>

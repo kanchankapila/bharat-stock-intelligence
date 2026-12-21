@@ -987,14 +987,14 @@ function detectSignals(rows: OHLCVRow[], symbol = '', latestPcr?: number | null)
         signals.push({
           type: 'PCR_EXTREME',
           strength: pcr > 1.8 ? 'HIGH' : pcr > 1.5 ? 'MEDIUM' : 'WATCH',
-          detail: `PCR ${pcr.toFixed(2)} > 1.3 — extreme put buildup signals bearish sentiment peak; contrarian support zone`,
+          detail: `PCR ${pcr.toFixed(2)} > 1.3 — unusually many puts against calls. Often read as support; in testing the ratio showed no edge`,
         });
       } else if (pcr < 0.7) {
         // Low PCR = excess calls = complacency = potential resistance / reversal risk
         signals.push({
           type: 'PCR_EXTREME',
           strength: pcr < 0.4 ? 'HIGH' : pcr < 0.55 ? 'MEDIUM' : 'WATCH',
-          detail: `PCR ${pcr.toFixed(2)} < 0.7 — excess call buying signals complacency; watch for resistance and reversal`,
+          detail: `PCR ${pcr.toFixed(2)} < 0.7 — unusually many calls against puts. Often read as resistance; in testing the ratio showed no edge`,
         });
       }
     }
