@@ -4,12 +4,12 @@
 > A read-only view of [audit-findings.md](./audit-findings.md), the only backlog. Close items there
 > (date + evidence, see `.claude/rules/findings-ledger.md`), then rebuild. Nothing here owns state.
 
-Ledger: 423 rows, **183 open**, 240 closed. Source: `docs/audit-findings.md`.
+Ledger: 424 rows, **184 open**, 240 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
 | Needs a user decision | 39 |
-| Deploy-pending (restart / migration needed) | 36 |
+| Deploy-pending (restart / migration needed) | 37 |
 | Calendar-blocked (waiting on elapsed time) | 47 |
 | Depends on another row | 6 |
 | Evidence / measurement required | 41 |
@@ -82,7 +82,7 @@ Ledger: 423 rows, **183 open**, 240 closed. Source: `docs/audit-findings.md`.
 | AF-20261221-16 | 2026-12-21 | INVESTIGATE | naming / one-name-two-meanings | Needs a user decision: expose an `rsi_14` name through a `semantic.*` view (migration), keeping the base columns. Recheck: 2026-12-28. | 2026-12-28 |
 | AF-20261222-07 | 2026-12-22 | EVIDENCE | grading / signal-outcomes-never-rescales-for-splits | Fixed and regraded in production 2026-12-22 09:25 IST on the owner's yes; both graders live: `ml-api` restarted 09:47:31 IST 2026-12-22 with no job active, after commit 5a1e04de, and the confluence tracker is spawned. C… | 2026-12-29 |
 
-### Deploy-pending (restart / migration needed) (36)
+### Deploy-pending (restart / migration needed) (37)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -120,6 +120,7 @@ Ledger: 423 rows, **183 open**, 240 closed. Source: `docs/audit-findings.md`.
 | AF-20261222-42 | 2026-12-22 | FIX | performance / page-waits-for-its-slowest-query | Fixed on branch `claude/project-thread-4l1fb4`: each answer in a batch is sent when it is ready (`src/lib/trpcLinks.ts`). Keeping the per-filter averages for 30 minutes is in PR 172, which also drops their NaN rows. DEP… | 2026-12-24 |
 | AF-20261222-44 | 2026-12-22 | FIX | performance / monthly-data-fetched-nightly-and-fetcher… | Fixed on branch `claude/project-thread-4l1fb4`: a fund that already holds last month's portfolio is asked again after 7 days, so a correction can arrive up to a week late; the daily feature update still runs every night… | 2026-12-24 |
 | AF-20261222-45 | 2026-12-22 | FIX | memory / chatbot-keeps-every-conversation | Fixed on branch `claude/project-thread-4l1fb4`: the 50 most recently used conversations are kept. DEPLOY-PENDING until merged and the chatbot restarted. Recheck: 2026-12-24. | 2026-12-24 |
+| AF-20261222-46 | 2026-12-22 | FIX | performance / newest-row-by-source-reads-the-table | Owner approved both indexes on 2026-12-22. Migration `20261222130000_latest-by-source-indexes.cjs` builds them without blocking writes; tried up, down and up again on a scratch database, where the planner used both. DEP… | 2026-12-24 |
 | AF-20261222-60 | 2026-12-22 | FIX | realtime / overnight-news-never-flagged | Fixed on branch `claude/project-thread-zo2z7c`: news counts from `generated_at`. DEPLOY-PENDING: needs merge and a `bharat-server` restart. Close when a headline published between the evening run and 05:30 IST appears i… | 2026-12-24 |
 | AF-20261222-61 | 2026-12-22 | FIX | notification / plan-alert-marked-sent-when-refused | Fixed on branch `claude/project-thread-zo2z7c`: a key is stored only after an accepted send. DEPLOY-PENDING: needs merge and a `bharat-server` restart. Close after one session with plan alerts and no repeated line. Rech… | 2026-12-24 |
 
