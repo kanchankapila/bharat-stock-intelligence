@@ -13266,12 +13266,18 @@ Origin: the owner asked whether the critical `.md` files are correct and not sta
 - Second part, fetchers and pages, in a separate pull request: India VIX stored under the wrong day (AF-20261222-20), delivery percent taken from a bond row and failures that exited 0 (-21), six writers storing times 5.5 hours ahead (-22), an empty and not long-only Today's Picks (-23), four wrong statements on recommendation pages (-24).
 - NSE has not published the 2027 holidays (its own list read today). A nightly fetcher now loads them when it does (AF-20261221-09).
 - `timeFormat.test.ts` read the clock twice and failed on CI when a millisecond passed; its clock is now frozen.
+- Live check after the 14:03 IST restart: the four pages load real data, so -14, -23 and -24 are closed. It found three more faults: an index listed as a stock (AF-20261222-50), a missing time on Top Rated (-51) and a Decision Matrix read that sorted all history (-52). -12, -13, -15 and -16 wait for the evening run.
 - 2026-12-22: renamed companies and 13 retired spellings (LARSEN, NESTLE) counted once in the factor and breakout panels, PR 164. Factor results did not move; the breakout before/after run follows (AF-20261222-10). The old ticker was also booked as a -100% loss at the rename.
 
+## 2026-12-22 (Claude, cloud thread) - price corrections, LightGBM 4.7.0, invalid live screener returns
+
+- 262 wrong closes in `stock_ohlcv` set to the official bar after a fresh backup and a dry run (AF-20261221-12). 63 volume-only bars followed; 1,167 other bars need a different repair.
+- LightGBM 4.7.0 installed on the production machine: all 11 saved models predict identically to 4.6.0 (largest difference 0.0); `ml-api` restarted 14:12 IST.
+- The live screener's NaN figures came from blank 15-minute bars and from backtests that booked a trade with no return (AF-20261222-26).
 
 ## 2026-12-22 (Claude, cloud) - the 15-minute Telegram plan alerts
 
 - The platform only sends to Telegram; it reads no channel. The 15-minute message is `planGuardAlerts.ts`: stops, targets, gaps and bad news on published Buys. `telegram_report_log` keeps every text with its time, so the history can be graded without a new table.
-- Fixed on a branch: news between the evening publication and 05:30 IST (all weekend after a Friday run) was never flagged (AF-20261222-40); a refused alert was recorded as sent, and an empty 09:15 cancelled the opening summary (AF-20261222-41).
-- Do the alerts predict anything? Frozen test, run once on production 14:17 IST, valid: none of the four types is proven at one session (AF-20261222-42). No score changes.
-- Production log, 35 days: no message was refused and the opening summary went out on every session since 2026-11-27, so AF-20261222-41 closes a gap that had not yet done harm.
+- Fixed on a branch: news between the evening publication and 05:30 IST (all weekend after a Friday run) was never flagged (AF-20261222-60); a refused alert was recorded as sent, and an empty 09:15 cancelled the opening summary (AF-20261222-61).
+- Do the alerts predict anything? Frozen test, run once on production 14:17 IST, valid: none of the four types is proven at one session (AF-20261222-62). No score changes.
+- Production log, 35 days: no message was refused and the opening summary went out on every session since 2026-11-27, so AF-20261222-61 closes a gap that had not yet done harm.
