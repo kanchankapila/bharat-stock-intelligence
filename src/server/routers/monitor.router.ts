@@ -337,7 +337,9 @@ async function getScriptStats(scriptId: ScriptId): Promise<Record<string, number
   }
 }
 
-export async function getSystemStatus(now: Date = new Date()) {
+/** `withStats: false` skips the display-only row counts. The watchdog and digest never read them, and they
+ *  count whole tables (signal_outcomes, technical_signals) on every sweep. */
+export async function getSystemStatus(now: Date = new Date(), { withStats = true }: { withStats?: boolean } = {}) {
   const runStates: Record<string, string> = {};
   const heartbeatByName = new Map<string, {
     lastStatus: string | null;
@@ -393,7 +395,7 @@ export async function getSystemStatus(now: Date = new Date()) {
     // rather than the total round-trip count.
     const [lastRunProbe, stats, sessions] = await Promise.all([
       getLastRunAt(s.id as ScriptId),
-      getScriptStats(s.id as ScriptId),
+      withStats ? getScriptStats(s.id as ScriptId) : {},
       // Holiday-aware lateness (2026-09-14): a sessionless weekday inside the window is a
       // trading holiday the skip family was planned to idle through, not a miss. Cached in
       // jobHeartbeat.ts, so this adds no extra DB load beyond the first caller per 15 min.
