@@ -218,6 +218,7 @@ Check here before proposing a factor. Re-testing needs a reason: more history, a
 | 2026-08-18 | a 0 in a ranker component score could mean "engine did not run" before this |
 | 2026-08-31, 09-14, 10-26 | `cs` and `smart_money`, then `dl`, then `breakout` left the blend |
 | 2026-09-10 | `feature_store` held per-symbol scaled values before this; readings taken earlier are void |
+| 2026-10-06 | the reward gate became advisory: names ranked per batch rose from 1,482 to 2,328 |
 | 2026-11-06 | confluence percentile now uses the tradeable universe |
 | 2026-11-12 | technical signals carried the previous session's bar before the evening run of this date |
 | 2026-11-23 | screener capture records full membership; it missed about half before |

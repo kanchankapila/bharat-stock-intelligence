@@ -13170,3 +13170,11 @@ Closed AF-20261127-06, AF-20261120-02 and AF-20261119-24 on live reads (11:22-11
 - Added six data-quality checks (zero price, outside exchange range, copied bars, impossible outcomes, core daily, core intraday).
 - Re-run intraday setups on the repaired bars: all three still lose after costs.
 - Owner said yes: the Options page no longer labels stocks Bullish or Bearish from the put-call ratio (AF-20261221-17). Pushed with the glossary; CI passed.
+
+## 2026-12-21 (Claude, scheduled) - weekly signal-accuracy review
+
+- First run recorded here since 2026-08-22. Graded 86 sessions of pre-open rankings and every live signal source; tables in `research/out/signal-accuracy-weekly-20261221/`.
+- No tradeable edge. Published Buys beat the average name by 0.11% from open to close but returned -0.06% gross themselves (p 0.5), so they are not proven to make money. Top-10 gainers were rated Buy less often than chance (9.1% against 11.4%).
+- 59% of Sell labels since 2026-11-06 were made by a risk penalty from a Hold or Buy score. They show no direction (AF-20261030-05, evidence added).
+- New: the nightly mover report never grades a session whose run was lost; 11-13 and 12-18 are missing (AF-20261221-21, needs the owner).
+- Read-only: no scoring change and no database write.

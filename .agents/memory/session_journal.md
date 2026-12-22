@@ -973,3 +973,9 @@ Shadow arm pushed and live. Open from the checks: AF-20261127-01/-02/-03. Check 
 - On 12-18 the jobs stopped about 12:00. A partial past session is never refetched, so only the new core-universe check would have shown it.
 - Added six data-quality checks (zero price, outside exchange range, copied bars, impossible outcomes, core daily, core intraday).
 - Re-run intraday setups on the repaired bars: all three still lose after costs.
+
+## 2026-12-21 (Claude, scheduled) - weekly signal-accuracy review
+
+- Grade signal rows from the first open after `created_at`: no live source writes before its own signal date's open any more. Keep only symbols in `nse_universe_history` that day, or retired aliases (POLICYBAZAAR) count twice.
+- Split Sell labels by `penalties->>'pre_penalty_class'` before reading any wrong-direction count (AF-20261030-05).
+- `high_flyer_retrospective.py --backfill` restamps candidate rows; never run it over old dates (AF-20261221-21).

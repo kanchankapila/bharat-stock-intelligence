@@ -989,6 +989,20 @@ re-propose a DROP SCHEMA sweep from an `information_schema` name-pattern count a
 check `pg_stat_activity` first (AF-13's own lesson), and use `purge_orphan_schemas()` rather than
 a hand-rolled drop.
 
+### Weekly re-measurement, 2026-12-21 — ranking gradeable on 86 sessions; penalty-made Sells carry no direction
+
+Script, output and full tables: `research/out/signal-accuracy-weekly-20261221/`. Entry is the first open after `created_at`; the
+08-12 rule (created before the signal date's own open) now selects only 2 dates, so these are not a continuation of that series.
+Gross, per date, Rs 1 cr floor. About 30 readings, uncorrected.
+
+- One-session excess over the universe: `technical` +0.07% (25 dates from 2026-11-13, p 0.011), `technical_scan` +0.08% (87 dates, p 0.029),
+  `screener` +0.16% (87 dates, p 0.041). All are below a round trip. 21-session readings have at most 3.2 effective dates.
+- Published Buys, open to close: -0.06% against -0.17% for all names (86 dates, excess p 0.003); their own return is not distinguishable from zero (p 0.5) and negative after costs. Top-10 daily gainers rated Buy: 9.1%
+  against 11.4% by chance; rated Sell: 23.1% against 19.7%.
+- Sell labels since 2026-11-06 (29 dates, Rs 5 cr): those made by a risk penalty from a Hold or Buy score have an excess of 0.00% open to
+  close and -0.02% at 5 sessions, and are over-represented in both top-10 gainers (61 against 40.5) and losers (58 against 40.5).
+  Sells from the blend itself: -0.11% and -0.92% (5 effective dates). Chosen after seeing the misses: evidence for AF-20261030-05, not a verdict.
+
 ### The canonical ranker is not gradeable yet — and the clock started 2026-08-12
 
 `unified_recommendations` holds 37 distinct `computed_at` dates and **exactly one** is provably

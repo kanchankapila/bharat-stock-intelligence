@@ -418,6 +418,11 @@ Entries naming `dl-retrain-weekly`, `dl_trainer`, `dl_engine` or `dl_sequence_lo
   zeros/false flags or advance freshness after an AI/API error. Preserve the prior row, report
   the enrichment as unavailable, and stop a batch when the error applies to every remaining item.
 
+- **A nightly step that processes only the newest session never repairs the session it missed (2026-12-21, AF-20261221-21).** The catch-up
+  run succeeds and the heartbeat is green, but it handles today, so a lost night stays empty: `high_flyer_retrospective` has no row for
+  2026-11-13 or 12-18, and `unified_signals` has no `technical` rows for 09-30 or 12-18. **Tell:** compare the output table's dates with the
+  exchange sessions; `MAX(date)` cannot show it. **Rule:** loop over sessions without output, not over "latest". **Trap:** a backfill that
+  deletes and re-inserts rows restamps `computed_at`, so forecasts made before the open stop counting as such. Fill only what is missing.
 - **A guard that skips an "off-schedule" launch also discards the only catch-up chance after a host
   outage (2026-10-15).** The 23:15 IST `pg-backup-nightly` slot never fired on 10-14 (host down); the
   00:26 post-boot launch was skipped as "likely a registration/restart launch", so the newest verified
