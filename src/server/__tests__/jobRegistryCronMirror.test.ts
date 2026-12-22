@@ -161,7 +161,7 @@ describe('JOB_REGISTRY cronPattern/everyMs mirror consistency', () => {
     'event-triggers', 'breakout-classifier-train',
   ];
 
-  const mlWeeklyRetrainSubsteps = ['ml-ensemble-train', 'strategy-optimizer', 'exit-policy-train', 'backtest-optimizer'];
+  const mlWeeklyRetrainSubsteps = ['ml-ensemble-train', 'exit-policy-train'];
 
   const pinned: Array<{ jobName: string; marker: string; label: string }> = [
     // Legacy hand-rolled queues.ts registrations (not yet migrated to registerRepeatableJob).

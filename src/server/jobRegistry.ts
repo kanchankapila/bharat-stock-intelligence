@@ -7,7 +7,7 @@
  * outcome-resolver, ml-daily-ops, ml-weekly-retrain and trendlyne-ratios-monthly
  * are NOT themselves MONITOR_SCRIPTS ids (only their downstream effects —
  * outcome-resolver-5d/15d, ml-ensemble-score, ml-ensemble-train,
- * strategy-optimizer, financial-ratios, working-capital, etc. — are), so
+ * financial-ratios, working-capital, etc. — are), so
  * without an entry here they fell through to getStaleJobs()'s flat 26h
  * threshold, which doesn't know some are Mon-Fri-only and others are weekly —
  * false-alarming every weekend (or every day of the week, for weekly jobs).
@@ -269,8 +269,7 @@ export const JOB_REGISTRY: JobScheduleEntry[] = [
 
   // Same story for ml-weekly-retrain's (cron '0 5 * * 0') StepTracker sub-steps.
   { jobName: 'ml-ensemble-train', label: 'ML Weekly Retrain: Ensemble Train', cronPattern: '0 5 * * 0', graceMinutes: 400, critical: false },
-  { jobName: 'strategy-optimizer', label: 'ML Weekly Retrain: Strategy Optimizer', cronPattern: '0 5 * * 0', graceMinutes: 400, critical: false },
-  // These three T.run() siblings (queues.ts) were missing from this list entirely, so they fell
+  // This T.run() sibling (queues.ts) was missing from this list entirely, so it fell
   // through to getStaleJobs()'s flat 26h legacy threshold instead of this file's cron-aware
   // getLateJobs() -- false-positiving "STALE" every week between Saturday runs (found live
   // 2026-08-21: backtest-optimizer logged STALE at ~77-83h while job_heartbeat showed
@@ -278,7 +277,6 @@ export const JOB_REGISTRY: JobScheduleEntry[] = [
   { jobName: 'exit-policy-train', label: 'ML Weekly Retrain: Exit Policy Train', cronPattern: '0 5 * * 0', graceMinutes: 400, critical: false },
   // cs-ranker-train removed 2026-08-31: model deactivated (live CV AUC 0.176, worse than
   // random) and its blend weight zeroed — see unified_ranker.py's REGIME_WEIGHTS note.
-  { jobName: 'backtest-optimizer', label: 'ML Weekly Retrain: Backtest Optimizer', cronPattern: '0 5 * * 0', graceMinutes: 400, critical: false },
   { jobName: 'mover-study-weekly', label: 'Mover Reverse Engineering Study', cronPattern: '30 8 * * 0', graceMinutes: 180, critical: false },
   // nt-live-filter-capture removed 2026-12-17 (AF-20261023-01): its table was never read.
 

@@ -191,17 +191,6 @@ export const MONITOR_SCRIPTS = [
     staleLimitHours: 200,
   },
   {
-    id: 'strategy-optimizer',
-    label: 'Strategy Optimizer',
-    category: 'ML',
-    critical: false,
-    description: 'Optimizes category/source weights via differential evolution',
-    schedule: 'Weekly Saturday',
-    pyScript: 'strategy_optimizer.py',
-    queueName: 'ml-weekly-retrain',
-    staleLimitHours: 200,
-  },
-  {
     id: 'ohlcv-backfill',
     label: 'OHLCV Gap Fill',
     category: 'Data',
