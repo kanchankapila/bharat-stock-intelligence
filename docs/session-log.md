@@ -13293,3 +13293,7 @@ Origin: the owner asked whether the critical `.md` files are correct and not sta
 - PR 171 merged as f4758f1b. Every module-level cache in `src/server` was read for growth without a limit. The shared cache kept long-lived answers in the server although Redis had them (AF-20261222-47). No measured leak yet: that needs readings hours apart.
 - Two lifetimes were given in milliseconds to a function that counts seconds (AF-20261222-48).
 - The query that fails on `computed_at = CURRENT_DATE` is not in this repository or its history (AF-20261222-49).
+
+## 2026-12-23 (Claude, cloud) - the failing database query was our own tests
+
+- The 428 `text = date` errors were one stray query and 427 from `test_outcome_resolver.py`, whose fixtures stored dates as text. The batch path had gone untested there. Fixed (AF-20261222-49, first recorded with the wrong cause).
