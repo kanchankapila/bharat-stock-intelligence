@@ -51,6 +51,14 @@ describe('getTopRatedStocks reroute to unified_recommendations', () => {
     expect(rows[0].top_domain).toBeUndefined();
   });
 
+  // AF-20261222-51: superjson keeps a Date a Date, and the page only accepts an ISO string, so it
+  // always said "generation time unavailable".
+  it('returns the generation time as an ISO string', async () => {
+    await insertRec('GEN', 90, 'Strong Buy', 2, 0, '2026-10-27');
+    await dbRun('UPDATE unified_recommendations SET generated_at = ? WHERE symbol = ?', ['2026-10-27T15:30:00Z', 'GEN']);
+    expect((await getTopRatedStocks(10, 'long_term'))[0].last_updated).toBe('2026-10-27T15:30:00.000Z');
+  });
+
   it('does not identify a paused high-scoring engine as a recommendation driver', async () => {
     await insertRec('PAUSED', 90, 'Strong Buy', 2, 0, '2026-10-27');
     await dbRun('UPDATE unified_recommendations SET dl_score = ? WHERE symbol = ?', [99, 'PAUSED']);

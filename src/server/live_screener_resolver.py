@@ -5,6 +5,7 @@ Resolves EOD outcomes (1d, 3d, 5d returns) plus a same-day (intraday) return for
 live_screener_appearances.
 """
 
+import math
 import sys
 import time
 import datetime
@@ -32,7 +33,7 @@ RUN_BUDGET_S = 14 * 60
 
 
 def _ret(entry, exit_p):
-    if entry is None or exit_p is None or entry == 0:
+    if entry is None or exit_p is None or entry == 0 or not (math.isfinite(entry) and math.isfinite(exit_p)):
         return None
     return round((exit_p - entry) / entry * 100, 4)
 
@@ -202,7 +203,7 @@ def _resolve_batch(conn, dry_run, after, cutoffs=None):
         FROM   live_screener_appearances a
         JOIN   live_screener_runs r ON a.run_id = r.id
         LEFT   JOIN live_screener_outcomes o ON a.id = o.appearance_id
-        WHERE  (o.appearance_id IS NULL OR o.return_intraday IS NULL
+        WHERE  (o.appearance_id IS NULL OR o.return_intraday IS NULL OR o.return_intraday = 'NaN'
                 OR (o.return_1d IS NULL AND {day} < ?)
                 OR (o.return_3d IS NULL AND {day} < ?)
                 OR (o.return_5d IS NULL AND {day} < ?))

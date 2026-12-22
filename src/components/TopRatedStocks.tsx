@@ -122,7 +122,7 @@ const RankingList: React.FC<{
                   </div>
                   <div className="flex items-center gap-3 mt-1.5">
                     <span className="text-[10px] font-black text-slate-400 uppercase">Score <span className="text-white">{stock.score?.toFixed(1) ?? '—'}</span></span>
-                    <span className="text-[10px] font-black text-indigo-500/80 uppercase tracking-tighter bg-indigo-500/5 px-1.5 py-0.5 rounded italic">Driver: {stock.top_domain ?? 'Unknown'}</span>
+                    {stock.top_domain && <span className="text-[10px] font-black text-indigo-500/80 uppercase tracking-tighter bg-indigo-500/5 px-1.5 py-0.5 rounded italic">Driver: {stock.top_domain}</span>}
                     {(stock.liquidity === 'thin' || stock.liquidity === 'untradable') && (
                       <span
                         title={`~30-session average turnover ${stock.adt_cr != null ? stock.adt_cr.toFixed(2) : '?'} Rs cr/day. Thin turnover can make entries difficult to fill.`}

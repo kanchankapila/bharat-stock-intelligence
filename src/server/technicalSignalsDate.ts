@@ -13,6 +13,13 @@ export const LATEST_COMPLETE_TS_DATE_SQL = `(
   ) m)
 )`;
 
+// The scan covers every symbol in stock_ohlcv, which also holds indices, so technical_signals has
+// index rows (NIFTYSMALLCAP). A list of stocks must leave them out: same rule as the
+// recommendation_log writer.
+export const isListedEquitySql = (symbolExpr: string): string => `EXISTS (
+  SELECT 1 FROM nse_stocks eq WHERE eq.symbol = ${symbolExpr} AND eq.status = 'ACTIVE'
+    AND COALESCE(eq.instrument_type, 'equity') = 'equity')`;
+
 // AF-20261008-45: win_probability ranks stocks but is not a probability (out of sample, no
 // recalibration beat a constant base rate). Readers show its percentile within the latest
 // complete day's scored universe instead: 0-100, 100 = highest, ties share the lower rank,

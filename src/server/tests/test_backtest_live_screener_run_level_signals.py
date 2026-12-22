@@ -86,3 +86,14 @@ class TestGenerateComboSignalsRunLevel:
         src = inspect.getsource(bls.run_backtest)
         assert "a.run_id" in src
         assert "JOIN live_screener_appearances" in src
+
+    def test_a_signal_without_a_usable_return_is_not_traded(self):
+        """One NaN return turned the whole equity curve, Total Return and Alpha into NaN; a missing one
+        was booked as a 0% trade."""
+        df = pd.DataFrame([
+            {"symbol": s, "filter_key": "RSI_OVERSOLD", "appeared_at": "2026-06-01", "run_id": 1,
+             "entry_price": 100.0, "return_3d": r}
+            for s, r in (("GOOD", 1.0), ("BAD", float("nan")), ("OPEN", None), ("INF", float("inf")))
+        ])
+        signals = bls._generate_combo_signals(df, ["RSI_OVERSOLD"], "return_3d")
+        assert list(signals["symbol"]) == ["GOOD"]
