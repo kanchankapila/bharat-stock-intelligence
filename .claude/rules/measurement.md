@@ -196,7 +196,7 @@ Check here before proposing a factor. Re-testing needs a reason: more history, a
 | Seasonality | same-month averages, NIFTY month timing, a seasonal filter on momentum |
 | Flows and positioning | insider net buying, ticket size (inverted), smart-money composite, FII and client futures positions, stock and index put-call ratio, option skew (wrong sign), futures basis (its early `USABLE` faded as dates were added) |
 | Analysts and vendors | target upside (negative), estimate and target revisions, broker buy calls (-1.2% over 20 sessions), MarketsMojo call, Trendlyne metrics, concall tone |
-| News and plan alerts | next-day sentiment, on corrected tags; the 15-minute stop, target, gap and bad-news alerts on published Buys, to the next close (AF-20261222-28) |
+| News and plan alerts | next-day sentiment, on corrected tags; the 15-minute stop, target, gap and bad-news alerts on published Buys, to the next close (AF-20261222-42) |
 | Models | `win_probability` (small IC, 74-88% turnover per 5 sessions), `ml_breakout_probability`, `movement_probability`, `cs_ranker`, `online_sgd`, the BiLSTM (0.51-0.52 with purged folds; any earlier figure was leaked) |
 | Capitulation triple | long-only +0.16% a day (t 1.08), 2026 -0.47%, negative above Rs 25 cr. This was once called the platform's validated edge; it is not (AF-20261026-73, AF-20261126-13) |
 | Overlays and structure | regime-conditioned reversal, a trend filter on momentum, hysteresis, longer holds, beta hedge, liquidity weighting: none turns a weak signal into an edge. A rank buffer cuts turnover and is worth using for execution |

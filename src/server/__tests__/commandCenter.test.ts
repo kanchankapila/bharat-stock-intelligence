@@ -269,7 +269,7 @@ describe('getBuyRecommendations', () => {
     expect(flag).toEqual({ LOCKUP: true, FLATDN: false, NORMAL: false });
   });
 
-  it('lists bearish news from the night between publication and the session (AF-20261222-26)', async () => {
+  it('lists bearish news from the night between publication and the session (AF-20261222-40)', async () => {
     // Published Friday 22:30 IST for Monday: the headline is from Saturday, before Monday's date label begins.
     await dbExec(`DELETE FROM news_sentiment_items WHERE id = 'cc-night'`);
     await dbRun(`INSERT INTO unified_recommendations
