@@ -227,7 +227,9 @@ def run_audit(persist: bool = True) -> dict[str, Any]:
         listed = [row["symbol"].strip().upper() for row in equity_rows]
         admission_sessions = {row[0]: int(row[1]) for row in conn.execute(
             "SELECT symbol, count(DISTINCT date) FROM nse_universe_history "
-            "WHERE date >= (SELECT max(date) FROM nse_universe_history) - 365 AND symbol = ANY(?) GROUP BY symbol",
+            "WHERE date >= (SELECT max(date) FROM nse_universe_history) - 365 AND symbol = ANY(?) GROUP BY symbol "
+            # The admission rule's own recency test: NSE lists it but it has stopped trading (ELCIDIN, WILLAMAGOR).
+            "HAVING max(date) >= (SELECT max(date) FROM nse_universe_history) - 45",
             (listed,)).fetchall()}
         report = build_audit(equity_rows, changes, master_rows, _static_sources(), admission_sessions)
         if persist:

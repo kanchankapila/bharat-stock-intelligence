@@ -16420,8 +16420,8 @@ const nseStocksSeedData: NSEStock[] = [
     "listing_date": "1995-07-27"
   },
   {
-    "symbol": "TAJGVK",
-    "name": "Taj GVK Hotels & Resorts Limited",
+    "symbol": "KRISHNAGVK",
+    "name": "Krishna GVK Luxury Hotels Limited",
     "sector": "Unknown",
     "industry": "Unknown",
     "isin": "INE586B01026",

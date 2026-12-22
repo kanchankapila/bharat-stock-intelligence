@@ -14626,7 +14626,7 @@ const stockData: StockMapping[] = [
     "tlid": "1345",
     "tlname": "taj-gvk-hotels-resorts-ltd",
     "isin": "INE586B01026",
-    "symbol": "TAJGVK",
+    "symbol": "KRISHNAGVK",
     "stockid": "485585",
     "companyid": "3295",
     "tickertape_sid": "TAJG",
@@ -33115,6 +33115,116 @@ const stockData: StockMapping[] = [
     "tlname": "",
     "isin": "INE855A01019",
     "symbol": "WHBRADY",
+    "stockid": "",
+    "companyid": ""
+  },
+  {
+    "name": "Asset Reconstruction Company (India) Limited",
+    "mcsymbol": "ARCIL",
+    "tlid": "",
+    "tlname": "",
+    "isin": "INE148G01016",
+    "symbol": "ARCIL",
+    "stockid": "",
+    "companyid": ""
+  },
+  {
+    "name": "Glass Wall Systems (India) Limited",
+    "mcsymbol": "GWSIL",
+    "tlid": "",
+    "tlname": "",
+    "isin": "INE644Q01039",
+    "symbol": "GLASSWALL",
+    "stockid": "",
+    "companyid": ""
+  },
+  {
+    "name": "Kanohar Electricals Limited",
+    "mcsymbol": "KEL08",
+    "tlid": "",
+    "tlname": "",
+    "isin": "INE877D01025",
+    "symbol": "KANOHAR",
+    "stockid": "",
+    "companyid": ""
+  },
+  {
+    "name": "Karamtara Engineering Limited",
+    "mcsymbol": "K05",
+    "tlid": "",
+    "tlname": "",
+    "isin": "INE590T01012",
+    "symbol": "KARAMTARA",
+    "stockid": "",
+    "companyid": ""
+  },
+  {
+    "name": "LCC Projects Limited",
+    "mcsymbol": "LPL02",
+    "tlid": "",
+    "tlname": "",
+    "isin": "INE1FPN01026",
+    "symbol": "LCCPROJECT",
+    "stockid": "",
+    "companyid": ""
+  },
+  {
+    "name": "Manika Plastech Limited",
+    "mcsymbol": "MPL06",
+    "tlid": "",
+    "tlname": "",
+    "isin": "INE0KWF01020",
+    "symbol": "MANIKA",
+    "stockid": "",
+    "companyid": ""
+  },
+  {
+    "name": "Manipal Payment and Identity Solutions Limited",
+    "mcsymbol": "MPISL",
+    "tlid": "",
+    "tlname": "",
+    "isin": "INE241U01028",
+    "symbol": "MPIMANIPAL",
+    "stockid": "",
+    "companyid": ""
+  },
+  {
+    "name": "Prasol Chemicals Limited",
+    "mcsymbol": "PCL03",
+    "tlid": "",
+    "tlname": "",
+    "isin": "INE455U01024",
+    "symbol": "PRASOLCHEM",
+    "stockid": "",
+    "companyid": ""
+  },
+  {
+    "name": "Rentomojo Limited",
+    "mcsymbol": "RL10",
+    "tlid": "",
+    "tlname": "",
+    "isin": "INE08T701025",
+    "symbol": "RENTOMOJO",
+    "stockid": "",
+    "companyid": ""
+  },
+  {
+    "name": "Steamhouse India Limited",
+    "mcsymbol": "SIL33",
+    "tlid": "",
+    "tlname": "",
+    "isin": "INE0FRO01022",
+    "symbol": "STEAMHOUSE",
+    "stockid": "",
+    "companyid": ""
+  },
+  {
+    "name": "Veegaland Developers Limited",
+    "mcsymbol": "VDL02",
+    "tlid": "",
+    "tlname": "",
+    "isin": "INE1JTV01015",
+    "symbol": "VEEGALAND",
     "stockid": "",
     "companyid": ""
   }
