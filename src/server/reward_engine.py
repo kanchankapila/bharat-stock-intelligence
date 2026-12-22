@@ -104,9 +104,7 @@ def _upsert_weight(
             sample_count=excluded.sample_count,
             last_updated=excluded.last_updated
     """, (signal_type, regime, sector, round(new_weight, 6), sample_count, now))
-    # Append-only daily trail (idempotent per day) so a historical technical-signal rescan
-    # can read weights as they stood on that scan date -- see loadLearnedWeights in
-    # technicalSignalsService.ts. signal_type_weights itself is overwrite-in-place.
+    # Append-only daily trail (idempotent per day). signal_type_weights itself is overwrite-in-place.
     today = datetime.date.today().isoformat()
     conn.execute("""
         INSERT INTO signal_type_weights_history
