@@ -4,13 +4,13 @@
 > A read-only view of [audit-findings.md](./audit-findings.md), the only backlog. Close items there
 > (date + evidence, see `.claude/rules/findings-ledger.md`), then rebuild. Nothing here owns state.
 
-Ledger: 334 rows, **156 open**, 178 closed. Source: `docs/audit-findings.md`.
+Ledger: 331 rows, **154 open**, 177 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
-| Needs a user decision | 37 |
-| Deploy-pending (restart / migration needed) | 15 |
-| Calendar-blocked (waiting on elapsed time) | 44 |
+| Needs a user decision | 38 |
+| Deploy-pending (restart / migration needed) | 14 |
+| Calendar-blocked (waiting on elapsed time) | 42 |
 | Depends on another row | 8 |
 | Evidence / measurement required | 42 |
 | Fix lane (actionable now) | 1 |
@@ -38,7 +38,7 @@ Ledger: 334 rows, **156 open**, 178 closed. Source: `docs/audit-findings.md`.
 
 ## Open items by what blocks them
 
-### Needs a user decision (37)
+### Needs a user decision (38)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -51,6 +51,7 @@ Ledger: 334 rows, **156 open**, 178 closed. Source: `docs/audit-findings.md`.
 | AF-20261017-11 | 2026-10-17 | INVESTIGATE | disaster-recovery / correlated-storage-risk | Open, needs a user decision on an off-host destination and credentials. `PG_BACKUP_DIR` supports an external mount, but none was supplied in this session. Choose an encrypted off-host target, retention and restore-test… | 2026-12-10 |
 | AF-20261019-02 | 2026-10-19 | INVESTIGATE | data-coverage / unconsumed-data | 2026-12-17 (Claude, read-only head/status): unchanged: the financial-trend forward test is calendar-blocked to about 2027-04; the open decision is to retire the two fetchers or wire a reader first. Update 2026-11-18 07:… | 2026-12-24 |
 | AF-20261021-07 | 2026-10-21 | ACCEPT | repo-hygiene / stale-worktrees | Open, needs a user decision: removal is the owner's call. Recheck: 2026-12-10. | 2026-12-10 |
+| AF-20261023-01 | 2026-10-23 | INVESTIGATE | data-usefulness / removal-decision | 2026-12-17 evening (Claude, domain recommendation after the owner asked for the best course): option A. Retire the writer and drop the table: B (null `payload_json` older than 30 days) rewrites 29.3M rows of a plain tab… | 2026-12-24 |
 | AF-20261025-01 | 2026-10-25 | EVIDENCE | degenerate-input / dead-blend-component | Owner ruling 2026-11-27: keep the constant until the AF-20261126-10 blend cohort (first 20 sessions from 2026-11-27) is complete, then decide with both results. Calendar-blocked, about late December 2026. No code, weigh… | 2026-12-10 |
 | AF-20261026-54 | 2026-10-26 | INVESTIGATE | data-coverage / onboarding-candidates | 2026-12-17 (Claude, read-only head/status): unchanged; the owner still has to choose which of the candidates to onboard. Recommendation: onboard one, NSE short-selling disclosures (free, daily, cross-sectional), with it… | 2026-12-24 |
 | AF-20261103-15 | 2026-11-03 | INVESTIGATE | deploy-integrity / shared-live-tree | Open, needs a user decision: run production from a release worktree at a known commit. That cutover restarts every service. Until then, restart only once AF-20261103-04 is committed or the user accepts it. 2026-11-04: t… | 2026-12-10 |
@@ -80,11 +81,10 @@ Ledger: 334 rows, **156 open**, 178 closed. Source: `docs/audit-findings.md`.
 | AF-20261215-05 | 2026-12-15 | FIX | frontend / factor-backtest-missing-auth-token | Open — needs a user decision: owner chose to leave deployment pending until an approved Windows production context is available. The fix is local and uncommitted; no restart or backtest queue action was authorized. Veri… | 2026-12-22 |
 | AF-20261217-03 | 2026-12-17 | EVIDENCE | monitoring / check-warns-against-rejected-candidate | Open, needs a user decision: (a) retire the check, (b) make it pass with the rejected-candidate count in its detail as information, or (c) keep it warning as a review queue for a future candidate. It is a monitor, not a… | 2026-12-24 |
 
-### Deploy-pending (restart / migration needed) (15)
+### Deploy-pending (restart / migration needed) (14)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
-| AF-20261023-01 | 2026-10-23 | INVESTIGATE | data-usefulness / removal-decision | 2026-12-17 evening (Claude): the owner chose option A. Step 1 DONE in code (DEPLOY-PENDING restart): the writer is retired. Removed the `nt-live-filter-capture` queue and worker, its JOB_REGISTRY entry, the `nt-live-scr… | 2026-12-21 |
 | AF-20261107-06 | 2026-11-07 | INVESTIGATE | ml / native-exit-crash | Rechecked 2026-12-08: `ml-ensemble-train` succeeded on 11-22, 11-29 and 12-06 with no recurrence; no run is shown to have had signals left to score after training, so the crash path is still unexercised. Recheck: 2026-1… | 2026-12-21 |
 | AF-20261113-26 | 2026-11-13 | EVIDENCE | job-runtime / trendlyne-catchup-403-bursts | Addendum 2026-11-18 00:00 IST: at 20:01 IST on 11-17 Trendlyne refused again (market insight 405 with the WAF header, the option chain cut at 36 symbols, price-analysis refused at start) because three schedules hit it i… | 2026-12-10 |
 | AF-20261115-01 | 2026-11-15 | EVIDENCE | data-coverage / forward-earnings-calendar-thin | Update 2026-11-18 20:10 IST: the scheduled step works; open, EVIDENCE and calendar-blocked to about 2027-02-20 (first useful read mid-December). Tonight's ml-daily-ops step wrote snapshot_date 2026-11-18 with no manual… | 2027-02-20 |
@@ -100,7 +100,7 @@ Ledger: 334 rows, **156 open**, 178 closed. Source: `docs/audit-findings.md`.
 | AF-20261212-08 | 2026-12-12 | FIX | data-source / dead-estimate-columns-have-an-alternate | Open, DEPLOY-PENDING: committed (4fa882fe, local) code needs `pm2 restart bharat-server` (the weekly step is in `trendlyneWeekly.jobs.ts`; `JOB_REGISTRY` grace changed); the first scheduled run is Saturday 2026-12-19 06… | 2026-12-19 |
 | AF-20261213-09 | 2026-12-13 | FIX | jobs / ml-ensemble-train-budget | Fixed in code 2026-12-13, Open, DEPLOY-PENDING (`.ts`, needs `pm2 restart bharat-server` before the 2026-12-20 10:30 retrain). Measured, not guessed: a standalone make-up on the idle host ran 16:05:55-17:23:29 IST = 77.… | 2026-12-20 |
 
-### Calendar-blocked (waiting on elapsed time) (44)
+### Calendar-blocked (waiting on elapsed time) (42)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -146,8 +146,6 @@ Ledger: 334 rows, **156 open**, 178 closed. Source: `docs/audit-findings.md`.
 | AF-20261217-05 | 2026-12-17 | FIX | product / two-plans-per-stock | Open - DEPLOYED 2026-12-17 16:13 IST (`pm2 restart bharat-server`, owner-approved; health ok; full vitest 2777 passed, 1 failed = `docNumbersOffline` count drift from another session's untracked `nse_symbol_isin_fetcher… | 2026-12-18 |
 | AF-20261217-07 | 2026-12-17 | FIX | presentation / alerts-on-negative-edge-streams | Open - DEPLOYED 2026-12-17 16:13 IST (`pm2 restart bharat-server`, owner-approved; health ok; full vitest 2777 passed, 1 failed = `docNumbersOffline` count drift from another session's untracked `nse_symbol_isin_fetcher… | 2026-12-18 |
 | AF-20261217-08 | 2026-12-17 | EVIDENCE | measurement / market-lab-agreement-shadow-verdict | Open - calendar-blocked; recorder DEPLOYED 2026-12-17. Table `market_lab_agreement_shadow` (migration `20261217100000`, applied to production) seeded with 172 rows (73 agree, 25 disagree, 74 neutral, 0 unmatched; 0 rows… | 2027-02-10 |
-| AF-20261217-12 | 2026-12-17 | EVIDENCE | measurement / closed-at-high-forward-arm | Calendar-blocked (futility look ~Dec 2027, verdict ~early 2031). Rules frozen in `docs/audits/2026-12-17-closed-at-high-shadow-preregistration.md`, hashed into `app_settings['closed_at_high_shadow_protocol']` on the fir… | 2027-01-04 |
-| AF-20261217-13 | 2026-12-17 | FIX | job-budget / full-history-rewrite-over-budget | Open - calendar-blocked until the 2026-12-18 18:50 IST run (needs one more nightly run to show the two steps inside budget); everything is DEPLOYED 2026-12-17 21:59 IST (`registerJob.ts` is live: `pm2 restart bharat-ser… | 2026-12-18 |
 
 ### Depends on another row (8)
 
@@ -254,7 +252,6 @@ Documents that cite ledger IDs. “Open” counts rows still open in the ledger.
 | [audits/2026-11-26-intraday-open-signals-preregistration.md](./audits/2026-11-26-intraday-open-signals-preregistration.md) | 2 | 1 | AF-20261126-10 |
 | [audits/2026-12-03-combo-reversal-shadow-preregistration.md](./audits/2026-12-03-combo-reversal-shadow-preregistration.md) | 1 | 1 | AF-20261203-01 |
 | [audits/2026-12-03-orderbook-depth-preregistration.md](./audits/2026-12-03-orderbook-depth-preregistration.md) | 1 | 1 | AF-20261203-10 |
-| [audits/2026-12-17-closed-at-high-shadow-preregistration.md](./audits/2026-12-17-closed-at-high-shadow-preregistration.md) | 1 | 1 | AF-20261217-12 |
 | [regime-buy-step-attribution-2026-11-03.md](./regime-buy-step-attribution-2026-11-03.md) | 3 | 1 | AF-20260927-19 |
 | [wrong-direction-case-review-2026-10-29.md](./wrong-direction-case-review-2026-10-29.md) | 7 | 1 | AF-20261030-05 |
 | [agent-operations.md](./agent-operations.md) | 4 | 0 |  |

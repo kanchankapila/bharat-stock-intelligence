@@ -30,7 +30,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.dirname(__file__))
 from pg_test_support import pg_memory_conn  # noqa: E402
 
-from endpoint_registry import CURATED_EXTRA_ENDPOINTS, EQUISENSE_ENDPOINTS, render_endpoint_url
+from endpoint_registry import CMOTS_ENDPOINTS, CURATED_EXTRA_ENDPOINTS, EQUISENSE_ENDPOINTS, render_endpoint_url
 from extra_endpoints_fetcher import fetch_url, save_response, ensure_schema
 import extra_features_parser as efp
 from live_datasource_helpers import assert_non_empty_response, assert_numeric_and_finite
@@ -228,7 +228,9 @@ def test_all_curated_endpoints_are_covered_by_a_test_above():
     }
     # Equisense entries are catalog-only (enabled=False, never fetched by the extra-endpoints
     # fetcher); the three approved families have their own live test in test_live_datasource_equisense.py.
-    equisense_catalog_only = {e.name for e in EQUISENSE_ENDPOINTS}
+    # CMOTS entries are catalog-only too (enabled=False); the one route the platform fetches has its own
+    # live test in test_live_datasource_cmots_quarterly.py.
+    equisense_catalog_only = {e.name for e in EQUISENSE_ENDPOINTS} | {e.name for e in CMOTS_ENDPOINTS}
     actual = {
         e.name for e in CURATED_EXTRA_ENDPOINTS
         if e.name not in covered_elsewhere and e.name not in equisense_catalog_only
