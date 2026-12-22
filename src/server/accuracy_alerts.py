@@ -33,16 +33,23 @@ def _row(sc, arm, tier, horizon, floor, regime):
                  and r["floor"] == floor and r["regime"] == regime), None)
 
 
-def lift_ci_alert(snapshots, arm="published", tier="published", horizon=5, floor=1e8, regime="ALL", runs=3):
+LIFT_SLICE = {"arm": "published", "tier": "published", "horizon": 5, "floor": 1e8, "regime": "ALL"}
+
+
+def lift_row(sc):
+    return _row(sc, **LIFT_SLICE)
+
+
+def lift_ci_alert(snapshots, runs=3):
     last = snapshots[-runs:]
     if len(last) < runs:
         return None
-    rows = [_row(s, arm, tier, horizon, floor, regime) for s in last]
-    if any(r is None or not (r["eff_dates"] >= MIN_DATES_RELIABLE) for r in rows):
+    rows = [lift_row(s) for s in last]
+    if any(r is None or r["hit_lift"] is None or r["hit_ci95"] is None or not (r["eff_dates"] >= MIN_DATES_RELIABLE) for r in rows):
         return None
     if all(r["hit_lift"] - r["hit_ci95"] <= 0 for r in rows):
-        return _alert("published_lift_ci", f"published {tier} lift CI includes zero on {runs} consecutive snapshots "
-                      f"({horizon}d, floor {floor:.0e}, {regime})", "fail",
+        return _alert("published_lift_ci", f"published-tier lift CI includes zero on {runs} consecutive weekly "
+                      f"snapshots ({LIFT_SLICE['horizon']}d, floor {LIFT_SLICE['floor']:.0e}, {LIFT_SLICE['regime']})", "fail",
                       lifts=[r["hit_lift"] for r in rows], ci95=[r["hit_ci95"] for r in rows])
     return None
 

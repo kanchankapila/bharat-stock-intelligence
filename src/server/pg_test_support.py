@@ -418,3 +418,11 @@ def drain_memory_conns() -> None:
             drop_throwaway_schema(admin, schema)
         finally:
             admin.close()
+
+
+def write_fake_dump(tmp_path, *tables, name='bharat_intel_test.dump'):
+    """A stand-in for a verified nightly `pg_dump -Fc` file: magic bytes plus one COPY entry per table it holds."""
+    p = tmp_path / name
+    p.write_bytes(b'PGDMP\x01\x0e\x00' + b'\x00' * 16
+                  + b''.join(b'COPY public.%s (a, b) FROM stdin;\n\x00' % t.encode() for t in tables) + b'\x00' * 64)
+    return str(p)

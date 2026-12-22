@@ -22,7 +22,7 @@ import statistics
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _common import dump_problem, parser  # noqa: E402  (also puts src/server on sys.path)
+from _common import dump_coverage_problem, dump_problem, parser  # noqa: E402  (also puts src/server on sys.path)
 
 import intraday_fetcher as itf  # noqa: E402
 
@@ -127,6 +127,10 @@ def main(argv=None, conn=None) -> int:
         from db_compat import connect
         conn = connect()
     try:
+        problem = dump_coverage_problem(args.dump_path, conn, ["intraday_ohlcv"]) if args.apply else None
+        if problem:
+            print(f"REFUSED: {problem}")
+            return 2
         n_sym, total, drift, eff = repair(conn, args.since, args.apply, only, args.backup)
     except Exception:
         conn.rollback()

@@ -13231,4 +13231,17 @@ Closed AF-20261127-06, AF-20261120-02 and AF-20261119-24 on live reads (11:22-11
 - 2026-12-22 ~10:00 IST: the remaining 39,056 stale-price confluence labels corrected (AF-20261222-09 closed).
 - 2026-12-22 ~10:05 IST: 16 renamed stocks got their earlier price history (6,519 bars, AF-20261222-05 closed); the evening reconcile does it from now on. Renamed names are counted twice by two panel loaders (AF-20261222-10).
 - 2026-12-22: the screener-label check passes with its count as information (owner decision, AF-20261217-03); needs a `bharat-server` restart.
-- 2026-12-22: renamed companies counted once in the factor and breakout panels, on a branch, waiting for the production before/after run (AF-20261222-10). The old ticker was also booked as a -100% loss at the rename.
+
+## 2026-12-22 (Claude, cloud) - checks on Claude's own work (AF-20261222-17, -18, -19)
+
+- The Stop gate accepted unverified work in nine ways (list in AF-20261222-17). It now reads the test summary in the output, not the exit status, and compares it with the last edit.
+- CI: the dependency check had been hiding the unit tests. 54 of 63 red `main` runs in December skipped vitest.
+- `npm run scorecard:claude` prints four weekly numbers. First reading: 26 of 48 `main` runs passed, 38 of 42 closed fixes say their test failed without the fix, 87 of 167 open findings are due a recheck. First blind re-check of 10 closed fixes: 8 hold, 1 unclear, 1 broken. The broken one (AF-20261029-95) let a data repair start with a backup that did not hold the data; the gate now checks tables, chunks and read-back.
+- Not run here: anything against production (cloud session).
+
+## 2026-12-22 (Claude) - review of the recommendation engine and its learning loop
+
+- Read the path from score to grade to learning. The loop runs nightly and weekly, but it measures and proposes; no weight changes by itself, and no published edge is proven after costs.
+- Fixed on a branch, each with a test that fails without the fix: old stops on the wrong price scale after a split (AF-20261222-12), a ranking alert that could never fire (-13), performance tables mixing in runs from as far back as May (-14), "Alpha vs Nifty" measured over the wrong dates (-15).
+- The shadow arms and the paper book's challenger now use the VIX-adjusted regime the ranker uses, on the owner's decision (-16).
+- 2026-12-22: renamed companies counted once in the factor and breakout panels, PR 164; the breakout before/after run follows (AF-20261222-10). The old ticker was also booked as a -100% loss at the rename.

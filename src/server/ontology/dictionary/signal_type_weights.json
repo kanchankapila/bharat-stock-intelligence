@@ -11,7 +11,7 @@
  "training_use": "forbidden",
  "scoring": {
   "verdict": "already_used",
-  "reason": "Learned multipliers used by technical scoring; unmeasured as edge."
+  "reason": "Learned multipliers used by scoring_engine only; the technical scan stopped reading them (AF-20261221-14). Unmeasured as edge."
  },
  "caveats": [],
  "columns": {
