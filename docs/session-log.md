@@ -13287,3 +13287,4 @@ Origin: the owner asked whether the critical `.md` files are correct and not sta
 - PR 171 merged as f4758f1b. Every module-level cache in `src/server` was read for growth without a limit. The shared cache kept long-lived answers in the server although Redis had them (AF-20261222-47). No measured leak yet: that needs readings hours apart.
 - Two lifetimes were given in milliseconds to a function that counts seconds (AF-20261222-48).
 - The query that fails on `computed_at = CURRENT_DATE` is not in this repository or its history (AF-20261222-49).
+- Evening run of 2026-12-22 read back: -12, -13, -15, -16 and -22 closed. "Alpha vs Nifty" at 5 sessions now reads -0.84, not -1.11. Every trial ranking is still below zero after costs.
