@@ -346,7 +346,13 @@ export async function addJobWithCatchup(
   }
 
   const { repeat: _repeat, jobId: _jobId, ...templateOpts } = opts;
-  await queue.upsertJobScheduler(schedulerId, opts.repeat, { name: jobName, data, opts: templateOpts });
+  // A scheduler with a bare `every` runs at once and keeps that phase; the legacy API ran on clock-aligned
+  // slots. Without startDate every restart would fire all interval jobs together (AF-20261222-08).
+  const { every, offset } = opts.repeat;
+  const repeat = every && !offset
+    ? { ...opts.repeat, startDate: (Math.floor(now / every) + 1) * every }
+    : opts.repeat;
+  await queue.upsertJobScheduler(schedulerId, repeat, { name: jobName, data, opts: templateOpts });
 
   try {
     // Regression 2026-08-29: a single combined getJobs(['completed','failed'], 0, 1) call was

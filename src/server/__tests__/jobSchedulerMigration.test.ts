@@ -44,6 +44,19 @@ describe('schedules are Job Schedulers with a stable id (AF-20261222-08)', () =>
       { name: 'hourly', data: {}, opts: {} });
   });
 
+  it('starts an interval job at its next clock-aligned slot, never at boot', async () => {
+    // A scheduler with a bare `every` runs immediately, so each restart would fire every interval job at once.
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date('2026-12-22T04:02:07Z'));
+      const q = makeQueue();
+      await addJobWithCatchup(q, 'six-hourly', {}, { repeat: { every: 6 * 3_600_000 } });
+      expect(q.upsertJobScheduler.mock.calls[0][1]).toEqual({
+        every: 6 * 3_600_000, startDate: Date.parse('2026-12-22T06:00:00Z'),
+      });
+    } finally { vi.useRealTimers(); }
+  });
+
   it('still defaults a cron pattern with no timezone to UTC', async () => {
     const q = makeQueue();
     await addJobWithCatchup(q, 'utc-job', {}, { repeat: { pattern: '0 3 * * *' } });
