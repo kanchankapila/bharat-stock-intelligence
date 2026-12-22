@@ -45,7 +45,7 @@ if [ "${CLAUDE_CODE_REMOTE:-}" != "true" ]; then
   say "[session-start] local environment — checking, not installing."
   problems=0
 
-  # bharat-server needs tsx, whose files include tsx/dist/cli.mjs (ecosystem.config.cjs). A
+  # pm2 starts bharat-server and engine-worker through tsx (ecosystem.config.cjs). A
   # half-wiped node_modules keeps the directory but not the file: on 2026-12-16 both apps crashed
   # at import for ~10 h while pm2 listed them online (AF-20261217-01).
   [ -f node_modules/tsx/dist/cli.mjs ] || { say "  ! node_modules incomplete (no tsx/dist/cli.mjs) — run: npm ci, then pm2 restart bharat-server engine-worker"; problems=$((problems+1)); }

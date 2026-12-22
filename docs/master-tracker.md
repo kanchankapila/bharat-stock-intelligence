@@ -4,12 +4,12 @@
 > A read-only view of [audit-findings.md](./audit-findings.md), the only backlog. Close items there
 > (date + evidence, see `.claude/rules/findings-ledger.md`), then rebuild. Nothing here owns state.
 
-Ledger: 410 rows, **176 open**, 234 closed. Source: `docs/audit-findings.md`.
+Ledger: 412 rows, **178 open**, 234 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
 | Needs a user decision | 40 |
-| Deploy-pending (restart / migration needed) | 31 |
+| Deploy-pending (restart / migration needed) | 33 |
 | Calendar-blocked (waiting on elapsed time) | 45 |
 | Depends on another row | 6 |
 | Evidence / measurement required | 40 |
@@ -83,7 +83,7 @@ Ledger: 410 rows, **176 open**, 234 closed. Source: `docs/audit-findings.md`.
 | AF-20261221-16 | 2026-12-21 | INVESTIGATE | naming / one-name-two-meanings | Needs a user decision: expose an `rsi_14` name through a `semantic.*` view (migration), keeping the base columns. Recheck: 2026-12-28. | 2026-12-28 |
 | AF-20261222-07 | 2026-12-22 | EVIDENCE | grading / signal-outcomes-never-rescales-for-splits | Fixed and regraded in production 2026-12-22 09:25 IST on the owner's yes; both graders live: `ml-api` restarted 09:47:31 IST 2026-12-22 with no job active, after commit 5a1e04de, and the confluence tracker is spawned. C… | 2026-12-29 |
 
-### Deploy-pending (restart / migration needed) (31)
+### Deploy-pending (restart / migration needed) (33)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -118,6 +118,8 @@ Ledger: 410 rows, **176 open**, 234 closed. Source: `docs/audit-findings.md`.
 | AF-20261222-23 | 2026-12-22 | FIX | frontend / todays-picks-empty-and-not-long-only | Fixed 2026-12-22 (Claude). The page reads the latest complete scan and shows its session date; rows whose own patterns are mostly bearish are left out. The blend formula is unchanged. On branch `claude/project-thread-a0… | 2026-12-23 |
 | AF-20261222-24 | 2026-12-22 | FIX | frontend / four-wrong-statements-on-recommendation-pag… | Fixed 2026-12-22 (Claude). Only stocks with a pattern are counted; sizing moved to `src/lib/positionRisk.ts`, which is long-only, capped by cash and gives no size for an invalid stop; a missing regime is null; the text… | 2026-12-23 |
 | AF-20261222-25 | 2026-12-22 | FIX | frontend / buy-levels-beside-a-sell-call | Fixed 2026-12-22 (Claude). No entry, stop or target is given when the canonical call is Sell or Strong Sell. On branch `claude/project-thread-a07y85`; DEPLOY-PENDING until merged and `bharat-server` restarted. Close aft… | 2026-12-23 |
+| AF-20261222-40 | 2026-12-22 | FIX | performance / monitors-reread-whole-tables | Fixed on branch `claude/project-thread-4l1fb4`. DEPLOY-PENDING until merged and `bharat-server` restarted. A pass of the two invariants is reused for up to six hours by the sweep only; a failure is re-read each time and… | 2026-12-24 |
+| AF-20261222-41 | 2026-12-22 | FIX | memory / server-memory-limits-reach-only-the-launcher | Fixed on branch `claude/project-thread-4l1fb4`: pm2 starts `server.ts` itself with `--import tsx`. Checked with pm2 on Linux: the old form grew past its limit without a restart, the new form was restarted. Not yet run o… | 2026-12-24 |
 
 ### Calendar-blocked (waiting on elapsed time) (45)
 
