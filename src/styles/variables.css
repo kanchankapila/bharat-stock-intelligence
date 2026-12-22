@@ -10,7 +10,7 @@
   --color-signal-warn: rgb(255, 145, 0);
   --color-ai-glow: rgba(138, 43, 226, 0.15);
   
-  --font-terminal-mono: 'JetBrains Mono', 'Fira Code', monospace;
+  --font-terminal-mono: var(--font-data);
 }
 
 :root {

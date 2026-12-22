@@ -183,60 +183,6 @@ export async function getFnOSignals(query: string): Promise<FnOResponse> {
 
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 
-/**
- * The next Tuesday on or after `from`, on the IST calendar day, as one date for both formats.
- * Fallback for getNearExpiry: NSE F&O expires on Tuesdays since 2025-09 (the old next-Thursday
- * fallback named a day nothing expires on).
- */
-export function nextTuesdayExpiry(from: Date = new Date()): { iso: string; trendlyne: string } {
-  const ist = new Date(from.getTime() + 19800_000);
-  const t = new Date(Date.UTC(ist.getUTCFullYear(), ist.getUTCMonth(), ist.getUTCDate() + ((2 - ist.getUTCDay() + 7) % 7)));
-  return {
-    iso: t.toISOString().slice(0, 10),
-    trendlyne: `${String(t.getUTCDate()).padStart(2, '0')}-${MONTHS[t.getUTCMonth()]}-${t.getUTCFullYear()}`,
-  };
-}
-
-let cachedExpiry: { iso: string; trendlyne: string } | null = null;
-let lastExpiryFetch = 0;
-
-async function getNearExpiry() {
-  if (cachedExpiry && Date.now() - lastExpiryFetch < 3600000) return cachedExpiry;
-  
-  try {
-    const url = 'https://www.niftytrader.in/api/niftytrader/Symbol/symbol-expiry-all?symbol=nifty&exchange=nse';
-    const response = await fetch(url, {
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-        'Accept': 'application/json'
-      },
-      signal: AbortSignal.timeout(10000)
-    });
-    const json = await response.json();
-    if (json.resultData && json.resultData.length > 0) {
-      const nifty = json.resultData.find((d: any) => d.symbol_name === 'NIFTY');
-      if (nifty) {
-        const dateObj = new Date(nifty.expiry_date);
-        const day = dateObj.getDate().toString().padStart(2, '0');
-        const months = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
-        const month = months[dateObj.getMonth()];
-        const year = dateObj.getFullYear();
-        
-        cachedExpiry = {
-          iso: nifty.expiry_date.split('T')[0], // YYYY-MM-DD
-          trendlyne: `${day}-${month}-${year}` // DD-MMM-YYYY
-        };
-        lastExpiryFetch = Date.now();
-        return cachedExpiry;
-      }
-    }
-  } catch (e) {
-    console.error('[FNO] Failed to fetch near expiry:', e);
-  }
-  
-  return nextTuesdayExpiry();
-}
-
 export async function getTrendlyneFnoScanners(mtype: 'options' | 'futures', screenType: string, instType?: string) {
   // Deliberately no `expDate` param -- Trendlyne's own filter endpoint auto-resolves it to
   // the live near expiry when omitted (live-verified). getNearExpiry() derives a single date
@@ -454,8 +400,10 @@ export async function getMCFnoOverview(id: string, instType: 'futures' | 'option
 }
 
 export async function getTrendlyneFnoHeatmap() {
-  const dates = await getNearExpiry();
-  const url = `https://trendlyne.com/futures-options/api/heatmap/${dates.trendlyne}-near/all/price/`;
+  // Stock futures are monthly-only: getNearExpiry() is NIFTY's weekly expiry, for which Trendlyne's
+  // stock heatmap is empty in every week but the month's last (measured 2026-12-22: 22-Dec 0 rows, 29-Dec 221).
+  const [y, m, d] = (await resolveFnoExpiry('RELIANCE')).split('-');
+  const url = `https://trendlyne.com/futures-options/api/heatmap/${d}-${MONTHS[Number(m) - 1]}-${y}-near/all/price/`;
 
   try {
     const response = await fetch(url, {

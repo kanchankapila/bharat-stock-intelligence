@@ -1,0 +1,26 @@
+{
+ "table": "cmots_fetch_state",
+ "purpose": "The CMOTS fetcher's own memory: when each symbol was last asked successfully and how many quarters it answered, so an empty company is not re-asked every run and freshness is readable in a week with no restatements.",
+ "grain": "(symbol): one row per company asked",
+ "category": "operations",
+ "status": "live",
+ "producers": [
+  "src/server/cmots_quarterly_fetcher.py"
+ ],
+ "source": "Written by the fetcher itself.",
+ "training_use": "forbidden",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "Fetcher bookkeeping."
+ },
+ "caveats": [],
+ "columns": {
+  "symbol": {"meaning": "NSE symbol.", "unit": "text", "terminology": "NSE symbol", "reference": null, "caveat": null},
+  "cocode": {"meaning": "CMOTS company code used.", "unit": "integer", "terminology": "vendor id", "reference": null, "caveat": null},
+  "basis": {"meaning": "Basis the vendor answered with (C, or S when no consolidated statements).", "unit": "enum: C,S", "terminology": null, "reference": null, "caveat": null},
+  "quarters": {"meaning": "Quarters returned on the last successful call.", "unit": "count", "terminology": null, "reference": null, "caveat": null},
+  "last_ok_at": {"meaning": "Last successful call.", "unit": "timestamptz", "terminology": "fetch time", "reference": null, "caveat": null},
+  "last_error": {"meaning": "Last error text.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "last_error_at": {"meaning": "When the last error happened.", "unit": "timestamptz", "terminology": null, "reference": null, "caveat": null}
+ }
+}

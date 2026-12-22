@@ -386,7 +386,7 @@ const V1Routes = ({
                             <Route path="/monitor" element={<SystemMonitorPage />} />
                             <Route path="/jobs" element={<JobsDashboardPage />} />
                             <Route path="/profile" element={<ProfilePage />} />
-                            <Route path="/portfolio" element={<V1PageFrame><PortfolioAnalytics /></V1PageFrame>} />
+                            <Route path="/portfolio" element={<V1PageFrame kicker="RISK · FACTORS · VALUATION" title="Portfolio Analytics"><PortfolioAnalytics /></V1PageFrame>} />
                             <Route path="/models" element={<V1PageFrame><ModelStudioPage /></V1PageFrame>} />
                             <Route path="/block-deals" element={<V1PageFrame><FlowTerminalPage /></V1PageFrame>} />
                             <Route path="/portfolio-tracker" element={<V1PageFrame title="Portfolio Tracker" kicker="POSITIONS · ENTRY · P&L"><PortfolioTrackerPage userId={userId} onSelectStock={onSelectStock} /></V1PageFrame>} />
@@ -398,8 +398,8 @@ const V1Routes = ({
                                 </V1PageFrame>
                             } />
                             <Route path="/chat" element={
-                                <V1PageFrame>
-                                    <div className="p-4"><StockChatbot /></div>
+                                <V1PageFrame kicker="ASK THE DATA" title="Stock Chat">
+                                    <StockChatbot />
                                 </V1PageFrame>
                             } />
                             <Route path="/alpha-cockpit" element={<Navigate to="/alpha" replace />} />

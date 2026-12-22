@@ -32,7 +32,7 @@ _STOP = frozenset((
 ).split())
 
 #: Document kinds the index exposes.
-KINDS = ("class", "property", "relation", "metric", "card", "vocabulary")
+KINDS = ("class", "property", "relation", "metric", "card", "vocabulary", "table")
 
 _K1 = 1.2   # BM25 term-frequency saturation
 _B = 0.6    # BM25 length normalisation
@@ -140,6 +140,21 @@ def _documents(onto: Ontology) -> List[Dict]:
             "body": " ".join((v.description, *[t.notation for t in v.terms],
                               *[t.label for t in v.terms])),
             "ref": v,
+        })
+
+    # Dictionary-only tables (a card, where one exists, is the richer document).
+    from . import dictionary
+    for t, d in dictionary.shipped().items():
+        if onto.card_by_table(t) is not None:
+            continue
+        cols = d.get("columns", {})
+        docs.append({
+            "kind": "table", "name": t, "label": d["purpose"].split(". ")[0][:80], "uri": "",
+            "name_text": t, "label_text": "", "column_text": " ".join(cols),
+            "body": " ".join((d["purpose"], d["grain"], d["category"], d["status"],
+                              d["training_use"], *d.get("caveats", []),
+                              *(str(c.get("meaning") or "") for c in cols.values()))),
+            "ref": d,
         })
 
     return docs

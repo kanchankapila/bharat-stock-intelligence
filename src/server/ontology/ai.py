@@ -37,7 +37,10 @@ GUARDRAILS = (
     "Read `eff_dates` before any rank-IC reading: overlapping forward windows inflate a "
     "correlation by roughly the horizon factor.",
     "Every historical read is an as-of read: a feature value must come from rows whose "
-    "data was knowable at or before entry — never from today's state projected back.",
+    "data was knowable at or before entry — never from today's state projected back. "
+    "Market-data SQL reads the `semantic.*` views first (semantic.equity_daily, "
+    "equity_intraday_15m, instrument_master, symbol_alias, futures_daily, option_chain, "
+    "pcr_oi_daily, trading_day) and always filters a symbol plus a date range.",
     "Nothing in this layer is investment advice or a solicitation to trade; it describes "
     "data semantics only, and any output built from it is not financial advice.",
 )
@@ -54,6 +57,9 @@ def data_card_text(onto: Ontology, table: str, max_chars: int = 1800) -> str:
     """A table's card as a compact text block, or a clear miss with suggestions."""
     card = onto.card_by_table(table)
     if card is None:
+        from . import dictionary
+        if table in dictionary.shipped():
+            return clip(dictionary.table_text(dictionary.shipped()[table]), max_chars)
         import difflib
 
         near = difflib.get_close_matches(
@@ -226,6 +232,16 @@ def describe(onto: Ontology, name: str, max_chars: int = 2500) -> str:
 
     if onto.card_by_table(name) is not None:
         return data_card_text(onto, name, max_chars)
+
+    from . import dictionary
+    docs = dictionary.shipped()
+    if name in docs:
+        return clip(dictionary.table_text(docs[name]), max_chars)
+    table, _, col = name.partition(".")
+    if col and col in docs.get(table, {}).get("columns", {}):
+        d = docs[table]
+        return clip(f"COLUMN {name} (table status {d['status']}, training {d['training_use']})\n  "
+                    + dictionary.column_line(col, d["columns"][col]), max_chars)
 
     near = search.search(onto, name, limit=5)
     hint = "; ".join(f"{h.kind}:{h.name}" for h in near) or "nothing similar found"

@@ -12,7 +12,7 @@
 - Mixing `adjustment_basis` values inside one price series invalidates every result derived from it.
 - `screener_*` tables are vendor OPINIONS used to surface candidates. They are never ground truth, and their aggregate score no longer clears the USABLE bar.
 - Read `eff_dates` before any rank-IC reading: overlapping forward windows inflate a correlation by roughly the horizon factor.
-- Every historical read is an as-of read: a feature value must come from rows whose data was knowable at or before entry — never from today's state projected back.
+- Every historical read is an as-of read: a feature value must come from rows whose data was knowable at or before entry — never from today's state projected back. Market-data SQL reads the `semantic.*` views first (semantic.equity_daily, equity_intraday_15m, instrument_master, symbol_alias, futures_daily, option_chain, pcr_oi_daily, trading_day) and always filters a symbol plus a date range.
 - Nothing in this layer is investment advice or a solicitation to trade; it describes data semantics only, and any output built from it is not financial advice.
 
 ## Start here

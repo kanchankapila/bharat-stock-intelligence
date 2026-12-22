@@ -1,0 +1,38 @@
+{
+ "table": "cmots_quarterly_results",
+ "purpose": "Quarterly income statements from CMOTS (via EquityPandit), consolidated and standalone, with every named line in `lines` and the common lines as typed columns; 44 quarters of history per company.",
+ "grain": "(symbol, basis, period_end, content_hash): one row per company, statement basis, quarter and content version",
+ "category": "fundamentals",
+ "status": "live",
+ "producers": [
+  "src/server/cmots_quarterly_fetcher.py"
+ ],
+ "source": "CMOTS via uapi.equitypandit.com (owner approved 2026-12-22), keyed by nse_stocks.cocode.",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "candidate",
+  "reason": "Deep history but not point-in-time; usable only with an availability proxy (nse_filing_financials.broadcast_ts, else the LODR deadline after period_end)."
+ },
+ "caveats": [
+  "first_seen_at is the 2026-12-22 backfill date for every historical quarter: never a point-in-time stamp for old quarters.",
+  "Compute growth within one basis (C or S), never across.",
+  "Amounts are Rs crore; the vendor sends 0.0 for 'not applicable', so a zero line may mean missing."
+ ],
+ "columns": {
+  "symbol": {"meaning": "NSE symbol.", "unit": "text", "terminology": "NSE symbol", "reference": null, "caveat": null},
+  "cocode": {"meaning": "CMOTS company code.", "unit": "integer", "terminology": "vendor id", "reference": null, "caveat": "Resolved by ISIN; never derived from the ticker."},
+  "isin": {"meaning": "ISIN of the company.", "unit": "text", "terminology": "ISIN", "reference": null, "caveat": null},
+  "basis": {"meaning": "Statement basis.", "unit": "enum: C,S", "terminology": "consolidated / standalone", "reference": null, "caveat": null},
+  "period_end": {"meaning": "Last day of the quarter.", "unit": "date", "terminology": "period end", "reference": "https://nsearchives.nseindia.com/web/mediaattachment/2025-11/FAQs_on_submission_of_financial_results_as_per_Regulation_33_of_SEBI_LODR_Regulations_2015_20251117171024.pdf", "caveat": "Not when the figures were public: results may be filed up to 45 days later (60 for Q4)."},
+  "template": {"meaning": "Statement template.", "unit": "enum: industrial,finance", "terminology": null, "reference": null, "caveat": "Finance companies have no 'revenue' in the industrial sense; compare within a template."},
+  "content_hash": {"meaning": "Hash of the quarter's content; a restatement is a new row.", "unit": "text", "terminology": "content version", "reference": null, "caveat": null},
+  "revenue": {"meaning": "Revenue from operations.", "unit": "crore INR", "terminology": "revenue", "reference": null, "caveat": null},
+  "total_income": {"meaning": "Total income including other income.", "unit": "crore INR", "terminology": null, "reference": null, "caveat": null},
+  "reported_pat": {"meaning": "Reported profit after tax.", "unit": "crore INR", "terminology": "PAT", "reference": null, "caveat": null},
+  "pat_owners": {"meaning": "PAT attributable to owners of the parent.", "unit": "crore INR", "terminology": "PAT", "reference": null, "caveat": null},
+  "eps": {"meaning": "Basic EPS.", "unit": "INR per share", "terminology": "EPS", "reference": null, "caveat": null},
+  "diluted_eps": {"meaning": "Diluted EPS.", "unit": "INR per share", "terminology": "EPS", "reference": null, "caveat": null},
+  "lines": {"meaning": "Every named statement line that is not zero in every quarter of its payload.", "unit": "jsonb {line: crore INR}", "terminology": null, "reference": null, "caveat": null},
+  "first_seen_at": {"meaning": "When WE first saw this content version.", "unit": "timestamptz", "terminology": "first-seen time", "reference": null, "caveat": "Backfill date for old quarters; see table caveat."}
+ }
+}

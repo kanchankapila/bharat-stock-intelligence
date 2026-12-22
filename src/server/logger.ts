@@ -84,7 +84,7 @@ const log = {
 };
 
 // Every `console.log`/`error`/`warn` call across the ~90 server files that still contain one
-// bypasses `log` above entirely (742 raw call sites, re-derived 2026-12-21 by scripts/docNumbers.mjs;
+// bypasses `log` above entirely (744 raw call sites, re-derived 2026-12-21 by scripts/docNumbers.mjs;
 // the previously quoted "720 ... 611 call sites / ~140 files" figures were each audit snapshots that
 // went stale — run `node scripts/docNumbers.mjs` to re-derive) -- no level, no JSON file
 // persistence, no rotation. Rewriting 738 call sites by hand is its own multi-session project;

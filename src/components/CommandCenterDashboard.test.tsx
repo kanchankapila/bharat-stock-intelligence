@@ -37,7 +37,7 @@ vi.mock('../lib/trpc', () => ({
   },
 }));
 
-const { CommandCenterDashboard } = await import('./CommandCenterDashboard');
+const { CommandCenterDashboard, PickDetail } = await import('./CommandCenterDashboard');
 const html = renderToStaticMarkup(<MemoryRouter><CommandCenterDashboard onSelectStock={() => {}} /></MemoryRouter>);
 
 describe('Alpha (CommandCenterDashboard) honesty surfaces', () => {
@@ -70,16 +70,27 @@ describe('Alpha (CommandCenterDashboard) honesty surfaces', () => {
     expect(html).toContain('EPS ×4');
   });
 
-  it('makes pick cards keyboard-operable', () => {
-    expect(html).toMatch(/role="button"[^>]*tabindex="0"|tabindex="0"[^>]*role="button"/);
+  it('makes every symbol a keyboard-operable link to the trade cockpit', () => {
+    expect(html).toMatch(/<button type="button" class="[^"]*" aria-label="Open PICKA in the trade cockpit"/);
   });
 
-  it('uses the explicit classification, not the conviction tier, for card direction', () => {
-    const cardClass = (symbol: string) => html.match(new RegExp(`<div[^>]*class="([^"]*)"[^>]*aria-label="Open ${symbol} in the trade cockpit"`))?.[1];
-    expect(cardClass('PICKA')).toContain('v1-card-up');
-    expect(cardClass('SHORTA')).toContain('v1-card-down');
-    expect(cardClass('UNKNOWN')).toContain('v1-card-neutral');
-    expect(html).toMatch(/class="[^"]*text-rose-400[^"]*"[^>]*>Strong Sell<\/span>/);
+  it('uses the explicit classification, not the conviction tier, for row direction', () => {
+    const dir = (symbol: string) =>
+      html.match(new RegExp(`<tr data-direction="(\\w+)"(?:(?!</tr>).)*aria-label="Open ${symbol} in`))?.[1];
+    expect(dir('PICKA')).toBe('up');
+    expect(dir('SHORTA')).toBe('down');
+    expect(dir('UNKNOWN')).toBe('flat');
+    expect(html).toMatch(/class="v1-text-bearish font-semibold">Strong Sell<\/span>/);
+  });
+
+  it('dates the ranking and says when the live-price time was not reported', () => {
+    expect(html).toContain('Ranker 2026-10-08');
+    expect(html).toContain('LTP: live quote cache · time not reported');
+  });
+
+  it('shows a missing price as a dash, and no vendor counts the query never selected', () => {
+    expect(html).toContain('title="No data">—');
+    expect(html).not.toContain('vendor-bullish');
   });
 
   it('does not describe a direction-agnostic conviction tier as a Buy-only rating', () => {
@@ -88,7 +99,9 @@ describe('Alpha (CommandCenterDashboard) honesty surfaces', () => {
   });
 
   it('does not present a generic scanner-membership list as bullish evidence', () => {
-    expect(html).toContain('Scanner matches');
-    expect(html).not.toContain('Bullish screeners');
+    const detail = renderToStaticMarkup(<PickDetail pick={{ symbol: 'SHORTA', classification: 'Strong Sell',
+      screener_names_json: JSON.stringify(['Negative Breakout']) }} onOpen={() => {}} pricesStale={false} />);
+    expect(detail).toContain('Scanner matches');
+    expect(detail).not.toContain('Bullish screeners');
   });
 });

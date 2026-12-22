@@ -80,6 +80,7 @@ export const ToDoPage: React.FC = () => {
       {/* Header */}
       <div className="v1-header">
         <div className="v1-header-left">
+          <div className="v1-data-label text-orange-500 tracking-[0.2em] mb-1">PLATFORM BACKLOG</div>
           <h1 className="v1-title-page flex items-center gap-3">
             <Lightbulb className="w-7 h-7 text-amber-400 fill-amber-400/20" />
             Implementation Ideas

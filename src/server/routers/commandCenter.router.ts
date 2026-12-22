@@ -11,10 +11,14 @@ import { planStatus } from '../planLifecycle';
 import { fetchPlanEvents } from '../planEvents';
 import { LATEST_COMPLETE_TS_DATE_SQL, ML_RANK_PCT_SQL, mlRankPctFor } from '../technicalSignalsDate';
 import { canonicalHorizon } from '../horizon';
+import { fetchCircuitLocks, fetchTradeFacts, type TradeFacts } from '../tradeFacts';
+import { ROUND_TRIP_COST_PCT } from '../costs';
 import { UNIFIED_RANKER_TIMEOUT_MS } from '../jobBudgets';
 
 // Shared TTL probe (consolidated 2026-09-02 from the per-router copies) — 5-min TTL so new
 // ranker runs are picked up; CAST-to-TEXT semantics preserved.
+const LONG = new Set(['Buy', 'Strong Buy']);
+
 async function urLatestAt(): Promise<string | null> {
   return latestComputedAt('unified_recommendations');
 }
@@ -80,7 +84,18 @@ export const commandCenterRouter = router({
 
       const eodRows = await dbAll<any>(query, params);
 
-      const { quotes } = await loadLiveQuotes();
+      const liveSnap = await loadLiveQuotes();
+      const { quotes, asOf: livePricesAsOf, marketOpen } = liveSnap;
+
+      // Tradability and risk facts beside each plan (display only; the ranking is unchanged).
+      const [facts, planEvents, risk] = await Promise.all([
+        fetchTradeFacts(eodRows.map((r) => r.symbol)),
+        fetchPlanEvents(eodRows.map((r) => ({ symbol: r.symbol, validUntil: r.valid_until }))).catch((e) => {
+          console.warn('[commandCenter] plan events unavailable:', (e as Error).message);
+          return new Map<string, string[]>();
+        }),
+        fetchEventRisk(eodRows.map((r) => ({ symbol: r.symbol, publishedAt: r.computed_at }))),
+      ]);
 
       const eodPicks = eodRows.map((row) => {
         const live = quotes.get(row.symbol);
@@ -89,7 +104,13 @@ export const commandCenterRouter = router({
           ? parseFloat(((livePrice - row.entry_zone_low) / row.entry_zone_low * 100).toFixed(2))
           : null;
         return { ...row, livePrice, realizedReturnPct, changePercent: live?.changePct ?? null,
-                 planStatus: planStatus(row.valid_until) };
+                 planStatus: planStatus(row.valid_until),
+                 tradeFacts: (facts.get(row.symbol) ?? null) as TradeFacts | null,
+                 planEvents: planEvents.get(row.symbol) ?? [],
+                 eventRisk: risk.get(row.symbol) ?? [],
+                 // Published levels are long-only (Sell/Hold rows carry none), and livePlanCheck reads a stop below entry.
+                 liveCheck: LONG.has(row.classification) && sessionAfterPublish(row.computed_at, liveSnap)
+                   ? livePlanCheck(planLevels(row), live) : null };
       });
 
       let intradaySignals: any[] = [];
@@ -121,6 +142,10 @@ export const commandCenterRouter = router({
         intradaySignals,
         lastComputedAt: eodRows[0]?.computed_at ?? null,
         avgEngineTrackRecord: eodRows[0]?.avg_engine_track_record ?? null,
+        // When the live overlay was captured, so the page dates each price instead of implying "now".
+        livePricesAsOf,
+        marketOpen,
+        roundTripCostPct: ROUND_TRIP_COST_PCT,
       };
     }),
 
@@ -239,22 +264,7 @@ export const commandCenterRouter = router({
       // AF-20261117-08 (owner decision: badge, not veto): a latest bar that traded at one price
       // above the prior close is locked at its upper circuit, so the published entry cannot be
       // filled. Display-only; the ranking is unchanged.
-      const locked = new Set<string>();
-      if (rows.length) {
-        const syms = rows.map((r) => r.symbol);
-        const lockRows = await dbAll<{ symbol: string }>(`
-          SELECT symbol FROM (
-            SELECT symbol, open, high, low, close,
-                   lag(close) OVER (PARTITION BY symbol ORDER BY date) AS prev_close,
-                   row_number() OVER (PARTITION BY symbol ORDER BY date DESC) AS rn
-            FROM stock_ohlcv
-            WHERE symbol IN (${syms.map(() => '?').join(',')})
-              AND date >= current_date - 15 AND COALESCE(is_suspect, 0) = 0
-          ) b
-          WHERE rn = 1 AND open = high AND high = low AND low = close AND close > prev_close
-        `, syms);
-        for (const l of lockRows) locked.add(l.symbol);
-      }
+      const locks = await fetchCircuitLocks(rows.map((r) => r.symbol));
 
       // AF-20261117-14 (owner decision: tag only): ex-dates and F&O expiry before valid_until.
       // Display enrichment; a failed read must not drop the recommendations themselves.
@@ -274,7 +284,7 @@ export const commandCenterRouter = router({
           livePrice:    quote?.price ?? r.cmp ?? null,
           changePercent: quote?.changePct ?? r.change_pct ?? null,
           planStatus: planStatus(r.valid_until),
-          upperCircuitLocked: locked.has(r.symbol),
+          upperCircuitLocked: locks.get(r.symbol)?.lock === 'UPPER',
           planEvents: planEvents.get(r.symbol) ?? [],
           // AF-20261119-21: the plan judged against the session it was published for (null before it opens).
           liveCheck: sessionAfterPublish(r.computed_at, live) ? livePlanCheck(planLevels(r), quote) : null,
