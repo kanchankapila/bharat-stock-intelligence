@@ -51,6 +51,8 @@ def _generate_combo_signals(df: pd.DataFrame, filters: list[str], return_col: st
         if len(unique_filters) == len(filters):
             # Take the first entry
             first_row = g.iloc[0]
+            if not np.isfinite(pd.to_numeric(first_row[return_col], errors='coerce')):
+                continue                   # not resolved yet, or an invalid price: no trade to book
             signals.append({
                 'symbol': symbol,
                 'appeared_at': appeared_at,
