@@ -4,12 +4,12 @@
 > A read-only view of [audit-findings.md](./audit-findings.md), the only backlog. Close items there
 > (date + evidence, see `.claude/rules/findings-ledger.md`), then rebuild. Nothing here owns state.
 
-Ledger: 395 rows, **167 open**, 228 closed. Source: `docs/audit-findings.md`.
+Ledger: 400 rows, **172 open**, 228 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
 | Needs a user decision | 40 |
-| Deploy-pending (restart / migration needed) | 17 |
+| Deploy-pending (restart / migration needed) | 22 |
 | Calendar-blocked (waiting on elapsed time) | 46 |
 | Depends on another row | 7 |
 | Evidence / measurement required | 43 |
@@ -83,7 +83,7 @@ Ledger: 395 rows, **167 open**, 228 closed. Source: `docs/audit-findings.md`.
 | AF-20261221-16 | 2026-12-21 | INVESTIGATE | naming / one-name-two-meanings | Needs a user decision: expose an `rsi_14` name through a `semantic.*` view (migration), keeping the base columns. Recheck: 2026-12-28. | 2026-12-28 |
 | AF-20261222-07 | 2026-12-22 | EVIDENCE | grading / signal-outcomes-never-rescales-for-splits | Fixed and regraded in production 2026-12-22 09:25 IST on the owner's yes; both graders live: `ml-api` restarted 09:47:31 IST 2026-12-22 with no job active, after commit 5a1e04de, and the confluence tracker is spawned. C… | 2026-12-29 |
 
-### Deploy-pending (restart / migration needed) (17)
+### Deploy-pending (restart / migration needed) (22)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -103,6 +103,11 @@ Ledger: 395 rows, **167 open**, 228 closed. Source: `docs/audit-findings.md`.
 | AF-20261220-13 | 2026-12-20 | FIX | job-value / live-screener-nightly-rebuild | Open, DEPLOY-PENDING: the three steps now run with the Friday chain only (`isFridayChain()`); the daily resolver is unchanged. Needs the `bharat-server` restart; close when a Monday chain skips them. Recheck: 2026-12-22. | 2026-12-22 |
 | AF-20261222-02 | 2026-12-22 | FIX | data / names-that-stopped-trading-still-quoted-and-gra… | Deployed: `bharat-server` restarted 08:37:48 and `ml-api` 08:37:54 IST on 2026-12-22 with no job active. Read back: MITTAL is gone from the live Gainers list (it still led at +900% until the 08:38:51 refresh), impossibl… | 2026-12-28 |
 | AF-20261222-03 | 2026-12-22 | FIX | grading / call-made-the-day-before-a-split-graded-on-t… | Regraded in production 2026-12-22 ~09:00 IST on the owner's yes; the wider guard is live: `ml-api` restarted 09:16:59 IST 2026-12-22, after commit be3e347d, with no job active. Close once a real split has been graded co… | 2026-12-24 |
+| AF-20261222-12 | 2026-12-22 | FIX | grading / call-attribution-stop-on-old-price-scale | Fixed on branch `claude/project-thread-a07y85`: stop and target move by that session's bar close over its raw exchange close when they differ by more than `BASIS_SEAM_MIN`. DEPLOY-PENDING until merged and pulled (spawne… | 2026-12-23 |
+| AF-20261222-13 | 2026-12-22 | FIX | monitoring / lift-alert-can-never-fire | Fixed on branch `claude/project-thread-a07y85`: the last reading of each ISO week travels inside the `accuracy_scorecard` value. DEPLOY-PENDING until merged and pulled (spawned script, no restart). It stays quiet until… | 2026-12-23 |
+| AF-20261222-14 | 2026-12-22 | FIX | canonical-read / strategy-performance-serves-old-runs | Fixed on branch `claude/project-thread-a07y85`: `ml.router.ts` (five reads) and the chatbot's `get_signal_accuracy` take the newest run only; by-regime reads the `nifty_regime` segment. No row is deleted. DEPLOY-PENDING… | 2026-12-23 |
+| AF-20261222-15 | 2026-12-22 | FIX | measurement / alpha-vs-nifty-wrong-window | Fixed on branch `claude/project-thread-a07y85`: next session's open to the close on `check_date`, as the grader trades. Vectorised: 20,000 rows took 8.2 s, now 0.01 s, and the step did five passes over about 245,000 row… | 2026-12-23 |
+| AF-20261222-16 | 2026-12-22 | EVIDENCE | measurement / shadow-arms-use-the-raw-regime | Owner decided 2026-12-22: correct all trial rankings. Declared before any result was read under it: every `reblend*` arm, the `reblend_learned` prior and the paper book's `reblend_no_ml` now use the ranker's own rule, w… | 2026-12-23 |
 | AF-20261222-08 | 2026-12-22 | FIX | jobs / bullmq-6-job-scheduler-migration | Timing decided by the owner 2026-12-22 10:22 IST: after the close today. One session has it planned for about 17:21-17:45 IST; do not restart `bharat-server` before then (`node_modules` still holds 5.81.6 while the code… | 2026-12-23 |
 
 ### Calendar-blocked (waiting on elapsed time) (46)
@@ -143,7 +148,7 @@ Ledger: 395 rows, **167 open**, 228 closed. Source: `docs/audit-findings.md`.
 | AF-20261211-06 | 2026-12-11 | FIX | data-freshness / unscheduled-candidate-source | Open, calendar-blocked until the first scheduled run (2027-01-22 01:00 IST). DEPLOYED 2026-12-12 16:21 IST (commit b878d65a; `bharat-server` restarted with 0 active jobs across 76 queues; BullMQ scheduler read back afte… | 2027-01-23 |
 | AF-20261212-10 | 2026-12-12 | EVIDENCE | data-source / trendlyne-sector-industry-api-live | Rechecked 2026-12-21: tl-sector-map succeeded 2026-12-20 13:34 and both freshness checks pass, but `tl_sector_members` holds 150 of 156 lists. Recheck: 2026-12-27. Earlier: Open, calendar-blocked: read `job_heartbeat` `… | 2026-12-27 |
 | AF-20261213-08 | 2026-12-13 | FIX | measurement / survivorship-fill-admits-etfs-entitlemen… | Open - Calendar-blocked until 2026-12-20 (Recheck: 2026-12-20; a Sunday, because available RAM was 1.1 GB on 2026-12-17 and the rerun loads two 1.9 GB panels): the three-arm rerun (`research/out/af-20261213-08/rerun.py`… | 2026-12-20 |
-| AF-20261215-06 | 2026-12-15 | FIX | job-runtime / performance-tracker-budget | Rechecked 2026-12-21: no ml-daily-ops run has completed since 2026-12-17 21:59 (none recorded 12-18 to 12-20), so the 30-minute budgets are untested; the next scheduled run is tonight. Recheck: 2026-12-22. Earlier: Open… | 2026-12-22 |
+| AF-20261215-06 | 2026-12-15 | FIX | job-runtime / performance-tracker-budget | 2026-12-22: most of the run time was a row-by-row Nifty comparison, replaced in AF-20261222-15 (not yet merged). Rechecked 2026-12-21: no ml-daily-ops run has completed since 2026-12-17 21:59 (none recorded 12-18 to 12-… | 2026-12-22 |
 | AF-20261217-08 | 2026-12-17 | EVIDENCE | measurement / market-lab-agreement-shadow-verdict | Open - calendar-blocked; recorder DEPLOYED 2026-12-17. Table `market_lab_agreement_shadow` (migration `20261217100000`, applied to production) seeded with 172 rows (73 agree, 25 disagree, 74 neutral, 0 unmatched; 0 rows… | 2027-02-10 |
 | AF-20261217-12 | 2026-12-17 | EVIDENCE | measurement / closed-at-high-forward-arm | Calendar-blocked (futility look ~Dec 2027, verdict ~early 2031). Rules frozen in `docs/audits/2026-12-17-closed-at-high-shadow-preregistration.md`, hashed into `app_settings['closed_at_high_shadow_protocol']` on the fir… | 2027-01-04 |
 | AF-20261217-13 | 2026-12-17 | FIX | job-budget / full-history-rewrite-over-budget | Rechecked 2026-12-21: no ml-daily-ops run has completed since 2026-12-17 21:59 (none recorded 12-18 to 12-20), so the two steps are untested inside budget; the next scheduled run is tonight. Recheck: 2026-12-22. Earlier… | 2026-12-22 |
@@ -236,7 +241,7 @@ Ledger: 395 rows, **167 open**, 228 closed. Source: `docs/audit-findings.md`.
 | AF-20261208-10 | 2026-12-08 | INVESTIGATE | semantic-layer / windows-target-and-consumer-qualifica… | 2026-12-11 (Claude, session f5, Windows production host): the "Windows execution remains unavailable" premise no longer holds. Ontology 1.2.1 is materialized on Windows (2026-12-09 21:50Z); re-run 2026-12-11 07:55 IST:… | 2026-12-18 |
 | AF-20261211-07 | 2026-12-11 | INVESTIGATE | data-integrity / intraday-rebased-bars-before-september | Open, evidence: per symbol, check the factor against TEJ/NSE and which writer stored the bars; keep factors at or below 0.8 and days whose rescaled last bar is within 1% of the NSE close; check `unified_signal_outcomes`… | 2026-12-28 |
 | AF-20261221-05 | 2026-12-21 | INVESTIGATE | data / intraday-zero-bars | Open, evidence (Recheck: 2026-12-28). Fixed for new data: `_upsert_bars` (shared by `moneycontrol_fetcher`) and `parse_bars` drop zero-priced bars, and both outcome resolvers skip the stored ones. Repaired in production… | 2026-12-28 |
-| AF-20261221-14 | 2026-12-21 | INVESTIGATE | scoring / learned-weights-reach-published-score | Fix prepared, not merged: `scoreSignals` stops reading the weights (the same as all at 1.0). It changes the published ranking, so it waits for the comparison and the owner's decision. EVIDENCE: grade the published ranki… | 2026-12-28 |
+| AF-20261221-14 | 2026-12-21 | INVESTIGATE | scoring / learned-weights-reach-published-score | Fix prepared, not merged: `scoreSignals` stops reading the weights (the same as all at 1.0). It changes the published ranking, so it waits for the owner's decision; the first comparison was invalid and settles nothing.… | 2026-12-28 |
 | AF-20261221-17 | 2026-12-21 | DECIDE | presentation / untested-direction-stated-as-fact | OPEN: the owner chose on 2026-12-21 to remove the words from the Options page; done and pushed (commit 9ed18eb2, `OptionsIntelligence.test.tsx` failed on the old page). Left: the server-written sentences in `fnoService.… | 2026-12-28 |
 | AF-20261221-20 | 2026-12-21 | INVESTIGATE | tests / pytest-native-access-violation | EVIDENCE: if it recurs, run with `-v` and record the last test named. Recheck: 2026-12-28. | 2026-12-28 |
 
@@ -271,6 +276,7 @@ Documents that cite ledger IDs. “Open” counts rows still open in the ledger.
 | [audits/2026-12-21-deep-history-strategies-preregistration.md](./audits/2026-12-21-deep-history-strategies-preregistration.md) | 1 | 1 | AF-20261217-12 |
 | [audits/2026-12-21-instagram-strategies-preregistration.md](./audits/2026-12-21-instagram-strategies-preregistration.md) | 1 | 1 | AF-20261221-04 |
 | [audits/2026-12-21-turn-of-month-forward-preregistration.md](./audits/2026-12-21-turn-of-month-forward-preregistration.md) | 1 | 1 | AF-20261221-02 |
+| [audits/2026-12-22-learned-signal-weights-preregistration.md](./audits/2026-12-22-learned-signal-weights-preregistration.md) | 1 | 1 | AF-20261221-14 |
 | [regime-buy-step-attribution-2026-11-03.md](./regime-buy-step-attribution-2026-11-03.md) | 3 | 1 | AF-20260927-19 |
 | [wrong-direction-case-review-2026-10-29.md](./wrong-direction-case-review-2026-10-29.md) | 7 | 1 | AF-20261030-05 |
 | [agent-operations.md](./agent-operations.md) | 4 | 0 |  |

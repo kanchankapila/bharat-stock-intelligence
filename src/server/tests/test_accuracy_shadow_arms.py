@@ -238,3 +238,28 @@ def test_sector_rs_gate_negative_control_fails_if_haircut_or_threshold_mutated()
     for idx in lagging_idx:
         assert gated.loc[idx] < base.loc[idx]
         assert abs(gated.loc[idx] - base.loc[idx] * 0.7) < 1e-9
+
+
+# -- AF-20261222-16: the arms use the regime the ranker weighted by, not the raw stored label --
+
+def _runs(*stamps):
+    return pd.Series(pd.to_datetime(list(stamps)).tz_localize("Asia/Kolkata"))
+
+
+def test_weight_regime_uses_only_the_vix_close_known_at_the_run():
+    vix = pd.Series([13.0, 15.0], index=["2026-12-17", "2026-12-18"])
+    got = A.weight_regime(pd.Series(["HIGH_VOL"] * 4), _runs("2026-12-18 08:00", "2026-12-18 22:30", "2026-12-19 18:00",
+                                                          "2026-12-17 08:00"), vix)
+    assert list(got) == ["SIDEWAYS", "HIGH_VOL", "HIGH_VOL", "HIGH_VOL"]      # the last run has no earlier close
+
+
+def test_weight_regime_agrees_with_the_ranker_for_every_label():
+    from types import SimpleNamespace as NS
+    from unified_ranker import UnifiedRanker as R
+    for label in ("HIGH_VOL", "CRASH", "BULL", "BEAR", "SIDEWAYS"):
+        for v in (12.0, 14.0, 16.0, 17.2, 20.0):
+            con = NS(execute=lambda *_: NS(fetchone=lambda: {"close": v}))
+            ranker = R._effective_regime_for_weights(NS(conn=con, _HIGH_VOL_VIX_FLOOR=R._HIGH_VOL_VIX_FLOOR,
+                                                        _CRASH_VIX_FLOOR=R._CRASH_VIX_FLOOR), label)
+            got = A.weight_regime(pd.Series([label]), _runs("2026-12-18 22:30"), pd.Series([v], index=["2026-12-18"]))
+            assert got.iat[0] == ranker, (label, v)

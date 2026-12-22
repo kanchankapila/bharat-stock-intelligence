@@ -29,7 +29,7 @@ import numpy as np
 import pandas as pd
 
 from factor_edge import _effective_dates
-from unified_ranker import REGIME_WEIGHTS
+from unified_ranker import UnifiedRanker, REGIME_WEIGHTS
 
 ENGINES = ("ml", "confluence", "technical", "breakout")
 ARMS = ("published", "reblend", "reblend_vol_veto", "reblend_no_ml", "random_control", "reblend_no_sector_slot",
@@ -52,6 +52,31 @@ def _pct100(s: pd.Series) -> pd.Series:
 
 def _live_weights(regime: str) -> dict:
     return REGIME_WEIGHTS.get(regime, REGIME_WEIGHTS["BULL"])      # the ranker falls back to BULL
+
+
+VIX_CLOSE_KNOWN_HOUR = 16          # IST; a run before this could only have read the previous session's close
+
+
+def weight_regime(regime: pd.Series, generated_at: pd.Series, vix: pd.Series) -> pd.Series:
+    """The regime the ranker weighted each run by: UnifiedRanker._effective_regime_for_weights replayed with the VIX
+    close known at the run. History stores only the raw label (AF-20261222-16). generated_at is tz-aware IST."""
+    out = regime.astype(str).str.upper()
+    v = vix.dropna()
+    if v.empty:
+        return out
+    v = pd.Series(v.to_numpy(float), index=pd.DatetimeIndex(pd.to_datetime(v.index))).sort_index()
+    day = generated_at.dt.tz_localize(None).dt.normalize()
+    asof = day.where(generated_at.dt.hour >= VIX_CLOSE_KNOWN_HOUR, day - pd.Timedelta(days=1))
+    k = v.index.searchsorted(asof.to_numpy(), side="right") - 1
+    known = pd.Series(np.where(k >= 0, v.to_numpy()[np.maximum(k, 0)], np.nan), index=regime.index)
+    return out.mask((out == "HIGH_VOL") & (known < UnifiedRanker._HIGH_VOL_VIX_FLOOR), "SIDEWAYS") \
+              .mask((out == "CRASH") & (known < UnifiedRanker._CRASH_VIX_FLOOR), "BEAR")
+
+
+def load_ranker_vix(con) -> pd.Series:
+    rows = con.execute("SELECT date, close FROM macro_asset_prices WHERE symbol = 'INDIAVIX' AND close IS NOT NULL "
+                       "ORDER BY date").fetchall()
+    return pd.Series([float(r[1]) for r in rows], index=[r[0] for r in rows], dtype=float)
 
 
 def reblend(df: pd.DataFrame, drop=(), weights: pd.DataFrame | None = None) -> pd.Series:

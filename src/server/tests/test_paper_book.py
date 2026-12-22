@@ -90,3 +90,26 @@ def test_null_books_are_reproducible_and_use_identical_mechanics():
 ])
 def test_verdict_requires_enough_sessions_beating_random_books_and_both_halves(sessions, excess, null_p95, halves, status):
     assert P.verdict(sessions, excess, null_p95, halves)["status"] == status
+
+
+def test_the_challenger_book_is_blended_with_the_vix_adjusted_regime():
+    import paper_book
+    from pg_test_support import pg_memory_conn
+    con = pg_memory_conn()
+    sessions = pd.DatetimeIndex(pd.bdate_range("2026-10-01", periods=40))
+    con.execute("CREATE TABLE unified_recommendations_history (symbol TEXT, generated_at TIMESTAMPTZ, regime TEXT, "
+                "unified_score DOUBLE PRECISION, ml_score DOUBLE PRECISION, confluence_score DOUBLE PRECISION, "
+                "technical_score DOUBLE PRECISION, breakout_score DOUBLE PRECISION)")
+    con.execute("CREATE TABLE stock_ohlcv (symbol TEXT, date DATE, open DOUBLE PRECISION, close DOUBLE PRECISION, "
+                "volume DOUBLE PRECISION, is_suspect INTEGER)")
+    con.execute("CREATE TABLE macro_asset_prices (date DATE, symbol TEXT, close DOUBLE PRECISION)")
+    con.execute("INSERT INTO macro_asset_prices VALUES ('2020-01-01', 'INDIAVIX', 12.0)")
+    con.executemany("INSERT INTO unified_recommendations_history VALUES (?,?,?,?,?,?,?,?)",
+                    [(s, f"{sessions[30].date()} 22:30:00+05:30", "HIGH_VOL", 1.0, 1.0, float(i), 2.0, 1.0)
+                     for i, s in enumerate("ABC")])
+    con.executemany("INSERT INTO stock_ohlcv VALUES (?,?,?,?,?,0)",
+                    [(s, str(d.date()), 10.0, 10.0, 1000.0) for s in "ABC" for d in sessions])
+    con.commit()
+    calls, _, _ = paper_book._load(con, str(sessions[25].date()), sessions)
+    con.close()
+    assert set(calls["regime"]) == {"SIDEWAYS"}
