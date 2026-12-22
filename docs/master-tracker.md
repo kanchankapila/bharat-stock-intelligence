@@ -4,12 +4,12 @@
 > A read-only view of [audit-findings.md](./audit-findings.md), the only backlog. Close items there
 > (date + evidence, see `.claude/rules/findings-ledger.md`), then rebuild. Nothing here owns state.
 
-Ledger: 432 rows, **191 open**, 241 closed. Source: `docs/audit-findings.md`.
+Ledger: 432 rows, **190 open**, 242 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
 | Needs a user decision | 43 |
-| Deploy-pending (restart / migration needed) | 40 |
+| Deploy-pending (restart / migration needed) | 39 |
 | Calendar-blocked (waiting on elapsed time) | 47 |
 | Depends on another row | 6 |
 | Evidence / measurement required | 41 |
@@ -86,7 +86,7 @@ Ledger: 432 rows, **191 open**, 241 closed. Source: `docs/audit-findings.md`.
 | AF-20261222-82 | 2026-12-22 | FIX | frontend / working-tree-served-as-production | Deploy-pending, needs a user decision on the restart. `npm run web:release` type-checks, builds, opens the page and publishes to `dist/`; `SERVE_FRONTEND=build` serves it. To switch: run the release, add the line to `.e… | 2026-12-28 |
 | AF-20261222-83 | 2026-12-22 | FIX | platform-availability / no-alert-from-outside | Needs a user decision: the owner creates two free checks and puts their URLs in `.env` (`HEALTHCHECK_PLATFORM_URL`, `HEALTHCHECK_BACKUP_URL`). Close once an alert has arrived from a real missed ping. Recheck: 2026-12-28. | 2026-12-28 |
 
-### Deploy-pending (restart / migration needed) (40)
+### Deploy-pending (restart / migration needed) (39)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -125,7 +125,6 @@ Ledger: 432 rows, **191 open**, 241 closed. Source: `docs/audit-findings.md`.
 | AF-20261222-42 | 2026-12-22 | FIX | performance / page-waits-for-its-slowest-query | Fixed on branch `claude/project-thread-4l1fb4`: each answer in a batch is sent when it is ready (`src/lib/trpcLinks.ts`). Keeping the per-filter averages for 30 minutes is in PR 172, which also drops their NaN rows. DEP… | 2026-12-24 |
 | AF-20261222-44 | 2026-12-22 | FIX | performance / monthly-data-fetched-nightly-and-fetcher… | Fixed on branch `claude/project-thread-4l1fb4`: a fund that already holds last month's portfolio is asked again after 7 days, so a correction can arrive up to a week late; the daily feature update still runs every night… | 2026-12-24 |
 | AF-20261222-45 | 2026-12-22 | FIX | memory / chatbot-keeps-every-conversation | Fixed on branch `claude/project-thread-4l1fb4`: the 50 most recently used conversations are kept. DEPLOY-PENDING until merged and the chatbot restarted. Recheck: 2026-12-24. | 2026-12-24 |
-| AF-20261222-46 | 2026-12-22 | FIX | performance / newest-row-by-source-reads-the-table | Owner approved both indexes on 2026-12-22. Migration `20261222130000_latest-by-source-indexes.cjs` builds them without blocking writes; tried up, down and up again on a scratch database, where the planner used both. DEP… | 2026-12-24 |
 | AF-20261222-47 | 2026-12-22 | FIX | memory / long-lived-answers-kept-in-the-server | Fixed on branch `claude/project-thread-4l1fb4`: once Redis has the value the server drops its copy after 5 minutes; without Redis nothing changes. DEPLOY-PENDING until merged and bharat-server restarted. Whether memory… | 2026-12-24 |
 | AF-20261222-48 | 2026-12-22 | FIX | cache / milliseconds-passed-as-seconds | Fixed on branch `claude/project-thread-4l1fb4`: 300 seconds. DEPLOY-PENDING until merged and bharat-server restarted. Recheck: 2026-12-24. | 2026-12-24 |
 | AF-20261222-60 | 2026-12-22 | FIX | realtime / overnight-news-never-flagged | Fixed on branch `claude/project-thread-zo2z7c`: news counts from `generated_at`. DEPLOY-PENDING: needs merge and a `bharat-server` restart. Close when a headline published between the evening run and 05:30 IST appears i… | 2026-12-24 |
