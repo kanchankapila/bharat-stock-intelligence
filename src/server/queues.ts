@@ -747,6 +747,11 @@ async function processMlDailyOps(job: Job): Promise<{ success: boolean; skipped?
   await runPython('asm_gsm_fetcher.py', [], 2 * 60_000)
     .catch(e => T.fail('asm_gsm_fetcher', e));
 
+  // NSE's official trading-holiday list -> market_holidays (AF-20261221-09). Daily, because NSE
+  // publishes the next year in December without a fixed date and moves moon-dependent holidays later.
+  await runPython('nse_holiday_fetcher.py', [], 60_000)
+    .catch(e => T.fail('nse_holiday_fetcher', e));
+
   // Trailing chandelier stop ratchet for live ACTIVE positions (Finding #29, 2026-07-28
   // full-stack audit) -- the correct trailing-stop formula already proven in
   // exit_labeler.py/outcome_resolver.py for offline backtest grading had never been applied

@@ -61,7 +61,7 @@ import sys
 
 import requests
 
-from db_compat import connect, ConnWrapper
+from db_compat import connect, now_utc_iso, ConnWrapper
 from fetch_utils import retry_get
 
 API_URL = "https://investsights.in/api/v2/fundamentals/market/fiidii?days=9999"
@@ -233,7 +233,7 @@ def store(conn: ConnWrapper, rows: list[dict], overwrite: bool = False,
     if not rows:
         return stats
 
-    now = datetime.datetime.now().isoformat()
+    now = now_utc_iso()
     cur = conn.execute(f"SELECT date, {', '.join(ALL_VALUE_COLS)} FROM fii_dii_flow")
     existing = {}
     for r in cur.fetchall():

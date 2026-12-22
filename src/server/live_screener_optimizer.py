@@ -82,6 +82,21 @@ def _matrix_from_aggregates(agg: pd.DataFrame):
     return matrix, filter_cols
 
 
+# Sessions after the appearance that each return needs before it is known.
+LABEL_SESSIONS = {'return_intraday': 0, 'return_1d': 1, 'return_3d': 3, 'return_5d': 5}
+
+
+def _split_by_session(resolved: pd.DataFrame, target_col: str):
+    """(train, holdout) cut between whole sessions: the holdout is the latest sessions holding about 20% of the rows,
+    and training stops early enough that none of its returns reaches into the holdout (AF-20261209-14)."""
+    day = resolved['appeared_at'].astype(str).str[:10]
+    counts = day.value_counts().sort_index()
+    from_end = counts[::-1].cumsum()[::-1]
+    first_holdout = int((from_end >= 0.2 * len(resolved)).sum()) - 1
+    train_days = counts.index[:max(0, first_holdout - LABEL_SESSIONS[target_col])]
+    return resolved[day.isin(train_days)].copy(), resolved[day >= counts.index[first_holdout]].copy()
+
+
 def _optimize_for_horizon(df, target_col: str, settings_key: str, fixed_horizon: bool = False, prebuilt=None):
     """Trains the decision tree / single-filter rankings for one target horizon and saves
     the result to the given app_settings key. `fixed_horizon=True` skips the 3d->1d
@@ -101,16 +116,9 @@ def _optimize_for_horizon(df, target_col: str, settings_key: str, fixed_horizon:
         print(f"[LiveScreenerOptimizer] Insufficient resolved targets for {target_col} to train the tree model.")
         return
 
-    # Chronological holdout: fit the tree on the earlier ~80% of appearances, then report
-    # win_rate/avg_return/sample_count against the later ~20% only. Fitting AND grading on
-    # the same rows (the previous behavior) reports in-sample performance as if it were
-    # out-of-sample — this is exactly the defect live_screener_ml_ranker.py was built to
-    # avoid; this function produces a distinct app_settings key still read downstream, so it
-    # needs the same protection rather than being retired silently.
-    resolved = resolved.sort_values('appeared_at')
-    split_idx = int(len(resolved) * 0.8)
-    train_data = resolved.iloc[:split_idx].copy()
-    holdout_data = resolved.iloc[split_idx:].copy()
+    # Fit on the earlier sessions, report only on the later ones: grading on the fitted rows would
+    # present in-sample performance as out-of-sample.
+    train_data, holdout_data = _split_by_session(resolved, target_col)
     if len(train_data) < 15 or len(holdout_data) < 5:
         print(f"[LiveScreenerOptimizer] Insufficient data for a chronological holdout split "
               f"(train={len(train_data)}, holdout={len(holdout_data)}) — skipping {target_col}.")
@@ -190,8 +198,9 @@ def _optimize_for_horizon(df, target_col: str, settings_key: str, fixed_horizon:
     # Build result JSON structure
     result = {
         "last_computed": datetime.datetime.now().isoformat(),
-        "total_samples": len(train_data) + len(holdout_data),
+        "total_samples": len(resolved),
         "holdout_samples": len(holdout_data),
+        "holdout_sessions": int(holdout_data['appeared_at'].astype(str).str[:10].nunique()),
         "target_horizon": target_col,
         "optimal_combinations": combinations[:10], # Top 10 combinations
         "single_filter_rankings": single_rankings[:15] # Top 15 single filters
