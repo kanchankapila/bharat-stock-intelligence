@@ -181,7 +181,7 @@ export const commandCenterRouter = router({
           ur.classification, ur.stop_loss, ur.target_1, ur.target_2,
           ur.entry_zone_low, ur.entry_zone_high, ur.risk_reward,
           ur.ml_score, ur.confluence_score, ur.technical_score, ur.dl_score,
-          ur.trade_reasoning, ur.engine_coverage_count, ur.computed_at, ur.valid_until,
+          ur.trade_reasoning, ur.engine_coverage_count, ur.computed_at, ur.generated_at, ur.valid_until,
           -- technical_signals feature columns (signal_strength removed -- not a real column,
           -- always threw and 500'd this endpoint; found via CI smoke test)
           ts.win_probability, ts.signal_type,
@@ -265,7 +265,7 @@ export const commandCenterRouter = router({
         });
 
       const live = await loadLiveQuotes();
-      const risk = await fetchEventRisk(rows.map((r) => ({ symbol: r.symbol, publishedAt: r.computed_at })));
+      const risk = await fetchEventRisk(rows.map((r) => ({ symbol: r.symbol, publishedAt: r.generated_at ?? r.computed_at })));
 
       const picks = rows.map((r) => {
         const quote = live.quotes.get(r.symbol);
