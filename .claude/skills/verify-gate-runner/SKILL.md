@@ -121,10 +121,9 @@ the live tree, where a job could run the reverted code against production.
 
 This skill is a **manual companion** to the `verify-gate.mjs` hook. The hook:
 - Runs when a session tries to finish (Stop event), not at commit time
-- Reads the transcript for a matching command that exited 0, and blocks finishing if there is none
-- Sees only uncommitted files that this session changed with the edit tools. Work already committed, and files
-  written by a shell command, are not checked
-- Accepts any `vitest` or `pytest` command, even one unrelated test file
+- Reads the transcript for a matching test run, and blocks finishing if it finds none it accepts
+- Has known gaps, for example edits made by a subagent. What it accepts is described in
+  `docs/agent-operations.md`, "Hook enforcement", and in the comments at the top of the hook
 
 This skill:
 - Lets you run gates on demand (before committing)

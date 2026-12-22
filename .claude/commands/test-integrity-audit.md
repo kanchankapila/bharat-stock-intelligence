@@ -8,7 +8,7 @@ disable-model-invocation: true
 `.claude/rules/bugs-testing-env.md`'s "Testing" section documents six ways a suite here has been
 **100% green while protecting nothing**, and the CLAUDE.md definition-of-done rule ("negative-control
 your tests") exists because three separate suites were found in that state. `verify-gate.mjs`
-only checks that some test command passed, which proves the code runs, not that any test would fail if
+blocks completion on tests-*passed*, which proves the code runs, not that any test would fail if
 the bug came back. This audit is the only thing that asks the second question.
 
 Scope: the `.py` tests under `src/server/tests/` and `src/server/__tests__/`, and `*.test.ts(x)` under

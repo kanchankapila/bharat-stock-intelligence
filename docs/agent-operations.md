@@ -6,9 +6,7 @@ Moved verbatim from CLAUDE.md on 2026-10-28 (CLAUDE.md keeps the rules most task
 
 These are enforced by hooks in `.claude/settings.json`, not advisory: `verify-gate.mjs` (Stop) blocks finishing
 if the diff touches `.ts`/`.py` and the matching command never ran (it reads your real Bash calls, so saying
-"I ran pytest" does not count). Its limits: it sees only uncommitted files this session changed with the edit tools, and
-any one `vitest` or `pytest` command that exits 0 satisfies it, so a quiet gate does not prove the change was tested.
-Also: `rules-pointer.mjs` / `env-guard.mjs` run on Edit/Write; `graphify-pointer.mjs`
+"I ran pytest" does not count); `rules-pointer.mjs` / `env-guard.mjs` run on Edit/Write; `graphify-pointer.mjs`
 enforces query-the-graph-first; `run-session-start.mjs` is the SessionStart entry. **A hook that cannot run is
 indistinguishable from a pass** (exit 0, no output), so after changing one run `npx vitest run .claude/hooks`.
 Any `*.sh` a hook calls must stay LF-only (`.gitattributes` pins it).

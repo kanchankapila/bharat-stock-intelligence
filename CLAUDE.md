@@ -90,8 +90,8 @@ CI runs 3.12. For anything touching signal, scoring or model logic, also: **nega
 (revert the fix, confirm the test fails, restore); **query the result back from live production** with
 `backend-python/venv/Scripts/python.exe scripts/sql.py "<SQL>"`; and remember **committed ≠ deployed**
 (`.ts` needs `pm2 restart bharat-server`, a migration `npm run migrate:up` against the real `POSTGRES_URL`).
-`/deploy-and-verify` does it end to end. A hook (`verify-gate.mjs`) checks part of this: it misses committed
-work and shell edits, so a quiet hook is not proof. Details in `docs/agent-operations.md`.
+`/deploy-and-verify` does it end to end. A hook (`verify-gate.mjs`) checks part of this and has known
+gaps, so a quiet hook is not proof. Details in `docs/agent-operations.md`.
 
 There is no standing approval to restart a service. When your change is left deploy-pending, ask the
 user in the same session whether to restart (preflight: the `deploy-and-verify` skill); do not only

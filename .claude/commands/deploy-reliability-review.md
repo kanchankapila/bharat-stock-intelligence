@@ -91,8 +91,8 @@ row) — an enumerated column list only ever guards what someone remembered to a
 
 - CI runs `scripts/check_recurring_bugs.py` on changed files only, so an old instance in an untouched
   file never fails it. Does anything run it over the whole tree, or run `npm run schema:drift`?
-- Can an early step (the dependency security check) stop the job before the tests run? A red run
-  with skipped tests says nothing about the code.
+- Can any step that fails for outside reasons (such as a new dependency advisory) stop a job before its
+  tests run? A red run with skipped tests says nothing about the code.
 - **Does any lane green-by-skipping?** The `python-tests` job's own comment warns that a
   service-less runner turns ~37 files **green by skipping** — confirm `pytest_sessionfinish`'s
   non-zero-exit guard actually prevents this, and that `vitest.globalSetup.ts` still throws.

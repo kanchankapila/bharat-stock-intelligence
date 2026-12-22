@@ -995,15 +995,14 @@ Shadow arm pushed and live. Open from the checks: AF-20261127-01/-02/-03. Check 
 - An upsert that omits a classifying column (`exchange_id`) keeps the old label forever, so a later cleanup by that label misses or misjudges rows.
 - A backfilled "prediction" row carries a late `computed_at`; any edge figure must drop rows written after the open they are graded at, not only filter by date.
 
+## 2026-12-22 (Claude, cloud) - guidance .md review
+
+- When a rule corrects a guide, fix the guide too: `data-sources.md` had overridden the NiftyTrader host and the MarketsMojo `stockid` for weeks while both data guides kept the wrong value.
+- `scripts/deploy_on_pull.mjs` restarts services unless `DEPLOY_ON_PULL_RESTART=0`; use `--dry-run` to see the plan.
+
 ## 2026-12-22 (Claude) - CMOTS / EquityPandit onboarding
 
 - A vendor company code (`cocode`) is its own key: resolve it from ISIN on the vendor's list (`market-scans/stocks`, paging parameter `currentPage`; `page` is ignored and returns page 1 forever), prove it with the ISIN in `CompBackground/{cocode}`.
 - One name matching a vendor exactly (ADANIPOWER) is an anecdote: 50 names showed 88-93% agreement within 1%. Measure the share before writing "equals".
 - CMOTS `QuarterlyResults` payloads number the same lines differently for C and S (`RID`), so key by name; `RID 0` rows are headers; vendor zeros mean not-applicable.
 - `ConnWrapper` returns a `DATE` column as ISO text, so a set built from rows never matches `date` objects: compare ISO strings.
-
-## 2026-12-22 (Claude, cloud) - guidance .md review
-
-- When a rule corrects a guide, fix the guide too: `data-sources.md` had overridden the NiftyTrader host and the MarketsMojo `stockid` for weeks while both data guides kept the wrong value.
-- A quiet `verify-gate.mjs` is not proof of testing: it misses committed work and shell edits, and any one test file satisfies it.
-- `scripts/deploy_on_pull.mjs` restarts services unless `DEPLOY_ON_PULL_RESTART=0`; use `--dry-run` to see the plan.

@@ -13222,6 +13222,17 @@ Closed AF-20261127-06, AF-20261120-02 and AF-20261119-24 on live reads (11:22-11
 - 2026-12-22 09:30 IST: EquityPandit / CMOTS onboarded (owner asked for 21 URLs explored, then said yes to the 44-quarter results fetcher). `cocode` (the vendor company code, not the ticker) is on `nse_stocks` (2,575 of 2,575 ACTIVE, none shared), `stocklist.json` and `stocklist.ts`; 25 routes catalogued in `CMOTS_ENDPOINTS` (disabled). Only consolidated quarterly results are fetched (`cmots_quarterly_fetcher.py`, tables `cmots_quarterly_results` / `cmots_fetch_state`, migration `20261222100000` applied, weekly job `cmots-quarterly` Wednesday 17:30 IST, deploy-pending a `bharat-server` restart). Most of the other routes duplicate what we hold (prices equal `stock_ohlcv`, shareholding/MF/FCF already stored). Measured agreement with NSE filings is 88-93% within 1%, not the "exact" a single-name check suggested; the check `cmots-quarterly-vs-nse-filings` watches it. Not point-in-time for old quarters. Found on the way: re-storing identical rows counted them as new because the DB layer returns `DATE` as text.
 - 2026-12-22 09:25 IST: 1,935 `signal_outcomes` labels and 491 excursion labels spoiled by splits corrected, both graders fixed (AF-20261222-07). To prove a stored grade wrong, compare the price scale of its own entry and exit with the stock's adjustment factor; 10,000 other mismatches had another cause, stale snapshot prices before December (AF-20261222-09).
 
+## 2026-12-22 (Claude, cloud) - review of the guidance .md files
+
+Origin: the owner asked whether the critical `.md` files are correct and not stale. Checked CLAUDE.md, the rules, skills, commands, agent docs, README and the data guides against the code. No code changed, and nothing was checked against the production database.
+
+- **Wrong instructions, not just old counts.** `verify-gate-runner` said a pass there means the Stop hook passes, that the hook runs at commit and in CI, and that `schema:drift` rebuilds the test schema. None is true. The hook's own gaps are handled separately (AF-20261222-12).
+- **Two docs contradicted the rules that override them.** `DATA_FETCHING_GUIDE.md` still gave NiftyTrader's retired host and a parser that turns a missing price into 0.0; `DATA_SOURCE_INTEGRATION_GUIDE.md` still called `stockid` a MoneyControl ID.
+- **`deploy-and-verify` and `deploy-reliability-review` did not mention `scripts/deploy_on_pull.mjs`.** Both now say it migrates and restarts services, so it needs the owner's approval (AF-20261210-02).
+- **Three audits were never in the weekend rotation** (`performance-audit`, `security-audit`, `deploy-reliability-review`). They are now group 5, and the cycle is 6 weeks.
+- New bug classes go to the area file; seven documents still sent them to the index, `recurring-bugs.md`.
+- Not verified: two NiftyTrader paths (max pain, F&O ban list) were mapped to the new host from the old one and are marked unprobed in the guide.
+
 ## 2026-12-22 (Claude) - BullMQ 5 to 6 (AF-20261222-08)
 
 - Every schedule is now a BullMQ Job Scheduler with a stable id; `bullmq` 6.9.0 in the lockfile, not deployed yet. The `cron-parser` exception of AF-20261222-06 is gone.
@@ -13231,14 +13242,3 @@ Closed AF-20261127-06, AF-20261120-02 and AF-20261119-24 on live reads (11:22-11
 - 2026-12-22 ~10:00 IST: the remaining 39,056 stale-price confluence labels corrected (AF-20261222-09 closed).
 - 2026-12-22 ~10:05 IST: 16 renamed stocks got their earlier price history (6,519 bars, AF-20261222-05 closed); the evening reconcile does it from now on. Renamed names are counted twice by two panel loaders (AF-20261222-10).
 - 2026-12-22: the screener-label check passes with its count as information (owner decision, AF-20261217-03); needs a `bharat-server` restart.
-
-## 2026-12-22 (Claude, cloud) - review of the guidance .md files
-
-Origin: the owner asked whether the critical `.md` files are correct and not stale. Checked CLAUDE.md, the rules, skills, commands, agent docs, README and the data guides against the code. No code changed, and nothing was checked against the production database.
-
-- **Wrong instructions, not just old counts.** `verify-gate-runner` said a pass there means the Stop hook passes, that the hook runs at commit and in CI, and that `schema:drift` rebuilds the test schema. None is true: the hook sees only uncommitted files changed with the edit tools and accepts any one test command, CI has its own jobs, and `schema:drift` only compares.
-- **Two docs contradicted the rules that override them.** `DATA_FETCHING_GUIDE.md` still gave NiftyTrader's retired host and a parser that turns a missing price into 0.0; `DATA_SOURCE_INTEGRATION_GUIDE.md` still called `stockid` a MoneyControl ID.
-- **`deploy-and-verify` and `deploy-reliability-review` did not know `scripts/deploy_on_pull.mjs` exists.** Both now say it migrates and restarts services, so it needs the owner's approval (AF-20261210-02).
-- **Three audits were never in the weekend rotation** (`performance-audit`, `security-audit`, `deploy-reliability-review`). They are now group 5, and the cycle is 6 weeks.
-- New bug classes go to the area file; seven documents still sent them to the index, `recurring-bugs.md`.
-- Not verified: two NiftyTrader paths (max pain, F&O ban list) were mapped to the new host from the old one and are marked unprobed in the guide.
