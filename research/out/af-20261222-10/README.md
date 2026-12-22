@@ -1,8 +1,9 @@
 # AF-20261222-10: accuracy before and after renamed companies are counted once
 
 **Status 2026-12-22:** the factor arms ran once on production data at 13:20 to 13:33 IST (summary in the ledger row). All arms run again after that day's price
-correction, because the fix gained the retired-spelling rule; the breakout arms have not run yet. A factor arm took 6 to 7 minutes and up to 8.5 GB
-of memory, so start one only with 9 GB free.
+correction, because the fix gained the retired-spelling rule; the breakout arms have not run yet. That first run took 6 to 7 minutes and up to 8.5 GB an arm.
+The script now reads in pieces and skips columns its factors do not use: about 3.4 GB an arm on a made-up database of 3.46 million bars, with
+the same results, value for value, as the first version. Start an arm with 5 GB free.
 
 Run it on the machine that holds the production database, outside market hours and the evening chain, from a separate checkout so that
 nothing scheduled picks up the change (scripts that jobs spawn are read fresh from the main checkout):

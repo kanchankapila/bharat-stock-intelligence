@@ -52,6 +52,28 @@ def identical_twins(bars):
     return [(a, c, int(k)) for (a, c), k in n[n >= 20].items()]
 
 
+def lean_reader(db_compat):
+    """db_compat.read_df with the same rows and types, fetched in pieces with each ticker and date held once: a plain read
+    of stock_ohlcv holds every value as a Python object and needs several GB."""
+    from sqlalchemy import text
+
+    def read(sql, params=()):
+        seen, parts = {}, []
+        with db_compat.get_engine().connect().execution_options(stream_results=True, max_row_buffer=100_000) as conn:
+            for part in pd.read_sql(text(db_compat.translate(sql)), conn, params=db_compat.build_params(params), chunksize=100_000):
+                for c in part.columns.intersection(["symbol", "date", "series"]):
+                    part[c] = [seen.setdefault(v, v) for v in part[c]]
+                parts.append(part)
+        if len(parts) == 1:
+            return parts[0]
+        for part in parts:                              # a numeric column that is empty for one whole piece arrives as text
+            for c in part.columns[part.dtypes == object]:
+                if part[c].isna().all():
+                    part[c] = part[c].astype(float)
+        return pd.concat(parts, ignore_index=True)
+    return read
+
+
 def setup(repo, end, env):
     if env:
         from dotenv import load_dotenv
@@ -63,8 +85,7 @@ def setup(repo, end, env):
     ro = str(db_compat.read_df("SELECT current_setting('default_transaction_read_only') AS v")["v"].iloc[0])
     if ro != "on":
         sys.exit("refusing to run: the database session is not read-only")
-    import renamed_symbols
-    return renamed_symbols
+    db_compat.read_df = lean_reader(db_compat)      # before the loaders import it
 
 
 def aliases_of(bars, kept, plan):
@@ -77,7 +98,7 @@ def drop_rows(df, plan):
 
 
 def run_factor(arm, repo, out, end, env):
-    rs = setup(repo, end, env)
+    setup(repo, end, env)
     import factor_backtest as fb
     fb.FACTORS["_control_random"] = lambda d: pd.Series(
         [int(hashlib.md5(f"{s}|{t}".encode()).hexdigest()[:12], 16) for s, t in zip(d["symbol"], d["date"])],
@@ -95,6 +116,13 @@ def run_factor(arm, repo, out, end, env):
     fb.drop_renamed_duplicates = spy
     if arm == "drop":
         fb.carry_to_new_symbol = lambda df, *a, **k: df
+
+    # The three factors read price history and P/B only: the other columns are dropped or never loaded, which changes no number.
+    valuation = fb._add_valuation
+    fb._add_valuation = lambda px, *a: valuation(px[["symbol", "date", "next_open", "adt20", "r12_1"]].copy(), *a)
+    for name in ("insider", "mojo_indigraph", "sector", "beta_and_idio_vol", "screener_breadth", "feature_store",
+                 "earnings_category", "win_probability"):
+        setattr(fb, "_add_" + name, lambda px, *a: px)
 
     panel = fb.load_price_panel("2021-01-01", end, 1e7)
     old = set(state["plan"])
