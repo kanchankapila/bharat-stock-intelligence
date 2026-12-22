@@ -125,3 +125,22 @@ class TestComputeDeliveryFeatures:
         # edit backed by a fresh measurement, not an accidental import-order side effect.
         assert not set(DELIVERY_FEATURE_COLS) & set(FEATURE_COLS)
         assert not set(SECTOR_FEATURE_COLS) & set(FEATURE_COLS)
+
+
+# 2026-12-22: score() wrote only the newest session, so the night ml-daily-ops timed out left
+# 2026-12-16 with no breakout_probability for good.
+class TestSessionsToScore:
+    def test_newest_session_only_when_nothing_is_missing(self):
+        from breakout_classifier import sessions_to_score
+        assert sessions_to_score(["2026-12-17", "2026-12-18", "2026-12-21"], set()) == ["2026-12-21"]
+
+    def test_fills_a_missed_session_oldest_first(self):
+        from breakout_classifier import sessions_to_score
+        dates = ["2026-12-15", "2026-12-16", "2026-12-17", "2026-12-21"]
+        assert sessions_to_score(dates, {"2026-12-16"}) == ["2026-12-16", "2026-12-21"]
+
+    def test_looks_back_at_most_max_catch_up_sessions(self):
+        from breakout_classifier import sessions_to_score, MAX_CATCH_UP
+        dates = [f"2026-11-{d:02d}" for d in range(1, 30)]
+        assert sessions_to_score(dates, {dates[0], dates[-2]}) == [dates[-2], dates[-1]]
+        assert MAX_CATCH_UP < len(dates) - 1

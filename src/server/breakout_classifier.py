@@ -551,9 +551,19 @@ def train(report_only: bool = False, leak_check: bool = False) -> dict:
             "lift": lift, "promoted": promoted}
 
 
+MAX_CATCH_UP = 10
+
+
+def sessions_to_score(dates, empty: set) -> list:
+    """The newest session, plus any of the MAX_CATCH_UP before it that has no breakout_probability
+    at all, oldest first: one lost night must not leave a permanent hole (2026-12-16)."""
+    dates = sorted(dates)
+    return [d for d in dates[-(MAX_CATCH_UP + 1):-1] if d in empty] + dates[-1:]
+
+
 def score() -> int:
-    """Compute OHLCV features for the latest session and write breakout_probability onto
-    that day's technical_signals rows."""
+    """Compute OHLCV features and write breakout_probability onto the technical_signals rows of
+    the latest session and of any recent session a failed night left empty."""
     if not os.path.exists(MODEL_PATH):
         print("[Breakout] no model; run --train first.")
         return 0
@@ -572,28 +582,33 @@ def score() -> int:
     if ohlcv.empty:
         return 0
     feats = compute_ohlcv_features(ohlcv)
-    d = feats["date"].max()
-    # Score EVERY symbol trading on the latest session; missing rolling features are
-    # filled with 0 (same as training's _feature_matrix), so newly-listed names still get
-    # a score from whatever features are mature — maximises breakout_probability coverage.
-    today = feats[feats["date"] == d]
-    if today.empty:
-        print(f"[Breakout] no feature rows for {d}.")
-        return 0
-    X = today[art["feature_names"]].replace([np.inf, -np.inf], np.nan).fillna(0.0).astype(np.float32)
-    preds = np.zeros(len(X))
-    for m in art["models"]:
-        preds += m.predict_proba(X)[:, 1]
-    probs = preds / len(art["models"])
-    # Only update symbols that already have a technical_signals row for `d`.
-    cur.executemany(
-        "UPDATE technical_signals SET breakout_probability = ? WHERE symbol = ? AND date = ?",
-        [(round(float(p), 4) if np.isfinite(p) else None, s, d)
-         for p, s in zip(probs, today["symbol"])],
-    )
-    conn.commit()
-    print(f"[Breakout] scored {len(today)} symbols for {d}.")
-    return len(today)
+    dates = sorted(feats["date"].unique())
+    recent = dates[-(MAX_CATCH_UP + 1):]
+    cur.execute(translate(
+        "SELECT date FROM technical_signals WHERE date >= ? GROUP BY date HAVING COUNT(breakout_probability) = 0"),
+        (recent[0],))
+    empty = {str(r["date"] if isinstance(r, dict) else r[0])[:10] for r in cur.fetchall()}
+    total = 0
+    for d in sessions_to_score(dates, empty):
+        # Score EVERY symbol trading on the session; missing rolling features are
+        # filled with 0 (same as training's _feature_matrix), so newly-listed names still get
+        # a score from whatever features are mature — maximises breakout_probability coverage.
+        today = feats[feats["date"] == d]
+        X = today[art["feature_names"]].replace([np.inf, -np.inf], np.nan).fillna(0.0).astype(np.float32)
+        preds = np.zeros(len(X))
+        for m in art["models"]:
+            preds += m.predict_proba(X)[:, 1]
+        probs = preds / len(art["models"])
+        # Only update symbols that already have a technical_signals row for `d`.
+        cur.executemany(
+            "UPDATE technical_signals SET breakout_probability = ? WHERE symbol = ? AND date = ?",
+            [(round(float(p), 4) if np.isfinite(p) else None, s, d)
+             for p, s in zip(probs, today["symbol"])],
+        )
+        conn.commit()
+        print(f"[Breakout] scored {len(today)} symbols for {d}.")
+        total += len(today)
+    return total
 
 
 def sector_ablation() -> dict:

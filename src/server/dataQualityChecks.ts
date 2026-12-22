@@ -3939,12 +3939,13 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
     // recurring-bugs.md's "coverage ratio computed over a window that includes today" class, and
     // the first version of this check reintroduced it.
     //
-    // Anchor: the newest date strictly OLDER than the last successful ml-daily-ops run, i.e. a
-    // day enrichment has demonstrably had its chance at. Falls back to the second-newest date if
+    // Anchor: the newest date strictly OLDER than the last ml-daily-ops RUN, i.e. a day enrichment
+    // has had its chance at. Not the last success: a run that fails on an unrelated step still writes
+    // these columns, and a success anchor kept grading 2026-12-16 for days after (dataQualityMlSignalColumns.test.ts). Falls back to the second-newest date if
     // no heartbeat exists, rather than silently reverting to the broken same-day read.
     sql: `WITH enriched_through AS (
             SELECT COALESCE(
-              (SELECT to_timestamp(MAX(last_success_at)/1000)::date FROM job_heartbeat WHERE job_name = 'ml-daily-ops'),
+              (SELECT to_timestamp(MAX(last_run_at)/1000)::date FROM job_heartbeat WHERE job_name = 'ml-daily-ops'),
               (SELECT MAX(date)::date - 1 FROM technical_signals)
             ) AS d
           ), latest AS (
