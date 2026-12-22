@@ -571,6 +571,10 @@ export const miscRouter = router({
           const smartScore = 50;
           const compositeScore = techScore * 0.40 + fundScore * 0.20 + momScore * 0.20 + sentScore * 0.10 + smartScore * 0.10;
 
+          // Canonical cross-source rank, read-only context alongside this desk's own
+          // compositeScore -- see the comment above unifiedMap's query.
+          const ur = unifiedMap.get(symbol);
+
           // Entry/target/SL: use signals table if available, else derive from CMP + SMA
           const levels = levelsMap.get(symbol);
           const sma50 = sig.sma50 as number | null;
@@ -584,14 +588,13 @@ export const miscRouter = router({
           // Do not publish partial or inverted long plans, including stale upstream levels.
           const validPlan = proposedEntry != null && proposedStop != null && proposedTarget != null
             && [proposedEntry, proposedStop, proposedTarget].every(v => Number.isFinite(v) && v > 0)
-            && proposedStop < proposedEntry && proposedTarget > proposedEntry;
+            && proposedStop < proposedEntry && proposedTarget > proposedEntry
+            // These are buy levels: beside a Sell call they contradict it.
+            && !ur?.classification?.includes('Sell');
           const entryPrice = validPlan ? proposedEntry : null;
           const stopLoss = validPlan ? proposedStop : null;
           const targetPrice = validPlan ? proposedTarget : null;
 
-          // Canonical cross-source rank, read-only context alongside this desk's own
-          // compositeScore -- see the comment above unifiedMap's query.
-          const ur = unifiedMap.get(symbol);
           // The desk composite is not a validated directional model. Its ordering remains
           // research-only; only the canonical classification can supply the action label.
           const canonicalLabels = new Set(['STRONG BUY', 'BUY', 'HOLD', 'SELL', 'STRONG SELL']);

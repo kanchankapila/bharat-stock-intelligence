@@ -134,6 +134,24 @@ describe('mlRankPct', () => {
     await cacheDel('misc:trade-decision-cockpit');
   });
 
+  it('gives no buy levels beside a canonical Sell', async () => {
+    await dbTransaction(async tx => {
+      await tx.run('DELETE FROM unified_signals WHERE symbol IN (?, ?)', ['RK_B', 'RK_D']);
+      await tx.run('UPDATE technical_signals SET sma50 = 90 WHERE symbol IN (?, ?) AND date = ?', ['RK_B', 'RK_D', day(1)]);
+      await tx.run('DELETE FROM unified_recommendations');
+      await tx.run(`INSERT INTO unified_recommendations
+        (symbol, computed_at, regime, unified_score, conviction_level, classification)
+        VALUES (?, '2026-10-27', 'BULL', 20, 'A_HIGH', 'Strong Sell'), (?, '2026-10-27', 'BULL', 75, 'A_HIGH', 'Buy')`, ['RK_B', 'RK_D']);
+    });
+    invalidateUrLatestAt();
+    await cacheDel('misc:trade-decision-cockpit');
+    const res: any = await caller.getTradeDecisionCockpitData();
+    const by = (s: string) => res.data.candidates.find((c: any) => c.symbol === s);
+    expect(by('RK_B')).toMatchObject({ advice: 'STRONG SELL', entryPrice: null, stopLoss: null, targetPrice: null });
+    expect(by('RK_D')).toMatchObject({ advice: 'BUY', entryPrice: 100, stopLoss: 95, targetPrice: 110 });
+    await cacheDel('misc:trade-decision-cockpit');
+  });
+
   it('uses the canonical call and abstains from the unvalidated cockpit trade switch', async () => {
     await dbTransaction(async tx => {
       await tx.run('DELETE FROM unified_recommendations');

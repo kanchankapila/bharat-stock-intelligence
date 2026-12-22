@@ -16,7 +16,7 @@ import requests
 import pandas as pd
 from sqlalchemy import text
 
-from db_compat import get_engine
+from db_compat import get_engine, now_utc_iso
 from fetch_utils import retry_get
 import sys
 from pydantic import BaseModel
@@ -143,7 +143,7 @@ class FiiDiiFetcher:
         if not records:
             return 0
 
-        now = datetime.datetime.now().isoformat()
+        now = now_utc_iso()
         saved = 0
         with self.engine.begin() as conn:
             for r in records:
@@ -232,7 +232,7 @@ class FiiDiiFetcher:
         if dii_net is None and dii_buy is not None and dii_sell is not None:
             dii_net = dii_buy - dii_sell
 
-        now = datetime.datetime.now().isoformat()
+        now = now_utc_iso()
 
         # ── Write to macro_asset_prices (symbol, date, close) ─────────────────
         macro_rows = [

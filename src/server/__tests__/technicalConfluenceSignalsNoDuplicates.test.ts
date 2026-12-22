@@ -50,4 +50,31 @@ describe('getTechnicalConfluenceSignals', () => {
     // The LATERAL join must pick the LATEST row (10:00, score 90), not an arbitrary one.
     expect(Number(mine[0].confluence_score)).toBe(90);
   }, 15000);
+
+  // AF-20261222-23: a scan is dated by the bar it was computed from, so asking for the calendar
+  // day returned nothing until that evening, and nothing at all on weekends and holidays.
+  it('without a date reads the latest complete scan, not the calendar day', async () => {
+    await dbRun(`DELETE FROM technical_signals WHERE date >= CURRENT_DATE - 14`);
+    await dbRun(
+      `INSERT INTO technical_signals (symbol, date, signal_score, win_probability) VALUES (?, CURRENT_DATE - 3, 8, 0.6)`, [SYM]);
+    const rows = await caller.getTechnicalConfluenceSignals({ minUnified: 0, minConfluence: 0, limit: 100 });
+    const mine = rows.find((r: any) => r.symbol === SYM);
+    const expected = new Date(Date.now() - 3 * 86_400_000).toISOString().slice(0, 10);
+    expect(mine?.signal_date).toBe(expected);
+  });
+
+  it('leaves out a stock whose own patterns are bearish: its stop sits above the price', async () => {
+    const today = new Date().toISOString().slice(0, 10);
+    const seed = (signals: string[]) => dbRun(
+      `INSERT INTO technical_signals (symbol, date, signal_score, win_probability, signals_json) VALUES (?, ?, 9, 0.6, ?)
+       ON CONFLICT (symbol, date) DO UPDATE SET signals_json = excluded.signals_json`,
+      [SYM, today, JSON.stringify(signals.map(type => ({ type })))]);
+    const listed = async () => (await caller.getTechnicalConfluenceSignals({
+      date: today, minUnified: 0, minConfluence: 0, limit: 100,
+    })).some((r: any) => r.symbol === SYM);
+    await seed(['DEATH_CROSS', 'DISTRIBUTION_DAY']);
+    expect(await listed()).toBe(false);
+    await seed(['GOLDEN_CROSS']);
+    expect(await listed()).toBe(true);
+  });
 });
