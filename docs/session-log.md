@@ -13269,7 +13269,7 @@ Origin: the owner asked whether the critical `.md` files are correct and not sta
 - Live check after the 14:03 IST restart: the four pages load real data, so -14, -23 and -24 are closed. It found three more faults: an index listed as a stock (AF-20261222-50), a missing time on Top Rated (-51) and a Decision Matrix read that sorted all history (-52). -12, -13, -15 and -16 wait for the evening run.
 - 2026-12-22: renamed companies and 13 retired spellings (LARSEN, NESTLE) counted once in the factor and breakout panels, PR 164. Factor results did not move; the breakout before/after run follows (AF-20261222-10). The old ticker was also booked as a -100% loss at the rename.
 
-## 2026-12-22 (Claude, cloud) - safety fixes from the architecture review (AF-20261222-60 to -63)
+## 2026-12-22 (Claude, cloud) - safety fixes from the architecture review (AF-20261222-80 to -83)
 
 - Nothing on a schedule rewrites live weights any more; the optimiser agent reports proposals and the two optimisers run by hand. Scores are unchanged by this.
 - Added a checked frontend release (`npm run web:release`), an outside heartbeat, and a verified second backup copy. Each is off until its line is in `.env`.

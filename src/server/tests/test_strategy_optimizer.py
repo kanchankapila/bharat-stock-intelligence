@@ -188,7 +188,7 @@ class TestPromotionGate:
         assert calls == {'saved': True, 'applied_scoring': True, 'applied_screeners': True}
 
     def test_live_weights_change_only_when_a_person_asks(self, monkeypatch):
-        """AF-20261222-60: the default run proposes. It used to write scoring_engine's weights even with --no-apply."""
+        """AF-20261222-80: the default run proposes. It used to write scoring_engine's weights even with --no-apply."""
         result = {
             'category_weights': {}, 'source_weights': {},
             'optimised_test_objective': 0.60, 'baseline_test_objective': 0.55,

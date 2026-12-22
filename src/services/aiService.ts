@@ -16,7 +16,7 @@ import {
 // option was added back in; bedrock/gemini were the only two providers. LM Studio (OpenAI-compatible,
 // runs on weekends) is used whenever LM_STUDIO_BASE_URL is set, a Gemini key or not (AF-20261202-04,
 // 2026-12-17: Gemini only when LM Studio is unconfigured). Bedrock is paid, so AWS keys alone never
-// select it, only AI_PROVIDER=bedrock (AF-20261222-61). AI_PROVIDER overrides,
+// select it, only AI_PROVIDER=bedrock (AF-20261222-81). AI_PROVIDER overrides,
 // except a 'gemini' with no key: that leftover .env line failed every profile sync (AF-20261220-03).
 export function resolveAiProvider(env: NodeJS.ProcessEnv = process.env): string {
   if (env.AI_PROVIDER && (env.AI_PROVIDER !== 'gemini' || env.GEMINI_API_KEY)) return env.AI_PROVIDER;

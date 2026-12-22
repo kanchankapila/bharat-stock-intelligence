@@ -14,7 +14,7 @@ describe('LM Studio fallback (AF-20261202-04)', () => {
     expect(resolveAiProvider({ AI_PROVIDER: 'gemini', GEMINI_API_KEY: '', LM_STUDIO_BASE_URL: 'http://x/v1' } as any)).toBe('lmstudio');
   });
 
-  it('never picks the paid provider just because AWS keys exist (AF-20261222-61)', () => {
+  it('never picks the paid provider just because AWS keys exist (AF-20261222-81)', () => {
     const aws = { AWS_ACCESS_KEY_ID: 'a', AWS_SECRET_ACCESS_KEY: 'b' };
     expect(resolveAiProvider(aws as any)).toBe('gemini');
     expect(resolveAiProvider({ ...aws, LM_STUDIO_BASE_URL: 'http://x/v1' } as any)).toBe('lmstudio');

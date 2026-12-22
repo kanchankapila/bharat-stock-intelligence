@@ -1822,7 +1822,7 @@ async function processMlWeeklyRetrain(_job: Job): Promise<{ success: boolean; sk
   // cs-ranker-train REMOVED 2026-08-31 alongside the daily score and the blend weight:
   // training a model whose live CV AUC (0.176) is worse than a coin flip only spends
   // the weekly Python-slot budget to reproduce the same verdict.
-  // strategy-optimizer and backtest-optimizer left this schedule 2026-12-22 (AF-20261222-60): they
+  // strategy-optimizer and backtest-optimizer left this schedule 2026-12-22 (AF-20261222-80): they
   // rewrote live weights and thresholds from past data with no forward test. Both still run by hand.
   await runPython('backtester.py', ['--start', '2023-01-01'], 30 * 60_000)
     .catch(e => T.fail('backtester', e));
