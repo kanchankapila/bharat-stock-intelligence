@@ -1,4 +1,6 @@
 import sqlite3, sys, os, datetime
+
+import pytest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 from pg_test_support import pg_memory_conn  # noqa: E402
 
@@ -378,8 +380,8 @@ def test_weekend_snapshot_is_not_graded_as_its_own_signal():
 
 def _split_db(exit_close, signal_close):
     conn = make_db()
-    conn.execute("CREATE TABLE nse_universe_history (symbol TEXT, date DATE, close REAL)")
-    conn.execute("INSERT INTO nse_universe_history VALUES ('SPL', ?, 1010)", (SIGNAL_DATE,))
+    conn.execute("CREATE TABLE nse_universe_history (symbol TEXT, date DATE, low REAL, high REAL, close REAL)")
+    conn.execute("INSERT INTO nse_universe_history VALUES ('SPL', ?, 990, 1015, 1010)", (SIGNAL_DATE,))
     _seed_confluence_signal(conn, 'SPL', price=1000.0)      # the morning snapshot; the stock closed at 1010
     _seed_close(conn, 'SPL', 0, signal_close)
     _seed_close(conn, 'SPL', 1, exit_close)
@@ -394,6 +396,29 @@ def test_a_split_after_the_snapshot_is_not_a_crash():
     assert abs(row[0] - 200.0) < 0.01                        # the snapshot price itself, on the new basis
     assert abs(row[1] - 3.0) < 0.01
     assert row[2] == 'WIN'
+
+
+@pytest.mark.parametrize("price", [130.0, 112.0])
+def test_a_snapshot_price_from_weeks_earlier_is_replaced_by_that_days_close(price):
+    """AF-20261222-09: A2ZINFRA's snapshot of 2026-10-23 held its 09-17 close, 15.01 against 12.52 that day."""
+    conn = make_db()
+    conn.execute("CREATE TABLE nse_universe_history (symbol TEXT, date DATE, low REAL, high REAL, close REAL)")
+    conn.execute("INSERT INTO nse_universe_history VALUES ('OLD', ?, 98, 103, 100)", (SIGNAL_DATE,))
+    _seed_confluence_signal(conn, 'OLD', price=price)
+    _seed_close(conn, 'OLD', 0, 100.0)
+    _seed_close(conn, 'OLD', 1, 103.0)
+    track_outcomes(conn)
+    row = conn.execute("SELECT entry_price, outcome FROM signal_outcomes WHERE symbol='OLD' AND horizon_days=1").fetchone()
+    assert tuple(row) == (100.0, 'WIN')
+
+
+def test_a_snapshot_taken_before_the_open_keeps_the_previous_close():
+    from confluence_outcome_tracker import entry_on_bar_basis
+    conn = make_db()
+    conn.execute("CREATE TABLE nse_universe_history (symbol TEXT, date DATE, low REAL, high REAL, close REAL)")
+    before = (datetime.date.fromisoformat(SIGNAL_DATE) - datetime.timedelta(days=1)).isoformat()
+    conn.execute("INSERT INTO nse_universe_history VALUES ('GAP', ?, 110, 114, 112), ('GAP', ?, 98, 103, 100)", (before, SIGNAL_DATE))
+    assert entry_on_bar_basis(conn, 'GAP', SIGNAL_DATE, 112.0, 100.0) == 112.0
 
 
 def test_a_split_that_is_not_rescaled_yet_is_left_for_a_later_run(monkeypatch):

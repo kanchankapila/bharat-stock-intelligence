@@ -37,12 +37,22 @@ def get_ohlcv_close_cached(ohlcv_cache, symbol: str, date_str: str):
     return None, None
 
 def entry_on_bar_basis(conn, symbol: str, day: str, price: float, bar_close) -> float:
-    """The snapshot price on the basis of today's bars. stock_ohlcv is rescaled after a split, the stored snapshot is
-    not, so BANSALWIRE (5:1) read -81.8% (AF-20261222-07). The factor is the rescaled close over that day's raw one."""
-    if not bar_close or abs(bar_close / price - 1) <= BASIS_SEAM_MIN:
+    """The snapshot price on the basis of today's bars.
+
+    stock_ohlcv is rescaled after a split and the stored snapshot is not, so BANSALWIRE (5:1) read -81.8%
+    (AF-20261222-07): move the price by the rescaled close over that day's raw close. Snapshots before December 2026
+    can also hold a price from weeks earlier (AF-20261222-09): one the stock did not trade at that day, and that is
+    not the previous close a pre-open snapshot carries, is replaced by the day's close."""
+    if not bar_close or abs(bar_close / price - 1) <= 0.03:
         return price
-    raw = conn.execute("SELECT close FROM nse_universe_history WHERE symbol = ? AND date = ?", (symbol, day)).fetchone()
-    return price * bar_close / float(raw[0]) if raw and raw[0] else bar_close
+    raw = conn.execute("SELECT CAST(date AS text), low, high, close FROM nse_universe_history "
+                       "WHERE symbol = ? AND date <= ? ORDER BY date DESC LIMIT 2", (symbol, day)).fetchall()
+    if not raw or str(raw[0][0])[:10] != day or not raw[0][3]:
+        return bar_close if abs(bar_close / price - 1) > BASIS_SEAM_MIN else price
+    _, low, high, close = raw[0]
+    traded = float(low) * 0.98 <= price <= float(high) * 1.02
+    pre_open = len(raw) > 1 and abs(price / float(raw[1][3]) - 1) < 0.005 and abs(price / float(close) - 1) <= BASIS_SEAM_MIN
+    return price * bar_close / float(close) if traded or pre_open else bar_close
 
 
 def track_outcomes(conn, relabel: bool = False):
