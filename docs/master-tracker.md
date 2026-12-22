@@ -4,15 +4,15 @@
 > A read-only view of [audit-findings.md](./audit-findings.md), the only backlog. Close items there
 > (date + evidence, see `.claude/rules/findings-ledger.md`), then rebuild. Nothing here owns state.
 
-Ledger: 404 rows, **171 open**, 233 closed. Source: `docs/audit-findings.md`.
+Ledger: 407 rows, **174 open**, 233 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
 | Needs a user decision | 40 |
-| Deploy-pending (restart / migration needed) | 21 |
+| Deploy-pending (restart / migration needed) | 23 |
 | Calendar-blocked (waiting on elapsed time) | 47 |
 | Depends on another row | 6 |
-| Evidence / measurement required | 43 |
+| Evidence / measurement required | 44 |
 | Fix lane (actionable now) | 1 |
 | Investigate / monitor / accept | 13 |
 
@@ -83,7 +83,7 @@ Ledger: 404 rows, **171 open**, 233 closed. Source: `docs/audit-findings.md`.
 | AF-20261221-16 | 2026-12-21 | INVESTIGATE | naming / one-name-two-meanings | Needs a user decision: expose an `rsi_14` name through a `semantic.*` view (migration), keeping the base columns. Recheck: 2026-12-28. | 2026-12-28 |
 | AF-20261222-07 | 2026-12-22 | EVIDENCE | grading / signal-outcomes-never-rescales-for-splits | Fixed and regraded in production 2026-12-22 09:25 IST on the owner's yes; both graders live: `ml-api` restarted 09:47:31 IST 2026-12-22 with no job active, after commit 5a1e04de, and the confluence tracker is spawned. C… | 2026-12-29 |
 
-### Deploy-pending (restart / migration needed) (21)
+### Deploy-pending (restart / migration needed) (23)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -108,6 +108,8 @@ Ledger: 404 rows, **171 open**, 233 closed. Source: `docs/audit-findings.md`.
 | AF-20261222-14 | 2026-12-22 | FIX | canonical-read / strategy-performance-serves-old-runs | Fixed on branch `claude/project-thread-a07y85`: `ml.router.ts` (five reads) and the chatbot's `get_signal_accuracy` take the newest run only; by-regime reads the `nifty_regime` segment. No row is deleted. DEPLOY-PENDING… | 2026-12-23 |
 | AF-20261222-15 | 2026-12-22 | FIX | measurement / alpha-vs-nifty-wrong-window | Fixed on branch `claude/project-thread-a07y85`: next session's open to the close on `check_date`, as the grader trades. Vectorised: 20,000 rows took 8.2 s, now 0.01 s, and the step did five passes over about 245,000 row… | 2026-12-23 |
 | AF-20261222-16 | 2026-12-22 | EVIDENCE | measurement / shadow-arms-use-the-raw-regime | Owner decided 2026-12-22: correct all trial rankings. Declared before any result was read under it: every `reblend*` arm, the `reblend_learned` prior and the paper book's `reblend_no_ml` now use the ranker's own rule, w… | 2026-12-23 |
+| AF-20261222-25 | 2026-12-22 | FIX | realtime / overnight-news-never-flagged | Fixed on branch `claude/project-thread-zo2z7c`: news counts from `generated_at`. DEPLOY-PENDING: needs merge and a `bharat-server` restart. Close when a headline published between the evening run and 05:30 IST appears i… | 2026-12-24 |
+| AF-20261222-26 | 2026-12-22 | FIX | notification / plan-alert-marked-sent-when-refused | Fixed on branch `claude/project-thread-zo2z7c`: a key is stored only after an accepted send. DEPLOY-PENDING: needs merge and a `bharat-server` restart. Close after one session with plan alerts and no repeated line. Rech… | 2026-12-24 |
 
 ### Calendar-blocked (waiting on elapsed time) (47)
 
@@ -172,7 +174,7 @@ Ledger: 404 rows, **171 open**, 233 closed. Source: `docs/audit-findings.md`.
 | AF-20261208-06 | 2026-12-08 | FIX | writes / keyed-update-deadlock-with-compression-policy | Open: depends on AF-20261208-24 and AF-20261208-10 Windows checkout/complete-writer readback. Earlier 2026-12-08 Mac evidence: four new regressions failed first, targeted writer/repair tests passed and ohlcv_quality --n… | 2026-12-15 |
 | AF-20261210-02 | 2026-12-10 | FIX | deploy / pulled-changes-not-deployed-or-reported | 2026-12-12 read: needs an owner decision, not a patch: enabling `core.hooksPath .githooks` plus `DEPLOY_ON_PULL=1` on this host makes every `git pull` migrate, install, build and restart services (when idle), so it chan… | 2026-12-19 |
 
-### Evidence / measurement required (43)
+### Evidence / measurement required (44)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -219,6 +221,7 @@ Ledger: 404 rows, **171 open**, 233 closed. Source: `docs/audit-findings.md`.
 | AF-20261221-27 | 2026-12-21 | EVIDENCE | jobs / one-off-connection-timeouts | Both recovered without action. The 12-18 session had already been loaded on 12-20, so the failed run lost no data. Reopen as FIX if either returns while the host is awake and no large folder is being deleted. Recheck: 2… | 2027-01-05 |
 | AF-20261222-10 | 2026-12-22 | EVIDENCE | measurement / renamed-stock-counted-twice | Open, EVIDENCE: dropping the non-ACTIVE symbol of a same-ISIN pair changes the training panel, so read the breakout AUC and one factor backtest before and after. The effect on any result has not been measured. Recheck:… | 2026-12-29 |
 | AF-20261222-11 | 2026-12-22 | EVIDENCE | measurement / preregistered-study-never-ran | Open, EVIDENCE: no result exists. To run it, delete `run.log` and run `run.sh` outside market hours and the evening chain. Recheck: 2026-12-28. | 2026-12-28 |
+| AF-20261222-27 | 2026-12-22 | EVIDENCE | measurement / do-plan-alerts-predict | Open: protocol frozen in `docs/audits/2026-12-22-telegram-plan-alerts-preregistration.md`, script `research/out/telegram-alerts-20261222/study.py` (recovers a planted effect on made-up data, random control reads zero).… | 2026-12-23 |
 
 ### Fix lane (actionable now) (1)
 
@@ -300,6 +303,7 @@ Reference or narrative material with no tracked follow-up; if one holds an actio
 - [audits/2026-12-17-market-lab-agreement-shadow-preregistration.md](./audits/2026-12-17-market-lab-agreement-shadow-preregistration.md)
 - [audits/2026-12-21-orderflow-confirmation-preregistration.md](./audits/2026-12-21-orderflow-confirmation-preregistration.md)
 - [audits/2026-12-21-seasonality-preregistration.md](./audits/2026-12-21-seasonality-preregistration.md)
+- [audits/2026-12-22-telegram-plan-alerts-preregistration.md](./audits/2026-12-22-telegram-plan-alerts-preregistration.md)
 
 ## Document digests
 

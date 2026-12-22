@@ -16,7 +16,7 @@ const IST_MS = 19_800_000;
 const KEY_PREFIX = 'plan_guard_alerted:';
 
 interface PlanRow {
-  symbol: string; computed_at: unknown; entry_zone_low: number | null; entry_zone_high: number | null;
+  symbol: string; computed_at: unknown; generated_at: unknown; entry_zone_low: number | null; entry_zone_high: number | null;
   stop_loss: number | null; target_1: number | null; current: boolean;
 }
 
@@ -36,7 +36,7 @@ export const WATCHED_PLANS_SQL = `
      WHERE computed_at::date >= (SELECT MAX(computed_at) FROM unified_recommendations)::date - 30
        AND classification IN ('Buy', 'Strong Buy') AND conviction_level IN ('S_ELITE', 'A_HIGH')),
   latest AS (SELECT DISTINCT ON (symbol) * FROM tiers WHERE rn <= 60 ORDER BY symbol, computed_at DESC)
-  SELECT l.symbol, l.computed_at, l.entry_zone_low, l.entry_zone_high, l.stop_loss, l.target_1, l.unified_score,
+  SELECT l.symbol, l.computed_at, l.generated_at, l.entry_zone_low, l.entry_zone_high, l.stop_loss, l.target_1, l.unified_score,
          l.computed_at = (SELECT MAX(computed_at) FROM unified_recommendations) AS current
     FROM latest l
    WHERE (l.valid_until IS NULL OR l.valid_until >= now())
@@ -99,7 +99,7 @@ export async function sendPlanGuardAlerts(now: Date = new Date()): Promise<{ ski
   const newest = plans.map((p) => String(p.computed_at)).sort().at(-1);
   if (!sessionAfterPublish(newest, live)) return { skipped: 'no live session since publication', sent: 0 };
 
-  const risk = await fetchEventRisk(plans.map((p) => ({ symbol: p.symbol, publishedAt: p.computed_at })));
+  const risk = await fetchEventRisk(plans.map((p) => ({ symbol: p.symbol, publishedAt: p.generated_at ?? p.computed_at })));
   const items: Array<{ key: string; line: string }> = [];
   const openActionable: OpenActionablePick[] = [];
   for (const p of plans) {
@@ -137,29 +137,30 @@ export async function sendPlanGuardAlerts(now: Date = new Date()): Promise<{ ski
   const seenList = Array.isArray(already) ? already : [];
   const { lines, sent } = newAlertLines(items, seenList);
 
+  // A key is stored only once Telegram accepted its message, so a refused alert goes out on the next run.
   let totalSent = 0;
+  let stored = seenList;
   // Send the Market-Open Actionable Check once per day during the 09:15-10:15 IST opening window.
-  if (istMinutes >= 9 * 60 + 15 && istMinutes <= 10 * 60 + 15 && !sent.includes('open_summary')) {
+  if (istMinutes >= 9 * 60 + 15 && istMinutes <= 10 * 60 + 15 && !stored.includes('open_summary')) {
     const summaryMsg = formatOpenActionableSummary(openActionable, istDate);
-    if (summaryMsg) {
-      await telegramService.sendMarkdownMessage(summaryMsg);
+    if (summaryMsg && await telegramService.sendMarkdownMessage(summaryMsg)) {
+      stored = [...stored, 'open_summary'];
       totalSent += openActionable.length;
     }
-    sent.push('open_summary');
   }
 
-  if (lines.length) {
-    await telegramService.sendMarkdownMessage(
-      ['⚠️ *Published plans changed in today\'s session*', ...lines,
-       '_Plan levels are the published ones; nothing here re-scores a stock._'].join('\n'),
-    );
+  if (lines.length && await telegramService.sendMarkdownMessage(
+    ['⚠️ *Published plans changed in today\'s session*', ...lines,
+     '_Plan levels are the published ones; nothing here re-scores a stock._'].join('\n'),
+  )) {
+    stored = [...new Set([...stored, ...sent])];
     totalSent += lines.length;
   }
 
-  if (totalSent > 0 || sent.length !== seenList.length) {
+  if (stored !== seenList) {
     await dbRun(
       'INSERT INTO app_settings (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value',
-      [key, JSON.stringify(sent)],
+      [key, JSON.stringify(stored)],
     );
   }
   return { sent: totalSent };

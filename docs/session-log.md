@@ -13244,3 +13244,9 @@ Closed AF-20261127-06, AF-20261120-02 and AF-20261119-24 on live reads (11:22-11
 - Read the path from score to grade to learning. The loop runs nightly and weekly, but it measures and proposes; no weight changes by itself, and no published edge is proven after costs.
 - Fixed on a branch, each with a test that fails without the fix: old stops on the wrong price scale after a split (AF-20261222-12), a ranking alert that could never fire (-13), performance tables mixing in runs from as far back as May (-14), "Alpha vs Nifty" measured over the wrong dates (-15).
 - The shadow arms and the paper book's challenger now use the VIX-adjusted regime the ranker uses, on the owner's decision (-16).
+
+## 2026-12-22 (Claude, cloud) - the 15-minute Telegram plan alerts
+
+- The platform only sends to Telegram; it reads no channel. The 15-minute message is `planGuardAlerts.ts`: stops, targets, gaps and bad news on published Buys. `telegram_report_log` keeps every text with its time, so the history can be graded without a new table.
+- Fixed on a branch: news between the evening publication and 05:30 IST (all weekend after a Friday run) was never flagged (AF-20261222-25); a refused alert was recorded as sent, and an empty 09:15 cancelled the opening summary (AF-20261222-26).
+- Whether the alerts predict anything is a frozen test, not yet run on production (AF-20261222-27).
