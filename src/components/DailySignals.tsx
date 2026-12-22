@@ -542,8 +542,8 @@ export function DailySignals({ onSelectStock, watchlist = [], onToggleWatchlist 
           </h2>
           <p className="text-slate-400 text-sm mt-1">
             {totalToday > 0
-              ? `${totalToday} setups detected today across all NSE stocks`
-              : 'Scan runs daily at 8:30 AM IST — 12 pattern types across all NSE stocks'}
+              ? `${totalToday} setups in the latest scan across all NSE stocks`
+              : 'Scan runs every 30 minutes in market hours and again in the evening'}
           </p>
         </div>
         <div className="flex items-center gap-2 shrink-0">
@@ -926,9 +926,9 @@ export function DailySignals({ onSelectStock, watchlist = [], onToggleWatchlist 
       {!isLoading && !error && totalToday === 0 && (
         <div className="flex flex-col items-center py-24 gap-4 text-center">
           <Zap className="w-12 h-12 text-slate-300" />
-          <p className="text-slate-200 font-bold">No signals computed yet for today</p>
+          <p className="text-slate-200 font-bold">No signals in the latest scan</p>
           <p className="text-slate-400 text-sm max-w-sm">
-            The scanner runs automatically at 8:30 AM IST. You can also trigger it manually via the Rescan button.
+            The scanner runs every 30 minutes in market hours. You can also trigger it manually via the Rescan button.
           </p>
         </div>
       )}

@@ -494,6 +494,9 @@ export async function getSystemStatus(now: Date = new Date(), { withStats = true
   }));
 }
 
+// measurement.md: under 20 independent dates is LOW-DATA, so no figure is shown.
+const MIN_FILTER_SESSIONS = 20;
+
 export const monitorRouter = router({
   // ~30 monitored scripts x 2 independent lookups each (now parallelized above) = ~60 DB round
   // trips recomputed from scratch on every single call. This is an ops dashboard, not a
@@ -948,14 +951,19 @@ export const monitorRouter = router({
           "SELECT symbol, filter_key, price, change_per, volume FROM live_screener_appearances WHERE run_id = ?",
           [latestRun.id]
         ),
-        dbAll<{ filter_key: string; sample_count: number; win_rate: number; avg_return: number }>(
-          `SELECT filter_key, COUNT(*) as sample_count,
-                  AVG(CASE WHEN return_intraday > 0 THEN 1.0 ELSE 0.0 END) as win_rate,
-                  AVG(return_intraday) as avg_return
-           FROM live_screener_outcomes
-           WHERE return_intraday IS NOT NULL
+        dbAll<{ filter_key: string; session_count: number; win_rate: number; avg_return: number }>(
+          // One value per session, then the average: the same match is stored every 15 minutes, so
+          // counting rows let a single day pass as a track record (AF-20261209-15).
+          `SELECT filter_key, COUNT(*) as session_count, AVG(win_rate) as win_rate, AVG(avg_return) as avg_return
+           FROM (SELECT filter_key, SUBSTR(appeared_at, 1, 10) as session,
+                        AVG(CASE WHEN return_intraday > 0 THEN 1.0 ELSE 0.0 END) as win_rate,
+                        AVG(return_intraday) as avg_return
+                 FROM live_screener_outcomes
+                 WHERE return_intraday IS NOT NULL
+                 GROUP BY filter_key, SUBSTR(appeared_at, 1, 10)) per_session
            GROUP BY filter_key
-           HAVING COUNT(*) >= 3`
+           HAVING COUNT(*) >= ?`,
+          [MIN_FILTER_SESSIONS]
         ),
         dbGet<{ created_at: string }>("SELECT created_at FROM live_screener_runs WHERE id = ?", [latestRun.id]),
       ]);
@@ -964,7 +972,7 @@ export const monitorRouter = router({
 
       type StockAgg = {
         symbol: string; price: number; change_per: number; volume: number;
-        filters: { filter_key: string; win_rate: number | null; avg_return: number | null; sample_count: number }[];
+        filters: { filter_key: string; win_rate: number | null; avg_return: number | null; session_count: number }[];
       };
       const bySymbol = new Map<string, StockAgg>();
       for (const a of appearances) {
@@ -976,12 +984,12 @@ export const monitorRouter = router({
           filter_key: a.filter_key,
           win_rate: stat ? Number(stat.win_rate) : null,
           avg_return: stat ? Number(stat.avg_return) : null,
-          sample_count: stat ? Number(stat.sample_count) : 0,
+          session_count: stat ? Number(stat.session_count) : 0,
         });
       }
 
       const stocks = Array.from(bySymbol.values()).map(s => {
-        const tracked = s.filters.filter(f => f.sample_count >= 3 && f.win_rate !== null && f.avg_return !== null);
+        const tracked = s.filters.filter(f => f.win_rate !== null && f.avg_return !== null);
         // Rank by avg_return (the mean realized same-day return across all resolved samples,
         // wins and losses alike) -- the same metric live_screener_optimizer.py sorts its
         // combinations by. win_rate is exposed for context, not blended in: multiplying the
@@ -996,7 +1004,7 @@ export const monitorRouter = router({
           best_filter: best?.filter_key ?? null,
           best_win_rate: best?.win_rate ?? null,
           best_avg_return: best?.avg_return ?? null,
-          best_sample_count: best?.sample_count ?? 0,
+          best_session_count: best?.session_count ?? 0,
           edge_score: best?.avg_return ?? 0,
         };
       }).sort((a, b) => b.edge_score - a.edge_score);
