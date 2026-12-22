@@ -13274,3 +13274,10 @@ Origin: the owner asked whether the critical `.md` files are correct and not sta
 - 262 wrong closes in `stock_ohlcv` set to the official bar after a fresh backup and a dry run (AF-20261221-12). 63 volume-only bars followed; 1,167 other bars need a different repair.
 - LightGBM 4.7.0 installed on the production machine: all 11 saved models predict identically to 4.6.0 (largest difference 0.0); `ml-api` restarted 14:12 IST.
 - The live screener's NaN figures came from blank 15-minute bars and from backtests that booked a trade with no return (AF-20261222-26).
+
+## 2026-12-22 (Claude, cloud) - the 15-minute Telegram plan alerts
+
+- The platform only sends to Telegram; it reads no channel. The 15-minute message is `planGuardAlerts.ts`: stops, targets, gaps and bad news on published Buys. `telegram_report_log` keeps every text with its time, so the history can be graded without a new table.
+- Fixed on a branch: news between the evening publication and 05:30 IST (all weekend after a Friday run) was never flagged (AF-20261222-60); a refused alert was recorded as sent, and an empty 09:15 cancelled the opening summary (AF-20261222-61).
+- Do the alerts predict anything? Frozen test, run once on production 14:17 IST, valid: none of the four types is proven at one session (AF-20261222-62). No score changes.
+- Production log, 35 days: no message was refused and the opening summary went out on every session since 2026-11-27, so AF-20261222-61 closes a gap that had not yet done harm.
