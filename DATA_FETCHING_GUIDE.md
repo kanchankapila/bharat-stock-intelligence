@@ -220,14 +220,21 @@ Executes complex SQL-like multi-factor stock scans against ET's database.
 * **Response Parser**:
   Records reside in `response.json()["searchResult"]["searchData"]["records"]`.
   ```python
+  def _num(*values):
+      """First value present, as float. Missing stays None: a 0.0 would read as a real price."""
+      for v in values:
+          if v not in (None, "", "-"):
+              return float(v)
+      return None
+
   def parse_et_screener(resp_json: dict) -> list:
       records = resp_json.get("searchResult", {}).get("searchData", {}).get("records", [])
       return [{
           "symbol": r.get("symbol") or r.get("nseSymbol"),
           "companyName": r.get("companyName") or r.get("name"),
-          "ltp": float(r.get("currentPrice") or r.get("ltp") or 0.0),
-          "changePercent": float(r.get("percentChange") or r.get("changePercent") or 0.0),
-          "marketCap": float(r.get("marketCap") or 0.0)
+          "ltp": _num(r.get("currentPrice"), r.get("ltp")),
+          "changePercent": _num(r.get("percentChange"), r.get("changePercent")),
+          "marketCap": _num(r.get("marketCap"))
       } for r in records]
   ```
 
@@ -361,14 +368,14 @@ Covers MoneyControl Pro Scanners, Technical Scanners, live tick quotes, balance 
 ### 3.6 NiftyTrader (41 GET Endpoints)
 Provides real-time option chains, open interest (OI) PCR ratios, max pain, and breakout radars.
 
-* **Host**: `webapi.niftytrader.in`
+* **Host**: `www.niftytrader.in`, base path `/api/niftytrader/`. The old `webapi.niftytrader.in/webapi/` is retired (it answers 200 with `Unauthorized`)
 * **HTTP Method**: `GET`
 * **Headers**: `Referer: https://www.niftytrader.in/`
 * **Key Endpoints**:
-  * Option Chain: `https://webapi.niftytrader.in/webapi/option/option-chain-data?symbol=nifty&exchange=nse`
-  * OI PCR Data: `https://webapi.niftytrader.in/webapi/option/oi-pcr-data?symbolName=banknifty&reqType=nse_pcr_data`
-  * Max Pain: `https://webapi.niftytrader.in/webapi/Option/max-pain-intraday-chart?symbol=sensex&exchange=bse`
-  * F&O Ban List: `https://webapi.niftytrader.in/webapi/Resource/ban-list`
+  * Option Chain: `https://www.niftytrader.in/api/niftytrader/option/option-chain-data?symbol=nifty&exchange=nse`
+  * OI PCR Data: `https://www.niftytrader.in/api/niftytrader/option/oi-pcr-data?symbolName=banknifty&reqType=nse_pcr_data`
+  * Max Pain: `https://www.niftytrader.in/api/niftytrader/Option/max-pain-intraday-chart?symbol=sensex&exchange=bse` (path mapped from the old host, not yet probed)
+  * F&O Ban List: `https://www.niftytrader.in/api/niftytrader/Resource/ban-list` (path mapped from the old host, not yet probed)
 
 ---
 

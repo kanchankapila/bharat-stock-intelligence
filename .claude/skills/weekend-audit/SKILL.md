@@ -91,12 +91,12 @@ below cover the historical app-facing subset, not proof that the full inventory 
 
 ```bash
 curl -s -o /dev/null -w "3000 %{http_code}\n" --max-time 5 http://127.0.0.1:3000/
-for p in 8000 8001 8002; do curl -s -o /dev/null -w "$p %{http_code}\n" --max-time 5 http://127.0.0.1:$p/docs; done
+for p in 8000 8001 8002 8005; do curl -s -o /dev/null -w "$p %{http_code}\n" --max-time 5 http://127.0.0.1:$p/docs; done
 npm run smoke:ci   # boots the real tRPC router against Postgres — catches router-vs-schema drift
 ```
 
-**Probe the Python services at `/docs`, not `/`.** All three are FastAPI with no root route, so
-`/` returns 404 on a perfectly healthy service — a `/`-based probe reports three false DOWNs every
+**Probe the Python services at `/docs`, not `/`.** All four are FastAPI with no root route, so
+`/` returns 404 on a perfectly healthy service — a `/`-based probe reports false DOWNs every
 single run, which is how a health check stops being read.
 
 ## Lane 3 — Jobs & data quality
@@ -231,18 +231,18 @@ do not present them as live-data verification. A route with no import chain is n
 
 ## Lane 6 — Deep audit rotation
 
-Roughly three per weekend, so all 14 land every 5 weeks. Pick the group by ISO week (`date +%V`) mod 5:
+Roughly three per weekend, so every group lands once in 6 weeks. Pick the group by ISO week (`date +%V`) mod 6:
 
-| week % 5 | Group | Commands |
+| week % 6 | Group | Commands |
 |---|---|---|
 | 0 | Data layer | `/data-coverage-audit` · `/fetcher-accuracy-review` · `/cross-writer-collision-audit` |
 | 1 | Backend | `/job-runtime-audit` · `/trpc-surface-review` · `/migration-safety-review` |
 | 2 | ML & measurement | `/signal-accuracy-review` · `/measurement-integrity-review` · `/ml-promotion-gate-review` |
 | 3 | Frontend & canonical | `/canonical-read-audit` · `/data-honesty-review` — `/shell-parity-audit` retired; use Lane 5's current route inventory, not historical shell counts |
 | 4 | Silent-green | `/temporal-correctness-audit` · `/test-integrity-audit` · `/threshold-calibration-audit` |
+| 5 | Platform | `/performance-audit` · `/security-audit` · `/deploy-reliability-review` |
 
-Group 4 covers the three clusters with the highest recorded recurrence counts and, until now, no
-command coverage at all: date anchors and trading-day arithmetic (~35 instances), suites that are
+Group 4 covers the three clusters with the highest recorded recurrence counts: date anchors and trading-day arithmetic (~35 instances), suites that are
 green while protecting nothing, and monitors whose verdict never varies.
 
 Record which group ran, so a skipped weekend is visible as a gap rather than silently rotating on.

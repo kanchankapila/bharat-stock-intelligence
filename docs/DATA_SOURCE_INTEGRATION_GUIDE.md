@@ -33,7 +33,7 @@ HDFCBANK, INFY, RELIANCE, BAJAJ-AUTO
 ```
 
 Never make a provider ID canonical and never infer an opaque provider ID from another provider.
-The authoritative mappings are in:
+The master is the `nse_stocks` table (owner confirmed 2026-12-12). These files are its seed and mirrors:
 
 - `src/data/stocklist.ts`: TypeScript provider-ID mapping table.
 - `src/data/nseStocks.ts`: broad NSE universe without all provider IDs.
@@ -48,7 +48,7 @@ The authoritative mappings are in:
 | Trendlyne | `tlid`, `tlname` | `533`, `hdfc-bank-ltd` | Explicit map |
 | ET/Indiatimes | `companyid` | `9195` | Explicit map |
 | ISIN | `isin` | `INE040A01034` | Explicit universal identifier |
-| MoneyControl/MarketsMojo | `stockid` | `592009` | Explicit shared ID |
+| MarketsMojo | `stockid` | `592009` | Explicit map; MarketsMojo's own `Id`, not a MoneyControl ID |
 | TickerTape | `tickertape_sid` | provider slug | Explicit map |
 | BSE | `scripcode`, `fincode` | numeric | Explicit map |
 
@@ -57,22 +57,21 @@ IDs and symbols because equity IDs and index IDs are different namespaces.
 
 ### 1.1.1 Mapping `stocklist.json` into stock URL templates
 
-As measured on 2026-08-12, `scripts/stocklist.json` has 2,005 rows and 2,001 unique NSE symbols.
-Four symbols are duplicated (`RNAVAL`, `WOCKPHARMA`, `KOPRAN`, and `RATEGAIN`), so a whole-universe
-runner must validate or deduplicate by uppercase `symbol` before scheduling requests. Provider-field
-coverage is intentionally incomplete:
+As measured on 2026-12-22, `scripts/stocklist.json` has 2,592 rows, all with a unique NSE symbol. A
+whole-universe runner should still check for duplicates before scheduling requests. Provider-field
+coverage is incomplete:
 
 | Field | Mapped rows | URL parameter/path forms |
 |---|---:|---|
-| `symbol` | 2,005 | `symbol`, `symbolName`, `exchangeSymbol`; Yahoo path as `{symbol}.NS` |
-| `mcsymbol` | 1,982 | `scId`, `sc_id`, `sc_did`, `scDid`; MoneyControl path segments |
-| `tlid` / `tlname` | 2,004 / 2,004 | Trendlyne numeric ID and company slug |
-| `isin` | 1,981 | Provider endpoints that accept ISIN |
-| `stockid` | 1,832 | `sid`, `stockid`, `stockID`; MarketsMojo and Trading80 |
-| `companyid` | 1,972 | `companyid`, `companyId`; ET/Indiatimes |
-| `tickertape_sid` | 1,812 | TickerTape stock slug/path ID |
-| `fincode` | 1,894 | Finology/Indiatimes `fincode` |
-| `scripcode` | 1,787 | BSE numeric security code |
+| `symbol` | 2,592 | `symbol`, `symbolName`, `exchangeSymbol`; Yahoo path as `{symbol}.NS` |
+| `mcsymbol` | 2,590 | `scId`, `sc_id`, `sc_did`, `scDid`; MoneyControl path segments |
+| `tlid` / `tlname` | 2,264 / 2,263 | Trendlyne numeric ID and company slug |
+| `isin` | 2,592 | Provider endpoints that accept ISIN |
+| `stockid` | 2,539 | `sid`, `stockid`, `stockID`; MarketsMojo and Trading80 |
+| `companyid` | 2,529 | `companyid`, `companyId`; ET/Indiatimes |
+| `tickertape_sid` | 2,543 | TickerTape stock slug/path ID |
+| `fincode` | 2,386 | Finology/Indiatimes `fincode` |
+| `scripcode` | 2,264 | BSE numeric security code |
 
 The generic registry in `endpoint_registry.py` owns this parameter-to-field translation. Each
 endpoint is stored as a template such as:
@@ -129,9 +128,9 @@ Run market-scoped endpoints once, then run the generated stock tasks with bounde
 per-provider rate limits, retries, and a durable `(symbol, endpoint_name)` result key. Report for
 each endpoint: eligible unique symbols, skipped missing mappings, successful non-empty responses,
 schema failures, and HTTP failures. “Whole universe” for an opaque-ID endpoint means every unique
-symbol with that provider ID, not all 2,366 entries in `nseStocks.ts`.
+symbol with that provider ID, not every entry in `nseStocks.ts`.
 
-To expand beyond the 2,001-symbol mapped universe, start from active `nse_stocks`/
+To expand beyond the mapped universe, start from active `nse_stocks`/
 `src/data/nseStocks.ts`, resolve the provider ID through an exact provider search or ISIN-supported
 endpoint, validate the returned NSE symbol/ISIN, and persist the mapping with provenance. Never
 guess `companyid`, `stockid`, `tlid`, `mcsymbol`, `fincode`, or `scripcode`.
@@ -379,15 +378,15 @@ column fallbacks; this exact mistake previously stored profile URLs as stock sym
 
 | Endpoint | Data | Output |
 |---|---|---|
-| `webapi.niftytrader.in/webapi/option/option-chain-data` | Per-stock option chain | `stock_option_features` |
-| `/webapi/Option/oi-time-range` | OI snapshot | `nt_stock_oi_snapshot` |
-| `/webapi/Option/change-oi-time-range` | OI change | `nt_oi_change` |
-| `/webapi/option/oi-pcr-data` | PCR time series | `nt_index_pcr_ts` |
-| `/webapi/Option/dashboard-data` | F&O dashboard | `nt_fno_dashboard` |
-| `/webapi/symbol/stock-index-data` | F&O symbol inventory | mapping cache |
-| `/webapi/Symbol/symbol-expiry-all` | Expiries | read-through |
-| `/webapi/usstock/global-market` | Global market snapshot | read-through |
-| `/webapi/symbol/top-gainers-data` | Movers | read-through |
+| `www.niftytrader.in/api/niftytrader/option/option-chain-data` | Per-stock option chain | `stock_option_features` |
+| `/api/niftytrader/Option/oi-time-range` | OI snapshot | `nt_stock_oi_snapshot` |
+| `/api/niftytrader/Option/change-oi-time-range` | OI change | `nt_oi_change` |
+| `/api/niftytrader/option/oi-pcr-data` | PCR time series | `nt_index_pcr_ts` |
+| `/api/niftytrader/Option/dashboard-data` | F&O dashboard | `nt_fno_dashboard` |
+| `/api/niftytrader/symbol/stock-index-data` | F&O symbol inventory | mapping cache |
+| `/api/niftytrader/Symbol/symbol-expiry-all` | Expiries | read-through |
+| `/api/niftytrader/usstock/global-market` | Global market snapshot | read-through |
+| `/api/niftytrader/symbol/top-gainers-data` | Movers | read-through |
 
 Identifiers are NSE symbols or explicit index names. Authenticated access uses
 `onboarding.niftytrader.in/webapi/Account/login` with `NIFTYTRADER_EMAIL` and
@@ -440,7 +439,7 @@ frapi.marketsmojo.com/Stocks_Thingsknow/thingsknow
 frapi.marketsmojo.com/stocks_Stocksid/returnContri_info
 ```
 
-- Identifier: shared MoneyControl `stockid`; do not create a second guessed ID.
+- Identifier: MarketsMojo's own `Id`, stored as `stockid` (corrected 2026-12-04: it is not a MoneyControl ID).
 - Required header: `Referer: https://www.marketsmojo.com/`.
 - Outputs: `marketsmojo_technical_history`, `marketsmojo_financials_history`,
   `marketsmojo_fintrend_history`, `marketsmojo_shareholding_history`,
@@ -492,8 +491,8 @@ read-through, and screener-list endpoints; downstream database readers are not r
 | ET Marketstats technical | POST | `etapi.indiatimes.com/et-screener/v2/technical-data` | JSON: `viewId`, `firstOperand`, `operationType`, `secondOperand`, `filterValue`, `filterType`, `sort`, `pagesize`, `pageno` | `etMarketstats.ts`, `et-marketstats-post-requests.json` |
 | ET Marketstats intraday | POST | `etapi.indiatimes.com/et-screener/v2/intraday-stats` | JSON: `viewId`, `apiType`, optional `duration`/`timespan`, plus common filter/paging fields | `etMarketstats.ts`, `et-marketstats-post-requests.json` |
 | ET trending screener list | GET | `etmarketsapis.indiatimes.com/ET_TechnicalScreeners/topTrendingScreeners` | Query: `exchangeId`, `pageNumber`, `pageSize`, `innerPageSize` | `marketData.ts` |
-| NiftyTrader live market screener | POST | `webapi.niftytrader.in/webapi/Screener/live-market-filter-data` | Full live boolean/string filter template merged with selected filters | `marketIntelService.ts` |
-| NiftyTrader advanced EOD screener | POST | `webapi.niftytrader.in/webapi/Screener/advance-eod-screener-filter` | Full EOD technical/candlestick filter template merged with selected filters | `marketIntelService.ts` |
+| NiftyTrader live market screener | POST | `www.niftytrader.in/api/niftytrader/Screener/live-market-filter-data` | Full live boolean/string filter template merged with selected filters | `marketIntelService.ts` |
+| NiftyTrader advanced EOD screener | POST | `www.niftytrader.in/api/niftytrader/Screener/advance-eod-screener-filter` | Full EOD technical/candlestick filter template merged with selected filters | `marketIntelService.ts` |
 
 Inventory measured from repository sources on 2026-08-12:
 
@@ -518,11 +517,11 @@ localhost/AlphaQuant Python bridges, notifications, Telegram, or AI-generation r
 | ETNow | `screener.indiatimes.com/screener/v2/screenerByScreenerIdForWeb` | Saved-screener body listed in Section 3.8 | Screener membership |
 | ET Marketstats | `etapi.indiatimes.com/et-screener/v2/technical-data` | Operand tuple plus filter and paging fields | Technical/fundamental screener rows |
 | ET Marketstats | `etapi.indiatimes.com/et-screener/v2/intraday-stats` | `apiType`, optional duration/timespan, filter and paging fields | Intraday screener rows |
-| NiftyTrader | `webapi.niftytrader.in/webapi/Analysis/stock-industry-data` | JSON: `{ "symbol": "<lowercase NSE symbol>" }` | Industry-relative stock data |
-| NiftyTrader | `webapi.niftytrader.in/webapi/Analysis/stock-analysis-data` | Same symbol body | Stock analysis data |
-| NiftyTrader | `webapi.niftytrader.in/webapi/Analysis/stock-financial-data` | Same symbol body | Stock financial data |
-| NiftyTrader | `webapi.niftytrader.in/webapi/Screener/live-market-filter-data` | Complete live filter template from `marketIntelService.ts` | Live multi-filter screener |
-| NiftyTrader | `webapi.niftytrader.in/webapi/Screener/advance-eod-screener-filter` | Complete EOD filter template from `marketIntelService.ts` | EOD technical/candlestick screener |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Analysis/stock-industry-data` | JSON: `{ "symbol": "<lowercase NSE symbol>" }` | Industry-relative stock data |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Analysis/stock-analysis-data` | Same symbol body | Stock analysis data |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Analysis/stock-financial-data` | Same symbol body | Stock financial data |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Screener/live-market-filter-data` | Complete live filter template from `marketIntelService.ts` | Live multi-filter screener |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Screener/advance-eod-screener-filter` | Complete EOD filter template from `marketIntelService.ts` | EOD technical/candlestick screener |
 | MarketsMojo | `frapi.marketsmojo.com/apiv1/financials/get-financials` | JSON: `sid`, `exchange`, `period='q'`, `card=1`, `page`, `type=0`, `qtype='qoq'` | Paginated quarterly statements |
 | MarketsMojo | `frapi.marketsmojo.com/stocks/finTrendGraph?cid=34` | JSON: `stock_id`, `exchange`, `cid=34` | Historical financial-trend score |
 
@@ -1248,7 +1247,7 @@ smartoptions.trendlyne.com
 thehindubusinessline.com / www.thehindubusinessline.com
 ticker.finology.in
 trendlyne.com
-webapi.niftytrader.in / www.niftytrader.in
+www.niftytrader.in
 www.cnbctv18.com
 www.ft.com
 www.livemint.com

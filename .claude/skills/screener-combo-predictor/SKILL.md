@@ -46,7 +46,7 @@ already dead. **Do not spend a session rediscovering them.**
 
 ### A1. Decompose names into concept tags
 
-`src/server/screener_name_concepts.py` (pure, no DB, 22 tests in
+`src/server/screener_name_concepts.py` (pure, no DB, tests in
 `src/server/tests/test_screener_name_concepts.py`).
 
 ```bash

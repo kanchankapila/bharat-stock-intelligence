@@ -13231,3 +13231,14 @@ Closed AF-20261127-06, AF-20261120-02 and AF-20261119-24 on live reads (11:22-11
 - 2026-12-22 ~10:00 IST: the remaining 39,056 stale-price confluence labels corrected (AF-20261222-09 closed).
 - 2026-12-22 ~10:05 IST: 16 renamed stocks got their earlier price history (6,519 bars, AF-20261222-05 closed); the evening reconcile does it from now on. Renamed names are counted twice by two panel loaders (AF-20261222-10).
 - 2026-12-22: the screener-label check passes with its count as information (owner decision, AF-20261217-03); needs a `bharat-server` restart.
+
+## 2026-12-22 (Claude, cloud) - review of the guidance .md files
+
+Origin: the owner asked whether the critical `.md` files are correct and not stale. Checked CLAUDE.md, the rules, skills, commands, agent docs, README and the data guides against the code. No code changed, and nothing was checked against the production database.
+
+- **Wrong instructions, not just old counts.** `verify-gate-runner` said a pass there means the Stop hook passes, that the hook runs at commit and in CI, and that `schema:drift` rebuilds the test schema. None is true: the hook sees only uncommitted files changed with the edit tools and accepts any one test command, CI has its own jobs, and `schema:drift` only compares.
+- **Two docs contradicted the rules that override them.** `DATA_FETCHING_GUIDE.md` still gave NiftyTrader's retired host and a parser that turns a missing price into 0.0; `DATA_SOURCE_INTEGRATION_GUIDE.md` still called `stockid` a MoneyControl ID.
+- **`deploy-and-verify` and `deploy-reliability-review` did not know `scripts/deploy_on_pull.mjs` exists.** Both now say it migrates and restarts services, so it needs the owner's approval (AF-20261210-02).
+- **Three audits were never in the weekend rotation** (`performance-audit`, `security-audit`, `deploy-reliability-review`). They are now group 5, and the cycle is 6 weeks.
+- New bug classes go to the area file; seven documents still sent them to the index, `recurring-bugs.md`.
+- Not verified: two NiftyTrader paths (max pain, F&O ban list) were mapped to the new host from the old one and are marked unprobed in the guide.

@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 ## Verified current state — do not propose against an imagined baseline
 
-- **Deployment is pm2 on a single host** (`ecosystem.config.cjs`): 5 long-lived services plus
+- **Deployment is pm2 on a single host** (`ecosystem.config.cjs`): long-lived services plus
   one-shot `cron_restart` jobs (`pg-backup-nightly`, `bqa-daily`; `cronApp`: `autorestart:false`). pm2
   replaced `concurrently` after `alphaquant-api` (:8002) silently died and stock scores went
   stale **for weeks**.
@@ -32,9 +32,12 @@ Proposing K8s here is the failure mode, not the solution.
 
 `.ts` is not hot-reloaded; `pm2 restart bharat-server` is a step humans forget. **"server N
 commits behind HEAD" is a recurring audit finding (AF-14).** The documented manual check is
-comparing `pm_uptime` against the fix commit's timestamp — **automate exactly that**. Design the
-smallest reliable thing: a deploy script or post-merge hook that restarts what changed and then
-verifies it actually restarted, rather than assuming.
+comparing `pm_uptime` against the fix commit's timestamp — **automate exactly that**.
+The mechanism exists: `scripts/deploy_on_pull.mjs` (`npm run deploy:pull`), `scripts/lib/deployPlan.mjs`
+and the opt-in `.githooks/post-merge`. It is off unless the host sets `core.hooksPath` and
+`DEPLOY_ON_PULL=1`; enabling it is the owner's open decision (AF-20261210-02). Review that code
+and whether it is in use (`npm run deploy:status`); do not design a second one. Do not run it
+without approval: it migrates and restarts services.
 
 ### B. Written ≠ applied ≠ installed
 
@@ -86,10 +89,10 @@ row) — an enumerated column list only ever guards what someone remembered to a
 
 ### E. CI gaps
 
-- **The workflow's own top comment is stale** — it claims "vitest uses an in-memory SQLite DB …
-  never `USE_POSTGRES`" while the job body directly below runs a Postgres service. Fix it. This is
-  the "deleting a thing does not delete the docs pointing at it" class.
-- Does CI run `scripts/check_recurring_bugs.py`, `npm run schema:drift`, and `verify-gate.mjs`?
+- CI runs `scripts/check_recurring_bugs.py` on changed files only, so an old instance in an untouched
+  file never fails it. Does anything run it over the whole tree, or run `npm run schema:drift`?
+- Can an early step (the dependency security check) stop the job before the tests run? A red run
+  with skipped tests says nothing about the code.
 - **Does any lane green-by-skipping?** The `python-tests` job's own comment warns that a
   service-less runner turns ~37 files **green by skipping** — confirm `pytest_sessionfinish`'s
   non-zero-exit guard actually prevents this, and that `vitest.globalSetup.ts` still throws.

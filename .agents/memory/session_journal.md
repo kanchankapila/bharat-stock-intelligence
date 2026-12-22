@@ -1001,3 +1001,9 @@ Shadow arm pushed and live. Open from the checks: AF-20261127-01/-02/-03. Check 
 - One name matching a vendor exactly (ADANIPOWER) is an anecdote: 50 names showed 88-93% agreement within 1%. Measure the share before writing "equals".
 - CMOTS `QuarterlyResults` payloads number the same lines differently for C and S (`RID`), so key by name; `RID 0` rows are headers; vendor zeros mean not-applicable.
 - `ConnWrapper` returns a `DATE` column as ISO text, so a set built from rows never matches `date` objects: compare ISO strings.
+
+## 2026-12-22 (Claude, cloud) - guidance .md review
+
+- When a rule corrects a guide, fix the guide too: `data-sources.md` had overridden the NiftyTrader host and the MarketsMojo `stockid` for weeks while both data guides kept the wrong value.
+- A quiet `verify-gate.mjs` is not proof of testing: it misses committed work and shell edits, and any one test file satisfies it.
+- `scripts/deploy_on_pull.mjs` restarts services unless `DEPLOY_ON_PULL_RESTART=0`; use `--dry-run` to see the plan.

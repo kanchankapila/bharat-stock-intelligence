@@ -1,5 +1,5 @@
 ---
-description: Sweep the 258 Python and 106 TypeScript test files for suites that are green while protecting nothing — tests that reimplement the logic under test, derive their expectation from the constant being tested, guard a hand-enumerated allowlist, or leak shared env state between workers
+description: Sweep the Python and TypeScript test files for suites that are green while protecting nothing — tests that reimplement the logic under test, derive their expectation from the constant being tested, guard a hand-enumerated allowlist, or leak shared env state between workers
 disable-model-invocation: true
 ---
 
@@ -8,11 +8,11 @@ disable-model-invocation: true
 `.claude/rules/bugs-testing-env.md`'s "Testing" section documents six ways a suite here has been
 **100% green while protecting nothing**, and the CLAUDE.md definition-of-done rule ("negative-control
 your tests") exists because three separate suites were found in that state. `verify-gate.mjs`
-blocks completion on tests-*passed*, which proves the code runs, not that any test would fail if
+only checks that some test command passed, which proves the code runs, not that any test would fail if
 the bug came back. This audit is the only thing that asks the second question.
 
-Scope: 258 `.py` tests under `src/server/tests/` + `src/server/__tests__/`, 106 `*.test.ts` under
-`src/`. Sweep by signature; do not read all 364 files.
+Scope: the `.py` tests under `src/server/tests/` and `src/server/__tests__/`, and `*.test.ts(x)` under
+`src/`. Sweep by signature; do not read every file.
 
 ## 1. Tests that reimplement the logic under test
 

@@ -60,4 +60,4 @@ degraded, or presents every score with identical visual conviction.
 
 Per surface reviewed: the specific NULL/stale/empty state tested, what actually rendered
 (screenshot if driven live), and whether it's indistinguishable from a healthy state. Rank by
-how many users would see it — the default v6 shell's surfaces outrank a v1-only legacy view.
+how many users would see it — a page in the main v1 navigation (`src/v1/V1Routes.tsx`) outranks one few people open.
