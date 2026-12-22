@@ -351,3 +351,19 @@ def test_printed_report_marks_own_cost_low_data_even_when_the_flat_cost_flag_is_
     line = [l for l in buf.getvalue().splitlines() if l.lstrip().startswith("published")][0]
     flat, own = line.split("|")
     assert "LOW-DATA" not in flat and "LOW-DATA" in own
+
+
+def test_the_scorecard_arms_follow_the_vix_adjusted_regime(monkeypatch):
+    from pg_test_support import pg_memory_conn
+    con = pg_memory_conn()
+    sess = _seed(con, n_sess=60, calls_last=10)
+    con.execute("UPDATE unified_recommendations_history SET regime = 'HIGH_VOL'")
+    con.execute("CREATE TABLE macro_asset_prices (date DATE, symbol TEXT, close DOUBLE PRECISION)")
+    con.execute("INSERT INTO macro_asset_prices VALUES ('2020-01-01', 'INDIAVIX', 12.0)")
+    con.commit()
+    seen = {}
+    real = S.A.arm_scores
+    monkeypatch.setattr(S.A, "arm_scores", lambda calls, *a, **k: seen.update(r=set(calls["regime"])) or real(calls, *a, **k))
+    out = S.build_scorecard(con, str(sess[-10].date()))
+    con.close()
+    assert "weight_regime_error" not in out and seen["r"] == {"SIDEWAYS"}

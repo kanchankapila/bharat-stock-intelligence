@@ -316,6 +316,11 @@ def build_scorecard(con, since: str) -> dict:
            "rows": [], "ic_series": {}, "dispersion": {}, "calibration": load_calibration(con, since)}
     if calls.empty:
         return out
+    try:
+        calls["regime"] = A.weight_regime(calls["regime"], calls["generated_at"], A.load_ranker_vix(con))
+    except Exception as e:                                  # a shadow arm must not take the scorecard down
+        con.rollback()
+        out["weight_regime_error"] = f"{type(e).__name__}: {e}"[:300]
     vol, idx_regime, breadth = load_market_state(con, since)
     calls = calls.merge(vol.rename(columns={"date": "session"}), on=["symbol", "session"], how="left")
     try:

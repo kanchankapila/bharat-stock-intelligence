@@ -8,8 +8,8 @@ Ledger: 400 rows, **172 open**, 228 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
-| Needs a user decision | 41 |
-| Deploy-pending (restart / migration needed) | 21 |
+| Needs a user decision | 40 |
+| Deploy-pending (restart / migration needed) | 22 |
 | Calendar-blocked (waiting on elapsed time) | 46 |
 | Depends on another row | 7 |
 | Evidence / measurement required | 43 |
@@ -38,7 +38,7 @@ Ledger: 400 rows, **172 open**, 228 closed. Source: `docs/audit-findings.md`.
 
 ## Open items by what blocks them
 
-### Needs a user decision (41)
+### Needs a user decision (40)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -81,10 +81,9 @@ Ledger: 400 rows, **172 open**, 228 closed. Source: `docs/audit-findings.md`.
 | AF-20261221-12 | 2026-12-21 | FIX | data-integrity / residual-off-exchange-bars | OPEN: needs a user decision (production write, about 1,400 bars, small gaps). Next: `repair_single_bars.py --sweep-bhavcopy` with a lower floor for the part-day prints; check the 78 scaled or mixed names against TEJ bef… | 2026-12-28 |
 | AF-20261221-15 | 2026-12-21 | INVESTIGATE | schema-hygiene / retired-empty-tables | Needs a user decision: drop the three tables with their readers and docs, or keep them. Recheck: 2026-12-28. | 2026-12-28 |
 | AF-20261221-16 | 2026-12-21 | INVESTIGATE | naming / one-name-two-meanings | Needs a user decision: expose an `rsi_14` name through a `semantic.*` view (migration), keeping the base columns. Recheck: 2026-12-28. | 2026-12-28 |
-| AF-20261222-16 | 2026-12-22 | EVIDENCE | measurement / shadow-arms-use-the-raw-regime | Open, needs a user decision, because the arms are under a frozen protocol and one is close to the bar. Recommended: use the VIX-adjusted regime in all arms from before the gate can pass, declared here before anyone read… | 2026-12-29 |
 | AF-20261222-07 | 2026-12-22 | EVIDENCE | grading / signal-outcomes-never-rescales-for-splits | Fixed and regraded in production 2026-12-22 09:25 IST on the owner's yes; both graders live: `ml-api` restarted 09:47:31 IST 2026-12-22 with no job active, after commit 5a1e04de, and the confluence tracker is spawned. C… | 2026-12-29 |
 
-### Deploy-pending (restart / migration needed) (21)
+### Deploy-pending (restart / migration needed) (22)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -108,6 +107,7 @@ Ledger: 400 rows, **172 open**, 228 closed. Source: `docs/audit-findings.md`.
 | AF-20261222-13 | 2026-12-22 | FIX | monitoring / lift-alert-can-never-fire | Fixed on branch `claude/project-thread-a07y85`: the last reading of each ISO week travels inside the `accuracy_scorecard` value. DEPLOY-PENDING until merged and pulled (spawned script, no restart). It stays quiet until… | 2026-12-23 |
 | AF-20261222-14 | 2026-12-22 | FIX | canonical-read / strategy-performance-serves-old-runs | Fixed on branch `claude/project-thread-a07y85`: `ml.router.ts` (five reads) and the chatbot's `get_signal_accuracy` take the newest run only; by-regime reads the `nifty_regime` segment. No row is deleted. DEPLOY-PENDING… | 2026-12-23 |
 | AF-20261222-15 | 2026-12-22 | FIX | measurement / alpha-vs-nifty-wrong-window | Fixed on branch `claude/project-thread-a07y85`: next session's open to the close on `check_date`, as the grader trades. Vectorised: 20,000 rows took 8.2 s, now 0.01 s, and the step did five passes over about 245,000 row… | 2026-12-23 |
+| AF-20261222-16 | 2026-12-22 | EVIDENCE | measurement / shadow-arms-use-the-raw-regime | Owner decided 2026-12-22: correct all trial rankings. Declared before any result was read under it: every `reblend*` arm, the `reblend_learned` prior and the paper book's `reblend_no_ml` now use the ranker's own rule, w… | 2026-12-23 |
 | AF-20261222-08 | 2026-12-22 | FIX | jobs / bullmq-6-job-scheduler-migration | Timing decided by the owner 2026-12-22 10:22 IST: after the close today. One session has it planned for about 17:21-17:45 IST; do not restart `bharat-server` before then (`node_modules` still holds 5.81.6 while the code… | 2026-12-23 |
 
 ### Calendar-blocked (waiting on elapsed time) (46)
