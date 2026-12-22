@@ -145,7 +145,7 @@ describe('session-scoped edits (concurrent dirty tree)', () => {
   });
 });
 
-// AF-20261222-12: each case below passed the gate before 2026-12-22.
+// AF-20261222-17: each case below passed the gate before 2026-12-22.
 describe('a run counts only when it shows a pass, after the last edit, on the whole suite', () => {
   const FULL = 'python -m pytest src/server/__tests__/ src/server/tests/ tests/chatbot/ -q';
   const ONE = 'python -m pytest src/server/tests/test_some_fetcher.py -q';

@@ -13232,9 +13232,9 @@ Closed AF-20261127-06, AF-20261120-02 and AF-20261119-24 on live reads (11:22-11
 - 2026-12-22 ~10:05 IST: 16 renamed stocks got their earlier price history (6,519 bars, AF-20261222-05 closed); the evening reconcile does it from now on. Renamed names are counted twice by two panel loaders (AF-20261222-10).
 - 2026-12-22: the screener-label check passes with its count as information (owner decision, AF-20261217-03); needs a `bharat-server` restart.
 
-## 2026-12-22 (Claude, cloud) - checks on Claude's own work (AF-20261222-12, -13, -14)
+## 2026-12-22 (Claude, cloud) - checks on Claude's own work (AF-20261222-17, -18, -19)
 
-- The Stop gate accepted unverified work in nine ways (list in AF-20261222-12). It now reads the test summary in the output, not the exit status, and compares it with the last edit.
+- The Stop gate accepted unverified work in nine ways (list in AF-20261222-17). It now reads the test summary in the output, not the exit status, and compares it with the last edit.
 - CI: the dependency check had been hiding the unit tests. 54 of 63 red `main` runs in December skipped vitest.
-- `npm run scorecard:claude` prints four weekly numbers. First reading: 26 of 48 `main` runs passed, 38 of 42 closed fixes say their test failed without the fix, 87 of 167 open findings are due a recheck. The blind re-check of 10 closed fixes has not been run yet.
+- `npm run scorecard:claude` prints four weekly numbers. First reading: 26 of 48 `main` runs passed, 38 of 42 closed fixes say their test failed without the fix, 87 of 167 open findings are due a recheck. First blind re-check of 10 closed fixes: 8 hold, 1 unclear, 1 broken. The broken one (AF-20261029-95) let a data repair start with a backup that did not hold the data; the gate now checks tables, chunks and read-back.
 - Not run here: anything against production (cloud session).

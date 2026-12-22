@@ -19,7 +19,7 @@
 // counts; a file this session genuinely edited still requires the same real, passing
 // verification it always did.
 //
-// 2026-12-22 (AF-20261222-12): replaying the gate showed it allowed "done" when the session
+// 2026-12-22 (AF-20261222-17): replaying the gate showed it allowed "done" when the session
 // committed first, edited through the shell, created an untracked file, ran the check BEFORE
 // the edit, ran one unrelated test file, piped a failing run into `tail` (exit 0), launched it
 // in the background, or merely named pytest in a commit message; and any path containing

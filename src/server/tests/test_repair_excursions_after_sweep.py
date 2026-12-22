@@ -8,6 +8,8 @@ import sys
 
 import pytest
 
+from pg_test_support import write_fake_dump
+
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
 SIG = '2026-06-01'
 
@@ -39,9 +41,7 @@ def _bars(base):
 
 @pytest.fixture
 def dump(tmp_path):
-    p = tmp_path / 'x.dump'
-    p.write_bytes(b'PGDMP\x01\x0e\x00' + b'\x00' * 64)
-    return str(p)
+    return write_fake_dump(tmp_path, 'signal_excursions')
 
 
 def _stored(m, bars, hd=5):

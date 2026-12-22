@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Weekly scorecard for the correctness of the work Claude does in this repo (AF-20261222-13).
+// Weekly scorecard for the correctness of the work Claude does in this repo (AF-20261222-18).
 //
 //   node scripts/claudeScorecard.mjs                 # print this week's numbers beside the saved ones
 //   node scripts/claudeScorecard.mjs --save          # also store them in docs/claude-scorecard.json
