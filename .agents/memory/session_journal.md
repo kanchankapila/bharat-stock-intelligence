@@ -974,6 +974,14 @@ Shadow arm pushed and live. Open from the checks: AF-20261127-01/-02/-03. Check 
 - Added six data-quality checks (zero price, outside exchange range, copied bars, impossible outcomes, core daily, core intraday).
 - Re-run intraday setups on the repaired bars: all three still lose after costs.
 
+## 2026-12-21 (Claude) - chatbot profile size and debt unit (AF-20261221-18, -19)
+
+- First prompt trim went live 18:53:08; AGI answered (HTTP 200, Hold, matches the official row).
+- It dropped four sections for large caps: signal reasoning text used most of the budget. A second trim (5 signals, short reasons) fits LT, SBIN and AGI in the model.
+- `debt_to_equity` is stored as a percent; the chatbot and `mcpServer.ts` now divide by 100, and the three pages were fixed the same night.
+- Both went live at the 2026-12-22 00:03:42 restart; LT asked at 08:25 returned every section, Strong Buy 89.2, debt 1.05. Rows -18 and -19 closed.
+- Check a size trim on the largest input, not on the one that first failed.
+
 ## 2026-12-21 (Claude, scheduled) - weekly signal-accuracy review
 
 - Grade signal rows from the first open after `created_at`: no live source writes before its own signal date's open any more. Keep only symbols in `nse_universe_history` that day, or retired aliases (POLICYBAZAAR) count twice.

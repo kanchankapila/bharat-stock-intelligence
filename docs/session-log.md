@@ -13171,6 +13171,14 @@ Closed AF-20261127-06, AF-20261120-02 and AF-20261119-24 on live reads (11:22-11
 - Re-run intraday setups on the repaired bars: all three still lose after costs.
 - Owner said yes: the Options page no longer labels stocks Bullish or Bearish from the put-call ratio (AF-20261221-17). Pushed with the glossary; CI passed.
 
+## 2026-12-21 (Claude) - chatbot profile size and debt unit (AF-20261221-18, -19)
+
+- First prompt trim went live 18:53:08; AGI answered (HTTP 200, Hold, matches the official row).
+- It dropped four sections for large caps: signal reasoning text used most of the budget. A second trim (5 signals, short reasons) fits LT, SBIN and AGI in the model.
+- `debt_to_equity` is stored as a percent; the chatbot and `mcpServer.ts` now divide by 100, and the three pages were fixed the same night.
+- Both went live at the 2026-12-22 00:03:42 restart; LT asked at 08:25 returned every section, Strong Buy 89.2, debt 1.05. Rows -18 and -19 closed.
+- Check a size trim on the largest input, not on the one that first failed.
+
 ## 2026-12-21 (Claude, scheduled) - weekly signal-accuracy review
 
 - First run recorded here since 2026-08-22. Graded 86 sessions of pre-open rankings and every live signal source; tables in `research/out/signal-accuracy-weekly-20261221/`.
