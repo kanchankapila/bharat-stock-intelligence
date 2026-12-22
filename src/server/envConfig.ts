@@ -56,6 +56,9 @@ export function validateEnv(): void {
     if (!process.env.AWS_ACCESS_KEY_ID || !process.env.AWS_SECRET_ACCESS_KEY) {
       WARN.push('AI_PROVIDER is set to "bedrock" but AWS credentials (AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY) are missing.');
     }
+    if (!process.env.BEDROCK_CLAUDE_MODEL) {
+      WARN.push('AI_PROVIDER is set to "bedrock" but BEDROCK_CLAUDE_MODEL is not; there is no default because every call is billed.');
+    }
   }
 
   for (const w of WARN) console.warn(`[ENV] WARN: ${w}`);

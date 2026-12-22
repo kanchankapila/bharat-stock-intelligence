@@ -42,7 +42,8 @@ process.on('unhandledRejection', (reason: any) => {
 import express from "express";
 import { createServer as createHttpServer } from "http";
 
-import { createServer as createViteServer } from "vite";
+import { chooseFrontendMode, mountBuiltFrontend } from "./src/server/frontendServing";
+import { startExternalHeartbeat } from "./src/server/externalHeartbeat";
 import path from "path";
 import { fileURLToPath } from "url";
 import * as trpcExpress from "@trpc/server/adapters/express";
@@ -554,21 +555,21 @@ async function startServer() {
     Sentry.setupExpressErrorHandler(app);
   }
 
-  // Vite middleware for development
-  if (process.env.NODE_ENV !== "production") {
+  const distPath = path.join(process.cwd(), "dist");
+  const frontend = chooseFrontendMode(distPath);
+  if (frontend.warning) log.error(`[FRONTEND] ${frontend.warning}`);
+  if (frontend.mode === "build") {
+    mountBuiltFrontend(app, distPath);
+  } else {
+    // Imported here so the built mode never loads Vite or its file watcher.
+    const { createServer: createViteServer } = await import("vite");
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: "spa",
     });
     app.use(vite.middlewares);
-  } else {
-    // Production static files
-    const distPath = path.join(process.cwd(), "dist");
-    app.use(express.static(distPath));
-    app.get("*", (req, res) => {
-      res.sendFile(path.join(distPath, "index.html"));
-    });
   }
+  console.log(`[FRONTEND] serving ${frontend.mode === "build" ? "the published build in dist/" : "the working tree through Vite"}`);
 
   // PHASE 3.2: Create HTTP server and attach WebSocket service
   const httpServer = createHttpServer(app);
@@ -599,6 +600,7 @@ async function startServer() {
   httpServer.listen(PORT, "0.0.0.0", () => {
     console.log(`🚀 Server running on http://localhost:${PORT}`);
     console.log(`📡 WebSocket signals available on ws://localhost:${PORT}/signals`);
+    startExternalHeartbeat();
   });
 }
 

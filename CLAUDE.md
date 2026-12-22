@@ -2,7 +2,7 @@
 
 Real-time Indian stock market (NSE/BSE) research and decision-support platform. Express + tRPC
 backend, React 19 + Vite frontend, PostgreSQL/TimescaleDB, BullMQ jobs, 349 non-test Python modules
-in `src/server/` (101 `*_fetcher.py` plus ML engines, jobs and helpers; 950 `.py` files including tests).
+in `src/server/` (101 `*_fetcher.py` plus ML engines, jobs and helpers; 951 `.py` files including tests).
 
 **Goal:** help one investor decide what to buy, sell or avoid in NSE/BSE cash equities, using the data we collect and methods that
 survive testing. **State (2026-12-21): nothing here has a proven edge after costs.** Work that improves data correctness,
@@ -117,8 +117,9 @@ Query before reading source files: `& (Get-Content graphify-out/.graphify_python
 - **v1 (`src/v1/V1Routes.tsx`) is the only route tree** (TALA at `/tala/*` aside); a fix lands there or it does
   not ship. **Before editing a component, confirm a route renders it** (grep its import). Do not add another surface.
 - **What goes live when:** server `.ts` and the long-running Python services need a restart. Python scripts that jobs spawn are read fresh on
-  every run. **Files the browser loads (`src/components`, `src/v1`, `src/lib`, CSS) are live the moment you save them**, committed or not:
-  production serves them through Vite. Open the page after editing one (AF-20261221-22).
+  every run. **Files the browser loads (`src/components`, `src/v1`, `src/lib`, CSS)**: with `SERVE_FRONTEND=build` in production's `.env`
+  they go live only when `npm run web:release` passes, no restart needed. Without that line Vite serves the working tree and a save is live
+  at once, committed or not. The server logs which at boot (`[FRONTEND] serving ...`). Open the page after a change (AF-20261221-22, AF-20261222-82).
 
 ## Conventions
 

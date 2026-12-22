@@ -163,9 +163,6 @@ async function probeLastRunAt(scriptId: ScriptId): Promise<string | null> {
     case 'ml-ensemble-train':
       row = await dbGet("SELECT MAX(trained_at) as t FROM model_registry WHERE model_name='ensemble'");
       break;
-    case 'strategy-optimizer':
-      row = await dbGet("SELECT MAX(snapshot_at) as t FROM screener_weight_history");
-      break;
     case 'ohlcv-backfill':
       row = await dbGet("SELECT MAX(date) as t FROM stock_ohlcv");
       break;
@@ -266,10 +263,6 @@ async function getScriptStats(scriptId: ScriptId): Promise<Record<string, number
       case 'ml-ensemble-train': {
         const m = await dbGet("SELECT cv_roc_auc, training_samples FROM model_registry WHERE model_name='ensemble' ORDER BY trained_at DESC LIMIT 1") as any;
         return m ? { auc: m.cv_roc_auc?.toFixed(4) ?? 'N/A', samples: m.training_samples } : {};
-      }
-      case 'strategy-optimizer': {
-        const w = await dbGet("SELECT optimized_win_rate, improvement_pct FROM screener_weight_history ORDER BY snapshot_at DESC LIMIT 1") as any;
-        return w ? { winRate: (w.optimized_win_rate * 100).toFixed(1) + '%', improvement: w.improvement_pct?.toFixed(2) + '%' } : {};
       }
       case 'ohlcv-backfill':
         // Display-only magnitudes — a live COUNT(*) here scanned the 42M-row hypertable on

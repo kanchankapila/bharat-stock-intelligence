@@ -8,6 +8,7 @@ env/
 # Build and coverage output
 build/
 dist/
+dist-next/
 coverage/
 *.tsbuildinfo
 
