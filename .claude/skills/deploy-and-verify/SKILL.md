@@ -15,16 +15,25 @@ or `pytest` run, both of which only prove the code runs, not that it's live or c
 
 | Change touches | Action required | It is NOT live until |
 |---|---|---|
-| `*.ts`/`*.tsx` reachable from `server.ts` | `pm2 restart bharat-server` | `pm_uptime` (below) postdates the fix commit |
-| `*.py` under `src/server/python_api.py`'s surface | `pm2 restart ml-api` | same |
-| `src/server/chatbot/*.py` | `pm2 restart chatbot` | same |
-| `backend-python/*.py` | `pm2 restart alphaquant-api` | same |
+| `server.ts`, `src/server/**/*.ts`, `src/shared/`, `src/data/` | `pm2 restart bharat-server` | `pm_uptime` (below) postdates the fix commit |
+| browser files (`src/components`, `src/v1`, `src/lib`, CSS) | none: Vite serves them live on save, committed or not | the page has been opened and checked |
+| `src/server/*.py` imported by a long-running service | restart each service that imports it: `ml-api`, `chatbot`, `engine-worker` | same as the first row |
+| `src/server/*.py` that jobs only spawn | none: read fresh on every run (section 5) | a run after the save wrote the expected rows |
+| `src/server/chatbot/*.py` | `pm2 restart chatbot` | same as the first row |
+| `backend-python/*.py` | `pm2 restart alphaquant-api` | same as the first row |
+| `bharat_alpha/` code used by the scheduler | `pm2 restart bqa-scheduler` | same as the first row |
 | a new/changed migration file | `npm run migrate:up` against the **real** `POSTGRES_URL` | the column/table exists in production `information_schema`, not just a local/throwaway DB |
 | a new package (`package.json`/`requirements.txt` entry) | `npm install` / install into the **correct venv** (`backend-python/venv`, not bare `python`) | the import actually resolves in the running process, not just on disk |
 | BullMQ queue/cron definition (`queues.ts`, `jobs/*.jobs.ts`) | process restart AND check the job actually re-registers on the new schedule | next scheduled fire happens at the new time, confirmed via logs, not just the schedule table read back |
 
 If the task touched more than one of these, do all of them — a session that restarts the server
 but not the ML API on a change spanning both leaves half the fix undeployed with no error.
+
+`scripts/lib/deployPlan.mjs` holds the same mapping as tested code; `node scripts/deploy_on_pull.mjs --dry-run`
+prints the plan without acting. Without `--dry-run`, that script (also `npm run deploy:pull`, and the opt-in
+`.githooks/post-merge`) **migrates, installs and restarts services**. `DEPLOY_ON_PULL_RESTART=0` turns off only the
+restarts. There is no standing approval to restart, so ask the owner before running it. `npm run deploy:status`
+shows what was last deployed that way.
 
 ## 2. Restart safely, then confirm identity, not just uptime
 

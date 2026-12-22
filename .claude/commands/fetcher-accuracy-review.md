@@ -18,7 +18,7 @@ grep -rlE "requests\.(get|post)|curl_cffi|httpx\.(get|post|Client)" src/server -
 
 Cross-reference against `TABLE_FRESHNESS_CHECKS` (`dataQualityChecks.ts`) and `test_live_datasource_*`/`*.test.ts` files the same way — union the two lists, don't just walk one.
 
-This is ~80 fetchers as of 2026-08-13, and the checklist below (especially §1's "run the live check yourself" and §3's "actually run it") does not compress to a one-line-per-file skim without losing the thing that makes it worth running — that's what `/data-coverage-audit` is for (fast, mechanical, artifact-presence only: does a test/check exist at all, not whether the fetcher is *correct*). Given the size, **before running the full sweep, tell the user the fetcher count and ask how to execute it** — depth-per-fetcher and parallelism are both real tradeoffs here, not a default to assume silently:
+Count them first (`ls src/server/*_fetcher.py`). The checklist below (especially §1's "run the live check yourself" and §3's "actually run it") does not compress to a one-line-per-file skim without losing the thing that makes it worth running — that's what `/data-coverage-audit` is for (fast, mechanical, artifact-presence only: does a test/check exist at all, not whether the fetcher is *correct*). Given the size, **before running the full sweep, tell the user the fetcher count and ask how to execute it** — depth-per-fetcher and parallelism are both real tradeoffs here, not a default to assume silently:
 
 - **Triage first, deep-dive second**: run `/data-coverage-audit`'s artifact-presence check across all of them (cheap), then apply this skill's full 6-point review only to the ones that are missing an artifact or look structurally unusual — not to the ones that already have both a passing live test and a freshness check.
 - **Full depth on all of them**: every fetcher gets the complete checklist, run inline, sequentially. Slow and expensive but genuinely thorough — pick this only if the user says so, or if they've explicitly authorized parallel/background agents to split the work.
@@ -29,7 +29,7 @@ When reviewing a single fetcher from a diff (the common case — a PR touches on
 ## 1. Identifier resolution
 
 - Does it resolve the provider's id through `stocklist.ts`/`getStockMapping` (or, for indices, `getIndexMapping`) first, autocomplete API second, ISIN fallback third — never constructed by convention? Grep the fetcher for a hardcoded suffix/prefix pattern (`.NS`, string concatenation onto `symbol`) that isn't one of the two documented derivable cases (Yahoo `.NS`/`.BO`).
-- If the provider has its own opaque id, is it in `StockMapping` (or a documented reuse of an existing id, like MarketsMojo reusing MoneyControl's `stockid`) — not invented ad hoc in this fetcher alone?
+- If the provider has its own opaque id, is it in `StockMapping` (or a documented reuse of an existing id, like Trading80 using the MarketsMojo `stockid`) — not invented ad hoc in this fetcher alone?
 - **Run the live check yourself, don't take the diff's word for it**: pick one real symbol, call the fetcher's own resolver, confirm the id it returns actually looks like the provider's id shape (numeric string, opaque code, whatever the table in `data-sources.md` says) — not a URL, not the ticker itself. The `tlid` incident (412 rows silently holding the symbol instead of a numeric id, 18.4% of the universe permanently 404ing) was invisible without this check for its entire life.
 
 ## 2. Primary key
@@ -85,4 +85,4 @@ Walk `recurring-bugs.md`'s table against this diff:
 
 ## 6. Report
 
-Named findings only — file, line, the specific rule violated, a live trace if you can run one. Anything durable (a new bug shape, not just an instance of a listed one) goes into `.claude/rules/recurring-bugs.md`, not just this review's output.
+Named findings only — file, line, the specific rule violated, a live trace if you can run one. Anything durable (a new bug shape, not just an instance of a listed one) goes into the matching `.claude/rules/bugs-*.md` area file (`recurring-bugs.md` is the index), not just this review's output.
