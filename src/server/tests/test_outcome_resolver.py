@@ -124,6 +124,18 @@ def test_neutral_outcome():
     assert get_row(conn, 'ICICIBANK')[0] == 'NEUTRAL'
 
 
+def test_a_published_stop_is_rescaled_to_back_adjusted_bars():
+    """AF-20261222-07: after a 5:1 split the stop of 95 sat above every rescaled bar near 20 and booked a STOP_LOSS."""
+    conn = make_db()
+    seed_flat_history(conn, 'SPL', price=20.0)
+    add_signal(conn, 'SPL', stop_loss='95')                  # cmp 100 when published
+    conn.execute("INSERT INTO stock_ohlcv (symbol,date,open,high,low,close,volume) VALUES ('SPL',?,20,20,20,20,100000)", (SIGNAL_DATE,))
+    add_exit_bar(conn, 'SPL', open_=20.0, high=21.2, low=19.9, close=21.0)
+    conn.commit()
+    resolve(conn)
+    assert get_row(conn, 'SPL')[0] == 'WIN'
+
+
 def test_pending_when_no_ohlcv():
     conn = make_db()
     seed_flat_history(conn, 'WIPRO')

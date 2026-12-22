@@ -17,6 +17,7 @@ import sys
 from datetime import datetime, timedelta
 
 from db_compat import connect
+from outcome_resolver import BASIS_SEAM_MIN, _awaiting_rescale
 
 HORIZONS = [1, 3, 7, 14, 30]
 
@@ -34,6 +35,15 @@ def get_ohlcv_close_cached(ohlcv_cache, symbol: str, date_str: str):
         if close is not None:
             return close, target
     return None, None
+
+def entry_on_bar_basis(conn, symbol: str, day: str, price: float, bar_close) -> float:
+    """The snapshot price on the basis of today's bars. stock_ohlcv is rescaled after a split, the stored snapshot is
+    not, so BANSALWIRE (5:1) read -81.8% (AF-20261222-07). The factor is the rescaled close over that day's raw one."""
+    if not bar_close or abs(bar_close / price - 1) <= BASIS_SEAM_MIN:
+        return price
+    raw = conn.execute("SELECT close FROM nse_universe_history WHERE symbol = ? AND date = ?", (symbol, day)).fetchone()
+    return price * bar_close / float(raw[0]) if raw and raw[0] else bar_close
+
 
 def track_outcomes(conn, relabel: bool = False):
 
@@ -126,6 +136,10 @@ def track_outcomes(conn, relabel: bool = False):
         if signal_date not in session_set:
             continue
         entry_price = float(row['current_price'])
+        closes = ohlcv_cache.get(symbol, {})
+        if all((symbol, signal_date, h) in existing_outcomes for h in HORIZONS):
+            continue
+        entry_price = entry_on_bar_basis(conn, symbol, signal_date, entry_price, closes.get(signal_date))
 
         for horizon in HORIZONS:
             if (symbol, signal_date, horizon) in existing_outcomes:
@@ -139,6 +153,9 @@ def track_outcomes(conn, relabel: bool = False):
             exit_price, actual_exit_date = get_ohlcv_close_cached(ohlcv_cache, symbol, exit_date)
             if exit_price is None or entry_price <= 0:
                 continue
+            window = sessions[bisect.bisect_right(sessions, signal_date): bisect.bisect_right(sessions, actual_exit_date)]
+            if _awaiting_rescale(entry_price, [(d, closes[d], closes[d], closes[d]) for d in window if d in closes]):
+                continue  # a split in the window is not rescaled yet: a later run grades it
 
             return_pct = (exit_price - entry_price) / entry_price * 100
             outcome = 'WIN' if return_pct > 2.0 else ('LOSS' if return_pct < -2.0 else 'NEUTRAL')

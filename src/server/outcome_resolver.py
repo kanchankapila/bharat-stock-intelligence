@@ -914,6 +914,18 @@ def _resolve_outcomes_batch(
         [(r['symbol'], str(r['signal_date'])[:10], 'AFTER_OPEN') for r in rows] +
         [(r['symbol'], r['_exit'], 'GEQ_CLOSE') for r in rows],
     )
+    # The published stop is not back-adjusted but the bars are: move it onto the bars' basis (AF-20261222-07),
+    # as the two resolvers below do.
+    _sig_close = {(r[0], r[1]): float(r[2]) for r in conn.execute("""
+        SELECT o.symbol, CAST(o.date AS text), o.close FROM stock_ohlcv o
+        JOIN (SELECT unnest(CAST(? AS text[])) AS s, unnest(CAST(? AS date[])) AS d) k ON k.s = o.symbol AND k.d = o.date
+        WHERE COALESCE(o.is_suspect, 0) = 0 AND o.close > 0
+    """, ([r['symbol'] for r in rows], [str(r['signal_date'])[:10] for r in rows])).fetchall()}
+    for r in rows:
+        r['_level'] = _sig_close.get((r['symbol'], str(r['signal_date'])[:10])) or float(r['entry_price'] or 0)
+        cmp = float(r['entry_price'] or 0)
+        if cmp and r['stop_loss'] and abs(r['_level'] / cmp - 1) > BASIS_SEAM_MIN:
+            r['stop_loss'] = float(r['stop_loss']) * r['_level'] / cmp
     _sl_quads = []
     _bar_triples = []
     for r in rows:
@@ -978,6 +990,8 @@ def _resolve_outcomes_batch(
             continue
 
         exit_target_date = row['_exit']
+        if _awaiting_rescale(row['_level'], _bars_map.get((sym, _norm_iso(next_trading_day), _norm_iso(exit_target_date)), [])):
+            continue
 
         outcome      = None
         exit_price   = None

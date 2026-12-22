@@ -372,3 +372,33 @@ def test_weekend_snapshot_is_not_graded_as_its_own_signal():
     dates = {str(r['signal_date'])[:10] for r in conn.execute(
         "SELECT signal_date FROM signal_outcomes WHERE symbol='WKE'").fetchall()}
     assert dates == {fri.isoformat()}
+
+
+# ─── AF-20261222-07: splits between the snapshot and the exit ─────────────────────
+
+def _split_db(exit_close, signal_close):
+    conn = make_db()
+    conn.execute("CREATE TABLE nse_universe_history (symbol TEXT, date DATE, close REAL)")
+    conn.execute("INSERT INTO nse_universe_history VALUES ('SPL', ?, 1010)", (SIGNAL_DATE,))
+    _seed_confluence_signal(conn, 'SPL', price=1000.0)      # the morning snapshot; the stock closed at 1010
+    _seed_close(conn, 'SPL', 0, signal_close)
+    _seed_close(conn, 'SPL', 1, exit_close)
+    return conn
+
+
+def test_a_split_after_the_snapshot_is_not_a_crash():
+    """BANSALWIRE (5:1) read -81.8%: the stored snapshot price against a back-adjusted close."""
+    conn = _split_db(exit_close=206.0, signal_close=202.0)   # 5:1, bars rescaled: 1010 -> 202
+    track_outcomes(conn)
+    row = conn.execute("SELECT entry_price, return_pct, outcome FROM signal_outcomes WHERE symbol='SPL' AND horizon_days=1").fetchone()
+    assert abs(row[0] - 200.0) < 0.01                        # the snapshot price itself, on the new basis
+    assert abs(row[1] - 3.0) < 0.01
+    assert row[2] == 'WIN'
+
+
+def test_a_split_that_is_not_rescaled_yet_is_left_for_a_later_run(monkeypatch):
+    import confluence_outcome_tracker as t
+    monkeypatch.setattr(t, '_awaiting_rescale', lambda level, bars: bars[-1][3] < 0.8 * level)
+    conn = _split_db(exit_close=206.0, signal_close=1010.0)
+    track_outcomes(conn)
+    assert conn.execute("SELECT count(*) FROM signal_outcomes WHERE symbol='SPL' AND horizon_days=1").fetchone()[0] == 0
