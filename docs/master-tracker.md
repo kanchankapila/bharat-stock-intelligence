@@ -4,7 +4,7 @@
 > A read-only view of [audit-findings.md](./audit-findings.md), the only backlog. Close items there
 > (date + evidence, see `.claude/rules/findings-ledger.md`), then rebuild. Nothing here owns state.
 
-Ledger: 433 rows, **185 open**, 248 closed. Source: `docs/audit-findings.md`.
+Ledger: 433 rows, **184 open**, 249 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
@@ -12,7 +12,7 @@ Ledger: 433 rows, **185 open**, 248 closed. Source: `docs/audit-findings.md`.
 | Deploy-pending (restart / migration needed) | 34 |
 | Calendar-blocked (waiting on elapsed time) | 47 |
 | Depends on another row | 6 |
-| Evidence / measurement required | 41 |
+| Evidence / measurement required | 40 |
 | Fix lane (actionable now) | 1 |
 | Investigate / monitor / accept | 13 |
 
@@ -188,7 +188,7 @@ Ledger: 433 rows, **185 open**, 248 closed. Source: `docs/audit-findings.md`.
 | AF-20261208-06 | 2026-12-08 | FIX | writes / keyed-update-deadlock-with-compression-policy | Open: depends on AF-20261208-24 and AF-20261208-10 Windows checkout/complete-writer readback. Earlier 2026-12-08 Mac evidence: four new regressions failed first, targeted writer/repair tests passed and ohlcv_quality --n… | 2026-12-15 |
 | AF-20261210-02 | 2026-12-10 | FIX | deploy / pulled-changes-not-deployed-or-reported | 2026-12-12 read: needs an owner decision, not a patch: enabling `core.hooksPath .githooks` plus `DEPLOY_ON_PULL=1` on this host makes every `git pull` migrate, install, build and restart services (when idle), so it chan… | 2026-12-19 |
 
-### Evidence / measurement required (41)
+### Evidence / measurement required (40)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -231,7 +231,6 @@ Ledger: 433 rows, **185 open**, 248 closed. Source: `docs/audit-findings.md`.
 | AF-20261220-12 | 2026-12-20 | EVIDENCE | data-quality / stale-yahoo-market-cap | Open, EVIDENCE: left as is because the effect is small. `market_cap_style` carries a weight of 0.0099 and the only floor is Rs 500 crore. Fix if a size filter or position limit starts to use it. Recheck: 2027-01-20. | 2027-01-20 |
 | AF-20261221-12 | 2026-12-21 | EVIDENCE | data-integrity / residual-off-exchange-bars | EVIDENCE, partly applied 2026-12-22 about 14:07 IST on the owner's yes: `repair_single_bars.py --sweep-bhavcopy ... --close-floor 0.001 --closes-only` set 262 bars with a wrong close (0.1-0.51% off) to the official high… | 2026-12-28 |
 | AF-20261221-27 | 2026-12-21 | EVIDENCE | jobs / one-off-connection-timeouts | Both recovered without action. The 12-18 session had already been loaded on 12-20, so the failed run lost no data. Reopen as FIX if either returns while the host is awake and no large folder is being deleted. Recheck: 2… | 2027-01-05 |
-| AF-20261222-10 | 2026-12-22 | EVIDENCE | measurement / renamed-stock-counted-twice | Open, EVIDENCE: fix in PR 164, merged as a correctness fix on the owner's word (2026-12-22, "finish all and merge") with the breakout AUC comparison to follow. `renamed_symbols.py` drops the old ticker's bars only where… | 2026-12-29 |
 | AF-20261222-11 | 2026-12-22 | EVIDENCE | measurement / preregistered-study-never-ran | Open, EVIDENCE: no result exists. To run it, delete `run.log` and run `run.sh` outside market hours and the evening chain. Recheck: 2026-12-28. | 2026-12-28 |
 
 ### Fix lane (actionable now) (1)
@@ -265,7 +264,7 @@ Documents that cite ledger IDs. “Open” counts rows still open in the ledger.
 | Document | AF ids cited | Open | Open IDs |
 |---|---|---|---|
 | [audits/2026-11-12-ledger-triage.md](./audits/2026-11-12-ledger-triage.md) | 200 | 66 | AF-20260930-26, AF-20261111-02, AF-20261108-02, AF-20261026-73, AF-20261107-06, AF-20261106-04, … |
-| [measurement-history.md](./measurement-history.md) | 136 | 27 | AF-20261030-05, AF-20261019-02, AF-20261118-03, AF-20261008-16, AF-20261221-04, AF-20261221-05, … |
+| [measurement-history.md](./measurement-history.md) | 137 | 27 | AF-20261030-05, AF-20261019-02, AF-20261118-03, AF-20261008-16, AF-20261221-04, AF-20261221-05, … |
 | [redesign-plan-2026-10-29.md](./redesign-plan-2026-10-29.md) | 28 | 12 | AF-20261008-27, AF-20261008-16, AF-20260917-14, AF-20261017-11, AF-20261008-21, AF-20261008-17, … |
 | [audits/2026-12-03-unblocked-measurements-preregistration.md](./audits/2026-12-03-unblocked-measurements-preregistration.md) | 8 | 6 | AF-20261103-11, AF-20261118-03, AF-20261203-03, AF-20261103-07, AF-20261103-12, AF-20261021-03 |
 | [audits/2026-11-28-overdue-measurements-preregistration.md](./audits/2026-11-28-overdue-measurements-preregistration.md) | 4 | 4 | AF-20261117-16, AF-20260829-12, AF-20261008-22, AF-20261008-39 |

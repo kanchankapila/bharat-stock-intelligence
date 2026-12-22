@@ -49,6 +49,7 @@ import pandas as pd
 from db_compat import connect, read_df, translate
 from breakout_classifier import compute_ohlcv_features, FEATURE_COLS as BC_FEATURE_COLS
 from model_promotion import decide_promotion_with_nan_guard, file_staleness_override_applies
+from renamed_symbols import drop_renamed_duplicates
 import sys
 
 # movement_predictor's feature set is deliberately FROZEN at breakout_classifier's OHLCV-only
@@ -153,7 +154,7 @@ def _load_ohlcv(cutoff: str) -> pd.DataFrame:
     )
     if not ohlcv.empty:
         ohlcv["date"] = pd.to_datetime(ohlcv["date"]).dt.strftime("%Y-%m-%d")
-    return ohlcv
+    return drop_renamed_duplicates(ohlcv, read_df)[0]
 
 
 def load_core_training_data() -> pd.DataFrame:
