@@ -13244,6 +13244,13 @@ Origin: the owner asked whether the critical `.md` files are correct and not sta
 - 2026-12-22 ~10:05 IST: 16 renamed stocks got their earlier price history (6,519 bars, AF-20261222-05 closed); the evening reconcile does it from now on. Renamed names are counted twice by two panel loaders (AF-20261222-10).
 - 2026-12-22: the screener-label check passes with its count as information (owner decision, AF-20261217-03); needs a `bharat-server` restart.
 
+## 2026-12-22 (Claude, cloud thread) - evidence counts and the live screener's win rates
+
+- `factor_edge.py` counts only sessions that produced an IC and averages the AUC per session (AF-20261209-27, -28).
+- `live_screener_optimizer.py` holds out whole sessions with a gap for the label (AF-20261209-14); the live screener page needs 20 sessions before it shows a win rate and no longer says STRONG BUY (AF-20261209-15).
+- LightGBM 4.6.0 against 4.7.0 (PR 159): with this repo's four parameter sets on synthetic data, 3 seeds each, predictions are identical and a model saved by 4.6.0 predicts the same in 4.7.0. Linux, CPU, Python 3.13; the Windows wheel and production data were not tested.
+- Nothing was read from or written to production.
+
 ## 2026-12-22 (Claude, cloud) - checks on Claude's own work (AF-20261222-17, -18, -19)
 
 - The Stop gate accepted unverified work in nine ways (list in AF-20261222-17). It now reads the test summary in the output, not the exit status, and compares it with the last edit.
@@ -13256,3 +13263,6 @@ Origin: the owner asked whether the critical `.md` files are correct and not sta
 - Read the path from score to grade to learning. The loop runs nightly and weekly, but it measures and proposes; no weight changes by itself, and no published edge is proven after costs.
 - Fixed on a branch, each with a test that fails without the fix: old stops on the wrong price scale after a split (AF-20261222-12), a ranking alert that could never fire (-13), performance tables mixing in runs from as far back as May (-14), "Alpha vs Nifty" measured over the wrong dates (-15).
 - The shadow arms and the paper book's challenger now use the VIX-adjusted regime the ranker uses, on the owner's decision (-16).
+- Second part, fetchers and pages, in a separate pull request: India VIX stored under the wrong day (AF-20261222-20), delivery percent taken from a bond row and failures that exited 0 (-21), six writers storing times 5.5 hours ahead (-22), an empty and not long-only Today's Picks (-23), four wrong statements on recommendation pages (-24).
+- NSE has not published the 2027 holidays (its own list read today). A nightly fetcher now loads them when it does (AF-20261221-09).
+- `timeFormat.test.ts` read the clock twice and failed on CI when a millisecond passed; its clock is now frozen.
