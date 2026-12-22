@@ -42,6 +42,8 @@ STOCK_FIELD_PARAMS = {
     "tlid": "tlid",
     "fincode": "fincode",
     "scripcode": "scripcode",
+    "cocode": "cocode",
+    "coCode": "cocode",
 }
 
 
@@ -209,6 +211,60 @@ EQUISENSE_ENDPOINTS: tuple[EndpointDefinition, ...] = (
     _eq("alert_tags_highlights", "alert-tags/highlights", (), _EQ_NEWS),
 )
 
+
+_CM = "https://equitypanditfinancial.cmots.com/api/"
+_EP = "https://uapi.equitypandit.com/serve/api/v1/"
+
+
+def _cm(name, base, path, ids, category, targets=(), scope=None):
+    """Catalog-only EquityPandit / CMOTS entry (2026-12-22). Anonymous GET, no key, keyed on `cocode`.
+
+    `cocode` is the vendor's company code (`coCode` in `_EP`market-scans/stocks; the `{cocode}` segment of every
+    CMOTS route). It is NOT an NSE symbol: resolve it from the symbol through `scripts/stocklist.json` /
+    `src/data/stocklist.ts` (`cocode`, proven by ISIN on `CompBackground`), never by convention. Never enabled:
+    no reader names these fields yet (data-sources.md, 'Collect only what something reads')."""
+    return EndpointDefinition(
+        name=f"cmots_{name}", url_template=base + path,
+        scope=scope or ("stock" if ids else "market"), required_ids=tuple(ids),
+        source="curated_extra", provider="EquityPandit/CMOTS", category=category,
+        feature_targets=tuple(targets), enabled=False, parser_ready=False,
+    )
+
+
+_CM_FIN = "Fundamental Financials & Valuation"
+_CM_PX = "Price & Technical Charts"
+_CM_OWN = "Ownership & Institutional Holdings"
+_CM_ACT = "Corporate Actions & Governance"
+_CM_META = "General Market Metadata"
+
+CMOTS_ENDPOINTS: tuple[EndpointDefinition, ...] = (
+    _cm("stock_list", _EP, "market-scans/stocks?perPage=100&currentPage={page}", (), _CM_META, ("cocode",)),
+    _cm("stock_detail", _EP, "market-scans/stocks/{cocode}", ("cocode",), _CM_PX, ("technical_rating",)),
+    _cm("ratings", _EP, "market-scans/stocks/{cocode}/ratings", ("cocode",), _CM_FIN, ("fundamental_rating", "technical_rating")),
+    _cm("pivot_calculator", _EP, "explore/pivot-calculator/{cocode}", ("cocode",), _CM_PX, ("pivot_levels",)),
+    _cm("corpevent_summary", _EP, "announcements/get-corpevent-summary?cocode={cocode}", ("cocode",), _CM_ACT),
+    _cm("corpevent_details", _EP, "announcements/get-corpevent-details?currentPage=1&corpact_id={corpact_id}&cocode={cocode}",
+        ("cocode", "corpact_id"), _CM_ACT, ("announcement_date",)),
+    _cm("most_active_volume", _CM, "MostActiveToppers/nse/nifty/volume/15", (), _CM_PX, ("volume",)),
+    _cm("price_5y_daily", _CM, "PricechartData/h/{cocode}/nse/y/5", ("cocode",), _CM_PX, ("ohlc_vector",)),
+    _cm("price_3m_nse", _CM, "PricechartData/h/{cocode}/nse/M/3", ("cocode",), _CM_PX, ("ohlc_vector",)),
+    _cm("price_3m_bse", _CM, "PricechartData/h/{cocode}/bse/M/3", ("cocode",), _CM_PX, ("ohlc_vector",)),
+    _cm("price_15d", _CM, "PricechartData/h/{cocode}/nse/d/15", ("cocode",), _CM_PX, ("ohlc_vector",)),
+    _cm("quarterly_results_standalone", _CM, "QuarterlyResults/{cocode}/44/S", ("cocode",), _CM_FIN, ("revenue", "net_income")),
+    _cm("quarterly_results_consolidated", _CM, "QuarterlyResults/{cocode}/44/C", ("cocode",), _CM_FIN, ("revenue", "net_income")),
+    _cm("profit_loss_standalone", _CM, "ProftandLoss/{cocode}/S", ("cocode",), _CM_FIN, ("revenue", "net_income")),
+    _cm("profit_loss_consolidated", _CM, "ProftandLoss/{cocode}/C", ("cocode",), _CM_FIN, ("revenue", "net_income")),
+    _cm("balance_sheet_standalone", _CM, "Balancesheet/{cocode}/S", ("cocode",), _CM_FIN, ("debt_to_equity",)),
+    _cm("balance_sheet_consolidated", _CM, "Balancesheet/{cocode}/C", ("cocode",), _CM_FIN, ("debt_to_equity",)),
+    _cm("cash_flow_standalone", _CM, "CashFlow/{cocode}/standalone", ("cocode",), _CM_FIN, ("capex", "fcf")),
+    _cm("cash_flow_consolidated", _CM, "CashFlow/{cocode}/consolidated", ("cocode",), _CM_FIN, ("capex", "fcf")),
+    _cm("shareholding_summary", _CM, "ShareHoldPatternSummary/{cocode}", ("cocode",), _CM_OWN, ("promoter_holding",)),
+    _cm("shareholding_pattern", _CM, "ShareHoldPattern/{cocode}", ("cocode",), _CM_OWN, ("promoter_holding",)),
+    _cm("funds_holdings", _CM, "FundsHoldings/{cocode}/10", ("cocode",), _CM_OWN, ("mf_holding_pct",)),
+    _cm("company_background", _CM, "CompBackground/{cocode}", ("cocode",), _CM_ACT),
+    _cm("board_of_directors", _CM, "BoardOfDirectors/{cocode}", ("cocode",), _CM_ACT),
+    _cm("indices", _CM, "Indices", (), _CM_META),
+)
 
 CURATED_EXTRA_ENDPOINTS: tuple[EndpointDefinition, ...] = (
     EndpointDefinition(
@@ -673,6 +729,7 @@ CURATED_EXTRA_ENDPOINTS: tuple[EndpointDefinition, ...] = (
         parser_ready=True,
     ),
     *EQUISENSE_ENDPOINTS,
+    *CMOTS_ENDPOINTS,
 )
 
 

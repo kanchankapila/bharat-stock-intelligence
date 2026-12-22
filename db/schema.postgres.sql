@@ -273,6 +273,39 @@ CREATE TABLE IF NOT EXISTS "call_attribution" (
 );
 CREATE INDEX idx_call_attribution_session ON public.call_attribution USING btree (call_session DESC, cause);
 
+-- ── cmots_fetch_state ─────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS "cmots_fetch_state" (
+  "symbol" TEXT NOT NULL PRIMARY KEY,
+  "cocode" INTEGER NOT NULL,
+  "basis" TEXT,
+  "quarters" INTEGER,
+  "last_ok_at" TIMESTAMPTZ,
+  "last_error" TEXT,
+  "last_error_at" TIMESTAMPTZ
+);
+
+-- ── cmots_quarterly_results ─────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS "cmots_quarterly_results" (
+  "symbol" TEXT NOT NULL,
+  "cocode" INTEGER NOT NULL,
+  "isin" TEXT,
+  "basis" TEXT NOT NULL,
+  "period_end" DATE NOT NULL,
+  "template" TEXT NOT NULL,
+  "content_hash" TEXT NOT NULL,
+  "revenue" DOUBLE PRECISION,
+  "total_income" DOUBLE PRECISION,
+  "reported_pat" DOUBLE PRECISION,
+  "pat_owners" DOUBLE PRECISION,
+  "eps" DOUBLE PRECISION,
+  "diluted_eps" DOUBLE PRECISION,
+  "lines" JSONB NOT NULL,
+  "first_seen_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY ("symbol", "basis", "period_end", "content_hash")
+);
+CREATE INDEX cmots_quarterly_results_period_idx ON public.cmots_quarterly_results USING btree (symbol, basis, period_end);
+CREATE INDEX cmots_quarterly_results_seen_idx ON public.cmots_quarterly_results USING btree (first_seen_at);
+
 -- ── company_profiles ─────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS "company_profiles" (
   "symbol" TEXT NOT NULL PRIMARY KEY,
@@ -3188,6 +3221,7 @@ CREATE TABLE IF NOT EXISTS "nse_stocks" (
   "admission_sessions" BIGINT,
   "admission_reason" TEXT,
   "core_universe" BOOLEAN NOT NULL DEFAULT false,
+  "cocode" INTEGER,
   UNIQUE ("symbol")
 );
 CREATE INDEX idx_nse_industry ON public.nse_stocks USING btree (industry);

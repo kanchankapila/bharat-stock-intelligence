@@ -227,3 +227,33 @@ def test_equisense_catalog_entries_are_registered_but_never_fetched():
     assert {e.name for e in EQUISENSE_ENDPOINTS if e.http_method == "POST"} == {"equisense_events_result"}
     fetchable = {e.name for group in get_fetchable_endpoints(list(CURATED_EXTRA_ENDPOINTS)) for e in group}
     assert not fetchable & names
+
+
+def test_cmots_catalog_entries_are_keyed_on_cocode_and_never_fetched():
+    from endpoint_registry import CMOTS_ENDPOINTS
+
+    assert all(not e.enabled and not e.parser_ready for e in CMOTS_ENDPOINTS)
+    for e in CMOTS_ENDPOINTS:
+        assert ("{cocode}" in e.url_template) == ("cocode" in e.required_ids), e.name
+    fetchable = {e.name for group in get_fetchable_endpoints(list(CURATED_EXTRA_ENDPOINTS)) for e in group}
+    assert not fetchable & {e.name for e in CMOTS_ENDPOINTS}
+    assert {e.name for e in CMOTS_ENDPOINTS} <= {e.name for e in CURATED_EXTRA_ENDPOINTS}
+    assert render_endpoint_url(
+        next(e for e in CMOTS_ENDPOINTS if e.name == "cmots_ratings"), {"cocode": 17808}
+    ) == "https://uapi.equitypandit.com/serve/api/v1/market-scans/stocks/17808/ratings"
+
+
+def test_stocklist_cocode_is_complete_unique_and_mirrored_in_the_ts_copy():
+    import json
+    import re
+
+    root = os.path.join(SERVER_DIR, "..", "..")
+    with open(os.path.join(root, "scripts", "stocklist.json"), encoding="utf-8") as f:
+        rows = json.load(f)
+    codes = [r.get("cocode") for r in rows]
+    assert all(isinstance(c, int) and c > 0 for c in codes), "every stocklist row needs a cocode"
+    assert len(set(codes)) == len(codes), "a cocode names one company"
+    with open(os.path.join(root, "src", "data", "stocklist.ts"), encoding="utf-8") as f:
+        ts = f.read()
+    array = re.search(r"const stockData: StockMapping\[\] = (\[.*?\n\]);", ts, re.S).group(1)
+    assert {r["symbol"]: r["cocode"] for r in json.loads(array)} == {r["symbol"]: r["cocode"] for r in rows}

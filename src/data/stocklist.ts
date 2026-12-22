@@ -10,6 +10,9 @@ export interface StockMapping {
   tickertape_sid?: string;
   fincode?: number;
   scripcode?: number;
+  // CMOTS / EquityPandit company code (`coCode` in uapi.equitypandit.com/serve/api/v1/market-scans/stocks; the
+  // {cocode} in equitypanditfinancial.cmots.com/api/*). Resolved from the NSE symbol and proven by ISIN; never construct it.
+  cocode?: number;
 }
 
 const stockData: StockMapping[] = [
@@ -24,7 +27,8 @@ const stockData: StockMapping[] = [
     "companyid": "66288",
     "tickertape_sid": "AUFI",
     "fincode": 286335,
-    "scripcode": 540611
+    "scripcode": 540611,
+    "cocode": 34695
   },
   {
     "name": "Adani Ports and Special Economic Zone",
@@ -37,7 +41,8 @@ const stockData: StockMapping[] = [
     "companyid": "20316",
     "tickertape_sid": "APSE",
     "fincode": 132921,
-    "scripcode": 532921
+    "scripcode": 532921,
+    "cocode": 21281
   },
   {
     "name": "Bajaj Finserv",
@@ -50,7 +55,8 @@ const stockData: StockMapping[] = [
     "companyid": "21426",
     "tickertape_sid": "BJFS",
     "fincode": 205198,
-    "scripcode": 532978
+    "scripcode": 532978,
+    "cocode": 28075
   },
   {
     "name": "HCL Technologies",
@@ -63,7 +69,8 @@ const stockData: StockMapping[] = [
     "companyid": "4291",
     "tickertape_sid": "HCLT",
     "fincode": 132281,
-    "scripcode": 532281
+    "scripcode": 532281,
+    "cocode": 5656
   },
   {
     "name": "Ashok Leyland",
@@ -76,7 +83,8 @@ const stockData: StockMapping[] = [
     "companyid": "14041",
     "tickertape_sid": "ASOK",
     "fincode": 100477,
-    "scripcode": 500477
+    "scripcode": 500477,
+    "cocode": 31
   },
   {
     "name": "Bajaj Auto",
@@ -89,7 +97,8 @@ const stockData: StockMapping[] = [
     "companyid": "21430",
     "tickertape_sid": "BAJA",
     "fincode": 200132,
-    "scripcode": 532977
+    "scripcode": 532977,
+    "cocode": 28074
   },
   {
     "name": "Bharat Forge",
@@ -102,7 +111,8 @@ const stockData: StockMapping[] = [
     "companyid": "13958",
     "tickertape_sid": "BFRG",
     "fincode": 100493,
-    "scripcode": 500493
+    "scripcode": 500493,
+    "cocode": 69
   },
   {
     "name": "Dabur India",
@@ -115,7 +125,8 @@ const stockData: StockMapping[] = [
     "companyid": "11796",
     "tickertape_sid": "DABU",
     "fincode": 100096,
-    "scripcode": 500096
+    "scripcode": 500096,
+    "cocode": 3392
   },
   {
     "name": "Colgate Palmolive (India)",
@@ -128,7 +139,8 @@ const stockData: StockMapping[] = [
     "companyid": "13873",
     "tickertape_sid": "COLG",
     "fincode": 100830,
-    "scripcode": 500830
+    "scripcode": 500830,
+    "cocode": 118
   },
   {
     "name": "DLF",
@@ -141,7 +153,8 @@ const stockData: StockMapping[] = [
     "companyid": "12393",
     "tickertape_sid": "DLF",
     "fincode": 132868,
-    "scripcode": 532868
+    "scripcode": 532868,
+    "cocode": 6890
   },
   {
     "name": "GAIL India",
@@ -154,7 +167,8 @@ const stockData: StockMapping[] = [
     "companyid": "4845",
     "tickertape_sid": "GAIL",
     "fincode": 132155,
-    "scripcode": 532155
+    "scripcode": 532155,
+    "cocode": 12350
   },
   {
     "name": "Bank Of Baroda",
@@ -167,7 +181,8 @@ const stockData: StockMapping[] = [
     "companyid": "12040",
     "tickertape_sid": "BOB",
     "fincode": 132134,
-    "scripcode": 532134
+    "scripcode": 532134,
+    "cocode": 5456
   },
   {
     "name": "Cummins India",
@@ -180,7 +195,8 @@ const stockData: StockMapping[] = [
     "companyid": "13471",
     "tickertape_sid": "CUMM",
     "fincode": 100480,
-    "scripcode": 500480
+    "scripcode": 500480,
+    "cocode": 337
   },
   {
     "name": "Interglobe Aviation",
@@ -193,7 +209,8 @@ const stockData: StockMapping[] = [
     "companyid": "60145",
     "tickertape_sid": "INGL",
     "fincode": 222055,
-    "scripcode": 539448
+    "scripcode": 539448,
+    "cocode": 33159
   },
   {
     "name": "HDFC Life Insurance Company",
@@ -206,7 +223,8 @@ const stockData: StockMapping[] = [
     "companyid": "3068",
     "tickertape_sid": "HDFL",
     "fincode": 217389,
-    "scripcode": 540777
+    "scripcode": 540777,
+    "cocode": 21997
   },
   {
     "name": "Divis Laboratories",
@@ -219,7 +237,8 @@ const stockData: StockMapping[] = [
     "companyid": "3635",
     "tickertape_sid": "DIVI",
     "fincode": 132488,
-    "scripcode": 532488
+    "scripcode": 532488,
+    "cocode": 21188
   },
   {
     "name": "Axis Bank",
@@ -232,7 +251,8 @@ const stockData: StockMapping[] = [
     "companyid": "9175",
     "tickertape_sid": "AXBK",
     "fincode": 132215,
-    "scripcode": 532215
+    "scripcode": 532215,
+    "cocode": 5554
   },
   {
     "name": "Avenue Supermarts",
@@ -245,7 +265,8 @@ const stockData: StockMapping[] = [
     "companyid": "45987",
     "tickertape_sid": "AVEU",
     "fincode": 223595,
-    "scripcode": 540376
+    "scripcode": 540376,
+    "cocode": 40942
   },
   {
     "name": "Bajaj Holdings & Investment",
@@ -258,7 +279,8 @@ const stockData: StockMapping[] = [
     "companyid": "13977",
     "tickertape_sid": "BJAT",
     "fincode": 100490,
-    "scripcode": 500490
+    "scripcode": 500490,
+    "cocode": 50
   },
   {
     "name": "Marico",
@@ -271,7 +293,8 @@ const stockData: StockMapping[] = [
     "companyid": "5886",
     "tickertape_sid": "MRCO",
     "fincode": 131642,
-    "scripcode": 531642
+    "scripcode": 531642,
+    "cocode": 12585
   },
   {
     "name": "Hindustan Unilever",
@@ -284,7 +307,8 @@ const stockData: StockMapping[] = [
     "companyid": "13616",
     "tickertape_sid": "HLL",
     "fincode": 100696,
-    "scripcode": 500696
+    "scripcode": 500696,
+    "cocode": 255
   },
   {
     "name": "Eicher Motors",
@@ -297,7 +321,8 @@ const stockData: StockMapping[] = [
     "companyid": "13787",
     "tickertape_sid": "EICH",
     "fincode": 105200,
-    "scripcode": 505200
+    "scripcode": 505200,
+    "cocode": 151
   },
   {
     "name": "ICICI Lombard General Insurance Company",
@@ -310,7 +335,8 @@ const stockData: StockMapping[] = [
     "companyid": "1883",
     "tickertape_sid": "ICIL",
     "fincode": 217379,
-    "scripcode": 540716
+    "scripcode": 540716,
+    "cocode": 22664
   },
   {
     "name": "Info Edge India",
@@ -323,7 +349,8 @@ const stockData: StockMapping[] = [
     "companyid": "18352",
     "fincode": 132777,
     "scripcode": 532777,
-    "tickertape_sid": "INED"
+    "tickertape_sid": "INED",
+    "cocode": 18844
   },
   {
     "name": "Hero Motocorp",
@@ -336,7 +363,8 @@ const stockData: StockMapping[] = [
     "companyid": "13636",
     "tickertape_sid": "HROM",
     "fincode": 100182,
-    "scripcode": 500182
+    "scripcode": 500182,
+    "cocode": 237
   },
   {
     "name": "Adani Enterprises",
@@ -349,7 +377,8 @@ const stockData: StockMapping[] = [
     "companyid": "9074",
     "tickertape_sid": "ADEL",
     "fincode": 112599,
-    "scripcode": 512599
+    "scripcode": 512599,
+    "cocode": 4244
   },
   {
     "name": "ICICI Bank",
@@ -362,7 +391,8 @@ const stockData: StockMapping[] = [
     "companyid": "9194",
     "tickertape_sid": "ICBK",
     "fincode": 132174,
-    "scripcode": 532174
+    "scripcode": 532174,
+    "cocode": 5418
   },
   {
     "name": "IRCTC - Indian Railway Catering & Tourism Corp",
@@ -375,7 +405,8 @@ const stockData: StockMapping[] = [
     "companyid": "16705",
     "tickertape_sid": "INIR",
     "fincode": 208412,
-    "scripcode": 542830
+    "scripcode": 542830,
+    "cocode": 23401
   },
   {
     "name": "Bharat Electronics",
@@ -388,7 +419,8 @@ const stockData: StockMapping[] = [
     "companyid": "11945",
     "tickertape_sid": "BAJE",
     "fincode": 100049,
-    "scripcode": 500049
+    "scripcode": 500049,
+    "cocode": 2298
   },
   {
     "name": "Apollo Hospitals Enterprises",
@@ -401,7 +433,8 @@ const stockData: StockMapping[] = [
     "companyid": "62",
     "tickertape_sid": "APLH",
     "fincode": 108869,
-    "scripcode": 508869
+    "scripcode": 508869,
+    "cocode": 636
   },
   {
     "name": "Ambuja Cements",
@@ -414,7 +447,8 @@ const stockData: StockMapping[] = [
     "companyid": "13643",
     "tickertape_sid": "ABUJ",
     "fincode": 100425,
-    "scripcode": 500425
+    "scripcode": 500425,
+    "cocode": 218
   },
   {
     "name": "Hindalco Industries",
@@ -427,7 +461,8 @@ const stockData: StockMapping[] = [
     "companyid": "13637",
     "tickertape_sid": "HALC",
     "fincode": 100440,
-    "scripcode": 500440
+    "scripcode": 500440,
+    "cocode": 252
   },
   {
     "name": "Havells India",
@@ -440,7 +475,8 @@ const stockData: StockMapping[] = [
     "companyid": "10507",
     "tickertape_sid": "HVEL",
     "fincode": 117354,
-    "scripcode": 517354
+    "scripcode": 517354,
+    "cocode": 3272
   },
   {
     "name": "Grasim Industries",
@@ -453,7 +489,8 @@ const stockData: StockMapping[] = [
     "companyid": "13696",
     "tickertape_sid": "GRAS",
     "fincode": 100300,
-    "scripcode": 500300
+    "scripcode": 500300,
+    "cocode": 227
   },
   {
     "name": "Siemens",
@@ -466,7 +503,8 @@ const stockData: StockMapping[] = [
     "companyid": "13102",
     "tickertape_sid": "SIEM",
     "fincode": 100550,
-    "scripcode": 500550
+    "scripcode": 500550,
+    "cocode": 514
   },
   {
     "name": "Britannia Industries",
@@ -479,7 +517,8 @@ const stockData: StockMapping[] = [
     "companyid": "13934",
     "tickertape_sid": "BRIT",
     "fincode": 100825,
-    "scripcode": 500825
+    "scripcode": 500825,
+    "cocode": 93
   },
   {
     "name": "Punjab National Bank",
@@ -492,7 +531,8 @@ const stockData: StockMapping[] = [
     "companyid": "11585",
     "tickertape_sid": "PNBK",
     "fincode": 132461,
-    "scripcode": 532461
+    "scripcode": 532461,
+    "cocode": 7855
   },
   {
     "name": "Bharti Airtel",
@@ -505,7 +545,8 @@ const stockData: StockMapping[] = [
     "companyid": "2718",
     "tickertape_sid": "BRTI",
     "fincode": 132454,
-    "scripcode": 532454
+    "scripcode": 532454,
+    "cocode": 15542
   },
   {
     "name": "Indian Oil Corporation",
@@ -518,7 +559,8 @@ const stockData: StockMapping[] = [
     "companyid": "11924",
     "tickertape_sid": "IOC",
     "fincode": 130965,
-    "scripcode": 530965
+    "scripcode": 530965,
+    "cocode": 12002
   },
   {
     "name": "Sun Pharmaceutical Industries",
@@ -531,7 +573,8 @@ const stockData: StockMapping[] = [
     "companyid": "9134",
     "tickertape_sid": "SUN",
     "fincode": 124715,
-    "scripcode": 524715
+    "scripcode": 524715,
+    "cocode": 4325
   },
   {
     "name": "Canara Bank",
@@ -544,7 +587,8 @@ const stockData: StockMapping[] = [
     "companyid": "9218",
     "tickertape_sid": "CNBK",
     "fincode": 132483,
-    "scripcode": 532483
+    "scripcode": 532483,
+    "cocode": 5471
   },
   {
     "name": "United Spirits",
@@ -557,7 +601,8 @@ const stockData: StockMapping[] = [
     "companyid": "1714",
     "tickertape_sid": "UNSP",
     "fincode": 132432,
-    "scripcode": 532432
+    "scripcode": 532432,
+    "cocode": 8036
   },
   {
     "name": "Infosys",
@@ -570,7 +615,8 @@ const stockData: StockMapping[] = [
     "companyid": "10960",
     "tickertape_sid": "INFY",
     "fincode": 100209,
-    "scripcode": 500209
+    "scripcode": 500209,
+    "cocode": 2806
   },
   {
     "name": "Aurobindo Pharma",
@@ -583,7 +629,8 @@ const stockData: StockMapping[] = [
     "companyid": "8279",
     "tickertape_sid": "ARBN",
     "fincode": 124804,
-    "scripcode": 524804
+    "scripcode": 524804,
+    "cocode": 4666
   },
   {
     "name": "Bank Of India",
@@ -596,7 +643,8 @@ const stockData: StockMapping[] = [
     "companyid": "11964",
     "tickertape_sid": "BOI",
     "fincode": 132149,
-    "scripcode": 532149
+    "scripcode": 532149,
+    "cocode": 5654
   },
   {
     "name": "Bandhan Bank",
@@ -609,7 +657,8 @@ const stockData: StockMapping[] = [
     "companyid": "67665",
     "tickertape_sid": "BANH",
     "fincode": 279527,
-    "scripcode": 541153
+    "scripcode": 541153,
+    "cocode": 68090
   },
   {
     "name": "Bharat Heavy Electricals",
@@ -622,7 +671,8 @@ const stockData: StockMapping[] = [
     "companyid": "11831",
     "tickertape_sid": "BHEL",
     "fincode": 100103,
-    "scripcode": 500103
+    "scripcode": 500103,
+    "cocode": 2306
   },
   {
     "name": "ACC",
@@ -635,7 +685,8 @@ const stockData: StockMapping[] = [
     "companyid": "6",
     "tickertape_sid": "ACC",
     "fincode": 100410,
-    "scripcode": 500410
+    "scripcode": 500410,
+    "cocode": 6
   },
   {
     "name": "Alkem Laboratories",
@@ -648,7 +699,8 @@ const stockData: StockMapping[] = [
     "companyid": "15059",
     "tickertape_sid": "ALKE",
     "fincode": 212427,
-    "scripcode": 539523
+    "scripcode": 539523,
+    "cocode": 19299
   },
   {
     "name": "Balkrishna Industries",
@@ -661,7 +713,8 @@ const stockData: StockMapping[] = [
     "companyid": "14013",
     "tickertape_sid": "BLKI",
     "fincode": 102355,
-    "scripcode": 502355
+    "scripcode": 502355,
+    "cocode": 55
   },
   {
     "name": "Container Corporation of India",
@@ -674,7 +727,8 @@ const stockData: StockMapping[] = [
     "companyid": "4764",
     "tickertape_sid": "CCRI",
     "fincode": 131344,
-    "scripcode": 531344
+    "scripcode": 531344,
+    "cocode": 12607
   },
   {
     "name": "INDUS TOWERS",
@@ -687,7 +741,8 @@ const stockData: StockMapping[] = [
     "companyid": "22411",
     "tickertape_sid": "BHRI",
     "fincode": 209967,
-    "scripcode": 534816
+    "scripcode": 534816,
+    "cocode": 40279
   },
   {
     "name": "Dalmia Bharat",
@@ -700,7 +755,8 @@ const stockData: StockMapping[] = [
     "companyid": "1846307",
     "tickertape_sid": "DALB",
     "fincode": 293380,
-    "scripcode": 542216
+    "scripcode": 542216,
+    "cocode": 70921
   },
   {
     "name": "Oracle Financial Services Software",
@@ -713,7 +769,8 @@ const stockData: StockMapping[] = [
     "companyid": "3160",
     "tickertape_sid": "ORCL",
     "fincode": 132466,
-    "scripcode": 532466
+    "scripcode": 532466,
+    "cocode": 13105
   },
   {
     "name": "Kansai Nerolac Paints",
@@ -726,7 +783,8 @@ const stockData: StockMapping[] = [
     "companyid": "13713",
     "tickertape_sid": "KANE",
     "fincode": 100165,
-    "scripcode": 500165
+    "scripcode": 500165,
+    "cocode": 200
   },
   {
     "name": "Polycab India",
@@ -739,7 +797,8 @@ const stockData: StockMapping[] = [
     "companyid": "33820",
     "tickertape_sid": "POLC",
     "fincode": 211337,
-    "scripcode": 542652
+    "scripcode": 542652,
+    "cocode": 26603
   },
   {
     "name": "GUJARAT ENERGY LIMITED",
@@ -752,7 +811,8 @@ const stockData: StockMapping[] = [
     "companyid": "59030",
     "tickertape_sid": "GGAS",
     "fincode": 249927,
-    "scripcode": 539336
+    "scripcode": 539336,
+    "cocode": 43934
   },
   {
     "name": "HDFC Bank",
@@ -765,7 +825,8 @@ const stockData: StockMapping[] = [
     "companyid": "9195",
     "tickertape_sid": "HDBK",
     "fincode": 100180,
-    "scripcode": 500180
+    "scripcode": 500180,
+    "cocode": 4987
   },
   {
     "name": "Biocon",
@@ -778,7 +839,8 @@ const stockData: StockMapping[] = [
     "companyid": "2082",
     "tickertape_sid": "BION",
     "fincode": 132523,
-    "scripcode": 532523
+    "scripcode": 532523,
+    "cocode": 14801
   },
   {
     "name": "CG Power and Industrial Solutions",
@@ -791,7 +853,8 @@ const stockData: StockMapping[] = [
     "companyid": "13866",
     "tickertape_sid": "CGPO",
     "fincode": 100093,
-    "scripcode": 500093
+    "scripcode": 500093,
+    "cocode": 125
   },
   {
     "name": "UNO Minda",
@@ -804,7 +867,8 @@ const stockData: StockMapping[] = [
     "companyid": "5459",
     "tickertape_sid": "MNDA",
     "fincode": 132539,
-    "scripcode": 532539
+    "scripcode": 532539,
+    "cocode": 12295
   },
   {
     "name": "Asian Paints",
@@ -817,7 +881,8 @@ const stockData: StockMapping[] = [
     "companyid": "14034",
     "tickertape_sid": "ASPN",
     "fincode": 100820,
-    "scripcode": 500820
+    "scripcode": 500820,
+    "cocode": 34
   },
   {
     "name": "Bosch",
@@ -830,7 +895,8 @@ const stockData: StockMapping[] = [
     "companyid": "11911",
     "tickertape_sid": "BOSH",
     "fincode": 100530,
-    "scripcode": 500530
+    "scripcode": 500530,
+    "cocode": 378
   },
   {
     "name": "Macrotech Developers",
@@ -843,7 +909,8 @@ const stockData: StockMapping[] = [
     "companyid": "20352",
     "tickertape_sid": "LOD",
     "fincode": 219442,
-    "scripcode": 543287
+    "scripcode": 543287,
+    "cocode": 35713
   },
   {
     "name": "Linde India",
@@ -856,7 +923,8 @@ const stockData: StockMapping[] = [
     "companyid": "13590",
     "tickertape_sid": "LIND",
     "fincode": 123457,
-    "scripcode": 523457
+    "scripcode": 523457,
+    "cocode": 284
   },
   {
     "name": "NHPC",
@@ -869,7 +937,8 @@ const stockData: StockMapping[] = [
     "companyid": "12536",
     "tickertape_sid": "NHPC",
     "fincode": 216369,
-    "scripcode": 533098
+    "scripcode": 533098,
+    "cocode": 12584
   },
   {
     "name": "Hindustan Aeronautics",
@@ -882,7 +951,8 @@ const stockData: StockMapping[] = [
     "companyid": "9206",
     "tickertape_sid": "HIAE",
     "fincode": 219494,
-    "scripcode": 541154
+    "scripcode": 541154,
+    "cocode": 12030
   },
   {
     "name": "Bajaj Finance",
@@ -895,7 +965,8 @@ const stockData: StockMapping[] = [
     "companyid": "11260",
     "fincode": 100034,
     "scripcode": 500034,
-    "tickertape_sid": "BJFN"
+    "tickertape_sid": "BJFN",
+    "cocode": 3722
   },
   {
     "name": "Jubilant Foodworks",
@@ -908,7 +979,8 @@ const stockData: StockMapping[] = [
     "companyid": "16224",
     "tickertape_sid": "JUBI",
     "fincode": 215367,
-    "scripcode": 533155
+    "scripcode": 533155,
+    "cocode": 14548
   },
   {
     "name": "Life Insurance Corporation of India",
@@ -921,7 +993,8 @@ const stockData: StockMapping[] = [
     "companyid": "5050",
     "tickertape_sid": "LIC",
     "fincode": 217376,
-    "scripcode": 543526
+    "scripcode": 543526,
+    "cocode": 12024
   },
   {
     "name": "Honeywell Automation",
@@ -934,7 +1007,8 @@ const stockData: StockMapping[] = [
     "companyid": "12915",
     "tickertape_sid": "HONE",
     "fincode": 117174,
-    "scripcode": 517174
+    "scripcode": 517174,
+    "cocode": 1131
   },
   {
     "name": "Tata Motors Passenger Vehicles",
@@ -945,7 +1019,8 @@ const stockData: StockMapping[] = [
     "symbol": "TMPV",
     "stockid": "949886",
     "companyid": "12934",
-    "tickertape_sid": "TAMO"
+    "tickertape_sid": "TAMO",
+    "cocode": 560
   },
   {
     "name": "Zee Entertainment Enterprises",
@@ -958,7 +1033,8 @@ const stockData: StockMapping[] = [
     "companyid": "11769",
     "tickertape_sid": "ZEE",
     "fincode": 105537,
-    "scripcode": 505537
+    "scripcode": 505537,
+    "cocode": 3126
   },
   {
     "name": "Union Bank of India",
@@ -971,7 +1047,8 @@ const stockData: StockMapping[] = [
     "companyid": "12261",
     "tickertape_sid": "UNBK",
     "fincode": 132477,
-    "scripcode": 532477
+    "scripcode": 532477,
+    "cocode": 5493
   },
   {
     "name": "Dr Reddys Laboratories",
@@ -984,7 +1061,8 @@ const stockData: StockMapping[] = [
     "companyid": "13841",
     "fincode": 100124,
     "scripcode": 500124,
-    "tickertape_sid": "REDY"
+    "tickertape_sid": "REDY",
+    "cocode": 815
   },
   {
     "name": "JSW Energy",
@@ -997,7 +1075,8 @@ const stockData: StockMapping[] = [
     "companyid": "19818",
     "tickertape_sid": "JSWE",
     "fincode": 208461,
-    "scripcode": 533148
+    "scripcode": 533148,
+    "cocode": 27323
   },
   {
     "name": "NMDC",
@@ -1010,7 +1089,8 @@ const stockData: StockMapping[] = [
     "companyid": "11633",
     "tickertape_sid": "NMDC",
     "fincode": 126371,
-    "scripcode": 526371
+    "scripcode": 526371,
+    "cocode": 12059
   },
   {
     "name": "UCO Bank",
@@ -1023,7 +1103,8 @@ const stockData: StockMapping[] = [
     "companyid": "9180",
     "tickertape_sid": "UCBK",
     "fincode": 132505,
-    "scripcode": 532505
+    "scripcode": 532505,
+    "cocode": 5475
   },
   {
     "name": "Adani Total Gas",
@@ -1036,7 +1117,8 @@ const stockData: StockMapping[] = [
     "companyid": "32503",
     "tickertape_sid": "ADAG",
     "fincode": 228347,
-    "scripcode": 542066
+    "scripcode": 542066,
+    "cocode": 39108
   },
   {
     "name": "FSN E-Commerce Ventures Nykaa",
@@ -1049,7 +1131,8 @@ const stockData: StockMapping[] = [
     "companyid": "2017563",
     "tickertape_sid": "NYK",
     "fincode": 302988,
-    "scripcode": 543384
+    "scripcode": 543384,
+    "cocode": 75803
   },
   {
     "name": "Muthoot Finance",
@@ -1062,7 +1145,8 @@ const stockData: StockMapping[] = [
     "companyid": "33218",
     "tickertape_sid": "MUTT",
     "fincode": 221790,
-    "scripcode": 533398
+    "scripcode": 533398,
+    "cocode": 24769
   },
   {
     "name": "Patanjali Foods",
@@ -1075,7 +1159,8 @@ const stockData: StockMapping[] = [
     "companyid": "13169",
     "tickertape_sid": "RCSY",
     "fincode": 100368,
-    "scripcode": 500368
+    "scripcode": 500368,
+    "cocode": 704
   },
   {
     "name": "Gujarat Fluorochemicals Limited",
@@ -1088,7 +1173,8 @@ const stockData: StockMapping[] = [
     "companyid": "1944774",
     "tickertape_sid": "GUJL",
     "fincode": 295872,
-    "scripcode": 542812
+    "scripcode": 542812,
+    "cocode": 74458
   },
   {
     "name": "Tube Investments of India Ltd",
@@ -1101,7 +1187,8 @@ const stockData: StockMapping[] = [
     "companyid": "67230",
     "tickertape_sid": "TBEI",
     "fincode": 269404,
-    "scripcode": 540762
+    "scripcode": 540762,
+    "cocode": 40963
   },
   {
     "name": "IDFC First Bank ",
@@ -1114,7 +1201,8 @@ const stockData: StockMapping[] = [
     "companyid": "62245",
     "tickertape_sid": "IDFB",
     "fincode": 278580,
-    "scripcode": 539437
+    "scripcode": 539437,
+    "cocode": 54759
   },
   {
     "name": "Syngene International",
@@ -1127,7 +1215,8 @@ const stockData: StockMapping[] = [
     "companyid": "303",
     "tickertape_sid": "SYNN",
     "fincode": 209373,
-    "scripcode": 539268
+    "scripcode": 539268,
+    "cocode": 25767
   },
   {
     "name": "Adani Green Energy Limited",
@@ -1140,7 +1229,8 @@ const stockData: StockMapping[] = [
     "companyid": "64847",
     "tickertape_sid": "ADNA",
     "fincode": 289554,
-    "scripcode": 541450
+    "scripcode": 541450,
+    "cocode": 70666
   },
   {
     "name": "Tata Elxsi",
@@ -1153,7 +1243,8 @@ const stockData: StockMapping[] = [
     "companyid": "12207",
     "tickertape_sid": "TTEX",
     "fincode": 100408,
-    "scripcode": 500408
+    "scripcode": 500408,
+    "cocode": 2322
   },
   {
     "name": "Godrej Properties",
@@ -1166,7 +1257,8 @@ const stockData: StockMapping[] = [
     "companyid": "5733",
     "tickertape_sid": "GODR",
     "fincode": 208238,
-    "scripcode": 533150
+    "scripcode": 533150,
+    "cocode": 15613
   },
   {
     "name": "Federal Bank",
@@ -1179,7 +1271,8 @@ const stockData: StockMapping[] = [
     "companyid": "9211",
     "tickertape_sid": "FED",
     "fincode": 100469,
-    "scripcode": 500469
+    "scripcode": 500469,
+    "cocode": 3709
   },
   {
     "name": "Bharat Petroleum Corporation",
@@ -1192,7 +1285,8 @@ const stockData: StockMapping[] = [
     "companyid": "11941",
     "tickertape_sid": "BPCL",
     "fincode": 100547,
-    "scripcode": 500547
+    "scripcode": 500547,
+    "cocode": 2290
   },
   {
     "name": "APL Apollo Tubes",
@@ -1205,7 +1299,8 @@ const stockData: StockMapping[] = [
     "companyid": "6683",
     "tickertape_sid": "APLA",
     "fincode": 190059,
-    "scripcode": 533758
+    "scripcode": 533758,
+    "cocode": 12334
   },
   {
     "name": "Cipla",
@@ -1218,7 +1313,8 @@ const stockData: StockMapping[] = [
     "companyid": "13917",
     "tickertape_sid": "CIPL",
     "fincode": 100087,
-    "scripcode": 500087
+    "scripcode": 500087,
+    "cocode": 114
   },
   {
     "name": "PI Industries",
@@ -1231,7 +1327,8 @@ const stockData: StockMapping[] = [
     "companyid": "10357",
     "tickertape_sid": "PIIL",
     "fincode": 123642,
-    "scripcode": 523642
+    "scripcode": 523642,
+    "cocode": 2650
   },
   {
     "name": "ITC",
@@ -1244,7 +1341,8 @@ const stockData: StockMapping[] = [
     "companyid": "13554",
     "tickertape_sid": "ITC",
     "fincode": 100875,
-    "scripcode": 500875
+    "scripcode": 500875,
+    "cocode": 301
   },
   {
     "name": "Persistent Systems",
@@ -1257,7 +1355,8 @@ const stockData: StockMapping[] = [
     "companyid": "21519",
     "tickertape_sid": "PERS",
     "fincode": 210590,
-    "scripcode": 533179
+    "scripcode": 533179,
+    "cocode": 18286
   },
   {
     "name": "Oil and Natural Gas Corporation",
@@ -1270,7 +1369,8 @@ const stockData: StockMapping[] = [
     "companyid": "11599",
     "tickertape_sid": "ONGC",
     "fincode": 100312,
-    "scripcode": 500312
+    "scripcode": 500312,
+    "cocode": 6068
   },
   {
     "name": "Nestle India",
@@ -1283,7 +1383,8 @@ const stockData: StockMapping[] = [
     "companyid": "13330",
     "tickertape_sid": "NEST",
     "fincode": 100790,
-    "scripcode": 500790
+    "scripcode": 500790,
+    "cocode": 175
   },
   {
     "name": "Maruti Suzuki India",
@@ -1296,7 +1397,8 @@ const stockData: StockMapping[] = [
     "companyid": "11890",
     "tickertape_sid": "MRTI",
     "fincode": 132500,
-    "scripcode": 532500
+    "scripcode": 532500,
+    "cocode": 5496
   },
   {
     "name": "JSW Steel",
@@ -1309,7 +1411,8 @@ const stockData: StockMapping[] = [
     "companyid": "8352",
     "tickertape_sid": "JSTL",
     "fincode": 100228,
-    "scripcode": 500228
+    "scripcode": 500228,
+    "cocode": 4764
   },
   {
     "name": "Max Healthcare Institute Limited",
@@ -1322,7 +1425,8 @@ const stockData: StockMapping[] = [
     "companyid": "14582",
     "tickertape_sid": "MAXE",
     "fincode": 218071,
-    "scripcode": 543220
+    "scripcode": 543220,
+    "cocode": 22865
   },
   {
     "name": "Indian Hotels Company",
@@ -1335,7 +1439,8 @@ const stockData: StockMapping[] = [
     "companyid": "13586",
     "tickertape_sid": "IHTL",
     "fincode": 100850,
-    "scripcode": 500850
+    "scripcode": 500850,
+    "cocode": 282
   },
   {
     "name": "Mahindra and Mahindra",
@@ -1348,7 +1453,8 @@ const stockData: StockMapping[] = [
     "companyid": "11898",
     "tickertape_sid": "MAHM",
     "fincode": 100520,
-    "scripcode": 500520
+    "scripcode": 500520,
+    "cocode": 365
   },
   {
     "name": "Cholamandalam Investment and Finance Company",
@@ -1361,7 +1467,8 @@ const stockData: StockMapping[] = [
     "companyid": "12159",
     "tickertape_sid": "CHLA",
     "fincode": 111243,
-    "scripcode": 511243
+    "scripcode": 511243,
+    "cocode": 2163
   },
   {
     "name": "Lupin",
@@ -1374,7 +1481,8 @@ const stockData: StockMapping[] = [
     "companyid": "10743",
     "tickertape_sid": "LUPN",
     "fincode": 100257,
-    "scripcode": 500257
+    "scripcode": 500257,
+    "cocode": 3026
   },
   {
     "name": "Reliance Industries",
@@ -1387,7 +1495,8 @@ const stockData: StockMapping[] = [
     "companyid": "13215",
     "tickertape_sid": "RELI",
     "fincode": 100325,
-    "scripcode": 500325
+    "scripcode": 500325,
+    "cocode": 476
   },
   {
     "name": "HDFC Asset Management Company ",
@@ -1400,7 +1509,8 @@ const stockData: StockMapping[] = [
     "companyid": "14723",
     "tickertape_sid": "HDFA",
     "fincode": 208280,
-    "scripcode": 541729
+    "scripcode": 541729,
+    "cocode": 21272
   },
   {
     "name": "IndusInd Bank",
@@ -1413,7 +1523,8 @@ const stockData: StockMapping[] = [
     "companyid": "9196",
     "tickertape_sid": "INBK",
     "fincode": 132187,
-    "scripcode": 532187
+    "scripcode": 532187,
+    "cocode": 5531
   },
   {
     "name": "Adani Wilmar",
@@ -1426,7 +1537,8 @@ const stockData: StockMapping[] = [
     "companyid": "16234",
     "tickertape_sid": "AWL",
     "fincode": 207673,
-    "scripcode": 543458
+    "scripcode": 543458,
+    "cocode": 20696
   },
   {
     "name": "Godrej Consumer Products",
@@ -1439,7 +1551,8 @@ const stockData: StockMapping[] = [
     "companyid": "1908",
     "tickertape_sid": "GOCP",
     "fincode": 132424,
-    "scripcode": 532424
+    "scripcode": 532424,
+    "cocode": 21960
   },
   {
     "name": "Tech Mahindra",
@@ -1452,7 +1565,8 @@ const stockData: StockMapping[] = [
     "companyid": "11221",
     "tickertape_sid": "TEML",
     "fincode": 132755,
-    "scripcode": 532755
+    "scripcode": 532755,
+    "cocode": 17215
   },
   {
     "name": "ABB India",
@@ -1465,7 +1579,8 @@ const stockData: StockMapping[] = [
     "companyid": "14040",
     "tickertape_sid": "ABB",
     "fincode": 100002,
-    "scripcode": 500002
+    "scripcode": 500002,
+    "cocode": 242
   },
   {
     "name": "Varun Beverages",
@@ -1478,7 +1593,8 @@ const stockData: StockMapping[] = [
     "companyid": "18605",
     "tickertape_sid": "VARB",
     "fincode": 209550,
-    "scripcode": 540180
+    "scripcode": 540180,
+    "cocode": 24608
   },
   {
     "name": "Bayer CropScience",
@@ -1491,7 +1607,8 @@ const stockData: StockMapping[] = [
     "companyid": "13975",
     "tickertape_sid": "BAYE",
     "fincode": 106285,
-    "scripcode": 506285
+    "scripcode": 506285,
+    "cocode": 62
   },
   {
     "name": "Coal India",
@@ -1504,7 +1621,8 @@ const stockData: StockMapping[] = [
     "companyid": "11822",
     "tickertape_sid": "COAL",
     "fincode": 219300,
-    "scripcode": 533278
+    "scripcode": 533278,
+    "cocode": 12019
   },
   {
     "name": "Wipro",
@@ -1517,7 +1635,8 @@ const stockData: StockMapping[] = [
     "companyid": "12799",
     "tickertape_sid": "WIPR",
     "fincode": 107685,
-    "scripcode": 507685
+    "scripcode": 507685,
+    "cocode": 614
   },
   {
     "name": "Abbott India",
@@ -1530,7 +1649,8 @@ const stockData: StockMapping[] = [
     "companyid": "13937",
     "tickertape_sid": "ABOT",
     "fincode": 100488,
-    "scripcode": 500488
+    "scripcode": 500488,
+    "cocode": 90
   },
   {
     "name": "Aditya Birla Capital",
@@ -1543,7 +1663,8 @@ const stockData: StockMapping[] = [
     "companyid": "66696",
     "tickertape_sid": "ADTB",
     "fincode": 242461,
-    "scripcode": 540691
+    "scripcode": 540691,
+    "cocode": 40903
   },
   {
     "name": "GlaxoSmithKline Pharmaceuticals",
@@ -1556,7 +1677,8 @@ const stockData: StockMapping[] = [
     "companyid": "13715",
     "tickertape_sid": "GLAX",
     "fincode": 100660,
-    "scripcode": 500660
+    "scripcode": 500660,
+    "cocode": 195
   },
   {
     "name": "Shriram Finance",
@@ -1569,7 +1691,8 @@ const stockData: StockMapping[] = [
     "companyid": "13106",
     "fincode": 111218,
     "scripcode": 511218,
-    "tickertape_sid": "SRTR"
+    "tickertape_sid": "SRTR",
+    "cocode": 1745
   },
   {
     "name": "UPL",
@@ -1582,7 +1705,8 @@ const stockData: StockMapping[] = [
     "companyid": "6114",
     "tickertape_sid": "UPLL",
     "fincode": 112070,
-    "scripcode": 512070
+    "scripcode": 512070,
+    "cocode": 2461
   },
   {
     "name": "General Insurance Corporation of India",
@@ -1595,7 +1719,8 @@ const stockData: StockMapping[] = [
     "companyid": "12266",
     "tickertape_sid": "GENA",
     "fincode": 210174,
-    "scripcode": 540755
+    "scripcode": 540755,
+    "cocode": 5483
   },
   {
     "name": "Titan Company",
@@ -1608,7 +1733,8 @@ const stockData: StockMapping[] = [
     "companyid": "12903",
     "tickertape_sid": "TITN",
     "fincode": 100114,
-    "scripcode": 500114
+    "scripcode": 500114,
+    "cocode": 1016
   },
   {
     "name": "TATA Consumer Products",
@@ -1621,7 +1747,8 @@ const stockData: StockMapping[] = [
     "companyid": "12929",
     "tickertape_sid": "TACN",
     "fincode": 100800,
-    "scripcode": 500800
+    "scripcode": 500800,
+    "cocode": 557
   },
   {
     "name": "Bata India",
@@ -1634,7 +1761,8 @@ const stockData: StockMapping[] = [
     "companyid": "13974",
     "tickertape_sid": "BATA",
     "fincode": 100043,
-    "scripcode": 500043
+    "scripcode": 500043,
+    "cocode": 60
   },
   {
     "name": "Astral Limited",
@@ -1647,7 +1775,8 @@ const stockData: StockMapping[] = [
     "companyid": "15686",
     "tickertape_sid": "ASPT",
     "fincode": 132830,
-    "scripcode": 532830
+    "scripcode": 532830,
+    "cocode": 27655
   },
   {
     "name": "UltraTech Cement",
@@ -1660,7 +1789,8 @@ const stockData: StockMapping[] = [
     "companyid": "3027",
     "tickertape_sid": "ULTC",
     "fincode": 132538,
-    "scripcode": 532538
+    "scripcode": 532538,
+    "cocode": 24951
   },
   {
     "name": "Yes Bank",
@@ -1673,7 +1803,8 @@ const stockData: StockMapping[] = [
     "companyid": "16552",
     "tickertape_sid": "YESB",
     "fincode": 132648,
-    "scripcode": 532648
+    "scripcode": 532648,
+    "cocode": 25267
   },
   {
     "name": "Adani Power",
@@ -1686,7 +1817,8 @@ const stockData: StockMapping[] = [
     "companyid": "23479",
     "fincode": 209867,
     "scripcode": 533096,
-    "tickertape_sid": "ADAN"
+    "tickertape_sid": "ADAN",
+    "cocode": 17808
   },
   {
     "name": "Power Finance Corporation",
@@ -1699,7 +1831,8 @@ const stockData: StockMapping[] = [
     "companyid": "4519",
     "tickertape_sid": "PWFC",
     "fincode": 132810,
-    "scripcode": 532810
+    "scripcode": 532810,
+    "cocode": 12068
   },
   {
     "name": "SRF",
@@ -1712,7 +1845,8 @@ const stockData: StockMapping[] = [
     "companyid": "13155",
     "tickertape_sid": "SRFL",
     "fincode": 103806,
-    "scripcode": 503806
+    "scripcode": 503806,
+    "cocode": 513
   },
   {
     "name": "Shree Cements",
@@ -1725,7 +1859,8 @@ const stockData: StockMapping[] = [
     "companyid": "13129",
     "tickertape_sid": "SHCM",
     "fincode": 100387,
-    "scripcode": 500387
+    "scripcode": 500387,
+    "cocode": 508
   },
   {
     "name": "The Tata Power Company",
@@ -1738,7 +1873,8 @@ const stockData: StockMapping[] = [
     "companyid": "12918",
     "tickertape_sid": "TTPW",
     "fincode": 100400,
-    "scripcode": 500400
+    "scripcode": 500400,
+    "cocode": 554
   },
   {
     "name": "Tata Steel",
@@ -1751,7 +1887,8 @@ const stockData: StockMapping[] = [
     "companyid": "12902",
     "tickertape_sid": "TISC",
     "fincode": 100470,
-    "scripcode": 500470
+    "scripcode": 500470,
+    "cocode": 566
   },
   {
     "name": "Vedanta",
@@ -1764,7 +1901,8 @@ const stockData: StockMapping[] = [
     "companyid": "13111",
     "tickertape_sid": "VDAN",
     "fincode": 100295,
-    "scripcode": 500295
+    "scripcode": 500295,
+    "cocode": 502
   },
   {
     "name": "Endurance Technologies",
@@ -1777,7 +1915,8 @@ const stockData: StockMapping[] = [
     "companyid": "38215",
     "tickertape_sid": "ENDU",
     "fincode": 215477,
-    "scripcode": 540153
+    "scripcode": 540153,
+    "cocode": 40457
   },
   {
     "name": "Indian Bank",
@@ -1790,7 +1929,8 @@ const stockData: StockMapping[] = [
     "companyid": "8614",
     "tickertape_sid": "INBA",
     "fincode": 132814,
-    "scripcode": 532814
+    "scripcode": 532814,
+    "cocode": 6061
   },
   {
     "name": "SBI Life Insurance Company",
@@ -1803,7 +1943,8 @@ const stockData: StockMapping[] = [
     "companyid": "2898",
     "tickertape_sid": "SBIL",
     "fincode": 211385,
-    "scripcode": 540719
+    "scripcode": 540719,
+    "cocode": 22045
   },
   {
     "name": "NTPC",
@@ -1816,7 +1957,8 @@ const stockData: StockMapping[] = [
     "companyid": "12316",
     "tickertape_sid": "NTPC",
     "fincode": 132555,
-    "scripcode": 532555
+    "scripcode": 532555,
+    "cocode": 12001
   },
   {
     "name": "Larsen & Toubro",
@@ -1829,7 +1971,8 @@ const stockData: StockMapping[] = [
     "companyid": "13447",
     "tickertape_sid": "LART",
     "fincode": 100510,
-    "scripcode": 500510
+    "scripcode": 500510,
+    "cocode": 348
   },
   {
     "name": "Pidilite Industries",
@@ -1842,7 +1985,8 @@ const stockData: StockMapping[] = [
     "companyid": "10460",
     "tickertape_sid": "PIDI",
     "fincode": 100331,
-    "scripcode": 500331
+    "scripcode": 500331,
+    "cocode": 3219
   },
   {
     "name": "Berger Paints India",
@@ -1855,7 +1999,8 @@ const stockData: StockMapping[] = [
     "companyid": "13971",
     "tickertape_sid": "BRGR",
     "fincode": 109480,
-    "scripcode": 509480
+    "scripcode": 509480,
+    "cocode": 64
   },
   {
     "name": "COFORGE LIMITED",
@@ -1868,7 +2013,8 @@ const stockData: StockMapping[] = [
     "companyid": "858",
     "fincode": 132541,
     "scripcode": 532541,
-    "tickertape_sid": "COFO"
+    "tickertape_sid": "COFO",
+    "cocode": 24978
   },
   {
     "name": "State Bank of India",
@@ -1881,7 +2027,8 @@ const stockData: StockMapping[] = [
     "companyid": "11984",
     "tickertape_sid": "SBI",
     "fincode": 100112,
-    "scripcode": 500112
+    "scripcode": 500112,
+    "cocode": 1375
   },
   {
     "name": "REC",
@@ -1894,7 +2041,8 @@ const stockData: StockMapping[] = [
     "companyid": "4616",
     "tickertape_sid": "RECM",
     "fincode": 200055,
-    "scripcode": 532955
+    "scripcode": 532955,
+    "cocode": 18075
   },
   {
     "name": "Kotak Mahindra Bank",
@@ -1907,7 +2055,8 @@ const stockData: StockMapping[] = [
     "companyid": "12161",
     "fincode": 100247,
     "scripcode": 500247,
-    "tickertape_sid": "KTKM"
+    "tickertape_sid": "KTKM",
+    "cocode": 2330
   },
   {
     "name": "IDBI Bank",
@@ -1920,7 +2069,8 @@ const stockData: StockMapping[] = [
     "companyid": "11689",
     "tickertape_sid": "IDBI",
     "fincode": 100116,
-    "scripcode": 500116
+    "scripcode": 500116,
+    "cocode": 5433
   },
   {
     "name": "United Breweries",
@@ -1933,7 +2083,8 @@ const stockData: StockMapping[] = [
     "companyid": "1367",
     "tickertape_sid": "UBBW",
     "fincode": 132478,
-    "scripcode": 532478
+    "scripcode": 532478,
+    "cocode": 23220
   },
   {
     "name": "Tata Consultancy Services",
@@ -1946,7 +2097,8 @@ const stockData: StockMapping[] = [
     "companyid": "8345",
     "tickertape_sid": "TCS",
     "fincode": 132540,
-    "scripcode": 532540
+    "scripcode": 532540,
+    "cocode": 5400
   },
   {
     "name": "Ipca Laboratories",
@@ -1959,7 +2111,8 @@ const stockData: StockMapping[] = [
     "companyid": "10587",
     "tickertape_sid": "IPCA",
     "fincode": 124494,
-    "scripcode": 524494
+    "scripcode": 524494,
+    "cocode": 3617
   },
   {
     "name": "Page Industries",
@@ -1972,7 +2125,8 @@ const stockData: StockMapping[] = [
     "companyid": "762",
     "tickertape_sid": "PAGE",
     "fincode": 132827,
-    "scripcode": 532827
+    "scripcode": 532827,
+    "cocode": 12521
   },
   {
     "name": "Escorts Kubota",
@@ -1985,7 +2139,8 @@ const stockData: StockMapping[] = [
     "companyid": "13761",
     "tickertape_sid": "ESCO",
     "fincode": 100495,
-    "scripcode": 500495
+    "scripcode": 500495,
+    "cocode": 161
   },
   {
     "name": "Dixon Technologies",
@@ -1998,7 +2153,8 @@ const stockData: StockMapping[] = [
     "companyid": "61461",
     "tickertape_sid": "DIXO",
     "fincode": 210072,
-    "scripcode": 540699
+    "scripcode": 540699,
+    "cocode": 35727
   },
   {
     "name": "Indraprastha Gas",
@@ -2011,7 +2167,8 @@ const stockData: StockMapping[] = [
     "companyid": "751",
     "tickertape_sid": "IGAS",
     "fincode": 132514,
-    "scripcode": 532514
+    "scripcode": 532514,
+    "cocode": 20703
   },
   {
     "name": "Hindustan Zinc",
@@ -2024,7 +2181,8 @@ const stockData: StockMapping[] = [
     "companyid": "11982",
     "tickertape_sid": "HZNC",
     "fincode": 100188,
-    "scripcode": 500188
+    "scripcode": 500188,
+    "cocode": 2307
   },
   {
     "name": "Deepak Nitrite",
@@ -2037,7 +2195,8 @@ const stockData: StockMapping[] = [
     "companyid": "13838",
     "tickertape_sid": "DPNT",
     "fincode": 106401,
-    "scripcode": 506401
+    "scripcode": 506401,
+    "cocode": 136
   },
   {
     "name": "TVS Motor Company",
@@ -2050,7 +2209,8 @@ const stockData: StockMapping[] = [
     "companyid": "12940",
     "tickertape_sid": "TVSM",
     "fincode": 132343,
-    "scripcode": 532343
+    "scripcode": 532343,
+    "cocode": 8029
   },
   {
     "name": "Adani Energy Solutions",
@@ -2063,7 +2223,8 @@ const stockData: StockMapping[] = [
     "companyid": "57724",
     "tickertape_sid": "ADAI",
     "fincode": 271875,
-    "scripcode": 539254
+    "scripcode": 539254,
+    "cocode": 66273
   },
   {
     "name": "Oberoi Realty",
@@ -2076,7 +2237,8 @@ const stockData: StockMapping[] = [
     "companyid": "32621",
     "tickertape_sid": "OEBO",
     "fincode": 220018,
-    "scripcode": 533273
+    "scripcode": 533273,
+    "cocode": 38025
   },
   {
     "name": "Indian Railway Finance Corporation",
@@ -2089,7 +2251,8 @@ const stockData: StockMapping[] = [
     "companyid": "12523",
     "tickertape_sid": "IRF",
     "fincode": 217280,
-    "scripcode": 543257
+    "scripcode": 543257,
+    "cocode": 12854
   },
   {
     "name": "Oil India",
@@ -2102,7 +2265,8 @@ const stockData: StockMapping[] = [
     "companyid": "4547",
     "tickertape_sid": "OILI",
     "fincode": 200091,
-    "scripcode": 533106
+    "scripcode": 533106,
+    "cocode": 5452
   },
   {
     "name": "Jindal Steel & Power",
@@ -2115,7 +2279,8 @@ const stockData: StockMapping[] = [
     "companyid": "4355",
     "tickertape_sid": "JNSP",
     "fincode": 132286,
-    "scripcode": 532286
+    "scripcode": 532286,
+    "cocode": 20287
   },
   {
     "name": "Torrent Power",
@@ -2128,7 +2293,8 @@ const stockData: StockMapping[] = [
     "companyid": "18767",
     "tickertape_sid": "TOPO",
     "fincode": 132779,
-    "scripcode": 532779
+    "scripcode": 532779,
+    "cocode": 18488
   },
   {
     "name": "ICICI Life Insurance Limited",
@@ -2141,7 +2307,8 @@ const stockData: StockMapping[] = [
     "companyid": "1898",
     "tickertape_sid": "ICIR",
     "fincode": 210258,
-    "scripcode": 540133
+    "scripcode": 540133,
+    "cocode": 22005
   },
   {
     "name": "Gland Pharma",
@@ -2154,7 +2321,8 @@ const stockData: StockMapping[] = [
     "companyid": "1996493",
     "tickertape_sid": "GLAN",
     "fincode": 235355,
-    "scripcode": 543245
+    "scripcode": 543245,
+    "cocode": 14546
   },
   {
     "name": "Star Health & Allied Insurance Company",
@@ -2167,7 +2335,8 @@ const stockData: StockMapping[] = [
     "companyid": "24968",
     "tickertape_sid": "STARH",
     "fincode": 217400,
-    "scripcode": 543412
+    "scripcode": 543412,
+    "cocode": 33760
   },
   {
     "name": "Trent",
@@ -2180,7 +2349,8 @@ const stockData: StockMapping[] = [
     "companyid": "13456",
     "tickertape_sid": "TREN",
     "fincode": 100251,
-    "scripcode": 500251
+    "scripcode": 500251,
+    "cocode": 345
   },
   {
     "name": "L&T Technology Services",
@@ -2193,7 +2363,8 @@ const stockData: StockMapping[] = [
     "companyid": "64987",
     "tickertape_sid": "LTEH",
     "fincode": 268618,
-    "scripcode": 540115
+    "scripcode": 540115,
+    "cocode": 44814
   },
   {
     "name": "MphasiS",
@@ -2206,7 +2377,8 @@ const stockData: StockMapping[] = [
     "companyid": "8684",
     "tickertape_sid": "MBFL",
     "fincode": 126299,
-    "scripcode": 526299
+    "scripcode": 526299,
+    "cocode": 3361
   },
   {
     "name": "Coromandel International",
@@ -2219,7 +2391,8 @@ const stockData: StockMapping[] = [
     "companyid": "13851",
     "tickertape_sid": "CORF",
     "fincode": 106395,
-    "scripcode": 506395
+    "scripcode": 506395,
+    "cocode": 123
   },
   {
     "name": "Voltas",
@@ -2232,7 +2405,8 @@ const stockData: StockMapping[] = [
     "companyid": "12815",
     "tickertape_sid": "VOLT",
     "fincode": 100575,
-    "scripcode": 500575
+    "scripcode": 500575,
+    "cocode": 597
   },
   {
     "name": "Torrent Pharmaceuticals",
@@ -2245,7 +2419,8 @@ const stockData: StockMapping[] = [
     "companyid": "8492",
     "tickertape_sid": "TORP",
     "fincode": 100420,
-    "scripcode": 500420
+    "scripcode": 500420,
+    "cocode": 3616
   },
   {
     "name": "Power Grid Corporation of India",
@@ -2258,7 +2433,8 @@ const stockData: StockMapping[] = [
     "companyid": "4628",
     "tickertape_sid": "PGRD",
     "fincode": 132898,
-    "scripcode": 532898
+    "scripcode": 532898,
+    "cocode": 5455
   },
   {
     "name": "Supreme Industries",
@@ -2271,7 +2447,8 @@ const stockData: StockMapping[] = [
     "companyid": "12969",
     "tickertape_sid": "SUPI",
     "fincode": 109930,
-    "scripcode": 509930
+    "scripcode": 509930,
+    "cocode": 541
   },
   {
     "name": "Steel Authority of India",
@@ -2284,7 +2461,8 @@ const stockData: StockMapping[] = [
     "companyid": "11974",
     "tickertape_sid": "SAIL",
     "fincode": 100113,
-    "scripcode": 500113
+    "scripcode": 500113,
+    "cocode": 2299
   },
   {
     "name": "Vodafone Idea",
@@ -2297,7 +2475,8 @@ const stockData: StockMapping[] = [
     "companyid": "3154",
     "tickertape_sid": "VODA",
     "fincode": 132822,
-    "scripcode": 532822
+    "scripcode": 532822,
+    "cocode": 23040
   },
   {
     "name": "SBI Cards & Payment Services",
@@ -2310,7 +2489,8 @@ const stockData: StockMapping[] = [
     "companyid": "21826",
     "tickertape_sid": "SBIC",
     "fincode": 225051,
-    "scripcode": 543066
+    "scripcode": 543066,
+    "cocode": 20149
   },
   {
     "name": "Indian Overseas Bank",
@@ -2323,7 +2503,8 @@ const stockData: StockMapping[] = [
     "companyid": "11713",
     "tickertape_sid": "IOBK",
     "fincode": 132388,
-    "scripcode": 532388
+    "scripcode": 532388,
+    "cocode": 5955
   },
   {
     "name": "Petronet LNG",
@@ -2336,7 +2517,8 @@ const stockData: StockMapping[] = [
     "companyid": "4495",
     "tickertape_sid": "PLNG",
     "fincode": 132522,
-    "scripcode": 532522
+    "scripcode": 532522,
+    "cocode": 20099
   },
   {
     "name": "3M India",
@@ -2349,7 +2531,8 @@ const stockData: StockMapping[] = [
     "companyid": "12690",
     "tickertape_sid": "TMIN",
     "fincode": 123395,
-    "scripcode": 523395
+    "scripcode": 523395,
+    "cocode": 2096
   },
   {
     "name": "Relaxo Footwears",
@@ -2362,7 +2545,8 @@ const stockData: StockMapping[] = [
     "companyid": "7829",
     "tickertape_sid": "RLXO",
     "fincode": 130517,
-    "scripcode": 530517
+    "scripcode": 530517,
+    "cocode": 5056
   },
   {
     "name": "Delhivery",
@@ -2375,7 +2559,8 @@ const stockData: StockMapping[] = [
     "companyid": "2041701",
     "tickertape_sid": "DELH",
     "fincode": 289108,
-    "scripcode": 543529
+    "scripcode": 543529,
+    "cocode": 68151
   },
   {
     "name": "Vedant Fashions",
@@ -2388,7 +2573,8 @@ const stockData: StockMapping[] = [
     "companyid": "2026520",
     "tickertape_sid": "MANY",
     "fincode": 223430,
-    "scripcode": 543463
+    "scripcode": 543463,
+    "cocode": 71811
   },
   {
     "name": "MRF",
@@ -2401,7 +2587,8 @@ const stockData: StockMapping[] = [
     "companyid": "11381",
     "tickertape_sid": "MRF",
     "fincode": 100290,
-    "scripcode": 500290
+    "scripcode": 500290,
+    "cocode": 391
   },
   {
     "name": "PB Fintech",
@@ -2414,7 +2601,8 @@ const stockData: StockMapping[] = [
     "companyid": "2017710",
     "tickertape_sid": "POLI",
     "fincode": 254493,
-    "scripcode": 543390
+    "scripcode": 543390,
+    "cocode": 41343
   },
   {
     "name": "Sona BLW Precision Forgings",
@@ -2427,7 +2615,8 @@ const stockData: StockMapping[] = [
     "companyid": "2011581",
     "tickertape_sid": "SONAC",
     "fincode": 214179,
-    "scripcode": 543300
+    "scripcode": 543300,
+    "cocode": 18341
   },
   {
     "name": "Max Financial Services",
@@ -2440,7 +2629,8 @@ const stockData: StockMapping[] = [
     "companyid": "13435",
     "tickertape_sid": "MAXI",
     "fincode": 100271,
-    "scripcode": 500271
+    "scripcode": 500271,
+    "cocode": 372
   },
   {
     "name": "Tata Communications",
@@ -2453,7 +2643,8 @@ const stockData: StockMapping[] = [
     "companyid": "11992",
     "tickertape_sid": "TATA",
     "fincode": 100483,
-    "scripcode": 500483
+    "scripcode": 500483,
+    "cocode": 2295
   },
   {
     "name": "Hindustan Petroleum Corporation",
@@ -2466,7 +2657,8 @@ const stockData: StockMapping[] = [
     "companyid": "12078",
     "tickertape_sid": "HPCL",
     "fincode": 100104,
-    "scripcode": 500104
+    "scripcode": 500104,
+    "cocode": 2305
   },
   {
     "name": "Procter and Gamble Hygiene and Health Care",
@@ -2479,7 +2671,8 @@ const stockData: StockMapping[] = [
     "companyid": "13253",
     "tickertape_sid": "PROC",
     "fincode": 100459,
-    "scripcode": 500459
+    "scripcode": 500459,
+    "cocode": 480
   },
   {
     "name": "Mahindra & Mahindra Financial Services",
@@ -2492,7 +2685,8 @@ const stockData: StockMapping[] = [
     "companyid": "3540",
     "tickertape_sid": "MMFS",
     "fincode": 132720,
-    "scripcode": 532720
+    "scripcode": 532720,
+    "cocode": 16795
   },
   {
     "name": "LIC Housing Finance",
@@ -2505,7 +2699,8 @@ const stockData: StockMapping[] = [
     "companyid": "10823",
     "tickertape_sid": "LICH",
     "fincode": 100253,
-    "scripcode": 500253
+    "scripcode": 500253,
+    "cocode": 4248
   },
   {
     "name": "Samvardhana Motherson International",
@@ -2518,7 +2713,8 @@ const stockData: StockMapping[] = [
     "companyid": "10878",
     "tickertape_sid": "MOSS",
     "fincode": 117334,
-    "scripcode": 517334
+    "scripcode": 517334,
+    "cocode": 2966
   },
   {
     "name": "Schaeffler India ",
@@ -2531,7 +2727,8 @@ const stockData: StockMapping[] = [
     "companyid": "13780",
     "tickertape_sid": "SCHE",
     "fincode": 105790,
-    "scripcode": 505790
+    "scripcode": 505790,
+    "cocode": 446
   },
   {
     "name": "One 97 Communications Paytm",
@@ -2544,7 +2741,8 @@ const stockData: StockMapping[] = [
     "companyid": "2017785",
     "tickertape_sid": "PAY",
     "fincode": 208883,
-    "scripcode": 543396
+    "scripcode": 543396,
+    "cocode": 40147
   },
   {
     "name": "Mankind Pharma",
@@ -2557,7 +2755,8 @@ const stockData: StockMapping[] = [
     "companyid": "38548",
     "tickertape_sid": "MANKI",
     "fincode": 211840,
-    "scripcode": 543904
+    "scripcode": 543904,
+    "cocode": 38451
   },
   {
     "name": "Solar Industries India",
@@ -2570,7 +2769,8 @@ const stockData: StockMapping[] = [
     "companyid": "15283",
     "tickertape_sid": "SLIN",
     "fincode": 132725,
-    "scripcode": 532725
+    "scripcode": 532725,
+    "cocode": 25386
   },
   {
     "name": "Chambal Fertilisers and Chemicals",
@@ -2583,7 +2783,8 @@ const stockData: StockMapping[] = [
     "companyid": "10777",
     "tickertape_sid": "CHMB",
     "fincode": 100085,
-    "scripcode": 500085
+    "scripcode": 500085,
+    "cocode": 3029
   },
   {
     "name": "Exide Industries",
@@ -2596,7 +2797,8 @@ const stockData: StockMapping[] = [
     "companyid": "13895",
     "tickertape_sid": "EXID",
     "fincode": 100086,
-    "scripcode": 500086
+    "scripcode": 500086,
+    "cocode": 111
   },
   {
     "name": "Godrej Industries",
@@ -2609,7 +2811,8 @@ const stockData: StockMapping[] = [
     "companyid": "11764",
     "tickertape_sid": "GODI",
     "fincode": 100164,
-    "scripcode": 500164
+    "scripcode": 500164,
+    "cocode": 1742
   },
   {
     "name": "IRB Infrastructure Developers",
@@ -2622,7 +2825,8 @@ const stockData: StockMapping[] = [
     "companyid": "20738",
     "tickertape_sid": "IRBI",
     "fincode": 200048,
-    "scripcode": 532947
+    "scripcode": 532947,
+    "cocode": 28365
   },
   {
     "name": "Glenmark Pharma",
@@ -2635,7 +2839,8 @@ const stockData: StockMapping[] = [
     "companyid": "4255",
     "tickertape_sid": "GLEN",
     "fincode": 132296,
-    "scripcode": 532296
+    "scripcode": 532296,
+    "cocode": 20600
   },
   {
     "name": "Reliance Communications",
@@ -2648,7 +2853,8 @@ const stockData: StockMapping[] = [
     "companyid": "15279",
     "tickertape_sid": "RLCM",
     "fincode": 132712,
-    "scripcode": 532712
+    "scripcode": 532712,
+    "cocode": 27206
   },
   {
     "name": "IFCI",
@@ -2661,7 +2867,8 @@ const stockData: StockMapping[] = [
     "companyid": "10625",
     "tickertape_sid": "IFCI",
     "fincode": 100106,
-    "scripcode": 500106
+    "scripcode": 500106,
+    "cocode": 3148
   },
   {
     "name": "Gujarat Heavy Chemicals",
@@ -2674,7 +2881,8 @@ const stockData: StockMapping[] = [
     "companyid": "13683",
     "tickertape_sid": "GHCH",
     "fincode": 100171,
-    "scripcode": 500171
+    "scripcode": 500171,
+    "cocode": 1026
   },
   {
     "name": "BPL",
@@ -2687,7 +2895,8 @@ const stockData: StockMapping[] = [
     "companyid": "10579",
     "tickertape_sid": "BPL",
     "fincode": 100074,
-    "scripcode": 500074
+    "scripcode": 500074,
+    "cocode": 3720
   },
   {
     "name": "Sun TV Network",
@@ -2700,7 +2909,8 @@ const stockData: StockMapping[] = [
     "companyid": "17994",
     "tickertape_sid": "SUTV",
     "fincode": 132733,
-    "scripcode": 532733
+    "scripcode": 532733,
+    "cocode": 15228
   },
   {
     "name": "Castrol India",
@@ -2713,7 +2923,8 @@ const stockData: StockMapping[] = [
     "companyid": "13577",
     "tickertape_sid": "CAST",
     "fincode": 100870,
-    "scripcode": 500870
+    "scripcode": 500870,
+    "cocode": 292
   },
   {
     "name": "Gujarat Alkalies and Chemicals",
@@ -2726,7 +2937,8 @@ const stockData: StockMapping[] = [
     "companyid": "13690",
     "tickertape_sid": "GALK",
     "fincode": 130001,
-    "scripcode": 530001
+    "scripcode": 530001,
+    "cocode": 217
   },
   {
     "name": "Reliance Infrastructure",
@@ -2739,7 +2951,8 @@ const stockData: StockMapping[] = [
     "companyid": "13922",
     "tickertape_sid": "RLIN",
     "fincode": 100390,
-    "scripcode": 500390
+    "scripcode": 500390,
+    "cocode": 88
   },
   {
     "name": "Multi Commodity Exchange of India",
@@ -2752,7 +2965,8 @@ const stockData: StockMapping[] = [
     "companyid": "16571",
     "fincode": 208766,
     "scripcode": 534091,
-    "tickertape_sid": "MCEI"
+    "tickertape_sid": "MCEI",
+    "cocode": 25746
   },
   {
     "name": "Housing Development and Infrastructure Limited",
@@ -2765,7 +2979,8 @@ const stockData: StockMapping[] = [
     "companyid": "18945",
     "fincode": 132873,
     "scripcode": 532873,
-    "tickertape_sid": "HDIL"
+    "tickertape_sid": "HDIL",
+    "cocode": 27828
   },
   {
     "name": "Alok Industries",
@@ -2778,7 +2993,8 @@ const stockData: StockMapping[] = [
     "companyid": "10648",
     "tickertape_sid": "ALOK",
     "fincode": 121070,
-    "scripcode": 521070
+    "scripcode": 521070,
+    "cocode": 3118
   },
   {
     "name": "EPL",
@@ -2791,7 +3007,8 @@ const stockData: StockMapping[] = [
     "companyid": "13764",
     "tickertape_sid": "ESSL",
     "fincode": 100135,
-    "scripcode": 500135
+    "scripcode": 500135,
+    "cocode": 164
   },
   {
     "name": "Tata Chemicals",
@@ -2804,7 +3021,8 @@ const stockData: StockMapping[] = [
     "companyid": "12913",
     "tickertape_sid": "TTCH",
     "fincode": 100770,
-    "scripcode": 500770
+    "scripcode": 500770,
+    "cocode": 552
   },
   {
     "name": "Asian Hotels (North)",
@@ -2817,7 +3035,8 @@ const stockData: StockMapping[] = [
     "companyid": "14033",
     "tickertape_sid": "ASHT",
     "fincode": 100023,
-    "scripcode": 500023
+    "scripcode": 500023,
+    "cocode": 33
   },
   {
     "name": "Suzlon Energy",
@@ -2830,7 +3049,8 @@ const stockData: StockMapping[] = [
     "companyid": "1209",
     "tickertape_sid": "SUZL",
     "fincode": 132667,
-    "scripcode": 532667
+    "scripcode": 532667,
+    "cocode": 13872
   },
   {
     "name": "Kirloskar Industries",
@@ -2843,7 +3063,8 @@ const stockData: StockMapping[] = [
     "companyid": "12574",
     "tickertape_sid": "KIRL",
     "fincode": 100243,
-    "scripcode": 500243
+    "scripcode": 500243,
+    "cocode": 1071
   },
   {
     "name": "India Nippon Electricals",
@@ -2856,7 +3077,8 @@ const stockData: StockMapping[] = [
     "companyid": "11709",
     "tickertape_sid": "INEL",
     "fincode": 132240,
-    "scripcode": 532240
+    "scripcode": 532240,
+    "cocode": 1907
   },
   {
     "name": "Karnataka Bank",
@@ -2869,7 +3091,8 @@ const stockData: StockMapping[] = [
     "companyid": "12259",
     "tickertape_sid": "KBNK",
     "fincode": 132652,
-    "scripcode": 532652
+    "scripcode": 532652,
+    "cocode": 5860
   },
   {
     "name": "Karur Vysya Bank",
@@ -2882,7 +3105,8 @@ const stockData: StockMapping[] = [
     "companyid": "12258",
     "tickertape_sid": "KARU",
     "fincode": 190003,
-    "scripcode": 590003
+    "scripcode": 590003,
+    "cocode": 2722
   },
   {
     "name": "Blue Dart Express",
@@ -2895,7 +3119,8 @@ const stockData: StockMapping[] = [
     "companyid": "8985",
     "tickertape_sid": "BLDT",
     "fincode": 126612,
-    "scripcode": 526612
+    "scripcode": 526612,
+    "cocode": 4177
   },
   {
     "name": "Dalmia Bharat Sugar and Industries",
@@ -2908,7 +3133,8 @@ const stockData: StockMapping[] = [
     "companyid": "13862",
     "tickertape_sid": "DLMI",
     "fincode": 100097,
-    "scripcode": 500097
+    "scripcode": 500097,
+    "cocode": 131
   },
   {
     "name": "NAVA",
@@ -2921,7 +3147,8 @@ const stockData: StockMapping[] = [
     "companyid": "12669",
     "fincode": 113023,
     "scripcode": 513023,
-    "tickertape_sid": "NABV"
+    "tickertape_sid": "NABV",
+    "cocode": 3780
   },
   {
     "name": "PTC India",
@@ -2934,7 +3161,8 @@ const stockData: StockMapping[] = [
     "companyid": "3145",
     "tickertape_sid": "PTCI",
     "fincode": 132524,
-    "scripcode": 532524
+    "scripcode": 532524,
+    "cocode": 20076
   },
   {
     "name": "Century Enka",
@@ -2947,7 +3175,8 @@ const stockData: StockMapping[] = [
     "companyid": "13903",
     "tickertape_sid": "CNTE",
     "fincode": 100280,
-    "scripcode": 500280
+    "scripcode": 500280,
+    "cocode": 106
   },
   {
     "name": "Cholamandalam Financial Holdings",
@@ -2960,7 +3189,8 @@ const stockData: StockMapping[] = [
     "companyid": "12889",
     "tickertape_sid": "CHOL",
     "fincode": 104973,
-    "scripcode": 504973
+    "scripcode": 504973,
+    "cocode": 573
   },
   {
     "name": "Graphite India",
@@ -2973,7 +3203,8 @@ const stockData: StockMapping[] = [
     "companyid": "13916",
     "tickertape_sid": "GRPH",
     "fincode": 109488,
-    "scripcode": 509488
+    "scripcode": 509488,
+    "cocode": 102
   },
   {
     "name": "Omax Autos",
@@ -2986,7 +3217,8 @@ const stockData: StockMapping[] = [
     "companyid": "13323",
     "tickertape_sid": "OMXA",
     "fincode": 120021,
-    "scripcode": 520021
+    "scripcode": 520021,
+    "cocode": 1318
   },
   {
     "name": "Great Eastern Shipping Company",
@@ -2999,7 +3231,8 @@ const stockData: StockMapping[] = [
     "companyid": "13697",
     "tickertape_sid": "GESC",
     "fincode": 100620,
-    "scripcode": 500620
+    "scripcode": 500620,
+    "cocode": 207
   },
   {
     "name": "Prism Johnson",
@@ -3012,7 +3245,8 @@ const stockData: StockMapping[] = [
     "companyid": "8255",
     "tickertape_sid": "PRIS",
     "fincode": 100338,
-    "scripcode": 500338
+    "scripcode": 500338,
+    "cocode": 4727
   },
   {
     "name": "Hindustan Oil Exploration Company",
@@ -3025,7 +3259,8 @@ const stockData: StockMapping[] = [
     "companyid": "12604",
     "tickertape_sid": "HOEX",
     "fincode": 100186,
-    "scripcode": 500186
+    "scripcode": 500186,
+    "cocode": 1725
   },
   {
     "name": "Finolex Cables",
@@ -3038,7 +3273,8 @@ const stockData: StockMapping[] = [
     "companyid": "13759",
     "tickertape_sid": "FNXC",
     "fincode": 100144,
-    "scripcode": 500144
+    "scripcode": 500144,
+    "cocode": 171
   },
   {
     "name": "Nagarjuna Fertilisers and Chemicals",
@@ -3048,7 +3284,8 @@ const stockData: StockMapping[] = [
     "isin": "INE454M01024",
     "symbol": "NAGAFERT",
     "stockid": "",
-    "companyid": "31835"
+    "companyid": "31835",
+    "cocode": 40552
   },
   {
     "name": "BLACK BOX",
@@ -3061,7 +3298,8 @@ const stockData: StockMapping[] = [
     "companyid": "12930",
     "tickertape_sid": "AGCN",
     "fincode": 100463,
-    "scripcode": 500463
+    "scripcode": 500463,
+    "cocode": 1079
   },
   {
     "name": "Summit Securities",
@@ -3074,7 +3312,8 @@ const stockData: StockMapping[] = [
     "companyid": "15701",
     "tickertape_sid": "SUMM",
     "fincode": 220531,
-    "scripcode": 533306
+    "scripcode": 533306,
+    "cocode": 15108
   },
   {
     "name": "Sterlite Technologies",
@@ -3087,7 +3326,8 @@ const stockData: StockMapping[] = [
     "companyid": "3370",
     "tickertape_sid": "STTE",
     "fincode": 132374,
-    "scripcode": 532374
+    "scripcode": 532374,
+    "cocode": 21331
   },
   {
     "name": "MMTC",
@@ -3100,7 +3340,8 @@ const stockData: StockMapping[] = [
     "companyid": "11645",
     "tickertape_sid": "MMTC",
     "fincode": 113377,
-    "scripcode": 513377
+    "scripcode": 513377,
+    "cocode": 2292
   },
   {
     "name": "Dish TV India",
@@ -3113,7 +3354,8 @@ const stockData: StockMapping[] = [
     "companyid": "20201",
     "tickertape_sid": "DSTV",
     "fincode": 132839,
-    "scripcode": 532839
+    "scripcode": 532839,
+    "cocode": 20631
   },
   {
     "name": "The Bombay Dyeing Co.",
@@ -3126,7 +3368,8 @@ const stockData: StockMapping[] = [
     "companyid": "13931",
     "tickertape_sid": "BDYN",
     "fincode": 100020,
-    "scripcode": 500020
+    "scripcode": 500020,
+    "cocode": 85
   },
   {
     "name": "Andrew Yule & Company Limited",
@@ -3139,7 +3382,8 @@ const stockData: StockMapping[] = [
     "companyid": "12526",
     "fincode": 126173,
     "scripcode": 526173,
-    "tickertape_sid": "ANDR"
+    "tickertape_sid": "ANDR",
+    "cocode": 726
   },
   {
     "name": "Elgi Equipments",
@@ -3152,7 +3396,8 @@ const stockData: StockMapping[] = [
     "companyid": "13805",
     "tickertape_sid": "ELGE",
     "fincode": 122074,
-    "scripcode": 522074
+    "scripcode": 522074,
+    "cocode": 155
   },
   {
     "name": "Birla Corporation",
@@ -3165,7 +3410,8 @@ const stockData: StockMapping[] = [
     "companyid": "13961",
     "tickertape_sid": "BRLC",
     "fincode": 100335,
-    "scripcode": 500335
+    "scripcode": 500335,
+    "cocode": 77
   },
   {
     "name": "Apollo Tyres",
@@ -3178,7 +3424,8 @@ const stockData: StockMapping[] = [
     "companyid": "63",
     "tickertape_sid": "APLO",
     "fincode": 100877,
-    "scripcode": 500877
+    "scripcode": 500877,
+    "cocode": 23
   },
   {
     "name": "Kovai Medical Center & Hospital Limited",
@@ -3191,7 +3438,8 @@ const stockData: StockMapping[] = [
     "companyid": "13465",
     "fincode": 123323,
     "scripcode": 523323,
-    "tickertape_sid": "KOV"
+    "tickertape_sid": "KOV",
+    "cocode": 2551
   },
   {
     "name": "BASF India",
@@ -3204,7 +3452,8 @@ const stockData: StockMapping[] = [
     "companyid": "13981",
     "tickertape_sid": "BASF",
     "fincode": 100042,
-    "scripcode": 500042
+    "scripcode": 500042,
+    "cocode": 59
   },
   {
     "name": "Everest Industries",
@@ -3217,7 +3466,8 @@ const stockData: StockMapping[] = [
     "companyid": "13797",
     "tickertape_sid": "EVRI",
     "fincode": 108906,
-    "scripcode": 508906
+    "scripcode": 508906,
+    "cocode": 165
   },
   {
     "name": "Polyplex Corporation",
@@ -3230,7 +3480,8 @@ const stockData: StockMapping[] = [
     "companyid": "13282",
     "tickertape_sid": "PLYP",
     "fincode": 124051,
-    "scripcode": 524051
+    "scripcode": 524051,
+    "cocode": 1056
   },
   {
     "name": "Rajesh Exports",
@@ -3243,7 +3494,8 @@ const stockData: StockMapping[] = [
     "companyid": "6650",
     "tickertape_sid": "REXP",
     "fincode": 131500,
-    "scripcode": 531500
+    "scripcode": 531500,
+    "cocode": 13051
   },
   {
     "name": "Tamil Nadu Newsprint and Papers",
@@ -3256,7 +3508,8 @@ const stockData: StockMapping[] = [
     "companyid": "11491",
     "tickertape_sid": "TNNP",
     "fincode": 131426,
-    "scripcode": 531426
+    "scripcode": 531426,
+    "cocode": 12122
   },
   {
     "name": "Evonile Pharma Limited",
@@ -3269,7 +3522,8 @@ const stockData: StockMapping[] = [
     "companyid": "13653",
     "fincode": 100672,
     "scripcode": 500672,
-    "tickertape_sid": "NOVAR"
+    "tickertape_sid": "NOVAR",
+    "cocode": 243
   },
   {
     "name": "Grauer & Weil India Limited",
@@ -3282,7 +3536,8 @@ const stockData: StockMapping[] = [
     "companyid": "12698",
     "fincode": 105710,
     "scripcode": 505710,
-    "tickertape_sid": "GRAU"
+    "tickertape_sid": "GRAU",
+    "cocode": 658
   },
   {
     "name": "Jubilant Pharmova",
@@ -3295,7 +3550,8 @@ const stockData: StockMapping[] = [
     "companyid": "12828",
     "tickertape_sid": "JULS",
     "fincode": 130019,
-    "scripcode": 530019
+    "scripcode": 530019,
+    "cocode": 592
   },
   {
     "name": "Goodyear India Limited",
@@ -3308,7 +3564,8 @@ const stockData: StockMapping[] = [
     "companyid": "13718",
     "fincode": 100168,
     "scripcode": 500168,
-    "tickertape_sid": "GOODY"
+    "tickertape_sid": "GOODY",
+    "cocode": 199
   },
   {
     "name": "Lancer Container Lines Limited",
@@ -3321,7 +3578,8 @@ const stockData: StockMapping[] = [
     "companyid": "64127",
     "fincode": 254912,
     "scripcode": 539841,
-    "tickertape_sid": "LAN"
+    "tickertape_sid": "LAN",
+    "cocode": 44137
   },
   {
     "name": "Kesoram Industries",
@@ -3334,7 +3592,8 @@ const stockData: StockMapping[] = [
     "companyid": "13474",
     "tickertape_sid": "KSRM",
     "fincode": 102937,
-    "scripcode": 502937
+    "scripcode": 502937,
+    "cocode": 329
   },
   {
     "name": "Thermax",
@@ -3347,7 +3606,8 @@ const stockData: StockMapping[] = [
     "companyid": "8165",
     "tickertape_sid": "THMX",
     "fincode": 100411,
-    "scripcode": 500411
+    "scripcode": 500411,
+    "cocode": 4767
   },
   {
     "name": "Hikal",
@@ -3360,7 +3620,8 @@ const stockData: StockMapping[] = [
     "companyid": "8935",
     "tickertape_sid": "HIKA",
     "fincode": 124735,
-    "scripcode": 524735
+    "scripcode": 524735,
+    "cocode": 4401
   },
   {
     "name": "Jain Irrigation Systems",
@@ -3373,7 +3634,8 @@ const stockData: StockMapping[] = [
     "companyid": "13532",
     "tickertape_sid": "JAIR",
     "fincode": 100219,
-    "scripcode": 500219
+    "scripcode": 500219,
+    "cocode": 1127
   },
   {
     "name": "Engineers India",
@@ -3386,7 +3648,8 @@ const stockData: StockMapping[] = [
     "companyid": "4582",
     "tickertape_sid": "ENGI",
     "fincode": 132178,
-    "scripcode": 532178
+    "scripcode": 532178,
+    "cocode": 12029
   },
   {
     "name": "Jindal Stainless",
@@ -3399,7 +3662,8 @@ const stockData: StockMapping[] = [
     "companyid": "750",
     "tickertape_sid": "JIST",
     "fincode": 132508,
-    "scripcode": 532508
+    "scripcode": 532508,
+    "cocode": 24610
   },
   {
     "name": "Deepak Fertilisers And Petrochemicals Corporation",
@@ -3412,7 +3676,8 @@ const stockData: StockMapping[] = [
     "companyid": "13837",
     "tickertape_sid": "DPFE",
     "fincode": 100645,
-    "scripcode": 500645
+    "scripcode": 500645,
+    "cocode": 135
   },
   {
     "name": "Kennametal India Limited",
@@ -3425,7 +3690,8 @@ const stockData: StockMapping[] = [
     "companyid": "12795",
     "fincode": 105890,
     "scripcode": 505890,
-    "tickertape_sid": "KENI"
+    "tickertape_sid": "KENI",
+    "cocode": 610
   },
   {
     "name": "Thomas Cook (India)",
@@ -3438,7 +3704,8 @@ const stockData: StockMapping[] = [
     "companyid": "12897",
     "tickertape_sid": "THOM",
     "fincode": 100413,
-    "scripcode": 500413
+    "scripcode": 500413,
+    "cocode": 564
   },
   {
     "name": "HEG Advanced Materials Limited",
@@ -3451,7 +3718,8 @@ const stockData: StockMapping[] = [
     "companyid": "13630",
     "fincode": 109631,
     "scripcode": 509631,
-    "tickertape_sid": "HEGL"
+    "tickertape_sid": "HEGL",
+    "cocode": 251
   },
   {
     "name": "FDC",
@@ -3464,7 +3732,8 @@ const stockData: StockMapping[] = [
     "companyid": "11784",
     "tickertape_sid": "FDC",
     "fincode": 131599,
-    "scripcode": 531599
+    "scripcode": 531599,
+    "cocode": 14482
   },
   {
     "name": "Kirloskar Ferrous Industries Limited",
@@ -3477,7 +3746,8 @@ const stockData: StockMapping[] = [
     "companyid": "10413",
     "fincode": 100245,
     "scripcode": 500245,
-    "tickertape_sid": "KRFI"
+    "tickertape_sid": "KRFI",
+    "cocode": 3511
   },
   {
     "name": "Aban Offshore",
@@ -3490,7 +3760,8 @@ const stockData: StockMapping[] = [
     "companyid": "11",
     "tickertape_sid": "ABAN",
     "fincode": 123204,
-    "scripcode": 523204
+    "scripcode": 523204,
+    "cocode": 1093
   },
   {
     "name": "Kohinoor Foods",
@@ -3503,7 +3774,8 @@ const stockData: StockMapping[] = [
     "companyid": "10177",
     "tickertape_sid": "KOFO",
     "fincode": 112559,
-    "scripcode": 512559
+    "scripcode": 512559,
+    "cocode": 3537
   },
   {
     "name": "Asahi India Glass",
@@ -3516,7 +3788,8 @@ const stockData: StockMapping[] = [
     "companyid": "14039",
     "tickertape_sid": "AISG",
     "fincode": 115030,
-    "scripcode": 515030
+    "scripcode": 515030,
+    "cocode": 1024
   },
   {
     "name": "Ramco System",
@@ -3529,7 +3802,8 @@ const stockData: StockMapping[] = [
     "companyid": "3616",
     "tickertape_sid": "RMCS",
     "fincode": 132370,
-    "scripcode": 532370
+    "scripcode": 532370,
+    "cocode": 12611
   },
   {
     "name": "Balaji Telefilms",
@@ -3542,7 +3816,8 @@ const stockData: StockMapping[] = [
     "companyid": "3376",
     "tickertape_sid": "BLTE",
     "fincode": 132382,
-    "scripcode": 532382
+    "scripcode": 532382,
+    "cocode": 21321
   },
   {
     "name": "Sundram Fasteners",
@@ -3555,7 +3830,8 @@ const stockData: StockMapping[] = [
     "companyid": "12962",
     "tickertape_sid": "SNFS",
     "fincode": 100403,
-    "scripcode": 500403
+    "scripcode": 500403,
+    "cocode": 539
   },
   {
     "name": "Automotive Axles",
@@ -3568,7 +3844,8 @@ const stockData: StockMapping[] = [
     "companyid": "13984",
     "tickertape_sid": "ATOA",
     "fincode": 105010,
-    "scripcode": 505010
+    "scripcode": 505010,
+    "cocode": 622
   },
   {
     "name": "Suratwwala Business Group Limited",
@@ -3581,7 +3858,8 @@ const stockData: StockMapping[] = [
     "companyid": "1987783",
     "fincode": 297503,
     "scripcode": 543218,
-    "tickertape_sid": "SBG"
+    "tickertape_sid": "SBG",
+    "cocode": 74689
   },
   {
     "name": "Pricol",
@@ -3594,7 +3872,8 @@ const stockData: StockMapping[] = [
     "companyid": "53509",
     "tickertape_sid": "PRCO",
     "fincode": 284650,
-    "scripcode": 540293
+    "scripcode": 540293,
+    "cocode": 67610
   },
   {
     "name": "Mukta Arts",
@@ -3607,7 +3886,8 @@ const stockData: StockMapping[] = [
     "companyid": "3557",
     "tickertape_sid": "MUKR",
     "fincode": 132357,
-    "scripcode": 532357
+    "scripcode": 532357,
+    "cocode": 21112
   },
   {
     "name": "Tata Investment Corporation",
@@ -3620,7 +3900,8 @@ const stockData: StockMapping[] = [
     "companyid": "13540",
     "fincode": 101301,
     "scripcode": 501301,
-    "tickertape_sid": "TINV"
+    "tickertape_sid": "TINV",
+    "cocode": 298
   },
   {
     "name": "Mastek",
@@ -3633,7 +3914,8 @@ const stockData: StockMapping[] = [
     "companyid": "11047",
     "tickertape_sid": "MAST",
     "fincode": 123704,
-    "scripcode": 523704
+    "scripcode": 523704,
+    "cocode": 2732
   },
   {
     "name": "ITI",
@@ -3646,7 +3928,8 @@ const stockData: StockMapping[] = [
     "companyid": "11699",
     "tickertape_sid": "ITEL",
     "fincode": 123610,
-    "scripcode": 523610
+    "scripcode": 523610,
+    "cocode": 2334
   },
   {
     "name": "Himatsingka Seide",
@@ -3659,7 +3942,8 @@ const stockData: StockMapping[] = [
     "companyid": "13651",
     "tickertape_sid": "HMSD",
     "fincode": 114043,
-    "scripcode": 514043
+    "scripcode": 514043,
+    "cocode": 842
   },
   {
     "name": "Hindustan Construction Company",
@@ -3672,7 +3956,8 @@ const stockData: StockMapping[] = [
     "companyid": "13654",
     "tickertape_sid": "HCNS",
     "fincode": 100185,
-    "scripcode": 500185
+    "scripcode": 500185,
+    "cocode": 245
   },
   {
     "name": "Ramco Industries",
@@ -3685,7 +3970,8 @@ const stockData: StockMapping[] = [
     "companyid": "11557",
     "tickertape_sid": "RAMC",
     "fincode": 132369,
-    "scripcode": 532369
+    "scripcode": 532369,
+    "cocode": 1926
   },
   {
     "name": "Alembic",
@@ -3698,7 +3984,8 @@ const stockData: StockMapping[] = [
     "companyid": "31",
     "tickertape_sid": "ALMC",
     "fincode": 106235,
-    "scripcode": 506235
+    "scripcode": 506235,
+    "cocode": 632
   },
   {
     "name": "Shyam Telecom",
@@ -3711,7 +3998,8 @@ const stockData: StockMapping[] = [
     "companyid": "10241",
     "tickertape_sid": "SHMT",
     "fincode": 117411,
-    "scripcode": 517411
+    "scripcode": 517411,
+    "cocode": 3673
   },
   {
     "name": "HFCL",
@@ -3724,7 +4012,8 @@ const stockData: StockMapping[] = [
     "companyid": "13649",
     "tickertape_sid": "HFCL",
     "fincode": 100183,
-    "scripcode": 500183
+    "scripcode": 500183,
+    "cocode": 1189
   },
   {
     "name": "Central Bank of India",
@@ -3737,7 +4026,8 @@ const stockData: StockMapping[] = [
     "companyid": "11944",
     "tickertape_sid": "CBI",
     "fincode": 132885,
-    "scripcode": 532885
+    "scripcode": 532885,
+    "cocode": 5539
   },
   {
     "name": "Seamec",
@@ -3750,7 +4040,8 @@ const stockData: StockMapping[] = [
     "companyid": "8233",
     "tickertape_sid": "SEAM",
     "fincode": 126807,
-    "scripcode": 526807
+    "scripcode": 526807,
+    "cocode": 4760
   },
   {
     "name": "EIH",
@@ -3763,7 +4054,8 @@ const stockData: StockMapping[] = [
     "companyid": "13826",
     "tickertape_sid": "EIHO",
     "fincode": 100840,
-    "scripcode": 500840
+    "scripcode": 500840,
+    "cocode": 150
   },
   {
     "name": "Sonata Software",
@@ -3776,7 +4068,8 @@ const stockData: StockMapping[] = [
     "companyid": "4558",
     "tickertape_sid": "SOFT",
     "fincode": 132221,
-    "scripcode": 532221
+    "scripcode": 532221,
+    "cocode": 12490
   },
   {
     "name": "CESC",
@@ -3789,7 +4082,8 @@ const stockData: StockMapping[] = [
     "companyid": "13911",
     "tickertape_sid": "CESC",
     "fincode": 100084,
-    "scripcode": 500084
+    "scripcode": 500084,
+    "cocode": 99
   },
   {
     "name": "SKF India",
@@ -3802,7 +4096,8 @@ const stockData: StockMapping[] = [
     "companyid": "13139",
     "tickertape_sid": "SKFB",
     "fincode": 100472,
-    "scripcode": 500472
+    "scripcode": 500472,
+    "cocode": 37
   },
   {
     "name": "Onida Electronics Limited",
@@ -3815,7 +4110,8 @@ const stockData: StockMapping[] = [
     "companyid": "11124",
     "tickertape_sid": "MIRC",
     "fincode": 100279,
-    "scripcode": 500279
+    "scripcode": 500279,
+    "cocode": 2805
   },
   {
     "name": "PVP Ventures",
@@ -3828,7 +4124,8 @@ const stockData: StockMapping[] = [
     "companyid": "8443",
     "tickertape_sid": "PVPV",
     "fincode": 117556,
-    "scripcode": 517556
+    "scripcode": 517556,
+    "cocode": 4552
   },
   {
     "name": "Tamilnadu Petroproducts",
@@ -3841,7 +4138,8 @@ const stockData: StockMapping[] = [
     "companyid": "12937",
     "tickertape_sid": "TPL",
     "fincode": 100777,
-    "scripcode": 500777
+    "scripcode": 500777,
+    "cocode": 848
   },
   {
     "name": "PNB Gilts",
@@ -3854,7 +4152,8 @@ const stockData: StockMapping[] = [
     "companyid": "4156",
     "tickertape_sid": "PNBG",
     "fincode": 132366,
-    "scripcode": 532366
+    "scripcode": 532366,
+    "cocode": 14965
   },
   {
     "name": "MPS",
@@ -3867,7 +4166,8 @@ const stockData: StockMapping[] = [
     "companyid": "12458",
     "tickertape_sid": "MPSL",
     "fincode": 132440,
-    "scripcode": 532440
+    "scripcode": 532440,
+    "cocode": 18868
   },
   {
     "name": "Shree Rama Newsprint",
@@ -3880,7 +4180,8 @@ const stockData: StockMapping[] = [
     "companyid": "11165",
     "tickertape_sid": "SRNP",
     "fincode": 100356,
-    "scripcode": 500356
+    "scripcode": 500356,
+    "cocode": 4374
   },
   {
     "name": "South Indian Bank",
@@ -3893,7 +4194,8 @@ const stockData: StockMapping[] = [
     "companyid": "12249",
     "tickertape_sid": "SIBK",
     "fincode": 132218,
-    "scripcode": 532218
+    "scripcode": 532218,
+    "cocode": 6263
   },
   {
     "name": "Rico Auto",
@@ -3906,7 +4208,8 @@ const stockData: StockMapping[] = [
     "companyid": "13205",
     "tickertape_sid": "RAUT",
     "fincode": 120008,
-    "scripcode": 520008
+    "scripcode": 520008,
+    "cocode": 702
   },
   {
     "name": "Zydus Lifesciences",
@@ -3919,7 +4222,8 @@ const stockData: StockMapping[] = [
     "companyid": "3778",
     "tickertape_sid": "CADI",
     "fincode": 132321,
-    "scripcode": 532321
+    "scripcode": 532321,
+    "cocode": 20883
   },
   {
     "name": "Oriental Hotels",
@@ -3932,7 +4236,8 @@ const stockData: StockMapping[] = [
     "companyid": "13321",
     "tickertape_sid": "ORHT",
     "fincode": 100314,
-    "scripcode": 500314
+    "scripcode": 500314,
+    "cocode": 421
   },
   {
     "name": "Trident",
@@ -3945,7 +4250,8 @@ const stockData: StockMapping[] = [
     "companyid": "11163",
     "tickertape_sid": "TRIE",
     "fincode": 121064,
-    "scripcode": 521064
+    "scripcode": 521064,
+    "cocode": 2970
   },
   {
     "name": "Sundaram Finance",
@@ -3958,7 +4264,8 @@ const stockData: StockMapping[] = [
     "companyid": "12963",
     "tickertape_sid": "SNFN",
     "fincode": 190071,
-    "scripcode": 590071
+    "scripcode": 590071,
+    "cocode": 540
   },
   {
     "name": "Munjal Showa",
@@ -3971,7 +4278,8 @@ const stockData: StockMapping[] = [
     "companyid": "13385",
     "tickertape_sid": "MNJL",
     "fincode": 120043,
-    "scripcode": 520043
+    "scripcode": 520043,
+    "cocode": 941
   },
   {
     "name": "Manappuram Finance",
@@ -3984,7 +4292,8 @@ const stockData: StockMapping[] = [
     "companyid": "7134",
     "tickertape_sid": "MNFL",
     "fincode": 131213,
-    "scripcode": 531213
+    "scripcode": 531213,
+    "cocode": 6083
   },
   {
     "name": "CRISIL",
@@ -3997,7 +4306,8 @@ const stockData: StockMapping[] = [
     "companyid": "11303",
     "tickertape_sid": "CRSL",
     "fincode": 100092,
-    "scripcode": 500092
+    "scripcode": 500092,
+    "cocode": 3265
   },
   {
     "name": "63 Moons Technologies",
@@ -4010,7 +4320,8 @@ const stockData: StockMapping[] = [
     "companyid": "8164",
     "tickertape_sid": "63MO",
     "fincode": 126881,
-    "scripcode": 526881
+    "scripcode": 526881,
+    "cocode": 4756
   },
   {
     "name": "Equinox India Developments",
@@ -4023,7 +4334,8 @@ const stockData: StockMapping[] = [
     "companyid": "19231",
     "tickertape_sid": "INRL",
     "fincode": 132832,
-    "scripcode": 532832
+    "scripcode": 532832,
+    "cocode": 27800
   },
   {
     "name": "Hindustan Copper",
@@ -4036,7 +4348,8 @@ const stockData: StockMapping[] = [
     "companyid": "11733",
     "tickertape_sid": "HCPR",
     "fincode": 113599,
-    "scripcode": 513599
+    "scripcode": 513599,
+    "cocode": 3898
   },
   {
     "name": "Gujarat Industries Power Co.",
@@ -4049,7 +4362,8 @@ const stockData: StockMapping[] = [
     "companyid": "11956",
     "tickertape_sid": "GJIP",
     "fincode": 117300,
-    "scripcode": 517300
+    "scripcode": 517300,
+    "cocode": 2718
   },
   {
     "name": "Jaiprakash Power Ventures",
@@ -4062,7 +4376,8 @@ const stockData: StockMapping[] = [
     "companyid": "1513",
     "tickertape_sid": "JAPR",
     "fincode": 132627,
-    "scripcode": 532627
+    "scripcode": 532627,
+    "cocode": 14266
   },
   {
     "name": "Gujarat Mineral Development Corporation",
@@ -4075,7 +4390,8 @@ const stockData: StockMapping[] = [
     "companyid": "4653",
     "tickertape_sid": "GMDC",
     "fincode": 132181,
-    "scripcode": 532181
+    "scripcode": 532181,
+    "cocode": 13868
   },
   {
     "name": "India Cements",
@@ -4088,7 +4404,8 @@ const stockData: StockMapping[] = [
     "companyid": "13550",
     "tickertape_sid": "ICMN",
     "fincode": 130005,
-    "scripcode": 530005
+    "scripcode": 530005,
+    "cocode": 270
   },
   {
     "name": "TTK Prestige",
@@ -4101,7 +4418,8 @@ const stockData: StockMapping[] = [
     "companyid": "8711",
     "tickertape_sid": "TTKL",
     "fincode": 117506,
-    "scripcode": 517506
+    "scripcode": 517506,
+    "cocode": 4301
   },
   {
     "name": "Mangalore Refinery and Petrochemicals",
@@ -4114,7 +4432,8 @@ const stockData: StockMapping[] = [
     "companyid": "11391",
     "tickertape_sid": "MRPL",
     "fincode": 100109,
-    "scripcode": 500109
+    "scripcode": 500109,
+    "cocode": 2496
   },
   {
     "name": "Gujarat State Fertilizers & Chemicals",
@@ -4127,7 +4446,8 @@ const stockData: StockMapping[] = [
     "companyid": "13678",
     "tickertape_sid": "GSFC",
     "fincode": 100690,
-    "scripcode": 500690
+    "scripcode": 500690,
+    "cocode": 226
   },
   {
     "name": "National Aluminium Company",
@@ -4140,7 +4460,8 @@ const stockData: StockMapping[] = [
     "companyid": "11997",
     "tickertape_sid": "NALU",
     "fincode": 132234,
-    "scripcode": 532234
+    "scripcode": 532234,
+    "cocode": 2304
   },
   {
     "name": "Future Enterprises",
@@ -4153,7 +4474,8 @@ const stockData: StockMapping[] = [
     "companyid": "11339",
     "tickertape_sid": "FURE",
     "fincode": 123574,
-    "scripcode": 523574
+    "scripcode": 523574,
+    "cocode": 2467
   },
   {
     "name": "Cyient",
@@ -4166,7 +4488,8 @@ const stockData: StockMapping[] = [
     "companyid": "4978",
     "tickertape_sid": "CYIE",
     "fincode": 132175,
-    "scripcode": 532175
+    "scripcode": 532175,
+    "cocode": 13660
   },
   {
     "name": "Nahar Spinning Mills",
@@ -4179,7 +4502,8 @@ const stockData: StockMapping[] = [
     "companyid": "13336",
     "tickertape_sid": "NHRS",
     "fincode": 100296,
-    "scripcode": 500296
+    "scripcode": 500296,
+    "cocode": 942
   },
   {
     "name": "Unitech",
@@ -4192,7 +4516,8 @@ const stockData: StockMapping[] = [
     "companyid": "12874",
     "tickertape_sid": "UNTE",
     "fincode": 107878,
-    "scripcode": 507878
+    "scripcode": 507878,
+    "cocode": 986
   },
   {
     "name": "NLC India",
@@ -4205,7 +4530,8 @@ const stockData: StockMapping[] = [
     "companyid": "12317",
     "tickertape_sid": "NLCI",
     "fincode": 113683,
-    "scripcode": 513683
+    "scripcode": 513683,
+    "cocode": 2303
   },
   {
     "name": "Shree Renuka Sugars",
@@ -4218,7 +4544,8 @@ const stockData: StockMapping[] = [
     "companyid": "18608",
     "tickertape_sid": "SRES",
     "fincode": 132670,
-    "scripcode": 532670
+    "scripcode": 532670,
+    "cocode": 23875
   },
   {
     "name": "Carborundum Universal",
@@ -4231,7 +4558,8 @@ const stockData: StockMapping[] = [
     "companyid": "13909",
     "tickertape_sid": "CRBR",
     "fincode": 113375,
-    "scripcode": 513375
+    "scripcode": 513375,
+    "cocode": 103
   },
   {
     "name": "BEML",
@@ -4244,7 +4572,8 @@ const stockData: StockMapping[] = [
     "companyid": "11975",
     "fincode": 100048,
     "scripcode": 500048,
-    "tickertape_sid": "BEML"
+    "tickertape_sid": "BEML",
+    "cocode": 2294
   },
   {
     "name": "Balrampur Chini Mills",
@@ -4257,7 +4586,8 @@ const stockData: StockMapping[] = [
     "companyid": "12477",
     "tickertape_sid": "BACH",
     "fincode": 100038,
-    "scripcode": 500038
+    "scripcode": 500038,
+    "cocode": 2208
   },
   {
     "name": "Strides Pharma Science",
@@ -4270,7 +4600,8 @@ const stockData: StockMapping[] = [
     "companyid": "2118",
     "tickertape_sid": "SRID",
     "fincode": 132531,
-    "scripcode": 532531
+    "scripcode": 532531,
+    "cocode": 16996
   },
   {
     "name": "Maharashtra Seamless",
@@ -4283,7 +4614,8 @@ const stockData: StockMapping[] = [
     "companyid": "12199",
     "tickertape_sid": "MHSM",
     "fincode": 100265,
-    "scripcode": 500265
+    "scripcode": 500265,
+    "cocode": 2191
   },
   {
     "name": "Electrosteel Castings",
@@ -4296,7 +4628,8 @@ const stockData: StockMapping[] = [
     "companyid": "13811",
     "tickertape_sid": "ELST",
     "fincode": 100128,
-    "scripcode": 500128
+    "scripcode": 500128,
+    "cocode": 154
   },
   {
     "name": "Finolex Industries",
@@ -4309,7 +4642,8 @@ const stockData: StockMapping[] = [
     "companyid": "13760",
     "tickertape_sid": "FINX",
     "fincode": 100940,
-    "scripcode": 500940
+    "scripcode": 500940,
+    "cocode": 1252
   },
   {
     "name": "Aarti Industries",
@@ -4322,7 +4656,8 @@ const stockData: StockMapping[] = [
     "companyid": "11400",
     "tickertape_sid": "ARTI",
     "fincode": 124208,
-    "scripcode": 524208
+    "scripcode": 524208,
+    "cocode": 2378
   },
   {
     "name": "City Union Bank",
@@ -4335,7 +4670,8 @@ const stockData: StockMapping[] = [
     "companyid": "7749",
     "tickertape_sid": "CTBK",
     "fincode": 132210,
-    "scripcode": 532210
+    "scripcode": 532210,
+    "cocode": 7015
   },
   {
     "name": "Bannariamman Sugars",
@@ -4348,7 +4684,8 @@ const stockData: StockMapping[] = [
     "companyid": "13995",
     "tickertape_sid": "BANN",
     "fincode": 100041,
-    "scripcode": 500041
+    "scripcode": 500041,
+    "cocode": 57
   },
   {
     "name": "Mcleod Russel (India)",
@@ -4361,7 +4698,8 @@ const stockData: StockMapping[] = [
     "companyid": "13438",
     "tickertape_sid": "MCLE",
     "fincode": 132654,
-    "scripcode": 532654
+    "scripcode": 532654,
+    "cocode": 24988
   },
   {
     "name": "Datamatics Global Services",
@@ -4374,7 +4712,8 @@ const stockData: StockMapping[] = [
     "companyid": "3601",
     "tickertape_sid": "DATC",
     "fincode": 132528,
-    "scripcode": 532528
+    "scripcode": 532528,
+    "cocode": 21187
   },
   {
     "name": "GFL",
@@ -4387,7 +4726,8 @@ const stockData: StockMapping[] = [
     "companyid": "13641",
     "tickertape_sid": "GFLL",
     "fincode": 100173,
-    "scripcode": 500173
+    "scripcode": 500173,
+    "cocode": 1128
   },
   {
     "name": "EID Parry (India)",
@@ -4400,7 +4740,8 @@ const stockData: StockMapping[] = [
     "companyid": "13818",
     "tickertape_sid": "EIDP",
     "fincode": 100125,
-    "scripcode": 500125
+    "scripcode": 500125,
+    "cocode": 148
   },
   {
     "name": "Bajaj Hindusthan Sugar",
@@ -4413,7 +4754,8 @@ const stockData: StockMapping[] = [
     "companyid": "13998",
     "tickertape_sid": "BJHN",
     "fincode": 100032,
-    "scripcode": 500032
+    "scripcode": 500032,
+    "cocode": 249
   },
   {
     "name": "LG Balakrishnan and Brothers",
@@ -4426,7 +4768,8 @@ const stockData: StockMapping[] = [
     "companyid": "11667",
     "tickertape_sid": "LGB",
     "fincode": 100250,
-    "scripcode": 500250
+    "scripcode": 500250,
+    "cocode": 1927
   },
   {
     "name": "Wockhardt",
@@ -4439,7 +4782,8 @@ const stockData: StockMapping[] = [
     "companyid": "3731",
     "tickertape_sid": "WCKH",
     "fincode": 132300,
-    "scripcode": 532300
+    "scripcode": 532300,
+    "cocode": 8021
   },
   {
     "name": "Rallis India",
@@ -4452,7 +4796,8 @@ const stockData: StockMapping[] = [
     "companyid": "13204",
     "tickertape_sid": "RALL",
     "fincode": 100355,
-    "scripcode": 500355
+    "scripcode": 500355,
+    "cocode": 465
   },
   {
     "name": "Reliance Power",
@@ -4465,7 +4810,8 @@ const stockData: StockMapping[] = [
     "companyid": "4422",
     "tickertape_sid": "RPOL",
     "fincode": 200039,
-    "scripcode": 532939
+    "scripcode": 532939,
+    "cocode": 12653
   },
   {
     "name": "Procter & Gamble Health",
@@ -4478,7 +4824,8 @@ const stockData: StockMapping[] = [
     "companyid": "13819",
     "tickertape_sid": "PROR",
     "fincode": 100126,
-    "scripcode": 500126
+    "scripcode": 500126,
+    "cocode": 149
   },
   {
     "name": "Navneet Education",
@@ -4491,7 +4838,8 @@ const stockData: StockMapping[] = [
     "companyid": "12527",
     "tickertape_sid": "NAVN",
     "fincode": 108989,
-    "scripcode": 508989
+    "scripcode": 508989,
+    "cocode": 1627
   },
   {
     "name": "Infomedia Press",
@@ -4504,7 +4852,8 @@ const stockData: StockMapping[] = [
     "companyid": "12936",
     "tickertape_sid": "INFO",
     "fincode": 109069,
-    "scripcode": 509069
+    "scripcode": 509069,
+    "cocode": 555
   },
   {
     "name": "GTL",
@@ -4517,7 +4866,8 @@ const stockData: StockMapping[] = [
     "companyid": "11399",
     "tickertape_sid": "GTL",
     "fincode": 100160,
-    "scripcode": 500160
+    "scripcode": 500160,
+    "cocode": 2439
   },
   {
     "name": "KSB ",
@@ -4530,7 +4880,8 @@ const stockData: StockMapping[] = [
     "companyid": "13500",
     "tickertape_sid": "KSBL",
     "fincode": 100249,
-    "scripcode": 500249
+    "scripcode": 500249,
+    "cocode": 342
   },
   {
     "name": "Mukand",
@@ -4543,7 +4894,8 @@ const stockData: StockMapping[] = [
     "companyid": "13382",
     "tickertape_sid": "MUKA",
     "fincode": 100460,
-    "scripcode": 500460
+    "scripcode": 500460,
+    "cocode": 392
   },
   {
     "name": "Orchid Pharma",
@@ -4556,7 +4908,8 @@ const stockData: StockMapping[] = [
     "companyid": "10568",
     "tickertape_sid": "ORCD",
     "fincode": 124372,
-    "scripcode": 524372
+    "scripcode": 524372,
+    "cocode": 3135
   },
   {
     "name": "Godfrey Phillips India",
@@ -4569,7 +4922,8 @@ const stockData: StockMapping[] = [
     "companyid": "13707",
     "tickertape_sid": "GDFR",
     "fincode": 100163,
-    "scripcode": 500163
+    "scripcode": 500163,
+    "cocode": 657
   },
   {
     "name": "Jindal Poly Films",
@@ -4582,7 +4936,8 @@ const stockData: StockMapping[] = [
     "companyid": "8826",
     "tickertape_sid": "JPLY",
     "fincode": 100227,
-    "scripcode": 500227
+    "scripcode": 500227,
+    "cocode": 4162
   },
   {
     "name": "Smartlink Holdings      ",
@@ -4595,7 +4950,8 @@ const stockData: StockMapping[] = [
     "companyid": "3354",
     "tickertape_sid": "SMAT",
     "fincode": 132419,
-    "scripcode": 532419
+    "scripcode": 532419,
+    "cocode": 15469
   },
   {
     "name": "Affle India",
@@ -4608,7 +4964,8 @@ const stockData: StockMapping[] = [
     "companyid": "68656",
     "tickertape_sid": "AFFL",
     "fincode": 229238,
-    "scripcode": 542752
+    "scripcode": 542752,
+    "cocode": 73060
   },
   {
     "name": "Aegis Logistics",
@@ -4621,7 +4978,8 @@ const stockData: StockMapping[] = [
     "companyid": "23",
     "tickertape_sid": "AEGS",
     "fincode": 100003,
-    "scripcode": 500003
+    "scripcode": 500003,
+    "cocode": 9
   },
   {
     "name": "VST Industries",
@@ -4634,7 +4992,8 @@ const stockData: StockMapping[] = [
     "companyid": "12825",
     "tickertape_sid": "VSTI",
     "fincode": 109966,
-    "scripcode": 509966
+    "scripcode": 509966,
+    "cocode": 598
   },
   {
     "name": "Wheels India",
@@ -4647,7 +5006,8 @@ const stockData: StockMapping[] = [
     "companyid": "12794",
     "tickertape_sid": "WHEL",
     "fincode": 190073,
-    "scripcode": 590073
+    "scripcode": 590073,
+    "cocode": 609
   },
   {
     "name": "Angel One",
@@ -4660,7 +5020,8 @@ const stockData: StockMapping[] = [
     "companyid": "31183",
     "fincode": 209902,
     "scripcode": 543235,
-    "tickertape_sid": "ANGE"
+    "tickertape_sid": "ANGE",
+    "cocode": 38941
   },
   {
     "name": "Amara Raja Energy & Mobility",
@@ -4673,7 +5034,8 @@ const stockData: StockMapping[] = [
     "companyid": "12713",
     "tickertape_sid": "AMAR",
     "fincode": 100008,
-    "scripcode": 500008
+    "scripcode": 500008,
+    "cocode": 2110
   },
   {
     "name": "Vardhman Textiles",
@@ -4686,7 +5048,8 @@ const stockData: StockMapping[] = [
     "companyid": "11897",
     "tickertape_sid": "VART",
     "fincode": 102986,
-    "scripcode": 502986
+    "scripcode": 502986,
+    "cocode": 932
   },
   {
     "name": "Borosil Renewables Ltd.",
@@ -4699,7 +5062,8 @@ const stockData: StockMapping[] = [
     "companyid": "13928",
     "tickertape_sid": "BORO",
     "fincode": 102219,
-    "scripcode": 502219
+    "scripcode": 502219,
+    "cocode": 92
   },
   {
     "name": "Chemplast Sanmar",
@@ -4712,7 +5076,8 @@ const stockData: StockMapping[] = [
     "companyid": "12440",
     "tickertape_sid": "CHEMP",
     "fincode": 106355,
-    "scripcode": 543336
+    "scripcode": 543336,
+    "cocode": 2038
   },
   {
     "name": "AIA Engineering",
@@ -4725,7 +5090,8 @@ const stockData: StockMapping[] = [
     "companyid": "17637",
     "tickertape_sid": "AIAE",
     "fincode": 132683,
-    "scripcode": 532683
+    "scripcode": 532683,
+    "cocode": 22825
   },
   {
     "name": "Bharat Dynamics",
@@ -4738,7 +5104,8 @@ const stockData: StockMapping[] = [
     "companyid": "4722",
     "tickertape_sid": "BARA",
     "fincode": 212705,
-    "scripcode": 541143
+    "scripcode": 541143,
+    "cocode": 17540
   },
   {
     "name": "Chalet Hotels",
@@ -4751,7 +5118,8 @@ const stockData: StockMapping[] = [
     "companyid": "1850838",
     "tickertape_sid": "CHAL",
     "fincode": 207959,
-    "scripcode": 542399
+    "scripcode": 542399,
+    "cocode": 25902
   },
   {
     "name": "Devyani International",
@@ -4764,7 +5132,8 @@ const stockData: StockMapping[] = [
     "companyid": "46078",
     "tickertape_sid": "DEVY",
     "fincode": 208045,
-    "scripcode": 543330
+    "scripcode": 543330,
+    "cocode": 24609
   },
   {
     "name": "Grindwell Norton",
@@ -4777,7 +5146,8 @@ const stockData: StockMapping[] = [
     "companyid": "13709",
     "tickertape_sid": "GRNN",
     "fincode": 106076,
-    "scripcode": 506076
+    "scripcode": 506076,
+    "cocode": 209
   },
   {
     "name": "Crompton Greaves Consumer Electrical",
@@ -4790,7 +5160,8 @@ const stockData: StockMapping[] = [
     "companyid": "61335",
     "tickertape_sid": "CROP",
     "fincode": 280713,
-    "scripcode": 539876
+    "scripcode": 539876,
+    "cocode": 65733
   },
   {
     "name": "AstraZeneca Pharma",
@@ -4803,7 +5174,8 @@ const stockData: StockMapping[] = [
     "companyid": "13987",
     "tickertape_sid": "ASTR",
     "fincode": 106820,
-    "scripcode": 506820
+    "scripcode": 506820,
+    "cocode": 39
   },
   {
     "name": "KPR Mill",
@@ -4816,7 +5188,8 @@ const stockData: StockMapping[] = [
     "companyid": "20138",
     "tickertape_sid": "KPRM",
     "fincode": 132889,
-    "scripcode": 532889
+    "scripcode": 532889,
+    "cocode": 28009
   },
   {
     "name": "Equitas Small Finance Bank",
@@ -4829,7 +5202,8 @@ const stockData: StockMapping[] = [
     "companyid": "64238",
     "tickertape_sid": "EQU",
     "fincode": 273033,
-    "scripcode": 543243
+    "scripcode": 543243,
+    "cocode": 43685
   },
   {
     "name": "Zensar Technologies",
@@ -4842,7 +5216,8 @@ const stockData: StockMapping[] = [
     "companyid": "13597",
     "tickertape_sid": "ZENT",
     "fincode": 104067,
-    "scripcode": 504067
+    "scripcode": 504067,
+    "cocode": 262
   },
   {
     "name": "CCL Products India",
@@ -4855,7 +5230,8 @@ const stockData: StockMapping[] = [
     "companyid": "7770",
     "tickertape_sid": "CCLP",
     "fincode": 119600,
-    "scripcode": 519600
+    "scripcode": 519600,
+    "cocode": 4907
   },
   {
     "name": "Gujarat Narmada Valley Fert & Chem.",
@@ -4868,7 +5244,8 @@ const stockData: StockMapping[] = [
     "companyid": "13673",
     "tickertape_sid": "GNFC",
     "fincode": 100670,
-    "scripcode": 500670
+    "scripcode": 500670,
+    "cocode": 213
   },
   {
     "name": "Elecon Engineering Company",
@@ -4881,7 +5258,8 @@ const stockData: StockMapping[] = [
     "companyid": "13802",
     "tickertape_sid": "ELCN",
     "fincode": 105700,
-    "scripcode": 505700
+    "scripcode": 505700,
+    "cocode": 152
   },
   {
     "name": "Aditya Birla Fashion & Retail",
@@ -4894,7 +5272,8 @@ const stockData: StockMapping[] = [
     "companyid": "46091",
     "tickertape_sid": "ADIA",
     "fincode": 210591,
-    "scripcode": 535755
+    "scripcode": 535755,
+    "cocode": 40912
   },
   {
     "name": "Unichem Laboratories",
@@ -4907,7 +5286,8 @@ const stockData: StockMapping[] = [
     "companyid": "12882",
     "tickertape_sid": "UNLB",
     "fincode": 106690,
-    "scripcode": 506690
+    "scripcode": 506690,
+    "cocode": 577
   },
   {
     "name": "Easy Trip Planners",
@@ -4920,7 +5300,8 @@ const stockData: StockMapping[] = [
     "companyid": "2002229",
     "tickertape_sid": "EASE",
     "fincode": 296479,
-    "scripcode": 543272
+    "scripcode": 543272,
+    "cocode": 74649
   },
   {
     "name": "Dr Lal PathLabs",
@@ -4933,7 +5314,8 @@ const stockData: StockMapping[] = [
     "companyid": "63225",
     "tickertape_sid": "DLPA",
     "fincode": 218763,
-    "scripcode": 539524
+    "scripcode": 539524,
+    "cocode": 41261
   },
   {
     "name": "Jindal Saw",
@@ -4946,7 +5328,8 @@ const stockData: StockMapping[] = [
     "companyid": "13149",
     "fincode": 100378,
     "scripcode": 500378,
-    "tickertape_sid": "JIND"
+    "tickertape_sid": "JIND",
+    "cocode": 965
   },
   {
     "name": "Indiamart Intermesh",
@@ -4959,7 +5342,8 @@ const stockData: StockMapping[] = [
     "companyid": "50224",
     "tickertape_sid": "INMR",
     "fincode": 290269,
-    "scripcode": 542726
+    "scripcode": 542726,
+    "cocode": 68842
   },
   {
     "name": "BLS International Services",
@@ -4972,7 +5356,8 @@ const stockData: StockMapping[] = [
     "companyid": "64350",
     "tickertape_sid": "BLSN",
     "fincode": 281585,
-    "scripcode": 540073
+    "scripcode": 540073,
+    "cocode": 22535
   },
   {
     "name": "CreditAccess Grameen",
@@ -4985,7 +5370,8 @@ const stockData: StockMapping[] = [
     "companyid": "31253",
     "tickertape_sid": "CRDE",
     "fincode": 221842,
-    "scripcode": 541770
+    "scripcode": 541770,
+    "cocode": 37419
   },
   {
     "name": "CSB Bank",
@@ -4998,7 +5384,8 @@ const stockData: StockMapping[] = [
     "companyid": "12278",
     "tickertape_sid": "CSBB",
     "fincode": 295768,
-    "scripcode": 542867
+    "scripcode": 542867,
+    "cocode": 5525
   },
   {
     "name": "Birlasoft",
@@ -5011,7 +5398,8 @@ const stockData: StockMapping[] = [
     "companyid": "4471",
     "tickertape_sid": "BIRS",
     "fincode": 132400,
-    "scripcode": 532400
+    "scripcode": 532400,
+    "cocode": 16541
   },
   {
     "name": "Navin Fluorine International",
@@ -5024,7 +5412,8 @@ const stockData: StockMapping[] = [
     "companyid": "16681",
     "tickertape_sid": "NAFL",
     "fincode": 132504,
-    "scripcode": 532504
+    "scripcode": 532504,
+    "cocode": 24585
   },
   {
     "name": "Inox Wind",
@@ -5037,7 +5426,8 @@ const stockData: StockMapping[] = [
     "companyid": "32069",
     "tickertape_sid": "INWN",
     "fincode": 221809,
-    "scripcode": 539083
+    "scripcode": 539083,
+    "cocode": 43989
   },
   {
     "name": "Godawari Power & Ispat",
@@ -5050,7 +5440,8 @@ const stockData: StockMapping[] = [
     "companyid": "18027",
     "fincode": 132734,
     "scripcode": 532734,
-    "tickertape_sid": "GDPI"
+    "tickertape_sid": "GDPI",
+    "cocode": 26838
   },
   {
     "name": "Mazagon Dock Shipbuilders",
@@ -5063,7 +5454,8 @@ const stockData: StockMapping[] = [
     "companyid": "4689",
     "fincode": 219700,
     "scripcode": 543237,
-    "tickertape_sid": "MAZ"
+    "tickertape_sid": "MAZ",
+    "cocode": 12963
   },
   {
     "name": "Jubilant Ingrevia",
@@ -5076,7 +5468,8 @@ const stockData: StockMapping[] = [
     "companyid": "1999648",
     "tickertape_sid": "JUB",
     "fincode": 301578,
-    "scripcode": 543271
+    "scripcode": 543271,
+    "cocode": 75293
   },
   {
     "name": "Chennai Petroleum Corporation",
@@ -5089,7 +5482,8 @@ const stockData: StockMapping[] = [
     "companyid": "11661",
     "tickertape_sid": "CHPC",
     "fincode": 100110,
-    "scripcode": 500110
+    "scripcode": 500110,
+    "cocode": 2339
   },
   {
     "name": "Jai Balaji Industries",
@@ -5102,7 +5496,8 @@ const stockData: StockMapping[] = [
     "companyid": "17929",
     "fincode": 190064,
     "scripcode": 532976,
-    "tickertape_sid": "JAIB"
+    "tickertape_sid": "JAIB",
+    "cocode": 24619
   },
   {
     "name": "Aptus Value Housing Finance India",
@@ -5115,7 +5510,8 @@ const stockData: StockMapping[] = [
     "companyid": "35851",
     "tickertape_sid": "APTU",
     "fincode": 251791,
-    "scripcode": 543335
+    "scripcode": 543335,
+    "cocode": 43079
   },
   {
     "name": "Intellect Design Arena",
@@ -5128,7 +5524,8 @@ const stockData: StockMapping[] = [
     "companyid": "58859",
     "tickertape_sid": "INEE",
     "fincode": 271581,
-    "scripcode": 538835
+    "scripcode": 538835,
+    "cocode": 54769
   },
   {
     "name": "Amber Enterprises India Limited",
@@ -5141,7 +5538,8 @@ const stockData: StockMapping[] = [
     "companyid": "67404",
     "tickertape_sid": "AMBE",
     "fincode": 225154,
-    "scripcode": 540902
+    "scripcode": 540902,
+    "cocode": 45967
   },
   {
     "name": "Anupam Rasayan India",
@@ -5154,7 +5552,8 @@ const stockData: StockMapping[] = [
     "companyid": "45694",
     "tickertape_sid": "ANUR",
     "fincode": 226328,
-    "scripcode": 543275
+    "scripcode": 543275,
+    "cocode": 66893
   },
   {
     "name": "Latent View Analytics",
@@ -5167,7 +5566,8 @@ const stockData: StockMapping[] = [
     "companyid": "2018256",
     "tickertape_sid": "LATE",
     "fincode": 232592,
-    "scripcode": 543398
+    "scripcode": 543398,
+    "cocode": 39858
   },
   {
     "name": "Campus Activewear",
@@ -5180,7 +5580,8 @@ const stockData: StockMapping[] = [
     "companyid": "1966674",
     "tickertape_sid": "CAMP",
     "fincode": 304701,
-    "scripcode": 543523
+    "scripcode": 543523,
+    "cocode": 76331
   },
   {
     "name": "KPIT Technologies",
@@ -5193,7 +5594,8 @@ const stockData: StockMapping[] = [
     "companyid": "69000",
     "tickertape_sid": "KPIE",
     "fincode": 294320,
-    "scripcode": 542651
+    "scripcode": 542651,
+    "cocode": 72062
   },
   {
     "name": "Vesuvius India",
@@ -5206,7 +5608,8 @@ const stockData: StockMapping[] = [
     "companyid": "10677",
     "fincode": 120113,
     "scripcode": 520113,
-    "tickertape_sid": "VESU"
+    "tickertape_sid": "VESU",
+    "cocode": 3196
   },
   {
     "name": "Jio Financial Services",
@@ -5219,7 +5622,8 @@ const stockData: StockMapping[] = [
     "companyid": "14555",
     "tickertape_sid": "JIO",
     "fincode": 229365,
-    "scripcode": 543940
+    "scripcode": 543940,
+    "cocode": 20712
   },
   {
     "name": "Fertilisers and Chemicals Travancore",
@@ -5232,7 +5636,8 @@ const stockData: StockMapping[] = [
     "companyid": "11995",
     "tickertape_sid": "FCTL",
     "fincode": 190024,
-    "scripcode": 590024
+    "scripcode": 590024,
+    "cocode": 2301
   },
   {
     "name": "Cochin Shipyard",
@@ -5245,7 +5650,8 @@ const stockData: StockMapping[] = [
     "companyid": "4529",
     "tickertape_sid": "COCH",
     "fincode": 219691,
-    "scripcode": 540678
+    "scripcode": 540678,
+    "cocode": 5762
   },
   {
     "name": "Craftsman Automation",
@@ -5258,7 +5664,8 @@ const stockData: StockMapping[] = [
     "companyid": "68377",
     "tickertape_sid": "CRAF",
     "fincode": 215216,
-    "scripcode": 543276
+    "scripcode": 543276,
+    "cocode": 27871
   },
   {
     "name": "Home First Finance Company India",
@@ -5271,7 +5678,8 @@ const stockData: StockMapping[] = [
     "companyid": "55367",
     "tickertape_sid": "HOM",
     "fincode": 235955,
-    "scripcode": 543259
+    "scripcode": 543259,
+    "cocode": 71865
   },
   {
     "name": "Firstsource Solutions",
@@ -5284,7 +5692,8 @@ const stockData: StockMapping[] = [
     "companyid": "99",
     "tickertape_sid": "FISO",
     "fincode": 132809,
-    "scripcode": 532809
+    "scripcode": 532809,
+    "cocode": 24882
   },
   {
     "name": "Indigo Paints",
@@ -5297,7 +5706,8 @@ const stockData: StockMapping[] = [
     "companyid": "1962470",
     "tickertape_sid": "INDIG",
     "fincode": 296050,
-    "scripcode": 543258
+    "scripcode": 543258,
+    "cocode": 42719
   },
   {
     "name": "L&T Finance",
@@ -5310,7 +5720,8 @@ const stockData: StockMapping[] = [
     "companyid": "30050",
     "tickertape_sid": "LTFH",
     "fincode": 220350,
-    "scripcode": 533519
+    "scripcode": 533519,
+    "cocode": 41147
   },
   {
     "name": "Motilal Oswal Financial Services",
@@ -5323,7 +5734,8 @@ const stockData: StockMapping[] = [
     "companyid": "18715",
     "tickertape_sid": "MOFS",
     "fincode": 132892,
-    "scripcode": 532892
+    "scripcode": 532892,
+    "cocode": 28011
   },
   {
     "name": "Olectra Greentech",
@@ -5336,7 +5748,8 @@ const stockData: StockMapping[] = [
     "companyid": "1510",
     "tickertape_sid": "OLEC",
     "fincode": 132439,
-    "scripcode": 532439
+    "scripcode": 532439,
+    "cocode": 22012
   },
   {
     "name": "Emami",
@@ -5349,7 +5762,8 @@ const stockData: StockMapping[] = [
     "companyid": "5619",
     "tickertape_sid": "EMAM",
     "fincode": 131162,
-    "scripcode": 531162
+    "scripcode": 531162,
+    "cocode": 6423
   },
   {
     "name": "Mahanagar Gas",
@@ -5362,7 +5776,8 @@ const stockData: StockMapping[] = [
     "companyid": "4331",
     "tickertape_sid": "MGAS",
     "fincode": 208661,
-    "scripcode": 539957
+    "scripcode": 539957,
+    "cocode": 13369
   },
   {
     "name": "Fortis Healthcare ",
@@ -5375,7 +5790,8 @@ const stockData: StockMapping[] = [
     "companyid": "16648",
     "tickertape_sid": "FOHE",
     "fincode": 132843,
-    "scripcode": 532843
+    "scripcode": 532843,
+    "cocode": 24049
   },
   {
     "name": "PVR INOX",
@@ -5388,7 +5804,8 @@ const stockData: StockMapping[] = [
     "companyid": "16320",
     "tickertape_sid": "PVRL",
     "fincode": 132689,
-    "scripcode": 532689
+    "scripcode": 532689,
+    "cocode": 14622
   },
   {
     "name": "KNR Constructions",
@@ -5401,7 +5818,8 @@ const stockData: StockMapping[] = [
     "companyid": "15274",
     "tickertape_sid": "KNRL",
     "fincode": 200046,
-    "scripcode": 532942
+    "scripcode": 532942,
+    "cocode": 28334
   },
   {
     "name": "Gujarat Pipavav Port",
@@ -5414,7 +5832,8 @@ const stockData: StockMapping[] = [
     "companyid": "16230",
     "tickertape_sid": "GPPL",
     "fincode": 208264,
-    "scripcode": 533248
+    "scripcode": 533248,
+    "cocode": 12232
   },
   {
     "name": "Route Mobile",
@@ -5427,7 +5846,8 @@ const stockData: StockMapping[] = [
     "companyid": "1991160",
     "tickertape_sid": "ROUT",
     "fincode": 273198,
-    "scripcode": 543228
+    "scripcode": 543228,
+    "cocode": 72028
   },
   {
     "name": "AAVAS Financiers ",
@@ -5440,7 +5860,8 @@ const stockData: StockMapping[] = [
     "companyid": "35834",
     "tickertape_sid": "AVAS",
     "fincode": 267615,
-    "scripcode": 541988
+    "scripcode": 541988,
+    "cocode": 45828
   },
   {
     "name": "Atul",
@@ -5453,7 +5874,8 @@ const stockData: StockMapping[] = [
     "companyid": "14027",
     "tickertape_sid": "ATLP",
     "fincode": 100027,
-    "scripcode": 500027
+    "scripcode": 500027,
+    "cocode": 43
   },
   {
     "name": "Mahindra Holidays and Resorts India",
@@ -5466,7 +5888,8 @@ const stockData: StockMapping[] = [
     "companyid": "16639",
     "tickertape_sid": "MAHH",
     "fincode": 200082,
-    "scripcode": 533088
+    "scripcode": 533088,
+    "cocode": 18268
   },
   {
     "name": "Sammaan Capital",
@@ -5479,7 +5902,8 @@ const stockData: StockMapping[] = [
     "companyid": "15580",
     "tickertape_sid": "INBF",
     "fincode": 220741,
-    "scripcode": 535789
+    "scripcode": 535789,
+    "cocode": 36229
   },
   {
     "name": "Metropolis Healthcare",
@@ -5492,7 +5916,8 @@ const stockData: StockMapping[] = [
     "companyid": "16325",
     "tickertape_sid": "METP",
     "fincode": 235506,
-    "scripcode": 542650
+    "scripcode": 542650,
+    "cocode": 65221
   },
   {
     "name": "Redington",
@@ -5505,7 +5930,8 @@ const stockData: StockMapping[] = [
     "companyid": "18903",
     "tickertape_sid": "REDI",
     "fincode": 132805,
-    "scripcode": 532805
+    "scripcode": 532805,
+    "cocode": 12586
   },
   {
     "name": "IIFL Finance",
@@ -5518,7 +5944,8 @@ const stockData: StockMapping[] = [
     "companyid": "13033",
     "tickertape_sid": "IIFL",
     "fincode": 132636,
-    "scripcode": 532636
+    "scripcode": 532636,
+    "cocode": 23296
   },
   {
     "name": "RBL Bank",
@@ -5531,7 +5958,8 @@ const stockData: StockMapping[] = [
     "companyid": "7750",
     "tickertape_sid": "RATB",
     "fincode": 209068,
-    "scripcode": 540065
+    "scripcode": 540065,
+    "cocode": 5982
   },
   {
     "name": "Rashtriya Chemicals and Fertilisers",
@@ -5544,7 +5972,8 @@ const stockData: StockMapping[] = [
     "companyid": "11948",
     "tickertape_sid": "RSTC",
     "fincode": 124230,
-    "scripcode": 524230
+    "scripcode": 524230,
+    "cocode": 2297
   },
   {
     "name": "Clean Science & Technology",
@@ -5557,7 +5986,8 @@ const stockData: StockMapping[] = [
     "companyid": "40781",
     "tickertape_sid": "CLE",
     "fincode": 301912,
-    "scripcode": 543318
+    "scripcode": 543318,
+    "cocode": 66797
   },
   {
     "name": "Gillette India",
@@ -5570,7 +6000,8 @@ const stockData: StockMapping[] = [
     "companyid": "13567",
     "tickertape_sid": "GILE",
     "fincode": 107815,
-    "scripcode": 507815
+    "scripcode": 507815,
+    "cocode": 288
   },
   {
     "name": "Cera Sanitaryware",
@@ -5583,7 +6014,8 @@ const stockData: StockMapping[] = [
     "companyid": "2721",
     "tickertape_sid": "CERA",
     "fincode": 132443,
-    "scripcode": 532443
+    "scripcode": 532443,
+    "cocode": 22648
   },
   {
     "name": "JBM Auto",
@@ -5596,7 +6028,8 @@ const stockData: StockMapping[] = [
     "companyid": "14081",
     "fincode": 132605,
     "scripcode": 532605,
-    "tickertape_sid": "JBMA"
+    "tickertape_sid": "JBMA",
+    "cocode": 23341
   },
   {
     "name": "Anand Rathi Wealth",
@@ -5609,7 +6042,8 @@ const stockData: StockMapping[] = [
     "companyid": "2020300",
     "tickertape_sid": "ANAND",
     "fincode": 226156,
-    "scripcode": 543415
+    "scripcode": 543415,
+    "cocode": 67729
   },
   {
     "name": "Kajaria Ceramics",
@@ -5622,7 +6056,8 @@ const stockData: StockMapping[] = [
     "companyid": "13489",
     "tickertape_sid": "KAJR",
     "fincode": 100233,
-    "scripcode": 500233
+    "scripcode": 500233,
+    "cocode": 1129
   },
   {
     "name": "Caplin Point Laboratories",
@@ -5635,7 +6070,8 @@ const stockData: StockMapping[] = [
     "companyid": "8581",
     "tickertape_sid": "CAPL",
     "fincode": 124742,
-    "scripcode": 524742
+    "scripcode": 524742,
+    "cocode": 4464
   },
   {
     "name": "Cello World",
@@ -5648,7 +6084,8 @@ const stockData: StockMapping[] = [
     "companyid": "2155287",
     "tickertape_sid": "CELLO",
     "fincode": 311653,
-    "scripcode": 544012
+    "scripcode": 544012,
+    "cocode": 91835
   },
   {
     "name": "KEI Industries",
@@ -5661,7 +6098,8 @@ const stockData: StockMapping[] = [
     "companyid": "8311",
     "tickertape_sid": "KEIN",
     "fincode": 117569,
-    "scripcode": 517569
+    "scripcode": 517569,
+    "cocode": 4679
   },
   {
     "name": "JM Financial",
@@ -5674,7 +6112,8 @@ const stockData: StockMapping[] = [
     "companyid": "12633",
     "tickertape_sid": "JMSH",
     "fincode": 123405,
-    "scripcode": 523405
+    "scripcode": 523405,
+    "cocode": 2113
   },
   {
     "name": "Jammu and Kashmir Bank",
@@ -5687,7 +6126,8 @@ const stockData: StockMapping[] = [
     "companyid": "8611",
     "tickertape_sid": "JKBK",
     "fincode": 132209,
-    "scripcode": 532209
+    "scripcode": 532209,
+    "cocode": 7311
   },
   {
     "name": "Kalpataru Projects International",
@@ -5700,7 +6140,8 @@ const stockData: StockMapping[] = [
     "companyid": "8534",
     "tickertape_sid": "KAPT",
     "fincode": 122287,
-    "scripcode": 522287
+    "scripcode": 522287,
+    "cocode": 4518
   },
   {
     "name": "Aether Industries",
@@ -5713,7 +6154,8 @@ const stockData: StockMapping[] = [
     "companyid": "2043416",
     "tickertape_sid": "AET",
     "fincode": 304714,
-    "scripcode": 543534
+    "scripcode": 543534,
+    "cocode": 76355
   },
   {
     "name": "Ceat",
@@ -5726,7 +6168,8 @@ const stockData: StockMapping[] = [
     "companyid": "13914",
     "tickertape_sid": "CEAT",
     "fincode": 100878,
-    "scripcode": 500878
+    "scripcode": 500878,
+    "cocode": 104
   },
   {
     "name": "Jyothy Labs",
@@ -5739,7 +6182,8 @@ const stockData: StockMapping[] = [
     "companyid": "16356",
     "tickertape_sid": "JYOI",
     "fincode": 200007,
-    "scripcode": 532926
+    "scripcode": 532926,
+    "cocode": 14775
   },
   {
     "name": "Data Patterns (India)",
@@ -5752,7 +6196,8 @@ const stockData: StockMapping[] = [
     "companyid": "48953",
     "tickertape_sid": "DATAP",
     "fincode": 222554,
-    "scripcode": 543428
+    "scripcode": 543428,
+    "cocode": 39972
   },
   {
     "name": "BSE Limited",
@@ -5765,7 +6210,8 @@ const stockData: StockMapping[] = [
     "companyid": "2809",
     "tickertape_sid": "BSEL",
     "fincode": 207901,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 21236
   },
   {
     "name": "NCC",
@@ -5778,7 +6224,8 @@ const stockData: StockMapping[] = [
     "companyid": "11234",
     "tickertape_sid": "NCCL",
     "fincode": 100294,
-    "scripcode": 500294
+    "scripcode": 500294,
+    "cocode": 2598
   },
   {
     "name": "Allcargo Logistics",
@@ -5791,7 +6238,8 @@ const stockData: StockMapping[] = [
     "companyid": "17998",
     "tickertape_sid": "ACLL",
     "fincode": 132749,
-    "scripcode": 532749
+    "scripcode": 532749,
+    "cocode": 27333
   },
   {
     "name": "Schneider Electric Infrastructure",
@@ -5804,7 +6252,8 @@ const stockData: StockMapping[] = [
     "companyid": "37311",
     "tickertape_sid": "SEIN",
     "fincode": 229820,
-    "scripcode": 534139
+    "scripcode": 534139,
+    "cocode": 41218
   },
   {
     "name": "DCM Shriram",
@@ -5817,7 +6266,8 @@ const stockData: StockMapping[] = [
     "companyid": "12125",
     "tickertape_sid": "DCMS",
     "fincode": 123367,
-    "scripcode": 523367
+    "scripcode": 523367,
+    "cocode": 2337
   },
   {
     "name": "360 ONE WAM",
@@ -5830,7 +6280,8 @@ const stockData: StockMapping[] = [
     "companyid": "22217",
     "tickertape_sid": "IIFW",
     "fincode": 228974,
-    "scripcode": 542772
+    "scripcode": 542772,
+    "cocode": 66008
   },
   {
     "name": "Action Construction Equipment",
@@ -5843,7 +6294,8 @@ const stockData: StockMapping[] = [
     "companyid": "17664",
     "tickertape_sid": "ACEL",
     "fincode": 132762,
-    "scripcode": 532762
+    "scripcode": 532762,
+    "cocode": 27338
   },
   {
     "name": "JSW Infrastructure",
@@ -5856,7 +6308,8 @@ const stockData: StockMapping[] = [
     "companyid": "42080",
     "tickertape_sid": "JSW",
     "fincode": 237831,
-    "scripcode": 543994
+    "scripcode": 543994,
+    "cocode": 42944
   },
   {
     "name": "Century Plyboards",
@@ -5869,7 +6322,8 @@ const stockData: StockMapping[] = [
     "companyid": "2122",
     "tickertape_sid": "CNTP",
     "fincode": 132548,
-    "scripcode": 532548
+    "scripcode": 532548,
+    "cocode": 15783
   },
   {
     "name": "Hitachi Energy India",
@@ -5882,7 +6336,8 @@ const stockData: StockMapping[] = [
     "companyid": "1942561",
     "tickertape_sid": "ABBW",
     "fincode": 296765,
-    "scripcode": 543187
+    "scripcode": 543187,
+    "cocode": 74646
   },
   {
     "name": "R R Kabel",
@@ -5895,7 +6350,8 @@ const stockData: StockMapping[] = [
     "companyid": "49380",
     "tickertape_sid": "RRK",
     "fincode": 209024,
-    "scripcode": 543981
+    "scripcode": 543981,
+    "cocode": 29577
   },
   {
     "name": "Narayana Hrudayalaya",
@@ -5908,7 +6364,8 @@ const stockData: StockMapping[] = [
     "companyid": "47955",
     "tickertape_sid": "NARY",
     "fincode": 218533,
-    "scripcode": 539551
+    "scripcode": 539551,
+    "cocode": 45107
   },
   {
     "name": "Can Fin Homes",
@@ -5921,7 +6378,8 @@ const stockData: StockMapping[] = [
     "companyid": "13861",
     "tickertape_sid": "CNFH",
     "fincode": 111196,
-    "scripcode": 511196
+    "scripcode": 511196,
+    "cocode": 1223
   },
   {
     "name": "Eris Lifesciences",
@@ -5934,7 +6392,8 @@ const stockData: StockMapping[] = [
     "companyid": "55491",
     "tickertape_sid": "ERIS",
     "fincode": 222255,
-    "scripcode": 540596
+    "scripcode": 540596,
+    "cocode": 66197
   },
   {
     "name": "Piramal Pharma",
@@ -5947,7 +6406,8 @@ const stockData: StockMapping[] = [
     "companyid": "2094561",
     "tickertape_sid": "PPL",
     "fincode": 307332,
-    "scripcode": 543635
+    "scripcode": 543635,
+    "cocode": 76066
   },
   {
     "name": "Nippon Life India Asset Management",
@@ -5960,7 +6420,8 @@ const stockData: StockMapping[] = [
     "companyid": "5449",
     "tickertape_sid": "NIPF",
     "fincode": 209078,
-    "scripcode": 540767
+    "scripcode": 540767,
+    "cocode": 12622
   },
   {
     "name": "Natco Pharma",
@@ -5973,7 +6434,8 @@ const stockData: StockMapping[] = [
     "companyid": "8305",
     "tickertape_sid": "NATP",
     "fincode": 124816,
-    "scripcode": 524816
+    "scripcode": 524816,
+    "cocode": 4684
   },
   {
     "name": "Gujarat Ambuja Exports",
@@ -5986,7 +6448,8 @@ const stockData: StockMapping[] = [
     "companyid": "11435",
     "tickertape_sid": "GAME",
     "fincode": 124226,
-    "scripcode": 524226
+    "scripcode": 524226,
+    "cocode": 2469
   },
   {
     "name": "NMDC Steel",
@@ -5999,7 +6462,8 @@ const stockData: StockMapping[] = [
     "companyid": "63615",
     "tickertape_sid": "NSLN",
     "fincode": 308021,
-    "scripcode": 543768
+    "scripcode": 543768,
+    "cocode": 75761
   },
   {
     "name": "Rainbow Childrens Medicare",
@@ -6012,7 +6476,8 @@ const stockData: StockMapping[] = [
     "companyid": "42272",
     "tickertape_sid": "RAINB",
     "fincode": 274045,
-    "scripcode": 543524
+    "scripcode": 543524,
+    "cocode": 35969
   },
   {
     "name": "Just Dial",
@@ -6025,7 +6490,8 @@ const stockData: StockMapping[] = [
     "companyid": "45529",
     "tickertape_sid": "JUST",
     "fincode": 211531,
-    "scripcode": 535648
+    "scripcode": 535648,
+    "cocode": 41369
   },
   {
     "name": "Lemon Tree Hotels",
@@ -6038,7 +6504,8 @@ const stockData: StockMapping[] = [
     "companyid": "33652",
     "tickertape_sid": "LEMO",
     "fincode": 213429,
-    "scripcode": 541233
+    "scripcode": 541233,
+    "cocode": 40619
   },
   {
     "name": "Indian Energy Exchange",
@@ -6051,7 +6518,8 @@ const stockData: StockMapping[] = [
     "companyid": "20870",
     "tickertape_sid": "IIAN",
     "fincode": 224623,
-    "scripcode": 540750
+    "scripcode": 540750,
+    "cocode": 70961
   },
   {
     "name": "KRBL",
@@ -6064,7 +6532,8 @@ const stockData: StockMapping[] = [
     "companyid": "7603",
     "tickertape_sid": "KRBL",
     "fincode": 130813,
-    "scripcode": 530813
+    "scripcode": 530813,
+    "cocode": 5991
   },
   {
     "name": "J. K. Cement",
@@ -6077,7 +6546,8 @@ const stockData: StockMapping[] = [
     "companyid": "16847",
     "tickertape_sid": "JKCE",
     "fincode": 132644,
-    "scripcode": 532644
+    "scripcode": 532644,
+    "cocode": 17136
   },
   {
     "name": "Minda Corporation",
@@ -6090,7 +6560,8 @@ const stockData: StockMapping[] = [
     "companyid": "30624",
     "tickertape_sid": "MINC",
     "fincode": 213597,
-    "scripcode": 538962
+    "scripcode": 538962,
+    "cocode": 14978
   },
   {
     "name": "Laurus Labs",
@@ -6103,7 +6574,8 @@ const stockData: StockMapping[] = [
     "companyid": "61545",
     "tickertape_sid": "LAUL",
     "fincode": 271867,
-    "scripcode": 540222
+    "scripcode": 540222,
+    "cocode": 45955
   },
   {
     "name": "Ratnamani Metals and Tubes",
@@ -6116,7 +6588,8 @@ const stockData: StockMapping[] = [
     "companyid": "10915",
     "tickertape_sid": "RMT",
     "fincode": 120111,
-    "scripcode": 520111
+    "scripcode": 520111,
+    "cocode": 3124
   },
   {
     "name": "NBCC (India)",
@@ -6129,7 +6602,8 @@ const stockData: StockMapping[] = [
     "companyid": "4531",
     "tickertape_sid": "NBCC",
     "fincode": 208801,
-    "scripcode": 534309
+    "scripcode": 534309,
+    "cocode": 13166
   },
   {
     "name": "Nuvama Wealth Management Ltd",
@@ -6142,7 +6616,8 @@ const stockData: StockMapping[] = [
     "companyid": "22190",
     "fincode": 208089,
     "scripcode": 543988,
-    "tickertape_sid": "NUVA"
+    "tickertape_sid": "NUVA",
+    "cocode": 26648
   },
   {
     "name": "Happiest Minds Technologies",
@@ -6155,7 +6630,8 @@ const stockData: StockMapping[] = [
     "companyid": "1991065",
     "tickertape_sid": "HAPP",
     "fincode": 284232,
-    "scripcode": 543227
+    "scripcode": 543227,
+    "cocode": 70299
   },
   {
     "name": "PNC Infratech",
@@ -6168,7 +6644,8 @@ const stockData: StockMapping[] = [
     "companyid": "33621",
     "tickertape_sid": "PNCI",
     "fincode": 200094,
-    "scripcode": 539150
+    "scripcode": 539150,
+    "cocode": 28695
   },
   {
     "name": "Krishna Institute of Medical Sciences",
@@ -6181,7 +6658,8 @@ const stockData: StockMapping[] = [
     "companyid": "45407",
     "tickertape_sid": "KIMS",
     "fincode": 221645,
-    "scripcode": 543308
+    "scripcode": 543308,
+    "cocode": 34776
   },
   {
     "name": "Ucal",
@@ -6194,7 +6672,8 @@ const stockData: StockMapping[] = [
     "companyid": "12878",
     "tickertape_sid": "UCAF",
     "fincode": 100464,
-    "scripcode": 500464
+    "scripcode": 500464,
+    "cocode": 1514
   },
   {
     "name": "Alkyl Amines Chemicals",
@@ -6207,7 +6686,8 @@ const stockData: StockMapping[] = [
     "companyid": "34",
     "tickertape_sid": "ALKY",
     "fincode": 106767,
-    "scripcode": 506767
+    "scripcode": 506767,
+    "cocode": 633
   },
   {
     "name": "eClerx Services",
@@ -6220,7 +6700,8 @@ const stockData: StockMapping[] = [
     "companyid": "20366",
     "tickertape_sid": "ECLE",
     "fincode": 200017,
-    "scripcode": 532927
+    "scripcode": 532927,
+    "cocode": 28293
   },
   {
     "name": "Prince Pipes & Fittings",
@@ -6233,7 +6714,8 @@ const stockData: StockMapping[] = [
     "companyid": "47146",
     "tickertape_sid": "PRCE",
     "fincode": 216564,
-    "scripcode": 542907
+    "scripcode": 542907,
+    "cocode": 29575
   },
   {
     "name": "Railtel Corporation of India",
@@ -6246,7 +6728,8 @@ const stockData: StockMapping[] = [
     "companyid": "16503",
     "tickertape_sid": "RAIL",
     "fincode": 209038,
-    "scripcode": 543265
+    "scripcode": 543265,
+    "cocode": 22070
   },
   {
     "name": "Metro Brands",
@@ -6259,7 +6742,8 @@ const stockData: StockMapping[] = [
     "companyid": "24716",
     "tickertape_sid": "METR",
     "fincode": 208727,
-    "scripcode": 543426
+    "scripcode": 543426,
+    "cocode": 17628
   },
   {
     "name": "Rail Vikas Nigam",
@@ -6272,7 +6756,8 @@ const stockData: StockMapping[] = [
     "companyid": "18466",
     "tickertape_sid": "RAIV",
     "fincode": 209037,
-    "scripcode": 542649
+    "scripcode": 542649,
+    "cocode": 26721
   },
   {
     "name": "Motherson Sumi Wiring India",
@@ -6285,7 +6770,8 @@ const stockData: StockMapping[] = [
     "companyid": "2024281",
     "tickertape_sid": "MSU",
     "fincode": 305013,
-    "scripcode": 543498
+    "scripcode": 543498,
+    "cocode": 76359
   },
   {
     "name": "JK Lakshmi Cement",
@@ -6298,7 +6784,8 @@ const stockData: StockMapping[] = [
     "companyid": "12989",
     "tickertape_sid": "JKLC",
     "fincode": 100380,
-    "scripcode": 500380
+    "scripcode": 500380,
+    "cocode": 535
   },
   {
     "name": "RHI Magnesita India",
@@ -6311,7 +6798,8 @@ const stockData: StockMapping[] = [
     "companyid": "34738",
     "tickertape_sid": "ORRE",
     "fincode": 232353,
-    "scripcode": 534076
+    "scripcode": 534076,
+    "cocode": 40749
   },
   {
     "name": "Quess Corp",
@@ -6324,7 +6812,8 @@ const stockData: StockMapping[] = [
     "companyid": "55515",
     "tickertape_sid": "QUEC",
     "fincode": 267389,
-    "scripcode": 539978
+    "scripcode": 539978,
+    "cocode": 44398
   },
   {
     "name": "Sanofi India",
@@ -6337,7 +6826,8 @@ const stockData: StockMapping[] = [
     "companyid": "13607",
     "tickertape_sid": "SANO",
     "fincode": 100674,
-    "scripcode": 500674
+    "scripcode": 500674,
+    "cocode": 256
   },
   {
     "name": "Restaurant Brands Asia",
@@ -6350,7 +6840,8 @@ const stockData: StockMapping[] = [
     "companyid": "1997181",
     "tickertape_sid": "BUR",
     "fincode": 296214,
-    "scripcode": 543248
+    "scripcode": 543248,
+    "cocode": 72552
   },
   {
     "name": "Phoenix Mills",
@@ -6363,7 +6854,8 @@ const stockData: StockMapping[] = [
     "companyid": "12358",
     "tickertape_sid": "PHOE",
     "fincode": 103100,
-    "scripcode": 503100
+    "scripcode": 503100,
+    "cocode": 6418
   },
   {
     "name": "Rattanindia Enterprises",
@@ -6376,7 +6868,8 @@ const stockData: StockMapping[] = [
     "companyid": "35638",
     "tickertape_sid": "RTNI",
     "fincode": 229901,
-    "scripcode": 534597
+    "scripcode": 534597,
+    "cocode": 41487
   },
   {
     "name": "Bikaji Foods International",
@@ -6389,7 +6882,8 @@ const stockData: StockMapping[] = [
     "companyid": "2099545",
     "tickertape_sid": "BIK",
     "fincode": 209232,
-    "scripcode": 543653
+    "scripcode": 543653,
+    "cocode": 25811
   },
   {
     "name": "The Ramco Cements",
@@ -6402,7 +6896,8 @@ const stockData: StockMapping[] = [
     "companyid": "11377",
     "tickertape_sid": "TRCE",
     "fincode": 100260,
-    "scripcode": 500260
+    "scripcode": 500260,
+    "cocode": 357
   },
   {
     "name": "Sapphire Foods India",
@@ -6415,7 +6910,8 @@ const stockData: StockMapping[] = [
     "companyid": "2017902",
     "tickertape_sid": "SAPPH",
     "fincode": 303107,
-    "scripcode": 543397
+    "scripcode": 543397,
+    "cocode": 72573
   },
   {
     "name": "New India Assurance Company",
@@ -6428,7 +6924,8 @@ const stockData: StockMapping[] = [
     "companyid": "4285",
     "tickertape_sid": "THEE",
     "fincode": 217385,
-    "scripcode": 540769
+    "scripcode": 540769,
+    "cocode": 12214
   },
   {
     "name": "PCBL",
@@ -6441,7 +6938,8 @@ const stockData: StockMapping[] = [
     "companyid": "13276",
     "tickertape_sid": "PHIL",
     "fincode": 106590,
-    "scripcode": 506590
+    "scripcode": 506590,
+    "cocode": 435
   },
   {
     "name": "KFin Technologies",
@@ -6454,7 +6952,8 @@ const stockData: StockMapping[] = [
     "companyid": "1959671",
     "tickertape_sid": "KFI",
     "fincode": 305799,
-    "scripcode": 543720
+    "scripcode": 543720,
+    "cocode": 73556
   },
   {
     "name": "Blue Star",
@@ -6467,7 +6966,8 @@ const stockData: StockMapping[] = [
     "companyid": "13942",
     "tickertape_sid": "BLUS",
     "fincode": 100067,
-    "scripcode": 500067
+    "scripcode": 500067,
+    "cocode": 82
   },
   {
     "name": "Aster DM Healthcare Ltd",
@@ -6480,7 +6980,8 @@ const stockData: StockMapping[] = [
     "companyid": "67489",
     "tickertape_sid": "ATRD",
     "fincode": 221033,
-    "scripcode": 540975
+    "scripcode": 540975,
+    "cocode": 68392
   },
   {
     "name": "Ajanta Pharma",
@@ -6493,7 +6994,8 @@ const stockData: StockMapping[] = [
     "companyid": "3723",
     "tickertape_sid": "AJPH",
     "fincode": 132331,
-    "scripcode": 532331
+    "scripcode": 532331,
+    "cocode": 13504
   },
   {
     "name": "Radico Khaitan",
@@ -6506,7 +7008,8 @@ const stockData: StockMapping[] = [
     "companyid": "12315",
     "tickertape_sid": "RADC",
     "fincode": 132497,
-    "scripcode": 532497
+    "scripcode": 532497,
+    "cocode": 2153
   },
   {
     "name": "DOMS Industries",
@@ -6519,7 +7022,8 @@ const stockData: StockMapping[] = [
     "companyid": "2160341",
     "tickertape_sid": "DOM",
     "fincode": 311742,
-    "scripcode": 544045
+    "scripcode": 544045,
+    "cocode": 84318
   },
   {
     "name": "Archean Chemical Industries",
@@ -6532,7 +7036,8 @@ const stockData: StockMapping[] = [
     "companyid": "55288",
     "tickertape_sid": "ACA",
     "fincode": 293601,
-    "scripcode": 543657
+    "scripcode": 543657,
+    "cocode": 68317
   },
   {
     "name": "Bombay Burmah Trading Corporation",
@@ -6545,7 +7050,8 @@ const stockData: StockMapping[] = [
     "companyid": "13945",
     "tickertape_sid": "BBRM",
     "fincode": 101425,
-    "scripcode": 501425
+    "scripcode": 501425,
+    "cocode": 84
   },
   {
     "name": "Alembic Pharmaceuticals",
@@ -6558,7 +7064,8 @@ const stockData: StockMapping[] = [
     "companyid": "34421",
     "tickertape_sid": "ALEM",
     "fincode": 224849,
-    "scripcode": 533573
+    "scripcode": 533573,
+    "cocode": 40294
   },
   {
     "name": "Balaji Amines",
@@ -6571,7 +7078,8 @@ const stockData: StockMapping[] = [
     "companyid": "7478",
     "tickertape_sid": "BAMN",
     "fincode": 130999,
-    "scripcode": 530999
+    "scripcode": 530999,
+    "cocode": 5288
   },
   {
     "name": "Central Depository Services Ltd",
@@ -6584,7 +7092,8 @@ const stockData: StockMapping[] = [
     "companyid": "4259",
     "tickertape_sid": "CENA",
     "fincode": 207950,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 20139
   },
   {
     "name": "CIE Automotive India",
@@ -6597,7 +7106,8 @@ const stockData: StockMapping[] = [
     "companyid": "17103",
     "tickertape_sid": "MAHN",
     "fincode": 132756,
-    "scripcode": 532756
+    "scripcode": 532756,
+    "cocode": 27486
   },
   {
     "name": "Granules India",
@@ -6610,7 +7120,8 @@ const stockData: StockMapping[] = [
     "companyid": "6991",
     "tickertape_sid": "GRAN",
     "fincode": 132482,
-    "scripcode": 532482
+    "scripcode": 532482,
+    "cocode": 12632
   },
   {
     "name": "Capri Global Capital",
@@ -6623,7 +7134,8 @@ const stockData: StockMapping[] = [
     "companyid": "6183",
     "tickertape_sid": "CAPG",
     "fincode": 131595,
-    "scripcode": 531595
+    "scripcode": 531595,
+    "cocode": 12727
   },
   {
     "name": "West Coast Paper Mills",
@@ -6636,7 +7148,8 @@ const stockData: StockMapping[] = [
     "companyid": "12818",
     "tickertape_sid": "WSTC",
     "fincode": 100444,
-    "scripcode": 500444
+    "scripcode": 500444,
+    "cocode": 607
   },
   {
     "name": "JK Paper",
@@ -6649,7 +7162,8 @@ const stockData: StockMapping[] = [
     "companyid": "11827",
     "tickertape_sid": "JKPA",
     "fincode": 132162,
-    "scripcode": 532162
+    "scripcode": 532162,
+    "cocode": 5772
   },
   {
     "name": "Kalyan Jewellers India",
@@ -6662,7 +7176,8 @@ const stockData: StockMapping[] = [
     "companyid": "2002614",
     "tickertape_sid": "KALYA",
     "fincode": 226720,
-    "scripcode": 543278
+    "scripcode": 543278,
+    "cocode": 42402
   },
   {
     "name": "Global Health",
@@ -6675,7 +7190,8 @@ const stockData: StockMapping[] = [
     "companyid": "2099483",
     "tickertape_sid": "MEDA",
     "fincode": 279664,
-    "scripcode": 543654
+    "scripcode": 543654,
+    "cocode": 34649
   },
   {
     "name": "Ircon International ",
@@ -6688,7 +7204,8 @@ const stockData: StockMapping[] = [
     "companyid": "11980",
     "tickertape_sid": "IRCN",
     "fincode": 123596,
-    "scripcode": 541956
+    "scripcode": 541956,
+    "cocode": 5497
   },
   {
     "name": "Kaynes Technology India",
@@ -6701,7 +7218,8 @@ const stockData: StockMapping[] = [
     "companyid": "41301",
     "tickertape_sid": "KAYN",
     "fincode": 223187,
-    "scripcode": 543664
+    "scripcode": 543664,
+    "cocode": 76723
   },
   {
     "name": "Happy Forgings",
@@ -6714,7 +7232,8 @@ const stockData: StockMapping[] = [
     "companyid": "49721",
     "tickertape_sid": "HAP",
     "fincode": 211740,
-    "scripcode": 544057
+    "scripcode": 544057,
+    "cocode": 24997
   },
   {
     "name": "Himadri Speciality Chemical",
@@ -6727,7 +7246,8 @@ const stockData: StockMapping[] = [
     "companyid": "11088",
     "tickertape_sid": "HIMD",
     "fincode": 100184,
-    "scripcode": 500184
+    "scripcode": 500184,
+    "cocode": 2780
   },
   {
     "name": "Avanti Feeds",
@@ -6740,7 +7260,8 @@ const stockData: StockMapping[] = [
     "companyid": "6724",
     "tickertape_sid": "AVNT",
     "fincode": 112573,
-    "scripcode": 512573
+    "scripcode": 512573,
+    "cocode": 3852
   },
   {
     "name": "Housing & Urban Development Corporation",
@@ -6753,7 +7274,8 @@ const stockData: StockMapping[] = [
     "companyid": "4516",
     "tickertape_sid": "HUDC",
     "fincode": 213327,
-    "scripcode": 540530
+    "scripcode": 540530,
+    "cocode": 12197
   },
   {
     "name": "Computer Age Management Services",
@@ -6766,7 +7288,8 @@ const stockData: StockMapping[] = [
     "companyid": "49545",
     "fincode": 210036,
     "scripcode": 543232,
-    "tickertape_sid": "CAMC"
+    "tickertape_sid": "CAMC",
+    "cocode": 47716
   },
   {
     "name": "Laxmi Organic Industries",
@@ -6779,7 +7302,8 @@ const stockData: StockMapping[] = [
     "companyid": "49476",
     "tickertape_sid": "LXC",
     "fincode": 208615,
-    "scripcode": 543277
+    "scripcode": 543277,
+    "cocode": 23722
   },
   {
     "name": "Concord Biotech",
@@ -6792,7 +7316,8 @@ const stockData: StockMapping[] = [
     "companyid": "15603",
     "tickertape_sid": "CONCO",
     "fincode": 210039,
-    "scripcode": 543960
+    "scripcode": 543960,
+    "cocode": 72610
   },
   {
     "name": "GMM Pfaudler",
@@ -6805,7 +7330,8 @@ const stockData: StockMapping[] = [
     "companyid": "13687",
     "tickertape_sid": "GMMP",
     "fincode": 105255,
-    "scripcode": 505255
+    "scripcode": 505255,
+    "cocode": 888
   },
   {
     "name": "Raymond",
@@ -6818,7 +7344,8 @@ const stockData: StockMapping[] = [
     "companyid": "13214",
     "tickertape_sid": "RYMD",
     "fincode": 100330,
-    "scripcode": 500330
+    "scripcode": 500330,
+    "cocode": 474
   },
   {
     "name": "Five-Star Business Finance",
@@ -6831,7 +7358,8 @@ const stockData: StockMapping[] = [
     "companyid": "37653",
     "tickertape_sid": "FIVES",
     "fincode": 278701,
-    "scripcode": 543663
+    "scripcode": 543663,
+    "cocode": 6468
   },
   {
     "name": "Bank of Maharashtra",
@@ -6844,7 +7372,8 @@ const stockData: StockMapping[] = [
     "companyid": "12283",
     "tickertape_sid": "BMBK",
     "fincode": 132525,
-    "scripcode": 532525
+    "scripcode": 532525,
+    "cocode": 5607
   },
   {
     "name": "Apar Industries",
@@ -6857,7 +7386,8 @@ const stockData: StockMapping[] = [
     "companyid": "12150",
     "tickertape_sid": "APAR",
     "fincode": 132259,
-    "scripcode": 532259
+    "scripcode": 532259,
+    "cocode": 2035
   },
   {
     "name": "Brigade Enterprises",
@@ -6870,7 +7400,8 @@ const stockData: StockMapping[] = [
     "companyid": "20445",
     "tickertape_sid": "BRIG",
     "fincode": 200020,
-    "scripcode": 532929
+    "scripcode": 532929,
+    "cocode": 28294
   },
   {
     "name": "MTAR Technologies",
@@ -6883,7 +7414,8 @@ const stockData: StockMapping[] = [
     "companyid": "46140",
     "tickertape_sid": "MTA",
     "fincode": 208763,
-    "scripcode": 543270
+    "scripcode": 543270,
+    "cocode": 34242
   },
   {
     "name": "SBFC Finance",
@@ -6896,7 +7428,8 @@ const stockData: StockMapping[] = [
     "companyid": "2141419",
     "tickertape_sid": "SBFC",
     "fincode": 287490,
-    "scripcode": 543959
+    "scripcode": 543959,
+    "cocode": 71753
   },
   {
     "name": "Safari Industries (India)",
@@ -6909,7 +7442,8 @@ const stockData: StockMapping[] = [
     "companyid": "13159",
     "tickertape_sid": "SAFA",
     "fincode": 123025,
-    "scripcode": 523025
+    "scripcode": 523025,
+    "cocode": 710
   },
   {
     "name": "PNB Housing Finance",
@@ -6922,7 +7456,8 @@ const stockData: StockMapping[] = [
     "companyid": "4749",
     "tickertape_sid": "PNBH",
     "fincode": 217757,
-    "scripcode": 540173
+    "scripcode": 540173,
+    "cocode": 16474
   },
   {
     "name": "KEC International",
@@ -6935,7 +7470,8 @@ const stockData: StockMapping[] = [
     "companyid": "16054",
     "tickertape_sid": "KECL",
     "fincode": 132714,
-    "scripcode": 532714
+    "scripcode": 532714,
+    "cocode": 27273
   },
   {
     "name": "Nuvoco Vistas Corporation",
@@ -6948,7 +7484,8 @@ const stockData: StockMapping[] = [
     "companyid": "3356",
     "tickertape_sid": "NUV",
     "fincode": 216147,
-    "scripcode": 543334
+    "scripcode": 543334,
+    "cocode": 20793
   },
   {
     "name": "Saregama India",
@@ -6961,7 +7498,8 @@ const stockData: StockMapping[] = [
     "companyid": "13704",
     "tickertape_sid": "SARE",
     "fincode": 132163,
-    "scripcode": 532163
+    "scripcode": 532163,
+    "cocode": 204
   },
   {
     "name": "Poly Medicure",
@@ -6974,7 +7512,8 @@ const stockData: StockMapping[] = [
     "companyid": "4586",
     "tickertape_sid": "PLMD",
     "fincode": 131768,
-    "scripcode": 531768
+    "scripcode": 531768,
+    "cocode": 13973
   },
   {
     "name": "Prestige Estates Projects",
@@ -6987,7 +7526,8 @@ const stockData: StockMapping[] = [
     "companyid": "32683",
     "tickertape_sid": "PREG",
     "fincode": 213838,
-    "scripcode": 533274
+    "scripcode": 533274,
+    "cocode": 13212
   },
   {
     "name": "Poonawalla Fincorp",
@@ -7000,7 +7540,8 @@ const stockData: StockMapping[] = [
     "companyid": "8917",
     "tickertape_sid": "MAGM",
     "fincode": 124000,
-    "scripcode": 524000
+    "scripcode": 524000,
+    "cocode": 5023
   },
   {
     "name": "Mahindra Lifespace Developers",
@@ -7013,7 +7554,8 @@ const stockData: StockMapping[] = [
     "companyid": "3527",
     "tickertape_sid": "MALD",
     "fincode": 132313,
-    "scripcode": 532313
+    "scripcode": 532313,
+    "cocode": 20728
   },
   {
     "name": "Medplus Health Services",
@@ -7026,7 +7568,8 @@ const stockData: StockMapping[] = [
     "companyid": "2020832",
     "tickertape_sid": "MEDP",
     "fincode": 232604,
-    "scripcode": 543427
+    "scripcode": 543427,
+    "cocode": 34531
   },
   {
     "name": "C. E. Info Systems (MapmyIndia)",
@@ -7039,7 +7582,8 @@ const stockData: StockMapping[] = [
     "companyid": "2020538",
     "tickertape_sid": "MAPM",
     "fincode": 303322,
-    "scripcode": 543425
+    "scripcode": 543425,
+    "cocode": 75882
   },
   {
     "name": "RITES",
@@ -7052,7 +7596,8 @@ const stockData: StockMapping[] = [
     "companyid": "18469",
     "tickertape_sid": "RITS",
     "fincode": 209097,
-    "scripcode": 541556
+    "scripcode": 541556,
+    "cocode": 24268
   },
   {
     "name": "Jupiter Wagons",
@@ -7065,7 +7610,8 @@ const stockData: StockMapping[] = [
     "companyid": "32573",
     "tickertape_sid": "CEBB",
     "fincode": 220674,
-    "scripcode": 533272
+    "scripcode": 533272,
+    "cocode": 39220
   },
   {
     "name": "Praj Industries",
@@ -7078,7 +7624,8 @@ const stockData: StockMapping[] = [
     "companyid": "10378",
     "tickertape_sid": "PRAJ",
     "fincode": 122205,
-    "scripcode": 522205
+    "scripcode": 522205,
+    "cocode": 3458
   },
   {
     "name": "Network 18 Media & Investments",
@@ -7091,7 +7638,8 @@ const stockData: StockMapping[] = [
     "companyid": "15747",
     "tickertape_sid": "NEFI",
     "fincode": 132798,
-    "scripcode": 532798
+    "scripcode": 532798,
+    "cocode": 27697
   },
   {
     "name": "Ramkrishna Forgings",
@@ -7104,7 +7652,8 @@ const stockData: StockMapping[] = [
     "companyid": "16774",
     "tickertape_sid": "RKFO",
     "fincode": 132527,
-    "scripcode": 532527
+    "scripcode": 532527,
+    "cocode": 24934
   },
   {
     "name": "Garden Reach Shipbuilders & Engineers",
@@ -7117,7 +7666,8 @@ const stockData: StockMapping[] = [
     "companyid": "4718",
     "tickertape_sid": "GRSE",
     "fincode": 208196,
-    "scripcode": 542011
+    "scripcode": 542011,
+    "cocode": 13229
   },
   {
     "name": "Honasa Consumer",
@@ -7130,7 +7680,8 @@ const stockData: StockMapping[] = [
     "companyid": "2023293",
     "tickertape_sid": "HON",
     "fincode": 308764,
-    "scripcode": 544014
+    "scripcode": 544014,
+    "cocode": 77264
   },
   {
     "name": "Fine Organics Industries",
@@ -7143,7 +7694,8 @@ const stockData: StockMapping[] = [
     "companyid": "67960",
     "tickertape_sid": "FINO",
     "fincode": 288451,
-    "scripcode": 541557
+    "scripcode": 541557,
+    "cocode": 65893
   },
   {
     "name": "NESCO",
@@ -7156,7 +7708,8 @@ const stockData: StockMapping[] = [
     "companyid": "12132",
     "tickertape_sid": "NSEN",
     "fincode": 105355,
-    "scripcode": 505355
+    "scripcode": 505355,
+    "cocode": 690
   },
   {
     "name": "Sterling and Wilson Renewable Energy",
@@ -7169,7 +7722,8 @@ const stockData: StockMapping[] = [
     "companyid": "1944712",
     "tickertape_sid": "STEN",
     "fincode": 295131,
-    "scripcode": 542760
+    "scripcode": 542760,
+    "cocode": 74090
   },
   {
     "name": "Welspun Living",
@@ -7182,7 +7736,8 @@ const stockData: StockMapping[] = [
     "companyid": "12096",
     "tickertape_sid": "WLSP",
     "fincode": 114162,
-    "scripcode": 514162
+    "scripcode": 514162,
+    "cocode": 2227
   },
   {
     "name": "Vaibhav Global",
@@ -7195,7 +7750,8 @@ const stockData: StockMapping[] = [
     "companyid": "5226",
     "tickertape_sid": "VAIB",
     "fincode": 132156,
-    "scripcode": 532156
+    "scripcode": 532156,
+    "cocode": 16437
   },
   {
     "name": "Aarti Drugs",
@@ -7208,7 +7764,8 @@ const stockData: StockMapping[] = [
     "companyid": "10801",
     "tickertape_sid": "ADRG",
     "fincode": 124348,
-    "scripcode": 524348
+    "scripcode": 524348,
+    "cocode": 2975
   },
   {
     "name": "Westlife Foodworld",
@@ -7221,7 +7778,8 @@ const stockData: StockMapping[] = [
     "companyid": "3837",
     "tickertape_sid": "WEST",
     "fincode": 105533,
-    "scripcode": 505533
+    "scripcode": 505533,
+    "cocode": 1543
   },
   {
     "name": "Sun Pharma Advanced Research Company",
@@ -7234,7 +7792,8 @@ const stockData: StockMapping[] = [
     "companyid": "18315",
     "tickertape_sid": "SPRC",
     "fincode": 132872,
-    "scripcode": 532872
+    "scripcode": 532872,
+    "cocode": 27675
   },
   {
     "name": "SUMITOMO CHEMICAL INDIA LIMITE",
@@ -7247,7 +7806,8 @@ const stockData: StockMapping[] = [
     "companyid": "49672",
     "tickertape_sid": "SUMH",
     "fincode": 209344,
-    "scripcode": 542920
+    "scripcode": 542920,
+    "cocode": 23986
   },
   {
     "name": "Varroc Engineering",
@@ -7260,7 +7820,8 @@ const stockData: StockMapping[] = [
     "companyid": "68496",
     "tickertape_sid": "VARE",
     "fincode": 214437,
-    "scripcode": 541578
+    "scripcode": 541578,
+    "cocode": 30486
   },
   {
     "name": "Zydus Wellness",
@@ -7273,7 +7834,8 @@ const stockData: StockMapping[] = [
     "companyid": "6816",
     "fincode": 131335,
     "scripcode": 531335,
-    "tickertape_sid": "ZYDS"
+    "tickertape_sid": "ZYDS",
+    "cocode": 6367
   },
   {
     "name": "La Opala RG",
@@ -7286,7 +7848,8 @@ const stockData: StockMapping[] = [
     "companyid": "8152",
     "tickertape_sid": "LAOP",
     "fincode": 126947,
-    "scripcode": 526947
+    "scripcode": 526947,
+    "cocode": 4939
   },
   {
     "name": "Mrs. Bectors Food Specialities",
@@ -7299,7 +7862,8 @@ const stockData: StockMapping[] = [
     "companyid": "1998176",
     "fincode": 223478,
     "scripcode": 543253,
-    "tickertape_sid": "BEC"
+    "tickertape_sid": "BEC",
+    "cocode": 42462
   },
   {
     "name": "G R Infraprojects",
@@ -7312,7 +7876,8 @@ const stockData: StockMapping[] = [
     "companyid": "40302",
     "tickertape_sid": "GRI",
     "fincode": 251940,
-    "scripcode": 543317
+    "scripcode": 543317,
+    "cocode": 35408
   },
   {
     "name": "Shoppers Stop",
@@ -7325,7 +7890,8 @@ const stockData: StockMapping[] = [
     "companyid": "2646",
     "tickertape_sid": "SHOP",
     "fincode": 132638,
-    "scripcode": 532638
+    "scripcode": 532638,
+    "cocode": 19961
   },
   {
     "name": "Manorama Industries",
@@ -7338,7 +7904,8 @@ const stockData: StockMapping[] = [
     "companyid": "62631",
     "tickertape_sid": "MANO",
     "fincode": 289858,
-    "scripcode": 541974
+    "scripcode": 541974,
+    "cocode": 69479
   },
   {
     "name": "Uttam Sugar Mills",
@@ -7351,7 +7918,8 @@ const stockData: StockMapping[] = [
     "companyid": "15290",
     "tickertape_sid": "UTSM",
     "fincode": 132729,
-    "scripcode": 532729
+    "scripcode": 532729,
+    "cocode": 23959
   },
   {
     "name": "Indian Renewable Energy Development Agency",
@@ -7364,7 +7932,8 @@ const stockData: StockMapping[] = [
     "companyid": "4517",
     "tickertape_sid": "IRE",
     "fincode": 208414,
-    "scripcode": 544026
+    "scripcode": 544026,
+    "cocode": 15550
   },
   {
     "name": "Hindustan Foods",
@@ -7377,7 +7946,8 @@ const stockData: StockMapping[] = [
     "companyid": "13646",
     "tickertape_sid": "HFDS",
     "fincode": 119126,
-    "scripcode": 519126
+    "scripcode": 519126,
+    "cocode": 1059
   },
   {
     "name": "V-Mart Retail",
@@ -7390,7 +7960,8 @@ const stockData: StockMapping[] = [
     "companyid": "44030",
     "tickertape_sid": "VMAR",
     "fincode": 237191,
-    "scripcode": 534976
+    "scripcode": 534976,
+    "cocode": 34162
   },
   {
     "name": "Sula Vineyards",
@@ -7403,7 +7974,8 @@ const stockData: StockMapping[] = [
     "companyid": "2101578",
     "tickertape_sid": "SULA",
     "fincode": 221959,
-    "scripcode": 543711
+    "scripcode": 543711,
+    "cocode": 72935
   },
   {
     "name": "Punjab & Sind Bank",
@@ -7416,7 +7988,8 @@ const stockData: StockMapping[] = [
     "companyid": "11582",
     "tickertape_sid": "PUNA",
     "fincode": 218058,
-    "scripcode": 533295
+    "scripcode": 533295,
+    "cocode": 5814
   },
   {
     "name": "ZF Commercial Vehicle Control Systems India",
@@ -7429,7 +8002,8 @@ const stockData: StockMapping[] = [
     "companyid": "22706",
     "tickertape_sid": "WABC",
     "fincode": 200515,
-    "scripcode": 533023
+    "scripcode": 533023,
+    "cocode": 28069
   },
   {
     "name": "Tata Teleservices (Maharashtra)",
@@ -7442,7 +8016,8 @@ const stockData: StockMapping[] = [
     "companyid": "3545",
     "tickertape_sid": "TTML",
     "fincode": 132371,
-    "scripcode": 532371
+    "scripcode": 532371,
+    "cocode": 21214
   },
   {
     "name": "Timken India",
@@ -7455,7 +8030,8 @@ const stockData: StockMapping[] = [
     "companyid": "12183",
     "tickertape_sid": "TIMK",
     "fincode": 122113,
-    "scripcode": 522113
+    "scripcode": 522113,
+    "cocode": 2226
   },
   {
     "name": "Tarsons Products",
@@ -7468,7 +8044,8 @@ const stockData: StockMapping[] = [
     "companyid": "2019639",
     "tickertape_sid": "TARS",
     "fincode": 217015,
-    "scripcode": 543399
+    "scripcode": 543399,
+    "cocode": 34495
   },
   {
     "name": "SIS",
@@ -7481,7 +8058,8 @@ const stockData: StockMapping[] = [
     "companyid": "46514",
     "tickertape_sid": "SECR",
     "fincode": 210729,
-    "scripcode": 540673
+    "scripcode": 540673,
+    "cocode": 37791
   },
   {
     "name": "Flair Writing Industries",
@@ -7494,7 +8072,8 @@ const stockData: StockMapping[] = [
     "companyid": "2078353",
     "tickertape_sid": "FLAI",
     "fincode": 292711,
-    "scripcode": 544030
+    "scripcode": 544030,
+    "cocode": 73283
   },
   {
     "name": "Usha Martin",
@@ -7507,7 +8086,8 @@ const stockData: StockMapping[] = [
     "companyid": "12833",
     "tickertape_sid": "USBL",
     "fincode": 117146,
-    "scripcode": 517146
+    "scripcode": 517146,
+    "cocode": 1076
   },
   {
     "name": "Aarti Pharmalabs",
@@ -7520,7 +8100,8 @@ const stockData: StockMapping[] = [
     "companyid": "2041742",
     "tickertape_sid": "AART",
     "fincode": 308020,
-    "scripcode": 543748
+    "scripcode": 543748,
+    "cocode": 75909
   },
   {
     "name": "Thyrocare Technologies",
@@ -7533,7 +8114,8 @@ const stockData: StockMapping[] = [
     "companyid": "60244",
     "tickertape_sid": "THYO",
     "fincode": 218764,
-    "scripcode": 539871
+    "scripcode": 539871,
+    "cocode": 42518
   },
   {
     "name": "Mishra Dhatu Nigam",
@@ -7546,7 +8128,8 @@ const stockData: StockMapping[] = [
     "companyid": "4499",
     "tickertape_sid": "MISR",
     "fincode": 208745,
-    "scripcode": 541195
+    "scripcode": 541195,
+    "cocode": 14133
   },
   {
     "name": "Kopran",
@@ -7559,7 +8142,8 @@ const stockData: StockMapping[] = [
     "companyid": "11077",
     "tickertape_sid": "KPRN",
     "fincode": 124280,
-    "scripcode": 524280
+    "scripcode": 524280,
+    "cocode": 2717
   },
   {
     "name": "KIOCL",
@@ -7572,7 +8156,8 @@ const stockData: StockMapping[] = [
     "companyid": "5088",
     "tickertape_sid": "KIOC",
     "fincode": 220053,
-    "scripcode": 540680
+    "scripcode": 540680,
+    "cocode": 12546
   },
   {
     "name": "Maharashtra Scooters",
@@ -7585,7 +8170,8 @@ const stockData: StockMapping[] = [
     "companyid": "11421",
     "tickertape_sid": "MHSC",
     "fincode": 100266,
-    "scripcode": 500266
+    "scripcode": 500266,
+    "cocode": 363
   },
   {
     "name": "Dhampur Sugar Mills",
@@ -7598,7 +8184,8 @@ const stockData: StockMapping[] = [
     "companyid": "12782",
     "tickertape_sid": "DAMS",
     "fincode": 100119,
-    "scripcode": 500119
+    "scripcode": 500119,
+    "cocode": 2626
   },
   {
     "name": "Jamna Auto Industries",
@@ -7611,7 +8198,8 @@ const stockData: StockMapping[] = [
     "companyid": "13547",
     "tickertape_sid": "JMNA",
     "fincode": 120051,
-    "scripcode": 520051
+    "scripcode": 520051,
+    "cocode": 1149
   },
   {
     "name": "Globus Spirits",
@@ -7624,7 +8212,8 @@ const stockData: StockMapping[] = [
     "companyid": "20794",
     "tickertape_sid": "GLOS",
     "fincode": 200047,
-    "scripcode": 533104
+    "scripcode": 533104,
+    "cocode": 25785
   },
   {
     "name": "Dhampur Bio Organics",
@@ -7637,7 +8226,8 @@ const stockData: StockMapping[] = [
     "companyid": "2014762",
     "tickertape_sid": "DBO",
     "fincode": 307365,
-    "scripcode": 543593
+    "scripcode": 543593,
+    "cocode": 75760
   },
   {
     "name": "Lincoln Pharmaceuticals",
@@ -7650,7 +8240,8 @@ const stockData: StockMapping[] = [
     "companyid": "6187",
     "tickertape_sid": "LINP",
     "fincode": 131633,
-    "scripcode": 531633
+    "scripcode": 531633,
+    "cocode": 12683
   },
   {
     "name": "Triveni Turbine",
@@ -7663,7 +8254,8 @@ const stockData: StockMapping[] = [
     "companyid": "17099",
     "tickertape_sid": "TRVT",
     "fincode": 226076,
-    "scripcode": 533655
+    "scripcode": 533655,
+    "cocode": 22929
   },
   {
     "name": "Prataap Snacks ",
@@ -7676,7 +8268,8 @@ const stockData: StockMapping[] = [
     "companyid": "62853",
     "tickertape_sid": "PRAT",
     "fincode": 273894,
-    "scripcode": 540724
+    "scripcode": 540724,
+    "cocode": 68829
   },
   {
     "name": "Supreme Petrochem",
@@ -7689,7 +8282,8 @@ const stockData: StockMapping[] = [
     "companyid": "10588",
     "tickertape_sid": "SPTL",
     "fincode": 100405,
-    "scripcode": 500405
+    "scripcode": 500405,
+    "cocode": 3608
   },
   {
     "name": "Shalby",
@@ -7702,7 +8296,8 @@ const stockData: StockMapping[] = [
     "companyid": "67250",
     "tickertape_sid": "SHAY",
     "fincode": 235126,
-    "scripcode": 540797
+    "scripcode": 540797,
+    "cocode": 40217
   },
   {
     "name": "GRM Overseas",
@@ -7715,7 +8310,8 @@ const stockData: StockMapping[] = [
     "companyid": "6534",
     "tickertape_sid": "GRM",
     "fincode": 131449,
-    "scripcode": 531449
+    "scripcode": 531449,
+    "cocode": 13554
   },
   {
     "name": "Nucleus Software Exports",
@@ -7728,7 +8324,8 @@ const stockData: StockMapping[] = [
     "companyid": "7142",
     "tickertape_sid": "NSEL",
     "fincode": 131209,
-    "scripcode": 531209
+    "scripcode": 531209,
+    "cocode": 6159
   },
   {
     "name": "Gulshan Polyols",
@@ -7741,7 +8338,8 @@ const stockData: StockMapping[] = [
     "companyid": "14533",
     "tickertape_sid": "GULS",
     "fincode": 132457,
-    "scripcode": 532457
+    "scripcode": 532457,
+    "cocode": 22361
   },
   {
     "name": "Heritage Foods",
@@ -7754,7 +8352,8 @@ const stockData: StockMapping[] = [
     "companyid": "8582",
     "tickertape_sid": "HEFI",
     "fincode": 119552,
-    "scripcode": 519552
+    "scripcode": 519552,
+    "cocode": 4439
   },
   {
     "name": "Rategain Travel Technologies",
@@ -7767,7 +8366,8 @@ const stockData: StockMapping[] = [
     "companyid": "2020311",
     "tickertape_sid": "RATE",
     "fincode": 303157,
-    "scripcode": 543417
+    "scripcode": 543417,
+    "cocode": 75833
   },
   {
     "name": "Rossari Biotech",
@@ -7780,7 +8380,8 @@ const stockData: StockMapping[] = [
     "companyid": "49994",
     "tickertape_sid": "ROSB",
     "fincode": 233156,
-    "scripcode": 543213
+    "scripcode": 543213,
+    "cocode": 72633
   },
   {
     "name": "ADF Foods Industries",
@@ -7793,7 +8394,8 @@ const stockData: StockMapping[] = [
     "companyid": "12051",
     "tickertape_sid": "AMRN",
     "fincode": 119183,
-    "scripcode": 519183
+    "scripcode": 519183,
+    "cocode": 2416
   },
   {
     "name": "Bliss GVS Pharma",
@@ -7806,7 +8408,8 @@ const stockData: StockMapping[] = [
     "companyid": "13938",
     "tickertape_sid": "BLIS",
     "fincode": 106197,
-    "scripcode": 506197
+    "scripcode": 506197,
+    "cocode": 79
   },
   {
     "name": "Welspun Corp",
@@ -7819,7 +8422,8 @@ const stockData: StockMapping[] = [
     "companyid": "5032",
     "tickertape_sid": "WGSR",
     "fincode": 132144,
-    "scripcode": 532144
+    "scripcode": 532144,
+    "cocode": 7947
   },
   {
     "name": "Kokuyo Camlin",
@@ -7832,7 +8436,8 @@ const stockData: StockMapping[] = [
     "companyid": "13859",
     "tickertape_sid": "KOCL",
     "fincode": 123207,
-    "scripcode": 523207
+    "scripcode": 523207,
+    "cocode": 1097
   },
   {
     "name": "Sobha",
@@ -7845,7 +8450,8 @@ const stockData: StockMapping[] = [
     "companyid": "19352",
     "tickertape_sid": "SOBH",
     "fincode": 132784,
-    "scripcode": 532784
+    "scripcode": 532784,
+    "cocode": 27443
   },
   {
     "name": "Subex",
@@ -7858,7 +8464,8 @@ const stockData: StockMapping[] = [
     "companyid": "4325",
     "tickertape_sid": "SUBX",
     "fincode": 132348,
-    "scripcode": 532348
+    "scripcode": 532348,
+    "cocode": 14155
   },
   {
     "name": "Vijaya Diagnostic Centre",
@@ -7871,7 +8478,8 @@ const stockData: StockMapping[] = [
     "companyid": "43047",
     "tickertape_sid": "VIJAY",
     "fincode": 302427,
-    "scripcode": 543350
+    "scripcode": 543350,
+    "cocode": 75683
   },
   {
     "name": "Indegene",
@@ -7884,7 +8492,8 @@ const stockData: StockMapping[] = [
     "companyid": "2198254",
     "tickertape_sid": "INDGN",
     "fincode": 210284,
-    "scripcode": 544172
+    "scripcode": 544172,
+    "cocode": 43575
   },
   {
     "name": "Delta Corp",
@@ -7897,7 +8506,8 @@ const stockData: StockMapping[] = [
     "companyid": "9453",
     "tickertape_sid": "DELT",
     "fincode": 132848,
-    "scripcode": 532848
+    "scripcode": 532848,
+    "cocode": 17211
   },
   {
     "name": "LT Foods",
@@ -7910,7 +8520,8 @@ const stockData: StockMapping[] = [
     "companyid": "18545",
     "tickertape_sid": "LTOL",
     "fincode": 132783,
-    "scripcode": 532783
+    "scripcode": 532783,
+    "cocode": 27387
   },
   {
     "name": "Hester Biosciences",
@@ -7923,7 +8534,8 @@ const stockData: StockMapping[] = [
     "companyid": "9165",
     "tickertape_sid": "HEST",
     "fincode": 124669,
-    "scripcode": 524669
+    "scripcode": 524669,
+    "cocode": 4164
   },
   {
     "name": "Rain Industries",
@@ -7936,7 +8548,8 @@ const stockData: StockMapping[] = [
     "companyid": "13252",
     "tickertape_sid": "RAID",
     "fincode": 100339,
-    "scripcode": 500339
+    "scripcode": 500339,
+    "cocode": 955
   },
   {
     "name": "Krsnaa Diagnostics",
@@ -7949,7 +8562,8 @@ const stockData: StockMapping[] = [
     "companyid": "2013914",
     "tickertape_sid": "KRS",
     "fincode": 302244,
-    "scripcode": 543328
+    "scripcode": 543328,
+    "cocode": 72320
   },
   {
     "name": "Sigachi Industries",
@@ -7962,7 +8576,8 @@ const stockData: StockMapping[] = [
     "companyid": "2017674",
     "tickertape_sid": "SIGA",
     "fincode": 300012,
-    "scripcode": 543389
+    "scripcode": 543389,
+    "cocode": 75163
   },
   {
     "name": "Tanla Platforms",
@@ -7975,7 +8590,8 @@ const stockData: StockMapping[] = [
     "companyid": "5351",
     "tickertape_sid": "TNSL",
     "fincode": 132790,
-    "scripcode": 532790
+    "scripcode": 532790,
+    "cocode": 24392
   },
   {
     "name": "Shyam Metalics & Energy",
@@ -7988,7 +8604,8 @@ const stockData: StockMapping[] = [
     "companyid": "2011527",
     "tickertape_sid": "SHYAE",
     "fincode": 267465,
-    "scripcode": 543299
+    "scripcode": 543299,
+    "cocode": 45268
   },
   {
     "name": "SOLARA ACTIVE PHARMA SCIENCES",
@@ -8001,7 +8618,8 @@ const stockData: StockMapping[] = [
     "companyid": "66903",
     "tickertape_sid": "SOLA",
     "fincode": 290184,
-    "scripcode": 541540
+    "scripcode": 541540,
+    "cocode": 70281
   },
   {
     "name": "SignatureGlobal India",
@@ -8014,7 +8632,8 @@ const stockData: StockMapping[] = [
     "companyid": "2152172",
     "tickertape_sid": "SIGNA",
     "fincode": 306733,
-    "scripcode": 543990
+    "scripcode": 543990,
+    "cocode": 77225
   },
   {
     "name": "Health X Platform Limited",
@@ -8027,7 +8646,8 @@ const stockData: StockMapping[] = [
     "companyid": "32314",
     "tickertape_sid": "SAST",
     "fincode": 208736,
-    "scripcode": 533259
+    "scripcode": 533259,
+    "cocode": 29112
   },
   {
     "name": "Jindal Worldwide",
@@ -8040,7 +8660,8 @@ const stockData: StockMapping[] = [
     "companyid": "5038",
     "tickertape_sid": "JINW",
     "fincode": 131543,
-    "scripcode": 531543
+    "scripcode": 531543,
+    "cocode": 6902
   },
   {
     "name": "HMA Agro Industries",
@@ -8053,7 +8674,8 @@ const stockData: StockMapping[] = [
     "companyid": "2135247",
     "tickertape_sid": "HMA",
     "fincode": 210239,
-    "scripcode": 543929
+    "scripcode": 543929,
+    "cocode": 76650
   },
   {
     "name": "V-Guard Industries",
@@ -8066,7 +8688,8 @@ const stockData: StockMapping[] = [
     "companyid": "4264",
     "tickertape_sid": "VGUA",
     "fincode": 200054,
-    "scripcode": 532953
+    "scripcode": 532953,
+    "cocode": 19611
   },
   {
     "name": "Avadh Sugar & Energy",
@@ -8079,7 +8702,8 @@ const stockData: StockMapping[] = [
     "companyid": "61297",
     "tickertape_sid": "AVAD",
     "fincode": 286952,
-    "scripcode": 540649
+    "scripcode": 540649,
+    "cocode": 65810
   },
   {
     "name": "Syrma SGS Technology",
@@ -8092,7 +8716,8 @@ const stockData: StockMapping[] = [
     "companyid": "2077325",
     "tickertape_sid": "SYR",
     "fincode": 304549,
-    "scripcode": 543573
+    "scripcode": 543573,
+    "cocode": 76291
   },
   {
     "name": "Ujjivan Small Finance Bank",
@@ -8105,7 +8730,8 @@ const stockData: StockMapping[] = [
     "companyid": "66383",
     "tickertape_sid": "UJJI",
     "fincode": 287237,
-    "scripcode": 542904
+    "scripcode": 542904,
+    "cocode": 70055
   },
   {
     "name": "S H Kelkar & Company",
@@ -8118,7 +8744,8 @@ const stockData: StockMapping[] = [
     "companyid": "39503",
     "tickertape_sid": "SHKE",
     "fincode": 220884,
-    "scripcode": 539450
+    "scripcode": 539450,
+    "cocode": 23313
   },
   {
     "name": "Accelya Solutions India",
@@ -8131,7 +8758,8 @@ const stockData: StockMapping[] = [
     "companyid": "4342",
     "tickertape_sid": "ACCY",
     "fincode": 132268,
-    "scripcode": 532268
+    "scripcode": 532268,
+    "cocode": 14927
   },
   {
     "name": "Sunteck Realty",
@@ -8144,7 +8772,8 @@ const stockData: StockMapping[] = [
     "companyid": "3296",
     "tickertape_sid": "SUNT",
     "fincode": 112179,
-    "scripcode": 512179
+    "scripcode": 512179,
+    "cocode": 6838
   },
   {
     "name": "Themis Medicare",
@@ -8157,7 +8786,8 @@ const stockData: StockMapping[] = [
     "companyid": "7973",
     "tickertape_sid": "THEM",
     "fincode": 130199,
-    "scripcode": 530199
+    "scripcode": 530199,
+    "cocode": 4895
   },
   {
     "name": "GPT Healthcare",
@@ -8170,7 +8800,8 @@ const stockData: StockMapping[] = [
     "companyid": "59497",
     "tickertape_sid": "GPT",
     "fincode": 287257,
-    "scripcode": 544131
+    "scripcode": 544131,
+    "cocode": 37434
   },
   {
     "name": "VIP Industries",
@@ -8183,7 +8814,8 @@ const stockData: StockMapping[] = [
     "companyid": "12830",
     "tickertape_sid": "VIPI",
     "fincode": 107880,
-    "scripcode": 507880
+    "scripcode": 507880,
+    "cocode": 720
   },
   {
     "name": "Privi Speciality Chemicals",
@@ -8196,7 +8828,8 @@ const stockData: StockMapping[] = [
     "companyid": "8120",
     "tickertape_sid": "FAIC",
     "fincode": 130117,
-    "scripcode": 530117
+    "scripcode": 530117,
+    "cocode": 4846
   },
   {
     "name": "Artemis Medicare Services",
@@ -8209,7 +8842,8 @@ const stockData: StockMapping[] = [
     "companyid": "29027",
     "tickertape_sid": "ATEM",
     "fincode": 236257,
-    "scripcode": 542919
+    "scripcode": 542919,
+    "cocode": 34503
   },
   {
     "name": "TCI Express",
@@ -8222,7 +8856,8 @@ const stockData: StockMapping[] = [
     "companyid": "65069",
     "tickertape_sid": "TCIE",
     "fincode": 225998,
-    "scripcode": 540212
+    "scripcode": 540212,
+    "cocode": 67917
   },
   {
     "name": "Tasty Bite Eatables",
@@ -8235,7 +8870,8 @@ const stockData: StockMapping[] = [
     "companyid": "12912",
     "tickertape_sid": "TABE",
     "fincode": 119091,
-    "scripcode": 519091
+    "scripcode": 519091,
+    "cocode": 1897
   },
   {
     "name": "Sasken Technologies",
@@ -8248,7 +8884,8 @@ const stockData: StockMapping[] = [
     "companyid": "3605",
     "tickertape_sid": "SKCT",
     "fincode": 132663,
-    "scripcode": 532663
+    "scripcode": 532663,
+    "cocode": 20648
   },
   {
     "name": "Netweb Technologies India",
@@ -8261,7 +8898,8 @@ const stockData: StockMapping[] = [
     "companyid": "2138771",
     "tickertape_sid": "NETWE",
     "fincode": 310018,
-    "scripcode": 543945
+    "scripcode": 543945,
+    "cocode": 78854
   },
   {
     "name": "Ingersoll Rand (India)",
@@ -8274,7 +8912,8 @@ const stockData: StockMapping[] = [
     "companyid": "13558",
     "tickertape_sid": "INGR",
     "fincode": 100210,
-    "scripcode": 500210
+    "scripcode": 500210,
+    "cocode": 295
   },
   {
     "name": "Venkys",
@@ -8287,7 +8926,8 @@ const stockData: StockMapping[] = [
     "companyid": "12827",
     "tickertape_sid": "VENK",
     "fincode": 123261,
-    "scripcode": 523261
+    "scripcode": 523261,
+    "cocode": 1250
   },
   {
     "name": "Tata Technologies",
@@ -8300,7 +8940,8 @@ const stockData: StockMapping[] = [
     "companyid": "4612",
     "tickertape_sid": "TATAT",
     "fincode": 209420,
-    "scripcode": 544028
+    "scripcode": 544028,
+    "cocode": 18295
   },
   {
     "name": "eMudhra",
@@ -8313,7 +8954,8 @@ const stockData: StockMapping[] = [
     "companyid": "2043301",
     "tickertape_sid": "EMU",
     "fincode": 235668,
-    "scripcode": 543533
+    "scripcode": 543533,
+    "cocode": 40572
   },
   {
     "name": "Shilpa Medicare",
@@ -8326,7 +8968,8 @@ const stockData: StockMapping[] = [
     "companyid": "7974",
     "tickertape_sid": "SHME",
     "fincode": 130549,
-    "scripcode": 530549
+    "scripcode": 530549,
+    "cocode": 5031
   },
   {
     "name": "Windlas Biotech",
@@ -8339,7 +8982,8 @@ const stockData: StockMapping[] = [
     "companyid": "2013610",
     "tickertape_sid": "WINDL",
     "fincode": 255003,
-    "scripcode": 543329
+    "scripcode": 543329,
+    "cocode": 36133
   },
   {
     "name": "Whirlpool of India.",
@@ -8352,7 +8996,8 @@ const stockData: StockMapping[] = [
     "companyid": "13483",
     "tickertape_sid": "WHIR",
     "fincode": 100238,
-    "scripcode": 500238
+    "scripcode": 500238,
+    "cocode": 328
   },
   {
     "name": "Indoco Remedies",
@@ -8365,7 +9010,8 @@ const stockData: StockMapping[] = [
     "companyid": "792",
     "tickertape_sid": "INRM",
     "fincode": 132612,
-    "scripcode": 532612
+    "scripcode": 532612,
+    "cocode": 12579
   },
   {
     "name": "Eveready Industries India",
@@ -8378,7 +9024,8 @@ const stockData: StockMapping[] = [
     "companyid": "12883",
     "tickertape_sid": "ERDY",
     "fincode": 131508,
-    "scripcode": 531508
+    "scripcode": 531508,
+    "cocode": 578
   },
   {
     "name": "Onward Technologies",
@@ -8391,7 +9038,8 @@ const stockData: StockMapping[] = [
     "companyid": "8570",
     "tickertape_sid": "OTEC",
     "fincode": 117536,
-    "scripcode": 517536
+    "scripcode": 517536,
+    "cocode": 4469
   },
   {
     "name": "Suven Life Sciences",
@@ -8404,7 +9052,8 @@ const stockData: StockMapping[] = [
     "companyid": "8221",
     "tickertape_sid": "SUVP",
     "fincode": 130239,
-    "scripcode": 530239
+    "scripcode": 530239,
+    "cocode": 4916
   },
   {
     "name": "Zaggle Prepaid Ocean Services",
@@ -8417,7 +9066,8 @@ const stockData: StockMapping[] = [
     "companyid": "2078398",
     "tickertape_sid": "ZAG",
     "fincode": 308651,
-    "scripcode": 543985
+    "scripcode": 543985,
+    "cocode": 78337
   },
   {
     "name": "Dodla Dairy",
@@ -8430,7 +9080,8 @@ const stockData: StockMapping[] = [
     "companyid": "38210",
     "tickertape_sid": "DOD",
     "fincode": 222414,
-    "scripcode": 543306
+    "scripcode": 543306,
+    "cocode": 41771
   },
   {
     "name": "Control Print",
@@ -8443,7 +9094,8 @@ const stockData: StockMapping[] = [
     "companyid": "10489",
     "tickertape_sid": "CONP",
     "fincode": 122295,
-    "scripcode": 522295
+    "scripcode": 522295,
+    "cocode": 3319
   },
   {
     "name": "Sheela Foam",
@@ -8456,7 +9108,8 @@ const stockData: StockMapping[] = [
     "companyid": "61459",
     "tickertape_sid": "SHEF",
     "fincode": 211969,
-    "scripcode": 540203
+    "scripcode": 540203,
+    "cocode": 26840
   },
   {
     "name": "Rashi Peripherals",
@@ -8469,7 +9122,8 @@ const stockData: StockMapping[] = [
     "companyid": "2167089",
     "tickertape_sid": "RPT",
     "fincode": 211925,
-    "scripcode": 544119
+    "scripcode": 544119,
+    "cocode": 34928
   },
   {
     "name": "SMS Pharmaceuticals",
@@ -8482,7 +9136,8 @@ const stockData: StockMapping[] = [
     "companyid": "15744",
     "tickertape_sid": "SMSP",
     "fincode": 132815,
-    "scripcode": 532815
+    "scripcode": 532815,
+    "cocode": 25807
   },
   {
     "name": "Associated Alcohol and Breweries",
@@ -8495,7 +9150,8 @@ const stockData: StockMapping[] = [
     "companyid": "8442",
     "tickertape_sid": "ASAL",
     "fincode": 107526,
-    "scripcode": 507526
+    "scripcode": 507526,
+    "cocode": 4588
   },
   {
     "name": "Lloyds Metals and Energy",
@@ -8508,7 +9164,8 @@ const stockData: StockMapping[] = [
     "companyid": "11671",
     "tickertape_sid": "LLO",
     "fincode": 112455,
-    "scripcode": 512455
+    "scripcode": 512455,
+    "cocode": 2629
   },
   {
     "name": "KSolves India",
@@ -8521,7 +9178,8 @@ const stockData: StockMapping[] = [
     "companyid": "1987028",
     "fincode": 298838,
     "scripcode": 543599,
-    "tickertape_sid": "KSOL"
+    "tickertape_sid": "KSOL",
+    "cocode": 74805
   },
   {
     "name": "TITAGARH RAIL SYSTEMS",
@@ -8534,7 +9192,8 @@ const stockData: StockMapping[] = [
     "companyid": "21076",
     "tickertape_sid": "TITW",
     "fincode": 200115,
-    "scripcode": 532966
+    "scripcode": 532966,
+    "cocode": 19939
   },
   {
     "name": "Tejas Networks",
@@ -8547,7 +9206,8 @@ const stockData: StockMapping[] = [
     "companyid": "17752",
     "tickertape_sid": "TEJS",
     "fincode": 210859,
-    "scripcode": 540595
+    "scripcode": 540595,
+    "cocode": 35619
   },
   {
     "name": "Aditya Birla Sun Life AMC",
@@ -8560,7 +9220,8 @@ const stockData: StockMapping[] = [
     "companyid": "14939",
     "tickertape_sid": "ABS",
     "fincode": 209979,
-    "scripcode": 543374
+    "scripcode": 543374,
+    "cocode": 20665
   },
   {
     "name": "TVS Supply Chain Solutions",
@@ -8573,7 +9234,8 @@ const stockData: StockMapping[] = [
     "companyid": "20651",
     "tickertape_sid": "TVS",
     "fincode": 210903,
-    "scripcode": 543965
+    "scripcode": 543965,
+    "cocode": 28638
   },
   {
     "name": "MAS Financial Services",
@@ -8586,7 +9248,8 @@ const stockData: StockMapping[] = [
     "companyid": "33203",
     "tickertape_sid": "MASF",
     "fincode": 226625,
-    "scripcode": 540749
+    "scripcode": 540749,
+    "cocode": 38599
   },
   {
     "name": "Triveni Engineering and Industries",
@@ -8599,7 +9262,8 @@ const stockData: StockMapping[] = [
     "companyid": "4301",
     "tickertape_sid": "TREI",
     "fincode": 132356,
-    "scripcode": 532356
+    "scripcode": 532356,
+    "cocode": 20058
   },
   {
     "name": "Chaman Lal Setia Exports",
@@ -8612,7 +9276,8 @@ const stockData: StockMapping[] = [
     "companyid": "7731",
     "tickertape_sid": "CHAMA",
     "fincode": 130307,
-    "scripcode": 530307
+    "scripcode": 530307,
+    "cocode": 4923
   },
   {
     "name": "Star Cement",
@@ -8625,7 +9290,8 @@ const stockData: StockMapping[] = [
     "companyid": "18388",
     "tickertape_sid": "STAT",
     "fincode": 207945,
-    "scripcode": 540575
+    "scripcode": 540575,
+    "cocode": 27763
   },
   {
     "name": "SJVN",
@@ -8638,7 +9304,8 @@ const stockData: StockMapping[] = [
     "companyid": "18460",
     "tickertape_sid": "SJVN",
     "fincode": 220512,
-    "scripcode": 533206
+    "scripcode": 533206,
+    "cocode": 12076
   },
   {
     "name": "Advanced Enzyme Technologies",
@@ -8651,7 +9318,8 @@ const stockData: StockMapping[] = [
     "companyid": "34500",
     "tickertape_sid": "ADEN",
     "fincode": 207679,
-    "scripcode": 540025
+    "scripcode": 540025,
+    "cocode": 19816
   },
   {
     "name": "Ashoka Buildcon",
@@ -8664,7 +9332,8 @@ const stockData: StockMapping[] = [
     "companyid": "21608",
     "tickertape_sid": "ABDL",
     "fincode": 207778,
-    "scripcode": 533271
+    "scripcode": 533271,
+    "cocode": 25513
   },
   {
     "name": "BCL Industries",
@@ -8677,7 +9346,8 @@ const stockData: StockMapping[] = [
     "companyid": "11028",
     "tickertape_sid": "BCLI",
     "fincode": 124332,
-    "scripcode": 524332
+    "scripcode": 524332,
+    "cocode": 2934
   },
   {
     "name": "Gokul Agro Resources",
@@ -8690,7 +9360,8 @@ const stockData: StockMapping[] = [
     "companyid": "64019",
     "fincode": 280212,
     "scripcode": 539725,
-    "tickertape_sid": "GOKG"
+    "tickertape_sid": "GOKG",
+    "cocode": 67804
   },
   {
     "name": "Garware Technical Fibres",
@@ -8703,7 +9374,8 @@ const stockData: StockMapping[] = [
     "companyid": "13723",
     "tickertape_sid": "GRWL",
     "fincode": 109557,
-    "scripcode": 509557
+    "scripcode": 509557,
+    "cocode": 190
   },
   {
     "name": "Hatsun Agro Products",
@@ -8716,7 +9388,8 @@ const stockData: StockMapping[] = [
     "companyid": "6402",
     "tickertape_sid": "HAPL",
     "fincode": 131531,
-    "scripcode": 531531
+    "scripcode": 531531,
+    "cocode": 13023
   },
   {
     "name": "Vinati Organics",
@@ -8729,7 +9402,8 @@ const stockData: StockMapping[] = [
     "companyid": "6833",
     "tickertape_sid": "VNTI",
     "fincode": 124200,
-    "scripcode": 524200
+    "scripcode": 524200,
+    "cocode": 2247
   },
   {
     "name": "Som Distilleries and Breweries",
@@ -8742,7 +9416,8 @@ const stockData: StockMapping[] = [
     "companyid": "8890",
     "tickertape_sid": "SDB",
     "fincode": 107514,
-    "scripcode": 507514
+    "scripcode": 507514,
+    "cocode": 4257
   },
   {
     "name": "Godrej Agrovet",
@@ -8755,7 +9430,8 @@ const stockData: StockMapping[] = [
     "companyid": "9771",
     "tickertape_sid": "GODE",
     "fincode": 217842,
-    "scripcode": 540743
+    "scripcode": 540743,
+    "cocode": 16166
   },
   {
     "name": "Blue Jet Healthcare",
@@ -8768,7 +9444,8 @@ const stockData: StockMapping[] = [
     "companyid": "2077904",
     "tickertape_sid": "BLUEJ",
     "fincode": 307329,
-    "scripcode": 544009
+    "scripcode": 544009,
+    "cocode": 77761
   },
   {
     "name": "Sukhjit Starch and Chemicals",
@@ -8781,7 +9458,8 @@ const stockData: StockMapping[] = [
     "companyid": "11506",
     "fincode": 124542,
     "scripcode": 524542,
-    "tickertape_sid": "SUK"
+    "tickertape_sid": "SUK",
+    "cocode": 1928
   },
   {
     "name": "Dwarikesh Sugar Industries",
@@ -8794,7 +9472,8 @@ const stockData: StockMapping[] = [
     "companyid": "3589",
     "tickertape_sid": "DWAR",
     "fincode": 132610,
-    "scripcode": 532610
+    "scripcode": 532610,
+    "cocode": 15825
   },
   {
     "name": "Pfizer",
@@ -8807,7 +9486,8 @@ const stockData: StockMapping[] = [
     "companyid": "13274",
     "tickertape_sid": "PFIZ",
     "fincode": 100680,
-    "scripcode": 500680
+    "scripcode": 500680,
+    "cocode": 434
   },
   {
     "name": "Esab India",
@@ -8820,7 +9500,8 @@ const stockData: StockMapping[] = [
     "companyid": "13801",
     "tickertape_sid": "ESAB",
     "fincode": 100133,
-    "scripcode": 500133
+    "scripcode": 500133,
+    "cocode": 1147
   },
   {
     "name": "Ugar Sugar Works",
@@ -8833,7 +9514,8 @@ const stockData: StockMapping[] = [
     "companyid": "12475",
     "tickertape_sid": "UGSW",
     "fincode": 130363,
-    "scripcode": 530363
+    "scripcode": 530363,
+    "cocode": 5014
   },
   {
     "name": "Bajaj Consumer Care",
@@ -8846,7 +9528,8 @@ const stockData: StockMapping[] = [
     "companyid": "31863",
     "tickertape_sid": "BACO",
     "fincode": 220519,
-    "scripcode": 533229
+    "scripcode": 533229,
+    "cocode": 38716
   },
   {
     "name": "Symphony",
@@ -8859,7 +9542,8 @@ const stockData: StockMapping[] = [
     "companyid": "10473",
     "tickertape_sid": "SYMP",
     "fincode": 117385,
-    "scripcode": 517385
+    "scripcode": 517385,
+    "cocode": 3465
   },
   {
     "name": "Xchanging Solutions",
@@ -8872,7 +9556,8 @@ const stockData: StockMapping[] = [
     "companyid": "13031",
     "tickertape_sid": "XCHA",
     "fincode": 132616,
-    "scripcode": 532616
+    "scripcode": 532616,
+    "cocode": 25242
   },
   {
     "name": "Newgen Software Technologies",
@@ -8885,7 +9570,8 @@ const stockData: StockMapping[] = [
     "companyid": "2825",
     "tickertape_sid": "NEWG",
     "fincode": 213672,
-    "scripcode": 540900
+    "scripcode": 540900,
+    "cocode": 13722
   },
   {
     "name": "M K Proteins",
@@ -8898,7 +9584,8 @@ const stockData: StockMapping[] = [
     "companyid": "65810",
     "tickertape_sid": "MKPR",
     "fincode": 285272,
-    "scripcode": 543919
+    "scripcode": 543919,
+    "cocode": 70313
   },
   {
     "name": "Neuland Laboratories",
@@ -8911,7 +9598,8 @@ const stockData: StockMapping[] = [
     "companyid": "9051",
     "tickertape_sid": "NEUL",
     "fincode": 124558,
-    "scripcode": 524558
+    "scripcode": 524558,
+    "cocode": 3800
   },
   {
     "name": "Aeroflex Industries",
@@ -8924,7 +9612,8 @@ const stockData: StockMapping[] = [
     "companyid": "50401",
     "tickertape_sid": "AER",
     "fincode": 232356,
-    "scripcode": 543972
+    "scripcode": 543972,
+    "cocode": 34305
   },
   {
     "name": "Axiscades Technologies",
@@ -8937,7 +9626,8 @@ const stockData: StockMapping[] = [
     "companyid": "3329",
     "tickertape_sid": "AXIT",
     "fincode": 132395,
-    "scripcode": 532395
+    "scripcode": 532395,
+    "cocode": 21304
   },
   {
     "name": "Supriya Lifescience",
@@ -8950,7 +9640,8 @@ const stockData: StockMapping[] = [
     "companyid": "1965188",
     "tickertape_sid": "SUPRI",
     "fincode": 227331,
-    "scripcode": 543434
+    "scripcode": 543434,
+    "cocode": 75656
   },
   {
     "name": "Genesys International Corporation",
@@ -8963,7 +9654,8 @@ const stockData: StockMapping[] = [
     "companyid": "4114",
     "tickertape_sid": "GENS",
     "fincode": 106109,
-    "scripcode": 506109
+    "scripcode": 506109,
+    "cocode": 2371
   },
   {
     "name": "3i Infotech",
@@ -8976,7 +9668,8 @@ const stockData: StockMapping[] = [
     "companyid": "3491",
     "tickertape_sid": "TIIN",
     "fincode": 132628,
-    "scripcode": 532628
+    "scripcode": 532628,
+    "cocode": 20650
   },
   {
     "name": "R Systems International",
@@ -8989,7 +9682,8 @@ const stockData: StockMapping[] = [
     "companyid": "16240",
     "tickertape_sid": "RSYS",
     "fincode": 132735,
-    "scripcode": 532735
+    "scripcode": 532735,
+    "cocode": 20045
   },
   {
     "name": "Tilaknagar Industries",
@@ -9002,7 +9696,8 @@ const stockData: StockMapping[] = [
     "companyid": "12898",
     "tickertape_sid": "TILK",
     "fincode": 107205,
-    "scripcode": 507205
+    "scripcode": 507205,
+    "cocode": 3388
   },
   {
     "name": "Vakrangee",
@@ -9015,7 +9710,8 @@ const stockData: StockMapping[] = [
     "companyid": "10501",
     "tickertape_sid": "VAKR",
     "fincode": 111431,
-    "scripcode": 511431
+    "scripcode": 511431,
+    "cocode": 3546
   },
   {
     "name": "NELCO",
@@ -9028,7 +9724,8 @@ const stockData: StockMapping[] = [
     "companyid": "13370",
     "tickertape_sid": "NELC",
     "fincode": 104112,
-    "scripcode": 504112
+    "scripcode": 504112,
+    "cocode": 410
   },
   {
     "name": "Quick Heal Technologies",
@@ -9041,7 +9738,8 @@ const stockData: StockMapping[] = [
     "companyid": "49992",
     "tickertape_sid": "QUIC",
     "fincode": 223021,
-    "scripcode": 539678
+    "scripcode": 539678,
+    "cocode": 66574
   },
   {
     "name": "Dishman Carbogen Amcis",
@@ -9054,7 +9752,8 @@ const stockData: StockMapping[] = [
     "companyid": "22179",
     "tickertape_sid": "DSHM",
     "fincode": 228555,
-    "scripcode": 540701
+    "scripcode": 540701,
+    "cocode": 67697
   },
   {
     "name": "DB Corp",
@@ -9067,7 +9766,8 @@ const stockData: StockMapping[] = [
     "companyid": "30711",
     "tickertape_sid": "DBCL",
     "fincode": 200067,
-    "scripcode": 533151
+    "scripcode": 533151,
+    "cocode": 28589
   },
   {
     "name": "Authum Investment & Infrastucture",
@@ -9080,7 +9780,8 @@ const stockData: StockMapping[] = [
     "companyid": "60439",
     "tickertape_sid": "AII",
     "fincode": 243036,
-    "scripcode": 539177
+    "scripcode": 539177,
+    "cocode": 31631
   },
   {
     "name": "AGS Transact Technologies",
@@ -9093,7 +9794,8 @@ const stockData: StockMapping[] = [
     "companyid": "32614",
     "tickertape_sid": "AGS",
     "fincode": 222276,
-    "scripcode": 543451
+    "scripcode": 543451,
+    "cocode": 40452
   },
   {
     "name": "DCW",
@@ -9106,7 +9808,8 @@ const stockData: StockMapping[] = [
     "companyid": "13870",
     "tickertape_sid": "DCWL",
     "fincode": 100117,
-    "scripcode": 500117
+    "scripcode": 500117,
+    "cocode": 141
   },
   {
     "name": "Ambika Cotton Mills",
@@ -9119,7 +9822,8 @@ const stockData: StockMapping[] = [
     "companyid": "5598",
     "tickertape_sid": "AMBK",
     "fincode": 131978,
-    "scripcode": 531978
+    "scripcode": 531978,
+    "cocode": 16020
   },
   {
     "name": "Astec Lifesciences",
@@ -9132,7 +9836,8 @@ const stockData: StockMapping[] = [
     "companyid": "19863",
     "tickertape_sid": "ASTE",
     "fincode": 212609,
-    "scripcode": 533138
+    "scripcode": 533138,
+    "cocode": 27594
   },
   {
     "name": "Asian Granito India",
@@ -9145,7 +9850,8 @@ const stockData: StockMapping[] = [
     "companyid": "19654",
     "tickertape_sid": "ASGI",
     "fincode": 132888,
-    "scripcode": 532888
+    "scripcode": 532888,
+    "cocode": 27798
   },
   {
     "name": "Dhanuka Agritech",
@@ -9158,7 +9864,8 @@ const stockData: StockMapping[] = [
     "companyid": "13830",
     "tickertape_sid": "DHNP",
     "fincode": 107717,
-    "scripcode": 507717
+    "scripcode": 507717,
+    "cocode": 1774
   },
   {
     "name": "Astra Microwave Products",
@@ -9171,7 +9878,8 @@ const stockData: StockMapping[] = [
     "companyid": "8458",
     "tickertape_sid": "ASTM",
     "fincode": 132493,
-    "scripcode": 532493
+    "scripcode": 532493,
+    "cocode": 4472
   },
   {
     "name": "Epigral",
@@ -9184,7 +9892,8 @@ const stockData: StockMapping[] = [
     "companyid": "22308",
     "tickertape_sid": "MFM",
     "fincode": 210481,
-    "scripcode": 543332
+    "scripcode": 543332,
+    "cocode": 30111
   },
   {
     "name": "Bhageria Industries",
@@ -9197,7 +9906,8 @@ const stockData: StockMapping[] = [
     "companyid": "7524",
     "tickertape_sid": "BHAE",
     "fincode": 130803,
-    "scripcode": 530803
+    "scripcode": 530803,
+    "cocode": 5247
   },
   {
     "name": "Federal-Mogul Goetze",
@@ -9210,7 +9920,8 @@ const stockData: StockMapping[] = [
     "companyid": "13708",
     "tickertape_sid": "FEDM",
     "fincode": 105744,
-    "scripcode": 505744
+    "scripcode": 505744,
+    "cocode": 197
   },
   {
     "name": "Cheviot Company",
@@ -9223,7 +9934,8 @@ const stockData: StockMapping[] = [
     "companyid": "12406",
     "tickertape_sid": "CHEV",
     "fincode": 126817,
-    "scripcode": 526817
+    "scripcode": 526817,
+    "cocode": 4773
   },
   {
     "name": "Bharat Wire Ropes",
@@ -9236,7 +9948,8 @@ const stockData: StockMapping[] = [
     "companyid": "64018",
     "tickertape_sid": "BHWR",
     "fincode": 221577,
-    "scripcode": 539799
+    "scripcode": 539799,
+    "cocode": 66768
   },
   {
     "name": "Bajaj Electricals",
@@ -9249,7 +9962,8 @@ const stockData: StockMapping[] = [
     "companyid": "13978",
     "tickertape_sid": "BJEL",
     "fincode": 100031,
-    "scripcode": 500031
+    "scripcode": 500031,
+    "cocode": 51
   },
   {
     "name": "Dynamatic Technologies",
@@ -9262,7 +9976,8 @@ const stockData: StockMapping[] = [
     "companyid": "13816",
     "tickertape_sid": "DYNM",
     "fincode": 105242,
-    "scripcode": 505242
+    "scripcode": 505242,
+    "cocode": 651
   },
   {
     "name": "Bhagiradh Chemicals and Industries",
@@ -9275,7 +9990,8 @@ const stockData: StockMapping[] = [
     "companyid": "5963",
     "tickertape_sid": "BHAG",
     "fincode": 131719,
-    "scripcode": 531719
+    "scripcode": 531719,
+    "cocode": 13996
   },
   {
     "name": "ASK Automotive",
@@ -9288,7 +10004,8 @@ const stockData: StockMapping[] = [
     "companyid": "38442",
     "tickertape_sid": "ASK",
     "fincode": 284503,
-    "scripcode": 544022
+    "scripcode": 544022,
+    "cocode": 42712
   },
   {
     "name": "Hariom Pipe Industries",
@@ -9301,7 +10018,8 @@ const stockData: StockMapping[] = [
     "companyid": "2035591",
     "tickertape_sid": "HARIO",
     "fincode": 288976,
-    "scripcode": 543517
+    "scripcode": 543517,
+    "cocode": 72390
   },
   {
     "name": "Deep Industries",
@@ -9314,7 +10032,8 @@ const stockData: StockMapping[] = [
     "companyid": "1996699",
     "tickertape_sid": "DEEPI",
     "fincode": 301999,
-    "scripcode": 543288
+    "scripcode": 543288,
+    "cocode": 73023
   },
   {
     "name": "Dollar Industries",
@@ -9327,7 +10046,8 @@ const stockData: StockMapping[] = [
     "companyid": "65885",
     "tickertape_sid": "DLLA",
     "fincode": 207877,
-    "scripcode": 541403
+    "scripcode": 541403,
+    "cocode": 15362
   },
   {
     "name": "Cyient DLM",
@@ -9340,7 +10060,8 @@ const stockData: StockMapping[] = [
     "companyid": "61147",
     "tickertape_sid": "CYI",
     "fincode": 209063,
-    "scripcode": 543933
+    "scripcode": 543933,
+    "cocode": 30070
   },
   {
     "name": "Automotive Stampings and Assemblies",
@@ -9353,7 +10074,8 @@ const stockData: StockMapping[] = [
     "companyid": "10371",
     "tickertape_sid": "ASAS",
     "fincode": 120119,
-    "scripcode": 520119
+    "scripcode": 520119,
+    "cocode": 3624
   },
   {
     "name": "HG Infra Engineering Ltd.",
@@ -9366,7 +10088,8 @@ const stockData: StockMapping[] = [
     "companyid": "67525",
     "tickertape_sid": "HGIN",
     "fincode": 282626,
-    "scripcode": 541019
+    "scripcode": 541019,
+    "cocode": 71631
   },
   {
     "name": "Chemcon Speciality Chemicals",
@@ -9379,7 +10102,8 @@ const stockData: StockMapping[] = [
     "companyid": "56611",
     "tickertape_sid": "CHEMC",
     "fincode": 295757,
-    "scripcode": 543233
+    "scripcode": 543233,
+    "cocode": 74485
   },
   {
     "name": "Greaves Cotton",
@@ -9392,7 +10116,8 @@ const stockData: StockMapping[] = [
     "companyid": "13698",
     "tickertape_sid": "GRVL",
     "fincode": 101455,
-    "scripcode": 501455
+    "scripcode": 501455,
+    "cocode": 208
   },
   {
     "name": "CMS Info Systems",
@@ -9405,7 +10130,8 @@ const stockData: StockMapping[] = [
     "companyid": "2021084",
     "tickertape_sid": "CMS",
     "fincode": 234556,
-    "scripcode": 543441
+    "scripcode": 543441,
+    "cocode": 44662
   },
   {
     "name": "Entertainment Network India",
@@ -9418,7 +10144,8 @@ const stockData: StockMapping[] = [
     "companyid": "18666",
     "tickertape_sid": "ENIL",
     "fincode": 132700,
-    "scripcode": 532700
+    "scripcode": 532700,
+    "cocode": 25537
   },
   {
     "name": "Insecticides India",
@@ -9431,7 +10158,8 @@ const stockData: StockMapping[] = [
     "companyid": "19033",
     "tickertape_sid": "ISIL",
     "fincode": 132851,
-    "scripcode": 532851
+    "scripcode": 532851,
+    "cocode": 27754
   },
   {
     "name": "Huhtamaki India",
@@ -9444,7 +10172,8 @@ const stockData: StockMapping[] = [
     "companyid": "13313",
     "tickertape_sid": "HUHT",
     "fincode": 109820,
-    "scripcode": 509820
+    "scripcode": 509820,
+    "cocode": 1106
   },
   {
     "name": "Ethos",
@@ -9457,7 +10186,8 @@ const stockData: StockMapping[] = [
     "companyid": "23844",
     "tickertape_sid": "ETH",
     "fincode": 223788,
-    "scripcode": 543532
+    "scripcode": 543532,
+    "cocode": 29971
   },
   {
     "name": "Gandhi Special Tubes",
@@ -9470,7 +10200,8 @@ const stockData: StockMapping[] = [
     "companyid": "13730",
     "tickertape_sid": "GDTB",
     "fincode": 113108,
-    "scripcode": 513108
+    "scripcode": 513108,
+    "cocode": 897
   },
   {
     "name": "Harsha Engineers International",
@@ -9483,7 +10214,8 @@ const stockData: StockMapping[] = [
     "companyid": "1965181",
     "tickertape_sid": "HARS",
     "fincode": 305179,
-    "scripcode": 543600
+    "scripcode": 543600,
+    "cocode": 72772
   },
   {
     "name": "Aptech",
@@ -9496,7 +10228,8 @@ const stockData: StockMapping[] = [
     "companyid": "2725",
     "tickertape_sid": "APTA",
     "fincode": 132475,
-    "scripcode": 532475
+    "scripcode": 532475,
+    "cocode": 8039
   },
   {
     "name": "Elin Electronics",
@@ -9509,7 +10242,8 @@ const stockData: StockMapping[] = [
     "companyid": "42466",
     "tickertape_sid": "ELIN",
     "fincode": 275037,
-    "scripcode": 543725
+    "scripcode": 543725,
+    "cocode": 27925
   },
   {
     "name": "GIC Housing Finance",
@@ -9522,7 +10256,8 @@ const stockData: StockMapping[] = [
     "companyid": "8464",
     "tickertape_sid": "GICH",
     "fincode": 111676,
-    "scripcode": 511676
+    "scripcode": 511676,
+    "cocode": 4580
   },
   {
     "name": "Go Fashion India",
@@ -9535,7 +10270,8 @@ const stockData: StockMapping[] = [
     "companyid": "2019899",
     "tickertape_sid": "GOC",
     "fincode": 303146,
-    "scripcode": 543401
+    "scripcode": 543401,
+    "cocode": 75816
   },
   {
     "name": "Capacite Infraprojects",
@@ -9548,7 +10284,8 @@ const stockData: StockMapping[] = [
     "companyid": "66812",
     "tickertape_sid": "CAPE",
     "fincode": 285668,
-    "scripcode": 540710
+    "scripcode": 540710,
+    "cocode": 70490
   },
   {
     "name": "Credo Brands Marketing",
@@ -9561,7 +10298,8 @@ const stockData: StockMapping[] = [
     "companyid": "49784",
     "tickertape_sid": "MUF",
     "fincode": 221669,
-    "scripcode": 544058
+    "scripcode": 544058,
+    "cocode": 40267
   },
   {
     "name": "Avalon Technologies",
@@ -9574,7 +10312,8 @@ const stockData: StockMapping[] = [
     "companyid": "1961339",
     "tickertape_sid": "AVAL",
     "fincode": 307061,
-    "scripcode": 543896
+    "scripcode": 543896,
+    "cocode": 77460
   },
   {
     "name": "Gabriel India",
@@ -9587,7 +10326,8 @@ const stockData: StockMapping[] = [
     "companyid": "13763",
     "tickertape_sid": "GABR",
     "fincode": 105714,
-    "scripcode": 505714
+    "scripcode": 505714,
+    "cocode": 184
   },
   {
     "name": "Bigbloc Construction",
@@ -9600,7 +10340,8 @@ const stockData: StockMapping[] = [
     "companyid": "64934",
     "tickertape_sid": "BIGB",
     "fincode": 280524,
-    "scripcode": 540061
+    "scripcode": 540061,
+    "cocode": 66318
   },
   {
     "name": "GOCL Corporation",
@@ -9613,7 +10354,8 @@ const stockData: StockMapping[] = [
     "companyid": "13602",
     "tickertape_sid": "GOCL",
     "fincode": 106480,
-    "scripcode": 506480
+    "scripcode": 506480,
+    "cocode": 265
   },
   {
     "name": "Gensol Engineering",
@@ -9626,7 +10368,8 @@ const stockData: StockMapping[] = [
     "companyid": "1948393",
     "tickertape_sid": "GEN",
     "fincode": 294928,
-    "scripcode": 542851
+    "scripcode": 542851,
+    "cocode": 74100
   },
   {
     "name": "Carysil",
@@ -9639,7 +10382,8 @@ const stockData: StockMapping[] = [
     "companyid": "15",
     "tickertape_sid": "ACR",
     "fincode": 124091,
-    "scripcode": 524091
+    "scripcode": 524091,
+    "cocode": 1200
   },
   {
     "name": "Balmer Lawrie & Co",
@@ -9652,7 +10396,8 @@ const stockData: StockMapping[] = [
     "companyid": "12675",
     "tickertape_sid": "BLMR",
     "fincode": 123319,
-    "scripcode": 523319
+    "scripcode": 523319,
+    "cocode": 732
   },
   {
     "name": "Butterfly Gandhimathi Appliances",
@@ -9665,7 +10410,8 @@ const stockData: StockMapping[] = [
     "companyid": "10472",
     "tickertape_sid": "BUTT",
     "fincode": 117421,
-    "scripcode": 517421
+    "scripcode": 517421,
+    "cocode": 3899
   },
   {
     "name": "Arvind",
@@ -9678,7 +10424,8 @@ const stockData: StockMapping[] = [
     "companyid": "14037",
     "tickertape_sid": "ARVN",
     "fincode": 100101,
-    "scripcode": 500101
+    "scripcode": 500101,
+    "cocode": 29
   },
   {
     "name": "Genus Power Infrastructures",
@@ -9691,7 +10438,8 @@ const stockData: StockMapping[] = [
     "companyid": "7916",
     "tickertape_sid": "GEOE",
     "fincode": 130343,
-    "scripcode": 530343
+    "scripcode": 530343,
+    "cocode": 4962
   },
   {
     "name": "HP Adhesives",
@@ -9704,7 +10452,8 @@ const stockData: StockMapping[] = [
     "companyid": "2020833",
     "tickertape_sid": "HPA",
     "fincode": 302830,
-    "scripcode": 543433
+    "scripcode": 543433,
+    "cocode": 75764
   },
   {
     "name": "Gulf Oil Lubricants India",
@@ -9717,7 +10466,8 @@ const stockData: StockMapping[] = [
     "companyid": "56770",
     "tickertape_sid": "GOLU",
     "fincode": 267543,
-    "scripcode": 538567
+    "scripcode": 538567,
+    "cocode": 45765
   },
   {
     "name": "Greenply Industries",
@@ -9730,7 +10480,8 @@ const stockData: StockMapping[] = [
     "companyid": "4809",
     "tickertape_sid": "GRPL",
     "fincode": 126797,
-    "scripcode": 526797
+    "scripcode": 526797,
+    "cocode": 4701
   },
   {
     "name": "Igarashi Motors",
@@ -9743,7 +10494,8 @@ const stockData: StockMapping[] = [
     "companyid": "11334",
     "tickertape_sid": "IGAM",
     "fincode": 117380,
-    "scripcode": 517380
+    "scripcode": 517380,
+    "cocode": 3450
   },
   {
     "name": "Fusion Finance",
@@ -9756,7 +10508,8 @@ const stockData: StockMapping[] = [
     "companyid": "1997035",
     "tickertape_sid": "FUS",
     "fincode": 273557,
-    "scripcode": 543652
+    "scripcode": 543652,
+    "cocode": 64977
   },
   {
     "name": "Deccan Cements",
@@ -9769,7 +10522,8 @@ const stockData: StockMapping[] = [
     "companyid": "13863",
     "tickertape_sid": "DCNC",
     "fincode": 102137,
-    "scripcode": 502137
+    "scripcode": 502137,
+    "cocode": 134
   },
   {
     "name": "ICRA",
@@ -9782,7 +10536,8 @@ const stockData: StockMapping[] = [
     "companyid": "1311",
     "tickertape_sid": "ICRA",
     "fincode": 132835,
-    "scripcode": 532835
+    "scripcode": 532835,
+    "cocode": 13035
   },
   {
     "name": "Agarwal Industrial Corporation",
@@ -9795,7 +10550,8 @@ const stockData: StockMapping[] = [
     "companyid": "4555",
     "tickertape_sid": "AGWL",
     "fincode": 131921,
-    "scripcode": 531921
+    "scripcode": 531921,
+    "cocode": 7400
   },
   {
     "name": "Force Motors",
@@ -9808,7 +10564,8 @@ const stockData: StockMapping[] = [
     "companyid": "14011",
     "tickertape_sid": "FORC",
     "fincode": 100033,
-    "scripcode": 500033
+    "scripcode": 500033,
+    "cocode": 53
   },
   {
     "name": "Confidence Petroleum",
@@ -9821,7 +10578,8 @@ const stockData: StockMapping[] = [
     "companyid": "8227",
     "tickertape_sid": "CONF",
     "fincode": 126829,
-    "scripcode": 526829
+    "scripcode": 526829,
+    "cocode": 4722
   },
   {
     "name": "Atul Auto",
@@ -9834,7 +10592,8 @@ const stockData: StockMapping[] = [
     "companyid": "5864",
     "tickertape_sid": "ATUL",
     "fincode": 131795,
-    "scripcode": 531795
+    "scripcode": 531795,
+    "cocode": 14817
   },
   {
     "name": "Gokaldas Exports",
@@ -9847,7 +10606,8 @@ const stockData: StockMapping[] = [
     "companyid": "13003",
     "tickertape_sid": "GOKL",
     "fincode": 132630,
-    "scripcode": 532630
+    "scripcode": 532630,
+    "cocode": 12966
   },
   {
     "name": "Indo Rama Synthetics (India)",
@@ -9860,7 +10620,8 @@ const stockData: StockMapping[] = [
     "companyid": "13541",
     "tickertape_sid": "IRSY",
     "fincode": 100207,
-    "scripcode": 500207
+    "scripcode": 500207,
+    "cocode": 1220
   },
   {
     "name": "Bharat Bijlee",
@@ -9873,7 +10634,8 @@ const stockData: StockMapping[] = [
     "companyid": "13968",
     "tickertape_sid": "BBJL",
     "fincode": 103960,
-    "scripcode": 503960
+    "scripcode": 503960,
+    "cocode": 68
   },
   {
     "name": "AGI Greenpac",
@@ -9886,7 +10648,8 @@ const stockData: StockMapping[] = [
     "companyid": "13621",
     "tickertape_sid": "HSNT",
     "fincode": 100187,
-    "scripcode": 500187
+    "scripcode": 500187,
+    "cocode": 250
   },
   {
     "name": "Hathway Cable and Datacom",
@@ -9899,7 +10662,8 @@ const stockData: StockMapping[] = [
     "companyid": "30990",
     "tickertape_sid": "HAWY",
     "fincode": 215739,
-    "scripcode": 533162
+    "scripcode": 533162,
+    "cocode": 20659
   },
   {
     "name": "Divgi Torqtransfer Systems",
@@ -9912,7 +10676,8 @@ const stockData: StockMapping[] = [
     "companyid": "60010",
     "tickertape_sid": "DIVG",
     "fincode": 256461,
-    "scripcode": 543812
+    "scripcode": 543812,
+    "cocode": 75355
   },
   {
     "name": "Cantabil Retail India",
@@ -9925,7 +10690,8 @@ const stockData: StockMapping[] = [
     "companyid": "32357",
     "tickertape_sid": "CRIL",
     "fincode": 219452,
-    "scripcode": 533267
+    "scripcode": 533267,
+    "cocode": 35715
   },
   {
     "name": "Allcargo Terminals",
@@ -9938,7 +10704,8 @@ const stockData: StockMapping[] = [
     "companyid": "2116783",
     "tickertape_sid": "ATT",
     "fincode": 310218,
-    "scripcode": 543954
+    "scripcode": 543954,
+    "cocode": 76341
   },
   {
     "name": "Dharmaj Crop Guard",
@@ -9951,7 +10718,8 @@ const stockData: StockMapping[] = [
     "companyid": "2100382",
     "tickertape_sid": "DHARM",
     "fincode": 305121,
-    "scripcode": 543687
+    "scripcode": 543687,
+    "cocode": 76442
   },
   {
     "name": "Ion Exchange (India)",
@@ -9964,7 +10732,8 @@ const stockData: StockMapping[] = [
     "companyid": "13603",
     "tickertape_sid": "ION",
     "fincode": 100214,
-    "scripcode": 500214
+    "scripcode": 500214,
+    "cocode": 299
   },
   {
     "name": "BF Utilities",
@@ -9977,7 +10746,8 @@ const stockData: StockMapping[] = [
     "companyid": "3184",
     "tickertape_sid": "BFUT",
     "fincode": 132430,
-    "scripcode": 532430
+    "scripcode": 532430,
+    "cocode": 8037
   },
   {
     "name": "Choice International",
@@ -9990,7 +10760,8 @@ const stockData: StockMapping[] = [
     "companyid": "6798",
     "tickertape_sid": "CHOI",
     "fincode": 131358,
-    "scripcode": 531358
+    "scripcode": 531358,
+    "cocode": 6428
   },
   {
     "name": "Borosil",
@@ -10003,7 +10774,8 @@ const stockData: StockMapping[] = [
     "companyid": "64487",
     "tickertape_sid": "BORS",
     "fincode": 299229,
-    "scripcode": 543212
+    "scripcode": 543212,
+    "cocode": 73024
   },
   {
     "name": "Bhansali Engineering Polymers",
@@ -10016,7 +10788,8 @@ const stockData: StockMapping[] = [
     "companyid": "13993",
     "tickertape_sid": "BHAN",
     "fincode": 100052,
-    "scripcode": 500052
+    "scripcode": 500052,
+    "cocode": 1214
   },
   {
     "name": "Electronics Mart India",
@@ -10029,7 +10802,8 @@ const stockData: StockMapping[] = [
     "companyid": "2096784",
     "tickertape_sid": "EMI",
     "fincode": 303575,
-    "scripcode": 543626
+    "scripcode": 543626,
+    "cocode": 75979
   },
   {
     "name": "ISGEC Heavy Engineering",
@@ -10042,7 +10816,8 @@ const stockData: StockMapping[] = [
     "companyid": "12761",
     "tickertape_sid": "SARA",
     "fincode": 200025,
-    "scripcode": 533033
+    "scripcode": 533033,
+    "cocode": 2167
   },
   {
     "name": "IFB Industries",
@@ -10055,7 +10830,8 @@ const stockData: StockMapping[] = [
     "companyid": "13568",
     "tickertape_sid": "IFBI",
     "fincode": 105726,
-    "scripcode": 505726
+    "scripcode": 505726,
+    "cocode": 281
   },
   {
     "name": "Avantel",
@@ -10068,7 +10844,8 @@ const stockData: StockMapping[] = [
     "companyid": "3786",
     "tickertape_sid": "AVA",
     "fincode": 132406,
-    "scripcode": 532406
+    "scripcode": 532406,
+    "cocode": 20881
   },
   {
     "name": "Centum Electronics",
@@ -10081,7 +10858,8 @@ const stockData: StockMapping[] = [
     "companyid": "8584",
     "tickertape_sid": "CENT",
     "fincode": 117544,
-    "scripcode": 517544
+    "scripcode": 517544,
+    "cocode": 4488
   },
   {
     "name": "Excel Industries",
@@ -10094,7 +10872,8 @@ const stockData: StockMapping[] = [
     "companyid": "13778",
     "tickertape_sid": "EXCI",
     "fincode": 100650,
-    "scripcode": 500650
+    "scripcode": 500650,
+    "cocode": 166
   },
   {
     "name": "Den Networks",
@@ -10107,7 +10886,8 @@ const stockData: StockMapping[] = [
     "companyid": "30425",
     "tickertape_sid": "DENN",
     "fincode": 219237,
-    "scripcode": 533137
+    "scripcode": 533137,
+    "cocode": 35066
   },
   {
     "name": "Inox Green Energy Services",
@@ -10120,7 +10900,8 @@ const stockData: StockMapping[] = [
     "companyid": "61925",
     "tickertape_sid": "INOX",
     "fincode": 277585,
-    "scripcode": 543667
+    "scripcode": 543667,
+    "cocode": 66400
   },
   {
     "name": "ESAF Small Finance Bank",
@@ -10133,7 +10914,8 @@ const stockData: StockMapping[] = [
     "companyid": "1967704",
     "tickertape_sid": "ESAF",
     "fincode": 287810,
-    "scripcode": 544020
+    "scripcode": 544020,
+    "cocode": 71846
   },
   {
     "name": "Edelweiss Financial Services",
@@ -10146,7 +10928,8 @@ const stockData: StockMapping[] = [
     "companyid": "19100",
     "tickertape_sid": "EDEL",
     "fincode": 132922,
-    "scripcode": 532922
+    "scripcode": 532922,
+    "cocode": 28229
   },
   {
     "name": "HPL Electric & Power",
@@ -10159,7 +10942,8 @@ const stockData: StockMapping[] = [
     "companyid": "45949",
     "tickertape_sid": "HPLE",
     "fincode": 215796,
-    "scripcode": 540136
+    "scripcode": 540136,
+    "cocode": 44404
   },
   {
     "name": "Indian Metals & Ferro Alloys",
@@ -10172,7 +10956,8 @@ const stockData: StockMapping[] = [
     "companyid": "11712",
     "tickertape_sid": "IMFA",
     "fincode": 217582,
-    "scripcode": 533047
+    "scripcode": 533047,
+    "cocode": 5807
   },
   {
     "name": "Hardwyn India",
@@ -10185,7 +10970,8 @@ const stockData: StockMapping[] = [
     "companyid": "67849",
     "tickertape_sid": "HAR",
     "fincode": 288715,
-    "scripcode": 541276
+    "scripcode": 541276,
+    "cocode": 72476
   },
   {
     "name": "India Glycols",
@@ -10198,7 +10984,8 @@ const stockData: StockMapping[] = [
     "companyid": "13551",
     "fincode": 100201,
     "scripcode": 500201,
-    "tickertape_sid": "IGLY"
+    "tickertape_sid": "IGLY",
+    "cocode": 1105
   },
   {
     "name": "Hemisphere Properties India",
@@ -10211,7 +10998,8 @@ const stockData: StockMapping[] = [
     "companyid": "68036",
     "tickertape_sid": "HEMI",
     "fincode": 296057,
-    "scripcode": 543242
+    "scripcode": 543242,
+    "cocode": 71795
   },
   {
     "name": "India Shelter Finance Corporation",
@@ -10224,7 +11012,8 @@ const stockData: StockMapping[] = [
     "companyid": "35750",
     "tickertape_sid": "INDIS",
     "fincode": 274038,
-    "scripcode": 544044
+    "scripcode": 544044,
+    "cocode": 48455
   },
   {
     "name": "Good Luck India",
@@ -10237,7 +11026,8 @@ const stockData: StockMapping[] = [
     "companyid": "7735",
     "tickertape_sid": "GLST",
     "fincode": 130655,
-    "scripcode": 530655
+    "scripcode": 530655,
+    "cocode": 5020
   },
   {
     "name": "IKIO Lighting",
@@ -10250,7 +11040,8 @@ const stockData: StockMapping[] = [
     "companyid": "2126418",
     "tickertape_sid": "IKI",
     "fincode": 307731,
-    "scripcode": 543923
+    "scripcode": 543923,
+    "cocode": 77898
   },
   {
     "name": "The Anup Engineering",
@@ -10263,7 +11054,8 @@ const stockData: StockMapping[] = [
     "companyid": "68035",
     "tickertape_sid": "ANUE",
     "fincode": 293664,
-    "scripcode": 542460
+    "scripcode": 542460,
+    "cocode": 73498
   },
   {
     "name": "Antony Waste Handling Cell",
@@ -10276,7 +11068,8 @@ const stockData: StockMapping[] = [
     "companyid": "1961089",
     "tickertape_sid": "AWH",
     "fincode": 277374,
-    "scripcode": 543254
+    "scripcode": 543254,
+    "cocode": 45888
   },
   {
     "name": "Inox India",
@@ -10289,7 +11082,8 @@ const stockData: StockMapping[] = [
     "companyid": "7484",
     "tickertape_sid": "INOXI",
     "fincode": 208433,
-    "scripcode": 544046
+    "scripcode": 544046,
+    "cocode": 17240
   },
   {
     "name": "Hinduja Global Solutions",
@@ -10302,7 +11096,8 @@ const stockData: StockMapping[] = [
     "companyid": "19484",
     "tickertape_sid": "HGSL",
     "fincode": 132859,
-    "scripcode": 532859
+    "scripcode": 532859,
+    "cocode": 27500
   },
   {
     "name": "Banco Products (India)",
@@ -10315,7 +11110,8 @@ const stockData: StockMapping[] = [
     "companyid": "13994",
     "tickertape_sid": "BNCO",
     "fincode": 100039,
-    "scripcode": 500039
+    "scripcode": 500039,
+    "cocode": 991
   },
   {
     "name": "Gravita India",
@@ -10328,7 +11124,8 @@ const stockData: StockMapping[] = [
     "companyid": "32785",
     "tickertape_sid": "GRAI",
     "fincode": 215690,
-    "scripcode": 533282
+    "scripcode": 533282,
+    "cocode": 35607
   },
   {
     "name": "Arman Financial Services",
@@ -10341,7 +11138,8 @@ const stockData: StockMapping[] = [
     "companyid": "7132",
     "tickertape_sid": "ARLF",
     "fincode": 131179,
-    "scripcode": 531179
+    "scripcode": 531179,
+    "cocode": 6070
   },
   {
     "name": "HeidelbergCement India",
@@ -10354,7 +11152,8 @@ const stockData: StockMapping[] = [
     "companyid": "13339",
     "tickertape_sid": "HEID",
     "fincode": 100292,
-    "scripcode": 500292
+    "scripcode": 500292,
+    "cocode": 396
   },
   {
     "name": "Anant Raj",
@@ -10367,7 +11166,8 @@ const stockData: StockMapping[] = [
     "companyid": "12130",
     "tickertape_sid": "ANRA",
     "fincode": 115055,
-    "scripcode": 515055
+    "scripcode": 515055,
+    "cocode": 1538
   },
   {
     "name": "IG Petrochemicals",
@@ -10380,7 +11180,8 @@ const stockData: StockMapping[] = [
     "companyid": "12172",
     "tickertape_sid": "IGPT",
     "fincode": 100199,
-    "scripcode": 500199
+    "scripcode": 500199,
+    "cocode": 2202
   },
   {
     "name": "Indian Hume Pipe Company",
@@ -10393,7 +11194,8 @@ const stockData: StockMapping[] = [
     "companyid": "13587",
     "tickertape_sid": "IHME",
     "fincode": 104741,
-    "scripcode": 504741
+    "scripcode": 504741,
+    "cocode": 283
   },
   {
     "name": "Dreamfolks Services",
@@ -10406,7 +11208,8 @@ const stockData: StockMapping[] = [
     "companyid": "2093818",
     "tickertape_sid": "DRE",
     "fincode": 305057,
-    "scripcode": 543591
+    "scripcode": 543591,
+    "cocode": 76420
   },
   {
     "name": "Filatex India",
@@ -10419,7 +11222,8 @@ const stockData: StockMapping[] = [
     "companyid": "10678",
     "tickertape_sid": "FLTX",
     "fincode": 126227,
-    "scripcode": 526227
+    "scripcode": 526227,
+    "cocode": 3264
   },
   {
     "name": "Honda India Power Products Limited",
@@ -10432,7 +11236,8 @@ const stockData: StockMapping[] = [
     "companyid": "13101",
     "tickertape_sid": "HOND",
     "fincode": 122064,
-    "scripcode": 522064
+    "scripcode": 522064,
+    "cocode": 1028
   },
   {
     "name": "Andhra Paper Limited",
@@ -10445,7 +11250,8 @@ const stockData: StockMapping[] = [
     "companyid": "53",
     "tickertape_sid": "ANDA",
     "fincode": 102330,
-    "scripcode": 502330
+    "scripcode": 502330,
+    "cocode": 20
   },
   {
     "name": "Bajaj Healthcare",
@@ -10458,7 +11264,8 @@ const stockData: StockMapping[] = [
     "companyid": "49966",
     "tickertape_sid": "BAJ",
     "fincode": 212661,
-    "scripcode": 539872
+    "scripcode": 539872,
+    "cocode": 67906
   },
   {
     "name": "DCB Bank",
@@ -10471,7 +11278,8 @@ const stockData: StockMapping[] = [
     "companyid": "4940",
     "tickertape_sid": "DCBA",
     "fincode": 132772,
-    "scripcode": 532772
+    "scripcode": 532772,
+    "cocode": 14602
   },
   {
     "name": "Ashiana Housing",
@@ -10484,7 +11292,8 @@ const stockData: StockMapping[] = [
     "companyid": "11280",
     "tickertape_sid": "AHFN",
     "fincode": 123716,
-    "scripcode": 523716
+    "scripcode": 523716,
+    "cocode": 2769
   },
   {
     "name": "Ashapura Minechem",
@@ -10497,7 +11306,8 @@ const stockData: StockMapping[] = [
     "companyid": "10674",
     "tickertape_sid": "ASHM",
     "fincode": 127001,
-    "scripcode": 527001
+    "scripcode": 527001,
+    "cocode": 3111
   },
   {
     "name": "Apollo Micro Systems",
@@ -10510,7 +11320,8 @@ const stockData: StockMapping[] = [
     "companyid": "53568",
     "tickertape_sid": "APLL",
     "fincode": 287382,
-    "scripcode": 540879
+    "scripcode": 540879,
+    "cocode": 71623
   },
   {
     "name": "Ganesha Ecosphere",
@@ -10523,7 +11334,8 @@ const stockData: StockMapping[] = [
     "companyid": "12155",
     "tickertape_sid": "GANS",
     "fincode": 114167,
-    "scripcode": 514167
+    "scripcode": 514167,
+    "cocode": 2278
   },
   {
     "name": "Gandhar Oil Refinery India",
@@ -10536,7 +11348,8 @@ const stockData: StockMapping[] = [
     "companyid": "40145",
     "tickertape_sid": "GAND",
     "fincode": 287199,
-    "scripcode": 544029
+    "scripcode": 544029,
+    "cocode": 38912
   },
   {
     "name": "Gateway Distriparks",
@@ -10549,7 +11362,8 @@ const stockData: StockMapping[] = [
     "companyid": "18345",
     "tickertape_sid": "GAT",
     "fincode": 221083,
-    "scripcode": 543489
+    "scripcode": 543489,
+    "cocode": 67008
   },
   {
     "name": "Dolat Algotech",
@@ -10562,7 +11376,8 @@ const stockData: StockMapping[] = [
     "companyid": "4494",
     "tickertape_sid": "DOLA",
     "fincode": 105526,
-    "scripcode": 505526
+    "scripcode": 505526,
+    "cocode": 3648
   },
   {
     "name": "Fedbank Financial Services",
@@ -10575,7 +11390,8 @@ const stockData: StockMapping[] = [
     "companyid": "15051",
     "tickertape_sid": "FEDF",
     "fincode": 221267,
-    "scripcode": 544027
+    "scripcode": 544027,
+    "cocode": 18903
   },
   {
     "name": "Emami Paper Mills",
@@ -10588,7 +11404,8 @@ const stockData: StockMapping[] = [
     "companyid": "7060",
     "tickertape_sid": "EMAP",
     "fincode": 219649,
-    "scripcode": 533208
+    "scripcode": 533208,
+    "cocode": 15840
   },
   {
     "name": "Ganesh Benzoplast",
@@ -10601,7 +11418,8 @@ const stockData: StockMapping[] = [
     "companyid": "13732",
     "tickertape_sid": "GANES",
     "fincode": 100153,
-    "scripcode": 500153
+    "scripcode": 500153,
+    "cocode": 1088
   },
   {
     "name": "Arihant Capital Markets",
@@ -10614,7 +11432,8 @@ const stockData: StockMapping[] = [
     "companyid": "8664",
     "tickertape_sid": "ARIH",
     "fincode": 111605,
-    "scripcode": 511605
+    "scripcode": 511605,
+    "cocode": 4388
   },
   {
     "name": "Cosmo First",
@@ -10627,7 +11446,8 @@ const stockData: StockMapping[] = [
     "companyid": "13854",
     "tickertape_sid": "CSFL",
     "fincode": 108814,
-    "scripcode": 508814
+    "scripcode": 508814,
+    "cocode": 124
   },
   {
     "name": "BL Kashyap & Sons",
@@ -10640,7 +11460,8 @@ const stockData: StockMapping[] = [
     "companyid": "16069",
     "tickertape_sid": "BLKS",
     "fincode": 132719,
-    "scripcode": 532719
+    "scripcode": 532719,
+    "cocode": 27242
   },
   {
     "name": "Fairchem Organics",
@@ -10653,7 +11474,8 @@ const stockData: StockMapping[] = [
     "companyid": "1990545",
     "tickertape_sid": "FAI",
     "fincode": 299773,
-    "scripcode": 543252
+    "scripcode": 543252,
+    "cocode": 74862
   },
   {
     "name": "Ester Industries",
@@ -10666,7 +11488,8 @@ const stockData: StockMapping[] = [
     "companyid": "13796",
     "tickertape_sid": "ESTR",
     "fincode": 100136,
-    "scripcode": 500136
+    "scripcode": 500136,
+    "cocode": 1058
   },
   {
     "name": "Fineotex Chemical",
@@ -10679,7 +11502,8 @@ const stockData: StockMapping[] = [
     "companyid": "33348",
     "fincode": 213133,
     "scripcode": 533333,
-    "tickertape_sid": "FINE"
+    "tickertape_sid": "FINE",
+    "cocode": 29472
   },
   {
     "name": "DMCC Speciality Chemicals",
@@ -10692,7 +11516,8 @@ const stockData: StockMapping[] = [
     "companyid": "13820",
     "tickertape_sid": "DHARA",
     "fincode": 106405,
-    "scripcode": 506405
+    "scripcode": 506405,
+    "cocode": 140
   },
   {
     "name": "EMS",
@@ -10705,7 +11530,8 @@ const stockData: StockMapping[] = [
     "companyid": "59491",
     "tickertape_sid": "EMS",
     "fincode": 310103,
-    "scripcode": 543983
+    "scripcode": 543983,
+    "cocode": 78867
   },
   {
     "name": "Arihant Superstructures",
@@ -10718,7 +11544,8 @@ const stockData: StockMapping[] = [
     "companyid": "1760",
     "tickertape_sid": "ARIS",
     "fincode": 106194,
-    "scripcode": 506194
+    "scripcode": 506194,
+    "cocode": 7101
   },
   {
     "name": "Ahluwalia Contracts India",
@@ -10731,7 +11558,8 @@ const stockData: StockMapping[] = [
     "companyid": "5704",
     "tickertape_sid": "AHLU",
     "fincode": 132811,
-    "scripcode": 532811
+    "scripcode": 532811,
+    "cocode": 7310
   },
   {
     "name": "Apcotex Industries",
@@ -10744,7 +11572,8 @@ const stockData: StockMapping[] = [
     "companyid": "10778",
     "tickertape_sid": "APCI",
     "fincode": 123694,
-    "scripcode": 523694
+    "scripcode": 523694,
+    "cocode": 2706
   },
   {
     "name": "Apollo Pipes",
@@ -10757,7 +11586,8 @@ const stockData: StockMapping[] = [
     "companyid": "5962",
     "tickertape_sid": "AOLL",
     "fincode": 131761,
-    "scripcode": 531761
+    "scripcode": 531761,
+    "cocode": 7159
   },
   {
     "name": "Alicon Castalloy",
@@ -10770,7 +11600,8 @@ const stockData: StockMapping[] = [
     "companyid": "7214",
     "tickertape_sid": "ALIO",
     "fincode": 131147,
-    "scripcode": 531147
+    "scripcode": 531147,
+    "cocode": 5951
   },
   {
     "name": "Best Agrolife",
@@ -10783,7 +11614,8 @@ const stockData: StockMapping[] = [
     "companyid": "5045",
     "fincode": 245011,
     "scripcode": 539660,
-    "tickertape_sid": "BES"
+    "tickertape_sid": "BES",
+    "cocode": 7862
   },
   {
     "name": "BF Investment",
@@ -10796,7 +11628,8 @@ const stockData: StockMapping[] = [
     "companyid": "32924",
     "tickertape_sid": "BFIN",
     "fincode": 220706,
-    "scripcode": 533303
+    "scripcode": 533303,
+    "cocode": 35224
   },
   {
     "name": "Dilip Buildcon",
@@ -10809,7 +11642,8 @@ const stockData: StockMapping[] = [
     "companyid": "49439",
     "tickertape_sid": "DIBL",
     "fincode": 226480,
-    "scripcode": 540047
+    "scripcode": 540047,
+    "cocode": 36662
   },
   {
     "name": "Gallantt Ispat",
@@ -10822,7 +11656,8 @@ const stockData: StockMapping[] = [
     "companyid": "15271",
     "tickertape_sid": "GALM",
     "fincode": 132726,
-    "scripcode": 532726
+    "scripcode": 532726,
+    "cocode": 27243
   },
   {
     "name": "CarTrade Tech",
@@ -10835,7 +11670,8 @@ const stockData: StockMapping[] = [
     "companyid": "2014002",
     "tickertape_sid": "CART",
     "fincode": 275316,
-    "scripcode": 543333
+    "scripcode": 543333,
+    "cocode": 65036
   },
   {
     "name": "Aurionpro Solutions",
@@ -10848,7 +11684,8 @@ const stockData: StockMapping[] = [
     "companyid": "17605",
     "tickertape_sid": "APSL",
     "fincode": 132668,
-    "scripcode": 532668
+    "scripcode": 532668,
+    "cocode": 8040
   },
   {
     "name": "Azad Engineering",
@@ -10861,7 +11698,8 @@ const stockData: StockMapping[] = [
     "companyid": "2154196",
     "tickertape_sid": "AZA",
     "fincode": 312314,
-    "scripcode": 544061
+    "scripcode": 544061,
+    "cocode": 92237
   },
   {
     "name": "Everest Kanto Cylinder",
@@ -10874,7 +11712,8 @@ const stockData: StockMapping[] = [
     "companyid": "18643",
     "tickertape_sid": "EKCL",
     "fincode": 132684,
-    "scripcode": 532684
+    "scripcode": 532684,
+    "cocode": 24993
   },
   {
     "name": "CARE Ratings",
@@ -10887,7 +11726,8 @@ const stockData: StockMapping[] = [
     "companyid": "42268",
     "tickertape_sid": "CREI",
     "fincode": 227347,
-    "scripcode": 534804
+    "scripcode": 534804,
+    "cocode": 13090
   },
   {
     "name": "Dhunseri Ventures",
@@ -10900,7 +11740,8 @@ const stockData: StockMapping[] = [
     "companyid": "11355",
     "tickertape_sid": "DHUN",
     "fincode": 123736,
-    "scripcode": 523736
+    "scripcode": 523736,
+    "cocode": 737
   },
   {
     "name": "Balu Forge Industries",
@@ -10913,7 +11754,8 @@ const stockData: StockMapping[] = [
     "companyid": "7278",
     "tickertape_sid": "AMAZ",
     "fincode": 131112,
-    "scripcode": 531112
+    "scripcode": 531112,
+    "cocode": 5893
   },
   {
     "name": "Foseco India",
@@ -10926,7 +11768,8 @@ const stockData: StockMapping[] = [
     "companyid": "11777",
     "tickertape_sid": "FSCO",
     "fincode": 100150,
-    "scripcode": 500150
+    "scripcode": 500150,
+    "cocode": 3317
   },
   {
     "name": "Dredging Corporation India",
@@ -10939,7 +11782,8 @@ const stockData: StockMapping[] = [
     "companyid": "11773",
     "tickertape_sid": "DRDG",
     "fincode": 123618,
-    "scripcode": 523618
+    "scripcode": 523618,
+    "cocode": 2335
   },
   {
     "name": "EIH Associated Hotels",
@@ -10952,7 +11796,8 @@ const stockData: StockMapping[] = [
     "companyid": "13270",
     "tickertape_sid": "EIHA",
     "fincode": 123127,
-    "scripcode": 523127
+    "scripcode": 523127,
+    "cocode": 1095
   },
   {
     "name": "Bodal Chemicals",
@@ -10965,7 +11810,8 @@ const stockData: StockMapping[] = [
     "companyid": "10710",
     "tickertape_sid": "BODA",
     "fincode": 124370,
-    "scripcode": 524370
+    "scripcode": 524370,
+    "cocode": 3140
   },
   {
     "name": "Camlin Fine Sciences",
@@ -10978,7 +11824,8 @@ const stockData: StockMapping[] = [
     "companyid": "18931",
     "tickertape_sid": "CAMF",
     "fincode": 132834,
-    "scripcode": 532834
+    "scripcode": 532834,
+    "cocode": 27793
   },
   {
     "name": "Arvind SmartSpaces",
@@ -10991,7 +11838,8 @@ const stockData: StockMapping[] = [
     "companyid": "32615",
     "tickertape_sid": "ARVD",
     "fincode": 228011,
-    "scripcode": 539301
+    "scripcode": 539301,
+    "cocode": 40790
   },
   {
     "name": "Coffee Day Enterprises",
@@ -11004,7 +11852,8 @@ const stockData: StockMapping[] = [
     "companyid": "62120",
     "tickertape_sid": "CODE",
     "fincode": 232575,
-    "scripcode": 539436
+    "scripcode": 539436,
+    "cocode": 54778
   },
   {
     "name": "Centrum Capital",
@@ -11017,7 +11866,8 @@ const stockData: StockMapping[] = [
     "companyid": "4447",
     "tickertape_sid": "CENC",
     "fincode": 101150,
-    "scripcode": 501150
+    "scripcode": 501150,
+    "cocode": 1679
   },
   {
     "name": "GNA Axles",
@@ -11030,7 +11880,8 @@ const stockData: StockMapping[] = [
     "companyid": "65012",
     "tickertape_sid": "GNAA",
     "fincode": 211130,
-    "scripcode": 540124
+    "scripcode": 540124,
+    "cocode": 34142
   },
   {
     "name": "Global Surfaces",
@@ -11043,7 +11894,8 @@ const stockData: StockMapping[] = [
     "companyid": "2106234",
     "tickertape_sid": "GSLSU",
     "fincode": 306563,
-    "scripcode": 543829
+    "scripcode": 543829,
+    "cocode": 47802
   },
   {
     "name": "GTPL Hathway",
@@ -11056,7 +11908,8 @@ const stockData: StockMapping[] = [
     "companyid": "32586",
     "tickertape_sid": "GTPH",
     "fincode": 284223,
-    "scripcode": 540602
+    "scripcode": 540602,
+    "cocode": 69803
   },
   {
     "name": "Heranba Industries",
@@ -11069,7 +11922,8 @@ const stockData: StockMapping[] = [
     "companyid": "49741",
     "tickertape_sid": "HER",
     "fincode": 223487,
-    "scripcode": 543266
+    "scripcode": 543266,
+    "cocode": 29118
   },
   {
     "name": "Fino Payments Bank",
@@ -11082,7 +11936,8 @@ const stockData: StockMapping[] = [
     "companyid": "2017543",
     "tickertape_sid": "FINOP",
     "fincode": 302986,
-    "scripcode": 543386
+    "scripcode": 543386,
+    "cocode": 75802
   },
   {
     "name": "Ideaforge Technology",
@@ -11095,7 +11950,8 @@ const stockData: StockMapping[] = [
     "companyid": "2136192",
     "tickertape_sid": "IDE",
     "fincode": 250958,
-    "scripcode": 543932
+    "scripcode": 543932,
+    "cocode": 78688
   },
   {
     "name": "Hi-Tech Pipes ",
@@ -11108,7 +11964,8 @@ const stockData: StockMapping[] = [
     "companyid": "49516",
     "tickertape_sid": "HITC",
     "fincode": 208345,
-    "scripcode": 543411
+    "scripcode": 543411,
+    "cocode": 23653
   },
   {
     "name": "GTL Infrastructure",
@@ -11121,7 +11978,8 @@ const stockData: StockMapping[] = [
     "companyid": "16883",
     "tickertape_sid": "GTLI",
     "fincode": 132775,
-    "scripcode": 532775
+    "scripcode": 532775,
+    "cocode": 25830
   },
   {
     "name": "Greenpanel Industries Limited",
@@ -11134,7 +11992,8 @@ const stockData: StockMapping[] = [
     "companyid": "1944330",
     "tickertape_sid": "GREP",
     "fincode": 295732,
-    "scripcode": 542857
+    "scripcode": 542857,
+    "cocode": 72426
   },
   {
     "name": "FIEM Industries",
@@ -11147,7 +12006,8 @@ const stockData: StockMapping[] = [
     "companyid": "18139",
     "tickertape_sid": "FIIN",
     "fincode": 132768,
-    "scripcode": 532768
+    "scripcode": 532768,
+    "cocode": 25040
   },
   {
     "name": "Garware Hi-Tech Films",
@@ -11160,7 +12020,8 @@ const stockData: StockMapping[] = [
     "companyid": "13746",
     "tickertape_sid": "GARWR",
     "fincode": 100655,
-    "scripcode": 500655
+    "scripcode": 500655,
+    "cocode": 189
   },
   {
     "name": "Goldiam International",
@@ -11173,7 +12034,8 @@ const stockData: StockMapping[] = [
     "companyid": "8493",
     "tickertape_sid": "GOLI",
     "fincode": 126729,
-    "scripcode": 526729
+    "scripcode": 526729,
+    "cocode": 4545
   },
   {
     "name": "Imagicaaworld Entertainment",
@@ -11186,7 +12048,8 @@ const stockData: StockMapping[] = [
     "companyid": "59103",
     "tickertape_sid": "IMAW",
     "fincode": 256841,
-    "scripcode": 539056
+    "scripcode": 539056,
+    "cocode": 65688
   },
   {
     "name": "J Kumar Infraprojects",
@@ -11199,7 +12062,8 @@ const stockData: StockMapping[] = [
     "companyid": "20692",
     "tickertape_sid": "JKIP",
     "fincode": 200043,
-    "scripcode": 532940
+    "scripcode": 532940,
+    "cocode": 28300
   },
   {
     "name": "Greenlam Industries",
@@ -11212,7 +12076,8 @@ const stockData: StockMapping[] = [
     "companyid": "47614",
     "tickertape_sid": "GEEN",
     "fincode": 272156,
-    "scripcode": 538979
+    "scripcode": 538979,
+    "cocode": 43814
   },
   {
     "name": "Hindware Home Innovation",
@@ -11225,7 +12090,8 @@ const stockData: StockMapping[] = [
     "companyid": "1944331",
     "tickertape_sid": "SOMN",
     "fincode": 295873,
-    "scripcode": 542905
+    "scripcode": 542905,
+    "cocode": 71718
   },
   {
     "name": "IFGL Refractories",
@@ -11238,7 +12104,8 @@ const stockData: StockMapping[] = [
     "companyid": "41057",
     "tickertape_sid": "IFGL",
     "fincode": 243998,
-    "scripcode": 540774
+    "scripcode": 540774,
+    "cocode": 71579
   },
   {
     "name": "Indo Amines",
@@ -11251,7 +12118,8 @@ const stockData: StockMapping[] = [
     "companyid": "9118",
     "tickertape_sid": "INDOM",
     "fincode": 124648,
-    "scripcode": 524648
+    "scripcode": 524648,
+    "cocode": 4115
   },
   {
     "name": "GMR Power and Urban Infra",
@@ -11264,7 +12132,8 @@ const stockData: StockMapping[] = [
     "companyid": "2023874",
     "tickertape_sid": "GMR",
     "fincode": 305653,
-    "scripcode": 543490
+    "scripcode": 543490,
+    "cocode": 75447
   },
   {
     "name": "India Pesticides",
@@ -11277,7 +12146,8 @@ const stockData: StockMapping[] = [
     "companyid": "2011905",
     "tickertape_sid": "IPL",
     "fincode": 301327,
-    "scripcode": 543311
+    "scripcode": 543311,
+    "cocode": 75356
   },
   {
     "name": "India Tourism Development Corporation",
@@ -11290,7 +12160,8 @@ const stockData: StockMapping[] = [
     "companyid": "4594",
     "tickertape_sid": "ITDC",
     "fincode": 132189,
-    "scripcode": 532189
+    "scripcode": 532189,
+    "cocode": 12057
   },
   {
     "name": "HLV",
@@ -11303,7 +12174,8 @@ const stockData: StockMapping[] = [
     "companyid": "13611",
     "tickertape_sid": "HLVL",
     "fincode": 100193,
-    "scripcode": 500193
+    "scripcode": 500193,
+    "cocode": 257
   },
   {
     "name": "Geojit Financial Services",
@@ -11316,7 +12188,8 @@ const stockData: StockMapping[] = [
     "companyid": "6853",
     "tickertape_sid": "GEOJ",
     "fincode": 132285,
-    "scripcode": 532285
+    "scripcode": 532285,
+    "cocode": 6064
   },
   {
     "name": "Indo Count Industries",
@@ -11329,7 +12202,8 @@ const stockData: StockMapping[] = [
     "companyid": "13576",
     "tickertape_sid": "ICNT",
     "fincode": 121016,
-    "scripcode": 521016
+    "scripcode": 521016,
+    "cocode": 1960
   },
   {
     "name": "GHCL Textiles",
@@ -11342,7 +12216,8 @@ const stockData: StockMapping[] = [
     "companyid": "2012168",
     "tickertape_sid": "GHC",
     "fincode": 310497,
-    "scripcode": 543918
+    "scripcode": 543918,
+    "cocode": 75323
   },
   {
     "name": "Faze Three",
@@ -11355,7 +12230,8 @@ const stockData: StockMapping[] = [
     "companyid": "8056",
     "tickertape_sid": "FAZE",
     "fincode": 130079,
-    "scripcode": 530079
+    "scripcode": 530079,
+    "cocode": 4808
   },
   {
     "name": "Kewal Kiran Clothing",
@@ -11368,7 +12244,8 @@ const stockData: StockMapping[] = [
     "companyid": "15299",
     "tickertape_sid": "KKCL",
     "fincode": 132732,
-    "scripcode": 532732
+    "scripcode": 532732,
+    "cocode": 27266
   },
   {
     "name": "JTEKT India ",
@@ -11381,7 +12258,8 @@ const stockData: StockMapping[] = [
     "companyid": "13078",
     "tickertape_sid": "JTEK",
     "fincode": 120057,
-    "scripcode": 520057
+    "scripcode": 520057,
+    "cocode": 1054
   },
   {
     "name": "Mold-Tek Packaging",
@@ -11394,7 +12272,8 @@ const stockData: StockMapping[] = [
     "companyid": "24724",
     "tickertape_sid": "MOLT",
     "fincode": 218761,
-    "scripcode": 533080
+    "scripcode": 533080,
+    "cocode": 28243
   },
   {
     "name": "Kitex Garments",
@@ -11407,7 +12286,8 @@ const stockData: StockMapping[] = [
     "companyid": "6360",
     "tickertape_sid": "KITE",
     "fincode": 121248,
-    "scripcode": 521248
+    "scripcode": 521248,
+    "cocode": 4621
   },
   {
     "name": "Keystone Realtors",
@@ -11420,7 +12300,8 @@ const stockData: StockMapping[] = [
     "companyid": "61456",
     "tickertape_sid": "RUST",
     "fincode": 213397,
-    "scripcode": 543669
+    "scripcode": 543669,
+    "cocode": 42751
   },
   {
     "name": "Khaitan Chemicals and Fertilizers",
@@ -11433,7 +12314,8 @@ const stockData: StockMapping[] = [
     "companyid": "13427",
     "tickertape_sid": "KHA",
     "fincode": 107794,
-    "scripcode": 507794
+    "scripcode": 507794,
+    "cocode": 1510
   },
   {
     "name": "MOIL",
@@ -11446,7 +12328,8 @@ const stockData: StockMapping[] = [
     "companyid": "4501",
     "tickertape_sid": "MOIL",
     "fincode": 208690,
-    "scripcode": 533286
+    "scripcode": 533286,
+    "cocode": 13863
   },
   {
     "name": "Pokarna",
@@ -11459,7 +12342,8 @@ const stockData: StockMapping[] = [
     "companyid": "6850",
     "tickertape_sid": "POKR",
     "fincode": 132486,
-    "scripcode": 532486
+    "scripcode": 532486,
+    "cocode": 13362
   },
   {
     "name": "Optiemus Infracom",
@@ -11472,7 +12356,8 @@ const stockData: StockMapping[] = [
     "companyid": "8110",
     "tickertape_sid": "OPTI",
     "fincode": 130135,
-    "scripcode": 530135
+    "scripcode": 530135,
+    "cocode": 5004
   },
   {
     "name": "Navkar Corporation",
@@ -11485,7 +12370,8 @@ const stockData: StockMapping[] = [
     "companyid": "61354",
     "tickertape_sid": "NAVR",
     "fincode": 227718,
-    "scripcode": 539332
+    "scripcode": 539332,
+    "cocode": 45748
   },
   {
     "name": "Precision Camshafts",
@@ -11498,7 +12384,8 @@ const stockData: StockMapping[] = [
     "companyid": "43060",
     "tickertape_sid": "PRCM",
     "fincode": 252077,
-    "scripcode": 539636
+    "scripcode": 539636,
+    "cocode": 23816
   },
   {
     "name": "Orient Green Power Company",
@@ -11511,7 +12398,8 @@ const stockData: StockMapping[] = [
     "companyid": "32349",
     "tickertape_sid": "ORIN",
     "fincode": 220889,
-    "scripcode": 533263
+    "scripcode": 533263,
+    "cocode": 39716
   },
   {
     "name": "New Delhi Television",
@@ -11524,7 +12412,8 @@ const stockData: StockMapping[] = [
     "companyid": "16783",
     "tickertape_sid": "NDTV",
     "fincode": 132529,
-    "scripcode": 532529
+    "scripcode": 532529,
+    "cocode": 15674
   },
   {
     "name": "Jai Corp",
@@ -11537,7 +12426,8 @@ const stockData: StockMapping[] = [
     "companyid": "8597",
     "tickertape_sid": "JAIC",
     "fincode": 112237,
-    "scripcode": 512237
+    "scripcode": 512237,
+    "cocode": 1572
   },
   {
     "name": "Monte Carlo Fashions",
@@ -11550,7 +12440,8 @@ const stockData: StockMapping[] = [
     "companyid": "58299",
     "tickertape_sid": "MOCF",
     "fincode": 255045,
-    "scripcode": 538836
+    "scripcode": 538836,
+    "cocode": 64824
   },
   {
     "name": "Rane Holdings",
@@ -11563,7 +12454,8 @@ const stockData: StockMapping[] = [
     "companyid": "13219",
     "tickertape_sid": "RANE",
     "fincode": 105800,
-    "scripcode": 505800
+    "scripcode": 505800,
+    "cocode": 470
   },
   {
     "name": "Prudent Corporate Advisory Services",
@@ -11576,7 +12468,8 @@ const stockData: StockMapping[] = [
     "companyid": "2041702",
     "tickertape_sid": "PRU",
     "fincode": 303180,
-    "scripcode": 543527
+    "scripcode": 543527,
+    "cocode": 42732
   },
   {
     "name": "Medicamen Biotech",
@@ -11589,7 +12482,8 @@ const stockData: StockMapping[] = [
     "companyid": "7258",
     "tickertape_sid": "MEDI",
     "fincode": 131146,
-    "scripcode": 531146
+    "scripcode": 531146,
+    "cocode": 5905
   },
   {
     "name": "Lloyds Engineering Works",
@@ -11602,7 +12496,8 @@ const stockData: StockMapping[] = [
     "companyid": "64473",
     "tickertape_sid": "LSIL",
     "fincode": 282112,
-    "scripcode": 539992
+    "scripcode": 539992,
+    "cocode": 67056
   },
   {
     "name": "Royal Orchid Hotels",
@@ -11615,7 +12510,8 @@ const stockData: StockMapping[] = [
     "companyid": "17843",
     "tickertape_sid": "ROYL",
     "fincode": 132699,
-    "scripcode": 532699
+    "scripcode": 532699,
+    "cocode": 22048
   },
   {
     "name": "Kalyani Investment Company",
@@ -11628,7 +12524,8 @@ const stockData: StockMapping[] = [
     "companyid": "32926",
     "tickertape_sid": "KALA",
     "fincode": 220965,
-    "scripcode": 533302
+    "scripcode": 533302,
+    "cocode": 36017
   },
   {
     "name": "Kirloskar Brothers",
@@ -11641,7 +12538,8 @@ const stockData: StockMapping[] = [
     "companyid": "13470",
     "tickertape_sid": "KRBR",
     "fincode": 100241,
-    "scripcode": 500241
+    "scripcode": 500241,
+    "cocode": 336
   },
   {
     "name": "Religare Enterprises",
@@ -11654,7 +12552,8 @@ const stockData: StockMapping[] = [
     "companyid": "20026",
     "tickertape_sid": "RELG",
     "fincode": 132915,
-    "scripcode": 532915
+    "scripcode": 532915,
+    "cocode": 28150
   },
   {
     "name": "Rishabh Instruments",
@@ -11667,7 +12566,8 @@ const stockData: StockMapping[] = [
     "companyid": "50196",
     "tickertape_sid": "RISHA",
     "fincode": 223679,
-    "scripcode": 543977
+    "scripcode": 543977,
+    "cocode": 78395
   },
   {
     "name": "NIIT",
@@ -11680,7 +12580,8 @@ const stockData: StockMapping[] = [
     "companyid": "10952",
     "tickertape_sid": "NIIT",
     "fincode": 100304,
-    "scripcode": 500304
+    "scripcode": 500304,
+    "cocode": 2771
   },
   {
     "name": "Rushil Decor",
@@ -11693,7 +12594,8 @@ const stockData: StockMapping[] = [
     "companyid": "32206",
     "tickertape_sid": "RUSH",
     "fincode": 213993,
-    "scripcode": 533470
+    "scripcode": 533470,
+    "cocode": 27989
   },
   {
     "name": "RSWM",
@@ -11706,7 +12608,8 @@ const stockData: StockMapping[] = [
     "companyid": "13232",
     "tickertape_sid": "RSWM",
     "fincode": 100350,
-    "scripcode": 500350
+    "scripcode": 500350,
+    "cocode": 700
   },
   {
     "name": "Jayant Agro-Organics",
@@ -11719,7 +12622,8 @@ const stockData: StockMapping[] = [
     "companyid": "10759",
     "tickertape_sid": "JAAO",
     "fincode": 124330,
-    "scripcode": 524330
+    "scripcode": 524330,
+    "cocode": 2915
   },
   {
     "name": "Reliance Industrial Infrastructure",
@@ -11732,7 +12636,8 @@ const stockData: StockMapping[] = [
     "companyid": "12097",
     "tickertape_sid": "REII",
     "fincode": 123445,
-    "scripcode": 523445
+    "scripcode": 523445,
+    "cocode": 2195
   },
   {
     "name": "JAIN IRRIGATION SYSTEMS",
@@ -11745,7 +12650,8 @@ const stockData: StockMapping[] = [
     "companyid": "",
     "tickertape_sid": "JAIRdv",
     "fincode": 228128,
-    "scripcode": 570004
+    "scripcode": 570004,
+    "cocode": 41427
   },
   {
     "name": "KPI Green Energy",
@@ -11758,7 +12664,8 @@ const stockData: StockMapping[] = [
     "companyid": "1847251",
     "tickertape_sid": "KPI",
     "fincode": 293000,
-    "scripcode": 542323
+    "scripcode": 542323,
+    "cocode": 73584
   },
   {
     "name": "Matrimony.com",
@@ -11771,7 +12678,8 @@ const stockData: StockMapping[] = [
     "companyid": "66811",
     "tickertape_sid": "MATI",
     "fincode": 223140,
-    "scripcode": 540704
+    "scripcode": 540704,
+    "cocode": 44500
   },
   {
     "name": "Shipping Corporation of India",
@@ -11784,7 +12692,8 @@ const stockData: StockMapping[] = [
     "companyid": "11972",
     "tickertape_sid": "SCI",
     "fincode": 123598,
-    "scripcode": 523598
+    "scripcode": 523598,
+    "cocode": 2347
   },
   {
     "name": "Savita Oil Technologies",
@@ -11797,7 +12706,8 @@ const stockData: StockMapping[] = [
     "companyid": "9128",
     "tickertape_sid": "SAOL",
     "fincode": 124667,
-    "scripcode": 524667
+    "scripcode": 524667,
+    "cocode": 4149
   },
   {
     "name": "Somany Ceramics",
@@ -11810,7 +12720,8 @@ const stockData: StockMapping[] = [
     "companyid": "13077",
     "tickertape_sid": "SOCE",
     "fincode": 131548,
-    "scripcode": 531548
+    "scripcode": 531548,
+    "cocode": 519
   },
   {
     "name": "RPSG VENTURES",
@@ -11823,7 +12734,8 @@ const stockData: StockMapping[] = [
     "companyid": "69233",
     "tickertape_sid": "CESV",
     "fincode": 293705,
-    "scripcode": 542333
+    "scripcode": 542333,
+    "cocode": 73407
   },
   {
     "name": "Landmark Cars",
@@ -11836,7 +12748,8 @@ const stockData: StockMapping[] = [
     "companyid": "62553",
     "tickertape_sid": "LANDA",
     "fincode": 274083,
-    "scripcode": 543714
+    "scripcode": 543714,
+    "cocode": 65133
   },
   {
     "name": "PC Jeweller",
@@ -11849,7 +12762,8 @@ const stockData: StockMapping[] = [
     "companyid": "42269",
     "fincode": 223032,
     "scripcode": 534809,
-    "tickertape_sid": "PCJE"
+    "tickertape_sid": "PCJE",
+    "cocode": 33583
   },
   {
     "name": "Shanthi Gears",
@@ -11862,7 +12776,8 @@ const stockData: StockMapping[] = [
     "companyid": "13127",
     "tickertape_sid": "SHNT",
     "fincode": 122034,
-    "scripcode": 522034
+    "scripcode": 522034,
+    "cocode": 968
   },
   {
     "name": "National Fertilizers",
@@ -11875,7 +12790,8 @@ const stockData: StockMapping[] = [
     "companyid": "11632",
     "tickertape_sid": "NAFT",
     "fincode": 123630,
-    "scripcode": 523630
+    "scripcode": 523630,
+    "cocode": 12061
   },
   {
     "name": "Kellton Tech Solutions",
@@ -11888,7 +12804,8 @@ const stockData: StockMapping[] = [
     "companyid": "8336",
     "fincode": 119602,
     "scripcode": 519602,
-    "tickertape_sid": "KELL"
+    "tickertape_sid": "KELL",
+    "cocode": 4974
   },
   {
     "name": "Sirca Paints India",
@@ -11901,7 +12818,8 @@ const stockData: StockMapping[] = [
     "companyid": "67933",
     "tickertape_sid": "SICR",
     "fincode": 288827,
-    "scripcode": 543686
+    "scripcode": 543686,
+    "cocode": 72355
   },
   {
     "name": "Salasar Techno Engineering",
@@ -11914,7 +12832,8 @@ const stockData: StockMapping[] = [
     "companyid": "39695",
     "tickertape_sid": "SALA",
     "fincode": 284680,
-    "scripcode": 540642
+    "scripcode": 540642,
+    "cocode": 70118
   },
   {
     "name": "Paras Defence and Space Technologies",
@@ -11927,7 +12846,8 @@ const stockData: StockMapping[] = [
     "companyid": "43314",
     "fincode": 301603,
     "scripcode": 543367,
-    "tickertape_sid": "PARAS"
+    "tickertape_sid": "PARAS",
+    "cocode": 75439
   },
   {
     "name": "Man Infraconstruction",
@@ -11940,7 +12860,8 @@ const stockData: StockMapping[] = [
     "companyid": "22649",
     "tickertape_sid": "MANI",
     "fincode": 200083,
-    "scripcode": 533169
+    "scripcode": 533169,
+    "cocode": 27987
   },
   {
     "name": "Shankara Building Products",
@@ -11953,7 +12874,8 @@ const stockData: StockMapping[] = [
     "companyid": "65742",
     "tickertape_sid": "SHAB",
     "fincode": 200110,
-    "scripcode": 540425
+    "scripcode": 540425,
+    "cocode": 28590
   },
   {
     "name": "NRB Bearings",
@@ -11966,7 +12888,8 @@ const stockData: StockMapping[] = [
     "companyid": "7942",
     "tickertape_sid": "NBEA",
     "fincode": 130367,
-    "scripcode": 530367
+    "scripcode": 530367,
+    "cocode": 4992
   },
   {
     "name": "Nahar Poly Films",
@@ -11979,7 +12902,8 @@ const stockData: StockMapping[] = [
     "companyid": "12676",
     "tickertape_sid": "NAHR",
     "fincode": 123391,
-    "scripcode": 523391
+    "scripcode": 523391,
+    "cocode": 2074
   },
   {
     "name": "Nitin Spinners",
@@ -11992,7 +12916,8 @@ const stockData: StockMapping[] = [
     "companyid": "17841",
     "tickertape_sid": "NISP",
     "fincode": 132698,
-    "scripcode": 532698
+    "scripcode": 532698,
+    "cocode": 23785
   },
   {
     "name": "Kirloskar Oil Engines",
@@ -12005,7 +12930,8 @@ const stockData: StockMapping[] = [
     "companyid": "29130",
     "tickertape_sid": "KIRO",
     "fincode": 222961,
-    "scripcode": 533293
+    "scripcode": 533293,
+    "cocode": 33444
   },
   {
     "name": "Jagran Prakashan",
@@ -12018,7 +12944,8 @@ const stockData: StockMapping[] = [
     "companyid": "17767",
     "tickertape_sid": "JAGP",
     "fincode": 132705,
-    "scripcode": 532705
+    "scripcode": 532705,
+    "cocode": 22118
   },
   {
     "name": "Rane Madras",
@@ -12031,7 +12958,8 @@ const stockData: StockMapping[] = [
     "companyid": "16820",
     "tickertape_sid": "RAMD",
     "fincode": 132661,
-    "scripcode": 532661
+    "scripcode": 532661,
+    "cocode": 26642
   },
   {
     "name": "Nalwa Sons Investment",
@@ -12044,7 +12972,8 @@ const stockData: StockMapping[] = [
     "companyid": "13521",
     "tickertape_sid": "NALS",
     "fincode": 132256,
-    "scripcode": 532256
+    "scripcode": 532256,
+    "cocode": 670
   },
   {
     "name": "Kamdhenu",
@@ -12057,7 +12986,8 @@ const stockData: StockMapping[] = [
     "companyid": "16885",
     "fincode": 132741,
     "scripcode": 532741,
-    "tickertape_sid": "KAMI"
+    "tickertape_sid": "KAMI",
+    "cocode": 16825
   },
   {
     "name": "Muthoot Microfin",
@@ -12070,7 +13000,8 @@ const stockData: StockMapping[] = [
     "companyid": "53100",
     "tickertape_sid": "MUT",
     "fincode": 283733,
-    "scripcode": 544055
+    "scripcode": 544055,
+    "cocode": 69580
   },
   {
     "name": "Monarch Networth Capital",
@@ -12083,7 +13014,8 @@ const stockData: StockMapping[] = [
     "companyid": "8850",
     "tickertape_sid": "MONA",
     "fincode": 111551,
-    "scripcode": 511551
+    "scripcode": 511551,
+    "cocode": 4092
   },
   {
     "name": "PDS",
@@ -12096,7 +13028,8 @@ const stockData: StockMapping[] = [
     "companyid": "41675",
     "tickertape_sid": "PDSM",
     "fincode": 266384,
-    "scripcode": 538730
+    "scripcode": 538730,
+    "cocode": 43069
   },
   {
     "name": "Patel Engineering Company",
@@ -12109,7 +13042,8 @@ const stockData: StockMapping[] = [
     "companyid": "4443",
     "tickertape_sid": "PENG",
     "fincode": 131120,
-    "scripcode": 531120
+    "scripcode": 531120,
+    "cocode": 1320
   },
   {
     "name": "Redtape",
@@ -12122,7 +13056,8 @@ const stockData: StockMapping[] = [
     "companyid": "2095313",
     "tickertape_sid": "REDT",
     "fincode": 311589,
-    "scripcode": 543957
+    "scripcode": 543957,
+    "cocode": 76297
   },
   {
     "name": "Mahindra Logistics",
@@ -12135,7 +13070,8 @@ const stockData: StockMapping[] = [
     "companyid": "23241",
     "tickertape_sid": "MALO",
     "fincode": 218067,
-    "scripcode": 540768
+    "scripcode": 540768,
+    "cocode": 36025
   },
   {
     "name": "JK Tyre and Industries",
@@ -12148,7 +13084,8 @@ const stockData: StockMapping[] = [
     "companyid": "13537",
     "tickertape_sid": "JKIN",
     "fincode": 130007,
-    "scripcode": 530007
+    "scripcode": 530007,
+    "cocode": 304
   },
   {
     "name": "Rupa and Company",
@@ -12161,7 +13098,8 @@ const stockData: StockMapping[] = [
     "companyid": "4994",
     "tickertape_sid": "RUCL",
     "fincode": 221363,
-    "scripcode": 533552
+    "scripcode": 533552,
+    "cocode": 14270
   },
   {
     "name": "Punjab Chemicals & Crop Protection",
@@ -12174,7 +13112,8 @@ const stockData: StockMapping[] = [
     "companyid": "13247",
     "tickertape_sid": "PCHM",
     "fincode": 106618,
-    "scripcode": 506618
+    "scripcode": 506618,
+    "cocode": 457
   },
   {
     "name": "Paisalo Digital Ltd.",
@@ -12187,7 +13126,8 @@ const stockData: StockMapping[] = [
     "companyid": "5947",
     "tickertape_sid": "PISA",
     "fincode": 132900,
-    "scripcode": 532900
+    "scripcode": 532900,
+    "cocode": 7129
   },
   {
     "name": "Kirloskar Pneumatic Company",
@@ -12200,7 +13140,8 @@ const stockData: StockMapping[] = [
     "companyid": "13513",
     "tickertape_sid": "KGK",
     "fincode": 105283,
-    "scripcode": 505283
+    "scripcode": 505283,
+    "cocode": 318
   },
   {
     "name": "Jay Bharat Maruti",
@@ -12213,7 +13154,8 @@ const stockData: StockMapping[] = [
     "companyid": "13534",
     "tickertape_sid": "JYBM",
     "fincode": 120066,
-    "scripcode": 520066
+    "scripcode": 520066,
+    "cocode": 1150
   },
   {
     "name": "Pearl Global Industries",
@@ -12226,7 +13168,8 @@ const stockData: StockMapping[] = [
     "companyid": "18329",
     "tickertape_sid": "PGIL",
     "fincode": 132808,
-    "scripcode": 532808
+    "scripcode": 532808,
+    "cocode": 27614
   },
   {
     "name": "Jagsonpal Pharmaceuticals",
@@ -12239,7 +13182,8 @@ const stockData: StockMapping[] = [
     "companyid": "4745",
     "fincode": 107789,
     "scripcode": 507789,
-    "tickertape_sid": "JGSN"
+    "tickertape_sid": "JGSN",
+    "cocode": 2171
   },
   {
     "name": "Sarda Energy and Minerals",
@@ -12252,7 +13196,8 @@ const stockData: StockMapping[] = [
     "companyid": "13229",
     "tickertape_sid": "SAEM",
     "fincode": 104614,
-    "scripcode": 504614
+    "scripcode": 504614,
+    "cocode": 1140
   },
   {
     "name": "Mahanagar Telephone Nigam",
@@ -12265,7 +13210,8 @@ const stockData: StockMapping[] = [
     "companyid": "12462",
     "tickertape_sid": "MTNL",
     "fincode": 100108,
-    "scripcode": 500108
+    "scripcode": 500108,
+    "cocode": 2293
   },
   {
     "name": "Manoj Vaibhav Gems N Jewellers",
@@ -12278,7 +13224,8 @@ const stockData: StockMapping[] = [
     "companyid": "38190",
     "tickertape_sid": "MVG",
     "fincode": 255408,
-    "scripcode": 543995
+    "scripcode": 543995,
+    "cocode": 75779
   },
   {
     "name": "Kuantum Papers",
@@ -12291,7 +13238,8 @@ const stockData: StockMapping[] = [
     "companyid": "20176",
     "tickertape_sid": "KAUN",
     "fincode": 200572,
-    "scripcode": 532937
+    "scripcode": 532937,
+    "cocode": 27640
   },
   {
     "name": "Repro India",
@@ -12304,7 +13252,8 @@ const stockData: StockMapping[] = [
     "companyid": "2651",
     "tickertape_sid": "RPRO",
     "fincode": 132687,
-    "scripcode": 532687
+    "scripcode": 532687,
+    "cocode": 15934
   },
   {
     "name": "S P Apparels",
@@ -12317,7 +13266,8 @@ const stockData: StockMapping[] = [
     "companyid": "64531",
     "tickertape_sid": "SPAP",
     "fincode": 209127,
-    "scripcode": 540048
+    "scripcode": 540048,
+    "cocode": 34404
   },
   {
     "name": "Nelcast",
@@ -12330,7 +13280,8 @@ const stockData: StockMapping[] = [
     "companyid": "16164",
     "tickertape_sid": "NLCA",
     "fincode": 132864,
-    "scripcode": 532864
+    "scripcode": 532864,
+    "cocode": 15196
   },
   {
     "name": "Precision Wires India",
@@ -12343,7 +13294,8 @@ const stockData: StockMapping[] = [
     "companyid": "11310",
     "tickertape_sid": "PRWR",
     "fincode": 123539,
-    "scripcode": 523539
+    "scripcode": 523539,
+    "cocode": 2400
   },
   {
     "name": "RattanIndia Power",
@@ -12356,7 +13308,8 @@ const stockData: StockMapping[] = [
     "companyid": "24320",
     "tickertape_sid": "RTNP",
     "fincode": 218933,
-    "scripcode": 533122
+    "scripcode": 533122,
+    "cocode": 34819
   },
   {
     "name": "OnMobile Global",
@@ -12369,7 +13322,8 @@ const stockData: StockMapping[] = [
     "companyid": "20724",
     "tickertape_sid": "ONMO",
     "fincode": 200044,
-    "scripcode": 532944
+    "scripcode": 532944,
+    "cocode": 28301
   },
   {
     "name": "Sandhar Technologies",
@@ -12382,7 +13336,8 @@ const stockData: StockMapping[] = [
     "companyid": "46114",
     "tickertape_sid": "SNTL",
     "fincode": 209165,
-    "scripcode": 541163
+    "scripcode": 541163,
+    "cocode": 25069
   },
   {
     "name": "Responsive Industries",
@@ -12395,7 +13350,8 @@ const stockData: StockMapping[] = [
     "companyid": "4266",
     "tickertape_sid": "RSPO",
     "fincode": 105509,
-    "scripcode": 505509
+    "scripcode": 505509,
+    "cocode": 7102
   },
   {
     "name": "Siyaram Silk Mills",
@@ -12408,7 +13364,8 @@ const stockData: StockMapping[] = [
     "companyid": "13098",
     "tickertape_sid": "SIYR",
     "fincode": 103811,
-    "scripcode": 503811
+    "scripcode": 503811,
+    "cocode": 516
   },
   {
     "name": "Shree Digvijay Cement Company",
@@ -12421,7 +13378,8 @@ const stockData: StockMapping[] = [
     "companyid": "13103",
     "tickertape_sid": "SRDC",
     "fincode": 102180,
-    "scripcode": 502180
+    "scripcode": 502180,
+    "cocode": 510
   },
   {
     "name": "Shree Pushkar Chemicals and Fertilisers",
@@ -12434,7 +13392,8 @@ const stockData: StockMapping[] = [
     "companyid": "61359",
     "tickertape_sid": "SPCH",
     "fincode": 271117,
-    "scripcode": 539334
+    "scripcode": 539334,
+    "cocode": 34793
   },
   {
     "name": "Orient Cement",
@@ -12447,7 +13406,8 @@ const stockData: StockMapping[] = [
     "companyid": "41253",
     "tickertape_sid": "ORCE",
     "fincode": 242477,
-    "scripcode": 535754
+    "scripcode": 535754,
+    "cocode": 17600
   },
   {
     "name": "Prime Focus",
@@ -12460,7 +13420,8 @@ const stockData: StockMapping[] = [
     "companyid": "18097",
     "tickertape_sid": "PRFO",
     "fincode": 132748,
-    "scripcode": 532748
+    "scripcode": 532748,
+    "cocode": 27264
   },
   {
     "name": "Pennar Industries",
@@ -12473,7 +13434,8 @@ const stockData: StockMapping[] = [
     "companyid": "13284",
     "tickertape_sid": "PENN",
     "fincode": 113228,
-    "scripcode": 513228
+    "scripcode": 513228,
+    "cocode": 1119
   },
   {
     "name": "NIIT Learning Systems",
@@ -12486,7 +13448,8 @@ const stockData: StockMapping[] = [
     "companyid": "2128596",
     "tickertape_sid": "NII",
     "fincode": 224880,
-    "scripcode": 543952
+    "scripcode": 543952,
+    "cocode": 22100
   },
   {
     "name": "Shivalik Rasayan",
@@ -12499,7 +13462,8 @@ const stockData: StockMapping[] = [
     "companyid": "4633",
     "tickertape_sid": "SHIVL",
     "fincode": 225090,
-    "scripcode": 539148
+    "scripcode": 539148,
+    "cocode": 23236
   },
   {
     "name": "Kiri Industries",
@@ -12512,7 +13476,8 @@ const stockData: StockMapping[] = [
     "companyid": "21067",
     "tickertape_sid": "KIRI",
     "fincode": 200079,
-    "scripcode": 532967
+    "scripcode": 532967,
+    "cocode": 28049
   },
   {
     "name": "Sadhana Nitrochem",
@@ -12525,7 +13490,8 @@ const stockData: StockMapping[] = [
     "companyid": "13158",
     "tickertape_sid": "SADH",
     "fincode": 106642,
-    "scripcode": 506642
+    "scripcode": 506642,
+    "cocode": 491
   },
   {
     "name": "SMC Global Securities",
@@ -12538,7 +13504,8 @@ const stockData: StockMapping[] = [
     "companyid": "6441",
     "tickertape_sid": "SMC",
     "fincode": 214003,
-    "scripcode": 543263
+    "scripcode": 543263,
+    "cocode": 6691
   },
   {
     "name": "Kingfa Science & Technology",
@@ -12551,7 +13518,8 @@ const stockData: StockMapping[] = [
     "companyid": "12727",
     "tickertape_sid": "KINA",
     "fincode": 124019,
-    "scripcode": 524019
+    "scripcode": 524019,
+    "cocode": 2547
   },
   {
     "name": "Pix Transmissions",
@@ -12564,7 +13532,8 @@ const stockData: StockMapping[] = [
     "companyid": "13281",
     "tickertape_sid": "PIX",
     "fincode": 100333,
-    "scripcode": 500333
+    "scripcode": 500333,
+    "cocode": 1648
   },
   {
     "name": "Kalyani Steels",
@@ -12577,7 +13546,8 @@ const stockData: StockMapping[] = [
     "companyid": "13492",
     "tickertape_sid": "KLSL",
     "fincode": 100235,
-    "scripcode": 500235
+    "scripcode": 500235,
+    "cocode": 322
   },
   {
     "name": "Roto Pumps",
@@ -12590,7 +13560,8 @@ const stockData: StockMapping[] = [
     "companyid": "8905",
     "fincode": 117500,
     "scripcode": 517500,
-    "tickertape_sid": "ROT"
+    "tickertape_sid": "ROT",
+    "cocode": 4253
   },
   {
     "name": "Ram Ratna Wires",
@@ -12603,7 +13574,8 @@ const stockData: StockMapping[] = [
     "companyid": "8561",
     "tickertape_sid": "RAMR",
     "fincode": 122281,
-    "scripcode": 522281
+    "scripcode": 522281,
+    "cocode": 4453
   },
   {
     "name": "SJS Enterprises",
@@ -12616,7 +13588,8 @@ const stockData: StockMapping[] = [
     "companyid": "2017707",
     "tickertape_sid": "SJS",
     "fincode": 302921,
-    "scripcode": 543387
+    "scripcode": 543387,
+    "cocode": 68304
   },
   {
     "name": "Kamdhenu Ventures",
@@ -12629,7 +13602,8 @@ const stockData: StockMapping[] = [
     "companyid": "1997185",
     "tickertape_sid": "KAMO",
     "fincode": 307791,
-    "scripcode": 543747
+    "scripcode": 543747,
+    "cocode": 75454
   },
   {
     "name": "PG Electroplast",
@@ -12642,7 +13616,8 @@ const stockData: StockMapping[] = [
     "companyid": "34598",
     "tickertape_sid": "PGEL",
     "fincode": 222264,
-    "scripcode": 533581
+    "scripcode": 533581,
+    "cocode": 38220
   },
   {
     "name": "Shalimar Paints",
@@ -12655,7 +13630,8 @@ const stockData: StockMapping[] = [
     "companyid": "13126",
     "tickertape_sid": "SHLP",
     "fincode": 109874,
-    "scripcode": 509874
+    "scripcode": 509874,
+    "cocode": 505
   },
   {
     "name": "Shriram Properties",
@@ -12668,7 +13644,8 @@ const stockData: StockMapping[] = [
     "companyid": "2020537",
     "tickertape_sid": "SHRIR",
     "fincode": 209255,
-    "scripcode": 543419
+    "scripcode": 543419,
+    "cocode": 66145
   },
   {
     "name": "Mayur Uniquoters",
@@ -12681,7 +13658,8 @@ const stockData: StockMapping[] = [
     "companyid": "9003",
     "tickertape_sid": "MAYU",
     "fincode": 122249,
-    "scripcode": 522249
+    "scripcode": 522249,
+    "cocode": 3954
   },
   {
     "name": "Satia Industries",
@@ -12694,7 +13672,8 @@ const stockData: StockMapping[] = [
     "companyid": "18522",
     "tickertape_sid": "SATD",
     "fincode": 209185,
-    "scripcode": 539201
+    "scripcode": 539201,
+    "cocode": 7772
   },
   {
     "name": "Ruby Mills",
@@ -12707,7 +13686,8 @@ const stockData: StockMapping[] = [
     "companyid": "12353",
     "tickertape_sid": "RUBY",
     "fincode": 103169,
-    "scripcode": 503169
+    "scripcode": 503169,
+    "cocode": 1437
   },
   {
     "name": "Likhitha Infrastructure",
@@ -12720,7 +13700,8 @@ const stockData: StockMapping[] = [
     "companyid": "1992940",
     "tickertape_sid": "LIKH",
     "fincode": 297009,
-    "scripcode": 543240
+    "scripcode": 543240,
+    "cocode": 74677
   },
   {
     "name": "Marathon Nextgen Realty",
@@ -12733,7 +13714,8 @@ const stockData: StockMapping[] = [
     "companyid": "13280",
     "tickertape_sid": "MANE",
     "fincode": 103101,
-    "scripcode": 503101
+    "scripcode": 503101,
+    "cocode": 695
   },
   {
     "name": "MM Forgings",
@@ -12746,7 +13728,8 @@ const stockData: StockMapping[] = [
     "companyid": "9024",
     "tickertape_sid": "MMFO",
     "fincode": 122241,
-    "scripcode": 522241
+    "scripcode": 522241,
+    "cocode": 3825
   },
   {
     "name": "Pilani Investment and Industries Corporation",
@@ -12759,7 +13742,8 @@ const stockData: StockMapping[] = [
     "companyid": "12056",
     "tickertape_sid": "PILN",
     "fincode": 219267,
-    "scripcode": 539883
+    "scripcode": 539883,
+    "cocode": 5834
   },
   {
     "name": "Nazara Technologies",
@@ -12772,7 +13756,8 @@ const stockData: StockMapping[] = [
     "companyid": "67911",
     "fincode": 229414,
     "scripcode": 543280,
-    "tickertape_sid": "NAZ"
+    "tickertape_sid": "NAZ",
+    "cocode": 33311
   },
   {
     "name": "Mirza International",
@@ -12785,7 +13770,8 @@ const stockData: StockMapping[] = [
     "companyid": "8965",
     "tickertape_sid": "MIRZ",
     "fincode": 126642,
-    "scripcode": 526642
+    "scripcode": 526642,
+    "cocode": 4269
   },
   {
     "name": "Power Mech Projects",
@@ -12798,7 +13784,8 @@ const stockData: StockMapping[] = [
     "companyid": "61181",
     "tickertape_sid": "POMP",
     "fincode": 252076,
-    "scripcode": 539302
+    "scripcode": 539302,
+    "cocode": 34787
   },
   {
     "name": "Seshasayee Paper and Boards",
@@ -12811,7 +13798,8 @@ const stockData: StockMapping[] = [
     "companyid": "13112",
     "tickertape_sid": "SSHA",
     "fincode": 102450,
-    "scripcode": 502450
+    "scripcode": 502450,
+    "cocode": 503
   },
   {
     "name": "Repco Home Finance",
@@ -12824,7 +13812,8 @@ const stockData: StockMapping[] = [
     "companyid": "44856",
     "tickertape_sid": "RHFL",
     "fincode": 209089,
-    "scripcode": 535322
+    "scripcode": 535322,
+    "cocode": 25067
   },
   {
     "name": "Kabra Extrusion Technik",
@@ -12837,7 +13826,8 @@ const stockData: StockMapping[] = [
     "companyid": "13504",
     "tickertape_sid": "KBRE",
     "fincode": 124109,
-    "scripcode": 524109
+    "scripcode": 524109,
+    "cocode": 1227
   },
   {
     "name": "Omaxe",
@@ -12850,7 +13840,8 @@ const stockData: StockMapping[] = [
     "companyid": "15334",
     "tickertape_sid": "OMAX",
     "fincode": 132880,
-    "scripcode": 532880
+    "scripcode": 532880,
+    "cocode": 27738
   },
   {
     "name": "S Chand and Company Limited",
@@ -12863,7 +13854,8 @@ const stockData: StockMapping[] = [
     "companyid": "65883",
     "tickertape_sid": "SCHA",
     "fincode": 231273,
-    "scripcode": 540497
+    "scripcode": 540497,
+    "cocode": 19466
   },
   {
     "name": "Nilkamal",
@@ -12876,7 +13868,8 @@ const stockData: StockMapping[] = [
     "companyid": "12002",
     "tickertape_sid": "NKML",
     "fincode": 123385,
-    "scripcode": 523385
+    "scripcode": 523385,
+    "cocode": 2061
   },
   {
     "name": "PTC Industries",
@@ -12889,7 +13882,8 @@ const stockData: StockMapping[] = [
     "companyid": "7565",
     "tickertape_sid": "PTC",
     "fincode": 244937,
-    "scripcode": 539006
+    "scripcode": 539006,
+    "cocode": 5380
   },
   {
     "name": "Sandur Manganese and Iron Ores",
@@ -12902,7 +13896,8 @@ const stockData: StockMapping[] = [
     "companyid": "11535",
     "tickertape_sid": "SANDU",
     "fincode": 104918,
-    "scripcode": 504918
+    "scripcode": 504918,
+    "cocode": 2158
   },
   {
     "name": "Sagar Cements",
@@ -12915,7 +13910,8 @@ const stockData: StockMapping[] = [
     "companyid": "13120",
     "tickertape_sid": "SGRC",
     "fincode": 102090,
-    "scripcode": 502090
+    "scripcode": 502090,
+    "cocode": 1000
   },
   {
     "name": "PTC India Financial Services",
@@ -12928,7 +13924,8 @@ const stockData: StockMapping[] = [
     "companyid": "19509",
     "tickertape_sid": "PTCN",
     "fincode": 220532,
-    "scripcode": 533344
+    "scripcode": 533344,
+    "cocode": 28290
   },
   {
     "name": "PSP Projects",
@@ -12941,7 +13938,8 @@ const stockData: StockMapping[] = [
     "companyid": "65982",
     "tickertape_sid": "PSPP",
     "fincode": 284184,
-    "scripcode": 540544
+    "scripcode": 540544,
+    "cocode": 69794
   },
   {
     "name": "Shakti Pumps (India)",
@@ -12954,7 +13952,8 @@ const stockData: StockMapping[] = [
     "companyid": "6576",
     "tickertape_sid": "SHPU",
     "fincode": 131431,
-    "scripcode": 531431
+    "scripcode": 531431,
+    "cocode": 6580
   },
   {
     "name": "Sharda Motor Industries",
@@ -12967,7 +13966,8 @@ const stockData: StockMapping[] = [
     "companyid": "2123",
     "tickertape_sid": "SHAD",
     "fincode": 209220,
-    "scripcode": 535602
+    "scripcode": 535602,
+    "cocode": 7065
   },
   {
     "name": "Renaissance Global",
@@ -12980,7 +13980,8 @@ const stockData: StockMapping[] = [
     "companyid": "16916",
     "tickertape_sid": "RENA",
     "fincode": 132923,
-    "scripcode": 532923
+    "scripcode": 532923,
+    "cocode": 27346
   },
   {
     "name": "Sangam (India)",
@@ -12993,7 +13994,8 @@ const stockData: StockMapping[] = [
     "companyid": "10906",
     "tickertape_sid": "SANG",
     "fincode": 114234,
-    "scripcode": 514234
+    "scripcode": 514234,
+    "cocode": 2831
   },
   {
     "name": "Sansera Engineering",
@@ -13006,7 +14008,8 @@ const stockData: StockMapping[] = [
     "companyid": "49492",
     "tickertape_sid": "SANS",
     "fincode": 214084,
-    "scripcode": 543358
+    "scripcode": 543358,
+    "cocode": 39378
   },
   {
     "name": "Senco Gold",
@@ -13019,7 +14022,8 @@ const stockData: StockMapping[] = [
     "companyid": "2137713",
     "fincode": 291807,
     "scripcode": 543936,
-    "tickertape_sid": "SENC"
+    "tickertape_sid": "SENC",
+    "cocode": 33975
   },
   {
     "name": "Rama Steel Tubes",
@@ -13032,7 +14036,8 @@ const stockData: StockMapping[] = [
     "companyid": "1785",
     "tickertape_sid": "RAMA",
     "fincode": 209055,
-    "scripcode": 539309
+    "scripcode": 539309,
+    "cocode": 23340
   },
   {
     "name": "Jayaswal Neco Industries",
@@ -13045,7 +14050,8 @@ const stockData: StockMapping[] = [
     "companyid": "8499",
     "tickertape_sid": "JAYN",
     "fincode": 122285,
-    "scripcode": 522285
+    "scripcode": 522285,
+    "cocode": 4506
   },
   {
     "name": "Ramky Infrastructure",
@@ -13058,7 +14064,8 @@ const stockData: StockMapping[] = [
     "companyid": "15558",
     "tickertape_sid": "RAMK",
     "fincode": 209058,
-    "scripcode": 533262
+    "scripcode": 533262,
+    "cocode": 28591
   },
   {
     "name": "Kanoria Chemicals and Industries",
@@ -13071,7 +14078,8 @@ const stockData: StockMapping[] = [
     "companyid": "13497",
     "tickertape_sid": "KNRC",
     "fincode": 106525,
-    "scripcode": 506525
+    "scripcode": 506525,
+    "cocode": 743
   },
   {
     "name": "KDDL",
@@ -13084,7 +14092,8 @@ const stockData: StockMapping[] = [
     "companyid": "11243",
     "tickertape_sid": "KDDL",
     "fincode": 132054,
-    "scripcode": 532054
+    "scripcode": 532054,
+    "cocode": 2631
   },
   {
     "name": "Jindal Drilling Industries",
@@ -13097,7 +14106,8 @@ const stockData: StockMapping[] = [
     "companyid": "13518",
     "tickertape_sid": "JNDR",
     "fincode": 111034,
-    "scripcode": 511034
+    "scripcode": 511034,
+    "cocode": 1291
   },
   {
     "name": "JTL Industries",
@@ -13110,7 +14120,8 @@ const stockData: StockMapping[] = [
     "companyid": "41035",
     "fincode": 237594,
     "scripcode": 534600,
-    "tickertape_sid": "JTL"
+    "tickertape_sid": "JTL",
+    "cocode": 41375
   },
   {
     "name": "Mangalam Cement",
@@ -13123,7 +14134,8 @@ const stockData: StockMapping[] = [
     "companyid": "11894",
     "tickertape_sid": "MGLC",
     "fincode": 102157,
-    "scripcode": 502157
+    "scripcode": 502157,
+    "cocode": 367
   },
   {
     "name": "NOCIL",
@@ -13136,7 +14148,8 @@ const stockData: StockMapping[] = [
     "companyid": "13325",
     "tickertape_sid": "NOCI",
     "fincode": 100730,
-    "scripcode": 500730
+    "scripcode": 500730,
+    "cocode": 415
   },
   {
     "name": "JSW Holdings",
@@ -13149,7 +14162,8 @@ const stockData: StockMapping[] = [
     "companyid": "17007",
     "tickertape_sid": "JNSW",
     "fincode": 132642,
-    "scripcode": 532642
+    "scripcode": 532642,
+    "cocode": 24690
   },
   {
     "name": "Panama Petrochem",
@@ -13162,7 +14176,8 @@ const stockData: StockMapping[] = [
     "companyid": "8228",
     "tickertape_sid": "PAPT",
     "fincode": 124820,
-    "scripcode": 524820
+    "scripcode": 524820,
+    "cocode": 4699
   },
   {
     "name": "Pitti Engineering",
@@ -13175,7 +14190,8 @@ const stockData: StockMapping[] = [
     "companyid": "8609",
     "tickertape_sid": "PITE",
     "fincode": 113519,
-    "scripcode": 513519
+    "scripcode": 513519,
+    "cocode": 3497
   },
   {
     "name": "Menon Bearings",
@@ -13188,7 +14204,8 @@ const stockData: StockMapping[] = [
     "companyid": "10961",
     "tickertape_sid": "MENO",
     "fincode": 123828,
-    "scripcode": 523828
+    "scripcode": 523828,
+    "cocode": 2896
   },
   {
     "name": "Man Industries (India)",
@@ -13201,7 +14218,8 @@ const stockData: StockMapping[] = [
     "companyid": "11357",
     "tickertape_sid": "MIND",
     "fincode": 113269,
-    "scripcode": 513269
+    "scripcode": 513269,
+    "cocode": 1369
   },
   {
     "name": "Manali Petrochemicals",
@@ -13214,7 +14232,8 @@ const stockData: StockMapping[] = [
     "companyid": "11392",
     "tickertape_sid": "MNLI",
     "fincode": 100268,
-    "scripcode": 500268
+    "scripcode": 500268,
+    "cocode": 1792
   },
   {
     "name": "Sanghvi Movers",
@@ -13227,7 +14246,8 @@ const stockData: StockMapping[] = [
     "companyid": "7978",
     "fincode": 130073,
     "scripcode": 530073,
-    "tickertape_sid": "SNGM"
+    "tickertape_sid": "SNGM",
+    "cocode": 4820
   },
   {
     "name": "Lumax Auto Technologies",
@@ -13240,7 +14260,8 @@ const stockData: StockMapping[] = [
     "companyid": "18774",
     "tickertape_sid": "LUAT",
     "fincode": 132796,
-    "scripcode": 532796
+    "scripcode": 532796,
+    "cocode": 23562
   },
   {
     "name": "NCL Industries",
@@ -13253,7 +14274,8 @@ const stockData: StockMapping[] = [
     "companyid": "13357",
     "tickertape_sid": "NCLI",
     "fincode": 102168,
-    "scripcode": 502168
+    "scripcode": 502168,
+    "cocode": 401
   },
   {
     "name": "Lumax Industries",
@@ -13266,7 +14288,8 @@ const stockData: StockMapping[] = [
     "companyid": "11904",
     "tickertape_sid": "LUMA",
     "fincode": 117206,
-    "scripcode": 517206
+    "scripcode": 517206,
+    "cocode": 782
   },
   {
     "name": "Orient Paper and Industries",
@@ -13279,7 +14302,8 @@ const stockData: StockMapping[] = [
     "companyid": "13319",
     "tickertape_sid": "ORPP",
     "fincode": 102420,
-    "scripcode": 502420
+    "scripcode": 502420,
+    "cocode": 420
   },
   {
     "name": "Kolte-Patil Developers",
@@ -13292,7 +14316,8 @@ const stockData: StockMapping[] = [
     "companyid": "19423",
     "tickertape_sid": "KOLT",
     "fincode": 200009,
-    "scripcode": 532924
+    "scripcode": 532924,
+    "cocode": 26184
   },
   {
     "name": "Orient Bell",
@@ -13305,7 +14330,8 @@ const stockData: StockMapping[] = [
     "companyid": "5055",
     "tickertape_sid": "ORBL",
     "fincode": 130365,
-    "scripcode": 530365
+    "scripcode": 530365,
+    "cocode": 2036
   },
   {
     "name": "MSTC",
@@ -13318,7 +14344,8 @@ const stockData: StockMapping[] = [
     "companyid": "4663",
     "tickertape_sid": "MSTC",
     "fincode": 208646,
-    "scripcode": 542597
+    "scripcode": 542597,
+    "cocode": 2291
   },
   {
     "name": "ORIENTAL AROMATICS Ltd.",
@@ -13331,7 +14358,8 @@ const stockData: StockMapping[] = [
     "companyid": "13860",
     "tickertape_sid": "OIEN",
     "fincode": 100078,
-    "scripcode": 500078
+    "scripcode": 500078,
+    "cocode": 100
   },
   {
     "name": "Satin Creditcare Network",
@@ -13344,7 +14372,8 @@ const stockData: StockMapping[] = [
     "companyid": "5590",
     "tickertape_sid": "SATR",
     "fincode": 240474,
-    "scripcode": 539404
+    "scripcode": 539404,
+    "cocode": 16093
   },
   {
     "name": "SEPC",
@@ -13357,7 +14386,8 @@ const stockData: StockMapping[] = [
     "companyid": "20750",
     "tickertape_sid": "SHRI",
     "fincode": 200051,
-    "scripcode": 532945
+    "scripcode": 532945,
+    "cocode": 28369
   },
   {
     "name": "Manaksia",
@@ -13370,7 +14400,8 @@ const stockData: StockMapping[] = [
     "companyid": "2256",
     "tickertape_sid": "MANK",
     "fincode": 200023,
-    "scripcode": 532932
+    "scripcode": 532932,
+    "cocode": 13819
   },
   {
     "name": "Paramount Communications",
@@ -13383,7 +14414,8 @@ const stockData: StockMapping[] = [
     "companyid": "7830",
     "tickertape_sid": "PCML",
     "fincode": 130555,
-    "scripcode": 530555
+    "scripcode": 530555,
+    "cocode": 5155
   },
   {
     "name": "Paradeep Phosphates",
@@ -13396,7 +14428,8 @@ const stockData: StockMapping[] = [
     "companyid": "4549",
     "tickertape_sid": "PARAD",
     "fincode": 241214,
-    "scripcode": 543530
+    "scripcode": 543530,
+    "cocode": 12375
   },
   {
     "name": "Nacl Industries",
@@ -13409,7 +14442,8 @@ const stockData: StockMapping[] = [
     "companyid": "8650",
     "tickertape_sid": "NACL",
     "fincode": 124709,
-    "scripcode": 524709
+    "scripcode": 524709,
+    "cocode": 4510
   },
   {
     "name": "Refex Industries",
@@ -13422,7 +14456,8 @@ const stockData: StockMapping[] = [
     "companyid": "20073",
     "tickertape_sid": "REFE",
     "fincode": 132884,
-    "scripcode": 532884
+    "scripcode": 532884,
+    "cocode": 27794
   },
   {
     "name": "Prakash Industries",
@@ -13435,7 +14470,8 @@ const stockData: StockMapping[] = [
     "companyid": "13269",
     "tickertape_sid": "PRKI",
     "fincode": 106022,
-    "scripcode": 506022
+    "scripcode": 506022,
+    "cocode": 444
   },
   {
     "name": "Neogen Chemicals",
@@ -13448,7 +14484,8 @@ const stockData: StockMapping[] = [
     "companyid": "1942599",
     "tickertape_sid": "NEOE",
     "fincode": 241159,
-    "scripcode": 542665
+    "scripcode": 542665,
+    "cocode": 73447
   },
   {
     "name": "Radiant Cash Management Services",
@@ -13461,7 +14498,8 @@ const stockData: StockMapping[] = [
     "companyid": "2102154",
     "tickertape_sid": "RADIA",
     "fincode": 280362,
-    "scripcode": 543732
+    "scripcode": 543732,
+    "cocode": 76044
   },
   {
     "name": "Puravankara",
@@ -13474,7 +14512,8 @@ const stockData: StockMapping[] = [
     "companyid": "20136",
     "tickertape_sid": "PURA",
     "fincode": 132891,
-    "scripcode": 532891
+    "scripcode": 532891,
+    "cocode": 25459
   },
   {
     "name": "Rajratan Global Wire",
@@ -13487,7 +14526,8 @@ const stockData: StockMapping[] = [
     "companyid": "8663",
     "tickertape_sid": "RAJR",
     "fincode": 117522,
-    "scripcode": 517522
+    "scripcode": 517522,
+    "cocode": 4364
   },
   {
     "name": "Sharda Cropchem",
@@ -13500,7 +14540,8 @@ const stockData: StockMapping[] = [
     "companyid": "57414",
     "tickertape_sid": "SHCR",
     "fincode": 226627,
-    "scripcode": 538666
+    "scripcode": 538666,
+    "cocode": 35410
   },
   {
     "name": "Raghav Productivity Enhancers",
@@ -13513,7 +14554,8 @@ const stockData: StockMapping[] = [
     "companyid": "64131",
     "tickertape_sid": "RPE",
     "fincode": 280526,
-    "scripcode": 539837
+    "scripcode": 539837,
+    "cocode": 67741
   },
   {
     "name": "Shivalik Bimetal Controls",
@@ -13526,7 +14568,8 @@ const stockData: StockMapping[] = [
     "companyid": "12396",
     "tickertape_sid": "SHBC",
     "fincode": 113097,
-    "scripcode": 513097
+    "scripcode": 513097,
+    "cocode": 1336
   },
   {
     "name": "Samhi Hotels",
@@ -13539,7 +14582,8 @@ const stockData: StockMapping[] = [
     "companyid": "1986314",
     "tickertape_sid": "SAMH",
     "fincode": 295966,
-    "scripcode": 543984
+    "scripcode": 543984,
+    "cocode": 74552
   },
   {
     "name": "Panacea Biotec",
@@ -13552,7 +14596,8 @@ const stockData: StockMapping[] = [
     "companyid": "6967",
     "tickertape_sid": "PNCA",
     "fincode": 131349,
-    "scripcode": 531349
+    "scripcode": 531349,
+    "cocode": 12420
   },
   {
     "name": "Meghmani Organics",
@@ -13565,7 +14610,8 @@ const stockData: StockMapping[] = [
     "companyid": "2010111",
     "tickertape_sid": "MOM",
     "fincode": 302222,
-    "scripcode": 543331
+    "scripcode": 543331,
+    "cocode": 75660
   },
   {
     "name": "Rolex Rings",
@@ -13578,7 +14624,8 @@ const stockData: StockMapping[] = [
     "companyid": "2013394",
     "fincode": 209099,
     "scripcode": 543325,
-    "tickertape_sid": "ROLE"
+    "tickertape_sid": "ROLE",
+    "cocode": 30245
   },
   {
     "name": "Spandana Sphoorty Financial",
@@ -13591,7 +14638,8 @@ const stockData: StockMapping[] = [
     "companyid": "30581",
     "tickertape_sid": "SPAD",
     "fincode": 220527,
-    "scripcode": 542759
+    "scripcode": 542759,
+    "cocode": 34046
   },
   {
     "name": "Snowman Logistics",
@@ -13604,7 +14652,8 @@ const stockData: StockMapping[] = [
     "companyid": "41914",
     "tickertape_sid": "SNOW",
     "fincode": 209277,
-    "scripcode": 538635
+    "scripcode": 538635,
+    "cocode": 43309
   },
   {
     "name": "Skipper",
@@ -13617,7 +14666,8 @@ const stockData: StockMapping[] = [
     "companyid": "56366",
     "tickertape_sid": "SKIP",
     "fincode": 216897,
-    "scripcode": 538562
+    "scripcode": 538562,
+    "cocode": 25991
   },
   {
     "name": "Surya Roshni",
@@ -13630,7 +14680,8 @@ const stockData: StockMapping[] = [
     "companyid": "13277",
     "tickertape_sid": "SURR",
     "fincode": 100336,
-    "scripcode": 500336
+    "scripcode": 500336,
+    "cocode": 445
   },
   {
     "name": "Speciality Restaurants",
@@ -13643,7 +14694,8 @@ const stockData: StockMapping[] = [
     "companyid": "39674",
     "tickertape_sid": "SPRE",
     "fincode": 223869,
-    "scripcode": 534425
+    "scripcode": 534425,
+    "cocode": 33406
   },
   {
     "name": "Texmaco Rail and Engineering",
@@ -13656,7 +14708,8 @@ const stockData: StockMapping[] = [
     "companyid": "32984",
     "tickertape_sid": "TEXA",
     "fincode": 222822,
-    "scripcode": 533326
+    "scripcode": 533326,
+    "cocode": 27419
   },
   {
     "name": "TD Power Systems",
@@ -13669,7 +14722,8 @@ const stockData: StockMapping[] = [
     "companyid": "34499",
     "tickertape_sid": "TDPS",
     "fincode": 223658,
-    "scripcode": 533553
+    "scripcode": 533553,
+    "cocode": 34673
   },
   {
     "name": "Uniparts India",
@@ -13682,7 +14736,8 @@ const stockData: StockMapping[] = [
     "companyid": "2100436",
     "tickertape_sid": "UNIP",
     "fincode": 271022,
-    "scripcode": 543689
+    "scripcode": 543689,
+    "cocode": 45939
   },
   {
     "name": "Veranda Learning Solutions",
@@ -13695,7 +14750,8 @@ const stockData: StockMapping[] = [
     "companyid": "2035357",
     "tickertape_sid": "VERAN",
     "fincode": 304126,
-    "scripcode": 543514
+    "scripcode": 543514,
+    "cocode": 76196
   },
   {
     "name": "Time Technoplast",
@@ -13708,7 +14764,8 @@ const stockData: StockMapping[] = [
     "companyid": "19129",
     "tickertape_sid": "TIME",
     "fincode": 132856,
-    "scripcode": 532856
+    "scripcode": 532856,
+    "cocode": 27753
   },
   {
     "name": "Venus Pipes and Tubes",
@@ -13721,7 +14778,8 @@ const stockData: StockMapping[] = [
     "companyid": "2035953",
     "tickertape_sid": "VENUS",
     "fincode": 304683,
-    "scripcode": 543528
+    "scripcode": 543528,
+    "cocode": 76332
   },
   {
     "name": "TVS Electronics",
@@ -13734,7 +14792,8 @@ const stockData: StockMapping[] = [
     "companyid": "14979",
     "tickertape_sid": "TVEL",
     "fincode": 132513,
-    "scripcode": 532513
+    "scripcode": 532513,
+    "cocode": 14001
   },
   {
     "name": "Steelcast",
@@ -13747,7 +14806,8 @@ const stockData: StockMapping[] = [
     "companyid": "10379",
     "fincode": 113517,
     "scripcode": 513517,
-    "tickertape_sid": "STEE"
+    "tickertape_sid": "STEE",
+    "cocode": 3496
   },
   {
     "name": "TruCap Finance",
@@ -13760,7 +14820,8 @@ const stockData: StockMapping[] = [
     "companyid": "65545",
     "tickertape_sid": "DHA",
     "fincode": 284447,
-    "scripcode": 540268
+    "scripcode": 540268,
+    "cocode": 69989
   },
   {
     "name": "Sanstar",
@@ -13773,7 +14834,8 @@ const stockData: StockMapping[] = [
     "companyid": "9917",
     "tickertape_sid": "SANST",
     "fincode": 313455,
-    "scripcode": 544217
+    "scripcode": 544217,
+    "cocode": 80006
   },
   {
     "name": "Thangamayil Jewellery ",
@@ -13786,7 +14848,8 @@ const stockData: StockMapping[] = [
     "companyid": "30963",
     "tickertape_sid": "THNG",
     "fincode": 219236,
-    "scripcode": 533158
+    "scripcode": 533158,
+    "cocode": 34920
   },
   {
     "name": "Vikas Lifecare",
@@ -13799,7 +14862,8 @@ const stockData: StockMapping[] = [
     "companyid": "35540",
     "tickertape_sid": "VIKM",
     "fincode": 277728,
-    "scripcode": 542655
+    "scripcode": 542655,
+    "cocode": 72424
   },
   {
     "name": "TBO Tek",
@@ -13812,7 +14876,8 @@ const stockData: StockMapping[] = [
     "companyid": "2198439",
     "tickertape_sid": "TBO",
     "fincode": 304682,
-    "scripcode": 544174
+    "scripcode": 544174,
+    "cocode": 69551
   },
   {
     "name": "Tracxn Technologies",
@@ -13825,7 +14890,8 @@ const stockData: StockMapping[] = [
     "companyid": "2021431",
     "tickertape_sid": "TRAC",
     "fincode": 303158,
-    "scripcode": 543638
+    "scripcode": 543638,
+    "cocode": 75835
   },
   {
     "name": "Sree Rayalaseema Hi Strength Hyp",
@@ -13838,7 +14904,8 @@ const stockData: StockMapping[] = [
     "companyid": "20144",
     "tickertape_sid": "SRHL",
     "fincode": 132842,
-    "scripcode": 532842
+    "scripcode": 532842,
+    "cocode": 27483
   },
   {
     "name": "TCPL Packaging",
@@ -13851,7 +14918,8 @@ const stockData: StockMapping[] = [
     "companyid": "2",
     "tickertape_sid": "TCPL",
     "fincode": 123301,
-    "scripcode": 523301
+    "scripcode": 523301,
+    "cocode": 1764
   },
   {
     "name": "Sunflag Iron and Steel Company",
@@ -13864,7 +14932,8 @@ const stockData: StockMapping[] = [
     "companyid": "12964",
     "tickertape_sid": "SFLG",
     "fincode": 100404,
-    "scripcode": 500404
+    "scripcode": 500404,
+    "cocode": 1065
   },
   {
     "name": "Thirumalai Chemicals",
@@ -13877,7 +14946,8 @@ const stockData: StockMapping[] = [
     "companyid": "12896",
     "tickertape_sid": "THRM",
     "fincode": 100412,
-    "scripcode": 500412
+    "scripcode": 500412,
+    "cocode": 563
   },
   {
     "name": "Swaraj Engines",
@@ -13890,7 +14960,8 @@ const stockData: StockMapping[] = [
     "companyid": "12960",
     "tickertape_sid": "SWAR",
     "fincode": 100407,
-    "scripcode": 500407
+    "scripcode": 500407,
+    "cocode": 1344
   },
   {
     "name": "Akums Drugs & Pharmaceuticals",
@@ -13903,7 +14974,8 @@ const stockData: StockMapping[] = [
     "companyid": "49337",
     "tickertape_sid": "AKU",
     "fincode": 214816,
-    "scripcode": 544222
+    "scripcode": 544222,
+    "cocode": 34484
   },
   {
     "name": "Utkarsh Small Finance Bank",
@@ -13916,7 +14988,8 @@ const stockData: StockMapping[] = [
     "companyid": "1968301",
     "tickertape_sid": "UTK",
     "fincode": 288476,
-    "scripcode": 543942
+    "scripcode": 543942,
+    "cocode": 72071
   },
   {
     "name": "Vascon Engineers",
@@ -13929,7 +15002,8 @@ const stockData: StockMapping[] = [
     "companyid": "30972",
     "tickertape_sid": "VASC",
     "fincode": 212035,
-    "scripcode": 533156
+    "scripcode": 533156,
+    "cocode": 28441
   },
   {
     "name": "TTK Healthcare",
@@ -13942,7 +15016,8 @@ const stockData: StockMapping[] = [
     "companyid": "12938",
     "tickertape_sid": "TTKH",
     "fincode": 107747,
-    "scripcode": 507747
+    "scripcode": 507747,
+    "cocode": 780
   },
   {
     "name": "Exxaro Tiles",
@@ -13955,7 +15030,8 @@ const stockData: StockMapping[] = [
     "companyid": "1968065",
     "fincode": 287703,
     "scripcode": 543327,
-    "tickertape_sid": "EXX"
+    "tickertape_sid": "EXX",
+    "cocode": 72749
   },
   {
     "name": "TVS Holdings",
@@ -13968,7 +15044,8 @@ const stockData: StockMapping[] = [
     "companyid": "12921",
     "tickertape_sid": "SUND",
     "fincode": 120056,
-    "scripcode": 520056
+    "scripcode": 520056,
+    "cocode": 538
   },
   {
     "name": "Stove Kraft",
@@ -13981,7 +15058,8 @@ const stockData: StockMapping[] = [
     "companyid": "1999233",
     "tickertape_sid": "STOVE",
     "fincode": 223397,
-    "scripcode": 543260
+    "scripcode": 543260,
+    "cocode": 42781
   },
   {
     "name": "Styrenix Performance Materials",
@@ -13994,7 +15072,8 @@ const stockData: StockMapping[] = [
     "companyid": "5",
     "tickertape_sid": "INEO",
     "fincode": 106222,
-    "scripcode": 506222
+    "scripcode": 506222,
+    "cocode": 866
   },
   {
     "name": "Technocraft Industries (India)",
@@ -14007,7 +15086,8 @@ const stockData: StockMapping[] = [
     "companyid": "18892",
     "tickertape_sid": "TEIN",
     "fincode": 132804,
-    "scripcode": 532804
+    "scripcode": 532804,
+    "cocode": 26912
   },
   {
     "name": "Techno Electric & Engineering Company Ltd",
@@ -14020,7 +15100,8 @@ const stockData: StockMapping[] = [
     "companyid": "31260",
     "tickertape_sid": "TEEC",
     "fincode": 220869,
-    "scripcode": 542141
+    "scripcode": 542141,
+    "cocode": 37716
   },
   {
     "name": "Transformers and Rectifiers India",
@@ -14033,7 +15114,8 @@ const stockData: StockMapping[] = [
     "companyid": "20444",
     "tickertape_sid": "TRNF",
     "fincode": 200019,
-    "scripcode": 532928
+    "scripcode": 532928,
+    "cocode": 28340
   },
   {
     "name": "VST Tillers Tractors",
@@ -14046,7 +15128,8 @@ const stockData: StockMapping[] = [
     "companyid": "11477",
     "tickertape_sid": "VST",
     "fincode": 131266,
-    "scripcode": 531266
+    "scripcode": 531266,
+    "cocode": 2531
   },
   {
     "name": "JNK India",
@@ -14059,7 +15142,8 @@ const stockData: StockMapping[] = [
     "companyid": "2019106",
     "tickertape_sid": "JNK",
     "fincode": 311741,
-    "scripcode": 544167
+    "scripcode": 544167,
+    "cocode": 91866
   },
   {
     "name": "Sterling Tools",
@@ -14072,7 +15156,8 @@ const stockData: StockMapping[] = [
     "companyid": "7701",
     "tickertape_sid": "STTL",
     "fincode": 130759,
-    "scripcode": 530759
+    "scripcode": 530759,
+    "cocode": 5110
   },
   {
     "name": "Subros",
@@ -14085,7 +15170,8 @@ const stockData: StockMapping[] = [
     "companyid": "12922",
     "tickertape_sid": "SUBR",
     "fincode": 117168,
-    "scripcode": 517168
+    "scripcode": 517168,
+    "cocode": 1121
   },
   {
     "name": "Awfis Space Solutions",
@@ -14098,7 +15184,8 @@ const stockData: StockMapping[] = [
     "companyid": "2078659",
     "tickertape_sid": "AWF",
     "fincode": 313296,
-    "scripcode": 544181
+    "scripcode": 544181,
+    "cocode": 77804
   },
   {
     "name": "Suraj Estate Developers",
@@ -14111,7 +15198,8 @@ const stockData: StockMapping[] = [
     "companyid": "1965190",
     "tickertape_sid": "SURAE",
     "fincode": 305499,
-    "scripcode": 544054
+    "scripcode": 544054,
+    "cocode": 76563
   },
   {
     "name": "Tega Industries",
@@ -14124,7 +15212,8 @@ const stockData: StockMapping[] = [
     "companyid": "43277",
     "tickertape_sid": "TEG",
     "fincode": 255331,
-    "scripcode": 543413
+    "scripcode": 543413,
+    "cocode": 35139
   },
   {
     "name": "Saraswati Saree Depot",
@@ -14137,7 +15226,8 @@ const stockData: StockMapping[] = [
     "companyid": "2223133",
     "tickertape_sid": "SSD",
     "fincode": 312316,
-    "scripcode": 544230
+    "scripcode": 544230,
+    "cocode": 92230
   },
   {
     "name": "TV Today Network",
@@ -14150,7 +15240,8 @@ const stockData: StockMapping[] = [
     "companyid": "16508",
     "tickertape_sid": "TVTO",
     "fincode": 132515,
-    "scripcode": 532515
+    "scripcode": 532515,
+    "cocode": 24061
   },
   {
     "name": "Texmaco Infrastructure & Holdings",
@@ -14163,7 +15254,8 @@ const stockData: StockMapping[] = [
     "companyid": "12108",
     "tickertape_sid": "TEXM",
     "fincode": 105400,
-    "scripcode": 505400
+    "scripcode": 505400,
+    "cocode": 562
   },
   {
     "name": "Capital Small Finance Bank",
@@ -14176,7 +15268,8 @@ const stockData: StockMapping[] = [
     "companyid": "18946",
     "tickertape_sid": "CAPI",
     "fincode": 207933,
-    "scripcode": 544120
+    "scripcode": 544120,
+    "cocode": 28131
   },
   {
     "name": "Zee Media Corporation",
@@ -14189,7 +15282,8 @@ const stockData: StockMapping[] = [
     "companyid": "18879",
     "tickertape_sid": "ZEEN",
     "fincode": 132794,
-    "scripcode": 532794
+    "scripcode": 532794,
+    "cocode": 27705
   },
   {
     "name": "Yuken India",
@@ -14202,7 +15296,8 @@ const stockData: StockMapping[] = [
     "companyid": "12652",
     "tickertape_sid": "YUK",
     "fincode": 122108,
-    "scripcode": 522108
+    "scripcode": 522108,
+    "cocode": 2108
   },
   {
     "name": "DEE Development Engineers",
@@ -14215,7 +15310,8 @@ const stockData: StockMapping[] = [
     "companyid": "49658",
     "tickertape_sid": "DEED",
     "fincode": 223666,
-    "scripcode": 544198
+    "scripcode": 544198,
+    "cocode": 34369
   },
   {
     "name": "Zuari Agro Chemicals",
@@ -14228,7 +15324,8 @@ const stockData: StockMapping[] = [
     "companyid": "34532",
     "tickertape_sid": "ZUAR",
     "fincode": 229943,
-    "scripcode": 534742
+    "scripcode": 534742,
+    "cocode": 42328
   },
   {
     "name": "Go Digit General Insurance",
@@ -14241,7 +15338,8 @@ const stockData: StockMapping[] = [
     "companyid": "2079718",
     "tickertape_sid": "GODIG",
     "fincode": 294914,
-    "scripcode": 544179
+    "scripcode": 544179,
+    "cocode": 72780
   },
   {
     "name": "Voltamp Transformers",
@@ -14254,7 +15352,8 @@ const stockData: StockMapping[] = [
     "companyid": "15493",
     "tickertape_sid": "VOTL",
     "fincode": 132757,
-    "scripcode": 532757
+    "scripcode": 532757,
+    "cocode": 27341
   },
   {
     "name": "Popular Vehicles and Services",
@@ -14267,7 +15366,8 @@ const stockData: StockMapping[] = [
     "companyid": "50882",
     "tickertape_sid": "PVS",
     "fincode": 213800,
-    "scripcode": 544144
+    "scripcode": 544144,
+    "cocode": 25180
   },
   {
     "name": "Zen Technologies",
@@ -14280,7 +15380,8 @@ const stockData: StockMapping[] = [
     "companyid": "2796",
     "tickertape_sid": "ZETE",
     "fincode": 190032,
-    "scripcode": 533339
+    "scripcode": 533339,
+    "cocode": 21203
   },
   {
     "name": "Valiant Laboratories",
@@ -14293,7 +15394,8 @@ const stockData: StockMapping[] = [
     "companyid": "2152583",
     "tickertape_sid": "VALIN",
     "fincode": 310852,
-    "scripcode": 543998
+    "scripcode": 543998,
+    "cocode": 79218
   },
   {
     "name": "Tatva Chintan Pharma Chem",
@@ -14306,7 +15408,8 @@ const stockData: StockMapping[] = [
     "companyid": "48827",
     "tickertape_sid": "TATV",
     "fincode": 223112,
-    "scripcode": 543321
+    "scripcode": 543321,
+    "cocode": 75545
   },
   {
     "name": "Transport Corporation of India",
@@ -14319,7 +15422,8 @@ const stockData: StockMapping[] = [
     "companyid": "12950",
     "tickertape_sid": "TCIL",
     "fincode": 132349,
-    "scripcode": 532349
+    "scripcode": 532349,
+    "cocode": 20561
   },
   {
     "name": "Jyoti CNC Automation",
@@ -14332,7 +15436,8 @@ const stockData: StockMapping[] = [
     "companyid": "2162893",
     "tickertape_sid": "JYOTC",
     "fincode": 216065,
-    "scripcode": 544081
+    "scripcode": 544081,
+    "cocode": 35435
   },
   {
     "name": "Ugro Capital",
@@ -14345,7 +15450,8 @@ const stockData: StockMapping[] = [
     "companyid": "8237",
     "tickertape_sid": "UGR",
     "fincode": 111742,
-    "scripcode": 511742
+    "scripcode": 511742,
+    "cocode": 4673
   },
   {
     "name": "Interarch Building Products",
@@ -14358,7 +15464,8 @@ const stockData: StockMapping[] = [
     "companyid": "49563",
     "tickertape_sid": "INTEI",
     "fincode": 210320,
-    "scripcode": 544232
+    "scripcode": 544232,
+    "cocode": 40098
   },
   {
     "name": "Aadhar Housing Finance",
@@ -14371,7 +15478,8 @@ const stockData: StockMapping[] = [
     "companyid": "34964",
     "tickertape_sid": "AADH",
     "fincode": 221661,
-    "scripcode": 544176
+    "scripcode": 544176,
+    "cocode": 14236
   },
   {
     "name": "Ola Electric Mobility",
@@ -14384,7 +15492,8 @@ const stockData: StockMapping[] = [
     "companyid": "2206544",
     "tickertape_sid": "OLAE",
     "fincode": 296367,
-    "scripcode": 544225
+    "scripcode": 544225,
+    "cocode": 75559
   },
   {
     "name": "Vishnu Chemicals",
@@ -14397,7 +15506,8 @@ const stockData: StockMapping[] = [
     "companyid": "8594",
     "tickertape_sid": "VICH",
     "fincode": 116072,
-    "scripcode": 516072
+    "scripcode": 516072,
+    "cocode": 3977
   },
   {
     "name": "Sundaram-Clayton",
@@ -14410,7 +15520,8 @@ const stockData: StockMapping[] = [
     "companyid": "2027123",
     "tickertape_sid": "SUNCL",
     "fincode": 311720,
-    "scripcode": 544066
+    "scripcode": 544066,
+    "cocode": 73475
   },
   {
     "name": "Stanley Lifestyles",
@@ -14423,7 +15534,8 @@ const stockData: StockMapping[] = [
     "companyid": "59746",
     "tickertape_sid": "STANL",
     "fincode": 311915,
-    "scripcode": 544202
+    "scripcode": 544202,
+    "cocode": 36078
   },
   {
     "name": "Yatra Online",
@@ -14436,7 +15548,8 @@ const stockData: StockMapping[] = [
     "companyid": "2151841",
     "tickertape_sid": "YATR",
     "fincode": 221554,
-    "scripcode": 543992
+    "scripcode": 543992,
+    "cocode": 68113
   },
   {
     "name": "Gopal Snacks",
@@ -14449,7 +15562,8 @@ const stockData: StockMapping[] = [
     "companyid": "40007",
     "tickertape_sid": "GOPAL",
     "fincode": 312884,
-    "scripcode": 544140
+    "scripcode": 544140,
+    "cocode": 77239
   },
   {
     "name": "Vindhya Telelink",
@@ -14462,7 +15576,8 @@ const stockData: StockMapping[] = [
     "companyid": "12819",
     "tickertape_sid": "VNDY",
     "fincode": 117015,
-    "scripcode": 517015
+    "scripcode": 517015,
+    "cocode": 722
   },
   {
     "name": "LE Travenues Technology (IXIGO)",
@@ -14475,7 +15590,8 @@ const stockData: StockMapping[] = [
     "companyid": "2151657",
     "tickertape_sid": "IXI",
     "fincode": 303125,
-    "scripcode": 544192
+    "scripcode": 544192,
+    "cocode": 75817
   },
   {
     "name": "D. P. Abhushan",
@@ -14488,7 +15604,8 @@ const stockData: StockMapping[] = [
     "companyid": "67050",
     "tickertape_sid": "DPAB",
     "fincode": 287446,
-    "scripcode": 544161
+    "scripcode": 544161,
+    "cocode": 71563
   },
   {
     "name": "Jana Small Finance Bank",
@@ -14501,7 +15618,8 @@ const stockData: StockMapping[] = [
     "companyid": "36320",
     "tickertape_sid": "JSF",
     "fincode": 240461,
-    "scripcode": 544118
+    "scripcode": 544118,
+    "cocode": 40768
   },
   {
     "name": "Suprajit Engineering",
@@ -14514,7 +15632,8 @@ const stockData: StockMapping[] = [
     "companyid": "6936",
     "tickertape_sid": "SUPE",
     "fincode": 132509,
-    "scripcode": 532509
+    "scripcode": 532509,
+    "cocode": 6045
   },
   {
     "name": "Sutlej Textiles and Industries",
@@ -14527,7 +15646,8 @@ const stockData: StockMapping[] = [
     "companyid": "19684",
     "tickertape_sid": "SUTI",
     "fincode": 132782,
-    "scripcode": 532782
+    "scripcode": 532782,
+    "cocode": 27375
   },
   {
     "name": "Vidhi Specialty Food Ingredients",
@@ -14540,7 +15660,8 @@ const stockData: StockMapping[] = [
     "companyid": "6056",
     "tickertape_sid": "VIDH",
     "fincode": 131717,
-    "scripcode": 531717
+    "scripcode": 531717,
+    "cocode": 14709
   },
   {
     "name": "Exicom Tele-Systems",
@@ -14553,7 +15674,8 @@ const stockData: StockMapping[] = [
     "companyid": "50352",
     "tickertape_sid": "EXI",
     "fincode": 220260,
-    "scripcode": 544133
+    "scripcode": 544133,
+    "cocode": 39628
   },
   {
     "name": "Orient Technologies",
@@ -14566,7 +15688,8 @@ const stockData: StockMapping[] = [
     "companyid": "2206576",
     "tickertape_sid": "ORIE",
     "fincode": 314135,
-    "scripcode": 544235
+    "scripcode": 544235,
+    "cocode": 92883
   },
   {
     "name": "R K Swamy",
@@ -14579,7 +15702,8 @@ const stockData: StockMapping[] = [
     "companyid": "53542",
     "tickertape_sid": "RKS",
     "fincode": 311640,
-    "scripcode": 544136
+    "scripcode": 544136,
+    "cocode": 13703
   },
   {
     "name": "Tourism Finance Corp of India",
@@ -14592,7 +15716,8 @@ const stockData: StockMapping[] = [
     "companyid": "11282",
     "fincode": 126650,
     "scripcode": 526650,
-    "tickertape_sid": "TFCI"
+    "tickertape_sid": "TFCI",
+    "cocode": 4317
   },
   {
     "name": "TeamLease Services",
@@ -14605,7 +15730,8 @@ const stockData: StockMapping[] = [
     "companyid": "46318",
     "tickertape_sid": "TLSV",
     "fincode": 221194,
-    "scripcode": 539658
+    "scripcode": 539658,
+    "cocode": 24915
   },
   {
     "name": "J G Chemicals",
@@ -14618,7 +15744,8 @@ const stockData: StockMapping[] = [
     "companyid": "39709",
     "tickertape_sid": "JGC",
     "fincode": 269816,
-    "scripcode": 544138
+    "scripcode": 544138,
+    "cocode": 78417
   },
   {
     "name": "Taj GVK Hotels & Resorts",
@@ -14631,7 +15758,8 @@ const stockData: StockMapping[] = [
     "companyid": "3295",
     "tickertape_sid": "TAJG",
     "fincode": 132390,
-    "scripcode": 532390
+    "scripcode": 532390,
+    "cocode": 20754
   },
   {
     "name": "Suryoday Small Finance Bank",
@@ -14644,7 +15772,8 @@ const stockData: StockMapping[] = [
     "companyid": "36673",
     "tickertape_sid": "SURYO",
     "fincode": 272661,
-    "scripcode": 543279
+    "scripcode": 543279,
+    "cocode": 48889
   },
   {
     "name": "Valor Estate",
@@ -14657,7 +15786,8 @@ const stockData: StockMapping[] = [
     "companyid": "20813",
     "tickertape_sid": "DBRL",
     "fincode": 219492,
-    "scripcode": 533160
+    "scripcode": 533160,
+    "cocode": 35717
   },
   {
     "name": "Wendt (India)",
@@ -14670,7 +15800,8 @@ const stockData: StockMapping[] = [
     "companyid": "12544",
     "tickertape_sid": "WNDT",
     "fincode": 105412,
-    "scripcode": 505412
+    "scripcode": 505412,
+    "cocode": 606
   },
   {
     "name": "Sudarshan Chemical Industries",
@@ -14683,7 +15814,8 @@ const stockData: StockMapping[] = [
     "companyid": "12925",
     "tickertape_sid": "SDCH",
     "fincode": 106655,
-    "scripcode": 506655
+    "scripcode": 506655,
+    "cocode": 808
   },
   {
     "name": "Medi Assist Healthcare Services",
@@ -14696,7 +15828,8 @@ const stockData: StockMapping[] = [
     "companyid": "16414",
     "tickertape_sid": "MEDIS",
     "fincode": 229218,
-    "scripcode": 544088
+    "scripcode": 544088,
+    "cocode": 75648
   },
   {
     "name": "Ceigall India",
@@ -14709,7 +15842,8 @@ const stockData: StockMapping[] = [
     "companyid": "1966952",
     "tickertape_sid": "CEIG",
     "fincode": 314345,
-    "scripcode": 544223
+    "scripcode": 544223,
+    "cocode": 85110
   },
   {
     "name": "Unicommerce Esolutions",
@@ -14722,7 +15856,8 @@ const stockData: StockMapping[] = [
     "companyid": "2206563",
     "tickertape_sid": "UNIE",
     "fincode": 313495,
-    "scripcode": 544227
+    "scripcode": 544227,
+    "cocode": 75410
   },
   {
     "name": "Premier Energies",
@@ -14735,7 +15870,8 @@ const stockData: StockMapping[] = [
     "companyid": "2206533",
     "tickertape_sid": "PREMI",
     "fincode": 314935,
-    "scripcode": 544238
+    "scripcode": 544238,
+    "cocode": 76751
   },
   {
     "name": "Steel Strips Wheels",
@@ -14748,7 +15884,8 @@ const stockData: StockMapping[] = [
     "companyid": "10667",
     "tickertape_sid": "STWH",
     "fincode": 113262,
-    "scripcode": 513262
+    "scripcode": 513262,
+    "cocode": 1338
   },
   {
     "name": "Wonderla Holidays",
@@ -14761,7 +15898,8 @@ const stockData: StockMapping[] = [
     "companyid": "52803",
     "tickertape_sid": "WOHL",
     "fincode": 221217,
-    "scripcode": 538268
+    "scripcode": 538268,
+    "cocode": 43583
   },
   {
     "name": "TARC",
@@ -14774,7 +15912,8 @@ const stockData: StockMapping[] = [
     "companyid": "67032",
     "tickertape_sid": "TART",
     "fincode": 300790,
-    "scripcode": 543249
+    "scripcode": 543249,
+    "cocode": 73403
   },
   {
     "name": "Va Tech Wabag",
@@ -14787,7 +15926,8 @@ const stockData: StockMapping[] = [
     "companyid": "20188",
     "tickertape_sid": "VATE",
     "fincode": 209532,
-    "scripcode": 533269
+    "scripcode": 533269,
+    "cocode": 36019
   },
   {
     "name": "Vardhman Special Steels",
@@ -14800,7 +15940,8 @@ const stockData: StockMapping[] = [
     "companyid": "33871",
     "tickertape_sid": "VARM",
     "fincode": 224243,
-    "scripcode": 534392
+    "scripcode": 534392,
+    "cocode": 40412
   },
   {
     "name": "Kronox Lab Sciences",
@@ -14813,7 +15954,8 @@ const stockData: StockMapping[] = [
     "companyid": "2204941",
     "tickertape_sid": "KRON",
     "fincode": 312939,
-    "scripcode": 544187
+    "scripcode": 544187,
+    "cocode": 92547
   },
   {
     "name": "Allied Blenders & Distillers",
@@ -14826,7 +15968,8 @@ const stockData: StockMapping[] = [
     "companyid": "39100",
     "tickertape_sid": "ABD",
     "fincode": 231440,
-    "scripcode": 544203
+    "scripcode": 544203,
+    "cocode": 68245
   },
   {
     "name": "Entero Healthcare Solutions",
@@ -14839,7 +15982,8 @@ const stockData: StockMapping[] = [
     "companyid": "1990623",
     "tickertape_sid": "ENTE",
     "fincode": 312105,
-    "scripcode": 544122
+    "scripcode": 544122,
+    "cocode": 91925
   },
   {
     "name": "Uflex",
@@ -14852,7 +15996,8 @@ const stockData: StockMapping[] = [
     "companyid": "13781",
     "tickertape_sid": "UFLX",
     "fincode": 100148,
-    "scripcode": 500148
+    "scripcode": 500148,
+    "cocode": 1474
   },
   {
     "name": "Transindia Real Estate",
@@ -14865,7 +16010,8 @@ const stockData: StockMapping[] = [
     "companyid": "2116779",
     "tickertape_sid": "TREL",
     "fincode": 310219,
-    "scripcode": 543955
+    "scripcode": 543955,
+    "cocode": 76342
   },
   {
     "name": "Vinyl Chemicals (India)",
@@ -14878,7 +16024,8 @@ const stockData: StockMapping[] = [
     "companyid": "12854",
     "tickertape_sid": "VNYL",
     "fincode": 124129,
-    "scripcode": 524129
+    "scripcode": 524129,
+    "cocode": 1224
   },
   {
     "name": "Juniper Hotels",
@@ -14891,7 +16038,8 @@ const stockData: StockMapping[] = [
     "companyid": "42992",
     "tickertape_sid": "JUN",
     "fincode": 254732,
-    "scripcode": 544129
+    "scripcode": 544129,
+    "cocode": 28764
   },
   {
     "name": "Vraj Iron & Steel",
@@ -14904,7 +16052,8 @@ const stockData: StockMapping[] = [
     "companyid": "2079972",
     "tickertape_sid": "VRA",
     "fincode": 313386,
-    "scripcode": 544204
+    "scripcode": 544204,
+    "cocode": 92681
   },
   {
     "name": "Welspun Enterprises",
@@ -14917,7 +16066,8 @@ const stockData: StockMapping[] = [
     "companyid": "16646",
     "tickertape_sid": "WELS",
     "fincode": 132553,
-    "scripcode": 532553
+    "scripcode": 532553,
+    "cocode": 21325
   },
   {
     "name": "Universal Cables",
@@ -14930,7 +16080,8 @@ const stockData: StockMapping[] = [
     "companyid": "12870",
     "tickertape_sid": "UNVR",
     "fincode": 104212,
-    "scripcode": 504212
+    "scripcode": 504212,
+    "cocode": 587
   },
   {
     "name": "Updater Services",
@@ -14943,7 +16094,8 @@ const stockData: StockMapping[] = [
     "companyid": "45632",
     "tickertape_sid": "UDS",
     "fincode": 209521,
-    "scripcode": 543996
+    "scripcode": 543996,
+    "cocode": 43355
   },
   {
     "name": "Brainbees Solutions",
@@ -14956,7 +16108,8 @@ const stockData: StockMapping[] = [
     "companyid": "2077934",
     "tickertape_sid": "FIRS",
     "fincode": 294253,
-    "scripcode": 544226
+    "scripcode": 544226,
+    "cocode": 68149
   },
   {
     "name": "Vishnu Prakash R Punglia",
@@ -14969,7 +16122,8 @@ const stockData: StockMapping[] = [
     "companyid": "1963854",
     "tickertape_sid": "VPR",
     "fincode": 310205,
-    "scripcode": 543974
+    "scripcode": 543974,
+    "cocode": 74997
   },
   {
     "name": "Bharti Hexacom",
@@ -14982,7 +16136,8 @@ const stockData: StockMapping[] = [
     "companyid": "18654",
     "tickertape_sid": "BHARI",
     "fincode": 207872,
-    "scripcode": 544162
+    "scripcode": 544162,
+    "cocode": 15330
   },
   {
     "name": "Stylam Industries",
@@ -14995,7 +16150,8 @@ const stockData: StockMapping[] = [
     "companyid": "7914",
     "tickertape_sid": "STY",
     "fincode": 126951,
-    "scripcode": 526951
+    "scripcode": 526951,
+    "cocode": 4888
   },
   {
     "name": "Apeejay Surrendra Park Hotels",
@@ -15008,7 +16164,8 @@ const stockData: StockMapping[] = [
     "companyid": "49554",
     "tickertape_sid": "PARKH",
     "fincode": 209914,
-    "scripcode": 544111
+    "scripcode": 544111,
+    "cocode": 24029
   },
   {
     "name": "Motisons Jewellers",
@@ -15021,7 +16178,8 @@ const stockData: StockMapping[] = [
     "companyid": "2161020",
     "fincode": 307709,
     "scripcode": 544053,
-    "tickertape_sid": "MOT"
+    "tickertape_sid": "MOT",
+    "cocode": 77893
   },
   {
     "name": "Talbros Automotive Components",
@@ -15034,7 +16192,8 @@ const stockData: StockMapping[] = [
     "companyid": "12919",
     "tickertape_sid": "TALB",
     "fincode": 105160,
-    "scripcode": 505160
+    "scripcode": 505160,
+    "cocode": 549
   },
   {
     "name": "Steel Exchange India",
@@ -15047,7 +16206,8 @@ const stockData: StockMapping[] = [
     "companyid": "16459",
     "tickertape_sid": "STEI",
     "fincode": 190037,
-    "scripcode": 534748
+    "scripcode": 534748,
+    "cocode": 21196
   },
   {
     "name": "Spencer Retail",
@@ -15060,7 +16220,8 @@ const stockData: StockMapping[] = [
     "companyid": "69232",
     "tickertape_sid": "SPEN",
     "fincode": 209306,
-    "scripcode": 542337
+    "scripcode": 542337,
+    "cocode": 73406
   },
   {
     "name": "Yasho Industries",
@@ -15073,7 +16234,8 @@ const stockData: StockMapping[] = [
     "companyid": "54348",
     "tickertape_sid": "YASH",
     "fincode": 275557,
-    "scripcode": 541167
+    "scripcode": 541167,
+    "cocode": 45929
   },
   {
     "name": "EPack Durables",
@@ -15086,7 +16248,8 @@ const stockData: StockMapping[] = [
     "companyid": "2165577",
     "tickertape_sid": "EPA",
     "fincode": 311638,
-    "scripcode": 544095
+    "scripcode": 544095,
+    "cocode": 90914
   },
   {
     "name": "Nova Agritech",
@@ -15099,7 +16262,8 @@ const stockData: StockMapping[] = [
     "companyid": "2165666",
     "tickertape_sid": "NOVAA",
     "fincode": 292830,
-    "scripcode": 544100
+    "scripcode": 544100,
+    "cocode": 74102
   },
   {
     "name": "VLS Finance",
@@ -15112,7 +16276,8 @@ const stockData: StockMapping[] = [
     "companyid": "10947",
     "tickertape_sid": "VLSF",
     "fincode": 111333,
-    "scripcode": 511333
+    "scripcode": 511333,
+    "cocode": 2848
   },
   {
     "name": "VRL Logistics",
@@ -15125,7 +16290,8 @@ const stockData: StockMapping[] = [
     "companyid": "46612",
     "tickertape_sid": "VRLL",
     "fincode": 209587,
-    "scripcode": 539118
+    "scripcode": 539118,
+    "cocode": 29776
   },
   {
     "name": "Emcure Pharmaceuticals",
@@ -15138,7 +16304,8 @@ const stockData: StockMapping[] = [
     "companyid": "50942",
     "tickertape_sid": "EMC",
     "fincode": 208099,
-    "scripcode": 544210
+    "scripcode": 544210,
+    "cocode": 16966
   },
   {
     "name": "Krystal Integrated Services",
@@ -15151,7 +16318,8 @@ const stockData: StockMapping[] = [
     "companyid": "1965682",
     "tickertape_sid": "KRYS",
     "fincode": 221138,
-    "scripcode": 544149
+    "scripcode": 544149,
+    "cocode": 77085
   },
   {
     "name": "Mukka Proteins",
@@ -15164,7 +16332,8 @@ const stockData: StockMapping[] = [
     "companyid": "42706",
     "tickertape_sid": "MUKK",
     "fincode": 305620,
-    "scripcode": 544135
+    "scripcode": 544135,
+    "cocode": 76630
   },
   {
     "name": "Sportking India",
@@ -15177,7 +16346,8 @@ const stockData: StockMapping[] = [
     "companyid": "6472",
     "tickertape_sid": "SPO",
     "fincode": 245147,
-    "scripcode": 539221
+    "scripcode": 539221,
+    "cocode": 6676
   },
   {
     "name": "TVS Srichakra",
@@ -15190,7 +16360,8 @@ const stockData: StockMapping[] = [
     "companyid": "12987",
     "tickertape_sid": "TVSC",
     "fincode": 109243,
-    "scripcode": 509243
+    "scripcode": 509243,
+    "cocode": 526
   },
   {
     "name": "Valiant Organics",
@@ -15203,7 +16374,8 @@ const stockData: StockMapping[] = [
     "companyid": "65108",
     "tickertape_sid": "VALI",
     "fincode": 224818,
-    "scripcode": 540145
+    "scripcode": 540145,
+    "cocode": 68789
   },
   {
     "name": "Visaka Industries",
@@ -15216,7 +16388,8 @@ const stockData: StockMapping[] = [
     "companyid": "12855",
     "tickertape_sid": "VSKI",
     "fincode": 109055,
-    "scripcode": 509055
+    "scripcode": 509055,
+    "cocode": 1052
   },
   {
     "name": "DIC India",
@@ -15229,7 +16402,8 @@ const stockData: StockMapping[] = [
     "companyid": "13888",
     "tickertape_sid": "DICI",
     "fincode": 100089,
-    "scripcode": 500089
+    "scripcode": 500089,
+    "cocode": 117
   },
   {
     "name": "Harrisons Malyalam",
@@ -15242,7 +16416,8 @@ const stockData: StockMapping[] = [
     "companyid": "13662",
     "tickertape_sid": "HRMA",
     "fincode": 100467,
-    "scripcode": 500467
+    "scripcode": 500467,
+    "cocode": 233
   },
   {
     "name": "Asahi Songwon Colors",
@@ -15255,7 +16430,8 @@ const stockData: StockMapping[] = [
     "companyid": "19051",
     "tickertape_sid": "ASSC",
     "fincode": 132853,
-    "scripcode": 532853
+    "scripcode": 532853,
+    "cocode": 27740
   },
   {
     "name": "The Hi-Tech Gears",
@@ -15268,7 +16444,8 @@ const stockData: StockMapping[] = [
     "companyid": "13655",
     "tickertape_sid": "HTGR",
     "fincode": 122073,
-    "scripcode": 522073
+    "scripcode": 522073,
+    "cocode": 1102
   },
   {
     "name": "HT Media",
@@ -15281,7 +16458,8 @@ const stockData: StockMapping[] = [
     "companyid": "16087",
     "tickertape_sid": "HTML",
     "fincode": 132662,
-    "scripcode": 532662
+    "scripcode": 532662,
+    "cocode": 24949
   },
   {
     "name": "Premier Explosives",
@@ -15294,7 +16472,8 @@ const stockData: StockMapping[] = [
     "companyid": "10260",
     "tickertape_sid": "PRMR",
     "fincode": 126247,
-    "scripcode": 526247
+    "scripcode": 526247,
+    "cocode": 3315
   },
   {
     "name": "GPT Infraprojects",
@@ -15307,7 +16486,8 @@ const stockData: StockMapping[] = [
     "companyid": "11492",
     "tickertape_sid": "GPTI",
     "fincode": 221129,
-    "scripcode": 533761
+    "scripcode": 533761,
+    "cocode": 26416
   },
   {
     "name": "Hindustan Media Ventures",
@@ -15320,7 +16500,8 @@ const stockData: StockMapping[] = [
     "companyid": "636",
     "tickertape_sid": "HINS",
     "fincode": 220559,
-    "scripcode": 533217
+    "scripcode": 533217,
+    "cocode": 17376
   },
   {
     "name": "Goa Carbon",
@@ -15333,7 +16514,8 @@ const stockData: StockMapping[] = [
     "companyid": "13716",
     "tickertape_sid": "GOAC",
     "fincode": 109567,
-    "scripcode": 509567
+    "scripcode": 509567,
+    "cocode": 196
   },
   {
     "name": "Filatex Fashions",
@@ -15346,7 +16528,8 @@ const stockData: StockMapping[] = [
     "companyid": "5713",
     "tickertape_sid": "FILA",
     "fincode": 132022,
-    "scripcode": 532022
+    "scripcode": 532022,
+    "cocode": 7346
   },
   {
     "name": "SVP Global Textiles",
@@ -15359,7 +16542,8 @@ const stockData: StockMapping[] = [
     "companyid": "2541",
     "tickertape_sid": "SVPG",
     "fincode": 105590,
-    "scripcode": 505590
+    "scripcode": 505590,
+    "cocode": 24588
   },
   {
     "name": "Peninsula Land",
@@ -15372,7 +16556,8 @@ const stockData: StockMapping[] = [
     "companyid": "13404",
     "tickertape_sid": "PENL",
     "fincode": 103031,
-    "scripcode": 503031
+    "scripcode": 503031,
+    "cocode": 390
   },
   {
     "name": "Eureka Forbes",
@@ -15385,7 +16570,8 @@ const stockData: StockMapping[] = [
     "companyid": "32431",
     "tickertape_sid": "EUREK",
     "fincode": 242153,
-    "scripcode": 543482
+    "scripcode": 543482,
+    "cocode": 43058
   },
   {
     "name": "Swelect Energy Systems",
@@ -15398,7 +16584,8 @@ const stockData: StockMapping[] = [
     "companyid": "5489",
     "tickertape_sid": "SWEL",
     "fincode": 132051,
-    "scripcode": 532051
+    "scripcode": 532051,
+    "cocode": 6649
   },
   {
     "name": "Saurashtra Cement",
@@ -15411,7 +16598,8 @@ const stockData: StockMapping[] = [
     "companyid": "13148",
     "tickertape_sid": "SAUR",
     "fincode": 102175,
-    "scripcode": 502175
+    "scripcode": 502175,
+    "cocode": 499
   },
   {
     "name": "Uniphos Enterprises",
@@ -15424,7 +16612,8 @@ const stockData: StockMapping[] = [
     "companyid": "12866",
     "tickertape_sid": "UNPH",
     "fincode": 100429,
-    "scripcode": 500429
+    "scripcode": 500429,
+    "cocode": 810
   },
   {
     "name": "Dynamic Cables",
@@ -15437,7 +16626,8 @@ const stockData: StockMapping[] = [
     "companyid": "43553",
     "tickertape_sid": "DYN",
     "fincode": 287365,
-    "scripcode": 540795
+    "scripcode": 540795,
+    "cocode": 37752
   },
   {
     "name": "Diamines and Chemicals",
@@ -15450,7 +16640,8 @@ const stockData: StockMapping[] = [
     "companyid": "13823",
     "tickertape_sid": "DIAMI",
     "fincode": 100120,
-    "scripcode": 500120
+    "scripcode": 500120,
+    "cocode": 142
   },
   {
     "name": "PPAP Automotive",
@@ -15463,7 +16654,8 @@ const stockData: StockMapping[] = [
     "companyid": "20507",
     "tickertape_sid": "PPAP",
     "fincode": 200024,
-    "scripcode": 532934
+    "scripcode": 532934,
+    "cocode": 23818
   },
   {
     "name": "GVK Power & Infrastructure",
@@ -15476,7 +16668,8 @@ const stockData: StockMapping[] = [
     "companyid": "16060",
     "tickertape_sid": "GVKP",
     "fincode": 132708,
-    "scripcode": 532708
+    "scripcode": 532708,
+    "cocode": 26866
   },
   {
     "name": "DELPHI WORLD MONEY",
@@ -15489,7 +16682,8 @@ const stockData: StockMapping[] = [
     "companyid": "34119",
     "fincode": 223077,
     "scripcode": 533452,
-    "tickertape_sid": "EBIW"
+    "tickertape_sid": "EBIW",
+    "cocode": 41315
   },
   {
     "name": "Sreeleathers",
@@ -15502,7 +16696,8 @@ const stockData: StockMapping[] = [
     "companyid": "4747",
     "tickertape_sid": "SREE",
     "fincode": 239658,
-    "scripcode": 535601
+    "scripcode": 535601,
+    "cocode": 30337
   },
   {
     "name": "Vardhman Holdings",
@@ -15515,7 +16710,8 @@ const stockData: StockMapping[] = [
     "companyid": "12656",
     "tickertape_sid": "VRDM",
     "fincode": 100439,
-    "scripcode": 500439
+    "scripcode": 500439,
+    "cocode": 983
   },
   {
     "name": "Lux Industries",
@@ -15528,7 +16724,8 @@ const stockData: StockMapping[] = [
     "companyid": "21603",
     "tickertape_sid": "LUXI",
     "fincode": 213488,
-    "scripcode": 539542
+    "scripcode": 539542,
+    "cocode": 23448
   },
   {
     "name": "Sindhu Trade Links",
@@ -15541,7 +16738,8 @@ const stockData: StockMapping[] = [
     "companyid": "5803",
     "tickertape_sid": "SIN",
     "fincode": 132029,
-    "scripcode": 532029
+    "scripcode": 532029,
+    "cocode": 19920
   },
   {
     "name": "Prozone Realty",
@@ -15554,7 +16752,8 @@ const stockData: StockMapping[] = [
     "companyid": "37676",
     "tickertape_sid": "PROZ",
     "fincode": 236038,
-    "scripcode": 534675
+    "scripcode": 534675,
+    "cocode": 41492
   },
   {
     "name": "Indostar Capital Finance ",
@@ -15567,7 +16766,8 @@ const stockData: StockMapping[] = [
     "companyid": "67869",
     "tickertape_sid": "INAC",
     "fincode": 233932,
-    "scripcode": 541336
+    "scripcode": 541336,
+    "cocode": 42128
   },
   {
     "name": "OM Infra",
@@ -15580,7 +16780,8 @@ const stockData: StockMapping[] = [
     "companyid": "7382",
     "tickertape_sid": "OMET",
     "fincode": 131092,
-    "scripcode": 531092
+    "scripcode": 531092,
+    "cocode": 5369
   },
   {
     "name": "Suyog Telematics",
@@ -15593,7 +16794,8 @@ const stockData: StockMapping[] = [
     "companyid": "49507",
     "tickertape_sid": "SUY",
     "fincode": 250658,
-    "scripcode": 537259
+    "scripcode": 537259,
+    "cocode": 43958
   },
   {
     "name": "NDL Ventures",
@@ -15606,7 +16808,8 @@ const stockData: StockMapping[] = [
     "companyid": "5318",
     "tickertape_sid": "NXTD",
     "fincode": 100189,
-    "scripcode": 500189
+    "scripcode": 500189,
+    "cocode": 4093
   },
   {
     "name": "Indo Tech Transformers",
@@ -15619,7 +16822,8 @@ const stockData: StockMapping[] = [
     "companyid": "15235",
     "tickertape_sid": "INTT",
     "fincode": 132717,
-    "scripcode": 532717
+    "scripcode": 532717,
+    "cocode": 19825
   },
   {
     "name": "V2 Retail",
@@ -15632,7 +16836,8 @@ const stockData: StockMapping[] = [
     "companyid": "15509",
     "fincode": 132867,
     "scripcode": 532867,
-    "tickertape_sid": "VREL"
+    "tickertape_sid": "VREL",
+    "cocode": 27679
   },
   {
     "name": "State Trading Corporation of India",
@@ -15645,7 +16850,8 @@ const stockData: StockMapping[] = [
     "companyid": "11441",
     "tickertape_sid": "STCI",
     "fincode": 112531,
-    "scripcode": 512531
+    "scripcode": 512531,
+    "cocode": 2300
   },
   {
     "name": "PAKKA",
@@ -15658,7 +16864,8 @@ const stockData: StockMapping[] = [
     "companyid": "11155",
     "tickertape_sid": "YASHP",
     "fincode": 116030,
-    "scripcode": 516030
+    "scripcode": 516030,
+    "cocode": 2711
   },
   {
     "name": "Bajel Projects",
@@ -15671,7 +16878,8 @@ const stockData: StockMapping[] = [
     "companyid": "2151133",
     "tickertape_sid": "BAJEL",
     "fincode": 311991,
-    "scripcode": 544042
+    "scripcode": 544042,
+    "cocode": 76479
   },
   {
     "name": "20 Microns Limited",
@@ -15684,7 +16892,8 @@ const stockData: StockMapping[] = [
     "companyid": "22472",
     "tickertape_sid": "MICR",
     "fincode": 207635,
-    "scripcode": 533022
+    "scripcode": 533022,
+    "cocode": 23450
   },
   {
     "name": "21st Century Management Services Limited",
@@ -15697,7 +16906,8 @@ const stockData: StockMapping[] = [
     "companyid": "8108",
     "tickertape_sid": "TWMS",
     "fincode": 126921,
-    "scripcode": 526921
+    "scripcode": 526921,
+    "cocode": 4770
   },
   {
     "name": "3P Land Holdings Limited",
@@ -15710,7 +16920,8 @@ const stockData: StockMapping[] = [
     "companyid": "9126",
     "tickertape_sid": "3PLA",
     "fincode": 116092,
-    "scripcode": 516092
+    "scripcode": 516092,
+    "cocode": 4141
   },
   {
     "name": "5Paisa Capital Limited",
@@ -15723,7 +16934,8 @@ const stockData: StockMapping[] = [
     "companyid": "22221",
     "tickertape_sid": "PAIS",
     "fincode": 228972,
-    "scripcode": 540776
+    "scripcode": 540776,
+    "cocode": 68848
   },
   {
     "name": "A2Z Infra Engineering Limited",
@@ -15736,7 +16948,8 @@ const stockData: StockMapping[] = [
     "companyid": "33061",
     "tickertape_sid": "A2ZI",
     "fincode": 207654,
-    "scripcode": 533292
+    "scripcode": 533292,
+    "cocode": 29545
   },
   {
     "name": "AAA Technologies Limited",
@@ -15749,7 +16962,8 @@ const stockData: StockMapping[] = [
     "companyid": "1993631",
     "tickertape_sid": "AAA",
     "fincode": 299993,
-    "scripcode": 543671
+    "scripcode": 543671,
+    "cocode": 75117
   },
   {
     "name": "Aakash Exploration Services Limited",
@@ -15762,7 +16976,8 @@ const stockData: StockMapping[] = [
     "companyid": "67876",
     "tickertape_sid": "AAKA",
     "fincode": 288691,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 72253
   },
   {
     "name": "Aarey Drugs & Pharmaceuticals Limited",
@@ -15775,7 +16990,8 @@ const stockData: StockMapping[] = [
     "companyid": "10593",
     "tickertape_sid": "AREY",
     "fincode": 124412,
-    "scripcode": 524412
+    "scripcode": 524412,
+    "cocode": 3360
   },
   {
     "name": "Aaron Industries Limited",
@@ -15788,7 +17004,8 @@ const stockData: StockMapping[] = [
     "companyid": "68824",
     "tickertape_sid": "AARN",
     "fincode": 290393,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 73160
   },
   {
     "name": "Aarti Surfactants Limited",
@@ -15801,7 +17018,8 @@ const stockData: StockMapping[] = [
     "companyid": "1987124",
     "tickertape_sid": "AARU",
     "fincode": 299121,
-    "scripcode": 543210
+    "scripcode": 543210,
+    "cocode": 73396
   },
   {
     "name": "Aarvi Encon Limited",
@@ -15814,7 +17032,8 @@ const stockData: StockMapping[] = [
     "companyid": "66896",
     "tickertape_sid": "AARI",
     "fincode": 207660,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 44508
   },
   {
     "name": "ABM International Limited",
@@ -15827,7 +17046,8 @@ const stockData: StockMapping[] = [
     "companyid": "2449",
     "tickertape_sid": "ABMN",
     "fincode": 224765,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 24005
   },
   {
     "name": "Accuracy Shipping Limited",
@@ -15840,7 +17060,8 @@ const stockData: StockMapping[] = [
     "companyid": "68074",
     "tickertape_sid": "ACCU",
     "fincode": 288828,
-    "scripcode": 544598
+    "scripcode": 544598,
+    "cocode": 65240
   },
   {
     "name": "Ace Integrated Solutions Limited",
@@ -15853,7 +17074,8 @@ const stockData: StockMapping[] = [
     "companyid": "66301",
     "tickertape_sid": "ACEN",
     "fincode": 286680,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 70990
   },
   {
     "name": "Archidply Decor Limited",
@@ -15866,7 +17088,8 @@ const stockData: StockMapping[] = [
     "companyid": "1960882",
     "tickertape_sid": "ADL",
     "fincode": 300014,
-    "scripcode": 543231
+    "scripcode": 543231,
+    "cocode": 73016
   },
   {
     "name": "Adroit Infotech Limited",
@@ -15879,7 +17102,8 @@ const stockData: StockMapping[] = [
     "companyid": "7536",
     "tickertape_sid": "AROI",
     "fincode": 132172,
-    "scripcode": 532172
+    "scripcode": 532172,
+    "cocode": 5571
   },
   {
     "name": "Allied Digital Services Limited",
@@ -15892,7 +17116,8 @@ const stockData: StockMapping[] = [
     "companyid": "1237",
     "tickertape_sid": "ADIS",
     "fincode": 132875,
-    "scripcode": 532875
+    "scripcode": 532875,
+    "cocode": 18410
   },
   {
     "name": "Advani Hotels & Resorts (India) Limited",
@@ -15905,7 +17130,8 @@ const stockData: StockMapping[] = [
     "companyid": "12577",
     "tickertape_sid": "ADHO",
     "fincode": 123269,
-    "scripcode": 523269
+    "scripcode": 523269,
+    "cocode": 1467
   },
   {
     "name": "Agri-Tech (India) Limited",
@@ -15918,7 +17144,8 @@ const stockData: StockMapping[] = [
     "companyid": "50719",
     "tickertape_sid": "AGTL",
     "fincode": 200136,
-    "scripcode": 537292
+    "scripcode": 537292,
+    "cocode": 44042
   },
   {
     "name": "Agro Phos India Limited",
@@ -15931,7 +17158,8 @@ const stockData: StockMapping[] = [
     "companyid": "65225",
     "tickertape_sid": "AGRP",
     "fincode": 283500,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 68973
   },
   {
     "name": "Ahlada Engineers Limited",
@@ -15944,7 +17172,8 @@ const stockData: StockMapping[] = [
     "companyid": "68906",
     "tickertape_sid": "AHLA",
     "fincode": 290073,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 73236
   },
   {
     "name": "Asian Hotels (East) Limited",
@@ -15957,7 +17186,8 @@ const stockData: StockMapping[] = [
     "companyid": "22877",
     "tickertape_sid": "ASHE",
     "fincode": 221823,
-    "scripcode": 533227
+    "scripcode": 533227,
+    "cocode": 32414
   },
   {
     "name": "Airan Limited",
@@ -15970,7 +17200,8 @@ const stockData: StockMapping[] = [
     "companyid": "65729",
     "tickertape_sid": "AIRA",
     "fincode": 284972,
-    "scripcode": 543811
+    "scripcode": 543811,
+    "cocode": 70221
   },
   {
     "name": "Airo Lam limited",
@@ -15983,7 +17214,8 @@ const stockData: StockMapping[] = [
     "companyid": "66862",
     "tickertape_sid": "AIRO",
     "fincode": 287340,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 39209
   },
   {
     "name": "Ajmera Realty & Infra India Limited",
@@ -15996,7 +17228,8 @@ const stockData: StockMapping[] = [
     "companyid": "12071",
     "fincode": 113349,
     "scripcode": 513349,
-    "tickertape_sid": "AJME"
+    "tickertape_sid": "AJME",
+    "cocode": 2404
   },
   {
     "name": "Ajooni Biotech Limited",
@@ -16009,7 +17242,8 @@ const stockData: StockMapping[] = [
     "companyid": "67313",
     "tickertape_sid": "AJOO",
     "fincode": 287916,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 71764
   },
   {
     "name": "Akash Infra-Projects Limited",
@@ -16022,7 +17256,8 @@ const stockData: StockMapping[] = [
     "companyid": "60181",
     "tickertape_sid": "AKAS",
     "fincode": 284807,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 35318
   },
   {
     "name": "Akg Exim Limited",
@@ -16035,7 +17270,8 @@ const stockData: StockMapping[] = [
     "companyid": "61785",
     "tickertape_sid": "AKGE",
     "fincode": 289778,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 73237
   },
   {
     "name": "Akshar Spintex Limited",
@@ -16048,7 +17284,8 @@ const stockData: StockMapping[] = [
     "companyid": "67886",
     "fincode": 289097,
     "scripcode": 541303,
-    "tickertape_sid": "AKS"
+    "tickertape_sid": "AKS",
+    "cocode": 72537
   },
   {
     "name": "AksharChem India Limited",
@@ -16061,7 +17298,8 @@ const stockData: StockMapping[] = [
     "companyid": "8634",
     "tickertape_sid": "AKSH",
     "fincode": 124598,
-    "scripcode": 524598
+    "scripcode": 524598,
+    "cocode": 3971
   },
   {
     "name": "Aksh Optifibre Limited",
@@ -16074,7 +17312,8 @@ const stockData: StockMapping[] = [
     "companyid": "3559",
     "tickertape_sid": "AKSO",
     "fincode": 132351,
-    "scripcode": 532351
+    "scripcode": 532351,
+    "cocode": 15046
   },
   {
     "name": "Alankit Limited",
@@ -16087,7 +17326,8 @@ const stockData: StockMapping[] = [
     "companyid": "7370",
     "tickertape_sid": "ALAK",
     "fincode": 131082,
-    "scripcode": 531082
+    "scripcode": 531082,
+    "cocode": 5553
   },
   {
     "name": "Albert David Limited",
@@ -16100,7 +17340,8 @@ const stockData: StockMapping[] = [
     "companyid": "12765",
     "tickertape_sid": "ALBD",
     "fincode": 124075,
-    "scripcode": 524075
+    "scripcode": 524075,
+    "cocode": 1254
   },
   {
     "name": "Alkali Metals Limited",
@@ -16113,7 +17354,8 @@ const stockData: StockMapping[] = [
     "companyid": "22730",
     "tickertape_sid": "ALML",
     "fincode": 200059,
-    "scripcode": 533029
+    "scripcode": 533029,
+    "cocode": 25502
   },
   {
     "name": "Almondz Global Securities Limited",
@@ -16126,7 +17368,8 @@ const stockData: StockMapping[] = [
     "companyid": "6615",
     "fincode": 131400,
     "scripcode": 531400,
-    "tickertape_sid": "ALSL"
+    "tickertape_sid": "ALSL",
+    "cocode": 6570
   },
   {
     "name": "Alpa Laboratories Limited",
@@ -16139,7 +17382,8 @@ const stockData: StockMapping[] = [
     "companyid": "18606",
     "tickertape_sid": "ALPA",
     "fincode": 132878,
-    "scripcode": 532878
+    "scripcode": 532878,
+    "cocode": 27710
   },
   {
     "name": "Alphageo (India) Limited",
@@ -16152,7 +17396,8 @@ const stockData: StockMapping[] = [
     "companyid": "10454",
     "tickertape_sid": "ALPI",
     "fincode": 126397,
-    "scripcode": 526397
+    "scripcode": 526397,
+    "cocode": 3559
   },
   {
     "name": "Ambica Agarbathies & Aroma industries Limited",
@@ -16165,7 +17410,8 @@ const stockData: StockMapping[] = [
     "companyid": "5810",
     "tickertape_sid": "AAAI",
     "fincode": 132335,
-    "scripcode": 532335
+    "scripcode": 532335,
+    "cocode": 7817
   },
   {
     "name": "AMD Industries Limited",
@@ -16178,7 +17424,8 @@ const stockData: StockMapping[] = [
     "companyid": "15806",
     "tickertape_sid": "AMDM",
     "fincode": 132828,
-    "scripcode": 532828
+    "scripcode": 532828,
+    "cocode": 27530
   },
   {
     "name": "Amj Land Holdings Limited",
@@ -16191,7 +17438,8 @@ const stockData: StockMapping[] = [
     "companyid": "13241",
     "tickertape_sid": "AMJL",
     "fincode": 100343,
-    "scripcode": 500343
+    "scripcode": 500343,
+    "cocode": 453
   },
   {
     "name": "Amrutanjan Health Care Limited",
@@ -16204,7 +17452,8 @@ const stockData: StockMapping[] = [
     "companyid": "49",
     "tickertape_sid": "AJAN",
     "fincode": 190006,
-    "scripcode": 590006
+    "scripcode": 590006,
+    "cocode": 17
   },
   {
     "name": "The Andhra Sugars Limited",
@@ -16217,7 +17466,8 @@ const stockData: StockMapping[] = [
     "companyid": "12612",
     "tickertape_sid": "ANDS",
     "fincode": 190062,
-    "scripcode": 590062
+    "scripcode": 590062,
+    "cocode": 2259
   },
   {
     "name": "Anik Industries Limited",
@@ -16230,7 +17480,8 @@ const stockData: StockMapping[] = [
     "companyid": "10222",
     "tickertape_sid": "ANIK",
     "fincode": 119383,
-    "scripcode": 519383
+    "scripcode": 519383,
+    "cocode": 3704
   },
   {
     "name": "Ankit Metal & Power Limited",
@@ -16243,7 +17494,8 @@ const stockData: StockMapping[] = [
     "companyid": "19146",
     "tickertape_sid": "AMPL",
     "fincode": 132870,
-    "scripcode": 532870
+    "scripcode": 532870,
+    "cocode": 27538
   },
   {
     "name": "Anmol India Limited",
@@ -16256,7 +17508,8 @@ const stockData: StockMapping[] = [
     "companyid": "1851341",
     "tickertape_sid": "ANM",
     "fincode": 292036,
-    "scripcode": 542437
+    "scripcode": 542437,
+    "cocode": 73587
   },
   {
     "name": "Antarctica Limited",
@@ -16269,7 +17522,8 @@ const stockData: StockMapping[] = [
     "companyid": "8702",
     "tickertape_sid": "ANTC",
     "fincode": 126715,
-    "scripcode": 526715
+    "scripcode": 526715,
+    "cocode": 4498
   },
   {
     "name": "Anjani Portland Cement Limited",
@@ -16282,7 +17536,8 @@ const stockData: StockMapping[] = [
     "companyid": "10966",
     "tickertape_sid": "ANCM",
     "fincode": 118091,
-    "scripcode": 518091
+    "scripcode": 518091,
+    "cocode": 3364
   },
   {
     "name": "Apex Frozen Foods Limited",
@@ -16295,7 +17550,8 @@ const stockData: StockMapping[] = [
     "companyid": "66684",
     "tickertape_sid": "APEX",
     "fincode": 285359,
-    "scripcode": 540692
+    "scripcode": 540692,
+    "cocode": 70330
   },
   {
     "name": "Apollo Sindoori Hotels Limited",
@@ -16308,7 +17564,8 @@ const stockData: StockMapping[] = [
     "companyid": "1057",
     "tickertape_sid": "APOS",
     "fincode": 226350,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 24625
   },
   {
     "name": "Archidply Industries Limited",
@@ -16321,7 +17578,8 @@ const stockData: StockMapping[] = [
     "companyid": "21502",
     "tickertape_sid": "ARCY",
     "fincode": 200099,
-    "scripcode": 532994
+    "scripcode": 532994,
+    "cocode": 28434
   },
   {
     "name": "Archies Limited",
@@ -16334,7 +17592,8 @@ const stockData: StockMapping[] = [
     "companyid": "5657",
     "tickertape_sid": "ARGG",
     "fincode": 132212,
-    "scripcode": 532212
+    "scripcode": 532212,
+    "cocode": 13561
   },
   {
     "name": "Rajdarshan Industries Limited",
@@ -16347,7 +17606,8 @@ const stockData: StockMapping[] = [
     "companyid": "7373",
     "tickertape_sid": "RAJD",
     "fincode": 126662,
-    "scripcode": 526662
+    "scripcode": 526662,
+    "cocode": 4395
   },
   {
     "name": "Aries Agro Limited",
@@ -16360,7 +17620,8 @@ const stockData: StockMapping[] = [
     "companyid": "20477",
     "tickertape_sid": "ARAI",
     "fincode": 200021,
-    "scripcode": 532935
+    "scripcode": 532935,
+    "cocode": 12476
   },
   {
     "name": "Aro Granite Industries Limited",
@@ -16373,7 +17634,8 @@ const stockData: StockMapping[] = [
     "companyid": "8309",
     "tickertape_sid": "AROG",
     "fincode": 113729,
-    "scripcode": 513729
+    "scripcode": 513729,
+    "cocode": 4719
   },
   {
     "name": "Arrow Greentech Limited",
@@ -16386,7 +17648,8 @@ const stockData: StockMapping[] = [
     "companyid": "8437",
     "tickertape_sid": "ARRO",
     "fincode": 116064,
-    "scripcode": 516064
+    "scripcode": 516064,
+    "cocode": 3809
   },
   {
     "name": "Arshiya Limited",
@@ -16399,7 +17662,8 @@ const stockData: StockMapping[] = [
     "companyid": "11721",
     "tickertape_sid": "ARSH",
     "fincode": 106074,
-    "scripcode": 506074
+    "scripcode": 506074,
+    "cocode": 2004
   },
   {
     "name": "Art Nirman Limited",
@@ -16412,7 +17676,8 @@ const stockData: StockMapping[] = [
     "companyid": "65140",
     "tickertape_sid": "ARTN",
     "fincode": 283192,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 68825
   },
   {
     "name": "Arvee Laboratories (India) Limited",
@@ -16425,7 +17690,8 @@ const stockData: StockMapping[] = [
     "companyid": "67493",
     "tickertape_sid": "ARVE",
     "fincode": 288419,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 71824
   },
   {
     "name": "Arvind Fashions Limited",
@@ -16438,7 +17704,8 @@ const stockData: StockMapping[] = [
     "companyid": "15045",
     "tickertape_sid": "ARVF",
     "fincode": 293665,
-    "scripcode": 542484
+    "scripcode": 542484,
+    "cocode": 72051
   },
   {
     "name": "Ashima Limited",
@@ -16451,7 +17718,8 @@ const stockData: StockMapping[] = [
     "companyid": "10750",
     "tickertape_sid": "ASHL",
     "fincode": 114286,
-    "scripcode": 514286
+    "scripcode": 514286,
+    "cocode": 3058
   },
   {
     "name": "Asian Energy Services Limited",
@@ -16464,7 +17732,8 @@ const stockData: StockMapping[] = [
     "companyid": "7857",
     "tickertape_sid": "ASIAO",
     "fincode": 130355,
-    "scripcode": 530355
+    "scripcode": 530355,
+    "cocode": 4983
   },
   {
     "name": "Bartronics India Limited",
@@ -16477,7 +17746,8 @@ const stockData: StockMapping[] = [
     "companyid": "16600",
     "tickertape_sid": "BARI",
     "fincode": 132694,
-    "scripcode": 532694
+    "scripcode": 532694,
+    "cocode": 26860
   },
   {
     "name": "Aspinwall and Company Limited",
@@ -16490,7 +17760,8 @@ const stockData: StockMapping[] = [
     "companyid": "11879",
     "tickertape_sid": "ASPI",
     "fincode": 219253,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 12952
   },
   {
     "name": "Astron Paper & Board Mill Limited",
@@ -16503,7 +17774,8 @@ const stockData: StockMapping[] = [
     "companyid": "55290",
     "tickertape_sid": "ASTO",
     "fincode": 286637,
-    "scripcode": 540824
+    "scripcode": 540824,
+    "cocode": 71063
   },
   {
     "name": "Aurum PropTech Limited",
@@ -16516,7 +17788,8 @@ const stockData: StockMapping[] = [
     "companyid": "61223",
     "tickertape_sid": "MAJC",
     "fincode": 276987,
-    "scripcode": 539289
+    "scripcode": 539289,
+    "cocode": 45914
   },
   {
     "name": "Ausom Enterprise Limited",
@@ -16529,7 +17802,8 @@ const stockData: StockMapping[] = [
     "companyid": "11316",
     "tickertape_sid": "AUSM",
     "fincode": 109009,
-    "scripcode": 509009
+    "scripcode": 509009,
+    "cocode": 2386
   },
   {
     "name": "Autoline Industries Limited",
@@ -16542,7 +17816,8 @@ const stockData: StockMapping[] = [
     "companyid": "18866",
     "tickertape_sid": "AUIN",
     "fincode": 132797,
-    "scripcode": 532797
+    "scripcode": 532797,
+    "cocode": 27528
   },
   {
     "name": "Avonmore Capital & Management Services Limited",
@@ -16555,7 +17830,8 @@ const stockData: StockMapping[] = [
     "companyid": "10556",
     "fincode": 111589,
     "scripcode": 511589,
-    "tickertape_sid": "AVON"
+    "tickertape_sid": "AVON",
+    "cocode": 4299
   },
   {
     "name": "AVRO INDIA LIMITED",
@@ -16568,7 +17844,8 @@ const stockData: StockMapping[] = [
     "companyid": "68605",
     "fincode": 289307,
     "scripcode": 543512,
-    "tickertape_sid": "AVRI"
+    "tickertape_sid": "AVRI",
+    "cocode": 72507
   },
   {
     "name": "AVT Natural Products Limited",
@@ -16581,7 +17858,8 @@ const stockData: StockMapping[] = [
     "companyid": "4",
     "tickertape_sid": "AVTN",
     "fincode": 119105,
-    "scripcode": 519105
+    "scripcode": 519105,
+    "cocode": 1840
   },
   {
     "name": "Axita Cotton Limited",
@@ -16594,7 +17872,8 @@ const stockData: StockMapping[] = [
     "companyid": "1846694",
     "tickertape_sid": "AXI",
     "fincode": 293504,
-    "scripcode": 542285
+    "scripcode": 542285,
+    "cocode": 73581
   },
   {
     "name": "AYM Syntex Limited",
@@ -16607,7 +17886,8 @@ const stockData: StockMapping[] = [
     "companyid": "11314",
     "tickertape_sid": "AYMS",
     "fincode": 108933,
-    "scripcode": 508933
+    "scripcode": 508933,
+    "cocode": 2006
   },
   {
     "name": "Bafna Pharmaceuticals Limited",
@@ -16620,7 +17900,8 @@ const stockData: StockMapping[] = [
     "companyid": "21408",
     "tickertape_sid": "BAFP",
     "fincode": 200062,
-    "scripcode": 532989
+    "scripcode": 532989,
+    "cocode": 28611
   },
   {
     "name": "B.A.G Films and Media Limited",
@@ -16633,7 +17914,8 @@ const stockData: StockMapping[] = [
     "companyid": "17141",
     "tickertape_sid": "BAGF",
     "fincode": 132507,
-    "scripcode": 532507
+    "scripcode": 532507,
+    "cocode": 23037
   },
   {
     "name": "Baid Finserv Limited",
@@ -16646,7 +17928,8 @@ const stockData: StockMapping[] = [
     "companyid": "8284",
     "tickertape_sid": "BALF",
     "fincode": 111724,
-    "scripcode": 511724
+    "scripcode": 511724,
+    "cocode": 4661
   },
   {
     "name": "BALAXI PHARMACEUTICALS LIMITED",
@@ -16659,7 +17942,8 @@ const stockData: StockMapping[] = [
     "companyid": "12255",
     "fincode": 226691,
     "scripcode": 0,
-    "tickertape_sid": "BALX"
+    "tickertape_sid": "BALX",
+    "cocode": 22472
   },
   {
     "name": "Balkrishna Paper Mills Limited",
@@ -16672,7 +17956,8 @@ const stockData: StockMapping[] = [
     "companyid": "58232",
     "tickertape_sid": "BALK",
     "fincode": 274453,
-    "scripcode": 539251
+    "scripcode": 539251,
+    "cocode": 65804
   },
   {
     "name": "Bal Pharma Limited",
@@ -16685,7 +17970,8 @@ const stockData: StockMapping[] = [
     "companyid": "8252",
     "tickertape_sid": "BALP",
     "fincode": 124824,
-    "scripcode": 524824
+    "scripcode": 524824,
+    "cocode": 4704
   },
   {
     "name": "Banaras Beads Limited",
@@ -16698,7 +17984,8 @@ const stockData: StockMapping[] = [
     "companyid": "8241",
     "tickertape_sid": "BANB",
     "fincode": 126849,
-    "scripcode": 526849
+    "scripcode": 526849,
+    "cocode": 4734
   },
   {
     "name": "Bang Overseas Limited",
@@ -16711,7 +17998,8 @@ const stockData: StockMapping[] = [
     "companyid": "20732",
     "tickertape_sid": "BANO",
     "fincode": 200045,
-    "scripcode": 532946
+    "scripcode": 532946,
+    "cocode": 28183
   },
   {
     "name": "Banka BioLoo Limited",
@@ -16724,7 +18012,8 @@ const stockData: StockMapping[] = [
     "companyid": "67475",
     "tickertape_sid": "BAKN",
     "fincode": 288357,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 71771
   },
   {
     "name": "Banswara Syntex Limited",
@@ -16737,7 +18026,8 @@ const stockData: StockMapping[] = [
     "companyid": "13996",
     "tickertape_sid": "BANS",
     "fincode": 103722,
-    "scripcode": 503722
+    "scripcode": 503722,
+    "cocode": 2990
   },
   {
     "name": "Bannari Amman Spinning Mills Limited",
@@ -16750,7 +18040,8 @@ const stockData: StockMapping[] = [
     "companyid": "17610",
     "tickertape_sid": "BASP",
     "fincode": 132674,
-    "scripcode": 532674
+    "scripcode": 532674,
+    "cocode": 25775
   },
   {
     "name": "B&B Triplewall Containers Limited",
@@ -16763,7 +18054,8 @@ const stockData: StockMapping[] = [
     "companyid": "69105",
     "tickertape_sid": "BBTR",
     "fincode": 291900,
-    "scripcode": 543668
+    "scripcode": 543668,
+    "cocode": 73285
   },
   {
     "name": "Brightcom Group Limited",
@@ -16776,7 +18068,8 @@ const stockData: StockMapping[] = [
     "companyid": "2120",
     "tickertape_sid": "BRIH",
     "fincode": 132368,
-    "scripcode": 532368
+    "scripcode": 532368,
+    "cocode": 20915
   },
   {
     "name": "Brand Concepts Limited",
@@ -16789,7 +18082,8 @@ const stockData: StockMapping[] = [
     "companyid": "67367",
     "tickertape_sid": "BRAN",
     "fincode": 287986,
-    "scripcode": 543442
+    "scripcode": 543442,
+    "cocode": 71777
   },
   {
     "name": "Beardsell Limited",
@@ -16802,7 +18096,8 @@ const stockData: StockMapping[] = [
     "companyid": "13976",
     "tickertape_sid": "BRED",
     "fincode": 219320,
-    "scripcode": 539447
+    "scripcode": 539447,
+    "cocode": 6103
   },
   {
     "name": "Bedmutha Industries Limited",
@@ -16815,7 +18110,8 @@ const stockData: StockMapping[] = [
     "companyid": "32434",
     "tickertape_sid": "BMIL",
     "fincode": 207842,
-    "scripcode": 533270
+    "scripcode": 533270,
+    "cocode": 25031
   },
   {
     "name": "BGR Energy Systems Limited",
@@ -16828,7 +18124,8 @@ const stockData: StockMapping[] = [
     "companyid": "20378",
     "tickertape_sid": "BGRE",
     "fincode": 200018,
-    "scripcode": 532930
+    "scripcode": 532930,
+    "cocode": 14871
   },
   {
     "name": "Bhagyanagar India Limited",
@@ -16841,7 +18138,8 @@ const stockData: StockMapping[] = [
     "companyid": "11860",
     "tickertape_sid": "BHIL",
     "fincode": 112296,
-    "scripcode": 512296
+    "scripcode": 512296,
+    "cocode": 2329
   },
   {
     "name": "Bhandari Hosiery Exports Limited",
@@ -16854,7 +18152,8 @@ const stockData: StockMapping[] = [
     "companyid": "8645",
     "tickertape_sid": "BHEX",
     "fincode": 112608,
-    "scripcode": 512608
+    "scripcode": 512608,
+    "cocode": 4372
   },
   {
     "name": "Bharat Gears Limited",
@@ -16867,7 +18166,8 @@ const stockData: StockMapping[] = [
     "companyid": "13959",
     "tickertape_sid": "BGRS",
     "fincode": 105688,
-    "scripcode": 505688
+    "scripcode": 505688,
+    "cocode": 70
   },
   {
     "name": "Bharat Rasayan Limited",
@@ -16880,7 +18180,8 @@ const stockData: StockMapping[] = [
     "companyid": "10986",
     "fincode": 190021,
     "scripcode": 590021,
-    "tickertape_sid": "BRSN"
+    "tickertape_sid": "BRSN",
+    "cocode": 2777
   },
   {
     "name": "Bhartiya International Limited",
@@ -16893,7 +18194,8 @@ const stockData: StockMapping[] = [
     "companyid": "8673",
     "tickertape_sid": "BHAI",
     "fincode": 126666,
-    "scripcode": 526666
+    "scripcode": 526666,
+    "cocode": 4418
   },
   {
     "name": "Biofil Chemicals & Pharmaceuticals Limited",
@@ -16906,7 +18208,8 @@ const stockData: StockMapping[] = [
     "companyid": "10581",
     "tickertape_sid": "BIOF",
     "fincode": 124396,
-    "scripcode": 524396
+    "scripcode": 524396,
+    "cocode": 3284
   },
   {
     "name": "Birla Cable Limited",
@@ -16919,7 +18222,8 @@ const stockData: StockMapping[] = [
     "companyid": "10258",
     "tickertape_sid": "BRLE",
     "fincode": 100060,
-    "scripcode": 500060
+    "scripcode": 500060,
+    "cocode": 3179
   },
   {
     "name": "Aditya Birla Money Limited",
@@ -16932,7 +18236,8 @@ const stockData: StockMapping[] = [
     "companyid": "15854",
     "tickertape_sid": "ABML",
     "fincode": 190049,
-    "scripcode": 532974
+    "scripcode": 532974,
+    "cocode": 14343
   },
   {
     "name": "BLB Limited",
@@ -16945,7 +18250,8 @@ const stockData: StockMapping[] = [
     "companyid": "4231",
     "tickertape_sid": "BLB",
     "fincode": 132290,
-    "scripcode": 532290
+    "scripcode": 532290,
+    "cocode": 16667
   },
   {
     "name": "Bohra Industries Limited",
@@ -16958,7 +18264,8 @@ const stockData: StockMapping[] = [
     "companyid": "35822",
     "tickertape_sid": "BOHA",
     "fincode": 227291,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 38868
   },
   {
     "name": "Bharat Road Network Limited",
@@ -16971,7 +18278,8 @@ const stockData: StockMapping[] = [
     "companyid": "66744",
     "tickertape_sid": "BHRN",
     "fincode": 275019,
-    "scripcode": 540700
+    "scripcode": 540700,
+    "cocode": 65437
   },
   {
     "name": "Brooks Laboratories Limited",
@@ -16984,7 +18292,8 @@ const stockData: StockMapping[] = [
     "companyid": "34403",
     "tickertape_sid": "BROO",
     "fincode": 221680,
-    "scripcode": 533543
+    "scripcode": 533543,
+    "cocode": 40505
   },
   {
     "name": "Bombay Super Hybrid Seeds Limited",
@@ -16997,7 +18306,8 @@ const stockData: StockMapping[] = [
     "companyid": "67848",
     "tickertape_sid": "BOBA",
     "fincode": 288684,
-    "scripcode": 544757
+    "scripcode": 544757,
+    "cocode": 65562
   },
   {
     "name": "BSL Limited",
@@ -17010,7 +18320,8 @@ const stockData: StockMapping[] = [
     "companyid": "13965",
     "tickertape_sid": "BSLL",
     "fincode": 114045,
-    "scripcode": 514045
+    "scripcode": 514045,
+    "cocode": 825
   },
   {
     "name": "Bodhi Tree Multimedia Limited",
@@ -17023,7 +18334,8 @@ const stockData: StockMapping[] = [
     "companyid": "1993684",
     "fincode": 300034,
     "scripcode": 543767,
-    "tickertape_sid": "BTM"
+    "tickertape_sid": "BTM",
+    "cocode": 75127
   },
   {
     "name": "Burnpur Cement Limited",
@@ -17036,7 +18348,8 @@ const stockData: StockMapping[] = [
     "companyid": "18756",
     "tickertape_sid": "BRCL",
     "fincode": 200004,
-    "scripcode": 532931
+    "scripcode": 532931,
+    "cocode": 28041
   },
   {
     "name": "Barak Valley Cements Limited",
@@ -17049,7 +18362,8 @@ const stockData: StockMapping[] = [
     "companyid": "16927",
     "tickertape_sid": "BAVA",
     "fincode": 132916,
-    "scripcode": 532916
+    "scripcode": 532916,
+    "cocode": 27739
   },
   {
     "name": "The Byke Hospitality Ltd",
@@ -17062,7 +18376,8 @@ const stockData: StockMapping[] = [
     "companyid": "6708",
     "tickertape_sid": "TBKH",
     "fincode": 131373,
-    "scripcode": 531373
+    "scripcode": 531373,
+    "cocode": 6454
   },
   {
     "name": "California Software Company Limited",
@@ -17075,7 +18390,8 @@ const stockData: StockMapping[] = [
     "companyid": "6043",
     "tickertape_sid": "CALI",
     "fincode": 132386,
-    "scripcode": 532386
+    "scripcode": 532386,
+    "cocode": 14181
   },
   {
     "name": "Capital Trust Limited",
@@ -17088,7 +18404,8 @@ const stockData: StockMapping[] = [
     "companyid": "8596",
     "tickertape_sid": "CAPT",
     "fincode": 111505,
-    "scripcode": 511505
+    "scripcode": 511505,
+    "cocode": 3853
   },
   {
     "name": "Country Club Hospitality & Holidays Limited",
@@ -17101,7 +18418,8 @@ const stockData: StockMapping[] = [
     "companyid": "8771",
     "tickertape_sid": "COUN",
     "fincode": 126550,
-    "scripcode": 526550
+    "scripcode": 526550,
+    "cocode": 3985
   },
   {
     "name": "Celebrity Fashions Limited",
@@ -17114,7 +18432,8 @@ const stockData: StockMapping[] = [
     "companyid": "18633",
     "tickertape_sid": "CELF",
     "fincode": 132695,
-    "scripcode": 532695
+    "scripcode": 532695,
+    "cocode": 26867
   },
   {
     "name": "Century Extrusions Limited",
@@ -17127,7 +18446,8 @@ const stockData: StockMapping[] = [
     "companyid": "13904",
     "tickertape_sid": "CNTX",
     "fincode": 100083,
-    "scripcode": 500083
+    "scripcode": 500083,
+    "cocode": 1741
   },
   {
     "name": "Cerebra Integrated Technologies Limited",
@@ -17140,7 +18460,8 @@ const stockData: StockMapping[] = [
     "companyid": "3728",
     "tickertape_sid": "CEIT",
     "fincode": 132413,
-    "scripcode": 532413
+    "scripcode": 532413,
+    "cocode": 13214
   },
   {
     "name": "Chembond Chemicals Ltd",
@@ -17153,7 +18474,8 @@ const stockData: StockMapping[] = [
     "companyid": "7583",
     "tickertape_sid": "CHEM",
     "fincode": 130871,
-    "scripcode": 530871
+    "scripcode": 530871,
+    "cocode": 6033
   },
   {
     "name": "Chemfab Alkalis Limited",
@@ -17166,7 +18488,8 @@ const stockData: StockMapping[] = [
     "companyid": "53390",
     "tickertape_sid": "CHMF",
     "fincode": 289453,
-    "scripcode": 541269
+    "scripcode": 541269,
+    "cocode": 72555
   },
   {
     "name": "Cineline India Limited",
@@ -17179,7 +18502,8 @@ const stockData: StockMapping[] = [
     "companyid": "18559",
     "tickertape_sid": "CIIN",
     "fincode": 132807,
-    "scripcode": 532807
+    "scripcode": 532807,
+    "cocode": 27539
   },
   {
     "name": "Cinevista Limited",
@@ -17192,7 +18516,8 @@ const stockData: StockMapping[] = [
     "companyid": "4155",
     "tickertape_sid": "CINE",
     "fincode": 132324,
-    "scripcode": 532324
+    "scripcode": 532324,
+    "cocode": 14551
   },
   {
     "name": "CL Educate Limited",
@@ -17205,7 +18530,8 @@ const stockData: StockMapping[] = [
     "companyid": "50116",
     "tickertape_sid": "CARU",
     "fincode": 207937,
-    "scripcode": 540403
+    "scripcode": 540403,
+    "cocode": 26994
   },
   {
     "name": "CMI Limited",
@@ -17218,7 +18544,8 @@ const stockData: StockMapping[] = [
     "companyid": "10789",
     "tickertape_sid": "CMI",
     "fincode": 117330,
-    "scripcode": 517330
+    "scripcode": 517330,
+    "cocode": 2912
   },
   {
     "name": "Coastal Corporation Limited",
@@ -17231,7 +18558,8 @@ const stockData: StockMapping[] = [
     "companyid": "4960",
     "fincode": 101831,
     "scripcode": 501831,
-    "tickertape_sid": "COA"
+    "tickertape_sid": "COA",
+    "cocode": 5768
   },
   {
     "name": "Compuage Infocom Limited",
@@ -17244,7 +18572,8 @@ const stockData: StockMapping[] = [
     "companyid": "1744",
     "tickertape_sid": "COMI",
     "fincode": 132456,
-    "scripcode": 532456
+    "scripcode": 532456,
+    "cocode": 22406
   },
   {
     "name": "Compucom Software Limited",
@@ -17257,7 +18586,8 @@ const stockData: StockMapping[] = [
     "companyid": "4358",
     "tickertape_sid": "CMPU",
     "fincode": 132339,
-    "scripcode": 532339
+    "scripcode": 532339,
+    "cocode": 8014
   },
   {
     "name": "Consolidated Finvest & Holdings Limited",
@@ -17270,7 +18600,8 @@ const stockData: StockMapping[] = [
     "companyid": "11018",
     "tickertape_sid": "CONS",
     "fincode": 100226,
-    "scripcode": 500226
+    "scripcode": 500226,
+    "cocode": 2779
   },
   {
     "name": "Coral India Finance & Housing Limited",
@@ -17283,7 +18614,8 @@ const stockData: StockMapping[] = [
     "companyid": "6308",
     "tickertape_sid": "CORI",
     "fincode": 131556,
-    "scripcode": 531556
+    "scripcode": 531556,
+    "cocode": 12639
   },
   {
     "name": "Cords Cable Industries Limited",
@@ -17296,7 +18628,8 @@ const stockData: StockMapping[] = [
     "companyid": "20697",
     "tickertape_sid": "CCIL",
     "fincode": 200042,
-    "scripcode": 532941
+    "scripcode": 532941,
+    "cocode": 28292
   },
   {
     "name": "name:\"Country Condos Limited\"",
@@ -17309,7 +18642,8 @@ const stockData: StockMapping[] = [
     "companyid": "6143",
     "tickertape_sid": "COCO",
     "fincode": 131624,
-    "scripcode": 531624
+    "scripcode": 531624,
+    "cocode": 6279
   },
   {
     "name": "Creative Eye Limited",
@@ -17322,7 +18656,8 @@ const stockData: StockMapping[] = [
     "companyid": "3637",
     "tickertape_sid": "CEYE",
     "fincode": 132392,
-    "scripcode": 532392
+    "scripcode": 532392,
+    "cocode": 14369
   },
   {
     "name": "Crest Ventures Limited",
@@ -17335,7 +18670,8 @@ const stockData: StockMapping[] = [
     "companyid": "10512",
     "tickertape_sid": "CRSV",
     "fincode": 111413,
-    "scripcode": 511413
+    "scripcode": 511413,
+    "cocode": 3420
   },
   {
     "name": "Crown Lifters Limited",
@@ -17348,7 +18684,8 @@ const stockData: StockMapping[] = [
     "companyid": "65036",
     "tickertape_sid": "CROW",
     "fincode": 282862,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 68704
   },
   {
     "name": "CSL Finance Limited",
@@ -17361,7 +18698,8 @@ const stockData: StockMapping[] = [
     "companyid": "7674",
     "tickertape_sid": "CSLF",
     "fincode": 130067,
-    "scripcode": 530067
+    "scripcode": 530067,
+    "cocode": 4830
   },
   {
     "name": "Cambridge Technology Enterprises Limited",
@@ -17374,7 +18712,8 @@ const stockData: StockMapping[] = [
     "companyid": "14744",
     "tickertape_sid": "CATE",
     "fincode": 132801,
-    "scripcode": 532801
+    "scripcode": 532801,
+    "cocode": 27366
   },
   {
     "name": "Cubex Tubings Limited",
@@ -17387,7 +18726,8 @@ const stockData: StockMapping[] = [
     "companyid": "10900",
     "tickertape_sid": "CUBE",
     "fincode": 126027,
-    "scripcode": 526027
+    "scripcode": 526027,
+    "cocode": 3021
   },
   {
     "name": "Cupid Limited",
@@ -17400,7 +18740,8 @@ const stockData: StockMapping[] = [
     "companyid": "7772",
     "fincode": 130843,
     "scripcode": 530843,
-    "tickertape_sid": "CUCO"
+    "tickertape_sid": "CUCO",
+    "cocode": 5185
   },
   {
     "name": "Cyber Media (India) Limited",
@@ -17413,7 +18754,8 @@ const stockData: StockMapping[] = [
     "companyid": "1066",
     "tickertape_sid": "CYBM",
     "fincode": 132640,
-    "scripcode": 532640
+    "scripcode": 532640,
+    "cocode": 13425
   },
   {
     "name": "Cybertech Systems And Software Limited",
@@ -17426,7 +18768,8 @@ const stockData: StockMapping[] = [
     "companyid": "5485",
     "tickertape_sid": "CTSS",
     "fincode": 132173,
-    "scripcode": 532173
+    "scripcode": 532173,
+    "cocode": 7436
   },
   {
     "name": "Damodar Industries Limited",
@@ -17439,7 +18782,8 @@ const stockData: StockMapping[] = [
     "companyid": "8506",
     "tickertape_sid": "DAMD",
     "fincode": 121220,
-    "scripcode": 521220
+    "scripcode": 521220,
+    "cocode": 4446
   },
   {
     "name": "Dangee Dums Limited",
@@ -17452,7 +18796,8 @@ const stockData: StockMapping[] = [
     "companyid": "68848",
     "tickertape_sid": "DANG",
     "fincode": 290171,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 73166
   },
   {
     "name": "DB (International) Stock Brokers Limited",
@@ -17465,7 +18810,8 @@ const stockData: StockMapping[] = [
     "companyid": "8270",
     "tickertape_sid": "DBSB",
     "fincode": 130393,
-    "scripcode": 530393
+    "scripcode": 530393,
+    "cocode": 4993
   },
   {
     "name": "Dc Infotech And Communication Limited",
@@ -17478,7 +18824,8 @@ const stockData: StockMapping[] = [
     "companyid": "1959661",
     "tickertape_sid": "DCIN",
     "fincode": 295850,
-    "scripcode": 543636
+    "scripcode": 543636,
+    "cocode": 74510
   },
   {
     "name": "DCM  Limited",
@@ -17491,7 +18838,8 @@ const stockData: StockMapping[] = [
     "companyid": "13868",
     "tickertape_sid": "DCML",
     "fincode": 102820,
-    "scripcode": 502820
+    "scripcode": 502820,
+    "cocode": 128
   },
   {
     "name": "DCM Financial Services Limited",
@@ -17504,7 +18852,8 @@ const stockData: StockMapping[] = [
     "companyid": "8733",
     "tickertape_sid": "DCFS",
     "fincode": 111611,
-    "scripcode": 511611
+    "scripcode": 511611,
+    "cocode": 4378
   },
   {
     "name": "DCM Nouvelle Limited",
@@ -17517,7 +18866,8 @@ const stockData: StockMapping[] = [
     "companyid": "66708",
     "tickertape_sid": "DCMN",
     "fincode": 295658,
-    "scripcode": 542729
+    "scripcode": 542729,
+    "cocode": 69008
   },
   {
     "name": "DCM Shriram Industries Limited",
@@ -17530,7 +18880,8 @@ const stockData: StockMapping[] = [
     "companyid": "12220",
     "tickertape_sid": "DCM",
     "fincode": 123369,
-    "scripcode": 523369
+    "scripcode": 523369,
+    "cocode": 2336
   },
   {
     "name": "DCX Systems Limited",
@@ -17543,7 +18894,8 @@ const stockData: StockMapping[] = [
     "companyid": "2099122",
     "tickertape_sid": "DCX",
     "fincode": 305814,
-    "scripcode": 543650
+    "scripcode": 543650,
+    "cocode": 76686
   },
   {
     "name": "Delta Manufacturing Limited",
@@ -17556,7 +18908,8 @@ const stockData: StockMapping[] = [
     "companyid": "13773",
     "tickertape_sid": "DLTA",
     "fincode": 104286,
-    "scripcode": 504286
+    "scripcode": 504286,
+    "cocode": 183
   },
   {
     "name": "De Nora India Limited",
@@ -17569,7 +18922,8 @@ const stockData: StockMapping[] = [
     "companyid": "12747",
     "tickertape_sid": "DENO",
     "fincode": 190031,
-    "scripcode": 590031
+    "scripcode": 590031,
+    "cocode": 1988
   },
   {
     "name": "Dev Information Technology Limited",
@@ -17582,7 +18936,8 @@ const stockData: StockMapping[] = [
     "companyid": "65818",
     "fincode": 285304,
     "scripcode": 543462,
-    "tickertape_sid": "DEVN"
+    "tickertape_sid": "DEVN",
+    "cocode": 70312
   },
   {
     "name": "Digicontent Limited",
@@ -17595,7 +18950,8 @@ const stockData: StockMapping[] = [
     "companyid": "1942056",
     "tickertape_sid": "DIGC",
     "fincode": 295246,
-    "scripcode": 542685
+    "scripcode": 542685,
+    "cocode": 74185
   },
   {
     "name": "Dhanlaxmi Bank Limited",
@@ -17608,7 +18964,8 @@ const stockData: StockMapping[] = [
     "companyid": "8970",
     "tickertape_sid": "DNBK",
     "fincode": 132180,
-    "scripcode": 532180
+    "scripcode": 532180,
+    "cocode": 5523
   },
   {
     "name": "Dhruv Consultancy Services Limited",
@@ -17621,7 +18978,8 @@ const stockData: StockMapping[] = [
     "companyid": "67900",
     "tickertape_sid": "DHR",
     "fincode": 288547,
-    "scripcode": 541302
+    "scripcode": 541302,
+    "cocode": 72487
   },
   {
     "name": "Dhunseri Investments Limited",
@@ -17634,7 +18992,8 @@ const stockData: StockMapping[] = [
     "companyid": "33198",
     "tickertape_sid": "DHUS",
     "fincode": 222629,
-    "scripcode": 533336
+    "scripcode": 533336,
+    "cocode": 37265
   },
   {
     "name": "DiGiSPICE Technologies Limited",
@@ -17647,7 +19006,8 @@ const stockData: StockMapping[] = [
     "companyid": "13408",
     "tickertape_sid": "DIGS",
     "fincode": 117214,
-    "scripcode": 517214
+    "scripcode": 517214,
+    "cocode": 1520
   },
   {
     "name": "Digjam Limited",
@@ -17660,7 +19020,8 @@ const stockData: StockMapping[] = [
     "companyid": "63084",
     "tickertape_sid": "DIGJ",
     "fincode": 282016,
-    "scripcode": 539979
+    "scripcode": 539979,
+    "cocode": 67942
   },
   {
     "name": "Debock Industries Limited",
@@ -17673,7 +19034,8 @@ const stockData: StockMapping[] = [
     "companyid": "67991",
     "tickertape_sid": "DEBO",
     "fincode": 288694,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 72150
   },
   {
     "name": "DJ Mediaprint & Logistics Limited",
@@ -17686,7 +19048,8 @@ const stockData: StockMapping[] = [
     "companyid": "1984613",
     "tickertape_sid": "DJM",
     "fincode": 297816,
-    "scripcode": 543193
+    "scripcode": 543193,
+    "cocode": 74696
   },
   {
     "name": "D-Link (India) Limited",
@@ -17699,7 +19062,8 @@ const stockData: StockMapping[] = [
     "companyid": "30772",
     "tickertape_sid": "DLIL",
     "fincode": 219321,
-    "scripcode": 533146
+    "scripcode": 533146,
+    "cocode": 31785
   },
   {
     "name": "Diligent Media Corporation Limited",
@@ -17712,7 +19076,8 @@ const stockData: StockMapping[] = [
     "companyid": "49786",
     "tickertape_sid": "DILG",
     "fincode": 208058,
-    "scripcode": 540789
+    "scripcode": 540789,
+    "cocode": 43950
   },
   {
     "name": "Donear Industries Limited",
@@ -17725,7 +19090,8 @@ const stockData: StockMapping[] = [
     "companyid": "4796",
     "tickertape_sid": "DONE",
     "fincode": 112519,
-    "scripcode": 512519
+    "scripcode": 512519,
+    "cocode": 2039
   },
   {
     "name": "DPSC Limited",
@@ -17738,7 +19104,8 @@ const stockData: StockMapping[] = [
     "companyid": "12522",
     "tickertape_sid": "DPSC",
     "fincode": 200503,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 13240
   },
   {
     "name": "D P Wires Limited",
@@ -17751,7 +19118,8 @@ const stockData: StockMapping[] = [
     "companyid": "66833",
     "tickertape_sid": "DPWI",
     "fincode": 270430,
-    "scripcode": 543962
+    "scripcode": 543962,
+    "cocode": 71403
   },
   {
     "name": "DRC Systems India Limited",
@@ -17764,7 +19132,8 @@ const stockData: StockMapping[] = [
     "companyid": "1992395",
     "tickertape_sid": "DRC",
     "fincode": 301577,
-    "scripcode": 543268
+    "scripcode": 543268,
+    "cocode": 75283
   },
   {
     "name": "Dynacons Systems & Solutions Limited",
@@ -17777,7 +19146,8 @@ const stockData: StockMapping[] = [
     "companyid": "3700",
     "tickertape_sid": "DSSL",
     "fincode": 132365,
-    "scripcode": 532365
+    "scripcode": 532365,
+    "cocode": 20947
   },
   {
     "name": "Dhunseri Tea & Industries Limited",
@@ -17790,7 +19160,8 @@ const stockData: StockMapping[] = [
     "companyid": "57791",
     "tickertape_sid": "DHUT",
     "fincode": 272702,
-    "scripcode": 538902
+    "scripcode": 538902,
+    "cocode": 44085
   },
   {
     "name": "Ducon Infratechnologies Limited",
@@ -17803,7 +19174,8 @@ const stockData: StockMapping[] = [
     "companyid": "32988",
     "tickertape_sid": "DUCO",
     "fincode": 228688,
-    "scripcode": 534674
+    "scripcode": 534674,
+    "cocode": 34917
   },
   {
     "name": "Dynemic Products Limited",
@@ -17816,7 +19188,8 @@ const stockData: StockMapping[] = [
     "companyid": "17799",
     "tickertape_sid": "DYPR",
     "fincode": 132707,
-    "scripcode": 532707
+    "scripcode": 532707,
+    "cocode": 26865
   },
   {
     "name": "E2E Networks Limited",
@@ -17829,7 +19202,8 @@ const stockData: StockMapping[] = [
     "companyid": "67901",
     "fincode": 288853,
     "scripcode": 544783,
-    "tickertape_sid": "EENE"
+    "tickertape_sid": "EENE",
+    "cocode": 72373
   },
   {
     "name": "Eastern Silk Industries Limited",
@@ -17842,7 +19216,8 @@ const stockData: StockMapping[] = [
     "companyid": "",
     "fincode": 190022,
     "scripcode": 590022,
-    "tickertape_sid": "ESIL"
+    "tickertape_sid": "ESIL",
+    "cocode": 2794
   },
   {
     "name": "Educomp Solutions Limited",
@@ -17855,7 +19230,8 @@ const stockData: StockMapping[] = [
     "companyid": "17739",
     "tickertape_sid": "EDSO",
     "fincode": 132696,
-    "scripcode": 532696
+    "scripcode": 532696,
+    "cocode": 26839
   },
   {
     "name": "Euro India Fresh Foods Limited",
@@ -17868,7 +19244,8 @@ const stockData: StockMapping[] = [
     "companyid": "59493",
     "tickertape_sid": "EURN",
     "fincode": 283943,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 68977
   },
   {
     "name": "Eimco Elecon (India) Limited",
@@ -17881,7 +19258,8 @@ const stockData: StockMapping[] = [
     "companyid": "11753",
     "tickertape_sid": "EIMC",
     "fincode": 123708,
-    "scripcode": 523708
+    "scripcode": 523708,
+    "cocode": 2747
   },
   {
     "name": "Eldeco Housing And Industries Limited",
@@ -17894,7 +19272,8 @@ const stockData: StockMapping[] = [
     "companyid": "4828",
     "tickertape_sid": "ELD",
     "fincode": 123329,
-    "scripcode": 523329
+    "scripcode": 523329,
+    "cocode": 2097
   },
   {
     "name": "Electrotherm (India) Limited",
@@ -17907,7 +19286,8 @@ const stockData: StockMapping[] = [
     "companyid": "4571",
     "tickertape_sid": "ELTH",
     "fincode": 126608,
-    "scripcode": 526608
+    "scripcode": 526608,
+    "cocode": 4169
   },
   {
     "name": "Elgi Rubber Company Limited",
@@ -17920,7 +19300,8 @@ const stockData: StockMapping[] = [
     "companyid": "34404",
     "tickertape_sid": "ELGT",
     "fincode": 190023,
-    "scripcode": 590023
+    "scripcode": 590023,
+    "cocode": 40401
   },
   {
     "name": "Emami Realty Limited",
@@ -17933,7 +19314,8 @@ const stockData: StockMapping[] = [
     "companyid": "31845",
     "tickertape_sid": "EMMI",
     "fincode": 219957,
-    "scripcode": 533218
+    "scripcode": 533218,
+    "cocode": 34518
   },
   {
     "name": "Emkay Global Financial Services Limited",
@@ -17946,7 +19328,8 @@ const stockData: StockMapping[] = [
     "companyid": "16868",
     "tickertape_sid": "EMKS",
     "fincode": 132737,
-    "scripcode": 532737
+    "scripcode": 532737,
+    "cocode": 27297
   },
   {
     "name": "Emmbi Industries Limited",
@@ -17959,7 +19342,8 @@ const stockData: StockMapping[] = [
     "companyid": "30973",
     "tickertape_sid": "EMMB",
     "fincode": 219415,
-    "scripcode": 533161
+    "scripcode": 533161,
+    "cocode": 35595
   },
   {
     "name": "Energy Development Company Limited",
@@ -17972,7 +19356,8 @@ const stockData: StockMapping[] = [
     "companyid": "4595",
     "tickertape_sid": "EDCO",
     "fincode": 132219,
-    "scripcode": 532219
+    "scripcode": 532219,
+    "cocode": 15639
   },
   {
     "name": "Equippp Social Impact Technologies Limited",
@@ -17985,7 +19370,8 @@ const stockData: StockMapping[] = [
     "companyid": "14829",
     "tickertape_sid": "PROS",
     "fincode": 190057,
-    "scripcode": 590057
+    "scripcode": 590057,
+    "cocode": 24642
   },
   {
     "name": "Essar Shipping Limited",
@@ -17998,7 +19384,8 @@ const stockData: StockMapping[] = [
     "companyid": "23260",
     "tickertape_sid": "ESPL",
     "fincode": 226221,
-    "scripcode": 533704
+    "scripcode": 533704,
+    "cocode": 40738
   },
   {
     "name": "Integra Essentia Limited",
@@ -18011,7 +19398,8 @@ const stockData: StockMapping[] = [
     "companyid": "46554",
     "tickertape_sid": "INGA",
     "fincode": 246727,
-    "scripcode": 535958
+    "scripcode": 535958,
+    "cocode": 41741
   },
   {
     "name": "Expleo Solutions Limited",
@@ -18024,7 +19412,8 @@ const stockData: StockMapping[] = [
     "companyid": "29831",
     "tickertape_sid": "EXPL",
     "fincode": 218926,
-    "scripcode": 533121
+    "scripcode": 533121,
+    "cocode": 33432
   },
   {
     "name": "Future Consumer Limited",
@@ -18037,7 +19426,8 @@ const stockData: StockMapping[] = [
     "companyid": "33818",
     "tickertape_sid": "FTRE",
     "fincode": 218963,
-    "scripcode": 533400
+    "scripcode": 533400,
+    "cocode": 29335
   },
   {
     "name": "FCS Software Solutions Limited",
@@ -18050,7 +19440,8 @@ const stockData: StockMapping[] = [
     "companyid": "2805",
     "tickertape_sid": "FCSS",
     "fincode": 132666,
-    "scripcode": 532666
+    "scripcode": 532666,
+    "cocode": 21275
   },
   {
     "name": "Future Enterprises Limited",
@@ -18063,7 +19454,8 @@ const stockData: StockMapping[] = [
     "companyid": "",
     "tickertape_sid": "FURdv",
     "fincode": 217890,
-    "scripcode": 570002
+    "scripcode": 570002,
+    "cocode": 36015
   },
   {
     "name": "Fiberweb (India) Limited",
@@ -18076,7 +19468,8 @@ const stockData: StockMapping[] = [
     "companyid": "13300",
     "tickertape_sid": "FIB",
     "fincode": 107910,
-    "scripcode": 507910
+    "scripcode": 507910,
+    "cocode": 954
   },
   {
     "name": "Flexituff Ventures International Limited",
@@ -18089,7 +19482,8 @@ const stockData: StockMapping[] = [
     "companyid": "34719",
     "tickertape_sid": "FLEI",
     "fincode": 208168,
-    "scripcode": 533638
+    "scripcode": 533638,
+    "cocode": 33816
   },
   {
     "name": "Future Lifestyle Fashions Limited",
@@ -18102,7 +19496,8 @@ const stockData: StockMapping[] = [
     "companyid": "47561",
     "tickertape_sid": "FLFL",
     "fincode": 245775,
-    "scripcode": 536507
+    "scripcode": 536507,
+    "cocode": 43686
   },
   {
     "name": "Future Market Networks Limited",
@@ -18115,7 +19510,8 @@ const stockData: StockMapping[] = [
     "companyid": "24325",
     "tickertape_sid": "FMNL",
     "fincode": 222820,
-    "scripcode": 533296
+    "scripcode": 533296,
+    "cocode": 40438
   },
   {
     "name": "Focus Lighting and Fixtures Limited",
@@ -18128,7 +19524,8 @@ const stockData: StockMapping[] = [
     "companyid": "65805",
     "fincode": 285242,
     "scripcode": 0,
-    "tickertape_sid": "FOCS"
+    "tickertape_sid": "FOCS",
+    "cocode": 70223
   },
   {
     "name": "Foods & Inns Limited",
@@ -18141,7 +19538,8 @@ const stockData: StockMapping[] = [
     "companyid": "13791",
     "tickertape_sid": "FOO",
     "fincode": 107552,
-    "scripcode": 507552
+    "scripcode": 507552,
+    "cocode": 176
   },
   {
     "name": "Galaxy Surfactants Limited",
@@ -18154,7 +19552,8 @@ const stockData: StockMapping[] = [
     "companyid": "3790",
     "tickertape_sid": "GALX",
     "fincode": 208190,
-    "scripcode": 540935
+    "scripcode": 540935,
+    "cocode": 7167
   },
   {
     "name": "Ganga Forging Limited",
@@ -18167,7 +19566,8 @@ const stockData: StockMapping[] = [
     "companyid": "68521",
     "tickertape_sid": "GANF",
     "fincode": 289573,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 72641
   },
   {
     "name": "Ganges Securities Limited",
@@ -18180,7 +19580,8 @@ const stockData: StockMapping[] = [
     "companyid": "61406",
     "tickertape_sid": "GNGE",
     "fincode": 286954,
-    "scripcode": 540647
+    "scripcode": 540647,
+    "cocode": 65807
   },
   {
     "name": "Gayatri Highways Limited",
@@ -18193,7 +19594,8 @@ const stockData: StockMapping[] = [
     "companyid": "67440",
     "tickertape_sid": "GYAT",
     "fincode": 288468,
-    "scripcode": 541546
+    "scripcode": 541546,
+    "cocode": 68478
   },
   {
     "name": "Gayatri Projects Limited",
@@ -18206,7 +19608,8 @@ const stockData: StockMapping[] = [
     "companyid": "18530",
     "tickertape_sid": "GAPR",
     "fincode": 132767,
-    "scripcode": 532767
+    "scripcode": 532767,
+    "cocode": 16500
   },
   {
     "name": "GeeCee Ventures Limited",
@@ -18219,7 +19622,8 @@ const stockData: StockMapping[] = [
     "companyid": "17795",
     "tickertape_sid": "GECE",
     "fincode": 132764,
-    "scripcode": 532764
+    "scripcode": 532764,
+    "cocode": 12669
   },
   {
     "name": "Geekay Wires Limited",
@@ -18232,7 +19636,8 @@ const stockData: StockMapping[] = [
     "companyid": "40095",
     "fincode": 287005,
     "scripcode": 0,
-    "tickertape_sid": "GEEK"
+    "tickertape_sid": "GEEK",
+    "cocode": 70396
   },
   {
     "name": "Generic Engineering Construction and Projects Limited",
@@ -18245,7 +19650,8 @@ const stockData: StockMapping[] = [
     "companyid": "5286",
     "tickertape_sid": "GENC",
     "fincode": 278790,
-    "scripcode": 539407
+    "scripcode": 539407,
+    "cocode": 7610
   },
   {
     "name": "Genus Paper & Boards Limited",
@@ -18258,7 +19664,8 @@ const stockData: StockMapping[] = [
     "companyid": "43500",
     "tickertape_sid": "GEUS",
     "fincode": 254202,
-    "scripcode": 538961
+    "scripcode": 538961,
+    "cocode": 43083
   },
   {
     "name": "Gillanders Arbuthnot & Company Limited",
@@ -18271,7 +19678,8 @@ const stockData: StockMapping[] = [
     "companyid": "13728",
     "tickertape_sid": "GIAR",
     "fincode": 132716,
-    "scripcode": 532716
+    "scripcode": 532716,
+    "cocode": 2415
   },
   {
     "name": "Ginni Filaments Limited",
@@ -18284,7 +19692,8 @@ const stockData: StockMapping[] = [
     "companyid": "13729",
     "tickertape_sid": "GNNI",
     "fincode": 190025,
-    "scripcode": 590025
+    "scripcode": 590025,
+    "cocode": 1846
   },
   {
     "name": "GKW Limited",
@@ -18297,7 +19706,8 @@ const stockData: StockMapping[] = [
     "companyid": "13743",
     "tickertape_sid": "GKWL",
     "fincode": 200036,
-    "scripcode": 504704
+    "scripcode": 504704,
+    "cocode": 180
   },
   {
     "name": "Gujarat Lease Financing Limited",
@@ -18310,7 +19720,8 @@ const stockData: StockMapping[] = [
     "companyid": "12666",
     "tickertape_sid": "GLSE",
     "fincode": 100174,
-    "scripcode": 500174
+    "scripcode": 500174,
+    "cocode": 1967
   },
   {
     "name": "Global Education Limited",
@@ -18323,7 +19734,8 @@ const stockData: StockMapping[] = [
     "companyid": "65589",
     "fincode": 284677,
     "scripcode": 0,
-    "tickertape_sid": "GLOL"
+    "tickertape_sid": "GLOL",
+    "cocode": 69808
   },
   {
     "name": "Global Vectra Helicorp Limited",
@@ -18336,7 +19748,8 @@ const stockData: StockMapping[] = [
     "companyid": "14745",
     "tickertape_sid": "GLVE",
     "fincode": 132773,
-    "scripcode": 532773
+    "scripcode": 532773,
+    "cocode": 27360
   },
   {
     "name": "Globe Textiles (India) Limited",
@@ -18349,7 +19762,8 @@ const stockData: StockMapping[] = [
     "companyid": "66237",
     "tickertape_sid": "GLOX",
     "fincode": 230878,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 58495
   },
   {
     "name": "GM Breweries Limited",
@@ -18362,7 +19776,8 @@ const stockData: StockMapping[] = [
     "companyid": "8988",
     "tickertape_sid": "GMBR",
     "fincode": 107488,
-    "scripcode": 507488
+    "scripcode": 507488,
+    "cocode": 3240
   },
   {
     "name": "Gokul Refoils and Solvent Limited",
@@ -18375,7 +19790,8 @@ const stockData: StockMapping[] = [
     "companyid": "21324",
     "tickertape_sid": "GOKU",
     "fincode": 200070,
-    "scripcode": 532980
+    "scripcode": 532980,
+    "cocode": 27039
   },
   {
     "name": "Golden Tobacco Limited",
@@ -18388,7 +19804,8 @@ const stockData: StockMapping[] = [
     "companyid": "13739",
     "tickertape_sid": "GLDN",
     "fincode": 100151,
-    "scripcode": 500151
+    "scripcode": 500151,
+    "cocode": 210
   },
   {
     "name": "Goldstone Technologies Limited",
@@ -18401,7 +19818,8 @@ const stockData: StockMapping[] = [
     "companyid": "6603",
     "tickertape_sid": "GOLD",
     "fincode": 131439,
-    "scripcode": 531439
+    "scripcode": 531439,
+    "cocode": 13673
   },
   {
     "name": "Goyal Aluminiums Limited",
@@ -18414,7 +19832,8 @@ const stockData: StockMapping[] = [
     "companyid": "67656",
     "fincode": 288403,
     "scripcode": 541152,
-    "tickertape_sid": "ADV"
+    "tickertape_sid": "ADV",
+    "cocode": 72298
   },
   {
     "name": "The Grob Tea Company Limited",
@@ -18427,7 +19846,8 @@ const stockData: StockMapping[] = [
     "companyid": "12771",
     "tickertape_sid": "THEG",
     "fincode": 222304,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 20238
   },
   {
     "name": "GRP Limited",
@@ -18440,7 +19860,8 @@ const stockData: StockMapping[] = [
     "companyid": "11759",
     "tickertape_sid": "GRPI",
     "fincode": 109152,
-    "scripcode": 509152
+    "scripcode": 509152,
+    "cocode": 1813
   },
   {
     "name": "GSS Infotech Limited",
@@ -18453,7 +19874,8 @@ const stockData: StockMapping[] = [
     "companyid": "20802",
     "tickertape_sid": "GSSI",
     "fincode": 200053,
-    "scripcode": 532951
+    "scripcode": 532951,
+    "cocode": 27985
   },
   {
     "name": "Gufic Biosciences Limited",
@@ -18466,7 +19888,8 @@ const stockData: StockMapping[] = [
     "companyid": "11246",
     "tickertape_sid": "GUFI",
     "fincode": 109079,
-    "scripcode": 509079
+    "scripcode": 509079,
+    "cocode": 2285
   },
   {
     "name": "Gujarat Apollo Industries Limited",
@@ -18479,7 +19902,8 @@ const stockData: StockMapping[] = [
     "companyid": "10383",
     "tickertape_sid": "GJAI",
     "fincode": 122217,
-    "scripcode": 522217
+    "scripcode": 522217,
+    "cocode": 3613
   },
   {
     "name": "Gujarat Raffia Industries Limited",
@@ -18492,7 +19916,8 @@ const stockData: StockMapping[] = [
     "companyid": "11091",
     "tickertape_sid": "GJRI",
     "fincode": 123836,
-    "scripcode": 523836
+    "scripcode": 523836,
+    "cocode": 2893
   },
   {
     "name": "GP Petroleums Limited",
@@ -18505,7 +19930,8 @@ const stockData: StockMapping[] = [
     "companyid": "529",
     "tickertape_sid": "GPPE",
     "fincode": 132543,
-    "scripcode": 532543
+    "scripcode": 532543,
+    "cocode": 24957
   },
   {
     "name": "Sri Havisha Hospitality and Infrastructure Limited",
@@ -18518,7 +19944,8 @@ const stockData: StockMapping[] = [
     "companyid": "6940",
     "tickertape_sid": "SRIS",
     "fincode": 131322,
-    "scripcode": 531322
+    "scripcode": 531322,
+    "cocode": 5516
   },
   {
     "name": "HB Stockholdings Limited",
@@ -18531,7 +19958,8 @@ const stockData: StockMapping[] = [
     "companyid": "12157",
     "tickertape_sid": "HBSH",
     "fincode": 132216,
-    "scripcode": 532216
+    "scripcode": 532216,
+    "cocode": 2105
   },
   {
     "name": "Healthcare Global Enterprises Limited",
@@ -18544,7 +19972,8 @@ const stockData: StockMapping[] = [
     "companyid": "45062",
     "tickertape_sid": "HEAC",
     "fincode": 210217,
-    "scripcode": 539787
+    "scripcode": 539787,
+    "cocode": 42523
   },
   {
     "name": "HCL Infosystems Limited",
@@ -18557,7 +19986,8 @@ const stockData: StockMapping[] = [
     "companyid": "10506",
     "tickertape_sid": "HCLI",
     "fincode": 100179,
-    "scripcode": 500179
+    "scripcode": 500179,
+    "cocode": 1019
   },
   {
     "name": "Heads UP Ventures Limited",
@@ -18570,7 +20000,8 @@ const stockData: StockMapping[] = [
     "companyid": "52891",
     "tickertape_sid": "TEMA",
     "fincode": 283984,
-    "scripcode": 540210
+    "scripcode": 540210,
+    "cocode": 64851
   },
   {
     "name": "HEC Infra Projects Limited",
@@ -18583,7 +20014,8 @@ const stockData: StockMapping[] = [
     "companyid": "58921",
     "tickertape_sid": "HECF",
     "fincode": 272575,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 65297
   },
   {
     "name": "Hexa Tradex Limited",
@@ -18596,7 +20028,8 @@ const stockData: StockMapping[] = [
     "companyid": "34887",
     "tickertape_sid": "HEXA",
     "fincode": 228275,
-    "scripcode": 534328
+    "scripcode": 534328,
+    "cocode": 41473
   },
   {
     "name": "Hilton Metal Forging Limited",
@@ -18609,7 +20042,8 @@ const stockData: StockMapping[] = [
     "companyid": "15821",
     "tickertape_sid": "HILT",
     "fincode": 132847,
-    "scripcode": 532847
+    "scripcode": 532847,
+    "cocode": 27506
   },
   {
     "name": "Hindustan Composites Limited",
@@ -18622,7 +20056,8 @@ const stockData: StockMapping[] = [
     "companyid": "13625",
     "tickertape_sid": "HFRD",
     "fincode": 109635,
-    "scripcode": 509635
+    "scripcode": 509635,
+    "cocode": 253
   },
   {
     "name": "Hindcon Chemicals Limited",
@@ -18635,7 +20070,8 @@ const stockData: StockMapping[] = [
     "companyid": "67554",
     "fincode": 277548,
     "scripcode": 0,
-    "tickertape_sid": "HIDN"
+    "tickertape_sid": "HIDN",
+    "cocode": 66261
   },
   {
     "name": "Hind Rectifiers Limited",
@@ -18648,7 +20084,8 @@ const stockData: StockMapping[] = [
     "companyid": "13647",
     "tickertape_sid": "HRCT",
     "fincode": 104036,
-    "scripcode": 504036
+    "scripcode": 504036,
+    "cocode": 1470
   },
   {
     "name": "Hisar Metal Industries Limited",
@@ -18661,7 +20098,8 @@ const stockData: StockMapping[] = [
     "companyid": "6634",
     "tickertape_sid": "HISR",
     "fincode": 190018,
-    "scripcode": 590018
+    "scripcode": 590018,
+    "cocode": 6537
   },
   {
     "name": "Hitech Corporation Limited",
@@ -18674,7 +20112,8 @@ const stockData: StockMapping[] = [
     "companyid": "10640",
     "tickertape_sid": "HITE",
     "fincode": 126217,
-    "scripcode": 526217
+    "scripcode": 526217,
+    "cocode": 3250
   },
   {
     "name": "HLE Glascoat Limited",
@@ -18687,7 +20126,8 @@ const stockData: StockMapping[] = [
     "companyid": "10158",
     "tickertape_sid": "HLE",
     "fincode": 122215,
-    "scripcode": 522215
+    "scripcode": 522215,
+    "cocode": 3646
   },
   {
     "name": "HMT Limited",
@@ -18700,7 +20140,8 @@ const stockData: StockMapping[] = [
     "companyid": "11937",
     "tickertape_sid": "HMTL",
     "fincode": 100191,
-    "scripcode": 500191
+    "scripcode": 500191,
+    "cocode": 2323
   },
   {
     "name": "Hindprakash Industries Limited",
@@ -18713,7 +20154,8 @@ const stockData: StockMapping[] = [
     "companyid": "1960112",
     "tickertape_sid": "HINP",
     "fincode": 295957,
-    "scripcode": 543645
+    "scripcode": 543645,
+    "cocode": 74529
   },
   {
     "name": "Hubtown Limited",
@@ -18726,7 +20168,8 @@ const stockData: StockMapping[] = [
     "companyid": "18870",
     "tickertape_sid": "HUBT",
     "fincode": 132799,
-    "scripcode": 532799
+    "scripcode": 532799,
+    "cocode": 26456
   },
   {
     "name": "Hybrid Financial Services Limited",
@@ -18739,7 +20182,8 @@ const stockData: StockMapping[] = [
     "companyid": "9390",
     "tickertape_sid": "MFCL",
     "fincode": 100262,
-    "scripcode": 500262
+    "scripcode": 500262,
+    "cocode": 4389
   },
   {
     "name": "ICDS Limited",
@@ -18752,7 +20196,8 @@ const stockData: StockMapping[] = [
     "companyid": "12123",
     "tickertape_sid": "ICDS",
     "fincode": 111194,
-    "scripcode": 511194
+    "scripcode": 511194,
+    "cocode": 1419
   },
   {
     "name": "Ice Make Refrigeration Limited",
@@ -18765,7 +20210,8 @@ const stockData: StockMapping[] = [
     "companyid": "67222",
     "tickertape_sid": "ICEM",
     "fincode": 287771,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 71704
   },
   {
     "name": "IFB Agro Industries Limited",
@@ -18778,7 +20224,8 @@ const stockData: StockMapping[] = [
     "companyid": "13610",
     "tickertape_sid": "IFBA",
     "fincode": 107438,
-    "scripcode": 507438
+    "scripcode": 507438,
+    "cocode": 840
   },
   {
     "name": "Industrial Investment Trust Limited",
@@ -18791,7 +20238,8 @@ const stockData: StockMapping[] = [
     "companyid": "12239",
     "tickertape_sid": "INDI",
     "fincode": 101295,
-    "scripcode": 501295
+    "scripcode": 501295,
+    "cocode": 2671
   },
   {
     "name": "IL&FS Engineering and Construction Company Limited",
@@ -18804,7 +20252,8 @@ const stockData: StockMapping[] = [
     "companyid": "19811",
     "tickertape_sid": "ILFE",
     "fincode": 132907,
-    "scripcode": 532907
+    "scripcode": 532907,
+    "cocode": 18014
   },
   {
     "name": "IL&FS Transportation Networks Limited",
@@ -18817,7 +20266,8 @@ const stockData: StockMapping[] = [
     "companyid": "31106",
     "tickertape_sid": "ILFT",
     "fincode": 210277,
-    "scripcode": 533177
+    "scripcode": 533177,
+    "cocode": 34263
   },
   {
     "name": "India Motor Parts and Accessories Limited",
@@ -18830,7 +20280,8 @@ const stockData: StockMapping[] = [
     "companyid": "12061",
     "tickertape_sid": "IMPA",
     "fincode": 190065,
-    "scripcode": 590065
+    "scripcode": 590065,
+    "cocode": 1945
   },
   {
     "name": "Impex Ferro Tech Limited",
@@ -18843,7 +20294,8 @@ const stockData: StockMapping[] = [
     "companyid": "16155",
     "tickertape_sid": "IMFT",
     "fincode": 132614,
-    "scripcode": 532614
+    "scripcode": 532614,
+    "cocode": 25457
   },
   {
     "name": "INCREDIBLE INDUSTRIES LIMITED",
@@ -18856,7 +20308,8 @@ const stockData: StockMapping[] = [
     "companyid": "45181",
     "tickertape_sid": "ADNK",
     "fincode": 242786,
-    "scripcode": 538365
+    "scripcode": 538365,
+    "cocode": 26063
   },
   {
     "name": "Indbank Merchant Banking Services Limited",
@@ -18869,7 +20322,8 @@ const stockData: StockMapping[] = [
     "companyid": "10521",
     "tickertape_sid": "IMBS",
     "fincode": 111473,
-    "scripcode": 511473
+    "scripcode": 511473,
+    "cocode": 3708
   },
   {
     "name": "Indian Card Clothing Company Limited",
@@ -18882,7 +20336,8 @@ const stockData: StockMapping[] = [
     "companyid": "13572",
     "tickertape_sid": "IDIC",
     "fincode": 109692,
-    "scripcode": 509692
+    "scripcode": 509692,
+    "cocode": 278
   },
   {
     "name": "Indo Borax & Chemicals Limited",
@@ -18895,7 +20350,8 @@ const stockData: StockMapping[] = [
     "companyid": "10775",
     "tickertape_sid": "INDOB",
     "fincode": 124342,
-    "scripcode": 524342
+    "scripcode": 524342,
+    "cocode": 2963
   },
   {
     "name": "Indo Thai Securities Limited",
@@ -18908,7 +20364,8 @@ const stockData: StockMapping[] = [
     "companyid": "34724",
     "fincode": 224777,
     "scripcode": 533676,
-    "tickertape_sid": "ITSL"
+    "tickertape_sid": "ITSL",
+    "cocode": 41238
   },
   {
     "name": "Indowind Energy Limited",
@@ -18921,7 +20378,8 @@ const stockData: StockMapping[] = [
     "companyid": "728",
     "tickertape_sid": "INWI",
     "fincode": 132894,
-    "scripcode": 532894
+    "scripcode": 532894,
+    "cocode": 24835
   },
   {
     "name": "Indraprastha Medical Corporation Limited",
@@ -18934,7 +20392,8 @@ const stockData: StockMapping[] = [
     "companyid": "5015",
     "tickertape_sid": "IMCL",
     "fincode": 132150,
-    "scripcode": 532150
+    "scripcode": 532150,
+    "cocode": 12977
   },
   {
     "name": "Ind-Swift Laboratories Limited",
@@ -18947,7 +20406,8 @@ const stockData: StockMapping[] = [
     "companyid": "4788",
     "tickertape_sid": "ISLB",
     "fincode": 132305,
-    "scripcode": 532305
+    "scripcode": 532305,
+    "cocode": 7927
   },
   {
     "name": "Indian Terrain Fashions Limited",
@@ -18960,7 +20420,8 @@ const stockData: StockMapping[] = [
     "companyid": "32651",
     "tickertape_sid": "ITFL",
     "fincode": 222623,
-    "scripcode": 533329
+    "scripcode": 533329,
+    "cocode": 38700
   },
   {
     "name": "InfoBeans Technologies Limited",
@@ -18973,7 +20434,8 @@ const stockData: StockMapping[] = [
     "companyid": "59671",
     "tickertape_sid": "IFOB",
     "fincode": 275220,
-    "scripcode": 543644
+    "scripcode": 543644,
+    "cocode": 65878
   },
   {
     "name": "Inspirisys Solutions Limited",
@@ -18986,7 +20448,8 @@ const stockData: StockMapping[] = [
     "companyid": "1181",
     "tickertape_sid": "INSP",
     "fincode": 132774,
-    "scripcode": 532774
+    "scripcode": 532774,
+    "cocode": 25664
   },
   {
     "name": "Intense Technologies Limited",
@@ -18999,7 +20462,8 @@ const stockData: StockMapping[] = [
     "companyid": "4366",
     "tickertape_sid": "INTN",
     "fincode": 132326,
-    "scripcode": 532326
+    "scripcode": 532326,
+    "cocode": 20014
   },
   {
     "name": "International Conveyors Limited",
@@ -19012,7 +20476,8 @@ const stockData: StockMapping[] = [
     "companyid": "11691",
     "tickertape_sid": "INTL",
     "fincode": 109709,
-    "scripcode": 509709
+    "scripcode": 509709,
+    "cocode": 5804
   },
   {
     "name": "Inventure Growth & Securities Limited",
@@ -19025,7 +20490,8 @@ const stockData: StockMapping[] = [
     "companyid": "34185",
     "tickertape_sid": "IGSL",
     "fincode": 220196,
-    "scripcode": 533506
+    "scripcode": 533506,
+    "cocode": 22783
   },
   {
     "name": "IOL Chemicals and Pharmaceuticals Limited",
@@ -19038,7 +20504,8 @@ const stockData: StockMapping[] = [
     "companyid": "7212",
     "fincode": 124164,
     "scripcode": 524164,
-    "tickertape_sid": "IOLC"
+    "tickertape_sid": "IOLC",
+    "cocode": 1973
   },
   {
     "name": "Iris Business Services Limited",
@@ -19051,7 +20518,8 @@ const stockData: StockMapping[] = [
     "companyid": "42040",
     "tickertape_sid": "IRI",
     "fincode": 225905,
-    "scripcode": 540735
+    "scripcode": 540735,
+    "cocode": 69022
   },
   {
     "name": "Iris Clothings Limited",
@@ -19064,7 +20532,8 @@ const stockData: StockMapping[] = [
     "companyid": "69151",
     "fincode": 291776,
     "scripcode": 0,
-    "tickertape_sid": "IRIC"
+    "tickertape_sid": "IRIC",
+    "cocode": 73234
   },
   {
     "name": "Intrasoft Technologies Limited",
@@ -19077,7 +20546,8 @@ const stockData: StockMapping[] = [
     "companyid": "31138",
     "tickertape_sid": "INSO",
     "fincode": 219644,
-    "scripcode": 533181
+    "scripcode": 533181,
+    "cocode": 20710
   },
   {
     "name": "IL&FS Investment Managers Limited",
@@ -19090,7 +20560,8 @@ const stockData: StockMapping[] = [
     "companyid": "12694",
     "tickertape_sid": "ILFS",
     "fincode": 111208,
-    "scripcode": 511208
+    "scripcode": 511208,
+    "cocode": 1710
   },
   {
     "name": "IVP Limited",
@@ -19103,7 +20574,8 @@ const stockData: StockMapping[] = [
     "companyid": "13555",
     "tickertape_sid": "IVPL",
     "fincode": 107580,
-    "scripcode": 507580
+    "scripcode": 507580,
+    "cocode": 302
   },
   {
     "name": "IZMO Limited",
@@ -19116,7 +20588,8 @@ const stockData: StockMapping[] = [
     "companyid": "4320",
     "tickertape_sid": "IZMO",
     "fincode": 132341,
-    "scripcode": 532341
+    "scripcode": 532341,
+    "cocode": 16819
   },
   {
     "name": "Nandani Creation Limited",
@@ -19129,7 +20602,8 @@ const stockData: StockMapping[] = [
     "companyid": "65127",
     "tickertape_sid": "NANA",
     "fincode": 283136,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 68799
   },
   {
     "name": "Jash Engineering Limited",
@@ -19142,7 +20616,8 @@ const stockData: StockMapping[] = [
     "companyid": "47196",
     "fincode": 229403,
     "scripcode": 544402,
-    "tickertape_sid": "JSHE"
+    "tickertape_sid": "JSHE",
+    "cocode": 39683
   },
   {
     "name": "Jayshree Tea & Industries Limited",
@@ -19155,7 +20630,8 @@ const stockData: StockMapping[] = [
     "companyid": "13516",
     "tickertape_sid": "JYST",
     "fincode": 109715,
-    "scripcode": 509715
+    "scripcode": 509715,
+    "cocode": 311
   },
   {
     "name": "Jet Freight Logistics Limited",
@@ -19168,7 +20644,8 @@ const stockData: StockMapping[] = [
     "companyid": "62450",
     "tickertape_sid": "JETR",
     "fincode": 283812,
-    "scripcode": 543420
+    "scripcode": 543420,
+    "cocode": 68972
   },
   {
     "name": "JHS Svendgaard Laboratories Limited",
@@ -19181,7 +20658,8 @@ const stockData: StockMapping[] = [
     "companyid": "15363",
     "tickertape_sid": "JHSS",
     "fincode": 132771,
-    "scripcode": 532771
+    "scripcode": 532771,
+    "cocode": 27325
   },
   {
     "name": "Jindal Photo Limited",
@@ -19194,7 +20672,8 @@ const stockData: StockMapping[] = [
     "companyid": "15844",
     "tickertape_sid": "JINP",
     "fincode": 132624,
-    "scripcode": 532624
+    "scripcode": 532624,
+    "cocode": 24941
   },
   {
     "name": "JITF Infralogistics Limited",
@@ -19207,7 +20686,8 @@ const stockData: StockMapping[] = [
     "companyid": "38397",
     "tickertape_sid": "JITF",
     "fincode": 254723,
-    "scripcode": 540311
+    "scripcode": 540311,
+    "cocode": 43205
   },
   {
     "name": "Jullundur Motor Agency (Delhi) Limited",
@@ -19220,7 +20700,8 @@ const stockData: StockMapping[] = [
     "companyid": "6323",
     "tickertape_sid": "JULL",
     "fincode": 208508,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 6481
   },
   {
     "name": "Jocil Limited",
@@ -19233,7 +20714,8 @@ const stockData: StockMapping[] = [
     "companyid": "7875",
     "tickertape_sid": "JOCI",
     "fincode": 212123,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 6599
   },
   {
     "name": "Jindal Poly Investment and Finance Company Limited",
@@ -19246,7 +20728,8 @@ const stockData: StockMapping[] = [
     "companyid": "48272",
     "tickertape_sid": "JINL",
     "fincode": 246197,
-    "scripcode": 536773
+    "scripcode": 536773,
+    "cocode": 43863
   },
   {
     "name": "Jyoti Structures Limited",
@@ -19259,7 +20742,8 @@ const stockData: StockMapping[] = [
     "companyid": "13510",
     "tickertape_sid": "JYTS",
     "fincode": 113250,
-    "scripcode": 513250
+    "scripcode": 513250,
+    "cocode": 1196
   },
   {
     "name": "Kakatiya Cement Sugar & Industries Limited",
@@ -19272,7 +20756,8 @@ const stockData: StockMapping[] = [
     "companyid": "12309",
     "tickertape_sid": "KKTY",
     "fincode": 100234,
-    "scripcode": 500234
+    "scripcode": 500234,
+    "cocode": 1861
   },
   {
     "name": "Kalyani Forge Limited",
@@ -19285,7 +20770,8 @@ const stockData: StockMapping[] = [
     "companyid": "10386",
     "tickertape_sid": "KALF",
     "fincode": 113509,
-    "scripcode": 513509
+    "scripcode": 513509,
+    "cocode": 3464
   },
   {
     "name": "Kamat Hotels (I) Limited",
@@ -19298,7 +20784,8 @@ const stockData: StockMapping[] = [
     "companyid": "8642",
     "tickertape_sid": "KAMT",
     "fincode": 126668,
-    "scripcode": 526668
+    "scripcode": 526668,
+    "cocode": 4354
   },
   {
     "name": "Kanani Industries Limited",
@@ -19311,7 +20798,8 @@ const stockData: StockMapping[] = [
     "companyid": "4303",
     "tickertape_sid": "KANN",
     "fincode": 106184,
-    "scripcode": 506184
+    "scripcode": 506184,
+    "cocode": 7045
   },
   {
     "name": "Kanpur Plastipack Limited",
@@ -19324,7 +20812,8 @@ const stockData: StockMapping[] = [
     "companyid": "12520",
     "tickertape_sid": "KANP",
     "fincode": 107779,
-    "scripcode": 507779
+    "scripcode": 507779,
+    "cocode": 919
   },
   {
     "name": "Kapston Services Limited",
@@ -19337,7 +20826,8 @@ const stockData: StockMapping[] = [
     "companyid": "67726",
     "fincode": 288679,
     "scripcode": 0,
-    "tickertape_sid": "KAPS"
+    "tickertape_sid": "KAPS",
+    "cocode": 72327
   },
   {
     "name": "Karma Energy Limited",
@@ -19350,7 +20840,8 @@ const stockData: StockMapping[] = [
     "companyid": "34118",
     "tickertape_sid": "KRME",
     "fincode": 208532,
-    "scripcode": 533451
+    "scripcode": 533451,
+    "cocode": 39082
   },
   {
     "name": "Kaushalya Infrastructure Development Corporation Limited",
@@ -19363,7 +20854,8 @@ const stockData: StockMapping[] = [
     "companyid": "18752",
     "fincode": 200008,
     "scripcode": 532925,
-    "tickertape_sid": "KAUS"
+    "tickertape_sid": "KAUS",
+    "cocode": 27696
   },
   {
     "name": "Kaya Limited",
@@ -19376,7 +20868,8 @@ const stockData: StockMapping[] = [
     "companyid": "21946",
     "tickertape_sid": "KAYA",
     "fincode": 224770,
-    "scripcode": 539276
+    "scripcode": 539276,
+    "cocode": 26579
   },
   {
     "name": "KCP Limited",
@@ -19389,7 +20882,8 @@ const stockData: StockMapping[] = [
     "companyid": "13511",
     "tickertape_sid": "KCP",
     "fincode": 190066,
-    "scripcode": 590066
+    "scripcode": 590066,
+    "cocode": 316
   },
   {
     "name": "KCP Sugar and Industries Corporation Limited",
@@ -19402,7 +20896,8 @@ const stockData: StockMapping[] = [
     "companyid": "4815",
     "tickertape_sid": "KCPS",
     "fincode": 190067,
-    "scripcode": 533192
+    "scripcode": 533192,
+    "cocode": 7820
   },
   {
     "name": "Kirloskar Electric Company Limited",
@@ -19415,7 +20910,8 @@ const stockData: StockMapping[] = [
     "companyid": "12195",
     "tickertape_sid": "KREL",
     "fincode": 190052,
-    "scripcode": 533193
+    "scripcode": 533193,
+    "cocode": 1781
   },
   {
     "name": "DSJ Keep Learning Limited",
@@ -19428,7 +20924,8 @@ const stockData: StockMapping[] = [
     "companyid": "8962",
     "tickertape_sid": "DLCM",
     "fincode": 126677,
-    "scripcode": 526677
+    "scripcode": 526677,
+    "cocode": 4368
   },
   {
     "name": "Kernex Microsystems (India) Limited",
@@ -19441,7 +20938,8 @@ const stockData: StockMapping[] = [
     "companyid": "17732",
     "tickertape_sid": "KMIL",
     "fincode": 132686,
-    "scripcode": 532686
+    "scripcode": 532686,
+    "cocode": 16305
   },
   {
     "name": "Keynote Financial Services Limited",
@@ -19454,7 +20952,8 @@ const stockData: StockMapping[] = [
     "companyid": "8863",
     "tickertape_sid": "KEYN",
     "fincode": 112597,
-    "scripcode": 512597
+    "scripcode": 512597,
+    "cocode": 4138
   },
   {
     "name": "Khadim India Limited",
@@ -19467,7 +20966,8 @@ const stockData: StockMapping[] = [
     "companyid": "18029",
     "tickertape_sid": "KHAD",
     "fincode": 200075,
-    "scripcode": 540775
+    "scripcode": 540775,
+    "cocode": 28291
   },
   {
     "name": "Khaitan (India) Limited",
@@ -19480,7 +20980,8 @@ const stockData: StockMapping[] = [
     "companyid": "11209",
     "tickertape_sid": "KHAI",
     "fincode": 190068,
-    "scripcode": 590068
+    "scripcode": 590068,
+    "cocode": 2412
   },
   {
     "name": "Khandwala Securities Limited",
@@ -19493,7 +20994,8 @@ const stockData: StockMapping[] = [
     "companyid": "5814",
     "tickertape_sid": "KHSE",
     "fincode": 131892,
-    "scripcode": 531892
+    "scripcode": 531892,
+    "cocode": 7255
   },
   {
     "name": "Kilitch Drugs (India) Limited",
@@ -19506,7 +21008,8 @@ const stockData: StockMapping[] = [
     "companyid": "10573",
     "tickertape_sid": "KIDI",
     "fincode": 124500,
-    "scripcode": 524500
+    "scripcode": 524500,
+    "cocode": 3630
   },
   {
     "name": "K.M.Sugar Mills Limited",
@@ -19519,7 +21022,8 @@ const stockData: StockMapping[] = [
     "companyid": "17641",
     "tickertape_sid": "KMSU",
     "fincode": 200037,
-    "scripcode": 532673
+    "scripcode": 532673,
+    "cocode": 26760
   },
   {
     "name": "Kothari Sugars And Chemicals Limited",
@@ -19532,7 +21036,8 @@ const stockData: StockMapping[] = [
     "companyid": "13464",
     "tickertape_sid": "KTSG",
     "fincode": 200033,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 341
   },
   {
     "name": "Kothari Petrochemicals Limited",
@@ -19545,7 +21050,8 @@ const stockData: StockMapping[] = [
     "companyid": "5350",
     "tickertape_sid": "KPOC",
     "fincode": 200034,
-    "scripcode": 532096
+    "scripcode": 532096,
+    "cocode": 12637
   },
   {
     "name": "Kothari Products Limited",
@@ -19558,7 +21064,8 @@ const stockData: StockMapping[] = [
     "companyid": "7988",
     "tickertape_sid": "KPRO",
     "fincode": 130299,
-    "scripcode": 530299
+    "scripcode": 530299,
+    "cocode": 4936
   },
   {
     "name": "Krebs Biochemicals and Industries Limited",
@@ -19571,7 +21078,8 @@ const stockData: StockMapping[] = [
     "companyid": "10574",
     "tickertape_sid": "KREB",
     "fincode": 124518,
-    "scripcode": 524518
+    "scripcode": 524518,
+    "cocode": 3697
   },
   {
     "name": "Kridhan Infra Limited",
@@ -19584,7 +21092,8 @@ const stockData: StockMapping[] = [
     "companyid": "34103",
     "tickertape_sid": "KRID",
     "fincode": 222797,
-    "scripcode": 533482
+    "scripcode": 533482,
+    "cocode": 40506
   },
   {
     "name": "Krishana Phoschem Limited",
@@ -19597,7 +21106,8 @@ const stockData: StockMapping[] = [
     "companyid": "40463",
     "fincode": 284634,
     "scripcode": 0,
-    "tickertape_sid": "KRPH"
+    "tickertape_sid": "KRPH",
+    "cocode": 35492
   },
   {
     "name": "Kriti Industries (India) Limited",
@@ -19610,7 +21120,8 @@ const stockData: StockMapping[] = [
     "companyid": "10212",
     "tickertape_sid": "KRITI",
     "fincode": 126423,
-    "scripcode": 526423
+    "scripcode": 526423,
+    "cocode": 3606
   },
   {
     "name": "Kritika Wires Limited",
@@ -19623,7 +21134,8 @@ const stockData: StockMapping[] = [
     "companyid": "40428",
     "tickertape_sid": "KRTK",
     "fincode": 289780,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 39102
   },
   {
     "name": "Kriti Nutrients Limited",
@@ -19636,7 +21148,8 @@ const stockData: StockMapping[] = [
     "companyid": "31535",
     "tickertape_sid": "KRIT",
     "fincode": 220919,
-    "scripcode": 533210
+    "scripcode": 533210,
+    "cocode": 28258
   },
   {
     "name": "Kaveri Seed Company Limited",
@@ -19649,7 +21162,8 @@ const stockData: StockMapping[] = [
     "companyid": "20272",
     "tickertape_sid": "KVRI",
     "fincode": 132899,
-    "scripcode": 532899
+    "scripcode": 532899,
+    "cocode": 28003
   },
   {
     "name": "Kshitij Polyline Limited",
@@ -19662,7 +21176,8 @@ const stockData: StockMapping[] = [
     "companyid": "69077",
     "tickertape_sid": "KSHT",
     "fincode": 290216,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 73261
   },
   {
     "name": "Lagnam Spintex Limited",
@@ -19675,7 +21190,8 @@ const stockData: StockMapping[] = [
     "companyid": "68881",
     "tickertape_sid": "LAGN",
     "fincode": 290473,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 73199
   },
   {
     "name": "Lakshmi Precision Screws Limited",
@@ -19688,7 +21204,8 @@ const stockData: StockMapping[] = [
     "companyid": "13445",
     "tickertape_sid": "LXPR",
     "fincode": 106079,
-    "scripcode": 506079
+    "scripcode": 506079,
+    "cocode": 347
   },
   {
     "name": "Lambodhara Textiles Limited",
@@ -19701,7 +21218,8 @@ const stockData: StockMapping[] = [
     "companyid": "6511",
     "tickertape_sid": "LAMB",
     "fincode": 190075,
-    "scripcode": 590075
+    "scripcode": 590075,
+    "cocode": 6600
   },
   {
     "name": "Lasa Supergenerics Limited",
@@ -19714,7 +21232,8 @@ const stockData: StockMapping[] = [
     "companyid": "65301",
     "tickertape_sid": "LASA",
     "fincode": 287316,
-    "scripcode": 540702
+    "scripcode": 540702,
+    "cocode": 67941
   },
   {
     "name": "Laxmi Cotspin Limited",
@@ -19727,7 +21246,8 @@ const stockData: StockMapping[] = [
     "companyid": "65733",
     "tickertape_sid": "LAXM",
     "fincode": 285015,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 35508
   },
   {
     "name": "LCC Infotech Limited",
@@ -19740,7 +21260,8 @@ const stockData: StockMapping[] = [
     "companyid": "5497",
     "tickertape_sid": "LCCI",
     "fincode": 132019,
-    "scripcode": 532019
+    "scripcode": 532019,
+    "cocode": 7484
   },
   {
     "name": "Lexus Granito (India) Limited",
@@ -19753,7 +21274,8 @@ const stockData: StockMapping[] = [
     "companyid": "60222",
     "tickertape_sid": "LEXU",
     "fincode": 287018,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 71041
   },
   {
     "name": "Lakshmi Finance & Industrial Corporation Limited",
@@ -19766,7 +21288,8 @@ const stockData: StockMapping[] = [
     "companyid": "4176",
     "tickertape_sid": "LFIC",
     "fincode": 221451,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 6285
   },
   {
     "name": "Libas Consumer Products Limited",
@@ -19779,7 +21302,8 @@ const stockData: StockMapping[] = [
     "companyid": "65471",
     "tickertape_sid": "LIBA",
     "fincode": 284132,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 68975
   },
   {
     "name": "Liberty Shoes Limited",
@@ -19792,7 +21316,8 @@ const stockData: StockMapping[] = [
     "companyid": "9036",
     "tickertape_sid": "LIBS",
     "fincode": 126596,
-    "scripcode": 526596
+    "scripcode": 526596,
+    "cocode": 4154
   },
   {
     "name": "Linc Limited",
@@ -19805,7 +21330,8 @@ const stockData: StockMapping[] = [
     "companyid": "7041",
     "fincode": 131241,
     "scripcode": 531241,
-    "tickertape_sid": "LINC"
+    "tickertape_sid": "LINC",
+    "cocode": 12382
   },
   {
     "name": "Lokesh Machines Limited",
@@ -19818,7 +21344,8 @@ const stockData: StockMapping[] = [
     "companyid": "16048",
     "tickertape_sid": "LOMA",
     "fincode": 132740,
-    "scripcode": 532740
+    "scripcode": 532740,
+    "cocode": 13320
   },
   {
     "name": "Lotus Eye Hospital and Institute Limited",
@@ -19831,7 +21358,8 @@ const stockData: StockMapping[] = [
     "companyid": "21510",
     "tickertape_sid": "LOTS",
     "fincode": 200080,
-    "scripcode": 532998
+    "scripcode": 532998,
+    "cocode": 28967
   },
   {
     "name": "Lovable Lingerie Limited",
@@ -19844,7 +21372,8 @@ const stockData: StockMapping[] = [
     "companyid": "33202",
     "tickertape_sid": "LOVA",
     "fincode": 222652,
-    "scripcode": 533343
+    "scripcode": 533343,
+    "cocode": 15871
   },
   {
     "name": "Loyal Textile Mills Limited",
@@ -19857,7 +21386,8 @@ const stockData: StockMapping[] = [
     "companyid": "11420",
     "tickertape_sid": "LOYA",
     "fincode": 114036,
-    "scripcode": 514036
+    "scripcode": 514036,
+    "cocode": 997
   },
   {
     "name": "Landmark Property Development Company Limited",
@@ -19870,7 +21400,8 @@ const stockData: StockMapping[] = [
     "companyid": "22062",
     "tickertape_sid": "LAND",
     "fincode": 205947,
-    "scripcode": 533012
+    "scripcode": 533012,
+    "cocode": 17714
   },
   {
     "name": "Lyka Labs Limited",
@@ -19883,7 +21414,8 @@ const stockData: StockMapping[] = [
     "companyid": "11921",
     "tickertape_sid": "LYKA",
     "fincode": 100259,
-    "scripcode": 500259
+    "scripcode": 500259,
+    "cocode": 677
   },
   {
     "name": "AURUS GEM CORPORATION LIMITED",
@@ -19896,7 +21428,8 @@ const stockData: StockMapping[] = [
     "companyid": "4775",
     "tickertape_sid": "LYPS",
     "fincode": 236500,
-    "scripcode": 534532
+    "scripcode": 534532,
+    "cocode": 18922
   },
   {
     "name": "Maan Aluminium Limited",
@@ -19909,7 +21442,8 @@ const stockData: StockMapping[] = [
     "companyid": "18693",
     "fincode": 132906,
     "scripcode": 532906,
-    "tickertape_sid": "MANA"
+    "tickertape_sid": "MANA",
+    "cocode": 28013
   },
   {
     "name": "Macpower CNC Machines Limited",
@@ -19922,7 +21456,8 @@ const stockData: StockMapping[] = [
     "companyid": "67604",
     "tickertape_sid": "MACP",
     "fincode": 216198,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 71778
   },
   {
     "name": "Madhav Marbles and Granites Limited",
@@ -19935,7 +21470,8 @@ const stockData: StockMapping[] = [
     "companyid": "11390",
     "tickertape_sid": "MDVM",
     "fincode": 115093,
-    "scripcode": 515093
+    "scripcode": 515093,
+    "cocode": 2521
   },
   {
     "name": "Madhucon Projects Limited",
@@ -19948,7 +21484,8 @@ const stockData: StockMapping[] = [
     "companyid": "6422",
     "tickertape_sid": "MAPR",
     "fincode": 131497,
-    "scripcode": 531497
+    "scripcode": 531497,
+    "cocode": 12208
   },
   {
     "name": "Madras Fertilizers Limited",
@@ -19961,7 +21498,8 @@ const stockData: StockMapping[] = [
     "companyid": "4801",
     "tickertape_sid": "MDFT",
     "fincode": 200032,
-    "scripcode": 590134
+    "scripcode": 590134,
+    "cocode": 5704
   },
   {
     "name": "Magadh Sugar & Energy Limited",
@@ -19974,7 +21512,8 @@ const stockData: StockMapping[] = [
     "companyid": "61308",
     "tickertape_sid": "MGAD",
     "fincode": 286955,
-    "scripcode": 540650
+    "scripcode": 540650,
+    "cocode": 65809
   },
   {
     "name": "Magnum Ventures Limited",
@@ -19987,7 +21526,8 @@ const stockData: StockMapping[] = [
     "companyid": "19275",
     "tickertape_sid": "MGNM",
     "fincode": 132896,
-    "scripcode": 532896
+    "scripcode": 532896,
+    "cocode": 27896
   },
   {
     "name": "Maha Rashtra Apex Corporation Limited",
@@ -20000,7 +21540,8 @@ const stockData: StockMapping[] = [
     "companyid": "11351",
     "tickertape_sid": "MAAC",
     "fincode": 123384,
-    "scripcode": 523384
+    "scripcode": 523384,
+    "cocode": 2060
   },
   {
     "name": "Mahamaya Steel Industries Limited",
@@ -20013,7 +21554,8 @@ const stockData: StockMapping[] = [
     "companyid": "10416",
     "tickertape_sid": "MAHA",
     "fincode": 113554,
-    "scripcode": 513554
+    "scripcode": 513554,
+    "cocode": 3609
   },
   {
     "name": "Mahindra EPC Irrigation Limited",
@@ -20026,7 +21568,8 @@ const stockData: StockMapping[] = [
     "companyid": "11065",
     "tickertape_sid": "MHID",
     "fincode": 123754,
-    "scripcode": 523754
+    "scripcode": 523754,
+    "cocode": 2786
   },
   {
     "name": "Maheshwari Logistics Limited",
@@ -20039,7 +21582,8 @@ const stockData: StockMapping[] = [
     "companyid": "49702",
     "tickertape_sid": "MAHW",
     "fincode": 233160,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 69690
   },
   {
     "name": "Maithan Alloys Limited",
@@ -20052,7 +21596,8 @@ const stockData: StockMapping[] = [
     "companyid": "2299",
     "tickertape_sid": "MAIT",
     "fincode": 200556,
-    "scripcode": 590078
+    "scripcode": 590078,
+    "cocode": 14741
   },
   {
     "name": "Mallcom (India) Limited",
@@ -20065,7 +21610,8 @@ const stockData: StockMapping[] = [
     "companyid": "2218",
     "tickertape_sid": "MAL",
     "fincode": 221128,
-    "scripcode": 539400
+    "scripcode": 539400,
+    "cocode": 19200
   },
   {
     "name": "Malu Paper Mills Limited",
@@ -20078,7 +21624,8 @@ const stockData: StockMapping[] = [
     "companyid": "15273",
     "tickertape_sid": "MALP",
     "fincode": 132728,
-    "scripcode": 532728
+    "scripcode": 532728,
+    "cocode": 27231
   },
   {
     "name": "Manaksia Aluminium Company Limited",
@@ -20091,7 +21638,8 @@ const stockData: StockMapping[] = [
     "companyid": "34545",
     "tickertape_sid": "MANL",
     "fincode": 268722,
-    "scripcode": 539045
+    "scripcode": 539045,
+    "cocode": 64845
   },
   {
     "name": "Manaksia Coated Metals & Industries Limited",
@@ -20104,7 +21652,8 @@ const stockData: StockMapping[] = [
     "companyid": "34547",
     "tickertape_sid": "MANC",
     "fincode": 268723,
-    "scripcode": 539046
+    "scripcode": 539046,
+    "cocode": 64847
   },
   {
     "name": "Manaksia Steels Limited",
@@ -20117,7 +21666,8 @@ const stockData: StockMapping[] = [
     "companyid": "34553",
     "tickertape_sid": "MANM",
     "fincode": 268726,
-    "scripcode": 539044
+    "scripcode": 539044,
+    "cocode": 64846
   },
   {
     "name": "Mangalam Drugs And Organics Limited",
@@ -20130,7 +21680,8 @@ const stockData: StockMapping[] = [
     "companyid": "16458",
     "tickertape_sid": "MADR",
     "fincode": 132637,
-    "scripcode": 532637
+    "scripcode": 532637,
+    "cocode": 20249
   },
   {
     "name": "Manomay Tex India Limited",
@@ -20143,7 +21694,8 @@ const stockData: StockMapping[] = [
     "companyid": "65700",
     "tickertape_sid": "MAN",
     "fincode": 284678,
-    "scripcode": 540396
+    "scripcode": 540396,
+    "cocode": 70199
   },
   {
     "name": "Mangalam Organics Limited",
@@ -20156,7 +21708,8 @@ const stockData: StockMapping[] = [
     "companyid": "8748",
     "tickertape_sid": "MANOR",
     "fincode": 114418,
-    "scripcode": 514418
+    "scripcode": 514418,
+    "cocode": 4034
   },
   {
     "name": "Manugraph India Limited",
@@ -20169,7 +21722,8 @@ const stockData: StockMapping[] = [
     "companyid": "12697",
     "tickertape_sid": "MNUG",
     "fincode": 105324,
-    "scripcode": 505324
+    "scripcode": 505324,
+    "cocode": 355
   },
   {
     "name": "Maral Overseas Limited",
@@ -20182,7 +21736,8 @@ const stockData: StockMapping[] = [
     "companyid": "12181",
     "tickertape_sid": "MARL",
     "fincode": 121018,
-    "scripcode": 521018
+    "scripcode": 521018,
+    "cocode": 2198
   },
   {
     "name": "Marine Electricals (India) Limited",
@@ -20195,7 +21750,8 @@ const stockData: StockMapping[] = [
     "companyid": "69078",
     "tickertape_sid": "MARN",
     "fincode": 291578,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 38996
   },
   {
     "name": "Marksans Pharma Limited",
@@ -20208,7 +21764,8 @@ const stockData: StockMapping[] = [
     "companyid": "10542",
     "tickertape_sid": "MARK",
     "fincode": 124404,
-    "scripcode": 524404
+    "scripcode": 524404,
+    "cocode": 3285
   },
   {
     "name": "Mask Investments Limited",
@@ -20221,7 +21778,8 @@ const stockData: StockMapping[] = [
     "companyid": "5004",
     "tickertape_sid": "MASK",
     "fincode": 283341,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 54840
   },
   {
     "name": "Mawana Sugars Limited",
@@ -20234,7 +21792,8 @@ const stockData: StockMapping[] = [
     "companyid": "12127",
     "tickertape_sid": "MAWS",
     "fincode": 123371,
-    "scripcode": 523371
+    "scripcode": 523371,
+    "cocode": 2338
   },
   {
     "name": "Max India Limited",
@@ -20247,7 +21806,8 @@ const stockData: StockMapping[] = [
     "companyid": "1986443",
     "tickertape_sid": "MAII",
     "fincode": 299122,
-    "scripcode": 543223
+    "scripcode": 543223,
+    "cocode": 74807
   },
   {
     "name": "Mazda Limited",
@@ -20260,7 +21820,8 @@ const stockData: StockMapping[] = [
     "companyid": "10860",
     "fincode": 123792,
     "scripcode": 523792,
-    "tickertape_sid": "MAZD"
+    "tickertape_sid": "MAZD",
+    "cocode": 2838
   },
   {
     "name": "Madhya Bharat Agro Products Limited",
@@ -20273,7 +21834,8 @@ const stockData: StockMapping[] = [
     "companyid": "50475",
     "fincode": 213513,
     "scripcode": 0,
-    "tickertape_sid": "MADY"
+    "tickertape_sid": "MADY",
+    "cocode": 41290
   },
   {
     "name": "MBL Infrastructure Limited",
@@ -20286,7 +21848,8 @@ const stockData: StockMapping[] = [
     "companyid": "30660",
     "tickertape_sid": "MBLI",
     "fincode": 219780,
-    "scripcode": 533152
+    "scripcode": 533152,
+    "cocode": 27558
   },
   {
     "name": "Madhav Copper Limited",
@@ -20299,7 +21862,8 @@ const stockData: StockMapping[] = [
     "companyid": "65528",
     "tickertape_sid": "MADC",
     "fincode": 284404,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 69689
   },
   {
     "name": "Medico Remedies Limited",
@@ -20312,7 +21876,8 @@ const stockData: StockMapping[] = [
     "companyid": "67439",
     "tickertape_sid": "MED",
     "fincode": 216273,
-    "scripcode": 540937
+    "scripcode": 540937,
+    "cocode": 71781
   },
   {
     "name": "Megastar Foods Limited",
@@ -20325,7 +21890,8 @@ const stockData: StockMapping[] = [
     "companyid": "67947",
     "tickertape_sid": "MEG",
     "fincode": 289483,
-    "scripcode": 541352
+    "scripcode": 541352,
+    "cocode": 72624
   },
   {
     "name": "MEP Infrastructure Developers Limited",
@@ -20338,7 +21904,8 @@ const stockData: StockMapping[] = [
     "companyid": "59894",
     "tickertape_sid": "MPIN",
     "fincode": 271118,
-    "scripcode": 539126
+    "scripcode": 539126,
+    "cocode": 34020
   },
   {
     "name": "Mangalam Global Enterprise Limited",
@@ -20351,7 +21918,8 @@ const stockData: StockMapping[] = [
     "companyid": "1959200",
     "fincode": 296148,
     "scripcode": 544273,
-    "tickertape_sid": "MANP"
+    "tickertape_sid": "MANP",
+    "cocode": 74592
   },
   {
     "name": "Mahalaxmi Rubtech Limited",
@@ -20364,7 +21932,8 @@ const stockData: StockMapping[] = [
     "companyid": "9091",
     "tickertape_sid": "MHL",
     "fincode": 114450,
-    "scripcode": 514450
+    "scripcode": 514450,
+    "cocode": 4319
   },
   {
     "name": "MIC Electronics Limited",
@@ -20377,7 +21946,8 @@ const stockData: StockMapping[] = [
     "companyid": "18167",
     "tickertape_sid": "MELC",
     "fincode": 132850,
-    "scripcode": 532850
+    "scripcode": 532850,
+    "cocode": 27654
   },
   {
     "name": "Mindteck (India) Limited",
@@ -20390,7 +21960,8 @@ const stockData: StockMapping[] = [
     "companyid": "10609",
     "tickertape_sid": "MDTK",
     "fincode": 117344,
-    "scripcode": 517344
+    "scripcode": 517344,
+    "cocode": 3210
   },
   {
     "name": "MITCON Consultancy & Engineering Services Limited",
@@ -20403,7 +21974,8 @@ const stockData: StockMapping[] = [
     "companyid": "46145",
     "tickertape_sid": "MITC",
     "fincode": 222968,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 43822
   },
   {
     "name": "Mittal Life Style Limited",
@@ -20416,7 +21988,8 @@ const stockData: StockMapping[] = [
     "companyid": "67713",
     "fincode": 288717,
     "scripcode": 0,
-    "tickertape_sid": "MITT"
+    "tickertape_sid": "MITT",
+    "cocode": 71776
   },
   {
     "name": "MMP Industries Limited",
@@ -20429,7 +22002,8 @@ const stockData: StockMapping[] = [
     "companyid": "55881",
     "tickertape_sid": "MMPI",
     "fincode": 208662,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 25339
   },
   {
     "name": "Modi Rubber Limited",
@@ -20442,7 +22016,8 @@ const stockData: StockMapping[] = [
     "companyid": "13388",
     "tickertape_sid": "MODI",
     "fincode": 100890,
-    "scripcode": 500890
+    "scripcode": 500890,
+    "cocode": 387
   },
   {
     "name": "MODISON LIMITED",
@@ -20455,7 +22030,8 @@ const stockData: StockMapping[] = [
     "companyid": "4647",
     "tickertape_sid": "MODIS",
     "fincode": 106261,
-    "scripcode": 506261
+    "scripcode": 506261,
+    "cocode": 7486
   },
   {
     "name": "Mohit Industries Limited",
@@ -20468,7 +22044,8 @@ const stockData: StockMapping[] = [
     "companyid": "11606",
     "tickertape_sid": "MOHT",
     "fincode": 131453,
-    "scripcode": 531453
+    "scripcode": 531453,
+    "cocode": 6730
   },
   {
     "name": "Moksh Ornaments Limited",
@@ -20481,7 +22058,8 @@ const stockData: StockMapping[] = [
     "companyid": "67321",
     "tickertape_sid": "MOKS",
     "fincode": 287926,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 71767
   },
   {
     "name": "Mold-Tek Technologies Limited",
@@ -20494,7 +22072,8 @@ const stockData: StockMapping[] = [
     "companyid": "10599",
     "tickertape_sid": "MOLD",
     "fincode": 126263,
-    "scripcode": 526263
+    "scripcode": 526263,
+    "cocode": 3282
   },
   {
     "name": "Morarjee Textiles Limited",
@@ -20507,7 +22086,8 @@ const stockData: StockMapping[] = [
     "companyid": "13048",
     "tickertape_sid": "MORT",
     "fincode": 132621,
-    "scripcode": 532621
+    "scripcode": 532621,
+    "cocode": 13267
   },
   {
     "name": "Morepen Laboratories Limited",
@@ -20520,7 +22100,8 @@ const stockData: StockMapping[] = [
     "companyid": "11215",
     "tickertape_sid": "MORL",
     "fincode": 100288,
-    "scripcode": 500288
+    "scripcode": 500288,
+    "cocode": 2685
   },
   {
     "name": "The Motor & General Finance Limited",
@@ -20533,7 +22114,8 @@ const stockData: StockMapping[] = [
     "companyid": "11437",
     "tickertape_sid": "MGF",
     "fincode": 101343,
-    "scripcode": 501343
+    "scripcode": 501343,
+    "cocode": 1938
   },
   {
     "name": "MSP Steel & Power Limited",
@@ -20546,7 +22128,8 @@ const stockData: StockMapping[] = [
     "companyid": "16827",
     "tickertape_sid": "MSPO",
     "fincode": 132650,
-    "scripcode": 532650
+    "scripcode": 532650,
+    "cocode": 24833
   },
   {
     "name": "MT Educare Limited",
@@ -20559,7 +22142,8 @@ const stockData: StockMapping[] = [
     "companyid": "37726",
     "tickertape_sid": "MTED",
     "fincode": 210518,
-    "scripcode": 534312
+    "scripcode": 534312,
+    "cocode": 41312
   },
   {
     "name": "Munjal Auto Industries Limited",
@@ -20572,7 +22156,8 @@ const stockData: StockMapping[] = [
     "companyid": "13700",
     "tickertape_sid": "MUAU",
     "fincode": 120059,
-    "scripcode": 520059
+    "scripcode": 520059,
+    "cocode": 1075
   },
   {
     "name": "Murudeshwar Ceramics Limited",
@@ -20585,7 +22170,8 @@ const stockData: StockMapping[] = [
     "companyid": "13394",
     "tickertape_sid": "MURD",
     "fincode": 115037,
-    "scripcode": 515037
+    "scripcode": 515037,
+    "cocode": 1066
   },
   {
     "name": "Muthoot Capital Services Limited",
@@ -20598,7 +22184,8 @@ const stockData: StockMapping[] = [
     "companyid": "8235",
     "tickertape_sid": "MUTH",
     "fincode": 111766,
-    "scripcode": 511766
+    "scripcode": 511766,
+    "cocode": 4724
   },
   {
     "name": "Nagreeka Capital & Infrastructure Limited",
@@ -20611,7 +22198,8 @@ const stockData: StockMapping[] = [
     "companyid": "19656",
     "tickertape_sid": "NCIL",
     "fincode": 132895,
-    "scripcode": 532895
+    "scripcode": 532895,
+    "cocode": 27576
   },
   {
     "name": "Nagreeka Exports Limited",
@@ -20624,7 +22212,8 @@ const stockData: StockMapping[] = [
     "companyid": "10303",
     "tickertape_sid": "NAGR",
     "fincode": 121109,
-    "scripcode": 521109
+    "scripcode": 521109,
+    "cocode": 3453
   },
   {
     "name": "Nahar Capital and Financial Services Limited",
@@ -20637,7 +22226,8 @@ const stockData: StockMapping[] = [
     "companyid": "18395",
     "tickertape_sid": "NAHA",
     "fincode": 200126,
-    "scripcode": 532952
+    "scripcode": 532952,
+    "cocode": 27797
   },
   {
     "name": "Nahar Industrial Enterprises Limited",
@@ -20650,7 +22240,8 @@ const stockData: StockMapping[] = [
     "companyid": "13317",
     "tickertape_sid": "NHIE",
     "fincode": 119136,
-    "scripcode": 519136
+    "scripcode": 519136,
+    "cocode": 1186
   },
   {
     "name": "Narmada Agrobase Limited",
@@ -20663,7 +22254,8 @@ const stockData: StockMapping[] = [
     "companyid": "67768",
     "tickertape_sid": "NARD",
     "fincode": 288692,
-    "scripcode": 543643
+    "scripcode": 543643,
+    "cocode": 72120
   },
   {
     "name": "Nath Bio-Genes (India) Limited",
@@ -20676,7 +22268,8 @@ const stockData: StockMapping[] = [
     "companyid": "50720",
     "tickertape_sid": "NATB",
     "fincode": 200313,
-    "scripcode": 537291
+    "scripcode": 537291,
+    "cocode": 44041
   },
   {
     "name": "N. B. I. Industrial Finance Company Limited",
@@ -20689,7 +22282,8 @@ const stockData: StockMapping[] = [
     "companyid": "4924",
     "tickertape_sid": "NBII",
     "fincode": 225029,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 6485
   },
   {
     "name": "Naga Dhunseri Group Limited",
@@ -20702,7 +22296,8 @@ const stockData: StockMapping[] = [
     "companyid": "11620",
     "tickertape_sid": "NAGD",
     "fincode": 241884,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 2576
   },
   {
     "name": "Nandan Denim Limited",
@@ -20715,7 +22310,8 @@ const stockData: StockMapping[] = [
     "companyid": "19004",
     "fincode": 132641,
     "scripcode": 532641,
-    "tickertape_sid": "NANE"
+    "tickertape_sid": "NANE",
+    "cocode": 26604
   },
   {
     "name": "Ndr Auto Components Limited",
@@ -20728,7 +22324,8 @@ const stockData: StockMapping[] = [
     "companyid": "1959997",
     "tickertape_sid": "NDRA",
     "fincode": 298017,
-    "scripcode": 543214
+    "scripcode": 543214,
+    "cocode": 74755
   },
   {
     "name": "North Eastern Carrying Corporation Limited",
@@ -20741,7 +22338,8 @@ const stockData: StockMapping[] = [
     "companyid": "2390",
     "tickertape_sid": "NECC",
     "fincode": 208858,
-    "scripcode": 534615
+    "scripcode": 534615,
+    "cocode": 24258
   },
   {
     "name": "Nectar Lifesciences Limited",
@@ -20754,7 +22352,8 @@ const stockData: StockMapping[] = [
     "companyid": "16819",
     "tickertape_sid": "NECT",
     "fincode": 132649,
-    "scripcode": 532649
+    "scripcode": 532649,
+    "cocode": 23920
   },
   {
     "name": "Next Mediaworks Limited",
@@ -20767,7 +22366,8 @@ const stockData: StockMapping[] = [
     "companyid": "2610",
     "tickertape_sid": "NEXM",
     "fincode": 132416,
-    "scripcode": 532416
+    "scripcode": 532416,
+    "cocode": 21357
   },
   {
     "name": "Nakoda Group of Industries Limited",
@@ -20780,7 +22380,8 @@ const stockData: StockMapping[] = [
     "companyid": "67985",
     "tickertape_sid": "NGI",
     "fincode": 287435,
-    "scripcode": 541418
+    "scripcode": 541418,
+    "cocode": 71791
   },
   {
     "name": "NGL Fine-Chem Limited",
@@ -20793,7 +22394,8 @@ const stockData: StockMapping[] = [
     "companyid": "8412",
     "tickertape_sid": "NGL",
     "fincode": 124774,
-    "scripcode": 524774
+    "scripcode": 524774,
+    "cocode": 4558
   },
   {
     "name": "NRB Industrial Bearings Limited",
@@ -20806,7 +22408,8 @@ const stockData: StockMapping[] = [
     "companyid": "41082",
     "tickertape_sid": "NIBL",
     "fincode": 243201,
-    "scripcode": 535458
+    "scripcode": 535458,
+    "cocode": 41859
   },
   {
     "name": "Nila Infrastructures Limited",
@@ -20819,7 +22422,8 @@ const stockData: StockMapping[] = [
     "companyid": "7831",
     "tickertape_sid": "NHI",
     "fincode": 130377,
-    "scripcode": 530377
+    "scripcode": 530377,
+    "cocode": 5178
   },
   {
     "name": "Nila Spaces Limited",
@@ -20832,7 +22436,8 @@ const stockData: StockMapping[] = [
     "companyid": "68090",
     "tickertape_sid": "NILS",
     "fincode": 290380,
-    "scripcode": 542231
+    "scripcode": 542231,
+    "cocode": 71717
   },
   {
     "name": "NINtec Systems Limited",
@@ -20845,7 +22450,8 @@ const stockData: StockMapping[] = [
     "companyid": "64118",
     "tickertape_sid": "NIN",
     "fincode": 280473,
-    "scripcode": 539843
+    "scripcode": 539843,
+    "cocode": 67908
   },
   {
     "name": "Indo-National Limited",
@@ -20858,7 +22464,8 @@ const stockData: StockMapping[] = [
     "companyid": "13564",
     "tickertape_sid": "INNL",
     "fincode": 104058,
-    "scripcode": 504058
+    "scripcode": 504058,
+    "cocode": 667
   },
   {
     "name": "Niraj Cement Structurals Limited",
@@ -20871,7 +22478,8 @@ const stockData: StockMapping[] = [
     "companyid": "21412",
     "tickertape_sid": "NIRAJ",
     "fincode": 200089,
-    "scripcode": 532986
+    "scripcode": 532986,
+    "cocode": 28015
   },
   {
     "name": "Nitco Limited",
@@ -20884,7 +22492,8 @@ const stockData: StockMapping[] = [
     "companyid": "16016",
     "tickertape_sid": "NCOT",
     "fincode": 132722,
-    "scripcode": 532722
+    "scripcode": 532722,
+    "cocode": 13683
   },
   {
     "name": "Nitiraj Engineers Limited",
@@ -20897,7 +22506,8 @@ const stockData: StockMapping[] = [
     "companyid": "65620",
     "tickertape_sid": "NITR",
     "fincode": 284679,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 68910
   },
   {
     "name": "NK Industries Limited",
@@ -20910,7 +22520,8 @@ const stockData: StockMapping[] = [
     "companyid": "9033",
     "tickertape_sid": "NKIN",
     "fincode": 119494,
-    "scripcode": 519494
+    "scripcode": 519494,
+    "cocode": 4144
   },
   {
     "name": "Noida Toll Bridge Company Limited",
@@ -20923,7 +22534,8 @@ const stockData: StockMapping[] = [
     "companyid": "4318",
     "tickertape_sid": "NOID",
     "fincode": 132481,
-    "scripcode": 532481
+    "scripcode": 532481,
+    "cocode": 17515
   },
   {
     "name": "Norben Tea & Exports Limited",
@@ -20936,7 +22548,8 @@ const stockData: StockMapping[] = [
     "companyid": "9155",
     "tickertape_sid": "NTE",
     "fincode": 119528,
-    "scripcode": 519528
+    "scripcode": 519528,
+    "cocode": 4259
   },
   {
     "name": "N R Agarwal Industries Limited",
@@ -20949,7 +22562,8 @@ const stockData: StockMapping[] = [
     "companyid": "4968",
     "tickertape_sid": "NRAI",
     "fincode": 116082,
-    "scripcode": 516082
+    "scripcode": 516082,
+    "cocode": 4035
   },
   {
     "name": "Nupur Recyclers Limited",
@@ -20962,7 +22576,8 @@ const stockData: StockMapping[] = [
     "companyid": "2020544",
     "tickertape_sid": "NRL",
     "fincode": 303833,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 76259
   },
   {
     "name": "Nureca Limited",
@@ -20975,7 +22590,8 @@ const stockData: StockMapping[] = [
     "companyid": "2000018",
     "tickertape_sid": "NUR",
     "fincode": 300435,
-    "scripcode": 543264
+    "scripcode": 543264,
+    "cocode": 75228
   },
   {
     "name": "Orissa Bengal Carrier Limited",
@@ -20988,7 +22604,8 @@ const stockData: StockMapping[] = [
     "companyid": "67749",
     "tickertape_sid": "OBC",
     "fincode": 288619,
-    "scripcode": 541206
+    "scripcode": 541206,
+    "cocode": 72340
   },
   {
     "name": "Oil Country Tubular Limited",
@@ -21001,7 +22618,8 @@ const stockData: StockMapping[] = [
     "companyid": "13349",
     "tickertape_sid": "OCTL",
     "fincode": 100313,
-    "scripcode": 500313
+    "scripcode": 500313,
+    "cocode": 1190
   },
   {
     "name": "Onelife Capital Advisors Limited",
@@ -21014,7 +22632,8 @@ const stockData: StockMapping[] = [
     "companyid": "34725",
     "tickertape_sid": "ONEL",
     "fincode": 222898,
-    "scripcode": 533632
+    "scripcode": 533632,
+    "cocode": 40517
   },
   {
     "name": "One Point One Solutions Limited",
@@ -21027,7 +22646,8 @@ const stockData: StockMapping[] = [
     "companyid": "67273",
     "tickertape_sid": "ONEP",
     "fincode": 287842,
-    "scripcode": 544748
+    "scripcode": 544748,
+    "cocode": 71737
   },
   {
     "name": "Orbit Exports Limited",
@@ -21040,7 +22660,8 @@ const stockData: StockMapping[] = [
     "companyid": "8428",
     "tickertape_sid": "ORBE",
     "fincode": 112626,
-    "scripcode": 512626
+    "scripcode": 512626,
+    "cocode": 4524
   },
   {
     "name": "Oricon Enterprises Limited",
@@ -21053,7 +22674,8 @@ const stockData: StockMapping[] = [
     "companyid": "13359",
     "tickertape_sid": "OREN",
     "fincode": 113121,
-    "scripcode": 513121
+    "scripcode": 513121,
+    "cocode": 805
   },
   {
     "name": "Oriental Trimex Limited",
@@ -21066,7 +22688,8 @@ const stockData: StockMapping[] = [
     "companyid": "15743",
     "tickertape_sid": "ORTX",
     "fincode": 132817,
-    "scripcode": 532817
+    "scripcode": 532817,
+    "cocode": 27441
   },
   {
     "name": "Orient Electric Limited",
@@ -21079,7 +22702,8 @@ const stockData: StockMapping[] = [
     "companyid": "66440",
     "tickertape_sid": "ONTE",
     "fincode": 288401,
-    "scripcode": 541301
+    "scripcode": 541301,
+    "cocode": 71670
   },
   {
     "name": "Orient Press Limited",
@@ -21092,7 +22716,8 @@ const stockData: StockMapping[] = [
     "companyid": "10444",
     "tickertape_sid": "ORPR",
     "fincode": 126325,
-    "scripcode": 526325
+    "scripcode": 526325,
+    "cocode": 3349
   },
   {
     "name": "The Orissa Minerals Development Company Limited",
@@ -21105,7 +22730,8 @@ const stockData: StockMapping[] = [
     "companyid": "412",
     "tickertape_sid": "ORIS",
     "fincode": 205704,
-    "scripcode": 590086
+    "scripcode": 590086,
+    "cocode": 22980
   },
   {
     "name": "Osia Hyper Retail Limited",
@@ -21118,7 +22744,8 @@ const stockData: StockMapping[] = [
     "companyid": "1941117",
     "tickertape_sid": "OSIH",
     "fincode": 294424,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 74031
   },
   {
     "name": "Oswal Agro Mills Limited",
@@ -21131,7 +22758,8 @@ const stockData: StockMapping[] = [
     "companyid": "13315",
     "tickertape_sid": "OWAG",
     "fincode": 100317,
-    "scripcode": 500317
+    "scripcode": 500317,
+    "cocode": 425
   },
   {
     "name": "ShreeOswal Seeds And Chemicals Limited",
@@ -21144,7 +22772,8 @@ const stockData: StockMapping[] = [
     "companyid": "68073",
     "fincode": 289048,
     "scripcode": 0,
-    "tickertape_sid": "SHSE"
+    "tickertape_sid": "SHSE",
+    "cocode": 72445
   },
   {
     "name": "Palash Securities Limited",
@@ -21157,7 +22786,8 @@ const stockData: StockMapping[] = [
     "companyid": "61454",
     "tickertape_sid": "PAAS",
     "fincode": 286953,
-    "scripcode": 540648
+    "scripcode": 540648,
+    "cocode": 65835
   },
   {
     "name": "Palred Technologies Limited",
@@ -21170,7 +22800,8 @@ const stockData: StockMapping[] = [
     "companyid": "747",
     "tickertape_sid": "PALR",
     "fincode": 132521,
-    "scripcode": 532521
+    "scripcode": 532521,
+    "cocode": 24762
   },
   {
     "name": "Panache Digilife Limited",
@@ -21183,7 +22814,8 @@ const stockData: StockMapping[] = [
     "companyid": "65829",
     "tickertape_sid": "PNAC",
     "fincode": 285514,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 70224
   },
   {
     "name": "Pansari Developers Limited",
@@ -21196,7 +22828,8 @@ const stockData: StockMapping[] = [
     "companyid": "65141",
     "tickertape_sid": "PANR",
     "fincode": 283150,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 68804
   },
   {
     "name": "Par Drugs And Chemicals Limited",
@@ -21209,7 +22842,8 @@ const stockData: StockMapping[] = [
     "companyid": "55812",
     "tickertape_sid": "PARR",
     "fincode": 277780,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 66408
   },
   {
     "name": "Parag Milk Foods Limited",
@@ -21222,7 +22856,8 @@ const stockData: StockMapping[] = [
     "companyid": "45605",
     "tickertape_sid": "PAMF",
     "fincode": 224160,
-    "scripcode": 539889
+    "scripcode": 539889,
+    "cocode": 45144
   },
   {
     "name": "Paras Petrofils Limited",
@@ -21235,7 +22870,8 @@ const stockData: StockMapping[] = [
     "companyid": "8497",
     "tickertape_sid": "PARP",
     "fincode": 121246,
-    "scripcode": 521246
+    "scripcode": 521246,
+    "cocode": 4664
   },
   {
     "name": "Parsvnath Developers Limited",
@@ -21248,7 +22884,8 @@ const stockData: StockMapping[] = [
     "companyid": "15609",
     "tickertape_sid": "PARV",
     "fincode": 132780,
-    "scripcode": 532780
+    "scripcode": 532780,
+    "cocode": 24800
   },
   {
     "name": "Pasupati Acrylon Limited",
@@ -21261,7 +22898,8 @@ const stockData: StockMapping[] = [
     "companyid": "13293",
     "tickertape_sid": "PASUP",
     "fincode": 100456,
-    "scripcode": 500456
+    "scripcode": 500456,
+    "cocode": 1368
   },
   {
     "name": "Patel Integrated Logistics Limited",
@@ -21274,7 +22912,8 @@ const stockData: StockMapping[] = [
     "companyid": "10144",
     "tickertape_sid": "PATL",
     "fincode": 126381,
-    "scripcode": 526381
+    "scripcode": 526381,
+    "cocode": 3526
   },
   {
     "name": "Pudumjee Paper Products Limited",
@@ -21287,7 +22926,8 @@ const stockData: StockMapping[] = [
     "companyid": "61577",
     "tickertape_sid": "PUDJ",
     "fincode": 279871,
-    "scripcode": 539785
+    "scripcode": 539785,
+    "cocode": 65524
   },
   {
     "name": "Pearl Polymers Limited",
@@ -21300,7 +22940,8 @@ const stockData: StockMapping[] = [
     "companyid": "13304",
     "tickertape_sid": "PRLP",
     "fincode": 123260,
-    "scripcode": 523260
+    "scripcode": 523260,
+    "cocode": 1215
   },
   {
     "name": "PIL ITALICA LIFESTYLE LIMITED",
@@ -21313,7 +22954,8 @@ const stockData: StockMapping[] = [
     "companyid": "11062",
     "tickertape_sid": "PILI",
     "fincode": 100327,
-    "scripcode": 500327
+    "scripcode": 500327,
+    "cocode": 2817
   },
   {
     "name": "Pioneer Embroideries Limited",
@@ -21326,7 +22968,8 @@ const stockData: StockMapping[] = [
     "companyid": "10663",
     "tickertape_sid": "PIOE",
     "fincode": 114300,
-    "scripcode": 514300
+    "scripcode": 514300,
+    "cocode": 3188
   },
   {
     "name": "The Peria Karamalai Tea & Produce Company Limited",
@@ -21339,7 +22982,8 @@ const stockData: StockMapping[] = [
     "companyid": "12483",
     "tickertape_sid": "PERI",
     "fincode": 219224,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 770
   },
   {
     "name": "Plastiblends India Limited",
@@ -21352,7 +22996,8 @@ const stockData: StockMapping[] = [
     "companyid": "11213",
     "tickertape_sid": "PLST",
     "fincode": 123648,
-    "scripcode": 523648
+    "scripcode": 523648,
+    "cocode": 2638
   },
   {
     "name": "Pritish Nandy Communications Limited",
@@ -21365,7 +23010,8 @@ const stockData: StockMapping[] = [
     "companyid": "3552",
     "tickertape_sid": "PNCL",
     "fincode": 132387,
-    "scripcode": 532387
+    "scripcode": 532387,
+    "cocode": 15007
   },
   {
     "name": "Pondy Oxides & Chemicals Limited",
@@ -21378,7 +23024,8 @@ const stockData: StockMapping[] = [
     "companyid": "6304",
     "fincode": 132626,
     "scripcode": 532626,
-    "tickertape_sid": "PON"
+    "tickertape_sid": "PON",
+    "cocode": 14229
   },
   {
     "name": "Poddar Pigments Limited",
@@ -21391,7 +23038,8 @@ const stockData: StockMapping[] = [
     "companyid": "9017",
     "tickertape_sid": "PODR",
     "fincode": 124570,
-    "scripcode": 524570
+    "scripcode": 524570,
+    "cocode": 3826
   },
   {
     "name": "Ponni Sugars (Erode) Limited",
@@ -21404,7 +23052,8 @@ const stockData: StockMapping[] = [
     "companyid": "3211",
     "tickertape_sid": "PONS",
     "fincode": 132460,
-    "scripcode": 532460
+    "scripcode": 532460,
+    "cocode": 22202
   },
   {
     "name": "Prakash Pipes Limited",
@@ -21417,7 +23066,8 @@ const stockData: StockMapping[] = [
     "companyid": "1942055",
     "tickertape_sid": "PRAS",
     "fincode": 295245,
-    "scripcode": 542684
+    "scripcode": 542684,
+    "cocode": 74285
   },
   {
     "name": "Prajay Engineers Syndicate Limited",
@@ -21430,7 +23080,8 @@ const stockData: StockMapping[] = [
     "companyid": "6170",
     "tickertape_sid": "PRJE",
     "fincode": 131746,
-    "scripcode": 531746
+    "scripcode": 531746,
+    "cocode": 7383
   },
   {
     "name": "Prakash Steelage Limited",
@@ -21443,7 +23094,8 @@ const stockData: StockMapping[] = [
     "companyid": "31869",
     "tickertape_sid": "PRAA",
     "fincode": 216545,
-    "scripcode": 533239
+    "scripcode": 533239,
+    "cocode": 29574
   },
   {
     "name": "Praxis Home Retail Limited",
@@ -21456,7 +23108,8 @@ const stockData: StockMapping[] = [
     "companyid": "67236",
     "tickertape_sid": "PRAX",
     "fincode": 287819,
-    "scripcode": 540901
+    "scripcode": 540901,
+    "cocode": 70580
   },
   {
     "name": "Precot Limited",
@@ -21469,7 +23122,8 @@ const stockData: StockMapping[] = [
     "companyid": "12784",
     "tickertape_sid": "PREC",
     "fincode": 200030,
-    "scripcode": 521184
+    "scripcode": 521184,
+    "cocode": 1903
   },
   {
     "name": "Premier Limited",
@@ -21482,7 +23136,8 @@ const stockData: StockMapping[] = [
     "companyid": "",
     "tickertape_sid": "PRMI",
     "fincode": 100540,
-    "scripcode": 500540
+    "scripcode": 500540,
+    "cocode": 447
   },
   {
     "name": "Premier Polyfilm Limited",
@@ -21495,7 +23150,8 @@ const stockData: StockMapping[] = [
     "companyid": "10165",
     "fincode": 114354,
     "scripcode": 514354,
-    "tickertape_sid": "PRPF"
+    "tickertape_sid": "PRPF",
+    "cocode": 3538
   },
   {
     "name": "Prime Securities Limited",
@@ -21508,7 +23164,8 @@ const stockData: StockMapping[] = [
     "companyid": "9152",
     "tickertape_sid": "PRME",
     "fincode": 100337,
-    "scripcode": 500337
+    "scripcode": 500337,
+    "cocode": 4042
   },
   {
     "name": "Priti International Limited",
@@ -21521,7 +23178,8 @@ const stockData: StockMapping[] = [
     "companyid": "68082",
     "tickertape_sid": "PRNI",
     "fincode": 288695,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 72121
   },
   {
     "name": "Pritika Auto Industries Limited",
@@ -21534,7 +23192,8 @@ const stockData: StockMapping[] = [
     "companyid": "61854",
     "tickertape_sid": "PRIT",
     "fincode": 278578,
-    "scripcode": 539359
+    "scripcode": 539359,
+    "cocode": 66889
   },
   {
     "name": "PTL Enterprises Limited",
@@ -21547,7 +23206,8 @@ const stockData: StockMapping[] = [
     "companyid": "13259",
     "tickertape_sid": "PTLE",
     "fincode": 109220,
-    "scripcode": 509220
+    "scripcode": 509220,
+    "cocode": 1322
   },
   {
     "name": "Radhika Jeweltech Limited",
@@ -21560,7 +23220,8 @@ const stockData: StockMapping[] = [
     "companyid": "65062",
     "fincode": 282602,
     "scripcode": 540125,
-    "tickertape_sid": "RAD"
+    "tickertape_sid": "RAD",
+    "cocode": 68727
   },
   {
     "name": "Music Broadcast Limited",
@@ -21573,7 +23234,8 @@ const stockData: StockMapping[] = [
     "companyid": "50029",
     "tickertape_sid": "MUSI",
     "fincode": 221106,
-    "scripcode": 540366
+    "scripcode": 540366,
+    "cocode": 42741
   },
   {
     "name": "Rajnandini Metal Limited",
@@ -21586,7 +23248,8 @@ const stockData: StockMapping[] = [
     "companyid": "69069",
     "tickertape_sid": "RADN",
     "fincode": 290267,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 73125
   },
   {
     "name": "Raj Rayon Industries Limited",
@@ -21599,7 +23262,8 @@ const stockData: StockMapping[] = [
     "companyid": "7718",
     "tickertape_sid": "RRAY",
     "fincode": 130699,
-    "scripcode": 530699
+    "scripcode": 530699,
+    "cocode": 5128
   },
   {
     "name": "Rajshree Sugars & Chemicals Limited",
@@ -21612,7 +23276,8 @@ const stockData: StockMapping[] = [
     "companyid": "13231",
     "tickertape_sid": "RJSG",
     "fincode": 100354,
-    "scripcode": 500354
+    "scripcode": 500354,
+    "cocode": 1436
   },
   {
     "name": "Raj Television Network Limited",
@@ -21625,7 +23290,8 @@ const stockData: StockMapping[] = [
     "companyid": "15767",
     "tickertape_sid": "RATV",
     "fincode": 132826,
-    "scripcode": 532826
+    "scripcode": 532826,
+    "cocode": 17125
   },
   {
     "name": "Rama Phosphates Limited",
@@ -21638,7 +23304,8 @@ const stockData: StockMapping[] = [
     "companyid": "12770",
     "fincode": 124037,
     "scripcode": 524037,
-    "tickertape_sid": "RAMAH"
+    "tickertape_sid": "RAMAH",
+    "cocode": 1473
   },
   {
     "name": "Rana Sugars Limited",
@@ -21651,7 +23318,8 @@ const stockData: StockMapping[] = [
     "companyid": "10661",
     "tickertape_sid": "RNSG",
     "fincode": 107490,
-    "scripcode": 507490
+    "scripcode": 507490,
+    "cocode": 3356
   },
   {
     "name": "Regency Ceramics Limited",
@@ -21664,7 +23332,8 @@ const stockData: StockMapping[] = [
     "companyid": "13184",
     "tickertape_sid": "REGC",
     "fincode": 115018,
-    "scripcode": 515018
+    "scripcode": 515018,
+    "cocode": 831
   },
   {
     "name": "Reliance Chemotex Industries Limited",
@@ -21677,7 +23346,8 @@ const stockData: StockMapping[] = [
     "companyid": "12329",
     "tickertape_sid": "RELC",
     "fincode": 103162,
-    "scripcode": 503162
+    "scripcode": 503162,
+    "cocode": 1504
   },
   {
     "name": "Remsons Industries Limited",
@@ -21690,7 +23360,8 @@ const stockData: StockMapping[] = [
     "companyid": "7542",
     "fincode": 130919,
     "scripcode": 530919,
-    "tickertape_sid": "REIN"
+    "tickertape_sid": "REIN",
+    "cocode": 5266
   },
   {
     "name": "Rudrabhishek Enterprises Limited",
@@ -21703,7 +23374,8 @@ const stockData: StockMapping[] = [
     "companyid": "68520",
     "tickertape_sid": "RURD",
     "fincode": 289264,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 72477
   },
   {
     "name": "Reliance Home Finance Limited",
@@ -21716,7 +23388,8 @@ const stockData: StockMapping[] = [
     "companyid": "57942",
     "tickertape_sid": "RLIC",
     "fincode": 220748,
-    "scripcode": 540709
+    "scripcode": 540709,
+    "cocode": 38777
   },
   {
     "name": "Ritco Logistics Limited",
@@ -21729,7 +23402,8 @@ const stockData: StockMapping[] = [
     "companyid": "1850682",
     "tickertape_sid": "RITC",
     "fincode": 233554,
-    "scripcode": 542383
+    "scripcode": 542383,
+    "cocode": 33648
   },
   {
     "name": "Ravi Kumar Distilleries Limited",
@@ -21742,7 +23416,8 @@ const stockData: StockMapping[] = [
     "companyid": "33055",
     "tickertape_sid": "RAVK",
     "fincode": 209070,
-    "scripcode": 533294
+    "scripcode": 533294,
+    "cocode": 25805
   },
   {
     "name": "RKEC Projects Limited",
@@ -21755,7 +23430,8 @@ const stockData: StockMapping[] = [
     "companyid": "66908",
     "tickertape_sid": "RKEC",
     "fincode": 287352,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 69729
   },
   {
     "name": "Rollatainers Limited",
@@ -21768,7 +23444,8 @@ const stockData: StockMapping[] = [
     "companyid": "13165",
     "tickertape_sid": "RLTN",
     "fincode": 102448,
-    "scripcode": 502448
+    "scripcode": 502448,
+    "cocode": 484
   },
   {
     "name": "Raj Oil Mills Limited",
@@ -21781,7 +23458,8 @@ const stockData: StockMapping[] = [
     "companyid": "29155",
     "tickertape_sid": "RAJS",
     "fincode": 209040,
-    "scripcode": 533093
+    "scripcode": 533093,
+    "cocode": 26923
   },
   {
     "name": "Rossell India Limited",
@@ -21794,7 +23472,8 @@ const stockData: StockMapping[] = [
     "companyid": "4800",
     "tickertape_sid": "ROSS",
     "fincode": 219268,
-    "scripcode": 533168
+    "scripcode": 533168,
+    "cocode": 5745
   },
   {
     "name": "RPG Life Sciences Limited",
@@ -21807,7 +23486,8 @@ const stockData: StockMapping[] = [
     "companyid": "21505",
     "tickertape_sid": "RPGL",
     "fincode": 205250,
-    "scripcode": 532983
+    "scripcode": 532983,
+    "cocode": 29175
   },
   {
     "name": "R.P.P. Infra Projects Limited",
@@ -21820,7 +23500,8 @@ const stockData: StockMapping[] = [
     "companyid": "32964",
     "tickertape_sid": "RPPI",
     "fincode": 221213,
-    "scripcode": 533284
+    "scripcode": 533284,
+    "cocode": 36162
   },
   {
     "name": "Rajshree Polypack Limited",
@@ -21833,7 +23514,8 @@ const stockData: StockMapping[] = [
     "companyid": "68898",
     "fincode": 289006,
     "scripcode": 0,
-    "tickertape_sid": "RAJH"
+    "tickertape_sid": "RAJH",
+    "cocode": 72444
   },
   {
     "name": "R. S. Software (India) Limited",
@@ -21846,7 +23528,8 @@ const stockData: StockMapping[] = [
     "companyid": "10490",
     "tickertape_sid": "RSSI",
     "fincode": 117447,
-    "scripcode": 517447
+    "scripcode": 517447,
+    "cocode": 3888
   },
   {
     "name": "Ruchi Infrastructure Limited",
@@ -21859,7 +23542,8 @@ const stockData: StockMapping[] = [
     "companyid": "7748",
     "tickertape_sid": "RUCH",
     "fincode": 109020,
-    "scripcode": 509020
+    "scripcode": 509020,
+    "cocode": 1957
   },
   {
     "name": "Ruchira Papers Limited",
@@ -21872,7 +23556,8 @@ const stockData: StockMapping[] = [
     "companyid": "18210",
     "tickertape_sid": "RCHR",
     "fincode": 132785,
-    "scripcode": 532785
+    "scripcode": 532785,
+    "cocode": 27415
   },
   {
     "name": "Ravinder Heights Limited",
@@ -21885,7 +23570,8 @@ const stockData: StockMapping[] = [
     "companyid": "1992578",
     "tickertape_sid": "RVH",
     "fincode": 300179,
-    "scripcode": 543251
+    "scripcode": 543251,
+    "cocode": 75109
   },
   {
     "name": "Sadbhav Engineering Limited",
@@ -21898,7 +23584,8 @@ const stockData: StockMapping[] = [
     "companyid": "17871",
     "tickertape_sid": "SADE",
     "fincode": 132710,
-    "scripcode": 532710
+    "scripcode": 532710,
+    "cocode": 22137
   },
   {
     "name": "Sadbhav Infrastructure Project Limited",
@@ -21911,7 +23598,8 @@ const stockData: StockMapping[] = [
     "companyid": "30247",
     "tickertape_sid": "SADB",
     "fincode": 229458,
-    "scripcode": 539346
+    "scripcode": 539346,
+    "cocode": 42049
   },
   {
     "name": "Sagardeep Alloys Limited",
@@ -21924,7 +23612,8 @@ const stockData: StockMapping[] = [
     "companyid": "64202",
     "tickertape_sid": "SAGP",
     "fincode": 280966,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 68137
   },
   {
     "name": "Sakar Healthcare Limited",
@@ -21937,7 +23626,8 @@ const stockData: StockMapping[] = [
     "companyid": "56123",
     "tickertape_sid": "SAKA",
     "fincode": 283121,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 66415
   },
   {
     "name": "Sakthi Sugars Limited",
@@ -21950,7 +23640,8 @@ const stockData: StockMapping[] = [
     "companyid": "13135",
     "tickertape_sid": "SKSG",
     "fincode": 107315,
-    "scripcode": 507315
+    "scripcode": 507315,
+    "cocode": 771
   },
   {
     "name": "Saksoft Limited",
@@ -21963,7 +23654,8 @@ const stockData: StockMapping[] = [
     "companyid": "13045",
     "tickertape_sid": "SAKS",
     "fincode": 190051,
-    "scripcode": 590051
+    "scripcode": 590051,
+    "cocode": 26503
   },
   {
     "name": "Sakuma Exports Limited",
@@ -21976,7 +23668,8 @@ const stockData: StockMapping[] = [
     "companyid": "16050",
     "tickertape_sid": "SAKE",
     "fincode": 132713,
-    "scripcode": 532713
+    "scripcode": 532713,
+    "cocode": 26864
   },
   {
     "name": "Salona Cotspin Limited",
@@ -21989,7 +23682,8 @@ const stockData: StockMapping[] = [
     "companyid": "5648",
     "tickertape_sid": "SALO",
     "fincode": 190056,
-    "scripcode": 590056
+    "scripcode": 590056,
+    "cocode": 15798
   },
   {
     "name": "S.A.L. Steel Limited",
@@ -22002,7 +23696,8 @@ const stockData: StockMapping[] = [
     "companyid": "1090",
     "tickertape_sid": "SALS",
     "fincode": 132604,
-    "scripcode": 532604
+    "scripcode": 532604,
+    "cocode": 25263
   },
   {
     "name": "Salzer Electronics Limited",
@@ -22015,7 +23710,8 @@ const stockData: StockMapping[] = [
     "companyid": "12008",
     "tickertape_sid": "SALZ",
     "fincode": 117059,
-    "scripcode": 517059
+    "scripcode": 517059,
+    "cocode": 1889
   },
   {
     "name": "Sambhaav Media Limited",
@@ -22028,7 +23724,8 @@ const stockData: StockMapping[] = [
     "companyid": "7037",
     "tickertape_sid": "SMBH",
     "fincode": 111630,
-    "scripcode": 511630
+    "scripcode": 511630,
+    "cocode": 4476
   },
   {
     "name": "The Sandesh Limited",
@@ -22041,7 +23738,8 @@ const stockData: StockMapping[] = [
     "companyid": "8483",
     "tickertape_sid": "SNDH",
     "fincode": 126725,
-    "scripcode": 526725
+    "scripcode": 526725,
+    "cocode": 4537
   },
   {
     "name": "Agastya Energy and Infrastructure Limited",
@@ -22054,7 +23752,8 @@ const stockData: StockMapping[] = [
     "companyid": "39765",
     "tickertape_sid": "SNGN",
     "fincode": 252145,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 43657
   },
   {
     "name": "Sanwaria Consumer Limited",
@@ -22067,7 +23766,8 @@ const stockData: StockMapping[] = [
     "companyid": "10766",
     "tickertape_sid": "SNWR",
     "fincode": 119260,
-    "scripcode": 519260
+    "scripcode": 519260,
+    "cocode": 3173
   },
   {
     "name": "Sarla Performance Fibers Limited",
@@ -22080,7 +23780,8 @@ const stockData: StockMapping[] = [
     "companyid": "8081",
     "tickertape_sid": "SARL",
     "fincode": 126885,
-    "scripcode": 526885
+    "scripcode": 526885,
+    "cocode": 4761
   },
   {
     "name": "Sarveshwar Foods Limited",
@@ -22093,7 +23794,8 @@ const stockData: StockMapping[] = [
     "companyid": "53223",
     "fincode": 288576,
     "scripcode": 543688,
-    "tickertape_sid": "SRVE"
+    "tickertape_sid": "SRVE",
+    "cocode": 71829
   },
   {
     "name": "SBC Exports Limited",
@@ -22106,7 +23808,8 @@ const stockData: StockMapping[] = [
     "companyid": "1943952",
     "tickertape_sid": "SBC",
     "fincode": 295145,
-    "scripcode": 542725
+    "scripcode": 542725,
+    "cocode": 74133
   },
   {
     "name": "Sheetal Cool Products Limited",
@@ -22119,7 +23822,8 @@ const stockData: StockMapping[] = [
     "companyid": "67086",
     "tickertape_sid": "SCP",
     "fincode": 287353,
-    "scripcode": 540757
+    "scripcode": 540757,
+    "cocode": 71647
   },
   {
     "name": "SECUREKLOUD TECHNOLOGIES LIMITED",
@@ -22132,7 +23836,8 @@ const stockData: StockMapping[] = [
     "companyid": "3836",
     "tickertape_sid": "8KMS",
     "fincode": 112161,
-    "scripcode": 512161
+    "scripcode": 512161,
+    "cocode": 24603
   },
   {
     "name": "Sejal Glass Limited",
@@ -22145,7 +23850,8 @@ const stockData: StockMapping[] = [
     "companyid": "21481",
     "tickertape_sid": "SEZA",
     "fincode": 200109,
-    "scripcode": 532993
+    "scripcode": 532993,
+    "cocode": 26729
   },
   {
     "name": "SEL Manufacturing Company Limited",
@@ -22158,7 +23864,8 @@ const stockData: StockMapping[] = [
     "companyid": "19820",
     "tickertape_sid": "SELM",
     "fincode": 132886,
-    "scripcode": 532886
+    "scripcode": 532886,
+    "cocode": 27662
   },
   {
     "name": "Servotech Power Systems Limited",
@@ -22171,7 +23878,8 @@ const stockData: StockMapping[] = [
     "companyid": "66667",
     "fincode": 287004,
     "scripcode": 0,
-    "tickertape_sid": "SERO"
+    "tickertape_sid": "SERO",
+    "cocode": 71032
   },
   {
     "name": "Setco Automotive Limited",
@@ -22184,7 +23892,8 @@ const stockData: StockMapping[] = [
     "companyid": "12014",
     "tickertape_sid": "SETC",
     "fincode": 105075,
-    "scripcode": 505075
+    "scripcode": 505075,
+    "cocode": 214
   },
   {
     "name": "Setubandhan Infrastructure Limited",
@@ -22197,7 +23906,8 @@ const stockData: StockMapping[] = [
     "companyid": "34681",
     "tickertape_sid": "SETU",
     "fincode": 224224,
-    "scripcode": 533605
+    "scripcode": 533605,
+    "cocode": 41136
   },
   {
     "name": "Seya Industries Limited",
@@ -22210,7 +23920,8 @@ const stockData: StockMapping[] = [
     "companyid": "10806",
     "tickertape_sid": "SEYA",
     "fincode": 124324,
-    "scripcode": 524324
+    "scripcode": 524324,
+    "cocode": 2882
   },
   {
     "name": "Synergy Green Industries Limited",
@@ -22223,7 +23934,8 @@ const stockData: StockMapping[] = [
     "companyid": "68903",
     "tickertape_sid": "SGI",
     "fincode": 289870,
-    "scripcode": 541929
+    "scripcode": 541929,
+    "cocode": 73221
   },
   {
     "name": "STL Global Limited",
@@ -22236,7 +23948,8 @@ const stockData: StockMapping[] = [
     "companyid": "15272",
     "tickertape_sid": "STLG",
     "fincode": 132730,
-    "scripcode": 532730
+    "scripcode": 532730,
+    "cocode": 23869
   },
   {
     "name": "Shah Alloys Limited",
@@ -22249,7 +23962,8 @@ const stockData: StockMapping[] = [
     "companyid": "11022",
     "tickertape_sid": "SHAA",
     "fincode": 113436,
-    "scripcode": 513436
+    "scripcode": 513436,
+    "cocode": 2997
   },
   {
     "name": "Shaily Engineering Plastics Limited",
@@ -22262,7 +23976,8 @@ const stockData: StockMapping[] = [
     "companyid": "11888",
     "fincode": 101423,
     "scripcode": 501423,
-    "tickertape_sid": "SHAIL"
+    "tickertape_sid": "SHAIL",
+    "cocode": 6740
   },
   {
     "name": "Shanti Overseas (India) Limited",
@@ -22275,7 +23990,8 @@ const stockData: StockMapping[] = [
     "companyid": "66463",
     "tickertape_sid": "SNTI",
     "fincode": 286873,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 71077
   },
   {
     "name": "Share India Securities Limited",
@@ -22288,7 +24004,8 @@ const stockData: StockMapping[] = [
     "companyid": "66863",
     "fincode": 287141,
     "scripcode": 540725,
-    "tickertape_sid": "SCAC"
+    "tickertape_sid": "SCAC",
+    "cocode": 71477
   },
   {
     "name": "Shemaroo Entertainment Limited",
@@ -22301,7 +24018,8 @@ const stockData: StockMapping[] = [
     "companyid": "57482",
     "tickertape_sid": "SHEM",
     "fincode": 209224,
-    "scripcode": 538685
+    "scripcode": 538685,
+    "cocode": 41398
   },
   {
     "name": "Shivam Autotech Limited",
@@ -22314,7 +24032,8 @@ const stockData: StockMapping[] = [
     "companyid": "19365",
     "tickertape_sid": "SHAU",
     "fincode": 132776,
-    "scripcode": 532776
+    "scripcode": 532776,
+    "cocode": 26828
   },
   {
     "name": "Shiva Mills Limited",
@@ -22327,7 +24046,8 @@ const stockData: StockMapping[] = [
     "companyid": "53711",
     "tickertape_sid": "SVAM",
     "fincode": 288530,
-    "scripcode": 540961
+    "scripcode": 540961,
+    "cocode": 67231
   },
   {
     "name": "Shiva Texyarn Limited",
@@ -22340,7 +24060,8 @@ const stockData: StockMapping[] = [
     "companyid": "58",
     "tickertape_sid": "SHTE",
     "fincode": 111108,
-    "scripcode": 511108
+    "scripcode": 511108,
+    "cocode": 1258
   },
   {
     "name": "Shradha Infraprojects Limited",
@@ -22353,7 +24074,8 @@ const stockData: StockMapping[] = [
     "companyid": "67227",
     "fincode": 287754,
     "scripcode": 0,
-    "tickertape_sid": "SHDH"
+    "tickertape_sid": "SHDH",
+    "cocode": 71707
   },
   {
     "name": "Shree Rama Multi-Tech Limited",
@@ -22366,7 +24088,8 @@ const stockData: StockMapping[] = [
     "companyid": "4407",
     "tickertape_sid": "SHRM",
     "fincode": 132310,
-    "scripcode": 532310
+    "scripcode": 532310,
+    "cocode": 8008
   },
   {
     "name": "Shrenik Limited",
@@ -22379,7 +24102,8 @@ const stockData: StockMapping[] = [
     "companyid": "66320",
     "tickertape_sid": "SHRK",
     "fincode": 286684,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 70991
   },
   {
     "name": "Shreyans Industries Limited",
@@ -22392,7 +24116,8 @@ const stockData: StockMapping[] = [
     "companyid": "12307",
     "tickertape_sid": "SHRY",
     "fincode": 116016,
-    "scripcode": 516016
+    "scripcode": 516016,
+    "cocode": 1394
   },
   {
     "name": "Shriram Pistons & Rings Limited",
@@ -22405,7 +24130,8 @@ const stockData: StockMapping[] = [
     "companyid": "12521",
     "tickertape_sid": "SHIE",
     "fincode": 218771,
-    "scripcode": 544344
+    "scripcode": 544344,
+    "cocode": 5498
   },
   {
     "name": "Shyam Century Ferrous Limited",
@@ -22418,7 +24144,8 @@ const stockData: StockMapping[] = [
     "companyid": "60265",
     "tickertape_sid": "SHYC",
     "fincode": 239116,
-    "scripcode": 539252
+    "scripcode": 539252,
+    "cocode": 65921
   },
   {
     "name": "Signet Industries Limited",
@@ -22431,7 +24158,8 @@ const stockData: StockMapping[] = [
     "companyid": "4201",
     "tickertape_sid": "SIGN",
     "fincode": 112131,
-    "scripcode": 512131
+    "scripcode": 512131,
+    "cocode": 6589
   },
   {
     "name": "Sikko Industries Limited",
@@ -22444,7 +24172,8 @@ const stockData: StockMapping[] = [
     "companyid": "65828",
     "fincode": 285499,
     "scripcode": 0,
-    "tickertape_sid": "SIKK"
+    "tickertape_sid": "SIKK",
+    "cocode": 70341
   },
   {
     "name": "Standard Industries Limited",
@@ -22457,7 +24186,8 @@ const stockData: StockMapping[] = [
     "companyid": "",
     "tickertape_sid": "STDI",
     "fincode": 130017,
-    "scripcode": 530017
+    "scripcode": 530017,
+    "cocode": 529
   },
   {
     "name": "Silgo Retail Limited",
@@ -22470,7 +24200,8 @@ const stockData: StockMapping[] = [
     "companyid": "69071",
     "tickertape_sid": "SILG",
     "fincode": 291438,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 73253
   },
   {
     "name": "SIL Investments Limited",
@@ -22483,7 +24214,8 @@ const stockData: StockMapping[] = [
     "companyid": "13665",
     "tickertape_sid": "SILI",
     "fincode": 121194,
-    "scripcode": 521194
+    "scripcode": 521194,
+    "cocode": 12608
   },
   {
     "name": "CRESTO TECHNO LIMITED",
@@ -22496,7 +24228,8 @@ const stockData: StockMapping[] = [
     "companyid": "67378",
     "tickertape_sid": "SILL",
     "fincode": 288090,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 71644
   },
   {
     "name": "Silver Touch Technologies Limited",
@@ -22509,7 +24242,8 @@ const stockData: StockMapping[] = [
     "companyid": "56433",
     "fincode": 287683,
     "scripcode": 543525,
-    "tickertape_sid": "SILT"
+    "tickertape_sid": "SILT",
+    "cocode": 71656
   },
   {
     "name": "Simbhaoli Sugars Limited",
@@ -22522,7 +24256,8 @@ const stockData: StockMapping[] = [
     "companyid": "42186",
     "tickertape_sid": "SIMB",
     "fincode": 269357,
-    "scripcode": 539742
+    "scripcode": 539742,
+    "cocode": 44299
   },
   {
     "name": "Simplex Infrastructures Limited",
@@ -22535,7 +24270,8 @@ const stockData: StockMapping[] = [
     "companyid": "10948",
     "tickertape_sid": "SINF",
     "fincode": 123838,
-    "scripcode": 523838
+    "scripcode": 523838,
+    "cocode": 2897
   },
   {
     "name": "Sintercom India Limited",
@@ -22548,7 +24284,8 @@ const stockData: StockMapping[] = [
     "companyid": "67460",
     "tickertape_sid": "SINE",
     "fincode": 213563,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 72040
   },
   {
     "name": "Siti Networks Limited",
@@ -22561,7 +24298,8 @@ const stockData: StockMapping[] = [
     "companyid": "18878",
     "tickertape_sid": "SITI",
     "fincode": 132795,
-    "scripcode": 532795
+    "scripcode": 532795,
+    "cocode": 27706
   },
   {
     "name": "SKM Egg Products Export (India) Limited",
@@ -22574,7 +24312,8 @@ const stockData: StockMapping[] = [
     "companyid": "5030",
     "fincode": 132143,
     "scripcode": 532143,
-    "tickertape_sid": "SKME"
+    "tickertape_sid": "SKME",
+    "cocode": 17399
   },
   {
     "name": "Sky Gold Limited",
@@ -22587,7 +24326,8 @@ const stockData: StockMapping[] = [
     "companyid": "69033",
     "tickertape_sid": "SKY",
     "fincode": 291768,
-    "scripcode": 541967
+    "scripcode": 541967,
+    "cocode": 73265
   },
   {
     "name": "Sarthak Metals Limited",
@@ -22600,7 +24340,8 @@ const stockData: StockMapping[] = [
     "companyid": "39899",
     "tickertape_sid": "SML",
     "fincode": 284649,
-    "scripcode": 540393
+    "scripcode": 540393,
+    "cocode": 36094
   },
   {
     "name": "Softtech Engineers Limited",
@@ -22613,7 +24354,8 @@ const stockData: StockMapping[] = [
     "companyid": "67894",
     "tickertape_sid": "SOTF",
     "fincode": 289105,
-    "scripcode": 543470
+    "scripcode": 543470,
+    "cocode": 72475
   },
   {
     "name": "Soma Textiles & Industries Limited",
@@ -22626,7 +24368,8 @@ const stockData: StockMapping[] = [
     "companyid": "10765",
     "tickertape_sid": "SOMA",
     "fincode": 121034,
-    "scripcode": 521034
+    "scripcode": 521034,
+    "cocode": 2996
   },
   {
     "name": "Somi Conveyor Beltings Limited",
@@ -22639,7 +24382,8 @@ const stockData: StockMapping[] = [
     "companyid": "21525",
     "tickertape_sid": "SOMI",
     "fincode": 200112,
-    "scripcode": 533001
+    "scripcode": 533001,
+    "cocode": 28239
   },
   {
     "name": "South West Pinnacle Exploration Limited",
@@ -22652,7 +24396,8 @@ const stockData: StockMapping[] = [
     "companyid": "67463",
     "tickertape_sid": "SWPI",
     "fincode": 288358,
-    "scripcode": 543986
+    "scripcode": 543986,
+    "cocode": 71774
   },
   {
     "name": "Spacenet Enterprises India Limited",
@@ -22665,7 +24410,8 @@ const stockData: StockMapping[] = [
     "companyid": "48326",
     "tickertape_sid": "SACE",
     "fincode": 240542,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 42606
   },
   {
     "name": "Southern Petrochemicals Industries Corporation  Limited",
@@ -22678,7 +24424,8 @@ const stockData: StockMapping[] = [
     "companyid": "13154",
     "tickertape_sid": "SPIC",
     "fincode": 190030,
-    "scripcode": 590030
+    "scripcode": 590030,
+    "cocode": 525
   },
   {
     "name": "SPL Industries Limited",
@@ -22691,7 +24438,8 @@ const stockData: StockMapping[] = [
     "companyid": "6349",
     "tickertape_sid": "SPND",
     "fincode": 132651,
-    "scripcode": 532651
+    "scripcode": 532651,
+    "cocode": 3598
   },
   {
     "name": "SPML Infra Limited",
@@ -22704,7 +24452,8 @@ const stockData: StockMapping[] = [
     "companyid": "11248",
     "tickertape_sid": "SPML",
     "fincode": 100402,
-    "scripcode": 500402
+    "scripcode": 500402,
+    "cocode": 3348
   },
   {
     "name": "Shree Ram Proteins Limited",
@@ -22716,7 +24465,8 @@ const stockData: StockMapping[] = [
     "stockid": "1002913",
     "companyid": "67425",
     "fincode": 288281,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 71770
   },
   {
     "name": "Star Paper Mills Limited",
@@ -22729,7 +24479,8 @@ const stockData: StockMapping[] = [
     "companyid": "12993",
     "tickertape_sid": "STPM",
     "fincode": 116022,
-    "scripcode": 516022
+    "scripcode": 516022,
+    "cocode": 2165
   },
   {
     "name": "Starteck Finance Limited",
@@ -22742,7 +24493,8 @@ const stockData: StockMapping[] = [
     "companyid": "4021",
     "tickertape_sid": "START",
     "fincode": 112381,
-    "scripcode": 512381
+    "scripcode": 512381,
+    "cocode": 19912
   },
   {
     "name": "Steel City Securities Limited",
@@ -22755,7 +24507,8 @@ const stockData: StockMapping[] = [
     "companyid": "15885",
     "tickertape_sid": "SCYS",
     "fincode": 229571,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 6044
   },
   {
     "name": "Stel Holdings Limited",
@@ -22768,7 +24521,8 @@ const stockData: StockMapping[] = [
     "companyid": "7573",
     "tickertape_sid": "STEL",
     "fincode": 222076,
-    "scripcode": 533316
+    "scripcode": 533316,
+    "cocode": 17208
   },
   {
     "name": "Sumeet Industries Limited",
@@ -22781,7 +24535,8 @@ const stockData: StockMapping[] = [
     "companyid": "11079",
     "fincode": 114211,
     "scripcode": 514211,
-    "tickertape_sid": "SUIN"
+    "tickertape_sid": "SUIN",
+    "cocode": 2705
   },
   {
     "name": "Sumit Woods Limited",
@@ -22794,7 +24549,8 @@ const stockData: StockMapping[] = [
     "companyid": "68876",
     "tickertape_sid": "SUMW",
     "fincode": 289795,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 73121
   },
   {
     "name": "Sundaram Multi Pap Limited",
@@ -22807,7 +24563,8 @@ const stockData: StockMapping[] = [
     "companyid": "6080",
     "tickertape_sid": "SUMP",
     "fincode": 190047,
-    "scripcode": 533166
+    "scripcode": 533166,
+    "cocode": 6986
   },
   {
     "name": "Sundaram Brake Linings Limited",
@@ -22820,7 +24577,8 @@ const stockData: StockMapping[] = [
     "companyid": "12973",
     "tickertape_sid": "SBKL",
     "fincode": 190072,
-    "scripcode": 590072
+    "scripcode": 590072,
+    "cocode": 537
   },
   {
     "name": "Superhouse Limited",
@@ -22833,7 +24591,8 @@ const stockData: StockMapping[] = [
     "companyid": "44",
     "tickertape_sid": "SPRH",
     "fincode": 123283,
-    "scripcode": 523283
+    "scripcode": 523283,
+    "cocode": 1706
   },
   {
     "name": "Super Spinning Mills Limited",
@@ -22846,7 +24605,8 @@ const stockData: StockMapping[] = [
     "companyid": "12785",
     "tickertape_sid": "SSPM",
     "fincode": 121180,
-    "scripcode": 521180
+    "scripcode": 521180,
+    "cocode": 1905
   },
   {
     "name": "Supreme Engineering Limited",
@@ -22859,7 +24619,8 @@ const stockData: StockMapping[] = [
     "companyid": "68828",
     "tickertape_sid": "SUPG",
     "fincode": 288689,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 34869
   },
   {
     "name": "Supreme Infrastructure India Limited",
@@ -22872,7 +24633,8 @@ const stockData: StockMapping[] = [
     "companyid": "19467",
     "tickertape_sid": "SIIL",
     "fincode": 132904,
-    "scripcode": 532904
+    "scripcode": 532904,
+    "cocode": 27272
   },
   {
     "name": "Surana Solar Limited",
@@ -22885,7 +24647,8 @@ const stockData: StockMapping[] = [
     "companyid": "33181",
     "tickertape_sid": "SURN",
     "fincode": 214289,
-    "scripcode": 533298
+    "scripcode": 533298,
+    "cocode": 35848
   },
   {
     "name": "Surana Telecom and Power Limited",
@@ -22898,7 +24661,8 @@ const stockData: StockMapping[] = [
     "companyid": "8690",
     "tickertape_sid": "SURT",
     "fincode": 117530,
-    "scripcode": 517530
+    "scripcode": 517530,
+    "cocode": 4416
   },
   {
     "name": "Suryalakshmi Cotton Mills Limited",
@@ -22911,7 +24675,8 @@ const stockData: StockMapping[] = [
     "companyid": "12333",
     "tickertape_sid": "SLCM",
     "fincode": 121200,
-    "scripcode": 521200
+    "scripcode": 521200,
+    "cocode": 1952
   },
   {
     "name": "Suvidhaa Infoserve Limited",
@@ -22924,7 +24689,8 @@ const stockData: StockMapping[] = [
     "companyid": "1998339",
     "tickertape_sid": "SUV",
     "fincode": 301824,
-    "scripcode": 543281
+    "scripcode": 543281,
+    "cocode": 68696
   },
   {
     "name": "Syncom Formulations (India) Limited",
@@ -22937,7 +24703,8 @@ const stockData: StockMapping[] = [
     "companyid": "10559",
     "tickertape_sid": "SYN",
     "fincode": 124470,
-    "scripcode": 524470
+    "scripcode": 524470,
+    "cocode": 3544
   },
   {
     "name": "Tainwala Chemical and Plastic (I) Limited",
@@ -22950,7 +24717,8 @@ const stockData: StockMapping[] = [
     "companyid": "12942",
     "tickertape_sid": "TAIN",
     "fincode": 107785,
-    "scripcode": 507785
+    "scripcode": 507785,
+    "cocode": 979
   },
   {
     "name": "Take Solutions Limited",
@@ -22963,7 +24731,8 @@ const stockData: StockMapping[] = [
     "companyid": "18603",
     "tickertape_sid": "TAKE",
     "fincode": 132890,
-    "scripcode": 532890
+    "scripcode": 532890,
+    "cocode": 27715
   },
   {
     "name": "Tarapur Transformers Limited",
@@ -22976,7 +24745,8 @@ const stockData: StockMapping[] = [
     "companyid": "19322",
     "tickertape_sid": "TARA",
     "fincode": 219867,
-    "scripcode": 533203
+    "scripcode": 533203,
+    "cocode": 28331
   },
   {
     "name": "Tarmat Limited",
@@ -22989,7 +24759,8 @@ const stockData: StockMapping[] = [
     "companyid": "19090",
     "tickertape_sid": "TARM",
     "fincode": 132869,
-    "scripcode": 532869
+    "scripcode": 532869,
+    "cocode": 27678
   },
   {
     "name": "Tribhovandas Bhimji Zaveri Limited",
@@ -23002,7 +24773,8 @@ const stockData: StockMapping[] = [
     "companyid": "38887",
     "tickertape_sid": "TBZL",
     "fincode": 223359,
-    "scripcode": 534369
+    "scripcode": 534369,
+    "cocode": 19638
   },
   {
     "name": "Tembo Global Industries Limited",
@@ -23015,7 +24787,8 @@ const stockData: StockMapping[] = [
     "companyid": "68734",
     "tickertape_sid": "TEMB",
     "fincode": 288168,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 72176
   },
   {
     "name": "Tera Software Limited",
@@ -23028,7 +24801,8 @@ const stockData: StockMapping[] = [
     "companyid": "3675",
     "tickertape_sid": "TERA",
     "fincode": 190020,
-    "scripcode": 533982
+    "scripcode": 533982,
+    "cocode": 21179
   },
   {
     "name": "Texmo Pipes and Products Limited",
@@ -23041,7 +24815,8 @@ const stockData: StockMapping[] = [
     "companyid": "25028",
     "tickertape_sid": "TEXO",
     "fincode": 220084,
-    "scripcode": 533164
+    "scripcode": 533164,
+    "cocode": 30992
   },
   {
     "name": "Transwarranty Finance Limited",
@@ -23054,7 +24829,8 @@ const stockData: StockMapping[] = [
     "companyid": "18095",
     "tickertape_sid": "TRFI",
     "fincode": 132812,
-    "scripcode": 532812
+    "scripcode": 532812,
+    "cocode": 23431
   },
   {
     "name": "TGB Banquets And Hotels Limited",
@@ -23067,7 +24843,8 @@ const stockData: StockMapping[] = [
     "companyid": "15913",
     "tickertape_sid": "TGBB",
     "fincode": 132845,
-    "scripcode": 532845
+    "scripcode": 532845,
+    "cocode": 27437
   },
   {
     "name": "The Investment Trust Of India Limited",
@@ -23080,7 +24857,8 @@ const stockData: StockMapping[] = [
     "companyid": "8109",
     "tickertape_sid": "TNVE",
     "fincode": 130023,
-    "scripcode": 530023
+    "scripcode": 530023,
+    "cocode": 4803
   },
   {
     "name": "Thomas Scott (India) Limited",
@@ -23093,7 +24871,8 @@ const stockData: StockMapping[] = [
     "companyid": "36066",
     "tickertape_sid": "TSIL",
     "fincode": 231259,
-    "scripcode": 533941
+    "scripcode": 533941,
+    "cocode": 40521
   },
   {
     "name": "Tijaria Polypipes Limited",
@@ -23106,7 +24885,8 @@ const stockData: StockMapping[] = [
     "companyid": "34697",
     "tickertape_sid": "TIJA",
     "fincode": 212022,
-    "scripcode": 533629
+    "scripcode": 533629,
+    "cocode": 40460
   },
   {
     "name": "TIL Limited",
@@ -23119,7 +24899,8 @@ const stockData: StockMapping[] = [
     "companyid": "12951",
     "tickertape_sid": "TILL",
     "fincode": 105196,
-    "scripcode": 505196
+    "scripcode": 505196,
+    "cocode": 569
   },
   {
     "name": "Tips Films Limited",
@@ -23132,7 +24913,8 @@ const stockData: StockMapping[] = [
     "companyid": "2043393",
     "tickertape_sid": "TIP",
     "fincode": 307729,
-    "scripcode": 543614
+    "scripcode": 543614,
+    "cocode": 77901
   },
   {
     "name": "Tirupati Forge Limited",
@@ -23145,7 +24927,8 @@ const stockData: StockMapping[] = [
     "companyid": "66910",
     "tickertape_sid": "TIRF",
     "fincode": 275504,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 65411
   },
   {
     "name": "Tamilnad Mercantile Bank Limited",
@@ -23158,7 +24941,8 @@ const stockData: StockMapping[] = [
     "companyid": "4520",
     "tickertape_sid": "TMB",
     "fincode": 209400,
-    "scripcode": 543596
+    "scripcode": 543596,
+    "cocode": 12426
   },
   {
     "name": "Tamilnadu Telecommunication Limited",
@@ -23171,7 +24955,8 @@ const stockData: StockMapping[] = [
     "companyid": "11283",
     "tickertape_sid": "TAMT",
     "fincode": 123419,
-    "scripcode": 523419
+    "scripcode": 523419,
+    "cocode": 2129
   },
   {
     "name": "Tokyo Plast International Limited",
@@ -23184,7 +24969,8 @@ const stockData: StockMapping[] = [
     "companyid": "4903",
     "tickertape_sid": "TPLI",
     "fincode": 100418,
-    "scripcode": 500418
+    "scripcode": 500418,
+    "cocode": 4159
   },
   {
     "name": "Total Transport Systems Limited",
@@ -23197,7 +24983,8 @@ const stockData: StockMapping[] = [
     "companyid": "66510",
     "tickertape_sid": "TOTA",
     "fincode": 286906,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 71075
   },
   {
     "name": "Touchwood Entertainment Limited",
@@ -23210,7 +24997,8 @@ const stockData: StockMapping[] = [
     "companyid": "67288",
     "tickertape_sid": "TOUC",
     "fincode": 287831,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 71740
   },
   {
     "name": "TPL Plastech Limited",
@@ -23223,7 +25011,8 @@ const stockData: StockMapping[] = [
     "companyid": "9097",
     "tickertape_sid": "TPLP",
     "fincode": 126582,
-    "scripcode": 526582
+    "scripcode": 526582,
+    "cocode": 4150
   },
   {
     "name": "Tree House Education & Accessories Limited",
@@ -23236,7 +25025,8 @@ const stockData: StockMapping[] = [
     "companyid": "34368",
     "tickertape_sid": "THEA",
     "fincode": 218822,
-    "scripcode": 533540
+    "scripcode": 533540,
+    "cocode": 40647
   },
   {
     "name": "TREJHARA SOLUTIONS LIMITED",
@@ -23249,7 +25039,8 @@ const stockData: StockMapping[] = [
     "companyid": "67087",
     "tickertape_sid": "TREJ",
     "fincode": 293864,
-    "scripcode": 542233
+    "scripcode": 542233,
+    "cocode": 70925
   },
   {
     "name": "TRF Limited",
@@ -23262,7 +25053,8 @@ const stockData: StockMapping[] = [
     "companyid": "12928",
     "tickertape_sid": "TTRO",
     "fincode": 105854,
-    "scripcode": 505854
+    "scripcode": 505854,
+    "cocode": 556
   },
   {
     "name": "Trigyn Technologies Limited",
@@ -23275,7 +25067,8 @@ const stockData: StockMapping[] = [
     "companyid": "8348",
     "tickertape_sid": "TRIG",
     "fincode": 117562,
-    "scripcode": 517562
+    "scripcode": 517562,
+    "cocode": 4584
   },
   {
     "name": "T T Limited",
@@ -23288,7 +25081,8 @@ const stockData: StockMapping[] = [
     "companyid": "12571",
     "fincode": 114142,
     "scripcode": 514142,
-    "tickertape_sid": "TTL"
+    "tickertape_sid": "TTL",
+    "cocode": 1765
   },
   {
     "name": "TV Vision Limited",
@@ -23301,7 +25095,8 @@ const stockData: StockMapping[] = [
     "companyid": "29943",
     "tickertape_sid": "TVVI",
     "fincode": 224650,
-    "scripcode": 540083
+    "scripcode": 540083,
+    "cocode": 41403
   },
   {
     "name": "UFO Moviez India Limited",
@@ -23314,7 +25109,8 @@ const stockData: StockMapping[] = [
     "companyid": "45489",
     "tickertape_sid": "UFOM",
     "fincode": 209495,
-    "scripcode": 539141
+    "scripcode": 539141,
+    "cocode": 65118
   },
   {
     "name": "Uma Exports Limited",
@@ -23327,7 +25123,8 @@ const stockData: StockMapping[] = [
     "companyid": "2035173",
     "tickertape_sid": "UMA",
     "fincode": 303725,
-    "scripcode": 543513
+    "scripcode": 543513,
+    "cocode": 76024
   },
   {
     "name": "Usha Martin Education & Solutions Limited",
@@ -23340,7 +25137,8 @@ const stockData: StockMapping[] = [
     "companyid": "2591",
     "tickertape_sid": "USME",
     "fincode": 132398,
-    "scripcode": 532398
+    "scripcode": 532398,
+    "cocode": 8032
   },
   {
     "name": "United Drilling Tools Limited",
@@ -23353,7 +25151,8 @@ const stockData: StockMapping[] = [
     "companyid": "11999",
     "tickertape_sid": "UNID",
     "fincode": 122014,
-    "scripcode": 522014
+    "scripcode": 522014,
+    "cocode": 1508
   },
   {
     "name": "Uniinfo Telecom Services Limited",
@@ -23366,7 +25165,8 @@ const stockData: StockMapping[] = [
     "companyid": "67607",
     "tickertape_sid": "UNNI",
     "fincode": 288575,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 72090
   },
   {
     "name": "United Polyfab Gujarat Limited",
@@ -23379,7 +25179,8 @@ const stockData: StockMapping[] = [
     "companyid": "64259",
     "fincode": 281243,
     "scripcode": 544756,
-    "tickertape_sid": "UNTD"
+    "tickertape_sid": "UNTD",
+    "cocode": 68227
   },
   {
     "name": "The United Nilgiri Tea Estates Company Limited",
@@ -23392,7 +25193,8 @@ const stockData: StockMapping[] = [
     "companyid": "8491",
     "tickertape_sid": "UNIL",
     "fincode": 219975,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 1941
   },
   {
     "name": "Univastu India Limited",
@@ -23405,7 +25207,8 @@ const stockData: StockMapping[] = [
     "companyid": "66326",
     "tickertape_sid": "UIVA",
     "fincode": 286712,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 70992
   },
   {
     "name": "Universus Photo Imagings Limited",
@@ -23418,7 +25221,8 @@ const stockData: StockMapping[] = [
     "companyid": "41966",
     "tickertape_sid": "UNIH",
     "fincode": 268509,
-    "scripcode": 542933
+    "scripcode": 542933,
+    "cocode": 42512
   },
   {
     "name": "Urja Global Limited",
@@ -23431,7 +25235,8 @@ const stockData: StockMapping[] = [
     "companyid": "8068",
     "tickertape_sid": "URJA",
     "fincode": 126987,
-    "scripcode": 526987
+    "scripcode": 526987,
+    "cocode": 4829
   },
   {
     "name": "UTI Asset Management Company Limited",
@@ -23444,7 +25249,8 @@ const stockData: StockMapping[] = [
     "companyid": "596",
     "tickertape_sid": "UTI",
     "fincode": 209492,
-    "scripcode": 543238
+    "scripcode": 543238,
+    "cocode": 23412
   },
   {
     "name": "Vadilal Industries Limited",
@@ -23457,7 +25263,8 @@ const stockData: StockMapping[] = [
     "companyid": "12858",
     "tickertape_sid": "VDLI",
     "fincode": 119156,
-    "scripcode": 519156
+    "scripcode": 519156,
+    "cocode": 1524
   },
   {
     "name": "Vaishali Pharma Limited",
@@ -23470,7 +25277,8 @@ const stockData: StockMapping[] = [
     "companyid": "66621",
     "fincode": 227717,
     "scripcode": 0,
-    "tickertape_sid": "VAIH"
+    "tickertape_sid": "VAIH",
+    "cocode": 71078
   },
   {
     "name": "Vardhman Acrylics Limited",
@@ -23483,7 +25291,8 @@ const stockData: StockMapping[] = [
     "companyid": "3043",
     "tickertape_sid": "VARD",
     "fincode": 200029,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 19320
   },
   {
     "name": "Vardhman Polytex Limited",
@@ -23496,7 +25305,8 @@ const stockData: StockMapping[] = [
     "companyid": "11478",
     "fincode": 114175,
     "scripcode": 514175,
-    "tickertape_sid": "VARP"
+    "tickertape_sid": "VARP",
+    "cocode": 2900
   },
   {
     "name": "Vaswani Industries Limited",
@@ -23509,7 +25319,8 @@ const stockData: StockMapping[] = [
     "companyid": "33207",
     "tickertape_sid": "VASW",
     "fincode": 222336,
-    "scripcode": 533576
+    "scripcode": 533576,
+    "cocode": 40458
   },
   {
     "name": "Vaxtex Cotfab Limited",
@@ -23522,7 +25333,8 @@ const stockData: StockMapping[] = [
     "companyid": "1959795",
     "tickertape_sid": "VATX",
     "fincode": 295449,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 74300
   },
   {
     "name": "Venus Remedies Limited",
@@ -23535,7 +25347,8 @@ const stockData: StockMapping[] = [
     "companyid": "8043",
     "tickertape_sid": "VENR",
     "fincode": 126953,
-    "scripcode": 526953
+    "scripcode": 526953,
+    "cocode": 4791
   },
   {
     "name": "Vertoz Advertising Limited",
@@ -23548,7 +25361,8 @@ const stockData: StockMapping[] = [
     "companyid": "",
     "fincode": 287655,
     "scripcode": 0,
-    "tickertape_sid": "VERZ"
+    "tickertape_sid": "VERZ",
+    "cocode": 71679
   },
   {
     "name": "Veto Switchgears And Cables Limited",
@@ -23561,7 +25375,8 @@ const stockData: StockMapping[] = [
     "companyid": "42221",
     "tickertape_sid": "VETO",
     "fincode": 239649,
-    "scripcode": 539331
+    "scripcode": 539331,
+    "cocode": 42820
   },
   {
     "name": "Viji Finance Limited",
@@ -23574,7 +25389,8 @@ const stockData: StockMapping[] = [
     "companyid": "6074",
     "tickertape_sid": "VIJI",
     "fincode": 244586,
-    "scripcode": 537820
+    "scripcode": 537820,
+    "cocode": 6975
   },
   {
     "name": "Vikas EcoTech Limited",
@@ -23587,7 +25403,8 @@ const stockData: StockMapping[] = [
     "companyid": "7528",
     "tickertape_sid": "VIEC",
     "fincode": 130961,
-    "scripcode": 530961
+    "scripcode": 530961,
+    "cocode": 6127
   },
   {
     "name": "Vimta Labs Limited",
@@ -23600,7 +25417,8 @@ const stockData: StockMapping[] = [
     "companyid": "10686",
     "tickertape_sid": "VIML",
     "fincode": 124394,
-    "scripcode": 524394
+    "scripcode": 524394,
+    "cocode": 3231
   },
   {
     "name": "Vineet Laboratories Limited",
@@ -23613,7 +25431,8 @@ const stockData: StockMapping[] = [
     "companyid": "1998729",
     "tickertape_sid": "VINE",
     "fincode": 302439,
-    "scripcode": 543298
+    "scripcode": 543298,
+    "cocode": 71715
   },
   {
     "name": "Vinny Overseas Limited",
@@ -23626,7 +25445,8 @@ const stockData: StockMapping[] = [
     "companyid": "69082",
     "tickertape_sid": "VINN",
     "fincode": 291872,
-    "scripcode": 543670
+    "scripcode": 543670,
+    "cocode": 73227
   },
   {
     "name": "VIP Clothing Limited",
@@ -23639,7 +25459,8 @@ const stockData: StockMapping[] = [
     "companyid": "10814",
     "tickertape_sid": "VIPC",
     "fincode": 132613,
-    "scripcode": 532613
+    "scripcode": 532613,
+    "cocode": 23165
   },
   {
     "name": "Vipul Limited",
@@ -23652,7 +25473,8 @@ const stockData: StockMapping[] = [
     "companyid": "8030",
     "tickertape_sid": "VIPL",
     "fincode": 111726,
-    "scripcode": 511726
+    "scripcode": 511726,
+    "cocode": 4662
   },
   {
     "name": "VISA Chrome Limited",
@@ -23665,7 +25487,8 @@ const stockData: StockMapping[] = [
     "companyid": "860",
     "tickertape_sid": "VISA",
     "fincode": 132721,
-    "scripcode": 532721
+    "scripcode": 532721,
+    "cocode": 27244
   },
   {
     "name": "Vishal Fabrics Limited",
@@ -23678,7 +25501,8 @@ const stockData: StockMapping[] = [
     "companyid": "56727",
     "tickertape_sid": "VIFA",
     "fincode": 267541,
-    "scripcode": 538598
+    "scripcode": 538598,
+    "cocode": 45815
   },
   {
     "name": "Vishwaraj Sugar Industries Limited",
@@ -23691,7 +25515,8 @@ const stockData: StockMapping[] = [
     "companyid": "1948392",
     "tickertape_sid": "VNSS",
     "fincode": 229819,
-    "scripcode": 542852
+    "scripcode": 542852,
+    "cocode": 65468
   },
   {
     "name": "Visagar Polytex Limited",
@@ -23704,7 +25529,8 @@ const stockData: StockMapping[] = [
     "companyid": "4025",
     "tickertape_sid": "VIPO",
     "fincode": 106146,
-    "scripcode": 506146
+    "scripcode": 506146,
+    "cocode": 15876
   },
   {
     "name": "Walchandnagar Industries Limited",
@@ -23717,7 +25543,8 @@ const stockData: StockMapping[] = [
     "companyid": "12807",
     "tickertape_sid": "WALC",
     "fincode": 107410,
-    "scripcode": 507410
+    "scripcode": 507410,
+    "cocode": 602
   },
   {
     "name": "Wanbury Limited",
@@ -23730,7 +25557,8 @@ const stockData: StockMapping[] = [
     "companyid": "12103",
     "tickertape_sid": "WANB",
     "fincode": 124212,
-    "scripcode": 524212
+    "scripcode": 524212,
+    "cocode": 2393
   },
   {
     "name": "Waterbase Limited",
@@ -23743,7 +25571,8 @@ const stockData: StockMapping[] = [
     "companyid": "11254",
     "tickertape_sid": "WTRB",
     "fincode": 123660,
-    "scripcode": 523660
+    "scripcode": 523660,
+    "cocode": 2815
   },
   {
     "name": "Wealth First Portfolio Managers Limited",
@@ -23756,7 +25585,8 @@ const stockData: StockMapping[] = [
     "companyid": "63966",
     "tickertape_sid": "WEAL",
     "fincode": 280168,
-    "scripcode": 544536
+    "scripcode": 544536,
+    "cocode": 67292
   },
   {
     "name": "Websol Energy System Limited",
@@ -23769,7 +25599,8 @@ const stockData: StockMapping[] = [
     "companyid": "8703",
     "fincode": 117498,
     "scripcode": 517498,
-    "tickertape_sid": "WESL"
+    "tickertape_sid": "WESL",
+    "cocode": 4320
   },
   {
     "name": "Weizmann Limited",
@@ -23782,7 +25613,8 @@ const stockData: StockMapping[] = [
     "companyid": "12777",
     "tickertape_sid": "WEIZ",
     "fincode": 123011,
-    "scripcode": 523011
+    "scripcode": 523011,
+    "cocode": 1358
   },
   {
     "name": "Wonder Electricals Limited",
@@ -23795,7 +25627,8 @@ const stockData: StockMapping[] = [
     "companyid": "1944558",
     "fincode": 292458,
     "scripcode": 543449,
-    "tickertape_sid": "WOND"
+    "tickertape_sid": "WOND",
+    "cocode": 73291
   },
   {
     "name": "Welspun Investments and Commercials Limited",
@@ -23808,7 +25641,8 @@ const stockData: StockMapping[] = [
     "companyid": "30346",
     "tickertape_sid": "WICL",
     "fincode": 218924,
-    "scripcode": 533252
+    "scripcode": 533252,
+    "cocode": 30251
   },
   {
     "name": "WE WIN LIMITED",
@@ -23821,7 +25655,8 @@ const stockData: StockMapping[] = [
     "companyid": "66512",
     "tickertape_sid": "WEWI",
     "fincode": 286931,
-    "scripcode": 543535
+    "scripcode": 543535,
+    "cocode": 69034
   },
   {
     "name": "Williamson Magor & Company Limited",
@@ -23834,7 +25669,8 @@ const stockData: StockMapping[] = [
     "companyid": "12586",
     "tickertape_sid": "WILM",
     "fincode": 119224,
-    "scripcode": 519224
+    "scripcode": 519224,
+    "cocode": 745
   },
   {
     "name": "Windsor Machines Limited",
@@ -23847,7 +25683,8 @@ const stockData: StockMapping[] = [
     "companyid": "13460",
     "tickertape_sid": "WIND",
     "fincode": 122029,
-    "scripcode": 522029
+    "scripcode": 522029,
+    "cocode": 809
   },
   {
     "name": "The Western India Plywoods Limited",
@@ -23860,7 +25697,8 @@ const stockData: StockMapping[] = [
     "companyid": "11451",
     "tickertape_sid": "WEIP",
     "fincode": 222407,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 1942
   },
   {
     "name": "W S Industries (I) Limited",
@@ -23873,7 +25711,8 @@ const stockData: StockMapping[] = [
     "companyid": "12806",
     "tickertape_sid": "WSIN",
     "fincode": 104220,
-    "scripcode": 504220
+    "scripcode": 504220,
+    "cocode": 601
   },
   {
     "name": "Xelpmoc Design And Tech Limited",
@@ -23886,7 +25725,8 @@ const stockData: StockMapping[] = [
     "companyid": "1850579",
     "tickertape_sid": "XELP",
     "fincode": 291852,
-    "scripcode": 542367
+    "scripcode": 542367,
+    "cocode": 73218
   },
   {
     "name": "Xpro India Limited",
@@ -23899,7 +25739,8 @@ const stockData: StockMapping[] = [
     "companyid": "12692",
     "tickertape_sid": "XPRO",
     "fincode": 190013,
-    "scripcode": 590013
+    "scripcode": 590013,
+    "cocode": 618
   },
   {
     "name": "Zee Learn Limited",
@@ -23912,7 +25753,8 @@ const stockData: StockMapping[] = [
     "companyid": "32769",
     "tickertape_sid": "ZEEE",
     "fincode": 222584,
-    "scripcode": 533287
+    "scripcode": 533287,
+    "cocode": 37833
   },
   {
     "name": "Zenith Exports Limited",
@@ -23925,7 +25767,8 @@ const stockData: StockMapping[] = [
     "companyid": "8933",
     "tickertape_sid": "ZENX",
     "fincode": 112553,
-    "scripcode": 512553
+    "scripcode": 512553,
+    "cocode": 3469
   },
   {
     "name": "Zenith Steel Pipes & Industries Limited",
@@ -23938,7 +25781,8 @@ const stockData: StockMapping[] = [
     "companyid": "12792",
     "tickertape_sid": "ZNTH",
     "fincode": 131845,
-    "scripcode": 531845
+    "scripcode": 531845,
+    "cocode": 620
   },
   {
     "name": "Zim Laboratories Limited",
@@ -23951,7 +25795,8 @@ const stockData: StockMapping[] = [
     "companyid": "7639",
     "tickertape_sid": "ZIM",
     "fincode": 227768,
-    "scripcode": 541400
+    "scripcode": 541400,
+    "cocode": 4284
   },
   {
     "name": "Zodiac Energy Limited",
@@ -23964,7 +25809,8 @@ const stockData: StockMapping[] = [
     "companyid": "67226",
     "tickertape_sid": "ZODA",
     "fincode": 287741,
-    "scripcode": 543416
+    "scripcode": 543416,
+    "cocode": 71708
   },
   {
     "name": "Zodiac Clothing Company Limited",
@@ -23977,7 +25823,8 @@ const stockData: StockMapping[] = [
     "companyid": "6849",
     "tickertape_sid": "ZCCL",
     "fincode": 121163,
-    "scripcode": 521163
+    "scripcode": 521163,
+    "cocode": 3930
   },
   {
     "name": "Zota Health Care LImited",
@@ -23990,7 +25837,8 @@ const stockData: StockMapping[] = [
     "companyid": "65889",
     "tickertape_sid": "ZOTA",
     "fincode": 285652,
-    "scripcode": 0
+    "scripcode": 0,
+    "cocode": 69688
   },
   {
     "name": "ZUARI INDUSTRIES LIMITED",
@@ -24003,7 +25851,8 @@ const stockData: StockMapping[] = [
     "companyid": "12793",
     "tickertape_sid": "ZURI",
     "fincode": 100780,
-    "scripcode": 500780
+    "scripcode": 500780,
+    "cocode": 621
   },
   {
     "name": "ENRIN",
@@ -24016,7 +25865,8 @@ const stockData: StockMapping[] = [
     "companyid": "2258438",
     "fincode": 320028,
     "scripcode": 544390,
-    "tickertape_sid": "ENR"
+    "tickertape_sid": "ENR",
+    "cocode": 93274
   },
   {
     "name": "MUFIN",
@@ -24029,7 +25879,8 @@ const stockData: StockMapping[] = [
     "companyid": "67150",
     "fincode": 295952,
     "scripcode": 542774,
-    "tickertape_sid": "APM"
+    "tickertape_sid": "APM",
+    "cocode": 72061
   },
   {
     "name": "GVT&D",
@@ -24042,7 +25893,8 @@ const stockData: StockMapping[] = [
     "companyid": "13800",
     "fincode": 122275,
     "scripcode": 522275,
-    "tickertape_sid": "GETD"
+    "tickertape_sid": "GETD",
+    "cocode": 159
   },
   {
     "name": "3B Blackbio Dx Limited",
@@ -24055,7 +25907,8 @@ const stockData: StockMapping[] = [
     "companyid": "5360",
     "fincode": 132067,
     "scripcode": 532067,
-    "tickertape_sid": "KIL"
+    "tickertape_sid": "KIL",
+    "cocode": 15363
   },
   {
     "name": "Aarnav Fashions Limited",
@@ -24068,7 +25921,8 @@ const stockData: StockMapping[] = [
     "companyid": "63520",
     "fincode": 254751,
     "scripcode": 539562,
-    "tickertape_sid": "AARNA"
+    "tickertape_sid": "AARNA",
+    "cocode": 67535
   },
   {
     "name": "Aartech Solonics Limited",
@@ -24081,7 +25935,8 @@ const stockData: StockMapping[] = [
     "companyid": "1851911",
     "fincode": 292026,
     "scripcode": 542580,
-    "tickertape_sid": "AAR"
+    "tickertape_sid": "AAR",
+    "cocode": 73294
   },
   {
     "name": "Aastha Spintex Limited",
@@ -24094,7 +25949,8 @@ const stockData: StockMapping[] = [
     "companyid": "2078148",
     "fincode": 322807,
     "scripcode": 544808,
-    "tickertape_sid": "AAST"
+    "tickertape_sid": "AAST",
+    "cocode": 95969
   },
   {
     "name": "Abans Enterprises Limited",
@@ -24107,7 +25963,8 @@ const stockData: StockMapping[] = [
     "companyid": "33922",
     "fincode": 112165,
     "scripcode": 512165,
-    "tickertape_sid": "ABA"
+    "tickertape_sid": "ABA",
+    "cocode": 24601
   },
   {
     "name": "ABC Industries India Limited",
@@ -24118,7 +25975,8 @@ const stockData: StockMapping[] = [
     "symbol": "ABCIND",
     "stockid": "1003597",
     "companyid": "60254",
-    "tickertape_sid": "ABCO"
+    "tickertape_sid": "ABCO",
+    "cocode": 75696
   },
   {
     "name": "A B Infrabuild Limited",
@@ -24131,7 +25989,8 @@ const stockData: StockMapping[] = [
     "companyid": "1943949",
     "fincode": 290910,
     "scripcode": 544281,
-    "tickertape_sid": "ABIN"
+    "tickertape_sid": "ABIN",
+    "cocode": 73120
   },
   {
     "name": "Aditya Birla Lifestyle Brands Limited",
@@ -24144,7 +26003,8 @@ const stockData: StockMapping[] = [
     "companyid": "2261321",
     "fincode": 320627,
     "scripcode": 544403,
-    "tickertape_sid": "ABL"
+    "tickertape_sid": "ABL",
+    "cocode": 92996
   },
   {
     "name": "ABM Knowledgeware Limited",
@@ -24157,7 +26017,8 @@ const stockData: StockMapping[] = [
     "companyid": "7231",
     "fincode": 131161,
     "scripcode": 531161,
-    "tickertape_sid": "ABM"
+    "tickertape_sid": "ABM",
+    "cocode": 5942
   },
   {
     "name": "Aditya Birla Real Estate Limited",
@@ -24170,7 +26031,8 @@ const stockData: StockMapping[] = [
     "companyid": "13905",
     "fincode": 100040,
     "scripcode": 500040,
-    "tickertape_sid": "CNTY"
+    "tickertape_sid": "CNTY",
+    "cocode": 107
   },
   {
     "name": "Automobile Corporation of Goa Limited",
@@ -24181,7 +26043,8 @@ const stockData: StockMapping[] = [
     "symbol": "ACGL",
     "stockid": "484249",
     "companyid": "14023",
-    "tickertape_sid": "AUTOC"
+    "tickertape_sid": "AUTOC",
+    "cocode": 44
   },
   {
     "name": "Andhra Cements Limited",
@@ -24194,7 +26057,8 @@ const stockData: StockMapping[] = [
     "companyid": "52",
     "fincode": 132141,
     "scripcode": 532141,
-    "tickertape_sid": "ANDC"
+    "tickertape_sid": "ANDC",
+    "cocode": 19
   },
   {
     "name": "Acme Solar Holdings Limited",
@@ -24207,7 +26071,8 @@ const stockData: StockMapping[] = [
     "companyid": "67870",
     "fincode": 287433,
     "scripcode": 544283,
-    "tickertape_sid": "ACMES"
+    "tickertape_sid": "ACMES",
+    "cocode": 71636
   },
   {
     "name": "ACS Technologies Limited",
@@ -24220,7 +26085,8 @@ const stockData: StockMapping[] = [
     "companyid": "7618",
     "fincode": 130745,
     "scripcode": 530745,
-    "tickertape_sid": "LNI"
+    "tickertape_sid": "LNI",
+    "cocode": 5092
   },
   {
     "name": "Acutaas Chemicals Limited",
@@ -24233,7 +26099,8 @@ const stockData: StockMapping[] = [
     "companyid": "2015548",
     "fincode": 232793,
     "scripcode": 543349,
-    "tickertape_sid": "AMIO"
+    "tickertape_sid": "AMIO",
+    "cocode": 73056
   },
   {
     "name": "Addi Industries Limited",
@@ -24244,7 +26111,8 @@ const stockData: StockMapping[] = [
     "symbol": "ADDIND",
     "stockid": "964285",
     "companyid": "17",
-    "tickertape_sid": "ADD"
+    "tickertape_sid": "ADD",
+    "cocode": 996
   },
   {
     "name": "Ador Welding Limited",
@@ -24257,7 +26125,8 @@ const stockData: StockMapping[] = [
     "companyid": "22",
     "fincode": 117041,
     "scripcode": 517041,
-    "tickertape_sid": "ADOR"
+    "tickertape_sid": "ADOR",
+    "cocode": 799
   },
   {
     "name": "Advait Energy Transitions Limited",
@@ -24270,7 +26139,8 @@ const stockData: StockMapping[] = [
     "companyid": "1992359",
     "fincode": 298835,
     "scripcode": 543230,
-    "tickertape_sid": "ADVA"
+    "tickertape_sid": "ADVA",
+    "cocode": 75091
   },
   {
     "name": "Advance Agrolife Limited",
@@ -24283,7 +26153,8 @@ const stockData: StockMapping[] = [
     "companyid": "2077996",
     "fincode": 319972,
     "scripcode": 544562,
-    "tickertape_sid": "ADVAN"
+    "tickertape_sid": "ADVAN",
+    "cocode": 94657
   },
   {
     "name": "Advent Hotels International Limited",
@@ -24296,7 +26167,8 @@ const stockData: StockMapping[] = [
     "companyid": "2253746",
     "fincode": 321546,
     "scripcode": 544446,
-    "tickertape_sid": "ADVEN"
+    "tickertape_sid": "ADVEN",
+    "cocode": 93275
   },
   {
     "name": "Advik Capital Limited",
@@ -24307,7 +26179,8 @@ const stockData: StockMapping[] = [
     "symbol": "ADVIKCA",
     "stockid": "1000008",
     "companyid": "29123",
-    "tickertape_sid": "ADVI"
+    "tickertape_sid": "ADVI",
+    "cocode": 67920
   },
   {
     "name": "Aegis Vopak Terminals Limited",
@@ -24320,7 +26193,8 @@ const stockData: StockMapping[] = [
     "companyid": "2076416",
     "fincode": 316052,
     "scripcode": 544407,
-    "tickertape_sid": "AEG"
+    "tickertape_sid": "AEG",
+    "cocode": 74261
   },
   {
     "name": "Artemis Electricals and Projects Limited",
@@ -24333,7 +26207,8 @@ const stockData: StockMapping[] = [
     "companyid": "1942545",
     "fincode": 292457,
     "scripcode": 542670,
-    "tickertape_sid": "ART"
+    "tickertape_sid": "ART",
+    "cocode": 68823
   },
   {
     "name": "Aequs Limited",
@@ -24346,7 +26221,8 @@ const stockData: StockMapping[] = [
     "companyid": "46147",
     "fincode": 213862,
     "scripcode": 544634,
-    "tickertape_sid": "AEQ"
+    "tickertape_sid": "AEQ",
+    "cocode": 34784
   },
   {
     "name": "Aeroflex Enterprises Limited",
@@ -24359,7 +26235,8 @@ const stockData: StockMapping[] = [
     "companyid": "11571",
     "fincode": 111076,
     "scripcode": 511076,
-    "tickertape_sid": "SATI"
+    "tickertape_sid": "SATI",
+    "cocode": 1972
   },
   {
     "name": "Aeroflex Neu Limited",
@@ -24372,7 +26249,8 @@ const stockData: StockMapping[] = [
     "companyid": "21097",
     "fincode": 229459,
     "scripcode": 543743,
-    "tickertape_sid": "SSH"
+    "tickertape_sid": "SSH",
+    "cocode": 27883
   },
   {
     "name": "Amir Chand Jagdish Kumar (Exports) Limited",
@@ -24383,7 +26261,8 @@ const stockData: StockMapping[] = [
     "symbol": "AEROPLANE",
     "stockid": "10039986",
     "companyid": "57095",
-    "tickertape_sid": "AMIR"
+    "tickertape_sid": "AMIR",
+    "cocode": 33984
   },
   {
     "name": "Afcons Infrastructure Limited",
@@ -24396,7 +26275,8 @@ const stockData: StockMapping[] = [
     "companyid": "11878",
     "fincode": 200057,
     "scripcode": 544280,
-    "tickertape_sid": "AFCO"
+    "tickertape_sid": "AFCO",
+    "cocode": 6437
   },
   {
     "name": "Affordable Robotic & Automation Limited",
@@ -24409,7 +26289,8 @@ const stockData: StockMapping[] = [
     "companyid": "67969",
     "fincode": 289159,
     "scripcode": 541402,
-    "tickertape_sid": "AFF"
+    "tickertape_sid": "AFF",
+    "cocode": 72538
   },
   {
     "name": "Akme Fintrade (India) Limited",
@@ -24422,7 +26303,8 @@ const stockData: StockMapping[] = [
     "companyid": "42718",
     "fincode": 309372,
     "scripcode": 544200,
-    "tickertape_sid": "AFI"
+    "tickertape_sid": "AFI",
+    "cocode": 74863
   },
   {
     "name": "Abans Financial Services Limited",
@@ -24435,7 +26317,8 @@ const stockData: StockMapping[] = [
     "companyid": "2101916",
     "fincode": 303705,
     "scripcode": 543712,
-    "tickertape_sid": "AHL"
+    "tickertape_sid": "AHL",
+    "cocode": 76008
   },
   {
     "name": "Dr. Agarwal's Health Care Limited",
@@ -24448,7 +26331,8 @@ const stockData: StockMapping[] = [
     "companyid": "2155949",
     "fincode": 274041,
     "scripcode": 544350,
-    "tickertape_sid": "AGARW"
+    "tickertape_sid": "AGARW",
+    "cocode": 71013
   },
   {
     "name": "Agi Infra Limited",
@@ -24461,7 +26345,8 @@ const stockData: StockMapping[] = [
     "companyid": "59173",
     "fincode": 272417,
     "scripcode": 539042,
-    "tickertape_sid": "AGI"
+    "tickertape_sid": "AGI",
+    "cocode": 65734
   },
   {
     "name": "Allcargo Global Limited",
@@ -24474,7 +26359,8 @@ const stockData: StockMapping[] = [
     "companyid": "2237285",
     "fincode": 323308,
     "scripcode": 544602,
-    "tickertape_sid": "AGL"
+    "tickertape_sid": "AGL",
+    "cocode": 92664
   },
   {
     "name": "Anlon Healthcare Limited",
@@ -24487,7 +26373,8 @@ const stockData: StockMapping[] = [
     "companyid": "2234806",
     "fincode": 317527,
     "scripcode": 544497,
-    "tickertape_sid": "AHC"
+    "tickertape_sid": "AHC",
+    "cocode": 94105
   },
   {
     "name": "Asian Hotels (West) Limited",
@@ -24500,7 +26387,8 @@ const stockData: StockMapping[] = [
     "companyid": "22876",
     "fincode": 220520,
     "scripcode": 533221,
-    "tickertape_sid": "ASHW"
+    "tickertape_sid": "ASHW",
+    "cocode": 40111
   },
   {
     "name": "Ajax Engineering Limited",
@@ -24513,7 +26401,8 @@ const stockData: StockMapping[] = [
     "companyid": "2233418",
     "fincode": 313354,
     "scripcode": 544356,
-    "tickertape_sid": "AJAX"
+    "tickertape_sid": "AJAX",
+    "cocode": 82794
   },
   {
     "name": "AK Capital Services Limited",
@@ -24526,7 +26415,8 @@ const stockData: StockMapping[] = [
     "companyid": "4896",
     "fincode": 130499,
     "scripcode": 530499,
-    "tickertape_sid": "AKC"
+    "tickertape_sid": "AKC",
+    "cocode": 5044
   },
   {
     "name": "AKI India Limited",
@@ -24539,7 +26429,8 @@ const stockData: StockMapping[] = [
     "companyid": "69126",
     "fincode": 288432,
     "scripcode": 542020,
-    "tickertape_sid": "AKI"
+    "tickertape_sid": "AKI",
+    "cocode": 72485
   },
   {
     "name": "Algoquant Fintech Limited",
@@ -24552,7 +26443,8 @@ const stockData: StockMapping[] = [
     "companyid": "13613",
     "fincode": 105725,
     "scripcode": 505725,
-    "tickertape_sid": "HINDE"
+    "tickertape_sid": "HINDE",
+    "cocode": 906
   },
   {
     "name": "Alivus Life Sciences Limited",
@@ -24565,7 +26457,8 @@ const stockData: StockMapping[] = [
     "companyid": "1958788",
     "fincode": 301987,
     "scripcode": 543322,
-    "tickertape_sid": "GLS"
+    "tickertape_sid": "GLS",
+    "cocode": 75599
   },
   {
     "name": "Alldigi Tech Limited",
@@ -24578,7 +26471,8 @@ const stockData: StockMapping[] = [
     "companyid": "4119",
     "fincode": 132633,
     "scripcode": 532633,
-    "tickertape_sid": "ALLS"
+    "tickertape_sid": "ALLS",
+    "cocode": 24853
   },
   {
     "name": "All Time Plastics Limited",
@@ -24591,7 +26485,8 @@ const stockData: StockMapping[] = [
     "companyid": "1961486",
     "fincode": 287820,
     "scripcode": 544479,
-    "tickertape_sid": "ALLT"
+    "tickertape_sid": "ALLT",
+    "cocode": 93113
   },
   {
     "name": "Alpine Texworld Limited",
@@ -24602,7 +26497,8 @@ const stockData: StockMapping[] = [
     "symbol": "ALPINETEX",
     "stockid": "10040065",
     "companyid": "2282810",
-    "tickertape_sid": "ALPIE"
+    "tickertape_sid": "ALPIE",
+    "cocode": 95923
   },
   {
     "name": "Alufluoride Limited",
@@ -24613,7 +26509,8 @@ const stockData: StockMapping[] = [
     "symbol": "ALUFLUOR",
     "stockid": "595395",
     "companyid": "9119",
-    "tickertape_sid": "ALU"
+    "tickertape_sid": "ALU",
+    "cocode": 4079
   },
   {
     "name": "Amagi Media Labs Limited",
@@ -24626,7 +26523,8 @@ const stockData: StockMapping[] = [
     "companyid": "2080100",
     "fincode": 274066,
     "scripcode": 544679,
-    "tickertape_sid": "AMAG"
+    "tickertape_sid": "AMAG",
+    "cocode": 76423
   },
   {
     "name": "Amal Limited",
@@ -24637,7 +26535,8 @@ const stockData: StockMapping[] = [
     "symbol": "AMAL",
     "stockid": "155762",
     "companyid": "37",
-    "tickertape_sid": "AMAA"
+    "tickertape_sid": "AMAA",
+    "cocode": 439
   },
   {
     "name": "Amanta Healthcare Limited",
@@ -24650,7 +26549,8 @@ const stockData: StockMapping[] = [
     "companyid": "50080",
     "fincode": 213549,
     "scripcode": 544502,
-    "tickertape_sid": "AMANT"
+    "tickertape_sid": "AMANT",
+    "cocode": 23748
   },
   {
     "name": "Amarjothi Spinning Mills Limited",
@@ -24661,7 +26561,8 @@ const stockData: StockMapping[] = [
     "symbol": "AMARJOTHI",
     "stockid": "376672",
     "companyid": "10998",
-    "tickertape_sid": "AMARJ"
+    "tickertape_sid": "AMARJ",
+    "cocode": 3374
   },
   {
     "name": "Ambalal Sarabhai Enterprises Limited",
@@ -24674,7 +26575,8 @@ const stockData: StockMapping[] = [
     "companyid": "39",
     "fincode": 100009,
     "scripcode": 500009,
-    "tickertape_sid": "AMBAS"
+    "tickertape_sid": "AMBAS",
+    "cocode": 14
   },
   {
     "name": "Amines & Plasticizers Limited",
@@ -24687,7 +26589,8 @@ const stockData: StockMapping[] = [
     "companyid": "43",
     "fincode": 106248,
     "scripcode": 506248,
-    "tickertape_sid": "AMN"
+    "tickertape_sid": "AMN",
+    "cocode": 635
   },
   {
     "name": "Annapurna Swadisht Limited",
@@ -24698,7 +26601,8 @@ const stockData: StockMapping[] = [
     "symbol": "ANNAPURNA",
     "stockid": "1003706",
     "companyid": "2095301",
-    "tickertape_sid": "ANNA"
+    "tickertape_sid": "ANNA",
+    "cocode": 77271
   },
   {
     "name": "Ansal Properties & Infrastructure Limited",
@@ -24711,7 +26615,8 @@ const stockData: StockMapping[] = [
     "companyid": "11109",
     "fincode": 100013,
     "scripcode": 500013,
-    "tickertape_sid": "ANSP"
+    "tickertape_sid": "ANSP",
+    "cocode": 2820
   },
   {
     "name": "Ansal Buildwell Limited",
@@ -24722,7 +26627,8 @@ const stockData: StockMapping[] = [
     "symbol": "ANSALBU",
     "stockid": "203869",
     "companyid": "11966",
-    "tickertape_sid": "ANSA"
+    "tickertape_sid": "ANSA",
+    "cocode": 1353
   },
   {
     "name": "Antelopus Selan Energy Limited",
@@ -24735,7 +26641,8 @@ const stockData: StockMapping[] = [
     "companyid": "8508",
     "fincode": 130075,
     "scripcode": 530075,
-    "tickertape_sid": "SELA"
+    "tickertape_sid": "SELA",
+    "cocode": 4822
   },
   {
     "name": "Anthem Biosciences Limited",
@@ -24748,7 +26655,8 @@ const stockData: StockMapping[] = [
     "companyid": "2248725",
     "fincode": 228049,
     "scripcode": 544449,
-    "tickertape_sid": "ANTH"
+    "tickertape_sid": "ANTH",
+    "cocode": 33976
   },
   {
     "name": "Anuh Pharma Limited",
@@ -24761,7 +26669,8 @@ const stockData: StockMapping[] = [
     "companyid": "11889",
     "fincode": 106260,
     "scripcode": 506260,
-    "tickertape_sid": "ANUH"
+    "tickertape_sid": "ANUH",
+    "cocode": 2916
   },
   {
     "name": "Aqylon Nexus Limited",
@@ -24774,7 +26683,8 @@ const stockData: StockMapping[] = [
     "companyid": "7486",
     "fincode": 130943,
     "scripcode": 530943,
-    "tickertape_sid": "SBTV"
+    "tickertape_sid": "SBTV",
+    "cocode": 6113
   },
   {
     "name": "ARCL Organics Limited",
@@ -24785,7 +26695,8 @@ const stockData: StockMapping[] = [
     "symbol": "ARCL",
     "stockid": "10039022",
     "companyid": "34782",
-    "tickertape_sid": "ARCL"
+    "tickertape_sid": "ARCL",
+    "cocode": 38364
   },
   {
     "name": "Ardee Industries Limited",
@@ -24796,7 +26707,8 @@ const stockData: StockMapping[] = [
     "symbol": "ARDEE",
     "stockid": "10040090",
     "companyid": "2282819",
-    "tickertape_sid": "ARD"
+    "tickertape_sid": "ARD",
+    "cocode": 96060
   },
   {
     "name": "Arfin India Limited",
@@ -24809,7 +26721,8 @@ const stockData: StockMapping[] = [
     "companyid": "5534",
     "fincode": 276357,
     "scripcode": 539151,
-    "tickertape_sid": "ARF"
+    "tickertape_sid": "ARF",
+    "cocode": 7464
   },
   {
     "name": "Arham Technologies Limited",
@@ -24820,7 +26733,8 @@ const stockData: StockMapping[] = [
     "symbol": "ARHAM",
     "stockid": "1003755",
     "companyid": "2101189",
-    "tickertape_sid": "ARHA"
+    "tickertape_sid": "ARHA",
+    "cocode": 77845
   },
   {
     "name": "Arihant Foundations & Housing Limited",
@@ -24833,7 +26747,8 @@ const stockData: StockMapping[] = [
     "companyid": "6672",
     "fincode": 131381,
     "scripcode": 531381,
-    "tickertape_sid": "ARFL"
+    "tickertape_sid": "ARFL",
+    "cocode": 13410
   },
   {
     "name": "Arisinfra Solutions Limited",
@@ -24846,7 +26761,8 @@ const stockData: StockMapping[] = [
     "companyid": "2225356",
     "fincode": 316485,
     "scripcode": 544419,
-    "tickertape_sid": "ARISN"
+    "tickertape_sid": "ARISN",
+    "cocode": 93589
   },
   {
     "name": "Arkade Developers Limited",
@@ -24859,7 +26775,8 @@ const stockData: StockMapping[] = [
     "companyid": "2229545",
     "fincode": 311884,
     "scripcode": 544261,
-    "tickertape_sid": "ARK"
+    "tickertape_sid": "ARK",
+    "cocode": 91895
   },
   {
     "name": "Anand Rathi Share and Stock Brokers Limited",
@@ -24872,7 +26789,8 @@ const stockData: StockMapping[] = [
     "companyid": "49779",
     "fincode": 226159,
     "scripcode": 544530,
-    "tickertape_sid": "ARS"
+    "tickertape_sid": "ARS",
+    "cocode": 29599
   },
   {
     "name": "Aryaman Financial Services Limited",
@@ -24883,7 +26801,8 @@ const stockData: StockMapping[] = [
     "symbol": "ARYAMAN",
     "stockid": "823202",
     "companyid": "8024",
-    "tickertape_sid": "ARYAM"
+    "tickertape_sid": "ARYAM",
+    "cocode": 4921
   },
   {
     "name": "Ashika Global Securities Limited",
@@ -24894,7 +26813,8 @@ const stockData: StockMapping[] = [
     "symbol": "ASHIKAG",
     "stockid": "630303",
     "companyid": "3335",
-    "tickertape_sid": "ASHI"
+    "tickertape_sid": "ASHI",
+    "cocode": 20891
   },
   {
     "name": "Ashoka Metcast Limited",
@@ -24907,7 +26827,8 @@ const stockData: StockMapping[] = [
     "companyid": "67426",
     "fincode": 287894,
     "scripcode": 540923,
-    "tickertape_sid": "AML"
+    "tickertape_sid": "AML",
+    "cocode": 71813
   },
   {
     "name": "Asian Tea & Exports Limited",
@@ -24918,7 +26839,8 @@ const stockData: StockMapping[] = [
     "symbol": "ASIANTNE",
     "stockid": "822165",
     "companyid": "8954",
-    "tickertape_sid": "ASIAT"
+    "tickertape_sid": "ASIAT",
+    "cocode": 4267
   },
   {
     "name": "Asian Star Company Limited",
@@ -24931,7 +26853,8 @@ const stockData: StockMapping[] = [
     "companyid": "5698",
     "fincode": 131847,
     "scripcode": 531847,
-    "tickertape_sid": "AST"
+    "tickertape_sid": "AST",
+    "cocode": 5342
   },
   {
     "name": "Atal Realtech Limited",
@@ -24944,7 +26867,8 @@ const stockData: StockMapping[] = [
     "companyid": "1993632",
     "fincode": 297403,
     "scripcode": 543911,
-    "tickertape_sid": "ATAL"
+    "tickertape_sid": "ATAL",
+    "cocode": 74690
   },
   {
     "name": "Atam Valves Limited",
@@ -24957,7 +26881,8 @@ const stockData: StockMapping[] = [
     "companyid": "1992505",
     "fincode": 299000,
     "scripcode": 543236,
-    "tickertape_sid": "ATA"
+    "tickertape_sid": "ATA",
+    "cocode": 75087
   },
   {
     "name": "Ather Energy Limited",
@@ -24970,7 +26895,8 @@ const stockData: StockMapping[] = [
     "companyid": "1965014",
     "fincode": 294388,
     "scripcode": 544397,
-    "tickertape_sid": "ATHER"
+    "tickertape_sid": "ATHER",
+    "cocode": 75556
   },
   {
     "name": "ATLANTAA LIMITED",
@@ -24983,7 +26909,8 @@ const stockData: StockMapping[] = [
     "companyid": "15487",
     "fincode": 132759,
     "scripcode": 532759,
-    "tickertape_sid": "ATLT"
+    "tickertape_sid": "ATLT",
+    "cocode": 20422
   },
   {
     "name": "Atlanta Electricals Limited",
@@ -24996,7 +26923,8 @@ const stockData: StockMapping[] = [
     "companyid": "2256230",
     "fincode": 288028,
     "scripcode": 544527,
-    "tickertape_sid": "ATLAN"
+    "tickertape_sid": "ATLAN",
+    "cocode": 35663
   },
   {
     "name": "Atlas Cycles (Haryana) Limited",
@@ -25009,7 +26937,8 @@ const stockData: StockMapping[] = [
     "companyid": "14002",
     "fincode": 105029,
     "scripcode": 505029,
-    "tickertape_sid": "ATCY"
+    "tickertape_sid": "ATCY",
+    "cocode": 42
   },
   {
     "name": "Austin Engineering Company  Limited",
@@ -25020,7 +26949,8 @@ const stockData: StockMapping[] = [
     "symbol": "AUSTENG",
     "stockid": "192560",
     "companyid": "14020",
-    "tickertape_sid": "AUS"
+    "tickertape_sid": "AUS",
+    "cocode": 823
   },
   {
     "name": "Avance Technologies Limited",
@@ -25031,7 +26961,8 @@ const stockData: StockMapping[] = [
     "symbol": "AVANCE",
     "stockid": "173330",
     "companyid": "4419",
-    "tickertape_sid": "AVAN"
+    "tickertape_sid": "AVAN",
+    "cocode": 7580
   },
   {
     "name": "AVG Logistics Limited",
@@ -25044,7 +26975,8 @@ const stockData: StockMapping[] = [
     "companyid": "67751",
     "fincode": 288686,
     "scripcode": 543910,
-    "tickertape_sid": "AVGL"
+    "tickertape_sid": "AVGL",
+    "cocode": 72285
   },
   {
     "name": "Aditya Vision Limited",
@@ -25057,7 +26989,8 @@ const stockData: StockMapping[] = [
     "companyid": "65386",
     "fincode": 283206,
     "scripcode": 540205,
-    "tickertape_sid": "AVL"
+    "tickertape_sid": "AVL",
+    "cocode": 69335
   },
   {
     "name": "Axtel Industries Limited",
@@ -25068,7 +27001,8 @@ const stockData: StockMapping[] = [
     "symbol": "AXTEL",
     "stockid": "170831",
     "companyid": "11039",
-    "tickertape_sid": "AXT"
+    "tickertape_sid": "AXT",
+    "cocode": 2905
   },
   {
     "name": "Aye Finance Limited",
@@ -25081,7 +27015,8 @@ const stockData: StockMapping[] = [
     "companyid": "1965321",
     "fincode": 287782,
     "scripcode": 544699,
-    "tickertape_sid": "AYE"
+    "tickertape_sid": "AYE",
+    "cocode": 71135
   },
   {
     "name": "Azad India Mobility Limited",
@@ -25092,7 +27027,8 @@ const stockData: StockMapping[] = [
     "symbol": "AZADIND",
     "stockid": "126646",
     "companyid": "11711",
-    "tickertape_sid": "IBR"
+    "tickertape_sid": "IBR",
+    "cocode": 5806
   },
   {
     "name": "Baheti Recycling Industries Limited",
@@ -25103,7 +27039,8 @@ const stockData: StockMapping[] = [
     "symbol": "BAHETI",
     "stockid": "1003751",
     "companyid": "48340",
-    "tickertape_sid": "BAH"
+    "tickertape_sid": "BAH",
+    "cocode": 24292
   },
   {
     "name": "Bajaj Housing Finance Limited",
@@ -25116,7 +27053,8 @@ const stockData: StockMapping[] = [
     "companyid": "60813",
     "fincode": 228460,
     "scripcode": 544252,
-    "tickertape_sid": "BAJAH"
+    "tickertape_sid": "BAJAH",
+    "cocode": 67886
   },
   {
     "name": "Indef Manufacturing Limited",
@@ -25129,7 +27067,8 @@ const stockData: StockMapping[] = [
     "companyid": "2142212",
     "fincode": 317466,
     "scripcode": 544364,
-    "tickertape_sid": "BAJAI"
+    "tickertape_sid": "BAJAI",
+    "cocode": 77924
   },
   {
     "name": "Bajaj Steel Industries Limited",
@@ -25142,7 +27081,8 @@ const stockData: StockMapping[] = [
     "companyid": "13980",
     "fincode": 107944,
     "scripcode": 507944,
-    "tickertape_sid": "BAJAJ"
+    "tickertape_sid": "BAJAJ",
+    "cocode": 800
   },
   {
     "name": "Shree Tirupati Balajee Agro Trading Company Limited",
@@ -25155,7 +27095,8 @@ const stockData: StockMapping[] = [
     "companyid": "1965246",
     "fincode": 220711,
     "scripcode": 544249,
-    "tickertape_sid": "BALA"
+    "tickertape_sid": "BALA",
+    "cocode": 81901
   },
   {
     "name": "Bansal Wire Industries Limited",
@@ -25168,7 +27109,8 @@ const stockData: StockMapping[] = [
     "companyid": "49695",
     "fincode": 207837,
     "scripcode": 544209,
-    "tickertape_sid": "BANSA"
+    "tickertape_sid": "BANSA",
+    "cocode": 25030
   },
   {
     "name": "Batliboi Limited",
@@ -25181,7 +27123,8 @@ const stockData: StockMapping[] = [
     "companyid": "14009",
     "fincode": 122004,
     "scripcode": 522004,
-    "tickertape_sid": "BAT"
+    "tickertape_sid": "BAT",
+    "cocode": 61
   },
   {
     "name": "BCPL Railway Infrastructure Limited",
@@ -25194,7 +27137,8 @@ const stockData: StockMapping[] = [
     "companyid": "42400",
     "fincode": 291436,
     "scripcode": 542057,
-    "tickertape_sid": "BCP"
+    "tickertape_sid": "BCP",
+    "cocode": 73229
   },
   {
     "name": "Beekay Steel Industries Limited",
@@ -25207,7 +27151,8 @@ const stockData: StockMapping[] = [
     "companyid": "11870",
     "fincode": 212682,
     "scripcode": 539018,
-    "tickertape_sid": "BEEK"
+    "tickertape_sid": "BEEK",
+    "cocode": 20493
   },
   {
     "name": "Bella Casa Fashion & Retail Limited",
@@ -25220,7 +27165,8 @@ const stockData: StockMapping[] = [
     "companyid": "61736",
     "fincode": 278531,
     "scripcode": 539399,
-    "tickertape_sid": "BEL"
+    "tickertape_sid": "BEL",
+    "cocode": 66759
   },
   {
     "name": "Belrise Industries Limited",
@@ -25233,7 +27179,8 @@ const stockData: StockMapping[] = [
     "companyid": "2239238",
     "fincode": 211595,
     "scripcode": 544405,
-    "tickertape_sid": "BELR"
+    "tickertape_sid": "BELR",
+    "cocode": 38976
   },
   {
     "name": "Benares Hotels Limited",
@@ -25244,7 +27191,8 @@ const stockData: StockMapping[] = [
     "symbol": "BENARAS",
     "stockid": "243767",
     "companyid": "12020",
-    "tickertape_sid": "BENA"
+    "tickertape_sid": "BENA",
+    "cocode": 1266
   },
   {
     "name": "Bengal & Assam Company Limited",
@@ -25257,7 +27205,8 @@ const stockData: StockMapping[] = [
     "companyid": "20086",
     "fincode": 219234,
     "scripcode": 533095,
-    "tickertape_sid": "BENG"
+    "tickertape_sid": "BENG",
+    "cocode": 30381
   },
   {
     "name": "Beta Drugs Limited",
@@ -25269,7 +27218,8 @@ const stockData: StockMapping[] = [
     "stockid": "1002857",
     "companyid": "66909",
     "fincode": 287380,
-    "tickertape_sid": "BTAD"
+    "tickertape_sid": "BTAD",
+    "cocode": 71606
   },
   {
     "name": "Bharat Coking Coal Limited",
@@ -25282,7 +27232,8 @@ const stockData: StockMapping[] = [
     "companyid": "4753",
     "fincode": 207861,
     "scripcode": 544678,
-    "tickertape_sid": "BHARC"
+    "tickertape_sid": "BHARC",
+    "cocode": 12380
   },
   {
     "name": "Bharat Seats Limited",
@@ -25295,7 +27246,8 @@ const stockData: StockMapping[] = [
     "companyid": "13989",
     "fincode": 123229,
     "scripcode": 523229,
-    "tickertape_sid": "BHARS"
+    "tickertape_sid": "BHARS",
+    "cocode": 1138
   },
   {
     "name": "Bilcare Limited",
@@ -25308,7 +27260,8 @@ const stockData: StockMapping[] = [
     "companyid": "",
     "fincode": 126853,
     "scripcode": 526853,
-    "tickertape_sid": "BI"
+    "tickertape_sid": "BI",
+    "cocode": 4735
   },
   {
     "name": "BIL VYAPAR LIMITED",
@@ -25321,7 +27274,8 @@ const stockData: StockMapping[] = [
     "companyid": "13876",
     "fincode": 100059,
     "scripcode": 500059,
-    "tickertape_sid": "BINZ"
+    "tickertape_sid": "BINZ",
+    "cocode": 2385
   },
   {
     "name": "Bimetal Bearings Limited",
@@ -25334,7 +27288,8 @@ const stockData: StockMapping[] = [
     "companyid": "13949",
     "fincode": 105681,
     "scripcode": 505681,
-    "tickertape_sid": "BIM"
+    "tickertape_sid": "BIM",
+    "cocode": 76
   },
   {
     "name": "BirlaNu Limited",
@@ -25347,7 +27302,8 @@ const stockData: StockMapping[] = [
     "companyid": "13614",
     "fincode": 109675,
     "scripcode": 509675,
-    "tickertape_sid": "HLLT"
+    "tickertape_sid": "HLLT",
+    "cocode": 259
   },
   {
     "name": "Birla Precision Technologies Limited",
@@ -25360,7 +27316,8 @@ const stockData: StockMapping[] = [
     "companyid": "13953",
     "fincode": 122105,
     "scripcode": 522105,
-    "tickertape_sid": "BIRLA"
+    "tickertape_sid": "BIRLA",
+    "cocode": 1877
   },
   {
     "name": "BLACKBUCK LIMITED",
@@ -25373,7 +27330,8 @@ const stockData: StockMapping[] = [
     "companyid": "2211549",
     "fincode": 293602,
     "scripcode": 544288,
-    "tickertape_sid": "BLACK"
+    "tickertape_sid": "BLACK",
+    "cocode": 75273
   },
   {
     "name": "Black Rose Inds. Limited",
@@ -25386,7 +27344,8 @@ const stockData: StockMapping[] = [
     "companyid": "11439",
     "fincode": 114183,
     "scripcode": 514183,
-    "tickertape_sid": "BLAC"
+    "tickertape_sid": "BLAC",
+    "cocode": 2492
   },
   {
     "name": "BEML Land Assets Limited",
@@ -25399,7 +27358,8 @@ const stockData: StockMapping[] = [
     "companyid": "2028718",
     "fincode": 307744,
     "scripcode": 543898,
-    "tickertape_sid": "BLAL"
+    "tickertape_sid": "BLAL",
+    "cocode": 75790
   },
   {
     "name": "Behari Lal Engineering Limited",
@@ -25410,7 +27370,8 @@ const stockData: StockMapping[] = [
     "symbol": "BLEL",
     "stockid": "10040101",
     "companyid": "2284958",
-    "tickertape_sid": "BLE"
+    "tickertape_sid": "BLE",
+    "cocode": 95921
   },
   {
     "name": "Balmer Lawrie Investments Limited",
@@ -25423,7 +27384,8 @@ const stockData: StockMapping[] = [
     "companyid": "93",
     "fincode": 132485,
     "scripcode": 532485,
-    "tickertape_sid": "BLI"
+    "tickertape_sid": "BLI",
+    "cocode": 23038
   },
   {
     "name": "BLS E-Services Limited",
@@ -25436,7 +27398,8 @@ const stockData: StockMapping[] = [
     "companyid": "66735",
     "fincode": 311535,
     "scripcode": 544107,
-    "tickertape_sid": "BLSE"
+    "tickertape_sid": "BLSE",
+    "cocode": 91812
   },
   {
     "name": "Blue Chip India Limited",
@@ -25447,7 +27410,8 @@ const stockData: StockMapping[] = [
     "symbol": "BLUECHIP",
     "stockid": "677656",
     "companyid": "5540",
-    "tickertape_sid": "BLCI"
+    "tickertape_sid": "BLCI",
+    "cocode": 13649
   },
   {
     "name": "Blue Cloud Softech Solutions Limited",
@@ -25458,7 +27422,8 @@ const stockData: StockMapping[] = [
     "symbol": "BLUECLOUDS",
     "stockid": "1000085",
     "companyid": "8853",
-    "tickertape_sid": "BLUE"
+    "tickertape_sid": "BLUE",
+    "cocode": 4210
   },
   {
     "name": "Blue Coast Hotels Limited",
@@ -25471,7 +27436,8 @@ const stockData: StockMapping[] = [
     "companyid": "7227",
     "fincode": 131495,
     "scripcode": 531495,
-    "tickertape_sid": "BCHO"
+    "tickertape_sid": "BCHO",
+    "cocode": 12986
   },
   {
     "name": "BlueStone Jewellery and Lifestyle Limited",
@@ -25484,7 +27450,8 @@ const stockData: StockMapping[] = [
     "companyid": "1965665",
     "fincode": 277169,
     "scripcode": 544484,
-    "tickertape_sid": "BLUES"
+    "tickertape_sid": "BLUES",
+    "cocode": 77648
   },
   {
     "name": "Bluspring Enterprises Limited",
@@ -25497,7 +27464,8 @@ const stockData: StockMapping[] = [
     "companyid": "2170586",
     "fincode": 320052,
     "scripcode": 544414,
-    "tickertape_sid": "BLUSP"
+    "tickertape_sid": "BLUSP",
+    "cocode": 92846
   },
   {
     "name": "BMW Ventures Limited",
@@ -25510,7 +27478,8 @@ const stockData: StockMapping[] = [
     "companyid": "49464",
     "fincode": 296004,
     "scripcode": 544543,
-    "tickertape_sid": "BMWV"
+    "tickertape_sid": "BMWV",
+    "cocode": 33967
   },
   {
     "name": "BN Agrochem Limited",
@@ -25523,7 +27492,8 @@ const stockData: StockMapping[] = [
     "companyid": "10659",
     "fincode": 126125,
     "scripcode": 526125,
-    "tickertape_sid": "ARH"
+    "tickertape_sid": "ARH",
+    "cocode": 3138
   },
   {
     "name": "B & A Limited",
@@ -25536,7 +27506,8 @@ const stockData: StockMapping[] = [
     "companyid": "14001",
     "fincode": 108136,
     "scripcode": 508136,
-    "tickertape_sid": "BNAL"
+    "tickertape_sid": "BNAL",
+    "cocode": 814
   },
   {
     "name": "Bonlon Industries Limited",
@@ -25549,7 +27520,8 @@ const stockData: StockMapping[] = [
     "companyid": "1987046",
     "fincode": 296138,
     "scripcode": 543211,
-    "tickertape_sid": "BON"
+    "tickertape_sid": "BON",
+    "cocode": 74587
   },
   {
     "name": "Borana Weaves Limited",
@@ -25562,7 +27534,8 @@ const stockData: StockMapping[] = [
     "companyid": "2239196",
     "fincode": 318034,
     "scripcode": 544404,
-    "tickertape_sid": "BORA"
+    "tickertape_sid": "BORA",
+    "cocode": 94177
   },
   {
     "name": "Borosil Scientific Limited",
@@ -25575,7 +27548,8 @@ const stockData: StockMapping[] = [
     "companyid": "66498",
     "fincode": 312940,
     "scripcode": 544184,
-    "tickertape_sid": "BOR"
+    "tickertape_sid": "BOR",
+    "cocode": 76484
   },
   {
     "name": "BOSCH HOME COMFORT INDIA LIMITED",
@@ -25588,7 +27562,8 @@ const stockData: StockMapping[] = [
     "companyid": "12710",
     "fincode": 123398,
     "scripcode": 523398,
-    "tickertape_sid": "JCHA"
+    "tickertape_sid": "JCHA",
+    "cocode": 2100
   },
   {
     "name": "Bharat Parenterals Limited",
@@ -25599,7 +27574,8 @@ const stockData: StockMapping[] = [
     "symbol": "BPLPHARMA",
     "stockid": "1002949",
     "companyid": "9064",
-    "tickertape_sid": "BPLP"
+    "tickertape_sid": "BPLP",
+    "cocode": 3882
   },
   {
     "name": "Brahmaputra Infrastructure Limited",
@@ -25610,7 +27586,8 @@ const stockData: StockMapping[] = [
     "symbol": "BRAHMINFRA",
     "stockid": "164144",
     "companyid": "43673",
-    "tickertape_sid": "BRA"
+    "tickertape_sid": "BRA",
+    "cocode": 28067
   },
   {
     "name": "BRAHM VIRAT INDUSTRIES CORPORATION LIMITED",
@@ -25621,7 +27598,8 @@ const stockData: StockMapping[] = [
     "symbol": "BRAHMVIRAT",
     "stockid": "819603",
     "companyid": "7794",
-    "tickertape_sid": "VIRA"
+    "tickertape_sid": "VIRA",
+    "cocode": 5042
   },
   {
     "name": "Brigade Hotel Ventures Limited",
@@ -25634,7 +27612,8 @@ const stockData: StockMapping[] = [
     "companyid": "66973",
     "fincode": 317832,
     "scripcode": 544457,
-    "tickertape_sid": "BRIGO"
+    "tickertape_sid": "BRIGO",
+    "cocode": 69686
   },
   {
     "name": "Bright Brothers Limited",
@@ -25645,7 +27624,8 @@ const stockData: StockMapping[] = [
     "symbol": "BRIGHTBR",
     "stockid": "667234",
     "companyid": "8473",
-    "tickertape_sid": "BRIGH"
+    "tickertape_sid": "BRIGH",
+    "cocode": 4546
   },
   {
     "name": "Bhilwara Technical Textiles Limited",
@@ -25658,7 +27638,8 @@ const stockData: StockMapping[] = [
     "companyid": "29432",
     "fincode": 219491,
     "scripcode": 533108,
-    "tickertape_sid": "BTT"
+    "tickertape_sid": "BTT",
+    "cocode": 33460
   },
   {
     "name": "Shankara Buildpro Limited",
@@ -25671,7 +27652,8 @@ const stockData: StockMapping[] = [
     "companyid": "2211727",
     "fincode": 322610,
     "scripcode": 544517,
-    "tickertape_sid": "BUI"
+    "tickertape_sid": "BUI",
+    "cocode": 92637
   },
   {
     "name": "Canara HSBC Life Insurance Company Limited",
@@ -25684,7 +27666,8 @@ const stockData: StockMapping[] = [
     "companyid": "21875",
     "fincode": 217396,
     "scripcode": 544583,
-    "tickertape_sid": "CANH"
+    "tickertape_sid": "CANH",
+    "cocode": 30080
   },
   {
     "name": "Capillary Technologies India Limited",
@@ -25697,7 +27680,8 @@ const stockData: StockMapping[] = [
     "companyid": "2257986",
     "fincode": 304684,
     "scripcode": 544614,
-    "tickertape_sid": "CAPIL"
+    "tickertape_sid": "CAPIL",
+    "cocode": 76330
   },
   {
     "name": "Carraro India Limited",
@@ -25710,7 +27694,8 @@ const stockData: StockMapping[] = [
     "companyid": "46110",
     "fincode": 212793,
     "scripcode": 544320,
-    "tickertape_sid": "CARR"
+    "tickertape_sid": "CARR",
+    "cocode": 7636
   },
   {
     "name": "AvenuesAI Limited",
@@ -25723,7 +27708,8 @@ const stockData: StockMapping[] = [
     "companyid": "64057",
     "fincode": 275070,
     "scripcode": 539807,
-    "tickertape_sid": "IFIB"
+    "tickertape_sid": "IFIB",
+    "cocode": 65841
   },
   {
     "name": "Consolidated Construction Consortium Limited",
@@ -25736,7 +27722,8 @@ const stockData: StockMapping[] = [
     "companyid": "17618",
     "fincode": 132902,
     "scripcode": 532902,
-    "tickertape_sid": "CCON"
+    "tickertape_sid": "CCON",
+    "cocode": 25008
   },
   {
     "name": "Ceinsys Tech Limited",
@@ -25749,7 +27736,8 @@ const stockData: StockMapping[] = [
     "companyid": "49148",
     "fincode": 223944,
     "scripcode": 538734,
-    "tickertape_sid": "CEI"
+    "tickertape_sid": "CEI",
+    "cocode": 45949
   },
   {
     "name": "Cemindia Projects Limited",
@@ -25762,7 +27750,8 @@ const stockData: StockMapping[] = [
     "companyid": "13902",
     "fincode": 109496,
     "scripcode": 509496,
-    "tickertape_sid": "ITCM"
+    "tickertape_sid": "ITCM",
+    "cocode": 105
   },
   {
     "name": "Concord Enviro Systems Limited",
@@ -25775,7 +27764,8 @@ const stockData: StockMapping[] = [
     "companyid": "41010",
     "fincode": 306625,
     "scripcode": 544315,
-    "tickertape_sid": "CEW"
+    "tickertape_sid": "CEW",
+    "cocode": 77163
   },
   {
     "name": "Confidence Futuristic Energetech Limited",
@@ -25786,7 +27776,8 @@ const stockData: StockMapping[] = [
     "symbol": "CFEL",
     "stockid": "1002637",
     "companyid": "64502",
-    "tickertape_sid": "CFE"
+    "tickertape_sid": "CFE",
+    "cocode": 68464
   },
   {
     "name": "CG Vak Software & Exports Limited",
@@ -25797,7 +27788,8 @@ const stockData: StockMapping[] = [
     "symbol": "CGVAK",
     "stockid": "287372",
     "companyid": "6502",
-    "tickertape_sid": "CGV"
+    "tickertape_sid": "CGV",
+    "cocode": 6420
   },
   {
     "name": "Chembond Chemicals Limited",
@@ -25810,7 +27802,8 @@ const stockData: StockMapping[] = [
     "companyid": "2212890",
     "fincode": 320468,
     "scripcode": 544450,
-    "tickertape_sid": "CHEMB"
+    "tickertape_sid": "CHEMB",
+    "cocode": 92650
   },
   {
     "name": "Chemcrux Enterprises Limited",
@@ -25821,7 +27814,8 @@ const stockData: StockMapping[] = [
     "symbol": "CHEMCRUX",
     "stockid": "1002734",
     "companyid": "65735",
-    "tickertape_sid": "CHE"
+    "tickertape_sid": "CHE",
+    "cocode": 70183
   },
   {
     "name": "Capital India Finance Limited",
@@ -25834,7 +27828,8 @@ const stockData: StockMapping[] = [
     "companyid": "7535",
     "fincode": 130879,
     "scripcode": 530879,
-    "tickertape_sid": "CIF"
+    "tickertape_sid": "CIF",
+    "cocode": 5241
   },
   {
     "name": "Clean Max Enviro Energy Solutions Limited",
@@ -25847,7 +27842,8 @@ const stockData: StockMapping[] = [
     "companyid": "2275529",
     "fincode": 293537,
     "scripcode": 544717,
-    "tickertape_sid": "CLEA"
+    "tickertape_sid": "CLEA",
+    "cocode": 72182
   },
   {
     "name": "Caliber Mining and Logistics Limited",
@@ -25858,7 +27854,8 @@ const stockData: StockMapping[] = [
     "symbol": "CMLL",
     "stockid": "10040069",
     "companyid": "2248724",
-    "tickertape_sid": "CMLL"
+    "tickertape_sid": "CMLL",
+    "cocode": 90760
   },
   {
     "name": "Central Mine Planning & Design Institute Limited",
@@ -25871,7 +27868,8 @@ const stockData: StockMapping[] = [
     "companyid": "4533",
     "fincode": 207952,
     "scripcode": 544739,
-    "tickertape_sid": "CMP"
+    "tickertape_sid": "CMP",
+    "cocode": 14928
   },
   {
     "name": "CMR Green Technologies Limited",
@@ -25884,7 +27882,8 @@ const stockData: StockMapping[] = [
     "companyid": "2257971",
     "fincode": 303704,
     "scripcode": 544777,
-    "tickertape_sid": "CMRG"
+    "tickertape_sid": "CMRG",
+    "cocode": 32473
   },
   {
     "name": "Creative Newtech Limited",
@@ -25897,7 +27896,8 @@ const stockData: StockMapping[] = [
     "companyid": "65766",
     "fincode": 285246,
     "scripcode": 544631,
-    "tickertape_sid": "CREA"
+    "tickertape_sid": "CREA",
+    "cocode": 70232
   },
   {
     "name": "John Cockerill India Limited",
@@ -25910,7 +27910,8 @@ const stockData: StockMapping[] = [
     "companyid": "10402",
     "fincode": 100147,
     "scripcode": 500147,
-    "tickertape_sid": "FLA"
+    "tickertape_sid": "FLA",
+    "cocode": 3326
   },
   {
     "name": "Cohance Lifesciences Limited",
@@ -25923,7 +27924,8 @@ const stockData: StockMapping[] = [
     "companyid": "1960165",
     "fincode": 297629,
     "scripcode": 543064,
-    "tickertape_sid": "SUVH"
+    "tickertape_sid": "SUVH",
+    "cocode": 74679
   },
   {
     "name": "Comfort Intech Limited",
@@ -25936,7 +27938,8 @@ const stockData: StockMapping[] = [
     "companyid": "7098",
     "fincode": 131216,
     "scripcode": 531216,
-    "tickertape_sid": "COMFI"
+    "tickertape_sid": "COMFI",
+    "cocode": 12773
   },
   {
     "name": "Competent Automobiles Company Limited",
@@ -25947,7 +27950,8 @@ const stockData: StockMapping[] = [
     "symbol": "COMPEAU",
     "stockid": "589798",
     "companyid": "7407",
-    "tickertape_sid": "COMP"
+    "tickertape_sid": "COMP",
+    "cocode": 5326
   },
   {
     "name": "Commercial Syn Bags Limited",
@@ -25960,7 +27964,8 @@ const stockData: StockMapping[] = [
     "companyid": "48772",
     "fincode": 232139,
     "scripcode": 539986,
-    "tickertape_sid": "COMS"
+    "tickertape_sid": "COMS",
+    "cocode": 41433
   },
   {
     "name": "Waterways Leisure Tourism Limited",
@@ -25973,7 +27978,8 @@ const stockData: StockMapping[] = [
     "companyid": "2268311",
     "fincode": 321092,
     "scripcode": 544802,
-    "tickertape_sid": "CORD"
+    "tickertape_sid": "CORD",
+    "cocode": 95535
   },
   {
     "name": "CORONA Remedies Limited",
@@ -25986,7 +27992,8 @@ const stockData: StockMapping[] = [
     "companyid": "59966",
     "fincode": 320396,
     "scripcode": 544644,
-    "tickertape_sid": "CORON"
+    "tickertape_sid": "CORON",
+    "cocode": 71174
   },
   {
     "name": "CP Capital Limited",
@@ -25999,7 +28006,8 @@ const stockData: StockMapping[] = [
     "companyid": "32275",
     "fincode": 217586,
     "scripcode": 533260,
-    "tickertape_sid": "CARP"
+    "tickertape_sid": "CARP",
+    "cocode": 38565
   },
   {
     "name": "Career Point Edutech Limited",
@@ -26012,7 +28020,8 @@ const stockData: StockMapping[] = [
     "companyid": "35225",
     "fincode": 242211,
     "scripcode": 544499,
-    "tickertape_sid": "CPE"
+    "tickertape_sid": "CPE",
+    "cocode": 71524
   },
   {
     "name": "Captain Polyplast Limited",
@@ -26023,7 +28032,8 @@ const stockData: StockMapping[] = [
     "symbol": "CPL",
     "stockid": "301332",
     "companyid": "42077",
-    "tickertape_sid": "CPL"
+    "tickertape_sid": "CPL",
+    "cocode": 34354
   },
   {
     "name": "Aditya Infotech Limited",
@@ -26036,7 +28046,8 @@ const stockData: StockMapping[] = [
     "companyid": "46238",
     "fincode": 210949,
     "scripcode": 544466,
-    "tickertape_sid": "CPP"
+    "tickertape_sid": "CPP",
+    "cocode": 43524
   },
   {
     "name": "Canara Robeco Asset Management Company Limited",
@@ -26049,7 +28060,8 @@ const stockData: StockMapping[] = [
     "companyid": "6823",
     "fincode": 223571,
     "scripcode": 544580,
-    "tickertape_sid": "CRAM"
+    "tickertape_sid": "CRAM",
+    "cocode": 13294
   },
   {
     "name": "Cravatex Limited",
@@ -26060,7 +28072,8 @@ const stockData: StockMapping[] = [
     "symbol": "CRAVATEX",
     "stockid": "484198",
     "companyid": "13872",
-    "tickertape_sid": "CRAV"
+    "tickertape_sid": "CRAV",
+    "cocode": 1529
   },
   {
     "name": "Crizac Limited",
@@ -26073,7 +28086,8 @@ const stockData: StockMapping[] = [
     "companyid": "2206534",
     "fincode": 314702,
     "scripcode": 544439,
-    "tickertape_sid": "CRIZ"
+    "tickertape_sid": "CRIZ",
+    "cocode": 92959
   },
   {
     "name": "Cressanda Railway Solutions Limited",
@@ -26084,7 +28098,8 @@ const stockData: StockMapping[] = [
     "symbol": "CRSL",
     "stockid": "421449",
     "companyid": "3878",
-    "tickertape_sid": "CRES"
+    "tickertape_sid": "CRES",
+    "cocode": 4127
   },
   {
     "name": "CSM Technologies Limited",
@@ -26097,7 +28112,8 @@ const stockData: StockMapping[] = [
     "companyid": "2282821",
     "fincode": 322690,
     "scripcode": 544806,
-    "tickertape_sid": "CSM"
+    "tickertape_sid": "CSM",
+    "cocode": 71363
   },
   {
     "name": "Cura Technologies Limited",
@@ -26110,7 +28126,8 @@ const stockData: StockMapping[] = [
     "companyid": "3727",
     "fincode": 132332,
     "scripcode": 532332,
-    "tickertape_sid": "CURA"
+    "tickertape_sid": "CURA",
+    "cocode": 16077
   },
   {
     "name": "Dai-Ichi Karkaria Limited",
@@ -26123,7 +28140,8 @@ const stockData: StockMapping[] = [
     "companyid": "8246",
     "fincode": 126821,
     "scripcode": 526821,
-    "tickertape_sid": "DAIC"
+    "tickertape_sid": "DAIC",
+    "cocode": 4711
   },
   {
     "name": "Dam Capital Advisors Limited",
@@ -26136,7 +28154,8 @@ const stockData: StockMapping[] = [
     "companyid": "34372",
     "fincode": 221720,
     "scripcode": 544316,
-    "tickertape_sid": "DAM"
+    "tickertape_sid": "DAM",
+    "cocode": 12067
   },
   {
     "name": "Davangere Sugar Company Limited",
@@ -26149,7 +28168,8 @@ const stockData: StockMapping[] = [
     "companyid": "11798",
     "fincode": 251844,
     "scripcode": 543267,
-    "tickertape_sid": "DAV"
+    "tickertape_sid": "DAV",
+    "cocode": 18711
   },
   {
     "name": "Deepak Builders & Engineers India Limited",
@@ -26162,7 +28182,8 @@ const stockData: StockMapping[] = [
     "companyid": "2079500",
     "fincode": 314838,
     "scripcode": 544276,
-    "tickertape_sid": "DBE"
+    "tickertape_sid": "DBE",
+    "cocode": 92708
   },
   {
     "name": "DCM Shriram International Limited",
@@ -26175,7 +28196,8 @@ const stockData: StockMapping[] = [
     "companyid": "3089",
     "fincode": 323880,
     "scripcode": 544702,
-    "tickertape_sid": "DCMSI"
+    "tickertape_sid": "DCMSI",
+    "cocode": 22622
   },
   {
     "name": "Ddev Plastiks Industries Limited",
@@ -26188,7 +28210,8 @@ const stockData: StockMapping[] = [
     "companyid": "2027308",
     "fincode": 306836,
     "scripcode": 543547,
-    "tickertape_sid": "DDE"
+    "tickertape_sid": "DDE",
+    "cocode": 75251
   },
   {
     "name": "Deccan Gold Mines Limited",
@@ -26201,7 +28224,8 @@ const stockData: StockMapping[] = [
     "companyid": "3992",
     "fincode": 112068,
     "scripcode": 512068,
-    "tickertape_sid": "DECN"
+    "tickertape_sid": "DECN",
+    "cocode": 6863
   },
   {
     "name": "Deep Polymers Limited",
@@ -26212,7 +28236,8 @@ const stockData: StockMapping[] = [
     "symbol": "DEEP",
     "stockid": "1003038",
     "companyid": "",
-    "tickertape_sid": "DEE"
+    "tickertape_sid": "DEE",
+    "cocode": 73124
   },
   {
     "name": "Denta Water and Infra Solutions Limited",
@@ -26225,7 +28250,8 @@ const stockData: StockMapping[] = [
     "companyid": "2207841",
     "fincode": 313088,
     "scripcode": 544345,
-    "tickertape_sid": "DENTA"
+    "tickertape_sid": "DENTA",
+    "cocode": 92618
   },
   {
     "name": "Dev Accelerator Limited",
@@ -26238,7 +28264,8 @@ const stockData: StockMapping[] = [
     "companyid": "1942064",
     "fincode": 249288,
     "scripcode": 544513,
-    "tickertape_sid": "DEVX"
+    "tickertape_sid": "DEVX",
+    "cocode": 94065
   },
   {
     "name": "Dhabriya Polywood Limited",
@@ -26249,7 +28276,8 @@ const stockData: StockMapping[] = [
     "symbol": "DHABRIYA",
     "stockid": "358713",
     "companyid": "57603",
-    "tickertape_sid": "DHAB"
+    "tickertape_sid": "DHAB",
+    "cocode": 45947
   },
   {
     "name": "DHARAN INFRA-EPC LIMITED",
@@ -26262,7 +28290,8 @@ const stockData: StockMapping[] = [
     "companyid": "67647",
     "fincode": 273610,
     "scripcode": 541161,
-    "tickertape_sid": "KARD"
+    "tickertape_sid": "KARD",
+    "cocode": 71635
   },
   {
     "name": "Dhatre Udyog Limited",
@@ -26273,7 +28302,8 @@ const stockData: StockMapping[] = [
     "symbol": "DHATRE",
     "stockid": "1002654",
     "companyid": "64828",
-    "tickertape_sid": "NAR"
+    "tickertape_sid": "NAR",
+    "cocode": 66910
   },
   {
     "name": "Dhoot Transmission Limited",
@@ -26284,7 +28314,8 @@ const stockData: StockMapping[] = [
     "symbol": "DHOOTTRANS",
     "stockid": "10040096",
     "companyid": "2466600",
-    "tickertape_sid": "DHOO"
+    "tickertape_sid": "DHOO",
+    "cocode": 34585
   },
   {
     "name": "Diamond Power Infrastructure Limited",
@@ -26297,7 +28328,8 @@ const stockData: StockMapping[] = [
     "companyid": "10714",
     "fincode": 122163,
     "scripcode": 522163,
-    "tickertape_sid": "DIAC"
+    "tickertape_sid": "DIAC",
+    "cocode": 3225
   },
   {
     "name": "Diffusion Engineers Limited",
@@ -26310,7 +28342,8 @@ const stockData: StockMapping[] = [
     "companyid": "41998",
     "fincode": 208053,
     "scripcode": 544264,
-    "tickertape_sid": "DIF"
+    "tickertape_sid": "DIF",
+    "cocode": 25202
   },
   {
     "name": "Digidrive Distributors Limited",
@@ -26323,7 +28356,8 @@ const stockData: StockMapping[] = [
     "companyid": "2140680",
     "fincode": 311362,
     "scripcode": 544079,
-    "tickertape_sid": "DIGID"
+    "tickertape_sid": "DIGID",
+    "cocode": 76662
   },
   {
     "name": "Digitide Solutions Limited",
@@ -26336,7 +28370,8 @@ const stockData: StockMapping[] = [
     "companyid": "2170547",
     "fincode": 320053,
     "scripcode": 544413,
-    "tickertape_sid": "DIGIT"
+    "tickertape_sid": "DIGIT",
+    "cocode": 92845
   },
   {
     "name": "Disa India Limited",
@@ -26349,7 +28384,8 @@ const stockData: StockMapping[] = [
     "companyid": "13982",
     "fincode": 100068,
     "scripcode": 500068,
-    "tickertape_sid": "GEO"
+    "tickertape_sid": "GEO",
+    "cocode": 824
   },
   {
     "name": "Dollex Agrotech Limited",
@@ -26360,7 +28396,8 @@ const stockData: StockMapping[] = [
     "symbol": "DOLLEX",
     "stockid": "1003764",
     "companyid": "2102069",
-    "tickertape_sid": "DOLL"
+    "tickertape_sid": "DOLL",
+    "cocode": 75501
   },
   {
     "name": "Dolphin Offshore Enterprises (India) Limited",
@@ -26373,7 +28410,8 @@ const stockData: StockMapping[] = [
     "companyid": "8704",
     "fincode": 122261,
     "scripcode": 522261,
-    "tickertape_sid": "DOLP"
+    "tickertape_sid": "DOLP",
+    "cocode": 4261
   },
   {
     "name": "DCM Shriram Fine Chemicals Limited",
@@ -26386,7 +28424,8 @@ const stockData: StockMapping[] = [
     "companyid": "2048258",
     "fincode": 323879,
     "scripcode": 544703,
-    "tickertape_sid": "DSF"
+    "tickertape_sid": "DSF",
+    "cocode": 92475
   },
   {
     "name": "DS Kulkarni Developers Limited",
@@ -26397,7 +28436,8 @@ const stockData: StockMapping[] = [
     "symbol": "DSKULKARNI",
     "stockid": "697937",
     "companyid": "10832",
-    "tickertape_sid": "DSKL"
+    "tickertape_sid": "DSKL",
+    "cocode": 2955
   },
   {
     "name": "East West Freight Carriers Limited",
@@ -26408,7 +28448,8 @@ const stockData: StockMapping[] = [
     "symbol": "EASTWEST",
     "stockid": "1002636",
     "companyid": "64520",
-    "tickertape_sid": "EAS"
+    "tickertape_sid": "EAS",
+    "cocode": 68466
   },
   {
     "name": "GNG Electronics Limited",
@@ -26421,7 +28462,8 @@ const stockData: StockMapping[] = [
     "companyid": "2246410",
     "fincode": 318418,
     "scripcode": 544455,
-    "tickertape_sid": "EBG"
+    "tickertape_sid": "EBG",
+    "cocode": 91822
   },
   {
     "name": "EBIX Limited",
@@ -26432,7 +28474,8 @@ const stockData: StockMapping[] = [
     "symbol": "EBIX",
     "stockid": "361991",
     "companyid": "7438",
-    "tickertape_sid": "JRE"
+    "tickertape_sid": "JRE",
+    "cocode": 5328
   },
   {
     "name": "Eco Recycling Limited",
@@ -26443,7 +28486,8 @@ const stockData: StockMapping[] = [
     "symbol": "ECORECO",
     "stockid": "896075",
     "companyid": "7635",
-    "tickertape_sid": "ECOR"
+    "tickertape_sid": "ECOR",
+    "cocode": 5853
   },
   {
     "name": "Ecos (India) Mobility & Hospitality Limited",
@@ -26456,7 +28500,8 @@ const stockData: StockMapping[] = [
     "companyid": "2206535",
     "fincode": 314769,
     "scripcode": 544239,
-    "tickertape_sid": "ECOS"
+    "tickertape_sid": "ECOS",
+    "cocode": 69617
   },
   {
     "name": "EFC (I) Limited",
@@ -26469,7 +28514,8 @@ const stockData: StockMapping[] = [
     "companyid": "9008",
     "fincode": 112008,
     "scripcode": 512008,
-    "tickertape_sid": "AMAN"
+    "tickertape_sid": "AMAN",
+    "cocode": 1690
   },
   {
     "name": "Enviro Infra Engineers Limited",
@@ -26482,7 +28528,8 @@ const stockData: StockMapping[] = [
     "companyid": "2211234",
     "fincode": 307636,
     "scripcode": 544290,
-    "tickertape_sid": "EIE"
+    "tickertape_sid": "EIE",
+    "cocode": 77882
   },
   {
     "name": "EKI Energy Services Limited",
@@ -26493,7 +28540,8 @@ const stockData: StockMapping[] = [
     "symbol": "EKI",
     "stockid": "1003486",
     "companyid": "2003346",
-    "tickertape_sid": "EKI"
+    "tickertape_sid": "EKI",
+    "cocode": 75261
   },
   {
     "name": "Elantas Beck India Limited",
@@ -26506,7 +28554,8 @@ const stockData: StockMapping[] = [
     "companyid": "13827",
     "fincode": 100123,
     "scripcode": 500123,
-    "tickertape_sid": "DRB"
+    "tickertape_sid": "DRB",
+    "cocode": 1231
   },
   {
     "name": "EL CID Investments Limited",
@@ -26519,7 +28568,8 @@ const stockData: StockMapping[] = [
     "companyid": "8195",
     "fincode": 103681,
     "scripcode": 503681,
-    "tickertape_sid": "ELC"
+    "tickertape_sid": "ELC",
+    "cocode": 1505
   },
   {
     "name": "Elitecon International Limited",
@@ -26532,7 +28582,8 @@ const stockData: StockMapping[] = [
     "companyid": "63428",
     "fincode": 278126,
     "scripcode": 539533,
-    "tickertape_sid": "ELI"
+    "tickertape_sid": "ELI",
+    "cocode": 67411
   },
   {
     "name": "Ellenbarrie Industrial Gases Limited",
@@ -26545,7 +28596,8 @@ const stockData: StockMapping[] = [
     "companyid": "2265628",
     "fincode": 205702,
     "scripcode": 544421,
-    "tickertape_sid": "ELLE"
+    "tickertape_sid": "ELLE",
+    "cocode": 23428
   },
   {
     "name": "Emmvee Photovoltaic Power Limited",
@@ -26558,7 +28610,8 @@ const stockData: StockMapping[] = [
     "companyid": "2270215",
     "fincode": 213046,
     "scripcode": 544608,
-    "tickertape_sid": "EMMV"
+    "tickertape_sid": "EMMV",
+    "cocode": 72748
   },
   {
     "name": "Empire Industries Limited",
@@ -26569,7 +28622,8 @@ const stockData: StockMapping[] = [
     "symbol": "EMPIND",
     "stockid": "530806",
     "companyid": "13785",
-    "tickertape_sid": "EMPI"
+    "tickertape_sid": "EMPI",
+    "cocode": 653
   },
   {
     "name": "Empower India Limited",
@@ -26582,7 +28636,8 @@ const stockData: StockMapping[] = [
     "companyid": "3850",
     "fincode": 104351,
     "scripcode": 504351,
-    "tickertape_sid": "EMP"
+    "tickertape_sid": "EMP",
+    "cocode": 7752
   },
   {
     "name": "Enkei Wheels (India) Limited",
@@ -26593,7 +28648,8 @@ const stockData: StockMapping[] = [
     "symbol": "ENKEIWHEL",
     "stockid": "979334",
     "companyid": "34174",
-    "tickertape_sid": "ENK"
+    "tickertape_sid": "ENK",
+    "cocode": 37926
   },
   {
     "name": "EPack Prefab Technologies Limited",
@@ -26606,7 +28662,8 @@ const stockData: StockMapping[] = [
     "companyid": "2254996",
     "fincode": 289243,
     "scripcode": 544540,
-    "tickertape_sid": "EPAC"
+    "tickertape_sid": "EPAC",
+    "cocode": 43094
   },
   {
     "name": "Essen Speciality Films Limited",
@@ -26617,7 +28674,8 @@ const stockData: StockMapping[] = [
     "symbol": "ESFL",
     "stockid": "1003877",
     "companyid": "48748",
-    "tickertape_sid": "ESF"
+    "tickertape_sid": "ESF",
+    "cocode": 78781
   },
   {
     "name": "ETERNAL LIMITED",
@@ -26630,7 +28688,8 @@ const stockData: StockMapping[] = [
     "companyid": "57948",
     "fincode": 252306,
     "scripcode": 543320,
-    "tickertape_sid": "ZOM"
+    "tickertape_sid": "ZOM",
+    "cocode": 68117
   },
   {
     "name": "Euro Panel Products Limited",
@@ -26643,7 +28702,8 @@ const stockData: StockMapping[] = [
     "companyid": "1967901",
     "fincode": 303892,
     "scripcode": 544461,
-    "tickertape_sid": "EUROB"
+    "tickertape_sid": "EUROB",
+    "cocode": 69951
   },
   {
     "name": "Euro Pratik Sales Limited",
@@ -26656,7 +28716,8 @@ const stockData: StockMapping[] = [
     "companyid": "2255008",
     "fincode": 318902,
     "scripcode": 544519,
-    "tickertape_sid": "EUROP"
+    "tickertape_sid": "EUROP",
+    "cocode": 94463
   },
   {
     "name": "Eurotex Industries and Exports Limited",
@@ -26669,7 +28730,8 @@ const stockData: StockMapping[] = [
     "companyid": "13798",
     "fincode": 121014,
     "scripcode": 521014,
-    "tickertape_sid": "EURO"
+    "tickertape_sid": "EURO",
+    "cocode": 1208
   },
   {
     "name": "Excelsoft Technologies Limited",
@@ -26682,7 +28744,8 @@ const stockData: StockMapping[] = [
     "companyid": "47106",
     "fincode": 319459,
     "scripcode": 544617,
-    "tickertape_sid": "EXCES"
+    "tickertape_sid": "EXCES",
+    "cocode": 70588
   },
   {
     "name": "Fabtech Technologies Limited",
@@ -26695,7 +28758,8 @@ const stockData: StockMapping[] = [
     "companyid": "2231001",
     "fincode": 317084,
     "scripcode": 544558,
-    "tickertape_sid": "FABT"
+    "tickertape_sid": "FABT",
+    "cocode": 93987
   },
   {
     "name": "Fedders Holding Limited",
@@ -26708,7 +28772,8 @@ const stockData: StockMapping[] = [
     "companyid": "8560",
     "fincode": 111628,
     "scripcode": 511628,
-    "tickertape_sid": "IMC"
+    "tickertape_sid": "IMC",
+    "cocode": 4443
   },
   {
     "name": "Fermenta Biotech Limited",
@@ -26721,7 +28786,8 @@ const stockData: StockMapping[] = [
     "companyid": "13813",
     "fincode": 106414,
     "scripcode": 506414,
-    "tickertape_sid": "FERM"
+    "tickertape_sid": "FERM",
+    "cocode": 146
   },
   {
     "name": "Finkurve Financial Services Limited",
@@ -26734,7 +28800,8 @@ const stockData: StockMapping[] = [
     "companyid": "3941",
     "fincode": 108954,
     "scripcode": 508954,
-    "tickertape_sid": "FINK"
+    "tickertape_sid": "FINK",
+    "cocode": 1735
   },
   {
     "name": "Fischer Medical Ventures Limited",
@@ -26747,7 +28814,8 @@ const stockData: StockMapping[] = [
     "companyid": "8583",
     "fincode": 124743,
     "scripcode": 524743,
-    "tickertape_sid": "FIS"
+    "tickertape_sid": "FIS",
+    "cocode": 4430
   },
   {
     "name": "Fractal Analytics Limited",
@@ -26760,7 +28828,8 @@ const stockData: StockMapping[] = [
     "companyid": "44893",
     "fincode": 215584,
     "scripcode": 544700,
-    "tickertape_sid": "FRAC"
+    "tickertape_sid": "FRAC",
+    "cocode": 67414
   },
   {
     "name": "Fredun Pharmaceuticals Limited",
@@ -26771,7 +28840,8 @@ const stockData: StockMapping[] = [
     "symbol": "FREDUN",
     "stockid": "1002605",
     "companyid": "5725",
-    "tickertape_sid": "FRE"
+    "tickertape_sid": "FRE",
+    "cocode": 5269
   },
   {
     "name": "Frontier Springs Limited",
@@ -26784,7 +28854,8 @@ const stockData: StockMapping[] = [
     "companyid": "10370",
     "fincode": 122195,
     "scripcode": 522195,
-    "tickertape_sid": "FRONS"
+    "tickertape_sid": "FRONS",
+    "cocode": 3427
   },
   {
     "name": "Gala Precision Engineering Limited",
@@ -26797,7 +28868,8 @@ const stockData: StockMapping[] = [
     "companyid": "40139",
     "fincode": 313998,
     "scripcode": 544244,
-    "tickertape_sid": "GALAP"
+    "tickertape_sid": "GALAP",
+    "cocode": 73975
   },
   {
     "name": "Ganesh Consumer Products Limited",
@@ -26810,7 +28882,8 @@ const stockData: StockMapping[] = [
     "companyid": "2248748",
     "fincode": 267371,
     "scripcode": 544528,
-    "tickertape_sid": "GANEC"
+    "tickertape_sid": "GANEC",
+    "cocode": 44537
   },
   {
     "name": "GANESH HOUSING LIMITED",
@@ -26823,7 +28896,8 @@ const stockData: StockMapping[] = [
     "companyid": "10519",
     "fincode": 126367,
     "scripcode": 526367,
-    "tickertape_sid": "GHFC"
+    "tickertape_sid": "GHFC",
+    "cocode": 3446
   },
   {
     "name": "Garuda Construction and Engineering Limited",
@@ -26836,7 +28910,8 @@ const stockData: StockMapping[] = [
     "companyid": "2206516",
     "fincode": 313768,
     "scripcode": 544271,
-    "tickertape_sid": "GARU"
+    "tickertape_sid": "GARU",
+    "cocode": 92781
   },
   {
     "name": "GACM Technologies Limited",
@@ -26849,7 +28924,8 @@ const stockData: StockMapping[] = [
     "companyid": "5896",
     "fincode": 131723,
     "scripcode": 531723,
-    "tickertape_sid": "STAM"
+    "tickertape_sid": "STAM",
+    "cocode": 14691
   },
   {
     "name": "GACM Technologies Limited",
@@ -26862,7 +28938,8 @@ const stockData: StockMapping[] = [
     "companyid": "",
     "fincode": 287482,
     "scripcode": 570005,
-    "tickertape_sid": "STAMdv"
+    "tickertape_sid": "STAMdv",
+    "cocode": 71638
   },
   {
     "name": "Gaudium IVF and Women Health Limited",
@@ -26875,7 +28952,8 @@ const stockData: StockMapping[] = [
     "companyid": "2253148",
     "fincode": 318914,
     "scripcode": 544709,
-    "tickertape_sid": "GAU"
+    "tickertape_sid": "GAU",
+    "cocode": 94485
   },
   {
     "name": "Gretex Corporate Services Limited",
@@ -26888,7 +28966,8 @@ const stockData: StockMapping[] = [
     "companyid": "2013077",
     "fincode": 302465,
     "scripcode": 543324,
-    "tickertape_sid": "GCS"
+    "tickertape_sid": "GCS",
+    "cocode": 75774
   },
   {
     "name": "Gem Aromatics Limited",
@@ -26901,7 +28980,8 @@ const stockData: StockMapping[] = [
     "companyid": "1963095",
     "fincode": 318616,
     "scripcode": 544491,
-    "tickertape_sid": "GEMA"
+    "tickertape_sid": "GEMA",
+    "cocode": 94327
   },
   {
     "name": "Globe International Carriers Limited",
@@ -26913,7 +28993,8 @@ const stockData: StockMapping[] = [
     "stockid": "1002665",
     "companyid": "62312",
     "fincode": 283134,
-    "tickertape_sid": "GLOR"
+    "tickertape_sid": "GLOR",
+    "cocode": 68806
   },
   {
     "name": "GKB Ophthalmics Limited",
@@ -26924,7 +29005,8 @@ const stockData: StockMapping[] = [
     "symbol": "GKB",
     "stockid": "360373",
     "companyid": "5776",
-    "tickertape_sid": "GKB"
+    "tickertape_sid": "GKB",
+    "cocode": 13721
   },
   {
     "name": "GK Energy Limited",
@@ -26937,7 +29019,8 @@ const stockData: StockMapping[] = [
     "companyid": "2246411",
     "fincode": 318419,
     "scripcode": 544525,
-    "tickertape_sid": "GKE"
+    "tickertape_sid": "GKE",
+    "cocode": 94284
   },
   {
     "name": "Gujarat Kidney And Super Speciality Limited",
@@ -26950,7 +29033,8 @@ const stockData: StockMapping[] = [
     "companyid": "2260249",
     "fincode": 319927,
     "scripcode": 544666,
-    "tickertape_sid": "GKS"
+    "tickertape_sid": "GKS",
+    "cocode": 94649
   },
   {
     "name": "Globale Tessile Limited",
@@ -26963,7 +29047,8 @@ const stockData: StockMapping[] = [
     "companyid": "2000207",
     "fincode": 314869,
     "scripcode": 544234,
-    "tickertape_sid": "GLOBE"
+    "tickertape_sid": "GLOBE",
+    "cocode": 78706
   },
   {
     "name": "Globe Civil Projects Limited",
@@ -26976,7 +29061,8 @@ const stockData: StockMapping[] = [
     "companyid": "40023",
     "fincode": 317344,
     "scripcode": 544424,
-    "tickertape_sid": "GLOBC"
+    "tickertape_sid": "GLOBC",
+    "cocode": 38120
   },
   {
     "name": "Gloster Limited",
@@ -26989,7 +29075,8 @@ const stockData: StockMapping[] = [
     "companyid": "12267",
     "fincode": 244215,
     "scripcode": 542351,
-    "tickertape_sid": "GLO"
+    "tickertape_sid": "GLO",
+    "cocode": 26178
   },
   {
     "name": "Glottis Limited",
@@ -27002,7 +29089,8 @@ const stockData: StockMapping[] = [
     "companyid": "2232019",
     "fincode": 317254,
     "scripcode": 544557,
-    "tickertape_sid": "GLOT"
+    "tickertape_sid": "GLOT",
+    "cocode": 94029
   },
   {
     "name": "GMR AIRPORTS LIMITED",
@@ -27015,7 +29103,8 @@ const stockData: StockMapping[] = [
     "companyid": "1428",
     "fincode": 132754,
     "scripcode": 532754,
-    "tickertape_sid": "GMRI"
+    "tickertape_sid": "GMRI",
+    "cocode": 23039
   },
   {
     "name": "Gujarat Natural Resources Limited",
@@ -27028,7 +29117,8 @@ const stockData: StockMapping[] = [
     "companyid": "10965",
     "fincode": 113536,
     "scripcode": 513536,
-    "tickertape_sid": "GNR"
+    "tickertape_sid": "GNR",
+    "cocode": 3562
   },
   {
     "name": "Godavari Biorefineries Limited",
@@ -27041,7 +29131,8 @@ const stockData: StockMapping[] = [
     "companyid": "50868",
     "fincode": 225011,
     "scripcode": 544279,
-    "tickertape_sid": "GODA"
+    "tickertape_sid": "GODA",
+    "cocode": 40541
   },
   {
     "name": "Gradiente Infotainment Limited",
@@ -27054,7 +29145,8 @@ const stockData: StockMapping[] = [
     "companyid": "6460",
     "fincode": 206703,
     "scripcode": 590126,
-    "tickertape_sid": "GRAD"
+    "tickertape_sid": "GRAD",
+    "cocode": 13251
   },
   {
     "name": "Grand Oak Canyons Distillery Limited",
@@ -27067,7 +29159,8 @@ const stockData: StockMapping[] = [
     "companyid": "10879",
     "fincode": 123862,
     "scripcode": 523862,
-    "tickertape_sid": "PIF"
+    "tickertape_sid": "PIF",
+    "cocode": 2945
   },
   {
     "name": "Graviss Hospitality Limited",
@@ -27080,7 +29173,8 @@ const stockData: StockMapping[] = [
     "companyid": "12624",
     "fincode": 109546,
     "scripcode": 509546,
-    "tickertape_sid": "GRAVI"
+    "tickertape_sid": "GRAVI",
+    "cocode": 181
   },
   {
     "name": "Billionbrains Garage Ventures Limited",
@@ -27093,7 +29187,8 @@ const stockData: StockMapping[] = [
     "companyid": "2282831",
     "fincode": 322541,
     "scripcode": 544603,
-    "tickertape_sid": "GROWO"
+    "tickertape_sid": "GROWO",
+    "cocode": 77966
   },
   {
     "name": "GSP Crop Science Limited",
@@ -27106,7 +29201,8 @@ const stockData: StockMapping[] = [
     "companyid": "40236",
     "fincode": 272082,
     "scripcode": 544733,
-    "tickertape_sid": "GSP"
+    "tickertape_sid": "GSP",
+    "cocode": 35189
   },
   {
     "name": "G-TEC JAINX EDUCATION LIMITED",
@@ -27118,7 +29214,8 @@ const stockData: StockMapping[] = [
     "stockid": "1002787",
     "companyid": "66462",
     "fincode": 286849,
-    "tickertape_sid": "KEET"
+    "tickertape_sid": "KEET",
+    "cocode": 70833
   },
   {
     "name": "Gujarat Themis Biosyn Limited",
@@ -27131,7 +29228,8 @@ const stockData: StockMapping[] = [
     "companyid": "13666",
     "fincode": 106879,
     "scripcode": 506879,
-    "tickertape_sid": "GUJTH"
+    "tickertape_sid": "GUJTH",
+    "cocode": 216
   },
   {
     "name": "GE Power India Limited",
@@ -27144,7 +29242,8 @@ const stockData: StockMapping[] = [
     "companyid": "3714",
     "fincode": 132309,
     "scripcode": 532309,
-    "tickertape_sid": "GEPO"
+    "tickertape_sid": "GEPO",
+    "cocode": 20944
   },
   {
     "name": "GVP Infotech Limited",
@@ -27156,7 +29255,8 @@ const stockData: StockMapping[] = [
     "stockid": "1000208",
     "companyid": "63391",
     "fincode": 279355,
-    "tickertape_sid": "FOUT"
+    "tickertape_sid": "FOUT",
+    "cocode": 67280
   },
   {
     "name": "Gyftr Limited",
@@ -27169,7 +29269,8 @@ const stockData: StockMapping[] = [
     "companyid": "11353",
     "fincode": 107912,
     "scripcode": 507912,
-    "tickertape_sid": "LKPM"
+    "tickertape_sid": "LKPM",
+    "cocode": 1695
   },
   {
     "name": "Halder Venture Limited",
@@ -27182,7 +29283,8 @@ const stockData: StockMapping[] = [
     "companyid": "64205",
     "fincode": 280965,
     "scripcode": 539854,
-    "tickertape_sid": "HAL"
+    "tickertape_sid": "HAL",
+    "cocode": 40176
   },
   {
     "name": "Haldyn Glass Limited",
@@ -27195,7 +29297,8 @@ const stockData: StockMapping[] = [
     "companyid": "8291",
     "fincode": 115147,
     "scripcode": 515147,
-    "tickertape_sid": "HALD"
+    "tickertape_sid": "HALD",
+    "cocode": 4647
   },
   {
     "name": "HALEOS LABS LIMITED",
@@ -27208,7 +29311,8 @@ const stockData: StockMapping[] = [
     "companyid": "65362",
     "fincode": 287106,
     "scripcode": 540679,
-    "tickertape_sid": "SMSL"
+    "tickertape_sid": "SMSL",
+    "cocode": 68575
   },
   {
     "name": "Hampton Sky Realty Limited",
@@ -27219,7 +29323,8 @@ const stockData: StockMapping[] = [
     "symbol": "HAMPTON",
     "stockid": "853942",
     "companyid": "10292",
-    "tickertape_sid": "RPI"
+    "tickertape_sid": "RPI",
+    "cocode": 3579
   },
   {
     "name": "Hawkins Cookers Limited",
@@ -27232,7 +29337,8 @@ const stockData: StockMapping[] = [
     "companyid": "13632",
     "fincode": 108486,
     "scripcode": 508486,
-    "tickertape_sid": "HAWK"
+    "tickertape_sid": "HAWK",
+    "cocode": 451
   },
   {
     "name": "Hazoor Multi Projects Limited",
@@ -27243,7 +29349,8 @@ const stockData: StockMapping[] = [
     "symbol": "HAZOOR",
     "stockid": "166406",
     "companyid": "2046",
-    "tickertape_sid": "HAZ"
+    "tickertape_sid": "HAZ",
+    "cocode": 22849
   },
   {
     "name": "HB Estate Developers Limited",
@@ -27256,7 +29363,8 @@ const stockData: StockMapping[] = [
     "companyid": "4240",
     "fincode": 132334,
     "scripcode": 532334,
-    "tickertape_sid": "HBES"
+    "tickertape_sid": "HBES",
+    "cocode": 22432
   },
   {
     "name": "HBL Engineering Limited",
@@ -27269,7 +29377,8 @@ const stockData: StockMapping[] = [
     "companyid": "12111",
     "fincode": 117271,
     "scripcode": 517271,
-    "tickertape_sid": "HBLS"
+    "tickertape_sid": "HBLS",
+    "cocode": 2401
   },
   {
     "name": "HB Portfolio Limited",
@@ -27280,7 +29389,8 @@ const stockData: StockMapping[] = [
     "symbol": "HBPOR",
     "stockid": "860494",
     "companyid": "4233",
-    "tickertape_sid": "HBP"
+    "tickertape_sid": "HBP",
+    "cocode": 22371
   },
   {
     "name": "HDB Financial Services Limited",
@@ -27293,7 +29403,8 @@ const stockData: StockMapping[] = [
     "companyid": "28788",
     "fincode": 218756,
     "scripcode": 544429,
-    "tickertape_sid": "HDB"
+    "tickertape_sid": "HDB",
+    "cocode": 33990
   },
   {
     "name": "Hexagon Nutrition Limited",
@@ -27306,7 +29417,8 @@ const stockData: StockMapping[] = [
     "companyid": "2035954",
     "fincode": 226528,
     "scripcode": 544785,
-    "tickertape_sid": "HEX"
+    "tickertape_sid": "HEX",
+    "cocode": 69779
   },
   {
     "name": "Hexaware Technologies Limited",
@@ -27319,7 +29431,8 @@ const stockData: StockMapping[] = [
     "companyid": "2254981",
     "fincode": 132129,
     "scripcode": 544362,
-    "tickertape_sid": "HEXT"
+    "tickertape_sid": "HEXT",
+    "cocode": 12111
   },
   {
     "name": "HandsOn Global Management (HGM) Limited",
@@ -27332,7 +29445,8 @@ const stockData: StockMapping[] = [
     "companyid": "15319",
     "fincode": 132761,
     "scripcode": 532761,
-    "tickertape_sid": "HOVS"
+    "tickertape_sid": "HOVS",
+    "cocode": 27340
   },
   {
     "name": "Highway Infrastructure Limited",
@@ -27345,7 +29459,8 @@ const stockData: StockMapping[] = [
     "companyid": "2232247",
     "fincode": 277546,
     "scripcode": 544477,
-    "tickertape_sid": "HILI"
+    "tickertape_sid": "HILI",
+    "cocode": 66257
   },
   {
     "name": "Hindustan Adhesives Limited",
@@ -27356,7 +29471,8 @@ const stockData: StockMapping[] = [
     "symbol": "HINDADH",
     "stockid": "698252",
     "companyid": "8840",
-    "tickertape_sid": "HINDD"
+    "tickertape_sid": "HINDD",
+    "cocode": 4186
   },
   {
     "name": "Hind Aluminium Industries Limited",
@@ -27367,7 +29483,8 @@ const stockData: StockMapping[] = [
     "symbol": "HINDALUMI",
     "stockid": "697508",
     "companyid": "5543",
-    "tickertape_sid": "HIN"
+    "tickertape_sid": "HIN",
+    "cocode": 16072
   },
   {
     "name": "Hariyana Ship Breakers Limited",
@@ -27378,7 +29495,8 @@ const stockData: StockMapping[] = [
     "symbol": "HRYNSHP",
     "stockid": "666781",
     "companyid": "4576",
-    "tickertape_sid": "HRY"
+    "tickertape_sid": "HRY",
+    "cocode": 4777
   },
   {
     "name": "Hyundai Motor India Limited",
@@ -27391,7 +29509,8 @@ const stockData: StockMapping[] = [
     "companyid": "4461",
     "fincode": 208361,
     "scripcode": 544274,
-    "tickertape_sid": "HYU"
+    "tickertape_sid": "HYU",
+    "cocode": 16486
   },
   {
     "name": "Indiabulls Limited",
@@ -27404,7 +29523,8 @@ const stockData: StockMapping[] = [
     "companyid": "24222",
     "fincode": 210289,
     "scripcode": 533520,
-    "tickertape_sid": "IIAB"
+    "tickertape_sid": "IIAB",
+    "cocode": 38564
   },
   {
     "name": "ICICI Prudential Asset Management Company Limited",
@@ -27417,7 +29537,8 @@ const stockData: StockMapping[] = [
     "companyid": "2686",
     "fincode": 208364,
     "scripcode": 544658,
-    "tickertape_sid": "ICIAI"
+    "tickertape_sid": "ICIAI",
+    "cocode": 20967
   },
   {
     "name": "Indogulf Cropsciences Limited",
@@ -27430,7 +29551,8 @@ const stockData: StockMapping[] = [
     "companyid": "1962480",
     "fincode": 317275,
     "scripcode": 544432,
-    "tickertape_sid": "IGCL"
+    "tickertape_sid": "IGCL",
+    "cocode": 89824
   },
   {
     "name": "International Gemological Institute Limited",
@@ -27443,7 +29565,8 @@ const stockData: StockMapping[] = [
     "companyid": "2226710",
     "fincode": 316659,
     "scripcode": 544311,
-    "tickertape_sid": "IGI"
+    "tickertape_sid": "IGI",
+    "cocode": 79071
   },
   {
     "name": "IIFL Capital Services Limited",
@@ -27456,7 +29579,8 @@ const stockData: StockMapping[] = [
     "companyid": "22223",
     "fincode": 244005,
     "scripcode": 542773,
-    "tickertape_sid": "IIFS"
+    "tickertape_sid": "IIFS",
+    "cocode": 26658
   },
   {
     "name": "Inventurus Knowledge Solutions Limited",
@@ -27469,7 +29593,8 @@ const stockData: StockMapping[] = [
     "companyid": "2225348",
     "fincode": 250870,
     "scripcode": 544309,
-    "tickertape_sid": "IKS"
+    "tickertape_sid": "IKS",
+    "cocode": 71706
   },
   {
     "name": "Insolation Energy Limited",
@@ -27482,7 +29607,8 @@ const stockData: StockMapping[] = [
     "companyid": "2080074",
     "fincode": 306788,
     "scripcode": 543620,
-    "tickertape_sid": "INI"
+    "tickertape_sid": "INI",
+    "cocode": 77250
   },
   {
     "name": "Indiqube Spaces Limited",
@@ -27495,7 +29621,8 @@ const stockData: StockMapping[] = [
     "companyid": "2248741",
     "fincode": 318571,
     "scripcode": 544454,
-    "tickertape_sid": "INDIQ"
+    "tickertape_sid": "INDIQ",
+    "cocode": 92862
   },
   {
     "name": "Indo Farm Equipment Limited",
@@ -27508,7 +29635,8 @@ const stockData: StockMapping[] = [
     "companyid": "49750",
     "fincode": 211763,
     "scripcode": 544328,
-    "tickertape_sid": "INDOI"
+    "tickertape_sid": "INDOI",
+    "cocode": 38519
   },
   {
     "name": "Indokem Limited",
@@ -27519,7 +29647,8 @@ const stockData: StockMapping[] = [
     "symbol": "INDOKEM",
     "stockid": "832192",
     "companyid": "13484",
-    "tickertape_sid": "IKEM"
+    "tickertape_sid": "IKEM",
+    "cocode": 332
   },
   {
     "name": "INDO-MIM Limited",
@@ -27530,7 +29659,8 @@ const stockData: StockMapping[] = [
     "symbol": "INDOMIM",
     "stockid": "10040073",
     "companyid": "46243",
-    "tickertape_sid": "INDOD"
+    "tickertape_sid": "INDOD",
+    "cocode": 76748
   },
   {
     "name": "Indo Us Biotech Limited",
@@ -27543,7 +29673,8 @@ const stockData: StockMapping[] = [
     "companyid": "67880",
     "fincode": 288623,
     "scripcode": 541304,
-    "tickertape_sid": "IND"
+    "tickertape_sid": "IND",
+    "cocode": 72516
   },
   {
     "name": "Industrial & Prudential Investment Company Limited",
@@ -27556,7 +29687,8 @@ const stockData: StockMapping[] = [
     "companyid": "3848",
     "fincode": 101298,
     "scripcode": 501298,
-    "tickertape_sid": "INDP"
+    "tickertape_sid": "INDP",
+    "cocode": 1895
   },
   {
     "name": "Innova Captab Limited",
@@ -27569,7 +29701,8 @@ const stockData: StockMapping[] = [
     "companyid": "2161468",
     "fincode": 306605,
     "scripcode": 544067,
-    "tickertape_sid": "INNOP"
+    "tickertape_sid": "INNOP",
+    "cocode": 74713
   },
   {
     "name": "Innovana Thinklabs Limited",
@@ -27582,7 +29715,8 @@ const stockData: StockMapping[] = [
     "companyid": "67251",
     "fincode": 287772,
     "scripcode": 544302,
-    "tickertape_sid": "INTB"
+    "tickertape_sid": "INTB",
+    "cocode": 71654
   },
   {
     "name": "Innovision Limited",
@@ -27595,7 +29729,8 @@ const stockData: StockMapping[] = [
     "companyid": "1962749",
     "fincode": 316598,
     "scripcode": 544732,
-    "tickertape_sid": "INNOI"
+    "tickertape_sid": "INNOI",
+    "cocode": 93632
   },
   {
     "name": "Investment & Precision Castings Limited",
@@ -27608,7 +29743,8 @@ const stockData: StockMapping[] = [
     "companyid": "4560",
     "fincode": 104786,
     "scripcode": 504786,
-    "tickertape_sid": "INV"
+    "tickertape_sid": "INV",
+    "cocode": 2244
   },
   {
     "name": "IP Rings Limited",
@@ -27619,7 +29755,8 @@ const stockData: StockMapping[] = [
     "symbol": "IPRINGLTD",
     "stockid": "380068",
     "companyid": "11396",
-    "tickertape_sid": "IPR"
+    "tickertape_sid": "IPR",
+    "cocode": 2608
   },
   {
     "name": "IRM Energy Limited",
@@ -27632,7 +29769,8 @@ const stockData: StockMapping[] = [
     "companyid": "2153874",
     "fincode": 308582,
     "scripcode": 544004,
-    "tickertape_sid": "IRM"
+    "tickertape_sid": "IRM",
+    "cocode": 75058
   },
   {
     "name": "Ishan Dyes and Chemicals Limited",
@@ -27645,7 +29783,8 @@ const stockData: StockMapping[] = [
     "companyid": "7734",
     "fincode": 131109,
     "scripcode": 531109,
-    "tickertape_sid": "ISH"
+    "tickertape_sid": "ISH",
+    "cocode": 5338
   },
   {
     "name": "I S T Limited",
@@ -27656,7 +29795,8 @@ const stockData: StockMapping[] = [
     "symbol": "ISTLTD",
     "stockid": "609174",
     "companyid": "11957",
-    "tickertape_sid": "ISTL"
+    "tickertape_sid": "ISTL",
+    "cocode": 913
   },
   {
     "name": "ITC Hotels Limited",
@@ -27669,7 +29809,8 @@ const stockData: StockMapping[] = [
     "companyid": "2246532",
     "fincode": 318678,
     "scripcode": 544325,
-    "tickertape_sid": "ITCH"
+    "tickertape_sid": "ITCH",
+    "cocode": 91836
   },
   {
     "name": "ITL Industries Limited",
@@ -27680,7 +29821,8 @@ const stockData: StockMapping[] = [
     "symbol": "ITL",
     "stockid": "118816",
     "companyid": "10681",
-    "tickertape_sid": "ITL"
+    "tickertape_sid": "ITL",
+    "cocode": 3300
   },
   {
     "name": "Ivalue Infosolutions Limited",
@@ -27693,7 +29835,8 @@ const stockData: StockMapping[] = [
     "companyid": "",
     "fincode": 316917,
     "scripcode": 544523,
-    "tickertape_sid": "IVA"
+    "tickertape_sid": "IVA",
+    "cocode": 79119
   },
   {
     "name": "The Indian Wood Products Company Limited",
@@ -27706,7 +29849,8 @@ const stockData: StockMapping[] = [
     "companyid": "4819",
     "fincode": 213344,
     "scripcode": 540954,
-    "tickertape_sid": "IWP"
+    "tickertape_sid": "IWP",
+    "cocode": 15966
   },
   {
     "name": "Jain Resource Recycling Limited",
@@ -27719,7 +29863,8 @@ const stockData: StockMapping[] = [
     "companyid": "2260247",
     "fincode": 319986,
     "scripcode": 544537,
-    "tickertape_sid": "JAINR"
+    "tickertape_sid": "JAINR",
+    "cocode": 94655
   },
   {
     "name": "Jaro Institute of Technology Management and Research Limited",
@@ -27732,7 +29877,8 @@ const stockData: StockMapping[] = [
     "companyid": "2233446",
     "fincode": 317399,
     "scripcode": 544534,
-    "tickertape_sid": "JAR"
+    "tickertape_sid": "JAR",
+    "cocode": 94068
   },
   {
     "name": "Jaykay Enterprises Limited",
@@ -27745,7 +29891,8 @@ const stockData: StockMapping[] = [
     "companyid": "13556",
     "fincode": 100306,
     "scripcode": 500306,
-    "tickertape_sid": "JKS"
+    "tickertape_sid": "JKS",
+    "cocode": 305
   },
   {
     "name": "Jenburkt Pharmaceuticals Limited",
@@ -27756,7 +29903,8 @@ const stockData: StockMapping[] = [
     "symbol": "JENBURPH",
     "stockid": "134395",
     "companyid": "8732",
-    "tickertape_sid": "JEN"
+    "tickertape_sid": "JEN",
+    "cocode": 4394
   },
   {
     "name": "Jinkushal Industries Limited",
@@ -27769,7 +29917,8 @@ const stockData: StockMapping[] = [
     "companyid": "2269119",
     "fincode": 320397,
     "scripcode": 544547,
-    "tickertape_sid": "JKI"
+    "tickertape_sid": "JKI",
+    "cocode": 95396
   },
   {
     "name": "Jupiter Life Line Hospitals Limited",
@@ -27782,7 +29931,8 @@ const stockData: StockMapping[] = [
     "companyid": "42402",
     "fincode": 277614,
     "scripcode": 543980,
-    "tickertape_sid": "JLH"
+    "tickertape_sid": "JLH",
+    "cocode": 44993
   },
   {
     "name": "Juniper Green Energy Limited",
@@ -27793,7 +29943,8 @@ const stockData: StockMapping[] = [
     "symbol": "JNPR",
     "stockid": "10040083",
     "companyid": "2269123",
-    "tickertape_sid": "JNP"
+    "tickertape_sid": "JNP",
+    "cocode": 95589
   },
   {
     "name": "Jeena Sikho Lifecare Limited",
@@ -27806,7 +29957,8 @@ const stockData: StockMapping[] = [
     "companyid": "2035376",
     "fincode": 303723,
     "scripcode": 544476,
-    "tickertape_sid": "JSLL"
+    "tickertape_sid": "JSLL",
+    "cocode": 76054
   },
   {
     "name": "JSW Cement Limited",
@@ -27819,7 +29971,8 @@ const stockData: StockMapping[] = [
     "companyid": "2225701",
     "fincode": 226611,
     "scripcode": 544480,
-    "tickertape_sid": "JSWC"
+    "tickertape_sid": "JSWC",
+    "cocode": 40065
   },
   {
     "name": "JSW Dulux Limited",
@@ -27832,7 +29985,8 @@ const stockData: StockMapping[] = [
     "companyid": "13601",
     "fincode": 100710,
     "scripcode": 500710,
-    "tickertape_sid": "AKZO"
+    "tickertape_sid": "AKZO",
+    "cocode": 266
   },
   {
     "name": "Jubilant Agri and Consumer Products Limited",
@@ -27845,7 +29999,8 @@ const stockData: StockMapping[] = [
     "companyid": "41278",
     "fincode": 277613,
     "scripcode": 544355,
-    "tickertape_sid": "JUBLC"
+    "tickertape_sid": "JUBLC",
+    "cocode": 44990
   },
   {
     "name": "Jyoti Resins & Adhesives Limited",
@@ -27856,7 +30011,8 @@ const stockData: StockMapping[] = [
     "symbol": "JYOTIRES",
     "stockid": "593956",
     "companyid": "4570",
-    "tickertape_sid": "JYOTI"
+    "tickertape_sid": "JYOTI",
+    "cocode": 4266
   },
   {
     "name": "Sai Silks (Kalamandir) Limited",
@@ -27869,7 +30025,8 @@ const stockData: StockMapping[] = [
     "companyid": "31239",
     "fincode": 218929,
     "scripcode": 543989,
-    "tickertape_sid": "KALAM"
+    "tickertape_sid": "KALAM",
+    "cocode": 34768
   },
   {
     "name": "Kalpataru Limited",
@@ -27882,7 +30039,8 @@ const stockData: StockMapping[] = [
     "companyid": "54848",
     "fincode": 222263,
     "scripcode": 544423,
-    "tickertape_sid": "KALP"
+    "tickertape_sid": "KALP",
+    "cocode": 25565
   },
   {
     "name": "Kama Holdings Limited",
@@ -27895,7 +30053,8 @@ const stockData: StockMapping[] = [
     "companyid": "15381",
     "fincode": 132468,
     "scripcode": 532468,
-    "tickertape_sid": "KAM"
+    "tickertape_sid": "KAM",
+    "cocode": 22895
   },
   {
     "name": "Kamanwala Housing Construction Limited",
@@ -27906,7 +30065,8 @@ const stockData: StockMapping[] = [
     "symbol": "KAMANWALA",
     "stockid": "972565",
     "companyid": "11337",
-    "tickertape_sid": "KAMAN"
+    "tickertape_sid": "KAMAN",
+    "cocode": 1579
   },
   {
     "name": "Kanchi Karpooram Limited",
@@ -27919,7 +30079,8 @@ const stockData: StockMapping[] = [
     "companyid": "6670",
     "fincode": 238273,
     "scripcode": 538896,
-    "tickertape_sid": "KANCH"
+    "tickertape_sid": "KANCH",
+    "cocode": 6357
   },
   {
     "name": "Kanco Tea & Industries Limited",
@@ -27930,7 +30091,8 @@ const stockData: StockMapping[] = [
     "symbol": "KANCOTEA",
     "stockid": "278663",
     "companyid": "42082",
-    "tickertape_sid": "KANC"
+    "tickertape_sid": "KANC",
+    "cocode": 41310
   },
   {
     "name": "Kavveri Defence & Wireless Technologies Limited",
@@ -27943,7 +30105,8 @@ const stockData: StockMapping[] = [
     "companyid": "5036",
     "fincode": 190041,
     "scripcode": 590041,
-    "tickertape_sid": "KATL"
+    "tickertape_sid": "KATL",
+    "cocode": 18203
   },
   {
     "name": "KD Green Industries Limited",
@@ -27954,7 +30117,8 @@ const stockData: StockMapping[] = [
     "symbol": "KDGREEN",
     "stockid": "805756",
     "companyid": "8857",
-    "tickertape_sid": "UNIM"
+    "tickertape_sid": "UNIM",
+    "cocode": 4145
   },
   {
     "name": "Kiran Vyapar Limited",
@@ -27967,7 +30131,8 @@ const stockData: StockMapping[] = [
     "companyid": "41087",
     "fincode": 241877,
     "scripcode": 537750,
-    "tickertape_sid": "KIR"
+    "tickertape_sid": "KIR",
+    "cocode": 43363
   },
   {
     "name": "OnEMI Technology Solutions Limited",
@@ -27980,7 +30145,8 @@ const stockData: StockMapping[] = [
     "companyid": "2275544",
     "fincode": 322110,
     "scripcode": 544754,
-    "tickertape_sid": "KISS"
+    "tickertape_sid": "KISS",
+    "cocode": 78772
   },
   {
     "name": "KJMC Financial Services Limited",
@@ -27991,7 +30157,8 @@ const stockData: StockMapping[] = [
     "symbol": "KJMCFIN",
     "stockid": "462259",
     "companyid": "7943",
-    "tickertape_sid": "KJMC"
+    "tickertape_sid": "KJMC",
+    "cocode": 4911
   },
   {
     "name": "Kilburn Engineering Limited",
@@ -28004,7 +30171,8 @@ const stockData: StockMapping[] = [
     "companyid": "13467",
     "fincode": 122101,
     "scripcode": 522101,
-    "tickertape_sid": "KILBU"
+    "tickertape_sid": "KILBU",
+    "cocode": 1844
   },
   {
     "name": "K M C Speciality Hospitals (India) Limited",
@@ -28015,7 +30183,8 @@ const stockData: StockMapping[] = [
     "symbol": "KMCSHIL",
     "stockid": "301845",
     "companyid": "11294",
-    "tickertape_sid": "KMC"
+    "tickertape_sid": "KMC",
+    "cocode": 4090
   },
   {
     "name": "Knowledge Marine & Engineering Works Limited",
@@ -28028,7 +30197,8 @@ const stockData: StockMapping[] = [
     "companyid": "2002483",
     "fincode": 300391,
     "scripcode": 543273,
-    "tickertape_sid": "KME"
+    "tickertape_sid": "KME",
+    "cocode": 75229
   },
   {
     "name": "Knack Packaging Limited",
@@ -28041,7 +30211,8 @@ const stockData: StockMapping[] = [
     "companyid": "2282823",
     "fincode": 322344,
     "scripcode": 544814,
-    "tickertape_sid": "KNAC"
+    "tickertape_sid": "KNAC",
+    "cocode": 94263
   },
   {
     "name": "KN Agri Resources Limited",
@@ -28053,7 +30224,8 @@ const stockData: StockMapping[] = [
     "stockid": "1003620",
     "companyid": "46677",
     "fincode": 237803,
-    "tickertape_sid": "KNA"
+    "tickertape_sid": "KNA",
+    "cocode": 76419
   },
   {
     "name": "Kothari Industrial Corporation Limited",
@@ -28066,7 +30238,8 @@ const stockData: StockMapping[] = [
     "companyid": "13463",
     "fincode": 109732,
     "scripcode": 509732,
-    "tickertape_sid": "KOT"
+    "tickertape_sid": "KOT",
+    "cocode": 340
   },
   {
     "name": "Kotyark Industries Limited",
@@ -28079,7 +30252,8 @@ const stockData: StockMapping[] = [
     "companyid": "2017383",
     "fincode": 303646,
     "scripcode": 544726,
-    "tickertape_sid": "KOTY"
+    "tickertape_sid": "KOTY",
+    "cocode": 75953
   },
   {
     "name": "K.P. Energy Limited",
@@ -28092,7 +30266,8 @@ const stockData: StockMapping[] = [
     "companyid": "63836",
     "fincode": 279870,
     "scripcode": 539686,
-    "tickertape_sid": "KPE"
+    "tickertape_sid": "KPE",
+    "cocode": 67194
   },
   {
     "name": "Kwality Pharmaceuticals Limited",
@@ -28105,7 +30280,8 @@ const stockData: StockMapping[] = [
     "companyid": "64397",
     "fincode": 281566,
     "scripcode": 539997,
-    "tickertape_sid": "KPL"
+    "tickertape_sid": "KPL",
+    "cocode": 68403
   },
   {
     "name": "Krishival Foods Limited",
@@ -28118,7 +30294,8 @@ const stockData: StockMapping[] = [
     "companyid": "2035073",
     "fincode": 305243,
     "scripcode": 544416,
-    "tickertape_sid": "KRISI"
+    "tickertape_sid": "KRISI",
+    "cocode": 76458
   },
   {
     "name": "Krishna Defence And Allied Industries Limited",
@@ -28130,7 +30307,8 @@ const stockData: StockMapping[] = [
     "stockid": "1003629",
     "companyid": "2035074",
     "fincode": 305293,
-    "tickertape_sid": "KRISN"
+    "tickertape_sid": "KRISN",
+    "cocode": 76486
   },
   {
     "name": "KRN Heat Exchanger and Refrigeration Limited",
@@ -28143,7 +30321,8 @@ const stockData: StockMapping[] = [
     "companyid": "2206541",
     "fincode": 313583,
     "scripcode": 544263,
-    "tickertape_sid": "KRN"
+    "tickertape_sid": "KRN",
+    "cocode": 92755
   },
   {
     "name": "Kross Limited",
@@ -28156,7 +30335,8 @@ const stockData: StockMapping[] = [
     "companyid": "38804",
     "fincode": 256247,
     "scripcode": 544253,
-    "tickertape_sid": "KROS"
+    "tickertape_sid": "KROS",
+    "cocode": 92335
   },
   {
     "name": "KSE Limited",
@@ -28167,7 +30347,8 @@ const stockData: StockMapping[] = [
     "symbol": "KSE",
     "stockid": "403800",
     "companyid": "8983",
-    "tickertape_sid": "KSE"
+    "tickertape_sid": "KSE",
+    "cocode": 3849
   },
   {
     "name": "KSH International Limited",
@@ -28180,7 +30361,8 @@ const stockData: StockMapping[] = [
     "companyid": "1965687",
     "fincode": 320775,
     "scripcode": 544664,
-    "tickertape_sid": "KSHI"
+    "tickertape_sid": "KSHI",
+    "cocode": 39206
   },
   {
     "name": "KSR Footwear Limited",
@@ -28193,7 +30375,8 @@ const stockData: StockMapping[] = [
     "companyid": "2234143",
     "fincode": 320942,
     "scripcode": 544615,
-    "tickertape_sid": "KSR"
+    "tickertape_sid": "KSR",
+    "cocode": 92432
   },
   {
     "name": "Kusumgar Limited",
@@ -28204,7 +30387,8 @@ const stockData: StockMapping[] = [
     "symbol": "KUSUMGAR",
     "stockid": "10040060",
     "companyid": "2282815",
-    "tickertape_sid": "KUSUM"
+    "tickertape_sid": "KUSUM",
+    "cocode": 87607
   },
   {
     "name": "Kwality Wall's (India) Limited",
@@ -28217,7 +30401,8 @@ const stockData: StockMapping[] = [
     "companyid": "2266224",
     "fincode": 323597,
     "scripcode": 544622,
-    "tickertape_sid": "KWI"
+    "tickertape_sid": "KWI",
+    "cocode": 94372
   },
   {
     "name": "Ladderup Finance Limited",
@@ -28228,7 +30413,8 @@ const stockData: StockMapping[] = [
     "symbol": "LADDERUP",
     "stockid": "996493",
     "companyid": "7801",
-    "tickertape_sid": "LADD"
+    "tickertape_sid": "LADD",
+    "cocode": 5179
   },
   {
     "name": "Lahoti Overseas Limited",
@@ -28241,7 +30427,8 @@ const stockData: StockMapping[] = [
     "companyid": "5758",
     "fincode": 131842,
     "scripcode": 531842,
-    "tickertape_sid": "LAH"
+    "tickertape_sid": "LAH",
+    "cocode": 14771
   },
   {
     "name": "Lakshmi Mills Company Limited",
@@ -28252,7 +30439,8 @@ const stockData: StockMapping[] = [
     "symbol": "LAKSHMIMIL",
     "stockid": "467612",
     "companyid": "12926",
-    "tickertape_sid": "LAKS"
+    "tickertape_sid": "LAKS",
+    "cocode": 1830
   },
   {
     "name": "Lorenzini Apparels Limited",
@@ -28265,7 +30453,8 @@ const stockData: StockMapping[] = [
     "companyid": "",
     "fincode": 287624,
     "scripcode": 540952,
-    "tickertape_sid": "LAL"
+    "tickertape_sid": "LAL",
+    "cocode": 71792
   },
   {
     "name": "Lancor Holdings Limited",
@@ -28278,7 +30467,8 @@ const stockData: StockMapping[] = [
     "companyid": "4944",
     "fincode": 109048,
     "scripcode": 509048,
-    "tickertape_sid": "LANC"
+    "tickertape_sid": "LANC",
+    "cocode": 2008
   },
   {
     "name": "Landsmill Green Limited",
@@ -28291,7 +30481,8 @@ const stockData: StockMapping[] = [
     "companyid": "29124",
     "fincode": 218913,
     "scripcode": 533090,
-    "tickertape_sid": "EXCE"
+    "tickertape_sid": "EXCE",
+    "cocode": 30141
   },
   {
     "name": "Laser Power & Infra Limited",
@@ -28302,7 +30493,8 @@ const stockData: StockMapping[] = [
     "symbol": "LASERPOWER",
     "stockid": "10040061",
     "companyid": "47529",
-    "tickertape_sid": "LAS"
+    "tickertape_sid": "LAS",
+    "cocode": 72825
   },
   {
     "name": "Latteys Industries Limited",
@@ -28314,7 +30506,8 @@ const stockData: StockMapping[] = [
     "stockid": "1002995",
     "companyid": "67961",
     "fincode": 288830,
-    "tickertape_sid": "LATT"
+    "tickertape_sid": "LATT",
+    "cocode": 72359
   },
   {
     "name": "Laxmi Dental Limited",
@@ -28327,7 +30520,8 @@ const stockData: StockMapping[] = [
     "companyid": "2231000",
     "fincode": 317079,
     "scripcode": 544339,
-    "tickertape_sid": "LAX"
+    "tickertape_sid": "LAX",
+    "cocode": 86134
   },
   {
     "name": "Laxmi India Finance Limited",
@@ -28340,7 +30534,8 @@ const stockData: StockMapping[] = [
     "companyid": "1962589",
     "fincode": 318454,
     "scripcode": 544465,
-    "tickertape_sid": "LAXMI"
+    "tickertape_sid": "LAXMI",
+    "cocode": 49157
   },
   {
     "name": "Lohia Corp Limited",
@@ -28351,7 +30546,8 @@ const stockData: StockMapping[] = [
     "symbol": "LCL",
     "stockid": "10040074",
     "companyid": "8982",
-    "tickertape_sid": "LCL"
+    "tickertape_sid": "LCL",
+    "cocode": 95865
   },
   {
     "name": "LEAP India Limited",
@@ -28362,7 +30558,8 @@ const stockData: StockMapping[] = [
     "symbol": "LEAPIND",
     "stockid": "10040093",
     "companyid": "2279141",
-    "tickertape_sid": "LEAP"
+    "tickertape_sid": "LEAP",
+    "cocode": 78745
   },
   {
     "name": "Lee & Nee Softwares Exports Limited",
@@ -28373,7 +30570,8 @@ const stockData: StockMapping[] = [
     "symbol": "LEENEE",
     "stockid": "456468",
     "companyid": "10476",
-    "tickertape_sid": "LEE"
+    "tickertape_sid": "LEE",
+    "cocode": 3694
   },
   {
     "name": "Le Merite Exports Limited",
@@ -28385,7 +30583,8 @@ const stockData: StockMapping[] = [
     "stockid": "1003645",
     "companyid": "62557",
     "fincode": 305180,
-    "tickertape_sid": "LEM"
+    "tickertape_sid": "LEM",
+    "cocode": 76455
   },
   {
     "name": "Lenskart Solutions Limited",
@@ -28398,7 +30597,8 @@ const stockData: StockMapping[] = [
     "companyid": "2273847",
     "fincode": 233063,
     "scripcode": 544600,
-    "tickertape_sid": "LEN"
+    "tickertape_sid": "LEN",
+    "cocode": 68840
   },
   {
     "name": "LG Electronics India Limited",
@@ -28411,7 +30611,8 @@ const stockData: StockMapping[] = [
     "companyid": "4476",
     "fincode": 208607,
     "scripcode": 544576,
-    "tickertape_sid": "LGE"
+    "tickertape_sid": "LGE",
+    "cocode": 18787
   },
   {
     "name": "Laxmi Goldorna House Limited",
@@ -28423,7 +30624,8 @@ const stockData: StockMapping[] = [
     "stockid": "1003392",
     "companyid": "1984048",
     "fincode": 289548,
-    "tickertape_sid": "LAXI"
+    "tickertape_sid": "LAXI",
+    "cocode": 72639
   },
   {
     "name": "LKP Securities Limited",
@@ -28434,7 +30636,8 @@ const stockData: StockMapping[] = [
     "symbol": "LKPSEC",
     "stockid": "1002690",
     "companyid": "1466",
-    "tickertape_sid": "LKP"
+    "tickertape_sid": "LKP",
+    "cocode": 22203
   },
   {
     "name": "Lloyds Enterprises Limited",
@@ -28447,7 +30650,8 @@ const stockData: StockMapping[] = [
     "companyid": "4062",
     "fincode": 112463,
     "scripcode": 512463,
-    "tickertape_sid": "SHRG"
+    "tickertape_sid": "SHRG",
+    "cocode": 7921
   },
   {
     "name": "LMW Limited",
@@ -28460,7 +30664,8 @@ const stockData: StockMapping[] = [
     "companyid": "13443",
     "tickertape_sid": "LKMC",
     "fincode": 100252,
-    "scripcode": 500252
+    "scripcode": 500252,
+    "cocode": 346
   },
   {
     "name": "Lords Chloro Alkali Limited",
@@ -28473,7 +30678,8 @@ const stockData: StockMapping[] = [
     "companyid": "13396",
     "fincode": 100284,
     "scripcode": 500284,
-    "tickertape_sid": "MODIA"
+    "tickertape_sid": "MODIA",
+    "cocode": 385
   },
   {
     "name": "Lotus Chocolate Company Limited",
@@ -28484,7 +30690,8 @@ const stockData: StockMapping[] = [
     "symbol": "LOTUSCHO",
     "stockid": "308189",
     "companyid": "12196",
-    "tickertape_sid": "LOT"
+    "tickertape_sid": "LOT",
+    "cocode": 2252
   },
   {
     "name": "Sri Lotus Developers and Realty Limited",
@@ -28497,7 +30704,8 @@ const stockData: StockMapping[] = [
     "companyid": "2248740",
     "fincode": 318572,
     "scripcode": 544469,
-    "tickertape_sid": "LOTU"
+    "tickertape_sid": "LOTU",
+    "cocode": 94305
   },
   {
     "name": "LTM Limited",
@@ -28510,7 +30718,8 @@ const stockData: StockMapping[] = [
     "companyid": "3318",
     "tickertape_sid": "LRTI",
     "fincode": 216156,
-    "scripcode": 540005
+    "scripcode": 540005,
+    "cocode": 18105
   },
   {
     "name": "Madhav Infra Projects Limited",
@@ -28523,7 +30732,8 @@ const stockData: StockMapping[] = [
     "companyid": "6279",
     "fincode": 245919,
     "scripcode": 539894,
-    "tickertape_sid": "MAD"
+    "tickertape_sid": "MAD",
+    "cocode": 68224
   },
   {
     "name": "Mafatlal Industries Limited",
@@ -28536,7 +30746,8 @@ const stockData: StockMapping[] = [
     "companyid": "11374",
     "fincode": 100264,
     "scripcode": 500264,
-    "tickertape_sid": "MAFA"
+    "tickertape_sid": "MAFA",
+    "cocode": 361
   },
   {
     "name": "Majestic Auto Limited",
@@ -28549,7 +30760,8 @@ const stockData: StockMapping[] = [
     "companyid": "11371",
     "fincode": 100267,
     "scripcode": 500267,
-    "tickertape_sid": "MAJ"
+    "tickertape_sid": "MAJ",
+    "cocode": 681
   },
   {
     "name": "Makers Laboratories Limited",
@@ -28560,7 +30772,8 @@ const stockData: StockMapping[] = [
     "symbol": "MAKERSL",
     "stockid": "878419",
     "companyid": "11903",
-    "tickertape_sid": "MAK"
+    "tickertape_sid": "MAK",
+    "cocode": 366
   },
   {
     "name": "Mamata Machinery Limited",
@@ -28573,7 +30786,8 @@ const stockData: StockMapping[] = [
     "companyid": "1964653",
     "fincode": 315862,
     "scripcode": 544318,
-    "tickertape_sid": "MAMA"
+    "tickertape_sid": "MAMA",
+    "cocode": 18506
   },
   {
     "name": "Manba Finance Limited",
@@ -28586,7 +30800,8 @@ const stockData: StockMapping[] = [
     "companyid": "36404",
     "fincode": 277708,
     "scripcode": 544262,
-    "tickertape_sid": "MANBA"
+    "tickertape_sid": "MANBA",
+    "cocode": 45056
   },
   {
     "name": "Mangal Credit and Fincorp Limited",
@@ -28599,7 +30814,8 @@ const stockData: StockMapping[] = [
     "companyid": "12943",
     "fincode": 105850,
     "scripcode": 505850,
-    "tickertape_sid": "MANCR"
+    "tickertape_sid": "MANCR",
+    "cocode": 980
   },
   {
     "name": "Manipal Health Enterprises Limited",
@@ -28610,7 +30826,8 @@ const stockData: StockMapping[] = [
     "symbol": "MANIPALHOS",
     "stockid": "10040080",
     "companyid": "1964984",
-    "tickertape_sid": "MANIP"
+    "tickertape_sid": "MANIP",
+    "cocode": 73020
   },
   {
     "name": "Markolines Pavement Technologies Limited",
@@ -28623,7 +30840,8 @@ const stockData: StockMapping[] = [
     "companyid": "2016153",
     "fincode": 303272,
     "scripcode": 543364,
-    "tickertape_sid": "MTC"
+    "tickertape_sid": "MTC",
+    "cocode": 75911
   },
   {
     "name": "Marsons Limited",
@@ -28636,7 +30854,8 @@ const stockData: StockMapping[] = [
     "companyid": "8726",
     "fincode": 117467,
     "scripcode": 517467,
-    "tickertape_sid": "MARS"
+    "tickertape_sid": "MARS",
+    "cocode": 4066
   },
   {
     "name": "Master Trust Limited",
@@ -28649,7 +30868,8 @@ const stockData: StockMapping[] = [
     "companyid": "8202",
     "fincode": 111768,
     "scripcode": 511768,
-    "tickertape_sid": "MASTE"
+    "tickertape_sid": "MASTE",
+    "cocode": 4740
   },
   {
     "name": "Max Estates Limited",
@@ -28662,7 +30882,8 @@ const stockData: StockMapping[] = [
     "companyid": "14510",
     "fincode": 311571,
     "scripcode": 544008,
-    "tickertape_sid": "MAXES"
+    "tickertape_sid": "MAXES",
+    "cocode": 92430
   },
   {
     "name": "M & B Engineering Limited",
@@ -28675,7 +30896,8 @@ const stockData: StockMapping[] = [
     "companyid": "2257919",
     "fincode": 213499,
     "scripcode": 544470,
-    "tickertape_sid": "MBE"
+    "tickertape_sid": "MBE",
+    "cocode": 35759
   },
   {
     "name": "Mac Charles India Limited",
@@ -28688,7 +30910,8 @@ const stockData: StockMapping[] = [
     "companyid": "11913",
     "fincode": 107836,
     "scripcode": 507836,
-    "tickertape_sid": "MCC"
+    "tickertape_sid": "MCC",
+    "cocode": 929
   },
   {
     "name": "Magellanic Cloud Limited",
@@ -28701,7 +30924,8 @@ const stockData: StockMapping[] = [
     "companyid": "1914",
     "fincode": 245331,
     "scripcode": 538891,
-    "tickertape_sid": "MCLO"
+    "tickertape_sid": "MCLO",
+    "cocode": 24555
   },
   {
     "name": "Medi Caps Limited",
@@ -28712,7 +30936,8 @@ const stockData: StockMapping[] = [
     "symbol": "MEDICAPQ",
     "stockid": "723558",
     "companyid": "12191",
-    "tickertape_sid": "MEDIC"
+    "tickertape_sid": "MEDIC",
+    "cocode": 1548
   },
   {
     "name": "Meesho Limited",
@@ -28725,7 +30950,8 @@ const stockData: StockMapping[] = [
     "companyid": "2079026",
     "fincode": 323093,
     "scripcode": 544632,
-    "tickertape_sid": "MEES"
+    "tickertape_sid": "MEES",
+    "cocode": 77963
   },
   {
     "name": "Mangal Electrical Industries Limited",
@@ -28738,7 +30964,8 @@ const stockData: StockMapping[] = [
     "companyid": "1964872",
     "fincode": 293762,
     "scripcode": 544492,
-    "tickertape_sid": "MEI"
+    "tickertape_sid": "MEI",
+    "cocode": 37750
   },
   {
     "name": "Menon Pistons Limited",
@@ -28751,7 +30978,8 @@ const stockData: StockMapping[] = [
     "companyid": "6021",
     "fincode": 131727,
     "scripcode": 531727,
-    "tickertape_sid": "MEN"
+    "tickertape_sid": "MEN",
+    "cocode": 14845
   },
   {
     "name": "Mercantile Ventures Limited",
@@ -28764,7 +30992,8 @@ const stockData: StockMapping[] = [
     "companyid": "4363",
     "fincode": 250197,
     "scripcode": 538942,
-    "tickertape_sid": "MER"
+    "tickertape_sid": "MER",
+    "cocode": 65601
   },
   {
     "name": "Mercury Ev-Tech Limited",
@@ -28777,7 +31006,8 @@ const stockData: StockMapping[] = [
     "companyid": "4596",
     "fincode": 131357,
     "scripcode": 531357,
-    "tickertape_sid": "MERM"
+    "tickertape_sid": "MERM",
+    "cocode": 7994
   },
   {
     "name": "Metroglobal Limited",
@@ -28790,7 +31020,8 @@ const stockData: StockMapping[] = [
     "companyid": "8679",
     "fincode": 100159,
     "scripcode": 500159,
-    "tickertape_sid": "GLOBB"
+    "tickertape_sid": "GLOBB",
+    "cocode": 3703
   },
   {
     "name": "Mahalaxmi Fabric Mills Limited",
@@ -28803,7 +31034,8 @@ const stockData: StockMapping[] = [
     "companyid": "2000209",
     "fincode": 240750,
     "scripcode": 544233,
-    "tickertape_sid": "MFML"
+    "tickertape_sid": "MFML",
+    "cocode": 93578
   },
   {
     "name": "Midwest Limited",
@@ -28816,7 +31048,8 @@ const stockData: StockMapping[] = [
     "companyid": "2233452",
     "fincode": 317401,
     "scripcode": 544587,
-    "tickertape_sid": "MIDWE"
+    "tickertape_sid": "MIDWE",
+    "cocode": 94066
   },
   {
     "name": "Meghna Infracon Infrastructure Limited",
@@ -28827,7 +31060,8 @@ const stockData: StockMapping[] = [
     "symbol": "MIIL",
     "stockid": "171831",
     "companyid": "57411",
-    "tickertape_sid": "NAY"
+    "tickertape_sid": "NAY",
+    "cocode": 45880
   },
   {
     "name": "Milky Mist Dairy Food Limited",
@@ -28838,7 +31072,8 @@ const stockData: StockMapping[] = [
     "symbol": "MILKYMIST",
     "stockid": "10040098",
     "companyid": "1966344",
-    "tickertape_sid": "MILK"
+    "tickertape_sid": "MILK",
+    "cocode": 79872
   },
   {
     "name": "Minal Industries Limited",
@@ -28849,7 +31084,8 @@ const stockData: StockMapping[] = [
     "symbol": "MINALIND",
     "stockid": "666098",
     "companyid": "8620",
-    "tickertape_sid": "MINAL"
+    "tickertape_sid": "MINAL",
+    "cocode": 5822
   },
   {
     "name": "M.K. Exim (India) Limited",
@@ -28860,7 +31096,8 @@ const stockData: StockMapping[] = [
     "symbol": "MKEXIM",
     "stockid": "508103",
     "companyid": "6322",
-    "tickertape_sid": "MKE"
+    "tickertape_sid": "MKE",
+    "cocode": 13817
   },
   {
     "name": "Milkfood Limited",
@@ -28871,7 +31108,8 @@ const stockData: StockMapping[] = [
     "symbol": "MLKFOOD",
     "stockid": "590188",
     "companyid": "13402",
-    "tickertape_sid": "MLK"
+    "tickertape_sid": "MLK",
+    "cocode": 381
   },
   {
     "name": "Media Matrix Worldwide Limited",
@@ -28884,7 +31122,8 @@ const stockData: StockMapping[] = [
     "companyid": "3803",
     "fincode": 112267,
     "scripcode": 512267,
-    "tickertape_sid": "MMW"
+    "tickertape_sid": "MMW",
+    "cocode": 2563
   },
   {
     "name": "One Mobikwik Systems Limited",
@@ -28897,7 +31136,8 @@ const stockData: StockMapping[] = [
     "companyid": "2020546",
     "fincode": 302762,
     "scripcode": 544305,
-    "tickertape_sid": "MOBI"
+    "tickertape_sid": "MOBI",
+    "cocode": 68099
   },
   {
     "name": "Modi Naturals Limited",
@@ -28910,7 +31150,8 @@ const stockData: StockMapping[] = [
     "companyid": "12513",
     "fincode": 119003,
     "scripcode": 519003,
-    "tickertape_sid": "MODIN"
+    "tickertape_sid": "MODIN",
+    "cocode": 1815
   },
   {
     "name": "Modis Navnirman Limited",
@@ -28923,7 +31164,8 @@ const stockData: StockMapping[] = [
     "companyid": "2045714",
     "fincode": 306081,
     "scripcode": 543539,
-    "tickertape_sid": "MODIM"
+    "tickertape_sid": "MODIM",
+    "cocode": 76794
   },
   {
     "name": "Modern Threads (India) Limited",
@@ -28936,7 +31178,8 @@ const stockData: StockMapping[] = [
     "companyid": "12341",
     "fincode": 100282,
     "scripcode": 500282,
-    "tickertape_sid": "MTHR"
+    "tickertape_sid": "MTHR",
+    "cocode": 1311
   },
   {
     "name": "Mohite Industries Limited",
@@ -28947,7 +31190,8 @@ const stockData: StockMapping[] = [
     "symbol": "MOHITE",
     "stockid": "348265",
     "companyid": "5048",
-    "tickertape_sid": "MOH"
+    "tickertape_sid": "MOH",
+    "cocode": 7857
   },
   {
     "name": "Molbio Diagnostics Limited",
@@ -28958,7 +31202,8 @@ const stockData: StockMapping[] = [
     "symbol": "MOLBIO",
     "stockid": "10040097",
     "companyid": "2279133",
-    "tickertape_sid": "MOLB"
+    "tickertape_sid": "MOLB",
+    "cocode": 78994
   },
   {
     "name": "Moneyboxx Finance Limited",
@@ -28971,7 +31216,8 @@ const stockData: StockMapping[] = [
     "companyid": "53921",
     "fincode": 256421,
     "scripcode": 538446,
-    "tickertape_sid": "MON"
+    "tickertape_sid": "MON",
+    "cocode": 44424
   },
   {
     "name": "Moschip Technologies Limited",
@@ -28984,7 +31230,8 @@ const stockData: StockMapping[] = [
     "companyid": "3316",
     "fincode": 132407,
     "scripcode": 532407,
-    "tickertape_sid": "MOS"
+    "tickertape_sid": "MOS",
+    "cocode": 21336
   },
   {
     "name": "Mangalam Seeds Limited",
@@ -28995,7 +31242,8 @@ const stockData: StockMapping[] = [
     "symbol": "MSL",
     "stockid": "757887",
     "companyid": "61120",
-    "tickertape_sid": "MSL"
+    "tickertape_sid": "MSL",
+    "cocode": 55355
   },
   {
     "name": "MV Electrosystems Limited",
@@ -29006,7 +31254,8 @@ const stockData: StockMapping[] = [
     "symbol": "MVELECTRO",
     "stockid": "10040085",
     "companyid": "2450406",
-    "tickertape_sid": "MVE"
+    "tickertape_sid": "MVE",
+    "cocode": 96131
   },
   {
     "name": "Mangalam Worldwide Limited",
@@ -29019,7 +31268,8 @@ const stockData: StockMapping[] = [
     "companyid": "2046000",
     "fincode": 305734,
     "scripcode": 544764,
-    "tickertape_sid": "MWL"
+    "tickertape_sid": "MWL",
+    "cocode": 76659
   },
   {
     "name": "Mysore Petro Chemicals Limited",
@@ -29030,7 +31280,8 @@ const stockData: StockMapping[] = [
     "symbol": "MYSORPETRO",
     "stockid": "163398",
     "companyid": "13354",
-    "tickertape_sid": "MYSO"
+    "tickertape_sid": "MYSO",
+    "cocode": 398
   },
   {
     "name": "Natural Capsules Limited",
@@ -29043,7 +31294,8 @@ const stockData: StockMapping[] = [
     "companyid": "9147",
     "fincode": 124654,
     "scripcode": 524654,
-    "tickertape_sid": "NATC"
+    "tickertape_sid": "NATC",
+    "cocode": 4124
   },
   {
     "name": "National Standard (India) Limited",
@@ -29056,7 +31308,8 @@ const stockData: StockMapping[] = [
     "companyid": "13334",
     "fincode": 104882,
     "scripcode": 504882,
-    "tickertape_sid": "NATI"
+    "tickertape_sid": "NATI",
+    "cocode": 753
   },
   {
     "name": "Navkar Urbanstructure Limited",
@@ -29069,7 +31322,8 @@ const stockData: StockMapping[] = [
     "companyid": "6453",
     "fincode": 131494,
     "scripcode": 531494,
-    "tickertape_sid": "NAVB"
+    "tickertape_sid": "NAVB",
+    "cocode": 6680
   },
   {
     "name": "Neelamalai Agro Industries Limited",
@@ -29082,7 +31336,8 @@ const stockData: StockMapping[] = [
     "companyid": "13329",
     "fincode": 108670,
     "scripcode": 508670,
-    "tickertape_sid": "NEA"
+    "tickertape_sid": "NEA",
+    "cocode": 2151
   },
   {
     "name": "Nephrocare Health Services Limited",
@@ -29095,7 +31350,8 @@ const stockData: StockMapping[] = [
     "companyid": "2079622",
     "fincode": 321747,
     "scripcode": 544647,
-    "tickertape_sid": "NEPHR"
+    "tickertape_sid": "NEPHR",
+    "cocode": 95705
   },
   {
     "name": "Neueon Corporation Limited",
@@ -29108,7 +31364,8 @@ const stockData: StockMapping[] = [
     "companyid": "",
     "fincode": 132887,
     "scripcode": 532887,
-    "tickertape_sid": "NEUE"
+    "tickertape_sid": "NEUE",
+    "cocode": 28071
   },
   {
     "name": "NIBE Limited",
@@ -29121,7 +31378,8 @@ const stockData: StockMapping[] = [
     "companyid": "44413",
     "fincode": 241510,
     "scripcode": 535136,
-    "tickertape_sid": "NIB"
+    "tickertape_sid": "NIB",
+    "cocode": 43224
   },
   {
     "name": "Nicco Parks & Resorts Limited",
@@ -29132,7 +31390,8 @@ const stockData: StockMapping[] = [
     "symbol": "NICCOPAR",
     "stockid": "894859",
     "companyid": "8479",
-    "tickertape_sid": "NIC"
+    "tickertape_sid": "NIC",
+    "cocode": 4526
   },
   {
     "name": "Nile Limited",
@@ -29145,7 +31404,8 @@ const stockData: StockMapping[] = [
     "companyid": "7904",
     "fincode": 130129,
     "scripcode": 530129,
-    "tickertape_sid": "NILE"
+    "tickertape_sid": "NILE",
+    "cocode": 4861
   },
   {
     "name": "Nimbus Projects Limited",
@@ -29158,7 +31418,8 @@ const stockData: StockMapping[] = [
     "companyid": "8329",
     "fincode": 111714,
     "scripcode": 511714,
-    "tickertape_sid": "NIMBS"
+    "tickertape_sid": "NIMBS",
+    "cocode": 4637
   },
   {
     "name": "Niraj Ispat Industries Limited",
@@ -29170,7 +31431,8 @@ const stockData: StockMapping[] = [
     "stockid": "1000483",
     "companyid": "65251",
     "fincode": 245922,
-    "tickertape_sid": "NIRA"
+    "tickertape_sid": "NIRA",
+    "cocode": 69088
   },
   {
     "name": "Nirlon Limited",
@@ -29183,7 +31445,8 @@ const stockData: StockMapping[] = [
     "companyid": "13364",
     "fincode": 100307,
     "scripcode": 500307,
-    "tickertape_sid": "NIRL"
+    "tickertape_sid": "NIRL",
+    "cocode": 414
   },
   {
     "name": "Nitta Gelatin India Limited",
@@ -29196,7 +31459,8 @@ const stockData: StockMapping[] = [
     "companyid": "13493",
     "fincode": 106532,
     "scripcode": 506532,
-    "tickertape_sid": "KERA"
+    "tickertape_sid": "KERA",
+    "cocode": 1526
   },
   {
     "name": "Niva Bupa Health Insurance Company Limited",
@@ -29209,7 +31473,8 @@ const stockData: StockMapping[] = [
     "companyid": "31347",
     "fincode": 225850,
     "scripcode": 544286,
-    "tickertape_sid": "NIVA"
+    "tickertape_sid": "NIVA",
+    "cocode": 38927
   },
   {
     "name": "Northern Arc Capital Limited",
@@ -29222,7 +31487,8 @@ const stockData: StockMapping[] = [
     "companyid": "43007",
     "fincode": 235594,
     "scripcode": 544260,
-    "tickertape_sid": "NORTH"
+    "tickertape_sid": "NORTH",
+    "cocode": 41547
   },
   {
     "name": "Network People Services Technologies Limited",
@@ -29235,7 +31501,8 @@ const stockData: StockMapping[] = [
     "companyid": "2013152",
     "fincode": 302849,
     "scripcode": 544396,
-    "tickertape_sid": "NPS"
+    "tickertape_sid": "NPS",
+    "cocode": 75371
   },
   {
     "name": "NTC Industries Limited",
@@ -29246,7 +31513,8 @@ const stockData: StockMapping[] = [
     "symbol": "NTCIND",
     "stockid": "352991",
     "companyid": "8455",
-    "tickertape_sid": "NTC"
+    "tickertape_sid": "NTC",
+    "cocode": 4523
   },
   {
     "name": "NTPC Green Energy Limited",
@@ -29259,7 +31527,8 @@ const stockData: StockMapping[] = [
     "companyid": "2156470",
     "fincode": 317139,
     "scripcode": 544289,
-    "tickertape_sid": "NTP"
+    "tickertape_sid": "NTP",
+    "cocode": 94008
   },
   {
     "name": "OCCL Limited",
@@ -29272,7 +31541,8 @@ const stockData: StockMapping[] = [
     "companyid": "2206750",
     "fincode": 316146,
     "scripcode": 544278,
-    "tickertape_sid": "OCC"
+    "tickertape_sid": "OCC",
+    "cocode": 77048
   },
   {
     "name": "Odigma Consultancy Solutions Limited",
@@ -29285,7 +31555,8 @@ const stockData: StockMapping[] = [
     "companyid": "64944",
     "fincode": 316960,
     "scripcode": 544301,
-    "tickertape_sid": "ODI"
+    "tickertape_sid": "ODI",
+    "cocode": 88957
   },
   {
     "name": "Odyssey Corporation Limited",
@@ -29296,7 +31567,8 @@ const stockData: StockMapping[] = [
     "symbol": "ODYCORP",
     "stockid": "901535",
     "companyid": "5566",
-    "tickertape_sid": "ODY"
+    "tickertape_sid": "ODY",
+    "cocode": 7429
   },
   {
     "name": "Om Freight Forwarders Limited",
@@ -29309,7 +31581,8 @@ const stockData: StockMapping[] = [
     "companyid": "2260246",
     "fincode": 319974,
     "scripcode": 544564,
-    "tickertape_sid": "OMF"
+    "tickertape_sid": "OMF",
+    "cocode": 87146
   },
   {
     "name": "Omnitech Engineering Limited",
@@ -29322,7 +31595,8 @@ const stockData: StockMapping[] = [
     "companyid": "2269130",
     "fincode": 321202,
     "scripcode": 544720,
-    "tickertape_sid": "OMNO"
+    "tickertape_sid": "OMNO",
+    "cocode": 95586
   },
   {
     "name": "Om Power Transmission Limited",
@@ -29335,7 +31609,8 @@ const stockData: StockMapping[] = [
     "companyid": "2284961",
     "fincode": 322805,
     "scripcode": 544750,
-    "tickertape_sid": "OMP"
+    "tickertape_sid": "OMP",
+    "cocode": 95951
   },
   {
     "name": "One Global Service Provider Limited",
@@ -29346,7 +31621,8 @@ const stockData: StockMapping[] = [
     "symbol": "ONEGLOBAL",
     "stockid": "487687",
     "companyid": "10602",
-    "tickertape_sid": "OBR"
+    "tickertape_sid": "OBR",
+    "cocode": 3447
   },
   {
     "name": "Onesource Specialty Pharma Limited",
@@ -29359,7 +31635,8 @@ const stockData: StockMapping[] = [
     "companyid": "62282",
     "fincode": 318188,
     "scripcode": 544292,
-    "tickertape_sid": "ONE"
+    "tickertape_sid": "ONE",
+    "cocode": 89433
   },
   {
     "name": "Onix Solar Energy Limited",
@@ -29370,7 +31647,8 @@ const stockData: StockMapping[] = [
     "symbol": "ONIXSOLAR",
     "stockid": "269994",
     "companyid": "13918",
-    "tickertape_sid": "ABCG"
+    "tickertape_sid": "ABCG",
+    "cocode": 1101
   },
   {
     "name": "Optimus Finance Limited",
@@ -29381,7 +31659,8 @@ const stockData: StockMapping[] = [
     "symbol": "OPTIFIN",
     "stockid": "218375",
     "companyid": "9904",
-    "tickertape_sid": "OPT"
+    "tickertape_sid": "OPT",
+    "cocode": 5964
   },
   {
     "name": "Orchasp Limited",
@@ -29394,7 +31673,8 @@ const stockData: StockMapping[] = [
     "companyid": "4445",
     "fincode": 132271,
     "scripcode": 532271,
-    "tickertape_sid": "CYBE"
+    "tickertape_sid": "CYBE",
+    "cocode": 19311
   },
   {
     "name": "ORIENT CERATECH LIMITED",
@@ -29407,7 +31687,8 @@ const stockData: StockMapping[] = [
     "companyid": "13345",
     "fincode": 104879,
     "scripcode": 504879,
-    "tickertape_sid": "ORNT"
+    "tickertape_sid": "ORNT",
+    "cocode": 419
   },
   {
     "name": "Oriental Rail Infrastructure Limited",
@@ -29418,7 +31699,8 @@ const stockData: StockMapping[] = [
     "symbol": "ORIRAIL",
     "stockid": "529147",
     "companyid": "5688",
-    "tickertape_sid": "ORV"
+    "tickertape_sid": "ORV",
+    "cocode": 15746
   },
   {
     "name": "Orkla India Limited",
@@ -29431,7 +31713,8 @@ const stockData: StockMapping[] = [
     "companyid": "2268314",
     "fincode": 208764,
     "scripcode": 544595,
-    "tickertape_sid": "ORK"
+    "tickertape_sid": "ORK",
+    "cocode": 19576
   },
   {
     "name": "Ortel Communications Limited",
@@ -29444,7 +31727,8 @@ const stockData: StockMapping[] = [
     "companyid": "50052",
     "fincode": 210569,
     "scripcode": 539015,
-    "tickertape_sid": "ORTE"
+    "tickertape_sid": "ORTE",
+    "cocode": 14185
   },
   {
     "name": "ORTIN GLOBAL LIMITED",
@@ -29457,7 +31741,8 @@ const stockData: StockMapping[] = [
     "companyid": "3789",
     "fincode": 190074,
     "scripcode": 539287,
-    "tickertape_sid": "ORTN"
+    "tickertape_sid": "ORTN",
+    "cocode": 17472
   },
   {
     "name": "Oswal Greentech Limited",
@@ -29470,7 +31755,8 @@ const stockData: StockMapping[] = [
     "companyid": "13950",
     "fincode": 200031,
     "scripcode": 539290,
-    "tickertape_sid": "OSGL"
+    "tickertape_sid": "OSGL",
+    "cocode": 641
   },
   {
     "name": "Oswal Pumps Limited",
@@ -29483,7 +31769,8 @@ const stockData: StockMapping[] = [
     "companyid": "2231698",
     "fincode": 317113,
     "scripcode": 544418,
-    "tickertape_sid": "OSWAP"
+    "tickertape_sid": "OSWAP",
+    "cocode": 39908
   },
   {
     "name": "Pace Digitek Limited",
@@ -29496,7 +31783,8 @@ const stockData: StockMapping[] = [
     "companyid": "2260251",
     "fincode": 319925,
     "scripcode": 544550,
-    "tickertape_sid": "PACED"
+    "tickertape_sid": "PACED",
+    "cocode": 94643
   },
   {
     "name": "Pacific Industries Limited",
@@ -29507,7 +31795,8 @@ const stockData: StockMapping[] = [
     "symbol": "PACIFICI",
     "stockid": "142105",
     "companyid": "12214",
-    "tickertape_sid": "PACI"
+    "tickertape_sid": "PACI",
+    "cocode": 2262
   },
   {
     "name": "Panorama Studios International Limited",
@@ -29518,7 +31807,8 @@ const stockData: StockMapping[] = [
     "symbol": "PANORAMA",
     "stockid": "999993",
     "companyid": "63167",
-    "tickertape_sid": "PAN"
+    "tickertape_sid": "PAN",
+    "cocode": 67074
   },
   {
     "name": "Parin Enterprises Limited",
@@ -29529,7 +31819,8 @@ const stockData: StockMapping[] = [
     "symbol": "PARIN",
     "stockid": "1003066",
     "companyid": "69073",
-    "tickertape_sid": "PARU"
+    "tickertape_sid": "PARU",
+    "cocode": 73059
   },
   {
     "name": "Park Medi World Limited",
@@ -29542,7 +31833,8 @@ const stockData: StockMapping[] = [
     "companyid": "1965084",
     "fincode": 319926,
     "scripcode": 544645,
-    "tickertape_sid": "PARKO"
+    "tickertape_sid": "PARKO",
+    "cocode": 94648
   },
   {
     "name": "Parnax Lab Limited",
@@ -29553,7 +31845,8 @@ const stockData: StockMapping[] = [
     "symbol": "PARNAXLAB",
     "stockid": "286243",
     "companyid": "3925",
-    "tickertape_sid": "PARN"
+    "tickertape_sid": "PARN",
+    "cocode": 2018
   },
   {
     "name": "Pashupati Cotspin Limited",
@@ -29566,7 +31859,8 @@ const stockData: StockMapping[] = [
     "companyid": "66705",
     "fincode": 287154,
     "scripcode": 544448,
-    "tickertape_sid": "PASH"
+    "tickertape_sid": "PASH",
+    "cocode": 71480
   },
   {
     "name": "Patel Retail Limited",
@@ -29579,7 +31873,8 @@ const stockData: StockMapping[] = [
     "companyid": "62797",
     "fincode": 314739,
     "scripcode": 544487,
-    "tickertape_sid": "PATER"
+    "tickertape_sid": "PATER",
+    "cocode": 86600
   },
   {
     "name": "Paushak Limited",
@@ -29592,7 +31887,8 @@ const stockData: StockMapping[] = [
     "companyid": "11797",
     "fincode": 132742,
     "scripcode": 532742,
-    "tickertape_sid": "PAU"
+    "tickertape_sid": "PAU",
+    "cocode": 7142
   },
   {
     "name": "Pavna Industries Limited",
@@ -29605,7 +31901,8 @@ const stockData: StockMapping[] = [
     "companyid": "52642",
     "fincode": 240138,
     "scripcode": 543915,
-    "tickertape_sid": "PAV"
+    "tickertape_sid": "PAV",
+    "cocode": 37263
   },
   {
     "name": "Permanent Magnets Limited",
@@ -29616,7 +31913,8 @@ const stockData: StockMapping[] = [
     "symbol": "PERMAGN",
     "stockid": "551550",
     "companyid": "13288",
-    "tickertape_sid": "PERM"
+    "tickertape_sid": "PERM",
+    "cocode": 433
   },
   {
     "name": "Phoenix International Limited",
@@ -29627,7 +31925,8 @@ const stockData: StockMapping[] = [
     "symbol": "PHOENXINTL",
     "stockid": "677055",
     "companyid": "10441",
-    "tickertape_sid": "PHOEN"
+    "tickertape_sid": "PHOEN",
+    "cocode": 3763
   },
   {
     "name": "Piccadily Agro Industries Limited",
@@ -29640,7 +31939,8 @@ const stockData: StockMapping[] = [
     "companyid": "7931",
     "fincode": 130305,
     "scripcode": 530305,
-    "tickertape_sid": "PICC"
+    "tickertape_sid": "PICC",
+    "cocode": 4946
   },
   {
     "name": "Power & Instrumentation (Gujarat) Limited",
@@ -29653,7 +31953,8 @@ const stockData: StockMapping[] = [
     "companyid": "67844",
     "fincode": 288680,
     "scripcode": 543912,
-    "tickertape_sid": "POER"
+    "tickertape_sid": "POER",
+    "cocode": 72387
   },
   {
     "name": "Pine Labs Limited",
@@ -29666,7 +31967,8 @@ const stockData: StockMapping[] = [
     "companyid": "2269153",
     "fincode": 229852,
     "scripcode": 544606,
-    "tickertape_sid": "PINEL"
+    "tickertape_sid": "PINEL",
+    "cocode": 77096
   },
   {
     "name": "Pioneer Investcorp Limited",
@@ -29679,7 +31981,8 @@ const stockData: StockMapping[] = [
     "companyid": "12004",
     "fincode": 107864,
     "scripcode": 507864,
-    "tickertape_sid": "PIONR"
+    "tickertape_sid": "PIONR",
+    "cocode": 1362
   },
   {
     "name": "Piramal Finance Limited",
@@ -29692,7 +31995,8 @@ const stockData: StockMapping[] = [
     "companyid": "1944623",
     "fincode": 111072,
     "scripcode": 544597,
-    "tickertape_sid": "DWNH"
+    "tickertape_sid": "DWNH",
+    "cocode": 1814
   },
   {
     "name": "Platinum Industries Limited",
@@ -29705,7 +32009,8 @@ const stockData: StockMapping[] = [
     "companyid": "2171591",
     "fincode": 311243,
     "scripcode": 544134,
-    "tickertape_sid": "PLAT"
+    "tickertape_sid": "PLAT",
+    "cocode": 91701
   },
   {
     "name": "Plaza Wires Limited",
@@ -29718,7 +32023,8 @@ const stockData: StockMapping[] = [
     "companyid": "2152991",
     "fincode": 306039,
     "scripcode": 544003,
-    "tickertape_sid": "PLA"
+    "tickertape_sid": "PLA",
+    "cocode": 76767
   },
   {
     "name": "Paul Merchants Limited",
@@ -29731,7 +32037,8 @@ const stockData: StockMapping[] = [
     "companyid": "59975",
     "fincode": 244869,
     "scripcode": 539113,
-    "tickertape_sid": "PML"
+    "tickertape_sid": "PML",
+    "cocode": 41242
   },
   {
     "name": "P N Gadgil Jewellers Limited",
@@ -29744,7 +32051,8 @@ const stockData: StockMapping[] = [
     "companyid": "1963718",
     "fincode": 314700,
     "scripcode": 544256,
-    "tickertape_sid": "PNG"
+    "tickertape_sid": "PNG",
+    "cocode": 36109
   },
   {
     "name": "PNGS Reva Diamond Jewellery Limited",
@@ -29757,7 +32065,8 @@ const stockData: StockMapping[] = [
     "companyid": "2268313",
     "fincode": 321136,
     "scripcode": 544718,
-    "tickertape_sid": "PNGS"
+    "tickertape_sid": "PNGS",
+    "cocode": 95536
   },
   {
     "name": "POCL Enterprises Limited",
@@ -29768,7 +32077,8 @@ const stockData: StockMapping[] = [
     "symbol": "POEL",
     "stockid": "891175",
     "companyid": "17426",
-    "tickertape_sid": "POE"
+    "tickertape_sid": "POE",
+    "cocode": 26602
   },
   {
     "name": "Polyspin Exports Limited",
@@ -29779,7 +32089,8 @@ const stockData: StockMapping[] = [
     "symbol": "POLYSPIN",
     "stockid": "481138",
     "companyid": "9249",
-    "tickertape_sid": "POLYS"
+    "tickertape_sid": "POLYS",
+    "cocode": 5079
   },
   {
     "name": "Powerica Limited",
@@ -29792,7 +32103,8 @@ const stockData: StockMapping[] = [
     "companyid": "38283",
     "fincode": 208977,
     "scripcode": 544744,
-    "tickertape_sid": "POW"
+    "tickertape_sid": "POW",
+    "cocode": 23308
   },
   {
     "name": "Prabha Energy Limited",
@@ -29805,7 +32117,8 @@ const stockData: StockMapping[] = [
     "companyid": "31509",
     "fincode": 221089,
     "scripcode": 544379,
-    "tickertape_sid": "PRABH"
+    "tickertape_sid": "PRABH",
+    "cocode": 70438
   },
   {
     "name": "Pradeep Metals Limited",
@@ -29818,7 +32131,8 @@ const stockData: StockMapping[] = [
     "companyid": "10398",
     "fincode": 113532,
     "scripcode": 513532,
-    "tickertape_sid": "PRADP"
+    "tickertape_sid": "PRADP",
+    "cocode": 3529
   },
   {
     "name": "Praveg Limited",
@@ -29831,7 +32145,8 @@ const stockData: StockMapping[] = [
     "companyid": "6138",
     "fincode": 131637,
     "scripcode": 531637,
-    "tickertape_sid": "PRAV"
+    "tickertape_sid": "PRAV",
+    "cocode": 6969
   },
   {
     "name": "Premco Global Limited",
@@ -29844,7 +32159,8 @@ const stockData: StockMapping[] = [
     "companyid": "7918",
     "fincode": 130331,
     "scripcode": 530331,
-    "tickertape_sid": "PREM"
+    "tickertape_sid": "PREM",
+    "cocode": 4970
   },
   {
     "name": "Primo Chemicals Limited",
@@ -29857,7 +32173,8 @@ const stockData: StockMapping[] = [
     "companyid": "13243",
     "fincode": 106852,
     "scripcode": 506852,
-    "tickertape_sid": "PUNAL"
+    "tickertape_sid": "PUNAL",
+    "cocode": 455
   },
   {
     "name": "Prismx Global Ventures Limited",
@@ -29868,7 +32185,8 @@ const stockData: StockMapping[] = [
     "symbol": "PRISMX",
     "stockid": "949078",
     "companyid": "1775",
-    "tickertape_sid": "PRISM"
+    "tickertape_sid": "PRISM",
+    "cocode": 24816
   },
   {
     "name": "Prostarm Info Systems Limited",
@@ -29881,7 +32199,8 @@ const stockData: StockMapping[] = [
     "companyid": "2233448",
     "fincode": 317351,
     "scripcode": 544410,
-    "tickertape_sid": "PROST"
+    "tickertape_sid": "PROST",
+    "cocode": 73286
   },
   {
     "name": "Protean eGov Technologies Limited",
@@ -29894,7 +32213,8 @@ const stockData: StockMapping[] = [
     "companyid": "2152136",
     "fincode": 208808,
     "scripcode": 544021,
-    "tickertape_sid": "PROT"
+    "tickertape_sid": "PROT",
+    "cocode": 14537
   },
   {
     "name": "Prudential Sugar Corporation Limited",
@@ -29907,7 +32227,8 @@ const stockData: StockMapping[] = [
     "companyid": "8555",
     "fincode": 100342,
     "scripcode": 500342,
-    "tickertape_sid": "PRUD"
+    "tickertape_sid": "PRUD",
+    "cocode": 4452
   },
   {
     "name": "Physicswallah Limited",
@@ -29920,7 +32241,8 @@ const stockData: StockMapping[] = [
     "companyid": "2282824",
     "fincode": 322366,
     "scripcode": 544609,
-    "tickertape_sid": "PWL"
+    "tickertape_sid": "PWL",
+    "cocode": 77972
   },
   {
     "name": "Pyramid Technoplast Limited",
@@ -29933,7 +32255,8 @@ const stockData: StockMapping[] = [
     "companyid": "47523",
     "fincode": 310045,
     "scripcode": 543969,
-    "tickertape_sid": "PYR"
+    "tickertape_sid": "PYR",
+    "cocode": 39936
   },
   {
     "name": "QMS Medical Allied Services Limited",
@@ -29945,7 +32268,8 @@ const stockData: StockMapping[] = [
     "stockid": "1003722",
     "companyid": "2095978",
     "fincode": 306561,
-    "tickertape_sid": "QMS"
+    "tickertape_sid": "QMS",
+    "cocode": 75369
   },
   {
     "name": "Quality Power Electrical Equipments Limited",
@@ -29958,7 +32282,8 @@ const stockData: StockMapping[] = [
     "companyid": "1961879",
     "fincode": 317106,
     "scripcode": 544367,
-    "tickertape_sid": "QPO"
+    "tickertape_sid": "QPO",
+    "cocode": 54766
   },
   {
     "name": "Quadrant Future Tek Limited",
@@ -29971,7 +32296,8 @@ const stockData: StockMapping[] = [
     "companyid": "2206515",
     "fincode": 315581,
     "scripcode": 544336,
-    "tickertape_sid": "QUADF"
+    "tickertape_sid": "QUADF",
+    "cocode": 93245
   },
   {
     "name": "Quint Digital Limited",
@@ -29984,7 +32310,8 @@ const stockData: StockMapping[] = [
     "companyid": "1757",
     "fincode": 219575,
     "scripcode": 539515,
-    "tickertape_sid": "GML"
+    "tickertape_sid": "GML",
+    "cocode": 23304
   },
   {
     "name": "Quintegra Solutions Limited",
@@ -29995,7 +32322,8 @@ const stockData: StockMapping[] = [
     "symbol": "QUINTEGRA",
     "stockid": "468818",
     "companyid": "4343",
-    "tickertape_sid": "QUIN"
+    "tickertape_sid": "QUIN",
+    "cocode": 14275
   },
   {
     "name": "Race Eco Chain Limited",
@@ -30008,7 +32336,8 @@ const stockData: StockMapping[] = [
     "companyid": "51601",
     "fincode": 252844,
     "scripcode": 537785,
-    "tickertape_sid": "ANI"
+    "tickertape_sid": "ANI",
+    "cocode": 44237
   },
   {
     "name": "RACL Geartech Limited",
@@ -30021,7 +32350,8 @@ const stockData: StockMapping[] = [
     "companyid": "13193",
     "fincode": 120073,
     "scripcode": 520073,
-    "tickertape_sid": "RACL"
+    "tickertape_sid": "RACL",
+    "cocode": 1194
   },
   {
     "name": "Radaan Mediaworks India Limited",
@@ -30034,7 +32364,8 @@ const stockData: StockMapping[] = [
     "companyid": "15378",
     "fincode": 190070,
     "scripcode": 590070,
-    "tickertape_sid": "RMIL"
+    "tickertape_sid": "RMIL",
+    "cocode": 22883
   },
   {
     "name": "Rajoo Engineers Limited",
@@ -30047,7 +32378,8 @@ const stockData: StockMapping[] = [
     "companyid": "8830",
     "fincode": 122257,
     "scripcode": 522257,
-    "tickertape_sid": "RAJO"
+    "tickertape_sid": "RAJO",
+    "cocode": 4163
   },
   {
     "name": "Rajapalayam Mills Limited",
@@ -30060,7 +32392,8 @@ const stockData: StockMapping[] = [
     "companyid": "14016",
     "fincode": 132503,
     "scripcode": 532503,
-    "tickertape_sid": "RAJPL"
+    "tickertape_sid": "RAJPL",
+    "cocode": 2207
   },
   {
     "name": "Advit Jewels Limited",
@@ -30073,7 +32406,8 @@ const stockData: StockMapping[] = [
     "companyid": "2285125",
     "fincode": 322847,
     "scripcode": 544803,
-    "tickertape_sid": "RAMB"
+    "tickertape_sid": "RAMB",
+    "cocode": 95972
   },
   {
     "name": "Ratnaveer Precision Engineering Limited",
@@ -30086,7 +32420,8 @@ const stockData: StockMapping[] = [
     "companyid": "56258",
     "fincode": 309139,
     "scripcode": 543978,
-    "tickertape_sid": "RATNA"
+    "tickertape_sid": "RATNA",
+    "cocode": 78519
   },
   {
     "name": "Raymond Lifestyle Limited",
@@ -30099,7 +32434,8 @@ const stockData: StockMapping[] = [
     "companyid": "47270",
     "fincode": 315970,
     "scripcode": 544240,
-    "tickertape_sid": "RAYM"
+    "tickertape_sid": "RAYM",
+    "cocode": 79030
   },
   {
     "name": "Raymond Realty Limited",
@@ -30112,7 +32448,8 @@ const stockData: StockMapping[] = [
     "companyid": "2261126",
     "fincode": 319996,
     "scripcode": 544420,
-    "tickertape_sid": "RAYMO"
+    "tickertape_sid": "RAYMO",
+    "cocode": 91692
   },
   {
     "name": "RBZ Jewellers Limited",
@@ -30125,7 +32462,8 @@ const stockData: StockMapping[] = [
     "companyid": "62927",
     "fincode": 310986,
     "scripcode": 544060,
-    "tickertape_sid": "RBZ"
+    "tickertape_sid": "RBZ",
+    "cocode": 91650
   },
   {
     "name": "Regaal Resources Limited",
@@ -30138,7 +32476,8 @@ const stockData: StockMapping[] = [
     "companyid": "2078805",
     "fincode": 318669,
     "scripcode": 544485,
-    "tickertape_sid": "REGAA"
+    "tickertape_sid": "REGAA",
+    "cocode": 78377
   },
   {
     "name": "Reliable Data Services Limited",
@@ -30151,7 +32490,8 @@ const stockData: StockMapping[] = [
     "companyid": "66927",
     "fincode": 287374,
     "scripcode": 544207,
-    "tickertape_sid": "RLIB"
+    "tickertape_sid": "RLIB",
+    "cocode": 71622
   },
   {
     "name": "Ravindra Energy Limited",
@@ -30164,7 +32504,8 @@ const stockData: StockMapping[] = [
     "companyid": "4129",
     "fincode": 104341,
     "scripcode": 504341,
-    "tickertape_sid": "RELT"
+    "tickertape_sid": "RELT",
+    "cocode": 6582
   },
   {
     "name": "JHS Svendgaard Retail Ventures Limited",
@@ -30177,7 +32518,8 @@ const stockData: StockMapping[] = [
     "companyid": "",
     "fincode": 311992,
     "scripcode": 544197,
-    "tickertape_sid": "RETA"
+    "tickertape_sid": "RETA",
+    "cocode": 78117
   },
   {
     "name": "Rhetan TMT Limited",
@@ -30190,7 +32532,8 @@ const stockData: StockMapping[] = [
     "companyid": "2014055",
     "fincode": 306468,
     "scripcode": 543590,
-    "tickertape_sid": "RHE"
+    "tickertape_sid": "RHE",
+    "cocode": 65082
   },
   {
     "name": "Robust Hotels Limited",
@@ -30203,7 +32546,8 @@ const stockData: StockMapping[] = [
     "companyid": "46945",
     "fincode": 292406,
     "scripcode": 543901,
-    "tickertape_sid": "RHL"
+    "tickertape_sid": "RHL",
+    "cocode": 75270
   },
   {
     "name": "RIR Power Electronics Limited",
@@ -30214,7 +32558,8 @@ const stockData: StockMapping[] = [
     "symbol": "RIR",
     "stockid": "971965",
     "companyid": "13240",
-    "tickertape_sid": "RIR"
+    "tickertape_sid": "RIR",
+    "cocode": 1233
   },
   {
     "name": "RMC Switchgears Limited",
@@ -30227,7 +32572,8 @@ const stockData: StockMapping[] = [
     "companyid": "65676",
     "tickertape_sid": "RMC",
     "fincode": 282931,
-    "scripcode": 540358
+    "scripcode": 540358,
+    "cocode": 69731
   },
   {
     "name": "R M Drip and Sprinklers Systems Limited",
@@ -30240,7 +32586,8 @@ const stockData: StockMapping[] = [
     "companyid": "66825",
     "fincode": 287267,
     "scripcode": 544456,
-    "tickertape_sid": "RMDR"
+    "tickertape_sid": "RMDR",
+    "cocode": 71578
   },
   {
     "name": "R&B Denims Limited",
@@ -30253,7 +32600,8 @@ const stockData: StockMapping[] = [
     "companyid": "52492",
     "fincode": 253746,
     "scripcode": 538119,
-    "tickertape_sid": "RNB"
+    "tickertape_sid": "RNB",
+    "cocode": 44425
   },
   {
     "name": "Rossell Techsys Limited",
@@ -30266,7 +32614,8 @@ const stockData: StockMapping[] = [
     "companyid": "2138265",
     "fincode": 317142,
     "scripcode": 544294,
-    "tickertape_sid": "ROSST"
+    "tickertape_sid": "ROSST",
+    "cocode": 78328
   },
   {
     "name": "RDB Real Estate Constructions Limited",
@@ -30277,7 +32626,8 @@ const stockData: StockMapping[] = [
     "symbol": "RRECL",
     "stockid": "10039529",
     "companyid": "2169826",
-    "tickertape_sid": "RRE"
+    "tickertape_sid": "RRE",
+    "cocode": 75208
   },
   {
     "name": "RRIL Limited",
@@ -30290,7 +32640,8 @@ const stockData: StockMapping[] = [
     "companyid": "6925",
     "fincode": 131307,
     "scripcode": 531307,
-    "tickertape_sid": "RRI"
+    "tickertape_sid": "RRI",
+    "cocode": 6256
   },
   {
     "name": "RSD Finance Limited",
@@ -30303,7 +32654,8 @@ const stockData: StockMapping[] = [
     "companyid": "10509",
     "fincode": 244796,
     "scripcode": 539875,
-    "tickertape_sid": "RSD"
+    "tickertape_sid": "RSD",
+    "cocode": 26301
   },
   {
     "name": "Rajputana Stainless Limited",
@@ -30316,7 +32668,8 @@ const stockData: StockMapping[] = [
     "companyid": "47644",
     "fincode": 221463,
     "scripcode": 544731,
-    "tickertape_sid": "RSL"
+    "tickertape_sid": "RSL",
+    "cocode": 40296
   },
   {
     "name": "RTS Power Corporation Limited",
@@ -30327,7 +32680,8 @@ const stockData: StockMapping[] = [
     "symbol": "RTSPOWR",
     "stockid": "850962",
     "companyid": "7162",
-    "tickertape_sid": "RTS"
+    "tickertape_sid": "RTS",
+    "cocode": 12368
   },
   {
     "name": "Rubfila International Limited",
@@ -30340,7 +32694,8 @@ const stockData: StockMapping[] = [
     "companyid": "8809",
     "fincode": 100367,
     "scripcode": 500367,
-    "tickertape_sid": "RUBF"
+    "tickertape_sid": "RUBF",
+    "cocode": 4184
   },
   {
     "name": "Rubicon Research Limited",
@@ -30353,7 +32708,8 @@ const stockData: StockMapping[] = [
     "companyid": "2222662",
     "fincode": 254962,
     "scripcode": 544578,
-    "tickertape_sid": "RUBI"
+    "tickertape_sid": "RUBI",
+    "cocode": 34163
   },
   {
     "name": "Rudra Global Infra Products Limited",
@@ -30366,7 +32722,8 @@ const stockData: StockMapping[] = [
     "companyid": "60681",
     "fincode": 276882,
     "scripcode": 539226,
-    "tickertape_sid": "RUD"
+    "tickertape_sid": "RUD",
+    "cocode": 66223
   },
   {
     "name": "Revathi Equipment India Limited",
@@ -30379,7 +32736,8 @@ const stockData: StockMapping[] = [
     "companyid": "2198823",
     "fincode": 316959,
     "scripcode": 544246,
-    "tickertape_sid": "REVAT"
+    "tickertape_sid": "REVAT",
+    "cocode": 76244
   },
   {
     "name": "S&S Power Switchgears Limited",
@@ -30392,7 +32750,8 @@ const stockData: StockMapping[] = [
     "companyid": "12755",
     "fincode": 117273,
     "scripcode": 517273,
-    "tickertape_sid": "SSPW"
+    "tickertape_sid": "SSPW",
+    "cocode": 2168
   },
   {
     "name": "Saatvik Green Energy Limited",
@@ -30405,7 +32764,8 @@ const stockData: StockMapping[] = [
     "companyid": "2077851",
     "fincode": 318045,
     "scripcode": 544526,
-    "tickertape_sid": "SAAT"
+    "tickertape_sid": "SAAT",
+    "cocode": 94178
   },
   {
     "name": "SAGILITY LIMITED",
@@ -30418,7 +32778,8 @@ const stockData: StockMapping[] = [
     "companyid": "2211123",
     "fincode": 315904,
     "scripcode": 544282,
-    "tickertape_sid": "SAGI"
+    "tickertape_sid": "SAGI",
+    "cocode": 93271
   },
   {
     "name": "Shalibhadra Finance Limited",
@@ -30431,7 +32792,8 @@ const stockData: StockMapping[] = [
     "companyid": "7257",
     "fincode": 111754,
     "scripcode": 511754,
-    "tickertape_sid": "SAHL"
+    "tickertape_sid": "SAHL",
+    "cocode": 4692
   },
   {
     "name": "Sahyadri Industries Limited",
@@ -30444,7 +32806,8 @@ const stockData: StockMapping[] = [
     "companyid": "19364",
     "fincode": 132841,
     "scripcode": 532841,
-    "tickertape_sid": "SAH"
+    "tickertape_sid": "SAH",
+    "cocode": 27311
   },
   {
     "name": "Sai Capital Limited",
@@ -30455,7 +32818,8 @@ const stockData: StockMapping[] = [
     "symbol": "SAICAPI",
     "stockid": "990275",
     "companyid": "5617",
-    "tickertape_sid": "SAIC"
+    "tickertape_sid": "SAIC",
+    "cocode": 7405
   },
   {
     "name": "Sai Life Sciences Limited",
@@ -30468,7 +32832,8 @@ const stockData: StockMapping[] = [
     "companyid": "2215055",
     "fincode": 209147,
     "scripcode": 544306,
-    "tickertape_sid": "SAILI"
+    "tickertape_sid": "SAILI",
+    "cocode": 68121
   },
   {
     "name": "Sai Parenterals Limited",
@@ -30481,7 +32846,8 @@ const stockData: StockMapping[] = [
     "companyid": "2284960",
     "fincode": 322808,
     "scripcode": 544742,
-    "tickertape_sid": "SAIP"
+    "tickertape_sid": "SAIP",
+    "cocode": 95970
   },
   {
     "name": "Sambhv Steel Tubes Limited",
@@ -30494,7 +32860,8 @@ const stockData: StockMapping[] = [
     "companyid": "2233447",
     "fincode": 317396,
     "scripcode": 544430,
-    "tickertape_sid": "SAMBH"
+    "tickertape_sid": "SAMBH",
+    "cocode": 94069
   },
   {
     "name": "Sampann Utpadan India Limited",
@@ -30507,7 +32874,8 @@ const stockData: StockMapping[] = [
     "companyid": "41007",
     "fincode": 237288,
     "scripcode": 534598,
-    "tickertape_sid": "SEPW"
+    "tickertape_sid": "SEPW",
+    "cocode": 41535
   },
   {
     "name": "Sanathan Textiles Limited",
@@ -30520,7 +32888,8 @@ const stockData: StockMapping[] = [
     "companyid": "1964343",
     "fincode": 216719,
     "scripcode": 544314,
-    "tickertape_sid": "SANA"
+    "tickertape_sid": "SANA",
+    "cocode": 76395
   },
   {
     "name": "Sanofi Consumer Healthcare India Limited",
@@ -30533,7 +32902,8 @@ const stockData: StockMapping[] = [
     "companyid": "2205664",
     "fincode": 315602,
     "scripcode": 544250,
-    "tickertape_sid": "SANOF"
+    "tickertape_sid": "SANOF",
+    "cocode": 79141
   },
   {
     "name": "Shree Ajit Pulp & Paper Limited",
@@ -30546,7 +32916,8 @@ const stockData: StockMapping[] = [
     "companyid": "5145",
     "fincode": 190058,
     "scripcode": 538795,
-    "tickertape_sid": "SAPP"
+    "tickertape_sid": "SAPP",
+    "cocode": 7728
   },
   {
     "name": "Sayaji Hotels Limited",
@@ -30559,7 +32930,8 @@ const stockData: StockMapping[] = [
     "companyid": "11162",
     "fincode": 123710,
     "scripcode": 523710,
-    "tickertape_sid": "SAY"
+    "tickertape_sid": "SAY",
+    "cocode": 2719
   },
   {
     "name": "Sayaji Industries Limited",
@@ -30570,7 +32942,8 @@ const stockData: StockMapping[] = [
     "symbol": "SAYAJIIND",
     "stockid": "1000687",
     "companyid": "12731",
-    "tickertape_sid": "SAYA"
+    "tickertape_sid": "SAYA",
+    "cocode": 1930
   },
   {
     "name": "SBI Funds Management Limited",
@@ -30581,7 +32954,8 @@ const stockData: StockMapping[] = [
     "symbol": "SBIFUNDS",
     "stockid": "10040064",
     "companyid": "14925",
-    "tickertape_sid": "SBIFU"
+    "tickertape_sid": "SBIFU",
+    "cocode": 13233
   },
   {
     "name": "Scan Steels Limited",
@@ -30594,7 +32968,8 @@ const stockData: StockMapping[] = [
     "companyid": "8424",
     "fincode": 111672,
     "scripcode": 511672,
-    "tickertape_sid": "SCANS"
+    "tickertape_sid": "SCANS",
+    "cocode": 4549
   },
   {
     "name": "Shipping Corporation of India Land and Assets Limited",
@@ -30607,7 +32982,8 @@ const stockData: StockMapping[] = [
     "companyid": "2096883",
     "fincode": 310124,
     "scripcode": 544142,
-    "tickertape_sid": "SCIL"
+    "tickertape_sid": "SCIL",
+    "cocode": 76811
   },
   {
     "name": "Scoda Tubes Limited",
@@ -30620,7 +32996,8 @@ const stockData: StockMapping[] = [
     "companyid": "2016866",
     "fincode": 317400,
     "scripcode": 544411,
-    "tickertape_sid": "SCOD"
+    "tickertape_sid": "SCOD",
+    "cocode": 94067
   },
   {
     "name": "SecMark Consultancy Limited",
@@ -30633,7 +33010,8 @@ const stockData: StockMapping[] = [
     "companyid": "1992445",
     "fincode": 299660,
     "scripcode": 543234,
-    "tickertape_sid": "SECM"
+    "tickertape_sid": "SECM",
+    "cocode": 75094
   },
   {
     "name": "SEDEMAC Mechatronics Limited",
@@ -30646,7 +33024,8 @@ const stockData: StockMapping[] = [
     "companyid": "2289157",
     "fincode": 249675,
     "scripcode": 544723,
-    "tickertape_sid": "SED"
+    "tickertape_sid": "SED",
+    "cocode": 83241
   },
   {
     "name": "Shanti Educational Initiatives Limited",
@@ -30659,7 +33038,8 @@ const stockData: StockMapping[] = [
     "companyid": "64273",
     "fincode": 280949,
     "scripcode": 539921,
-    "tickertape_sid": "SEI"
+    "tickertape_sid": "SEI",
+    "cocode": 67799
   },
   {
     "name": "Saint Gobain Sekurit India Limited",
@@ -30670,7 +33050,8 @@ const stockData: StockMapping[] = [
     "symbol": "SEKURITIND",
     "stockid": "403225",
     "companyid": "13418",
-    "tickertape_sid": "SAINT"
+    "tickertape_sid": "SAINT",
+    "cocode": 1228
   },
   {
     "name": "Semac Construction Limited",
@@ -30683,7 +33064,8 @@ const stockData: StockMapping[] = [
     "companyid": "13180",
     "fincode": 105368,
     "scripcode": 505368,
-    "tickertape_sid": "REVA"
+    "tickertape_sid": "REVA",
+    "cocode": 478
   },
   {
     "name": "Senores Pharmaceuticals Limited",
@@ -30696,7 +33078,8 @@ const stockData: StockMapping[] = [
     "companyid": "2221691",
     "fincode": 316263,
     "scripcode": 544319,
-    "tickertape_sid": "SENO"
+    "tickertape_sid": "SENO",
+    "cocode": 93477
   },
   {
     "name": "Standard Engineering Technology Limited",
@@ -30709,7 +33092,8 @@ const stockData: StockMapping[] = [
     "companyid": "2218877",
     "fincode": 316248,
     "scripcode": 544333,
-    "tickertape_sid": "SGL"
+    "tickertape_sid": "SGL",
+    "cocode": 93473
   },
   {
     "name": "SG Finserve Limited",
@@ -30722,7 +33106,8 @@ const stockData: StockMapping[] = [
     "companyid": "5378",
     "fincode": 225036,
     "scripcode": 539199,
-    "tickertape_sid": "MOO"
+    "tickertape_sid": "MOO",
+    "cocode": 7564
   },
   {
     "name": "SGL Resources Limited",
@@ -30733,7 +33118,8 @@ const stockData: StockMapping[] = [
     "symbol": "SGLRES",
     "stockid": "980548",
     "companyid": "5403",
-    "tickertape_sid": "SCANP"
+    "tickertape_sid": "SCANP",
+    "cocode": 3966
   },
   {
     "name": "SG Mart Limited",
@@ -30746,7 +33132,8 @@ const stockData: StockMapping[] = [
     "companyid": "4104",
     "fincode": 112329,
     "scripcode": 512329,
-    "tickertape_sid": "KRL"
+    "tickertape_sid": "KRL",
+    "cocode": 6811
   },
   {
     "name": "Shree Ganesh Remedies Limited",
@@ -30757,7 +33144,8 @@ const stockData: StockMapping[] = [
     "symbol": "SGRL",
     "stockid": "1002863",
     "companyid": "66926",
-    "tickertape_sid": "SGR"
+    "tickertape_sid": "SGR",
+    "cocode": 71615
   },
   {
     "name": "Shadowfax Technologies Limited",
@@ -30770,7 +33158,8 @@ const stockData: StockMapping[] = [
     "companyid": "2079122",
     "fincode": 323260,
     "scripcode": 544685,
-    "tickertape_sid": "SHADO"
+    "tickertape_sid": "SHADO",
+    "cocode": 78712
   },
   {
     "name": "Shah Metacorp Limited",
@@ -30783,7 +33172,8 @@ const stockData: StockMapping[] = [
     "companyid": "32682",
     "fincode": 220251,
     "scripcode": 533275,
-    "tickertape_sid": "GYSC"
+    "tickertape_sid": "GYSC",
+    "cocode": 29706
   },
   {
     "name": "Shanti Gold International Limited",
@@ -30796,7 +33186,8 @@ const stockData: StockMapping[] = [
     "companyid": "2252707",
     "fincode": 318823,
     "scripcode": 544459,
-    "tickertape_sid": "SHANG"
+    "tickertape_sid": "SHANG",
+    "cocode": 94412
   },
   {
     "name": "Shardul Securities Limited",
@@ -30809,7 +33200,8 @@ const stockData: StockMapping[] = [
     "companyid": "8266",
     "fincode": 112393,
     "scripcode": 512393,
-    "tickertape_sid": "SHRIY"
+    "tickertape_sid": "SHRIY",
+    "cocode": 2052
   },
   {
     "name": "Shri Bajrang Alliance Limited",
@@ -30822,7 +33214,8 @@ const stockData: StockMapping[] = [
     "companyid": "8079",
     "fincode": 126981,
     "scripcode": 526981,
-    "tickertape_sid": "SHB"
+    "tickertape_sid": "SHB",
+    "cocode": 4798
   },
   {
     "name": "Shekhawati Industries Limited",
@@ -30835,7 +33228,8 @@ const stockData: StockMapping[] = [
     "companyid": "33124",
     "fincode": 221520,
     "scripcode": 533301,
-    "tickertape_sid": "SHEK"
+    "tickertape_sid": "SHEK",
+    "cocode": 37447
   },
   {
     "name": "Shilchar Technologies Limited",
@@ -30848,7 +33242,8 @@ const stockData: StockMapping[] = [
     "companyid": "7137",
     "fincode": 131201,
     "scripcode": 531201,
-    "tickertape_sid": "SHIL"
+    "tickertape_sid": "SHIL",
+    "cocode": 6082
   },
   {
     "name": "Shilp Gravures Limited",
@@ -30859,7 +33254,8 @@ const stockData: StockMapping[] = [
     "symbol": "SHILGRAVQ",
     "stockid": "167280",
     "companyid": "8564",
-    "tickertape_sid": "SHILG"
+    "tickertape_sid": "SHILG",
+    "cocode": 4479
   },
   {
     "name": "Sharat Industries Limited",
@@ -30872,7 +33268,8 @@ const stockData: StockMapping[] = [
     "companyid": "",
     "fincode": 119397,
     "scripcode": 519397,
-    "tickertape_sid": "SHART"
+    "tickertape_sid": "SHART",
+    "cocode": 3754
   },
   {
     "name": "Shiprocket Limited",
@@ -30883,7 +33280,8 @@ const stockData: StockMapping[] = [
     "symbol": "SHIPROCKET",
     "stockid": "10040100",
     "companyid": "2450404",
-    "tickertape_sid": "SHIPR"
+    "tickertape_sid": "SHIPR",
+    "cocode": 77985
   },
   {
     "name": "Shiva Global Agro Industries Limited",
@@ -30894,7 +33292,8 @@ const stockData: StockMapping[] = [
     "symbol": "SHIVAAGRO",
     "stockid": "861561",
     "companyid": "7848",
-    "tickertape_sid": "SHIVG"
+    "tickertape_sid": "SHIVG",
+    "cocode": 5034
   },
   {
     "name": "Shiva Cement Limited",
@@ -30905,7 +33304,8 @@ const stockData: StockMapping[] = [
     "symbol": "SHIVACEM",
     "stockid": "255039",
     "companyid": "3438",
-    "tickertape_sid": "SHIVC"
+    "tickertape_sid": "SHIVC",
+    "cocode": 15700
   },
   {
     "name": "Shiv Aum Steels Limited",
@@ -30917,7 +33317,8 @@ const stockData: StockMapping[] = [
     "stockid": "615985",
     "companyid": "1948240",
     "fincode": 292559,
-    "tickertape_sid": "SHVU"
+    "tickertape_sid": "SHVU",
+    "cocode": 40365
   },
   {
     "name": "Shraddha Prime Projects Limited",
@@ -30928,7 +33329,8 @@ const stockData: StockMapping[] = [
     "symbol": "SHRADDHA",
     "stockid": "234967",
     "companyid": "5953",
-    "tickertape_sid": "TOWA"
+    "tickertape_sid": "TOWA",
+    "cocode": 7154
   },
   {
     "name": "Shreeji Shipping Global Limited",
@@ -30941,7 +33343,8 @@ const stockData: StockMapping[] = [
     "companyid": "2255006",
     "fincode": 318979,
     "scripcode": 544490,
-    "tickertape_sid": "SHREG"
+    "tickertape_sid": "SHREG",
+    "cocode": 94488
   },
   {
     "name": "Shri Krishna Devcon Limited",
@@ -30954,7 +33357,8 @@ const stockData: StockMapping[] = [
     "companyid": "7396",
     "fincode": 131080,
     "scripcode": 531080,
-    "tickertape_sid": "SHRIK"
+    "tickertape_sid": "SHRIK",
+    "cocode": 5349
   },
   {
     "name": "Shringar House of Mangalsutra Limited",
@@ -30967,7 +33371,8 @@ const stockData: StockMapping[] = [
     "companyid": "2256229",
     "fincode": 319140,
     "scripcode": 544512,
-    "tickertape_sid": "SHRIM"
+    "tickertape_sid": "SHRIM",
+    "cocode": 94518
   },
   {
     "name": "Shri Jagdamba Polymers Limited",
@@ -30978,7 +33383,8 @@ const stockData: StockMapping[] = [
     "symbol": "SHRJAGP",
     "stockid": "680962",
     "companyid": "4551",
-    "tickertape_sid": "SHRJ"
+    "tickertape_sid": "SHRJ",
+    "cocode": 1874
   },
   {
     "name": "Shukra Medtech Limited",
@@ -30989,7 +33395,8 @@ const stockData: StockMapping[] = [
     "symbol": "SHUKRAMED",
     "stockid": "505931",
     "companyid": "4423",
-    "tickertape_sid": "SHUK"
+    "tickertape_sid": "SHUK",
+    "cocode": 4083
   },
   {
     "name": "Sicagen India Limited",
@@ -31002,7 +33409,8 @@ const stockData: StockMapping[] = [
     "companyid": "18348",
     "fincode": 205750,
     "scripcode": 533014,
-    "tickertape_sid": "SICI"
+    "tickertape_sid": "SICI",
+    "cocode": 29303
   },
   {
     "name": "Sical Logistics Limited",
@@ -31015,7 +33423,8 @@ const stockData: StockMapping[] = [
     "companyid": "12569",
     "fincode": 120086,
     "scripcode": 520086,
-    "tickertape_sid": "SICA"
+    "tickertape_sid": "SICA",
+    "cocode": 1610
   },
   {
     "name": "Sigma Solve Limited",
@@ -31028,7 +33437,8 @@ const stockData: StockMapping[] = [
     "companyid": "1993612",
     "fincode": 296354,
     "scripcode": 543917,
-    "tickertape_sid": "SIGM"
+    "tickertape_sid": "SIGM",
+    "cocode": 74635
   },
   {
     "name": "SIGMA ADVANCED SYSTEMS LIMITED",
@@ -31041,7 +33451,8 @@ const stockData: StockMapping[] = [
     "companyid": "2542",
     "fincode": 132408,
     "scripcode": 532408,
-    "tickertape_sid": "MSFT"
+    "tickertape_sid": "MSFT",
+    "cocode": 8034
   },
   {
     "name": "Signpost India Limited",
@@ -31054,7 +33465,8 @@ const stockData: StockMapping[] = [
     "companyid": "2080164",
     "fincode": 312083,
     "scripcode": 544117,
-    "tickertape_sid": "SIGNP"
+    "tickertape_sid": "SIGNP",
+    "cocode": 69820
   },
   {
     "name": "Sika Interplant Systems Limited",
@@ -31067,7 +33479,8 @@ const stockData: StockMapping[] = [
     "companyid": "4579",
     "fincode": 123606,
     "scripcode": 523606,
-    "tickertape_sid": "SIKA"
+    "tickertape_sid": "SIKA",
+    "cocode": 1181
   },
   {
     "name": "Sinclairs Hotels Limited",
@@ -31080,7 +33493,8 @@ const stockData: StockMapping[] = [
     "companyid": "12556",
     "fincode": 123023,
     "scripcode": 523023,
-    "tickertape_sid": "SINC"
+    "tickertape_sid": "SINC",
+    "cocode": 2988
   },
   {
     "name": "Singer India Limited",
@@ -31093,7 +33507,8 @@ const stockData: StockMapping[] = [
     "companyid": "13553",
     "fincode": 105729,
     "scripcode": 505729,
-    "tickertape_sid": "SING"
+    "tickertape_sid": "SING",
+    "cocode": 287
   },
   {
     "name": "SKF India (Industrial) Limited",
@@ -31106,7 +33521,8 @@ const stockData: StockMapping[] = [
     "companyid": "2285506",
     "fincode": 322950,
     "scripcode": 544572,
-    "tickertape_sid": "SKFI"
+    "tickertape_sid": "SKFI",
+    "cocode": 94311
   },
   {
     "name": "Smartworks Coworking Spaces Limited",
@@ -31119,7 +33535,8 @@ const stockData: StockMapping[] = [
     "companyid": "2225449",
     "fincode": 316574,
     "scripcode": 544447,
-    "tickertape_sid": "SMARW"
+    "tickertape_sid": "SMARW",
+    "cocode": 92861
   },
   {
     "name": "SML Mahindra Limited",
@@ -31132,7 +33549,8 @@ const stockData: StockMapping[] = [
     "companyid": "12961",
     "fincode": 105192,
     "scripcode": 505192,
-    "tickertape_sid": "SMLI"
+    "tickertape_sid": "SMLI",
+    "cocode": 544
   },
   {
     "name": "Solarworld Energy Solutions Limited",
@@ -31145,7 +33563,8 @@ const stockData: StockMapping[] = [
     "companyid": "2233451",
     "fincode": 317343,
     "scripcode": 544532,
-    "tickertape_sid": "SOLAW"
+    "tickertape_sid": "SOLAW",
+    "cocode": 94042
   },
   {
     "name": "Solex Energy Limited",
@@ -31157,7 +33576,8 @@ const stockData: StockMapping[] = [
     "stockid": "1002919",
     "companyid": "67416",
     "fincode": 288238,
-    "tickertape_sid": "SOEX"
+    "tickertape_sid": "SOEX",
+    "cocode": 71775
   },
   {
     "name": "Sonal Mercantile Limited",
@@ -31170,7 +33590,8 @@ const stockData: StockMapping[] = [
     "companyid": "2754",
     "fincode": 245327,
     "scripcode": 538943,
-    "tickertape_sid": "SON"
+    "tickertape_sid": "SON",
+    "cocode": 27163
   },
   {
     "name": "SONAM LIMITED",
@@ -31182,7 +33603,8 @@ const stockData: StockMapping[] = [
     "stockid": "1003001",
     "companyid": "68061",
     "fincode": 288904,
-    "tickertape_sid": "SOMC"
+    "tickertape_sid": "SOMC",
+    "cocode": 72375
   },
   {
     "name": "Spectrum Electrical Industries Limited",
@@ -31195,7 +33617,8 @@ const stockData: StockMapping[] = [
     "companyid": "69050",
     "fincode": 291686,
     "scripcode": 544386,
-    "tickertape_sid": "SPET"
+    "tickertape_sid": "SPET",
+    "cocode": 73254
   },
   {
     "name": "Shankar Lal Rampal Dye-Chem Limited",
@@ -31208,7 +33631,8 @@ const stockData: StockMapping[] = [
     "companyid": "1844914",
     "fincode": 292710,
     "scripcode": 542232,
-    "tickertape_sid": "SRD"
+    "tickertape_sid": "SRD",
+    "cocode": 73586
   },
   {
     "name": "SRG Housing Finance Limited",
@@ -31221,7 +33645,8 @@ const stockData: StockMapping[] = [
     "companyid": "35990",
     "fincode": 237937,
     "scripcode": 534680,
-    "tickertape_sid": "SRGH"
+    "tickertape_sid": "SRGH",
+    "cocode": 42562
   },
   {
     "name": "Sri KPR Industries Limited",
@@ -31232,7 +33657,8 @@ const stockData: StockMapping[] = [
     "symbol": "SRIKPRIND",
     "stockid": "650161",
     "companyid": "8806",
-    "tickertape_sid": "SRIKP"
+    "tickertape_sid": "SRIKP",
+    "cocode": 4270
   },
   {
     "name": "SRM Contractors Limited",
@@ -31245,7 +33671,8 @@ const stockData: StockMapping[] = [
     "companyid": "1968758",
     "fincode": 312331,
     "scripcode": 544158,
-    "tickertape_sid": "SRR"
+    "tickertape_sid": "SRR",
+    "cocode": 92229
   },
   {
     "name": "Shree Ram Twistex Limited",
@@ -31258,7 +33685,8 @@ const stockData: StockMapping[] = [
     "companyid": "2269125",
     "fincode": 321319,
     "scripcode": 544716,
-    "tickertape_sid": "SRT"
+    "tickertape_sid": "SRT",
+    "cocode": 95588
   },
   {
     "name": "Stallion India Fluorochemicals Limited",
@@ -31271,7 +33699,8 @@ const stockData: StockMapping[] = [
     "companyid": "2206542",
     "fincode": 313187,
     "scripcode": 544342,
-    "tickertape_sid": "STALL"
+    "tickertape_sid": "STALL",
+    "cocode": 92640
   },
   {
     "name": "STL Networks Limited",
@@ -31284,7 +33713,8 @@ const stockData: StockMapping[] = [
     "companyid": "2219341",
     "fincode": 320220,
     "scripcode": 544395,
-    "tickertape_sid": "STLN"
+    "tickertape_sid": "STLN",
+    "cocode": 79204
   },
   {
     "name": "Steel Strips Infrastructures Limited",
@@ -31295,7 +33725,8 @@ const stockData: StockMapping[] = [
     "symbol": "STLSTRINF",
     "stockid": "332977",
     "companyid": "12984",
-    "tickertape_sid": "STLS"
+    "tickertape_sid": "STLS",
+    "cocode": 1339
   },
   {
     "name": "Studds Accessories Limited",
@@ -31308,7 +33739,8 @@ const stockData: StockMapping[] = [
     "companyid": "1985674",
     "fincode": 275477,
     "scripcode": 544599,
-    "tickertape_sid": "STUDD"
+    "tickertape_sid": "STUDD",
+    "cocode": 45910
   },
   {
     "name": "Seshaasai Technologies Limited",
@@ -31321,7 +33753,8 @@ const stockData: StockMapping[] = [
     "companyid": "2248739",
     "fincode": 318597,
     "scripcode": 544533,
-    "tickertape_sid": "STYS"
+    "tickertape_sid": "STYS",
+    "cocode": 94321
   },
   {
     "name": "Baazar Style Retail Limited",
@@ -31334,7 +33767,8 @@ const stockData: StockMapping[] = [
     "companyid": "2226495",
     "fincode": 296186,
     "scripcode": 544243,
-    "tickertape_sid": "STYL"
+    "tickertape_sid": "STYL",
+    "cocode": 76733
   },
   {
     "name": "Sudarshan Colorants India Limited",
@@ -31347,7 +33781,8 @@ const stockData: StockMapping[] = [
     "companyid": "13874",
     "fincode": 106390,
     "scripcode": 506390,
-    "tickertape_sid": "CLAC"
+    "tickertape_sid": "CLAC",
+    "cocode": 119
   },
   {
     "name": "Sudeep Pharma Limited",
@@ -31360,7 +33795,8 @@ const stockData: StockMapping[] = [
     "companyid": "60899",
     "fincode": 239342,
     "scripcode": 544619,
-    "tickertape_sid": "SUDE"
+    "tickertape_sid": "SUDE",
+    "cocode": 70661
   },
   {
     "name": "Sumedha Fiscal Services Limited",
@@ -31371,7 +33807,8 @@ const stockData: StockMapping[] = [
     "symbol": "SUMEDHA",
     "stockid": "295780",
     "companyid": "7865",
-    "tickertape_sid": "SUME"
+    "tickertape_sid": "SUME",
+    "cocode": 5033
   },
   {
     "name": "Sundrop Brands Limited",
@@ -31384,7 +33821,8 @@ const stockData: StockMapping[] = [
     "companyid": "12158",
     "fincode": 100215,
     "scripcode": 500215,
-    "tickertape_sid": "AGRO"
+    "tickertape_sid": "AGRO",
+    "cocode": 2146
   },
   {
     "name": "Sunrakshakk Industries India Limited",
@@ -31395,7 +33833,8 @@ const stockData: StockMapping[] = [
     "symbol": "SUNRAKSHAK",
     "stockid": "733009",
     "companyid": "6964",
-    "tickertape_sid": "AKSP"
+    "tickertape_sid": "AKSP",
+    "cocode": 6225
   },
   {
     "name": "Sunshield Chemicals Limited",
@@ -31406,7 +33845,8 @@ const stockData: StockMapping[] = [
     "symbol": "SUNSHIEL",
     "stockid": "225101",
     "companyid": "7676",
-    "tickertape_sid": "SUNSH"
+    "tickertape_sid": "SUNSH",
+    "cocode": 6029
   },
   {
     "name": "Supreme Holdings & Hospitality (India) Limited",
@@ -31419,7 +33859,8 @@ const stockData: StockMapping[] = [
     "companyid": "",
     "fincode": 130677,
     "scripcode": 530677,
-    "tickertape_sid": "SUPRE"
+    "tickertape_sid": "SUPRE",
+    "cocode": 5122
   },
   {
     "name": "Super Tannery Limited",
@@ -31430,7 +33871,8 @@ const stockData: StockMapping[] = [
     "symbol": "SUPTANERY",
     "stockid": "904600",
     "companyid": "11251",
-    "tickertape_sid": "SUPT"
+    "tickertape_sid": "SUPT",
+    "cocode": 3146
   },
   {
     "name": "Suraj Limited",
@@ -31443,7 +33885,8 @@ const stockData: StockMapping[] = [
     "companyid": "6156",
     "fincode": 131638,
     "scripcode": 531638,
-    "tickertape_sid": "SURAJ"
+    "tickertape_sid": "SURAJ",
+    "cocode": 6970
   },
   {
     "name": "Suraksha Diagnostic Limited",
@@ -31456,7 +33899,8 @@ const stockData: StockMapping[] = [
     "companyid": "2221693",
     "fincode": 250978,
     "scripcode": 544293,
-    "tickertape_sid": "SURAK"
+    "tickertape_sid": "SURAK",
+    "cocode": 76250
   },
   {
     "name": "Suryalata Spinning Mills Limited",
@@ -31469,7 +33913,8 @@ const stockData: StockMapping[] = [
     "companyid": "12956",
     "fincode": 114138,
     "scripcode": 514138,
-    "tickertape_sid": "SURYL"
+    "tickertape_sid": "SURYL",
+    "cocode": 1733
   },
   {
     "name": "S V Global Mill Limited",
@@ -31480,7 +33925,8 @@ const stockData: StockMapping[] = [
     "symbol": "SVGLOBAL",
     "stockid": "463378",
     "companyid": "32649",
-    "tickertape_sid": "SVG"
+    "tickertape_sid": "SVG",
+    "cocode": 36888
   },
   {
     "name": "Shree Vasu Logistics Limited",
@@ -31492,7 +33938,8 @@ const stockData: StockMapping[] = [
     "stockid": "1002996",
     "companyid": "67966",
     "fincode": 288829,
-    "tickertape_sid": "SHEV"
+    "tickertape_sid": "SHEV",
+    "cocode": 72360
   },
   {
     "name": "SWAN CORP LIMITED",
@@ -31505,7 +33952,8 @@ const stockData: StockMapping[] = [
     "companyid": "11965",
     "fincode": 103310,
     "scripcode": 503310,
-    "tickertape_sid": "SWAN"
+    "tickertape_sid": "SWAN",
+    "cocode": 2117
   },
   {
     "name": "Swan Defence and Heavy Industries Limited",
@@ -31518,7 +33966,8 @@ const stockData: StockMapping[] = [
     "companyid": "29687",
     "fincode": 210595,
     "scripcode": 533107,
-    "tickertape_sid": "RELV"
+    "tickertape_sid": "RELV",
+    "cocode": 23050
   },
   {
     "name": "Swaraj Suiting Limited",
@@ -31529,7 +33978,8 @@ const stockData: StockMapping[] = [
     "symbol": "SWARAJ",
     "stockid": "1003621",
     "companyid": "1966018",
-    "tickertape_sid": "SWARA"
+    "tickertape_sid": "SWARA",
+    "cocode": 76493
   },
   {
     "name": "Swarnsarita Jewels India Limited",
@@ -31540,7 +33990,8 @@ const stockData: StockMapping[] = [
     "symbol": "SWARNSAR",
     "stockid": "726587",
     "companyid": "10461",
-    "tickertape_sid": "SWARN"
+    "tickertape_sid": "SWARN",
+    "cocode": 3452
   },
   {
     "name": "Swiggy Limited",
@@ -31553,7 +34004,8 @@ const stockData: StockMapping[] = [
     "companyid": "2232501",
     "fincode": 293862,
     "scripcode": 544285,
-    "tickertape_sid": "SWIG"
+    "tickertape_sid": "SWIG",
+    "cocode": 68148
   },
   {
     "name": "Swiss Military Consumer Goods Limited",
@@ -31564,7 +34016,8 @@ const stockData: StockMapping[] = [
     "symbol": "SWISSMLTRY",
     "stockid": "450781",
     "companyid": "11151",
-    "tickertape_sid": "NETW"
+    "tickertape_sid": "NETW",
+    "cocode": 2426
   },
   {
     "name": "Systematix Corporate Services Limited",
@@ -31577,7 +34030,8 @@ const stockData: StockMapping[] = [
     "companyid": "8621",
     "fincode": 126506,
     "scripcode": 526506,
-    "tickertape_sid": "SYST"
+    "tickertape_sid": "SYST",
+    "cocode": 3845
   },
   {
     "name": "Taal Tech Limited",
@@ -31590,7 +34044,8 @@ const stockData: StockMapping[] = [
     "companyid": "63323",
     "fincode": 281896,
     "scripcode": 539956,
-    "tickertape_sid": "TAA"
+    "tickertape_sid": "TAA",
+    "cocode": 66569
   },
   {
     "name": "Tamboli Industries Limited",
@@ -31603,7 +34058,8 @@ const stockData: StockMapping[] = [
     "companyid": "31111",
     "fincode": 219410,
     "scripcode": 533170,
-    "tickertape_sid": "TAM"
+    "tickertape_sid": "TAM",
+    "cocode": 29932
   },
   {
     "name": "Taneja Aerospace & Aviation Limited",
@@ -31614,7 +34070,8 @@ const stockData: StockMapping[] = [
     "symbol": "TANAA",
     "stockid": "876964",
     "companyid": "8685",
-    "tickertape_sid": "TANE"
+    "tickertape_sid": "TANE",
+    "cocode": 3755
   },
   {
     "name": "Tara Chand InfraLogistic Solutions Limited",
@@ -31626,7 +34083,8 @@ const stockData: StockMapping[] = [
     "stockid": "1002944",
     "companyid": "55345",
     "fincode": 288676,
-    "tickertape_sid": "TARC"
+    "tickertape_sid": "TARC",
+    "cocode": 72091
   },
   {
     "name": "Tata Capital Limited",
@@ -31639,7 +34097,8 @@ const stockData: StockMapping[] = [
     "companyid": "23856",
     "fincode": 210850,
     "scripcode": 544574,
-    "tickertape_sid": "TATAC"
+    "tickertape_sid": "TATAC",
+    "cocode": 29113
   },
   {
     "name": "TCC Concept Limited",
@@ -31652,7 +34111,8 @@ const stockData: StockMapping[] = [
     "companyid": "4492",
     "fincode": 112038,
     "scripcode": 512038,
-    "tickertape_sid": "ASW"
+    "tickertape_sid": "ASW",
+    "cocode": 6424
   },
   {
     "name": "TCI Finance Limited",
@@ -31665,7 +34125,8 @@ const stockData: StockMapping[] = [
     "companyid": "11839",
     "fincode": 101242,
     "scripcode": 501242,
-    "tickertape_sid": "TCII"
+    "tickertape_sid": "TCII",
+    "cocode": 3019
   },
   {
     "name": "Team India Guaranty Limited",
@@ -31678,7 +34139,8 @@ const stockData: StockMapping[] = [
     "companyid": "8819",
     "fincode": 111559,
     "scripcode": 511559,
-    "tickertape_sid": "TGFL"
+    "tickertape_sid": "TGFL",
+    "cocode": 4157
   },
   {
     "name": "Technocraft Ventures Limited",
@@ -31689,7 +34151,8 @@ const stockData: StockMapping[] = [
     "symbol": "TECHNOCRAF",
     "stockid": "10040094",
     "companyid": "2275535",
-    "tickertape_sid": "TECHO"
+    "tickertape_sid": "TECHO",
+    "cocode": 88192
   },
   {
     "name": "TechNVision Ventures Limited",
@@ -31702,7 +34165,8 @@ const stockData: StockMapping[] = [
     "companyid": "3873",
     "fincode": 101421,
     "scripcode": 501421,
-    "tickertape_sid": "TECH"
+    "tickertape_sid": "TECH",
+    "cocode": 1668
   },
   {
     "name": "TECIL Chemicals and Hydro Power Limited",
@@ -31715,7 +34179,8 @@ const stockData: StockMapping[] = [
     "companyid": "12092",
     "fincode": 106680,
     "scripcode": 506680,
-    "tickertape_sid": "TECI"
+    "tickertape_sid": "TECI",
+    "cocode": 2075
   },
   {
     "name": "Tenneco Clean Air India Limited",
@@ -31728,7 +34193,8 @@ const stockData: StockMapping[] = [
     "companyid": "2080356",
     "fincode": 321331,
     "scripcode": 544612,
-    "tickertape_sid": "TENN"
+    "tickertape_sid": "TENN",
+    "cocode": 83464
   },
   {
     "name": "TGV Sraac Limited",
@@ -31739,7 +34205,8 @@ const stockData: StockMapping[] = [
     "symbol": "TGVSL",
     "stockid": "972320",
     "companyid": "12985",
-    "tickertape_sid": "SREER"
+    "tickertape_sid": "SREER",
+    "cocode": 857
   },
   {
     "name": "Thacker & Company Limited",
@@ -31752,7 +34219,8 @@ const stockData: StockMapping[] = [
     "companyid": "4590",
     "fincode": 109945,
     "scripcode": 509945,
-    "tickertape_sid": "THAC"
+    "tickertape_sid": "THAC",
+    "cocode": 2088
   },
   {
     "name": "Thakkers Developers Limited",
@@ -31765,7 +34233,8 @@ const stockData: StockMapping[] = [
     "companyid": "4913",
     "fincode": 126654,
     "scripcode": 526654,
-    "tickertape_sid": "THAK"
+    "tickertape_sid": "THAK",
+    "cocode": 4313
   },
   {
     "name": "Thejo Engineering Limited",
@@ -31777,7 +34246,8 @@ const stockData: StockMapping[] = [
     "stockid": "885158",
     "companyid": "41440",
     "fincode": 238007,
-    "tickertape_sid": "THEJ"
+    "tickertape_sid": "THEJ",
+    "cocode": 42197
   },
   {
     "name": "Leela Palaces Hotels & Resorts Limited",
@@ -31790,7 +34260,8 @@ const stockData: StockMapping[] = [
     "companyid": "2231699",
     "fincode": 317201,
     "scripcode": 544408,
-    "tickertape_sid": "THEL"
+    "tickertape_sid": "THEL",
+    "cocode": 78092
   },
   {
     "name": "Twamev Construction and Infrastructure Limited",
@@ -31803,7 +34274,8 @@ const stockData: StockMapping[] = [
     "companyid": "16055",
     "fincode": 132738,
     "scripcode": 532738,
-    "tickertape_sid": "TANC"
+    "tickertape_sid": "TANC",
+    "cocode": 22835
   },
   {
     "name": "Tiger Logistics (India) Limited",
@@ -31816,7 +34288,8 @@ const stockData: StockMapping[] = [
     "companyid": "46723",
     "fincode": 246884,
     "scripcode": 536264,
-    "tickertape_sid": "TIG"
+    "tickertape_sid": "TIG",
+    "cocode": 43787
   },
   {
     "name": "Tikona Communication Limited",
@@ -31827,7 +34300,8 @@ const stockData: StockMapping[] = [
     "symbol": "TIKONA",
     "stockid": "368146",
     "companyid": "12105",
-    "tickertape_sid": "GRND"
+    "tickertape_sid": "GRND",
+    "cocode": 2395
   },
   {
     "name": "Timex Group India Limited",
@@ -31840,7 +34314,8 @@ const stockData: StockMapping[] = [
     "companyid": "10711",
     "fincode": 100414,
     "scripcode": 500414,
-    "tickertape_sid": "TIM"
+    "tickertape_sid": "TIM",
+    "cocode": 3143
   },
   {
     "name": "Tinna Rubber and Infrastructure Limited",
@@ -31853,7 +34328,8 @@ const stockData: StockMapping[] = [
     "companyid": "7826",
     "fincode": 130475,
     "scripcode": 530475,
-    "tickertape_sid": "TINN"
+    "tickertape_sid": "TINN",
+    "cocode": 5039
   },
   {
     "name": "Tips Music Limited",
@@ -31866,7 +34342,8 @@ const stockData: StockMapping[] = [
     "companyid": "3697",
     "fincode": 132375,
     "scripcode": 532375,
-    "tickertape_sid": "TIPS"
+    "tickertape_sid": "TIPS",
+    "cocode": 8022
   },
   {
     "name": "Tata Motors Limited",
@@ -31879,7 +34356,8 @@ const stockData: StockMapping[] = [
     "companyid": "2222383",
     "fincode": 322918,
     "scripcode": 544569,
-    "tickertape_sid": "TMC"
+    "tickertape_sid": "TMC",
+    "cocode": 93137
   },
   {
     "name": "Tolins Tyres Limited",
@@ -31892,7 +34370,8 @@ const stockData: StockMapping[] = [
     "companyid": "2206577",
     "fincode": 314026,
     "scripcode": 544254,
-    "tickertape_sid": "TOL"
+    "tickertape_sid": "TOL",
+    "cocode": 92843
   },
   {
     "name": "Toyam Sports Limited",
@@ -31903,7 +34382,8 @@ const stockData: StockMapping[] = [
     "symbol": "TOYAMSL",
     "stockid": "991100",
     "companyid": "57397",
-    "tickertape_sid": "TOY"
+    "tickertape_sid": "TOY",
+    "cocode": 37062
   },
   {
     "name": "Teamo Productions HQ Limited",
@@ -31916,7 +34396,8 @@ const stockData: StockMapping[] = [
     "companyid": "23599",
     "fincode": 217597,
     "scripcode": 533048,
-    "tickertape_sid": "GIEN"
+    "tickertape_sid": "GIEN",
+    "cocode": 27966
   },
   {
     "name": "Transcorp International Limited",
@@ -31927,7 +34408,8 @@ const stockData: StockMapping[] = [
     "symbol": "TRANSCOR",
     "stockid": "193237",
     "companyid": "3513",
-    "tickertape_sid": "TRANS"
+    "tickertape_sid": "TRANS",
+    "cocode": 8035
   },
   {
     "name": "Transpek Industry Limited",
@@ -31940,7 +34422,8 @@ const stockData: StockMapping[] = [
     "companyid": "12894",
     "fincode": 106687,
     "scripcode": 506687,
-    "tickertape_sid": "TRANP"
+    "tickertape_sid": "TRANP",
+    "cocode": 570
   },
   {
     "name": "Transrail Lighting Limited",
@@ -31953,7 +34436,8 @@ const stockData: StockMapping[] = [
     "companyid": "30360",
     "fincode": 229617,
     "scripcode": 544317,
-    "tickertape_sid": "TRANI"
+    "tickertape_sid": "TRANI",
+    "cocode": 67061
   },
   {
     "name": "TRANSWORLD SHIPPING LINES LIMITED",
@@ -31966,7 +34450,8 @@ const stockData: StockMapping[] = [
     "companyid": "8578",
     "fincode": 120151,
     "scripcode": 520151,
-    "tickertape_sid": "SRSH"
+    "tickertape_sid": "SRSH",
+    "cocode": 4441
   },
   {
     "name": "Travel Food Services Limited",
@@ -31979,7 +34464,8 @@ const stockData: StockMapping[] = [
     "companyid": "60039",
     "fincode": 228017,
     "scripcode": 544443,
-    "tickertape_sid": "TRAVE"
+    "tickertape_sid": "TRAVE",
+    "cocode": 69655
   },
   {
     "name": "Triton Valves Limited",
@@ -31990,7 +34476,8 @@ const stockData: StockMapping[] = [
     "symbol": "TRITONV",
     "stockid": "767184",
     "companyid": "12657",
-    "tickertape_sid": "TRITO"
+    "tickertape_sid": "TRITO",
+    "cocode": 2670
   },
   {
     "name": "TruAlt Bioenergy Limited",
@@ -32003,7 +34490,8 @@ const stockData: StockMapping[] = [
     "companyid": "2225658",
     "fincode": 316572,
     "scripcode": 544545,
-    "tickertape_sid": "TRUA"
+    "tickertape_sid": "TRUA",
+    "cocode": 93629
   },
   {
     "name": "TSF INVESTMENTS LIMITED",
@@ -32015,7 +34503,8 @@ const stockData: StockMapping[] = [
     "stockid": "1002968",
     "companyid": "5778",
     "fincode": 224898,
-    "tickertape_sid": "SNDA"
+    "tickertape_sid": "SNDA",
+    "cocode": 17732
   },
   {
     "name": "Turtlemint Fintech Solutions Limited",
@@ -32028,7 +34517,8 @@ const stockData: StockMapping[] = [
     "companyid": "2450230",
     "fincode": 324263,
     "scripcode": 544799,
-    "tickertape_sid": "TURT"
+    "tickertape_sid": "TURT",
+    "cocode": 96434
   },
   {
     "name": "Tuticorin Alkali Chemicals & Fertilizers Limited",
@@ -32039,7 +34529,8 @@ const stockData: StockMapping[] = [
     "symbol": "TUTIALKA",
     "stockid": "944676",
     "companyid": "12899",
-    "tickertape_sid": "TUT"
+    "tickertape_sid": "TUT",
+    "cocode": 574
   },
   {
     "name": "Uday Jewellery Industries Limited",
@@ -32050,7 +34541,8 @@ const stockData: StockMapping[] = [
     "symbol": "UDAYJEW",
     "stockid": "1000914",
     "companyid": "3325",
-    "tickertape_sid": "UDA"
+    "tickertape_sid": "UDA",
+    "cocode": 41553
   },
   {
     "name": "Ujaas Energy Limited",
@@ -32063,7 +34555,8 @@ const stockData: StockMapping[] = [
     "companyid": "34720",
     "fincode": 223170,
     "scripcode": 533644,
-    "tickertape_sid": "UJAA"
+    "tickertape_sid": "UJAA",
+    "cocode": 40564
   },
   {
     "name": "United Foodbrands Limited",
@@ -32076,7 +34569,8 @@ const stockData: StockMapping[] = [
     "companyid": "23725",
     "fincode": 228465,
     "scripcode": 543283,
-    "tickertape_sid": "BARBE"
+    "tickertape_sid": "BARBE",
+    "cocode": 33202
   },
   {
     "name": "Ultramarine & Pigments Limited",
@@ -32089,7 +34583,8 @@ const stockData: StockMapping[] = [
     "companyid": "12880",
     "fincode": 106685,
     "scripcode": 506685,
-    "tickertape_sid": "ULTR"
+    "tickertape_sid": "ULTR",
+    "cocode": 576
   },
   {
     "name": "UMIYA BUILDCON LIMITED",
@@ -32102,7 +34597,8 @@ const stockData: StockMapping[] = [
     "companyid": "",
     "fincode": 132376,
     "scripcode": 532376,
-    "tickertape_sid": "MROT"
+    "tickertape_sid": "MROT",
+    "cocode": 14680
   },
   {
     "name": "Unimech Aerospace and Manufacturing Limited",
@@ -32115,7 +34611,8 @@ const stockData: StockMapping[] = [
     "companyid": "2225872",
     "fincode": 316596,
     "scripcode": 544322,
-    "tickertape_sid": "UNIMC"
+    "tickertape_sid": "UNIMC",
+    "cocode": 93631
   },
   {
     "name": "Uravi Defence and Technology Limited",
@@ -32128,7 +34625,8 @@ const stockData: StockMapping[] = [
     "companyid": "67690",
     "fincode": 288693,
     "scripcode": 543930,
-    "tickertape_sid": "URAV"
+    "tickertape_sid": "URAV",
+    "cocode": 72173
   },
   {
     "name": "Urban Company Limited",
@@ -32141,7 +34639,8 @@ const stockData: StockMapping[] = [
     "companyid": "2269131",
     "fincode": 320350,
     "scripcode": 544515,
-    "tickertape_sid": "URBA"
+    "tickertape_sid": "URBA",
+    "cocode": 68857
   },
   {
     "name": "Udayshivakumar Infra Limited",
@@ -32154,7 +34653,8 @@ const stockData: StockMapping[] = [
     "companyid": "2108524",
     "fincode": 307643,
     "scripcode": 543861,
-    "tickertape_sid": "USK"
+    "tickertape_sid": "USK",
+    "cocode": 77884
   },
   {
     "name": "Fujiyama Power Systems Limited",
@@ -32167,7 +34667,8 @@ const stockData: StockMapping[] = [
     "companyid": "2078534",
     "fincode": 318618,
     "scripcode": 544613,
-    "tickertape_sid": "UTLS"
+    "tickertape_sid": "UTLS",
+    "cocode": 76701
   },
   {
     "name": "U. Y. Fincorp Limited",
@@ -32180,7 +34681,8 @@ const stockData: StockMapping[] = [
     "companyid": "7669",
     "fincode": 130579,
     "scripcode": 530579,
-    "tickertape_sid": "UYF"
+    "tickertape_sid": "UYF",
+    "cocode": 5190
   },
   {
     "name": "Vadilal Enterprises Limited",
@@ -32191,7 +34693,8 @@ const stockData: StockMapping[] = [
     "symbol": "VADILENT",
     "stockid": "997428",
     "companyid": "12846",
-    "tickertape_sid": "VADI"
+    "tickertape_sid": "VADI",
+    "cocode": 1849
   },
   {
     "name": "Vedanta Aluminium Metal Limited",
@@ -32204,7 +34707,8 @@ const stockData: StockMapping[] = [
     "companyid": "2222467",
     "fincode": 324996,
     "scripcode": 544780,
-    "tickertape_sid": "VAML"
+    "tickertape_sid": "VAML",
+    "cocode": 92339
   },
   {
     "name": "VEDAVAAG Systems Limited",
@@ -32215,7 +34719,8 @@ const stockData: StockMapping[] = [
     "symbol": "VEDAVAAG",
     "stockid": "382405",
     "companyid": "3686",
-    "tickertape_sid": "VED"
+    "tickertape_sid": "VED",
+    "cocode": 20958
   },
   {
     "name": "Vedanta Power Limited",
@@ -32228,7 +34733,8 @@ const stockData: StockMapping[] = [
     "companyid": "31506",
     "fincode": 226019,
     "scripcode": 544781,
-    "tickertape_sid": "VEDP"
+    "tickertape_sid": "VEDP",
+    "cocode": 40519
   },
   {
     "name": "Veedol Corporation Limited",
@@ -32241,7 +34747,8 @@ const stockData: StockMapping[] = [
     "companyid": "12263",
     "fincode": 190005,
     "scripcode": 590005,
-    "tickertape_sid": "TIDE"
+    "tickertape_sid": "TIDE",
+    "cocode": 2846
   },
   {
     "name": "Veljan Denison Limited",
@@ -32254,7 +34761,8 @@ const stockData: StockMapping[] = [
     "companyid": "11765",
     "fincode": 105232,
     "scripcode": 505232,
-    "tickertape_sid": "VEL"
+    "tickertape_sid": "VEL",
+    "cocode": 5797
   },
   {
     "name": "Ventive Hospitality Limited",
@@ -32267,7 +34775,8 @@ const stockData: StockMapping[] = [
     "companyid": "2230505",
     "fincode": 316995,
     "scripcode": 544321,
-    "tickertape_sid": "VENTI"
+    "tickertape_sid": "VENTI",
+    "cocode": 40188
   },
   {
     "name": "Vibrant Global Capital Limited",
@@ -32278,7 +34787,8 @@ const stockData: StockMapping[] = [
     "symbol": "VGCL",
     "stockid": "524404",
     "companyid": "51946",
-    "tickertape_sid": "VGC"
+    "tickertape_sid": "VGC",
+    "cocode": 45948
   },
   {
     "name": "VARVEE GLOBAL LIMITED",
@@ -32290,7 +34800,8 @@ const stockData: StockMapping[] = [
     "stockid": "",
     "companyid": "5136",
     "fincode": 114274,
-    "scripcode": 514274
+    "scripcode": 514274,
+    "cocode": 3100
   },
   {
     "name": "Viceroy Hotels Limited",
@@ -32303,7 +34814,8 @@ const stockData: StockMapping[] = [
     "companyid": "11315",
     "fincode": 123796,
     "scripcode": 523796,
-    "tickertape_sid": "VICE"
+    "tickertape_sid": "VICE",
+    "cocode": 2852
   },
   {
     "name": "Vidya Wires Limited",
@@ -32316,7 +34828,8 @@ const stockData: StockMapping[] = [
     "companyid": "2252708",
     "fincode": 251026,
     "scripcode": 544633,
-    "tickertape_sid": "VIDY"
+    "tickertape_sid": "VIDY",
+    "cocode": 36129
   },
   {
     "name": "Vijay Solvex Limited",
@@ -32327,7 +34840,8 @@ const stockData: StockMapping[] = [
     "symbol": "VIJSOLX",
     "stockid": "651120",
     "companyid": "7377",
-    "tickertape_sid": "VIJ"
+    "tickertape_sid": "VIJ",
+    "cocode": 5414
   },
   {
     "name": "Vikram Solar Limited",
@@ -32340,7 +34854,8 @@ const stockData: StockMapping[] = [
     "companyid": "2233450",
     "fincode": 283207,
     "scripcode": 544488,
-    "tickertape_sid": "VIKRM"
+    "tickertape_sid": "VIKRM",
+    "cocode": 68162
   },
   {
     "name": "Vikran Engineering Limited",
@@ -32353,7 +34868,8 @@ const stockData: StockMapping[] = [
     "companyid": "2233441",
     "fincode": 292922,
     "scripcode": 544496,
-    "tickertape_sid": "VIKRN"
+    "tickertape_sid": "VIKRN",
+    "cocode": 76742
   },
   {
     "name": "Vintage Coffee And Beverages Limited",
@@ -32366,7 +34882,8 @@ const stockData: StockMapping[] = [
     "companyid": "58998",
     "fincode": 247454,
     "scripcode": 538920,
-    "tickertape_sid": "SPAC"
+    "tickertape_sid": "SPAC",
+    "cocode": 65456
   },
   {
     "name": "Virinchi Limited",
@@ -32379,7 +34896,8 @@ const stockData: StockMapping[] = [
     "companyid": "3520",
     "fincode": 132372,
     "scripcode": 532372,
-    "tickertape_sid": "VIRI"
+    "tickertape_sid": "VIRI",
+    "cocode": 21213
   },
   {
     "name": "Virtual Global Education Limited",
@@ -32390,7 +34908,8 @@ const stockData: StockMapping[] = [
     "symbol": "VIRTUALG",
     "stockid": "403382",
     "companyid": "6084",
-    "tickertape_sid": "VIR"
+    "tickertape_sid": "VIR",
+    "cocode": 23432
   },
   {
     "name": "Vedanta Iron and Steel Limited",
@@ -32403,7 +34922,8 @@ const stockData: StockMapping[] = [
     "companyid": "2222502",
     "fincode": 324997,
     "scripcode": 544784,
-    "tickertape_sid": "VISL"
+    "tickertape_sid": "VISL",
+    "cocode": 92401
   },
   {
     "name": "Vital Chemtech Limited",
@@ -32415,7 +34935,8 @@ const stockData: StockMapping[] = [
     "stockid": "1003738",
     "companyid": "2099021",
     "fincode": 306912,
-    "tickertape_sid": "VITAL"
+    "tickertape_sid": "VITAL",
+    "cocode": 77340
   },
   {
     "name": "Viviana Power Tech Limited",
@@ -32427,7 +34948,8 @@ const stockData: StockMapping[] = [
     "stockid": "1003697",
     "companyid": "2094811",
     "fincode": 306326,
-    "tickertape_sid": "VIVIA"
+    "tickertape_sid": "VIVIA",
+    "cocode": 76860
   },
   {
     "name": "Vivimed Labs Limited",
@@ -32440,7 +34962,8 @@ const stockData: StockMapping[] = [
     "companyid": "",
     "fincode": 132660,
     "scripcode": 532660,
-    "tickertape_sid": "VVMD"
+    "tickertape_sid": "VVMD",
+    "cocode": 26766
   },
   {
     "name": "Vivo Bio Tech Limited",
@@ -32451,7 +34974,8 @@ const stockData: StockMapping[] = [
     "symbol": "VIVOBIOT",
     "stockid": "650679",
     "companyid": "8813",
-    "tickertape_sid": "VIVO"
+    "tickertape_sid": "VIVO",
+    "cocode": 3920
   },
   {
     "name": "Viyash Scientific Limited",
@@ -32464,7 +34988,8 @@ const stockData: StockMapping[] = [
     "companyid": "3782",
     "fincode": 112529,
     "scripcode": 512529,
-    "tickertape_sid": "SEQU"
+    "tickertape_sid": "SEQU",
+    "cocode": 2086
   },
   {
     "name": "VL E-Governance & IT Solutions Limited",
@@ -32477,7 +35002,8 @@ const stockData: StockMapping[] = [
     "companyid": "65114",
     "fincode": 311070,
     "scripcode": 543958,
-    "tickertape_sid": "VLE"
+    "tickertape_sid": "VLE",
+    "cocode": 76164
   },
   {
     "name": "Vishal Mega Mart Limited",
@@ -32490,7 +35016,8 @@ const stockData: StockMapping[] = [
     "companyid": "2078188",
     "fincode": 317635,
     "scripcode": 544307,
-    "tickertape_sid": "VMM"
+    "tickertape_sid": "VMM",
+    "cocode": 86391
   },
   {
     "name": "VMS TMT Limited",
@@ -32503,7 +35030,8 @@ const stockData: StockMapping[] = [
     "companyid": "63321",
     "fincode": 317358,
     "scripcode": 544521,
-    "tickertape_sid": "VMST"
+    "tickertape_sid": "VMST",
+    "cocode": 94054
   },
   {
     "name": "Virtuoso Optoelectronics Limited",
@@ -32516,7 +35044,8 @@ const stockData: StockMapping[] = [
     "companyid": "2094756",
     "fincode": 305489,
     "scripcode": 543597,
-    "tickertape_sid": "VOE"
+    "tickertape_sid": "VOE",
+    "cocode": 76568
   },
   {
     "name": "Vedanta Oil and Gas Limited",
@@ -32529,7 +35058,8 @@ const stockData: StockMapping[] = [
     "companyid": "15998",
     "fincode": 217126,
     "scripcode": 544782,
-    "tickertape_sid": "VOG"
+    "tickertape_sid": "VOG",
+    "cocode": 22655
   },
   {
     "name": "Voith Paper Fabrics India Limited",
@@ -32540,7 +35070,8 @@ const stockData: StockMapping[] = [
     "symbol": "VOITHPAPR",
     "stockid": "703392",
     "companyid": "13264",
-    "tickertape_sid": "PORR"
+    "tickertape_sid": "PORR",
+    "cocode": 2760
   },
   {
     "name": "Vibhor Steel Tubes Limited",
@@ -32553,7 +35084,8 @@ const stockData: StockMapping[] = [
     "companyid": "43294",
     "fincode": 312315,
     "scripcode": 544124,
-    "tickertape_sid": "VSTL"
+    "tickertape_sid": "VSTL",
+    "cocode": 72942
   },
   {
     "name": "VTM Limited",
@@ -32564,7 +35096,8 @@ const stockData: StockMapping[] = [
     "symbol": "VTMLTD",
     "stockid": "526633",
     "companyid": "15245",
-    "tickertape_sid": "VTM"
+    "tickertape_sid": "VTM",
+    "cocode": 2365
   },
   {
     "name": "Waaree Energies Limited",
@@ -32577,7 +35110,8 @@ const stockData: StockMapping[] = [
     "companyid": "48828",
     "fincode": 221877,
     "scripcode": 544277,
-    "tickertape_sid": "WAARE"
+    "tickertape_sid": "WAARE",
+    "cocode": 39763
   },
   {
     "name": "Indosolar Limited",
@@ -32590,7 +35124,8 @@ const stockData: StockMapping[] = [
     "companyid": "32201",
     "fincode": 220003,
     "scripcode": 533257,
-    "tickertape_sid": "INDL"
+    "tickertape_sid": "INDL",
+    "cocode": 35919
   },
   {
     "name": "Waaree Renewable Technologies Limited",
@@ -32603,7 +35138,8 @@ const stockData: StockMapping[] = [
     "companyid": "40918",
     "fincode": 237056,
     "scripcode": 534618,
-    "tickertape_sid": "SAR"
+    "tickertape_sid": "SAR",
+    "cocode": 42529
   },
   {
     "name": "Wakefit Innovations Limited",
@@ -32616,7 +35152,8 @@ const stockData: StockMapping[] = [
     "companyid": "2078361",
     "fincode": 296043,
     "scripcode": 544642,
-    "tickertape_sid": "WAK"
+    "tickertape_sid": "WAK",
+    "cocode": 76878
   },
   {
     "name": "Wardwizard Innovations & Mobility Limited",
@@ -32627,7 +35164,8 @@ const stockData: StockMapping[] = [
     "symbol": "WARDINMOBI",
     "stockid": "709259",
     "companyid": "59127",
-    "tickertape_sid": "WAR"
+    "tickertape_sid": "WAR",
+    "cocode": 26214
   },
   {
     "name": "Western Carriers (India) Limited",
@@ -32640,7 +35178,8 @@ const stockData: StockMapping[] = [
     "companyid": "1964661",
     "fincode": 310935,
     "scripcode": 544258,
-    "tickertape_sid": "WCI"
+    "tickertape_sid": "WCI",
+    "cocode": 91644
   },
   {
     "name": "Welspun Specialty Solutions Limited",
@@ -32653,7 +35192,8 @@ const stockData: StockMapping[] = [
     "companyid": "10403",
     "fincode": 100365,
     "scripcode": 500365,
-    "tickertape_sid": "REMI"
+    "tickertape_sid": "REMI",
+    "cocode": 3576
   },
   {
     "name": "WeWork India Management Limited",
@@ -32666,7 +35206,8 @@ const stockData: StockMapping[] = [
     "companyid": "1944622",
     "fincode": 297249,
     "scripcode": 544570,
-    "tickertape_sid": "WEW"
+    "tickertape_sid": "WEW",
+    "cocode": 76903
   },
   {
     "name": "Worth Peripherals Limited",
@@ -32679,7 +35220,8 @@ const stockData: StockMapping[] = [
     "companyid": "42652",
     "fincode": 287262,
     "scripcode": 544577,
-    "tickertape_sid": "WORP"
+    "tickertape_sid": "WORP",
+    "cocode": 71405
   },
   {
     "name": "WPIL Limited",
@@ -32692,7 +35234,8 @@ const stockData: StockMapping[] = [
     "companyid": "12810",
     "fincode": 105872,
     "scripcode": 505872,
-    "tickertape_sid": "WPI"
+    "tickertape_sid": "WPI",
+    "cocode": 615
   },
   {
     "name": "Xtglobal Infotech Limited",
@@ -32705,7 +35248,8 @@ const stockData: StockMapping[] = [
     "companyid": "7119",
     "fincode": 131225,
     "scripcode": 531225,
-    "tickertape_sid": "XTG"
+    "tickertape_sid": "XTG",
+    "cocode": 12674
   },
   {
     "name": "Xtranet Technologies Limited",
@@ -32716,7 +35260,8 @@ const stockData: StockMapping[] = [
     "symbol": "XTRANET",
     "stockid": "10040075",
     "companyid": "2029246",
-    "tickertape_sid": "XTR"
+    "tickertape_sid": "XTR",
+    "cocode": 95922
   },
   {
     "name": "Yatharth Hospital & Trauma Care Services Limited",
@@ -32729,7 +35274,8 @@ const stockData: StockMapping[] = [
     "companyid": "54087",
     "fincode": 305788,
     "scripcode": 543950,
-    "tickertape_sid": "YAT"
+    "tickertape_sid": "YAT",
+    "cocode": 76683
   },
   {
     "name": "Yogi Limited",
@@ -32740,7 +35286,8 @@ const stockData: StockMapping[] = [
     "symbol": "YOGI",
     "stockid": "405182",
     "companyid": "8258",
-    "tickertape_sid": "PARSH"
+    "tickertape_sid": "PARSH",
+    "cocode": 4624
   },
   {
     "name": "ZF Steering Gear (India) Limited",
@@ -32753,7 +35300,8 @@ const stockData: StockMapping[] = [
     "companyid": "12790",
     "fincode": 105163,
     "scripcode": 505163,
-    "tickertape_sid": "ZFS"
+    "tickertape_sid": "ZFS",
+    "cocode": 619
   },
   {
     "name": "Saraswati Commercial India Limited",
@@ -32766,7 +35314,8 @@ const stockData: StockMapping[] = [
     "companyid": "4314",
     "fincode": 112020,
     "scripcode": 512020,
-    "tickertape_sid": "ZSAR"
+    "tickertape_sid": "ZSAR",
+    "cocode": 1778
   },
   {
     "name": "Alfred Herbert India Limited",
@@ -32776,7 +35325,8 @@ const stockData: StockMapping[] = [
     "isin": "INE782D01027",
     "symbol": "ALFREDHE",
     "stockid": "",
-    "companyid": ""
+    "companyid": "",
+    "cocode": 11
   },
   {
     "name": "Annu Projects Limited",
@@ -32786,7 +35336,8 @@ const stockData: StockMapping[] = [
     "isin": "INE103001017",
     "symbol": "ANNU",
     "stockid": "",
-    "companyid": ""
+    "companyid": "",
+    "cocode": 95590
   },
   {
     "name": "Augmont Enterprises Limited",
@@ -32796,7 +35347,8 @@ const stockData: StockMapping[] = [
     "isin": "INE16W401027",
     "symbol": "AUGMONT",
     "stockid": "",
-    "companyid": ""
+    "companyid": "",
+    "cocode": 74748
   },
   {
     "name": "CLC Industries Limited",
@@ -32806,7 +35358,8 @@ const stockData: StockMapping[] = [
     "isin": "INE376C01038",
     "symbol": "CLCIND",
     "stockid": "",
-    "companyid": ""
+    "companyid": "",
+    "cocode": 3243
   },
   {
     "name": "Deepa Jewellers Limited",
@@ -32816,7 +35369,8 @@ const stockData: StockMapping[] = [
     "isin": "INE1M2N01020",
     "symbol": "DEEPA",
     "stockid": "",
-    "companyid": ""
+    "companyid": "",
+    "cocode": 96370
   },
   {
     "name": "ESDS Software Solution Limited",
@@ -32826,7 +35380,8 @@ const stockData: StockMapping[] = [
     "isin": "INE0DRI01029",
     "symbol": "ESDS",
     "stockid": "",
-    "companyid": ""
+    "companyid": "",
+    "cocode": 71185
   },
   {
     "name": "Gaja Alternative Asset Management Limited",
@@ -32836,7 +35391,8 @@ const stockData: StockMapping[] = [
     "isin": "INE18UN01038",
     "symbol": "GAJA",
     "stockid": "",
-    "companyid": ""
+    "companyid": "",
+    "cocode": 96064
   },
   {
     "name": "Horizon Industrial Parks Limited",
@@ -32846,7 +35402,8 @@ const stockData: StockMapping[] = [
     "isin": "INE685T01010",
     "symbol": "HORIZONIND",
     "stockid": "",
-    "companyid": ""
+    "companyid": "",
+    "cocode": 96371
   },
   {
     "name": "Hy-Tech Engineers Limited",
@@ -32856,7 +35413,8 @@ const stockData: StockMapping[] = [
     "isin": "INE0LEG01024",
     "symbol": "HTEL",
     "stockid": "",
-    "companyid": ""
+    "companyid": "",
+    "cocode": 95831
   },
   {
     "name": "Infinium Pharmachem Limited",
@@ -32866,7 +35424,8 @@ const stockData: StockMapping[] = [
     "isin": "INE0MRE01011",
     "symbol": "INFINIUM",
     "stockid": "",
-    "companyid": ""
+    "companyid": "",
+    "cocode": 78690
   },
   {
     "name": "Lalithaa Jewellery Mart Limited",
@@ -32876,7 +35435,8 @@ const stockData: StockMapping[] = [
     "isin": "INE0K9O01026",
     "symbol": "LALITHAA",
     "stockid": "",
-    "companyid": ""
+    "companyid": "",
+    "cocode": 29036
   },
   {
     "name": "Lumino Industries Limited",
@@ -32886,7 +35446,8 @@ const stockData: StockMapping[] = [
     "isin": "INE185Q01025",
     "symbol": "LUMINO",
     "stockid": "",
-    "companyid": ""
+    "companyid": "",
+    "cocode": 75521
   },
   {
     "name": "Mcnally Bharat Engineering Company Limited",
@@ -32896,7 +35457,8 @@ const stockData: StockMapping[] = [
     "isin": "INE748A01024",
     "symbol": "MBECL",
     "stockid": "",
-    "companyid": ""
+    "companyid": "",
+    "cocode": 751
   },
   {
     "name": "Rays of Belief Limited",
@@ -32906,7 +35468,8 @@ const stockData: StockMapping[] = [
     "isin": "INE1FCO01014",
     "symbol": "MOMSBELIEF",
     "stockid": "",
-    "companyid": ""
+    "companyid": "",
+    "cocode": 96457
   },
   {
     "name": "MPDL Limited",
@@ -32916,7 +35479,8 @@ const stockData: StockMapping[] = [
     "isin": "INE493H01014",
     "symbol": "MPDL",
     "stockid": "",
-    "companyid": ""
+    "companyid": "",
+    "cocode": 24059
   },
   {
     "name": "Mukesh Babu Financial Services Limited",
@@ -32926,7 +35490,8 @@ const stockData: StockMapping[] = [
     "isin": "INE596B01017",
     "symbol": "MUKESHB",
     "stockid": "",
-    "companyid": ""
+    "companyid": "",
+    "cocode": 4967
   },
   {
     "name": "Oneclick Logistics India Limited",
@@ -32936,7 +35501,8 @@ const stockData: StockMapping[] = [
     "isin": "INE0OPS01011",
     "symbol": "OLIL",
     "stockid": "",
-    "companyid": ""
+    "companyid": "",
+    "cocode": 91667
   },
   {
     "name": "Panchmahal Steel Limited",
@@ -32946,7 +35512,8 @@ const stockData: StockMapping[] = [
     "isin": "INE798F01010",
     "symbol": "PANCHMAHQ",
     "stockid": "",
-    "companyid": ""
+    "companyid": "",
+    "cocode": 3471
   },
   {
     "name": "PBM Polytex Limited",
@@ -32956,7 +35523,8 @@ const stockData: StockMapping[] = [
     "isin": "INE501F01018",
     "symbol": "PBMPOLY",
     "stockid": "",
-    "companyid": ""
+    "companyid": "",
+    "cocode": 1050
   },
   {
     "name": "Purple Style Labs Limited",
@@ -32966,7 +35534,8 @@ const stockData: StockMapping[] = [
     "isin": "INE0I1B01016",
     "symbol": "PERNIASPOP",
     "stockid": "",
-    "companyid": ""
+    "companyid": "",
+    "cocode": 95898
   },
   {
     "name": "Pranav Constructions Limited",
@@ -32976,7 +35545,8 @@ const stockData: StockMapping[] = [
     "isin": "INE0H4201019",
     "symbol": "PRANAV",
     "stockid": "",
-    "companyid": ""
+    "companyid": "",
+    "cocode": 94578
   },
   {
     "name": "Priority Jewels Limited",
@@ -32986,7 +35556,8 @@ const stockData: StockMapping[] = [
     "isin": "INE15EH01014",
     "symbol": "PRIORITY",
     "stockid": "",
-    "companyid": ""
+    "companyid": "",
+    "cocode": 70979
   },
   {
     "name": "Sambandam Spinning Mills Limited",
@@ -32996,7 +35567,8 @@ const stockData: StockMapping[] = [
     "isin": "INE304D01012",
     "symbol": "SAMBANDAM",
     "stockid": "",
-    "companyid": ""
+    "companyid": "",
+    "cocode": 4630
   },
   {
     "name": "Shankesh Jewellers Limited",
@@ -33006,7 +35578,8 @@ const stockData: StockMapping[] = [
     "isin": "INE1WFC01025",
     "symbol": "SHANKESH",
     "stockid": "",
-    "companyid": ""
+    "companyid": "",
+    "cocode": 96152
   },
   {
     "name": "Shervani Industrial Syndicate Limited",
@@ -33016,7 +35589,8 @@ const stockData: StockMapping[] = [
     "isin": "INE011D01013",
     "symbol": "SHERVANI",
     "stockid": "",
-    "companyid": ""
+    "companyid": "",
+    "cocode": 3190
   },
   {
     "name": "Superior Industrial Enterprises Limited",
@@ -33026,7 +35600,8 @@ const stockData: StockMapping[] = [
     "isin": "INE843L01012",
     "symbol": "SIEL",
     "stockid": "",
-    "companyid": ""
+    "companyid": "",
+    "cocode": 3796
   },
   {
     "name": "Simplex Realty Limited",
@@ -33036,7 +35611,8 @@ const stockData: StockMapping[] = [
     "isin": "INE167H01014",
     "symbol": "SIMPLXREA",
     "stockid": "",
-    "companyid": ""
+    "companyid": "",
+    "cocode": 711
   },
   {
     "name": "Skyways Air Services Limited",
@@ -33046,7 +35622,8 @@ const stockData: StockMapping[] = [
     "isin": "INE0PX301025",
     "symbol": "SKYWAYS",
     "stockid": "",
-    "companyid": ""
+    "companyid": "",
+    "cocode": 16968
   },
   {
     "name": "Spectrum Talent Management Limited",
@@ -33056,7 +35633,8 @@ const stockData: StockMapping[] = [
     "isin": "INE0OL001018",
     "symbol": "SPECTSTM",
     "stockid": "",
-    "companyid": ""
+    "companyid": "",
+    "cocode": 78655
   },
   {
     "name": "Sunil Healthcare Limited",
@@ -33066,7 +35644,8 @@ const stockData: StockMapping[] = [
     "isin": "INE671C01016",
     "symbol": "SUNLOC",
     "stockid": "",
-    "companyid": ""
+    "companyid": "",
+    "cocode": 6447
   },
   {
     "name": "Sunshine Pictures Limited",
@@ -33076,7 +35655,8 @@ const stockData: StockMapping[] = [
     "isin": "INE1B3O01011",
     "symbol": "SUNSHINE",
     "stockid": "",
-    "companyid": ""
+    "companyid": "",
+    "cocode": 94357
   },
   {
     "name": "Symbiotec Pharmalab Limited",
@@ -33086,7 +35666,8 @@ const stockData: StockMapping[] = [
     "isin": "INE899I01028",
     "symbol": "SYMBIOTEC",
     "stockid": "",
-    "companyid": ""
+    "companyid": "",
+    "cocode": 36114
   },
   {
     "name": "Tempsens Instruments (India) Limited",
@@ -33096,7 +35677,8 @@ const stockData: StockMapping[] = [
     "isin": "INE1KZI01025",
     "symbol": "TEMPSENS",
     "stockid": "",
-    "companyid": ""
+    "companyid": "",
+    "cocode": 38538
   },
   {
     "name": "Terai Tea Company Limited",
@@ -33106,7 +35688,8 @@ const stockData: StockMapping[] = [
     "isin": "INE390D01011",
     "symbol": "TERAI",
     "stockid": "",
-    "companyid": ""
+    "companyid": "",
+    "cocode": 5148
   },
   {
     "name": "WH Brady & Company Limited",
@@ -33116,7 +35699,8 @@ const stockData: StockMapping[] = [
     "isin": "INE855A01019",
     "symbol": "WHBRADY",
     "stockid": "",
-    "companyid": ""
+    "companyid": "",
+    "cocode": 1799
   },
   {
     "name": "Asset Reconstruction Company (India) Limited",
@@ -33126,7 +35710,8 @@ const stockData: StockMapping[] = [
     "isin": "INE148G01016",
     "symbol": "ARCIL",
     "stockid": "",
-    "companyid": ""
+    "companyid": "",
+    "cocode": 27214
   },
   {
     "name": "Glass Wall Systems (India) Limited",
@@ -33136,7 +35721,8 @@ const stockData: StockMapping[] = [
     "isin": "INE644Q01039",
     "symbol": "GLASSWALL",
     "stockid": "",
-    "companyid": ""
+    "companyid": "",
+    "cocode": 95849
   },
   {
     "name": "Kanohar Electricals Limited",
@@ -33146,7 +35732,8 @@ const stockData: StockMapping[] = [
     "isin": "INE877D01025",
     "symbol": "KANOHAR",
     "stockid": "",
-    "companyid": ""
+    "companyid": "",
+    "cocode": 5928
   },
   {
     "name": "Karamtara Engineering Limited",
@@ -33156,7 +35743,8 @@ const stockData: StockMapping[] = [
     "isin": "INE590T01012",
     "symbol": "KARAMTARA",
     "stockid": "",
-    "companyid": ""
+    "companyid": "",
+    "cocode": 34956
   },
   {
     "name": "LCC Projects Limited",
@@ -33166,7 +35754,8 @@ const stockData: StockMapping[] = [
     "isin": "INE1FPN01026",
     "symbol": "LCCPROJECT",
     "stockid": "",
-    "companyid": ""
+    "companyid": "",
+    "cocode": 85600
   },
   {
     "name": "Manika Plastech Limited",
@@ -33176,7 +35765,8 @@ const stockData: StockMapping[] = [
     "isin": "INE0KWF01020",
     "symbol": "MANIKA",
     "stockid": "",
-    "companyid": ""
+    "companyid": "",
+    "cocode": 77258
   },
   {
     "name": "Manipal Payment and Identity Solutions Limited",
@@ -33186,7 +35776,8 @@ const stockData: StockMapping[] = [
     "isin": "INE241U01028",
     "symbol": "MPIMANIPAL",
     "stockid": "",
-    "companyid": ""
+    "companyid": "",
+    "cocode": 37758
   },
   {
     "name": "Prasol Chemicals Limited",
@@ -33196,7 +35787,8 @@ const stockData: StockMapping[] = [
     "isin": "INE455U01024",
     "symbol": "PRASOLCHEM",
     "stockid": "",
-    "companyid": ""
+    "companyid": "",
+    "cocode": 23812
   },
   {
     "name": "Rentomojo Limited",
@@ -33206,7 +35798,8 @@ const stockData: StockMapping[] = [
     "isin": "INE08T701025",
     "symbol": "RENTOMOJO",
     "stockid": "",
-    "companyid": ""
+    "companyid": "",
+    "cocode": 68302
   },
   {
     "name": "Steamhouse India Limited",
@@ -33216,7 +35809,8 @@ const stockData: StockMapping[] = [
     "isin": "INE0FRO01022",
     "symbol": "STEAMHOUSE",
     "stockid": "",
-    "companyid": ""
+    "companyid": "",
+    "cocode": 96065
   },
   {
     "name": "Veegaland Developers Limited",
@@ -33226,7 +35820,8 @@ const stockData: StockMapping[] = [
     "isin": "INE1JTV01015",
     "symbol": "VEEGALAND",
     "stockid": "",
-    "companyid": ""
+    "companyid": "",
+    "cocode": 96379
   }
 ];
 

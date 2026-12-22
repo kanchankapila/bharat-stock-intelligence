@@ -620,6 +620,13 @@ const TABLE_FRESHNESS_CHECKS: TableFreshnessConfig[] = [
   { id: 'equisense-patterns-freshness', label: 'equisense_patterns (detected chart patterns)',
     category: 'signals', critical: false, table: 'equisense_patterns', dateColumn: 'first_seen_at',
     nativeDateColumn: true, tradingDayAware: false, warnDays: 4, failDays: 8 },
+  // CMOTS quarterly results (2026-12-22), see cmots_quarterly_fetcher.py. The results table only gains a row when a
+  // company reports or restates, so its own newest first_seen_at says nothing in a quiet week; the fetch STATE table
+  // is stamped on every successful ask. The weekly job (Wednesday 17:30 IST) covers every served name in about
+  // two runs of its own 70 min budget at worst, so 10 days of silence is one missed run and 21 days is three.
+  { id: 'cmots-quarterly-freshness', label: 'cmots_fetch_state (CMOTS quarterly results, newest successful fetch)',
+    category: 'fundamentals', critical: false, table: 'cmots_fetch_state', dateColumn: 'last_ok_at',
+    nativeDateColumn: true, tradingDayAware: false, warnDays: 10, failDays: 21 },
   { id: 'equisense-events-freshness', label: 'equisense_events (upcoming results board meetings)',
     category: 'fundamentals', critical: false, table: 'equisense_events', dateColumn: 'first_seen_at',
     nativeDateColumn: true, tradingDayAware: false, warnDays: 21 },
@@ -2918,6 +2925,55 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
           + `Ask priceapi.moneycontrol.com/pricefeed/nse/equitycash/{code} for the owner's ISIN and clear the others`,
       };
       return { status: 'pass', detail: '0 MoneyControl codes shared by more than one active stock' };
+    },
+  },
+  {
+    id: 'nse-stocks-cocode-unique',
+    label: 'nse_stocks: a CMOTS company code carried by more than one active stock',
+    category: 'reference',
+    critical: false,
+    // cocode (the vendor's company code, not derivable from the ticker) is filled by `cmots_quarterly_fetcher.py
+    // --sync-cocodes` by ISIN and refuses a code two of our stocks would share. A shared code books one company's
+    // quarterly statements under another, the same class as the MoneyControl code above (AF-20261118-06).
+    sql: `SELECT COUNT(*) AS shared, COALESCE(string_agg(cocode::text, ', ' ORDER BY cocode), '') AS codes
+          FROM (SELECT cocode FROM nse_stocks WHERE status = 'ACTIVE' AND cocode IS NOT NULL
+                GROUP BY 1 HAVING COUNT(DISTINCT symbol) > 1) s`,
+    evaluate: (row) => {
+      const n = Number(row?.shared) || 0;
+      if (n > 0) return {
+        status: 'fail',
+        detail: `${n} CMOTS code(s) shared by several active stocks (${String(row?.codes).slice(0, 200)}); `
+          + `cmots_quarterly_fetcher.py would file one company's statements under both. Resolve by ISIN on `
+          + `equitypanditfinancial.cmots.com/api/CompBackground/{cocode} and clear the wrong row`,
+      };
+      return { status: 'pass', detail: '0 CMOTS codes shared by more than one active stock' };
+    },
+  },
+  {
+    id: 'cmots-quarterly-vs-nse-filings',
+    label: 'cmots_quarterly_results: agreement with the NSE filing on the quarters both hold',
+    category: 'fundamentals',
+    critical: false,
+    // Measured 2026-12-22 on 199 consolidated pairs (46 names): revenue and profit within 1% on 88%, owners' profit
+    // 82%. The misses are definition differences (NSE `pat` vs the vendor's Reported PAT, revenue lines) and NSE
+    // originals later amended, not a fault, so this reads a SHARE against floors sized under the measured level:
+    // a fetcher that parsed the wrong line (the Trendlyne SR_Q/REV4Q_Q class) falls far below 70%.
+    sql: `SELECT COUNT(*) AS pairs,
+                 COUNT(*) FILTER (WHERE abs(c.revenue - n.revenue) <= GREATEST(0.011, 0.01 * abs(n.revenue))) AS rev_ok,
+                 COUNT(*) FILTER (WHERE abs(c.reported_pat - n.pat) <= GREATEST(0.011, 0.01 * abs(n.pat))) AS pat_ok
+          FROM cmots_quarterly_results c
+          JOIN nse_filing_financials n ON n.symbol = c.symbol AND n.period_end = c.period_end
+               AND n.consolidated = (c.basis = 'C') AND n.is_original IS NOT FALSE
+          WHERE c.period_end >= CURRENT_DATE - INTERVAL '2 years'`,
+    evaluate: (row) => {
+      const pairs = Number(row?.pairs) || 0;
+      if (pairs < 50) return { status: 'pass', detail: `${pairs} overlapping quarters, too few to judge yet (needs 50)` };
+      const rev = (Number(row?.rev_ok) || 0) / pairs;
+      const pat = (Number(row?.pat_ok) || 0) / pairs;
+      const detail = `${pairs} quarters held by both: revenue within 1% on ${(rev * 100).toFixed(0)}%, profit on ${(pat * 100).toFixed(0)}% (measured 88%/88% on 2026-12-22)`;
+      if (Math.min(rev, pat) < 0.70) return { status: 'fail', detail: detail + '; the fetcher is probably reading the wrong line or basis' };
+      if (Math.min(rev, pat) < 0.80) return { status: 'warn', detail };
+      return { status: 'pass', detail };
     },
   },
   {

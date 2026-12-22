@@ -34,6 +34,7 @@ export const QUEUE_STUCK_SIGNAL_RESOLVER = 'stuck-signal-resolver';
 export const QUEUE_EQUISENSE_SYNC = 'equisense-sync';
 export const QUEUE_TL_SECTOR_MAP = 'tl-sector-map';
 export const QUEUE_NSE_SHAREHOLDING = 'nse-shareholding-master';
+export const QUEUE_CMOTS_QUARTERLY = 'cmots-quarterly';
 
 /**
  * Resolve outcomes at the given horizon. Prefer the in-process ml-api HTTP call (:8000),
@@ -398,5 +399,30 @@ export async function registerOperationsJobs(connection: any) {
     lockRenewTime: 5 * 60 * 1000,
   });
 
-  return { researchPremarket, researchPostclose, outcomeResolver, chatbotReingest, ontologyRefresh, stuckSignalResolver, equisenseSync, nseShareholding, tlSectorMap };
+  // CMOTS / EquityPandit quarterly results (cmots_quarterly_fetcher.py, owner approved 2026-12-22). Wednesday
+  // 12:00 UTC = 17:30 IST: after the session and the heavy morning work, finished before ml-daily-ops (18:50 IST).
+  // Weekly is enough: a company reports once a quarter and a restatement shows up in the 8 refreshed quarters.
+  // The script is resumable and stalest-first (cmots_fetch_state), single-threaded at 1.5 s, and stops itself after
+  // its own 70 min budget, so a budget stop resumes next week instead of failing. Measured 2026-12-22: ~950 core
+  // names x one request each = about 30 min once the first 44-quarter pass is done; the 80 min runPython budget is
+  // headroom over the script's own 70 min stop.
+  const cmotsQuarterly = await registerRepeatableJob({
+    connection,
+    queueName: QUEUE_CMOTS_QUARTERLY,
+    jobName: 'cmots-quarterly',
+    repeat: { pattern: '0 12 * * 3' },
+    jobId: 'cmots-quarterly',
+    removeOnComplete: 3,
+    removeOnFail: 3,
+    processor: async () => {
+      await runPython('cmots_quarterly_fetcher.py', [], 80 * 60_000);
+      return { success: true };
+    },
+    monitorName: 'cmots-quarterly',
+    concurrency: 1,
+    lockDuration: 90 * 60 * 1000,
+    lockRenewTime: 10 * 60 * 1000,
+  });
+
+  return { researchPremarket, researchPostclose, outcomeResolver, chatbotReingest, ontologyRefresh, stuckSignalResolver, equisenseSync, nseShareholding, tlSectorMap, cmotsQuarterly };
 }

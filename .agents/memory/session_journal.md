@@ -987,3 +987,10 @@ Shadow arm pushed and live. Open from the checks: AF-20261127-01/-02/-03. Check 
 - Grade signal rows from the first open after `created_at`: no live source writes before its own signal date's open any more. Keep only symbols in `nse_universe_history` that day, or retired aliases (POLICYBAZAAR) count twice.
 - Split Sell labels by `penalties->>'pre_penalty_class'` before reading any wrong-direction count (AF-20261030-05).
 - `high_flyer_retrospective.py --backfill` restamps candidate rows; never run it over old dates (AF-20261221-21).
+
+## 2026-12-22 (Claude) - CMOTS / EquityPandit onboarding
+
+- A vendor company code (`cocode`) is its own key: resolve it from ISIN on the vendor's list (`market-scans/stocks`, paging parameter `currentPage`; `page` is ignored and returns page 1 forever), prove it with the ISIN in `CompBackground/{cocode}`.
+- One name matching a vendor exactly (ADANIPOWER) is an anecdote: 50 names showed 88-93% agreement within 1%. Measure the share before writing "equals".
+- CMOTS `QuarterlyResults` payloads number the same lines differently for C and S (`RID`), so key by name; `RID 0` rows are headers; vendor zeros mean not-applicable.
+- `ConnWrapper` returns a `DATE` column as ISO text, so a set built from rows never matches `date` objects: compare ISO strings.
