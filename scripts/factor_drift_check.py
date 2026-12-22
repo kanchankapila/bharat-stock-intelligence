@@ -43,6 +43,8 @@ T_DRIFT = 1.0
 # 2026-08-12 panel peaks at 3.00% clamps (momentum_21d) and 0.68% missing exits (low_idio_vol),
 # so this warns on a genuine step change rather than on the ordinary rate.
 MAX_DEFECT_SHARE = 0.08
+# measurement.md: under one year of book periods is LOW-DATA. At --rebalance 21 that is 12 disjoint periods.
+MIN_PERIODS = 12
 
 
 def bonferroni_t(n_factors: int) -> float:
@@ -52,13 +54,15 @@ def bonferroni_t(n_factors: int) -> float:
     return statistics.NormalDist().inv_cdf(1 - 0.025 / n_factors)
 
 
-def verdict(t: float, bonf: float) -> str:
+def verdict(t: float, bonf: float, periods: int | None = None) -> str:
     # A NaN t-stat means the factor produced too few periods to compute one (screener_breadth
     # at --rebalance 21 yields a single period). Every comparison below is False against NaN,
     # so without this branch a degenerate factor silently reads as NOT_SIGNIFICANT -- the same
     # "coerce a NaN into the most innocuous value" shape recurring-bugs.md warns about.
     if not math.isfinite(t):
         return 'NO_VERDICT'
+    if periods is not None and periods < MIN_PERIODS:
+        return 'LOW_DATA'
     if t >= bonf:
         return 'BONFERRONI_POS'
     if t <= -bonf:
@@ -86,11 +90,15 @@ def parse_panel_stdout(raw: str) -> tuple[list[dict], list[str]]:
 
 
 def run_panel() -> tuple[list[dict], list[str]]:
+    """-> (results, problem lines). factor_backtest.py prints a crashed factor ('FAILED --') and a
+    skipped data family ('WARNING:') to STDERR, so reading stdout alone hid both (2026-12-21)."""
     proc = subprocess.run([sys.executable, 'factor_backtest.py', *CANONICAL, '--json'],
                           cwd=SERVER, capture_output=True, text=True)
     if proc.returncode != 0:
         raise SystemExit(f"factor_backtest.py exited {proc.returncode}\n{proc.stderr[-4000:]}")
-    return parse_panel_stdout(proc.stdout)
+    results, failed = parse_panel_stdout(proc.stdout)
+    err = [ln for ln in (proc.stderr or '').splitlines() if 'FAILED --' in ln or 'WARNING' in ln]
+    return results, [*failed, *err]
 
 
 def diff(base: list[dict], cur: list[dict]) -> tuple[list[str], list[str], list[str]]:
@@ -107,15 +115,15 @@ def diff(base: list[dict], cur: list[dict]) -> tuple[list[str], list[str], list[
             continue
         if f not in b:
             changes.append(f"{f}: NEW factor, t={c[f]['excess_t_stat']:+.2f} "
-                           f"[{verdict(c[f]['excess_t_stat'], bonf)}]")
+                           f"[{verdict(c[f]['excess_t_stat'], bonf, c[f].get('periods'))}]")
             continue
         tb, tc = b[f]['excess_t_stat'], c[f]['excess_t_stat']
-        vb, vc = verdict(tb, bonf), verdict(tc, bonf)
+        vb, vc = verdict(tb, bonf, b[f].get('periods')), verdict(tc, bonf, c[f].get('periods'))
         if vb != vc:
             changes.append(f"{f}: {vb} -> {vc}  (t {tb:+.2f} -> {tc:+.2f}, "
                            f"net excess {b[f]['net_excess_vs_universe_pct']:+.3f} -> "
                            f"{c[f]['net_excess_vs_universe_pct']:+.3f} %/period)")
-        elif abs(tc - tb) >= T_DRIFT:
+        elif vc != 'LOW_DATA' and abs(tc - tb) >= T_DRIFT:
             drifts.append(f"{f}: t {tb:+.2f} -> {tc:+.2f} (verdict unchanged: {vc})")
 
     # A run whose own benchmark is insane, or that clamped a lot of bars, is not evidence --
@@ -143,7 +151,7 @@ def diff(base: list[dict], cur: list[dict]) -> tuple[list[str], list[str], list[
 
 def report(base: list[dict], cur: list[dict], failed: list[str] = ()) -> int:
     changes, drifts, integrity = diff(base, cur)
-    integrity = [*(f"did not run: {ln.strip()}" for ln in failed), *integrity]
+    integrity = [*(ln.strip() for ln in failed), *integrity]
     bonf = bonferroni_t(len(cur))
     print(f"=== factor drift vs baseline ===")
     print(f"factors: {len(cur)}  |  config: {' '.join(CANONICAL)}  |  "
@@ -163,7 +171,7 @@ def report(base: list[dict], cur: list[dict], failed: list[str] = ()) -> int:
         for line in drifts:
             print(f"  - {line}")
 
-    survivors = [r for r in cur if verdict(r['excess_t_stat'], bonf) == 'BONFERRONI_POS']
+    survivors = [r for r in cur if verdict(r["excess_t_stat"], bonf, r.get("periods")) == "BONFERRONI_POS"]
     print(f"\n-- POSITIVE AND BONFERRONI-SIGNIFICANT: {len(survivors)} --")
     for r in sorted(survivors, key=lambda r: -r['excess_t_stat']):
         print(f"  + {r['factor']}: t={r['excess_t_stat']:+.2f}, "
@@ -259,7 +267,7 @@ def main() -> int:
         BASELINE.write_text(json.dumps(cur, indent=2))
         print(f"baseline written: {BASELINE} ({len(cur)} factors, {stamp})")
         for ln in failed:
-            print(f"  ! did not run: {ln.strip()}")
+            print(f"  ! {ln.strip()}")
         return 0
 
     return report(json.loads(BASELINE.read_text()), cur, failed)
