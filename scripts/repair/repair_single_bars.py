@@ -7,6 +7,7 @@
                                   official 424.45). --sweep-bhavcopy does it for every MATERIAL bar in a date range
                                   (close or range off by more than 0.5%, or volume off by more than 20%); Yahoo's
                                   habit of rounding volume (14,800,000 against 14,819,413) is left alone.
+                                  --close-floor 0.001 also takes closes off by 0.1-0.5% (AF-20261221-12).
                                   Applied ONLY where the open equals the official open (so the bar is on the raw
                                   basis: a split-adjusted bar's open differs by the factor) and production's range
                                   lies inside the official one. reconcile_stock_ohlcv_from_bhavcopy.py for a past
@@ -55,9 +56,9 @@ def bar_fix(prod, raw):
     return None if same else new
 
 
-def material(prod, raw) -> bool:
+def material(prod, raw, close_floor=CLOSE_FLOOR) -> bool:
     off = lambda a, b: abs(a / b - 1) > CLOSE_FLOOR
-    return bool(off(prod[3], raw[3]) or off(prod[1], raw[1]) or off(prod[2], raw[2])
+    return bool(abs(prod[3] / raw[3] - 1) > close_floor or off(prod[1], raw[1]) or off(prod[2], raw[2])
                 or (raw[4] and abs(prod[4] / raw[4] - 1) > VOLUME_FLOOR))
 
 
@@ -84,7 +85,7 @@ def _bars_op(day, fixes):
               (syms, hs, ls, cs, vs, day))
 
 
-def plan(conn, bars, sweeps, phantoms):
+def plan(conn, bars, sweeps, phantoms, close_floor=CLOSE_FLOOR):
     conn.execute("SET LOCAL timescaledb.max_tuples_decompressed_per_dml_transaction = 0")
     ops, notes, fixes = [], [], defaultdict(dict)
     for sym, d in bars:
@@ -108,7 +109,7 @@ def plan(conn, bars, sweeps, phantoms):
         found = refused = 0
         for r in rows:
             prod, raw = (r[2], r[3], r[4], r[5], r[6]), (r[7], r[8], r[9], r[10], r[11])
-            if not material(prod, raw):
+            if not material(prod, raw, close_floor):
                 continue
             new = bar_fix(prod, raw)
             if new is None:
@@ -139,6 +140,8 @@ def main(argv=None, conn=None) -> int:
     ap.add_argument("--bhavcopy-bar", action="append", default=[], metavar="SYMBOL:YYYY-MM-DD")
     ap.add_argument("--sweep-bhavcopy", action="append", default=[], metavar="FROM:TO")
     ap.add_argument("--rebase-phantom", action="append", default=[], metavar="SYMBOL:FROM:TO:MULT")
+    ap.add_argument("--close-floor", type=float, default=CLOSE_FLOOR,
+                    help="sweep a close off by more than this fraction (range and volume floors stay fixed)")
     args = ap.parse_args(argv)
     bars = [(a.split(":")[0].upper(), a.split(":")[1]) for a in args.bhavcopy_bar]
     sweeps = [tuple(a.split(":")) for a in args.sweep_bhavcopy]
@@ -148,7 +151,7 @@ def main(argv=None, conn=None) -> int:
         phantoms.append((s.upper(), d1, d2, float(m)))
     if not (bars or sweeps or phantoms):
         ap.error("give at least one of --bhavcopy-bar, --sweep-bhavcopy, --rebase-phantom")
-    return run(args, conn, lambda c: plan(c, bars, sweeps, phantoms))
+    return run(args, conn, lambda c: plan(c, bars, sweeps, phantoms, args.close_floor))
 
 
 if __name__ == "__main__":

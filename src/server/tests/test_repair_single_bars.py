@@ -113,3 +113,26 @@ def test_apply_end_to_end_is_exact_guarded_and_idempotent(pg_conn, dump):
     before = pg_conn.execute("SELECT symbol, date, open, high, low, close, volume FROM stock_ohlcv ORDER BY 1, 2").fetchall()
     assert m.main(args, conn=pg_conn) == 0
     assert pg_conn.execute("SELECT symbol, date, open, high, low, close, volume FROM stock_ohlcv ORDER BY 1, 2").fetchall() == before
+
+
+def test_close_floor_widens_the_sweep_for_the_close_only(pg_conn, dump):
+    """AF-20261221-12: part-day closes 0.1-0.5% off were below the sweep's fixed floor."""
+    m = _load()
+    _seed(pg_conn)
+    day = date(2026, 6, 18)
+    small_close = (480.0, 492.0, 464.75, 470.0, 1547840)                             # close 0.2% off
+    small_range = (480.0, 491.0, 464.75, 469.0, 1547840)                             # high 0.2% off, close right
+    adjusted = tuple(v * 0.998 for v in RAW[:4]) + (RAW[4],)                         # every price off by one ratio
+    for sym, prod in (('CLOSE', small_close), ('RANGE', small_range), ('RATIO', adjusted)):
+        pg_conn.execute("INSERT INTO stock_ohlcv VALUES (?,?,?,?,?,?,?,0,NULL)", (sym, day, *prod))
+        pg_conn.execute("INSERT INTO nse_universe_history VALUES (?,?,'EQ',?,?,?,?,?)", (sym, day, *RAW))
+    pg_conn.commit()
+    row = lambda s: tuple(round(v, 4) for v in pg_conn.execute(
+        "SELECT open, high, low, close, volume FROM stock_ohlcv WHERE symbol=? AND date=?", (s, day)).fetchone())
+    args = ['--sweep-bhavcopy', '2026-06-18:2026-06-18', '--apply', '--dump-path', dump]
+    assert m.main(args, conn=pg_conn) == 0
+    assert row('CLOSE') == small_close                                               # default floor unchanged
+    assert m.main([*args, '--close-floor', '0.001'], conn=pg_conn) == 0
+    assert row('CLOSE') == RAW
+    assert row('RANGE') == small_range
+    assert row('RATIO') == tuple(round(v, 4) for v in adjusted)                      # not provably raw basis: refused
