@@ -46,7 +46,7 @@ const CATCHUP_STAGGER_MS = 5 * 60_000;
  *  be deferred. */
 export const HEAVY_MAKEUP_JOBS = new Set<string>([
   'ml-weekly-retrain', 'ml-weekly-data', 'dl-retrain-weekly', 'dl-trainer',
-  'exit-policy-train', 'strategy-optimizer', 'backtest-optimizer', 'mover-study-weekly',
+  'exit-policy-train', 'mover-study-weekly',
   // AF-20261217-13: the 18:50 IST post-close batch (3-4.5 h). Its make-up ran 08:47-12:41 IST on
   // 2026-12-17: six fetchers starved for Python slots held by the intraday jobs, nse_fo_activity refused
   // a mid-session snapshot, and the run hit its budget guard.

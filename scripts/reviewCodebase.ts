@@ -14,7 +14,8 @@ const client = new BedrockRuntimeClient({
   } : {}),
 });
 
-const CLAUDE_MODEL_ID = process.env.BEDROCK_CLAUDE_MODEL || "anthropic.claude-3-5-sonnet-20241022-v2:0";
+const CLAUDE_MODEL_ID = process.env.BEDROCK_CLAUDE_MODEL;
+if (!CLAUDE_MODEL_ID) throw new Error("Set BEDROCK_CLAUDE_MODEL first: Bedrock is paid and has no default model.");
 
 const targetFiles = [
   "server.ts",

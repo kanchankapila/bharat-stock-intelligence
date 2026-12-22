@@ -69,16 +69,7 @@ async function processAgentAuditor(_job: Job): Promise<{ success: boolean; skipp
 }
 
 async function processAgentOptimizer(_job: Job): Promise<{ success: boolean; skipped?: boolean }> {
-  // 40 min, not 20: optimizer_agent.py's own AlphaQuant call (fires only when the win rate has
-  // stayed below 50% for 5+ consecutive days, so not every run) carries its OWN 30-minute
-  // requests.post(..., timeout=30*60) -- a 20-minute outer runPython budget kills the process
-  // before that inner timeout could ever fire on a legitimately slow (not hung) optimization.
-  // Live-observed 2026-08-25..09-01: every failure timestamped exactly 20 min after the 12:00
-  // UTC cron fire (job_run_history), while every success landed at a later, variable time --
-  // consistent with the outer budget cutting off runs that were still making progress, not a
-  // genuine hang. 40 min covers the 30-min inner call plus the narrative LLM call + DB write
-  // that follow it.
-  await runPython('agents/optimizer_agent.py', [], 40 * 60_000);
+  await runPython('agents/optimizer_agent.py', [], 20 * 60_000);
 
   const latest = await dbGet<any>(
     'SELECT weights_changed, full_optimizer_triggered, baseline_win_rate, new_win_rate, narrative ' +

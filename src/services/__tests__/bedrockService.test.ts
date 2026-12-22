@@ -24,6 +24,7 @@ describe('Bedrock AI Service Tests', () => {
     process.env.AWS_ACCESS_KEY_ID = 'test-access-key';
     process.env.AWS_SECRET_ACCESS_KEY = 'test-secret-key';
     process.env.AWS_REGION = 'us-east-1';
+    process.env.BEDROCK_CLAUDE_MODEL = 'test-model';
   });
 
   it('generateStockAnalysis sends prompt to Bedrock and parses JSON output', async () => {
@@ -93,6 +94,14 @@ describe('Bedrock AI Service Tests', () => {
     expect(result.entry).toBe(200);
     expect(result.target).toBe(180);
     expect(result.stopLoss).toBe(210);
+  });
+
+  it('makes no paid call when no model was named', async () => {
+    delete process.env.BEDROCK_CLAUDE_MODEL;
+    const before = mockSend.mock.calls.length;
+    const result = await generateStockAnalysis('TCS', {});
+    expect(result.error).toMatch(/BEDROCK_CLAUDE_MODEL/);
+    expect(mockSend.mock.calls.length).toBe(before);
   });
 
   it('generateStockAnalysis falls back gracefully on Bedrock API error', async () => {

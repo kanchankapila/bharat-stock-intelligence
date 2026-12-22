@@ -1766,7 +1766,7 @@ async function processMlWeeklyData(_job: Job): Promise<{ success: boolean; skipp
 // ─── DL Python runner ────────────────────────────────────────────────────────
 
 async function processMlWeeklyRetrain(_job: Job): Promise<{ success: boolean; skipped?: boolean; failedSteps?: string[] }> {
-  // Dashboard sub-tasks (ml-ensemble-train, strategy-optimizer) run under T.run so their monitor
+  // Dashboard sub-tasks (ml-ensemble-train) run under T.run so their monitor
   // state reflects the REAL outcome via T.finish() — not the blanket 'success' the completed
   // handler used to stamp. Untracked steps stay best-effort with console.warn.
   const T = new StepTracker('ml-weekly-retrain');
@@ -1789,7 +1789,7 @@ async function processMlWeeklyRetrain(_job: Job): Promise<{ success: boolean; sk
   // T.run (not a bare .catch), ml-promotion-gate-review 2026-08-19: exit_policy writes a
   // promotion decision to model_registry on every run, and this step's --train call has already
   // timed out silently in production (2026-08-17) with nothing surfacing it beyond this log line
-  // -- same fix already applied to ml-ensemble-train/strategy-optimizer/backtest-optimizer below.
+  // -- same fix already applied to ml-ensemble-train below.
   // 2026-08-29: hit the 45min ceiling again (bumped from 20min just 5 days earlier, 2026-08-24)
   // -- the real fix is exit_policy.py's own MAX_TRAINING_ROWS cap (added this session, keeps its
   // query's row count roughly flat instead of growing every week); this bump to 60min is a
@@ -1822,22 +1822,10 @@ async function processMlWeeklyRetrain(_job: Job): Promise<{ success: boolean; sk
   // cs-ranker-train REMOVED 2026-08-31 alongside the daily score and the blend weight:
   // training a model whose live CV AUC (0.176) is worse than a coin flip only spends
   // the weekly Python-slot budget to reproduce the same verdict.
-  // 2026-08-29 (AF-20260829-30/45): 30min was too tight for max_iterations=300's default grid
-  // search, not (only) a symptom of concurrent load as first suspected -- live-timed standalone
-  // under LOW contention (no other heavy jobs running): still executing, real CPU burn confirmed
-  // via the OS process table (not idle/hung), past 30min with no sign of a stuck connection.
-  // Bumped to match backtest_optimizer.py's sibling budget one line below, a similarly-shaped
-  // grid-search step in the same weekly pipeline.
-  // 2026-09-15: hit 20GB memory ceiling at 60min on 2026-09-14. PIT alignment fix reduced
-  // the Cartesian product from 13.5M rows, but under contention the process still peaks near
-  // the ceiling. 90min gives headroom for the slower post-PIT-fix runtime + contention.
-  await T.run('strategy-optimizer', () => runPython('strategy_optimizer.py', [], 90 * 60_000));
+  // strategy-optimizer and backtest-optimizer left this schedule 2026-12-22 (AF-20261222-80): they
+  // rewrote live weights and thresholds from past data with no forward test. Both still run by hand.
   await runPython('backtester.py', ['--start', '2023-01-01'], 30 * 60_000)
     .catch(e => T.fail('backtester', e));
-  // Backtest-driven strategy parameter tuning (holdout-gated inside the script itself).
-  // Keeps app_settings.optimal_* fresh only when out-of-sample Sharpe improves.
-  await T.run('backtest-optimizer', () => runPython('backtest_optimizer.py', ['--window', '365'], 60 * 60_000))
-    .catch(e => T.fail('backtest_optimizer', e));
   // 15min, EXPLICIT -- both calls previously omitted the third arg and inherited runPython's
   // 5-min default. 2026-09-26 12:37Z the h=15 pass was killed at exactly 300,000ms mid-run
   // (114k outcome rows) -> 'weekly performance_tracker(15)' failed -> whole job DEGRADED;

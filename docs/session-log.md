@@ -13269,6 +13269,12 @@ Origin: the owner asked whether the critical `.md` files are correct and not sta
 - Live check after the 14:03 IST restart: the four pages load real data, so -14, -23 and -24 are closed. It found three more faults: an index listed as a stock (AF-20261222-50), a missing time on Top Rated (-51) and a Decision Matrix read that sorted all history (-52). -12, -13, -15 and -16 wait for the evening run.
 - 2026-12-22: renamed companies and 13 retired spellings (LARSEN, NESTLE) counted once in the factor and breakout panels, PR 164. Factor results did not move; the breakout before/after run follows (AF-20261222-10). The old ticker was also booked as a -100% loss at the rename.
 
+## 2026-12-22 (Claude, cloud) - safety fixes from the architecture review (AF-20261222-80 to -83)
+
+- Nothing on a schedule rewrites live weights any more; the optimiser agent reports proposals and the two optimisers run by hand. Scores are unchanged by this.
+- Added a checked frontend release (`npm run web:release`), an outside heartbeat, and a verified second backup copy. Each is off until its line is in `.env`.
+- Not run here: anything against production, and nothing on Windows.
+
 ## 2026-12-22 (Claude, cloud thread) - price corrections, LightGBM 4.7.0, invalid live screener returns
 
 - 262 wrong closes in `stock_ohlcv` set to the official bar after a fresh backup and a dry run (AF-20261221-12). 63 volume-only bars followed; 1,167 other bars need a different repair.
@@ -13288,3 +13294,4 @@ Origin: the owner asked whether the critical `.md` files are correct and not sta
 - Two lifetimes were given in milliseconds to a function that counts seconds (AF-20261222-48).
 - The query that fails on `computed_at = CURRENT_DATE` is not in this repository or its history (AF-20261222-49).
 - Evening run of 2026-12-22 read back: -12, -13, -15, -16 and -22 closed. "Alpha vs Nifty" at 5 sessions now reads -0.84, not -1.11. Every trial ranking is still below zero after costs.
+- After the 00:37 IST restart on 2026-12-23: the index filter works (-50 closed). The first Decision Matrix request still took 18 s, so its query was rewritten to pick the keys first (-52).

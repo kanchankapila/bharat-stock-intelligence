@@ -172,7 +172,6 @@ describe('MONITOR_SCRIPTS.staleLimitHours consistency', () => {
    */
   const driving: Array<{ id: string; jobName?: string; monthlyGated?: boolean; marketHoursSkipGated?: boolean }> = [
     { id: 'ml-ensemble-train', jobName: "'ml-weekly-retrain'" },
-    { id: 'strategy-optimizer', jobName: "'ml-weekly-retrain'" },
     { id: 'trendlyne-fundamentals', jobName: "'ml-weekly-retrain'" },
     { id: 'ohlcv-backfill', jobName: "'ohlcv-gap-fill-weekly'" },
     { id: 'company-profiles-sync', jobName: "jobName: 'sync-company-profiles'" },
