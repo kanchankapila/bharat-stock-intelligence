@@ -1,4 +1,5 @@
 import json
+from collections import Counter
 import logging
 import os
 import sys
@@ -147,6 +148,46 @@ def classify_intent(state: AgentState) -> dict:
     }
 
 
+# The local model is loaded with an 8,192-token context; a stock question built 11,900 tokens and
+# returned HTTP 500 (AF-20261221-18). About 3 characters a token, leaving room for the answer.
+MAX_CONTEXT_CHARS = 14_000
+_CUT_NOTE = "\n\n[Retrieved data cut here to fit the model; later sections are missing.]"
+
+
+def _slim_screeners(rows: list[dict], shown: int = 10) -> dict:
+    return {
+        "total": len(rows),
+        "by_sentiment": dict(Counter(str(r.get("inferred_sentiment")) for r in rows)),
+        "shown": [{"name": r.get("screener_name"), "sentiment": r.get("inferred_sentiment")} for r in rows[:shown]],
+    }
+
+
+def _slim_evidence(bundle: dict) -> dict:
+    """Prompt copy only: failing data checks instead of every check, and no ids or lineage."""
+    decision = bundle.get("decision") or {}
+    quality = decision.get("quality_snapshot") or {}
+    return {
+        "quality": {
+            "status": quality.get("status"),
+            "not_passing": [{"check": c.get("check_id"), "detail": c.get("detail")}
+                            for c in quality.get("checks", []) if str(c.get("status")).lower() != "pass"][:8],
+        },
+        "evidence": [{k: row.get(k) for k in ("evidence_key", "relation", "metric", "value_json")}
+                     for row in bundle.get("evidence", [])],
+        "outcomes": bundle.get("outcomes", []),
+    }
+
+
+def _slim_signals(sig: dict) -> dict:
+    """Prompt copy only: five signals with short reasons and the latest indicator row."""
+    return {
+        **sig,
+        "unified_signals": [{**r, "reasoning": str(r.get("reasoning") or "")[:120]}
+                            for r in sig.get("unified_signals", [])[:5]],
+        "technical_signals": sig.get("technical_signals", [])[:1],
+    }
+
+
 def execute_tools(state: AgentState, db_path: str = DB_PATH) -> dict:
     intent = state.get("intent", "general")
     symbol = state.get("stock_symbol")
@@ -159,7 +200,7 @@ def execute_tools(state: AgentState, db_path: str = DB_PATH) -> dict:
 
     def add(label: str, data, source: str):
         if data:
-            parts.append(f"### {label}\n```json\n{json.dumps(data, indent=2, default=str)}\n```")
+            parts.append(f"### {label}\n```json\n{json.dumps(data, separators=(',', ':'), default=str)}\n```")
             sources.append(source)
 
     def add_web(results: list[dict]):
@@ -178,15 +219,19 @@ def execute_tools(state: AgentState, db_path: str = DB_PATH) -> dict:
         fund = get_stock_fundamentals(symbol, db_path=db_path)
         add("Fundamentals & AI Score", fund, "sql:stock_fundamentals")
 
+        unified = get_unified_recommendation(symbol, db_path=db_path)
+        if unified:
+            add("Unified Multi-Engine Recommendation (today)", unified, "sql:unified_recommendations")
+
         price = get_live_price(symbol)
         add("Live Price", price, "tool:live_price")
 
         sig = get_stock_signals(symbol, days=7, db_path=db_path)
-        add("Signals (unified + technical + confluence)", sig, "sql:unified_signals+technical_signals")
+        add("Signals (unified + technical + confluence)", _slim_signals(sig), "sql:unified_signals+technical_signals")
 
         screeners = get_screener_membership(symbol, db_path=db_path)
         if screeners:
-            add("Screener Memberships", screeners, "sql:screener_master")
+            add("Screener Memberships", _slim_screeners(screeners), "sql:screener_master")
 
         news = get_news_sentiment(symbol, days=14, db_path=db_path)
         add("News Sentiment (14 days)", news, "sql:news_sentiment_items")
@@ -195,13 +240,9 @@ def execute_tools(state: AgentState, db_path: str = DB_PATH) -> dict:
         if quant:
             add("Quant Scores", quant[0], "sql:quant_scores")
 
-        unified = get_unified_recommendation(symbol, db_path=db_path)
-        if unified:
-            add("Unified Multi-Engine Recommendation (today)", unified, "sql:unified_recommendations")
-
         evidence = get_decision_evidence(symbol)
         if evidence and evidence.get("status") != "not_found":
-            add("Decision Evidence Bundle", evidence, "semantic:decision-evidence")
+            add("Decision Evidence Bundle", _slim_evidence(evidence), "semantic:decision-evidence")
 
         # Web only if stock missing from DB, news thin, or query is time-sensitive
         news_count = news.get("total", 0) if isinstance(news, dict) else 0
@@ -352,8 +393,12 @@ def execute_tools(state: AgentState, db_path: str = DB_PATH) -> dict:
         if _needs_web(query) or not top:
             add_web(web_search(f"Indian stock market NSE {query[:120]}", max_results=5))
 
+    context = "\n\n---\n\n".join(parts)
+    if len(context) > MAX_CONTEXT_CHARS:
+        context = context[:MAX_CONTEXT_CHARS - len(_CUT_NOTE)] + _CUT_NOTE
+
     return {
-        "retrieved_context": "\n\n---\n\n".join(parts),
+        "retrieved_context": context,
         "sources": sources,
     }
 

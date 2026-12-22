@@ -199,3 +199,87 @@ def test_agent_state_persists_across_turns(agent_db):
     # Both turns should have AI responses
     assert isinstance(state1["messages"][-1], AIMessage)
     assert isinstance(state2["messages"][-1], AIMessage)
+
+
+# The local model holds 8,192 tokens. A stock question built 36,435 characters (11,886 tokens) and
+# returned HTTP 500 (AF-20261221-18). About 3 characters a token, leaving room for the answer.
+PROMPT_LIMIT_CHARS = 19_500
+
+
+def _stock_prompt(monkeypatch, news_count=8):
+    """Run the stock-detail path over payloads sized like AGI's on 2026-12-21; return the prompt."""
+    import agent
+
+    checks = [{"check_id": f"passing-check-{i}", "status": "pass", "detail": "Latest row 0.1d old",
+               "checked_at": 1797764166006} for i in range(31)]
+    checks.append({"check_id": "failing-check", "status": "fail", "detail": "3d stale", "checked_at": 1797764166006})
+    evidence = {
+        "status": "ok",
+        "decision": {"quality_snapshot": {"status": "fail", "checks": checks, "scope": "current"},
+                     "model_versions": [{"name": "m" * 200}] * 4, "data_watermarks": {"session": "w" * 1400},
+                     "decision_key": "k" * 57},
+        "evidence": [{"evidence_key": f"component:{i}", "relation": "supports", "metric": "technical_score",
+                      "value_json": '{"value": 50, "scale": "0-100"}', "note": "component score " * 6,
+                      "source_table": "unified_recommendations", "source_ref": "AGI:2026-12-21" * 6}
+                     for i in range(9)],
+        "outcomes": [{"horizon_days": h, "note": "n" * 220} for h in (1, 5, 15)],
+    }
+    screeners = [{"screener_name": f"Screener number {i} " + "x" * 90, "source": "trendlyne",
+                  "inferred_sentiment": "bullish", "inferred_category": "fundamental"} for i in range(35)]
+    signals = {
+        "symbol": "AGI",
+        "unified_signals": [{"signal_date": "2026-12-21", "signal_source": "technical", "signal_type": "Bullish",
+                             "entry_price": 700.0, "target_price": 750.0, "stop_loss": 680.0,
+                             "confidence_score": None, "reasoning": "s" * 1000} for _ in range(10)],
+        "technical_signals": [{"date": f"2026-12-{21 - i}", "rsi": 40 + i, "signals": ["p" * 60] * 5}
+                              for i in range(5)],
+        "confluence": {"confluence_score": 11.0, "screener_names": ["n" * 60] * 8, "trade_reasoning": "t" * 300},
+    }
+    payloads = {
+        "get_stock_fundamentals": {"symbol": "AGI", "name": "AGI Greenpac", "note": "f" * 420},
+        "get_live_price": {"price": 700.0},
+        "get_stock_signals": signals,
+        "get_screener_membership": screeners,
+        "get_news_sentiment": {"total": news_count, "items": [{"title": "t" * 160} for _ in range(news_count)]},
+        "get_quant_scores": [{"momentum_score": 1.0, "note": "q" * 260}],
+        "get_unified_recommendation": {"classification": "Hold", "unified_score": 39.34, "note": "u" * 560},
+        "get_decision_evidence": evidence,
+        "web_search_stock": [],
+    }
+    for name, value in payloads.items():
+        monkeypatch.setattr(agent, name, lambda *a, _v=value, **k: _v)
+    monkeypatch.setattr(agent, "ontology_context", lambda *a, **k: {"pack": "o" * 3200})
+    monkeypatch.setattr(agent, "get_llm", lambda: None)
+    seen = []
+    monkeypatch.setattr(agent, "invoke_with_retry",
+                        lambda _llm, prompt: seen.append(prompt) or MagicMock(content="answer"))
+
+    state = {"messages": [MagicMock(content="Give me the stock profile of AGI")],
+             "intent": "stock_detail", "stock_symbol": "AGI"}
+    state.update(agent.execute_tools(state, db_path=None))
+    agent.synthesize_answer(state)
+    return seen[0]
+
+
+def test_stock_prompt_fits_the_local_model(monkeypatch):
+    prompt = _stock_prompt(monkeypatch)
+    assert len(prompt) <= PROMPT_LIMIT_CHARS
+    assert '"classification":"Hold"' in prompt
+    assert '"total":35' in prompt and "Screener number 34 " not in prompt
+    assert "failing-check" in prompt and "passing-check-0" not in prompt
+    assert "component:8" in prompt, "the evidence rows must survive the trim, not be cut off the end"
+
+
+def test_long_signal_reasons_do_not_push_later_sections_off_the_end(monkeypatch):
+    prompt = _stock_prompt(monkeypatch)
+    for header in ("### Screener Memberships", "### News Sentiment", "### Quant Scores", "### Decision Evidence"):
+        assert header in prompt
+    assert '"date":"2026-12-21","rsi":40' in prompt
+    assert "cut here to fit the model" not in prompt
+
+
+def test_oversized_data_is_cut_visibly_and_keeps_the_verdict(monkeypatch):
+    prompt = _stock_prompt(monkeypatch, news_count=500)
+    assert len(prompt) <= PROMPT_LIMIT_CHARS
+    assert '"classification":"Hold"' in prompt
+    assert "cut here to fit the model" in prompt
