@@ -496,6 +496,22 @@ def fetch_indices(conn) -> None:
             print(f"[BACKFILL] ERROR {label}: {e}")
 
 
+def _without_official_bars(conn, records: list, since) -> list:
+    """Drop Yahoo bars for sessions the exchange file already holds.
+
+    Yahoo scales every bar before a rights issue, with auto_adjust=False too, so filling a hole after the
+    ex-date stored a false 1-7% dip (AF-20261222-70). reconcile_stock_ohlcv_from_bhavcopy.fill_gaps fills those
+    holes every evening from the exchange's own prices, on the basis of the bars stored around them."""
+    try:
+        official = {(r[0], str(r[1])[:10]) for r in conn.execute(
+            "SELECT symbol, date FROM nse_universe_history WHERE date >= ? AND series IN ('EQ', 'BE') AND close > 0",
+            (since,)).fetchall()}
+    except Exception:
+        conn.rollback()
+        return records
+    return [r for r in records if (r[0], str(r[1])[:10]) not in official]
+
+
 def gap_fill(conn, lookback_days: int = 30) -> None:
     """Fetch only missing trading days for symbols already in stock_ohlcv."""
     from datetime import datetime, timedelta
@@ -557,6 +573,7 @@ def gap_fill(conn, lookback_days: int = 30) -> None:
                     new_recs = [r for r in recs if r[1] not in existing.get(symbol, set())]
                     records.extend(new_recs)
 
+            records = _without_official_bars(conn, records, cutoff_d) if records else records
             if records:
                 _upsert(conn, records)
                 total_filled += len(records)
