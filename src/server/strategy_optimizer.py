@@ -19,7 +19,7 @@ Requirements:
 Run:  python strategy_optimizer.py
       python strategy_optimizer.py --iterations 500
       python strategy_optimizer.py --dry-run      # show weights without saving
-      python strategy_optimizer.py --apply         # also writes to screener_master
+      python strategy_optimizer.py --apply         # also writes the live weights (a person's decision)
 """
 
 import os, sys, json, datetime, argparse, warnings
@@ -460,7 +460,7 @@ class StrategyOptimizer:
     # ──────────────────────────────────────────────────────────────────────────
 
     def run(self, horizon_days: int = 15, max_iterations: int = 300,
-            dry_run: bool = False, apply: bool = True):
+            dry_run: bool = False, apply: bool = False):
         print(f"[Optimizer] Starting at {datetime.datetime.now()}")
         result = self.optimise(horizon_days=horizon_days, max_iterations=max_iterations)
         if not result:
@@ -531,9 +531,11 @@ class StrategyOptimizer:
             return result
 
         self.save_to_history(result, overrides)
-        self.apply_to_scoring_engine(result)
         if apply:
+            self.apply_to_scoring_engine(result)
             self.apply_screener_overrides(overrides)
+        else:
+            print("[Optimizer] Proposal saved to screener_weight_history; live weights unchanged (pass --apply to write them).")
 
         print("[Optimizer] Done.")
         return result
@@ -544,7 +546,7 @@ class OptimizeRequest(BaseModel):
     horizon_days: int = 15
     iterations: int = 300
     dry_run: bool = False
-    apply: bool = True
+    apply: bool = False
 
 
 def run_optimizer(req: OptimizeRequest):
@@ -565,8 +567,8 @@ if __name__ == "__main__":
     parser.add_argument("--horizon",    type=int,  default=15)
     parser.add_argument("--iterations", type=int,  default=300)
     parser.add_argument("--dry-run",    action="store_true")
-    parser.add_argument("--apply",      action="store_true", default=True,
-                        help="Apply screener overrides to screener_master (default: true)")
+    parser.add_argument("--apply",      action="store_true", default=False,
+                        help="Write the weights scoring_engine.py and screener_master use (default: propose only)")
     parser.add_argument("--no-apply",   dest="apply", action="store_false")
     args = parser.parse_args()
 

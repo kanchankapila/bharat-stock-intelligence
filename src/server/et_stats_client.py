@@ -79,6 +79,8 @@ HEADERS = {
 }
 
 RATE_LIMIT_SEC = 0.3
+# Threads per run, each keeping its own RATE_LIMIT_SEC pause (~0.3 s request + 0.3 s pause = ~5 req/s).
+ET_STATS_WORKERS = 3
 
 _RESULT_KEY = {
     "Balance": "resultBalanceSheet",

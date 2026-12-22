@@ -1,8 +1,9 @@
 import json
-from collections import Counter
+from collections import Counter, OrderedDict
 import logging
 import os
 import sys
+import threading
 from typing import Annotated, TypedDict
 import operator
 
@@ -431,6 +432,29 @@ If data has a staleness warning, mention the date of the data.
     return {"messages": [AIMessage(content=response.content)]}
 
 
+MAX_CONVERSATIONS = 50
+
+
+class RecentConversations(MemorySaver):
+    """Keeps the most recently used conversations. Every page load opens a new one, and MemorySaver
+    alone holds them all until the process restarts."""
+
+    def __init__(self):
+        super().__init__()
+        self._recent: OrderedDict[str, None] = OrderedDict()
+        self._recent_lock = threading.Lock()
+
+    def put(self, config, checkpoint, metadata, new_versions):
+        saved = super().put(config, checkpoint, metadata, new_versions)
+        thread_id = config["configurable"]["thread_id"]
+        with self._recent_lock:
+            self._recent[thread_id] = None
+            self._recent.move_to_end(thread_id)
+            while len(self._recent) > MAX_CONVERSATIONS:
+                self.delete_thread(self._recent.popitem(last=False)[0])
+        return saved
+
+
 def build_graph(db_path: str = DB_PATH):
     """Build and compile the LangGraph agent."""
 
@@ -447,5 +471,4 @@ def build_graph(db_path: str = DB_PATH):
     graph.add_edge("execute_tools", "synthesize_answer")
     graph.add_edge("synthesize_answer", END)
 
-    memory = MemorySaver()
-    return graph.compile(checkpointer=memory)
+    return graph.compile(checkpointer=RecentConversations())

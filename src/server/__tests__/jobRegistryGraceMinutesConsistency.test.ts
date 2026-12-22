@@ -206,7 +206,7 @@ describe('JOB_REGISTRY.graceMinutes consistency', () => {
     // have no Worker/lockDuration of their own to measure.
     'event-triggers', 'breakout-classifier-train',
   ];
-  const mlWeeklyRetrainSubsteps = ['ml-ensemble-train', 'strategy-optimizer', 'exit-policy-train', 'backtest-optimizer'];
+  const mlWeeklyRetrainSubsteps = ['ml-ensemble-train', 'exit-policy-train'];
   const eventDrivenIds = ['ai-signals'];
 
   it('driving-job list covers every scheduled JOB_REGISTRY entry not already special-cased', () => {

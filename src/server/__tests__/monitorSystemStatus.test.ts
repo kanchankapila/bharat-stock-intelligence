@@ -15,7 +15,7 @@ vi.mock('../dbAsync', () => ({
       return { t: '2026-08-04' };
     }
     if (sql.includes('market_regimes')) return { t: '2026-07-05T11:12:07.704Z' };
-    if (sql.includes('screener_weight_history')) return { t: '2026-11-29T07:40:28.165Z' };
+    if (sql.includes('model_registry')) return { t: '2026-11-29T07:40:28.165Z' };
     return { t: null };
   }),
   dbAll: vi.fn(async (sql: string) => {
@@ -86,6 +86,13 @@ describe('getSystemStatus (extracted)', () => {
     expect(ratios!.lastSuccessAt).toBe('2026-10-03T00:47:56.000Z');
   });
 
+  it('counts no whole tables when the caller does not show the stats', async () => {
+    vi.mocked(dbGet).mockClear();
+    await getSystemStatus(new Date('2026-08-09T06:00:00Z'), { withStats: false });
+    const counts = vi.mocked(dbGet).mock.calls.map(([sql]) => sql).filter(sql => /COUNT\(/i.test(sql));
+    expect(counts).toEqual([]);
+  });
+
   it('uses schema-scoped, normalized planner estimates for large-table stats', async () => {
     vi.mocked(dbGet).mockClear();
     await getSystemStatus();
@@ -130,7 +137,7 @@ describe('getSystemStatus (extracted)', () => {
   it('reports the failed attempt time separately from the last successful output time', async () => {
     jobHeartbeatRows.length = 0;
     jobHeartbeatRows.push({
-      job_name: 'strategy-optimizer',
+      job_name: 'ml-ensemble-train',
       last_status: 'failed',
       last_run_at: new Date('2026-12-06T05:00:00Z').getTime(),
       last_success_at: new Date('2026-11-29T07:40:28.165Z').getTime(),
@@ -140,8 +147,8 @@ describe('getSystemStatus (extracted)', () => {
     });
 
     const status = await getSystemStatus(new Date('2026-12-10T12:00:00Z'));
-    const optimizer = status.find(s => s.id === 'strategy-optimizer');
-    expect(optimizer).toMatchObject({
+    const training = status.find(s => s.id === 'ml-ensemble-train');
+    expect(training).toMatchObject({
       runState: 'failed',
       lastRunAt: '2026-11-29T07:40:28.165Z',
       lastFailureAt: '2026-12-06T05:00:00.000Z',

@@ -95,6 +95,8 @@ function mapRecToScoredStock(rec: any): ScoredStock {
   if (reasons.length === 0 && rec.trade_reasoning) {
     reasons = [{ name: rec.trade_reasoning, sentiment, source: 'unified' }];
   }
+  // superjson hands a Date to the page as a Date, and the page reads an ISO string.
+  const generatedAt = rec.generated_at ?? rec.computed_at;
   // Stored raw scores are not the normalized, gated and weighted contributions to this row.
   // A paused engine can have the largest raw value, so no driver can be inferred from them.
   return {
@@ -106,7 +108,7 @@ function mapRecToScoredStock(rec: any): ScoredStock {
     positive_count: rec.bullish_screener_count ?? 0,
     negative_count: rec.bearish_screener_count ?? 0,
     reasons,
-    last_updated:   rec.generated_at ?? rec.computed_at,
+    last_updated:   generatedAt instanceof Date ? generatedAt.toISOString() : generatedAt,
     position_size_pct: null,
     research_position_size_pct: Number.isFinite(rec.position_size_pct) ? rec.position_size_pct : null,
     position_sizing_status: 'UNVALIDATED',

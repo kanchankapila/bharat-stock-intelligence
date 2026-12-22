@@ -13266,4 +13266,37 @@ Origin: the owner asked whether the critical `.md` files are correct and not sta
 - Second part, fetchers and pages, in a separate pull request: India VIX stored under the wrong day (AF-20261222-20), delivery percent taken from a bond row and failures that exited 0 (-21), six writers storing times 5.5 hours ahead (-22), an empty and not long-only Today's Picks (-23), four wrong statements on recommendation pages (-24).
 - NSE has not published the 2027 holidays (its own list read today). A nightly fetcher now loads them when it does (AF-20261221-09).
 - `timeFormat.test.ts` read the clock twice and failed on CI when a millisecond passed; its clock is now frozen.
+- Live check after the 14:03 IST restart: the four pages load real data, so -14, -23 and -24 are closed. It found three more faults: an index listed as a stock (AF-20261222-50), a missing time on Top Rated (-51) and a Decision Matrix read that sorted all history (-52). -12, -13, -15 and -16 wait for the evening run.
 - 2026-12-22: renamed companies and 13 retired spellings (LARSEN, NESTLE) counted once in the factor and breakout panels, PR 164. Factor results did not move; the breakout before/after run follows (AF-20261222-10). The old ticker was also booked as a -100% loss at the rename.
+
+## 2026-12-22 (Claude, cloud) - safety fixes from the architecture review (AF-20261222-80 to -83)
+
+- Nothing on a schedule rewrites live weights any more; the optimiser agent reports proposals and the two optimisers run by hand. Scores are unchanged by this.
+- Added a checked frontend release (`npm run web:release`), an outside heartbeat, and a verified second backup copy. Each is off until its line is in `.env`.
+- Not run here: anything against production, and nothing on Windows.
+
+## 2026-12-22 (Claude, cloud thread) - price corrections, LightGBM 4.7.0, invalid live screener returns
+
+- 262 wrong closes in `stock_ohlcv` set to the official bar after a fresh backup and a dry run (AF-20261221-12). 63 volume-only bars followed; 1,167 other bars need a different repair.
+- LightGBM 4.7.0 installed on the production machine: all 11 saved models predict identically to 4.6.0 (largest difference 0.0); `ml-api` restarted 14:12 IST.
+- The live screener's NaN figures came from blank 15-minute bars and from backtests that booked a trade with no return (AF-20261222-26).
+
+## 2026-12-22 (Claude, cloud) - the 15-minute Telegram plan alerts
+
+- The platform only sends to Telegram; it reads no channel. The 15-minute message is `planGuardAlerts.ts`: stops, targets, gaps and bad news on published Buys. `telegram_report_log` keeps every text with its time, so the history can be graded without a new table.
+- Fixed on a branch: news between the evening publication and 05:30 IST (all weekend after a Friday run) was never flagged (AF-20261222-60); a refused alert was recorded as sent, and an empty 09:15 cancelled the opening summary (AF-20261222-61).
+- Do the alerts predict anything? Frozen test, run once on production 14:17 IST, valid: none of the four types is proven at one session (AF-20261222-62). No score changes.
+- Production log, 35 days: no message was refused and the opening summary went out on every session since 2026-11-27, so AF-20261222-61 closes a gap that had not yet done harm.
+
+## 2026-12-22 (Claude, cloud) - memory review of the server's caches
+
+- PR 171 merged as f4758f1b. Every module-level cache in `src/server` was read for growth without a limit. The shared cache kept long-lived answers in the server although Redis had them (AF-20261222-47). No measured leak yet: that needs readings hours apart.
+- Two lifetimes were given in milliseconds to a function that counts seconds (AF-20261222-48).
+- The query that fails on `computed_at = CURRENT_DATE` is not in this repository or its history (AF-20261222-49).
+- Evening run of 2026-12-22 read back: -12, -13, -15, -16 and -22 closed. "Alpha vs Nifty" at 5 sessions now reads -0.84, not -1.11. Every trial ranking is still below zero after costs.
+- After the 00:37 IST restart on 2026-12-23: the index filter works (-50 closed). The first Decision Matrix request still took 18 s, so its query was rewritten to pick the keys first (-52).
+
+## 2026-12-23 (Claude, cloud) - the failing database query was our own tests
+
+- The 428 `text = date` errors were one stray query and 427 from `test_outcome_resolver.py`, whose fixtures stored dates as text. The batch path had gone untested there. Fixed (AF-20261222-49, first recorded with the wrong cause).
+- 2026-12-23: nine new advisories stopped CI. Four packages updated and `cheerio` removed (AF-20261223-01); production needs `npm install` before its next restart.

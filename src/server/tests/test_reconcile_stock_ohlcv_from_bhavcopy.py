@@ -236,6 +236,31 @@ class TestReconcileSeriesFilter:
         assert row is None
 
 
+    def test_a_held_non_eq_bar_is_corrected_to_the_official_one(self):
+        """AF-20261222-70: MACPOWER traded in BE and kept Yahoo's bar, open equal to close."""
+        conn = _make_conn()
+        _seed_master(conn, 'MACPOWER', 'MOVED')
+        _seed_bhavcopy(conn, '2026-09-03', 'MACPOWER', 904.1, 905.5, 904.1, 905.1, 1000, series='BE')
+        _seed_bhavcopy(conn, '2026-09-03', 'MOVED', 50.0, 52.0, 49.0, 51.0, 700, series='EQ')
+        _seed_bhavcopy(conn, '2026-09-03', 'MOVED', 40.0, 42.0, 39.0, 41.0, 5, series='BZ')
+        yahoo = ("INSERT INTO stock_ohlcv (symbol, date, open, high, low, close, volume, is_suspect) "
+                 "VALUES (?, ?, 903.58, 903.97, 902.58, 903.58, 1000, 0)")
+        for sym, day in (('MACPOWER', '2026-09-03'), ('MACPOWER', '2026-09-02'), ('MOVED', '2026-09-03')):
+            conn.execute(yahoo, (sym, day))
+        conn.commit()
+        bar = lambda sym, day: tuple(round(v, 2) for v in tuple(conn.execute(
+            "SELECT open, high, low, close, volume FROM stock_ohlcv WHERE symbol=? AND date=?", (sym, day)).fetchone()))
+
+        rec.reconcile(conn, trade_date='2026-09-03', overwrite=False)
+        assert bar('MACPOWER', '2026-09-03') == (903.58, 903.97, 902.58, 903.58, 1000)
+
+        result = rec.reconcile(conn, trade_date='2026-09-03')
+        assert result['corrected_non_eq'] == 1
+        assert bar('MACPOWER', '2026-09-03') == (904.1, 905.5, 904.1, 905.1, 1000)
+        assert bar('MACPOWER', '2026-09-02')[3] == 903.58                 # only the session being reconciled
+        assert bar('MOVED', '2026-09-03') == (50.0, 52.0, 49.0, 51.0, 700)  # EQ wins when both series print
+
+
 class TestReconcileUniverseScoping:
     def test_eq_series_symbol_outside_nse_stocks_is_excluded(self):
         """Live-checked 2026-09-03 (date 2026-09-02): bhavcopy's EQ series alone carries

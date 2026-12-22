@@ -1,4 +1,6 @@
-import * as cheerio from 'cheerio';
+import { selectAll, selectOne } from 'css-select';
+import { textContent } from 'domutils';
+import { parseDocument } from 'htmlparser2';
 
 export interface TrendlyneChecklistItem {
   question: string;
@@ -19,35 +21,35 @@ export interface TrendlyneChecklistResult {
  * (despite the "clientapi" path segment, this returns HTML, not JSON).
  */
 export function parseChecklistHtml(html: string): TrendlyneChecklistResult | null {
-  const $ = cheerio.load(html);
   const checklistData: Record<string, TrendlyneChecklistItem[]> = {};
   let yesCount = 0;
   let total = 0;
 
-  $('.checklist-content-header').each((_, headerEl) => {
-    const $header = $(headerEl);
-    // The category name is the header's own text; strip the nested count-badge
-    // span (`.stock-checklist-header`) before reading it.
-    const categoryName = $header.clone().find('span').remove().end().text().trim();
-    if (!categoryName) return;
+  for (const header of selectAll('.checklist-content-header', parseDocument(html))) {
+    // The category name is the header's own text, without the nested count-badge
+    // span (`.stock-checklist-header`).
+    const categoryName = textContent(header.children.filter(c => !('name' in c && c.name === 'span'))).trim();
+    if (!categoryName || !header.parent) continue;
 
     const items: TrendlyneChecklistItem[] = [];
-    const $block = $header.parent(); // div.p-y-1.col-xs-12 wrapping this category
-    $block.find('.checklist-content-insight').each((_, insightEl) => {
-      const $insight = $(insightEl);
-      const question = $insight.find('.checklist-content-insight-question').text().trim();
-      if (!question) return;
-      const answerText = $insight.find('.sprite-checklist-check').text().trim().toUpperCase();
-      const answer = answerText.includes('YES');
+    // header.parent: div.p-y-1.col-xs-12 wrapping this category
+    for (const insight of selectAll('.checklist-content-insight', header.parent)) {
+      const text = (selector: string) => {
+        const el = selectOne(selector, insight);
+        return el ? textContent(el).trim() : '';
+      };
+      const question = text('.checklist-content-insight-question');
+      if (!question) continue;
+      const answer = text('.sprite-checklist-check').toUpperCase().includes('YES');
       items.push({ question, answer });
       total += 1;
       if (answer) yesCount += 1;
-    });
+    }
 
     if (items.length > 0) {
       checklistData[categoryName] = items;
     }
-  });
+  }
 
   if (total === 0) return null;
 

@@ -25,6 +25,8 @@ from __future__ import annotations
 import sys
 import time
 import random
+from collections import deque
+from concurrent.futures import ThreadPoolExecutor
 
 
 class _WafBlocked:
@@ -155,6 +157,38 @@ def retry_post(session_or_requests, url: str, retries: int = 3, backoff_base: fl
             print(f"[RETRY] POST {url} attempt {attempt}/{retries} failed ({e}); retrying in {sleep_s:.1f}s")
             time.sleep(sleep_s)
     raise last_exc  # type: ignore[misc]
+
+
+def fetch_ahead(items, fetch, workers: int):
+    """Run `fetch(item)` on `workers` threads and yield (item, result, error) in input order.
+
+    Only the request runs on a thread. The caller's loop body stays on the calling thread, so its
+    database connection and writes stay serial. At most 2 * workers items are started ahead of the
+    caller, so a caller that stops early leaves few requests behind and few payloads in memory.
+
+    Not for Trendlyne or NSE: both limit how much we ask in total (`cap_to_run_budget`), so asking
+    faster only reaches the refusal sooner.
+    """
+    pending: deque = deque()
+
+    def settle():
+        item, future = pending.popleft()
+        try:
+            return item, future.result(), None
+        except Exception as exc:
+            return item, None, exc
+
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        try:
+            for item in items:
+                pending.append((item, pool.submit(fetch, item)))
+                if len(pending) >= workers * 2:
+                    yield settle()
+            while pending:
+                yield settle()
+        finally:
+            for _, future in pending:
+                future.cancel()
 
 
 class FetchTracker:

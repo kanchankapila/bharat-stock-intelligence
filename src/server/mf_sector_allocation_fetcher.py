@@ -57,6 +57,7 @@ except ImportError:
     import requests as cffi_requests
 
 from db_compat import connect, translate, executemany, read_df
+from fetch_utils import fetch_ahead
 from mf_sector_flow_fetcher import (
     ensure_schema as _legacy_ensure_schema,
     _update_macro_asset_prices,
@@ -137,6 +138,11 @@ SECTOR_NAME_MAP = {
     "real estate": "Real Estate",
     "media entertainment & publication": "Media & Entertainment",
 }
+
+
+# Each worker keeps the pause between its own requests, so the vendor sees at most this many at once.
+WORKERS = 4
+REFRESH_DAYS = 7
 
 
 class UpstreamError(RuntimeError):
@@ -265,6 +271,22 @@ def load_universe(limit=None) -> list:
     return [str(v) for v in df["schemeid"].tolist()]
 
 
+def due_schemes(schemes: list, today: datetime.date) -> list:
+    """Schemes worth asking about tonight.
+
+    Funds disclose once a month, so a scheme already holding last month's portfolio has nothing new.
+    It is asked again REFRESH_DAYS later, because a fund house can correct a published portfolio.
+    """
+    newest_month = (today.replace(day=1) - datetime.timedelta(days=1)).replace(day=1)
+    df = read_df(
+        "SELECT DISTINCT schemeid FROM mf_scheme_sector_allocation "
+        "WHERE holding_date::text >= ? AND fetched_at >= ?",
+        params=(newest_month.isoformat(), (today - datetime.timedelta(days=REFRESH_DAYS)).isoformat()),
+    )
+    current = {str(v) for v in df["schemeid"]}
+    return [s for s in schemes if s not in current]
+
+
 # ---------------------------------------------------------------------------
 # Capture
 # ---------------------------------------------------------------------------
@@ -315,7 +337,7 @@ def save_rows(schemeid: str, rows: list) -> None:
         "VALUES (?, ?, ?, ?, ?, ?, ?) "
         "ON CONFLICT (schemeid, holding_date, sector) DO UPDATE SET "
         "invest_pct = EXCLUDED.invest_pct, invest_value_cr = EXCLUDED.invest_value_cr, "
-        "mom_change_pct = EXCLUDED.mom_change_pct",
+        "mom_change_pct = EXCLUDED.mom_change_pct, fetched_at = now()",
         params,
     )
 
@@ -412,32 +434,42 @@ def run(refresh: bool = False, max_per_amc=None, limit_schemes=None,
         print("[MFSectorAlloc] FATAL: empty universe -- run with --refresh-amcs.")
         sys.exit(1)
 
-    ok = empty = failed = 0
-    for i, sid in enumerate(schemes, 1):
+    universe = len(schemes)
+    schemes = due_schemes(schemes, datetime.date.today())
+    current = universe - len(schemes)
+    print(f"[MFSectorAlloc] {current}/{universe} schemes already hold last month's portfolio; "
+          f"asking for {len(schemes)}.")
+
+    def capture(sid: str):
         try:
-            rows = capture_scheme(sid)
-        except UpstreamError:
+            return capture_scheme(sid)
+        finally:
+            time.sleep(sleep_s)
+
+    ok = empty = failed = 0
+    for i, (sid, rows, error) in enumerate(fetch_ahead(schemes, capture, WORKERS), 1):
+        if isinstance(error, UpstreamError):
             failed += 1
+        elif error:
+            raise error
+        elif rows is None:
+            empty += 1      # debt/index/liquid schemes report no sectors
         else:
-            if rows is None:
-                empty += 1      # debt/index/liquid schemes report no sectors
-            else:
-                save_rows(sid, rows)
-                ok += 1
+            save_rows(sid, rows)
+            ok += 1
         if i % 100 == 0:
             print(f"[MFSectorAlloc]   {i}/{len(schemes)} probed "
                   f"(ok={ok}, empty={empty}, fail={failed})")
-        time.sleep(sleep_s)
 
     print(f"[MFSectorAlloc] Captured {ok} schemes ({empty} non-equity/empty, {failed} errors).")
-    if ok == 0:
+    if ok + current == 0:
         print("[MFSectorAlloc] FATAL: zero schemes reported sector data.")
         sys.exit(1)
     # A mostly-failed run must not quietly overwrite a good month with a thin
     # one. Only reachable now that `failed` counts real upstream failures.
-    if failed > ok:
+    if failed > ok + current:
         print(f"[MFSectorAlloc] FATAL: more upstream failures ({failed}) than "
-              f"successful captures ({ok}) -- refusing to aggregate.")
+              f"schemes with data ({ok + current}) -- refusing to aggregate.")
         sys.exit(1)
 
     if aggregate_and_propagate() == 0:

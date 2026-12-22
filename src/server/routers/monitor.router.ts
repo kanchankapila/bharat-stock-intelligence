@@ -163,9 +163,6 @@ async function probeLastRunAt(scriptId: ScriptId): Promise<string | null> {
     case 'ml-ensemble-train':
       row = await dbGet("SELECT MAX(trained_at) as t FROM model_registry WHERE model_name='ensemble'");
       break;
-    case 'strategy-optimizer':
-      row = await dbGet("SELECT MAX(snapshot_at) as t FROM screener_weight_history");
-      break;
     case 'ohlcv-backfill':
       row = await dbGet("SELECT MAX(date) as t FROM stock_ohlcv");
       break;
@@ -267,10 +264,6 @@ async function getScriptStats(scriptId: ScriptId): Promise<Record<string, number
         const m = await dbGet("SELECT cv_roc_auc, training_samples FROM model_registry WHERE model_name='ensemble' ORDER BY trained_at DESC LIMIT 1") as any;
         return m ? { auc: m.cv_roc_auc?.toFixed(4) ?? 'N/A', samples: m.training_samples } : {};
       }
-      case 'strategy-optimizer': {
-        const w = await dbGet("SELECT optimized_win_rate, improvement_pct FROM screener_weight_history ORDER BY snapshot_at DESC LIMIT 1") as any;
-        return w ? { winRate: (w.optimized_win_rate * 100).toFixed(1) + '%', improvement: w.improvement_pct?.toFixed(2) + '%' } : {};
-      }
       case 'ohlcv-backfill':
         // Display-only magnitudes — a live COUNT(*) here scanned the 42M-row hypertable on
         // every dashboard refresh (AF-20260902-16). The planner's own estimates
@@ -337,7 +330,9 @@ async function getScriptStats(scriptId: ScriptId): Promise<Record<string, number
   }
 }
 
-export async function getSystemStatus(now: Date = new Date()) {
+/** `withStats: false` skips the display-only row counts. The watchdog and digest never read them, and they
+ *  count whole tables (signal_outcomes, technical_signals) on every sweep. */
+export async function getSystemStatus(now: Date = new Date(), { withStats = true }: { withStats?: boolean } = {}) {
   const runStates: Record<string, string> = {};
   const heartbeatByName = new Map<string, {
     lastStatus: string | null;
@@ -393,7 +388,7 @@ export async function getSystemStatus(now: Date = new Date()) {
     // rather than the total round-trip count.
     const [lastRunProbe, stats, sessions] = await Promise.all([
       getLastRunAt(s.id as ScriptId),
-      getScriptStats(s.id as ScriptId),
+      withStats ? getScriptStats(s.id as ScriptId) : {},
       // Holiday-aware lateness (2026-09-14): a sessionless weekday inside the window is a
       // trading holiday the skip family was planned to idle through, not a miss. Cached in
       // jobHeartbeat.ts, so this adds no extra DB load beyond the first caller per 15 min.
@@ -911,7 +906,7 @@ export const monitorRouter = router({
     .query(async () => {
       const runs = await dbAll<any>(
         "SELECT id, run_name, start_date, end_date, total_return_pct, win_rate, sharpe_ratio, alpha_pct, total_trades, strategy_config_json " +
-        "FROM backtesting_runs WHERE run_name LIKE 'live_screener_%' ORDER BY run_at DESC LIMIT 50"
+        "FROM backtesting_runs WHERE run_name LIKE 'live_screener_%' AND total_return_pct <> 'NaN' ORDER BY run_at DESC LIMIT 50"
       );
       return runs;
     }),
@@ -949,7 +944,9 @@ export const monitorRouter = router({
           "SELECT symbol, filter_key, price, change_per, volume FROM live_screener_appearances WHERE run_id = ?",
           [latestRun.id]
         ),
-        dbAll<{ filter_key: string; session_count: number; win_rate: number; avg_return: number }>(
+        // Reads every resolved outcome (3 to 5 s) on a page that asks again every 30 s, and the numbers
+        // change only when live_screener_resolver.py runs.
+        fetchWithCache(`live-screener:filter-stats:${MIN_FILTER_SESSIONS}`, () => dbAll<{ filter_key: string; session_count: number; win_rate: number; avg_return: number }>(
           // One value per session, then the average: the same match is stored every 15 minutes, so
           // counting rows let a single day pass as a track record (AF-20261209-15).
           `SELECT filter_key, COUNT(*) as session_count, AVG(win_rate) as win_rate, AVG(avg_return) as avg_return
@@ -957,12 +954,12 @@ export const monitorRouter = router({
                         AVG(CASE WHEN return_intraday > 0 THEN 1.0 ELSE 0.0 END) as win_rate,
                         AVG(return_intraday) as avg_return
                  FROM live_screener_outcomes
-                 WHERE return_intraday IS NOT NULL
+                 WHERE return_intraday IS NOT NULL AND return_intraday <> 'NaN'
                  GROUP BY filter_key, SUBSTR(appeared_at, 1, 10)) per_session
            GROUP BY filter_key
            HAVING COUNT(*) >= ?`,
           [MIN_FILTER_SESSIONS]
-        ),
+        ), 1800),
         dbGet<{ created_at: string }>("SELECT created_at FROM live_screener_runs WHERE id = ?", [latestRun.id]),
       ]);
 

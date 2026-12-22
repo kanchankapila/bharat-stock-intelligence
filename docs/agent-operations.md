@@ -25,8 +25,21 @@ check it with the TypeScript compiler before acting on it.
 ## Services
 
 Production pm2 runs six long-lived processes (`npm start` starts four of them in dev mode: all but `engine-worker` and `bqa-scheduler`). Server `.ts` is not
-hot-reloaded: a change to one service is not live in another until that service restarts. Browser files are the exception: `bharat-server` serves
-them through Vite in middleware mode, so a saved `.tsx` or `.css` is live at once, and one that fails to compile blanks the app for the user.
+hot-reloaded: a change to one service is not live in another until that service restarts. Browser files follow `SERVE_FRONTEND` in `.env`:
+
+- `SERVE_FRONTEND=build`: `bharat-server` serves `dist/`. `npm run web:release` type-checks, builds, opens the page in a browser and publishes; a failure
+  leaves the live site alone. No restart needed. `npm run web:release -- --rollback` returns to the previous release.
+- unset or `vite`: Vite serves the working tree, so a saved `.tsx` or `.css` is live at once, and one that fails to compile blanks the app for the user.
+
+### Alerts and backup copy that survive this machine
+
+All are off until set in `.env`. Treat the two URLs as passwords.
+
+| Setting | Effect | Takes effect |
+|---|---|---|
+| `HEALTHCHECK_PLATFORM_URL` | `bharat-server` pings it every 5 minutes, or `<url>/fail` when the database does not answer. The outside service alerts when pings stop (sleep, power loss, pm2 down) | `bharat-server` restart |
+| `HEALTHCHECK_BACKUP_URL` | `scripts/backup_pg.py` pings it after each backup, `<url>/fail` on a failure | re-register `pg-backup-nightly` from `ecosystem.config.cjs` (pm2 stores the environment) |
+| `PG_BACKUP_COPY_DIR` | Each verified dump is copied to this existing folder and read back; the newest 3 are kept (`PG_BACKUP_COPY_RETENTION`) | same |
 
 | pm2 name | Entry point | Port (env var) | Purpose |
 |---|---|---|---|

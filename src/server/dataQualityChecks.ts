@@ -55,6 +55,9 @@ export interface DataQualityCheck {
    *  correct-by-design freshness checks, and 3 of these genuine invariant assertions -- as
    *  "proves nothing". */
   assertsStaticProperty?: true;
+  /** For an invariant whose query reads whole tables: the 15-minute sweep reuses a pass younger than this
+   *  instead of scanning again. Only a pass is reused, so a failure is still re-read every sweep. */
+  reusePassForMs?: number;
   evaluate: (row: Record<string, any> | undefined, now: Date) => { status: DataQualityStatus; detail: string };
 }
 
@@ -2038,6 +2041,7 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
     // collisions, and its detail changed in the same run. Marked assertsStaticProperty
     // 2026-09-24 so dq-uninformative-checks stops reading its correct green as "cannot fail".
     assertsStaticProperty: true,
+    reusePassForMs: 6 * 3600_000,
     // 'technical' vs 'TECHNICAL' were two different producers for months. Any consumer filtering
     // one silently dropped the other, and reward_engine.py's exclusion list fell straight
     // through the gap. Renamed to 'technical_scan' 2026-08-12 (migration 1786930000000).
@@ -2094,6 +2098,7 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
     category: 'signals',
     critical: false,
     assertsStaticProperty: true,
+    reusePassForMs: 6 * 3600_000,
     // terminal_pct2 (fixed ±2% terminal) and path_barrier (path-based MFE) are NOT comparable:
     // measured live, the same calendar window gave 88–91% vs 41–44% win rates purely from the
     // label convention. A source carrying both would make its own win rate meaningless, and
@@ -4439,6 +4444,34 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
       return { status: 'pass', detail: `Backup ${d} days old (full archive read at write time).` };
     },
   },
+  {
+    id: 'pg-backup-copy-recency',
+    label: 'A verified copy of the backup exists outside the backup disk',
+    category: 'infra',
+    critical: false,
+    // The nightly dump shares a disk with the database, so one disk failure loses both
+    // (AF-20261017-11). backup_pg.py copies it to PG_BACKUP_COPY_DIR and reads the copy back.
+    sql: `SELECT last_error, to_timestamp(last_success_at/1000) AS last_success_at
+            FROM job_heartbeat
+           WHERE job_name = 'pg-backup-copy'`,
+    evaluate: (row, now) => {
+      if (!row) {
+        return {
+          status: 'warn',
+          detail: 'No second copy has ever been made. Set PG_BACKUP_COPY_DIR in .env to a folder on another disk.',
+        };
+      }
+      const age = daysStale(row.last_success_at, now);
+      if (age == null || age > 52 / 24) {
+        return {
+          status: 'warn',
+          detail: `${age == null ? 'No second copy has ever succeeded' : `Last good second copy was ${age.toFixed(1)} days ago`}` +
+                  ` (${String(row.last_error ?? 'no error recorded').slice(0, 300)}).`,
+        };
+      }
+      return { status: 'pass', detail: `Second copy ${age.toFixed(1)} days old, read back after copying.` };
+    },
+  },
 
   // NOTE: 'deploy-drift' and 'port-drift' checks were removed 2026-08-29 (AF-20260829-17) —
   // their underlying pm2 cron_restart apps (deploy-drift-check, port-drift-check) were
@@ -5175,12 +5208,23 @@ export const DQ_CHECK_CONCURRENCY = 2;
  *  page. A REAL outage still surfaces unchanged: after both retries the check keeps 'error'. */
 export const DQ_TRANSIENT_RETRY_DELAYS_MS = [5_000, 20_000];
 
+const recentPasses = new Map<string, { at: number; detail: string }>();
+
 /** Runs every registered check and persists the latest result per check_id. Each check is
  *  isolated — a query error becomes an 'error' status for that one check, not a thrown
  *  exception that skips the rest. */
-export async function runDataQualityChecks(now: Date = new Date()): Promise<DataQualityResult[]> {
+export async function runDataQualityChecks(
+  now: Date = new Date(),
+  { reuseRecentPasses = false }: { reuseRecentPasses?: boolean } = {},
+): Promise<DataQualityResult[]> {
   await ensureTable();
   const results = await mapWithConcurrency(DATA_QUALITY_CHECKS, DQ_CHECK_CONCURRENCY, async (check) => {
+    const { id, label, category, critical } = check;
+    const recent = recentPasses.get(id);
+    if (reuseRecentPasses && recent && check.reusePassForMs && now.getTime() - recent.at < check.reusePassForMs) {
+      // Not persisted again: checked_at must keep saying when the query last ran.
+      return { id, label, category, critical, status: 'pass' as const, detail: recent.detail };
+    }
     let outcome: { status: DataQualityStatus; detail: string };
     try {
       const row = await withTransientRetry(
@@ -5193,7 +5237,9 @@ export async function runDataQualityChecks(now: Date = new Date()): Promise<Data
     }
     await persistResult(check, outcome);
     await persistCheckHeartbeat(check.id, outcome.status, outcome.detail);
-    return { id: check.id, label: check.label, category: check.category, critical: check.critical, ...outcome };
+    if (check.reusePassForMs && outcome.status === 'pass') recentPasses.set(id, { at: now.getTime(), detail: outcome.detail });
+    else recentPasses.delete(id);
+    return { id, label, category, critical, ...outcome };
   });
   await purgeOrphanResults(results.map(r => r.id));
   return results;

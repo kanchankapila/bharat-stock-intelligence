@@ -583,7 +583,9 @@ export async function runPython(
             // default: ~500MB of commit in every job on this 8-core/16-thread host. Measured
             // 2026-11-06: numpy import 499MB at 16 threads vs 242MB at 8, and a 2000x2000 matmul
             // 0.47s vs 0.49s -- hyperthreads add nothing to BLAS. An explicit env value wins.
-            OPENBLAS_NUM_THREADS: process.env.OPENBLAS_NUM_THREADS || '8',
+            // A fetcher waits on the network and does no matrix maths, so it reserves one (2026-12-22:
+            // the usual fetcher imports commit 536MB at the default and 54MB at one thread).
+            OPENBLAS_NUM_THREADS: process.env.OPENBLAS_NUM_THREADS || (script.endsWith('_fetcher.py') ? '1' : '8'),
           },
         },
       );

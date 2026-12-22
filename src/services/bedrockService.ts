@@ -23,7 +23,12 @@ function getBedrockClient() {
   return _bedrockClient;
 }
 
-const CLAUDE_MODEL_ID = process.env.BEDROCK_CLAUDE_MODEL || "anthropic.claude-3-5-sonnet-20241022-v2:0";
+// Paid per call, so there is no default model: whoever turns Bedrock on names the model they pay for.
+function bedrockModelId(): string {
+  const id = process.env.BEDROCK_CLAUDE_MODEL?.trim();
+  if (!id) throw new Error("BEDROCK_CLAUDE_MODEL is not set; Bedrock is paid and has no default model");
+  return id;
+}
 
 export interface StockAnalysis {
   sentiment: string;
@@ -88,7 +93,7 @@ Respond ONLY with valid JSON matching exactly this structure:
   try {
     const client = getBedrockClient();
     const command = new ConverseCommand({
-      modelId: CLAUDE_MODEL_ID,
+      modelId: bedrockModelId(),
       messages: [{ role: "user", content: [{ text: prompt }] }],
       inferenceConfig: {
         maxTokens: 1000,
@@ -140,7 +145,7 @@ Respond ONLY with valid JSON:
   try {
     const client = getBedrockClient();
     const command = new ConverseCommand({
-      modelId: CLAUDE_MODEL_ID,
+      modelId: bedrockModelId(),
       messages: [{ role: "user", content: [{ text: prompt }] }],
       inferenceConfig: {
         maxTokens: 500,
