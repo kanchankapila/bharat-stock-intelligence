@@ -19,10 +19,12 @@ describe('getTechnicalConfluenceSignals', () => {
   beforeEach(async () => {
     await dbRun(`DELETE FROM confluence_signals WHERE symbol = ?`, [SYM]);
     await dbRun(`DELETE FROM technical_signals WHERE symbol = ?`, [SYM]);
+    await dbRun(`INSERT INTO nse_stocks (symbol, name, status) VALUES (?, ?, 'ACTIVE') ON CONFLICT (symbol) DO NOTHING`, [SYM, SYM]);
   });
   afterEach(async () => {
     await dbRun(`DELETE FROM confluence_signals WHERE symbol = ?`, [SYM]);
     await dbRun(`DELETE FROM technical_signals WHERE symbol = ?`, [SYM]);
+    await dbRun(`DELETE FROM nse_stocks WHERE symbol = ?`, [SYM]);
   });
 
   it('returns exactly one row per symbol even when confluence_signals has multiple same-day rows', async () => {

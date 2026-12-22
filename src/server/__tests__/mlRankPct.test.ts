@@ -26,6 +26,8 @@ async function seed() {
   const params = [...complete.flatMap(([s, wp]) => [s, completeDay, wp]), ...fillers.flat(), ...partial.flatMap(([s, wp]) => [s, partialDay, wp])];
   await dbTransaction(async tx => {
     await tx.run('DELETE FROM technical_signals');
+    await tx.run(`INSERT INTO nse_stocks (symbol, name, status) SELECT s, s, 'ACTIVE' FROM unnest(?::text[]) s ON CONFLICT (symbol) DO NOTHING`,
+      [[...complete, ...partial].map(([s]) => s)]);
     await tx.run(`INSERT INTO technical_signals (symbol, date, win_probability, cmp, signal_score) VALUES ${values.join(', ')}`, params);
   });
 }
@@ -86,6 +88,17 @@ describe('mlRankPct', () => {
     expect((bySym.get('RK_E') as any).mlProbability).toBeNull();
     expect((bySym.get('RK_E') as any).researchScore).toEqual(expect.any(Number));
     expect(res.data.marketOverview.avgWinProbability).toBeNull();
+    await cacheDel('misc:trade-decision-cockpit');
+  });
+
+  it('getTradeDecisionCockpitData leaves out an index', async () => {
+    await dbTransaction(tx => tx.run(
+      'INSERT INTO technical_signals (symbol, date, cmp, signal_score) VALUES (?, ?, 100, 9)', ['NIFTYSMALLCAP', day(1)]));
+    await cacheDel('misc:trade-decision-cockpit');
+    const res: any = await caller.getTradeDecisionCockpitData();
+    const symbols = res.data.candidates.map((c: any) => c.symbol);
+    expect(symbols).toContain('RK_A');
+    expect(symbols).not.toContain('NIFTYSMALLCAP');
     await cacheDel('misc:trade-decision-cockpit');
   });
 

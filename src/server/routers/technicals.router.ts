@@ -8,7 +8,7 @@ import { alphaQuant } from "../alphaQuantClient";
 import { router, publicProcedure, adminProcedure } from "../trpc";
 import { TRPCError } from "@trpc/server";
 import { fetchWithCache } from "../cacheService";
-import { LATEST_COMPLETE_TS_DATE_SQL, latestCompleteSignalDate, ML_RANK_PCT_SQL, mlRankPctFor } from "../technicalSignalsDate";
+import { LATEST_COMPLETE_TS_DATE_SQL, latestCompleteSignalDate, ML_RANK_PCT_SQL, mlRankPctFor, isListedEquitySql } from "../technicalSignalsDate";
 
 // Next calendar day (UTC) as a 'YYYY-MM-DD' string, used to build a half-open [d, d+1) range
 // for getTechnicalConfluenceSignals below -- extracted so month/year-boundary correctness is
@@ -151,6 +151,7 @@ export const technicalsRouter = router({
             LIMIT 1
           ) cs ON true
           WHERE ts.date = ?
+            AND ${isListedEquitySql('ts.symbol')}
             AND COALESCE(cs.confluence_score, 0) >= ?
         )
         SELECT * FROM scored
