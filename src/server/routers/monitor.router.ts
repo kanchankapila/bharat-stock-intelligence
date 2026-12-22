@@ -949,7 +949,9 @@ export const monitorRouter = router({
           "SELECT symbol, filter_key, price, change_per, volume FROM live_screener_appearances WHERE run_id = ?",
           [latestRun.id]
         ),
-        dbAll<{ filter_key: string; session_count: number; win_rate: number; avg_return: number }>(
+        // Reads every resolved outcome (3 to 5 s) on a page that asks again every 30 s, and the numbers
+        // change only when live_screener_resolver.py runs.
+        fetchWithCache(`live-screener:filter-stats:${MIN_FILTER_SESSIONS}`, () => dbAll<{ filter_key: string; session_count: number; win_rate: number; avg_return: number }>(
           // One value per session, then the average: the same match is stored every 15 minutes, so
           // counting rows let a single day pass as a track record (AF-20261209-15).
           `SELECT filter_key, COUNT(*) as session_count, AVG(win_rate) as win_rate, AVG(avg_return) as avg_return
@@ -962,7 +964,7 @@ export const monitorRouter = router({
            GROUP BY filter_key
            HAVING COUNT(*) >= ?`,
           [MIN_FILTER_SESSIONS]
-        ),
+        ), 1800),
         dbGet<{ created_at: string }>("SELECT created_at FROM live_screener_runs WHERE id = ?", [latestRun.id]),
       ]);
 
