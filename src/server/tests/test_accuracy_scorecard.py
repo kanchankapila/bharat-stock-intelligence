@@ -129,6 +129,34 @@ def test_attach_alerts_puts_the_evaluated_alerts_into_the_snapshot():
     assert clean["alerts"] == []
 
 
+def _weekly(stamp, lift=0.01, ci=0.03):
+    return {"generated_at": stamp, "calibration": {}, "rows": [
+        {"arm": "published", "tier": "published", "horizon": 5, "floor": 1e8, "regime": "ALL",
+         "eff_dates": 25.0, "hit_lift": lift, "hit_ci95": ci}]}
+
+
+def test_the_weekly_lift_alert_fires_on_the_third_week_through_the_single_stored_row():
+    from pg_test_support import pg_memory_conn
+    con = pg_memory_conn()
+    con.execute('CREATE TABLE app_settings (key TEXT PRIMARY KEY, value TEXT, "updatedAt" TIMESTAMPTZ DEFAULT now())')
+    con.commit()
+    fired = []
+    for stamp in ("2026-11-30T20:00:00", "2026-12-01T20:00:00", "2026-12-02T20:00:00",      # three runs, one week
+                  "2026-12-08T20:00:00", "2026-12-15T20:00:00"):
+        out = S.attach_alerts(_weekly(stamp), S.load_previous(con))
+        S.persist_snapshot(con, out)
+        fired.append([a["code"] for a in out["alerts"]])
+    kept = S.load_previous(con)["weekly_lift"]
+    con.close()
+    assert fired == [[], [], [], [], ["published_lift_ci"]]
+    assert [w["week"] for w in kept] == ["2026-W49", "2026-W50", "2026-W51"]
+
+
+def test_a_reading_with_no_interval_does_not_break_the_weekly_alert():
+    prev = {"weekly_lift": [{"week": w, "rows": _weekly("x", None, None)["rows"]} for w in ("2026-W49", "2026-W50")]}
+    assert S.attach_alerts(_weekly("2026-12-15T20:00:00"), prev)["alerts"] == []
+
+
 # ── AF-20261008-45: Brier against a TRAILING, purged base rate, not the same-period (hindsight) one ──
 
 def _drifting(n_dates=120, per_date=200, seed=11, swings=True):
@@ -323,3 +351,19 @@ def test_printed_report_marks_own_cost_low_data_even_when_the_flat_cost_flag_is_
     line = [l for l in buf.getvalue().splitlines() if l.lstrip().startswith("published")][0]
     flat, own = line.split("|")
     assert "LOW-DATA" not in flat and "LOW-DATA" in own
+
+
+def test_the_scorecard_arms_follow_the_vix_adjusted_regime(monkeypatch):
+    from pg_test_support import pg_memory_conn
+    con = pg_memory_conn()
+    sess = _seed(con, n_sess=60, calls_last=10)
+    con.execute("UPDATE unified_recommendations_history SET regime = 'HIGH_VOL'")
+    con.execute("CREATE TABLE macro_asset_prices (date DATE, symbol TEXT, close DOUBLE PRECISION)")
+    con.execute("INSERT INTO macro_asset_prices VALUES ('2020-01-01', 'INDIAVIX', 12.0)")
+    con.commit()
+    seen = {}
+    real = S.A.arm_scores
+    monkeypatch.setattr(S.A, "arm_scores", lambda calls, *a, **k: seen.update(r=set(calls["regime"])) or real(calls, *a, **k))
+    out = S.build_scorecard(con, str(sess[-10].date()))
+    con.close()
+    assert "weight_regime_error" not in out and seen["r"] == {"SIDEWAYS"}

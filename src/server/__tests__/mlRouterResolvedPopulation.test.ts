@@ -71,4 +71,27 @@ describe('ml.router resolved populations exclude PENDING and fabricated labels',
     const recRow = rows.find(r => r.signal_source === 'RECOMMENDATION');
     expect(Number(recRow.total_outcomes)).toBe(1);
   });
+
+  // AF-20261222-14: the table keeps a row per most-common regime, so a group whose regime shifted has an old
+  // row beside the new one, and the readers rank by win rate.
+  it('strategy performance readers return only the newest run', async () => {
+    await dbTransaction(async tx => {
+      await tx.run(`DELETE FROM strategy_performance`);
+      const row = async (name: string, seg: string, regime: string, wr: number, at: string) => { for (const h of [5, 15]) await tx.run(
+        `INSERT INTO strategy_performance (perf_key, strategy_name, segment, segment_value, horizon_days, market_regime,
+           total_signals, win_rate, last_computed) VALUES (?, ?, ?, ?, ?, ?, 100, ?, ?)`,
+        [`${name}|${regime}|${h}`, name, seg, name, h, regime, wr, at]); };
+      await row('MLRT_SIG', 'signal_type', 'BEAR', 0.9, '2026-05-23T12:00:00Z');
+      await row('MLRT_SIG', 'signal_type', 'BULL', 0.1, '2026-12-21T12:00:00Z');
+      await row('BULL', 'nifty_regime', 'BULL', 0.2, '2026-12-21T12:00:00Z');
+    });
+    const wr = (rows: any[]) => rows.filter(r => (r.strategy_name ?? r.signal_type) === 'MLRT_SIG').map(r => Number(r.win_rate));
+    const dash = await caller.getPerformanceDashboard() as any;
+    expect(wr(dash.topSignals)).toEqual([0.1]);
+    expect(dash.byRegime.map((r: any) => [r.market_regime, Number(r.avg_win_rate)])).toEqual([['BULL', 0.2]]);
+    expect(wr(await caller.getStrategyPerformance({ horizonDays: 15 }) as any)).toEqual([0.1]);
+    expect(wr((await caller.getSignalQualityReport({ horizonDays: 15 }) as any).bySignalType)).toEqual([0.1]);
+    // Horizon 5: this result is cached per horizon and the test above already read 15.
+    expect(wr((await caller.getSignalReportCard({ horizonDays: 5 }) as any).strategyPerformance)).toEqual([0.1]);
+  });
 });

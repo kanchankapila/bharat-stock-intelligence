@@ -126,3 +126,32 @@ class TestPopulationAndSingleGrader:
 
     def test_no_second_recommendation_log_grader(self):
         assert not hasattr(PerformanceTracker, 'resolve_recommendations')
+
+
+class TestAlphaUsesTheHoldingWindow:
+    SESSIONS = pd.bdate_range("2026-11-02", periods=12)
+
+    def _nifty(self, opens, closes):
+        return pd.DataFrame({"open": opens, "close": closes}, index=self.SESSIONS, dtype=float)
+
+    def _signal(self, check, ret=0.0):
+        return pd.DataFrame({"signal_date": [str(self.SESSIONS[1].date())], "horizon_days": [1],
+                             "check_date": [str(self.SESSIONS[check].date())], "return_pct": [ret]})
+
+    def _alpha(self, sig, nifty):
+        return PerformanceTracker.alpha_vs_nifty(None, sig, nifty)
+
+    def test_moves_before_entry_and_after_exit_are_not_benchmark_return(self):
+        # Entry is the open of session 2 and exit its close. The index jumps on the signal day and
+        # again after the exit; it is flat while the trade is held.
+        close = [100, 110, 110, 121] + [121] * 8
+        nifty = self._nifty([100, 100, 110, 110] + [121] * 8, close)
+        assert self._alpha(self._signal(check=2, ret=1.5), nifty) == 1.5
+
+    def test_a_stopped_trade_is_compared_with_the_index_until_its_own_exit(self):
+        nifty = self._nifty([100] * 12, [100, 100, 100, 102] + [150] * 8)
+        assert self._alpha(self._signal(check=3, ret=-4.0), nifty) == -6.0
+
+    def test_an_exit_past_the_last_index_session_is_not_compared(self):
+        nifty = self._nifty([100] * 12, [100] * 12).iloc[:4]
+        assert self._alpha(self._signal(check=8), nifty) is None

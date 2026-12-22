@@ -7,6 +7,11 @@ import { router, publicProcedure, adminProcedure, expensiveProcedure } from "../
 import { fetchWithCache } from "../cacheService";
 import { MIN_DATES_RELIABLE, withUncertainty } from "../hitRateStats";
 
+// strategy_performance is keyed by a group's most common regime, so when that regime shifts the old row stays
+// behind: live 2026-12-22, 182 of 274 rows were from earlier runs, some from May (AF-20261222-14).
+const LATEST_RUN = `last_computed = (SELECT MAX(l.last_computed) FROM strategy_performance l
+  WHERE l.segment = strategy_performance.segment AND l.horizon_days = strategy_performance.horizon_days)`;
+
 type RocResult = {
   regime: string; n: number; positives: number; negatives: number;
   baseRate: number; auc: number; roc: { fpr: number; tpr: number }[];
@@ -168,7 +173,7 @@ export const mlRouter = router({
                profit_factor, sharpe_ratio, max_drawdown_pct, alpha_vs_nifty,
                signal_decay_halflife_days, false_positive_rate, last_computed
         FROM strategy_performance
-        WHERE horizon_days = ? AND total_signals >= ? ${where}
+        WHERE horizon_days = ? AND total_signals >= ? AND ${LATEST_RUN} ${where}
         ORDER BY win_rate DESC
       `, [horizon, min]);
     }),
@@ -187,13 +192,15 @@ export const mlRouter = router({
         `),
         topSignals: await dbAll(`
           SELECT strategy_name, win_rate, avg_return_pct, sharpe_ratio, total_signals
-          FROM strategy_performance WHERE segment = 'signal_type' AND total_signals >= 10
+          FROM strategy_performance
+          WHERE segment = 'signal_type' AND horizon_days = 15 AND total_signals >= 10 AND ${LATEST_RUN}
           ORDER BY win_rate DESC LIMIT 5
         `),
         byRegime: await dbAll(`
-          SELECT market_regime, AVG(win_rate) AS avg_win_rate, SUM(total_signals) AS total_signals
-          FROM strategy_performance WHERE segment = 'signal_type' AND market_regime != 'ALL'
-          GROUP BY market_regime ORDER BY avg_win_rate DESC
+          SELECT segment_value AS market_regime, win_rate AS avg_win_rate, total_signals
+          FROM strategy_performance
+          WHERE segment = 'nifty_regime' AND horizon_days = 15 AND ${LATEST_RUN}
+          ORDER BY avg_win_rate DESC
         `),
         latestModel: await dbAll(`
           SELECT model_name, model_type, cv_roc_auc, training_samples, trained_at
@@ -257,7 +264,7 @@ export const mlRouter = router({
                  sharpe_ratio, total_signals, false_positive_rate, max_drawdown_pct,
                  alpha_vs_nifty, signal_decay_halflife_days, market_regime
           FROM strategy_performance
-          WHERE segment = 'signal_type' AND horizon_days = ?
+          WHERE segment = 'signal_type' AND horizon_days = ? AND ${LATEST_RUN}
           ORDER BY win_rate DESC
         `, [horizon]),
         dbGet(`
@@ -502,7 +509,7 @@ export const mlRouter = router({
                profit_factor, sharpe_ratio, max_drawdown_pct, alpha_vs_nifty,
                total_signals, last_computed
         FROM strategy_performance
-        WHERE segment = 'signal_type' AND horizon_days = ?
+        WHERE segment = 'signal_type' AND horizon_days = ? AND ${LATEST_RUN}
         ORDER BY win_rate DESC
         LIMIT 20
       `, [horizon]);

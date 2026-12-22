@@ -478,6 +478,12 @@ def get_sector_momentum(sector: str | None = None, limit: int = 12, db_path: str
 
 # ─── Signal Accuracy ──────────────────────────────────────────────────────────
 
+# strategy_performance keeps the row of every earlier run whose group had a different most common regime
+# (AF-20261222-14), so every reader takes the newest run only.
+_LATEST_RUN = ("last_computed = (SELECT MAX(l.last_computed) FROM strategy_performance l "
+               "WHERE l.segment = strategy_performance.segment AND l.horizon_days = strategy_performance.horizon_days)")
+
+
 def get_signal_accuracy(db_path: str = DB_PATH) -> dict:
     """
     Overall signal win rates and breakdowns by signal type and regime.
@@ -509,10 +515,10 @@ def get_signal_accuracy(db_path: str = DB_PATH) -> dict:
     # By signal type (top performers)
     try:
         rows = db.execute(
-            "SELECT strategy_name, segment_value, market_regime, "
+            "SELECT strategy_name, segment, horizon_days, "
             "win_rate, avg_return_pct, total_signals, profit_factor, sharpe_ratio "
             "FROM strategy_performance "
-            "WHERE total_signals >= 10 "
+            f"WHERE segment <> 'overall' AND total_signals >= 10 AND {_LATEST_RUN} "
             "ORDER BY win_rate DESC, profit_factor DESC LIMIT 15"
         ).fetchall()
         result["top_strategies"] = [dict(r) for r in rows]
@@ -522,14 +528,11 @@ def get_signal_accuracy(db_path: str = DB_PATH) -> dict:
     # By market regime
     try:
         rows = db.execute(
-            "SELECT market_regime, "
-            "ROUND(AVG(win_rate), 3) AS avg_win_rate, "
-            "ROUND(AVG(avg_return_pct), 3) AS avg_return_pct, "
-            "SUM(total_signals) AS total_samples "
+            "SELECT segment_value AS market_regime, horizon_days, ROUND(CAST(win_rate AS numeric), 3) AS avg_win_rate, "
+            "ROUND(CAST(avg_return_pct AS numeric), 3) AS avg_return_pct, total_signals AS total_samples "
             "FROM strategy_performance "
-            "WHERE market_regime IS NOT NULL AND market_regime != 'UNKNOWN' "
-            "AND total_signals >= 5 "
-            "GROUP BY market_regime ORDER BY avg_win_rate DESC"
+            f"WHERE segment = 'nifty_regime' AND segment_value <> 'UNKNOWN' AND total_signals >= 5 AND {_LATEST_RUN} "
+            "ORDER BY horizon_days, avg_win_rate DESC"
         ).fetchall()
         result["by_regime"] = [dict(r) for r in rows]
     except Exception as exc:

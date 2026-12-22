@@ -128,6 +128,20 @@ def test_sector_momentum_single_sector_returns_grouped_sentiment_and_top_stocks(
     assert [r["symbol"] for r in out["top_stocks"]] == ["INFY"]
 
 
+def test_signal_accuracy_ignores_rows_left_by_earlier_runs(db):
+    def row(name, segment, regime, wr, at):
+        _insert(db, "strategy_performance", perf_key=f"{name}|{regime}|15", strategy_name=name, segment=segment,
+                segment_value=name, horizon_days=15, market_regime=regime, total_signals=100, win_rate=wr,
+                avg_return_pct=1.0, last_computed=at)
+    row("RSI", "signal_type", "BEAR", 0.9, _ago(days=200))
+    row("RSI", "signal_type", "BULL", 0.1, _ago(days=1))
+    row("BULL", "nifty_regime", "BULL", 0.2, _ago(days=1))
+    out = mt.get_signal_accuracy()
+    assert db.failures == []
+    assert [r["win_rate"] for r in out["top_strategies"] if r["strategy_name"] == "RSI"] == [0.1]
+    assert [(r["market_regime"], float(r["avg_win_rate"])) for r in out["by_regime"]] == [("BULL", 0.2)]
+
+
 def test_signal_accuracy_reports_the_active_model_with_real_columns(db):
     _insert(db, "model_registry", model_name="ensemble", model_version="t1", model_type="stack",
             trained_at=_ago(days=1), cv_roc_auc=0.531, cv_accuracy=0.54, is_active=1)
