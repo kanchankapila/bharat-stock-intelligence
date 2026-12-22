@@ -13266,3 +13266,4 @@ Origin: the owner asked whether the critical `.md` files are correct and not sta
 - Second part, fetchers and pages, in a separate pull request: India VIX stored under the wrong day (AF-20261222-20), delivery percent taken from a bond row and failures that exited 0 (-21), six writers storing times 5.5 hours ahead (-22), an empty and not long-only Today's Picks (-23), four wrong statements on recommendation pages (-24).
 - NSE has not published the 2027 holidays (its own list read today). A nightly fetcher now loads them when it does (AF-20261221-09).
 - `timeFormat.test.ts` read the clock twice and failed on CI when a millisecond passed; its clock is now frozen.
+- 2026-12-22: renamed companies and 13 retired spellings (LARSEN, NESTLE) counted once in the factor and breakout panels, PR 164. Factor results did not move; the breakout before/after run follows (AF-20261222-10). The old ticker was also booked as a -100% loss at the rename.

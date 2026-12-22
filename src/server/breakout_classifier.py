@@ -43,6 +43,7 @@ from db_compat import connect, read_df, translate, use_postgres
 from as_of import logical_trading_date
 from model_promotion import decide_promotion_with_nan_guard, file_staleness_override_applies
 from relative_strength import build_sector_features
+from renamed_symbols import drop_renamed_duplicates
 import sys
 
 RET_THRESHOLD = 0.06     # +6% forward move = breakout
@@ -225,6 +226,7 @@ def _load_ohlcv(cutoff: str) -> pd.DataFrame:
     )
     if not ohlcv.empty:
         ohlcv["date"] = pd.to_datetime(ohlcv["date"]).dt.strftime("%Y-%m-%d")
+    ohlcv, renamed = drop_renamed_duplicates(ohlcv, read_df)
 
     # stock_ohlcv was backfilled by iterating the *current* nse_stocks master, so it
     # structurally excludes the ~306 companies that have since delisted -- training only on
@@ -237,7 +239,8 @@ def _load_ohlcv(cutoff: str) -> pd.DataFrame:
         from backtester import Backtester
         universe = read_df("SELECT DISTINCT symbol FROM nse_universe_history "
                             "WHERE date >= ? AND series IN ('EQ','BE')", (cutoff,))
-        missing = sorted(set(universe["symbol"]) - set(ohlcv["symbol"] if not ohlcv.empty else []))
+        missing = sorted(set(universe["symbol"]) - set(ohlcv["symbol"] if not ohlcv.empty else [])
+                         - set(renamed))
         if missing:
             bt = Backtester()
             try:
