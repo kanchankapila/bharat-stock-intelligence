@@ -13238,3 +13238,9 @@ Closed AF-20261127-06, AF-20261120-02 and AF-20261119-24 on live reads (11:22-11
 - `live_screener_optimizer.py` holds out whole sessions with a gap for the label (AF-20261209-14); the live screener page needs 20 sessions before it shows a win rate and no longer says STRONG BUY (AF-20261209-15).
 - LightGBM 4.6.0 against 4.7.0 (PR 159): with this repo's four parameter sets on synthetic data, 3 seeds each, predictions are identical and a model saved by 4.6.0 predicts the same in 4.7.0. Linux, CPU, Python 3.13; the Windows wheel and production data were not tested.
 - Nothing was read from or written to production.
+
+## 2026-12-22 (Claude) - review of the recommendation engine and its learning loop
+
+- Read the path from score to grade to learning. The loop runs nightly and weekly, but it measures and proposes; no weight changes by itself, and no published edge is proven after costs.
+- Fixed on a branch, each with a test that fails without the fix: old stops on the wrong price scale after a split (AF-20261222-12), a ranking alert that could never fire (-13), performance tables mixing in runs from as far back as May (-14), "Alpha vs Nifty" measured over the wrong dates (-15).
+- The shadow arms and the paper book's challenger now use the VIX-adjusted regime the ranker uses, on the owner's decision (-16).
