@@ -119,19 +119,20 @@ resolver you're about to build for the first — check that before writing a sec
 Never construct a provider ID by convention, and never guess. Resolution order, exactly as
 `data-sources.md` mandates:
 
-1. **`src/data/stocklist.ts` first.** Call/inspect `getStockMapping(nseTicker)` — if the
+1. **The mapping master first.** Python reads `nse_stocks`; TypeScript uses its mirror,
+   `src/data/stocklist.ts`. Call/inspect `getStockMapping(nseTicker)` — if the
    provider is already onboarded (check the `StockMapping` fields: `mcsymbol`, `tlid`/
    `tlname`, `companyid`, `stockid`, `isin`), you may already have everything you need with
    zero new resolution code.
 2. **Provider's own search/autocomplete API second**, if the response doesn't already carry
-   an NSE-resolvable field and the stock isn't in the 180-stock list — cache results the
+   an NSE-resolvable field and the stock isn't in the mapping — cache results the
    `scIdCache` way (`Map<string, string>` keyed on uppercase NSE symbol), matching
    `resolveMoneycontrolSymbol`'s pattern in `stockMapping.ts`.
-3. **ISIN as fallback**, universally available via `StockMapping.isin` for all 180 stocks, if
+3. **ISIN as fallback**, universally available via `nse_stocks.isin` / `StockMapping.isin`, if
    the provider accepts it.
-4. Only if the provider has a genuinely new opaque ID with no derivation path: add a field to
-   `StockMapping` (`stocklist.ts`) and populate it for the 180 stocks before writing any
-   fetch logic — see that file's own layout for the pattern.
+4. Only if the provider has a genuinely new opaque ID with no derivation path: add a column to
+   `nse_stocks` and the matching field to its mirror (`stocklist.ts` / `scripts/stocklist.json`), and
+   populate it for the mapped universe before writing any fetch logic.
 
 **Actually measure the resolution success rate** against a real batch of rows from Phase 1,
 don't assume 100%. Log (don't silently drop) anything that fails to resolve — a fetcher that
@@ -154,7 +155,7 @@ Categorize the dataset against the platform's existing taxonomy before writing a
 fundamentals, technical, screener/scanner, macro/index-level, news/sentiment, ownership/
 institutional, corporate actions. This decides:
 - **Python `*_fetcher.py` vs. a TS service file** — Python is this platform's default for new
-  fetchers (68 of them under `src/server/`); TS is used where the data feeds directly into an
+  fetchers; TS is used where the data feeds directly into an
   existing TS service (screener sync families, live price/news paths). When in doubt, match
   whatever sibling data source is closest in shape (e.g. another per-stock daily fundamentals
   feed → follow `historical_fundamentals`'s writer, not a screener writer).
@@ -336,5 +337,5 @@ present for every new table/column (Phase 7), and — only for a URL you're prop
 ranker/scoring, not just land in its own table — the Phase 8 backtest evidence. Close the loop
 the same way every session on this repo is expected to: append what changed to
 `docs/session-log.md` (the batch summary table above is a good starting point for that entry),
-and if you hit a bug class not already in `recurring-bugs.md`, add its signature there so the
-next session doesn't rediscover it.
+and if you hit a bug class not already in the index in `recurring-bugs.md`, add its signature to the matching
+`.claude/rules/bugs-*.md` area file so the next session doesn't rediscover it.

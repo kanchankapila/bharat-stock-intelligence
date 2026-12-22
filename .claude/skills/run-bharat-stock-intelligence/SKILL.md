@@ -1,6 +1,6 @@
 ---
 name: run-bharat-stock-intelligence
-description: Build, start, and drive the Bharat Stock Intelligence web app (Express/tRPC + React/Vite frontend, plus 3 Python FastAPI services). Use when asked to run the app, start the dev server, take a screenshot of a dashboard, or click through/interact with the live UI.
+description: Build, start, and drive the Bharat Stock Intelligence web app (Express/tRPC + React/Vite frontend, plus the Python FastAPI services). Use when asked to run the app, start the dev server, take a screenshot of a dashboard, or click through/interact with the live UI.
 ---
 
 This is a React 19 + Vite SPA served by an Express/tRPC backend (`server.ts`,
@@ -45,9 +45,10 @@ natively on Windows.
 
 ## Setup
 
-The four services (`bharat-server`, `alphaquant-api`, `ml-api`, `chatbot`)
+The services (`bharat-server`, `alphaquant-api`, `ml-api`, `chatbot`, `engine-worker`, and the
+`bqa-scheduler` process)
 need `.env` (Postgres URL, API keys) and two separate dependency installs —
-Node at repo root, and a Python venv at `backend-python/venv` (the three
+Node at repo root, and a Python venv at `backend-python/venv` (the
 Python services use that interpreter; see `ecosystem.config.cjs`). Check the current
 configuration and running service inventory rather than relying on a previous session's state.
 

@@ -61,8 +61,8 @@ Diff the set of procedures defined across `src/server/routers/*.ts` against ever
 name actually referenced anywhere under `src/*.tsx`/`src/*.ts` outside `src/server/`:
 
 ```bash
-grep -rhoE '^\s{2}([a-zA-Z0-9_]+):\s*(publicProcedure|protectedProcedure)' src/server/routers/*.ts \
-  | sed -E 's/[: ]*(publicProcedure|protectedProcedure)//' | tr -d ' ' | sort -u > /tmp/procs.txt
+grep -rhoE '^\s{2}([a-zA-Z0-9_]+):\s*[A-Za-z]*[pP]rocedure\b' src/server/routers/*.ts \
+  | sed -E 's/:.*//' | tr -d ' ' | sort -u > /tmp/procs.txt
 while read p; do
   grep -rqF "$p" src --include=*.tsx --include=*.ts --exclude-dir=server 2>/dev/null || echo "$p"
 done < /tmp/procs.txt

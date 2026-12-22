@@ -7,7 +7,7 @@ user-invocable: true
 
 # Verify Gate Runner
 
-Runs the mandatory verification gates used by `verify-gate.mjs`:
+Runs the verification commands that `verify-gate.mjs` looks for:
 
 1. **`npx tsc --noEmit`** — TypeScript type checking (TS/TSX files changed)
 2. **`npx vitest run`** — Vitest unit tests (TS/TSX files changed)
@@ -49,12 +49,6 @@ I'll run the verification gates to confirm the changes pass all validation.
    - ⏭️ Skipped: gate not applicable to the changed files
    - ⚠️ Missing: gate should have run but didn't
 
-## Exit Codes
-
-- **0**: All applicable gates passed
-- **1**: One or more gates failed or are missing
-- **2**: Cannot determine (git unavailable, transcript unreadable)
-
 ## Example Output
 
 ```
@@ -81,7 +75,7 @@ Ready to commit.
 - **Before committing**: Ensure all changes pass validation
 - **Before pushing**: Double-check remote-push readiness
 - **On demand**: Run anytime to verify current state
-- **In CI**: Automated by verify-gate.mjs hook (this skill is its manual equivalent)
+- CI does not use this skill or the hook: `.github/workflows/ci.yml` runs its own `build-test`, `python-tests` and `smoke-test` jobs
 
 ## What It Verifies
 
@@ -120,18 +114,21 @@ the live tree, where a job could run the reverted code against production.
 **Vitest fails but same test passes locally?**
 - Check: did you edit a fixture or conftest file?
 - Vitest runs a throwaway Postgres schema; schema drift can cause isolated failures
-- Run: `npm run schema:drift` to regenerate the throwaway schema
+- The throwaway schema is built from `db/schema.postgres.sql` (`vitest.globalSetup.ts`). `npm run schema:drift`
+  only compares that file with the live database; `npm run schema:regen` rewrites it from the live database
 
 ## Integration with verify-gate.mjs
 
 This skill is a **manual companion** to the `verify-gate.mjs` hook. The hook:
-- Runs automatically at commit time
-- Reads the transcript to check if gates passed
-- Blocks completion if gates are missing or failed
+- Runs when a session tries to finish (Stop event), not at commit time
+- Reads the transcript for a matching test run, and blocks finishing if it finds none it accepts
+- Has known gaps, for example edits made by a subagent. What it accepts is described in
+  `docs/agent-operations.md`, "Hook enforcement", and in the comments at the top of the hook
 
 This skill:
 - Lets you run gates on demand (before committing)
 - Gives full output and pass/fail status
 - Helps debug gate failures interactively
 
-Both use the same gate logic. Passing this skill means verify-gate.mjs will also pass.
+So a quiet hook does not prove the change was tested. Run the full commands above, after the last edit, and read
+their output.
