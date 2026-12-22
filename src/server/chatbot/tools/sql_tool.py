@@ -27,7 +27,7 @@ def get_stock_fundamentals(symbol: str, db_path: str = DB_PATH) -> dict | None:
     row = conn.execute("""
         SELECT ns.symbol, ns.name, ns.sector, ns.industry,
                sf.trailing_pe, sf.price_to_book, sf.return_on_equity,
-               sf.revenue_growth, sf.earnings_growth, sf.debt_to_equity,
+               sf.revenue_growth, sf.earnings_growth, sf.debt_to_equity / 100.0 AS debt_to_equity,
                ROUND(sf.market_cap / 10000000.0, 0) AS market_cap_cr,
                sf.piotroski_f_score, sf.dividend_yield,
                ur.unified_score, ur.classification,
@@ -79,7 +79,7 @@ def filter_stocks_by_fundamentals(
                sf.revenue_growth,
                ROUND(sf.market_cap / 10000000.0, 0) AS market_cap_cr,
                sf.piotroski_f_score,
-               sf.debt_to_equity, sf.dividend_yield,
+               sf.debt_to_equity / 100.0 AS debt_to_equity, sf.dividend_yield,
                ur.unified_score, ur.classification,
                ss.score AS screener_news_score
         FROM stock_fundamentals sf

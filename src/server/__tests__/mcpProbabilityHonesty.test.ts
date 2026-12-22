@@ -13,4 +13,9 @@ describe('stock profile probability disclosure', () => {
     expect(source).toMatch(/FROM unified_recommendations[\s\S]{0,200}MAX\(computed_at\)/);
     expect(source).not.toMatch(/score\.(classification|confidence)/);
   });
+
+  it('prints debt to equity as a ratio, not the stored percent', () => {
+    const source = readFileSync(new URL('../mcpServer.ts', import.meta.url), 'utf8');
+    expect(source).toContain('fundamentals.debt_to_equity / 100');
+  });
 });

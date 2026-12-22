@@ -77,8 +77,8 @@ def test_db(pg_conn, monkeypatch):
         ("HDFCBANK", "HDFC Bank", "Banking", "Private Bank"),
     ])
     conn.executemany("INSERT INTO stock_fundamentals VALUES (?,?,?,?,?,?,?,?,?,?)", [
-        ("INFY", 22.5, 4.2, 0.35, 0.12, 0.15, 0.1, 750000000000, 8, 2.5),
-        ("HDFCBANK", 18.0, 3.1, 0.165, 0.08, 0.10, 0.5, 1200000000000, 7, 1.2),
+        ("INFY", 22.5, 4.2, 0.35, 0.12, 0.15, 10.0, 750000000000, 8, 2.5),
+        ("HDFCBANK", 18.0, 3.1, 0.165, 0.08, 0.10, 50.0, 1200000000000, 7, 1.2),
     ])
     conn.executemany("INSERT INTO stock_scores VALUES (?,?,?,?,?,?)", [
         ("INFY", "long_term", 82.0, 0.85, "Strong Buy", "Fundamental"),
@@ -123,6 +123,12 @@ def test_get_stock_fundamentals_returns_full_profile(test_db):
     assert result["classification"] == "Buy"
     assert result["screener_news_score"] == 82.0
     assert result["technical_score"] == 75.0
+
+
+def test_debt_to_equity_is_served_as_a_ratio_not_the_stored_percent(test_db):
+    assert get_stock_fundamentals("INFY", db_path=test_db)["debt_to_equity"] == pytest.approx(0.1)
+    rows = filter_stocks_by_fundamentals(pe_lt=20.0, db_path=test_db)
+    assert [r["debt_to_equity"] for r in rows if r["symbol"] == "HDFCBANK"] == [pytest.approx(0.5)]
 
 
 def test_get_stock_fundamentals_unknown_symbol_returns_none(test_db):

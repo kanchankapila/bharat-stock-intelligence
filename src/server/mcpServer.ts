@@ -265,7 +265,7 @@ server.tool(
         markdown += `* **Trailing P/E:** ${fundamentals.trailing_pe?.toFixed(2) || "N/A"} | **Forward P/E:** ${fundamentals.forward_pe?.toFixed(2) || "N/A"}\n`;
         markdown += `* **Piotroski F-Score:** **${fundamentals.piotroski_f_score || "N/A"} / 9**\n`;
         markdown += `* **Return on Equity (ROE):** ${fundamentals.return_on_equity ? `${(fundamentals.return_on_equity * 100).toFixed(2)}%` : "N/A"}\n`;
-        markdown += `* **Debt to Equity (D/E):** ${fundamentals.debt_to_equity?.toFixed(2) || "N/A"} | **Operating Margin:** ${fundamentals.operating_margins ? `${(fundamentals.operating_margins * 100).toFixed(2)}%` : "N/A"}\n`;
+        markdown += `* **Debt to Equity (D/E):** ${fundamentals.debt_to_equity != null ? (fundamentals.debt_to_equity / 100).toFixed(2) : "N/A"} | **Operating Margin:** ${fundamentals.operating_margins ? `${(fundamentals.operating_margins * 100).toFixed(2)}%` : "N/A"}\n`;
         markdown += `* **52-Week Range:** ₹${fundamentals.fifty_two_week_low?.toFixed(2) || "N/A"} - ₹${fundamentals.fifty_two_week_high?.toFixed(2) || "N/A"}\n\n`;
       }
 
