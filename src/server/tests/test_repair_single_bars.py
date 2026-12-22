@@ -152,3 +152,36 @@ def test_closes_only_leaves_volume_only_bars_alone(pg_conn, dump):
     assert row('SWEEP') == RAW and row('VOL') == half_volume
     assert m.main(args, conn=pg_conn) == 0
     assert row('VOL') == RAW
+
+
+def test_official_bars_replaces_only_reviewed_bars_that_are_on_the_raw_basis(pg_conn, dump, tmp_path):
+    """AF-20261221-12: bars Yahoo scaled by one ratio for a later dividend or rights issue."""
+    m = _load()
+    _seed(pg_conn)
+    pg_conn.execute("ALTER TABLE stock_ohlcv ADD COLUMN adjustment_basis TEXT")
+    pg_conn.execute("CREATE TABLE ohlcv_adjustment_factors (symbol TEXT, ex_date TEXT, factor FLOAT8)")
+    pg_conn.execute("CREATE TABLE corporate_actions (symbol TEXT, ex_date TEXT, action_type TEXT)")
+    day = date(2026, 6, 18)
+    scaled = tuple(v * 0.97 for v in RAW[:4]) + (RAW[4],)
+    halved = tuple(v * 0.5 for v in RAW[:4]) + (RAW[4],)
+    for sym, prod, sus in (('RIGHTS', scaled, 0), ('FACTOR', scaled, 0), ('BONUS', scaled, 0), ('HALF', halved, 0),
+                           ('QUARANT', scaled, 1), ('UNLISTED', scaled, 0), ('PASTSPLIT', scaled, 0)):
+        pg_conn.execute("INSERT INTO stock_ohlcv VALUES (?,?,?,?,?,?,?,?,NULL,'split_only')", (sym, day, *prod, sus))
+        pg_conn.execute("INSERT INTO nse_universe_history VALUES (?,?,'BE',?,?,?,?,?)", (sym, day, *RAW))
+    pg_conn.execute("INSERT INTO ohlcv_adjustment_factors VALUES ('FACTOR','2026-07-01',0.95), ('PASTSPLIT','2026-06-18',0.5)")
+    pg_conn.execute("INSERT INTO corporate_actions VALUES ('BONUS','2026-07-01','bonus'), ('RIGHTS','2026-07-01','OTHER')")
+    pg_conn.commit()
+    listed = tmp_path / 'listed.csv'
+    listed.write_text('symbol,date\n' + ''.join(
+        f'{s},2026-06-18\n' for s in ('RIGHTS', 'FACTOR', 'BONUS', 'HALF', 'QUARANT', 'PASTSPLIT', 'NOBAR')))
+    row = lambda s: tuple(round(v, 4) for v in pg_conn.execute(
+        "SELECT open, high, low, close, volume FROM stock_ohlcv WHERE symbol=? AND date=?", (s, day)).fetchone())
+    untouched = {s: row(s) for s in ('FACTOR', 'BONUS', 'HALF', 'QUARANT', 'UNLISTED')}
+    args = ['--official-bars', str(listed)]
+    assert m.main(args, conn=pg_conn) == 0
+    assert row('RIGHTS') == tuple(round(v, 4) for v in scaled)                       # dry-run writes nothing
+    args += ['--apply', '--dump-path', dump]
+    assert m.main(args, conn=pg_conn) == 0
+    assert row('RIGHTS') == RAW and row('PASTSPLIT') == RAW
+    assert {s: row(s) for s in untouched} == untouched
+    assert m.listed_ops(pg_conn, [('RIGHTS', '2026-06-18')])[0] == []                # a second run changes nothing

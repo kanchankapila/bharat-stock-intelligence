@@ -134,8 +134,19 @@ def reconcile(conn: ConnWrapper, trade_date: str | None = None, overwrite: bool 
         return {"trade_date": trade_date, "read": 0, "written": 0,
                  "skipped": f"no EQ-series bhavcopy rows for {trade_date}"}
 
-    quarantined = 0
+    quarantined = corrected = 0
     if overwrite:
+        # A stock outside EQ on the day (trade-to-trade, surveillance, SME) is corrected only where a bar is
+        # already held, so the universe does not widen. Left out before, BE bars kept Yahoo's prices (AF-20261222-70).
+        corrected = max(conn.execute(
+            "UPDATE stock_ohlcv o SET open = n.open, high = n.high, low = n.low, close = n.close, volume = n.volume, "
+            "adjustment_basis = 'nse_bhavcopy_raw', is_suspect = 0, suspect_reason = NULL "
+            "FROM (SELECT DISTINCT ON (u.symbol) u.symbol, u.open, u.high, u.low, u.close, u.volume "
+            "FROM nse_universe_history u JOIN nse_stocks m ON m.symbol = u.symbol "
+            "WHERE u.date = ? AND u.series IN ('BE', 'BZ', 'SM', 'ST') AND u.open > 0 AND u.close > 0 "
+            "AND NOT EXISTS (SELECT 1 FROM nse_universe_history e WHERE e.date = u.date AND e.symbol = u.symbol "
+            "AND e.series = 'EQ' AND e.close > 0) ORDER BY u.symbol, u.series) n "
+            "WHERE o.symbol = n.symbol AND o.date = ?", (trade_date, trade_date)).rowcount, 0)
         quarantined = quarantine(conn, trade_date, ghost_bar_symbols(conn, trade_date))
 
     conflict = ("DO UPDATE SET open=excluded.open, high=excluded.high, low=excluded.low, "
@@ -219,6 +230,7 @@ def reconcile(conn: ConnWrapper, trade_date: str | None = None, overwrite: bool 
         "trade_date": trade_date,
         "read": len(src_full),
         "written": len(ohlcv_batch),
+        "corrected_non_eq": corrected,
         "quarantined": quarantined,
         "quality": {trade_date: quarantined},
         "deliv_written": len(deliv_batch),
@@ -366,7 +378,7 @@ def main() -> int:
         print(f"[RECONCILE] {result['skipped']}")
         return 0
     print(f"[RECONCILE] {result['trade_date']}: {result['written']}/{result['read']} "
-          f"stock_ohlcv rows and {result.get('deliv_written', 0)} delivery rows reconciled against nse_universe_history "
+          f"stock_ohlcv rows, {result.get('corrected_non_eq', 0)} held non-EQ bars and {result.get('deliv_written', 0)} delivery rows reconciled against nse_universe_history "
           f"({'overwrite' if overwrite else 'fill-only'}), quarantined {result.get('quarantined', 0)} "
           f"unverified rows, filled {result.get('tech_filled', 0)} technical_signals.delivery_pct")
     for d, n in result.get("quality", {}).items():
