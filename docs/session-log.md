@@ -13274,6 +13274,7 @@ Origin: the owner asked whether the critical `.md` files are correct and not sta
 - Nothing on a schedule rewrites live weights any more; the optimiser agent reports proposals and the two optimisers run by hand. Scores are unchanged by this.
 - Added a checked frontend release (`npm run web:release`), an outside heartbeat, and a verified second backup copy. Each is off until its line is in `.env`.
 - Not run here: anything against production, and nothing on Windows.
+
 ## 2026-12-22 (Claude, cloud thread) - price corrections, LightGBM 4.7.0, invalid live screener returns
 
 - 262 wrong closes in `stock_ohlcv` set to the official bar after a fresh backup and a dry run (AF-20261221-12). 63 volume-only bars followed; 1,167 other bars need a different repair.
