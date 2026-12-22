@@ -10,10 +10,10 @@ Ledger: 416 rows, **182 open**, 234 closed. Source: `docs/audit-findings.md`.
 |---|---|
 | Needs a user decision | 40 |
 | Deploy-pending (restart / migration needed) | 35 |
-| Calendar-blocked (waiting on elapsed time) | 46 |
+| Calendar-blocked (waiting on elapsed time) | 47 |
 | Depends on another row | 6 |
 | Evidence / measurement required | 40 |
-| Fix lane (actionable now) | 2 |
+| Fix lane (actionable now) | 1 |
 | Investigate / monitor / accept | 13 |
 
 ## Next rechecks
@@ -123,7 +123,7 @@ Ledger: 416 rows, **182 open**, 234 closed. Source: `docs/audit-findings.md`.
 | AF-20261222-44 | 2026-12-22 | FIX | performance / monthly-data-fetched-nightly-and-fetcher… | Fixed on branch `claude/project-thread-4l1fb4`: a fund that already holds last month's portfolio is asked again after 7 days, so a correction can arrive up to a week late; the daily feature update still runs every night… | 2026-12-24 |
 | AF-20261222-45 | 2026-12-22 | FIX | memory / chatbot-keeps-every-conversation | Fixed on branch `claude/project-thread-4l1fb4`: the 50 most recently used conversations are kept. DEPLOY-PENDING until merged and the chatbot restarted. Recheck: 2026-12-24. | 2026-12-24 |
 
-### Calendar-blocked (waiting on elapsed time) (46)
+### Calendar-blocked (waiting on elapsed time) (47)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -172,6 +172,7 @@ Ledger: 416 rows, **182 open**, 234 closed. Source: `docs/audit-findings.md`.
 | AF-20261221-02 | 2026-12-21 | EVIDENCE | measurement / turn-of-month-shadow | Open, calendar-blocked: the owner approved the forward shadow on 2026-12-21 (`docs/audits/2026-12-21-turn-of-month-forward-preregistration.md`, `research/out/deep-history-20261221/tom_forward.py`, which reproduces the 2… | 2027-01-31 |
 | AF-20261221-07 | 2026-12-21 | data | data + frontend / orderflow-confirmation | OPEN: calendar-blocked. Recheck: 2026-12-22. Server restarted 15:41 IST on 2026-12-21; verified live: connection rules, the market subscription ack and `picks_snapshot` (30 picks, about 0.35 s). Not yet seen: ticks, the… | 2026-12-22 |
 | AF-20261221-10 | 2026-12-21 | FIX | data-integrity + measurement / dividend-basis-writers-… | OPEN: calendar-blocked until the next scheduled gap-fill runs the new code. Recheck: 2026-12-28. Check: non-suspect bars dated after 2026-12-21 that `split_only`/`split_dividend` writers stored 0.1-15% below the bhavcop… | 2026-12-28 |
+| AF-20261222-41 | 2026-12-22 | FIX | memory / server-memory-limits-reach-only-the-launcher | Calendar-blocked: needs memory readings from one full evening run. A fix exists but was taken out of PR 171 on 2026-12-22. It starts `server.ts` with `node --import tsx`, which pm2 on Linux measured and restarted correc… | 2026-12-24 |
 | AF-20261222-43 | 2026-12-22 | FIX | performance / serial-bulk-fetch-and-history-rewrites | Fixed on branch `claude/project-thread-4l1fb4`: `fetch_utils.fetch_ahead` runs only the requests on 3 or 4 threads and leaves every write on the caller's one connection; the three updates are bounded by their floor. Not… | 2026-12-28 |
 
 ### Depends on another row (6)
@@ -230,12 +231,11 @@ Ledger: 416 rows, **182 open**, 234 closed. Source: `docs/audit-findings.md`.
 | AF-20261222-10 | 2026-12-22 | EVIDENCE | measurement / renamed-stock-counted-twice | Open, EVIDENCE: dropping the non-ACTIVE symbol of a same-ISIN pair changes the training panel, so read the breakout AUC and one factor backtest before and after. The effect on any result has not been measured. Recheck:… | 2026-12-29 |
 | AF-20261222-11 | 2026-12-22 | EVIDENCE | measurement / preregistered-study-never-ran | Open, EVIDENCE: no result exists. To run it, delete `run.log` and run `run.sh` outside market hours and the evening chain. Recheck: 2026-12-28. | 2026-12-28 |
 
-### Fix lane (actionable now) (2)
+### Fix lane (actionable now) (1)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
 | AF-20260829-11 | 2026-08-29 | FIX | cross-writer | partially fixed 2026-08-29 -- the two hand-copied KEYWORD implementations are now one: the script imports `classify_screener` from `screener_catalog_enricher.py` instead of carrying its own copy (1,851 chars of duplicat… | 2026-12-10 |
-| AF-20261222-41 | 2026-12-22 | FIX | memory / server-memory-limits-reach-only-the-launcher | Open, EVIDENCE: a fix exists but was taken out of PR 171 on 2026-12-22. It starts `server.ts` with `node --import tsx`, which pm2 on Linux measured and restarted correctly, but it has not been started on Windows, and th… | 2026-12-24 |
 
 ### Investigate / monitor / accept (13)
 
