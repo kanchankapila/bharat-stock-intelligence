@@ -13226,7 +13226,7 @@ Closed AF-20261127-06, AF-20261120-02 and AF-20261119-24 on live reads (11:22-11
 
 Origin: the owner asked whether the critical `.md` files are correct and not stale. Checked CLAUDE.md, the rules, skills, commands, agent docs, README and the data guides against the code. No code changed, and nothing was checked against the production database.
 
-- **Wrong instructions, not just old counts.** `verify-gate-runner` said a pass there means the Stop hook passes, that the hook runs at commit and in CI, and that `schema:drift` rebuilds the test schema. None is true. The hook's own gaps are handled separately (AF-20261222-12).
+- **Wrong instructions, not just old counts.** `verify-gate-runner` said a pass there means the Stop hook passes, that the hook runs at commit and in CI, and that `schema:drift` rebuilds the test schema. None is true. The hook's own gaps are handled separately (AF-20261222-17).
 - **Two docs contradicted the rules that override them.** `DATA_FETCHING_GUIDE.md` still gave NiftyTrader's retired host and a parser that turns a missing price into 0.0; `DATA_SOURCE_INTEGRATION_GUIDE.md` still called `stockid` a MoneyControl ID.
 - **`deploy-and-verify` and `deploy-reliability-review` did not mention `scripts/deploy_on_pull.mjs`.** Both now say it migrates and restarts services, so it needs the owner's approval (AF-20261210-02).
 - **Three audits were never in the weekend rotation** (`performance-audit`, `security-audit`, `deploy-reliability-review`). They are now group 5, and the cycle is 6 weeks.
