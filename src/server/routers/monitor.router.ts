@@ -911,7 +911,7 @@ export const monitorRouter = router({
     .query(async () => {
       const runs = await dbAll<any>(
         "SELECT id, run_name, start_date, end_date, total_return_pct, win_rate, sharpe_ratio, alpha_pct, total_trades, strategy_config_json " +
-        "FROM backtesting_runs WHERE run_name LIKE 'live_screener_%' ORDER BY run_at DESC LIMIT 50"
+        "FROM backtesting_runs WHERE run_name LIKE 'live_screener_%' AND total_return_pct <> 'NaN' ORDER BY run_at DESC LIMIT 50"
       );
       return runs;
     }),
@@ -957,7 +957,7 @@ export const monitorRouter = router({
                         AVG(CASE WHEN return_intraday > 0 THEN 1.0 ELSE 0.0 END) as win_rate,
                         AVG(return_intraday) as avg_return
                  FROM live_screener_outcomes
-                 WHERE return_intraday IS NOT NULL
+                 WHERE return_intraday IS NOT NULL AND return_intraday <> 'NaN'
                  GROUP BY filter_key, SUBSTR(appeared_at, 1, 10)) per_session
            GROUP BY filter_key
            HAVING COUNT(*) >= ?`,

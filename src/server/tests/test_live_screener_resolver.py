@@ -170,3 +170,31 @@ def test_a_row_graded_before_its_split_was_adjusted_is_regraded_once_the_adjustm
     r1, r3, r5, _ = _returns(conn, 1)
     assert (r1, r3, r5) == (lsr._ret(102.0, 103.0), lsr._ret(102.0, 105.0), lsr._ret(102.0, 107.0))
     assert tuple(_returns(conn, 2)) == stale  # after the ex-date: outside the window, left alone
+
+
+def test_an_invalid_price_gives_no_return_not_a_nan():
+    nan, inf = float("nan"), float("inf")
+    assert [lsr._ret(*p) for p in ((nan, 100.0), (100.0, nan), (100.0, inf), (0.0, 100.0), (None, 1.0))] == [None] * 5
+    assert lsr._ret(100.0, 101.0) == 1.0
+
+
+def test_an_invalid_intraday_or_daily_close_does_not_hide_a_good_exit():
+    nan = float("nan")
+    prices = {"AAA": lsr._PriceSeries(DATES, [nan] * len(DATES))}
+    day = DATES[0]
+    graded = lsr._grade("AAA", 100.0, day, prices, {("AAA", day): nan}, {("AAA", day): 102.0})
+    assert graded == (None, None, None, 2.0, None)
+
+
+def test_a_stored_nan_return_is_graded_again(monkeypatch):
+    """A blank last intraday bar was once stored as a NaN return; only NULL returns were picked up again."""
+    conn = _db([(1, "AAA", 100.0, "2026-09-02T04:00:00")])
+    conn.execute("INSERT INTO live_screener_outcomes (appearance_id, symbol, filter_key, appeared_at, entry_price, "
+                 "return_1d, return_3d, return_5d, return_intraday) VALUES (1, 'AAA', 'F', '2026-09-02', 100.0, 1, 1, 1, 'NaN')")
+    conn.commit()
+    _patch(monkeypatch, page=10)
+    monkeypatch.setattr(lsr, "_load_raw_closes", lambda symbols, start, end: {("AAA", "2026-09-02"): 104.0})
+
+    lsr.resolve_outcomes(conn=conn)
+
+    assert _returns(conn, 1)[3] == 4.0
