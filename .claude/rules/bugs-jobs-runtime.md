@@ -423,6 +423,8 @@ Entries naming `dl-retrain-weekly`, `dl_trainer`, `dl_engine` or `dl_sequence_lo
   2026-11-13 or 12-18, and `unified_signals` has no `technical` rows for 09-30 or 12-18. **Tell:** compare the output table's dates with the
   exchange sessions; `MAX(date)` cannot show it. **Rule:** loop over sessions without output, not over "latest". **Trap:** a backfill that
   deletes and re-inserts rows restamps `computed_at`, so forecasts made before the open stop counting as such. Fill only what is missing.
+  Third instance 2026-12-22 (AF-20261222-01): `breakout_classifier --score` left 12-16 empty; its monitor, anchored on the last *successful*
+  run, then kept grading that one day while every later day was written. Anchor a coverage check on the last run, not the last success.
 - **A guard that skips an "off-schedule" launch also discards the only catch-up chance after a host
   outage (2026-10-15).** The 23:15 IST `pg-backup-nightly` slot never fired on 10-14 (host down); the
   00:26 post-boot launch was skipped as "likely a registration/restart launch", so the newest verified

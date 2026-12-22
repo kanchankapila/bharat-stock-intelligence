@@ -1,0 +1,22 @@
+== universe F&O ADT>=10cr: sessions 102 (2026-07-01..2026-12-17), discovery 61, holdout 41, median names/day 220
+A1 movement (filter count beyond first-hour range) vs |r|: days 102 | mean +0.0283 t +4.52 | halves +0.0382 / +0.0184 | BAR PASS
+   context, not judged: first-hour range alone vs |r| IC +0.1736 t +21.61
+A2 extreme-tail composite IC (holdout): days 41 | mean +0.0106 t +0.64 | halves +0.0195 / +0.0021 | BAR FAIL
+   tails book (2%, side top long): long gross -0.125% excess -0.079% (t -0.97) | long net30 -0.425% (t -3.30) net18 -0.305% | long-short gross -0.061% net60 -0.661% (t -4.22) | WINNING FAIL
+   zero control (weights shuffled per day): IC +0.0042 t +0.27
+   discovery weights (pct excess): orb5minHigh -0.108, outsideDay -0.022, higherHighHigherLow -0.021, yesterdayGapUP -0.013, todayGapUP -0.009, todayAbove20SMA -0.008, todayAbove200SMA -0.004, todayAbove50SMA -0.003, todayStockOpenLow -0.001, todayNR7 +0.002, todayBelow50SMA +0.006, insideDay +0.007, todayBelow200SMA +0.007, todayBelow20SMA +0.008, todayGapDown +0.009, lowerHighLowerLow +0.013, yesterdayNR7 +0.014, yesterdayGapDown +0.015, todayStockOpenHigh +0.029, weeklyStockOpenHigh +0.057, weeklyStockOpenLow +0.058, orb5minLow +0.137
+A3 transition composite IC (holdout): days 40 | mean +0.0027 t +0.23 | halves +0.0020 / +0.0035 | BAR FAIL
+   tails book (2%, side top long): long gross +0.001% excess +0.035% (t +0.42) | long net30 -0.299% (t -2.37) net18 -0.179% | long-short gross +0.069% net60 -0.531% (t -3.78) | WINNING FAIL
+A4 breadth vs universe return: days 102 | rho -0.059 t -0.59 | halves -0.051 / -0.035 | BAR FAIL
+   timed basket (holdout 41 days): gross -0.073% net30 -0.373% (t -4.80) net18 -0.253% | WINNING FAIL
+== universe secondary ADT>=5cr (not judged): sessions 102 (2026-07-01..2026-12-17), discovery 61, holdout 41, median names/day 1077
+A1 movement (filter count beyond first-hour range) vs |r|: days 102 | mean -0.0311 t -9.76 | halves -0.0299 / -0.0324 | BAR PASS
+   context, not judged: first-hour range alone vs |r| IC +0.2240 t +38.96
+A2 extreme-tail composite IC (holdout): days 41 | mean +0.0182 t +2.11 | halves +0.0244 / +0.0123 | BAR FAIL
+   tails book (2%, side top long): long gross -0.073% excess +0.026% (t +0.46) | long net30 -0.373% (t -3.84) net18 -0.253% | long-short gross +0.032% net60 -0.568% (t -5.93) | WINNING FAIL
+   zero control (weights shuffled per day): IC +0.0148 t +2.46
+   discovery weights (pct excess): orb5minHigh -0.230, higherHighHigherLow -0.036, todayStockOpenLow -0.027, yesterdayGapUP -0.014, todayGapUP -0.011, todayAbove20SMA -0.010, todayAbove50SMA +0.000, weeklyStockOpenLow +0.001, todayBelow200SMA +0.001, todayAbove200SMA +0.002, todayBelow50SMA +0.003, yesterdayNR7 +0.008, todayGapDown +0.009, todayBelow20SMA +0.010, insideDay +0.010, outsideDay +0.013, todayNR7 +0.015, yesterdayGapDown +0.020, lowerHighLowerLow +0.022, weeklyStockOpenHigh +0.032, todayStockOpenHigh +0.041, orb5minLow +0.187
+A3 transition composite IC (holdout): days 40 | mean -0.0001 t -0.02 | halves -0.0015 / +0.0014 | BAR FAIL
+   tails book (2%, side top long): long gross -0.082% excess +0.014% (t +0.24) | long net30 -0.382% (t -4.40) net18 -0.262% | long-short gross +0.002% net60 -0.598% (t -7.38) | WINNING FAIL
+A4 breadth vs universe return: days 102 | rho -0.120 t -1.21 | halves -0.167 / -0.091 | BAR FAIL
+   timed basket (holdout 41 days): gross -0.072% net30 -0.372% (t -5.27) net18 -0.252% | WINNING FAIL

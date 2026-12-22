@@ -988,6 +988,13 @@ Shadow arm pushed and live. Open from the checks: AF-20261127-01/-02/-03. Check 
 - Split Sell labels by `penalties->>'pre_penalty_class'` before reading any wrong-direction count (AF-20261030-05).
 - `high_flyer_retrospective.py --backfill` restamps candidate rows; never run it over old dates (AF-20261221-21).
 
+## 2026-12-21 (Claude) - live fixes, label tests and doc corrections
+
+- Browser files are served by Vite in production and are live on save; server `.ts` needs a restart. A failed CSS build blanks every page while `/api/health` reads 200.
+- Label tests A and B have a frozen forward protocol from 2026-12-22 (`docs/audits/2026-12-21-label-steadiness-preregistration.md`). Rerun `research/out/label-tests-20261221/run.py`; do not change its rules.
+- An upsert that omits a classifying column (`exchange_id`) keeps the old label forever, so a later cleanup by that label misses or misjudges rows.
+- A backfilled "prediction" row carries a late `computed_at`; any edge figure must drop rows written after the open they are graded at, not only filter by date.
+
 ## 2026-12-22 (Claude) - CMOTS / EquityPandit onboarding
 
 - A vendor company code (`cocode`) is its own key: resolve it from ISIN on the vendor's list (`market-scans/stocks`, paging parameter `currentPage`; `page` is ignored and returns page 1 forever), prove it with the ISIN in `CompBackground/{cocode}`.

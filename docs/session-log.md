@@ -13187,8 +13187,47 @@ Closed AF-20261127-06, AF-20261120-02 and AF-20261119-24 on live reads (11:22-11
 - New: the nightly mover report never grades a session whose run was lost; 11-13 and 12-18 are missing (AF-20261221-21, needs the owner).
 - Read-only: no scoring change and no database write.
 
+## 2026-12-21 (Claude, scheduled) - weekly factor-drift check
+
+- First completed run of this task; the August runs died on usage limits, so the baseline was still 2026-08-12.
+- 89 factors, 0 positive past the Bonferroni bar (|t| 3.45). No trading verdict moved, so the glossary and the edge inventory are unchanged.
+- 56 lines were flagged, mostly new factors, void `fs_*` August readings and harness changes, not market drift.
+- `measurement.md`: momentum 12-1 and book to price re-read at Rs 5 cr and Rs 1 cr, at both clamps, old figures kept as superseded. Both stay leads.
+- New baseline accepted. Evidence: `research/out/factor-drift-20261221/`, narrative in `docs/measurement-history.md`.
+- Tool gap, not fixed: the drift check cannot see a factor that crashes (the message goes to stderr; it reads stdout).
+
+## 2026-12-21 (Claude) - backfill, live-error fixes, label tests, automation, doc corrections
+
+- Mover report: 11-13 and 12-18 filled, 12-21 graded again. The nightly run now grades sessions it missed (AF-20261221-21).
+- Two steps of tonight's `ml-daily-ops` failed; both fixed and run for real (AF-20261221-23). False stale-heartbeat lines fixed, needs a restart (AF-20261221-24).
+- The app was blank for about a minute of recorded errors from 23:41 IST: Tailwind had scanned a folder deleted that evening, and page edits forced the failing rebuild. Restored without a restart; Tailwind now scans the app source only (AF-20261221-22). `/api/health` stayed 200, so open a page after editing one.
+- Debt to equity shows as a ratio on the four pages that printed the percent (AF-20261221-19).
+- ET Marketstats still held 219 BSE rows: the upsert never refreshed `exchange_id`. Fixed, needs a restart (AF-20261209-20).
+- Label tests pre-registered (commit 28f19210) and read once: both LOW-DATA, nothing changed live. Fixed weights steady the labels (churn 13.35% to 12.09%, Buys 180-327 instead of 73-337) with no measurable change in Buy returns (AF-20261103-07). Penalty-made Sells do no worse than Holds (AF-20261030-05).
+- Automation: weekly owner decision brief (Sunday 10:13), both weekly review prompts finish unattended, and Claude Code asks before any pm2 restart, stop, delete or kill.
+- Closed: AF-20261221-21, -22, -23, -25, AF-20261212-07, AF-20261210-12, AF-20261202-04, AF-20261113-26. Of the 85 overdue rows most wait on forward data or an owner decision.
+- Instruction files corrected; list in AF-20261221-25.
+- The `/screener` fundamentals sliders never reached the query; the server now applies them, needs a restart (AF-20261221-26).
+- The candidate-list edge figure counted lists written after the open they were graded at: 44 of 77 dates. Now skipped; still no edge.
+- Redis timeouts and the 06:02 `bqa-daily` failure recovered and lost nothing (AF-20261221-27).
+- 2026-12-22 00:03 IST: `bharat-server` and `chatbot` restarted with no job active. Screener sliders seen working on the page; no stale jobs reported. The "High ROE" and "Low Debt" presets had the same defect, fixed, needs another restart (AF-20261221-26). ET cleanup shows after the 18:00 sync; the chatbot answer is untested because the host had 0.5 GB of memory free.
+- 2026-12-22 07:50 IST: `bharat-server` restarted again after a Trendlyne slice finished; both screener presets verified live (AF-20261221-26 closed).
+- 2026-12-22 07:57 IST: breakout probability for 2026-12-16 filled (0 to 2,302 rows); the scorer now fills missed sessions and the coverage check grades the day before the last run, not the last success (AF-20261222-01).
+- 2026-12-22 08:01 IST: `bharat-server` restarted for the AF-20261222-01 check. Then the nine pasted warnings, one by one:
+  - Fixed: impossible outcome and fake MITTAL grades (AF-20261222-02), ticker mapping 25 to 4 findings (same row), stale technical composites (AF-20261202-14), misleading regime warning (AF-20261222-04).
+  - Found on the way: grades booked on a split's first evening mix two price bases (AF-20261222-03, regrade needs a decision); renamed stocks lose their price history (AF-20261222-05).
+  - Waiting: order-flow rows need a trading session (AF-20261221-07); the constant intraday component is the owner's ruling until late December (AF-20261025-01); the screener-label check needs a decision (AF-20261217-03); 2,143 of the 2,209 stale endpoint rows are Trendlyne, which cannot be probed within its request allowance (AF-20261213-06), so that warning stays.
+- 2026-12-22 08:37 IST: `bharat-server` and `ml-api` restarted; warnings 9 to 8, no failures.
+- 2026-12-22 09:00 IST: 53 grades spoiled by splits corrected (AF-20261222-03). The first estimate, 121, counted rows graded before their split; a regrade that differs is not proof the stored grade was wrong. `signal_outcomes` has about 1,885 more, which feed training labels (AF-20261222-07, needs a decision).
+- 2026-12-22 09:30 IST: EquityPandit / CMOTS onboarded (owner asked for 21 URLs explored, then said yes to the 44-quarter results fetcher). `cocode` (the vendor company code, not the ticker) is on `nse_stocks` (2,575 of 2,575 ACTIVE, none shared), `stocklist.json` and `stocklist.ts`; 25 routes catalogued in `CMOTS_ENDPOINTS` (disabled). Only consolidated quarterly results are fetched (`cmots_quarterly_fetcher.py`, tables `cmots_quarterly_results` / `cmots_fetch_state`, migration `20261222100000` applied, weekly job `cmots-quarterly` Wednesday 17:30 IST, deploy-pending a `bharat-server` restart). Most of the other routes duplicate what we hold (prices equal `stock_ohlcv`, shareholding/MF/FCF already stored). Measured agreement with NSE filings is 88-93% within 1%, not the "exact" a single-name check suggested; the check `cmots-quarterly-vs-nse-filings` watches it. Not point-in-time for old quarters. Found on the way: re-storing identical rows counted them as new because the DB layer returns `DATE` as text.
+- 2026-12-22 09:25 IST: 1,935 `signal_outcomes` labels and 491 excursion labels spoiled by splits corrected, both graders fixed (AF-20261222-07). To prove a stored grade wrong, compare the price scale of its own entry and exit with the stock's adjustment factor; 10,000 other mismatches had another cause, stale snapshot prices before December (AF-20261222-09).
+
 ## 2026-12-22 (Claude) - BullMQ 5 to 6 (AF-20261222-08)
 
 - Every schedule is now a BullMQ Job Scheduler with a stable id; `bullmq` 6.9.0 in the lockfile, not deployed yet. The `cron-parser` exception of AF-20261222-06 is gone.
 - Rehearsed with the 77 production schedules on a throwaway Redis, including a second boot, an orphaned job and a rollback. Table in `research/out/bullmq-v6-migration-20261222/README.md`.
 - Mocked tests passed while every interval job would have fired at each restart. When a library changes its semantics, run the real library on real data before trusting a mock.
+- 2026-12-22 09:51 IST: 8,322 confluence labels that started from a price weeks old now start from that day's close; the tracker rejects such prices (AF-20261222-09). 39,392 more with smaller errors wait on the owner.
+- 2026-12-22 ~10:00 IST: the remaining 39,056 stale-price confluence labels corrected (AF-20261222-09 closed).
+- 2026-12-22 ~10:05 IST: 16 renamed stocks got their earlier price history (6,519 bars, AF-20261222-05 closed); the evening reconcile does it from now on. Renamed names are counted twice by two panel loaders (AF-20261222-10).
+- 2026-12-22: the screener-label check passes with its count as information (owner decision, AF-20261217-03); needs a `bharat-server` restart.

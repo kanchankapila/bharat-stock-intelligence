@@ -2841,6 +2841,27 @@ This section is a dated status board, not a verdict list. A claim carrying an ol
 in this file is not wrong, it is *unrefreshed* — check the date before quoting it, and re-run
 rather than assume. Full narrative for anything here: `docs/measurement-history.md`.
 
+#### 2026-12-21 — first completed weekly factor-drift run: no survivor; most of the movement is the harness
+
+`scripts/factor_drift_check.py` (21 sessions, top 50, 25 bps a side, Rs 1 cr) against the 2026-08-12 baseline. The August runs of this task
+died on usage limits, so nothing had been compared for four months. Output, script and arms: `research/out/factor-drift-20261221/`.
+
+- 89 factors, all ran, benchmark sane on all. Bar |t| >= 3.45. **Positive and past the bar: 0** (also 0 in August).
+- 56 lines were flagged, which is not 56 market changes. 33 factors are new; 14 are `fs_*`, whose August readings predate the 2026-09-10 raw
+  rebuild and are void; the other 9 span the 12-17 survivorship and fund filter, the clamp change from 50 to 300, the 12-21 dividend repair,
+  and four more periods. These causes were not separated, except the clamp.
+- Clamp effect, same panel, Rs 1 cr (t against the universe, frozen clamp 50 then ruling 300): `momentum_12_1` 2.02 / 2.51 (August: 1.30),
+  `momentum_12_1_sn` 2.00 / 2.46 (1.67), `value_book_to_price` 1.48 / 1.67 (2.07), `delivery_trend` -2.35 / -2.10 (-1.56).
+- Same at Rs 5 cr: `momentum_12_1` 1.39 / 1.73, `momentum_12_1_sn` 2.56 / 2.78, `value_book_to_price` 1.04 / 1.25, `delivery_trend` -3.03 / -2.77.
+  Against NIFTY 500 no positive factor in these arms passes t 1.92 at Rs 5 cr.
+- `insider_net` went from +0.29% (t 1.73) to -0.04% (t -0.16), and -0.34% (t -1.58) at Rs 5 cr. `delivery_pct` reads +0.08% (t 0.30) at Rs 1 cr.
+- Not leads: `fs_rev_growth` (+0.91%, t 2.53; negative in 2025 and 2026; dated period end plus 60 days, not by filing; vendor history) and
+  `fs_vwap_dist_pct` (+1.03%, t 2.17; 1.45 at clamp 50). Four of 89 factors read above t 2 and none is near the bar.
+- 16 factors have 4-11 periods. Their t-statistics are not verdicts, whatever the script prints.
+- The new baseline is this run. A later diff is like for like only while the clamp, the fund drop and the filtered fill stay as they are.
+- Tool gap: `factor_backtest.py` prints `FAILED --` to stderr (since 2026-08-19) and the drift check reads stdout only, so a factor that crashes
+  is not named. Checked by hand this time: 89 selected, 89 returned.
+
 #### 2026-12-21 — entry/exit setups that circulate on Instagram: 11 of 12 daily fail, the BTST pass cannot be filled (AF-20261221-04)
 
 - 2012-2026, liquid point-in-time universe with delisted names. No EMA/SMA cross, Supertrend, RSI, MACD, Bollinger, breakout or candle stop-target setup beats a random entry with the same exit at t > 2.

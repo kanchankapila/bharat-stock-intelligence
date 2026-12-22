@@ -1,0 +1,76 @@
+=== factor drift vs baseline ===
+factors: 89  |  config: --factor all --rebalance 21 --top-k 50 --cost-bps 25  |  Bonferroni |t| >= 3.45
+
+-- VERDICT CHANGES (56) --
+  * delivery_trend: NOT_SIGNIFICANT -> SIGNIFICANT_NEG  (t -1.56 -> -2.10, net excess -0.387 -> -0.507 %/period)
+  * earnings_beat_qoq: NEW factor, t=-0.45 [NOT_SIGNIFICANT]
+  * earnings_beat_yoy: NEW factor, t=+0.29 [NOT_SIGNIFICANT]
+  * fs_adx_inv: NEW factor, t=-0.28 [NOT_SIGNIFICANT]
+  * fs_atr_pct: SIGNIFICANT_NEG -> BONFERRONI_NEG  (t -2.28 -> -4.32, net excess -1.119 -> -2.023 %/period)
+  * fs_atr_pct_inv: NEW factor, t=-2.05 [SIGNIFICANT_NEG]
+  * fs_bb_width_inv: NEW factor, t=-1.88 [NOT_SIGNIFICANT]
+  * fs_cci: BONFERRONI_NEG -> NOT_SIGNIFICANT  (t -4.95 -> -1.22, net excess -3.233 -> -0.464 %/period)
+  * fs_cci_inv: NEW factor, t=-3.11 [SIGNIFICANT_NEG]
+  * fs_debt_to_equity_inv: NEW factor, t=-0.09 [NOT_SIGNIFICANT]
+  * fs_di_minus: NOT_SIGNIFICANT -> BONFERRONI_NEG  (t +1.20 -> -4.36, net excess +0.831 -> -1.316 %/period)
+  * fs_di_minus_inv: NEW factor, t=-1.04 [NOT_SIGNIFICANT]
+  * fs_di_plus: SIGNIFICANT_NEG -> NOT_SIGNIFICANT  (t -3.38 -> -0.87, net excess -2.464 -> -0.415 %/period)
+  * fs_di_plus_inv: NEW factor, t=-1.12 [NOT_SIGNIFICANT]
+  * fs_dist_sma200_pct_inv: NEW factor, t=-2.97 [SIGNIFICANT_NEG]
+  * fs_dist_sma20_pct: BONFERRONI_NEG -> NOT_SIGNIFICANT  (t -4.65 -> -1.42, net excess -3.342 -> -0.740 %/period)
+  * fs_dist_sma20_pct_inv: NEW factor, t=-3.41 [SIGNIFICANT_NEG]
+  * fs_eps_growth: NEW factor, t=+1.15 [NOT_SIGNIFICANT]
+  * fs_eps_growth_inv: NEW factor, t=-2.31 [SIGNIFICANT_NEG]
+  * fs_macd_hist: NOT_SIGNIFICANT -> SIGNIFICANT_NEG  (t -1.41 -> -2.59, net excess -1.206 -> -1.068 %/period)
+  * fs_macd_hist_inv: NEW factor, t=-2.06 [SIGNIFICANT_NEG]
+  * fs_mtf_alignment_score_inv: NEW factor, t=-3.02 [SIGNIFICANT_NEG]
+  * fs_news_impact_count_inv: NEW factor, t=-0.40 [NOT_SIGNIFICANT]
+  * fs_news_sentiment_score: NOT_SIGNIFICANT -> SIGNIFICANT_NEG  (t +0.49 -> -2.52, net excess +0.169 -> -1.260 %/period)
+  * fs_news_sentiment_score_inv: NEW factor, t=-1.13 [NOT_SIGNIFICANT]
+  * fs_obv_slope: BONFERRONI_NEG -> NOT_SIGNIFICANT  (t -3.95 -> +0.89, net excess -2.459 -> +0.413 %/period)
+  * fs_obv_slope_inv: NEW factor, t=-1.94 [NOT_SIGNIFICANT]
+  * fs_op_margins_inv: NEW factor, t=-1.91 [NOT_SIGNIFICANT]
+  * fs_piotroski_f_inv: NEW factor, t=-2.37 [SIGNIFICANT_NEG]
+  * fs_rev_growth: NEW factor, t=+2.53 [SIGNIFICANT_POS]
+  * fs_rev_growth_inv: NEW factor, t=-2.40 [SIGNIFICANT_NEG]
+  * fs_roe_inv: NEW factor, t=-1.22 [NOT_SIGNIFICANT]
+  * fs_stoch_d: BONFERRONI_NEG -> NOT_SIGNIFICANT  (t -5.45 -> -1.42, net excess -3.709 -> -0.648 %/period)
+  * fs_stoch_d_inv: NEW factor, t=-3.12 [SIGNIFICANT_NEG]
+  * fs_stoch_k: BONFERRONI_NEG -> NOT_SIGNIFICANT  (t -8.22 -> -1.42, net excess -4.174 -> -0.549 %/period)
+  * fs_stoch_k_inv: NEW factor, t=-4.18 [BONFERRONI_NEG]
+  * fs_volume_ratio_20d: NOT_SIGNIFICANT -> SIGNIFICANT_NEG  (t -0.47 -> -2.40, net excess -0.171 -> -0.599 %/period)
+  * fs_volume_ratio_20d_inv: NEW factor, t=-5.34 [BONFERRONI_NEG]
+  * fs_volume_ratio_5d: NOT_SIGNIFICANT -> BONFERRONI_NEG  (t -0.18 -> -3.87, net excess -0.064 -> -0.944 %/period)
+  * fs_volume_ratio_5d_inv: NEW factor, t=-4.96 [BONFERRONI_NEG]
+  * fs_vwap_dist_pct: BONFERRONI_NEG -> SIGNIFICANT_POS  (t -4.43 -> +2.17, net excess -5.056 -> +1.030 %/period)
+  * fs_vwap_dist_pct_inv: NEW factor, t=-2.27 [SIGNIFICANT_NEG]
+  * fs_williams_r: BONFERRONI_NEG -> NOT_SIGNIFICANT  (t -7.58 -> -1.42, net excess -4.599 -> -0.549 %/period)
+  * fs_williams_r_inv: NEW factor, t=-4.18 [BONFERRONI_NEG]
+  * gap_down: NEW factor, t=-3.12 [SIGNIFICANT_NEG]
+  * gap_up: NEW factor, t=-3.06 [SIGNIFICANT_NEG]
+  * mean_reversion_14: NEW factor, t=-3.34 [SIGNIFICANT_NEG]
+  * momentum_12_1: NOT_SIGNIFICANT -> SIGNIFICANT_POS  (t +1.30 -> +2.51, net excess +0.624 -> +1.270 %/period)
+  * momentum_12_1_sn: NOT_SIGNIFICANT -> SIGNIFICANT_POS  (t +1.67 -> +2.46, net excess +0.688 -> +1.147 %/period)
+  * momentum_ex_lottery: SIGNIFICANT_NEG -> NOT_SIGNIFICANT  (t -2.48 -> -1.14, net excess -1.238 -> -0.452 %/period)
+  * reversal_x_delivery: SIGNIFICANT_NEG -> NOT_SIGNIFICANT  (t -2.04 -> -0.49, net excess -0.879 -> -0.151 %/period)
+  * screener_breadth: NO_VERDICT -> NOT_SIGNIFICANT  (t +nan -> +0.50, net excess -1.155 -> +0.498 %/period)
+  * screener_oversold: BONFERRONI_NEG -> SIGNIFICANT_NEG  (t -3.48 -> -2.76, net excess -1.087 -> -0.765 %/period)
+  * value_book_to_price: SIGNIFICANT_POS -> NOT_SIGNIFICANT  (t +2.07 -> +1.67, net excess +0.805 -> +0.673 %/period)
+  * value_book_to_price_secmapped: SIGNIFICANT_POS -> NOT_SIGNIFICANT  (t +2.10 -> +1.69, net excess +0.821 -> +0.663 %/period)
+  * win_probability: NEW factor, t=+0.56 [NOT_SIGNIFICANT]
+
+-- DRIFT WATCH, |dt| >= 1.0 (7) --
+  - delivery_pct: t -1.05 -> +0.30 (verdict unchanged: NOT_SIGNIFICANT)
+  - fs_adx: t -1.34 -> +0.28 (verdict unchanged: NOT_SIGNIFICANT)
+  - fs_dist_sma200_pct: t -1.18 -> +0.40 (verdict unchanged: NOT_SIGNIFICANT)
+  - fs_roe: t +0.52 -> -1.60 (verdict unchanged: NOT_SIGNIFICANT)
+  - insider_net: t +1.73 -> -0.16 (verdict unchanged: NOT_SIGNIFICANT)
+  - mojo_indigraph: t -0.61 -> +0.41 (verdict unchanged: NOT_SIGNIFICANT)
+  - reversal_21d: t -4.02 -> -5.36 (verdict unchanged: BONFERRONI_NEG)
+
+-- POSITIVE AND BONFERRONI-SIGNIFICANT: 0 --
+
+A verdict moved. Update .claude/rules/measurement.md's table (and re-read it before acting), then re-run with --update-baseline to accept.
+EXIT=1
+
+[exited with code 0]

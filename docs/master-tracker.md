@@ -4,16 +4,16 @@
 > A read-only view of [audit-findings.md](./audit-findings.md), the only backlog. Close items there
 > (date + evidence, see `.claude/rules/findings-ledger.md`), then rebuild. Nothing here owns state.
 
-Ledger: 331 rows, **154 open**, 177 closed. Source: `docs/audit-findings.md`.
+Ledger: 331 rows, **156 open**, 175 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
 | Needs a user decision | 38 |
-| Deploy-pending (restart / migration needed) | 14 |
+| Deploy-pending (restart / migration needed) | 15 |
 | Calendar-blocked (waiting on elapsed time) | 42 |
 | Depends on another row | 8 |
 | Evidence / measurement required | 42 |
-| Fix lane (actionable now) | 1 |
+| Fix lane (actionable now) | 2 |
 | Investigate / monitor / accept | 9 |
 
 ## Next rechecks
@@ -69,7 +69,7 @@ Ledger: 331 rows, **154 open**, 177 closed. Source: `docs/audit-findings.md`.
 | AF-20261202-14 | 2026-12-02 | EVIDENCE | stale-scoring-input / composite-age-regressed | 2026-12-17 (Claude, read-only): the blocker named below is gone and the backlog is shrinking. AF-20261208-10 records production-host access since 12-11. Measured on production now: 318 of 2,321 ACTIVE composite rows are… | 2026-12-24 |
 | AF-20261205-02 | 2026-12-05 | FIX | jobs / weekend-makeup-skipped-and-saturday-misdated | 2026-12-17 (Claude, read-only): the weekday make-up path works: after the 12-16 22:15 to 12-17 07:57 outage the orphaned ml-daily-ops run was reclaimed and requeued at about 08:47 with no weekend rule involved. The only… | 2026-12-24 |
 | AF-20261206-02 | 2026-12-06 | DECISION | strategy-research / intraday-phase-scope | 2026-12-17 (Claude, read-only head/status): unchanged; waits on the owner's review of the Swing Lab and the choice of intraday protocol and data cadence. Needs a user decision: after reviewing the Swing Lab, confirm the… | 2026-12-24 |
-| AF-20261207-02 | 2026-12-07 | EVIDENCE | data-integrity / unflagged-price-basis-errors | 2026-12-17 19:00 (Claude): TMPV APPLIED after the owner allowed the exact command: 93 single-row UPDATEs, each reported UPDATE 1; read back against raw bhavcopy x 0.6 and raw volume / 0.6: 114 of 114 bars from 2025-05 t… | 2026-12-21 |
+| AF-20261207-02 | 2026-12-07 | EVIDENCE | data-integrity / unflagged-price-basis-errors | 2026-12-17 18:40 (Claude): TMPV evidence upgraded; write NOT applied (the auto-mode classifier refused it). In-table and NSE evidence, no longer MoneyControl alone: stored TMPV bars up to 2025-05-30 equal raw TATAMOTORS… | 2026-12-18 |
 | AF-20261208-04 | 2026-12-08 | EVIDENCE | data-integrity / production-basis-scan | 2026-12-17 17:05 (Claude, on the owner's 'run these repairs'): APPLIED. Rollback is the pre-write CSVs `backups/stock_ohlcv_af1208_04_pre_6sym.csv` (E2E, KRISHANA, MBAPL, MWL, TRENT, UEL, full histories) and `backups/st… | 2026-12-21 |
 | AF-20261209-25 | 2026-12-09 | INVESTIGATE | schedule / intraday-cron-window-wider-than-session | 2026-12-17 (Claude, read-only): the measurement this row proposes cannot be taken from `job_run_history`: it holds 0 rows with a skip status over the last 14 days for any job, so skips are recorded elsewhere (pm2 log or… | 2026-12-24 |
 | AF-20261210-06 | 2026-12-10 | EVIDENCE | temporal / signal-lifecycle-factor-expiry | 2026-12-17 ~09:31 IST (Claude; owner: do what is best): session shadow fixed and live-verified. `_record_session_shadow` now scores with `SHADOW_CAT_WT`, the map the live-membership shadow of AF-20261025-01 already uses… | 2027-01-15 |
@@ -81,7 +81,7 @@ Ledger: 331 rows, **154 open**, 177 closed. Source: `docs/audit-findings.md`.
 | AF-20261215-05 | 2026-12-15 | FIX | frontend / factor-backtest-missing-auth-token | Open — needs a user decision: owner chose to leave deployment pending until an approved Windows production context is available. The fix is local and uncommitted; no restart or backtest queue action was authorized. Veri… | 2026-12-22 |
 | AF-20261217-03 | 2026-12-17 | EVIDENCE | monitoring / check-warns-against-rejected-candidate | Open, needs a user decision: (a) retire the check, (b) make it pass with the rejected-candidate count in its detail as information, or (c) keep it warning as a review queue for a future candidate. It is a monitor, not a… | 2026-12-24 |
 
-### Deploy-pending (restart / migration needed) (14)
+### Deploy-pending (restart / migration needed) (15)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -99,6 +99,7 @@ Ledger: 331 rows, **154 open**, 177 closed. Source: `docs/audit-findings.md`.
 | AF-20261210-07 | 2026-12-10 | FIX | data-pipeline / live-screener-resolver-head-of-line | 2026-12-17 read, still not closable. Evening resolver runs against its `RUN_BUDGET_S` of 840 s (`live_screener_resolver.py`): 12-14 23:07 875 s, 12-15 21:54 922 s, 12-15 22:57 936 s, each over budget by 35-96 s and each… | 2026-12-22 |
 | AF-20261212-08 | 2026-12-12 | FIX | data-source / dead-estimate-columns-have-an-alternate | Open, DEPLOY-PENDING: committed (4fa882fe, local) code needs `pm2 restart bharat-server` (the weekly step is in `trendlyneWeekly.jobs.ts`; `JOB_REGISTRY` grace changed); the first scheduled run is Saturday 2026-12-19 06… | 2026-12-19 |
 | AF-20261213-09 | 2026-12-13 | FIX | jobs / ml-ensemble-train-budget | Fixed in code 2026-12-13, Open, DEPLOY-PENDING (`.ts`, needs `pm2 restart bharat-server` before the 2026-12-20 10:30 retrain). Measured, not guessed: a standalone make-up on the idle host ran 16:05:55-17:23:29 IST = 77.… | 2026-12-20 |
+| AF-20261217-09 | 2026-12-17 | FIX | perf / signal-tracking-unbounded-payload | Open - DEPLOY-PENDING (`signals.router.ts` is `.ts`: needs `pm2 restart bharat-server`; until then an old server ignores `limit` and the page still works). Fixed 2026-12-17: optional `limit` (1..20,000) keeps the newest… | 2026-12-18 |
 
 ### Calendar-blocked (waiting on elapsed time) (42)
 
@@ -140,10 +141,10 @@ Ledger: 331 rows, **154 open**, 177 closed. Source: `docs/audit-findings.md`.
 | AF-20261211-06 | 2026-12-11 | FIX | data-freshness / unscheduled-candidate-source | Open, calendar-blocked until the first scheduled run (2027-01-22 01:00 IST). DEPLOYED 2026-12-12 16:21 IST (commit b878d65a; `bharat-server` restarted with 0 active jobs across 76 queues; BullMQ scheduler read back afte… | 2027-01-23 |
 | AF-20261211-10 | 2026-12-11 | FIX | measurement / shadow-arm-can-never-observe | Fixed in code 2026-12-13 on the owner's instruction to fix all integrity warnings (judgement call, the second option: "observed" = the newest stamp STRICTLY BEFORE the ranked session, per source table, so it stays point… | 2026-12-14 |
 | AF-20261212-10 | 2026-12-12 | EVIDENCE | data-source / trendlyne-sector-industry-api-live | Open, calendar-blocked: read `job_heartbeat` `tl-sector-map` and the two freshness checks after the first scheduled run, Mon 2026-12-14 17:15 IST (expect 5 overall calls, 25 member lists, no failed lists); close then, a… | 2026-12-14 |
-| AF-20261213-08 | 2026-12-13 | FIX | measurement / survivorship-fill-admits-etfs-entitlemen… | Open - Calendar-blocked until 2026-12-20 (Recheck: 2026-12-20; a Sunday, because available RAM was 1.1 GB on 2026-12-17 and the rerun loads two 1.9 GB panels): the three-arm rerun (`research/out/af-20261213-08/rerun.py`… | 2026-12-20 |
 | AF-20261215-06 | 2026-12-15 | FIX | job-runtime / performance-tracker-budget | Open — Calendar-blocked: both daily horizon budgets raised to 30 minutes and source regression test passes; verify both horizons complete on the next scheduled `ml-daily-ops` run. Recheck: 2026-12-16. | 2026-12-16 |
 | AF-20261217-04 | 2026-12-17 | FIX | presentation / plan-outcome-misclassification | Open - DEPLOYED 2026-12-17 16:13 IST (`pm2 restart bharat-server`, owner-approved; health ok; full vitest 2777 passed, 1 failed = `docNumbersOffline` count drift from another session's untracked `nse_symbol_isin_fetcher… | 2026-12-18 |
 | AF-20261217-05 | 2026-12-17 | FIX | product / two-plans-per-stock | Open - DEPLOYED 2026-12-17 16:13 IST (`pm2 restart bharat-server`, owner-approved; health ok; full vitest 2777 passed, 1 failed = `docNumbersOffline` count drift from another session's untracked `nse_symbol_isin_fetcher… | 2026-12-18 |
+| AF-20261217-06 | 2026-12-17 | FIX | measurement / overlapping-daily-plans | Open - DEPLOYED 2026-12-17 16:13 IST (`pm2 restart bharat-server`, owner-approved; health ok; full vitest 2777 passed, 1 failed = `docNumbersOffline` count drift from another session's untracked `nse_symbol_isin_fetcher… | 2026-12-18 |
 | AF-20261217-07 | 2026-12-17 | FIX | presentation / alerts-on-negative-edge-streams | Open - DEPLOYED 2026-12-17 16:13 IST (`pm2 restart bharat-server`, owner-approved; health ok; full vitest 2777 passed, 1 failed = `docNumbersOffline` count drift from another session's untracked `nse_symbol_isin_fetcher… | 2026-12-18 |
 | AF-20261217-08 | 2026-12-17 | EVIDENCE | measurement / market-lab-agreement-shadow-verdict | Open - calendar-blocked; recorder DEPLOYED 2026-12-17. Table `market_lab_agreement_shadow` (migration `20261217100000`, applied to production) seeded with 172 rows (73 agree, 25 disagree, 74 neutral, 0 unmatched; 0 rows… | 2027-02-10 |
 
@@ -207,11 +208,12 @@ Ledger: 331 rows, **154 open**, 177 closed. Source: `docs/audit-findings.md`.
 | AF-20261212-11 | 2026-12-12 | EVIDENCE | feature-coverage / screener-streak-counts-two-of-four-… | Open, EVIDENCE: a model input changes only with paired replay evidence (`measurement.md`). Next: count how many symbol-days would gain or lose a streak value if ETNow and ET Marketstats entries and exits were derived fr… | 2026-12-26 |
 | AF-20261215-04 | 2026-12-15 | EVIDENCE | measurement / pynecore-intrabar-retest-changes-signal-… | Open — EVIDENCE: freeze the daily signal decisions and replay fills separately, or prove an adapter preserves those decisions; require the full daily-input identity control to match before reading any retest result. The… | 2026-12-22 |
 
-### Fix lane (actionable now) (1)
+### Fix lane (actionable now) (2)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
 | AF-20260829-11 | 2026-08-29 | FIX | cross-writer | partially fixed 2026-08-29 -- the two hand-copied KEYWORD implementations are now one: the script imports `classify_screener` from `screener_catalog_enricher.py` instead of carrying its own copy (1,851 chars of duplicat… | 2026-12-10 |
+| AF-20261213-08 | 2026-12-13 | FIX | measurement / survivorship-fill-admits-etfs-entitlemen… | EVIDENCE (Recheck: 2026-12-20, a Sunday: available RAM was 1.1 GB on 2026-12-17 and the rerun loads two 1.9 GB panels): the three-arm rerun (`research/out/af-20261213-08/rerun.py`: legacy c50, fixed c50, fixed c300; the… | 2026-12-20 |
 
 ### Investigate / monitor / accept (9)
 
