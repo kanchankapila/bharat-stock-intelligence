@@ -68,7 +68,7 @@ class TestMfStockHoldingsFetcherLiveDataSource:
 
         conn = _make_test_conn()
         session = requests.Session()
-        agg = msh.process_stock(REAL_SYMBOL, company_id, session, conn)
+        agg = msh.process_stock(REAL_SYMBOL, msh.fetch_holdings_pages(company_id, session), conn)
         assert agg is not None, "process_stock() returned None for RELIANCE despite real per-fund data existing"
 
         row = conn.execute(

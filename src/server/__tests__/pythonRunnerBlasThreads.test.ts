@@ -46,4 +46,13 @@ describe.runIf(existsSync(PYTHON))('runPython OpenBLAS thread cap', () => {
     if (threads === null) context.skip('NumPy reports no OpenBLAS pool on this runtime');
     expect(threads).toBe(3);
   }, 150_000);
+
+  // AF-20261222-44
+  it('gives a fetcher one thread', async (context) => {
+    delete process.env.OPENBLAS_NUM_THREADS;
+    const r = await runPython(path.join('__tests__', 'fixtures', 'blas_threads_fetcher.py'), [], 120_000);
+    const threads = resolvedThreads(r.stdout);
+    if (threads === null) context.skip('NumPy reports no OpenBLAS pool on this runtime');
+    expect(threads).toBe(1);
+  }, 150_000);
 });

@@ -1114,6 +1114,35 @@ describe('runDataQualityChecks (orchestration)', () => {
     }
   });
 
+  it('the 15-minute sweep reuses a recent pass of a whole-table invariant, never a failure', async () => {
+    const sqlOf = (id: string) => DATA_QUALITY_CHECKS.find(c => c.id === id)!.sql;
+    const heavy = sqlOf('signal-outcomes-label-definition-consistent');
+    const reads = () => vi.mocked(dbGet).mock.calls.filter(([sql]) => sql === heavy).length;
+    const at = (hhmm: string) => new Date(`2026-07-21T${hhmm}:00Z`);
+    const sweep = { reuseRecentPasses: true };
+
+    vi.mocked(dbGet).mockClear();
+    mockRow.current = { mixed_sources: 1 };
+    await runDataQualityChecks(at('12:00'), sweep);
+    await runDataQualityChecks(at('12:15'), sweep);
+    expect(reads(), 'a failing invariant is read on every sweep').toBe(2);
+
+    mockRow.current = { mixed_sources: 0 };
+    await runDataQualityChecks(at('12:30'), sweep);
+    expect(reads()).toBe(3);
+    dbRunCalls.length = 0;
+    const reused = await runDataQualityChecks(at('12:45'), sweep);
+    expect(reads(), 'a fresh pass is reused').toBe(3);
+    expect(reused.find(r => r.id === 'signal-outcomes-label-definition-consistent')?.status).toBe('pass');
+    expect(dbRunCalls.some(c => /INTO data_quality_results/i.test(c.sql)
+      && c.params[0] === 'signal-outcomes-label-definition-consistent'), 'checked_at keeps the real read time').toBe(false);
+
+    await runDataQualityChecks(at('13:00'));
+    expect(reads(), 'the daily report always reads').toBe(4);
+    await runDataQualityChecks(at('19:30'), sweep);
+    expect(reads(), 'the pass expires after six hours').toBe(5);
+  });
+
   it('persists every check before purging orphans', async () => {
     dbRunCalls.length = 0;
     await runDataQualityChecks(new Date('2026-07-19T12:00:00Z'));

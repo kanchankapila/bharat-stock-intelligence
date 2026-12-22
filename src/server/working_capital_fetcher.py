@@ -49,7 +49,8 @@ import requests
 from core_universe import core_only
 from db_compat import connect
 from as_of import logical_write_floor
-from et_stats_client import HEADERS, fetch_et_stats, load_companyid_map, as_of_floor
+from et_stats_client import ET_STATS_WORKERS, HEADERS, fetch_et_stats, load_companyid_map, as_of_floor
+from fetch_utils import fetch_ahead
 import sys
 
 DETERIORATING_THRESHOLD_DAYS = 5
@@ -237,7 +238,7 @@ def update_technical_signals(symbol: str, features: dict, con, today: str | None
 
 # ── Per-stock processing ──────────────────────────────────────────────────────────
 
-def process_stock(symbol: str, company_id: str, today: str, session: requests.Session, con) -> dict:
+def fetch_statements(company_id: str, session: requests.Session) -> tuple:
     # Balance defaults to last=5 (5 FISCAL YEARS, annual cadence). Quarterly's SAME default of
     # 5 means 5 QUARTERS (~1.25y) -- nowhere near enough to complete a 4-quarter match for any
     # fiscal year but the most recent, so compute_ccc()'s per-year loop below silently `continue`s
@@ -246,9 +247,15 @@ def process_stock(symbol: str, company_id: str, today: str, session: requests.Se
     # working_capital_history row) -- not a real data gap, live-verified: ET_Stats' own endpoint
     # already returns 20 quarters back to 2021-09-30 on request, covering Balance's full 5-year
     # span. last=20 = 5 years x 4 quarters, matching Balance's own depth.
-    balance = fetch_et_stats(company_id, "Balance", session)
-    quarterly = fetch_et_stats(company_id, "Quarterly", session, last=20)
+    return (
+        fetch_et_stats(company_id, "Balance", session),
+        fetch_et_stats(company_id, "Quarterly", session, last=20),
+    )
 
+
+def process_stock(symbol: str, company_id: str, today: str, session: requests.Session, con,
+                  statements: tuple | None = None) -> dict:
+    balance, quarterly = statements or fetch_statements(company_id, session)
     ccc_rows = compute_ccc(balance, quarterly)
     if not ccc_rows:
         return {}
@@ -336,9 +343,12 @@ def main() -> None:
     deteriorating = 0
     improving = 0
 
-    for i, (symbol, company_id) in enumerate(stocks, 1):
+    fetched = fetch_ahead(stocks, lambda stock: fetch_statements(stock[1], session), ET_STATS_WORKERS)
+    for i, ((symbol, company_id), statements, error) in enumerate(fetched, 1):
         try:
-            features = process_stock(symbol, company_id, today, session, con)
+            if error:
+                raise error
+            features = process_stock(symbol, company_id, today, session, con, statements)
             if not features:
                 print(f"  [{i}/{len(stocks)}] {symbol}: no data")
                 continue
