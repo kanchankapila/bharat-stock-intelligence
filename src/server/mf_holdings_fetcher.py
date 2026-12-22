@@ -48,9 +48,11 @@ import requests
 from core_universe import core_only
 from db_compat import connect
 from et_stats_client import HEADERS, load_companyid_map
+from fetch_utils import fetch_ahead
 import sys
 
 RATE_LIMIT_SEC = 0.3
+WORKERS = 3  # each keeps its own RATE_LIMIT_SEC pause
 
 # Quarterly SEBI filings restate ~4x/year. 80 days alone held a new quarter back for weeks (a
 # 09-09 fetch suppressed the Sep quarter until ~11-28), so staleness_days() also ends the window
@@ -179,18 +181,18 @@ def upsert_holdings(rows: list[dict], today: str, con) -> None:
                 fetched_at     = CURRENT_TIMESTAMP
         """, (r["symbol"], today, r["mf_holding_pct"], r.get("chg_vs_prev")))
 
-        # Point-in-time: apply only to rows on/after the disclosure was public, NULL on older
-        # rows -- across the symbol's whole history, not a single-date match (a bare
+        # Point-in-time: apply only to rows on/after the disclosure was public; older rows keep
+        # the previous disclosure's value. A floor, not a single-date match (a bare
         # WHERE date = today silently touches 0 rows whenever this job runs on a non-trading
         # day with no matching technical_signals grid row yet; same bug class already fixed in
         # mf_stock_holdings_fetcher.py / financial_ratios_fetcher.py).
         floor = _floor(r.get("as_of_date"), fallback=today)
         cur.execute("""
             UPDATE technical_signals SET
-                mf_holding_pct = CASE WHEN date >= ? THEN COALESCE(?, mf_holding_pct) ELSE NULL END,
-                mf_chg_vs_prev = CASE WHEN date >= ? THEN COALESCE(?, mf_chg_vs_prev) ELSE NULL END
-            WHERE symbol = ?
-        """, (floor, r["mf_holding_pct"], floor, r.get("chg_vs_prev"), r["symbol"]))
+                mf_holding_pct = COALESCE(?, mf_holding_pct),
+                mf_chg_vs_prev = COALESCE(?, mf_chg_vs_prev)
+            WHERE symbol = ? AND date >= ?
+        """, (r["mf_holding_pct"], r.get("chg_vs_prev"), r["symbol"], floor))
 
     con.commit()
 
@@ -335,8 +337,17 @@ def main():
     errors = 0            # vendor-side failures: NEVER cached
     consecutive_errors = 0
     aborted = False
-    for i, (sym, company_id) in enumerate(stocks, 1):
-        verdict, result = fetch_mf_holding(sym, company_id, session)
+
+    def fetch(stock: tuple[str, str]) -> tuple[str, dict | None]:
+        try:
+            return fetch_mf_holding(*stock, session)
+        finally:
+            time.sleep(RATE_LIMIT_SEC)
+
+    for i, ((sym, _company_id), answer, error) in enumerate(fetch_ahead(stocks, fetch, WORKERS), 1):
+        if error:
+            raise error
+        verdict, result = answer
         if verdict == VERDICT_OK:
             consecutive_errors = 0
             results.append(result)
@@ -365,7 +376,6 @@ def main():
             print(f"[MF] Flushed {saved} holdings so far")
         if i % 100 == 0:
             print(f"[MF] Progress: {i}/{len(stocks)}")
-        time.sleep(RATE_LIMIT_SEC)
 
     # Only genuinely-empty verdicts. An error verdict must never land here.
     record_no_coverage(con, empties)

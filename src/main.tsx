@@ -2,9 +2,8 @@ import { StrictMode, Suspense, lazy, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { httpBatchLink } from "@trpc/client";
-import superjson from "superjson";
 import { trpc } from "./lib/trpc";
+import { createTrpcLinks } from "./lib/trpcLinks";
 import { initSentry, captureException } from "./lib/sentry";
 import { auth } from "./lib/firebase";
 import App from './App';
@@ -21,11 +20,6 @@ const TalaApp = lazy(() => import('./tala/TalaApp'));
 
 // No-op without VITE_SENTRY_DSN. Init before render so it can capture render-time errors too.
 initSentry();
-
-// superjson v2 changed serialize() to accept SuperJSONValue instead of unknown,
-// which breaks tRPC's DataTransformer structural type check — cast to any as workaround.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const transformer = superjson as any;
 
 const Main = () => {
   const [queryClient] = useState(() => new QueryClient({
@@ -65,16 +59,10 @@ const Main = () => {
   }));
   const [trpcClient] = useState(() =>
     trpc.createClient({
-      links: [
-        httpBatchLink({
-          url: "/api/trpc",
-          transformer,
-          async headers() {
-            const idToken = await auth.currentUser?.getIdToken();
-            return idToken ? { authorization: `Bearer ${idToken}` } : {};
-          },
-        }),
-      ],
+      links: createTrpcLinks("/api/trpc", async (): Promise<Record<string, string>> => {
+        const idToken = await auth.currentUser?.getIdToken();
+        return idToken ? { authorization: `Bearer ${idToken}` } : {};
+      }),
     })
   );
 

@@ -54,7 +54,7 @@ describe('getLiveScreenerIntradaySignals counts sessions, not repeated scans', (
     expect(stocks[0].best_avg_return).toBeCloseTo(0.9, 6);
   });
 
-  // AF-20261222-82: the open page asks every 30 s, and each time re-read the whole outcomes table.
+  // AF-20261222-42: the open page asks every 30 s, and each time re-read the whole outcomes table.
   it('reads the outcomes table once for repeated page refreshes', async () => {
     await caller.getLiveScreenerIntradaySignals();
     const reads = vi.spyOn(dbAsync, 'dbAll');
