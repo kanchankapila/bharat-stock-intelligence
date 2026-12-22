@@ -29,10 +29,8 @@ function conviction(level: string | null | undefined) {
 }
 
 export function TodaysPicks({ onSelectStock }: TodaysPicksProps) {
-  const today = new Date().toISOString().slice(0, 10);
-
   const { data, isLoading, error, refetch } = trpc.getTechnicalConfluenceSignals.useQuery(
-    { date: today, minUnified: 0.55, minConfluence: 40, limit: 20 },
+    { minUnified: 0.55, minConfluence: 40, limit: 20 },
     { refetchInterval: 5 * 60 * 1000 }
   );
 
@@ -66,6 +64,10 @@ export function TodaysPicks({ onSelectStock }: TodaysPicksProps) {
     return Number.isFinite(t) && (max === null || t > max) ? t : max;
   }, null);
 
+  // Rows are dated by the bar they were computed from, so the newest scan is the last completed
+  // session, not the calendar day.
+  const session: string | null = picks[0]?.signal_date ?? null;
+
   return (
     <div className="p-6 space-y-4">
       <LegacyScoreBanner note="Computes its own ad-hoc blend (0.4x signal score + 0.4x win probability + 0.2x confluence), unrelated to unified_recommendations -- despite this page's name, it does not read the canonical unified_score. Check Alpha / Buy Recs for the canonical, regime-aware view." />
@@ -83,14 +85,14 @@ export function TodaysPicks({ onSelectStock }: TodaysPicksProps) {
           className="text-xs text-slate-500 bg-slate-800 px-3 py-1 rounded-full"
           title={latestComputedAt ? formatISTWithLocal(latestComputedAt) : undefined}
         >
-          {picks.length} picks · {latestComputedAt ? `as of ${relativeFromNow(latestComputedAt)}` : today}
+          {picks.length} picks · {session ? `session ${session}` : 'latest scan'}{latestComputedAt ? ` · computed ${relativeFromNow(latestComputedAt)}` : ''}
         </span>
       </div>
 
       {picks.length === 0 ? (
         <div className="flex flex-col items-center justify-center h-48 gap-3 text-slate-500">
           <AlertCircle className="w-8 h-8" />
-          <p className="text-sm">No high-conviction picks for today</p>
+          <p className="text-sm">No stock met the criteria in the latest completed scan</p>
           <p className="text-xs">Criteria: composite score ≥ 0.55 AND confluence ≥ 40</p>
         </div>
       ) : (

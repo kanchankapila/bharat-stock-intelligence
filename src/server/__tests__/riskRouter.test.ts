@@ -1,4 +1,10 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+
+// The vendor call is stubbed: against the live site this file timed out on CI whenever it was slow.
+const fetchAdvanceDecline = vi.hoisted(() => vi.fn(async (_ex: string) => ({ success: 1, data: [] })));
+vi.mock('../indexApiService', async (original) => ({
+  ...(await original<typeof import('../indexApiService')>()), fetchAdvanceDecline,
+}));
 
 const { dbRun } = await import('../dbAsync');
 const { createCallerFactory } = await import('../trpc');
@@ -14,10 +20,12 @@ describe('getAdvanceDecline', () => {
     // request never throws visibly to the user because it's part of a batched call that
     // returns 207 Multi-Status; the Adv/Dec figure just silently rendered "—" forever.
     await expect(caller.getAdvanceDecline(undefined)).resolves.toBeDefined();
+    expect(fetchAdvanceDecline).toHaveBeenLastCalledWith('N');
   });
 
   it('still accepts an explicit ex parameter (existing MCIndexDetailPanel.tsx call shape)', async () => {
     await expect(caller.getAdvanceDecline({ ex: 'B' })).resolves.toBeDefined();
+    expect(fetchAdvanceDecline).toHaveBeenLastCalledWith('B');
   });
 });
 

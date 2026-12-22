@@ -6,8 +6,8 @@ disable-model-invocation: true
 # Performance Audit
 
 **The workload is a SINGLE BOX**, and every recommendation must fit it: 24GB RAM, WSL2 capped at
-14GB, TimescaleDB tuned `TS_TUNE_MEMORY=6GB` / `TS_TUNE_NUM_CPUS=4` / `max_connections=60` /
-`shm_size=1gb` / `work_mem=32MB`. Optimize for this, not for horizontal scale.
+12GB, TimescaleDB tuned `TS_TUNE_MEMORY=8GB` / `TS_TUNE_NUM_CPUS=4` / `max_connections=60` /
+`shm_size=1gb` / `work_mem=16MB` (as of 2026-12-22; `docker-compose.yml` is the source, with the reasons). Optimize for this, not for horizontal scale.
 
 `/job-runtime-audit` covers the budget-kill and write-amplification classes in depth — run it
 first if the symptom is a job. This command is the broader sweep.
@@ -60,7 +60,7 @@ latest ledger status and measure the current path before repeating a fix or quot
    and both `auditor_agent.py` and `strategist_agent.py` call it once **per timeframe** in a loop.
    Any "unload immediately" flag on a repeatedly-called local endpoint is this bug.
 
-7. **N+1 queries** inside symbol loops across ~140 fetchers and ~30 engines. `reward_engine`'s
+7. **N+1 queries** inside symbol loops across the fetchers and engines. `reward_engine`'s
    regime/sector lookups were one such, since batched.
 
 8. **Frontend** — v1 is the only frontend (2026-09-01 consolidation, `fd0cbd4`) reading the same

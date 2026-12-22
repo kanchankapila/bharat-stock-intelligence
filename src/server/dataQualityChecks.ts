@@ -3348,6 +3348,29 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
     },
   },
   {
+    id: 'market-holidays-next-year',
+    label: 'market_holidays covers the current and coming year',
+    category: 'reference',
+    critical: false,
+    // AF-20261221-09: with no rows for a year, as_of.py counts every weekday in it as a session.
+    sql: `SELECT COUNT(*) FILTER (WHERE date >= date_trunc('year', CURRENT_DATE)
+                                    AND date < date_trunc('year', CURRENT_DATE) + interval '1 year') AS this_year,
+                 COUNT(*) FILTER (WHERE date >= date_trunc('year', CURRENT_DATE) + interval '1 year') AS next_year,
+                 EXTRACT(YEAR FROM CURRENT_DATE)::int AS year,
+                 (EXTRACT(MONTH FROM CURRENT_DATE) = 12 AND EXTRACT(DAY FROM CURRENT_DATE) >= 15) AS next_year_due
+          FROM market_holidays WHERE exchange = 'NSE'`,
+    evaluate: (row) => {
+      const year = Number(row?.year);
+      const current = Number(row?.this_year) || 0;
+      const next = Number(row?.next_year) || 0;
+      if (current === 0) return { status: 'fail', detail: `No NSE holidays stored for ${year}: every weekday counts as a session. Run nse_holiday_fetcher.py` };
+      if (row?.next_year_due && next === 0) {
+        return { status: 'warn', detail: `No NSE holidays stored for ${year + 1} yet (${current} for ${year}). nse_holiday_fetcher.py loads them once NSE publishes the list` };
+      }
+      return { status: 'pass', detail: `${current} NSE holidays stored for ${year}, ${next} for ${year + 1}` };
+    },
+  },
+  {
     id: 'market-breadth-trading-day',
     label: 'market_breadth rows dated to real NSE sessions',
     category: 'reference',

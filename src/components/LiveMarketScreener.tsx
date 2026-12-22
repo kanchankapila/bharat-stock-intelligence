@@ -363,25 +363,14 @@ export const LiveMarketScreener: React.FC<Props> = ({ onSelectStock }) => {
                   const ret = combo.avg_return;
                   const backtest = findBacktestForCombo(combo.filters);
 
-                  // Classification
-                  let actionText = "HOLD";
-                  let actionColor = "text-slate-400 border-slate-800 bg-slate-950/40";
-                  if (wr >= 70 && ret >= 1.5) {
-                    actionText = "STRONG BUY (AI)";
-                    actionColor = "text-emerald-400 border-emerald-500/30 bg-emerald-500/5";
-                  } else if (wr >= 60 && ret > 0.5) {
-                    actionText = "BULLISH";
-                    actionColor = "text-indigo-400 border-indigo-500/30 bg-indigo-500/5";
-                  }
-
                   return (
                     <div key={idx} className="v1-card p-5 flex flex-col justify-between hover:border-slate-700/60 transition-all">
                       <div>
                         {/* Title & recommendation tag */}
                         <div className="flex justify-between items-start gap-4 mb-4">
                           <span className="font-data text-xs text-indigo-400 font-bold">Strategy #{idx + 1}</span>
-                          <span className={cn("text-[9px] font-data font-bold px-2 py-0.5 rounded border font-display uppercase tracking-wider", actionColor)}>
-                            {actionText}
+                          <span className="text-[9px] font-data font-bold px-2 py-0.5 rounded border font-display uppercase tracking-wider text-slate-400 border-slate-800 bg-slate-950/40">
+                            Unproven
                           </span>
                         </div>
 
@@ -400,7 +389,7 @@ export const LiveMarketScreener: React.FC<Props> = ({ onSelectStock }) => {
                           </div>
                           <div>
                             <p className="font-data text-[9px] text-slate-500 uppercase">Avg Return (3d)</p>
-                            <p className="font-data text-sm font-bold text-slate-200 mt-0.5">+{ret.toFixed(2)}%</p>
+                            <p className="font-data text-sm font-bold text-slate-200 mt-0.5">{ret >= 0 ? '+' : ''}{ret.toFixed(2)}%</p>
                           </div>
                           <div>
                             <p className="font-data text-[9px] text-slate-500 uppercase">Sample Count</p>
@@ -418,11 +407,11 @@ export const LiveMarketScreener: React.FC<Props> = ({ onSelectStock }) => {
                             <div className="grid grid-cols-2 gap-3 font-data text-xs text-slate-300">
                               <div className="flex justify-between items-center bg-slate-900/20 p-2 rounded">
                                 <span className="text-slate-500 text-[10px]">TOTAL RETURN:</span>
-                                <span className="font-bold text-emerald-400">+{backtest.total_return_pct.toFixed(2)}%</span>
+                                <span className="font-bold text-emerald-400">{backtest.total_return_pct >= 0 ? '+' : ''}{backtest.total_return_pct.toFixed(2)}%</span>
                               </div>
                               <div className="flex justify-between items-center bg-slate-900/20 p-2 rounded">
                                 <span className="text-slate-500 text-[10px]">ALPHA VS NIFTY:</span>
-                                <span className="font-bold text-indigo-400">+{backtest.alpha_pct.toFixed(2)}%</span>
+                                <span className="font-bold text-indigo-400">{backtest.alpha_pct >= 0 ? '+' : ''}{backtest.alpha_pct.toFixed(2)}%</span>
                               </div>
                               <div className="flex justify-between items-center bg-slate-900/20 p-2 rounded">
                                 <span className="text-slate-500 text-[10px]">BACKTEST WIN RATE (GROSS):</span>
@@ -472,8 +461,8 @@ export const LiveMarketScreener: React.FC<Props> = ({ onSelectStock }) => {
               </h2>
               <p className="text-xs text-slate-500 leading-relaxed font-data">
                 Stocks matching NiftyTrader filters as of the latest 15-min collection cycle. Ranked by the
-                average <strong>same-day</strong> return of each stock's best matched filter (min 3 resolved
-                samples, before costs). Distinct from the AI Strategy tab, which optimizes
+                average <strong>same-day</strong> return of each stock's best matched filter (shown only with 20 or
+                more resolved sessions, before costs). Distinct from the AI Strategy tab, which optimizes
                 for a 1-5 day swing horizon.
               </p>
               {intradaySignals?.asOf && (
@@ -495,7 +484,7 @@ export const LiveMarketScreener: React.FC<Props> = ({ onSelectStock }) => {
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                 {intradaySignals.stocks.map((s: any) => {
                   const chg = s.change_per ?? 0;
-                  const hasEdge = s.best_sample_count > 0;
+                  const hasEdge = (s.best_session_count ?? 0) > 0;
                   const cardClass = !hasEdge ? 'v1-card-neutral' : s.edge_score > 0 ? 'v1-card-up' : 'v1-card-down';
                   return (
                     <div
@@ -522,7 +511,7 @@ export const LiveMarketScreener: React.FC<Props> = ({ onSelectStock }) => {
                       <div className="border-t border-slate-800/50 pt-3">
                         {hasEdge ? (
                           <>
-                            <p className="font-data text-[9px] text-slate-500 uppercase mb-1">Best Setup</p>
+                            <p className="font-data text-[9px] text-slate-500 uppercase mb-1">Best Past Filter</p>
                             <code className="text-[10px] font-data bg-slate-850 px-2 py-1 rounded text-indigo-300 border border-slate-800/80">{s.best_filter}</code>
                             <div className="grid grid-cols-3 gap-2 mt-3">
                               <div>
@@ -538,14 +527,14 @@ export const LiveMarketScreener: React.FC<Props> = ({ onSelectStock }) => {
                                 </p>
                               </div>
                               <div>
-                                <p className="font-data text-[9px] text-slate-500 uppercase">Samples</p>
-                                <p className="font-data text-sm font-bold text-slate-400 mt-0.5">{s.best_sample_count}</p>
+                                <p className="font-data text-[9px] text-slate-500 uppercase">Sessions</p>
+                                <p className="font-data text-sm font-bold text-slate-400 mt-0.5">{s.best_session_count}</p>
                               </div>
                             </div>
                           </>
                         ) : (
                           <p className="font-data text-[10px] text-slate-600">
-                            Matched {s.filters.map((f: any) => f.filter_key).join(', ')} — no resolved same-day track record yet.
+                            Matched {s.filters.map((f: any) => f.filter_key).join(', ')} — fewer than 20 resolved sessions, so no track record is shown.
                           </p>
                         )}
                       </div>
@@ -579,9 +568,8 @@ export const LiveMarketScreener: React.FC<Props> = ({ onSelectStock }) => {
                         <div>
                           <div className="flex justify-between items-start gap-4 mb-4">
                             <span className="font-data text-xs text-indigo-400 font-bold">Intraday Strategy #{idx + 1}</span>
-                            <span className={cn("text-[9px] font-data font-bold px-2 py-0.5 rounded border font-display uppercase tracking-wider",
-                              wr >= 60 ? "text-emerald-400 border-emerald-500/30 bg-emerald-500/5" : "text-slate-400 border-slate-800 bg-slate-950/40")}>
-                              {wr >= 60 ? 'STRONG (AI)' : 'WATCH'}
+                            <span className="text-[9px] font-data font-bold px-2 py-0.5 rounded border font-display uppercase tracking-wider text-slate-400 border-slate-800 bg-slate-950/40">
+                              Unproven
                             </span>
                           </div>
                           <div className="flex flex-wrap gap-1.5 mb-5">

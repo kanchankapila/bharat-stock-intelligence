@@ -189,6 +189,10 @@ describe('getBuyRecommendations', () => {
     invalidateUrLatestAt();
   });
 
+  it('reports no regime, not an invented BULL, when no regime row exists', async () => {
+    expect((await caller.getBuyRecommendations({})).regime).toBeNull();
+  });
+
   // Regression test for a real bug found 2026-08-03: this endpoint had no classification
   // filter at all, so a "Buy Recommendations" page could (and on live data, did) surface
   // Sell/Strong Sell/Hold rows ranked above real Buy picks whenever their unified_score
