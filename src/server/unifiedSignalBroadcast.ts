@@ -52,8 +52,7 @@ export async function fetchBroadcastablePicks(limit = 30): Promise<CanonicalPick
     `SELECT symbol, classification, conviction_level, unified_score,
             entry_zone_low, target_1, stop_loss, trade_reasoning
        FROM unified_recommendations
-      WHERE substring(computed_at, 1, 10) = (
-              SELECT max(substring(computed_at, 1, 10)) FROM unified_recommendations)
+      WHERE computed_at >= (SELECT substring(max(computed_at), 1, 10) FROM unified_recommendations)
         AND classification IN (?, ?)
         AND conviction_level IN (?, ?)
       ORDER BY unified_score DESC
@@ -70,7 +69,7 @@ export async function fetchBroadcastablePicks(limit = 30): Promise<CanonicalPick
  */
 export async function getLatestUnifiedRecommendationsDay(): Promise<string | null> {
   const row = await dbAll<{ d: string | null }>(
-    `SELECT max(substring(computed_at, 1, 10)) AS d FROM unified_recommendations`,
+    `SELECT substring(max(computed_at), 1, 10) AS d FROM unified_recommendations`,
   );
   return row[0]?.d ?? null;
 }

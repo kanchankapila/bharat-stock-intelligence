@@ -41,10 +41,14 @@ import requests
 from core_universe import core_only
 from db_compat import connect
 from et_stats_client import HEADERS, load_companyid_map
+from fetch_utils import fetch_ahead
 import sys
 
 MF_URL = ("https://mfapps.indiatimes.com/Ulip/mfsInvestingInStock.htm"
           "?pagesize=100&sortby=numberOfSharesHeld&companyid={cid}&marketcap=&callback=&pageno={page}")
+
+# Each worker keeps the pause between its own page requests.
+WORKERS = 3
 
 # MF portfolio for a month-end is published ~10-14 days into the next month; use 14 to stay
 # safely on the late side so a disclosure never back-fills onto rows that predate it.
@@ -207,36 +211,36 @@ def upsert(symbol: str, agg: dict, con) -> None:
 
 
 def stamp_technical_signals(symbol: str, agg: dict, con) -> None:
-    # Point-in-time: apply only to rows on/after the disclosure was public (date >= floor),
-    # NULL on older rows — same anti-look-ahead discipline as the ET_Stats fetchers.
+    # Point-in-time: apply only to rows on/after the disclosure was public (date >= floor).
+    # Older rows keep the value the previous disclosure gave them; they used to be set to NULL,
+    # so each month's run erased the history the month before had written.
     floor = _floor(agg.get("as_of_date"))
     con.cursor().execute("""
         UPDATE technical_signals SET
-            mf_net_share_chg_pct = CASE WHEN date >= ? THEN COALESCE(?, mf_net_share_chg_pct) ELSE NULL END,
-            mf_fund_count        = CASE WHEN date >= ? THEN COALESCE(?, mf_fund_count)        ELSE NULL END,
-            mf_funds_adding      = CASE WHEN date >= ? THEN COALESCE(?, mf_funds_adding)      ELSE NULL END,
-            mf_funds_trimming    = CASE WHEN date >= ? THEN COALESCE(?, mf_funds_trimming)    ELSE NULL END,
-            mf_add_trim_ratio    = CASE WHEN date >= ? THEN COALESCE(?, mf_add_trim_ratio)    ELSE NULL END,
-            mf_avg_pct_assets    = CASE WHEN date >= ? THEN COALESCE(?, mf_avg_pct_assets)    ELSE NULL END,
-            mf_big_fund_flow     = CASE WHEN date >= ? THEN COALESCE(?, mf_big_fund_flow)     ELSE NULL END
-        WHERE symbol = ?
+            mf_net_share_chg_pct = COALESCE(?, mf_net_share_chg_pct),
+            mf_fund_count        = COALESCE(?, mf_fund_count),
+            mf_funds_adding      = COALESCE(?, mf_funds_adding),
+            mf_funds_trimming    = COALESCE(?, mf_funds_trimming),
+            mf_add_trim_ratio    = COALESCE(?, mf_add_trim_ratio),
+            mf_avg_pct_assets    = COALESCE(?, mf_avg_pct_assets),
+            mf_big_fund_flow     = COALESCE(?, mf_big_fund_flow)
+        WHERE symbol = ? AND date >= ?
     """, (
-        floor, agg.get("net_share_chg_pct"),
-        floor, agg.get("num_funds"),
-        floor, agg.get("funds_adding"),
-        floor, agg.get("funds_trimming"),
-        floor, agg.get("add_trim_ratio"),
-        floor, agg.get("avg_pct_assets"),
-        floor, agg.get("big_fund_flow"),
-        symbol,
+        agg.get("net_share_chg_pct"),
+        agg.get("num_funds"),
+        agg.get("funds_adding"),
+        agg.get("funds_trimming"),
+        agg.get("add_trim_ratio"),
+        agg.get("avg_pct_assets"),
+        agg.get("big_fund_flow"),
+        symbol, floor,
     ))
     con.commit()
 
 
 # ── Per-stock ──────────────────────────────────────────────────────────────────────
 
-def process_stock(symbol: str, company_id: str, session: requests.Session, con) -> dict | None:
-    data = fetch_holdings_pages(company_id, session)
+def process_stock(symbol: str, data: dict | None, con) -> dict | None:
     if not data:
         return None
     agg = aggregate(data.get("searchresult"), data.get("totalRecords"))
@@ -288,9 +292,12 @@ def main() -> None:
     session = requests.Session(); session.headers.update(HEADERS)
 
     ok = accumulating = 0
-    for i, (symbol, cid) in enumerate(stocks, 1):
+    fetched = fetch_ahead(stocks, lambda stock: fetch_holdings_pages(stock[1], session), WORKERS)
+    for i, ((symbol, _cid), data, error) in enumerate(fetched, 1):
         try:
-            agg = process_stock(symbol, cid, session, con)
+            if error:
+                raise error
+            agg = process_stock(symbol, data, con)
             if not agg:
                 continue
             ok += 1

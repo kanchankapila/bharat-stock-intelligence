@@ -86,6 +86,13 @@ describe('getSystemStatus (extracted)', () => {
     expect(ratios!.lastSuccessAt).toBe('2026-10-03T00:47:56.000Z');
   });
 
+  it('counts no whole tables when the caller does not show the stats', async () => {
+    vi.mocked(dbGet).mockClear();
+    await getSystemStatus(new Date('2026-08-09T06:00:00Z'), { withStats: false });
+    const counts = vi.mocked(dbGet).mock.calls.map(([sql]) => sql).filter(sql => /COUNT\(/i.test(sql));
+    expect(counts).toEqual([]);
+  });
+
   it('uses schema-scoped, normalized planner estimates for large-table stats', async () => {
     vi.mocked(dbGet).mockClear();
     await getSystemStatus();
