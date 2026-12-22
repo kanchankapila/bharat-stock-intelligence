@@ -134,19 +134,16 @@ def reconcile(conn: ConnWrapper, trade_date: str | None = None, overwrite: bool 
         return {"trade_date": trade_date, "read": 0, "written": 0,
                  "skipped": f"no EQ-series bhavcopy rows for {trade_date}"}
 
-    quarantined = corrected = 0
+    quarantined, held_non_eq = 0, []
     if overwrite:
         # A stock outside EQ on the day (trade-to-trade, surveillance, SME) is corrected only where a bar is
         # already held, so the universe does not widen. Left out before, BE bars kept Yahoo's prices (AF-20261222-70).
-        corrected = max(conn.execute(
-            "UPDATE stock_ohlcv o SET open = n.open, high = n.high, low = n.low, close = n.close, volume = n.volume, "
-            "adjustment_basis = 'nse_bhavcopy_raw', is_suspect = 0, suspect_reason = NULL "
-            "FROM (SELECT DISTINCT ON (u.symbol) u.symbol, u.open, u.high, u.low, u.close, u.volume "
-            "FROM nse_universe_history u JOIN nse_stocks m ON m.symbol = u.symbol "
-            "WHERE u.date = ? AND u.series IN ('BE', 'BZ', 'SM', 'ST') AND u.open > 0 AND u.close > 0 "
-            "AND NOT EXISTS (SELECT 1 FROM nse_universe_history e WHERE e.date = u.date AND e.symbol = u.symbol "
-            "AND e.series = 'EQ' AND e.close > 0) ORDER BY u.symbol, u.series) n "
-            "WHERE o.symbol = n.symbol AND o.date = ?", (trade_date, trade_date)).rowcount, 0)
+        held_non_eq = conn.execute(
+            "SELECT DISTINCT ON (n.symbol) n.symbol, n.open, n.high, n.low, n.close, n.volume FROM nse_universe_history n "
+            "JOIN nse_stocks m ON m.symbol = n.symbol JOIN stock_ohlcv o ON o.symbol = n.symbol AND o.date = ? "
+            "WHERE n.date = ? AND n.series IN ('BE', 'BZ', 'SM', 'ST') AND n.open > 0 AND n.close > 0 "
+            "AND NOT EXISTS (SELECT 1 FROM nse_universe_history e WHERE e.date = n.date AND e.symbol = n.symbol "
+            "AND e.series = 'EQ' AND e.close > 0) ORDER BY n.symbol, n.series", (trade_date, trade_date)).fetchall()
         quarantined = quarantine(conn, trade_date, ghost_bar_symbols(conn, trade_date))
 
     conflict = ("DO UPDATE SET open=excluded.open, high=excluded.high, low=excluded.low, "
@@ -197,6 +194,9 @@ def reconcile(conn: ConnWrapper, trade_date: str | None = None, overwrite: bool 
             deliv_batch.append((r["symbol"], trade_date, r.get("series", "EQ"),
                                 r.get("volume"), r.get("deliv_qty"), r.get("deliv_pct")))
 
+    eq_written = len(ohlcv_batch)
+    ohlcv_batch += [(r[0], trade_date, *tuple(r)[1:], "nse_bhavcopy_raw", 0, None) for r in held_non_eq]
+
     if hasattr(conn, "executemany"):
         conn.executemany(sql_ohlcv, ohlcv_batch)
         if deliv_batch:
@@ -229,8 +229,8 @@ def reconcile(conn: ConnWrapper, trade_date: str | None = None, overwrite: bool 
     return {
         "trade_date": trade_date,
         "read": len(src_full),
-        "written": len(ohlcv_batch),
-        "corrected_non_eq": corrected,
+        "written": eq_written,
+        "corrected_non_eq": len(held_non_eq),
         "quarantined": quarantined,
         "quality": {trade_date: quarantined},
         "deliv_written": len(deliv_batch),
