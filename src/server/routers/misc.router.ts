@@ -385,7 +385,7 @@ export const miscRouter = router({
       return fetchWithCache('sensibull_current_events', async () => {
         const url = 'https://api.sensibull.com/v1/current_events';
         return mcFetchJson<any>(url);
-      }, 300000);
+      }, 300);
     }),
 
   // .optional() on the outer object, not just the date field -- v5's EarningsPulseDeskPage.tsx
@@ -411,7 +411,7 @@ export const miscRouter = router({
     .query(async ({ input }) => {
       return fetchWithCache(`earnings_summary_${input.scId}`, async () => {
         return fetchStockEarningsSummary(input.scId);
-      }, 300000);
+      }, 300);
     }),
 
   getEarningsRapidResults: publicProcedure
