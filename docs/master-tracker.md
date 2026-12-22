@@ -4,7 +4,7 @@
 > A read-only view of [audit-findings.md](./audit-findings.md), the only backlog. Close items there
 > (date + evidence, see `.claude/rules/findings-ledger.md`), then rebuild. Nothing here owns state.
 
-Ledger: 432 rows, **185 open**, 247 closed. Source: `docs/audit-findings.md`.
+Ledger: 432 rows, **184 open**, 248 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
@@ -12,7 +12,7 @@ Ledger: 432 rows, **185 open**, 247 closed. Source: `docs/audit-findings.md`.
 | Deploy-pending (restart / migration needed) | 33 |
 | Calendar-blocked (waiting on elapsed time) | 47 |
 | Depends on another row | 6 |
-| Evidence / measurement required | 42 |
+| Evidence / measurement required | 41 |
 | Fix lane (actionable now) | 1 |
 | Investigate / monitor / accept | 13 |
 
@@ -187,7 +187,7 @@ Ledger: 432 rows, **185 open**, 247 closed. Source: `docs/audit-findings.md`.
 | AF-20261208-06 | 2026-12-08 | FIX | writes / keyed-update-deadlock-with-compression-policy | Open: depends on AF-20261208-24 and AF-20261208-10 Windows checkout/complete-writer readback. Earlier 2026-12-08 Mac evidence: four new regressions failed first, targeted writer/repair tests passed and ohlcv_quality --n… | 2026-12-15 |
 | AF-20261210-02 | 2026-12-10 | FIX | deploy / pulled-changes-not-deployed-or-reported | 2026-12-12 read: needs an owner decision, not a patch: enabling `core.hooksPath .githooks` plus `DEPLOY_ON_PULL=1` on this host makes every `git pull` migrate, install, build and restart services (when idle), so it chan… | 2026-12-19 |
 
-### Evidence / measurement required (42)
+### Evidence / measurement required (41)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -232,7 +232,6 @@ Ledger: 432 rows, **185 open**, 247 closed. Source: `docs/audit-findings.md`.
 | AF-20261221-27 | 2026-12-21 | EVIDENCE | jobs / one-off-connection-timeouts | Both recovered without action. The 12-18 session had already been loaded on 12-20, so the failed run lost no data. Reopen as FIX if either returns while the host is awake and no large folder is being deleted. Recheck: 2… | 2027-01-05 |
 | AF-20261222-10 | 2026-12-22 | EVIDENCE | measurement / renamed-stock-counted-twice | Open, EVIDENCE: fix in PR 164, merged as a correctness fix on the owner's word (2026-12-22, "finish all and merge") with the breakout AUC comparison to follow. `renamed_symbols.py` drops the old ticker's bars only where… | 2026-12-29 |
 | AF-20261222-11 | 2026-12-22 | EVIDENCE | measurement / preregistered-study-never-ran | Open, EVIDENCE: no result exists. To run it, delete `run.log` and run `run.sh` outside market hours and the evening chain. Recheck: 2026-12-28. | 2026-12-28 |
-| AF-20261222-49 | 2026-12-22 | EVIDENCE | database / outside-caller-compares-text-to-a-date | Not traced yet. Next: when the laptop is clear for light reads, match the failure times to schedules and read `application_name` and the last statement per connection in `pg_stat_activity`. Recheck: 2026-12-23. | 2026-12-23 |
 
 ### Fix lane (actionable now) (1)
 

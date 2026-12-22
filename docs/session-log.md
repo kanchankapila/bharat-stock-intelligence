@@ -13295,3 +13295,7 @@ Origin: the owner asked whether the critical `.md` files are correct and not sta
 - The query that fails on `computed_at = CURRENT_DATE` is not in this repository or its history (AF-20261222-49).
 - Evening run of 2026-12-22 read back: -12, -13, -15, -16 and -22 closed. "Alpha vs Nifty" at 5 sessions now reads -0.84, not -1.11. Every trial ranking is still below zero after costs.
 - After the 00:37 IST restart on 2026-12-23: the index filter works (-50 closed). The first Decision Matrix request still took 18 s, so its query was rewritten to pick the keys first (-52).
+
+## 2026-12-23 (Claude, cloud) - the failing database query was our own tests
+
+- The 428 `text = date` errors were one stray query and 427 from `test_outcome_resolver.py`, whose fixtures stored dates as text. The batch path had gone untested there. Fixed (AF-20261222-49, first recorded with the wrong cause).
