@@ -4,12 +4,12 @@
 > A read-only view of [audit-findings.md](./audit-findings.md), the only backlog. Close items there
 > (date + evidence, see `.claude/rules/findings-ledger.md`), then rebuild. Nothing here owns state.
 
-Ledger: 432 rows, **184 open**, 248 closed. Source: `docs/audit-findings.md`.
+Ledger: 433 rows, **185 open**, 248 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
 | Needs a user decision | 43 |
-| Deploy-pending (restart / migration needed) | 33 |
+| Deploy-pending (restart / migration needed) | 34 |
 | Calendar-blocked (waiting on elapsed time) | 47 |
 | Depends on another row | 6 |
 | Evidence / measurement required | 41 |
@@ -86,7 +86,7 @@ Ledger: 432 rows, **184 open**, 248 closed. Source: `docs/audit-findings.md`.
 | AF-20261222-82 | 2026-12-22 | FIX | frontend / working-tree-served-as-production | Deploy-pending, needs a user decision on the restart. `npm run web:release` type-checks, builds, opens the page and publishes to `dist/`; `SERVE_FRONTEND=build` serves it. To switch: run the release, add the line to `.e… | 2026-12-28 |
 | AF-20261222-83 | 2026-12-22 | FIX | platform-availability / no-alert-from-outside | Needs a user decision: the owner creates two free checks and puts their URLs in `.env` (`HEALTHCHECK_PLATFORM_URL`, `HEALTHCHECK_BACKUP_URL`). Close once an alert has arrived from a real missed ping. Recheck: 2026-12-28. | 2026-12-28 |
 
-### Deploy-pending (restart / migration needed) (33)
+### Deploy-pending (restart / migration needed) (34)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -123,6 +123,7 @@ Ledger: 432 rows, **184 open**, 248 closed. Source: `docs/audit-findings.md`.
 | AF-20261222-48 | 2026-12-22 | FIX | cache / milliseconds-passed-as-seconds | Fixed on branch `claude/project-thread-4l1fb4`: 300 seconds. DEPLOY-PENDING until merged and bharat-server restarted. Recheck: 2026-12-24. | 2026-12-24 |
 | AF-20261222-60 | 2026-12-22 | FIX | realtime / overnight-news-never-flagged | Fixed on branch `claude/project-thread-zo2z7c`: news counts from `generated_at`. DEPLOY-PENDING: needs merge and a `bharat-server` restart. Close when a headline published between the evening run and 05:30 IST appears i… | 2026-12-24 |
 | AF-20261222-61 | 2026-12-22 | FIX | notification / plan-alert-marked-sent-when-refused | Fixed on branch `claude/project-thread-zo2z7c`: a key is stored only after an accepted send. DEPLOY-PENDING: needs merge and a `bharat-server` restart. Close after one session with plan alerts and no repeated line. Rech… | 2026-12-24 |
+| AF-20261223-01 | 2026-12-23 | FIX | ci / dependency-advisories-axios-domutils-es-toolkit-h… | Fixed 2026-12-23 (Claude). axios 1.22.0, es-toolkit 1.54.0, hono 4.13.28, domutils 4.1.2. `cheerio` had one user, `trendlyneChecklistParser.ts`; it now uses `htmlparser2` and `css-select` directly and returns the same r… | 2026-12-24 |
 
 ### Calendar-blocked (waiting on elapsed time) (47)
 

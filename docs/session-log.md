@@ -13299,3 +13299,4 @@ Origin: the owner asked whether the critical `.md` files are correct and not sta
 ## 2026-12-23 (Claude, cloud) - the failing database query was our own tests
 
 - The 428 `text = date` errors were one stray query and 427 from `test_outcome_resolver.py`, whose fixtures stored dates as text. The batch path had gone untested there. Fixed (AF-20261222-49, first recorded with the wrong cause).
+- 2026-12-23: nine new advisories stopped CI. Four packages updated and `cheerio` removed (AF-20261223-01); production needs `npm install` before its next restart.
