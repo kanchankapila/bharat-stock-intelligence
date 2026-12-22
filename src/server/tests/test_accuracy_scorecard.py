@@ -129,6 +129,34 @@ def test_attach_alerts_puts_the_evaluated_alerts_into_the_snapshot():
     assert clean["alerts"] == []
 
 
+def _weekly(stamp, lift=0.01, ci=0.03):
+    return {"generated_at": stamp, "calibration": {}, "rows": [
+        {"arm": "published", "tier": "published", "horizon": 5, "floor": 1e8, "regime": "ALL",
+         "eff_dates": 25.0, "hit_lift": lift, "hit_ci95": ci}]}
+
+
+def test_the_weekly_lift_alert_fires_on_the_third_week_through_the_single_stored_row():
+    from pg_test_support import pg_memory_conn
+    con = pg_memory_conn()
+    con.execute('CREATE TABLE app_settings (key TEXT PRIMARY KEY, value TEXT, "updatedAt" TIMESTAMPTZ DEFAULT now())')
+    con.commit()
+    fired = []
+    for stamp in ("2026-11-30T20:00:00", "2026-12-01T20:00:00", "2026-12-02T20:00:00",      # three runs, one week
+                  "2026-12-08T20:00:00", "2026-12-15T20:00:00"):
+        out = S.attach_alerts(_weekly(stamp), S.load_previous(con))
+        S.persist_snapshot(con, out)
+        fired.append([a["code"] for a in out["alerts"]])
+    kept = S.load_previous(con)["weekly_lift"]
+    con.close()
+    assert fired == [[], [], [], [], ["published_lift_ci"]]
+    assert [w["week"] for w in kept] == ["2026-W49", "2026-W50", "2026-W51"]
+
+
+def test_a_reading_with_no_interval_does_not_break_the_weekly_alert():
+    prev = {"weekly_lift": [{"week": w, "rows": _weekly("x", None, None)["rows"]} for w in ("2026-W49", "2026-W50")]}
+    assert S.attach_alerts(_weekly("2026-12-15T20:00:00"), prev)["alerts"] == []
+
+
 # ── AF-20261008-45: Brier against a TRAILING, purged base rate, not the same-period (hindsight) one ──
 
 def _drifting(n_dates=120, per_date=200, seed=11, swings=True):

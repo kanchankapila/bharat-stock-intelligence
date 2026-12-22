@@ -1001,3 +1001,9 @@ Shadow arm pushed and live. Open from the checks: AF-20261127-01/-02/-03. Check 
 - One name matching a vendor exactly (ADANIPOWER) is an anecdote: 50 names showed 88-93% agreement within 1%. Measure the share before writing "equals".
 - CMOTS `QuarterlyResults` payloads number the same lines differently for C and S (`RID`), so key by name; `RID 0` rows are headers; vendor zeros mean not-applicable.
 - `ConnWrapper` returns a `DATE` column as ISO text, so a set built from rows never matches `date` objects: compare ISO strings.
+
+## 2026-12-22 (Claude) - recommendation engine review
+
+- A price published on a past date (stop, target, entry) must be moved by bar close over raw exchange close before it meets `stock_ohlcv`. Three graders had missed this; check any new one.
+- `strategy_performance` keeps rows of earlier runs. Read only the newest `last_computed` per segment and horizon.
+- An alert that needs history is dead if the snapshot is one overwritten row. Test alerts through the stored row, not with a hand-made list.

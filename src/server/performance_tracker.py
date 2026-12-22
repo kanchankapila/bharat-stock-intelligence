@@ -64,6 +64,7 @@ class PerformanceTracker:
                 so.signal_score,
                 so.entry_price,
                 so.exit_price,
+                so.check_date,
                 ts.nifty_regime,
                 ts.adx,
                 ts.rsi,
@@ -90,18 +91,21 @@ class PerformanceTracker:
         df['nifty_regime'] = df['nifty_regime'].fillna('UNKNOWN')
         return df
 
-    def load_nifty_returns(self) -> pd.Series:
-        """Daily Nifty returns indexed by date."""
+    def load_nifty_bars(self) -> pd.DataFrame:
+        """Nifty open and close indexed by session, one row per date."""
         placeholders = ','.join('?' * len(NIFTY_SYMBOLS))
-        q = (f"SELECT date, close FROM stock_ohlcv WHERE symbol IN ({placeholders}) "
-             f"AND COALESCE(is_suspect, 0) = 0 ORDER BY date ASC")
+        q = (f"SELECT symbol, date, open, close FROM stock_ohlcv WHERE symbol IN ({placeholders}) "
+             f"AND COALESCE(is_suspect, 0) = 0")
         df = read_df(q, list(NIFTY_SYMBOLS))
         if df.empty:
-            return pd.Series(dtype=float)
-        df['date']  = pd.to_datetime(df['date'])
-        df['close'] = pd.to_numeric(df['close'], errors='coerce')
-        df = df.dropna().sort_values('date').set_index('date')
-        return df['close'].pct_change().fillna(0)
+            return pd.DataFrame(columns=['open', 'close'])
+        df['date'] = pd.to_datetime(df['date'])
+        for c in ('open', 'close'):
+            df[c] = pd.to_numeric(df[c], errors='coerce')
+            df[c] = df[c].where(df[c] > 0)
+        df['_rank'] = df['symbol'].map({n: i for i, n in enumerate(NIFTY_SYMBOLS)})
+        df = df.dropna(subset=['close']).sort_values(['date', '_rank']).drop_duplicates('date')
+        return df.set_index('date')[['open', 'close']]
 
     # ──────────────────────────────────────────────────────────────────────────
     # Core metric computation
@@ -242,28 +246,28 @@ class PerformanceTracker:
             pass
         return None
 
-    def alpha_vs_nifty(self, df: pd.DataFrame, nifty_rets: pd.Series) -> float | None:
+    def alpha_vs_nifty(self, df: pd.DataFrame, nifty: pd.DataFrame) -> float | None:
         """
-        Compute alpha: avg signal return minus expected Nifty return over same horizon.
+        Mean signal return minus the Nifty return over the SAME holding window: the first session's
+        open after signal_date to the close on check_date, which is how outcome_resolver enters and exits.
         """
-        if nifty_rets.empty or len(df) == 0:
+        if nifty.empty or len(df) == 0:
             return None
+        sig = pd.to_datetime(df['signal_date'], errors='coerce').to_numpy()
+        chk = pd.to_datetime(df['check_date'], errors='coerce').to_numpy()
+        ret = pd.to_numeric(df['return_pct'], errors='coerce').to_numpy(dtype=float)
+        days = nifty.index.to_numpy()
+        entry_px = nifty['open'].fillna(nifty['close'].shift(1)).to_numpy(dtype=float)
+        close = nifty['close'].to_numpy(dtype=float)
 
-        alphas = []
-        for _, row in df.iterrows():
-            try:
-                entry_dt = pd.to_datetime(row['signal_date'])
-                horizon  = int(row['horizon_days'])
-                nifty_window = nifty_rets.loc[entry_dt: entry_dt + pd.Timedelta(days=horizon + 5)]
-                if len(nifty_window) < 1:
-                    continue
-                nifty_cum = float(((1 + nifty_window).cumprod().iloc[-1] - 1) * 100)
-                signal_ret = float(row['return_pct'])
-                alphas.append(signal_ret - nifty_cum)
-            except Exception:
-                continue
-
-        return round(float(np.mean(alphas)), 4) if alphas else None
+        i = np.searchsorted(days, sig, side='right')
+        j = np.searchsorted(days, chk, side='right') - 1
+        ok = ~np.isnat(sig) & ~np.isnat(chk) & (sig >= days[0]) & (chk <= days[-1]) & (i <= j)
+        if not ok.any():
+            return None
+        alpha = ret[ok] - (close[j[ok]] / entry_px[i[ok]] - 1) * 100
+        alpha = alpha[np.isfinite(alpha)]
+        return round(float(alpha.mean()), 4) if len(alpha) else None
 
     # ──────────────────────────────────────────────────────────────────────────
     # Segmented analysis
@@ -286,7 +290,7 @@ class PerformanceTracker:
         df: pd.DataFrame,
         segment: str,
         horizon_days: int,
-        nifty_rets: pd.Series,
+        nifty: pd.DataFrame,
     ) -> list[dict]:
         """Compute performance metrics for each value of a segment column."""
         rows = []
@@ -314,7 +318,7 @@ class PerformanceTracker:
                                             dates=grp.get('signal_date'))
             if not metrics:
                 continue
-            alpha  = self.alpha_vs_nifty(grp, nifty_rets)
+            alpha  = self.alpha_vs_nifty(grp, nifty)
             decay  = self.signal_decay_halflife(grp)
             regime = grp['nifty_regime'].mode().iloc[0] if not grp.empty else 'ALL'
 
@@ -414,7 +418,7 @@ class PerformanceTracker:
             print("[PerfTracker] No data to analyse. Run outcome_resolver.py first.")
             return
 
-        nifty_rets = self.load_nifty_returns()
+        nifty = self.load_nifty_bars()
 
         if segments is None:
             segments = ['signal_type', 'nifty_regime', 'sector', 'score_bucket']
@@ -422,14 +426,14 @@ class PerformanceTracker:
         all_rows: list[dict] = []
         for seg in segments:
             print(f"[PerfTracker]   Segment: {seg}...")
-            rows = self.compute_segment(df, seg, horizon_days, nifty_rets)
+            rows = self.compute_segment(df, seg, horizon_days, nifty)
             all_rows.extend(rows)
 
         # Overall aggregate
         overall = self.compute_metrics(df['return_pct'], df['outcome'], horizon_days,
                                         dates=df.get('signal_date'))
         if overall:
-            alpha = self.alpha_vs_nifty(df, nifty_rets)
+            alpha = self.alpha_vs_nifty(df, nifty)
             decay = self.signal_decay_halflife(df)
             all_rows.append({
                 'perf_key':     f"OVERALL|ALL|{horizon_days}",
