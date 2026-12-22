@@ -13231,3 +13231,10 @@ Closed AF-20261127-06, AF-20261120-02 and AF-20261119-24 on live reads (11:22-11
 - 2026-12-22 ~10:00 IST: the remaining 39,056 stale-price confluence labels corrected (AF-20261222-09 closed).
 - 2026-12-22 ~10:05 IST: 16 renamed stocks got their earlier price history (6,519 bars, AF-20261222-05 closed); the evening reconcile does it from now on. Renamed names are counted twice by two panel loaders (AF-20261222-10).
 - 2026-12-22: the screener-label check passes with its count as information (owner decision, AF-20261217-03); needs a `bharat-server` restart.
+
+## 2026-12-22 (Claude, cloud thread) - evidence counts and the live screener's win rates
+
+- `factor_edge.py` counts only sessions that produced an IC and averages the AUC per session (AF-20261209-27, -28).
+- `live_screener_optimizer.py` holds out whole sessions with a gap for the label (AF-20261209-14); the live screener page needs 20 sessions before it shows a win rate and no longer says STRONG BUY (AF-20261209-15).
+- LightGBM 4.6.0 against 4.7.0 (PR 159): with this repo's four parameter sets on synthetic data, 3 seeds each, predictions are identical and a model saved by 4.6.0 predicts the same in 4.7.0. Linux, CPU, Python 3.13; the Windows wheel and production data were not tested.
+- Nothing was read from or written to production.

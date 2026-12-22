@@ -224,6 +224,7 @@ Check here before proposing a factor. Re-testing needs a reason: more history, a
 | 2026-11-23 | screener capture records full membership; it missed about half before |
 | 2026-12-11 | `USABLE` rule changed from AUC to IC with a p-value |
 | 2026-12-21 | `unified_recommendations` holds about 950 liquid names only |
+| 2026-12-22 | `factor_edge` counts only sessions that produced an IC, and `hit_auc` is averaged per session instead of pooled |
 
 ## Recording a result
 

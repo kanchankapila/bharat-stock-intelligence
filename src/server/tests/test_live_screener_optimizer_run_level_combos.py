@@ -21,10 +21,12 @@ Fixed by grouping by (run_id, symbol) instead, so a "combination" match means "m
 the SAME scan cycle" -- exactly what fetchLiveMarketScreener's simultaneous-AND query draws
 from.
 """
+import json
 import os
 import sys
 
 import pandas as pd
+import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import live_screener_optimizer as lso
@@ -141,3 +143,42 @@ class TestMatrixFromAggregatesMatchesTheRawBuilder:
         assert run2["RSI_OVERSOLD"] == 1 and run2["VOLUME_SURGE"] == 1
         run1 = got[got["run_id"] == 1].iloc[0]
         assert run1["RSI_OVERSOLD"] == 1 and run1["VOLUME_SURGE"] == 0
+
+
+# AF-20261209-14: the page says the combo win rates come from held-out sessions, but the split cut at 80% of ROWS, so the
+# boundary session was on both sides and a 3-session return at the end of training ran into the holdout.
+DATES = [d.strftime("%Y-%m-%d") for d in pd.bdate_range("2026-11-02", periods=20)]
+
+
+def _matrix(rows_per_date=10):
+    rows = [{"run_id": i * 100 + j, "symbol": f"S{j}", "appeared_at": d, "A": j % 2, "B": int(j % 3 == 0),
+             "return_1d": 0.01, "return_3d": 0.02 * (j % 2), "return_5d": 0.0, "return_intraday": 0.01}
+            for i, d in enumerate(DATES) for j in range(rows_per_date)]
+    return pd.DataFrame(rows)
+
+
+@pytest.mark.parametrize("target,gap", [("return_intraday", 0), ("return_1d", 1), ("return_3d", 3)])
+def test_no_session_on_both_sides_and_labels_close_before_the_holdout(target, gap):
+    m = _matrix().sort_values("appeared_at")
+    m = m.iloc[:-3]  # 80% of the rows now falls inside a session
+    train, holdout = lso._split_by_session(m, target)
+    last_train, first_holdout = DATES.index(train.appeared_at.max()), DATES.index(holdout.appeared_at.min())
+    assert first_holdout - last_train == gap + 1
+    assert len(holdout) >= 0.2 * len(m) * 0.9
+
+
+def test_a_single_session_cannot_be_split():
+    m = _matrix()
+    train, _ = lso._split_by_session(m[m.appeared_at == DATES[0]], "return_intraday")
+    assert train.empty
+
+
+def test_saved_result_is_graded_on_whole_held_out_sessions(monkeypatch):
+    saved = {}
+    monkeypatch.setattr(lso, "execute", lambda sql, params: saved.update({params[0]: params[1]}))
+    m = _matrix().iloc[:-3]
+    lso._optimize_for_horizon(None, "return_3d", "k", prebuilt=(m, ["A", "B"]))
+    out = json.loads(saved["k"])
+    assert out["holdout_sessions"] == 5
+    assert out["holdout_samples"] == int((m.appeared_at >= DATES[-5]).sum())
+    assert out["total_samples"] == len(m)
