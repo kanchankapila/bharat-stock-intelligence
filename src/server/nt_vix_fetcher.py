@@ -19,10 +19,10 @@ Run:
 from pydantic import BaseModel
 
 import argparse
-from datetime import date as _date
 
 import requests
 
+from as_of import is_trading_session, logical_trading_date
 from db_compat import execute, executemany
 from fetch_utils import retry_get
 import sys
@@ -67,7 +67,12 @@ def fetch_spot(nt_param: str) -> dict | None:
 
 
 def save_spot(data: dict, index_name: str) -> None:
-    today = _date.today().isoformat()
+    # The evening chain can pass midnight and also runs on closed days, when the vendor still
+    # returns the last session's value.
+    today = logical_trading_date()
+    if not is_trading_session(today):
+        print(f"  [{index_name}] {today} is not a trading session, nothing written.")
+        return
 
     close = _sf(data.get("last_trade_price")) or _sf(data.get("close"))
     if close:
@@ -100,23 +105,27 @@ def save_spot(data: dict, index_name: str) -> None:
         print(f"  [{index_name}] {len(rows)} intraday ticks saved.")
 
 
-def main(target: str | None = None) -> None:
+def main(target: str | None = None) -> int:
     symbols = _SYMBOLS
     if target:
         symbols = [(p, n) for p, n in _SYMBOLS if p == target or n == target.upper()]
         if not symbols:
             print(f"[nt_vix] Unknown symbol {target!r}. Use one of: {[p for p,_ in _SYMBOLS]}")
-            return
+            return 1
 
+    failed = 0
     print(f"[nt_vix] Fetching spot data for {[n for _,n in symbols]} ...")
     for nt_param, index_name in symbols:
         data = fetch_spot(nt_param)
         if data:
             save_spot(data, index_name)
+        else:
+            failed += 1
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--symbol", default=None, help="NT param, e.g. INDIA+VIX or GIFT+NIFTY")
     args = parser.parse_args()
-    main(target=args.symbol)
+    sys.exit(main(target=args.symbol))

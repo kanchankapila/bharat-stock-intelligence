@@ -1002,8 +1002,17 @@ Shadow arm pushed and live. Open from the checks: AF-20261127-01/-02/-03. Check 
 - CMOTS `QuarterlyResults` payloads number the same lines differently for C and S (`RID`), so key by name; `RID 0` rows are headers; vendor zeros mean not-applicable.
 - `ConnWrapper` returns a `DATE` column as ISO text, so a set built from rows never matches `date` objects: compare ISO strings.
 
+## 2026-12-22 (Claude, cloud) - checks on Claude's own work
+
+- A check that stops a CI job hides every check after it. Put a gate that can fail for outside reasons (a new advisory) in its own job.
+- An exit status is not a test result: `pytest | tail` exits 0 on a red suite. Read the summary line.
+- `/test/i` as a "test file" filter also matches `factor_backtest.py` and `forward_test_report.py`. Match by directory or name.
+
 ## 2026-12-22 (Claude) - recommendation engine review
 
 - A price published on a past date (stop, target, entry) must be moved by bar close over raw exchange close before it meets `stock_ohlcv`. Three graders had missed this; check any new one.
 - `strategy_performance` keeps rows of earlier runs. Read only the newest `last_computed` per segment and horizon.
 - An alert that needs history is dead if the snapshot is one overwritten row. Test alerts through the stored row, not with a hand-made list.
+- `technical_signals.date` is the bar's session, not the day of the scan. A page that asks for "today" is empty until the evening; use `latestCompleteSignalDate()`.
+- `technical_signals` has a row for every scanned stock and `signal_score` counts bearish patterns: filter `signal_score > 0` to count setups, and `inferSetupDirection` for a buy list.
+- NSE's `holiday-master` lists weekend holidays too, and holds next year's dates only after NSE publishes them.

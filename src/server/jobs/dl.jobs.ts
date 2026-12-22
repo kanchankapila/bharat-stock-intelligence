@@ -32,7 +32,8 @@ async function processDlMacroFetch(_job: Job): Promise<{ success: boolean; skipp
   // lock" errors + a growing pile of stuck python.exe processes, since a stuck subprocess
   // was never killed and each BullMQ retry spawned another one alongside it).
   const T = new StepTracker('dl-macro-fetch');
-  await processDLPython('global_macro_fetcher.py', [], 2 * 60_000);
+  await processDLPython('global_macro_fetcher.py', [], 2 * 60_000)
+    .catch(e => T.fail('global_macro_fetcher', e));
   // MC global: 15 indices (Nikkei/HangSeng/KOSPI/etc) + currencies + ADRs + commodities → mc_global_snapshot + macro_asset_prices.
   // The two steps below were .catch(console.warn): mc_global_snapshot / macro_asset_prices /
   // sector_global_corr_* could stop being written entirely with this job still green.

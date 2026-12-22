@@ -28,6 +28,9 @@ import os
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+import numpy as np
+import pandas as pd
+
 import factor_edge as fe
 
 
@@ -65,3 +68,37 @@ def test_raw_date_count_alone_no_longer_clears_the_bar():
     same_dates_long_horizon = fe._verdict(mic=0.08, ic_p=0.001, dates=25, symbols=200, horizon=21)
     assert powered == "USABLE"
     assert same_dates_long_horizon == "LOW-DATA"
+
+
+# AF-20261209-27 / -28: a session that yields no rank IC is not evidence, and the AUC is read per session.
+def _panel(n_good, n_flat, n_syms=60, seed=0, level_shift=0.0):
+    rng = np.random.default_rng(seed)
+    out = []
+    for i, d in enumerate(pd.bdate_range("2026-01-01", periods=n_good + n_flat)):
+        fwd = rng.normal(size=n_syms)
+        score = fwd * 0.5 + rng.normal(size=n_syms) if i < n_good else np.zeros(n_syms)
+        out.append(pd.DataFrame({"date": d, "symbol": [f"S{j}" for j in range(n_syms)],
+                                 "score": score + level_shift * i, "fwd_1": fwd}))
+    df = pd.concat(out, ignore_index=True)
+    df["xs_1"] = df.groupby("date")["fwd_1"].transform(lambda x: x - x.median())
+    return df
+
+
+def test_sessions_with_one_score_value_do_not_count_as_evidence():
+    mic, _, _, dates, symbols, ic_p = fe._metrics(_panel(12, 20), "score", 1, 10, 100)
+    assert dates == 12
+    assert fe._verdict(mic, ic_p, dates, symbols, 1) == "LOW-DATA"
+
+
+def test_every_session_counts_when_every_session_has_an_ic():
+    mic, _, _, dates, symbols, ic_p = fe._metrics(_panel(32, 0), "score", 1, 10, 100)
+    assert dates == 32
+    assert fe._verdict(mic, ic_p, dates, symbols, 1) == "USABLE"
+
+
+def test_auc_ignores_a_level_that_drifts_between_sessions():
+    flat = fe._metrics(_panel(40, 0), "score", 1, 10, 100)
+    drift = fe._metrics(_panel(40, 0, level_shift=5.0), "score", 1, 10, 100)
+    assert abs(flat[0] - drift[0]) < 1e-9
+    assert abs(flat[1] - drift[1]) < 1e-9
+    assert flat[1] > 0.6

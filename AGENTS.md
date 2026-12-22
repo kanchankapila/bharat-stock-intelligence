@@ -66,7 +66,7 @@ PreToolUse hook only reminds the parent session.
 | SessionStart | `run-session-start.mjs` → `session-start.sh` | venv / POSTGRES_URL / Postgres socket / memory / graph-freshness check |
 | PreToolUse Edit\|Write | `rules-pointer.mjs`, `env-guard.mjs` | names the rule file for the path; guards `.env` |
 | PreToolUse Bash, Read\|Glob | `graphify-pointer.mjs` | query-the-graph-first reminder |
-| Stop | `verify-gate.mjs` | blocks "done" if `.ts`/`.py` changed without the matching check (reads real Bash calls) |
+| Stop | `verify-gate.mjs` | blocks "done" if this session changed `.ts`/`.py`, committed or not, without a passing check after the last edit (reads real Bash output) |
 
 Changing a hook: run `npx vitest run .claude/hooks` — `settings-hooks.replay.test.mjs` replays
 every declared command. A hook that cannot run exits 0 silently and looks like a pass.

@@ -12,7 +12,7 @@ from datetime import datetime, timedelta
 
 from curl_cffi import requests as cffi_req
 
-from db_compat import connect, executemany, execute
+from db_compat import connect, executemany, execute, now_utc_iso
 
 BASE_URL = (
     "https://api.moneycontrol.com/mcapi/v1/ecalendar/get-upcoming-event-data"
@@ -94,7 +94,7 @@ def fetch_events() -> list[dict]:
 # ─── Persist ──────────────────────────────────────────────────────────────────
 
 def _upsert_eco_calendar(events: list[dict]) -> None:
-    now = datetime.now().isoformat()
+    now = now_utc_iso()
     rows = [
         (
             str(ev.get("calendarId", "")),
@@ -174,7 +174,7 @@ def _compute_and_upsert_macro_features(events: list[dict]) -> tuple[int, int, in
             critical_1d += 1
 
     today_str = today.isoformat()
-    now = datetime.now().isoformat()
+    now = now_utc_iso()
 
     feature_rows = [
         (today_str, "HIGH_IMPACT_EVENTS_3D", float(high_impact_3d), None, None, now),

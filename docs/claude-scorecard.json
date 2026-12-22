@@ -1,0 +1,88 @@
+{
+  "weeks": [
+    {
+      "week": "2026-12-21",
+      "asOf": "2026-12-22",
+      "ci": {
+        "runs": 50,
+        "passed": 28,
+        "testsSkipped": 20
+      },
+      "fixes": {
+        "closed": 45,
+        "failedFirst": 40
+      },
+      "ledger": {
+        "open": 168,
+        "overdue": 87
+      },
+      "rechecks": {
+        "holds": 8,
+        "broken": 1,
+        "unclear": 1
+      }
+    }
+  ],
+  "rechecks": [
+    {
+      "week": "2026-12-21",
+      "id": "AF-20261203-04",
+      "verdict": "holds",
+      "evidence": "Ran the expiry picker: uses the listed expiry, misses are reported; 21 tests pass. Production coverage not queried."
+    },
+    {
+      "week": "2026-12-21",
+      "id": "AF-20260930-27",
+      "verdict": "holds",
+      "evidence": "Seeded 2,100 ungradeable new signals beside one old one on Postgres: only the old one was selected and it was graded, in both resolvers. 68 resolver tests pass."
+    },
+    {
+      "week": "2026-12-21",
+      "id": "AF-20261205-01",
+      "verdict": "holds",
+      "evidence": "Wrote a 4,500-row new-symbol history to Postgres in 0.21 s; stalest-first order and deadline tests pass. Production run not checked."
+    },
+    {
+      "week": "2026-12-21",
+      "id": "AF-20261027-01",
+      "verdict": "holds",
+      "evidence": "Census test has a 15 s budget and ran in 43 ms; digest test builds its tables once. Full-suite load not reproduced."
+    },
+    {
+      "week": "2026-12-21",
+      "id": "AF-20261001-30",
+      "verdict": "holds",
+      "evidence": "Suspended stock with 2 of 5 bars on Postgres: no 0% NEUTRAL row from either resolver. Repair of old production rows not checked."
+    },
+    {
+      "week": "2026-12-21",
+      "id": "AF-20261012-02",
+      "verdict": "unclear",
+      "evidence": "The claim is about production registry rows, which cannot be queried from the cloud."
+    },
+    {
+      "week": "2026-12-21",
+      "id": "AF-20261204-08",
+      "verdict": "holds",
+      "evidence": "Read every tracked job: finish() marks the verdict recorded and the handler returns early. Production rows not checked."
+    },
+    {
+      "week": "2026-12-21",
+      "id": "AF-20261010-01",
+      "verdict": "holds",
+      "evidence": "Ran the classifier: vendor names and 404s are not transient, Saturday resolves to Friday, last_status failed warns. Live WARN not checked."
+    },
+    {
+      "week": "2026-12-21",
+      "id": "AF-20261029-95",
+      "verdict": "broken",
+      "evidence": "dump_problem accepted a dump of an unrelated table, a plain-format parent-only dump, chunks of another hypertable and a 5-byte file."
+    },
+    {
+      "week": "2026-12-21",
+      "id": "AF-20261114-03",
+      "verdict": "holds",
+      "evidence": "Trendlyne step is soft only when stored ids exist, otherwise it fails the job; 24 step tests pass."
+    }
+  ]
+}
