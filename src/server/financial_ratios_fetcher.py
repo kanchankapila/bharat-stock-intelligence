@@ -65,8 +65,8 @@ import requests
 from core_universe import core_only
 from db_compat import connect
 from as_of import logical_write_floor
-from et_stats_client import HEADERS, fetch_et_stats, load_companyid_map, as_of_floor
-from fetch_utils import FetchTracker
+from et_stats_client import ET_STATS_WORKERS, HEADERS, fetch_et_stats, load_companyid_map, as_of_floor
+from fetch_utils import FetchTracker, fetch_ahead
 import sys
 
 DEBT_COVERAGE_RISK_THRESHOLD = 1.5
@@ -603,11 +603,12 @@ def update_technical_signals(symbol: str, features: dict, con, today: str | None
     for c in base_columns:
         floor = fcf_floor if features.get("fcf_basis") == "capex" and c in quarterly_fcf_columns else annual_floor
         params.extend([floor, features.get(c)])
-    params.append(symbol)
+    # Rows before both floors only took ELSE-keep, yet every one of them was rewritten.
+    params.extend([symbol, min(annual_floor, fcf_floor)])
     cur.execute(f"""
         UPDATE technical_signals SET
             {set_clause}
-        WHERE symbol = ?
+        WHERE symbol = ? AND date >= ?
     """, tuple(params))
     con.commit()
 
@@ -659,10 +660,16 @@ def get_market_cap(symbol: str, con) -> float | None:
 
 # ── Per-stock processing ──────────────────────────────────────────────────────────
 
+def fetch_statements(company_id: str, session: requests.Session) -> tuple:
+    return (
+        fetch_et_stats(company_id, "CashFlow", session, last=6),  # 6 periods -> 5Y CAGR possible
+        fetch_et_stats(company_id, "Ratio", session),
+    )
+
+
 def process_stock(symbol: str, company_id: str, today: str,
-                   session: requests.Session, con) -> dict:
-    cashflow = fetch_et_stats(company_id, "CashFlow", session, last=6)  # 6 periods -> 5Y CAGR possible
-    ratio = fetch_et_stats(company_id, "Ratio", session)
+                   session: requests.Session, con, statements: tuple | None = None) -> dict:
+    cashflow, ratio = statements or fetch_statements(company_id, session)
     # fetch_et_stats returns None for an HTTP error as well as an empty payload. Previously that
     # flowed into compute_ratios(), wrote an all/partly-NULL row, and counted the stock as a
     # success. A total ET outage could therefore overwrite useful features across the universe
@@ -813,9 +820,12 @@ def main() -> None:
         abort_after_consecutive_fails=20,
     )
 
-    for i, (symbol, company_id) in enumerate(stocks, 1):
+    fetched = fetch_ahead(stocks, lambda stock: fetch_statements(stock[1], session), ET_STATS_WORKERS)
+    for i, ((symbol, company_id), statements, error) in enumerate(fetched, 1):
         try:
-            features = process_stock(symbol, company_id, today, session, con)
+            if error:
+                raise error
+            features = process_stock(symbol, company_id, today, session, con, statements)
             ok += 1
             tracker.record(symbol, ok=True)
 
