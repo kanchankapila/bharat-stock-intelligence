@@ -9,7 +9,7 @@ Run it from a checkout that contains src/server/renamed_symbols.py; the "before"
 Arms
   before    the loaders without the fix
   drop      the old ticker's duplicated bars removed, nothing else (factor_backtest only)
-  after     the fix: drop, plus dated side data (delivery, P/B, ...) stored under the old ticker moved to the new one
+  after     the fix: drop (old tickers and retired spellings), plus dated side data (delivery, P/B, ...) stored under the old ticker moved to the new one
   placebo1..3  as many ordinary stocks removed at random (breakout only): the size of a change that means nothing
 
 Fixed before any result was seen
@@ -18,6 +18,8 @@ Fixed before any result was seen
   Breakout: purged out-of-fold AUC and held-out AUC, pooled as the module reports them and averaged per date.
   "Moved" means: AUC by more than 0.005 (the module's own promotion margin) AND outside the placebo range; or a factor's net
   excess by 0.10 points a period or more, or its t crossing 2. The fix is a correctness fix and does not depend on the result.
+  Amended 2026-12-22 after a first factor run and before any breakout result: the fix also drops retired spellings the exchange
+  never listed (LARSEN, NESTLE), so every arm is run again with it, on the prices corrected that day.
 """
 import argparse
 import hashlib
@@ -65,6 +67,10 @@ def setup(repo, end, env):
     return renamed_symbols
 
 
+def aliases_of(bars, kept, plan):
+    return sorted(set(bars["symbol"]) - set(kept["symbol"]) - set(plan))
+
+
 def drop_rows(df, plan):
     upto = df["symbol"].map({o: p["upto"] for o, p in plan.items()}).fillna("")
     return df[day(df["date"]) > upto]
@@ -80,7 +86,8 @@ def run_factor(arm, repo, out, end, env):
 
     def spy(bars, read):
         kept, plan = dedup(bars, read)
-        state.update(bars=len(bars), plan=plan, dropped_bars=len(bars) - len(kept))
+        state.update(bars=len(bars), plan=plan, dropped_bars=len(bars) - len(kept),
+                     aliases=aliases_of(bars, kept, plan))
         if arm != "before":
             return kept, plan
         state["twins"] = identical_twins(bars)
@@ -98,7 +105,7 @@ def run_factor(arm, repo, out, end, env):
         by, ex, alive = fb.index_by_date(panel), fb.index_exit_prices(panel), fb.index_last_alive(panel)
         d = sorted(panel.loc[panel["eligible"], "date"].unique())[::21]
         res["old_ticker_writeoffs"][floor] = [
-            [s, a] for a, b in zip(d, d[1:]) for s in by[a]["symbol"] if s in old and alive.get(s, "") < b]
+            [s, a] for a, b in zip(d, d[1:]) for s in by[a]["symbol"] if (s in old or s in state["aliases"]) and alive.get(s, "") < b]
         for f in FACTORS:
             for cname, bps in COSTS.items():
                 try:
@@ -123,17 +130,18 @@ def run_breakout(arm, repo, out, end, env):
 
     def spy(bars, rd):
         kept, plan = dedup(bars, rd)
-        state.update(bars=len(bars), plan=plan)
+        state.update(bars=len(bars), plan=plan, aliases=aliases_of(bars, kept, plan))
         if arm == "after":
             return kept, plan
         if arm == "before":
             return bars, {}
-        # placebo: one ordinary stock with a similar number of bars leaves for each old ticker
+        # placebo: one ordinary stock with a similar number of bars leaves for each symbol the fix removes
         n = bars.groupby("symbol").size()
-        ordinary = sorted(set(n.index) - set(plan) - {p["new"] for p in plan.values()})
+        gone = {**{o: p["bars"] for o, p in plan.items()}, **{a: int(n[a]) for a in state["aliases"]}}
+        ordinary = sorted(set(n.index) - set(gone) - {p["new"] for p in plan.values()})
         rng, pick = np.random.default_rng(int(arm[-1])), {}
-        for old in plan:
-            near = sorted((s for s in ordinary if s not in pick), key=lambda s: abs(n[s] - plan[old]["bars"]))[:200]
+        for old in gone:
+            near = sorted((s for s in ordinary if s not in pick), key=lambda s: abs(n[s] - gone[old]))[:200]
             pick[str(rng.choice(near))] = None
         state["removed"] = sorted(pick)
         return bars[~bars["symbol"].isin(pick)], pick
@@ -174,7 +182,7 @@ def report(out):
               f"{len(b0['plan'])} old tickers, {sum(p['bars'] for p in b0['plan'].values()):,} duplicate bars of {b0['bars']:,}. "
               f"Bars the fix removes: {b0['dropped_bars']:,}.", "",
               "| Old | New | Duplicate bars | Removed up to |", "|---|---|---|---|"]
-        L += [f"| {o} | {p['new']} | {p['bars']} | {p['upto']} |" for o, p in b0["plan"].items()] + [""]
+        L += [f"| {o} | {p['new']} | {p['bars']} | {p['upto']} |" for o, p in b0["plan"].items()] + ["", f"Retired spellings the exchange never listed: {b0['aliases']}"]
         known = {frozenset((o, p["new"])) for o, p in b0["plan"].items()}
         L += ["Identical twins the ISIN rule did not catch: " + (str([t for t in b0["twins"] if frozenset(t[:2]) not in known]) or "none")]
         for fl, w in b0["old_ticker_writeoffs"].items():
@@ -204,7 +212,7 @@ def report(out):
         L += ["", "## Breakout classifier AUC", "",
               "| Arm | Rows | Reported OOF | Reported held-out | OOF, common rows | Held-out, common rows | OOF per date | Held-out per date | Lift |",
               "|---|---|---|---|---|---|---|---|---|"]
-        gone = {s for a in BC_ARMS if br[a] for s in br[a].get("removed", [])}
+        gone = {s for a in BC_ARMS if br[a] for s in br[a].get("removed", []) + br[a]["aliases"]}
         for a in BC_ARMS:
             if not br[a]:
                 continue

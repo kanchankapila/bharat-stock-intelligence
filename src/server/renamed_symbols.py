@@ -42,6 +42,14 @@ def rename_pairs(isins: pd.DataFrame, stocks: pd.DataFrame) -> dict:
     return out
 
 
+def never_traded_aliases(isins: pd.DataFrame, stocks: pd.DataFrame) -> set:
+    """Retired nse_stocks spellings (LARSEN, MAHINDRA, NESTLE) that the exchange file has never shown as a ticker. Their
+    bars are a vendor's second copy of a listed company, on its own dividend basis, so the bar-by-bar proof above
+    does not match them; a symbol the exchange never listed is not a stock in any panel."""
+    retired = stocks[(stocks["status"] != "ACTIVE") & stocks["isin"].astype(str).str.startswith("INE")]
+    return set(retired["symbol"]) - set(isins["symbol"])
+
+
 def plan_renamed(bars: pd.DataFrame, pairs: dict) -> dict:
     """{old: {'new', 'upto'}}: the old symbol's bars up to `upto` are already held under `new`. Proven bar by bar,
     never from the ISIN alone, so a history on another price scale (NOVARTIND / EVONILE) is left in the panel."""
@@ -67,13 +75,18 @@ def drop_renamed_duplicates(bars: pd.DataFrame, read_df) -> tuple[pd.DataFrame, 
     if bars.empty:
         return bars, {}
     try:
-        plan = plan_renamed(bars, rename_pairs(
-            read_df("SELECT symbol, isin, last_seen FROM nse_symbol_isin"),
-            read_df("SELECT symbol, isin, status FROM nse_stocks")))
+        isins = read_df("SELECT symbol, isin, last_seen FROM nse_symbol_isin")
+        stocks = read_df("SELECT symbol, isin, status FROM nse_stocks")
+        plan = plan_renamed(bars, rename_pairs(isins, stocks))
+        aliases = never_traded_aliases(isins, stocks) & set(bars["symbol"]) if len(isins) else set()
     except Exception as e:                                  # noqa: BLE001
         print(f"[RenamedSymbols] WARNING: rename check skipped ({str(e)[:110]}); renamed companies are counted twice.",
               file=sys.stderr)
         return bars, {}
+    if aliases:
+        print(f"[RenamedSymbols] dropped {len(aliases)} retired spellings the exchange never listed: "
+              f"{', '.join(sorted(aliases))}")
+        bars = bars[~bars["symbol"].isin(aliases)]
     if not plan:
         return bars, plan
     dup = bars["date"] <= bars["symbol"].map({o: p["upto"] for o, p in plan.items()}).fillna("")

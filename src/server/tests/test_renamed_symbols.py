@@ -136,3 +136,16 @@ def test_event_rows_keep_every_filing_of_a_day():
     ev = pd.DataFrame({'symbol': ['TAJGVK', 'TAJGVK', 'KRISHNAGVK'], 'date_iso': [DAYS[5]] * 3, 'val': [1, 2, 3]})
     out = rs.carry_to_new_symbol(ev, {'TAJGVK': {'new': 'KRISHNAGVK', 'upto': rs.NEVER}}, 'date_iso', unique=False)
     assert set(out['symbol']) == {'KRISHNAGVK'} and sorted(out['val']) == [1, 2, 3]
+
+
+def test_a_retired_spelling_the_exchange_never_listed_is_dropped():
+    # LARSEN: a vendor's dividend-adjusted copy of LT, 0.967% apart, so no bar-by-bar match can prove it.
+    bars = pd.concat([_bars('LT', TAJ, DAYS), _bars('LARSEN', TAJ * 0.99, DAYS), _bars('GONE', _walk(5), DAYS),
+                      _bars('NIFTY50', _walk(6), DAYS)], ignore_index=True)
+    isins = pd.DataFrame([('LT', 'INE018A01030', DAYS[-1]), ('GONE', 'INE999A01011', DAYS[50])],
+                         columns=['symbol', 'isin', 'last_seen'])
+    stocks = pd.DataFrame([('LT', 'INE018A01030', 'ACTIVE'), ('LARSEN', 'INE018A01030', 'INACTIVE'),
+                           ('GONE', 'INE999A01011', 'DELISTED'), ('NIFTY50', None, 'INACTIVE')],
+                          columns=['symbol', 'isin', 'status'])
+    out, _ = rs.drop_renamed_duplicates(bars, lambda sql, p=(): isins if 'symbol_isin' in sql else stocks)
+    assert set(out['symbol']) == {'LT', 'GONE', 'NIFTY50'}
