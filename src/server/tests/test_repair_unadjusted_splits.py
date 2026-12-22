@@ -7,6 +7,8 @@ from datetime import date, timedelta
 
 import pytest
 
+from pg_test_support import write_fake_dump
+
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
 
 
@@ -20,9 +22,7 @@ def _load():
 
 @pytest.fixture
 def dump(tmp_path):
-    p = tmp_path / 'stock_ohlcv.dump'
-    p.write_bytes(b'PGDMP\x01\x0e\x00' + b'\x00' * 64)
-    return str(p)
+    return write_fake_dump(tmp_path, 'stock_ohlcv')
 
 
 D0 = date(2026, 9, 1)
@@ -168,7 +168,7 @@ def test_undeclared_circuit_band_factor_not_applied(pg_conn, dump):
     assert [after[('CIRC', x)] for x in d] == [before[('CIRC', x)] for x in d]
 
 
-def test_update_lands_on_compressed_hypertable_chunks(pg_conn, dump):
+def test_update_lands_on_compressed_hypertable_chunks(pg_conn, tmp_path):
     """The production path: stock_ohlcv is a hypertable compressed by symbol. The keyed UPDATE must
     reach rows inside compressed chunks, in the one transaction, and a second run change nothing."""
     if not pg_conn.execute("SELECT 1 FROM pg_extension WHERE extname = 'timescaledb'").fetchall():
@@ -181,6 +181,14 @@ def test_update_lands_on_compressed_hypertable_chunks(pg_conn, dump):
     n = len(pg_conn.execute("SELECT public.compress_chunk(c) FROM public.show_chunks('stock_ohlcv') c").fetchall())
     pg_conn.commit()
     assert n >= 3
+    chunks = [r[0].split('.')[-1] for r in pg_conn.execute(
+        "SELECT c::text FROM public.show_chunks('stock_ohlcv') c").fetchall()]
+    before = _snap(pg_conn)
+    for held in ([], chunks, chunks[:-2] + chunks[-1:] + ['compress_hyper_9_1_chunk']):
+        short = write_fake_dump(tmp_path, 'stock_ohlcv', *held)
+        assert m.main(['--apply', '--dump-path', short], conn=pg_conn) == 2
+    assert _snap(pg_conn) == before
+    dump = write_fake_dump(tmp_path, 'stock_ohlcv', 'compress_hyper_9_1_chunk', *chunks)
     assert m.main(['--apply', '--dump-path', dump], conn=pg_conn) == 0
     s = _snap(pg_conn)
     assert [s[('SPLT', x)] for x in d] == [(50.0, 2000)] * 6 + [(50.0, 1000)] * 6
@@ -307,9 +315,8 @@ def test_auto_takes_the_newest_verified_dump_and_refuses_without_one(pg_conn, tm
     (tmp_path / 'bharat_intel_20261212_105844.dump.partial').write_bytes(b'PGDMP' + b'\x00' * 64)
     (tmp_path / 'bharat_intel_20261212_000000.dump').write_bytes(b'not a dump')
     assert m.find_recent_dump() is None
-    good = tmp_path / 'bharat_intel_20261212_110000.dump'
-    good.write_bytes(b'PGDMP\x01\x0e\x00' + b'\x00' * 64)
-    assert m.find_recent_dump() == str(good)
+    write_fake_dump(tmp_path, 'stock_ohlcv', name='bharat_intel_20261212_110000.dump')
+    assert m.find_recent_dump() == str(tmp_path / 'bharat_intel_20261212_110000.dump')
     assert m.main(['--auto', '--apply'], conn=pg_conn, confirm=lambda sym, a: sym == 'SPLT') == 0
     assert _changed(before, _snap(pg_conn)) == {'SPLT'}
 

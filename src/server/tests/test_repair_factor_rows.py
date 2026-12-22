@@ -8,6 +8,8 @@ import sys
 
 import pytest
 
+from pg_test_support import write_fake_dump
+
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
 
 
@@ -51,9 +53,7 @@ def test_decide_updates_to_the_confirmed_value_with_the_new_source():
 
 @pytest.fixture
 def dump(tmp_path):
-    p = tmp_path / 'factors.dump'
-    p.write_bytes(b'PGDMP\x01\x0e\x00' + b'\x00' * 64)
-    return str(p)
+    return write_fake_dump(tmp_path, 'ohlcv_adjustment_factors')
 
 
 def test_apply_end_to_end_is_exact_and_idempotent(pg_conn, dump, tmp_path, capsys):
