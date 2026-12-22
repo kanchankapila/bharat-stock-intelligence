@@ -9,6 +9,7 @@ import pandas as pd
 import pytest
 
 import breakout_classifier as bc
+import movement_predictor as mp
 import factor_backtest as fb
 import renamed_symbols as rs
 
@@ -100,6 +101,13 @@ def test_breakout_training_bars_hold_a_renamed_company_once(monkeypatch, no_fill
     monkeypatch.setattr(bc, 'logical_trading_date', lambda: DAYS[-1])
     out = bc._load_ohlcv(DAYS[0])
     assert 'TAJGVK' not in set(out['symbol']) and 'TAJGVK' not in no_fill
+    assert (out['symbol'] == 'KRISHNAGVK').sum() == len(DAYS)
+
+
+def test_movement_training_bars_hold_a_renamed_company_once(monkeypatch):
+    monkeypatch.setattr(mp, 'read_df', _read_df)
+    out = mp._load_ohlcv(DAYS[0])
+    assert 'TAJGVK' not in set(out['symbol'])
     assert (out['symbol'] == 'KRISHNAGVK').sum() == len(DAYS)
 
 

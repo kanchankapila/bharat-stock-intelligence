@@ -13300,3 +13300,9 @@ Origin: the owner asked whether the critical `.md` files are correct and not sta
 
 - The 428 `text = date` errors were one stray query and 427 from `test_outcome_resolver.py`, whose fixtures stored dates as text. The batch path had gone untested there. Fixed (AF-20261222-49, first recorded with the wrong cause).
 - 2026-12-23: nine new advisories stopped CI. Four packages updated and `cheerio` removed (AF-20261223-01); production needs `npm install` before its next restart.
+
+## 2026-12-23 (Claude, cloud) - renamed companies counted once: accuracy did not change
+
+- The full before-and-after comparison ran on production, read-only (AF-20261222-10, closed): breakout AUC 0.6520 to 0.6522 held out, momentum and book to price within 0.07 points a period, no t crossed 2. The fix corrects the data; it is not an edge.
+- `movement_predictor` had the same double count and now uses the same drop. Its next scheduled training picks it up.
+- The comparison's memory fell from 8.5 GB to under 3 GB by reading `stock_ohlcv` in pieces and holding each ticker and date string once.
