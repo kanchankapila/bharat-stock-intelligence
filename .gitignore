@@ -140,3 +140,11 @@ data/ranker_snapshots/
 
 # Playwright profile for scripts/heatcharting_auth_sync.ts: holds a signed-in Google session
 .cache/
+
+# local tool state and research data snapshots (public repo)
+.buildpartner/
+.agents/hooks.json
+.impeccable/config.local.json
+.impeccable/hook.cache.json
+/mcp.json
+research/out/basis-scan-prod-20261217/
