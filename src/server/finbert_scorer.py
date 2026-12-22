@@ -18,7 +18,7 @@ import datetime
 import argparse
 import math
 
-from db_compat import connect, use_postgres, ConnWrapper
+from db_compat import connect, now_utc_iso, use_postgres, ConnWrapper
 
 # Same reason as nlp_engine.py's copy: load from the local HF cache, don't call the Hub.
 # Must precede the transformers import inside load_model().
@@ -227,7 +227,7 @@ def load_unscored_articles(conn: ConnWrapper, limit: int, days: int) -> list[dic
 def upsert_sentiment(conn: ConnWrapper, records: list[dict]):
     """Write FinBERT scores to news_sentiment_items."""
     import json as _json
-    now = datetime.datetime.now().isoformat()
+    now = now_utc_iso()
     cur = conn.cursor()
 
     for r in records:

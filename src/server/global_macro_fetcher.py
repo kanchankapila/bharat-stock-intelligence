@@ -10,7 +10,7 @@ import yfinance as yf
 import pandas as pd
 from curl_cffi import requests as cffi_requests
 
-from db_compat import connect
+from db_compat import connect, now_utc_iso
 
 TICKERS = {
     "^TNX":      "US10Y",
@@ -27,12 +27,14 @@ TICKERS = {
 OHLCV_WRITE_LABELS = {"NIFTY50"}
 
 
-def fetch_macro(days: int = 30) -> None:
+def fetch_macro(days: int = 30) -> int:
+    """Returns how many series were written; 0 means the vendor gave nothing at all."""
     end = datetime.today()
     start = end - timedelta(days=days + 10)  # buffer for weekends
 
     con = connect()
     cur = con.cursor()
+    written = 0
 
     for ticker, label in TICKERS.items():
         try:
@@ -62,7 +64,7 @@ def fetch_macro(days: int = 30) -> None:
                     float(row["Close"]) if pd.notna(row["Close"]) else None,
                     float(row["ret_1d"]) if pd.notna(row["ret_1d"]) else None,
                     float(row["ret_5d"]) if pd.notna(row["ret_5d"]) else None,
-                    datetime.now().isoformat(),
+                    now_utc_iso(),
                 ))
 
             cur.executemany(
@@ -93,6 +95,7 @@ def fetch_macro(days: int = 30) -> None:
                 indicator_rows,
             )
             con.commit()
+            written += 1
             print(f"[MACRO] {label}: {len(macro_rows)} rows upserted (and written to macro_indicators)")
 
             # ── Also write to stock_ohlcv for index symbols ──────────────────
@@ -128,9 +131,11 @@ def fetch_macro(days: int = 30) -> None:
                     print(f"[MACRO] {label}: {len(ohlcv_rows)} rows written to stock_ohlcv")
 
         except Exception as e:
-            print(f"[MACRO] ERROR {ticker}: {e}")
+            print(f"[MACRO] ERROR {ticker}: {e}", file=sys.stderr)
 
     con.close()
+    return written
+
 
 _BOND_NAME_MAP = {
     "India 10yr":         "INDIA_10Y",
@@ -163,7 +168,7 @@ def fetch_bond_yields() -> None:
         return
 
     today = datetime.today().strftime("%Y-%m-%d")
-    fetched_at = datetime.now().isoformat()
+    fetched_at = now_utc_iso()
 
     yields: dict[str, float] = {}
     rows = []
@@ -216,6 +221,7 @@ def fetch_bond_yields() -> None:
 
 if __name__ == "__main__":
     days = int(sys.argv[1]) if len(sys.argv) > 1 else 30
-    fetch_macro(days)
+    written = fetch_macro(days)
     fetch_bond_yields()
-    print("[MACRO] Done")
+    print(f"[MACRO] Done: {written} of {len(TICKERS)} series written")
+    sys.exit(0 if written else 1)

@@ -136,7 +136,7 @@ export const commandCenterRouter = router({
       const regimeRow = await dbGet<{ regime: string; regime_prob: number }>(
         'SELECT regime, regime_prob FROM market_regimes ORDER BY date DESC LIMIT 1'
       );
-      const regime = regimeRow?.regime ?? 'BULL';
+      const regime = regimeRow?.regime ?? null;   // V-12: never an invented BULL
 
       const latest = await urLatestAt();
       const params: (string | number)[] = [latest ?? ''];
