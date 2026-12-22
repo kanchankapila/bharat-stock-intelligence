@@ -119,7 +119,7 @@ Query before reading source files: `& (Get-Content graphify-out/.graphify_python
 - **What goes live when:** server `.ts` and the long-running Python services need a restart. Python scripts that jobs spawn are read fresh on
   every run. **Files the browser loads (`src/components`, `src/v1`, `src/lib`, CSS)**: with `SERVE_FRONTEND=build` in production's `.env`
   they go live only when `npm run web:release` passes, no restart needed. Without that line Vite serves the working tree and a save is live
-  at once, committed or not. The server logs which at boot (`[FRONTEND] serving ...`). Open the page after a change (AF-20261221-22, AF-20261222-42).
+  at once, committed or not. The server logs which at boot (`[FRONTEND] serving ...`). Open the page after a change (AF-20261221-22, AF-20261222-62).
 
 ## Conventions
 
