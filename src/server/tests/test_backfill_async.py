@@ -180,3 +180,40 @@ def test_canonical_gap_fill_universe_excludes_retired_aliases_and_keeps_indices(
 
     assert set(symbols) == {"RELIANCE", "NIFTY50"}
     assert skipped == 2
+
+
+def test_gap_fill_leaves_sessions_the_exchange_file_holds_to_the_official_fill(pg_conn):
+    """Yahoo scales bars before a rights issue even with auto_adjust=False (ADANIENT 2025-11-10..14, 3% low)."""
+    row = lambda sym, day: (sym, day, 1, 1, 1, 1, 1, "split_only")
+    records = [row("ADANIENT", "2025-11-10"), row("ADANIENT", "2025-11-14"), row("SMENAME", "2025-11-14"),
+               row("NIFTY50", "2025-11-14")]
+    since = __import__("datetime").date(2025, 11, 1)
+    assert mod._without_official_bars(pg_conn, records, since) == records            # no exchange table: fail open
+
+    pg_conn.execute("CREATE TABLE nse_universe_history (symbol TEXT, date DATE, series TEXT, close FLOAT8)")
+    pg_conn.execute("INSERT INTO nse_universe_history VALUES ('ADANIENT','2025-11-14','EQ',2500), "
+                    "('SMENAME','2025-11-14','SM',90)")
+    pg_conn.commit()
+    kept = mod._without_official_bars(pg_conn, records, since)
+    assert [(r[0], r[1]) for r in kept] == [("ADANIENT", "2025-11-10"), ("SMENAME", "2025-11-14"), ("NIFTY50", "2025-11-14")]
+
+
+def test_gap_fill_writes_only_what_the_exchange_file_lacks(pg_conn):
+    import datetime as dt
+
+    import pandas as pd
+    days = [dt.date.today() - dt.timedelta(days=n) for n in (5, 4)]
+    pg_conn.execute("CREATE TABLE stock_ohlcv (symbol TEXT, date DATE)")
+    pg_conn.execute("INSERT INTO stock_ohlcv VALUES ('ADANIENT', ?)", (days[0] - dt.timedelta(days=9),))
+    pg_conn.execute("CREATE TABLE nse_stocks (symbol TEXT, status TEXT)")
+    pg_conn.execute("INSERT INTO nse_stocks VALUES ('ADANIENT', 'ACTIVE')")
+    pg_conn.execute("CREATE TABLE nse_universe_history (symbol TEXT, date DATE, series TEXT, close FLOAT8)")
+    pg_conn.execute("INSERT INTO nse_universe_history VALUES ('ADANIENT', ?, 'EQ', 2500)", (days[0],))
+    pg_conn.commit()
+    yahoo = pd.DataFrame({c: [2425.0, 2430.0] for c in ("Open", "High", "Low", "Close")} | {"Volume": [10, 10]},
+                         index=pd.DatetimeIndex([pd.Timestamp(d) for d in days], name="Date"))
+    written = []
+    with patch.object(mod.yf, "download", return_value=yahoo), patch.object(mod, "_get_index_tickers", return_value={}), \
+         patch.object(mod, "_upsert", side_effect=lambda conn, recs: written.extend(recs)), patch.object(mod.time, "sleep"):
+        mod.gap_fill(pg_conn, lookback_days=30)
+    assert [r[1] for r in written] == [str(days[1])]
