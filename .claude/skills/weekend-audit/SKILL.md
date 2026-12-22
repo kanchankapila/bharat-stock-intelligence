@@ -278,6 +278,22 @@ State plainly what is red, what got worse *since last weekend* (the part no othe
 repo can tell you), and what you deliberately did not fix. Only claim a lane passed if its command
 actually ran — a skipped lane is reported as skipped, never as green.
 
+### Scorecard for Claude's own work
+
+`npm run scorecard:claude -- --save` prints and stores four numbers in `docs/claude-scorecard.json`. The first three
+measure process. The fourth is the only one that tests whether a "closed" fix is fixed, so do it every week:
+
+1. In a session (or subagent) that did not write the fixes, run `npm run scorecard:claude -- --sample`. It prints the
+   problem only. Do not open the row's Status or Immunized cell until you have a verdict; they hold the claim under test.
+2. For each row, work out what would show the problem still exists, then run that against current code and, for a data
+   problem, production rows. A passing test that already existed is not enough on its own.
+3. `npm run scorecard:claude -- --record <id> holds|broken|unclear "<what you ran and what it showed>"`. Use `unclear`
+   when it could not be checked. Never swap a row for an easier one; the sample is fixed for the week.
+4. Re-open every `broken` row in the ledger, then run `--save` again.
+
+Report `holds` out of `holds + broken` with the count. Ten rows is a small sample: 9 of 10 is consistent with a true rate
+anywhere from about 55% to 100%, so read the trend over several weeks.
+
 ## Lane 8 — Remediate
 
 Hand every finding from Lanes 0-7 to the **`audit-loop`** skill. It owns the rest: triage into

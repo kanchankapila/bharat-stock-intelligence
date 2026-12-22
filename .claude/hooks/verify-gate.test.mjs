@@ -3,13 +3,20 @@
 // gate is itself gated -- relying on someone remembering to run it by hand is the exact
 // failure mode this hook exists to prevent.
 import { describe, it, expect } from 'vitest';
-import { decide, classify, verificationsPassed, sessionEditedFiles, filterToSessionEdits } from './verify-gate.mjs';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import {
+  decide, classify, isNarrow, isTestFile, shellWrites, verificationRuns, verificationsPassed, sessionEditedFiles, filterToSessionEdits,
+} from './verify-gate.mjs';
 
 const line = o => JSON.stringify(o);
 const use = (id, command, name = 'Bash') =>
   line({ message: { role: 'assistant', content: [{ type: 'tool_use', id, name, input: { command } }] } });
-const result = (id, is_error) =>
-  line({ message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: id, is_error }] } });
+const GREEN = 'Test Files  3 passed (3)\n     Tests  9 passed (9)\n9 passed in 1.02s';
+const result = (id, is_error, content = is_error ? 'boom' : GREEN) =>
+  line({ message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: id, is_error, content }] } });
 const text = t => line({ message: { role: 'assistant', content: [{ type: 'text', text: t }] } });
 
 const PY = ['src/server/some_fetcher.py'];
@@ -135,5 +142,140 @@ describe('session-scoped edits (concurrent dirty tree)', () => {
     const sessionTouched = filterToSessionEdits(preexistingDirty, edited);
     const changed = sessionTouched.filter(f => /\.(py|ts|tsx)$/.test(f));
     expect(changed).toEqual([]); // nothing for decide() to demand verification for
+  });
+});
+
+// AF-20261222-12: each case below passed the gate before 2026-12-22.
+describe('a run counts only when it shows a pass, after the last edit, on the whole suite', () => {
+  const FULL = 'python -m pytest src/server/__tests__/ src/server/tests/ tests/chatbot/ -q';
+  const ONE = 'python -m pytest src/server/tests/test_some_fetcher.py -q';
+  const edit = (id, path = '/repo/src/server/some_fetcher.py') =>
+    [line({ message: { content: [{ type: 'tool_use', id, name: 'Edit', input: { file_path: path } }] } }), result(id, false, 'ok')].join('\n');
+  const run = (id, cmd, out = GREEN, is_error = false) => [use(id, cmd), result(id, is_error, out)].join('\n');
+  const verdict = (...parts) => decide(PY, parts.join('\n'));
+
+  it('rejects a run older than the last edit, and accepts a targeted re-run after a full pass', () => {
+    expect(verdict(edit('a'), run('b', FULL))).toBeNull();
+    expect(verdict(run('a', FULL), edit('b'))).toMatch(/older than the last edit/);
+    expect(verdict(edit('a'), run('b', FULL), edit('c'), run('d', ONE))).toBeNull();
+  });
+
+  it('rejects a single test file on its own', () => {
+    expect(verdict(edit('a'), run('b', ONE))).toMatch(/only part of the suite/);
+  });
+
+  it('accepts a red full run once every file it listed has passed, and not before', () => {
+    const red = run('b', FULL, 'FAILED src/server/tests/test_x.py::test_a - boom\nFAILED src/server/tests/test_y.py::test_b\n2 failed, 90 passed in 9.1s', true);
+    const x = run('c', 'python -m pytest src/server/tests/test_x.py');
+    expect(verdict(edit('a'), red, x)).toMatch(/only part of the suite/);
+    expect(verdict(edit('a'), red, x, run('d', 'python -m pytest src/server/tests/test_y.py'))).toBeNull();
+    expect(verdict(edit('a'), red, run('c', 'python -m pytest --lf'))).toBeNull();
+  });
+
+  it('reads the summary, not the exit status, of a run piped into tail', () => {
+    expect(verdict(edit('a'), run('b', `${FULL} | tail -3`, '1 failed, 90 passed in 9.1s'))).toMatch(/no passing run/);
+    expect(verdict(edit('a'), run('b', `${FULL} | tail -3`, '91 passed, 3 warnings in 9.1s'))).toBeNull();
+  });
+
+  it('does not count a command that only names the tool', () => {
+    for (const cmd of ['git commit -m "pytest passes"', 'grep -rn pytest docs', 'python -m pytest --help']) {
+      expect(verdict(edit('a'), run('b', cmd, 'some output')), cmd).toMatch(/no passing run/);
+    }
+    expect(classify('git commit -m "npx tsc --noEmit is clean"')).toBeNull();
+    expect(classify('python src/server/factor_backtest.py --help')).toBeNull();
+  });
+
+  it('takes a background or redirected run from whatever read its output later', () => {
+    const launched = run('b', `${FULL} > /tmp/out.log 2>&1`, 'Command running in background with ID: x');
+    expect(verdict(edit('a'), launched)).toMatch(/no passing run/);
+    expect(verdict(edit('a'), launched, run('c', 'tail -2 /tmp/out.log', '91 passed in 200.4s'))).toBeNull();
+    expect(verdict(edit('a'), launched, run('c', 'tail -2 /tmp/out.log', '1 failed, 90 passed in 200.4s'))).toMatch(/no passing run/);
+  });
+
+  it('reads coloured vitest output and a red tsc piped into head', () => {
+    const runs = verificationRuns([
+      run('a', 'npx vitest run', '\x1b[2m      Tests \x1b[22m \x1b[1m\x1b[31m1 failed\x1b[39m\x1b[22m | \x1b[32m8 passed\x1b[39m (9)'),
+      run('b', 'npx vitest run', '\x1b[2m      Tests \x1b[22m \x1b[1m\x1b[32m9 passed\x1b[39m\x1b[22m (9)'),
+      run('c', 'npx tsc --noEmit | head', 'src/a.ts(1,1): error TS2322: no'),
+    ].join('\n'));
+    expect(runs.map(r => r.ok)).toEqual([false, true, false]);
+  });
+
+  it('tells a full run from a partial one', () => {
+    expect(['npx vitest run', 'npm test', 'npx vitest run --project unit 2>&1 | tail'].map(c => isNarrow('vitest', c))).toEqual([false, false, false]);
+    expect(['npx vitest run src/a.test.ts', 'npx vitest run -t foo', 'npm test -- scripts'].map(c => isNarrow('vitest', c))).toEqual([true, true, true]);
+    expect([FULL, `${FULL} | tee out.py`, ONE, 'pytest -k foo'].map(c => isNarrow('pytest', c))).toEqual([false, false, true, true]);
+  });
+});
+
+describe('which files a session changed', () => {
+  const FILES = ['src/server/a.py', 'src/server/b.ts'];
+
+  it('sees shell writes, by full path or after a cd', () => {
+    for (const cmd of [
+      "sed -i 's/1/2/' src/server/a.py",
+      'cd src/server && sed -E -i s/1/2/ a.py',
+      "cat > src/server/a.py <<'E'\nx = 1\nE",
+      'echo x | tee -a src/server/a.py',
+      'cp /tmp/new.py src/server/a.py',
+      "python - <<'E'\np='src/server/a.py'\nopen(p, 'w').write('x')\nE",
+      "Set-Content -Path src\\server\\a.py -Value x",
+    ]) expect(shellWrites(cmd, FILES), cmd).toEqual(['src/server/a.py']);
+  });
+
+  it('NEGATIVE CONTROL: reading, copying from, or testing a file is not writing it', () => {
+    for (const cmd of [
+      'cat src/server/a.py', 'grep -n x src/server/a.py > /tmp/out.txt', 'cp src/server/a.py /tmp/a.bak',
+      "sed -n '1,9p' src/server/a.py", 'python -m pytest src/server/a.py 2>&1 | tail', 'git add src/server/a.py',
+    ]) expect(shellWrites(cmd, FILES), cmd).toEqual([]);
+  });
+
+  it('exempts test files only, not every path containing "test"', () => {
+    expect(['src/server/tests/test_a.py', 'src/server/__tests__/a.test.ts', 'src/x.test.tsx', 'src/server/conftest.py'].every(isTestFile)).toBe(true);
+    expect(['src/server/factor_backtest.py', 'src/server/forward_test_report.py', 'src/server/backtestRunner.ts'].some(isTestFile)).toBe(false);
+  });
+});
+
+describe('the hook as Claude Code runs it, in a real repository', { timeout: 30_000 }, () => {
+  const HOOK = resolve('.claude/hooks/verify-gate.mjs');
+  const FILE = 'src/server/factor_backtest.py';
+
+  function gate(act) {
+    const dir = mkdtempSync(join(tmpdir(), 'verify-gate-'));
+    const git = (...a) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', ...a], { cwd: dir, stdio: 'pipe' });
+    const put = (f, body) => { mkdirSync(dirname(join(dir, f)), { recursive: true }); writeFileSync(join(dir, f), body); };
+    try {
+      git('init', '-q');
+      put(FILE, '1\n');
+      git('add', FILE);
+      git('commit', '-qm', 'base', '--date', '2020-01-01T00:00:00Z');
+      const start = line({ type: 'user', timestamp: new Date(Date.now() - 60_000).toISOString() });
+      const transcript = join(tmpdir(), `${dir.split(/[\\/]/).pop()}.jsonl`);
+      writeFileSync(transcript, [start, ...act({ git, put, abs: f => join(dir, f) })].join('\n'));
+      const out = execFileSync('node', [HOOK], { input: JSON.stringify({ transcript_path: transcript }), encoding: 'utf8', env: { ...process.env, CLAUDE_PROJECT_DIR: dir } });
+      rmSync(transcript);
+      return out ? JSON.parse(out).decision : 'allow';
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  }
+  const wrote = (id, file_path) => [line({ message: { content: [{ type: 'tool_use', id, name: 'Write', input: { file_path } }] } }), result(id, false, 'ok')];
+
+  it('blocks an untested edit that was already committed', () => {
+    expect(gate(({ git, put, abs }) => { put(FILE, '2\n'); git('commit', '-qam', 'x'); return wrote('a', abs(FILE)); })).toBe('block');
+  });
+
+  it('blocks an untested new file and an untested shell edit', () => {
+    expect(gate(({ put, abs }) => { put('src/server/new.py', '1\n'); return wrote('a', abs('src/server/new.py')); })).toBe('block');
+    expect(gate(({ put }) => { put(FILE, '2\n'); return [use('a', `sed -i s/1/2/ ${FILE}`), result('a', false, '')]; })).toBe('block');
+  });
+
+  it('allows a read-only session in a tree another session left dirty', () => {
+    expect(gate(({ put }) => { put(FILE, '2\n'); return [use('a', `cat ${FILE}`), result('a', false, '2')]; })).toBe('allow');
+  });
+
+  it('allows a tested, committed change', () => {
+    expect(gate(({ git, put, abs }) => {
+      put('src/server/new.py', '1\n'); git('add', '.'); git('commit', '-qm', 'x');
+      return [...wrote('a', abs('src/server/new.py')), use('b', 'python -m pytest src/server/tests/'), result('b', false)];
+    })).toBe('allow');
   });
 });
