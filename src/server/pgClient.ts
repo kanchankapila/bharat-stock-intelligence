@@ -397,8 +397,8 @@ export async function pgEnsureColumns(): Promise<void> {
      )`,
     // Append-only daily snapshot trail for signal_type_stats/signal_type_weights, which are
     // themselves overwrite-in-place (no history). A historical technical-signal rescan needs
-    // to read win-rates/weights as they stood on the scan date, not today's latest -- see
-    // loadSignalWinRates/loadLearnedWeights in technicalSignalsService.ts.
+    // to read win-rates as they stood on the scan date, not today's latest -- see
+    // loadSignalWinRates in technicalSignalsService.ts.
     `CREATE TABLE IF NOT EXISTS signal_type_stats_history (
        snapshot_date TEXT NOT NULL,
        signal_type TEXT NOT NULL,
