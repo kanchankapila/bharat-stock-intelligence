@@ -293,6 +293,55 @@ def fill_gaps(conn: ConnWrapper, days: int = GAP_LOOKBACK_DAYS) -> dict:
     return {"filled": len(rows), "symbols": len({r[0] for r in rows}), "ambiguous": ambiguous}
 
 
+_RENAMES_SQL = """
+    WITH traded AS (SELECT symbol, MIN(date) AS first, MAX(date) AS last FROM nse_universe_history
+                     WHERE close > 0 AND symbol IN (SELECT symbol FROM nse_stocks) GROUP BY symbol)
+    SELECT n.symbol, o.symbol, CAST(tn.first AS TEXT), CAST(o_.last AS TEXT)
+      FROM nse_stocks n
+      JOIN nse_stocks o ON o.isin = n.isin AND o.symbol <> n.symbol AND o.status <> 'ACTIVE'
+      JOIN traded tn ON tn.symbol = n.symbol JOIN traded o_ ON o_.symbol = o.symbol
+     WHERE n.status = 'ACTIVE' AND n.isin <> '' AND o_.last < tn.first
+     ORDER BY 1, 4 DESC
+"""
+
+
+def fill_renamed_history(conn: ConnWrapper) -> dict:
+    """Give a renamed stock the bars it traded under its old symbol (AF-20261222-05). KRISHNAGVK kept 3 bars while
+    1,476 stayed under TAJGVK, so nothing that reads a long history could score it.
+
+    Same ISIN only, only dates before the new symbol's first trade, and never over a stored bar. Both histories must
+    be on one price scale: equal stored/raw close ratios on either side of the rename, and agreeing where they
+    overlap. Otherwise the stock is reported and left alone. The old symbol's split records come along, so the bars
+    are not adjusted for them a second time."""
+    filled, done, skipped = 0, [], []
+    for new, old, first, last in conn.execute(_RENAMES_SQL).fetchall():
+        def ratio(sym, day):
+            r = conn.execute("SELECT o.close / u.close FROM stock_ohlcv o JOIN nse_universe_history u ON u.symbol = o.symbol AND u.date = o.date "
+                             "WHERE o.symbol = ? AND o.date = CAST(? AS DATE) AND u.close > 0 AND COALESCE(o.is_suspect, 0) = 0 LIMIT 1", (sym, day)).fetchone()
+            return float(r[0]) if r and r[0] else None
+        missing = conn.execute("SELECT COUNT(*) FROM stock_ohlcv o WHERE o.symbol = ? AND o.date < CAST(? AS DATE) AND o.close > 0 AND COALESCE(o.is_suspect, 0) = 0 "
+                               "AND NOT EXISTS (SELECT 1 FROM stock_ohlcv x WHERE x.symbol = ? AND x.date = o.date)", (old, first, new)).fetchone()[0]
+        if not missing:
+            continue
+        k_old, k_new = ratio(old, last), ratio(new, first)
+        overlap = conn.execute("SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY a.close / b.close) FROM stock_ohlcv a JOIN stock_ohlcv b ON b.symbol = ? AND b.date = a.date "
+                               "WHERE a.symbol = ? AND a.date < CAST(? AS DATE) AND a.close > 0 AND b.close > 0", (new, old, first)).fetchone()[0]
+        if not k_old or not k_new or abs(k_old / k_new - 1) > GAP_BASIS_TOL or (overlap and abs(float(overlap) - 1) > GAP_BASIS_TOL):
+            skipped.append(new)
+            continue
+        filled += conn.execute(
+            "INSERT INTO stock_ohlcv (symbol, date, open, high, low, close, volume, is_suspect, adjustment_basis) "
+            "SELECT ?, date, open, high, low, close, volume, 0, adjustment_basis FROM stock_ohlcv "
+            "WHERE symbol = ? AND date < CAST(? AS DATE) AND close > 0 AND COALESCE(is_suspect, 0) = 0 "
+            "ON CONFLICT (symbol, date) DO NOTHING", (new, old, first)).rowcount
+        conn.execute("INSERT INTO ohlcv_adjustment_factors (symbol, ex_date, factor, source) "
+                     "SELECT ?, ex_date, factor, ? FROM ohlcv_adjustment_factors WHERE symbol = ? AND CAST(ex_date AS DATE) < CAST(? AS DATE) "
+                     "ON CONFLICT (symbol, ex_date) DO NOTHING", (new, f"copied_from_{old}_rename", old, first))
+        done.append(new)
+    conn.commit()
+    return {"filled": filled, "symbols": done, "skipped": skipped}
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--date")
@@ -307,6 +356,9 @@ def main() -> int:
             gaps = fill_gaps(conn)
             print(f"[RECONCILE] gaps: filled {gaps['filled']} missing session(s) for {gaps['symbols']} stocks, "
                   f"{gaps['ambiguous']} left alone (no basis to adjust them by)")
+            renamed = fill_renamed_history(conn)
+            print(f"[RECONCILE] renames: copied {renamed['filled']} earlier bar(s) to {', '.join(renamed['symbols']) or 'no stock'}"
+                  + (f"; left alone, price scales differ: {', '.join(renamed['skipped'])}" if renamed['skipped'] else ''))
     finally:
         conn.close()
 

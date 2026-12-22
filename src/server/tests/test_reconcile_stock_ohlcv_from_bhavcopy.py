@@ -372,3 +372,53 @@ def test_fill_gaps_leaves_a_gap_that_spans_a_basis_change(pg_conn):
     res = fill_gaps(pg_conn, days=30)
     assert (res['filled'], res['ambiguous']) == (0, 1)
     assert '2026-12-02' not in _stored(pg_conn, 'X')
+
+
+# ── fill_renamed_history (AF-20261222-05): a renamed stock kept 3 to 42 bars while its years stayed under the old symbol
+
+def _rename_db(new_isin='INE1'):
+    conn = pg_memory_conn()
+    conn.execute("CREATE TABLE nse_stocks (symbol TEXT PRIMARY KEY, isin TEXT, status TEXT)")
+    conn.execute("CREATE TABLE nse_universe_history (date DATE, symbol TEXT, series TEXT, close REAL)")
+    conn.execute("CREATE TABLE stock_ohlcv (symbol TEXT, date DATE, open REAL, high REAL, low REAL, close REAL, volume BIGINT, "
+                 "is_suspect BIGINT, adjustment_basis TEXT, suspect_reason TEXT, PRIMARY KEY (symbol, date))")
+    conn.execute("CREATE TABLE ohlcv_adjustment_factors (symbol TEXT, ex_date DATE, factor REAL, source TEXT, PRIMARY KEY (symbol, ex_date))")
+    conn.execute("INSERT INTO nse_stocks VALUES ('OLD','INE1','INACTIVE'), ('NEW',?,'ACTIVE')", (new_isin,))
+    for d, sym, px in (('2026-12-14', 'OLD', 100), ('2026-12-15', 'OLD', 102), ('2026-12-16', 'OLD', 104), ('2026-12-17', 'NEW', 105)):
+        conn.execute("INSERT INTO nse_universe_history VALUES (?,?,'EQ',?)", (d, sym, px))
+        _old_bar(conn, sym, d, px)
+    _old_bar(conn, 'OLD', '2026-12-17', 104)                      # the vendor keeps quoting the dead symbol
+    conn.execute("INSERT INTO ohlcv_adjustment_factors VALUES ('OLD','2024-01-10',0.5,'mc_corporate_action')")
+    return conn
+
+
+def _old_bar(conn, sym, d, px, suspect=0):
+    conn.execute("INSERT INTO stock_ohlcv VALUES (?,?,?,?,?,?,10,?,'split_only',NULL)", (sym, d, px, px, px, px, suspect))
+
+
+def _closes(conn, sym='NEW'):
+    return [(str(r[0]), r[1]) for r in conn.execute("SELECT date, close FROM stock_ohlcv WHERE symbol=? ORDER BY date", (sym,)).fetchall()]
+
+
+def test_a_renamed_stock_gets_its_earlier_bars_and_split_records():
+    conn = _rename_db()
+    _old_bar(conn, 'NEW', '2026-12-15', 101.9)                    # already held: never overwritten
+    conn.execute("UPDATE stock_ohlcv SET is_suspect=1 WHERE symbol='OLD' AND date='2026-12-14'")
+    assert rec.fill_renamed_history(conn) == {'filled': 1, 'symbols': ['NEW'], 'skipped': []}
+    assert [(d, round(px, 1)) for d, px in _closes(conn)] == [('2026-12-15', 101.9), ('2026-12-16', 104.0), ('2026-12-17', 105.0)]
+    assert conn.execute("SELECT factor, source FROM ohlcv_adjustment_factors WHERE symbol='NEW'").fetchall()[0][1] == 'copied_from_OLD_rename'
+    assert len(_closes(conn, 'OLD')) == 4
+    assert rec.fill_renamed_history(conn)['filled'] == 0      # idempotent
+
+
+def test_a_rename_with_another_isin_is_not_joined():
+    conn = _rename_db(new_isin='INE2')
+    assert rec.fill_renamed_history(conn) == {'filled': 0, 'symbols': [], 'skipped': []}
+
+
+def test_histories_on_different_price_scales_are_reported_not_joined():
+    """EVONILE's own bars are on another basis from NOVARTIND's by 1.78 times."""
+    conn = _rename_db()
+    conn.execute("UPDATE stock_ohlcv SET close = close * 0.84 WHERE symbol='NEW'")
+    assert rec.fill_renamed_history(conn) == {'filled': 0, 'symbols': [], 'skipped': ['NEW']}
+    assert len(_closes(conn)) == 1
