@@ -1,5 +1,5 @@
 ---
-description: Audit authorization coverage, the three unguarded Python services, injection surface, and secrets handling against this platform's ACTUAL auth layer (internalAuth.ts) — every finding must cite a file:line, no generic OWASP checklist items
+description: Audit authorization coverage, the separate Python services, injection surface, and secrets handling against this platform's ACTUAL auth layer (internalAuth.ts) — every finding must cite a file:line, no generic OWASP checklist items
 disable-model-invocation: true
 ---
 
@@ -11,7 +11,8 @@ disable-model-invocation: true
   (`INTERNAL_API_SECRET`), `isAuthorizedUser`, `isAuthorizedInternalOrUser`, `makeRateLimiter`.
 - `server.ts` sets baseline security headers — deliberately not full `helmet()` (no CSP,
   because it serves Vite's assets; the in-file comment explains why).
-- Rate limits applied: `/mcapi` 60/min, export-picks 5/min, internal-notify 120/min.
+- Rate limits applied: `/mcapi` 60/min, export-picks 5/min, internal-notify 120/min, tRPC
+  `expensiveProcedure` 20/min (`trpc.ts`), HeatCharting bridge 30/min (`heatchartingBridge.ts`).
 - The server binds `0.0.0.0:3000`.
 
 **The single hard rule for this audit: every finding must name a `file:line`.** A checklist item
@@ -33,25 +34,25 @@ platform-wide** while `screenerAppearedAt.test.ts` stayed green, because it list
 Flag every mutation with no gate. Cross-reference `/trpc-surface-review` for procedures already
 reviewed on other axes.
 
-## B. The other three services — the likeliest real gap
+## B. The other Python services
 
-`ml-api` (:8000), `chatbot` (:8001), `alphaquant-api` (:8002) are separate FastAPI processes
-under pm2. **The Node service's auth does not protect them.** For each, establish from source:
+`ml-api` (:8000), `chatbot` (:8001), `alphaquant-api` (:8002) and `engine-worker` (:8005) are
+separate FastAPI processes under pm2. All four bind `127.0.0.1` by default (`ALPHAQUANT_HOST`
+overrides it for `alphaquant-api`); confirm that is still true, because it is their main protection. **The Node service's auth does not protect them.** For each, establish from source:
 
 - What interface does it bind (`0.0.0.0` vs `127.0.0.1`)?
 - Does it authenticate anything at all?
 - Is it reachable from outside the host?
 - What can it do — `ml-api` triggers training/scoring; `alphaquant-api` runs backtests and
-  optimisation; `chatbot` executes SQL (see C).
+  optimisation; `chatbot` executes SQL (see C); `engine-worker` serves MCP tools.
 
 ## C. Injection surface
 
 1. **`src/server/chatbot/tools/sql_tool.py`** — establish exactly what SQL it can construct, from
    what input, and what constrains it. Trace to the actual execution call.
-2. **f-string SQL construction.** `mc_earnings_fetcher.fetch_actual_estimate_beats` builds a
-   `FROM (VALUES ...)` clause by interpolating symbols directly. Determine whether every value on
-   that path is provably internal (`nse_stocks`-resolved) or can carry vendor-supplied text.
-   Grep for the general shape: `.format(` / f-strings inside `cur.execute(`.
+2. **f-string SQL construction.** Interpolating placeholders or fixed column names is fine
+   (`mc_earnings_fetcher.fetch_actual_estimate_beats` now does only that); interpolating a value is
+   the finding, above all vendor-supplied text. Grep for the general shape: `.format(` / f-strings inside `cur.execute(`.
 3. Note that raw `%s` placeholders are already a flagged class in `check_recurring_bugs.py` — a
    hit there is a correctness bug *and* potentially an injection one.
 
@@ -59,10 +60,10 @@ under pm2. **The Node service's auth does not protect them.** For each, establis
 
 `makeRateLimiter` is an in-memory `Map` keyed on `req.socket.remoteAddress`. Assess:
 
-- **Unbounded growth** — is there eviction for keys that stop appearing?
+- **Growth** — idle keys are evicted only once the map passes 5,000 entries; is that enough?
 - **Proxy behaviour** — `remoteAddress` behind any reverse proxy is the proxy, collapsing every
   client into one bucket (or, if `X-Forwarded-For` were trusted instead, trivially spoofable).
-- **Per-process scope** — 4 services, and pm2 could run multiple instances of one.
+- **Per-process scope** — it covers only the Node service, and pm2 could run multiple instances of one.
 - Note that `isLoopbackRequest`'s allowlist is checked against the **real TCP peer**, which is the
   correct choice; confirm nothing downstream weakened it to a header.
 

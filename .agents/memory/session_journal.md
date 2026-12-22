@@ -995,6 +995,11 @@ Shadow arm pushed and live. Open from the checks: AF-20261127-01/-02/-03. Check 
 - An upsert that omits a classifying column (`exchange_id`) keeps the old label forever, so a later cleanup by that label misses or misjudges rows.
 - A backfilled "prediction" row carries a late `computed_at`; any edge figure must drop rows written after the open they are graded at, not only filter by date.
 
+## 2026-12-22 (Claude, cloud) - guidance .md review
+
+- When a rule corrects a guide, fix the guide too: `data-sources.md` had overridden the NiftyTrader host and the MarketsMojo `stockid` for weeks while both data guides kept the wrong value.
+- `scripts/deploy_on_pull.mjs` restarts services unless `DEPLOY_ON_PULL_RESTART=0`; use `--dry-run` to see the plan.
+
 ## 2026-12-22 (Claude) - CMOTS / EquityPandit onboarding
 
 - A vendor company code (`cocode`) is its own key: resolve it from ISIN on the vendor's list (`market-scans/stocks`, paging parameter `currentPage`; `page` is ignored and returns page 1 forever), prove it with the ISIN in `CompBackground/{cocode}`.
@@ -1016,3 +1021,5 @@ Shadow arm pushed and live. Open from the checks: AF-20261127-01/-02/-03. Check 
 - `technical_signals.date` is the bar's session, not the day of the scan. A page that asks for "today" is empty until the evening; use `latestCompleteSignalDate()`.
 - `technical_signals` has a row for every scanned stock and `signal_score` counts bearish patterns: filter `signal_score > 0` to count setups, and `inferSetupDirection` for a buy list.
 - NSE's `holiday-master` lists weekend holidays too, and holds next year's dates only after NSE publishes them.
+- `technical_signals` also holds index rows (NIFTYSMALLCAP). A page that lists stocks from it must filter with `isListedEquitySql`.
+- superjson delivers a TIMESTAMPTZ to the page as a Date, not a string. Convert it in the service when the page tests for an ISO string.

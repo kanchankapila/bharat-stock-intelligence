@@ -66,7 +66,7 @@ This skill uses the `bharat-intelligence` MCP server which exposes:
 Many jobs skip on trading holidays (NSE/BSE closed). Check:
 - `shouldSkipOnTradingHoliday` logic in queues.ts
 - Job schedules in registerJob.ts
-- NSE holiday calendar in nse_stocks table
+- NSE holiday calendar in the `market_holidays` table (Python, `as_of.py`); `marketStatusService.ts` reads a live feed
 
 ## Common Failure Patterns
 

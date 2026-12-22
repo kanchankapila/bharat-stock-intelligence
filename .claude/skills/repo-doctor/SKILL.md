@@ -112,7 +112,8 @@ When any check FAILs and you root-cause a NEW bug class:
 2. Add a named check to `doctor.mjs` that would have caught it — with a negative control
    (healthy code must not trip it; see how `scan-digest-gate` greps for the exact dead-gate
    string rather than any `winProbability` mention).
-3. Add the class to `.claude/rules/recurring-bugs.md` with its tell and fix.
+3. Add the class, with its tell and fix, to the matching `.claude/rules/bugs-*.md` area file
+   (`recurring-bugs.md` is the index).
 4. File the instance in `docs/audit-findings.md` with an `AF-YYYYMMDD-nn` ID.
 
 A class that lives only in someone's memory WILL recur — the repo has already proven this
