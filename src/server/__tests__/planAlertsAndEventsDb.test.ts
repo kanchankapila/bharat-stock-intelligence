@@ -226,7 +226,7 @@ describe('WATCHED_PLANS_SQL: a published top-tier Buy is watched until its own s
     return { at, live };
   }
 
-  it('alerts bearish news from the night between publication and the session (AF-20261222-25)', async () => {
+  it('alerts bearish news from the night between publication and the session (AF-20261222-26)', async () => {
     const { sendPlanGuardAlerts } = await import('../planGuardAlerts');
     const { at } = await onePlan({ price: 106, open: 101, high: 107, low: 100 });
     mockSend.mockResolvedValue(true);
@@ -243,7 +243,7 @@ describe('WATCHED_PLANS_SQL: a published top-tier Buy is watched until its own s
     expect(String(mockSend.mock.calls[0][0])).not.toContain('WCUR old warning');
   });
 
-  it('sends an alert again on the next run when Telegram refused it, and only then (AF-20261222-26)', async () => {
+  it('sends an alert again on the next run when Telegram refused it, and only then (AF-20261222-27)', async () => {
     const { sendPlanGuardAlerts } = await import('../planGuardAlerts');
     const { at } = await onePlan({ price: 96, open: 99, high: 99.5, low: 94.5 });
     mockSend.mockResolvedValueOnce(false).mockResolvedValue(true);
@@ -253,7 +253,7 @@ describe('WATCHED_PLANS_SQL: a published top-tier Buy is watched until its own s
     expect(mockSend).toHaveBeenCalledTimes(2);
   });
 
-  it('keeps the opening summary for a later run when no pick was in its zone at 09:15 (AF-20261222-26)', async () => {
+  it('keeps the opening summary for a later run when no pick was in its zone at 09:15 (AF-20261222-27)', async () => {
     const { sendPlanGuardAlerts } = await import('../planGuardAlerts');
     const { at, live } = await onePlan({ price: 106, open: 101, high: 107, low: 101 });
     mockSend.mockResolvedValue(true);

@@ -13248,5 +13248,5 @@ Closed AF-20261127-06, AF-20261120-02 and AF-20261119-24 on live reads (11:22-11
 ## 2026-12-22 (Claude, cloud) - the 15-minute Telegram plan alerts
 
 - The platform only sends to Telegram; it reads no channel. The 15-minute message is `planGuardAlerts.ts`: stops, targets, gaps and bad news on published Buys. `telegram_report_log` keeps every text with its time, so the history can be graded without a new table.
-- Fixed on a branch: news between the evening publication and 05:30 IST (all weekend after a Friday run) was never flagged (AF-20261222-25); a refused alert was recorded as sent, and an empty 09:15 cancelled the opening summary (AF-20261222-26).
-- Whether the alerts predict anything is a frozen test, not yet run on production (AF-20261222-27).
+- Fixed on a branch: news between the evening publication and 05:30 IST (all weekend after a Friday run) was never flagged (AF-20261222-26); a refused alert was recorded as sent, and an empty 09:15 cancelled the opening summary (AF-20261222-27).
+- Whether the alerts predict anything is a frozen test, not yet run on production (AF-20261222-28).
