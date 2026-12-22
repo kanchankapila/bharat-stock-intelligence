@@ -33,7 +33,7 @@ HDFCBANK, INFY, RELIANCE, BAJAJ-AUTO
 ```
 
 Never make a provider ID canonical and never infer an opaque provider ID from another provider.
-The authoritative mappings are in:
+The master is the `nse_stocks` table (owner confirmed 2026-12-12). These files are its seed and mirrors:
 
 - `src/data/stocklist.ts`: TypeScript provider-ID mapping table.
 - `src/data/nseStocks.ts`: broad NSE universe without all provider IDs.
@@ -48,7 +48,7 @@ The authoritative mappings are in:
 | Trendlyne | `tlid`, `tlname` | `533`, `hdfc-bank-ltd` | Explicit map |
 | ET/Indiatimes | `companyid` | `9195` | Explicit map |
 | ISIN | `isin` | `INE040A01034` | Explicit universal identifier |
-| MoneyControl/MarketsMojo | `stockid` | `592009` | Explicit shared ID |
+| MarketsMojo | `stockid` | `592009` | Explicit map; MarketsMojo's own `Id`, not a MoneyControl ID |
 | TickerTape | `tickertape_sid` | provider slug | Explicit map |
 | BSE | `scripcode`, `fincode` | numeric | Explicit map |
 
@@ -57,22 +57,21 @@ IDs and symbols because equity IDs and index IDs are different namespaces.
 
 ### 1.1.1 Mapping `stocklist.json` into stock URL templates
 
-As measured on 2026-08-12, `scripts/stocklist.json` has 2,005 rows and 2,001 unique NSE symbols.
-Four symbols are duplicated (`RNAVAL`, `WOCKPHARMA`, `KOPRAN`, and `RATEGAIN`), so a whole-universe
-runner must validate or deduplicate by uppercase `symbol` before scheduling requests. Provider-field
-coverage is intentionally incomplete:
+As measured on 2026-12-22, `scripts/stocklist.json` has 2,592 rows, all with a unique NSE symbol. A
+whole-universe runner should still check for duplicates before scheduling requests. Provider-field
+coverage is incomplete:
 
 | Field | Mapped rows | URL parameter/path forms |
 |---|---:|---|
-| `symbol` | 2,005 | `symbol`, `symbolName`, `exchangeSymbol`; Yahoo path as `{symbol}.NS` |
-| `mcsymbol` | 1,982 | `scId`, `sc_id`, `sc_did`, `scDid`; MoneyControl path segments |
-| `tlid` / `tlname` | 2,004 / 2,004 | Trendlyne numeric ID and company slug |
-| `isin` | 1,981 | Provider endpoints that accept ISIN |
-| `stockid` | 1,832 | `sid`, `stockid`, `stockID`; MarketsMojo and Trading80 |
-| `companyid` | 1,972 | `companyid`, `companyId`; ET/Indiatimes |
-| `tickertape_sid` | 1,812 | TickerTape stock slug/path ID |
-| `fincode` | 1,894 | Finology/Indiatimes `fincode` |
-| `scripcode` | 1,787 | BSE numeric security code |
+| `symbol` | 2,592 | `symbol`, `symbolName`, `exchangeSymbol`; Yahoo path as `{symbol}.NS` |
+| `mcsymbol` | 2,590 | `scId`, `sc_id`, `sc_did`, `scDid`; MoneyControl path segments |
+| `tlid` / `tlname` | 2,264 / 2,263 | Trendlyne numeric ID and company slug |
+| `isin` | 2,592 | Provider endpoints that accept ISIN |
+| `stockid` | 2,539 | `sid`, `stockid`, `stockID`; MarketsMojo and Trading80 |
+| `companyid` | 2,529 | `companyid`, `companyId`; ET/Indiatimes |
+| `tickertape_sid` | 2,543 | TickerTape stock slug/path ID |
+| `fincode` | 2,386 | Finology/Indiatimes `fincode` |
+| `scripcode` | 2,264 | BSE numeric security code |
 
 The generic registry in `endpoint_registry.py` owns this parameter-to-field translation. Each
 endpoint is stored as a template such as:
@@ -84,7 +83,7 @@ https://api.moneycontrol.com/mcapi/v1/stock/financials?scId={mcsymbol}
 https://query2.finance.yahoo.com/v8/finance/chart/{symbol}.NS
 ```
 
-For every concrete URL in `urls.normalized.txt`, first classify its scope and replace only known
+For every captured concrete URL, first classify its scope and replace only known
 stock-specific values with the corresponding placeholder. Preserve all constants such as period,
 page size, exchange, scan ID, or event type. Do not assume every numeric query value is a stock ID.
 The registry recognizes these stock parameter aliases:
@@ -129,9 +128,9 @@ Run market-scoped endpoints once, then run the generated stock tasks with bounde
 per-provider rate limits, retries, and a durable `(symbol, endpoint_name)` result key. Report for
 each endpoint: eligible unique symbols, skipped missing mappings, successful non-empty responses,
 schema failures, and HTTP failures. “Whole universe” for an opaque-ID endpoint means every unique
-symbol with that provider ID, not all 2,366 entries in `nseStocks.ts`.
+symbol with that provider ID, not every entry in `nseStocks.ts`.
 
-To expand beyond the 2,001-symbol mapped universe, start from active `nse_stocks`/
+To expand beyond the mapped universe, start from active `nse_stocks`/
 `src/data/nseStocks.ts`, resolve the provider ID through an exact provider search or ISIN-supported
 endpoint, validate the returned NSE symbol/ISIN, and persist the mapping with provenance. Never
 guess `companyid`, `stockid`, `tlid`, `mcsymbol`, `fincode`, or `scripcode`.
@@ -240,13 +239,13 @@ Marketstats issue overlapping IDs.
 |---|---|---|---|---|
 | Equity bhavcopy/OHLCV | `archives.nseindia.com/products/content/sec_bhavdata_full_DDMMYYYY.csv` | NSE symbol | `stock_ohlcv`, `nse_universe_history` | `nse_bhavcopy_fetcher.py`, `deliveryFetcher.ts` |
 | Delivery volume | `nsearchives.nseindia.com/archives/equities/mto/MTO_DDMMYYYY.DAT` | NSE symbol | `stock_delivery_volume` | `delivery_volume_fetcher.py`, `delivery_trend_fetcher.py` |
-| Block/bulk deals | `nseindia.com/api/block-deal` | NSE symbol | `bulk_block_deals` | `block_deal_fetcher.py` |
+| Block/bulk deals | `nseindia.com/api/block-deal` | NSE symbol | `block_deals`, `stock_block_deal_daily` | `block_deal_fetcher.py` |
 | Insider/PIT filings | `nseindia.com/api/corporates-pit` | NSE symbol | `insider_transactions` | `insider_transactions_fetcher.py` |
 | FII/DII cash flow | `nseindia.com/api/fiidiiTradeReact` | Market/date | `fii_dii_flow` | `fii_dii_fetcher.py`, `routers/sentiment.router.ts` |
 | Index membership | NSE index CSV/API families | NSE symbol/index | index flags and membership | `index_membership_fetcher.py` |
 | IPO calendar | NSE IPO API | Issue/date | `nse_ipo_calendar` | `nse_ipo_calendar_fetcher.py` |
-| Credit ratings | `nseindia.com/api/corporate-credit-rating` | NSE symbol | `stock_credit_rating` | `credit_rating_fetcher.py` |
-| ASM/GSM surveillance | NSE surveillance APIs/files | NSE symbol | `asm_gsm_events` | `asm_gsm_fetcher.py` |
+| Credit ratings | `nseindia.com/api/corporate-credit-rating` | NSE symbol | `credit_rating_events` | `credit_rating_fetcher.py` |
+| ASM/GSM surveillance | NSE surveillance APIs/files | NSE symbol | `nse_stocks.is_asm` / `gsm_stage`, `technical_signals.asm_flag` | `asm_gsm_fetcher.py` |
 | Derivatives archives | `nsearchives.nseindia.com/content/fo/` | Symbol/expiry | rollover/OI datasets | `fno_rollover_fetcher.py` |
 | Market status/indices | `nseindia.com/api/marketStatus`, `api/allIndices` | Index | read-through market state | `marketStatusService.ts`, `market_regime_fetcher.py` |
 
@@ -295,8 +294,8 @@ index IDs. Resolve through `stockMapping.ts`; use the MoneyControl autocomplete 
 a cached fallback.
 
 **Principal outputs:** `stock_ohlcv`, `mc_pricefeed_daily`, `index_ohlcv`, `index_option_oi`,
-`index_valuation`, `market_breadth`, `mc_earnings`, `stock_earnings_beats`, `eco_calendar`,
-`mc_corporate_calendar`, `mc_broker_reco`, `stock_corporate_action_history`,
+`index_valuation`, `market_breadth`, `mc_earnings_rapid`, `stock_earnings_dates`, `stock_earnings_beats`,
+`eco_calendar`, `corporate_actions`, `mc_broker_reco`, `stock_corporate_action_history`,
 `mc_chart_patterns`, `mc_stockvitals_history`, `mc_global_snapshot`, `institutional_deal_signals`,
 and provider-tagged screener tables.
 
@@ -352,7 +351,7 @@ and retain MoneyControl as an independent fallback rather than mixing fields wit
 | Screener membership | `kayal.trendlyne.com/.../all-in-one-screener-data-get` | `screenpk` | screener tables; `trendlyneScreener.ts`, `trendlyne_screener_discovery.py` |
 | Fundamentals history | `trendlyne.com/mapp/v1/stock/chart-data/{tlid}/{param}` | `tlid` | `tl_financial_quality`; `trendlyne_fundamentals_fetcher.py`, `trendlyneService.ts` |
 | Overview/DVM | `equity/overview-second-part/{tlid}` | `tlid` | `trendlyne_dvm_scores`; `trendlyne_overview_fetcher.py` |
-| Advanced technicals | `equity/api/stock/adv-technical-analysis/{tlid}/24` | `tlid` | `trendlyne_adv_tech_signals`; `trendlyne_adv_tech_fetcher.py` |
+| Advanced technicals | `equity/api/stock/adv-technical-analysis/{tlid}/24` | `tlid` | `trendlyne_adv_tech_daily`; `trendlyne_adv_tech_fetcher.py` |
 | Price analysis | `share-price/price-performance-analysis/{tlid}` | `tlid` | `trendlyne_price_analysis`; corresponding fetcher |
 | F&O market activity | `smartoptions.trendlyne.com/phoenix/api/fno/market/filter/` | Market/filter | `trendlyne_fno_activity` |
 | Option chain | `smartoptions.trendlyne.com/phoenix/api/fno/option/chain/` | NSE symbol/expiry | `so_option_chain` |
@@ -379,15 +378,15 @@ column fallbacks; this exact mistake previously stored profile URLs as stock sym
 
 | Endpoint | Data | Output |
 |---|---|---|
-| `webapi.niftytrader.in/webapi/option/option-chain-data` | Per-stock option chain | `stock_option_features` |
-| `/webapi/Option/oi-time-range` | OI snapshot | `nt_stock_oi_snapshot` |
-| `/webapi/Option/change-oi-time-range` | OI change | `nt_oi_change` |
-| `/webapi/option/oi-pcr-data` | PCR time series | `nt_index_pcr_ts` |
-| `/webapi/Option/dashboard-data` | F&O dashboard | `nt_fno_dashboard` |
-| `/webapi/symbol/stock-index-data` | F&O symbol inventory | mapping cache |
-| `/webapi/Symbol/symbol-expiry-all` | Expiries | read-through |
-| `/webapi/usstock/global-market` | Global market snapshot | read-through |
-| `/webapi/symbol/top-gainers-data` | Movers | read-through |
+| `www.niftytrader.in/api/niftytrader/option/option-chain-data` | Per-stock option chain | `stock_option_features` |
+| `/api/niftytrader/Option/oi-time-range` | OI snapshot | `nt_index_oi_eod`, `index_max_pain` |
+| `/api/niftytrader/Option/change-oi-time-range` | OI change | `nt_index_change_oi` |
+| `/api/niftytrader/option/oi-pcr-data` | PCR time series | `nt_index_pcr_ts` |
+| `/api/niftytrader/Option/dashboard-data` | F&O dashboard | `nt_fno_dashboard` |
+| `/api/niftytrader/symbol/stock-index-data` | F&O symbol inventory | mapping cache |
+| `/api/niftytrader/Symbol/symbol-expiry-all` | Expiries | read-through |
+| `/api/niftytrader/usstock/global-market` | Global market snapshot | read-through |
+| `/api/niftytrader/symbol/top-gainers-data` | Movers | read-through |
 
 Identifiers are NSE symbols or explicit index names. Authenticated access uses
 `onboarding.niftytrader.in/webapi/Account/login` with `NIFTYTRADER_EMAIL` and
@@ -440,7 +439,7 @@ frapi.marketsmojo.com/Stocks_Thingsknow/thingsknow
 frapi.marketsmojo.com/stocks_Stocksid/returnContri_info
 ```
 
-- Identifier: shared MoneyControl `stockid`; do not create a second guessed ID.
+- Identifier: MarketsMojo's own `Id`, stored as `stockid` (corrected 2026-12-04: it is not a MoneyControl ID).
 - Required header: `Referer: https://www.marketsmojo.com/`.
 - Outputs: `marketsmojo_technical_history`, `marketsmojo_financials_history`,
   `marketsmojo_fintrend_history`, `marketsmojo_shareholding_history`,
@@ -462,7 +461,7 @@ archive before optional feature parsing.
 
 **Status:** Active for deals, MMI, categorical scorecards, financials, and estimates.
 
-- Deals: `analyze.api.tickertape.in/stocks/deals` -> `bulk_block_deals`.
+- Deals: `analyze.api.tickertape.in/stocks/deals` -> `insider_trades`, `block_deals`.
 - Scorecard: `analyze.api.tickertape.in/stocks/scorecard/{tickertape_sid}` -> scorecard metrics.
 - Market Mood Index: `api.tickertape.in/mmi/now` -> `macro_asset_prices`.
 - Financials: `api.tickertape.in/stocks/financials/income/{sid}/annual/normal`.
@@ -492,8 +491,8 @@ read-through, and screener-list endpoints; downstream database readers are not r
 | ET Marketstats technical | POST | `etapi.indiatimes.com/et-screener/v2/technical-data` | JSON: `viewId`, `firstOperand`, `operationType`, `secondOperand`, `filterValue`, `filterType`, `sort`, `pagesize`, `pageno` | `etMarketstats.ts`, `et-marketstats-post-requests.json` |
 | ET Marketstats intraday | POST | `etapi.indiatimes.com/et-screener/v2/intraday-stats` | JSON: `viewId`, `apiType`, optional `duration`/`timespan`, plus common filter/paging fields | `etMarketstats.ts`, `et-marketstats-post-requests.json` |
 | ET trending screener list | GET | `etmarketsapis.indiatimes.com/ET_TechnicalScreeners/topTrendingScreeners` | Query: `exchangeId`, `pageNumber`, `pageSize`, `innerPageSize` | `marketData.ts` |
-| NiftyTrader live market screener | POST | `webapi.niftytrader.in/webapi/Screener/live-market-filter-data` | Full live boolean/string filter template merged with selected filters | `marketIntelService.ts` |
-| NiftyTrader advanced EOD screener | POST | `webapi.niftytrader.in/webapi/Screener/advance-eod-screener-filter` | Full EOD technical/candlestick filter template merged with selected filters | `marketIntelService.ts` |
+| NiftyTrader live market screener | POST | `www.niftytrader.in/api/niftytrader/Screener/live-market-filter-data` | Full live boolean/string filter template merged with selected filters | `marketIntelService.ts` |
+| NiftyTrader advanced EOD screener | POST | `www.niftytrader.in/api/niftytrader/Screener/advance-eod-screener-filter` | Full EOD technical/candlestick filter template merged with selected filters | `marketIntelService.ts` |
 
 Inventory measured from repository sources on 2026-08-12:
 
@@ -518,11 +517,11 @@ localhost/AlphaQuant Python bridges, notifications, Telegram, or AI-generation r
 | ETNow | `screener.indiatimes.com/screener/v2/screenerByScreenerIdForWeb` | Saved-screener body listed in Section 3.8 | Screener membership |
 | ET Marketstats | `etapi.indiatimes.com/et-screener/v2/technical-data` | Operand tuple plus filter and paging fields | Technical/fundamental screener rows |
 | ET Marketstats | `etapi.indiatimes.com/et-screener/v2/intraday-stats` | `apiType`, optional duration/timespan, filter and paging fields | Intraday screener rows |
-| NiftyTrader | `webapi.niftytrader.in/webapi/Analysis/stock-industry-data` | JSON: `{ "symbol": "<lowercase NSE symbol>" }` | Industry-relative stock data |
-| NiftyTrader | `webapi.niftytrader.in/webapi/Analysis/stock-analysis-data` | Same symbol body | Stock analysis data |
-| NiftyTrader | `webapi.niftytrader.in/webapi/Analysis/stock-financial-data` | Same symbol body | Stock financial data |
-| NiftyTrader | `webapi.niftytrader.in/webapi/Screener/live-market-filter-data` | Complete live filter template from `marketIntelService.ts` | Live multi-filter screener |
-| NiftyTrader | `webapi.niftytrader.in/webapi/Screener/advance-eod-screener-filter` | Complete EOD filter template from `marketIntelService.ts` | EOD technical/candlestick screener |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Analysis/stock-industry-data` | JSON: `{ "symbol": "<lowercase NSE symbol>" }` | Industry-relative stock data |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Analysis/stock-analysis-data` | Same symbol body | Stock analysis data |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Analysis/stock-financial-data` | Same symbol body | Stock financial data |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Screener/live-market-filter-data` | Complete live filter template from `marketIntelService.ts` | Live multi-filter screener |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Screener/advance-eod-screener-filter` | Complete EOD filter template from `marketIntelService.ts` | EOD technical/candlestick screener |
 | MarketsMojo | `frapi.marketsmojo.com/apiv1/financials/get-financials` | JSON: `sid`, `exchange`, `period='q'`, `card=1`, `page`, `type=0`, `qtype='qoq'` | Paginated quarterly statements |
 | MarketsMojo | `frapi.marketsmojo.com/stocks/finTrendGraph?cid=34` | JSON: `stock_id`, `exchange`, `cid=34` | Historical financial-trend score |
 
@@ -557,7 +556,7 @@ counted as provider data acquisition.
 | `/api/v2/market/pe-band/{symbol}` | PE band | external feature archive |
 | `/api/v2/fundamentals/{symbol}/*` | DCF, growth, pros/cons | external feature archive |
 
-It accepts the NSE symbol directly. Implementations are the four
+It accepts the NSE symbol directly. Implementations are the
 `investsights_*_fetcher.py` files plus `fii_dii_history_fetcher.py` and
 `endpoint_registry.py`.
 
@@ -618,13 +617,24 @@ hardcoding it in a new integration.
 
 ### 4.7 AMFI
 
-**Status:** Broken upstream as of this verification date.
+**Status:** Dead, and replaced. `mf_sector_allocation_fetcher.py` now fills `mf_sector_allocation` (and
+`mf_scheme_sector_allocation`) from ET mutual-fund pages and `mcxlivefeeds.indiatimes.com`, in
+`ml-daily-ops`. That feed lists only each fund's largest sectors, so its `aum_pct` is not a full allocation.
+The old AMFI path, kept for reference:
 
 - Endpoint: `portal.amfiindia.com/DownloadSchemeData_Po.aspx`.
 - Intended data/output: mutual-fund sector allocation -> `mf_sector_allocation`.
 - Implementation: `mf_sector_flow_fetcher.py`.
 - Current behavior: the endpoint returns an HTML frameset instead of the expected bulk data.
-- Do not port as an active source until a replacement endpoint is identified.
+- Do not port it.
+
+### 4.8 Equisense and EquityPandit / CMOTS
+
+**Status:** Active, added December 2026. Terms, identifiers and measured traps are in `.claude/rules/data-sources.md`.
+
+- Equisense: `equisense.ai/api/v1`, keyed by ISIN, fetched by `equisense_fetcher.py`.
+- EquityPandit / CMOTS: `equitypanditfinancial.cmots.com/api`, keyed by the vendor's own `cocode`. Only
+  consolidated quarterly results are fetched, by `cmots_quarterly_fetcher.py` into `cmots_quarterly_results`.
 
 ## 5. News and Event Sources
 
@@ -721,7 +731,6 @@ These are external integrations but are not authoritative market-data sources.
 
 | Service | Purpose | Configuration | Implementation |
 |---|---|---|---|
-| Anthropic Messages API | High-impact news/signal narrative | `ANTHROPIC_API_KEY`, optional `ANTHROPIC_MODEL` | `newsSentimentService.ts`, `technicalSignalsService.ts` |
 | Google Gemini | Chatbot/AI fallback | `GEMINI_API_KEY` | `src/services/geminiService.ts`, chatbot modules |
 | AWS Bedrock | Configurable AI provider | AWS credentials/region | `src/services/bedrockService.ts` |
 | FinBERT | Local sentiment model | `USE_FINBERT` and Python model dependencies | `finbert_scorer.py`, `nlp_engine.py` |
@@ -772,8 +781,8 @@ large captured URL corpus. A faithful migration must carry both layers:
 
 | Artifact | Scope | Measured size | How to use it |
 |---|---|---:|---|
-| `urls.txt` | Original concrete GET URL capture | 1,983 unique rows | Audit provenance only; includes 15 malformed `https:////` URLs |
-| `urls.normalized.txt` | Canonicalized concrete GET URLs | 1,983 rows, 1,980 unique | Machine-readable concrete URL inventory for a new project |
+| `urls.txt` (no longer in the repository) | Original concrete GET URL capture | 1,983 unique rows | Audit provenance only; includes 15 malformed `https:////` URLs |
+| `urls.normalized.txt` (no longer in the repository) | Canonicalized concrete GET URLs | 1,983 rows, 1,980 unique | Use `url_endpoints` (§9.2) and `market_endpoint_registry` (§9.5) instead |
 | `docs/url_explorer/field_report.md` | Structural templates and live response fields | 250 raw-corpus templates; 212 returned data, 38 failed on 2026-08-03 | Field-by-field migration reference; preserve historical status/date |
 | `docs/url_explorer/DATA_CATEGORIZATION_AND_USAGE.md` | Template status and integration decisions | All 250 raw-corpus templates | Explains wired, raw-only, duplicate, blocked, dead, and candidate endpoints |
 | `detailed_uls.json` | Enriched GET metadata subset | 919 rows | Descriptions, provider/category, parameter names, and use cases; not the full corpus |
@@ -1097,7 +1106,7 @@ parser_version      text
 
 | Source | State | Migration guidance |
 |---|---|---|
-| AMFI scheme bulk endpoint | Returns HTML frameset | Find a replacement before porting |
+| AMFI scheme bulk endpoint | Returns HTML frameset | Replaced by `mf_sector_allocation_fetcher.py` (Section 4.7) |
 | ET Markets MF holdings endpoint used by `mf_holdings_fetcher.py` | Reported 404 for mapped symbols | Prefer the separate `mf_stock_holdings_fetcher.py` path |
 | Trendlyne cash-flow line items used by working-capital fetchers | Discontinued/limited | Derive from available fundamentals where possible |
 | NSE per-equity options/IV | Akamai-blocked/incomplete | Use NiftyTrader/Trendlyne SmartOptions with provenance |
@@ -1110,6 +1119,8 @@ parser_version      text
 | Indiatimes SAS endpoints in `explore_mc_tl.py` | Discovery probes only | Not scheduled ingestion; promote only after parser/live-test work |
 
 ## 14. Implementation File Inventory
+
+> Snapshot of 2026-08-12. Fetchers added since are not listed; `ls src/server/*_fetcher.py` is the current list.
 
 The following files own external market/news requests or provider identity resolution. Internal
 model-only and DB-to-DB scripts are intentionally excluded.
@@ -1207,7 +1218,6 @@ Production provider hosts categorized by this guide:
 
 ```text
 api.bseindia.com
-api.anthropic.com
 api.gdeltproject.org
 api.moneycontrol.com
 api.nseindia.com / nseindia.com
@@ -1229,11 +1239,14 @@ frapi.trading80.com
 ft.com
 gnews.io
 in.investing.com
+equisense.ai
+equitypanditfinancial.cmots.com / uapi.equitypandit.com
 investsights.in
 json.bselivefeeds.indiatimes.com
 kayal.trendlyne.com
 livemint.com
 marketservices.indiatimes.com
+mcxlivefeeds.indiatimes.com
 mfapps.indiatimes.com
 ndtvprofit.com / www.ndtvprofit.com
 news.google.com
@@ -1248,7 +1261,7 @@ smartoptions.trendlyne.com
 thehindubusinessline.com / www.thehindubusinessline.com
 ticker.finology.in
 trendlyne.com
-webapi.niftytrader.in / www.niftytrader.in
+www.niftytrader.in
 www.cnbctv18.com
 www.ft.com
 www.livemint.com
@@ -1258,13 +1271,13 @@ www.trading80.com
 zeebiz.com / www.zeebiz.com
 ```
 
-Operational/AI hosts such as Anthropic, AWS Bedrock, Google Gemini, Firebase, Telegram, Sentry,
+Operational/AI hosts such as AWS Bedrock, Google Gemini, Firebase, Telegram, Sentry,
 and local Ollama/AlphaQuant are categorized separately in Sections 7 and 8. `github.com` appears
 only as contact text in a news-fetcher User-Agent and is not a data source.
 
 ## 16. Verification Boundary
 
-This guide was reconciled against:
+On 2026-08-12 this guide was reconciled against:
 
 - 68 direct Python `*_fetcher.py` files plus shared clients and sync utilities.
 - 161 integration-shaped Python/TypeScript service, client, fetcher, and test files.
