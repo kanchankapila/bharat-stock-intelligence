@@ -38,6 +38,7 @@ from factor_edge import MIN_DATES_RELIABLE, _effective_dates, _forward_returns
 from win_definition import classify_outcome
 
 KEY = "accuracy_scorecard"
+WEEKLY_LIFT_KEEP = 12
 TIERS = (0.01, 0.05, 0.10, 0.25, 1.00)
 HORIZONS = (5, 10, 21)
 FLOORS = (1e8, 5e8)
@@ -315,6 +316,11 @@ def build_scorecard(con, since: str) -> dict:
            "rows": [], "ic_series": {}, "dispersion": {}, "calibration": load_calibration(con, since)}
     if calls.empty:
         return out
+    try:
+        calls["regime"] = A.weight_regime(calls["regime"], calls["generated_at"], A.load_ranker_vix(con))
+    except Exception as e:                                  # a shadow arm must not take the scorecard down
+        con.rollback()
+        out["weight_regime_error"] = f"{type(e).__name__}: {e}"[:300]
     vol, idx_regime, breadth = load_market_state(con, since)
     calls = calls.merge(vol.rename(columns={"date": "session"}), on=["symbol", "session"], how="left")
     try:
@@ -390,9 +396,28 @@ def _clean(o):
     return o
 
 
-def attach_alerts(out: dict) -> dict:
-    from accuracy_alerts import evaluate
-    out["alerts"] = evaluate(out)
+def load_previous(con) -> dict:
+    row = con.execute("SELECT value FROM app_settings WHERE key = ?", (KEY,)).fetchone()
+    return json.loads(row[0]) if row and row[0] else {}
+
+
+def _iso_week(stamp: str) -> str:
+    y, w, _ = datetime.date.fromisoformat(stamp[:10]).isocalendar()
+    return f"{y}-W{w:02d}"
+
+
+def attach_alerts(out: dict, previous: dict | None = None) -> dict:
+    """The snapshot is one overwritten row, so the weekly readings lift_ci_alert compares travel inside it: the last
+    reading of each ISO week, only the row that alert grades."""
+    from accuracy_alerts import evaluate, lift_row
+    history = (previous or {}).get("weekly_lift") or []
+    stamp = out.get("generated_at")
+    if stamp:
+        week = _iso_week(stamp)
+        history = [w for w in history if w["week"] < week]
+        row = lift_row(out)
+        out["weekly_lift"] = (history + [{"week": week, "rows": [row] if row else []}])[-WEEKLY_LIFT_KEEP:]
+    out["alerts"] = evaluate(out, history=history)
     return out
 
 
@@ -442,7 +467,7 @@ def main() -> int:
     from db_compat import connect
     con = connect()
     try:
-        out = attach_alerts(build_scorecard(con, a.since))
+        out = attach_alerts(build_scorecard(con, a.since), load_previous(con))
         if a.json:
             print(json.dumps(_clean(out), indent=2, default=str))
         else:
