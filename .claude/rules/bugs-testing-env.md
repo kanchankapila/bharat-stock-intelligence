@@ -123,9 +123,7 @@ Split out of `recurring-bugs.md` (the index) on 2026-09-26 so each area loads on
   2026-09-11: pm2 reported 1MB per Python service while the real interpreters held 2.0-2.6GB
   private, and 18MB for bharat-server whose real node held 0.7GB without the
   `--max-old-space-size` flag (the default V8 limit, 4,288MB here, is the cap that actually
-  applies). Since 2026-12-22 the config starts bharat-server with `node --import tsx server.ts`, so both limits
-  reach the server; a worker thread must drop `--max-old-space-size` from the inherited `execArgv`
-  (`quantWorkerExecArgv`) or it refuses to start. And `runPython` children are invisible to pm2 entirely — which is how dl_trainer
+  applies). And `runPython` children are invisible to pm2 entirely — which is how dl_trainer
   reached 38-52.7GB commit and killed the WSL2 VM three times. **Tell:** `pm2 list` memory in the
   single-digit MB for a process that imports torch. **The ceiling that works is kernel-enforced on
   the real process:** `src/server/pyboot/sitecustomize.py` (Windows Job Object, whole process

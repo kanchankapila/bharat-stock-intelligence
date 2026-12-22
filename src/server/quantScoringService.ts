@@ -27,11 +27,6 @@ const MIN_DAYS  = 240; // require ~1 full trading year
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-/** A worker thread refuses V8 options such as the server's own --max-old-space-size. */
-export function quantWorkerExecArgv(parentArgv: string[] = process.execArgv): string[] {
-  return [...parentArgv.filter((arg) => !arg.startsWith('--max-old-space-size')), '--import', 'tsx/esm'];
-}
-
 function runQuantWorker(workerData: unknown): Promise<{
   computed: Record<string, unknown>[];
   momentumPct: number[];
@@ -49,7 +44,7 @@ function runQuantWorker(workerData: unknown): Promise<{
     const workerPath = path.join(__dirname, 'quantScoringWorker.ts');
     const worker = new Worker(workerPath, {
       workerData,
-      execArgv: quantWorkerExecArgv(),
+      execArgv: [...process.execArgv, '--import', 'tsx/esm'],
     });
     worker.once('message', resolve);
     worker.once('error',   reject);

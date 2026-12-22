@@ -123,12 +123,10 @@ module.exports = {
     {
       ...common,
       name: 'bharat-server',
-      // Not tsx's CLI: it starts a second node process without node_args, so pm2 would measure and
-      // limit the launcher instead of the server.
-      script: path.resolve(__dirname, 'server.ts'),
-      cwd: __dirname,
+      script: path.resolve(__dirname, 'node_modules', 'tsx', 'dist', 'cli.mjs'),
+      args: 'server.ts',
       interpreter: 'node',
-      node_args: '--import tsx --max-old-space-size=4096',
+      node_args: '--max-old-space-size=4096',
       max_memory_restart: '3500M',
     },
     {
