@@ -136,3 +136,19 @@ def test_close_floor_widens_the_sweep_for_the_close_only(pg_conn, dump):
     assert row('CLOSE') == RAW
     assert row('RANGE') == small_range
     assert row('RATIO') == tuple(round(v, 4) for v in adjusted)                      # not provably raw basis: refused
+
+
+def test_closes_only_leaves_volume_only_bars_alone(pg_conn, dump):
+    m = _load()
+    _, d2, _ = _seed(pg_conn)
+    half_volume = (480.0, 492.0, 464.75, 469.0, 860800)
+    pg_conn.execute("INSERT INTO stock_ohlcv VALUES ('VOL',?,?,?,?,?,?,0,NULL)", (d2, *half_volume))
+    pg_conn.execute("INSERT INTO nse_universe_history VALUES ('VOL',?,'EQ',?,?,?,?,?)", (d2, *RAW))
+    pg_conn.commit()
+    row = lambda s: tuple(pg_conn.execute(
+        "SELECT open, high, low, close, volume FROM stock_ohlcv WHERE symbol=? AND date=?", (s, d2)).fetchone())
+    args = ['--sweep-bhavcopy', '2026-06-16:2026-06-16', '--apply', '--dump-path', dump]
+    assert m.main([*args, '--closes-only'], conn=pg_conn) == 0
+    assert row('SWEEP') == RAW and row('VOL') == half_volume
+    assert m.main(args, conn=pg_conn) == 0
+    assert row('VOL') == RAW

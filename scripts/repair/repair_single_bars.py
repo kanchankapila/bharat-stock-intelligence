@@ -85,7 +85,7 @@ def _bars_op(day, fixes):
               (syms, hs, ls, cs, vs, day))
 
 
-def plan(conn, bars, sweeps, phantoms, close_floor=CLOSE_FLOOR):
+def plan(conn, bars, sweeps, phantoms, close_floor=CLOSE_FLOOR, closes_only=False):
     conn.execute("SET LOCAL timescaledb.max_tuples_decompressed_per_dml_transaction = 0")
     ops, notes, fixes = [], [], defaultdict(dict)
     for sym, d in bars:
@@ -110,6 +110,8 @@ def plan(conn, bars, sweeps, phantoms, close_floor=CLOSE_FLOOR):
         for r in rows:
             prod, raw = (r[2], r[3], r[4], r[5], r[6]), (r[7], r[8], r[9], r[10], r[11])
             if not material(prod, raw, close_floor):
+                continue
+            if closes_only and abs(prod[3] / raw[3] - 1) <= close_floor:
                 continue
             new = bar_fix(prod, raw)
             if new is None:
@@ -142,6 +144,8 @@ def main(argv=None, conn=None) -> int:
     ap.add_argument("--rebase-phantom", action="append", default=[], metavar="SYMBOL:FROM:TO:MULT")
     ap.add_argument("--close-floor", type=float, default=CLOSE_FLOOR,
                     help="sweep a close off by more than this fraction (range and volume floors stay fixed)")
+    ap.add_argument("--closes-only", action="store_true",
+                    help="sweep only bars whose close is wrong, not those with only a wrong range or volume")
     args = ap.parse_args(argv)
     bars = [(a.split(":")[0].upper(), a.split(":")[1]) for a in args.bhavcopy_bar]
     sweeps = [tuple(a.split(":")) for a in args.sweep_bhavcopy]
@@ -151,7 +155,7 @@ def main(argv=None, conn=None) -> int:
         phantoms.append((s.upper(), d1, d2, float(m)))
     if not (bars or sweeps or phantoms):
         ap.error("give at least one of --bhavcopy-bar, --sweep-bhavcopy, --rebase-phantom")
-    return run(args, conn, lambda c: plan(c, bars, sweeps, phantoms, args.close_floor))
+    return run(args, conn, lambda c: plan(c, bars, sweeps, phantoms, args.close_floor, args.closes_only))
 
 
 if __name__ == "__main__":
