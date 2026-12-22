@@ -3676,7 +3676,7 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
 
   {
     id: 'screener-semantic-bias-integrity',
-    label: 'Every stored screener bias matches the shared semantic policy',
+    label: 'Stored screener bias against the candidate policy (information only)',
     category: 'signals',
     critical: false,
     assertsStaticProperty: true,
@@ -3690,11 +3690,13 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
       if (!entries?.length) return { status: 'fail', detail: 'No screener labels were available to verify.' };
       const wrong = entries.filter(r => analyzeScreener(r.name, r.source, r.id).semantic_bias !== r.bias);
       const invalid = entries.filter(r => analyzeScreener(r.name, r.source, r.id).role === 'invalid_filter');
-      return wrong.length
-        ? { status: row?.policy_active ? 'fail' : 'warn', detail: `${wrong.length}/${entries.length} stored labels differ from the review-only candidate; no automatic relabeling is authorized. ${wrong.slice(0, 3).map(r => r.name).join(', ')}` }
-        : invalid.length
-        ? { status: 'warn', detail: `${invalid.length} stored screener definitions have a title/filter conflict and are neutralized pending source repair.` }
-        : { status: 'pass', detail: `All ${entries.length} stored labels match the semantic policy; predictive direction remains unproven.` };
+      const skipped = invalid.length ? ` ${invalid.length} retired definition(s) whose title contradicts their filter are skipped by scoring.` : '';
+      if (row?.policy_active && wrong.length) {
+        return { status: 'fail', detail: `${wrong.length} of ${entries.length} stored labels differ from the policy in force: ${wrong.slice(0, 3).map(r => r.name).join(', ')}` };
+      }
+      // Owner decision 2026-12-22 (AF-20261217-03): the candidate policy was measured and rejected
+      // (AF-20261106-01), so a difference from it is information, not a defect. It warned on every run.
+      return { status: 'pass', detail: `${wrong.length} of ${entries.length} stored labels differ from a candidate policy that was tested and rejected; no label is changed.${skipped}` };
     },
   },
 
