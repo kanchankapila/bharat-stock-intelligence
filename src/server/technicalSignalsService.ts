@@ -455,34 +455,6 @@ async function loadSignalWinRates(horizonDays = 15, regime: 'BULL' | 'BEAR' | 'S
   return map;
 }
 
-// asOf bounds a historical rescan the same way as loadSignalWinRates above, via
-// signal_type_weights_history.
-async function loadLearnedWeights(regime: string, asOf?: string): Promise<Map<string, number>> {
-  const today = new Date().toISOString().slice(0, 10);
-  if (asOf && asOf !== today) {
-    const snap = await dbGet(
-      `SELECT MAX(snapshot_date) as d FROM signal_type_weights_history WHERE snapshot_date <= ?`,
-      [asOf]
-    ) as { d: string | null } | undefined;
-    if (!snap?.d) return new Map();
-    const rows = await dbAll(`
-      SELECT signal_type, weight
-      FROM signal_type_weights_history
-      WHERE snapshot_date = ? AND (regime = ? OR regime = 'ALL') AND sector IN ('ALL', 'Unknown')
-      ORDER BY regime DESC
-    `, [snap.d, regime]) as { signal_type: string; weight: number }[];
-    return new Map(rows.map(r => [r.signal_type, r.weight]));
-  }
-
-  const rows = await dbAll(`
-    SELECT signal_type, weight
-    FROM signal_type_weights
-    WHERE (regime = ? OR regime = 'ALL') AND sector IN ('ALL', 'Unknown')
-    ORDER BY regime DESC
-  `, [regime]) as { signal_type: string; weight: number }[];
-  return new Map(rows.map(r => [r.signal_type, r.weight]));
-}
-
 // Returns symbol -> nearest upcoming earnings date (YYYY-MM-DD)
 async function loadEarningsCalendar(asOf: string): Promise<Map<string, string>> {
   const map = new Map<string, string>();
@@ -606,13 +578,12 @@ async function loadRecentNewsSentiment(asOf: string, days = 2): Promise<Map<stri
   return map;
 }
 
-function scoreSignals(
+export function scoreSignals(
   signals: TechSignal[],
   winRates: Map<string, number> = new Map(),
   regime: 'BULL' | 'BEAR' | 'SIDEWAYS' = 'BULL',
   fii3dNet: number | null = null,
   newsSentimentScore = 0,
-  learnedWeights: Map<string, number> = new Map(),
 ): number {
   let total = 0;
   for (const s of signals) {
@@ -624,8 +595,7 @@ function scoreSignals(
       : 1.0;
     // Setup signals (volatility squeeze) predict a move but not direction — 50% discount
     const setupDiscount = (s.type === 'BB_COMPRESSION' || s.type === 'ATR_CONTRACTION') ? 0.5 : 1.0;
-    const learned = Math.max(0.3, Math.min(2.0, learnedWeights.get(s.type) ?? 1.0));
-    total += base * wrMult * setupDiscount * learned;
+    total += base * wrMult * setupDiscount;
   }
 
   // Nifty regime discount — bull market keeps full score, bear = -40%, sideways = -20%
@@ -1320,7 +1290,6 @@ export async function runTechnicalSignalScan(options: {
     // ── Pre-scan context (computed once, applied to all stocks) ──────────────
     const niftyRegime      = await computeNiftyRegime(scanDate);
     const winRates         = await loadSignalWinRates(15, niftyRegime, scanDate);
-    const learnedWeights   = await loadLearnedWeights(niftyRegime, scanDate);
     const fii3dNet         = await loadFIIFlow3d(scanDate);
     const earningsCalendar = await loadEarningsCalendar(scanDate);
     const newsSentiment    = await loadRecentNewsSentiment(scanDate, 2); // 48h of news as of scan date
@@ -1394,7 +1363,7 @@ export async function runTechnicalSignalScan(options: {
 
         if (signals.length === 0 && !hasMeaningfulNews) continue;
         const score = signals.length > 0
-          ? scoreSignals(signals, winRates, niftyRegime, fii3dNet, sentimentScore, learnedWeights)
+          ? scoreSignals(signals, winRates, niftyRegime, fii3dNet, sentimentScore)
           : 0;
         if (score < minScore && !hasMeaningfulNews) continue;
 
