@@ -1216,6 +1216,7 @@ def _resolve_unified_batch(
                 entry *= basis
                 stop_loss = stop_loss * basis if stop_loss else None
 
+        signal_level = entry
         signal_date_obj = datetime.date.fromisoformat(signal_date[:10])
         # AF-20260823-80 stage 2: batched next-open map, inline SQL fallback.
         nphit = _np_map_u.get((sym, signal_date[:10], 'AFTER_OPEN'))
@@ -1228,8 +1229,6 @@ def _resolve_unified_batch(
 
         if nphit:
             next_trading_day = nphit[0]
-            if _awaiting_rescale(entry, float(nphit[1] or 0), next_trading_day):
-                continue
             # Override original entry with the realistic next-day open price
             entry = float(nphit[1])
         else:
@@ -1281,6 +1280,9 @@ def _resolve_unified_batch(
                     use_intra = True
             except Exception:
                 pass
+
+        if _awaiting_rescale(signal_level, bars):
+            continue
 
         # Query total dividend paid during holding period (isolated connection — see above).
         dividend_sum = 0.0
@@ -1373,13 +1375,20 @@ def _resolve_unified_batch(
             'last_key': (pending[-1][2], pending[-1][0])}
 
 
-def _awaiting_rescale(level: float, next_open: float, next_day) -> bool:
-    """True when the entry open is > 20% from the signal-day level and only days old. On a split's first evening the
-    older bars are not rescaled yet, so a stop on the old basis would grade against an entry on the new one
-    (AF-20261222-03). A gap still there after 5 days is real and is graded."""
-    if not level or not next_open or abs(next_open / level - 1) <= BASIS_SEAM_MIN:
-        return False
-    return (datetime.date.today() - datetime.date.fromisoformat(str(next_day)[:10])).days < 5
+# ohlcv_adjust.py and the split feeds run weekly, so older bars can stay on the pre-split basis this long.
+RESCALE_WAIT_DAYS = 10
+
+
+def _awaiting_rescale(level: float, bars: list) -> bool:
+    """True when a bar of the last RESCALE_WAIT_DAYS lies entirely more than 20% from the close before it (`level` for
+    the first bar). After a split the older bars are not rescaled yet, so entry, stop and bars are on two bases
+    (AF-20261222-03). `bars` are (date, high, low, close). An older gap is taken as real and graded."""
+    since = (datetime.date.today() - datetime.timedelta(days=RESCALE_WAIT_DAYS)).isoformat()
+    for day, high, low, close in bars:
+        if level and str(day)[:10] > since and (high < level * (1 - BASIS_SEAM_MIN) or low > level * (1 + BASIS_SEAM_MIN)):
+            return True
+        level = close
+    return False
 
 
 def _intraday_bars(sym: str, start: str, end: str):
@@ -1664,9 +1673,8 @@ def resolve_recommendation_log(
         # AF-20261117-12 (owner decision 2026-11-18): fill at the next session's open, the first
         # price a reader of the published rec could trade, like the signal resolvers. The stop and
         # target stay the published levels.
+        signal_level = entry
         if next_row and next_row[1] and float(next_row[1]) > 0:
-            if _awaiting_rescale(entry, float(next_row[1]), next_trading_day):
-                continue
             entry = float(next_row[1])
         if not entry:
             continue
@@ -1707,6 +1715,9 @@ def resolve_recommendation_log(
                     use_intra = True
             except Exception:
                 pass
+
+        if _awaiting_rescale(signal_level, bars):
+            continue
 
         # Query total dividend paid during holding period (isolated connection — see above).
         dividend_sum = 0.0

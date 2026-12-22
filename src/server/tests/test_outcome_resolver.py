@@ -1248,6 +1248,32 @@ def test_a_split_evening_is_not_graded_until_the_older_bars_are_rescaled(days_ag
     assert conn.execute("SELECT outcome FROM recommendation_log WHERE symbol='SPL'").fetchone()[0] == expected
 
 
+@pytest.mark.parametrize("days_ago, expected", [(1, "PENDING"), (12, "LOSS")])
+def test_a_split_inside_the_holding_window_waits_for_the_rescale_too(days_ago, expected):
+    """AF-20261222-03: SPAL's calls of 12-03 and 12-04 entered before the 12-10 split and booked an -80% dip."""
+    from outcome_resolver import resolve_recommendation_log
+    conn = make_reclog_db()
+    split_day = datetime.date.today() - datetime.timedelta(days=days_ago)
+    signal_day = split_day - datetime.timedelta(days=3)
+    for i in range(18, -1, -1):
+        d = split_day - datetime.timedelta(days=i)
+        px = 200 if d == split_day else 1000
+        conn.execute("INSERT INTO stock_ohlcv (symbol,date,open,high,low,close,volume) VALUES ('MID',?,?,?,?,?,100000)",
+                     (d.isoformat(), px, px, px, px))
+    conn.execute("INSERT INTO recommendation_log (symbol, signal_date, entry_price, horizon_days, outcome) "
+                 "VALUES ('MID', ?, 1000, 3, 'PENDING')", (signal_day.isoformat(),))
+    conn.commit()
+    resolve_recommendation_log(conn, horizon_days=3, dry_run=False)
+    assert conn.execute("SELECT outcome FROM recommendation_log WHERE symbol='MID'").fetchone()[0] == expected
+
+
+def test_a_real_twenty_percent_circuit_day_is_graded_at_once():
+    from outcome_resolver import _awaiting_rescale
+    today = datetime.date.today().isoformat()
+    assert _awaiting_rescale(100, [(today, 80.0, 80.0, 80.0)]) is False      # locked at the 20% band
+    assert _awaiting_rescale(100, [(today, 50.5, 49.0, 50.0)]) is True       # a 1:1 bonus
+
+
 def test_recommendation_log_targeted_regrade_collects_and_writes_nothing():
     """AF-20261221-05 repair: `keys` regrades resolved rows into `sink` without touching them."""
     from outcome_resolver import resolve_recommendation_log
