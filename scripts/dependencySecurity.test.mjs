@@ -38,6 +38,21 @@ describe('dependency security and test-runner migration', () => {
     expect(live).not.toHaveProperty('globalSetup');
   });
 
+  it('locks the patched parse5 and cron-parser; the only old cron-parser is bullmq 5 and its exception expires', async () => {
+    const at = (v, major, minor, patch) => {
+      const [a, b, c] = v.split('.').map(Number);
+      return a > major || (a === major && (b > minor || (b === minor && c >= patch)));
+    };
+    const copies = name => Object.entries(lock.packages).filter(([p]) => p.endsWith(`node_modules/${name}`));
+    for (const [, p] of copies('parse5')) expect(at(p.version, 8, 1, 1)).toBe(true);
+    expect(at(lock.packages['node_modules/cron-parser'].version, 5, 10, 1)).toBe(true);
+    const old = copies('cron-parser').filter(([, p]) => !at(p.version, 5, 10, 1)).map(([path]) => path);
+    expect(old).toEqual(['node_modules/bullmq/node_modules/cron-parser']);
+    const { ACCEPTED } = await import('./securityCheck.mjs');
+    const exception = ACCEPTED.find(a => a.id === 'GHSA-r9w7-75q6-r884');
+    expect(exception?.until <= '2027-03-31').toBe(true);
+  });
+
   it('makes registry audit failures a CI failure rather than an advisory-only report', () => {
     expect(manifest.scripts['security:check']).toBe('node scripts/securityCheck.mjs');
     const gate = readFileSync(new URL('./securityCheck.mjs', import.meta.url), 'utf8');
