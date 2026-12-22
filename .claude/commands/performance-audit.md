@@ -60,7 +60,7 @@ latest ledger status and measure the current path before repeating a fix or quot
    and both `auditor_agent.py` and `strategist_agent.py` call it once **per timeframe** in a loop.
    Any "unload immediately" flag on a repeatedly-called local endpoint is this bug.
 
-7. **N+1 queries** inside symbol loops across ~140 fetchers and ~30 engines. `reward_engine`'s
+7. **N+1 queries** inside symbol loops across the fetchers and engines. `reward_engine`'s
    regime/sector lookups were one such, since batched.
 
 8. **Frontend** — v1 is the only frontend (2026-09-01 consolidation, `fd0cbd4`) reading the same

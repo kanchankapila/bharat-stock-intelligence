@@ -13231,6 +13231,7 @@ Origin: the owner asked whether the critical `.md` files are correct and not sta
 - **`deploy-and-verify` and `deploy-reliability-review` did not mention `scripts/deploy_on_pull.mjs`.** Both now say it migrates and restarts services, so it needs the owner's approval (AF-20261210-02).
 - **Three audits were never in the weekend rotation** (`performance-audit`, `security-audit`, `deploy-reliability-review`). They are now group 5, and the cycle is 6 weeks.
 - New bug classes go to the area file; seven documents still sent them to the index, `recurring-bugs.md`.
+- **`DATA_SOURCE_INTEGRATION_GUIDE.md` named seven output tables that do not exist** (for example `nt_oi_change`, really `nt_index_change_oi`), called the dead AMFI feed unreplaced, listed an Anthropic integration no code calls, and omitted Equisense and CMOTS.
 - Not verified: two NiftyTrader paths (max pain, F&O ban list) were mapped to the new host from the old one and are marked unprobed in the guide.
 
 ## 2026-12-22 (Claude) - BullMQ 5 to 6 (AF-20261222-08)
