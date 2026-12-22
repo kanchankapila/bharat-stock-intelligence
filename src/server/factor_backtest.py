@@ -134,6 +134,7 @@ import numpy as np
 import pandas as pd
 
 from db_compat import read_df, transaction
+from renamed_symbols import carry_to_new_symbol, drop_renamed_duplicates
 import sys
 
 # -- Cost model -------------------------------------------------------------------
@@ -488,10 +489,11 @@ def load_price_panel(start: str = DEFAULT_START,
         raise RuntimeError(f"no stock_ohlcv rows in {start}..{end}")
     px['date'] = pd.to_datetime(px['date']).dt.strftime('%Y-%m-%d')
     px = _drop_funds(px)
+    px, renamed = drop_renamed_duplicates(px, read_df)
     n_base = px['symbol'].nunique()
 
     if survivorship_fill:
-        px = _fill_delisted(px, start, end)
+        px = _fill_delisted(px, start, end, renamed)
     filled = px['symbol'].nunique() - n_base
     print(f"[FactorBacktest] price panel: {px['symbol'].nunique()} symbols "
           f"({n_base} from stock_ohlcv + {filled} survivorship-filled), {len(px):,} bars")
@@ -510,6 +512,7 @@ def load_price_panel(start: str = DEFAULT_START,
         (start, end),
     )
     if not deliv.empty:
+        deliv = carry_to_new_symbol(deliv, renamed)
         deliv['date'] = pd.to_datetime(deliv['date']).dt.strftime('%Y-%m-%d')
         px = px.merge(deliv, on=['symbol', 'date'], how='left')
     else:
@@ -591,15 +594,15 @@ def load_price_panel(start: str = DEFAULT_START,
     px['ticket_ratio'] = px['_ticket'] / (
         gt['_ticket'].rolling(60, min_periods=30).mean().reset_index(level=0, drop=True))
 
-    px = _add_valuation(px, start, end)
-    px = _add_insider(px, start, end)
-    px = _add_mojo_indigraph(px, start, end)
+    px = _add_valuation(px, start, end, renamed)
+    px = _add_insider(px, start, end, renamed)
+    px = _add_mojo_indigraph(px, start, end, renamed)
     px = _add_sector(px)
     px = _add_beta_and_idio_vol(px)
     px = _add_screener_breadth(px)
-    px = _add_feature_store(px, start, end)
-    px = _add_earnings_category(px, start, end)
-    px = _add_win_probability(px, start, end)
+    px = _add_feature_store(px, start, end, renamed)
+    px = _add_earnings_category(px, start, end, renamed)
+    px = _add_win_probability(px, start, end, renamed)
     px = px.drop(columns=['_dr', '_hi252', '_mkt', '_ticket'], errors='ignore')
 
     # TWO different eligibilities, and conflating them is what made the live screen stale:
@@ -618,7 +621,7 @@ def load_price_panel(start: str = DEFAULT_START,
     return px
 
 
-def _add_valuation(px: pd.DataFrame, start: str, end: str) -> pd.DataFrame:
+def _add_valuation(px: pd.DataFrame, start: str, end: str, renamed: dict | None = None) -> pd.DataFrame:
     """Daily cross-sectional P/E and P/B from trendlyne_*_history.
 
     CORRECTION (2026-08-10): an earlier pass concluded "no fundamental history exists" after
@@ -650,6 +653,7 @@ def _add_valuation(px: pd.DataFrame, start: str, end: str) -> pd.DataFrame:
             px[col] = np.nan
             continue
         df["date"] = pd.to_datetime(df["date"]).dt.strftime("%Y-%m-%d")
+        df = carry_to_new_symbol(df, renamed)
         px = px.merge(df, on=["symbol", "date"], how="left")
 
     # E/P and B/P rather than P/E and P/B: the reciprocal is the well-behaved form. A P/E near
@@ -681,7 +685,7 @@ def _mojo_score(blob):
     return v if math.isfinite(v) else np.nan
 
 
-def _add_mojo_indigraph(px: pd.DataFrame, start: str, end: str) -> pd.DataFrame:
+def _add_mojo_indigraph(px: pd.DataFrame, start: str, end: str, renamed: dict | None = None) -> pd.DataFrame:
     """MarketsMojo's own composite technical call (`indigraph`), as a continuous score.
 
     This is the ONE genuinely deep thing the 2026-08-11 MarketsMojo onboarding added: median 742
@@ -728,7 +732,7 @@ def _add_mojo_indigraph(px: pd.DataFrame, start: str, end: str) -> pd.DataFrame:
     df['date'] = pd.to_datetime(df['date']).dt.strftime('%Y-%m-%d')
     # One row per (symbol, date) is the table's own PK, but a defensive dedupe keeps a vendor
     # re-issue from silently fanning out the panel on merge.
-    df = df.drop_duplicates(['symbol', 'date'])
+    df = carry_to_new_symbol(df.drop_duplicates(['symbol', 'date']), renamed)
     px = px.merge(df, on=['symbol', 'date'], how='left')
     n = int(px['mojo_indigraph'].notna().sum())
     print(f"[FactorBacktest] mojo indigraph: {n:,} panel rows scored across "
@@ -793,7 +797,7 @@ INSIDER_BUY_TYPE = 'Acquisition -  Market Purchase'
 INSIDER_SELL_TYPE = 'Disposal -  Market Sale'
 
 
-def _add_insider(px: pd.DataFrame, start: str, end: str) -> pd.DataFrame:
+def _add_insider(px: pd.DataFrame, start: str, end: str, renamed: dict | None = None) -> pd.DataFrame:
     """Net open-market insider buying over a trailing window, scaled by traded value.
 
     COVERAGE IS THE MAIN CAVEAT and it is not small. Only 91-347 distinct symbols carry any
@@ -823,6 +827,7 @@ def _add_insider(px: pd.DataFrame, start: str, end: str) -> pd.DataFrame:
         return px
 
     tr = tr[tr['ttype'].isin([INSIDER_BUY_TYPE, INSIDER_SELL_TYPE])].copy()
+    tr = carry_to_new_symbol(tr, renamed, date_col='date_iso', unique=False)
     if tr.empty:
         px['insider_net'] = np.nan
         return px
@@ -949,7 +954,7 @@ BETA_WINDOW = 252
 BETA_MIN_OBS = 120
 
 
-def _add_feature_store(px: pd.DataFrame, start: str, end: str) -> pd.DataFrame:
+def _add_feature_store(px: pd.DataFrame, start: str, end: str, renamed: dict | None = None) -> pd.DataFrame:
     """Merge the candidate `feature_store` technical/fundamental/news columns onto the panel.
 
     feature_store.date is the trading day the row's close-of-day features describe, same
@@ -971,6 +976,7 @@ def _add_feature_store(px: pd.DataFrame, start: str, end: str) -> pd.DataFrame:
         return px
 
     fs['date'] = pd.to_datetime(fs['date']).dt.strftime('%Y-%m-%d')
+    fs = carry_to_new_symbol(fs, renamed)
     px = px.merge(fs, on=['symbol', 'date'], how='left')
     coverage = ', '.join(f"{c}={int(px[c].notna().sum()):,}" for c in FEATURE_STORE_FACTORS)
     print(f"[FactorBacktest] feature_store: {len(fs):,} rows merged, {fs['date'].nunique()} "
@@ -978,7 +984,7 @@ def _add_feature_store(px: pd.DataFrame, start: str, end: str) -> pd.DataFrame:
     return px
 
 
-def _add_earnings_category(px: pd.DataFrame, start: str, end: str) -> pd.DataFrame:
+def _add_earnings_category(px: pd.DataFrame, start: str, end: str, renamed: dict | None = None) -> pd.DataFrame:
     """Merge earnings_category_yoy/_qoq from technical_signals onto the panel.
 
     Same point-in-time convention as _add_feature_store: technical_signals.date is the trading
@@ -1000,6 +1006,7 @@ def _add_earnings_category(px: pd.DataFrame, start: str, end: str) -> pd.DataFra
         return px
 
     ec['date'] = pd.to_datetime(ec['date']).dt.strftime('%Y-%m-%d')
+    ec = carry_to_new_symbol(ec, renamed)
     px = px.merge(ec, on=['symbol', 'date'], how='left')
     print(f"[FactorBacktest] earnings_category: {len(ec):,} rows merged, {ec['date'].nunique()} "
           f"distinct dates. Coverage -- yoy={int(px['earnings_category_yoy'].notna().sum()):,}, "
@@ -1007,7 +1014,7 @@ def _add_earnings_category(px: pd.DataFrame, start: str, end: str) -> pd.DataFra
     return px
 
 
-def _add_win_probability(px: pd.DataFrame, start: str, end: str) -> pd.DataFrame:
+def _add_win_probability(px: pd.DataFrame, start: str, end: str, renamed: dict | None = None) -> pd.DataFrame:
     """Merge technical_signals.win_probability onto the panel -- the cost/turnover-aware
     portfolio run measurement.md's win_probability section names as the still-open step
     after its 2026-08-20 factor_edge.py re-measurement (real rank_IC, hit_AUC never clears
@@ -1034,6 +1041,7 @@ def _add_win_probability(px: pd.DataFrame, start: str, end: str) -> pd.DataFrame
         return px
 
     wp['date'] = pd.to_datetime(wp['date']).dt.strftime('%Y-%m-%d')
+    wp = carry_to_new_symbol(wp, renamed)
     px = px.merge(wp, on=['symbol', 'date'], how='left')
     print(f"[FactorBacktest] win_probability: {len(wp):,} rows merged, {wp['date'].nunique()} "
           f"distinct dates. Coverage -- {int(px['win_probability'].notna().sum()):,}")
@@ -1186,7 +1194,7 @@ def _drop_funds(px: pd.DataFrame) -> pd.DataFrame:
     return px[~px['symbol'].isin(drop)]
 
 
-def _fill_delisted(px: pd.DataFrame, start: str, end: str) -> pd.DataFrame:
+def _fill_delisted(px: pd.DataFrame, start: str, end: str, renamed: dict | None = None) -> pd.DataFrame:
     """Add symbols that traded but are absent from stock_ohlcv (delisted/renamed).
 
     Reuses Backtester.load_bhavcopy_adjusted rather than UNIONing raw bhavcopy: bhavcopy is
@@ -1199,7 +1207,7 @@ def _fill_delisted(px: pd.DataFrame, start: str, end: str) -> pd.DataFrame:
             "WHERE date >= ? AND date <= ? AND series IN ('EQ','BE')",
             (start, end),
         )
-        missing = sorted(set(universe['symbol']) - set(px['symbol'].unique()))
+        missing = sorted(set(universe['symbol']) - set(px['symbol'].unique()) - set(renamed or ()))
         if not missing:
             return px
         from backtester import Backtester

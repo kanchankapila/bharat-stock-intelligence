@@ -72,7 +72,7 @@ src/
   components/        shared React components (components/v{2,4,5,6}/ are folded-in former-shell pages)
   services/          marketService (live prices), aiService (routes to gemini/bedrockService)
   lib/trpc.ts        tRPC client
-  data/              stocklist.ts (2,000 stocks, provider mappings) · nseStocks.ts (2000+ NSE master)
+  data/              stocklist.ts (provider mappings, mirror of `nse_stocks`) · nseStocks.ts (2000+ NSE master)
 src/server/
   router.ts          pure mergeRouters of routers/*.ts — procedures live in routers/
   dbAsync.ts         → pgClient.ts   the Postgres facade

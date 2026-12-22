@@ -151,7 +151,7 @@ in the findings ledger. This procedure does not authorize rescoring or productio
 
 ## 1. Normalize the findings
 
-Whatever produced them (`/weekend-audit`, one of the 15 audit commands, a live incident), restate
+Whatever produced them (`/weekend-audit`, one of the audit commands in `.claude/commands/`, a live incident), restate
 each finding as one row with a **stable ID** so the same issue is recognisable next week:
 
 `AF-<YYYYMMDD>-<nn>` · file:line · class · one-sentence defect · blast radius · evidence
@@ -284,7 +284,7 @@ For each fixed finding, pick the strongest applicable rung:
    real logic.
 4. **A derived-from-source test** — assert a scan of the source tree equals the allowlist, so the
    next writer added fails the test instead of silently writing NULLs.
-5. **A `recurring-bugs.md` entry** — last resort, and only with a grep-able signature. If the class
+5. **An entry in the matching `.claude/rules/bugs-*.md` area file** (`recurring-bugs.md` is the index) — last resort, and only with a grep-able signature. If the class
    already has an entry, **extend it in place** with the new recurrence rather than duplicating;
    that file's entries show the pattern (one entry, "recurred 5 times").
 
@@ -304,7 +304,7 @@ One row per finding, carried across runs. Create the file if absent.
 | ID | Found | Class | Finding | Lane | Status | Immunized | Closed |
 |---|---|---|---|---|---|---|---|
 | AF-20260815-01 | 2026-08-15 | temporal | `x.py:44` CASE guard anchored to date.today() | FIX | fixed+live-verified | check_recurring_bugs.py #7 | 2026-08-15 |
-| AF-20260815-02 | 2026-08-15 | threshold | `y.py` PSI bar below measured null | EVIDENCE | awaiting null replay | — | open |
+| AF-20260815-02 | 2026-08-15 | threshold | `y.py` PSI bar below measured null | EVIDENCE | awaiting null replay | — | — |
 ```
 
 Rules that make the ledger worth keeping:
