@@ -1016,3 +1016,5 @@ Shadow arm pushed and live. Open from the checks: AF-20261127-01/-02/-03. Check 
 - `technical_signals.date` is the bar's session, not the day of the scan. A page that asks for "today" is empty until the evening; use `latestCompleteSignalDate()`.
 - `technical_signals` has a row for every scanned stock and `signal_score` counts bearish patterns: filter `signal_score > 0` to count setups, and `inferSetupDirection` for a buy list.
 - NSE's `holiday-master` lists weekend holidays too, and holds next year's dates only after NSE publishes them.
+- `technical_signals` also holds index rows (NIFTYSMALLCAP). A page that lists stocks from it must filter with `isListedEquitySql`.
+- superjson delivers a TIMESTAMPTZ to the page as a Date, not a string. Convert it in the service when the page tests for an ISO string.

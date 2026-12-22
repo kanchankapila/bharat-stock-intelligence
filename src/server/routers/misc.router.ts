@@ -18,7 +18,7 @@ import {
 } from "../marketIntelService";
 import { router, publicProcedure, expensiveProcedure } from "../trpc";
 import { latestComputedAt } from "../latestComputedAt";
-import { LATEST_COMPLETE_TS_DATE_SQL, ML_RANK_PCT_SQL } from "../technicalSignalsDate";
+import { LATEST_COMPLETE_TS_DATE_SQL, ML_RANK_PCT_SQL, isListedEquitySql } from "../technicalSignalsDate";
 
 // Shared TTL probe (consolidated 2026-09-02 from the per-router copies this comment used to
 // document) — same 5-minute TTL and CAST-to-TEXT semantics.
@@ -445,7 +445,10 @@ export const miscRouter = router({
                    ROW_NUMBER() OVER (PARTITION BY ts.symbol ORDER BY ts.date DESC) AS rn
             FROM technical_signals ts
             LEFT JOIN nse_stocks ns ON ns.symbol = ts.symbol
-            WHERE ts.date <= ${LATEST_COMPLETE_TS_DATE_SQL}
+            -- LATEST_COMPLETE_TS_DATE_SQL never looks back more than 14 days, so older history
+            -- can only be sorted and thrown away.
+            WHERE ts.date <= ${LATEST_COMPLETE_TS_DATE_SQL} AND ts.date >= CURRENT_DATE - 30
+              AND ${isListedEquitySql('ts.symbol')}
           ) t
           LEFT JOIN ${ML_RANK_PCT_SQL} mr ON mr.symbol = t.symbol
           WHERE rn = 1 AND cmp IS NOT NULL AND cmp > 0
