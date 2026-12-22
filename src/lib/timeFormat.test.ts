@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { formatIST, relativeFromNow, lookupExchangeTimeZone, minutesSinceMidnightInZone, dayOfWeekInZone, isNseMarketOpen, isStale } from './timeFormat';
 
 describe('formatIST', () => {
@@ -122,8 +122,14 @@ describe('isStale', () => {
   });
 
   it('is exactly on the boundary at false (strictly greater-than, not >=)', () => {
-    const now = Date.now();
-    expect(isStale(now - 5000, 5000)).toBe(false);
-    expect(isStale(now - 5001, 5000)).toBe(true);
+    // Frozen: one millisecond passing between the two clock reads fails the first assertion.
+    vi.useFakeTimers();
+    try {
+      const now = Date.now();
+      expect(isStale(now - 5000, 5000)).toBe(false);
+      expect(isStale(now - 5001, 5000)).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

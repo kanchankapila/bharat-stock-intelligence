@@ -114,6 +114,7 @@ const RankingList: React.FC<{
                       "px-1.5 py-0.5 rounded text-[7px] font-black font-display uppercase tracking-widest leading-none",
                       stock.classification?.includes('Strong Buy') ? "bg-emerald-500/20 text-emerald-400" :
                       stock.classification?.includes('Buy') ? "bg-emerald-500/10 text-emerald-500/80" :
+                      stock.classification?.includes('Sell') ? "bg-rose-500/10 text-rose-400" :
                       "bg-slate-800 text-slate-400"
                     )}>
                       {stock.classification ?? '—'}
@@ -270,13 +271,13 @@ const TopRatedStocks: React.FC<{
               <div className="v1-card p-3">
                 <p className="text-[10px] font-black text-white uppercase mb-1 italic">FinBERT Sentiment Engine</p>
                 <p className="text-[10px] text-slate-400 leading-relaxed font-medium italic">
-                  Utilizes ProsusAI FinBERT deep learning models to perform high-fidelity semantic analysis of screeners, neutralizing bias and identifying institutional intent.
+                  FinBERT reads the tone of news and screener names. Tone is one input to the ranking; it has no proven effect on returns here.
                 </p>
               </div>
               <div className="v1-card p-3">
                 <p className="text-[10px] font-black text-white uppercase mb-1 italic">Weight Distribution</p>
                 <p className="text-[10px] text-slate-400 leading-relaxed font-medium italic">
-                  Intraday rankings prioritize Volume Shockers and Breakouts. Long Term rankings prioritize ROE, Valuation, and Delivery.
+                  Long-term rows come from the unified ranking, which blends the active scoring engines. Intraday rows come from a separate intraday ranking. Neither has shown a profit after costs yet.
                 </p>
               </div>
             </div>

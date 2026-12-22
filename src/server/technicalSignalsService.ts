@@ -1782,13 +1782,11 @@ export async function getSignalSummary(): Promise<{
   if (maxRow?.d) {
     today = maxRow.d;
   }
-  const totalToday = ((await dbGet(
-    `SELECT COUNT(*) as n FROM technical_signals WHERE date = ?`, [today]
-  )) as { n: number }).n;
-
+  // The table holds a row for every scanned stock; score 0 means no pattern fired, so it is not a setup.
   const rows = await dbAll(
-    `SELECT signals_json, signal_score FROM technical_signals WHERE date = ?`, [today]
+    `SELECT signals_json, signal_score FROM technical_signals WHERE date = ? AND signal_score > 0`, [today]
   ) as { signals_json: string; signal_score: number }[];
+  const totalToday = rows.length;
 
   const bySignalType: Record<string, number> = {};
   const byScore: Record<string, number> = { '1-3': 0, '4-6': 0, '7-10': 0 };

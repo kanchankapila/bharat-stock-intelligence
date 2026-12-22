@@ -4,13 +4,13 @@
 > A read-only view of [audit-findings.md](./audit-findings.md), the only backlog. Close items there
 > (date + evidence, see `.claude/rules/findings-ledger.md`), then rebuild. Nothing here owns state.
 
-Ledger: 404 rows, **170 open**, 234 closed. Source: `docs/audit-findings.md`.
+Ledger: 410 rows, **176 open**, 234 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
 | Needs a user decision | 40 |
-| Deploy-pending (restart / migration needed) | 24 |
-| Calendar-blocked (waiting on elapsed time) | 46 |
+| Deploy-pending (restart / migration needed) | 31 |
+| Calendar-blocked (waiting on elapsed time) | 45 |
 | Depends on another row | 6 |
 | Evidence / measurement required | 40 |
 | Fix lane (actionable now) | 1 |
@@ -83,7 +83,7 @@ Ledger: 404 rows, **170 open**, 234 closed. Source: `docs/audit-findings.md`.
 | AF-20261221-16 | 2026-12-21 | INVESTIGATE | naming / one-name-two-meanings | Needs a user decision: expose an `rsi_14` name through a `semantic.*` view (migration), keeping the base columns. Recheck: 2026-12-28. | 2026-12-28 |
 | AF-20261222-07 | 2026-12-22 | EVIDENCE | grading / signal-outcomes-never-rescales-for-splits | Fixed and regraded in production 2026-12-22 09:25 IST on the owner's yes; both graders live: `ml-api` restarted 09:47:31 IST 2026-12-22 with no job active, after commit 5a1e04de, and the confluence tracker is spawned. C… | 2026-12-29 |
 
-### Deploy-pending (restart / migration needed) (24)
+### Deploy-pending (restart / migration needed) (31)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -104,6 +104,7 @@ Ledger: 404 rows, **170 open**, 234 closed. Source: `docs/audit-findings.md`.
 | AF-20261217-03 | 2026-12-17 | EVIDENCE | monitoring / check-warns-against-rejected-candidate | DEPLOY-PENDING (`bharat-server` restart). Owner chose (b) on 2026-12-22: the check passes and reports the count as information; it still fails if a policy is ever put in force and labels differ, or if no labels can be r… | 2026-12-23 |
 | AF-20261220-08 | 2026-12-20 | FIX | job-reliability / sector-enumerate-timeout | Open, DEPLOY-PENDING: the step now looks up core names plus any stock without a sector or industry (954). Close on a run with no failed step. Recheck: 2026-12-26. | 2026-12-26 |
 | AF-20261220-13 | 2026-12-20 | FIX | job-value / live-screener-nightly-rebuild | Open, DEPLOY-PENDING: the three steps now run with the Friday chain only (`isFridayChain()`); the daily resolver is unchanged. Needs the `bharat-server` restart; close when a Monday chain skips them. Recheck: 2026-12-22. | 2026-12-22 |
+| AF-20261221-09 | 2026-12-21 | data | data / holiday-calendar-2027-missing | OPEN: calendar-blocked. Recheck: 2026-12-28. 2026-12-21 (Claude): the owner approved loading the official list, and none was found. An extended web search returned only lists marked tentative, and they disagree (Holi 22… | 2026-12-28 |
 | AF-20261222-02 | 2026-12-22 | FIX | data / names-that-stopped-trading-still-quoted-and-gra… | Deployed: `bharat-server` restarted 08:37:48 and `ml-api` 08:37:54 IST on 2026-12-22 with no job active. Read back: MITTAL is gone from the live Gainers list (it still led at +900% until the 08:38:51 refresh), impossibl… | 2026-12-28 |
 | AF-20261222-03 | 2026-12-22 | FIX | grading / call-made-the-day-before-a-split-graded-on-t… | Regraded in production 2026-12-22 ~09:00 IST on the owner's yes; the wider guard is live: `ml-api` restarted 09:16:59 IST 2026-12-22, after commit be3e347d, with no job active. Close once a real split has been graded co… | 2026-12-24 |
 | AF-20261222-12 | 2026-12-22 | FIX | grading / call-attribution-stop-on-old-price-scale | Fixed on branch `claude/project-thread-a07y85`: stop and target move by that session's bar close over its raw exchange close when they differ by more than `BASIS_SEAM_MIN`. DEPLOY-PENDING until merged and pulled (spawne… | 2026-12-23 |
@@ -111,8 +112,14 @@ Ledger: 404 rows, **170 open**, 234 closed. Source: `docs/audit-findings.md`.
 | AF-20261222-14 | 2026-12-22 | FIX | canonical-read / strategy-performance-serves-old-runs | Fixed on branch `claude/project-thread-a07y85`: `ml.router.ts` (five reads) and the chatbot's `get_signal_accuracy` take the newest run only; by-regime reads the `nifty_regime` segment. No row is deleted. DEPLOY-PENDING… | 2026-12-23 |
 | AF-20261222-15 | 2026-12-22 | FIX | measurement / alpha-vs-nifty-wrong-window | Fixed on branch `claude/project-thread-a07y85`: next session's open to the close on `check_date`, as the grader trades. Vectorised: 20,000 rows took 8.2 s, now 0.01 s, and the step did five passes over about 245,000 row… | 2026-12-23 |
 | AF-20261222-16 | 2026-12-22 | EVIDENCE | measurement / shadow-arms-use-the-raw-regime | Owner decided 2026-12-22: correct all trial rankings. Declared before any result was read under it: every `reblend*` arm, the `reblend_learned` prior and the paper book's `reblend_no_ml` now use the ranker's own rule, w… | 2026-12-23 |
+| AF-20261222-20 | 2026-12-22 | FIX | data / india-vix-stored-under-the-wrong-day | Fixed 2026-12-22 (Claude). Rows are dated with `logical_trading_date()`, closed days write nothing, and a run with a failed symbol exits 1. On branch `claude/project-thread-a07y85`; DEPLOY-PENDING until merged and pulle… | 2026-12-23 |
+| AF-20261222-21 | 2026-12-22 | FIX | data / delivery-percent-from-a-bond-row | Fixed 2026-12-22 (Claude). Only equity series are kept and EQ wins. A failed date, or a macro run that writes nothing, exits 1; `dl-macro-fetch` records that and still runs its later steps. On branch `claude/project-thr… | 2026-12-23 |
+| AF-20261222-22 | 2026-12-22 | FIX | data / timestamps-stored-5-5-hours-ahead | Fixed 2026-12-22 (Claude). All six use `now_utc_iso()`. On branch `claude/project-thread-a07y85`; DEPLOY-PENDING until merged and pulled (spawned scripts, no restart). Existing rows are not rewritten. Close when `max(fe… | 2026-12-23 |
+| AF-20261222-23 | 2026-12-22 | FIX | frontend / todays-picks-empty-and-not-long-only | Fixed 2026-12-22 (Claude). The page reads the latest complete scan and shows its session date; rows whose own patterns are mostly bearish are left out. The blend formula is unchanged. On branch `claude/project-thread-a0… | 2026-12-23 |
+| AF-20261222-24 | 2026-12-22 | FIX | frontend / four-wrong-statements-on-recommendation-pag… | Fixed 2026-12-22 (Claude). Only stocks with a pattern are counted; sizing moved to `src/lib/positionRisk.ts`, which is long-only, capped by cash and gives no size for an invalid stop; a missing regime is null; the text… | 2026-12-23 |
+| AF-20261222-25 | 2026-12-22 | FIX | frontend / buy-levels-beside-a-sell-call | Fixed 2026-12-22 (Claude). No entry, stop or target is given when the canonical call is Sell or Strong Sell. On branch `claude/project-thread-a07y85`; DEPLOY-PENDING until merged and `bharat-server` restarted. Close aft… | 2026-12-23 |
 
-### Calendar-blocked (waiting on elapsed time) (46)
+### Calendar-blocked (waiting on elapsed time) (45)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -160,7 +167,6 @@ Ledger: 404 rows, **170 open**, 234 closed. Source: `docs/audit-findings.md`.
 | AF-20261220-20 | 2026-12-20 | INVESTIGATE | performance / fetcher-runtime | Open, calendar-blocked: the next monthly run gives a second timing; compare it per stock with vendor response time. Recheck: 2026-12-28. | 2026-12-28 |
 | AF-20261221-02 | 2026-12-21 | EVIDENCE | measurement / turn-of-month-shadow | Open, calendar-blocked: the owner approved the forward shadow on 2026-12-21 (`docs/audits/2026-12-21-turn-of-month-forward-preregistration.md`, `research/out/deep-history-20261221/tom_forward.py`, which reproduces the 2… | 2027-01-31 |
 | AF-20261221-07 | 2026-12-21 | data | data + frontend / orderflow-confirmation | OPEN: calendar-blocked. Recheck: 2026-12-22. Server restarted 15:41 IST on 2026-12-21; verified live: connection rules, the market subscription ack and `picks_snapshot` (30 picks, about 0.35 s). Not yet seen: ticks, the… | 2026-12-22 |
-| AF-20261221-09 | 2026-12-21 | data | data / holiday-calendar-2027-missing | OPEN: calendar-blocked. Recheck: 2026-12-28. 2026-12-21 (Claude): the owner approved loading the official list, and none was found. An extended web search returned only lists marked tentative, and they disagree (Holi 22… | 2026-12-28 |
 | AF-20261221-10 | 2026-12-21 | FIX | data-integrity + measurement / dividend-basis-writers-… | OPEN: calendar-blocked until the next scheduled gap-fill runs the new code. Recheck: 2026-12-28. Check: non-suspect bars dated after 2026-12-21 that `split_only`/`split_dividend` writers stored 0.1-15% below the bhavcop… | 2026-12-28 |
 
 ### Depends on another row (6)

@@ -13251,3 +13251,6 @@ Closed AF-20261127-06, AF-20261120-02 and AF-20261119-24 on live reads (11:22-11
 - Read the path from score to grade to learning. The loop runs nightly and weekly, but it measures and proposes; no weight changes by itself, and no published edge is proven after costs.
 - Fixed on a branch, each with a test that fails without the fix: old stops on the wrong price scale after a split (AF-20261222-12), a ranking alert that could never fire (-13), performance tables mixing in runs from as far back as May (-14), "Alpha vs Nifty" measured over the wrong dates (-15).
 - The shadow arms and the paper book's challenger now use the VIX-adjusted regime the ranker uses, on the owner's decision (-16).
+- Second part, fetchers and pages, in a separate pull request: India VIX stored under the wrong day (AF-20261222-20), delivery percent taken from a bond row and failures that exited 0 (-21), six writers storing times 5.5 hours ahead (-22), an empty and not long-only Today's Picks (-23), four wrong statements on recommendation pages (-24).
+- NSE has not published the 2027 holidays (its own list read today). A nightly fetcher now loads them when it does (AF-20261221-09).
+- `timeFormat.test.ts` read the clock twice and failed on CI when a millisecond passed; its clock is now frozen.

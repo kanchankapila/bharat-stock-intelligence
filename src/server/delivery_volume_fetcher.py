@@ -50,8 +50,9 @@ HEADERS = {
 
 RATE_LIMIT_SEC = 0.8
 
-# Only track EQ series (equity) and BE (book entry / T+0) — skip SME/debt/others
-EQUITY_SERIES = {"EQ", "BE", "BL", "N1", "NR", "MF"}
+# The table holds one row per (symbol, date), but MTO lists bonds, block-window trades and equity
+# under the same symbol. Lower rank wins; a series not listed is not the listed share and is dropped.
+SERIES_RANK = {"EQ": 0, "BE": 1, "BZ": 2, "SM": 3, "ST": 4}
 
 
 def ensure_schema(con) -> None:
@@ -105,7 +106,7 @@ def fetch_mto(trade_date: date, session: requests.Session) -> list[dict] | None:
         print(f"[Delivery] {trade_date}: download failed after retries — {e}", file=sys.stderr)
         return None
 
-    rows = []
+    best: dict[str, dict] = {}
     for line in r.text.splitlines():
         if not line.startswith("20,"):
             continue
@@ -115,6 +116,10 @@ def fetch_mto(trade_date: date, session: requests.Session) -> list[dict] | None:
         # Fields: record_type, sr_no, symbol, series, qty_traded, deliverable_qty, delivery_pct
         symbol       = parts[2].strip()
         series       = parts[3].strip()
+        if series not in SERIES_RANK:
+            continue
+        if symbol in best and SERIES_RANK[best[symbol]["series"]] <= SERIES_RANK[series]:
+            continue
         try:
             qty_traded      = int(parts[4])
             deliverable_qty = int(parts[5])
@@ -122,16 +127,16 @@ def fetch_mto(trade_date: date, session: requests.Session) -> list[dict] | None:
         except (ValueError, IndexError):
             continue
 
-        rows.append({
+        best[symbol] = {
             "symbol":          symbol,
             "date":            trade_date,
             "series":          series,
             "qty_traded":      qty_traded,
             "deliverable_qty": deliverable_qty,
             "delivery_pct":    delivery_pct,
-        })
+        }
 
-    return rows
+    return list(best.values())
 
 
 def upsert_rows(rows: list[dict], con) -> None:
@@ -192,7 +197,7 @@ def backfill_technical_signals(today: str, con) -> int:
     return total
 
 
-def main() -> None:
+def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--days", type=int, default=1,
                         help="Backfill last N trading days (default: 1)")
@@ -248,9 +253,10 @@ def main() -> None:
         updated = backfill_technical_signals(most_recent, con)
         print(f"[Delivery] Updated {updated} technical_signals rows for {most_recent}")
 
-    print(f"[Delivery] Done. Total rows: {total}")
+    print(f"[Delivery] Done. Total rows: {total}, failed dates: {failed}")
     con.close()
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

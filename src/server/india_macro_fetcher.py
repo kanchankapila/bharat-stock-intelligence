@@ -34,7 +34,7 @@ from datetime import datetime, timedelta
 
 from curl_cffi import requests as cffi_req
 
-from db_compat import connect, executemany, query_all
+from db_compat import connect, executemany, now_utc_iso, query_all
 
 # ─── MC API config ─────────────────────────────────────────────────────────────
 
@@ -165,7 +165,7 @@ def process_eco_calendar_actuals(days: int) -> dict[str, float]:
     """
     events = _fetch_actual_events(days)
     cutoff = (datetime.today() - timedelta(days=days)).date()
-    now = datetime.now().isoformat()
+    now = now_utc_iso()
 
     # Collect rows per (asset_name, date) — keep the last seen value to handle duplicates
     seen: dict[tuple[str, str], float] = {}
@@ -235,7 +235,7 @@ def process_repo_rate(india_10y: float | None) -> dict[str, float]:
         return {}
 
     today = datetime.today().strftime("%Y-%m-%d")
-    now = datetime.now().isoformat()
+    now = now_utc_iso()
     rows = [(today, "RBI_REPO_RATE", repo, None, None, now)]
 
     result = {"RBI_REPO_RATE": repo}
