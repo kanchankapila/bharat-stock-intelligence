@@ -64,9 +64,8 @@ export async function initCache(): Promise<boolean> {
 
 // ─── In-memory fallback ──────────────────────────────────────────────────────
 
-// `parsed` keeps the live object so hot-path reads skip JSON.parse entirely.
-// `data` is the serialised string used only when writing to Redis.
-interface MemEntry { data: string; parsed: unknown; expires: number }
+// Holds the live object so hot-path reads skip JSON.parse entirely.
+interface MemEntry { parsed: unknown; expires: number }
 const memCache = new Map<string, MemEntry>();
 
 function memGet<T>(key: string): T | null {
@@ -78,7 +77,6 @@ function memGet<T>(key: string): T | null {
 
 function memSet(key: string, value: unknown, ttlSeconds: number): void {
   memCache.set(key, {
-    data: JSON.stringify(value),
     parsed: value,
     expires: Date.now() + ttlSeconds * 1000,
   });
