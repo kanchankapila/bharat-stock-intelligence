@@ -3,11 +3,7 @@ import { execSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 
 // { id, until, why } per advisory with no patched release.
-export const ACCEPTED = [
-  // bullmq 5 bundles cron-parser 4.9.0; 4.x has no fix (patched in 5.10.1) and only bullmq 6 moves to 5.x.
-  // bullmq parses only cron patterns written in our code (queues.ts, *.jobs.ts), never user input. AF-20261222-06.
-  { id: 'GHSA-r9w7-75q6-r884', until: '2027-02-28', why: 'bullmq 5 nested cron-parser 4.x, code-constant patterns only' },
-];
+export const ACCEPTED = [];
 
 export function unaccepted(audit, accepted = ACCEPTED, today = new Date().toISOString().slice(0, 10)) {
   const live = new Set(accepted.filter(a => a.until >= today).map(a => a.id));

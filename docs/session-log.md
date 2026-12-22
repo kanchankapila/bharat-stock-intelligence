@@ -13186,3 +13186,9 @@ Closed AF-20261127-06, AF-20261120-02 and AF-20261119-24 on live reads (11:22-11
 - 59% of Sell labels since 2026-11-06 were made by a risk penalty from a Hold or Buy score. They show no direction (AF-20261030-05, evidence added).
 - New: the nightly mover report never grades a session whose run was lost; 11-13 and 12-18 are missing (AF-20261221-21, needs the owner).
 - Read-only: no scoring change and no database write.
+
+## 2026-12-22 (Claude) - BullMQ 5 to 6 (AF-20261222-08)
+
+- Every schedule is now a BullMQ Job Scheduler with a stable id; `bullmq` 6.9.0 in the lockfile, not deployed yet. The `cron-parser` exception of AF-20261222-06 is gone.
+- Rehearsed with the 77 production schedules on a throwaway Redis, including a second boot, an orphaned job and a rollback. Table in `research/out/bullmq-v6-migration-20261222/README.md`.
+- Mocked tests passed while every interval job would have fired at each restart. When a library changes its semantics, run the real library on real data before trusting a mock.

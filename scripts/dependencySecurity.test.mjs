@@ -38,19 +38,16 @@ describe('dependency security and test-runner migration', () => {
     expect(live).not.toHaveProperty('globalSetup');
   });
 
-  it('locks the patched parse5 and cron-parser; the only old cron-parser is bullmq 5 and its exception expires', async () => {
+  it('locks only patched copies of parse5 and cron-parser', () => {
     const at = (v, major, minor, patch) => {
       const [a, b, c] = v.split('.').map(Number);
       return a > major || (a === major && (b > minor || (b === minor && c >= patch)));
     };
     const copies = name => Object.entries(lock.packages).filter(([p]) => p.endsWith(`node_modules/${name}`));
-    for (const [, p] of copies('parse5')) expect(at(p.version, 8, 1, 1)).toBe(true);
-    expect(at(lock.packages['node_modules/cron-parser'].version, 5, 10, 1)).toBe(true);
-    const old = copies('cron-parser').filter(([, p]) => !at(p.version, 5, 10, 1)).map(([path]) => path);
-    expect(old).toEqual(['node_modules/bullmq/node_modules/cron-parser']);
-    const { ACCEPTED } = await import('./securityCheck.mjs');
-    const exception = ACCEPTED.find(a => a.id === 'GHSA-r9w7-75q6-r884');
-    expect(exception?.until <= '2027-03-31').toBe(true);
+    for (const [name, ...min] of [['parse5', 8, 1, 1], ['cron-parser', 5, 10, 1]]) {
+      expect(copies(name).length).toBeGreaterThan(0);
+      expect(copies(name).filter(([, p]) => !at(p.version, ...min)).map(([path]) => path)).toEqual([]);
+    }
   });
 
   it('makes registry audit failures a CI failure rather than an advisory-only report', () => {

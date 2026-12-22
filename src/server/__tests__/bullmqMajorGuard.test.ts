@@ -2,29 +2,25 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-// AF-20261004-05: every scheduled job here is registered through BullMQ's legacy repeatable-job
-// APIs (repeat: { pattern } and the matching remove calls). That is accepted debt, not a defect, as
-// long as BullMQ stays on major 5. A v6 upgrade must first migrate the registrations to
-// stable-ID Job Schedulers (upsertJobScheduler) behind parity tests, so this fails the day
-// package.json or the installed package reaches major 6 and sends whoever upgrades to that row.
+// AF-20261222-08: schedules are Job Schedulers and the stored entries are in that form. BullMQ 6 is the
+// tested major; a 7 needs its own breaking-change review and a rehearsal against a copy of the schedules
+// (research/out/bullmq-v6-migration-20261222/README.md). Replaces the v5 pin of AF-20261004-05.
 const ROOT = join(__dirname, '..', '..', '..');
-const major = (v: string) => Number(/(\d+)\./.exec(v.replace(/^[^\d]*/, ''))?.[1]);
+const read = (f: string) => JSON.parse(readFileSync(join(ROOT, f), 'utf8'));
 
-describe('bullmq stays on major 5 until the Job Scheduler migration lands', () => {
-  it('package.json does not allow major 6 or later', () => {
-    const range = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).dependencies.bullmq as string;
-    expect(range, 'bullmq missing from dependencies').toBeTruthy();
-    expect(range, 'an open-ended range (>=, *, latest) would let a v6 in').toMatch(/^[\^~]?5\./);
+describe('bullmq stays on the rehearsed major', () => {
+  it('package.json allows major 6 only', () => {
+    expect(read('package.json').dependencies.bullmq).toMatch(/^[\^~]?6\./);
   });
 
-  it('the installed package is major 5', () => {
-    const installed = JSON.parse(readFileSync(join(ROOT, 'node_modules', 'bullmq', 'package.json'), 'utf8')).version as string;
-    expect(major(installed), `installed bullmq ${installed}: migrate to upsertJobScheduler first (AF-20261004-05)`).toBe(5);
+  it('the lockfile resolves one bullmq, on major 6', () => {
+    const copies = Object.entries(read('package-lock.json').packages as Record<string, { version: string }>)
+      .filter(([path]) => path.endsWith('node_modules/bullmq')).map(([, p]) => p.version);
+    expect(copies).toHaveLength(1);
+    expect(copies[0]).toMatch(/^6\./);
   });
 
-  it('the helper reads a major from a range or a version', () => {
-    expect(major('^5.76.7')).toBe(5);
-    expect(major('6.0.1')).toBe(6);
-    expect(major('~5.1.0')).toBe(5);
+  it('ioredis is a direct dependency, because bullmq 6 no longer installs it', () => {
+    expect(read('package.json').dependencies.ioredis).toBeTruthy();
   });
 });
