@@ -13281,3 +13281,9 @@ Origin: the owner asked whether the critical `.md` files are correct and not sta
 - Fixed on a branch: news between the evening publication and 05:30 IST (all weekend after a Friday run) was never flagged (AF-20261222-60); a refused alert was recorded as sent, and an empty 09:15 cancelled the opening summary (AF-20261222-61).
 - Do the alerts predict anything? Frozen test, run once on production 14:17 IST, valid: none of the four types is proven at one session (AF-20261222-62). No score changes.
 - Production log, 35 days: no message was refused and the opening summary went out on every session since 2026-11-27, so AF-20261222-61 closes a gap that had not yet done harm.
+
+## 2026-12-22 (Claude, cloud) - memory review of the server's caches
+
+- PR 171 merged as f4758f1b. Every module-level cache in `src/server` was read for growth without a limit. The shared cache kept long-lived answers in the server although Redis had them (AF-20261222-47). No measured leak yet: that needs readings hours apart.
+- Two lifetimes were given in milliseconds to a function that counts seconds (AF-20261222-48).
+- The query that fails on `computed_at = CURRENT_DATE` is not in this repository or its history (AF-20261222-49).
