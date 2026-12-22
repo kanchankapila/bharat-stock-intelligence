@@ -502,6 +502,23 @@ describe('individual evaluate() functions', () => {
     expect(r.detail).not.toMatch(/predates calib_slope/);
   });
 
+  it('regime-edge-trust-floor passes when different measured slopes are all zero or below (live 2026-12-21)', () => {
+    // Different slopes on 55k-62k rows each are a measurement, not a stuck panel: win_probability is
+    // uninformative everywhere, and shrinking it to 0.5 is the gate working.
+    const row = {
+      breached_count: 1, ready_count: 2, latest_computed_at: now.toISOString(), adjustment_enabled: true,
+      worst_breached_auc: 0.469, min_ready_auc: 0.469, max_ready_auc: 0.555, global_auc: 0.532,
+      min_ready_slope: -0.146, max_ready_slope: -0.0032, global_slope: -0.1097,
+    };
+    const r = byId('regime-edge-trust-floor').evaluate(row, now);
+    expect(r.status).toBe('pass');
+    expect(r.detail).toMatch(/win_probability adds nothing to any score/);
+    // One value everywhere is still the stuck-panel signature, and an unapplied shrink is still a failure.
+    expect(byId('regime-edge-trust-floor').evaluate(
+      { ...row, min_ready_slope: -0.1, max_ready_slope: -0.1, global_slope: -0.1 }, now).status).toBe('warn');
+    expect(byId('regime-edge-trust-floor').evaluate({ ...row, adjustment_enabled: false }, now).status).toBe('fail');
+  });
+
   it('regime-edge-trust-floor SQL exposes both the AUC and the calib_slope range', () => {
     const sql = byId('regime-edge-trust-floor').sql!;
     expect(sql).toMatch(/min_ready_slope/);
@@ -1313,6 +1330,7 @@ describe('audit regression guards (2026-08-11)', () => {
     // never ranked), which pinned the check at a byte-identical 145/2002 for 382 runs.
     const c = find('technical-composite-age');
     expect(c.sql).toContain('nse_stocks');
+    expect(c.sql).toContain('n.core_universe');       // only served names are refreshed
     expect(c.sql).toContain("n.status = 'ACTIVE'");   // renamed-away rows (LTIM, TATAMOTORS) stay INACTIVE in nse_stocks
     const r = c.evaluate({ total: 1859, stale: 2, sample: 'AAA BBB' }, now);
     expect(r.status).toBe('pass');

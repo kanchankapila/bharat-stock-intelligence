@@ -1228,6 +1228,8 @@ def _resolve_unified_batch(
 
         if nphit:
             next_trading_day = nphit[0]
+            if _awaiting_rescale(entry, float(nphit[1] or 0), next_trading_day):
+                continue
             # Override original entry with the realistic next-day open price
             entry = float(nphit[1])
         else:
@@ -1371,12 +1373,24 @@ def _resolve_unified_batch(
             'last_key': (pending[-1][2], pending[-1][0])}
 
 
+def _awaiting_rescale(level: float, next_open: float, next_day) -> bool:
+    """True when the entry open is > 20% from the signal-day level and only days old. On a split's first evening the
+    older bars are not rescaled yet, so a stop on the old basis would grade against an entry on the new one
+    (AF-20261222-03). A gap still there after 5 days is real and is graded."""
+    if not level or not next_open or abs(next_open / level - 1) <= BASIS_SEAM_MIN:
+        return False
+    return (datetime.date.today() - datetime.date.fromisoformat(str(next_day)[:10])).days < 5
+
+
 def _intraday_bars(sym: str, start: str, end: str):
-    """15m bars for grading. Stored zero-priced rows would trigger any stop (AF-20261221-05)."""
+    """15m bars for grading. Stored zero-priced rows would trigger any stop (AF-20261221-05), and so would the
+    placeholder bars a vendor sends for a stock that has stopped trading: use only days with a good daily bar."""
     return query_all("""
-        SELECT datetime, high, low, close FROM intraday_ohlcv
+        SELECT datetime, high, low, close FROM intraday_ohlcv i
         WHERE symbol = ? AND datetime >= ? AND datetime <= ? AND interval = '15m'
           AND open > 0 AND high > 0 AND low > 0 AND close > 0
+          AND EXISTS (SELECT 1 FROM stock_ohlcv o WHERE o.symbol = i.symbol AND COALESCE(o.is_suspect, 0) = 0
+                      AND CAST(o.date AS date) = CAST(i.datetime AT TIME ZONE 'Asia/Kolkata' AS date))
         ORDER BY datetime ASC
     """, (sym, start, end))
 
@@ -1651,6 +1665,8 @@ def resolve_recommendation_log(
         # price a reader of the published rec could trade, like the signal resolvers. The stop and
         # target stay the published levels.
         if next_row and next_row[1] and float(next_row[1]) > 0:
+            if _awaiting_rescale(entry, float(next_row[1]), next_trading_day):
+                continue
             entry = float(next_row[1])
         if not entry:
             continue

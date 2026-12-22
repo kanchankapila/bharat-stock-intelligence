@@ -261,9 +261,8 @@ Overall Probability: ${Math.min(100, Math.max(0, scores.composite)).toFixed(0)}%
 // Trendlyne's advanced-technical endpoint has a cumulative per-session WAF allowance of roughly
 // 131-150 requests. Attempting the whole universe is therefore not "more complete": it guarantees
 // one HTTP 405 and marks the entire quant job failed after useful rows have already been written.
-// Stay below the measured floor and rotate stalest-first. At 110 names/trading day, the current
-// 1,860-name mapped universe completes a full refresh cycle in about 17 trading sessions, inside
-// the 30-day age guard on technical_composite_scores.
+// Stay below the measured floor and rotate stalest-first through the served core names, which takes
+// about 9 trading sessions at 110 a day. The full list took 21, and lost nights pushed it past 30 days.
 export const DEFAULT_TRENDLYNE_TA_DAILY_SLICE = 110;
 
 export async function syncTrendlyneTechnicals(maxSymbols?: number) {
@@ -281,7 +280,16 @@ export async function syncTrendlyneTechnicals(maxSymbols?: number) {
   } catch (e) {
     console.warn(`[TRENDLYNE TECHNICALS] could not read sync ages; using list order: ${(e as Error).message}`);
   }
-  const stocks = [...getAllStocks()].sort(
+  // Served names only, like every per-stock fetcher that uses core_universe.core_only() (AF-20261220-01).
+  // The same floor applies: a broken flag costs coverage of the order, never data.
+  let core = new Set<string>();
+  try {
+    core = new Set((await dbAll<{ symbol: string }>(
+      'SELECT symbol FROM nse_stocks WHERE core_universe')).map(r => r.symbol));
+  } catch (e) {
+    console.warn(`[TRENDLYNE TECHNICALS] could not read core_universe; using every name: ${(e as Error).message}`);
+  }
+  const stocks = getAllStocks().filter(s => core.size < 500 || core.has(s.symbol)).sort(
     (a, b) => (lastSynced.get(a.symbol) ?? 0) - (lastSynced.get(b.symbol) ?? 0));
   const configuredLimit = maxSymbols ?? Number(
     process.env.TRENDLYNE_TA_DAILY_SLICE || DEFAULT_TRENDLYNE_TA_DAILY_SLICE,

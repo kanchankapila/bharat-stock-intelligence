@@ -461,6 +461,19 @@ let lastBulkFetchTime = 0;
 let refreshRunning = false;
 let hasFetchedOnce = false;
 
+/** Drops names NSE has removed: their vendor quotes are frozen or rebased (MITTAL led Gainers at +900%). Fails open. */
+export async function dropUnlisted(quotes: MarketData[]): Promise<MarketData[]> {
+  try {
+    const gone = new Set((await dbAll<{ symbol: string }>(
+      `SELECT symbol FROM nse_stocks
+        WHERE status = 'DELISTED' OR (status = 'INACTIVE' AND admission_reason = 'absent_from_official_nse_equity_master')`,
+    )).map((r) => r.symbol));
+    return quotes.filter((q) => !gone.has(q.symbol));
+  } catch {
+    return quotes;
+  }
+}
+
 async function runBulkRefresh(): Promise<void> {
   if (refreshRunning) return;
 
@@ -474,7 +487,7 @@ async function runBulkRefresh(): Promise<void> {
 
   refreshRunning = true;
   try {
-    const freshData = await fetchAllLiveStocks();
+    const freshData = await dropUnlisted(await fetchAllLiveStocks());
     if (freshData.length === 0) {
       console.warn("[LIVE DATA] Refresh returned no quotes; keeping existing cache/mirror.");
       return;

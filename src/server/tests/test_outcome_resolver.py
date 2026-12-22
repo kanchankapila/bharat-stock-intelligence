@@ -1209,6 +1209,45 @@ def test_a_zero_price_intraday_bar_does_not_stop_out_a_trade(monkeypatch):
     assert ret > 0
 
 
+def test_intraday_bars_of_a_suspect_day_are_not_graded(monkeypatch):
+    """AF-20261222-02: MITTAL stopped trading on 2026-12-14; the vendor kept sending flat bars at ten times the price,
+    which booked a STOP_LOSS and a -900% excursion. The daily bars of those days were already marked suspect."""
+    import outcome_resolver
+    conn = make_reclog_db()
+    conn.execute("CREATE TABLE intraday_ohlcv (symbol TEXT, datetime TIMESTAMPTZ, interval TEXT, "
+                 "open REAL, high REAL, low REAL, close REAL)")
+    monkeypatch.setattr(outcome_resolver, "query_all", lambda sql, p=(): conn.execute(sql, p).fetchall())
+    for day, price, suspect in (("2026-12-14", 0.9, 0), ("2026-12-16", 8.9, 1)):
+        conn.execute("INSERT INTO stock_ohlcv (symbol,date,open,high,low,close,volume,is_suspect) VALUES ('MIT',?,?,?,?,?,1000,?)",
+                     (day, price, price, price, price, suspect))
+        conn.execute("INSERT INTO intraday_ohlcv VALUES ('MIT',?,'15m',?,?,?,?)", (f"{day}T10:00:00+05:30", price, price, price, price))
+    conn.commit()
+    # 12-18: a placeholder intraday bar and no daily bar at all.
+    conn.execute("INSERT INTO intraday_ohlcv VALUES ('MIT','2026-12-18T10:00:00+05:30','15m',8.9,8.9,8.9,8.9)")
+    conn.commit()
+    bars = outcome_resolver._intraday_bars("MIT", "2026-12-14T09:15:00+05:30", "2026-12-18T15:30:00+05:30")
+    assert [round(float(b[1]), 1) for b in bars] == [0.9]
+
+
+@pytest.mark.parametrize("days_ago, expected", [(1, "PENDING"), (12, "LOSS")])
+def test_a_split_evening_is_not_graded_until_the_older_bars_are_rescaled(days_ago, expected):
+    """AF-20261222-03: SPAL's call of 12-09 was graded on the evening of its 12-10 split: entry 197.9 (new basis), stop
+    953.83 (old basis), booked as a +382% WIN. A gap that is still there days later is real and is graded."""
+    from outcome_resolver import resolve_recommendation_log
+    conn = make_reclog_db()
+    signal_day = datetime.date.today() - datetime.timedelta(days=days_ago + 1)
+    for i in range(15, -1, -1):
+        conn.execute("INSERT INTO stock_ohlcv (symbol,date,open,high,low,close,volume) VALUES ('SPL',?,984,990,980,984,100000)",
+                     ((signal_day - datetime.timedelta(days=i)).isoformat(),))
+    conn.execute("INSERT INTO stock_ohlcv (symbol,date,open,high,low,close,volume) VALUES ('SPL',?,198,234,150,160,100000)",
+                 ((signal_day + datetime.timedelta(days=1)).isoformat(),))
+    conn.execute("INSERT INTO recommendation_log (symbol, signal_date, entry_price, horizon_days, outcome) "
+                 "VALUES ('SPL', ?, 984, 1, 'PENDING')", (signal_day.isoformat(),))
+    conn.commit()
+    resolve_recommendation_log(conn, horizon_days=1, dry_run=False)
+    assert conn.execute("SELECT outcome FROM recommendation_log WHERE symbol='SPL'").fetchone()[0] == expected
+
+
 def test_recommendation_log_targeted_regrade_collects_and_writes_nothing():
     """AF-20261221-05 repair: `keys` regrades resolved rows into `sink` without touching them."""
     from outcome_resolver import resolve_recommendation_log

@@ -56,6 +56,22 @@ describe('syncTrendlyneTechnicals vendor-block handling', () => {
     expect(mockFetchTechnical.mock.calls[0][0]).toBe('BBB');
   });
 
+  it('spends the allowance on served names only, and on every name when the flag looks broken', async () => {
+    // 2026-12-22: 219 of 936 core composites were 30+ days old while the slice kept visiting names that are never served.
+    const core = Array.from({ length: 500 }, (_, i) => ({ symbol: `CORE${i}` }));
+    mockGetAllStocks.mockReturnValue([{ symbol: 'UNSERVED' }, ...core]);
+    mockFetchTechnical.mockImplementation(async () => { markTrendlyneTaBlocked('405'); return null; });
+    mockDbAll.mockImplementation((async (sql: string) => (sql.includes('core_universe') ? core : [])) as any);
+    await expect(syncTrendlyneTechnicals()).rejects.toThrow(/TA vendor block/);
+    expect(mockFetchTechnical.mock.calls[0][0]).toBe('CORE0');
+
+    _resetTrendlyneTaCircuitForTests();
+    mockFetchTechnical.mockClear();
+    mockDbAll.mockImplementation((async (sql: string) => (sql.includes('core_universe') ? core.slice(0, 3) : [])) as any);
+    await expect(syncTrendlyneTechnicals()).rejects.toThrow(/TA vendor block/);
+    expect(mockFetchTechnical.mock.calls[0][0]).toBe('UNSERVED');
+  });
+
   it('completes a bounded stalest-first slice below the measured vendor allowance', async () => {
     const universe = Array.from(
       { length: DEFAULT_TRENDLYNE_TA_DAILY_SLICE + 7 },

@@ -2721,7 +2721,7 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
   },
   {
     id: 'technical-composite-age',
-    label: 'technical_composite_scores rows older than 30 days (scoring_engine consumes them with no age guard)',
+    label: 'Served names: technical_composite_scores rows older than 30 days (scoring_engine consumes them with no age guard)',
     category: 'scoring',
     critical: false,
     // AF-20261003-02: the TS Trendlyne TA writer is throttled by the vendor's cumulative request
@@ -2733,10 +2733,11 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
     // zeroing or substituting stale rows is not justified -- but the exposure must be visible.
     // ACTIVE listed symbols only (AF-20261120-05): rows for names that left nse_stocks or were renamed
     // away are never refreshed or ranked, and 145 of them pinned this check at a byte-identical count.
+    // Served names only since 2026-12-22: the refresh visits no others.
     sql: `SELECT COUNT(*) AS total,
                  COUNT(*) FILTER (WHERE t.last_updated < NOW() - INTERVAL '30 days') AS stale,
                  STRING_AGG(t.symbol, ' ' ORDER BY t.symbol) FILTER (WHERE t.last_updated < NOW() - INTERVAL '30 days') AS sample
-          FROM technical_composite_scores t JOIN nse_stocks n ON n.symbol = t.symbol AND n.status = 'ACTIVE'`,
+          FROM technical_composite_scores t JOIN nse_stocks n ON n.symbol = t.symbol AND n.status = 'ACTIVE' AND n.core_universe`,
     evaluate: (row) => {
       const total = Number(row?.total) || 0;
       const stale = Number(row?.stale) || 0;
@@ -3477,10 +3478,15 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
         ? slopes
         : nums([row?.min_ready_auc, row?.max_ready_auc, row?.global_auc]);
       const weightsAll = gateAucs.map(edgeWeight);
+      // Different slopes that are all <= 0 are a measured answer (no usable information anywhere), and a weight
+      // of 0 is the gate working. One identical slope everywhere is still a stuck panel.
+      const measuredNoEdge = usingSlope && Math.max(...slopes) <= 0 && Math.max(...slopes) - Math.min(...slopes) > 1e-6;
+      const noEdgeNote = measuredNoEdge
+        ? ` Every slope is zero or negative, so win_probability adds nothing to any score.` : '';
       if (gateAucs.length > 0) {
         const weights = weightsAll;
         const spread = Math.max(...weights) - Math.min(...weights);
-        if (spread === 0) {
+        if (spread === 0 && !measuredNoEdge) {
           const w = weights[0];
           const range = `${Math.min(...gateAucs).toFixed(4)}..${Math.max(...gateAucs).toFixed(4)}`;
           return {
@@ -3548,7 +3554,7 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
                   (usingSlope
                     ? `weights come from the measured calib_slope, applying ${appliedRange}.`
                     : `regime_edge_weight = clip((auc-0.5)/0.05, 0, 1).`) +
-                  ` Mitigation verified live; no action.`,
+                  ` Mitigation verified live; no action.` + noEdgeNote,
         };
       }
       return {
@@ -3556,7 +3562,7 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
         detail: usingSlope
           ? `All ${readyCount} ready regime(s) are being shrunk by their MEASURED calib_slope, ` +
             `applying weights ${appliedRange} (w<1 = win_probability is over-confident there). ` +
-            `The 0.55 AUC floor is reported for continuity but is no longer in the weight path.`
+            `The 0.55 AUC floor is reported for continuity but is no longer in the weight path.` + noEdgeNote
           : `All ${readyCount} regime(s) with sufficient history clear the 0.55 live-edge trust floor.`,
       };
     },
