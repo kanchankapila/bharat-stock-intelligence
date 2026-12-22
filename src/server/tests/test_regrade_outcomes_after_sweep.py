@@ -8,6 +8,8 @@ import sys
 
 import pytest
 
+from pg_test_support import write_fake_dump
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 from pg_test_support import pg_memory_conn  # noqa: E402
 
@@ -61,9 +63,7 @@ def _bars(conn, sym, exit_bar):
 
 @pytest.fixture
 def dump(tmp_path):
-    p = tmp_path / 'x.dump'
-    p.write_bytes(b'PGDMP\x01\x0e\x00' + b'\x00' * 64)
-    return str(p)
+    return write_fake_dump(tmp_path, 'signal_outcomes', 'unified_signal_outcomes')
 
 
 @pytest.fixture

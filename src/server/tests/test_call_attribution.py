@@ -84,3 +84,40 @@ def test_stop_study_reports_the_dip_most_winners_survived():
     # -2.8%, would claim only 20% of winners went deeper). The loser's -20% is not counted.
     assert -8.5 < st["winner_mae_p80_pct"] < -8.0
     assert st["winners_whose_mae_crossed_stop"] == 0.8      # dips of -3%..-10% reached a -3% stop
+
+
+def _split_panel(sessions):
+    return pd.DataFrame({"date": sessions[0], "symbol": ["SPLIT", "PEER1", "PEER2"], "classification": ["Buy", "Hold", "Hold"],
+                         "unified_score": [80, 1, 1], "sector": "IT", "regime": "SIDEWAYS", "adt": 2e8,
+                         "stop_loss": [950.0, np.nan, np.nan], "target_1": [1100.0, np.nan, np.nan],
+                         "fwd_5": [0.01, 0.01, 0.01], "fwd_10": 0.0})
+
+
+def test_a_later_split_does_not_turn_the_published_stop_into_a_stop_hit():
+    # Published at Rs 1000 with a 950 stop; a later 10:1 split rewrote every stored bar to Rs 100.
+    sessions = pd.DatetimeIndex(pd.bdate_range("2026-11-02", periods=14))
+    b = {"SPLIT": pd.DataFrame({"open": 100.0, "high": 101.0, "low": 99.0, "close": 100.0}, index=sessions)}
+    out = CA.attribute(_split_panel(sessions), b, sessions, 5, COST, {}, {("SPLIT", sessions[0]): 1000.0})
+    r = out.iloc[0]
+    assert not r["stop_hit"] and not r["target_hit"]
+    assert round(r["stop_dist"], 6) == -0.05
+    assert r["cause"] == "COST"
+
+
+def test_a_small_vendor_gap_leaves_the_published_stop_alone():
+    assert CA.price_basis(97.0, 100.0) == 1.0
+    assert CA.price_basis(100.0, None) == 1.0 and CA.price_basis(None, 100.0) == 1.0
+    assert CA.price_basis(100.0, 1000.0) == 0.1
+
+
+def test_raw_closes_prefer_the_eq_series():
+    from pg_test_support import pg_memory_conn
+    con = pg_memory_conn()
+    con.execute("CREATE TABLE nse_universe_history (date DATE, symbol TEXT, series TEXT, close DOUBLE PRECISION)")
+    con.executemany("INSERT INTO nse_universe_history VALUES (?,?,?,?)",
+                    [("2026-11-02", "A", "BL", 990.0), ("2026-11-02", "A", "EQ", 1000.0), ("2026-11-02", "B", "BE", 50.0)])
+    con.commit()
+    got = CA.load_raw_closes(con, {"A", "B"}, "2026-11-01")
+    con.close()
+    d = pd.Timestamp("2026-11-02")
+    assert got == {("A", d): 1000.0, ("B", d): 50.0}

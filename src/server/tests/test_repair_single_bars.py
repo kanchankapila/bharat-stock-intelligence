@@ -7,6 +7,8 @@ from datetime import date
 
 import pytest
 
+from pg_test_support import write_fake_dump
+
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
 
 
@@ -64,9 +66,7 @@ def test_rebase_phantom_needs_a_quarantined_mixed_basis_bar():
 
 @pytest.fixture
 def dump(tmp_path):
-    p = tmp_path / 'stock_ohlcv.dump'
-    p.write_bytes(b'PGDMP\x01\x0e\x00' + b'\x00' * 64)
-    return str(p)
+    return write_fake_dump(tmp_path, 'stock_ohlcv')
 
 
 def _seed(conn):

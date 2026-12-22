@@ -38,7 +38,7 @@ import sys
 import numpy as np
 import pandas as pd
 
-from accuracy_shadow_arms import reblend_no_ml
+from accuracy_shadow_arms import load_ranker_vix, reblend_no_ml, weight_regime
 from db_compat import connect
 from forward_test_report import apply_protocol_start, latest_call_per_session, load_sessions
 
@@ -147,6 +147,7 @@ def _load(con, since: str, sessions: pd.DatetimeIndex):
     for c in ("unified_score", "ml_score", "confluence_score", "technical_score", "breakout_score"):
         calls[c] = pd.to_numeric(calls[c], errors="coerce")
     calls = apply_protocol_start(latest_call_per_session(calls, sessions), since)
+    calls["regime"] = weight_regime(calls["regime"], calls["generated_at"], load_ranker_vix(con))
     calls["published"] = calls["unified_score"]
     calls["reblend_no_ml"] = reblend_no_ml(calls)
     px = pd.DataFrame(con.execute(

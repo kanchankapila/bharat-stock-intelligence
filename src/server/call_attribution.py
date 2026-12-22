@@ -38,6 +38,7 @@ import pandas as pd
 
 import forward_test_report as F
 from factor_edge import MIN_DATES_RELIABLE, _effective_dates
+from outcome_resolver import BASIS_SEAM_MIN
 from plan_rule_measure import load_ex_dates
 
 KEY = "call_attribution_summary"
@@ -134,10 +135,22 @@ def summarise(att: pd.DataFrame, horizon: int) -> dict:
     return out
 
 
+def price_basis(adjusted: float | None, raw: float | None) -> float:
+    """Factor taking a price published on a session to today's back-adjusted bars. 1.0 unless the two closes differ
+    by more than BASIS_SEAM_MIN: a smaller gap is vendor noise, not a corporate action."""
+    if not adjusted or not raw or not (adjusted > 0 and raw > 0):
+        return 1.0
+    f = adjusted / raw
+    return f if abs(f - 1) > BASIS_SEAM_MIN else 1.0
+
+
 def attribute(panel: pd.DataFrame, bars: dict, sessions: pd.DatetimeIndex, horizon: int, cost: float,
-              ex_dates: dict) -> pd.DataFrame:
+              ex_dates: dict, raw_closes: dict | None = None) -> pd.DataFrame:
     """panel: one row per (date, symbol) of the liquid ranked universe with classification, sector, regime, adt,
-    stop_loss, target_1, fwd_{h}, fwd_{2h}. bars: symbol -> DataFrame(date index; open, high, low, close)."""
+    stop_loss, target_1, fwd_{h}, fwd_{2h}. bars: symbol -> DataFrame(date index; open, high, low, close).
+    raw_closes: (symbol, call session) -> the unadjusted exchange close. The bars are rewritten by every later split
+    or bonus while the published stop and target are not, so both are moved onto the bars' basis first."""
+    raw_closes = raw_closes or {}
     h, h2 = f"fwd_{horizon}", f"fwd_{2 * horizon}"
     p = panel.copy()
     p["u"] = p.groupby("date")[h].transform("mean")
@@ -160,6 +173,8 @@ def attribute(panel: pd.DataFrame, bars: dict, sessions: pd.DatetimeIndex, horiz
                           and first["open"] > float(prev.iloc[-1]))
         stop = float(r.stop_loss) if r.stop_loss == r.stop_loss and r.stop_loss else None
         target = float(r.target_1) if r.target_1 == r.target_1 and r.target_1 else None
+        basis = price_basis(b["close"].get(r.date) if b is not None else None, raw_closes.get((r.symbol, r.date)))
+        stop, target = stop and stop * basis, target and target * basis
         ps = path_stats(hold, entry, stop, target)
         lo, hi = sessions[i + 1].date(), sessions[i + horizon].date()
         fwd, fwd2 = float(getattr(r, h)), getattr(r, h2)
@@ -209,6 +224,17 @@ def load_bars(con, symbols, start: str) -> dict:
     return {s: g.set_index("date")[["open", "high", "low", "close"]] for s, g in df.groupby("symbol")}
 
 
+def load_raw_closes(con, symbols, start: str) -> dict:
+    if not symbols:
+        return {}
+    syms = sorted(symbols)
+    ph = ",".join("?" for _ in syms)
+    rows = con.execute(f"SELECT DISTINCT ON (symbol, date) symbol, date, close FROM nse_universe_history "
+                       f"WHERE symbol IN ({ph}) AND date >= ? AND close > 0 "
+                       "ORDER BY symbol, date, (series <> 'EQ'), series", (*syms, start)).fetchall()
+    return {(s, pd.Timestamp(d)): float(c) for s, d, c in rows}
+
+
 def run(con, since: str, horizon: int) -> tuple[pd.DataFrame, dict]:
     sessions = F.load_sessions(con)
     calls = F.apply_protocol_start(F.latest_call_per_session(load_calls(con, since), sessions), since)
@@ -219,7 +245,8 @@ def run(con, since: str, horizon: int) -> tuple[pd.DataFrame, dict]:
     start = (pd.Timestamp(since) - pd.Timedelta(days=10)).strftime("%Y-%m-%d")
     bars = load_bars(con, set(buys["symbol"]), start)
     cost = 2 * F.PROTOCOL["cost_per_side"]
-    att = attribute(panel, bars, sessions, horizon, cost, load_ex_dates(con, since))
+    att = attribute(panel, bars, sessions, horizon, cost, load_ex_dates(con, since),
+                    load_raw_closes(con, set(buys["symbol"]), start))
     summary = {"since": since, "horizon": horizon, "cost_round_trip": cost,
                "generated_at": datetime.datetime.now().isoformat(timespec="seconds"), **summarise(att, horizon)}
     return att, summary

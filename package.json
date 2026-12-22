@@ -59,6 +59,7 @@
     "doc:numbers": "node scripts/docNumbers.mjs",
     "doc:numbers:check": "node scripts/docNumbers.mjs --check",
     "findings:check": "node scripts/checkFindingsLedger.mjs && node scripts/checkSharedBacklog.mjs",
+    "scorecard:claude": "node scripts/claudeScorecard.mjs",
     "backlog:check": "node scripts/checkSharedBacklog.mjs",
     "security:check": "node scripts/securityCheck.mjs",
     "deploy:pull": "node scripts/deploy_on_pull.mjs --pull",

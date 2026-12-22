@@ -9,6 +9,8 @@ from datetime import date, timedelta
 
 import pytest
 
+from pg_test_support import write_fake_dump
+
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
 
 
@@ -244,9 +246,7 @@ def test_raw_lookup_uses_any_series_prefers_eq_and_follows_an_explicit_alias(pg_
 
 @pytest.fixture
 def dump(tmp_path):
-    p = tmp_path / 'stock_ohlcv.dump'
-    p.write_bytes(b'PGDMP\x01\x0e\x00' + b'\x00' * 64)
-    return str(p)
+    return write_fake_dump(tmp_path, 'stock_ohlcv')
 
 
 def test_apply_end_to_end_is_exact_and_idempotent(pg_conn, dump, monkeypatch):
