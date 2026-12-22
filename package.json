@@ -42,6 +42,7 @@
     "ml-api": "node -e \"const{spawnSync:s}=require('child_process');const py=process.platform==='win32'?'backend-python/venv/Scripts/python.exe':'backend-python/venv/bin/python';const r=s(py,['-u','src/server/python_api.py'],{stdio:'inherit',env:{...process.env,PYTHONUNBUFFERED:'1'}});if(r.error)process.stderr.write('[ml-api] spawn error: '+r.error.message+'\\n');process.exit(r.status??1);\"",
     "chatbot": "node -e \"const{spawnSync:s}=require('child_process');const py=process.platform==='win32'?'backend-python/venv/Scripts/python.exe':'backend-python/venv/bin/python';const r=s(py,['-u','src/server/chatbot/app.py'],{stdio:'inherit',env:{...process.env,PYTHONUNBUFFERED:'1'}});if(r.error)process.stderr.write('[chatbot] spawn error: '+r.error.message+'\\n');process.exit(r.status??1);\"",
     "build": "vite build",
+    "web:release": "node scripts/webRelease.mjs",
     "preview": "vite preview",
     "clean": "rm -rf dist",
     "lint": "tsc --noEmit",

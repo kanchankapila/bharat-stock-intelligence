@@ -68,7 +68,7 @@ testing requirements, and known broken sources.
 | `bqa-scheduler` | `bharat_alpha/src/bharat_alpha/cli.py` | — | Bharat Alpha pre-open capture scheduler |
 
 A change to server `.ts` or to a long-running Python service needs `pm2 restart <name>`. Python scripts that jobs
-spawn are read fresh on every run. Browser files (`.tsx`, `.css`) are served through Vite and are live as soon as they are saved.
+spawn are read fresh on every run. Browser files (`.tsx`, `.css`) go live through `npm run web:release` when `SERVE_FRONTEND=build` is set in `.env`; without it Vite serves them as soon as they are saved.
 
 ### Frontend — one v1 shell (2026-08-29 consolidation)
 

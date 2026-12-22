@@ -187,6 +187,17 @@ class TestPromotionGate:
         opt.run(dry_run=False, apply=True)
         assert calls == {'saved': True, 'applied_scoring': True, 'applied_screeners': True}
 
+    def test_live_weights_change_only_when_a_person_asks(self, monkeypatch):
+        """AF-20261222-40: the default run proposes. It used to write scoring_engine's weights even with --no-apply."""
+        result = {
+            'category_weights': {}, 'source_weights': {},
+            'optimised_test_objective': 0.60, 'baseline_test_objective': 0.55,
+            'baseline_win_rate': 0.5, 'optimised_win_rate': 0.6, 'improvement_pct': 9.1,
+        }
+        opt, calls = self._make_optimizer(monkeypatch, result)
+        opt.run()
+        assert calls == {'saved': True, 'applied_scoring': False, 'applied_screeners': False}
+
     def test_equal_holdout_score_is_not_treated_as_a_regression(self, monkeypatch):
         """A tie should still be allowed through -- only a strict regression blocks the write."""
         result = {

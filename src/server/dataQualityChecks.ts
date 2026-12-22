@@ -4439,6 +4439,34 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
       return { status: 'pass', detail: `Backup ${d} days old (full archive read at write time).` };
     },
   },
+  {
+    id: 'pg-backup-copy-recency',
+    label: 'A verified copy of the backup exists outside the backup disk',
+    category: 'infra',
+    critical: false,
+    // The nightly dump shares a disk with the database, so one disk failure loses both
+    // (AF-20261017-11). backup_pg.py copies it to PG_BACKUP_COPY_DIR and reads the copy back.
+    sql: `SELECT last_error, to_timestamp(last_success_at/1000) AS last_success_at
+            FROM job_heartbeat
+           WHERE job_name = 'pg-backup-copy'`,
+    evaluate: (row, now) => {
+      if (!row) {
+        return {
+          status: 'warn',
+          detail: 'No second copy has ever been made. Set PG_BACKUP_COPY_DIR in .env to a folder on another disk.',
+        };
+      }
+      const age = daysStale(row.last_success_at, now);
+      if (age == null || age > 52 / 24) {
+        return {
+          status: 'warn',
+          detail: `${age == null ? 'No second copy has ever succeeded' : `Last good second copy was ${age.toFixed(1)} days ago`}` +
+                  ` (${String(row.last_error ?? 'no error recorded').slice(0, 300)}).`,
+        };
+      }
+      return { status: 'pass', detail: `Second copy ${age.toFixed(1)} days old, read back after copying.` };
+    },
+  },
 
   // NOTE: 'deploy-drift' and 'port-drift' checks were removed 2026-08-29 (AF-20260829-17) —
   // their underlying pm2 cron_restart apps (deploy-drift-check, port-drift-check) were

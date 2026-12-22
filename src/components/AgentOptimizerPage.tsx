@@ -63,7 +63,7 @@ export function AgentOptimizerPage() {
               { label: 'Baseline Win Rate', value: `${latest.baseline_win_rate?.toFixed(1)}%` },
               { label: 'New Win Rate', value: `${latest.new_win_rate?.toFixed(1)}%` },
               { label: 'Weights Changed', value: latest.weights_changed ? `✓ ${Object.keys(changes).length} types` : '— none' },
-              { label: 'Full Optimizer', value: latest.full_optimizer_triggered ? '🔄 Triggered' : '— not needed' },
+              { label: 'Proposed For Review', value: latest.weights_changed ? '— none' : `${Object.keys(changes).length} types` },
             ].map(m => (
               <div key={m.label} className="v1-card p-4">
                 <p className="v1-data-label">{m.label}</p>
@@ -74,7 +74,7 @@ export function AgentOptimizerPage() {
 
           {Object.keys(changes).length > 0 && (
             <div className="v1-card p-5 overflow-x-auto">
-              <p className="v1-title-card mb-3">Weight Changes</p>
+              <p className="v1-title-card mb-3">{latest.weights_changed ? 'Weight Changes' : 'Proposed Weight Changes (not applied)'}</p>
               <table className="w-full text-sm">
                 <thead className="text-xs text-slate-400 border-b border-white/10 font-display uppercase tracking-wider">
                   <tr>

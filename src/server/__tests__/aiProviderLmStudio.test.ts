@@ -5,13 +5,20 @@ import { generateStockVerdict } from '../../services/lmStudioService';
 describe('LM Studio fallback (AF-20261202-04)', () => {
   afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 
-  it('picks lmstudio whenever it is configured (AWS keys and AI_PROVIDER still win)', () => {
+  it('picks lmstudio whenever it is configured (AI_PROVIDER still wins)', () => {
     expect(resolveAiProvider({ LM_STUDIO_BASE_URL: 'http://x/v1' } as any)).toBe('lmstudio');
     expect(resolveAiProvider({ LM_STUDIO_BASE_URL: 'http://x/v1', GEMINI_API_KEY: 'k' } as any)).toBe('lmstudio');
     expect(resolveAiProvider({ GEMINI_API_KEY: '  ', LM_STUDIO_BASE_URL: 'http://x/v1' } as any)).toBe('lmstudio');
     expect(resolveAiProvider({} as any)).toBe('gemini');
     expect(resolveAiProvider({ AI_PROVIDER: 'gemini', GEMINI_API_KEY: 'k', LM_STUDIO_BASE_URL: 'http://x/v1' } as any)).toBe('gemini');
     expect(resolveAiProvider({ AI_PROVIDER: 'gemini', GEMINI_API_KEY: '', LM_STUDIO_BASE_URL: 'http://x/v1' } as any)).toBe('lmstudio');
+  });
+
+  it('never picks the paid provider just because AWS keys exist (AF-20261222-41)', () => {
+    const aws = { AWS_ACCESS_KEY_ID: 'a', AWS_SECRET_ACCESS_KEY: 'b' };
+    expect(resolveAiProvider(aws as any)).toBe('gemini');
+    expect(resolveAiProvider({ ...aws, LM_STUDIO_BASE_URL: 'http://x/v1' } as any)).toBe('lmstudio');
+    expect(resolveAiProvider({ ...aws, AI_PROVIDER: 'bedrock' } as any)).toBe('bedrock');
   });
 
   it('parses a fenced, think-prefixed verdict and clamps confidence', async () => {

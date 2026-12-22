@@ -13267,3 +13267,9 @@ Origin: the owner asked whether the critical `.md` files are correct and not sta
 - NSE has not published the 2027 holidays (its own list read today). A nightly fetcher now loads them when it does (AF-20261221-09).
 - `timeFormat.test.ts` read the clock twice and failed on CI when a millisecond passed; its clock is now frozen.
 - 2026-12-22: renamed companies and 13 retired spellings (LARSEN, NESTLE) counted once in the factor and breakout panels, PR 164. Factor results did not move; the breakout before/after run follows (AF-20261222-10). The old ticker was also booked as a -100% loss at the rename.
+
+## 2026-12-22 (Claude, cloud) - safety fixes from the architecture review (AF-20261222-40 to -43)
+
+- Nothing on a schedule rewrites live weights any more; the optimiser agent reports proposals and the two optimisers run by hand. Scores are unchanged by this.
+- Added a checked frontend release (`npm run web:release`), an outside heartbeat, and a verified second backup copy. Each is off until its line is in `.env`.
+- Not run here: anything against production, and nothing on Windows.

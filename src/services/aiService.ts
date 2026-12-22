@@ -15,11 +15,11 @@ import {
 // AI-sourced signal path measured net-negative anyway — see measurement.md). No third local
 // option was added back in; bedrock/gemini were the only two providers. LM Studio (OpenAI-compatible,
 // runs on weekends) is used whenever LM_STUDIO_BASE_URL is set, a Gemini key or not (AF-20261202-04,
-// 2026-12-17: Gemini only when LM Studio is unconfigured); AI_PROVIDER overrides,
+// 2026-12-17: Gemini only when LM Studio is unconfigured). Bedrock is paid, so AWS keys alone never
+// select it, only AI_PROVIDER=bedrock (AF-20261222-41). AI_PROVIDER overrides,
 // except a 'gemini' with no key: that leftover .env line failed every profile sync (AF-20261220-03).
 export function resolveAiProvider(env: NodeJS.ProcessEnv = process.env): string {
   if (env.AI_PROVIDER && (env.AI_PROVIDER !== 'gemini' || env.GEMINI_API_KEY)) return env.AI_PROVIDER;
-  if (env.AWS_ACCESS_KEY_ID && env.AWS_SECRET_ACCESS_KEY) return 'bedrock';
   if (env.LM_STUDIO_BASE_URL) return 'lmstudio';
   return 'gemini';
 }
