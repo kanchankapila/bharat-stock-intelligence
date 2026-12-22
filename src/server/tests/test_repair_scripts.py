@@ -9,6 +9,8 @@ import os
 
 import pytest
 
+from pg_test_support import write_fake_dump
+
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
 
 
@@ -22,9 +24,8 @@ def _load(name):
 
 @pytest.fixture
 def dump(tmp_path):
-    p = tmp_path / 'tables.dump'
-    p.write_bytes(b'PGDMP\x01\x0e\x00' + b'\x00' * 64)
-    return str(p)
+    return write_fake_dump(tmp_path, 'stock_futures_oi_history', 'market_breadth', 'eps_surprise_history', 'technical_signals',
+                           'market_regimes', 'stock_ohlcv')
 
 
 def _q(conn, sql, params=()):

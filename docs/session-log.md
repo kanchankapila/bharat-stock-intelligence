@@ -13239,6 +13239,13 @@ Closed AF-20261127-06, AF-20261120-02 and AF-20261119-24 on live reads (11:22-11
 - LightGBM 4.6.0 against 4.7.0 (PR 159): with this repo's four parameter sets on synthetic data, 3 seeds each, predictions are identical and a model saved by 4.6.0 predicts the same in 4.7.0. Linux, CPU, Python 3.13; the Windows wheel and production data were not tested.
 - Nothing was read from or written to production.
 
+## 2026-12-22 (Claude, cloud) - checks on Claude's own work (AF-20261222-17, -18, -19)
+
+- The Stop gate accepted unverified work in nine ways (list in AF-20261222-17). It now reads the test summary in the output, not the exit status, and compares it with the last edit.
+- CI: the dependency check had been hiding the unit tests. 54 of 63 red `main` runs in December skipped vitest.
+- `npm run scorecard:claude` prints four weekly numbers. First reading: 26 of 48 `main` runs passed, 38 of 42 closed fixes say their test failed without the fix, 87 of 167 open findings are due a recheck. First blind re-check of 10 closed fixes: 8 hold, 1 unclear, 1 broken. The broken one (AF-20261029-95) let a data repair start with a backup that did not hold the data; the gate now checks tables, chunks and read-back.
+- Not run here: anything against production (cloud session).
+
 ## 2026-12-22 (Claude) - review of the recommendation engine and its learning loop
 
 - Read the path from score to grade to learning. The loop runs nightly and weekly, but it measures and proposes; no weight changes by itself, and no published edge is proven after costs.
