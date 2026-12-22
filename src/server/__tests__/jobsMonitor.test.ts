@@ -16,8 +16,8 @@ vi.mock('../queues', () => {
     getCompletedCount: vi.fn().mockResolvedValue(100),
     getFailedCount: vi.fn().mockResolvedValue(1),
     getDelayedCount: vi.fn().mockResolvedValue(0),
-    getRepeatableJobs: vi.fn().mockResolvedValue([
-      { key: 'test-key', name: 'test-job', cron: '0 0 * * *', next: 1774348800000 }
+    getJobSchedulers: vi.fn().mockResolvedValue([
+      { key: 'test-key', name: 'test-job', pattern: '0 0 * * *', next: 1774348800000 }
     ]),
     getJobs: vi.fn().mockResolvedValue([
       { id: '1', name: 'manual-test-job', progress: 50, timestamp: Date.now() }

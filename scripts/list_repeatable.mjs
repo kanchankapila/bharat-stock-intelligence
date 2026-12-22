@@ -9,7 +9,7 @@ const REDIS = {
 
 async function run() {
   const q = new Queue('ml-weekly-retrain', { connection: REDIS });
-  const repeatables = await q.getRepeatableJobs();
+  const repeatables = await q.getJobSchedulers();
   console.log(JSON.stringify(repeatables, null, 2));
   await q.close();
 }

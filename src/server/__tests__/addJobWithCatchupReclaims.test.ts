@@ -36,8 +36,9 @@ function makeOrphanJob(id: string, processedOn: number) {
 function fakeQueue(activeJobs: ReturnType<typeof makeOrphanJob>[] = []) {
   return {
     name: 'fake-queue',
-    getRepeatableJobs: vi.fn().mockResolvedValue([]),
-    removeRepeatableByKey: vi.fn(),
+    getJobSchedulers: vi.fn().mockResolvedValue([]),
+    removeJobScheduler: vi.fn(),
+    upsertJobScheduler: vi.fn(),
     drain: vi.fn(),
     add: vi.fn(),
     getJobs: vi.fn().mockImplementation((states: string[]) =>

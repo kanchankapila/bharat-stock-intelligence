@@ -169,7 +169,7 @@ export async function requeueOrphanedJob(
     // (a repeatable about to be replaced, the 2026-09-09 mover cron swap) must not suppress
     // the requeue -- "fires again at yesterday" covers nothing.
     try {
-      const repeatables = await queue.getRepeatableJobs();
+      const repeatables = await queue.getJobSchedulers();
       for (const r of repeatables) {
         if (r.name === name && typeof r.next === 'number' && r.next >= now &&
             r.next - now < ORPHAN_REQUEUE_SKIP_WINDOW_MS) {
@@ -305,12 +305,16 @@ export async function addJobWithCatchup(
   }
 
   const now = Date.now();
-  const repeatables = await queue.getRepeatableJobs();
+  // Job Schedulers, keyed by a stable id (AF-20261222-08). BullMQ 6 removed the legacy repeatable
+  // API; on 5.x getJobSchedulers also lists the legacy entries, and removeJobScheduler deletes
+  // them with their pending next run, so the first boot on this code converts every queue.
+  const schedulerId = opts.jobId || jobName;
+  const repeatables = await queue.getJobSchedulers();
   let staleNextMissed = false;
   for (const r of repeatables) {
-    if (r.id === opts.jobId || r.name === jobName) {
+    if (r.key === schedulerId || r.id === opts.jobId || r.name === jobName) {
       if (typeof r.next === 'number' && r.next < now) staleNextMissed = true;
-      await queue.removeRepeatableByKey(r.key);
+      await queue.removeJobScheduler(r.key);
     }
   }
 
@@ -336,11 +340,13 @@ export async function addJobWithCatchup(
     return;
   }
 
-  await queue.add(jobName, data, opts);
-
   if (!opts.repeat || (!opts.repeat.pattern && !opts.repeat.every && !opts.repeat.cron)) {
+    await queue.add(jobName, data, opts);
     return;
   }
+
+  const { repeat: _repeat, jobId: _jobId, ...templateOpts } = opts;
+  await queue.upsertJobScheduler(schedulerId, opts.repeat, { name: jobName, data, opts: templateOpts });
 
   try {
     // Regression 2026-08-29: a single combined getJobs(['completed','failed'], 0, 1) call was
@@ -614,12 +620,12 @@ export async function registerRepeatableJob(
                + (o.requeued ? ', make-up requeued' : ', NOT requeued (see reclaim log)'));
   }
 
-  const repeatables = await queue.getRepeatableJobs();
+  const repeatables = await queue.getJobSchedulers();
   const toRemove = cfg.unscheduledReason
     ? repeatables.filter(r => r.name === cfg.jobName)
     : repeatables;
   for (const r of toRemove) {
-    await queue.removeRepeatableByKey(r.key);
+    await queue.removeJobScheduler(r.key);
   }
 
   if (cfg.unscheduledReason) {

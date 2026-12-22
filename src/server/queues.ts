@@ -2107,9 +2107,9 @@ export async function initQueues(): Promise<boolean> {
     stockRefreshQueue = new Queue(QUEUE_STOCK_REFRESH, { connection });
 
     // Remove any stale repeatable job
-    const repeatables = await stockRefreshQueue.getRepeatableJobs();
+    const repeatables = await stockRefreshQueue.getJobSchedulers();
     for (const r of repeatables) {
-      await stockRefreshQueue.removeRepeatableByKey(r.key);
+      await stockRefreshQueue.removeJobScheduler(r.key);
     }
     
     // Daily sync after market close (4 PM IST = 10:30 AM UTC)
@@ -2258,9 +2258,9 @@ export async function initQueues(): Promise<boolean> {
     // ── Technical signals queue (every 30 minutes) ──────────────────────────
     technicalSignalsQueue = new Queue(QUEUE_TECHNICAL_SIGNALS, { connection });
 
-    const tsRepeatables = await technicalSignalsQueue.getRepeatableJobs();
+    const tsRepeatables = await technicalSignalsQueue.getJobSchedulers();
     for (const r of tsRepeatables) {
-      await technicalSignalsQueue.removeRepeatableByKey(r.key);
+      await technicalSignalsQueue.removeJobScheduler(r.key);
     }
     await addJobWithCatchup(technicalSignalsQueue,
       'technical-signals-daily',
@@ -2322,16 +2322,16 @@ export async function initQueues(): Promise<boolean> {
     // h5 win rate vs the resolver's 6.2% -- and whichever job reached a row first owned it.
     // Only the stale repeatable is cleared here, so Redis stops firing it.
     signalOutcomesQueue = new Queue(QUEUE_SIGNAL_OUTCOMES, { connection });
-    for (const r of await signalOutcomesQueue.getRepeatableJobs()) {
-      await signalOutcomesQueue.removeRepeatableByKey(r.key);
+    for (const r of await signalOutcomesQueue.getJobSchedulers()) {
+      await signalOutcomesQueue.removeJobScheduler(r.key);
     }
 
     // ── News sentiment queue (every 30 seconds) ──────────────────────────────
     newsSentimentQueue = new Queue(QUEUE_NEWS_SENTIMENT, { connection });
 
-    const newsRepeatables = await newsSentimentQueue.getRepeatableJobs();
+    const newsRepeatables = await newsSentimentQueue.getJobSchedulers();
     for (const r of newsRepeatables) {
-      await newsSentimentQueue.removeRepeatableByKey(r.key);
+      await newsSentimentQueue.removeJobScheduler(r.key);
     }
     await Promise.all([
       addJobWithCatchup(newsSentimentQueue,
@@ -2571,9 +2571,9 @@ export async function initQueues(): Promise<boolean> {
     // ── Trendlyne intraday queue (every 5 min) ───────────────────────────────
     trendlyneIntradayQueue = new Queue(QUEUE_TRENDLYNE_INTRADAY, { connection });
 
-    const tlRepeatables = await trendlyneIntradayQueue.getRepeatableJobs();
+    const tlRepeatables = await trendlyneIntradayQueue.getJobSchedulers();
     for (const r of tlRepeatables) {
-      await trendlyneIntradayQueue.removeRepeatableByKey(r.key);
+      await trendlyneIntradayQueue.removeJobScheduler(r.key);
     }
     await addJobWithCatchup(trendlyneIntradayQueue, 
       'trendlyne-intraday-scan',
@@ -2630,9 +2630,9 @@ export async function initQueues(): Promise<boolean> {
     // ── ML daily ops queue (5:00 PM IST = 11:30 UTC, weekdays) ─────────────
     mlDailyOpsQueue = new Queue(QUEUE_ML_DAILY_OPS, { connection });
 
-    const mlRepeatables = await mlDailyOpsQueue.getRepeatableJobs();
+    const mlRepeatables = await mlDailyOpsQueue.getJobSchedulers();
     for (const r of mlRepeatables) {
-      await mlDailyOpsQueue.removeRepeatableByKey(r.key);
+      await mlDailyOpsQueue.removeJobScheduler(r.key);
     }
     // Schedule: 6:50 PM IST (13:20 UTC), Mon-Fri. Moved 40 min earlier 2026-08-13 — the NSE
     // bhavcopy and MTO files land ~18:00 IST, so 19:30 left most of the post-close window
@@ -2909,8 +2909,8 @@ export async function initQueues(): Promise<boolean> {
     // from Redis on boot so the old repeatable cannot fire into a queue with no worker.
     // gdeltService.ts + scripts/gdelt_backfill.ts remain for manual runs from another IP.
     gdeltSentimentQueue = new Queue(QUEUE_GDELT_SENTIMENT, { connection });
-    for (const r of await gdeltSentimentQueue.getRepeatableJobs()) {
-      await gdeltSentimentQueue.removeRepeatableByKey(r.key);
+    for (const r of await gdeltSentimentQueue.getJobSchedulers()) {
+      await gdeltSentimentQueue.removeJobScheduler(r.key);
     }
 
     // ── Live Screener paced collector (every 15 min, '*/15 3-10 * * 1-5' = 03:00-10:45 UTC =
@@ -3157,8 +3157,8 @@ export async function initQueues(): Promise<boolean> {
     // budget (recurring-bugs.md's marker-distance class -- third instance in this file).
     const QUEUE_REGIME = 'market-regime-refresh';
     const regimeQueue = new Queue(QUEUE_REGIME, { connection });
-    const regimeRep = await regimeQueue.getRepeatableJobs();
-    for (const r of regimeRep) await regimeQueue.removeRepeatableByKey(r.key);
+    const regimeRep = await regimeQueue.getJobSchedulers();
+    for (const r of regimeRep) await regimeQueue.removeJobScheduler(r.key);
     await addJobWithCatchup(regimeQueue, 'regime-intraday', {}, {
       repeat: { pattern: '*/15 3-10 * * 1-5' },
       jobId: 'regime-intraday',
@@ -3234,8 +3234,8 @@ export async function initQueues(): Promise<boolean> {
     // re-scoring off a session that never opened would just reproduce yesterday's data.
     const QUEUE_CLOSED_DAY = 'closed-day-early-batch';
     const closedDayQueue = new Queue(QUEUE_CLOSED_DAY, { connection });
-    const cdRep = await closedDayQueue.getRepeatableJobs();
-    for (const r of cdRep) await closedDayQueue.removeRepeatableByKey(r.key);
+    const cdRep = await closedDayQueue.getJobSchedulers();
+    for (const r of cdRep) await closedDayQueue.removeJobScheduler(r.key);
     await addJobWithCatchup(closedDayQueue, 'closed-day-early-batch', {}, {
       // 07:10 IST weekdays (pre-open). Moved off 07:30 IST 2026-07-31 — it started on the
       // same minute as unified-ranker, which it also dispatches (with a 20-min delay) on
@@ -3310,8 +3310,8 @@ export async function initQueues(): Promise<boolean> {
     // UTC -- so this both clears the weekday tail and makes the cron string's day-of-week field
     // agree with the day the job actually runs on.
     // Daily gap-fill: weekdays 4:15 PM IST = 10:45 UTC (after market close, lookback 3 days)
-    const ohlcvRep = await ohlcvBackfillQueue.getRepeatableJobs();
-    for (const r of ohlcvRep) await ohlcvBackfillQueue.removeRepeatableByKey(r.key);
+    const ohlcvRep = await ohlcvBackfillQueue.getJobSchedulers();
+    for (const r of ohlcvRep) await ohlcvBackfillQueue.removeJobScheduler(r.key);
     // THURSDAY 23:30 IST (18:00 UTC). Moved off Saturday 00:00 UTC 2026-09-12
     // (AF-20260912-13): NSE does not trade at the weekend, and stock_ohlcv holds ZERO
     // Saturday/Sunday bars (verified live), so a Saturday run cannot observe a single bar
@@ -3388,9 +3388,9 @@ export async function initQueues(): Promise<boolean> {
     // ----------------------------------------------------
     quantEodSyncQueue = new Queue(QUEUE_QUANT_EOD_SYNC, { connection });
 
-    const qeRepeatables = await quantEodSyncQueue.getRepeatableJobs();
+    const qeRepeatables = await quantEodSyncQueue.getJobSchedulers();
     for (const r of qeRepeatables) {
-      await quantEodSyncQueue.removeRepeatableByKey(r.key);
+      await quantEodSyncQueue.removeJobScheduler(r.key);
     }
     await addJobWithCatchup(quantEodSyncQueue, 
       'sync-quant-eod',
@@ -3431,9 +3431,9 @@ export async function initQueues(): Promise<boolean> {
 
     trendlyneDailyFetchQueue = new Queue(QUEUE_TRENDLYNE_DAILY_FETCH, { connection });
 
-    const dailyFetchRepeatables = await trendlyneDailyFetchQueue.getRepeatableJobs();
+    const dailyFetchRepeatables = await trendlyneDailyFetchQueue.getJobSchedulers();
     for (const r of dailyFetchRepeatables) {
-      await trendlyneDailyFetchQueue.removeRepeatableByKey(r.key);
+      await trendlyneDailyFetchQueue.removeJobScheduler(r.key);
     }
     await addJobWithCatchup(trendlyneDailyFetchQueue,
       'trendlyne-daily-fetch',
@@ -3552,8 +3552,8 @@ export async function initQueues(): Promise<boolean> {
     );
     unifiedRankerWorker = unifiedRankerWorkerInstance;
 
-    const staleUR = await unifiedRankerQueue.getRepeatableJobs();
-    for (const r of staleUR) await unifiedRankerQueue.removeRepeatableByKey(r.key);
+    const staleUR = await unifiedRankerQueue.getJobSchedulers();
+    for (const r of staleUR) await unifiedRankerQueue.removeJobScheduler(r.key);
     await addJobWithCatchup(unifiedRankerQueue, 
       'unified-ranker-daily',
       {},
@@ -3700,8 +3700,8 @@ export async function initQueues(): Promise<boolean> {
       recordHeartbeat('data-quality-daily', 'failed', err.message, bullJobDurationMs(job));
     });
 
-    const dataQualityRepeatables = await dataQualityDailyQueue.getRepeatableJobs();
-    for (const r of dataQualityRepeatables) await dataQualityDailyQueue.removeRepeatableByKey(r.key);
+    const dataQualityRepeatables = await dataQualityDailyQueue.getJobSchedulers();
+    for (const r of dataQualityRepeatables) await dataQualityDailyQueue.removeJobScheduler(r.key);
     // 17:30 → 21:30 UTC (AF-20260917-24): 23:00 IST sat inside the post-close cluster, where
     // this job's own ~40-min run of unindexed max(date) scans over the 17M-row giants both
     // suffered and amplified the connection-pool collapse that killed the 09-17 evening chain

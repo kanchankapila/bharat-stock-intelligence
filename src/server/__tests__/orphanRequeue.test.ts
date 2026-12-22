@@ -50,8 +50,8 @@ function fakeQueue(opts: {
 } = {}) {
   return {
     name: 'ml-queue',
-    getRepeatableJobs: vi.fn().mockResolvedValue(opts.repeatables ?? []),
-    removeRepeatableByKey: vi.fn(),
+    getJobSchedulers: vi.fn().mockResolvedValue(opts.repeatables ?? []),
+    removeJobScheduler: vi.fn(),
     drain: vi.fn(),
     add: vi.fn().mockResolvedValue(undefined),
     getJobs: vi.fn().mockImplementation((states: string[]) => {

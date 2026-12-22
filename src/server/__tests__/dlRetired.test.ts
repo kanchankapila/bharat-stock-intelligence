@@ -15,7 +15,7 @@ describe('DL inference and retraining stay retired (AF-20261111-01)', () => {
 
   it('registers no DL inference or weekly-retrain schedule and clears both from Redis', () => {
     expect(dl).not.toMatch(/queueName:\s*QUEUE_DL_(INFERENCE|RETRAIN_WEEKLY)\b/);
-    expect(dl).toMatch(/\[QUEUE_DL_INFERENCE, QUEUE_DL_RETRAIN_WEEKLY\][\s\S]{0,300}removeRepeatableByKey/);
+    expect(dl).toMatch(/\[QUEUE_DL_INFERENCE, QUEUE_DL_RETRAIN_WEEKLY\][\s\S]{0,300}removeJobScheduler/);
   });
 
   it('runs no dl_engine.py or dl_trainer.py from any job', () => {

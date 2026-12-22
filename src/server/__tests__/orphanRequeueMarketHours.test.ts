@@ -23,7 +23,7 @@ vi.mock('../telegramService', () => ({
 function fakeQueue() {
   return {
     name: 'q', add: vi.fn().mockResolvedValue(undefined),
-    getRepeatableJobs: vi.fn().mockResolvedValue([]),
+    getJobSchedulers: vi.fn().mockResolvedValue([]),
     getJobs: vi.fn().mockResolvedValue([]),
   } as any;
 }
@@ -101,10 +101,11 @@ describe('ml-daily-ops make-ups wait for the close', () => {
     vi.setSystemTime(MID_SESSION);
     const q = {
       name: 'q', add: vi.fn().mockResolvedValue(undefined),
-      getRepeatableJobs: vi.fn().mockResolvedValue([
+      getJobSchedulers: vi.fn().mockResolvedValue([
         { id: 'ml-daily-ops-repeatable', name: 'ml-daily-ops', key: 'k', next: MID_SESSION - 3_600_000 },
       ]),
-      removeRepeatableByKey: vi.fn().mockResolvedValue(true),
+      removeJobScheduler: vi.fn().mockResolvedValue(true),
+      upsertJobScheduler: vi.fn().mockResolvedValue({}),
       getJobs: vi.fn().mockResolvedValue([]),
     } as any;
     await addJobWithCatchup(q, 'ml-daily-ops', {}, { repeat: { pattern: '20 13 * * 1-5' }, jobId: 'ml-daily-ops-repeatable' });

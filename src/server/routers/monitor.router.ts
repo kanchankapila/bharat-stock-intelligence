@@ -726,7 +726,7 @@ export const monitorRouter = router({
             q.getCompletedCount(),
             q.getFailedCount(),
             q.getDelayedCount(),
-            q.getRepeatableJobs(),
+            q.getJobSchedulers(),
           ]);
 
           // Fetch recent completed/failed/active/waiting jobs
@@ -799,7 +799,7 @@ export const monitorRouter = router({
             repeatable: repeatableJobs.map((r: any) => ({
               key: r.key,
               name: r.name,
-              cron: r.cron || (r.every ? `Every ${r.every / 1000}s` : 'unknown'),
+              cron: r.pattern || r.cron || (r.every ? `Every ${r.every / 1000}s` : 'unknown'),
               next: r.next ? new Date(r.next).toISOString() : null,
             })),
             recentJobs: jobs,

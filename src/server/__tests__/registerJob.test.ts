@@ -19,7 +19,7 @@ vi.mock('../telegramService', () => ({
  */
 
 function makeQueue(opts: {
-  staleRepeatable?: boolean;   // getRepeatableJobs() returns an entry whose `next` is in the past
+  staleRepeatable?: boolean;   // getJobSchedulers() returns an entry whose `next` is in the past
   // active/waiting/delayed jobs already in the queue -- `state` defaults to 'delayed' (the
   // perpetual next-occurrence placeholder's real BullMQ state) so callers only need to set it
   // when a test specifically cares about the 'active' vs 'waiting'/'delayed' distinction.
@@ -32,8 +32,9 @@ function makeQueue(opts: {
 } = {}) {
   const { staleRepeatable = true, inFlight = [], completedHistory = [], failedHistory = [] } = opts;
   const add = vi.fn().mockResolvedValue({});
-  const removeRepeatableByKey = vi.fn().mockResolvedValue(undefined);
-  const getRepeatableJobs = vi.fn().mockResolvedValue(
+  const removeJobScheduler = vi.fn().mockResolvedValue(true);
+  const upsertJobScheduler = vi.fn().mockResolvedValue({});
+  const getJobSchedulers = vi.fn().mockResolvedValue(
     staleRepeatable ? [{ id: 'test-job-id', key: 'key-1', next: Date.now() - 60_000 }] : [],
   );
   // Filters by each job's real state, the way BullMQ's getJobs actually does -- a job sitting in
@@ -51,7 +52,7 @@ function makeQueue(opts: {
     return inFlight.filter(j => states.includes(j.state ?? 'delayed'));
   });
   const drain = vi.fn().mockResolvedValue(undefined);
-  return { name: 'test-queue', add, removeRepeatableByKey, getRepeatableJobs, getJobs, drain } as any;
+  return { name: 'test-queue', add, removeJobScheduler, upsertJobScheduler, getJobSchedulers, getJobs, drain } as any;
 }
 
 describe('addJobWithCatchup', () => {
@@ -63,9 +64,10 @@ describe('addJobWithCatchup', () => {
       repeat: { pattern: '0 0 * * *' },
       jobId: 'test-job-id',
     });
-    // First add() registers the normal repeatable; a second add() is the catchup.
-    expect(queue.add).toHaveBeenCalledTimes(2);
-    const catchupCall = queue.add.mock.calls[1];
+    // upsertJobScheduler registers the schedule; the one add() is the catchup.
+    expect(queue.upsertJobScheduler).toHaveBeenCalledTimes(1);
+    expect(queue.add).toHaveBeenCalledTimes(1);
+    const catchupCall = queue.add.mock.calls[0];
     expect(catchupCall[1]).toMatchObject({ isCatchup: true });
   });
 
@@ -76,8 +78,8 @@ describe('addJobWithCatchup', () => {
       jobId: 'test-job-id',
     });
     // Only the normal repeatable registration -- no duplicate catchup.
-    expect(queue.add).toHaveBeenCalledTimes(1);
-    expect(queue.add.mock.calls[0][1]).not.toMatchObject({ isCatchup: true });
+    expect(queue.upsertJobScheduler).toHaveBeenCalledTimes(1);
+    expect(queue.add).not.toHaveBeenCalled();
   });
 
   it('regression (2026-08-09): DOES queue a catchup even though the repeatable\'s own normal ' +
@@ -89,8 +91,9 @@ describe('addJobWithCatchup', () => {
       repeat: { pattern: '0 0 * * *' },
       jobId: 'test-job-id',
     });
-    expect(queue.add).toHaveBeenCalledTimes(2);
-    expect(queue.add.mock.calls[1][1]).toMatchObject({ isCatchup: true });
+    expect(queue.upsertJobScheduler).toHaveBeenCalledTimes(1);
+    expect(queue.add).toHaveBeenCalledTimes(1);
+    expect(queue.add.mock.calls[0][1]).toMatchObject({ isCatchup: true });
   });
 
   it('does not touch catchup logic when the schedule was not missed', async () => {
@@ -99,7 +102,8 @@ describe('addJobWithCatchup', () => {
       repeat: { pattern: '0 0 * * *' },
       jobId: 'test-job-id',
     });
-    expect(queue.add).toHaveBeenCalledTimes(1);
+    expect(queue.upsertJobScheduler).toHaveBeenCalledTimes(1);
+    expect(queue.add).not.toHaveBeenCalled();
   });
 
   it('regression (2026-08-19): does NOT queue a duplicate when the LEGITIMATE scheduled run of ' +
@@ -115,8 +119,8 @@ describe('addJobWithCatchup', () => {
       jobId: 'test-job-id',
     });
     // Only the normal repeatable registration -- no duplicate catchup queued behind the live run.
-    expect(queue.add).toHaveBeenCalledTimes(1);
-    expect(queue.add.mock.calls[0][1]).not.toMatchObject({ isCatchup: true });
+    expect(queue.upsertJobScheduler).toHaveBeenCalledTimes(1);
+    expect(queue.add).not.toHaveBeenCalled();
   });
 
   it('regression (2026-08-29): a recent completed run is not shadowed by an old failed one -- ' +
@@ -141,8 +145,8 @@ describe('addJobWithCatchup', () => {
     });
     // Only the normal repeatable registration -- the recent completion correctly satisfies
     // the schedule, so no catchup should be queued.
-    expect(queue.add).toHaveBeenCalledTimes(1);
-    expect(queue.add.mock.calls[0][1]).not.toMatchObject({ isCatchup: true });
+    expect(queue.upsertJobScheduler).toHaveBeenCalledTimes(1);
+    expect(queue.add).not.toHaveBeenCalled();
   });
 
   it('regression (2026-08-29), inverse: a recent FAILURE (with no completed history at all) ' +
@@ -160,8 +164,8 @@ describe('addJobWithCatchup', () => {
       repeat: { every: 24 * 60 * 60_000 },
       jobId: 'test-job-id',
     });
-    expect(queue.add).toHaveBeenCalledTimes(1);
-    expect(queue.add.mock.calls[0][1]).not.toMatchObject({ isCatchup: true });
+    expect(queue.upsertJobScheduler).toHaveBeenCalledTimes(1);
+    expect(queue.add).not.toHaveBeenCalled();
   });
 
   it('regression (2026-08-29), both stale: when BOTH completed and failed history are older ' +
@@ -178,8 +182,9 @@ describe('addJobWithCatchup', () => {
       repeat: { every: 24 * 60 * 60_000 },
       jobId: 'test-job-id',
     });
-    expect(queue.add).toHaveBeenCalledTimes(2);
-    expect(queue.add.mock.calls[1][1]).toMatchObject({ isCatchup: true });
+    expect(queue.upsertJobScheduler).toHaveBeenCalledTimes(1);
+    expect(queue.add).toHaveBeenCalledTimes(1);
+    expect(queue.add.mock.calls[0][1]).toMatchObject({ isCatchup: true });
   });
 
   it('uses this job name rather than a newer sibling on a shared queue when deciding whether ' +
@@ -196,8 +201,9 @@ describe('addJobWithCatchup', () => {
       repeat: { every: 60 * 60_000 },
       jobId: 'test-job-id',
     });
-    expect(queue.add).toHaveBeenCalledTimes(2);
-    expect(queue.add.mock.calls[1][1]).toMatchObject({ isCatchup: true });
+    expect(queue.upsertJobScheduler).toHaveBeenCalledTimes(1);
+    expect(queue.add).toHaveBeenCalledTimes(1);
+    expect(queue.add.mock.calls[0][1]).toMatchObject({ isCatchup: true });
   });
 });
 
@@ -225,6 +231,7 @@ describe('addJobWithCatchup under SCHEDULER_PAUSED', () => {
       jobId: 'test-job-id',
     });
     expect(queue.add).not.toHaveBeenCalled();
+    expect(queue.upsertJobScheduler).not.toHaveBeenCalled();
   });
 
   it('still clears an existing repeatable when SCHEDULER_PAUSED=1, so the cron cannot fire', async () => {
@@ -234,7 +241,7 @@ describe('addJobWithCatchup under SCHEDULER_PAUSED', () => {
       repeat: { pattern: '0 0 * * *' },
       jobId: 'test-job-id',
     });
-    expect(queue.removeRepeatableByKey).toHaveBeenCalledWith('key-1');
+    expect(queue.removeJobScheduler).toHaveBeenCalledWith('key-1');
   });
 
   it('schedules normally when SCHEDULER_PAUSED is unset', async () => {
@@ -243,7 +250,7 @@ describe('addJobWithCatchup under SCHEDULER_PAUSED', () => {
       repeat: { pattern: '0 0 * * *' },
       jobId: 'test-job-id',
     });
-    expect(queue.add).toHaveBeenCalled();
+    expect(queue.upsertJobScheduler).toHaveBeenCalled();
   });
 });
 

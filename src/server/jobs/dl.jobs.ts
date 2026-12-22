@@ -129,7 +129,7 @@ export async function registerDlJobs(connection: any) {
   // with no worker. dl_engine.py / dl_trainer.py stay for a manual run.
   for (const name of [QUEUE_DL_INFERENCE, QUEUE_DL_RETRAIN_WEEKLY]) {
     const q = new Queue(name, { connection });
-    for (const r of await q.getRepeatableJobs()) await q.removeRepeatableByKey(r.key);
+    for (const r of await q.getJobSchedulers()) await q.removeJobScheduler(r.key);
     await q.close();
   }
 
