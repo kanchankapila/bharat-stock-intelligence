@@ -1,0 +1,33 @@
+{
+ "table": "mc_quarterly_estimates",
+ "purpose": "MoneyControl's latest-quarter consensus estimate against the actual for revenue and net profit, with its surprise label; fills the gap left by mc_estimates_hits_misses, whose estimate columns are empty upstream.",
+ "grain": "(symbol, quarter, metric, basis): one row per company, quarter and metric",
+ "category": "fundamentals",
+ "status": "live",
+ "producers": [
+  "src/server/mc_quarterly_estimates_fetcher.py"
+ ],
+ "source": "MoneyControl estimates endpoint (AF-20261212-08); one newest quarter per call, run weekly from trendlyneWeekly.jobs.ts.",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "candidate",
+  "reason": "History builds one results season at a time from 2026-12-12; LOW-DATA until several seasons exist."
+ },
+ "caveats": [
+  "first_seen_at is the only availability stamp; every row first seen 2026-12-12 includes quarters back to 2021, which were not knowable then as estimates.",
+  "basis is C, or S only when C returned nothing; never mix them."
+ ],
+ "columns": {
+  "symbol": {"meaning": "NSE symbol.", "unit": "text", "terminology": "NSE symbol", "reference": null, "caveat": null},
+  "quarter": {"meaning": "Vendor quarter label.", "unit": "text", "terminology": "fiscal quarter", "reference": null, "caveat": null},
+  "metric": {"meaning": "Which figure.", "unit": "enum: revenue,net_profit", "terminology": null, "reference": null, "caveat": null},
+  "basis": {"meaning": "Statement basis.", "unit": "enum: C,S", "terminology": "consolidated / standalone", "reference": null, "caveat": null},
+  "period_end": {"meaning": "Quarter end date.", "unit": "date", "terminology": "period end", "reference": "https://nsearchives.nseindia.com/web/mediaattachment/2025-11/FAQs_on_submission_of_financial_results_as_per_Regulation_33_of_SEBI_LODR_Regulations_2015_20251117171024.pdf", "caveat": "Says nothing about when the actual was public."},
+  "actual": {"meaning": "Reported figure.", "unit": "crore INR", "terminology": null, "reference": null, "caveat": null},
+  "estimate": {"meaning": "Consensus estimate.", "unit": "crore INR", "terminology": "consensus estimate", "reference": null, "caveat": null},
+  "surprise_pct": {"meaning": "MoneyControl's surprise of actual over estimate.", "unit": "percent", "terminology": "earnings surprise", "reference": null, "caveat": null},
+  "label": {"meaning": "MoneyControl's surprise label.", "unit": "enum: positive,negative,inline", "terminology": null, "reference": null, "caveat": null},
+  "first_seen_at": {"meaning": "When WE first saw the row.", "unit": "timestamptz", "terminology": "first-seen time", "reference": null, "caveat": null},
+  "fetched_at": {"meaning": "Last fetch that touched the row.", "unit": "timestamptz", "terminology": "fetch time", "reference": null, "caveat": null}
+ }
+}

@@ -113,7 +113,7 @@
 }
 
 .v6-mono {
-  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-family: var(--font-data);
   font-variant-numeric: tabular-nums;
 }
 

@@ -1,0 +1,43 @@
+{
+ "table": "equisense_top_gainers",
+ "purpose": "Equisense's end-of-day top-gainer board with turnover, volume and delivery multiples and the vendor's reason text.",
+ "grain": "(id, content_hash): one row per board entry per vendor as-of date and version",
+ "category": "screener",
+ "status": "live",
+ "producers": [
+  "src/server/equisense_fetcher.py"
+ ],
+ "source": "Equisense (equisense.ai) public API, owner-approved 2026-12-12 and widened to every route 2026-12-13 as an alternate source; src/server/equisense_fetcher.py.",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "candidate",
+  "reason": "Captured since 2026-12-12 only (LOW-DATA); needs a pre-registered test on first_seen_at before any scoring use."
+ },
+ "caveats": [
+  "Versioned: one row per (id, content_hash). Join as-of on first_seen_at and take the latest version at or before the as-of time.",
+  "AI-written judgement fields (verdicts, scores, tone) are the vendor's model output, untested here; they are hypotheses, not evidence (measurement.md).",
+  "Alternate source only: never a replacement for the incumbent table of the same family.",
+  "A gainer list is selected on the outcome day: it describes a move, never a prediction of it (labels are not features)."
+ ],
+ "columns": {
+  "id": {"meaning": "Equisense's own id for the item.", "unit": "text", "terminology": "vendor id", "reference": null, "caveat": "Part of the PK with content_hash; never a join key to our tables."},
+  "content_hash": {"meaning": "Hash of the item's content; a vendor revision is a new row with a new hash.", "unit": "text", "terminology": "content version", "reference": null, "caveat": null},
+  "isin": {"meaning": "ISIN of the issuer's equity share as Equisense sends it.", "unit": "text", "terminology": "ISIN", "reference": null, "caveat": "The join key: symbol is resolved from it."},
+  "symbol": {"meaning": "OUR nse_stocks symbol resolved from isin; NULL when the ISIN is not in our universe (BSE-only, SME, unlisted).", "unit": "text", "terminology": "NSE symbol", "reference": null, "caveat": null},
+  "vendor_symbol": {"meaning": "Equisense's own ticker.", "unit": "text", "terminology": "vendor id", "reference": null, "caveat": "Stale for renamed companies; never a join key."},
+  "company_name": {"meaning": "Company name as the vendor spells it.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "sector": {"meaning": "Vendor sector label.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "as_of_date": {"meaning": "Session the board describes.", "unit": "date", "terminology": "session date", "reference": null, "caveat": null},
+  "rank": {"meaning": "Rank on the board (1 = biggest gain).", "unit": "integer", "terminology": null, "reference": null, "caveat": null},
+  "p_change": {"meaning": "Day's price change.", "unit": "percent", "terminology": "return", "reference": null, "caveat": null},
+  "cmp": {"meaning": "Closing price.", "unit": "INR per share", "terminology": null, "reference": null, "caveat": "Vendor price; judge prices against stock_ohlcv."},
+  "turnover": {"meaning": "Day's traded value.", "unit": "crore INR", "terminology": null, "reference": null, "caveat": "Unit inferred, not stated by the vendor: HDFCBANK reads 1,576.8 on a gainer day, a plausible crore turnover."},
+  "vol_multiple": {"meaning": "Volume relative to the vendor's average.", "unit": "ratio", "terminology": null, "reference": null, "caveat": null},
+  "delivery_pct": {"meaning": "Delivery quantity as a share of traded quantity.", "unit": "percent", "terminology": "delivery percent", "reference": null, "caveat": null},
+  "delivery_multiple": {"meaning": "Delivery relative to the vendor's average.", "unit": "ratio", "terminology": null, "reference": null, "caveat": null},
+  "pct_from_week_high52": {"meaning": "Distance from the 52-week high.", "unit": "percent", "terminology": null, "reference": null, "caveat": null},
+  "reason": {"meaning": "Vendor's text for the move.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "raw": {"meaning": "The vendor's item exactly as received.", "unit": "jsonb", "terminology": "provenance", "reference": null, "caveat": null},
+  "first_seen_at": {"meaning": "When WE first saw this content version; the only point-in-time availability stamp.", "unit": "timestamptz", "terminology": "first-seen time", "reference": null, "caveat": "Capture began 2026-12-12; rows for older events were first seen on that date, so history before it is not point-in-time."}
+ }
+}

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ROUND_TRIP_COST_PCT } from '../costs';
 import { dbAll, dbGet } from '../dbAsync';
 import { router, publicProcedure } from '../trpc';
 import { LATEST_COMPLETE_TS_DATE_SQL } from '../technicalSignalsDate';
@@ -168,7 +169,7 @@ export const edgeRouter = router({
       brier: tot?.brier ?? null,
       asOf: tot?.asof ?? null,
       source: "signal_outcomes (technical, 5-session horizon, last 365 days) joined to technical_signals.calibrated_win_probability",
-      roundTripCostPct: 0.5,
+      roundTripCostPct: ROUND_TRIP_COST_PCT,
     };
   }),
 

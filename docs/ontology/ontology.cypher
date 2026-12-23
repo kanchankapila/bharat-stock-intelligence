@@ -34,7 +34,7 @@ MERGE (n:Guardrail {id: 'guardrail-7'}) SET n.rule = '`screener_*` tables are ve
 MERGE (g:Guardrail {id: 'guardrail-7'}) MERGE (o:Ontology {name: 'bharat-stock-intelligence'}) MERGE (g)-[:GUARDS]->(o);
 MERGE (n:Guardrail {id: 'guardrail-8'}) SET n.rule = 'Read `eff_dates` before any rank-IC reading: overlapping forward windows inflate a correlation by roughly the horizon factor.', n.order = 8 RETURN n.id AS id;
 MERGE (g:Guardrail {id: 'guardrail-8'}) MERGE (o:Ontology {name: 'bharat-stock-intelligence'}) MERGE (g)-[:GUARDS]->(o);
-MERGE (n:Guardrail {id: 'guardrail-9'}) SET n.rule = 'Every historical read is an as-of read: a feature value must come from rows whose data was knowable at or before entry — never from today''s state projected back.', n.order = 9 RETURN n.id AS id;
+MERGE (n:Guardrail {id: 'guardrail-9'}) SET n.rule = 'Every historical read is an as-of read: a feature value must come from rows whose data was knowable at or before entry — never from today''s state projected back. Market-data SQL reads the `semantic.*` views first (semantic.equity_daily, equity_intraday_15m, instrument_master, symbol_alias, futures_daily, option_chain, pcr_oi_daily, trading_day) and always filters a symbol plus a date range.', n.order = 9 RETURN n.id AS id;
 MERGE (g:Guardrail {id: 'guardrail-9'}) MERGE (o:Ontology {name: 'bharat-stock-intelligence'}) MERGE (g)-[:GUARDS]->(o);
 MERGE (n:Guardrail {id: 'guardrail-10'}) SET n.rule = 'Nothing in this layer is investment advice or a solicitation to trade; it describes data semantics only, and any output built from it is not financial advice.', n.order = 10 RETURN n.id AS id;
 MERGE (g:Guardrail {id: 'guardrail-10'}) MERGE (o:Ontology {name: 'bharat-stock-intelligence'}) MERGE (g)-[:GUARDS]->(o);
