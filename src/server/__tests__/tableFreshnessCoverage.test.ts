@@ -114,6 +114,7 @@ const EXCLUDED_TABLES: Record<string, string> = {
   agent_data_scientist_reports: 'data-scientist agent report output; research',
   agent_optimizer_reports: 'optimizer agent report output; research',
   agent_strategy_picks: 'strategist agent pick output; research',
+  agent_morning_alpha_reports: 'morning-alpha agent report; its own job fails when no row is stored, and the job heartbeat covers a missed run; research',
   mover_study_results: 'reverse_engineering_study.py research output; research',
   dalalos_financial_trends_history: 'backfill_financial_trends_all.py research backfill; research',
   nse_pit_disclosures: 'nse_pit_fetcher.py one-shot backfill; NSE serves nothing disseminated after 2026-05-02 (AF-20261008-33), so no cadence can be asserted; research',

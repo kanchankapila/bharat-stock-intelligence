@@ -130,7 +130,7 @@ export { QUEUE_CONFLUENCE_COMPUTE, QUEUE_CONFLUENCE_OUTCOMES } from './jobs/conf
 export { QUEUE_JOB_DIGEST, QUEUE_RECOMMENDATIONS_DIGEST } from './jobs/digests.jobs';
 export const QUEUE_OHLCV_BACKFILL       = 'ohlcv-backfill';
 export const QUEUE_UNIFIED_RANKER       = 'unified-ranker';
-export { QUEUE_AGENT_DATA_SCIENTIST, QUEUE_AGENT_STRATEGIST, QUEUE_AGENT_AUDITOR, QUEUE_AGENT_OPTIMIZER } from './jobs/agents.jobs';
+export { QUEUE_AGENT_DATA_SCIENTIST, QUEUE_AGENT_STRATEGIST, QUEUE_AGENT_AUDITOR, QUEUE_AGENT_OPTIMIZER, QUEUE_AGENT_MORNING_ALPHA } from './jobs/agents.jobs';
 export const QUEUE_QUANT_EOD_SYNC = 'quant-eod-sync';
 export const QUEUE_TRENDLYNE_DAILY_FETCH = 'trendlyne-daily-fetch';
 export const QUEUE_LIVE_SCREENER_COLLECT = 'live-screener-collect';
@@ -228,10 +228,12 @@ export let agentDataScientistQueue: Queue | null = null;
 export let agentStrategistQueue:    Queue | null = null;
 export let agentAuditorQueue:       Queue | null = null;
 export let agentOptimizerQueue:     Queue | null = null;
+export let agentMorningAlphaQueue:  Queue | null = null;
 let agentDataScientistWorker: Worker | null = null;
 let agentStrategistWorker:    Worker | null = null;
 let agentAuditorWorker:       Worker | null = null;
 let agentOptimizerWorker:     Worker | null = null;
+let agentMorningAlphaWorker:  Worker | null = null;
 export let unifiedRankerQueue: Queue | null = null;
 export let unifiedRankerWorker: Worker | null = null;
 let trendlyneChecklistCycleQueue: Queue | null = null;
@@ -3370,6 +3372,7 @@ export async function initQueues(): Promise<boolean> {
     ({ queue: agentStrategistQueue, worker: agentStrategistWorker } = agentJobs.strategist);
     ({ queue: agentAuditorQueue, worker: agentAuditorWorker } = agentJobs.auditor);
     ({ queue: agentOptimizerQueue, worker: agentOptimizerWorker } = agentJobs.optimizer);
+    ({ queue: agentMorningAlphaQueue, worker: agentMorningAlphaWorker } = agentJobs.morningAlpha);
 
     const syncJobs = await registerSyncJobs(connection);
     ({ queue: screenerPerfQueue, worker: screenerPerfWorker } = syncJobs.screenerPerf);
@@ -3845,10 +3848,12 @@ export async function shutdownQueues(): Promise<void> {
     agentStrategistWorker?.close(),
     agentAuditorWorker?.close(),
     agentOptimizerWorker?.close(),
+    agentMorningAlphaWorker?.close(),
     agentDataScientistQueue?.close(),
     agentStrategistQueue?.close(),
     agentAuditorQueue?.close(),
     agentOptimizerQueue?.close(),
+    agentMorningAlphaQueue?.close(),
     unifiedRankerWorker?.close(),
     unifiedRankerQueue?.close(),
     liveScreenerCollectWorker?.close(),

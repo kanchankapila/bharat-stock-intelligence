@@ -68,6 +68,15 @@ def test_pg_conn_search_path_excludes_public(pg_conn):
     )
 
 
+def test_pg_conn_stays_in_its_schema_after_a_rollback(pg_conn):
+    """A SET issued inside a transaction is undone by ROLLBACK, back to "$user", public. Code under test that
+    rolled back then created nse_universe_history in public of the shared test database (AF-20261223-32)."""
+    schema = pg_conn.execute("SELECT current_schema()").fetchone()[0]
+    pg_conn.rollback()
+    assert pg_conn.execute("SELECT current_schema()").fetchone()[0] == schema
+    assert "public" not in pg_conn.execute("SHOW search_path").fetchone()[0]
+
+
 def test_pg_conn_cannot_reach_a_production_only_table(pg_conn):
     """Negative control: with `public` on the path this returns real production rows."""
     try:
