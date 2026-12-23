@@ -13315,4 +13315,4 @@ PR 174 took `strategy-optimizer` and `backtest-optimizer` off the schedule but l
 
 - PR 169 works in production: 4 messages by 11:31 IST, all accepted, nothing repeated (AF-20261222-61 closed). The overnight-news case has not occurred yet, so AF-20261222-60 stays open.
 - Bosch went ex-split and ex-bonus that day and was reported as opened below its stop. Alerts and Best Picks now say the levels no longer apply (AF-20261223-10). "Stocks to buy" articles are no longer sent as bad news (AF-20261223-11).
-- 2026-12-23, after the 12:51 IST restart: first Decision Matrix request 2.0 s, Top Rated shows its age, no index on Daily Signals; -21, -51, -52 and AF-20261223-01 closed. Still open from this review: 2027 holidays (AF-20261221-09, NSE has not published them) and a live sighting of a Sell row (AF-20261222-25).
+- 2026-12-23, after the 12:51 IST restart: first Decision Matrix request 2.0 s, Top Rated shows its age, no index on Daily Signals; -21, -52 and AF-20261223-01 closed. Still open from this review: 2027 holidays (AF-20261221-09, NSE has not published them) and a live sighting of a Sell row (AF-20261222-25).
