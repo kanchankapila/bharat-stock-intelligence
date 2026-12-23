@@ -13309,7 +13309,7 @@ Origin: the owner asked whether the critical `.md` files are correct and not sta
 
 ## 2026-12-23 (Claude, cloud) - retired optimisers still reported stale (AF-20261222-80)
 
-PR 174 took `strategy-optimizer` and `backtest-optimizer` off the schedule but left them out of `decommissionedJobs`, so `getStaleJobs()` warned about them every hour after the 00:37 IST restart. Added both, with a test that failed first. The weight baseline and the live state of -81 and -82 are in the ledger.
+PR 174 took `strategy-optimizer` and `backtest-optimizer` off the schedule but left them out of `decommissionedJobs`, so `getStaleJobs()` warned about them every hour after the 00:37 IST restart. Added both, with a test that failed first. -80 and -81 are closed on production reads; -82 and -83 wait for the owner's `.env` settings.
 
 ## 2026-12-23 (Claude, cloud) - plan alerts read back live; a split was reported as a stop
 

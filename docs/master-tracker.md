@@ -10,10 +10,10 @@ Ledger: 435 rows, **185 open**, 250 closed. Source: `docs/audit-findings.md`.
 |---|---|
 | Needs a user decision | 41 |
 | Deploy-pending (restart / migration needed) | 34 |
-| Calendar-blocked (waiting on elapsed time) | 50 |
+| Calendar-blocked (waiting on elapsed time) | 48 |
 | Depends on another row | 6 |
 | Evidence / measurement required | 40 |
-| Fix lane (actionable now) | 1 |
+| Fix lane (actionable now) | 3 |
 | Investigate / monitor / accept | 13 |
 
 ## Next rechecks
@@ -123,7 +123,7 @@ Ledger: 435 rows, **185 open**, 250 closed. Source: `docs/audit-findings.md`.
 | AF-20261223-10 | 2026-12-23 | FIX | notification / split-or-bonus-read-as-stop-hit | Fixed on branch `claude/project-thread-zo2z7c`: a split or bonus that took effect after `generated_at` gives its own state, "Split or bonus since this plan: its price levels no longer apply", in both places. Levels are… | 2026-12-28 |
 | AF-20261223-11 | 2026-12-23 | FIX | notification / stocks-to-buy-article-sent-as-bad-news | Fixed on branch `claude/project-thread-zo2z7c`: that wording is a roundup unless the title names the symbol. DEPLOY-PENDING: needs merge and a `bharat-server` restart. Close after one session with no such article among… | 2026-12-28 |
 
-### Calendar-blocked (waiting on elapsed time) (50)
+### Calendar-blocked (waiting on elapsed time) (48)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -175,8 +175,6 @@ Ledger: 435 rows, **185 open**, 250 closed. Source: `docs/audit-findings.md`.
 | AF-20261222-41 | 2026-12-22 | FIX | memory / server-memory-limits-reach-only-the-launcher | Calendar-blocked: needs memory readings from one full evening run. A fix exists but was taken out of PR 171 on 2026-12-22. It starts `server.ts` with `node --import tsx`, which pm2 on Linux measured and restarted correc… | 2026-12-24 |
 | AF-20261222-43 | 2026-12-22 | FIX | performance / serial-bulk-fetch-and-history-rewrites | Fixed on branch `claude/project-thread-4l1fb4`: `fetch_utils.fetch_ahead` runs only the requests on 3 or 4 threads and leaves every write on the caller's one connection; the three updates are bounded by their floor. Not… | 2026-12-28 |
 | AF-20261222-60 | 2026-12-22 | FIX | realtime / overnight-news-never-flagged | Fixed: news counts from `generated_at`. Merged as da970d96 (PR 169), live since the 2026-12-23 00:37 IST restart. Calendar-blocked: read back 2026-12-23 11:31 IST, but no bearish headline on a published pick fell betwee… | 2026-12-28 |
-| AF-20261222-80 | 2026-12-22 | FIX | scoring / weights-rewritten-without-a-forward-test | Calendar-blocked: waits for one nightly and one weekly run. Live since 2026-12-23 00:37 IST (b8291512). Baseline read from production at 00:40, 03:42 and 11:41 IST that day, identical: 1,682 screeners, 967 overrides, md… | 2026-12-28 |
-| AF-20261222-81 | 2026-12-22 | FIX | cost / paid-model-selected-by-default | Calendar-blocked: waits for the 2026-12-23 evening agent runs, which make AI calls. Live since 2026-12-23 00:37 IST (b8291512); close once their log shows the provider used. Bedrock needs `AI_PROVIDER=bedrock` and `BEDR… | 2026-12-28 |
 
 ### Depends on another row (6)
 
@@ -234,11 +232,13 @@ Ledger: 435 rows, **185 open**, 250 closed. Source: `docs/audit-findings.md`.
 | AF-20261221-27 | 2026-12-21 | EVIDENCE | jobs / one-off-connection-timeouts | Both recovered without action. The 12-18 session had already been loaded on 12-20, so the failed run lost no data. Reopen as FIX if either returns while the host is awake and no large folder is being deleted. Recheck: 2… | 2027-01-05 |
 | AF-20261222-11 | 2026-12-22 | EVIDENCE | measurement / preregistered-study-never-ran | Open, EVIDENCE: no result exists. To run it, delete `run.log` and run `run.sh` outside market hours and the evening chain. Recheck: 2026-12-28. | 2026-12-28 |
 
-### Fix lane (actionable now) (1)
+### Fix lane (actionable now) (3)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
 | AF-20260829-11 | 2026-08-29 | FIX | cross-writer | partially fixed 2026-08-29 -- the two hand-copied KEYWORD implementations are now one: the script imports `classify_screener` from `screener_catalog_enricher.py` instead of carrying its own copy (1,851 chars of duplicat… | 2026-12-10 |
+| AF-20261222-80 | 2026-12-22 | FIX | scoring / weights-rewritten-without-a-forward-test | Closed 2026-12-23. Live since 00:37 IST that day (b8291512). The nightly optimizer agent ran at 02:10 IST and reported `weights_changed` 0; production reads at 00:40, 03:42 and 11:41 IST were identical (1,682 screeners,… |  |
+| AF-20261222-81 | 2026-12-22 | FIX | cost / paid-model-selected-by-default | Closed 2026-12-23. Live since 00:37 IST that day (b8291512). Bedrock needs `AI_PROVIDER=bedrock` and `BEDROCK_CLAUDE_MODEL`; production has `AI_PROVIDER=gemini` and no Bedrock model, so it cannot be chosen. No AI call h… |  |
 
 ### Investigate / monitor / accept (13)
 
