@@ -13330,3 +13330,9 @@ PR 174 took `strategy-optimizer` and `backtest-optimizer` off the schedule but l
 - Bosch now reads "Split or bonus since this plan" in Telegram and on Best Picks (AF-20261223-10 closed).
 - Two more false alerts found in the same read-back and fixed: articles explaining a split sent as bad news (AF-20261223-40), and a headline sent twice because a repost added the publisher (AF-20261223-41).
 - Of the 19 bearish headlines between the evening run and 05:30 IST, two stocks were tagged (NUVAMA, PSB) and neither was alerted, so AF-20261222-60 still waits for its case.
+
+## 2026-12-23 (Claude, cloud) - first evening run of the parallel fetchers, two more slow reads
+
+- `ml-daily-ops` 106.6 min (136.5 the night before), futures open interest 44 s, fund sectors 298 s; no failed job (AF-20261222-43, -44). AF-20261222-40 closed.
+- Fixed: the Moneycontrol score freshness check read all sources (AF-20261223-50); the confluence grader sorted a column it never uses (AF-20261223-51).
+- Server private memory was about 1,150 MB just after the evening run (627 MB in the afternoon). Not explained yet; see AF-20261222-41.

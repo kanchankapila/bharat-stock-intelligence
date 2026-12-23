@@ -2232,6 +2232,13 @@ describe('ranker / stock_scores freshness across a weekend (AF-20261202-15)', ()
 // proprietary_scores_history is written by several vendors, so a whole-table MAX(date) stayed green
 // for three months while Tickertape wrote nothing.
 describe('Tickertape scorecard freshness', () => {
+  // AF-20261223-50: the table is shared, so without the filter a Tickertape or Trendlyne row hides a dead
+  // Moneycontrol writer, and MAX(date) reads the whole (source, date) index.
+  it("reads only Moneycontrol's rows for the Altman/Ohlson/Graham/DuPont freshness check", () => {
+    const check = DATA_QUALITY_CHECKS.find(c => c.id === 'proprietary-scores-history-freshness')!;
+    expect(check.sql).toContain("FROM proprietary_scores_history WHERE source = 'moneycontrol'");
+  });
+
   it('reads only Tickertape rows and fails when the weekly run stops landing', () => {
     const check = DATA_QUALITY_CHECKS.find(c => c.id === 'tickertape-scorecard-freshness')!;
     expect(check.sql).toContain("FROM proprietary_scores_history WHERE source = 'tickertape'");
