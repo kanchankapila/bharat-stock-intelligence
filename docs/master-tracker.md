@@ -4,13 +4,13 @@
 > A read-only view of [audit-findings.md](./audit-findings.md), the only backlog. Close items there
 > (date + evidence, see `.claude/rules/findings-ledger.md`), then rebuild. Nothing here owns state.
 
-Ledger: 445 rows, **180 open**, 265 closed. Source: `docs/audit-findings.md`.
+Ledger: 447 rows, **181 open**, 266 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
 | Needs a user decision | 41 |
 | Deploy-pending (restart / migration needed) | 30 |
-| Calendar-blocked (waiting on elapsed time) | 49 |
+| Calendar-blocked (waiting on elapsed time) | 50 |
 | Depends on another row | 6 |
 | Evidence / measurement required | 39 |
 | Fix lane (actionable now) | 1 |
@@ -114,12 +114,12 @@ Ledger: 445 rows, **180 open**, 265 closed. Source: `docs/audit-findings.md`.
 | AF-20261222-47 | 2026-12-22 | FIX | memory / long-lived-answers-kept-in-the-server | Fixed on branch `claude/project-thread-4l1fb4`: once Redis has the value the server drops its copy after 5 minutes; without Redis nothing changes. DEPLOY-PENDING until merged and bharat-server restarted. Whether memory… | 2026-12-24 |
 | AF-20261222-48 | 2026-12-22 | FIX | cache / milliseconds-passed-as-seconds | Fixed on branch `claude/project-thread-4l1fb4`: 300 seconds. DEPLOY-PENDING until merged and bharat-server restarted. Recheck: 2026-12-24. | 2026-12-24 |
 | AF-20261222-56 | 2026-12-22 | EASY | ui / pages-on-their-own-header-not-the-dashboard-idiom | Owner chose to convert them (2026-12-22): all 15 now carry the Dashboard header (orange kicker + Archivo `v1-title-page`), checked in the browser one by one; honesty copy kept (Best Picks subtitle, Trade Cockpit and Dec… | 2026-12-23 |
-| AF-20261223-10 | 2026-12-23 | FIX | notification / split-or-bonus-read-as-stop-hit | Fixed on branch `claude/project-thread-zo2z7c`: a split or bonus that took effect after `generated_at` gives its own state, "Split or bonus since this plan: its price levels no longer apply", in both places. Levels are… | 2026-12-28 |
-| AF-20261223-11 | 2026-12-23 | FIX | notification / stocks-to-buy-article-sent-as-bad-news | Fixed on branch `claude/project-thread-zo2z7c`: that wording is a roundup unless the title names the symbol. DEPLOY-PENDING: needs merge and a `bharat-server` restart. Close after one session with no such article among… | 2026-12-28 |
+| AF-20261223-40 | 2026-12-23 | FIX | notification / split-article-sent-as-bad-news | Fixed on branch `claude/project-thread-zo2z7c`: once a split or bonus has taken effect since the plan, `eventRisk` leaves out headlines about it. DEPLOY-PENDING: needs merge and a `bharat-server` restart. Close when a s… | 2026-12-28 |
+| AF-20261223-41 | 2026-12-23 | FIX | notification / reposted-headline-alerted-twice | Fixed on branch `claude/project-thread-zo2z7c`: a headline that only adds " - Publisher" to one already sent is the same alert. DEPLOY-PENDING: needs merge and a `bharat-server` restart. Close after one session with no… | 2026-12-28 |
 | AF-20261223-31 | 2026-12-23 | FIX | agents / morning-alpha-could-never-list-a-stock | Fixed in code 2026-12-23; DEPLOY-PENDING (`migrate:up` for `agent_morning_alpha_reports`, then a `bharat-server` restart). It now lists up to five liquid stocks with positive news since the last close, each beside the c… | 2026-12-26 |
 | AF-20261223-33 | 2026-12-23 | FIX | frontend / split-shown-as-gap-down | DEPLOY-PENDING (`bharat-server` restart). `getPreMarketMovers` leaves out stocks with a split or bonus ex-date on the snapshot day; ex-dividend stocks stay. The stored value is unchanged until the AF-20261126-10 test is… | 2026-12-26 |
 
-### Calendar-blocked (waiting on elapsed time) (49)
+### Calendar-blocked (waiting on elapsed time) (50)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -172,6 +172,7 @@ Ledger: 445 rows, **180 open**, 265 closed. Source: `docs/audit-findings.md`.
 | AF-20261222-41 | 2026-12-22 | FIX | memory / server-memory-limits-reach-only-the-launcher | Calendar-blocked: needs memory readings from one full evening run. A fix exists but was taken out of PR 171 on 2026-12-22. It starts `server.ts` with `node --import tsx`, which pm2 on Linux measured and restarted correc… | 2026-12-24 |
 | AF-20261222-43 | 2026-12-22 | FIX | performance / serial-bulk-fetch-and-history-rewrites | Fixed on branch `claude/project-thread-4l1fb4`: `fetch_utils.fetch_ahead` runs only the requests on 3 or 4 threads and leaves every write on the caller's one connection; the three updates are bounded by their floor. Not… | 2026-12-28 |
 | AF-20261222-60 | 2026-12-22 | FIX | realtime / overnight-news-never-flagged | Fixed: news counts from `generated_at`. Merged as da970d96 (PR 169), live since the 2026-12-23 00:37 IST restart. Calendar-blocked: read back 2026-12-23 11:31 IST, but no bearish headline on a published pick fell betwee… | 2026-12-28 |
+| AF-20261223-11 | 2026-12-23 | FIX | notification / stocks-to-buy-article-sent-as-bad-news | Fixed on branch `claude/project-thread-zo2z7c`: that wording is a roundup unless the title names the symbol. Merged as 0430cdfe (PR 181), live since the 2026-12-23 12:51 IST restart. Calendar-blocked: no such article we… | 2026-12-24 |
 
 ### Depends on another row (6)
 
