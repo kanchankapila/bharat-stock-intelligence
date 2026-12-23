@@ -274,10 +274,14 @@ describe('WATCHED_PLANS_SQL: a published top-tier Buy is watched until its own s
     await dbRun(`DELETE FROM "${SCHEMA}".corporate_actions WHERE symbol = 'WCUR'`);
     await dbRun(`INSERT INTO "${SCHEMA}".corporate_actions (symbol, ex_date, action_type)
                  VALUES ('WCUR', (now() AT TIME ZONE 'Asia/Kolkata')::date, 'SPLIT')`);
+    await dbRun(`INSERT INTO "${SCHEMA}".news_sentiment_items (id, title, source, published_at, sentiment, impact, symbols_json)
+                 SELECT 'sp1', 'Why did WCUR crash 95%? The bonus and split explained', 't', generated_at + interval '1 hour', 'BEARISH', 'HIGH', '["WCUR"]'
+                   FROM "${SCHEMA}".unified_recommendations WHERE symbol = 'WCUR'`);
     await sendPlanGuardAlerts(at('09:30'));
     const msg = mockSend.mock.calls.map((c) => String(c[0])).join('\n');
     expect(msg).toContain('*WCUR* Split or bonus since this plan');
     expect(msg).not.toContain('below the stop');
+    expect(msg).not.toContain('crash 95%');
   });
 
   it('still reports a stop when the split was before the plan or is only due later (AF-20261223-10)', async () => {

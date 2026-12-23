@@ -84,6 +84,16 @@ describe('eventRisk and alert dedupe', () => {
     ]).has('TECHM')).toBe(false);
     expect(eventRisk(plans, [{ title: 'Drop TECHM from your stocks to buy: auditor resigns', ...at }]).has('TECHM')).toBe(true);
   });
+  it('does not count articles explaining a split or bonus as bad news once it took effect (AF-20261223-40)', () => {
+    const plans = [{ symbol: 'BOSCHLTD', publishedAt: '2026-12-22T17:01:00Z' }];
+    const at = { published_at: '2026-12-23T05:45:00Z', symbols_json: '["BOSCHLTD"]' };
+    const news = [
+      { title: "Why did Bosch crash 95% today? Here's how the auto ancillary stock adjusted for bonus and split", ...at },
+      { title: 'Bosch splits its India business as chief executive quits', ...at },
+    ];
+    expect(eventRisk(plans, news, new Set(['BOSCHLTD'])).get('BOSCHLTD')).toEqual([news[1].title]);
+    expect(eventRisk(plans, news).get('BOSCHLTD')).toHaveLength(2);
+  });
   it('filters multi-stock roundup and broker-picks headlines that do not isolate the symbol', () => {
     const out = eventRisk(
       [
@@ -106,6 +116,14 @@ describe('eventRisk and alert dedupe', () => {
     expect(first.lines).toEqual(['a', 'b']);
     const again = newAlertLines([{ key: 'A:STOP_HIT', line: 'a' }, { key: 'A:TARGET_HIT', line: 'c' }], first.sent);
     expect(again.lines).toEqual(['c']);
+  });
+  it('sends a headline once when it is reposted with the publisher added (AF-20261223-41)', () => {
+    const news = (h: string) => ({ key: `TECHM:news:${h}`, line: h });
+    const first = newAlertLines([news('Sensex, Nifty slip as Tech Mahindra drags')], []);
+    expect(newAlertLines([news('Sensex, Nifty slip as Tech Mahindra drags - BusinessLine')], first.sent).lines).toEqual([]);
+    expect(newAlertLines([news('Sensex, Nifty slip as Tech Mahindra drags again')], first.sent).lines).toHaveLength(1);
+    const long = newAlertLines([news('Tech Mahindra - auditor resigns')], []);
+    expect(newAlertLines([news('Tech Mahindra - results delayed')], long.sent).lines).toHaveLength(1);
   });
 });
 

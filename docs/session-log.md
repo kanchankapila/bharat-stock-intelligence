@@ -13324,3 +13324,9 @@ PR 174 took `strategy-optimizer` and `backtest-optimizer` off the schedule but l
 - To correct reviewed bars: `scripts/repair/repair_single_bars.py --official-bars FILE.csv`. It refuses a bar with a later split, bonus or factor.
 - A rights issue of 5% or more needs its factor on the whole history. Correct Yahoo-scaled bars before the ex-date first, or `repair_rights_adjustment.py` reads them as already adjusted (MIRCELECTR).
 - TEJ answered about 18 requests at one a second, then HTTP 429. Use it for a few names, not a sweep.
+
+## 2026-12-23 (Claude, cloud) - plan alerts after the 12:51 IST restart
+
+- Bosch now reads "Split or bonus since this plan" in Telegram and on Best Picks (AF-20261223-10 closed).
+- Two more false alerts found in the same read-back and fixed: articles explaining a split sent as bad news (AF-20261223-40), and a headline sent twice because a repost added the publisher (AF-20261223-41).
+- Of the 19 bearish headlines between the evening run and 05:30 IST, two stocks were tagged (NUVAMA, PSB) and neither was alerted, so AF-20261222-60 still waits for its case.
