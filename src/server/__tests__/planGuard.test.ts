@@ -75,6 +75,15 @@ describe('eventRisk and alert dedupe', () => {
     ]);
     expect(out.get('LODHA')).toEqual(['Lodha Developers Q2 net profit jumps 40%']);
   });
+  it('does not send a "stocks to buy" article as bad news, unless its title names the symbol (AF-20261223-11)', () => {
+    const plans = [{ symbol: 'TECHM', publishedAt: '2026-12-17T17:00:00Z' }];
+    const at = { published_at: '2026-12-21T05:30:00Z', symbols_json: '["TECHM"]' };
+    expect(eventRisk(plans, [
+      { title: 'Best 3 stocks to buy: Nestle India, Tech Mahindra, LT by Sumeet Bagadia', ...at },
+      { title: 'Stock Market Live: Stock to buy today: Cohance Lifesciences (₹575) – BUY', ...at },
+    ]).has('TECHM')).toBe(false);
+    expect(eventRisk(plans, [{ title: 'Drop TECHM from your stocks to buy: auditor resigns', ...at }]).has('TECHM')).toBe(true);
+  });
   it('filters multi-stock roundup and broker-picks headlines that do not isolate the symbol', () => {
     const out = eventRisk(
       [

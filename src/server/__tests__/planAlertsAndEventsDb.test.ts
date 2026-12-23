@@ -265,4 +265,42 @@ describe('WATCHED_PLANS_SQL: a published top-tier Buy is watched until its own s
     expect(mockSend).toHaveBeenCalledTimes(1);
     expect(String(mockSend.mock.calls[0][0])).toContain('Market-Open Actionable Check');
   });
+
+  it('does not call a split or bonus a stop hit, and says the levels no longer apply (AF-20261223-10)', async () => {
+    const { sendPlanGuardAlerts } = await import('../planGuardAlerts');
+    // Stop 95, and the stock opens at 5 after a 1:20 split: Bosch on 2026-12-23.
+    const { at } = await onePlan({ price: 5, open: 5.1, high: 5.2, low: 4.9 });
+    mockSend.mockResolvedValue(true);
+    await dbRun(`DELETE FROM "${SCHEMA}".corporate_actions WHERE symbol = 'WCUR'`);
+    await dbRun(`INSERT INTO "${SCHEMA}".corporate_actions (symbol, ex_date, action_type)
+                 VALUES ('WCUR', (now() AT TIME ZONE 'Asia/Kolkata')::date, 'SPLIT')`);
+    await sendPlanGuardAlerts(at('09:30'));
+    const msg = mockSend.mock.calls.map((c) => String(c[0])).join('\n');
+    expect(msg).toContain('*WCUR* Split or bonus since this plan');
+    expect(msg).not.toContain('below the stop');
+  });
+
+  it('still reports a stop when the split was before the plan or is only due later (AF-20261223-10)', async () => {
+    const { sendPlanGuardAlerts } = await import('../planGuardAlerts');
+    const { at } = await onePlan({ price: 96, open: 99, high: 99.5, low: 94.5 });
+    mockSend.mockResolvedValue(true);
+    await dbRun(`DELETE FROM "${SCHEMA}".corporate_actions WHERE symbol = 'WCUR'`);
+    await dbRun(`INSERT INTO "${SCHEMA}".corporate_actions (symbol, ex_date, action_type)
+                 SELECT 'WCUR', (now() AT TIME ZONE 'Asia/Kolkata')::date + v.d, v.a FROM (VALUES (-1, 'SPLIT'), (1, 'BONUS'), (0, 'DIVIDEND')) AS v(d, a)`);
+    await sendPlanGuardAlerts(at('11:00'));
+    expect(String(mockSend.mock.calls[0][0])).toContain('*WCUR* Stop touched today');
+    await dbRun(`DELETE FROM "${SCHEMA}".corporate_actions WHERE symbol = 'WCUR'`);
+  });
+
+  it('shows the same split or bonus state on Best Picks (AF-20261223-10)', async () => {
+    const { createCallerFactory } = await import('../trpc');
+    const { commandCenterRouter } = await import('../routers/commandCenter.router');
+    await onePlan({ price: 5, open: 5.1, high: 5.2, low: 4.9 });
+    await dbRun(`DELETE FROM "${SCHEMA}".corporate_actions WHERE symbol = 'WCUR'`);
+    await dbRun(`INSERT INTO "${SCHEMA}".corporate_actions (symbol, ex_date, action_type)
+                 VALUES ('WCUR', (now() AT TIME ZONE 'Asia/Kolkata')::date, 'BONUS')`);
+    const { picks } = await createCallerFactory(commandCenterRouter)({} as any).getBuyRecommendations({ conviction: 'ALL' });
+    expect((picks.find((x: any) => x.symbol === 'WCUR') as any).liveCheck.state).toBe('PRICE_SCALE_CHANGED');
+    await dbRun(`DELETE FROM "${SCHEMA}".corporate_actions WHERE symbol = 'WCUR'`);
+  });
 });
