@@ -1,0 +1,29 @@
+# AF-20261208-13 and AF-20261206-01: does correcting two inputs harm the models that read them?
+
+Written 2026-12-23, before any result was seen. Every step only reads the database. This is a data correction, so the
+question is "no material harm", not "better". Nothing here is evidence of an edge.
+
+Run from the repo root: `backend-python/venv/Scripts/python.exe scripts/research/pcr_flow_input_replay.py <cache-dir>`
+
+## Fixed in advance
+- **Arms.** `base`: stored inputs. `pcr`: the row's own same-day `stock_options_oi.pcr` (nearest expiry) where one exists, and a blank
+  where `pcr_oi` and `pcr_vol` are both exactly 1.0 without one. `flow`: `fii_10d_net` and `dii_3d_net` rebuilt from the 10 and 3
+  sessions strictly before the row's date, wherever a value is stored. `both`: the two together.
+- **Panel.** Resolved `technical` signals at the 1-session horizon since 2026-05-18, features from `full_feature_train_sql` and
+  `build_features`. All arms come from one load. The run is invalid if any feature outside the PCR and flow families differs.
+- **Ensemble stand-in.** LightGBM alone, with the ensemble's own settings (300 trees, depth 4, rate 0.04, 0.8 bagging, balanced
+  classes) and label `tb_label`; not the full six-model stack. Expanding walk-forward: five blocks of 15 sessions, two sessions left out
+  before each. Three seeds an arm, scores averaged.
+- **Primary.** Rank IC per date between the score and the next-open to following-open return, names with Rs 5 cr or more traded that
+  day, `both` minus `base`, paired by date. **Pass:** the lower 95% Newey-West bound is above -0.010. **Harm:** the upper bound is
+  below 0. Otherwise: not settled. Under 20 test dates: LOW-DATA.
+- **Exit-policy stand-in.** LightGBM regression with that model's size (300 trees, depth 3, rate 0.03, 0.8 bagging) in place of
+  sklearn's gradient boosting, on best and worst excursion at 1 and 5 sessions. **Pass:** the upper 95% bound of the change in mean
+  absolute error is below +0.1 points, that model's own promotion margin. At 5 sessions there are about 15 independent windows: LOW-DATA.
+- **Controls.** A random score must have an IC whose 95% interval includes 0. The spread between seeds of `base` is the noise band.
+- **Descriptive only.** The `pcr` and `flow` arms, the top-decile return, the score gap between GRID and scan rows, score spread and
+  distinct values per date, rank correlation between arms, and the share of model gain on the changed features.
+
+## Limits
+- The three retrained arms say how a model trained on corrected history behaves. They do not test an existing model fed corrected inputs.
+- One seven-month market period. The sample crosses the 2026-10-06 and 2026-11-06 population changes on both sides of every pair.
