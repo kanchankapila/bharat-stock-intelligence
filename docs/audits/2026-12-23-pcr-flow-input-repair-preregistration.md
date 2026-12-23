@@ -53,3 +53,7 @@ before the next open.
 features): `base` IC +0.0043 (p 0.77), `both` +0.0176 (p 0.25), change +0.0132 (+0.0041 to +0.0224). Exit changes: upper bounds at or
 below +0.066 points. The verdict is the same. Neither arm has an edge: top-decile excess is about 0 before costs. The MoneyControl
 price feed itself was captured before the next open on every row, so the group removed is wider than the leak.
+
+**Descriptive, listed in the frozen rules.** The score-rank gap between GRID and scan rows did not shrink: -0.037 `base`, -0.047 `both`
+(-0.047 and -0.061 without the feature group). The corrections are not shown to remove that effect. `fii_3d_net` still mixes the two
+windows and was not part of this test. `cs_ranker` and the DL engine also read these inputs and were not measured.
