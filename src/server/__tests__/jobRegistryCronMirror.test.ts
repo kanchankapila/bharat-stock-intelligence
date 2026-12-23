@@ -210,6 +210,7 @@ describe('JOB_REGISTRY cronPattern/everyMs mirror consistency', () => {
     { jobName: 'agent-strategist', marker: "jobName: 'agent-strat-daily'", label: 'agents.jobs.ts' },
     { jobName: 'agent-auditor', marker: "jobName: 'agent-audit-daily'", label: 'agents.jobs.ts' },
     { jobName: 'agent-optimizer', marker: "jobName: 'agent-optim-daily'", label: 'agents.jobs.ts' },
+    { jobName: 'agent-morning-alpha', marker: "jobName: 'agent-morning-alpha-daily'", label: 'agents.jobs.ts' },
     { jobName: 'dl-macro-fetch', marker: "jobName: 'dl-macro-daily'", label: 'dl.jobs.ts' },
     { jobName: 'dl-feature-refresh', marker: "jobName: 'dl-feature-daily'", label: 'dl.jobs.ts' },
     { jobName: 'research-premarket', marker: "jobName: 'research-premarket-daily'", label: 'operations.jobs.ts' },
