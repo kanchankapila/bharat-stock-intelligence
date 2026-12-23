@@ -9,6 +9,19 @@ split `docs/session-log.md` already gets relative to `CLAUDE.md`. Split out 2026
 purely for length (measurement.md had grown to 32KB, mixing rules with investigation
 narrative); no content was changed or dropped in the split.
 
+## Renamed companies counted once: no accuracy figure moved (AF-20261222-10, 2026-12-23)
+
+`stock_ohlcv` holds a renamed company's earlier bars under both tickers. The fix removes 23,251 of 2,869,884 bars (0.8%). Protocol fixed
+before any result: a change counts if AUC moves by more than 0.005 and outside three random-removal controls, or a factor's net excess
+moves by 0.10 points a period, or its t crosses 2. Nothing met it.
+
+- Breakout classifier: out-of-fold AUC 0.6026 before and after; held out 0.6520 to 0.6522 (controls 0.6516, 0.6521, 0.6526); held out
+  averaged per date 0.6207 both times, over 86 dates. This ranks breakouts, it does not show that trading them pays after costs.
+- Factors, net of 0.50% a round trip, 21 sessions, top 50: momentum 12-1 +0.887% to +0.869% (t 1.73 to 1.69, 57 periods) at Rs 5 cr and
+  +1.268% to +1.310% (t 2.51 to 2.63) at Rs 1 cr; book to price +0.507% to +0.479% (t 1.25 to 1.18, 69 periods) and +0.674% to +0.608%
+  (t 1.67 to 1.54).
+- The benchmark lost 19 (Rs 5 cr) and 21 (Rs 1 cr) false -100% delistings, which raised it by 0.02 to 0.03 points a period.
+
 ## High-flyer daily learning: two tails and a promotion gate (2026-10-16)
 
 The prior learner estimated `P(precursor | flyer) / P(precursor | universe)` and used it as

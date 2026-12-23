@@ -429,9 +429,9 @@ export const miscRouter = router({
         // Pull latest technical snapshot per symbol (most recent date per symbol)
         // Fixed 2026-07-30 (Finding #33, full-stack audit): the correlated subquery
         // re-executed once per outer row with no date bound -- O(total historical rows)
-        // instead of O(distinct symbols). ROW_NUMBER() computed over the UNFILTERED
-        // per-symbol history (then filtered by rn=1 AND cmp>0 in the outer WHERE, not
-        // pushed into the partitioned subquery) preserves the original semantics exactly:
+        // instead of O(distinct symbols). The latest date is taken over the UNFILTERED
+        // per-symbol history and cmp>0 is applied to that row afterwards, not inside the
+        // grouped subquery, which preserves the original semantics exactly:
         // a symbol is excluded when its truly-latest row lacks a valid cmp, rather than
         // silently falling back to an earlier row that happens to have one. Also added a
         // `symbol ASC` tiebreaker to the ORDER BY -- the original had none, so with (date,
@@ -440,19 +440,21 @@ export const miscRouter = router({
         // subquery and window-function query plans picked entirely different 200-symbol
         // sets from the same underlying ties before this tiebreaker was added).
         const signals = await dbAll<Record<string, unknown>>(`
-          SELECT t.*, mr."mlRankPct" FROM (
-            SELECT ts.*, ns.sector, ns.industry,
-                   ROW_NUMBER() OVER (PARTITION BY ts.symbol ORDER BY ts.date DESC) AS rn
-            FROM technical_signals ts
-            LEFT JOIN nse_stocks ns ON ns.symbol = ts.symbol
-            -- LATEST_COMPLETE_TS_DATE_SQL never looks back more than 14 days, so older history
-            -- can only be sorted and thrown away.
-            WHERE ts.date <= ${LATEST_COMPLETE_TS_DATE_SQL} AND ts.date >= CURRENT_DATE - 30
-              AND ${isListedEquitySql('ts.symbol')}
-          ) t
-          LEFT JOIN ${ML_RANK_PCT_SQL} mr ON mr.symbol = t.symbol
-          WHERE rn = 1 AND cmp IS NOT NULL AND cmp > 0
-          ORDER BY date DESC, signal_score DESC, t.symbol ASC
+          SELECT ts.*, ns.sector, ns.industry, mr."mlRankPct"
+          FROM (
+            -- Keys first: rows are wide, and carrying every stored day of them through the sort
+            -- spilled 77 MB to disk (AF-20261222-52). LATEST_COMPLETE_TS_DATE_SQL never looks back
+            -- more than 14 days, so the 30-day floor drops nothing it could return.
+            SELECT symbol, MAX(date) AS date FROM technical_signals
+            WHERE date <= ${LATEST_COMPLETE_TS_DATE_SQL} AND date >= CURRENT_DATE - 30
+            GROUP BY symbol
+          ) latest
+          JOIN technical_signals ts ON ts.symbol = latest.symbol AND ts.date = latest.date
+          LEFT JOIN nse_stocks ns ON ns.symbol = ts.symbol
+          LEFT JOIN ${ML_RANK_PCT_SQL} mr ON mr.symbol = ts.symbol
+          WHERE ts.cmp IS NOT NULL AND ts.cmp > 0
+            AND ${isListedEquitySql('ts.symbol')}
+          ORDER BY ts.date DESC, ts.signal_score DESC, ts.symbol ASC
           LIMIT 200
         `);
 
