@@ -44,6 +44,7 @@ import { createServer as createHttpServer } from "http";
 
 import { chooseFrontendMode, mountBuiltFrontend } from "./src/server/frontendServing";
 import { startExternalHeartbeat } from "./src/server/externalHeartbeat";
+import { startMemoryLog } from "./src/server/memoryLog";
 import path from "path";
 import { fileURLToPath } from "url";
 import * as trpcExpress from "@trpc/server/adapters/express";
@@ -601,6 +602,7 @@ async function startServer() {
     console.log(`🚀 Server running on http://localhost:${PORT}`);
     console.log(`📡 WebSocket signals available on ws://localhost:${PORT}/signals`);
     startExternalHeartbeat();
+    startMemoryLog();
   });
 }
 
