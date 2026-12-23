@@ -9,6 +9,7 @@
  */
 import { dbAll, dbGet, dbRun } from './dbAsync';
 import { loadLiveQuotes } from './liveQuotes';
+import { fetchRescaledSincePlan } from './planEvents';
 import { fetchEventRisk, livePlanCheck, planLevels, sessionAfterPublish } from './planGuard';
 import { sanitizeMarkdown, telegramService } from './telegramService';
 
@@ -47,7 +48,7 @@ export const WATCHED_PLANS_SQL = `
           AND b.datetime < ((now() AT TIME ZONE 'Asia/Kolkata')::date::timestamp AT TIME ZONE 'Asia/Kolkata')
           AND (b.low <= l.stop_loss OR b.high >= l.target_1))`;
 
-const OLDER_PLAN_STATES = new Set(['GAPPED_BELOW_STOP', 'STOP_HIT', 'STOP_AND_TARGET_TOUCHED', 'TARGET_HIT']);
+const OLDER_PLAN_STATES = new Set(['PRICE_SCALE_CHANGED', 'GAPPED_BELOW_STOP', 'STOP_HIT', 'STOP_AND_TARGET_TOUCHED', 'TARGET_HIT']);
 
 /** Pure: the alert lines not yet sent today, and the updated sent-set. */
 export function newAlertLines(
@@ -99,13 +100,15 @@ export async function sendPlanGuardAlerts(now: Date = new Date()): Promise<{ ski
   const newest = plans.map((p) => String(p.computed_at)).sort().at(-1);
   if (!sessionAfterPublish(newest, live)) return { skipped: 'no live session since publication', sent: 0 };
 
-  const risk = await fetchEventRisk(plans.map((p) => ({ symbol: p.symbol, publishedAt: p.generated_at ?? p.computed_at })));
+  const published = plans.map((p) => ({ symbol: p.symbol, publishedAt: p.generated_at ?? p.computed_at }));
+  const risk = await fetchEventRisk(published);
+  const rescaled = await fetchRescaledSincePlan(published, now);
   const items: Array<{ key: string; line: string }> = [];
   const openActionable: OpenActionablePick[] = [];
   for (const p of plans) {
     const quote = live.quotes.get(p.symbol);
     const levels = planLevels(p as unknown as Record<string, unknown>);
-    const check = livePlanCheck(levels, quote);
+    const check = livePlanCheck(levels, quote, rescaled.has(p.symbol));
     if (check?.invalidated && (p.current || OLDER_PLAN_STATES.has(check.state))) {
       const px = quote?.price != null ? ` (₹${quote.price})` : '';
       const of = p.current ? '' : ` (plan of ${String(p.computed_at).slice(0, 10)})`;

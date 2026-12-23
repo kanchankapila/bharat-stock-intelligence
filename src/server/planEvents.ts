@@ -52,40 +52,72 @@ export function buildPlanEvents(
   return out;
 }
 
+/** Declared ex-dates on or after `from` (IST day), from every source we store. */
+async function fetchCorporateActions(symbols: string[], from: string): Promise<CorporateActionRow[]> {
+  const ph = symbols.map(() => '?').join(',');
+  return dbAll<CorporateActionRow>(
+    // Dates are DATE columns: compare their ISO text (LIKE/substring on a DATE raises). Since T+1
+    // settlement an Indian record date is the ex-date. The weekly per-stock history alone missed any
+    // action declared and executed between two Saturday crawls (AF-20261119-20), so the two daily
+    // forward calendars are read as well; one event seen by several sources collapses to one label.
+    `SELECT symbol, action_type, record_date::text AS event_date
+       FROM stock_corporate_action_history
+      WHERE symbol IN (${ph}) AND record_date IS NOT NULL
+        AND record_date::text >= ?
+     UNION ALL
+     SELECT symbol,
+            CASE WHEN action_type LIKE 'DIVIDEND%' THEN 'dividend' ELSE LOWER(action_type) END,
+            ex_date::text
+       FROM corporate_actions
+      WHERE symbol IN (${ph}) AND action_type IN ('DIVIDEND', 'DIVIDEND_SPECIAL', 'BONUS', 'SPLIT')
+        AND ex_date::text >= ?
+     UNION ALL
+     SELECT symbol,
+            CASE WHEN LOWER(category) LIKE '%bonus%' THEN 'bonus'
+                 WHEN LOWER(category) LIKE '%split%' THEN 'split'
+                 ELSE 'dividend' END,
+            COALESCE(ex_date, record_date)::text
+       FROM nse_filed_corporate_actions
+      WHERE symbol IN (${ph}) AND COALESCE(ex_date, record_date) IS NOT NULL
+        AND (LOWER(category) LIKE '%dividend%' OR LOWER(category) LIKE '%bonus%' OR LOWER(category) LIKE '%split%')
+        AND COALESCE(ex_date, record_date)::text >= ?`,
+    [...symbols, from, ...symbols, from, ...symbols, from],
+  );
+}
+
+/**
+ * Symbols whose plan was published before a split or bonus that has since taken effect: the plan's levels are on the
+ * old price scale, so comparing them with today's price is meaningless (AF-20261223-10). A failed read is an empty set.
+ */
+export async function fetchRescaledSincePlan(
+  plans: Array<{ symbol: string; publishedAt: unknown }>, now: Date = new Date(),
+): Promise<Set<string>> {
+  const published = new Map<string, number>();
+  for (const p of plans) {
+    const t = new Date(p.publishedAt instanceof Date ? p.publishedAt : String(p.publishedAt)).getTime();
+    if (Number.isFinite(t)) published.set(p.symbol, t);
+  }
+  if (!published.size) return new Set();
+  const today = istDay(now)!;
+  try {
+    const actions = await fetchCorporateActions([...published.keys()], istDay(new Date(Math.min(...published.values())))!);
+    return new Set(actions
+      .filter((a) => (a.action_type === 'split' || a.action_type === 'bonus') && a.event_date <= today
+        && Date.parse(`${a.event_date}T09:15:00+05:30`) > published.get(a.symbol)!)
+      .map((a) => a.symbol));
+  } catch (e) {
+    console.warn('[planEvents] split and bonus check unavailable:', (e as Error).message);
+    return new Set();
+  }
+}
+
 export async function fetchPlanEvents(plans: PlanWindow[], now: Date = new Date()): Promise<Map<string, string[]>> {
   const symbols = [...new Set(plans.filter(p => p.validUntil != null).map(p => p.symbol))];
   if (!symbols.length) return new Map();
   const today = new Date(now.getTime() + IST_MS).toISOString().slice(0, 10);
   const ph = symbols.map(() => '?').join(',');
   const [actions, fno] = await Promise.all([
-    dbAll<CorporateActionRow>(
-      // Dates are DATE columns: compare their ISO text (LIKE/substring on a DATE raises). Since T+1
-      // settlement an Indian record date is the ex-date. The weekly per-stock history alone missed any
-      // action declared and executed between two Saturday crawls (AF-20261119-20), so the two daily
-      // forward calendars are read as well; one event seen by several sources collapses to one label.
-      `SELECT symbol, action_type, record_date::text AS event_date
-         FROM stock_corporate_action_history
-        WHERE symbol IN (${ph}) AND record_date IS NOT NULL
-          AND record_date::text >= ?
-       UNION ALL
-       SELECT symbol,
-              CASE WHEN action_type LIKE 'DIVIDEND%' THEN 'dividend' ELSE LOWER(action_type) END,
-              ex_date::text
-         FROM corporate_actions
-        WHERE symbol IN (${ph}) AND action_type IN ('DIVIDEND', 'DIVIDEND_SPECIAL', 'BONUS', 'SPLIT')
-          AND ex_date::text >= ?
-       UNION ALL
-       SELECT symbol,
-              CASE WHEN LOWER(category) LIKE '%bonus%' THEN 'bonus'
-                   WHEN LOWER(category) LIKE '%split%' THEN 'split'
-                   ELSE 'dividend' END,
-              COALESCE(ex_date, record_date)::text
-         FROM nse_filed_corporate_actions
-        WHERE symbol IN (${ph}) AND COALESCE(ex_date, record_date) IS NOT NULL
-          AND (LOWER(category) LIKE '%dividend%' OR LOWER(category) LIKE '%bonus%' OR LOWER(category) LIKE '%split%')
-          AND COALESCE(ex_date, record_date)::text >= ?`,
-      [...symbols, today, ...symbols, today, ...symbols, today],
-    ),
+    fetchCorporateActions(symbols, today),
     dbAll<{ symbol: string }>(`SELECT symbol FROM nse_stocks WHERE fno_eligible = 1 AND symbol IN (${ph})`, symbols),
   ]);
   const expiry = lastTuesdayExpiry(new Date(now.getTime() + IST_MS));
