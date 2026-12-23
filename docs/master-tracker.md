@@ -4,12 +4,12 @@
 > A read-only view of [audit-findings.md](./audit-findings.md), the only backlog. Close items there
 > (date + evidence, see `.claude/rules/findings-ledger.md`), then rebuild. Nothing here owns state.
 
-Ledger: 442 rows, **184 open**, 258 closed. Source: `docs/audit-findings.md`.
+Ledger: 444 rows, **185 open**, 259 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
 | Needs a user decision | 42 |
-| Deploy-pending (restart / migration needed) | 32 |
+| Deploy-pending (restart / migration needed) | 33 |
 | Calendar-blocked (waiting on elapsed time) | 50 |
 | Depends on another row | 6 |
 | Evidence / measurement required | 39 |
@@ -85,7 +85,7 @@ Ledger: 442 rows, **184 open**, 258 closed. Source: `docs/audit-findings.md`.
 | AF-20261222-82 | 2026-12-22 | FIX | frontend / working-tree-served-as-production | Needs a user decision: the switch is live since 2026-12-23 00:37 IST (b8291512) but off, and the server still logs "serving the working tree through Vite". `npm run web:release` type-checks, builds, opens the page and p… | 2026-12-28 |
 | AF-20261222-83 | 2026-12-22 | FIX | platform-availability / no-alert-from-outside | Needs a user decision: the owner creates two free checks and puts their URLs in `.env` (`HEALTHCHECK_PLATFORM_URL`, `HEALTHCHECK_BACKUP_URL`). Close once an alert has arrived from a real missed ping. Recheck: 2026-12-28. | 2026-12-28 |
 
-### Deploy-pending (restart / migration needed) (32)
+### Deploy-pending (restart / migration needed) (33)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -121,6 +121,7 @@ Ledger: 442 rows, **184 open**, 258 closed. Source: `docs/audit-findings.md`.
 | AF-20261223-10 | 2026-12-23 | FIX | notification / split-or-bonus-read-as-stop-hit | Fixed on branch `claude/project-thread-zo2z7c`: a split or bonus that took effect after `generated_at` gives its own state, "Split or bonus since this plan: its price levels no longer apply", in both places. Levels are… | 2026-12-28 |
 | AF-20261223-11 | 2026-12-23 | FIX | notification / stocks-to-buy-article-sent-as-bad-news | Fixed on branch `claude/project-thread-zo2z7c`: that wording is a roundup unless the title names the symbol. DEPLOY-PENDING: needs merge and a `bharat-server` restart. Close after one session with no such article among… | 2026-12-28 |
 | AF-20261223-20 | 2026-12-23 | FIX | frontend / alpha-trade-facts-three-wrong-readings | DEPLOY-PENDING (`bharat-server` restart, approved by the owner for the night of 2026-12-23). News counts from `generated_at`, a failed read is left out so the page says "not reported", and `rescaled` reaches the check.… | 2026-12-24 |
+| AF-20261223-31 | 2026-12-23 | FIX | agents / morning-alpha-could-never-list-a-stock | Fixed in code 2026-12-23; DEPLOY-PENDING (`migrate:up` for `agent_morning_alpha_reports`, then a `bharat-server` restart). It now lists up to five liquid stocks with positive news since the last close, each beside the c… | 2026-12-26 |
 
 ### Calendar-blocked (waiting on elapsed time) (50)
 
