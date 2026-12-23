@@ -13336,3 +13336,9 @@ PR 174 took `strategy-optimizer` and `backtest-optimizer` off the schedule but l
 - `ml-daily-ops` 106.6 min (136.5 the night before), futures open interest 44 s, fund sectors 298 s; no failed job (AF-20261222-43, -44). AF-20261222-40 closed.
 - Fixed: the Moneycontrol score freshness check read all sources (AF-20261223-50); the confluence grader sorted a column it never uses (AF-20261223-51).
 - Server private memory was about 1,150 MB just after the evening run (627 MB in the afternoon). Not explained yet; see AF-20261222-41.
+
+## 2026-12-24 (Claude, cloud) - the strategist agent picked one stock five times
+
+- Found from a temporary-file line in the database log: a join on every stored confluence snapshot. All five picks in a timeframe were one stock, and investment entries used old prices (AF-20261224-01). Agent hit rates before the fix are not evidence.
+- Any join on `confluence_signals` needs a newest-row rule: it keeps about 490 rows per stock per month.
+- Server memory: `[MEMORY]` lines are live since 01:39 IST; the heap was level in the first hour (AF-20261222-41).
