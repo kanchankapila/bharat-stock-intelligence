@@ -16,28 +16,31 @@ FAMILY = ("pcr", "fii", "dii", "bull_trifecta")  # bull_trifecta = rsi zone x vo
 TEST_BLOCK, FOLDS, SEEDS = 15, 5, (1, 2, 3)
 
 parts = [pickle.load(open(p, "rb")) for p in sorted(Path(sys.argv[1]).glob("part*.pkl"))]
-names = list(parts[0][1].columns)
-assert all(list(p[1].columns) == names for p in parts), "feature lists differ between chunks"
+assert all(list(p[1].columns) == list(parts[0][1].columns) for p in parts), "feature lists differ between chunks"
+# Optional second argument: comma-separated name patterns to leave out of every arm.
+DROP = tuple(t for t in (sys.argv[2].split(",") if len(sys.argv) > 2 else []) if t)
+names = [c for c in parts[0][1].columns if not any(t in c for t in DROP)]
+print("left out:", [c for c in parts[0][1].columns if c not in names])
 meta = pd.concat([p[0] for p in parts], ignore_index=True)
 changed = sorted({c for p in parts for d in p[2].values() for c in d.columns})
 assert all(any(f in c for f in FAMILY) for c in changed), f"INVALID: other features changed: {changed}"
 X = np.empty((len(meta), len(names)), dtype="float32")
 at = 0
 for p in parts:
-    X[at:at + len(p[1])] = p[1].to_numpy("float32"); at += len(p[1])
+    X[at:at + len(p[1])] = p[1][names].to_numpy("float32"); at += len(p[1])
 idx = [names.index(c) for c in changed]
 alt = {arm: pd.concat([p[1][changed].assign(**({} if arm == "base" else {c: p[2][arm][c] for c in p[2][arm]})) for p in parts])
        .to_numpy("float32") for arm in ARMS}
 del parts
 meta["date"] = pd.to_datetime(meta.signal_date)
-order = np.argsort(meta.date.to_numpy(), kind="stable")
-assert (order == np.arange(len(meta))).all(), "panel not in date order"
+n_rows = len(meta)
 
 px = read_df(f"SELECT symbol, date, open FROM stock_ohlcv WHERE date >= '{meta.date.min().date()}' AND COALESCE(is_suspect,0)=0 AND open > 0")
 px["date"] = pd.to_datetime(px.date); px = px.sort_values(["symbol", "date"])
 g = px.groupby("symbol").open
 px["ret"] = (g.shift(-2) / g.shift(-1) - 1) * 100
 meta = meta.merge(px[["symbol", "date", "ret"]], on=["symbol", "date"], how="left")
+assert len(meta) == n_rows, "price join added rows"
 meta["ret"] = meta.ret.clip(-20, 20)
 liquid = (meta.traded >= 5e7).to_numpy()
 days = np.array(sorted(meta.date.unique())); d = meta.date.to_numpy()

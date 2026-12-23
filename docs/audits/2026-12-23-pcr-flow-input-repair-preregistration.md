@@ -32,3 +32,24 @@ Run from the repo root: `backend-python/venv/Scripts/python.exe scripts/research
 - The isolation check first stopped the run on `bull_trifecta`. It is a product that includes `fii_buying_flow`, so it belongs to the flow
   family and was added to the check's list. No other feature differed.
 - Grading: `scripts/research/pcr_flow_input_grade.py <cache-dir>`, run after the loader above.
+
+## Result, run 2026-12-23 (196,844 rows, 134 sessions; 75 test sessions, 58,383 liquid rows)
+| Test | Change, `both` minus `base` | 95% interval | Frozen verdict |
+|---|---|---|---|
+| Ensemble stand-in, rank IC (primary) | +0.0138 | +0.0050 to +0.0227 | PASS, no material harm |
+| Exit stand-in, 1-session best excursion error | +0.044 points | +0.006 to +0.081 | PASS (margin +0.1), slightly worse |
+| Exit stand-in, 1-session worst excursion error | -0.019 points | -0.048 to +0.009 | PASS |
+| Exit stand-in, 5-session best / worst excursion error | -0.006 / -0.005 points | -0.025 to +0.012 / -0.022 to +0.013 | PASS on the margin, LOW-DATA |
+
+The random control passed (-0.004 to +0.011). Seed noise was +0.003 to +0.005. Almost all of the IC change came from the flow
+correction (+0.0137); the PCR correction alone was +0.0018 (-0.0011 to +0.0047), which is nothing.
+
+**The IC levels in this run are not real.** `base` read +0.100, far above anything this repo has verified. Cause: 37,010 of 149,334
+`trendlyne_adv_tech_daily` rows since 2026-09-01 (25%) were captured during or after the next session but dated the session before, and
+their pivot distance correlates 0.49 (during) and 0.74 (after) with the return being predicted, against -0.002 for rows captured
+before the next open.
+
+**Check added after seeing that result (not pre-registered).** Same run without the Trendlyne and MoneyControl feature group (54
+features): `base` IC +0.0043 (p 0.77), `both` +0.0176 (p 0.25), change +0.0132 (+0.0041 to +0.0224). Exit changes: upper bounds at or
+below +0.066 points. The verdict is the same. Neither arm has an edge: top-decile excess is about 0 before costs. The MoneyControl
+price feed itself was captured before the next open on every row, so the group removed is wider than the leak.
