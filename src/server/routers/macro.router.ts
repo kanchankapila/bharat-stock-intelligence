@@ -2,6 +2,7 @@ import { z } from "zod";
 import { dbAll } from "../dbAsync";
 import { router, publicProcedure } from "../trpc";
 import { fetchWithCache } from "../cacheService";
+import { fetchRescaledSincePlan } from "../planEvents";
 
 // Curated subset of macro_asset_prices.symbol — the table also carries ~40 internal/derived
 // feature columns (ADR spreads, GEX, breadth scores) used by the ML pipeline that aren't
@@ -76,13 +77,18 @@ export const macroRouter = router({
           const asOfDate = latest[0]?.d ?? null;
           if (!asOfDate) return { asOfDate: null, gapUp: [], gapDown: [] };
 
-          const rows = await dbAll<any>(
+          const allRows = await dbAll<any>(
             `SELECT symbol, iep, prev_close, iep_gap_pct, preopen_imbalance
              FROM preopen_stock_snapshot
              WHERE snapshot_date = ? AND iep_gap_pct IS NOT NULL
              ORDER BY iep_gap_pct DESC`,
             [asOfDate]
           );
+          // On a split or bonus ex-date the previous close is on the old price scale, so the gap is not a move.
+          const dayStart = new Date(`${asOfDate}T00:00:00+05:30`);
+          const rescaled = await fetchRescaledSincePlan(
+            allRows.map((r) => ({ symbol: r.symbol, publishedAt: dayStart })), dayStart);
+          const rows = allRows.filter((r) => !rescaled.has(r.symbol));
           const shape = (r: any) => ({
             symbol: r.symbol,
             iep: Number(r.iep),
