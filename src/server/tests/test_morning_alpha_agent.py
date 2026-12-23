@@ -1,6 +1,7 @@
 """Morning Alpha (08:00 IST): liquid names with positive news since the last close, for the 09:15 open."""
 import json
 import sys
+from datetime import datetime
 from pathlib import Path
 
 import pytest
@@ -17,6 +18,7 @@ OVERNIGHT = "2026-12-22 21:00+05:30"
 @pytest.fixture
 def db(pg_db_conn, monkeypatch):
     monkeypatch.setenv("LOGICAL_TRADING_DATE", TODAY)
+    monkeypatch.setattr(agent, "_now", lambda: datetime.fromisoformat(f"{TODAY}T08:00:00+05:30"))
     monkeypatch.setattr(agent, "get_narrative", lambda prompt: "Two companies announced buybacks.")
     return pg_db_conn
 
@@ -83,6 +85,19 @@ def test_a_rerun_replaces_the_days_row(db):
     agent.run()
     agent.run()
     assert len(_stored(db)) == 1
+
+
+def test_a_run_after_the_open_does_not_replace_the_pre_open_list(db, monkeypatch):
+    _stock(db, "GOODCO")
+    _news(db, ["GOODCO"], 0.8, "Goodco wins order")
+    db.commit()
+    agent.run()
+    _news(db, ["GOODCO"], 0.8, "Added later")
+    db.commit()
+    monkeypatch.setattr(agent, "_now", lambda: datetime.fromisoformat(f"{TODAY}T13:00:00+05:30"))
+    with pytest.raises(RuntimeError, match="has opened"):
+        agent.run()
+    assert _stored(db)[0][1][0]["articles"] == 1
 
 
 def test_quiet_night_is_recorded_as_an_empty_list(db):

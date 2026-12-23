@@ -7,6 +7,7 @@ as a trade.
 """
 import json
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -50,6 +51,10 @@ _NAMES_SQL = text("""
 """)
 
 
+def _now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
 def _round(value, digits):
     # NaN is not valid JSON, and the job that reads this parses it with JSON.parse.
     return None if value is None or value != value else round(float(value), digits)
@@ -66,6 +71,8 @@ def _commentary(names: list[dict]) -> str | None:
 
 def run() -> dict:
     today = logical_trading_date()
+    if _now() >= datetime.fromisoformat(f"{today}T09:15:00+05:30"):
+        raise RuntimeError(f"the {today} session has opened: a run now would replace the pre-open list")
     engine = get_engine()
     with engine.connect() as conn:
         last_close = conn.execute(text("SELECT MAX(date) FROM stock_ohlcv WHERE date < CAST(:d AS date)"), {"d": today}).scalar()
