@@ -13315,3 +13315,11 @@ PR 174 took `strategy-optimizer` and `backtest-optimizer` off the schedule but l
 
 - PR 169 works in production: 4 messages by 11:31 IST, all accepted, nothing repeated (AF-20261222-61 closed). The overnight-news case has not occurred yet, so AF-20261222-60 stays open.
 - Bosch went ex-split and ex-bonus that day and was reported as opened below its stop. Alerts and Best Picks now say the levels no longer apply (AF-20261223-10). "Stocks to buy" articles are no longer sent as bad news (AF-20261223-11).
+
+## 2026-12-23 (Claude, cloud) - the last off prices traced and corrected
+
+- 1,611 `stock_ohlcv` bars now equal the official NSE bar (AF-20261221-12). Cause: Yahoo scales every earlier bar for a later dividend or rights issue. The proof was arithmetic: the stored ratio equals the product of (1 - dividend / close before the ex-date), or TERP / cum-rights close, within 0.0001.
+- Yahoo's rights scaling is present with `auto_adjust=False` too, so gap-fill now leaves sessions the exchange file holds to `fill_gaps()`, and `reconcile()` corrects BE, BZ, SM and ST bars (AF-20261222-70).
+- To correct reviewed bars: `scripts/repair/repair_single_bars.py --official-bars FILE.csv`. It refuses a bar with a later split, bonus or factor.
+- A rights issue of 5% or more needs its factor on the whole history. Correct Yahoo-scaled bars before the ex-date first, or `repair_rights_adjustment.py` reads them as already adjusted (MIRCELECTR).
+- TEJ answered about 18 requests at one a second, then HTTP 429. Use it for a few names, not a sweep.
