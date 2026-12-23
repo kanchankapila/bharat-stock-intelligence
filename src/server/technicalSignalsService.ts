@@ -1426,16 +1426,17 @@ export async function runTechnicalSignalScan(options: {
       }
     }
 
-    // FII/DII rolling helper — market-wide, computed once outside the transaction
+    // FII/DII rolling helper — market-wide, computed once outside the transaction. Sessions strictly
+    // before the date, as in _flow_nets and feature_engineering: one date, one value (AF-20261206-01).
     async function getFiiDiiRolling(date: string): Promise<{ fii_10d_net: number | null; dii_3d_net: number | null }> {
       const fii10 = await dbGet(`
         SELECT SUM(f.fii_net) AS total
-        FROM (SELECT fii_net FROM fii_dii_flow WHERE date <= ? ORDER BY date DESC LIMIT 10) f
+        FROM (SELECT fii_net FROM fii_dii_flow WHERE date < ? ORDER BY date DESC LIMIT 10) f
       `, [date]) as { total: number | null } | undefined;
 
       const dii3 = await dbGet(`
         SELECT SUM(f.dii_net) AS total
-        FROM (SELECT dii_net FROM fii_dii_flow WHERE date <= ? ORDER BY date DESC LIMIT 3) f
+        FROM (SELECT dii_net FROM fii_dii_flow WHERE date < ? ORDER BY date DESC LIMIT 3) f
       `, [date]) as { total: number | null } | undefined;
 
       return {
