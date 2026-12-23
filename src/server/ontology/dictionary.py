@@ -13,6 +13,7 @@ could not be established says ``UNKNOWN:`` with what was checked, rather than gu
 undocumented.
 """
 import json
+from functools import lru_cache
 from pathlib import Path
 from typing import Any, Dict, List
 
@@ -38,6 +39,40 @@ def load(directory: Path = DICT_DIR) -> Dict[str, Dict[str, Any]]:
         with open(path, encoding="utf-8") as fh:
             docs[path.stem] = json.load(fh)
     return docs
+
+
+@lru_cache(maxsize=1)
+def shipped() -> Dict[str, Dict[str, Any]]:
+    """The shipped dictionary, read once per process (agents call describe/search per question)."""
+    return load()
+
+
+def table_text(d: Dict[str, Any], max_cols: int = 80) -> str:
+    """A dictionary entry as a prompt-ready block. Purpose and caveats lead, because agent packs
+    clip each hit to ~520 chars and a caveat below the provenance lines never reaches the model."""
+    s = d.get("scoring") or {}
+    lines = [f"TABLE {d['table']} (data dictionary) status: {d['status']}  training: {d['training_use']}",
+             f"  {d['purpose']}"]
+    lines += [f"  CAVEAT: {c}" for c in d.get("caveats", [])]
+    lines += [f"  grain:    {d['grain']}",
+              f"  scoring:  {s.get('verdict')} - {s.get('reason')}",
+              f"  category: {d['category']}",
+              f"  source:   {d['source']}"]
+    if d.get("producers"):
+        lines.append(f"  writers:  {', '.join(d['producers'])}")
+    lines.append("  columns:")
+    for name, c in list(d["columns"].items())[:max_cols]:
+        lines.append("    " + column_line(name, c))
+    return "\n".join(lines)
+
+
+def column_line(name: str, c: Dict[str, Any]) -> str:
+    line = f"{name} [{c.get('unit') or '?'}]: {c.get('meaning')}"
+    if c.get("caveat"):
+        line += f" CAVEAT: {c['caveat']}"
+    if c.get("reference"):
+        line += f" (ref: {c['reference']})"
+    return line
 
 
 def validate(docs: Dict[str, Dict[str, Any]]) -> List[str]:

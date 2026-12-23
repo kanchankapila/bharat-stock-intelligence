@@ -327,7 +327,8 @@ def run_agent_role(agent_name: str) -> Dict[str, Any]:
         "data_scientist": "agents/data_scientist_agent.py",
         "strategist": "agents/strategist_agent.py",
         "auditor": "agents/auditor_agent.py",
-        "optimizer": "agents/optimizer_agent.py"
+        "optimizer": "agents/optimizer_agent.py",
+        "morning_alpha": "agents/morning_alpha_agent.py"
     }
     if agent_name not in valid_agents:
         return {"error": f"Invalid agent name. Choose from: {list(valid_agents.keys())}", "success": False}

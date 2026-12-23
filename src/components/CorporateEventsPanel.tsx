@@ -119,7 +119,7 @@ export const CorporateEventsPanel: React.FC<{ onSelectStock?: (symbol: string) =
         {filedLoading ? (
           <p className="text-xs text-slate-500 font-data">Loading&hellip;</p>
         ) : filedActions.length === 0 ? (
-          <p className="text-xs text-slate-500 font-data">No filed corporate actions in this window.</p>
+          <p className="text-xs text-slate-500 font-data">The InvestSights filing feed has no rows for listed names in this window (it has thinned since 2026-11). The calendar above, from NSE and MoneyControl, is unaffected.</p>
         ) : (
           <div className="overflow-y-auto max-h-96 space-y-2 -mx-1 px-1">
             {filedActions.map((f: any, i: number) => (

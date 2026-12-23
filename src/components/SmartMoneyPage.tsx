@@ -233,6 +233,7 @@ export const SmartMoneyPage: React.FC<SmartMoneyPageProps> = ({ onSelectStock })
     <div className="p-4 md:p-6 space-y-6">
       <div className="flex items-center justify-between">
         <div>
+          <div className="v1-data-label text-orange-500 tracking-[0.2em] mb-1">DEALS · INSIDERS · BLOCKS</div>
           <h1 className="v1-title-page">Smart Money</h1>
           <p className="text-sm text-slate-400 mt-0.5">Institutional deals, insider activity, and block trades</p>
         </div>

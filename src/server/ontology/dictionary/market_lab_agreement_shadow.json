@@ -1,0 +1,44 @@
+{
+ "table": "market_lab_agreement_shadow",
+ "purpose": "Research shadow log: every signal the separate Market Lab project logs, beside the canonical call unified_recommendations_history held for that symbol at the time, labelled agree/disagree/neutral/unmatched, to test whether agreement carries information.",
+ "grain": "(uid): one row per Market Lab signal",
+ "category": "research",
+ "status": "live",
+ "producers": [
+  "src/server/market_lab_agreement_shadow.py"
+ ],
+ "source": "Market Lab's own SQLite ledger (D:/Github/market-lab-main/data/rec_ledger.sqlite) plus unified_recommendations_history.",
+ "training_use": "labels",
+ "scoring": {
+  "verdict": "candidate",
+  "reason": "Pre-registered in docs/audits/2026-12-17-market-lab-agreement-shadow-preregistration.md; signals before 2026-12-18 are outside the verdict. Changes no score."
+ },
+ "caveats": [
+  "The ml_ prefix means Market Lab, NOT machine learning.",
+  "ml_status/ml_exit_reason/ml_r_mult/ml_ret_pct are outcomes that refresh: never inputs to anything that predicts them.",
+  "our_* columns are frozen at first sight (point-in-time); ml_* outcome columns are not."
+ ],
+ "columns": {
+  "uid": {"meaning": "Market Lab's signal id.", "unit": "text", "terminology": "vendor id", "reference": null, "caveat": null},
+  "rec_date": {"meaning": "Date Market Lab logged the signal.", "unit": "date", "terminology": "session date", "reference": null, "caveat": null},
+  "symbol": {"meaning": "NSE symbol.", "unit": "text", "terminology": "NSE symbol", "reference": null, "caveat": null},
+  "horizon": {"meaning": "Market Lab horizon.", "unit": "enum: intraday,weekly,long_term", "terminology": null, "reference": null, "caveat": null},
+  "side": {"meaning": "Signal side.", "unit": "enum: LONG,SHORT", "terminology": null, "reference": null, "caveat": "SHORT is intraday only: cash equity cannot be shorted overnight."},
+  "signal_ts": {"meaning": "Signal timestamp.", "unit": "timestamptz", "terminology": null, "reference": null, "caveat": null},
+  "ml_score": {"meaning": "Market Lab's score.", "unit": "vendor score", "terminology": null, "reference": null, "caveat": "Not a probability."},
+  "ml_entry": {"meaning": "Market Lab's entry price.", "unit": "INR per share", "terminology": null, "reference": null, "caveat": null},
+  "ml_stop": {"meaning": "Market Lab's stop.", "unit": "INR per share", "terminology": null, "reference": null, "caveat": null},
+  "ml_target": {"meaning": "Market Lab's target.", "unit": "INR per share", "terminology": null, "reference": null, "caveat": null},
+  "our_classification": {"meaning": "Our canonical class at signal time (Strong Buy..Strong Sell).", "unit": "text", "terminology": "classification", "reference": null, "caveat": null},
+  "our_unified_score": {"meaning": "Our unified score at signal time.", "unit": "score 0-100", "terminology": null, "reference": null, "caveat": "Not a probability."},
+  "our_generated_at": {"meaning": "When that canonical call was generated.", "unit": "timestamptz", "terminology": null, "reference": null, "caveat": null},
+  "agreement": {"meaning": "Agreement label.", "unit": "enum: agree,disagree,neutral,unmatched", "terminology": null, "reference": null, "caveat": null},
+  "in_verdict": {"meaning": "True when the row counts toward the pre-registered verdict (signal on or after 2026-12-18).", "unit": "boolean", "terminology": null, "reference": null, "caveat": null},
+  "ml_status": {"meaning": "Market Lab trade status.", "unit": "enum: OPEN,CLOSED", "terminology": null, "reference": null, "caveat": "Outcome; refreshes."},
+  "ml_exit_reason": {"meaning": "Why Market Lab closed the trade.", "unit": "text", "terminology": null, "reference": null, "caveat": "Outcome."},
+  "ml_r_mult": {"meaning": "Realised R multiple.", "unit": "R multiple", "terminology": null, "reference": null, "caveat": "Outcome (label)."},
+  "ml_ret_pct": {"meaning": "Realised return.", "unit": "percent", "terminology": "return", "reference": null, "caveat": "Outcome (label)."},
+  "first_seen_at": {"meaning": "When the row was first written.", "unit": "timestamptz", "terminology": "first-seen time", "reference": null, "caveat": null},
+  "updated_at": {"meaning": "Last outcome refresh.", "unit": "timestamptz", "terminology": null, "reference": null, "caveat": null}
+ }
+}

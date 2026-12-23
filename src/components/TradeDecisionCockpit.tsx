@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { trpc } from '../lib/trpc';
+import { V1PageFrame } from './v1/V1PageFrame';
 import {
   Activity, TrendingUp, TrendingDown, ChevronRight, RefreshCw,
   BarChart2, BrainCircuit, Sparkles, AlertTriangle, ShieldCheck,
@@ -93,7 +94,7 @@ export const TradeDecisionCockpit: React.FC<{ onSelectStock: (symbol: string) =>
   }
 
   return (
-    <div className="p-4 space-y-4 max-w-screen-2xl mx-auto">
+    <V1PageFrame kicker="RESEARCH CANDIDATES" title="Trade Cockpit" className="max-w-screen-2xl mx-auto" contentClassName="space-y-4">
 
       <LegacyScoreBanner note="Candidates are ordered by an unvalidated research score. Action labels use the canonical ranking; the cockpit trade switch has no independently validated edge." />
 
@@ -680,7 +681,7 @@ export const TradeDecisionCockpit: React.FC<{ onSelectStock: (symbol: string) =>
 
       {/* ── Risk & Multi-Factor Dashboard ────────────────────────── */}
       <RiskMetricsDashboard focusSymbol={selectedCand?.symbol} collapsed={true} />
-    </div>
+    </V1PageFrame>
   );
 };
 

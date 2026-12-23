@@ -75,6 +75,7 @@ export const SignalTracking: React.FC = () => {
     <div className="p-6 space-y-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
+          <div className="v1-data-label text-orange-500 tracking-[0.2em] mb-1">LIVE SIGNAL LEDGER</div>
           <h1 className="v1-title-page">Signal Tracking</h1>
           <p className="mt-2 text-sm text-slate-400">Track all generated signals and their live growth performance.</p>
         </div>

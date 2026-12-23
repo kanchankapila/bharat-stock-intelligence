@@ -96,7 +96,7 @@ export const UltimateDecisionMatrix: React.FC<Props> = ({
   }), [calcPortfolioSize, calcRiskPct, calcEntryPrice, calcStopLoss, calcTargetPrice]);
 
   return (
-    <div className="min-h-screen bg-[#070b14] text-slate-100 p-4 lg:p-6 font-sans space-y-6">
+    <div className="min-h-screen text-slate-100 p-4 md:p-6 space-y-6">
       <LegacyScoreBanner note="The Decision Matrix synthesizes cross-engine ML models, institutional money flow, F&O positioning, and technical breakout setups into a single unified workspace." />
 
       {/* ── HEADER & TELEMETRY STRIP ─────────────────────────────────── */}
@@ -105,11 +105,11 @@ export const UltimateDecisionMatrix: React.FC<Props> = ({
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-800/60 pb-5">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-widest bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 flex items-center gap-1.5 shadow-[0_0_12px_rgba(6,182,212,0.2)]">
-                <BrainCircuit className="w-3 h-3 text-cyan-400" /> V5 DECISION ENGINE PRO
+              <span className="v1-data-label text-orange-500 tracking-[0.2em] mb-1 flex items-center gap-1.5">
+                <BrainCircuit className="w-3 h-3" /> CROSS-ENGINE DECISION MATRIX
               </span>
             </div>
-            <h1 className="text-2xl lg:text-3xl font-black text-white tracking-tight font-display">
+            <h1 className="v1-title-page">
               Ultimate Decision Intelligence Cockpit
             </h1>
             <p className="text-xs text-slate-400 max-w-2xl">
@@ -349,7 +349,7 @@ export const UltimateDecisionMatrix: React.FC<Props> = ({
                       <th className="py-3.5 px-3 text-center">RANK SCORE</th>
                       <th className="py-3.5 px-3 text-center"><TermText>R:R RATIO</TermText></th>
                       <th className="py-3.5 px-3">TARGET / STOP</th>
-                      <th className="py-3.5 px-4">AI REASONING</th>
+                      <th className="py-3.5 px-4">RATIONALE</th>
                       <th className="py-3.5 px-4 text-right">ACTION</th>
                     </tr>
                   </thead>

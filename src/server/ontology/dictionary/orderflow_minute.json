@@ -1,0 +1,37 @@
+{
+ "table": "orderflow_minute",
+ "purpose": "One-minute order-flow summaries of the Nifty 50 from the HeatCharting stream: estimated buy/sell volume, spread and order-book imbalance.",
+ "grain": "(source, symbol, minute): one row per stock per minute",
+ "category": "intraday",
+ "status": "live",
+ "producers": [
+  "src/server/orderflowMinutes.ts"
+ ],
+ "source": "HeatCharting websocket stream (AF-20261221-07); kept 730 days, it cannot be refetched.",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "candidate",
+  "reason": "Only reader is the frozen test in docs/audits/2026-12-21-orderflow-confirmation-preregistration.md; capture began 2026-12-22."
+ },
+ "caveats": [
+  "buy_qty/sell_qty are a quote-rule estimate, not exchange aggressor flags.",
+  "Starts 2026-12-22, 50 symbols: no history for anything else."
+ ],
+ "columns": {
+  "source": {"meaning": "Stream the row came from.", "unit": "enum: heatcharting", "terminology": "provenance", "reference": null, "caveat": null},
+  "symbol": {"meaning": "NSE symbol.", "unit": "text", "terminology": "NSE symbol", "reference": null, "caveat": null},
+  "minute": {"meaning": "Start of the minute.", "unit": "timestamptz", "terminology": "bar time", "reference": null, "caveat": null},
+  "trade_frames": {"meaning": "Trade messages received in the minute.", "unit": "count", "terminology": null, "reference": null, "caveat": null},
+  "buy_qty": {"meaning": "Volume classified as buyer-initiated by the quote rule.", "unit": "shares", "terminology": "aggressor side", "reference": null, "caveat": "Estimate."},
+  "sell_qty": {"meaning": "Volume classified as seller-initiated.", "unit": "shares", "terminology": "aggressor side", "reference": null, "caveat": "Estimate."},
+  "unknown_qty": {"meaning": "Volume that could not be classified: no book snapshot within 5 s, or a trade exactly at the mid (orderflowMinutes.ts).", "unit": "shares", "terminology": null, "reference": null, "caveat": null},
+  "last_price": {"meaning": "Last traded price in the minute.", "unit": "INR per share", "terminology": null, "reference": null, "caveat": null},
+  "depth_frames": {"meaning": "Order-book snapshots received in the minute.", "unit": "count", "terminology": null, "reference": null, "caveat": null},
+  "spread_bps": {"meaning": "Bid-ask spread at the last snapshot.", "unit": "basis points", "terminology": "spread", "reference": null, "caveat": null},
+  "top5_imbalance": {"meaning": "Mean over the minute's book snapshots of the stream's top-5 order-book imbalance.", "unit": "ratio", "terminology": "order-book imbalance", "reference": null, "caveat": "Computed by HeatCharting (heatchartingBridge.ts passes it through); its formula is not in our code."},
+  "close_imbalance": {"meaning": "The stream's top-5 imbalance at the minute's last book snapshot.", "unit": "ratio", "terminology": "order-book imbalance", "reference": null, "caveat": null},
+  "depth_levels": {"meaning": "Bid levels present in the last snapshot.", "unit": "count", "terminology": null, "reference": null, "caveat": null},
+  "first_at": {"meaning": "First message time in the minute.", "unit": "timestamptz", "terminology": null, "reference": null, "caveat": null},
+  "last_at": {"meaning": "Last message time in the minute.", "unit": "timestamptz", "terminology": null, "reference": null, "caveat": null}
+ }
+}

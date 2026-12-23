@@ -3,7 +3,7 @@ import { cn } from '../../lib/utils';
 
 export interface V1PageFrameProps {
   /**
-   * Page title in the Dashboard's display font (Rajdhani via `.v1-title-page`).
+   * Page title in the Dashboard's display font (Archivo via `.v1-title-page`).
    * Omit for chrome-only framing — used when a page already renders its own
    * complete v1 header internally, so the two never stack.
    */
@@ -19,7 +19,7 @@ export interface V1PageFrameProps {
 
 /**
  * The single v1 page chrome. Every route V1Routes mounts renders inside this
- * frame so all pages share DashboardPage's look-and-feel: the Rajdhani display
+ * frame so all pages share DashboardPage's look-and-feel: the Archivo display
  * title, the saffron uppercase kicker, and the standard `.v1-page` padding and
  * spacing rhythm (utilities defined in src/index.css's @layer utilities).
  *

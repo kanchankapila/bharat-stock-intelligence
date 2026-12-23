@@ -17,7 +17,7 @@ const QUEUE_NAMES = [
   'research-premarket', 'research-postclose', 'dl-macro-fetch', 'dl-feature-refresh',
   'dl-inference', 'dl-regime-update', 'dl-retrain-weekly', 'dl-retrain-emergency',
   'ohlcv-backfill', 'confluence-compute', 'confluence-outcomes', 'screener-performance',
-  'agent-data-scientist', 'agent-strategist', 'agent-auditor', 'agent-optimizer',
+  'agent-data-scientist', 'agent-strategist', 'agent-auditor', 'agent-optimizer', 'agent-morning-alpha',
   'unified-ranker', 'company-profiles-sync', 'quant-eod-sync', 'trendlyne-daily-fetch',
   'trendlyne-midweek', 'trendlyne-ratios-monthly', 'tickertape-scorecard',
   'live-screener-collect', 'trendlyne-checklist-cycle', 'preopen-snapshot', 'intraday-preopen',

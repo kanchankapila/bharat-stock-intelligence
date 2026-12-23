@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { V1PageFrame } from './v1/V1PageFrame';
 import {
   Filter, Zap, TrendingUp, Search, Download, Minus, Plus, ArrowUpRight,
 } from 'lucide-react';
@@ -152,7 +153,7 @@ export const V1Screener: React.FC<{
   };
 
   return (
-    <div className="p-6 space-y-6">
+    <V1PageFrame kicker="SCANNERS · FILTERS" title="Screener" contentClassName="space-y-6">
       <Card
         title={activeScanner ? `Market Intelligence: ${activeScanner.name}` : "Elite Stock Discovery"}
         icon={Filter}
@@ -511,7 +512,7 @@ export const V1Screener: React.FC<{
     </div>
   </div>
   </Card>
-  </div>
+  </V1PageFrame>
   );
 };
 

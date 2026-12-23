@@ -681,6 +681,7 @@ export const monitorRouter = router({
       { id: 'agent-strategist', q: queueModule.agentStrategistQueue, label: 'Agent: Strategist', desc: 'Optimizes strategy allocation weights', category: 'agents' },
       { id: 'agent-auditor', q: queueModule.agentAuditorQueue, label: 'Agent: Auditor', desc: 'Validates data integrity and logs anomalies', category: 'agents' },
       { id: 'agent-optimizer', q: queueModule.agentOptimizerQueue, label: 'Agent: Optimizer', desc: 'Model tuning optimizer', category: 'agents' },
+      { id: 'agent-morning-alpha', q: queueModule.agentMorningAlphaQueue, label: 'Agent: Morning Alpha', desc: 'Pre-open list of liquid stocks with positive overnight news', category: 'agents' },
       { id: 'unified-ranker', q: queueModule.unifiedRankerQueue, label: 'Unified Daily Ranker', desc: 'Generates daily top EOD picks', category: 'agents' },
     ];
 
@@ -873,6 +874,7 @@ export const monitorRouter = router({
         { id: 'agent-strategist', q: queueModule.agentStrategistQueue },
         { id: 'agent-auditor', q: queueModule.agentAuditorQueue },
         { id: 'agent-optimizer', q: queueModule.agentOptimizerQueue },
+        { id: 'agent-morning-alpha', q: queueModule.agentMorningAlphaQueue },
         { id: 'unified-ranker', q: queueModule.unifiedRankerQueue },
       ];
 

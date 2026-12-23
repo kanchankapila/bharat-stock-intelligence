@@ -1,0 +1,49 @@
+{
+ "table": "equisense_concalls",
+ "purpose": "Earnings and business conference calls with Equisense's AI reading of management tone, guidance and candor.",
+ "grain": "(id, content_hash): one row per call per content version",
+ "category": "news_events",
+ "status": "live",
+ "producers": [
+  "src/server/equisense_fetcher.py"
+ ],
+ "source": "Equisense (equisense.ai) public API, owner-approved 2026-12-12 and widened to every route 2026-12-13 as an alternate source; src/server/equisense_fetcher.py.",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "candidate",
+  "reason": "Captured since 2026-12-12 only (LOW-DATA); needs a pre-registered test on first_seen_at before any scoring use."
+ },
+ "caveats": [
+  "Versioned: one row per (id, content_hash). Join as-of on first_seen_at and take the latest version at or before the as-of time.",
+  "AI-written judgement fields (verdicts, scores, tone) are the vendor's model output, untested here; they are hypotheses, not evidence (measurement.md).",
+  "Alternate source only: never a replacement for the incumbent table of the same family."
+ ],
+ "columns": {
+  "id": {"meaning": "Equisense's own id for the item.", "unit": "text", "terminology": "vendor id", "reference": null, "caveat": "Part of the PK with content_hash; never a join key to our tables."},
+  "content_hash": {"meaning": "Hash of the item's content; a vendor revision is a new row with a new hash.", "unit": "text", "terminology": "content version", "reference": null, "caveat": null},
+  "isin": {"meaning": "ISIN of the issuer's equity share as Equisense sends it.", "unit": "text", "terminology": "ISIN", "reference": null, "caveat": "The join key: symbol is resolved from it."},
+  "symbol": {"meaning": "OUR nse_stocks symbol resolved from isin; NULL when the ISIN is not in our universe (BSE-only, SME, unlisted).", "unit": "text", "terminology": "NSE symbol", "reference": null, "caveat": null},
+  "vendor_symbol": {"meaning": "Equisense's own ticker.", "unit": "text", "terminology": "vendor id", "reference": null, "caveat": "Stale for renamed companies; never a join key."},
+  "company_name": {"meaning": "Company name as the vendor spells it.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "sector": {"meaning": "Vendor sector label.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "event_kind": {"meaning": "Kind of call.", "unit": "enum: RESULT,BIZ", "terminology": null, "reference": null, "caveat": "RESULT is an earnings call; BIZ a business update."},
+  "quarter": {"meaning": "Fiscal quarter discussed.", "unit": "integer (1-4)", "terminology": "fiscal quarter", "reference": null, "caveat": null},
+  "fy": {"meaning": "Indian fiscal year discussed.", "unit": "integer year", "terminology": "fiscal year", "reference": null, "caveat": null},
+  "event_at": {"meaning": "When the call took place (vendor timestamp).", "unit": "timestamptz", "terminology": "event time", "reference": null, "caveat": null},
+  "short_summary": {"meaning": "Vendor's short AI summary.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "management_guidance": {"meaning": "Guidance as summarised by the vendor.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "tags": {"meaning": "Vendor topic tags.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "management_tone": {"meaning": "Vendor's reading of management tone.", "unit": "enum: OPTIMISTIC,NEUTRAL,CAUTIOUS,PESSIMISTIC,NONE", "terminology": "sentiment", "reference": null, "caveat": null},
+  "management_tone_reason": {"meaning": "Vendor's text for the tone call.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "guidance_revision": {"meaning": "Direction of any guidance change.", "unit": "enum: RAISED,MAINTAINED,CUT,INITIATED,DELAYED,MIXED,WITHDRAWN,NONE", "terminology": "guidance revision", "reference": null, "caveat": null},
+  "guidance_revision_reason": {"meaning": "Vendor's text for the revision call.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "guidance_source": {"meaning": "Where the guidance came from per the vendor.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "guidance_delivery": {"meaning": "Vendor's reading of whether past guidance was delivered.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "conviction_level": {"meaning": "Vendor's conviction in its reading.", "unit": "enum: HIGH,MEDIUM,LOW", "terminology": null, "reference": null, "caveat": "Not a probability; never a position size."},
+  "analyst_sentiment": {"meaning": "Vendor's reading of analyst sentiment on the call.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "management_candor": {"meaning": "Vendor's reading of management candor.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "recording_link": {"meaning": "Link to the call recording.", "unit": "URL", "terminology": null, "reference": null, "caveat": null},
+  "raw": {"meaning": "The vendor's item exactly as received.", "unit": "jsonb", "terminology": "provenance", "reference": null, "caveat": null},
+  "first_seen_at": {"meaning": "When WE first saw this content version; the only point-in-time availability stamp.", "unit": "timestamptz", "terminology": "first-seen time", "reference": null, "caveat": "Capture began 2026-12-12; rows for older events were first seen on that date, so history before it is not point-in-time."}
+ }
+}
