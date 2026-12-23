@@ -13306,3 +13306,8 @@ Origin: the owner asked whether the critical `.md` files are correct and not sta
 - The full before-and-after comparison ran on production, read-only (AF-20261222-10, closed): breakout AUC 0.6520 to 0.6522 held out, momentum and book to price within 0.07 points a period, no t crossed 2. The fix corrects the data; it is not an edge.
 - `movement_predictor` had the same double count and now uses the same drop. Its next scheduled training picks it up.
 - The comparison's memory fell from 8.5 GB to under 3 GB by reading `stock_ohlcv` in pieces and holding each ticker and date string once.
+
+## 2026-12-23 (Claude, cloud) - plan alerts read back live; a split was reported as a stop
+
+- PR 169 works in production: 4 messages by 11:31 IST, all accepted, nothing repeated (AF-20261222-61 closed). The overnight-news case has not occurred yet, so AF-20261222-60 stays open.
+- Bosch went ex-split and ex-bonus that day and was reported as opened below its stop. Alerts and Best Picks now say the levels no longer apply (AF-20261223-10). "Stocks to buy" articles are no longer sent as bad news (AF-20261223-11).

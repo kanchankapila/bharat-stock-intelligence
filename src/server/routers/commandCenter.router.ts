@@ -8,7 +8,7 @@ import { fetchEventRisk, livePlanCheck, planLevels, sessionAfterPublish } from '
 import { fetchBookRisk } from '../buyBookRisk';
 import { latestComputedAt, invalidateLatestComputedAt } from '../latestComputedAt';
 import { planStatus } from '../planLifecycle';
-import { fetchPlanEvents } from '../planEvents';
+import { fetchPlanEvents, fetchRescaledSincePlan } from '../planEvents';
 import { LATEST_COMPLETE_TS_DATE_SQL, ML_RANK_PCT_SQL, mlRankPctFor } from '../technicalSignalsDate';
 import { canonicalHorizon } from '../horizon';
 import { UNIFIED_RANKER_TIMEOUT_MS } from '../jobBudgets';
@@ -265,7 +265,9 @@ export const commandCenterRouter = router({
         });
 
       const live = await loadLiveQuotes();
-      const risk = await fetchEventRisk(rows.map((r) => ({ symbol: r.symbol, publishedAt: r.generated_at ?? r.computed_at })));
+      const published = rows.map((r) => ({ symbol: r.symbol, publishedAt: r.generated_at ?? r.computed_at }));
+      const risk = await fetchEventRisk(published);
+      const rescaled = await fetchRescaledSincePlan(published);
 
       const picks = rows.map((r) => {
         const quote = live.quotes.get(r.symbol);
@@ -277,7 +279,7 @@ export const commandCenterRouter = router({
           upperCircuitLocked: locked.has(r.symbol),
           planEvents: planEvents.get(r.symbol) ?? [],
           // AF-20261119-21: the plan judged against the session it was published for (null before it opens).
-          liveCheck: sessionAfterPublish(r.computed_at, live) ? livePlanCheck(planLevels(r), quote) : null,
+          liveCheck: sessionAfterPublish(r.computed_at, live) ? livePlanCheck(planLevels(r), quote, rescaled.has(r.symbol)) : null,
           eventRisk: risk.get(r.symbol) ?? [],
         };
       });
