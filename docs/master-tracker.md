@@ -4,12 +4,12 @@
 > A read-only view of [audit-findings.md](./audit-findings.md), the only backlog. Close items there
 > (date + evidence, see `.claude/rules/findings-ledger.md`), then rebuild. Nothing here owns state.
 
-Ledger: 435 rows, **185 open**, 250 closed. Source: `docs/audit-findings.md`.
+Ledger: 435 rows, **184 open**, 251 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
 | Needs a user decision | 43 |
-| Deploy-pending (restart / migration needed) | 34 |
+| Deploy-pending (restart / migration needed) | 33 |
 | Calendar-blocked (waiting on elapsed time) | 48 |
 | Depends on another row | 6 |
 | Evidence / measurement required | 40 |
@@ -86,7 +86,7 @@ Ledger: 435 rows, **185 open**, 250 closed. Source: `docs/audit-findings.md`.
 | AF-20261222-82 | 2026-12-22 | FIX | frontend / working-tree-served-as-production | Deploy-pending, needs a user decision on the restart. `npm run web:release` type-checks, builds, opens the page and publishes to `dist/`; `SERVE_FRONTEND=build` serves it. To switch: run the release, add the line to `.e… | 2026-12-28 |
 | AF-20261222-83 | 2026-12-22 | FIX | platform-availability / no-alert-from-outside | Needs a user decision: the owner creates two free checks and puts their URLs in `.env` (`HEALTHCHECK_PLATFORM_URL`, `HEALTHCHECK_BACKUP_URL`). Close once an alert has arrived from a real missed ping. Recheck: 2026-12-28. | 2026-12-28 |
 
-### Deploy-pending (restart / migration needed) (34)
+### Deploy-pending (restart / migration needed) (33)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -108,7 +108,6 @@ Ledger: 435 rows, **185 open**, 250 closed. Source: `docs/audit-findings.md`.
 | AF-20261221-09 | 2026-12-21 | data | data / holiday-calendar-2027-missing | OPEN: calendar-blocked. Recheck: 2026-12-28. 2026-12-21 (Claude): the owner approved loading the official list, and none was found. An extended web search returned only lists marked tentative, and they disagree (Holi 22… | 2026-12-28 |
 | AF-20261222-02 | 2026-12-22 | FIX | data / names-that-stopped-trading-still-quoted-and-gra… | Deployed: `bharat-server` restarted 08:37:48 and `ml-api` 08:37:54 IST on 2026-12-22 with no job active. Read back: MITTAL is gone from the live Gainers list (it still led at +900% until the 08:38:51 refresh), impossibl… | 2026-12-28 |
 | AF-20261222-03 | 2026-12-22 | FIX | grading / call-made-the-day-before-a-split-graded-on-t… | Regraded in production 2026-12-22 ~09:00 IST on the owner's yes; the wider guard is live: `ml-api` restarted 09:16:59 IST 2026-12-22, after commit be3e347d, with no job active. Close once a real split has been graded co… | 2026-12-24 |
-| AF-20261222-21 | 2026-12-22 | FIX | data / delivery-percent-from-a-bond-row | Fixed 2026-12-22 (Claude). Only equity series are kept and EQ wins. A failed date, or a macro run that writes nothing, exits 1; `dl-macro-fetch` records that and still runs its later steps. On branch `claude/project-thr… | 2026-12-23 |
 | AF-20261222-25 | 2026-12-22 | FIX | frontend / buy-levels-beside-a-sell-call | Fixed 2026-12-22 (Claude). No entry, stop or target is given when the canonical call is Sell or Strong Sell. On branch `claude/project-thread-a07y85`; DEPLOY-PENDING until merged and `bharat-server` restarted. Close aft… | 2026-12-23 |
 | AF-20261222-51 | 2026-12-22 | FIX | frontend / top-rated-never-shows-its-age | Fixed 2026-12-22 (Claude). The service returns an ISO string; the driver label appears only when there is one. DEPLOY-PENDING until merged and `bharat-server` restarted. Close after reading the page on production. Reche… | 2026-12-23 |
 | AF-20261222-52 | 2026-12-22 | FIX | performance / cockpit-sorts-all-history | Fixed 2026-12-22 (Claude). The read starts 30 days back; the latest complete scan is never older than 14. On a synthetic copy (575,000 rows) the query took 0.17 s instead of 1.36 s. DEPLOY-PENDING until merged and `bhar… | 2026-12-23 |
