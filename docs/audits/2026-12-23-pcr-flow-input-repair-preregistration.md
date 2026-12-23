@@ -27,3 +27,8 @@ Run from the repo root: `backend-python/venv/Scripts/python.exe scripts/research
 ## Limits
 - The three retrained arms say how a model trained on corrected history behaves. They do not test an existing model fed corrected inputs.
 - One seven-month market period. The sample crosses the 2026-10-06 and 2026-11-06 population changes on both sides of every pair.
+
+## Clarified before any result was seen
+- The isolation check first stopped the run on `bull_trifecta`. It is a product that includes `fii_buying_flow`, so it belongs to the flow
+  family and was added to the check's list. No other feature differed.
+- Grading: `scripts/research/pcr_flow_input_grade.py <cache-dir>`, run after the loader above.
