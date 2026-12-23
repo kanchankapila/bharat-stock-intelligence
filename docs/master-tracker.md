@@ -10,10 +10,10 @@ Ledger: 433 rows, **184 open**, 249 closed. Source: `docs/audit-findings.md`.
 |---|---|
 | Needs a user decision | 41 |
 | Deploy-pending (restart / migration needed) | 34 |
-| Calendar-blocked (waiting on elapsed time) | 48 |
+| Calendar-blocked (waiting on elapsed time) | 49 |
 | Depends on another row | 6 |
 | Evidence / measurement required | 40 |
-| Fix lane (actionable now) | 2 |
+| Fix lane (actionable now) | 1 |
 | Investigate / monitor / accept | 13 |
 
 ## Next rechecks
@@ -123,7 +123,7 @@ Ledger: 433 rows, **184 open**, 249 closed. Source: `docs/audit-findings.md`.
 | AF-20261222-61 | 2026-12-22 | FIX | notification / plan-alert-marked-sent-when-refused | Fixed on branch `claude/project-thread-zo2z7c`: a key is stored only after an accepted send. DEPLOY-PENDING: needs merge and a `bharat-server` restart. Close after one session with plan alerts and no repeated line. Rech… | 2026-12-24 |
 | AF-20261223-01 | 2026-12-23 | FIX | ci / dependency-advisories-axios-domutils-es-toolkit-h… | Fixed 2026-12-23 (Claude). axios 1.22.0, es-toolkit 1.54.0, hono 4.13.28, domutils 4.1.2. `cheerio` had one user, `trendlyneChecklistParser.ts`; it now uses `htmlparser2` and `css-select` directly and returns the same r… | 2026-12-24 |
 
-### Calendar-blocked (waiting on elapsed time) (48)
+### Calendar-blocked (waiting on elapsed time) (49)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -175,6 +175,7 @@ Ledger: 433 rows, **184 open**, 249 closed. Source: `docs/audit-findings.md`.
 | AF-20261222-41 | 2026-12-22 | FIX | memory / server-memory-limits-reach-only-the-launcher | Calendar-blocked: needs memory readings from one full evening run. A fix exists but was taken out of PR 171 on 2026-12-22. It starts `server.ts` with `node --import tsx`, which pm2 on Linux measured and restarted correc… | 2026-12-24 |
 | AF-20261222-43 | 2026-12-22 | FIX | performance / serial-bulk-fetch-and-history-rewrites | Fixed on branch `claude/project-thread-4l1fb4`: `fetch_utils.fetch_ahead` runs only the requests on 3 or 4 threads and leaves every write on the caller's one connection; the three updates are bounded by their floor. Not… | 2026-12-28 |
 | AF-20261222-80 | 2026-12-22 | FIX | scoring / weights-rewritten-without-a-forward-test | Calendar-blocked: waits for one nightly and one weekly run. Live since 2026-12-23 00:37 IST (b8291512). Baseline read from production at 00:40, 03:42 and 11:41 IST that day, identical: 1,682 screeners, 967 overrides, md… | 2026-12-28 |
+| AF-20261222-81 | 2026-12-22 | FIX | cost / paid-model-selected-by-default | Calendar-blocked: waits for the 2026-12-23 evening agent runs, which make AI calls. Live since 2026-12-23 00:37 IST (b8291512); close once their log shows the provider used. Bedrock needs `AI_PROVIDER=bedrock` and `BEDR… | 2026-12-28 |
 
 ### Depends on another row (6)
 
@@ -232,12 +233,11 @@ Ledger: 433 rows, **184 open**, 249 closed. Source: `docs/audit-findings.md`.
 | AF-20261221-27 | 2026-12-21 | EVIDENCE | jobs / one-off-connection-timeouts | Both recovered without action. The 12-18 session had already been loaded on 12-20, so the failed run lost no data. Reopen as FIX if either returns while the host is awake and no large folder is being deleted. Recheck: 2… | 2027-01-05 |
 | AF-20261222-11 | 2026-12-22 | EVIDENCE | measurement / preregistered-study-never-ran | Open, EVIDENCE: no result exists. To run it, delete `run.log` and run `run.sh` outside market hours and the evening chain. Recheck: 2026-12-28. | 2026-12-28 |
 
-### Fix lane (actionable now) (2)
+### Fix lane (actionable now) (1)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
 | AF-20260829-11 | 2026-08-29 | FIX | cross-writer | partially fixed 2026-08-29 -- the two hand-copied KEYWORD implementations are now one: the script imports `classify_screener` from `screener_catalog_enricher.py` instead of carrying its own copy (1,851 chars of duplicat… | 2026-12-10 |
-| AF-20261222-81 | 2026-12-22 | FIX | cost / paid-model-selected-by-default | EVIDENCE: live since 2026-12-23 00:37 IST (b8291512); close once a production read shows which provider AI calls use. Bedrock needs `AI_PROVIDER=bedrock` and `BEDROCK_CLAUDE_MODEL`. Whether production ever billed is not… | 2026-12-28 |
 
 ### Investigate / monitor / accept (13)
 
