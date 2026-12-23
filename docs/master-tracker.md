@@ -8,12 +8,12 @@ Ledger: 433 rows, **184 open**, 249 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
-| Needs a user decision | 43 |
+| Needs a user decision | 41 |
 | Deploy-pending (restart / migration needed) | 34 |
-| Calendar-blocked (waiting on elapsed time) | 47 |
+| Calendar-blocked (waiting on elapsed time) | 48 |
 | Depends on another row | 6 |
 | Evidence / measurement required | 40 |
-| Fix lane (actionable now) | 1 |
+| Fix lane (actionable now) | 2 |
 | Investigate / monitor / accept | 13 |
 
 ## Next rechecks
@@ -38,7 +38,7 @@ Ledger: 433 rows, **184 open**, 249 closed. Source: `docs/audit-findings.md`.
 
 ## Open items by what blocks them
 
-### Needs a user decision (43)
+### Needs a user decision (41)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -81,9 +81,7 @@ Ledger: 433 rows, **184 open**, 249 closed. Source: `docs/audit-findings.md`.
 | AF-20261221-15 | 2026-12-21 | INVESTIGATE | schema-hygiene / retired-empty-tables | Needs a user decision: drop the three tables with their readers and docs, or keep them. Recheck: 2026-12-28. | 2026-12-28 |
 | AF-20261221-16 | 2026-12-21 | INVESTIGATE | naming / one-name-two-meanings | Needs a user decision: expose an `rsi_14` name through a `semantic.*` view (migration), keeping the base columns. Recheck: 2026-12-28. | 2026-12-28 |
 | AF-20261222-07 | 2026-12-22 | EVIDENCE | grading / signal-outcomes-never-rescales-for-splits | Fixed and regraded in production 2026-12-22 09:25 IST on the owner's yes; both graders live: `ml-api` restarted 09:47:31 IST 2026-12-22 with no job active, after commit 5a1e04de, and the confluence tracker is spawned. C… | 2026-12-29 |
-| AF-20261222-80 | 2026-12-22 | FIX | scoring / weights-rewritten-without-a-forward-test | Deploy-pending, needs a user decision on the restart (`bharat-server` and `alphaquant-api` restart). The agent only reports; both optimisers left the schedule and propose unless `--apply` is passed. Stored weights stay… | 2026-12-28 |
-| AF-20261222-81 | 2026-12-22 | FIX | cost / paid-model-selected-by-default | Deploy-pending, needs a user decision on the restart (`bharat-server` restart). Bedrock needs `AI_PROVIDER=bedrock` and `BEDROCK_CLAUDE_MODEL`. Whether production ever billed is not known. Recheck: 2026-12-28. | 2026-12-28 |
-| AF-20261222-82 | 2026-12-22 | FIX | frontend / working-tree-served-as-production | Deploy-pending, needs a user decision on the restart. `npm run web:release` type-checks, builds, opens the page and publishes to `dist/`; `SERVE_FRONTEND=build` serves it. To switch: run the release, add the line to `.e… | 2026-12-28 |
+| AF-20261222-82 | 2026-12-22 | FIX | frontend / working-tree-served-as-production | Needs a user decision: the switch is live since 2026-12-23 00:37 IST (b8291512) but off, and the server still logs "serving the working tree through Vite". `npm run web:release` type-checks, builds, opens the page and p… | 2026-12-28 |
 | AF-20261222-83 | 2026-12-22 | FIX | platform-availability / no-alert-from-outside | Needs a user decision: the owner creates two free checks and puts their URLs in `.env` (`HEALTHCHECK_PLATFORM_URL`, `HEALTHCHECK_BACKUP_URL`). Close once an alert has arrived from a real missed ping. Recheck: 2026-12-28. | 2026-12-28 |
 
 ### Deploy-pending (restart / migration needed) (34)
@@ -125,7 +123,7 @@ Ledger: 433 rows, **184 open**, 249 closed. Source: `docs/audit-findings.md`.
 | AF-20261222-61 | 2026-12-22 | FIX | notification / plan-alert-marked-sent-when-refused | Fixed on branch `claude/project-thread-zo2z7c`: a key is stored only after an accepted send. DEPLOY-PENDING: needs merge and a `bharat-server` restart. Close after one session with plan alerts and no repeated line. Rech… | 2026-12-24 |
 | AF-20261223-01 | 2026-12-23 | FIX | ci / dependency-advisories-axios-domutils-es-toolkit-h… | Fixed 2026-12-23 (Claude). axios 1.22.0, es-toolkit 1.54.0, hono 4.13.28, domutils 4.1.2. `cheerio` had one user, `trendlyneChecklistParser.ts`; it now uses `htmlparser2` and `css-select` directly and returns the same r… | 2026-12-24 |
 
-### Calendar-blocked (waiting on elapsed time) (47)
+### Calendar-blocked (waiting on elapsed time) (48)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -176,6 +174,7 @@ Ledger: 433 rows, **184 open**, 249 closed. Source: `docs/audit-findings.md`.
 | AF-20261221-10 | 2026-12-21 | FIX | data-integrity + measurement / dividend-basis-writers-… | OPEN: calendar-blocked until the next scheduled gap-fill runs the new code. Recheck: 2026-12-28. Check: non-suspect bars dated after 2026-12-21 that `split_only`/`split_dividend` writers stored 0.1-15% below the bhavcop… | 2026-12-28 |
 | AF-20261222-41 | 2026-12-22 | FIX | memory / server-memory-limits-reach-only-the-launcher | Calendar-blocked: needs memory readings from one full evening run. A fix exists but was taken out of PR 171 on 2026-12-22. It starts `server.ts` with `node --import tsx`, which pm2 on Linux measured and restarted correc… | 2026-12-24 |
 | AF-20261222-43 | 2026-12-22 | FIX | performance / serial-bulk-fetch-and-history-rewrites | Fixed on branch `claude/project-thread-4l1fb4`: `fetch_utils.fetch_ahead` runs only the requests on 3 or 4 threads and leaves every write on the caller's one connection; the three updates are bounded by their floor. Not… | 2026-12-28 |
+| AF-20261222-80 | 2026-12-22 | FIX | scoring / weights-rewritten-without-a-forward-test | Calendar-blocked: waits for one nightly and one weekly run. Live since 2026-12-23 00:37 IST (b8291512). Baseline read from production at 00:40, 03:42 and 11:41 IST that day, identical: 1,682 screeners, 967 overrides, md… | 2026-12-28 |
 
 ### Depends on another row (6)
 
@@ -233,11 +232,12 @@ Ledger: 433 rows, **184 open**, 249 closed. Source: `docs/audit-findings.md`.
 | AF-20261221-27 | 2026-12-21 | EVIDENCE | jobs / one-off-connection-timeouts | Both recovered without action. The 12-18 session had already been loaded on 12-20, so the failed run lost no data. Reopen as FIX if either returns while the host is awake and no large folder is being deleted. Recheck: 2… | 2027-01-05 |
 | AF-20261222-11 | 2026-12-22 | EVIDENCE | measurement / preregistered-study-never-ran | Open, EVIDENCE: no result exists. To run it, delete `run.log` and run `run.sh` outside market hours and the evening chain. Recheck: 2026-12-28. | 2026-12-28 |
 
-### Fix lane (actionable now) (1)
+### Fix lane (actionable now) (2)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
 | AF-20260829-11 | 2026-08-29 | FIX | cross-writer | partially fixed 2026-08-29 -- the two hand-copied KEYWORD implementations are now one: the script imports `classify_screener` from `screener_catalog_enricher.py` instead of carrying its own copy (1,851 chars of duplicat… | 2026-12-10 |
+| AF-20261222-81 | 2026-12-22 | FIX | cost / paid-model-selected-by-default | EVIDENCE: live since 2026-12-23 00:37 IST (b8291512); close once a production read shows which provider AI calls use. Bedrock needs `AI_PROVIDER=bedrock` and `BEDROCK_CLAUDE_MODEL`. Whether production ever billed is not… | 2026-12-28 |
 
 ### Investigate / monitor / accept (13)
 

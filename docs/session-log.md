@@ -13306,3 +13306,7 @@ Origin: the owner asked whether the critical `.md` files are correct and not sta
 - The full before-and-after comparison ran on production, read-only (AF-20261222-10, closed): breakout AUC 0.6520 to 0.6522 held out, momentum and book to price within 0.07 points a period, no t crossed 2. The fix corrects the data; it is not an edge.
 - `movement_predictor` had the same double count and now uses the same drop. Its next scheduled training picks it up.
 - The comparison's memory fell from 8.5 GB to under 3 GB by reading `stock_ohlcv` in pieces and holding each ticker and date string once.
+
+## 2026-12-23 (Claude, cloud) - retired optimisers still reported stale (AF-20261222-80)
+
+PR 174 took `strategy-optimizer` and `backtest-optimizer` off the schedule but left them out of `decommissionedJobs`, so `getStaleJobs()` warned about them every hour after the 00:37 IST restart. Added both, with a test that failed first. The weight baseline and the live state of -81 and -82 are in the ledger.
