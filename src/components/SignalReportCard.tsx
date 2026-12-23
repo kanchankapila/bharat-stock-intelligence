@@ -67,8 +67,9 @@ export function SignalReportCard() {
     .slice(0, 6);
 
   return (
-    <div className="p-6 space-y-8">
+    <div className="p-4 md:p-6 space-y-8">
       <div>
+        <div className="v1-data-label text-orange-500 tracking-[0.2em] mb-1">SIGNAL HEALTH</div>
         <h1 className="v1-title-page">Signal Intelligence Engine</h1>
         <p className="mt-2 text-sm text-slate-400">Overview of current engine performance, confidence, and source signal health.</p>
       </div>

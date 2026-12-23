@@ -59,6 +59,8 @@ describe('monitoring probes are index-friendly', () => {
       ['investsights_fundamentals_history', ['fetched_date']],
       ['market_decision_event', ['created_at']],
       ['signal_excursions', ['computed_at']],
+      ['news_sentiment_items', ['source', 'fetched_at']],
+      ['proprietary_scores_history', ['source', 'date']],
     ];
     expect(required.filter(([t, c]) => !indexed(t, c)).map(([t, c]) => `${t}(${c.join(',')})`)).toEqual([]);
   });

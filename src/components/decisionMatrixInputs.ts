@@ -52,6 +52,14 @@ const inr = (n: number) => `₹${n.toLocaleString('en-IN', { maximumFractionDigi
 // scoring-authority.md; cockpit candidates only for symbols the ranker did not pick. A field the
 // source does not carry stays null -- the page used to invent score 78, RSI 58, R:R 1:3.2,
 // targets +8/15% and a canned reason, and 6 fake STRONG BUYs when both were empty.
+function firstSignalDetail(raw: unknown): string | null {
+  try {
+    const arr = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    const d = Array.isArray(arr) ? arr.find((x: any) => x?.detail)?.detail : null;
+    return d ? String(d) : null;
+  } catch { return null; }
+}
+
 export function buildMatrixItems(candidates: any[], picks: any[]): MatrixItem[] {
   const out = new Map<string, MatrixItem>();
   for (const p of picks ?? []) {
@@ -83,6 +91,9 @@ export function buildMatrixItems(candidates: any[], picks: any[]): MatrixItem[] 
     if (!c?.symbol || out.has(c.symbol)) continue;
     const score = num(c.compositeScore);
     const entry = num(c.entryPrice);
+    const tgt = num(c.targetPrice), sl = num(c.stopLoss);
+    const rr = entry != null && tgt != null && sl != null && entry > sl && tgt > entry
+      ? Math.round(((tgt - entry) / (entry - sl)) * 100) / 100 : null;
     out.set(c.symbol, {
       symbol: c.symbol,
       name: c.name ?? c.symbol,
@@ -93,12 +104,13 @@ export function buildMatrixItems(candidates: any[], picks: any[]): MatrixItem[] 
       score: score == null ? null : Math.round(score),
       confidence: null,
       mlRankPct: num(c.mlRankPct),
-      rrRatio: null,
+      rrRatio: rr == null ? null : `1:${rr}`,
       entryZone: entry == null ? null : inr(entry),
       target1: num(c.targetPrice),
       target2: null,
       stopLoss: num(c.stopLoss),
-      reasoning: c.aiInsight ?? null,
+      // aiInsight is never written (technicalSignalsService); the first signal's detail is the rationale.
+      reasoning: c.aiInsight || firstSignalDetail(c.signalsJson),
       // The cockpit score is research-only and does not identify a validated strategy.
       setupType: 'RESEARCH',
     });

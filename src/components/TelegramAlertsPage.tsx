@@ -203,14 +203,11 @@ export const TelegramAlertsPage: React.FC<TelegramAlertsPageProps> = ({ onSelect
         style={{ borderTopColor: amber, borderRadius: 10, padding: '14px 16px' }}
       >
         <div>
-          <div
-            className="flex items-center gap-2"
-            style={{ fontFamily: FONT_FAMILY_DISPLAY, fontSize: 10, color: amber, letterSpacing: 3, textTransform: 'uppercase' }}
-          >
+          <div className="v1-data-label text-orange-500 tracking-[0.2em] mb-1 flex items-center gap-2">
             <Bell size={12} />
             15-MINUTE PLAN LEVEL MONITOR
           </div>
-          <h1 style={{ fontFamily: FONT_FAMILY_DISPLAY, fontSize: 18, fontWeight: 700, color: '#f8fafc', marginTop: 2 }}>
+          <h1 className="v1-title-page">
             Target &amp; Stop-Loss Hit Tracker
           </h1>
           <p style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 11, color: '#94a3b8', marginTop: 2 }}>

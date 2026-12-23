@@ -43,6 +43,22 @@ describe('mlRankPct', () => {
     expect(await mlRankPctFor('RK_Z')).toBeNull();
   });
 
+  // AF-20261222-52: joined as a plain subquery, a nested loop ranked the whole universe again for every
+  // outer row (2,329 times on production, 7 s of the Decision Matrix load).
+  it('ranks once however many rows it is joined to', async () => {
+    const { ML_RANK_PCT_SQL } = await import('../technicalSignalsDate');
+    const plan = await dbTransaction(async tx => {
+      for (const s of ['enable_hashjoin', 'enable_mergejoin', 'enable_material', 'enable_memoize']) await tx.run(`SET LOCAL ${s} = off`);
+      return tx.all<any>(`EXPLAIN (ANALYZE, FORMAT JSON) SELECT s.symbol, mr."mlRankPct"
+        FROM nse_stocks s LEFT JOIN ${ML_RANK_PCT_SQL} mr ON mr.symbol = s.symbol WHERE s.symbol LIKE 'RK\\__'`);
+    });
+    const loops: number[] = [];
+    const walk = (n: any) => { if (n['Node Type'] === 'WindowAgg') loops.push(n['Actual Loops']); (n.Plans ?? []).forEach(walk); };
+    const raw = plan[0]['QUERY PLAN'];
+    walk((typeof raw === 'string' ? JSON.parse(raw) : raw)[0].Plan);
+    expect(loops).toEqual([1]);
+  });
+
   it('getBuyRecommendations carries mlRankPct and keeps win_probability unchanged', async () => {
     const symbols = Object.keys(EXPECTED);
     await dbTransaction(async tx => {

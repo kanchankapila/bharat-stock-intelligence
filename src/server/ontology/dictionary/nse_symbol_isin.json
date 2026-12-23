@@ -1,0 +1,26 @@
+{
+ "table": "nse_symbol_isin",
+ "purpose": "Every NSE symbol to ISIN pair seen in the exchange's CM bhavcopy since 2021, with series; lets the backtest admit a bhavcopy-only symbol only when its ISIN is an equity (INE...) and no renamed sibling already holds the history.",
+ "grain": "(symbol, isin): one row per pair; a reused ticker keeps both ISINs",
+ "category": "reference_master",
+ "status": "live",
+ "producers": [
+  "src/server/nse_symbol_isin_fetcher.py"
+ ],
+ "source": "NSE CM bhavcopy archive (AF-20261213-08, owner approved 2026-12-13).",
+ "training_use": "context",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "Identity reference read by backtester.py, factor_backtest.py and renamed_symbols.py for survivorship and renames."
+ },
+ "caveats": [
+  "One ISIN can carry several symbols over time (renames); one symbol can carry several ISINs (reused tickers). Join on (symbol, date between first_seen and last_seen)."
+ ],
+ "columns": {
+  "symbol": {"meaning": "NSE trading symbol as printed in the bhavcopy.", "unit": "text", "terminology": "NSE symbol", "reference": null, "caveat": null},
+  "isin": {"meaning": "ISIN of the security.", "unit": "text", "terminology": "ISIN", "reference": null, "caveat": "INE... is an Indian company's equity; other prefixes are funds, bonds or government securities."},
+  "series": {"meaning": "Latest series code seen for the pair.", "unit": "text", "terminology": "NSE series", "reference": "https://www.nseindia.com/market-data/legend-of-series", "caveat": "EQ = normal equity; BE/BZ = trade-for-trade (delivery only, often surveillance); SM = SME platform; TB/GS/SG/N*/GB = bills, government and other debt. ST is unconfirmed in NSE's legend; observed 2026-12-22 on small companies only, some sharing an ISIN with an SM row and none in nse_stocks, so treat ST as SME too."},
+  "first_seen": {"meaning": "First bhavcopy date the pair appeared.", "unit": "date", "terminology": "session date", "reference": null, "caveat": null},
+  "last_seen": {"meaning": "Last bhavcopy date the pair appeared.", "unit": "date", "terminology": "session date", "reference": null, "caveat": null}
+ }
+}

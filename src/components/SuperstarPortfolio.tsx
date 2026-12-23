@@ -69,17 +69,30 @@ function fmtPct(val: number | string | null | undefined): string {
   return (n > 0 ? '+' : '') + n.toFixed(2) + '%';
 }
 
+// TradeBrains stocklist rows carry comp_name, current_value (Rs crore), holding_percentage (portfolio weight),
+// cmp, no previous quantity, and a BSE scrip code as symbol when there is no NSE listing.
+function normalizeHolding(h: any) {
+  return {
+    ...h,
+    symbol: typeof h.symbol === 'number' ? `BSE ${h.symbol}` : h.symbol,
+    company_name: h.company_name ?? h.comp_name,
+    total_value: h.total_value ?? (h.current_value != null ? Number(h.current_value) * 1e7 : undefined),
+    portfolio_percentage: h.portfolio_percentage ?? h.holding_percentage,
+    current_price: h.current_price ?? h.cmp,
+  };
+}
+
 // ─── SuperstarCard ────────────────────────────────────────────────────────────
-const SuperstarCard: React.FC<{
+export const SuperstarCard: React.FC<{
   star: any;
   selected: boolean;
   onClick: () => void;
 }> = ({ star, selected, onClick }) => {
   const name: string = star.investor_name || star.name || star.slug || '';
   const image: string = star.image || star.investor_image || '';
-  const stockCount: number = star.no_of_stocks || star.stock_count || 0;
-  const portfolioVal: string = fmtCr(star.portfolio_value || star.total_value);
-  const netWorth: string = fmtCr(star.net_worth);
+  const stockCount: number = star.no_of_stocks || star.stock_count || star.stocks || 0;
+  // TradeBrains list: net_worth is the declared holdings' value in Rs crore.
+  const portfolioVal: string = fmtCr(star.portfolio_value || star.total_value || (star.net_worth != null ? Number(star.net_worth) * 1e7 : null));
 
   const initials = name.split(' ').map((w: string) => w[0]).join('').slice(0, 2).toUpperCase();
 
@@ -132,13 +145,6 @@ const SuperstarCard: React.FC<{
             <div className="text-emerald-400 font-black text-xs tabular-nums truncate">{portfolioVal}</div>
           </div>
         </div>
-
-        {netWorth && netWorth !== '—' && (
-          <div className="mt-2 flex justify-between text-[10px]">
-            <span className="text-slate-400 font-bold font-display uppercase tracking-wider">Net Worth</span>
-            <span className="text-slate-400 font-bold">{netWorth}</span>
-          </div>
-        )}
       </div>
 
       {/* Bottom accent line */}
@@ -158,16 +164,15 @@ const HoldingRow: React.FC<{ holding: any; rank: number }> = ({ holding, rank })
   const name: string      = holding.company_name || holding.stock_name || holding.name || symbol;
   const qty: number       = Number(holding.total_quantity ?? holding.quantity ?? 0);
   const value: number     = Number(holding.total_value ?? holding.value ?? 0);
-  const pct: number       = Number(holding.percentage_change ?? holding.change_pct ?? 0);
   const portPct: number   = Number(holding.portfolio_percentage ?? holding.port_pct ?? 0);
   const prevQty: number   = Number(holding.previous_quantity ?? holding.prev_qty ?? 0);
   const qtyChange: number = qty - prevQty;
-  const isNew: boolean    = holding.is_new_buy ?? (prevQty === 0 && qty > 0);
+  const hasPrev: boolean  = (holding.previous_quantity ?? holding.prev_qty) != null;
+  const isNew: boolean    = holding.is_new_buy ?? (hasPrev && prevQty === 0 && qty > 0);
   const isExited: boolean = holding.exited ?? false;
   const sector: string    = holding.sector || '';
 
   const priceChange = Number(holding.price_change ?? holding.change ?? 0);
-  const priceChangePct = Number(holding.price_change_pct ?? holding.change_percent ?? 0);
 
   return (
     <>
@@ -247,28 +252,6 @@ const HoldingRow: React.FC<{ holding: any; rank: number }> = ({ holding, rank })
           ) : <span className="text-slate-300">—</span>}
         </td>
 
-        {/* Price change */}
-        <td className="py-3 pr-4 text-right">
-          {priceChangePct !== 0 ? (
-            <span className={cn(
-              'text-xs font-bold tabular-nums flex items-center justify-end gap-0.5',
-              priceChangePct >= 0 ? 'text-emerald-400' : 'text-rose-400'
-            )}>
-              {priceChangePct >= 0 ? <ArrowUpRight className="w-3 h-3" /> : <ArrowDownRight className="w-3 h-3" />}
-              {fmtPct(priceChangePct)}
-            </span>
-          ) : (
-            pct !== 0 ? (
-              <span className={cn(
-                'text-xs font-bold tabular-nums',
-                pct >= 0 ? 'text-emerald-400' : 'text-rose-400'
-              )}>
-                {fmtPct(pct)}
-              </span>
-            ) : <span className="text-slate-300">—</span>
-          )}
-        </td>
-
         {/* Expand toggle */}
         <td className="py-3 pr-3 text-right w-8">
           {expanded
@@ -281,7 +264,7 @@ const HoldingRow: React.FC<{ holding: any; rank: number }> = ({ holding, rank })
       <AnimatePresence>
         {expanded && (
           <tr>
-            <td colSpan={8} className="p-0">
+            <td colSpan={7} className="p-0">
               <motion.div
                 initial={{ height: 0, opacity: 0 }}
                 animate={{ height: 'auto', opacity: 1 }}
@@ -291,7 +274,7 @@ const HoldingRow: React.FC<{ holding: any; rank: number }> = ({ holding, rank })
                 <div className="px-6 py-3 bg-slate-950/60 border-b border-white/[0.04] grid grid-cols-2 sm:grid-cols-4 gap-4">
                   {[
                     { label: 'CMP', value: holding.current_price ? `₹${Number(holding.current_price).toLocaleString('en-IN')}` : '—' },
-                    { label: 'Avg Cost', value: holding.avg_price ? `₹${Number(holding.avg_price).toLocaleString('en-IN')}` : '—' },
+                    { label: 'Stake in company', value: holding.company_per_stake != null ? `${Number(holding.company_per_stake).toFixed(2)}%` : '—' },
                     { label: 'Prev Qty', value: fmtQty(prevQty) || '—' },
                     { label: 'Total Value', value: fmtCr(value) },
                   ].map(({ label, value }) => (
@@ -311,7 +294,7 @@ const HoldingRow: React.FC<{ holding: any; rank: number }> = ({ holding, rank })
 };
 
 // ─── PortfolioDetail ──────────────────────────────────────────────────────────
-const PortfolioDetail: React.FC<{
+export const PortfolioDetail: React.FC<{
   star: any;
   quarter: string;
   onBack: () => void;
@@ -335,8 +318,9 @@ const PortfolioDetail: React.FC<{
       ? data
       : (data as any)?.results ?? (data as any)?.data ?? (data as any)?.stocks ?? [];
 
-    return raw.filter(Boolean);
+    return raw.filter(Boolean).map(normalizeHolding);
   }, [data]);
+  const hasPrevQty = holdings.some(h => (h.previous_quantity ?? h.prev_qty) != null);
 
   const filtered = useMemo(() => {
     let h = [...holdings];
@@ -350,8 +334,8 @@ const PortfolioDetail: React.FC<{
     }
 
     if (filter === 'new') h = h.filter(s => s.is_new_buy || Number(s.previous_quantity ?? -1) === 0);
-    if (filter === 'increased') h = h.filter(s => Number(s.total_quantity ?? 0) > Number(s.previous_quantity ?? 0));
-    if (filter === 'decreased') h = h.filter(s => Number(s.total_quantity ?? 0) < Number(s.previous_quantity ?? 0));
+    if (filter === 'increased') h = h.filter(s => s.previous_quantity != null && Number(s.total_quantity ?? 0) > Number(s.previous_quantity));
+    if (filter === 'decreased') h = h.filter(s => s.previous_quantity != null && Number(s.total_quantity ?? 0) < Number(s.previous_quantity));
 
     h.sort((a, b) => {
       const av = Number(a[sortField] ?? 0);
@@ -445,7 +429,8 @@ const PortfolioDetail: React.FC<{
         </div>
 
         <div className="flex gap-1.5">
-          {(['all', 'new', 'increased', 'decreased'] as const).map(f => (
+          {/* The vendor sends no previous quantity, so new/added/trimmed cannot be known; hide those filters rather than show empty lists. */}
+          {(hasPrevQty ? ['all', 'new', 'increased', 'decreased'] as const : ['all'] as const).map(f => (
             <button
               key={f}
               onClick={() => setFilter(f)}
@@ -494,9 +479,8 @@ const PortfolioDetail: React.FC<{
                   <th className="py-3 pr-3 text-left text-[10px] font-bold text-slate-400 font-display uppercase tracking-widest">Stock</th>
                   <th className="py-3 pr-3 text-left text-[10px] font-bold text-slate-400 font-display uppercase tracking-widest hidden lg:table-cell">Sector</th>
                   <SortTh field="total_quantity">Quantity</SortTh>
-                  <SortTh field="total_value">Value</SortTh>
+                  <SortTh field="total_value">Value at vendor price</SortTh>
                   <SortTh field="portfolio_percentage">Port %</SortTh>
-                  <SortTh field="percentage_change">Change</SortTh>
                   <th className="w-8" />
                 </tr>
               </thead>
