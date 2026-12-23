@@ -48,7 +48,7 @@ from core_universe import core_only
 from db_compat import connect
 from fetch_utils import (filter_numeric_tlids, TRENDLYNE_MAX_CONCURRENT, cap_to_run_budget,
                          VendorBlockLatch)
-from as_of import logical_write_floor
+from as_of import later_session_started, logical_write_floor
 import sys
 
 OVERVIEW_URL = "https://trendlyne.com/equity/overview-second-part/{tlid}/"
@@ -732,6 +732,11 @@ def main() -> None:
 
     con = connect()
     ensure_schema(con)
+    if later_session_started(logical_write_floor(con), con):
+        print("[TLOverview] A later session has started; its live values do not belong on the last finished "
+              "session. Nothing fetched until its bars load.")
+        con.close()
+        return
 
     # 7 days: matches this file's own docstring ("Two calls per stock (weekly)") and the
     # 7-way shard cycle below -- a symbol becomes due again right around when its shard day
