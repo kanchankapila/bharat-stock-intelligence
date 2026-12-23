@@ -205,8 +205,8 @@ export async function registerAgentJobs(connection: any) {
     connection,
     queueName: QUEUE_AGENT_MORNING_ALPHA,
     jobName: 'agent-morning-alpha-daily',
-    // 08:00 IST Mon-Fri (UTC cron), before the 08:20 morning brief.
-    repeat: { pattern: '30 2 * * 1-5' },
+    // 08:05 IST Mon-Fri (UTC cron): after dl-macro-fetch at 08:00, before the 08:20 morning brief.
+    repeat: { pattern: '35 2 * * 1-5' },
     jobId: 'agent-morning-alpha-daily',
     removeOnComplete: 3,
     removeOnFail: 3,

@@ -1,4 +1,4 @@
-"""Morning Alpha (08:00 IST): liquid names with positive news since the last close, for the 09:15 open."""
+"""Morning Alpha (08:05 IST): liquid names with positive news since the last close, for the 09:15 open."""
 import json
 import sys
 from datetime import datetime

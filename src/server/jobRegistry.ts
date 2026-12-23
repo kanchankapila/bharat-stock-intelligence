@@ -147,7 +147,7 @@ export const JOB_REGISTRY: JobScheduleEntry[] = [
   { jobName: 'agent-strategist', label: 'Agent: Strategist', cronPattern: '35 19 * * 1-5', graceMinutes: 60, critical: false },
   { jobName: 'agent-auditor', label: 'Agent: Auditor', cronPattern: '55 19 * * 1-5', graceMinutes: 60, critical: false },
   { jobName: 'agent-optimizer', label: 'Agent: Optimizer', cronPattern: '40 20 * * 1-5', graceMinutes: 60, critical: false },
-  { jobName: 'agent-morning-alpha', label: 'Agent: Morning Alpha', cronPattern: '30 2 * * 1-5', graceMinutes: 45, critical: false },
+  { jobName: 'agent-morning-alpha', label: 'Agent: Morning Alpha', cronPattern: '35 2 * * 1-5', graceMinutes: 45, critical: false },
   // graceMinutes 45 -> 75 (AF-20260917-20): the Worker's lockDuration is now 55 min
   // (covering the raised 45-min runPython budget), and jobRegistryGraceMinutesConsistency
   // asserts grace >= lock — 45 vs 55 would fail it. Real runs measure 7-12 min; the grace

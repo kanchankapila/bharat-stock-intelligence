@@ -1,6 +1,6 @@
 """
 Morning Alpha Agent
-Runs at 08:00 IST on trading days. Lists the liquid, profitable stocks with the most positive news since
+Runs at 08:05 IST on trading days. Lists the liquid, profitable stocks with the most positive news since
 the last close, each beside the canonical ranker's own call. A reading list, not picks: next-day news
 sentiment was tested here and has no edge (.claude/rules/measurement.md), so nothing is scored or ranked
 as a trade.

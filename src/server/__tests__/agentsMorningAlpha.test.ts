@@ -36,8 +36,8 @@ describe('Morning Alpha job', () => {
   });
   afterEach(() => { vi.useRealTimers(); });
 
-  it('runs at 08:00 IST on weekdays, which is 02:30 on the UTC cron, and is returned for shutdown', () => {
-    expect(config.repeat.pattern).toBe('30 2 * * 1-5');
+  it('runs at 08:05 IST on weekdays, which is 02:35 on the UTC cron, and is returned for shutdown', () => {
+    expect(config.repeat.pattern).toBe('35 2 * * 1-5');
     expect(registered.morningAlpha).toBeDefined();
   });
 
