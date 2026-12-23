@@ -66,14 +66,16 @@ const CHECK_FILES = ['scripts/check_recurring_bugs.py', 'src/server/dataQualityC
 let files = null;
 function testFiles() {
   if (files) return files;
-  files = new Map(); // basename -> absolute path
+  files = new Map(); // basename -> absolute paths; two directories can hold the same file name
   for (const d of TEST_DIRS) {
     const abs = resolve(ROOT, d);
     if (!existsSync(abs)) continue;
     for (const e of readdirSync(abs, { recursive: true })) {
       const rel = String(e).replace(/\\/g, '/');
       if (rel.includes('node_modules') || rel.includes('__pycache__')) continue;
-      if (/(^|\/)(test_[^/]+\.py|[^/]+\.test\.(ts|tsx|mjs))$/.test(rel)) files.set(rel.split('/').pop(), resolve(abs, rel));
+      if (!/(^|\/)(test_[^/]+\.py|[^/]+\.test\.(ts|tsx|mjs))$/.test(rel)) continue;
+      const name = rel.split('/').pop();
+      files.set(name, (files.get(name) ?? new Set()).add(resolve(abs, rel)));
     }
   }
   return files;
@@ -84,7 +86,7 @@ let corpus = null;
 // fixtures must not count as an existing test (it did, and the rejection test caught it).
 function namedArtifactExists(name) {
   if (corpus === null) {
-    const paths = [...CHECK_FILES.map(f => resolve(ROOT, f)).filter(p => existsSync(p)), ...testFiles().values()];
+    const paths = [...CHECK_FILES.map(f => resolve(ROOT, f)).filter(p => existsSync(p)), ...[...testFiles().values()].flatMap(s => [...s])];
     corpus = paths.map(p => readFileSync(p, 'utf8')).join('\n');
   }
   const def = new RegExp(`(?:\\bclass|\\bdef|\\bfunction)\\s+${name}\\b|\\bid:\\s*['"]${name}['"]`);
