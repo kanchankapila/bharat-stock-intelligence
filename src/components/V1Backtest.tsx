@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { V1PageFrame } from './v1/V1PageFrame';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   AreaChart, Area, XAxis, YAxis, ResponsiveContainer, Tooltip, CartesianGrid,
@@ -112,7 +113,7 @@ export const V1Backtest: React.FC<{ stocks?: MarketData[] }> = () => {
   };
 
   return (
-    <div className="p-6 max-w-6xl mx-auto space-y-6">
+    <V1PageFrame kicker="STRATEGY SIMULATION" title="Backtest" className="max-w-6xl mx-auto" contentClassName="space-y-6">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-4 space-y-6">
           <Card title="Strategy Parameters" icon={Filter}>
@@ -487,7 +488,7 @@ export const V1Backtest: React.FC<{ stocks?: MarketData[] }> = () => {
           </div>
         )}
       </AnimatePresence>
-    </div>
+    </V1PageFrame>
   );
 };
 

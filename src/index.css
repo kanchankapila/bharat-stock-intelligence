@@ -105,9 +105,10 @@
      shells that already used Plex. Data: IBM Plex Mono replaces Space Mono for numeric /
      price values (tabular-friendly, and it was already being loaded for v5). */
   --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-  /* v1 DashboardPage.tsx's own font pair -- font-display for section labels/headers,
-     font-data for numeric/price values. Kept distinct from font-mono (used by v2/v3/v5/v6). */
+  /* One type system, DashboardPage's (2026-12-22). font-mono was JetBrains Mono to keep the retired
+     v2/v3/v5/v6 shells distinct; v1 is the only route tree now, so it matches font-data. */
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  /* font-display for section labels/headers, font-data for numeric/price values. */
   --font-display: "Archivo", sans-serif;
   --font-data: "IBM Plex Mono", monospace;
 }

@@ -135,22 +135,26 @@ export function eventRisk(
   return out;
 }
 
-/** High-impact bearish news published after the earliest plan; a failed read is an empty map. */
-export async function fetchEventRisk(plans: Array<{ symbol: string; publishedAt: unknown }>): Promise<Map<string, string[]>> {
+/** High-impact bearish news published after the earliest plan. Throws when the read fails. */
+export async function readEventRisk(plans: Array<{ symbol: string; publishedAt: unknown }>): Promise<Map<string, string[]>> {
   const times = plans.map((p) => new Date(p.publishedAt instanceof Date ? p.publishedAt : String(p.publishedAt)).getTime())
     .filter(Number.isFinite);
   if (!times.length) return new Map();
+  const news = await dbAll<NewsRow>(
+    `SELECT title, published_at, symbols_json FROM news_sentiment_items
+      WHERE impact = 'HIGH' AND sentiment = 'BEARISH' AND published_at > ?
+      ORDER BY published_at DESC LIMIT 500`,
+    [new Date(Math.min(...times)).toISOString()],
+  );
+  return eventRisk(plans, news);
+}
+
+/** As readEventRisk, but a failed read is an empty map: for callers that only add warnings. */
+export async function fetchEventRisk(plans: Array<{ symbol: string; publishedAt: unknown }>): Promise<Map<string, string[]>> {
   try {
-    const news = await dbAll<NewsRow>(
-      `SELECT title, published_at, symbols_json FROM news_sentiment_items
-        WHERE impact = 'HIGH' AND sentiment = 'BEARISH' AND published_at > ?
-        ORDER BY published_at DESC LIMIT 500`,
-      [new Date(Math.min(...times)).toISOString()],
-    );
-    return eventRisk(plans, news);
+    return await readEventRisk(plans);
   } catch (e) {
     console.warn('[planGuard] event-risk news unavailable:', (e as Error).message);
     return new Map();
   }
 }
-

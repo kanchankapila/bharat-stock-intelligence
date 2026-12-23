@@ -121,6 +121,20 @@
    "reference": null,
    "caveat": null
   },
+  "core_universe": {
+   "meaning": "True for the served stock universe: median traded value at least Rs 5 cr a day and not under ASM/GSM surveillance (AF-20261220-01). Maintained by src/server/core_universe.py.",
+   "unit": "boolean",
+   "terminology": "tradeable universe",
+   "reference": null,
+   "caveat": "A serving filter beside status, not a status change: history, breadth and frozen forward tests must still read every listed name, and a backtest must re-derive liquidity as of each date, never use today's flag."
+  },
+  "cocode": {
+   "meaning": "CMOTS company code, the key of every CMOTS/EquityPandit route; filled by ISIN by cmots_quarterly_fetcher.py --sync-cocodes.",
+   "unit": "integer",
+   "terminology": "vendor id",
+   "reference": null,
+   "caveat": "Not derivable from the ticker; the data-quality check nse-stocks-cocode-unique fails on a shared code."
+  },
   "mcsymbol": {
    "meaning": "MoneyControl code.",
    "unit": "text",

@@ -42,6 +42,7 @@
   "cost_adjusted_target_1": {"meaning": "target_1 moved toward entry so that the move nets the round-trip cost.", "unit": "INR", "terminology": null, "reference": null, "caveat": null},
   "trailing_stop": {"meaning": "Ratcheted trailing stop maintained by trailingStopUpdater.ts during the plan's life.", "unit": "INR", "terminology": "Trailing stop", "reference": null, "caveat": "Forbidden as a feature (path-dependent, post-publication)."},
   "stop_alerted_at": {"meaning": "When the intraday Telegram alert that price hit the stop was delivered (recPlanAlerts.ts).", "unit": "timestamptz UTC", "terminology": null, "reference": null, "caveat": "Delivery stamp, not an outcome."},
+  "stop_alerted_level": {"meaning": "The stop price that fired, stamped beside stop_alerted_at (AF-20261217-05), so a trailing exit at or above entry can be told from a stop-loss.", "unit": "INR per share", "terminology": "stop level", "reference": null, "caveat": "NULL on rows stamped before 2026-12-17; those classify as STOP. trailing_stop keeps ratcheting after the touch, so never use it in place of this."},
   "target_alerted_at": {"meaning": "When the intraday Telegram alert that price hit a target was delivered.", "unit": "timestamptz UTC", "terminology": null, "reference": null, "caveat": "Delivery stamp, not an outcome."}
  }
 }

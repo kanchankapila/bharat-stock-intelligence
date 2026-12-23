@@ -375,15 +375,14 @@ export function HighConvictionPage({ onSelectStock }: { onSelectStock?: (symbol:
   const refreshAll = () => Promise.all([validated.refetch(), canonical.refetch()]);
 
   return (
-    <main className="relative min-h-full overflow-hidden bg-[radial-gradient(circle_at_8%_0%,rgba(16,185,129,0.08),transparent_30%),radial-gradient(circle_at_92%_8%,rgba(34,211,238,0.07),transparent_28%)] p-4 sm:p-6">
-      <div className="pointer-events-none absolute inset-0 opacity-[0.025] [background-image:linear-gradient(rgba(255,255,255,.7)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.7)_1px,transparent_1px)] [background-size:34px_34px]" />
+    <main className="relative min-h-full p-4 md:p-6">
       <div className="relative mx-auto max-w-[1580px] space-y-5">
         <header className="flex flex-col justify-between gap-4 border-b border-slate-800/80 pb-4 lg:flex-row lg:items-end">
           <div>
-            <div className="mb-2 flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.28em] text-emerald-300">
+            <div className="v1-data-label text-orange-500 tracking-[0.2em] mb-1 flex items-center gap-2">
               <FlaskConical className="h-3.5 w-3.5" /> Evidence desk
             </div>
-            <h1 className="text-3xl font-black tracking-[-0.04em] text-white">Best Picks, without false certainty.</h1>
+            <h1 className="v1-title-page">Best Picks, without false certainty.</h1>
             <p className="mt-1.5 max-w-3xl text-sm leading-6 text-slate-400">
               Validated trades and research candidates live in separate lanes. A stock appears here because it matches a
               defined process—not because a model printed a persuasive percentage.

@@ -24,13 +24,17 @@ export const isListedEquitySql = (symbolExpr: string): string => `EXISTS (
 // recalibration beat a constant base rate). Readers show its percentile within the latest
 // complete day's scored universe instead: 0-100, 100 = highest, ties share the lower rank,
 // absent when the stock has no win_probability that day. Level-free, so drift cannot move it.
+// MATERIALIZED: the planner expects one outer row here, so a plain subquery is ranked again per joined row.
 export const ML_RANK_PCT_SQL = `(
-  SELECT symbol, ROUND((100 * percent_rank() OVER (ORDER BY wp))::numeric, 1)::float8 AS "mlRankPct"
-  FROM (
-    SELECT symbol, NULLIF(win_probability, 'NaN'::float8) AS wp
-    FROM technical_signals WHERE date = ${LATEST_COMPLETE_TS_DATE_SQL}
-  ) s
-  WHERE wp IS NOT NULL
+  WITH ranked AS MATERIALIZED (
+    SELECT symbol, ROUND((100 * percent_rank() OVER (ORDER BY wp))::numeric, 1)::float8 AS "mlRankPct"
+    FROM (
+      SELECT symbol, NULLIF(win_probability, 'NaN'::float8) AS wp
+      FROM technical_signals WHERE date = ${LATEST_COMPLETE_TS_DATE_SQL}
+    ) s
+    WHERE wp IS NOT NULL
+  )
+  SELECT symbol, "mlRankPct" FROM ranked
 )`;
 
 export async function mlRankPctFor(symbol: string): Promise<number | null> {
