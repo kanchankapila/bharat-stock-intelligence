@@ -2858,6 +2858,7 @@ CREATE INDEX idx_nsi_category ON public.news_sentiment_items USING btree (catego
 CREATE INDEX idx_nsi_fetched ON public.news_sentiment_items USING btree (fetched_at DESC);
 CREATE INDEX idx_nsi_published ON public.news_sentiment_items USING btree (published_at DESC);
 CREATE INDEX idx_nsi_sentiment ON public.news_sentiment_items USING btree (sentiment);
+CREATE INDEX idx_nsi_source_fetched ON public.news_sentiment_items USING btree (source, fetched_at DESC);
 CREATE INDEX idx_nsi_symbols_json_trgm ON public.news_sentiment_items USING gin (symbols_json gin_trgm_ops);
 CREATE INDEX idx_nsi_title_trgm ON public.news_sentiment_items USING gin (title gin_trgm_ops);
 
@@ -3464,6 +3465,7 @@ CREATE TABLE IF NOT EXISTS "proprietary_scores_history" (
   "updated_at" TIMESTAMPTZ DEFAULT now(),
   PRIMARY KEY ("symbol", "date", "source", "score_type")
 );
+CREATE INDEX idx_psh_source_date ON public.proprietary_scores_history USING btree (source, date DESC);
 
 -- ── provider_score_consistency_audit ─────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS "provider_score_consistency_audit" (

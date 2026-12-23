@@ -310,6 +310,8 @@ describe('getStaleJobs', () => {
       'nt-live-screener-freshness',
       // AF-20261121-02: live-screener ML model retired 2026-12-20.
       'live-screener-ml-scores-freshness',
+      // AF-20261222-80: both optimisers left the weekly schedule 2026-12-22.
+      'strategy-optimizer', 'backtest-optimizer',
     ]) {
       mockRows.push({ job_name, last_success_at: old, last_error: null, last_alert_sent_at: null });
     }
