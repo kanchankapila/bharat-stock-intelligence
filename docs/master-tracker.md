@@ -4,16 +4,16 @@
 > A read-only view of [audit-findings.md](./audit-findings.md), the only backlog. Close items there
 > (date + evidence, see `.claude/rules/findings-ledger.md`), then rebuild. Nothing here owns state.
 
-Ledger: 435 rows, **185 open**, 250 closed. Source: `docs/audit-findings.md`.
+Ledger: 436 rows, **182 open**, 254 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
 | Needs a user decision | 41 |
-| Deploy-pending (restart / migration needed) | 34 |
+| Deploy-pending (restart / migration needed) | 33 |
 | Calendar-blocked (waiting on elapsed time) | 48 |
 | Depends on another row | 6 |
 | Evidence / measurement required | 40 |
-| Fix lane (actionable now) | 3 |
+| Fix lane (actionable now) | 1 |
 | Investigate / monitor / accept | 13 |
 
 ## Next rechecks
@@ -84,7 +84,7 @@ Ledger: 435 rows, **185 open**, 250 closed. Source: `docs/audit-findings.md`.
 | AF-20261222-82 | 2026-12-22 | FIX | frontend / working-tree-served-as-production | Needs a user decision: the switch is live since 2026-12-23 00:37 IST (b8291512) but off, and the server still logs "serving the working tree through Vite". `npm run web:release` type-checks, builds, opens the page and p… | 2026-12-28 |
 | AF-20261222-83 | 2026-12-22 | FIX | platform-availability / no-alert-from-outside | Needs a user decision: the owner creates two free checks and puts their URLs in `.env` (`HEALTHCHECK_PLATFORM_URL`, `HEALTHCHECK_BACKUP_URL`). Close once an alert has arrived from a real missed ping. Recheck: 2026-12-28. | 2026-12-28 |
 
-### Deploy-pending (restart / migration needed) (34)
+### Deploy-pending (restart / migration needed) (33)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -116,7 +116,6 @@ Ledger: 435 rows, **185 open**, 250 closed. Source: `docs/audit-findings.md`.
 | AF-20261222-42 | 2026-12-22 | FIX | performance / page-waits-for-its-slowest-query | Fixed on branch `claude/project-thread-4l1fb4`: each answer in a batch is sent when it is ready (`src/lib/trpcLinks.ts`). Keeping the per-filter averages for 30 minutes is in PR 172, which also drops their NaN rows. DEP… | 2026-12-24 |
 | AF-20261222-44 | 2026-12-22 | FIX | performance / monthly-data-fetched-nightly-and-fetcher… | Fixed on branch `claude/project-thread-4l1fb4`: a fund that already holds last month's portfolio is asked again after 7 days, so a correction can arrive up to a week late; the daily feature update still runs every night… | 2026-12-24 |
 | AF-20261222-45 | 2026-12-22 | FIX | memory / chatbot-keeps-every-conversation | Fixed on branch `claude/project-thread-4l1fb4`: the 50 most recently used conversations are kept. DEPLOY-PENDING until merged and the chatbot restarted. Recheck: 2026-12-24. | 2026-12-24 |
-| AF-20261222-46 | 2026-12-22 | FIX | performance / newest-row-by-source-reads-the-table | Owner approved both indexes on 2026-12-22. Migration `20261222130000_latest-by-source-indexes.cjs` builds them without blocking writes; tried up, down and up again on a scratch database, where the planner used both. DEP… | 2026-12-24 |
 | AF-20261222-47 | 2026-12-22 | FIX | memory / long-lived-answers-kept-in-the-server | Fixed on branch `claude/project-thread-4l1fb4`: once Redis has the value the server drops its copy after 5 minutes; without Redis nothing changes. DEPLOY-PENDING until merged and bharat-server restarted. Whether memory… | 2026-12-24 |
 | AF-20261222-48 | 2026-12-22 | FIX | cache / milliseconds-passed-as-seconds | Fixed on branch `claude/project-thread-4l1fb4`: 300 seconds. DEPLOY-PENDING until merged and bharat-server restarted. Recheck: 2026-12-24. | 2026-12-24 |
 | AF-20261223-01 | 2026-12-23 | FIX | ci / dependency-advisories-axios-domutils-es-toolkit-h… | Fixed 2026-12-23 (Claude). axios 1.22.0, es-toolkit 1.54.0, hono 4.13.28, domutils 4.1.2. `cheerio` had one user, `trendlyneChecklistParser.ts`; it now uses `htmlparser2` and `css-select` directly and returns the same r… | 2026-12-24 |
@@ -232,13 +231,11 @@ Ledger: 435 rows, **185 open**, 250 closed. Source: `docs/audit-findings.md`.
 | AF-20261221-27 | 2026-12-21 | EVIDENCE | jobs / one-off-connection-timeouts | Both recovered without action. The 12-18 session had already been loaded on 12-20, so the failed run lost no data. Reopen as FIX if either returns while the host is awake and no large folder is being deleted. Recheck: 2… | 2027-01-05 |
 | AF-20261222-11 | 2026-12-22 | EVIDENCE | measurement / preregistered-study-never-ran | Open, EVIDENCE: no result exists. To run it, delete `run.log` and run `run.sh` outside market hours and the evening chain. Recheck: 2026-12-28. | 2026-12-28 |
 
-### Fix lane (actionable now) (3)
+### Fix lane (actionable now) (1)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
 | AF-20260829-11 | 2026-08-29 | FIX | cross-writer | partially fixed 2026-08-29 -- the two hand-copied KEYWORD implementations are now one: the script imports `classify_screener` from `screener_catalog_enricher.py` instead of carrying its own copy (1,851 chars of duplicat… | 2026-12-10 |
-| AF-20261222-80 | 2026-12-22 | FIX | scoring / weights-rewritten-without-a-forward-test | Closed 2026-12-23. Live since 00:37 IST that day (b8291512). The nightly optimizer agent ran at 02:10 IST and reported `weights_changed` 0; production reads at 00:40, 03:42 and 11:41 IST were identical (1,682 screeners,… |  |
-| AF-20261222-81 | 2026-12-22 | FIX | cost / paid-model-selected-by-default | Closed 2026-12-23. Live since 00:37 IST that day (b8291512). Bedrock needs `AI_PROVIDER=bedrock` and `BEDROCK_CLAUDE_MODEL`; production has `AI_PROVIDER=gemini` and no Bedrock model, so it cannot be chosen. No AI call h… |  |
 
 ### Investigate / monitor / accept (13)
 
