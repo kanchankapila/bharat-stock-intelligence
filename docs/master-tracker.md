@@ -4,13 +4,13 @@
 > A read-only view of [audit-findings.md](./audit-findings.md), the only backlog. Close items there
 > (date + evidence, see `.claude/rules/findings-ledger.md`), then rebuild. Nothing here owns state.
 
-Ledger: 444 rows, **181 open**, 263 closed. Source: `docs/audit-findings.md`.
+Ledger: 445 rows, **180 open**, 265 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
 | Needs a user decision | 41 |
 | Deploy-pending (restart / migration needed) | 30 |
-| Calendar-blocked (waiting on elapsed time) | 50 |
+| Calendar-blocked (waiting on elapsed time) | 49 |
 | Depends on another row | 6 |
 | Evidence / measurement required | 39 |
 | Fix lane (actionable now) | 1 |
@@ -116,10 +116,10 @@ Ledger: 444 rows, **181 open**, 263 closed. Source: `docs/audit-findings.md`.
 | AF-20261222-56 | 2026-12-22 | EASY | ui / pages-on-their-own-header-not-the-dashboard-idiom | Owner chose to convert them (2026-12-22): all 15 now carry the Dashboard header (orange kicker + Archivo `v1-title-page`), checked in the browser one by one; honesty copy kept (Best Picks subtitle, Trade Cockpit and Dec… | 2026-12-23 |
 | AF-20261223-10 | 2026-12-23 | FIX | notification / split-or-bonus-read-as-stop-hit | Fixed on branch `claude/project-thread-zo2z7c`: a split or bonus that took effect after `generated_at` gives its own state, "Split or bonus since this plan: its price levels no longer apply", in both places. Levels are… | 2026-12-28 |
 | AF-20261223-11 | 2026-12-23 | FIX | notification / stocks-to-buy-article-sent-as-bad-news | Fixed on branch `claude/project-thread-zo2z7c`: that wording is a roundup unless the title names the symbol. DEPLOY-PENDING: needs merge and a `bharat-server` restart. Close after one session with no such article among… | 2026-12-28 |
-| AF-20261223-20 | 2026-12-23 | FIX | frontend / alpha-trade-facts-three-wrong-readings | DEPLOY-PENDING (`bharat-server` restart, approved by the owner for the night of 2026-12-23). News counts from `generated_at`, a failed read is left out so the page says "not reported", and `rescaled` reaches the check.… | 2026-12-24 |
 | AF-20261223-31 | 2026-12-23 | FIX | agents / morning-alpha-could-never-list-a-stock | Fixed in code 2026-12-23; DEPLOY-PENDING (`migrate:up` for `agent_morning_alpha_reports`, then a `bharat-server` restart). It now lists up to five liquid stocks with positive news since the last close, each beside the c… | 2026-12-26 |
+| AF-20261223-33 | 2026-12-23 | FIX | frontend / split-shown-as-gap-down | DEPLOY-PENDING (`bharat-server` restart). `getPreMarketMovers` leaves out stocks with a split or bonus ex-date on the snapshot day; ex-dividend stocks stay. The stored value is unchanged until the AF-20261126-10 test is… | 2026-12-26 |
 
-### Calendar-blocked (waiting on elapsed time) (50)
+### Calendar-blocked (waiting on elapsed time) (49)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -161,7 +161,6 @@ Ledger: 444 rows, **181 open**, 263 closed. Source: `docs/audit-findings.md`.
 | AF-20261215-06 | 2026-12-15 | FIX | job-runtime / performance-tracker-budget | 2026-12-22: most of the run time was a row-by-row Nifty comparison, replaced in AF-20261222-15 (not yet merged). Rechecked 2026-12-21: no ml-daily-ops run has completed since 2026-12-17 21:59 (none recorded 12-18 to 12-… | 2026-12-22 |
 | AF-20261217-08 | 2026-12-17 | EVIDENCE | measurement / market-lab-agreement-shadow-verdict | Open - calendar-blocked; recorder DEPLOYED 2026-12-17. Table `market_lab_agreement_shadow` (migration `20261217100000`, applied to production) seeded with 172 rows (73 agree, 25 disagree, 74 neutral, 0 unmatched; 0 rows… | 2027-02-10 |
 | AF-20261217-12 | 2026-12-17 | EVIDENCE | measurement / closed-at-high-forward-arm | Calendar-blocked (futility look ~Dec 2027, verdict ~early 2031). Rules frozen in `docs/audits/2026-12-17-closed-at-high-shadow-preregistration.md`, hashed into `app_settings['closed_at_high_shadow_protocol']` on the fir… | 2027-01-04 |
-| AF-20261217-13 | 2026-12-17 | FIX | job-budget / full-history-rewrite-over-budget | Rechecked 2026-12-21: no ml-daily-ops run has completed since 2026-12-17 21:59 (none recorded 12-18 to 12-20), so the two steps are untested inside budget; the next scheduled run is tonight. Recheck: 2026-12-22. Earlier… | 2026-12-22 |
 | AF-20261220-05 | 2026-12-20 | FIX | performance / core-universe-collection-cut | Open, calendar-blocked: the other fetchers' timings come from their next runs; training on rows liquid at the time (`liquid_rows`) is under test against the full-list model. Recheck: 2026-12-27. Note 2026-12-20 21:45: t… | 2026-12-27 |
 | AF-20261220-16 | 2026-12-20 | FIX | data-retention / purge-list | Open, calendar-blocked: one step left. Done 2026-12-21: Docker disk shrunk 255 GB to 109 GB (drive D free 273 GB, 248 GB after the files moved back); `bharat-server` restarted 07:36, so the ET-metrics retention is live;… | 2026-12-23 |
 | AF-20261220-19 | 2026-12-20 | EVIDENCE | measurement / bonus-caution-forward-test | Open, calendar-blocked: forward test frozen in `docs/audits/2026-12-20-bonus-caution-forward-preregistration.md`; counts announcements from 2026-12-21, one verdict at 100 graded or 2028-12-31. No recommendation changes… | 2027-06-30 |
