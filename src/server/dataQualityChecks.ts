@@ -4446,7 +4446,7 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
   },
   {
     id: 'pg-backup-copy-recency',
-    label: 'A verified copy of the backup exists outside the backup disk',
+    label: 'A second verified copy of the backup exists (PG_BACKUP_COPY_DIR)',
     category: 'infra',
     critical: false,
     // The nightly dump shares a disk with the database, so one disk failure loses both
