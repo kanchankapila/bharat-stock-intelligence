@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 // bearish news and the live plan check were computed for getBuyRecommendations and never reached the
 // canonical page. Levels below are the live NITINSPIN plan of 2026-12-22, under a stand-in symbol.
 const PICK = {
-  symbol: 'AUROPHARMA', classification: 'Buy', computed_at: '2026-12-21T12:00:00.000Z',
+  symbol: 'AUROPHARMA', classification: 'Buy', computed_at: '2026-12-22', generated_at: '2026-12-21T17:00:00.000Z',
   valid_until: '2026-12-29T10:00:00.000Z', entry_zone_low: 771.52, entry_zone_high: 783.88,
   stop_loss: 761.12, target_1: 810.87, target_2: 830, unified_score: 61,
 };
@@ -13,10 +13,16 @@ const PICK = {
 const SELL = { symbol: 'MOIL', classification: 'Sell', computed_at: PICK.computed_at, valid_until: PICK.valid_until,
   entry_zone_low: null, entry_zone_high: null, stop_loss: null, target_1: null, target_2: null, unified_score: 60 };
 
+const state = { news: [] as any[], failNews: false, rescaled: new Set<string>() };
+
 vi.mock('../dbAsync', () => ({
   dbGet: vi.fn(async () => ({ regime: 'HIGH_VOL', regime_prob: 0.7, date: '2026-12-21' })),
   dbAll: vi.fn(async (sql: string) => {
     if (sql.includes('FROM unified_recommendations')) return [PICK, SELL];
+    if (sql.includes('FROM news_sentiment_items')) {
+      if (state.failNews) throw new Error('news read failed');
+      return state.news;
+    }
     if (sql.includes('FROM stock_ohlcv')) return [{ symbol: 'AUROPHARMA', date: '2026-12-19', open: 800, high: 800, low: 800, close: 800, prev_close: 760 }];
     if (sql.includes('FROM nse_stocks')) return [{ symbol: 'AUROPHARMA', is_asm: 0, gsm_stage: 0 }];
     if (sql.includes('FROM nse_universe_history')) return [{ symbol: 'AUROPHARMA', cr: 181.8, sessions: 60, as_of: '2026-12-21' }];
@@ -33,7 +39,8 @@ vi.mock('../liveQuotes', () => ({
   })),
 }));
 vi.mock('../latestComputedAt', () => ({ latestComputedAt: vi.fn(async () => PICK.computed_at), invalidateLatestComputedAt: vi.fn() }));
-vi.mock('../planEvents', () => ({ fetchPlanEvents: vi.fn(async () => new Map([['AUROPHARMA', ['F&O expiry 29 Dec']]])) }));
+const fetchPlanEvents = vi.hoisted(() => vi.fn(async () => new Map([['AUROPHARMA', ['F&O expiry 29 Dec']]])));
+vi.mock('../planEvents', () => ({ fetchPlanEvents, fetchRescaledSincePlan: vi.fn(async () => state.rescaled) }));
 for (const m of ['../pythonRunner', '../cacheService', '../buyBookRisk']) vi.doMock(m, () => ({}));
 
 const { createCallerFactory } = await import('../trpc');
@@ -70,5 +77,28 @@ describe('getCommandCenter trade facts', () => {
   it('judges only long plans live: a Sell row has no plan to check', async () => {
     const out: any = await createCallerFactory(commandCenterRouter)({} as any).getCommandCenter({});
     expect(out.eodPicks.find((p: any) => p.symbol === 'MOIL').liveCheck).toBeNull();
+  });
+
+  it('counts bearish news from when the plan was published, not from the session it is for (AF-20261223-20)', async () => {
+    state.news = [{ title: 'AUROPHARMA gets a warning letter', published_at: '2026-12-21T20:00:00.000Z', symbols_json: '["AUROPHARMA"]' }];
+    const out: any = await createCallerFactory(commandCenterRouter)({} as any).getCommandCenter({});
+    state.news = [];
+    expect(out.eodPicks[0].eventRisk).toEqual(['AUROPHARMA gets a warning letter']);
+  });
+
+  it('leaves news and plan events out when their read failed, so the page cannot say "none" (AF-20261223-20)', async () => {
+    state.failNews = true;
+    fetchPlanEvents.mockRejectedValueOnce(new Error('events read failed'));
+    const out: any = await createCallerFactory(commandCenterRouter)({} as any).getCommandCenter({});
+    state.failNews = false;
+    expect(out.eodPicks[0].eventRisk).toBeUndefined();
+    expect(out.eodPicks[0].planEvents).toBeUndefined();
+  });
+
+  it('does not report a split as a stop hit (AF-20261223-20)', async () => {
+    state.rescaled = new Set(['AUROPHARMA']);
+    const out: any = await createCallerFactory(commandCenterRouter)({} as any).getCommandCenter({});
+    state.rescaled = new Set();
+    expect(out.eodPicks[0].liveCheck).toMatchObject({ state: 'PRICE_SCALE_CHANGED' });
   });
 });

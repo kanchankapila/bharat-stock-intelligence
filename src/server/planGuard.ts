@@ -12,6 +12,7 @@ import { dbAll } from './dbAsync';
 import type { LiveQuote, LiveQuoteSnapshot } from './liveQuotes';
 
 export type LivePlanState =
+  | 'PRICE_SCALE_CHANGED'
   | 'GAPPED_BELOW_STOP' | 'STOP_HIT' | 'STOP_AND_TARGET_TOUCHED' | 'TARGET_HIT'
   | 'GAPPED_ABOVE_ENTRY' | 'IN_ENTRY_ZONE' | 'ABOVE_ENTRY' | 'BELOW_ENTRY' | 'ACTIVE';
 
@@ -32,6 +33,7 @@ export interface LivePlanCheck {
 const IST_MS = 19_800_000;
 
 const LABEL: Record<LivePlanState, [string, boolean]> = {
+  PRICE_SCALE_CHANGED: ['Split or bonus since this plan: its price levels no longer apply', true],
   GAPPED_BELOW_STOP: ['Opened below the stop: plan invalid', true],
   STOP_HIT: ['Stop touched today: plan invalid', true],
   STOP_AND_TARGET_TOUCHED: ['Stop and target both touched today', true],
@@ -70,8 +72,11 @@ export function sessionAfterPublish(publishedAt: unknown, snap: Pick<LiveQuoteSn
   return sessionOpen > pub && asOf >= sessionOpen;
 }
 
-/** Pure: the plan's state against today's live quote, or null when there is no usable price. */
-export function livePlanCheck(levels: PlanLevels, q: LiveQuote | undefined | null): LivePlanCheck | null {
+/**
+ * Pure: the plan's state against today's live quote, or null when there is no usable price. `rescaled` = a split or
+ * bonus took effect after publication (planEvents.fetchRescaledSincePlan), so no level can be compared with the price.
+ */
+export function livePlanCheck(levels: PlanLevels, q: LiveQuote | undefined | null, rescaled = false): LivePlanCheck | null {
   const price = q?.price ?? null;
   if (price == null) return null;
   const low = q?.low ?? price;
@@ -82,7 +87,8 @@ export function livePlanCheck(levels: PlanLevels, q: LiveQuote | undefined | nul
   const targetHit = target != null && high >= target;
 
   let state: LivePlanState = 'ACTIVE';
-  if (stop != null && open != null && open <= stop) state = 'GAPPED_BELOW_STOP';
+  if (rescaled) state = 'PRICE_SCALE_CHANGED';
+  else if (stop != null && open != null && open <= stop) state = 'GAPPED_BELOW_STOP';
   else if (stopHit && targetHit) state = 'STOP_AND_TARGET_TOUCHED';
   else if (stopHit) state = 'STOP_HIT';
   else if (targetHit) state = 'TARGET_HIT';
@@ -98,7 +104,7 @@ export function livePlanCheck(levels: PlanLevels, q: LiveQuote | undefined | nul
 export interface NewsRow { title: string; published_at: unknown; symbols_json: string | null }
 
 const MACRO_DISQUALIFIERS = ['gold import', 'anti-drone missile', 'supermoon', 'gta 6', 'marathon', 'nitish setu'];
-const ROUNDUP_HEADLINE_RE = /\b(stock picks|stocks to watch|top picks|buzzing stocks|stocks in news|market wrap|sector wrap|gainers\b.*\blosers)\b|\bnifty\s*(?:500|50)\s*:/i;
+const ROUNDUP_HEADLINE_RE = /\b(stock picks|stocks to watch|stocks? to buy|top picks|buzzing stocks|stocks in news|market wrap|sector wrap|gainers\b.*\blosers)\b|\bnifty\s*(?:500|50)\s*:/i;
 
 /** Pure: high-impact bearish headlines per symbol published after each plan, newest first, at most 2. */
 export function eventRisk(
@@ -129,22 +135,26 @@ export function eventRisk(
   return out;
 }
 
-/** High-impact bearish news published after the earliest plan; a failed read is an empty map. */
-export async function fetchEventRisk(plans: Array<{ symbol: string; publishedAt: unknown }>): Promise<Map<string, string[]>> {
+/** High-impact bearish news published after the earliest plan. Throws when the read fails. */
+export async function readEventRisk(plans: Array<{ symbol: string; publishedAt: unknown }>): Promise<Map<string, string[]>> {
   const times = plans.map((p) => new Date(p.publishedAt instanceof Date ? p.publishedAt : String(p.publishedAt)).getTime())
     .filter(Number.isFinite);
   if (!times.length) return new Map();
+  const news = await dbAll<NewsRow>(
+    `SELECT title, published_at, symbols_json FROM news_sentiment_items
+      WHERE impact = 'HIGH' AND sentiment = 'BEARISH' AND published_at > ?
+      ORDER BY published_at DESC LIMIT 500`,
+    [new Date(Math.min(...times)).toISOString()],
+  );
+  return eventRisk(plans, news);
+}
+
+/** As readEventRisk, but a failed read is an empty map: for callers that only add warnings. */
+export async function fetchEventRisk(plans: Array<{ symbol: string; publishedAt: unknown }>): Promise<Map<string, string[]>> {
   try {
-    const news = await dbAll<NewsRow>(
-      `SELECT title, published_at, symbols_json FROM news_sentiment_items
-        WHERE impact = 'HIGH' AND sentiment = 'BEARISH' AND published_at > ?
-        ORDER BY published_at DESC LIMIT 500`,
-      [new Date(Math.min(...times)).toISOString()],
-    );
-    return eventRisk(plans, news);
+    return await readEventRisk(plans);
   } catch (e) {
     console.warn('[planGuard] event-risk news unavailable:', (e as Error).message);
     return new Map();
   }
 }
-

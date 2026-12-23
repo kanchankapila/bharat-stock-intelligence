@@ -185,7 +185,7 @@ const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', '
 
 export async function getTrendlyneFnoScanners(mtype: 'options' | 'futures', screenType: string, instType?: string) {
   // Deliberately no `expDate` param -- Trendlyne's own filter endpoint auto-resolves it to
-  // the live near expiry when omitted (live-verified). getNearExpiry() derives a single date
+  // the live near expiry when omitted (live-verified). The removed getNearExpiry() derived a single date
   // from NIFTY's own weekly-expiry list and previously got reused for every underlying here;
   // BankNifty only trades monthly contracts, so that NIFTY-specific weekly date never matched
   // a BankNifty row and it silently disappeared from every instType=index response (NIFTY's
@@ -400,7 +400,7 @@ export async function getMCFnoOverview(id: string, instType: 'futures' | 'option
 }
 
 export async function getTrendlyneFnoHeatmap() {
-  // Stock futures are monthly-only: getNearExpiry() is NIFTY's weekly expiry, for which Trendlyne's
+  // Stock futures are monthly-only: NIFTY's nearest expiry is weekly, for which Trendlyne's
   // stock heatmap is empty in every week but the month's last (measured 2026-12-22: 22-Dec 0 rows, 29-Dec 221).
   const [y, m, d] = (await resolveFnoExpiry('RELIANCE')).split('-');
   const url = `https://trendlyne.com/futures-options/api/heatmap/${d}-${MONTHS[Number(m) - 1]}-${y}-near/all/price/`;
