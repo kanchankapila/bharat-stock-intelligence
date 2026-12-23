@@ -13307,6 +13307,10 @@ Origin: the owner asked whether the critical `.md` files are correct and not sta
 - `movement_predictor` had the same double count and now uses the same drop. Its next scheduled training picks it up.
 - The comparison's memory fell from 8.5 GB to under 3 GB by reading `stock_ohlcv` in pieces and holding each ticker and date string once.
 
+## 2026-12-23 (Claude, cloud) - retired optimisers still reported stale (AF-20261222-80)
+
+PR 174 took `strategy-optimizer` and `backtest-optimizer` off the schedule but left them out of `decommissionedJobs`, so `getStaleJobs()` warned about them every hour after the 00:37 IST restart. Added both, with a test that failed first. -80 and -81 are closed on production reads; -82 and -83 wait for the owner's `.env` settings.
+
 ## 2026-12-23 (Claude, cloud) - plan alerts read back live; a split was reported as a stop
 
 - PR 169 works in production: 4 messages by 11:31 IST, all accepted, nothing repeated (AF-20261222-61 closed). The overnight-news case has not occurred yet, so AF-20261222-60 stays open.
@@ -13317,4 +13321,5 @@ Origin: the owner asked whether the critical `.md` files are correct and not sta
 - 1,611 `stock_ohlcv` bars now equal the official NSE bar (AF-20261221-12). Cause: Yahoo scales every earlier bar for a later dividend or rights issue. The proof was arithmetic: the stored ratio equals the product of (1 - dividend / close before the ex-date), or TERP / cum-rights close, within 0.0001.
 - Yahoo's rights scaling is present with `auto_adjust=False` too, so gap-fill now leaves sessions the exchange file holds to `fill_gaps()`, and `reconcile()` corrects BE, BZ, SM and ST bars (AF-20261222-70).
 - To correct reviewed bars: `scripts/repair/repair_single_bars.py --official-bars FILE.csv`. It refuses a bar with a later split, bonus or factor.
+- A rights issue of 5% or more needs its factor on the whole history. Correct Yahoo-scaled bars before the ex-date first, or `repair_rights_adjustment.py` reads them as already adjusted (MIRCELECTR).
 - TEJ answered about 18 requests at one a second, then HTTP 429. Use it for a few names, not a sweep.
