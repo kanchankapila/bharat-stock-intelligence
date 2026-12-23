@@ -15,12 +15,14 @@ import { Job } from 'bullmq';
 import { runPython } from '../pythonRunner';
 import { dbGet, dbAll } from '../dbAsync';
 import { registerRepeatableJob } from './registerJob';
+import { shouldSkipOnTradingHoliday } from '../marketStatusService';
 import { sanitizeMarkdown } from '../telegramService';
 
 export const QUEUE_AGENT_DATA_SCIENTIST = 'agent-data-scientist';
 export const QUEUE_AGENT_STRATEGIST     = 'agent-strategist';
 export const QUEUE_AGENT_AUDITOR        = 'agent-auditor';
 export const QUEUE_AGENT_OPTIMIZER      = 'agent-optimizer';
+export const QUEUE_AGENT_MORNING_ALPHA  = 'agent-morning-alpha';
 
 async function processAgentDataScientist(_job: Job): Promise<{ success: boolean; grade?: string }> {
   await runPython('agents/data_scientist_agent.py', [], 10 * 60_000);
@@ -69,16 +71,7 @@ async function processAgentAuditor(_job: Job): Promise<{ success: boolean; skipp
 }
 
 async function processAgentOptimizer(_job: Job): Promise<{ success: boolean; skipped?: boolean }> {
-  // 40 min, not 20: optimizer_agent.py's own AlphaQuant call (fires only when the win rate has
-  // stayed below 50% for 5+ consecutive days, so not every run) carries its OWN 30-minute
-  // requests.post(..., timeout=30*60) -- a 20-minute outer runPython budget kills the process
-  // before that inner timeout could ever fire on a legitimately slow (not hung) optimization.
-  // Live-observed 2026-08-25..09-01: every failure timestamped exactly 20 min after the 12:00
-  // UTC cron fire (job_run_history), while every success landed at a later, variable time --
-  // consistent with the outer budget cutting off runs that were still making progress, not a
-  // genuine hang. 40 min covers the 30-min inner call plus the narrative LLM call + DB write
-  // that follow it.
-  await runPython('agents/optimizer_agent.py', [], 40 * 60_000);
+  await runPython('agents/optimizer_agent.py', [], 20 * 60_000);
 
   const latest = await dbGet<any>(
     'SELECT weights_changed, full_optimizer_triggered, baseline_win_rate, new_win_rate, narrative ' +
@@ -99,6 +92,41 @@ async function processAgentOptimizer(_job: Job): Promise<{ success: boolean; ski
     } catch (err: unknown) {
       console.warn('[QUEUE] Optimizer Telegram alert failed:', (err as Error).message);
     }
+  }
+  return { success: true };
+}
+
+async function processAgentMorningAlpha(job: Job): Promise<{ success?: boolean; skipped?: boolean }> {
+  // A late catch-up must not present pre-open news once the session is about to start: the script may
+  // take 15 minutes, so nothing starts after 09:00 IST.
+  const ist = new Date(Date.now() + 5.5 * 3600_000);
+  if (ist.getUTCHours() >= 9 || await shouldSkipOnTradingHoliday(job)) return { skipped: true };
+
+  await runPython('agents/morning_alpha_agent.py', [], 15 * 60_000);
+
+  const report = await dbGet<{ picks_json: string; market_context: string | null }>(
+    `SELECT picks_json, market_context FROM agent_morning_alpha_reports
+     WHERE created_at > now() - interval '1 hour' ORDER BY created_at DESC LIMIT 1`
+  );
+  if (!report) throw new Error('morning alpha: the script stored no report');
+
+  const names = JSON.parse(report.picks_json) as any[];
+  const lines = names.map((n) =>
+    `• *${sanitizeMarkdown(n.symbol)}* ₹${n.close} | Ranker: ${n.ranker_call ?? 'not ranked'}\n` +
+    `  ${n.articles} headline(s) | ROE ${n.roe_pct}% | PE ${n.pe ?? 'n/a'}` +
+    (n.headline ? `\n  ${sanitizeMarkdown(n.headline).slice(0, 160)}` : ''));
+  const text = [
+    `🌅 *MORNING ALPHA — ${ist.toISOString().slice(0, 10)}*`,
+    names.length
+      ? `Good news since the ${names[0].close_date} close. A reading list, not a buy list: news tone has shown no next-day edge in our tests.`
+      : 'No liquid stock had clearly positive news since the last close.',
+    ...lines,
+    ...(report.market_context ? [`*News summary (AI-written):* ${sanitizeMarkdown(report.market_context)}`] : []),
+  ].join('\n\n');
+
+  const { TelegramNotificationService } = await import('../telegramService');
+  if (!await new TelegramNotificationService().sendMarkdownMessage(text)) {
+    throw new Error('morning alpha: Telegram did not accept the message');
   }
   return { success: true };
 }
@@ -173,5 +201,20 @@ export async function registerAgentJobs(connection: any) {
     lockDuration: 40 * 60_000,
   });
 
-  return { dataScientist, strategist, auditor, optimizer };
+  const morningAlpha = await registerRepeatableJob({
+    connection,
+    queueName: QUEUE_AGENT_MORNING_ALPHA,
+    jobName: 'agent-morning-alpha-daily',
+    // 08:05 IST Mon-Fri (UTC cron): after dl-macro-fetch at 08:00, before the 08:20 morning brief.
+    repeat: { pattern: '35 2 * * 1-5' },
+    jobId: 'agent-morning-alpha-daily',
+    removeOnComplete: 3,
+    removeOnFail: 3,
+    processor: processAgentMorningAlpha,
+    monitorName: 'agent-morning-alpha',
+    concurrency: 1,
+    lockDuration: 20 * 60_000,
+  });
+
+  return { dataScientist, strategist, auditor, optimizer, morningAlpha };
 }

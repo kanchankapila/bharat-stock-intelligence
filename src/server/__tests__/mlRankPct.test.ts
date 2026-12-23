@@ -26,6 +26,8 @@ async function seed() {
   const params = [...complete.flatMap(([s, wp]) => [s, completeDay, wp]), ...fillers.flat(), ...partial.flatMap(([s, wp]) => [s, partialDay, wp])];
   await dbTransaction(async tx => {
     await tx.run('DELETE FROM technical_signals');
+    await tx.run(`INSERT INTO nse_stocks (symbol, name, status) SELECT s, s, 'ACTIVE' FROM unnest(?::text[]) s ON CONFLICT (symbol) DO NOTHING`,
+      [[...complete, ...partial].map(([s]) => s)]);
     await tx.run(`INSERT INTO technical_signals (symbol, date, win_probability, cmp, signal_score) VALUES ${values.join(', ')}`, params);
   });
 }
@@ -39,6 +41,22 @@ describe('mlRankPct', () => {
     const { mlRankPctFor } = await import('../technicalSignalsDate');
     for (const [s, want] of Object.entries(EXPECTED)) expect(await mlRankPctFor(s), s).toBe(want);
     expect(await mlRankPctFor('RK_Z')).toBeNull();
+  });
+
+  // AF-20261222-52: joined as a plain subquery, a nested loop ranked the whole universe again for every
+  // outer row (2,329 times on production, 7 s of the Decision Matrix load).
+  it('ranks once however many rows it is joined to', async () => {
+    const { ML_RANK_PCT_SQL } = await import('../technicalSignalsDate');
+    const plan = await dbTransaction(async tx => {
+      for (const s of ['enable_hashjoin', 'enable_mergejoin', 'enable_material', 'enable_memoize']) await tx.run(`SET LOCAL ${s} = off`);
+      return tx.all<any>(`EXPLAIN (ANALYZE, FORMAT JSON) SELECT s.symbol, mr."mlRankPct"
+        FROM nse_stocks s LEFT JOIN ${ML_RANK_PCT_SQL} mr ON mr.symbol = s.symbol WHERE s.symbol LIKE 'RK\\__'`);
+    });
+    const loops: number[] = [];
+    const walk = (n: any) => { if (n['Node Type'] === 'WindowAgg') loops.push(n['Actual Loops']); (n.Plans ?? []).forEach(walk); };
+    const raw = plan[0]['QUERY PLAN'];
+    walk((typeof raw === 'string' ? JSON.parse(raw) : raw)[0].Plan);
+    expect(loops).toEqual([1]);
   });
 
   it('getBuyRecommendations carries mlRankPct and keeps win_probability unchanged', async () => {
@@ -89,6 +107,17 @@ describe('mlRankPct', () => {
     await cacheDel('misc:trade-decision-cockpit');
   });
 
+  it('getTradeDecisionCockpitData leaves out an index', async () => {
+    await dbTransaction(tx => tx.run(
+      'INSERT INTO technical_signals (symbol, date, cmp, signal_score) VALUES (?, ?, 100, 9)', ['NIFTYSMALLCAP', day(1)]));
+    await cacheDel('misc:trade-decision-cockpit');
+    const res: any = await caller.getTradeDecisionCockpitData();
+    const symbols = res.data.candidates.map((c: any) => c.symbol);
+    expect(symbols).toContain('RK_A');
+    expect(symbols).not.toContain('NIFTYSMALLCAP');
+    await cacheDel('misc:trade-decision-cockpit');
+  });
+
   it('getTradeDecisionCockpitData reports news sentiment and smart money as unknown, not as a fabricated 0', async () => {
     // AF-20261026-49: the news read selected a `symbol` column news_sentiment_items has never had
     // (it stores symbols_json), so it failed every call into a bare catch, and smart money was
@@ -131,6 +160,24 @@ describe('mlRankPct', () => {
     expect(res.data.marketOverview.advDecRatio).toBeNull();
     expect(res.data.marketOverview.modelThresholdRatio).toBeNull();
     expect(res.data.marketOverview.researchThresholdRatio).toEqual(expect.any(Number));
+    await cacheDel('misc:trade-decision-cockpit');
+  });
+
+  it('gives no buy levels beside a canonical Sell', async () => {
+    await dbTransaction(async tx => {
+      await tx.run('DELETE FROM unified_signals WHERE symbol IN (?, ?)', ['RK_B', 'RK_D']);
+      await tx.run('UPDATE technical_signals SET sma50 = 90 WHERE symbol IN (?, ?) AND date = ?', ['RK_B', 'RK_D', day(1)]);
+      await tx.run('DELETE FROM unified_recommendations');
+      await tx.run(`INSERT INTO unified_recommendations
+        (symbol, computed_at, regime, unified_score, conviction_level, classification)
+        VALUES (?, '2026-10-27', 'BULL', 20, 'A_HIGH', 'Strong Sell'), (?, '2026-10-27', 'BULL', 75, 'A_HIGH', 'Buy')`, ['RK_B', 'RK_D']);
+    });
+    invalidateUrLatestAt();
+    await cacheDel('misc:trade-decision-cockpit');
+    const res: any = await caller.getTradeDecisionCockpitData();
+    const by = (s: string) => res.data.candidates.find((c: any) => c.symbol === s);
+    expect(by('RK_B')).toMatchObject({ advice: 'STRONG SELL', entryPrice: null, stopLoss: null, targetPrice: null });
+    expect(by('RK_D')).toMatchObject({ advice: 'BUY', entryPrice: 100, stopLoss: 95, targetPrice: 110 });
     await cacheDel('misc:trade-decision-cockpit');
   });
 

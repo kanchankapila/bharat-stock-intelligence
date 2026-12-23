@@ -236,22 +236,20 @@ const NSEStockDiscovery: React.FC<{
   };
 
   return (
-    <div className="space-y-6">
+    <div className="v1-page">
       {/* Header */}
-      <div className="bg-gradient-to-r from-indigo-900 via-indigo-800 to-indigo-900 rounded-lg border border-indigo-700/50 p-6">
-        <div className="flex items-start justify-between gap-4 mb-4">
-          <div className="flex-1">
-            <div className="flex items-center gap-2 mb-2">
-              <Briefcase className="w-6 h-6 text-indigo-400" />
-              <h2 className="v1-title-page">NSE Stock Discovery</h2>
-            </div>
-            <p className="text-sm text-indigo-200">
+      <div>
+        <div className="v1-header">
+          <div className="v1-header-left">
+            <div className="v1-data-label text-orange-500 tracking-[0.2em] mb-1 flex items-center gap-1.5"><Briefcase className="w-3 h-3" /> NSE UNIVERSE</div>
+            <h1 className="v1-title-page">NSE Stock Discovery</h1>
+            <p className="mt-1 text-sm text-slate-400">
               Browse and search all NSE listed stocks with sector and industry filtering
             </p>
           </div>
           <div className="text-right">
-            <p className="v1-data-value text-indigo-400">{totalStocks}</p>
-            <p className="v1-data-label text-indigo-200">Total Stocks</p>
+            <p className="v1-data-value text-xl font-bold text-slate-50">{totalStocks}</p>
+            <p className="v1-data-label text-slate-500">Total Stocks</p>
           </div>
         </div>
       </div>

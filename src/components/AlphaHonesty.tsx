@@ -1,9 +1,11 @@
+import type React from 'react';
 import { trpc } from '../lib/trpc';
 import { cn } from '../lib/utils';
 import { deriveCallState, publishedTier, type ForwardTestReport } from '../lib/callState';
 import { formatCr } from '../lib/format';
 import { relativeFromNow } from '../lib/timeFormat';
 import { TermText } from './TermText';
+import { Panel, ProvenanceTag, StatTile, Value } from './v1/DataParts';
 
 // Alpha-page honesty surfaces (spec 2026-10-08 section 2.D). Daily-cadence data: no polling.
 const DAILY = { staleTime: 30 * 60_000, refetchOnWindowFocus: false } as const;
@@ -39,11 +41,7 @@ function SymList({ title, rows, render }: { title: string; rows: any[]; render: 
       <div className="text-[10px] uppercase tracking-wide text-slate-500 mb-1">{title} ({rows.length})</div>
       {rows.length === 0 ? <div className="text-[11px] text-slate-600">none</div> : (
         <div className="flex flex-wrap gap-1">
-          {rows.slice(0, 12).map(r => (
-            <span key={r.symbol} className="px-1.5 py-0.5 rounded border border-slate-700 text-[10px] text-slate-300" title={render(r)}>
-              {r.symbol}
-            </span>
-          ))}
+          {rows.slice(0, 12).map(r => <span key={r.symbol} className="px-1.5 py-0.5 rounded border border-slate-700 text-[10px] text-slate-300" title={render(r)}>{r.symbol}</span>)}
           {rows.length > 12 && <span className="text-[10px] text-slate-500">+{rows.length - 12} more</span>}
         </div>
       )}
@@ -53,53 +51,49 @@ function SymList({ title, rows, render }: { title: string; rows: any[]; render: 
 
 export function WhatChangedCard() {
   const { data, isError } = trpc.getWhatChanged.useQuery(undefined, DAILY);
-  if (isError) return <div className="v1-card p-3 text-[11px] text-rose-400" role="alert">Could not load what changed.</div>;
+  if (isError) return <Panel title="What changed"><span className="text-[11px] text-rose-400" role="alert">Could not load what changed.</span></Panel>;
   if (!data?.previous) return null;
   return (
-    <section className="v1-card p-3" aria-label="What changed since the previous ranker run">
-      <div className="flex items-baseline gap-2 mb-2 flex-wrap">
-        <h2 className="v1-title-section">What changed since {data.previous}</h2>
-        <span className="text-[10px] text-slate-500">
-          ranker {data.previous} → {data.latest} · Buy/Strong Buy {data.counts.previousBuys} → {data.counts.latestBuys} · source unified_recommendations
-        </span>
-      </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+    <Panel
+      title={`What changed since ${data.previous}`}
+      aria-label="What changed since the previous ranker run"
+      footer={<>
+        <span className="font-data text-[10px] text-slate-500">ranker {data.previous} → {data.latest} · Buy/Strong Buy {data.counts.previousBuys} → {data.counts.latestBuys} · source unified_recommendations</span>
+        <span className="font-data text-[10px] text-slate-500">Changes in rank, not evidence of edge.</span>
+      </>}
+    >
+      <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))' }}>
         <SymList title="New Buy / Strong Buy" rows={data.newBuys} render={r => `${r.from ?? 'not ranked'} → ${r.to}`} />
         <SymList title="Dropped from Buy" rows={data.dropped} render={r => `${r.from} → ${r.to ?? 'not ranked'}`} />
         <SymList title="Classification flips" rows={data.flips} render={r => `${r.from} → ${r.to}`} />
         <SymList title="Plans expired" rows={data.expiredPlans} render={r => `valid until ${r.valid_until}`} />
       </div>
-      <p className="mt-2 text-[10px] text-slate-500">Changes in rank, not evidence of edge.</p>
-    </section>
+    </Panel>
   );
 }
 
-function Pulse({ label, value, sub, title }: { label: string; value: string; sub: string; title?: string }) {
-  return (
-    <div className="flex flex-col px-2.5 py-1 rounded-md bg-slate-800/60 border border-slate-700/50 min-w-0" title={title}>
-      <span className="text-[9px] uppercase tracking-wide text-slate-500"><TermText>{label}</TermText></span>
-      <span className="text-[12px] font-semibold text-slate-200 tabular-nums">{value}</span>
-      <span className="text-[9px] text-slate-500 truncate">{sub}</span>
-    </div>
-  );
-}
-
-export function MarketPulseStrip() {
+export function MarketPulseStrip({ extra }: { extra?: React.ReactNode }) {
   const { data } = trpc.getMarketPulse.useQuery(undefined, DAILY);
-  if (!data) return null;
-  const b = data.breadth;
-  const f = data.fiiDii;
+  const b = data?.breadth;
+  const f = data?.fiiDii;
+  const now = new Date();
   return (
-    <div className="flex flex-wrap gap-2 mt-3" aria-label="Market pulse">
-      <Pulse label="Advance / decline" value={b ? `${b.advances} / ${b.declines}` : '—'}
-        sub={b ? `NSE equities, close ${b.asOf} vs ${b.vsDate}` : 'no data'} title={b?.source} />
-      <Pulse label="India VIX" value={data.vix ? data.vix.value.toFixed(2) : '—'}
-        sub={data.vix ? `as of ${relativeFromNow(data.vix.asOf)}` : 'no data'} title={data.vix?.source} />
-      <Pulse label="FII / DII net (cash)" value={f ? `${formatCr(f.fii_net * 1e7)} / ${formatCr(f.dii_net * 1e7)}` : '—'}
-        sub={f ? `${f.date}` : 'no data'} title="fii_dii_flow, Rs crore" />
-      <Pulse label="Nifty 50 vs 200-day mean" value={data.regime ? `${data.regime.label} (${data.regime.distPct >= 0 ? '+' : ''}${data.regime.distPct.toFixed(1)}%)` : '—'}
-        sub={data.regime ? `close ${data.regimeAsOf}; objective rule, not the HMM` : `only ${data.regimeSessions} sessions (needs 200)`}
-        title="Index close vs mean of its last 200 closes (stock_ohlcv NIFTY50). A description of the tape, not a forecast." />
+    <div className="grid gap-2 grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6" aria-label="Market pulse">
+      {extra}
+      <StatTile label={<TermText>Advance / decline</TermText>} title={b?.source}
+        figure={<span className="font-data">{b ? `${b.advances} / ${b.declines}` : '—'}</span>}
+        provenance={b ? <ProvenanceTag source={`stock_ohlcv close vs ${b.vsDate}`} capturedAt={b.asOf} dateOnly /> : <span className="font-data text-[10px] text-slate-500">no data</span>} />
+      <StatTile label={<TermText>India VIX</TermText>} value={data?.vix?.value ?? null} kind="num"
+        provenance={data?.vix ? <ProvenanceTag source={data.vix.source} capturedAt={data.vix.asOf} now={now} /> : <span className="font-data text-[10px] text-slate-500">no data</span>} />
+      <StatTile label="FII / DII net (cash)" title={f?.unit}
+        figure={<span className="font-data text-base">{f ? `${formatCr(f.fii_net * 1e7)} / ${formatCr(f.dii_net * 1e7)}` : '—'}</span>}
+        provenance={f ? <ProvenanceTag source={`fii_dii_flow${f.source ? ` (${f.source})` : ''}`} capturedAt={f.date} dateOnly /> : <span className="font-data text-[10px] text-slate-500">no data</span>} />
+      <StatTile label="Nifty 50 vs 200-day mean"
+        title="Index close vs mean of its last 200 closes (stock_ohlcv NIFTY50). A description of the tape, not a forecast."
+        figure={<span className="font-data text-base">{data?.regime ? <>{data.regime.label} <Value value={data.regime.distPct} digits={1} /></> : '—'}</span>}
+        provenance={data?.regime
+          ? <span className="font-data text-[10px] text-slate-500">close {data.regimeAsOf}; objective rule, not the HMM</span>
+          : <span className="font-data text-[10px] text-slate-500">{data ? `only ${data.regimeSessions} sessions (needs 200)` : 'no data'}</span>} />
     </div>
   );
 }

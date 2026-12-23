@@ -9,6 +9,19 @@ split `docs/session-log.md` already gets relative to `CLAUDE.md`. Split out 2026
 purely for length (measurement.md had grown to 32KB, mixing rules with investigation
 narrative); no content was changed or dropped in the split.
 
+## Renamed companies counted once: no accuracy figure moved (AF-20261222-10, 2026-12-23)
+
+`stock_ohlcv` holds a renamed company's earlier bars under both tickers. The fix removes 23,251 of 2,869,884 bars (0.8%). Protocol fixed
+before any result: a change counts if AUC moves by more than 0.005 and outside three random-removal controls, or a factor's net excess
+moves by 0.10 points a period, or its t crosses 2. Nothing met it.
+
+- Breakout classifier: out-of-fold AUC 0.6026 before and after; held out 0.6520 to 0.6522 (controls 0.6516, 0.6521, 0.6526); held out
+  averaged per date 0.6207 both times, over 86 dates. This ranks breakouts, it does not show that trading them pays after costs.
+- Factors, net of 0.50% a round trip, 21 sessions, top 50: momentum 12-1 +0.887% to +0.869% (t 1.73 to 1.69, 57 periods) at Rs 5 cr and
+  +1.268% to +1.310% (t 2.51 to 2.63) at Rs 1 cr; book to price +0.507% to +0.479% (t 1.25 to 1.18, 69 periods) and +0.674% to +0.608%
+  (t 1.67 to 1.54).
+- The benchmark lost 19 (Rs 5 cr) and 21 (Rs 1 cr) false -100% delistings, which raised it by 0.02 to 0.03 points a period.
+
 ## High-flyer daily learning: two tails and a promotion gate (2026-10-16)
 
 The prior learner estimated `P(precursor | flyer) / P(precursor | universe)` and used it as
@@ -4533,3 +4546,9 @@ any row: `docs/measurement-history.md`.
 - **2026-10-16 - official equity-universe admission policy (AF-20261015-11/-12): 2,379 ACTIVE equities after reconciliation.** NSE's complete equity catalogue is now authoritative; its separate 355-symbol ETF catalogue is excluded exactly, and new equities require 60 observed sessions. Relative to the 2,324 previously-active symbols that were still in the official catalogue, this admits 55 mature current listings (+2.37%) while deactivating 29 absent aliases/listings and one ETF. This changes only the eligible cross-section, not any engine weight, score threshold, or factor construction; the point-in-time factor harness remains bhavcopy-derived and therefore is not a test of this current-master control. Ranker regressions and live active/ISIN postconditions are the relevant evidence.
 
 - **2026-12-21 - harness and data controls (AF-20261221-10): can these tests pass anything?** Asked because nearly every idea from a published source fails here. Pass marks were written first. Prices agree with bhavcopy on 99.66% of name-days; `factor_backtest` recovers planted scores at the expected size and reads zero for noise; the 23-setup grader passes a planted 1.5% gain and never passes noise; a momentum book from our prices tracks the listed Nifty200 Momentum 30 ETF at 0.80 weekly excess correlation (0.21 before ETF split days were dropped, an amendment made after the first run). One defect found (dividend-scaled Yahoo bars from 2025-05-12); re-grading on repaired prices still gives 0 of 23. The samples are small: the smallest provable gross excess was 0.69-1.50% a trade against a largest measured 0.49%. Full tables: `research/out/harness-controls-20261221/README.md`.
+
+- **2026-12-22 - do the 15-minute Telegram plan alerts predict the next move (AF-20261222-62)? NOT PROVEN for all four types.** Rules frozen first in `docs/audits/2026-12-22-telegram-plan-alerts-preregistration.md`; output in `research/out/telegram-alerts-20261222/result.json`.
+  - Return from the open 15 minutes after an alert is known to the next session's close, minus un-alerted published Buys over the same hours, traded value of Rs 5 cr or more, 90 sessions since 2026-08-10. Stop -0.05% (t -0.29, 876 events), target +0.05% (t 0.18, 421), opened above entry -0.34% (t -1.03, 576), bearish news -0.34% (t -0.83, 167).
+  - Valid: the rebuild found 94.2% of the 138 comparable alerts sent, and random picks read -0.01% (t -0.16).
+  - What it could have seen: with four tests, about 0.4% for stops, 0.65% for targets, 0.85% for gaps and 1.1% for news.
+  - Secondary (LOW-DATA, 11 to 16 effective dates): nothing at 5 sessions, and Buys published again after a stop touch did no worse than the rest (+0.44%, t 0.96).

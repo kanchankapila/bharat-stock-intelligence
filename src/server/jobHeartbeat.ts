@@ -192,6 +192,8 @@ export async function getStaleJobs(): Promise<Array<{ job: string; hoursStale: n
       'live-screener-ml-train', 'live-screener-ml-scores-freshness',
       // Retired 2026-08-31; a stale August container re-created its heartbeat row on 2026-12-20 (AF-20261220-02).
       'cs-ranker-train',
+      // AF-20261222-80: no longer scheduled since 2026-12-22; run by hand only.
+      'strategy-optimizer', 'backtest-optimizer',
     ]);
     // These are StepTracker children. Their parent owns the cron, holiday gate and failure
     // verdict; applying this function's anonymous 26h fallback to a weekly/holiday-skipped

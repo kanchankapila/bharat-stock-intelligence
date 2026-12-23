@@ -113,3 +113,75 @@ def test_apply_end_to_end_is_exact_guarded_and_idempotent(pg_conn, dump):
     before = pg_conn.execute("SELECT symbol, date, open, high, low, close, volume FROM stock_ohlcv ORDER BY 1, 2").fetchall()
     assert m.main(args, conn=pg_conn) == 0
     assert pg_conn.execute("SELECT symbol, date, open, high, low, close, volume FROM stock_ohlcv ORDER BY 1, 2").fetchall() == before
+
+
+def test_close_floor_widens_the_sweep_for_the_close_only(pg_conn, dump):
+    """AF-20261221-12: part-day closes 0.1-0.5% off were below the sweep's fixed floor."""
+    m = _load()
+    _seed(pg_conn)
+    day = date(2026, 6, 18)
+    small_close = (480.0, 492.0, 464.75, 470.0, 1547840)                             # close 0.2% off
+    small_range = (480.0, 491.0, 464.75, 469.0, 1547840)                             # high 0.2% off, close right
+    adjusted = tuple(v * 0.998 for v in RAW[:4]) + (RAW[4],)                         # every price off by one ratio
+    for sym, prod in (('CLOSE', small_close), ('RANGE', small_range), ('RATIO', adjusted)):
+        pg_conn.execute("INSERT INTO stock_ohlcv VALUES (?,?,?,?,?,?,?,0,NULL)", (sym, day, *prod))
+        pg_conn.execute("INSERT INTO nse_universe_history VALUES (?,?,'EQ',?,?,?,?,?)", (sym, day, *RAW))
+    pg_conn.commit()
+    row = lambda s: tuple(round(v, 4) for v in pg_conn.execute(
+        "SELECT open, high, low, close, volume FROM stock_ohlcv WHERE symbol=? AND date=?", (s, day)).fetchone())
+    args = ['--sweep-bhavcopy', '2026-06-18:2026-06-18', '--apply', '--dump-path', dump]
+    assert m.main(args, conn=pg_conn) == 0
+    assert row('CLOSE') == small_close                                               # default floor unchanged
+    assert m.main([*args, '--close-floor', '0.001'], conn=pg_conn) == 0
+    assert row('CLOSE') == RAW
+    assert row('RANGE') == small_range
+    assert row('RATIO') == tuple(round(v, 4) for v in adjusted)                      # not provably raw basis: refused
+
+
+def test_closes_only_leaves_volume_only_bars_alone(pg_conn, dump):
+    m = _load()
+    _, d2, _ = _seed(pg_conn)
+    half_volume = (480.0, 492.0, 464.75, 469.0, 860800)
+    pg_conn.execute("INSERT INTO stock_ohlcv VALUES ('VOL',?,?,?,?,?,?,0,NULL)", (d2, *half_volume))
+    pg_conn.execute("INSERT INTO nse_universe_history VALUES ('VOL',?,'EQ',?,?,?,?,?)", (d2, *RAW))
+    pg_conn.commit()
+    row = lambda s: tuple(pg_conn.execute(
+        "SELECT open, high, low, close, volume FROM stock_ohlcv WHERE symbol=? AND date=?", (s, d2)).fetchone())
+    args = ['--sweep-bhavcopy', '2026-06-16:2026-06-16', '--apply', '--dump-path', dump]
+    assert m.main([*args, '--closes-only'], conn=pg_conn) == 0
+    assert row('SWEEP') == RAW and row('VOL') == half_volume
+    assert m.main(args, conn=pg_conn) == 0
+    assert row('VOL') == RAW
+
+
+def test_official_bars_replaces_only_reviewed_bars_that_are_on_the_raw_basis(pg_conn, dump, tmp_path):
+    """AF-20261221-12: bars Yahoo scaled by one ratio for a later dividend or rights issue."""
+    m = _load()
+    _seed(pg_conn)
+    pg_conn.execute("ALTER TABLE stock_ohlcv ADD COLUMN adjustment_basis TEXT")
+    pg_conn.execute("CREATE TABLE ohlcv_adjustment_factors (symbol TEXT, ex_date TEXT, factor FLOAT8)")
+    pg_conn.execute("CREATE TABLE corporate_actions (symbol TEXT, ex_date TEXT, action_type TEXT)")
+    day = date(2026, 6, 18)
+    scaled = tuple(v * 0.97 for v in RAW[:4]) + (RAW[4],)
+    halved = tuple(v * 0.5 for v in RAW[:4]) + (RAW[4],)
+    for sym, prod, sus in (('RIGHTS', scaled, 0), ('FACTOR', scaled, 0), ('BONUS', scaled, 0), ('HALF', halved, 0),
+                           ('QUARANT', scaled, 1), ('UNLISTED', scaled, 0), ('PASTSPLIT', scaled, 0)):
+        pg_conn.execute("INSERT INTO stock_ohlcv VALUES (?,?,?,?,?,?,?,?,NULL,'split_only')", (sym, day, *prod, sus))
+        pg_conn.execute("INSERT INTO nse_universe_history VALUES (?,?,'BE',?,?,?,?,?)", (sym, day, *RAW))
+    pg_conn.execute("INSERT INTO ohlcv_adjustment_factors VALUES ('FACTOR','2026-07-01',0.95), ('PASTSPLIT','2026-06-18',0.5)")
+    pg_conn.execute("INSERT INTO corporate_actions VALUES ('BONUS','2026-07-01','bonus'), ('RIGHTS','2026-07-01','OTHER')")
+    pg_conn.commit()
+    listed = tmp_path / 'listed.csv'
+    listed.write_text('symbol,date\n' + ''.join(
+        f'{s},2026-06-18\n' for s in ('RIGHTS', 'FACTOR', 'BONUS', 'HALF', 'QUARANT', 'PASTSPLIT', 'NOBAR')))
+    row = lambda s: tuple(round(v, 4) for v in pg_conn.execute(
+        "SELECT open, high, low, close, volume FROM stock_ohlcv WHERE symbol=? AND date=?", (s, day)).fetchone())
+    untouched = {s: row(s) for s in ('FACTOR', 'BONUS', 'HALF', 'QUARANT', 'UNLISTED')}
+    args = ['--official-bars', str(listed)]
+    assert m.main(args, conn=pg_conn) == 0
+    assert row('RIGHTS') == tuple(round(v, 4) for v in scaled)                       # dry-run writes nothing
+    args += ['--apply', '--dump-path', dump]
+    assert m.main(args, conn=pg_conn) == 0
+    assert row('RIGHTS') == RAW and row('PASTSPLIT') == RAW
+    assert {s: row(s) for s in untouched} == untouched
+    assert m.listed_ops(pg_conn, [('RIGHTS', '2026-06-18')])[0] == []                # a second run changes nothing

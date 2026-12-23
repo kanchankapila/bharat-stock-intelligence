@@ -4,14 +4,18 @@ import { router, publicProcedure, adminProcedure } from '../trpc';
 import { runPython } from '../pythonRunner';
 import { fetchWithCache } from '../cacheService';
 import { loadLiveQuotes } from '../liveQuotes';
-import { fetchEventRisk, livePlanCheck, planLevels, sessionAfterPublish } from '../planGuard';
+import { fetchEventRisk, livePlanCheck, planLevels, readEventRisk, sessionAfterPublish } from '../planGuard';
 import { fetchBookRisk } from '../buyBookRisk';
 import { latestComputedAt, invalidateLatestComputedAt } from '../latestComputedAt';
 import { planStatus } from '../planLifecycle';
-import { fetchPlanEvents } from '../planEvents';
+import { fetchPlanEvents, fetchRescaledSincePlan } from '../planEvents';
 import { LATEST_COMPLETE_TS_DATE_SQL, ML_RANK_PCT_SQL, mlRankPctFor } from '../technicalSignalsDate';
 import { canonicalHorizon } from '../horizon';
+import { fetchCircuitLocks, fetchTradeFacts, type TradeFacts } from '../tradeFacts';
+import { ROUND_TRIP_COST_PCT } from '../costs';
 import { UNIFIED_RANKER_TIMEOUT_MS } from '../jobBudgets';
+
+const LONG = new Set(['Buy', 'Strong Buy']);
 
 // Shared TTL probe (consolidated 2026-09-02 from the per-router copies) — 5-min TTL so new
 // ranker runs are picked up; CAST-to-TEXT semantics preserved.
@@ -45,7 +49,7 @@ export const commandCenterRouter = router({
                avg_engine_track_record, classification, stop_loss, target_1, target_2,
                entry_zone_low, entry_zone_high, risk_reward, screener_stock_score,
                ml_score, confluence_score, technical_score, dl_score, trade_reasoning,
-               engine_coverage_count, computed_at, valid_until
+               engine_coverage_count, computed_at, generated_at, valid_until
         FROM unified_recommendations
         WHERE CAST(computed_at AS TEXT) = ?
       `;
@@ -80,7 +84,22 @@ export const commandCenterRouter = router({
 
       const eodRows = await dbAll<any>(query, params);
 
-      const { quotes } = await loadLiveQuotes();
+      const liveSnap = await loadLiveQuotes();
+      const { quotes, asOf: livePricesAsOf, marketOpen } = liveSnap;
+
+      // Tradability and risk facts beside each plan (display only; the ranking is unchanged).
+      // This page states "none" for an empty list, so a failed read is null and reaches it as "not reported".
+      const published = eodRows.map((r) => ({ symbol: r.symbol, publishedAt: r.generated_at ?? r.computed_at }));
+      const unavailable = (what: string) => (e: unknown) => {
+        console.warn(`[commandCenter] ${what} unavailable:`, (e as Error).message);
+        return null;
+      };
+      const [facts, planEvents, risk, rescaled] = await Promise.all([
+        fetchTradeFacts(eodRows.map((r) => r.symbol)),
+        fetchPlanEvents(eodRows.map((r) => ({ symbol: r.symbol, validUntil: r.valid_until }))).catch(unavailable('plan events')),
+        readEventRisk(published).catch(unavailable('bearish news')),
+        fetchRescaledSincePlan(published),
+      ]);
 
       const eodPicks = eodRows.map((row) => {
         const live = quotes.get(row.symbol);
@@ -89,7 +108,13 @@ export const commandCenterRouter = router({
           ? parseFloat(((livePrice - row.entry_zone_low) / row.entry_zone_low * 100).toFixed(2))
           : null;
         return { ...row, livePrice, realizedReturnPct, changePercent: live?.changePct ?? null,
-                 planStatus: planStatus(row.valid_until) };
+                 planStatus: planStatus(row.valid_until),
+                 tradeFacts: (facts.get(row.symbol) ?? null) as TradeFacts | null,
+                 planEvents: planEvents ? planEvents.get(row.symbol) ?? [] : undefined,
+                 eventRisk: risk ? risk.get(row.symbol) ?? [] : undefined,
+                 // Published levels are long-only (Sell/Hold rows carry none), and livePlanCheck reads a stop below entry.
+                 liveCheck: LONG.has(row.classification) && sessionAfterPublish(row.computed_at, liveSnap)
+                   ? livePlanCheck(planLevels(row), live, rescaled.has(row.symbol)) : null };
       });
 
       let intradaySignals: any[] = [];
@@ -121,6 +146,10 @@ export const commandCenterRouter = router({
         intradaySignals,
         lastComputedAt: eodRows[0]?.computed_at ?? null,
         avgEngineTrackRecord: eodRows[0]?.avg_engine_track_record ?? null,
+        // When the live overlay was captured, so the page dates each price instead of implying "now".
+        livePricesAsOf,
+        marketOpen,
+        roundTripCostPct: ROUND_TRIP_COST_PCT,
       };
     }),
 
@@ -136,7 +165,7 @@ export const commandCenterRouter = router({
       const regimeRow = await dbGet<{ regime: string; regime_prob: number }>(
         'SELECT regime, regime_prob FROM market_regimes ORDER BY date DESC LIMIT 1'
       );
-      const regime = regimeRow?.regime ?? 'BULL';
+      const regime = regimeRow?.regime ?? null;   // V-12: never an invented BULL
 
       const latest = await urLatestAt();
       const params: (string | number)[] = [latest ?? ''];
@@ -181,7 +210,7 @@ export const commandCenterRouter = router({
           ur.classification, ur.stop_loss, ur.target_1, ur.target_2,
           ur.entry_zone_low, ur.entry_zone_high, ur.risk_reward,
           ur.ml_score, ur.confluence_score, ur.technical_score, ur.dl_score,
-          ur.trade_reasoning, ur.engine_coverage_count, ur.computed_at, ur.valid_until,
+          ur.trade_reasoning, ur.engine_coverage_count, ur.computed_at, ur.generated_at, ur.valid_until,
           -- technical_signals feature columns (signal_strength removed -- not a real column,
           -- always threw and 500'd this endpoint; found via CI smoke test)
           ts.win_probability, ts.signal_type,
@@ -239,22 +268,7 @@ export const commandCenterRouter = router({
       // AF-20261117-08 (owner decision: badge, not veto): a latest bar that traded at one price
       // above the prior close is locked at its upper circuit, so the published entry cannot be
       // filled. Display-only; the ranking is unchanged.
-      const locked = new Set<string>();
-      if (rows.length) {
-        const syms = rows.map((r) => r.symbol);
-        const lockRows = await dbAll<{ symbol: string }>(`
-          SELECT symbol FROM (
-            SELECT symbol, open, high, low, close,
-                   lag(close) OVER (PARTITION BY symbol ORDER BY date) AS prev_close,
-                   row_number() OVER (PARTITION BY symbol ORDER BY date DESC) AS rn
-            FROM stock_ohlcv
-            WHERE symbol IN (${syms.map(() => '?').join(',')})
-              AND date >= current_date - 15 AND COALESCE(is_suspect, 0) = 0
-          ) b
-          WHERE rn = 1 AND open = high AND high = low AND low = close AND close > prev_close
-        `, syms);
-        for (const l of lockRows) locked.add(l.symbol);
-      }
+      const locks = await fetchCircuitLocks(rows.map((r) => r.symbol));
 
       // AF-20261117-14 (owner decision: tag only): ex-dates and F&O expiry before valid_until.
       // Display enrichment; a failed read must not drop the recommendations themselves.
@@ -265,7 +279,9 @@ export const commandCenterRouter = router({
         });
 
       const live = await loadLiveQuotes();
-      const risk = await fetchEventRisk(rows.map((r) => ({ symbol: r.symbol, publishedAt: r.computed_at })));
+      const published = rows.map((r) => ({ symbol: r.symbol, publishedAt: r.generated_at ?? r.computed_at }));
+      const risk = await fetchEventRisk(published);
+      const rescaled = await fetchRescaledSincePlan(published);
 
       const picks = rows.map((r) => {
         const quote = live.quotes.get(r.symbol);
@@ -274,10 +290,10 @@ export const commandCenterRouter = router({
           livePrice:    quote?.price ?? r.cmp ?? null,
           changePercent: quote?.changePct ?? r.change_pct ?? null,
           planStatus: planStatus(r.valid_until),
-          upperCircuitLocked: locked.has(r.symbol),
+          upperCircuitLocked: locks.get(r.symbol)?.lock === 'UPPER',
           planEvents: planEvents.get(r.symbol) ?? [],
           // AF-20261119-21: the plan judged against the session it was published for (null before it opens).
-          liveCheck: sessionAfterPublish(r.computed_at, live) ? livePlanCheck(planLevels(r), quote) : null,
+          liveCheck: sessionAfterPublish(r.computed_at, live) ? livePlanCheck(planLevels(r), quote, rescaled.has(r.symbol)) : null,
           eventRisk: risk.get(r.symbol) ?? [],
         };
       });

@@ -9,8 +9,9 @@ disable-model-invocation: true
 than any other section: 11 files with a `date.today()` write anchor, 10 with a `CASE WHEN date >= x
 ELSE NULL` guard that nulls a column's whole history on a holiday, 4 raw `daysStale()` calls that
 read Friday data as 3 days stale on Monday, 6 cron patterns mirrored into a second registry, 2
-hand-rolled weekday steppers. `scripts/check_recurring_bugs.py` automates only the first two
-signatures, and only on **changed** files in CI — nothing ever looks at a file nobody touched.
+hand-rolled weekday steppers. `scripts/check_recurring_bugs.py` automates the `CASE WHEN date >=`
+guard fed by a wall-clock date (`check_date_anchor`) and a short calendar lookback
+(`check_short_calendar_lookback`), and only on **changed** files in CI — nothing ever looks at a file nobody touched.
 That is what this audit is for. Read the "Dates & scheduling" section of `bugs-data-layer.md` and
 the "Monitoring blind spots" section of `bugs-monitoring.md` first.
 
@@ -29,7 +30,7 @@ Everything below is what that script cannot see.
 grep -rnE "date\.today\(\)|datetime\.now\(\)" src/server/*.py scripts/*.py | grep -vE "as_of\.|logical_"
 ```
 
-~124 files match the bare call; most are legitimate logging/filenames. The finding is only where
+Well over 100 files match the bare call; most are legitimate logging/filenames. The finding is only where
 the value **reaches a WHERE clause, an UPDATE target, or a CASE guard**. For each hit, read the
 surrounding 10 lines and classify:
 

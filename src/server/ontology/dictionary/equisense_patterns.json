@@ -1,0 +1,48 @@
+{
+ "table": "equisense_patterns",
+ "purpose": "Chart patterns detected by Equisense (range breakouts, bases, inverse head and shoulders...) with pivot, invalidation and stage.",
+ "grain": "(id, content_hash): one row per detected pattern per stage version",
+ "category": "screener",
+ "status": "live",
+ "producers": [
+  "src/server/equisense_fetcher.py"
+ ],
+ "source": "Equisense (equisense.ai) public API, owner-approved 2026-12-12 and widened to every route 2026-12-13 as an alternate source; src/server/equisense_fetcher.py.",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "candidate",
+  "reason": "Captured since 2026-12-12 only (LOW-DATA); needs a pre-registered test on first_seen_at before any scoring use."
+ },
+ "caveats": [
+  "Versioned: one row per (id, content_hash). Join as-of on first_seen_at and take the latest version at or before the as-of time.",
+  "AI-written judgement fields (verdicts, scores, tone) are the vendor's model output, untested here; they are hypotheses, not evidence (measurement.md).",
+  "Alternate source only: never a replacement for the incumbent table of the same family.",
+  "Chart-pattern setups have failed every daily test here (measurement.md 'Already tested'); treat as context."
+ ],
+ "columns": {
+  "id": {"meaning": "Equisense's own id for the item.", "unit": "text", "terminology": "vendor id", "reference": null, "caveat": "Part of the PK with content_hash; never a join key to our tables."},
+  "content_hash": {"meaning": "Hash of the item's content; a vendor revision is a new row with a new hash.", "unit": "text", "terminology": "content version", "reference": null, "caveat": null},
+  "isin": {"meaning": "ISIN of the issuer's equity share as Equisense sends it.", "unit": "text", "terminology": "ISIN", "reference": null, "caveat": "The join key: symbol is resolved from it."},
+  "symbol": {"meaning": "OUR nse_stocks symbol resolved from isin; NULL when the ISIN is not in our universe (BSE-only, SME, unlisted).", "unit": "text", "terminology": "NSE symbol", "reference": null, "caveat": null},
+  "vendor_symbol": {"meaning": "Equisense's own ticker.", "unit": "text", "terminology": "vendor id", "reference": null, "caveat": "Stale for renamed companies; never a join key."},
+  "company_name": {"meaning": "Company name as the vendor spells it.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "family": {"meaning": "Pattern family.", "unit": "enum: RANGE_BREAKOUT,RANGE_BREAKDOWN,BASE,INVERSE_HEAD_AND_SHOULDERS,MULTIPLE_BOTTOM,...", "terminology": "chart pattern", "reference": null, "caveat": null},
+  "direction": {"meaning": "Pattern bias.", "unit": "enum: BULLISH,BEARISH", "terminology": null, "reference": null, "caveat": null},
+  "stage": {"meaning": "Lifecycle stage; a stage change is a new version.", "unit": "enum: FRESH,ACTIVE", "terminology": null, "reference": null, "caveat": "Read the stage as of first_seen_at, never the latest stage."},
+  "timeframe": {"meaning": "Bar timeframe.", "unit": "enum: DAILY", "terminology": null, "reference": null, "caveat": null},
+  "detected_at": {"meaning": "When the vendor detected the pattern.", "unit": "timestamptz", "terminology": null, "reference": null, "caveat": null},
+  "base_start_at": {"meaning": "Start of the pattern's base.", "unit": "timestamptz", "terminology": null, "reference": null, "caveat": null},
+  "base_end_at": {"meaning": "End of the pattern's base.", "unit": "timestamptz", "terminology": null, "reference": null, "caveat": null},
+  "as_of_session": {"meaning": "Session whose bar the reading uses.", "unit": "timestamptz", "terminology": "session date", "reference": null, "caveat": null},
+  "pivot": {"meaning": "Breakout pivot price.", "unit": "INR per share", "terminology": null, "reference": null, "caveat": "On price_basis; compare with stock_ohlcv only after rescaling."},
+  "invalidation": {"meaning": "Price that invalidates the pattern.", "unit": "INR per share", "terminology": null, "reference": null, "caveat": null},
+  "base_high": {"meaning": "High of the base.", "unit": "INR per share", "terminology": null, "reference": null, "caveat": null},
+  "base_low": {"meaning": "Low of the base.", "unit": "INR per share", "terminology": null, "reference": null, "caveat": null},
+  "trigger_close": {"meaning": "Close that triggered the pattern.", "unit": "INR per share", "terminology": null, "reference": null, "caveat": null},
+  "volume_multiple": {"meaning": "Trigger-day volume relative to average.", "unit": "ratio", "terminology": null, "reference": null, "caveat": null},
+  "depth_percent": {"meaning": "Depth of the base.", "unit": "percent", "terminology": null, "reference": null, "caveat": null},
+  "price_basis": {"meaning": "Price basis of the levels.", "unit": "enum: UNADJUSTED_PRICE,SPLIT_ADJUSTED_PRICE", "terminology": "price basis", "reference": null, "caveat": "Mostly UNADJUSTED; stock_ohlcv is back-adjusted, so levels on a symbol with a later action are on a different basis."},
+  "raw": {"meaning": "The vendor's item exactly as received.", "unit": "jsonb", "terminology": "provenance", "reference": null, "caveat": null},
+  "first_seen_at": {"meaning": "When WE first saw this content version; the only point-in-time availability stamp.", "unit": "timestamptz", "terminology": "first-seen time", "reference": null, "caveat": "Capture began 2026-12-12; rows for older events were first seen on that date, so history before it is not point-in-time."}
+ }
+}

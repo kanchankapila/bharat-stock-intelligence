@@ -223,7 +223,7 @@ def cmd_context(onto: Ontology, args: argparse.Namespace) -> int:
 def cmd_card(onto: Ontology, args: argparse.Namespace) -> int:
     max_chars = getattr(args, "max_chars", 2500)
     _print(ai.data_card_text(onto, args.table, max_chars=max_chars))
-    return 0 if onto.card_by_table(args.table) else 1
+    return 0 if onto.card_by_table(args.table) or args.table in dictionary.shipped() else 1
 
 
 def cmd_show(onto: Ontology, args: argparse.Namespace) -> int:

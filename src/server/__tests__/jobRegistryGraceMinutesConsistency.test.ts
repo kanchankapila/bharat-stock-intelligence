@@ -161,6 +161,7 @@ describe('JOB_REGISTRY.graceMinutes consistency', () => {
     'agent-strategist': "jobName: 'agent-strat-daily'",
     'agent-auditor': "jobName: 'agent-audit-daily'",
     'agent-optimizer': "jobName: 'agent-optim-daily'",
+    'agent-morning-alpha': "jobName: 'agent-morning-alpha-daily'",
     // Unlike most jobs here, unified-ranker's Worker (and its lockDuration) is constructed
     // BEFORE the 'unified-ranker-daily' addJobWithCatchup call, not after -- forward-search from
     // that marker was landing on the NEXT unrelated job's lockDuration instead (a coincidental,
@@ -206,7 +207,7 @@ describe('JOB_REGISTRY.graceMinutes consistency', () => {
     // have no Worker/lockDuration of their own to measure.
     'event-triggers', 'breakout-classifier-train',
   ];
-  const mlWeeklyRetrainSubsteps = ['ml-ensemble-train', 'strategy-optimizer', 'exit-policy-train', 'backtest-optimizer'];
+  const mlWeeklyRetrainSubsteps = ['ml-ensemble-train', 'exit-policy-train'];
   const eventDrivenIds = ['ai-signals'];
 
   it('driving-job list covers every scheduled JOB_REGISTRY entry not already special-cased', () => {

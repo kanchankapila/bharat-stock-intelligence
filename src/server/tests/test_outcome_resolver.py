@@ -12,7 +12,7 @@ def make_db():
     conn = pg_memory_conn()
     conn.executescript("""
         CREATE TABLE technical_signals (
-            symbol TEXT, date TEXT, cmp REAL, signal_score INTEGER,
+            symbol TEXT, date DATE, cmp REAL, signal_score INTEGER,
             signals_json TEXT, stop_loss TEXT, time_horizon TEXT,
             PRIMARY KEY (symbol, date)
         );
@@ -22,7 +22,7 @@ def make_db():
             PRIMARY KEY (symbol, date)
         );
         CREATE TABLE signal_outcomes (
-            symbol TEXT, signal_date TEXT, horizon_days INTEGER,
+            symbol TEXT, signal_date DATE, horizon_days INTEGER,
             entry_price REAL, check_date TEXT, exit_price REAL,
             return_pct REAL, outcome TEXT, signal_score INTEGER,
             signals_json TEXT, max_return_pct REAL, computed_at TEXT,
@@ -65,6 +65,19 @@ def get_row(conn, symbol):
     return conn.execute(
         "SELECT outcome, return_pct FROM signal_outcomes WHERE symbol=?", (symbol,)
     ).fetchone()
+
+
+@pytest.mark.parametrize('fixture_db', ['make_db', 'make_multi_horizon_db'])
+def test_batch_lookup_runs_on_the_fixture_tables(capsys, fixture_db):
+    """A fixture date column that is TEXT where production has DATE makes the batch lookup fail and
+    fall back silently: every test here then covers only the slow path and logs a database error."""
+    conn = globals()[fixture_db]()
+    seed_flat_history(conn, 'BATCHED')
+    add_signal(conn, 'BATCHED')
+    add_exit_bar(conn, 'BATCHED', open_=100, high=111, low=100, close=110)
+    resolve(conn)
+    assert get_row(conn, 'BATCHED')[0] == 'WIN'
+    assert 'keys skipped' not in capsys.readouterr().err
 
 
 # ─── baseline outcome labels (large, unambiguous moves) ─────────────────────────
@@ -571,7 +584,7 @@ def make_multi_horizon_db():
     conn = pg_memory_conn()
     conn.executescript("""
         CREATE TABLE technical_signals (
-            symbol TEXT, date TEXT, cmp REAL, signal_score INTEGER,
+            symbol TEXT, date DATE, cmp REAL, signal_score INTEGER,
             signals_json TEXT, stop_loss TEXT, time_horizon TEXT,
             PRIMARY KEY (symbol, date)
         );
@@ -581,7 +594,7 @@ def make_multi_horizon_db():
             PRIMARY KEY (symbol, date)
         );
         CREATE TABLE signal_outcomes (
-            symbol TEXT, signal_date TEXT, horizon_days INTEGER,
+            symbol TEXT, signal_date DATE, horizon_days INTEGER,
             entry_price REAL, check_date TEXT, exit_price REAL,
             return_pct REAL, outcome TEXT, signal_score INTEGER,
             signals_json TEXT, max_return_pct REAL, computed_at TEXT,

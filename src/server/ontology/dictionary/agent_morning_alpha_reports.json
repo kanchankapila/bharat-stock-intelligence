@@ -1,0 +1,19 @@
+{
+ "table": "agent_morning_alpha_reports",
+ "purpose": "Pre-open reading list from the morning-alpha agent: up to five liquid stocks with the most positive news since the last close, each beside the canonical ranker's call. Sent to Telegram at 08:05 IST.",
+ "grain": "(run_date): one row per trading day; a re-run replaces it",
+ "category": "model_output",
+ "status": "live",
+ "producers": ["src/server/agents/morning_alpha_agent.py"],
+ "source": "derived: news_sentiment_items, nse_stocks.core_universe, stock_fundamentals, stock_ohlcv, unified_recommendations",
+ "training_use": "forbidden",
+ "scoring": {"verdict": "not_applicable", "reason": "A reading list built from existing inputs; next-day news sentiment has no tested edge."},
+ "caveats": ["Not a ranking of trades; unified_recommendations is the canonical ranking."],
+ "columns": {
+  "id": {"meaning": "Surrogate row id.", "unit": "id", "terminology": null, "reference": null, "caveat": null},
+  "run_date": {"meaning": "Trading day the list was made for, before its open.", "unit": "date", "terminology": null, "reference": null, "caveat": null},
+  "picks_json": {"meaning": "JSON array of the listed stocks: symbol, close, close_date, roe_pct, pe, articles, tone, headline, ranker_call. Empty when no stock qualified.", "unit": "json", "terminology": null, "reference": null, "caveat": "tone is the mean sentiment per distinct headline, -1 to 1, not a probability."},
+  "market_context": {"meaning": "Short AI-written summary of the headlines; NULL when the model was unavailable or the list is empty.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "created_at": {"meaning": "When the row was written.", "unit": "timestamp", "terminology": null, "reference": null, "caveat": null}
+ }
+}

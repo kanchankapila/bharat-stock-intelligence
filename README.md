@@ -68,7 +68,7 @@ testing requirements, and known broken sources.
 | `bqa-scheduler` | `bharat_alpha/src/bharat_alpha/cli.py` | — | Bharat Alpha pre-open capture scheduler |
 
 A change to server `.ts` or to a long-running Python service needs `pm2 restart <name>`. Python scripts that jobs
-spawn are read fresh on every run. Browser files (`.tsx`, `.css`) are served through Vite and are live as soon as they are saved.
+spawn are read fresh on every run. Browser files (`.tsx`, `.css`) go live through `npm run web:release` when `SERVE_FRONTEND=build` is set in `.env`; without it Vite serves them as soon as they are saved.
 
 ### Frontend — one v1 shell (2026-08-29 consolidation)
 
@@ -95,9 +95,9 @@ on a feature, probability, refresh interval or provider description.
 - **Real-time WebSocket**: pushes new signals to connected clients
 
 ### Technical Analysis Engine
-- **2000+ stocks scanned** every 30 minutes for EMA crossovers, RSI divergences, Bollinger Band squeezes, MACD signals, candlestick patterns
+- **2000+ stocks scanned** every 30 minutes from 08:30 to 16:00 IST on weekdays, from stored daily bars, for EMA crossovers, RSI divergences, Bollinger Band squeezes, MACD signals, candlestick patterns
 - **Multi-timeframe alignment**: 1D / 1W / 1M trend confirmation with MTF alignment score
-- **Intraday breakouts**: real-time detection during market hours
+- **Intraday setups**: a separate 15-minute pipeline runs during market hours
 - **Win probability**: each signal scored by a stacking ensemble (`ml_ensemble.py`). It ranks weakly, is not a calibrated probability, and does not currently reach the published ranking
 - **Regime-aware signals**: attaches current HMM market regime to every signal
 
@@ -109,17 +109,17 @@ on a feature, probability, refresh interval or provider description.
 
 ### Feature Engineering Pipeline
 - **ML-ready features** per symbol per day (the column list is `feature_store` in `db/schema.postgres.sql`): price returns, momentum, volatility, volume, FII/DII flows, fundamentals, macro indicators, sentiment, options data
-- Leakage-prevented with FUND_LAG_DAYS=45 and FII_LAG_DAYS=1
-- Persistent scaler (`ml_models/feature_scaler_v1.pkl`)
+- Publication lags against leakage: `DEEP_QUARTERLY_LAG_DAYS = 60` for quarterly fundamentals, `FII_LAG_DAYS = 1` for FII flows
+- Values are stored raw (unscaled); a model that needs scaling does it itself
 - Writes to `feature_store`; consumed by `ml_ensemble.py` (and the unscheduled `dl_engine.py` / `online_learner.py`)
 
 ### ML Continuous Learning Framework
-- **Stacking Ensemble** (`ml_ensemble.py`): GradientBoosting + RandomForest + ExtraTrees + LogisticRegression with OOF stacking and calibrated probabilities
+- **Stacking Ensemble** (`ml_ensemble.py`): LightGBM + XGBoost + RandomForest + ExtraTrees + LogisticRegression (+ CatBoost when installed) with OOF stacking and calibrated probabilities
 - **Online SGD** (`online_learner.py`): incremental `partial_fit` with 40% SGD / 60% ensemble blend, rolling 180-day window. Unscheduled since 2026-08-31 (live CV AUC 0.5017; nothing reads its output)
 - **Deep Learning** (`dl_engine.py`, `dl_trainer.py`): LSTM-based sequence model, predicts prob_up_1d/5d/15d. Unscheduled since 2026-11-11 (no measured edge; manual runs only)
 - **Outcome Resolver** (`outcome_resolver.py`): labels each signal WIN/LOSS/NEUTRAL/STOP_LOSS against OHLCV at 5-day and 15-day horizons
 - **Performance Tracker** (`performance_tracker.py`): computes win rates, Sharpe, alpha vs Nifty; segments by signal_type / regime / sector / score_bucket
-- **Reward Engine** (`reward_engine.py`): EMA-smoothed reward propagation updates `signal_type_weights`
+- **Reward Engine** (`reward_engine.py`): EMA-smoothed reward propagation updates `signal_type_weights`. `scoring_engine.py` reads them as a bounded multiplier; the technical score stopped reading them on 2026-12-22 (AF-20261221-14)
 - **Strategy Optimizer** (`strategy_optimizer.py`): scipy `differential_evolution` on CATEGORY_WEIGHTS + SOURCE_WEIGHTS; persists to `app_settings`
 - **Drift Detector** (`drift_detector.py`): monitors feature distribution shift; triggers retraining alerts
 
@@ -202,7 +202,7 @@ weekday-only by cron pattern.
 Set `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID` in `.env` to receive signal alerts in a Telegram chat. Also configurable via the platform's settings page.
 
 ### AlphaQuant MCP Server
-Local analytics MCP server at `ALPHAQUANT_URL` (default `http://127.0.0.1:8002`). Exposes tools: `get_market_dashboard`, `get_stock_profile`, `query_stocks_db`, `run_analytical_engine`, `search_codebase`, `get_db_schema`.
+Local stdio MCP server, `src/server/mcpServer.ts` (it has no port). Exposes tools: `get_market_dashboard`, `get_stock_profile`, `query_stocks_db`, `run_analytical_engine`, `search_codebase`, `get_db_schema`.
 
 ---
 
@@ -350,7 +350,7 @@ python src/server/global_macro_fetcher.py
 ### Weekly (see the schedule table above)
 
 ```bash
-# Retrain stacking ensemble (GB + RF + ET + LR)
+# Retrain stacking ensemble (models listed under "ML Continuous Learning Framework")
 python src/server/ml_ensemble.py --train --score
 
 # Optimize CATEGORY_WEIGHTS + SOURCE_WEIGHTS via differential evolution
@@ -490,7 +490,7 @@ python src/server/feature_engineering.py --lookback 252
 | `TELEGRAM_BOT_TOKEN` | — | Telegram bot token for signal alerts |
 | `TELEGRAM_CHAT_ID` | — | Telegram chat/channel ID |
 | `PYTHON_PATH` | `python3` (Linux) / full path (Win) | Full Python binary path for BullMQ workers and Monitor |
-| `ALPHAQUANT_URL` | `http://127.0.0.1:8002` | AlphaQuant MCP server URL |
+| `ALPHAQUANT_URL` | `http://127.0.0.1:8002` | `alphaquant-api` base URL |
 | `QUOTE_FETCH_TIMEOUT_MS` | `8000` | Yahoo Finance batch request timeout |
 | `MAX_INDIVIDUAL_FALLBACKS` | `250` | Max symbols for individual fallback fetching |
 | `LOG_LEVEL` | `info` | `info` or `debug` |

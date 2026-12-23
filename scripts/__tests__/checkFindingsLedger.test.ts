@@ -53,6 +53,13 @@ describe('checkFindingsLedger.validate', { timeout: 60_000 }, () => {
     expect(validate(t)).toEqual([]);
   });
 
+  it('finds a named test in either of two files with the same name', () => {
+    // Only the last one listed was read, and Windows lists them in another order than CI.
+    for (const name of ['test_resolve_outcomes_uses_horizon_not_30_days', 'test_batch_lookup_runs_on_the_fixture_tables']) {
+      expect(validate(table(`| AF-20260930-90 | 2026-09-30 | x | bug | FIX | fixed | \`${name}\` | 2026-09-30 |`))).toEqual([]);
+    }
+  });
+
   it('rejects a closed FIX row with no regression test', () => {
     const t = table('| AF-20260930-91 | 2026-09-30 | x | bug | FIX | fixed | — | 2026-09-30 |');
     expect(validate(t).join()).toMatch(/cites no existing regression test/);

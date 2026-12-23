@@ -189,6 +189,10 @@ describe('getBuyRecommendations', () => {
     invalidateUrLatestAt();
   });
 
+  it('reports no regime, not an invented BULL, when no regime row exists', async () => {
+    expect((await caller.getBuyRecommendations({})).regime).toBeNull();
+  });
+
   // Regression test for a real bug found 2026-08-03: this endpoint had no classification
   // filter at all, so a "Buy Recommendations" page could (and on live data, did) surface
   // Sell/Strong Sell/Hold rows ranked above real Buy picks whenever their unified_score
@@ -263,6 +267,18 @@ describe('getBuyRecommendations', () => {
     const result = await caller.getBuyRecommendations({ conviction: 'ALL' });
     const flag = Object.fromEntries(result.picks.map((p: any) => [p.symbol, p.upperCircuitLocked]));
     expect(flag).toEqual({ LOCKUP: true, FLATDN: false, NORMAL: false });
+  });
+
+  it('lists bearish news from the night between publication and the session (AF-20261222-60)', async () => {
+    // Published Friday 22:30 IST for Monday: the headline is from Saturday, before Monday's date label begins.
+    await dbExec(`DELETE FROM news_sentiment_items WHERE id = 'cc-night'`);
+    await dbRun(`INSERT INTO unified_recommendations
+      (symbol, computed_at, generated_at, regime, unified_score, conviction_level, classification)
+      VALUES ('NIGHTNEWS', '2026-12-21', '2026-12-18T17:00:00Z', 'BULL', 80.0, 'A_HIGH', 'Buy')`);
+    await dbRun(`INSERT INTO news_sentiment_items (id, title, source, published_at, sentiment, impact, symbols_json)
+      VALUES ('cc-night', 'NIGHTNEWS auditor resigns', 't', '2026-12-19T06:00:00Z', 'BEARISH', 'HIGH', '["NIGHTNEWS"]')`);
+    const result = await caller.getBuyRecommendations({ conviction: 'ALL' });
+    expect((result.picks[0] as any).eventRisk).toEqual(['NIGHTNEWS auditor resigns']);
   });
 
   it("'TOP' conviction (the default) includes S_ELITE and A_HIGH, excludes B_MEDIUM", async () => {

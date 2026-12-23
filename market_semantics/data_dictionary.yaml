@@ -1,5 +1,5 @@
 generated_by: market_semantics/build_data_dictionary.py (live catalog + src/server/ontology/dictionary)
-database: 'bharat_intel (PostgreSQL + TimescaleDB 2.30.0), schema public: 292 base tables, 5 hypertables, 0 continuous
+database: 'bharat_intel (PostgreSQL + TimescaleDB 2.30.0), schema public: 296 base tables, 5 hypertables, 0 continuous
   aggregates (computed at generation time)'
 scope: 'market data core; every other table: docs/ontology/ontology.md and `python -m ontology card <table>`'
 global_conventions:
@@ -674,6 +674,23 @@ tables:
         unit: text
         business_meaning: Why the symbol is or is not in the tradeable universe.
         quirk: null
+      core_universe:
+        data_type: boolean
+        nullable: false
+        unit: boolean
+        business_meaning: 'True for the served stock universe: median traded value at least Rs 5 cr a day and not
+          under ASM/GSM surveillance (AF-20261220-01). Maintained by src/server/core_universe.py.'
+        quirk: 'A serving filter beside status, not a status change: history, breadth and frozen forward tests must
+          still read every listed name, and a backtest must re-derive liquidity as of each date, never use today''s
+          flag.'
+      cocode:
+        data_type: integer
+        nullable: true
+        unit: integer
+        business_meaning: CMOTS company code, the key of every CMOTS/EquityPandit route; filled by ISIN by cmots_quarterly_fetcher.py
+          --sync-cocodes.
+        quirk: Not derivable from the ticker; the data-quality check nse-stocks-cocode-unique fails on a shared
+          code.
   stock_master:
     is_hypertable: false
     time_column: null
@@ -2482,42 +2499,42 @@ table_index:
       purpose: 'Bookkeeping for schema changes: one row per migration or idempotent ALTER that the server''s startup
         schema step has applied, so a warm resta'
     agent_audit_reports:
-      approx_rows: 309
+      approx_rows: 317
       hypertable: false
       pk:
       - id
       purpose: 'Daily self-audit of the strategist agent: for each timeframe it grades the previous run''s agent_strategy_picks
         against the latest close (tar'
     agent_data_scientist_reports:
-      approx_rows: 165
+      approx_rows: 171
       hypertable: false
       pk:
       - id
       purpose: 'Daily platform data-health report from the ''data scientist'' agent: OHLCV coverage and staleness,
         fundamentals freshness, the active model''s '
     agent_optimizer_reports:
-      approx_rows: 159
+      approx_rows: 165
       hypertable: false
       pk:
       - id
       purpose: 'Daily log of the optimizer agent: it averages recent agent_audit_reports hit rates, nudges screener_master.weight_override
         for signal types '
     agent_strategy_picks:
-      approx_rows: 1271
+      approx_rows: 1316
       hypertable: false
       pk:
       - id
       purpose: Daily top-5 stock picks per timeframe from the strategist agent, with an entry zone around the current
         price, an ATR-based stop and three R-
     ai_endpoint_registry:
-      approx_rows: 1091
+      approx_rows: 1116
       hypertable: false
       pk:
       - endpoint_name
       purpose: 'Audit copy of the validated endpoint registry: the hand-curated extra endpoints (curated_extra)
         plus every row of the root ai_endpoint_memor'
     analyst_estimates_history:
-      approx_rows: 101165
+      approx_rows: 107182
       hypertable: false
       pk:
       - symbol
@@ -2525,7 +2542,7 @@ table_index:
       purpose: 'Daily point-in-time snapshot of sell-side analyst consensus per stock: number of analysts, consensus
         rating, the buy/hold/sell split, 12-mon'
     app_settings:
-      approx_rows: 126
+      approx_rows: 135
       hypertable: false
       pk:
       - key
@@ -2539,21 +2556,21 @@ table_index:
       purpose: User-saved backtest strategy definitions from the ML router's saveBacktestStrategy mutation (name,
         symbol, timeframe and a JSON parameter bl
     backtesting_runs:
-      approx_rows: 2569
+      approx_rows: 2648
       hypertable: false
       pk:
       - id
       purpose: 'Stored results of portfolio backtests: the strategy config, summary statistics (return, CAGR, Sharpe,
         Sortino, Calmar, drawdown, benchmark a'
     block_deals:
-      approx_rows: 26394
+      approx_rows: 27947
       hypertable: false
       pk:
       - id
       purpose: 'Per-deal table of record for NSE bulk and block deals (large negotiated or high-volume trades with
         a named client), merged from Tickertape, '
     bulk_block_deals:
-      approx_rows: 2268
+      approx_rows: 2540
       hypertable: false
       pk:
       - source
@@ -2571,7 +2588,7 @@ table_index:
       purpose: Legacy bulk-deal table created by moneycontrol_fetcher's schema step for a feature merged 2026-05-19
         and reverted 2026-05-21. Nothing writes
     calibration_shadow:
-      approx_rows: 193059
+      approx_rows: 227565
       hypertable: false
       pk:
       - symbol
@@ -2580,7 +2597,7 @@ table_index:
       purpose: 'Shadow arm for probability calibration (AF-20261008-17 / AF-20261001-48): an isotonic calibration
         fitted separately per horizon (1, 5, 15 se'
     call_attribution:
-      approx_rows: 11621
+      approx_rows: 13245
       hypertable: false
       pk:
       - symbol
@@ -2588,8 +2605,25 @@ table_index:
       - horizon
       purpose: 'Grading and failure attribution for every published Buy / Strong Buy (AF-20261119): entry at the
         next session''s open, exit `horizon` session'
+    cmots_fetch_state:
+      approx_rows: 953
+      hypertable: false
+      pk:
+      - symbol
+      purpose: 'The CMOTS fetcher''s own memory: when each symbol was last asked successfully and how many quarters
+        it answered, so an empty company is not r'
+    cmots_quarterly_results:
+      approx_rows: 28799
+      hypertable: false
+      pk:
+      - symbol
+      - basis
+      - period_end
+      - content_hash
+      purpose: Quarterly income statements from CMOTS (via EquityPandit), consolidated and standalone, with every
+        named line in `lines` and the common line
     company_profiles:
-      approx_rows: 388
+      approx_rows: 537
       hypertable: false
       pk:
       - symbol
@@ -2603,19 +2637,19 @@ table_index:
       purpose: 'InvestSights'' AI-written summary of each company''s quarterly earnings conference call: a key takeaway
         and a tone assessment, stored verbatim'
     confluence_signals:
-      approx_rows: 6901284
+      approx_rows: 6890981
       hypertable: true
       pk: *id001
       purpose: 'Every 30 minutes, a screener-confluence score per stock: how many and which bullish/bearish screeners
         flag it, weighted, plus trend, volume,'
     corporate_actions:
-      approx_rows: 27219
+      approx_rows: 27230
       hypertable: false
       pk: *id002
       purpose: Declared corporate actions per stock (dividends, splits, bonuses, results dates, other) with their
         ex-date; the input to price-basis adjustm
     credit_rating_events:
-      approx_rows: 999
+      approx_rows: 1020
       hypertable: false
       pk:
       - bse_code
@@ -2624,7 +2658,7 @@ table_index:
       purpose: Credit-rating announcements (upgrade, downgrade, reaffirm) filed on BSE, resolved to an NSE symbol
         where the issuer is listed; feeds the ml_
     daily_research_reports:
-      approx_rows: 251
+      approx_rows: 266
       hypertable: false
       pk:
       - id
@@ -2640,34 +2674,34 @@ table_index:
       purpose: Quarterly financial trends per stock (revenue, net income, EPS, margins, QoQ/YoY growth) backfilled
         from MarketsMojo ('Dalalos'), used by ea
     data_quality_history:
-      approx_rows: 2169745
+      approx_rows: 2330420
       hypertable: false
       pk: null
       purpose: Append-only history of every data-quality check verdict, one row per check per sweep; lets a reader
         see when a check started failing.
     data_quality_results:
-      approx_rows: 266
+      approx_rows: 279
       hypertable: false
       pk:
       - check_id
       purpose: Latest verdict of every data-quality check (one row per check), read by the heartbeat monitor, the
         ontology and dashboards.
     deep_learning_predictions:
-      approx_rows: 228369
+      approx_rows: 0
       hypertable: false
       pk:
       - id
       purpose: 'Per-stock predictions of the retired LSTM/TFT deep-learning engine (up/down probabilities at 1/5/15
         days, expected return, confidence) plus '
     dl_model_performance:
-      approx_rows: 116
+      approx_rows: 119
       hypertable: false
       pk:
       - id
       purpose: Daily evaluation and drift rows for the deep-learning model (accuracy, AUC, drift score, retrain
         flag).
     early_hours_predictions:
-      approx_rows: 19234
+      approx_rows: 21244
       hypertable: false
       pk:
       - symbol
@@ -2675,7 +2709,7 @@ table_index:
       purpose: Pre-open list of stocks expected to move early in the session, scored from the pre-open auction gap,
         order-book imbalance, delivery spike an
     earnings_calendar_snapshots:
-      approx_rows: 20901
+      approx_rows: 25537
       hypertable: false
       pk:
       - snapshot_date
@@ -2684,7 +2718,7 @@ table_index:
       purpose: Daily snapshots of the upcoming results calendar (expected result date and consensus EPS/revenue)
         so a later reader can see what was known o
     earnings_preview_snapshots:
-      approx_rows: 5392
+      approx_rows: 5394
       hypertable: false
       pk:
       - as_of_date
@@ -2694,14 +2728,14 @@ table_index:
       purpose: 'Pre-results ''earnings preview'' scores per stock for the upcoming quarter (equal-weight and learned
         variants, percentile, decile, features), '
     eco_calendar:
-      approx_rows: 1971
+      approx_rows: 2119
       hypertable: false
       pk:
       - calendar_id
       purpose: Global economic calendar (rate decisions, inflation, PMIs, auctions) with actual, previous and consensus
         values.
     engine_composite_scores:
-      approx_rows: 224239
+      approx_rows: 242611
       hypertable: false
       pk:
       - symbol
@@ -2717,70 +2751,76 @@ table_index:
       purpose: Quarterly results versus consensus per stock (net profit, revenue and EPS actual, estimate and surprise)
         from MoneyControl.
     equisense_big_bulls:
-      approx_rows: 36
+      approx_rows: 50
       hypertable: false
       pk:
       - id
       - content_hash
-      purpose: null
+      purpose: A named large investor's new, added, trimmed or exited stake (from shareholding patterns) or bulk/block
+        deal, from Equisense big-bulls/chang
     equisense_concalls:
-      approx_rows: 1959
+      approx_rows: 3969
       hypertable: false
       pk:
       - id
       - content_hash
-      purpose: null
+      purpose: Earnings and business conference calls with Equisense's AI reading of management tone, guidance and
+        candor.
     equisense_deals:
-      approx_rows: 1265
+      approx_rows: 1994
       hypertable: false
       pk:
       - id
       - content_hash
-      purpose: null
+      purpose: Bulk, block and insider (SAST/PIT) deals aggregated per (source, trade date, ISIN, side, person category,
+        mode), from Equisense smart-money/
     equisense_events:
-      approx_rows: 12
+      approx_rows: 56
       hypertable: false
       pk:
       - id
       - content_hash
-      purpose: null
+      purpose: Upcoming board meetings for results, from Equisense events (type RESULT).
     equisense_filings:
-      approx_rows: 6098
+      approx_rows: 6666
       hypertable: false
       pk:
       - id
       - content_hash
-      purpose: null
+      purpose: Exchange announcements (filings) with Equisense's AI headline, summary and impact reading.
     equisense_patterns:
-      approx_rows: 769
+      approx_rows: 4945
       hypertable: false
       pk:
       - id
       - content_hash
-      purpose: null
+      purpose: Chart patterns detected by Equisense (range breakouts, bases, inverse head and shoulders...) with
+        pivot, invalidation and stage.
     equisense_results:
-      approx_rows: 2052
+      approx_rows: 2091
       hypertable: false
       pk:
       - id
       - content_hash
-      purpose: null
+      purpose: 'Quarterly and half-year results as read by Equisense: reported figures, growth rates and the vendor''s
+        AI verdict on the result and its expec'
     equisense_top_gainers:
-      approx_rows: 52
+      approx_rows: 352
       hypertable: false
       pk:
       - id
       - content_hash
-      purpose: null
+      purpose: Equisense's end-of-day top-gainer board with turnover, volume and delivery multiples and the vendor's
+        reason text.
     et_cashflow_history:
-      approx_rows: 15441
+      approx_rows: 15489
       hypertable: false
       pk:
       - symbol
       - year_ending
       purpose: Annual cash-flow statement lines (operating, investing, financing) per stock from Economic Times.
     et_marketstats_screener_stocks:
-      approx_rows: 10313
+      approx_rows: 78959
       hypertable: false
       pk:
       - screener_key
@@ -2800,7 +2840,7 @@ table_index:
       purpose: Mutual-fund scheme ids discovered on Economic Times, with their AMC, used to drive per-scheme sector-allocation
         fetches.
     etnow_screener_stocks:
-      approx_rows: 7249
+      approx_rows: 9828
       hypertable: false
       pk:
       - screener_id
@@ -2813,7 +2853,7 @@ table_index:
       - id
       purpose: Catalog of ET Now screeners (id, name with description, query condition).
     extra_endpoint_responses:
-      approx_rows: 52013
+      approx_rows: 52251
       hypertable: false
       pk:
       - symbol
@@ -2821,7 +2861,7 @@ table_index:
       purpose: Raw JSON responses of assorted per-stock vendor endpoints (InvestSights pros/cons, DCF, MF holdings...)
         cached for parsers.
     factor_edge_history:
-      approx_rows: 7056
+      approx_rows: 7727
       hypertable: false
       pk:
       - run_at
@@ -2832,52 +2872,52 @@ table_index:
       purpose: Every persisted grading of a score column against forward returns by factor_edge.py (rank IC, hit
         AUC, calibrated IC p, effective dates, ver
     feature_importance_log:
-      approx_rows: 1290
+      approx_rows: 1320
       hypertable: false
       pk:
       - id
       purpose: Feature importances of each trained ml_ensemble model, ranked, for diagnostics and the ML page.
     feature_store:
-      approx_rows: 2836527
+      approx_rows: 2899208
       hypertable: true
       pk: *id003
       purpose: The daily per-stock feature matrix (technical, volume, options, flows, fundamentals, macro, news,
         analyst, delivery) plus forward-return lab
     fii_dii_flow:
-      approx_rows: 2686
+      approx_rows: 2692
       hypertable: false
       pk: *id004
       purpose: Daily FII/FPI and DII buy, sell and net in Indian cash equities, plus FPI by segment and MF flows;
         market-wide flow input to features and th
     finstack_cashflow_checked:
-      approx_rows: 2586
+      approx_rows: 2625
       hypertable: false
       pk:
       - symbol
       purpose: Bookkeeping of which symbols the finstack cash-flow fetcher has tried and whether the vendor returned
         data, so it does not re-query empties.
     finstack_cashflow_history:
-      approx_rows: 197
+      approx_rows: 209
       hypertable: false
       pk:
       - symbol
       - period_end
       purpose: Quarterly/annual cash-flow lines (OCF, CFI, CFF, capex, FCF) from the finstack MCP (yfinance-backed).
     fno_rollover:
-      approx_rows: 22822
+      approx_rows: 24124
       hypertable: false
       pk: *id005
       purpose: 'Per-stock F&O rollover around expiry: near/next-month open interest, rollover %, annualised cost
         of carry, spot and near-month close.'
     fundamental_observations:
-      approx_rows: 64968
+      approx_rows: 68574
       hypertable: false
       pk:
       - observation_id
       purpose: 'Append-only change log of vendor fundamental/estimate tables (Trendlyne quality, MC earnings forecast,
         MC hits/misses): a baseline row then '
     fundamentals_history:
-      approx_rows: 289529
+      approx_rows: 302867
       hypertable: false
       pk:
       - symbol
@@ -2885,14 +2925,14 @@ table_index:
       purpose: 'Daily point-in-time snapshot of key fundamentals per stock (52-week high, Piotroski, D/E, margins,
         ROE, growth, earnings yield, P/B, market '
     gdelt_sentiment:
-      approx_rows: 14243
+      approx_rows: 14266
       hypertable: false
       pk:
       - symbol
       - date
       purpose: Daily average news tone per stock from the GDELT global news index, an ml_ensemble sentiment input.
     high_flyer_candidates:
-      approx_rows: 4522
+      approx_rows: 4732
       hypertable: false
       pk:
       - date
@@ -2900,14 +2940,14 @@ table_index:
       purpose: Daily list of stocks whose precursor pattern resembles past high flyers (big up-days), with the matched
         precursors and a score.
     high_flyer_daily_stats:
-      approx_rows: 97
+      approx_rows: 104
       hypertable: false
       pk:
       - date
       purpose: 'Per-day summary of the high-flyer retrospective: universe size, number of flyers and divers, recall
         of each predictor, precursor counts.'
     high_flyer_retrospective:
-      approx_rows: 20112
+      approx_rows: 21793
       hypertable: false
       pk:
       - symbol
@@ -2915,7 +2955,7 @@ table_index:
       purpose: 'Every big mover of a session (up flyer or down diver) with its return, volume, which of the platform''s
         predictors had called it beforehand, '
     historical_fno_sentiment:
-      approx_rows: 1835
+      approx_rows: 1935
       hypertable: false
       pk:
       - symbol
@@ -2923,7 +2963,7 @@ table_index:
       purpose: 'Daily option-chain sentiment per F&O stock: put/call ratios by OI and volume, max pain, total call
         and put OI.'
     historical_fundamentals:
-      approx_rows: 107591
+      approx_rows: 112839
       hypertable: false
       pk:
       - symbol
@@ -2931,13 +2971,13 @@ table_index:
       purpose: Weekly point-in-time snapshot of Yahoo Finance valuation and quality ratios per NSE stock, kept so
         factor research can see what the ratios w
     index_max_pain:
-      approx_rows: 1359
+      approx_rows: 1424
       hypertable: false
       pk: *id006
       purpose: Per index and expiry, the option max-pain strike, put-call ratio on open interest, and total call/put
         open interest for the session. Written
     index_option_oi:
-      approx_rows: 9645
+      approx_rows: 10155
       hypertable: false
       pk:
       - index_name
@@ -2955,7 +2995,7 @@ table_index:
       purpose: Maps each platform index name to the id a provider uses for it, so index fetchers (MoneyControl OHLC/PE,
         Trendlyne, NiftyTrader) and indexVa
     index_valuation:
-      approx_rows: 210739
+      approx_rows: 211188
       hypertable: false
       pk:
       - index_name
@@ -2963,7 +3003,7 @@ table_index:
       purpose: Daily index-level valuation history (P/E, P/B, EPS, dividend yield) for NSE/BSE indices. feature_engineering.py
         reads NIFTY50 pe as the mark
     insider_trades:
-      approx_rows: 121634
+      approx_rows: 125735
       hypertable: false
       pk:
       - id
@@ -2980,27 +3020,27 @@ table_index:
       purpose: NSE corporates-pit (SEBI Prohibition of Insider Trading) filings per stock with mode, value and before/after
         holding percent. Shown on FlowT
     institutional_deal_signals:
-      approx_rows: 2405
+      approx_rows: 2558
       hypertable: false
       pk:
       - id
       purpose: MoneyControl's ranked weekly aggregate of the largest institutional bulk/block buyers and sellers
         per stock. unified_ranker.py sums buy-side
     intraday_breadth_snapshots:
-      approx_rows: 3513
+      approx_rows: 3814
       hypertable: false
       pk:
       - snapshot_at
       purpose: Point-in-time intraday market breadth (advancers, decliners, average change and a 0-1 risk-on score)
         computed from the whole-universe live q
     intraday_ohlcv:
-      approx_rows: 7251235
+      approx_rows: 7731024
       hypertable: true
       pk: *id007
       purpose: 15-minute OHLCV bars (with session VWAP) for NSE stocks and a few indices, the intraday price panel
         behind the intraday ranker's live price,
     intraday_recommendation_outcomes:
-      approx_rows: 32435
+      approx_rows: 34811
       hypertable: false
       pk:
       - symbol
@@ -3009,7 +3049,7 @@ table_index:
       purpose: 'Same-session paper-trade results of intraday Buy/Sell recommendations on 15-minute bars: entry at
         the next bar''s open, stop/target/close exi'
     intraday_recommendations:
-      approx_rows: 160990
+      approx_rows: 171133
       hypertable: false
       pk:
       - symbol
@@ -3017,7 +3057,7 @@ table_index:
       purpose: 'Latest intraday pick per stock per session: the intraday score (screener, breakout and reversal
         components with regime and news tilts), the '
     intraday_recommendations_history:
-      approx_rows: 3589164
+      approx_rows: 2200414
       hypertable: false
       pk:
       - symbol
@@ -3025,14 +3065,14 @@ table_index:
       purpose: Append-only trail of every intraday ranker cycle per stock with the PRE-gate class and shadow entry/stop/target,
         so the outcome resolver can
     intraday_regime_history:
-      approx_rows: 2540
+      approx_rows: 2708
       hypertable: false
       pk:
       - computed_at
       purpose: Every 15-minute intraday regime nowcast (RISK_ON/NEUTRAL/RISK_OFF) with the composite and the inputs
         that produced it (VIX, MMI, USDINR chan
     intraday_session_shadow:
-      approx_rows: 0
+      approx_rows: 15843
       hypertable: false
       pk:
       - session_date
@@ -3040,7 +3080,7 @@ table_index:
       purpose: 'Shadow arm for AF-20261210-06: the intraday screener score computed only from screener members observed
         in the current session, stored per s'
     intraday_strategy_lifts:
-      approx_rows: 1556
+      approx_rows: 1604
       hypertable: false
       pk:
       - as_of
@@ -3049,7 +3089,7 @@ table_index:
       purpose: Per learning run, the in-sample win rate and lift of intraday LONG paper trades bucketed by signal
         dimension (breakout, news, regime, screen
     investsights_announcement_intel:
-      approx_rows: 47186
+      approx_rows: 49971
       hypertable: false
       pk:
       - source
@@ -3057,7 +3097,7 @@ table_index:
       purpose: Per-stock corporate filings feed (exchange announcements, results, investor presentations, concall
         transcripts, annual reports, credit ratin
     investsights_factor_scores:
-      approx_rows: 198292
+      approx_rows: 211161
       hypertable: false
       pk:
       - symbol
@@ -3065,7 +3105,7 @@ table_index:
       purpose: Daily cross-sectional snapshot of InvestSights' advanced-screener row per stock (market cap, price,
         P/E, ROE, ROCE, D/E, revenue growth, mar
     investsights_fundamentals_history:
-      approx_rows: 148669
+      approx_rows: 159608
       hypertable: false
       pk:
       - symbol
@@ -3073,7 +3113,7 @@ table_index:
       purpose: 'Daily per-stock snapshot of InvestSights fundamentals: TTM statement levels, FMP-computed ratios
         (including Piotroski and Altman Z), annual '
     investsights_pe_band_history:
-      approx_rows: 379511
+      approx_rows: 381076
       hypertable: false
       pk:
       - symbol
@@ -3081,14 +3121,14 @@ table_index:
       purpose: 'Per-stock daily P/E-band series: the stock''s P/E and five band levels showing where it sits against
         its own valuation history. InvestSights '
     job_heartbeat:
-      approx_rows: 380
+      approx_rows: 399
       hypertable: false
       pk:
       - job_name
       purpose: Latest run state of every scheduled job and data-quality check (last status, run/success times, counts,
         last error, last alert), read by the
     job_run_history:
-      approx_rows: 103145
+      approx_rows: 107952
       hypertable: false
       pk:
       - id
@@ -3170,61 +3210,61 @@ table_index:
       - name
       purpose: null
     live_screener_appearances:
-      approx_rows: 26590575
+      approx_rows: 20625669
       hypertable: false
       pk:
       - id
       purpose: 'Every intraday live-screener hit: which stock matched which filter in which collector run, with
         price and change at that time.'
     live_screener_ml_scores:
-      approx_rows: 2298111
+      approx_rows: 0
       hypertable: false
       pk:
       - run_id
       - symbol
       purpose: Win probability per stock from the live-screener ML ranker for each collector run.
     live_screener_outcomes:
-      approx_rows: 26308590
+      approx_rows: 20880379
       hypertable: false
       pk:
       - appearance_id
       purpose: Realised returns (intraday, 1, 3 and 5 sessions) after each live-screener appearance, filled by the
         resolver.
     live_screener_runs:
-      approx_rows: 3454
+      approx_rows: 3745
       hypertable: false
       pk:
       - id
       purpose: One row per intraday live-screener collector run with completion counts and errors.
     macro_asset_prices:
-      approx_rows: 20151
+      approx_rows: 20755
       hypertable: true
       pk: *id008
       purpose: Daily closes and returns of macro assets (crude, gold, DXY, S&P 500, US 10Y) used for macro features
         and the market mood pages.
     macro_indicators:
-      approx_rows: 12072
+      approx_rows: 12137
       hypertable: false
       pk:
       - id
       purpose: Long history of macro indicator values (crude, gold, DXY, S&P 500, US 10Y) back to 2020, used for
         backfills and regime inputs.
     market_breadth:
-      approx_rows: 1473
+      approx_rows: 1479
       hypertable: false
       pk:
       - date
       purpose: 'Daily market breadth: share of stocks above the 200-DMA, advance/decline ratio, share at 20-day
         highs, net new highs minus lows.'
     market_claim:
-      approx_rows: 104298
+      approx_rows: 119849
       hypertable: false
       pk:
       - claim_key
       purpose: 'Semantic layer: one claim per published recommendation (subject stock, predicate, value, stance,
         horizon), with when it became available; th'
     market_claim_evidence:
-      approx_rows: 888737
+      approx_rows: 1015321
       hypertable: false
       pk:
       - claim_key
@@ -3239,7 +3279,7 @@ table_index:
       purpose: Versioned data contracts per dataset (grain, cadence, time semantics, training use) generated from
         the ontology cards, so consumers can chec
     market_data_watermark:
-      approx_rows: 52
+      approx_rows: 58
       hypertable: false
       pk:
       - dataset
@@ -3247,14 +3287,14 @@ table_index:
       purpose: Completeness watermark per dataset publish (expected/accepted/rejected rows), so a reader knows whether
         a ranker batch was complete.
     market_decision_event:
-      approx_rows: 141348
+      approx_rows: 156899
       hypertable: false
       pk:
       - decision_key
       purpose: 'Semantic layer: one immutable decision record per published recommendation, with knowledge cutoff,
         model/feature versions, score, classifica'
     market_decision_evidence:
-      approx_rows: 1223093
+      approx_rows: 1349706
       hypertable: false
       pk:
       - decision_key
@@ -3262,7 +3302,7 @@ table_index:
       purpose: Evidence items attached to each decision (component scores, coverage, vendor opinion aggregates)
         with their availability time and how they b
     market_decision_outcome:
-      approx_rows: 416460
+      approx_rows: 470697
       hypertable: false
       pk:
       - decision_key
@@ -3277,20 +3317,20 @@ table_index:
       purpose: Registry of ~3,450 discovered vendor endpoints (provider, domain, URL template, params, headers,
         auth, last HTTP status, latency), the first
     market_evidence:
-      approx_rows: 888805
+      approx_rows: 1015296
       hypertable: false
       pk:
       - evidence_key
       purpose: 'Semantic layer: the evidence items themselves (component scores, coverage, vendor aggregates) with
         content, observed/available/recorded time'
     market_graph_edge:
-      approx_rows: 5303
+      approx_rows: 5326
       hypertable: false
       pk:
       - edge_id
       purpose: Edges of the market identity graph (issuer ISSUES instrument, instrument LISTED_AS listing), bitemporal.
     market_graph_node:
-      approx_rows: 10436
+      approx_rows: 10488
       hypertable: false
       pk:
       - node_id
@@ -3303,13 +3343,13 @@ table_index:
       purpose: NSE trading holidays, derived from sessions with no trading in stock_ohlcv plus the published calendar;
         used by as_of trading-day arithmetic
     market_identifier:
-      approx_rows: 25452
+      approx_rows: 25594
       hypertable: false
       pk: *id010
       purpose: Provider identifiers (MoneyControl, MarketsMojo, Trading80, NSE, ISIN...) mapped to instruments with
         a verification status and confidence, b
     market_identifier_gap:
-      approx_rows: 163
+      approx_rows: 189
       hypertable: false
       pk:
       - provider
@@ -3318,42 +3358,49 @@ table_index:
       purpose: Provider identifiers that could not be mapped to exactly one instrument (ambiguous or unknown), with
         candidates and retry counts.
     market_instrument:
-      approx_rows: 2639
+      approx_rows: 2650
       hypertable: false
       pk: *id011
       purpose: Instruments (equity shares) with issuer, ISIN and how their identity was established.
     market_issuer:
-      approx_rows: 2605
+      approx_rows: 2616
       hypertable: false
       pk: *id012
       purpose: Issuers (companies) with legal name and identity basis.
+    market_lab_agreement_shadow:
+      approx_rows: 177
+      hypertable: false
+      pk:
+      - uid
+      purpose: 'Research shadow log: every signal the separate Market Lab project logs, beside the canonical call
+        unified_recommendations_history held for t'
     market_listing:
-      approx_rows: 2620
+      approx_rows: 2632
       hypertable: false
       pk: *id013
       purpose: Exchange listings of instruments (NSE equity) with symbol, status and listing dates.
     market_regimes:
-      approx_rows: 766
+      approx_rows: 773
       hypertable: false
       pk:
       - date
       purpose: Daily market regime label (BULL, BEAR, SIDEWAYS, HIGH_VOL, CRASH) from the HMM regime detector, with
         posterior, state and Viterbi path; sele
     market_sentiment_snapshots:
-      approx_rows: 672
+      approx_rows: 413
       hypertable: false
       pk:
       - id
       purpose: Intraday snapshots of aggregate news sentiment (score, label, bullish/bearish counts), NIFTY bias
         with support/resistance, and global cues.
     marketsmojo_financials_checked:
-      approx_rows: 2663
+      approx_rows: 2667
       hypertable: false
       pk:
       - symbol
       purpose: Bookkeeping of when each symbol's MarketsMojo financials were last checked.
     marketsmojo_financials_history:
-      approx_rows: 5755763
+      approx_rows: 5759010
       hypertable: false
       pk:
       - symbol
@@ -3363,7 +3410,7 @@ table_index:
       purpose: Long-format quarterly/annual statement line items per stock from MarketsMojo (every line item per
         period, standalone and consolidated).
     marketsmojo_fintrend_history:
-      approx_rows: 48951
+      approx_rows: 49035
       hypertable: false
       pk:
       - symbol
@@ -3371,7 +3418,7 @@ table_index:
       purpose: MarketsMojo 'financial trend' score per stock per results date (Very negative .. Very positive),
         with direction.
     marketsmojo_index_history:
-      approx_rows: 189207
+      approx_rows: 189639
       hypertable: false
       pk:
       - index_id
@@ -3379,7 +3426,7 @@ table_index:
       purpose: Daily price history of indices (NIFTY sector/size indices and some global exchanges) from MarketsMojo,
         used for sector returns and benchmark
     marketsmojo_shareholding_history:
-      approx_rows: 104849
+      approx_rows: 105108
       hypertable: false
       pk:
       - symbol
@@ -3394,7 +3441,7 @@ table_index:
       - id
       purpose: MarketsMojo's own published stock-pick lists with entry/exit and returns versus BSE 500.
     marketsmojo_technical_history:
-      approx_rows: 22287697
+      approx_rows: 1757049
       hypertable: false
       pk:
       - symbol
@@ -3404,21 +3451,21 @@ table_index:
       purpose: Daily/weekly/monthly MarketsMojo technical grades per stock per indicator (MA, MACD, OBV, RSI, Bollinger...)
         with a numeric flag.
     mc_advance_decline:
-      approx_rows: 205
+      approx_rows: 213
       hypertable: false
       pk:
       - date
       - exchange
       purpose: Daily advances, declines and unchanged counts on NSE and BSE from MoneyControl.
     mc_analyst_ratings:
-      approx_rows: 8900
+      approx_rows: 9112
       hypertable: false
       pk:
       - symbol
       - fetched_at
       purpose: 'MoneyControl analyst consensus per stock: final rating and the share of analysts at each rating.'
     mc_broker_reco:
-      approx_rows: 3741
+      approx_rows: 3801
       hypertable: false
       pk:
       - scid
@@ -3427,13 +3474,13 @@ table_index:
       purpose: Individual broker recommendations posted on MoneyControl (broker, call, recommended price, target,
         dates).
     mc_chart_patterns:
-      approx_rows: 1182
+      approx_rows: 1227
       hypertable: false
       pk:
       - id
       purpose: MoneyControl chart-pattern trade plans (pattern, timeframe, entry, target, stop, status, analyst).
     mc_earnings_forecast:
-      approx_rows: 9063
+      approx_rows: 9073
       hypertable: false
       pk:
       - symbol
@@ -3442,7 +3489,7 @@ table_index:
       purpose: 'MoneyControl consensus forecasts per stock per fiscal year (EPS, revenue, net profit: high, low,
         average and actual).'
     mc_earnings_rapid:
-      approx_rows: 20850
+      approx_rows: 20859
       hypertable: false
       pk:
       - scid
@@ -3451,7 +3498,7 @@ table_index:
       purpose: 'MoneyControl ''Results Rapid'' quarterly result classifications (better/worse performance, positive/negative
         turnaround, plus the all-results '
     mc_estimates_hits_misses:
-      approx_rows: 4925
+      approx_rows: 4956
       hypertable: false
       pk:
       - symbol
@@ -3459,7 +3506,7 @@ table_index:
       purpose: MoneyControl's per-quarter EPS beat/miss history (consolidated EPS actual and the vendor's positive/negative/inline
         classification) for each
     mc_general_metrics:
-      approx_rows: 8108764
+      approx_rows: 6625179
       hypertable: false
       pk:
       - symbol
@@ -3470,7 +3517,7 @@ table_index:
       purpose: 'Generic entity-attribute-value store for per-stock vendor metrics that have no dedicated table:
         ET Marketstats screener columns (returns, Bo'
     mc_global_snapshot:
-      approx_rows: 4862
+      approx_rows: 5142
       hypertable: false
       pk:
       - symbol
@@ -3478,7 +3525,7 @@ table_index:
       purpose: 'Daily snapshot of global market context from MoneyControl: 15 world indices, currency pairs, US-listed
         Indian ADRs and commodities, with mul'
     mc_pattern_signals:
-      approx_rows: 106909
+      approx_rows: 107629
       hypertable: false
       pk:
       - symbol
@@ -3486,7 +3533,7 @@ table_index:
       purpose: Daily per-stock aggregate of MoneyControl's active technical-picks chart patterns (counts of active
         buy and sell patterns, their net, and th
     mc_price_forecast:
-      approx_rows: 8743
+      approx_rows: 8952
       hypertable: false
       pk:
       - symbol
@@ -3501,7 +3548,7 @@ table_index:
       purpose: 'MoneyControl ''price shockers'' list: stocks with a large price move since their latest quarterly
         result, with the gain since the result date.'
     mc_pricefeed_daily:
-      approx_rows: 267332
+      approx_rows: 280333
       hypertable: false
       pk:
       - symbol
@@ -3509,14 +3556,15 @@ table_index:
       purpose: 'Daily per-stock snapshot of MoneyControl''s NSE equity-cash price feed: price, valuation ratios
         (standalone and consolidated), long-horizon C'
     mc_quarterly_estimates:
-      approx_rows: 1898
+      approx_rows: 1872
       hypertable: false
       pk:
       - symbol
       - quarter
       - metric
       - basis
-      purpose: null
+      purpose: 'MoneyControl''s latest-quarter consensus estimate against the actual for revenue and net profit,
+        with its surprise label; fills the gap left '
     mc_scid_map:
       approx_rows: 521
       hypertable: false
@@ -3525,7 +3573,7 @@ table_index:
       purpose: Fallback crosswalk from MoneyControl's earnings-feed company code (scid) to the NSE symbol, for companies
         nse_stocks.mcsymbol cannot place (
     mc_seasonality_best_stocks:
-      approx_rows: 1383
+      approx_rows: 1389
       hypertable: false
       pk:
       - tab_type
@@ -3542,7 +3590,7 @@ table_index:
       purpose: 'Latest MoneyControl sector-level earnings growth for the current results season: aggregate market
         cap and quarter-on-quarter / year-on-year '
     mc_stock_scans:
-      approx_rows: 92218
+      approx_rows: 94551
       hypertable: false
       pk:
       - symbol
@@ -3550,7 +3598,7 @@ table_index:
       purpose: Which MoneyControl technical/candlestick scans a stock appeared in on the stock-scans widget (e.g.
         'VWAP Breakout', 'Intraday SuperTrend Rid
     mc_stock_vitals:
-      approx_rows: 7884
+      approx_rows: 8080
       hypertable: false
       pk:
       - symbol
@@ -3558,7 +3606,7 @@ table_index:
       purpose: 'Latest MoneyControl ''stock vitals'' widget scores per stock: Altman Z score, Ohlson O score, Graham
         number and DuPont ROE, each with the vend'
     mc_swot_history:
-      approx_rows: 942
+      approx_rows: 1128
       hypertable: false
       pk:
       - symbol
@@ -3568,7 +3616,7 @@ table_index:
       purpose: Dated log of MoneyControl's SWOT bullet points (strength, weakness, opportunity, threat) for a stock,
         captured as a side effect when the con
     mf_holdings_no_coverage:
-      approx_rows: 868
+      approx_rows: 869
       hypertable: false
       pk:
       - symbol
@@ -3582,7 +3630,7 @@ table_index:
       purpose: A signed-in user's own mutual-fund holdings ledger (scheme, units, buy and sell NAV and dates), maintained
         by hand through the portfolio rou
     mf_scheme_sector_allocation:
-      approx_rows: 37158
+      approx_rows: 37439
       hypertable: false
       pk:
       - schemeid
@@ -3607,14 +3655,14 @@ table_index:
       purpose: 'Monthly per-stock mutual-fund ownership flow aggregated from ET''s ''funds investing in this stock''
         list: how many schemes hold the stock, tot'
     model_registry:
-      approx_rows: 441
+      approx_rows: 449
       hypertable: false
       pk:
       - id
       purpose: One row per trained model version of every ML engine (stacking ensemble, BiLSTM, confluence breakout
         model, exit-policy regressors, cross-se
     moneycontrol_screener_stocks:
-      approx_rows: 34271
+      approx_rows: 37797
       hypertable: false
       pk:
       - scan_id
@@ -3627,7 +3675,7 @@ table_index:
       - id
       purpose: Catalog of MoneyControl scans (scan id, category, name, pro/tech type, bullish flag).
     mover_snapshots:
-      approx_rows: 1334882
+      approx_rows: 1453501
       hypertable: false
       pk:
       - source
@@ -3636,35 +3684,35 @@ table_index:
       purpose: Daily snapshots of mover lists (gap up/down, open=high/low, top gainers/losers, volume shockers)
         from NiftyTrader and computed sources, with
     mover_study_results:
-      approx_rows: 340203
+      approx_rows: 390158
       hypertable: false
       pk:
       - id
       purpose: 'Results of the weekly reverse-engineering study of movers: cohort lifts, factor ICs, engine hit
         rates per mover class.'
     ndtv_fno_basis:
-      approx_rows: 17406
+      approx_rows: 18511
       hypertable: false
       pk:
       - symbol
       - date
       purpose: Per-stock futures basis, roll spread, rollover, OI change and PCR from NDTV Profit's F&O page.
     news_articles:
-      approx_rows: 269950
+      approx_rows: 284730
       hypertable: false
       pk:
       - id
       purpose: News and exchange announcements with category, sentiment and tagged symbols, served to the news pages
         (twin of news_sentiment_items).
     news_sentiment_items:
-      approx_rows: 269945
+      approx_rows: 284665
       hypertable: false
       pk:
       - id
       purpose: 'Scored news items: sentiment label and score, impact, category, tagged symbols, sector, and FinBERT
         tone probabilities; the source of news f'
     news_symbol_link:
-      approx_rows: 252930
+      approx_rows: 264230
       hypertable: false
       pk:
       - news_id
@@ -3672,12 +3720,12 @@ table_index:
       purpose: One row per (news item, symbol) link with publication time and sentiment, the join table news features
         read.
     nse_bulk_block_deals:
-      approx_rows: 5619
+      approx_rows: 6665
       hypertable: false
       pk: null
       purpose: NSE bulk and block deals (client, side, quantity, price, value) per session.
     nse_corporate_announcements:
-      approx_rows: 25758
+      approx_rows: 28456
       hypertable: false
       pk:
       - seq_id
@@ -3690,14 +3738,14 @@ table_index:
       purpose: Corporate actions parsed from NSE filings via InvestSights (dividend per share, record/ex/filing
         dates, categories).
     nse_filing_financial_observations:
-      approx_rows: 2286
+      approx_rows: 2316
       hypertable: false
       pk:
       - id
       purpose: Raw observations of NSE XBRL financial-results filings (payload as filed), kept so parses can be
         re-derived.
     nse_filing_financials:
-      approx_rows: 9899
+      approx_rows: 9929
       hypertable: false
       pk:
       - symbol
@@ -3708,7 +3756,7 @@ table_index:
       purpose: 'Parsed quarterly results from NSE XBRL filings (revenue, PAT, PBT, EPS, assets, YTD cash flow),
         dated by NSE broadcast time: the point-in-ti'
     nse_fo_activity_contracts:
-      approx_rows: 2240
+      approx_rows: 2940
       hypertable: false
       pk:
       - trade_date
@@ -3717,19 +3765,19 @@ table_index:
       purpose: 'NSE F&O activity screens per session (long/short buildup, unwinding, most active): contract, price
         change, OI change, turnover.'
     nse_fo_ban_list:
-      approx_rows: 41
+      approx_rows: 64
       hypertable: false
       pk: *id014
       purpose: Securities in the NSE F&O ban period (market-wide position limit above 95%) per session.
     nse_fo_oi_spurts_underlyings:
-      approx_rows: 3582
+      approx_rows: 4702
       hypertable: false
       pk:
       - trade_date
       - symbol
       purpose: 'NSE OI-spurts screen per underlying: latest and previous OI, change, average, volume and values.'
     nse_ipo_calendar:
-      approx_rows: 428
+      approx_rows: 465
       hypertable: false
       pk:
       - symbol
@@ -3737,7 +3785,7 @@ table_index:
       purpose: 'NSE IPO calendar (past, current and upcoming issues: dates, price band, size, series, subscription,
         listing date).'
     nse_orderbook_depth:
-      approx_rows: 4167
+      approx_rows: 8527
       hypertable: false
       pk:
       - symbol
@@ -3745,7 +3793,7 @@ table_index:
       purpose: Snapshots of the NSE five-level order book per stock (bids, asks, total buy/sell quantity, impact
         cost), captured a few times a day since 20
     nse_participant_positions:
-      approx_rows: 12210
+      approx_rows: 12270
       hypertable: false
       pk: *id015
       purpose: NSE participant-wise open interest and volume (Client, DII, FII, Pro, Total) by instrument and side,
@@ -3760,7 +3808,7 @@ table_index:
       purpose: 'NSE insider-trading (SEBI PIT Regulation 7) disclosures: who traded, category, mode, quantity, value,
         holdings before and after, and when it'
     nse_results_filings:
-      approx_rows: 93518
+      approx_rows: 93662
       hypertable: false
       pk:
       - symbol
@@ -3780,19 +3828,27 @@ table_index:
       purpose: NSE shareholding-pattern filings per stock per quarter (promoter, public, employee-trust %), with
         submission and broadcast times and revisio
     nse_stocks:
-      approx_rows: 2620
+      approx_rows: 2632
       hypertable: false
       pk: *id016
       purpose: 'The stock master: one row per NSE symbol with name, sector, ISIN, status, index memberships, F&O
         eligibility, surveillance flags, vendor ids'
+    nse_symbol_isin:
+      approx_rows: 7311
+      hypertable: false
+      pk:
+      - symbol
+      - isin
+      purpose: Every NSE symbol to ISIN pair seen in the exchange's CM bhavcopy since 2021, with series; lets the
+        backtest admit a bhavcopy-only symbol onl
     nse_universe_history:
-      approx_rows: 3559422
+      approx_rows: 3580101
       hypertable: false
       pk: *id017
       purpose: 'Full NSE bhavcopy per session since 2021 (every series: OHLC, prev close, average price, volume,
         turnover, trades, delivery): survivorship-f'
     nt_fno_dashboard:
-      approx_rows: 22502
+      approx_rows: 23390
       hypertable: false
       pk:
       - symbol
@@ -3800,12 +3856,12 @@ table_index:
       purpose: 'NiftyTrader F&O dashboard per stock per session: price, max pain, PCR, call/put OI and volume, OI
         changes and an OI direction score.'
     nt_fno_expiry:
-      approx_rows: 2004
+      approx_rows: 2005
       hypertable: false
       pk: *id018
       purpose: F&O symbols with their upcoming expiries and lot sizes from NiftyTrader.
     nt_index_change_oi:
-      approx_rows: 126923
+      approx_rows: 133752
       hypertable: false
       pk:
       - index_name
@@ -3814,7 +3870,7 @@ table_index:
       - strike
       purpose: Per-strike change in index option OI and its value at the close, per index, expiry and session (NiftyTrader).
     nt_index_oi_eod:
-      approx_rows: 126741
+      approx_rows: 133570
       hypertable: false
       pk:
       - index_name
@@ -3823,25 +3879,34 @@ table_index:
       - strike
       purpose: 'End-of-day index option chain per strike: call/put OI, OI change, volume and OI value (NiftyTrader).'
     nt_index_pcr_ts:
-      approx_rows: 419338
+      approx_rows: 436498
       hypertable: false
       pk: *id019
       purpose: Intraday time series of index PCR, volume PCR and change-OI PCR per index and expiry (NiftyTrader),
         plus India VIX rows.
     ohlcv_adjustment_factors:
-      approx_rows: 2849
+      approx_rows: 2855
       hypertable: false
       pk: *id020
       purpose: 'Price-adjustment factors per symbol per ex-date (splits, bonuses, rights, demergers), with the source
         that justified each: the single factor'
     ohlcv_corporate_actions_checked:
-      approx_rows: 2633
+      approx_rows: 2648
       hypertable: false
       pk:
       - symbol
       purpose: Which symbols the OHLCV quality job last checked for unapplied corporate actions, and when.
+    orderflow_minute:
+      approx_rows: 18585
+      hypertable: false
+      pk:
+      - source
+      - symbol
+      - minute
+      purpose: 'One-minute order-flow summaries of the Nifty 50 from the HeatCharting stream: estimated buy/sell
+        volume, spread and order-book imbalance.'
     pgmigrations:
-      approx_rows: 223
+      approx_rows: 232
       hypertable: false
       pk:
       - id
@@ -3853,14 +3918,14 @@ table_index:
       - id
       purpose: User portfolio holdings entered in the app (quantity, buy/sell price and date).
     preopen_snapshot:
-      approx_rows: 110
+      approx_rows: 117
       hypertable: false
       pk:
       - snapshot_date
       purpose: Market-level pre-open snapshot each morning (GIFT Nifty level and change, Dow futures, Nasdaq, a
         global risk score).
     preopen_stock_snapshot:
-      approx_rows: 150136
+      approx_rows: 165832
       hypertable: false
       pk:
       - symbol
@@ -3875,7 +3940,7 @@ table_index:
       purpose: 'User-defined price alerts: a logged-in user asks to be notified when a stock crosses above or falls
         below a price. alerts.router.ts creates '
     proprietary_scores_history:
-      approx_rows: 1095401
+      approx_rows: 1146779
       hypertable: false
       pk:
       - symbol
@@ -3899,7 +3964,7 @@ table_index:
       purpose: 'Current per-stock quant factor snapshot: price momentum, volatility, Sharpe/Sortino/beta/VaR, copied
         fundamentals, screener confluence and p'
     quant_scores_history:
-      approx_rows: 199071
+      approx_rows: 211281
       hypertable: false
       pk:
       - symbol
@@ -3907,7 +3972,7 @@ table_index:
       purpose: Daily append-only copy of quant_scores keyed by snapshot_date, so past quant ranks and risk values
         can be read point-in-time (quant_scores i
     recommendation_log:
-      approx_rows: 124928
+      approx_rows: 129303
       hypertable: false
       pk:
       - id
@@ -3921,7 +3986,7 @@ table_index:
       purpose: 'Per-market-regime trust record for the ML win_probability: how well it separated WIN from LOSS (AUC),
         its Brier-optimal calibration slope, a'
     screener_appearances:
-      approx_rows: 2411423
+      approx_rows: 2636913
       hypertable: false
       pk:
       - source
@@ -3947,7 +4012,7 @@ table_index:
       purpose: Enriched catalog of vendor screeners (Trendlyne, MoneyControl, ET Marketstats, ETnow) carrying the
         platform's inferred signal bias, category
     screener_history_log:
-      approx_rows: 1673357
+      approx_rows: 1748688
       hypertable: false
       pk:
       - symbol
@@ -3973,14 +4038,14 @@ table_index:
       purpose: Master list of vendor screeners (Trendlyne, MoneyControl, ETnow, ET Marketstats) with the platform's
         inferred sentiment, category, timeframe
     screener_membership_runs:
-      approx_rows: 57
+      approx_rows: 69
       hypertable: false
       pk:
       - id
       purpose: 'Append-only audit record of each screener_features_fetcher.py run: the full membership set (symbol,
         source, screener_id) it used to build th'
     screener_membership_snapshot:
-      approx_rows: 5037314
+      approx_rows: 6203171
       hypertable: false
       pk:
       - as_of_date
@@ -3990,7 +4055,7 @@ table_index:
       purpose: 'Point-in-time membership set behind each day''s screener features: which stock was counted as a
         member of which screener on as_of_date when s'
     screener_performance_history:
-      approx_rows: 134435
+      approx_rows: 140700
       hypertable: false
       pk:
       - source
@@ -4015,14 +4080,14 @@ table_index:
       purpose: 'Per-screener reliability summary from confluence_outcome_tracker.py: for each screener''s CURRENT
         member symbols, the win rate and mean retur'
     screener_runs:
-      approx_rows: 113
+      approx_rows: 118
       hypertable: false
       pk:
       - run_id
       purpose: 'Run log of screener discovery/fetch runs. In practice only trendlyne_screener_discovery.py writes
         it: one row per daily Trendlyne discovery '
     screener_sector_rotation:
-      approx_rows: 1667
+      approx_rows: 1737
       hypertable: false
       pk:
       - sector
@@ -4030,14 +4095,14 @@ table_index:
       purpose: 'Daily sector-level aggregate of screener signals: per NSE sector, the summed bullish/bearish screener
         counts of its stocks (from technical_s'
     screener_weight_history:
-      approx_rows: 71
+      approx_rows: 72
       hypertable: false
       pk:
       - id
       purpose: 'History of strategy_optimizer.py runs: scipy differential_evolution searches for category and source
         weights of the scoring engine that maxi'
     sector_correlation_pairs:
-      approx_rows: 15466
+      approx_rows: 16321
       hypertable: false
       pk:
       - data_date
@@ -4046,7 +4111,7 @@ table_index:
       purpose: InvestSights sector-pair return correlations over a rolling ~60-day window, tagged diversifier or
         redundant.
     sector_correlation_stats:
-      approx_rows: 1674
+      approx_rows: 1769
       hypertable: false
       pk:
       - data_date
@@ -4054,21 +4119,21 @@ table_index:
       purpose: InvestSights per-sector return statistics over the same window (average daily return, volatility,
         total return).
     sector_correlation_summary:
-      approx_rows: 86
+      approx_rows: 91
       hypertable: false
       pk:
       - data_date
       purpose: InvestSights one-line market summary of sector correlations (average pairwise correlation, share
         of pairs above 0.7, takeaway).
     sector_fo_sentiment:
-      approx_rows: 1032
+      approx_rows: 1077
       hypertable: false
       pk:
       - sector
       - date
       purpose: Sector put/call ratio built by summing stock option OI per sector each session.
     sector_global_corr:
-      approx_rows: 701
+      approx_rows: 743
       hypertable: false
       pk:
       - date
@@ -4076,7 +4141,7 @@ table_index:
       purpose: 21- and 63-day correlation of each sector's returns with global benchmarks (S&P 500, DXY, crude,
         gold).
     sector_rrg_history:
-      approx_rows: 2943
+      approx_rows: 3038
       hypertable: false
       pk:
       - sector
@@ -4097,7 +4162,7 @@ table_index:
       - id
       purpose: User actions on a signal (executed, entry/exit actual vs recommended, P&L).
     signal_excursions:
-      approx_rows: 776505
+      approx_rows: 808615
       hypertable: false
       pk:
       - symbol
@@ -4106,7 +4171,7 @@ table_index:
       purpose: 'Path statistics of every technical/confluence signal per horizon: max favourable and adverse excursion,
         which came first, trailing-stop exit'
     signal_outcomes:
-      approx_rows: 1792414
+      approx_rows: 1908017
       hypertable: false
       pk:
       - symbol
@@ -4121,7 +4186,7 @@ table_index:
       - id
       purpose: Correlation of a signal's stock with a user's portfolio holdings (hedge potential, momentum alignment).
     signal_source_weights:
-      approx_rows: 264
+      approx_rows: 283
       hypertable: false
       pk:
       - signal_source
@@ -4138,7 +4203,7 @@ table_index:
       - market_regime
       purpose: Win rate and mean/median return per technical signal type per horizon per regime (current).
     signal_type_stats_history:
-      approx_rows: 29976
+      approx_rows: 31316
       hypertable: false
       pk:
       - snapshot_date
@@ -4147,13 +4212,13 @@ table_index:
       - market_regime
       purpose: Daily snapshots of signal_type_stats.
     signal_type_weights:
-      approx_rows: 1051
+      approx_rows: 1057
       hypertable: false
       pk:
       - id
       purpose: Reward-engine weight per technical signal type by regime and sector (0.3 floor, 2.0 cap).
     signal_type_weights_history:
-      approx_rows: 72300
+      approx_rows: 74328
       hypertable: false
       pk:
       - snapshot_date
@@ -4162,25 +4227,25 @@ table_index:
       - sector
       purpose: Daily snapshots of signal_type_weights.
     so_option_chain:
-      approx_rows: 1179758
+      approx_rows: 1248748
       hypertable: false
       pk: *id021
       purpose: End-of-day stock option chains per strike (premium, volume, OI, IV, greeks, buildup) for both calls
         and puts.
     so_stock_oi_summary:
-      approx_rows: 15431
+      approx_rows: 16303
       hypertable: false
       pk: *id022
       purpose: 'Per-stock option summary per session: max pain, ATM strike, MWPL usage, call/put IV, PCR.'
     stock_block_deal_daily:
-      approx_rows: 149
+      approx_rows: 154
       hypertable: false
       pk:
       - symbol
       - date
       purpose: Per stock per day aggregate of block deals (buy, sell, net quantity, value, count).
     stock_corporate_action_history:
-      approx_rows: 34103
+      approx_rows: 34107
       hypertable: false
       pk:
       - symbol
@@ -4189,12 +4254,12 @@ table_index:
       purpose: MoneyControl corporate-action history (dividend, bonus, rights, split) with announce/record dates,
         ratio and amount, back to the 1990s.
     stock_delivery_data:
-      approx_rows: 889870
+      approx_rows: 906713
       hypertable: false
       pk: *id023
       purpose: Daily delivery quantity and percentage per stock (NSE security-wise delivery).
     stock_delivery_volume:
-      approx_rows: 318700
+      approx_rows: 332928
       hypertable: false
       pk: *id024
       purpose: NSE delivery data per stock per series from the bhavcopy (traded vs deliverable quantity).
@@ -4205,7 +4270,7 @@ table_index:
       - id
       purpose: Per-stock quarterly EPS vs consensus (actual, average/high/low estimate, surprise %, beat type).
     stock_earnings_dates:
-      approx_rows: 8423
+      approx_rows: 8438
       hypertable: false
       pk:
       - scid
@@ -4213,7 +4278,7 @@ table_index:
       purpose: 'MoneyControl results calendar: upcoming and past results dates per company, with when we learned
         each date (known_at).'
     stock_event_triggers:
-      approx_rows: 206965
+      approx_rows: 219861
       hypertable: false
       pk:
       - date
@@ -4221,7 +4286,7 @@ table_index:
       purpose: 'Per stock per day event context: screener exits (bullish/bearish) in 5 days, bullish tenure, news
         count, sentiment and attention percentile,'
     stock_factor_breakdown:
-      approx_rows: 10157
+      approx_rows: 6824
       hypertable: false
       pk:
       - symbol
@@ -4229,7 +4294,7 @@ table_index:
       purpose: Current per-stock factor contributions to the scoring-engine score (technical, fundamental, valuation,
         news...) per timeframe.
     stock_factor_breakdown_history:
-      approx_rows: 1019202
+      approx_rows: 1056557
       hypertable: false
       pk:
       - symbol
@@ -4237,20 +4302,20 @@ table_index:
       - snapshot_date
       purpose: Daily snapshots of stock_factor_breakdown with the regime.
     stock_fundamentals:
-      approx_rows: 2660
+      approx_rows: 2698
       hypertable: false
       pk:
       - symbol
       purpose: Current fundamentals per stock from Yahoo-style quote summary (P/E, P/B, EPS, 52-week range, margins,
         growth, ROE, Piotroski F-score).
     stock_futures_eod_history:
-      approx_rows: 570419
+      approx_rows: 573053
       hypertable: false
       pk: *id025
       purpose: NSE F&O bhavcopy futures per contract per session since 2024 (close, settle, contracts, OI, OI change,
         near/next rank, expiry-day flag).
     stock_futures_oi_history:
-      approx_rows: 14950
+      approx_rows: 16040
       hypertable: false
       pk: *id026
       purpose: 'MoneyControl stock futures per session: OI, OI change, buildup label, rollover, OI PCR, futures
@@ -4262,7 +4327,7 @@ table_index:
       purpose: 'Legacy instrument master: one row per exchange ticker with its ISIN and the vendor-private ids used
         to reach that instrument at each provide'
     stock_mf_holdings:
-      approx_rows: 10169
+      approx_rows: 10170
       hypertable: false
       pk:
       - symbol
@@ -4270,13 +4335,13 @@ table_index:
       purpose: Mutual-fund ownership level per stock (percent of shares held by MFs, from the latest quarterly shareholding
         pattern) and its quarter-on-qua
     stock_ohlcv:
-      approx_rows: 2857031
+      approx_rows: 2884796
       hypertable: true
       pk: *id028
       purpose: 'The canonical daily price table: adjusted OHLCV per stock per session, with suspect flags and the
         adjustment basis.'
     stock_option_features:
-      approx_rows: 23581
+      approx_rows: 24691
       hypertable: false
       pk:
       - symbol
@@ -4284,7 +4349,7 @@ table_index:
       purpose: 'Daily per-stock option-chain summary for F&O stocks from NiftyTrader''s nearest-expiry chain: ATM
         straddle-implied expected move, ATM implied'
     stock_option_features_history:
-      approx_rows: 285976
+      approx_rows: 287296
       hypertable: false
       pk:
       - symbol
@@ -4293,7 +4358,7 @@ table_index:
       purpose: Exchange-derived daily option features per F&O underlying back to 2021, reduced in memory from NSE's
         F&O bhavcopy (old format to 2024-07-05,
     stock_options_oi:
-      approx_rows: 22977
+      approx_rows: 24085
       hypertable: false
       pk:
       - symbol
@@ -4302,7 +4367,7 @@ table_index:
       purpose: Daily per-stock nearest-expiry option open interest and put-call ratio from NiftyTrader, plus the
         ATM IV mirrored from stock_option_features
     stock_scores:
-      approx_rows: 10157
+      approx_rows: 6824
       hypertable: false
       pk:
       - symbol
@@ -4310,14 +4375,14 @@ table_index:
       purpose: 'Latest screener-driven score per stock and timeframe from scoring_engine.py: a 0-100 score, a Buy/Sell
         classification, a heuristic confidenc'
     stockedge_high_delivery_alerts:
-      approx_rows: 240
+      approx_rows: 250
       hypertable: false
       pk:
       - id
       purpose: 'Archive of StockEdge''s daily ''Higher Delivery Quantity'' widget: the handful of stocks (about
         5 a day) whose delivery quantity is a large mul'
     strategy_performance:
-      approx_rows: 273
+      approx_rows: 274
       hypertable: false
       pk:
       - perf_key
@@ -4326,14 +4391,14 @@ table_index:
       purpose: Aggregate track record of the platform's technical signals, sliced by signal type, sector, score
         bucket, NIFTY regime and overall, at 5- and
     superstar_investor_activity:
-      approx_rows: 9106
+      approx_rows: 9126
       hypertable: false
       pk:
       - id
       purpose: 'Named ''superstar'' investor portfolio changes from InvestSights: which large, tracked investor
         (LIC, Government Pension Fund Global, SBI Life'
     technical_composite_scores:
-      approx_rows: 2474
+      approx_rows: 2501
       hypertable: false
       pk:
       - symbol
@@ -4347,14 +4412,14 @@ table_index:
       purpose: 30-minute cache of the on-demand per-stock 'technical scan' (signal list, volatility label, candlestick
         narrative) built by technicalScanner
     technical_signal_observations:
-      approx_rows: 16829297
+      approx_rows: 5342718
       hypertable: false
       pk:
       - observation_id
       purpose: Append-only, transaction-time journal of every INSERT, UPDATE and DELETE applied to technical_signals,
         written by a database trigger. Lets a
     technical_signals:
-      approx_rows: 243083
+      approx_rows: 275984
       hypertable: false
       pk:
       - symbol
@@ -4362,14 +4427,14 @@ table_index:
       purpose: 'The per-stock per-session feature row: technical indicators, signals that fired, model probabilities,
         and ~250 enrichment columns from funda'
     telegram_report_log:
-      approx_rows: 1362
+      approx_rows: 1618
       hypertable: false
       pk:
       - id
       purpose: 'Delivery log of every outbound Telegram report or alert the platform sends: when, whether delivery
         succeeded, how many message chunks, and t'
     tl_financial_quality:
-      approx_rows: 23856
+      approx_rows: 24611
       hypertable: false
       pk:
       - symbol
@@ -4377,22 +4442,24 @@ table_index:
       purpose: 'Financial-quality ratios per stock per as-of date: TTM cash flows, FCF yield, ROCE, coverage, EV/EBITDA,
         cash-flow CAGRs, and bank ratios (N'
     tl_sector_members:
-      approx_rows: 5142
+      approx_rows: 16994
       hypertable: false
       pk:
       - snapshot_date
       - level
       - tl_id
       - isin
-      purpose: null
+      purpose: Members of each Trendlyne sector and industry with ISIN, NSE/BSE codes and per-stock valuation, growth
+        and Trendlyne DVM scores; also the P/
     tl_sector_snapshots:
-      approx_rows: 358
+      approx_rows: 2864
       hypertable: false
       pk:
       - snapshot_date
       - level
       - tl_id
-      purpose: null
+      purpose: 'Daily Trendlyne snapshot of every sector, industry and index: cap-weighted returns over 1 day to
+        10 years, advances/declines, valuation and '
     todos:
       approx_rows: 4
       hypertable: false
@@ -4408,14 +4475,14 @@ table_index:
       purpose: 'Journal of the owner''s real trades, graded against what the backtest says the same trade should
         have earned: model (open-to-close from stock'
     trading80_call_alerts:
-      approx_rows: 157
+      approx_rows: 167
       hypertable: false
       pk:
       - id
       purpose: 'Archive of Trading80''s own published buy/sell calls: newly opened calls (''new'' list) and updates
         on open calls (''changes'' list), each with t'
     trendlyne_adv_tech_daily:
-      approx_rows: 168378
+      approx_rows: 177446
       hypertable: false
       pk:
       - symbol
@@ -4423,7 +4490,7 @@ table_index:
       purpose: 'Trendlyne advanced technicals per stock per session: MA/oscillator bull-bear counts, RSI, MACD,
         ADX, ATR, MFI, CCI, ROC, pivots, returns 1d-'
     trendlyne_analyst_targets:
-      approx_rows: 4174
+      approx_rows: 4256
       hypertable: false
       pk:
       - symbol
@@ -4446,7 +4513,7 @@ table_index:
       - date
       purpose: Quarterly dividend-yield history per stock from Trendlyne.
     trendlyne_dvm_scores:
-      approx_rows: 71385
+      approx_rows: 72405
       hypertable: false
       pk:
       - symbol
@@ -4479,7 +4546,7 @@ table_index:
       purpose: Trendlyne's pre-classified corporate-event feed (order wins, target upgrades, block deals, IPO listings,
         management changes...), one row per
     trendlyne_pb_history:
-      approx_rows: 4350872
+      approx_rows: 4363671
       hypertable: false
       pk:
       - symbol
@@ -4487,7 +4554,7 @@ table_index:
       purpose: Daily price-to-book per stock. History up to 2026-06-29 is a one-time Trendlyne backfill; from 2026-07-10
         the MoneyControl price feed append
     trendlyne_pe_history:
-      approx_rows: 4312621
+      approx_rows: 4324637
       hypertable: false
       pk:
       - symbol
@@ -4495,7 +4562,7 @@ table_index:
       purpose: Daily trailing P/E per stock. History up to 2026-06-29 is a one-time Trendlyne backfill (vendor's
         current view, back to 2013-2016); from 202
     trendlyne_price_analysis:
-      approx_rows: 210836
+      approx_rows: 222287
       hypertable: false
       pk:
       - symbol
@@ -4511,7 +4578,7 @@ table_index:
       purpose: Every Trendlyne screener primary key (screenpk) ever seen for each screener slug, so an old pk stays
         discoverable when trendlyne_screeners.s
     trendlyne_screener_stocks:
-      approx_rows: 81673
+      approx_rows: 113571
       hypertable: false
       pk:
       - screener_id
@@ -4526,7 +4593,7 @@ table_index:
       purpose: 'Catalog of Trendlyne screeners the platform tracks: name, Trendlyne pk and URL, the screener''s
         query, member count, and a platform-inferred '
     trendlyne_stock_metrics_history:
-      approx_rows: 63993
+      approx_rows: 75797
       hypertable: false
       pk:
       - symbol
@@ -4534,7 +4601,7 @@ table_index:
       purpose: Daily snapshot of 16 Trendlyne screener metrics per stock (market cap, P/E, PEG, P/B, institutional
         holding, growth, margins, Piotroski F, r
     trendlyne_stock_profile:
-      approx_rows: 16905
+      approx_rows: 18413
       hypertable: false
       pk:
       - symbol
@@ -4542,7 +4609,7 @@ table_index:
       purpose: 'Per-stock fundamental profile from two Trendlyne pages: latest annual financials and ratios, latest
         shareholding and its change, 5-year CAGR'
     trendlyne_technical_snapshots:
-      approx_rows: 2474
+      approx_rows: 2501
       hypertable: false
       pk:
       - symbol
@@ -4550,14 +4617,14 @@ table_index:
       purpose: Latest raw JSON of Trendlyne's advanced technical-analysis page per stock (moving averages, oscillators,
         pivots, beta, candlesticks). techni
     unified_recommendations:
-      approx_rows: 184376
+      approx_rows: 196512
       hypertable: false
       pk:
       - id
       purpose: 'The canonical served recommendation per stock per session: the blended unified_score from all engines,
         conviction tier, Buy/Sell/Hold classi'
     unified_recommendations_history:
-      approx_rows: 253583
+      approx_rows: 273923
       hypertable: false
       pk:
       - symbol
@@ -4565,14 +4632,14 @@ table_index:
       purpose: 'Append-only snapshot of every unified_ranker.py run: one row per stock per run, with the raw win-probability
         meta-label and penalty record, '
     unified_signal_outcomes:
-      approx_rows: 753319
+      approx_rows: 801761
       hypertable: false
       pk:
       - id
       purpose: 'Graded outcomes of every unified signal per horizon: entry/exit price and time, return, intraday
         best/worst, outcome and exit reason.'
     unified_signals:
-      approx_rows: 306076
+      approx_rows: 323476
       hypertable: false
       pk:
       - id

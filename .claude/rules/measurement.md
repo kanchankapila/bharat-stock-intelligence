@@ -167,8 +167,8 @@ Check here before proposing a factor. Re-testing needs a reason: more history, a
 | Post-results drift on point-in-time profit growth, 21d | IC +0.034 (t 2.77) in sample, +0.023 (t 1.82) out of sample | long-only +0.26% a period, t 1.27 (AF-20261008-35) |
 | Avoid bonus and split announcers for 5 sessions | -2.33% (t -4.2) on 2021-2026, -1.58% (t -2.1) pre-registered on 2011-2020 against matched stocks | an avoid rule, not a short; needs a forward run (AF-20261220-17) |
 | Turn of the month | +0.83% a month on an equal-weight basket (t 3.99) | NIFTY 50 itself earns -0.07% net on 2011-2020; the basket cannot be traded at the assumed cost (AF-20261221-01) |
-| Momentum 12-1 | 2026-12-21: +0.89% a month at Rs 5 cr (t 1.73; 1.39 at the frozen 50% clamp), +1.27% at Rs 1 cr (t 2.51; 2.02). Superseded: +0.80% (t 1.67-1.73, Rs 1 cr) | bar is t 3.45 for 89 factors; halved at Rs 10 cr (2026-11-10); t 1.32 against NIFTY 500 at Rs 5 cr; pre-registered 2011-2020 test fails (+0.18%, t 0.61). The 300% clamp is a ruling the owner has not confirmed (AF-20261213-08) |
-| Book to price | 2026-12-21: +0.51% a month at Rs 5 cr (t 1.25; 1.04 at the frozen 50% clamp), +0.67% at Rs 1 cr (t 1.67; 1.48). Superseded: +0.67% to +0.75% (t 1.8-2.0) | negative in 2025 and 2026; vendor history may be restated |
+| Momentum 12-1 | 2026-12-21: +0.89% a month at Rs 5 cr (t 1.73; 1.39 at the frozen 50% clamp), +1.27% at Rs 1 cr (t 2.51; 2.02); renamed companies counted once 2026-12-23: +0.87% (t 1.69) and +1.31% (t 2.63). Superseded: +0.80% (t 1.67-1.73, Rs 1 cr) | bar is t 3.45 for 89 factors; halved at Rs 10 cr (2026-11-10); t 1.32 against NIFTY 500 at Rs 5 cr; pre-registered 2011-2020 test fails (+0.18%, t 0.61). The 300% clamp is a ruling the owner has not confirmed (AF-20261213-08) |
+| Book to price | 2026-12-21: +0.51% a month at Rs 5 cr (t 1.25; 1.04 at the frozen 50% clamp), +0.67% at Rs 1 cr (t 1.67; 1.48); renamed companies counted once 2026-12-23: +0.48% (t 1.18) and +0.61% (t 1.54). Superseded: +0.67% to +0.75% (t 1.8-2.0) | negative in 2025 and 2026; vendor history may be restated |
 | Sector-relative reversal plus delivery trend, 5d | +0.15% (t 1.7) | failed as registered; running forward |
 | `breakout_score` as a volatility forecast | rank correlation with the size of the next move +0.09 beyond volatility (t 8.5) | says how far, not which way: sizing and stops only |
 
@@ -196,7 +196,7 @@ Check here before proposing a factor. Re-testing needs a reason: more history, a
 | Seasonality | same-month averages, NIFTY month timing, a seasonal filter on momentum |
 | Flows and positioning | insider net buying, ticket size (inverted), smart-money composite, FII and client futures positions, stock and index put-call ratio, option skew (wrong sign), futures basis (its early `USABLE` faded as dates were added) |
 | Analysts and vendors | target upside (negative), estimate and target revisions, broker buy calls (-1.2% over 20 sessions), MarketsMojo call, Trendlyne metrics, concall tone |
-| News | next-day sentiment, on corrected tags |
+| News and plan alerts | next-day sentiment, on corrected tags; the 15-minute stop, target, gap and bad-news alerts on published Buys, to the next close (AF-20261222-62) |
 | Models | `win_probability` (small IC, 74-88% turnover per 5 sessions), `ml_breakout_probability`, `movement_probability`, `cs_ranker`, `online_sgd`, the BiLSTM (0.51-0.52 with purged folds; any earlier figure was leaked) |
 | Capitulation triple | long-only +0.16% a day (t 1.08), 2026 -0.47%, negative above Rs 25 cr. This was once called the platform's validated edge; it is not (AF-20261026-73, AF-20261126-13) |
 | Overlays and structure | regime-conditioned reversal, a trend filter on momentum, hysteresis, longer holds, beta hedge, liquidity weighting: none turns a weak signal into an edge. A rank buffer cuts turnover and is worth using for execution |
@@ -224,6 +224,7 @@ Check here before proposing a factor. Re-testing needs a reason: more history, a
 | 2026-11-23 | screener capture records full membership; it missed about half before |
 | 2026-12-11 | `USABLE` rule changed from AUC to IC with a p-value |
 | 2026-12-21 | `unified_recommendations` holds about 950 liquid names only |
+| 2026-12-22 | `factor_edge` counts only sessions that produced an IC, and `hit_auc` is averaged per session instead of pooled |
 
 ## Recording a result
 

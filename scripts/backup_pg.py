@@ -29,11 +29,13 @@ by queues.ts, jobRegistry.ts or ecosystem.config.cjs, so nothing ever ran it and
 have noticed. A dump whose TOC cannot be read is a file, not a backup -- verifying at WRITE time
 turns a silent restore-day failure into a same-day alert (dataQualityChecks' 'pg-backup-recency').
 """
+import hashlib
 import os
 import shutil
 import subprocess
 import sys
 import time
+import urllib.request
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -50,8 +52,12 @@ HEARTBEAT_JOB = "pg-backup"
 BACKUP_RESERVE_BYTES = 2 * 1024**3
 
 # A dump on the same disk as the database survives corruption and deletion, not disk loss or
-# host loss -- which are the failure modes a single-box deployment actually faces. Set
-# PG_BACKUP_DIR to an off-box mount to make this a real backup rather than a local snapshot.
+# host loss -- which are the failure modes a single-box deployment actually faces. PG_BACKUP_COPY_DIR
+# names an existing folder on another disk (or one a cloud client syncs) that each verified dump is
+# copied to. It is never created here: a missing folder means the drive is not plugged in.
+COPY_DIR = Path(os.environ["PG_BACKUP_COPY_DIR"]) if os.environ.get("PG_BACKUP_COPY_DIR") else None
+COPY_RETENTION = max(int(os.environ.get("PG_BACKUP_COPY_RETENTION", "3")), 1)
+COPY_HEARTBEAT_JOB = "pg-backup-copy"
 
 # Target: ecosystem.config.cjs's cron_restart '15 23 * * *' (23:15 IST daily).
 _SCHEDULE_IST_HOUR, _SCHEDULE_IST_MINUTE = 23, 15
@@ -173,7 +179,7 @@ def _catch_up_due(now_ist: datetime | None = None, dump_age_hours: float | None 
     return age is None or age > CATCH_UP_AFTER_HOURS
 
 
-def _record_heartbeat(ok: bool, detail: str) -> None:
+def _record_heartbeat(ok: bool, detail: str, job: str = HEARTBEAT_JOB) -> None:
     """Stamp job_heartbeat so an unrun or failing backup is visible to existing monitoring.
 
     Never raises: a DB blip must not turn a SUCCESSFUL dump into a failed exit code. The dump
@@ -197,7 +203,7 @@ def _record_heartbeat(ok: bool, detail: str) -> None:
                        last_error      = excluded.last_error,
                        run_count       = job_heartbeat.run_count + 1,
                        fail_count      = job_heartbeat.fail_count + ?""",
-                (HEARTBEAT_JOB, "success" if ok else "failed", now_ms,
+                (job, "success" if ok else "failed", now_ms,
                  now_ms if ok else None, None if ok else detail[:2000],
                  0 if ok else 1, 0 if ok else 1),
             )
@@ -206,6 +212,62 @@ def _record_heartbeat(ok: bool, detail: str) -> None:
             conn.close()
     except Exception as exc:                                       # noqa: BLE001
         print(f"[BACKUP] WARNING: could not record heartbeat: {exc}", file=sys.stderr)
+
+
+def _ping_outside(ok: bool) -> None:
+    """Tell the outside monitor (HEALTHCHECK_BACKUP_URL) how the backup went. It alerts when no ping
+    arrives, which is the only way to hear about a backup that never started. Never raises."""
+    url = os.environ.get("HEALTHCHECK_BACKUP_URL", "").strip().rstrip("/")
+    if not url:
+        return
+    if not url.startswith("https://"):
+        print("[BACKUP] WARNING: HEALTHCHECK_BACKUP_URL is not an https URL; no outside alert", file=sys.stderr)
+        return
+    try:
+        with urllib.request.urlopen(url if ok else f"{url}/fail", timeout=10) as res:
+            # Healthchecks.io answers 200 "OK (not found)" for a URL that matches no check.
+            if b"not found" in res.read(200).lower():
+                print("[BACKUP] WARNING: HEALTHCHECK_BACKUP_URL matches no check; no outside alert", file=sys.stderr)
+    except Exception as exc:                                       # noqa: BLE001
+        # The URL works as a password for the check, so only the error type is printed.
+        print(f"[BACKUP] WARNING: outside ping not delivered: {type(exc).__name__}", file=sys.stderr)
+
+
+def _sha256(path: Path) -> str:
+    with open(path, "rb") as fh:
+        return hashlib.file_digest(fh, "sha256").hexdigest()
+
+
+def _copy_offsite(dump: Path) -> str | None:
+    """Copy a verified dump to COPY_DIR and read it back. Returns the problem, or None when it worked.
+
+    The newest COPY_RETENTION copies are kept, and older ones go only after the new copy is proven."""
+    pending = COPY_DIR / f"{dump.name}.partial"
+    try:
+        if not COPY_DIR.is_dir():
+            return f"copy folder {COPY_DIR} is not there (is the drive plugged in?)"
+        if COPY_DIR.resolve() == dump.parent.resolve():
+            return "PG_BACKUP_COPY_DIR is the backup folder itself"
+        if COPY_DIR.stat().st_dev == dump.stat().st_dev:
+            print("[BACKUP] WARNING: the copy folder is on the same drive as the backup; it survives a disk "
+                  "failure only if a cloud client syncs it", file=sys.stderr)
+        for stale in COPY_DIR.glob(f"{PG_DB}_*.dump.partial"):
+            stale.unlink()
+        shutil.copyfile(dump, pending)
+        if _sha256(pending) != _sha256(dump):
+            pending.unlink()
+            return "the copy did not match the original and was removed"
+        os.replace(pending, COPY_DIR / dump.name)
+        copies = sorted(COPY_DIR.glob(f"{PG_DB}_*.dump"), key=lambda p: p.name, reverse=True)
+        for old in copies[COPY_RETENTION:]:
+            old.unlink()
+        return None
+    except OSError as exc:
+        try:
+            pending.unlink(missing_ok=True)
+        except OSError:
+            pass
+        return f"{type(exc).__name__}: {exc}"
 
 
 def _docker_base(interactive: bool) -> list[str]:
@@ -241,7 +303,11 @@ def backup() -> None:
         if delay:
             print(f"[BACKUP] early cron-boundary launch; waiting {delay:.1f}s before dumping")
             time.sleep(delay)
-        _backup_under_lock()
+        try:
+            _backup_under_lock()
+        except SystemExit:
+            _ping_outside(False)
+            raise
 
 
 def _required_bytes(prior_size: int) -> int:
@@ -339,6 +405,13 @@ def _backup_under_lock() -> None:
     print(f"[BACKUP] wrote {out} ({size_mb:.1f} MB), TOC verified")
     _prune()
     _record_heartbeat(True, f"{out.name} ({size_mb:.1f} MB)")
+    # The local dump is good whatever happens here, so a failed copy never fails the backup itself.
+    problem = _copy_offsite(out) if COPY_DIR else None
+    if COPY_DIR:
+        _record_heartbeat(problem is None, problem or out.name, COPY_HEARTBEAT_JOB)
+        print(f"[BACKUP] WARNING: second copy failed: {problem}" if problem
+              else f"[BACKUP] second copy verified in {COPY_DIR}", file=sys.stderr if problem else sys.stdout)
+    _ping_outside(problem is None)
 
 
 def _verify_dump(path: Path) -> tuple[bool, str]:

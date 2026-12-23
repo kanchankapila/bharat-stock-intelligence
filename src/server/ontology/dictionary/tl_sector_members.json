@@ -1,0 +1,48 @@
+{
+ "table": "tl_sector_members",
+ "purpose": "Members of each Trendlyne sector and industry with ISIN, NSE/BSE codes and per-stock valuation, growth and Trendlyne DVM scores; also the P/E source for quantScoringService.",
+ "grain": "(snapshot_date, level, tl_id, isin): one row per member per group per snapshot",
+ "category": "reference_master",
+ "status": "live",
+ "producers": [
+  "src/server/tl_sector_map_fetcher.py"
+ ],
+ "source": "trendlyne.com market-constituents API, refreshed in slices under the WAF request allowance (AF-20261212-10).",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "already_used",
+  "reason": "pe_ttm feeds quantScoringService.ts (latest within 30 days, by ISIN)."
+ },
+ "caveats": [
+  "Snapshot API with no history: history starts 2026-12-11.",
+  "Returns are percent, cap-weighted by Trendlyne.",
+  "Refreshed in slices: a group's member list is as old as its own snapshot_date.",
+  "symbol is NULL for BSE-only and SME names we do not list (about half the rows on 2026-12-22)."
+ ],
+ "columns": {
+  "snapshot_date": {"meaning": "Date this member list was captured.", "unit": "date", "terminology": "session date", "reference": null, "caveat": null},
+  "level": {"meaning": "Group level.", "unit": "enum: sector,industry", "terminology": null, "reference": null, "caveat": null},
+  "tl_id": {"meaning": "Trendlyne group id.", "unit": "bigint", "terminology": "vendor id", "reference": null, "caveat": null},
+  "isin": {"meaning": "Member ISIN; the join key.", "unit": "text", "terminology": "ISIN", "reference": null, "caveat": null},
+  "symbol": {"meaning": "OUR nse_stocks symbol resolved from isin.", "unit": "text", "terminology": "NSE symbol", "reference": null, "caveat": null},
+  "nse_code": {"meaning": "Trendlyne's NSE code.", "unit": "text", "terminology": null, "reference": null, "caveat": "Never a join key."},
+  "bse_code": {"meaning": "BSE scrip code.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "tl_stock_id": {"meaning": "Trendlyne stock id.", "unit": "bigint", "terminology": "vendor id", "reference": null, "caveat": null},
+  "name": {"meaning": "Company name.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "mcap_cr": {"meaning": "Market capitalisation.", "unit": "crore INR", "terminology": "market cap", "reference": null, "caveat": null},
+  "price": {"meaning": "Last price.", "unit": "INR per share", "terminology": null, "reference": null, "caveat": null},
+  "pe_ttm": {"meaning": "Trailing twelve-month P/E.", "unit": "ratio", "terminology": "P/E", "reference": null, "caveat": null},
+  "peg_ttm": {"meaning": "Trailing PEG.", "unit": "ratio", "terminology": "PEG", "reference": null, "caveat": null},
+  "roe": {"meaning": "Return on equity.", "unit": "percent", "terminology": "ROE", "reference": null, "caveat": null},
+  "roa": {"meaning": "Return on assets.", "unit": "percent", "terminology": "ROA", "reference": null, "caveat": null},
+  "piotroski": {"meaning": "Piotroski F-score.", "unit": "score 0-9", "terminology": "Piotroski F-score", "reference": null, "caveat": null},
+  "sales_yoy_q": {"meaning": "Quarterly revenue growth year on year (Trendlyne REV4Q_Q).", "unit": "percent", "terminology": "YoY growth", "reference": null, "caveat": "Mapped from REV4Q_Q since AF-20261212-10; values written before that fix held quarterly revenue in crore."},
+  "profit_yoy_q": {"meaning": "Quarterly profit growth year on year.", "unit": "percent", "terminology": "YoY growth", "reference": null, "caveat": null},
+  "profit_yoy_a": {"meaning": "Annual profit growth year on year.", "unit": "percent", "terminology": "YoY growth", "reference": null, "caveat": null},
+  "div_yield": {"meaning": "Dividend yield.", "unit": "percent", "terminology": null, "reference": null, "caveat": null},
+  "durability": {"meaning": "Trendlyne Durability score (the D of DVM).", "unit": "vendor score 0-100", "terminology": "Trendlyne DVM", "reference": null, "caveat": null},
+  "valuation": {"meaning": "Trendlyne Valuation score (the V of DVM).", "unit": "vendor score 0-100", "terminology": "Trendlyne DVM", "reference": null, "caveat": null},
+  "momentum": {"meaning": "Trendlyne Momentum score (the M of DVM).", "unit": "vendor score 0-100", "terminology": "Trendlyne DVM", "reference": null, "caveat": null},
+  "fetched_at": {"meaning": "When we fetched it.", "unit": "timestamptz", "terminology": "fetch time", "reference": null, "caveat": null}
+ }
+}

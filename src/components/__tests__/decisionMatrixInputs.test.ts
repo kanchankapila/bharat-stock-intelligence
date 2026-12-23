@@ -34,6 +34,17 @@ describe('buildMatrixItems', () => {
     });
   });
 
+  it('gives cockpit rows the R:R and rationale their own levels and signals carry (live AUROPHARMA 2026-12-22)', () => {
+    const live = { symbol: 'AUROPHARMA', entryPrice: 1929.4, targetPrice: 2039.16, stopLoss: 1863.55, aiInsight: '',
+      signalsJson: JSON.stringify([{ type: 'HIDDEN_DIVERGENCE', detail: 'Hidden bullish divergence: price higher-low + RSI lower-low' }]) };
+    const [row] = buildMatrixItems([live], []);
+    expect(row.rrRatio).toBe('1:1.67');
+    expect(row.reasoning).toBe('Hidden bullish divergence: price higher-low + RSI lower-low');
+    const [noStop] = buildMatrixItems([{ ...live, stopLoss: null, signalsJson: 'not json' }], []);
+    expect(noStop.rrRatio).toBeNull();
+    expect(noStop.reasoning).toBeNull();
+  });
+
   it('prefers the canonical pick when both sources carry a symbol', () => {
     const items = buildMatrixItems([{ ...candidate, symbol: 'BOSCH-HCIL' }], [pick]);
     expect(items).toHaveLength(1);

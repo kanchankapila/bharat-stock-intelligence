@@ -13222,6 +13222,18 @@ Closed AF-20261127-06, AF-20261120-02 and AF-20261119-24 on live reads (11:22-11
 - 2026-12-22 09:30 IST: EquityPandit / CMOTS onboarded (owner asked for 21 URLs explored, then said yes to the 44-quarter results fetcher). `cocode` (the vendor company code, not the ticker) is on `nse_stocks` (2,575 of 2,575 ACTIVE, none shared), `stocklist.json` and `stocklist.ts`; 25 routes catalogued in `CMOTS_ENDPOINTS` (disabled). Only consolidated quarterly results are fetched (`cmots_quarterly_fetcher.py`, tables `cmots_quarterly_results` / `cmots_fetch_state`, migration `20261222100000` applied, weekly job `cmots-quarterly` Wednesday 17:30 IST, deploy-pending a `bharat-server` restart). Most of the other routes duplicate what we hold (prices equal `stock_ohlcv`, shareholding/MF/FCF already stored). Measured agreement with NSE filings is 88-93% within 1%, not the "exact" a single-name check suggested; the check `cmots-quarterly-vs-nse-filings` watches it. Not point-in-time for old quarters. Found on the way: re-storing identical rows counted them as new because the DB layer returns `DATE` as text.
 - 2026-12-22 09:25 IST: 1,935 `signal_outcomes` labels and 491 excursion labels spoiled by splits corrected, both graders fixed (AF-20261222-07). To prove a stored grade wrong, compare the price scale of its own entry and exit with the stock's adjustment factor; 10,000 other mismatches had another cause, stale snapshot prices before December (AF-20261222-09).
 
+## 2026-12-22 (Claude, cloud) - review of the guidance .md files
+
+Origin: the owner asked whether the critical `.md` files are correct and not stale. Checked CLAUDE.md, the rules, skills, commands, agent docs, README and the data guides against the code. No code changed, and nothing was checked against the production database.
+
+- **Wrong instructions, not just old counts.** `verify-gate-runner` said a pass there means the Stop hook passes, that the hook runs at commit and in CI, and that `schema:drift` rebuilds the test schema. None is true. The hook's own gaps are handled separately (AF-20261222-17).
+- **Two docs contradicted the rules that override them.** `DATA_FETCHING_GUIDE.md` still gave NiftyTrader's retired host and a parser that turns a missing price into 0.0; `DATA_SOURCE_INTEGRATION_GUIDE.md` still called `stockid` a MoneyControl ID.
+- **`deploy-and-verify` and `deploy-reliability-review` did not mention `scripts/deploy_on_pull.mjs`.** Both now say it migrates and restarts services, so it needs the owner's approval (AF-20261210-02).
+- **Three audits were never in the weekend rotation** (`performance-audit`, `security-audit`, `deploy-reliability-review`). They are now group 5, and the cycle is 6 weeks.
+- New bug classes go to the area file; seven documents still sent them to the index, `recurring-bugs.md`.
+- **`DATA_SOURCE_INTEGRATION_GUIDE.md` named seven output tables that do not exist** (for example `nt_oi_change`, really `nt_index_change_oi`), called the dead AMFI feed unreplaced, listed an Anthropic integration no code calls, and omitted Equisense and CMOTS.
+- Not verified: two NiftyTrader paths (max pain, F&O ban list) were mapped to the new host from the old one and are marked unprobed in the guide.
+
 ## 2026-12-22 (Claude) - BullMQ 5 to 6 (AF-20261222-08)
 
 - Every schedule is now a BullMQ Job Scheduler with a stable id; `bullmq` 6.9.0 in the lockfile, not deployed yet. The `cron-parser` exception of AF-20261222-06 is gone.
@@ -13231,6 +13243,13 @@ Closed AF-20261127-06, AF-20261120-02 and AF-20261119-24 on live reads (11:22-11
 - 2026-12-22 ~10:00 IST: the remaining 39,056 stale-price confluence labels corrected (AF-20261222-09 closed).
 - 2026-12-22 ~10:05 IST: 16 renamed stocks got their earlier price history (6,519 bars, AF-20261222-05 closed); the evening reconcile does it from now on. Renamed names are counted twice by two panel loaders (AF-20261222-10).
 - 2026-12-22: the screener-label check passes with its count as information (owner decision, AF-20261217-03); needs a `bharat-server` restart.
+
+## 2026-12-22 (Claude, cloud thread) - evidence counts and the live screener's win rates
+
+- `factor_edge.py` counts only sessions that produced an IC and averages the AUC per session (AF-20261209-27, -28).
+- `live_screener_optimizer.py` holds out whole sessions with a gap for the label (AF-20261209-14); the live screener page needs 20 sessions before it shows a win rate and no longer says STRONG BUY (AF-20261209-15).
+- LightGBM 4.6.0 against 4.7.0 (PR 159): with this repo's four parameter sets on synthetic data, 3 seeds each, predictions are identical and a model saved by 4.6.0 predicts the same in 4.7.0. Linux, CPU, Python 3.13; the Windows wheel and production data were not tested.
+- Nothing was read from or written to production.
 
 ## 2026-12-22 (Claude, cloud) - checks on Claude's own work (AF-20261222-17, -18, -19)
 
@@ -13244,3 +13263,55 @@ Closed AF-20261127-06, AF-20261120-02 and AF-20261119-24 on live reads (11:22-11
 - Read the path from score to grade to learning. The loop runs nightly and weekly, but it measures and proposes; no weight changes by itself, and no published edge is proven after costs.
 - Fixed on a branch, each with a test that fails without the fix: old stops on the wrong price scale after a split (AF-20261222-12), a ranking alert that could never fire (-13), performance tables mixing in runs from as far back as May (-14), "Alpha vs Nifty" measured over the wrong dates (-15).
 - The shadow arms and the paper book's challenger now use the VIX-adjusted regime the ranker uses, on the owner's decision (-16).
+- Second part, fetchers and pages, in a separate pull request: India VIX stored under the wrong day (AF-20261222-20), delivery percent taken from a bond row and failures that exited 0 (-21), six writers storing times 5.5 hours ahead (-22), an empty and not long-only Today's Picks (-23), four wrong statements on recommendation pages (-24).
+- NSE has not published the 2027 holidays (its own list read today). A nightly fetcher now loads them when it does (AF-20261221-09).
+- `timeFormat.test.ts` read the clock twice and failed on CI when a millisecond passed; its clock is now frozen.
+- Live check after the 14:03 IST restart: the four pages load real data, so -14, -23 and -24 are closed. It found three more faults: an index listed as a stock (AF-20261222-50), a missing time on Top Rated (-51) and a Decision Matrix read that sorted all history (-52). -12, -13, -15 and -16 wait for the evening run.
+- 2026-12-22: renamed companies and 13 retired spellings (LARSEN, NESTLE) counted once in the factor and breakout panels, PR 164. Factor results did not move; the breakout before/after run follows (AF-20261222-10). The old ticker was also booked as a -100% loss at the rename.
+
+## 2026-12-22 (Claude, cloud) - safety fixes from the architecture review (AF-20261222-80 to -83)
+
+- Nothing on a schedule rewrites live weights any more; the optimiser agent reports proposals and the two optimisers run by hand. Scores are unchanged by this.
+- Added a checked frontend release (`npm run web:release`), an outside heartbeat, and a verified second backup copy. Each is off until its line is in `.env`.
+- Not run here: anything against production, and nothing on Windows.
+
+## 2026-12-22 (Claude, cloud thread) - price corrections, LightGBM 4.7.0, invalid live screener returns
+
+- 262 wrong closes in `stock_ohlcv` set to the official bar after a fresh backup and a dry run (AF-20261221-12). 63 volume-only bars followed; 1,167 other bars need a different repair.
+- LightGBM 4.7.0 installed on the production machine: all 11 saved models predict identically to 4.6.0 (largest difference 0.0); `ml-api` restarted 14:12 IST.
+- The live screener's NaN figures came from blank 15-minute bars and from backtests that booked a trade with no return (AF-20261222-26).
+
+## 2026-12-22 (Claude, cloud) - the 15-minute Telegram plan alerts
+
+- The platform only sends to Telegram; it reads no channel. The 15-minute message is `planGuardAlerts.ts`: stops, targets, gaps and bad news on published Buys. `telegram_report_log` keeps every text with its time, so the history can be graded without a new table.
+- Fixed on a branch: news between the evening publication and 05:30 IST (all weekend after a Friday run) was never flagged (AF-20261222-60); a refused alert was recorded as sent, and an empty 09:15 cancelled the opening summary (AF-20261222-61).
+- Do the alerts predict anything? Frozen test, run once on production 14:17 IST, valid: none of the four types is proven at one session (AF-20261222-62). No score changes.
+- Production log, 35 days: no message was refused and the opening summary went out on every session since 2026-11-27, so AF-20261222-61 closes a gap that had not yet done harm.
+
+## 2026-12-22 (Claude, cloud) - memory review of the server's caches
+
+- PR 171 merged as f4758f1b. Every module-level cache in `src/server` was read for growth without a limit. The shared cache kept long-lived answers in the server although Redis had them (AF-20261222-47). No measured leak yet: that needs readings hours apart.
+- Two lifetimes were given in milliseconds to a function that counts seconds (AF-20261222-48).
+- The query that fails on `computed_at = CURRENT_DATE` is not in this repository or its history (AF-20261222-49).
+- Evening run of 2026-12-22 read back: -12, -13, -15, -16 and -22 closed. "Alpha vs Nifty" at 5 sessions now reads -0.84, not -1.11. Every trial ranking is still below zero after costs.
+- After the 00:37 IST restart on 2026-12-23: the index filter works (-50 closed). The first Decision Matrix request still took 18 s, so its query was rewritten to pick the keys first (-52).
+
+## 2026-12-23 (Claude, cloud) - the failing database query was our own tests
+
+- The 428 `text = date` errors were one stray query and 427 from `test_outcome_resolver.py`, whose fixtures stored dates as text. The batch path had gone untested there. Fixed (AF-20261222-49, first recorded with the wrong cause).
+- 2026-12-23: nine new advisories stopped CI. Four packages updated and `cheerio` removed (AF-20261223-01); production needs `npm install` before its next restart.
+
+## 2026-12-23 (Claude, cloud) - renamed companies counted once: accuracy did not change
+
+- The full before-and-after comparison ran on production, read-only (AF-20261222-10, closed): breakout AUC 0.6520 to 0.6522 held out, momentum and book to price within 0.07 points a period, no t crossed 2. The fix corrects the data; it is not an edge.
+- `movement_predictor` had the same double count and now uses the same drop. Its next scheduled training picks it up.
+- The comparison's memory fell from 8.5 GB to under 3 GB by reading `stock_ohlcv` in pieces and holding each ticker and date string once.
+
+## 2026-12-23 (Claude, cloud) - retired optimisers still reported stale (AF-20261222-80)
+
+PR 174 took `strategy-optimizer` and `backtest-optimizer` off the schedule but left them out of `decommissionedJobs`, so `getStaleJobs()` warned about them every hour after the 00:37 IST restart. Added both, with a test that failed first. -80 and -81 are closed on production reads; -82 and -83 wait for the owner's `.env` settings.
+
+## 2026-12-23 (Claude, cloud) - plan alerts read back live; a split was reported as a stop
+
+- PR 169 works in production: 4 messages by 11:31 IST, all accepted, nothing repeated (AF-20261222-61 closed). The overnight-news case has not occurred yet, so AF-20261222-60 stays open.
+- Bosch went ex-split and ex-bonus that day and was reported as opened below its stop. Alerts and Best Picks now say the levels no longer apply (AF-20261223-10). "Stocks to buy" articles are no longer sent as bad news (AF-20261223-11).

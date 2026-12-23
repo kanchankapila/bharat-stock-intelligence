@@ -144,7 +144,7 @@ Tests: `src/server/tests/test_analyst_estimates_snapshot.py` (24 cases).
 |---|---|---|
 | Quarterly cash-flow (OCF/FCF…) | **FinStack MCP** (§2) | Only real quarterly CF feed; partial NSE coverage, per-row currency |
 | Annual cash-flow (6y) | ET harvest (§4) | Automatic, already flowing |
-| Quarterly revenue/EPS/growth history (deep, 2005+) | **DalalOS table** (§3) | Largest, deepest; extend via MCP bridge |
+| Quarterly revenue/EPS/growth history (deep, 2005+) | `dalalos_financial_trends_history` (§3; the data is MarketsMojo's) | Largest, deepest; extend by re-running `backfill_financial_trends_all.py` |
 | Analyst targets/consensus/forward EPS | **Hybrid engine** (§5) | Fastest (2.6 min), widest coverage, daily |
 | Revenue estimates next-period | MC fallback inside hybrid | Only source carrying them |
 | New source onboarding / failing feed alternate | **Discovery registries** | Follow `.claude/rules/data-sources.md`; `market_endpoint_registry` and `url_endpoints` record historical evidence, not guaranteed live endpoints |

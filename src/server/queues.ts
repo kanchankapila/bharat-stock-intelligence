@@ -131,7 +131,7 @@ export { QUEUE_CONFLUENCE_COMPUTE, QUEUE_CONFLUENCE_OUTCOMES } from './jobs/conf
 export { QUEUE_JOB_DIGEST, QUEUE_RECOMMENDATIONS_DIGEST } from './jobs/digests.jobs';
 export const QUEUE_OHLCV_BACKFILL       = 'ohlcv-backfill';
 export const QUEUE_UNIFIED_RANKER       = 'unified-ranker';
-export { QUEUE_AGENT_DATA_SCIENTIST, QUEUE_AGENT_STRATEGIST, QUEUE_AGENT_AUDITOR, QUEUE_AGENT_OPTIMIZER } from './jobs/agents.jobs';
+export { QUEUE_AGENT_DATA_SCIENTIST, QUEUE_AGENT_STRATEGIST, QUEUE_AGENT_AUDITOR, QUEUE_AGENT_OPTIMIZER, QUEUE_AGENT_MORNING_ALPHA } from './jobs/agents.jobs';
 export const QUEUE_QUANT_EOD_SYNC = 'quant-eod-sync';
 export const QUEUE_TRENDLYNE_DAILY_FETCH = 'trendlyne-daily-fetch';
 export const QUEUE_LIVE_SCREENER_COLLECT = 'live-screener-collect';
@@ -229,10 +229,12 @@ export let agentDataScientistQueue: Queue | null = null;
 export let agentStrategistQueue:    Queue | null = null;
 export let agentAuditorQueue:       Queue | null = null;
 export let agentOptimizerQueue:     Queue | null = null;
+export let agentMorningAlphaQueue:  Queue | null = null;
 let agentDataScientistWorker: Worker | null = null;
 let agentStrategistWorker:    Worker | null = null;
 let agentAuditorWorker:       Worker | null = null;
 let agentOptimizerWorker:     Worker | null = null;
+let agentMorningAlphaWorker:  Worker | null = null;
 export let unifiedRankerQueue: Queue | null = null;
 export let unifiedRankerWorker: Worker | null = null;
 let trendlyneChecklistCycleQueue: Queue | null = null;
@@ -747,6 +749,11 @@ async function processMlDailyOps(job: Job): Promise<{ success: boolean; skipped?
   // Surveillance gate: ASM/GSM flags → nse_stocks and technical_signals.asm_flag/gsm_stage.
   await runPython('asm_gsm_fetcher.py', [], 2 * 60_000)
     .catch(e => T.fail('asm_gsm_fetcher', e));
+
+  // NSE's official trading-holiday list -> market_holidays (AF-20261221-09). Daily, because NSE
+  // publishes the next year in December without a fixed date and moves moon-dependent holidays later.
+  await runPython('nse_holiday_fetcher.py', [], 60_000)
+    .catch(e => T.fail('nse_holiday_fetcher', e));
 
   // Trailing chandelier stop ratchet for live ACTIVE positions (Finding #29, 2026-07-28
   // full-stack audit) -- the correct trailing-stop formula already proven in
@@ -1762,7 +1769,7 @@ async function processMlWeeklyData(_job: Job): Promise<{ success: boolean; skipp
 // ─── DL Python runner ────────────────────────────────────────────────────────
 
 async function processMlWeeklyRetrain(_job: Job): Promise<{ success: boolean; skipped?: boolean; failedSteps?: string[] }> {
-  // Dashboard sub-tasks (ml-ensemble-train, strategy-optimizer) run under T.run so their monitor
+  // Dashboard sub-tasks (ml-ensemble-train) run under T.run so their monitor
   // state reflects the REAL outcome via T.finish() — not the blanket 'success' the completed
   // handler used to stamp. Untracked steps stay best-effort with console.warn.
   const T = new StepTracker('ml-weekly-retrain');
@@ -1785,7 +1792,7 @@ async function processMlWeeklyRetrain(_job: Job): Promise<{ success: boolean; sk
   // T.run (not a bare .catch), ml-promotion-gate-review 2026-08-19: exit_policy writes a
   // promotion decision to model_registry on every run, and this step's --train call has already
   // timed out silently in production (2026-08-17) with nothing surfacing it beyond this log line
-  // -- same fix already applied to ml-ensemble-train/strategy-optimizer/backtest-optimizer below.
+  // -- same fix already applied to ml-ensemble-train below.
   // 2026-08-29: hit the 45min ceiling again (bumped from 20min just 5 days earlier, 2026-08-24)
   // -- the real fix is exit_policy.py's own MAX_TRAINING_ROWS cap (added this session, keeps its
   // query's row count roughly flat instead of growing every week); this bump to 60min is a
@@ -1818,22 +1825,10 @@ async function processMlWeeklyRetrain(_job: Job): Promise<{ success: boolean; sk
   // cs-ranker-train REMOVED 2026-08-31 alongside the daily score and the blend weight:
   // training a model whose live CV AUC (0.176) is worse than a coin flip only spends
   // the weekly Python-slot budget to reproduce the same verdict.
-  // 2026-08-29 (AF-20260829-30/45): 30min was too tight for max_iterations=300's default grid
-  // search, not (only) a symptom of concurrent load as first suspected -- live-timed standalone
-  // under LOW contention (no other heavy jobs running): still executing, real CPU burn confirmed
-  // via the OS process table (not idle/hung), past 30min with no sign of a stuck connection.
-  // Bumped to match backtest_optimizer.py's sibling budget one line below, a similarly-shaped
-  // grid-search step in the same weekly pipeline.
-  // 2026-09-15: hit 20GB memory ceiling at 60min on 2026-09-14. PIT alignment fix reduced
-  // the Cartesian product from 13.5M rows, but under contention the process still peaks near
-  // the ceiling. 90min gives headroom for the slower post-PIT-fix runtime + contention.
-  await T.run('strategy-optimizer', () => runPython('strategy_optimizer.py', [], 90 * 60_000));
+  // strategy-optimizer and backtest-optimizer left this schedule 2026-12-22 (AF-20261222-80): they
+  // rewrote live weights and thresholds from past data with no forward test. Both still run by hand.
   await runPython('backtester.py', ['--start', '2023-01-01'], 30 * 60_000)
     .catch(e => T.fail('backtester', e));
-  // Backtest-driven strategy parameter tuning (holdout-gated inside the script itself).
-  // Keeps app_settings.optimal_* fresh only when out-of-sample Sharpe improves.
-  await T.run('backtest-optimizer', () => runPython('backtest_optimizer.py', ['--window', '365'], 60 * 60_000))
-    .catch(e => T.fail('backtest_optimizer', e));
   // 15min, EXPLICIT -- both calls previously omitted the third arg and inherited runPython's
   // 5-min default. 2026-09-26 12:37Z the h=15 pass was killed at exactly 300,000ms mid-run
   // (114k outcome rows) -> 'weekly performance_tracker(15)' failed -> whole job DEGRADED;
@@ -3381,6 +3376,7 @@ export async function initQueues(): Promise<boolean> {
     ({ queue: agentStrategistQueue, worker: agentStrategistWorker } = agentJobs.strategist);
     ({ queue: agentAuditorQueue, worker: agentAuditorWorker } = agentJobs.auditor);
     ({ queue: agentOptimizerQueue, worker: agentOptimizerWorker } = agentJobs.optimizer);
+    ({ queue: agentMorningAlphaQueue, worker: agentMorningAlphaWorker } = agentJobs.morningAlpha);
 
     const syncJobs = await registerSyncJobs(connection);
     ({ queue: screenerPerfQueue, worker: screenerPerfWorker } = syncJobs.screenerPerf);
@@ -3856,10 +3852,12 @@ export async function shutdownQueues(): Promise<void> {
     agentStrategistWorker?.close(),
     agentAuditorWorker?.close(),
     agentOptimizerWorker?.close(),
+    agentMorningAlphaWorker?.close(),
     agentDataScientistQueue?.close(),
     agentStrategistQueue?.close(),
     agentAuditorQueue?.close(),
     agentOptimizerQueue?.close(),
+    agentMorningAlphaQueue?.close(),
     unifiedRankerWorker?.close(),
     unifiedRankerQueue?.close(),
     liveScreenerCollectWorker?.close(),

@@ -221,7 +221,7 @@ function ExpandedRow({ r, onSelectStock }: { r: SignalRow; onSelectStock: (s: st
 
   return (
     <tr>
-      <td colSpan={11} className="px-4 pb-4 pt-0 bg-slate-900/60">
+      <td colSpan={10} className="px-4 pb-4 pt-0 bg-slate-900/60">
         <div className="v1-card p-4 space-y-4">
           {/* Signal details */}
           <div className="space-y-2">
@@ -542,8 +542,8 @@ export function DailySignals({ onSelectStock, watchlist = [], onToggleWatchlist 
           </h2>
           <p className="text-slate-400 text-sm mt-1">
             {totalToday > 0
-              ? `${totalToday} setups detected today across all NSE stocks`
-              : 'Scan runs daily at 8:30 AM IST — 12 pattern types across all NSE stocks'}
+              ? `${totalToday} setups in the latest scan across all NSE stocks`
+              : 'Scan runs every 30 minutes in market hours and again in the evening'}
           </p>
         </div>
         <div className="flex items-center gap-2 shrink-0">
@@ -926,9 +926,9 @@ export function DailySignals({ onSelectStock, watchlist = [], onToggleWatchlist 
       {!isLoading && !error && totalToday === 0 && (
         <div className="flex flex-col items-center py-24 gap-4 text-center">
           <Zap className="w-12 h-12 text-slate-300" />
-          <p className="text-slate-200 font-bold">No signals computed yet for today</p>
+          <p className="text-slate-200 font-bold">No signals in the latest scan</p>
           <p className="text-slate-400 text-sm max-w-sm">
-            The scanner runs automatically at 8:30 AM IST. You can also trigger it manually via the Rescan button.
+            The scanner runs every 30 minutes in market hours. You can also trigger it manually via the Rescan button.
           </p>
         </div>
       )}
@@ -949,7 +949,6 @@ export function DailySignals({ onSelectStock, watchlist = [], onToggleWatchlist 
                 <SortTh label="RSI"      sortKey="rsi"          sort={sort} onSort={toggleSort} />
                 <SortTh label="Vol Ratio" sortKey="volume_ratio" sort={sort} onSort={toggleSort} />
                 <th className="text-left py-2 px-3 text-[10px] font-bold font-display uppercase tracking-wider text-slate-400">SMA200</th>
-                <th className="text-left py-2 px-3 text-[10px] font-bold font-display uppercase tracking-wider text-slate-400">AI</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/40">
@@ -1026,11 +1025,6 @@ export function DailySignals({ onSelectStock, watchlist = [], onToggleWatchlist 
                       {r.above_sma200
                         ? <CheckCircle2 className="w-4 h-4 text-emerald-400" />
                         : <TrendingDown className="w-4 h-4 text-rose-500/50" />}
-                    </td>
-                    <td className="py-2.5 px-3">
-                      {r.ai_insight
-                        ? <span title="AI insight available"><Target className="w-4 h-4 text-indigo-400" /></span>
-                        : <span className="text-slate-300">—</span>}
                     </td>
                   </tr>
                   {expanded === r.symbol && (

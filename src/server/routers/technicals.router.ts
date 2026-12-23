@@ -2,13 +2,13 @@ import { z } from "zod";
 import { dbGet, dbAll } from "../dbAsync";
 import { fetchTechIndicators, fetchTechnicalTrends, fetchMCTechTrendsAllSegments } from "../marketData";
 import { getCachedScan, runTechnicalScan } from "../technicalScanner";
-import { getLatestRSIForSymbols } from "../technicalSignalsService";
+import { getLatestRSIForSymbols, inferSetupDirection } from "../technicalSignalsService";
 import { getSymbolFromMcsymbol } from "../stockMapping";
 import { alphaQuant } from "../alphaQuantClient";
 import { router, publicProcedure, adminProcedure } from "../trpc";
 import { TRPCError } from "@trpc/server";
 import { fetchWithCache } from "../cacheService";
-import { LATEST_COMPLETE_TS_DATE_SQL, ML_RANK_PCT_SQL, mlRankPctFor } from "../technicalSignalsDate";
+import { LATEST_COMPLETE_TS_DATE_SQL, latestCompleteSignalDate, ML_RANK_PCT_SQL, mlRankPctFor, isListedEquitySql } from "../technicalSignalsDate";
 
 // Next calendar day (UTC) as a 'YYYY-MM-DD' string, used to build a half-open [d, d+1) range
 // for getTechnicalConfluenceSignals below -- extracted so month/year-boundary correctness is
@@ -105,18 +105,15 @@ export const technicalsRouter = router({
       limit:         z.number().min(1).max(100).default(50),
     }))
     .query(async ({ input }) => {
-      let d = input.date;
-      if (!d) {
-        const maxRow = await dbGet<{ d: string }>('SELECT MAX(date) as d FROM technical_signals');
-        d = maxRow?.d ?? new Date().toISOString().slice(0, 10);
-      }
+      const d = input.date ?? await latestCompleteSignalDate();
+      if (!d) return [];
       // Exclusive upper bound, computed in JS so the query below needs no in-SQL date
       // arithmetic and stays identical across both dialects.
       const dExclusive = nextCalendarDayUTC(d);
-      return dbAll<any>(`
+      const rows = await dbAll<any>(`
         WITH scored AS (
           SELECT
-            ts.symbol, ns.name, ns.sector,
+            ts.symbol, ns.name, ns.sector, ts.date::text AS signal_date, ts.signals_json,
             ts.signal_score, ts.win_probability,
             cs.confluence_score, cs.conviction_level,
             ts.cmp, ts.stop_loss, ts.targets,
@@ -154,13 +151,21 @@ export const technicalsRouter = router({
             LIMIT 1
           ) cs ON true
           WHERE ts.date = ?
+            AND ${isListedEquitySql('ts.symbol')}
             AND COALESCE(cs.confluence_score, 0) >= ?
         )
         SELECT * FROM scored
         WHERE confluence_composite_score >= ?
         ORDER BY NULLIF(confluence_composite_score, 'NaN'::float8) DESC
-        LIMIT ?
-      `, [d, dExclusive, d, input.minConfluence, input.minUnified, input.limit]);
+      `, [d, dExclusive, d, input.minConfluence, input.minUnified]);
+      // signal_score counts bearish patterns too, and a short setup has its stop above the price.
+      // This is a buy list, so a row whose own patterns say short does not belong on it.
+      return rows
+        .filter(({ signals_json }) => {
+          try { return inferSetupDirection(JSON.parse(signals_json || '[]')) === 'long'; } catch { return true; }
+        })
+        .slice(0, input.limit)
+        .map(({ signals_json: _signals, ...row }) => row);
     }),
 
   getSignalDates: publicProcedure

@@ -38,14 +38,17 @@ describe('dependency security and test-runner migration', () => {
     expect(live).not.toHaveProperty('globalSetup');
   });
 
-  it('locks only patched copies of parse5 and cron-parser', () => {
+  it('locks only patched copies of packages that had an advisory', () => {
     const at = (v, major, minor, patch) => {
       const [a, b, c] = v.split('.').map(Number);
       return a > major || (a === major && (b > minor || (b === minor && c >= patch)));
     };
     const copies = name => Object.entries(lock.packages).filter(([p]) => p.endsWith(`node_modules/${name}`));
-    for (const [name, ...min] of [['parse5', 8, 1, 1], ['cron-parser', 5, 10, 1]]) {
-      expect(copies(name).length).toBeGreaterThan(0);
+    // AF-20261223-01: the last four. parse5 left the tree with cheerio, so it is only barred from coming back unpatched.
+    expect(copies('cheerio')).toEqual([]);
+    for (const [name, ...min] of [['parse5', 8, 1, 1], ['cron-parser', 5, 10, 1], ['axios', 1, 21, 0],
+      ['domutils', 4, 0, 3], ['es-toolkit', 1, 53, 1], ['hono', 4, 13, 26]]) {
+      if (name !== 'parse5') expect(copies(name).length, name).toBeGreaterThan(0);
       expect(copies(name).filter(([, p]) => !at(p.version, ...min)).map(([path]) => path)).toEqual([]);
     }
   });

@@ -210,4 +210,97 @@ describe('WATCHED_PLANS_SQL: a published top-tier Buy is watched until its own s
     expect(msg).toContain(`*WPRE* Stop touched today: plan invalid (plan of ${(await dbAll<{ d: string }>(
       `SELECT (((now() AT TIME ZONE 'Asia/Kolkata')::date) - 2)::text AS d`))[0].d})`);
   });
+
+  /** One published plan in its entry zone, with nothing sent today and no news. */
+  async function onePlan(quote: Record<string, number>) {
+    const today = (await dbAll<{ t: string }>(`SELECT ((now() AT TIME ZONE 'Asia/Kolkata')::date)::text AS t`))[0].t;
+    await dbRun(`DELETE FROM "${SCHEMA}".unified_recommendations WHERE symbol <> 'WCUR'`);
+    await dbRun(`DELETE FROM "${SCHEMA}".news_sentiment_items`);
+    await dbRun(`DELETE FROM "${SCHEMA}".app_settings WHERE key = ?`, [`plan_guard_alerted:${today}`]);
+    const at = (hhmm: string) => new Date(`${today}T${hhmm}:00+05:30`);
+    const live = (q: Record<string, number>) => mockLive.mockResolvedValue({
+      asOf: at('09:20').toISOString(), marketOpen: true,
+      quotes: new Map([['WCUR', { symbol: 'WCUR', changePct: 0, prevClose: 100, ...q }]]),
+    });
+    live(quote);
+    return { at, live };
+  }
+
+  it('alerts bearish news from the night between publication and the session (AF-20261222-60)', async () => {
+    const { sendPlanGuardAlerts } = await import('../planGuardAlerts');
+    const { at } = await onePlan({ price: 106, open: 101, high: 107, low: 100 });
+    mockSend.mockResolvedValue(true);
+    // The plan went out at 22:30 the evening before; one headline came before it and one 30 minutes after it.
+    await dbRun(
+      `INSERT INTO "${SCHEMA}".news_sentiment_items (id, title, source, published_at, sentiment, impact, symbols_json)
+       SELECT v.id, v.title, 't', generated_at + v.mins * interval '1 minute', 'BEARISH', 'HIGH', '["WCUR"]'
+         FROM "${SCHEMA}".unified_recommendations,
+              (VALUES ('n1', 'WCUR auditor resigns', 30), ('n0', 'WCUR old warning', -30)) AS v(id, title, mins)
+        WHERE symbol = 'WCUR'`);
+    await sendPlanGuardAlerts(at('11:00'));
+    expect(mockSend).toHaveBeenCalledTimes(1);
+    expect(String(mockSend.mock.calls[0][0])).toContain('WCUR auditor resigns');
+    expect(String(mockSend.mock.calls[0][0])).not.toContain('WCUR old warning');
+  });
+
+  it('sends an alert again on the next run when Telegram refused it, and only then (AF-20261222-61)', async () => {
+    const { sendPlanGuardAlerts } = await import('../planGuardAlerts');
+    const { at } = await onePlan({ price: 96, open: 99, high: 99.5, low: 94.5 });
+    mockSend.mockResolvedValueOnce(false).mockResolvedValue(true);
+    expect((await sendPlanGuardAlerts(at('11:00'))).sent).toBe(0);
+    expect((await sendPlanGuardAlerts(at('11:15'))).sent).toBe(1);
+    expect((await sendPlanGuardAlerts(at('11:30'))).sent).toBe(0);
+    expect(mockSend).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps the opening summary for a later run when no pick was in its zone at 09:15 (AF-20261222-61)', async () => {
+    const { sendPlanGuardAlerts } = await import('../planGuardAlerts');
+    const { at, live } = await onePlan({ price: 106, open: 101, high: 107, low: 101 });
+    mockSend.mockResolvedValue(true);
+    await sendPlanGuardAlerts(at('09:15'));
+    expect(mockSend).not.toHaveBeenCalled();
+    live({ price: 101, open: 101, high: 107, low: 100 });
+    await sendPlanGuardAlerts(at('09:30'));
+    await sendPlanGuardAlerts(at('09:45'));
+    expect(mockSend).toHaveBeenCalledTimes(1);
+    expect(String(mockSend.mock.calls[0][0])).toContain('Market-Open Actionable Check');
+  });
+
+  it('does not call a split or bonus a stop hit, and says the levels no longer apply (AF-20261223-10)', async () => {
+    const { sendPlanGuardAlerts } = await import('../planGuardAlerts');
+    // Stop 95, and the stock opens at 5 after a 1:20 split: Bosch on 2026-12-23.
+    const { at } = await onePlan({ price: 5, open: 5.1, high: 5.2, low: 4.9 });
+    mockSend.mockResolvedValue(true);
+    await dbRun(`DELETE FROM "${SCHEMA}".corporate_actions WHERE symbol = 'WCUR'`);
+    await dbRun(`INSERT INTO "${SCHEMA}".corporate_actions (symbol, ex_date, action_type)
+                 VALUES ('WCUR', (now() AT TIME ZONE 'Asia/Kolkata')::date, 'SPLIT')`);
+    await sendPlanGuardAlerts(at('09:30'));
+    const msg = mockSend.mock.calls.map((c) => String(c[0])).join('\n');
+    expect(msg).toContain('*WCUR* Split or bonus since this plan');
+    expect(msg).not.toContain('below the stop');
+  });
+
+  it('still reports a stop when the split was before the plan or is only due later (AF-20261223-10)', async () => {
+    const { sendPlanGuardAlerts } = await import('../planGuardAlerts');
+    const { at } = await onePlan({ price: 96, open: 99, high: 99.5, low: 94.5 });
+    mockSend.mockResolvedValue(true);
+    await dbRun(`DELETE FROM "${SCHEMA}".corporate_actions WHERE symbol = 'WCUR'`);
+    await dbRun(`INSERT INTO "${SCHEMA}".corporate_actions (symbol, ex_date, action_type)
+                 SELECT 'WCUR', (now() AT TIME ZONE 'Asia/Kolkata')::date + v.d, v.a FROM (VALUES (-1, 'SPLIT'), (1, 'BONUS'), (0, 'DIVIDEND')) AS v(d, a)`);
+    await sendPlanGuardAlerts(at('11:00'));
+    expect(String(mockSend.mock.calls[0][0])).toContain('*WCUR* Stop touched today');
+    await dbRun(`DELETE FROM "${SCHEMA}".corporate_actions WHERE symbol = 'WCUR'`);
+  });
+
+  it('shows the same split or bonus state on Best Picks (AF-20261223-10)', async () => {
+    const { createCallerFactory } = await import('../trpc');
+    const { commandCenterRouter } = await import('../routers/commandCenter.router');
+    await onePlan({ price: 5, open: 5.1, high: 5.2, low: 4.9 });
+    await dbRun(`DELETE FROM "${SCHEMA}".corporate_actions WHERE symbol = 'WCUR'`);
+    await dbRun(`INSERT INTO "${SCHEMA}".corporate_actions (symbol, ex_date, action_type)
+                 VALUES ('WCUR', (now() AT TIME ZONE 'Asia/Kolkata')::date, 'BONUS')`);
+    const { picks } = await createCallerFactory(commandCenterRouter)({} as any).getBuyRecommendations({ conviction: 'ALL' });
+    expect((picks.find((x: any) => x.symbol === 'WCUR') as any).liveCheck.state).toBe('PRICE_SCALE_CHANGED');
+    await dbRun(`DELETE FROM "${SCHEMA}".corporate_actions WHERE symbol = 'WCUR'`);
+  });
 });

@@ -145,13 +145,13 @@ def pg_conn(pg_schema):
     # ambient env var, so it must force that branch for its own lifetime -- otherwise `?`
     # placeholders reach psycopg2 untranslated and every query fails. Restored on teardown so
     # this fixture can't leak the dialect into an unrelated test that runs afterward.
-    from sqlalchemy import create_engine, text
+    from sqlalchemy import create_engine
     from db_compat import ConnWrapper
 
     _, schema = pg_schema
-    dsn = _pg_dsn()
-    url = f"postgresql+psycopg2://{dsn['user']}:{dsn['password']}@{dsn['host']}:{dsn['port']}/{dsn['dbname']}"
-    engine = create_engine(url, future=True)
+    # The schema is a connection option, not a SET: a rollback in the code under test undoes a SET made
+    # in the same transaction and puts "$user", public back (AF-20261223-32).
+    engine = create_engine(_sa_url(schema), future=True)
     sa_conn = engine.connect()
     # NO `public` -- same rule and same reason as pg_schema above. This fixture is the MORE
     # dangerous of the two: it is what fetcher tests use, and fetchers WRITE. `pg_schema`'s
@@ -162,7 +162,6 @@ def pg_conn(pg_schema):
     # `post_exit_symbols(pg_conn)` returned live production symbols from a schema that had no
     # nse_universe_history at all. Both fixtures are now asserted by
     # tests/test_pg_schema_isolation.py.
-    sa_conn.execute(text(f'SET search_path TO "{schema}"'))
 
     previous = os.environ.get("USE_POSTGRES")
     os.environ["USE_POSTGRES"] = "true"

@@ -64,9 +64,8 @@ export async function initCache(): Promise<boolean> {
 
 // ─── In-memory fallback ──────────────────────────────────────────────────────
 
-// `parsed` keeps the live object so hot-path reads skip JSON.parse entirely.
-// `data` is the serialised string used only when writing to Redis.
-interface MemEntry { data: string; parsed: unknown; expires: number }
+// Holds the live object so hot-path reads skip JSON.parse entirely.
+interface MemEntry { parsed: unknown; expires: number }
 const memCache = new Map<string, MemEntry>();
 
 function memGet<T>(key: string): T | null {
@@ -78,10 +77,20 @@ function memGet<T>(key: string): T | null {
 
 function memSet(key: string, value: unknown, ttlSeconds: number): void {
   memCache.set(key, {
-    data: JSON.stringify(value),
     parsed: value,
     expires: Date.now() + ttlSeconds * 1000,
   });
+}
+
+// Once Redis holds a value, this process needs its own copy only for bursts of reads. Keeping it for
+// the full TTL pinned every 12-hour per-stock payload in the server for half a day after one page view.
+const L1_MAX_SECONDS_WHEN_IN_REDIS = 300;
+
+function memShorten(key: string, value: unknown, maxSeconds: number): void {
+  const entry = memCache.get(key);
+  // A newer write may have replaced the entry while Redis was answering.
+  if (entry?.parsed !== value) return;
+  entry.expires = Math.min(entry.expires, Date.now() + maxSeconds * 1000);
 }
 
 // Evict expired keys periodically to avoid unbounded memory growth
@@ -124,6 +133,7 @@ export async function cacheSet(key: string, value: unknown, ttlSeconds: number):
   if (redisAvailable && redis) {
     try {
       await redis.setex(key, ttlSeconds, JSON.stringify(value));
+      memShorten(key, value, L1_MAX_SECONDS_WHEN_IN_REDIS);
     } catch {
       // L1 already updated — Redis write failure must not surface as a cache miss
     }

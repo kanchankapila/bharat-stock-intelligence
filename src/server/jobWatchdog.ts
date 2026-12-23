@@ -226,7 +226,7 @@ export async function checkAndAlertLateJobs(now: Date = new Date()): Promise<voi
  */
 export async function checkAndAlertStaleScripts(now: Date = new Date()): Promise<void> {
   const startOfToday = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
-  const statuses = await getSystemStatus(now);
+  const statuses = await getSystemStatus(now, { withStats: false });
   for (const s of statuses) {
     if (!s.critical) continue;
     if (s.runState !== 'stale' && s.runState !== 'failed') continue;
@@ -258,7 +258,7 @@ export async function checkAndAlertStaleScripts(now: Date = new Date()): Promise
  */
 export async function checkAndAlertDataQuality(now: Date = new Date()): Promise<void> {
   const startOfToday = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
-  const results = await runDataQualityChecks(now);
+  const results = await runDataQualityChecks(now, { reuseRecentPasses: true });
   for (const r of results) {
     if (!r.critical) continue;
     if (r.status !== 'fail' && r.status !== 'error') continue;
@@ -418,7 +418,7 @@ export async function buildDailyDigest(now: Date = new Date()): Promise<string> 
   const lateByName = new Map(late.map(l => [l.job, l]));
   const scheduledRegistry = JOB_REGISTRY.filter(j => j.cronPattern || j.everyMs);
   const eventDriven = JOB_REGISTRY.filter(j => !j.cronPattern && !j.everyMs);
-  const scriptStatuses = await getSystemStatus(now);
+  const scriptStatuses = await getSystemStatus(now, { withStats: false });
   const dqResults = await getLatestDataQualityResults();
 
   // Holiday context (2026-09-14): on a closed-session weekday the whole skip family was

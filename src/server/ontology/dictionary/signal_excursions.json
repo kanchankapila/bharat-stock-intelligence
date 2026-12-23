@@ -125,11 +125,11 @@
    "caveat": null
   },
   "vol_rank": {
-   "meaning": "Volatility rank at entry.",
+   "meaning": "Volatility rank at entry: percentile of the entry-time ATR within its trailing 20-session ATR history (exit_labeler.compute_vol_rank).",
    "unit": "0-1",
    "terminology": "volatility rank",
    "reference": null,
-   "caveat": null
+   "caveat": "The one column of this labels table that is a legitimate feature: it uses only bars before the signal date, and ml_ensemble trains on it (recomputed live by _enrich_vol_rank for pending signals). Every other column here is an outcome. 0.5 means not enough history, not mid volatility."
   }
  }
 }

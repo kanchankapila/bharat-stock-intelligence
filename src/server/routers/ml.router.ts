@@ -610,14 +610,14 @@ export const mlRouter = router({
     .input(z.object({
       horizonDays: z.union([z.literal(5), z.literal(15)]).default(15),
       iterations:  z.number().min(50).max(1000).default(300),
-      apply:       z.boolean().default(true),
+      apply:       z.boolean().default(false),
     }).optional())
     .mutation(async ({ input }) => {
       try {
         const data = await alphaQuant.optimize({
           horizon_days: input?.horizonDays ?? 15,
           iterations:   input?.iterations ?? 300,
-          apply:        input?.apply ?? true,
+          apply:        input?.apply ?? false,
         });
         return { message: 'Optimization completed', improvement: data.improvement_pct };
       } catch (err: any) {

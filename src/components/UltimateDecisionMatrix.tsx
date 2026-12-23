@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { mlRankLabel, ML_RANK_TOOLTIP } from '../lib/format';
+import { positionRisk } from '../lib/positionRisk';
 import { LegacyScoreBanner } from './CanonicalSourceNote';
 import { parseDecisionMatrixInputs, buildMatrixItems } from './decisionMatrixInputs';
 import { TermText } from './TermText';
@@ -90,20 +91,12 @@ export const UltimateDecisionMatrix: React.FC<Props> = ({
 
   const topPicks = useMemo(() => [...combinedItems].sort((a, b) => (b.score ?? -1) - (a.score ?? -1)).slice(0, 3), [combinedItems]);
 
-  const calcResult = useMemo(() => {
-    const maxRiskAmount = (calcPortfolioSize * calcRiskPct) / 100;
-    const riskPerShare = Math.max(1, Math.abs(calcEntryPrice - calcStopLoss));
-    const sharesCount = Math.floor(maxRiskAmount / riskPerShare);
-    const totalPositionCost = sharesCount * calcEntryPrice;
-    const portfolioAllocPct = (totalPositionCost / calcPortfolioSize) * 100;
-    const rewardPerShare = Math.max(0, calcTargetPrice - calcEntryPrice);
-    const expectedProfit = sharesCount * rewardPerShare;
-    const rrRatio = (rewardPerShare / riskPerShare).toFixed(2);
-    return { maxRiskAmount, riskPerShare, sharesCount, totalPositionCost, portfolioAllocPct, expectedProfit, rrRatio };
-  }, [calcPortfolioSize, calcRiskPct, calcEntryPrice, calcStopLoss, calcTargetPrice]);
+  const calcResult = useMemo(() => positionRisk({
+    portfolio: calcPortfolioSize, riskPct: calcRiskPct, entry: calcEntryPrice, stop: calcStopLoss, target: calcTargetPrice,
+  }), [calcPortfolioSize, calcRiskPct, calcEntryPrice, calcStopLoss, calcTargetPrice]);
 
   return (
-    <div className="min-h-screen bg-[#070b14] text-slate-100 p-4 lg:p-6 font-sans space-y-6">
+    <div className="min-h-screen text-slate-100 p-4 md:p-6 space-y-6">
       <LegacyScoreBanner note="The Decision Matrix synthesizes cross-engine ML models, institutional money flow, F&O positioning, and technical breakout setups into a single unified workspace." />
 
       {/* ── HEADER & TELEMETRY STRIP ─────────────────────────────────── */}
@@ -112,11 +105,11 @@ export const UltimateDecisionMatrix: React.FC<Props> = ({
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-800/60 pb-5">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-widest bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 flex items-center gap-1.5 shadow-[0_0_12px_rgba(6,182,212,0.2)]">
-                <BrainCircuit className="w-3 h-3 text-cyan-400" /> V5 DECISION ENGINE PRO
+              <span className="v1-data-label text-orange-500 tracking-[0.2em] mb-1 flex items-center gap-1.5">
+                <BrainCircuit className="w-3 h-3" /> CROSS-ENGINE DECISION MATRIX
               </span>
             </div>
-            <h1 className="text-2xl lg:text-3xl font-black text-white tracking-tight font-display">
+            <h1 className="v1-title-page">
               Ultimate Decision Intelligence Cockpit
             </h1>
             <p className="text-xs text-slate-400 max-w-2xl">
@@ -356,7 +349,7 @@ export const UltimateDecisionMatrix: React.FC<Props> = ({
                       <th className="py-3.5 px-3 text-center">RANK SCORE</th>
                       <th className="py-3.5 px-3 text-center"><TermText>R:R RATIO</TermText></th>
                       <th className="py-3.5 px-3">TARGET / STOP</th>
-                      <th className="py-3.5 px-4">AI REASONING</th>
+                      <th className="py-3.5 px-4">RATIONALE</th>
                       <th className="py-3.5 px-4 text-right">ACTION</th>
                     </tr>
                   </thead>
@@ -550,17 +543,22 @@ export const UltimateDecisionMatrix: React.FC<Props> = ({
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                 <div className="bg-slate-950 p-4 rounded-xl border border-slate-800">
                   <span className="text-[10px] text-slate-400 font-bold uppercase block font-sans">SHARES TO BUY</span>
-                  <span className="text-2xl font-black text-cyan-400">{calcResult.sharesCount.toLocaleString('en-IN')}</span>
+                  <span className="text-2xl font-black text-cyan-400">{calcResult?.shares.toLocaleString('en-IN') ?? '—'}</span>
                 </div>
                 <div className="bg-slate-950 p-4 rounded-xl border border-slate-800">
-                  <span className="text-[10px] text-slate-400 font-bold uppercase block font-sans">MAX TRADE RISK</span>
-                  <span className="text-2xl font-black text-rose-400">₹{fmt(calcResult.maxRiskAmount, 0)}</span>
+                  <span className="text-[10px] text-slate-400 font-bold uppercase block font-sans">LOSS IF STOPPED</span>
+                  <span className="text-2xl font-black text-rose-400">{calcResult ? `₹${fmt(calcResult.riskAmount, 0)}` : '—'}</span>
                 </div>
                 <div className="bg-slate-950 p-4 rounded-xl border border-slate-800">
-                  <span className="text-[10px] text-slate-400 font-bold uppercase block font-sans">EXPECTED PROFIT</span>
-                  <span className="text-2xl font-black text-emerald-400">₹{fmt(calcResult.expectedProfit, 0)}</span>
+                  <span className="text-[10px] text-slate-400 font-bold uppercase block font-sans">PROFIT IF TARGET HIT</span>
+                  <span className="text-2xl font-black text-emerald-400">{calcResult ? `₹${fmt(calcResult.profitAtTarget, 0)}` : '—'}</span>
                 </div>
               </div>
+              <p className="text-xs text-slate-400 font-sans">
+                {!calcResult
+                  ? 'Enter a stop below the entry price. This sizes a cash purchase only.'
+                  : `Costs ₹${fmt(calcResult.cost, 0)}${calcResult.cappedByCash ? ', limited by the portfolio size, so less than the chosen risk is used' : ''}. Before brokerage and taxes; a gap can fill below the stop.`}
+              </p>
             </div>
           </motion.div>
         )}

@@ -78,7 +78,7 @@ Each of these has bitten this repo **more than once**. Full signatures in
 
 | Symptom | Check this first |
 |---|---|
-| Error names a table/column that demonstrably EXISTS | An **earlier swallowed statement** on the same connection. Postgres aborts the whole transaction; `except Exception: pass` does not contain it. `unified_ranker.py` has 33 such handlers — one missing table made it classify the **entire universe as Hold**, print 10 "unavailable" lines, and **exit 0**. Only the FIRST line names a real cause. |
+| Error names a table/column that demonstrably EXISTS | An **earlier swallowed statement** on the same connection. Postgres aborts the whole transaction; `except Exception: pass` does not contain it. `unified_ranker.py` has dozens of `except Exception` handlers — one missing table made it classify the **entire universe as Hold**, print 10 "unavailable" lines, and **exit 0**. Only the FIRST line names a real cause. |
 | One query fails, but many unrelated columns are NULL | A multi-column `SELECT` **aborts entirely** on one bad column. `_log_recommendations` nulled `entry_price`/`target_1-3`/`stop_loss`/`quant_score` for 100% of rows because of one bogus `ORDER BY qs.date`. |
 | A column is NULL platform-wide, but its table looks fresh | Is the writer's step **after a kill point**? `extra_endpoints_fetcher` took 21,461 fresh rows a night while all 14 `ext_*` columns stayed ~0% populated. **A fresh table is not a delivered feature.** |
 | Job reports success but wrote nothing | Skip path falling through to the same `completed` handler as a real run. **6 recurrences**, including the shared `jobs/registerJob.ts` handler that hid failures on `confluence-compute` (marked `critical`). |

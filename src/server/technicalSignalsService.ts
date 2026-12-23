@@ -21,7 +21,7 @@ import { wsSignalService, type SignalAlert } from './websocketService';
 import { fetchDeliveryMap } from './deliveryFetcher';
 import { getAtrBarriers } from './atrBarriers';
 import { telegramService } from './telegramService';
-import { latestBarDate } from './technicalSignalsDate';
+import { latestBarDate, isListedEquitySql } from './technicalSignalsDate';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -1758,6 +1758,7 @@ export async function getTechnicalSignalsForDate(
     FROM technical_signals ts
     LEFT JOIN nse_stocks ns ON ns.symbol = ts.symbol
     WHERE ts.date = ?
+      AND ${isListedEquitySql('ts.symbol')}
       AND ts.signal_score >= ?
       AND (ts.win_probability IS NULL OR COALESCE(ts.calibrated_win_probability, ts.win_probability) >= ?)
     ORDER BY effective_score DESC, ts.signal_score DESC
@@ -1782,13 +1783,12 @@ export async function getSignalSummary(): Promise<{
   if (maxRow?.d) {
     today = maxRow.d;
   }
-  const totalToday = ((await dbGet(
-    `SELECT COUNT(*) as n FROM technical_signals WHERE date = ?`, [today]
-  )) as { n: number }).n;
-
+  // The table holds a row for every scanned stock; score 0 means no pattern fired, so it is not a setup.
   const rows = await dbAll(
-    `SELECT signals_json, signal_score FROM technical_signals WHERE date = ?`, [today]
+    `SELECT signals_json, signal_score FROM technical_signals ts
+      WHERE date = ? AND signal_score > 0 AND ${isListedEquitySql('ts.symbol')}`, [today]
   ) as { signals_json: string; signal_score: number }[];
+  const totalToday = rows.length;
 
   const bySignalType: Record<string, number> = {};
   const byScore: Record<string, number> = { '1-3': 0, '4-6': 0, '7-10': 0 };
@@ -1839,6 +1839,7 @@ export async function getSectorSignalStats(date?: string): Promise<SectorSignalS
     FROM technical_signals ts
     LEFT JOIN nse_stocks ns ON ns.symbol = ts.symbol
     WHERE ts.date = ? AND ts.signal_score >= 2 AND ns.sector IS NOT NULL AND ns.sector != ''
+      AND ${isListedEquitySql('ts.symbol')}
     ORDER BY ts.signal_score DESC
   `, [d]) as {
     symbol: string; signal_score: number; signals_json: string;

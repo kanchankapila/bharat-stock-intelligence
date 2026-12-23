@@ -36,6 +36,7 @@ import urllib.request
 
 from as_of import is_trading_session, logical_trading_date
 from db_compat import execute, executemany, query_all
+from fetch_utils import fetch_ahead
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger(__name__)
@@ -45,6 +46,8 @@ log = logging.getLogger(__name__)
 # fetcher ran later silently overwrite the other's numbers -- the exact collision that hit
 # index_max_pain (migration 1787010000000). See data-sources.md's composite-key rule.
 SOURCE = "moneycontrol"
+
+WORKERS = 4  # each keeps its own pause between stocks; the sibling MoneyControl fetchers run 6 to 12
 
 _EXPIRY_URL = "https://api.moneycontrol.com/mcapi/v1/fno/futures/getExpDts?id={sc_id}"
 _FUTURES_URL = ("https://api.moneycontrol.com/mcapi/v1/fno/futures/getFuturesData"
@@ -273,18 +276,24 @@ def run(symbols: list[str] | None = None, dry_run: bool = False, sleep: float = 
         return 0
 
     rows, pending, written, failed = [], [], 0, 0
-    for i, (sym, sc_id) in enumerate(sorted(mapping.items()), 1):
+
+    def fetch(name: tuple[str, str]) -> list[dict]:
         try:
-            for r in fetch_symbol(sc_id, as_of=as_of):
-                # Not every NSE name has a futures contract; MC answers with an empty payload
-                # for those, which parse_futures already turns into None.
-                r["symbol"] = sym
-                rows.append(r)
-                pending.append(r)
-        except Exception as exc:
+            return fetch_symbol(name[1], as_of=as_of)
+        finally:
+            time.sleep(sleep)
+
+    fetched = fetch_ahead(sorted(mapping.items()), fetch, WORKERS)
+    for i, ((sym, sc_id), contracts, error) in enumerate(fetched, 1):
+        if error:
             failed += 1
-            log.warning("[%d/%d] %s (%s) failed: %s", i, len(mapping), sym, sc_id, exc)
-        time.sleep(sleep)
+            log.warning("[%d/%d] %s (%s) failed: %s", i, len(mapping), sym, sc_id, error)
+        # Not every NSE name has a futures contract; MC answers with an empty payload
+        # for those, which parse_futures already turns into None.
+        for r in contracts or []:
+            r["symbol"] = sym
+            rows.append(r)
+            pending.append(r)
         # Write as we go: a run killed at its budget kept nothing when the only write followed the loop.
         if not dry_run and i % 50 == 0:
             written += write_rows(pending, as_of)

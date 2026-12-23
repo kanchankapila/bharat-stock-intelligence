@@ -132,17 +132,25 @@ def _metrics(d, score, N, min_per_date, min_n):
     d = d.dropna(subset=[score, f"fwd_{N}", f"xs_{N}"])
     if len(d) < min_n:
         return None
-    ics = (
-        d.groupby("date")
-        .apply(lambda g: spearmanr(g[score], g[f"fwd_{N}"])[0]
-               if g[score].nunique() > 3 and len(g) >= min_per_date else np.nan)
-        .dropna()
-    )
+    ics, aucs = {}, []
+    for date, g in d.groupby("date"):
+        if len(g) < min_per_date or g[score].nunique() <= 3:
+            continue
+        ic = spearmanr(g[score], g[f"fwd_{N}"])[0]
+        if np.isnan(ic):
+            continue
+        ics[date] = ic
+        y = (g[f"xs_{N}"] > 0).astype(int)
+        if y.nunique() > 1:
+            aucs.append(roc_auc_score(y, g[score]))
+    ics = pd.Series(ics, dtype=float)
     mic = float(ics.mean()) if len(ics) else float("nan")
-    y = (d[f"xs_{N}"] > 0).astype(int)
-    auc = float(roc_auc_score(y, d[score])) if y.nunique() > 1 else float("nan")
+    # Per session, then averaged: one pooled AUC also rewards a score whose level moves between sessions.
+    auc = float(np.mean(aucs)) if aucs else float("nan")
     ic_p = calibrated_nw(ics.sort_index(), N)["p_cal"]
-    return mic, auc, len(d), int(d["date"].nunique()), int(d["symbol"].nunique()), ic_p
+    # Only sessions that produced an IC are evidence; counting the rest let a thin column clear the
+    # effective-date floor (AF-20261209-27).
+    return mic, auc, len(d), len(ics), int(d["symbol"].nunique()), ic_p
 
 
 def _mean_benchmark(d, score, N, min_per_date, top_k=50):

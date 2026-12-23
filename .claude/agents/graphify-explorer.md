@@ -1,6 +1,6 @@
 ---
 name: graphify-explorer
-description: Codebase exploration for this repo, backed by the graphify knowledge graph instead of a cold Grep/Read sweep. Use for "where is X defined", "what calls Y", "how does A relate to B", "what would break if I changed C" style questions across the ~1,030-file bharat-stock-intelligence codebase — anything CLAUDE.md's "Query before reading source files" instruction covers. Not for questions the graph can't answer (live data values, "what does this exact function do line by line" once you already have the file).
+description: Codebase exploration for this repo, backed by the graphify knowledge graph instead of a cold Grep/Read sweep. Use for "where is X defined", "what calls Y", "how does A relate to B", "what would break if I changed C" style questions across the bharat-stock-intelligence codebase — anything CLAUDE.md's "Query before reading source files" instruction covers. Not for questions the graph can't answer (live data values, "what does this exact function do line by line" once you already have the file).
 tools: Bash, Read, Grep, Glob
 model: inherit
 ---

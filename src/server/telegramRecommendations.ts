@@ -143,6 +143,9 @@ function safePickReason(reason: string | null): string | null {
  */
 const BUY_CLASSIFICATIONS = ['Strong Buy', 'Buy'];
 
+// The latest-day filter below stays on the bare computed_at column: wrapped in substring() it cannot
+// use idx_ur_date_score and read the whole table (up to 31 s per call, 2026-12-22).
+
 export async function fetchLongTermPicks(limit = MAX_PICKS_PER_HORIZON): Promise<Pick[]> {
   const rows = await dbAll<any>(
     `WITH picks AS (
@@ -150,8 +153,7 @@ export async function fetchLongTermPicks(limit = MAX_PICKS_PER_HORIZON): Promise
               entry_zone_low, entry_zone_high, stop_loss, target_1, risk_reward, sector,
               trade_reasoning, screener_names_json, engine_coverage_count, bullish_screener_count, valid_until
          FROM unified_recommendations
-        WHERE substring(computed_at, 1, 10) = (
-                SELECT max(substring(computed_at, 1, 10)) FROM unified_recommendations)
+        WHERE computed_at >= (SELECT substring(max(computed_at), 1, 10) FROM unified_recommendations)
           AND classification IN (?, ?)
           AND valid_until > CURRENT_TIMESTAMP
           AND COALESCE(upper(timeframe), 'POSITIONAL') <> 'INTRADAY'
@@ -218,8 +220,7 @@ export async function fetchUnifiedIntradayPicks(limit = MAX_PICKS_PER_HORIZON): 
             entry_zone_low, entry_zone_high, stop_loss, target_1, risk_reward, sector,
             trade_reasoning, screener_names_json, engine_coverage_count, bullish_screener_count
        FROM unified_recommendations
-      WHERE substring(computed_at, 1, 10) = (
-              SELECT max(substring(computed_at, 1, 10)) FROM unified_recommendations)
+      WHERE computed_at >= (SELECT substring(max(computed_at), 1, 10) FROM unified_recommendations)
         AND classification IN (?, ?)
         AND valid_until > CURRENT_TIMESTAMP
         AND upper(timeframe) = 'INTRADAY'
@@ -370,8 +371,7 @@ export async function buildRecommendationsDigest(
             max(regime) AS regime,
             count(*) FILTER (WHERE classification IN ('Strong Buy', 'Buy')) AS buys
        FROM unified_recommendations
-      WHERE substring(computed_at, 1, 10) = (
-              SELECT max(substring(computed_at, 1, 10)) FROM unified_recommendations)`,
+      WHERE computed_at >= (SELECT substring(max(computed_at), 1, 10) FROM unified_recommendations)`,
   );
 
   return {

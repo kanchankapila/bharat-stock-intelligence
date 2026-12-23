@@ -100,14 +100,14 @@ const IntradayPage: React.FC<{ onSelectStock: (symbol: string) => void }> = ({ o
   const avgRR = sized.length ? sized.reduce((s, r) => s + (r.risk_reward ?? 0), 0) / sized.length : 0;
 
   return (
-    <div className="p-5 md:p-7 space-y-6 min-h-full bg-[#070a12]">
+    <div className="p-4 md:p-6 space-y-6 min-h-full">
       {/* ── Regime banner ───────────────────────────────────────────────── */}
       <div className={cn('relative overflow-hidden rounded-3xl ring-1 bg-slate-900/60 backdrop-blur-xl', tilt.ring)}>
         <div className={cn('absolute inset-0 bg-gradient-to-br pointer-events-none', tilt.grad)} />
         <div className="relative p-6 md:p-8 flex flex-col lg:flex-row lg:items-center gap-8">
           <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.25em] text-slate-400">
-              <Zap className="w-3.5 h-3.5 text-cyan-400" /> Intraday Terminal
+            <div className="v1-data-label text-orange-500 tracking-[0.2em] mb-1 flex items-center gap-2">
+              <Zap className="w-3.5 h-3.5" /> Intraday ranker
               {isLive ? (
                 <span className="inline-flex items-center gap-1.5 ml-2 text-slate-500">
                   <span className={cn('w-2 h-2 rounded-full animate-pulse', tilt.dot)} /> live
@@ -119,10 +119,11 @@ const IntradayPage: React.FC<{ onSelectStock: (symbol: string) => void }> = ({ o
                 </span>
               )}
             </div>
+            <h1 className="v1-title-page">Intraday</h1>
             <div className="mt-3 flex items-end gap-4 flex-wrap">
-              <h1 className={cn('text-5xl md:text-6xl font-black tracking-tight leading-none', tilt.text)}>
+              <div className={cn('font-display text-4xl md:text-5xl font-black tracking-tight leading-none', tilt.text)} title="Intraday regime nowcast">
                 {knownTilt ? tilt.label : 'Unavailable'}
-              </h1>
+              </div>
               <div className="pb-1.5 text-sm text-slate-400">
                 intraday regime nowcast
                 {dailyRegime && (

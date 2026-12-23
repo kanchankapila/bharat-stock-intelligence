@@ -26,7 +26,7 @@ await esbuild.build({ entryPoints: [target], bundle: true, platform: 'node', for
   b.onResolve({ filter: /^\.\/dbAsync$/ }, () => ({ path: 'db', namespace: 'stub' }));
   b.onResolve({ filter: /^\.\/(websocketService|deliveryFetcher|atrBarriers|telegramService|technicalSignalsDate)$/ }, () => ({ path: 'none', namespace: 'stub' }));
   b.onLoad({ filter: /^db$/, namespace: 'stub' }, () => ({ contents: 'const q=globalThis.__af14.all;export const dbAll=q;export const dbGet=async(s,p)=>(await q(s,p))[0];export const dbRun=()=>{throw new Error("read-only")};export const dbTransaction=dbRun;' }));
-  b.onLoad({ filter: /^none$/, namespace: 'stub' }, () => ({ contents: 'export const wsSignalService={},fetchDeliveryMap=0,getAtrBarriers=0,telegramService={},latestBarDate=0;' }));
+  b.onLoad({ filter: /^none$/, namespace: 'stub' }, () => ({ contents: 'export const wsSignalService={},fetchDeliveryMap=0,getAtrBarriers=0,telegramService={},latestBarDate=0,isListedEquitySql=()=>"true";' }));
   b.onLoad({ filter: /technicalSignalsService\.ts$/ }, a => { const s = fs.readFileSync(a.path, 'utf8'); const miss = names.filter(n => !new RegExp(`export (async )?function ${n}\\b`).test(s));
     return { loader: 'ts', contents: s + `\nexport { ${miss.join(', ')} };` }; });
 } }] });

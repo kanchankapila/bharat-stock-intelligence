@@ -7,6 +7,7 @@
                                   official 424.45). --sweep-bhavcopy does it for every MATERIAL bar in a date range
                                   (close or range off by more than 0.5%, or volume off by more than 20%); Yahoo's
                                   habit of rounding volume (14,800,000 against 14,819,413) is left alone.
+                                  --close-floor 0.001 also takes closes off by 0.1-0.5% (AF-20261221-12).
                                   Applied ONLY where the open equals the official open (so the bar is on the raw
                                   basis: a split-adjusted bar's open differs by the factor) and production's range
                                   lies inside the official one. reconcile_stock_ohlcv_from_bhavcopy.py for a past
@@ -17,6 +18,10 @@
                                   one (CCAVENUE 2026-10-13..15 after a 10:1 consolidation): open, high, low x MULT and
                                   volume / MULT, close and the quarantine untouched. A bar whose close/open is not
                                   about MULT is left alone, so a second run changes nothing.
+--official-bars FILE.csv         a reviewed list (columns symbol,date) of bars Yahoo scaled for a later dividend or
+                                  rights issue: the whole official bar replaces ours (AF-20261221-12). A bar is
+                                  refused when it is quarantined, more than 15% off, or has a split, bonus or
+                                  adjustment factor dated after it, because its raw price is then on another basis.
 Quarantined bars are never swept.
 
     python scripts/repair/repair_single_bars.py --bhavcopy-bar GOLDIAM:2026-06-15 \\
@@ -25,6 +30,7 @@ Quarantined bars are never swept.
 """
 from __future__ import annotations
 
+import csv
 import os
 import sys
 from collections import defaultdict
@@ -55,9 +61,9 @@ def bar_fix(prod, raw):
     return None if same else new
 
 
-def material(prod, raw) -> bool:
+def material(prod, raw, close_floor=CLOSE_FLOOR) -> bool:
     off = lambda a, b: abs(a / b - 1) > CLOSE_FLOOR
-    return bool(off(prod[3], raw[3]) or off(prod[1], raw[1]) or off(prod[2], raw[2])
+    return bool(abs(prod[3] / raw[3] - 1) > close_floor or off(prod[1], raw[1]) or off(prod[2], raw[2])
                 or (raw[4] and abs(prod[4] / raw[4] - 1) > VOLUME_FLOOR))
 
 
@@ -84,7 +90,54 @@ def _bars_op(day, fixes):
               (syms, hs, ls, cs, vs, day))
 
 
-def plan(conn, bars, sweeps, phantoms):
+LISTED_MAX_OFF = 0.15
+_FULL_VIEW = _VIEW.replace("(SELECT ", "(SELECT unnest(CAST(? AS float8[])) AS op, ", 1)
+
+
+def listed_fix(conn, sym, d):
+    """((open, high, low, close, volume), None) to write for one reviewed bar, or (None, why it is refused)."""
+    prod = conn.execute("SELECT open, high, low, close, volume, COALESCE(is_suspect, 0) FROM stock_ohlcv "
+                        "WHERE symbol = ? AND date = ?", (sym, d)).fetchone()
+    raw = conn.execute(_ROW_RAW, (sym, d)).fetchone()
+    if not prod or not raw or not all(v and v > 0 for v in tuple(raw)[:4]) or raw[4] is None:
+        return None, "no stored bar or no complete official bar"
+    if prod[5]:
+        return None, "quarantined"
+    if not prod[3] or abs(prod[3] / raw[3] - 1) > LISTED_MAX_OFF:
+        return None, "more than 15% off: not dividend or rights sized"
+    if conn.execute("SELECT 1 FROM ohlcv_adjustment_factors WHERE symbol = ? AND CAST(ex_date AS date) > CAST(? AS date) "
+                    "LIMIT 1", (sym, d)).fetchone():
+        return None, "a later adjustment factor"
+    if conn.execute("SELECT 1 FROM corporate_actions WHERE symbol = ? AND CAST(ex_date AS date) > CAST(? AS date) "
+                    "AND (action_type ILIKE '%%SPLIT%%' OR action_type ILIKE '%%BONUS%%') LIMIT 1", (sym, d)).fetchone():
+        return None, "a later split or bonus"
+    new = (*(float(v) for v in tuple(raw)[:4]), int(raw[4]))
+    if prod[4] == new[4] and all(a and abs(a / b - 1) < 1e-6 for a, b in zip(tuple(prod)[:4], new)):
+        return None, "already equal"
+    return new, None
+
+
+def listed_ops(conn, listed):
+    by_day, refused = defaultdict(list), defaultdict(list)
+    for sym, d in sorted(set(listed)):
+        new, why = listed_fix(conn, sym, d)
+        if new:
+            by_day[d].append((new[0], sym, *new[1:]))
+        else:
+            refused[why].append(f"{sym}:{d}")
+    ops = []
+    for d in sorted(by_day):
+        cols = tuple([f[i] for f in by_day[d]] for i in range(6))
+        ops.append(Op(f"stock_ohlcv[official {d}]", "update",
+                      f"SELECT count(*) FROM stock_ohlcv o JOIN {_FULL_VIEW} ON o.symbol = v.s WHERE o.date = ?",
+                      "UPDATE stock_ohlcv o SET open = v.op, high = v.h, low = v.l, close = v.c, volume = v.vol, "
+                      f"adjustment_basis = 'nse_bhavcopy_raw' FROM {_FULL_VIEW} WHERE o.symbol = v.s AND o.date = ?",
+                      (*cols, d)))
+    notes = [f"official bars: {sum(map(len, by_day.values()))} of {len(set(listed))} listed bars to replace"]
+    return ops, notes + [f"  refused, {why}: {len(v)} ({', '.join(v[:5])})" for why, v in sorted(refused.items())]
+
+
+def plan(conn, bars, sweeps, phantoms, close_floor=CLOSE_FLOOR, closes_only=False, listed=()):
     conn.execute("SET LOCAL timescaledb.max_tuples_decompressed_per_dml_transaction = 0")
     ops, notes, fixes = [], [], defaultdict(dict)
     for sym, d in bars:
@@ -108,7 +161,9 @@ def plan(conn, bars, sweeps, phantoms):
         found = refused = 0
         for r in rows:
             prod, raw = (r[2], r[3], r[4], r[5], r[6]), (r[7], r[8], r[9], r[10], r[11])
-            if not material(prod, raw):
+            if not material(prod, raw, close_floor):
+                continue
+            if closes_only and abs(prod[3] / raw[3] - 1) <= close_floor:
                 continue
             new = bar_fix(prod, raw)
             if new is None:
@@ -131,6 +186,9 @@ def plan(conn, bars, sweeps, phantoms):
                           "UPDATE stock_ohlcv o SET open = o.open * v.m, high = o.high * v.m, low = o.low * v.m, "
                           f"volume = round(o.volume / v.m)::bigint FROM {_REBASE_VIEW} WHERE o.symbol = ? AND o.date = v.d",
                           ([x.isoformat() for x in hit], [mult] * len(hit), sym)))
+    if listed:
+        more, said = listed_ops(conn, listed)
+        ops, notes = ops + more, notes + said
     return ops, notes
 
 
@@ -139,6 +197,11 @@ def main(argv=None, conn=None) -> int:
     ap.add_argument("--bhavcopy-bar", action="append", default=[], metavar="SYMBOL:YYYY-MM-DD")
     ap.add_argument("--sweep-bhavcopy", action="append", default=[], metavar="FROM:TO")
     ap.add_argument("--rebase-phantom", action="append", default=[], metavar="SYMBOL:FROM:TO:MULT")
+    ap.add_argument("--official-bars", metavar="FILE.csv", help="reviewed list of bars (symbol,date) to set to the official bar")
+    ap.add_argument("--close-floor", type=float, default=CLOSE_FLOOR,
+                    help="sweep a close off by more than this fraction (range and volume floors stay fixed)")
+    ap.add_argument("--closes-only", action="store_true",
+                    help="sweep only bars whose close is wrong, not those with only a wrong range or volume")
     args = ap.parse_args(argv)
     bars = [(a.split(":")[0].upper(), a.split(":")[1]) for a in args.bhavcopy_bar]
     sweeps = [tuple(a.split(":")) for a in args.sweep_bhavcopy]
@@ -146,9 +209,13 @@ def main(argv=None, conn=None) -> int:
     for a in args.rebase_phantom:
         s, d1, d2, m = a.split(":")
         phantoms.append((s.upper(), d1, d2, float(m)))
-    if not (bars or sweeps or phantoms):
-        ap.error("give at least one of --bhavcopy-bar, --sweep-bhavcopy, --rebase-phantom")
-    return run(args, conn, lambda c: plan(c, bars, sweeps, phantoms))
+    listed = []
+    if args.official_bars:
+        with open(args.official_bars, newline="", encoding="utf-8") as f:
+            listed = [(r["symbol"].strip().upper(), r["date"].strip()[:10]) for r in csv.DictReader(f)]
+    if not (bars or sweeps or phantoms or listed):
+        ap.error("give at least one of --bhavcopy-bar, --sweep-bhavcopy, --rebase-phantom, --official-bars")
+    return run(args, conn, lambda c: plan(c, bars, sweeps, phantoms, args.close_floor, args.closes_only, listed))
 
 
 if __name__ == "__main__":

@@ -18,7 +18,7 @@ Pull what actually moved, from `stock_ohlcv` (never from a screener's own claim 
 - gap-ups and gap-downs vs prior close
 - volume shockers (vs the symbol's own 20d average, not an absolute threshold)
 
-Filter `is_suspect = 1` and apply the ≥₹1cr ADT liquidity floor. A +127,900% bar is in this table and has produced a phantom edge before.
+Filter `is_suspect = 1` and apply the Rs 5 cr daily-value floor (`measurement.md`'s primary universe; show a lower floor only as a labelled second cut). A +127,900% bar is in this table and has produced a phantom edge before.
 
 ## 2. What did we say beforehand?
 
@@ -47,7 +47,7 @@ Keep intentional abstention separate from missing coverage:
 
 | Bucket | Meaning |
 |---|---|
-| **Not flagged** | absent from every list — check whether it was *excluded* (RL gate, universe filter, quality gate) rather than merely unranked |
+| **Not flagged** | absent from every list — check whether it was *excluded* (universe filter, quality gate; the RL gate has been advisory only since October 2026) rather than merely unranked |
 | **Wrong direction** | rated Sell and rallied, or rated Buy and fell — the sharpest failure, and the one plain recall hides |
 | **Correctly flagged** | it worked; note which engine caught it |
 | **Hold** | an explicit stand-aside call, not missing coverage |
@@ -84,4 +84,4 @@ Every one of these reviews so far has found **plumbing defects, not missing fact
 
 So look for bugs first. If you find yourself concluding "we need another data source," check that against the tested-and-failed table in `.claude/rules/measurement.md` before proposing it.
 
-Anything durable goes into `.claude/rules/recurring-bugs.md`, not just the session log.
+Anything durable goes into the matching `.claude/rules/bugs-*.md` area file (`recurring-bugs.md` is the index), not just the session log.

@@ -1,8 +1,8 @@
 # Bharat Stock Intelligence — Claude Instructions
 
 Real-time Indian stock market (NSE/BSE) research and decision-support platform. Express + tRPC
-backend, React 19 + Vite frontend, PostgreSQL/TimescaleDB, BullMQ jobs, 347 non-test Python modules
-in `src/server/` (100 `*_fetcher.py` plus ML engines, jobs and helpers; 941 `.py` files including tests).
+backend, React 19 + Vite frontend, PostgreSQL/TimescaleDB, BullMQ jobs, 350 non-test Python modules
+in `src/server/` (101 `*_fetcher.py` plus ML engines, jobs and helpers; 954 `.py` files including tests).
 
 **Goal:** help one investor decide what to buy, sell or avoid in NSE/BSE cash equities, using the data we collect and methods that
 survive testing. **State (2026-12-21): nothing here has a proven edge after costs.** Work that improves data correctness,
@@ -50,7 +50,7 @@ A finding is done only when **fixed, verified against live production, and close
 evidence** — in the same session. Every fix ships with a regression test shown to FAIL on the unfixed
 code, named in the ledger row's `Immunized` cell. `docs/audit-findings.md` is the **only** open/pending
 tracker for every agent (stable `AF-YYYYMMDD-NN` ids; never delete a row, closed rows may move to `docs/audit-findings-archive.md`; re-read a row before updating it).
-A row may stay open only for EVIDENCE, calendar-blocked, needs-a-user-decision or depends-on-another-row;
+A row may stay open only for EVIDENCE, calendar-blocked, needs-a-user-decision, depends-on-another-row or DEPLOY-PENDING;
 the full rules, the dead-vendor lookup order and the shared-backlog contract are in
 `.claude/rules/findings-ledger.md`. Run `npm run backlog:check` and `npm run findings:check` before handing off.
 
@@ -90,8 +90,8 @@ CI runs 3.12. For anything touching signal, scoring or model logic, also: **nega
 (revert the fix, confirm the test fails, restore); **query the result back from live production** with
 `backend-python/venv/Scripts/python.exe scripts/sql.py "<SQL>"`; and remember **committed ≠ deployed**
 (`.ts` needs `pm2 restart bharat-server`, a migration `npm run migrate:up` against the real `POSTGRES_URL`).
-`/deploy-and-verify` does it end to end. Hooks enforce this (`verify-gate.mjs` reads your real Bash calls);
-details in `docs/agent-operations.md`.
+`/deploy-and-verify` does it end to end. A hook (`verify-gate.mjs`) checks part of this and has known
+gaps, so a quiet hook is not proof. Details in `docs/agent-operations.md`.
 
 There is no standing approval to restart a service. When your change is left deploy-pending, ask the
 user in the same session whether to restart (preflight: the `deploy-and-verify` skill); do not only
@@ -117,8 +117,9 @@ Query before reading source files: `& (Get-Content graphify-out/.graphify_python
 - **v1 (`src/v1/V1Routes.tsx`) is the only route tree** (TALA at `/tala/*` aside); a fix lands there or it does
   not ship. **Before editing a component, confirm a route renders it** (grep its import). Do not add another surface.
 - **What goes live when:** server `.ts` and the long-running Python services need a restart. Python scripts that jobs spawn are read fresh on
-  every run. **Files the browser loads (`src/components`, `src/v1`, `src/lib`, CSS) are live the moment you save them**, committed or not:
-  production serves them through Vite. Open the page after editing one (AF-20261221-22).
+  every run. **Files the browser loads (`src/components`, `src/v1`, `src/lib`, CSS)**: with `SERVE_FRONTEND=build` in production's `.env`
+  they go live only when `npm run web:release` passes, no restart needed. Without that line Vite serves the working tree and a save is live
+  at once, committed or not. The server logs which at boot (`[FRONTEND] serving ...`). Open the page after a change (AF-20261221-22, AF-20261222-82).
 
 ## Conventions
 
@@ -133,7 +134,7 @@ Query before reading source files: `& (Get-Content graphify-out/.graphify_python
 ## Closing a session
 
 `/session-close` walks it against the real diff: append `docs/session-log.md`; add or extend memory for anything
-durable (update `MEMORY.md`); add a recurring bug class to `recurring-bugs.md`; close what you fixed in
+durable (update `MEMORY.md`); add a recurring bug class to its area file (index: `recurring-bugs.md`); close what you fixed in
 `docs/audit-findings.md` (date + evidence) and state why anything left open is still open. Run `graphify update .`
 if files changed significantly.
 
