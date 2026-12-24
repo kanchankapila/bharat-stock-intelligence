@@ -85,6 +85,18 @@ async function fetchCorporateActions(symbols: string[], from: string): Promise<C
   );
 }
 
+const rescalesPlan = (a: CorporateActionRow, publishedMs: number, today: string) =>
+  (a.action_type === 'split' || a.action_type === 'bonus') && a.event_date <= today
+    && Date.parse(`${a.event_date}T09:15:00+05:30`) > publishedMs;
+
+/** For plans of one symbol: the first split or bonus day after each plan was published, or null. */
+export async function fetchRescaleDays(symbol: string, publishedAt: string[], now: Date = new Date()): Promise<Array<string | null>> {
+  const times = publishedAt.map((p) => new Date(p).getTime());
+  const actions = await fetchCorporateActions([symbol], istDay(new Date(Math.min(...times)))!);
+  const today = istDay(now)!;
+  return times.map((t) => actions.filter((a) => rescalesPlan(a, t, today)).map((a) => a.event_date).sort()[0] ?? null);
+}
+
 /**
  * Symbols whose plan was published before a split or bonus that has since taken effect: the plan's levels are on the
  * old price scale, so comparing them with today's price is meaningless (AF-20261223-10). A failed read is an empty set.
@@ -102,8 +114,7 @@ export async function fetchRescaledSincePlan(
   try {
     const actions = await fetchCorporateActions([...published.keys()], istDay(new Date(Math.min(...published.values())))!);
     return new Set(actions
-      .filter((a) => (a.action_type === 'split' || a.action_type === 'bonus') && a.event_date <= today
-        && Date.parse(`${a.event_date}T09:15:00+05:30`) > published.get(a.symbol)!)
+      .filter((a) => rescalesPlan(a, published.get(a.symbol)!, today))
       .map((a) => a.symbol));
   } catch (e) {
     console.warn('[planEvents] split and bonus check unavailable:', (e as Error).message);

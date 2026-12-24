@@ -15,6 +15,9 @@ vi.mock('../lib/trpc', () => ({
           entry_zone_low: 100, entry_zone_high: 102, stop_loss: 95, target_1: 110, target_2: 115, unified_score: 85,
           firstTouch: { result: 'T1', date: '2026-10-02' },
           signalOutcomes: [{ signal_source: 'technical', horizon_days: 5, outcome: 'WIN', exit_reason: 'TIME_EXIT', return_pct: 2.5 }] },
+        { computed_at: '2026-09-30', generated_at: null, valid_until: null, classification: 'Buy', timeframe: 'SWING',
+          entry_zone_low: 1000, entry_zone_high: 1020, stop_loss: 950, target_1: 1100, target_2: 1150, unified_score: 85,
+          firstTouch: { result: 'RESCALED', date: '2026-10-05' }, signalOutcomes: [] },
       ] } }) },
   },
 }));
@@ -30,6 +33,7 @@ describe('PlanTimeline', () => {
     expect(html).toContain('open');
     expect(html).toContain('₹100.00–102.00');
     expect(html).toContain('SL ₹95.00');
+    expect(html).toContain('split or bonus 2026-10-05: not compared');
   });
   it('shows the same-day graded signal outcome with its source, labelled as not the plan grade', () => {
     expect(html).toContain('technical 5d: WIN +2.50% (TIME_EXIT)');
