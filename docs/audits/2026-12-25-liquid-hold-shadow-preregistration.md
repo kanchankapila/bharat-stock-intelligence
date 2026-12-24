@@ -1,4 +1,4 @@
-# AF-20261225-01: do published Buys pay if held 10 sessions in heavily traded names only?
+# AF-20261225-02: do published Buys pay if held 10 sessions in heavily traded names only?
 
 Written 2026-12-25, before the test's code was run on any data. Paper only: no score, label or size changes.
 

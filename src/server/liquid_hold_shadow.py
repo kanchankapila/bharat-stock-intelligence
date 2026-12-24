@@ -1,4 +1,4 @@
-"""Paper test: published Buys held 10 sessions, in names trading Rs 50 crore or more a day (AF-20261225-01).
+"""Paper test: published Buys held 10 sessions, in names trading Rs 50 crore or more a day (AF-20261225-02).
 
 Rules, reasons and limits: docs/audits/2026-12-25-liquid-hold-shadow-preregistration.md. Everything except the population, the
 holding period and the one-look verdict is forward_test_report.py's own code. Read-only apart from its app_settings rows; it

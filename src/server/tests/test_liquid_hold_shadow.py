@@ -1,4 +1,4 @@
-"""AF-20261225-01: published Buys held 10 sessions in names trading Rs 50 crore or more a day."""
+"""AF-20261225-02: published Buys held 10 sessions in names trading Rs 50 crore or more a day."""
 import os
 import sys
 

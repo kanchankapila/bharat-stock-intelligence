@@ -2499,7 +2499,7 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
     label: 'liquid_hold_shadow_report snapshot (pre-registered 10-session paper test, written by ml-nightly-extras)',
     category: 'scoring',
     critical: false,
-    // AF-20261225-01: a forward test is only evidence if it accumulates; same thresholds as paper-book-freshness.
+    // AF-20261225-02: a forward test is only evidence if it accumulates; same thresholds as paper-book-freshness.
     sql: `SELECT "updatedAt" AS last_date FROM app_settings WHERE key = 'liquid_hold_shadow_report'`,
     evaluate: (row, now) => {
       const stale = tradingDaysStale(row?.last_date, now);

@@ -1474,7 +1474,7 @@ async function processMlNightlyExtras(): Promise<{ success: boolean; failedSteps
   // Must run after paper_book.py (same holdings). Exits 2 on protocol drift; watched by `sizing-shadow-freshness`.
   await runPython('sizing_shadow_arm.py', ['--persist'], 10 * 60_000)
     .catch(e => T.fail('sizing_shadow_arm', e));
-  // Pre-registered paper test (2026-12-25, AF-20261225-01): published Buys held 10 sessions in names trading Rs 50 crore
+  // Pre-registered paper test (2026-12-25, AF-20261225-02): published Buys held 10 sessions in names trading Rs 50 crore
   // or more a day, calls from 2026-12-28. Changes no score; exits 2 on protocol drift; watched by `liquid-hold-shadow-freshness`.
   await runPython('liquid_hold_shadow.py', ['--persist'], 5 * 60_000)
     .catch(e => T.fail('liquid_hold_shadow', e));
