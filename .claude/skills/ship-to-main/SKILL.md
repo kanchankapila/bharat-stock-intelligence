@@ -7,6 +7,10 @@ description: Commit, push, watch CI and merge this repo's finished work, safely 
 
 Do only as far as asked: "commit" does not push, "push" does not merge.
 
+In a cloud thread `gh pr` and `gh run` are refused. Use `gh api` instead: `repos/{owner}/{repo}/pulls` to open,
+`.../commits/{sha}/check-runs` for CI, `-X PUT .../pulls/{n}/merge` to merge. The repository's `deny` and `ask` rules
+do not apply there either, so keep to the limits below yourself.
+
 ## 1. Commit only your own work
 
 - `git status`. List the files this session changed; every other change belongs to someone else.

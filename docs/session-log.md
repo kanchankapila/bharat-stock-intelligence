@@ -13362,3 +13362,10 @@ PR 174 took `strategy-optimizer` and `backtest-optimizer` off the schedule but l
 - An earlier install failed because its per-repo setup did not fit (AF-20260915-09) and its setup skill was deleted on 2026-10-03. These copies use this repository's own glossary, session log and findings ledger, so they need no setup.
 - Upstream checkbox lists fail `backlog:check`; skills here use plain bullets.
 - They overlap with the `superpowers` plugin, which cloud sessions do not load. `CLAUDE.md` names one skill per job.
+
+## 2026-12-24 (Claude, cloud) - review of the Claude setup: skills, plugins, hooks
+
+- Cloud project threads run no repository hook and no `deny`/`ask` rule, and load no plugin (Anthropic's documentation, and no hook output seen in one). `CLAUDE.md` says so now; `session-start.sh` works there when run by hand and also builds the graphify graph.
+- Use over 30 days on the laptop (149 session files): 136 skill calls; the 17 typed-only review commands had none. Claude cannot start those by name, so `rules-pointer.mjs` now names the file to follow for migrations, routers, promotion gates and backtests.
+- `deploy-and-verify` still said browser files go live on save; with `SERVE_FRONTEND=build` they need `npm run web:release`.
+- Hiding 26 skills on the laptop cut the starting prompt by under 1%, because the skill list has a size cap. Memory is the real cost: the claude-mem plugin held about 1 GB of a 23.5 GB machine with 0.7 GB free.

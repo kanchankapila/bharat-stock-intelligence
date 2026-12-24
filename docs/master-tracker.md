@@ -4,14 +4,14 @@
 > A read-only view of [audit-findings.md](./audit-findings.md), the only backlog. Close items there
 > (date + evidence, see `.claude/rules/findings-ledger.md`), then rebuild. Nothing here owns state.
 
-Ledger: 459 rows, **177 open**, 282 closed. Source: `docs/audit-findings.md`.
+Ledger: 463 rows, **180 open**, 283 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
-| Needs a user decision | 44 |
+| Needs a user decision | 45 |
 | Deploy-pending (restart / migration needed) | 24 |
-| Calendar-blocked (waiting on elapsed time) | 51 |
-| Depends on another row | 6 |
+| Calendar-blocked (waiting on elapsed time) | 52 |
+| Depends on another row | 7 |
 | Evidence / measurement required | 37 |
 | Fix lane (actionable now) | 1 |
 | Investigate / monitor / accept | 14 |
@@ -38,7 +38,7 @@ Ledger: 459 rows, **177 open**, 282 closed. Source: `docs/audit-findings.md`.
 
 ## Open items by what blocks them
 
-### Needs a user decision (44)
+### Needs a user decision (45)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -86,6 +86,7 @@ Ledger: 459 rows, **177 open**, 282 closed. Source: `docs/audit-findings.md`.
 | AF-20261222-82 | 2026-12-22 | FIX | frontend / working-tree-served-as-production | Needs a user decision: the switch is live since 2026-12-23 00:37 IST (b8291512) but off, and the server still logs "serving the working tree through Vite". `npm run web:release` type-checks, builds, opens the page and p… | 2026-12-28 |
 | AF-20261222-83 | 2026-12-22 | FIX | platform-availability / no-alert-from-outside | Needs a user decision: the owner creates two free checks and puts their URLs in `.env` (`HEALTHCHECK_PLATFORM_URL`, `HEALTHCHECK_BACKUP_URL`). Close once an alert has arrived from a real missed ping. Recheck: 2026-12-28. | 2026-12-28 |
 | AF-20261223-42 | 2026-12-23 | EVIDENCE | data-integrity / next-session-price-on-prior-row | Stored values cleaned 2026-12-24 (owner approved), open for the retrain and one normal evening. `blank_late_captured_trendlyne.py --apply` behind `backups/af-20261223-42/bharat_intel_20261224_113209.dump` (local, read b… | 2026-12-26 |
+| AF-20261224-91 | 2026-12-24 | FIX | data-integrity / et-15m-open-and-close-exchanged | Open, needs a user decision (the regrade). `passes()` now rejects an exchanged session and one with under 70% of the exchange volume, and ET is no longer a default source. Upstox was checked on 63 random days no repair… | 2026-12-28 |
 
 ### Deploy-pending (restart / migration needed) (24)
 
@@ -114,9 +115,9 @@ Ledger: 459 rows, **177 open**, 282 closed. Source: `docs/audit-findings.md`.
 | AF-20261224-61 | 2026-12-24 | FIX | data-integrity / nifty-basis-is-not-a-futures-price | DEPLOY-PENDING (the script is read fresh by its job, so it is live once the live folder has it). Now uses NSE `nse50_fut`: future and index from the same row, next contract on expiry day, and nothing when NSE gives no p… | 2026-12-28 |
 | AF-20261224-62 | 2026-12-24 | FIX | data-integrity / screener-exit-written-in-two-steps | DEPLOY-PENDING (`bharat-server` restart): both exits are now one transaction in both syncs. The 71 rows still need closing with the exit date already in `screener_appearances` (2026-12-22 for all); needs a user decision… | 2026-12-26 |
 | AF-20261224-63 | 2026-12-24 | FIX | notification / old-headline-sent-again-every-morning | DEPLOY-PENDING (`bharat-server` restart). A headline is now sent once in 30 days. Stop and target alerts stay once a day, and "<Company>: NSE Announcements", the title of every filing, may repeat on a later day. Close a… | 2026-12-28 |
-| AF-20261224-80 | 2026-12-24 | FIX | agents / morning-alpha-credits-passing-mentions | DEPLOY-PENDING (`bharat-server` restart, for the tagger; the script is read fresh by its job). A stock is now credited only with headlines that name it, bare NSE announcement titles do not count, four unlisted SBI compa… | 2026-12-28 |
+| AF-20261224-92 | 2026-12-24 | FIX | data-integrity / intraday-bars-never-compared-with-the… | Open, DEPLOY-PENDING. `intraday_day_check.py` runs after the bhavcopy in `ml-daily-ops` and again before the open: each session is kept only when it matches the exchange row, else replaced from Upstox, then MoneyControl… | 2026-12-30 |
 
-### Calendar-blocked (waiting on elapsed time) (51)
+### Calendar-blocked (waiting on elapsed time) (52)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -171,8 +172,9 @@ Ledger: 459 rows, **177 open**, 282 closed. Source: `docs/audit-findings.md`.
 | AF-20261224-01 | 2026-12-24 | FIX | agents / strategist-picks-one-stock-five-times | Fixed: only the newest snapshot of the last 7 days is joined, the price is the latest `technical_signals` close, and the day is `logical_trading_date()` instead of the database's UTC date. Calendar-blocked: live at the… | 2026-12-25 |
 | AF-20261224-40 | 2026-12-24 | FIX | scheduling / ranking-waits-for-steps-it-does-not-read | Calendar-blocked; deploy-pending (merge, then a `bharat-server` restart). The 22 steps run in `ml-nightly-extras`, queued when the core run ends; scripts, arguments and core order unchanged. Measurement, reader map and… | 2027-01-04 |
 | AF-20261224-41 | 2026-12-24 | FIX | scheduling / ranking-checks-two-of-six-inputs | Calendar-blocked; deploy-pending (merge, then a `bharat-server` restart). All six are in `RANKER_UPSTREAM`; the start stays 22:30 IST and the wait stays at most 40 min (owner decision 2026-12-24). Close after five tradi… | 2027-01-04 |
+| AF-20261224-80 | 2026-12-24 | FIX | agents / morning-alpha-credits-passing-mentions | Live since the 2026-12-24 15:35:14 IST `bharat-server` restart on 8679706c (health 200); calendar-blocked until the next Morning Alpha run. Tested on the live version: 39 pytest and 38 vitest passed; on the old code the… | 2026-12-28 |
 
-### Depends on another row (6)
+### Depends on another row (7)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -182,6 +184,7 @@ Ledger: 459 rows, **177 open**, 282 closed. Source: `docs/audit-findings.md`.
 | AF-20261113-28 | 2026-11-13 | FIX | data-integrity / nse-mcp-corporate-action-authority | Update 2026-11-15: a second independent authority exists and is open. TEJ `https://api.tejhq.dev/v1/actions/{SYMBOL}` (no key, anonymous, plain GET) returns per-symbol actions with exchange, isin, ex_date, record_date,… | 2026-12-10 |
 | AF-20261208-06 | 2026-12-08 | FIX | writes / keyed-update-deadlock-with-compression-policy | Rechecked 2026-12-23: depends on AF-20261208-10. The writer completes nightly on this host (15 s on 12-22) and the service logs kept from 12-12 on hold no `DeadlockDetected`. The retry itself has not been seen in use. R… | 2027-01-05 |
 | AF-20261210-02 | 2026-12-10 | FIX | deploy / pulled-changes-not-deployed-or-reported | 2026-12-12 read: needs an owner decision, not a patch: enabling `core.hooksPath .githooks` plus `DEPLOY_ON_PULL=1` on this host makes every `git pull` migrate, install, build and restart services (when idle), so it chan… | 2026-12-19 |
+| AF-20261224-93 | 2026-12-24 | FIX | data-integrity / two-split-factors-differ-from-the-ven… | Open, depends on AF-20261224-92: 65 stock-days (BOSCHLTD 42, TEMBO 23) cannot be matched to the exchange at the stored factor and are marked bad there. Next: confirm both ratios from the filed corporate actions, correct… | 2026-12-28 |
 
 ### Evidence / measurement required (37)
 
