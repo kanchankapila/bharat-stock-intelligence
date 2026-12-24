@@ -3529,7 +3529,7 @@ export async function initQueues(): Promise<boolean> {
     // unlike its siblings there is no module-level binding to assign here.
 
     // ── Unified Ranker — daily at 22:30 IST (17:00 UTC) ─────────────────
-    // Before ranking, the processor waits (bounded, 40 min) for ml-daily-ops and quant-eod-sync to
+    // Before ranking, the processor waits (bounded, 40 min) for every job in RANKER_UPSTREAM to
     // finish today's run: the cron offset alone let 2026-10-28 rank before ml-daily-ops finished
     // (AF-20261112-07). The lock renews while waiting; 40 min + a ~15 min run stays inside the
     // registry's 95-min grace.
