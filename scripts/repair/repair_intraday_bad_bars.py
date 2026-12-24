@@ -43,6 +43,8 @@ FIXTURE_SQL = "(" + " OR ".join(
 ZERO_SQL = "(open <= 0 OR high <= 0 OR low <= 0 OR close <= 0)"
 COLS = ["symbol", "datetime", "open", "high", "low", "close", "volume", "vwap", "interval"]
 ET_URL = "https://etapi.indiatimes.com/charts/mrkts/history?symbol={sym}&resolution=15&from={f}&to={t}&countback=0"
+# Keyless. One calendar month at most per request, newest bar first, split- and bonus-adjusted (passes() rejects those).
+UPSTOX_URL = "https://api.upstox.com/v3/historical-candle/NSE_EQ%7C{isin}/minutes/15/{t}/{f}"
 
 
 def day_bounds(d: str):
@@ -104,12 +106,37 @@ def export_rows(conn, targets, path) -> int:
     return n
 
 
-def fetch(source, sym, days, cache) -> dict:
+def upstox_payload(candles) -> dict:
+    """Upstox candle rows as the column payload F.parse_bars reads."""
+    rows = [(int(dt.datetime.fromisoformat(c[0]).timestamp()), *c[1:6]) for c in candles]
+    return dict(zip("tohlcv", map(list, zip(*rows)))) if rows else {}
+
+
+def fetch_upstox(isin, days) -> dict:
+    months = defaultdict(list)
+    for d in days:
+        months[d[:7]].append(d)
+    candles = []
+    for ds in months.values():
+        resp = F._http_get(UPSTOX_URL.format(isin=isin, f=ds[0], t=ds[-1]))
+        time.sleep(0.15)
+        if resp.status_code in (403, 429):
+            raise PermissionError(f"UPSTOX refused with HTTP {resp.status_code} at {isin}")
+        if resp.status_code == 400 and "Invalid Instrument key" in resp.text:
+            continue
+        resp.raise_for_status()
+        candles += resp.json()["data"]["candles"]
+    return upstox_payload(candles)
+
+
+def fetch(source, sym, days, cache, isin=None) -> dict:
     """{day: [bar, ...]} for `days`, parsed by the fetcher's own parser. Cached per symbol and source."""
     path = os.path.join(cache, f"{source}_{sym}.json")
     if os.path.exists(path):
         with open(path) as f:
             return json.load(f)
+    if source == "UPSTOX":
+        return _by_day(fetch_upstox(isin, sorted(days)) if isin else None, sym, days, path)
     f_ts = int(dt.datetime.fromisoformat(day_bounds(days[0])[0]).timestamp())
     t_ts = int(dt.datetime.fromisoformat(day_bounds(days[-1])[1]).timestamp())
     if source == "ET":
@@ -125,6 +152,10 @@ def fetch(source, sym, days, cache) -> dict:
         data = resp.json()
     except ValueError:
         data = None
+    return _by_day(data, sym, days, path)
+
+
+def _by_day(data, sym, days, path) -> dict:
     out = defaultdict(list)
     want = set(days)
     for b in F.parse_bars(data if isinstance(data, dict) else None, sym, "15m"):
@@ -157,7 +188,7 @@ def klass(t) -> str:
     return "outside exchange range >2%"
 
 
-def step_plan(conn, d) -> None:
+def step_plan(conn, d, sources=("ET", "MC")) -> None:
     os.makedirs(os.path.join(d, "fetch"), exist_ok=True)
     targets_path, rows_path = os.path.join(d, "targets.json"), os.path.join(d, "intraday_original.csv")
     if os.path.exists(targets_path):
@@ -166,6 +197,7 @@ def step_plan(conn, d) -> None:
         print(f"reusing {targets_path} ({len(targets)} symbol-days)")
     else:
         targets = find_targets(conn)
+    if not os.path.exists(rows_path):   # also when targets.json was supplied: apply must have a rollback file
         n = export_rows(conn, targets, rows_path)
         with open(rows_path, newline="") as f:
             read_back = sum(1 for _ in csv.reader(f)) - 1
@@ -177,14 +209,16 @@ def step_plan(conn, d) -> None:
     by_sym = defaultdict(list)
     for t in targets:
         by_sym[t["symbol"]].append(t)
+    isins = dict(tuple(r) for r in conn.execute("SELECT symbol, isin FROM nse_stocks").fetchall())
+    conn.rollback()
     chosen, errors = {}, Counter()
     for i, (sym, ts) in enumerate(sorted(by_sym.items())):
         pending = [t for t in ts if t["uh"] is not None]
-        for source in ("ET", "MC"):
+        for source in sources:
             if not pending:
                 break
             try:
-                got = fetch(source, sym, sorted(t["d"] for t in pending), os.path.join(d, "fetch"))
+                got = fetch(source, sym, sorted(t["d"] for t in pending), os.path.join(d, "fetch"), isins.get(sym))
             except PermissionError:
                 raise
             except Exception as exc:
@@ -509,11 +543,12 @@ def main() -> int:
     ap.add_argument("--step", required=True, choices=["plan", "apply", "regrade", "regrade-reclog", "regrade-intraday"])
     ap.add_argument("--dir", required=True, help="export, fetch cache and rollback files")
     ap.add_argument("--apply", action="store_true", help="regrade: write (default dry-run)")
+    ap.add_argument("--sources", default="ET,MC", help="plan: vendors to try, in order (ET, MC, UPSTOX)")
     args = ap.parse_args()
     conn = connect()
     try:
         if args.step == "plan":
-            step_plan(conn, args.dir)
+            step_plan(conn, args.dir, args.sources.split(","))
         elif args.step == "apply":
             step_apply(conn, args.dir)
         else:

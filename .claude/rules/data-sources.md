@@ -560,6 +560,18 @@ daily open of ₹1684.50) with ~2x volume. **Never mix Upstox minute candles wit
 without verifying and documenting the adjustment basis.** Minute OHLCV cannot prove historical first-seen
 availability, queue position, or fill probability.
 
+**Third source for bad 15-minute days (2026-12-24, AF-20261221-05).** `.../minutes/15/{to}/{from}` needs no login and answers
+where ET and MoneyControl do not: 955 of 1,140 leftover bad symbol-days passed the exchange gate (range, close, bar count).
+Candles arrive newest first. Use it through `repair_intraday_bad_bars.py --step plan --sources UPSTOX`; the gate rejects adjusted days.
+
+## Zerodha Kite CLI (checked 2026-12-24, v0.2.10, signed out)
+
+`kite historical candles` (1-minute to daily, with OI), `kite options chain` and `kite market quote` are free with a Zerodha login and
+need no Kite Connect subscription. **Not usable by a job:** login is typed by hand with 2FA and expires about 06:00 IST every day. The same
+session can place orders (a command is a preview until `--confirm`), so never keep its token on the server. Candle depth and
+adjustment basis are untested: nobody has signed in. `https://api.kite.trade/instruments` (CSV, about 10 MB, no login) is the
+useful part: every NSE/BSE/NFO contract with lot size and tick size, a cross-check for F&O membership and symbols.
+
 ## TejHQ keyless market data & corporate actions (2026-11-11 discovery)
 
 TejHQ (`api.tejhq.dev`) provides keyless endpoints keyed directly on the canonical NSE `symbol`:
