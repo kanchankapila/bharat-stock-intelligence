@@ -2,7 +2,7 @@
 or more than 2% outside the exchange's day range; then re-grade the outcomes graded on them.
 
 Steps (--step):
-  plan     find the bad symbol-days, export their rows, fetch replacements (ET, then MoneyControl), print counts.
+  plan     find the bad symbol-days, export their rows, fetch replacements (--sources), print counts.
            Reads only.
   apply    replace a bad day with a source that passes the exchange gate; where none passes, delete only the
            zero-priced and fixture rows. Needs a previous `plan` (rows export + fetch cache).
@@ -34,6 +34,8 @@ from hypertable_safe_write import _in_transaction  # noqa: E402
 import intraday_fetcher as F  # noqa: E402
 
 IST = F._IST
+# ET only by name: many of its sessions have open and close exchanged and part of the volume (AF-20261224-91).
+DEFAULT_SOURCES = ("UPSTOX", "MC")
 FIXTURE_DAY = "2026-06-15"
 # (UTC time, open, high, low, close, volume) as test_intraday_fetcher.py's payload wrote them.
 FIXTURE = [("03:45", 100, 105, 98, 103, 10000), ("04:00", 101, 106, 99, 104, 11000), ("04:15", 102, 107, 100, 105, 12000)]
@@ -166,18 +168,29 @@ def _by_day(data, sym, days, path) -> dict:
     return out
 
 
+def open_close_swapped(bars) -> bool:
+    """A bar opens near the last bar's close. ET sends many 15m sessions with the two fields exchanged, which the
+    range and last-close tests cannot see (AF-20261224-91)."""
+    pairs = list(zip(bars, bars[1:]))
+    as_sent = sum(abs(b["open"] - a["close"]) for a, b in pairs)
+    exchanged = sum(abs(b["close"] - a["open"]) for a, b in pairs)
+    return exchanged < 0.8 * as_sent
+
+
 def passes(bars, t) -> bool:
     """Do a vendor's bars for one session agree with the exchange's raw day?"""
     if not bars or t["uh"] is None or not t["uc"]:
         return False
-    if any(b["high"] is None or b["low"] is None or b["high"] > t["uh"] * 1.01 or b["low"] < t["ul"] * 0.99 for b in bars):
+    if any(None in (b["open"], b["high"], b["low"], b["close"]) or b["high"] > t["uh"] * 1.01 or b["low"] < t["ul"] * 0.99 for b in bars):
         return False
     if abs(bars[-1]["close"] / t["uc"] - 1) > 0.02:   # the official close is a last-30-minutes average
         return False
     if len(bars) < math.ceil(0.8 * t["n_valid"]):
         return False
+    if open_close_swapped(bars):
+        return False
     volume = sum(b["volume"] or 0 for b in bars)
-    return len(bars) >= 20 or bool(t["uv"] and volume >= 0.7 * t["uv"])
+    return volume >= 0.7 * t["uv"] if t["uv"] else len(bars) >= 20
 
 
 def klass(t) -> str:
@@ -188,7 +201,7 @@ def klass(t) -> str:
     return "outside exchange range >2%"
 
 
-def step_plan(conn, d, sources=("ET", "MC")) -> None:
+def step_plan(conn, d, sources=DEFAULT_SOURCES) -> None:
     os.makedirs(os.path.join(d, "fetch"), exist_ok=True)
     targets_path, rows_path = os.path.join(d, "targets.json"), os.path.join(d, "intraday_original.csv")
     if os.path.exists(targets_path):
@@ -543,7 +556,7 @@ def main() -> int:
     ap.add_argument("--step", required=True, choices=["plan", "apply", "regrade", "regrade-reclog", "regrade-intraday"])
     ap.add_argument("--dir", required=True, help="export, fetch cache and rollback files")
     ap.add_argument("--apply", action="store_true", help="regrade: write (default dry-run)")
-    ap.add_argument("--sources", default="ET,MC", help="plan: vendors to try, in order (ET, MC, UPSTOX)")
+    ap.add_argument("--sources", default=",".join(DEFAULT_SOURCES), help="plan: vendors to try, in order (ET, MC, UPSTOX)")
     args = ap.parse_args()
     conn = connect()
     try:

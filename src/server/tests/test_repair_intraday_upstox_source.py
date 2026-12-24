@@ -79,3 +79,30 @@ def test_supplied_targets_still_get_a_rollback_export(rep, monkeypatch, tmp_path
     with open(tmp_path / 'intraday_original.csv', newline='') as f:
         assert len(list(csv.reader(f))) == 2
     assert json.loads((tmp_path / 'chosen.json').read_text()) == {'X|2026-10-05': 'UPSTOX'}
+
+
+def _bars(swap=False, volume=100):
+    """A rising 25-bar session, each bar opening where the last one closed."""
+    out = []
+    for i in range(25):
+        o, c = 100 + i, 101 + i
+        out.append({'open': c if swap else o, 'close': o if swap else c, 'high': c, 'low': o, 'volume': volume})
+    return out
+
+
+DAY = {'n_valid': 25, 'uh': 125, 'ul': 100, 'uc': 125, 'uv': 2500}
+
+
+def test_a_day_with_open_and_close_swapped_is_rejected(rep):
+    # ET's 15m history since mid-2026: range and last close pass, so 1,958 such days were accepted on 2026-12-21.
+    assert rep.passes(_bars(), DAY)
+    assert not rep.passes(_bars(swap=True), DAY)
+
+
+def test_a_full_day_of_bars_with_a_third_of_the_volume_is_rejected(rep):
+    assert not rep.passes(_bars(volume=32), DAY)
+    assert rep.passes(_bars(volume=32), {**DAY, 'uv': None})   # no exchange volume to compare with
+
+
+def test_et_is_not_a_default_source(rep):
+    assert 'ET' not in rep.DEFAULT_SOURCES

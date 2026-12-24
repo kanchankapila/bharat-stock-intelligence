@@ -561,8 +561,8 @@ without verifying and documenting the adjustment basis.** Minute OHLCV cannot pr
 availability, queue position, or fill probability.
 
 **Third source for bad 15-minute days (2026-12-24, AF-20261221-05).** `.../minutes/15/{to}/{from}` needs no login and answers
-where ET and MoneyControl do not: 955 of 1,140 leftover bad symbol-days passed the exchange gate (range, close, bar count).
-Candles arrive newest first. Use it through `repair_intraday_bad_bars.py --step plan --sources UPSTOX`; the gate rejects adjusted days.
+where ET and MoneyControl do not: 951 of 1,140 leftover bad symbol-days passed the exchange gate (range, close, bar count, volume, open/close order).
+Candles arrive newest first. Use it through `repair_intraday_bad_bars.py --step plan` (default sources UPSTOX, MC); the gate rejects adjusted days.
 
 ## Zerodha Kite CLI (checked 2026-12-24, v0.2.10, signed out)
 
@@ -642,7 +642,7 @@ on BEL, TECHM, TRENT, E2E, DBEIL, VGL, TMPV and RELIANCE:
 | `resolution` | `1`,`3`,`5`,`15`,`30`,`60`,`1D`,`1W`,`1M`; anything else is an explicit error / `no_data` | `1`,`5`,`15`(`30` returns 15),`60`,`1d`; `1w`/`1M`/`W` return DAILY; unknown values (`15m`,`5m`,`1h`,`240`) silently return 1-MINUTE bars |
 | depth | daily from listing; 5/15/30/60-min exactly 1 year; 1/3-min capped by `countback` | daily to 2003+; 15-min from 2020-08; 60-min from 2023-07; 1-min ~11 months; a 5-min full range errors at the CDN, fetch in chunks |
 | window | **`countback` decides**: last countback+1 bars ending at `to`, past `from`; `countback=0` errors | `from`/`to` honoured for daily; `countback=0` = no limit |
-| quirks | 15-min sums to daily volume within 0.1% and its 15:30 bar carries the official close; occasional zero-volume 15:15 bar | hourly series has an extra `15:01` bar larger than the day; 15:15 15-min bar always zero volume; 1-min has duplicate timestamps; one intraday close disagreed with the daily close (TECHM 2026-11-30) |
+| quirks | 15-min sums to daily volume within 0.1% and its 15:30 bar carries the official close; occasional zero-volume 15:15 bar | hourly series has an extra `15:01` bar larger than the day; 15:15 15-min bar always zero volume; **15-min `o` and `c` are exchanged on most sessions since mid-2026** and volume is often partial (AF-20261224-91); 1-min has duplicate timestamps; one intraday close disagreed with the daily close (TECHM 2026-11-30) |
 
 `techCharts/indianMarket/stock/marks?symbol=X&from=..&to=..&resolution=1D` returns the symbol's whole corporate-action
 history whatever the window: `label` D (dividend amount) / B (bonus ratio) / S (split ratio) / R (rights ratio +
