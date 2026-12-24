@@ -39,6 +39,26 @@ export interface ForwardTestReport {
   }>;
 }
 
+// plan_ledger.py: published Buys closed at the first of stop, target or deadline.
+export interface PlanLedgerSummary {
+  opened: number; open: number; closed: number; closed_window_running: number; ungraded: number;
+  trades: number; wins: number; target: number; stop: number; time: number;
+  win_rate: number | null; base_win_rate: number | null; win_rate_lift: number | null; win_rate_lift_ci95: number | null;
+  avg_net_pct: number | null; base_avg_net_pct: number | null; avg_win_pct: number | null; avg_loss_pct: number | null;
+  both_touched: number; one_price_exits: number; dates: number; eff_dates: number; low_data: boolean;
+}
+export interface PlanPosition {
+  symbol: string; timeframe: string; opened: string; entry: number; stop: number; target: number; net_pct: number;
+  closed?: string; exit?: number; reason?: 'TARGET' | 'STOP' | 'TIME'; last?: number;
+}
+export interface PlanLedger {
+  since: string; prices_through: string | null; plans: number; cost_round_trip_pct: number;
+  summary: Record<string, PlanLedgerSummary>;
+  not_opened: Record<string, number>;
+  recent_closed: PlanPosition[];
+  open_positions: PlanPosition[];
+}
+
 export const MIN_DATES_RELIABLE = 20; // mirrors factor_edge.MIN_DATES_RELIABLE
 export const HEADLINE_HORIZON = '5';
 

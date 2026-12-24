@@ -13363,6 +13363,12 @@ PR 174 took `strategy-optimizer` and `backtest-optimizer` off the schedule but l
 - Upstream checkbox lists fail `backlog:check`; skills here use plain bullets.
 - They overlap with the `superpowers` plugin, which cloud sessions do not load. `CLAUDE.md` names one skill per job.
 
+## 2026-12-24 (Claude, cloud) - published picks close at stop or target
+
+- `plan_ledger.py` closes each published Buy at the first of stop, target or deadline and reports a win rate beside the frozen forward test (AF-20261224-95, deploy-pending).
+- A win rate over trades "closed so far" is biased towards the nearer level. Count a trade only once its whole window has passed.
+- The plan history on the stock page skipped each plan's first session (AF-20261224-96). `computed_at` is the session a plan is for; `generated_at` says whether its open was still ahead.
+
 ## 2026-12-24 (Claude, cloud) - review of the Claude setup: skills, plugins, hooks
 
 - Cloud project threads run no repository hook and no `deny`/`ask` rule, and load no plugin (Anthropic's documentation, and no hook output seen in one). `CLAUDE.md` says so now; `session-start.sh` works there when run by hand and also builds the graphify graph.
