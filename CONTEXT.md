@@ -55,8 +55,8 @@ over this summary):
   pre-registered shadows first, then page data and vendor archives. The ranking neither reads nor waits for
   it (`docs/audits/2026-12-24-nightly-steps.md`).
 - **22:00 `quant-eod-sync`** (~23 min).
-- **22:30 `unified-ranker`** waits up to 40 min for today's `ml-daily-ops` and `quant-eod-sync` to finish
-  (`rankerReadiness.ts`), then ranks. `computed_at` is the session the ranking is FOR, `generated_at` when
+- **22:30 `unified-ranker`** waits up to 40 min for today's run of the six jobs it reads (`RANKER_UPSTREAM`
+  in `rankerReadiness.ts`), then ranks. `computed_at` is the session the ranking is FOR, `generated_at` when
   it was produced. `valid_until`: INTRADAY = that session's 15:30 close, SWING = 5 sessions, POSITIONAL =
   15, counting the entry session as the first.
 - **22:40** `recommendations-digest` waits up to 75 min for a ranking generated today. **08:20** morning

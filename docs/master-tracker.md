@@ -4,13 +4,13 @@
 > A read-only view of [audit-findings.md](./audit-findings.md), the only backlog. Close items there
 > (date + evidence, see `.claude/rules/findings-ledger.md`), then rebuild. Nothing here owns state.
 
-Ledger: 453 rows, **171 open**, 282 closed. Source: `docs/audit-findings.md`.
+Ledger: 454 rows, **172 open**, 282 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
 | Needs a user decision | 42 |
 | Deploy-pending (restart / migration needed) | 21 |
-| Calendar-blocked (waiting on elapsed time) | 50 |
+| Calendar-blocked (waiting on elapsed time) | 51 |
 | Depends on another row | 6 |
 | Evidence / measurement required | 37 |
 | Fix lane (actionable now) | 1 |
@@ -111,7 +111,7 @@ Ledger: 453 rows, **171 open**, 282 closed. Source: `docs/audit-findings.md`.
 | AF-20261223-41 | 2026-12-23 | FIX | notification / reposted-headline-alerted-twice | Rechecked 2026-12-23: merged (PR 189), live since the 14:48 IST restart; calendar-blocked until one full session has passed. Recheck: 2026-12-28. Earlier: Fixed on branch `claude/project-thread-zo2z7c`: a headline that… | 2026-12-28 |
 | AF-20261223-33 | 2026-12-23 | FIX | frontend / split-shown-as-gap-down | Rechecked 2026-12-23: live since the 14:48 IST restart, and `getPreMarketMovers` no longer lists BOSCHLTD. Calendar-blocked on the writer half: `preopen_stock_snapshot` still stores -94.86% for it, unchanged until the A… | 2026-12-26 |
 
-### Calendar-blocked (waiting on elapsed time) (50)
+### Calendar-blocked (waiting on elapsed time) (51)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -165,6 +165,7 @@ Ledger: 453 rows, **171 open**, 282 closed. Source: `docs/audit-findings.md`.
 | AF-20261223-11 | 2026-12-23 | FIX | notification / stocks-to-buy-article-sent-as-bad-news | Fixed on branch `claude/project-thread-zo2z7c`: that wording is a roundup unless the title names the symbol. Merged as 0430cdfe (PR 181), live since the 2026-12-23 12:51 IST restart. Calendar-blocked: no such article we… | 2026-12-24 |
 | AF-20261224-01 | 2026-12-24 | FIX | agents / strategist-picks-one-stock-five-times | Fixed: only the newest snapshot of the last 7 days is joined, the price is the latest `technical_signals` close, and the day is `logical_trading_date()` instead of the database's UTC date. Calendar-blocked: live at the… | 2026-12-25 |
 | AF-20261224-40 | 2026-12-24 | FIX | scheduling / ranking-waits-for-steps-it-does-not-read | Calendar-blocked; deploy-pending (merge, then a `bharat-server` restart). The 22 steps run in `ml-nightly-extras`, queued when the core run ends; scripts, arguments and core order unchanged. Measurement, reader map and… | 2027-01-04 |
+| AF-20261224-41 | 2026-12-24 | FIX | scheduling / ranking-checks-two-of-six-inputs | Calendar-blocked; deploy-pending (merge, then a `bharat-server` restart). All six are in `RANKER_UPSTREAM`; the start stays 22:30 IST and the wait stays at most 40 min (owner decision 2026-12-24). Close after five tradi… | 2027-01-04 |
 
 ### Depends on another row (6)
 
