@@ -165,6 +165,10 @@ def _without_new_bars_on_stored_past_sessions(bars):
         f"WHERE symbol IN ({','.join(['?'] * len(syms))}) AND datetime >= ?",
         (*syms, lo.isoformat()))
     stored = {(r["symbol"], r["interval"], d.date()) for r in rows if (d := _parse_db_dt(r["datetime"]))}
+    # A session intraday_day_check.py took out must not come back unchecked from this feed (AF-20261224-92).
+    stored |= {(r["symbol"], "15m", datetime.date.fromisoformat(str(r["trade_date"]))) for r in query_all(
+        f"SELECT symbol, trade_date FROM intraday_day_check WHERE symbol IN ({','.join(['?'] * len(syms))}) "
+        f"AND trade_date >= ?", (*syms, lo.date().isoformat()))}
     drop = {id(b) for b, dt in past if (b["symbol"], b["interval"], dt.date()) in stored}
     return [b for b in bars if id(b) not in drop]
 
