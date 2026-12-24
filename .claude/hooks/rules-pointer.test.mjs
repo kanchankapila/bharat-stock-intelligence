@@ -2,6 +2,7 @@
 // Verifies that path patterns accurately resolve relevant rule files (including ml-model-bugs.md,
 // recurring-bugs.md, data-sources.md, scoring-authority.md, measurement.md, and migration reviews).
 import { describe, it, expect } from 'vitest';
+import { existsSync } from 'node:fs';
 import { getRulesForPath } from './rules-pointer.mjs';
 
 describe('rules-pointer', () => {
@@ -43,12 +44,22 @@ describe('rules-pointer', () => {
     expect(res.rules).toContain('ml-model-bugs.md');
   });
 
-  it('adds migration safety review extra for SQL migration files', () => {
-    const res = getRulesForPath('migrations/20260825_test_migration.sql');
-    expect(res).not.toBeNull();
-    expect(res.rules).toContain('recurring-bugs.md');
-    expect(res.extras).toContain('/migration-safety-review');
-    expect(res.hookSpecificOutput.additionalContext).toContain('/migration-safety-review');
+  // The reviews carry disable-model-invocation, so Claude cannot run them as /name: it must be given the file.
+  it.each([
+    ['migrations/20260825_test_migration.sql', 'migration-safety-review.md'],
+    ['src/server/routers/ml.router.ts', 'trpc-surface-review.md'],
+    ['src/server/model_promotion.py', 'ml-promotion-gate-review.md'],
+    ['src/server/factor_backtest.py', 'measurement-integrity-review.md'],
+  ])('%s points at a review file that exists', (path, review) => {
+    const res = getRulesForPath(path);
+    expect(res.extras).toEqual([review]);
+    expect(res.hookSpecificOutput.additionalContext).toContain(`.claude/commands/${review}`);
+    expect(existsSync(`.claude/commands/${review}`)).toBe(true);
+  });
+
+  it('names no review for a file none of them covers, or for a test', () => {
+    expect(getRulesForPath('src/server/mover_screener_fetcher.py').extras).toEqual([]);
+    expect(getRulesForPath('src/server/tests/test_model_promotion.py').extras).toEqual([]);
   });
 
   it('handles Windows backslash paths seamlessly', () => {

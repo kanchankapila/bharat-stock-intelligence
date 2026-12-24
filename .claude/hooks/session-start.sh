@@ -235,14 +235,31 @@ else
   rm -f "$tmp_req"
 fi
 
+# Knowledge graph --------------------------------------------------------------
+# graphify-out/ is gitignored, so a fresh container has no graph and CLAUDE.md's query-first rule
+# has nothing to query. Own venv: its pins must not touch the ones the test suites use.
+GRAPHIFY_VENV="$HOME/.graphify-venv"
+if [ -f graphify-out/graph.json ]; then
+  say "  ✓ graphify graph present"
+elif { [ -x "$GRAPHIFY_VENV/bin/python" ] || python3 -m venv "$GRAPHIFY_VENV"; } >/dev/null 2>&1 \
+  && "$GRAPHIFY_VENV/bin/python" -m pip install --quiet 'graphifyy[sql]==0.9.133' >/dev/null 2>&1 \
+  && "$GRAPHIFY_VENV/bin/python" -m graphify update . >/dev/null 2>&1 && [ -f graphify-out/graph.json ]; then
+  printf '%s' "$GRAPHIFY_VENV/bin/python" > graphify-out/.graphify_python
+  say "  ✓ graphify graph built: \"\$(cat graphify-out/.graphify_python)\" -m graphify query \"<question>\""
+else
+  say "  ! graphify graph not built — use grep instead"
+fi
+
 # Report ----------------------------------------------------------------------
 if [ "$node_ok" = 1 ] && [ "$py_ok" = 1 ]; then
   say ""
   say "[session-start] ready. Definition-of-done commands available:"
   say "    npx tsc --noEmit"
   say "    npx vitest run"
-  say "    python -m pytest src/server/__tests__/ src/server/tests/"
+  say "    python -m pytest src/server/__tests__/ src/server/tests/ tests/chatbot/"
   say "    npm run schema:drift          (needs a reachable POSTGRES_URL)"
+  say ""
+  say "  vitest and the database-backed pytest files also need PGTEST_DB (CLAUDE.md, Definition of done)."
   say ""
   say "  No Postgres/Redis/Ollama runs in this container. Anything needing a live DB —"
   say "  schema:drift, the live_datasource tests, any 'query the result back' verification"
