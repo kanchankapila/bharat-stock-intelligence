@@ -495,7 +495,9 @@ async function runBulkRefresh(): Promise<void> {
 
     bulkMirror = new Map(freshData.map((s) => [s.symbol, s]));
     lastBulkFetchTime = Date.now();
-    hasFetchedOnce = true;
+    // A timed-out batch group leaves hundreds of names out; after the close only an incomplete
+    // refresh is worth repeating (AF-20261224-64).
+    hasFetchedOnce = freshData.length >= ALL_NSE_SYMBOLS.length * 0.95;
 
     // Intraday breadth nowcast — throttled to every 15 min even though the quote refresh
     // runs every 5 min. intraday_regime.py only consumes breadth every 15 min (20-min
