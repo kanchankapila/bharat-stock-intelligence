@@ -4,12 +4,12 @@
 > A read-only view of [audit-findings.md](./audit-findings.md), the only backlog. Close items there
 > (date + evidence, see `.claude/rules/findings-ledger.md`), then rebuild. Nothing here owns state.
 
-Ledger: 450 rows, **171 open**, 279 closed. Source: `docs/audit-findings.md`.
+Ledger: 452 rows, **170 open**, 282 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
-| Needs a user decision | 41 |
-| Deploy-pending (restart / migration needed) | 23 |
+| Needs a user decision | 42 |
+| Deploy-pending (restart / migration needed) | 21 |
 | Calendar-blocked (waiting on elapsed time) | 49 |
 | Depends on another row | 6 |
 | Evidence / measurement required | 37 |
@@ -38,7 +38,7 @@ Ledger: 450 rows, **171 open**, 279 closed. Source: `docs/audit-findings.md`.
 
 ## Open items by what blocks them
 
-### Needs a user decision (41)
+### Needs a user decision (42)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -48,6 +48,7 @@ Ledger: 450 rows, **171 open**, 279 closed. Source: `docs/audit-findings.md`.
 | AF-20260917-14 | 2026-09-17 | MONITOR | platform-availability | Update 2026-12-21 - still needs a user decision. Every pm2 app received an explicit `Stopping app` at 12:01:37 IST on 12-18 and no daemon ran until 12-20 13:02; who or what stopped it is not established. The host then s… | 2027-01-05 |
 | AF-20260930-26 | 2026-09-30 | INVESTIGATE | host-memory | Open - needs a user decision (reopened 2026-11-12 on review). Host commit is now 47.3 of 60.9 GB (78%, was 91%) and DL is retired, but free RAM is 1.8 of 23 GB and the two largest reducible items are the owner's own idl… | 2026-12-10 |
 | AF-20261008-30 | 2026-10-09 | DEPENDS | accuracy-honesty-program | 2026-12-17 (Claude, read-only head/status): unchanged; the remaining F simplification steps are approved one by one by the owner, and the declined backfills stay declined. Open - needs a user decision for the remainder… | 2026-12-24 |
+| AF-20261017-11 | 2026-10-17 | INVESTIGATE | disaster-recovery / correlated-storage-risk | Owner decided 2026-12-23: keep the second copy on the laptop's other drive (D:), after being told C: and D: are one physical disk. First scheduled copy verified 2026-12-23 23:27 IST (6,297,282,685 bytes on both drives,… | 2027-01-15 |
 | AF-20261019-02 | 2026-10-19 | INVESTIGATE | data-coverage / unconsumed-data | 2026-12-17 (Claude, read-only head/status): unchanged: the financial-trend forward test is calendar-blocked to about 2027-04; the open decision is to retire the two fetchers or wire a reader first. Update 2026-11-18 07:… | 2026-12-24 |
 | AF-20261021-07 | 2026-10-21 | ACCEPT | repo-hygiene / stale-worktrees | 2026-12-21: four extra worktrees are left (`.claude/worktrees/hermes-config-yaml-error-b4bb87`, `postmerge-schema-20261029`, `bsi-incoming-build-20261215`, `bsi-screener-verify-20261106`); only the first is inside the r… | 2027-01-31 |
 | AF-20261025-01 | 2026-10-25 | EVIDENCE | degenerate-input / dead-blend-component | Rechecked 2026-12-23: calendar-blocked on AF-20261126-10, which has 19 of its 20 sessions. Recheck: 2026-12-25. Earlier: 2026-12-22: warning reviewed again, unchanged and expected until the owner's date. Earlier: Owner… | 2026-12-25 |
@@ -84,7 +85,7 @@ Ledger: 450 rows, **171 open**, 279 closed. Source: `docs/audit-findings.md`.
 | AF-20261222-83 | 2026-12-22 | FIX | platform-availability / no-alert-from-outside | Needs a user decision: the owner creates two free checks and puts their URLs in `.env` (`HEALTHCHECK_PLATFORM_URL`, `HEALTHCHECK_BACKUP_URL`). Close once an alert has arrived from a real missed ping. Recheck: 2026-12-28. | 2026-12-28 |
 | AF-20261223-42 | 2026-12-23 | EVIDENCE | data-integrity / next-session-price-on-prior-row | Open, needs a user decision. Proposed: refuse a write when the live session is later than the floor date, blank the late-captured `*_tl` values (their capture time is stored), then retrain. Not checked yet: the other fe… | 2027-01-05 |
 
-### Deploy-pending (restart / migration needed) (23)
+### Deploy-pending (restart / migration needed) (21)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -106,10 +107,8 @@ Ledger: 450 rows, **171 open**, 279 closed. Source: `docs/audit-findings.md`.
 | AF-20261222-25 | 2026-12-22 | FIX | frontend / buy-levels-beside-a-sell-call | Fixed 2026-12-22 (Claude). No entry, stop or target is given when the canonical call is Sell or Strong Sell. On branch `claude/project-thread-a07y85`; DEPLOY-PENDING until merged and `bharat-server` restarted. Close aft… | 2026-12-23 |
 | AF-20261222-26 | 2026-12-22 | FIX | data-correctness / nan-return-counted-as-a-win | Rechecked 2026-12-23: calendar-blocked. `/live-screener` shows no NaN. The newest stored backtest is still from before the fix (2026-12-20), and Friday 2026-12-25 is a holiday, so the next backtest is due 2027-01-01. Re… | 2027-01-02 |
 | AF-20261222-44 | 2026-12-22 | FIX | performance / monthly-data-fetched-nightly-and-fetcher… | Rechecked 2026-12-23: merged and live since the 00:37 IST restart; the first run of the new code (2026-12-23) asked for all 3,891 schemes and skipped none, because the old code never renewed `fetched_at` when it wrote a… | 2026-12-25 |
-| AF-20261223-50 | 2026-12-23 | FIX | data-quality / shared-table-freshness-hides-dead-writer | DEPLOY-PENDING until `bharat-server` restarts. Fixed: the check reads `source = 'moneycontrol'`. The same writer's `insights_score` rows still count, so it proves the writer ran, not each score. Close when the check pas… | 2026-12-28 |
 | AF-20261223-40 | 2026-12-23 | FIX | notification / split-article-sent-as-bad-news | Rechecked 2026-12-23: merged (PR 189), live since the 14:48 IST restart; calendar-blocked until a session with a split or bonus. No plan alert has gone out since the restart. Recheck: 2026-12-28. Earlier: Fixed on branc… | 2026-12-28 |
 | AF-20261223-41 | 2026-12-23 | FIX | notification / reposted-headline-alerted-twice | Rechecked 2026-12-23: merged (PR 189), live since the 14:48 IST restart; calendar-blocked until one full session has passed. Recheck: 2026-12-28. Earlier: Fixed on branch `claude/project-thread-zo2z7c`: a headline that… | 2026-12-28 |
-| AF-20261223-31 | 2026-12-23 | FIX | agents / morning-alpha-could-never-list-a-stock | Rechecked 2026-12-23: the migration is applied (`agent_morning_alpha_reports` exists, 0 rows) and the server is restarted; calendar-blocked until the first 08:05 IST run on 2026-12-24. Recheck: 2026-12-24. Earlier: Fixe… | 2026-12-24 |
 | AF-20261223-33 | 2026-12-23 | FIX | frontend / split-shown-as-gap-down | Rechecked 2026-12-23: live since the 14:48 IST restart, and `getPreMarketMovers` no longer lists BOSCHLTD. Calendar-blocked on the writer half: `preopen_stock_snapshot` still stores -94.86% for it, unchanged until the A… | 2026-12-26 |
 
 ### Calendar-blocked (waiting on elapsed time) (49)
@@ -130,7 +129,6 @@ Ledger: 450 rows, **171 open**, 279 closed. Source: `docs/audit-findings.md`.
 | AF-20261008-39 | 2026-10-10 | EVIDENCE | macro-series | Read 2026-11-28, depends on AF-20261008-22. BRENT and USDINR `ret_5d` are NULL on all 111 rows since 07-01; `GIFT_NIFTY` and `GIFTNIFTY` differ on 92 of 100 shared dates (91 by more than 0.5 point). The ablation is LOW-… | 2027-02-01 |
 | AF-20261008-42 | 2026-10-11 | EVIDENCE | preregistered-shadow-arm | Open - EVIDENCE + calendar-blocked until 2027-06-30. Pre-registered 2026-10-11 before any Q2 value was parsed: weekly cohorts of consolidated reporters (ADT >= Rs10cr), first-reported PAT growth YoY from the filing's ow… | 2027-06-30 |
 | AF-20261013-07 | 2026-10-13 | EVIDENCE | model-calibration / no-edge | Open; no threshold, weight or score was changed. The existing zero-dispersion guard dynamically excludes the engine. Correct work is a coordinated horizon-specific label/calibration contract and forward-measured retrain… | 2027-02-26 |
-| AF-20261017-11 | 2026-10-17 | INVESTIGATE | disaster-recovery / correlated-storage-risk | Owner decided 2026-12-23: keep the second copy on the laptop's other drive (D:), after being told C: and D: are one physical disk. Calendar-blocked: waits for the first verified copy. It protects against a deleted or da… | 2026-12-24 |
 | AF-20261027-06 | 2026-10-27 | EVIDENCE | earnings-season / forward-test | Open - calendar-blocked. Rule frozen in `PROTOCOL['price_lead']` (ep-v2): cohorts whose first reaction is on or after 2026-10-28, one-sided t >= 1.65 over at least 10 results-weeks. Graded nightly in `earnings_preview_b… | 2027-02-20 |
 | AF-20261026-73 | 2026-10-27 | EVIDENCE | trading / forward-proof | Open - calendar-blocked until >= 60 forward sessions (earliest ~2027-01-22). Built: `paper_book.py` - a frozen 10-name selective low-turnover long book on the published ranking and on reblend_no_ml, 16 bps/side, graded… | 2027-01-22 |
 | AF-20261103-12 | 2026-11-03 | INVESTIGATE | model-promotion / hmm-swap-steps-labels | Rechecked 2026-12-23: calendar-blocked on the first promoted candidate. The live file is still from 2026-10-25 and the candidate from 2026-11-08. Recheck: 2026-12-28. Earlier: Update 2026-11-17: no swap has happened: `h… | 2026-12-28 |
@@ -165,6 +163,7 @@ Ledger: 450 rows, **171 open**, 279 closed. Source: `docs/audit-findings.md`.
 | AF-20261222-60 | 2026-12-22 | FIX | realtime / overnight-news-never-flagged | Fixed: news counts from `generated_at`. Merged as da970d96 (PR 169), live since the 2026-12-23 00:37 IST restart. Calendar-blocked: read back 2026-12-23 11:31 IST, but no bearish headline on a published pick fell betwee… | 2026-12-28 |
 | AF-20261223-51 | 2026-12-23 | FIX | performance / nightly-sort-carries-unused-column | Fixed: the column is no longer selected; grading is unchanged. It still reads all history each night, because a late price correction can make an old row gradable. Calendar-blocked: jobs read the script fresh, so it is… | 2026-12-25 |
 | AF-20261223-11 | 2026-12-23 | FIX | notification / stocks-to-buy-article-sent-as-bad-news | Fixed on branch `claude/project-thread-zo2z7c`: that wording is a roundup unless the title names the symbol. Merged as 0430cdfe (PR 181), live since the 2026-12-23 12:51 IST restart. Calendar-blocked: no such article we… | 2026-12-24 |
+| AF-20261224-01 | 2026-12-24 | FIX | agents / strategist-picks-one-stock-five-times | Fixed: only the newest snapshot of the last 7 days is joined, the price is the latest `technical_signals` close, and the day is `logical_trading_date()` instead of the database's UTC date. Calendar-blocked: live at the… | 2026-12-25 |
 
 ### Depends on another row (6)
 

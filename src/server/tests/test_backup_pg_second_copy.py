@@ -1,4 +1,6 @@
 """AF-20261017-11: a verified copy of each backup outside the database's disk, and an outside alert."""
+import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -72,3 +74,14 @@ def test_failed_backup_pings_failure(tmp_path, monkeypatch):
     with pytest.raises(SystemExit):
         backup_pg.backup()
     assert pings == [False]
+
+
+def test_a_test_run_never_writes_to_the_configured_copy_folder(tmp_path):
+    env = {**os.environ, "PG_BACKUP_COPY_DIR": str(tmp_path)}
+    tests = Path(__file__).parent
+    run = subprocess.run(
+        [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider",
+         str(tests / "test_backup_pg_schema_scope.py"), str(tests / "test_backup_pg_atomic_publish.py")],
+        env=env, cwd=tests.parents[2], capture_output=True, text=True, timeout=300)
+    assert run.returncode == 0, run.stdout + run.stderr
+    assert list(tmp_path.iterdir()) == []

@@ -20,6 +20,16 @@ ENGINE = get_engine()
 TIMEFRAMES = ["intraday", "swing", "positional", "investment"]
 PICKS_PER_TF = 5
 
+# confluence_signals keeps every half-hourly snapshot of every stock. Seven days covers a long
+# holiday break; a stock with no snapshot in that time has no current confluence.
+LATEST_CONFLUENCE = """
+    SELECT DISTINCT ON (symbol) symbol, confluence_score, bullish_screener_count,
+           bearish_screener_count, current_price
+    FROM confluence_signals
+    WHERE computed_at >= CURRENT_TIMESTAMP - INTERVAL '7 days'
+    ORDER BY symbol, computed_at DESC
+"""
+
 
 def _compute_atr14(conn, symbol: str) -> float:
     rows = conn.execute(text(translate("""
@@ -68,16 +78,16 @@ def parse_timeframe(time_horizon_str: str | None, signals_json: str | None) -> s
     return "swing"
 
 
-def _get_candidates_for_tf(conn, timeframe: str) -> list[dict]:
+def _get_candidates_for_tf(conn, timeframe: str, run_date: str) -> list[dict]:
     if timeframe == "investment":
-        rows = conn.execute(text(translate("""
+        rows = conn.execute(text(translate(f"""
             SELECT q.symbol,
                    COALESCE(q.rank_composite, 50)  AS quant_rank,
                    COALESCE(c.confluence_score, 0) AS confluence_score,
                    CASE WHEN c.bullish_screener_count > c.bearish_screener_count THEN 'bullish' WHEN c.bearish_screener_count > c.bullish_screener_count THEN 'bearish' ELSE 'neutral' END AS sentiment,
-                   COALESCE(c.current_price, (SELECT cmp FROM technical_signals ts WHERE ts.symbol = q.symbol ORDER BY ts.date DESC LIMIT 1)) AS cmp
+                   COALESCE((SELECT cmp FROM technical_signals ts WHERE ts.symbol = q.symbol ORDER BY ts.date DESC LIMIT 1), c.current_price) AS cmp
             FROM quant_scores q
-            LEFT JOIN confluence_signals c ON c.symbol = q.symbol
+            LEFT JOIN ({LATEST_CONFLUENCE}) c ON c.symbol = q.symbol
             WHERE q.rank_composite IS NOT NULL
             ORDER BY q.rank_composite DESC
             LIMIT 50
@@ -86,7 +96,7 @@ def _get_candidates_for_tf(conn, timeframe: str) -> list[dict]:
                  "confluence_score": float(r[2] or 0),
                  "sentiment": r[3], "cmp": float(r[4] or 0)} for r in rows]
     else:
-        rows = conn.execute(text(translate("""
+        rows = conn.execute(text(translate(f"""
             SELECT ts.symbol,
                    COALESCE(q.rank_composite, 50)   AS quant_rank,
                    COALESCE(c.confluence_score, 0)  AS confluence_score,
@@ -96,10 +106,10 @@ def _get_candidates_for_tf(conn, timeframe: str) -> list[dict]:
                    ts.signals_json
             FROM technical_signals ts
             LEFT JOIN quant_scores q ON q.symbol = ts.symbol
-            LEFT JOIN confluence_signals c ON c.symbol = ts.symbol
-            WHERE date(ts.date) = date('now')
+            LEFT JOIN ({LATEST_CONFLUENCE}) c ON c.symbol = ts.symbol
+            WHERE ts.date = CAST(:rd AS date)
             ORDER BY ts.signal_score DESC
-        """))).fetchall()
+        """)), {"rd": run_date}).fetchall()
 
         candidates = []
         for r in rows:
@@ -177,7 +187,7 @@ def run() -> dict:
         high_conviction_picks: list[dict] = []
 
         for tf in TIMEFRAMES:
-            candidates = _get_candidates_for_tf(conn, tf)
+            candidates = _get_candidates_for_tf(conn, tf, today)
             if not candidates:
                 print(f"[STRATEGIST] No candidates for {tf}")
                 continue
@@ -186,8 +196,8 @@ def run() -> dict:
             for c in candidates:
                 sig_row = conn.execute(text(translate("""
                     SELECT signals_json FROM technical_signals
-                    WHERE symbol = :s AND date(date) = date('now') LIMIT 1
-                """)), {"s": c["symbol"]}).fetchone()
+                    WHERE symbol = :s AND date = CAST(:rd AS date) LIMIT 1
+                """)), {"s": c["symbol"], "rd": today}).fetchone()
                 n_signals = len(json.loads(sig_row[0])) if sig_row and sig_row[0] else 0
 
                 score = _score_candidate(c, regime, reliability_map)
@@ -231,8 +241,8 @@ def run() -> dict:
 
                 sig_row = conn.execute(text(translate("""
                     SELECT signals_json FROM technical_signals
-                    WHERE symbol = :s AND date(date) = date('now') LIMIT 1
-                """)), {"s": symbol}).fetchone()
+                    WHERE symbol = :s AND date = CAST(:rd AS date) LIMIT 1
+                """)), {"s": symbol, "rd": today}).fetchone()
                 signals_list = json.loads(sig_row[0]) if sig_row and sig_row[0] else []
 
                 regime_align = "ALIGNED" if pick["sentiment"] == "bullish" and regime == "BULL" \

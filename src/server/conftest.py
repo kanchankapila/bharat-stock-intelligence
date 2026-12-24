@@ -10,6 +10,10 @@ import pytest
 def pytest_configure(config):
     # Fetcher tests use invented tickers; core_only() would drop them after reading the live flag.
     os.environ.setdefault("COLLECT_FULL_UNIVERSE", "1")
+    # Empty, not removed: db_compat loads .env without overriding, so a removed variable comes back.
+    # With the real values, the backup tests put fake dumps beside the real copies and ping the monitor.
+    os.environ["PG_BACKUP_COPY_DIR"] = ""
+    os.environ["HEALTHCHECK_BACKUP_URL"] = ""
     config.addinivalue_line(
         "markers",
         "live_datasource: hits a real external API/URL for one real ticker/screener and "
