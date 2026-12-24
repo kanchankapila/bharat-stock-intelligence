@@ -85,7 +85,7 @@ Ledger: 471 rows, **187 open**, 284 closed. Source: `docs/audit-findings.md`.
 | AF-20261222-54 | 2026-12-22 | INVESTIGATE | ui / pages-that-present-tested-failures-as-picks | Needs a user decision: which of these to remove or merge. Nothing removed yet. 2026-12-24: the owner asked for a second, shorter menu and no change to the current one, so the sidebar gets a Short menu / Full menu switch… | 2026-12-29 |
 | AF-20261222-82 | 2026-12-22 | FIX | frontend / working-tree-served-as-production | Needs a user decision: the switch is live since 2026-12-23 00:37 IST (b8291512) but off, and the server still logs "serving the working tree through Vite". `npm run web:release` type-checks, builds, opens the page and p… | 2026-12-28 |
 | AF-20261222-83 | 2026-12-22 | FIX | platform-availability / no-alert-from-outside | Needs a user decision: the owner creates two free checks and puts their URLs in `.env` (`HEALTHCHECK_PLATFORM_URL`, `HEALTHCHECK_BACKUP_URL`). Close once an alert has arrived from a real missed ping. Recheck: 2026-12-28. | 2026-12-28 |
-| AF-20261223-42 | 2026-12-23 | EVIDENCE | data-integrity / next-session-price-on-prior-row | Retrained and one normal evening seen, 2026-12-25; open because the live ensemble is still the 12-09 model, trained on the uncleaned columns. The retrain ran 2026-12-25 00:42 to 02:38 IST, both steps exit 0 (`logs/retra… | 2026-12-28 |
+| AF-20261223-42 | 2026-12-23 | EVIDENCE | data-integrity / next-session-price-on-prior-row | Retrained and one normal evening seen, 2026-12-25; open because the live ensemble is still the 12-09 model, trained on the uncleaned columns. The retrain ran 2026-12-25 00:42 to 02:38 IST, both steps exit 0 (`logs/retra… | 2027-01-15 |
 | AF-20261224-91 | 2026-12-24 | FIX | data-integrity / et-15m-open-and-close-exchanged | Open, needs a user decision (the regrade). `passes()` now rejects an exchanged session and one with under 70% of the exchange volume, and ET is no longer a default source. Upstox was checked on 63 random days no repair… | 2026-12-28 |
 
 ### Deploy-pending (restart / migration needed) (28)
@@ -295,6 +295,7 @@ Documents that cite ledger IDs. “Open” counts rows still open in the ledger.
 | [audits/2026-12-22-learned-signal-weights-preregistration.md](./audits/2026-12-22-learned-signal-weights-preregistration.md) | 1 | 1 | AF-20261221-14 |
 | [audits/2026-12-23-trendlyne-lookahead-preregistration.md](./audits/2026-12-23-trendlyne-lookahead-preregistration.md) | 1 | 1 | AF-20261223-42 |
 | [audits/2026-12-24-nightly-steps.md](./audits/2026-12-24-nightly-steps.md) | 1 | 1 | AF-20261224-40 |
+| [audits/2026-12-25-win-probability-live-record-preregistration.md](./audits/2026-12-25-win-probability-live-record-preregistration.md) | 1 | 1 | AF-20261223-42 |
 | [regime-buy-step-attribution-2026-11-03.md](./regime-buy-step-attribution-2026-11-03.md) | 3 | 1 | AF-20260927-19 |
 | [wrong-direction-case-review-2026-10-29.md](./wrong-direction-case-review-2026-10-29.md) | 7 | 1 | AF-20261030-05 |
 | [agent-operations.md](./agent-operations.md) | 4 | 0 |  |

@@ -25,11 +25,12 @@ def main():
     con = connect()
     con.execute("SET statement_timeout = '120s'")
     df = pd.DataFrame(con.execute(
-        "SELECT symbol, date::text, win_probability, win_probability_scored_at FROM technical_signals "
+        "SELECT symbol, date::text, win_probability, win_probability_scored_at AS scored_at FROM technical_signals "
         "WHERE win_probability IS NOT NULL AND win_probability <> 'NaN' AND date::text <= ?", (LAST,)).fetchall(),
         columns=["symbol", "date", "win_probability", "scored_at"])
     df["date"] = pd.to_datetime(df["date"])
     df["scored_at"] = pd.to_datetime(df["scored_at"], utc=True)
+    assert df.scored_at.notna().any(), "write times not read (db_compat rows are keyed by column name)"
     oh = _forward_returns(con, (df.date.min() - pd.Timedelta(days=7)).strftime("%Y-%m-%d"), H, entry="open")
     con.close()
     # A session is a day most names traded; a handful of stray bars must not count as the next open.
@@ -42,6 +43,7 @@ def main():
         m[f"xs_{N}"] = m.groupby("date")[f"fwd_{N}"].transform(lambda x: x - x.median())
     parts = {k: m[v] for k, v in arms(m.scored_at, m.next_open).items()}
     parts |= {f"month {p}": g for p, g in m.groupby(m.date.dt.strftime("%Y-%m"))}  # description only
+    print({k: (len(g), g.date.nunique()) for k, g in parts.items() if not k.startswith("month")})
     print(f"{'arm':14}{'h':>3}{'IC':>9}{'p':>8}{'dates':>7}{'eff':>7}{'top50 excess':>14}  verdict")
     for name, g in parts.items():
         for N in H:
