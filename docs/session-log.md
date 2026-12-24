@@ -13375,3 +13375,7 @@ PR 174 took `strategy-optimizer` and `backtest-optimizer` off the schedule but l
 - Use over 30 days on the laptop (149 session files): 136 skill calls; the 17 typed-only review commands had none. Claude cannot start those by name, so `rules-pointer.mjs` now names the file to follow for migrations, routers, promotion gates and backtests.
 - `deploy-and-verify` still said browser files go live on save; with `SERVE_FRONTEND=build` they need `npm run web:release`.
 - Hiding 26 skills on the laptop cut the starting prompt by under 1%, because the skill list has a size cap. Memory is the real cost: the claude-mem plugin held about 1 GB of a 23.5 GB machine with 0.7 GB free.
+
+## 2026-12-24 (Claude, cloud) - short menu
+
+- The sidebar has a Short menu / Full menu switch (`SHORT_NAV_GROUPS` in `AppShell.tsx`), remembered per browser. The full menu is unchanged and stays the default; `NAV_GROUPS` stays the one complete page list.
