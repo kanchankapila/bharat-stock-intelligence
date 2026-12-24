@@ -24,6 +24,9 @@ for _p in (_MCP_DIR, _SERVER_DIR):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
+# Before numpy loads: OpenBLAS reserves ~32 MB per thread, so an idle server held 545 MB instead of 95.
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "2")
+
 from market_intelligence_mcp import run_stdio_server  # noqa: E402
 
 if __name__ == "__main__":
