@@ -4,12 +4,12 @@
 > A read-only view of [audit-findings.md](./audit-findings.md), the only backlog. Close items there
 > (date + evidence, see `.claude/rules/findings-ledger.md`), then rebuild. Nothing here owns state.
 
-Ledger: 452 rows, **170 open**, 282 closed. Source: `docs/audit-findings.md`.
+Ledger: 453 rows, **171 open**, 282 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
-| Needs a user decision | 42 |
-| Deploy-pending (restart / migration needed) | 21 |
+| Needs a user decision | 45 |
+| Deploy-pending (restart / migration needed) | 19 |
 | Calendar-blocked (waiting on elapsed time) | 49 |
 | Depends on another row | 6 |
 | Evidence / measurement required | 37 |
@@ -38,7 +38,7 @@ Ledger: 452 rows, **170 open**, 282 closed. Source: `docs/audit-findings.md`.
 
 ## Open items by what blocks them
 
-### Needs a user decision (42)
+### Needs a user decision (45)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -66,9 +66,11 @@ Ledger: 452 rows, **170 open**, 282 closed. Source: `docs/audit-findings.md`.
 | AF-20261120-07 | 2026-11-20 | FIX | identity / renamed-symbols-dropped-and-stale-static-ma… | 2026-12-17 ~09:25 IST (Claude; owner: do what is best): recurrence guard shipped. The file already had a live test (`test_live_datasource_nse_equity_master.py::test_live_symbol_change_archive_follows_a_known_rename`; ru… | 2026-12-21 |
 | AF-20261129-02 | 2026-11-29 | DECISION | scoring-input / thin-session-blanks-rolling-windows | 2026-12-17 (Claude, read-only): unchanged: `feature_store` still holds 147 rows dated 2026-11-08 (a Sunday, the Muhurat session) while `stock_ohlcv` has 0 bars that day; neighbours have 2,522-2,525 rows. Recommendation… | 2026-12-24 |
 | AF-20261205-02 | 2026-12-05 | FIX | jobs / weekend-makeup-skipped-and-saturday-misdated | 2026-12-17 (Claude, read-only): the weekday make-up path works: after the 12-16 22:15 to 12-17 07:57 outage the orphaned ml-daily-ops run was reclaimed and requeued at about 08:47 with no weekend rule involved. The only… | 2026-12-24 |
+| AF-20261206-01 | 2026-12-06 | EVIDENCE | feature-definition / two-windows-one-column | Open, needs a user decision: rewrite the stored rows or not, and separate the stored `fii_3d_net` from the score's input. The 10-day and 3-day fix is live and checked 2026-12-24 (Claude): PR 191, `bharat-server` restart… | 2027-01-05 |
 | AF-20261206-02 | 2026-12-06 | DECISION | strategy-research / intraday-phase-scope | 2026-12-17 (Claude, read-only head/status): unchanged; waits on the owner's review of the Swing Lab and the choice of intraday protocol and data cadence. Needs a user decision: after reviewing the Swing Lab, confirm the… | 2026-12-24 |
 | AF-20261207-02 | 2026-12-07 | EVIDENCE | data-integrity / unflagged-price-basis-errors | 2026-12-17 19:00 (Claude): TMPV APPLIED after the owner allowed the exact command: 93 single-row UPDATEs, each reported UPDATE 1; read back against raw bhavcopy x 0.6 and raw volume / 0.6: 114 of 114 bars from 2025-05 t… | 2026-12-21 |
 | AF-20261208-04 | 2026-12-08 | EVIDENCE | data-integrity / production-basis-scan | 2026-12-21 (Claude): the dividend-sized breaks listed here are now tracked, with cause and repair script, in AF-20261221-11. 2026-12-17 17:05 (Claude, on the owner's 'run these repairs'): APPLIED. Rollback is the pre-wr… | 2026-12-21 |
+| AF-20261208-13 | 2026-12-08 | EVIDENCE | feature-input-integrity / repeated-neutral-pcr-needs-o… | Open, needs a user decision: blank the stored 1.0 pairs or not. The fix is live 2026-12-24 (Claude): migration `20261223170000_pcr-null-not-one` applied at 01:39 IST (234 to 235) and both column defaults read back as NU… | 2026-12-25 |
 | AF-20261209-25 | 2026-12-09 | INVESTIGATE | schedule / intraday-cron-window-wider-than-session | 2026-12-17 (Claude, read-only): the measurement this row proposes cannot be taken from `job_run_history`: it holds 0 rows with a skip status over the last 14 days for any job, so skips are recorded elsewhere (pm2 log or… | 2026-12-24 |
 | AF-20261210-06 | 2026-12-10 | EVIDENCE | temporal / signal-lifecycle-factor-expiry | 2026-12-17 ~09:31 IST (Claude; owner: do what is best): session shadow fixed and live-verified. `_record_session_shadow` now scores with `SHADOW_CAT_WT`, the map the live-membership shadow of AF-20261025-01 already uses… | 2027-01-15 |
 | AF-20261212-06 | 2026-12-12 | EVIDENCE | data-integrity / derived-vwap-feature-history | Open, needs a user decision (bulk write to `technical_signals`, then a retrain would see changed history): `intraday_features.py backfill --start 2026-08-01` recomputes each date from the repaired bars. First measure wh… | 2026-12-19 |
@@ -84,8 +86,9 @@ Ledger: 452 rows, **170 open**, 282 closed. Source: `docs/audit-findings.md`.
 | AF-20261222-82 | 2026-12-22 | FIX | frontend / working-tree-served-as-production | Needs a user decision: the switch is live since 2026-12-23 00:37 IST (b8291512) but off, and the server still logs "serving the working tree through Vite". `npm run web:release` type-checks, builds, opens the page and p… | 2026-12-28 |
 | AF-20261222-83 | 2026-12-22 | FIX | platform-availability / no-alert-from-outside | Needs a user decision: the owner creates two free checks and puts their URLs in `.env` (`HEALTHCHECK_PLATFORM_URL`, `HEALTHCHECK_BACKUP_URL`). Close once an alert has arrived from a real missed ping. Recheck: 2026-12-28. | 2026-12-28 |
 | AF-20261223-42 | 2026-12-23 | EVIDENCE | data-integrity / next-session-price-on-prior-row | Open, needs a user decision. Proposed: refuse a write when the live session is later than the floor date, blank the late-captured `*_tl` values (their capture time is stored), then retrain. Not checked yet: the other fe… | 2027-01-05 |
+| AF-20261224-40 | 2026-12-24 | DECISION | performance / data-quality-sweep-takes-the-free-memory | Open, needs a user decision: reuse a recent pass for more of the heavy checks (the `reusePassForMs` setting from AF-20261222-40), so a new failure in them shows up to six hours later, or keep every check at 15 minutes a… | 2026-12-31 |
 
-### Deploy-pending (restart / migration needed) (21)
+### Deploy-pending (restart / migration needed) (19)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -95,9 +98,7 @@ Ledger: 452 rows, **170 open**, 282 closed. Source: `docs/audit-findings.md`.
 | AF-20261118-01 | 2026-11-18 | FIX | job-runtime / trendlyne-burst-across-schedules | 2026-12-17 (Claude, read-only): half the close condition is now evidenced. `job_run_history` has 18 ml-daily-ops runs since 11-23 (4 success, 14 failed); none of the failed-step lists names a Trendlyne step (they name e… | 2026-12-24 |
 | AF-20261120-06 | 2026-11-20 | FIX | keys / screener-appearances-pk-without-source | Re-checked 2026-11-27: identity capture is live (`screener_appearances` PK includes `source`; migration ran 11-23; server restarted since). Still open only for the source-aware consumers, which wait for the paired repla… | 2026-12-10 |
 | AF-20261203-01 | 2026-12-03 | EVIDENCE | measurement / combo-reversal-forward-arm | Calendar-blocked. Rules frozen in `docs/audits/2026-12-03-combo-reversal-shadow-preregistration.md` and hashed into `app_settings['combo_reversal_shadow_protocol']` on its first `--persist` run; weekly cohorts from 2026… | 2027-01-04 |
-| AF-20261206-01 | 2026-12-06 | EVIDENCE | feature-definition / two-windows-one-column | Fix built and measured 2026-12-23, merged in PR 191; DEPLOY-PENDING. The scan now sums only sessions before the signal date for `fii_10d_net` and `dii_3d_net`. Paired replay, rules frozen first (`docs/audits/2026-12-23-… | 2027-01-05 |
 | AF-20261208-01 | 2026-12-08 | FIX | jobs / factor-backtest-failure-reasons-dropped | 2026-12-12 read: not run today: the only way to produce a real failure is a `factor_backtest.py` job, which takes the exclusive heavy slot and loads the whole price panel while the host has about 1 GB of RAM free and an… | 2026-12-19 |
-| AF-20261208-13 | 2026-12-08 | EVIDENCE | feature-input-integrity / repeated-neutral-pcr-needs-o… | Fix built and measured 2026-12-23, merged in PR 191; DEPLOY-PENDING. The fix drops both 1.0 defaults, stores the latest session's own ratio in the 20:31 run (the option chains arrive about 20:03, after the 18:50 grid ru… | 2027-01-05 |
 | AF-20261209-14 | 2026-12-09 | FIX | measurement / live-screener-holdout-not-date-grouped | Rechecked 2026-12-23: merged and on the production host; calendar-blocked. Friday 2026-12-25 is an NSE holiday, when this chain is skipped, so the first Friday run is 2027-01-01. Recheck: 2027-01-02. Earlier: DEPLOY-PEN… | 2027-01-02 |
 | AF-20261209-27 | 2026-12-09 | FIX | measurement / factor-edge-effective-date-denominator | DEPLOY-PENDING (merge and pull on the production host; spawned per run, no restart). Fixed 2026-12-22 in code: `_metrics` returns the number of sessions that produced an IC. The count can only fall, so a reading can mov… | 2026-12-28 |
 | AF-20261220-08 | 2026-12-20 | FIX | job-reliability / sector-enumerate-timeout | Open, DEPLOY-PENDING: the step now looks up core names plus any stock without a sector or industry (954). Close on a run with no failed step. Recheck: 2026-12-26. | 2026-12-26 |
