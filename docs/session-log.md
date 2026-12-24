@@ -13385,3 +13385,8 @@ PR 174 took `strategy-optimizer` and `backtest-optimizer` off the schedule but l
 - Idle Python processes show about 545 MB of commit but 1 to 2 MB of RAM. Capping them eases the page file, not free RAM.
 - Postgres' own memory is small (44 MB apart from shared buffers); its container is mostly disk cache.
 - Open: 9 GB in Windows kernel pools that no process list shows (AF-20261224-99).
+
+## 2026-12-25 (Claude, cloud) - night check of the performance fixes
+
+- Closed on production evidence: strategist picks (AF-20261224-01), the monthly fund skip (AF-20261222-44), the outcome tracker's temporary file (AF-20261223-51). Server memory did not grow over one evening; a full market day is still to be read (AF-20261222-41).
+- 24 December's 15-minute bars are unchecked until the pre-open run of 28 December (AF-20261224-92). New lead: a 2.9 GB nightly sort (AF-20261225-01).
