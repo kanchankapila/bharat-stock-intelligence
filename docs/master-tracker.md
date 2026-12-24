@@ -4,13 +4,13 @@
 > A read-only view of [audit-findings.md](./audit-findings.md), the only backlog. Close items there
 > (date + evidence, see `.claude/rules/findings-ledger.md`), then rebuild. Nothing here owns state.
 
-Ledger: 453 rows, **171 open**, 282 closed. Source: `docs/audit-findings.md`.
+Ledger: 454 rows, **172 open**, 282 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
 | Needs a user decision | 45 |
 | Deploy-pending (restart / migration needed) | 19 |
-| Calendar-blocked (waiting on elapsed time) | 49 |
+| Calendar-blocked (waiting on elapsed time) | 50 |
 | Depends on another row | 6 |
 | Evidence / measurement required | 37 |
 | Fix lane (actionable now) | 1 |
@@ -85,8 +85,8 @@ Ledger: 453 rows, **171 open**, 282 closed. Source: `docs/audit-findings.md`.
 | AF-20261222-54 | 2026-12-22 | INVESTIGATE | ui / pages-that-present-tested-failures-as-picks | Needs a user decision: which of these to remove or merge. Nothing removed yet. Recheck: 2026-12-29. | 2026-12-29 |
 | AF-20261222-82 | 2026-12-22 | FIX | frontend / working-tree-served-as-production | Needs a user decision: the switch is live since 2026-12-23 00:37 IST (b8291512) but off, and the server still logs "serving the working tree through Vite". `npm run web:release` type-checks, builds, opens the page and p… | 2026-12-28 |
 | AF-20261222-83 | 2026-12-22 | FIX | platform-availability / no-alert-from-outside | Needs a user decision: the owner creates two free checks and puts their URLs in `.env` (`HEALTHCHECK_PLATFORM_URL`, `HEALTHCHECK_BACKUP_URL`). Close once an alert has arrived from a real missed ping. Recheck: 2026-12-28. | 2026-12-28 |
-| AF-20261223-42 | 2026-12-23 | EVIDENCE | data-integrity / next-session-price-on-prior-row | Open, needs a user decision. Proposed: refuse a write when the live session is later than the floor date, blank the late-captured `*_tl` values (their capture time is stored), then retrain. Not checked yet: the other fe… | 2027-01-05 |
-| AF-20261224-40 | 2026-12-24 | DECISION | performance / data-quality-sweep-takes-the-free-memory | Open, needs a user decision: reuse a recent pass for more of the heavy checks (the `reusePassForMs` setting from AF-20261222-40), so a new failure in them shows up to six hours later, or keep every check at 15 minutes a… | 2026-12-31 |
+| AF-20261223-42 | 2026-12-23 | EVIDENCE | data-integrity / next-session-price-on-prior-row | Fix built and measured 2026-12-23 on branch `fix/trendlyne-lookahead`, open, needs a user decision (land it, then blank the stored rows). New `as_of.later_session_started` makes the four Trendlyne fetchers, `stock_optio… | 2027-01-05 |
+| AF-20261224-60 | 2026-12-24 | DECISION | performance / data-quality-sweep-takes-the-free-memory | Open, needs a user decision: reuse a recent pass for more of the heavy checks (the `reusePassForMs` setting from AF-20261222-40), so a new failure in them shows up to six hours later, or keep every check at 15 minutes a… | 2026-12-31 |
 
 ### Deploy-pending (restart / migration needed) (19)
 
@@ -112,7 +112,7 @@ Ledger: 453 rows, **171 open**, 282 closed. Source: `docs/audit-findings.md`.
 | AF-20261223-41 | 2026-12-23 | FIX | notification / reposted-headline-alerted-twice | Rechecked 2026-12-23: merged (PR 189), live since the 14:48 IST restart; calendar-blocked until one full session has passed. Recheck: 2026-12-28. Earlier: Fixed on branch `claude/project-thread-zo2z7c`: a headline that… | 2026-12-28 |
 | AF-20261223-33 | 2026-12-23 | FIX | frontend / split-shown-as-gap-down | Rechecked 2026-12-23: live since the 14:48 IST restart, and `getPreMarketMovers` no longer lists BOSCHLTD. Calendar-blocked on the writer half: `preopen_stock_snapshot` still stores -94.86% for it, unchanged until the A… | 2026-12-26 |
 
-### Calendar-blocked (waiting on elapsed time) (49)
+### Calendar-blocked (waiting on elapsed time) (50)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -165,6 +165,7 @@ Ledger: 453 rows, **171 open**, 282 closed. Source: `docs/audit-findings.md`.
 | AF-20261223-51 | 2026-12-23 | FIX | performance / nightly-sort-carries-unused-column | Fixed: the column is no longer selected; grading is unchanged. It still reads all history each night, because a late price correction can make an old row gradable. Calendar-blocked: jobs read the script fresh, so it is… | 2026-12-25 |
 | AF-20261223-11 | 2026-12-23 | FIX | notification / stocks-to-buy-article-sent-as-bad-news | Fixed on branch `claude/project-thread-zo2z7c`: that wording is a roundup unless the title names the symbol. Merged as 0430cdfe (PR 181), live since the 2026-12-23 12:51 IST restart. Calendar-blocked: no such article we… | 2026-12-24 |
 | AF-20261224-01 | 2026-12-24 | FIX | agents / strategist-picks-one-stock-five-times | Fixed: only the newest snapshot of the last 7 days is joined, the price is the latest `technical_signals` close, and the day is `logical_trading_date()` instead of the database's UTC date. Calendar-blocked: live at the… | 2026-12-25 |
+| AF-20261224-40 | 2026-12-24 | FIX | scheduling / ranking-waits-for-steps-it-does-not-read | Calendar-blocked; deploy-pending (merge, then a `bharat-server` restart). The 22 steps run in `ml-nightly-extras`, queued when the core run ends; scripts, arguments and core order unchanged. Measurement, reader map and… | 2027-01-04 |
 
 ### Depends on another row (6)
 
@@ -277,6 +278,8 @@ Documents that cite ledger IDs. “Open” counts rows still open in the ledger.
 | [audits/2026-12-21-instagram-strategies-preregistration.md](./audits/2026-12-21-instagram-strategies-preregistration.md) | 1 | 1 | AF-20261221-04 |
 | [audits/2026-12-21-turn-of-month-forward-preregistration.md](./audits/2026-12-21-turn-of-month-forward-preregistration.md) | 1 | 1 | AF-20261221-02 |
 | [audits/2026-12-22-learned-signal-weights-preregistration.md](./audits/2026-12-22-learned-signal-weights-preregistration.md) | 1 | 1 | AF-20261221-14 |
+| [audits/2026-12-23-trendlyne-lookahead-preregistration.md](./audits/2026-12-23-trendlyne-lookahead-preregistration.md) | 1 | 1 | AF-20261223-42 |
+| [audits/2026-12-24-nightly-steps.md](./audits/2026-12-24-nightly-steps.md) | 1 | 1 | AF-20261224-40 |
 | [regime-buy-step-attribution-2026-11-03.md](./regime-buy-step-attribution-2026-11-03.md) | 3 | 1 | AF-20260927-19 |
 | [wrong-direction-case-review-2026-10-29.md](./wrong-direction-case-review-2026-10-29.md) | 7 | 1 | AF-20261030-05 |
 | [agent-operations.md](./agent-operations.md) | 4 | 0 |  |

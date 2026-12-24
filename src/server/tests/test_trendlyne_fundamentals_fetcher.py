@@ -38,6 +38,7 @@ def test_pe_and_pb_params_are_not_fetched_during_a_full_run(monkeypatch):
     )
     monkeypatch.setattr(tff, "connect", lambda: MagicMock())
     monkeypatch.setattr(tff, "ensure_schema", lambda con: None)
+    monkeypatch.setattr(tff, "later_session_started", lambda *a, **k: False)
     monkeypatch.setattr(tff, "_upsert_series", lambda *a, **k: None)
     monkeypatch.setattr(tff, "_upsert_dvm", lambda *a, **k: None)
     monkeypatch.setattr(tff, "_backfill_technical_signals", lambda *a, **k: None)

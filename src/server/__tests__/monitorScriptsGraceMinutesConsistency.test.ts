@@ -115,7 +115,7 @@ describe('MONITOR_SCRIPTS.graceMinutes consistency', () => {
       { jobKey: 'outcome-resolver-daily', marker: "jobName: 'outcome-resolver-daily'" },
       { jobKey: 'ml-daily-ops', marker: 'mlDailyOpsWorker = new Worker' },
     ],
-    'performance-tracker': [{ jobKey: 'ml-daily-ops', marker: 'mlDailyOpsWorker = new Worker' }],
+    'performance-tracker': [{ jobKey: 'ml-nightly-extras', marker: 'mlNightlyExtrasWorker = new Worker' }],
     'fii-dii-fetcher': [{ jobKey: 'ml-daily-ops', marker: 'mlDailyOpsWorker = new Worker' }],
     'finbert-scorer': [{ jobKey: 'ml-daily-ops', marker: 'mlDailyOpsWorker = new Worker' }],
     'ml-ensemble-score': [{ jobKey: 'ml-daily-ops', marker: 'mlDailyOpsWorker = new Worker' }],

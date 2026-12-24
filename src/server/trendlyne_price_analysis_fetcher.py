@@ -38,7 +38,7 @@ import tl_fetch
 
 from core_universe import core_only
 from db_compat import connect
-from as_of import logical_write_floor
+from as_of import later_session_started, logical_write_floor
 from fetch_utils import (retry_get, FetchTracker, filter_numeric_tlids,
                          TRENDLYNE_MAX_CONCURRENT, cap_to_run_budget, WAF_BLOCKED,
                          _is_waf_challenge, VENDOR_BLOCK_STATUSES,
@@ -414,6 +414,11 @@ def main() -> None:
 
     con = connect()
     ensure_schema(con)
+    if later_session_started(logical_write_floor(con), con):
+        print("[TLPriceAnalysis] A later session has started; its live values do not belong on the last finished "
+              "session. Nothing fetched until its bars load.")
+        con.close()
+        return
 
     # Must be the ISO *string*, not a date object: trendlyne_price_analysis.date is TEXT in
     # production (checked in information_schema, not assumed), and upsert_row writes today_str.

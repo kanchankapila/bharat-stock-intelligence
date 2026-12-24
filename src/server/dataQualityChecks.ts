@@ -120,7 +120,7 @@ export function safeRatio(numerator: unknown, denominator: unknown): number {
  * harness says the sample is reliable. LOW-DATA passes with the sample size in the detail.
  */
 export function evaluateChallengerGate(raw: unknown, stale: number | null): { status: DataQualityStatus; detail: string } {
-  if (stale == null) return { status: 'warn', detail: 'No ranker_challenger_gate snapshot yet - run ranker_challenger_gate.py --persist (ml-daily-ops does this nightly)' };
+  if (stale == null) return { status: 'warn', detail: 'No ranker_challenger_gate snapshot yet - run ranker_challenger_gate.py --persist (ml-nightly-extras does this nightly)' };
   if (stale > 6) return { status: 'fail', detail: `ranker_challenger_gate snapshot is ${fmtDays(stale)} old - challengers are no longer being graded` };
   const g = parsePythonJson<{ status?: string; candidates?: string[]; arms?: Record<string, { verdict?: string }> }>(raw as string);
   if (!g) return { status: 'warn', detail: 'ranker_challenger_gate snapshot is unreadable' };
@@ -258,7 +258,7 @@ function makeFreshnessCheck(cfg: TableFreshnessConfig): DataQualityCheck {
 // for. One check per logically-distinct table; where several sibling fetchers share one table
 // (e.g. macro_asset_prices, fed by ~8 different scripts) there is one check, not one per script.
 const TABLE_FRESHNESS_CHECKS: TableFreshnessConfig[] = [
-  // AF-20261119: call_attribution.py re-derives every closed Buy window nightly in ml-daily-ops, so computed_at
+  // AF-20261119: call_attribution.py re-derives every closed Buy window nightly in ml-nightly-extras, so computed_at
   // moves every trading day while the step runs.
   { id: 'call-attribution-freshness', label: 'call_attribution (why each published Buy hit or missed)',
     category: 'scoring', critical: false, table: 'call_attribution', dateColumn: 'computed_at',
@@ -477,7 +477,7 @@ const TABLE_FRESHNESS_CHECKS: TableFreshnessConfig[] = [
   { id: 'marketsmojo-stock-picks-recency', label: 'marketsmojo_stock_picks (MarketsMojo vendor model-portfolio picks)',
     category: 'flows', critical: false, table: 'marketsmojo_stock_picks', dateColumn: 'fetched_at', warnDays: 30, failDays: 90 },
   // AF-20261120-01: NSE corporate announcements (replaces trendlyne_market_insights, unscheduled). Hundreds of
-  // filings are disseminated every trading day, so a gap means the ml-daily-ops step stopped.
+  // filings are disseminated every trading day, so a gap means the ml-nightly-extras step stopped.
   { id: 'nse-corporate-announcements-freshness', label: 'nse_corporate_announcements (NSE equity filings)',
     category: 'flows', critical: false, table: 'nse_corporate_announcements', dateColumn: 'disseminated_at',
     warnDays: 2, failDays: 4 },
@@ -558,7 +558,7 @@ const TABLE_FRESHNESS_CHECKS: TableFreshnessConfig[] = [
     category: 'scoring', critical: false, table: 'intraday_session_shadow', dateColumn: 'session_date',
     nativeDateColumn: true, warnDays: 2, failDays: 5,
     emptyDetail: 'intraday_session_shadow is empty: screener syncs stamp observed_session in the evening, the ranker asks for the current session, so no member ever matches (AF-20261211-10)' },
-  // market_lab_agreement_shadow.py, written nightly by ml-daily-ops; Market Lab logs only while its app runs on this host.
+  // market_lab_agreement_shadow.py, written nightly by ml-nightly-extras; Market Lab logs only while its app runs on this host.
   { id: 'market-lab-agreement-shadow-recency', label: 'market_lab_agreement_shadow (Market Lab signals beside our as-of call, shadow arm)',
     category: 'scoring', critical: false, table: 'market_lab_agreement_shadow', dateColumn: 'rec_date',
     nativeDateColumn: true, warnDays: 4, failDays: 8,
@@ -955,7 +955,7 @@ const TABLE_FRESHNESS_CHECKS: TableFreshnessConfig[] = [
   { id: 'nt-fno-dashboard-freshness', label: 'nt_fno_dashboard (NiftyTrader F&O dashboard)',
     category: 'reference', critical: false, table: 'nt_fno_dashboard', dateColumn: 'date', warnDays: 3, failDays: 5 },
   // AF-20261120-01: NSE most-active contracts and OI spurts (replace trendlyne_fno_activity, unscheduled),
-  // dated by NSE's closing-snapshot timestamp, one session per ml-daily-ops run.
+  // dated by NSE's closing-snapshot timestamp, one session per ml-nightly-extras run.
   { id: 'nse-fo-activity-contracts-freshness', label: 'nse_fo_activity_contracts (NSE most-active + OI-spurt contracts)',
     category: 'options', critical: false, table: 'nse_fo_activity_contracts', dateColumn: 'trade_date',
     nativeDateColumn: true, warnDays: 2, failDays: 4 },
@@ -2363,7 +2363,7 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
   },
   {
     id: 'forward-test-report-freshness',
-    label: 'forward_test_report snapshot (frozen forward test + selective accuracy, written by ml-daily-ops)',
+    label: 'forward_test_report snapshot (frozen forward test + selective accuracy, written by ml-nightly-extras)',
     category: 'scoring',
     critical: false,
     // The forward test only has value if it accumulates every trading day; a step that silently stops
@@ -2371,7 +2371,7 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
     sql: `SELECT "updatedAt" AS last_date FROM app_settings WHERE key = 'forward_test_report'`,
     evaluate: (row, now) => {
       const stale = tradingDaysStale(row?.last_date, now);
-      if (stale == null) return { status: 'warn', detail: 'No forward_test_report snapshot yet - run forward_test_report.py --persist (ml-daily-ops does this nightly)' };
+      if (stale == null) return { status: 'warn', detail: 'No forward_test_report snapshot yet - run forward_test_report.py --persist (ml-nightly-extras does this nightly)' };
       if (stale > 6) return { status: 'fail', detail: `forward_test_report snapshot is ${fmtDays(stale)} old - the forward test has stopped accumulating` };
       if (stale > 3) return { status: 'warn', detail: `forward_test_report snapshot is ${fmtDays(stale)} old` };
       return { status: 'pass', detail: `forward_test_report snapshot ${fmtDays(stale)} old` };
@@ -2415,14 +2415,14 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
   },
   {
     id: 'paper-book-freshness',
-    label: 'paper_book_report snapshot (frozen paper book vs random books, written by ml-daily-ops)',
+    label: 'paper_book_report snapshot (frozen paper book vs random books, written by ml-nightly-extras)',
     category: 'scoring',
     critical: false,
     // Same reason as forward-test-report-freshness: the paper book is only evidence if it accumulates.
     sql: `SELECT "updatedAt" AS last_date FROM app_settings WHERE key = 'paper_book_report'`,
     evaluate: (row, now) => {
       const stale = tradingDaysStale(row?.last_date, now);
-      if (stale == null) return { status: 'warn', detail: 'No paper_book_report snapshot yet - run paper_book.py --persist (ml-daily-ops does this nightly)' };
+      if (stale == null) return { status: 'warn', detail: 'No paper_book_report snapshot yet - run paper_book.py --persist (ml-nightly-extras does this nightly)' };
       if (stale > 6) return { status: 'fail', detail: `paper_book_report snapshot is ${fmtDays(stale)} old - the paper book has stopped accumulating` };
       if (stale > 3) return { status: 'warn', detail: `paper_book_report snapshot is ${fmtDays(stale)} old` };
       return { status: 'pass', detail: `paper_book_report snapshot ${fmtDays(stale)} old` };
@@ -2430,14 +2430,14 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
   },
   {
     id: 'sizing-shadow-freshness',
-    label: 'sizing_shadow_report snapshot (pre-registered breakout sizing shadow, written by ml-daily-ops)',
+    label: 'sizing_shadow_report snapshot (pre-registered breakout sizing shadow, written by ml-nightly-extras)',
     category: 'scoring',
     critical: false,
     // AF-20261111-02: a forward test is only evidence if it accumulates; same thresholds as paper-book-freshness.
     sql: `SELECT "updatedAt" AS last_date FROM app_settings WHERE key = 'sizing_shadow_report'`,
     evaluate: (row, now) => {
       const stale = tradingDaysStale(row?.last_date, now);
-      if (stale == null) return { status: 'warn', detail: 'No sizing_shadow_report snapshot yet - run sizing_shadow_arm.py --persist (ml-daily-ops does this nightly)' };
+      if (stale == null) return { status: 'warn', detail: 'No sizing_shadow_report snapshot yet - run sizing_shadow_arm.py --persist (ml-nightly-extras does this nightly)' };
       if (stale > 6) return { status: 'fail', detail: `sizing_shadow_report snapshot is ${fmtDays(stale)} old - the sizing shadow has stopped accumulating` };
       if (stale > 3) return { status: 'warn', detail: `sizing_shadow_report snapshot is ${fmtDays(stale)} old` };
       return { status: 'pass', detail: `sizing_shadow_report snapshot ${fmtDays(stale)} old` };
@@ -2445,7 +2445,7 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
   },
   {
     id: 'gap-up-delay-shadow-freshness',
-    label: 'gap_up_delay_shadow snapshot (pre-registered entry-timing shadow, written by ml-daily-ops)',
+    label: 'gap_up_delay_shadow snapshot (pre-registered entry-timing shadow, written by ml-nightly-extras)',
     category: 'scoring',
     critical: false,
     // AF-20261126-15: graded days are append-only, so a day stuck pending (bars never completed) is lost quietly.
@@ -2453,7 +2453,7 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
           FROM app_settings WHERE key = 'gap_up_delay_shadow'`,
     evaluate: (row, now) => {
       const stale = tradingDaysStale(row?.last_date, now);
-      if (stale == null) return { status: 'warn', detail: 'No gap_up_delay_shadow snapshot yet - run gap_up_delay_shadow.py --persist (ml-daily-ops does this nightly)' };
+      if (stale == null) return { status: 'warn', detail: 'No gap_up_delay_shadow snapshot yet - run gap_up_delay_shadow.py --persist (ml-nightly-extras does this nightly)' };
       if (stale > 6) return { status: 'fail', detail: `gap_up_delay_shadow snapshot is ${fmtDays(stale)} old - the shadow arm has stopped accumulating` };
       if (stale > 3) return { status: 'warn', detail: `gap_up_delay_shadow snapshot is ${fmtDays(stale)} old` };
       const pending = Number(row?.pending ?? 0);
@@ -2511,7 +2511,7 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
   },
   {
     id: 'combo-reversal-shadow-freshness',
-    label: 'combo_reversal_shadow snapshot (pre-registered reversal + delivery forward arm, written by ml-daily-ops)',
+    label: 'combo_reversal_shadow snapshot (pre-registered reversal + delivery forward arm, written by ml-nightly-extras)',
     category: 'scoring',
     critical: false,
     // AF-20261203-01: graded cohorts are append-only. A cohort skipped for missing signals means a formation day had no
@@ -2520,7 +2520,7 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
           FROM app_settings WHERE key = 'combo_reversal_shadow'`,
     evaluate: (row, now) => {
       const stale = tradingDaysStale(row?.last_date, now);
-      if (stale == null) return { status: 'warn', detail: 'No combo_reversal_shadow snapshot yet - run combo_reversal_shadow.py --persist (ml-daily-ops does this nightly)' };
+      if (stale == null) return { status: 'warn', detail: 'No combo_reversal_shadow snapshot yet - run combo_reversal_shadow.py --persist (ml-nightly-extras does this nightly)' };
       if (stale > 6) return { status: 'fail', detail: `combo_reversal_shadow snapshot is ${fmtDays(stale)} old - the shadow arm has stopped accumulating` };
       if (stale > 3) return { status: 'warn', detail: `combo_reversal_shadow snapshot is ${fmtDays(stale)} old` };
       const skipped = Number(row?.no_signal ?? 0);
@@ -2551,7 +2551,7 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
   },
   {
     id: 'earnings-preview-freshness',
-    label: 'earnings preview snapshot + append-only forecast log (earnings_preview.py, ml-daily-ops)',
+    label: 'earnings preview snapshot + append-only forecast log (earnings_preview.py, ml-nightly-extras)',
     category: 'fundamentals',
     critical: false,
     // The page reads the app_settings snapshot; earnings_preview_snapshots is the pre-result forecast log
@@ -2672,7 +2672,7 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
   },
   {
     id: 'accuracy-scorecard-freshness',
-    label: 'accuracy_scorecard snapshot (shadow arms, objective-regime scorecard and alerts, written by ml-daily-ops)',
+    label: 'accuracy_scorecard snapshot (shadow arms, objective-regime scorecard and alerts, written by ml-nightly-extras)',
     category: 'scoring',
     critical: false,
     // Same cadence contract as the frozen forward test. A warn also carries any alert the scorecard raised
@@ -2681,7 +2681,7 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
     sql: `SELECT "updatedAt" AS last_date, value FROM app_settings WHERE key = 'accuracy_scorecard'`,
     evaluate: (row, now) => {
       const stale = tradingDaysStale(row?.last_date, now);
-      if (stale == null) return { status: 'warn', detail: 'No accuracy_scorecard snapshot yet - run accuracy_scorecard.py --persist (ml-daily-ops does this nightly)' };
+      if (stale == null) return { status: 'warn', detail: 'No accuracy_scorecard snapshot yet - run accuracy_scorecard.py --persist (ml-nightly-extras does this nightly)' };
       if (stale > 6) return { status: 'fail', detail: `accuracy_scorecard snapshot is ${fmtDays(stale)} old - the scorecard has stopped accumulating` };
       let codes: string[] = [];
       let alertEvidence = '';

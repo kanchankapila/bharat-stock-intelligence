@@ -442,7 +442,7 @@ export const EarningsPreviewPage: React.FC<{ onSelectStock?: (symbol: string) =>
       </div>
 
       {isLoading && <div className="flex justify-center h-40 items-center"><div className="animate-spin w-8 h-8 border-2 border-emerald-500 border-t-transparent rounded-full" /></div>}
-      {!isLoading && !live && <div className="v1-card p-6 text-sm text-slate-400">No preview snapshot yet: earnings_preview.py writes it nightly in ml-daily-ops.</div>}
+      {!isLoading && !live && <div className="v1-card p-6 text-sm text-slate-400">No preview snapshot yet: earnings_preview.py writes it nightly in ml-nightly-extras.</div>}
 
       {live && (
         <>

@@ -51,6 +51,8 @@ export const HEAVY_MAKEUP_JOBS = new Set<string>([
   // 2026-12-17: six fetchers starved for Python slots held by the intraday jobs, nse_fo_activity refused
   // a mid-session snapshot, and the run hit its budget guard.
   'ml-daily-ops',
+  // Its second half, split off 2026-12-24: same slots, same mid-session snapshots.
+  'ml-nightly-extras',
 ]);
 
 const MARKET_OPEN_MIN_IST = 9 * 60 + 15;    // 09:15 IST
