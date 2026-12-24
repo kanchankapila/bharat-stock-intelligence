@@ -9,8 +9,14 @@ Readings of the protocol fixed on 2026-12-22, before any cohort return was read:
 - "beats P as well as A" = mean paired daily IC difference against P above 0.
 - Returns are graded unclipped; the same bar with returns clipped at +/-20% is printed as a check only.
 - Bars with a price of 0 or less are dropped (vendor empty slots, AF-20261221-05).
+Added 2026-12-24, from bar and cycle counts only, still before any cohort return was read:
+- 2026-12-18 (laptop outage: 11 cycles) counts as a session, because it carries reversal_score. The verdict
+  without it is printed as a check only.
+- A symbol whose stored bars stop before 15:00 IST has no session-close exit and is dropped for that day.
+- The last session is graded on the bars of its 15:30 fetch, before the evening vendor step.
 """
 import sys
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -50,6 +56,8 @@ def grade_day(h, b, seed):
     h["t"] = pd.to_datetime(h["cycle_at"], format="ISO8601").dt.tz_localize("UTC").astype("datetime64[ns, UTC]")
     b["t"] = pd.to_datetime(b["datetime"], utc=True).astype("datetime64[ns, UTC]")
     b = b.sort_values("t")
+    last = b.groupby("symbol")["t"].transform("max").dt.tz_convert("Asia/Kolkata")
+    b = b[last.dt.hour >= 15]
     m = pd.merge_asof(h.sort_values("t"), b[["symbol", "t", "open"]].rename(columns={"t": "bar_t"}), left_on="t",
                       right_on="bar_t", by="symbol", direction="forward", allow_exact_matches=False)
     m = m[m["open"].notna()].join(b.groupby("symbol")["close"].last().rename("exit"), on="symbol")
@@ -132,7 +140,9 @@ def production():
 
     result = run(days, load)
     if result:
-        result[1].to_csv("research/out/af-20261126-10/daily.csv")
+        result[1].to_csv(Path(__file__).with_name("daily.csv"))
+        print("\ncheck only, without 2026-12-18 (not the verdict):")
+        verdict(result[1].drop("2026-12-18", level="day", errors="ignore"))
 
 
 def self_test():
@@ -155,6 +165,7 @@ def self_test():
                 ts = (open_ts + pd.Timedelta(minutes=15 * k)).isoformat()
                 bs.append(pd.DataFrame({"symbol": sym, "datetime": ts, "open": 100 + rate * k / 10,
                                         "close": 100 + rate * (k + 1) / 10}))
+            bs = [x[x["symbol"] != "S001"] if k > 10 else x for k, x in enumerate(bs)]  # an outage: no exit
             bs[-1].loc[0, "close"] = 0.0  # a vendor empty slot must not grade as -100%
             return pd.concat(hs), pd.concat(bs)
         return load
@@ -162,6 +173,10 @@ def self_test():
     days = [f"2026-12-{i:02d}" for i in range(1, 21)]
     passed, daily = run(days, world(0.3))
     assert passed == {"B": True, "C": True} and daily["gross"].min() > -50
+    h, b = world(0.3)(days[0], True)
+    without = [x[x["symbol"] != "S001"] for x in (h, b)]
+    assert grade_day(h.assign(breakout_score=50.0), b, 1).equals(
+        grade_day(without[0].assign(breakout_score=50.0), without[1], 1)), "no close bar, no grade"
     assert run(days, world(0.0))[0] == {"B": False, "C": False}
     assert run(days, world(-0.3))[0] == {"B": False, "C": False}
     assert run(days, world(0.3, stored_noise=30.0)) is None, "validity gate"
