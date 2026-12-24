@@ -198,6 +198,8 @@ export const JOB_REGISTRY: JobScheduleEntry[] = [
   // number stretched to match those anecdotal figures. Found 2026-08-03 while building the
   // graceMinutes mirror-consistency test.
   { jobName: 'ml-daily-ops', label: 'ML Daily Ops', cronPattern: '20 13 * * 1-5', graceMinutes: 270, critical: true },
+  // Queued by ml-daily-ops when it ends, so its slot is the parent's: 234 min parent budget + 180 min own budget.
+  { jobName: 'ml-nightly-extras', label: 'ML Nightly Extras (reports, page data, archives)', cronPattern: '20 13 * * 1-5', graceMinutes: 420, critical: false },
   // One bulk sweep since 2026-11-19 (AF-20261119-03), a few minutes; grace covers the 30-min lock.
   { jobName: 'trendlyne-daily-fetch', label: 'Trendlyne Daily Metrics Fetch', cronPattern: '45 13 * * 1-5', graceMinutes: 60, critical: false },
   // graceMinutes 180 -> 390: the Worker's own lockDuration is 6h (360min) -- 180min grace
@@ -247,7 +249,7 @@ export const JOB_REGISTRY: JobScheduleEntry[] = [
   { jobName: 'finbert-scorer', label: 'ML Daily Ops: FinBERT Scorer', cronPattern: '20 13 * * 1-5', graceMinutes: 280, critical: false },
   { jobName: 'outcome-resolver-5d', label: 'ML Daily Ops: Outcome Resolver 5d', cronPattern: '20 13 * * 1-5', graceMinutes: 280, critical: false },
   { jobName: 'outcome-resolver-15d', label: 'ML Daily Ops: Outcome Resolver 15d', cronPattern: '20 13 * * 1-5', graceMinutes: 280, critical: false },
-  { jobName: 'performance-tracker', label: 'ML Daily Ops: Performance Tracker', cronPattern: '20 13 * * 1-5', graceMinutes: 280, critical: false },
+  { jobName: 'performance-tracker', label: 'ML Nightly Extras: Performance Tracker', cronPattern: '20 13 * * 1-5', graceMinutes: 420, critical: false },
   // critical: if this silently stops running, the enrichment half of the feature matrix goes
   // sparse again and every model trains on technicals alone without anything erroring.
   { jobName: 'densify-feature-matrix', label: 'ML Daily Ops: Densify Feature Matrix', cronPattern: '20 13 * * 1-5', graceMinutes: 280, critical: true },
