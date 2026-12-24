@@ -4,8 +4,8 @@
  * Runs inside the 15-minute intraday pipeline (market hours only). Sends one Telegram message listing
  * plans that newly opened below their stop, touched the stop or target, opened above the entry zone
  * and never came back, or got high-impact bearish news after publication. Older still-open picks
- * (WATCHED_PLANS_SQL) report only stop and target touches, labelled with their plan date. Each (symbol, state) and
- * each headline is sent at most once per IST day. Report only: nothing here changes a score.
+ * (WATCHED_PLANS_SQL) report only stop and target touches, labelled with their plan date. Each (symbol, state) is
+ * sent at most once per IST day, and each headline once in 30 days (AF-20261224-63). Report only: nothing here changes a score.
  */
 import { dbAll, dbGet, dbRun } from './dbAsync';
 import { loadLiveQuotes } from './liveQuotes';
@@ -141,7 +141,16 @@ export async function sendPlanGuardAlerts(now: Date = new Date()): Promise<{ ski
   let already: string[] = [];
   try { already = row?.value ? JSON.parse(row.value) : []; } catch { already = []; }
   const seenList = Array.isArray(already) ? already : [];
-  const { lines, sent } = newAlertLines(items, seenList);
+  // A plan stays watched for days, so its old headlines came back every morning. "<Company>: NSE
+  // Announcements" is the title of every filing, so the same title on a later day is new news.
+  const earlier = (await dbAll<{ value: string }>(
+    'SELECT value FROM app_settings WHERE key >= ? AND key < ?',
+    [KEY_PREFIX + new Date(istNow.getTime() - 30 * 86_400_000).toISOString().slice(0, 10), key],
+  )).flatMap((r) => { try { return JSON.parse(r.value) as string[]; } catch { return []; } })
+    .filter((k) => k.includes(':news:') && !k.endsWith(': NSE Announcements'));
+  const { lines, sent: seen } = newAlertLines(items, [...seenList, ...earlier]);
+  const carried = new Set(earlier);
+  const sent = seen.filter((k) => !carried.has(k));
 
   // A key is stored only once Telegram accepted its message, so a refused alert goes out on the next run.
   let totalSent = 0;

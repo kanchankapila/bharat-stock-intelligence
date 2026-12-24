@@ -42,7 +42,7 @@ describe('Morning Alpha job', () => {
   });
 
   it('sends the names with real line breaks, the ranker call and the no-edge note', async () => {
-    await report([pick], 'One buyback.');
+    await report([pick], 'An AI summary.');
     await config.processor({});
     expect(sent).toHaveLength(1);
     expect(sent[0]).not.toContain('\\n');
@@ -50,7 +50,7 @@ describe('Morning Alpha job', () => {
     expect(sent[0]).toContain('GOODCO');
     expect(sent[0]).toContain('Ranker: Sell');
     expect(sent[0]).toMatch(/not a buy list/i);
-    expect(sent[0]).toContain('One buyback.');
+    expect(sent[0]).not.toContain('AI');
   });
 
   it('says so when no name qualified', async () => {

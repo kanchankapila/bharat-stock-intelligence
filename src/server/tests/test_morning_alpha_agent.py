@@ -19,12 +19,12 @@ OVERNIGHT = "2026-12-22 21:00+05:30"
 def db(pg_db_conn, monkeypatch):
     monkeypatch.setenv("LOGICAL_TRADING_DATE", TODAY)
     monkeypatch.setattr(agent, "_now", lambda: datetime.fromisoformat(f"{TODAY}T08:00:00+05:30"))
-    monkeypatch.setattr(agent, "get_narrative", lambda prompt: "Two companies announced buybacks.")
+    monkeypatch.setattr(agent, "get_narrative", lambda prompt: "SBIN is in the top three.", raising=False)
     return pg_db_conn
 
 
-def _stock(conn, symbol, *, roe=0.18, core=True, call=None):
-    conn.execute("INSERT INTO nse_stocks (symbol, name, status, core_universe) VALUES (?, ?, 'ACTIVE', ?)", (symbol, symbol, core))
+def _stock(conn, symbol, *, roe=0.18, core=True, call=None, name=None):
+    conn.execute("INSERT INTO nse_stocks (symbol, name, status, core_universe) VALUES (?, ?, 'ACTIVE', ?)", (symbol, name or symbol, core))
     conn.execute("INSERT INTO stock_fundamentals (symbol, return_on_equity, trailing_pe) VALUES (?, ?, 20)", (symbol, roe))
     conn.execute("INSERT INTO stock_ohlcv (symbol, date, open, high, low, close, volume) VALUES (?, ?, 100, 101, 99, 100.5, 1000)", (symbol, LAST_CLOSE))
     if call:
@@ -52,16 +52,16 @@ def test_lists_positive_news_since_the_last_close_with_the_rankers_own_call(db):
     assert run_date == TODAY
     assert picks == [{"symbol": "GOODCO", "close": 100.5, "close_date": LAST_CLOSE, "roe_pct": 18.0, "pe": 20.0,
                       "articles": 1, "tone": 0.8, "headline": "Goodco wins order", "ranker_call": "Sell"}]
-    assert context == "Two companies announced buybacks."
+    assert context is None  # an AI summary misread its headlines on 2026-12-24
 
 
 def test_leaves_out_weak_illiquid_negative_and_old_news_names(db):
     for symbol, kw in {"KEEP": {}, "LOWROE": {"roe": 0.05}, "THIN": {"core": False}, "BADNEWS": {}, "OLDNEWS": {}, "FUTURE": {}}.items():
         _stock(db, symbol, **kw)
-    _news(db, ["KEEP", "LOWROE", "THIN"], 0.9, "Shared good news")
-    _news(db, ["BADNEWS"], -0.9, "Bad news")
-    _news(db, ["OLDNEWS"], 0.9, "Before the close", at="2026-12-22 11:00+05:30")
-    _news(db, ["FUTURE"], 0.9, "Dated ahead", at="2026-12-23 12:00+05:30")
+    _news(db, ["KEEP", "LOWROE", "THIN"], 0.9, "KEEP, LOWROE and THIN win orders")
+    _news(db, ["BADNEWS"], -0.9, "BADNEWS loses order")
+    _news(db, ["OLDNEWS"], 0.9, "OLDNEWS before the close", at="2026-12-22 11:00+05:30")
+    _news(db, ["FUTURE"], 0.9, "FUTURE dated ahead", at="2026-12-23 12:00+05:30")
     db.commit()
     assert agent.run()["symbols"] == ["KEEP"]
 
@@ -70,12 +70,46 @@ def test_the_same_headline_from_many_feeds_counts_once_and_more_news_ranks_highe
     for s in ("ECHO", "BROAD"):
         _stock(db, s)
     for hour in (17, 18, 19, 20):
-        _news(db, ["ECHO"], 1.0, "Syndicated story", at=f"2026-12-22 {hour}:00+05:30")
-    _news(db, ["BROAD"], 0.8, "First story")
-    _news(db, ["BROAD"], 0.8, "Second story")
+        _news(db, ["ECHO"], 1.0, "Echo syndicated story", at=f"2026-12-22 {hour}:00+05:30")
+    _news(db, ["BROAD"], 0.8, "Broad first story")
+    _news(db, ["BROAD"], 0.8, "Broad second story")
     db.commit()
     assert agent.run()["symbols"] == ["BROAD", "ECHO"]
     assert [p["articles"] for p in _stored(db)[0][1]] == [2, 1]
+
+
+def test_a_stock_only_mentioned_in_the_article_is_not_given_its_headline(db):
+    _stock(db, "HYUNDAI", name="Hyundai Motor India Limited")
+    _stock(db, "SBIN", name="State Bank of India")
+    _news(db, ["HYUNDAI"], 1.0, "6 Stocks Powering India's Electric Vehicle Charging Network")
+    _news(db, ["HYUNDAI"], 0.8, "Hyundai Motor India's engineering arm gets 408 acres")
+    _news(db, ["SBIN"], 1.0, "RIL, LIC and IOC retain top three spots in ET 500 rankings")
+    _news(db, ["SBIN"], 1.0, "SBI Securities picks Groww")
+    _news(db, ["SBIN"], 1.0, "State Bank Of India: NSE Announcements")
+    db.commit()
+    assert agent.run()["symbols"] == ["HYUNDAI"]
+    pick, = _stored(db)[0][1]
+    assert (pick["headline"], pick["articles"]) == ("Hyundai Motor India's engineering arm gets 408 acres", 1)
+
+
+@pytest.mark.parametrize("symbol, company, title, expected", [
+    ("SBIN", "State Bank of India", "SBI cuts lending rates", True),
+    ("SBIN", "State Bank of India", "State Bank of India raises capital", True),
+    ("SBIN", "State Bank of India", "SBI Securities prefers buying on dips", False),
+    ("SBIN", "State Bank of India", "SBI Life premium income grows", False),
+    ("SBIN", "State Bank of India", "RIL, LIC and IOC retain top three spots", False),
+    ("RELIANCE", "Reliance Industries Limited", "RIL, LIC and IOC retain top three spots", True),
+    ("LICI", "Life Insurance Corporation Of India", "RIL, LIC and IOC retain top three spots", True),
+    ("HYUNDAI", "Hyundai Motor India Limited", "Sun Pharma retains guidance", False),
+    ("SUNPHARMA", "Sun Pharmaceutical Industries Limited", "Sun Pharma retains guidance", True),
+    ("TCS", "Tata Consultancy Services Limited", "Tata Consumer profit rises", False),
+    ("TVSMOTOR", "TVS Motor Company Limited", "TVS Motor Company Ltd: Company Update", True),
+    ("M&M", "Mahindra & Mahindra Limited", "M&M sales rise", True),
+    ("BANKINDIA", "Bank of India", "Bank of Baroda raises rates", False),
+    ("INFY", "Infosys Limited", "Infosys wins deal", True),
+])
+def test_a_headline_names_a_stock_only_when_it_says_so(symbol, company, title, expected):
+    assert agent._names_stock(symbol, company, title) is expected
 
 
 def test_a_rerun_replaces_the_days_row(db):
@@ -92,7 +126,7 @@ def test_a_run_after_the_open_does_not_replace_the_pre_open_list(db, monkeypatch
     _news(db, ["GOODCO"], 0.8, "Goodco wins order")
     db.commit()
     agent.run()
-    _news(db, ["GOODCO"], 0.8, "Added later")
+    _news(db, ["GOODCO"], 0.8, "Goodco added later")
     db.commit()
     monkeypatch.setattr(agent, "_now", lambda: datetime.fromisoformat(f"{TODAY}T13:00:00+05:30"))
     with pytest.raises(RuntimeError, match="has opened"):
@@ -102,7 +136,7 @@ def test_a_run_after_the_open_does_not_replace_the_pre_open_list(db, monkeypatch
 
 def test_quiet_night_is_recorded_as_an_empty_list(db):
     _stock(db, "GOODCO")
-    _news(db, ["GOODCO"], 0.0, "Routine filing")
+    _news(db, ["GOODCO"], 0.0, "Goodco routine filing")
     db.commit()
     assert agent.run()["symbols"] == []
     assert _stored(db)[0][1:] == ([], None)
@@ -114,15 +148,6 @@ def test_no_news_at_all_is_a_failure_not_a_quiet_night(db):
     with pytest.raises(RuntimeError, match="no news"):
         agent.run()
     assert _stored(db) == []
-
-
-def test_a_failed_model_call_is_not_stored_as_commentary(db, monkeypatch):
-    monkeypatch.setattr(agent, "get_narrative", lambda prompt: "[Narrative unavailable: connection refused]")
-    _stock(db, "GOODCO")
-    _news(db, ["GOODCO"], 0.8, "Goodco wins order")
-    db.commit()
-    agent.run()
-    assert _stored(db)[0][2] is None
 
 
 def test_a_nan_ratio_is_stored_as_missing(db):

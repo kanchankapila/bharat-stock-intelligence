@@ -55,6 +55,9 @@ export const NEWS_ALIAS_OVERRIDES: Record<string, string[]> = {
   URBANCO: ['Urban Company'], DELTACORP: ['Delta Corp'], COASTCORP: ['Coastal Corporation'],
 };
 
+// Unlisted group companies. Each claims its words, so "SBI Securities" is not read as SBI, and gets no tag.
+const UNLISTED = ['SBI Securities', 'SBI General', 'SBI Capital Markets', 'SBI Caps'];
+
 export interface AliasEntry { symbol: string; alias: string; len: number; }
 
 /**
@@ -82,6 +85,7 @@ export function buildAliasIndex(
     }
     for (const a of (extra[symbol] ?? [])) push(symbol, a);
   }
+  for (const name of UNLISTED) push('', name);
   return out.sort((a, b) => b.len - a.len);
 }
 
@@ -104,7 +108,7 @@ export function extractSymbolsByName(text: string, index: AliasEntry[], max = 5)
       if (at < 0) at = a;
       taken.push([a, b]);
     }
-    if (at >= 0 && at < (firstAt.get(e.symbol) ?? Infinity)) firstAt.set(e.symbol, at);
+    if (e.symbol && at >= 0 && at < (firstAt.get(e.symbol) ?? Infinity)) firstAt.set(e.symbol, at);
   }
   // The cap keeps the companies named first (the headline comes first), not the longest names.
   return [...firstAt].sort((x, y) => x[1] - y[1]).slice(0, max).map(([symbol]) => symbol);
