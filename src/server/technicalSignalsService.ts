@@ -65,13 +65,13 @@ export interface SignalResult {
   cmp: number;
   changePct: number;
   rsi: number;
-  sma50: number;
-  sma200: number;
+  sma50: number | null;
+  sma200: number | null;
   macd: number;
   macdSignal: number;
   bbWidth: number;
   volumeRatio: number;
-  aboveSma200: boolean;
+  aboveSma200: boolean | null;
   adx: number;
   niftyRegime: 'BULL' | 'BEAR' | 'SIDEWAYS';
   winProbability?: number;
@@ -369,7 +369,7 @@ function collapseHmmRegime(hmm: string): 'BULL' | 'BEAR' | 'SIDEWAYS' {
 // win_probability gating (app_settings.current_nifty_regime). See regime_detector.py.
 // asOf bounds the lookback so a historical scan sees the regime as it was on the scan date,
 // not today's (live scans pass today → the bound is a no-op).
-async function computeNiftyRegime(asOf: string): Promise<'BULL' | 'BEAR' | 'SIDEWAYS'> {
+export async function computeNiftyRegime(asOf: string): Promise<'BULL' | 'BEAR' | 'SIDEWAYS'> {
   try {
     const hmmRow = await dbAll(
       `SELECT regime FROM market_regimes WHERE date <= ? ORDER BY date DESC LIMIT 1`,
@@ -409,7 +409,7 @@ async function computeNiftyRegime(asOf: string): Promise<'BULL' | 'BEAR' | 'SIDE
 // so without this bound a rescan of a past date would silently pick up win-rates that were
 // only learned after that date. Live scans (asOf omitted or === today) skip the extra
 // history lookup and read the current table directly, same as before.
-async function loadSignalWinRates(horizonDays = 15, regime: 'BULL' | 'BEAR' | 'SIDEWAYS' | 'ALL' = 'ALL', asOf?: string): Promise<Map<string, number>> {
+export async function loadSignalWinRates(horizonDays = 15, regime: 'BULL' | 'BEAR' | 'SIDEWAYS' | 'ALL' = 'ALL', asOf?: string): Promise<Map<string, number>> {
   const map = new Map<string, number>();
   const today = new Date().toISOString().slice(0, 10);
   const historical = !!asOf && asOf !== today;
@@ -456,7 +456,7 @@ async function loadSignalWinRates(horizonDays = 15, regime: 'BULL' | 'BEAR' | 'S
 }
 
 // Returns symbol -> nearest upcoming earnings date (YYYY-MM-DD)
-async function loadEarningsCalendar(asOf: string): Promise<Map<string, string>> {
+export async function loadEarningsCalendar(asOf: string): Promise<Map<string, string>> {
   const map = new Map<string, string>();
   try {
     const today = asOf;
@@ -476,7 +476,7 @@ async function loadEarningsCalendar(asOf: string): Promise<Map<string, string>> 
 
 // Load 3-day FII net flow (negative = institutions selling). asOf bounds the lookback so a
 // historical scan sees the flow as of the scan date, not today's (live scans pass today).
-async function loadFIIFlow3d(asOf: string): Promise<number | null> {
+export async function loadFIIFlow3d(asOf: string): Promise<number | null> {
   try {
     const rows = await dbAll(
       `SELECT fii_net FROM fii_dii_flow WHERE date <= ? ORDER BY date DESC LIMIT 3`,
@@ -541,7 +541,7 @@ const SIGNAL_SCORES: Record<SignalType, Record<SignalStrength, number>> = {
   QUALITY_OVERSOLD_SIGNAL: { HIGH: 4, MEDIUM: 3, WATCH: 2 },
 };
 
-async function loadRecentNewsSentiment(asOf: string, days = 2): Promise<Map<string, number>> {
+export async function loadRecentNewsSentiment(asOf: string, days = 2): Promise<Map<string, number>> {
   const map = new Map<string, number>();
   try {
     const asOfMs = new Date(asOf).getTime();
@@ -659,11 +659,15 @@ export function scoreSignals(
 
 // ─── Signal Detection ─────────────────────────────────────────────────────────
 
-function detectSignals(rows: OHLCVRow[], symbol = '', latestPcr?: number | null): {
+/** Calendar days of bars the scan loads. WEEK_52_BREAKOUT and NEAR_52W_HIGH need 254 sessions, about
+ *  375 calendar days; the earlier 300 held about 205, so neither could ever fire (AF-20261224-110). */
+export const SCAN_LOOKBACK_DAYS = 400;
+
+export function detectSignals(rows: OHLCVRow[], symbol = '', latestPcr?: number | null): {
   signals: TechSignal[];
-  rsi: number; sma50: number; sma200: number;
+  rsi: number; sma50: number | null; sma200: number | null;
   macd: number; macdSignal: number; bbWidth: number;
-  volumeRatio: number; aboveSma200: boolean; adx: number;
+  volumeRatio: number; aboveSma200: boolean | null; adx: number;
 } {
   const closes  = rows.map(r => r.close);
   const opens   = rows.map(r => r.open);
@@ -1020,13 +1024,14 @@ function detectSignals(rows: OHLCVRow[], symbol = '', latestPcr?: number | null)
   return {
     signals: signals.filter(s => !BLOCKED_SIGNAL_TYPES.has(s.type)),
     rsi: latestRSI,
-    sma50: latestSMA50,
-    sma200: latestSMA200,
+    // Unknown until the average has its full window: a last-close stand-in is not an average.
+    sma50: sma50Arr[n - 1] ?? null,
+    sma200: sma200Arr[n - 1] ?? null,
     macd: latestMACD,
     macdSignal: latestSig,
     bbWidth: latestBBW,
     volumeRatio: volRatio,
-    aboveSma200,
+    aboveSma200: sma200Arr[n - 1] == null ? null : aboveSma200,
     adx: latestADX,
   };
 }
@@ -1315,11 +1320,11 @@ export async function runTechnicalSignalScan(options: {
     // Fixed 2026-07-30 (Finding #34, full-stack audit): the query had no LOWER date bound,
     // so it pulled the entire multi-year stock_ohlcv table (2.57M+ rows back to 2021) into
     // Node memory every ~30-min scan cycle, even though detectSignals() below only needs
-    // ~200-250 trailing days per symbol (SMA200 is the longest lookback used). 300 calendar
-    // days is a generous buffer over 200 trading days (accounts for weekends/holidays).
-    const lowerBoundDate = new Date(new Date(scanDate).getTime() - 300 * 86_400_000).toISOString().slice(0, 10);
+    // the trailing year per symbol (SCAN_LOOKBACK_DAYS).
+    const lowerBoundDate = new Date(new Date(scanDate).getTime() - SCAN_LOOKBACK_DAYS * 86_400_000).toISOString().slice(0, 10);
     const allRows = await dbAll(
-      `SELECT symbol, date, open, high, low, close, volume FROM stock_ohlcv WHERE date <= ? AND date >= ? ORDER BY symbol, date ASC`,
+      `SELECT symbol, date, open, high, low, close, volume FROM stock_ohlcv
+       WHERE date <= ? AND date >= ? AND COALESCE(is_suspect,0)=0 ORDER BY symbol, date ASC`,
       [scanDate, lowerBoundDate]
     ) as (OHLCVRow & { symbol: string })[];
 
@@ -1633,7 +1638,7 @@ export async function runTechnicalSignalScan(options: {
           r.rsi, r.sma50, r.sma200,
           r.macd, r.macdSignal,
           r.bbWidth, r.volumeRatio,
-          r.aboveSma200 ? 1 : 0,
+          r.aboveSma200 == null ? null : r.aboveSma200 ? 1 : 0,
           r.adx,
           r.niftyRegime,
           r.fii3dNet ?? null,

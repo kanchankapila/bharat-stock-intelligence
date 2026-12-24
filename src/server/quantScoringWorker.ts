@@ -129,9 +129,13 @@ function percentileRanks(
   const valid = indexed.filter(x => x.v !== null) as { v: number; i: number }[];
   valid.sort((a, b) => (higherIsBetter ? a.v - b.v : b.v - a.v));
   const ranks = new Array<number>(values.length).fill(missingRank);
-  valid.forEach((x, pos) => {
-    ranks[x.i] = valid.length > 1 ? (pos / (valid.length - 1)) * 100 : missingRank;
-  });
+  for (let lo = 0; lo < valid.length;) {
+    let hi = lo;
+    while (hi + 1 < valid.length && valid[hi + 1].v === valid[lo].v) hi++;
+    const rank = valid.length > 1 ? ((lo + hi) / 2 / (valid.length - 1)) * 100 : missingRank;
+    for (let k = lo; k <= hi; k++) ranks[valid[k].i] = rank;
+    lo = hi + 1;
+  }
   if (knownBad) {
     for (let i = 0; i < knownBad.length; i++) {
       if (knownBad[i]) ranks[i] = KNOWN_BAD_RANK;

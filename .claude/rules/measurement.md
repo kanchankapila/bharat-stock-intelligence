@@ -166,7 +166,7 @@ Check here before proposing a factor. Re-testing needs a reason: more history, a
 | Idea | Best reading | Why it is not an edge |
 |---|---|---|
 | Post-results drift on point-in-time profit growth, 21d | IC +0.034 (t 2.77) in sample, +0.023 (t 1.82) out of sample | long-only +0.26% a period, t 1.27 (AF-20261008-35) |
-| Avoid bonus and split announcers for 5 sessions | -2.33% (t -4.2) on 2021-2026, -1.58% (t -2.1) pre-registered on 2011-2020 against matched stocks | an avoid rule, not a short; needs a forward run (AF-20261220-17) |
+| Avoid bonus and split announcers for 5 sessions | -2.33% (t -4.2) on 2021-2026, -1.58% (t -2.1) pre-registered on 2011-2020 against matched stocks | an avoid rule, not a short; needs a forward run (AF-20261220-19) |
 | Turn of the month | +0.83% a month on an equal-weight basket (t 3.99) | NIFTY 50 itself earns -0.07% net on 2011-2020; the basket cannot be traded at the assumed cost (AF-20261221-01) |
 | Momentum 12-1 | 2026-12-21: +0.89% a month at Rs 5 cr (t 1.73; 1.39 at the frozen 50% clamp), +1.27% at Rs 1 cr (t 2.51; 2.02); renamed companies counted once 2026-12-23: +0.87% (t 1.69) and +1.31% (t 2.63). Superseded: +0.80% (t 1.67-1.73, Rs 1 cr) | bar is t 3.45 for 89 factors; halved at Rs 10 cr (2026-11-10); t 1.32 against NIFTY 500 at Rs 5 cr; pre-registered 2011-2020 test fails (+0.18%, t 0.61). The 300% clamp is a ruling the owner has not confirmed (AF-20261213-08) |
 | Book to price | 2026-12-21: +0.51% a month at Rs 5 cr (t 1.25; 1.04 at the frozen 50% clamp), +0.67% at Rs 1 cr (t 1.67; 1.48); renamed companies counted once 2026-12-23: +0.48% (t 1.18) and +0.61% (t 1.54). Superseded: +0.67% to +0.75% (t 1.8-2.0) | negative in 2025 and 2026; vendor history may be restated |

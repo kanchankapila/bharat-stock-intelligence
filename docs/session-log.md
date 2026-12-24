@@ -13375,3 +13375,10 @@ PR 174 took `strategy-optimizer` and `backtest-optimizer` off the schedule but l
 - Use over 30 days on the laptop (149 session files): 136 skill calls; the 17 typed-only review commands had none. Claude cannot start those by name, so `rules-pointer.mjs` now names the file to follow for migrations, routers, promotion gates and backtests.
 - `deploy-and-verify` still said browser files go live on save; with `SERVE_FRONTEND=build` they need `npm run web:release`.
 - Hiding 26 skills on the laptop cut the starting prompt by under 1%, because the skill list has a size cap. Memory is the real cost: the claude-mem plugin held about 1 GB of a 23.5 GB machine with 0.7 GB free.
+
+## 2026-12-24 (Claude, cloud) - is a wrong input hiding an edge?
+
+- No single fault explains the missing edge. Five faults in the score's inputs are in AF-20261224-110 to -114; four are fixed, none is live yet.
+- A lookback bound must cover the longest pattern in the file, not the longest average: 300 days silenced both 52-week patterns for five months and nothing reported it.
+- `technical_signals.signal_score` = 0 means no pattern, a weak or bearish one, or an open recommendation. Whether separating them helps is a frozen replay: `docs/audits/2026-12-24-technical-score-replay-preregistration.md`.
+- `measurement.md` pointed the bonus and split trial at a closed row; it is AF-20261220-19.

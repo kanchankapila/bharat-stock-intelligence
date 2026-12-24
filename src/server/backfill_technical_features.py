@@ -141,9 +141,10 @@ def compute_indicators(ohlcv_rows: list[dict]) -> dict:
     bb = _bb_width(closes)
     vr = _volume_ratio(volumes)
 
-    sma50 = round(sum(closes[-50:]) / min(len(closes), 50), 2) if closes else None
-    sma200 = round(sum(closes[-200:]) / min(len(closes), 200), 2) if closes else None
-    above_sma200 = 1 if (closes and sma200 and closes[-1] > sma200) else 0
+    # Unknown until the full window exists: an average of 67 bars is not a 200-day average (AF-20261224-111).
+    sma50 = round(sum(closes[-50:]) / 50, 2) if len(closes) >= 50 else None
+    sma200 = round(sum(closes[-200:]) / 200, 2) if len(closes) >= 200 else None
+    above_sma200 = None if sma200 is None else int(closes[-1] > sma200)
 
     return {
         'rsi': rsi,

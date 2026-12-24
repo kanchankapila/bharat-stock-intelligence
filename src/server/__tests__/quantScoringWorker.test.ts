@@ -5,17 +5,19 @@ type Bar = { date: string; close: number; volume: number };
 type WorkerResult = {
   computed: Array<Record<string, number | string | null>>;
   valuationPct: number[];
+  confluencePct: number[];
 };
 
 function runWorker(
   eligible: Array<[string, Bar[]]>,
   fundMap: Record<string, Record<string, number | null>> = {},
+  screenerMap: Record<string, Record<string, number>> = {},
 ): Promise<WorkerResult> {
   return new Promise((resolve, reject) => {
     const worker = new Worker(new URL('../quantScoringWorker.ts', import.meta.url), {
       workerData: {
         eligible,
-        screenerMap: {},
+        screenerMap,
         fundMap,
         techMap: {},
         riskFreeAnnual: 0.065,
@@ -85,24 +87,24 @@ describe('quant scoring worker math', () => {
   });
 
   it('ranks a present-but-invalid P/E worst and a missing P/E neutral', async () => {
-    // AF-20261011-12: three symbols sharing an identical price path, differing only in P/E.
-    // The value blend is 0.25*peRank + (0.35 ROE + 0.20 D/E + 0.20 revGr), all three
-    // co-factors missing for every name -> neutral 50 each, so the blend is exactly
-    // 0.25*peRank + 37.5: LOSS 37.5, NOPE 50, GOOD 62.5 -> second-pass ranks 0 / 50 / 100.
+    // AF-20261011-12: identical price paths, differing only in P/E. A lone valid P/E gets the neutral
+    // rank, so two are needed for one of them to be best. The co-factors are missing (neutral 50 each).
     const bars = steadyBars();
     const result = await runWorker(
-      [['LOSS', bars], ['NOPE', bars], ['GOOD', bars]],
+      [['LOSS', bars], ['NOPE', bars], ['GOOD', bars], ['RICH', bars]],
       {
         LOSS: { trailing_pe: -5 },
         NOPE: { trailing_pe: null },
         GOOD: { trailing_pe: 15 },
+        RICH: { trailing_pe: 60 },
       },
     );
-    const at = (sym: string) => result.computed.findIndex(row => row.symbol === sym);
+    const at = (sym: string) => result.valuationPct[result.computed.findIndex(row => row.symbol === sym)];
 
-    expect(result.valuationPct[at('LOSS')]).toBe(0);    // present but undefined -> worst
-    expect(result.valuationPct[at('NOPE')]).toBe(50);   // absent data -> neutral, not -0
-    expect(result.valuationPct[at('GOOD')]).toBe(100);  // the only valid reading -> best
+    expect(at('LOSS')).toBe(at('RICH'));            // present but undefined -> worst
+    expect(at('NOPE')).toBeGreaterThan(at('LOSS')); // absent data -> neutral, not -0
+    expect(at('GOOD')).toBe(100);
+    expect(at('NOPE')).toBeLessThan(100);
   });
 
   it('treats a zero P/E as known-bad, not a falsy miss', async () => {
@@ -120,5 +122,20 @@ describe('quant scoring worker math', () => {
 
     expect(result.valuationPct[at('ZERO')]).toBe(0);
     expect(result.valuationPct[at('GOOD2')]).toBe(100);
+  });
+
+  it('gives tied values their average rank, whatever order the stocks arrive in', async () => {
+    // Four stocks with no screener hits (net score 0) and one with some: positional ranks gave the four
+    // 0 / 25 / 50 / 75, a difference made only by their order in the input.
+    const bars = steadyBars();
+    const names = ['T1', 'T2', 'T3', 'T4'];
+    const result = await runWorker(
+      [...names, 'HIT'].map((s): [string, Bar[]] => [s, bars]),
+      {},
+      { HIT: { bullish: 3, bearish: 0, categoryBreadth: 1, netScore: 5 } },
+    );
+    const rank = (sym: string) => result.confluencePct[result.computed.findIndex(row => row.symbol === sym)];
+    expect(names.map(rank)).toEqual([37.5, 37.5, 37.5, 37.5]);
+    expect(rank('HIT')).toBe(100);
   });
 });
