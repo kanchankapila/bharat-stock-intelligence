@@ -104,8 +104,8 @@ async function processAgentMorningAlpha(job: Job): Promise<{ success?: boolean; 
 
   await runPython('agents/morning_alpha_agent.py', [], 15 * 60_000);
 
-  const report = await dbGet<{ picks_json: string; market_context: string | null }>(
-    `SELECT picks_json, market_context FROM agent_morning_alpha_reports
+  const report = await dbGet<{ picks_json: string }>(
+    `SELECT picks_json FROM agent_morning_alpha_reports
      WHERE created_at > now() - interval '1 hour' ORDER BY created_at DESC LIMIT 1`
   );
   if (!report) throw new Error('morning alpha: the script stored no report');
@@ -121,7 +121,6 @@ async function processAgentMorningAlpha(job: Job): Promise<{ success?: boolean; 
       ? `Good news since the ${names[0].close_date} close. A reading list, not a buy list: news tone has shown no next-day edge in our tests.`
       : 'No liquid stock had clearly positive news since the last close.',
     ...lines,
-    ...(report.market_context ? [`*News summary (AI-written):* ${sanitizeMarkdown(report.market_context)}`] : []),
   ].join('\n\n');
 
   const { TelegramNotificationService } = await import('../telegramService');
