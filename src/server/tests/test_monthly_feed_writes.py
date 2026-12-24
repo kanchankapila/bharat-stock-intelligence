@@ -54,6 +54,14 @@ def test_financial_ratios_still_reach_every_row_after_the_annual_floor(signals):
     assert {d: v for d, (v, _) in _rows(signals, "fcf_yield_approx").items()} == {OLD: None, NEW: 4.0}
 
 
+def test_a_proxy_yield_at_todays_market_cap_does_not_reach_older_rows(signals):
+    frf.update_technical_signals("X", {"year_ending": "2026-03-31", "interest_coverage": 9.0, "fcf_positive": 1,
+                                       "fcf_basis": frf.FCF_BASIS_PROXY, "fcf_yield_approx": 4.0}, signals, today=NEW)
+    assert {d: v for d, (v, _) in _rows(signals, "fcf_yield_approx").items()} == {OLD: None, NEW: 4.0}
+    assert {d: v for d, (v, _) in _rows(signals, "fcf_basis").items()} == {OLD: None, NEW: frf.FCF_BASIS_PROXY}
+    assert [v for v, _ in _rows(signals, "interest_coverage").values()] == [9.0, 9.0]
+
+
 def test_mf_flow_keeps_the_history_an_earlier_disclosure_wrote(signals):
     before = _rows(signals, "mf_fund_count")
     mfs.stamp_technical_signals("X", {"as_of_date": "2026-11-30", "num_funds": 7}, signals)

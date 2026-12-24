@@ -117,22 +117,27 @@ def phase_a_bootstrap(conn: ConnWrapper, horizon_days: int | None = PROXY_HORIZO
     # Live-measured 2026-08-09: 4,441,080 raw rows for what's really ~92K distinct
     # (symbol, day) pairs -- fetching+json.loads-ing+grouping all 4.4M in Python was the
     # actual cause of this job dying (no error, no stderr -- consistent with an OOM kill) after
-    # completing this phase's own SQL query. ROW_NUMBER() collapses to one (latest) row per
+    # completing this phase's own SQL query. MAX(computed_at) keeps one (latest) row per
     # (symbol, day) in SQL instead, matching the exact optimization already used elsewhere in
     # this codebase for the same "latest row per group" shape (unified_ranker.py,
     # backfill_sectors.py) -- NOT `DISTINCT ON`, which is Postgres-only and doesn't survive
     # translation to this file's SQLite dev-fallback path.
+    #
+    # The keys are picked first and the list joined back, so the sort does not carry the list (AF-20261225-01):
+    # 14 s and 1.1 GB of temporary files instead of 52 s and 2.9 GB, same rows. Keep the ORDER BY: without it
+    # Postgres chose a hash join that wrote 5.9 GB.
     conf_rows = conn.execute("""
-        SELECT symbol, screener_ids_json, computed_at FROM (
-            SELECT symbol, screener_ids_json, computed_at,
-                   ROW_NUMBER() OVER (
-                       PARTITION BY symbol, DATE(computed_at) ORDER BY computed_at DESC
-                   ) AS rn
+        WITH newest AS (
+            SELECT symbol, MAX(computed_at) AS computed_at
             FROM confluence_signals
             WHERE screener_ids_json IS NOT NULL
-        ) t
-        WHERE rn = 1
-        ORDER BY symbol, computed_at DESC
+            GROUP BY symbol, DATE(computed_at)
+        )
+        SELECT c.symbol, c.screener_ids_json, c.computed_at
+        FROM confluence_signals c
+        JOIN newest n ON n.symbol = c.symbol AND n.computed_at = c.computed_at
+        WHERE c.screener_ids_json IS NOT NULL
+        ORDER BY c.symbol, c.computed_at DESC
     """).fetchall()
 
     conf_by_symbol = defaultdict(list)
