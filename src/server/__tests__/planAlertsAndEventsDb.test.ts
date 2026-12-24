@@ -21,6 +21,7 @@ vi.mock('../liveQuotes', () => ({ loadLiveQuotes: mockLive }));
 const { dbAll, dbRun } = await import('../dbAsync');
 const { checkRecPlanHits } = await import('../recPlanAlerts');
 const { fetchPlanEvents } = await import('../planEvents');
+const { fetchPlanClosures } = await import('../planGuard');
 
 const NOW = new Date('2026-11-19T06:00:00Z'); // 11:30 IST
 
@@ -327,5 +328,29 @@ describe('WATCHED_PLANS_SQL: a published top-tier Buy is watched until its own s
     const { picks } = await createCallerFactory(commandCenterRouter)({} as any).getBuyRecommendations({ conviction: 'ALL' });
     expect((picks.find((x: any) => x.symbol === 'WCUR') as any).liveCheck.state).toBe('PRICE_SCALE_CHANGED');
     await dbRun(`DELETE FROM "${SCHEMA}".corporate_actions WHERE symbol = 'WCUR'`);
+  });
+});
+
+describe('fetchPlanClosures SQL (AF-20261224-95)', () => {
+  const plan = (o = {}) => ({ symbol: 'SBUY', publishedAt: '2026-11-18T17:00:00Z', stop: 95, target: 110, ...o });
+  beforeEach(async () => {
+    await dbRun(`DELETE FROM "${SCHEMA}".intraday_ohlcv WHERE symbol IN ('SBUY', 'PBUY')`);
+    await dbRun(
+      `INSERT INTO "${SCHEMA}".intraday_ohlcv (symbol, datetime, open, high, low, close, volume, interval)
+       VALUES ('SBUY', '2026-11-18T09:00:00Z', 96, 97, 90, 96, 10, '15m'),
+              ('SBUY', '2026-11-19T04:00:00Z', 105, 111, 104, 110, 10, '15m'),
+              ('SBUY', '2026-11-19T05:00:00Z', 100, 101, 94, 95, 10, '15m'),
+              ('PBUY', '2026-11-19T04:00:00Z', 100, 101, 99, 100, 10, '15m')`);
+  });
+
+  it('names the first level reached after publication and ignores bars from before it', async () => {
+    const got = await fetchPlanClosures([plan(), plan({ symbol: 'PBUY' })]);
+    expect(got.get('SBUY')).toEqual({ state: 'TARGET_HIT', label: 'Closed: target reached on 2026-11-19', invalidated: true });
+    expect(got.has('PBUY')).toBe(false);
+  });
+
+  it('judges neither a plan from before a split nor one without levels', async () => {
+    expect((await fetchPlanClosures([plan()], new Set(['SBUY']))).size).toBe(0);
+    expect((await fetchPlanClosures([plan({ stop: null })])).size).toBe(0);
   });
 });

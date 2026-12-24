@@ -13,7 +13,7 @@ const { diffSnapshots, planFirstTouch, objectiveRegime } = await import('../rout
 describe('getEdgeStatus', () => {
   beforeEach(async () => {
     await dbTransaction(async tx => {
-      await tx.run(`DELETE FROM app_settings WHERE key IN ('forward_test_report','accuracy_scorecard','forward_test_protocol')`);
+      await tx.run(`DELETE FROM app_settings WHERE key IN ('forward_test_report','accuracy_scorecard','forward_test_protocol','plan_ledger')`);
     });
   });
 
@@ -22,6 +22,14 @@ describe('getEdgeStatus', () => {
     expect(r.forwardTest).toBeNull();
     expect(r.scorecard).toBeNull();
     expect(r.forwardTestAsOf).toBeNull();
+  });
+
+  it('returns the closed-pick ledger, null before its first run', async () => {
+    expect((await caller.getEdgeStatus()).planLedger).toBeNull();
+    await dbTransaction(async tx => {
+      await tx.run(`INSERT INTO app_settings (key, value) VALUES ('plan_ledger', '{"since":"2026-10-06","summary":{"ALL":{"trades":3}}}')`);
+    });
+    expect((await caller.getEdgeStatus()).planLedger?.summary.ALL.trades).toBe(3);
   });
 
   it('parses the Python report even though it carries bare NaN, and returns as-of + calendar block', async () => {
@@ -133,6 +141,14 @@ describe('planFirstTouch / getPlanTimeline', () => {
   it('counts a bar touching both as a stop (conservative) and ignores the plan day itself', () => {
     const bars = [{ date: '2026-10-01', high: 200, low: 99 }, { date: '2026-10-02', high: 112, low: 94 }];
     expect(planFirstTouch(plan, bars, new Date('2026-10-09')).result).toBe('SL');
+  });
+  it('counts the session the plan is for when it was published before that session opened (AF-20261224-96)', () => {
+    const eve = { ...plan, generated_at: '2026-09-30T17:00:00Z' };
+    const bars = [{ date: '2026-10-01', high: 111, low: 99 }, { date: '2026-10-02', high: 105, low: 94 }];
+    expect(planFirstTouch(eve, bars, new Date('2026-10-09'))).toEqual({ result: 'T1', date: '2026-10-01' });
+    expect(planFirstTouch({ ...eve, generated_at: '2026-10-01T12:30:00Z' }, bars, new Date('2026-10-09')).result).toBe('SL');
+    const intraday = { ...eve, valid_until: '2026-10-01T10:00:00Z' };
+    expect(planFirstTouch(intraday, bars, new Date('2026-10-09')).result).toBe('T1');
   });
   it('expires when neither level is touched inside the window, stays OPEN while the window is live', () => {
     const bars = [{ date: '2026-10-02', high: 105, low: 98 }, { date: '2026-10-07', high: 120, low: 90 }];

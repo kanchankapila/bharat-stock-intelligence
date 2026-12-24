@@ -3,8 +3,9 @@ import { ROUND_TRIP_COST_PCT } from '../costs';
 import { dbAll, dbGet } from '../dbAsync';
 import { router, publicProcedure } from '../trpc';
 import { LATEST_COMPLETE_TS_DATE_SQL } from '../technicalSignalsDate';
-import { calendarBlockedUntil, MIN_DATES_RELIABLE, type ForwardTestReport } from '../../lib/callState';
+import { calendarBlockedUntil, MIN_DATES_RELIABLE, type ForwardTestReport, type PlanLedger } from '../../lib/callState';
 import { parsePythonJson as parsePyJson } from '../parsePythonJson';
+import { istDay } from '../planEvents';
 
 // Read-only honesty surfaces (spec 2026-10-08 section 2.D). Nothing here writes or scores.
 
@@ -28,17 +29,19 @@ export function diffSnapshots(prev: SnapRow[], latest: SnapRow[], now: Date = ne
 }
 
 type Bar = { date: string; high: number | null; low: number | null };
-type PlanLevels = { computed_at: string; valid_until: string | Date | null; stop_loss: number | null; target_1: number | null };
+type PlanLevels = { computed_at: string; generated_at?: string | Date | null; valid_until: string | Date | null; stop_loss: number | null; target_1: number | null };
 
-// Which level the price touched first after the plan day. A bar touching both counts as the stop
-// (we cannot see the intraday order). Assumes the plan was filled; it is not a graded trade.
+// Which level the price touched first. `computed_at` is the session the plan is FOR, so that session counts unless the
+// plan was written after its open (AF-20261224-96). A bar touching both counts as the stop (we cannot see the order). Assumes the plan was filled; it is not a graded trade.
 export function planFirstTouch(plan: PlanLevels, bars: Bar[], now: Date = new Date()):
   { result: 'T1' | 'SL' | 'EXPIRED' | 'OPEN' | 'NO_LEVELS'; date: string | null } {
   if (plan.stop_loss == null || plan.target_1 == null) return { result: 'NO_LEVELS', date: null };
   const start = plan.computed_at.slice(0, 10);
-  const end = plan.valid_until ? new Date(plan.valid_until).toISOString().slice(0, 10) : null;
+  const generated = plan.generated_at == null ? NaN : new Date(plan.generated_at).getTime();
+  const missedOpen = !(generated < Date.parse(`${start}T09:15:00+05:30`));
+  const end = istDay(plan.valid_until);
   for (const b of [...bars].sort((a, c) => a.date.localeCompare(c.date))) {
-    if (b.date <= start || (end && b.date > end)) continue;
+    if (b.date < start || (b.date === start && missedOpen) || (end && b.date > end)) continue;
     if (b.low != null && b.low <= plan.stop_loss) return { result: 'SL', date: b.date };
     if (b.high != null && b.high >= plan.target_1) return { result: 'T1', date: b.date };
   }
@@ -64,7 +67,7 @@ export const edgeRouter = router({
   getEdgeStatus: publicProcedure.query(async () => {
     const rows = await dbAll<{ key: string; value: string | null; asof: string | null }>(
       `SELECT key, value, CAST("updatedAt" AS TEXT) AS asof FROM app_settings
-       WHERE key IN ('forward_test_report', 'accuracy_scorecard')`);
+       WHERE key IN ('forward_test_report', 'accuracy_scorecard', 'plan_ledger')`);
     const get = (k: string) => rows.find(r => r.key === k);
     const forwardTest = parsePyJson<ForwardTestReport>(get('forward_test_report')?.value);
     const since = forwardTest?.blocks?.forward?.since ?? null;
@@ -73,6 +76,8 @@ export const edgeRouter = router({
       forwardTestAsOf: get('forward_test_report')?.asof ?? null,
       scorecard: scorecardSummary(parsePyJson<Record<string, unknown>>(get('accuracy_scorecard')?.value)),
       scorecardAsOf: get('accuracy_scorecard')?.asof ?? null,
+      planLedger: parsePyJson<PlanLedger>(get('plan_ledger')?.value),
+      planLedgerAsOf: get('plan_ledger')?.asof ?? null,
       minIndependentWindows: MIN_DATES_RELIABLE,
       calendarBlockedUntil: Object.fromEntries([5, 10, 21].map(h => [String(h), calendarBlockedUntil(since, h)])) as Record<string, string | null>,
     };
@@ -187,7 +192,7 @@ export const edgeRouter = router({
       const [bars, outcomes] = await Promise.all([
         dbAll<Bar & { close: number | null }>(`
           SELECT CAST(date AS TEXT) AS date, high, low, close FROM stock_ohlcv
-          WHERE symbol = ? AND date > CAST(? AS DATE) ORDER BY date`, [input.symbol, from]),
+          WHERE symbol = ? AND date >= CAST(? AS DATE) ORDER BY date`, [input.symbol, from]),
         dbAll<any>(`
           SELECT CAST(signal_date AS TEXT) AS signal_date, signal_source, horizon_days::int AS horizon_days,
                  outcome, exit_reason, return_pct, CAST(check_date AS TEXT) AS check_date

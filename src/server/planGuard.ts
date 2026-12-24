@@ -102,6 +102,44 @@ export function livePlanCheck(levels: PlanLevels, q: LiveQuote | undefined | nul
   return { state, label, invalidated };
 }
 
+/**
+ * Picks whose stop or target was reached after publication, from the stored 15-minute bars. The live quote covers only
+ * market hours, so a pick closed at 11:00 read as active again from about 15:35 until the next ranking (AF-20261224-95).
+ * A failed read is an empty map: the badge is extra, the list is not.
+ */
+export async function fetchPlanClosures(
+  plans: Array<{ symbol: string; publishedAt: unknown; stop: unknown; target: unknown }>, rescaled: Set<string> = new Set(),
+): Promise<Map<string, LivePlanCheck>> {
+  const out = new Map<string, LivePlanCheck>();
+  const usable = plans.flatMap((p) => {
+    const pub = new Date(p.publishedAt instanceof Date ? p.publishedAt : String(p.publishedAt)).getTime();
+    const stop = n(p.stop), target = n(p.target);
+    return Number.isFinite(pub) && stop != null && target != null && !rescaled.has(p.symbol)
+      ? [{ symbol: p.symbol, at: new Date(pub).toISOString(), stop, target }] : [];
+  });
+  if (!usable.length) return out;
+  try {
+    const rows = await dbAll<{ symbol: string; day: string; stop_hit: boolean; target_hit: boolean }>(
+      `SELECT DISTINCT ON (b.symbol) b.symbol, CAST((b.datetime AT TIME ZONE 'Asia/Kolkata')::date AS TEXT) AS day,
+              b.low <= p.stop AS stop_hit, b.high >= p.target AS target_hit
+         FROM (VALUES ${usable.map(() => '(CAST(? AS TEXT), CAST(? AS TIMESTAMPTZ), CAST(? AS FLOAT8), CAST(? AS FLOAT8))').join(', ')})
+              AS p(symbol, at, stop, target)
+         JOIN intraday_ohlcv b ON b.symbol = p.symbol AND b.datetime > p.at AND b.low > 0
+        WHERE b.datetime > ? AND b.interval = '15m' AND (b.low <= p.stop OR b.high >= p.target)
+        ORDER BY b.symbol, b.datetime`,
+      [...usable.flatMap((p) => [p.symbol, p.at, p.stop, p.target]), usable.map((p) => p.at).sort()[0]],
+    );
+    for (const r of rows) {
+      const state: LivePlanState = r.stop_hit && r.target_hit ? 'STOP_AND_TARGET_TOUCHED' : r.stop_hit ? 'STOP_HIT' : 'TARGET_HIT';
+      const what = state === 'STOP_HIT' ? 'stop reached' : state === 'TARGET_HIT' ? 'target reached' : 'stop and target both reached';
+      out.set(r.symbol, { state, label: `Closed: ${what} on ${r.day}`, invalidated: true });
+    }
+  } catch (e) {
+    console.warn('[planGuard] stored-bar closings unavailable:', (e as Error).message);
+  }
+  return out;
+}
+
 export interface NewsRow { title: string; published_at: unknown; symbols_json: string | null }
 
 const MACRO_DISQUALIFIERS = ['gold import', 'anti-drone missile', 'supermoon', 'gta 6', 'marathon', 'nitish setu'];

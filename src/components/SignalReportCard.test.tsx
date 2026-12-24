@@ -25,7 +25,13 @@ vi.mock('../lib/trpc', () => ({
               avg_net_return_pct: -0.053, avg_win_pct: 1.727, avg_loss_pct: -2.014, profit_factor: 0.945, eff_dates: 29, low_data: false },
             '21': { buy_calls: 9, profit_rate: 0.99 },   // superseded v1 Buy-only shape: must not render as a trade
           } } } },
-      forwardTestAsOf: '2026-10-08 15:57:04+00', scorecard: null, scorecardAsOf: null, minIndependentWindows: 20,
+      planLedger: { since: '2026-10-06', prices_through: '2026-12-23', plans: 900, cost_round_trip_pct: 0.5, not_opened: {},
+        summary: { SWING: { opened: 40, open: 7, closed: 33, closed_window_running: 3, ungraded: 0, trades: 30, wins: 11, target: 9, stop: 17, time: 4,
+          win_rate: 0.367, base_win_rate: 0.391, win_rate_lift: -0.024, win_rate_lift_ci95: 0.06, avg_net_pct: -0.61, base_avg_net_pct: -0.55,
+          avg_win_pct: 4, avg_loss_pct: -3, both_touched: 1, one_price_exits: 0, dates: 20, eff_dates: 4, low_data: true } },
+        recent_closed: [{ symbol: 'TLN', timeframe: 'SWING', opened: '2026-12-18', closed: '2026-12-22', entry: 100, stop: 95, target: 110, exit: 95, reason: 'STOP', net_pct: -5.5 }],
+        open_positions: [] },
+      planLedgerAsOf: '2026-12-23', forwardTestAsOf: '2026-10-08 15:57:04+00', scorecard: null, scorecardAsOf: null, minIndependentWindows: 20,
       calendarBlockedUntil: { '5': '2027-02-23', '10': '2027-07-13', '21': null },
     }),
     getReliabilityCurve: q({
@@ -60,6 +66,16 @@ describe('/signal-report-card forward test and reliability sections', () => {
     expect(html).toContain('-3.5%');      // lift: worse than chance
     expect(html).toContain('52.4%');      // short win rate
     expect(html.match(/Buy → long/g)?.length).toBe(1);   // the v1 row is not shown as a trade
+  });
+
+  it('shows picks closed at stop, target or deadline beside a random pick, with the open ones', () => {
+    expect(html).toContain('Published Buys closed at stop or target');
+    expect(html).toContain('36.7%');
+    expect(html).toContain('39.1%');
+    expect(html).toContain('9 / 17 / 4');
+    expect(html).toContain('4.0 · too few to judge');
+    expect(html).toContain('Stop reached');
+    expect(html).toContain('-5.50%');
   });
 
   it('renders the reliability curve titled predicted vs realised with Brier, base rate and n per bin', () => {
