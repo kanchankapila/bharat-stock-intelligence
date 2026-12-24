@@ -107,6 +107,13 @@ def test_a_stock_only_mentioned_in_the_article_is_not_given_its_headline(db):
     ("M&M", "Mahindra & Mahindra Limited", "M&M sales rise", True),
     ("BANKINDIA", "Bank of India", "Bank of Baroda raises rates", False),
     ("INFY", "Infosys Limited", "Infosys wins deal", True),
+    ("BHARTIARTL", "Bharti Airtel Limited", "Airtel adds 2 million users", True),
+    ("BHARTIARTL", "Bharti Airtel Limited", "Airtel Africa profit doubles", False),
+    ("HCLTECH", "HCL Technologies Limited", "HCLTech wins deal", True),
+    ("KOTAKBANK", "Kotak Mahindra Bank Limited", "Kotak Bank gains", True),
+    ("ETERNAL", "Eternal Limited", "Zomato parent gains", True),
+    ("ITC", "ITC Limited", "ITC Hotels jumps", False),
+    ("ITC", "ITC Limited", "ITC raises cigarette prices", True),
 ])
 def test_a_headline_names_a_stock_only_when_it_says_so(symbol, company, title, expected):
     assert agent._names_stock(symbol, company, title) is expected

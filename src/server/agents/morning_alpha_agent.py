@@ -26,8 +26,11 @@ MIN_ROE = 0.10   # stock_fundamentals stores ROE as a fraction
 _SHORT_NAMES = {
     "HINDUNILVR": r"HUL", "LICI": r"LIC(?! (Housing|MF|Mutual))", "LT": r"L&T(?! (Finance|Tech|Mutual))",
     "MARUTI": r"Maruti", "RELIANCE": r"RIL", "ULTRACEMCO": r"UltraTech",
+    "BHARTIARTL": r"Airtel(?! (Africa|Payments))", "HCLTECH": r"HCL ?Tech", "KOTAKBANK": r"Kotak Bank", "ETERNAL": r"Zomato",
     "SBIN": r"SBI(?! (Securities|Life|Cards?|Mutual|MF|Funds?|General|Cap))",
 }
+# Another listed company whose name starts with this stock's.
+_NOT_THIS_STOCK = {"ITC": "ITC Hotels"}
 _NOT_IN_PROSE = re.compile(r"\(.*?\)|\b(limited|ltd|private|pvt|corporation|corp|incorporated|inc|company|the)\b", re.I)
 
 # The tags also cover stocks an article only mentions in passing, so a stock is given just the headlines that name it.
@@ -77,6 +80,8 @@ def _round(value, digits):
 
 
 def _names_stock(symbol: str, company: str | None, title: str) -> bool:
+    if symbol in _NOT_THIS_STOCK:
+        title = re.sub(_NOT_THIS_STOCK[symbol], "", title, flags=re.I)
     if re.search(rf"\b{re.escape(symbol)}\b", title):
         return True
     if symbol in _SHORT_NAMES and re.search(rf"\b{_SHORT_NAMES[symbol]}\b", title, re.I):
