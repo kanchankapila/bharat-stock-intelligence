@@ -13379,3 +13379,9 @@ PR 174 took `strategy-optimizer` and `backtest-optimizer` off the schedule but l
 ## 2026-12-24 (Claude, cloud) - short menu
 
 - The sidebar has a Short menu / Full menu switch (`SHORT_NAV_GROUPS` in `AppShell.tsx`), remembered per browser. The full menu is unchanged and stays the default; `NAV_GROUPS` stays the one complete page list.
+## 2026-12-24 (Claude) - largest memory users on the laptop
+
+- Fixed: chatbot loading torch, MCP servers without the OpenBLAS cap, Vite watching 20,000 data files, plain pytest without the cap (AF-20261224-98, deploy-pending).
+- Idle Python processes show about 545 MB of commit but 1 to 2 MB of RAM. Capping them eases the page file, not free RAM.
+- Postgres' own memory is small (44 MB apart from shared buffers); its container is mostly disk cache.
+- Open: 9 GB in Windows kernel pools that no process list shows (AF-20261224-99).

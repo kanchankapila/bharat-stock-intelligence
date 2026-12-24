@@ -2,6 +2,7 @@
 import importlib
 import json
 import os
+import subprocess
 import sys
 
 import pytest
@@ -110,3 +111,16 @@ def test_stream_yields_tokens_and_skips_think(monkeypatch):
 
     monkeypatch.setattr(llm.requests, "post", lambda *a, **k: Resp())
     assert "".join(c.content for c in llm.get_llm().stream("hi")) == "Hello"
+
+
+def test_building_the_local_model_does_not_load_torch():
+    """langchain_core tries `import transformers` for a GPT-2 token counter nobody here calls, and that
+    drags in torch: +886 MB held for the chatbot's whole life (measured 2026-12-24)."""
+    code = ("import sys, llm; llm.get_llm(); "
+            "print('torch' in sys.modules, sys.modules.get('transformers', 'absent'))")
+    chatbot = os.path.join(os.path.dirname(__file__), "..", "..", "src", "server", "chatbot")
+    env = {**os.environ, "PYTHONPATH": os.path.abspath(chatbot), "LLM_PROVIDER": "lmstudio",
+           "LM_STUDIO_BASE_URL": "http://127.0.0.1:9/v1"}
+    out = subprocess.run([sys.executable, "-c", code], env=env, capture_output=True, text=True, timeout=120)
+    assert out.returncode == 0, out.stderr
+    assert out.stdout.split() == ["False", "absent"]
