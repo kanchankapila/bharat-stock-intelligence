@@ -1401,6 +1401,19 @@ CREATE TABLE IF NOT EXISTS "intraday_breadth_snapshots" (
 );
 CREATE INDEX idx_ibs_date ON public.intraday_breadth_snapshots USING btree (date DESC);
 
+-- ── intraday_day_check ─────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS "intraday_day_check" (
+  "symbol" TEXT NOT NULL,
+  "trade_date" DATE NOT NULL,
+  "status" TEXT NOT NULL,
+  "source" TEXT,
+  "reason" TEXT,
+  "rejected_bars" JSONB,
+  "checked_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY ("symbol", "trade_date")
+);
+CREATE INDEX intraday_day_check_date_idx ON public.intraday_day_check USING btree (trade_date, status);
+
 -- ── intraday_ohlcv ─────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS "intraday_ohlcv" (
   "symbol" TEXT NOT NULL,
