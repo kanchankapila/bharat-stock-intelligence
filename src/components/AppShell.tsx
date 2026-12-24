@@ -25,8 +25,8 @@ import '../styles/v6-theme.css';
 
 // ─── Nav Config ───────────────────────────────────────────────────────────────
 
-interface NavItem { icon: React.ElementType; label: string; id: string; }
-interface NavGroup { label: string; items: NavItem[]; }
+export interface NavItem { icon: React.ElementType; label: string; id: string; }
+export interface NavGroup { label: string; items: NavItem[]; }
 
 // Nav restructuring (2026-08-04 UX audit follow-up): the old flat 18-item "Intelligence" group
 // mixed the canonical cross-engine ranking (unified_recommendations, via unified_ranker.py --
@@ -51,7 +51,7 @@ interface NavGroup { label: string; items: NavItem[]; }
 // stock_scores only (one INPUT to the canonical blend, not the merge itself) and already carries
 // its own LegacyScoreBanner -- it belongs beside Strategy/Strategy Builder in Alternative Screens,
 // not implying equal standing with the canonical page.
-const NAV_GROUPS: NavGroup[] = [
+export const NAV_GROUPS: NavGroup[] = [
   {
     label: 'Markets',
     items: [
@@ -181,6 +181,16 @@ const NAV_GROUPS: NavGroup[] = [
   },
 ];
 
+// The short menu is a second way into the same pages; NAV_GROUPS stays the complete list.
+const SHORT_NAV_IDS = ['alpha', 'stock-intelligence-hub', 'market-command', 'portfolio-tracker', 'signal-report-card', 'watchlist'];
+export const SHORT_NAV_GROUPS: NavGroup[] = [{
+  label: 'Everyday pages',
+  items: SHORT_NAV_IDS.flatMap(id => NAV_GROUPS.flatMap(g => g.items).filter(i => i.id === id)),
+}];
+
+type MenuMode = 'short' | 'full';
+const MENU_MODE_KEY = 'sidebarMenu';
+
 // ─── Market Status ────────────────────────────────────────────────────────────
 
 function getMarketStatus() {
@@ -227,9 +237,11 @@ export interface AppShellProps {
 
 // ─── Sidebar inner ────────────────────────────────────────────────────────────
 
-const SidebarInner = React.memo(function SidebarInner({ collapsed, setCollapsed, activeTab, setActiveTab, user, onLogin, displayIndices, stocks, onSelectStock, closeMobile, dataUpdatedAt }: {
+export const SidebarInner = React.memo(function SidebarInner({ collapsed, setCollapsed, menuMode, setMenuMode, activeTab, setActiveTab, user, onLogin, displayIndices, stocks, onSelectStock, closeMobile, dataUpdatedAt }: {
   collapsed: boolean;
   setCollapsed: (v: boolean) => void;
+  menuMode: MenuMode;
+  setMenuMode: (m: MenuMode) => void;
   activeTab: string;
   setActiveTab: (id: string) => void;
   user: FirebaseUser | null;
@@ -430,9 +442,27 @@ const SidebarInner = React.memo(function SidebarInner({ collapsed, setCollapsed,
       {/* Divider */}
       <div className="mx-2.5 mt-2 border-t border-slate-800/50 shrink-0" />
 
+      {!collapsed && (
+        <div role="group" aria-label="Menu size" className="mx-2.5 mt-2 p-0.5 flex shrink-0 rounded-lg border border-slate-800/50 bg-slate-900/50">
+          {(['short', 'full'] as const).map(mode => (
+            <button
+              key={mode}
+              aria-pressed={menuMode === mode}
+              onClick={() => setMenuMode(mode)}
+              className={cn(
+                'flex-1 py-1.5 rounded-md text-[11px] font-semibold transition-colors',
+                menuMode === mode ? 'bg-indigo-500/10 text-amber-400' : 'text-slate-400 hover:text-slate-300',
+              )}
+            >
+              {mode === 'short' ? 'Short menu' : 'Full menu'}
+            </button>
+          ))}
+        </div>
+      )}
+
       {/* Nav */}
       <nav aria-label="Main" className="flex-1 overflow-y-auto py-1 px-2 space-y-px" style={{ scrollbarWidth: 'none' }}>
-        {NAV_GROUPS.map(group => (
+        {(menuMode === 'short' ? SHORT_NAV_GROUPS : NAV_GROUPS).map(group => (
           <div key={group.label}>
             <AnimatePresence initial={false}>
               {!collapsed && (
@@ -582,6 +612,11 @@ export const AppShell: React.FC<AppShellProps> = ({
 }) => {
   const [collapsed, setCollapsed]     = useState(false);
   const [mobileOpen, setMobileOpen]   = useState(false);
+  const [menuMode, setMenuModeState]  = useState<MenuMode>(() => (localStorage.getItem(MENU_MODE_KEY) === 'short' ? 'short' : 'full'));
+  const setMenuMode = React.useCallback((mode: MenuMode) => {
+    localStorage.setItem(MENU_MODE_KEY, mode);
+    setMenuModeState(mode);
+  }, []);
   // Escape closes the mobile drawer. Shared hook (src/lib/a11y.tsx) so this cannot drift
   // between the four shells the way chrome fixes have here before.
   const closeMobile = React.useCallback(() => setMobileOpen(false), []);
@@ -592,7 +627,7 @@ export const AppShell: React.FC<AppShellProps> = ({
   const ActiveIcon  = allNavItems.find(i => i.id === activeTab)?.icon;
 
   const sidebarProps = {
-    collapsed, setCollapsed, activeTab, setActiveTab,
+    collapsed, setCollapsed, menuMode, setMenuMode, activeTab, setActiveTab,
     user, onLogin, displayIndices, stocks, onSelectStock, dataUpdatedAt,
   };
 

@@ -50,7 +50,7 @@ function readAllSource(): string {
     join(__dirname, '..', 'queues.ts'),
     ...readdirSync(jobsDir).filter(f => f.endsWith('.jobs.ts')).map(f => join(jobsDir, f)),
   ];
-  return files.map(f => readFileSync(f, 'utf8')).join('\n');
+  return files.map(f => readFileSync(f, 'utf8')).join('\n').replace(/\r\n/g, '\n');
 }
 
 const src = readAllSource();

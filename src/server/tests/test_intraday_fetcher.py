@@ -6,6 +6,7 @@ DB-integration tests use a temp SQLite via DATABASE_URL injection.
 No network calls: fetch_fn is injected via run(fetch_fn=...).
 """
 
+import datetime
 import importlib
 import os
 import sys
@@ -258,6 +259,7 @@ def _make_db(symbols_with_mc: list):
         CREATE TABLE nse_stocks (
             symbol TEXT PRIMARY KEY, mcsymbol TEXT, name TEXT, status TEXT
         );
+        CREATE TABLE intraday_day_check (symbol TEXT, trade_date DATE, status TEXT);
         CREATE TABLE intraday_ohlcv (
             symbol   TEXT NOT NULL,
             datetime TEXT NOT NULL,
@@ -469,6 +471,14 @@ class TestStoredBarsKeepTheirBasis:
         itf._upsert_bars([bar("09:15", 103.0), bar("09:30", 0.0)])
         assert self._closes(con) == pytest.approx([103.0])
 
+    def test_a_session_taken_out_by_the_exchange_check_is_not_refilled(self):
+        con = _make_db([("INFY", "IT")])
+        con.execute("INSERT INTO intraday_day_check (symbol, trade_date, status) VALUES ('INFY', ?, 'bad')",
+                    (datetime.datetime.fromtimestamp(SESSION_OPEN_TS, itf._IST).date().isoformat(),))
+        con.commit()
+        itf.run(fetch_fn=self._scaled(SESSION_OPEN_TS, 1.0))
+        assert self._closes(con) == []
+
     def test_current_session_bars_still_update(self):
         con = _make_db([("INFY", "IT")])
         today = TestKnownOpenDaysEndToEnd()._today_session_open()
@@ -493,7 +503,7 @@ def test_every_intraday_ohlcv_writer_uses_the_shared_upsert():
     writers = sorted(
         os.path.basename(p) for p in glob.glob(os.path.join(SERVER_DIR, "*.py"))
         if "INSERT INTO intraday_ohlcv" in open(p, encoding="utf-8", errors="ignore").read())
-    assert writers == ["intraday_fetcher.py"]
+    assert writers == ["intraday_day_check.py", "intraday_fetcher.py"]   # the check replaces whole sessions it has verified
 
 
 # ── Dual-source (MC + Yahoo) dispatch ───────────────────────────────────────────
