@@ -97,3 +97,10 @@ class TestMcOhlcvBackfillTagging:
         assert "adjustment_basis" in cols
         # Second call must not raise (already exists)
         mob.ensure_adjustment_basis_column(con)
+
+
+def test_listed_names_are_asked_for_under_their_own_yahoo_ticker():
+    """AF-20261225-04: FSN.NS, ONE97.NS and SURYODAYBNK.NS do not exist on Yahoo (read live 2026-12-25)."""
+    from backfill_ohlcv import YAHOO_SYMBOL_MAP
+    assert {s: YAHOO_SYMBOL_MAP.get(s, s) for s in ("NYKAA", "PAYTM", "SURYODAY")} == {
+        "NYKAA": "NYKAA", "PAYTM": "PAYTM", "SURYODAY": "SURYODAY"}
