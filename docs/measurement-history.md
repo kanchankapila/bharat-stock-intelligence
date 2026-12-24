@@ -4552,3 +4552,17 @@ any row: `docs/measurement-history.md`.
   - Valid: the rebuild found 94.2% of the 138 comparable alerts sent, and random picks read -0.01% (t -0.16).
   - What it could have seen: with four tests, about 0.4% for stops, 0.65% for targets, 0.85% for gaps and 1.1% for news.
   - Secondary (LOW-DATA, 11 to 16 effective dates): nothing at 5 sessions, and Buys published again after a stop touch did no worse than the rest (+0.44%, t 0.96).
+
+- **2026-12-24 - does the intraday blend order stocks better without breakout (AF-20261126-10)? NO: both arms FAIL.** Rules frozen 2026-11-26 in `docs/audits/2026-11-26-intraday-blend-arms-preregistration.md`; one look, `research/out/af-20261126-10/grade_arms.py`. 20 sessions 2026-11-27 to 2026-12-24. Valid: the rebuilt blend matches the stored score (median rank correlation 1.0000 over 484 cycles).
+
+  | arm | daily rank IC | minus current (t) | top-decile excess | net of 30 bps |
+  |---|---|---|---|---|
+  | A current blend | -0.0098 | | -0.024% | -0.316% |
+  | B without breakout | -0.0090 | +0.0009 (0.34) | -0.031% | -0.323% |
+  | C reversal only | -0.0088 | +0.0010 (0.42) | -0.016% | -0.308% |
+  | P breakout shuffled | -0.0081 | | -0.020% | -0.312% |
+
+  - Bar: +0.010 with t 2.43, both halves positive, top decile not lower, beats the placebo. B misses all five, C four.
+  - The order is close to random and every arm loses about the cost of the trade. No weight changed.
+  - 2026-12-18 had 11 cycles instead of 25 (laptop outage) and counts under the frozen cohort rule. Without it (check only): B +0.0026 (t 1.21), C +0.0024 (t 1.11), still FAIL.
+  - It does not say breakout is harmless: 20 sessions could not resolve a difference much under 0.010.

@@ -57,6 +57,7 @@ import { sendAccuracyDigest } from './signalAccuracyDigest';
 import { sendPlanGuardAlerts } from './planGuardAlerts';
 import { sendLearningReview } from './learningReview';
 import { waitForRankerInputsLogged } from './rankerReadiness';
+import { cycleSlotMs, waitForIntradayBars } from './intradayReadiness';
 
 // Keep the literal failed-heartbeat write for this aggregate in one place. The worker has
 // several mutually exclusive accounting failures, but duplicating the write at every branch
@@ -3221,6 +3222,7 @@ export async function initQueues(): Promise<boolean> {
         // cache during market hours. Result: 54 snapshot rows total, with multi-day gaps, and
         // intraday_regime.py's (correct) staleness guard therefore dropped breadth from the
         // regime fusion most cycles. On this chain it runs every 15 min like its consumer.
+        const slotMs = cycleSlotMs(Date.now());
         const breadthStart = Date.now();
         try {
           const { getOrRefreshAllStocks } = await import('./liveStockData');
@@ -3247,11 +3249,13 @@ export async function initQueues(): Promise<boolean> {
         //    defaults to NEUTRAL if this is missing)
         await runPython('intraday_regime.py', [], 60_000)
           .catch(e => T.fail('intraday_regime', e));
-        // 3) rank stocks for intraday off the fresh regime → intraday_recommendations
-        await T.run('intraday-ranker', () => runPython('intraday_ranker.py', [], 5 * 60_000));
-        // 4) the night's published plans against today's session: Telegram once per newly
+        // 3) the night's published plans against today's session: Telegram once per newly
         //    invalidated plan or post-plan bearish headline (AF-20261119-21). Report only.
+        //    Before the ranker, so the wait below never delays an alert.
         await sendPlanGuardAlerts().catch(e => T.fail('plan_guard_alerts', e));
+        // 4) rank stocks for intraday off the fresh regime and this cycle's bars → intraday_recommendations
+        await waitForIntradayBars(slotMs);
+        await T.run('intraday-ranker', () => runPython('intraday_ranker.py', [], 5 * 60_000));
         T.finish();
       },
       // Generous lockDuration: four sequential runPython calls (~8.5 min worst case) plus the
