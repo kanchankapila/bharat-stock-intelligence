@@ -41,6 +41,15 @@ describe('graphify-pointer / search detection', () => {
     expect(isRawSearch('git status --short')).toBe(false);
     expect(isRawSearch('npx vitest run')).toBe(false);
   });
+
+  it('fires on a search command, not on a pipe filter or a word that ends the same way', () => {
+    expect(isRawSearch('npx vitest run 2>&1 | grep FAIL')).toBe(false); // filtering output, not exploring
+    expect(isRawSearch('git tag -l')).toBe(false); // the old pattern matched "ag "
+    expect(isRawSearch('git commit -m "find the cause"')).toBe(false);
+    expect(isRawSearch('cd src && grep -rn drift .')).toBe(true);
+    expect(isRawSearch('git grep -n drift')).toBe(true);
+    expect(isRawSearch('git ls-files | xargs grep -n drift')).toBe(true);
+  });
 });
 
 describe('graphify-pointer / decision', () => {
@@ -118,15 +127,18 @@ describe('graphify-pointer / stops nagging once the session has run graphify', (
     try {
       mkdirSync(join(dir, 'graphify-out'), { recursive: true });
       writeFileSync(join(dir, 'graphify-out', 'graph.json'), '{}');
+      // cwd is deliberately elsewhere: the hook must find the graph from the project dir, not the cwd.
+      const opts = { encoding: 'utf8', cwd: tmpdir(), env: { ...process.env, CLAUDE_PROJECT_DIR: dir } };
       const run = payload => spawnSync(process.execPath, [hookPath],
-        { input: JSON.stringify({ session_id: sid, ...payload }), encoding: 'utf8', cwd: dir }).stdout;
+        { ...opts, input: JSON.stringify({ session_id: sid, ...payload }) }).stdout;
       const read = { tool_name: 'Read', tool_input: { file_path: 'src/server/queues.ts' } };
       expect(run(read)).toContain('graphify');
-      expect(run({ tool_name: 'Bash', tool_input: { command: 'graphify query "queues"' } })).toBe('');
+      // the PowerShell form CLAUDE.md prescribes must count as having oriented
+      expect(run({ tool_name: 'PowerShell', tool_input: { command: '& (Get-Content graphify-out/.graphify_python) -m graphify query "queues"' } })).toBe('');
       expect(run(read)).toBe('');
       // a different session is unaffected
       expect(spawnSync(process.execPath, [hookPath],
-        { input: JSON.stringify({ session_id: `${sid}-other`, ...read }), encoding: 'utf8', cwd: dir }).stdout).toContain('graphify');
+        { ...opts, input: JSON.stringify({ session_id: `${sid}-other`, ...read }) }).stdout).toContain('graphify');
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
