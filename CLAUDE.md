@@ -97,10 +97,15 @@ There is no standing approval to restart a service. When your change is left dep
 user in the same session whether to restart (preflight: the `deploy-and-verify` skill); do not only
 record it as pending.
 
+**Cloud threads of a claude.ai project** load this file, the skills, commands and agents, but not `.claude/settings.json`: no hook
+runs, no `deny`/`ask` rule applies, no plugin loads. So there, run the checks above yourself, read the rule file and matching
+`.claude/commands/` review for what you touch, and before code work run `bash .claude/hooks/session-start.sh` once (under two minutes:
+npm and Python packages, the knowledge graph).
+
 ## Knowledge graph
 
 Query before reading source files: `& (Get-Content graphify-out/.graphify_python) -m graphify query "<question>"`
-(or `path "A" "B"` / `explain "Symbol"`); run `graphify update .` after significant changes.
+(bash: `"$(cat graphify-out/.graphify_python)" -m graphify ...`; or `path "A" "B"` / `explain "Symbol"`); run `graphify update .` after significant changes.
 
 ## Architecture facts that constrain changes
 
