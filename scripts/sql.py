@@ -33,6 +33,8 @@ def main() -> int:
     if not sql:
         ap.error("give SQL text or -f FILE")
 
+    # A redirected Windows console is cp1252, which cannot print a Telegram message or a rupee sign.
+    sys.stdout.reconfigure(encoding="utf-8")
     dsn = database_url().replace("postgresql+psycopg2://", "postgresql://", 1)
     conn = psycopg2.connect(
         dsn,

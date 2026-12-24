@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { vi, test, expect, beforeEach } from 'vitest';
 
 // 2026-08-09 live audit: trendlyne_screener_stocks' PK is (screener_id, stock_id), and Trendlyne's
@@ -156,4 +157,26 @@ test('a canonically mapped id keeps our symbol when Trendlyne\'s NSEcode differs
     fetchSpy.mockRestore();
     vi.mocked(getStockMappingByTLId).mockReturnValue(undefined);
   }
+});
+
+// AF-20261224-62: the exit was written to screener_appearances first and to screener_history_log in a
+// second step. A restart between the two on 2026-12-22 left 71 history rows open for good, because the
+// next sync no longer saw those stocks as members.
+test('an exit is written to both screener tables in one transaction', async () => {
+  const txs: ReturnType<typeof makeTx>[] = [];
+  dbTransactionMock.mockImplementation(async (cb: any) => { const tx = makeTx(); txs.push(tx); return cb(tx); });
+  dbAllMock.mockResolvedValue([{ symbol: 'GONE' }]);
+
+  await saveScreenerStocksToDB('some-screener', [{ stockId: '59', name: 'Allcargo Logistics Ltd.' }]);
+
+  const exits = (calls: any[][]) => calls.map((c) => String(c[0]))
+    .filter((q) => /UPDATE screener_(appearances|history_log)/.test(q));
+  expect(exits(dbRunMock.mock.calls)).toEqual([]);
+  expect(txs.map((tx) => exits(tx.run.mock.calls).length).filter(Boolean)).toEqual([2]);
+});
+
+test('the MoneyControl sync writes both exit updates through its transaction', () => {
+  const src = readFileSync(new URL('../moneycontrolScreener.ts', import.meta.url), 'utf8');
+  expect(src).not.toMatch(/dbRun\(\s*`UPDATE screener_(appearances|history_log)/);
+  expect(src.match(/tx\.run\(\s*`UPDATE screener_(appearances|history_log)/g)).toHaveLength(2);
 });

@@ -354,11 +354,13 @@ export async function syncMoneyControlScreeners(timeframeFilter?: 'intraday' | '
         });
       }
       if (exited.length > 0) {
-        await dbRun(`UPDATE screener_appearances SET exited_date = ? WHERE screener_id = ? AND symbol IN (${exited.map(() => '?').join(',')}) AND exited_date IS NULL AND source = 'moneycontrol'`,
-          [today, config.scanId, ...exited]);
-
-        await dbRun(`UPDATE screener_history_log SET exit_date = ? WHERE screener_id = ? AND symbol IN (${exited.map(() => '?').join(',')}) AND exit_date IS NULL AND source = 'moneycontrol'`,
-          [today, config.scanId, ...exited]);
+        // One transaction, for the reason given in trendlyneScreener.ts (AF-20261224-62).
+        await dbTransaction(async (tx) => {
+          await tx.run(`UPDATE screener_appearances SET exited_date = ? WHERE screener_id = ? AND symbol IN (${exited.map(() => '?').join(',')}) AND exited_date IS NULL AND source = 'moneycontrol'`,
+            [today, config.scanId, ...exited]);
+          await tx.run(`UPDATE screener_history_log SET exit_date = ? WHERE screener_id = ? AND symbol IN (${exited.map(() => '?').join(',')}) AND exit_date IS NULL AND source = 'moneycontrol'`,
+            [today, config.scanId, ...exited]);
+        });
       }
     }
 

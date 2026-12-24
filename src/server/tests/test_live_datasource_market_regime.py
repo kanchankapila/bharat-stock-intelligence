@@ -49,6 +49,13 @@ class TestMarketRegimeLiveDataSource:
         if chg_pct is not None:
             assert_numeric_and_finite(chg_pct, context="market_regime_fetcher USDINR chg_pct")
 
+    def test_real_nifty_basis_is_ml_usable(self):
+        """AF-20261224-61: a future near its index, not an index against an old close."""
+        basis, contango = mrf.fetch_nifty_basis(mrf._nse_session())
+        assert basis is not None, "fetch_nifty_basis() returned None -- live NSE futures fetch failed"
+        assert_numeric_and_finite(basis, context="market_regime_fetcher NIFTY basis")
+        assert contango in (0, 1)
+
     def test_real_fetch_writes_ml_usable_rows(self):
         """Step 4-5: write real VIX + USDINR data through the fetcher's own
         _save_macro_rows() into a throwaway in-memory SQLite engine (it takes a SQLAlchemy
