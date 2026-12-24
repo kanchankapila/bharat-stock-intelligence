@@ -13,7 +13,7 @@
   "id": {"meaning": "Surrogate row id.", "unit": "id", "terminology": null, "reference": null, "caveat": null},
   "run_date": {"meaning": "Trading day the list was made for, before its open.", "unit": "date", "terminology": null, "reference": null, "caveat": null},
   "picks_json": {"meaning": "JSON array of the listed stocks: symbol, close, close_date, roe_pct, pe, articles, tone, headline, ranker_call. Empty when no stock qualified.", "unit": "json", "terminology": null, "reference": null, "caveat": "tone is the mean sentiment per distinct headline, -1 to 1, not a probability."},
-  "market_context": {"meaning": "Short AI-written summary of the headlines; NULL when the model was unavailable or the list is empty.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
+  "market_context": {"meaning": "Unused since 2026-12-24, always NULL. The 2026-12-24 row holds an AI-written summary that misread its headlines.", "unit": "text", "terminology": null, "reference": null, "caveat": null},
   "created_at": {"meaning": "When the row was written.", "unit": "timestamp", "terminology": null, "reference": null, "caveat": null}
  }
 }
