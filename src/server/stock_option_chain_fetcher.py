@@ -30,7 +30,7 @@ import requests
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 from db_compat import get_engine, use_postgres
-from as_of import logical_write_floor
+from as_of import later_session_started, logical_write_floor
 from sql_translate import translate, build_params
 from sqlalchemy import text
 
@@ -501,6 +501,10 @@ def main():
 
     engine = get_engine()
     ensure_schema(engine)
+    if later_session_started(logical_write_floor()):
+        print("[StockOptionChain] A later session has started; its live values do not belong on the last finished "
+              "session. Nothing fetched until its bars load.")
+        return
 
     # was blind date.today() -- a catch-up run firing outside the weekday schedule (confirmed
     # live 2026-08-09: a Sunday-morning catch-up wrote 210 rows dated the non-trading Sunday
