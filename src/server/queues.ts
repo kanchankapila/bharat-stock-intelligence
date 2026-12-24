@@ -1426,6 +1426,11 @@ async function processMlNightlyExtras(): Promise<{ success: boolean; failedSteps
   await runPython('forward_test_report.py', ['--persist'], 10 * 60_000)
     .catch(e => T.fail('forward_test_report', e));
 
+  // Published Buys closed at the first of stop, target or deadline, with their win rate (AF-20261224-95). Read-only
+  // apart from its app_settings snapshot; exits 2 on protocol drift; watched by `plan-ledger-freshness`.
+  await runPython('plan_ledger.py', ['--persist'], 10 * 60_000)
+    .catch(e => T.fail('plan_ledger', e));
+
   // Pre-registered gap-up delay shadow (AF-20261126-15): appends each newly gradeable day to one app_settings
   // snapshot, changes no score or entry time, exits 2 on protocol drift; watched by `gap-up-delay-shadow-freshness`.
   // Takes seconds: a 78-day replay ran in 28 s, and a night adds one day.

@@ -2,7 +2,7 @@ import React from 'react';
 import { trpc } from '../lib/trpc';
 import { Card } from './Card';
 import { LiveHitRates } from './LiveHitRates';
-import { ForwardTestPanel, ReliabilityPanel } from './EdgeEvidence';
+import { ForwardTestPanel, PlanLedgerPanel, ReliabilityPanel } from './EdgeEvidence';
 import { Loader2, ChartLine, TrendingUp, ArrowUpRight, ArrowDownRight, Activity, BarChart2, Target } from 'lucide-react';
 import { TermText } from './TermText';
 
@@ -75,6 +75,7 @@ export function SignalReportCard() {
       </div>
 
       <ForwardTestPanel />
+      <PlanLedgerPanel />
       <ReliabilityPanel />
       <LiveHitRates />
       <div className="grid gap-4 xl:grid-cols-3">

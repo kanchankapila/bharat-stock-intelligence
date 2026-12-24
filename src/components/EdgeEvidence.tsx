@@ -1,7 +1,7 @@
 import { ResponsiveContainer, ComposedChart, Line, XAxis, YAxis, Tooltip, ReferenceLine, CartesianGrid, BarChart, Bar, Cell } from 'recharts';
 import { trpc } from '../lib/trpc';
 import { relativeFromNow } from '../lib/timeFormat';
-import { deriveCallState, type ForwardTier, type ForwardTestReport } from '../lib/callState';
+import { deriveCallState, type ForwardTier, type ForwardTestReport, type PlanLedger } from '../lib/callState';
 
 // Evidence sections for /signal-report-card (spec 2026-10-08 section 2.D). Daily data: no polling.
 const DAILY = { staleTime: 30 * 60_000, refetchOnWindowFocus: false } as const;
@@ -100,6 +100,93 @@ export function ForwardTestPanel() {
       )}
       {block && trades.length === 0 && (
         <div className="text-[11px] text-amber-300">Trade win rates appear after the nightly report runs with the trade protocol.</div>
+      )}
+    </section>
+  );
+}
+
+const WINDOW: Record<string, string> = { INTRADAY: 'Intraday · 1 session', SWING: 'Swing · 5 sessions', POSITIONAL: 'Positional · 15 sessions', ALL: 'All' };
+const REASON: Record<string, [string, string]> = {
+  TARGET: ['Target reached', 'text-emerald-400'], STOP: ['Stop reached', 'text-rose-400'], TIME: ['Time ran out', 'text-slate-400'],
+};
+const signed = (x: number | null | undefined) => (x == null ? 'n/a' : `${x > 0 ? '+' : ''}${x.toFixed(2)}%`);
+
+export function PlanLedgerPanel() {
+  const { data, isError } = trpc.getEdgeStatus.useQuery(undefined, DAILY);
+  const led = data?.planLedger as PlanLedger | null | undefined;
+  const th = 'text-left font-normal px-1.5 py-1';
+  const td = 'px-1.5 py-1';
+  return (
+    <section className="v1-card p-4 space-y-3" aria-label="Closed picks">
+      <div>
+        <h2 className="v1-title-section">Published Buys closed at stop or target</h2>
+        <p className="text-[11px] text-slate-400 mt-1">
+          Each Buy or Strong Buy is bought at the next open and closed at its stop or its target, whichever is reached first, or at the
+          last close of its holding period. A stock published again while its position is open is the same trade.
+          {led ? ` Since ${led.since}, prices through ${led.prices_through ?? 'n/a'}, ${led.cost_round_trip_pct.toFixed(2)}% round-trip cost.` : ''}
+        </p>
+        <p className="text-[11px] text-slate-500 mt-1">
+          The win rate waits until a trade's whole holding period has passed, even when it closed early; otherwise it would mostly show
+          whichever level sits nearer. The random pick is a ranked stock bought the same morning with an equally wide stop and target.
+          If one day touches both levels, it counts as the stop. Recorded prices, not broker fills.
+        </p>
+      </div>
+      {isError && <div className="text-rose-400 text-sm" role="alert">Could not load the closed picks.</div>}
+      {!isError && !led && <div className="text-slate-500 text-sm">The nightly run has not closed any picks yet.</div>}
+      {led && (
+        <div className="overflow-x-auto">
+          <table className="w-full text-[11px] tabular-nums">
+            <thead className="text-slate-500">
+              <tr>{['Holding period', 'Open now', 'Closed', 'Counted trades', 'Win rate', 'Random-pick win rate', 'Lift ±95%', 'Target / stop / time', 'Avg net / trade', 'Random avg net', 'Independent windows'].map(h =>
+                <th key={h} scope="col" className={th}>{h}</th>)}</tr>
+            </thead>
+            <tbody>
+              {['INTRADAY', 'SWING', 'POSITIONAL', 'ALL'].filter(k => led.summary[k]).map(k => {
+                const s = led.summary[k];
+                return (
+                  <tr key={k} className={`border-t border-slate-800 ${s.low_data ? 'text-slate-400' : 'text-slate-200'}`}>
+                    <td className={td}>{WINDOW[k]}</td>
+                    <td className={td}>{s.open}</td>
+                    <td className={td}>{s.closed}</td>
+                    <td className={td}>{s.trades}</td>
+                    <td className={td}>{pctTxt(s.win_rate)}</td>
+                    <td className={td}>{pctTxt(s.base_win_rate)}</td>
+                    <td className={td}>{s.win_rate_lift == null ? 'n/a' : `${s.win_rate_lift > 0 ? '+' : ''}${pctTxt(s.win_rate_lift)}${s.win_rate_lift_ci95 == null ? '' : ` ± ${pctTxt(s.win_rate_lift_ci95)}`}`}</td>
+                    <td className={td}>{s.target} / {s.stop} / {s.time}</td>
+                    <td className={td}>{signed(s.avg_net_pct)}</td>
+                    <td className={td}>{signed(s.base_avg_net_pct)}</td>
+                    <td className={td}>{num(s.eff_dates, 1)}{s.low_data ? ' · too few to judge' : ''}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {led && led.recent_closed.length > 0 && (
+        <details>
+          <summary className="cursor-pointer text-[12px] font-semibold text-slate-200">Last {led.recent_closed.length} closed picks</summary>
+          <div className="overflow-x-auto">
+            <table className="w-full text-[11px] tabular-nums mt-2">
+              <thead className="text-slate-500">
+                <tr>{['Stock', 'Bought', 'Closed', 'Why', 'Entry', 'Exit', 'Net'].map(h => <th key={h} scope="col" className={th}>{h}</th>)}</tr>
+              </thead>
+              <tbody>
+                {led.recent_closed.map(p => (
+                  <tr key={`${p.symbol}-${p.opened}`} className="border-t border-slate-800 text-slate-300">
+                    <td className={`${td} font-semibold text-white`}>{p.symbol}</td>
+                    <td className={td}>{p.opened}</td>
+                    <td className={td}>{p.closed}</td>
+                    <td className={`${td} ${REASON[p.reason ?? 'TIME'][1]}`}>{REASON[p.reason ?? 'TIME'][0]}</td>
+                    <td className={td}>₹{p.entry.toFixed(2)}</td>
+                    <td className={td}>{p.exit == null ? 'n/a' : `₹${p.exit.toFixed(2)}`}</td>
+                    <td className={td}>{signed(p.net_pct)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
       )}
     </section>
   );

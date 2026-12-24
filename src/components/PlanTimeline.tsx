@@ -20,7 +20,7 @@ export function PlanTimeline({ symbol }: { symbol: string }) {
     <section className="v1-card p-4" aria-label="Plan lifecycle">
       <h3 className="v1-title-section">Plan lifecycle (last {data.plans.length} ranker runs)</h3>
       <p className="text-[10px] text-slate-500 mt-1 mb-3">
-        Source: unified_recommendations plans; first touch from stock_ohlcv daily high/low after the plan day, assuming a fill in the
+        Source: unified_recommendations plans; first touch from stock_ohlcv daily high/low from the session the plan is for, assuming a fill in the
         entry zone (a bar touching both counts as the stop). This is not a graded trade and is gross of costs.
         {data.lastBar ? ` Prices through ${data.lastBar.date}.` : ''}
       </p>

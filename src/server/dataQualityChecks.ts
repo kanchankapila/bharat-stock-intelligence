@@ -2415,6 +2415,20 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
     },
   },
   {
+    id: 'plan-ledger-freshness',
+    label: 'plan_ledger snapshot (published Buys closed at stop, target or deadline, written by ml-nightly-extras)',
+    category: 'scoring',
+    critical: false,
+    sql: `SELECT "updatedAt" AS last_date FROM app_settings WHERE key = 'plan_ledger'`,
+    evaluate: (row, now) => {
+      const stale = tradingDaysStale(row?.last_date, now);
+      if (stale == null) return { status: 'warn', detail: 'No plan_ledger snapshot yet - run plan_ledger.py --persist (ml-nightly-extras does this nightly)' };
+      if (stale > 6) return { status: 'fail', detail: `plan_ledger snapshot is ${fmtDays(stale)} old - published picks are no longer being closed` };
+      if (stale > 3) return { status: 'warn', detail: `plan_ledger snapshot is ${fmtDays(stale)} old` };
+      return { status: 'pass', detail: `plan_ledger snapshot ${fmtDays(stale)} old` };
+    },
+  },
+  {
     id: 'ranker-challenger-gate',
     label: 'Ranker champion/challenger gate (shadow arms vs the published ranking, pre-registered)',
     category: 'scoring',
