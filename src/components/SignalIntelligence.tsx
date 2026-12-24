@@ -56,7 +56,7 @@ const CONVICTION_CONFIG = {
 function ConvictionBadge({ level }: { level: string }) {
   const cfg = CONVICTION_CONFIG[level as keyof typeof CONVICTION_CONFIG] ?? CONVICTION_CONFIG.WEAK;
   return (
-    <span className={cn('text-[10px] tracking-widest', cfg.badge)}>
+    <span className={cn('text-[12px]', cfg.badge)}>
       {level}
     </span>
   );
@@ -66,11 +66,11 @@ function ConvictionBadge({ level }: { level: string }) {
 
 function ScoreRing({ score }: { score: number }) {
   const pct = Math.min(100, Math.max(0, score));
-  const color = pct >= 80 ? '#f59e0b' : pct >= 60 ? '#10b981' : pct >= 40 ? '#6366f1' : '#64748b';
+  const color = pct >= 80 ? '#9a620f' : pct >= 60 ? '#15794c' : pct >= 40 ? '#0b5c73' : '#5a6973';
   return (
     <div className="relative w-10 h-10">
       <svg viewBox="0 0 36 36" className="w-10 h-10 -rotate-90">
-        <circle cx="18" cy="18" r="15" fill="none" stroke="#1e293b" strokeWidth="3" />
+        <circle cx="18" cy="18" r="15" fill="none" stroke="#dde5e9" strokeWidth="3" />
         <circle
           cx="18" cy="18" r="15" fill="none"
           stroke={color} strokeWidth="3"
@@ -78,7 +78,7 @@ function ScoreRing({ score }: { score: number }) {
           strokeLinecap="round"
         />
       </svg>
-      <span className="absolute inset-0 flex items-center justify-center text-[10px] font-bold text-white">{score}</span>
+      <span className="absolute inset-0 flex items-center justify-center text-[12px] font-bold text-ink">{score}</span>
     </div>
   );
 }
@@ -89,7 +89,7 @@ function FactorBar({ label, value, max, color }: { label: string; value: number 
   if (value == null) {
     // AF-20261026-71: no fundamentals on file is unknown, not a 0 reading.
     return (
-      <div className="flex justify-between text-[10px]">
+      <div className="flex justify-between text-[12px]">
         <span className="text-slate-400"><TermText>{label}</TermText></span>
         <span className="text-slate-500 font-data">—</span>
       </div>
@@ -98,7 +98,7 @@ function FactorBar({ label, value, max, color }: { label: string; value: number 
   const pct = Math.round((value / max) * 100);
   return (
     <div className="space-y-1">
-      <div className="flex justify-between text-[10px]">
+      <div className="flex justify-between text-[12px]">
         <span className="text-slate-400"><TermText>{label}</TermText></span>
         <span className="text-slate-300 font-data">{value.toFixed(1)}</span>
       </div>
@@ -115,8 +115,8 @@ function StatCard({ label, value, sub, color }: { label: string; value: string |
   return (
     <div className="v1-card p-3 flex flex-col gap-0.5">
       <span className="v1-data-label"><TermText>{label}</TermText></span>
-      <span className={cn('v1-data-value', color ?? 'text-white')}>{value}</span>
-      {sub && <span className="text-[10px] text-slate-500">{sub}</span>}
+      <span className={cn('v1-data-value', color ?? 'text-ink')}>{value}</span>
+      {sub && <span className="text-[12px] text-slate-500">{sub}</span>}
     </div>
   );
 }
@@ -137,7 +137,7 @@ function AIInsightPanel({ signal }: { signal: ConfluenceSignal }) {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <div className="text-white font-bold text-lg">{signal.symbol}</div>
+          <div className="text-ink font-bold text-lg">{signal.symbol}</div>
           <div className="text-slate-400 text-xs">{signal.sector ?? 'Unknown sector'}</div>
         </div>
         <div className="flex items-center gap-2">
@@ -151,7 +151,7 @@ function AIInsightPanel({ signal }: { signal: ConfluenceSignal }) {
         <div className="v1-card p-3">
           <div className="flex items-center gap-1.5 mb-1.5">
             <Zap className="w-3 h-3 text-indigo-400" />
-            <span className="text-[10px] text-indigo-400 font-display uppercase tracking-widest font-bold">AI Reasoning</span>
+            <span className="text-[12px] text-indigo-400 font-display font-bold sentence">AI Reasoning</span>
           </div>
           <p className="text-slate-300 text-xs leading-relaxed">{signal.trade_reasoning}</p>
         </div>
@@ -159,7 +159,7 @@ function AIInsightPanel({ signal }: { signal: ConfluenceSignal }) {
 
       {/* 5-Factor Breakdown */}
       <div className="space-y-2">
-        <div className="text-[10px] text-slate-500 font-display uppercase tracking-widest">Score Breakdown</div>
+        <div className="text-[12px] text-slate-500 font-display sentence">Score Breakdown</div>
         <FactorBar label="Screener Confluence" value={signal.bullish_screener_count} max={10} color="bg-amber-500" />
         <FactorBar label="Trend Alignment"     value={signal.trend_alignment_score}   max={15} color="bg-emerald-500" />
         <FactorBar label="Volume Strength"     value={signal.volume_score}            max={10} color="bg-indigo-500" />
@@ -170,31 +170,31 @@ function AIInsightPanel({ signal }: { signal: ConfluenceSignal }) {
       {/* Trade Setup */}
       {hasTrade && (
         <div className="space-y-2">
-          <div className="text-[10px] text-slate-500 font-display uppercase tracking-widest">Trade Setup</div>
+          <div className="text-[12px] text-slate-500 font-display sentence">Trade Setup</div>
           <div className="grid grid-cols-2 gap-2">
             <div className="v1-card p-2">
-              <div className="text-[10px] text-slate-500">Entry Zone</div>
-              <div className="text-xs font-data text-white">
+              <div className="text-[12px] text-slate-500">Entry Zone</div>
+              <div className="text-xs font-data text-ink">
                 {signal.entry_zone_low?.toFixed(2)} – {signal.entry_zone_high?.toFixed(2)}
               </div>
             </div>
             <div className="v1-card-down p-2">
-              <div className="text-[10px] text-slate-500">Stop Loss</div>
+              <div className="text-[12px] text-slate-500">Stop Loss</div>
               <div className="text-xs font-data text-rose-400">{signal.stop_loss?.toFixed(2)}</div>
             </div>
             <div className="v1-card-up p-2">
-              <div className="text-[10px] text-slate-500">Target 1</div>
+              <div className="text-[12px] text-slate-500">Target 1</div>
               <div className="text-xs font-data text-emerald-400">{signal.target_1?.toFixed(2)}</div>
             </div>
             <div className="v1-card-up p-2">
-              <div className="text-[10px] text-slate-500">Target 2</div>
+              <div className="text-[12px] text-slate-500">Target 2</div>
               <div className="text-xs font-data text-emerald-400">{signal.target_2?.toFixed(2)}</div>
             </div>
           </div>
           {signal.risk_reward && (
             <div className="flex items-center gap-2 text-xs">
               <span className="text-slate-500"><TermText>R:R</TermText></span>
-              <span className="text-white font-bold">1 : {signal.risk_reward}</span>
+              <span className="text-ink font-bold">1 : {signal.risk_reward}</span>
               <span className="text-slate-500">|</span>
               <span className="text-slate-500">Timeframe</span>
               <span className={cn('text-xs font-bold',
@@ -209,7 +209,7 @@ function AIInsightPanel({ signal }: { signal: ConfluenceSignal }) {
       {/* ML Probability */}
       {signal.ml_breakout_probability != null && (
         <div className="flex items-center gap-3">
-          <div className="text-[10px] text-slate-500 font-display uppercase tracking-widest">ML Breakout Score (model output, not probability)</div>
+          <div className="text-[12px] text-slate-500 font-display sentence">ML Breakout Score (model output, not probability)</div>
           <div className={cn('text-sm font-bold',
             signal.ml_breakout_probability > 0.7 ? 'text-emerald-400' :
             signal.ml_breakout_probability > 0.5 ? 'text-amber-400' : 'text-slate-400'
@@ -222,15 +222,15 @@ function AIInsightPanel({ signal }: { signal: ConfluenceSignal }) {
       {/* Active Screeners */}
       {screenerNames.length > 0 && (
         <div className="space-y-1.5">
-          <div className="text-[10px] text-slate-500 font-display uppercase tracking-widest">Active Scanners ({screenerNames.length})</div>
+          <div className="text-[12px] text-slate-500 font-display sentence">Active Scanners ({screenerNames.length})</div>
           <div className="flex flex-wrap gap-1.5">
             {screenerNames.slice(0, 8).map((name, i) => (
-              <span key={`${signal.symbol}-${i}-${name}`} className="px-2 py-0.5 bg-indigo-900/30 border border-indigo-500/20 rounded text-[10px] text-indigo-300">
+              <span key={`${signal.symbol}-${i}-${name}`} className="px-2 py-0.5 bg-indigo-900/30 border border-indigo-500/20 rounded text-[12px] text-indigo-300">
                 {name}
               </span>
             ))}
             {screenerNames.length > 8 && (
-              <span className="text-[10px] text-slate-500">+{screenerNames.length - 8} more</span>
+              <span className="text-[12px] text-slate-500">+{screenerNames.length - 8} more</span>
             )}
           </div>
         </div>
@@ -239,9 +239,9 @@ function AIInsightPanel({ signal }: { signal: ConfluenceSignal }) {
       {/* Screener Reliability from detail */}
       {detail?.screenerReliability && detail.screenerReliability.length > 0 && (
         <div className="space-y-1.5">
-          <div className="text-[10px] text-slate-500 font-display uppercase tracking-widest">Scanner Reliability</div>
+          <div className="text-[12px] text-slate-500 font-display sentence">Scanner Reliability</div>
           {detail.screenerReliability.slice(0, 4).map((r: any) => (
-            <div key={r.scan_id} className="flex items-center justify-between text-[10px]">
+            <div key={r.scan_id} className="flex items-center justify-between text-[12px]">
               <span className="text-slate-400 truncate max-w-[140px]">{r.screener_name}</span>
               <div className="flex items-center gap-2">
                 <span className="text-slate-500"><TermText>7d Win Rate</TermText></span>
@@ -312,7 +312,7 @@ export function SignalIntelligence() {
           <p className="text-slate-400 text-xs mt-0.5">Multi-screener confluence • model scores (no demonstrated forward-return edge)</p>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-[10px] text-slate-500 flex items-center gap-1">
+          <span className="text-[12px] text-slate-500 flex items-center gap-1">
             <Clock className="w-3 h-3" /> Last: {lastComputed}
           </span>
           <button
@@ -340,13 +340,13 @@ export function SignalIntelligence() {
 
       {/* ── Filters ──────────────────────────────────────────────────────────── */}
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-[10px] text-slate-500 flex items-center gap-1"><Filter className="w-3 h-3" /> Filters:</span>
+        <span className="text-[12px] text-slate-500 flex items-center gap-1"><Filter className="w-3 h-3" /> Filters:</span>
         {(['ALL', 'ELITE', 'STRONG', 'MODERATE'] as const).map(lvl => (
           <button
             key={lvl}
             onClick={() => setConvictionFilter(lvl)}
             className={cn(
-              'px-3 py-1 rounded-full text-[10px] font-bold border transition-colors',
+              'px-3 py-1 rounded-full text-[12px] font-bold border transition-colors',
               convictionFilter === lvl
                 ? 'bg-indigo-600 border-indigo-500 text-white'
                 : 'border-slate-700 text-slate-400 hover:border-slate-500'
@@ -359,21 +359,21 @@ export function SignalIntelligence() {
             key={tf}
             onClick={() => setTimeframeFilter(tf)}
             className={cn(
-              'px-3 py-1 rounded-full text-[10px] font-bold border transition-colors',
+              'px-3 py-1 rounded-full text-[12px] font-bold border transition-colors',
               timeframeFilter === tf
                 ? 'bg-indigo-600 border-indigo-500 text-white'
                 : 'border-slate-700 text-slate-400 hover:border-slate-500'
             )}
           >{tf}</button>
         ))}
-        <div className="ml-auto flex items-center gap-2 text-[10px] text-slate-400">
+        <div className="ml-auto flex items-center gap-2 text-[12px] text-slate-400">
           Min score:
           <input
             type="range" min="0" max="80" step="10" value={minScore}
             onChange={e => setMinScore(Number(e.target.value))}
             className="w-20 accent-indigo-500"
           />
-          <span className="text-white font-data w-6">{minScore}</span>
+          <span className="text-ink font-data w-6">{minScore}</span>
         </div>
       </div>
 
@@ -384,7 +384,7 @@ export function SignalIntelligence() {
           <div className="px-4 py-3 border-b border-slate-700/50 flex items-center gap-2">
             <Award className="w-4 h-4 text-amber-400" />
             <span className="v1-title-card">High Conviction Opportunities</span>
-            <span className="ml-auto text-[10px] text-slate-500">{signals.length} stocks</span>
+            <span className="ml-auto text-[12px] text-slate-500">{signals.length} stocks</span>
           </div>
 
           {isLoading ? (
@@ -398,16 +398,16 @@ export function SignalIntelligence() {
             <div className="overflow-x-auto">
               <table className="w-full text-xs">
                 <thead>
-                  <tr className="border-b border-slate-700/50 text-[10px] text-slate-500 font-display uppercase tracking-widest">
+                  <tr className="border-b border-slate-700/50 text-[12px] text-slate-500 font-display sentence">
                     <th className="px-3 py-2 text-left">Symbol</th>
                     <th className="px-3 py-2 text-left">Conviction</th>
-                    <th className="px-3 py-2 text-right cursor-pointer hover:text-white" onClick={() => toggleSort('confluence_score')}>
+                    <th className="px-3 py-2 text-right cursor-pointer hover:text-ink" onClick={() => toggleSort('confluence_score')}>
                       Score {sortBy === 'confluence_score' && (sortDir === 'desc' ? '↓' : '↑')}
                     </th>
-                    <th className="px-3 py-2 text-right cursor-pointer hover:text-white" onClick={() => toggleSort('ml_breakout_probability')}>
+                    <th className="px-3 py-2 text-right cursor-pointer hover:text-ink" onClick={() => toggleSort('ml_breakout_probability')}>
                       ML Prob {sortBy === 'ml_breakout_probability' && (sortDir === 'desc' ? '↓' : '↑')}
                     </th>
-                    <th className="px-3 py-2 text-right cursor-pointer hover:text-white" onClick={() => toggleSort('bullish_screener_count')}>
+                    <th className="px-3 py-2 text-right cursor-pointer hover:text-ink" onClick={() => toggleSort('bullish_screener_count')}>
                       Scanners {sortBy === 'bullish_screener_count' && (sortDir === 'desc' ? '↓' : '↑')}
                     </th>
                     <th className="px-3 py-2 text-right">Entry</th>
@@ -431,7 +431,7 @@ export function SignalIntelligence() {
                           i % 2 === 0 ? '' : 'bg-slate-900/20',
                         )}
                       >
-                        <td className="px-3 py-2 font-bold text-white">{sig.symbol}</td>
+                        <td className="px-3 py-2 font-bold text-ink">{sig.symbol}</td>
                         <td className="px-3 py-2"><ConvictionBadge level={sig.conviction_level} /></td>
                         <td className="px-3 py-2 text-right">
                           <span className={cn('font-bold',
@@ -464,7 +464,7 @@ export function SignalIntelligence() {
                           {sig.risk_reward ? `1:${sig.risk_reward}` : '—'}
                         </td>
                         <td className="px-3 py-2 text-center">
-                          <span className={cn('text-[9px] font-bold px-1.5 py-0.5 rounded',
+                          <span className={cn('text-[11px] font-bold px-1.5 py-0.5 rounded',
                             sig.suggested_timeframe === 'INTRADAY' ? 'bg-amber-900/30 text-amber-400' :
                             sig.suggested_timeframe === 'SWING'    ? 'bg-indigo-900/30 text-indigo-400' :
                                                                      'bg-purple-900/30 text-purple-400'
@@ -473,7 +473,7 @@ export function SignalIntelligence() {
                              sig.suggested_timeframe === 'SWING' ? 'SW' : 'PO'}
                           </span>
                         </td>
-                        <td className="px-3 py-2 text-slate-400 text-[10px]">
+                        <td className="px-3 py-2 text-slate-400 text-[12px]">
                           {sig.sector ? sig.sector.slice(0, 16) : '—'}
                         </td>
                       </tr>
@@ -519,14 +519,14 @@ export function SignalIntelligence() {
             <div className="divide-y divide-slate-800/50">
               {reliability.map((r: any, i: number) => (
                 <div key={r.scan_id} className="px-4 py-2.5 flex items-center gap-3">
-                  <span className="text-[10px] text-slate-600 w-4">{i + 1}</span>
+                  <span className="text-[12px] text-slate-600 w-4">{i + 1}</span>
                   <div className="flex-1 min-w-0">
-                    <div className="text-xs text-white truncate">{r.screener_name}</div>
-                    <div className="text-[10px] text-slate-500">{r.source} • {r.total_signals} signals</div>
+                    <div className="text-xs text-ink truncate">{r.screener_name}</div>
+                    <div className="text-[12px] text-slate-500">{r.source} • {r.total_signals} signals</div>
                   </div>
                   <div className="text-right shrink-0">
                     <div className="text-xs font-bold text-slate-500" title="This screener win-rate table did not reproduce on remeasurement">Unverified</div>
-                    <div className="text-[10px] text-slate-500"><TermText>7d win rate</TermText></div>
+                    <div className="text-[12px] text-slate-500"><TermText>7d win rate</TermText></div>
                   </div>
                   <div className="w-12 text-right shrink-0">
                     <div className={cn('text-xs font-bold',
@@ -535,7 +535,7 @@ export function SignalIntelligence() {
                     )}>
                       {r.reliability_score?.toFixed(0)}
                     </div>
-                    <div className="text-[10px] text-slate-500">score</div>
+                    <div className="text-[12px] text-slate-500">score</div>
                   </div>
                 </div>
               ))}
@@ -559,19 +559,19 @@ export function SignalIntelligence() {
               <div className="p-3">
                 <ResponsiveContainer width="100%" height={180}>
                   <BarChart data={sectorMatrix.slice(0, 10)} layout="vertical" margin={{ left: 0, right: 10 }}>
-                    <XAxis type="number" domain={[0, 100]} tick={{ fontSize: 9, fill: '#64748b' }} />
+                    <XAxis type="number" domain={[0, 100]} tick={{ fontSize: 11, fill: '#5a6973' }} />
                     <YAxis
                       type="category" dataKey="sector" width={80}
-                      tick={{ fontSize: 9, fill: '#94a3b8' }}
+                      tick={{ fontSize: 11, fill: '#4a5a65' }}
                       tickFormatter={(v: string) => v.slice(0, 10)}
                     />
                     <Tooltip
-                      contentStyle={{ background: '#0f172a', border: '1px solid #1e293b', borderRadius: 8, fontSize: 10 }}
+                      contentStyle={{ background: '#ffffff', border: '1px solid #dde5e9', borderRadius: 8, fontSize: 12 }}
                       formatter={(v: any) => [v, 'Avg Score']}
                     />
                     <Bar dataKey="avg_score" radius={[0, 3, 3, 0]}>
                       {sectorMatrix.slice(0, 10).map((entry: any, index: number) => (
-                        <Cell key={index} fill={entry.avg_score >= 60 ? '#10b981' : entry.avg_score >= 40 ? '#6366f1' : '#475569'} />
+                        <Cell key={index} fill={entry.avg_score >= 60 ? '#15794c' : entry.avg_score >= 40 ? '#0b5c73' : '#5f6e78'} />
                       ))}
                     </Bar>
                   </BarChart>
@@ -581,13 +581,13 @@ export function SignalIntelligence() {
                 {sectorMatrix.slice(0, 8).map((s: any) => (
                   <div key={s.sector} className="px-4 py-1.5 flex items-center gap-2 text-xs">
                     <span className="flex-1 text-slate-300 truncate">{s.sector}</span>
-                    <span className="text-slate-500 text-[10px]">{s.stock_count} stocks</span>
+                    <span className="text-slate-500 text-[12px]">{s.stock_count} stocks</span>
                     <span className={cn('font-bold',
                       s.avg_score >= 60 ? 'text-emerald-400' :
                       s.avg_score >= 40 ? 'text-indigo-400' : 'text-slate-400'
                     )}>{s.avg_score}</span>
                     {s.high_conviction_count > 0 && (
-                      <span className="text-amber-400 text-[10px]">★{s.high_conviction_count}</span>
+                      <span className="text-amber-400 text-[12px]">★{s.high_conviction_count}</span>
                     )}
                   </div>
                 ))}

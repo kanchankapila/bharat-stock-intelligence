@@ -9,7 +9,7 @@ const FONT_MONO = 'ui-monospace, SFMono-Regular, Menlo, monospace';
 
 // Stable regime colours identify curves; they do not encode a measured edge.
 const REGIME_COLOR: Record<string, string> = {
-  OVERALL: '#6366f1', BEAR: '#10b981', SIDEWAYS: '#f59e0b', BULL: '#f43f5e', UNKNOWN: '#64748b',
+  OVERALL: '#0b5c73', BEAR: '#15794c', SIDEWAYS: '#9a620f', BULL: '#bd3529', UNKNOWN: '#5a6973',
 };
 
 type Roc = { fpr: number; tpr: number };
@@ -59,14 +59,14 @@ export function ModelRocPanel() {
     return (
       <div className="glass border border-slate-800/60 rounded-2xl p-5 h-80 flex flex-col items-center justify-center">
         <Loader2 className="w-6 h-6 text-indigo-400 animate-spin mb-2" />
-        <span className="text-[10px] text-slate-500 font-data font-display uppercase tracking-widest">Computing deployment ROC…</span>
+        <span className="text-[12px] text-slate-500 font-data font-display sentence">Computing deployment ROC…</span>
       </div>
     );
   }
   if (isError) {
     return (
       <div className="glass border border-rose-500/30 rounded-2xl p-5 h-80 flex flex-col items-center justify-center" role="alert">
-        <span className="text-[10px] text-rose-400 font-data font-display uppercase tracking-widest">Could not load deployment ROC</span>
+        <span className="text-[12px] text-rose-400 font-data font-display sentence">Could not load deployment ROC</span>
         <button type="button" className="mt-2 text-xs text-slate-300 underline" onClick={() => void refetch()}>Retry</button>
       </div>
     );
@@ -74,7 +74,7 @@ export function ModelRocPanel() {
   if (!data || !data.regimes.length) {
     return (
       <div className="glass border border-slate-800/60 rounded-2xl p-5 h-80 flex items-center justify-center">
-        <span className="text-[10px] text-slate-500 font-data font-display uppercase tracking-widest">No resolved WIN/LOSS signals to score yet</span>
+        <span className="text-[12px] text-slate-500 font-data font-display sentence">No resolved WIN/LOSS signals to score yet</span>
       </div>
     );
   }
@@ -87,41 +87,41 @@ export function ModelRocPanel() {
     <div className="glass border border-slate-800/60 rounded-2xl p-5">
       <div className="flex justify-between items-start mb-4">
         <div>
-          <h3 className="text-xs font-black text-slate-200 font-display uppercase tracking-wider font-data flex items-center gap-2">
+          <h3 className="text-xs font-bold text-slate-200 font-display font-data flex items-center gap-2 sentence">
             <Activity className="w-4 h-4 text-indigo-400" /> Historical ROC — model score vs recorded outcome
           </h3>
-          <p className="text-[9px] text-slate-500 font-bold uppercase mt-0.5 font-data">
+          <p className="text-[11px] text-slate-500 font-bold sentence mt-0.5 font-data">
             Mixed-horizon WIN/LOSS discrimination by market regime · {(data.scoredTotal ?? 0).toLocaleString()} scored / {data.totalResolved.toLocaleString()} resolved
           </p>
         </div>
-        <span className="text-[8px] font-black text-slate-400 bg-slate-800/40 px-2 py-0.5 rounded border border-slate-700/40 font-data font-display uppercase tracking-widest">
+        <span className="text-[11px] font-bold text-slate-400 bg-slate-800/40 px-2 py-0.5 rounded border border-slate-700/40 font-data font-display sentence">
           Mixed horizons
         </span>
       </div>
 
       <div className="grid grid-cols-3 gap-3 mb-5">
         <div className="v1-card p-3">
-          <span className="text-[8px] text-slate-500 block uppercase font-black font-data tracking-widest">Training-CV AUC</span>
-          <span className="text-xl font-black font-data italic text-slate-300">{trainAuc != null ? trainAuc.toFixed(3) : '—'}</span>
-          <span className="text-[8px] text-slate-500 block font-bold font-data uppercase">
+          <span className="text-[11px] text-slate-500 block font-bold font-data sentence">Training-CV AUC</span>
+          <span className="text-xl font-bold font-data text-slate-300">{trainAuc != null ? trainAuc.toFixed(3) : '—'}</span>
+          <span className="text-[11px] text-slate-500 block font-bold font-data sentence">
             ensemble {data.trainingModelVersion ? `v${data.trainingModelVersion}` : ''}
           </span>
         </div>
         <div className="v1-card p-3">
-          <span className="text-[8px] text-slate-500 block uppercase font-black font-data tracking-widest">Historical overall AUC</span>
-          <span className={`text-xl font-black font-data italic ${liveAuc != null ? verdict(liveAuc).cls : 'text-slate-300'}`}>
+          <span className="text-[11px] text-slate-500 block font-bold font-data sentence">Historical overall AUC</span>
+          <span className={`text-xl font-bold font-data ${liveAuc != null ? verdict(liveAuc).cls : 'text-slate-300'}`}>
             {liveAuc != null ? liveAuc.toFixed(3) : '—'}
           </span>
-          <span className="text-[8px] text-slate-500 block font-bold font-data uppercase">realized WIN/LOSS</span>
+          <span className="text-[11px] text-slate-500 block font-bold font-data sentence">realized WIN/LOSS</span>
         </div>
         <div className="bg-rose-500/5 border border-rose-500/20 rounded-xl p-3">
-          <span className="text-[8px] text-rose-400/80 block uppercase font-black font-data tracking-widest flex items-center gap-1">
+          <span className="text-[11px] text-rose-400/80 block font-bold font-data flex items-center gap-1 sentence">
             <AlertTriangle className="w-3 h-3" /> Training comparison
           </span>
-          <span className="text-xl font-black font-data italic text-rose-400">
+          <span className="text-xl font-bold font-data text-rose-400">
             Not comparable
           </span>
-          <span className="text-[8px] text-slate-500 block font-bold font-data uppercase">Different targets, horizons and model cohorts</span>
+          <span className="text-[11px] text-slate-500 block font-bold font-data sentence">Different targets, horizons and model cohorts</span>
         </div>
       </div>
 
@@ -130,29 +130,29 @@ export function ModelRocPanel() {
         <div className="lg:col-span-8 h-72">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={chartData} margin={{ top: 8, right: 12, bottom: 4, left: -12 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#161b22" />
+              <CartesianGrid strokeDasharray="3 3" stroke="#f4f7f8" />
               <XAxis
                 dataKey="fpr" type="number" domain={[0, 1]}
-                tick={{ fill: '#64748b', fontSize: 9, fontFamily: FONT_MONO }}
+                tick={{ fill: '#5a6973', fontSize: 11, fontFamily: FONT_MONO }}
                 tickFormatter={(v: number) => v.toFixed(1)}
-                label={{ value: 'False Positive Rate', position: 'insideBottom', offset: -2, fill: '#475569', fontSize: 8, fontFamily: FONT_MONO }}
+                label={{ value: 'False Positive Rate', position: 'insideBottom', offset: -2, fill: '#5f6e78', fontSize: 11, fontFamily: FONT_MONO }}
               />
               <YAxis
-                domain={[0, 1]} tick={{ fill: '#64748b', fontSize: 9, fontFamily: FONT_MONO }}
+                domain={[0, 1]} tick={{ fill: '#5a6973', fontSize: 11, fontFamily: FONT_MONO }}
                 tickFormatter={(v: number) => v.toFixed(1)}
               />
               <Tooltip
-                contentStyle={{ backgroundColor: '#0d1117', border: '1px solid #21262d', borderRadius: 8, fontSize: 10, fontFamily: FONT_MONO, color: '#f8fafc' }}
+                contentStyle={{ backgroundColor: '#ffffff', border: '1px solid #dde5e9', borderRadius: 8, fontSize: 12, fontFamily: FONT_MONO, color: '#13212b' }}
                 formatter={(v: number, name: string) => [Number(v).toFixed(3), name]}
                 labelFormatter={(v: number) => `FPR ${Number(v).toFixed(2)}`}
               />
-              <Legend wrapperStyle={{ fontSize: 9, fontFamily: FONT_MONO, textTransform: 'uppercase' }} />
+              <Legend wrapperStyle={{ fontSize: 11, fontFamily: FONT_MONO, textTransform: 'sentence' }} />
               {/* chance diagonal (AUC = 0.5) */}
-              <Line type="monotone" dataKey="chance" name="Chance (0.50)" stroke="#475569" strokeDasharray="4 4" dot={false} strokeWidth={1} legendType="none" />
+              <Line type="monotone" dataKey="chance" name="Chance (0.50)" stroke="#5f6e78" strokeDasharray="4 4" dot={false} strokeWidth={1} legendType="none" />
               {(data.regimes as RegimeRes[]).map((r) => (
                 <Line
                   key={r.regime} type="monotone" dataKey={r.regime} name={r.regime}
-                  stroke={REGIME_COLOR[r.regime] ?? '#94a3b8'} dot={false}
+                  stroke={REGIME_COLOR[r.regime] ?? '#4a5a65'} dot={false}
                   strokeWidth={r.regime === 'OVERALL' ? 2.5 : 1.75}
                 />
               ))}
@@ -167,16 +167,16 @@ export function ModelRocPanel() {
             return (
               <div key={r.regime} className="p-3 bg-slate-900/30 border border-slate-800 rounded-xl">
                 <div className="flex justify-between items-center">
-                  <span className="text-[10px] font-black font-data font-display uppercase tracking-wider" style={{ color: REGIME_COLOR[r.regime] ?? '#94a3b8' }}>
+                  <span className="text-[12px] font-bold font-data font-display sentence" style={{ color: REGIME_COLOR[r.regime] ?? '#4a5a65' }}>
                     {r.regime}
                   </span>
-                  <span className={`text-sm font-black font-data italic ${v.cls}`}>{r.auc.toFixed(3)}</span>
+                  <span className={`text-sm font-bold font-data ${v.cls}`}>{r.auc.toFixed(3)}</span>
                 </div>
                 <div className="flex justify-between items-center mt-1">
-                  <span className="text-[8px] text-slate-500 font-bold font-data uppercase">
+                  <span className="text-[11px] text-slate-500 font-bold font-data sentence">
                     n={r.n.toLocaleString()} · base {(r.baseRate * 100).toFixed(0)}%
                   </span>
-                  <span className={`text-[8px] font-black font-data font-display uppercase tracking-wider ${v.cls}`}>{v.label}</span>
+                  <span className={`text-[11px] font-bold font-data font-display sentence ${v.cls}`}>{v.label}</span>
                 </div>
               </div>
             );
@@ -186,18 +186,18 @@ export function ModelRocPanel() {
 
       {!!data.unscoredRegimes?.length && (
         <div className="mt-4 flex flex-wrap items-center gap-2">
-          <span className="text-[8px] font-black text-amber-400/80 uppercase font-data tracking-widest">
+          <span className="text-[11px] font-bold text-amber-400/80 font-data sentence">
             Unmeasured (regime occurred but model wasn't scoring):
           </span>
           {data.unscoredRegimes.map((u) => (
-            <span key={u.regime} className="text-[8px] font-data font-bold text-slate-400 bg-slate-800/40 border border-slate-700/40 px-2 py-0.5 rounded">
+            <span key={u.regime} className="text-[11px] font-data font-bold text-slate-400 bg-slate-800/40 border border-slate-700/40 px-2 py-0.5 rounded">
               {u.regime} · {u.count.toLocaleString()}
             </span>
           ))}
         </div>
       )}
 
-      <p className="text-[8px] text-slate-600 font-bold uppercase mt-3 font-data leading-relaxed">
+      <p className="text-[11px] text-slate-600 font-bold mt-3 font-data leading-relaxed sentence">
         AUC 0.50 indicates chance discrimination. Exact 0.5 legacy defaults are excluded.
         This historical diagnostic pools horizons and model versions; it does not establish
         probability calibration, independent forward performance or profit after costs.

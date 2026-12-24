@@ -1,3 +1,4 @@
+import { narrativeText } from '../lib/narrative';
 import { useState } from 'react';
 import { trpc } from '../lib/trpc';
 import { RefreshCw, BarChart2, AlertTriangle } from 'lucide-react';
@@ -52,11 +53,11 @@ export function AgentAuditorPage() {
         </div>
       )}
 
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         {(Object.keys(TF_LABELS) as Timeframe[]).map(t => (
           <button key={t} onClick={() => setTf(t)}
-            className={`px-4 py-2 rounded-lg text-xs font-semibold font-display tracking-wide transition-colors ${
-              tf === t ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-500/20' : 'v1-btn-secondary'
+            className={`px-4 py-2 rounded-lg text-xs font-semibold font-display transition-colors ${
+              tf === t ? 'bg-indigo-600 text-white' : 'v1-btn-secondary'
             }`}>
             {TF_LABELS[t]}
           </button>
@@ -68,8 +69,8 @@ export function AgentAuditorPage() {
       {report && (
         <>
           <div className="v1-card p-5">
-            <p className="v1-title-card text-amber-300 mb-2">📋 Audit Report — {TF_LABELS[tf]}</p>
-            <p className="text-slate-100 text-sm leading-relaxed">{report.narrative || 'No narrative.'}</p>
+            <p className="v1-title-card text-amber-300 mb-2">Audit Report — {TF_LABELS[tf]}</p>
+            <p className="text-slate-100 text-sm leading-relaxed">{narrativeText(report.narrative)}</p>
           </div>
 
           <div className="v1-grid-4">
@@ -88,9 +89,9 @@ export function AgentAuditorPage() {
 
           <div className="grid grid-cols-3 gap-4 text-center">
             {[
-              { label: '✅ Hits', value: report.hits, color: 'text-emerald-400' },
-              { label: '❌ Misses', value: report.misses, color: 'text-rose-400' },
-              { label: '⏳ Open', value: report.open_positions, color: 'text-amber-400' },
+              { label: 'Hits', value: report.hits, color: 'text-emerald-400' },
+              { label: 'Misses', value: report.misses, color: 'text-rose-400' },
+              { label: 'Open', value: report.open_positions, color: 'text-amber-400' },
             ].map(m => (
               <div key={m.label} className="v1-card p-4">
                 <p className="v1-data-label">{m.label}</p>
@@ -104,12 +105,12 @@ export function AgentAuditorPage() {
               <p className="v1-title-card mb-4">Signal Attribution (Win Rate %)</p>
               <ResponsiveContainer width="100%" height={180}>
                 <BarChart data={attrData} layout="vertical">
-                  <XAxis type="number" domain={[0, 100]} tick={{ fontSize: 10, fill: '#94a3b8' }} />
-                  <YAxis type="category" dataKey="sig" tick={{ fontSize: 10, fill: '#94a3b8' }} width={100} />
-                  <Tooltip contentStyle={{ background: '#0a0b10', borderColor: 'rgba(255,255,255,0.1)', color: '#fff' }} />
+                  <XAxis type="number" domain={[0, 100]} tick={{ fontSize: 12, fill: '#4a5a65' }} />
+                  <YAxis type="category" dataKey="sig" tick={{ fontSize: 12, fill: '#4a5a65' }} width={100} />
+                  <Tooltip contentStyle={{ background: '#ffffff', borderColor: 'rgba(19,33,43,0.1)', color: '#fff' }} />
                   <Bar dataKey="wr" name="Win Rate %">
                     {attrData.map((entry, i) => (
-                      <Cell key={i} fill={entry.wr >= 60 ? '#10b981' : entry.wr >= 45 ? '#f59e0b' : '#f43f5e'} />
+                      <Cell key={i} fill={entry.wr >= 60 ? '#15794c' : entry.wr >= 45 ? '#9a620f' : '#bd3529'} />
                     ))}
                   </Bar>
                 </BarChart>

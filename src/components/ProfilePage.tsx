@@ -217,7 +217,7 @@ function Card({ label, value, sub, color, icon: Icon, highlight }: {
         <Icon className="w-3 h-3" /> {label}
       </div>
       <div className={`v1-data-value ${color}`}>{value}</div>
-      {sub && <div className="text-[11px] text-slate-500">{sub}</div>}
+      {sub && <div className="text-[12.5px] text-slate-500">{sub}</div>}
     </div>
   );
 }
@@ -227,8 +227,8 @@ function LRow_({ label, value, color = 'text-slate-200', bold = false, indent = 
 }) {
   return (
     <div className={`flex justify-between py-2 text-sm ${divider ? 'border-t border-slate-700 mt-1 pt-3' : 'border-b border-slate-800/50'}`}>
-      <span className={`${indent ? 'pl-4 text-slate-400' : bold ? 'font-bold text-white' : 'text-slate-300'}`}>{label}</span>
-      <span className={`font-data ${bold ? 'font-black text-base' : 'font-medium'} ${color}`}>{value}</span>
+      <span className={`${indent ? 'pl-4 text-slate-400' : bold ? 'font-bold text-ink' : 'text-slate-300'}`}>{label}</span>
+      <span className={`font-data ${bold ? 'font-bold text-base' : 'font-medium'} ${color}`}>{value}</span>
     </div>
   );
 }
@@ -346,7 +346,7 @@ function ClientAnalytics({ profile }: { profile: ClientProfile }) {
       {/* Tabs */}
       <div className="flex gap-1 bg-slate-900 border border-slate-800 rounded-xl p-1 overflow-x-auto">
         {([['cashflow','Cash Flow'], ['pnl','P&L by Year'], ['stocks','Stock-wise'], ['charges','Charges'], ['behavior','Insights']] as [typeof tab, string][]).map(([id, label]) => (
-          <button key={id} onClick={() => setTab(id)} className={`flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${tab === id ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'}`}>{label}</button>
+          <button key={id} onClick={() => setTab(id)} className={`flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${tab === id ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-ink'}`}>{label}</button>
         ))}
       </div>
 
@@ -370,9 +370,9 @@ function ClientAnalytics({ profile }: { profile: ClientProfile }) {
                 {shortBlocked > 0  && <LRow_ label="  SHORT 150% block (JV) — reversed below" value={`-${INR(shortBlocked)}`} color="text-slate-600" indent />}
                 {shortReversed > 0 && <LRow_ label="  SHORT REV 150% (JV) — nets zero with above" value={INR(shortReversed)} color="text-slate-600" indent />}
                 <LRow_ label="− Withdrawn to bank (PAYMENT / Withdrawal)" value={`-${INR(totalWithdrawn)}`} color="text-rose-400" indent />
-                <LRow_ label="Closing Balance" value={INR(closingBal, { sign: true })} color="text-white" bold divider />
+                <LRow_ label="Closing Balance" value={INR(closingBal, { sign: true })} color="text-ink" bold divider />
                 {shortBlocked > 0 && (
-                  <div className="mt-2 text-[10px] text-slate-600 px-1">
+                  <div className="mt-2 text-[12px] text-slate-600 px-1">
                     ✓ SHORT 150% ({INR(shortBlocked)}) and SHORT REV ({INR(shortReversed)}) cancel out — net zero impact
                   </div>
                 )}
@@ -396,7 +396,7 @@ function ClientAnalytics({ profile }: { profile: ClientProfile }) {
 
             {hasLedger && hasGL && (
               <div className="mt-4 p-3 rounded-lg bg-slate-800 border border-slate-700 text-xs space-y-1">
-                <div className="font-bold text-slate-400 uppercase mb-2 flex items-center gap-1"><CheckCircle className="w-3 h-3" /> Reconciliation</div>
+                <div className="font-bold text-slate-400 mb-2 flex items-center gap-1 sentence"><CheckCircle className="w-3 h-3" /> Reconciliation</div>
                 <div className="flex justify-between"><span className="text-slate-400">G&L Net P&L</span><span className={`font-data ${totalNetPL >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>{INR(totalNetPL, { sign: true })}</span></div>
                 <div className="flex justify-between"><span className="text-slate-400">Ledger net cash return</span><span className={`font-data ${netCashReturn >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>{INR(netCashReturn, { sign: true })}</span></div>
                 <div className="flex justify-between border-t border-slate-700 pt-1"><span className="text-slate-400">Difference (unrealized + timing)</span><span className="font-data text-amber-400">{INR(totalNetPL - netCashReturn, { sign: true })}</span></div>
@@ -426,12 +426,12 @@ function ClientAnalytics({ profile }: { profile: ClientProfile }) {
               <button onClick={() => setExpY(expandedYear === y.fy ? null : y.fy)}
                 className="w-full flex items-center justify-between px-4 py-3 hover:bg-slate-800/50 transition-colors">
                 <div className="flex items-center gap-3">
-                  <span className="font-bold text-white">{y.fy}</span>
+                  <span className="font-bold text-ink">{y.fy}</span>
                   <span className="text-slate-500 text-sm">{y.stocks.length} stocks</span>
                 </div>
                 <div className="flex items-center gap-4">
                   <div className="text-right">
-                    <div className={`font-black font-data ${y.netPL >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>{INR(y.netPL, { sign: true })}</div>
+                    <div className={`font-bold font-data ${y.netPL >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>{INR(y.netPL, { sign: true })}</div>
                     <div className="text-xs text-orange-400">charges: -{INR(y.charges)}</div>
                   </div>
                   {expandedYear === y.fy ? <ChevronUp className="w-4 h-4 text-slate-500" /> : <ChevronDown className="w-4 h-4 text-slate-500" />}
@@ -446,7 +446,7 @@ function ClientAnalytics({ profile }: { profile: ClientProfile }) {
                         const ret = s.buyAmt > 0 ? (s.netPL/s.buyAmt)*100 : 0;
                         return (
                           <tr key={s.scriptName} className="border-b border-slate-800/50 hover:bg-slate-800/30">
-                            <td className="px-3 py-2 font-medium text-white whitespace-nowrap">{s.scriptName}</td>
+                            <td className="px-3 py-2 font-medium text-ink whitespace-nowrap">{s.scriptName}</td>
                             <td className="px-3 py-2 text-indigo-400 font-data">{INR(s.buyAmt)}</td>
                             <td className="px-3 py-2 text-slate-300 font-data">{INR(s.sellAmt)}</td>
                             <td className={`px-3 py-2 font-data ${s.shortTerm>0?'text-emerald-400':s.shortTerm<0?'text-rose-400':'text-slate-600'}`}>{s.shortTerm!==0?INR(s.shortTerm,{sign:true}):'—'}</td>
@@ -459,13 +459,13 @@ function ClientAnalytics({ profile }: { profile: ClientProfile }) {
                       })}
                     </tbody>
                     <tfoot><tr className="bg-slate-800/50">
-                      <td className="px-3 py-2 font-bold text-white">Total</td>
+                      <td className="px-3 py-2 font-bold text-ink">Total</td>
                       <td className="px-3 py-2 text-indigo-400 font-data font-bold">{INR(y.stocks.reduce((s,g)=>s+g.buyAmt,0))}</td>
                       <td className="px-3 py-2 text-emerald-400 font-data font-bold">{INR(y.stocks.reduce((s,g)=>s+g.sellAmt,0))}</td>
                       <td className="px-3 py-2 font-data font-bold text-slate-300">{INR(y.stocks.reduce((s,g)=>s+g.shortTerm,0),{sign:true})}</td>
                       <td className="px-3 py-2 font-data font-bold text-slate-300">{INR(y.stocks.reduce((s,g)=>s+g.longTerm,0),{sign:true})}</td>
                       <td className="px-3 py-2 text-orange-400 font-data font-bold">-{INR(y.charges)}</td>
-                      <td className={`px-3 py-2 font-black font-data text-sm ${y.netPL>=0?'text-emerald-400':'text-rose-400'}`}>{INR(y.netPL,{sign:true})}</td>
+                      <td className={`px-3 py-2 font-bold font-data text-sm ${y.netPL>=0?'text-emerald-400':'text-rose-400'}`}>{INR(y.netPL,{sign:true})}</td>
                       <td />
                     </tr></tfoot>
                   </table>
@@ -477,7 +477,7 @@ function ClientAnalytics({ profile }: { profile: ClientProfile }) {
             <div className="rounded-xl bg-indigo-950/30 border border-indigo-800 p-4 flex items-center justify-between">
               <div><div className="text-sm text-slate-400">All Years Combined</div><div className="text-xs text-slate-500">{gl.length} positions · {yearwise.length} FYs</div></div>
               <div className="text-right">
-                <div className={`text-3xl font-black ${totalNetPL>=0?'text-emerald-400':'text-rose-400'}`}>{INR(totalNetPL,{sign:true})}</div>
+                <div className={`text-3xl font-bold ${totalNetPL>=0?'text-emerald-400':'text-rose-400'}`}>{INR(totalNetPL,{sign:true})}</div>
                 <div className="text-xs text-orange-400">charges: -{INR(totalGLChg)}</div>
               </div>
             </div>
@@ -490,19 +490,19 @@ function ClientAnalytics({ profile }: { profile: ClientProfile }) {
         <div className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="v1-card p-4">
-              <h3 className="text-sm font-bold text-emerald-400 mb-3">🏆 Top Winners</h3>
+              <h3 className="text-sm font-bold text-emerald-400 mb-3">Top Winners</h3>
               {winners.map(g => (
                 <div key={g.scriptName+g.fy} className="flex items-center justify-between py-2 border-b border-slate-800/50">
-                  <div><div className="text-sm font-medium text-white">{g.scriptName}</div><div className="text-xs text-slate-500">{g.fy} · {INR(g.buyAmt)} invested</div></div>
+                  <div><div className="text-sm font-medium text-ink">{g.scriptName}</div><div className="text-xs text-slate-500">{g.fy} · {INR(g.buyAmt)} invested</div></div>
                   <div className="text-right"><div className="text-sm font-bold text-emerald-400 font-data">{INR(g.netPL,{sign:true})}</div><div className="text-xs text-emerald-600">+{g.buyAmt>0?((g.netPL/g.buyAmt)*100).toFixed(1):'∞'}%</div></div>
                 </div>
               ))}
             </div>
             <div className="v1-card p-4">
-              <h3 className="text-sm font-bold text-rose-400 mb-3">📉 Biggest Losses</h3>
+              <h3 className="text-sm font-bold text-rose-400 mb-3">Biggest Losses</h3>
               {losers.map(g => (
                 <div key={g.scriptName+g.fy} className="flex items-center justify-between py-2 border-b border-slate-800/50">
-                  <div><div className="text-sm font-medium text-white">{g.scriptName}</div><div className="text-xs text-slate-500">{g.fy} · {INR(g.buyAmt)} invested</div></div>
+                  <div><div className="text-sm font-medium text-ink">{g.scriptName}</div><div className="text-xs text-slate-500">{g.fy} · {INR(g.buyAmt)} invested</div></div>
                   <div className="text-right"><div className="text-sm font-bold text-rose-400 font-data">{INR(g.netPL,{sign:true})}</div><div className="text-xs text-rose-600">{g.buyAmt>0?((g.netPL/g.buyAmt)*100).toFixed(1):'—'}%</div></div>
                 </div>
               ))}
@@ -512,13 +512,13 @@ function ClientAnalytics({ profile }: { profile: ClientProfile }) {
             <div className="px-4 py-3 border-b border-slate-800"><span className="text-sm font-bold text-slate-300">All Positions ({gl.length})</span></div>
             <div className="overflow-x-auto">
               <table className="w-full text-xs">
-                <thead><tr className="border-b border-slate-800">{['Stock','FY','Buy ₹','Sell ₹','STCG','LTCG','Charges','Net P&L','ROI'].map(h=><th key={h} className="text-left px-4 py-2 text-slate-500 font-semibold uppercase whitespace-nowrap">{h}</th>)}</tr></thead>
+                <thead><tr className="border-b border-slate-800">{['Stock','FY','Buy ₹','Sell ₹','STCG','LTCG','Charges','Net P&L','ROI'].map(h=><th key={h} className="text-left px-4 py-2 text-slate-500 font-semibold whitespace-nowrap sentence">{h}</th>)}</tr></thead>
                 <tbody>
                   {sortedStocks.map((s,i) => {
                     const ret = s.buyAmt > 0 ? (s.netPL/s.buyAmt)*100 : 0;
                     return (
                       <tr key={s.scriptName+s.fy} className={`border-b border-slate-800/50 ${i%2?'bg-slate-800/10':''}`}>
-                        <td className="px-4 py-2 font-medium text-white whitespace-nowrap">{s.scriptName}</td>
+                        <td className="px-4 py-2 font-medium text-ink whitespace-nowrap">{s.scriptName}</td>
                         <td className="px-4 py-2 text-slate-500">{s.fy}</td>
                         <td className="px-4 py-2 text-indigo-400 font-data">{INR(s.buyAmt)}</td>
                         <td className="px-4 py-2 text-slate-300 font-data">{INR(s.sellAmt)}</td>
@@ -552,8 +552,8 @@ function ClientAnalytics({ profile }: { profile: ClientProfile }) {
             ].filter(c=>c.v>0).map(c => (
               <div key={c.label} className="v1-card p-3">
                 <div className="text-xs text-slate-500 mb-1">{c.label}</div>
-                <div className="text-xl font-black text-amber-400">{INR(c.v)}</div>
-                <div className="text-[10px] text-slate-600 mt-1">{c.desc}</div>
+                <div className="text-xl font-bold text-amber-400">{INR(c.v)}</div>
+                <div className="text-[12px] text-slate-600 mt-1">{c.desc}</div>
               </div>
             ))}
           </div>
@@ -582,7 +582,7 @@ function ClientAnalytics({ profile }: { profile: ClientProfile }) {
                 <div key={i} className={`rounded-lg p-3 border ${b.severity==='warn'?'bg-amber-950/20 border-amber-900/50':b.severity==='ok'?'bg-emerald-950/20 border-emerald-900/50':'bg-slate-800 border-slate-700'}`}>
                   <div className="flex items-start gap-2">
                     {b.severity==='warn'?<AlertTriangle className="w-4 h-4 text-amber-400 mt-0.5 flex-shrink-0"/>:b.severity==='ok'?<CheckCircle className="w-4 h-4 text-emerald-400 mt-0.5 flex-shrink-0"/>:<Info className="w-4 h-4 text-indigo-400 mt-0.5 flex-shrink-0"/>}
-                    <div><div className="text-sm font-semibold text-white">{b.title}</div><div className="text-xs text-slate-400 mt-0.5">{b.body}</div></div>
+                    <div><div className="text-sm font-semibold text-ink">{b.title}</div><div className="text-xs text-slate-400 mt-0.5">{b.body}</div></div>
                   </div>
                 </div>
               ))}
@@ -590,12 +590,12 @@ function ClientAnalytics({ profile }: { profile: ClientProfile }) {
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {[
-              { emoji:'✅', title:'What works', color:'border-emerald-900/50', items:['COVID crash recovery timing','Early entry in growth stories (Adani Green at ₹85)','Patience on high-conviction plays','Delivery-only — avoids intraday noise'] },
-              { emoji:'❌', title:"Doesn't work",  color:'border-rose-900/50',     items:['No stop-loss — positions held to near-zero','Averaging down on structurally broken cos.','Mixing platforms (Kotak + Smallcase) on same stock','Holding dormant losers while paying DP charges'] },
-              { emoji:'📏', title:'Rules to adopt', color:'border-indigo-900/50', items:['Set exit price before every entry','Max 20% capital in sub-₹10 stocks','Max 2 averages on any single position','One platform per stock (T+2 discipline)','Quarterly review — exit −30% with no thesis'] },
+              { title:'What works', color:'border-emerald-900/50', items:['COVID crash recovery timing','Early entry in growth stories (Adani Green at ₹85)','Patience on high-conviction plays','Delivery-only — avoids intraday noise'] },
+              { title:"Doesn't work",  color:'border-rose-900/50',     items:['No stop-loss — positions held to near-zero','Averaging down on structurally broken cos.','Mixing platforms (Kotak + Smallcase) on same stock','Holding dormant losers while paying DP charges'] },
+              { title:'Rules to adopt', color:'border-indigo-900/50', items:['Set exit price before every entry','Max 20% capital in sub-₹10 stocks','Max 2 averages on any single position','One platform per stock (T+2 discipline)','Quarterly review — exit −30% with no thesis'] },
             ].map(s => (
               <div key={s.title} className={`rounded-xl bg-slate-900 border ${s.color} p-4`}>
-                <div className="font-semibold text-white mb-3">{s.emoji} {s.title}</div>
+                <div className="font-semibold text-ink mb-3">{s.title}</div>
                 <ul className="space-y-1.5">{s.items.map((item,i) => <li key={i} className="text-xs text-slate-400 flex items-start gap-2"><span className="text-slate-600 flex-shrink-0 mt-0.5">·</span>{item}</li>)}</ul>
               </div>
             ))}
@@ -711,7 +711,7 @@ const onDrop = useCallback((e: React.DragEvent) => { e.preventDefault(); setDrag
   const active     = clients.get(activeClient);
 
   const typeColor: Record<CSVType, string> = { transaction: 'text-indigo-400', gain_loss: 'text-emerald-400', ledger: 'text-amber-400', unknown: 'text-rose-400' };
-  const typeLabel: Record<CSVType, string> = { transaction: 'Transactions', gain_loss: 'Gain/Loss', ledger: 'Ledger', unknown: '⚠ Unknown' };
+  const typeLabel: Record<CSVType, string> = { transaction: 'Transactions', gain_loss: 'Gain/Loss', ledger: 'Ledger', unknown: 'Unknown' };
 
   return (
     <div className="min-h-screen p-4 md:p-6 space-y-5">
@@ -738,12 +738,12 @@ const onDrop = useCallback((e: React.DragEvent) => { e.preventDefault(); setDrag
           ? <RefreshCw className="w-6 h-6 text-indigo-400 mx-auto mb-2 animate-spin" />
           : <Upload className="w-6 h-6 text-slate-500 mx-auto mb-2" />}
         <p className="text-slate-300 font-semibold text-sm">{uploading ? 'Processing...' : 'Drop CSVs here or click to browse'}</p>
-        <div className="flex justify-center gap-4 mt-2 text-[11px] text-slate-500">
+        <div className="flex justify-center gap-4 mt-2 text-[12.5px] text-slate-500">
           <span><span className="text-indigo-400">●</span> Transaction_Statement_*.csv</span>
           <span><span className="text-emerald-400">●</span> Gain_Loss_*.csv</span>
           <span><span className="text-amber-400">●</span> Ledger_*.csv</span>
         </div>
-        <p className="text-[10px] text-slate-600 mt-1">Client ID auto-detected from filename · Data saved to browser storage</p>
+        <p className="text-[12px] text-slate-600 mt-1">Client ID auto-detected from filename · Data saved to browser storage</p>
         <input ref={fileRef} type="file" multiple accept=".csv" className="hidden" onChange={e => processFiles(e.target.files)} />
       </div>
 
@@ -770,8 +770,8 @@ const onDrop = useCallback((e: React.DragEvent) => { e.preventDefault(); setDrag
                 ${activeClient === c.clientId ? 'bg-indigo-600 border-indigo-500 text-white' : 'bg-slate-900 border-slate-700 text-slate-300 hover:border-slate-500'}`}>
               <User className="w-3.5 h-3.5" />
               <span>{c.clientName || c.clientId}</span>
-              {c.clientName && <span className="text-[10px] opacity-60">({c.clientId})</span>}
-              <span className="text-[10px] opacity-50">{c.files.length} files</span>
+              {c.clientName && <span className="text-[12px] opacity-60">({c.clientId})</span>}
+              <span className="text-[12px] opacity-50">{c.files.length} files</span>
             </button>
           ))}
           {clients.size > 1 && (
@@ -788,7 +788,7 @@ const onDrop = useCallback((e: React.DragEvent) => { e.preventDefault(); setDrag
       {active && (
         <div className="v1-card p-4">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="text-xs font-bold text-slate-400 font-display uppercase tracking-widest flex items-center gap-2">
+            <h3 className="text-xs font-bold text-slate-400 font-display flex items-center gap-2 sentence">
               <FileText className="w-3.5 h-3.5" />
               {active.clientName ? `${active.clientName} (${active.clientId})` : active.clientId} — {active.files.length} file{active.files.length !== 1 ? 's' : ''}
               <span className="text-slate-600 font-normal normal-case">· saved {new Date(active.lastUpdated).toLocaleDateString('en-IN')}</span>
@@ -801,9 +801,9 @@ const onDrop = useCallback((e: React.DragEvent) => { e.preventDefault(); setDrag
           <div className="flex flex-wrap gap-2">
             {active.files.map(f => (
               <div key={f.name} className="flex items-center gap-1.5 bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5">
-                <span className={`text-[11px] font-bold ${typeColor[f.type]}`}>[{typeLabel[f.type]}]</span>
+                <span className={`text-[12.5px] font-bold ${typeColor[f.type]}`}>[{typeLabel[f.type]}]</span>
                 <span className="text-xs text-slate-300">{f.fy}</span>
-                <span className="text-[10px] text-slate-600 max-w-[120px] truncate">{f.name}</span>
+                <span className="text-[12px] text-slate-600 max-w-[120px] truncate">{f.name}</span>
               </div>
             ))}
           </div>

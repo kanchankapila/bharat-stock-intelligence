@@ -5,7 +5,7 @@ export function AsOfLine({ source, fetchedAt, dataDate, className }: {
   source: string; fetchedAt: number | null | undefined; dataDate?: string | null; className?: string;
 }) {
   return (
-    <p className={className ?? 'text-[10px] text-slate-500'}>
+    <p className={className ?? 'text-[12px] text-slate-500'}>
       Source: {source}
       {dataDate ? ` · data ${String(dataDate).slice(0, 10)}` : ''}
       {' · '}{fetchedAt ? `fetched ${relativeFromNow(fetchedAt)}` : 'not fetched yet'}

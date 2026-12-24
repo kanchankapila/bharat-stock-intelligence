@@ -40,7 +40,7 @@ const PERIODS: { key: PeriodKey; label: string; heat: number }[] = [
   { key: '3m', label: '3M', heat: 20 }, { key: '6m', label: '6M', heat: 30 }, { key: '1y', label: '1Y', heat: 60 },
 ];
 const BREADTH_PERIODS = new Set(['1d', '1w', '1m', '3m', '1y']);
-const QUADRANT_COLOR: Record<Quadrant, string> = { Leading: '#10b981', Improving: '#06b6d4', Weakening: '#f59e0b', Lagging: '#f43f5e' };
+const QUADRANT_COLOR: Record<Quadrant, string> = { Leading: '#15794c', Improving: '#0e7c86', Weakening: '#9a620f', Lagging: '#bd3529' };
 const FLAG_LABEL: Record<string, { short: string; text: string; tone: string }> = {
   narrow_rally: { short: 'Narrow', tone: 'text-amber-300', text: 'Up on the week but fewer than 40% of its stocks are: a few large names carry it' },
   broad_rally: { short: 'Broad up', tone: 'text-emerald-300', text: 'Up on the week with more than 65% of its stocks rising: a broad move' },
@@ -57,7 +57,7 @@ const tone = (v: number | null | undefined) => (v == null ? 'text-slate-500' : v
 function heat(v: number | null | undefined, scale: number): React.CSSProperties {
   if (v == null || !Number.isFinite(v)) return {};
   const a = Math.min(Math.abs(v) / scale, 1) * 0.55;
-  return { backgroundColor: v >= 0 ? `rgba(16,185,129,${a})` : `rgba(244,63,94,${a})` };
+  return { backgroundColor: v >= 0 ? `rgba(21,121,76,${a})` : `rgba(189,53,41,${a})` };
 }
 const stamp = (s: string | null | undefined) => {
   const t = s ? Date.parse(s.replace(' ', 'T').replace(/\+00$/, 'Z')) : NaN;
@@ -71,7 +71,7 @@ function BreadthBar({ ratio, b }: { ratio: number | null; b: { adv: number; dec:
       <span className="h-1.5 w-14 rounded-full bg-rose-500/40 overflow-hidden">
         <span className="block h-full bg-emerald-400/80" style={{ width: `${Math.round(ratio * 100)}%` }} />
       </span>
-      <span className="font-mono text-[10px] text-slate-400">{b.adv}/{b.dec}</span>
+      <span className="font-mono text-[12px] text-slate-400">{b.adv}/{b.dec}</span>
     </span>
   );
 }
@@ -162,7 +162,7 @@ export function TlSectorMapTab({ onSelectStock }: { onSelectStock?: (symbol: str
         <div className="inline-flex rounded-lg border border-slate-800 overflow-hidden">
           {(['sector', 'industry'] as const).map((l) => (
             <button key={l} type="button" aria-pressed={level === l} onClick={() => { setLevel(l); setSelected(null); }}
-              className={cn('px-3 py-1.5 text-xs font-bold', level === l ? 'bg-sky-500/15 text-sky-300' : 'bg-slate-900/60 text-slate-400 hover:text-white')}>
+              className={cn('px-3 py-1.5 text-xs font-bold', level === l ? 'bg-sky-500/15 text-sky-300' : 'bg-slate-900/60 text-slate-400 hover:text-ink')}>
               {l === 'sector' ? `Sectors (${map.sectors.length})` : `Industries (${map.industries.length})`}
             </button>
           ))}
@@ -170,18 +170,18 @@ export function TlSectorMapTab({ onSelectStock }: { onSelectStock?: (symbol: str
         <div className="inline-flex rounded-lg border border-slate-800 overflow-hidden">
           {PERIODS.map((p) => (
             <button key={p.key} type="button" aria-pressed={period === p.key} onClick={() => setPeriod(p.key)}
-              className={cn('px-3 py-1.5 text-xs font-bold', period === p.key ? 'bg-violet-500/15 text-violet-300' : 'bg-slate-900/60 text-slate-400 hover:text-white')}>
+              className={cn('px-3 py-1.5 text-xs font-bold', period === p.key ? 'bg-violet-500/15 text-violet-300' : 'bg-slate-900/60 text-slate-400 hover:text-ink')}>
               {p.label}
             </button>
           ))}
         </div>
-        <span className="text-[11px] text-slate-500">Ranked by {periodMeta.label} return. Click a row for its stocks.</span>
+        <span className="text-[12.5px] text-slate-500">Ranked by {periodMeta.label} return. Click a row for its stocks.</span>
       </div>
 
       <div className="overflow-x-auto rounded-xl border border-slate-800">
         <table className="w-full text-xs min-w-[920px]">
           <caption className="sr-only">Trendlyne {level} returns, breadth and valuation, ranked by {periodMeta.label} return</caption>
-          <thead className="bg-slate-900/70 text-slate-400 uppercase tracking-wider text-[10px]">
+          <thead className="bg-slate-900/70 text-slate-400 text-[12px] sentence">
             <tr>
               <th scope="col" className="px-2 py-2 text-left">#</th>
               <th scope="col" className="px-2 py-2 text-left">{level === 'sector' ? 'Sector' : 'Industry'}</th>
@@ -200,11 +200,11 @@ export function TlSectorMapTab({ onSelectStock }: { onSelectStock?: (symbol: str
             {rows.map((r) => {
               const isSel = selected?.level === r.level && selected.tlId === r.tlId;
               return (
-                <tr key={`${r.level}-${r.tlId}`} className={cn('border-t border-white/5', isSel && 'bg-sky-500/10')}>
+                <tr key={`${r.level}-${r.tlId}`} className={cn('border-t border-ink/5', isSel && 'bg-sky-500/10')}>
                   <td className="px-2 py-1.5 font-mono text-slate-500">
                     {r.rank[period] ?? '—'}
                     {period === '1w' && r.rankChange1w != null && r.rankChange1w !== 0 && (
-                      <span className={cn('ml-1 text-[10px]', r.rankChange1w > 0 ? 'text-emerald-400' : 'text-rose-400')} title={`Rank change since ${map.previousSnapshotDate}`}>
+                      <span className={cn('ml-1 text-[12px]', r.rankChange1w > 0 ? 'text-emerald-400' : 'text-rose-400')} title={`Rank change since ${map.previousSnapshotDate}`}>
                         {r.rankChange1w > 0 ? '▲' : '▼'}{Math.abs(r.rankChange1w)}
                       </span>
                     )}
@@ -214,20 +214,20 @@ export function TlSectorMapTab({ onSelectStock }: { onSelectStock?: (symbol: str
                       aria-expanded={isSel} className="text-left text-slate-100 hover:text-sky-300 focus:outline-none focus-visible:ring-1 focus-visible:ring-sky-400 rounded">
                       {r.name}
                     </button>
-                    <span className="ml-2 text-[10px] text-slate-500">{r.companiesCount ?? '?'} stocks{r.parentSector ? ` · ${r.parentSector}` : ''}</span>
+                    <span className="ml-2 text-[12px] text-slate-500">{r.companiesCount ?? '?'} stocks{r.parentSector ? ` · ${r.parentSector}` : ''}</span>
                   </td>
                   <td className={cn('px-2 py-1.5 text-right font-mono', tone(r.chg[period]))} style={heat(r.chg[period], periodMeta.heat)}>{pct(r.chg[period])}</td>
                   <td className={cn('px-2 py-1.5 text-right font-mono', tone(r.rel[period]))}>{pct(r.rel[period])}</td>
                   <td className="px-2 py-1.5"><BreadthBar ratio={r.breadthRatio[period] ?? null} b={r.breadth[period] ?? null} /></td>
                   <td className="px-2 py-1.5">
-                    {r.rotation ? <span className="text-[10px] font-bold" style={{ color: QUADRANT_COLOR[r.rotation.quadrant] }}>{r.rotation.quadrant}</span> : <span className="text-slate-600">—</span>}
+                    {r.rotation ? <span className="text-[12px] font-bold" style={{ color: QUADRANT_COLOR[r.rotation.quadrant] }}>{r.rotation.quadrant}</span> : <span className="text-slate-600">—</span>}
                   </td>
                   <td className="px-2 py-1.5 text-right font-mono text-slate-300">{fmt(r.score, 1)}</td>
                   <td className="px-2 py-1.5 text-right font-mono text-slate-300">{fmt(r.pe, 1)}</td>
                   <td className="px-2 py-1.5 text-right font-mono text-slate-300">{fmt(r.peg, 2)}</td>
                   <td className={cn('px-2 py-1.5 text-right font-mono', tone(r.profitYoy))}>{pct(r.profitYoy, 1)}</td>
                   <td className="px-2 py-1.5">
-                    {r.flags.map((f) => <span key={f} title={FLAG_LABEL[f]?.text} className={cn('mr-1 text-[10px] font-semibold', FLAG_LABEL[f]?.tone ?? 'text-slate-300')}>{FLAG_LABEL[f]?.short ?? f}</span>)}
+                    {r.flags.map((f) => <span key={f} title={FLAG_LABEL[f]?.text} className={cn('mr-1 text-[12px] font-semibold', FLAG_LABEL[f]?.tone ?? 'text-slate-300')}>{FLAG_LABEL[f]?.short ?? f}</span>)}
                   </td>
                 </tr>
               );
@@ -238,21 +238,21 @@ export function TlSectorMapTab({ onSelectStock }: { onSelectStock?: (symbol: str
 
       <div className="grid gap-6 lg:grid-cols-2">
         <div>
-          <h3 className="font-display text-sm uppercase tracking-wider text-slate-300 mb-2">Where {level === 'sector' ? 'sectors' : 'industries'} sit against {bench?.name ?? 'the benchmark'}</h3>
+          <h3 className="font-display text-sm text-slate-300 mb-2 sentence">Where {level === 'sector' ? 'sectors' : 'industries'} sit against {bench?.name ?? 'the benchmark'}</h3>
           {rows.every((r) => !r.rotation) ? (
             <p className="bsi-intel-note">No 1-week and 1-month figures for the benchmark, so no quadrant can be drawn.</p>
           ) : (
             <div className="h-80" role="img" aria-label="Scatter of 1-month relative return against recent weekly pace">
               <ResponsiveContainer width="100%" height="100%">
                 <ScatterChart margin={{ top: 8, right: 16, bottom: 16, left: 8 }}>
-                  <XAxis type="number" dataKey="x" name="1M vs benchmark" unit="%" tick={{ fill: '#94a3b8', fontSize: 10 }} label={{ value: '1M return vs benchmark →', position: 'insideBottom', offset: -8, fill: '#64748b', fontSize: 10 }} />
-                  <YAxis type="number" dataKey="y" name="weekly pace" unit="%" tick={{ fill: '#94a3b8', fontSize: 10 }} />
+                  <XAxis type="number" dataKey="x" name="1M vs benchmark" unit="%" tick={{ fill: '#4a5a65', fontSize: 12 }} label={{ value: '1M return vs benchmark →', position: 'insideBottom', offset: -8, fill: '#5a6973', fontSize: 12 }} />
+                  <YAxis type="number" dataKey="y" name="weekly pace" unit="%" tick={{ fill: '#4a5a65', fontSize: 12 }} />
                   <Tooltip cursor={{ strokeDasharray: '3 3' }} content={({ payload }) => {
                     const p = payload?.[0]?.payload as { name: string; x: number; y: number } | undefined;
                     return p ? <div className="rounded border border-slate-700 bg-slate-900 px-2 py-1 text-xs text-slate-200"><div className="font-semibold">{p.name}</div><div>1M vs benchmark {pct(p.x)}</div><div>Pace {pct(p.y)}</div></div> : null;
                   }} />
-                  <ReferenceLine x={0} stroke="rgba(148,163,184,0.4)" />
-                  <ReferenceLine y={0} stroke="rgba(148,163,184,0.4)" />
+                  <ReferenceLine x={0} stroke="rgba(90,105,115,0.4)" />
+                  <ReferenceLine y={0} stroke="rgba(90,105,115,0.4)" />
                   <Legend />
                   {(Object.keys(scatter) as Quadrant[]).map((qd) => scatter[qd].length > 0 && <Scatter key={qd} name={qd} data={scatter[qd]} fill={QUADRANT_COLOR[qd]} fillOpacity={0.8} />)}
                 </ScatterChart>
@@ -266,16 +266,16 @@ export function TlSectorMapTab({ onSelectStock }: { onSelectStock?: (symbol: str
         </div>
 
         <div>
-          <h3 className="font-display text-sm uppercase tracking-wider text-slate-300 mb-2">What this snapshot flags</h3>
+          <h3 className="font-display text-sm text-slate-300 mb-2 sentence">What this snapshot flags</h3>
           {flagged.length === 0 ? (
             <p className="bsi-intel-note">Nothing in this view meets a flag rule today.</p>
           ) : (
             <ul className="space-y-2 text-xs">
               {flagged.slice(0, 14).map((r) => (
-                <li key={`${r.level}-${r.tlId}`} className="border-b border-white/5 pb-1.5">
+                <li key={`${r.level}-${r.tlId}`} className="border-b border-ink/5 pb-1.5">
                   <button type="button" onClick={() => setSelected({ level: r.level as 'sector' | 'industry', tlId: r.tlId })} className="font-semibold text-slate-100 hover:text-sky-300 text-left">{r.name}</button>
                   <span className="ml-2 font-mono text-slate-400">{pct(r.chg['1w'])} 1W</span>
-                  {r.flags.map((f) => <p key={f} className={cn('text-[11px]', FLAG_LABEL[f]?.tone)}>{FLAG_LABEL[f]?.text}</p>)}
+                  {r.flags.map((f) => <p key={f} className={cn('text-[12.5px]', FLAG_LABEL[f]?.tone)}>{FLAG_LABEL[f]?.text}</p>)}
                 </li>
               ))}
             </ul>
@@ -291,16 +291,16 @@ export function TlSectorMapTab({ onSelectStock }: { onSelectStock?: (symbol: str
             <span className="text-xs text-slate-400">{selectedRow.level} · {selectedRow.companiesCount ?? '?'} stocks</span>
             {PERIODS.map((p) => <span key={p.key} className={cn('font-mono text-xs', tone(selectedRow.chg[p.key]))}>{p.label} {pct(selectedRow.chg[p.key], 1)}</span>)}
             <span className={cn('font-mono text-xs', tone(selectedRow.chg['3y']))}>3Y {pct(selectedRow.chg['3y'], 0)}</span>
-            <button type="button" onClick={() => setSelected(null)} className="ml-auto text-xs text-slate-400 hover:text-white">Close</button>
+            <button type="button" onClick={() => setSelected(null)} className="ml-auto text-xs text-slate-400 hover:text-ink">Close</button>
           </div>
 
           {childIndustries.length > 0 && (
             <div>
-              <h4 className="text-[11px] uppercase tracking-wider text-slate-400 mb-1">Industries inside, by {periodMeta.label} return</h4>
+              <h4 className="text-[12.5px] text-slate-400 mb-1 sentence">Industries inside, by {periodMeta.label} return</h4>
               <div className="flex flex-wrap gap-2">
                 {childIndustries.map((i) => (
                   <button key={i.tlId} type="button" onClick={() => setSelected({ level: 'industry', tlId: i.tlId })}
-                    className="rounded-md border border-slate-700 px-2 py-1 text-[11px] hover:border-sky-400" style={heat(i.chg[period], periodMeta.heat)}>
+                    className="rounded-md border border-slate-700 px-2 py-1 text-[12.5px] hover:border-sky-400" style={heat(i.chg[period], periodMeta.heat)}>
                     {i.name} <span className={cn('font-mono', tone(i.chg[period]))}>{pct(i.chg[period], 1)}</span>
                   </button>
                 ))}
@@ -309,7 +309,7 @@ export function TlSectorMapTab({ onSelectStock }: { onSelectStock?: (symbol: str
           )}
 
           <div>
-            <h4 className="text-[11px] uppercase tracking-wider text-slate-400 mb-1">Stocks, largest first</h4>
+            <h4 className="text-[12.5px] text-slate-400 mb-1 sentence">Stocks, largest first</h4>
             {members.isLoading ? (
               <p role="status" className="bsi-intel-note">Loading members…</p>
             ) : members.isError ? (
@@ -322,7 +322,7 @@ export function TlSectorMapTab({ onSelectStock }: { onSelectStock?: (symbol: str
                 <div className="overflow-x-auto max-h-96 overflow-y-auto mt-1">
                   <table className="w-full text-xs min-w-[720px]">
                     <caption className="sr-only">Members of {selectedRow.name}</caption>
-                    <thead className="text-slate-400 uppercase tracking-wider text-[10px] sticky top-0 bg-slate-900">
+                    <thead className="text-slate-400 text-[12px] sticky top-0 bg-slate-900 sentence">
                       <tr>
                         <th scope="col" className="px-2 py-1.5 text-left">Stock</th>
                         <th scope="col" className="px-2 py-1.5 text-right">Mcap ₹cr</th>
@@ -336,12 +336,12 @@ export function TlSectorMapTab({ onSelectStock }: { onSelectStock?: (symbol: str
                     </thead>
                     <tbody>
                       {memberData.members.map((m) => (
-                        <tr key={m.isin} className="border-t border-white/5">
+                        <tr key={m.isin} className="border-t border-ink/5">
                           <td className="px-2 py-1">
                             {m.symbol && onSelectStock ? (
                               <button type="button" onClick={() => onSelectStock(m.symbol as string)} className="text-sky-300 hover:underline text-left">{m.symbol}</button>
                             ) : <span className="text-slate-300">{m.symbol ?? m.nse_code ?? m.isin}</span>}
-                            <span className="ml-2 text-[10px] text-slate-500">{m.name ?? ''}{m.symbol ? '' : ' · not in our NSE universe'}</span>
+                            <span className="ml-2 text-[12px] text-slate-500">{m.name ?? ''}{m.symbol ? '' : ' · not in our NSE universe'}</span>
                           </td>
                           <td className="px-2 py-1 text-right font-mono text-slate-300">{fmt(m.mcap_cr, 0)}</td>
                           <td className="px-2 py-1 text-right font-mono text-slate-300">{fmt(m.pe_ttm, 1)}</td>
@@ -363,14 +363,14 @@ export function TlSectorMapTab({ onSelectStock }: { onSelectStock?: (symbol: str
 
       <div>
         <div className="flex flex-wrap items-center gap-3 mb-2">
-          <h3 className="font-display text-sm uppercase tracking-wider text-slate-300">Indices by {periodMeta.label} return</h3>
+          <h3 className="font-display text-sm text-slate-300 sentence">Indices by {periodMeta.label} return</h3>
           <input type="search" value={indexSearch} onChange={(e) => setIndexSearch(e.target.value)} placeholder="Search indices (e.g. Bank, PSU, Midcap)"
             aria-label="Search indices" className="rounded-lg border border-slate-800 bg-slate-900/60 px-3 py-1 text-xs text-slate-200 w-64" />
         </div>
         <div className="overflow-x-auto rounded-xl border border-slate-800">
           <table className="w-full text-xs min-w-[760px]">
             <caption className="sr-only">Indices ranked by {periodMeta.label} return with valuation and 52-week position</caption>
-            <thead className="bg-slate-900/70 text-slate-400 uppercase tracking-wider text-[10px]">
+            <thead className="bg-slate-900/70 text-slate-400 text-[12px] sentence">
               <tr>
                 <th scope="col" className="px-2 py-2 text-left">Index</th>
                 <th scope="col" className="px-2 py-2 text-right">{periodMeta.label} %</th>
@@ -388,8 +388,8 @@ export function TlSectorMapTab({ onSelectStock }: { onSelectStock?: (symbol: str
               ) : indexRows.map((r) => {
                 const span = r.high52 != null && r.low52 != null && r.high52 > r.low52 && r.price != null ? (r.price - r.low52) / (r.high52 - r.low52) : null;
                 return (
-                  <tr key={r.tlId} className="border-t border-white/5">
-                    <td className="px-2 py-1.5 text-slate-100">{r.name}<span className="ml-2 text-[10px] text-slate-500">{r.nseCode ?? ''}</span></td>
+                  <tr key={r.tlId} className="border-t border-ink/5">
+                    <td className="px-2 py-1.5 text-slate-100">{r.name}<span className="ml-2 text-[12px] text-slate-500">{r.nseCode ?? ''}</span></td>
                     <td className={cn('px-2 py-1.5 text-right font-mono', tone(r.chg[period]))} style={heat(r.chg[period], periodMeta.heat)}>{pct(r.chg[period])}</td>
                     <td className={cn('px-2 py-1.5 text-right font-mono', tone(r.rel[period]))}>{pct(r.rel[period])}</td>
                     <td className="px-2 py-1.5"><BreadthBar ratio={r.breadthRatio[period] ?? null} b={r.breadth[period] ?? null} /></td>
@@ -400,7 +400,7 @@ export function TlSectorMapTab({ onSelectStock }: { onSelectStock?: (symbol: str
                       {span == null ? <span className="text-slate-600">—</span> : (
                         <span className="inline-flex items-center gap-1.5" title={`${fmt(r.low52, 0)} to ${fmt(r.high52, 0)}; now ${fmt(r.price, 0)}`}>
                           <span className="relative h-1.5 w-20 rounded-full bg-slate-700"><span className="absolute top-[-2px] h-2.5 w-1 rounded bg-sky-400" style={{ left: `calc(${Math.round(span * 100)}% - 2px)` }} /></span>
-                          <span className="font-mono text-[10px] text-slate-400">{Math.round(span * 100)}%</span>
+                          <span className="font-mono text-[12px] text-slate-400">{Math.round(span * 100)}%</span>
                         </span>
                       )}
                     </td>

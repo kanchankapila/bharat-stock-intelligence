@@ -193,10 +193,10 @@ export const V1StockDetails: React.FC<{
   if (!initialStock && isLoading) {
     return (
       <div className="p-20 text-center">
-        <button onClick={onBack} className="mb-8 p-2 glass border border-slate-800/50 rounded-xl text-slate-400 hover:text-white transition-all inline-block">
+        <button onClick={onBack} className="mb-8 p-2 glass border border-slate-800/50 rounded-xl text-slate-400 hover:text-ink transition-all inline-block">
           <ArrowLeft className="w-5 h-5" />
         </button>
-        <div className="text-2xl font-black text-white italic tracking-tighter uppercase mb-2">{symbol}</div>
+        <div className="text-2xl font-bold text-ink mb-2 sentence">{symbol}</div>
         <div className="animate-pulse text-slate-400 text-sm">Loading live data...</div>
       </div>
     );
@@ -212,13 +212,13 @@ export const V1StockDetails: React.FC<{
         <div className="flex items-center gap-4">
           <button
             onClick={onBack}
-            className="p-2 glass border border-slate-800/50 rounded-xl text-slate-400 hover:text-white transition-all"
+            className="p-2 glass border border-slate-800/50 rounded-xl text-slate-400 hover:text-ink transition-all"
           >
             <ArrowLeft className="w-5 h-5" />
           </button>
           <div>
             <div className="flex items-center gap-3">
-              <h1 className="text-3xl font-black text-white italic tracking-tighter uppercase">{symbol}</h1>
+              <h1 className="text-3xl font-bold text-ink sentence">{symbol}</h1>
               {priceLoading
                 ? <div className="h-6 w-40 bg-slate-800 rounded animate-pulse" />
                 : <span className="text-slate-400 font-bold text-sm glass px-3 py-1 rounded-lg border border-slate-800/50">{displayName}</span>
@@ -238,9 +238,9 @@ export const V1StockDetails: React.FC<{
               {priceLoading
                 ? <div className="h-7 w-32 bg-slate-800 rounded animate-pulse" />
                 : priceUnavailable
-                  ? <span className="text-sm text-slate-400 italic">Live price unavailable</span>
+                  ? <span className="text-sm text-slate-400">Live price unavailable</span>
                   : <>
-                      <span className="text-2xl font-black text-white tabular-nums">₹{stock?.price?.toLocaleString() ?? '—'}</span>
+                      <span className="text-2xl font-bold text-ink tabular-nums">₹{stock?.price?.toLocaleString() ?? '—'}</span>
                       <span className={cn(
                         "font-bold text-sm flex items-center gap-1",
                         stock?.changePct == null ? "text-slate-400" : stock.changePct >= 0 ? "text-emerald-400" : "text-rose-400"
@@ -255,10 +255,10 @@ export const V1StockDetails: React.FC<{
         </div>
 
         <div className="flex gap-3">
-          <button className="flex-1 md:flex-none bg-indigo-600 hover:bg-indigo-700 text-white px-8 py-3 rounded-2xl font-black text-sm transition-all shadow-[0_10px_20px_rgba(37,99,235,0.2)] font-display uppercase tracking-widest">
+          <button className="flex-1 md:flex-none bg-indigo-600 hover:bg-indigo-700 text-white px-8 py-3 rounded-2xl font-bold text-sm transition-all shadow-[0_10px_20px_rgba(47,110,163,0.2)] font-display sentence">
             Invest Now
           </button>
-          <button className="p-3 glass border border-slate-800/50 rounded-2xl text-slate-400 hover:text-white transition-all">
+          <button className="p-3 glass border border-slate-800/50 rounded-2xl text-slate-400 hover:text-ink transition-all">
             <Heart className="w-5 h-5" />
           </button>
         </div>
@@ -287,8 +287,8 @@ export const V1StockDetails: React.FC<{
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
             className={cn(
-              "px-6 py-3 text-[10px] font-black font-display uppercase tracking-widest transition-all whitespace-nowrap border-b-2",
-              activeTab === tab.id ? "border-indigo-500 text-indigo-500" : "border-transparent text-slate-400 hover:text-white"
+              "px-6 py-3 text-[12px] font-bold font-display transition-all whitespace-nowrap border-b-2 sentence",
+              activeTab === tab.id ? "border-indigo-500 text-indigo-500" : "border-transparent text-slate-400 hover:text-ink"
             )}
           >
             {tab.label}
@@ -321,24 +321,24 @@ export const V1StockDetails: React.FC<{
                     </div>
                     <div>
                       <div className="flex items-center gap-2 mb-1">
-                        <span className="text-[10px] font-black text-indigo-400 font-display uppercase tracking-widest">AI Pattern Recognition Engine</span>
+                        <span className="text-[12px] font-bold text-indigo-400 font-display sentence">AI Pattern Recognition Engine</span>
                         <div className="flex gap-1">
                            <div className="w-1 h-1 rounded-full bg-indigo-500 animate-bounce" style={{ animationDelay: '0ms' }} />
                            <div className="w-1 h-1 rounded-full bg-indigo-500 animate-bounce" style={{ animationDelay: '200ms' }} />
                            <div className="w-1 h-1 rounded-full bg-indigo-500 animate-bounce" style={{ animationDelay: '400ms' }} />
                         </div>
                       </div>
-                      <h4 className="text-lg font-black text-white italic tracking-tighter uppercase">
+                      <h4 className="text-lg font-bold text-ink sentence">
                         Current Pattern: {patterns[patterns.length - 1].name}
                       </h4>
-                      <p className="text-xs text-slate-400 font-medium italic mt-1 leading-relaxed">
+                      <p className="text-xs text-slate-400 font-medium mt-1 leading-relaxed">
                         {patterns[patterns.length - 1].description}
                       </p>
                       <div className="flex items-center gap-4 mt-3">
                          <div className="flex items-center gap-1.5">
-                            <span className="text-[9px] font-black text-slate-400 font-display uppercase tracking-widest">Sentiment:</span>
+                            <span className="text-[11px] font-bold text-slate-400 font-display sentence">Sentiment:</span>
                             <span className={cn(
-                              "text-[9px] font-black uppercase px-2 py-0.5 rounded",
+                              "text-[11px] font-bold sentence px-2 py-0.5 rounded",
                               patterns[patterns.length - 1].sentiment === 'bullish' ? "bg-emerald-500/10 text-emerald-400" :
                               patterns[patterns.length - 1].sentiment === 'bearish' ? "bg-rose-500/10 text-rose-400" : "bg-slate-800 text-slate-400"
                             )}>
@@ -346,8 +346,8 @@ export const V1StockDetails: React.FC<{
                             </span>
                          </div>
                          <div className="flex items-center gap-1.5">
-                            <span className="text-[9px] font-black text-slate-400 font-display uppercase tracking-widest">Confidence:</span>
-                            <span className="text-[9px] font-black text-white uppercase">{patterns[patterns.length - 1].confidence}</span>
+                            <span className="text-[11px] font-bold text-slate-400 font-display sentence">Confidence:</span>
+                            <span className="text-[11px] font-bold text-ink sentence">{patterns[patterns.length - 1].confidence}</span>
                          </div>
                       </div>
                     </div>
@@ -357,17 +357,17 @@ export const V1StockDetails: React.FC<{
 
               <Card title="Market Sentiment Summary" icon={Info}>
                    <div className="space-y-4">
-                      <p className="text-xs text-slate-400 leading-relaxed italic">
+                      <p className="text-xs text-slate-400 leading-relaxed">
                         {stock?.name ?? displayName} is currently showing a {stock?.changePct == null ? 'neutral' : stock.changePct > 0 ? 'bullish' : 'bearish'} bias. The technical rating stands at <span className="text-slate-200 font-bold">{(unifiedData as any)?.technicalRating?.text || 'Neutral'}</span> with high institutional interest observed in recent sessions.
                       </p>
                       <div className="flex gap-4">
                          <div className="flex-1 p-3 glass-strong rounded-xl border border-slate-800/50">
-                            <span className="text-[8px] font-black text-slate-400 uppercase block mb-1">52W High</span>
-                            <span className="text-xs font-bold text-white">{stock?.high52w ? `₹${stock.high52w}` : '—'}</span>
+                            <span className="text-[11px] font-bold text-slate-400 block mb-1 sentence">52W High</span>
+                            <span className="text-xs font-bold text-ink">{stock?.high52w ? `₹${stock.high52w}` : '—'}</span>
                          </div>
                          <div className="flex-1 p-3 glass-strong rounded-xl border border-slate-800/50">
-                            <span className="text-[8px] font-black text-slate-400 uppercase block mb-1">52W Low</span>
-                            <span className="text-xs font-bold text-white">{stock?.low52w ? `₹${stock.low52w}` : '—'}</span>
+                            <span className="text-[11px] font-bold text-slate-400 block mb-1 sentence">52W Low</span>
+                            <span className="text-xs font-bold text-ink">{stock?.low52w ? `₹${stock.low52w}` : '—'}</span>
                          </div>
                       </div>
                    </div>
@@ -381,15 +381,15 @@ export const V1StockDetails: React.FC<{
                         <div className="w-16 h-16 bg-indigo-500/10 rounded-full flex items-center justify-center mb-4">
                           <Activity className="w-8 h-8 text-indigo-500 animate-pulse" />
                         </div>
-                        <h4 className="text-lg font-black text-white italic uppercase tracking-tighter mb-2">Detailed Report Not Generated</h4>
-                        <p className="text-slate-400 text-xs max-w-md mb-6 uppercase font-bold tracking-widest leading-loose">
+                        <h4 className="text-lg font-bold text-ink mb-2 sentence">Detailed Report Not Generated</h4>
+                        <p className="text-slate-400 text-xs max-w-md mb-6 font-bold leading-loose sentence">
                           Harness the power of Bharat Stock AI to generate a high-fidelity intelligence report including fundamental analysis, technical positioning, and risk scoring.
                         </p>
                         <button
                           onClick={() => reportMutation.mutate({ symbol })}
                           disabled={reportMutation.isPending}
                           className={cn(
-                            "px-8 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-2xl transition-all shadow-lg flex items-center gap-2 uppercase text-xs tracking-widest",
+                            "px-8 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-2xl transition-all shadow-lg flex items-center gap-2 text-xs sentence",
                             reportMutation.isPending && "opacity-50 cursor-not-allowed"
                           )}
                         >
@@ -405,13 +405,13 @@ export const V1StockDetails: React.FC<{
                       >
                         <div className="flex flex-col md:flex-row justify-between items-start gap-4 pb-6 border-b border-slate-800/50">
                           <div>
-                            <h3 className="text-2xl font-black text-white italic tracking-tighter uppercase mb-1">{report.title}</h3>
+                            <h3 className="text-2xl font-bold text-ink mb-1 sentence">{report.title}</h3>
                             <div className="flex items-center gap-4">
-                              <span className="text-[10px] font-black text-indigo-500 font-display uppercase tracking-widest flex items-center gap-1">
+                              <span className="text-[12px] font-bold text-indigo-500 font-display flex items-center gap-1 sentence">
                                 <Bookmark className="w-3 h-3" />
                                 Institutional Grade
                               </span>
-                              <span className="text-[10px] font-bold text-slate-400 font-display uppercase tracking-widest">
+                              <span className="text-[12px] font-bold text-slate-400 font-display sentence">
                                 Timestamp: {report.generatedAt ? format(new Date(report.generatedAt), 'MMM dd, yyyy HH:mm') : 'Live'}
                               </span>
                             </div>
@@ -421,9 +421,9 @@ export const V1StockDetails: React.FC<{
                             report.outlook === 'BULLISH' ? "bg-emerald-500/10 border-emerald-500/20" : "bg-rose-500/10 border-rose-500/20"
                           )}>
                              <div className="text-right">
-                               <p className="text-[8px] font-black text-slate-400 font-display uppercase tracking-widest">Overall Outlook</p>
+                               <p className="text-[11px] font-bold text-slate-400 font-display sentence">Overall Outlook</p>
                                <p className={cn(
-                                 "text-sm font-black italic",
+                                 "text-sm font-bold",
                                  report.outlook === 'BULLISH' ? "text-emerald-400" : "text-rose-400"
                                )}>{report.outlook}</p>
                              </div>
@@ -434,19 +434,19 @@ export const V1StockDetails: React.FC<{
                         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                            <div className="lg:col-span-2 space-y-6">
                               <div>
-                                <h5 className="text-[11px] font-black text-slate-300 font-display uppercase tracking-widest border-l-2 border-indigo-500 pl-3 mb-3">Executive Summary</h5>
-                                <p className="text-sm text-slate-400 leading-relaxed italic font-medium">
+                                <h5 className="text-[12.5px] font-bold text-slate-300 font-display border-l-2 border-indigo-500 pl-3 mb-3 sentence">Executive Summary</h5>
+                                <p className="text-sm text-slate-400 leading-relaxed font-medium">
                                   {report.summary}
                                 </p>
                               </div>
 
                               <div>
-                                <h5 className="text-[11px] font-black text-slate-300 font-display uppercase tracking-widest border-l-2 border-pink-500 pl-3 mb-3">Investment Thesis</h5>
+                                <h5 className="text-[12.5px] font-bold text-slate-300 font-display border-l-2 border-pink-500 pl-3 mb-3 sentence">Investment Thesis</h5>
                                 <div className="p-5 glass-strong rounded-2xl border border-slate-800/50 relative overflow-hidden">
                                   <div className="absolute top-0 right-0 p-4 opacity-5">
                                     <Activity className="w-24 h-24 text-slate-400" />
                                   </div>
-                                  <p className="text-sm text-slate-300 leading-relaxed font-medium italic relative z-10">
+                                  <p className="text-sm text-slate-300 leading-relaxed font-medium relative z-10">
                                     {report.investmentThesis}
                                   </p>
                                 </div>
@@ -455,23 +455,23 @@ export const V1StockDetails: React.FC<{
 
                            <div className="space-y-6">
                               <div>
-                                <h5 className="text-[11px] font-black text-slate-300 font-display uppercase tracking-widest border-l-2 border-rose-500 pl-3 mb-3">Risk Assessment</h5>
+                                <h5 className="text-[12.5px] font-bold text-slate-300 font-display border-l-2 border-rose-500 pl-3 mb-3 sentence">Risk Assessment</h5>
                                 <div className="space-y-3">
                                   {report.riskFactors.map((risk: string, i: number) => (
                                     <div key={i} className="flex gap-3 p-3 glass-strong rounded-xl border border-rose-500/10 group hover:border-rose-500/20 transition-all">
                                       <AlertCircle className="w-4 h-4 text-rose-500 flex-shrink-0 mt-0.5" />
-                                      <p className="text-[11px] text-slate-400 font-bold leading-snug">{risk}</p>
+                                      <p className="text-[12.5px] text-slate-400 font-bold leading-snug">{risk}</p>
                                     </div>
                                   ))}
                                 </div>
                               </div>
 
                               <div className="p-4 bg-indigo-500/5 border border-indigo-500/10 rounded-2xl">
-                                <h6 className="text-[10px] font-black text-indigo-400 font-display uppercase tracking-widest mb-2 flex items-center gap-2">
+                                <h6 className="text-[12px] font-bold text-indigo-400 font-display mb-2 flex items-center gap-2 sentence">
                                   <Zap className="w-3 h-3 fill-indigo-400" />
                                   AI Probability Core
                                 </h6>
-                                <p className="text-[10px] text-slate-400 font-bold leading-relaxed">
+                                <p className="text-[12px] text-slate-400 font-bold leading-relaxed">
                                   {typeof unifiedData?.score?.confidence === 'number'
                                     ? `Our quant scoring engine holds ${unifiedData.score.confidence.toFixed(1)}% confidence in the current ${report.outlook.toLowerCase()} classification, based on the technical, fundamental, momentum, valuation and delivery factor blend.`
                                     : `Quant confidence for this classification is not yet available for ${symbol}.`}
@@ -492,8 +492,8 @@ export const V1StockDetails: React.FC<{
                 <div className="flex gap-4 mb-6 overflow-x-auto pb-2 hide-scrollbar">
                     {['1m', '5m', '15m', '1H', '1D', '1W'].map(tf => (
                       <button key={tf} className={cn(
-                        "px-4 py-1.5 rounded-lg text-[10px] font-black font-display uppercase tracking-widest transition-all border",
-                        tf === '15m' ? "bg-indigo-600 border-indigo-600 text-white" : "glass-strong border-slate-800/50 text-slate-400 hover:text-white"
+                        "px-4 py-1.5 rounded-lg text-[12px] font-bold font-display transition-all border sentence",
+                        tf === '15m' ? "bg-indigo-600 border-indigo-600 text-white" : "glass-strong border-slate-800/50 text-slate-400 hover:text-ink"
                       )}>
                         {tf}
                       </button>
@@ -505,39 +505,39 @@ export const V1StockDetails: React.FC<{
                       <ComposedChart data={chartData}>
                         <defs>
                           <linearGradient id="chartGradient" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="5%" stopColor="#6366f1" stopOpacity={0.1}/>
-                            <stop offset="95%" stopColor="#6366f1" stopOpacity={0}/>
+                            <stop offset="5%" stopColor="#0b5c73" stopOpacity={0.1}/>
+                            <stop offset="95%" stopColor="#0b5c73" stopOpacity={0}/>
                           </linearGradient>
                         </defs>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" vertical={false} />
+                        <CartesianGrid strokeDasharray="3 3" stroke="#dde5e9" vertical={false} />
                         <XAxis dataKey="time" hide />
                         <YAxis hide domain={['auto', 'auto']} />
                         <Tooltip
-                          contentStyle={{ backgroundColor: '#0f172a', border: '1px solid #1e293b', borderRadius: '12px', boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.5)' }}
-                          itemStyle={{ fontSize: '10px', fontWeight: '900', textTransform: 'uppercase' }}
-                          labelStyle={{ color: '#64748b', fontSize: '10px', fontWeight: 'bold', marginBottom: '4px' }}
+                          contentStyle={{ backgroundColor: '#ffffff', border: '1px solid #dde5e9', borderRadius: '12px', boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.5)' }}
+                          itemStyle={{ fontSize: '10px', fontWeight: '900', textTransform: 'sentence' }}
+                          labelStyle={{ color: '#5a6973', fontSize: '10px', fontWeight: 'bold', marginBottom: '4px' }}
                           content={({ active, payload }) => {
                             if (active && payload && payload.length) {
                               const data = payload[0].payload;
                               return (
-                                <div className="glass-strong border border-slate-800/50 p-3 rounded-xl shadow-2xl backdrop-blur-md">
-                                  <p className="text-[9px] font-black text-slate-400 font-display uppercase tracking-widest mb-2 border-b border-slate-800/50 pb-1">{data.time}</p>
+                                <div className="glass-strong border border-slate-800/50 p-3 rounded-xl shadow-2xl">
+                                  <p className="text-[11px] font-bold text-slate-400 font-display mb-2 border-b border-slate-800/50 pb-1 sentence">{data.time}</p>
                                   <div className="space-y-1.5">
                                     <div className="flex justify-between gap-4">
-                                      <span className="text-[10px] font-bold text-slate-400">O:</span>
-                                      <span className="text-[10px] font-black text-white">₹{data.open.toFixed(2)}</span>
+                                      <span className="text-[12px] font-bold text-slate-400">O:</span>
+                                      <span className="text-[12px] font-bold text-ink">₹{data.open.toFixed(2)}</span>
                                     </div>
                                     <div className="flex justify-between gap-4">
-                                      <span className="text-[10px] font-bold text-slate-400">H:</span>
-                                      <span className="text-[10px] font-black text-emerald-400">₹{data.high.toFixed(2)}</span>
+                                      <span className="text-[12px] font-bold text-slate-400">H:</span>
+                                      <span className="text-[12px] font-bold text-emerald-400">₹{data.high.toFixed(2)}</span>
                                     </div>
                                     <div className="flex justify-between gap-4">
-                                      <span className="text-[10px] font-bold text-slate-400">L:</span>
-                                      <span className="text-[10px] font-black text-rose-400">₹{data.low.toFixed(2)}</span>
+                                      <span className="text-[12px] font-bold text-slate-400">L:</span>
+                                      <span className="text-[12px] font-bold text-rose-400">₹{data.low.toFixed(2)}</span>
                                     </div>
                                     <div className="flex justify-between gap-4">
-                                      <span className="text-[10px] font-bold text-slate-400">C:</span>
-                                      <span className="text-[10px] font-black text-white">₹{data.close.toFixed(2)}</span>
+                                      <span className="text-[12px] font-bold text-slate-400">C:</span>
+                                      <span className="text-[12px] font-bold text-ink">₹{data.close.toFixed(2)}</span>
                                     </div>
                                   </div>
                                 </div>
@@ -550,28 +550,28 @@ export const V1StockDetails: React.FC<{
                           type="monotone"
                           dataKey="bollinger"
                           stroke="none"
-                          fill="#6366f1"
+                          fill="#0b5c73"
                           fillOpacity={0.05}
                           name="Volatility Band"
                         />
                         <Bar
                           dataKey="price"
-                          fill="#6366f1"
+                          fill="#0b5c73"
                           opacity={0.1}
                           barSize={2}
                         />
-                        <Line type="monotone" dataKey="price" stroke="#fff" strokeWidth={2} dot={false} name="Price" activeDot={{ r: 4, fill: '#6366f1', stroke: '#fff', strokeWidth: 2 }} />
-                        <Line type="monotone" dataKey="vwap" stroke="#ec4899" strokeWidth={1} dot={false} name="VWAP" strokeDasharray="3 3" />
+                        <Line type="monotone" dataKey="price" stroke="#fff" strokeWidth={2} dot={false} name="Price" activeDot={{ r: 4, fill: '#0b5c73', stroke: '#fff', strokeWidth: 2 }} />
+                        <Line type="monotone" dataKey="vwap" stroke="#a03a6b" strokeWidth={1} dot={false} name="VWAP" strokeDasharray="3 3" />
 
                         <ReferenceLine
                           y={levels.resistance}
-                          stroke="#f43f5e"
+                          stroke="#bd3529"
                           strokeWidth={1.5}
                           strokeDasharray="4 4"
                         />
                         <ReferenceLine
                           y={levels.support}
-                          stroke="#10b981"
+                          stroke="#15794c"
                           strokeWidth={1.5}
                           strokeDasharray="4 4"
                         />
@@ -581,9 +581,9 @@ export const V1StockDetails: React.FC<{
                             {...({
                               x1: chartData[chartData.length - 3].time,
                               x2: chartData[chartData.length - 1].time,
-                              fill: patterns[patterns.length - 1].sentiment === 'bullish' ? '#10b981' : '#f43f5e',
+                              fill: patterns[patterns.length - 1].sentiment === 'bullish' ? '#15794c' : '#bd3529',
                               fillOpacity: 0.08,
-                              stroke: patterns[patterns.length - 1].sentiment === 'bullish' ? '#10b981' : '#f43f5e',
+                              stroke: patterns[patterns.length - 1].sentiment === 'bullish' ? '#15794c' : '#bd3529',
                               strokeOpacity: 0.2,
                               strokeDasharray: "3 3"
                             } as any)}
@@ -633,10 +633,10 @@ export const V1StockDetails: React.FC<{
                     {(profileAnalysis as any).ai_analysis}
                   </p>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs text-slate-400 font-display uppercase tracking-wide">AI growth assessment</span>
+                    <span className="text-xs text-slate-400 font-display sentence">AI growth assessment</span>
                     <div className="flex-1 bg-slate-900 rounded-full h-2 overflow-hidden">
                       <div
-                        className="bg-gradient-to-r from-emerald-600 to-emerald-400 h-full rounded-full transition-all duration-1000"
+                        className="bg-emerald-500 h-full rounded-full transition-all duration-1000"
                         style={{ width: `${(profileAnalysis as any).growth_score}%` }}
                       />
                     </div>
@@ -709,17 +709,17 @@ export const V1StockDetails: React.FC<{
                             <>
                               <div className="flex justify-between items-center p-3 glass-strong rounded-xl border border-slate-800/50">
                                  <span className="text-xs font-bold text-slate-400">Net FII Position</span>
-                                 <span className={cn("font-black", latest?.fii_net == null ? "text-slate-400" : latest.fii_net >= 0 ? "text-emerald-400" : "text-rose-400")}>
+                                 <span className={cn("font-bold", latest?.fii_net == null ? "text-slate-400" : latest.fii_net >= 0 ? "text-emerald-400" : "text-rose-400")}>
                                    {fmtCr(latest?.fii_net)}
                                  </span>
                               </div>
                               <div className="flex justify-between items-center p-3 glass-strong rounded-xl border border-slate-800/50">
                                  <span className="text-xs font-bold text-slate-400">DII Activity</span>
-                                 <span className={cn("font-black", latest?.dii_net == null ? "text-slate-400" : latest.dii_net >= 0 ? "text-emerald-400" : "text-rose-400")}>
+                                 <span className={cn("font-bold", latest?.dii_net == null ? "text-slate-400" : latest.dii_net >= 0 ? "text-emerald-400" : "text-rose-400")}>
                                    {fmtCr(latest?.dii_net)}
                                  </span>
                               </div>
-                              <p className="text-[9px] text-slate-400 italic text-center font-display uppercase tracking-widest mt-2 font-bold">
+                              <p className="text-[11px] text-slate-400 text-center font-display mt-2 font-bold sentence">
                                 {latest?.date ? `As of ${latest.date}` : 'No flow data captured yet'}
                               </p>
                             </>
@@ -741,8 +741,8 @@ export const V1StockDetails: React.FC<{
           {activeTab !== 'insights' && activeTab !== 'ai-insights' && activeTab !== 'fno' && activeTab !== 'technicals' && activeTab !== 'fundamentals' && activeTab !== 'financials' && activeTab !== 'peers' && activeTab !== 'mf' && activeTab !== 'news' && activeTab !== 'mc' && activeTab !== 'trendlyne' && activeTab !== 'derivatives' && activeTab !== 'ownership' && activeTab !== 'structure' && activeTab !== 'research-note' && (
             <div className="flex flex-col items-center justify-center py-20 glass-strong rounded-2xl border border-slate-800/50 border-dashed">
                <Activity className="w-12 h-12 text-slate-200 animate-pulse mb-4" />
-               <h3 className="text-slate-400 font-black text-lg uppercase tracking-tighter italic">Coming to Bharat Stock Pro</h3>
-               <p className="text-slate-400 text-[10px] uppercase font-bold tracking-widest mt-2">{activeTab} section under maintenance</p>
+               <h3 className="text-slate-400 font-bold text-lg sentence">Coming to Bharat Stock Pro</h3>
+               <p className="text-slate-400 text-[12px] font-bold mt-2 sentence">{activeTab} section under maintenance</p>
             </div>
           )}        </div>
 
@@ -766,8 +766,8 @@ export const V1StockDetails: React.FC<{
                     <>
                       <div>
                         <div className="flex justify-between items-center mb-2">
-                          <span className="text-[10px] font-black text-slate-400 font-display uppercase tracking-widest"><TermText>RSI (14)</TermText></span>
-                          <span className="text-amber-400 font-bold text-xs uppercase tracking-tighter">
+                          <span className="text-[12px] font-bold text-slate-400 font-display sentence"><TermText>RSI (14)</TermText></span>
+                          <span className="text-amber-400 font-bold text-xs sentence">
                             {rsiInd ? `${rsiInd.indication} (${rsiVal})` : '—'}
                           </span>
                         </div>
@@ -781,31 +781,31 @@ export const V1StockDetails: React.FC<{
 
                       <div className="grid grid-cols-2 gap-4">
                         <div className="p-3 glass-strong rounded-xl border border-slate-800/50">
-                          <p className="text-[8px] font-black text-slate-400 font-display uppercase tracking-widest mb-1"><TermText>MACD</TermText></p>
-                          <p className={cn("text-xs font-bold italic", macdInd?.indication === 'Bullish' ? "text-emerald-400" : macdInd?.indication === 'Bearish' ? "text-rose-400" : "text-slate-300")}>
+                          <p className="text-[11px] font-bold text-slate-400 font-display mb-1 sentence"><TermText>MACD</TermText></p>
+                          <p className={cn("text-xs font-bold", macdInd?.indication === 'Bullish' ? "text-emerald-400" : macdInd?.indication === 'Bearish' ? "text-rose-400" : "text-slate-300")}>
                             {macdInd ? macdInd.indication : '—'}
                           </p>
                         </div>
                         <div className="p-3 glass-strong rounded-xl border border-slate-800/50">
-                          <p className="text-[8px] font-black text-slate-400 font-display uppercase tracking-widest mb-1"><TermText>Bollinger</TermText></p>
-                          <p className="text-xs font-bold text-slate-300 italic">{bbInd ? bbInd.indication : '—'}</p>
+                          <p className="text-[11px] font-bold text-slate-400 font-display mb-1 sentence"><TermText>Bollinger</TermText></p>
+                          <p className="text-xs font-bold text-slate-300">{bbInd ? bbInd.indication : '—'}</p>
                         </div>
                       </div>
 
                       <div className="space-y-2">
-                         <p className="text-[9px] font-black text-slate-400 font-display uppercase tracking-widest pl-1">Pivot Points (Classic)</p>
+                         <p className="text-[11px] font-bold text-slate-400 font-display pl-1 sentence">Pivot Points (Classic)</p>
                          <div className="space-y-1">
                             {[
                               { label: 'R2', val: classicPivot?.r2, color: 'text-emerald-400' },
                               { label: 'R1', val: classicPivot?.r1, color: 'text-emerald-500' },
-                              { label: 'PP', val: classicPivot?.pivotPoint, color: 'text-white' },
+                              { label: 'PP', val: classicPivot?.pivotPoint, color: 'text-ink' },
                               { label: 'S1', val: classicPivot?.s1, color: 'text-rose-500' },
                               { label: 'S2', val: classicPivot?.s2, color: 'text-rose-400' },
                             ].map(p => {
                                const displayVal = typeof p.val === 'number' ? `₹${p.val.toFixed(2)}` : '—';
                                return (
                                  <div key={p.label} className="flex justify-between items-center px-4 py-2 glass-strong rounded-lg border border-slate-800/30">
-                                    <span className={cn("text-[9px] font-black font-display uppercase tracking-widest", p.color)}>{p.label}</span>
+                                    <span className={cn("text-[11px] font-bold font-display sentence", p.color)}>{p.label}</span>
                                     <span className="text-xs font-bold tabular-nums text-slate-300">{displayVal}</span>
                                  </div>
                                );
@@ -821,7 +821,7 @@ export const V1StockDetails: React.FC<{
                     <div className="p-4 glass-strong border border-indigo-500/20 rounded-xl space-y-2 animate-pulse">
                       <div className="flex items-center gap-2">
                         <Activity className="w-4 h-4 text-indigo-400 animate-spin" />
-                        <span className="text-[10px] font-black text-indigo-400 font-display uppercase tracking-widest">AI Analysing...</span>
+                        <span className="text-[12px] font-bold text-indigo-400 font-display sentence">AI Analysing...</span>
                       </div>
                       <div className="h-2 bg-slate-800 rounded w-3/4" />
                       <div className="h-2 bg-slate-800 rounded w-1/2" />
@@ -829,11 +829,11 @@ export const V1StockDetails: React.FC<{
                   ) : aiAnalysis && !aiAnalysis.error ? (
                     <div className="p-4 glass-strong border border-indigo-500/30 rounded-xl space-y-3">
                       <div className="flex items-center justify-between">
-                        <span className="text-[9px] font-black text-indigo-400 font-display uppercase tracking-widest flex items-center gap-1">
+                        <span className="text-[11px] font-bold text-indigo-400 font-display flex items-center gap-1 sentence">
                           <BrainCircuit className="w-3 h-3" /> AI Signal
                         </span>
                         <span className={cn(
-                          "text-[10px] font-black uppercase px-2 py-0.5 rounded",
+                          "text-[12px] font-bold sentence px-2 py-0.5 rounded",
                           aiAnalysis.signal === 'BUY' ? "bg-emerald-500/10 text-emerald-400" :
                           aiAnalysis.signal === 'SELL' ? "bg-rose-500/10 text-rose-400" : "bg-amber-500/10 text-amber-400"
                         )}>{aiAnalysis.signal}</span>
@@ -845,25 +845,25 @@ export const V1StockDetails: React.FC<{
                           { label: 'SL', val: aiAnalysis.stopLoss, color: 'text-rose-400' },
                         ].map(({ label, val, color }) => (
                           <div key={label} className="p-1.5 bg-slate-900/60 rounded-lg">
-                            <p className="text-[8px] font-black text-slate-400 uppercase mb-0.5">{label}</p>
-                            <p className={cn("text-[10px] font-black tabular-nums", color)}>₹{val?.toFixed(1)}</p>
+                            <p className="text-[11px] font-bold text-slate-400 sentence mb-0.5">{label}</p>
+                            <p className={cn("text-[12px] font-bold tabular-nums", color)}>₹{val?.toFixed(1)}</p>
                           </div>
                         ))}
                       </div>
                       <div className="flex items-center gap-2">
-                        <span className="text-[8px] font-black text-slate-400 uppercase" title="The language model's own stated confidence. It is not a measured hit rate.">LLM self-rated</span>
+                        <span className="text-[11px] font-bold text-slate-400 sentence" title="The language model's own stated confidence. It is not a measured hit rate.">LLM self-rated</span>
                         <div className="flex-1 bg-slate-900 rounded-full h-1.5 overflow-hidden">
                           <div className="bg-indigo-500 h-full rounded-full" style={{ width: `${aiAnalysis.confidence}%` }} />
                         </div>
-                        <span className="text-[9px] font-black text-indigo-400">{aiAnalysis.confidence}%</span>
+                        <span className="text-[11px] font-bold text-indigo-400">{aiAnalysis.confidence}%</span>
                       </div>
-                      <p className="text-[10px] text-slate-400 leading-relaxed italic line-clamp-3">{aiAnalysis.reasoning}</p>
+                      <p className="text-[12px] text-slate-400 leading-relaxed line-clamp-3">{aiAnalysis.reasoning}</p>
                     </div>
                   ) : (
                     <button
                       onClick={() => stock && aiAnalysisMutation.mutate({ symbol, data: { price: stock.price, change: stock.change, changePct: stock.changePct, volume: stock.volume, high: stock.high, low: stock.low, name: stock.name } })}
                       disabled={!stock}
-                      className="w-full py-3 rounded-xl border font-black text-[10px] font-display uppercase tracking-widest transition-all bg-indigo-600 border-indigo-600 text-white hover:bg-indigo-700 shadow-[0_5px_15px_rgba(37,99,235,0.3)] disabled:opacity-40 disabled:cursor-not-allowed"
+                      className="w-full py-3 rounded-xl border font-bold text-[12px] font-display sentence transition-all bg-indigo-600 border-indigo-600 text-white hover:bg-indigo-700 shadow-[0_5px_15px_rgba(47,110,163,0.3)] disabled:opacity-40 disabled:cursor-not-allowed"
                     >
                       Run AI Analysis
                     </button>
@@ -876,15 +876,15 @@ export const V1StockDetails: React.FC<{
              <div className="space-y-4 max-h-[500px] overflow-y-auto pr-2 hide-scrollbar">
                 {news.length > 0 ? news.map(item => (
                    <div key={item.id} className="group cursor-pointer">
-                      <p className="text-[8px] font-bold text-slate-400 font-display uppercase tracking-widest mb-1">{item.time}</p>
-                      <h4 className="text-xs font-bold text-slate-300 leading-snug group-hover:text-white transition-colors">
+                      <p className="text-[11px] font-bold text-slate-400 font-display mb-1 sentence">{item.time}</p>
+                      <h4 className="text-xs font-bold text-slate-300 leading-snug group-hover:text-ink transition-colors">
                         {item.title}
                       </h4>
-                      <div className="mt-2 text-[9px] text-indigo-500 font-black uppercase tracking-tighter group-hover:underline">Read Full Insight</div>
+                      <div className="mt-2 text-[11px] text-indigo-500 font-bold group-hover:underline sentence">Read Full Insight</div>
                    </div>
                 )) : (
                   <div className="text-center py-8">
-                     <p className="text-[10px] text-slate-400 font-bold font-display uppercase tracking-widest italic">No specific news for {symbol}</p>
+                     <p className="text-[12px] text-slate-400 font-bold font-display sentence">No specific news for {symbol}</p>
                   </div>
                 )}
              </div>

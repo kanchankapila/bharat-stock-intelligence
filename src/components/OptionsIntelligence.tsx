@@ -41,7 +41,7 @@ export default function OptionsIntelligence() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="v1-page space-y-6">
       <div className="flex items-start justify-between">
         <div>
           <h2 className="v1-title-page">
@@ -69,7 +69,7 @@ export default function OptionsIntelligence() {
             <div key={`${item.symbol}-${idx}`} className="v1-card-neutral p-4">
               <div className="flex justify-between items-start mb-4">
                 <div>
-                  <h3 className="font-semibold text-lg text-white">{item.symbol}</h3>
+                  <h3 className="font-semibold text-lg text-ink">{item.symbol}</h3>
                   <div className="text-xs text-slate-500">Exp: {item.expiry || 'N/A'}</div>
                 </div>
                 <div className="text-2xl font-bold text-slate-200">{pcrValue.toFixed(2)}</div>
@@ -84,7 +84,7 @@ export default function OptionsIntelligence() {
                   <span className="text-slate-400">Total Put OI:</span>
                   <span className="text-slate-200">{item.total_put_oi?.toLocaleString() || '0'}</span>
                 </div>
-                <div className="flex justify-between pt-2 mt-2 border-t border-white/5">
+                <div className="flex justify-between pt-2 mt-2 border-t border-ink/5">
                   <span className="text-slate-400">Market PCR:</span>
                   <span className="text-slate-200">{item.market_pcr ? parseFloat(item.market_pcr).toFixed(2) : 'N/A'}</span>
                 </div>

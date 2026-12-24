@@ -50,7 +50,7 @@ export const SignalTracking: React.FC = () => {
         <Card title="Signal Ledger">
           <div className="flex flex-col items-center justify-center min-h-[400px]">
              <Activity className="w-12 h-12 text-indigo-500/20 animate-pulse mb-4" />
-             <p className="text-slate-400 text-xs font-black uppercase tracking-[0.2em] animate-pulse">
+             <p className="text-slate-400 text-xs font-bold animate-pulse sentence">
                Syncing Universal Signal Ledger...
              </p>
           </div>
@@ -75,7 +75,6 @@ export const SignalTracking: React.FC = () => {
     <div className="p-6 space-y-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <div className="v1-data-label text-orange-500 tracking-[0.2em] mb-1">LIVE SIGNAL LEDGER</div>
           <h1 className="v1-title-page">Signal Tracking</h1>
           <p className="mt-2 text-sm text-slate-400">Track all generated signals and their live growth performance.</p>
         </div>
@@ -100,9 +99,9 @@ export const SignalTracking: React.FC = () => {
                 key={days}
                 onClick={() => setDaysFilter(days)}
                 className={cn(
-                  "px-3 py-1.5 rounded-lg text-[10px] font-black font-display uppercase tracking-wider transition-all",
+                  "px-3 py-1.5 rounded-lg text-[12px] font-bold font-display transition-all sentence",
                   daysFilter === days 
-                    ? "bg-indigo-600 text-white shadow-md" 
+                    ? "bg-indigo-600 text-white" 
                     : "text-slate-400 hover:text-slate-200"
                 )}
               >
@@ -117,7 +116,7 @@ export const SignalTracking: React.FC = () => {
         <div className="overflow-x-auto">
           <table className="min-w-full text-sm text-left border-separate border-spacing-y-2">
             <thead>
-              <tr className="text-slate-400 text-xs uppercase tracking-[0.2em]">
+              <tr className="text-slate-400 text-xs sentence">
                 <SortableHeader label="Generated At" sortKey="signal_generated_at" active={sortKey} dir={sortDir} onSort={handleSort} />
                 <SortableHeader label="Symbol" sortKey="symbol" active={sortKey} dir={sortDir} onSort={handleSort} />
                 <SortableHeader label="Type / Source" sortKey="signal_type" active={sortKey} dir={sortDir} onSort={handleSort} align="center" />
@@ -137,25 +136,25 @@ export const SignalTracking: React.FC = () => {
                       <td className="px-4 py-3 whitespace-nowrap">
                         <div className="flex items-center gap-1.5 text-slate-300">
                           <Clock className="w-3 h-3 text-slate-500" />
-                          <span className="text-[11px] font-medium">
+                          <span className="text-[12.5px] font-medium">
                             {format(new Date(sig.signal_generated_at), 'MMM dd, yyyy HH:mm')}
                           </span>
                         </div>
                       </td>
-                      <td className="px-4 py-3 font-semibold text-white">
+                      <td className="px-4 py-3 font-semibold text-ink">
                         {sig.symbol}
                       </td>
                       <td className="px-4 py-3 text-center">
                         <div className="flex flex-col items-center justify-center gap-1">
                           <span className={cn(
-                            "px-2 py-0.5 rounded text-[9px] font-black tracking-widest uppercase border",
+                            "px-2 py-0.5 rounded text-[11px] font-bold border sentence",
                             sig.signal_type === 'BUY' ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20" : 
                             sig.signal_type === 'SELL' ? "bg-rose-500/10 text-rose-400 border-rose-500/20" : 
                             "bg-slate-500/10 text-slate-400 border-slate-500/20"
                           )}>
                             {sig.signal_type}
                           </span>
-                          <span className="text-[9px] text-slate-400 uppercase font-black tracking-widest">
+                          <span className="text-[11px] text-slate-400 font-bold sentence">
                             {sig.signal_source}
                           </span>
                         </div>
@@ -163,7 +162,7 @@ export const SignalTracking: React.FC = () => {
                       <td className="px-4 py-3 text-right text-slate-300 font-medium">
                         ₹{sig.entry_price?.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) ?? '—'}
                       </td>
-                      <td className="px-4 py-3 text-right font-semibold text-white">
+                      <td className="px-4 py-3 text-right font-semibold text-ink">
                         {sig.current_price 
                           ? `₹${sig.current_price.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` 
                           : '—'}

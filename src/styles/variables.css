@@ -1,24 +1,19 @@
-/* V2 Institutional Terminal CSS Custom Properties */
+/* Colours of the dense panes that came from the retired v2 terminal */
 @theme {
-  --color-terminal-bg: #07090e;
-  --color-terminal-panel: #0d1117;
-  --color-terminal-panel-header: #161b22;
-  --color-terminal-border: #21262d;
-  --color-terminal-border-active: #388bfd;
-  --color-signal-up: rgb(0, 230, 118);
-  --color-signal-down: rgb(255, 23, 68);
-  --color-signal-warn: rgb(255, 145, 0);
-  --color-ai-glow: rgba(138, 43, 226, 0.15);
-  
+  --color-terminal-bg: #ffffff;
+  --color-terminal-panel: #ffffff;
+  --color-terminal-panel-header: #f4f7f8;
+  --color-terminal-border: #dde5e9;
+  --color-terminal-border-active: #0b5c73;
+  --color-signal-up: #15794c;
+  --color-signal-down: #bd3529;
+  --color-signal-warn: #8f5a0c;
+  --color-ai-glow: rgba(11, 92, 115, 0.08);
+
   --font-terminal-mono: var(--font-data);
 }
 
-:root {
-  color-scheme: dark;
-  background-color: var(--color-terminal-bg);
-}
-
-/* Custom Bloomberg-style thin scrollbar */
+/* Thin scrollbar for dense panes */
 .terminal-scrollbar::-webkit-scrollbar {
   width: 4px;
   height: 4px;

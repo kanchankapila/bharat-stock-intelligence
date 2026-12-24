@@ -29,33 +29,33 @@ export const V2LightweightChart: React.FC<V2LightweightChartProps> = ({ data, he
       width: chartContainerRef.current.clientWidth,
       height: height,
       layout: {
-        background: { color: '#07090e' },
-        textColor: '#94a3b8',
+        background: { color: '#ffffff' },
+        textColor: '#4a5a65',
       },
       grid: {
-        vertLines: { color: '#161b22' },
-        horzLines: { color: '#161b22' },
+        vertLines: { color: '#f4f7f8' },
+        horzLines: { color: '#f4f7f8' },
       },
       crosshair: {
         mode: 1, // Normal crosshair
       },
       rightPriceScale: {
-        borderColor: '#21262d',
+        borderColor: '#dde5e9',
       },
       timeScale: {
-        borderColor: '#21262d',
+        borderColor: '#dde5e9',
         timeVisible: true,
       },
     });
 
     // Add candlestick series
     const candleSeries = chart.addSeries(CandlestickSeries, {
-      upColor: '#00e676',
-      downColor: '#ff1744',
-      borderDownColor: '#ff1744',
-      borderUpColor: '#00e676',
-      wickDownColor: '#ff1744',
-      wickUpColor: '#00e676',
+      upColor: '#15794c',
+      downColor: '#bd3529',
+      borderDownColor: '#bd3529',
+      borderUpColor: '#15794c',
+      wickDownColor: '#bd3529',
+      wickUpColor: '#15794c',
     });
 
     chartRef.current = chart;
@@ -110,8 +110,8 @@ export const V2LightweightChart: React.FC<V2LightweightChartProps> = ({ data, he
   return (
     <div className="w-full relative glass border border-terminal-border rounded-2xl overflow-hidden p-4 bg-terminal-panel">
       <div className="flex justify-between items-center mb-3">
-        <span className="text-xs font-black text-slate-200 tracking-wider uppercase font-mono">{symbol} Real-Time Candle Feed</span>
-        <span className="text-[9px] font-bold text-emerald-400 font-mono tracking-widest bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">60 FPS</span>
+        <span className="text-xs font-bold text-slate-200 font-mono sentence">{symbol} Real-Time Candle Feed</span>
+        <span className="text-[11px] font-bold text-emerald-400 font-mono bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">60 FPS</span>
       </div>
       <div ref={chartContainerRef} className="w-full" />
     </div>

@@ -15,7 +15,7 @@ export const DLPredictionCard = ({ prediction }: { prediction: any }) => {
           {isBullish ? 'Bullish' : 'Bearish'}
         </div>
       </div>
-      <div className="text-lg font-bold text-white">5-Day Outlook</div>
+      <div className="text-lg font-bold text-ink">5-Day Outlook</div>
       <p className="text-xs text-slate-400">
         Probability of moving up: <span className="font-bold text-green-500">{(prediction.prob_up_5d * 100).toFixed(2)}%</span>
       </p>
@@ -23,7 +23,7 @@ export const DLPredictionCard = ({ prediction }: { prediction: any }) => {
         Probability of moving down: <span className="font-bold text-red-500">{(prediction.prob_dn_5d * 100).toFixed(2)}%</span>
       </p>
       <p className="text-xs text-slate-400 mt-2">
-        Expected Return: <span className="font-bold text-white">{(prediction.exp_ret_5d * 100).toFixed(2)}%</span>
+        Expected Return: <span className="font-bold text-ink">{(prediction.exp_ret_5d * 100).toFixed(2)}%</span>
       </p>
     </Card>
   );

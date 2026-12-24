@@ -24,7 +24,7 @@ export const DataHealthChip: React.FC<DataHealthChipProps> = ({
 }: DataHealthChipProps) => {
   if (!lastUpdated) {
     return (
-      <span className={cn('bsi-healthchip bsi-healthchip-error', compact && 'text-[8px] px-1.5 py-0.25', className)}>
+      <span className={cn('bsi-healthchip bsi-healthchip-error', compact && 'text-[11px] px-1.5 py-0.25', className)}>
         {showIcon && <AlertOctagon className="w-2.5 h-2.5" />} No data
       </span>
     );
@@ -33,7 +33,7 @@ export const DataHealthChip: React.FC<DataHealthChipProps> = ({
   const date = typeof lastUpdated === 'string' ? parseISO(lastUpdated) : lastUpdated;
   if (isNaN(date.getTime())) {
     return (
-      <span className={cn('bsi-healthchip bsi-healthchip-error', compact && 'text-[8px] px-1.5 py-0.25', className)}>
+      <span className={cn('bsi-healthchip bsi-healthchip-error', compact && 'text-[11px] px-1.5 py-0.25', className)}>
         {showIcon && <AlertCircle className="w-2.5 h-2.5" />} Invalid
       </span>
     );
@@ -72,7 +72,7 @@ export const DataHealthChip: React.FC<DataHealthChipProps> = ({
         status === 'fresh' && 'bsi-healthchip-fresh',
         status === 'stale' && 'bsi-healthchip-stale',
         status === 'error' && 'bsi-healthchip-error',
-        compact && 'text-[8px] px-1.5 py-0.25',
+        compact && 'text-[11px] px-1.5 py-0.25',
         className,
       )}
       title={`Updated ${label}`}

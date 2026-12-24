@@ -35,18 +35,18 @@ export const ScreenerSurfacingSignalsPanel: React.FC<{ onSelectStock?: (symbol: 
   return (
     <div className="flex-1 flex flex-col overflow-hidden">
       <div className="flex items-center gap-2 px-5 py-2 border-b border-slate-800/40 flex-shrink-0">
-        <span className="text-[10px] text-slate-500">Last:</span>
+        <span className="text-[12px] text-slate-500">Last:</span>
         {DAY_OPTIONS.map(d => (
           <button
             key={d}
             onClick={() => setDays(d)}
             className={cn(
-              'text-[10px] px-2 py-0.5 rounded-full transition-colors',
+              'text-[12px] px-2 py-0.5 rounded-full transition-colors',
               days === d ? 'bg-indigo-600 text-white' : 'bg-slate-800 text-slate-400 hover:text-slate-200',
             )}
           >{d}d</button>
         ))}
-        <span className="text-[10px] text-slate-500 ml-auto">{rows.length} signal{rows.length === 1 ? '' : 's'}</span>
+        <span className="text-[12px] text-slate-500 ml-auto">{rows.length} signal{rows.length === 1 ? '' : 's'}</span>
       </div>
 
       <div className="flex-1 overflow-auto">
@@ -54,13 +54,13 @@ export const ScreenerSurfacingSignalsPanel: React.FC<{ onSelectStock?: (symbol: 
           <div className="flex items-center justify-center h-32 text-slate-500 text-sm">Loading surfacing signals…</div>
         ) : rows.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-32 gap-2 text-slate-500 text-sm">
-            <Zap className="w-6 h-6 text-slate-700" />
+            <Zap className="w-6 h-6 text-slate-200" />
             No screener-surfacing signals in this window.
           </div>
         ) : (
           <table className="w-full text-xs">
-            <thead className="sticky top-0 bg-slate-900/95 backdrop-blur z-10">
-              <tr className="text-[10px] text-slate-500 border-b border-slate-800/50">
+            <thead className="sticky top-0 bg-slate-900/95 z-10">
+              <tr className="text-[12px] text-slate-500 border-b border-slate-800/50">
                 <th className="px-3 py-2 text-left">Symbol</th>
                 <th className="px-3 py-2 text-left">Date</th>
                 <th className="px-3 py-2 text-left">Type</th>

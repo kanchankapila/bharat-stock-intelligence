@@ -1,5 +1,5 @@
 /**
- * Every sidebar entry must lead to a page that exists, and every page must be reachable.
+ * Every menu entry must lead to a page that exists, and every page must be reachable.
  *
  * Not hypothetical. `NAV_GROUPS` carried `{ label: 'Switch to V5', id: 'v5' }` from the day the
  * v2-v6 shells were retired (2026-08-31, App.tsx's consolidation) until 2026-09-20: `/v5` had no
@@ -11,8 +11,8 @@
  *
  * Immunizes by scanning source rather than by an allowlist of ids, so the NEXT page that ships
  * without a nav entry (or the next nav entry that outlives its route) fails here. V1Routes is the
- * single route table and NAV_GROUPS the single nav table — both feed the desktop sidebar, the
- * mobile drawer and CommandPalette, so one check covers all three surfaces.
+ * single route table and NAV_GROUPS the single nav table — both feed the "All pages" menu and
+ * CommandPalette, so one check covers both.
  */
 import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';

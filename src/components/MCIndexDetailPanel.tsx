@@ -74,10 +74,10 @@ export const MCIndexDetailPanel: React.FC<MCIndexDetailPanelProps> = ({ indId, n
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
           <div className="flex items-center gap-3">
-            <h2 className="text-2xl font-black text-white italic uppercase tracking-tight">{name}</h2>
+            <h2 className="text-2xl font-bold text-ink tracking-tight sentence">{name}</h2>
             {details && (
               <span className={cn(
-                "px-3 py-1 rounded-full text-[10px] font-black font-display uppercase tracking-widest flex items-center gap-1",
+                "px-3 py-1 rounded-full text-[12px] font-bold font-display flex items-center gap-1 sentence",
                 parseFloat(details.percentchange) >= 0 ? "bg-emerald-500/10 text-emerald-400" : "bg-rose-500/10 text-rose-400"
               )}>
                 {parseFloat(details.percentchange) >= 0 ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
@@ -85,17 +85,17 @@ export const MCIndexDetailPanel: React.FC<MCIndexDetailPanelProps> = ({ indId, n
               </span>
             )}
           </div>
-          <p className="text-slate-400 text-[10px] font-bold font-display uppercase tracking-widest mt-1">
+          <p className="text-slate-400 text-[12px] font-bold font-display mt-1 sentence">
             {details?.exchange} • {details?.lastupdated}
           </p>
         </div>
         
         <div className="flex flex-col items-end">
-          <span className="text-3xl font-black text-white tabular-nums tracking-tighter italic">
+          <span className="text-3xl font-bold text-ink tabular-nums">
             {details?.lastprice || '—'}
           </span>
           <span className={cn(
-            "text-sm font-bold italic",
+            "text-sm font-bold",
             parseFloat(details?.change || '0') >= 0 ? "text-emerald-400" : "text-rose-400"
           )}>
             {parseFloat(details?.change || '0') >= 0 ? '+' : ''}{details?.change}
@@ -113,8 +113,8 @@ export const MCIndexDetailPanel: React.FC<MCIndexDetailPanelProps> = ({ indId, n
                   key={r}
                   onClick={() => setGraphRange(r)}
                   className={cn(
-                    "px-3 py-1.5 rounded-lg text-[10px] font-black font-display uppercase tracking-widest transition-all",
-                    graphRange === r ? "bg-blue-600 text-white shadow-lg" : "text-slate-400 hover:text-slate-300"
+                    "px-3 py-1.5 rounded-lg text-[12px] font-bold font-display transition-all sentence",
+                    graphRange === r ? "bg-blue-600 text-white" : "text-slate-400 hover:text-slate-300"
                   )}
                 >
                   {r}
@@ -128,8 +128,8 @@ export const MCIndexDetailPanel: React.FC<MCIndexDetailPanelProps> = ({ indId, n
                   key={t}
                   onClick={() => setGraphType(t)}
                   className={cn(
-                    "px-3 py-1.5 rounded-lg text-[10px] font-black font-display uppercase tracking-widest transition-all",
-                    graphType === t ? "bg-blue-600 text-white shadow-lg" : "text-slate-400 hover:text-slate-300"
+                    "px-3 py-1.5 rounded-lg text-[12px] font-bold font-display transition-all sentence",
+                    graphType === t ? "bg-blue-600 text-white" : "text-slate-400 hover:text-slate-300"
                   )}
                 >
                   {t}
@@ -149,78 +149,78 @@ export const MCIndexDetailPanel: React.FC<MCIndexDetailPanelProps> = ({ indId, n
                   <AreaChart data={graphData.graph.values}>
                     <defs>
                       <linearGradient id="colorValue" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.3}/>
-                        <stop offset="95%" stopColor="#3b82f6" stopOpacity={0}/>
+                        <stop offset="5%" stopColor="#2f6ea3" stopOpacity={0.3}/>
+                        <stop offset="95%" stopColor="#2f6ea3" stopOpacity={0}/>
                       </linearGradient>
                     </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" vertical={false} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#dde5e9" vertical={false} />
                     <XAxis 
                       dataKey="_time" 
-                      tick={{ fontSize: 9, fill: '#64748b' }} 
+                      tick={{ fontSize: 11, fill: '#5a6973' }} 
                       axisLine={false}
                       tickLine={false}
                       minTickGap={30}
                     />
                     <YAxis 
                       domain={['auto', 'auto']} 
-                      tick={{ fontSize: 9, fill: '#64748b' }} 
+                      tick={{ fontSize: 11, fill: '#5a6973' }} 
                       axisLine={false}
                       tickLine={false}
                       width={40}
                     />
                     <Tooltip
-                      contentStyle={{ backgroundColor: '#0f172a', border: '1px solid #1e293b', borderRadius: '12px', fontSize: '10px' }}
+                      contentStyle={{ backgroundColor: '#ffffff', border: '1px solid #dde5e9', borderRadius: '12px', fontSize: '10px' }}
                       itemStyle={{ color: '#fff', fontWeight: 'bold' }}
-                      labelStyle={{ color: '#64748b', marginBottom: '4px' }}
+                      labelStyle={{ color: '#5a6973', marginBottom: '4px' }}
                       formatter={(v: any) => [parseFloat(v).toLocaleString(), 'Price']}
                     />
-                    <Area type="monotone" dataKey="_value" stroke="#3b82f6" strokeWidth={2} fillOpacity={1} fill="url(#colorValue)" />
+                    <Area type="monotone" dataKey="_value" stroke="#2f6ea3" strokeWidth={2} fillOpacity={1} fill="url(#colorValue)" />
                   </AreaChart>
                 ) : graphType === 'stick' ? (
                   <BarChart data={graphData.graph.values}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" vertical={false} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#dde5e9" vertical={false} />
                     <XAxis 
                       dataKey="_time" 
-                      tick={{ fontSize: 9, fill: '#64748b' }} 
+                      tick={{ fontSize: 11, fill: '#5a6973' }} 
                       axisLine={false}
                       tickLine={false}
                       minTickGap={30}
                     />
                     <YAxis 
                       domain={['auto', 'auto']} 
-                      tick={{ fontSize: 9, fill: '#64748b' }} 
+                      tick={{ fontSize: 11, fill: '#5a6973' }} 
                       axisLine={false}
                       tickLine={false}
                       width={40}
                     />
                     <Tooltip
-                      contentStyle={{ backgroundColor: '#0f172a', border: '1px solid #1e293b', borderRadius: '12px', fontSize: '10px' }}
+                      contentStyle={{ backgroundColor: '#ffffff', border: '1px solid #dde5e9', borderRadius: '12px', fontSize: '10px' }}
                       formatter={(v: any) => [parseFloat(v).toLocaleString(), 'Price']}
                     />
-                    <Bar dataKey="_value" fill="#3b82f6" radius={[2, 2, 0, 0]} />
+                    <Bar dataKey="_value" fill="#2f6ea3" radius={[2, 2, 0, 0]} />
                   </BarChart>
                 ) : (
                   <LineChart data={graphData.graph.values}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" vertical={false} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#dde5e9" vertical={false} />
                     <XAxis 
                       dataKey="_time" 
-                      tick={{ fontSize: 9, fill: '#64748b' }} 
+                      tick={{ fontSize: 11, fill: '#5a6973' }} 
                       axisLine={false}
                       tickLine={false}
                       minTickGap={30}
                     />
                     <YAxis 
                       domain={['auto', 'auto']} 
-                      tick={{ fontSize: 9, fill: '#64748b' }} 
+                      tick={{ fontSize: 11, fill: '#5a6973' }} 
                       axisLine={false}
                       tickLine={false}
                       width={40}
                     />
                     <Tooltip
-                      contentStyle={{ backgroundColor: '#0f172a', border: '1px solid #1e293b', borderRadius: '12px', fontSize: '10px' }}
+                      contentStyle={{ backgroundColor: '#ffffff', border: '1px solid #dde5e9', borderRadius: '12px', fontSize: '10px' }}
                       formatter={(v: any) => [parseFloat(v).toLocaleString(), 'Price']}
                     />
-                    <Line type="monotone" dataKey="_value" stroke="#3b82f6" strokeWidth={2} dot={false} />
+                    <Line type="monotone" dataKey="_value" stroke="#2f6ea3" strokeWidth={2} dot={false} />
                   </LineChart>
                 )}
               </ResponsiveContainer>
@@ -250,12 +250,12 @@ export const MCIndexDetailPanel: React.FC<MCIndexDetailPanelProps> = ({ indId, n
               
               {fundamentals.sectorWeights && fundamentals.sectorWeights.length > 0 && (
                 <div className="mt-6">
-                   <p className="text-[10px] font-black text-slate-400 font-display uppercase tracking-widest mb-3">Top Sectoral Weights</p>
+                   <p className="text-[12px] font-bold text-slate-400 font-display mb-3 sentence">Top Sectoral Weights</p>
                    <div className="space-y-2">
                      {fundamentals.sectorWeights.slice(0, 5).map((sw: any, i: number) => (
-                       <div key={i} className="flex justify-between items-center text-[10px]">
+                       <div key={i} className="flex justify-between items-center text-[12px]">
                          <span className="text-slate-400 font-bold">{sw.sector}</span>
-                         <span className="text-white font-black italic">{sw.weight}%</span>
+                         <span className="text-ink font-bold">{sw.weight}%</span>
                        </div>
                      ))}
                    </div>
@@ -278,32 +278,32 @@ export const MCIndexDetailPanel: React.FC<MCIndexDetailPanelProps> = ({ indId, n
              
              <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                   <p className="text-[10px] font-black text-slate-400 font-display uppercase tracking-widest mb-3">OHLC Stats</p>
+                   <p className="text-[12px] font-bold text-slate-400 font-display mb-3 sentence">OHLC Stats</p>
                    <div className="grid grid-cols-2 gap-2">
                       <div className="glass-strong p-2 rounded-lg border border-slate-800/30">
-                        <span className="text-[9.5px] text-slate-400 font-bold uppercase">Open</span>
-                        <p className="text-xs font-black text-white tabular-nums">{details?.open}</p>
+                        <span className="text-[11px] text-slate-400 font-bold sentence">Open</span>
+                        <p className="text-xs font-bold text-ink tabular-nums">{details?.open}</p>
                       </div>
                       <div className="glass-strong p-2 rounded-lg border border-slate-800/30">
-                        <span className="text-[9.5px] text-slate-400 font-bold uppercase">High</span>
-                        <p className="text-xs font-black text-white tabular-nums">{details?.high}</p>
+                        <span className="text-[11px] text-slate-400 font-bold sentence">High</span>
+                        <p className="text-xs font-bold text-ink tabular-nums">{details?.high}</p>
                       </div>
                       <div className="glass-strong p-2 rounded-lg border border-slate-800/30">
-                        <span className="text-[9.5px] text-slate-400 font-bold uppercase">Low</span>
-                        <p className="text-xs font-black text-white tabular-nums">{details?.low}</p>
+                        <span className="text-[11px] text-slate-400 font-bold sentence">Low</span>
+                        <p className="text-xs font-bold text-ink tabular-nums">{details?.low}</p>
                       </div>
                       <div className="glass-strong p-2 rounded-lg border border-slate-800/30">
-                        <span className="text-[9.5px] text-slate-400 font-bold uppercase">Prev Close</span>
-                        <p className="text-xs font-black text-white tabular-nums">{details?.prevclose}</p>
+                        <span className="text-[11px] text-slate-400 font-bold sentence">Prev Close</span>
+                        <p className="text-xs font-bold text-ink tabular-nums">{details?.prevclose}</p>
                       </div>
                    </div>
                 </div>
                 
                 <div>
-                   <p className="text-[10px] font-black text-slate-400 font-display uppercase tracking-widest mb-3">Range Analysis</p>
+                   <p className="text-[12px] font-bold text-slate-400 font-display mb-3 sentence">Range Analysis</p>
                    <div className="space-y-3">
                       <div>
-                        <div className="flex justify-between text-[10px] mb-1">
+                        <div className="flex justify-between text-[12px] mb-1">
                           <span className="text-slate-400 font-bold">52W LOW: {details?.yearlylow}</span>
                           <span className="text-slate-400 font-bold">52W HIGH: {details?.yearlyhigh}</span>
                         </div>
@@ -313,8 +313,8 @@ export const MCIndexDetailPanel: React.FC<MCIndexDetailPanelProps> = ({ indId, n
                         </div>
                       </div>
                       <div className="glass-strong p-2 rounded-lg border border-slate-800/30 flex justify-between">
-                         <span className="text-[9.5px] text-slate-400 font-bold uppercase">Yrs Avg 200</span>
-                         <p className="text-xs font-black text-blue-400 tabular-nums">{details?.dayavg200}</p>
+                         <span className="text-[11px] text-slate-400 font-bold sentence">Yrs Avg 200</span>
+                         <p className="text-xs font-bold text-blue-400 tabular-nums">{details?.dayavg200}</p>
                       </div>
                    </div>
                 </div>
@@ -330,8 +330,8 @@ export const MCIndexDetailPanel: React.FC<MCIndexDetailPanelProps> = ({ indId, n
                     key={p}
                     onClick={() => setTimeframe(p)}
                     className={cn(
-                      "px-4 py-1.5 rounded-lg text-[10px] font-black font-display uppercase tracking-widest transition-all",
-                      timeframe === p ? "bg-blue-600 text-white shadow-lg shadow-blue-900/20" : "text-slate-400 hover:text-slate-300"
+                      "px-4 py-1.5 rounded-lg text-[12px] font-bold font-display transition-all sentence",
+                      timeframe === p ? "bg-blue-600 text-white" : "text-slate-400 hover:text-slate-300"
                     )}
                   >
                     {p === 'D' ? 'Daily' : p === 'W' ? 'Weekly' : 'Monthly'}
@@ -341,13 +341,13 @@ export const MCIndexDetailPanel: React.FC<MCIndexDetailPanelProps> = ({ indId, n
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                  <div>
-                   <p className="text-[10px] font-black text-slate-400 font-display uppercase tracking-widest mb-3">Pivot Levels</p>
+                   <p className="text-[12px] font-bold text-slate-400 font-display mb-3 sentence">Pivot Levels</p>
                    <div className="space-y-1.5">
                      {technicals.data.pivotLevels?.[0]?.pivotLevel && (
                         Object.entries(technicals.data.pivotLevels[0].pivotLevel).map(([key, val]) => (
-                          <div key={key} className="flex justify-between items-center text-[10px]">
-                            <span className="text-slate-400 font-bold uppercase">{key}</span>
-                            <span className="text-white font-black tabular-nums">{val as string}</span>
+                          <div key={key} className="flex justify-between items-center text-[12px]">
+                            <span className="text-slate-400 font-bold sentence">{key}</span>
+                            <span className="text-ink font-bold tabular-nums">{val as string}</span>
                           </div>
                         ))
                      )}
@@ -378,20 +378,20 @@ export const MCIndexDetailPanel: React.FC<MCIndexDetailPanelProps> = ({ indId, n
                   <div className="h-48 mt-3">
                     <ResponsiveContainer width="100%" height="100%">
                       <LineChart data={peChart.slice(-60)} margin={{ top: 4, right: 4, bottom: 0, left: -20 }}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" vertical={false} />
+                        <CartesianGrid strokeDasharray="3 3" stroke="#dde5e9" vertical={false} />
                         <XAxis dataKey="date" hide />
-                        <YAxis domain={['auto', 'auto']} tick={{ fontSize: 9, fill: '#64748b' }} width={40} />
+                        <YAxis domain={['auto', 'auto']} tick={{ fontSize: 11, fill: '#5a6973' }} width={40} />
                         <Tooltip
-                          contentStyle={{ backgroundColor: '#0f172a', border: '1px solid #1e293b', borderRadius: '8px', fontSize: '10px' }}
+                          contentStyle={{ backgroundColor: '#ffffff', border: '1px solid #dde5e9', borderRadius: '8px', fontSize: '10px' }}
                           formatter={(v: any) => [v.toFixed(2), 'PE']}
                           labelFormatter={(l) => l}
                         />
-                        <Line type="monotone" dataKey="value" stroke="#3b82f6" strokeWidth={2} dot={false} name="PE" />
+                        <Line type="monotone" dataKey="value" stroke="#2f6ea3" strokeWidth={2} dot={false} name="PE" />
                       </LineChart>
                     </ResponsiveContainer>
                   </div>
-                  <div className="flex justify-between mt-2 text-[10px] font-black text-slate-400 font-display uppercase tracking-widest">
-                    <span>Current: <span className="text-white">{peChart[peChart.length - 1]?.value?.toFixed(2)}</span></span>
+                  <div className="flex justify-between mt-2 text-[12px] font-bold text-slate-400 font-display sentence">
+                    <span>Current: <span className="text-ink">{peChart[peChart.length - 1]?.value?.toFixed(2)}</span></span>
                     <span>Min: <span className="text-emerald-400">{Math.min(...peChart.map(d => d.value)).toFixed(2)}</span></span>
                     <span>Max: <span className="text-rose-400">{Math.max(...peChart.map(d => d.value)).toFixed(2)}</span></span>
                   </div>
@@ -402,20 +402,20 @@ export const MCIndexDetailPanel: React.FC<MCIndexDetailPanelProps> = ({ indId, n
                   <div className="h-48 mt-3">
                     <ResponsiveContainer width="100%" height="100%">
                       <LineChart data={pbChart.slice(-60)} margin={{ top: 4, right: 4, bottom: 0, left: -20 }}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" vertical={false} />
+                        <CartesianGrid strokeDasharray="3 3" stroke="#dde5e9" vertical={false} />
                         <XAxis dataKey="date" hide />
-                        <YAxis domain={['auto', 'auto']} tick={{ fontSize: 9, fill: '#64748b' }} width={40} />
+                        <YAxis domain={['auto', 'auto']} tick={{ fontSize: 11, fill: '#5a6973' }} width={40} />
                         <Tooltip
-                          contentStyle={{ backgroundColor: '#0f172a', border: '1px solid #1e293b', borderRadius: '8px', fontSize: '10px' }}
+                          contentStyle={{ backgroundColor: '#ffffff', border: '1px solid #dde5e9', borderRadius: '8px', fontSize: '10px' }}
                           formatter={(v: any) => [v.toFixed(2), 'PB']}
                           labelFormatter={(l) => l}
                         />
-                        <Line type="monotone" dataKey="value" stroke="#a855f7" strokeWidth={2} dot={false} name="PB" />
+                        <Line type="monotone" dataKey="value" stroke="#64508f" strokeWidth={2} dot={false} name="PB" />
                       </LineChart>
                     </ResponsiveContainer>
                   </div>
-                  <div className="flex justify-between mt-2 text-[10px] font-black text-slate-400 font-display uppercase tracking-widest">
-                    <span>Current: <span className="text-white">{pbChart[pbChart.length - 1]?.value?.toFixed(2)}</span></span>
+                  <div className="flex justify-between mt-2 text-[12px] font-bold text-slate-400 font-display sentence">
+                    <span>Current: <span className="text-ink">{pbChart[pbChart.length - 1]?.value?.toFixed(2)}</span></span>
                     <span>Min: <span className="text-emerald-400">{Math.min(...pbChart.map(d => d.value)).toFixed(2)}</span></span>
                     <span>Max: <span className="text-rose-400">{Math.max(...pbChart.map(d => d.value)).toFixed(2)}</span></span>
                   </div>

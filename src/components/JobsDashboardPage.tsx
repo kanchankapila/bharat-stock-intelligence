@@ -118,7 +118,7 @@ const CronCountdown: React.FC<{ nextTimeIso: string | null }> = ({ nextTimeIso }
     <div className="flex items-center gap-1.5 font-data text-xs">
       <Clock className={cn("w-3.5 h-3.5", isExecuting ? "text-amber-400 animate-pulse" : "text-indigo-400")} />
       <span className={cn(
-        "font-black tracking-wider",
+        "font-bold",
         isExecuting ? "text-amber-400 font-extrabold animate-pulse" : "text-indigo-300"
       )}>
         {timeLeft}
@@ -263,7 +263,7 @@ export default function JobsDashboardPage() {
             className="fixed top-6 right-6 z-50 w-full max-w-sm pointer-events-auto"
           >
             <div className={cn(
-              "p-4 rounded-xl border shadow-2xl backdrop-blur-md flex items-start gap-3",
+              "p-4 rounded-xl border shadow-2xl flex items-start gap-3",
               notification.type === 'success' 
                 ? "bg-emerald-950/80 border-emerald-500/40 text-emerald-200" 
                 : "bg-rose-950/80 border-rose-500/40 text-rose-200"
@@ -276,10 +276,10 @@ export default function JobsDashboardPage() {
                 )}
               </div>
               <div className="flex-1">
-                <h4 className="text-xs font-black font-display uppercase tracking-wider font-data">
+                <h4 className="text-xs font-bold font-display font-data sentence">
                   {notification.type === 'success' ? 'Trigger Confirmed' : 'Trigger Failed'}
                 </h4>
-                <p className="text-[11px] leading-snug mt-1 font-bold text-slate-300">
+                <p className="text-[12.5px] leading-snug mt-1 font-bold text-slate-300">
                   {notification.message}
                 </p>
               </div>
@@ -307,7 +307,7 @@ export default function JobsDashboardPage() {
         {/* Global connection widget */}
         <div className="flex items-center gap-3 shrink-0 self-start md:self-center">
           <div className={cn(
-            "px-3 py-1.5 rounded-full border text-[10px] font-black font-display uppercase tracking-widest font-data flex items-center gap-2 shadow-inner transition-all",
+            "px-3 py-1.5 rounded-full border text-[12px] font-bold font-display font-data flex items-center gap-2 shadow-inner transition-all sentence",
             isRedisOffline
               ? "bg-rose-950/30 border-rose-500/30 text-rose-400"
               : isPartialOffline
@@ -348,7 +348,7 @@ export default function JobsDashboardPage() {
             <ShieldAlert className="w-8 h-8" />
           </div>
           <div>
-            <h3 className="text-sm font-black text-rose-300 font-display uppercase tracking-widest font-data">Redis Daemon Unreachable</h3>
+            <h3 className="text-sm font-bold text-rose-300 font-display font-data sentence">Redis Daemon Unreachable</h3>
             <p className="text-xs text-rose-200/70 max-w-md mt-1 font-bold">
               The application could not establish a connection to the Redis container. Please verify the `bharat_redis` Docker container is running and exposed on port 6379.
             </p>
@@ -359,7 +359,7 @@ export default function JobsDashboardPage() {
       {/* ─── Summary Metric Cards ─── */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Total Queues Card */}
-        <div className="glass p-4.5 rounded-2xl relative overflow-hidden group hover:border-slate-700/80 transition-all shadow-md">
+        <div className="glass p-4.5 rounded-2xl relative overflow-hidden group hover:border-slate-700/80 transition-all">
           <div className="flex justify-between items-start">
             <span className="v1-data-label">Configured Queues</span>
             <div className="p-1.5 bg-slate-800/40 rounded-lg text-slate-300 group-hover:text-indigo-400 transition-colors">
@@ -368,13 +368,13 @@ export default function JobsDashboardPage() {
           </div>
           <div className="mt-3 flex items-baseline gap-2">
             <span className="v1-data-value text-slate-200">{queues.length}</span>
-            <span className="text-[10px] text-slate-500 font-bold">Connected ({totalConnected})</span>
+            <span className="text-[12px] text-slate-500 font-bold">Connected ({totalConnected})</span>
           </div>
           <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-indigo-500/30 group-hover:bg-indigo-500 transition-colors" />
         </div>
 
         {/* Active Jobs Card */}
-        <div className="glass p-4.5 rounded-2xl relative overflow-hidden group hover:border-indigo-800/60 transition-all shadow-md">
+        <div className="glass p-4.5 rounded-2xl relative overflow-hidden group hover:border-indigo-800/60 transition-all">
           <div className="flex justify-between items-start">
             <span className="v1-data-label">Running Jobs</span>
             <div className="p-1.5 bg-indigo-500/10 rounded-lg text-indigo-400 animate-pulse">
@@ -383,13 +383,13 @@ export default function JobsDashboardPage() {
           </div>
           <div className="mt-3 flex items-baseline gap-2">
             <span className="v1-data-value text-indigo-300">{totals.active}</span>
-            <span className="text-[10px] text-indigo-500 font-bold">In-process thread count</span>
+            <span className="text-[12px] text-indigo-500 font-bold">In-process thread count</span>
           </div>
           <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-indigo-500/30 group-hover:bg-indigo-500 transition-colors" />
         </div>
 
         {/* Waiting / Delayed Card */}
-        <div className="glass p-4.5 rounded-2xl relative overflow-hidden group hover:border-amber-800/60 transition-all shadow-md">
+        <div className="glass p-4.5 rounded-2xl relative overflow-hidden group hover:border-amber-800/60 transition-all">
           <div className="flex justify-between items-start">
             <span className="v1-data-label">Pending Jobs</span>
             <div className="p-1.5 bg-amber-500/10 rounded-lg text-amber-400">
@@ -398,13 +398,13 @@ export default function JobsDashboardPage() {
           </div>
           <div className="mt-3 flex items-baseline gap-2">
             <span className="v1-data-value text-amber-300">{totals.waiting}</span>
-            <span className="text-[10px] text-amber-500 font-bold">Scheduled & delayed queue size</span>
+            <span className="text-[12px] text-amber-500 font-bold">Scheduled & delayed queue size</span>
           </div>
           <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-amber-500/30 group-hover:bg-amber-500 transition-colors" />
         </div>
 
         {/* Failed Jobs Card */}
-        <div className="glass p-4.5 rounded-2xl relative overflow-hidden group hover:border-rose-800/60 transition-all shadow-md">
+        <div className="glass p-4.5 rounded-2xl relative overflow-hidden group hover:border-rose-800/60 transition-all">
           <div className="flex justify-between items-start">
             <span className="v1-data-label">Failed Jobs</span>
             <div className="p-1.5 bg-rose-500/10 rounded-lg text-rose-400">
@@ -413,7 +413,7 @@ export default function JobsDashboardPage() {
           </div>
           <div className="mt-3 flex items-baseline gap-2">
             <span className="v1-data-value text-rose-400">{totals.failed}</span>
-            <span className="text-[10px] text-rose-500 font-bold">Accumulated error rows</span>
+            <span className="text-[12px] text-rose-500 font-bold">Accumulated error rows</span>
           </div>
           <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-rose-500/30 group-hover:bg-rose-500 transition-colors" />
         </div>
@@ -429,7 +429,7 @@ export default function JobsDashboardPage() {
                 Active Repeatable Cron Schedules
               </h2>
             </div>
-            <span className="text-[10px] px-2 py-0.5 rounded bg-slate-800 font-data text-slate-400 font-black">
+            <span className="text-[12px] px-2 py-0.5 rounded bg-slate-800 font-data text-slate-400 font-bold">
               {allCrons.length} JOBS REGISTERED
             </span>
           </div>
@@ -441,11 +441,11 @@ export default function JobsDashboardPage() {
                 <div key={cron.queueId + '-' + idx} className="v1-card p-3.5 flex flex-col justify-between space-y-3 relative group hover:border-slate-800 transition-all">
                   <div className="space-y-1">
                     <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-bold text-slate-300 whitespace-normal break-words leading-tight">
+                      <span className="text-[12px] font-bold text-slate-300 whitespace-normal break-words leading-tight">
                         {cron.queueLabel}
                       </span>
                       <span className={cn(
-                        "text-[8px] font-black font-display uppercase tracking-wider px-1.5 py-0.5 rounded font-data",
+                        "text-[11px] font-bold font-display sentence px-1.5 py-0.5 rounded font-data",
                         cron.category === 'data-sync' ? "bg-emerald-950/40 text-emerald-400 border border-emerald-500/20" :
                         cron.category === 'signals-analysis' ? "bg-amber-950/40 text-amber-400 border border-amber-500/20" :
                         cron.category === 'machine-learning' ? "bg-violet-950/40 text-violet-400 border border-violet-500/20" :
@@ -455,23 +455,23 @@ export default function JobsDashboardPage() {
                         {catConfig.label.split(' ')[0]}
                       </span>
                     </div>
-                    <h4 className="text-[11px] font-black text-slate-400 font-data font-display uppercase tracking-wider whitespace-normal break-words leading-tight">
+                    <h4 className="text-[12.5px] font-bold text-slate-400 font-data font-display whitespace-normal break-words leading-tight sentence">
                       {cron.jobName}
                     </h4>
                   </div>
 
                   <div className="flex items-start justify-between gap-3 border-t border-slate-800/40 pt-2 bg-slate-900/10">
                     <div className="flex flex-col gap-0.5">
-                      <span className="text-[8px] text-slate-500 font-black uppercase font-data tracking-widest">Schedule</span>
-                      <span className="text-[10px] font-bold text-slate-300 font-data whitespace-normal break-all">{cron.cron}</span>
-                      <span className="text-[9px] text-slate-500 font-bold whitespace-normal break-words">{fmtIstDateTime(cron.next)}</span>
+                      <span className="text-[11px] text-slate-500 font-bold font-data sentence">Schedule</span>
+                      <span className="text-[12px] font-bold text-slate-300 font-data whitespace-normal break-all">{cron.cron}</span>
+                      <span className="text-[11px] text-slate-500 font-bold whitespace-normal break-words">{fmtIstDateTime(cron.next)}</span>
                     </div>
 
                     <div className="flex flex-col text-right min-w-0">
-                      <span className="text-[8px] text-slate-500 font-black uppercase font-data tracking-widest">Next Execution (IST)</span>
+                      <span className="text-[11px] text-slate-500 font-bold font-data sentence">Next Execution (IST)</span>
                       <CronCountdown nextTimeIso={cron.next} />
                       <span className={cn(
-                        "text-[9px] font-black font-display uppercase tracking-wider",
+                        "text-[11px] font-bold font-display sentence",
                         cron.queueStatus === 'running' ? 'text-indigo-400' :
                         cron.queueStatus === 'queued' ? 'text-amber-400' :
                         cron.queueStatus === 'idle' ? 'text-emerald-400' :
@@ -479,7 +479,7 @@ export default function JobsDashboardPage() {
                       )}>
                         {cron.queueStatus || 'offline'}
                       </span>
-                      <span className="text-[9px] text-slate-500 whitespace-normal break-words">
+                      <span className="text-[11px] text-slate-500 whitespace-normal break-words">
                         Last success: {relFromIso(cron.queueLastSuccessAt)}
                       </span>
                     </div>
@@ -503,9 +503,9 @@ export default function JobsDashboardPage() {
                   key={cat.id}
                   onClick={() => setActiveCategory(cat.id)}
                   className={cn(
-                    "px-3 py-1.5 rounded-full text-xs font-bold font-data font-display uppercase tracking-wider transition-all whitespace-nowrap border shrink-0",
+                    "px-3 py-1.5 rounded-full text-xs font-bold font-data font-display transition-all whitespace-nowrap border shrink-0 sentence",
                     active
-                      ? "bg-indigo-600/10 border-indigo-500/50 text-indigo-400 shadow-[0_0_12px_rgba(79,70,229,0.15)] font-black"
+                      ? "bg-indigo-600/10 border-indigo-500/50 text-indigo-400 font-bold"
                       : "bg-slate-950/20 border-slate-800/80 text-slate-400 hover:text-slate-200 hover:border-slate-700"
                   )}
                 >
@@ -522,7 +522,7 @@ export default function JobsDashboardPage() {
               placeholder="Search queues by title/desc..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-slate-950/40 border border-slate-800/80 hover:border-slate-700/80 focus:border-indigo-500 focus:outline-none pl-9 pr-4 py-1.5 rounded-full text-xs font-bold text-slate-200 placeholder-slate-500 shadow-inner font-data tracking-wide"
+              className="w-full bg-slate-950/40 border border-slate-800/80 hover:border-slate-700/80 focus:border-indigo-500 focus:outline-none pl-9 pr-4 py-1.5 rounded-full text-xs font-bold text-slate-200 placeholder-slate-500 shadow-inner font-data"
             />
           </div>
         </div>
@@ -540,7 +540,7 @@ export default function JobsDashboardPage() {
                 key={item.id}
                 layoutId={`q-${item.id}`}
                 className={cn(
-                  "glass rounded-2xl border p-5 flex flex-col justify-between space-y-4 hover:shadow-xl transition-all relative group",
+                  "glass rounded-2xl border p-5 flex flex-col justify-between space-y-4 transition-all relative group",
                   isConnected 
                     ? "hover:border-indigo-500/20" 
                     : "border-slate-850 bg-slate-950/15"
@@ -563,7 +563,7 @@ export default function JobsDashboardPage() {
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <span className={cn(
-                        "text-[8px] font-black uppercase px-2 py-0.5 rounded border font-data tracking-wider",
+                        "text-[11px] font-bold sentence px-2 py-0.5 rounded border font-data",
                         item.category === 'data-sync' ? "bg-emerald-950/40 text-emerald-400 border-emerald-500/20" :
                         item.category === 'signals-analysis' ? "bg-amber-950/40 text-amber-400 border-amber-500/20" :
                         item.category === 'machine-learning' ? "bg-violet-950/40 text-violet-400 border-violet-500/20" :
@@ -572,13 +572,13 @@ export default function JobsDashboardPage() {
                       )}>
                         {catConfig.label}
                       </span>
-                      <h3 className="text-sm font-black text-slate-200 mt-1.5 uppercase font-data tracking-wide whitespace-normal break-words leading-tight">
+                      <h3 className="text-sm font-bold text-slate-200 mt-1.5 font-data whitespace-normal break-words leading-tight sentence">
                         {item.label}
                       </h3>
                     </div>
 
                     <span className={cn(
-                      "text-[8px] font-black px-1.5 py-0.5 rounded font-data font-display uppercase tracking-widest shrink-0 border",
+                      "text-[11px] font-bold px-1.5 py-0.5 rounded font-data font-display shrink-0 border sentence",
                       isConnected
                         ? "bg-emerald-950/30 border-emerald-500/20 text-emerald-400"
                         : "bg-rose-950/30 border-rose-500/20 text-rose-400 animate-pulse"
@@ -587,7 +587,7 @@ export default function JobsDashboardPage() {
                     </span>
                   </div>
 
-                  <p className="text-[11px] text-slate-400 font-bold leading-normal min-h-[34px]">
+                  <p className="text-[12.5px] text-slate-400 font-bold leading-normal min-h-[34px]">
                     {item.desc}
                   </p>
                 </div>
@@ -596,9 +596,9 @@ export default function JobsDashboardPage() {
                 <div className="grid grid-cols-5 gap-1.5 border-t border-b border-slate-800/40 py-2.5 bg-slate-900/10 px-2 rounded-xl">
                   {/* Active */}
                   <div className="text-center">
-                    <span className="block text-[8px] text-slate-500 font-black uppercase font-data tracking-wider">Active</span>
+                    <span className="block text-[11px] text-slate-500 font-bold font-data sentence">Active</span>
                     <span className={cn(
-                      "text-xs font-black font-data",
+                      "text-xs font-bold font-data",
                       item.activeCount ? "text-indigo-400 font-extrabold" : "text-slate-400"
                     )}>
                       {item.activeCount || 0}
@@ -607,25 +607,25 @@ export default function JobsDashboardPage() {
 
                   {/* Waiting */}
                   <div className="text-center">
-                    <span className="block text-[8px] text-slate-500 font-black uppercase font-data tracking-wider">Wait</span>
-                    <span className="text-xs font-black font-data text-slate-400">
+                    <span className="block text-[11px] text-slate-500 font-bold font-data sentence">Wait</span>
+                    <span className="text-xs font-bold font-data text-slate-400">
                       {item.waitingCount || 0}
                     </span>
                   </div>
 
                   {/* Delayed */}
                   <div className="text-center">
-                    <span className="block text-[8px] text-slate-500 font-black uppercase font-data tracking-wider">Delay</span>
-                    <span className="text-xs font-black font-data text-slate-400">
+                    <span className="block text-[11px] text-slate-500 font-bold font-data sentence">Delay</span>
+                    <span className="text-xs font-bold font-data text-slate-400">
                       {item.delayedCount || 0}
                     </span>
                   </div>
 
                   {/* Completed */}
                   <div className="text-center">
-                    <span className="block text-[8px] text-slate-500 font-black uppercase font-data tracking-wider">Done</span>
+                    <span className="block text-[11px] text-slate-500 font-bold font-data sentence">Done</span>
                     <span className={cn(
-                      "text-xs font-black font-data",
+                      "text-xs font-bold font-data",
                       item.completedCount ? "text-emerald-400" : "text-slate-400"
                     )}>
                       {item.completedCount || 0}
@@ -634,9 +634,9 @@ export default function JobsDashboardPage() {
 
                   {/* Failed */}
                   <div className="text-center">
-                    <span className="block text-[8px] text-slate-500 font-black uppercase font-data tracking-wider">Fail</span>
+                    <span className="block text-[11px] text-slate-500 font-bold font-data sentence">Fail</span>
                     <span className={cn(
-                      "text-xs font-black font-data",
+                      "text-xs font-bold font-data",
                       item.failedCount ? "text-rose-400 font-extrabold" : "text-slate-400"
                     )}>
                       {item.failedCount || 0}
@@ -645,23 +645,23 @@ export default function JobsDashboardPage() {
                 </div>
 
                 {/* Realtime timing telemetry */}
-                <div className="grid grid-cols-2 gap-2 text-[10px] font-data text-slate-400">
+                <div className="grid grid-cols-2 gap-2 text-[12px] font-data text-slate-400">
                   <div className="rounded-lg border border-slate-800/60 bg-slate-950/30 px-2 py-1.5">
-                    <div className="text-[8px] font-display uppercase tracking-wider text-slate-500 font-black">Current</div>
+                    <div className="text-[11px] font-display text-slate-500 font-bold sentence">Current</div>
                     <div className="font-bold text-slate-200">{item.currentStatus || 'offline'}</div>
                   </div>
                   <div className="rounded-lg border border-slate-800/60 bg-slate-950/30 px-2 py-1.5">
-                    <div className="text-[8px] font-display uppercase tracking-wider text-slate-500 font-black">Next Run (IST)</div>
+                    <div className="text-[11px] font-display text-slate-500 font-bold sentence">Next Run (IST)</div>
                     <div className="font-bold text-indigo-300">{item.nextScheduledAt ? relFromIso(item.nextScheduledAt) : 'N/A'}</div>
-                    <div className="text-[9px] text-slate-500">{fmtIstDateTime(item.nextScheduledAt)}</div>
+                    <div className="text-[11px] text-slate-500">{fmtIstDateTime(item.nextScheduledAt)}</div>
                   </div>
                   <div className="rounded-lg border border-slate-800/60 bg-slate-950/30 px-2 py-1.5">
-                    <div className="text-[8px] font-display uppercase tracking-wider text-slate-500 font-black">Last Success (IST)</div>
+                    <div className="text-[11px] font-display text-slate-500 font-bold sentence">Last Success (IST)</div>
                     <div className="font-bold text-emerald-300">{relFromIso(item.lastSuccessAt)}</div>
-                    <div className="text-[9px] text-slate-500">{fmtIstDateTime(item.lastSuccessAt)}</div>
+                    <div className="text-[11px] text-slate-500">{fmtIstDateTime(item.lastSuccessAt)}</div>
                   </div>
                   <div className="rounded-lg border border-slate-800/60 bg-slate-950/30 px-2 py-1.5">
-                    <div className="text-[8px] font-display uppercase tracking-wider text-slate-500 font-black">Typical Runtime</div>
+                    <div className="text-[11px] font-display text-slate-500 font-bold sentence">Typical Runtime</div>
                     <div className="font-bold text-slate-200">
                       p50 {fmtDuration(item.duration?.p50Ms)}
                       <span className="text-slate-500"> · p95 {fmtDuration(item.duration?.p95Ms)}</span>
@@ -671,7 +671,7 @@ export default function JobsDashboardPage() {
 
                 {/* Footer trigger controls */}
                 <div className="flex items-center justify-between pt-1">
-                  <div className="text-[9px] text-slate-500 font-bold font-data uppercase whitespace-normal break-all pr-2">
+                  <div className="text-[11px] text-slate-500 font-bold font-data whitespace-normal break-all pr-2 sentence">
                     ID: {item.id}
                   </div>
 
@@ -679,7 +679,7 @@ export default function JobsDashboardPage() {
                     disabled={!isConnected || isBusy}
                     onClick={() => handleTriggerJob(item.id)}
                     className={cn(
-                      "px-3 py-1.5 rounded-lg text-[10px] font-black font-display uppercase tracking-wider font-data flex items-center gap-1.5 transition-all cursor-pointer shadow-md select-none border",
+                      "px-3 py-1.5 rounded-lg text-[12px] font-bold font-display sentence font-data flex items-center gap-1.5 transition-all cursor-pointer select-none border",
                       isSuccess
                         ? "bg-emerald-600 border-emerald-500 text-white font-extrabold"
                         : isBusy
@@ -692,17 +692,17 @@ export default function JobsDashboardPage() {
                     {isSuccess ? (
                       <>
                         <CheckCircle2 className="w-3.5 h-3.5 animate-bounce" />
-                        <span>QUEUED</span>
+                        <span>Queued</span>
                       </>
                     ) : isBusy ? (
                       <>
                         <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                        <span>DISPATCHING</span>
+                        <span>Dispatching</span>
                       </>
                     ) : (
                       <>
                         <Play className="w-3.5 h-3.5 shrink-0" />
-                        <span>RUN NOW</span>
+                        <span>Run now</span>
                       </>
                     )}
                   </button>
@@ -715,14 +715,14 @@ export default function JobsDashboardPage() {
         {filteredQueues.length === 0 && (
           <div className="text-center py-12 v1-card">
             <SlidersHorizontal className="w-8 h-8 text-slate-650 mx-auto mb-2" />
-            <p className="text-xs text-slate-400 font-bold font-display uppercase tracking-widest">No matching queues configured</p>
+            <p className="text-xs text-slate-400 font-bold font-display sentence">No matching queues configured</p>
           </div>
         )}
       </div>
 
       {/* ─── Recent Jobs logs table (Console-styled) ─── */}
       {!isRedisOffline && allRecentJobs.length > 0 && (
-        <div className="glass rounded-2xl overflow-hidden shadow-xl border border-slate-800/80">
+        <div className="glass rounded-2xl overflow-hidden border border-slate-800/80">
           
           <div className="p-4 bg-slate-950/30 border-b border-slate-800/80 flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -731,15 +731,15 @@ export default function JobsDashboardPage() {
                 System Job Execution Stream
               </h3>
             </div>
-            <span className="text-[9px] font-black font-display uppercase tracking-wider text-slate-500 font-data">
-              REAL-TIME BUFFER
+            <span className="text-[11px] font-bold font-display text-slate-500 font-data sentence">
+              Real-time buffer
             </span>
           </div>
 
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-850 text-[9px] font-black font-display uppercase tracking-wider text-slate-400 font-data bg-slate-950/15">
+                <tr className="border-b border-slate-850 text-[11px] font-bold font-display text-slate-400 font-data bg-slate-950/15 sentence">
                   <th className="py-2.5 px-4">Time</th>
                   <th className="py-2.5 px-4">Category</th>
                   <th className="py-2.5 px-4">Queue Context</th>
@@ -767,14 +767,14 @@ export default function JobsDashboardPage() {
                         <td className="py-3 px-4 text-slate-400 font-bold whitespace-nowrap">
                           <div>{processedAt}</div>
                           {job.finishedOn ? (
-                            <div className="text-[9px] text-slate-600">done {fmtIstTime(job.finishedOn)}</div>
+                            <div className="text-[11px] text-slate-600">done {fmtIstTime(job.finishedOn)}</div>
                           ) : null}
                         </td>
 
                         {/* Category badge */}
                         <td className="py-3 px-4">
                           <span className={cn(
-                            "text-[8px] font-black px-1.5 py-0.5 rounded font-data font-display uppercase tracking-wider border",
+                            "text-[11px] font-bold px-1.5 py-0.5 rounded font-data font-display border sentence",
                             job.category === 'data-sync' ? "bg-emerald-950/40 text-emerald-400 border-emerald-500/20" :
                             job.category === 'signals-analysis' ? "bg-amber-950/40 text-amber-400 border-amber-500/20" :
                             job.category === 'machine-learning' ? "bg-violet-950/40 text-violet-400 border-violet-500/20" :
@@ -793,10 +793,10 @@ export default function JobsDashboardPage() {
                         {/* Job ID / Name */}
                         <td className="py-3 px-4">
                           <div className="flex flex-col">
-                            <span className="font-black text-slate-200 text-[11px] whitespace-normal break-words leading-tight">
+                            <span className="font-bold text-slate-200 text-[12.5px] whitespace-normal break-words leading-tight">
                               {job.name}
                             </span>
-                            <span className="text-[9px] text-slate-500 font-bold">
+                            <span className="text-[11px] text-slate-500 font-bold">
                               ID: {job.id}
                             </span>
                           </div>
@@ -805,7 +805,7 @@ export default function JobsDashboardPage() {
                         {/* State tag */}
                         <td className="py-3 px-4">
                           <span className={cn(
-                            "text-[8px] font-black px-2 py-0.5 rounded-full font-data font-display uppercase tracking-widest border",
+                            "text-[11px] font-bold px-2 py-0.5 rounded-full font-data font-display border sentence",
                             job.state === 'completed' ? "bg-emerald-950/40 border-emerald-500/20 text-emerald-400" :
                             job.state === 'failed' ? "bg-rose-950/40 border-rose-500/20 text-rose-400" :
                             job.state === 'active' ? "bg-indigo-950/40 border-indigo-500/20 text-indigo-400 animate-pulse" :
@@ -818,7 +818,7 @@ export default function JobsDashboardPage() {
                         {/* Progress */}
                         <td className="py-3 px-4">
                           {isFailed ? (
-                            <span className="text-[10px] text-rose-400 font-bold whitespace-normal break-words block leading-snug">
+                            <span className="text-[12px] text-rose-400 font-bold whitespace-normal break-words block leading-snug">
                               Err: {job.failedReason || 'Unknown error'}
                             </span>
                           ) : (
@@ -832,7 +832,7 @@ export default function JobsDashboardPage() {
                                   style={{ width: `${job.progress || (job.state === 'completed' ? 100 : 10)}%` }}
                                 />
                               </div>
-                              <span className="text-[9px] text-slate-400 font-bold">{job.progress || (job.state === 'completed' ? 100 : 0)}%</span>
+                              <span className="text-[11px] text-slate-400 font-bold">{job.progress || (job.state === 'completed' ? 100 : 0)}%</span>
                             </div>
                           )}
                         </td>
@@ -842,17 +842,17 @@ export default function JobsDashboardPage() {
                           {isFailed ? (
                             <button
                               onClick={() => setExpandedJobId(isExpanded ? null : job.id)}
-                              className="px-2.5 py-1 text-[9px] font-black font-display uppercase tracking-wider rounded border border-rose-500/20 bg-rose-950/20 text-rose-400 hover:bg-rose-500 hover:text-white transition-all flex items-center gap-1.5 ml-auto cursor-pointer"
+                              className="px-2.5 py-1 text-[11px] font-bold font-display sentence rounded border border-rose-500/20 bg-rose-950/20 text-rose-400 hover:bg-rose-500 hover:text-white transition-all flex items-center gap-1.5 ml-auto cursor-pointer"
                             >
                               <span>Traceback</span>
                               {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
                             </button>
                           ) : job.finishedOn && job.processedOn ? (
-                            <span className="text-[10px] text-slate-500 font-bold font-data">
+                            <span className="text-[12px] text-slate-500 font-bold font-data">
                               {((job.finishedOn - job.processedOn) / 1000).toFixed(2)}s
                             </span>
                           ) : (
-                            <span className="text-[10px] text-slate-500 font-data">—</span>
+                            <span className="text-[12px] text-slate-500 font-data">—</span>
                           )}
                         </td>
                       </tr>
@@ -869,15 +869,15 @@ export default function JobsDashboardPage() {
                                 transition={{ duration: 0.2 }}
                                 className="overflow-hidden bg-slate-950/70"
                               >
-                                <div className="p-4.5 font-data text-[10px] text-rose-300 leading-relaxed border-t border-rose-500/10 space-y-2">
-                                  <div className="flex items-center gap-2 text-rose-400 font-black border-b border-rose-500/10 pb-2">
+                                <div className="p-4.5 font-data text-[12px] text-rose-300 leading-relaxed border-t border-rose-500/10 space-y-2">
+                                  <div className="flex items-center gap-2 text-rose-400 font-bold border-b border-rose-500/10 pb-2">
                                     <ShieldAlert className="w-3.5 h-3.5 shrink-0" />
                                     <span>CRITICAL QUEUE EXCEPTION TRACEBACK FOR JOB: {job.id}</span>
                                   </div>
                                   <pre className="whitespace-pre-wrap select-all font-data py-2 text-slate-300 leading-normal max-h-48 overflow-y-auto hide-scrollbar">
                                     {job.failedReason || 'No traceback logs returned from parent worker thread.'}
                                   </pre>
-                                  <p className="text-[9px] text-rose-400/60 font-black">
+                                  <p className="text-[11px] text-rose-400/60 font-bold">
                                     Execution Failed On: {job.finishedOn ? new Date(job.finishedOn).toString() : 'N/A'}
                                   </p>
                                 </div>

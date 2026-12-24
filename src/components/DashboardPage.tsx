@@ -36,14 +36,14 @@ import { buildSignalBatch, refreshFailureMessage, QUEUE_UNAVAILABLE_MESSAGE, IND
 import { TermText } from './TermText';
 
 // ─── Fonts injected once ──────────────────────────────────────────────────────
-const FONT_FAMILY_DISPLAY = "'Archivo', sans-serif";
-const FONT_FAMILY_MONO = "'IBM Plex Mono', monospace";
+const FONT_FAMILY_DISPLAY = "var(--font-sans)";
+const FONT_FAMILY_MONO = "var(--font-data)";
 
 // ─── Design tokens ────────────────────────────────────────────────────────────
-const amber = '#f97316';   // saffron accent
-const emerald = '#22c55e'; // bullish
-const rose = '#ef4444';    // bearish
-const hold = '#eab308';    // hold
+const amber = '#b4531a';   // saffron accent
+const emerald = '#15794c'; // bullish
+const rose = '#bd3529';    // bearish
+const hold = '#9a620f';    // hold
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 const pct1 = (n: number | null | undefined) => (n == null ? '—' : `${n.toFixed(1)}%`);
@@ -85,7 +85,7 @@ const BreadthGauge: React.FC<{ stocks: MarketData[] }> = ({ stocks }) => {
     <div className="flex flex-col items-center">
       <svg width={140} height={100} viewBox="0 0 140 100">
         {/* Track */}
-        <path d={arcPath(1, R)} fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth={10} strokeLinecap="round" />
+        <path d={arcPath(1, R)} fill="none" stroke="rgba(19,33,43,0.06)" strokeWidth={10} strokeLinecap="round" />
         {/* Fill */}
         <motion.path
           d={arcPath(ratio, R)}
@@ -96,20 +96,19 @@ const BreadthGauge: React.FC<{ stocks: MarketData[] }> = ({ stocks }) => {
           initial={{ pathLength: 0 }}
           animate={{ pathLength: ratio }}
           transition={{ duration: 1.2, ease: 'easeOut' }}
-          style={{ filter: `drop-shadow(0 0 6px ${gaugeColor}88)` }}
         />
         {/* Centre text */}
         <text x={cx} y={cy - 4} textAnchor="middle"
-          style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 18, fontWeight: 700, fill: '#f8fafc' }}>
+          style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 18, fontWeight: 700, fill: '#13212b' }}>
           {Math.round(ratio * 100)}%
         </text>
         <text x={cx} y={cy + 13} textAnchor="middle"
-          style={{ fontFamily: FONT_FAMILY_DISPLAY, fontSize: 9, fill: '#475569', letterSpacing: 2, textTransform: 'uppercase' }}>
-          BREADTH
+          style={{ fontFamily: FONT_FAMILY_DISPLAY, fontSize: 11, fill: '#5f6e78', textTransform: 'sentence' }}>
+          Breadth
         </text>
         {/* Labels */}
-        <text x={12} y={95} style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 9, fill: rose }}>{dec}↓</text>
-        <text x={110} y={95} style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 9, fill: emerald }}>{adv}↑</text>
+        <text x={12} y={95} style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 11, fill: rose }}>{dec}↓</text>
+        <text x={110} y={95} style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 11, fill: emerald }}>{adv}↑</text>
       </svg>
     </div>
   );
@@ -124,7 +123,7 @@ const ConfidenceRing: React.FC<{ value: number; signal: string }> = ({ value, si
 
   return (
     <svg width={36} height={36} viewBox="0 0 36 36" style={{ flexShrink: 0 }}>
-      <circle cx={c} cy={c} r={r} fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth={3} />
+      <circle cx={c} cy={c} r={r} fill="none" stroke="rgba(19,33,43,0.06)" strokeWidth={3} />
       <motion.circle
         cx={c} cy={c} r={r}
         fill="none"
@@ -136,10 +135,9 @@ const ConfidenceRing: React.FC<{ value: number; signal: string }> = ({ value, si
         animate={{ strokeDashoffset: circ * (1 - pct) }}
         transition={{ duration: 0.9, ease: 'easeOut' }}
         transform={`rotate(-90 ${c} ${c})`}
-        style={{ filter: `drop-shadow(0 0 4px ${color}80)` }}
       />
       <text x={c} y={c + 4} textAnchor="middle"
-        style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 7, fill: '#cbd5e1', fontWeight: 700 }}>
+        style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 11, fill: '#2f414d', fontWeight: 700 }}>
         {value}%
       </text>
     </svg>
@@ -153,7 +151,7 @@ const SignalCard: React.FC<{
   onHistory: () => void;
 }> = ({ signal, onClick, onHistory }) => {
   const color = signal.signal === 'BUY' ? emerald : signal.signal === 'SELL' ? rose : hold;
-  const bg    = signal.signal === 'BUY' ? 'rgba(34,197,94,0.06)' : signal.signal === 'SELL' ? 'rgba(239,68,68,0.06)' : 'rgba(234,179,8,0.06)';
+  const bg    = signal.signal === 'BUY' ? 'rgba(21,121,76,0.06)' : signal.signal === 'SELL' ? 'rgba(189,53,41,0.06)' : 'rgba(154,98,15,0.06)';
 
   return (
     <motion.div
@@ -173,28 +171,28 @@ const SignalCard: React.FC<{
         <ConfidenceRing value={signal.confidence} signal={signal.signal} />
         <div className="flex-1 min-w-0">
           <div className="flex items-center justify-between gap-2">
-            <span style={{ fontFamily: FONT_FAMILY_DISPLAY, fontSize: 13, fontWeight: 700, color: '#f8fafc', letterSpacing: 1 }}>
+            <span style={{ fontFamily: FONT_FAMILY_DISPLAY, fontSize: 13, fontWeight: 700, color: '#13212b' }}>
               {signal.symbol}
             </span>
             <span style={{
-              fontFamily: FONT_FAMILY_DISPLAY, fontSize: 9, fontWeight: 700,
+              fontFamily: FONT_FAMILY_DISPLAY, fontSize: 11, fontWeight: 700,
               color, background: `${color}18`, border: `1px solid ${color}30`,
-              borderRadius: 4, padding: '1px 6px', letterSpacing: 2,
+              borderRadius: 4, padding: '1px 6px',
             }}>
               {signal.signal}
             </span>
           </div>
-          <p className="text-slate-400 truncate" style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 9, marginTop: 2 }}>
+          <p className="text-slate-400 truncate" style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 11, marginTop: 2 }}>
             {signal.reasoning?.slice(0, 48) ?? ''}…
           </p>
           <div className="flex items-center gap-3 mt-1.5">
-            <span style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 9, color: '#475569' }}>
+            <span style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 11, color: '#5f6e78' }}>
               ₹{signal.entry} <span style={{ color: emerald }}>▲{signal.target}</span>
             </span>
             <button
               onClick={(e) => { e.stopPropagation(); onHistory(); }}
               className="ml-auto flex items-center gap-1 text-slate-400 hover:text-slate-300 transition-colors"
-              style={{ fontSize: 9, fontFamily: FONT_FAMILY_DISPLAY, letterSpacing: 1 }}
+              style={{ fontSize: 11, fontFamily: FONT_FAMILY_DISPLAY }}
             >
               <History size={9} /> HIST
             </button>
@@ -214,7 +212,7 @@ export const SignalHistoryModal: React.FC<{ symbol: string; onClose: () => void 
       <motion.div
         initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
         onClick={onClose}
-        className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+        className="absolute inset-0 bg-ink/40"
       />
       <motion.div
         initial={{ opacity: 0, scale: 0.95, y: 20 }}
@@ -222,30 +220,30 @@ export const SignalHistoryModal: React.FC<{ symbol: string; onClose: () => void 
         exit={{ opacity: 0, scale: 0.95, y: 20 }}
         className="relative w-full max-w-2xl flex flex-col max-h-[85vh]"
         style={{
-          background: '#0a0b0e',
-          border: '1px solid rgba(255,255,255,0.08)',
+          background: '#ffffff',
+          border: '1px solid rgba(19,33,43,0.08)',
           borderRadius: 16,
           overflow: 'hidden',
         }}
       >
         {/* Header */}
-        <div style={{ borderBottom: '1px solid rgba(255,255,255,0.06)', padding: '16px 20px' }}
+        <div style={{ borderBottom: '1px solid rgba(19,33,43,0.06)', padding: '16px 20px' }}
           className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div style={{ width: 32, height: 32, borderRadius: 8, background: 'rgba(249,115,22,0.1)',
-              border: '1px solid rgba(249,115,22,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <div style={{ width: 32, height: 32, borderRadius: 8, background: 'rgba(180,83,26,0.1)',
+              border: '1px solid rgba(180,83,26,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <History size={14} color={amber} />
             </div>
             <div>
-              <div style={{ fontFamily: FONT_FAMILY_DISPLAY, fontSize: 16, fontWeight: 700, color: '#f8fafc', letterSpacing: 1 }}>
+              <div style={{ fontFamily: FONT_FAMILY_DISPLAY, fontSize: 16, fontWeight: 700, color: '#13212b' }}>
                 {symbol} — SIGNAL HISTORY
               </div>
-              <div style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 9, color: '#475569', marginTop: 1 }}>
-                HISTORICAL AI PERFORMANCE AUDIT
+              <div style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 11, color: '#5f6e78', marginTop: 1 }}>
+                Historical AI performance audit
               </div>
             </div>
           </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-white transition-colors">
+          <button onClick={onClose} className="text-slate-400 hover:text-ink transition-colors">
             <Plus className="w-5 h-5 rotate-45" />
           </button>
         </div>
@@ -255,7 +253,7 @@ export const SignalHistoryModal: React.FC<{ symbol: string; onClose: () => void 
           {isLoading ? (
             <div className="flex flex-col items-center justify-center py-16">
               <Activity className="w-8 h-8 animate-pulse" style={{ color: amber, opacity: 0.4 }} />
-              <p style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 10, color: '#475569', marginTop: 12, letterSpacing: 2 }}>
+              <p style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 12, color: '#5f6e78', marginTop: 12 }}>
                 SYNCING HISTORY…
               </p>
             </div>
@@ -265,17 +263,17 @@ export const SignalHistoryModal: React.FC<{ symbol: string; onClose: () => void 
                 const c = sig.type === 'BUY' ? emerald : rose;
                 return (
                   <div key={sig.id} style={{
-                    background: '#0d0f13', border: '1px solid rgba(255,255,255,0.05)',
+                    background: '#ffffff', border: '1px solid rgba(19,33,43,0.05)',
                     borderRadius: 10, padding: '12px 14px',
                   }}>
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
                         <span style={{
-                          fontFamily: FONT_FAMILY_DISPLAY, fontSize: 10, fontWeight: 700, letterSpacing: 2,
+                          fontFamily: FONT_FAMILY_DISPLAY, fontSize: 12, fontWeight: 700,
                           color: c, background: `${c}12`, border: `1px solid ${c}28`,
                           borderRadius: 4, padding: '2px 7px',
                         }}>{sig.type}</span>
-                        <span style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 9, color: '#475569' }}>
+                        <span style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 11, color: '#5f6e78' }}>
                           {sig.createdAt?.seconds
                             ? format(new Date(sig.createdAt.seconds * 1000), 'MMM dd, HH:mm')
                             : 'Recent'}
@@ -283,21 +281,20 @@ export const SignalHistoryModal: React.FC<{ symbol: string; onClose: () => void 
                       </div>
                       {sig.status && (
                         <span style={{
-                          fontFamily: FONT_FAMILY_MONO, fontSize: 9,
-                          color: sig.status === 'COMPLETED' ? emerald : sig.status === 'FAILED' ? rose : '#64748b',
-                          letterSpacing: 1,
+                          fontFamily: FONT_FAMILY_MONO, fontSize: 11,
+                          color: sig.status === 'COMPLETED' ? emerald : sig.status === 'FAILED' ? rose : '#5a6973',
                         }}>{sig.status}</span>
                       )}
                     </div>
                     {sig.reasoning && (
-                      <p style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 9, color: '#64748b', marginTop: 6, lineHeight: 1.5 }}>
+                      <p style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 11, color: '#5a6973', marginTop: 6, lineHeight: 1.5 }}>
                         {sig.reasoning}
                       </p>
                     )}
                     <div className="flex gap-4 mt-2">
-                      {sig.entry && <span style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 9, color: '#475569' }}>ENTRY ₹{sig.entry}</span>}
-                      {sig.target && <span style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 9, color: emerald }}>TGT ₹{sig.target}</span>}
-                      {sig.stopLoss && <span style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 9, color: rose }}>SL ₹{sig.stopLoss}</span>}
+                      {sig.entry && <span style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 11, color: '#5f6e78' }}>ENTRY ₹{sig.entry}</span>}
+                      {sig.target && <span style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 11, color: emerald }}>TGT ₹{sig.target}</span>}
+                      {sig.stopLoss && <span style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 11, color: rose }}>SL ₹{sig.stopLoss}</span>}
                     </div>
                   </div>
                 );
@@ -305,9 +302,9 @@ export const SignalHistoryModal: React.FC<{ symbol: string; onClose: () => void 
             </div>
           ) : (
             <div className="flex flex-col items-center justify-center py-16">
-              <BarChart2 size={28} style={{ color: '#e2e8f0' }} />
-              <p style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 10, color: '#64748b', marginTop: 10, letterSpacing: 2 }}>
-                NO HISTORY FOUND
+              <BarChart2 size={28} style={{ color: '#2f414d' }} />
+              <p style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 12, color: '#5a6973', marginTop: 10 }}>
+                No history found
               </p>
             </div>
           )}
@@ -326,24 +323,23 @@ const KpiChip: React.FC<{
   accent?: string;
   icon?: React.ReactNode;
 }> = ({ label, value, sub, up, accent = amber, icon }) => (
-  <div className="glass shadow-[0_4px_20px_rgba(0,0,0,0.02)] border border-slate-800/50 border-t-2" style={{
+  <div className="glass border border-slate-800/50" style={{
     flex: 1, minWidth: 0,
-    borderTopColor: accent,
     borderRadius: 10,
     padding: '12px 16px',
     display: 'flex', flexDirection: 'column', gap: 4,
   }}>
-    <div className="flex items-center gap-1.5" style={{ fontFamily: FONT_FAMILY_DISPLAY, fontSize: 9, color: '#64748b', letterSpacing: 3, textTransform: 'uppercase' }}>
+    <div className="flex items-center gap-1.5" style={{ fontFamily: FONT_FAMILY_DISPLAY, fontSize: 11, color: '#5a6973', textTransform: 'sentence' }}>
       {icon}
       {label}
     </div>
-    <div style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 18, fontWeight: 700, color: '#f8fafc', letterSpacing: -0.5 }}>
+    <div style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 18, fontWeight: 700, color: '#13212b', letterSpacing: -0.5 }}>
       {value}
     </div>
     {sub !== undefined && (
       <div style={{
-        fontFamily: FONT_FAMILY_MONO, fontSize: 10,
-        color: up === true ? emerald : up === false ? rose : '#64748b',
+        fontFamily: FONT_FAMILY_MONO, fontSize: 12,
+        color: up === true ? emerald : up === false ? rose : '#5a6973',
       }}>
         {sub}
       </div>
@@ -354,14 +350,12 @@ const KpiChip: React.FC<{
 // ─── SectionLabel ─────────────────────────────────────────────────────────────
 const SectionLabel: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <div style={{
-    fontFamily: FONT_FAMILY_DISPLAY, fontSize: 9, fontWeight: 700,
-    color: '#64748b', letterSpacing: 4, textTransform: 'uppercase',
+    fontFamily: FONT_FAMILY_DISPLAY, fontSize: 11, fontWeight: 700,
+    color: '#5a6973',
     marginBottom: 10,
     display: 'flex', alignItems: 'center', gap: 6,
   }}>
-    <span style={{ display: 'inline-block', width: 16, height: 1, background: '#64748b' }} />
     {children}
-    <span style={{ display: 'inline-block', flex: 1, height: 1, background: 'rgba(255,255,255,0.04)' }} />
   </div>
 );
 
@@ -505,7 +499,7 @@ const DashboardPage: React.FC<DashboardPageProps> = ({
   const vixChangeKnown = vixResult?.change_per != null;
   const vixTrending = (vixResult?.change_per ?? 0) >= 0;
   // Falling VIX is bullish (emerald), Rising VIX is bearish (rose)
-  const vixColor = !vixChangeKnown ? '#64748b' : !vixTrending ? emerald : rose;
+  const vixColor = !vixChangeKnown ? '#5a6973' : !vixTrending ? emerald : rose;
 
   const vixMin = vixGraphData.length ? Math.min(...vixGraphData.map(d => d.value)) * 0.98 : 'auto';
   const vixMax = vixGraphData.length ? Math.max(...vixGraphData.map(d => d.value)) * 1.02 : 'auto';
@@ -529,23 +523,23 @@ const DashboardPage: React.FC<DashboardPageProps> = ({
         style={{
           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
           width: '100%', marginBottom: 12, padding: '10px 16px',
-          background: 'linear-gradient(90deg, rgba(79,70,229,0.15), rgba(59,130,246,0.08))',
-          border: '1px solid rgba(99,102,241,0.3)', borderRadius: 10,
+          background: 'linear-gradient(90deg, rgba(11,92,115,0.15), rgba(47,110,163,0.08))',
+          border: '1px solid rgba(11,92,115,0.3)', borderRadius: 10,
           cursor: 'pointer', textAlign: 'left',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <Gauge size={16} color="#818cf8" />
+          <Gauge size={16} color="#0b5c73" />
           <div>
-            <div style={{ fontSize: 12, fontWeight: 700, color: '#e2e8f0' }}>
+            <div style={{ fontSize: 13, fontWeight: 700, color: '#2f414d' }}>
               Try the new Market Command Center
             </div>
-            <div style={{ fontSize: 10, color: '#94a3b8', marginTop: 1 }}>
+            <div style={{ fontSize: 12, color: '#4a5a65', marginTop: 1 }}>
               Regime/breadth header, pre-market briefing, F&amp;O read, sector rotation — the next-gen dashboard
             </div>
           </div>
         </div>
-        <ArrowUpRight size={14} color="#818cf8" style={{ flexShrink: 0 }} />
+        <ArrowUpRight size={14} color="#0b5c73" style={{ flexShrink: 0 }} />
       </button>
 
       {/* ── Top Picks entry point ────────────────────────────────────────
@@ -558,23 +552,23 @@ const DashboardPage: React.FC<DashboardPageProps> = ({
         style={{
           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
           width: '100%', marginBottom: 12, padding: '10px 16px',
-          background: 'linear-gradient(90deg, rgba(16,185,129,0.15), rgba(5,150,105,0.08))',
-          border: '1px solid rgba(16,185,129,0.3)', borderRadius: 10,
+          background: 'linear-gradient(90deg, rgba(21,121,76,0.15), rgba(21,121,76,0.08))',
+          border: '1px solid rgba(21,121,76,0.3)', borderRadius: 10,
           cursor: 'pointer', textAlign: 'left',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <TrendingUp size={16} color="#34d399" />
+          <TrendingUp size={16} color="#15794c" />
           <div>
-            <div style={{ fontSize: 12, fontWeight: 700, color: '#e2e8f0' }}>
+            <div style={{ fontSize: 13, fontWeight: 700, color: '#2f414d' }}>
               View Top Picks — Buy-rated names (conviction mirrors the rating)
             </div>
-            <div style={{ fontSize: 10, color: '#94a3b8', marginTop: 1 }}>
+            <div style={{ fontSize: 12, color: '#4a5a65', marginTop: 1 }}>
               S/A-tier Buy calls plus gated intraday picks, instead of scanning every screener page
             </div>
           </div>
         </div>
-        <ArrowUpRight size={14} color="#34d399" style={{ flexShrink: 0 }} />
+        <ArrowUpRight size={14} color="#15794c" style={{ flexShrink: 0 }} />
       </button>
 
       {/* ── Row 0: Market Indices Strip ─────────────────────────────────── */}
@@ -605,7 +599,7 @@ const DashboardPage: React.FC<DashboardPageProps> = ({
           value={isGenerating ? `${queueProgress?.completed ?? 0}/${queueProgress?.total ?? 0}` : 'IDLE'}
           sub={isGenerating ? 'Analysing…' : 'Ready'}
           up={null}
-          accent={isGenerating ? amber : '#e2e8f0'}
+          accent={isGenerating ? amber : '#2f414d'}
           icon={<Radio size={9} />}
         />
         {/* 15d trade win rate per side of the published signal geometry: share of resolved trades whose net,
@@ -635,28 +629,27 @@ const DashboardPage: React.FC<DashboardPageProps> = ({
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
 
           {/* Breadth gauge */}
-          <div className="glass shadow-[0_4px_20px_rgba(0,0,0,0.02)] border border-slate-800/50 border-t-2" style={{
-            borderTopColor: amber,
+          <div className="glass border border-slate-800/50" style={{
             borderRadius: 10,
             padding: '14px 10px',
           }}>
             <SectionLabel><TermText>Breadth</TermText></SectionLabel>
             <BreadthGauge stocks={stocks} />
             <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 8 }}>
-              <div style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 9, color: emerald }}>
+              <div style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 11, color: emerald }}>
                 ADV {advancers}
               </div>
-              <div style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 9, color: '#475569' }}>
+              <div style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 11, color: '#5f6e78' }}>
                 UNCH {stocks.length - advancers - decliners}
               </div>
-              <div style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 9, color: rose }}>
+              <div style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 11, color: rose }}>
                 DEC {decliners}
               </div>
             </div>
           </div>
 
           {/* Top movers */}
-          <div className="glass border border-slate-800/50 shadow-[0_4px_20px_rgba(0,0,0,0.02)]" style={{
+          <div className="glass border border-slate-800/50" style={{
             borderRadius: 10,
             padding: '14px 12px',
             flex: 1,
@@ -669,21 +662,21 @@ const DashboardPage: React.FC<DashboardPageProps> = ({
                   onClick={() => onSelectStock(s.symbol)}
                   style={{
                     display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                    background: 'rgba(34,197,94,0.04)', border: '1px solid rgba(34,197,94,0.1)',
+                    background: 'rgba(21,121,76,0.04)', border: '1px solid rgba(21,121,76,0.1)',
                     borderRadius: 6, padding: '5px 8px', cursor: 'pointer',
                   }}
                 >
-                  <span style={{ fontFamily: FONT_FAMILY_DISPLAY, fontSize: 11, fontWeight: 700, color: '#e2e8f0', letterSpacing: 0.5 }}>
+                  <span style={{ fontFamily: FONT_FAMILY_DISPLAY, fontSize: 12.5, fontWeight: 700, color: '#2f414d', letterSpacing: 0.5 }}>
                     {s.symbol}
                   </span>
-                  <span style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 10, color: emerald }}>
+                  <span style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 12, color: emerald }}>
                     {fmtPct(s.changePct)}
                   </span>
                 </button>
               ))}
             </div>
 
-            <div style={{ margin: '10px 0 8px', height: 1, background: 'rgba(255,255,255,0.04)' }} />
+            <div style={{ margin: '10px 0 8px', height: 1, background: 'rgba(19,33,43,0.04)' }} />
 
             <SectionLabel>Top Losers</SectionLabel>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
@@ -693,14 +686,14 @@ const DashboardPage: React.FC<DashboardPageProps> = ({
                   onClick={() => onSelectStock(s.symbol)}
                   style={{
                     display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                    background: 'rgba(239,68,68,0.04)', border: '1px solid rgba(239,68,68,0.1)',
+                    background: 'rgba(189,53,41,0.04)', border: '1px solid rgba(189,53,41,0.1)',
                     borderRadius: 6, padding: '5px 8px', cursor: 'pointer',
                   }}
                 >
-                  <span style={{ fontFamily: FONT_FAMILY_DISPLAY, fontSize: 11, fontWeight: 700, color: '#e2e8f0', letterSpacing: 0.5 }}>
+                  <span style={{ fontFamily: FONT_FAMILY_DISPLAY, fontSize: 12.5, fontWeight: 700, color: '#2f414d', letterSpacing: 0.5 }}>
                     {s.symbol}
                   </span>
-                  <span style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 10, color: rose }}>
+                  <span style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 12, color: rose }}>
                     {fmtPct(s.changePct)}
                   </span>
                 </button>
@@ -713,8 +706,7 @@ const DashboardPage: React.FC<DashboardPageProps> = ({
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
 
           {/* Nifty chart */}
-          <div className="glass border border-slate-800/50 border-t-2 shadow-[0_4px_20px_rgba(0,0,0,0.02)]" style={{
-            borderTopColor: chartColor,
+          <div className="glass border border-slate-800/50" style={{
             borderRadius: 10,
             padding: '14px 16px',
           }}>
@@ -722,14 +714,14 @@ const DashboardPage: React.FC<DashboardPageProps> = ({
               <div>
                 <SectionLabel>NIFTY 50 — 30D</SectionLabel>
                 {graphData.length > 0 && (
-                  <div style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 22, fontWeight: 700, color: '#f8fafc', lineHeight: 1 }}>
+                  <div style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 22, fontWeight: 700, color: '#13212b', lineHeight: 1 }}>
                     {graphData[graphData.length - 1].value.toLocaleString('en-IN', { maximumFractionDigits: 0 })}
                   </div>
                 )}
               </div>
               {graphData.length > 1 && (
                 <div style={{
-                  fontFamily: FONT_FAMILY_MONO, fontSize: 11,
+                  fontFamily: FONT_FAMILY_MONO, fontSize: 12.5,
                   color: chartTrending ? emerald : rose,
                   display: 'flex', alignItems: 'center', gap: 4,
                 }}>
@@ -754,7 +746,7 @@ const DashboardPage: React.FC<DashboardPageProps> = ({
                   <Tooltip
                     contentStyle={{
                       background: '#ffffff', border: '1px solid rgba(0,0,0,0.08)',
-                      borderRadius: 8, fontFamily: FONT_FAMILY_MONO, fontSize: 10, color: '#f8fafc',
+                      borderRadius: 8, fontFamily: FONT_FAMILY_MONO, fontSize: 12, color: '#13212b',
                     }}
                     formatter={(v: any) => [v.toLocaleString('en-IN', { maximumFractionDigits: 0 }), 'Nifty']}
                     labelFormatter={() => ''}
@@ -775,20 +767,19 @@ const DashboardPage: React.FC<DashboardPageProps> = ({
 
           {/* VIX chart */}
           {vixResult && (
-            <div className="glass border border-slate-800/50 border-t-2 shadow-[0_4px_20px_rgba(0,0,0,0.02)]" style={{
-              borderTopColor: vixColor,
+            <div className="glass border border-slate-800/50" style={{
               borderRadius: 10,
               padding: '14px 16px',
             }}>
               <div className="flex items-center justify-between" style={{ marginBottom: 12 }}>
                 <div>
-                  <SectionLabel><TermText>INDIA VIX</TermText></SectionLabel>
-                  <div style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 22, fontWeight: 700, color: '#f8fafc', lineHeight: 1 }}>
+                  <SectionLabel><TermText>India VIX</TermText></SectionLabel>
+                  <div style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 22, fontWeight: 700, color: '#13212b', lineHeight: 1 }}>
                     {vixResult.last_trade_price?.toFixed(2)}
                   </div>
                 </div>
                 <div style={{
-                  fontFamily: FONT_FAMILY_MONO, fontSize: 11,
+                  fontFamily: FONT_FAMILY_MONO, fontSize: 12.5,
                   color: vixColor,
                   display: 'flex', alignItems: 'center', gap: 4,
                 }}>
@@ -812,7 +803,7 @@ const DashboardPage: React.FC<DashboardPageProps> = ({
                     <Tooltip
                       contentStyle={{
                         background: '#ffffff', border: '1px solid rgba(0,0,0,0.08)',
-                        borderRadius: 8, fontFamily: FONT_FAMILY_MONO, fontSize: 10, color: '#f8fafc',
+                        borderRadius: 8, fontFamily: FONT_FAMILY_MONO, fontSize: 12, color: '#13212b',
                       }}
                       formatter={(v: any) => [v.toFixed(2), 'VIX']}
                       labelFormatter={() => ''}
@@ -833,7 +824,7 @@ const DashboardPage: React.FC<DashboardPageProps> = ({
           )}
 
           {/* Sector Heatmap */}
-          <div className="glass border border-slate-800/50 shadow-[0_4px_20px_rgba(0,0,0,0.02)]" style={{
+          <div className="glass border border-slate-800/50" style={{
             borderRadius: 10,
             padding: '14px 16px',
             flex: 1,
@@ -847,8 +838,7 @@ const DashboardPage: React.FC<DashboardPageProps> = ({
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
 
           {/* AI Signals */}
-          <div className="glass border border-slate-800/50 border-t-2 shadow-[0_4px_20px_rgba(0,0,0,0.02)]" style={{
-            borderTopColor: amber,
+          <div className="glass border border-slate-800/50" style={{
             borderRadius: 10,
             padding: '14px 12px',
             flex: 1,
@@ -862,8 +852,8 @@ const DashboardPage: React.FC<DashboardPageProps> = ({
                 onClick={handleGenerateSignals}
                 disabled={isGenerating}
                 style={{
-                  fontFamily: FONT_FAMILY_MONO, fontSize: 8, letterSpacing: 2,
-                  color: isGenerating ? '#64748b' : amber,
+                  fontFamily: FONT_FAMILY_MONO, fontSize: 11,
+                  color: isGenerating ? '#5a6973' : amber,
                   background: 'transparent', border: 'none', cursor: isGenerating ? 'not-allowed' : 'pointer',
                   display: 'flex', alignItems: 'center', gap: 4,
                 }}
@@ -874,7 +864,7 @@ const DashboardPage: React.FC<DashboardPageProps> = ({
             </div>
 
             {refreshError && (
-              <div role="alert" style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 9, color: '#f87171', marginBottom: 8, letterSpacing: 1 }}>
+              <div role="alert" style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 11, color: '#bd3529', marginBottom: 8 }}>
                 {refreshError}
               </div>
             )}
@@ -889,7 +879,7 @@ const DashboardPage: React.FC<DashboardPageProps> = ({
                     transition={{ duration: 0.4 }}
                   />
                 </div>
-                <div style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 8, color: '#64748b', marginTop: 3, textAlign: 'right' }}>
+                <div style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 11, color: '#5a6973', marginTop: 3, textAlign: 'right' }}>
                   {queueProgress.completed}/{queueProgress.total}
                 </div>
               </div>
@@ -908,7 +898,7 @@ const DashboardPage: React.FC<DashboardPageProps> = ({
               ) : (
                 <div className="flex flex-col items-center justify-center py-12">
                   <Zap size={24} style={{ color: `${amber}33` }} />
-                  <p style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 9, color: '#64748b', marginTop: 10, letterSpacing: 2 }}>
+                  <p style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 11, color: '#5a6973', marginTop: 10 }}>
                     {/* aiSignals only fill after an on-demand Refresh run -- "ENGINE INITIALISING"
                         claimed work in progress while nothing was running (AF-20260930-45). */}
                     {isGenerating ? 'GENERATING…' : 'NO SIGNALS THIS SESSION — PRESS REFRESH'}
@@ -919,7 +909,7 @@ const DashboardPage: React.FC<DashboardPageProps> = ({
           </div>
 
           {/* Latest News */}
-          <div className="glass border border-slate-800/50 shadow-[0_4px_20px_rgba(0,0,0,0.02)]" style={{
+          <div className="glass border border-slate-800/50" style={{
             borderRadius: 10,
             padding: '14px 12px',
           }}>
@@ -929,14 +919,14 @@ const DashboardPage: React.FC<DashboardPageProps> = ({
                 <div key={item.id} style={{ borderBottom: '1px solid rgba(0,0,0,0.05)', paddingBottom: 8 }}>
                   <div className="flex items-center gap-2" style={{ marginBottom: 3 }}>
                     <span style={{
-                      fontFamily: FONT_FAMILY_MONO, fontSize: 8, letterSpacing: 1,
-                      color: item.category === 'Economy' ? '#f59e0b' : item.category === 'Stock' ? '#60a5fa' : '#a78bfa',
-                      background: item.category === 'Economy' ? 'rgba(245,158,11,0.1)' : item.category === 'Stock' ? 'rgba(96,165,250,0.1)' : 'rgba(167,139,250,0.1)',
+                      fontFamily: FONT_FAMILY_MONO, fontSize: 11,
+                      color: item.category === 'Economy' ? '#9a620f' : item.category === 'Stock' ? '#2f6ea3' : '#64508f',
+                      background: item.category === 'Economy' ? 'rgba(154,98,15,0.1)' : item.category === 'Stock' ? 'rgba(47,110,163,0.1)' : 'rgba(167,139,250,0.1)',
                       padding: '1px 5px', borderRadius: 3,
                     }}>{item.category}</span>
-                    <span style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 8, color: '#64748b' }}>{item.time}</span>
+                    <span style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 11, color: '#5a6973' }}>{item.time}</span>
                   </div>
-                  <p style={{ fontFamily: FONT_FAMILY_DISPLAY, fontSize: 11, fontWeight: 600, color: '#64748b', lineHeight: 1.4, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+                  <p style={{ fontFamily: FONT_FAMILY_DISPLAY, fontSize: 12.5, fontWeight: 600, color: '#5a6973', lineHeight: 1.4, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
                     {item.title}
                   </p>
                 </div>
@@ -956,7 +946,7 @@ const DashboardPage: React.FC<DashboardPageProps> = ({
         <V1FnOMicrostructureWidget onSelectStock={onSelectStock} />
         <V1TradeRiskCalculatorWidget />
       </div>
-      <div className="glass border border-slate-800/50 shadow-[0_4px_20px_rgba(0,0,0,0.02)]" style={{ borderRadius: 10, padding: '10px 16px', marginBottom: 12 }}>
+      <div className="glass border border-slate-800/50" style={{ borderRadius: 10, padding: '10px 16px', marginBottom: 12 }}>
         <MarketMoodGauge />
       </div>
 
@@ -982,91 +972,91 @@ const DashboardPage: React.FC<DashboardPageProps> = ({
         <KpiChip
           label="Graded Signals"
           value={perfDashboard?.overall?.total_signals != null ? String(perfDashboard.overall.total_signals) : '—'}
-          accent="#64748b"
+          accent="#5a6973"
           icon={<Radio size={11} />}
         />
         <KpiChip
           label="Alpha vs Nifty 50"
           value={perfDashboard?.overall?.alpha_vs_nifty != null ? `${perfDashboard.overall.alpha_vs_nifty >= 0 ? '+' : ''}${perfDashboard.overall.alpha_vs_nifty.toFixed(2)}%` : '—'}
-          accent={perfDashboard?.overall?.alpha_vs_nifty != null ? (perfDashboard.overall.alpha_vs_nifty >= 0 ? emerald : rose) : '#64748b'}
+          accent={perfDashboard?.overall?.alpha_vs_nifty != null ? (perfDashboard.overall.alpha_vs_nifty >= 0 ? emerald : rose) : '#5a6973'}
           icon={<BarChart2 size={11} />}
         />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-[2fr_1fr] gap-2.5 mb-3 [&>*]:min-w-0">
-        <div className="glass border border-slate-800/50 shadow-[0_4px_20px_rgba(0,0,0,0.02)]" style={{ borderRadius: 10, padding: '14px 16px' }}>
+        <div className="glass border border-slate-800/50" style={{ borderRadius: 10, padding: '14px 16px' }}>
           <SectionLabel>FII &amp; DII Daily Flow</SectionLabel>
           {fiiDiiFlowData.length > 0 ? (
             <div style={{ height: 220 }}>
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={fiiDiiFlowData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" vertical={false} />
-                  <XAxis dataKey="date" tick={{ fill: '#64748b', fontSize: 9 }} />
-                  <YAxis tick={{ fill: '#64748b', fontSize: 9 }} />
-                  <Tooltip contentStyle={{ backgroundColor: '#0d1117', border: '1px solid #1e293b' }} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(19,33,43,0.04)" vertical={false} />
+                  <XAxis dataKey="date" tick={{ fill: '#5a6973', fontSize: 11 }} />
+                  <YAxis tick={{ fill: '#5a6973', fontSize: 11 }} />
+                  <Tooltip contentStyle={{ backgroundColor: '#ffffff', border: '1px solid #dde5e9' }} />
                   <Bar dataKey="FII" fill={rose} radius={[2, 2, 0, 0]} name="FII Net" />
                   <Bar dataKey="DII" fill={emerald} radius={[2, 2, 0, 0]} name="DII Net" />
                 </BarChart>
               </ResponsiveContainer>
             </div>
-          ) : <div style={{ height: 220, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#64748b', fontSize: 10 }}>No flow data</div>}
+          ) : <div style={{ height: 220, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#5a6973', fontSize: 12 }}>No flow data</div>}
         </div>
-        <div className="glass border border-slate-800/50 shadow-[0_4px_20px_rgba(0,0,0,0.02)]" style={{ borderRadius: 10, padding: '14px 16px' }}>
+        <div className="glass border border-slate-800/50" style={{ borderRadius: 10, padding: '14px 16px' }}>
           <SectionLabel>Feature Importances</SectionLabel>
           {featureImportanceData.length > 0 ? (
             <div style={{ height: 220 }}>
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={featureImportanceData} layout="vertical">
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" horizontal={false} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(19,33,43,0.04)" horizontal={false} />
                   <XAxis type="number" hide />
-                  <YAxis dataKey="name" type="category" tick={{ fill: '#94a3b8', fontSize: 7 }} width={90} />
-                  <Tooltip contentStyle={{ backgroundColor: '#0d1117', border: '1px solid #1e293b' }} />
-                  <Bar dataKey="Weight" fill="#8a2be2" radius={[0, 2, 2, 0]} name="Weight %" />
+                  <YAxis dataKey="name" type="category" tick={{ fill: '#4a5a65', fontSize: 11 }} width={90} />
+                  <Tooltip contentStyle={{ backgroundColor: '#ffffff', border: '1px solid #dde5e9' }} />
+                  <Bar dataKey="Weight" fill="#64508f" radius={[0, 2, 2, 0]} name="Weight %" />
                 </BarChart>
               </ResponsiveContainer>
             </div>
-          ) : <div style={{ height: 220, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#64748b', fontSize: 10 }}>No features loaded</div>}
+          ) : <div style={{ height: 220, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#5a6973', fontSize: 12 }}>No features loaded</div>}
         </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 mb-3 [&>*]:min-w-0">
-        <div className="glass border border-slate-800/50 shadow-[0_4px_20px_rgba(0,0,0,0.02)]" style={{ borderRadius: 10, padding: '14px 16px' }}>
+        <div className="glass border border-slate-800/50" style={{ borderRadius: 10, padding: '14px 16px' }}>
           <SectionLabel>Active Model Registry</SectionLabel>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             {(perfDashboard?.latestModel ?? []).map((m: any, i: number) => (
-              <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 10px', borderRadius: 8, background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.04)' }}>
+              <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 10px', borderRadius: 8, background: 'rgba(19,33,43,0.02)', border: '1px solid rgba(19,33,43,0.04)' }}>
                 <div>
-                  <div style={{ fontSize: 11, fontWeight: 700, color: '#e2e8f0' }}>{m.model_name}</div>
-                  <div style={{ fontSize: 9, color: '#64748b', textTransform: 'uppercase' }}>{m.model_type}</div>
+                  <div style={{ fontSize: 12.5, fontWeight: 700, color: '#2f414d' }}>{m.model_name}</div>
+                  <div style={{ fontSize: 11, color: '#5a6973', textTransform: 'sentence' }}>{m.model_type}</div>
                 </div>
                 <div style={{ textAlign: 'right' }}>
-                  <div style={{ fontSize: 11, fontWeight: 700, color: '#818cf8' }}>AUC: {m.cv_roc_auc != null ? m.cv_roc_auc.toFixed(3) : 'N/A'}</div>
-                  <div style={{ fontSize: 9, color: '#64748b' }}>{m.training_samples} samples</div>
+                  <div style={{ fontSize: 12.5, fontWeight: 700, color: '#0b5c73' }}>AUC: {m.cv_roc_auc != null ? m.cv_roc_auc.toFixed(3) : 'N/A'}</div>
+                  <div style={{ fontSize: 11, color: '#5a6973' }}>{m.training_samples} samples</div>
                 </div>
               </div>
             ))}
             {(!perfDashboard?.latestModel || perfDashboard.latestModel.length === 0) && (
-              <div style={{ fontSize: 10, color: '#64748b', textAlign: 'center', padding: '12px 0' }}>No models registered</div>
+              <div style={{ fontSize: 12, color: '#5a6973', textAlign: 'center', padding: '12px 0' }}>No models registered</div>
             )}
           </div>
         </div>
-        <div className="glass border border-slate-800/50 shadow-[0_4px_20px_rgba(0,0,0,0.02)]" style={{ borderRadius: 10, padding: '14px 16px' }}>
+        <div className="glass border border-slate-800/50" style={{ borderRadius: 10, padding: '14px 16px' }}>
           <SectionLabel>Top Strategy Performance</SectionLabel>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             {(perfDashboard?.topSignals ?? []).map((s: any, i: number) => (
-              <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 10px', borderRadius: 8, background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.04)' }}>
+              <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 10px', borderRadius: 8, background: 'rgba(19,33,43,0.02)', border: '1px solid rgba(19,33,43,0.04)' }}>
                 <div>
-                  <div style={{ fontSize: 11, fontWeight: 700, color: '#e2e8f0', textTransform: 'uppercase' }}>{s.strategy_name?.replace(/_/g, ' ')}</div>
-                  <div style={{ fontSize: 9, color: '#64748b' }}>{s.total_signals} total signals</div>
+                  <div style={{ fontSize: 12.5, fontWeight: 700, color: '#2f414d', textTransform: 'sentence' }}>{s.strategy_name?.replace(/_/g, ' ')}</div>
+                  <div style={{ fontSize: 11, color: '#5a6973' }}>{s.total_signals} total signals</div>
                 </div>
                 <div style={{ textAlign: 'right' }}>
-                  <div style={{ fontSize: 11, fontWeight: 700, color: emerald }}>{s.win_rate != null ? `${(s.win_rate * 100).toFixed(1)}% WR` : '—'}</div>
-                  <div style={{ fontSize: 9, color: '#64748b' }}>Sharpe: {s.sharpe_ratio != null ? s.sharpe_ratio.toFixed(2) : 'N/A'}</div>
+                  <div style={{ fontSize: 12.5, fontWeight: 700, color: emerald }}>{s.win_rate != null ? `${(s.win_rate * 100).toFixed(1)}% WR` : '—'}</div>
+                  <div style={{ fontSize: 11, color: '#5a6973' }}>Sharpe: {s.sharpe_ratio != null ? s.sharpe_ratio.toFixed(2) : 'N/A'}</div>
                 </div>
               </div>
             ))}
             {(!perfDashboard?.topSignals || perfDashboard.topSignals.length === 0) && (
-              <div style={{ fontSize: 10, color: '#64748b', textAlign: 'center', padding: '12px 0' }}>No strategy data</div>
+              <div style={{ fontSize: 12, color: '#5a6973', textAlign: 'center', padding: '12px 0' }}>No strategy data</div>
             )}
           </div>
         </div>
@@ -1074,11 +1064,11 @@ const DashboardPage: React.FC<DashboardPageProps> = ({
 
       {/* ── Row 3: Index Overview + Global Markets ────────────────────────── */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 mb-3 [&>*]:min-w-0">
-        <div className="glass border border-slate-800/50 shadow-[0_4px_20px_rgba(0,0,0,0.02)]" style={{ borderRadius: 10, padding: '14px 16px' }}>
+        <div className="glass border border-slate-800/50" style={{ borderRadius: 10, padding: '14px 16px' }}>
           <SectionLabel>Index Overview</SectionLabel>
           <IndexOverview onSelectIndex={onSelectIndex} />
         </div>
-        <div className="glass border border-slate-800/50 shadow-[0_4px_20px_rgba(0,0,0,0.02)]" style={{ borderRadius: 10, padding: '14px 16px' }}>
+        <div className="glass border border-slate-800/50" style={{ borderRadius: 10, padding: '14px 16px' }}>
           <SectionLabel>Global Markets</SectionLabel>
           <GlobalMarkets />
         </div>
@@ -1092,7 +1082,7 @@ const DashboardPage: React.FC<DashboardPageProps> = ({
 
       {/* ── Row 3.5: Activity Feed — reverse-chronological signals + news, so a trader can
           scan "what happened, in order" right from the landing page. ────────────────────── */}
-      <div className="glass border border-slate-800/50 shadow-[0_4px_20px_rgba(0,0,0,0.02)]" style={{ borderRadius: 10, padding: '14px 16px', marginBottom: 12 }}>
+      <div className="glass border border-slate-800/50" style={{ borderRadius: 10, padding: '14px 16px', marginBottom: 12 }}>
         <SectionLabel>Activity Feed</SectionLabel>
         <ActivityFeed onSelectStock={onSelectStock} />
       </div>

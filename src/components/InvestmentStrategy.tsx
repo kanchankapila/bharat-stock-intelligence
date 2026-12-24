@@ -36,10 +36,10 @@ const ScannerPanel: React.FC<{ scanner: ScannerKey; onSelectStock: (symbol: stri
           className="text-left v1-card hover:border-indigo-500/50 transition-colors p-3"
         >
           <div className="flex justify-between items-center">
-            <span className="font-black text-white">{r.symbol}</span>
-            <span className="text-lg font-black text-indigo-400">{r.score ?? r.rsi}</span>
+            <span className="font-bold text-ink">{r.symbol}</span>
+            <span className="text-lg font-bold text-indigo-400">{r.score ?? r.rsi}</span>
           </div>
-          <div className="flex flex-wrap gap-1.5 mt-2 text-[10px] text-slate-400">
+          <div className="flex flex-wrap gap-1.5 mt-2 text-[12px] text-slate-400">
             {r.classification && <span className="px-1.5 py-0.5 rounded bg-slate-800">{r.classification}</span>}
             {r.sector && <span className="px-1.5 py-0.5 rounded bg-slate-800">{r.sector}</span>}
             {r.rsi != null && r.score != null && <span className="px-1.5 py-0.5 rounded bg-slate-800">RSI {r.rsi}</span>}
@@ -84,12 +84,12 @@ export function InvestmentStrategy({ onSelectStock }: { onSelectStock: (symbol: 
         </div>
         
         {/* Tabs */}
-        <div className="flex items-center gap-2 glass/50 p-1 rounded-xl border border-slate-800/50">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => setActiveTab('INVESTMENT')}
             className={cn(
               "px-4 py-2 rounded-lg text-sm font-bold transition-all flex items-center gap-2",
-              activeTab === 'INVESTMENT' ? "bg-indigo-600 text-white shadow-lg shadow-indigo-500/20" : "text-slate-400 hover:text-white"
+              activeTab === 'INVESTMENT' ? "bg-indigo-600 text-white" : "text-slate-400 hover:text-ink"
             )}
           >
             <Shield className="w-4 h-4" /> Quality Compounders
@@ -98,7 +98,7 @@ export function InvestmentStrategy({ onSelectStock }: { onSelectStock: (symbol: 
             onClick={() => setActiveTab('INTRADAY')}
             className={cn(
               "px-4 py-2 rounded-lg text-sm font-bold transition-all flex items-center gap-2",
-              activeTab === 'INTRADAY' ? "bg-rose-600 text-white shadow-lg shadow-rose-500/20" : "text-slate-400 hover:text-white"
+              activeTab === 'INTRADAY' ? "bg-rose-600 text-white" : "text-slate-400 hover:text-ink"
             )}
           >
             <Zap className="w-4 h-4" /> Intraday Momentum
@@ -107,7 +107,7 @@ export function InvestmentStrategy({ onSelectStock }: { onSelectStock: (symbol: 
             onClick={() => setActiveTab('SCANNERS')}
             className={cn(
               "px-4 py-2 rounded-lg text-sm font-bold transition-all flex items-center gap-2",
-              activeTab === 'SCANNERS' ? "bg-violet-600 text-white shadow-lg shadow-violet-500/20" : "text-slate-400 hover:text-white"
+              activeTab === 'SCANNERS' ? "bg-violet-600 text-white" : "text-slate-400 hover:text-ink"
             )}
           >
             <Layers className="w-4 h-4" /> More Scanners
@@ -126,7 +126,7 @@ export function InvestmentStrategy({ onSelectStock }: { onSelectStock: (symbol: 
                 onClick={() => setActiveScanner(s.key)}
                 className={cn(
                   "px-3 py-1.5 rounded-lg text-xs font-bold transition-all border",
-                  activeScanner === s.key ? "bg-violet-600 text-white border-violet-500" : "bg-slate-900/40 text-slate-400 border-slate-800/50 hover:text-white"
+                  activeScanner === s.key ? "bg-violet-600 text-white border-violet-500" : "bg-slate-900/40 text-slate-400 border-slate-800/50 hover:text-ink"
                 )}
               >
                 {s.label}
@@ -161,22 +161,22 @@ export function InvestmentStrategy({ onSelectStock }: { onSelectStock: (symbol: 
                 <div key={pick.symbol} className="v1-card hover:border-indigo-500/50 transition-colors p-4 flex flex-col">
                   <div className="flex justify-between items-start mb-3">
                     <div>
-                      <button onClick={() => onSelectStock(pick.symbol)} className="text-lg font-black text-white hover:text-indigo-400 transition-colors text-left">
+                      <button onClick={() => onSelectStock(pick.symbol)} className="text-lg font-bold text-ink hover:text-indigo-400 transition-colors text-left">
                         {pick.symbol}
                       </button>
-                      <p className="text-[10px] text-slate-400 font-display uppercase tracking-widest font-bold truncate max-w-[150px]">{pick.sector || 'Unknown Sector'}</p>
+                      <p className="text-[12px] text-slate-400 font-display font-bold truncate max-w-[150px] sentence">{pick.sector || 'Unknown Sector'}</p>
                       {pick.price != null && (
-                        <p className="text-sm font-bold text-white mt-0.5">
+                        <p className="text-sm font-bold text-ink mt-0.5">
                           ₹{pick.price.toLocaleString('en-IN')}
-                          <span className={cn("ml-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded", pick.priceSource === 'live' ? "bg-emerald-500/20 text-emerald-400" : "bg-slate-700/60 text-slate-400")}>
+                          <span className={cn("ml-1.5 text-[12px] font-bold px-1.5 py-0.5 rounded", pick.priceSource === 'live' ? "bg-emerald-500/20 text-emerald-400" : "bg-slate-700/60 text-slate-400")}>
                             {pick.priceSource === 'live' ? 'LIVE' : 'EOD'}
                           </span>
                         </p>
                       )}
                     </div>
                     <div className="flex flex-col items-end">
-                      <span className="text-2xl font-black text-emerald-400">{pick.score}</span>
-                      <span className="text-[10px] font-display uppercase tracking-wider text-slate-400 font-bold">Conviction</span>
+                      <span className="text-2xl font-bold text-emerald-400">{pick.score}</span>
+                      <span className="text-[12px] font-display text-slate-400 font-bold sentence">Conviction</span>
                     </div>
                   </div>
                   
@@ -184,7 +184,7 @@ export function InvestmentStrategy({ onSelectStock }: { onSelectStock: (symbol: 
                     <div className="flex flex-wrap gap-1.5">
                       {pick.reasons.map((r: string, i: number) => (
                         <span key={i} className={cn(
-                          "text-[10px] font-bold px-2 py-0.5 rounded border",
+                          "text-[12px] font-bold px-2 py-0.5 rounded border",
                           r.includes('Debt') || r.includes('Cash') || r.includes('Monopoly') || r.includes('Bluechip') || r.includes('Fundamental')
                             ? "bg-indigo-500/10 border-indigo-500/20 text-indigo-300" 
                             : "bg-emerald-500/10 border-emerald-500/20 text-emerald-300"
@@ -223,22 +223,22 @@ export function InvestmentStrategy({ onSelectStock }: { onSelectStock: (symbol: 
                 <div key={pick.symbol} className="v1-card hover:border-rose-500/50 transition-colors p-4 flex flex-col">
                   <div className="flex justify-between items-start mb-3">
                     <div>
-                      <button onClick={() => onSelectStock(pick.symbol)} className="text-lg font-black text-white hover:text-rose-400 transition-colors text-left">
+                      <button onClick={() => onSelectStock(pick.symbol)} className="text-lg font-bold text-ink hover:text-rose-400 transition-colors text-left">
                         {pick.symbol}
                       </button>
-                      <p className="text-[10px] text-slate-400 font-display uppercase tracking-widest font-bold truncate max-w-[150px]">{pick.sector || 'Unknown Sector'}</p>
+                      <p className="text-[12px] text-slate-400 font-display font-bold truncate max-w-[150px] sentence">{pick.sector || 'Unknown Sector'}</p>
                       {pick.price != null && (
-                        <p className="text-sm font-bold text-white mt-0.5">
+                        <p className="text-sm font-bold text-ink mt-0.5">
                           ₹{pick.price.toLocaleString('en-IN')}
-                          <span className={cn("ml-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded", pick.priceSource === 'live' ? "bg-emerald-500/20 text-emerald-400" : "bg-slate-700/60 text-slate-400")}>
+                          <span className={cn("ml-1.5 text-[12px] font-bold px-1.5 py-0.5 rounded", pick.priceSource === 'live' ? "bg-emerald-500/20 text-emerald-400" : "bg-slate-700/60 text-slate-400")}>
                             {pick.priceSource === 'live' ? 'LIVE' : 'EOD'}
                           </span>
                         </p>
                       )}
                     </div>
                     <div className="flex flex-col items-end">
-                      <span className="text-2xl font-black text-rose-400">{pick.score}</span>
-                      <span className="text-[10px] font-display uppercase tracking-wider text-slate-400 font-bold">Strength</span>
+                      <span className="text-2xl font-bold text-rose-400">{pick.score}</span>
+                      <span className="text-[12px] font-display text-slate-400 font-bold sentence">Strength</span>
                     </div>
                   </div>
                   
@@ -250,7 +250,7 @@ export function InvestmentStrategy({ onSelectStock }: { onSelectStock: (symbol: 
                         const label = isTl ? r.replace('Trendlyne Intraday ID: ', 'TL Scan: ') : r;
                         return (
                           <span key={i} className={cn(
-                            "text-[10px] font-bold px-2 py-0.5 rounded border",
+                            "text-[12px] font-bold px-2 py-0.5 rounded border",
                             isTl ? "bg-amber-500/10 border-amber-500/20 text-amber-300" : "bg-rose-500/10 border-rose-500/20 text-rose-300"
                           )}>
                             {label}

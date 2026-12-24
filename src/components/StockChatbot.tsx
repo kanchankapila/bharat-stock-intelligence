@@ -18,7 +18,7 @@ const mdComponents: React.ComponentProps<typeof ReactMarkdown>['components'] = {
     <tr className="hover:bg-indigo-950/30 transition-colors even:bg-slate-800/20">{children}</tr>
   ),
   th: ({ children }) => (
-    <th className="px-3 py-2.5 text-left text-[10px] font-bold font-display uppercase tracking-widest text-slate-400 whitespace-nowrap">
+    <th className="px-3 py-2.5 text-left text-[12px] font-bold font-display text-slate-400 whitespace-nowrap sentence">
       {children}
     </th>
   ),
@@ -28,17 +28,17 @@ const mdComponents: React.ComponentProps<typeof ReactMarkdown>['components'] = {
   code: ({ children, className }) => {
     const isBlock = className?.startsWith('language-');
     return isBlock ? (
-      <pre className="bg-slate-900/80 border border-slate-700/50 rounded-lg p-3 overflow-x-auto my-2 text-[11px]">
+      <pre className="bg-slate-900/80 border border-slate-700/50 rounded-lg p-3 overflow-x-auto my-2 text-[12.5px]">
         <code className="font-data text-emerald-300">{children}</code>
       </pre>
     ) : (
-      <code className="bg-slate-700/50 px-1.5 py-0.5 rounded text-indigo-300 text-[11px] font-data">{children}</code>
+      <code className="bg-slate-700/50 px-1.5 py-0.5 rounded text-indigo-300 text-[12.5px] font-data">{children}</code>
     );
   },
   strong: ({ children }) => <strong className="text-slate-100 font-semibold">{children}</strong>,
   h1: ({ children }) => <h1 className="text-slate-100 font-bold text-base mt-4 mb-2 border-b border-slate-700/40 pb-1">{children}</h1>,
   h2: ({ children }) => <h2 className="text-slate-100 font-bold text-sm mt-3 mb-1.5 border-b border-slate-700/30 pb-1">{children}</h2>,
-  h3: ({ children }) => <h3 className="text-indigo-300 font-semibold text-xs mt-3 mb-1 font-display uppercase tracking-wide">{children}</h3>,
+  h3: ({ children }) => <h3 className="text-indigo-300 font-semibold text-xs mt-3 mb-1 font-display sentence">{children}</h3>,
   p: ({ children }) => <p className="text-slate-300 leading-relaxed mb-2 last:mb-0">{children}</p>,
   ul: ({ children }) => <ul className="list-none space-y-1 my-2 text-sm">{children}</ul>,
   ol: ({ children }) => <ol className="list-decimal list-inside space-y-1 my-2 text-sm text-slate-300">{children}</ol>,
@@ -49,7 +49,7 @@ const mdComponents: React.ComponentProps<typeof ReactMarkdown>['components'] = {
     </li>
   ),
   blockquote: ({ children }) => (
-    <blockquote className="border-l-2 border-indigo-500/60 pl-3 text-slate-400 italic my-2 bg-indigo-950/20 py-1 rounded-r">
+    <blockquote className="px-3 py-2 text-slate-400 my-2 bg-indigo-950 rounded-lg">
       {children}
     </blockquote>
   ),
@@ -129,7 +129,7 @@ export default function StockChatbot() {
   }, [health, checkHealth]);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+    bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }, [messages]);
 
   const sendMessage = useCallback(async (text: string) => {
@@ -266,23 +266,23 @@ export default function StockChatbot() {
           </div>
           <div>
             <h2 className="text-sm font-bold text-slate-100 leading-none">Bharat Stock AI</h2>
-            <p className="text-[10px] text-slate-500 mt-0.5">Powered by {health?.status === 'ok' ? health.llm : 'LangGraph'}</p>
+            <p className="text-[12px] text-slate-500 mt-0.5">Powered by {health?.status === 'ok' ? health.llm : 'LangGraph'}</p>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
           {healthChecking ? (
-            <span className="flex items-center gap-1 text-[10px] text-slate-500">
+            <span className="flex items-center gap-1 text-[12px] text-slate-500">
               <Loader2 className="w-3 h-3 animate-spin" /> Connecting…
             </span>
           ) : isOnline ? (
-            <span className="flex items-center gap-1.5 text-[10px] font-semibold text-emerald-400 bg-emerald-400/10 px-2 py-1 rounded-full">
+            <span className="flex items-center gap-1.5 text-[12px] font-semibold text-emerald-400 bg-emerald-400/10 px-2 py-1 rounded-full">
               <Wifi className="w-3 h-3" /> Online
             </span>
           ) : (
             <button
               onClick={checkHealth}
-              className="flex items-center gap-1.5 text-[10px] font-semibold text-rose-400 bg-rose-400/10 px-2 py-1 rounded-full hover:bg-rose-400/20 transition-colors"
+              className="flex items-center gap-1.5 text-[12px] font-semibold text-rose-400 bg-rose-400/10 px-2 py-1 rounded-full hover:bg-rose-400/20 transition-colors"
               title={`${offlineMessage(health)}. Click to retry.`}
             >
               <WifiOff className="w-3 h-3" /> {health?.llm === 'unavailable' ? 'No LLM' : 'Offline'} — retry
@@ -310,7 +310,7 @@ export default function StockChatbot() {
                   key={q}
                   onClick={() => sendMessage(q)}
                   disabled={isLoading || !isOnline}
-                  className="text-[11px] px-3 py-1.5 rounded-full border border-indigo-500/30 text-indigo-300 bg-indigo-500/10 hover:bg-indigo-500/20 hover:border-indigo-400/50 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="text-[12.5px] px-3 py-1.5 rounded-full border border-indigo-500/30 text-indigo-300 bg-indigo-500/10 hover:bg-indigo-500/20 hover:border-indigo-400/50 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   {q}
                 </button>
@@ -354,7 +354,7 @@ export default function StockChatbot() {
                   {!msg.streaming && msg.sources && msg.sources.length > 0 && (
                     <div className="flex flex-wrap gap-1 mt-2 pt-2 border-t border-slate-700/40">
                       {msg.sources.map((src, si) => (
-                        <span key={si} className="text-[10px] px-2 py-0.5 rounded-full bg-slate-700/60 text-slate-400 font-data">
+                        <span key={si} className="text-[12px] px-2 py-0.5 rounded-full bg-slate-700/60 text-slate-400 font-data">
                           {src}
                         </span>
                       ))}
@@ -379,7 +379,7 @@ export default function StockChatbot() {
               key={q}
               onClick={() => sendMessage(q)}
               disabled={isLoading || !isOnline}
-              className="text-[10px] px-2.5 py-1 rounded-full border border-slate-700/50 text-slate-400 bg-slate-800/40 hover:bg-slate-700/50 hover:text-slate-200 transition-all shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
+              className="text-[12px] px-2.5 py-1 rounded-full border border-slate-700/50 text-slate-400 bg-slate-800/40 hover:bg-slate-700/50 hover:text-slate-200 transition-all shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
             >
               {q}
             </button>
@@ -418,7 +418,7 @@ export default function StockChatbot() {
             </button>
           )}
         </div>
-        <p className="text-[10px] text-slate-600 mt-1.5 text-center">
+        <p className="text-[12px] text-slate-600 mt-1.5 text-center">
           AI may be inaccurate. Not financial advice. Session: {sessionId.slice(0, 8)}…
         </p>
       </div>

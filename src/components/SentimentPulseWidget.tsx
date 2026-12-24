@@ -33,13 +33,13 @@ export const SentimentPulseWidget: React.FC = () => {
     >
       <div className="flex items-center gap-4">
         <div className="flex flex-col items-center justify-center w-16 h-16 rounded-full glass shrink-0">
-          <span className={cn('text-xl font-black font-mono', color)}>{score != null ? Math.round(score) : '—'}</span>
-          <span className="text-[8px] text-slate-500 uppercase tracking-widest">Score</span>
+          <span className={cn('text-xl font-bold font-mono', color)}>{score != null ? Math.round(score) : '—'}</span>
+          <span className="text-[11px] text-slate-500 sentence">Score</span>
         </div>
         <div className="min-w-0">
-          <div className={cn('text-sm font-bold uppercase tracking-wide', color)}>{label}</div>
+          <div className={cn('text-sm font-bold sentence', color)}>{label}</div>
           {latest?.nifty_bias && (
-            <div className="text-[11px] text-slate-400 mt-0.5">
+            <div className="text-[12.5px] text-slate-400 mt-0.5">
               Nifty bias: <span className="text-slate-200 font-semibold">{latest.nifty_bias}</span>
               {latest.nifty_support != null && latest.nifty_resistance != null && (
                 <span> ({latest.nifty_support}–{latest.nifty_resistance})</span>
@@ -47,7 +47,7 @@ export const SentimentPulseWidget: React.FC = () => {
             </div>
           )}
           {latest?.global_cue && (
-            <div className="text-[11px] text-slate-400 mt-0.5 truncate">Global cue: {latest.global_cue}</div>
+            <div className="text-[12.5px] text-slate-400 mt-0.5 truncate">Global cue: {latest.global_cue}</div>
           )}
         </div>
       </div>
@@ -55,7 +55,7 @@ export const SentimentPulseWidget: React.FC = () => {
       {themes.length > 0 && (
         <div className="flex flex-wrap gap-1.5 mt-3">
           {themes.slice(0, 4).map((t, i) => (
-            <span key={i} className="text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-300 border border-indigo-500/20">
+            <span key={i} className="text-[12px] px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-300 border border-indigo-500/20">
               {t}
             </span>
           ))}
@@ -65,7 +65,7 @@ export const SentimentPulseWidget: React.FC = () => {
       {news && news.length > 0 && (
         <div className="mt-3 pt-3 border-t border-slate-800/60 space-y-1.5">
           {news.map((n: any) => (
-            <div key={n.id} className="text-[11px] text-slate-400 truncate">
+            <div key={n.id} className="text-[12.5px] text-slate-400 truncate">
               <span className={cn(
                 'inline-block w-1.5 h-1.5 rounded-full mr-1.5',
                 n.sentiment === 'BULLISH' ? 'bg-emerald-500' : n.sentiment === 'BEARISH' ? 'bg-rose-500' : 'bg-slate-500'

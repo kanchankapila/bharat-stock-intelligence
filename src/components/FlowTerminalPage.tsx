@@ -1,5 +1,4 @@
 import React from 'react';
-import { Handshake } from 'lucide-react';
 import { trpc } from '../lib/trpc';
 import { V1PageFrame } from './v1/V1PageFrame';
 import { TabBar, type TabItem } from './TabBar';
@@ -177,15 +176,7 @@ export function ConcallTab() {
 export default function FlowTerminalPage() {
   const [tab, setTab] = React.useState('block');
   return (
-    <V1PageFrame title="Institutional Flow Terminal" kicker="BLOCK DEALS / INSIDER / SUPERSTARS">
-      <div className="bsi-intel-hero">
-        <div>
-          <span className="bsi-intel-eyebrow">05 / FOLLOW THE MONEY</span>
-          <h2 className="font-display text-2xl sm:text-3xl mt-2">Who is actually trading.</h2>
-          <p className="bsi-intel-note mt-2">Block deals, insider transactions and named-investor holding changes in one terminal.</p>
-        </div>
-        <Handshake size={44} className="text-sky-400 shrink-0" aria-hidden="true" />
-      </div>
+    <V1PageFrame title="Institutional Flow Terminal" description="Block deals, insider trades and what well-known investors hold.">
       <TabBar tabs={TABS} active={tab} onChange={setTab} />
       <section role="tabpanel" aria-label={TABS.find((t) => t.id === tab)?.label} className="bsi-intel-panel min-w-0">
         {tab === 'block' && <BlockDealsTab />}

@@ -15,7 +15,7 @@ type Summary = { data_date: string; avg_pairwise_correlation: number; pct_pairs_
 type MfRow = { month: string; sector: string; aum_cr: number | null; aum_pct: number | null };
 
 const QUADRANT_COLOR: Record<string, string> = {
-  Leading: '#10b981', Improving: '#06b6d4', Weakening: '#f59e0b', Lagging: '#f43f5e',
+  Leading: '#15794c', Improving: '#0e7c86', Weakening: '#9a620f', Lagging: '#bd3529',
 };
 
 const num = (v: unknown, digits = 2): string =>
@@ -87,7 +87,7 @@ export function SectorIntelTab() {
           )}
 
           <div>
-            <h3 className="font-display text-sm uppercase tracking-wider text-slate-300 mb-2"><TermText>RRG — relative strength</TermText> vs momentum (latest week)</h3>
+            <h3 className="font-display text-sm text-slate-300 mb-2 sentence"><TermText>RRG — relative strength</TermText> vs momentum (latest week)</h3>
             {rrg.length === 0 ? (
               <p className="bsi-intel-note">No RRG rows for the latest week.</p>
             ) : (
@@ -95,13 +95,13 @@ export function SectorIntelTab() {
                 <ResponsiveContainer width="100%" height="100%">
                   <ScatterChart margin={{ top: 8, right: 16, bottom: 8, left: 8 }}>
                     <XAxis type="number" dataKey="rs_ratio" name="RS ratio" domain={['dataMin', 'dataMax']}
-                      tick={{ fill: '#94a3b8', fontSize: 10 }} label={{ value: 'RS Ratio →', position: 'insideBottomRight', fill: '#64748b', fontSize: 10 }} />
+                      tick={{ fill: '#4a5a65', fontSize: 12 }} label={{ value: 'RS Ratio →', position: 'insideBottomRight', fill: '#5a6973', fontSize: 12 }} />
                     <YAxis type="number" dataKey="rs_momentum" name="RS momentum" domain={['dataMin', 'dataMax']}
-                      tick={{ fill: '#94a3b8', fontSize: 10 }} />
+                      tick={{ fill: '#4a5a65', fontSize: 12 }} />
                     <ZAxis type="number" dataKey="stocks_count" range={[40, 160]} />
                     <Tooltip cursor={{ strokeDasharray: '3 3' }} />
-                    <ReferenceLine x={100} stroke="rgba(148,163,184,0.4)" />
-                    <ReferenceLine y={100} stroke="rgba(148,163,184,0.4)" />
+                    <ReferenceLine x={100} stroke="rgba(90,105,115,0.4)" />
+                    <ReferenceLine y={100} stroke="rgba(90,105,115,0.4)" />
                     <Legend />
                     {['Leading', 'Improving', 'Weakening', 'Lagging'].map((q) => {
                       const points = rrg.filter((r) => (r.quadrant ?? '').toLowerCase() === q.toLowerCase());
@@ -117,13 +117,13 @@ export function SectorIntelTab() {
 
           <div className="grid gap-4 lg:grid-cols-2">
             <div>
-              <h3 className="font-display text-sm uppercase tracking-wider text-slate-300 mb-2">Notable correlation pairs</h3>
+              <h3 className="font-display text-sm text-slate-300 mb-2 sentence">Notable correlation pairs</h3>
               {(data.correlationPairs ?? []).length === 0 ? (
                 <p className="bsi-intel-note">No correlation pairs stored.</p>
               ) : (
                 <ul className="space-y-1.5 text-xs">
                   {(data.correlationPairs ?? []).slice(0, 12).map((p, i) => (
-                    <li key={`${p.sector_a}-${p.sector_b}-${i}`} className="flex items-center justify-between gap-2 border-b border-white/5 pb-1">
+                    <li key={`${p.sector_a}-${p.sector_b}-${i}`} className="flex items-center justify-between gap-2 border-b border-ink/5 pb-1">
                       <span className="text-slate-300">{p.sector_a} ↔ {p.sector_b}</span>
                       <span className="flex items-center gap-2">
                         <span className={p.pair_type.toLowerCase().includes('divers') ? 'text-emerald-300' : 'text-amber-300'}>{p.pair_type}</span>
@@ -135,13 +135,13 @@ export function SectorIntelTab() {
               )}
             </div>
             <div>
-              <h3 className="font-display text-sm uppercase tracking-wider text-slate-300 mb-2">Sector return / volatility stats</h3>
+              <h3 className="font-display text-sm text-slate-300 mb-2 sentence">Sector return / volatility stats</h3>
               <DataTable data={stats} columns={statColumns} rowKey={(r) => r.sector} emptyMessage="No sector correlation stats stored." maxHeight="280px" dense />
             </div>
           </div>
 
           <div>
-            <h3 className="font-display text-sm uppercase tracking-wider text-slate-300 mb-2">MF allocation shifts (latest vs previous month)</h3>
+            <h3 className="font-display text-sm text-slate-300 mb-2 sentence">MF allocation shifts (latest vs previous month)</h3>
             {mf.isLoading ? (
               <p role="status" className="bsi-intel-note">Loading MF allocations…</p>
             ) : deltas.length === 0 ? (

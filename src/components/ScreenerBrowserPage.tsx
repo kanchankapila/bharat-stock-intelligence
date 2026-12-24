@@ -59,24 +59,24 @@ const FactorCard: React.FC<{
   const expired = snap.entryStatus === 'entry_passed';
   return (
     <Card dense title={meta.title} icon={TrendingUp} action={
-      <span className={`text-[10px] font-data ${expired ? 'text-slate-500' : 'text-amber-400'}`}>
+      <span className={`text-[12px] font-data ${expired ? 'text-slate-500' : 'text-amber-400'}`}>
         {expired ? 'EXPIRED' : 'PAPER TRADE'} · AS OF {snap.asOf}
       </span>
     }>
       {expired ? (
-        <p className="text-[11px] text-rose-400 mb-3">
+        <p className="text-[12.5px] text-rose-400 mb-3">
           Not actionable — the entry open for this list{snap.entrySession ? ` (${snap.entrySession})` : ''} has already traded. Shown as a record of the last generated signal; wait for the next refresh.
         </p>
       ) : (
-        <p className="text-[11px] text-slate-400 mb-1">{meta.blurb} Entry is the next session's open.</p>
+        <p className="text-[12.5px] text-slate-400 mb-1">{meta.blurb} Entry is the next session's open.</p>
       )}
-      <p className="text-[11px] text-amber-400/90 mb-3">
+      <p className="text-[12.5px] text-amber-400/90 mb-3">
         Candidate list only; it is not a portfolio backtest or current performance evidence.
         Not the canonical Alpha score, and not a buy recommendation.
       </p>
       <div className={`overflow-x-auto ${expired ? 'opacity-50' : ''}`}>
         <table className="w-full text-xs">
-          <thead><tr className="text-[10px] text-slate-400 font-display uppercase tracking-wider border-b border-white/10">
+          <thead><tr className="text-[12px] text-slate-400 font-display border-b border-ink/10 sentence">
             <th className="text-left py-2">Rank</th><th className="text-left py-2">Symbol</th>
             <th className="text-right py-2">{meta.scoreLabel}</th>
             <th className="text-right py-2">20D ADT</th><th className="text-right py-2">Close</th>
@@ -84,12 +84,12 @@ const FactorCard: React.FC<{
           <tbody>{snap.picks.slice(0, 10).map((pick, index) => {
             const thin = pick.adt20 != null && pick.adt20 < 50_000_000;
             return (
-              <tr key={pick.symbol} className="border-b border-white/5 hover:bg-white/5 transition-colors">
+              <tr key={pick.symbol} className="border-b border-ink/5 hover:bg-ink/5 transition-colors">
                 <td className="py-2 text-slate-500 font-data">{index + 1}</td>
                 <td className="py-2">
                   <button onClick={() => onSelectStock?.(pick.symbol)}
                           className="font-bold text-slate-100 hover:text-indigo-300 font-display">{pick.symbol}</button>
-                  {thin && <span className="ml-1.5 text-[9px] font-data text-amber-400" title="Below Rs 5cr ADT: real slippage will exceed the 25bps/side the backtest assumed">THIN</span>}
+                  {thin && <span className="ml-1.5 text-[11px] font-data text-amber-400" title="Below Rs 5cr ADT: real slippage will exceed the 25bps/side the backtest assumed">Thin</span>}
                 </td>
                 <td className="py-2 text-right font-data text-emerald-400">
                   {snap.factor === 'momentum_12_1' ? fmtPct(pick.r12_1 ?? pick.score) : fmtNum(pick.score)}
@@ -132,7 +132,7 @@ const StockSearchBox: React.FC<{ onSelect: (symbol: string) => void }> = ({ onSe
   const results = data?.stocks ?? [];
   return (
     <div className="relative max-w-md">
-      <div className="flex items-center gap-2 glass rounded-xl px-3 py-2.5 border border-white/10">
+      <div className="flex items-center gap-2 glass rounded-xl px-3 py-2.5 border border-ink/10">
         <Search className="w-4 h-4 text-slate-400" />
         <input
           value={q}
@@ -142,12 +142,12 @@ const StockSearchBox: React.FC<{ onSelect: (symbol: string) => void }> = ({ onSe
         />
       </div>
       {q.length >= 1 && results.length > 0 && (
-        <div className="absolute z-20 mt-1 w-full max-h-80 overflow-y-auto glass-strong rounded-xl border border-white/10 terminal-scrollbar">
+        <div className="absolute z-20 mt-1 w-full max-h-80 overflow-y-auto glass-strong rounded-xl border border-ink/10 terminal-scrollbar">
           {results.map((s: any) => (
             <button
               key={s.symbol}
               onClick={() => { onSelect(s.symbol); setQ(''); }}
-              className="w-full text-left px-3 py-2 text-xs text-slate-300 hover:bg-indigo-500/20 hover:text-white flex justify-between"
+              className="w-full text-left px-3 py-2 text-xs text-slate-300 hover:bg-indigo-500/20 hover:text-ink flex justify-between"
             >
               <span className="font-bold font-display">{s.symbol}</span>
               <span className="text-slate-400 truncate ml-2 font-sans">{s.name}</span>
@@ -186,19 +186,19 @@ const StockScreenerMembership: React.FC<{ symbol: string; onSelectStock?: (symbo
     <div className="space-y-4">
       <div className="flex items-center gap-4">
         {onSelectStock ? (
-          <button onClick={() => onSelectStock(symbol)} className="text-sm font-bold font-display text-white hover:text-indigo-400" title={`Open ${symbol}'s full profile`}>
+          <button onClick={() => onSelectStock(symbol)} className="text-sm font-bold font-display text-ink hover:text-indigo-400" title={`Open ${symbol}'s full profile`}>
             {symbol}
           </button>
         ) : (
-          <h3 className="text-sm font-bold font-display text-white">{symbol}</h3>
+          <h3 className="text-sm font-bold font-display text-ink">{symbol}</h3>
         )}
-        <span className="text-[11px] text-slate-400 font-data">{screeners.length} screener{screeners.length === 1 ? '' : 's'} right now</span>
-        {bullish > 0 && <span className="flex items-center gap-1 text-[11px] text-emerald-400 font-data"><TrendingUp className="w-3 h-3" /> {bullish} bullish</span>}
-        {bearish > 0 && <span className="flex items-center gap-1 text-[11px] text-rose-400 font-data"><TrendingDown className="w-3 h-3" /> {bearish} bearish</span>}
+        <span className="text-[12.5px] text-slate-400 font-data">{screeners.length} screener{screeners.length === 1 ? '' : 's'} right now</span>
+        {bullish > 0 && <span className="flex items-center gap-1 text-[12.5px] text-emerald-400 font-data"><TrendingUp className="w-3 h-3" /> {bullish} bullish</span>}
+        {bearish > 0 && <span className="flex items-center gap-1 text-[12.5px] text-rose-400 font-data"><TrendingDown className="w-3 h-3" /> {bearish} bearish</span>}
       </div>
       {bySource.map(([source, rows]) => (
         <div key={source}>
-          <p className="text-[10px] font-bold text-slate-400 font-display uppercase tracking-widest mb-2">{SOURCE_LABEL[source] ?? source} ({rows.length})</p>
+          <p className="text-[12px] font-bold text-slate-400 font-display mb-2 sentence">{SOURCE_LABEL[source] ?? source} ({rows.length})</p>
           <div className="flex flex-wrap gap-2">
             {rows.map((s: any, i: number) => {
               const sentiment = s.sentiment ?? 'neutral';
@@ -206,7 +206,7 @@ const StockScreenerMembership: React.FC<{ symbol: string; onSelectStock?: (symbo
                 <span
                   key={`${s.id}-${i}`}
                   title={s.description || s.name}
-                  className={cn('px-2.5 py-1 rounded-lg text-[11px] font-semibold border flex items-center gap-1', SENTIMENT_STYLE[sentiment])}
+                  className={cn('px-2.5 py-1 rounded-lg text-[12.5px] font-semibold border flex items-center gap-1', SENTIMENT_STYLE[sentiment])}
                 >
                   {sentiment === 'bullish' ? <TrendingUp className="w-3 h-3" /> : sentiment === 'bearish' ? <TrendingDown className="w-3 h-3" /> : <Minus className="w-3 h-3" />}
                   {s.name}
@@ -230,15 +230,15 @@ const TIER_COLOR: Record<string, string> = {
 
 const StatTile: React.FC<{ label: string; value: string; sub?: string }> = ({ label, value, sub }) => (
   <div className="v1-card px-4 py-3">
-    <p className="text-[10px] font-bold text-slate-400 font-display uppercase tracking-widest mb-1">{label}</p>
+    <p className="text-[12px] font-bold text-slate-400 font-display mb-1 sentence">{label}</p>
     <p className="text-lg font-bold font-data text-slate-100">{value}</p>
-    {sub && <p className="text-[10px] text-slate-500 mt-0.5 truncate">{sub}</p>}
+    {sub && <p className="text-[12px] text-slate-500 mt-0.5 truncate">{sub}</p>}
   </div>
 );
 
 const FilterField: React.FC<{ label: string; className?: string; children: React.ReactNode }> = ({ label, className, children }) => (
   <div className={className}>
-    <label className="block text-[9px] font-bold text-slate-400 font-display uppercase tracking-wider mb-1">{label}</label>
+    <label className="block text-[11px] font-bold text-slate-400 font-display mb-1 sentence">{label}</label>
     {children}
   </div>
 );
@@ -303,13 +303,13 @@ const ScreenerBrowser: React.FC<{ onSelectStock?: (symbol: string) => void }> = 
         </div>
         <div className="flex flex-wrap items-end gap-3">
           <FilterField label="Search" className="flex-1 min-w-[220px]">
-            <div className="flex items-center gap-2 bg-slate-950/60 border border-white/10 rounded-lg px-3 py-2">
+            <div className="flex items-center gap-2 bg-slate-950/60 border border-ink/10 rounded-lg px-3 py-2">
               <Search className="w-3.5 h-3.5 text-slate-400 shrink-0" />
               <input
                 value={nameQuery}
                 onChange={(e) => setNameQuery(e.target.value)}
                 placeholder="Filter screener names on this page…"
-                className="bg-transparent outline-none text-xs text-white placeholder:text-slate-500 w-full"
+                className="bg-transparent outline-none text-xs text-ink placeholder:text-slate-500 w-full"
               />
             </div>
           </FilterField>
@@ -317,7 +317,7 @@ const ScreenerBrowser: React.FC<{ onSelectStock?: (symbol: string) => void }> = 
             <select
               value={source}
               onChange={(e) => { setSource(e.target.value as SourceFilter); resetPage(); }}
-              className="bg-slate-950/60 border border-white/10 text-slate-200 text-xs font-semibold rounded-lg px-3 py-2 focus:outline-none"
+              className="bg-slate-950/60 border border-ink/10 text-slate-200 text-xs font-semibold rounded-lg px-3 py-2 focus:outline-none"
             >
               <option value="all" className="bg-slate-900 text-slate-200">All Sources</option>
               <option value="trendlyne" className="bg-slate-900 text-slate-200">Trendlyne</option>
@@ -329,7 +329,7 @@ const ScreenerBrowser: React.FC<{ onSelectStock?: (symbol: string) => void }> = 
             <select
               value={category}
               onChange={(e) => { setCategory(e.target.value); resetPage(); }}
-              className="bg-slate-950/60 border border-white/10 text-slate-200 text-xs font-semibold rounded-lg px-3 py-2 focus:outline-none max-w-[180px]"
+              className="bg-slate-950/60 border border-ink/10 text-slate-200 text-xs font-semibold rounded-lg px-3 py-2 focus:outline-none max-w-[180px]"
             >
               <option value="" className="bg-slate-900 text-slate-200">All Categories</option>
               {Array.from(new Set(categories.map((c: any) => c.category).filter(Boolean))).map((c: any) => (
@@ -341,7 +341,7 @@ const ScreenerBrowser: React.FC<{ onSelectStock?: (symbol: string) => void }> = 
             <select
               value={tier}
               onChange={(e) => { setTier(e.target.value as TierFilter); resetPage(); }}
-              className="bg-slate-950/60 border border-white/10 text-slate-200 text-xs font-semibold rounded-lg px-3 py-2 focus:outline-none"
+              className="bg-slate-950/60 border border-ink/10 text-slate-200 text-xs font-semibold rounded-lg px-3 py-2 focus:outline-none"
             >
               <option value="ALL" className="bg-slate-900 text-slate-200">All Tiers</option>
               <option value="A" className="bg-slate-900 text-slate-200">Tier A</option>
@@ -355,7 +355,7 @@ const ScreenerBrowser: React.FC<{ onSelectStock?: (symbol: string) => void }> = 
             <select
               value={horizon}
               onChange={(e) => { setHorizon(e.target.value as Horizon); resetPage(); }}
-              className="bg-slate-950/60 border border-white/10 text-slate-200 text-xs font-semibold rounded-lg px-3 py-2 focus:outline-none"
+              className="bg-slate-950/60 border border-ink/10 text-slate-200 text-xs font-semibold rounded-lg px-3 py-2 focus:outline-none"
             >
               {HORIZONS.map((h) => <option key={h} value={h} className="bg-slate-900 text-slate-200">{h} horizon</option>)}
             </select>
@@ -366,7 +366,7 @@ const ScreenerBrowser: React.FC<{ onSelectStock?: (symbol: string) => void }> = 
       {/* Category overview strip */}
       {categories.length > 0 && (
         <div className="space-y-1.5">
-          <p className="text-[10px] font-bold text-[var(--v6-faint)] uppercase tracking-widest">Popular Categories</p>
+          <p className="text-[12px] font-bold text-[var(--v6-faint)] sentence">Popular Categories</p>
           <div className="flex gap-2 overflow-x-auto terminal-scrollbar pb-1">
           {categories.slice(0, 10).map((c: any) => (
             <button
@@ -377,8 +377,8 @@ const ScreenerBrowser: React.FC<{ onSelectStock?: (symbol: string) => void }> = 
                 c.category === category ? 'bg-[var(--v6-accent-soft)] border-[var(--v6-accent)]' : 'bg-[var(--v6-bg-band)] border-[var(--v6-border)] hover:border-[var(--v6-border-strong)]',
               )}
             >
-              <p className="text-[10px] font-bold text-[var(--v6-ink-soft)]">{c.category}</p>
-              <p className="text-[10px] text-[var(--v6-faint)]">{c.screener_count} screeners · historical rate unverified</p>
+              <p className="text-[12px] font-bold text-[var(--v6-ink-soft)]">{c.category}</p>
+              <p className="text-[12px] text-[var(--v6-faint)]">{c.screener_count} screeners · historical rate unverified</p>
             </button>
           ))}
           </div>
@@ -395,7 +395,7 @@ const ScreenerBrowser: React.FC<{ onSelectStock?: (symbol: string) => void }> = 
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
               <thead>
-                <tr className="text-[10px] text-slate-400 font-display uppercase tracking-wider border-b border-white/10">
+                <tr className="text-[12px] text-slate-400 font-display border-b border-ink/10 sentence">
                   <th className="text-left py-2 pr-3">Name</th>
                   <th className="text-left py-2 px-3">Source</th>
                   <th className="text-left py-2 px-3">Category</th>
@@ -408,14 +408,14 @@ const ScreenerBrowser: React.FC<{ onSelectStock?: (symbol: string) => void }> = 
               </thead>
               <tbody>
                 {filteredRows.map((r: any) => {
-                  const tierColor = TIER_COLOR[r.tier as string] ?? '#94a3b8';
+                  const tierColor = TIER_COLOR[r.tier as string] ?? '#4a5a65';
                   return (
-                  <tr key={`${r.source}-${r.screener_id}`} className="border-b border-white/5 hover:bg-white/5 transition-colors">
+                  <tr key={`${r.source}-${r.screener_id}`} className="border-b border-ink/5 hover:bg-ink/5 transition-colors">
                     <td className="py-2.5 pr-3 font-bold text-slate-100 font-display max-w-[220px] truncate" title={r.name}>{r.name}</td>
                     <td className="py-2.5 px-3 text-slate-300 font-sans">{SOURCE_LABEL[r.source] ?? r.source}</td>
                     <td className="py-2.5 px-3 text-slate-400 font-sans truncate max-w-[140px]" title={r.subcategory}>{r.category ?? '—'}</td>
                     <td className="py-2.5 px-3 text-center">
-                      <span className="inline-flex items-center gap-1.5 text-[10px] font-bold font-data" style={{ color: tierColor }}>
+                      <span className="inline-flex items-center gap-1.5 text-[12px] font-bold font-data" style={{ color: tierColor }}>
                         <span
                           className="w-1.5 h-1.5 rounded-full shrink-0"
                           style={{ background: tierColor, boxShadow: r.tier ? `0 0 4px ${tierColor}` : 'none' }}
@@ -434,17 +434,17 @@ const ScreenerBrowser: React.FC<{ onSelectStock?: (symbol: string) => void }> = 
             </table>
           </div>
         )}
-        <div className="flex items-center justify-between mt-3 pt-3 border-t border-white/10">
+        <div className="flex items-center justify-between mt-3 pt-3 border-t border-ink/10">
           <button
             disabled={offset === 0}
             onClick={() => setOffset(Math.max(0, offset - LIMIT))}
-            className="flex items-center gap-1 text-xs font-semibold text-slate-400 hover:text-white disabled:opacity-30 transition-colors"
+            className="flex items-center gap-1 text-xs font-semibold text-slate-400 hover:text-ink disabled:opacity-30 transition-colors"
           ><ChevronLeft className="w-3.5 h-3.5" /> Prev</button>
-          <span className="text-[11px] text-slate-400 font-data">Showing {offset + 1}–{offset + rows.length}</span>
+          <span className="text-[12.5px] text-slate-400 font-data">Showing {offset + 1}–{offset + rows.length}</span>
           <button
             disabled={rows.length < LIMIT}
             onClick={() => setOffset(offset + LIMIT)}
-            className="flex items-center gap-1 text-xs font-semibold text-slate-400 hover:text-white disabled:opacity-30 transition-colors"
+            className="flex items-center gap-1 text-xs font-semibold text-slate-400 hover:text-ink disabled:opacity-30 transition-colors"
           >Next <ChevronRight className="w-3.5 h-3.5" /></button>
         </div>
       </Card>
@@ -468,14 +468,14 @@ export const ScreenerBrowserPage: React.FC<{ onSelectStock?: (symbol: string) =>
           <p className="text-sm text-slate-400 mt-1">Explore 1,600+ screeners across 4 providers or look up which screeners a stock belongs to</p>
         </div>
         <div className="v1-header-actions">
-          <div className="flex gap-1 p-1 bg-slate-900/80 rounded-xl border border-white/10">
+          <div className="flex gap-1 p-1 bg-slate-900/80 rounded-xl border border-ink/10">
             <button
               onClick={() => setMode('screeners')}
-              className={cn('flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold font-display transition-colors', mode === 'screeners' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white')}
+              className={cn('flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold font-display transition-colors', mode === 'screeners' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-ink')}
             ><Layers3 className="w-3.5 h-3.5" /> Browse Screeners</button>
             <button
               onClick={() => setMode('stocks')}
-              className={cn('flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold font-display transition-colors', mode === 'stocks' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white')}
+              className={cn('flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold font-display transition-colors', mode === 'stocks' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-ink')}
             ><Search className="w-3.5 h-3.5" /> Stock Lookup</button>
           </div>
         </div>
