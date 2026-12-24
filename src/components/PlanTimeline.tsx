@@ -9,6 +9,7 @@ const TOUCH: Record<string, { text: (d: string | null) => string; cls: string }>
   SL:        { text: d => `stop hit ${d}`, cls: 'text-rose-400 border-rose-500/40' },
   EXPIRED:   { text: () => 'expired untouched', cls: 'text-amber-400 border-amber-500/40' },
   OPEN:      { text: () => 'open', cls: 'text-sky-400 border-sky-500/40' },
+  RESCALED:  { text: d => `split or bonus ${d}: not compared`, cls: 'text-slate-400 border-slate-600/40' },
   NO_LEVELS: { text: () => 'no stop/target', cls: 'text-slate-500 border-slate-600/40' },
 };
 
