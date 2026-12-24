@@ -110,6 +110,7 @@ def _run_backup(tmp_path, base_free):
 
     beats = []
     with patch.object(backup_pg, 'BACKUP_DIR', tmp_path), \
+         patch.object(backup_pg, 'COPY_DIR', None), \
          patch.object(backup_pg, 'PG_DB', 'bharat_intel'), \
          patch.object(backup_pg, 'RETENTION', 7), \
          patch.object(backup_pg, 'BACKUP_RESERVE_BYTES', 200), \
