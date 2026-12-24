@@ -67,10 +67,12 @@ When you spawn any subagent for code exploration, tell it to run `graphify query
 PreToolUse hook only reminds the parent session.
 
 ## Hooks (`.claude/settings.json`, all `node .claude/hooks/*.mjs`, all unit-tested)
+They run in sessions on Amit's computer. Cloud threads of a claude.ai project run none of them (`CLAUDE.md`, Definition of done).
+
 | Event | Hook | Does |
 |---|---|---|
 | SessionStart | `run-session-start.mjs` → `session-start.sh` | venv / POSTGRES_URL / Postgres socket / memory / graph-freshness check |
-| PreToolUse Edit\|Write | `rules-pointer.mjs`, `env-guard.mjs` | names the rule file for the path; guards `.env` |
+| PreToolUse Edit\|Write | `rules-pointer.mjs`, `env-guard.mjs` | names the rule file, and the review command if one fits, for the path; guards `.env` |
 | PreToolUse Bash, Read\|Glob | `graphify-pointer.mjs` | query-the-graph-first reminder |
 | Stop | `verify-gate.mjs` | blocks "done" if this session changed `.ts`/`.py`, committed or not, without a passing check after the last edit (reads real Bash output) |
 

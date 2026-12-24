@@ -16,7 +16,7 @@ or `pytest` run, both of which only prove the code runs, not that it's live or c
 | Change touches | Action required | It is NOT live until |
 |---|---|---|
 | `server.ts`, `src/server/**/*.ts`, `src/shared/`, `src/data/` | `pm2 restart bharat-server` | `pm_uptime` (below) postdates the fix commit |
-| browser files (`src/components`, `src/v1`, `src/lib`, CSS) | none: Vite serves them live on save, committed or not | the page has been opened and checked |
+| browser files (`src/components`, `src/v1`, `src/lib`, CSS) | with `SERVE_FRONTEND=build` in production's `.env`: `npm run web:release`, no restart. Without it: none, Vite serves them live on save, committed or not | the page has been opened and checked |
 | `src/server/*.py` imported by a long-running service | restart each service that imports it: `ml-api`, `chatbot`, `engine-worker` | same as the first row |
 | `src/server/*.py` that jobs only spawn | none: read fresh on every run (section 5) | a run after the save wrote the expected rows |
 | `src/server/chatbot/*.py` | `pm2 restart chatbot` | same as the first row |
