@@ -1143,6 +1143,28 @@ describe('runDataQualityChecks (orchestration)', () => {
     expect(reads(), 'the pass expires after six hours').toBe(5);
   });
 
+  // AF-20261224-60: each of these read 100 MB or more in the 12:25 IST sweep of 2026-12-24.
+  it('the sweep reuses a pass of every heavy non-critical check, and never of a critical one', async () => {
+    const heavy = [
+      'marketsmojo-latest-quarter-coverage', 'semantic-market-evidence-freshness', 'technical-signals-provenance-timestamps',
+      'ur-engine-score-zero-not-null', 'screener-history-log-open-episodes-unique', 'et-marketstats-screener-stocks-freshness',
+      'bulk-endpoint-fetcher-coverage', 'synthetic-neutral-outcomes', 'outcomes-impossible-excursion', 'ohlcv-exit-carryforward',
+      'win-probability-scored-in-time', 'screener-membership-run-integrity', 'ohlcv-unflagged-ghost-bar',
+      'signal-provenance-monotonic', 'semantic-decision-outcome-freshness', 'ur-engine-dispersion-collapse',
+    ];
+    const byId = new Map(DATA_QUALITY_CHECKS.map(c => [c.id, c]));
+    expect(heavy.filter(id => !byId.get(id)?.reusePassForMs)).toEqual([]);
+    expect(DATA_QUALITY_CHECKS.filter(c => c.critical && c.reusePassForMs).map(c => c.id)).toEqual([]);
+
+    const freshness = byId.get('semantic-market-evidence-freshness')!;
+    const reads = () => vi.mocked(dbGet).mock.calls.filter(([sql]) => sql === freshness.sql).length;
+    vi.mocked(dbGet).mockClear();
+    mockRow.current = { last_date: '2026-07-22' };
+    await runDataQualityChecks(new Date('2026-07-22T12:00:00Z'), { reuseRecentPasses: true });
+    await runDataQualityChecks(new Date('2026-07-22T12:15:00Z'), { reuseRecentPasses: true });
+    expect(reads(), 'a table-freshness pass is reused too').toBe(1);
+  });
+
   it('persists every check before purging orphans', async () => {
     dbRunCalls.length = 0;
     await runDataQualityChecks(new Date('2026-07-19T12:00:00Z'));
