@@ -42,6 +42,7 @@ vi.mock('../queues', () => {
     trendlyneIntradayQueue: dummyQueue,
     outcomeResolverQueue: dummyQueue,
     mlDailyOpsQueue: dummyQueue,
+    mlNightlyExtrasQueue: dummyQueue,
     mlWeeklyRetrainQueue: dummyQueue,
     intradayFetcherQueue: dummyQueue,
     liveScreenerCollectQueue: dummyQueue,
@@ -72,11 +73,11 @@ const caller = createCaller({ req: { headers: { authorization: 'Bearer test' } }
 
 describe('BullMQ Monitor Router Procedures', () => {
   
-  it('getBullMQJobsStatus returns all 33 queues with categories and states', async () => {
+  it('getBullMQJobsStatus returns all 34 queues with categories and states', async () => {
     const status = await caller.getBullMQJobsStatus();
 
     expect(Array.isArray(status)).toBe(true);
-    expect(status.length).toBe(33); // dl-inference + dl-retrain-weekly retired 2026-11-11
+    expect(status.length).toBe(34); // dl-inference + dl-retrain-weekly retired 2026-11-11, ml-nightly-extras added 2026-12-24
 
     // Verify all return properties
     const stockRefresh = status.find(q => q.id === 'stock-refresh');

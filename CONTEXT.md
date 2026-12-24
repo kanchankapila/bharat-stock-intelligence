@@ -48,9 +48,12 @@ over this summary):
   (`resolveScanDate`), never the wall clock (AF-20261112-01).
 - **16:00** `stock-refresh` (`refresh-all-daily`) writes the day's EOD bar (Yahoo); **16:30**
   `stuck-signal-resolver` (`signal_lifecycle.py`) closes published `unified_signals` (target/stop/time).
-- **18:50 `ml-daily-ops` (~3 h):** pattern scan on the day's final bar, then the full technical grid
+- **18:50 `ml-daily-ops` (the core run):** everything a score, a model or the ranking reads: pattern scan on the day's final bar, then the full technical grid
   (recomputes any same-date row built on an older bar), enrichers, 19:48 bhavcopy reconcile, ~21:30 ML
-  scoring, high-flyer retrospective + Signal Accuracy digest, paper book and the pre-registered shadows.
+  scoring, high-flyer retrospective + Signal Accuracy digest.
+- **When it ends, `ml-nightly-extras`** (22 steps, about an hour): the paper book, scorecards and
+  pre-registered shadows first, then page data and vendor archives. The ranking neither reads nor waits for
+  it (`docs/audits/2026-12-24-nightly-steps.md`).
 - **22:00 `quant-eod-sync`** (~23 min).
 - **22:30 `unified-ranker`** waits up to 40 min for today's `ml-daily-ops` and `quant-eod-sync` to finish
   (`rankerReadiness.ts`), then ranks. `computed_at` is the session the ranking is FOR, `generated_at` when
@@ -101,7 +104,7 @@ Outcome resolution, backtests, model evaluation, and monitoring provide feedback
 operations. Do not assume every source follows this exact path or that a feedback loop is
 autonomous; inspect the relevant writer, consumer, and job before changing one.
 
-This checkout currently has 101 Python `*_fetcher.py` modules and 77 `JOB_REGISTRY` entries
+This checkout currently has 101 Python `*_fetcher.py` modules and 78 `JOB_REGISTRY` entries
 (checked by `npm run doc:numbers:check`). These are inventory snapshots, not targets or enduring truths; rerun
 `npm run doc:numbers` and `npm run doc:numbers:check` before quoting or updating them.
 

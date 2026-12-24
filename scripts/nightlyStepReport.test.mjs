@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'fs';
-import { chainSteps, nights, parseRuns, summarise } from './nightlyStepReport.mjs';
+import { chainSteps, coreMinutes, nights, parseRuns, summarise } from './nightlyStepReport.mjs';
 
 const line = (timestamp, script, args, durationMs, extra = {}) => JSON.stringify({
   level: 'info', message: `[PY] ${script} execution completed`, timestamp, script, args, durationMs, peakMemMb: 100, ...extra,
@@ -44,6 +44,7 @@ describe('nightly step report', () => {
     expect(ns.map((n) => n.start)).toEqual(['2026-12-22 18:58', '2026-12-23 18:56']);
     expect(ns[0].runs.map((r) => r.gapMs)).toEqual([0, 300_000, 299 * 60_000]);
     expect(ns[1].missing).toEqual(['b.py']);
+    expect(coreMinutes(ns[0], [ANCHOR, 'a.py'])).toBe(12); // b.py ran five hours later and is not core
     const rows = summarise(ns, steps);
     expect(rows[1]).toMatchObject({ step: 'a.py', nights: 2, medianMin: 3, maxMin: 5, failures: 0 });
     expect(rows[2]).toMatchObject({ nights: 1, failures: 1 });

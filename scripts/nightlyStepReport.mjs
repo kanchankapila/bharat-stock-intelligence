@@ -1,5 +1,6 @@
 /**
- * Time, peak memory and failures of every Python step of ml-daily-ops, per night, from the server
+ * Time, peak memory and failures of every Python step of ml-daily-ops (the core run) and
+ * ml-nightly-extras (what the ranking does not read), per night, from the server
  * logs (pythonRunner.ts already logs all three; app-*.log is kept 14 days). Read-only.
  *
  *   node scripts/nightlyStepReport.mjs [--logs logs] [--json out.json]
@@ -17,12 +18,20 @@ const ANCHOR = 'backfill_technical_features.py --full-today';
 const NIGHT_MS = 9 * 3_600_000;
 const ms = (ts) => Date.parse(`${ts.replace(' ', 'T')}Z`); // log times carry no zone; only differences matter
 
-/** The chain's Python steps in source order, as "script args". */
-export function chainSteps(queuesSource) {
-  const start = queuesSource.indexOf('async function processMlDailyOps');
+/** One processor's Python steps in source order, as "script args". */
+export function chainSteps(queuesSource, processor = 'processMlDailyOps') {
+  const start = queuesSource.indexOf(`async function ${processor}`);
+  if (start < 0) return [];
   const body = queuesSource.slice(start, queuesSource.indexOf('\n}', start)).replace(/^\s*\/\/.*$/gm, '');
   return [...body.matchAll(/runPython\(\s*'([^']+)'\s*,\s*\[([^\]]*)\]/g)]
     .map((m) => [m[1], ...[...m[2].matchAll(/'([^']*)'/g)].map((a) => a[1])].join(' '));
+}
+
+/** Minutes from the start of the night to the end of its last core step. */
+export function coreMinutes(night, coreSteps) {
+  const core = new Set(coreSteps);
+  const ends = night.runs.filter((r) => core.has(r.step)).map((r) => r.end);
+  return ends.length ? (Math.max(...ends) - night.runs[0].start) / 60_000 : null;
 }
 
 /** One record per Python run. A run that wrote to both streams logs two lines; keep one. */
@@ -94,7 +103,9 @@ function main() {
   };
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
   const dir = arg('--logs', path.join(root, 'logs'));
-  const steps = [...new Set(chainSteps(fs.readFileSync(path.join(root, 'src', 'server', 'queues.ts'), 'utf8')))];
+  const source = fs.readFileSync(path.join(root, 'src', 'server', 'queues.ts'), 'utf8');
+  const core = chainSteps(source);
+  const steps = [...new Set([...core, ...chainSteps(source, 'processMlNightlyExtras')])];
   const runs = fs.readdirSync(dir).filter((f) => /^app-\d{4}-\d{2}-\d{2}\.log(\.\d+)?(\.gz)?$/.test(f)).sort().flatMap((f) => {
     const raw = fs.readFileSync(path.join(dir, f));
     return parseRuns((f.endsWith('.gz') ? zlib.gunzipSync(raw) : raw).toString('utf8').split('\n'));
@@ -106,7 +117,7 @@ function main() {
 
   const f = (x, d = 1) => (x == null ? '-' : x.toFixed(d));
   for (const n of ns) {
-    console.log(`${n.start}  ${f(n.totalMin, 0)} min, ${n.runs.length}/${steps.length} steps, `
+    console.log(`${n.start}  ${f(n.totalMin, 0)} min, core done after ${f(coreMinutes(n, core), 0)}, ${n.runs.length}/${steps.length} steps, `
       + `failed: ${n.runs.filter((r) => r.failed).map((r) => r.step.split(' ')[0]).join(', ') || 'none'}`);
   }
   console.log('\nstep | nights | median min | max min | gap before (median min) | peak MB | failures');
