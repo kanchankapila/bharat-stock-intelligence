@@ -55,53 +55,9 @@ class TestFetchUsdinr:
         assert mrf.fetch_usdinr() == (None, None)
 
 
-class _FakeResult:
-    def __init__(self, value):
-        self._value = value
-
-    def fetchone(self):
-        return (self._value,) if self._value is not None else None
-
-
-class _FakeConnCtx:
-    def __init__(self, spot):
-        self._spot = spot
-
-    def __enter__(self):
-        return self
-
-    def __exit__(self, *a):
-        return False
-
-    def execute(self, *a, **kw):
-        return _FakeResult(self._spot)
-
-
-class _FakeEngine:
-    def __init__(self, spot):
-        self._spot = spot
-
-    def connect(self):
-        return _FakeConnCtx(self._spot)
-
-
-# Both the expiry AND the "today" the code under test subtracts it from are PINNED, because
-# `_fetch_basis_from_nt()` annualizes by `365 / (expiry - date.today()).days` and the assertions
-# below hardcode the result for exactly 10 days.
-#
-# This used to be `date.today() + timedelta(days=10)` evaluated at MODULE IMPORT, while the
-# subtraction happens at TEST RUN time. Those are the same instant in a fast run and are NOT the
-# same instant in a full-suite run: on 2026-09-17 the suite imported this module at 22:33 and
-# reached this test at 00:12 the next day, so days-to-expiry was 9, the basis came out 24.414
-# instead of 21.973, and the run failed with nothing wrong in the source. A test that only breaks
-# when the suite crosses midnight reads as a flake, which is exactly how this class survives --
-# see recurring-bugs.md's `date.today()` entries and its "a test dismissed as an order-dependent
-# flake can be a real defect" rule.
-#
-# Pinning both sides (rather than deriving the expected value from the same formula, which would
-# pass vacuously against a broken formula) keeps 21.973 a real, independent expectation.
+# "Today" is pinned: the basis is annualised by days to expiry, so a suite that crosses midnight
+# would otherwise change the expected number (2026-09-17).
 _PINNED_TODAY = datetime.date(2026, 9, 17)
-_FUTURE_EXPIRY = (_PINNED_TODAY + datetime.timedelta(days=10)).isoformat() + "T00:00:00"
 
 
 class _PinnedDate(datetime.date):
@@ -125,56 +81,58 @@ def _pin_today(monkeypatch):
     monkeypatch.setattr(mrf, "datetime", _PinnedDatetimeModule)
 
 
-class TestFetchBasisFromNt:
-    """Regression test for the fix: the NiftyTrader fallback used to read a
-    resultData.data key that doesn't exist and expect spotPrice/futPrice fields NT's
-    dashboard-data never returns. It now reads resultData.indices and pairs NT's
-    futures last_trade_price with the NIFTY50 spot close already written to
-    macro_indicators by global_macro_fetcher.py (dashboard-data carries no spot of
-    its own)."""
+class _FakeSession:
+    def __init__(self, payload=None, status=200):
+        self.payload, self.status_code, self.urls = payload, status, []
 
-    def test_happy_path_computes_annualized_basis_and_contango(self, monkeypatch):
-        def _fake_get(*a, **kw):
-            return _FakeCffiResp(payload={"result": 1, "resultData": {"indices": [
-                {"symbol_name": "NIFTY", "last_trade_price": 25150.5, "expiry_date": _FUTURE_EXPIRY},
-                {"symbol_name": "BANKNIFTY", "last_trade_price": 55000.0, "expiry_date": _FUTURE_EXPIRY},
-            ]}})
-        monkeypatch.setattr(requests, "get", _fake_get)
-        monkeypatch.setattr(mrf, "get_engine", lambda: _FakeEngine(25000.0))
+    def get(self, url, **kw):
+        self.urls.append(url)
+        return self
+
+    def raise_for_status(self):
+        if self.status_code >= 400:
+            raise requests.HTTPError(f"HTTP {self.status_code}")
+
+    def json(self):
+        return self.payload
+
+
+def _future(expiry, last, spot=25282.55):
+    """One row of NSE's nse50_fut payload, trimmed from the live reply of 2026-12-24."""
+    return {"underlying": "NIFTY", "identifier": f"FUTIDXNIFTY{expiry}XX0.00", "instrumentType": "FUTIDX",
+            "expiryDate": expiry, "lastPrice": last, "underlyingValue": spot}
+
+
+class TestFetchNiftyBasis:
+    """AF-20261224-61: the basis must compare a futures price with the index at the same moment. It
+    used NiftyTrader's index price as the "future" and a days-old stored close as the spot."""
+
+    def test_uses_the_near_future_and_the_index_from_the_same_row(self, monkeypatch):
         _pin_today(monkeypatch)
-        basis, contango = mrf._fetch_basis_from_nt()
-        # (25150.5 - 25000) / 25000 * 100 * (365 / 10) -- the 10 is why today must be pinned.
-        assert basis == 21.973
+        ses = _FakeSession({"data": [_future("27-Oct-2026", 25479.0), _future("27-Sep-2026", 25343.3)]})
+        basis, contango = mrf.fetch_nifty_basis(ses)
+        assert basis == 8.7704  # (25343.3 - 25282.55) / 25282.55 * 100 * 365 / 10
         assert contango == 1
+        assert "index=nse50_fut" in ses.urls[0]
 
-    def test_old_resultdata_data_shape_yields_none_none_not_raise(self, monkeypatch):
-        def _fake_get(*a, **kw):
-            return _FakeCffiResp(payload={"result": 1, "resultData": {
-                "data": [{"spotPrice": 25000, "futPrice": 25100}]}})
-        monkeypatch.setattr(requests, "get", _fake_get)
-        monkeypatch.setattr(mrf, "get_engine", lambda: _FakeEngine(25000.0))
-        assert mrf._fetch_basis_from_nt() == (None, None)
+    def test_future_below_the_index_is_backwardation(self, monkeypatch):
+        _pin_today(monkeypatch)
+        basis, contango = mrf.fetch_nifty_basis(_FakeSession({"data": [_future("27-Sep-2026", 25200.0)]}))
+        assert basis < 0 and contango == 0
 
-    def test_missing_nifty_entry_yields_none_none(self, monkeypatch):
-        def _fake_get(*a, **kw):
-            return _FakeCffiResp(payload={"result": 1, "resultData": {"indices": [
-                {"symbol_name": "BANKNIFTY", "last_trade_price": 55000.0, "expiry_date": _FUTURE_EXPIRY},
-            ]}})
-        monkeypatch.setattr(requests, "get", _fake_get)
-        monkeypatch.setattr(mrf, "get_engine", lambda: _FakeEngine(25000.0))
-        assert mrf._fetch_basis_from_nt() == (None, None)
+    def test_expiry_day_uses_the_next_contract(self, monkeypatch):
+        _pin_today(monkeypatch)
+        ses = _FakeSession({"data": [_future("17-Sep-2026", 25283.0), _future("27-Sep-2026", 25343.3)]})
+        assert mrf.fetch_nifty_basis(ses) == (8.7704, 1)
 
-    def test_missing_spot_in_db_yields_none_none(self, monkeypatch):
-        def _fake_get(*a, **kw):
-            return _FakeCffiResp(payload={"result": 1, "resultData": {"indices": [
-                {"symbol_name": "NIFTY", "last_trade_price": 25150.5, "expiry_date": _FUTURE_EXPIRY},
-            ]}})
-        monkeypatch.setattr(requests, "get", _fake_get)
-        monkeypatch.setattr(mrf, "get_engine", lambda: _FakeEngine(None))
-        assert mrf._fetch_basis_from_nt() == (None, None)
+    def test_no_futures_price_means_no_basis(self, monkeypatch):
+        """Nothing stands in for a missing future: the readers drop the term instead."""
+        _pin_today(monkeypatch)
 
-    def test_result_not_one_yields_none_none(self, monkeypatch):
-        def _fake_get(*a, **kw):
-            return _FakeCffiResp(payload={"result": 0})
-        monkeypatch.setattr(requests, "get", _fake_get)
-        assert mrf._fetch_basis_from_nt() == (None, None)
+        def _no_other_source(*a, **kw):
+            raise AssertionError("asked another source for a futures price")
+        monkeypatch.setattr(requests, "get", _no_other_source)
+        assert mrf.fetch_nifty_basis(_FakeSession(status=500)) == (None, None)
+        assert mrf.fetch_nifty_basis(_FakeSession({"data": []})) == (None, None)
+        assert mrf.fetch_nifty_basis(_FakeSession({"data": [_future("27-Sep-2026", 0)]})) == (None, None)
+        assert mrf.fetch_nifty_basis(_FakeSession({"data": [_future("27-Sep-2026", 25343.3, spot=0)]})) == (None, None)
