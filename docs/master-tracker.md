@@ -4,12 +4,12 @@
 > A read-only view of [audit-findings.md](./audit-findings.md), the only backlog. Close items there
 > (date + evidence, see `.claude/rules/findings-ledger.md`), then rebuild. Nothing here owns state.
 
-Ledger: 455 rows, **173 open**, 282 closed. Source: `docs/audit-findings.md`.
+Ledger: 456 rows, **174 open**, 282 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
 | Needs a user decision | 45 |
-| Deploy-pending (restart / migration needed) | 19 |
+| Deploy-pending (restart / migration needed) | 20 |
 | Calendar-blocked (waiting on elapsed time) | 51 |
 | Depends on another row | 6 |
 | Evidence / measurement required | 37 |
@@ -70,7 +70,7 @@ Ledger: 455 rows, **173 open**, 282 closed. Source: `docs/audit-findings.md`.
 | AF-20261206-02 | 2026-12-06 | DECISION | strategy-research / intraday-phase-scope | 2026-12-17 (Claude, read-only head/status): unchanged; waits on the owner's review of the Swing Lab and the choice of intraday protocol and data cadence. Needs a user decision: after reviewing the Swing Lab, confirm the… | 2026-12-24 |
 | AF-20261207-02 | 2026-12-07 | EVIDENCE | data-integrity / unflagged-price-basis-errors | 2026-12-17 19:00 (Claude): TMPV APPLIED after the owner allowed the exact command: 93 single-row UPDATEs, each reported UPDATE 1; read back against raw bhavcopy x 0.6 and raw volume / 0.6: 114 of 114 bars from 2025-05 t… | 2026-12-21 |
 | AF-20261208-04 | 2026-12-08 | EVIDENCE | data-integrity / production-basis-scan | 2026-12-21 (Claude): the dividend-sized breaks listed here are now tracked, with cause and repair script, in AF-20261221-11. 2026-12-17 17:05 (Claude, on the owner's 'run these repairs'): APPLIED. Rollback is the pre-wr… | 2026-12-21 |
-| AF-20261208-13 | 2026-12-08 | EVIDENCE | feature-input-integrity / repeated-neutral-pcr-needs-o… | Open, needs a user decision: blank the stored 1.0 pairs or not. The fix is live 2026-12-24 (Claude): migration `20261223170000_pcr-null-not-one` applied at 01:39 IST (234 to 235) and both column defaults read back as NU… | 2026-12-25 |
+| AF-20261208-13 | 2026-12-08 | EVIDENCE | feature-input-integrity / repeated-neutral-pcr-needs-o… | Stored ratios repaired 2026-12-24 (owner approved), open for the retrain. `scripts/repair/repair_default_pcr.py --apply`, behind `backups/af-20261223-42/bharat_intel_20261224_113209.dump` (local): 12,721 made-up ratios… | 2026-12-25 |
 | AF-20261209-25 | 2026-12-09 | INVESTIGATE | schedule / intraday-cron-window-wider-than-session | 2026-12-17 (Claude, read-only): the measurement this row proposes cannot be taken from `job_run_history`: it holds 0 rows with a skip status over the last 14 days for any job, so skips are recorded elsewhere (pm2 log or… | 2026-12-24 |
 | AF-20261210-06 | 2026-12-10 | EVIDENCE | temporal / signal-lifecycle-factor-expiry | 2026-12-17 ~09:31 IST (Claude; owner: do what is best): session shadow fixed and live-verified. `_record_session_shadow` now scores with `SHADOW_CAT_WT`, the map the live-membership shadow of AF-20261025-01 already uses… | 2027-01-15 |
 | AF-20261212-06 | 2026-12-12 | EVIDENCE | data-integrity / derived-vwap-feature-history | Open, needs a user decision (bulk write to `technical_signals`, then a retrain would see changed history): `intraday_features.py backfill --start 2026-08-01` recomputes each date from the repaired bars. First measure wh… | 2026-12-19 |
@@ -85,10 +85,10 @@ Ledger: 455 rows, **173 open**, 282 closed. Source: `docs/audit-findings.md`.
 | AF-20261222-54 | 2026-12-22 | INVESTIGATE | ui / pages-that-present-tested-failures-as-picks | Needs a user decision: which of these to remove or merge. Nothing removed yet. Recheck: 2026-12-29. | 2026-12-29 |
 | AF-20261222-82 | 2026-12-22 | FIX | frontend / working-tree-served-as-production | Needs a user decision: the switch is live since 2026-12-23 00:37 IST (b8291512) but off, and the server still logs "serving the working tree through Vite". `npm run web:release` type-checks, builds, opens the page and p… | 2026-12-28 |
 | AF-20261222-83 | 2026-12-22 | FIX | platform-availability / no-alert-from-outside | Needs a user decision: the owner creates two free checks and puts their URLs in `.env` (`HEALTHCHECK_PLATFORM_URL`, `HEALTHCHECK_BACKUP_URL`). Close once an alert has arrived from a real missed ping. Recheck: 2026-12-28. | 2026-12-28 |
-| AF-20261223-42 | 2026-12-23 | EVIDENCE | data-integrity / next-session-price-on-prior-row | Fix built and measured 2026-12-23 on branch `fix/trendlyne-lookahead`, open, needs a user decision (land it, then blank the stored rows). New `as_of.later_session_started` makes the four Trendlyne fetchers, `stock_optio… | 2027-01-05 |
+| AF-20261223-42 | 2026-12-23 | EVIDENCE | data-integrity / next-session-price-on-prior-row | Stored values cleaned 2026-12-24 (owner approved), open for the retrain and one normal evening. `blank_late_captured_trendlyne.py --apply` behind `backups/af-20261223-42/bharat_intel_20261224_113209.dump` (local, read b… | 2026-12-26 |
 | AF-20261224-60 | 2026-12-24 | DECISION | performance / data-quality-sweep-takes-the-free-memory | Open, needs a user decision: reuse a recent pass for more of the heavy checks (the `reusePassForMs` setting from AF-20261222-40), so a new failure in them shows up to six hours later, or keep every check at 15 minutes a… | 2026-12-31 |
 
-### Deploy-pending (restart / migration needed) (19)
+### Deploy-pending (restart / migration needed) (20)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -111,6 +111,7 @@ Ledger: 455 rows, **173 open**, 282 closed. Source: `docs/audit-findings.md`.
 | AF-20261223-40 | 2026-12-23 | FIX | notification / split-article-sent-as-bad-news | Rechecked 2026-12-23: merged (PR 189), live since the 14:48 IST restart; calendar-blocked until a session with a split or bonus. No plan alert has gone out since the restart. Recheck: 2026-12-28. Earlier: Fixed on branc… | 2026-12-28 |
 | AF-20261223-41 | 2026-12-23 | FIX | notification / reposted-headline-alerted-twice | Rechecked 2026-12-23: merged (PR 189), live since the 14:48 IST restart; calendar-blocked until one full session has passed. Recheck: 2026-12-28. Earlier: Fixed on branch `claude/project-thread-zo2z7c`: a headline that… | 2026-12-28 |
 | AF-20261223-33 | 2026-12-23 | FIX | frontend / split-shown-as-gap-down | Rechecked 2026-12-23: live since the 14:48 IST restart, and `getPreMarketMovers` no longer lists BOSCHLTD. Calendar-blocked on the writer half: `preopen_stock_snapshot` still stores -94.86% for it, unchanged until the A… | 2026-12-26 |
+| AF-20261224-80 | 2026-12-24 | FIX | agents / morning-alpha-credits-passing-mentions | DEPLOY-PENDING (`bharat-server` restart, for the tagger; the script is read fresh by its job). A stock is now credited only with headlines that name it, bare NSE announcement titles do not count, four unlisted SBI compa… | 2026-12-28 |
 
 ### Calendar-blocked (waiting on elapsed time) (51)
 

@@ -93,6 +93,8 @@ describe('a name inside a longer name is not a second company (AF-20261130-04)',
     ['SBI Life premium income grows', ['SBILIFE']],
     ['SBI Card adds a million users', ['SBICARD']],
     ['SBI Mutual Fund buys a stake', ['SBIFUNDS']],
+    ['SBI Securities picks Groww', []],
+    ['SBI Securities is upbeat on SBI', ['SBIN']],
     ['Union Bank of India raises capital', ['UNIONBANK']],
     ['State Bank of India raises capital', ['SBIN']],
   ])('%s', (text, expected) => {
