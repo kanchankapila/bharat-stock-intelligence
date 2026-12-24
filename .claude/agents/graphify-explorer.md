@@ -11,6 +11,8 @@ time pressure — your job is to make it the default, not the exception.
 
 ## Always do this first
 
+0. No `graphify-out/graph.json` (a fresh cloud container)? Build it with `bash .claude/hooks/session-start.sh`.
+
 1. Check freshness before trusting anything the graph says:
    ```bash
    cat graphify-out/GRAPH_REPORT.md | grep "Built from commit"
