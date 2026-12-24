@@ -79,6 +79,30 @@ def test_an_outage_leaves_the_day_unchecked_and_never_marks_it_bad():
     assert _decide({D: bars(volume=1)}, lambda k, d: [])[0][1] == "bad"
 
 
+def test_todays_session_comes_from_the_same_day_address(monkeypatch):
+    """Upstox's history address has nothing for the running date; without this the evening run had only MoneyControl."""
+    today = dt.datetime.now(C.IST).date()
+    asked = []
+
+    class Resp:
+        status_code, text = 200, ""
+        def __init__(self, url): self.url = url
+        def json(self): return {"data": {"candles": [["2026-12-24T09:15:00+05:30", 1, 2, 1, 2, 5, 0]]}}
+
+    monkeypatch.setattr(C, "_get", lambda url: asked.append(url) or Resp(url))
+    past = (today - dt.timedelta(days=3)).isoformat()
+    C.fetch_upstox("INE0", [past, today.isoformat()])
+    assert [("/intraday/" in u) for u in asked] == [False, True] and past in asked[0]
+    asked.clear()
+    C.fetch_upstox("INE0", [today.isoformat()])
+    assert ["/intraday/" in u for u in asked] == [True]
+
+
+def test_a_late_exchange_file_is_not_a_failed_run(db):
+    result = C.run(db, "2026-12-24", "2026-12-24")
+    assert result["stock_days"] == 0 and result["unchecked"] == 0
+
+
 @pytest.fixture
 def db(pg_db_conn, monkeypatch):
     conn = pg_db_conn

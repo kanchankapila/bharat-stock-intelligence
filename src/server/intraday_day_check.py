@@ -39,6 +39,7 @@ LOOKBACK_SESSIONS = 5
 WORKERS = 4
 IST = F._IST
 UPSTOX_URL = "https://api.upstox.com/v3/historical-candle/NSE_EQ%7C{isin}/minutes/15/{t}/{f}"
+UPSTOX_TODAY_URL = "https://api.upstox.com/v3/historical-candle/intraday/NSE_EQ%7C{isin}/minutes/15"
 UPSTOX_MAX_DAYS = 28      # the route serves one month per request
 FIELDS = ("open", "high", "low", "close")
 COLS = ("symbol", "datetime", *FIELDS, "volume", "vwap", "interval")
@@ -97,18 +98,24 @@ def _get(url):
 
 def fetch_upstox(isin, days) -> list:
     """[(epoch, o, h, l, c, v)] covering `days` (sorted ISO dates)."""
-    out, i = [], 0
-    while i < len(days):
-        end = (dt.date.fromisoformat(days[i]) + dt.timedelta(days=UPSTOX_MAX_DAYS - 1)).isoformat()
-        chunk = [d for d in days[i:] if d <= end]
-        resp = _get(UPSTOX_URL.format(isin=isin, f=chunk[0], t=chunk[-1]))
+    today = dt.datetime.now(IST).date().isoformat()
+    out, urls = [], []
+    past = [d for d in days if d != today]
+    while past:
+        end = (dt.date.fromisoformat(past[0]) + dt.timedelta(days=UPSTOX_MAX_DAYS - 1)).isoformat()
+        chunk = [d for d in past if d <= end]
+        urls.append(UPSTOX_URL.format(isin=isin, f=chunk[0], t=chunk[-1]))
+        past = past[len(chunk):]
+    if today in days:
+        urls.append(UPSTOX_TODAY_URL.format(isin=isin))     # the history address has nothing for the running date
+    for url in urls:
+        resp = _get(url)
         time.sleep(0.1)
         if resp.status_code == 400 and "Invalid Instrument key" in resp.text:
             return []
         if resp.status_code != 200:
             raise VendorUnavailable(f"HTTP {resp.status_code}")
         out += [(int(dt.datetime.fromisoformat(c[0]).timestamp()), *c[1:6]) for c in resp.json()["data"]["candles"]]
-        i += len(chunk)
     return out
 
 
