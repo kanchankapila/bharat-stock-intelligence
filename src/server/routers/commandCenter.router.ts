@@ -4,7 +4,7 @@ import { router, publicProcedure, adminProcedure } from '../trpc';
 import { runPython } from '../pythonRunner';
 import { fetchWithCache } from '../cacheService';
 import { loadLiveQuotes } from '../liveQuotes';
-import { fetchEventRisk, livePlanCheck, planLevels, readEventRisk, sessionAfterPublish } from '../planGuard';
+import { fetchEventRisk, fetchPlanClosures, livePlanCheck, planLevels, readEventRisk, sessionAfterPublish } from '../planGuard';
 import { fetchBookRisk } from '../buyBookRisk';
 import { latestComputedAt, invalidateLatestComputedAt } from '../latestComputedAt';
 import { planStatus } from '../planLifecycle';
@@ -101,6 +101,9 @@ export const commandCenterRouter = router({
         fetchRescaledSincePlan(published),
       ]);
 
+      const closures = await fetchPlanClosures(eodRows.filter((r) => LONG.has(r.classification)).map((r) => (
+        { symbol: r.symbol, publishedAt: r.generated_at, stop: r.stop_loss, target: r.target_1 })), rescaled);
+
       const eodPicks = eodRows.map((row) => {
         const live = quotes.get(row.symbol);
         const livePrice = live?.price ?? null;
@@ -114,7 +117,7 @@ export const commandCenterRouter = router({
                  eventRisk: risk ? risk.get(row.symbol) ?? [] : undefined,
                  // Published levels are long-only (Sell/Hold rows carry none), and livePlanCheck reads a stop below entry.
                  liveCheck: LONG.has(row.classification) && sessionAfterPublish(row.computed_at, liveSnap)
-                   ? livePlanCheck(planLevels(row), live, rescaled.has(row.symbol)) : null };
+                   ? livePlanCheck(planLevels(row), live, rescaled.has(row.symbol)) : closures.get(row.symbol) ?? null };
       });
 
       let intradaySignals: any[] = [];
@@ -283,6 +286,9 @@ export const commandCenterRouter = router({
       const risk = await fetchEventRisk(published);
       const rescaled = await fetchRescaledSincePlan(published);
 
+      const closures = await fetchPlanClosures(rows.map((r) => (
+        { symbol: r.symbol, publishedAt: r.generated_at, stop: r.stop_loss, target: r.target_1 })), rescaled);
+
       const picks = rows.map((r) => {
         const quote = live.quotes.get(r.symbol);
         return {
@@ -292,8 +298,10 @@ export const commandCenterRouter = router({
           planStatus: planStatus(r.valid_until),
           upperCircuitLocked: locks.get(r.symbol)?.lock === 'UPPER',
           planEvents: planEvents.get(r.symbol) ?? [],
-          // AF-20261119-21: the plan judged against the session it was published for (null before it opens).
-          liveCheck: sessionAfterPublish(r.computed_at, live) ? livePlanCheck(planLevels(r), quote, rescaled.has(r.symbol)) : null,
+          // AF-20261119-21: the plan judged against the session it was published for (null before it opens). Outside
+          // market hours the stored bars say whether it already closed.
+          liveCheck: sessionAfterPublish(r.computed_at, live)
+            ? livePlanCheck(planLevels(r), quote, rescaled.has(r.symbol)) : closures.get(r.symbol) ?? null,
           eventRisk: risk.get(r.symbol) ?? [],
         };
       });

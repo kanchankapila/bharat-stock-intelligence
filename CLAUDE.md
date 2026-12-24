@@ -1,8 +1,8 @@
 # Bharat Stock Intelligence — Claude Instructions
 
 Real-time Indian stock market (NSE/BSE) research and decision-support platform. Express + tRPC
-backend, React 19 + Vite frontend, PostgreSQL/TimescaleDB, BullMQ jobs, 351 non-test Python modules
-in `src/server/` (101 `*_fetcher.py` plus ML engines, jobs and helpers; 965 `.py` files including tests).
+backend, React 19 + Vite frontend, PostgreSQL/TimescaleDB, BullMQ jobs, 352 non-test Python modules
+in `src/server/` (101 `*_fetcher.py` plus ML engines, jobs and helpers; 967 `.py` files including tests).
 
 **Goal:** help one investor decide what to buy, sell or avoid in NSE/BSE cash equities, using the data we collect and methods that
 survive testing. **State (2026-12-21): nothing here has a proven edge after costs.** Work that improves data correctness,
@@ -97,10 +97,15 @@ There is no standing approval to restart a service. When your change is left dep
 user in the same session whether to restart (preflight: the `deploy-and-verify` skill); do not only
 record it as pending.
 
+**Cloud threads of a claude.ai project** load this file, the skills, commands and agents, but not `.claude/settings.json`: no hook
+runs, no `deny`/`ask` rule applies, no plugin loads. So there, run the checks above yourself, read the rule file and matching
+`.claude/commands/` review for what you touch, and before code work run `bash .claude/hooks/session-start.sh` once (under two minutes:
+npm and Python packages, the knowledge graph).
+
 ## Knowledge graph
 
 Query before reading source files: `& (Get-Content graphify-out/.graphify_python) -m graphify query "<question>"`
-(or `path "A" "B"` / `explain "Symbol"`); run `graphify update .` after significant changes.
+(bash: `"$(cat graphify-out/.graphify_python)" -m graphify ...`; or `path "A" "B"` / `explain "Symbol"`); run `graphify update .` after significant changes.
 
 ## Architecture facts that constrain changes
 

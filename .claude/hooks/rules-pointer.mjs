@@ -16,10 +16,14 @@ export function getRulesForPath(filePath) {
   if (/(backtest|factor_|accuracy|performance_tracker|calibrat|_edge)/i.test(p)) add('measurement.md');
   if (/(ml_|_model|model_|classifier|predictor|ensemble|promotion|drift_|dl_engine|ranker|backtest|factor_|_edge|ablation|walkforward|calibrat)/i.test(p)) add('ml-model-bugs.md');
   if (/\.py$/.test(p) || /\.sql$/.test(p)) add('recurring-bugs.md');
-  // node-pg-migrate migrations don't match any of the keyword patterns above by filename alone,
-  // so a routine new migration got no automatic pointer to the hazard-specific review that
-  // already exists for it (hypertable/compression constraints, SQLite/Postgres dual-schema drift).
-  if (/^migrations\/.*\.sql$/.test(p)) addExtra('/migration-safety-review');
+  // The reviews are typed-only commands (disable-model-invocation), so name the file to read, not /name.
+  // None of them was used in the 30 days to 2026-12-24.
+  if (!/(^|\/)(tests?|__tests__)\//.test(p)) {
+    if (/(^|\/)migrations\/.*\.sql$/.test(p)) addExtra('migration-safety-review.md');
+    if (/src\/server\/(router|routers\/.*)\.ts$/.test(p)) addExtra('trpc-surface-review.md');
+    if (/promotion/i.test(p)) addExtra('ml-promotion-gate-review.md');
+    if (/(backtest|accuracy)/i.test(p)) addExtra('measurement-integrity-review.md');
+  }
 
   if (!rules.length && !extras.length) return null;
   const parts = [];
@@ -31,7 +35,9 @@ export function getRulesForPath(filePath) {
     );
   }
   if (extras.length) {
-    parts.push(`Also run ${extras.join(', ')} on this migration before it applies to production.`);
+    parts.push(
+      `Before finishing, read and follow ${extras.map(e => `.claude/commands/${e}`).join(', ')} on this change (once per change).`
+    );
   }
 
   return {
