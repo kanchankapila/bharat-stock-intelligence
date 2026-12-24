@@ -71,7 +71,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node .claude/hooks/run-session-start.mjs",
+            "command": "node",
+            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/run-session-start.mjs"],
             "timeout": 900
           }
         ]
@@ -83,20 +84,23 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node .claude/hooks/rules-pointer.mjs"
+            "command": "node",
+            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/rules-pointer.mjs"]
           },
           {
             "type": "command",
-            "command": "node .claude/hooks/env-guard.mjs"
+            "command": "node",
+            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/env-guard.mjs"]
           }
         ]
       },
       {
-        "matcher": "Bash",
+        "matcher": "Bash|PowerShell",
         "hooks": [
           {
             "type": "command",
-            "command": "node .claude/hooks/graphify-pointer.mjs"
+            "command": "node",
+            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/graphify-pointer.mjs"]
           }
         ]
       },
@@ -105,7 +109,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node .claude/hooks/graphify-pointer.mjs"
+            "command": "node",
+            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/graphify-pointer.mjs"]
           }
         ]
       }
@@ -115,7 +120,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node .claude/hooks/verify-gate.mjs"
+            "command": "node",
+            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/verify-gate.mjs"]
           }
         ]
       }
