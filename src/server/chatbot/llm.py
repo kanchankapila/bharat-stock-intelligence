@@ -1,6 +1,7 @@
 import json
 import os
 import re
+import sys
 import time
 import logging
 
@@ -24,6 +25,19 @@ _THINK = re.compile(r"<think>.*?</think>", re.S)
 
 def _lm_studio_url() -> str:
     return (os.getenv("LM_STUDIO_BASE_URL") or os.getenv("AI_PROVIDER_LM_STUDIO_BASE_URL", "")).rstrip("/")
+
+
+def _load_langchain_without_torch():
+    """langchain_core.language_models imports transformers, and so torch (+886 MB for the life of the
+    chatbot), only to offer a GPT-2 token counter. It treats a missing transformers as normal, so hide it
+    for that one import."""
+    if "transformers" in sys.modules:
+        return
+    sys.modules["transformers"] = None
+    try:
+        import langchain_core.language_models.chat_models  # noqa: F401
+    finally:
+        del sys.modules["transformers"]
 
 
 def _make_lm_studio_chat():
@@ -84,6 +98,7 @@ def get_llm():
     if _cached_llm is not None:
         return _cached_llm
 
+    _load_langchain_without_torch()
     provider = os.getenv("LLM_PROVIDER", "").lower()
     if provider == "lmstudio" or (provider != "gemini" and _lm_studio_url()):
         _cached_llm = _make_lm_studio_chat()

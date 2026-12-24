@@ -30,6 +30,9 @@ def _require_identifier(value: Any, what: str) -> Optional[str]:
         return f"Invalid {what}: must match [A-Za-z0-9_]+"
     return None
 
+if __name__ == "__main__":  # same cap as bharat_mcp_stdio.py, for `python -m mcp.market_intelligence_mcp`
+    os.environ.setdefault("OPENBLAS_NUM_THREADS", "2")
+
 from db_compat import connect, query_all, query_one
 from semantic_evidence import (
     get_decision_evidence,
