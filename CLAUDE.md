@@ -127,9 +127,9 @@ Query before reading source files: `& (Get-Content graphify-out/.graphify_python
 - Reuse an existing helper before writing a new one.
 - Multiple sessions edit this repo concurrently: commit **by explicit path**, never `git add -A`, and re-check `git status` right before committing.
 - Land work on `main` and close it in the ledger; do not leave open work on feature branches.
-- Test first: write the failing test, see it fail for the right reason, then fix (see Definition of done). Use the
-  `superpowers` skills when a task needs them (`systematic-debugging` for a live bug, `brainstorming` for a new
-  feature), not on every change.
+- Test first: write the failing test, see it fail for the right reason, then fix (see Definition of done). Use a
+  method skill when a task needs one, not on every change, and one per job: `production-debug` for a live failure,
+  `diagnosing-bugs` for a hard bug, `tdd` for test design, `superpowers` `brainstorming` for a new feature.
 
 ## Closing a session
 
