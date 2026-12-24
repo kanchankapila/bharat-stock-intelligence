@@ -229,14 +229,18 @@ def load(con, since):
         ranked[day].add(sys.intern(sym))
     names = {r[0] for r in rows}.union(*ranked.values())
     bars, volumes = defaultdict(dict), defaultdict(dict)
-    for s, d, o, h, l, c, v in con.execute(
-            "SELECT symbol, CAST(date AS TEXT), open, high, low, close, volume FROM stock_ohlcv WHERE date >= ? "
-            "AND COALESCE(is_suspect, 0) = 0 AND open > 0 AND high > 0 AND low > 0 AND close > 0", (first,)).fetchall():
-        if s in names:
-            d = sys.intern(d[:10])
-            bars[s][d] = (float(o), float(h), float(l), float(c))
-            if v is not None:
-                volumes[s][d] = float(v)
+    # Ten sessions at a time: this runs on a machine short of memory, and one read of every bar doubled the peak.
+    for k in range(0, len(sessions), 10):
+        part = sessions[k:k + 10]
+        for s, d, o, h, l, c, v in con.execute(
+                "SELECT symbol, CAST(date AS TEXT), open, high, low, close, volume FROM stock_ohlcv WHERE date >= ? AND date <= ? "
+                "AND COALESCE(is_suspect, 0) = 0 AND open > 0 AND high > 0 AND low > 0 AND close > 0",
+                (part[0], part[-1])).fetchall():
+            if s in names:
+                d = sys.intern(d[:10])
+                bars[s][d] = (float(o), float(h), float(l), float(c))
+                if v is not None:
+                    volumes[s][d] = float(v)
     buys = sorted({r[0] for r in rows})
     listed = {}
     if buys:
