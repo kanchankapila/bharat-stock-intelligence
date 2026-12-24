@@ -25,6 +25,14 @@ const SHARED_EXCLUDE = [
   '**/greenfield/**',
 ];
 
+// Data and output folders at the repo root. Vite holds one Windows directory handle per watched file:
+// 23,942 of them on 2026-12-24, mostly backups and feature snapshots. No page imports any of these.
+const UNWATCHED_ROOT_DIRS = new Set([
+  'backups', 'feature_store', 'data', 'scratch', 'scratch_verify', 'research', 'bharat_alpha', '.cache', '.superpowers',
+]);
+const isUnwatched = (file: string) =>
+  file.endsWith('.py') || UNWATCHED_ROOT_DIRS.has(path.relative(__dirname, file).split(path.sep)[0]);
+
 export default defineConfig(({mode}) => {
   const env = loadEnv(mode, '.', '');
   // Test-DB settings may live in .env (PGTEST_* only — never POSTGRES_URL, see vitest.globalSetup.ts);
@@ -85,6 +93,7 @@ export default defineConfig(({mode}) => {
         // pm2-err.log is chokidar's own NodeFsHandler._addToNodeFs / createFsWatchInstance.
         // logs/ and graphify-out/ are excluded for the same reason: churn no page imports.
         ignored: [
+          isUnwatched,
           '**/database.sqlite*',
           '**/redis/**',
           '**/.claude/**',

@@ -6,6 +6,10 @@ from urllib.parse import quote_plus
 
 import pytest
 
+# Same cap as scripts/pytest_memory_guard.py, for a plain `python -m pytest`: numpy and scipy each reserve
+# ~32 MB per OpenBLAS thread when they load, in this process and in every Python child a test starts.
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "2")
+
 
 def pytest_configure(config):
     # Fetcher tests use invented tickers; core_only() would drop them after reading the live flag.

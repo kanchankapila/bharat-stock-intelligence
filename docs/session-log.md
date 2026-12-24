@@ -13375,3 +13375,10 @@ PR 174 took `strategy-optimizer` and `backtest-optimizer` off the schedule but l
 - Use over 30 days on the laptop (149 session files): 136 skill calls; the 17 typed-only review commands had none. Claude cannot start those by name, so `rules-pointer.mjs` now names the file to follow for migrations, routers, promotion gates and backtests.
 - `deploy-and-verify` still said browser files go live on save; with `SERVE_FRONTEND=build` they need `npm run web:release`.
 - Hiding 26 skills on the laptop cut the starting prompt by under 1%, because the skill list has a size cap. Memory is the real cost: the claude-mem plugin held about 1 GB of a 23.5 GB machine with 0.7 GB free.
+
+## 2026-12-24 (Claude) - largest memory users on the laptop
+
+- Fixed: chatbot loading torch, MCP servers without the OpenBLAS cap, Vite watching 20,000 data files, plain pytest without the cap (AF-20261224-98, deploy-pending).
+- Idle Python processes show about 545 MB of commit but 1 to 2 MB of RAM. Capping them eases the page file, not free RAM.
+- Postgres' own memory is small (44 MB apart from shared buffers); its container is mostly disk cache.
+- Open: 9 GB in Windows kernel pools that no process list shows (AF-20261224-99).

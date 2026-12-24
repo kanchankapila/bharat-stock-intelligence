@@ -4,17 +4,17 @@
 > A read-only view of [audit-findings.md](./audit-findings.md), the only backlog. Close items there
 > (date + evidence, see `.claude/rules/findings-ledger.md`), then rebuild. Nothing here owns state.
 
-Ledger: 468 rows, **185 open**, 283 closed. Source: `docs/audit-findings.md`.
+Ledger: 470 rows, **187 open**, 283 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
 | Needs a user decision | 45 |
-| Deploy-pending (restart / migration needed) | 28 |
+| Deploy-pending (restart / migration needed) | 29 |
 | Calendar-blocked (waiting on elapsed time) | 52 |
 | Depends on another row | 7 |
 | Evidence / measurement required | 37 |
 | Fix lane (actionable now) | 1 |
-| Investigate / monitor / accept | 15 |
+| Investigate / monitor / accept | 16 |
 
 ## Next rechecks
 
@@ -88,7 +88,7 @@ Ledger: 468 rows, **185 open**, 283 closed. Source: `docs/audit-findings.md`.
 | AF-20261223-42 | 2026-12-23 | EVIDENCE | data-integrity / next-session-price-on-prior-row | Stored values cleaned 2026-12-24 (owner approved), open for the retrain and one normal evening. `blank_late_captured_trendlyne.py --apply` behind `backups/af-20261223-42/bharat_intel_20261224_113209.dump` (local, read b… | 2026-12-26 |
 | AF-20261224-91 | 2026-12-24 | FIX | data-integrity / et-15m-open-and-close-exchanged | Open, needs a user decision (the regrade). `passes()` now rejects an exchanged session and one with under 70% of the exchange volume, and ET is no longer a default source. Upstox was checked on 63 random days no repair… | 2026-12-28 |
 
-### Deploy-pending (restart / migration needed) (28)
+### Deploy-pending (restart / migration needed) (29)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -120,6 +120,7 @@ Ledger: 468 rows, **185 open**, 283 closed. Source: `docs/audit-findings.md`.
 | AF-20261224-95 | 2026-12-24 | FIX | measurement / published-picks-never-closed | Fixed: `plan_ledger.py` runs nightly in `ml-nightly-extras`, closes each Buy at the first of stop, target or deadline, and stores positions and win rate in `app_settings.plan_ledger` (no new table; rebuilt from prices,… | 2026-12-28 |
 | AF-20261224-96 | 2026-12-24 | FIX | frontend / plan-history-skips-the-first-session | Fixed: that session counts when the plan was written before its 09:15 IST open. DEPLOY-PENDING: `bharat-server` restart, then open a stock whose plan was touched on its first day. Recheck: 2026-12-28. | 2026-12-28 |
 | AF-20261224-92 | 2026-12-24 | FIX | data-integrity / intraday-bars-never-compared-with-the… | Open, DEPLOY-PENDING. `intraday_day_check.py` runs after the bhavcopy in `ml-daily-ops` and again before the open: each session is kept only when it matches the exchange row, else replaced from Upstox, then MoneyControl… | 2026-12-30 |
+| AF-20261224-98 | 2026-12-24 | FIX | ops / idle-process-memory | DEPLOY-PENDING (restart `chatbot` and `bharat-server`; restart the Hermes gateway for its MCP children). Measured old against new on this machine: chatbot after building the model 990 to 144 MB; MCP server 545 to 95 MB,… | 2026-12-28 |
 
 ### Calendar-blocked (waiting on elapsed time) (52)
 
@@ -238,7 +239,7 @@ Ledger: 468 rows, **185 open**, 283 closed. Source: `docs/audit-findings.md`.
 |---|---|---|---|---|---|
 | AF-20260829-11 | 2026-08-29 | FIX | cross-writer | partially fixed 2026-08-29 -- the two hand-copied KEYWORD implementations are now one: the script imports `classify_screener` from `screener_catalog_enricher.py` instead of carrying its own copy (1,851 chars of duplicat… | 2026-12-10 |
 
-### Investigate / monitor / accept (15)
+### Investigate / monitor / accept (16)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -257,6 +258,7 @@ Ledger: 468 rows, **185 open**, 283 closed. Source: `docs/audit-findings.md`.
 | AF-20261221-20 | 2026-12-21 | INVESTIGATE | tests / pytest-native-access-violation | EVIDENCE: if it recurs, run with `-v` and record the last test named. Recheck: 2026-12-28. | 2026-12-28 |
 | AF-20261222-53 | 2026-12-22 | EASY | ui / pages-wired-to-fields-the-api-never-sends | Frontend fixes live through Vite. Server part deployed 2026-12-22 18:45 IST (main 6a9b5d94, `pm2 restart bharat-server`): production `getTrendlyneFnoHeatmap` returns 224 rows for the stock expiry (it returned 0 on NIFTY… | 2026-12-23 |
 | AF-20261224-97 | 2026-12-24 | INVESTIGATE | data-integrity / split-and-bonus-same-day-factor | Open, EVIDENCE: needs a production read of the row's `source` and of every symbol with two actions on one ex-date, then a fix that multiplies them. `plan_ledger.py` does not read it. Recheck: 2026-12-29. | 2026-12-29 |
+| AF-20261224-99 | 2026-12-24 | INVESTIGATE | ops / windows-kernel-pool-growth | EVIDENCE: needs a reboot, then the same pool-tag reading right after it and again after 1 and 3 days. If `File` grows again, turn off one candidate at a time. Recheck: 2026-12-31. | 2026-12-31 |
 
 ## Source documents and the open items they feed
 
