@@ -842,6 +842,13 @@ async function processMlDailyOps(job: Job): Promise<{ success: boolean; skipped?
   await runPython('auto_split_repair.py', [], 10 * 60_000)
     .catch(e => T.fail('auto-split-repair', e));
 
+  // The same referee for the 15-minute bars (AF-20261224-92): the live capture is provisional; a session is kept only
+  // when it matches the exchange row, else replaced from Upstox or MoneyControl, else taken out. Before every grader and
+  // feature step that reads those bars, after the split factors. Looks back 5 sessions; a late exchange file is picked up
+  // by the pre-open run.
+  await runPython('intraday_day_check.py', [], 20 * 60_000)
+    .catch(e => T.fail('intraday-day-check', e));
+
   // Flag bad-print OHLCV bars first so outcome labels skip them (ohlcv_quality.is_suspect).
   await runPython('ohlcv_quality.py', ['--no-ingest'], 600_000)
     .catch(e => T.fail('ohlcv_quality flag', e));
@@ -3067,6 +3074,7 @@ export async function initQueues(): Promise<boolean> {
         // NSE usually publishes the day's bhavcopy near 23:55 IST, after ml-daily-ops has fetched, so the closed-at-high
         // eligible list built there is most nights for an open already past (AF-20261217-12). Rebuild it before the open.
         await T.runQuiet('nse_bhavcopy_preopen', () => runPython('nse_bhavcopy_fetcher.py', [], 5 * 60_000));
+        await T.runQuiet('intraday_day_check_preopen', () => runPython('intraday_day_check.py', [], 20 * 60_000));
         await T.runQuiet('closed_at_high_preopen', () => runPython('closed_at_high_shadow.py', ['--persist'], 5 * 60_000));
         const verdict = T.finish();
         return { skipped: false, success: verdict.ok, failedSteps: verdict.failedSteps, monitorAlreadyRecorded: verdict.monitorAlreadyRecorded };

@@ -1,0 +1,71 @@
+{
+ "table": "intraday_day_check",
+ "purpose": "One verdict per stock and session on whether the 15-minute bars in intraday_ohlcv match the exchange's own daily row, and the bars taken out when no source matched.",
+ "grain": "(symbol, trade_date): one row per stock per exchange session",
+ "category": "intraday",
+ "status": "live",
+ "producers": [
+  "src/server/intraday_day_check.py"
+ ],
+ "source": "nse_universe_history (the official bhavcopy) as referee; Upstox v3 historical candles, then MoneyControl TechCharts, then the live capture as candidates",
+ "training_use": "forbidden",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "Data-quality record about a finished session; it says nothing about a stock's prospects."
+ },
+ "caveats": [
+  "No row means not checked yet, not good.",
+  "The verdict is written after the session, so it must never be a feature for that session."
+ ],
+ "columns": {
+  "symbol": {
+   "meaning": "NSE symbol.",
+   "unit": "text",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "trade_date": {
+   "meaning": "Exchange session the verdict is about.",
+   "unit": "date",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "status": {
+   "meaning": "verified: the stored bars match the exchange row. bad: no source matched and the bars were removed from intraday_ohlcv.",
+   "unit": null,
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "source": {
+   "meaning": "Where the kept bars came from: UPSTOX, MC, or live (the bars captured during the session).",
+   "unit": null,
+   "terminology": null,
+   "reference": null,
+   "caveat": "NULL when bad."
+  },
+  "reason": {
+   "meaning": "Why a source was refused, in words.",
+   "unit": null,
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "rejected_bars": {
+   "meaning": "The removed bars, as they were stored.",
+   "unit": "JSON array",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "checked_at": {
+   "meaning": "When the verdict was written.",
+   "unit": "timestamptz",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

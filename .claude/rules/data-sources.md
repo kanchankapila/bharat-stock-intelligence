@@ -564,6 +564,14 @@ availability, queue position, or fill probability.
 where ET and MoneyControl do not: 951 of 1,140 leftover bad symbol-days passed the exchange gate (range, close, bar count, volume, open/close order).
 Candles arrive newest first. Use it through `repair_intraday_bad_bars.py --step plan` (default sources UPSTOX, MC); the gate rejects adjusted days.
 
+## Prices have one referee: the exchange file (2026-12-24, AF-20261224-92)
+
+`nse_universe_history` (bhavcopy) decides. `reconcile_stock_ohlcv_from_bhavcopy.py` corrects the daily bars; `intraday_day_check.py`
+keeps a 15-minute session only when it matches, else replaces it from Upstox, then MoneyControl, else takes it out. Live 15-minute
+bars are provisional until `intraday_day_check` has a `verified` row. A new program that writes either table fails
+`test_price_table_writers.py` until it is listed there with the step that checks its rows. For a wrong history range run
+`intraday_day_check.py --from .. --to .. --dir ..` (dry run), then `--apply`; do not write another repair script.
+
 ## Zerodha Kite CLI (checked 2026-12-24, v0.2.10, signed out)
 
 `kite historical candles` (1-minute to daily, with OI), `kite options chain` and `kite market quote` are free with a Zerodha login and

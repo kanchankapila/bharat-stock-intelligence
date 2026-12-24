@@ -5,6 +5,7 @@
  "category": "intraday",
  "status": "live",
  "producers": [
+  "src/server/intraday_day_check.py",
   "src/server/intraday_fetcher.py",
   "src/server/moneycontrol_fetcher.py"
  ],
@@ -17,7 +18,7 @@
  "caveats": [
   "Shallow history (from about 2026-06-15): not a substitute for stock_ohlcv in long-horizon studies.",
   "datetime is the bar START, stored timestamptz (UTC); 03:45 UTC = 09:15 IST.",
-  "Two providers fill different symbols with no per-row source column; the same stock can switch provider between cycles.",
+  "Bars are provisional until intraday_day_check has a verified row for that symbol and session; the kept source is recorded there.",
   "Zero OHLC values and zero volume appear on illiquid names (about 5% NULL OHLC); filter before computing returns.",
   "Hypertable: the planner's row estimate reads 0; count with a bounded time predicate."
  ],

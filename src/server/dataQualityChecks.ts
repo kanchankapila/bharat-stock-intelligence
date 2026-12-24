@@ -1437,6 +1437,32 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
     },
   },
   {
+    id: 'intraday-day-check',
+    label: 'Core names: 15m sessions checked against the exchange (last 5 exchange sessions before today)',
+    category: 'ohlcv',
+    critical: true,
+    // AF-20261224-92: 21% of core stock-days were wrong for months because nothing compared them with the exchange.
+    // Unchecked means the nightly step did not run or no vendor answered; bad means the bars were taken out.
+    sql: `WITH s AS (SELECT DISTINCT date FROM nse_universe_history
+                     WHERE date < (NOW() AT TIME ZONE 'Asia/Kolkata')::date ORDER BY date DESC LIMIT 5)
+          SELECT COUNT(DISTINCT (u.symbol, u.date)) AS traded,
+                 COUNT(DISTINCT (u.symbol, u.date)) FILTER (WHERE k.status = 'verified') AS verified,
+                 COUNT(DISTINCT (u.symbol, u.date)) FILTER (WHERE k.status = 'bad') AS bad, MAX(u.date)::text AS day
+          FROM nse_universe_history u JOIN s ON s.date = u.date
+          JOIN nse_stocks n ON n.symbol = u.symbol AND n.core_universe AND n.status = 'ACTIVE'
+          LEFT JOIN intraday_day_check k ON k.symbol = u.symbol AND k.trade_date = u.date
+          WHERE u.volume > 0`,
+    evaluate: (row) => {
+      const traded = Number(row?.traded) || 0;
+      const verified = Number(row?.verified) || 0;
+      const bad = Number(row?.bad) || 0;
+      if (traded === 0) return { status: 'fail', detail: 'No core name has an exchange row for the last 5 sessions' };
+      const share = verified / traded;
+      const detail = `${verified} of ${traded} core stock-days verified up to ${row?.day}; ${bad} bad and taken out, ${traded - verified - bad} unchecked`;
+      return { status: share < 0.95 ? 'fail' : share < 0.99 ? 'warn' : 'pass', detail };
+    },
+  },
+  {
     id: 'ohlcv-corporate-action-gap',
     label: 'No new unadjusted split/bonus-shaped OHLCV gaps near corporate actions',
     category: 'ohlcv',
