@@ -190,7 +190,7 @@ Check here before proposing a factor. Re-testing needs a reason: more history, a
 | Family | Ideas |
 |---|---|
 | Chart and swing setups | 23 daily setups (VCP, pullbacks, crosses, candles), smart-money structure (BOS, CHoCH, FVG, order blocks), 11 of 12 social-media setups, 20-day, 52-week and all-time highs on the next day, MoneyControl chart-pattern plans |
-| Intraday | opening-range breakout, VWAP cross, first-bar momentum, pre-open imbalance, the early-hours list; the breakout ranking points the wrong way intraday |
+| Intraday | opening-range breakout, VWAP cross, first-bar momentum, pre-open imbalance, the early-hours list; the breakout ranking points the wrong way intraday; the live intraday blend with or without breakout (20 sessions, about -0.31% a trade net) |
 | Screeners | 0 of 1,563 individual screeners survive correction; bullish consensus is negative; membership predicts movement, not direction; relabelling sentiment made it worse |
 | Price factors | 1- and 3-month momentum, 1-month reversal, residual momentum, overnight return, illiquidity, lottery demand, gap up and gap down, sector strength as a book, sector-neutral value and momentum |
 | Seasonality | same-month averages, NIFTY month timing, a seasonal filter on momentum |
