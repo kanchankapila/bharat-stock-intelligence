@@ -29,7 +29,7 @@ from sqlalchemy import text
 from db_compat import get_engine
 from fetch_utils import retry_get, FetchTracker
 from so_chain_source import chain_rows, has_chain
-from as_of import logical_write_floor
+from as_of import later_session_started, logical_write_floor
 import sys
 
 # Live-measured 2026-08-28 against NiftyTrader's option-chain endpoint (fetch_symbol_niftytrader,
@@ -320,6 +320,9 @@ class PCRFetcher:
 
     def save(self, records: list[dict]) -> int:
         if not records:
+            return 0
+        if later_session_started(logical_write_floor()):
+            print("[PCR] A later session has started; live option data does not belong on the last finished session.")
             return 0
 
         # logical_write_floor(), not date.today(): this is recurring-bugs.md's

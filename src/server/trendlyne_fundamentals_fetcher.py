@@ -44,7 +44,7 @@ from requests.adapters import HTTPAdapter
 
 from core_universe import core_only
 from db_compat import connect
-from as_of import logical_write_floor
+from as_of import later_session_started, logical_write_floor
 from fetch_utils import TRENDLYNE_MAX_CONCURRENT, cap_to_run_budget, VendorBlockLatch
 import sys
 
@@ -464,6 +464,11 @@ def main() -> None:
 
     con = connect()
     ensure_schema(con)
+    if later_session_started(logical_write_floor(con), con):
+        print("[TLFund] A later session has started; its live values do not belong on the last finished "
+              "session. Nothing fetched until its bars load.")
+        con.close()
+        return
     # Align to the last completed trading session (same date the grid-ensurer builds), NOT
     # date.today() -- this job runs Sunday (ml-weekly-retrain, 'ml-weekly-retrain' cron), a
     # non-trading day with no technical_signals row yet. date.today() there matched zero rows
