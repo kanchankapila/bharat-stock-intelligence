@@ -212,6 +212,22 @@ def _fetch_nse_preopen_url(sess, url: str) -> list[dict]:
         return []
 
 
+def _rescaled_on(con, day: str) -> set[str]:
+    """Symbols whose split or bonus takes effect on `day`: the previous close is still on the old
+    price scale, so the gap is not a move (AF-20261223-33). Same three sources as planEvents.ts."""
+    try:
+        rows = con.execute(
+            "SELECT symbol, action_type FROM stock_corporate_action_history WHERE CAST(record_date AS TEXT) = ? "
+            "UNION ALL SELECT symbol, action_type FROM corporate_actions WHERE CAST(ex_date AS TEXT) = ? "
+            "UNION ALL SELECT symbol, category FROM nse_filed_corporate_actions "
+            "WHERE CAST(COALESCE(ex_date, record_date) AS TEXT) = ?", (day, day, day)).fetchall()
+    except Exception as exc:
+        con.rollback()
+        print(f"[NSE PreOpen] split and bonus check unavailable, gaps kept as reported: {exc}", file=sys.stderr)
+        return set()
+    return {sym for sym, kind in rows if any(w in str(kind).lower() for w in ("split", "bonus"))}
+
+
 def fetch_nse_preopen(con, now: datetime.datetime | None = None) -> int:
     """Fetch NSE pre-open IEP data for the entire market (2,150+ equities in 1 call).
 
@@ -260,6 +276,7 @@ def fetch_nse_preopen(con, now: datetime.datetime | None = None) -> int:
         return 0
 
     fetched_at    = now.isoformat()
+    rescaled      = _rescaled_on(con, snapshot_date)
 
     rows = []
     for sym, item in merged.items():
@@ -279,7 +296,7 @@ def fetch_nse_preopen(con, now: datetime.datetime | None = None) -> int:
         traded_vol = _parse_float(preopen_mkt.get("totalTradedVolume") or preopen_mkt.get("finalQuantity"))
 
         iep_gap_pct = None
-        if iep is not None and prev_close and prev_close != 0:
+        if iep is not None and prev_close and prev_close != 0 and sym not in rescaled:
             iep_gap_pct = (iep - prev_close) / prev_close * 100
 
         preopen_imbalance = None
