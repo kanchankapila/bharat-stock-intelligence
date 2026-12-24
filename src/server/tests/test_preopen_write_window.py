@@ -26,6 +26,7 @@ def _setup(monkeypatch):
     monkeypatch.setattr(m, "ensure_preopen_stock_schema", lambda con: None)
     monkeypatch.setattr(m, "ensure_schema", lambda con: None)
     monkeypatch.setattr(m, "_nse_session", lambda: None)
+    monkeypatch.setattr(m, "_rescaled_on", lambda con, day: set())
     monkeypatch.setattr(m, "_fetch_nse_preopen_url", lambda s, u: ITEMS)
     monkeypatch.setattr(m, "fetch_section", lambda url: [])
 
