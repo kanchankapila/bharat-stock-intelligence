@@ -269,11 +269,13 @@ export async function saveScreenerStocksToDB(
     }
 
     if (exited.length > 0) {
-      await dbRun(
-        `UPDATE screener_appearances SET exited_date = ? WHERE screener_id = ? AND symbol IN (${exited.map(() => '?').join(',')}) AND exited_date IS NULL AND source = 'trendlyne'`,
-        [today, screenerId, ...exited]
-      );
+      // One transaction: the next sync finds members through screener_appearances, so a stop between
+      // the two tables would leave the history row open for good (AF-20261224-62).
       await dbTransaction(async (tx) => {
+        await tx.run(
+          `UPDATE screener_appearances SET exited_date = ? WHERE screener_id = ? AND symbol IN (${exited.map(() => '?').join(',')}) AND exited_date IS NULL AND source = 'trendlyne'`,
+          [today, screenerId, ...exited]
+        );
         for (const sym of exited) {
           await tx.run(`UPDATE screener_history_log SET exit_date = ? WHERE symbol = ? AND screener_id = ? AND exit_date IS NULL AND source = 'trendlyne'`, [today, sym, screenerId]);
         }

@@ -49,17 +49,8 @@ NSE_HEADERS = {
 }
 
 NSE_INDICES_URL  = "https://www.nseindia.com/api/allIndices"
-# NSE liveEquity-derivatives returns HTTP 500 as of June 2026 (server-side issue).
-# Fallback: NiftyTrader dashboard-data carries maxPain + expiry data but not spot/futures.
-# Basis is skipped gracefully when NSE is unavailable.
-NSE_FUTURES_URL  = "https://www.nseindia.com/api/liveEquity-derivatives?index=nifty50"
-NT_DASHBOARD_URL = "https://www.niftytrader.in/api/niftytrader/Option/dashboard-data"
-NT_HEADERS_BASIS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
-    "Accept": "application/json",
-    "Origin": "https://www.niftytrader.in",
-    "Referer": "https://www.niftytrader.in/",
-}
+# `nifty50` is not an index name this endpoint knows (it answers HTTP 500); index futures are `nse50_fut`.
+NSE_FUTURES_URL  = "https://www.nseindia.com/api/liveEquity-derivatives?index=nse50_fut"
 NSE_HOME_URL     = "https://www.nseindia.com"
 
 # MoneyControl major currencies endpoint (same one mc_global_macro_fetcher.py uses —
@@ -230,143 +221,39 @@ def run_fx(engine) -> tuple[float | None, float | None]:
 # Signal 3: Nifty Futures Basis
 # ---------------------------------------------------------------------------
 
-def _fetch_basis_from_nt() -> tuple[float | None, int | None]:
-    """Fallback: derive Nifty basis from NiftyTrader dashboard futures price,
-    paired with the latest NIFTY50 spot close already captured by
-    global_macro_fetcher.py into macro_indicators (dashboard-data has no
-    spot price of its own — only the futures last_trade_price)."""
-    import requests as _req
-    try:
-        r = _req.get(NT_DASHBOARD_URL, headers=NT_HEADERS_BASIS, timeout=10)
-        d = r.json()
-        if d.get("result") != 1:
-            return None, None
-        indices = ((d.get("resultData") or {}).get("indices")) or []
-        entry = next((e for e in indices if str(e.get("symbol_name", "")).upper() == "NIFTY"), None)
-        if not entry:
-            return None, None
-
-        fut = float(entry.get("last_trade_price") or 0)
-        expiry_date = entry.get("expiry_date")
-        if not fut or not expiry_date:
-            return None, None
-        days = (datetime.datetime.fromisoformat(expiry_date.split("T")[0]).date()
-                - datetime.date.today()).days
-        if days <= 0:
-            return None, None
-
-        with get_engine().connect() as conn:
-            row = conn.execute(text(
-                "SELECT value FROM macro_indicators WHERE indicator_name = 'NIFTY50' "
-                "ORDER BY date DESC LIMIT 1"
-            )).fetchone()
-        spot = float(row[0]) if row and row[0] else 0
-        if not spot:
-            return None, None
-
-        basis = (fut - spot) / spot * 100 * (365 / days)
-        return round(basis, 4), 1 if basis > 0 else 0
-    except Exception as e:
-        print(f"[MarketRegime] NT dashboard fallback error: {e}", file=sys.stderr)
-    return None, None
-
-
 def fetch_nifty_basis(session: requests.Session) -> tuple[float | None, int | None]:
-    """Compute annualized Nifty futures basis from NSE liveEquity-derivatives.
+    """Annualized basis of the near-month Nifty future: (basis_pct, contango_flag).
 
-    basis_pct (annualized) = (futures - spot) / spot × 100 × (365 / days_to_expiry)
-    contango  = 1 if basis_pct > 0 (normal carry), 0 if backwardation (stress)
-
-    Returns (basis_pct_annualized, contango_flag).
+    basis_pct = (future - index) / index x 100 x (365 / days_to_expiry), both prices from the same NSE
+    row so they are of the same moment. (None, None) when NSE gives no futures price: NiftyTrader's
+    dashboard "last_trade_price" is the index itself, so it cannot stand in (AF-20261224-61).
     """
     try:
         resp = session.get(NSE_FUTURES_URL, timeout=15)
-        if resp.status_code in (500, 503):
-            print(f"[MarketRegime] NSE liveEquity-derivatives HTTP {resp.status_code} — trying NiftyTrader fallback")
-            return _fetch_basis_from_nt()
         resp.raise_for_status()
-        data = resp.json()
-    except Exception as e:
-        print(f"[MarketRegime] Nifty futures fetch error: {e} — trying NiftyTrader fallback", file=sys.stderr)
-        return _fetch_basis_from_nt()
-
-    # Extract spot price (underlying value)
-    try:
-        spot = float(data.get("underlyingValue") or 0)
-    except (ValueError, TypeError):
-        spot = 0
-
-    if not spot:
-        # Try alternate key paths
-        meta = data.get("marketDeptOrderBook") or {}
-        try:
-            spot = float(meta.get("tradeInfo", {}).get("lastPrice") or 0)
-        except (ValueError, TypeError):
-            pass
-
-    if not spot:
-        print("[MarketRegime] Nifty basis: could not determine spot price")
-        return None, None
-
-    # Find near-month NIFTY futures contract
-    contracts = data.get("data") or []
-    today = datetime.date.today()
-    best_contract = None
-    best_days     = None
-
-    for c in contracts:
-        instrument = (c.get("instrumentType") or "").upper()
-        symbol     = (c.get("symbol") or "").upper()
-        # Only futures on NIFTY index (not equity futures)
-        if instrument not in ("FUTIDX",) or symbol != "NIFTY":
-            continue
-
-        expiry_str = c.get("expiryDate") or ""
-        try:
-            # NSE returns expiry as "DD-Mon-YYYY" e.g. "27-Jun-2024"
-            expiry_date = datetime.datetime.strptime(expiry_str, "%d-%b-%Y").date()
-        except ValueError:
-            try:
-                expiry_date = datetime.datetime.strptime(expiry_str[:10], "%Y-%m-%d").date()
-            except ValueError:
+        rows = resp.json().get("data") or []
+        today = datetime.date.today()
+        futures = []
+        for c in rows:
+            if c.get("instrumentType") != "FUTIDX" or c.get("underlying") != "NIFTY":
                 continue
-
-        days = (expiry_date - today).days
-        if days < 0:
-            continue  # already expired
-
-        if best_days is None or days < best_days:
-            best_days     = days
-            best_contract = c
-
-    if best_contract is None or best_days is None or best_days == 0:
-        print("[MarketRegime] Nifty basis: no valid near-month NIFTY futures contract found")
+            days = (datetime.datetime.strptime(c["expiryDate"], "%d-%b-%Y").date() - today).days
+            if days > 0:  # on expiry day the ratio has no meaning; the next contract is used
+                futures.append((days, float(c.get("lastPrice") or 0), float(c.get("underlyingValue") or 0)))
+    except Exception as e:
+        print(f"[MarketRegime] Nifty futures fetch error: {e}", file=sys.stderr)
         return None, None
 
-    try:
-        futures_price = float(
-            best_contract.get("lastPrice")
-            or best_contract.get("ltp")
-            or best_contract.get("lastTradedPrice")
-            or 0
-        )
-    except (ValueError, TypeError):
-        futures_price = 0
-
-    if not futures_price:
-        print("[MarketRegime] Nifty basis: futures price is zero")
+    if not futures:
+        print("[MarketRegime] Nifty basis: no NIFTY futures contract in the NSE reply", file=sys.stderr)
         return None, None
-
-    raw_basis    = (futures_price - spot) / spot  # fractional
-    ann_basis    = raw_basis * 100 * (365 / best_days)  # annualized %
-    contango     = 1 if ann_basis > 0 else 0
-
-    print(
-        f"[MarketRegime] Nifty spot={spot:,.0f}  futures={futures_price:,.0f}  "
-        f"expiry={best_contract.get('expiryDate')}  days={best_days}  "
-        f"raw_basis={raw_basis*100:.3f}%  ann_basis={ann_basis:.2f}%"
-    )
-    return round(ann_basis, 4), contango
+    days, future, spot = min(futures)
+    if future <= 0 or spot <= 0:
+        print(f"[MarketRegime] Nifty basis: unusable prices (future={future}, index={spot})", file=sys.stderr)
+        return None, None
+    basis = (future - spot) / spot * 100 * (365 / days)
+    print(f"[MarketRegime] Nifty index={spot:,.2f} future={future:,.2f} days={days} basis={basis:.2f}% ann")
+    return round(basis, 4), 1 if basis > 0 else 0
 
 
 def run_basis(engine) -> tuple[float | None, int | None]:
