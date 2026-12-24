@@ -13355,3 +13355,10 @@ PR 174 took `strategy-optimizer` and `backtest-optimizer` off the schedule but l
 - New job `ml-nightly-extras`: 22 steps no score reads, queued when `ml-daily-ops` ends. The ranking waits only for the core run.
 - A table-level reader map is not enough: `mf_sector_allocation_fetcher.py` writes `technical_signals` through an imported helper. The split test follows named helper imports.
 - The ranking cannot start at the end of the core run, because five later jobs (20:10 to 22:30 IST) also feed it. Owner decision: keep 22:30 and wait for all six inputs (AF-20261224-41, deploy-pending).
+
+## 2026-12-24 (Claude, cloud) - four outside skills added
+
+- `diagnosing-bugs`, `tdd`, `grill-with-docs` and `improve-codebase-architecture`, adapted from mattpocock/skills at Amit's request. Source, licence and local changes: `.claude/skills/UPSTREAM.md`.
+- An earlier install failed because its per-repo setup did not fit (AF-20260915-09) and its setup skill was deleted on 2026-10-03. These copies use this repository's own glossary, session log and findings ledger, so they need no setup.
+- Upstream checkbox lists fail `backlog:check`; skills here use plain bullets.
+- They overlap with the `superpowers` plugin, which cloud sessions do not load. `CLAUDE.md` names one skill per job.
