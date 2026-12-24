@@ -2,7 +2,7 @@
 
 Real-time Indian stock market (NSE/BSE) research and decision-support platform. Express + tRPC
 backend, React 19 + Vite frontend, PostgreSQL/TimescaleDB, BullMQ jobs, 350 non-test Python modules
-in `src/server/` (101 `*_fetcher.py` plus ML engines, jobs and helpers; 954 `.py` files including tests).
+in `src/server/` (101 `*_fetcher.py` plus ML engines, jobs and helpers; 959 `.py` files including tests).
 
 **Goal:** help one investor decide what to buy, sell or avoid in NSE/BSE cash equities, using the data we collect and methods that
 survive testing. **State (2026-12-21): nothing here has a proven edge after costs.** Work that improves data correctness,
@@ -127,9 +127,9 @@ Query before reading source files: `& (Get-Content graphify-out/.graphify_python
 - Reuse an existing helper before writing a new one.
 - Multiple sessions edit this repo concurrently: commit **by explicit path**, never `git add -A`, and re-check `git status` right before committing.
 - Land work on `main` and close it in the ledger; do not leave open work on feature branches.
-- Test first: write the failing test, see it fail for the right reason, then fix (see Definition of done). Use the
-  `superpowers` skills when a task needs them (`systematic-debugging` for a live bug, `brainstorming` for a new
-  feature), not on every change.
+- Test first: write the failing test, see it fail for the right reason, then fix (see Definition of done). Use a
+  method skill when a task needs one, not on every change, and one per job: `production-debug` for a live failure,
+  `diagnosing-bugs` for a hard bug, `tdd` for test design, `superpowers` `brainstorming` for a new feature.
 
 ## Closing a session
 

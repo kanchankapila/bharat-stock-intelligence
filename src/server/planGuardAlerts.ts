@@ -50,6 +50,9 @@ export const WATCHED_PLANS_SQL = `
 
 const OLDER_PLAN_STATES = new Set(['PRICE_SCALE_CHANGED', 'GAPPED_BELOW_STOP', 'STOP_HIT', 'STOP_AND_TARGET_TOUCHED', 'TARGET_HIT']);
 
+/** A repost often adds only " - Publisher" to the headline (AF-20261223-41). */
+const sameAlert = (a: string, b: string) => a === b || a.startsWith(`${b} - `) || b.startsWith(`${a} - `);
+
 /** Pure: the alert lines not yet sent today, and the updated sent-set. */
 export function newAlertLines(
   items: Array<{ key: string; line: string }>, alreadySent: string[],
@@ -57,7 +60,7 @@ export function newAlertLines(
   const seen = new Set(alreadySent);
   const lines: string[] = [];
   for (const it of items) {
-    if (seen.has(it.key)) continue;
+    if ([...seen].some((k) => sameAlert(k, it.key))) continue;
     seen.add(it.key);
     lines.push(it.line);
   }

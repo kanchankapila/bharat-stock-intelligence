@@ -13324,3 +13324,41 @@ PR 174 took `strategy-optimizer` and `backtest-optimizer` off the schedule but l
 - To correct reviewed bars: `scripts/repair/repair_single_bars.py --official-bars FILE.csv`. It refuses a bar with a later split, bonus or factor.
 - A rights issue of 5% or more needs its factor on the whole history. Correct Yahoo-scaled bars before the ex-date first, or `repair_rights_adjustment.py` reads them as already adjusted (MIRCELECTR).
 - TEJ answered about 18 requests at one a second, then HTTP 429. Use it for a few names, not a sweep.
+
+## 2026-12-23 (Claude, cloud) - plan alerts after the 12:51 IST restart
+
+- Bosch now reads "Split or bonus since this plan" in Telegram and on Best Picks (AF-20261223-10 closed).
+- Two more false alerts found in the same read-back and fixed: articles explaining a split sent as bad news (AF-20261223-40), and a headline sent twice because a repost added the publisher (AF-20261223-41).
+- Of the 19 bearish headlines between the evening run and 05:30 IST, two stocks were tagged (NUVAMA, PSB) and neither was alerted, so AF-20261222-60 still waits for its case.
+
+## 2026-12-23 (Claude, cloud) - first evening run of the parallel fetchers, two more slow reads
+
+- `ml-daily-ops` 106.6 min (136.5 the night before), futures open interest 44 s, fund sectors 298 s; no failed job (AF-20261222-43, -44). AF-20261222-40 closed.
+- Fixed: the Moneycontrol score freshness check read all sources (AF-20261223-50); the confluence grader sorted a column it never uses (AF-20261223-51).
+- Server private memory was about 1,150 MB just after the evening run (627 MB in the afternoon). Not explained yet; see AF-20261222-41.
+
+## 2026-12-24 (Claude, cloud) - the strategist agent picked one stock five times
+
+- Found from a temporary-file line in the database log: a join on every stored confluence snapshot. All five picks in a timeframe were one stock, and investment entries used old prices (AF-20261224-01). Agent hit rates before the fix are not evidence.
+- Any join on `confluence_signals` needs a newest-row rule: it keeps about 490 rows per stock per month.
+- Server memory: `[MEMORY]` lines are live since 01:39 IST; the heap was level in the first hour (AF-20261222-41).
+
+## 2026-12-24 (Claude, cloud) - first scheduled D: copy and first morning alpha run
+
+- Both worked (AF-20261223-31 closed; AF-20261017-11 stays open for a copy outside the laptop).
+- Test runs on the laptop had put fake dumps in the real copy folder (AF-20261224-20). A new path setting in `.env` reaches every test that loads the module: blank it in `src/server/conftest.py` when it is added.
+- Avoid a plain `pm2 save`: it records `pg-backup-nightly` and `bqa-daily` as stopped between runs, and pm2 then does not start them after a reboot, so a missed backup is not caught up.
+
+## 2026-12-24 (Claude, cloud) - nightly steps measured and split into core and extras
+
+- `scripts/nightlyStepReport.mjs` reports time, memory and failures per nightly step from the existing logs. Result and reader map: `docs/audits/2026-12-24-nightly-steps.md` (AF-20261224-40, deploy-pending).
+- New job `ml-nightly-extras`: 22 steps no score reads, queued when `ml-daily-ops` ends. The ranking waits only for the core run.
+- A table-level reader map is not enough: `mf_sector_allocation_fetcher.py` writes `technical_signals` through an imported helper. The split test follows named helper imports.
+- The ranking cannot start at the end of the core run, because five later jobs (20:10 to 22:30 IST) also feed it. Owner decision: keep 22:30 and wait for all six inputs (AF-20261224-41, deploy-pending).
+
+## 2026-12-24 (Claude, cloud) - four outside skills added
+
+- `diagnosing-bugs`, `tdd`, `grill-with-docs` and `improve-codebase-architecture`, adapted from mattpocock/skills at Amit's request. Source, licence and local changes: `.claude/skills/UPSTREAM.md`.
+- An earlier install failed because its per-repo setup did not fit (AF-20260915-09) and its setup skill was deleted on 2026-10-03. These copies use this repository's own glossary, session log and findings ledger, so they need no setup.
+- Upstream checkbox lists fail `backlog:check`; skills here use plain bullets.
+- They overlap with the `superpowers` plugin, which cloud sessions do not load. `CLAUDE.md` names one skill per job.

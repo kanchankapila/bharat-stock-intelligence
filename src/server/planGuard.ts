@@ -9,6 +9,7 @@
  * plan's own entry zone, stop and target are the only thresholds used.
  */
 import { dbAll } from './dbAsync';
+import { fetchRescaledSincePlan } from './planEvents';
 import type { LiveQuote, LiveQuoteSnapshot } from './liveQuotes';
 
 export type LivePlanState =
@@ -106,9 +107,15 @@ export interface NewsRow { title: string; published_at: unknown; symbols_json: s
 const MACRO_DISQUALIFIERS = ['gold import', 'anti-drone missile', 'supermoon', 'gta 6', 'marathon', 'nitish setu'];
 const ROUNDUP_HEADLINE_RE = /\b(stock picks|stocks to watch|stocks? to buy|top picks|buzzing stocks|stocks in news|market wrap|sector wrap|gainers\b.*\blosers)\b|\bnifty\s*(?:500|50)\s*:/i;
 
-/** Pure: high-impact bearish headlines per symbol published after each plan, newest first, at most 2. */
+// "Why did Bosch crash 95%?": the price change of a split or bonus, which is not bad news (AF-20261223-40).
+const SPLIT_ARTICLE_RE = /\bbonus\b.*\bsplit\b|\bsplit\b.*\bbonus\b|\bbonus (issue|shares?)\b|\b(stock|share) split\b|\bex-(split|bonus)\b/i;
+
+/**
+ * Pure: high-impact bearish headlines per symbol published after each plan, newest first, at most 2.
+ * `rescaled` = symbols whose split or bonus took effect since the plan; articles about it are left out.
+ */
 export function eventRisk(
-  plans: Array<{ symbol: string; publishedAt: unknown }>, news: NewsRow[],
+  plans: Array<{ symbol: string; publishedAt: unknown }>, news: NewsRow[], rescaled: Set<string> = new Set(),
 ): Map<string, string[]> {
   const out = new Map<string, string[]>();
   const sorted = [...news].sort((a, b) => String(b.published_at).localeCompare(String(a.published_at)));
@@ -126,6 +133,7 @@ export function eventRisk(
       // Filter out obvious syndicated macro news mismatches and multi-stock roundups that lack the stock's symbol
       if (MACRO_DISQUALIFIERS.some((d) => item.title.toLowerCase().includes(d)) && !symRe.test(item.title)) continue;
       if (ROUNDUP_HEADLINE_RE.test(item.title) && !symRe.test(item.title)) continue;
+      if (rescaled.has(p.symbol) && SPLIT_ARTICLE_RE.test(item.title)) continue;
       if (syms.length >= 3 && !symRe.test(item.title)) continue;
       if (!hits.includes(item.title)) hits.push(item.title);
       if (hits.length === 2) break;
@@ -146,7 +154,7 @@ export async function readEventRisk(plans: Array<{ symbol: string; publishedAt: 
       ORDER BY published_at DESC LIMIT 500`,
     [new Date(Math.min(...times)).toISOString()],
   );
-  return eventRisk(plans, news);
+  return eventRisk(plans, news, await fetchRescaledSincePlan(plans));
 }
 
 /** As readEventRisk, but a failed read is an empty map: for callers that only add warnings. */

@@ -63,7 +63,7 @@ def track_outcomes(conn, relabel: bool = False):
     # return (49% of rows, AF-20261001-32).
     signal_rows = conn.execute("""
         SELECT DISTINCT ON (symbol, DATE(computed_at))
-               symbol, DATE(computed_at) AS signal_date, current_price, screener_ids_json
+               symbol, DATE(computed_at) AS signal_date, current_price
         FROM confluence_signals
         WHERE current_price IS NOT NULL AND current_price > 0
         AND DATE(computed_at) <= DATE('now', '-1 day')

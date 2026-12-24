@@ -427,3 +427,15 @@ def test_a_split_that_is_not_rescaled_yet_is_left_for_a_later_run(monkeypatch):
     conn = _split_db(exit_close=206.0, signal_close=1010.0)
     track_outcomes(conn)
     assert conn.execute("SELECT count(*) FROM signal_outcomes WHERE symbol='SPL' AND horizon_days=1").fetchone()[0] == 0
+
+
+def test_track_outcomes_does_not_read_the_screener_list():
+    """AF-20261223-51: the nightly read sorted every snapshot together with its screener list, which
+    nothing here uses, and wrote 3.1 GB of temporary files. Without the column the grade is the same."""
+    conn = make_db()
+    _seed_confluence_signal(conn, 'EEE')
+    _seed_close(conn, 'EEE', 1, 103.0)
+    conn.execute("ALTER TABLE confluence_signals DROP COLUMN screener_ids_json")
+    track_outcomes(conn)
+    row = conn.execute("SELECT outcome FROM signal_outcomes WHERE symbol = 'EEE' AND horizon_days = 1").fetchone()
+    assert row['outcome'] == 'WIN'

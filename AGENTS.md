@@ -27,7 +27,7 @@ memory and model-specific instruction files point there rather than owning indep
 
 Rules apply even when you only *quote* a number without touching a file — read `measurement.md` then.
 
-## Skills (`.claude/skills/<name>/SKILL.md`, model-invocable)
+## Skills (`.claude/skills/<name>/SKILL.md`, model-invocable unless marked)
 | Skill | Use when |
 |---|---|
 | `verify-gate-runner` | running the Definition-of-done checks |
@@ -42,6 +42,12 @@ Rules apply even when you only *quote* a number without touching a file — read
 | `run-bharat-stock-intelligence` | starting and driving the web app / screenshots |
 | `frontend-feature` | changing mounted v1 UI features with real producer contracts and route verification |
 | `trade-desk`, `screener-combo-predictor` | daily trading loop and intraday pick lists |
+| `diagnosing-bugs` | a hard bug or slowdown that can be reproduced in code; a live failure starts with the production-debug command below |
+| `tdd` | deciding what a new test should check, one failing test and one fix at a time |
+| `grill-with-docs` | user types it: an interview that settles a plan before any code is written |
+| `improve-codebase-architecture` | user types it: a visual report of code worth simplifying; changes no code |
+
+The last four are adapted from an outside project. Source, licence and local changes: `.claude/skills/UPSTREAM.md`.
 
 ## Review commands (`.claude/commands/*.md`)
 Invoked by the user as `/<name>`. All but `production-debug` carry `disable-model-invocation`, so

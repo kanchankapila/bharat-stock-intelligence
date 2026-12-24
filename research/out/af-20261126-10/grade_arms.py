@@ -115,10 +115,11 @@ def production():
     def frame(sql, params):
         return pd.DataFrame([dict(r) for r in conn.execute(sql, params).fetchall()])
 
-    today = pd.Timestamp.now(tz="Asia/Kolkata").strftime("%Y-%m-%d")  # a running session is not complete
+    # A session is complete once its closing bars are in: the last fetch starts at 15:30 and takes minutes.
+    cutoff = (pd.Timestamp.now(tz="Asia/Kolkata") - pd.Timedelta(hours=16)).strftime("%Y-%m-%d")
     found = frame("SELECT DISTINCT CAST(computed_at AS TEXT) AS day FROM intraday_recommendations_history "
                   "WHERE CAST(computed_at AS TEXT) >= ? AND reversal_score IS NOT NULL", (START,))
-    days = sorted(d for d in found.get("day", []) if d < today)[:SESSIONS]
+    days = sorted(d for d in found.get("day", []) if d <= cutoff)[:SESSIONS]
     print(f"cohort {days[:1]}..{days[-1:]} ({len(days)} sessions)")
 
     def load(day, bars):

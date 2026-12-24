@@ -252,6 +252,29 @@ def logical_write_floor(conn=None, *, fallback: str = None) -> str:
     return str(d)[:10] if d else fallback
 
 
+def later_session_started(floor: str, conn=None, now=None) -> bool:
+    """True once an NSE session after `floor` is about to open or has opened.
+
+    logical_write_floor stays on session T until T+1's bars load (about 16:20), so from T+1's
+    pre-open until then a live vendor value describes T+1 while the floor still says T. Storing it on
+    T's row hands the models T+1's price as if it had been known at T's close: 25% of
+    trendlyne_adv_tech_daily rows since 2026-10-01 (AF-20261223-42). A fetcher that stores live values
+    on the floor's row must stop while this is True. The cutoff is 08:45, not the 09:00 pre-open,
+    because one fetch slice runs for up to 8 minutes."""
+    import datetime
+    if not floor:
+        return False
+    now = now or datetime.datetime.now()
+    d, last = datetime.date.fromisoformat(str(floor)[:10]) + datetime.timedelta(days=1), now.date()
+    if now.time() < datetime.time(8, 45):
+        last -= datetime.timedelta(days=1)
+    while d <= last:
+        if is_trading_session(d.isoformat(), conn):
+            return True
+        d += datetime.timedelta(days=1)
+    return False
+
+
 def trading_days_back(n: int, conn=None) -> list:
     """The last `n` REAL trading sessions, newest first, as datetime.date objects.
 

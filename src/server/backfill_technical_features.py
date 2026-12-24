@@ -161,9 +161,30 @@ def compute_indicators(ohlcv_rows: list[dict]) -> dict:
 
 # ── Main backfill ─────────────────────────────────────────────────────────────
 
+def fill_same_day_pcr(con) -> int:
+    """Store the latest session's own option put-call ratio on its technical_signals rows.
+
+    Chains arrive about 20:00, after the scan (which carries the previous session's ratio) and after
+    the 18:50 grid run (which has none), so this belongs in the later run. Only the latest session is
+    written: earlier rows are model training history (AF-20261208-13)."""
+    n = con.execute("""
+        UPDATE technical_signals ts SET pcr_oi = o.pcr
+        FROM (SELECT DISTINCT ON (symbol) symbol, date, pcr
+              FROM stock_options_oi
+              WHERE pcr IS NOT NULL AND date = (SELECT MAX(date) FROM technical_signals)
+              ORDER BY symbol, expiry) o
+        WHERE ts.symbol = o.symbol AND ts.date = o.date
+          AND ts.pcr_oi IS DISTINCT FROM o.pcr
+    """).rowcount
+    con.commit()
+    return n
+
+
 def run(limit: int | None = None):
     con = connect()
     safe_alter(None, "ALTER TABLE technical_signals ADD COLUMN IF NOT EXISTS signal_type TEXT")
+
+    print(f"[Backfill] same-day put-call ratio stored on {fill_same_day_pcr(con)} rows")
 
     # Find all (symbol, signal_date) pairs needing backfill
     print("[Backfill] Finding coverage gaps...")

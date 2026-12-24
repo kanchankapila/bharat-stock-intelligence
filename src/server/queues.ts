@@ -24,7 +24,7 @@ import { withFactorBacktestSlot } from './factorBacktestGate';
 import { withTrendlyneSlot } from './trendlyneGate';
 import { UNIFIED_RANKER_TIMEOUT_MS } from './jobBudgets';
 import { registerScreenerJobs } from './jobs/screeners.jobs';
-import { addJobWithCatchup } from './jobs/registerJob';
+import { addJobWithCatchup, reclaimStaleActiveJobs } from './jobs/registerJob';
 import { registerAgentJobs } from './jobs/agents.jobs';
 import { registerOperationsJobs, resolveOutcomesResilient } from './jobs/operations.jobs';
 import { registerSyncJobs } from './jobs/sync.jobs';
@@ -108,6 +108,7 @@ export const QUEUE_SIGNAL_OUTCOMES      = 'signal-outcomes';
 export const QUEUE_NEWS_SENTIMENT       = 'news-sentiment';
 export const QUEUE_TRENDLYNE_INTRADAY   = 'trendlyne-intraday';
 export const QUEUE_ML_DAILY_OPS        = 'ml-daily-ops';
+export const QUEUE_ML_NIGHTLY_EXTRAS   = 'ml-nightly-extras';
 export const QUEUE_ML_WEEKLY_DATA      = 'ml-weekly-data';
 export const QUEUE_ML_WEEKLY_RETRAIN   = 'ml-weekly-retrain';
 export const QUEUE_INTRADAY_FETCHER    = 'intraday-fetcher';
@@ -192,6 +193,8 @@ export let outcomeResolverQueue: Queue | null = null;
 let outcomeResolverWorker: Worker | null = null;
 export let mlDailyOpsQueue: Queue | null = null;
 let mlDailyOpsWorker: Worker | null = null;
+export let mlNightlyExtrasQueue: Queue | null = null;
+let mlNightlyExtrasWorker: Worker | null = null;
 export let mlWeeklyDataQueue: Queue | null = null;
 let mlWeeklyDataWorker: Worker | null = null;
 export let mlWeeklyRetrainQueue: Queue | null = null;
@@ -667,13 +670,6 @@ async function processMlDailyOps(job: Job): Promise<{ success: boolean; skipped?
   await runPython('extra_features_parser.py', [], 5 * 60_000)
     .catch(e => T.fail('extra_features_parser', e));
 
-  // Superstar-investor conviction tracking (InvestSights) — per-stock entry/exit/increase/
-  // decrease by named investors, closing the gap the 2026-08-03 urls.txt field analysis
-  // flagged as this platform's top new-data opportunity. ~60 sequential per-investor requests;
-  // 5 min budget is generous headroom over the measured sub-minute runtime.
-  await runPython('investsights_investor_activity_fetcher.py', [], 5 * 60_000)
-    .catch(e => T.fail('investsights_investor_activity_fetcher', e));
-
   // InvestSights per-stock TTM/FMP-ratios/growth-metrics/DCF fair-value snapshot (onboard-
   // data-source batch, 2026-08-13) → investsights_fundamentals_history.
   //
@@ -689,43 +685,6 @@ async function processMlDailyOps(job: Job): Promise<{ success: boolean; skipped?
   // decayed to 6.1% of the universe. One widened run took stored ROE from 287 → 929 symbols.
   await runPython('investsights_fundamentals_fetcher.py', ['--limit', '2500'], 20 * 60_000)
     .catch(e => T.fail('investsights_fundamentals_fetcher', e));
-
-  // InvestSights per-stock filings/announcements/concall/rating documents (same batch) →
-  // investsights_announcement_intel. --limit 200 (heavier payload per symbol than the
-  // fundamentals fetcher above, up to ~44 nested filing items/symbol).
-  await runPython('investsights_announcement_intel_fetcher.py', ['--limit', '200'], 15 * 60_000)
-    .catch(e => T.fail('investsights_announcement_intel_fetcher', e));
-
-  // InvestSights rolling PE-band chart (same batch) → investsights_pe_band_history. Corrected
-  // 2026-08-14 to the real /market/pe-band/{symbol} path (the initial /fundamentals/{symbol}/
-  // pe-band guess 404s -- see the fetcher's own docstring). 20 min budget: one request per
-  // symbol; append-only since 2026-11-18 (the vendor restates history from current bands).
-  await runPython('investsights_pe_band_fetcher.py', ['--limit', '300'], 20 * 60_000)
-    .catch(e => T.fail('investsights_pe_band_fetcher', e));
-
-  // MarketsMojo daily-cadence series (onboarded 2026-08-11, backfilled once, never scheduled
-  // until now — their dataQualityChecks entries were set at warnDays 3/failDays 5 with no job
-  // to satisfy them, so the monitor would have gone red from ~2026-08-14 onward).
-  //
-  // The "it starts hurting, add a --since" case the old comment here anticipated had already
-  // happened and nobody had looked: measured 2026-08-12, this step was SIGKILLed at its 40-min
-  // budget EVERY night having covered 214 of 1,792 symbols (12%), after writing 2,010,101 rows
-  // to gain 2,787 genuinely new ones. getCardInfo still has no since-parameter — the whole
-  // ~9,900-row series arrives regardless — so the fix is on the write side (skip dates already
-  // stored, live-measured 13 rows/symbol instead of 9,876) plus an 8-worker fetch (2.02s/symbol
-  // serial = 61.7 min, which no budget could have absorbed). Now ~9 min; 30 gives real headroom.
-  // 2026-09-15: timed out at 20min under contention (ml-daily-ops reported
-  // "1 steps failed: marketsmojo_technical_fetcher"), cascading to DL Engine Inference going
-  // stale and the Telegram DI report being ~24h late. 30min absorbs the worst observed spikes.
-  // --full forces a complete re-upsert if the vendor ever restates history.
-  // 30min → 40min (AF-20260917-24): 30 was sized as "absorbs the worst observed spikes" and
-  // was exceeded on 2026-09-17 inside the connection-pool collapse. If this clips again at
-  // 40min on a NORMAL night, the fix is the fetcher's own worker count, not this budget.
-  await runPython('marketsmojo_technical_fetcher.py', [], 40 * 60_000)
-    .catch(e => T.fail('marketsmojo_technical_fetcher', e));
-  // 81 indices, one call each — the BSE-family/sectoral coverage macro_asset_prices lacks.
-  await runPython('marketsmojo_index_fetcher.py', [], 10 * 60_000)
-    .catch(e => T.fail('marketsmojo_index_fetcher', e));
 
   // Point-in-time fundamentals snapshot — builds the as-of trail load_training_data joins.
   // Runs in ~2s solo but its DELETE+INSERT…SELECT on fundamentals_history can block far longer on
@@ -859,14 +818,6 @@ async function processMlDailyOps(job: Job): Promise<{ success: boolean; skipped?
     .catch(e => T.fail('nse_fo_bhav_history', e));
   await runPython('nse_fo_market_positioning_fetcher.py', ['--days-back', '10'], 5 * 60_000)
     .catch(e => T.fail('nse_fo_market_positioning', e));
-  // AF-20261120-01: the exchange's own screens replace two Trendlyne steps refused with HTTP 405 every night
-  // from 2026-11-18 (smartoptions F&O activity, equity market-insight). Most-active contracts and OI spurts are
-  // dated by NSE's closing-snapshot timestamp; announcements re-read 3 days so a missed night is filled.
-  await runPython('nse_fo_activity_fetcher.py', [], 2 * 60_000)
-    .catch(e => T.fail('nse_fo_activity', e));
-  await runPython('nse_corporate_announcements_fetcher.py', ['--days-back', '3'], 2 * 60_000)
-    .catch(e => T.fail('nse_corporate_announcements', e));
-
   // Reconcile today's stock_ohlcv (written earlier this evening by the stock-refresh queue's
   // own repeatable job, sourced from Yahoo's batch quote endpoint at market close) against the
   // bhavcopy row nse-bhavcopy-fetcher just wrote above.
@@ -1161,12 +1112,6 @@ async function processMlDailyOps(job: Job): Promise<{ success: boolean; skipped?
   await runPython('mc_corporate_calendar_fetcher.py', [], 60_000)
     .catch(e => T.fail('mc_corporate_calendar_fetcher', e));
 
-  // NSE's own primary-market IPO calendar (current/upcoming/past issues) → nse_ipo_calendar.
-  // Promoted 2026-07-30 via the `nse` (NseIndiaApi) package -- genuinely new data, no prior
-  // fetcher in this codebase covered the IPO calendar.
-  await runPython('nse_ipo_calendar_fetcher.py', [], 60_000)
-    .catch(e => T.fail('nse_ipo_calendar_fetcher', e));
-
   // Screener features: stamp per-stock screener ML features into technical_signals
   // (runs after screener sync so appearances are current)
   await runPython('screener_features_fetcher.py', [], 5 * 60_000)
@@ -1286,24 +1231,6 @@ async function processMlDailyOps(job: Job): Promise<{ success: boolean; skipped?
   // Compute excursion path labels for all resolved entries:
   await runPython('exit_labeler.py', ['--limit', '500'], 10 * 60_000)
     .catch(e => T.fail('exit_labeler', e));
-
-  // Now a windowed batch-resolve (was per-row N+1, routinely blew the old 180s
-  // timeout on any real backlog) — give it real headroom.
-  await runPython('live_screener_resolver.py', [], 20 * 60_000)
-    .catch(err => T.fail('live_screener_resolver.py', err));
-
-  // Measured 83.6s standalone (2026-08-08) -- well inside the implicit 5min default -- but it
-  // runs here alongside ~15 other ml-daily-ops steps hitting the same DB, and 11 of its last
-  // 116 scheduled runs (9.5%) timed out at that default under that contention (incl. the run
-  // right before this fix, which failed ml-daily-ops outright since this is a T.run() step).
-  // Same "give it real headroom for a once-daily batch step" pattern already applied to
-  // screener_performance.py/quant-eod-sync/alphaQuant.score elsewhere in this file.
-  // The 2026-12-15 run had grown to 235,590 resolved outcomes and hit the 15min budget under
-  // nightly DB contention. Prior 224k-row runs completed in ~7min; double the old budget to
-  // 30min, leaving clear headroom while the parent job's 390min grace remains unchanged.
-  await T.run('performance-tracker', () => runPython('performance_tracker.py', ['--horizon', '5'], 30 * 60_000));
-  await runPython('performance_tracker.py', ['--horizon', '15'], 30 * 60_000)
-    .catch(e => T.fail('performance_tracker(15)', e));
 
   // ── feature-matrix hygiene (2026-07-31 bias audit) ──────────────────────────────
   // Must run AFTER every enrichment fetcher above and BEFORE any training step below.
@@ -1451,10 +1378,44 @@ async function processMlDailyOps(job: Job): Promise<{ success: boolean; skipped?
   // already-monitored tables (news_sentiment_items, nse_stocks), not a new external datasource.
   await T.run('news-symbol-link', () => runPython('data_integrity_repair.py', ['--news-link'], 5 * 60_000));
 
+  // Everything the ranking does not read runs next, in its own job, so it cannot delay the ranking
+  // or fail the run the ranking waits for.
+  await enqueueNightlyExtras().catch(e => T.fail('ml-nightly-extras hand-off', e));
+
+  // Surface the real per-step outcomes (and a degraded job state if any failed) instead of the
+  // old blanket 'success' the completed handler used to stamp on all of these.
+  //
+  // The job-level result now matches what finish() already writes to the dashboard. It used to
+  // be an unconditional `{ success: true }`, so a run where every Python step failed completed
+  // green at the BullMQ level while the monitor showed it red (ACTION_ITEMS #16). Reported, not
+  // thrown -- this chain runs for hours and throwing would hand it to BullMQ's retry machinery
+  // to re-run in full over one failed step.
+  const verdict = T.finish();
+  await alertFailedSteps('ml-daily-ops', verdict);
+  return { success: verdict.ok, failedSteps: verdict.failedSteps };
+}
+
+/** Queued by ml-daily-ops as its last step (holiday mornings included), never on a clock. */
+async function enqueueNightlyExtras(): Promise<void> {
+  if (!mlNightlyExtrasQueue) throw new Error('ml-nightly-extras queue is not initialised');
+  await mlNightlyExtrasQueue.add('ml-nightly-extras', {}, { removeOnComplete: 3, removeOnFail: 3 });
+}
+
+/**
+ * The nightly steps whose output no score, model or ranking reads: grading reports, page data and
+ * vendor archives. Reader map: docs/audits/2026-12-24-nightly-steps.md. A step whose output starts
+ * feeding the ranking belongs in processMlDailyOps; nightlyCoreExtrasSplit.test.ts lists the rest.
+ *
+ * The graders come first because they judge the ranking published last night: the 22:30 ranking no
+ * longer waits for this job, so a grader that ran late could read tonight's calls instead.
+ */
+async function processMlNightlyExtras(): Promise<{ success: boolean; failedSteps: string[] }> {
+  const T = new StepTracker('ml-nightly-extras');
+
   // Frozen forward test + selective-accuracy report (2026-10-06): grades the published ranking after costs
   // against the equal-weight liquid universe per coverage tier, on independent windows. Read-only apart from
   // the app_settings snapshot; exits 2 on protocol drift so a changed rule is reported, not blended in.
-  // Last because it grades calls whose forward windows closed with today's prices.
+  // Needs today's prices and outcomes, which ml-daily-ops finished before queueing this job.
   await runPython('forward_test_report.py', ['--persist'], 10 * 60_000)
     .catch(e => T.fail('forward_test_report', e));
 
@@ -1517,16 +1478,84 @@ async function processMlDailyOps(job: Job): Promise<{ success: boolean; skipped?
   // Fridays only (IST): the week's attribution + challenger verdicts as one Telegram message. Never throws.
   await sendLearningReview();
 
-  // Surface the real per-step outcomes (and a degraded job state if any failed) instead of the
-  // old blanket 'success' the completed handler used to stamp on all of these.
+  // Measured 83.6s standalone (2026-08-08) -- well inside the implicit 5min default -- but it
+  // runs here alongside ~15 other ml-daily-ops steps hitting the same DB, and 11 of its last
+  // 116 scheduled runs (9.5%) timed out at that default under that contention (incl. the run
+  // right before this fix, which failed ml-daily-ops outright since this is a T.run() step).
+  // Same "give it real headroom for a once-daily batch step" pattern already applied to
+  // screener_performance.py/quant-eod-sync/alphaQuant.score elsewhere in this file.
+  // The 2026-12-15 run had grown to 235,590 resolved outcomes and hit the 15min budget under
+  // nightly DB contention. Prior 224k-row runs completed in ~7min; double the old budget to
+  // 30min, leaving clear headroom while the parent job's 390min grace remains unchanged.
+  await T.run('performance-tracker', () => runPython('performance_tracker.py', ['--horizon', '5'], 30 * 60_000));
+  await runPython('performance_tracker.py', ['--horizon', '15'], 30 * 60_000)
+    .catch(e => T.fail('performance_tracker(15)', e));
+
+  // Now a windowed batch-resolve (was per-row N+1, routinely blew the old 180s
+  // timeout on any real backlog) — give it real headroom.
+  await runPython('live_screener_resolver.py', [], 20 * 60_000)
+    .catch(err => T.fail('live_screener_resolver.py', err));
+
+  // AF-20261120-01: the exchange's own screens replace two Trendlyne steps refused with HTTP 405 every night
+  // from 2026-11-18 (smartoptions F&O activity, equity market-insight). Most-active contracts and OI spurts are
+  // dated by NSE's closing-snapshot timestamp; announcements re-read 3 days so a missed night is filled.
+  await runPython('nse_fo_activity_fetcher.py', [], 2 * 60_000)
+    .catch(e => T.fail('nse_fo_activity', e));
+  await runPython('nse_corporate_announcements_fetcher.py', ['--days-back', '3'], 2 * 60_000)
+    .catch(e => T.fail('nse_corporate_announcements', e));
+
+  // NSE's own primary-market IPO calendar (current/upcoming/past issues) → nse_ipo_calendar.
+  // Promoted 2026-07-30 via the `nse` (NseIndiaApi) package -- genuinely new data, no prior
+  // fetcher in this codebase covered the IPO calendar.
+  await runPython('nse_ipo_calendar_fetcher.py', [], 60_000)
+    .catch(e => T.fail('nse_ipo_calendar_fetcher', e));
+
+  // MarketsMojo daily-cadence series (onboarded 2026-08-11, backfilled once, never scheduled
+  // until now — their dataQualityChecks entries were set at warnDays 3/failDays 5 with no job
+  // to satisfy them, so the monitor would have gone red from ~2026-08-14 onward).
   //
-  // The job-level result now matches what finish() already writes to the dashboard. It used to
-  // be an unconditional `{ success: true }`, so a run where every Python step failed completed
-  // green at the BullMQ level while the monitor showed it red (ACTION_ITEMS #16). Reported, not
-  // thrown -- this chain runs for hours and throwing would hand it to BullMQ's retry machinery
-  // to re-run in full over one failed step.
+  // The "it starts hurting, add a --since" case the old comment here anticipated had already
+  // happened and nobody had looked: measured 2026-08-12, this step was SIGKILLed at its 40-min
+  // budget EVERY night having covered 214 of 1,792 symbols (12%), after writing 2,010,101 rows
+  // to gain 2,787 genuinely new ones. getCardInfo still has no since-parameter — the whole
+  // ~9,900-row series arrives regardless — so the fix is on the write side (skip dates already
+  // stored, live-measured 13 rows/symbol instead of 9,876) plus an 8-worker fetch (2.02s/symbol
+  // serial = 61.7 min, which no budget could have absorbed). Now ~9 min; 30 gives real headroom.
+  // 2026-09-15: timed out at 20min under contention (ml-daily-ops reported
+  // "1 steps failed: marketsmojo_technical_fetcher"), cascading to DL Engine Inference going
+  // stale and the Telegram DI report being ~24h late. 30min absorbs the worst observed spikes.
+  // --full forces a complete re-upsert if the vendor ever restates history.
+  // 30min → 40min (AF-20260917-24): 30 was sized as "absorbs the worst observed spikes" and
+  // was exceeded on 2026-09-17 inside the connection-pool collapse. If this clips again at
+  // 40min on a NORMAL night, the fix is the fetcher's own worker count, not this budget.
+  await runPython('marketsmojo_technical_fetcher.py', [], 40 * 60_000)
+    .catch(e => T.fail('marketsmojo_technical_fetcher', e));
+  // 81 indices, one call each — the BSE-family/sectoral coverage macro_asset_prices lacks.
+  await runPython('marketsmojo_index_fetcher.py', [], 10 * 60_000)
+    .catch(e => T.fail('marketsmojo_index_fetcher', e));
+
+  // InvestSights rolling PE-band chart (same batch) → investsights_pe_band_history. Corrected
+  // 2026-08-14 to the real /market/pe-band/{symbol} path (the initial /fundamentals/{symbol}/
+  // pe-band guess 404s -- see the fetcher's own docstring). 20 min budget: one request per
+  // symbol; append-only since 2026-11-18 (the vendor restates history from current bands).
+  await runPython('investsights_pe_band_fetcher.py', ['--limit', '300'], 20 * 60_000)
+    .catch(e => T.fail('investsights_pe_band_fetcher', e));
+
+  // InvestSights per-stock filings/announcements/concall/rating documents (same batch) →
+  // investsights_announcement_intel. --limit 200 (heavier payload per symbol than the
+  // fundamentals fetcher above, up to ~44 nested filing items/symbol).
+  await runPython('investsights_announcement_intel_fetcher.py', ['--limit', '200'], 15 * 60_000)
+    .catch(e => T.fail('investsights_announcement_intel_fetcher', e));
+
+  // Superstar-investor conviction tracking (InvestSights) — per-stock entry/exit/increase/
+  // decrease by named investors, closing the gap the 2026-08-03 urls.txt field analysis
+  // flagged as this platform's top new-data opportunity. ~60 sequential per-investor requests;
+  // 5 min budget is generous headroom over the measured sub-minute runtime.
+  await runPython('investsights_investor_activity_fetcher.py', [], 5 * 60_000)
+    .catch(e => T.fail('investsights_investor_activity_fetcher', e));
+
   const verdict = T.finish();
-  await alertFailedSteps('ml-daily-ops', verdict);
+  await alertFailedSteps('ml-nightly-extras', verdict);
   return { success: verdict.ok, failedSteps: verdict.failedSteps };
 }
 
@@ -2687,6 +2716,23 @@ export async function initQueues(): Promise<boolean> {
       recordHeartbeat('ml-daily-ops', 'failed', err?.message, bullJobDurationMs(job));
     });
 
+    // -- Nightly extras: queued by ml-daily-ops when it ends, so no schedule and no catch-up here.
+    // The reclaim is what addJobWithCatchup does for scheduled queues: without it a restart mid-run
+    // leaves the dead job active for the whole lock and blocks the next night.
+    mlNightlyExtrasQueue = new Queue(QUEUE_ML_NIGHTLY_EXTRAS, { connection });
+    await reclaimStaleActiveJobs(mlNightlyExtrasQueue);
+    mlNightlyExtrasWorker = new Worker(
+      QUEUE_ML_NIGHTLY_EXTRAS,
+      // About 60 min at the median, 2.6 h if every step repeats its worst time on one night.
+      () => withJobTimeout('ml-nightly-extras', 3 * 60 * 60 * 1000, () => processMlNightlyExtras()),
+      { connection, concurrency: 1, lockDuration: 3.25 * 60 * 60 * 1000, lockRenewTime: 30 * 60 * 1000, maxStalledCount: 3 },
+    );
+    mlNightlyExtrasWorker.on('completed', () => console.log('[QUEUE] ml-nightly-extras completed'));
+    mlNightlyExtrasWorker.on('failed', (job, err) => {
+      console.error('[QUEUE] ml-nightly-extras failed:', err.message);
+      recordHeartbeat('ml-nightly-extras', 'failed', err?.message, bullJobDurationMs(job));
+    });
+
     // -- ML weekly DATA prep: fetch + labelling, FRIDAY 23:30 IST (18:00 UTC) --
     // Deliberately a WEEKDAY slot, and deliberately not adjacent to the Saturday training
     // window (AF-20260912-13). 18:00 UTC clears ml-daily-ops' worst case: that job is
@@ -3487,7 +3533,7 @@ export async function initQueues(): Promise<boolean> {
     // unlike its siblings there is no module-level binding to assign here.
 
     // ── Unified Ranker — daily at 22:30 IST (17:00 UTC) ─────────────────
-    // Before ranking, the processor waits (bounded, 40 min) for ml-daily-ops and quant-eod-sync to
+    // Before ranking, the processor waits (bounded, 40 min) for every job in RANKER_UPSTREAM to
     // finish today's run: the cron offset alone let 2026-10-28 rank before ml-daily-ops finished
     // (AF-20261112-07). The lock renews while waiting; 40 min + a ~15 min run stays inside the
     // registry's 95-min grace.
@@ -3831,6 +3877,8 @@ export async function shutdownQueues(): Promise<void> {
     outcomeResolverQueue?.close(),
     mlDailyOpsWorker?.close(),
     mlDailyOpsQueue?.close(),
+    mlNightlyExtrasWorker?.close(),
+    mlNightlyExtrasQueue?.close(),
     researchPremarketWorker?.close(),
     researchPremarketQueue?.close(),
     researchPostcloseWorker?.close(),

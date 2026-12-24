@@ -64,6 +64,7 @@ NEVER_FILL = {
     # dead sector return. Their schema DEFAULTs were removed in migration
     # 20260823235900 for exactly this reason; forward-fill would resurrect the
     # same fabricated values through the back door.
+    'pcr_oi', 'pcr_vol',  # a day's option positioning, blank for stocks without options (AF-20261208-13)
     'fii_10d_net', 'dii_3d_net', 'sector_ret_5d', 'sector_ret_21d',
     # Option-chain walls (2026-08-23). These went from 100% "coverage" to ~7% when migration
     # 1787130000000 replaced their fabricated DEFAULT 0 with a real NULL, which dropped them
