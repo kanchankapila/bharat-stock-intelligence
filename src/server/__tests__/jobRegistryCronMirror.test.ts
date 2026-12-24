@@ -159,6 +159,7 @@ describe('JOB_REGISTRY cronPattern/everyMs mirror consistency', () => {
     'ml-ensemble-score', 'drift-detector', 'reward-engine',
     'signal-type-stats', 'news-symbol-link',
     'event-triggers', 'breakout-classifier-train',
+    'ml-nightly-extras', // queued by the parent when it ends, so it is judged against the parent's slot
   ];
 
   const mlWeeklyRetrainSubsteps = ['ml-ensemble-train', 'exit-policy-train'];
