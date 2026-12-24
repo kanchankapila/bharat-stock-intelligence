@@ -175,6 +175,10 @@ function fmtDays(d: number | null): string {
 // healthy one in every dashboard. A declarative registry + one factory function means adding
 // a check for a new datasource is a single config object, not a hand-rolled SQL+evaluate()
 // block — the friction that made this mandate hard to honor before.
+/** How long the 15-minute sweep reuses a pass of a check that reads 100 MB or more. One sweep read about 5.7 GB
+ *  and took the host's free memory from 4.4 GB to 0.45 GB (AF-20261224-60). Never set it on a critical check. */
+const HEAVY_PASS_REUSE_MS = 6 * 3600_000;
+
 interface TableFreshnessConfig {
   id: string;
   label: string;
@@ -207,6 +211,7 @@ interface TableFreshnessConfig {
   writerJob?: string;
   /** Row filter, for a table several writers share. */
   where?: string;
+  reusePassForMs?: number;
 }
 
 function makeFreshnessCheck(cfg: TableFreshnessConfig): DataQualityCheck {
@@ -219,6 +224,7 @@ function makeFreshnessCheck(cfg: TableFreshnessConfig): DataQualityCheck {
     label: cfg.label,
     category: cfg.category,
     critical: cfg.critical,
+    reusePassForMs: cfg.reusePassForMs,
     sql: cfg.writerJob
       ? `SELECT ${maxCol} AS last_date,
                 (SELECT to_timestamp(last_success_at / 1000.0) FROM job_heartbeat WHERE job_name = '${cfg.writerJob}') AS writer_ran_at
@@ -843,7 +849,7 @@ const TABLE_FRESHNESS_CHECKS: TableFreshnessConfig[] = [
   { id: 'etnow-screener-stocks-freshness', label: 'etnow_screener_stocks (ETnow membership sync)',
     category: 'signals', critical: false, table: 'etnow_screener_stocks', dateColumn: 'last_seen', warnDays: 2, failDays: 4 },
   { id: 'et-marketstats-screener-stocks-freshness', label: 'et_marketstats_screener_stocks (ET Marketstats membership sync)',
-    category: 'signals', critical: false, table: 'et_marketstats_screener_stocks', dateColumn: 'last_seen', warnDays: 2, failDays: 4 },
+    category: 'signals', critical: false, table: 'et_marketstats_screener_stocks', dateColumn: 'last_seen', warnDays: 2, failDays: 4, reusePassForMs: HEAVY_PASS_REUSE_MS },
   // Found 2026-08-13 (fetcher-accuracy-review sweep): screener_master/screener_catalog -- the
   // EXACT tables corrupted by the 2026-07-23 Trendlyne-id incident (2.1M rows, 7 tables) --
   // had ZERO freshness coverage, still, a full audit cycle later. screener_catalog has no
@@ -1062,7 +1068,7 @@ const TABLE_FRESHNESS_CHECKS: TableFreshnessConfig[] = [
     nativeDateColumn: true, warnDays: 10, emptyDetail: 'instance graph not materialized yet (run `ontology identity`)' },
   { id: 'semantic-market-evidence-freshness', label: 'market_evidence (source evidence linked to canonical claims)',
     category: 'signals', critical: false, table: 'market_evidence', dateColumn: 'recorded_at',
-    nativeDateColumn: true, warnDays: 3, emptyDetail: 'no canonical ranker evidence materialized yet' },
+    nativeDateColumn: true, warnDays: 3, emptyDetail: 'no canonical ranker evidence materialized yet', reusePassForMs: HEAVY_PASS_REUSE_MS },
   { id: 'semantic-market-claim-freshness', label: 'market_claim (status-bearing canonical recommendation claims)',
     category: 'signals', critical: false, table: 'market_claim', dateColumn: 'recorded_at',
     nativeDateColumn: true, warnDays: 3, emptyDetail: 'no canonical recommendation claim materialized yet' },
@@ -1074,7 +1080,7 @@ const TABLE_FRESHNESS_CHECKS: TableFreshnessConfig[] = [
     nativeDateColumn: true, warnDays: 3, emptyDetail: 'no decision evidence emitted yet (deploy the semantic migration, then run the ranker)' },
   { id: 'semantic-decision-outcome-freshness', label: 'market_decision_outcome (realized decision outcomes by label/horizon)',
     category: 'signals', critical: false, table: 'market_decision_outcome', dateColumn: 'created_at',
-    nativeDateColumn: true, warnDays: 10, emptyDetail: 'no decision outcome recorded yet (resolve outcomes after the horizon elapses)' },
+    nativeDateColumn: true, warnDays: 10, emptyDetail: 'no decision outcome recorded yet (resolve outcomes after the horizon elapses)', reusePassForMs: HEAVY_PASS_REUSE_MS },
   { id: 'technical-signal-observation-freshness', label: 'technical_signal_observations (immutable wide-row mutation ledger)',
     category: 'signals', critical: false, table: 'technical_signal_observations', dateColumn: 'recorded_at',
     nativeDateColumn: true, tradingDayAware: true, warnDays: 2, failDays: 5,
@@ -1200,6 +1206,7 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
     label: 'Latest timestamped screener membership run has consistent count',
     category: 'signals',
     critical: false,
+    reusePassForMs: HEAVY_PASS_REUSE_MS,
     sql: `SELECT membership_count,
                  CASE WHEN jsonb_typeof(memberships) = 'array'
                       THEN jsonb_array_length(memberships) ELSE NULL END AS actual_count
@@ -1340,6 +1347,7 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
     label: 'Graded outcomes have possible prices (last 7 days)',
     category: 'scoring',
     critical: false,
+    reusePassForMs: HEAVY_PASS_REUSE_MS,
     // AF-20261221-05: a -100% excursion or a zero exit price means the grader read a broken bar.
     // On a Sell signal the same zero price reads as exactly +100% and books a WIN.
     sql: `SELECT COUNT(*) FILTER (WHERE intraday_min_return_pct <= -90 OR exit_price <= 0
@@ -1558,6 +1566,7 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
     label: 'stock_ohlcv holds no bars for a symbol after its exchange-record last trade',
     category: 'ohlcv',
     critical: false,
+    reusePassForMs: HEAVY_PASS_REUSE_MS,
     // AF-20260914-05. Companion to ohlcv-fabricated-session above, per-SYMBOL instead of
     // per-DATE: 48 delisted/suspended names (JETAIRWAYS, SRTRANSFIN -- delisted 2022-12 --
     // RELCAPITAL, TATAMETALI, ...) kept receiving one bar per trading day from the live-quote
@@ -1603,6 +1612,7 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
     label: 'stock_ohlcv holds no unflagged bar a complete official bhavcopy says did not trade',
     category: 'ohlcv',
     critical: false,
+    reusePassForMs: HEAVY_PASS_REUSE_MS,
     // CCAVENUE 2026-10-13..15: a halted/frozen listing kept a forward-filled copy of an earlier
     // bar every session, inside the 7-day grace ohlcv-exit-carryforward allows. The nightly
     // reconcile (reconcile_stock_ohlcv_from_bhavcopy.ghost_bar_symbols) quarantines these; this
@@ -1970,6 +1980,7 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
     label: 'unified_signals.signal_generated_at is never later than created_at',
     category: 'signals',
     critical: false,
+    reusePassForMs: HEAVY_PASS_REUSE_MS,
     // A row cannot be generated after it was created. When signal_generated_at sat in all three
     // writers' ON CONFLICT DO UPDATE SET, every re-run walked it forward and 29,433 of 55,736
     // rows violated this — which silently made 82% of the platform's signals un-gradeable and
@@ -2042,7 +2053,7 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
     // collisions, and its detail changed in the same run. Marked assertsStaticProperty
     // 2026-09-24 so dq-uninformative-checks stops reading its correct green as "cannot fail".
     assertsStaticProperty: true,
-    reusePassForMs: 6 * 3600_000,
+    reusePassForMs: HEAVY_PASS_REUSE_MS,
     // 'technical' vs 'TECHNICAL' were two different producers for months. Any consumer filtering
     // one silently dropped the other, and reward_engine.py's exclusion list fell straight
     // through the gap. Renamed to 'technical_scan' 2026-08-12 (migration 1786930000000).
@@ -2099,7 +2110,7 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
     category: 'signals',
     critical: false,
     assertsStaticProperty: true,
-    reusePassForMs: 6 * 3600_000,
+    reusePassForMs: HEAVY_PASS_REUSE_MS,
     // terminal_pct2 (fixed ±2% terminal) and path_barrier (path-based MFE) are NOT comparable:
     // measured live, the same calendar window gave 88–91% vs 41–44% win rates purely from the
     // label convention. A source carrying both would make its own win rate meaningless, and
@@ -2486,6 +2497,7 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
     label: 'marketsmojo_financials_history holds the newest quarter companies have filed (feeds rev_growth / eps_growth)',
     category: 'fundamentals',
     critical: false,
+    reusePassForMs: HEAVY_PASS_REUSE_MS,
     // AF-20261203-05: fetched_at kept moving while a 90-day skip left the whole Sep-2026 results season unfetched.
     // Filings younger than 21 days are not counted: the weekly fetch and the vendor both need time.
     sql: `WITH q AS (SELECT period_end FROM nse_results_filings WHERE broadcast_ts < NOW() - INTERVAL '21 days'
@@ -2880,6 +2892,7 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
     label: 'unified_signal_outcomes rows fabricated as 0% NEUTRAL with no exit price (priceable symbols, last 7 days)',
     category: 'scoring',
     critical: false,
+    reusePassForMs: HEAVY_PASS_REUSE_MS,
     // AF-20261005-03: the resolver stopped fabricating these on 2026-10-03, but `ml-api` had imported the
     // OLD outcome_resolver at startup and kept writing them (7,847 rows on 10-04, 768 on 10-05) until it was
     // restarted -- a real outcome has an exit price, SUSPECT_DATA has a NULL return. ~14 unrepairable
@@ -2987,6 +3000,7 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
     label: 'screener_history_log: a (provider, screener, symbol) with more than one open episode',
     category: 'reference',
     critical: false,
+    reusePassForMs: HEAVY_PASS_REUSE_MS,
     // AF-20261203-18: until 2026-11-20 another writer's unscoped exit closed screener_appearances the same
     // day while the log row stayed open, so MoneyControl logged a new open episode per symbol per day:
     // 401,625 open rows in 7,623 pairs. screener_features_fetcher reads CURRENT_DATE - entry_date of every
@@ -4119,6 +4133,7 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
     label: 'win_probability is written soon enough after its signal date to be a usable signal',
     category: 'ml',
     critical: false,
+    reusePassForMs: HEAVY_PASS_REUSE_MS,
     // This check exists because the 2026-08-15 grading of win_probability produced a clean-looking
     // forward edge (raw h=1d rank IC +0.0364, t=+2.58) whose provenance nobody could confirm from
     // the data; win_probability_scored_at (migration 1787050000000) makes the lag measurable, so
@@ -4189,6 +4204,7 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
     label: 'technical_signals.created_at/updated_at are actually populated on rows written today',
     category: 'ml',
     critical: false,
+    reusePassForMs: HEAVY_PASS_REUSE_MS,
     // A dead PROVENANCE column is categorically different from a dead ML feature, and must not be
     // absorbed into the aggregate dead-column count below. Both were 100% NULL on all 73,563 rows
     // until migration 1787040000000 -- they had no DEFAULT and no writer set them -- and
@@ -4581,6 +4597,7 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
     label: 'Bulk-endpoint fetchers cover the universe a single-call swap claims to, not just today\'s responders',
     category: 'reference',
     critical: false,
+    reusePassForMs: HEAVY_PASS_REUSE_MS,
     // Hand-rolled, same reason as trendlyne-per-symbol-fetcher-coverage above: a bulk-endpoint
     // rewrite (one market-wide call replacing N per-stock calls) is a genuine fetch-time win, but
     // is not automatically the same WORK — the bulk response only contains symbols the endpoint
@@ -4840,6 +4857,7 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
     // score -- engine_scores/`unified` are computed from `present` BEFORE these reporting
     // columns are built -- but it silently poisons any MEASUREMENT built on this table.
     critical: false,
+    reusePassForMs: HEAVY_PASS_REUSE_MS,
     // AF-20260818-31. Five of the eight reporting columns lacked the
     // `'X' in has_data else None` guard three siblings already had, so an engine that never
     // scored a symbol wrote a literal 0.0. Fixed 2026-08-18 (unified_ranker.py:2454-2461,
@@ -4964,6 +4982,7 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
     // NOT critical: dropping a collapsed engine is CORRECT behaviour, not a bug. The check
     // exists because the RATE is the signal and nothing was reporting it.
     critical: false,
+    reusePassForMs: HEAVY_PASS_REUSE_MS,
     // Measured 2026-08-22 over 38 ranker dates, cross-sectional sd on the real 0-100 scale:
     //   dl BELOW 5.0 on 15/38 dates (39%), ml on 13/38 (34%), technical on 7/38 (18%),
     //   confluence 1/38, and screener/cs/breakout/smart_money never.
