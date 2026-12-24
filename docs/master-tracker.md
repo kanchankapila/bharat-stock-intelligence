@@ -4,12 +4,12 @@
 > A read-only view of [audit-findings.md](./audit-findings.md), the only backlog. Close items there
 > (date + evidence, see `.claude/rules/findings-ledger.md`), then rebuild. Nothing here owns state.
 
-Ledger: 471 rows, **187 open**, 284 closed. Source: `docs/audit-findings.md`.
+Ledger: 472 rows, **188 open**, 284 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
 | Needs a user decision | 45 |
-| Deploy-pending (restart / migration needed) | 28 |
+| Deploy-pending (restart / migration needed) | 29 |
 | Calendar-blocked (waiting on elapsed time) | 53 |
 | Depends on another row | 7 |
 | Evidence / measurement required | 37 |
@@ -88,7 +88,7 @@ Ledger: 471 rows, **187 open**, 284 closed. Source: `docs/audit-findings.md`.
 | AF-20261223-42 | 2026-12-23 | EVIDENCE | data-integrity / next-session-price-on-prior-row | Retrained and one normal evening seen, 2026-12-25; open because the live ensemble is still the 12-09 model, trained on the uncleaned columns. The retrain ran 2026-12-25 00:42 to 02:38 IST, both steps exit 0 (`logs/retra… | 2027-01-15 |
 | AF-20261224-91 | 2026-12-24 | FIX | data-integrity / et-15m-open-and-close-exchanged | Open, needs a user decision (the regrade). `passes()` now rejects an exchanged session and one with under 70% of the exchange volume, and ET is no longer a default source. Upstox was checked on 63 random days no repair… | 2026-12-28 |
 
-### Deploy-pending (restart / migration needed) (28)
+### Deploy-pending (restart / migration needed) (29)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -120,6 +120,7 @@ Ledger: 471 rows, **187 open**, 284 closed. Source: `docs/audit-findings.md`.
 | AF-20261224-100 | 2026-12-24 | FIX | frontend / plan-history-false-stop-after-split | Fixed: a plan published before a split or bonus day reads "split or bonus DATE: not compared". DEPLOY-PENDING: merge and `bharat-server` restart, then read back BOSCHLTD. Recheck: 2026-12-28. | 2026-12-28 |
 | AF-20261224-92 | 2026-12-24 | FIX | data-integrity / intraday-bars-never-compared-with-the… | Open, DEPLOY-PENDING. `intraday_day_check.py` runs after the bhavcopy in `ml-daily-ops` and again before the open: each session is kept only when it matches the exchange row, else replaced from Upstox, then MoneyControl… | 2026-12-30 |
 | AF-20261224-98 | 2026-12-24 | FIX | ops / idle-process-memory | DEPLOY-PENDING (restart `chatbot` and `bharat-server`; restart the Hermes gateway for its MCP children). Measured old against new on this machine: chatbot after building the model 990 to 144 MB; MCP server 545 to 95 MB,… | 2026-12-28 |
+| AF-20261225-01 | 2026-12-25 | EVIDENCE | measurement / forward-paper-test-10-session-liquid-buys | DEPLOY-PENDING, calendar-blocked. `liquid_hold_shadow.py` is built and its rules are frozen in `app_settings` (`liquid_hold_shadow_protocol`, 2026-12-25 03:04 IST); the nightly step and `liquid-hold-shadow-freshness` st… | 2027-01-18 |
 
 ### Calendar-blocked (waiting on elapsed time) (53)
 
@@ -295,6 +296,7 @@ Documents that cite ledger IDs. “Open” counts rows still open in the ledger.
 | [audits/2026-12-22-learned-signal-weights-preregistration.md](./audits/2026-12-22-learned-signal-weights-preregistration.md) | 1 | 1 | AF-20261221-14 |
 | [audits/2026-12-23-trendlyne-lookahead-preregistration.md](./audits/2026-12-23-trendlyne-lookahead-preregistration.md) | 1 | 1 | AF-20261223-42 |
 | [audits/2026-12-24-nightly-steps.md](./audits/2026-12-24-nightly-steps.md) | 1 | 1 | AF-20261224-40 |
+| [audits/2026-12-25-liquid-hold-shadow-preregistration.md](./audits/2026-12-25-liquid-hold-shadow-preregistration.md) | 1 | 1 | AF-20261225-01 |
 | [audits/2026-12-25-win-probability-live-record-preregistration.md](./audits/2026-12-25-win-probability-live-record-preregistration.md) | 1 | 1 | AF-20261223-42 |
 | [regime-buy-step-attribution-2026-11-03.md](./regime-buy-step-attribution-2026-11-03.md) | 3 | 1 | AF-20260927-19 |
 | [wrong-direction-case-review-2026-10-29.md](./wrong-direction-case-review-2026-10-29.md) | 7 | 1 | AF-20261030-05 |

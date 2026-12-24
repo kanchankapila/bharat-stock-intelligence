@@ -2495,6 +2495,21 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
     },
   },
   {
+    id: 'liquid-hold-shadow-freshness',
+    label: 'liquid_hold_shadow_report snapshot (pre-registered 10-session paper test, written by ml-nightly-extras)',
+    category: 'scoring',
+    critical: false,
+    // AF-20261225-01: a forward test is only evidence if it accumulates; same thresholds as paper-book-freshness.
+    sql: `SELECT "updatedAt" AS last_date FROM app_settings WHERE key = 'liquid_hold_shadow_report'`,
+    evaluate: (row, now) => {
+      const stale = tradingDaysStale(row?.last_date, now);
+      if (stale == null) return { status: 'warn', detail: 'No liquid_hold_shadow_report snapshot yet - run liquid_hold_shadow.py --persist (ml-nightly-extras does this nightly)' };
+      if (stale > 6) return { status: 'fail', detail: `liquid_hold_shadow_report snapshot is ${fmtDays(stale)} old - the 10-session paper test has stopped accumulating` };
+      if (stale > 3) return { status: 'warn', detail: `liquid_hold_shadow_report snapshot is ${fmtDays(stale)} old` };
+      return { status: 'pass', detail: `liquid_hold_shadow_report snapshot ${fmtDays(stale)} old` };
+    },
+  },
+  {
     id: 'gap-up-delay-shadow-freshness',
     label: 'gap_up_delay_shadow snapshot (pre-registered entry-timing shadow, written by ml-nightly-extras)',
     category: 'scoring',
