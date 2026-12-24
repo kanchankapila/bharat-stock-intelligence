@@ -4,11 +4,16 @@
  * offset: ml-daily-ops finished after it started on 2026-10-28 and one minute before it on 11-06;
  * quant-eod-sync finished 3-8 minutes ahead. A slow night ranked on the previous session's inputs.
  * So the ranker waits, bounded, for each upstream to finish its run for today.
+ *
+ * The other four feed it too (AF-20261224-41): stock_scores, quant_scores, block_deals and
+ * nse_results_filings. ml-nightly-extras is left out on purpose: nothing it writes is read here.
  */
 import { dbAll } from './dbAsync';
 import { JOB_REGISTRY } from './jobRegistry';
 
-export const RANKER_UPSTREAM = ['ml-daily-ops', 'quant-eod-sync'] as const;
+export const RANKER_UPSTREAM = [
+  'ml-daily-ops', 'nse-bulk-block', 'stock-scoring', 'quant-scoring', 'q2-drift-shadow-arm', 'quant-eod-sync',
+] as const;
 
 function dowMatches(field: string, dow: number): boolean {
   if (field === '*') return true;
@@ -43,7 +48,7 @@ export async function waitForRankerInputs(maxWaitMs = 40 * 60_000, pollMs = 60_0
   const deadline = Date.now() + maxWaitMs;
   for (;;) {
     const rows = await dbAll<{ job_name: string; last_run_at: number | string | null }>(
-      `SELECT job_name, last_run_at FROM job_heartbeat WHERE job_name IN (?, ?)`, [...RANKER_UPSTREAM]);
+      `SELECT job_name, last_run_at FROM job_heartbeat WHERE job_name IN (${RANKER_UPSTREAM.map(() => '?').join(', ')})`, [...RANKER_UPSTREAM]);
     const last = Object.fromEntries(rows.map((r) => [r.job_name, r.last_run_at == null ? null : Number(r.last_run_at)]));
     const pending = pendingUpstream(last, new Date());
     if (pending.length === 0 || Date.now() >= deadline) return pending;

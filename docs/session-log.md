@@ -13348,3 +13348,10 @@ PR 174 took `strategy-optimizer` and `backtest-optimizer` off the schedule but l
 - Both worked (AF-20261223-31 closed; AF-20261017-11 stays open for a copy outside the laptop).
 - Test runs on the laptop had put fake dumps in the real copy folder (AF-20261224-20). A new path setting in `.env` reaches every test that loads the module: blank it in `src/server/conftest.py` when it is added.
 - Avoid a plain `pm2 save`: it records `pg-backup-nightly` and `bqa-daily` as stopped between runs, and pm2 then does not start them after a reboot, so a missed backup is not caught up.
+
+## 2026-12-24 (Claude, cloud) - nightly steps measured and split into core and extras
+
+- `scripts/nightlyStepReport.mjs` reports time, memory and failures per nightly step from the existing logs. Result and reader map: `docs/audits/2026-12-24-nightly-steps.md` (AF-20261224-40, deploy-pending).
+- New job `ml-nightly-extras`: 22 steps no score reads, queued when `ml-daily-ops` ends. The ranking waits only for the core run.
+- A table-level reader map is not enough: `mf_sector_allocation_fetcher.py` writes `technical_signals` through an imported helper. The split test follows named helper imports.
+- The ranking cannot start at the end of the core run, because five later jobs (20:10 to 22:30 IST) also feed it. Owner decision: keep 22:30 and wait for all six inputs (AF-20261224-41, deploy-pending).

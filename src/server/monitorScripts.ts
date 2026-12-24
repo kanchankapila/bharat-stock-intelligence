@@ -89,27 +89,20 @@ export const MONITOR_SCRIPTS = [
     category: 'ML',
     critical: true,
     description: 'Computes win rate, alpha vs Nifty, Sharpe — segmented by signal type / regime / sector',
-    schedule: 'Daily 6:50 PM IST (inside ml-daily-ops)',
+    schedule: 'Daily 6:50 PM IST (after ml-daily-ops, in ml-nightly-extras)',
     pyScript: 'performance_tracker.py --horizon 5',
     queueName: null,
     staleLimitHours: 26,
-    // Runs as a step inside ml-daily-ops (20 13 * * 1-5), same as sibling entries below
+    // Ran as a step inside ml-daily-ops (20 13 * * 1-5), same as sibling entries below
     // (fii-dii-fetcher, finbert-scorer, ml-ensemble-score, reward-engine, rl-agent-update,
     // signal-type-stats) -- but unlike them had NO cronPatterns, so the flat 26h
     // staleLimitHours false-flagged 'stale' (critical: true, real Telegram alert) every
     // Saturday off Friday's success (it also runs inside ml-weekly-retrain on Sunday, but
     // that doesn't help Saturday). Found 2026-08-03 while auditing job/Telegram health.
-    // graceMinutes 60 -> 280: this entry is a step inside the ml-daily-ops chain (the
-    // '20 13 * * 1-5' pattern above), whose Worker lockDuration is 4h (240min) --
-    // jobRegistryGraceMinutesConsistency.test.ts already found and fixed the equivalent
-    // JOB_REGISTRY entry for this same underlying job, but this is a SEPARATE, independently
-    // tracked registry (DB-freshness via monitor.router.ts, not job_heartbeat), so fixing one
-    // never touched the other. 60min grace flagged 'stale' on every run that took over an
-    // hour into the chain, which per ml-daily-ops's own declared budget is normal. Bumped to
-    // match the corresponding JOB_REGISTRY sub-step fix (270min parent + 10min). Found
-    // 2026-08-03 while building the graceMinutes mirror-consistency test.
+    // Since 2026-12-24 it runs in ml-nightly-extras, queued when ml-daily-ops ends; its slot is still the
+    // parent's, and the grace is that JOB_REGISTRY entry's.
     cronPatterns: ['20 13 * * 1-5'],
-    graceMinutes: 280,
+    graceMinutes: 420,
   },
   {
     id: 'fii-dii-fetcher',

@@ -182,6 +182,7 @@ describe('JOB_REGISTRY.graceMinutes consistency', () => {
     'tl-sector-map': "jobName: 'tl-sector-map'",
     'nse-shareholding-master': "jobName: 'nse-shareholding-master'",
     'ml-daily-ops': 'mlDailyOpsWorker = new Worker',
+    'ml-nightly-extras': 'mlNightlyExtrasWorker = new Worker',
     'trendlyne-daily-fetch': 'trendlyneDailyFetchWorker = new Worker',
     'ml-weekly-data': 'mlWeeklyDataWorker = new Worker',
     'ml-weekly-retrain': 'mlWeeklyRetrainWorker = new Worker',
