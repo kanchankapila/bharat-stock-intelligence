@@ -243,6 +243,27 @@ describe('WATCHED_PLANS_SQL: a published top-tier Buy is watched until its own s
     expect(String(mockSend.mock.calls[0][0])).not.toContain('WCUR old warning');
   });
 
+  it('does not send a headline again on a later day, but does send a new filing with the same bare title (AF-20261224-63)', async () => {
+    const { sendPlanGuardAlerts } = await import('../planGuardAlerts');
+    const { at } = await onePlan({ price: 106, open: 101, high: 107, low: 100 });
+    mockSend.mockResolvedValue(true);
+    const old = (await dbAll<{ k: string }>(
+      `SELECT 'plan_guard_alerted:' || ((now() AT TIME ZONE 'Asia/Kolkata')::date - 2)::text AS k`))[0].k;
+    await dbRun(`INSERT INTO "${SCHEMA}".app_settings (key, value) VALUES (?, ?)`,
+      [old, JSON.stringify(['WCUR:news:WCUR auditor resigns', 'WCUR:news:WCUR Limited: NSE Announcements'])]);
+    await dbRun(
+      `INSERT INTO "${SCHEMA}".news_sentiment_items (id, title, source, published_at, sentiment, impact, symbols_json)
+       SELECT v.id, v.title, 't', generated_at + interval '30 minutes', 'BEARISH', 'HIGH', '["WCUR"]'
+         FROM "${SCHEMA}".unified_recommendations,
+              (VALUES ('r1', 'WCUR auditor resigns - Mint'), ('r2', 'WCUR Limited: NSE Announcements')) AS v(id, title)
+        WHERE symbol = 'WCUR'`);
+    await sendPlanGuardAlerts(at('11:00'));
+    await dbRun(`DELETE FROM "${SCHEMA}".app_settings WHERE key = ?`, [old]);
+    const msg = mockSend.mock.calls.map((c) => String(c[0])).join('\n');
+    expect(msg).toContain('WCUR Limited: NSE Announcements');
+    expect(msg).not.toContain('auditor resigns');
+  });
+
   it('sends an alert again on the next run when Telegram refused it, and only then (AF-20261222-61)', async () => {
     const { sendPlanGuardAlerts } = await import('../planGuardAlerts');
     const { at } = await onePlan({ price: 96, open: 99, high: 99.5, low: 94.5 });

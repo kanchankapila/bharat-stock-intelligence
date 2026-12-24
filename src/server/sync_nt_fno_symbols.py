@@ -4,8 +4,8 @@ sync_nt_fno_symbols.py
 Syncs NiftyTrader F&O universe into:
   1. index_provider_map  (provider='nt_index')  — maps our canonical index_name
      to the lowercase symbol param used by NT APIs (e.g. NIFTY50 → 'nifty').
-  2. nse_stocks           (fno_eligible, lot_size) — marks all 212 F&O stocks
-     with their current lot size from /psymbol-list.
+  2. nse_stocks           (fno_eligible, lot_size) — lot size from /psymbol-list; the flag is then
+     set and cleared to match the exchange futures file (reconcile_fno_flags).
 
 APIs used:
   https://www.niftytrader.in/api/niftytrader/symbol/stock-index-data
@@ -208,11 +208,36 @@ def sync_fno_expiries(dry_run: bool = False) -> int:
     return len(rows)
 
 
+# NiftyTrader's list only ever set the flag, so a stock that left F&O kept it (SAMMAANCAP since June) and one the
+# list omits never got it (AF-20261224-90). The exchange's own futures file decides membership.
+_FUTURES_MEMBERS = """
+    SELECT DISTINCT symbol FROM stock_futures_eod_history
+    WHERE instrument = 'STK' AND trade_date >= CURRENT_DATE - 14 AND expiry >= CURRENT_DATE
+"""
+MIN_FNO_MEMBERS = 150   # about 220 trade; fewer means a broken load, not a mass exit
+
+
+def reconcile_fno_flags(dry_run: bool = False) -> int:
+    """Set nse_stocks.fno_eligible to match the stocks that have a live future. Returns rows changed."""
+    members = {r["symbol"] for r in query_all(_FUTURES_MEMBERS)}
+    if len(members) < MIN_FNO_MEMBERS:
+        print(f"[sync_nt_fno] only {len(members)} stocks with a live future on file; F&O flags left as they are",
+              file=sys.stderr)
+        return 0
+    stored = {r["symbol"]: r["fno_eligible"] == 1 for r in query_all("SELECT symbol, fno_eligible FROM nse_stocks")}
+    changes = [(int(s in members), s) for s, flag in sorted(stored.items()) if flag != (s in members)]
+    print(f"[sync_nt_fno] F&O flag set: {[s for f, s in changes if f]}, cleared: {[s for f, s in changes if not f]}")
+    if changes and not dry_run:
+        executemany("UPDATE nse_stocks SET fno_eligible = ? WHERE symbol = ?", changes)
+    return len(changes)
+
+
 def sync(dry_run: bool = False) -> None:
     print("[sync_nt_fno_symbols] Syncing NT F&O universe ...")
     n_idx = sync_index_map(dry_run)
     n_sym = sync_fno_symbols(dry_run)
     n_exp = sync_fno_expiries(dry_run)
+    reconcile_fno_flags(dry_run)
     mode = "dry-run" if dry_run else "done"
     print(f"[sync_nt_fno_symbols] {mode}. Indices={n_idx}  Stocks={n_sym}  Expiries={n_exp}")
 
