@@ -48,7 +48,7 @@ const extras = body('processMlNightlyExtras');
 describe('nightly core / extras split', () => {
   it('runs exactly the reviewed steps outside the core run', () => {
     expect(scripts(extras)).toEqual([
-      'forward_test_report.py', 'gap_up_delay_shadow.py', 'market_lab_agreement_shadow.py', 'combo_reversal_shadow.py',
+      'forward_test_report.py', 'plan_ledger.py', 'gap_up_delay_shadow.py', 'market_lab_agreement_shadow.py', 'combo_reversal_shadow.py',
       'accuracy_scorecard.py', 'call_attribution.py', 'ranker_challenger_gate.py', 'paper_book.py', 'sizing_shadow_arm.py',
       'earnings_preview.py', 'earnings_revision_shadow.py',
       'performance_tracker.py', 'live_screener_resolver.py',

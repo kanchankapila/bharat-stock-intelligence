@@ -13362,3 +13362,9 @@ PR 174 took `strategy-optimizer` and `backtest-optimizer` off the schedule but l
 - An earlier install failed because its per-repo setup did not fit (AF-20260915-09) and its setup skill was deleted on 2026-10-03. These copies use this repository's own glossary, session log and findings ledger, so they need no setup.
 - Upstream checkbox lists fail `backlog:check`; skills here use plain bullets.
 - They overlap with the `superpowers` plugin, which cloud sessions do not load. `CLAUDE.md` names one skill per job.
+
+## 2026-12-24 (Claude, cloud) - published picks close at stop or target
+
+- `plan_ledger.py` closes each published Buy at the first of stop, target or deadline and reports a win rate beside the frozen forward test (AF-20261224-95, deploy-pending).
+- A win rate over trades "closed so far" is biased towards the nearer level. Count a trade only once its whole window has passed.
+- The plan history on the stock page skipped each plan's first session (AF-20261224-96). `computed_at` is the session a plan is for; `generated_at` says whether its open was still ahead.
