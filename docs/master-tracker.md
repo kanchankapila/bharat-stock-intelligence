@@ -4,15 +4,15 @@
 > A read-only view of [audit-findings.md](./audit-findings.md), the only backlog. Close items there
 > (date + evidence, see `.claude/rules/findings-ledger.md`), then rebuild. Nothing here owns state.
 
-Ledger: 473 rows, **186 open**, 287 closed. Source: `docs/audit-findings.md`.
+Ledger: 475 rows, **186 open**, 289 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
 | Needs a user decision | 45 |
-| Deploy-pending (restart / migration needed) | 27 |
-| Calendar-blocked (waiting on elapsed time) | 52 |
+| Deploy-pending (restart / migration needed) | 29 |
+| Calendar-blocked (waiting on elapsed time) | 51 |
 | Depends on another row | 7 |
-| Evidence / measurement required | 38 |
+| Evidence / measurement required | 37 |
 | Fix lane (actionable now) | 1 |
 | Investigate / monitor / accept | 16 |
 
@@ -88,7 +88,7 @@ Ledger: 473 rows, **186 open**, 287 closed. Source: `docs/audit-findings.md`.
 | AF-20261223-42 | 2026-12-23 | EVIDENCE | data-integrity / next-session-price-on-prior-row | Retrained and one normal evening seen, 2026-12-25; open because the live ensemble is still the 12-09 model, trained on the uncleaned columns. The retrain ran 2026-12-25 00:42 to 02:38 IST, both steps exit 0 (`logs/retra… | 2027-01-15 |
 | AF-20261224-91 | 2026-12-24 | FIX | data-integrity / et-15m-open-and-close-exchanged | Open, needs a user decision (the regrade). `passes()` now rejects an exchanged session and one with under 70% of the exchange volume, and ET is no longer a default source. Upstox was checked on 63 random days no repair… | 2026-12-28 |
 
-### Deploy-pending (restart / migration needed) (27)
+### Deploy-pending (restart / migration needed) (29)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -116,11 +116,13 @@ Ledger: 473 rows, **186 open**, 287 closed. Source: `docs/audit-findings.md`.
 | AF-20261224-62 | 2026-12-24 | FIX | data-integrity / screener-exit-written-in-two-steps | DEPLOY-PENDING (`bharat-server` restart): both exits are now one transaction in both syncs. The 71 rows still need closing with the exit date already in `screener_appearances` (2026-12-22 for all); needs a user decision… | 2026-12-26 |
 | AF-20261224-63 | 2026-12-24 | FIX | notification / old-headline-sent-again-every-morning | DEPLOY-PENDING (`bharat-server` restart). A headline is now sent once in 30 days. Stop and target alerts stay once a day, and "<Company>: NSE Announcements", the title of every filing, may repeat on a later day. Close a… | 2026-12-28 |
 | AF-20261224-64 | 2026-12-24 | FIX | cache / partial-quote-list-kept-after-close | DEPLOY-PENDING (`bharat-server` restart). After the close, a refresh now repeats every 5 minutes until it holds at least 95% of the names. Close when a restart outside market hours ends with a full list. Recheck: 2026-1… | 2026-12-28 |
-| AF-20261224-100 | 2026-12-24 | FIX | frontend / plan-history-false-stop-after-split | Fixed: a plan published before a split or bonus day reads "split or bonus DATE: not compared". DEPLOY-PENDING: merge and `bharat-server` restart, then read back BOSCHLTD. Recheck: 2026-12-28. | 2026-12-28 |
-| AF-20261224-92 | 2026-12-24 | FIX | data-integrity / intraday-bars-never-compared-with-the… | 2026-12-25: 24 December is unchecked (0 of 953 core stocks), because that evening ran the version before this check; `intraday-day-check` failed at 03:00 IST. The pre-open run (07:50 IST) of the next session, 28 Decembe… | 2026-12-30 |
+| AF-20261224-92 | 2026-12-24 | FIX | data-integrity / intraday-bars-never-compared-with-the… | 2026-12-25 03:30 IST: run by hand for 24 December on the owner's word: 923 of 953 core stocks verified, 30 taken out; all stocks 2,411 verified, 148 bad (90 because the first price is not the official open, also at Mone… | 2026-12-30 |
 | AF-20261224-98 | 2026-12-24 | FIX | ops / idle-process-memory | DEPLOY-PENDING (restart `chatbot` and `bharat-server`; restart the Hermes gateway for its MCP children). Measured old against new on this machine: chatbot after building the model 990 to 144 MB; MCP server 545 to 95 MB,… | 2026-12-28 |
+| AF-20261225-01 | 2026-12-25 | FIX | performance / nightly-sort-carries-the-screener-list | Fixed: `screener_performance.phase_a_bootstrap` (sender confirmed in the log) picks the newest key per stock and day first and joins the list back. On production, 412,920 identical rows (equal checksums): 14 s and 1,087… | 2026-12-30 |
+| AF-20261225-03 | 2026-12-25 | FIX | look-ahead / proxy-fcf-yield-at-todays-price-on-old-ro… | Fixed: the yield, its sign, basis and date are written from the fetch day on for both bases. DEPLOY-PENDING: live at the first run after the laptop pulls main. Proxy yields already stored on past rows are not corrected:… | 2026-12-28 |
+| AF-20261225-04 | 2026-12-25 | FIX | data-sources / mf-stock-holdings-hides-refusals | Fixed: a refused page is an error, counted and printed, and more than 15% of them fail the step. DEPLOY-PENDING: live at the first run after the laptop pulls main. Whether the 84 were refused is not known; the next run… | 2027-01-02 |
 
-### Calendar-blocked (waiting on elapsed time) (52)
+### Calendar-blocked (waiting on elapsed time) (51)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -168,13 +170,12 @@ Ledger: 473 rows, **186 open**, 287 closed. Source: `docs/audit-findings.md`.
 | AF-20261221-10 | 2026-12-21 | FIX | data-integrity + measurement / dividend-basis-writers-… | OPEN: calendar-blocked until the next scheduled gap-fill runs the new code. Recheck: 2026-12-28. Check: non-suspect bars dated after 2026-12-21 that `split_only`/`split_dividend` writers stored 0.1-15% below the bhavcop… | 2026-12-28 |
 | AF-20261222-70 | 2026-12-22 | FIX | data-integrity / yahoo-scaled-bars-still-writable | OPEN: calendar-blocked, on the PC since 2026-12-23 00:37 IST; the first evening run with it is 2026-12-23. Gap-fill now leaves any session the exchange file holds in EQ or BE to `fill_gaps()`, and `reconcile()` corrects… | 2026-12-31 |
 | AF-20261222-41 | 2026-12-22 | FIX | memory / server-memory-limits-reach-only-the-launcher | 2026-12-25: first evening run read from `[MEMORY]`, in the process started 2026-12-24 18:15 IST. `heapUsed` peaked at 540 MB at 21:31 and its low points stayed between 427 and 462 MB from 19:46 to 00:31, so no growth ov… | 2026-12-28 |
-| AF-20261222-43 | 2026-12-22 | FIX | performance / serial-bulk-fetch-and-history-rewrites | Fixed on branch `claude/project-thread-4l1fb4`: `fetch_utils.fetch_ahead` runs only the requests on 3 or 4 threads and leaves every write on the caller's one connection; the three updates are bounded by their floor. 202… | 2027-01-02 |
+| AF-20261222-43 | 2026-12-22 | FIX | performance / serial-bulk-fetch-and-history-rewrites | 2026-12-25 03:35 IST: the other four were run by hand on the owner's word, all exit 0 and no refusal logged, but with little to ask: `mf_holdings` 0 (931 fresh), `financial_ratios` 6 of 6, `working_capital` 83 without d… | 2027-01-02 |
 | AF-20261222-60 | 2026-12-22 | FIX | realtime / overnight-news-never-flagged | Fixed: news counts from `generated_at`. Merged as da970d96 (PR 169), live since the 2026-12-23 00:37 IST restart. Calendar-blocked: read back 2026-12-23 11:31 IST, but no bearish headline on a published pick fell betwee… | 2026-12-28 |
 | AF-20261223-11 | 2026-12-23 | FIX | notification / stocks-to-buy-article-sent-as-bad-news | Fixed on branch `claude/project-thread-zo2z7c`: that wording is a roundup unless the title names the symbol. Merged as 0430cdfe (PR 181), live since the 2026-12-23 12:51 IST restart. Calendar-blocked: no such article we… | 2026-12-24 |
 | AF-20261224-40 | 2026-12-24 | FIX | scheduling / ranking-waits-for-steps-it-does-not-read | Calendar-blocked; deploy-pending (merge, then a `bharat-server` restart). The 22 steps run in `ml-nightly-extras`, queued when the core run ends; scripts, arguments and core order unchanged. Measurement, reader map and… | 2027-01-04 |
 | AF-20261224-41 | 2026-12-24 | FIX | scheduling / ranking-checks-two-of-six-inputs | Calendar-blocked; deploy-pending (merge, then a `bharat-server` restart). All six are in `RANKER_UPSTREAM`; the start stays 22:30 IST and the wait stays at most 40 min (owner decision 2026-12-24). Close after five tradi… | 2027-01-04 |
 | AF-20261224-80 | 2026-12-24 | FIX | agents / morning-alpha-credits-passing-mentions | Live since the 2026-12-24 15:35:14 IST `bharat-server` restart on 8679706c (health 200); calendar-blocked until the next Morning Alpha run. Tested on the live version: 39 pytest and 38 vitest passed; on the old code the… | 2026-12-28 |
-| AF-20261224-95 | 2026-12-24 | FIX | measurement / published-picks-never-closed | Fixed: `plan_ledger.py` runs nightly in `ml-nightly-extras`, closes each Buy at the first of stop, target or deadline, and stores positions and win rate in `app_settings.plan_ledger` (no new table; rebuilt from prices,… | 2026-12-28 |
 | AF-20261225-02 | 2026-12-25 | EVIDENCE | measurement / forward-paper-test-10-session-liquid-buys | Calendar-blocked. `liquid_hold_shadow.py` rules are frozen in `app_settings` (`liquid_hold_shadow_protocol`, 2026-12-25 03:04 IST); the nightly step and `liquid-hold-shadow-freshness` went live with the `bharat-server`… | 2027-01-18 |
 
 ### Depends on another row (7)
@@ -189,7 +190,7 @@ Ledger: 473 rows, **186 open**, 287 closed. Source: `docs/audit-findings.md`.
 | AF-20261210-02 | 2026-12-10 | FIX | deploy / pulled-changes-not-deployed-or-reported | 2026-12-12 read: needs an owner decision, not a patch: enabling `core.hooksPath .githooks` plus `DEPLOY_ON_PULL=1` on this host makes every `git pull` migrate, install, build and restart services (when idle), so it chan… | 2026-12-19 |
 | AF-20261224-93 | 2026-12-24 | FIX | data-integrity / two-split-factors-differ-from-the-ven… | Open, depends on AF-20261224-92: BOSCHLTD is tracked in AF-20261224-97 (split and bonus on one day); this row covers TEMBO. 65 stock-days (BOSCHLTD 42, TEMBO 23) cannot be matched to the exchange at the stored factor an… | 2026-12-28 |
 
-### Evidence / measurement required (38)
+### Evidence / measurement required (37)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -230,7 +231,6 @@ Ledger: 473 rows, **186 open**, 287 closed. Source: `docs/audit-findings.md`.
 | AF-20261220-12 | 2026-12-20 | EVIDENCE | data-quality / stale-yahoo-market-cap | Open, EVIDENCE: left as is because the effect is small. `market_cap_style` carries a weight of 0.0099 and the only floor is Rs 500 crore. Fix if a size filter or position limit starts to use it. Recheck: 2027-01-20. | 2027-01-20 |
 | AF-20261221-27 | 2026-12-21 | EVIDENCE | jobs / one-off-connection-timeouts | Both recovered without action. The 12-18 session had already been loaded on 12-20, so the failed run lost no data. Reopen as FIX if either returns while the host is awake and no large folder is being deleted. Recheck: 2… | 2027-01-05 |
 | AF-20261222-11 | 2026-12-22 | EVIDENCE | measurement / preregistered-study-never-ran | Open, EVIDENCE: no result exists. To run it, delete `run.log` and run `run.sh` outside market hours and the evening chain. Recheck: 2026-12-28. | 2026-12-28 |
-| AF-20261225-01 | 2026-12-25 | EVIDENCE | performance / nightly-sort-carries-the-screener-list | Sender not confirmed; the likely one is `screener_performance.phase_a_bootstrap`, which ranks every snapshot with the list attached to keep one per stock and day. Unlike AF-20261223-51 it needs the list. Next: confirm t… | 2026-12-31 |
 
 ### Fix lane (actionable now) (1)
 

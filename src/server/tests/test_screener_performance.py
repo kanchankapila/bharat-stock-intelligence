@@ -324,19 +324,16 @@ def test_phase_a_uses_the_latest_same_day_confluence_entry_not_an_earlier_one():
     )
 
 
-def test_phase_a_confluence_query_dedupes_via_row_number_not_raw_full_fetch():
-    """Regression guard, 2026-08-09: this query used to fetch every 30-min confluence_signals
-    row unfiltered (4.44M rows for ~92K distinct (symbol, day) pairs, live-measured) --
-    fetching + json.loads-ing + grouping all of it in Python is what killed this job (no
-    error, no stderr -- consistent with an OOM kill) after Phase A's own query finished.
-    ROW_NUMBER() collapses to one row per (symbol, day) in SQL instead."""
+def test_phase_a_picks_the_newest_row_per_day_in_sql_without_sorting_the_list():
+    """2026-08-09: fetching every 30-minute row (4.44M for ~92K stock-days) killed this job, so SQL keeps one row
+    per stock and day. AF-20261225-01: that step must not carry screener_ids_json, which wrote 2.9 GB of temporary
+    files, and the outer ORDER BY must stay: without it Postgres chose a hash join that wrote 5.9 GB."""
     import inspect
     src = inspect.getsource(phase_a_bootstrap)
-    assert 'ROW_NUMBER()' in src, (
-        "phase_a_bootstrap's confluence_signals query must dedupe to one row per "
-        "(symbol, day) via ROW_NUMBER() -- reverting to a raw unfiltered fetch reintroduces "
-        "the OOM-killing full 30-min-granularity load"
-    )
+    newest = src[src.index("WITH newest AS ("):src.index("SELECT c.symbol")]
+    assert "GROUP BY symbol, DATE(computed_at)" in newest
+    assert "screener_ids_json" not in newest.split("FROM")[0]
+    assert "ORDER BY c.symbol, c.computed_at DESC" in src
 
 
 # ─── phase_b_fill_returns: re-selection across horizons (2026-08-07 fix) ───────────
