@@ -17,10 +17,10 @@ import { cn } from '../lib/utils';
 type Row = Record<string, unknown>;
 
 const SHAREHOLDING_SEGMENTS = [
-  { key: 'promoter_pct', label: 'Promoter', color: '#6366f1' },
-  { key: 'fii_pct', label: 'FII', color: '#22d3ee' },
-  { key: 'mf_pct', label: 'Mutual funds', color: '#10b981' },
-  { key: 'pledge_pct', label: 'Pledged', color: '#f43f5e' },
+  { key: 'promoter_pct', label: 'Promoter', color: '#0b5c73' },
+  { key: 'fii_pct', label: 'FII', color: '#0e7c86' },
+  { key: 'mf_pct', label: 'Mutual funds', color: '#15794c' },
+  { key: 'pledge_pct', label: 'Pledged', color: '#bd3529' },
 ] as const;
 
 function num(v: unknown): number | null {
@@ -48,7 +48,7 @@ function ShareholdingDonut({ data }: { data: Row | null }) {
               {segments.map(s => <Cell key={s.key} fill={s.color} stroke="rgba(0,0,0,0.3)" />)}
             </Pie>
             <Tooltip
-              contentStyle={{ backgroundColor: '#0f172a', border: '1px solid #1e293b', borderRadius: '12px', fontSize: 11 }}
+              contentStyle={{ backgroundColor: '#ffffff', border: '1px solid #dde5e9', borderRadius: '12px', fontSize: 12.5 }}
               formatter={(v: number, n: string) => [`${v.toFixed(2)}%`, n]}
             />
           </PieChart>
@@ -61,7 +61,7 @@ function ShareholdingDonut({ data }: { data: Row | null }) {
               <span className="inline-block h-2.5 w-2.5 rounded-sm" style={{ background: s.color }} />
               {s.label}
             </span>
-            <span className="font-mono text-white">{s.value.toFixed(2)}%</span>
+            <span className="font-mono text-ink">{s.value.toFixed(2)}%</span>
           </li>
         ))}
       </ul>
@@ -210,7 +210,7 @@ export function StockOwnershipTab({ symbol }: { symbol: string }) {
                   return (
                     <div key={row.key} className="flex items-center justify-between gap-3 text-xs">
                       <dt className="text-slate-300">{row.label}</dt>
-                      <dd className="font-mono text-white">{entry?.score != null ? entry.score.toFixed(0) : '—'}</dd>
+                      <dd className="font-mono text-ink">{entry?.score != null ? entry.score.toFixed(0) : '—'}</dd>
                     </div>
                   );
                 })}

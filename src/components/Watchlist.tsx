@@ -45,7 +45,7 @@ const WatchlistSparkline: React.FC<{ symbol: string; isUp: boolean; enabled: boo
     <div className="h-8 w-20">
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={bars}>
-          <Bar dataKey="v" fill={isUp ? "#10b981" : "#f43f5e"} opacity={0.3} radius={[2, 2, 0, 0]} />
+          <Bar dataKey="v" fill={isUp ? "#15794c" : "#bd3529"} opacity={0.3} radius={[2, 2, 0, 0]} />
         </BarChart>
       </ResponsiveContainer>
     </div>
@@ -134,10 +134,10 @@ export const Watchlist: React.FC<WatchlistProps> = ({
               >
                 <div>
                   <div className="absolute top-0 right-0 p-4 z-10 flex items-center gap-1.5">
-                    <AddToPortfolioButton symbol={stock.symbol} currentPrice={stock.price} userId={userId} className="bg-slate-900/60 text-slate-300 backdrop-blur-md" />
+                    <AddToPortfolioButton symbol={stock.symbol} currentPrice={stock.price} userId={userId} className="bg-slate-900/60 text-slate-300" />
                     <button
                       onClick={(e) => { e.stopPropagation(); onRemove(stock.symbol); }}
-                      className="p-1.5 bg-rose-500/10 backdrop-blur-md rounded-lg text-rose-500 hover:bg-rose-500 hover:text-indigo-600 transition-all shadow-lg border border-rose-500/20"
+                      className="p-1.5 bg-rose-500/10 rounded-lg text-rose-500 hover:bg-rose-500 hover:text-indigo-600 transition-all border border-rose-500/20"
                       title="Remove from Watchlist"
                     >
                       <Minus className="w-3.5 h-3.5" />
@@ -146,13 +146,13 @@ export const Watchlist: React.FC<WatchlistProps> = ({
                   
                   <div className="flex justify-between items-start mb-2 pr-8">
                     <div className="min-w-0">
-                      <h4 className="text-sm font-black text-white tracking-tight group-hover:text-amber-400 transition-colors uppercase italic leading-none truncate" title={stock.capturedName || stock.name}>
+                      <h4 className="text-sm font-bold text-ink tracking-tight group-hover:text-amber-400 transition-colors leading-none truncate sentence" title={stock.capturedName || stock.name}>
                         {stock.capturedName || stock.name}
                       </h4>
-                      <p className="text-[10px] font-black text-slate-400 tracking-widest mt-1 uppercase">{stock.symbol}</p>
+                      <p className="text-[12px] font-bold text-slate-400 mt-1 sentence">{stock.symbol}</p>
                     </div>
                     <div className={cn(
-                      "px-2 py-1 rounded-lg text-[10px] font-black shrink-0 ml-2 italic",
+                      "px-2 py-1 rounded-lg text-[12px] font-bold shrink-0 ml-2",
                       isUp ? "bg-emerald-500/10 text-emerald-400" : "bg-rose-500/10 text-rose-400"
                     )}>
                       {isUp ? '+' : ''}{stock.changePct}%
@@ -161,20 +161,20 @@ export const Watchlist: React.FC<WatchlistProps> = ({
                   
                   <div className="mt-4 flex items-end justify-between">
                      <div>
-                        <p className="text-[7px] font-black text-slate-400 font-display uppercase tracking-widest mb-1">LTP</p>
-                        <p className="text-xl font-black text-white tabular-nums tracking-tight italic">₹{stock.price.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</p>
+                        <p className="text-[11px] font-bold text-slate-400 font-display mb-1 sentence">LTP</p>
+                        <p className="text-xl font-bold text-ink tabular-nums tracking-tight">₹{stock.price.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</p>
                      </div>
                      <div className="h-8 w-20">
                         {(() => {
                           const closes = closeSeries?.[stock.symbol];
                           if (!closes || closes.length < 2) {
-                            return <span className="text-[8px] text-slate-600 italic">No trend yet</span>;
+                            return <span className="text-[11px] text-slate-600">No trend yet</span>;
                           }
                           const data = closes.map(v => ({ v }));
                           return (
                             <ResponsiveContainer width="100%" height="100%">
                                <BarChart data={data}>
-                                  <Bar dataKey="v" fill={isUp ? "#10b981" : "#f43f5e"} opacity={0.5} radius={[2, 2, 0, 0]} />
+                                  <Bar dataKey="v" fill={isUp ? "#15794c" : "#bd3529"} opacity={0.5} radius={[2, 2, 0, 0]} />
                                </BarChart>
                             </ResponsiveContainer>
                           );
@@ -184,23 +184,23 @@ export const Watchlist: React.FC<WatchlistProps> = ({
                 </div>
 
                 {/* Enriched Watchlist Metadata Badging */}
-                <div className="mt-4 pt-4 border-t border-slate-800/30 space-y-1.5 text-[9.5px] font-black text-slate-400 font-display uppercase tracking-widest">
+                <div className="mt-4 pt-4 border-t border-slate-800/30 space-y-1.5 text-[11px] font-bold text-slate-400 font-display sentence">
                   {stock.capturedPrice != null && (
                     <div className="flex items-center justify-between">
                       <span>Captured Price</span>
-                      <span className="text-slate-300 italic font-black text-[10px]">₹{stock.capturedPrice.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                      <span className="text-slate-300 font-bold text-[12px]">₹{stock.capturedPrice.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
                     </div>
                   )}
                   {stock.capturedSource && (
                     <div className="flex items-center justify-between">
                       <span>Added Via</span>
-                      <span className="text-indigo-400 truncate max-w-[140px] font-black leading-none">{stock.capturedSource}</span>
+                      <span className="text-indigo-400 truncate max-w-[140px] font-bold leading-none">{stock.capturedSource}</span>
                     </div>
                   )}
                   {stock.capturedDate && (
                     <div className="flex items-center justify-between">
                       <span>Added Date</span>
-                      <span className="text-slate-400 italic">
+                      <span className="text-slate-400">
                         {new Date(stock.capturedDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
                       </span>
                     </div>
@@ -211,9 +211,9 @@ export const Watchlist: React.FC<WatchlistProps> = ({
           })}
         </div>
       ) : (
-        <div className="py-32 flex flex-col items-center justify-center bg-slate-950/20 rounded-2xl border border-white/[0.05] border-dashed">
+        <div className="py-32 flex flex-col items-center justify-center bg-slate-950/20 rounded-2xl border border-ink/[0.05] border-dashed">
           <WatchlistIcon className="w-12 h-12 text-slate-300 mb-5" />
-          <h3 className="text-white font-semibold text-lg tracking-tight mb-2">Your Watchlist is Empty</h3>
+          <h3 className="text-ink font-semibold text-lg tracking-tight mb-2">Your Watchlist is Empty</h3>
           <p className="text-slate-400 text-xs max-w-xs text-center leading-relaxed">
             Add stocks to track them here.
           </p>

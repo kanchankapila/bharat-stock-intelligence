@@ -3319,7 +3319,7 @@ export async function initQueues(): Promise<boolean> {
         try {
           await outcomeResolverQueue?.add('closed-day-early', {}, opt);
           await mlDailyOpsQueue?.add('closed-day-early', {}, opt);
-          // unified-ranker after a delay so fresh scores / ml-ops land first
+          // The ranker itself waits for this ml-daily-ops run; the delay only keeps the start quiet.
           await unifiedRankerQueue?.add('closed-day-early', {}, { ...opt, delay: 20 * 60_000 });
           recordHeartbeat('closed-day-early-batch', 'success', undefined, elapsed());
         } catch (e) {
@@ -3567,7 +3567,7 @@ export async function initQueues(): Promise<boolean> {
           return { skipped: true };
         }
         console.log('[QUEUE] unified-ranker starting...');
-        await waitForRankerInputsLogged();
+        await waitForRankerInputsLogged(job);
         // 45 min (AF-20260917-20): the previous 30-min budget — itself a raise from 5 min,
         // which had timeout-killed 19 of its last 24 runs — timeout-killed AGAIN on
         // 2026-09-16 AND 2026-09-17 at exactly 17:30:08 UTC, leaving unified_recommendations

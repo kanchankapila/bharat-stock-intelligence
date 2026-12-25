@@ -1036,6 +1036,12 @@ Shadow arm pushed and live. Open from the checks: AF-20261127-01/-02/-03. Check 
 - Test a library upgrade without touching production: `pip install --no-deps --target <folder>`, then run the same probe with and without `PYTHONPATH=<folder>` and compare the outputs.
 - `unified_recommendations_history` can be re-labelled offline: `penalties.pre_penalty_score` is an exact blend of the stored component scores, and `technical_score` is the percentile of the 4-session mean of `signal_score`. Check that rebuild against the stored values first; a 3-session window looked plausible and was wrong.
 
+## 2026-12-25 - "Clear" redesign (Claude, cloud)
+
+- The slate ramp in `src/index.css` is inverted for the light look: low numbers are dark. Read `DESIGN.md` before choosing a class.
+- `sentence` is a real utility (capital first letter of vendor values such as "bullish"), not leftover text.
+- lightweight-charts needs hex colours; it cannot read CSS variables.
+- The index history endpoint can end one session behind the latest close; use `withLatestClose` from `TodayPage.tsx`.
 ## 2026-12-25 (Claude) - the data dictionary reaches every place data is used
 
 - Knowing a table's trap is not the same as acting on it: the dictionary said "current snapshot only" for `quant_scores` while a trainer joined it to past labels (AF-20261225-21, -22). Put the fact where the query is written, and a test where it is merged.

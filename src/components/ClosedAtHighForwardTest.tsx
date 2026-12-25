@@ -20,7 +20,7 @@ const STATUS_TEXT: Record<string, string> = {
 };
 
 function Th({ children, right }: { children: React.ReactNode; right?: boolean }) {
-  return <th className={cn('px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-slate-500', right ? 'text-right' : 'text-left')}>{children}</th>;
+  return <th className={cn('px-3 py-2 text-[12px] font-bold text-slate-500 sentence', right ? 'text-right' : 'text-left')}>{children}</th>;
 }
 
 function Td({ children, right, className }: { children: React.ReactNode; right?: boolean; className?: string }) {
@@ -29,7 +29,7 @@ function Td({ children, right, className }: { children: React.ReactNode; right?:
 
 function Symbol({ s, onSelectStock }: { s: string; onSelectStock: (symbol: string) => void }) {
   return (
-    <button type="button" onClick={() => onSelectStock(s)} className="font-semibold text-white hover:text-amber-200 focus:outline-none focus-visible:ring-1 focus-visible:ring-amber-300">
+    <button type="button" onClick={() => onSelectStock(s)} className="font-semibold text-ink hover:text-amber-200 focus:outline-none focus-visible:ring-1 focus-visible:ring-amber-300">
       {s}
     </button>
   );
@@ -38,9 +38,9 @@ function Symbol({ s, onSelectStock }: { s: string; onSelectStock: (symbol: strin
 function Tile({ label, value, sub, className }: { label: string; value: React.ReactNode; sub?: React.ReactNode; className?: string }) {
   return (
     <div className="bg-slate-950/60 px-4 py-3">
-      <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">{label}</p>
-      <p className={cn('mt-1 font-display text-xl font-bold tabular-nums text-white', className)}>{value}</p>
-      {sub && <p className="mt-0.5 text-[10px] text-slate-500">{sub}</p>}
+      <p className="text-[12px] font-bold text-slate-500 sentence">{label}</p>
+      <p className={cn('mt-1 font-display text-xl font-bold tabular-nums text-ink', className)}>{value}</p>
+      {sub && <p className="mt-0.5 text-[12px] text-slate-500">{sub}</p>}
     </div>
   );
 }
@@ -64,15 +64,15 @@ export function ClosedAtHighForwardTest({ onSelectStock }: { onSelectStock: (sym
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-800 px-4 py-4 md:px-5">
         <div className="max-w-3xl">
           <p className="v1-data-label">Forward test · pre-registered · research, not picks</p>
-          <h3 className="mt-1 font-display text-lg font-bold text-white">Closed at the high on a 5%+ gain → next open to the following open</h3>
+          <h3 className="mt-1 font-display text-lg font-bold text-ink">Closed at the high on a 5%+ gain → next open to the following open</h3>
           <p className="mt-1 text-xs leading-relaxed text-slate-400">
             Day D: the stock closes exactly at its day's high, up at least 4.95%. Buy at the D+1 open only if it opens less than 4.9% up
             (a bigger gap is probably locked at the band and cannot be bought). Sell at the D+2 open. Graded against the equal-weight
             liquid universe after a 0.30% round-trip cost. Rules were frozen on 2026-12-17, before any forward session.
           </p>
         </div>
-        <div className="text-right text-[10px] tabular-nums text-slate-500">
-          <span className={cn('inline-block rounded-full border px-2 py-0.5 font-bold uppercase tracking-wider',
+        <div className="text-right text-[12px] tabular-nums text-slate-500">
+          <span className={cn('inline-block rounded-full border px-2 py-0.5 font-bold sentence',
             s?.status === 'PASS' ? 'border-emerald-500/30 text-emerald-300'
               : s?.status?.startsWith?.('RETIRED') || s?.status === 'NOT SHOWN' ? 'border-rose-500/30 text-rose-300'
               : 'border-amber-500/30 text-amber-300')}>
@@ -101,7 +101,7 @@ export function ClosedAtHighForwardTest({ onSelectStock }: { onSelectStock: (sym
             <Tile label="₹5 cr+ tier (descriptive)" value={pct(t5?.mean, 3)} className={tone(t5?.mean)} sub={`${t5?.n ?? 0} event-days · not part of the verdict`} />
           </div>
 
-          <p className="rounded-lg border border-slate-800 bg-slate-950/40 px-3 py-2 text-[11px] leading-relaxed text-slate-400">
+          <p className="rounded-lg border border-slate-800 bg-slate-950/40 px-3 py-2 text-[12.5px] leading-relaxed text-slate-400">
             <span className="font-semibold text-slate-300">How long this takes:</span> events land on about half of sessions (~118 event-days a year at ₹25 cr+).
             If the in-sample edge held in full, reaching a convincing t ≈ 2 needs ~500 event-days, roughly four years. The
             {` ${fut}`}-day look (~1 year) only retires the rule if its mean is not above zero. Until then the status stays LOW-DATA and a
@@ -111,10 +111,10 @@ export function ClosedAtHighForwardTest({ onSelectStock }: { onSelectStock: (sym
           <div className="grid gap-4 xl:grid-cols-2">
             <div className="overflow-hidden rounded-xl border border-slate-800">
               <div className="border-b border-slate-800 bg-slate-950/50 px-3 py-2">
-                <p className="text-xs font-bold text-white">Eligible for the open after {live?.latest_session ?? '—'}</p>
-                <p className="text-[10px] text-slate-500">Closed at the high on {live?.latest_session ?? '—'}; buy only if that open is below the max entry price</p>
+                <p className="text-xs font-bold text-ink">Eligible for the open after {live?.latest_session ?? '—'}</p>
+                <p className="text-[12px] text-slate-500">Closed at the high on {live?.latest_session ?? '—'}; buy only if that open is below the max entry price</p>
                 {lagged && (
-                  <p className="mt-1 text-[10px] font-semibold text-amber-400">
+                  <p className="mt-1 text-[12px] font-semibold text-amber-400">
                     NSE's file for {lagged} is not loaded yet, so this list is for an open that has already passed. It is rebuilt at 07:50 IST.
                   </p>
                 )}
@@ -144,10 +144,10 @@ export function ClosedAtHighForwardTest({ onSelectStock }: { onSelectStock: (sym
 
             <div className="overflow-hidden rounded-xl border border-slate-800">
               <div className="border-b border-slate-800 bg-slate-950/50 px-3 py-2">
-                <p className="text-xs font-bold text-white">Latest trades</p>
-                <p className="text-[10px] text-slate-500">Closed at the high on {live?.in_trade_formed ?? '—'}; entered at the {live?.latest_session ?? '—'} open, exits at the open after it</p>
+                <p className="text-xs font-bold text-ink">Latest trades</p>
+                <p className="text-[12px] text-slate-500">Closed at the high on {live?.in_trade_formed ?? '—'}; entered at the {live?.latest_session ?? '—'} open, exits at the open after it</p>
                 {lagged && (
-                  <p className="mt-1 text-[10px] font-semibold text-amber-400">
+                  <p className="mt-1 text-[12px] font-semibold text-amber-400">
                     NSE's file for {lagged} is not loaded yet: these trades were already sold at the {lagged} open. It is rebuilt at 07:50 IST.
                   </p>
                 )}
@@ -177,8 +177,8 @@ export function ClosedAtHighForwardTest({ onSelectStock }: { onSelectStock: (sym
 
           <div className="overflow-hidden rounded-xl border border-slate-800">
             <div className="border-b border-slate-800 bg-slate-950/50 px-3 py-2">
-              <p className="text-xs font-bold text-white">Graded trades (forward, from {p?.start_date ?? '2026-12-17'})</p>
-              <p className="text-[10px] text-slate-500">
+              <p className="text-xs font-bold text-ink">Graded trades (forward, from {p?.start_date ?? '2026-12-17'})</p>
+              <p className="text-[12px] text-slate-500">
                 Graded once when the exit open exists and never recomputed · {rep.summary?.graded_sessions ?? 0} sessions graded · waiting on {(rep.pending ?? []).join(', ') || 'none'}
               </p>
             </div>
@@ -192,7 +192,7 @@ export function ClosedAtHighForwardTest({ onSelectStock }: { onSelectStock: (sym
                     {graded.flatMap(d => (d.events as Row[]).map((e, i) => (
                       <tr key={`${d.session}-${e.symbol}`}>
                         <Td className="text-slate-400">{i === 0 ? d.session : ''}</Td>
-                        <Td><Symbol s={e.symbol} onSelectStock={onSelectStock} /> <span className="text-[10px] text-slate-500">{e.tier === '25' ? '25cr+' : '5cr+'}</span></Td>
+                        <Td><Symbol s={e.symbol} onSelectStock={onSelectStock} /> <span className="text-[12px] text-slate-500">{e.tier === '25' ? '25cr+' : '5cr+'}</span></Td>
                         <Td right>{pct(e.ret_pct)}</Td>
                         <Td right>{pct(e.gap1_pct)}</Td>
                         <Td className={e.status === 'entered' ? 'text-emerald-300' : 'text-slate-400'}>{STATUS_TEXT[e.status] ?? e.status}</Td>
@@ -210,8 +210,8 @@ export function ClosedAtHighForwardTest({ onSelectStock }: { onSelectStock: (sym
           {inSample && (
             <div className="overflow-hidden rounded-xl border border-slate-800">
               <div className="border-b border-slate-800 bg-slate-950/50 px-3 py-2">
-                <p className="text-xs font-bold text-white">Where the rule came from: in-sample study {inSample.window}</p>
-                <p className="text-[10px] text-amber-300">Exploratory: {inSample.note}</p>
+                <p className="text-xs font-bold text-ink">Where the rule came from: in-sample study {inSample.window}</p>
+                <p className="text-[12px] text-amber-300">Exploratory: {inSample.note}</p>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-xs">
@@ -222,7 +222,7 @@ export function ClosedAtHighForwardTest({ onSelectStock }: { onSelectStock: (sym
                       if (!r) return null;
                       return (
                         <tr key={k}>
-                          <Td className="font-semibold text-white">{k === '25' ? '₹25 cr+ (primary)' : '₹5 cr+'}</Td>
+                          <Td className="font-semibold text-ink">{k === '25' ? '₹25 cr+ (primary)' : '₹5 cr+'}</Td>
                           <Td right>{num(r.events, 0)}</Td>
                           <Td right>{num(r.event_days, 0)}</Td>
                           <Td right className={tone(r.gross_excess)}>{pct(r.gross_excess, 3)} <span className="text-slate-500">t {r.t}</span></Td>
@@ -235,7 +235,7 @@ export function ClosedAtHighForwardTest({ onSelectStock }: { onSelectStock: (sym
                   </tbody>
                 </table>
               </div>
-              <p className="border-t border-slate-800 px-3 py-2 text-[10px] leading-relaxed text-slate-500">{inSample.context}</p>
+              <p className="border-t border-slate-800 px-3 py-2 text-[12px] leading-relaxed text-slate-500">{inSample.context}</p>
             </div>
           )}
         </div>

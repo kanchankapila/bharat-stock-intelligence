@@ -14,9 +14,8 @@ vi.mock('../lib/trpc', () => ({
 }));
 
 describe('ModelStudioPage', () => {
-  it('renders the hero, all five tabs, and the scoring-authority disclosure', () => {
+  it('renders all five tabs, and the scoring-authority disclosure', () => {
     const html = renderToStaticMarkup(<ModelStudioPage />);
-    expect(html).toContain('Watch the engines, not the story.');
     expect(html).toContain('Scoring Status');
     expect(html).toContain('ROC Diagnostics');
     expect(html).toContain('Live Hit Rates');

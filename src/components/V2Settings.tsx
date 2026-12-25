@@ -107,7 +107,7 @@ export const V2Settings: React.FC = () => {
     <div className="max-w-2xl space-y-6 pb-12">
       {/* 1. Telegram Settings Panel */}
       <div className="v1-card p-6 space-y-6">
-        <div className="flex items-center justify-between border-b border-white/10 pb-4">
+        <div className="flex items-center justify-between border-b border-ink/10 pb-4">
           <div>
             <h3 className="v1-title-card">Telegram Alerts Bot</h3>
             <p className="text-xs text-slate-400 mt-0.5">Relay all real-time alerts &amp; signals to a Telegram channel/chat.</p>
@@ -115,7 +115,7 @@ export const V2Settings: React.FC = () => {
           <button 
             type="button"
             onClick={() => setEnabled(!enabled)}
-            className={`px-3 py-1.5 rounded-lg text-[9px] font-black tracking-widest border transition-all uppercase ${
+            className={`px-3 py-1.5 rounded-lg text-[11px] font-bold border transition-all sentence ${
               enabled ? 'bg-indigo-600 border-indigo-600 text-white' : 'glass border-slate-800 text-slate-500'
             }`}
           >
@@ -125,7 +125,7 @@ export const V2Settings: React.FC = () => {
 
         <form onSubmit={handleSave} className="space-y-4">
           <div className="space-y-1.5">
-            <label className="text-[10px] font-black text-slate-400 uppercase tracking-wider">Telegram Bot Token</label>
+            <label className="text-[12px] font-bold text-slate-400 sentence">Telegram Bot Token</label>
             <input 
               type="password" 
               placeholder="e.g. 123456789:ABCdefGhIJKlmNoPQRsTUVwxyZ"
@@ -136,7 +136,7 @@ export const V2Settings: React.FC = () => {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-[10px] font-black text-slate-400 uppercase tracking-wider">Chat ID / Channel ID</label>
+            <label className="text-[12px] font-bold text-slate-400 sentence">Chat ID / Channel ID</label>
             <input 
               type="text" 
               placeholder="e.g. -100123456789 or @mychannel"
@@ -159,7 +159,7 @@ export const V2Settings: React.FC = () => {
             <button
               type="submit"
               disabled={saveMutation.isPending}
-              className="flex-1 py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs rounded-xl transition-all flex items-center justify-center gap-2 uppercase tracking-widest shadow-lg shadow-indigo-600/20 cursor-pointer"
+              className="flex-1 py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer sentence"
             >
               <Save className="w-4 h-4" /> Save Configuration
             </button>
@@ -168,7 +168,7 @@ export const V2Settings: React.FC = () => {
               type="button"
               onClick={handleTest}
               disabled={!currentSettings?.hasToken || testMutation.isPending}
-              className="px-6 py-3 bg-terminal-panel hover:bg-slate-900 border border-terminal-border text-slate-200 font-black text-xs rounded-xl transition-all flex items-center justify-center gap-2 uppercase tracking-widest cursor-pointer"
+              className="px-6 py-3 bg-terminal-panel hover:bg-slate-900 border border-terminal-border text-slate-200 font-bold text-xs rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer sentence"
             >
               <Send className="w-4 h-4 text-indigo-400" /> Test Connection
             </button>
@@ -178,7 +178,7 @@ export const V2Settings: React.FC = () => {
 
       {/* 1b. Recommendations Digest Panel */}
       <div className="v1-card p-6 space-y-6">
-        <div className="border-b border-white/10 pb-4">
+        <div className="border-b border-ink/10 pb-4">
           <h3 className="v1-title-card">Recommendations Digest</h3>
           <p className="text-xs text-slate-400 mt-0.5">
             Swing/positional (unified_recommendations) + intraday picks, normally sent automatically at 08:15 IST weekdays. Preview the formatted text or send it to the Telegram chat above right now.
@@ -195,7 +195,7 @@ export const V2Settings: React.FC = () => {
         )}
 
         {previewDigestQ.data && (
-          <pre className="w-full max-h-64 overflow-y-auto whitespace-pre-wrap bg-terminal-bg border border-terminal-border rounded-xl py-3 px-4 text-[11px] text-slate-300 font-mono">
+          <pre className="w-full max-h-64 overflow-y-auto whitespace-pre-wrap bg-terminal-bg border border-terminal-border rounded-xl py-3 px-4 text-[12.5px] text-slate-300 font-mono">
             {previewDigestQ.data.text}
           </pre>
         )}
@@ -205,7 +205,7 @@ export const V2Settings: React.FC = () => {
             type="button"
             onClick={() => previewDigestQ.refetch()}
             disabled={previewDigestQ.isFetching}
-            className="flex-1 py-3 bg-terminal-panel hover:bg-slate-900 border border-terminal-border text-slate-200 font-black text-xs rounded-xl transition-all flex items-center justify-center gap-2 uppercase tracking-widest cursor-pointer"
+            className="flex-1 py-3 bg-terminal-panel hover:bg-slate-900 border border-terminal-border text-slate-200 font-bold text-xs rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer sentence"
           >
             <Eye className="w-4 h-4 text-indigo-400" /> {previewDigestQ.isFetching ? 'Building…' : 'Preview'}
           </button>
@@ -214,7 +214,7 @@ export const V2Settings: React.FC = () => {
             type="button"
             onClick={handleSendDigest}
             disabled={!currentSettings?.hasToken || sendDigestMutation.isPending}
-            className="px-6 py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs rounded-xl transition-all flex items-center justify-center gap-2 uppercase tracking-widest shadow-lg shadow-indigo-600/20 cursor-pointer"
+            className="px-6 py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer sentence"
           >
             <Send className="w-4 h-4" /> {sendDigestMutation.isPending ? 'Sending…' : 'Send Now'}
           </button>
@@ -223,14 +223,14 @@ export const V2Settings: React.FC = () => {
 
       {/* 2. NiftyTrader Settings Panel */}
       <div className="v1-card p-6 space-y-6">
-        <div className="border-b border-white/10 pb-4">
+        <div className="border-b border-ink/10 pb-4">
           <h3 className="v1-title-card">NiftyTrader Integration</h3>
           <p className="text-xs text-slate-400 mt-0.5">Configure authorization token for live market screeners &amp; option chain fetching.</p>
         </div>
 
         <form onSubmit={handleSaveNT} className="space-y-4">
           <div className="space-y-1.5">
-            <label className="text-[10px] font-black text-slate-400 uppercase tracking-wider flex justify-between">
+            <label className="text-[12px] font-bold text-slate-400 flex justify-between sentence">
               <span>Bearer Authorization Token</span>
             </label>
             <input 
@@ -240,8 +240,8 @@ export const V2Settings: React.FC = () => {
               onChange={(e) => setNiftyTraderToken(e.target.value)}
               className="w-full bg-terminal-bg border border-terminal-border rounded-xl py-3 px-4 text-xs text-slate-200 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/50 transition-all font-mono"
             />
-            <p className="text-[9px] text-slate-500 leading-normal font-medium mt-1">
-              <strong>Instructions:</strong> Log in to niftytrader.in in your browser, open Developer Tools (F12), go to Network, trigger any screener/option request, copy the <code className="font-bold bg-slate-900 px-1 py-0.5 rounded text-[8px] text-slate-300">Authorization</code> header value (including "Bearer "), and paste it here.
+            <p className="text-[11px] text-slate-500 leading-normal font-medium mt-1">
+              <strong>Instructions:</strong> Log in to niftytrader.in in your browser, open Developer Tools (F12), go to Network, trigger any screener/option request, copy the <code className="font-bold bg-slate-900 px-1 py-0.5 rounded text-[11px] text-slate-300">Authorization</code> header value (including "Bearer "), and paste it here.
             </p>
           </div>
 
@@ -258,7 +258,7 @@ export const V2Settings: React.FC = () => {
             <button
               type="submit"
               disabled={saveNTMutation.isPending}
-              className="flex-1 py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs rounded-xl transition-all flex items-center justify-center gap-2 uppercase tracking-widest shadow-lg shadow-indigo-600/20 cursor-pointer"
+              className="flex-1 py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer sentence"
             >
               <Save className="w-4 h-4" /> Save Token
             </button>

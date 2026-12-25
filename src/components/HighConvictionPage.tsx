@@ -131,8 +131,7 @@ function EvidenceCard({ evidence }: { evidence: Evidence | null }) {
   ];
 
   return (
-    <article className="relative overflow-hidden rounded-2xl border border-emerald-400/20 bg-[linear-gradient(135deg,rgba(6,78,59,0.30),rgba(2,6,23,0.92)_58%)] p-5 shadow-[0_18px_60px_rgba(0,0,0,0.24)]">
-      <div className="absolute -right-16 -top-20 h-52 w-52 rounded-full border border-emerald-300/10 bg-emerald-300/[0.04]" />
+    <article className="v1-card p-5">
       <div className="relative">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-start gap-3">
@@ -140,25 +139,25 @@ function EvidenceCard({ evidence }: { evidence: Evidence | null }) {
               <ShieldCheck className="h-5 w-5 text-emerald-300" />
             </div>
             <div>
-              <div className="text-[10px] font-black uppercase tracking-[0.24em] text-emerald-300">Validated trade setup</div>
-              <h2 className="mt-1 text-lg font-semibold text-white">Capitulation rebound</h2>
+              <div className="text-[12px] font-bold text-emerald-300 sentence">Validated trade setup</div>
+              <h2 className="mt-1 text-lg font-semibold text-ink">Capitulation rebound</h2>
               <p className="mt-1 max-w-2xl text-xs leading-5 text-slate-300">
                 Gap down + open at the day’s low + top loser. Enter at the next session’s open and exit at that session’s close.
               </p>
             </div>
           </div>
-          <div className="text-right text-[10px] text-slate-400">
+          <div className="text-right text-[12px] text-slate-400">
             <div>Evidence as of {shortDate(evidence.as_of)}</div>
             {staleDays > 30 && <div className="mt-1 text-amber-300">Historical evidence is {staleDays} days old</div>}
           </div>
         </div>
 
-        <div className="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-white/10 bg-white/10 lg:grid-cols-5">
+        <div className="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-ink/10 bg-ink/10 lg:grid-cols-5">
           {metrics.map(([label, value, detail]) => (
             <div key={label} className="bg-slate-950/65 px-3 py-3.5">
-              <div className="text-[9px] font-bold uppercase tracking-[0.18em] text-slate-500">{label}</div>
-              <div className="mt-1 text-base font-black tabular-nums text-white">{value}</div>
-              <div className="mt-0.5 text-[10px] text-slate-500">{detail}</div>
+              <div className="text-[11px] font-bold text-slate-500 sentence">{label}</div>
+              <div className="mt-1 text-base font-bold tabular-nums text-ink">{value}</div>
+              <div className="mt-0.5 text-[12px] text-slate-500">{detail}</div>
             </div>
           ))}
         </div>
@@ -178,15 +177,15 @@ function ValidatedMatchCard({ match, onSelectStock }: { match: Match; onSelectSt
         <div>
           <div className="flex items-center gap-2">
             <CheckCircle2 className="h-4 w-4 text-emerald-300" />
-            <span className="text-lg font-black tracking-wide text-white">{match.symbol}</span>
+            <span className="text-lg font-bold text-ink">{match.symbol}</span>
           </div>
-          <div className="mt-2 inline-flex items-center gap-1 rounded-full bg-rose-400/10 px-2 py-1 text-[10px] font-bold text-rose-300">
+          <div className="mt-2 inline-flex items-center gap-1 rounded-full bg-rose-400/10 px-2 py-1 text-[12px] font-bold text-rose-300">
             <TrendingDown className="h-3 w-3" /> {signedPct(match.change_per)} panic session
           </div>
         </div>
         <div className="text-right">
-          <div className="text-lg font-black tabular-nums text-white">{money(match.price)}</div>
-          <div className="mt-1 text-[10px] text-slate-500">Volume {match.volume?.toLocaleString('en-IN') ?? '—'}</div>
+          <div className="text-lg font-bold tabular-nums text-ink">{money(match.price)}</div>
+          <div className="mt-1 text-[12px] text-slate-500">Volume {match.volume?.toLocaleString('en-IN') ?? '—'}</div>
         </div>
       </div>
       <div className="mt-4 flex items-center justify-between border-t border-emerald-300/10 pt-3 text-xs">
@@ -206,15 +205,15 @@ function CanonicalPickCard({ pick, onSelectStock }: { pick: CanonicalPick; onSel
     <button
       type="button"
       onClick={() => onSelectStock?.(pick.symbol)}
-      className="group flex h-full w-full flex-col rounded-2xl border border-slate-700/70 bg-slate-950/55 p-4 text-left transition hover:-translate-y-0.5 hover:border-cyan-300/35 hover:bg-slate-900/75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+      className="v1-card group flex h-full w-full flex-col p-4 text-left transition hover:-translate-y-0.5 hover:border-cyan-300/35 hover:bg-slate-900/75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
     >
       <div className="flex items-start justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-base font-black tracking-wide text-white">{pick.symbol}</span>
+            <span className="text-base font-bold text-ink">{pick.symbol}</span>
             {pick.liveCheck && (
               <span className={cn(
-                'rounded-full border px-2 py-0.5 text-[9px] font-black uppercase tracking-wider',
+                'rounded-full border px-2 py-0.5 text-[11px] font-bold sentence',
                 pick.liveCheck.invalidated
                   ? 'border-rose-400/40 bg-rose-400/10 text-rose-300'
                   : 'border-emerald-400/30 bg-emerald-400/[0.07] text-emerald-300',
@@ -223,67 +222,67 @@ function CanonicalPickCard({ pick, onSelectStock }: { pick: CanonicalPick; onSel
               </span>
             )}
             {pick.upperCircuitLocked && (
-              <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-amber-300"
+              <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-[11px] font-bold text-amber-300 sentence"
                 title="The latest bar traded at one price at its upper circuit; the published entry was not fillable.">
                 Not fillable · locked limit-up
               </span>
             )}
             <span className={cn(
-              'rounded-full border px-2 py-0.5 text-[9px] font-black uppercase tracking-wider',
+              'rounded-full border px-2 py-0.5 text-[11px] font-bold sentence',
               pick.classification === 'Strong Buy'
                 ? 'border-cyan-300/30 bg-cyan-300/10 text-cyan-200'
                 : 'border-sky-300/25 bg-sky-300/[0.07] text-sky-200',
             )}>{pick.classification ?? 'Ranked'}</span>
           </div>
-          <div className="mt-1.5 text-[10px] uppercase tracking-[0.16em] text-slate-500">
+          <div className="mt-1.5 text-[12px] text-slate-500 sentence">
             {pick.sector ?? 'Sector unavailable'} · {pick.timeframe ?? 'Horizon unavailable'}
           </div>
         </div>
         <div className="text-right">
-          <div className="text-xl font-black tabular-nums text-white">{score ?? '—'}</div>
-          <div className="text-[9px] uppercase tracking-wider text-slate-500">rank / 100</div>
+          <div className="text-xl font-bold tabular-nums text-ink">{score ?? '—'}</div>
+          <div className="text-[11px] text-slate-500 sentence">rank / 100</div>
         </div>
       </div>
 
       <div className="mt-4 grid grid-cols-2 gap-2">
         <div className="rounded-xl bg-slate-900/80 p-2.5">
-          <div className="text-[9px] uppercase tracking-wider text-slate-500">Live price</div>
+          <div className="text-[11px] text-slate-500 sentence">Live price</div>
           <div className="mt-1 text-sm font-bold tabular-nums text-slate-100">{money(pick.livePrice)}</div>
-          <div className={cn('mt-0.5 text-[10px]', (pick.changePercent ?? 0) >= 0 ? 'text-emerald-300' : 'text-rose-300')}>
+          <div className={cn('mt-0.5 text-[12px]', (pick.changePercent ?? 0) >= 0 ? 'text-emerald-300' : 'text-rose-300')}>
             {signedPct(pick.changePercent)} today
           </div>
         </div>
         <div className="rounded-xl bg-slate-900/80 p-2.5">
-          <div className="text-[9px] uppercase tracking-wider text-slate-500">Entry zone</div>
+          <div className="text-[11px] text-slate-500 sentence">Entry zone</div>
           <div className="mt-1 text-sm font-bold tabular-nums text-slate-100">
             {pick.entry_zone_low != null && pick.entry_zone_high != null
               ? `${money(pick.entry_zone_low)}–${money(pick.entry_zone_high)}`
               : '—'}
           </div>
-          <div className="mt-0.5 text-[10px] text-slate-500">planned, not a live fill</div>
+          <div className="mt-0.5 text-[12px] text-slate-500">planned, not a live fill</div>
         </div>
       </div>
 
       <div className="mt-3 grid grid-cols-3 gap-2 border-y border-slate-800 py-3 text-center">
         <div>
-          <div className="text-[9px] uppercase tracking-wider text-slate-600">Stop</div>
+          <div className="text-[11px] text-slate-600 sentence">Stop</div>
           <div className="mt-1 text-xs font-bold tabular-nums text-rose-300">{money(pick.stop_loss)}</div>
         </div>
         <div className="border-x border-slate-800">
-          <div className="text-[9px] uppercase tracking-wider text-slate-600">Target 1</div>
+          <div className="text-[11px] text-slate-600 sentence">Target 1</div>
           <div className="mt-1 text-xs font-bold tabular-nums text-emerald-300">{money(pick.target_1)}</div>
         </div>
         <div>
-          <div className="text-[9px] uppercase tracking-wider text-slate-600">Engines</div>
+          <div className="text-[11px] text-slate-600 sentence">Engines</div>
           <div className="mt-1 text-xs font-bold tabular-nums text-slate-200">{pick.engine_coverage_count ?? '—'}</div>
         </div>
       </div>
 
-      <p className="mt-3 line-clamp-2 min-h-10 text-[11px] leading-5 text-slate-400">
+      <p className="mt-3 line-clamp-2 min-h-10 text-[12.5px] leading-5 text-slate-400">
         {readableReasoning(pick.trade_reasoning)}
       </p>
 
-      <div className="mt-auto flex flex-wrap items-center gap-2 pt-3 text-[9px] font-bold uppercase tracking-wider">
+      <div className="mt-auto flex flex-wrap items-center gap-2 pt-3 text-[11px] font-bold sentence">
         <span className={cn(
           'rounded-full border px-2 py-1',
           active && 'border-emerald-300/25 bg-emerald-300/[0.07] text-emerald-300',
@@ -337,10 +336,10 @@ function BookRiskCard({ picks }: { picks: CanonicalPick[] }) {
     ['Largest sector', top ? `${top.sector} ${top.weightPct}%` : '—', top && top.weightPct > 30 ? 'Above the ranker\'s 30% sector cap' : undefined],
   ];
   return (
-    <div className="rounded-2xl border border-slate-800 bg-slate-950/50 p-4">
+    <div className="v1-card p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <div className="text-[10px] font-black uppercase tracking-[0.18em] text-slate-400">The shortlist as one book</div>
-        <div className="text-[10px] text-slate-500">
+        <div className="text-[12px] font-bold text-slate-400 sentence">The shortlist as one book</div>
+        <div className="text-[12px] text-slate-500">
           Equal weight · {d.names} names · last {d.sessions} sessions · look-back on today&apos;s list, not a track record
           {d.excluded.length > 0 && ` · ${d.excluded.length} excluded (short history)`}
         </div>
@@ -348,9 +347,9 @@ function BookRiskCard({ picks }: { picks: CanonicalPick[] }) {
       <div className="mt-3 grid gap-2 sm:grid-cols-3 lg:grid-cols-5">
         {cells.map(([label, value, warn]) => (
           <div key={label} className="rounded-xl border border-slate-800 bg-slate-900/50 p-2.5">
-            <div className="text-[9px] font-bold uppercase tracking-[0.14em] text-slate-500">{label}</div>
-            <div className={cn('mt-1 text-base font-bold tabular-nums', warn ? 'text-amber-300' : 'text-white')}>{value}</div>
-            {warn && <div className="mt-0.5 text-[10px] text-amber-300/80">{warn}</div>}
+            <div className="text-[11px] font-bold text-slate-500 sentence">{label}</div>
+            <div className={cn('mt-1 text-base font-bold tabular-nums', warn ? 'text-amber-300' : 'text-ink')}>{value}</div>
+            {warn && <div className="mt-0.5 text-[12px] text-amber-300/80">{warn}</div>}
           </div>
         ))}
       </div>
@@ -379,7 +378,7 @@ export function HighConvictionPage({ onSelectStock }: { onSelectStock?: (symbol:
       <div className="relative mx-auto max-w-[1580px] space-y-5">
         <header className="flex flex-col justify-between gap-4 border-b border-slate-800/80 pb-4 lg:flex-row lg:items-end">
           <div>
-            <div className="v1-data-label text-orange-500 tracking-[0.2em] mb-1 flex items-center gap-2">
+            <div className="v1-data-label text-orange-500 mb-1 flex items-center gap-2">
               <FlaskConical className="h-3.5 w-3.5" /> Evidence desk
             </div>
             <h1 className="v1-title-page">Best Picks, without false certainty.</h1>
@@ -389,7 +388,7 @@ export function HighConvictionPage({ onSelectStock }: { onSelectStock?: (symbol:
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <a href="/signal-report-card" className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900/70 px-3 py-2 text-xs font-semibold text-slate-300 transition hover:border-cyan-300/35 hover:text-white">
+            <a href="/signal-report-card" className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900/70 px-3 py-2 text-xs font-semibold text-slate-300 transition hover:border-cyan-300/35 hover:text-ink">
               <BarChart3 className="h-4 w-4 text-cyan-300" /> Audit the record
             </a>
             <button
@@ -397,7 +396,7 @@ export function HighConvictionPage({ onSelectStock }: { onSelectStock?: (symbol:
               onClick={refreshAll}
               disabled={refreshing}
               aria-label="Refresh validated and canonical recommendations"
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900/70 px-3 py-2 text-xs font-semibold text-slate-300 transition hover:border-emerald-300/35 hover:text-white disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900/70 px-3 py-2 text-xs font-semibold text-slate-300 transition hover:border-emerald-300/35 hover:text-ink disabled:opacity-50"
             >
               <RefreshCw className={cn('h-4 w-4', refreshing && 'animate-spin')} /> Refresh
             </button>
@@ -409,13 +408,13 @@ export function HighConvictionPage({ onSelectStock }: { onSelectStock?: (symbol:
             <div>
               {evidence?.is_edge && (
                 <div className="flex items-center gap-2">
-                  <span className="rounded-full border border-emerald-300/25 bg-emerald-300/[0.08] px-2 py-1 text-[9px] font-black uppercase tracking-[0.2em] text-emerald-300">Evidence tier A</span>
-                  <span className="text-[10px] text-slate-500">Cost-aware historical validation</span>
+                  <span className="rounded-full border border-emerald-300/25 bg-emerald-300/[0.08] px-2 py-1 text-[11px] font-bold text-emerald-300 sentence">Evidence tier A</span>
+                  <span className="text-[12px] text-slate-500">Cost-aware historical validation</span>
                 </div>
               )}
-              <h2 id="validated-heading" className="mt-2 text-xl font-bold text-white">{evidence?.is_edge ? 'Validated opportunity' : 'No validated opportunity'}</h2>
+              <h2 id="validated-heading" className="mt-2 text-xl font-bold text-ink">{evidence?.is_edge ? 'Validated opportunity' : 'No validated opportunity'}</h2>
             </div>
-            <div className="flex items-center gap-1.5 text-[10px] text-slate-500">
+            <div className="flex items-center gap-1.5 text-[12px] text-slate-500">
               <Clock className="h-3.5 w-3.5" /> Live scan {validated.data?.asOf ? shortDate(validated.data.asOf) : 'not available'}
             </div>
           </div>
@@ -443,7 +442,7 @@ export function HighConvictionPage({ onSelectStock }: { onSelectStock?: (symbol:
                     </p>
                   </div>
                 </div>
-                <span className="w-fit rounded-full border border-slate-700 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Stay in cash / research</span>
+                <span className="w-fit rounded-full border border-slate-700 px-3 py-1.5 text-[12px] font-bold text-slate-400 sentence">Stay in cash / research</span>
               </div>
             )}
           </div>
@@ -453,16 +452,16 @@ export function HighConvictionPage({ onSelectStock }: { onSelectStock?: (symbol:
           <div className="flex flex-col justify-between gap-3 lg:flex-row lg:items-end">
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-full border border-cyan-300/20 bg-cyan-300/[0.06] px-2 py-1 text-[9px] font-black uppercase tracking-[0.2em] text-cyan-200">Evidence tier B</span>
-                <span className="rounded-full border border-amber-300/20 bg-amber-300/[0.06] px-2 py-1 text-[9px] font-black uppercase tracking-[0.18em] text-amber-200">Unproven ranking</span>
+                <span className="rounded-full border border-cyan-300/20 bg-cyan-300/[0.06] px-2 py-1 text-[11px] font-bold text-cyan-200 sentence">Evidence tier B</span>
+                <span className="rounded-full border border-amber-300/20 bg-amber-300/[0.06] px-2 py-1 text-[11px] font-bold text-amber-200 sentence">Unproven ranking</span>
               </div>
-              <h2 id="shortlist-heading" className="mt-2 text-xl font-bold text-white">Research shortlist</h2>
+              <h2 id="shortlist-heading" className="mt-2 text-xl font-bold text-ink">Research shortlist</h2>
               <p className="mt-1 max-w-3xl text-xs leading-5 text-slate-400">
                 Canonical cross-engine Buy candidates, sorted by unified score. The score is a rank, not a probability.
                 No demonstrated net edge on liquid names—use these for deeper research, not automatic execution.
               </p>
             </div>
-            <div className="text-[10px] leading-5 text-slate-500 lg:text-right">
+            <div className="text-[12px] leading-5 text-slate-500 lg:text-right">
               <div>Ranker batch {shortDate(canonical.data?.lastComputedAt)}</div>
               <div>Regime context: {canonical.data?.regime ?? 'unavailable'}</div>
             </div>
@@ -497,16 +496,16 @@ export function HighConvictionPage({ onSelectStock }: { onSelectStock?: (symbol:
               ['Current evidence', 'Promising ordering in a short bearish sample; profitability after realistic costs is not established.'],
             ].map(([title, copy]) => (
               <div key={title} className="rounded-xl border border-slate-800 bg-slate-950/40 p-3">
-                <div className="text-[9px] font-black uppercase tracking-[0.18em] text-slate-500">{title}</div>
+                <div className="text-[11px] font-bold text-slate-500 sentence">{title}</div>
                 <p className="mt-1.5 text-xs leading-5 text-slate-300">{copy}</p>
               </div>
             ))}
           </div>
 
-          <div className="flex flex-col justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-950/50 p-4 sm:flex-row sm:items-center">
+          <div className="v1-card flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center">
             <div className="flex items-start gap-3">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
-              <p className="max-w-4xl text-[11px] leading-5 text-slate-400">
+              <p className="max-w-4xl text-[12.5px] leading-5 text-slate-400">
                 Recommendation means “candidate for review,” not “expected winner.” Compare like-for-like outcomes on the Signal Report Card before relying on any historical percentage.
               </p>
             </div>

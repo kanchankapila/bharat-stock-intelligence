@@ -40,41 +40,41 @@ export const WhyThisPick: React.FC<{ symbol: string; timeframe?: 'long_term' | '
   return (
     <div className="bg-terminal-panel border border-terminal-border rounded-2xl overflow-hidden">
       <button type="button" onClick={() => setExpanded((value) => !value)} className="w-full flex items-center justify-between px-6 py-4 hover:bg-slate-900/40 transition-colors">
-        <span className="text-xs font-black text-slate-300 font-display uppercase tracking-widest font-data flex items-center gap-2">
+        <span className="text-xs font-bold text-slate-300 font-display font-data flex items-center gap-2 sentence">
           <BrainCircuit className="w-4 h-4 text-indigo-400" /> Why This Unified Score
-          {score.classification && <span className={cn('text-[9px] px-2 py-0.5 rounded border font-bold normal-case tracking-normal', CLASS_COLORS[score.classification] || 'text-slate-400 bg-slate-500/10 border-slate-700')}>{score.classification}</span>}
+          {score.classification && <span className={cn('text-[11px] px-2 py-0.5 rounded border font-bold normal-case tracking-normal', CLASS_COLORS[score.classification] || 'text-slate-400 bg-slate-500/10 border-slate-700')}>{score.classification}</span>}
         </span>
         {expanded ? <ChevronUp className="w-4 h-4 text-slate-500" /> : <ChevronDown className="w-4 h-4 text-slate-500" />}
       </button>
 
       {expanded && <div className="px-6 pb-6 space-y-5">
-        <p className="text-[10px] text-slate-500">Canonical ranking snapshot {score.computed_at ?? 'time unavailable'} · score {score.unified_score ?? 'n/a'} is a rank, not a probability.</p>
+        <p className="text-[12px] text-slate-500">Canonical ranking snapshot {score.computed_at ?? 'time unavailable'} · score {score.unified_score ?? 'n/a'} is a rank, not a probability.</p>
         {score.trade_reasoning && <div>
-          <p className="text-[9px] font-bold text-slate-500 font-display uppercase tracking-wider mb-2">Ranker reasoning</p>
-          <p className="text-[11px] leading-relaxed text-slate-300">{score.trade_reasoning}</p>
+          <p className="text-[11px] font-bold text-slate-500 font-display mb-2 sentence">Ranker reasoning</p>
+          <p className="text-[12.5px] leading-relaxed text-slate-300">{score.trade_reasoning}</p>
         </div>}
         {engines.length > 0 && <div>
-          <p className="text-[9px] font-bold text-slate-500 font-display uppercase tracking-wider mb-2">Available engine scores{score.engine_coverage_count != null && <span className="normal-case text-slate-600"> · {score.engine_coverage_count} active engines contributed</span>}</p>
-          <p className="text-[9px] text-slate-500 mb-2">Raw scores may include inactive engines; their contributions to this ranking are unavailable.</p>
+          <p className="text-[11px] font-bold text-slate-500 font-display mb-2 sentence">Available engine scores{score.engine_coverage_count != null && <span className="normal-case text-slate-600"> · {score.engine_coverage_count} active engines contributed</span>}</p>
+          <p className="text-[11px] text-slate-500 mb-2">Raw scores may include inactive engines; their contributions to this ranking are unavailable.</p>
           <div className="space-y-2">{engines.map((engine) => <div key={engine.key} className="flex items-center gap-3">
-            <span className="text-[10px] text-slate-400 w-28 shrink-0">{engine.label}</span>
+            <span className="text-[12px] text-slate-400 w-28 shrink-0">{engine.label}</span>
             <div className="flex-1 h-2 bg-slate-800 rounded-full overflow-hidden"><div className="h-full rounded-full bg-indigo-500" style={{ width: `${Math.max(0, Math.min(100, engine.value))}%` }} /></div>
-            <span className="text-[10px] font-data w-10 text-right text-slate-300">{engine.value.toFixed(1)}</span>
+            <span className="text-[12px] font-data w-10 text-right text-slate-300">{engine.value.toFixed(1)}</span>
           </div>)}</div>
         </div>}
         {score.ontologyClaim && <div>
-          <p className="text-[9px] font-bold text-slate-500 font-display uppercase tracking-wider mb-2">
+          <p className="text-[11px] font-bold text-slate-500 font-display mb-2 sentence">
             Structured ontology evidence
             <span className="normal-case text-slate-600"> Â· {score.ontologyClaim.claim_status} claim</span>
           </p>
           <div className="space-y-2">{ontologyEvidence.map((item) => <div key={item.evidence_key} className="rounded-lg border border-slate-800 bg-slate-950/40 px-3 py-2">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[10px] text-slate-300">{item.content?.metric ?? item.source_type}</span>
-              <span className="text-[9px] uppercase tracking-wide text-slate-500">{item.relation}</span>
+              <span className="text-[12px] text-slate-300">{item.content?.metric ?? item.source_type}</span>
+              <span className="text-[11px] text-slate-500 sentence">{item.relation}</span>
             </div>
-            {item.content?.note && <p className="mt-1 text-[9px] text-slate-500">{item.content.note}</p>}
+            {item.content?.note && <p className="mt-1 text-[11px] text-slate-500">{item.content.note}</p>}
           </div>)}</div>
-          <p className="mt-2 text-[9px] text-slate-600">These are ranker inputs with provenance, not independent proof of future returns.</p>
+          <p className="mt-2 text-[11px] text-slate-600">These are ranker inputs with provenance, not independent proof of future returns.</p>
         </div>}
       </div>}
     </div>

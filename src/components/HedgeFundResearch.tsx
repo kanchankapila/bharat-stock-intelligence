@@ -70,7 +70,7 @@ function RegimeBadge({ regime }: { regime: string }) {
   };
   const cls = map[regime] ?? 'bg-slate-800/50 text-slate-400 border-slate-700/30';
   return (
-    <span className={cn('px-2 py-0.5 rounded-full text-[10px] font-black font-display uppercase tracking-widest border', cls)}>
+    <span className={cn('px-2 py-0.5 rounded-full text-[12px] font-bold font-display border sentence', cls)}>
       {regime.replace(/_/g, ' ')}
     </span>
   );
@@ -131,7 +131,7 @@ function LayerBadge({ layers }: { layers: number }) {
       ? 'bg-indigo-500/20 text-indigo-400 border-indigo-500/30'
       : 'bg-slate-800/50 text-slate-400 border-slate-700/30';
   return (
-    <span className={cn('px-1.5 py-0.5 rounded text-[9px] font-black border', cls)}>
+    <span className={cn('px-1.5 py-0.5 rounded text-[11px] font-bold border', cls)}>
       {layers}L
     </span>
   );
@@ -144,9 +144,9 @@ function ScoreBar({ label, value, max = 100 }: { label: string; value: number | 
     pct >= 70 ? 'bg-emerald-500' : pct >= 40 ? 'bg-indigo-500' : 'bg-yellow-500';
   return (
     <div className="space-y-0.5">
-      <div className="flex justify-between text-[10px] text-slate-400 font-bold">
+      <div className="flex justify-between text-[12px] text-slate-400 font-bold">
         <span><TermText>{label}</TermText></span>
-        <span className="text-white">{value == null ? '—' : value.toFixed(1)}</span>
+        <span className="text-ink">{value == null ? '—' : value.toFixed(1)}</span>
       </div>
       <div className="h-1.5 bg-slate-800 rounded-full overflow-hidden">
         <div className={cn('h-full rounded-full transition-all', color)} style={{ width: `${pct}%` }} />
@@ -179,7 +179,7 @@ function StockDeepDive({
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {/* Column 1: Score Breakdown */}
           <div className="space-y-3">
-            <p className="text-[10px] font-black font-display uppercase tracking-widest text-slate-400 flex items-center gap-1">
+            <p className="text-[12px] font-bold font-display text-slate-400 flex items-center gap-1 sentence">
               <BarChart2 className="w-3 h-3" /> Score Breakdown
             </p>
             <ScoreBar label="Conviction" value={pick.conviction_score} />
@@ -191,7 +191,7 @@ function StockDeepDive({
 
           {/* Column 2: Fundamental Snapshot */}
           <div className="space-y-3">
-            <p className="text-[10px] font-black font-display uppercase tracking-widest text-slate-400 flex items-center gap-1">
+            <p className="text-[12px] font-bold font-display text-slate-400 flex items-center gap-1 sentence">
               <Activity className="w-3 h-3" /> Fundamentals
             </p>
             <table className="w-full text-xs text-slate-300">
@@ -208,7 +208,7 @@ function StockDeepDive({
                 ].map(([k, v]) => (
                   <tr key={k}>
                     <td className="py-1 text-slate-500 font-bold pr-3">{k}</td>
-                    <td className="py-1 font-black text-right text-white">{v}</td>
+                    <td className="py-1 font-bold text-right text-ink">{v}</td>
                   </tr>
                 ))}
               </tbody>
@@ -217,30 +217,30 @@ function StockDeepDive({
 
           {/* Column 3: Evidence summary + canonical trade setup */}
           <div className="space-y-3">
-            <p className="text-[10px] font-black font-display uppercase tracking-widest text-slate-400 flex items-center gap-1">
+            <p className="text-[12px] font-bold font-display text-slate-400 flex items-center gap-1 sentence">
               <Eye className="w-3 h-3" /> Evidence Summary
             </p>
             {blurbs?.[pick.symbol] ? (
               <p className="text-xs text-slate-300 leading-relaxed">{blurbs[pick.symbol]}</p>
             ) : (
-              <p className="text-xs text-slate-500 italic">{pick.entry_note || 'No evidence summary available.'}</p>
+              <p className="text-xs text-slate-500">{pick.entry_note || 'No evidence summary available.'}</p>
             )}
 
             <div className="mt-3 pt-3 border-t border-slate-800/30 space-y-1">
-              <p className="text-[10px] font-black font-display uppercase tracking-widest text-slate-400">Trade Setup</p>
+              <p className="text-[12px] font-bold font-display text-slate-400 sentence">Trade Setup</p>
               <div className="flex gap-2 flex-wrap">
-                <span className="px-2 py-0.5 rounded bg-rose-500/10 border border-rose-500/20 text-rose-400 text-[10px] font-black">
+                <span className="px-2 py-0.5 rounded bg-rose-500/10 border border-rose-500/20 text-rose-400 text-[12px] font-bold">
                   SL {pick.stop_loss?.toFixed(2) ?? `${pick.stop_loss_pct.toFixed(1)}%`}
                 </span>
-                <span className="px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[10px] font-black">
+                <span className="px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[12px] font-bold">
                   T1 {pick.target_1?.toFixed(2) ?? `+${pick.target_1_pct.toFixed(1)}%`}
                 </span>
                 {pick.target_2_pct != null && (
-                  <span className="px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-[10px] font-black">
+                  <span className="px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-[12px] font-bold">
                     T2 {pick.target_2?.toFixed(2) ?? `+${pick.target_2_pct.toFixed(1)}%`}
                   </span>
                 )}
-                <span className="px-2 py-0.5 rounded bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 text-[10px] font-black">
+                <span className="px-2 py-0.5 rounded bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 text-[12px] font-bold">
                   R:R {pick.risk_reward.toFixed(1)}
                 </span>
               </div>
@@ -251,7 +251,7 @@ function StockDeepDive({
                 {pick.flags.map((f) => (
                   <span
                     key={f}
-                    className="px-1.5 py-0.5 rounded bg-amber-500/10 border border-amber-500/20 text-amber-400 text-[9px] font-black uppercase"
+                    className="px-1.5 py-0.5 rounded bg-amber-500/10 border border-amber-500/20 text-amber-400 text-[11px] font-bold sentence"
                   >
                     {f}
                   </span>
@@ -262,7 +262,7 @@ function StockDeepDive({
             {onAddWatchlist && (
               <button
                 onClick={() => onAddWatchlist(pick.symbol, { source: 'HedgeFund Research', conviction: pick.conviction_score })}
-                className="mt-3 w-full py-1.5 rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 text-xs font-black hover:bg-indigo-500/20 transition-all"
+                className="mt-3 w-full py-1.5 rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 text-xs font-bold hover:bg-indigo-500/20 transition-all"
               >
                 + Add to Watchlist
               </button>
@@ -284,10 +284,10 @@ function StockDeepDive({
                   const color = prob >= 0.65 ? 'text-emerald-400' : prob >= 0.50 ? 'text-amber-400' : 'text-rose-400';
                   return (
                     <div key={h} className="v1-card flex-1 p-2 text-center">
-                      <div className="text-[9px] text-slate-500 mb-1">{h}D</div>
+                      <div className="text-[11px] text-slate-500 mb-1">{h}D</div>
                       <div className={`text-sm font-bold ${color}`}>{(prob * 100).toFixed(0)}%↑</div>
                       {ret != null && (
-                        <div className={`text-[9px] ${ret >= 0 ? 'text-emerald-500' : 'text-rose-500'}`}>
+                        <div className={`text-[11px] ${ret >= 0 ? 'text-emerald-500' : 'text-rose-500'}`}>
                           {ret >= 0 ? '+' : ''}{(ret * 100).toFixed(1)}%
                         </div>
                       )}
@@ -295,7 +295,7 @@ function StockDeepDive({
                   );
                 })}
               </div>
-              <div className="text-[10px] text-slate-500 mb-2">
+              <div className="text-[12px] text-slate-500 mb-2">
                 Confidence: <span className="text-slate-300">{((dl.confidence ?? 0) * 100).toFixed(0)}%</span>
                 &nbsp;·&nbsp;
                 Uncertainty: <span className="text-slate-300">±{((dl.uncertainty ?? 0) * 100).toFixed(0)}%</span>
@@ -329,7 +329,7 @@ function TopPicksTable({
   return (
     <div className="v1-card overflow-hidden">
       {/* Table Header */}
-      <div className="px-4 py-3 border-b border-slate-800/30 grid grid-cols-[24px_1fr_60px_40px_60px_50px_50px_50px_50px_60px] gap-2 text-[9px] font-black font-display uppercase tracking-widest text-slate-500">
+      <div className="px-4 py-3 border-b border-slate-800/30 grid grid-cols-[24px_1fr_60px_40px_60px_50px_50px_50px_50px_60px] gap-2 text-[11px] font-bold font-display text-slate-500 sentence">
         <span>#</span>
         <span>Symbol</span>
         <span className="text-right">Score</span>
@@ -354,18 +354,18 @@ function TopPicksTable({
                 isExpanded && 'bg-slate-800/30'
               )}
             >
-              <span className="text-[10px] font-black text-slate-500">#{idx + 1}</span>
+              <span className="text-[12px] font-bold text-slate-500">#{idx + 1}</span>
               <div className="flex items-center gap-2 min-w-0">
-                <span className="text-xs font-black text-white uppercase truncate">{pick.symbol}</span>
+                <span className="text-xs font-bold text-ink truncate sentence">{pick.symbol}</span>
                 <ConvictionDots score={pick.conviction_score} />
               </div>
-              <span className="text-right text-xs font-black text-indigo-400">{pick.conviction_score.toFixed(0)}</span>
+              <span className="text-right text-xs font-bold text-indigo-400">{pick.conviction_score.toFixed(0)}</span>
               <span className="flex justify-center"><LayerBadge layers={pick.layers_confirmed} /></span>
-              <span className="text-right text-[10px] text-slate-300 font-bold truncate">{pick.entry_zone_high?.toFixed(2) ?? pick.entry_note?.slice(0, 8) ?? '—'}</span>
-              <span className="text-right text-[10px] font-black text-rose-400">{pick.stop_loss?.toFixed(2) ?? `${pick.stop_loss_pct.toFixed(1)}%`}</span>
-              <span className="text-right text-[10px] font-black text-emerald-400">{pick.target_1?.toFixed(2) ?? `+${pick.target_1_pct.toFixed(1)}%`}</span>
-              <span className="text-right text-[10px] font-black text-slate-300">{pick.risk_reward.toFixed(1)}</span>
-              <span className="text-right text-[10px] font-black">
+              <span className="text-right text-[12px] text-slate-300 font-bold truncate">{pick.entry_zone_high?.toFixed(2) ?? pick.entry_note?.slice(0, 8) ?? '—'}</span>
+              <span className="text-right text-[12px] font-bold text-rose-400">{pick.stop_loss?.toFixed(2) ?? `${pick.stop_loss_pct.toFixed(1)}%`}</span>
+              <span className="text-right text-[12px] font-bold text-emerald-400">{pick.target_1?.toFixed(2) ?? `+${pick.target_1_pct.toFixed(1)}%`}</span>
+              <span className="text-right text-[12px] font-bold text-slate-300">{pick.risk_reward.toFixed(1)}</span>
+              <span className="text-right text-[12px] font-bold">
                 {(() => {
                   const dl = dlBySymbol?.get(pick.symbol);
                   if (!dl) return <span className="text-slate-600">—</span>;
@@ -376,7 +376,7 @@ function TopPicksTable({
               </span>
               <span className="text-center">
                 {currentRegime ? (
-                  <span className={`text-[9px] font-semibold px-1 py-0.5 rounded ${
+                  <span className={`text-[11px] font-semibold px-1 py-0.5 rounded ${
                     currentRegime.regime === 'BULL'     ? 'bg-emerald-900/60 text-emerald-300' :
                     currentRegime.regime === 'BEAR'     ? 'bg-rose-900/60 text-rose-300' :
                     currentRegime.regime === 'CRASH'    ? 'bg-rose-950/80 text-rose-200' :
@@ -385,7 +385,7 @@ function TopPicksTable({
                   }`}>
                     {currentRegime.regime}
                   </span>
-                ) : <span className="text-slate-600 text-[9px]">—</span>}
+                ) : <span className="text-slate-600 text-[11px]">—</span>}
               </span>
             </div>
 
@@ -441,7 +441,7 @@ function MarketContextBar({ report }: { report: ResearchReport }) {
           {report.hot_themes.slice(0, 4).map((t) => (
             <span
               key={t}
-              className="px-2 py-0.5 rounded-full bg-violet-500/10 border border-violet-500/20 text-violet-300 text-[9px] font-black font-display uppercase tracking-wide"
+              className="px-2 py-0.5 rounded-full bg-violet-500/10 border border-violet-500/20 text-violet-300 text-[11px] font-bold font-display sentence"
             >
               {t}
             </span>
@@ -470,12 +470,12 @@ function ResearchSidebar({
         {report.avoid_list?.length > 0 ? (
           report.avoid_list.slice(0, 6).map((item) => (
             <div key={item.symbol} className="flex items-start gap-2">
-              <span className="text-xs font-black text-rose-400 uppercase w-20 shrink-0">{item.symbol}</span>
-              <span className="text-[10px] text-slate-400 leading-tight">{item.reason}</span>
+              <span className="text-xs font-bold text-rose-400 w-20 shrink-0 sentence">{item.symbol}</span>
+              <span className="text-[12px] text-slate-400 leading-tight">{item.reason}</span>
             </div>
           ))
         ) : (
-          <p className="text-xs text-slate-500 italic">No stocks to avoid today.</p>
+          <p className="text-xs text-slate-500">No stocks to avoid today.</p>
         )}
       </div>
 
@@ -489,14 +489,14 @@ function ResearchSidebar({
             <div key={item.symbol} className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <LayerBadge layers={item.layers_confirmed} />
-                <span className="text-xs font-black text-white uppercase">{item.symbol}</span>
+                <span className="text-xs font-bold text-ink sentence">{item.symbol}</span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-[10px] text-indigo-400 font-bold">{item.conviction_score.toFixed(0)}</span>
+                <span className="text-[12px] text-indigo-400 font-bold">{item.conviction_score.toFixed(0)}</span>
                 {onAddWatchlist && (
                   <button
                     onClick={() => onAddWatchlist(item.symbol, { source: 'HedgeFund Watchlist' })}
-                    className="px-1.5 py-0.5 rounded bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 text-[9px] font-black hover:bg-indigo-500/20 transition-all"
+                    className="px-1.5 py-0.5 rounded bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 text-[11px] font-bold hover:bg-indigo-500/20 transition-all"
                   >
                     +
                   </button>
@@ -505,7 +505,7 @@ function ResearchSidebar({
             </div>
           ))
         ) : (
-          <p className="text-xs text-slate-500 italic">No watchlist candidates.</p>
+          <p className="text-xs text-slate-500">No watchlist candidates.</p>
         )}
       </div>
 
@@ -527,11 +527,11 @@ function ResearchSidebar({
             const barPct = Math.min(100, Math.max(0, s.score));
             return (
               <div key={s.sector} className="space-y-0.5">
-                <div className="flex justify-between items-center text-[10px]">
+                <div className="flex justify-between items-center text-[12px]">
                   <span className="text-slate-300 font-bold truncate max-w-[120px]">
                     #{i + 1} {s.sector}
                   </span>
-                  <span className={cn('font-black text-[9px]', momentumColor)}>{s.momentum}</span>
+                  <span className={cn('font-bold text-[11px]', momentumColor)}>{s.momentum}</span>
                 </div>
                 <div className="h-1 bg-slate-800 rounded-full overflow-hidden">
                   <div
@@ -543,7 +543,7 @@ function ResearchSidebar({
             );
           })
         ) : (
-          <p className="text-xs text-slate-500 italic">No sector data.</p>
+          <p className="text-xs text-slate-500">No sector data.</p>
         )}
       </div>
     </div>
@@ -613,18 +613,10 @@ export default function HedgeFundResearch({ onAddWatchlist }: HedgeFundResearchP
   };
 
   return (
-    <div className="space-y-5 p-4">
+    <div className="space-y-5">
       {/* Header */}
       <div className="flex flex-wrap items-center gap-3 justify-between">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl glass border border-slate-800/50 flex items-center justify-center">
-            <FlaskConical className="w-4 h-4 text-violet-400" />
-          </div>
-          <div>
-            <h1 className="v1-title-page">Hedge Fund Research</h1>
-            <p className="text-[10px] text-slate-400 font-bold uppercase italic">Canonical Daily Intelligence</p>
-          </div>
-        </div>
+        <h2 className="v1-title-section">Daily research note</h2>
 
         <div className="flex items-center gap-3 flex-wrap">
           {/* Status */}
@@ -632,7 +624,7 @@ export default function HedgeFundResearch({ onAddWatchlist }: HedgeFundResearchP
 
           {/* Timestamp */}
           {reportRow?.generated_at && (
-            <span className="text-[10px] text-slate-500 font-bold">
+            <span className="text-[12px] text-slate-500 font-bold">
               {new Date(reportRow.generated_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}
             </span>
           )}
@@ -644,7 +636,7 @@ export default function HedgeFundResearch({ onAddWatchlist }: HedgeFundResearchP
                 key={t}
                 onClick={() => setSelectedType(t)}
                 className={cn(
-                  'px-3 py-1.5 text-[10px] font-black font-display uppercase tracking-wider transition-all',
+                  'px-3 py-1.5 text-[12px] font-bold font-display transition-all sentence',
                   selectedType === t
                     ? 'bg-indigo-500/20 text-indigo-400'
                     : 'text-slate-500 hover:text-slate-300'
@@ -660,7 +652,7 @@ export default function HedgeFundResearch({ onAddWatchlist }: HedgeFundResearchP
             <button
               onClick={handleGenerate}
               disabled={triggerGeneration.isPending || pollStatus}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-violet-500/10 border border-violet-500/20 text-violet-400 text-[10px] font-black hover:bg-violet-500/20 transition-all disabled:opacity-50"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-violet-500/10 border border-violet-500/20 text-violet-400 text-[12px] font-bold hover:bg-violet-500/20 transition-all disabled:opacity-50"
             >
               <RefreshCw className={cn('w-3 h-3', (triggerGeneration.isPending || pollStatus) && 'animate-spin')} />
               Generate
@@ -674,7 +666,7 @@ export default function HedgeFundResearch({ onAddWatchlist }: HedgeFundResearchP
         <button
           onClick={() => setSelectedDate(undefined)}
           className={cn(
-            'px-3 py-1 rounded-full text-[10px] font-black font-display uppercase tracking-widest border transition-all',
+            'px-3 py-1 rounded-full text-[12px] font-bold font-display border transition-all sentence',
             !selectedDate
               ? 'bg-indigo-500/20 text-indigo-400 border-indigo-500/30'
               : 'text-slate-400 border-slate-800/50 hover:border-slate-600/50'
@@ -687,7 +679,7 @@ export default function HedgeFundResearch({ onAddWatchlist }: HedgeFundResearchP
             key={d}
             onClick={() => setSelectedDate(d)}
             className={cn(
-              'px-3 py-1 rounded-full text-[10px] font-black font-display uppercase tracking-widest border transition-all',
+              'px-3 py-1 rounded-full text-[12px] font-bold font-display border transition-all sentence',
               selectedDate === d
                 ? 'bg-indigo-500/20 text-indigo-400 border-indigo-500/30'
                 : 'text-slate-400 border-slate-800/50 hover:border-slate-600/50'
@@ -710,7 +702,7 @@ export default function HedgeFundResearch({ onAddWatchlist }: HedgeFundResearchP
         <div className="v1-card p-8 flex flex-col items-center gap-4 text-center">
           <RefreshCw className="w-8 h-8 text-indigo-400 animate-spin" />
           <div>
-            <p className="text-sm font-black text-white">Generating Research Report</p>
+            <p className="text-sm font-bold text-ink">Generating Research Report</p>
             <p className="text-xs text-slate-400 mt-1">This takes 2–3 minutes. Auto-refreshing every 15s.</p>
           </div>
           <div className="flex gap-1">
@@ -729,7 +721,7 @@ export default function HedgeFundResearch({ onAddWatchlist }: HedgeFundResearchP
         <div className="v1-card-down p-8 flex flex-col items-center gap-3 text-center">
           <XCircle className="w-8 h-8 text-rose-400" />
           <div>
-            <p className="text-sm font-black text-white">Generation Failed</p>
+            <p className="text-sm font-bold text-ink">Generation Failed</p>
             <p className="text-xs text-slate-400 mt-1">Click Generate to retry.</p>
           </div>
         </div>
@@ -739,7 +731,7 @@ export default function HedgeFundResearch({ onAddWatchlist }: HedgeFundResearchP
         <div className="v1-card p-8 flex flex-col items-center gap-3 text-center">
           <FlaskConical className="w-8 h-8 text-slate-500" />
           <div>
-            <p className="text-sm font-black text-white">No Report Yet</p>
+            <p className="text-sm font-bold text-ink">No Report Yet</p>
             <p className="text-xs text-slate-400 mt-1">Generate a research report for today.</p>
           </div>
         </div>

@@ -12,120 +12,310 @@
    just had nothing to apply to. Importing here, globally, is the missing half of that fix. */
 @import "./styles/v5.css";
 
-/* ─── Modern Fintech Theme Variables ───────────────────────────────────────── */
+/* ─── "Clear" theme (2026-12-25) ─────────────────────────────────────────────
+   Light surfaces, one petrol accent; green, red and amber only for market state.
+   The numbers below are the whole palette: DESIGN.md explains how to use it. */
 :root {
-  /* Backgrounds */
-  --bsi-bg: #050508;
-  --bsi-bg-gradient: linear-gradient(180deg, #0a0a12 0%, #050508 100%);
-  --bsi-surface-1: rgba(18, 19, 28, 0.65);
-  --bsi-surface-2: rgba(14, 15, 22, 0.85);
-  --bsi-surface-3: rgba(10, 11, 16, 0.90);
-  /* Borders */
-  --bsi-border: rgba(255, 255, 255, 0.06);
-  --bsi-border-strong: rgba(255, 255, 255, 0.08);
-  --bsi-border-stronger: rgba(255, 255, 255, 0.10);
-  /* Text */
-  --bsi-text-primary: #f8fafc;
-  --bsi-text-secondary: #cbd5e1;
-  --bsi-text-muted: #647486;
-  --bsi-text-caption: #475569;
-  /* Accent */
-  --bsi-accent: #4f46e5;
-  --bsi-accent-light: #818cf8;
-  --bsi-accent-soft: rgba(79, 70, 239, 0.12);
-  --bsi-accent-glow: 0 0 0 1px rgba(79, 70, 239, 0.18), 0 4px 24px rgba(79, 70, 239, 0.07);
-  /* Directional */
-  --bsi-up: #10b981;
-  --bsi-up-bg: rgba(16, 185, 129, 0.08);
-  --bsi-up-border: rgba(16, 185, 129, 0.30);
-  --bsi-up-glow: 0 0 0 1px rgba(16, 185, 129, 0.18), 0 4px 20px rgba(16, 185, 129, 0.06);
-  --bsi-down: #f43f5e;
-  --bsi-down-bg: rgba(244, 63, 94, 0.08);
-  --bsi-down-border: rgba(244, 63, 94, 0.30);
-  --bsi-down-glow: 0 0 0 1px rgba(244, 63, 94, 0.18), 0 4px 20px rgba(244, 63, 94, 0.06);
-  --bsi-warn: #f59e0b;
-  --bsi-warn-bg: rgba(245, 158, 11, 0.08);
-  --bsi-warn-border: rgba(245, 158, 11, 0.30);
-  --bsi-info: #06b6d4;
-  --bsi-info-bg: rgba(6, 182, 212, 0.08);
-  --bsi-info-border: rgba(6, 182, 212, 0.30);
-  /* Shadows */
-  --bsi-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px -12px rgba(0, 0, 0, 0.5);
-  --bsi-shadow-md: 0 2px 4px rgba(0, 0, 0, 0.35), 0 12px 32px -12px rgba(0, 0, 0, 0.55);
-  --bsi-shadow-lg: 0 4px 20px rgba(0, 0, 0, 0.4), 0 24px 56px -16px rgba(0, 0, 0, 0.6);
-  --bsi-shadow-xl: 0 8px 32px rgba(0, 0, 0, 0.5), 0 32px 64px -16px rgba(0, 0, 0, 0.7);
-  /* Transitions & radius */
-  --bsi-transition-standard: 200ms ease-out;
-  --bsi-transition-spring: cubic-bezier(0.4, 0, 0.2, 1);
+  color-scheme: light;
+  --bsi-bg: #eef2f4;
+  --bsi-surface-1: #ffffff;
+  --bsi-surface-2: #ffffff;
+  --bsi-surface-3: #ffffff;
+  --bsi-well: #f4f7f8;
+  --bsi-border: #e0e7eb;
+  --bsi-border-strong: #c9d4da;
+  --bsi-border-stronger: #b5c3cb;
+  --bsi-text-primary: #13212b;
+  --bsi-text-secondary: #2f414d;
+  --bsi-text-muted: #56656f;
+  --bsi-text-caption: #5f6e78;
+  --bsi-accent: #0b5c73;
+  --bsi-accent-light: #0b5c73;
+  --bsi-accent-soft: #dfe9ed;
+  --bsi-up: #15794c;
+  --bsi-up-bg: #e6f3ec;
+  --bsi-up-border: #b4d8c5;
+  --bsi-down: #bd3529;
+  --bsi-down-bg: #fbeae8;
+  --bsi-down-border: #ecc0bb;
+  --bsi-warn: #8f5a0c;
+  --bsi-warn-bg: #fbf1df;
+  --bsi-warn-border: #e8d2a6;
+  --bsi-info: #0b5c73;
+  --bsi-info-bg: #dfe9ed;
+  --bsi-info-border: #b5ccd5;
+  --bsi-shadow-sm: none;
+  --bsi-shadow-md: 0 1px 2px rgba(19, 33, 43, 0.06), 0 4px 12px rgba(19, 33, 43, 0.08);
+  --bsi-shadow-lg: 0 2px 6px rgba(19, 33, 43, 0.08), 0 16px 40px -8px rgba(19, 33, 43, 0.22);
+  --bsi-shadow-xl: var(--bsi-shadow-lg);
+  --bsi-transition-standard: 180ms ease-out;
   --bsi-radius-sm: 8px;
-  --bsi-radius-md: 12px;
-  --bsi-radius-lg: 16px;
-  --bsi-radius-xl: 20px;
+  --bsi-radius-md: 10px;
+  --bsi-radius-lg: 10px;
+  --bsi-radius-xl: 12px;
   --bsi-radius-full: 9999px;
-}
-
-/* V6 variables — aliased to the fresh unified palette */
-:root {
-  --v6-bg: var(--bsi-bg);
-  --v6-bg-band: rgba(255, 255, 255, 0.03);
-  --v6-surface: var(--bsi-surface-1);
-  --v6-surface-raised: var(--bsi-surface-2);
-  --v6-surface-blur: blur(16px) saturate(140%);
-  --v6-surface-blur-strong: blur(24px) saturate(160%);
-  --v6-ink: var(--bsi-text-primary);
-  --v6-ink-soft: var(--bsi-text-secondary);
-  --v6-muted: var(--bsi-text-muted);
-  --v6-faint: var(--bsi-text-caption);
-  --v6-border: var(--bsi-border);
-  --v6-border-strong: var(--bsi-border-strong);
-  --v6-accent: var(--bsi-accent);
-  --v6-accent-ink: var(--bsi-accent-light);
-  --v6-accent-soft: var(--bsi-accent-soft);
-  --v6-highlight: #fbbf24;
-  --v6-highlight-soft: rgba(251, 191, 36, 0.12);
-  --v6-positive: var(--bsi-up);
-  --v6-positive-soft: var(--bsi-up-bg);
-  --v6-negative: var(--bsi-down);
-  --v6-negative-soft: var(--bsi-down-bg);
-  --v6-warning: var(--bsi-warn);
-  --v6-warning-soft: var(--bsi-warn-bg);
-  --v6-shadow: var(--bsi-shadow-lg);
-  --v6-shadow-sm: var(--bsi-shadow-sm);
 }
 
 .v6-root .v5-title, .v6-root .v5-section-title {
   font-family: var(--font-display);
 }
 
+/* Tailwind's own ramps carry the theme, so the 180 components follow it without a second set of names.
+   Slate is inverted: 50-600 are text from darkest to faintest, 700-800 are lines, 900-950 are wells.
+   In every hue, 300-700 are text and fills, 800-950 are tints. Hues that mean the same thing are one colour. */
 @theme {
-  /* Redesign 2026-09-10 ("quiet ledger"): the whole app now shares one type system.
-     Display: Archivo replaces Rajdhani (sci-fi HUD letterforms → quiet institutional
-     grotesque) — this token reaches every v1 page's section titles and the font-display
-     classes across shells. Body: IBM Plex Sans replaces Inter, unifying v1 with the v5/v6
-     shells that already used Plex. Data: IBM Plex Mono replaces Space Mono for numeric /
-     price values (tabular-friendly, and it was already being loaded for v5). */
-  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
-  /* One type system, DashboardPage's (2026-12-22). font-mono was JetBrains Mono to keep the retired
-     v2/v3/v5/v6 shells distinct; v1 is the only route tree now, so it matches font-data. */
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
-  /* font-display for section labels/headers, font-data for numeric/price values. */
-  --font-display: "Archivo", sans-serif;
-  --font-data: "IBM Plex Mono", monospace;
+  --font-sans: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-data: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --color-ink: #13212b;
+  --color-slate-50: #13212b;
+  --color-slate-100: #13212b;
+  --color-slate-200: #1c2c37;
+  --color-slate-300: #2f414d;
+  --color-slate-400: #4a5a65;
+  --color-slate-500: #5a6973;
+  --color-slate-600: #5d6b75;
+  --color-slate-700: #c5d0d6;
+  --color-slate-800: #dde5e9;
+  --color-slate-900: #f4f7f8;
+  --color-slate-950: #f1f5f6;
+  --color-gray-50: #13212b;
+  --color-gray-100: #13212b;
+  --color-gray-200: #1c2c37;
+  --color-gray-300: #2f414d;
+  --color-gray-400: #4a5a65;
+  --color-gray-500: #5a6973;
+  --color-gray-600: #66747e;
+  --color-gray-700: #c5d0d6;
+  --color-gray-800: #dde5e9;
+  --color-gray-900: #f4f7f8;
+  --color-gray-950: #f1f5f6;
+  --color-zinc-50: #13212b;
+  --color-zinc-100: #13212b;
+  --color-zinc-200: #1c2c37;
+  --color-zinc-300: #2f414d;
+  --color-zinc-400: #4a5a65;
+  --color-zinc-500: #5a6973;
+  --color-zinc-600: #66747e;
+  --color-zinc-700: #c5d0d6;
+  --color-zinc-800: #dde5e9;
+  --color-zinc-900: #f4f7f8;
+  --color-zinc-950: #f1f5f6;
+  --color-neutral-50: #13212b;
+  --color-neutral-100: #13212b;
+  --color-neutral-200: #1c2c37;
+  --color-neutral-300: #2f414d;
+  --color-neutral-400: #4a5a65;
+  --color-neutral-500: #5a6973;
+  --color-neutral-600: #66747e;
+  --color-neutral-700: #c5d0d6;
+  --color-neutral-800: #dde5e9;
+  --color-neutral-900: #f4f7f8;
+  --color-neutral-950: #f1f5f6;
+  --color-emerald-50: #e6f3ec;
+  --color-emerald-100: #0e5a37;
+  --color-emerald-200: #0e5a37;
+  --color-emerald-300: #0e5a37;
+  --color-emerald-400: #116a41;
+  --color-emerald-500: #15794c;
+  --color-emerald-600: #12693f;
+  --color-emerald-700: #0e5a37;
+  --color-emerald-800: #b4d8c5;
+  --color-emerald-900: #cfe6da;
+  --color-emerald-950: #e6f3ec;
+  --color-green-50: #e6f3ec;
+  --color-green-100: #0e5a37;
+  --color-green-200: #0e5a37;
+  --color-green-300: #0e5a37;
+  --color-green-400: #116a41;
+  --color-green-500: #15794c;
+  --color-green-600: #12693f;
+  --color-green-700: #0e5a37;
+  --color-green-800: #b4d8c5;
+  --color-green-900: #cfe6da;
+  --color-green-950: #e6f3ec;
+  --color-lime-50: #e6f3ec;
+  --color-lime-100: #0e5a37;
+  --color-lime-200: #0e5a37;
+  --color-lime-300: #0e5a37;
+  --color-lime-400: #15794c;
+  --color-lime-500: #15794c;
+  --color-lime-600: #12693f;
+  --color-lime-700: #0e5a37;
+  --color-lime-800: #b4d8c5;
+  --color-lime-900: #cfe6da;
+  --color-lime-950: #e6f3ec;
+  --color-rose-50: #fbeae8;
+  --color-rose-100: #98271d;
+  --color-rose-200: #98271d;
+  --color-rose-300: #98271d;
+  --color-rose-400: #ae2e23;
+  --color-rose-500: #bd3529;
+  --color-rose-600: #a52c21;
+  --color-rose-700: #98271d;
+  --color-rose-800: #ecc0bb;
+  --color-rose-900: #f4d6d2;
+  --color-rose-950: #fbeae8;
+  --color-red-50: #fbeae8;
+  --color-red-100: #98271d;
+  --color-red-200: #98271d;
+  --color-red-300: #98271d;
+  --color-red-400: #ae2e23;
+  --color-red-500: #bd3529;
+  --color-red-600: #a52c21;
+  --color-red-700: #98271d;
+  --color-red-800: #ecc0bb;
+  --color-red-900: #f4d6d2;
+  --color-red-950: #fbeae8;
+  --color-amber-50: #fbf1df;
+  --color-amber-100: #744808;
+  --color-amber-200: #744808;
+  --color-amber-300: #744808;
+  --color-amber-400: #855309;
+  --color-amber-500: #9a620f;
+  --color-amber-600: #8f5a0c;
+  --color-amber-700: #744808;
+  --color-amber-800: #e8d2a6;
+  --color-amber-900: #f3e3c4;
+  --color-amber-950: #fbf1df;
+  --color-yellow-50: #fbf1df;
+  --color-yellow-100: #744808;
+  --color-yellow-200: #744808;
+  --color-yellow-300: #744808;
+  --color-yellow-400: #8f5a0c;
+  --color-yellow-500: #9a620f;
+  --color-yellow-600: #8f5a0c;
+  --color-yellow-700: #744808;
+  --color-yellow-800: #e8d2a6;
+  --color-yellow-900: #f3e3c4;
+  --color-yellow-950: #fbf1df;
+  --color-orange-50: #fbf1df;
+  --color-orange-100: #744808;
+  --color-orange-200: #744808;
+  --color-orange-300: #744808;
+  --color-orange-400: #8f5a0c;
+  --color-orange-500: #9a620f;
+  --color-orange-600: #8f5a0c;
+  --color-orange-700: #744808;
+  --color-orange-800: #e8d2a6;
+  --color-orange-900: #f3e3c4;
+  --color-orange-950: #fbf1df;
+  --color-indigo-50: #e9f0f3;
+  --color-indigo-100: #08485b;
+  --color-indigo-200: #08485b;
+  --color-indigo-300: #08485b;
+  --color-indigo-400: #0b5c73;
+  --color-indigo-500: #0b5c73;
+  --color-indigo-600: #0b5c73;
+  --color-indigo-700: #094d61;
+  --color-indigo-800: #b5ccd5;
+  --color-indigo-900: #cfdfe5;
+  --color-indigo-950: #e9f0f3;
+  --color-blue-50: #e9f0f3;
+  --color-blue-100: #08485b;
+  --color-blue-200: #08485b;
+  --color-blue-300: #08485b;
+  --color-blue-400: #0b5c73;
+  --color-blue-500: #0b5c73;
+  --color-blue-600: #0b5c73;
+  --color-blue-700: #094d61;
+  --color-blue-800: #b5ccd5;
+  --color-blue-900: #cfdfe5;
+  --color-blue-950: #e9f0f3;
+  --color-sky-50: #e9f0f3;
+  --color-sky-100: #08485b;
+  --color-sky-200: #08485b;
+  --color-sky-300: #08485b;
+  --color-sky-400: #0b5c73;
+  --color-sky-500: #0b5c73;
+  --color-sky-600: #0b5c73;
+  --color-sky-700: #094d61;
+  --color-sky-800: #b5ccd5;
+  --color-sky-900: #cfdfe5;
+  --color-sky-950: #e9f0f3;
+  --color-cyan-50: #e9f0f3;
+  --color-cyan-100: #08485b;
+  --color-cyan-200: #08485b;
+  --color-cyan-300: #08485b;
+  --color-cyan-400: #0b5c73;
+  --color-cyan-500: #0b5c73;
+  --color-cyan-600: #0b5c73;
+  --color-cyan-700: #094d61;
+  --color-cyan-800: #b5ccd5;
+  --color-cyan-900: #cfdfe5;
+  --color-cyan-950: #e9f0f3;
+  --color-teal-50: #e9f0f3;
+  --color-teal-100: #08485b;
+  --color-teal-200: #08485b;
+  --color-teal-300: #08485b;
+  --color-teal-400: #0b5c73;
+  --color-teal-500: #0b5c73;
+  --color-teal-600: #0b5c73;
+  --color-teal-700: #094d61;
+  --color-teal-800: #b5ccd5;
+  --color-teal-900: #cfdfe5;
+  --color-teal-950: #e9f0f3;
+  --color-violet-50: #f0edf6;
+  --color-violet-100: #4d3a78;
+  --color-violet-200: #4d3a78;
+  --color-violet-300: #4d3a78;
+  --color-violet-400: #64508f;
+  --color-violet-500: #64508f;
+  --color-violet-600: #64508f;
+  --color-violet-700: #4d3a78;
+  --color-violet-800: #d0c6e2;
+  --color-violet-900: #e2dbee;
+  --color-violet-950: #f0edf6;
+  --color-purple-50: #f0edf6;
+  --color-purple-100: #4d3a78;
+  --color-purple-200: #4d3a78;
+  --color-purple-300: #4d3a78;
+  --color-purple-400: #64508f;
+  --color-purple-500: #64508f;
+  --color-purple-600: #64508f;
+  --color-purple-700: #4d3a78;
+  --color-purple-800: #d0c6e2;
+  --color-purple-900: #e2dbee;
+  --color-purple-950: #f0edf6;
+  --color-fuchsia-50: #f0edf6;
+  --color-fuchsia-100: #4d3a78;
+  --color-fuchsia-200: #4d3a78;
+  --color-fuchsia-300: #4d3a78;
+  --color-fuchsia-400: #64508f;
+  --color-fuchsia-500: #64508f;
+  --color-fuchsia-600: #64508f;
+  --color-fuchsia-700: #4d3a78;
+  --color-fuchsia-800: #d0c6e2;
+  --color-fuchsia-900: #e2dbee;
+  --color-fuchsia-950: #f0edf6;
+  --color-pink-50: #f0edf6;
+  --color-pink-100: #4d3a78;
+  --color-pink-200: #4d3a78;
+  --color-pink-300: #4d3a78;
+  --color-pink-400: #64508f;
+  --color-pink-500: #64508f;
+  --color-pink-600: #64508f;
+  --color-pink-700: #4d3a78;
+  --color-pink-800: #d0c6e2;
+  --color-pink-900: #e2dbee;
+  --color-pink-950: #f0edf6;
 }
 
-/* ─── Base (Ink — "quiet ledger") ───────────────────────────────────────── */
+/* ─── Base ──────────────────────────────────────────────────────────────── */
 body {
-  /* Static single-layer wash instead of the old three fixed-attachment radial gradients.
-     background-attachment: fixed forces a full-viewport repaint on every scroll frame —
-     the single most expensive paint path in the app. A static gradient with no fixed
-     attachment paints once and scrolls for free. No color, just depth. */
-  background: linear-gradient(180deg, #0b0d13 0%, #08090d 45%, #07080b 100%);
-  background-color: #07080b;
-  color: #e6e9f0; /* soft off-white — pure #fff reads harsh at small sizes on ink */
+  background: var(--bsi-bg);
+  color: var(--bsi-text-primary);
+  font-family: var(--font-sans);
+  /* Schibsted's tabular figures widen the point and comma ("1 , 584"). This beats font-variant-numeric. */
+  font-feature-settings: "tnum" 0;
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
+h1, h2, h3 { text-wrap: balance; }
+.recharts-text, .recharts-cartesian-axis-tick-value { fill: var(--bsi-text-muted); font-family: var(--font-sans); }
+.recharts-default-tooltip { border-radius: 8px !important; box-shadow: var(--bsi-shadow-md); }
 
 /* ─── Focus visibility (keyboard accessibility) ────────────────────────── */
 /*
@@ -141,17 +331,16 @@ body {
  * is what makes it safe to apply this broadly without auditing 155 components' layouts.
  *
  * outline + outline-offset rather than box-shadow: outline does not participate in layout, so it
- * cannot shift or clip inside the many flex/grid/overflow-hidden containers here. Indigo #6366f1
- * is --v6-accent / index.css's own body-glow accent, so the ring reads as part of the theme.
+ * cannot shift or clip inside the many flex/grid/overflow-hidden containers here.
  */
 :focus-visible {
-  outline: 2px solid #6366f1;
+  outline: 2px solid var(--bsi-accent);
   outline-offset: 2px;
   border-radius: 2px;
 }
 
 /* Skip link: first tabbable element on the page, visually hidden until focused. Without it a
- * keyboard user must tab through the entire sidebar nav on every page load to reach content. */
+ * keyboard user must tab through the whole menu on every page load to reach content. */
 .skip-link {
   position: absolute;
   left: -9999px;
@@ -163,32 +352,32 @@ body {
   top: 0.5rem;
   padding: 0.5rem 0.75rem;
   border-radius: 0.5rem;
-  background: #6366f1;
+  background: var(--bsi-accent);
   color: #ffffff;
   font-size: 0.8125rem;
   font-weight: 600;
 }
 
-/* ─── Custom Scrollbar (Dark Theme) ────────────────────────────────────── */
+/* ─── Scrollbar ────────────────────────────────────── */
 ::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+  width: 9px;
+  height: 9px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(99, 102, 241, 0.2);
-  border-radius: 4px;
+  background: #c5d0d6;
+  border-radius: 5px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(99, 102, 241, 0.4);
+  background: #9fb0b9;
 }
 
 /* ─── Selection ─────────────────────────────────────────────────────────── */
 ::selection {
-  background: rgba(99, 102, 241, 0.28);
-  color: #f8fafc;
+  background: #cfdfe5;
+  color: var(--bsi-text-primary);
 }
 
 /* ─── Utilities ─────────────────────────────────────────────────────────── */
@@ -197,106 +386,26 @@ body {
   .hide-scrollbar::-webkit-scrollbar { display: none; }
   .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-  /* Premium ink surfaces — blur radii lowered from 20/32px to 14/24px (2026-09-10 perf pass):
-     backdrop-filter cost scales with blur radius, and 14px is visually indistinguishable at
-     these opacities while compositing meaningfully cheaper across the many glass surfaces. */
-  .glass {
-    background: rgba(13, 15, 21, 0.72);
-    backdrop-filter: blur(14px) saturate(140%);
-    -webkit-backdrop-filter: blur(14px) saturate(140%);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04),
-                0 1px 2px rgba(0, 0, 0, 0.4),
-                0 12px 32px -12px rgba(0, 0, 0, 0.5);
-  }
+  /* Panels: white on the grey page, no border needed. Raised = floating over content. */
+  .glass { background: var(--bsi-surface-1); border: 1px solid var(--bsi-border); }
+  .glass-strong { background: var(--bsi-surface-1); border: 1px solid var(--bsi-border-strong); }
 
-  .glass-strong {
-    background: rgba(10, 12, 17, 0.92);
-    backdrop-filter: blur(24px) saturate(160%);
-    -webkit-backdrop-filter: blur(24px) saturate(160%);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05),
-                0 2px 4px rgba(0, 0, 0, 0.4),
-                0 24px 56px -16px rgba(0, 0, 0, 0.6);
-  }
+  .card-label { @apply text-sm font-semibold text-slate-200; }
 
-  /* Ambient glow effects */
-  .glow-accent {
-    box-shadow:
-      0 0 0 1px rgba(99, 102, 241, 0.18),
-      0 4px 24px rgba(99, 102, 241, 0.07),
-      inset 0 1px 0 rgba(255, 255, 255, 0.04);
-  }
+  /* For labels that arrive in lower case from the data ("bullish"): capital first letter, never all capitals. */
+  .sentence::first-letter { text-transform: uppercase; }
 
-  .glow-up {
-    box-shadow:
-      0 0 0 1px rgba(16, 185, 129, 0.18),
-      0 4px 20px rgba(16, 185, 129, 0.06);
-  }
-
-  .glow-down {
-    box-shadow:
-      0 0 0 1px rgba(244, 63, 94, 0.18),
-      0 4px 20px rgba(244, 63, 94, 0.06);
-  }
-
-  /* Gradient text */
-  .gradient-text-indigo {
-    background: linear-gradient(135deg, #818cf8 0%, #6366f1 50%, #a78bfa 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-
-  /* Card section label */
-  .card-label {
-    @apply text-[10px] font-semibold text-slate-400 uppercase tracking-widest;
-  }
-
-  /* v1 DashboardPage.tsx card treatment, promoted to a shared class so other v1 pages can
-     opt into the same glass surface instead of each hand-rolling bg-slate-900/border combos.
-     DashboardPage colors almost every card's top edge (bull/bear on index tiles, bullish-green
-     on breadth, amber on the gauge, etc.) -- a flat borderless card reads as a different, flatter
-     theme even with the same glass background. Default to the app's own indigo accent (already
-     used for focus rings / the body glow in this file) so every card gets a colored top edge by
-     default; callers with a real bullish/bearish signal override with v1-card-{up,down,neutral}
-     or an inline borderTopColor, same pattern DashboardPage.tsx itself uses. */
-  /* Written as raw CSS, not @apply glass ... -- Tailwind v4's @apply cannot reliably compose a
-     hand-written @layer-utilities class (glass) from inside another one; that silently produced
-     an empty ruleset for every v1-card-* class here (verified live: .v1-card was entirely absent
-     from the compiled stylesheet, so every converted card rendered with zero styling). */
   .v1-card, .v1-card-accent, .v1-card-up, .v1-card-down, .v1-card-neutral {
-    background: rgba(13, 15, 21, 0.72);
-    backdrop-filter: blur(14px) saturate(140%);
-    -webkit-backdrop-filter: blur(14px) saturate(140%);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-top-width: 2px;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px -12px rgba(0, 0, 0, 0.5);
-    border-radius: 12px;
-    animation: v1-card-in 0.35s ease-out backwards;
-    transition: transform 0.18s ease-out, box-shadow 0.18s ease-out, border-color 0.18s ease-out;
+    background: var(--bsi-surface-1);
+    border: 1px solid transparent;
+    border-radius: var(--bsi-radius-md);
+    transition: box-shadow 0.18s ease-out, border-color 0.18s ease-out;
   }
-  .v1-card { border-top-color: rgba(99, 102, 241, 0.7); }
-  .v1-card-accent { border-top-color: rgba(255, 255, 255, 0.07); }
-  .v1-card-up { border-top-color: rgba(16, 185, 129, 0.7); }
-  .v1-card-down { border-top-color: rgba(244, 63, 94, 0.7); }
-  .v1-card-neutral { border-top-color: rgba(245, 158, 11, 0.7); }
 
-  /* Entrance animation + hover lift, shared by every v1-card* class -- one place instead of
-     hand-wiring Framer Motion into 40+ converted files. prefers-reduced-motion disables both. */
-  @keyframes v1-card-in {
-    from { opacity: 0; transform: translateY(6px); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
-  a.v1-card:hover, a.v1-card-up:hover, a.v1-card-down:hover, a.v1-card-neutral:hover, a.v1-card-accent:hover,
-  button.v1-card:hover, button.v1-card-up:hover, button.v1-card-down:hover, button.v1-card-neutral:hover, button.v1-card-accent:hover,
-  .v1-card[onclick]:hover, .v1-card-up[onclick]:hover, .v1-card-down[onclick]:hover, .v1-card-neutral[onclick]:hover, .v1-card-accent[onclick]:hover,
-  .v1-card.cursor-pointer:hover, .v1-card-up.cursor-pointer:hover, .v1-card-down.cursor-pointer:hover, .v1-card-neutral.cursor-pointer:hover, .v1-card-accent.cursor-pointer:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35), 0 12px 32px -12px rgba(0, 0, 0, 0.55);
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .v1-card, .v1-card-accent, .v1-card-up, .v1-card-down, .v1-card-neutral { animation: none; }
+  a.v1-card:hover, button.v1-card:hover, .v1-card.cursor-pointer:hover, .v1-card-up.cursor-pointer:hover,
+  .v1-card-down.cursor-pointer:hover, .v1-card-neutral.cursor-pointer:hover, .v1-card-accent.cursor-pointer:hover {
+    border-color: var(--bsi-border-strong);
+    box-shadow: var(--bsi-shadow-md);
   }
 
   /* Ticker animation */
@@ -309,13 +418,13 @@ body {
     to   { transform: translateX(-50%); }
   }
 
-  /* Shimmer for skeletons (Dark Theme) */
+  /* Shimmer for skeletons */
   .shimmer {
     background: linear-gradient(
       90deg,
-      rgba(15, 23, 42, 0.6) 0%,
-      rgba(30, 41, 59, 0.45) 50%,
-      rgba(15, 23, 42, 0.6) 100%
+      #e6ebee 0%,
+      #f4f7f8 50%,
+      #e6ebee 100%
     );
     background-size: 200% 100%;
     animation: shimmer 1.6s ease infinite;
@@ -327,8 +436,7 @@ body {
   }
 
   /* One global reduced-motion gate for the shared ambient animations (ticker, shimmer,
-     pulse). v1-card's own gate already existed above; this covers the rest without
-     touching 155 components. */
+     pulse), so components need not repeat it. */
   @media (prefers-reduced-motion: reduce) {
     .animate-ticker,
     .shimmer,
@@ -338,50 +446,37 @@ body {
   }
 
   /* ─── V1 Unified Component Library ─────────────────────────────────────
-     All 63 v1 pages should use these classes. They encode DashboardPage's
-     ink-and-accent aesthetic + accessibility. No page should hand-roll
-     button styles, input styling, or color schemes anymore.
+     Every v1 page uses these classes instead of its own buttons, inputs and titles.
      ────────────────────────────────────────────────────────────────────── */
 
-  /* Page & Section Titles — Archivo via var(--font-display) */
+  /* Page and section titles */
   .v1-title-page {
-    @apply text-3xl font-black text-white;
-    font-family: var(--font-display);
-    letter-spacing: 0;
+    @apply text-[30px] leading-tight font-bold text-ink;
+    letter-spacing: -0.02em;
   }
   .v1-title-section {
-    @apply text-xl font-bold text-white;
-    font-family: var(--font-display);
+    @apply text-[19px] font-bold text-ink;
+    letter-spacing: -0.01em;
   }
   .v1-title-card {
-    @apply text-base font-semibold text-white;
-    font-family: var(--font-display);
+    @apply text-base font-bold text-ink;
   }
 
-  /* Data values — IBM Plex Mono for trust + readability at high zoom */
+  /* Data values */
   .v1-data-value {
-    @apply text-lg font-black;
-    font-family: var(--font-data);
-    font-feature-settings: "tnum", "zero";
+    @apply text-lg font-semibold;
   }
   .v1-data-label {
-    @apply text-xs font-semibold text-slate-400 uppercase tracking-widest;
-    font-family: var(--font-sans);
+    @apply text-[13px] font-medium text-slate-400;
   }
 
   /* Button: Primary Action (CTA, buy/sell, confirm) */
   .v1-btn-primary {
-    @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg font-semibold text-sm text-white transition-all;
-    background: #6366f1;
-    border: 1px solid rgba(99, 102, 241, 0.3);
+    @apply inline-flex items-center justify-center gap-2 px-4 min-h-10 rounded-lg font-semibold text-sm text-white transition-colors;
+    background: var(--bsi-accent);
   }
   .v1-btn-primary:hover:not(:disabled) {
-    background: #7c3aed;
-    transform: translateY(-1px);
-    box-shadow: 0 6px 20px rgba(99, 102, 241, 0.25);
-  }
-  .v1-btn-primary:active:not(:disabled) {
-    transform: translateY(0);
+    background: #094d61;
   }
   .v1-btn-primary:disabled {
     opacity: 0.5;
@@ -390,13 +485,11 @@ body {
 
   /* Button: Secondary Action (filter, toggle, less important) */
   .v1-btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg font-normal text-sm text-slate-300 transition-all;
-    background: rgba(71, 85, 105, 0.3);
-    border: 1px solid rgba(255, 255, 255, 0.07);
+    @apply inline-flex items-center justify-center gap-2 px-4 min-h-10 rounded-lg font-semibold text-sm text-slate-100 transition-colors;
+    background: var(--bsi-accent-soft);
   }
   .v1-btn-secondary:hover:not(:disabled) {
-    background: rgba(71, 85, 105, 0.5);
-    border-color: rgba(255, 255, 255, 0.14);
+    background: #cfdfe5;
   }
   .v1-btn-secondary:disabled {
     opacity: 0.5;
@@ -415,11 +508,11 @@ body {
   /* Button: Icon (square, 32×32) */
   .v1-btn-icon {
     @apply flex items-center justify-center w-8 h-8 rounded-lg transition-all;
-    background: rgba(71, 85, 105, 0.3);
-    color: #cbd5e1;
+    background: var(--bsi-accent-soft);
+    color: var(--bsi-text-secondary);
   }
   .v1-btn-icon:hover:not(:disabled) {
-    background: rgba(71, 85, 105, 0.5);
+    background: #cfdfe5;
   }
   .v1-btn-icon svg {
     width: 16px;
@@ -429,15 +522,16 @@ body {
   /* Input: Text, Date, Search, Select */
   .v1-input {
     @apply w-full px-3 py-2 rounded-lg text-sm text-slate-200 placeholder-slate-500 transition-all;
-    background: rgba(71, 85, 105, 0.3);
-    border: 1px solid rgba(255, 255, 255, 0.07);
+    background: #ffffff;
+    border: 1px solid var(--bsi-border-strong);
     font-family: var(--font-sans);
   }
+  /* An icon sits inside the field: the shorthand padding above would otherwise put the text under it. */
+  .relative > svg.absolute ~ :is(.v1-input, .bsi-control) { padding-left: 2.25rem; }
   .v1-input:focus {
     outline: none;
-    background: rgba(71, 85, 105, 0.4);
-    border-color: rgba(16, 185, 129, 0.5);
-    box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.1);
+    border-color: var(--bsi-accent);
+    box-shadow: 0 0 0 3px rgba(11, 92, 115, 0.16);
   }
   .v1-input::placeholder {
     @apply text-slate-500;
@@ -451,23 +545,23 @@ body {
     @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-xs font-bold transition-colors;
   }
   .v1-badge-s, .v1-badge-elite, .v1-badge-strong {
-    background: rgba(16, 185, 129, 0.15);
-    border-color: rgba(16, 185, 129, 0.4);
+    background: var(--bsi-up-bg);
+    border-color: var(--bsi-up-border);
     @apply text-emerald-300;
   }
   .v1-badge-a, .v1-badge-high {
-    background: rgba(14, 165, 233, 0.15);
-    border-color: rgba(14, 165, 233, 0.4);
+    background: var(--bsi-info-bg);
+    border-color: var(--bsi-info-border);
     @apply text-sky-300;
   }
   .v1-badge-b, .v1-badge-medium {
-    background: rgba(245, 158, 11, 0.12);
-    border-color: rgba(245, 158, 11, 0.35);
+    background: var(--bsi-warn-bg);
+    border-color: var(--bsi-warn-border);
     @apply text-amber-300;
   }
   .v1-badge-c, .v1-badge-low {
-    background: rgba(71, 85, 105, 0.4);
-    border-color: rgba(71, 85, 105, 0.4);
+    background: var(--bsi-well);
+    border-color: var(--bsi-border);
     @apply text-slate-400;
   }
 
@@ -483,23 +577,12 @@ body {
   /* Stat pill: compact info display (label + value) */
   .v1-stat-pill {
     @apply flex flex-col gap-1 p-4 rounded-lg;
-    background: rgba(10, 11, 16, 0.65);
-    border: 1px solid rgba(255, 255, 255, 0.07);
-    border-top: 2px solid rgba(99, 102, 241, 0.7);
-  }
-  .v1-stat-pill-up {
-    border-top-color: rgba(16, 185, 129, 0.7);
-  }
-  .v1-stat-pill-down {
-    border-top-color: rgba(244, 63, 94, 0.7);
-  }
-  .v1-stat-pill-neutral {
-    border-top-color: rgba(245, 158, 11, 0.7);
+    background: var(--bsi-surface-1);
   }
 
   /* Tab navigation: horizontal tabs with v1 accent */
   .v1-tabs {
-    @apply flex gap-2 border-b border-slate-700/50 overflow-x-auto;
+    @apply flex gap-2 border-b border-slate-700 overflow-x-auto;
   }
   .v1-tab {
     @apply px-4 py-3 text-sm font-medium text-slate-400 border-b-2 border-transparent transition-colors cursor-pointer;
@@ -513,7 +596,7 @@ body {
 
   /* Section divider */
   .v1-divider {
-    @apply my-6 h-px bg-gradient-to-r from-transparent via-slate-600/50 to-transparent;
+    @apply my-6 h-px bg-slate-800;
   }
 
   /* Grid layout for data tiles */
@@ -538,39 +621,8 @@ body {
   }
 
   /* ─── Modern Surface Classes ───────────────────────── */
-  .surface {
-    background: var(--bsi-surface-1);
-    backdrop-filter: blur(14px) saturate(140%);
-    -webkit-backdrop-filter: blur(14px) saturate(140%);
-    border: 1px solid var(--bsi-border);
-    box-shadow: var(--bsi-shadow-sm);
-    border-radius: var(--bsi-radius-md);
-  }
-  .surface-elevated {
-    background: var(--bsi-surface-2);
-    backdrop-filter: blur(20px) saturate(160%);
-    -webkit-backdrop-filter: blur(20px) saturate(160%);
-    border: 1px solid var(--bsi-border-strong);
-    box-shadow: var(--bsi-shadow-md);
-    border-radius: var(--bsi-radius-md);
-  }
-  .surface-floating {
-    background: var(--bsi-surface-3);
-    backdrop-filter: blur(24px) saturate(180%);
-    -webkit-backdrop-filter: blur(24px) saturate(180%);
-    border: 1px solid var(--bsi-border-stronger);
-    box-shadow: var(--bsi-shadow-lg);
-    border-radius: var(--bsi-radius-lg);
-  }
-  .surface-up    { border-top: 2px solid var(--bsi-up-border); }
-  .surface-down  { border-top: 2px solid var(--bsi-down-border); }
-  .surface-warn  { border-top: 2px solid var(--bsi-warn-border); }
-  .surface-accent { border-top: 2px solid var(--bsi-accent); opacity: 0.5; }
-    .surface:hover, .surface-elevated:hover {
-    box-shadow: var(--bsi-shadow-md);
-    transform: translateY(-2px);
-    transition: all 200ms ease-out;
-  }
+  .surface, .surface-elevated { background: var(--bsi-surface-1); border: 1px solid var(--bsi-border); border-radius: var(--bsi-radius-md); }
+  .surface-floating { background: var(--bsi-surface-1); border: 1px solid var(--bsi-border-strong); box-shadow: var(--bsi-shadow-lg); border-radius: var(--bsi-radius-md); }
 
   /* ─── Modern Typography ────────────────────────────────────────────── */
   .text-display { font-family: var(--font-display); }
@@ -580,8 +632,8 @@ body {
   .h1-page { font-size: 28px; font-weight: 700; line-height: 1.2; }
   .h2-section { font-size: 20px; font-weight: 600; line-height: 1.3; }
   .h3-card { font-size: 14px; font-weight: 600; line-height: 1.4; }
-  .text-body { font-size: 13px; line-height: 1.6; }
-  .text-caption { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; }
+  .text-body { font-size: 14px; line-height: 1.55; }
+  .text-caption { font-size: 12px; font-weight: 500; }
   .text-data-value { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
   .text-data-price { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
   .text-data-price-lg { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -594,31 +646,28 @@ body {
   .text-muted { color: var(--bsi-text-muted); }
 
   /* ─── Keyframe Animations ──────────────────────────────────────────── */
-  @keyframes v1-card-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
   @keyframes v1-price-up { 0% { transform: scale(1); } 50% { transform: scale(1.08); } 100% { transform: scale(1); } }
   @keyframes v1-price-down { 0% { transform: scale(1); } 50% { transform: scale(1.08); } 100% { transform: scale(1); } }
   @keyframes v1-pulse-live { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
   .animate-price-up { animation: v1-price-up 0.4s ease-out; }
   .animate-price-down { animation: v1-price-down 0.4s ease-out; }
   .animate-pulse-live { animation: v1-pulse-live 1.5s ease-in-out infinite; }
-  .animate-card-in { animation: v1-card-in 0.3s ease-out; }
 
   @media (prefers-reduced-motion: reduce) {
-    .surface, .surface-elevated, .surface:hover, .surface-elevated:hover { animation: none !important; transition: none !important; transform: none !important; }
-    .animate-price-up, .animate-price-down, .animate-pulse-live, .animate-card-in { animation: none !important; }
+    .animate-price-up, .animate-price-down, .animate-pulse-live { animation: none !important; }
   }
 
   /* ─── Modern Tab Bar ───────────────────────────────────────────────── */
   .bsi-tabs { @apply flex gap-2 border-b border-[var(--bsi-border)] overflow-x-auto mb-4; }
   .bsi-tab {
-    @apply px-4 py-2.5 text-[12px] font-medium rounded-t-[var(--bsi-radius-sm)]
+    @apply px-4 py-2.5 text-sm font-medium rounded-t-[var(--bsi-radius-sm)]
            text-[var(--bsi-text-muted)] hover:text-[var(--bsi-text-secondary)]
            transition-all duration-200 ease-out cursor-pointer border-b-2 border-transparent;
   }
   .bsi-tab:hover:not(.bsi-tab-active) { @apply text-[var(--bsi-text-secondary)]; }
   .bsi-tab-active { @apply text-[var(--bsi-accent)] border-b-[var(--bsi-accent)] font-semibold; }
   .bsi-tab-count {
-    @apply ml-2 text-[10px] font-bold text-[var(--bsi-text-caption)] bg-[var(--bsi-border-strong)] px-1.5 py-0.5 rounded-full;
+    @apply ml-2 text-xs font-semibold text-[var(--bsi-text-caption)] bg-[var(--bsi-border-strong)] px-1.5 py-0.5 rounded-full;
   }
 
   /* ─── Modern KPI Tile ──────────────────────────────────────────────── */
@@ -627,23 +676,15 @@ body {
            bg-[var(--bsi-surface-1)] border border-[var(--bsi-border)]
            transition-all duration-200 ease-out;
   }
-  .bsi-kpi:hover { @apply transform -translate-y-0.5; box-shadow: var(--bsi-shadow-md); }
-  .bsi-kpi-label {
-    @apply text-[10px] font-semibold text-[var(--bsi-text-muted)]
-           font-display uppercase tracking-widest;
+    .bsi-kpi-label {
+    @apply text-[13px] font-medium text-[var(--bsi-text-muted)];
   }
   .bsi-kpi-value { @apply text-[18px] font-bold tabular-nums; }
-  .bsi-kpi-sub { @apply text-[11px] text-[var(--bsi-text-caption)] font-medium; }
-  .bsi-kpi.bsi-kpi-up { border-top: 2px solid var(--bsi-up-border); }
-  .bsi-kpi.bsi-kpi-down { border-top: 2px solid var(--bsi-down-border); }
-  .bsi-kpi.bsi-kpi-warn { border-top: 2px solid var(--bsi-warn-border); }
-  .bsi-kpi.bsi-kpi-accent { border-top: 2px solid var(--bsi-accent); }
+  .bsi-kpi-sub { @apply text-xs text-[var(--bsi-text-caption)] font-medium; }
 
-  .bsi-intel-hero { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.5rem; padding: clamp(1.25rem, 3vw, 2.5rem); border: 1px solid var(--bsi-border); border-left: 3px solid var(--bsi-accent); border-radius: var(--bsi-radius-lg); background: linear-gradient(110deg, var(--bsi-accent-soft), transparent 65%), var(--bsi-surface-1); }
-  .bsi-intel-eyebrow { color: var(--bsi-accent); font-size: 10px; font-weight: 700; letter-spacing: .18em; }
   .bsi-intel-panel { padding: clamp(1rem, 2vw, 1.5rem); border: 1px solid var(--bsi-border); border-radius: var(--bsi-radius-lg); background: var(--bsi-surface-1); }
-  .bsi-intel-note { color: var(--bsi-text-secondary); font-size: 12px; line-height: 1.7; }
-  .bsi-control { min-height: 38px; padding: 8px 12px; border: 1px solid var(--bsi-border-strong); border-radius: var(--bsi-radius-sm); background: var(--bsi-surface-2); color: var(--bsi-text-primary); font-size: 12px; color-scheme: dark; max-width: 100%; }
+  .bsi-intel-note { color: var(--bsi-text-secondary); font-size: 13px; line-height: 1.6; }
+  .bsi-control { min-height: 38px; padding: 8px 12px; border: 1px solid var(--bsi-border-strong); border-radius: var(--bsi-radius-sm); background: var(--bsi-surface-2); color: var(--bsi-text-primary); font-size: 13px; max-width: 100%; }
   .bsi-action { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 38px; padding: 8px 14px; border: 1px solid var(--bsi-accent); border-radius: var(--bsi-radius-sm); color: var(--bsi-accent); font-size: 12px; }
   .bsi-action:disabled { opacity: .5; cursor: wait; }
   .bsi-news-card { min-width: 0; padding: 1.25rem; border: 1px solid var(--bsi-border); border-radius: var(--bsi-radius-md); background: var(--bsi-surface-2); }
@@ -653,7 +694,7 @@ body {
 
   /* ─── Data Health Chip ─────────────────────────────────────────────── */
   .bsi-healthchip {
-    @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-medium font-display uppercase tracking-wider;
+    @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium;
   }
   .bsi-healthchip-fresh { @apply bg-[var(--bsi-up-bg)] text-[var(--bsi-up)] border border-[var(--bsi-up-border)]; }
   .bsi-healthchip-stale { @apply bg-[var(--bsi-warn-bg)] text-[var(--bsi-warn)] border border-[var(--bsi-warn-border)]; }
@@ -661,7 +702,7 @@ body {
 
   /* ─── Badge Variants ───────────────────────────────────────────────── */
   .bsi-badge {
-    @apply inline-flex items-center px-2 py-0.5 rounded-[var(--bsi-radius-full)] text-[10px] font-semibold uppercase tracking-wider;
+    @apply inline-flex items-center px-2 py-0.5 rounded-[var(--bsi-radius-full)] text-xs font-semibold;
   }
   .bsi-badge-elite { @apply bg-[var(--bsi-up-bg)] text-[var(--bsi-up)] border border-[var(--bsi-up-border)]; }
   .bsi-badge-high { @apply bg-[var(--bsi-info-bg)] text-[var(--bsi-info)] border border-[var(--bsi-info-border)]; }
@@ -670,15 +711,15 @@ body {
   .bsi-badge-neutral { @apply bg-[var(--bsi-border)] text-[var(--bsi-text-caption)]; }
 
   /* ─── Correlation heatmap cells ────────────────────────────────────── */
-  .bsi-corr-high { background: rgba(244, 63, 94, 0.22); }
-  .bsi-corr-mid { background: rgba(245, 158, 11, 0.14); }
-  .bsi-corr-low { background: rgba(16, 185, 129, 0.14); }
-  .bsi-corr-self { background: rgba(148, 163, 184, 0.10); }
+  .bsi-corr-high { background: #f0c6c1; }
+  .bsi-corr-mid { background: #f5e6c8; }
+  .bsi-corr-low { background: #d3e9dd; }
+  .bsi-corr-self { background: #eef2f4; }
   .bsi-corr-none { color: var(--bsi-text-muted); }
 
   /* Page container: standard padding + max-width */
   .v1-page {
-    @apply w-full max-w-full p-4 md:p-6 space-y-6;
+    @apply w-full max-w-[1440px] mx-auto p-4 md:px-8 md:py-7 space-y-6;
   }
 
   /* Section container within a page */
@@ -691,10 +732,10 @@ body {
     @apply flex items-start justify-between gap-4 flex-wrap;
   }
   .v1-header-left {
-    @apply flex-1 min-w-0;
+    @apply flex-1 min-w-0 basis-full md:basis-0;
   }
   .v1-header-actions {
-    @apply flex items-center gap-2;
+    @apply flex flex-wrap items-center gap-2;
   }
 
   /* Empty state messaging */

@@ -142,7 +142,7 @@ export function EarningsPulseDeskPage({
         <div className="overflow-x-auto">
           <table className="min-w-full text-sm">
             <thead>
-              <tr className="border-b border-[var(--v5-border)] text-left text-xs uppercase tracking-wide text-[var(--v5-muted)]">
+              <tr className="border-b border-[var(--v5-border)] text-left text-xs text-[var(--v5-muted)] sentence">
                 <th className="px-3 py-2">Symbol</th>
                 <th className="px-3 py-2">Company</th>
                 <th className="px-3 py-2">Change %</th>
@@ -162,7 +162,7 @@ export function EarningsPulseDeskPage({
                         title="Open stock intelligence"
                       >
                         <div>{s(row.companyName, sym || '—')}</div>
-                        <div className="text-[11px] font-medium text-[var(--v5-muted)]">{sym || '—'}</div>
+                        <div className="text-[12.5px] font-medium text-[var(--v5-muted)]">{sym || '—'}</div>
                       </button>
                     </td>
                     <td className="px-3 py-2 text-[var(--v5-ink-soft)]">{s(row.companyName, '—')}</td>
@@ -187,7 +187,7 @@ export function EarningsPulseDeskPage({
 function MetricCard({ label, value, toneClass = 'text-[var(--v5-ink)]' }: { label: string; value: string; toneClass?: string }) {
   return (
     <div className="rounded-2xl border border-[var(--v5-border)] bg-[var(--v5-surface-2)] p-3">
-      <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--v5-muted)]"><TermText>{label}</TermText></div>
+      <div className="text-[12.5px] font-semibold text-[var(--v5-muted)] sentence"><TermText>{label}</TermText></div>
       <div className={`mt-1 text-lg font-bold ${toneClass}`}>{value}</div>
     </div>
   );

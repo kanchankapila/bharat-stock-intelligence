@@ -1,5 +1,6 @@
 import React from 'react';
 import { trpc } from '../lib/trpc';
+import { tileColour } from './charts/market';
 import { V1PageFrame } from './v1/V1PageFrame';
 import { QueryError } from './IntelligenceQueryError';
 import { DataTable, type Column } from './DataTable';
@@ -90,18 +91,6 @@ export function layout(items: MapCell[], x: number, y: number, w: number, h: num
   }
 }
 
-// Diverging scale around 0: deep rose at <= -2%, deep emerald at >= +2%, neutral at 0.
-export function heatColor(changePct: number): string {
-  const clamped = Math.max(-2, Math.min(2, changePct));
-  const t = Math.abs(clamped) / 2;
-  if (clamped >= 0) {
-    const g = Math.round(70 + 115 * t);
-    return `rgba(16, ${g}, 129, ${(0.22 + 0.55 * t).toFixed(3)})`;
-  }
-  const r = Math.round(120 + 124 * t);
-  return `rgba(${r}, 63, 94, ${(0.22 + 0.55 * t).toFixed(3)})`;
-}
-
 function Treemap({ cells, height, onSelect }: { cells: MapCell[]; height: number; onSelect?: (c: MapCell) => void }) {
   const [hover, setHover] = React.useState<MapCell | null>(null);
   const rects = React.useMemo(() => {
@@ -141,18 +130,18 @@ function Treemap({ cells, height, onSelect }: { cells: MapCell[]; height: number
                 top: `${r.y}%`,
                 width: `${wPct}%`,
                 height: `${hPct}%`,
-                background: heatColor(r.cell.changePct),
+                background: tileColour(r.cell.changePct),
               }}
-              className="absolute overflow-hidden border border-black/30 p-1.5 text-left transition-[filter] hover:brightness-125 focus-visible:brightness-125"
+              className="absolute overflow-hidden border border-white p-1.5 text-left transition-[filter] hover:brightness-110 focus-visible:brightness-110"
             >
               {showLabel && (
                 <>
-                  <span className="block truncate text-[10px] font-semibold leading-tight text-white">{r.cell.name}</span>
-                  <span className="block font-mono text-[10px] leading-tight text-white/80">
+                  <span className="block truncate text-[12px] font-semibold leading-tight text-white">{r.cell.name}</span>
+                  <span className="block font-mono text-[12px] leading-tight text-white">
                     {r.cell.changePct >= 0 ? '+' : ''}{r.cell.changePct.toFixed(2)}%
                   </span>
                   {hPct > 14 && (
-                    <span className="block font-mono text-[9px] leading-tight text-white/60">
+                    <span className="block font-mono text-[11px] leading-tight text-white">
                       {(areaShare * 100).toFixed(1)}% of cap
                     </span>
                   )}
@@ -169,8 +158,8 @@ function Treemap({ cells, height, onSelect }: { cells: MapCell[]; height: number
             <span
               key={v}
               title={`${v > 0 ? '+' : ''}${v}%`}
-              className="inline-block h-3 w-6 rounded-sm border border-black/30"
-              style={{ background: heatColor(v) }}
+              className="inline-block h-3 w-6 rounded-sm"
+              style={{ background: tileColour(v) }}
             />
           ))}
           <span className="bsi-intel-note">Up</span>
@@ -179,7 +168,7 @@ function Treemap({ cells, height, onSelect }: { cells: MapCell[]; height: number
       </div>
       {hover && (
         <p className="bsi-intel-note mt-2">
-          <span className="text-white font-semibold">{hover.name}</span> — market cap ₹{Math.round(hover.mktcap).toLocaleString('en-IN')} Cr
+          <span className="text-ink font-semibold">{hover.name}</span> — market cap ₹{Math.round(hover.mktcap).toLocaleString('en-IN')} Cr
           {totalCap > 0 && ` (${((hover.mktcap / totalCap) * 100).toFixed(1)}% of the mapped universe)`}, session move {hover.changePct >= 0 ? '+' : ''}{hover.changePct.toFixed(2)}%.
         </p>
       )}
@@ -228,16 +217,9 @@ export default function MarketMapPage() {
   const selectedName = INDEX_CHOICES.find(i => i.id === indId)?.name ?? indId;
 
   return (
-    <V1PageFrame title="Market Map" kicker="SECTOR TREEMAP · CAP-WEIGHTED · LIVE">
+    <V1PageFrame title="Market Map" description="Each box is a sector, sized by market value and coloured by today’s move.">
       <div className="space-y-6">
-        <div className="bsi-intel-hero">
-          <div>
-            <span className="bsi-intel-eyebrow">07 / MARKET STRUCTURE</span>
-            <h2 className="font-display text-2xl sm:text-3xl mt-2">Where the money is moving.</h2>
-            <p className="bsi-intel-note mt-2">
-              Every sector mapped by market cap and coloured by its session move — the fastest read on breadth, concentration and rotation.
-            </p>
-          </div>
+        <div>
           <label className="bsi-intel-note">
             Index universe
             <select className="bsi-control block mt-2" value={indId} onChange={e => setIndId(e.target.value)}>
@@ -282,7 +264,7 @@ export default function MarketMapPage() {
         </div>
 
         {!query.isLoading && cells.length > 0 && (
-          <div className="grid gap-4 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
             <div className="bsi-intel-panel lg:col-span-1">
               <h3 className="font-display mb-3">Leadership</h3>
               <ul className="space-y-2">
@@ -307,7 +289,7 @@ export default function MarketMapPage() {
                 ))}
               </ul>
             </div>
-            <div className="bsi-intel-panel lg:col-span-2">
+            <div className="bsi-intel-panel min-w-0 lg:col-span-2">
               <h3 className="font-display mb-3">Sector detail</h3>
               <DataTable data={tableRows} columns={SECTOR_COLUMNS} searchable searchKeys={['name']} rowKey={r => String(r.name)} emptyMessage="No sector rows returned." />
             </div>

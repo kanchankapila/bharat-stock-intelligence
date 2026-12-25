@@ -99,7 +99,7 @@ function ScoreBar({ score }: { score: number }) {
       <div className="flex-1 h-1.5 bg-slate-800 rounded-full overflow-hidden">
         <div className={cn('h-full rounded-full transition-all', color)} style={{ width: `${pct}%` }} />
       </div>
-      <span className={cn('text-xs font-black tabular-nums w-6 text-right', score >= 7 ? 'text-emerald-400' : score >= 4 ? 'text-amber-400' : 'text-slate-400')}>
+      <span className={cn('text-xs font-bold tabular-nums w-6 text-right', score >= 7 ? 'text-emerald-400' : score >= 4 ? 'text-amber-400' : 'text-slate-400')}>
         {score}
       </span>
     </div>
@@ -110,7 +110,7 @@ function SignalPill({ sig }: { sig: TechSignal }) {
   const m = SIG_META[sig.type];
   if (!m) return null;
   return (
-    <span className={cn('v1-badge text-[10px]', m.bg, m.color)}>
+    <span className={cn('v1-badge text-[12px]', m.bg, m.color)}>
       <span className={cn('w-1.5 h-1.5 rounded-full shrink-0', STRENGTH_DOT[sig.strength])} />
       {m.short}
     </span>
@@ -151,7 +151,7 @@ function TimeframeReturnsCell({ symbol }: { symbol: string }) {
   }
 
   if (isLoading) {
-    return <div className="text-[10px] text-slate-500 animate-pulse py-1">Loading...</div>;
+    return <div className="text-[12px] text-slate-500 animate-pulse py-1">Loading...</div>;
   }
 
   if (!trendlyneTa?.body?.parameters?.price_analysis) {
@@ -179,28 +179,28 @@ function TimeframeReturnsCell({ symbol }: { symbol: string }) {
   const y1 = findReturn('1 Year');
 
   return (
-    <div ref={containerRef} className="flex items-center gap-2.5 text-[10px] tabular-nums whitespace-nowrap">
+    <div ref={containerRef} className="flex items-center gap-2.5 text-[12px] tabular-nums whitespace-nowrap">
       {w1 && (
         <span className="flex flex-col">
-          <span className="text-[7.5px] text-slate-500 font-display uppercase tracking-wider font-bold">1W</span>
+          <span className="text-[11px] text-slate-500 font-display font-bold sentence">1W</span>
           <span className={w1.color}>{w1.formatted}</span>
         </span>
       )}
       {m1 && (
         <span className="flex flex-col">
-          <span className="text-[7.5px] text-slate-500 font-display uppercase tracking-wider font-bold">1M</span>
+          <span className="text-[11px] text-slate-500 font-display font-bold sentence">1M</span>
           <span className={m1.color}>{m1.formatted}</span>
         </span>
       )}
       {m3 && (
         <span className="flex flex-col">
-          <span className="text-[7.5px] text-slate-500 font-display uppercase tracking-wider font-bold">3M</span>
+          <span className="text-[11px] text-slate-500 font-display font-bold sentence">3M</span>
           <span className={m3.color}>{m3.formatted}</span>
         </span>
       )}
       {y1 && (
         <span className="flex flex-col">
-          <span className="text-[7.5px] text-slate-500 font-display uppercase tracking-wider font-bold">1Y</span>
+          <span className="text-[11px] text-slate-500 font-display font-bold sentence">1Y</span>
           <span className={y1.color}>{y1.formatted}</span>
         </span>
       )}
@@ -230,8 +230,8 @@ function ExpandedRow({ r, onSelectStock }: { r: SignalRow; onSelectStock: (s: st
               if (!m) return null;
               return (
                 <div key={i} className={cn('rounded-lg border px-3 py-2 flex items-start gap-3', m.bg)}>
-                  <span className={cn('text-[10px] font-black font-display uppercase tracking-wider shrink-0 mt-0.5', m.color)}>{m.label}</span>
-                  <span className={cn('text-[10px] font-bold font-display uppercase tracking-wider shrink-0 mt-0.5', STRENGTH_COLOR[s.strength])}>{s.strength}</span>
+                  <span className={cn('text-[12px] font-bold font-display sentence shrink-0 mt-0.5', m.color)}>{m.label}</span>
+                  <span className={cn('text-[12px] font-bold font-display sentence shrink-0 mt-0.5', STRENGTH_COLOR[s.strength])}>{s.strength}</span>
                   <span className="text-xs text-slate-400">{s.detail}</span>
                 </div>
               );
@@ -247,12 +247,12 @@ function ExpandedRow({ r, onSelectStock }: { r: SignalRow; onSelectStock: (s: st
           ) : trendlyneTa?.body?.parameters?.price_analysis ? (
             <div className="v1-card p-3 space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-[9px] font-black text-slate-400 font-display uppercase tracking-widest flex items-center gap-1.5">
+                <span className="text-[11px] font-bold text-slate-400 font-display sentence flex items-center gap-1.5">
                   <TrendingUp className="w-3.5 h-3.5 text-indigo-400" />
                   Trendlyne Performance Returns ({trendlyneTa.body.parameters.beta_benchmark_index || 'NIFTY 50'})
                 </span>
                 {trendlyneTa.body.parameters.last_modified && (
-                  <span className="text-[8px] text-slate-500">
+                  <span className="text-[11px] text-slate-500">
                     Updated: {trendlyneTa.body.parameters.last_modified}
                   </span>
                 )}
@@ -270,9 +270,9 @@ function ExpandedRow({ r, onSelectStock }: { r: SignalRow; onSelectStock: (s: st
                       key={idx}
                       className="v1-stat-pill flex-shrink-0 min-w-[80px] p-2 justify-between"
                     >
-                      <span className="text-[8px] font-bold text-slate-500 font-display uppercase tracking-wider">{item.name}</span>
+                      <span className="text-[11px] font-bold text-slate-500 font-display sentence">{item.name}</span>
                       <span className={cn(
-                        "text-[11px] font-black italic mt-0.5",
+                        "text-[12.5px] font-bold mt-0.5",
                         isPositive ? "text-emerald-400" : isNegative ? "text-rose-400" : "text-slate-350"
                       )}>
                         {isPositive ? '+' : ''}{changePctFormatted}%
@@ -285,7 +285,7 @@ function ExpandedRow({ r, onSelectStock }: { r: SignalRow; onSelectStock: (s: st
               {trendlyneTa.body.parameters.price_insight && trendlyneTa.body.parameters.price_insight.length > 0 && (
                 <div className="space-y-1 pt-1.5 border-t border-slate-800/40">
                   {trendlyneTa.body.parameters.price_insight.slice(0, 3).map((insight: any, idx: number) => (
-                    <div key={idx} className={cn("text-[9px] px-2 py-0.5 rounded border flex items-center gap-1.5", 
+                    <div key={idx} className={cn("text-[11px] px-2 py-0.5 rounded border flex items-center gap-1.5", 
                       insight.color === 'positive' ? "bg-emerald-500/5 border-emerald-500/10 text-emerald-400" :
                       insight.color === 'negative' ? "bg-rose-500/5 border-rose-500/10 text-rose-400" :
                       "bg-slate-900 border-slate-800 text-slate-400"
@@ -313,7 +313,7 @@ function ExpandedRow({ r, onSelectStock }: { r: SignalRow; onSelectStock: (s: st
               { label: 'News Sent', value: r.news_sentiment_score != null ? `${r.news_sentiment_score >= 0 ? '+' : ''}${r.news_sentiment_score.toFixed(2)}` : '0.00' },
             ].map(({ label, value }) => (
               <div key={label} className="v1-stat-pill p-2 text-center items-center">
-                <div className="text-[9px] font-bold font-display uppercase tracking-wider text-slate-400 mb-0.5"><TermText>{label}</TermText></div>
+                <div className="text-[11px] font-bold font-display sentence text-slate-400 mb-0.5"><TermText>{label}</TermText></div>
                 <div className="text-xs font-bold text-slate-200">{value ?? '—'}</div>
               </div>
             ))}
@@ -322,30 +322,30 @@ function ExpandedRow({ r, onSelectStock }: { r: SignalRow; onSelectStock: (s: st
           {/* AI insight */}
           {r.ai_insight && (
             <div className="bg-indigo-500/5 border border-indigo-500/20 rounded-xl p-3 space-y-2">
-              <p className="text-xs font-bold text-indigo-400 font-display uppercase tracking-wider">AI Analysis</p>
+              <p className="text-xs font-bold text-indigo-400 font-display sentence">AI Analysis</p>
               <p className="text-sm text-slate-300 leading-relaxed">{r.ai_insight}</p>
               <div className="grid grid-cols-3 gap-2 mt-2">
                 {r.entry_zone && (
                   <div className="v1-stat-pill v1-stat-pill-up p-2 text-center items-center">
-                    <div className="text-[9px] font-bold text-emerald-500 font-display uppercase tracking-wider">Entry</div>
+                    <div className="text-[11px] font-bold text-emerald-500 font-display sentence">Entry</div>
                     <div className="text-xs text-emerald-300 font-bold mt-0.5">{r.entry_zone}</div>
                   </div>
                 )}
                 {r.stop_loss && (
                   <div className="v1-stat-pill v1-stat-pill-down p-2 text-center items-center">
-                    <div className="text-[9px] font-bold text-rose-500 font-display uppercase tracking-wider">Stop Loss</div>
+                    <div className="text-[11px] font-bold text-rose-500 font-display sentence">Stop Loss</div>
                     <div className="text-xs text-rose-300 font-bold mt-0.5">{r.stop_loss}</div>
                   </div>
                 )}
                 {r.targets && (
                   <div className="v1-stat-pill p-2 text-center items-center bg-sky-500/10 border-sky-500/20">
-                    <div className="text-[9px] font-bold text-sky-500 font-display uppercase tracking-wider">Targets</div>
+                    <div className="text-[11px] font-bold text-sky-500 font-display sentence">Targets</div>
                     <div className="text-xs text-sky-300 font-bold mt-0.5">{r.targets}</div>
                   </div>
                 )}
               </div>
               {(r.setup_quality || r.time_horizon) && (
-                <div className="flex items-center gap-3 text-[10px] text-slate-400">
+                <div className="flex items-center gap-3 text-[12px] text-slate-400">
                   {r.setup_quality && <span>Quality: <span className="text-slate-300 font-bold">{r.setup_quality}</span></span>}
                   {r.time_horizon  && <span>Horizon: <span className="text-slate-300 font-bold">{r.time_horizon}</span></span>}
                 </div>
@@ -386,7 +386,7 @@ function FilterPanel({ filters, onChange, onClose }: {
       </div>
 
       <div>
-        <label className="text-[10px] font-bold font-display uppercase tracking-wider text-slate-400">Min Score: {local.minScore}</label>
+        <label className="text-[12px] font-bold font-display text-slate-400 sentence">Min Score: {local.minScore}</label>
         <input type="range" min={1} max={10} value={local.minScore}
           onChange={e => setLocal(p => ({ ...p, minScore: +e.target.value }))}
           className="w-full mt-1 accent-indigo-500"
@@ -394,7 +394,7 @@ function FilterPanel({ filters, onChange, onClose }: {
       </div>
 
       <div>
-        <label className="text-[10px] font-bold font-display uppercase tracking-wider text-slate-400 block mb-2">Signal Types</label>
+        <label className="text-[12px] font-bold font-display text-slate-400 block mb-2 sentence">Signal Types</label>
         <div className="flex flex-wrap gap-1.5">
           {allTypes.map(t => {
             const m = SIG_META[t];
@@ -407,7 +407,7 @@ function FilterPanel({ filters, onChange, onClose }: {
                   const next = cur.includes(t) ? cur.filter(x => x !== t) : [...cur, t];
                   return { ...p, signalTypes: next.length === allTypes.length ? [] : next };
                 })}
-                className={cn('px-2 py-0.5 rounded-md border text-[10px] font-bold transition-all',
+                className={cn('px-2 py-0.5 rounded-md border text-[12px] font-bold transition-all',
                   active ? cn(m.bg, m.color) : 'bg-slate-800 border-slate-800/30 text-slate-400'
                 )}
               >{m.short}</button>
@@ -424,7 +424,7 @@ function FilterPanel({ filters, onChange, onClose }: {
       </div>
 
       <div>
-        <label className="text-[10px] font-bold font-display uppercase tracking-wider text-slate-400">
+        <label className="text-[12px] font-bold font-display text-slate-400 sentence">
           Min Volume Ratio: {local.minVolumeRatio.toFixed(1)}×
         </label>
         <input type="range" min={1} max={5} step={0.5} value={local.minVolumeRatio}
@@ -451,7 +451,7 @@ function SortTh({ label, sortKey, sort, onSort }: {
 }) {
   const active = sort.key === sortKey;
   return (
-    <th className="text-left py-2 px-3 text-[10px] font-bold font-display uppercase tracking-wider text-slate-400 cursor-pointer hover:text-slate-300 select-none whitespace-nowrap"
+    <th className="text-left py-2 px-3 text-[12px] font-bold font-display text-slate-400 cursor-pointer hover:text-slate-300 select-none whitespace-nowrap sentence"
       onClick={() => onSort(sortKey)}>
       <span className="flex items-center gap-1">
         {label}
@@ -546,7 +546,7 @@ export function DailySignals({ onSelectStock, watchlist = [], onToggleWatchlist 
               : 'Scan runs every 30 minutes in market hours and again in the evening'}
           </p>
         </div>
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2">
           {prog?.isRunning && (
             <div className="v1-badge text-xs bg-amber-500/10 border-amber-500/20 text-amber-400">
               <Loader2 className="w-3 h-3 animate-spin" />
@@ -558,12 +558,12 @@ export function DailySignals({ onSelectStock, watchlist = [], onToggleWatchlist 
             className={cn('flex items-center gap-2 px-3 py-1.5 rounded-xl text-sm font-bold border transition-colors',
               showFilters || activeFilterCount > 0
                 ? 'bg-indigo-600/20 border-indigo-500/40 text-indigo-300'
-                : 'bg-slate-800 border-slate-800/30 text-slate-400 hover:text-white'
+                : 'bg-slate-800 border-slate-800/30 text-slate-400 hover:text-ink'
             )}
           >
             <SlidersHorizontal className="w-4 h-4" />
             Filters {activeFilterCount > 0 && (
-              <span className="bg-indigo-500 text-white rounded-full w-4 h-4 flex items-center justify-center text-[10px]">{activeFilterCount}</span>
+              <span className="bg-indigo-500 text-white rounded-full w-4 h-4 flex items-center justify-center text-[12px]">{activeFilterCount}</span>
             )}
           </button>
           <button onClick={() => { refetch(); refetchStatus(); }} className="v1-btn-icon">
@@ -574,7 +574,7 @@ export function DailySignals({ onSelectStock, watchlist = [], onToggleWatchlist 
             className={cn('flex items-center gap-2 px-3 py-1.5 rounded-xl text-sm font-bold border transition-colors',
               showSector
                 ? 'bg-violet-600/20 border-violet-500/40 text-violet-300'
-                : 'bg-slate-800 border-slate-800/30 text-slate-400 hover:text-white'
+                : 'bg-slate-800 border-slate-800/30 text-slate-400 hover:text-ink'
             )}
           >
             <Activity className="w-4 h-4" />
@@ -585,7 +585,7 @@ export function DailySignals({ onSelectStock, watchlist = [], onToggleWatchlist 
             className={cn('flex items-center gap-2 px-3 py-1.5 rounded-xl text-sm font-bold border transition-colors',
               showWinRates
                 ? 'bg-emerald-600/20 border-emerald-500/40 text-emerald-300'
-                : 'bg-slate-800 border-slate-800/30 text-slate-400 hover:text-white'
+                : 'bg-slate-800 border-slate-800/30 text-slate-400 hover:text-ink'
             )}
           >
             <BarChart2 className="w-4 h-4" />
@@ -647,14 +647,14 @@ export function DailySignals({ onSelectStock, watchlist = [], onToggleWatchlist 
       {/* Date selector */}
       {dates && dates.length > 1 && (
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-[10px] font-bold font-display uppercase tracking-wider text-slate-400">Date:</span>
+          <span className="text-[12px] font-bold font-display text-slate-400 sentence">Date:</span>
           {dates.slice(0, 7).map(d => (
             <button key={d}
               onClick={() => setSelectedDate(d === selectedDate ? undefined : d)}
               className={cn('px-3 py-1 rounded-lg text-xs font-bold border transition-colors',
                 d === (selectedDate ?? dates[0])
                   ? 'bg-indigo-600 border-indigo-500 text-white'
-                  : 'bg-slate-800 border-slate-800/30 text-slate-400 hover:text-white'
+                  : 'bg-slate-800 border-slate-800/30 text-slate-400 hover:text-ink'
               )}
             >{d}</button>
           ))}
@@ -669,14 +669,14 @@ export function DailySignals({ onSelectStock, watchlist = [], onToggleWatchlist 
               <BarChart2 className="w-4 h-4" />
               Scanner Universe Base Rate
             </p>
-            <p className="text-[10px] text-slate-400">Every stock the technical scanner grades, simulated as a long on actual prices</p>
+            <p className="text-[12px] text-slate-400">Every stock the technical scanner grades, simulated as a long on actual prices</p>
           </div>
 
           {/* signal_outcomes 'technical' rows are the daily full-universe grid (~2,150 stocks a day), each
               graded as a long whether its reading was bullish or bearish. Their win rate is what a random
               pick earns, not a recommendation's win rate; that lives on the dashboard and Edge Evidence. */}
           {winRates?.labelDefinition && (
-            <p className="text-[10px] leading-relaxed text-amber-300/80 border border-amber-500/20 bg-amber-500/5 rounded-lg px-2.5 py-1.5">
+            <p className="text-[12px] leading-relaxed text-amber-300/80 border border-amber-500/20 bg-amber-500/5 rounded-lg px-2.5 py-1.5">
               <span className="font-bold">This is a base rate, not a recommendation win rate.</span> Every stock the
               technical scanner grades each day (about 2,150) is simulated as a long from the next open, bullish or
               bearish alike; a win is a net <code>return_pct &gt; 0</code> after the resolver exit and costs, flat exits
@@ -723,10 +723,10 @@ export function DailySignals({ onSelectStock, watchlist = [], onToggleWatchlist 
                   if (!hd || hd.total === 0) return null;
                   return (
                     <div key={h} className="v1-card p-3">
-                      <p className="text-[10px] font-bold font-display uppercase tracking-wider text-slate-400 mb-2">{h}-Day Horizon</p>
+                      <p className="text-[12px] font-bold font-display text-slate-400 mb-2 sentence">{h}-Day Horizon</p>
                       <div className="flex items-center justify-between">
                         <span className="text-sm text-slate-400">{hd.total} trades</span>
-                        <span className={cn('text-lg font-black', hd.winRate >= 55 ? 'text-emerald-400' : hd.winRate >= 45 ? 'text-amber-400' : 'text-rose-400')}>
+                        <span className={cn('text-lg font-bold', hd.winRate >= 55 ? 'text-emerald-400' : hd.winRate >= 45 ? 'text-amber-400' : 'text-rose-400')}>
                           {hd.winRate.toFixed(1)}% profitable
                         </span>
                         <span className={cn('text-sm font-bold', hd.avgReturn >= 0 ? 'text-emerald-400' : 'text-rose-400')}>
@@ -741,7 +741,7 @@ export function DailySignals({ onSelectStock, watchlist = [], onToggleWatchlist 
               {/* By signal type */}
               {Object.keys(winRates.bySignalType).length > 0 && (
                 <div>
-                  <p className="text-[10px] font-bold font-display uppercase tracking-wider text-slate-400 mb-2">Net Profit Rate by Signal Type</p>
+                  <p className="text-[12px] font-bold font-display text-slate-400 mb-2 sentence">Net Profit Rate by Signal Type</p>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                     {(Object.entries(winRates.bySignalType) as [SignalType, { total: number; wins: number; winRate: number; avgReturn: number }][])
                       .sort((a, b) => b[1].winRate - a[1].winRate)
@@ -751,15 +751,15 @@ export function DailySignals({ onSelectStock, watchlist = [], onToggleWatchlist 
                         const wr = stats.winRate;
                         return (
                           <div key={type} className="flex items-center gap-3 bg-slate-900/40 rounded-lg border border-slate-800/50 px-3 py-2">
-                            <span className={cn('text-[10px] font-black min-w-[80px]', m.color)}>{m.short}</span>
+                            <span className={cn('text-[12px] font-bold min-w-[80px]', m.color)}>{m.short}</span>
                             <div className="flex-1 h-1.5 bg-slate-800 rounded-full overflow-hidden">
                               <div className={cn('h-full rounded-full', wr >= 55 ? 'bg-emerald-500' : wr >= 45 ? 'bg-amber-500' : 'bg-rose-500')}
                                 style={{ width: `${Math.min(wr, 100)}%` }} />
                             </div>
-                            <span className={cn('text-xs font-black w-12 text-right tabular-nums', wr >= 55 ? 'text-emerald-400' : wr >= 45 ? 'text-amber-400' : 'text-rose-400')}>
+                            <span className={cn('text-xs font-bold w-12 text-right tabular-nums', wr >= 55 ? 'text-emerald-400' : wr >= 45 ? 'text-amber-400' : 'text-rose-400')}>
                               {wr.toFixed(0)}%
                             </span>
-                            <span className="text-[10px] text-slate-400 w-12 text-right tabular-nums">n={stats.total}</span>
+                            <span className="text-[12px] text-slate-400 w-12 text-right tabular-nums">n={stats.total}</span>
                           </div>
                         );
                       })
@@ -771,18 +771,18 @@ export function DailySignals({ onSelectStock, watchlist = [], onToggleWatchlist 
               {/* By score bucket */}
               {Object.keys(winRates.byScoreBucket).length > 0 && (
                 <div>
-                  <p className="text-[10px] font-bold font-display uppercase tracking-wider text-slate-400 mb-2">Net Profit Rate by Signal Score</p>
+                  <p className="text-[12px] font-bold font-display text-slate-400 mb-2 sentence">Net Profit Rate by Signal Score</p>
                   <div className="grid grid-cols-3 gap-2">
                     {(['7-10', '4-6', '1-3'] as const).map(bucket => {
                       const b = winRates.byScoreBucket[bucket];
                       if (!b || b.total === 0) return null;
                       return (
                         <div key={bucket} className="v1-card p-3 text-center">
-                          <div className="text-[9px] font-bold font-display uppercase tracking-wider text-slate-400 mb-1">Score {bucket}</div>
-                          <div className={cn('text-lg font-black', b.winRate >= 55 ? 'text-emerald-400' : b.winRate >= 45 ? 'text-amber-400' : 'text-rose-400')}>
+                          <div className="text-[11px] font-bold font-display text-slate-400 mb-1 sentence">Score {bucket}</div>
+                          <div className={cn('text-lg font-bold', b.winRate >= 55 ? 'text-emerald-400' : b.winRate >= 45 ? 'text-amber-400' : 'text-rose-400')}>
                             {b.winRate.toFixed(0)}%
                           </div>
-                          <div className="text-[10px] text-slate-400 mt-0.5">{b.total} trades</div>
+                          <div className="text-[12px] text-slate-400 mt-0.5">{b.total} trades</div>
                         </div>
                       );
                     })}
@@ -802,7 +802,7 @@ export function DailySignals({ onSelectStock, watchlist = [], onToggleWatchlist 
               <Activity className="w-4 h-4" />
               Sector Momentum — Sympathy Play Radar
             </p>
-            <p className="text-[10px] text-slate-400">Sectors with most technical setups today · use to find sympathy stocks before they move</p>
+            <p className="text-[12px] text-slate-400">Sectors with most technical setups today · use to find sympathy stocks before they move</p>
           </div>
 
           {(!sectorStats || sectorStats.length === 0) && (
@@ -820,12 +820,12 @@ export function DailySignals({ onSelectStock, watchlist = [], onToggleWatchlist 
                 >
                   {/* Sector header */}
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-black text-slate-100 truncate">{sec.sector}</span>
+                    <span className="text-xs font-bold text-slate-100 truncate">{sec.sector}</span>
                     <div className="flex items-center gap-1.5 shrink-0">
                       {sec.hotFlag && (
-                        <span className="v1-badge bg-violet-500 border-violet-500 text-white">🔥 HOT</span>
+                        <span className="v1-badge bg-violet-500 border-violet-500 text-white">Hot</span>
                       )}
-                      <span className="v1-badge text-[10px] bg-violet-500/20 border-violet-500/40 text-violet-300">
+                      <span className="v1-badge text-[12px] bg-violet-500/20 border-violet-500/40 text-violet-300">
                         {sec.totalSignals} setups
                       </span>
                     </div>
@@ -833,14 +833,14 @@ export function DailySignals({ onSelectStock, watchlist = [], onToggleWatchlist 
 
                   {/* Avg score bar */}
                   <div className="flex items-center gap-2">
-                    <span className="text-[9px] text-slate-400 w-16 shrink-0">Avg score</span>
+                    <span className="text-[11px] text-slate-400 w-16 shrink-0">Avg score</span>
                     <div className="flex-1 h-1 bg-slate-800 rounded-full overflow-hidden">
                       <div
                         className={cn('h-full rounded-full', sec.avgScore >= 6 ? 'bg-emerald-500' : sec.avgScore >= 4 ? 'bg-amber-500' : 'bg-slate-600')}
                         style={{ width: `${sec.avgScore * 10}%` }}
                       />
                     </div>
-                    <span className={cn('text-[10px] font-black w-6 tabular-nums', sec.avgScore >= 6 ? 'text-emerald-400' : sec.avgScore >= 4 ? 'text-amber-400' : 'text-slate-400')}>
+                    <span className={cn('text-[12px] font-bold w-6 tabular-nums', sec.avgScore >= 6 ? 'text-emerald-400' : sec.avgScore >= 4 ? 'text-amber-400' : 'text-slate-400')}>
                       {sec.avgScore}
                     </span>
                   </div>
@@ -849,20 +849,20 @@ export function DailySignals({ onSelectStock, watchlist = [], onToggleWatchlist 
                   <div className="space-y-1">
                     {sec.topStocks.slice(0, 3).map(s => (
                       <div key={s.symbol}
-                        className="flex items-center gap-2 cursor-pointer hover:bg-white/5 rounded-lg px-1.5 py-1 transition-colors"
+                        className="flex items-center gap-2 cursor-pointer hover:bg-ink/5 rounded-lg px-1.5 py-1 transition-colors"
                         onClick={() => onSelectStock(s.symbol)}
                       >
                         <div className="min-w-0 flex-1">
-                          <span className="text-[11px] font-bold text-slate-200">{s.symbol}</span>
+                          <span className="text-[12.5px] font-bold text-slate-200">{s.symbol}</span>
                           {s.name && s.name !== s.symbol && (
-                            <span className="text-[9px] text-slate-400 ml-1 truncate hidden sm:inline">{s.name}</span>
+                            <span className="text-[11px] text-slate-400 ml-1 truncate hidden sm:inline">{s.name}</span>
                           )}
                         </div>
                         <div className="flex items-center gap-1 shrink-0">
-                          <span className={cn('text-[9px] font-bold', s.changePct == null ? 'text-slate-500' : s.changePct >= 0 ? 'text-emerald-400' : 'text-rose-400')}>
+                          <span className={cn('text-[11px] font-bold', s.changePct == null ? 'text-slate-500' : s.changePct >= 0 ? 'text-emerald-400' : 'text-rose-400')}>
                             {s.changePct == null ? '—' : `${s.changePct >= 0 ? '+' : ''}${s.changePct.toFixed(1)}%`}
                           </span>
-                          <span className={cn('v1-badge text-[9px]',
+                          <span className={cn('v1-badge text-[11px]',
                             s.score >= 7 ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-400' :
                             s.score >= 4 ? 'bg-amber-500/20 border-amber-500/40 text-amber-400' : 'bg-slate-700 border-slate-600 text-slate-400'
                           )}>{s.score}</span>
@@ -872,7 +872,7 @@ export function DailySignals({ onSelectStock, watchlist = [], onToggleWatchlist 
                           {s.signalTypes.slice(0, 2).map(t => {
                             const m = SIG_META[t as SignalType];
                             return m ? (
-                              <span key={t} className={cn('v1-badge text-[8px]', m.bg, m.color)}>
+                              <span key={t} className={cn('v1-badge text-[11px]', m.bg, m.color)}>
                                 {m.short}
                               </span>
                             ) : null;
@@ -883,7 +883,7 @@ export function DailySignals({ onSelectStock, watchlist = [], onToggleWatchlist 
                   </div>
 
                   {sec.highScoreCount > 0 && (
-                    <p className="text-[9px] text-emerald-400 font-bold">
+                    <p className="text-[11px] text-emerald-400 font-bold">
                       {sec.highScoreCount} stock{sec.highScoreCount > 1 ? 's' : ''} with score ≥ 7
                     </p>
                   )}
@@ -892,8 +892,8 @@ export function DailySignals({ onSelectStock, watchlist = [], onToggleWatchlist 
             </div>
           )}
 
-          <p className="text-[10px] text-slate-400">
-            💡 When a sector peer reports strong earnings/order win, other stocks in the same sector often move in sympathy within 1-2 sessions. Use this panel to front-run that rotation.
+          <p className="text-[12px] text-slate-400">
+            When a sector peer reports strong earnings/order win, other stocks in the same sector often move in sympathy within 1-2 sessions. Use this panel to front-run that rotation.
           </p>
         </div>
       )}
@@ -939,23 +939,23 @@ export function DailySignals({ onSelectStock, watchlist = [], onToggleWatchlist 
           <table className="w-full text-sm">
             <thead className="border-b border-slate-800/50">
               <tr>
-                <th className="text-left py-2 px-3 text-[10px] font-bold font-display uppercase tracking-wider text-slate-400 w-6">#</th>
+                <th className="text-left py-2 px-3 text-[12px] font-bold font-display text-slate-400 w-6 sentence">#</th>
                 <SortTh label="Symbol"   sortKey="symbol"       sort={sort} onSort={toggleSort} />
-                <th className="text-left py-2 px-3 text-[10px] font-bold font-display uppercase tracking-wider text-slate-400">Signals</th>
+                <th className="text-left py-2 px-3 text-[12px] font-bold font-display text-slate-400 sentence">Signals</th>
                 <SortTh label="Score"    sortKey="signal_score" sort={sort} onSort={toggleSort} />
                 <SortTh label="CMP"      sortKey="cmp"          sort={sort} onSort={toggleSort} />
                 <SortTh label="Chg%"     sortKey="change_pct"   sort={sort} onSort={toggleSort} />
-                <th className="text-left py-2 px-3 text-[10px] font-bold font-display uppercase tracking-wider text-slate-400">Trendlyne Returns</th>
+                <th className="text-left py-2 px-3 text-[12px] font-bold font-display text-slate-400 sentence">Trendlyne Returns</th>
                 <SortTh label="RSI"      sortKey="rsi"          sort={sort} onSort={toggleSort} />
                 <SortTh label="Vol Ratio" sortKey="volume_ratio" sort={sort} onSort={toggleSort} />
-                <th className="text-left py-2 px-3 text-[10px] font-bold font-display uppercase tracking-wider text-slate-400">SMA200</th>
+                <th className="text-left py-2 px-3 text-[12px] font-bold font-display text-slate-400 sentence">SMA200</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/40">
               {filtered.map((r, i) => (
                 <React.Fragment key={r.symbol}>
                   <tr
-                    className={cn('cursor-pointer transition-colors', expanded === r.symbol ? 'bg-white/[0.03]' : 'hover:bg-white/[0.02]')}
+                    className={cn('cursor-pointer transition-colors', expanded === r.symbol ? 'bg-ink/[0.03]' : 'hover:bg-ink/[0.02]')}
                     onClick={() => setExpanded(expanded === r.symbol ? null : r.symbol)}
                   >
                     <td className="py-2.5 px-3 text-slate-400 text-xs">{i + 1}</td>
@@ -988,11 +988,11 @@ export function DailySignals({ onSelectStock, watchlist = [], onToggleWatchlist 
                             onSelectStock(r.symbol);
                           }}
                         >
-                          <div className="font-black text-slate-100 group-hover/sym:text-indigo-400 transition-colors flex items-center gap-1 text-[11px] leading-tight">
+                          <div className="font-bold text-slate-100 group-hover/sym:text-indigo-400 transition-colors flex items-center gap-1 text-[12.5px] leading-tight">
                             {r.symbol}
                             <ArrowUpRight className="w-2.5 h-2.5 opacity-0 group-hover/sym:opacity-100 transition-opacity text-indigo-400" />
                           </div>
-                          {r.name && <div className="text-[9px] text-slate-400 font-bold font-display uppercase tracking-wider truncate max-w-[120px] mt-0.5 leading-none">{r.name}</div>}
+                          {r.name && <div className="text-[11px] text-slate-400 font-bold font-display sentence truncate max-w-[120px] mt-0.5 leading-none">{r.name}</div>}
                         </div>
                       </div>
                     </td>
@@ -1043,8 +1043,8 @@ export function DailySignals({ onSelectStock, watchlist = [], onToggleWatchlist 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
           {(Object.entries(SIG_META) as [SignalType, typeof SIG_META[SignalType]][]).map(([type, m]) => (
             <div key={type} className={cn('v1-stat-pill px-3 py-2', m.bg)}>
-              <div className={cn('text-[10px] font-black font-display uppercase tracking-wider', m.color)}>{m.label}</div>
-              <div className="text-[10px] text-slate-400 mt-0.5">
+              <div className={cn('text-[12px] font-bold font-display sentence', m.color)}>{m.label}</div>
+              <div className="text-[12px] text-slate-400 mt-0.5">
                 {type === 'RSI_DIVERGENCE'     && 'Price falls, RSI rises above SMA200'}
                 {type === 'HIDDEN_DIVERGENCE'  && 'Price HL, RSI LL — trend continuation'}
                 {type === 'RESISTANCE_BREAKOUT'&& 'Price > 20D high on ≥1.5× volume'}
@@ -1065,7 +1065,7 @@ export function DailySignals({ onSelectStock, watchlist = [], onToggleWatchlist 
             </div>
           ))}
         </div>
-        <p className="text-[10px] text-slate-400 mt-3">⚠️ Educational only. Not SEBI-registered investment advice. Always do your own research.</p>
+        <p className="text-[12px] text-slate-400 mt-3">Educational only. Not SEBI-registered investment advice. Always do your own research.</p>
       </div>
     </div>
   );

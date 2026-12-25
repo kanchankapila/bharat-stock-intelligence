@@ -138,7 +138,7 @@ function RuleBuilderTab({ onSelectStock }: { onSelectStock?: (symbol: string) =>
         <h3 className="font-display mb-3">Build a Screener Rule</h3>
         <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-5 items-end">
           <div className="sm:col-span-2">
-            <label className="bsi-intel-note text-[10px]">Field</label>
+            <label className="bsi-intel-note text-[12px]">Field</label>
             <select
               className="bsi-control mt-1 w-full"
               value={currentId}
@@ -149,13 +149,13 @@ function RuleBuilderTab({ onSelectStock }: { onSelectStock?: (symbol: string) =>
             </select>
           </div>
           <div>
-            <label className="bsi-intel-note text-[10px]">Operator</label>
+            <label className="bsi-intel-note text-[12px]">Operator</label>
             <select className="bsi-control mt-1 w-full" value={currentOp} onChange={e => setCurrentOp(e.target.value as Rule['operator'])}>
               {OPERATORS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
             </select>
           </div>
           <div>
-            <label className="bsi-intel-note text-[10px]">Value</label>
+            <label className="bsi-intel-note text-[12px]">Value</label>
             <input
               type="number"
               step="any"
@@ -173,11 +173,11 @@ function RuleBuilderTab({ onSelectStock }: { onSelectStock?: (symbol: string) =>
 
         {rules.length > 0 && (
           <div className="mt-4 space-y-2">
-            <h4 className="text-[10px] font-black text-slate-500 font-display uppercase tracking-wider">Active rules ({rules.length}) — AND-joined</h4>
+            <h4 className="text-[12px] font-bold text-slate-500 font-display sentence">Active rules ({rules.length}) — AND-joined</h4>
             <div className="flex flex-wrap gap-2">
               {rules.map(r => (
-                <div key={r.rowKey} className="flex items-center gap-1.5 px-2.5 py-1 bg-slate-800/40 border border-slate-700/50 rounded-md text-[11px]">
-                  <span className="font-mono text-white">{r.label}</span>
+                <div key={r.rowKey} className="flex items-center gap-1.5 px-2.5 py-1 bg-slate-800/40 border border-slate-700/50 rounded-md text-[12.5px]">
+                  <span className="font-mono text-ink">{r.label}</span>
                   <span className="text-slate-500">{OPERATORS.find(o => o.value === r.operator)?.label ?? r.operator}</span>
                   <span className="font-mono text-slate-300">{r.value}</span>
                   <button type="button" onClick={() => removeRule(r.rowKey)} aria-label={`Remove ${r.label}`} className="ml-1 text-slate-500 hover:text-rose-400">
@@ -217,7 +217,7 @@ function ComboFinderTab() {
   const d2 = (tier2.data ?? null) as Record<string, any> | null;
 
   const comboColumns: Column<Record<string, unknown>>[] = [
-    { key: 'filters', label: 'Screener combination', render: r => <code className="text-[10px] text-slate-300 break-all">{Array.isArray(r.filters) ? (r.filters as string[]).join(' + ') : '—'}</code> },
+    { key: 'filters', label: 'Screener combination', render: r => <code className="text-[12px] text-slate-300 break-all">{Array.isArray(r.filters) ? (r.filters as string[]).join(' + ') : '—'}</code> },
     { key: 'n_days', label: 'Days', sortable: true, align: 'right' },
     { key: 'n_signals', label: 'Signals', sortable: true, align: 'right' },
     { key: 'spread_pct', label: 'Spread %', sortable: true, align: 'right', render: r => (typeof r.spread_pct === 'number' ? `${(r.spread_pct as number).toFixed(4)}%` : '—') },
@@ -247,9 +247,9 @@ function ComboFinderTab() {
             </div>
             {d.best && (
               <div className={`flex flex-col gap-2 p-3 rounded-xl border ${d.is_edge ? 'bg-emerald-500/5 border-emerald-500/20' : 'bsi-intel-chip'}`}>
-                <div className={`text-xs font-black font-display uppercase ${d.is_edge ? 'text-emerald-400' : 'text-slate-500'}`}>Best combination</div>
-                <code className="text-[11px] text-white font-mono break-all">{Array.isArray(d.best.filters) ? d.best.filters.join(' + ') : '—'}</code>
-                <div className="text-[10px] text-slate-500 font-mono">
+                <div className={`text-xs font-bold font-display sentence ${d.is_edge ? 'text-emerald-400' : 'text-slate-500'}`}>Best combination</div>
+                <code className="text-[12.5px] text-ink font-mono break-all">{Array.isArray(d.best.filters) ? d.best.filters.join(' + ') : '—'}</code>
+                <div className="text-[12px] text-slate-500 font-mono">
                   {Number(d.best.spread_pct ?? 0).toFixed(4)}% spread · t={Number(d.best.t_stat ?? 0).toFixed(2)} · p={Number(d.best.p_value ?? 0).toFixed(4)} · {d.best.n_signals ?? 0} signals across {d.best.n_days ?? 0} days
                 </div>
               </div>
@@ -272,7 +272,7 @@ function ComboFinderTab() {
           <p className="bsi-intel-note">
             Only {d2.n_days_history ?? '—'} days of live/EOD screener-membership history — too short to establish significance either way. Shown for visibility, never as a validated edge.
           </p>
-          {d2.best && <code className="text-[11px] text-slate-300 font-mono break-all mt-2 block">{Array.isArray(d2.best.filters) ? d2.best.filters.join(' + ') : '—'} (p={Number(d2.best.p_value ?? 0).toFixed(3)})</code>}
+          {d2.best && <code className="text-[12.5px] text-slate-300 font-mono break-all mt-2 block">{Array.isArray(d2.best.filters) ? d2.best.filters.join(' + ') : '—'} (p={Number(d2.best.p_value ?? 0).toFixed(3)})</code>}
         </div>
       )}
     </div>
@@ -353,17 +353,8 @@ function KayalAioTab({ onSelectStock }: { onSelectStock?: (symbol: string) => vo
 export default function ValuationLabPage({ onSelectStock }: { onSelectStock?: (symbol: string) => void }) {
   const [active, setActive] = React.useState('builder');
   return (
-    <V1PageFrame title="Valuation Laboratory" kicker="SCREENING / RULE BUILDER / COMBO EVIDENCE">
+    <V1PageFrame title="Valuation Laboratory" description="Build a valuation screen and see what the evidence says about it.">
       <div className="space-y-6">
-        <div className="bsi-intel-hero">
-          <div>
-            <span className="bsi-intel-eyebrow">06 / LABORATORY</span>
-            <h2 className="font-display text-2xl sm:text-3xl mt-2">Valuation Laboratory</h2>
-            <p className="bsi-intel-note mt-2">
-              Build screens against the stored quant_scores table, read the persisted combo-finder evidence, and load Kayal Trendlyne screeners. Every number here comes from a real procedure — nothing is synthesized.
-            </p>
-          </div>
-        </div>
         <TabBar tabs={TABS} active={active} onChange={setActive} />
         <section role="tabpanel" aria-label={TABS.find(t => t.id === active)?.label} className="bsi-intel-panel min-w-0">
           {active === 'builder' && <RuleBuilderTab onSelectStock={onSelectStock} />}

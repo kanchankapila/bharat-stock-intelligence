@@ -16,7 +16,7 @@ export const HighFlyerWidget: React.FC<{ onSelectStock?: (symbol: string) => voi
 
   return (
     <Card title="High-Flyer Retrospective" icon={Flame}>
-      <div className="text-[10px] text-slate-500 mb-2">
+      <div className="text-[12px] text-slate-500 mb-2">
         {data.date}: {data.flyerN} of {data.universeN} stocks flew
         {recall?.total ? ` · model predicted ${recall.hit ?? 0}/${recall.total}` : ''}
       </div>
@@ -26,7 +26,7 @@ export const HighFlyerWidget: React.FC<{ onSelectStock?: (symbol: string) => voi
             <button
               key={f.symbol}
               onClick={() => onSelectStock?.(f.symbol)}
-              className="w-full flex items-center justify-between text-[11px] text-slate-300 hover:text-white"
+              className="w-full flex items-center justify-between text-[12.5px] text-slate-300 hover:text-ink"
             >
               <span className="font-bold">{f.symbol}</span>
               <span className="text-emerald-400 font-mono">+{Number(f.return_pct).toFixed(1)}% · {Number(f.volume_ratio).toFixed(1)}x vol</span>
@@ -35,7 +35,7 @@ export const HighFlyerWidget: React.FC<{ onSelectStock?: (symbol: string) => voi
         </div>
       )}
       {data.shadowCandidateCount > 0 && !data.candidateEdge?.is_edge && (
-        <div className="pt-2 border-t border-slate-800/60 text-[10px] text-slate-500">
+        <div className="pt-2 border-t border-slate-800/60 text-[12px] text-slate-500">
           {data.shadowCandidateCount} research matches withheld: no cost-aware next-open edge
           {data.candidateEdge?.n_dates
             ? ` (${Number(data.candidateEdge.net_excess_pct).toFixed(2)}% excess/day after costs over ${data.candidateEdge.n_dates} dates)`
@@ -44,19 +44,19 @@ export const HighFlyerWidget: React.FC<{ onSelectStock?: (symbol: string) => voi
       )}
       {candidates.length > 0 && (
         <div className="pt-2 border-t border-slate-800/60">
-          <div className="flex items-center gap-1.5 text-[9px] text-slate-500 uppercase tracking-widest mb-1.5">
+          <div className="flex items-center gap-1.5 text-[11px] text-slate-500 sentence mb-1.5">
             <Target className="w-3 h-3" /> Evidence-Gated Candidates
           </div>
           {/* Measured IC -0.041 (t=-9.02, recurring-bugs.md) despite AUC 0.81 -- the classifier
               identifies who resembles a past flyer, not that today is the day. Never treat this
               list as a trading signal (AF-20260818-36). */}
-          <div className="text-[9px] text-slate-600 mb-1.5">Similarity match, not a timing signal — measured IC is negative</div>
+          <div className="text-[11px] text-slate-600 mb-1.5">Similarity match, not a timing signal — measured IC is negative</div>
           <div className="flex flex-wrap gap-1.5">
             {candidates.slice(0, 8).map((c: any) => (
               <button
                 key={c.symbol}
                 onClick={() => onSelectStock?.(c.symbol)}
-                className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/20 hover:bg-amber-500/20"
+                className="text-[12px] px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/20 hover:bg-amber-500/20"
               >
                 {c.symbol} · {Math.round(c.score)}
               </button>

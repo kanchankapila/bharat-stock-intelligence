@@ -369,7 +369,7 @@ function collapseHmmRegime(hmm: string): 'BULL' | 'BEAR' | 'SIDEWAYS' {
 // win_probability gating (app_settings.current_nifty_regime). See regime_detector.py.
 // asOf bounds the lookback so a historical scan sees the regime as it was on the scan date,
 // not today's (live scans pass today → the bound is a no-op).
-async function computeNiftyRegime(asOf: string): Promise<'BULL' | 'BEAR' | 'SIDEWAYS'> {
+export async function computeNiftyRegime(asOf: string): Promise<'BULL' | 'BEAR' | 'SIDEWAYS'> {
   try {
     const hmmRow = await dbAll(
       `SELECT regime FROM market_regimes WHERE date <= ? ORDER BY date DESC LIMIT 1`,
@@ -409,7 +409,7 @@ async function computeNiftyRegime(asOf: string): Promise<'BULL' | 'BEAR' | 'SIDE
 // so without this bound a rescan of a past date would silently pick up win-rates that were
 // only learned after that date. Live scans (asOf omitted or === today) skip the extra
 // history lookup and read the current table directly, same as before.
-async function loadSignalWinRates(horizonDays = 15, regime: 'BULL' | 'BEAR' | 'SIDEWAYS' | 'ALL' = 'ALL', asOf?: string): Promise<Map<string, number>> {
+export async function loadSignalWinRates(horizonDays = 15, regime: 'BULL' | 'BEAR' | 'SIDEWAYS' | 'ALL' = 'ALL', asOf?: string): Promise<Map<string, number>> {
   const map = new Map<string, number>();
   const today = new Date().toISOString().slice(0, 10);
   const historical = !!asOf && asOf !== today;
@@ -456,7 +456,7 @@ async function loadSignalWinRates(horizonDays = 15, regime: 'BULL' | 'BEAR' | 'S
 }
 
 // Returns symbol -> nearest upcoming earnings date (YYYY-MM-DD)
-async function loadEarningsCalendar(asOf: string): Promise<Map<string, string>> {
+export async function loadEarningsCalendar(asOf: string): Promise<Map<string, string>> {
   const map = new Map<string, string>();
   try {
     const today = asOf;
@@ -476,7 +476,7 @@ async function loadEarningsCalendar(asOf: string): Promise<Map<string, string>> 
 
 // Load 3-day FII net flow (negative = institutions selling). asOf bounds the lookback so a
 // historical scan sees the flow as of the scan date, not today's (live scans pass today).
-async function loadFIIFlow3d(asOf: string): Promise<number | null> {
+export async function loadFIIFlow3d(asOf: string): Promise<number | null> {
   try {
     const rows = await dbAll(
       `SELECT fii_net FROM fii_dii_flow WHERE date <= ? ORDER BY date DESC LIMIT 3`,
@@ -541,7 +541,7 @@ const SIGNAL_SCORES: Record<SignalType, Record<SignalStrength, number>> = {
   QUALITY_OVERSOLD_SIGNAL: { HIGH: 4, MEDIUM: 3, WATCH: 2 },
 };
 
-async function loadRecentNewsSentiment(asOf: string, days = 2): Promise<Map<string, number>> {
+export async function loadRecentNewsSentiment(asOf: string, days = 2): Promise<Map<string, number>> {
   const map = new Map<string, number>();
   try {
     const asOfMs = new Date(asOf).getTime();
@@ -659,7 +659,7 @@ export function scoreSignals(
 
 // ─── Signal Detection ─────────────────────────────────────────────────────────
 
-function detectSignals(rows: OHLCVRow[], symbol = '', latestPcr?: number | null): {
+export function detectSignals(rows: OHLCVRow[], symbol = '', latestPcr?: number | null): {
   signals: TechSignal[];
   rsi: number; sma50: number; sma200: number;
   macd: number; macdSignal: number; bbWidth: number;

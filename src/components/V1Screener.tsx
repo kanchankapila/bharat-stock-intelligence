@@ -153,7 +153,7 @@ export const V1Screener: React.FC<{
   };
 
   return (
-    <V1PageFrame kicker="SCANNERS · FILTERS" title="Screener" contentClassName="space-y-6">
+    <V1PageFrame title="Screener" description="Filter the whole market on price, valuation and momentum." contentClassName="space-y-6">
       <Card
         title={activeScanner ? `Market Intelligence: ${activeScanner.name}` : "Elite Stock Discovery"}
         icon={Filter}
@@ -165,11 +165,11 @@ export const V1Screener: React.FC<{
                 <div className="relative z-10">
                   <div className="flex items-center gap-3 mb-2">
                     <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                    <h3 className="text-base font-black text-slate-200 italic tracking-tight uppercase">
+                    <h3 className="text-base font-bold text-slate-200 tracking-tight sentence">
                       {activeScanner.provider === 'mc' ? (marketData?.data?.list?.scannerName || activeScanner.name) : activeScanner.name}
                     </h3>
                   </div>
-                  <p className="text-xs text-slate-400 font-medium leading-relaxed italic max-w-2xl">
+                  <p className="text-xs text-slate-400 font-medium leading-relaxed max-w-2xl">
                     {activeScanner.provider === 'mc' ? (marketData?.data?.list?.scannerDescription || "Advanced technical analysis for professional trading.") : "Strategic fundamental screening powered by Economic Times Intelligence."}
                   </p>
                 </div>
@@ -179,7 +179,7 @@ export const V1Screener: React.FC<{
            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
               <div className="lg:col-span-3 space-y-6">
                 <div className="space-y-4">
-                  <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] flex items-center gap-2">
+                  <h4 className="text-[12px] font-bold text-slate-400 flex items-center gap-2 sentence">
                     <Zap className="w-3 h-3 text-indigo-500" /> System Presets
                   </h4>
                   <div className="flex flex-col gap-2">
@@ -188,8 +188,8 @@ export const V1Screener: React.FC<{
                           key={tag}
                           onClick={() => { setFilter(tag); setActiveScanner(null); }}
                           className={cn(
-                              "px-4 py-2.5 text-[10px] font-black tracking-widest transition-all uppercase text-left",
-                              (filter === tag && !activeScanner) ? "bg-indigo-600 border border-indigo-600 rounded-[10px] text-white shadow-lg shadow-indigo-500/20" : "v1-card text-slate-400 hover:text-white"
+                              "px-4 py-2.5 text-[12px] font-bold transition-all text-left sentence",
+                              (filter === tag && !activeScanner) ? "bg-indigo-600 border border-indigo-600 rounded-[10px] text-white" : "v1-card text-slate-400 hover:text-ink"
                           )}
                       >
                         {tag}
@@ -199,53 +199,53 @@ export const V1Screener: React.FC<{
                 </div>
 
                 <div className="space-y-4 pt-4 border-t border-slate-800/30">
-                  <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] flex items-center gap-2">
+                  <h4 className="text-[12px] font-bold text-slate-400 flex items-center gap-2 sentence">
                     <Filter className="w-3 h-3 text-emerald-500" /> Fundamental Gears
                   </h4>
                   <div className="space-y-4">
                     <div className="space-y-1.5">
-                       <label className="text-[9px] font-black text-slate-400 font-display uppercase tracking-widest">Max P/E Ratio</label>
+                       <label className="text-[11px] font-bold text-slate-400 font-display sentence">Max P/E Ratio</label>
                        <input
                           type="range" min="0" max="60" step="5"
                           value={maxPe || 60}
                           onChange={(e) => setMaxPe(parseInt(e.target.value))}
                           className="w-full accent-indigo-500 h-1 glass rounded-full appearance-none cursor-pointer"
                        />
-                       <div className="flex justify-between text-[8px] font-bold text-slate-400"><span>0</span><span>{maxPe || 60}</span></div>
+                       <div className="flex justify-between text-[11px] font-bold text-slate-400"><span>0</span><span>{maxPe || 60}</span></div>
                     </div>
                     <div className="space-y-1.5">
-                       <label className="text-[9px] font-black text-slate-400 font-display uppercase tracking-widest">Min ROE %</label>
+                       <label className="text-[11px] font-bold text-slate-400 font-display sentence">Min ROE %</label>
                        <input
                           type="range" min="0" max="40" step="5"
                           value={minRoe || 0}
                           onChange={(e) => setMinRoe(parseInt(e.target.value))}
                           className="w-full accent-emerald-500 h-1 glass rounded-full appearance-none cursor-pointer"
                        />
-                       <div className="flex justify-between text-[8px] font-bold text-slate-400"><span>0</span><span>{minRoe || 0}%</span></div>
+                       <div className="flex justify-between text-[11px] font-bold text-slate-400"><span>0</span><span>{minRoe || 0}%</span></div>
                     </div>
                     <div className="space-y-1.5">
-                       <label className="text-[9px] font-black text-slate-400 font-display uppercase tracking-widest">Max P/B Ratio</label>
+                       <label className="text-[11px] font-bold text-slate-400 font-display sentence">Max P/B Ratio</label>
                        <input
                           type="range" min="0" max="15" step="1"
                           value={maxPb || 15}
                           onChange={(e) => setMaxPb(parseInt(e.target.value))}
                           className="w-full accent-indigo-500 h-1 glass rounded-full appearance-none cursor-pointer"
                        />
-                       <div className="flex justify-between text-[8px] font-bold text-slate-400"><span>0</span><span>{maxPb || 15}</span></div>
+                       <div className="flex justify-between text-[11px] font-bold text-slate-400"><span>0</span><span>{maxPb || 15}</span></div>
                     </div>
                     <div className="space-y-1.5">
-                       <label className="text-[9px] font-black text-slate-400 font-display uppercase tracking-widest">Max D/E Ratio</label>
+                       <label className="text-[11px] font-bold text-slate-400 font-display sentence">Max D/E Ratio</label>
                        <input
                           type="range" min="0" max="3" step="0.5"
                           value={maxDe || 3}
                           onChange={(e) => setMaxDe(parseFloat(e.target.value))}
                           className="w-full accent-rose-500 h-1 glass rounded-full appearance-none cursor-pointer"
                        />
-                       <div className="flex justify-between text-[8px] font-bold text-slate-400"><span>0</span><span>{maxDe || 3.0}</span></div>
+                       <div className="flex justify-between text-[11px] font-bold text-slate-400"><span>0</span><span>{maxDe || 3.0}</span></div>
                     </div>
                     <button
                        onClick={() => { setMaxPe(undefined); setMinRoe(undefined); setMaxDe(undefined); setMaxPb(undefined); }}
-                       className="w-full py-2 glass-strong border border-slate-800/50 rounded-lg text-[8px] font-black text-slate-400 font-display uppercase tracking-widest hover:border-slate-800/30 hover:text-slate-300 transition-all"
+                       className="w-full py-2 glass-strong border border-slate-800/50 rounded-lg text-[11px] font-bold text-slate-400 font-display hover:border-slate-800/30 hover:text-slate-300 transition-all sentence"
                     >
                        Reset Gears
                     </button>
@@ -253,16 +253,16 @@ export const V1Screener: React.FC<{
                 </div>
 
                 <div className="space-y-4 pt-4 border-t border-slate-800/30">
-                  <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] flex items-center gap-2">
+                  <h4 className="text-[12px] font-bold text-slate-400 flex items-center gap-2 sentence">
                     <TrendingUp className="w-3 h-3 text-rose-500" /> Breakout & Trend
                   </h4>
                   <div className="space-y-4">
                     <div className="space-y-1.5">
-                       <label className="text-[9px] font-black text-slate-400 font-display uppercase tracking-widest">Min Market Cap (Cr)</label>
+                       <label className="text-[11px] font-bold text-slate-400 font-display sentence">Min Market Cap (Cr)</label>
                        <select
                           value={minMktCap}
                           onChange={(e) => setMinMktCap(parseInt(e.target.value))}
-                          className="w-full glass-strong border border-slate-800/50 rounded-lg py-2 px-3 text-[10px] font-bold text-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                          className="w-full glass-strong border border-slate-800/50 rounded-lg py-2 px-3 text-[12px] font-bold text-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                        >
                           <option value="0">All Caps</option>
                           <option value="500">500 Cr+</option>
@@ -272,11 +272,11 @@ export const V1Screener: React.FC<{
                        </select>
                     </div>
                     <div className="space-y-1.5">
-                       <label className="text-[9px] font-black text-slate-400 font-display uppercase tracking-widest">Sector Focus</label>
+                       <label className="text-[11px] font-bold text-slate-400 font-display sentence">Sector Focus</label>
                        <select
                           value={selectedSector}
                           onChange={(e) => setSelectedSector(e.target.value)}
-                          className="w-full glass-strong border border-slate-800/50 rounded-lg py-2 px-3 text-[10px] font-bold text-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                          className="w-full glass-strong border border-slate-800/50 rounded-lg py-2 px-3 text-[12px] font-bold text-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                        >
                           <option value="All">All Sectors</option>
                           <option value="Energy">Energy</option>
@@ -287,7 +287,7 @@ export const V1Screener: React.FC<{
                        </select>
                     </div>
                     <div className="space-y-2">
-                       <label className="text-[9px] font-black text-slate-400 font-display uppercase tracking-widest">Timeframe Multi-Select</label>
+                       <label className="text-[11px] font-bold text-slate-400 font-display sentence">Timeframe Multi-Select</label>
                        <div className="grid grid-cols-2 gap-2">
                           {['15m', '1h', '4h', 'D', 'W'].map(tf => (
                             <button
@@ -300,7 +300,7 @@ export const V1Screener: React.FC<{
                                 }
                               }}
                               className={cn(
-                                "px-2 py-1.5 text-[9px] font-black tracking-widest transition-all",
+                                "px-2 py-1.5 text-[11px] font-bold transition-all",
                                 selectedTimeframes.includes(tf) ? "bg-indigo-600 border border-indigo-600 rounded-[10px] text-white" : "v1-card text-slate-400"
                               )}
                             >
@@ -316,15 +316,15 @@ export const V1Screener: React.FC<{
               <div className="lg:col-span-9 space-y-8">
                 {activeTab === 'technical' && scannerGroups?.map((group) => (
                   <div key={group.category} className="space-y-4">
-                    <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">{group.category}</h4>
+                    <h4 className="text-[12px] font-bold text-slate-400 sentence">{group.category}</h4>
                     <div className="flex flex-wrap gap-2">
                       {group.items.map(scanner => (
                         <button
                             key={scanner.id}
                             onClick={() => handleScannerSelect(scanner)}
                             className={cn(
-                                "px-4 py-2 text-[10px] font-black tracking-widest transition-all uppercase",
-                                activeScanner?.id === scanner.id ? "bg-emerald-600 border border-emerald-600 rounded-[10px] text-white shadow-lg shadow-emerald-500/20" : "v1-card text-slate-400 hover:text-white"
+                                "px-4 py-2 text-[12px] font-bold transition-all sentence",
+                                activeScanner?.id === scanner.id ? "bg-emerald-600 border border-emerald-600 rounded-[10px] text-white" : "v1-card text-slate-400 hover:text-ink"
                             )}
                         >
                           {scanner.name}
@@ -336,7 +336,7 @@ export const V1Screener: React.FC<{
             <div className="flex flex-col md:flex-row gap-4 items-center justify-between pt-6 border-t border-slate-800/30">
               <div className="flex flex-col gap-4 w-full">
                 <div className="flex items-center gap-3">
-                   <h4 className="text-[10px] font-black text-slate-400 font-display uppercase tracking-widest">Quick Technical Screener:</h4>
+                   <h4 className="text-[12px] font-bold text-slate-400 font-display sentence">Quick Technical Screener:</h4>
                    <div className="flex flex-wrap gap-2">
                       {[
                         { name: 'Bullish BO', id: 'mc-25-BPBULL' },
@@ -351,8 +351,8 @@ export const V1Screener: React.FC<{
                             if (scanner) handleScannerSelect(scanner);
                           }}
                           className={cn(
-                            "px-3 py-1.5 rounded-lg text-[9px] font-bold tracking-tight uppercase border transition-all",
-                            activeScanner?.id === iq.id ? "bg-indigo-600 border-indigo-600 text-white" : "glass border-slate-800/50 text-slate-400 hover:border-slate-800/30 hover:text-white"
+                            "px-3 py-1.5 rounded-lg text-[11px] font-bold tracking-tight border transition-all sentence",
+                            activeScanner?.id === iq.id ? "bg-indigo-600 border-indigo-600 text-white" : "glass border-slate-800/50 text-slate-400 hover:border-slate-800/30 hover:text-ink"
                           )}
                         >
                           {iq.name}
@@ -377,19 +377,19 @@ export const V1Screener: React.FC<{
                    <button
                     onClick={() => { setActiveTab('fundamental'); setFilter('All'); setActiveScanner(null); }}
                     className={cn(
-                      "px-5 py-2.5 rounded-xl text-[10px] font-black tracking-widest uppercase transition-all",
+                      "px-5 py-2.5 rounded-xl text-[12px] font-bold transition-all sentence",
                       activeTab === 'fundamental' ? "bg-indigo-600 text-white shadow-sm" : "text-slate-400 hover:text-slate-300"
                     )}
                    >Fundamental</button>
                    <button
                     onClick={() => setActiveTab('technical')}
                     className={cn(
-                      "px-5 py-2.5 rounded-xl text-[10px] font-black tracking-widest uppercase transition-all",
+                      "px-5 py-2.5 rounded-xl text-[12px] font-bold transition-all sentence",
                       activeTab === 'technical' ? "bg-indigo-600 text-white shadow-sm" : "text-slate-400 hover:text-slate-300"
                     )}
                    >Technical</button>
                 </div>
-                <button className="flex items-center gap-2 glass-strong text-slate-400 border border-slate-800/50 px-5 py-3 rounded-2xl text-[10px] font-black tracking-widest transition-all hover:text-white hover:border-slate-800/30 uppercase">
+                <button className="flex items-center gap-2 glass-strong text-slate-400 border border-slate-800/50 px-5 py-3 rounded-2xl text-[12px] font-bold transition-all hover:text-ink hover:border-slate-800/30 sentence">
                   <Download className="w-3 h-3" />
                   Extract
                 </button>
@@ -403,34 +403,34 @@ export const V1Screener: React.FC<{
                 <div className="absolute inset-0 border-2 border-indigo-500/20 rounded-full" />
                 <div className="absolute inset-0 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" />
               </div>
-              <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] animate-pulse">Synchronizing Intelligence...</p>
+              <p className="text-[12px] font-bold text-slate-400 animate-pulse sentence">Synchronizing Intelligence...</p>
             </div>
           ) : (
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="glass/50 backdrop-blur-xl">
+                <tr>
                   <th
-                    className="px-6 py-6 font-black text-[9px] text-slate-400 uppercase tracking-[0.25em] border-b border-slate-800/50 cursor-pointer hover:text-white transition-colors"
+                    className="px-6 py-6 font-bold text-[11px] text-slate-400 border-b border-slate-800/50 cursor-pointer hover:text-ink transition-colors sentence"
                     onClick={() => handleSort('symbol')}
                   >
                     Asset {sortField === 'symbol' && (sortOrder === 'asc' ? '↑' : '↓')}
                   </th>
                   <th
-                    className="px-6 py-6 font-black text-[9px] text-slate-400 uppercase tracking-[0.25em] border-b border-slate-800/50 text-right cursor-pointer hover:text-white transition-colors"
+                    className="px-6 py-6 font-bold text-[11px] text-slate-400 border-b border-slate-800/50 text-right cursor-pointer hover:text-ink transition-colors sentence"
                     onClick={() => handleSort('price')}
                   >
                     LTP {sortField === 'price' && (sortOrder === 'asc' ? '↑' : '↓')}
                   </th>
                   <th
-                    className="px-6 py-6 font-black text-[9px] text-slate-400 uppercase tracking-[0.25em] border-b border-slate-800/50 text-center cursor-pointer hover:text-white transition-colors"
+                    className="px-6 py-6 font-bold text-[11px] text-slate-400 border-b border-slate-800/50 text-center cursor-pointer hover:text-ink transition-colors sentence"
                     onClick={() => handleSort('changePct')}
                   >
                     Momentum {sortField === 'changePct' && (sortOrder === 'asc' ? '↑' : '↓')}
                   </th>
                   {displayColumns.map(col => (
-                    <th key={col} className="px-6 py-6 font-black text-[9px] text-slate-400 uppercase tracking-[0.25em] border-b border-slate-800/50 text-center">{col}</th>
+                    <th key={col} className="px-6 py-6 font-bold text-[11px] text-slate-400 border-b border-slate-800/50 text-center sentence">{col}</th>
                   ))}
-                  <th className="px-6 py-6 font-black text-[9px] text-slate-400 uppercase tracking-[0.25em] border-b border-slate-800/50 text-right">Direct</th>
+                  <th className="px-6 py-6 font-bold text-[11px] text-slate-400 border-b border-slate-800/50 text-right sentence">Direct</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800/30">
@@ -451,7 +451,7 @@ export const V1Screener: React.FC<{
                           {watchlist.includes(symbol) ? (
                             <button
                               onClick={() => onToggleWatchlist(symbol)}
-                              className="p-1.5 bg-rose-500/10 border border-rose-500/20 rounded-lg text-rose-500 hover:bg-rose-500 hover:text-white transition-all shadow-md flex items-center justify-center w-8 h-8"
+                              className="p-1.5 bg-rose-500/10 border border-rose-500/20 rounded-lg text-rose-500 hover:bg-rose-500 hover:text-white transition-all flex items-center justify-center w-8 h-8"
                               title="Remove from Watchlist"
                             >
                               <Minus className="w-3.5 h-3.5" />
@@ -459,22 +459,22 @@ export const V1Screener: React.FC<{
                           ) : (
                             <button
                               onClick={() => onToggleWatchlist(symbol, { price: parseFloat(ltp), name, source: `Screener: ${activeScanner?.name || filter}` })}
-                              className="p-1.5 bg-emerald-500/10 border border-emerald-500/20 rounded-lg text-emerald-500 hover:bg-emerald-500 hover:text-white transition-all shadow-md flex items-center justify-center w-8 h-8"
+                              className="p-1.5 bg-emerald-500/10 border border-emerald-500/20 rounded-lg text-emerald-500 hover:bg-emerald-500 hover:text-white transition-all flex items-center justify-center w-8 h-8"
                               title="Add to Watchlist"
                             >
                               <Plus className="w-3.5 h-3.5" />
                             </button>
                           )}
                           <div className="cursor-pointer" onClick={() => onSelectStock(symbol)}>
-                            <div className="font-black text-slate-200 text-xs tracking-tight group-hover:text-indigo-400 transition-colors uppercase truncate max-w-[150px]">{name || symbol}</div>
-                            <div className="text-[8px] text-slate-400 font-bold tracking-widest mt-1 uppercase italic truncate max-w-[150px]">{symbol}</div>
+                            <div className="font-bold text-slate-200 text-xs tracking-tight group-hover:text-indigo-400 transition-colors truncate max-w-[150px] sentence">{name || symbol}</div>
+                            <div className="text-[11px] text-slate-400 font-bold mt-1 truncate max-w-[150px] sentence">{symbol}</div>
                           </div>
                         </div>
                       </td>
-                      <td className="px-6 py-6 text-right font-black text-xs tabular-nums text-slate-100">₹{parseFloat(ltp).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+                      <td className="px-6 py-6 text-right font-bold text-xs tabular-nums text-slate-100">₹{parseFloat(ltp).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
                       <td className="px-6 py-6 text-center">
                         <span className={cn(
-                          "font-black text-[10px] tabular-nums px-3 py-1.5 rounded-lg border",
+                          "font-bold text-[12px] tabular-nums px-3 py-1.5 rounded-lg border",
                           parseFloat(perChg) >= 0 ? "text-emerald-400 bg-emerald-400/5 border-emerald-400/10" : "text-rose-400 bg-rose-400/5 border-rose-400/10"
                         )}>
                           {parseFloat(perChg) >= 0 ? '+' : ''}{parseFloat(perChg).toFixed(2)}%
@@ -482,13 +482,13 @@ export const V1Screener: React.FC<{
                       </td>
                       {activeTab === 'fundamental' ? (
                         ['pe', 'roe', 'pb', 'debtEquity'].map(f => (
-                          <td key={f} className="px-6 py-6 text-center font-bold text-[10px] text-slate-400 font-display uppercase tracking-widest">
+                          <td key={f} className="px-6 py-6 text-center font-bold text-[12px] text-slate-400 font-display sentence">
                             {row[f]?.toFixed(2) || '-'}
                           </td>
                         ))
                       ) : (
                         (row.columns || displayColumns.map(c => ({ name: c, value: row[c] }))).map((c: any, cidx: number) => (
-                          <td key={cidx} className="px-6 py-6 text-center font-bold text-[10px] text-slate-300 uppercase italic">
+                          <td key={cidx} className="px-6 py-6 text-center font-bold text-[12px] text-slate-300 sentence">
                             {c.value || '-'}
                           </td>
                         ))
@@ -496,7 +496,7 @@ export const V1Screener: React.FC<{
                       <td className="px-6 py-6 text-right">
                          <button
                             onClick={() => onSelectStock(symbol)}
-                            className="p-2.5 glass border border-slate-800/50 rounded-xl text-slate-400 hover:text-white hover:border-slate-600 transition-all"
+                            className="p-2.5 glass border border-slate-800/50 rounded-xl text-slate-400 hover:text-ink hover:border-slate-600 transition-all"
                          >
                             <ArrowUpRight className="w-4 h-4" />
                          </button>

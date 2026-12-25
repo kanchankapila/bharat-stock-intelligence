@@ -91,11 +91,11 @@ function SentimentGauge({ score }: { score: number }) {
   const needleY = cy + r * Math.sin(rad);
 
   const zones = [
-    { label: 'Extreme Fear', startDeg: 0,   endDeg: 36,  color: '#ef4444' },
-    { label: 'Fear',         startDeg: 36,  endDeg: 72,  color: '#f97316' },
-    { label: 'Neutral',      startDeg: 72,  endDeg: 108, color: '#94a3b8' },
-    { label: 'Greed',        startDeg: 108, endDeg: 144, color: '#84cc16' },
-    { label: 'Extreme Greed',startDeg: 144, endDeg: 180, color: '#22c55e' },
+    { label: 'Extreme Fear', startDeg: 0,   endDeg: 36,  color: '#bd3529' },
+    { label: 'Fear',         startDeg: 36,  endDeg: 72,  color: '#b4531a' },
+    { label: 'Neutral',      startDeg: 72,  endDeg: 108, color: '#4a5a65' },
+    { label: 'Greed',        startDeg: 108, endDeg: 144, color: '#15794c' },
+    { label: 'Extreme Greed',startDeg: 144, endDeg: 180, color: '#15794c' },
   ];
 
   function arcPath(startDeg: number, endDeg: number, outerR: number, innerR: number) {
@@ -142,7 +142,7 @@ function NewsCard({ item, onSelectStock }: { item: NewsItem; onSelectStock: (s: 
       <div className="flex items-start gap-2">
         <div className="flex-1 min-w-0">
           <a href={item.url} target="_blank" rel="noopener noreferrer"
-            className="text-sm font-semibold text-white hover:text-indigo-300 transition-colors leading-snug line-clamp-2">
+            className="text-sm font-semibold text-ink hover:text-indigo-300 transition-colors leading-snug line-clamp-2">
             {item.title}
           </a>
           {item.summary && (
@@ -150,29 +150,29 @@ function NewsCard({ item, onSelectStock }: { item: NewsItem; onSelectStock: (s: 
           )}
         </div>
         <div className="flex flex-col items-end gap-1 shrink-0">
-          <span className={cn('text-[10px] font-black px-1.5 py-0.5 rounded border font-display uppercase tracking-wider', impactColor(item.impact))}>
+          <span className={cn('text-[12px] font-bold px-1.5 py-0.5 rounded border font-display sentence', impactColor(item.impact))}>
             {item.impact}
           </span>
-          <span className={cn('text-[10px] font-bold px-1.5 py-0.5 rounded border', sentimentBadge(item.sentiment))}>
+          <span className={cn('text-[12px] font-bold px-1.5 py-0.5 rounded border', sentimentBadge(item.sentiment))}>
             {item.sentiment === 'BULLISH' ? '▲' : item.sentiment === 'BEARISH' ? '▼' : '—'} {item.sentiment}
           </span>
         </div>
       </div>
 
       <div className="flex items-center gap-2 flex-wrap">
-        <span className={cn('text-[10px] font-bold px-1.5 py-0.5 rounded border', categoryColor(item.category))}>
+        <span className={cn('text-[12px] font-bold px-1.5 py-0.5 rounded border', categoryColor(item.category))}>
           {item.category.replace('_', ' ')}
         </span>
         {item.sector && (
-          <span className="text-[10px] text-slate-400 font-bold">{item.sector}</span>
+          <span className="text-[12px] text-slate-400 font-bold">{item.sector}</span>
         )}
         {symbols.slice(0, 3).map(sym => (
           <button key={sym} onClick={() => onSelectStock(sym)}
-            className="text-[10px] font-black text-indigo-400 hover:text-indigo-300 bg-indigo-500/10 border border-indigo-500/20 px-1.5 py-0.5 rounded transition-colors">
+            className="text-[12px] font-bold text-indigo-400 hover:text-indigo-300 bg-indigo-500/10 border border-indigo-500/20 px-1.5 py-0.5 rounded transition-colors">
             {sym}
           </button>
         ))}
-        <span className="text-[10px] text-slate-400 ml-auto">{item.source}{item.published_at ? ` · ${timeAgo(item.published_at)}` : ''}</span>
+        <span className="text-[12px] text-slate-400 ml-auto">{item.source}{item.published_at ? ` · ${timeAgo(item.published_at)}` : ''}</span>
       </div>
     </div>
   );
@@ -195,24 +195,24 @@ function SentimentTimeline({ history }: { history: Snapshot[] }) {
       <p className="v1-title-card mb-3">Sentiment Timeline (24h)</p>
       <ResponsiveContainer width="100%" height={120}>
         <LineChart data={data}>
-          <XAxis dataKey="time" tick={{ fontSize: 9, fill: '#475569' }} tickLine={false} axisLine={false} interval="preserveStartEnd" />
-          <YAxis domain={[-100, 100]} tick={{ fontSize: 9, fill: '#475569' }} tickLine={false} axisLine={false} width={28} />
+          <XAxis dataKey="time" tick={{ fontSize: 11, fill: '#5f6e78' }} tickLine={false} axisLine={false} interval="preserveStartEnd" />
+          <YAxis domain={[-100, 100]} tick={{ fontSize: 11, fill: '#5f6e78' }} tickLine={false} axisLine={false} width={28} />
           <Tooltip
-            contentStyle={{ background: '#0f172a', border: '1px solid #334155', borderRadius: 8, fontSize: 11 }}
-            labelStyle={{ color: '#94a3b8' }}
+            contentStyle={{ background: '#ffffff', border: '1px solid #c5d0d6', borderRadius: 8, fontSize: 12.5 }}
+            labelStyle={{ color: '#4a5a65' }}
             formatter={(v: number) => [v > 0 ? `+${v}` : `${v}`, 'Score']}
           />
-          <ReferenceLine y={0} stroke="#334155" strokeDasharray="3 3" />
-          <ReferenceLine y={20}  stroke="#22c55e" strokeDasharray="2 2" opacity={0.3} />
-          <ReferenceLine y={-20} stroke="#ef4444" strokeDasharray="2 2" opacity={0.3} />
+          <ReferenceLine y={0} stroke="#c5d0d6" strokeDasharray="3 3" />
+          <ReferenceLine y={20}  stroke="#15794c" strokeDasharray="2 2" opacity={0.3} />
+          <ReferenceLine y={-20} stroke="#bd3529" strokeDasharray="2 2" opacity={0.3} />
           <Line
             type="monotone" dataKey="score"
             stroke="url(#sentimentGrad)" strokeWidth={2} dot={false}
           />
           <defs>
             <linearGradient id="sentimentGrad" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#6366f1" />
-              <stop offset="100%" stopColor="#22c55e" />
+              <stop offset="0%" stopColor="#0b5c73" />
+              <stop offset="100%" stopColor="#15794c" />
             </linearGradient>
           </defs>
         </LineChart>
@@ -244,8 +244,8 @@ function SectorSentimentGrid({ data }: {
               : 'border-slate-800/50 bg-slate-950/20'
             )}>
               <div className="flex items-center justify-between mb-1.5">
-                <span className="text-[10px] font-bold text-slate-100 truncate">{s.sector}</span>
-                <span className={cn('text-[10px] font-black',
+                <span className="text-[12px] font-bold text-slate-100 truncate">{s.sector}</span>
+                <span className={cn('text-[12px] font-bold',
                   bias === 'BULLISH' ? 'text-emerald-400' : bias === 'BEARISH' ? 'text-rose-400' : 'text-slate-400'
                 )}>
                   {bias === 'BULLISH' ? '▲' : bias === 'BEARISH' ? '▼' : '—'}
@@ -258,9 +258,9 @@ function SectorSentimentGrid({ data }: {
                 <div className="bg-rose-500 h-full"    style={{ width: `${bearPct}%` }} />
               </div>
               <div className="flex justify-between mt-1">
-                <span className="text-[9.5px] text-emerald-400">{s.bullish}▲</span>
-                <span className="text-[9.5px] text-slate-400">{s.neutral}—</span>
-                <span className="text-[9.5px] text-rose-400">{s.bearish}▼</span>
+                <span className="text-[11px] text-emerald-400">{s.bullish}▲</span>
+                <span className="text-[11px] text-slate-400">{s.neutral}—</span>
+                <span className="text-[11px] text-rose-400">{s.bearish}▼</span>
               </div>
             </div>
           );
@@ -285,7 +285,7 @@ function GlobalCueCard({ snapshot }: { snapshot: Snapshot }) {
         <p className="v1-title-card flex items-center gap-2">
           <Globe className="w-3.5 h-3.5" /> Global Cues
         </p>
-        <span className={cn('text-xs font-black px-2 py-0.5 rounded-full border', cueColor)}>
+        <span className={cn('text-xs font-bold px-2 py-0.5 rounded-full border', cueColor)}>
           {snapshot.global_cue === 'Positive' ? '▲' : snapshot.global_cue === 'Negative' ? '▼' : '↔'} {snapshot.global_cue}
         </span>
       </div>
@@ -297,9 +297,9 @@ function GlobalCueCard({ snapshot }: { snapshot: Snapshot }) {
             const pos = chg >= 0;
             return (
               <div key={d.symbol} className="bg-slate-800/40 rounded-lg p-2">
-                <div className="text-[10px] text-slate-400 font-bold uppercase">{d.country}</div>
+                <div className="text-[12px] text-slate-400 font-bold sentence">{d.country}</div>
                 <div className="text-xs font-bold text-slate-100 mt-0.5 tabular-nums">{d.current_price}</div>
-                <div className={cn('text-[10px] font-bold', pos ? 'text-emerald-400' : 'text-rose-400')}>
+                <div className={cn('text-[12px] font-bold', pos ? 'text-emerald-400' : 'text-rose-400')}>
                   {pos ? '▲' : '▼'} {Math.abs(chg).toFixed(2)}%
                 </div>
               </div>
@@ -310,7 +310,7 @@ function GlobalCueCard({ snapshot }: { snapshot: Snapshot }) {
         <p className="text-xs text-slate-400">Loading global market data…</p>
       )}
 
-      <div className="text-[10px] text-slate-400">
+      <div className="text-[12px] text-slate-400">
         Avg global change: <span className={snapshot.global_score >= 0 ? 'text-emerald-400' : 'text-rose-400'}>
           {snapshot.global_score >= 0 ? '+' : ''}{snapshot.global_score.toFixed(2)}%
         </span>
@@ -333,12 +333,12 @@ function NiftyRangeCard({ snapshot }: { snapshot: Snapshot }) {
         <Activity className="w-3.5 h-3.5" /> Nifty Outlook (News-Driven)
       </p>
       <div className="flex items-center gap-3 mb-4">
-        <span className={cn('flex items-center gap-1.5 text-lg font-black', biasColor)}>
+        <span className={cn('flex items-center gap-1.5 text-lg font-bold', biasColor)}>
           {biasIcon} {snapshot.nifty_bias}
         </span>
         {snapshot.nifty_last_close && (
           <span className="text-sm text-slate-400 font-bold">
-            Last: <span className="text-white">{snapshot.nifty_last_close.toLocaleString('en-IN')}</span>
+            Last: <span className="text-ink">{snapshot.nifty_last_close.toLocaleString('en-IN')}</span>
           </span>
         )}
       </div>
@@ -347,9 +347,9 @@ function NiftyRangeCard({ snapshot }: { snapshot: Snapshot }) {
         <div className="space-y-2">
           {/* Visual range bar */}
           <div className="relative h-6 bg-slate-800 rounded-lg overflow-hidden">
-            <div className="absolute inset-y-0 left-[10%] right-[10%] bg-gradient-to-r from-rose-500/20 via-emerald-500/20 to-emerald-500/30 rounded" />
+            <div className="absolute inset-y-0 left-[10%] right-[10%] bg-rose-500/20 rounded" />
             {snapshot.nifty_last_close && snapshot.nifty_support && snapshot.nifty_resistance && (
-              <div className="absolute inset-y-0 w-0.5 bg-white"
+              <div className="absolute inset-y-0 w-0.5 bg-ink"
                 style={{
                   left: `${Math.max(10, Math.min(90, 10 + ((snapshot.nifty_last_close - snapshot.nifty_support) / (snapshot.nifty_resistance - snapshot.nifty_support)) * 80))}%`
                 }} />
@@ -368,7 +368,7 @@ function NiftyRangeCard({ snapshot }: { snapshot: Snapshot }) {
         </div>
       )}
 
-      <p className="text-[10px] text-slate-400 mt-3">
+      <p className="text-[12px] text-slate-400 mt-3">
         Range derived from news sentiment score ({snapshot.overall_score > 0 ? '+' : ''}{snapshot.overall_score.toFixed(0)}) + global cue ({snapshot.global_cue}). Not a price forecast — DYOR.
       </p>
     </div>
@@ -401,18 +401,18 @@ function CorporateEventsPanel({ onSelectStock }: { onSelectStock: (s: string) =>
             <div key={e.id} className={cn('flex items-start gap-3 rounded-lg px-3 py-2 border', categoryColor(e.category as string))}>
               <span className="shrink-0 mt-0.5">{categoryIcons[e.category as string] ?? <Newspaper className="w-3 h-3" />}</span>
               <div className="flex-1 min-w-0">
-                <p className="text-[11px] font-semibold text-white line-clamp-2">{e.title}</p>
+                <p className="text-[12.5px] font-semibold text-ink line-clamp-2">{e.title}</p>
                 <div className="flex items-center gap-2 mt-1">
-                  <span className="text-[10px] text-slate-400">{e.source}</span>
+                  <span className="text-[12px] text-slate-400">{e.source}</span>
                   {symbols.slice(0, 2).map(sym => (
                     <button key={sym} onClick={() => onSelectStock(sym)}
-                      className="text-[10px] font-black text-indigo-400 hover:text-indigo-300">
+                      className="text-[12px] font-bold text-indigo-400 hover:text-indigo-300">
                       {sym} →
                     </button>
                   ))}
                 </div>
               </div>
-              <span className={cn('text-[10px] font-bold shrink-0', sentimentBadge(e.sentiment))}>
+              <span className={cn('text-[12px] font-bold shrink-0', sentimentBadge(e.sentiment))}>
                 {e.sentiment === 'BULLISH' ? '▲' : e.sentiment === 'BEARISH' ? '▼' : '—'}
               </span>
             </div>
@@ -486,7 +486,7 @@ export function SentimentIntelligence({ onSelectStock }: { onSelectStock: (symbo
             </div>
           )}
           <button onClick={() => { refetchSent(); refetchNews(); }}
-            className="flex items-center gap-2 px-3 py-1.5 rounded-xl text-sm font-bold bg-slate-800 border border-slate-800/30 text-slate-400 hover:text-white transition-colors">
+            className="flex items-center gap-2 px-3 py-1.5 rounded-xl text-sm font-bold bg-slate-800 border border-slate-800/30 text-slate-400 hover:text-ink transition-colors">
             <RefreshCw className="w-4 h-4" />
           </button>
           <button onClick={() => refresh.mutate()} disabled={refresh.isPending}
@@ -542,7 +542,7 @@ export function SentimentIntelligence({ onSelectStock }: { onSelectStock: (symbo
                 </div>
               </div>
               {snapshot.high_impact_count > 0 && (
-                <div className="flex items-center gap-1.5 text-[10px] text-amber-400 font-bold bg-amber-500/10 border border-amber-500/20 rounded-lg px-2 py-1 w-full justify-center">
+                <div className="flex items-center gap-1.5 text-[12px] text-amber-400 font-bold bg-amber-500/10 border border-amber-500/20 rounded-lg px-2 py-1 w-full justify-center">
                   <AlertCircle className="w-3 h-3" />
                   {snapshot.high_impact_count} high-impact news today
                 </div>
@@ -559,13 +559,13 @@ export function SentimentIntelligence({ onSelectStock }: { onSelectStock: (symbo
           {/* Key Themes */}
           {themes.length > 0 && (
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-[10px] font-bold font-display uppercase tracking-wider text-slate-400">Today's Themes:</span>
+              <span className="text-[12px] font-bold font-display text-slate-400 sentence">Today's Themes:</span>
               {themes.map(t => (
-                <span key={t} className={cn('text-[10px] font-bold px-2 py-0.5 rounded-full border', categoryColor(t as string))}>
+                <span key={t} className={cn('text-[12px] font-bold px-2 py-0.5 rounded-full border', categoryColor(t as string))}>
                   {t.replace('_', ' ')}
                 </span>
               ))}
-              <span className="text-[10px] text-slate-400 ml-auto">
+              <span className="text-[12px] text-slate-400 ml-auto">
                 Based on {snapshot.source_count} articles ·{' '}
                 {snapshot.snapshot_at && timeAgo(snapshot.snapshot_at)}
               </span>
@@ -592,7 +592,7 @@ export function SentimentIntelligence({ onSelectStock }: { onSelectStock: (symbo
                     className={cn('px-3 py-1.5 rounded-lg text-xs font-bold border whitespace-nowrap transition-colors',
                       newsTab === tab.key
                         ? 'bg-indigo-600 border-indigo-500 text-white'
-                        : 'bg-slate-800 border-slate-800/30 text-slate-400 hover:text-white'
+                        : 'bg-slate-800 border-slate-800/30 text-slate-400 hover:text-ink'
                     )}>
                     {tab.label}
                   </button>
@@ -603,17 +603,17 @@ export function SentimentIntelligence({ onSelectStock }: { onSelectStock: (symbo
               <div className="flex items-center gap-2 ml-auto shrink-0">
                 {(['ALL', 'INDIAN', 'GLOBAL'] as SourceType[]).map(s => (
                   <button key={s} onClick={() => setSource(s)}
-                    className={cn('px-2 py-1 rounded text-[10px] font-bold border transition-colors',
-                      sourceFilter === s ? 'bg-slate-700 border-slate-600 text-white' : 'border-slate-800/50 text-slate-400 hover:text-white'
+                    className={cn('px-2 py-1 rounded text-[12px] font-bold border transition-colors',
+                      sourceFilter === s ? 'bg-slate-700 border-slate-600 text-ink' : 'border-slate-800/50 text-slate-400 hover:text-ink'
                     )}>
-                    {s === 'ALL' ? '🌐 All' : s === 'INDIAN' ? '🇮🇳 India' : '🌍 Global'}
+                    {s === 'ALL' ? 'All' : s === 'INDIAN' ? 'India' : 'Global'}
                   </button>
                 ))}
                 <div className="w-px h-4 bg-slate-700" />
                 {(['ALL', 'BULLISH', 'BEARISH'] as NewsSentiment[]).map(s => (
                   <button key={s} onClick={() => setSentFilter(s)}
-                    className={cn('px-2 py-1 rounded text-[10px] font-bold border transition-colors',
-                      sentFilter === s ? 'bg-slate-700 border-slate-600 text-white' : 'border-slate-800/50 text-slate-400 hover:text-white'
+                    className={cn('px-2 py-1 rounded text-[12px] font-bold border transition-colors',
+                      sentFilter === s ? 'bg-slate-700 border-slate-600 text-ink' : 'border-slate-800/50 text-slate-400 hover:text-ink'
                     )}>
                     {s === 'ALL' ? 'All' : s === 'BULLISH' ? '▲ Bull' : '▼ Bear'}
                   </button>
@@ -641,8 +641,8 @@ export function SentimentIntelligence({ onSelectStock }: { onSelectStock: (symbo
             </div>
           </div>
 
-          <p className="text-[10px] text-slate-300 text-center">
-            ⚠️ News sentiment is AI-assisted keyword analysis and may contain errors. Not SEBI-registered investment advice. Always verify from primary sources.
+          <p className="text-[12px] text-slate-300 text-center">
+            News sentiment is AI-assisted keyword analysis and may contain errors. Not SEBI-registered investment advice. Always verify from primary sources.
           </p>
         </>
       )}

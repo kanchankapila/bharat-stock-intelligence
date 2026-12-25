@@ -11,7 +11,7 @@ export const ConfluenceSignalCard = ({ signal }: { signal: any }) => {
       <div className="flex flex-row items-center justify-between pb-2">
         <span className="text-sm font-medium text-slate-300">Confluence Signal</span>
         <span className={cn(
-          "text-[10px] font-black px-2 py-0.5 rounded-full uppercase tracking-tighter whitespace-nowrap",
+          "text-[12px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap sentence",
           isHigh ? "bg-emerald-500/10 text-emerald-400" : "bg-amber-500/10 text-amber-400"
         )}>
           {signal.conviction_level}
@@ -24,7 +24,7 @@ export const ConfluenceSignalCard = ({ signal }: { signal: any }) => {
       <p className="text-sm text-slate-300">{signal.trade_reasoning}</p>
       <div className="mt-4">
         <div className="text-xs text-slate-400">Confluence Score</div>
-        <div className="font-bold text-white">{signal.confluence_score?.toFixed(2) ?? 'N/A'}</div>
+        <div className="font-bold text-ink">{signal.confluence_score?.toFixed(2) ?? 'N/A'}</div>
       </div>
     </Card>
   );

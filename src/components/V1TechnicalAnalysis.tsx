@@ -48,8 +48,8 @@ export const V1TechnicalAnalysis: React.FC<{ symbol: string }> = ({ symbol }) =>
             key={tf.id}
             onClick={() => setTimeframe(tf.id as any)}
             className={cn(
-              "px-4 py-1.5 rounded-lg text-[10px] font-black font-display uppercase tracking-widest transition-all border",
-              timeframe === tf.id ? "bg-blue-600 border-blue-600 text-white shadow-lg" : "glass-strong border-slate-800/50 text-slate-400 hover:text-white"
+              "px-4 py-1.5 rounded-lg text-[12px] font-bold font-display transition-all border sentence",
+              timeframe === tf.id ? "bg-blue-600 border-blue-600 text-white" : "glass-strong border-slate-800/50 text-slate-400 hover:text-ink"
             )}
           >
             {tf.label}
@@ -61,22 +61,22 @@ export const V1TechnicalAnalysis: React.FC<{ symbol: string }> = ({ symbol }) =>
         <Card title="TradingView Advanced TA" icon={Zap}>
           <div className="grid grid-cols-3 gap-4 text-center mb-6">
             <div className="p-4 glass-strong rounded-2xl border border-slate-800/50">
-              <p className="text-[10px] font-black text-slate-400 font-display uppercase tracking-widest mb-2">Oscillators</p>
-              <p className={cn("text-xl font-black italic tracking-tighter uppercase",
+              <p className="text-[12px] font-bold text-slate-400 font-display mb-2 sentence">Oscillators</p>
+              <p className={cn("text-xl font-bold sentence",
                 tvTa.oscillators?.RECOMMENDATION?.includes('BUY') ? 'text-emerald-500' :
                 tvTa.oscillators?.RECOMMENDATION?.includes('SELL') ? 'text-rose-500' : 'text-amber-500'
               )}>{tvTa.oscillators?.RECOMMENDATION || 'NEUTRAL'}</p>
             </div>
             <div className="p-4 glass-strong rounded-2xl border border-slate-800/50">
-              <p className="text-[10px] font-black text-slate-400 font-display uppercase tracking-widest mb-2">Summary</p>
-              <p className={cn("text-2xl font-black italic tracking-tighter uppercase",
+              <p className="text-[12px] font-bold text-slate-400 font-display mb-2 sentence">Summary</p>
+              <p className={cn("text-2xl font-bold sentence",
                 tvTa.summary?.RECOMMENDATION?.includes('BUY') ? 'text-emerald-500' :
                 tvTa.summary?.RECOMMENDATION?.includes('SELL') ? 'text-rose-500' : 'text-amber-500'
               )}>{tvTa.summary?.RECOMMENDATION || 'NEUTRAL'}</p>
             </div>
             <div className="p-4 glass-strong rounded-2xl border border-slate-800/50">
-              <p className="text-[10px] font-black text-slate-400 font-display uppercase tracking-widest mb-2">Moving Averages</p>
-              <p className={cn("text-xl font-black italic tracking-tighter uppercase",
+              <p className="text-[12px] font-bold text-slate-400 font-display mb-2 sentence">Moving Averages</p>
+              <p className={cn("text-xl font-bold sentence",
                 tvTa.moving_averages?.RECOMMENDATION?.includes('BUY') ? 'text-emerald-500' :
                 tvTa.moving_averages?.RECOMMENDATION?.includes('SELL') ? 'text-rose-500' : 'text-amber-500'
               )}>{tvTa.moving_averages?.RECOMMENDATION || 'NEUTRAL'}</p>
@@ -91,15 +91,15 @@ export const V1TechnicalAnalysis: React.FC<{ symbol: string }> = ({ symbol }) =>
               {indicators.map((ind: any) => (
                 <div key={ind.name} className="flex justify-between items-center p-3 glass-strong rounded-xl border border-slate-800/30">
                   <div>
-                    <p className="text-[10px] font-black text-slate-400 font-display uppercase tracking-widest">{ind.name}</p>
+                    <p className="text-[12px] font-bold text-slate-400 font-display sentence">{ind.name}</p>
                     {Array.isArray(ind.value) ? (
                       <p className="text-xs font-bold text-slate-400 mt-0.5">Multiple Bands</p>
                     ) : (
-                      <p className="text-xs font-bold text-white mt-0.5">{ind.value}</p>
+                      <p className="text-xs font-bold text-ink mt-0.5">{ind.value}</p>
                     )}
                   </div>
                   <span className={cn(
-                    "text-[9px] font-black px-2 py-0.5 rounded uppercase tracking-tighter whitespace-nowrap",
+                    "text-[11px] font-bold px-2 py-0.5 rounded whitespace-nowrap sentence",
                     ind.sentiment.includes('Bullish') ? "bg-emerald-500/10 text-emerald-500" :
                     ind.sentiment.includes('Bearish') ? "bg-rose-500/10 text-rose-500" :
                     ind.sentiment.includes('Overbought') || ind.sentiment.includes('High') ? "bg-purple-500/10 text-purple-400" :
@@ -118,11 +118,11 @@ export const V1TechnicalAnalysis: React.FC<{ symbol: string }> = ({ symbol }) =>
                 <div className="p-4 glass-strong border border-slate-800/50 rounded-2xl">
                    <div className="flex justify-between items-end mb-4">
                       <div>
-                         <p className="text-[9px] font-black text-slate-400 font-display uppercase tracking-widest mb-1">Momentum Oscillator</p>
-                         <h4 className="text-xl font-black text-white italic tracking-tighter">MACD Line</h4>
+                         <p className="text-[11px] font-bold text-slate-400 font-display mb-1 sentence">Momentum Oscillator</p>
+                         <h4 className="text-xl font-bold text-ink">MACD Line</h4>
                       </div>
                       <span className={cn(
-                         "text-[10px] font-black px-3 py-1 rounded uppercase italic tracking-tighter",
+                         "text-[12px] font-bold px-3 py-1 rounded sentence",
                          macdData.sentiment === 'Bullish' ? "bg-emerald-500/20 text-emerald-500 border border-emerald-500/30" : "bg-rose-500/20 text-rose-500 border border-rose-500/30"
                       )}>
                          {macdData.sentiment}
@@ -130,11 +130,11 @@ export const V1TechnicalAnalysis: React.FC<{ symbol: string }> = ({ symbol }) =>
                    </div>
 
                    <div className="space-y-3">
-                      <div className="flex justify-between text-[11px] font-bold">
+                      <div className="flex justify-between text-[12.5px] font-bold">
                          <span className="text-slate-400">Current Value:</span>
-                         <span className="text-white">{macdData.value}</span>
+                         <span className="text-ink">{macdData.value}</span>
                       </div>
-                      <div className="flex justify-between text-[11px] font-bold">
+                      <div className="flex justify-between text-[12.5px] font-bold">
                          <span className="text-slate-400">Signal Crossover:</span>
                          <span className={macdData.sentiment === 'Bullish' ? "text-emerald-400" : "text-rose-400"}>
                             {macdData.sentiment === 'Bullish' ? 'Bullish Crossover' : 'Bearish Crossover'}
@@ -145,7 +145,7 @@ export const V1TechnicalAnalysis: React.FC<{ symbol: string }> = ({ symbol }) =>
                    <div className="mt-5 pt-5 border-t border-slate-900">
                       <div className="flex items-start gap-3">
                          <Info className="w-4 h-4 text-blue-500 mt-0.5 shrink-0" />
-                         <p className="text-[11px] text-slate-400 leading-relaxed italic">
+                         <p className="text-[12.5px] text-slate-400 leading-relaxed">
                             MACD is a trend-following momentum indicator. A <span className="text-slate-200 font-bold">Bullish Crossover</span> occurs when the MACD line passes above the signal line.
                          </p>
                       </div>
@@ -153,11 +153,11 @@ export const V1TechnicalAnalysis: React.FC<{ symbol: string }> = ({ symbol }) =>
                 </div>
 
                 <div className="space-y-3">
-                   <h5 className="text-[10px] font-black text-slate-400 font-display uppercase tracking-widest pl-1">Scanner Insights</h5>
+                   <h5 className="text-[12px] font-bold text-slate-400 font-display pl-1 sentence">Scanner Insights</h5>
                    {technicalScan?.signals?.filter((s: any) => s.type === 'MACD').map((signal: any, idx: number) => (
                       <div key={idx} className="p-3 bg-blue-500/5 border border-blue-500/10 rounded-xl">
-                         <p className="text-[10px] font-black text-blue-400 font-display uppercase tracking-widest mb-1">{signal.label}</p>
-                         <p className="text-[11px] text-slate-400 leading-relaxed italic">{signal.description}</p>
+                         <p className="text-[12px] font-bold text-blue-400 font-display mb-1 sentence">{signal.label}</p>
+                         <p className="text-[12.5px] text-slate-400 leading-relaxed">{signal.description}</p>
                       </div>
                    ))}
                 </div>
@@ -169,11 +169,11 @@ export const V1TechnicalAnalysis: React.FC<{ symbol: string }> = ({ symbol }) =>
                 {crossovers.map((cross: any) => (
                    <div key={cross.key} className="p-4 glass-strong border border-slate-800/50 rounded-2xl flex items-center justify-between">
                       <div>
-                         <p className="text-[10px] font-black text-slate-400 font-display uppercase tracking-widest mb-1">{cross.period}</p>
-                         <p className="text-sm font-bold text-white leading-tight">{cross.displayValue}</p>
+                         <p className="text-[12px] font-bold text-slate-400 font-display mb-1 sentence">{cross.period}</p>
+                         <p className="text-sm font-bold text-ink leading-tight">{cross.displayValue}</p>
                       </div>
                       <span className={cn(
-                         "text-[9px] font-black px-2 py-1 rounded uppercase tracking-tighter whitespace-nowrap",
+                         "text-[11px] font-bold px-2 py-1 rounded whitespace-nowrap sentence",
                          cross.indication === 'Bullish' ? "bg-emerald-500/10 text-emerald-500" :
                          cross.indication === 'Bearish' ? "bg-rose-500/10 text-rose-500" : "bg-slate-800 text-slate-400"
                       )}>
@@ -194,13 +194,13 @@ export const V1TechnicalAnalysis: React.FC<{ symbol: string }> = ({ symbol }) =>
             <div className="flex glass rounded-lg p-0.5 border border-slate-800/50">
               <button
                 onClick={() => setMaType('SMA')}
-                className={cn("px-3 py-1 rounded-md text-[9px] font-black font-display uppercase tracking-widest transition-all", maType === 'SMA' ? "bg-slate-800 text-white" : "text-slate-400")}
+                className={cn("px-3 py-1 rounded-md text-[11px] font-bold font-display transition-all sentence", maType === 'SMA' ? "bg-slate-800 text-ink" : "text-slate-400")}
               >
                 SMA
               </button>
               <button
                 onClick={() => setMaType('EMA')}
-                className={cn("px-3 py-1 rounded-md text-[9px] font-black font-display uppercase tracking-widest transition-all", maType === 'EMA' ? "bg-slate-800 text-white" : "text-slate-400")}
+                className={cn("px-3 py-1 rounded-md text-[11px] font-bold font-display transition-all sentence", maType === 'EMA' ? "bg-slate-800 text-ink" : "text-slate-400")}
               >
                 EMA
               </button>
@@ -211,11 +211,11 @@ export const V1TechnicalAnalysis: React.FC<{ symbol: string }> = ({ symbol }) =>
               {movingAverages.map((ma: any) => (
                  <div key={ma.name} className="flex justify-between items-center p-3 glass-strong rounded-xl border border-slate-800/30">
                     <div>
-                      <p className="text-[10px] font-black text-slate-400 font-display uppercase tracking-widest">{ma.name}</p>
-                      <p className="text-xs font-bold text-white mt-0.5">₹{ma.value}</p>
+                      <p className="text-[12px] font-bold text-slate-400 font-display sentence">{ma.name}</p>
+                      <p className="text-xs font-bold text-ink mt-0.5">₹{ma.value}</p>
                     </div>
                     <span className={cn(
-                      "text-[9px] font-black px-2 py-0.5 rounded uppercase tracking-tighter",
+                      "text-[11px] font-bold px-2 py-0.5 rounded sentence",
                       ma.sentiment === 'Bullish' ? "bg-emerald-500/10 text-emerald-500" : "bg-rose-500/10 text-rose-500"
                     )}>
                       {ma.sentiment}
@@ -230,7 +230,7 @@ export const V1TechnicalAnalysis: React.FC<{ symbol: string }> = ({ symbol }) =>
               {/* Custom patterns detected from chart data */}
               {detectedPatterns.length > 0 && (
                 <div className="space-y-3">
-                  <h5 className="text-[10px] font-black text-slate-400 font-display uppercase tracking-widest pl-1">Chart Patterns Identified</h5>
+                  <h5 className="text-[12px] font-bold text-slate-400 font-display pl-1 sentence">Chart Patterns Identified</h5>
                   {detectedPatterns.map((pattern, idx) => (
                     <div key={idx} className={cn(
                       "p-4 glass-strong border rounded-2xl relative overflow-hidden",
@@ -242,14 +242,14 @@ export const V1TechnicalAnalysis: React.FC<{ symbol: string }> = ({ symbol }) =>
                       <div className="relative z-10">
                         <div className="flex items-center gap-2 mb-2">
                            <Zap className={cn("w-3 h-3", pattern.sentiment === 'bullish' ? 'text-emerald-400' : 'text-rose-400')} />
-                           <span className={cn("text-[9px] font-black uppercase tracking-[0.2em]", pattern.sentiment === 'bullish' ? 'text-emerald-400' : 'text-rose-400')}>
+                           <span className={cn("text-[11px] font-bold sentence", pattern.sentiment === 'bullish' ? 'text-emerald-400' : 'text-rose-400')}>
                              {pattern.sentiment} SIGNAL (Confidence: {pattern.confidence})
                            </span>
                         </div>
-                        <h4 className="text-lg font-black text-white italic tracking-tighter mb-1 uppercase">
+                        <h4 className="text-lg font-bold text-ink mb-1 sentence">
                            {pattern.name} Identified
                         </h4>
-                        <p className="text-[11px] text-slate-400 leading-relaxed italic font-medium">
+                        <p className="text-[12.5px] text-slate-400 leading-relaxed font-medium">
                            {pattern.description}
                         </p>
                       </div>
@@ -265,12 +265,12 @@ export const V1TechnicalAnalysis: React.FC<{ symbol: string }> = ({ symbol }) =>
                  <div className="relative z-10">
                     <div className="flex items-center gap-2 mb-3">
                        <Zap className="w-4 h-4 text-emerald-400" />
-                       <span className="text-[10px] font-black text-emerald-400 uppercase tracking-[0.2em]">Real-time Analysis</span>
+                       <span className="text-[12px] font-bold text-emerald-400 sentence">Real-time Analysis</span>
                     </div>
-                    <h4 className="text-lg font-black text-white italic tracking-tighter mb-2">
+                    <h4 className="text-lg font-bold text-ink mb-2">
                        {technicalScan?.candlestickAnalysis?.pattern}
                     </h4>
-                    <p className="text-xs text-slate-400 leading-relaxed italic font-medium">
+                    <p className="text-xs text-slate-400 leading-relaxed font-medium">
                        {technicalScan?.candlestickAnalysis?.explanation}
                     </p>
                  </div>
@@ -278,8 +278,8 @@ export const V1TechnicalAnalysis: React.FC<{ symbol: string }> = ({ symbol }) =>
 
               <div className="p-4 glass-strong border border-slate-800/50 rounded-2xl">
                  <div className="flex justify-between items-center mb-1">
-                    <span className="text-[9px] font-black text-slate-400 font-display uppercase tracking-widest">Volatility Status</span>
-                    <span className="text-[10px] font-black text-white uppercase">{technicalScan?.volatility?.label}</span>
+                    <span className="text-[11px] font-bold text-slate-400 font-display sentence">Volatility Status</span>
+                    <span className="text-[12px] font-bold text-ink sentence">{technicalScan?.volatility?.label}</span>
                  </div>
                  <div className="h-1 bg-slate-800 rounded-full overflow-hidden">
                     <motion.div
@@ -288,7 +288,7 @@ export const V1TechnicalAnalysis: React.FC<{ symbol: string }> = ({ symbol }) =>
                        className="h-full bg-blue-500"
                     />
                  </div>
-                 <p className="text-[9px] text-slate-400 mt-2 italic uppercase tracking-tighter">{technicalScan?.volatility?.description}</p>
+                 <p className="text-[11px] text-slate-400 mt-2 sentence">{technicalScan?.volatility?.description}</p>
               </div>
            </div>
         </Card>
@@ -306,8 +306,8 @@ export const V1TechnicalAnalysis: React.FC<{ symbol: string }> = ({ symbol }) =>
               const displayVal = typeof p.val === 'number' ? `₹${p.val.toFixed(2)}` : p.val;
               return (
                 <div key={p.label} className="p-4 glass-strong rounded-2xl border border-slate-800/50 text-center">
-                   <p className="text-[9px] font-black text-slate-400 font-display uppercase tracking-widest mb-1">{p.label}</p>
-                   <p className="text-sm font-black text-white italic">{displayVal}</p>
+                   <p className="text-[11px] font-bold text-slate-400 font-display mb-1 sentence">{p.label}</p>
+                   <p className="text-sm font-bold text-ink">{displayVal}</p>
                 </div>
               );
             })}

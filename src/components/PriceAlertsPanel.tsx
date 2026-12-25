@@ -87,7 +87,7 @@ export const PriceAlertsPanel: React.FC<{ userId?: string; defaultSymbol?: strin
         <div className="space-y-4">
           {activeAlerts.length > 0 && (
             <div>
-              <p className="text-[9px] font-bold text-slate-500 font-display uppercase tracking-wider mb-2">Active ({activeAlerts.length})</p>
+              <p className="text-[11px] font-bold text-slate-500 font-display mb-2 sentence">Active ({activeAlerts.length})</p>
               <div className="space-y-1.5">
                 {activeAlerts.map((a: any) => (
                   <div key={a.id} className="flex items-center justify-between bg-slate-950/50 border border-slate-800/60 rounded-lg px-3 py-2">
@@ -105,14 +105,14 @@ export const PriceAlertsPanel: React.FC<{ userId?: string; defaultSymbol?: strin
           )}
           {triggeredAlerts.length > 0 && (
             <div>
-              <p className="text-[9px] font-bold text-slate-500 font-display uppercase tracking-wider mb-2">Recently Triggered</p>
+              <p className="text-[11px] font-bold text-slate-500 font-display mb-2 sentence">Recently Triggered</p>
               <div className="space-y-1.5">
                 {triggeredAlerts.map((a: any) => (
                   <div key={a.id} className="flex items-center justify-between bg-slate-950/30 border border-slate-800/40 rounded-lg px-3 py-2 opacity-70">
                     <span className="text-xs font-data text-slate-400">
                       <b>{a.symbol}</b> {a.condition === 'ABOVE' ? 'crossed above' : 'fell below'} ₹{a.thresholdPrice} — hit ₹{a.triggeredPrice?.toFixed(2)}
                     </span>
-                    <span className="text-[10px] text-slate-600">{a.triggeredAt ? new Date(a.triggeredAt).toLocaleDateString('en-IN') : ''}</span>
+                    <span className="text-[12px] text-slate-600">{a.triggeredAt ? new Date(a.triggeredAt).toLocaleDateString('en-IN') : ''}</span>
                   </div>
                 ))}
               </div>

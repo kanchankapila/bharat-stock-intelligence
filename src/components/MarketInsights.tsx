@@ -49,22 +49,22 @@ export const IndexOverview: React.FC<{ className?: string; onSelectIndex?: (id: 
               className={cn(
                 parseFloat(idx.changePer) >= 0 ? "v1-card-up" : "v1-card-down",
                 "p-4 transition-all group relative overflow-hidden",
-                isClickable ? "cursor-pointer hover:shadow-lg hover:translate-y-[-1px]" : ""
+                isClickable ? "cursor-pointer" : ""
               )}
             >
               <div className="flex justify-between items-start mb-2">
-                <h4 className="text-xs font-black text-slate-400 group-hover:text-white transition-colors font-display uppercase tracking-widest">{idx.name}</h4>
+                <h4 className="text-xs font-bold text-slate-400 group-hover:text-ink transition-colors font-display sentence">{idx.name}</h4>
                 <span className={cn(
-                  "text-[9px] font-black px-1.5 py-0.5 rounded uppercase tracking-tighter",
+                  "text-[11px] font-bold px-1.5 py-0.5 rounded sentence",
                   parseFloat(idx.changePer) >= 0 ? "bg-emerald-500/10 text-emerald-400" : "bg-rose-500/10 text-rose-400"
                 )}>
                   {parseFloat(idx.changePer) >= 0 ? '▲' : '▼'} {Math.abs(parseFloat(idx.changePer)).toFixed(2)}%
                 </span>
               </div>
               <div className="flex items-baseline gap-2">
-                <span className="text-xl font-black text-white italic tracking-tight">{idx.value}</span>
+                <span className="text-xl font-bold text-ink tracking-tight">{idx.value}</span>
                 <span className={cn(
-                  "text-[10px] font-bold",
+                  "text-[12px] font-bold",
                   parseFloat(idx.change) >= 0 ? "text-emerald-500" : "text-rose-500"
                 )}>
                   {parseFloat(idx.change) >= 0 ? '+' : ''}{idx.change}
@@ -73,7 +73,7 @@ export const IndexOverview: React.FC<{ className?: string; onSelectIndex?: (id: 
               
               {/* Dynamic bottom strip for click indicators */}
               {isClickable && (
-                <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-blue-500 to-indigo-500 opacity-0 group-hover:opacity-100 transition-opacity" />
+                <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-indigo-600 opacity-0 group-hover:opacity-100 transition-opacity" />
               )}
             </div>
           );
@@ -100,10 +100,10 @@ export const PennyStockIntelligence: React.FC<{
         <table className="w-full">
           <thead>
             <tr className="border-b border-slate-800">
-              <th className="pb-3 text-left text-[9px] font-black text-slate-500 font-display uppercase tracking-widest">Symbol</th>
-              <th className="pb-3 text-right text-[9px] font-black text-slate-500 font-display uppercase tracking-widest">Price</th>
-              <th className="pb-3 text-right text-[9px] font-black text-slate-500 font-display uppercase tracking-widest">Wk %</th>
-              <th className="pb-3 text-right text-[9px] font-black text-slate-500 font-display uppercase tracking-widest">Vol Chg</th>
+              <th className="pb-3 text-left text-[11px] font-bold text-slate-500 font-display sentence">Symbol</th>
+              <th className="pb-3 text-right text-[11px] font-bold text-slate-500 font-display sentence">Price</th>
+              <th className="pb-3 text-right text-[11px] font-bold text-slate-500 font-display sentence">Wk %</th>
+              <th className="pb-3 text-right text-[11px] font-bold text-slate-500 font-display sentence">Vol Chg</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-800/50">
@@ -115,7 +115,7 @@ export const PennyStockIntelligence: React.FC<{
                       {watchlist.includes(stock.symbol) ? (
                         <button 
                           onClick={() => onToggleWatchlist(stock.symbol)}
-                          className="p-1 bg-rose-500/10 border border-rose-500/20 rounded text-rose-500 hover:bg-rose-500 hover:text-white transition-all shadow-md flex items-center justify-center w-5.5 h-5.5"
+                          className="p-1 bg-rose-500/10 border border-rose-500/20 rounded text-rose-500 hover:bg-rose-500 hover:text-white transition-all flex items-center justify-center w-5.5 h-5.5"
                           title="Remove from Watchlist"
                         >
                           <Minus className="w-2.5 h-2.5" />
@@ -123,7 +123,7 @@ export const PennyStockIntelligence: React.FC<{
                       ) : (
                         <button 
                           onClick={() => onToggleWatchlist(stock.symbol, { price: parseFloat(stock.currentPrice || '0'), name: stock.companyName || stock.name, source: 'Micro-Cap Opportunity' })}
-                          className="p-1 bg-emerald-500/10 border border-emerald-500/20 rounded text-emerald-500 hover:bg-emerald-500 hover:text-white transition-all shadow-md flex items-center justify-center w-5.5 h-5.5"
+                          className="p-1 bg-emerald-500/10 border border-emerald-500/20 rounded text-emerald-500 hover:bg-emerald-500 hover:text-white transition-all flex items-center justify-center w-5.5 h-5.5"
                           title="Add to Watchlist"
                         >
                           <Plus className="w-2.5 h-2.5" />
@@ -131,26 +131,26 @@ export const PennyStockIntelligence: React.FC<{
                       )}
                     </div>
                     <div>
-                      <p className="text-xs font-black text-white group-hover:text-amber-400 transition-colors uppercase cursor-pointer truncate max-w-[120px] leading-tight" onClick={() => onSelectStock(stock.symbol)}>
+                      <p className="text-xs font-bold text-ink group-hover:text-amber-400 transition-colors cursor-pointer truncate max-w-[120px] leading-tight sentence" onClick={() => onSelectStock(stock.symbol)}>
                         {stock.companyName || stock.name}
                       </p>
-                      <p className="text-[8px] font-black text-slate-500 font-display uppercase tracking-widest mt-0.5">{stock.symbol}</p>
+                      <p className="text-[11px] font-bold text-slate-500 font-display sentence mt-0.5">{stock.symbol}</p>
                     </div>
                   </div>
                 </td>
                 <td className="py-3 text-right">
-                  <p className="text-xs font-black text-white tabular-nums">₹{stock.currentPrice}</p>
+                  <p className="text-xs font-bold text-ink tabular-nums">₹{stock.currentPrice}</p>
                 </td>
                 <td className="py-3 text-right">
                   <span className={cn(
-                    "text-[10px] font-black px-1.5 py-0.5 rounded",
+                    "text-[12px] font-bold px-1.5 py-0.5 rounded",
                     parseFloat(stock.weekPercentChange) >= 0 ? "text-emerald-500 bg-emerald-500/10" : "text-rose-500 bg-rose-500/10"
                   )}>
                     {parseFloat(stock.weekPercentChange).toFixed(2)}%
                   </span>
                 </td>
                 <td className="py-3 text-right">
-                  <p className="text-[10px] font-bold text-slate-500">{stock.volumeChange || '—'}</p>
+                  <p className="text-[12px] font-bold text-slate-500">{stock.volumeChange || '—'}</p>
                 </td>
               </tr>
             ))}

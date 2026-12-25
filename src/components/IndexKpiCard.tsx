@@ -18,8 +18,8 @@ interface IndexKpiCardProps {
 // rather than fabricate a number. Unlocks once the backend threads dayLow/dayHigh through.
 // Exported standalone so it's testable without rendering the component (repo has no
 // component-render test infra -- see src/v6/components/__tests__/IndexKpiCard.test.ts).
-export function dayRangePct(value: number, dayLow?: number | null, dayHigh?: number | null): number {
-  if (dayLow == null || dayHigh == null || dayHigh <= dayLow) return 50;
+export function dayRangePct(value: number, dayLow?: number | null, dayHigh?: number | null): number | null {
+  if (dayLow == null || dayHigh == null || dayHigh <= dayLow) return null;
   return Math.min(100, Math.max(0, ((value - dayLow) / (dayHigh - dayLow)) * 100));
 }
 
@@ -35,35 +35,27 @@ export const IndexKpiCard: React.FC<IndexKpiCardProps> = ({
       type="button"
       onClick={onClick}
       disabled={!onClick}
-      className="glass rounded-xl px-4 py-3 border text-left flex-1 min-w-[180px]"
-      style={{ borderColor: hasData ? `${tone}33` : 'var(--v6-border)', cursor: onClick ? 'pointer' : 'default' }}
+      className="rounded-xl px-4 py-3 border border-slate-800 bg-white hover:border-slate-700 text-left flex-1 min-w-[150px]"
     >
       <div className="flex items-center justify-between mb-1.5">
-        <span className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest" style={{ color: 'var(--v6-faint)' }}>
-          <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: tone, boxShadow: hasData ? `0 0 4px ${tone}` : 'none' }} />
+        <span className="flex items-center gap-1.5 text-[12px] font-bold sentence" style={{ color: 'var(--v6-faint)' }}>
           {name}
         </span>
-        {hasData && (
-          <span
-            className="inline-flex items-center gap-0.5 text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded"
-            style={{ color: tone, background: `${tone}1f` }}
-          >
-            {isUp ? <ArrowUpRight className="w-2.5 h-2.5" /> : <ArrowDownRight className="w-2.5 h-2.5" />}
-            {isUp ? 'BULL' : 'BEAR'}
-          </span>
-        )}
       </div>
       <p className="text-lg font-bold font-mono mb-1" style={{ color: 'var(--v6-ink)' }}>
         {hasData ? value.toLocaleString('en-IN', { maximumFractionDigits: 2 }) : '—'}
       </p>
       {hasData && (
-        <p className="text-[11px] font-mono mb-2" style={{ color: tone }}>
+        <p className="text-sm font-semibold inline-flex items-center gap-1" style={{ color: tone }}>
+          {isUp ? <ArrowUpRight className="w-3.5 h-3.5" /> : <ArrowDownRight className="w-3.5 h-3.5" />}
           {change >= 0 ? '+' : ''}{change.toFixed(2)} ({changePct >= 0 ? '+' : ''}{changePct.toFixed(2)}%)
         </p>
       )}
-      <div className="v6-bar-track">
-        <div className="v6-bar-fill" style={{ width: `${rangePct}%`, background: hasData ? tone : 'var(--v6-border-strong)' }} />
-      </div>
+      {rangePct != null && (
+        <div className="v6-bar-track mt-2" title="Where the price sits between the day's low and high">
+          <div className="v6-bar-fill" style={{ width: `${rangePct}%`, background: tone }} />
+        </div>
+      )}
     </button>
   );
 };

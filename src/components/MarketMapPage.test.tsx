@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { heatColor, layout, parseMktcap, type MapCell } from './MarketMapPage';
+import { tileColour } from './charts/market';
+import { layout, parseMktcap, type MapCell } from './MarketMapPage';
 
 // Pure-function regression tests for the market-map treemap (#15): the layout must tile the
 // box exactly (area conservation), the heat scale must stay diverging around zero, and the
@@ -25,22 +26,26 @@ describe('parseMktcap', () => {
   });
 });
 
-describe('heatColor', () => {
-  const alpha = (s: string) => parseFloat(s.split(',')[3]);
-  it('is neutral (green channel floor, lowest alpha) at exactly 0', () => {
-    expect(heatColor(0)).toBe('rgba(16, 70, 129, 0.220)');
+describe('tileColour', () => {
+  const channels = (s: string) => s.match(/\d+/g)!.map(Number);
+  const contrastWithWhite = (s: string) => {
+    const [r, g, b] = channels(s).map(v => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+    return 1.05 / (0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05);
+  };
+  it('is the neutral grey when the sector did not move', () => {
+    expect(tileColour(0)).toBe('#5f6e78');
   });
-  it('reaches the emerald extreme at +2 and the rose extreme at -2', () => {
-    expect(heatColor(2)).toBe('rgba(16, 185, 129, 0.770)');
-    expect(heatColor(-2)).toBe('rgba(244, 63, 94, 0.770)');
+  it('turns green for a rise and red for a fall', () => {
+    const [ur, ug] = channels(tileColour(2)), [dr, dg] = channels(tileColour(-2));
+    expect(ug).toBeGreaterThan(ur);
+    expect(dr).toBeGreaterThan(dg);
   });
-  it('clamps moves beyond the ±2% scale instead of overflowing it', () => {
-    expect(heatColor(5)).toBe(heatColor(2));
-    expect(heatColor(-5)).toBe(heatColor(-2));
+  it('stops deepening on very large moves', () => {
+    expect(tileColour(10)).toBe(tileColour(5));
+    expect(tileColour(-10)).toBe(tileColour(-5));
   });
-  it('deepens opacity monotonically as the move grows', () => {
-    expect(alpha(heatColor(0.5))).toBeLessThan(alpha(heatColor(1)));
-    expect(alpha(heatColor(1))).toBeLessThan(alpha(heatColor(1.5)));
+  it('keeps white labels readable at every step', () => {
+    for (let v = -6; v <= 6; v += 0.25) if (Math.abs(v) >= 0.1) expect(contrastWithWhite(tileColour(v))).toBeGreaterThanOrEqual(4.5);
   });
 });
 

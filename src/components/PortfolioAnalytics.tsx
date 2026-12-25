@@ -87,10 +87,10 @@ export function FactorRadar({ symbol }: { symbol: string }) {
           <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
               <RadarChart data={entries} outerRadius="72%">
-                <PolarGrid stroke="rgba(148,163,184,0.25)" />
-                <PolarAngleAxis dataKey="label" tick={{ fill: '#94a3b8', fontSize: 11 }} />
-                <PolarRadiusAxis domain={[0, 100]} tick={{ fill: '#64748b', fontSize: 10 }} />
-                <Radar dataKey="value" stroke="#f59e0b" fill="#f59e0b" fillOpacity={0.28} />
+                <PolarGrid stroke="rgba(90,105,115,0.25)" />
+                <PolarAngleAxis dataKey="label" tick={{ fill: '#4a5a65', fontSize: 12.5 }} />
+                <PolarRadiusAxis domain={[0, 100]} tick={{ fill: '#5a6973', fontSize: 12 }} />
+                <Radar dataKey="value" stroke="#9a620f" fill="#9a620f" fillOpacity={0.28} />
               </RadarChart>
             </ResponsiveContainer>
           </div>
@@ -156,15 +156,6 @@ export default function PortfolioAnalytics() {
 
   return (
     <div className="space-y-6">
-      <div className="bsi-intel-hero">
-        <div>
-          <span className="bsi-intel-eyebrow">03 / PORTFOLIO ANALYTICS</span>
-          <h2 className="font-display text-2xl sm:text-3xl mt-2">Know what you hold.</h2>
-          <p className="bsi-intel-note mt-2">Risk decomposition, factor components and valuation context for any symbol set.</p>
-        </div>
-        <BarChart2 size={44} className="text-indigo-400 shrink-0" aria-hidden="true" />
-      </div>
-
       <div className="bsi-intel-panel space-y-4">
         <div className="flex flex-col md:flex-row gap-4 items-end">
           <label className="bsi-intel-note flex-1 min-w-40">Portfolio symbols (comma-separated)

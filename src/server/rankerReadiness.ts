@@ -56,10 +56,25 @@ export async function waitForRankerInputs(maxWaitMs = 40 * 60_000, pollMs = 60_0
   }
 }
 
+/** Holiday batch: wait for the ml-daily-ops run dispatched with this ranking. The evening slots are not
+ *  due in the morning, so waitForRankerInputs would not wait at all (AF-20261225-10). 2.5 h covers the
+ *  longest December night. False = still not finished. */
+export async function waitForClosedDayInputs(dispatchedAt: number, maxWaitMs = 150 * 60_000, pollMs = 60_000): Promise<boolean> {
+  const deadline = Date.now() + maxWaitMs;
+  for (;;) {
+    const [row] = await dbAll<{ last_run_at: number | string | null }>(
+      'SELECT last_run_at FROM job_heartbeat WHERE job_name = ?', ['ml-daily-ops']);
+    if (row?.last_run_at != null && Number(row.last_run_at) >= dispatchedAt) return true;
+    if (Date.now() >= deadline) return false;
+    await new Promise((resolve) => setTimeout(resolve, pollMs));
+  }
+}
+
 /** The ranker's call site: wait, and say so when ranking without an upstream. */
-export async function waitForRankerInputsLogged(): Promise<void> {
-  const pending = await waitForRankerInputs();
+export async function waitForRankerInputsLogged(job: { name: string; timestamp: number }): Promise<void> {
+  const pending = job.name !== 'closed-day-early' ? await waitForRankerInputs()
+    : await waitForClosedDayInputs(job.timestamp) ? [] : ['ml-daily-ops'];
   if (pending.length) {
-    console.warn(`[QUEUE] unified-ranker: ranking WITHOUT today's ${pending.join(', ')} (not finished after 40 min)`);
+    console.warn(`[QUEUE] unified-ranker: ranking WITHOUT today's ${pending.join(', ')} (not finished in time)`);
   }
 }

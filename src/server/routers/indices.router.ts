@@ -11,17 +11,12 @@ import {
 import { getIndexData } from "../insightService";
 import { router, publicProcedure } from "../trpc";
 import { fetchWithCache } from "../cacheService";
-import { isMarketOpen } from "../marketStatusService";
 
 export const indicesRouter = router({
   // getAllIndices/getGlobalIndices are polled every 30s per client (TradeDecisionCockpit and
   // others) with no caching -- every poll tick from every open tab was a live upstream fetch.
   getAllIndices: publicProcedure
     .query(async () => fetchWithCache('indices:all', () => fetchAllIndianIndices(), 30)),
-
-  // Holiday-aware (exchange status feeds, cached 60s); the sidebar's clock alone called 25 Dec "live".
-  getMarketSession: publicProcedure
-    .query(async () => ({ isOpen: await isMarketOpen() })),
 
   getGlobalIndices: publicProcedure
     .query(async () => fetchWithCache('indices:global', () => fetchGlobalIndices(), 30)),

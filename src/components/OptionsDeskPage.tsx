@@ -153,7 +153,7 @@ export function OptionsDeskPage({ onSelectSymbol }: { onSelectSymbol?: (symbol: 
         <div className="overflow-x-auto">
           <table className="min-w-full text-sm">
             <thead>
-              <tr className="border-b border-[var(--v5-border)] text-left text-xs uppercase tracking-wide text-[var(--v5-muted)]">
+              <tr className="border-b border-[var(--v5-border)] text-left text-xs text-[var(--v5-muted)] sentence">
                 <th className="px-3 py-2">Stock</th>
                 <th className="px-3 py-2">Expiry</th>
                 <th className="px-3 py-2"><TermText>PCR</TermText></th>
@@ -173,7 +173,7 @@ export function OptionsDeskPage({ onSelectSymbol }: { onSelectSymbol?: (symbol: 
                       title="Open stock intelligence"
                     >
                       <div>{stockDisplayName(sym, sym)}</div>
-                      <div className="text-[11px] font-medium text-[var(--v5-muted)]">{sym}</div>
+                      <div className="text-[12.5px] font-medium text-[var(--v5-muted)]">{sym}</div>
                     </button>
                   </td>
                   <td className="px-3 py-2">{s(row.expiry, '—')}</td>
@@ -204,11 +204,11 @@ export function OptionsDeskPage({ onSelectSymbol }: { onSelectSymbol?: (symbol: 
                   title="Open stock intelligence"
                 >
                   <div>{stockDisplayName(sym, sym)}</div>
-                  <div className="text-[11px] font-medium text-[var(--v5-muted)]">{sym}</div>
+                  <div className="text-[12.5px] font-medium text-[var(--v5-muted)]">{sym}</div>
                 </button>
                 <div className="text-xs text-[var(--v5-muted)]">{fmtFixed(x.diffPct, 2)}%</div>
               </div>
-              <div className="text-[11px] text-[var(--v5-muted)]">{s(x.rec)}</div>
+              <div className="text-[12.5px] text-[var(--v5-muted)]">{s(x.rec)}</div>
             </div>
           );})}
           {(rolloverQ.data ?? []).slice(0, 8).map((x: any) => {
@@ -222,11 +222,11 @@ export function OptionsDeskPage({ onSelectSymbol }: { onSelectSymbol?: (symbol: 
                   title="Open stock intelligence"
                 >
                   <div>{stockDisplayName(sym, sym)}</div>
-                  <div className="text-[11px] font-medium text-[var(--v5-muted)]">{sym}</div>
+                  <div className="text-[12.5px] font-medium text-[var(--v5-muted)]">{sym}</div>
                 </button>
                 <div className="text-xs text-[var(--v5-muted)]">{s(x.positioning)}</div>
               </div>
-              <div className="text-[11px] text-[var(--v5-muted)]">Rollover {fmtFixed(x.rollover_pct, 1)}% | CoC {fmtFixed(x.cost_of_carry_ann, 1)}%</div>
+              <div className="text-[12.5px] text-[var(--v5-muted)]">Rollover {fmtFixed(x.rollover_pct, 1)}% | CoC {fmtFixed(x.cost_of_carry_ann, 1)}%</div>
             </div>
           );})}
         </div>
@@ -238,7 +238,7 @@ export function OptionsDeskPage({ onSelectSymbol }: { onSelectSymbol?: (symbol: 
 function Metric({ title, value }: { title: string; value: string }) {
   return (
     <div className="v1-card p-3">
-      <div className="text-[11px] font-semibold font-display uppercase tracking-wide text-slate-400"><TermText>{title}</TermText></div>
+      <div className="text-[12.5px] font-semibold font-display text-slate-400 sentence"><TermText>{title}</TermText></div>
       <div className="mt-1 text-lg font-bold font-data text-slate-100">{value}</div>
     </div>
   );

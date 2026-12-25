@@ -67,10 +67,10 @@ export const PremarketPanel: React.FC<PremarketPanelProps> = ({ onSelectStock })
   );
 
   const fllChartData = fllData ? [
-    { name: 'FII Buy', value: fllData.fii_buy, fill: '#10b981' },
-    { name: 'FII Sell', value: fllData.fii_sell, fill: '#f43f5e' },
-    { name: 'DII Buy', value: fllData.dii_buy, fill: '#3b82f6' },
-    { name: 'DII Sell', value: fllData.dii_sell, fill: '#f97316' },
+    { name: 'FII Buy', value: fllData.fii_buy, fill: '#15794c' },
+    { name: 'FII Sell', value: fllData.fii_sell, fill: '#bd3529' },
+    { name: 'DII Buy', value: fllData.dii_buy, fill: '#2f6ea3' },
+    { name: 'DII Sell', value: fllData.dii_sell, fill: '#b4531a' },
   ].filter((d): d is { name: string; value: number; fill: string } => d.value != null) : [];
 
   return (
@@ -98,8 +98,8 @@ export const PremarketPanel: React.FC<PremarketPanelProps> = ({ onSelectStock })
               const isPos = chg >= 0;
               return (
                 <div key={i} className={cn(isPos ? 'v1-card-up' : 'v1-card-down', 'p-3 text-center')}>
-                  <div className="text-xs text-slate-400 truncate mb-1 font-display uppercase tracking-wider">{mkt.name || mkt.market_name}</div>
-                  <div className="v1-data-value text-base text-white">{mkt.price || mkt.lastPrice}</div>
+                  <div className="text-xs text-slate-400 truncate mb-1 font-display sentence">{mkt.name || mkt.market_name}</div>
+                  <div className="v1-data-value text-base text-ink">{mkt.price || mkt.lastPrice}</div>
                   <div className={cn('text-xs font-bold font-data mt-0.5', isPos ? 'v1-text-bullish' : 'v1-text-bearish')}>
                     {isPos ? '+' : ''}{chg.toFixed(2)}%
                   </div>
@@ -125,14 +125,14 @@ export const PremarketPanel: React.FC<PremarketPanelProps> = ({ onSelectStock })
                   <div
                     key={i}
                     onClick={() => onSelectStock?.(s.symbol || s.stock_name)}
-                    className="p-3 bg-white/5 hover:bg-white/10 rounded-lg border border-white/5 flex items-center justify-between cursor-pointer transition-colors"
+                    className="p-3 bg-ink/5 hover:bg-ink/10 rounded-lg border border-ink/5 flex items-center justify-between cursor-pointer transition-colors"
                   >
                     <div>
-                      <span className="font-bold text-white font-display text-sm tracking-wide">{s.symbol || s.stock_name}</span>
-                      <p className="text-[11px] text-slate-400 line-clamp-1">{s.headline || s.reason}</p>
+                      <span className="font-bold text-ink font-display text-sm">{s.symbol || s.stock_name}</span>
+                      <p className="text-[12.5px] text-slate-400 line-clamp-1">{s.headline || s.reason}</p>
                     </div>
                     <div className="text-right shrink-0 ml-3">
-                      <span className="v1-data-value text-sm text-white">{s.lastPrice || s.price}</span>
+                      <span className="v1-data-value text-sm text-ink">{s.lastPrice || s.price}</span>
                       <p className={cn('text-xs font-bold font-data mt-0.5', isPos ? 'v1-text-bullish' : 'v1-text-bearish')}>
                         {isPos ? '+' : ''}{chg.toFixed(2)}%
                       </p>
@@ -152,9 +152,9 @@ export const PremarketPanel: React.FC<PremarketPanelProps> = ({ onSelectStock })
             </div>
             <div className="space-y-3">
               {news.slice(0, 6).map((item: any, i: number) => (
-                <div key={i} className="p-3 bg-white/5 hover:bg-white/10 rounded-lg border border-white/5 transition-colors">
+                <div key={i} className="p-3 bg-ink/5 hover:bg-ink/10 rounded-lg border border-ink/5 transition-colors">
                   <span className="text-xs text-slate-300 font-medium block leading-snug">{item.headline || item.title}</span>
-                  <div className="flex items-center justify-between mt-2 text-[10px] text-slate-500 font-data">
+                  <div className="flex items-center justify-between mt-2 text-[12px] text-slate-500 font-data">
                     <span>{item.source || 'MoneyControl'}</span>
                     <span>{item.pubDate || item.time}</span>
                   </div>
@@ -173,11 +173,11 @@ export const PremarketPanel: React.FC<PremarketPanelProps> = ({ onSelectStock })
           </div>
           <ResponsiveContainer width="100%" height={140}>
             <BarChart data={fllChartData} margin={{ top: 4, right: 8, bottom: 0, left: -20 }}>
-              <XAxis dataKey="name" tick={{ fontSize: 10, fill: '#94a3b8' }} />
-              <YAxis tick={{ fontSize: 10, fill: '#94a3b8' }} />
+              <XAxis dataKey="name" tick={{ fontSize: 12, fill: '#4a5a65' }} />
+              <YAxis tick={{ fontSize: 12, fill: '#4a5a65' }} />
               <Tooltip
-                contentStyle={{ background: '#1e293b', border: '1px solid #334155', borderRadius: 8 }}
-                labelStyle={{ color: '#f1f5f9' }}
+                contentStyle={{ background: '#dde5e9', border: '1px solid #c5d0d6', borderRadius: 8 }}
+                labelStyle={{ color: '#13212b' }}
                 formatter={(v: any) => [`₹${Number(v).toFixed(0)} Cr`, '']}
               />
               <Bar dataKey="value" radius={[3, 3, 0, 0]}>
@@ -226,7 +226,7 @@ export const PremarketPanel: React.FC<PremarketPanelProps> = ({ onSelectStock })
                 <div key={i} className="flex items-start gap-2 p-2 rounded-lg bg-slate-900/60">
                   <div className="shrink-0 text-xs text-cyan-400 font-data mt-0.5">{evt.event_date || evt.date}</div>
                   <div>
-                    <div className="text-xs font-medium text-white leading-tight">{evt.event_name || evt.title}</div>
+                    <div className="text-xs font-medium text-ink leading-tight">{evt.event_name || evt.title}</div>
                     {evt.impact && (
                       <span className={cn('text-xs px-1 rounded',
                         evt.impact === 'High' ? 'text-red-400' : evt.impact === 'Medium' ? 'text-amber-400' : 'text-slate-500'
@@ -251,7 +251,7 @@ export const PremarketPanel: React.FC<PremarketPanelProps> = ({ onSelectStock })
               <div key={i} className="bg-slate-900/60 rounded-lg p-3 border border-slate-700/30">
                 <div className="flex items-start justify-between gap-2 mb-1">
                   <span
-                    className="text-xs font-bold text-white cursor-pointer hover:text-emerald-400"
+                    className="text-xs font-bold text-ink cursor-pointer hover:text-emerald-400"
                     onClick={() => onSelectStock?.(reco.symbol || reco.scId)}
                   >
                     {reco.companyName || reco.name || reco.symbol}
@@ -266,7 +266,7 @@ export const PremarketPanel: React.FC<PremarketPanelProps> = ({ onSelectStock })
                 </div>
                 <div className="text-xs text-slate-500">{reco.brokerName || reco.broker}</div>
                 {reco.targetPrice && (
-                  <div className="text-xs text-slate-400 mt-1">Target: <span className="text-white font-medium">₹{reco.targetPrice}</span></div>
+                  <div className="text-xs text-slate-400 mt-1">Target: <span className="text-ink font-medium">₹{reco.targetPrice}</span></div>
                 )}
               </div>
             ))}

@@ -10,8 +10,8 @@ export function TradeFacts({ pick, costPct }: { pick: any; costPct: number | nul
   const lines = tradeFactLines(pick, costPct);
   return (
     <div>
-      <div className="font-display text-[9px] font-bold uppercase tracking-[3px] text-slate-500">Before you trade · facts, not a score</div>
-      <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[11px] [&_dt]:text-slate-500 [&_dd]:m-0 [&_dd]:text-right">
+      <div className="font-display text-[11px] font-bold text-slate-500 sentence">Before you trade · facts, not a score</div>
+      <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[12.5px] [&_dt]:text-slate-500 [&_dd]:m-0 [&_dd]:text-right">
         {lines.map(l => (
           <div key={l.key} className="contents" data-fact={l.key} data-tone={l.tone}>
             <dt>{l.label}</dt>
@@ -19,7 +19,7 @@ export function TradeFacts({ pick, costPct }: { pick: any; costPct: number | nul
           </div>
         ))}
       </dl>
-      <p className="mt-1 font-data text-[9px] leading-snug text-slate-600">
+      <p className="mt-1 font-data text-[11px] leading-snug text-slate-600">
         Last daily bar (stock_ohlcv) · NSE ASM/GSM lists (nse_stocks) · median turnover (nse_universe_history) · 20-day volatility (technical_signals) ·
         results calendar (earnings_calendar_snapshots) · ex-dates and expiry · high-impact bearish headlines (news_sentiment_items)
       </p>

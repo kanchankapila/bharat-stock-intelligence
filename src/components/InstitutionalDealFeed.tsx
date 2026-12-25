@@ -30,19 +30,19 @@ export const InstitutionalDealFeed: React.FC<{ onSelectStock?: (symbol: string) 
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-bold text-slate-100">{d.symbol}</span>
                   <span className={cn(
-                    'text-[9px] font-black px-1.5 py-0.5 rounded uppercase tracking-wide',
+                    'text-[11px] font-bold px-1.5 py-0.5 rounded sentence',
                     d.action === 'buy' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-rose-500/10 text-rose-400',
                   )}>
                     {d.action}
                   </span>
                 </div>
-                <div className="text-[10px] text-slate-500 truncate">{d.counterparty ?? 'Unknown counterparty'}</div>
+                <div className="text-[12px] text-slate-500 truncate">{d.counterparty ?? 'Unknown counterparty'}</div>
               </div>
               <div className="text-right shrink-0">
                 <div className="text-xs font-mono font-bold text-slate-200">
                   ₹{Number(d.deal_value_cr_1w ?? 0).toLocaleString('en-IN', { maximumFractionDigits: 0 })} Cr
                 </div>
-                <div className="text-[9px] text-slate-500">{d.deal_date} · 1W</div>
+                <div className="text-[11px] text-slate-500">{d.deal_date} · 1W</div>
               </div>
             </button>
           ))}

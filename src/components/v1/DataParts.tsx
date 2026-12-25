@@ -9,7 +9,7 @@ import type { Freshness } from './freshness';
 
 type Kind = 'pct' | 'price' | 'num';
 
-const LABEL = 'font-display text-[9px] font-bold uppercase tracking-[3px] text-slate-500';
+const LABEL = 'font-display text-[11px] font-bold text-slate-500 sentence';
 
 /** One number. Missing is a dash titled "No data", never 0; only percentages carry direction. */
 export function Value({ value, kind = 'pct', digits = 2, stale, arrow, className }: {
@@ -51,7 +51,7 @@ export function ProvenanceTag({ source, capturedAt, now, dateOnly: forceDate, cl
   const t = capturedAt == null || capturedAt === '' ? null : new Date(capturedAt);
   const ok = t != null && Number.isFinite(t.getTime());
   return (
-    <span className={cn('font-data text-[10px] leading-snug text-slate-500', className)} title={ok ? t!.toISOString() : undefined}>
+    <span className={cn('font-data text-[12px] leading-snug text-slate-500', className)} title={ok ? t!.toISOString() : undefined}>
       {source}
       {!ok ? ' · time not reported'
         : dateOnly ? ` · ${String(capturedAt).slice(0, 10)}`
@@ -72,13 +72,11 @@ export function FreshnessChip({ state, children, title }: { state: Freshness; ch
   );
 }
 
-/** Dashboard's SectionLabel: a ruled micro-heading. */
+/** Dashboard's SectionLabel: a small heading inside a panel. */
 export function SectionLabel({ children, right }: { children: React.ReactNode; right?: React.ReactNode }) {
   return (
-    <div className={cn(LABEL, 'tracking-[4px] mb-2.5 flex items-center gap-1.5')}>
-      <span className="inline-block w-4 h-px bg-slate-500" />
-      <span className="shrink-0">{children}</span>
-      <span className="inline-block flex-1 h-px bg-white/5" />
+    <div className={cn(LABEL, ' mb-2.5 flex items-center gap-1.5')}>
+      <span className="flex-1 min-w-0">{children}</span>
       {right}
     </div>
   );
@@ -96,7 +94,7 @@ export function Panel({ title, status, actions, footer, flush, tone = 'accent', 
         {actions}{status}
       </header>
       <div className={flush ? undefined : 'px-4 pb-4'}>{children}</div>
-      {footer ? <footer className="flex flex-wrap gap-x-3 gap-y-1 px-4 py-2 border-t border-white/5">{footer}</footer> : null}
+      {footer ? <footer className="flex flex-wrap gap-x-3 gap-y-1 px-4 py-2 border-t border-ink/5">{footer}</footer> : null}
     </section>
   );
 }
@@ -108,15 +106,14 @@ export function StatTile({ label, value, kind, digits, stale, figure, sample, sa
 }) {
   return (
     <div title={title}
-      className={cn('glass border border-slate-800/50 border-t-2 rounded-[10px] px-4 py-3 flex flex-col gap-1 min-w-0',
-        tone === 'up' ? 'border-t-emerald-500/70' : tone === 'down' ? 'border-t-rose-500/70' : tone === 'neutral' ? 'border-t-orange-500/80' : 'border-t-indigo-500/70')}>
+      className="v1-card px-4 py-3 flex flex-col gap-1 min-w-0">
       <span className={LABEL}>{label}</span>
       <div className="text-lg font-bold text-slate-50 tracking-tight break-words">
         {figure ?? <Value value={value} kind={kind} digits={digits} stale={stale} />}
       </div>
       <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-        {sample != null && <span className="font-data text-[10px] text-slate-500">n = {sample} {sampleUnit}</span>}
-        {sample != null && sample < 20 && <span className="font-data text-[10px] font-semibold tracking-wider text-amber-400">LOW-DATA</span>}
+        {sample != null && <span className="font-data text-[12px] text-slate-500">n = {sample} {sampleUnit}</span>}
+        {sample != null && sample < 20 && <span className="font-data text-[12px] font-semibold text-amber-400">LOW-DATA</span>}
         {provenance}
       </span>
     </div>
@@ -130,7 +127,7 @@ const TIER_BADGE: Record<string, string> = {
 const TIER_TEXT: Record<string, string> = { S_ELITE: 'S · Elite', A_HIGH: 'A · High', B_MEDIUM: 'B · Medium', C_LOW: 'C · Low', D_MARGINAL: 'D · Marginal' };
 export function TierMeter({ tier }: { tier: string | null | undefined }) {
   return (
-    <span className={cn('text-[10px] font-bold whitespace-nowrap', tier ? TIER_BADGE[tier] ?? 'v1-badge' : 'text-slate-500')}
+    <span className={cn('text-[12px] font-bold whitespace-nowrap', tier ? TIER_BADGE[tier] ?? 'v1-badge' : 'text-slate-500')}
       title="Rank bucket, not a probability. Direction-agnostic: read the rating.">
       {tier ? TIER_TEXT[tier] ?? tier : DASH}
     </span>
@@ -141,7 +138,7 @@ export function TierMeter({ tier }: { tier: string | null | undefined }) {
 export function Meter({ label, value, color = 'bg-indigo-500' }: { label: string; value: number | null | undefined; color?: string }) {
   const ok = value != null && Number.isFinite(value);
   return (
-    <div className="grid grid-cols-[84px_1fr_32px] items-center gap-2 text-[10px]">
+    <div className="grid grid-cols-[84px_1fr_32px] items-center gap-2 text-[12px]">
       <span className="text-slate-500 truncate">{label}</span>
       <span className="h-1 rounded-full bg-slate-800 overflow-hidden">
         {ok && <span className={cn('block h-full rounded-full', color)} style={{ width: `${Math.max(0, Math.min(100, value!))}%` }} />}
@@ -158,8 +155,8 @@ export function Seg<T extends string>({ value, options, onChange, label }: {
     <span className="flex items-center gap-1 bg-slate-800 rounded-lg p-0.5" role="group" aria-label={label}>
       {options.map(o => (
         <button key={o.val} type="button" aria-pressed={o.val === value} onClick={() => onChange(o.val)}
-          className={cn('px-2.5 py-1 rounded text-[11px] font-medium transition-colors',
-            o.val === value ? 'bg-slate-600 text-white' : 'text-slate-400 hover:text-slate-200')}>
+          className={cn('px-2.5 py-1 rounded text-[12.5px] font-medium transition-colors',
+            o.val === value ? 'bg-white text-ink font-semibold shadow-sm' : 'text-slate-400 hover:text-slate-200')}>
           {o.label}
         </button>
       ))}

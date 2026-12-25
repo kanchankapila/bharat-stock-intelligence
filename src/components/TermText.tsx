@@ -59,7 +59,7 @@ export function TermText({ children }: { children: string }) {
           id={id}
           role="tooltip"
           style={{ position: 'fixed', width: WIDTH, zIndex: 9999, ...at }}
-          className="pointer-events-none rounded-lg border border-white/15 bg-[#0d0f15] p-3 text-left text-xs leading-relaxed text-slate-300 shadow-xl"
+          className="pointer-events-none rounded-lg border border-ink/15 bg-[#ffffff] p-3 text-left text-xs leading-relaxed text-slate-300 shadow-xl"
         >
           <div className="mb-1 font-semibold text-slate-100">{term.label}</div>
           <p>{term.meaning}</p>

@@ -49,7 +49,7 @@ export const SmartMoneyMonitor: React.FC<Props> = ({ onSelectStock }) => {
             <Users className="w-5 h-5 text-emerald-400" />
             Smart Money MF/FII Flow Monitor
           </h2>
-          <p className="text-[10px] font-data text-slate-500 font-display uppercase tracking-widest mt-0.5">
+          <p className="text-[12px] font-data text-slate-500 font-display sentence mt-0.5">
             {filterType === 'deals'
               ? 'Ranked institutional buy/sell deal activity (last 14 days)'
               : 'Quarterly change in institutional promoter, FII, and DII ownership'}
@@ -61,8 +61,8 @@ export const SmartMoneyMonitor: React.FC<Props> = ({ onSelectStock }) => {
           <button
             onClick={() => setFilterType('accumulation')}
             className={cn(
-              "px-3 py-1.5 rounded-md font-data text-[10px] font-bold transition-all flex items-center gap-1",
-              filterType === 'accumulation' ? "bg-emerald-600 text-white shadow-md shadow-emerald-600/10" : "text-slate-400 hover:text-slate-200"
+              "px-3 py-1.5 rounded-md font-data text-[12px] font-bold transition-all flex items-center gap-1",
+              filterType === 'accumulation' ? "bg-emerald-600 text-white" : "text-slate-400 hover:text-slate-200"
             )}
           >
             <TrendingUp className="w-3.5 h-3.5" />
@@ -71,8 +71,8 @@ export const SmartMoneyMonitor: React.FC<Props> = ({ onSelectStock }) => {
           <button
             onClick={() => setFilterType('distribution')}
             className={cn(
-              "px-3 py-1.5 rounded-md font-data text-[10px] font-bold transition-all flex items-center gap-1",
-              filterType === 'distribution' ? "bg-rose-600 text-white shadow-md shadow-rose-600/10" : "text-slate-400 hover:text-slate-200"
+              "px-3 py-1.5 rounded-md font-data text-[12px] font-bold transition-all flex items-center gap-1",
+              filterType === 'distribution' ? "bg-rose-600 text-white" : "text-slate-400 hover:text-slate-200"
             )}
           >
             <TrendingDown className="w-3.5 h-3.5" />
@@ -81,8 +81,8 @@ export const SmartMoneyMonitor: React.FC<Props> = ({ onSelectStock }) => {
           <button
             onClick={() => setFilterType('deals')}
             className={cn(
-              "px-3 py-1.5 rounded-md font-data text-[10px] font-bold transition-all flex items-center gap-1",
-              filterType === 'deals' ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/10" : "text-slate-400 hover:text-slate-200"
+              "px-3 py-1.5 rounded-md font-data text-[12px] font-bold transition-all flex items-center gap-1",
+              filterType === 'deals' ? "bg-indigo-600 text-white" : "text-slate-400 hover:text-slate-200"
             )}
           >
             <Handshake className="w-3.5 h-3.5" />
@@ -134,27 +134,27 @@ export const SmartMoneyMonitor: React.FC<Props> = ({ onSelectStock }) => {
                   >
                     <div className="md:w-1/3 space-y-1">
                       <div className="flex items-center gap-2">
-                        <span className="text-sm font-black text-white font-display uppercase tracking-wider">{deal.symbol}</span>
-                        <span className={cn("text-[9px] font-black px-1.5 py-0.5 rounded border uppercase",
+                        <span className="text-sm font-bold text-ink font-display sentence">{deal.symbol}</span>
+                        <span className={cn("text-[11px] font-bold px-1.5 py-0.5 rounded border sentence",
                           deal.action === 'buy' ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20" : "bg-rose-500/10 text-rose-400 border-rose-500/20"
                         )}>
                           {deal.action === 'buy' ? 'Buy' : 'Sell'} · {deal.deal_type ?? 'block'}
                         </span>
                       </div>
-                      <p className="text-[10px] text-slate-500 font-bold leading-tight truncate">{deal.counterparty ?? 'Unknown counterparty'}</p>
-                      <p className="text-[9px] text-slate-600 font-data">{deal.deal_date}{deal.sector ? ` · ${deal.sector}` : ''}</p>
+                      <p className="text-[12px] text-slate-500 font-bold leading-tight truncate">{deal.counterparty ?? 'Unknown counterparty'}</p>
+                      <p className="text-[11px] text-slate-600 font-data">{deal.deal_date}{deal.sector ? ` · ${deal.sector}` : ''}</p>
                     </div>
                     <div className="flex items-center gap-4 md:gap-6">
                       {deal.deal_value_cr_1w != null && (
                         <div className="text-right">
-                          <p className="text-[9px] text-slate-500 font-data uppercase">1W Value</p>
-                          <p className="text-sm font-black text-white font-data">₹{deal.deal_value_cr_1w.toFixed(1)}cr</p>
+                          <p className="text-[11px] text-slate-500 font-data sentence">1W Value</p>
+                          <p className="text-sm font-bold text-ink font-data">₹{deal.deal_value_cr_1w.toFixed(1)}cr</p>
                         </div>
                       )}
                       {deal.deals_count_1w != null && (
                         <div className="text-right">
-                          <p className="text-[9px] text-slate-500 font-data uppercase">Deals (1W)</p>
-                          <p className="text-sm font-black text-white font-data">{deal.deals_count_1w}</p>
+                          <p className="text-[11px] text-slate-500 font-data sentence">Deals (1W)</p>
+                          <p className="text-sm font-bold text-ink font-data">{deal.deals_count_1w}</p>
                         </div>
                       )}
                     </div>
@@ -180,9 +180,9 @@ export const SmartMoneyMonitor: React.FC<Props> = ({ onSelectStock }) => {
             <AnimatePresence mode="popLayout">
               {filtered.map((stock, i) => {
                 const chartData = [
-                  { name: 'Promoter', value: stock.promoter ?? 0, fill: stock.promoter == null ? '#64748b' : stock.promoter >= 0 ? '#3b82f6' : '#f43f5e' },
-                  { name: 'FII', value: stock.fii ?? 0, fill: stock.fii == null ? '#64748b' : stock.fii >= 0 ? '#10b981' : '#f43f5e' },
-                  { name: 'DII', value: stock.dii ?? 0, fill: stock.dii == null ? '#64748b' : stock.dii >= 0 ? '#8b5cf6' : '#f43f5e' },
+                  { name: 'Promoter', value: stock.promoter ?? 0, fill: stock.promoter == null ? '#5a6973' : stock.promoter >= 0 ? '#2f6ea3' : '#bd3529' },
+                  { name: 'FII', value: stock.fii ?? 0, fill: stock.fii == null ? '#5a6973' : stock.fii >= 0 ? '#15794c' : '#bd3529' },
+                  { name: 'DII', value: stock.dii ?? 0, fill: stock.dii == null ? '#5a6973' : stock.dii >= 0 ? '#64508f' : '#bd3529' },
                 ];
 
                 return (
@@ -199,16 +199,16 @@ export const SmartMoneyMonitor: React.FC<Props> = ({ onSelectStock }) => {
                     {/* Left: Info */}
                     <div className="md:w-1/3 space-y-1">
                       <div className="flex items-center gap-2">
-                        <span className="text-sm font-black text-white font-display uppercase tracking-wider">{stock.symbol}</span>
-                        <span className={cn("text-[9px] font-black px-1.5 py-0.5 rounded border uppercase",
+                        <span className="text-sm font-bold text-ink font-display sentence">{stock.symbol}</span>
+                        <span className={cn("text-[11px] font-bold px-1.5 py-0.5 rounded border sentence",
                           stock.netFlow >= 0 ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20" : "bg-rose-500/10 text-rose-400 border-rose-500/20"
                         )}>
                           Net: {stock.netFlow >= 0 ? '+' : ''}{stock.netFlow.toFixed(2)}%
                         </span>
                       </div>
-                      <p className="text-[10px] text-slate-500 font-bold leading-tight">{stock.name}</p>
+                      <p className="text-[12px] text-slate-500 font-bold leading-tight">{stock.name}</p>
                       {stock.asOfDate && (
-                        <p className="text-[9px] text-slate-600 font-data">As of {stock.asOfDate}</p>
+                        <p className="text-[11px] text-slate-600 font-data">As of {stock.asOfDate}</p>
                       )}
                     </div>
 
@@ -216,11 +216,11 @@ export const SmartMoneyMonitor: React.FC<Props> = ({ onSelectStock }) => {
                     <div className="flex-grow h-20 max-w-md">
                       <ResponsiveContainer width="100%" height="100%">
                         <BarChart data={chartData} margin={{ top: 5, right: 5, left: -25, bottom: 5 }}>
-                          <XAxis dataKey="name" stroke="#64748b" fontSize={8} tickLine={false} />
-                          <YAxis stroke="#64748b" fontSize={8} tickLine={false} domain={[-2.5, 2.5]} />
+                          <XAxis dataKey="name" stroke="#5a6973" fontSize={11} tickLine={false} />
+                          <YAxis stroke="#5a6973" fontSize={11} tickLine={false} domain={[-2.5, 2.5]} />
                           <Tooltip 
-                            contentStyle={{ backgroundColor: '#090d16', border: '1px solid #1e293b', borderRadius: '8px', fontSize: '9px' }}
-                            labelStyle={{ color: '#94a3b8', fontWeight: 'bold' }}
+                            contentStyle={{ backgroundColor: '#ffffff', border: '1px solid #dde5e9', borderRadius: '8px', fontSize: '9px' }}
+                            labelStyle={{ color: '#4a5a65', fontWeight: 'bold' }}
                             formatter={(value: any) => [`${parseFloat(value) >= 0 ? '+' : ''}${value}%`, 'Ownership Change']}
                           />
                           <Bar dataKey="value" radius={[4, 4, 0, 0]} />

@@ -28,6 +28,7 @@ const StrategyBuilder         = React.lazy(() => import('../components/StrategyB
 const ExportPortfolioView     = React.lazy(() => import('../components/ExportPortfolioView'));
 const SystemMonitorPage       = React.lazy(() => import('../components/SystemMonitorPage'));
 const ProfilePage             = React.lazy(() => import('../components/ProfilePage'));
+const TodayPage               = React.lazy(() => import('../components/TodayPage'));
 const DashboardPage           = React.lazy(() => import('../components/DashboardPage'));
 const SuperstarPortfolio      = React.lazy(() => import('../components/SuperstarPortfolio'));
 const SmartMoneyPage          = React.lazy(() => import('../components/SmartMoneyPage'));
@@ -130,6 +131,11 @@ const V1Routes = ({
     // Derivatives / Ownership & Flows tabs inside it — remain reachable and testable.
     const detailSymbol = selectedSymbol ?? new URLSearchParams(location.search).get('symbol');
 
+    const openIndex = (id: string, name: string) => { setSelectedIndex({ id, name }); navigate('/indices'); };
+    const home = new URLSearchParams(location.search).get('view') === 'full'
+        ? <DashboardPage stocks={stocks} onNewSignal={addToast} onSelectStock={onSelectStock} watchlist={watchlist} onToggleWatchlist={onToggleWatchlist} onSelectIndex={openIndex} />
+        : <TodayPage stocks={stocks} onSelectStock={onSelectStock} onSelectIndex={openIndex} />;
+
     // The V1 shell has a different structure, so we need to handle the watchlist route separately
     // and then have a catch-all for the rest of the pages which are children of the AppShell.
     return (
@@ -171,40 +177,40 @@ const V1Routes = ({
                 >
                     <React.Suspense fallback={<PageFallback />}>
                         <Routes>
-                            <Route path="/" element={<DashboardPage stocks={stocks} onNewSignal={addToast} onSelectStock={onSelectStock} watchlist={watchlist} onToggleWatchlist={onToggleWatchlist} onSelectIndex={(id, name) => { setSelectedIndex({ id, name }); navigate('/indices'); }} />} />
-                            <Route path="/dashboard" element={<DashboardPage stocks={stocks} onNewSignal={addToast} onSelectStock={onSelectStock} watchlist={watchlist} onToggleWatchlist={onToggleWatchlist} onSelectIndex={(id, name) => { setSelectedIndex({ id, name }); navigate('/indices'); }} />} />
+                            <Route path="/" element={home} />
+                            <Route path="/dashboard" element={home} />
                             <Route path="/market-command" element={
-                                <V1PageFrame title="Market Command" kicker="LIVE MARKET INTELLIGENCE">
+                                <V1PageFrame title="Market Command" description="What the market is doing now, across indices, sectors and flows.">
                                     <MarketCommandCenter
                                         onSelectStock={onSelectStock}
-                                        onSelectIndex={(id, name) => { setSelectedIndex({ id, name }); navigate('/indices'); }}
+                                        onSelectIndex={openIndex}
                                     />
                                 </V1PageFrame>
                             } />
                             <Route path="/market-lab" element={
-                                <V1PageFrame title="Market Lab" kicker="LIVE TAPE · SECTOR ROTATION · RESEARCH">
+                                <V1PageFrame title="Market Lab" description="Live prices, sector rotation and tested ideas in one place.">
                                     <MarketLabPage onSelectStock={onSelectStock} />
                                 </V1PageFrame>
                             } />
                             <Route path="/market-lab-movers" element={
-                                <V1PageFrame title="Market Lab" kicker="MARKET MOVERS">
+                                <V1PageFrame title="Market Movers" description="The biggest gains, losses and volumes today.">
                                     <MarketLabPage onSelectStock={onSelectStock} initialSection="movers" />
                                 </V1PageFrame>
                             } />
                             <Route path="/market-lab-sector-map" element={
-                                <V1PageFrame title="Market Lab" kicker="SECTOR ROTATION">
+                                <V1PageFrame title="Sector Rotation" description="Which sectors are gaining or losing strength against the market.">
                                     <MarketLabPage onSelectStock={onSelectStock} initialSection="sector-map" />
                                 </V1PageFrame>
                             } />
                             <Route path="/market-lab-strategy-research" element={
-                                <V1PageFrame title="Market Lab" kicker="STRATEGY RESEARCH">
+                                <V1PageFrame title="Strategy Research" description="What each trading idea did when we tested it.">
                                     <MarketLabPage onSelectStock={onSelectStock} initialSection="strategy-research" />
                                 </V1PageFrame>
                             } />
                             <Route path="/stock-intelligence-hub" element={
-                                <V1PageFrame title="Stock Intelligence" kicker="SYMBOL DEEP DIVE">
+                                <V1PageFrame>
                                     <StockIntelligencePage
-                                        initialSymbol={selectedSymbol}
+                                        initialSymbol={detailSymbol}
                                         watchlist={watchlist}
                                         onToggleWatchlist={onToggleWatchlist}
                                     />
@@ -217,24 +223,24 @@ const V1Routes = ({
                             <Route path="/top-rated" element={<TopRatedStocks onSelectStock={onSelectStock} watchlist={watchlist} onToggleWatchlist={onToggleWatchlist} />} />
                             <Route path="/intraday" element={<IntradayPage onSelectStock={onSelectStock} />} />
                             <Route path="/premarket" element={
-                                <V1PageFrame title="Pre-Market Briefing" kicker="BEFORE THE BELL">
+                                <V1PageFrame title="Pre-Market Briefing" description="What changed overnight, before the market opens.">
                                     <PreMarketBriefing />
                                 </V1PageFrame>
                             } />
                             <Route path="/indices" element={<IndicesPage onSelectStock={onSelectStock} selectedIndex={selectedIndex} setSelectedIndex={setSelectedIndex} />} />
                             <Route path="/index-valuation" element={<IndexValuationPage />} />
                             <Route path="/sectors" element={
-                                <V1PageFrame title="Sector Intelligence Studio" kicker="ROTATION · BREADTH · DERIVATIVES · ANALYST CALLS">
+                                <V1PageFrame title="Sectors" description="Which sectors are leading, how broad the move is and what analysts say.">
                                     <SectorIntelligencePage
                                         onSelectStock={onSelectStock}
-                                        onSelectIndex={(id, name) => { setSelectedIndex({ id, name }); navigate('/indices'); }}
+                                        onSelectIndex={openIndex}
                                     />
                                 </V1PageFrame>
                             } />
                             <Route path="/market-map" element={
                                 <>
                                     <MarketMapPage />
-                                    <div className="p-6 space-y-6">
+                                    <div className="v1-page space-y-6">
                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                             <SectorPerformance />
                                             <SectorHeatmap />
@@ -246,11 +252,7 @@ const V1Routes = ({
                             } />
                             <Route path="/screener" element={<V1Screener stocks={stocks} onSelectStock={onSelectStock} watchlist={watchlist} onToggleWatchlist={onToggleWatchlist} />} />
                             <Route path="/valuation-lab" element={<ValuationLabPage onSelectStock={onSelectStock} />} />
-                            <Route path="/screener-browser" element={
-                                <V1PageFrame title="Screener Browser" kicker="ALL SOURCES · ONE CATALOG">
-                                    <ScreenerBrowserPage onSelectStock={onSelectStock} />
-                                </V1PageFrame>
-                            } />
+                            <Route path="/screener-browser" element={<ScreenerBrowserPage onSelectStock={onSelectStock} />} />
                             <Route path="/trendlyne" element={<TrendlyneScreenerPanel onSelectStock={onSelectStock} watchlist={watchlist} onToggleWatchlist={onToggleWatchlist} />} />
                             <Route path="/premium-screeners" element={<PremiumScreenersPage onSelectStock={onSelectStock} />} />
                             <Route path="/live-screener" element={<LiveMarketScreener onSelectStock={onSelectStock} />} />
@@ -258,38 +260,38 @@ const V1Routes = ({
                             <Route path="/discover" element={<NSEStockDiscovery onSelectStock={onSelectStock} />} />
                             <Route path="/smart-money" element={<SmartMoneyPage onSelectStock={onSelectStock} />} />
                             <Route path="/institutional-flow" element={
-                                <V1PageFrame title="Institutional Flow" kicker="FII · DII · BLOCK DEALS">
+                                <V1PageFrame title="Institutional Flow" description="What foreign and domestic institutions bought and sold.">
                                     <InstitutionalFlowDeskPage />
                                 </V1PageFrame>
                             } />
                             <Route path="/earnings" element={<EarningsPage onSelectStock={onSelectStock} />} />
                             <Route path="/earnings-preview" element={<EarningsPreviewPage onSelectStock={onSelectStock} />} />
                             <Route path="/earnings-desk" element={
-                                <V1PageFrame title="Earnings Pulse" kicker="RESULTS · ESTIMATES · SURPRISES">
+                                <V1PageFrame title="Earnings Pulse" description="Results, estimates and surprises.">
                                     <EarningsPulseDeskPage onSelectSymbol={onSelectStock} />
                                 </V1PageFrame>
                             } />
                             <Route path="/fno-scanners" element={<FnOIntelligenceCenter onSelectStock={onSelectStock} />} />
                             <Route path="/options" element={<OptionsIntelligence />} />
                             <Route path="/options-desk" element={
-                                <V1PageFrame title="Options Desk" kicker="DERIVATIVES INTELLIGENCE">
+                                <V1PageFrame title="Options Desk" description="What option prices and open positions say about the indices and stocks.">
                                     <OptionsDeskPage onSelectSymbol={onSelectStock} />
                                 </V1PageFrame>
                             } />
                             <Route path="/risk" element={
-                                <V1PageFrame title="Risk Desk" kicker="PORTFOLIO RISK & REGIMES">
+                                <V1PageFrame title="Risk Desk" description="How much your portfolio could lose, and in which market conditions.">
                                     <RiskDeskPage onSelectSymbol={onSelectStock} />
                                 </V1PageFrame>
                             } />
                             <Route path="/todays-picks" element={<TodaysPicks onSelectStock={onSelectStock} />} />
                             <Route path="/et-calls" element={<EtCallsPage onSelectStock={onSelectStock} />} />
                             <Route path="/chart-patterns" element={
-                                <V1PageFrame title="Chart Patterns" kicker="MC PRO · TECHNICAL PICKS">
+                                <V1PageFrame title="Chart Patterns" description="Patterns that Moneycontrol’s technical desk has flagged.">
                                     <ChartPatternsPage onSelectStock={onSelectStock} />
                                 </V1PageFrame>
                             } />
                             <Route path="/swing-lab" element={
-                                <V1PageFrame title="Swing Lab" kicker="LATEST STORED BAR · RESEARCH, NOT PICKS">
+                                <V1PageFrame title="Swing Lab" description="Research setups from the latest daily prices. Not recommendations.">
                                     <SwingLabPage onSelectStock={onSelectStock} />
                                 </V1PageFrame>
                             } />
@@ -311,18 +313,12 @@ const V1Routes = ({
                                     onSelectStock={onSelectStock}
                                 />
                             ) : (
-                                // The sidebar's "Stock Deep Dive" entry lands here with no symbol,
+                                // The menu's "Stock Deep Dive" entry lands here with no symbol,
                                 // so this is a real landing state rather than a dead end: it names
                                 // the three ways in, all of which already exist.
-                                <V1PageFrame title="Stock Deep Dive" kicker="DERIVATIVES · OWNERSHIP & FLOWS">
+                                <V1PageFrame title="Stock Deep Dive" description="Derivatives, ownership and flows for one stock.">
                                     <p className="text-[13px] text-slate-400 max-w-xl leading-relaxed">
-                                        No symbol selected. Open a stock any of three ways — the sidebar
-                                        search box (or Ctrl/⌘+K), any row on the Index Valuation, Screener
-                                        or Sector pages, or{' '}
-                                        <span className="text-slate-200 font-semibold">Full analysis</span> in
-                                        the drawer header — then its Derivatives and Ownership &amp; Flows
-                                        tabs appear here. Deep-linking works too:{' '}
-                                        <span className="font-mono text-slate-200">/details?symbol=RELIANCE</span>
+                                        No stock is open. Search for one at the top of the page, or open any row on the Screener and Sectors pages and choose <span className="font-semibold">Full analysis</span>.
                                     </p>
                                 </V1PageFrame>
                             )} />
@@ -333,26 +329,22 @@ const V1Routes = ({
                             <Route path="/signal-intelligence" element={<SignalIntelligence />} />
                             <Route path="/signal-report-card" element={<SignalReportCard />} />
                             <Route path="/signal-review" element={
-                                <V1PageFrame title="Signal Review" kicker="OUTCOME POST-MORTEM">
+                                <V1PageFrame title="Signal Review" description="What happened after each past signal.">
                                     <SignalReviewPage onSelectSymbol={onSelectStock} />
                                 </V1PageFrame>
                             } />
                             <Route path="/live-orderflow" element={
-                                <V1PageFrame title="Live Orderflow & OHLC" kicker="HEATCHARTING NIFTY 50">
+                                <V1PageFrame title="Live Orderflow & OHLC" description="Orders and prices for the Nifty 50, as they trade.">
                                     <LiveOrderflowPage />
                                 </V1PageFrame>
                             } />
                             <Route path="/research" element={
-                                <V1PageFrame title="Research" kicker="HEDGE FUND RESEARCH">
-                                    <div className="flex gap-2 px-4 py-2 border-b border-slate-800">
-                                        <button
-                                            onClick={() => setResearchSubTab('overview')}
-                                            className={`text-xs px-3 py-1 rounded-full transition-colors ${researchSubTab === 'overview' ? 'bg-violet-600 text-white' : 'text-slate-400 hover:text-white'}`}
-                                        >Overview</button>
-                                        <button
-                                            onClick={() => setResearchSubTab('deep-learning')}
-                                            className={`text-xs px-3 py-1 rounded-full transition-colors ${researchSubTab === 'deep-learning' ? 'bg-violet-600 text-white' : 'text-slate-400 hover:text-white'}`}
-                                        >Deep Learning</button>
+                                <V1PageFrame title="Research" description="Longer research notes and studies.">
+                                    <div className="flex gap-1 mb-5">
+                                        {([['overview', 'Overview'], ['deep-learning', 'Deep learning']] as const).map(([id, label]) => (
+                                            <button key={id} type="button" aria-pressed={researchSubTab === id} onClick={() => setResearchSubTab(id)}
+                                                className={researchSubTab === id ? 'v1-btn-primary' : 'v1-btn-secondary'}>{label}</button>
+                                        ))}
                                     </div>
                                     {researchSubTab === 'overview' ? <HedgeFundResearch onAddWatchlist={onToggleWatchlist} /> : <DLIIntelligenceCenter onSelectStock={onSelectStock} />}
                                 </V1PageFrame>
@@ -364,7 +356,7 @@ const V1Routes = ({
                             <Route path="/news" element={<NewsIntelligenceHub />} />
                             <Route path="/sentiment" element={<SentimentIntelligence onSelectStock={onSelectStock} />} />
                             <Route path="/economics" element={
-                                <V1PageFrame title="Economics & Macro" kicker="GLOBAL MACRO · EVENTS · SENTIMENT">
+                                <V1PageFrame title="Economics & Macro" description="Economic events, global markets and sentiment.">
                                     <MacroDashboard />
                                     <CorporateEventsPanel onSelectStock={onSelectStock} />
                                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -386,19 +378,19 @@ const V1Routes = ({
                             <Route path="/monitor" element={<SystemMonitorPage />} />
                             <Route path="/jobs" element={<JobsDashboardPage />} />
                             <Route path="/profile" element={<ProfilePage />} />
-                            <Route path="/portfolio" element={<V1PageFrame kicker="RISK · FACTORS · VALUATION" title="Portfolio Analytics"><PortfolioAnalytics /></V1PageFrame>} />
+                            <Route path="/portfolio" element={<V1PageFrame title="Portfolio Analytics" description="Risk, factor exposure and valuation of your holdings."><PortfolioAnalytics /></V1PageFrame>} />
                             <Route path="/models" element={<V1PageFrame><ModelStudioPage /></V1PageFrame>} />
                             <Route path="/block-deals" element={<V1PageFrame><FlowTerminalPage /></V1PageFrame>} />
-                            <Route path="/portfolio-tracker" element={<V1PageFrame title="Portfolio Tracker" kicker="POSITIONS · ENTRY · P&L"><PortfolioTrackerPage userId={userId} onSelectStock={onSelectStock} /></V1PageFrame>} />
+                            <Route path="/portfolio-tracker" element={<PortfolioTrackerPage userId={userId} onSelectStock={onSelectStock} />} />
                             <Route path="/builder" element={<V1PageFrame><StrategyBuilder /></V1PageFrame>} />
                             <Route path="/export-picks" element={<V1PageFrame><ExportPortfolioView /></V1PageFrame>} />
                             <Route path="/settings" element={
-                                <V1PageFrame title="Settings" kicker="CONFIGURATION">
+                                <V1PageFrame title="Settings" description="Choose how the site behaves for you.">
                                     <V2Settings />
                                 </V1PageFrame>
                             } />
                             <Route path="/chat" element={
-                                <V1PageFrame kicker="ASK THE DATA" title="Stock Chat">
+                                <V1PageFrame title="Stock Chat" description="Ask a question about any stock in plain words.">
                                     <StockChatbot />
                                 </V1PageFrame>
                             } />

@@ -11,7 +11,7 @@ type PanelProps = { className?: string };
 const Panel = ({ title, meta, className, children }: PanelProps & { title: string; meta?: string; children: React.ReactNode }) => (
   <section className={className ?? 'v1-card p-4'}>
     <h3 className="text-sm font-semibold">{title}</h3>
-    {meta && <p className="mb-2 text-[11px] opacity-60">{meta}</p>}
+    {meta && <p className="mb-2 text-[12.5px] text-slate-400">{meta}</p>}
     {children}
   </section>
 );
@@ -55,7 +55,7 @@ export function FnoBanList({ className, onSelectStock }: PanelProps & { onSelect
               </button>
             ))}
           </div>
-          <p className="mt-2 text-[11px] opacity-60">No new F&O positions may be opened in these stocks.</p>
+          <p className="mt-2 text-[12.5px] text-slate-400">No new F&O positions may be opened in these stocks.</p>
         </>
       ) : (
         <Note>
@@ -124,7 +124,7 @@ export function CompanyAnnouncements({ symbol, className, onSelectStock }: Panel
             const url = r.attachment_url ? safeNewsUrl(r.attachment_url) : undefined;
             return (
               <li key={r.seq_id} className="rounded-lg border border-slate-500/20 p-2">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[12.5px]">
                   <span className="font-semibold">
                     {!symbol && <button type="button" onClick={() => onSelectStock?.(r.symbol)} className="mr-2 text-emerald-500">{r.symbol}</button>}
                     {r.category ?? 'Announcement'}
@@ -132,7 +132,7 @@ export function CompanyAnnouncements({ symbol, className, onSelectStock }: Panel
                   <span className="opacity-60">{formatIST(r.disseminated_at as unknown as string)}</span>
                 </div>
                 {r.summary && <p className="mt-1 line-clamp-3 text-xs opacity-80">{r.summary}</p>}
-                {url && <a href={url} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-[11px] text-emerald-500 hover:underline">View filing →</a>}
+                {url && <a href={url} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-[12.5px] text-emerald-500 hover:underline">View filing →</a>}
               </li>
             );
           })}

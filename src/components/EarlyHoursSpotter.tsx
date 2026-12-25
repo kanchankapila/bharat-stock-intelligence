@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { trpc } from '../lib/trpc';
 import { 
-  Zap, TrendingUp, TrendingDown, RefreshCw, AlertCircle, 
+  TrendingUp, TrendingDown, RefreshCw, AlertCircle, 
   Info, Sparkles, Volume2, ArrowUpRight, BarChart3, Bookmark, 
   FileText, Activity, Layers, CheckCircle2
 } from 'lucide-react';
@@ -64,7 +64,7 @@ export default function EarlyHoursSpotter({ onSelectStock }: EarlyHoursSpotterPr
     return (
       <div className="p-6 text-center max-w-md mx-auto space-y-4">
         <AlertCircle className="w-12 h-12 text-rose-500 mx-auto" />
-        <h3 className="text-lg font-black text-white font-display uppercase tracking-wider">Failed to load Early Hours predictions</h3>
+        <h3 className="text-lg font-bold text-ink font-display sentence">Failed to load Early Hours predictions</h3>
         <p className="text-slate-400 text-xs">{error.message}</p>
         <button 
           onClick={() => refetch()}
@@ -85,14 +85,12 @@ export default function EarlyHoursSpotter({ onSelectStock }: EarlyHoursSpotterPr
   const hasNewsCount = items.filter(c => c.hasCorporateAction).length;
 
   return (
-    <div className="p-6 space-y-6 max-w-7xl mx-auto">
+    <div className="v1-page space-y-6">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 v1-card p-6 relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-r from-amber-500/5 to-transparent pointer-events-none" />
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="space-y-1 relative">
           <h1 className="v1-title-page flex items-center gap-3">
-            <Zap className="w-8 h-8 text-amber-500 fill-amber-500/20 animate-pulse" />
-            Early Hours Spotter
+            Early Spotter
           </h1>
           <p className="text-slate-400 text-xs font-medium max-w-xl">
             Spotting morning breakout moves right at market open (9:00 AM – 9:20 AM) by screening pre-open buy imbalance, corporate action filings, delivery spikes, and immediate moving average crossovers.
@@ -102,14 +100,14 @@ export default function EarlyHoursSpotter({ onSelectStock }: EarlyHoursSpotterPr
           <button 
             onClick={handleRefresh}
             disabled={isRefetching || refreshMutation.isPending}
-            className="p-3 bg-slate-950 hover:bg-slate-800 text-slate-400 hover:text-white border border-slate-800 rounded-xl transition-all cursor-pointer disabled:opacity-50"
+            className="p-3 bg-slate-950 hover:bg-slate-800 text-slate-400 hover:text-ink border border-slate-800 rounded-xl transition-all cursor-pointer disabled:opacity-50"
             title="Refresh Pre-Open Predictions"
           >
             <RefreshCw className={cn("w-4 h-4", (isRefetching || refreshMutation.isPending) && "animate-spin")} />
           </button>
           <div className="v1-card px-4 py-2 flex flex-col justify-center">
-            <span className="text-[8px] font-black text-slate-500 font-display uppercase tracking-widest block mb-0.5">Active Session</span>
-            <span className="text-xs font-black text-white tabular-nums tracking-wider">{items[0]?.date || 'Market Closed'}</span>
+            <span className="text-[11px] font-bold text-slate-500 font-display sentence block mb-0.5">Active Session</span>
+            <span className="text-xs font-bold text-ink tabular-nums">{items[0]?.date || 'Market Closed'}</span>
           </div>
         </div>
       </div>
@@ -124,7 +122,7 @@ export default function EarlyHoursSpotter({ onSelectStock }: EarlyHoursSpotterPr
             </div>
             <div>
               <p className="v1-data-label">Avg spot score</p>
-              <p className="v1-data-value text-white mt-0.5">{avgScore} <span className="text-xs text-slate-500 font-bold font-display uppercase tracking-widest italic">/ 100</span></p>
+              <p className="v1-data-value text-ink mt-0.5">{avgScore} <span className="text-xs text-slate-500 font-bold font-display sentence">/ 100</span></p>
             </div>
           </div>
 
@@ -136,7 +134,7 @@ export default function EarlyHoursSpotter({ onSelectStock }: EarlyHoursSpotterPr
             <div>
               <p className="v1-data-label">Top opening gap</p>
               {topGainer && (
-                <p className="v1-data-value text-white mt-0.5 group cursor-pointer hover:text-indigo-400" onClick={() => onSelectStock(topGainer.symbol)}>
+                <p className="v1-data-value text-ink mt-0.5 group cursor-pointer hover:text-indigo-400" onClick={() => onSelectStock(topGainer.symbol)}>
                   {topGainer.symbol} <span className="text-emerald-400">+{topGainer.iepGapPct.toFixed(1)}%</span>
                 </p>
               )}
@@ -151,7 +149,7 @@ export default function EarlyHoursSpotter({ onSelectStock }: EarlyHoursSpotterPr
             <div>
               <p className="v1-data-label"><TermText>Top delivery spike</TermText></p>
               {topDelSpike && (
-                <p className="v1-data-value text-white mt-0.5 cursor-pointer hover:text-indigo-400" onClick={() => onSelectStock(topDelSpike.symbol)}>
+                <p className="v1-data-value text-ink mt-0.5 cursor-pointer hover:text-indigo-400" onClick={() => onSelectStock(topDelSpike.symbol)}>
                   {topDelSpike.symbol} <span className="text-indigo-400">+{topDelSpike.deliverySpikePct.toFixed(0)}%</span>
                 </p>
               )}
@@ -165,7 +163,7 @@ export default function EarlyHoursSpotter({ onSelectStock }: EarlyHoursSpotterPr
             </div>
             <div>
               <p className="v1-data-label">Event confluence</p>
-              <p className="v1-data-value text-white mt-0.5">{hasNewsCount} <span className="text-xs text-slate-500 font-bold font-display uppercase tracking-widest italic">stocks</span></p>
+              <p className="v1-data-value text-ink mt-0.5">{hasNewsCount} <span className="text-xs text-slate-500 font-bold font-display sentence">stocks</span></p>
             </div>
           </div>
         </div>
@@ -175,15 +173,15 @@ export default function EarlyHoursSpotter({ onSelectStock }: EarlyHoursSpotterPr
       <div className="v1-card p-6 relative overflow-hidden">
         {items.length === 0 ? (
           <div className="py-20 text-center space-y-4">
-            <Sparkles className="w-12 h-12 text-slate-700 mx-auto" />
-            <p className="text-slate-500 text-sm font-bold font-display uppercase tracking-widest italic">No candidates met the morning breakout filters today</p>
+            <Sparkles className="w-12 h-12 text-slate-200 mx-auto" />
+            <p className="text-slate-500 text-sm font-bold font-display sentence">No candidates met the morning breakout filters today</p>
             <p className="text-slate-600 text-xs max-w-sm mx-auto">Candidates qualify when they show combined scores exceeding 35 points, factoring pre-open imbalance, gaps, and previous evening delivery volumes.</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-800 text-[10px] font-black text-slate-500 font-display uppercase tracking-widest">
+                <tr className="border-b border-slate-800 text-[12px] font-bold text-slate-500 font-display sentence">
                   <th className="pb-4">Candidate Stock</th>
                   <th className="pb-4 text-center">Spot Score</th>
                   <th className="pb-4">Pre-Open Imbalance</th>
@@ -206,7 +204,7 @@ export default function EarlyHoursSpotter({ onSelectStock }: EarlyHoursSpotterPr
                         <div className="flex flex-col">
                           <span 
                             onClick={() => onSelectStock(row.symbol)}
-                            className="text-sm font-black text-white italic font-display uppercase tracking-wider group-hover:text-indigo-400 cursor-pointer transition-colors flex items-center gap-1.5"
+                            className="text-sm font-bold text-ink font-display sentence group-hover:text-indigo-400 cursor-pointer transition-colors flex items-center gap-1.5"
                           >
                             {row.symbol}
                             {row.hasCorporateAction && (
@@ -220,7 +218,7 @@ export default function EarlyHoursSpotter({ onSelectStock }: EarlyHoursSpotterPr
                       <td className="py-4">
                         <div className="flex flex-col items-center justify-center">
                           <span className={cn(
-                            "px-2.5 py-1 rounded-full text-xs font-black italic border tracking-wide min-w-[50px] text-center",
+                            "px-2.5 py-1 rounded-full text-xs font-bold border min-w-[50px] text-center",
                             getScoreColor(row.score)
                           )}>
                             {row.score.toFixed(0)}
@@ -231,7 +229,7 @@ export default function EarlyHoursSpotter({ onSelectStock }: EarlyHoursSpotterPr
                       {/* Pre-Open Imbalance */}
                       <td className="py-4">
                         <div className="space-y-1.5 max-w-[150px]">
-                          <div className="flex justify-between items-center text-[10px] font-bold">
+                          <div className="flex justify-between items-center text-[12px] font-bold">
                             <span className={imbalanceMeta.color}>{imbalanceMeta.text}</span>
                             <span className="text-slate-400 tabular-nums">{row.preopenImbalance ? (row.preopenImbalance > 0 ? '+' : '') + row.preopenImbalance.toFixed(2) : '0.00'}</span>
                           </div>
@@ -250,7 +248,7 @@ export default function EarlyHoursSpotter({ onSelectStock }: EarlyHoursSpotterPr
                       {/* Opening Gap */}
                       <td className="py-4 text-center">
                         <span className={cn(
-                          "inline-flex items-center gap-1 text-xs font-black px-2.5 py-0.5 rounded-md border",
+                          "inline-flex items-center gap-1 text-xs font-bold px-2.5 py-0.5 rounded-md border",
                           row.iepGapPct >= 0 
                             ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-400" 
                             : "bg-rose-500/10 border-rose-500/20 text-rose-400"
@@ -263,12 +261,12 @@ export default function EarlyHoursSpotter({ onSelectStock }: EarlyHoursSpotterPr
                       <td className="py-4 text-center">
                         <div className="flex flex-col items-center">
                           <span className={cn(
-                            "text-xs font-black tabular-nums tracking-tighter",
+                            "text-xs font-bold tabular-nums",
                             row.deliverySpikePct > 30 ? "text-indigo-400" : "text-slate-400"
                           )}>
                             {row.deliverySpikePct >= 0 ? '+' : ''}{row.deliverySpikePct.toFixed(0)}%
                           </span>
-                          <span className="text-[7px] text-slate-500 font-display uppercase tracking-widest font-black mt-0.5">vs 5d avg</span>
+                          <span className="text-[11px] text-slate-500 font-display sentence font-bold mt-0.5">vs 5d avg</span>
                         </div>
                       </td>
 
@@ -276,7 +274,7 @@ export default function EarlyHoursSpotter({ onSelectStock }: EarlyHoursSpotterPr
                       <td className="py-4">
                         <div className="flex flex-wrap gap-1.5 max-w-[280px]">
                           {row.breakoutSignals.length === 0 ? (
-                            <span className="text-slate-600 text-[10px] font-bold italic font-display uppercase tracking-wider">No breakouts triggered</span>
+                            <span className="text-slate-600 text-[12px] font-bold font-display sentence">No breakouts triggered</span>
                           ) : (
                             row.breakoutSignals.map((sig: string) => {
                               const isBreakout = sig.includes('Breakout');
@@ -284,7 +282,7 @@ export default function EarlyHoursSpotter({ onSelectStock }: EarlyHoursSpotterPr
                                 <span 
                                   key={sig}
                                   className={cn(
-                                    "px-1.5 py-0.5 rounded border text-[9px] font-black font-display uppercase tracking-wider shrink-0",
+                                    "px-1.5 py-0.5 rounded border text-[11px] font-bold font-display shrink-0 sentence",
                                     isBreakout 
                                       ? "bg-amber-500/10 border-amber-500/25 text-amber-500" 
                                       : "bg-slate-800/30 border-slate-700/30 text-slate-400"
@@ -303,16 +301,16 @@ export default function EarlyHoursSpotter({ onSelectStock }: EarlyHoursSpotterPr
                         <div className="flex items-center justify-end gap-2">
                           {/* Tooltip trigger or Details */}
                           <div className="relative group/reasons">
-                            <button className="p-2 bg-slate-950 border border-slate-800 rounded-lg text-slate-500 hover:text-white hover:border-slate-700 transition-all cursor-pointer">
+                            <button className="p-2 bg-slate-950 border border-slate-800 rounded-lg text-slate-500 hover:text-ink hover:border-slate-700 transition-all cursor-pointer">
                               <Info className="w-3.5 h-3.5" />
                             </button>
                             <div className="absolute right-0 bottom-full mb-2 w-72 bg-slate-950 border border-slate-800 rounded-xl p-4 shadow-xl opacity-0 scale-90 translate-y-2 pointer-events-none group-hover/reasons:opacity-100 group-hover/reasons:scale-100 group-hover/reasons:translate-y-0 transition-all duration-150 z-50 text-left">
-                              <p className="text-[8px] font-black text-slate-500 font-display uppercase tracking-widest mb-2 flex items-center gap-1.5 border-b border-slate-850 pb-1.5">
+                              <p className="text-[11px] font-bold text-slate-500 font-display sentence mb-2 flex items-center gap-1.5 border-b border-slate-850 pb-1.5">
                                 <Sparkles className="w-3 h-3 text-amber-500" /> Spot Analysis
                               </p>
                               <ul className="space-y-1.5">
                                 {row.reasons.map((reason: string, idx: number) => (
-                                  <li key={idx} className="text-[10px] text-slate-300 font-bold leading-relaxed flex items-start gap-1.5">
+                                  <li key={idx} className="text-[12px] text-slate-300 font-bold leading-relaxed flex items-start gap-1.5">
                                     <span className="text-amber-500 shrink-0 mt-0.5">•</span>
                                     {reason}
                                   </li>
@@ -320,10 +318,10 @@ export default function EarlyHoursSpotter({ onSelectStock }: EarlyHoursSpotterPr
                               </ul>
                               {row.corporateActionTitle && (
                                 <div className="mt-3 pt-2 border-t border-slate-850">
-                                  <p className="text-[8px] font-black text-purple-400 font-display uppercase tracking-widest mb-1 flex items-center gap-1.5">
+                                  <p className="text-[11px] font-bold text-purple-400 font-display sentence mb-1 flex items-center gap-1.5">
                                     <FileText className="w-3 h-3 text-purple-400" /> Corporate Event
                                   </p>
-                                  <p className="text-[9px] text-slate-400 font-bold leading-relaxed">{row.corporateActionTitle}</p>
+                                  <p className="text-[11px] text-slate-400 font-bold leading-relaxed">{row.corporateActionTitle}</p>
                                 </div>
                               )}
                             </div>
@@ -331,7 +329,7 @@ export default function EarlyHoursSpotter({ onSelectStock }: EarlyHoursSpotterPr
                           
                           <button 
                             onClick={() => onSelectStock(row.symbol)}
-                            className="px-3 py-1.5 bg-slate-950 border border-slate-800 rounded-lg text-xs font-black text-white hover:border-slate-700 hover:text-indigo-400 transition-all cursor-pointer flex items-center gap-1"
+                            className="px-3 py-1.5 bg-slate-950 border border-slate-800 rounded-lg text-xs font-bold text-ink hover:border-slate-700 hover:text-indigo-400 transition-all cursor-pointer flex items-center gap-1"
                           >
                             Trade <ArrowUpRight className="w-3 h-3" />
                           </button>

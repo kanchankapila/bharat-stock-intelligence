@@ -34,7 +34,7 @@ const winCell = (r: Row) => {
   return (
     <span title={range ? `95% interval ${range}% on ${r.eff_windows ?? '?'} independent windows` : undefined}>
       {pct(r.win_rate)}
-      {range && <span className="ml-1 text-[10px] text-slate-500">({range})</span>}
+      {range && <span className="ml-1 text-[12px] text-slate-500">({range})</span>}
     </span>
   );
 };
@@ -63,9 +63,9 @@ const retColor = (v?: unknown) => { const n = N(v); return n == null ? 'text-sla
 function StatTile({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone?: string }) {
   return (
     <div className="rounded-xl border border-slate-800 bg-slate-900/60 px-4 py-3">
-      <div className="text-[11px] font-display uppercase tracking-wider text-slate-500"><TermText>{label}</TermText></div>
-      <div className={`mt-1 text-2xl font-semibold ${tone ?? 'text-white'}`}>{value}</div>
-      {sub && <div className="mt-0.5 text-[11px] text-slate-500">{sub}</div>}
+      <div className="text-[12.5px] font-display text-slate-500 sentence"><TermText>{label}</TermText></div>
+      <div className={`mt-1 text-2xl font-semibold ${tone ?? 'text-ink'}`}>{value}</div>
+      {sub && <div className="mt-0.5 text-[12.5px] text-slate-500">{sub}</div>}
     </div>
   );
 }
@@ -76,7 +76,7 @@ function RollupTable({ title, keyName, rows }: { title: string; keyName: 'signal
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="text-left text-[11px] font-display uppercase tracking-wider text-slate-500">
+            <tr className="text-left text-[12.5px] font-display text-slate-500 sentence">
               <th className="py-1.5 pr-2">{keyName === 'signal_source' ? 'Source' : 'Regime'}</th>
               <th className="py-1.5 px-2 text-right">n</th>
               <th className="py-1.5 px-2 text-right">Windows</th>
@@ -123,7 +123,7 @@ export function LiveHitRates() {
         <div className="flex items-center gap-2">
           <Activity className="h-5 w-5 text-indigo-400" />
           <div>
-            <h2 className="text-lg font-semibold text-white">Resolved Signal Outcomes</h2>
+            <h2 className="text-lg font-semibold text-ink">Resolved Signal Outcomes</h2>
             <p className="text-xs text-slate-500">
               Emitted-signal outcomes from <code className="text-slate-400">unified_signal_outcomes</code>, by source × regime × horizon,
               one side at a time (Long = target above stop; Short = target below stop, a multi-day short that profits when the
@@ -138,7 +138,7 @@ export function LiveHitRates() {
           </div>
         </div>
         <div className="flex gap-2">
-        <div className="flex gap-1 rounded-lg border border-slate-800 bg-slate-900/60 p-1">
+        <div className="flex flex-wrap gap-1 rounded-lg border border-slate-800 bg-slate-900/60 p-1">
           {(['LONG', 'SHORT'] as const).map((s) => (
             <button
               key={s}
@@ -152,7 +152,7 @@ export function LiveHitRates() {
             </button>
           ))}
         </div>
-        <div className="flex gap-1 rounded-lg border border-slate-800 bg-slate-900/60 p-1">
+        <div className="flex flex-wrap gap-1 rounded-lg border border-slate-800 bg-slate-900/60 p-1">
           {windows.map((w) => (
             <button
               key={w}
@@ -201,7 +201,7 @@ export function LiveHitRates() {
             <div className="max-h-[26rem] overflow-auto">
               <table className="w-full text-sm">
                 <thead className="sticky top-0 bg-slate-900">
-                  <tr className="text-left text-[11px] font-display uppercase tracking-wider text-slate-500">
+                  <tr className="text-left text-[12.5px] font-display text-slate-500 sentence">
                     <th className="py-1.5 pr-2">Source</th>
                     <th className="py-1.5 px-2"><TermText>Regime</TermText></th>
                     <th className="py-1.5 px-2 text-right">Hzn</th>

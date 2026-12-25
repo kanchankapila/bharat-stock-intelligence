@@ -30,7 +30,7 @@ export const TopPicksWidget: React.FC<{ onSelectStock?: (symbol: string) => void
       action={
         <div className="flex items-center gap-2">
           {lastComputedAt && (
-            <span className="text-[10px] text-slate-500" title={`Ranker computed_at: ${lastComputedAt}`}>
+            <span className="text-[12px] text-slate-500" title={`Ranker computed_at: ${lastComputedAt}`}>
               {relativeFromNow(lastComputedAt)}
             </span>
           )}
@@ -58,16 +58,16 @@ export const TopPicksWidget: React.FC<{ onSelectStock?: (symbol: string) => void
                     <span className="text-xs font-bold text-slate-100 shrink-0">{p.symbol}</span>
                     <ConvictionPill level={p.conviction_level} />
                     {p.upperCircuitLocked && (
-                      <span className="text-[9px] font-bold text-amber-300 shrink-0" title="Locked at its upper circuit; the published entry was not fillable.">
+                      <span className="text-[11px] font-bold text-amber-300 shrink-0" title="Locked at its upper circuit; the published entry was not fillable.">
                         Not fillable
                       </span>
                     )}
-                    {p.sector && <span className="text-[10px] text-slate-500 truncate">{p.sector}</span>}
+                    {p.sector && <span className="text-[12px] text-slate-500 truncate">{p.sector}</span>}
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     {p.engine_coverage_count != null && (
                       <span
-                        className="text-[10px] text-slate-500"
+                        className="text-[12px] text-slate-500"
                         title="How many of the ranker's 8 component engines (screener/ml/confluence/technical/dl/cs/breakout/smart_money) had data for this stock — a better at-a-glance confidence signal than the blended score alone"
                       >
                         {p.engine_coverage_count}/8
@@ -75,7 +75,7 @@ export const TopPicksWidget: React.FC<{ onSelectStock?: (symbol: string) => void
                     )}
                     {resultsSoon && (
                       <span
-                        className="text-[10px] font-semibold text-amber-400"
+                        className="text-[12px] font-semibold text-amber-400"
                         title="Upcoming results can invalidate an otherwise attractive setup"
                       >
                         {daysToResults === 0 ? 'Results today' : `Results in ${daysToResults}d`}

@@ -45,16 +45,16 @@ export const MarketBreadthIntraday: React.FC<MarketBreadthIntradayProps> = ({
       <div className="space-y-3">
         <div className="flex justify-between items-end">
           <div className="text-center">
-            <span className="text-[10px] font-black text-emerald-500 uppercase">Advances</span>
-            <p className="text-lg font-black text-emerald-400">{advances}</p>
+            <span className="text-[12px] font-bold text-emerald-500 sentence">Advances</span>
+            <p className="text-lg font-bold text-emerald-400">{advances}</p>
           </div>
           <div className="text-center">
-            <span className="text-[10px] font-black text-slate-400 uppercase">Unchanged</span>
-            <p className="text-lg font-black text-slate-400">{unchanged}</p>
+            <span className="text-[12px] font-bold text-slate-400 sentence">Unchanged</span>
+            <p className="text-lg font-bold text-slate-400">{unchanged}</p>
           </div>
           <div className="text-center">
-            <span className="text-[10px] font-black text-rose-500 uppercase">Declines</span>
-            <p className="text-lg font-black text-rose-400">{declines}</p>
+            <span className="text-[12px] font-bold text-rose-500 sentence">Declines</span>
+            <p className="text-lg font-bold text-rose-400">{declines}</p>
           </div>
         </div>
         <div className="h-2 w-full glass rounded-full overflow-hidden flex">
@@ -66,20 +66,20 @@ export const MarketBreadthIntraday: React.FC<MarketBreadthIntradayProps> = ({
           <div className="h-28">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={chartSeries} margin={{ top: 2, right: 2, bottom: 0, left: -28 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" vertical={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#dde5e9" vertical={false} />
                 <XAxis dataKey="t" hide />
-                <YAxis tick={{ fontSize: 8, fill: '#64748b' }} />
+                <YAxis tick={{ fontSize: 11, fill: '#5a6973' }} />
                 <Tooltip
-                  contentStyle={{ backgroundColor: '#0f172a', border: '1px solid #1e293b', borderRadius: '8px', fontSize: '9px' }}
+                  contentStyle={{ backgroundColor: '#ffffff', border: '1px solid #dde5e9', borderRadius: '8px', fontSize: '9px' }}
                   formatter={(v: any, n: string) => [v, n === 'adv' ? 'Advances' : 'Declines']}
                 />
-                <Line type="monotone" dataKey="adv" stroke="#10b981" strokeWidth={1.5} dot={false} />
-                <Line type="monotone" dataKey="dec" stroke="#f43f5e" strokeWidth={1.5} dot={false} />
+                <Line type="monotone" dataKey="adv" stroke="#15794c" strokeWidth={1.5} dot={false} />
+                <Line type="monotone" dataKey="dec" stroke="#bd3529" strokeWidth={1.5} dot={false} />
               </LineChart>
             </ResponsiveContainer>
           </div>
         )}
-        <p className="text-[9.5px] text-center text-slate-300 font-bold font-display uppercase tracking-widest">
+        <p className="text-[11px] text-center text-slate-300 font-bold font-display sentence">
           {total} stocks • A/D Ratio: {declines > 0 ? (advances / declines).toFixed(2) : '—'}
         </p>
       </div>
