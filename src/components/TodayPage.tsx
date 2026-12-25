@@ -18,6 +18,11 @@ const HORIZON: Record<string, string> = { INTRADAY: '1 day', SWING: 'Days', POSI
 const BUY = new Set(['Buy', 'Strong Buy']);
 const SECTOR_LABEL: Record<string, string> = { FMCG: 'consumer goods', Pharma: 'pharma', Auto: 'autos', Metal: 'metals', Realty: 'property', Media: 'media', Energy: 'energy', 'PSU Bank': 'state-owned banks', 'Pvt Bank': 'private banks' };
 
+/** `sessionOpen` is the exchange's own status; the weekday clock knows no holidays, so it only fills in until that arrives. */
+export const marketLine = (sessionOpen: boolean | undefined, closeDate: string | null | undefined, now: Date = new Date()) =>
+  sessionOpen ?? isNseMarketOpen(now) ? 'The market is open, and prices refresh every five minutes.'
+    : closeDate ? `Close of ${longDate(closeDate, true)}.` : 'The market is closed.';
+
 /** "829.6K" and "2.3M" from the quote feed, in shares. */
 export function parseVolume(v: unknown): number | null {
   if (typeof v === 'number') return Number.isFinite(v) ? v : null;
@@ -108,6 +113,7 @@ export default function TodayPage({ stocks, onSelectStock, onSelectIndex }: {
   const { data: indices } = trpc.getAllIndices.useQuery();
   const { data: ohlc, isLoading: ohlcLoading, isError: ohlcError } = trpc.getOHLCData.useQuery({ symbol: 'in;NSX', dur: '1Y' }, DAILY);
   const { data: pulse } = trpc.getMarketPulse.useQuery(undefined, DAILY);
+  const { data: session } = trpc.getMarketSession.useQuery(undefined, { refetchInterval: 60_000, refetchOnWindowFocus: false });
   const flowsQ = trpc.getFiiDiiFlow.useQuery({ days: 30 }, DAILY);
   const rotationQ = trpc.getSectorRotationIntel.useQuery(undefined, DAILY);
   const { data: macro } = trpc.getMacroSnapshot.useQuery(undefined, DAILY);
@@ -159,7 +165,7 @@ export default function TodayPage({ stocks, onSelectStock, onSelectIndex }: {
         <div>
           <h1 className="v1-title-page">{marketHeadline(nifty?.change, moves)}</h1>
           <p className="mt-1.5 text-[15px] text-slate-400">
-            {isNseMarketOpen() ? 'The market is open, and prices refresh every five minutes.' : pulse?.regimeAsOf ? `Close of ${longDate(pulse.regimeAsOf, true)}.` : 'The market is closed.'}
+            {marketLine(session?.isOpen, pulse?.regimeAsOf)}
           </p>
         </div>
         <Link to="/dashboard?view=full" className="text-sm font-semibold text-indigo-400 hover:underline min-h-10 inline-flex items-center">Full dashboard</Link>
