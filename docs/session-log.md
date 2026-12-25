@@ -13444,3 +13444,4 @@ PR 174 took `strategy-optimizer` and `backtest-optimizer` off the schedule but l
 - The replay of 2026-12-24 ran once and was INVALID: `BASE` matched 46.6% of the 509 stored scores that are not both zero. 208 of 272 misses were the script's own fault (15-session skip, live rows use 5).
 - The diagnosis found two live faults: put-call ratios scored at any age (AF-20261225-30) and re-fetched old news counted as recent (AF-20261225-31). Both are fixed on the branch, not merged.
 - A second protocol asks only whether the corrections do harm. Agreement with the stored scores is checked first, and the script reads no return under 90%.
+- Second replay, one run: 93.8% agreement, `FIX` passes the no-harm rule (blend IC +0.0016 at 5 sessions). Not an edge. Its checks also found the news average filled forward for up to 120 days (AF-20261225-32), fixed on the same branch.

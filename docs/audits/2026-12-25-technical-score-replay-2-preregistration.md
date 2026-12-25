@@ -43,4 +43,20 @@ Instrument checks, 2026-12-25, against stored scores only; no return was read.
 2. Found in the same check: the ranker averages the session of an evening ranking and the three before it, not three in all. Rebuilding the
    published technical score for 22, 23 and 24 December matched every stock with four sessions. The report now does the same.
 
-The run with returns has not been made.
+3. Second check, 15:35 IST: 93.8% of 517 rows, above the 90% needed. 24 of the 32 misses are stored scores that a later scan rewrote.
+
+**Run with returns, once, 2026-12-25 15:35 IST: `FIX` passes the no-harm rule.** Primary cell (blend, 5 sessions, 89 dates): rank IC
+0.0498 against 0.0482, difference +0.0016; t +2.50 over all dates, +0.87 in the first half, -0.05 in the second. The rule stops it at -2.
+`FIX` differs from `BASE` on 3.53% of 257,688 rows. This is not evidence of an edge: the change is tiny, the halves disagree, the panel
+overlaps the first run whose result was already seen, and rankings made on closed days repeat the return window of the session before.
+
+| Score | Sessions | Dates | Difference in IC | t all | t first half | t second half |
+|---|---|---|---|---|---|---|
+| alone | 5 | 89 | +0.0039 | +1.71 | +0.41 | +0.34 |
+| alone | 10 | 85 | +0.0025 | +1.08 | +0.30 | +1.04 |
+| alone | 21 | 74 | +0.0060 | -0.06 | -0.20 | too few |
+| blend | 5 | 89 | +0.0016 | +2.50 | +0.87 | -0.05 |
+| blend | 10 | 85 | +0.0014 | +1.27 | +0.29 | +0.87 |
+| blend | 21 | 74 | +0.0031 | -0.49 | -0.39 | too few |
+
+The news fill-forward fix (AF-20261225-32) acts on the model's input and was not part of this run.
