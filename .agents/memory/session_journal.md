@@ -1031,6 +1031,11 @@ Shadow arm pushed and live. Open from the checks: AF-20261127-01/-02/-03. Check 
 - A ledger merge can renumber a row: find your row by its text, not by the id in your commit message (AF-20261222-70 became -71).
 - Text an LLM reads should be tested at the reader's real budget (`context_pack(..., max_chars=3200)`), or the useful part can be cut off.
 
+## 2026-12-25 (Claude) - Python security alerts, learned-weights row closed
+
+- Test a library upgrade without touching production: `pip install --no-deps --target <folder>`, then run the same probe with and without `PYTHONPATH=<folder>` and compare the outputs.
+- `unified_recommendations_history` can be re-labelled offline: `penalties.pre_penalty_score` is an exact blend of the stored component scores, and `technical_score` is the percentile of the 4-session mean of `signal_score`. Check that rebuild against the stored values first; a 3-session window looked plausible and was wrong.
+
 ## 2026-12-25 (Claude) - the data dictionary reaches every place data is used
 
 - Knowing a table's trap is not the same as acting on it: the dictionary said "current snapshot only" for `quant_scores` while a trainer joined it to past labels (AF-20261225-21, -22). Put the fact where the query is written, and a test where it is merged.
