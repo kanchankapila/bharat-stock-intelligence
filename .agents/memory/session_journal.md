@@ -1037,3 +1037,8 @@ Shadow arm pushed and live. Open from the checks: AF-20261127-01/-02/-03. Check 
 - `sentence` is a real utility (capital first letter of vendor values such as "bullish"), not leftover text.
 - lightweight-charts needs hex colours; it cannot read CSS variables.
 - The index history endpoint can end one session behind the latest close; use `withLatestClose` from `TodayPage.tsx`.
+## 2026-12-25 (Claude) - the data dictionary reaches every place data is used
+
+- Knowing a table's trap is not the same as acting on it: the dictionary said "current snapshot only" for `quant_scores` while a trainer joined it to past labels (AF-20261225-21, -22). Put the fact where the query is written, and a test where it is merged.
+- To size a look-ahead leak, build the matrix with the old and the new code on the same rows and dates, then fit one fixed classifier walk-forward on both. The registered `cv_roc_auc` cannot show it.
+- After a leak fix, honest candidates lose to the inflated baseline until the staleness override. Read `model_registry.notes` before calling a run of rejections a fault.

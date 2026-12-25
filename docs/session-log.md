@@ -13409,3 +13409,9 @@ PR 174 took `strategy-optimizer` and `backtest-optimizer` off the schedule but l
 - Tailwind's slate ramp is inverted in `src/index.css`, so `text-slate-200` is dark text and `bg-slate-900` a pale well. Components written for the dark look keep working.
 - Analyst sentences come from fixed rules in `src/lib/findings.ts`. The Short menu switch and `V4QuickNav` are gone, because the new menu replaces both.
 - Found on the way: two index bars drawn at made-up widths and a market cap in rupees labelled "Cr" (AF-20261225-11).
+## 2026-12-25 (Claude) - the data dictionary reaches every place data is used
+
+- `src/server/ontology/usage.py` finds the tables and columns in any SQL and says what they hold. Four readers: `python -m ontology use "<SQL or file>"`, `scripts/sql.py` (stderr, `--no-notes` to silence), the pre-edit hook `rules-pointer.mjs` (once per table per session) and the chatbot, which now gets notes on the tables it actually read inside the same 3,160-character budget.
+- A repo scan in `test_ontology_usage.py` fails CI when a table that keeps only today's values is joined to past graded rows. It found two real leaks, both fixed: `quant_scores` in the confluence trainer (walk-forward AUC 0.643 to 0.559 on the same rows, AF-20261225-21) and `mc_sector_earnings` in the ensemble trainer (AF-20261225-22).
+- `debt_to_equity` was documented as a ratio in `stock_fundamentals` and `feature_store`; both hold percent points (live medians near 30). Corrected, with a test across the six tables that copy Yahoo's figure.
+- Not covered: SQL built from separate variables, and the meaning of a column a query renames.
