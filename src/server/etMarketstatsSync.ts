@@ -204,12 +204,12 @@ export async function syncEtMarketstatsScreeners(timeframeFilter?: 'intraday' | 
     }
   }
 
-  // 75-118k metric rows a day that no code reads back: keep a month (AF-20261220-16).
+  // 75-118k metric rows a day that no code reads back: keep a week (AF-20261220-16, AF-20261225-30).
   if (synced > 0) {
     // BSE rows stored before the filter survive in screeners the failed-scrape guard or retirement skips (AF-20261209-20).
     await dbRun(`DELETE FROM et_marketstats_screener_stocks WHERE exchange_id = '47'`);
     await dbRun(`DELETE FROM mc_general_metrics WHERE source_api = 'et_marketstats' AND fetched_at < ?`,
-      [new Date(Date.now() - 30 * 86_400_000).toISOString().slice(0, 10)]);
+      [new Date(Date.now() - 7 * 86_400_000).toISOString().slice(0, 10)]);
   }
 
   console.log(`[ET_MARKETSTATS] Sync complete: ${synced} succeeded, ${failed} failed.`);

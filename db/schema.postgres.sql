@@ -2019,7 +2019,6 @@ CREATE TABLE IF NOT EXISTS "market_decision_evidence" (
   "note" TEXT NOT NULL DEFAULT ''::text,
   PRIMARY KEY ("decision_key", "evidence_key")
 );
-CREATE INDEX idx_market_decision_evidence_relation ON public.market_decision_evidence USING btree (decision_key, relation);
 CREATE INDEX idx_mde_available_at ON public.market_decision_evidence USING btree (available_at);
 
 -- ── market_decision_outcome ─────────────────────────────────────────────
@@ -2278,7 +2277,6 @@ CREATE TABLE IF NOT EXISTS "marketsmojo_financials_history" (
   "fetched_at" TEXT NOT NULL,
   PRIMARY KEY ("symbol", "statement", "period_label", "line_item")
 );
-CREATE INDEX idx_marketsmojo_financials_history_symbol ON public.marketsmojo_financials_history USING btree (symbol);
 CREATE INDEX idx_mojo_fin_hist_fetched_at ON public.marketsmojo_financials_history USING btree (fetched_at);
 
 -- ── marketsmojo_fintrend_history ─────────────────────────────────────────────
@@ -2346,7 +2344,6 @@ CREATE TABLE IF NOT EXISTS "marketsmojo_technical_history" (
   PRIMARY KEY ("symbol", "indicator", "period", "date")
 );
 CREATE INDEX idx_marketsmojo_tech_hist_date ON public.marketsmojo_technical_history USING btree (date DESC);
-CREATE INDEX idx_marketsmojo_technical_history_symbol ON public.marketsmojo_technical_history USING btree (symbol);
 
 -- ── mc_advance_decline ─────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS "mc_advance_decline" (
@@ -3287,7 +3284,6 @@ CREATE TABLE IF NOT EXISTS "nse_universe_history" (
   "deliv_pct" DOUBLE PRECISION,
   PRIMARY KEY ("date", "symbol", "series")
 );
-CREATE INDEX idx_nuh_date ON public.nse_universe_history USING btree (date);
 CREATE INDEX idx_nuh_symbol ON public.nse_universe_history USING btree (symbol);
 
 -- ── nt_fno_dashboard ─────────────────────────────────────────────
@@ -3797,7 +3793,6 @@ CREATE TABLE IF NOT EXISTS "screener_membership_snapshot" (
   "source" TEXT NOT NULL DEFAULT 'legacy_unknown'::text,
   PRIMARY KEY ("as_of_date", "symbol", "source", "screener_id")
 );
-CREATE INDEX idx_sms_date ON public.screener_membership_snapshot USING btree (as_of_date);
 
 -- ── screener_performance_history ─────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS "screener_performance_history" (
@@ -4700,7 +4695,6 @@ CREATE TABLE IF NOT EXISTS "technical_signal_observations" (
   "values_json" JSONB NOT NULL,
   "previous_values_json" JSONB
 );
-CREATE INDEX idx_technical_signal_observations_changed_columns ON public.technical_signal_observations USING gin (changed_columns);
 CREATE INDEX idx_technical_signal_observations_recorded_at ON public.technical_signal_observations USING btree (recorded_at DESC);
 CREATE INDEX idx_technical_signal_observations_symbol_date ON public.technical_signal_observations USING btree (symbol, signal_date, recorded_at DESC);
 
@@ -5020,7 +5014,6 @@ CREATE INDEX idx_tsig_date ON public.technical_signals USING btree (date DESC);
 CREATE INDEX idx_tsig_score ON public.technical_signals USING btree (signal_score DESC);
 CREATE INDEX idx_tsig_signals_json_gin ON public.technical_signals USING gin (signals_json gin_trgm_ops);
 CREATE INDEX idx_tsig_sym ON public.technical_signals USING btree (symbol);
-CREATE INDEX idx_tsig_sym_date ON public.technical_signals USING btree (symbol, date DESC);
 CREATE INDEX idx_tsig_symbol_date ON public.technical_signals USING btree (symbol, date DESC);
 
 -- ── telegram_report_log ─────────────────────────────────────────────
@@ -5386,7 +5379,6 @@ CREATE TABLE IF NOT EXISTS "trendlyne_pb_history" (
   PRIMARY KEY ("symbol", "date")
 );
 CREATE INDEX idx_tl_pb_hist_fetched_at ON public.trendlyne_pb_history USING btree (fetched_at);
-CREATE INDEX idx_tlpb_sym ON public.trendlyne_pb_history USING btree (symbol, date DESC);
 
 -- ── trendlyne_pe_history ─────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS "trendlyne_pe_history" (
@@ -5397,7 +5389,6 @@ CREATE TABLE IF NOT EXISTS "trendlyne_pe_history" (
   PRIMARY KEY ("symbol", "date")
 );
 CREATE INDEX idx_tl_pe_hist_fetched_at ON public.trendlyne_pe_history USING btree (fetched_at);
-CREATE INDEX idx_tlpe_sym ON public.trendlyne_pe_history USING btree (symbol, date DESC);
 
 -- ── trendlyne_price_analysis ─────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS "trendlyne_price_analysis" (
@@ -5659,7 +5650,6 @@ CREATE TABLE IF NOT EXISTS "unified_signal_outcomes" (
 CREATE INDEX idx_uso_outcome ON public.unified_signal_outcomes USING btree (outcome);
 CREATE INDEX idx_uso_source ON public.unified_signal_outcomes USING btree (signal_source);
 CREATE INDEX idx_uso_symbol_date ON public.unified_signal_outcomes USING btree (symbol, signal_date);
-CREATE UNIQUE INDEX uq_unified_signal_outcomes_unified_signal_id_horizon_days ON public.unified_signal_outcomes USING btree (unified_signal_id, horizon_days);
 
 -- ── unified_signals ─────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS "unified_signals" (

@@ -1,13 +1,13 @@
 {
  "table": "mc_general_metrics",
- "purpose": "Generic entity-attribute-value store for per-stock vendor metrics that have no dedicated table: ET Marketstats screener columns (returns, Bollinger bands, valuation, margins), and MoneyControl technicals, essentials, insights and consolidated-page fields. Read by etMarketstats.ts for the screener views and by dataQualityChecks.ts for freshness.",
+ "purpose": "Generic entity-attribute-value store for per-stock vendor metrics that have no dedicated table: ET Marketstats screener columns (returns, Bollinger bands, valuation, margins), and MoneyControl technicals, essentials, insights and consolidated-page fields. Nothing reads the values back; only dataQualityChecks.ts reads the newest date. ET Marketstats rows are kept 7 days.",
  "grain": "(symbol, source_api, metric_group, metric_name, fetched_at): one value per stock per vendor feed per metric per fetch day",
  "category": "vendor_score",
  "status": "live",
  "producers": ["src/server/etMarketstatsSync.ts", "src/server/mcApiService.ts", "src/server/moneycontrol_fetcher.py"],
  "source": "ET Markets marketstats screener API (source_api=et_marketstats); MoneyControl mcapi technicals, essentials, insights and the consolidated stock page (technicals, mc-essentials, mc-insights, mc_consolidated)",
  "training_use": "caution",
- "scoring": {"verdict": "context_only", "reason": "No ranker, feature_engineering, scoring_engine or ml_ensemble reader; readers are etMarketstats.ts (screener display) and dataQualityChecks.ts. Not a clean candidate: the et_marketstats rows exist only for stocks that appeared on a screener's page 1 that day (selection-biased coverage), most metrics are vendor copies of quantities derivable from stock_ohlcv (returns, Bollinger bands, volume), and the MoneyControl feeds stopped in Aug-Sep 2026 (RELIANCE: technicals/mc-essentials/mc-insights last 2026-08-31, mc_consolidated last 2026-09-20)."},
+ "scoring": {"verdict": "context_only", "reason": "No ranker, feature_engineering, scoring_engine or ml_ensemble reader; the only reader is a freshness check in dataQualityChecks.ts (etMarketstats.ts names the table in a comment and does not read it; AF-20261225-30). Not a clean candidate: the et_marketstats rows exist only for stocks that appeared on a screener's page 1 that day (selection-biased coverage), most metrics are vendor copies of quantities derivable from stock_ohlcv (returns, Bollinger bands, volume), and the MoneyControl feeds stopped in Aug-Sep 2026 (RELIANCE: technicals/mc-essentials/mc-insights last 2026-08-31, mc_consolidated last 2026-09-20)."},
  "caveats": [
   "Unit depends on metric_name, not on the column: returns are percent, marketCap and value are INR crore (RELIANCE marketCap 1,730,541), volume is shares, percentB is a fraction, prices are INR.",
   "The same metric_name repeats under several metric_group values on one day (one per ET screener the stock appeared in); deduplicate by (symbol, metric_name, fetched_at).",
