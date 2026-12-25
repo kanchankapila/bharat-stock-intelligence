@@ -269,25 +269,25 @@ export const LiveOrderflowPage: React.FC = () => {
       width: el.clientWidth,
       height: 440,
       layout: {
-        background: { color: '#07090e' },
-        textColor: '#94a3b8',
+        background: { color: '#ffffff' },
+        textColor: '#4a5a65',
       },
       grid: {
-        vertLines: { color: '#131924' },
-        horzLines: { color: '#131924' },
+        vertLines: { color: '#ffffff' },
+        horzLines: { color: '#ffffff' },
       },
       crosshair: { mode: 1 },
-      rightPriceScale: { borderColor: '#1e293b' },
-      timeScale: { borderColor: '#1e293b', timeVisible: true, secondsVisible: false },
+      rightPriceScale: { borderColor: '#dde5e9' },
+      timeScale: { borderColor: '#dde5e9', timeVisible: true, secondsVisible: false },
     });
 
     const candles = chart.addSeries(CandlestickSeries, {
-      upColor: '#10b981',
-      downColor: '#f43f5e',
-      borderUpColor: '#10b981',
-      borderDownColor: '#f43f5e',
-      wickUpColor: '#10b981',
-      wickDownColor: '#f43f5e',
+      upColor: '#15794c',
+      downColor: '#bd3529',
+      borderUpColor: '#15794c',
+      borderDownColor: '#bd3529',
+      wickUpColor: '#15794c',
+      wickDownColor: '#bd3529',
       priceScaleId: 'right',
     });
     candles.priceScale().applyOptions({ scaleMargins: { top: 0.06, bottom: 0.28 } });
@@ -350,7 +350,7 @@ export const LiveOrderflowPage: React.FC = () => {
         return {
           time: toChartSec(b.t),
           value: d,
-          color: d >= 0 ? 'rgba(16, 185, 129, 0.55)' : 'rgba(244, 63, 94, 0.55)',
+          color: d >= 0 ? 'rgba(21,121,76, 0.55)' : 'rgba(189,53,41, 0.55)',
         };
       }),
     );
@@ -445,10 +445,10 @@ export const LiveOrderflowPage: React.FC = () => {
 
       {/* Main Grid: OHLC + Orderflow Chart (8 cols) | Live Depth & Tape (4 cols) */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <div className="rounded-xl border border-slate-800 bg-[#07090e] p-3 lg:col-span-8">
+        <div className="rounded-xl border border-slate-800 bg-[#ffffff] p-3 lg:col-span-8">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2 px-1">
             <div className="flex items-center gap-3">
-              <span className="text-base font-semibold text-white">{selectedMeta.sym}</span>
+              <span className="text-base font-semibold text-ink">{selectedMeta.sym}</span>
               <span className="font-mono text-xs text-slate-400">{selectedHcSym}</span>
               {latestBar && (
                 <span className="font-mono text-sm font-semibold text-emerald-400">
@@ -472,7 +472,7 @@ export const LiveOrderflowPage: React.FC = () => {
           {/* Live Orderbook (200 levels for one symbol, 5 for the rest) */}
           <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
             <div className="mb-3 flex items-center justify-between">
-              <h3 className="flex items-center gap-2 text-sm font-semibold text-white">
+              <h3 className="flex items-center gap-2 text-sm font-semibold text-ink">
                 <Activity className="h-4 w-4 text-emerald-400" />
                 Live Order Book ({selectedMeta.sym})
               </h3>
@@ -537,7 +537,7 @@ export const LiveOrderflowPage: React.FC = () => {
           {/* Buy/sell tape: trades of the selected symbol */}
           <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
             <div className="mb-1 flex items-center justify-between">
-              <h3 className="text-sm font-semibold text-white">Trade Tape ({selectedMeta.sym})</h3>
+              <h3 className="text-sm font-semibold text-ink">Trade Tape ({selectedMeta.sym})</h3>
               {buyShare != null && (
                 <span className="font-mono text-xs text-slate-300">
                   {buyShare}% buy / {100 - buyShare}% sell

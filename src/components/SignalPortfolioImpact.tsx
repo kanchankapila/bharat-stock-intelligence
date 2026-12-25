@@ -56,11 +56,11 @@ export const SignalPortfolioImpact: React.FC<{ signalId: number; signalSymbol: s
   );
 
   if (loadingPortfolio) {
-    return <p className="text-[11px] text-slate-500 py-3 text-center">Loading portfolio…</p>;
+    return <p className="text-[12.5px] text-slate-500 py-3 text-center">Loading portfolio…</p>;
   }
   if (portfolio.length === 0) {
     return (
-      <p className="text-[11px] text-slate-500 py-3 text-center">
+      <p className="text-[12.5px] text-slate-500 py-3 text-center">
         No open holdings with a resolved live price to correlate against.
       </p>
     );
@@ -69,14 +69,14 @@ export const SignalPortfolioImpact: React.FC<{ signalId: number; signalSymbol: s
     return (
       <div className="py-6 flex flex-col items-center justify-center gap-2">
         <div className="w-5 h-5 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin" />
-        <p className="text-[10px] text-slate-400 uppercase tracking-wider">
+        <p className="text-[12px] text-slate-400 sentence">
           Correlating against {portfolio.length} holding{portfolio.length === 1 ? '' : 's'}…
         </p>
       </div>
     );
   }
   if (alignmentQ.error || !alignmentQ.data) {
-    return <p className="text-[11px] text-rose-400 py-3 text-center">Could not compute portfolio alignment.</p>;
+    return <p className="text-[12.5px] text-rose-400 py-3 text-center">Could not compute portfolio alignment.</p>;
   }
 
   const { alignmentScore, recommendation, concentrationRisk, hedges } = alignmentQ.data;
@@ -86,34 +86,34 @@ export const SignalPortfolioImpact: React.FC<{ signalId: number; signalSymbol: s
   return (
     <div className="space-y-3">
       <div className="grid grid-cols-3 gap-2">
-        <div className="glass border border-white/[0.08] rounded-xl p-2.5 text-center">
-          <p className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Alignment</p>
-          <p className="text-lg font-black text-slate-100 tabular-nums">{Math.round(alignmentScore)}</p>
-          <p className={cn('text-[9px] font-bold uppercase mt-0.5', LEVEL_TEXT[recommendation.alignmentLevel] ?? 'text-slate-400')}>
+        <div className="glass border border-ink/[0.08] rounded-xl p-2.5 text-center">
+          <p className="text-[11px] font-bold text-slate-400 sentence">Alignment</p>
+          <p className="text-lg font-bold text-slate-100 tabular-nums">{Math.round(alignmentScore)}</p>
+          <p className={cn('text-[11px] font-bold sentence mt-0.5', LEVEL_TEXT[recommendation.alignmentLevel] ?? 'text-slate-400')}>
             {recommendation.alignmentLevel}
           </p>
         </div>
         <div className={cn('rounded-xl p-2.5 text-center border', RISK_STYLE[recommendation.riskLevel] ?? RISK_STYLE.low)}>
-          <p className="text-[9px] font-bold uppercase tracking-wider opacity-80">Concentration</p>
-          <p className="text-lg font-black tabular-nums">{concentrationRisk}</p>
-          <p className="text-[9px] font-bold uppercase mt-0.5">{recommendation.riskLevel} risk</p>
+          <p className="text-[11px] font-bold opacity-80 sentence">Concentration</p>
+          <p className="text-lg font-bold tabular-nums">{concentrationRisk}</p>
+          <p className="text-[11px] font-bold sentence mt-0.5">{recommendation.riskLevel} risk</p>
         </div>
-        <div className="glass border border-white/[0.08] rounded-xl p-2.5 text-center">
-          <p className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Hedges</p>
-          <p className="text-lg font-black text-slate-100 tabular-nums">{hedges.length}</p>
-          <p className="text-[9px] font-bold uppercase mt-0.5 text-slate-400">{recommendation.isHedge ? 'available' : 'none'}</p>
+        <div className="glass border border-ink/[0.08] rounded-xl p-2.5 text-center">
+          <p className="text-[11px] font-bold text-slate-400 sentence">Hedges</p>
+          <p className="text-lg font-bold text-slate-100 tabular-nums">{hedges.length}</p>
+          <p className="text-[11px] font-bold sentence mt-0.5 text-slate-400">{recommendation.isHedge ? 'available' : 'none'}</p>
         </div>
       </div>
 
       {metricsQ.isLoading && (
-        <p className="text-[10px] text-slate-500 text-center py-1">Loading per-holding detail…</p>
+        <p className="text-[12px] text-slate-500 text-center py-1">Loading per-holding detail…</p>
       )}
 
       {metrics.length > 0 && (
         <div className="overflow-x-auto">
-          <table className="w-full text-[11px]">
+          <table className="w-full text-[12.5px]">
             <thead>
-              <tr className="text-[9px] text-slate-500 uppercase tracking-wider border-b border-white/[0.06]">
+              <tr className="text-[11px] text-slate-500 sentence border-b border-ink/[0.06]">
                 <th className="text-left py-1.5 pr-2">Holding</th>
                 <th className="text-right py-1.5 px-2">Weight</th>
                 <th className="text-right py-1.5 px-2">Correlation</th>
@@ -125,7 +125,7 @@ export const SignalPortfolioImpact: React.FC<{ signalId: number; signalSymbol: s
               {metrics.map((m) => {
                 const corr = (m.correlation_score as number) ?? 0;
                 return (
-                  <tr key={m.portfolio_symbol} className="border-b border-white/[0.04]">
+                  <tr key={m.portfolio_symbol} className="border-b border-ink/[0.04]">
                     <td className="py-1.5 pr-2 font-semibold text-slate-200">{m.portfolio_symbol}</td>
                     <td className="py-1.5 px-2 text-right text-slate-400 tabular-nums">{((m.weight ?? 0) * 100).toFixed(1)}%</td>
                     <td className={cn('py-1.5 px-2 text-right font-bold tabular-nums', corr > 0.2 ? 'text-emerald-400' : corr < -0.2 ? 'text-rose-400' : 'text-slate-400')}>
@@ -147,7 +147,7 @@ export const SignalPortfolioImpact: React.FC<{ signalId: number; signalSymbol: s
             </tbody>
           </table>
           {stats && (
-            <p className="text-[10px] text-slate-500 mt-2">
+            <p className="text-[12px] text-slate-500 mt-2">
               Avg |correlation| {Math.abs(stats.avgCorrelation).toFixed(2)} across {stats.totalHoldings} holding{stats.totalHoldings === 1 ? '' : 's'} —
               {' '}{stats.positiveCorr} aligned, {stats.negativeCorr} inverse.
             </p>

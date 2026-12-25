@@ -25,17 +25,17 @@ export const IntradayBreakouts: React.FC<IntradayBreakoutsProps> = ({ onSelectSt
     <div className="v1-card p-6 col-span-12">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h2 className="text-2xl font-black text-white tracking-tighter uppercase italic flex items-center gap-3">
+          <h2 className="text-2xl font-bold text-ink flex items-center gap-3 sentence">
             <Zap className="w-6 h-6 text-amber-500 fill-amber-500/20" />
             Intraday Breakouts (NiftyTrader)
           </h2>
-          <p className="text-[10px] font-bold text-slate-500 font-display uppercase tracking-widest mt-1">Live Breakout Detection</p>
+          <p className="text-[12px] font-bold text-slate-500 font-display mt-1 sentence">Live Breakout Detection</p>
         </div>
       </div>
 
       {breakouts.length === 0 ? (
         <div className="py-8 text-center">
-          <p className="text-slate-600 text-[10px] font-bold font-display uppercase tracking-widest italic">No breakout data currently detected</p>
+          <p className="text-slate-600 text-[12px] font-bold font-display sentence">No breakout data currently detected</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -47,12 +47,12 @@ export const IntradayBreakouts: React.FC<IntradayBreakoutsProps> = ({ onSelectSt
                 onClick={() => onSelectStock(stock.symbol_name)}
                 className={cn(isUp ? 'v1-card-up' : 'v1-card-down', 'p-4 cursor-pointer hover:border-slate-700 transition-all group')}
               >
-                <div className="flex justify-between items-start mb-3">
-                  <p className="text-sm font-black text-white italic font-display uppercase tracking-wider group-hover:text-blue-400 transition-colors">
+                <div className="flex justify-between items-start gap-2 mb-3">
+                  <p className="min-w-0 break-all text-sm font-bold text-ink font-display group-hover:text-blue-400 transition-colors sentence">
                     {stock.symbol_name}
                   </p>
                   <div className={cn(
-                    "flex items-center gap-1 text-[10px] font-black px-2 py-0.5 rounded",
+                    "flex items-center gap-1 text-[12px] font-bold px-2 py-0.5 rounded",
                     isUp ? "bg-emerald-500/10 text-emerald-500" : "bg-rose-500/10 text-rose-500"
                   )}>
                     {isUp ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
@@ -62,11 +62,11 @@ export const IntradayBreakouts: React.FC<IntradayBreakoutsProps> = ({ onSelectSt
 
                 <div className="flex justify-between items-end">
                   <div>
-                    <p className="text-[8px] font-black text-slate-500 font-display uppercase tracking-widest mb-1">LTP</p>
-                    <p className="text-lg font-black text-white tabular-nums tracking-tighter">₹{stock.last_trade_price}</p>
+                    <p className="text-[11px] font-bold text-slate-500 font-display mb-1 sentence">LTP</p>
+                    <p className="text-lg font-bold text-ink tabular-nums">₹{stock.last_trade_price}</p>
                   </div>
                   <div className="text-right">
-                    <p className="text-[8px] font-black text-slate-500 font-display uppercase tracking-widest mb-1">Vol Ratio</p>
+                    <p className="text-[11px] font-bold text-slate-500 font-display mb-1 sentence">Vol Ratio</p>
                     <p className="text-xs font-bold text-slate-400 tabular-nums">{stock.ratio}x</p>
                   </div>
                 </div>

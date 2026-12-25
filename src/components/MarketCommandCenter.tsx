@@ -15,7 +15,6 @@ import { EarningsPulseWidget } from './EarningsPulseWidget';
 import { HighFlyerWidget } from './HighFlyerWidget';
 import { ModelBacktestStatusCard } from './ModelBacktestStatusCard';
 import { ScreenerComboFinderCard } from './ScreenerComboFinderCard';
-import { V4QuickNav } from './V4QuickNav';
 import { TopPicksWidget } from './TopPicksWidget';
 import { MoneyFlowPulseWidget } from './MoneyFlowPulseWidget';
 import { MarketBreadthIntraday } from './MarketBreadthIntraday';
@@ -48,13 +47,13 @@ const RegimeBadge: React.FC = () => {
     <div className={cn('flex items-center gap-2 px-3 py-2 rounded-xl border', style.bg)}>
       <Gauge className={cn('w-4 h-4', style.color)} />
       <div>
-        <div className={cn('text-xs font-black tracking-wide', style.color)}>{style.label}</div>
-        <div className="text-[9px] text-slate-500 uppercase tracking-widest">
+        <div className={cn('text-xs font-bold', style.color)}>{style.label}</div>
+        <div className="text-[11px] text-slate-500 sentence">
           Regime{prob != null ? ` · ${Math.round(prob * 100)}% conf` : ''}
         </div>
       </div>
       {data?.current?.guidance?.action && (
-        <span className="text-[10px] text-slate-400 ml-2 border-l border-slate-700 pl-2">
+        <span className="text-[12px] text-slate-400 ml-2 border-l border-slate-700 pl-2">
           {data.current.guidance.action}
         </span>
       )}
@@ -69,7 +68,7 @@ const LiveClock: React.FC = () => {
     return () => clearInterval(t);
   }, []);
   return (
-    <span className="flex items-center gap-1.5 text-[10px] text-slate-500 font-mono">
+    <span className="flex items-center gap-1.5 text-[12px] text-slate-500 font-mono">
       <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
       {currentTimeInZone('Asia/Kolkata')} IST
     </span>
@@ -92,22 +91,15 @@ interface MarketCommandCenterProps {
 export const MarketCommandCenter: React.FC<MarketCommandCenterProps> = ({ onSelectStock, onSelectIndex, userId }) => {
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <V4QuickNav />
-        <div className="flex items-center gap-3 ml-auto">
-          <RegimeBadge />
-          <LiveClock />
-        </div>
-      </div>
-
       {/* Hero: indices/regime/breadth */}
       <div className="v1-card p-4 space-y-4">
         <div className="flex flex-col gap-4">
           <div className="flex items-center gap-4 flex-wrap">
             <RegimeBadge />
-            <div className="flex-1 min-w-[220px] v1-card px-3 py-2">
+            <div className="flex-1 min-w-[220px]">
               <MarketMoodGauge />
             </div>
+            <LiveClock />
           </div>
           {/* v1-style opening read: KPI cards + a breadth donut */}
           <div className="flex flex-wrap gap-3 items-stretch">

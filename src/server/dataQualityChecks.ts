@@ -2495,6 +2495,21 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
     },
   },
   {
+    id: 'liquid-hold-shadow-freshness',
+    label: 'liquid_hold_shadow_report snapshot (pre-registered 10-session paper test, written by ml-nightly-extras)',
+    category: 'scoring',
+    critical: false,
+    // AF-20261225-02: a forward test is only evidence if it accumulates; same thresholds as paper-book-freshness.
+    sql: `SELECT "updatedAt" AS last_date FROM app_settings WHERE key = 'liquid_hold_shadow_report'`,
+    evaluate: (row, now) => {
+      const stale = tradingDaysStale(row?.last_date, now);
+      if (stale == null) return { status: 'warn', detail: 'No liquid_hold_shadow_report snapshot yet - run liquid_hold_shadow.py --persist (ml-nightly-extras does this nightly)' };
+      if (stale > 6) return { status: 'fail', detail: `liquid_hold_shadow_report snapshot is ${fmtDays(stale)} old - the 10-session paper test has stopped accumulating` };
+      if (stale > 3) return { status: 'warn', detail: `liquid_hold_shadow_report snapshot is ${fmtDays(stale)} old` };
+      return { status: 'pass', detail: `liquid_hold_shadow_report snapshot ${fmtDays(stale)} old` };
+    },
+  },
+  {
     id: 'gap-up-delay-shadow-freshness',
     label: 'gap_up_delay_shadow snapshot (pre-registered entry-timing shadow, written by ml-nightly-extras)',
     category: 'scoring',
@@ -3045,8 +3060,12 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
     // day while the log row stayed open, so MoneyControl logged a new open episode per symbol per day:
     // 401,625 open rows in 7,623 pairs. screener_features_fetcher reads CURRENT_DATE - entry_date of every
     // open row, so each ghost row inflated screener_streak_days. Repaired 2026-12-13 (24,237 open remain).
+    // Ghosts are open rows of a stock that is no longer a member: 53 sat beside the 11 pairs of AF-20261224-62, unseen.
     sql: `SELECT COUNT(*) AS pairs, COALESCE(MAX(n), 0) AS worst,
-                 COALESCE(string_agg(DISTINCT source, ', '), '') AS sources
+                 COALESCE(string_agg(DISTINCT source, ', '), '') AS sources,
+                 (SELECT COUNT(*) FROM screener_history_log h WHERE h.exit_date IS NULL AND NOT EXISTS (
+                    SELECT 1 FROM screener_appearances a WHERE a.source = h.source AND a.screener_id = h.screener_id
+                       AND a.symbol = h.symbol AND a.exited_date IS NULL)) AS ghosts
           FROM (SELECT source, screener_id, symbol, COUNT(*) AS n FROM screener_history_log
                 WHERE exit_date IS NULL GROUP BY 1, 2, 3 HAVING COUNT(*) > 1) d`,
     evaluate: (row) => {
@@ -3057,7 +3076,13 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
           + `source: ${String(row?.sources)}); each extra open row inflates screener_streak_days. Close all but the newest `
           + `episode per pair after checking the writer's exit predicate (AF-20261203-18)`,
       };
-      return { status: 'pass', detail: 'No (provider, screener, symbol) has more than one open episode' };
+      const ghosts = Number(row?.ghosts) || 0;
+      if (ghosts > 0) return {
+        status: 'fail',
+        detail: `${ghosts} open episode(s) belong to stocks that already left the screener, so screener_streak_days keeps `
+          + `growing. Close each at the exit date in screener_appearances (AF-20261224-62)`,
+      };
+      return { status: 'pass', detail: 'No (provider, screener, symbol) has more than one open episode, and none outlived its membership' };
     },
   },
   {

@@ -117,7 +117,7 @@ function StrategyMarketPulse() {
           </div>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <span className={cn(
-              'flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider',
+              'flex items-center gap-1.5 text-[12px] font-bold sentence',
               quotesAvailable ? 'text-emerald-400' : 'text-amber-400'
             )}>
               <span className={cn('h-1.5 w-1.5 rounded-full', quotesAvailable ? 'bg-emerald-400' : 'bg-amber-400')} />
@@ -140,16 +140,16 @@ function StrategyMarketPulse() {
             return (
               <div key={key} className={cn('rounded-xl border px-3 py-3', tone)}>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[10px] font-bold tracking-[0.16em] text-slate-400">{label}</span>
+                  <span className="text-[12px] font-bold text-slate-400">{label}</span>
                   <span className={cn(
-                    'text-[9px] font-bold uppercase tracking-wider',
+                    'text-[11px] font-bold sentence',
                     quote.stale ? 'text-amber-400' : 'text-emerald-400'
                   )}>
                     {quote.stale ? (quote.value == null ? 'Unavailable' : 'Delayed') : 'Spot'}
                   </span>
                 </div>
                 <div className="mt-2 flex items-end justify-between gap-3">
-                  <span className="font-display text-xl font-bold tabular-nums text-white">
+                  <span className="font-display text-xl font-bold tabular-nums text-ink">
                     {quote.value == null ? '—' : quote.value.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
                   </span>
                   <span className={cn(
@@ -162,7 +162,7 @@ function StrategyMarketPulse() {
                     {quote.changePct == null ? '—' : `${positive ? '+' : ''}${quote.changePct.toFixed(2)}%`}
                   </span>
                 </div>
-                <p className="mt-1 text-[10px] tabular-nums text-slate-500">
+                <p className="mt-1 text-[12px] tabular-nums text-slate-500">
                   {quote.change == null ? 'Change unavailable' : `${quote.change >= 0 ? '+' : ''}${quote.change.toFixed(2)} pts`}
                 </p>
               </div>
@@ -170,8 +170,8 @@ function StrategyMarketPulse() {
           })}
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/80 pt-3 text-[10px]">
-          <span className="font-bold uppercase tracking-[0.14em] text-slate-500"><TermText>Intraday breadth snapshot</TermText></span>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/80 pt-3 text-[12px]">
+          <span className="font-bold text-slate-500 sentence"><TermText>Intraday breadth snapshot</TermText></span>
           <span className={cn(
             'tabular-nums',
             breadth?.isStale === false ? 'text-emerald-400' : 'text-amber-400'
@@ -189,7 +189,7 @@ function StrategyMarketPulse() {
             Market data issue: {marketQuery.error?.message ?? breadthQuery.error?.message}
           </p>
         )}
-        <p className="text-[10px] text-slate-600">“Feed checked” is the latest API response time, not an exchange-provided quote timestamp.</p>
+        <p className="text-[12px] text-slate-600">“Feed checked” is the latest API response time, not an exchange-provided quote timestamp.</p>
       </div>
     </section>
   );
@@ -253,20 +253,20 @@ export function FactorBacktestLab() {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="v1-data-label">Swing / delivery research</p>
-          <h3 className="mt-1 font-display text-lg font-bold text-white">Cost-aware factor portfolio test</h3>
+          <h3 className="mt-1 font-display text-lg font-bold text-ink">Cost-aware factor portfolio test</h3>
           <p className="mt-1 max-w-3xl text-xs leading-relaxed text-slate-400">
             Queue one fixed-protocol historical run. This is a full-sample description, not an out-of-sample test,
             forecast, or recommendation.
           </p>
         </div>
-        <span className="rounded-full border border-amber-500/25 bg-amber-500/[0.06] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-amber-300">
+        <span className="rounded-full border border-amber-500/25 bg-amber-500/[0.06] px-2.5 py-1 text-[12px] font-bold text-amber-300 sentence">
           Admin run · serialized
         </span>
       </div>
 
       <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
         <label className="block space-y-1.5">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Factor</span>
+          <span className="text-[12px] font-bold text-slate-500 sentence">Factor</span>
           <select
             value={factor}
             onChange={event => setFactor(event.target.value as FactorBacktestFactor)}
@@ -308,7 +308,7 @@ export function FactorBacktestLab() {
         </p>
       )}
 
-      <div className="grid gap-2 text-[10px] text-slate-400 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-2 text-[12px] text-slate-400 sm:grid-cols-2 lg:grid-cols-4">
         <span className="rounded-lg border border-slate-800 bg-slate-950/50 px-3 py-2">From 2021-01-01 · top 50 · long-only</span>
         <span className="rounded-lg border border-slate-800 bg-slate-950/50 px-3 py-2">21-session rebalance · next-open entry</span>
         <span className="rounded-lg border border-slate-800 bg-slate-950/50 px-3 py-2">25 bps per side · Rs 1 crore minimum ADT</span>
@@ -332,7 +332,7 @@ export function FactorBacktestLab() {
             <span className="font-semibold text-slate-200">
               {runFactor.label} · {queued === 'completed' ? 'complete' : queued === 'failed' ? 'failed' : queued === 'not_found' ? 'run no longer available' : queued ?? 'checking'}
             </span>
-            {jobId && <span className="font-mono text-[10px] text-slate-600">Job {jobId}</span>}
+            {jobId && <span className="font-mono text-[12px] text-slate-600">Job {jobId}</span>}
           </div>
 
           {queued === 'failed' && status.data.failedReason && (
@@ -349,7 +349,7 @@ export function FactorBacktestLab() {
                   Provisional: the historical provider value series is backfilled and may not be point-in-time. Treat this result as exploratory only.
                 </p>
               )}
-              <p className="text-[10px] text-slate-500">
+              <p className="text-[12px] text-slate-500">
                 {result.periods} rebalance periods · {years.length ? `calendar years ${years[0][0]}–${years[years.length - 1][0]}` : 'no annual slices'} · completed {new Date(run.completedAt).toLocaleString()}
               </p>
               {!benchmarkSane && (
@@ -367,7 +367,7 @@ export function FactorBacktestLab() {
                   ['Max drawdown', formatBacktestMetric(result.max_drawdown_pct)],
                 ].map(([label, value]) => (
                   <div key={label} className="rounded-lg border border-slate-800 bg-slate-950/50 px-3 py-2">
-                    <p className="text-[9px] font-bold uppercase tracking-wider text-slate-500"><TermText>{label}</TermText></p>
+                    <p className="text-[11px] font-bold text-slate-500 sentence"><TermText>{label}</TermText></p>
                     <p className="mt-1 font-display text-sm font-bold tabular-nums text-slate-100">{value}</p>
                   </div>
                 ))}
@@ -378,18 +378,18 @@ export function FactorBacktestLab() {
                 </p>
               )}
               <div>
-                <p className="mb-2 text-[9px] font-bold uppercase tracking-wider text-slate-500">
+                <p className="mb-2 text-[11px] font-bold text-slate-500 sentence">
                   Annual net excess vs universe · {benchmarkSane ? 'descriptive' : 'void: implausible benchmark'}
                 </p>
                 <div className="flex flex-wrap gap-2">
                   {years.map(([year, excess]) => (
-                    <span key={year} className="rounded-md border border-slate-800 px-2 py-1 text-[10px] tabular-nums text-slate-300">
+                    <span key={year} className="rounded-md border border-slate-800 px-2 py-1 text-[12px] tabular-nums text-slate-300">
                       {year} {formatBacktestMetric(benchmarkSane ? excess : null)}
                     </span>
                   ))}
                 </div>
               </div>
-              <p className="text-[10px] leading-relaxed text-slate-500">
+              <p className="text-[12px] leading-relaxed text-slate-500">
                 ¹ Descriptive statistic only; periods may be dependent. No holdout period is used, and this result does not validate any live ranking or imply future returns.
               </p>
               {run.failures.length > 0 && (
@@ -414,7 +414,7 @@ const CLASS_COLORS: Record<string, { bg: string; text: string; dot: string; bord
 };
 
 const STRATEGY_CHART_COLOR: Record<string, string> = {
-  indigo: '#6366f1', emerald: '#10b981', sky: '#0ea5e9', amber: '#f59e0b', violet: '#8b5cf6',
+  indigo: '#0b5c73', emerald: '#15794c', sky: '#2f6ea3', amber: '#9a620f', violet: '#64508f',
 };
 
 const STRATEGIES: { id: Strategy; label: string; icon: React.ElementType; desc: string }[] = [
@@ -447,7 +447,7 @@ function ScoreBar({ value, color = 'indigo' }: { value: number; color?: string }
 function ClassBadge({ cls }: { cls: string }) {
   const c = CLASS_COLORS[cls] ?? CLASS_COLORS['Hold'];
   return (
-    <span className={cn('v1-badge text-[10px] font-display uppercase tracking-wider', c.bg, c.border, c.text)}>
+    <span className={cn('v1-badge text-[12px] font-display sentence', c.bg, c.border, c.text)}>
       <span className={cn('w-1.5 h-1.5 rounded-full', c.dot)} />
       {cls}
     </span>
@@ -472,7 +472,7 @@ function SortableHeader({ label, sortKey, sort, onSort }: { label: string; sortK
   const active = sort.key === sortKey;
   return (
     <th
-      className="text-left py-2 px-3 text-[10px] font-bold font-display uppercase tracking-wider text-slate-500 cursor-pointer hover:text-slate-300 select-none whitespace-nowrap"
+      className="text-left py-2 px-3 text-[12px] font-bold font-display text-slate-500 cursor-pointer hover:text-slate-300 select-none whitespace-nowrap sentence"
       onClick={() => onSort(sortKey)}
     >
       <span className="flex items-center gap-1">
@@ -492,7 +492,7 @@ function FilterPanel({ filters, onChange, onClose }: { filters: Filters; onChang
   function num(key: keyof Filters, label: string, placeholder: string, min?: number, max?: number) {
     return (
       <div className="flex flex-col gap-1">
-        <label className="text-[10px] font-bold font-display uppercase tracking-wider text-slate-400">{label}</label>
+        <label className="text-[12px] font-bold font-display text-slate-400 sentence">{label}</label>
         <input
           type="number"
           placeholder={placeholder}
@@ -501,7 +501,7 @@ function FilterPanel({ filters, onChange, onClose }: { filters: Filters; onChang
           max={max}
           step="0.1"
           onChange={e => setLocal(p => ({ ...p, [key]: e.target.value === '' ? undefined : parseFloat(e.target.value) }))}
-          className="bg-slate-800 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:ring-1 focus:ring-indigo-500/40 w-full"
+          className="bg-slate-800 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-ink placeholder:text-slate-600 focus:outline-none focus:ring-1 focus:ring-indigo-500/40 w-full"
         />
       </div>
     );
@@ -510,7 +510,7 @@ function FilterPanel({ filters, onChange, onClose }: { filters: Filters; onChang
   return (
     <div className="bg-slate-900 border border-slate-700 rounded-2xl p-4 space-y-4 w-72 shadow-2xl">
       <div className="flex items-center justify-between">
-        <span className="text-sm font-bold text-white">Filters</span>
+        <span className="text-sm font-bold text-ink">Filters</span>
         <button onClick={onClose} className="v1-btn-ghost"><X className="w-4 h-4" /></button>
       </div>
       <div className="grid grid-cols-2 gap-3">
@@ -619,11 +619,11 @@ export function StrategyIntelligence({ onSelectStock }: { onSelectStock: (symbol
               'flex items-center gap-2 px-3 py-1.5 rounded-xl text-sm font-bold border transition-colors',
               showFilters || activeFiltersCount > 0
                 ? 'bg-indigo-600/20 border-indigo-500/40 text-indigo-300'
-                : 'bg-slate-800 border-slate-700 text-slate-400 hover:text-white'
+                : 'bg-slate-800 border-slate-700 text-slate-400 hover:text-ink'
             )}
           >
             <SlidersHorizontal className="w-4 h-4" />
-            Filters {activeFiltersCount > 0 && <span className="bg-indigo-500 text-white rounded-full w-4 h-4 flex items-center justify-center text-[10px]">{activeFiltersCount}</span>}
+            Filters {activeFiltersCount > 0 && <span className="bg-indigo-500 text-white rounded-full w-4 h-4 flex items-center justify-center text-[12px]">{activeFiltersCount}</span>}
           </button>
           <button onClick={() => refetch()} className="v1-btn-icon">
             <RefreshCw className="w-4 h-4" />
@@ -637,7 +637,7 @@ export function StrategyIntelligence({ onSelectStock }: { onSelectStock: (symbol
 
       <div className="v1-card flex flex-col gap-3 border-cyan-500/15 p-4 md:flex-row md:items-center md:justify-between">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-cyan-300">Ranking lenses are not backtest results</p>
+          <p className="text-xs font-bold text-cyan-300 sentence">Ranking lenses are not backtest results</p>
           <p className="mt-1 max-w-3xl text-xs leading-relaxed text-slate-400">
             Composite, momentum, quality, value and confluence sort stocks; they do not simulate entries, turnover, costs or out-of-sample portfolio returns.
             Daily factor paper screens show candidate lists only. The runner below tests a limited factor allowlist, not these live ranking lenses, and does not provide out-of-sample validation.
@@ -677,11 +677,11 @@ export function StrategyIntelligence({ onSelectStock }: { onSelectStock: (symbol
         <div className="v1-title-card mb-1">{scoreLabel} score distribution</div>
         <ResponsiveContainer width="100%" height={100}>
           <BarChart data={scoreHistogram} margin={{ top: 4, right: 4, left: -20, bottom: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#334155" vertical={false} />
-            <XAxis dataKey="bucket" tick={{ fontSize: 9, fill: '#94a3b8' }} axisLine={false} tickLine={false} />
-            <YAxis tick={{ fontSize: 9, fill: '#94a3b8' }} axisLine={false} tickLine={false} allowDecimals={false} />
-            <Tooltip contentStyle={{ background: '#1e293b', border: '1px solid #334155', fontSize: 11 }} />
-            <Bar dataKey="count" fill={STRATEGY_CHART_COLOR[scoreColor] ?? '#6366f1'} radius={[3, 3, 0, 0]} />
+            <CartesianGrid strokeDasharray="3 3" stroke="#c5d0d6" vertical={false} />
+            <XAxis dataKey="bucket" tick={{ fontSize: 11, fill: '#4a5a65' }} axisLine={false} tickLine={false} />
+            <YAxis tick={{ fontSize: 11, fill: '#4a5a65' }} axisLine={false} tickLine={false} allowDecimals={false} />
+            <Tooltip contentStyle={{ background: '#dde5e9', border: '1px solid #c5d0d6', fontSize: 12.5 }} />
+            <Bar dataKey="count" fill={STRATEGY_CHART_COLOR[scoreColor] ?? '#0b5c73'} radius={[3, 3, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
       </div>
@@ -697,8 +697,8 @@ export function StrategyIntelligence({ onSelectStock }: { onSelectStock: (symbol
               className={cn(
                 'flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-bold border transition-all',
                 strategy === s.id
-                  ? 'bg-indigo-600 border-indigo-500 text-white shadow-[0_0_12px_rgba(99,102,241,0.3)]'
-                  : 'bg-slate-900 border-slate-700 text-slate-400 hover:text-white hover:border-slate-500'
+                  ? 'bg-indigo-600 border-indigo-500 text-white'
+                  : 'bg-slate-900 border-slate-700 text-slate-400 hover:text-ink hover:border-slate-500'
               )}
             >
               <Icon className="w-4 h-4" />
@@ -737,8 +737,8 @@ export function StrategyIntelligence({ onSelectStock }: { onSelectStock: (symbol
       {/* Scores not computed yet */}
       {!isLoading && !error && total === 0 && (
         <div className="flex flex-col items-center py-24 gap-4 text-center">
-          <Activity className="w-12 h-12 text-slate-700" />
-          <p className="text-white font-bold">Quant scoring not yet computed</p>
+          <Activity className="w-12 h-12 text-slate-200" />
+          <p className="text-ink font-bold">Quant scoring not yet computed</p>
           <p className="text-slate-500 text-sm">The engine will run automatically on server start. Check back in a few minutes.</p>
         </div>
       )}
@@ -749,7 +749,7 @@ export function StrategyIntelligence({ onSelectStock }: { onSelectStock: (symbol
           <table className="w-full text-sm">
             <thead className="border-b border-slate-800">
               <tr>
-                <th className="text-left py-2 px-3 text-[10px] font-bold font-display uppercase tracking-wider text-slate-500 w-8">#</th>
+                <th className="text-left py-2 px-3 text-[12px] font-bold font-display text-slate-500 w-8 sentence">#</th>
                 <SortableHeader label="Symbol" sortKey="symbol" sort={sort} onSort={toggleSort} />
                 <SortableHeader label="Class" sortKey="composite_class" sort={sort} onSort={toggleSort} />
                 <SortableHeader label={scoreLabel} sortKey={scoreKey} sort={sort} onSort={toggleSort} />
@@ -766,7 +766,7 @@ export function StrategyIntelligence({ onSelectStock }: { onSelectStock: (symbol
                 <SortableHeader label="ROE" sortKey="return_on_equity" sort={sort} onSort={toggleSort} />
                 <SortableHeader label="F-Sc" sortKey="piotroski_f_score" sort={sort} onSort={toggleSort} />
                 <SortableHeader label="Bull" sortKey="bullish_screener_count" sort={sort} onSort={toggleSort} />
-                <th className="text-left py-2 px-3 text-[10px] font-bold font-display uppercase tracking-wider text-slate-500">SMA</th>
+                <th className="text-left py-2 px-3 text-[12px] font-bold font-display text-slate-500 sentence">SMA</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/50">
@@ -775,13 +775,13 @@ export function StrategyIntelligence({ onSelectStock }: { onSelectStock: (symbol
                 return (
                   <tr
                     key={s.symbol}
-                    className="hover:bg-white/[0.02] cursor-pointer transition-colors"
+                    className="hover:bg-ink/[0.02] cursor-pointer transition-colors"
                     onClick={() => onSelectStock(s.symbol)}
                   >
                     <td className="py-2 px-3 text-slate-600 text-xs">{i + 1}</td>
                     <td className="py-2 px-3">
-                      <div className="font-bold text-white">{s.symbol}</div>
-                      {s.name && <div className="text-[10px] text-slate-500 truncate max-w-[120px]">{s.name}</div>}
+                      <div className="font-bold text-ink">{s.symbol}</div>
+                      {s.name && <div className="text-[12px] text-slate-500 truncate max-w-[120px]">{s.name}</div>}
                     </td>
                     <td className="py-2 px-3"><ClassBadge cls={s.composite_class} /></td>
                     <td className="py-2 px-3 w-32"><ScoreBar value={score} color={scoreColor} /></td>
@@ -810,7 +810,7 @@ export function StrategyIntelligence({ onSelectStock }: { onSelectStock: (symbol
                     <td className="py-2 px-3">
                       {s.above_sma200
                         ? <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                        : <span className="text-slate-700">—</span>}
+                        : <span className="text-slate-200">—</span>}
                     </td>
                   </tr>
                 );
@@ -832,7 +832,7 @@ export function StrategyIntelligence({ onSelectStock }: { onSelectStock: (symbol
       {/* Legend / methodology note */}
       <div className="v1-card p-4">
         <p className="v1-title-card mb-2">Scoring Methodology</p>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-[11px] text-slate-500">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-[12.5px] text-slate-500">
           <span><span className="text-indigo-400 font-bold">Composite</span> = 30% Momentum + 25% Quality + 25% Value + 20% Confluence</span>
           <span><span className="text-emerald-400 font-bold">Momentum</span> = 50%×12M + 30%×6M + 20%×3M return percentile rank</span>
           <span><span className="text-sky-400 font-bold">Quality</span> = Sharpe + ROE + Operating Margins + Piotroski F-Score</span>

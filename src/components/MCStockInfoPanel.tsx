@@ -30,7 +30,7 @@ const ACTION_TYPE_COLORS: Record<string, string> = {
 const Candlestick = (props: any) => {
   const { x, y, width, height, payload } = props;
   const isGrowing = payload.close > payload.open;
-  const color = isGrowing ? '#10b981' : '#f43f5e';
+  const color = isGrowing ? '#15794c' : '#bd3529';
   const range = Math.abs(payload.high - payload.low);
   if (range === 0) return <line x1={x} y1={y} x2={x + width} y2={y} stroke={color} strokeWidth={2} />;
   const ratio = height / range;
@@ -78,12 +78,12 @@ const MultiProviderScoreCard: React.FC<{ data: any }> = ({ data }) => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800/60 pb-2.5">
         <div className="flex items-center gap-2">
           <BrainCircuit className="w-4 h-4 text-indigo-400" />
-          <span className="text-[10px] font-black text-slate-200 font-display uppercase tracking-widest">
+          <span className="text-[12px] font-bold text-slate-200 font-display sentence">
             Multi-Provider Score Reverse Engineering
           </span>
         </div>
         {data.max_divergence_delta > 0 && (
-          <span className={cn("text-[9px] font-black px-2 py-0.5 rounded border uppercase tracking-wider",
+          <span className={cn("text-[11px] font-bold px-2 py-0.5 rounded border sentence",
             data.max_divergence_delta >= 30 
               ? "bg-amber-500/10 text-amber-400 border-amber-500/20" 
               : "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
@@ -94,8 +94,8 @@ const MultiProviderScoreCard: React.FC<{ data: any }> = ({ data }) => {
       </div>
 
       {data.divergence_notes && data.divergence_notes.length > 0 && (
-        <div className="v1-card-accent p-2.5 border-l-2 border-amber-500/60 bg-amber-500/5 text-[10px] text-amber-300 leading-relaxed font-medium">
-          ⚠️ {data.divergence_notes.join('. ')}
+        <div className="v1-card-accent p-2.5 border-l-2 border-amber-500/60 bg-amber-500/5 text-[12px] text-amber-300 leading-relaxed font-medium">
+          {data.divergence_notes.join('. ')}
         </div>
       )}
 
@@ -104,10 +104,10 @@ const MultiProviderScoreCard: React.FC<{ data: any }> = ({ data }) => {
           <div key={p.label} className="v1-card-accent p-2.5 flex flex-col justify-between">
             <div>
               <div className="flex justify-between items-center mb-1">
-                <span className="text-[9px] font-bold text-slate-400 truncate max-w-[110px]" title={p.label}>{p.label}</span>
-                <span className={cn("text-[10px] font-black font-mono", p.color)}>{p.val.toFixed(0)}%</span>
+                <span className="text-[11px] font-bold text-slate-400 truncate max-w-[110px]" title={p.label}>{p.label}</span>
+                <span className={cn("text-[12px] font-bold font-mono", p.color)}>{p.val.toFixed(0)}%</span>
               </div>
-              <span className="text-[8px] font-bold text-slate-500 uppercase">{p.provider}</span>
+              <span className="text-[11px] font-bold text-slate-500 sentence">{p.provider}</span>
             </div>
             <div className="mt-2">
               <div className="h-1 w-full bg-slate-900 rounded-full overflow-hidden">
@@ -121,20 +121,20 @@ const MultiProviderScoreCard: React.FC<{ data: any }> = ({ data }) => {
       {grades.length > 0 && (
         <div className="flex flex-wrap items-center gap-2 pt-1">
           {grades.map((g) => (
-            <span key={g.label} className="text-[9px] font-bold text-slate-400">
+            <span key={g.label} className="text-[11px] font-bold text-slate-400">
               {g.label}:{' '}
-              <span className={cn("font-black uppercase",
+              <span className={cn("font-bold sentence",
                 g.grade.toLowerCase() === 'high' ? 'text-emerald-400'
                   : g.grade.toLowerCase() === 'low' ? 'text-rose-400'
                   : 'text-slate-300'
               )}>{g.grade}</span>
             </span>
           ))}
-          <span className="text-[8px] text-slate-600 font-medium">(3-level scorecard, not a percentile)</span>
+          <span className="text-[11px] text-slate-600 font-medium">(3-level scorecard, not a percentile)</span>
         </div>
       )}
 
-      <div className="text-[8px] text-slate-600 font-medium pt-1 border-t border-slate-800/40">
+      <div className="text-[11px] text-slate-600 font-medium pt-1 border-t border-slate-800/40">
         {data.date ? `As of ${String(data.date).slice(0, 10)}` : 'No provider supplied an as-of date'}
       </div>
     </div>
@@ -160,10 +160,10 @@ const TrendlyneDVMCards: React.FC<{ dvm: any }> = ({ dvm }) => {
         )}>
           <div>
             <div className="flex justify-between items-center mb-1">
-              <span className="text-[10px] font-black text-slate-400 font-display uppercase tracking-widest">{p.label}</span>
-              <span className={cn("text-xs font-black italic", p.color)}>{p.val}/100</span>
+              <span className="text-[12px] font-bold text-slate-400 font-display sentence">{p.label}</span>
+              <span className={cn("text-xs font-bold", p.color)}>{p.val}/100</span>
             </div>
-            <p className="text-[10px] font-bold text-slate-200 leading-tight">{p.insight}</p>
+            <p className="text-[12px] font-bold text-slate-200 leading-tight">{p.insight}</p>
           </div>
           <div className="mt-3">
             <div className="h-1 w-full bg-slate-900 rounded-full overflow-hidden">
@@ -190,7 +190,7 @@ const TrendlyneSWOTCard: React.FC<{ swot: any }> = ({ swot }) => {
 
   return (
     <div className="v1-card p-4">
-      <h4 className="text-[10px] font-black text-indigo-400 font-display uppercase tracking-widest mb-4 flex items-center gap-1.5 border-l-2 border-indigo-500 pl-2">
+      <h4 className="text-[12px] font-bold text-indigo-400 font-display sentence mb-4 flex items-center gap-1.5">
         Trendlyne SWOT Analysis
       </h4>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -200,14 +200,14 @@ const TrendlyneSWOTCard: React.FC<{ swot: any }> = ({ swot }) => {
           return (
             <div key={cat.key} className="space-y-2">
               <div className="flex items-center">
-                <span className={cn("text-[9px] font-black px-2 py-0.5 rounded border font-display uppercase tracking-wider", cat.badgeColor)}>
+                <span className={cn("text-[11px] font-bold px-2 py-0.5 rounded border font-display sentence", cat.badgeColor)}>
                   {cat.label} ({items.length})
                 </span>
               </div>
               <div className="space-y-1.5">
                 {items.map((item: string, idx: number) => (
-                  <div key={idx} className="v1-card-accent flex items-start gap-2 text-[10px] text-slate-400 leading-relaxed p-2">
-                    <span className={cn("font-black shrink-0", cat.iconColor)}>•</span>
+                  <div key={idx} className="v1-card-accent flex items-start gap-2 text-[12px] text-slate-400 leading-relaxed p-2">
+                    <span className={cn("font-bold shrink-0", cat.iconColor)}>•</span>
                     <span>{item}</span>
                   </div>
                 ))}
@@ -232,11 +232,11 @@ const TrendlyneChecklistCard: React.FC<{ checklist: any }> = ({ checklist }) => 
     <div className="v1-card p-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 border-b border-slate-800/50 pb-3">
         <div className="flex items-center gap-2">
-          <span className="text-[10px] font-black text-slate-400 font-display uppercase tracking-widest">Trendlyne Checklist</span>
+          <span className="text-[12px] font-bold text-slate-400 font-display sentence">Trendlyne Checklist</span>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-[9px] font-black text-slate-500 uppercase">Pass Rate:</span>
-          <span className={cn("text-xs font-black px-2 py-0.5 rounded border font-display uppercase tracking-wider",
+          <span className="text-[11px] font-bold text-slate-500 sentence">Pass Rate:</span>
+          <span className={cn("text-xs font-bold px-2 py-0.5 rounded border font-display sentence",
             score >= 60 ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20" :
             score >= 35 ? "bg-amber-500/10 text-amber-400 border-amber-500/20" :
             "bg-rose-500/10 text-rose-400 border-rose-500/20"
@@ -247,7 +247,7 @@ const TrendlyneChecklistCard: React.FC<{ checklist: any }> = ({ checklist }) => 
       </div>
       
       {checklist.insight && (
-        <p className="v1-card-accent text-[10px] text-slate-400 italic mb-4 leading-relaxed font-medium p-2.5">
+        <p className="v1-card-accent text-[12px] text-slate-400 mb-4 leading-relaxed font-medium p-2.5">
           Insight: {checklist.insight}
         </p>
       )}
@@ -259,16 +259,16 @@ const TrendlyneChecklistCard: React.FC<{ checklist: any }> = ({ checklist }) => 
             if (!Array.isArray(items) || items.length === 0) return null;
             return (
               <div key={sectionName} className="v1-card-accent p-3">
-                <p className="text-[8px] font-black text-slate-400 font-display uppercase tracking-widest mb-2 border-b border-slate-800/60 pb-1">
+                <p className="text-[11px] font-bold text-slate-400 font-display mb-2 border-b border-slate-800/60 pb-1 sentence">
                   {sectionName.toUpperCase()}
                 </p>
                 <div className="space-y-1.5">
                   {items.map((item: any, idx: number) => (
                     <div key={idx} className="flex items-center justify-between p-1.5 bg-slate-950/30 rounded border border-slate-800/30">
-                      <span className="text-[9px] text-slate-400 font-bold leading-tight truncate mr-2" title={item.question}>
+                      <span className="text-[11px] text-slate-400 font-bold leading-tight truncate mr-2" title={item.question}>
                         {item.question}
                       </span>
-                      <span className={cn("text-[9px] font-black shrink-0", 
+                      <span className={cn("text-[11px] font-bold shrink-0", 
                         item.answer ? "text-emerald-400" : "text-rose-400"
                       )}>
                         {item.answer ? "PASS" : "FAIL"}
@@ -281,7 +281,7 @@ const TrendlyneChecklistCard: React.FC<{ checklist: any }> = ({ checklist }) => 
           })}
         </div>
       ) : (
-        <p className="text-center py-4 text-slate-500 text-[10px] font-bold">No checklist questions available.</p>
+        <p className="text-center py-4 text-slate-500 text-[12px] font-bold">No checklist questions available.</p>
       )}
     </div>
   );
@@ -311,8 +311,8 @@ function PanelSectionHeader({
   return (
     <div className="mb-3 flex flex-wrap items-start justify-between gap-2 border-b border-slate-800/70 pb-2.5">
       <div>
-        <h3 className="text-[11px] font-black uppercase tracking-[0.16em] text-slate-200">{title}</h3>
-        {subtitle ? <p className="mt-1 text-[10px] font-semibold text-slate-500">{subtitle}</p> : null}
+        <h3 className="text-[12.5px] font-bold text-slate-200 sentence">{title}</h3>
+        {subtitle ? <p className="mt-1 text-[12px] font-semibold text-slate-500">{subtitle}</p> : null}
       </div>
       {right ? <div className="shrink-0">{right}</div> : null}
     </div>
@@ -578,7 +578,7 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
   if (!isVisible && !unifiedData) {
     return (
       <div ref={containerRef} className="h-40 flex items-center justify-center bg-slate-900/10 border border-dashed border-slate-800 rounded-2xl">
-        <p className="text-[10px] font-black text-slate-700 font-display uppercase tracking-widest italic">
+        <p className="text-[12px] font-bold text-slate-200 font-display sentence">
           Waiting for visibility... {symbol}
         </p>
       </div>
@@ -605,7 +605,7 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
       <div ref={containerRef} className="v1-card-down p-8 text-center">
         <AlertCircle className="w-8 h-8 text-rose-500 mx-auto mb-3" />
         <p className="text-sm text-slate-500 font-bold">Failed to load data for {stockName}</p>
-        <p className="text-[10px] text-slate-600 mt-1 font-display uppercase tracking-widest">{symbol}</p>
+        <p className="text-[12px] text-slate-600 mt-1 font-display sentence">{symbol}</p>
       </div>
     );
   }
@@ -630,7 +630,7 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
       <div ref={containerRef} className="v1-card-neutral p-8 text-center">
         <AlertCircle className="w-8 h-8 text-amber-500 mx-auto mb-3" />
         <p className="text-sm text-slate-400 font-bold">No MoneyControl data available for {stockName}</p>
-        <p className="text-[10px] text-slate-600 mt-1 font-display uppercase tracking-widest">{symbol} — not mapped to a MoneyControl ID</p>
+        <p className="text-[12px] text-slate-600 mt-1 font-display sentence">{symbol} — not mapped to a MoneyControl ID</p>
       </div>
     );
   }
@@ -691,20 +691,20 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
       <div className="v1-card p-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="text-[10px] font-black uppercase tracking-[0.18em] text-slate-500">Institutional Stock Intelligence</p>
-            <h2 className="mt-1 text-lg font-black tracking-tight text-white">{symbol}</h2>
-            <p className="mt-1 text-[10px] font-semibold text-slate-400">
+            <p className="text-[12px] font-bold text-slate-500 sentence">Institutional Stock Intelligence</p>
+            <h2 className="mt-1 text-lg font-bold tracking-tight text-ink">{symbol}</h2>
+            <p className="mt-1 text-[12px] font-semibold text-slate-400">
               Multi-provider research surface across valuation, ownership, earnings, options and technical context.
             </p>
           </div>
           <div className="flex flex-col items-end gap-1">
             <div className={cn(
-              "text-base font-black tabular-nums",
+              "text-base font-bold tabular-nums",
               parseFloat(String(changePct || 0)) >= 0 ? "text-emerald-400" : "text-rose-400"
             )}>
               ₹{currentPrice}
             </div>
-            <div className="text-[10px] font-black font-display uppercase tracking-widest text-slate-500">
+            <div className="text-[12px] font-bold font-display text-slate-500 sentence">
               {changePct ? `${parseFloat(String(changePct)) >= 0 ? '+' : ''}${changePct}%` : 'day move unavailable'}
             </div>
             <PriceFreshnessBadge updatedAt={dataUpdatedAt} thresholdMs={90000} label="data" className="mt-0.5" />
@@ -716,7 +716,7 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
             <span
               key={src.name}
               className={cn(
-                "rounded-full border px-2 py-0.5 text-[9px] font-black font-display uppercase tracking-widest",
+                "rounded-full border px-2 py-0.5 text-[11px] font-bold font-display sentence",
                 src.ok
                   ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
                   : "border-slate-700 bg-slate-900 text-slate-500"
@@ -735,11 +735,11 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
             {unifiedScore && (
               <div className="flex items-center gap-2 pr-4 border-r border-slate-800">
                 <Compass className="w-4 h-4 text-indigo-400" />
-                <span className="text-[10px] font-black text-slate-500 font-display uppercase tracking-widest">Unified (Canonical)</span>
+                <span className="text-[12px] font-bold text-slate-500 font-display sentence">Unified (Canonical)</span>
                 <ConvictionPill level={unifiedScore.conviction_level} />
                 {unifiedScore.unified_score != null && (
                   <span className={cn(
-                    "text-[9px] font-black px-2 py-0.5 rounded uppercase",
+                    "text-[11px] font-bold px-2 py-0.5 rounded sentence",
                     unifiedScore.unified_score >= 66 ? "bg-indigo-500/20 text-indigo-300" :
                     unifiedScore.unified_score >= 34 ? "bg-slate-800 text-slate-400" :
                     "bg-rose-500/10 text-rose-500"
@@ -751,27 +751,27 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
             )}
             <div className="flex items-center gap-2 pr-4 border-r border-slate-800">
               <Zap className="w-4 h-4 text-blue-500" />
-              <span className="text-[10px] font-black text-slate-500 font-display uppercase tracking-widest">AlphaQuant V2</span>
+              <span className="text-[12px] font-bold text-slate-500 font-display sentence">AlphaQuant V2</span>
               {alphaData && (
                 <div className="flex items-center gap-2">
                   <span className={cn(
-                    "text-[9px] font-black px-2 py-0.5 rounded uppercase",
+                    "text-[11px] font-bold px-2 py-0.5 rounded sentence",
                     alphaData.score.score >= 70 ? "bg-blue-500/20 text-blue-400" :
                     alphaData.score.score >= 50 ? "bg-slate-800 text-slate-400" :
                     "bg-rose-500/10 text-rose-500"
                   )}>
                     Rank: #{alphaData.score.score.toFixed(1)}
                   </span>
-                  <span className="text-[8px] font-black text-blue-500/60 uppercase">{alphaData.score.classification}</span>
+                  <span className="text-[11px] font-bold text-blue-500/60 sentence">{alphaData.score.classification}</span>
                 </div>
               )}
             </div>
             <div className="flex items-center gap-2">
               <BrainCircuit className="w-4 h-4 text-emerald-500" />
-              <span className="text-[10px] font-black text-slate-500 font-display uppercase tracking-widest">MoneyControl</span>
+              <span className="text-[12px] font-bold text-slate-500 font-display sentence">MoneyControl</span>
               {mcScoreClass && (
                 <span className={cn(
-                  "text-[9px] font-black px-2 py-0.5 rounded uppercase",
+                  "text-[11px] font-bold px-2 py-0.5 rounded sentence",
                   mcScoreClass.stockScore >= 70 ? "bg-emerald-500/10 text-emerald-500" :
                   mcScoreClass.stockScore >= 50 ? "bg-amber-500/10 text-amber-500" :
                   "bg-rose-500/10 text-rose-500"
@@ -787,9 +787,9 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
               return (
                 <div className="flex items-center gap-2 pl-4 border-l border-slate-800">
                   <BarChart3 className="w-4 h-4 text-violet-500" />
-                  <span className="text-[10px] font-black text-slate-500 font-display uppercase tracking-widest">TradeBrains</span>
+                  <span className="text-[12px] font-bold text-slate-500 font-display sentence">TradeBrains</span>
                   <span className={cn(
-                    "text-[9px] font-black px-2 py-0.5 rounded uppercase",
+                    "text-[11px] font-bold px-2 py-0.5 rounded sentence",
                     pct >= 60 ? "bg-violet-500/10 text-violet-400" :
                     pct >= 40 ? "bg-amber-500/10 text-amber-400" :
                     "bg-rose-500/10 text-rose-500"
@@ -802,8 +802,8 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
             {niftyTraderData?.analysisData?.symbolData?.created_at && (
               <div className="flex items-center gap-2 pl-4 border-l border-slate-800">
                 <Activity className="w-4 h-4 text-indigo-500" />
-                <span className="text-[10px] font-black text-slate-500 font-display uppercase tracking-widest">NiftyTrader</span>
-                <span className="text-[9px] font-black px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-400">
+                <span className="text-[12px] font-bold text-slate-500 font-display sentence">NiftyTrader</span>
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-400">
                   Updated: {new Date(niftyTraderData.analysisData.symbolData.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
                 </span>
               </div>
@@ -815,8 +815,8 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                 key={tf}
                 onClick={() => setTimeframe(tf)}
                 className={cn(
-                  "px-3 py-1.5 rounded-md text-[9px] font-black font-display uppercase tracking-widest transition-all",
-                  timeframe === tf ? "bg-blue-600 text-white shadow-lg" : "text-slate-500 hover:text-white"
+                  "px-3 py-1.5 rounded-md text-[11px] font-bold font-display transition-all sentence",
+                  timeframe === tf ? "bg-blue-600 text-white" : "text-slate-500 hover:text-ink"
                 )}
               >
                 {tf === 'D' ? 'Daily' : tf === 'W' ? 'Weekly' : 'Monthly'}
@@ -830,18 +830,18 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
       {(!section || section === 'all' || section === 'overview') && (unifiedScore?.trade_reasoning || sectorRotation?.rrg) && (
         <div className="v1-card-accent p-3 space-y-2">
           {unifiedScore?.trade_reasoning && (
-            <p className="text-[11px] text-slate-300 leading-relaxed">
-              <span className="text-indigo-400 font-black font-display uppercase tracking-widest text-[9px] mr-1.5">Why:</span>
+            <p className="text-[12.5px] text-slate-300 leading-relaxed">
+              <span className="text-indigo-400 font-bold font-display sentence text-[11px] mr-1.5">Why:</span>
               {unifiedScore.trade_reasoning}
               {unifiedScore.engine_coverage_count != null && (
-                <span className="text-slate-600 ml-1.5 text-[10px]">
+                <span className="text-slate-600 ml-1.5 text-[12px]">
                   ({unifiedScore.engine_coverage_count} active engines · {unifiedScore.computed_at})
                 </span>
               )}
             </p>
           )}
           {unifiedScore && (unifiedScore.entry_zone_low != null || unifiedScore.stop_loss != null) && (
-            <div className="flex flex-wrap items-center gap-3 text-[10px] font-data pt-1 border-t border-slate-800/60">
+            <div className="flex flex-wrap items-center gap-3 text-[12px] font-data pt-1 border-t border-slate-800/60">
               {unifiedScore.entry_zone_low != null && (
                 <span className="text-slate-400">Entry: <span className="text-slate-200 font-bold">₹{Number(unifiedScore.entry_zone_low).toFixed(1)}–{Number(unifiedScore.entry_zone_high ?? unifiedScore.entry_zone_low).toFixed(1)}</span></span>
               )}
@@ -868,15 +868,15 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
             return (
               <div className="flex items-center gap-2 pt-1 border-t border-slate-800/60">
                 <Compass className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
-                <span className="text-[10px] text-slate-500">Sector rotation — <span className="text-slate-300 font-semibold">{sectorRow.sector}</span> is currently</span>
-                <span className={cn("text-[9px] font-black px-2 py-0.5 rounded border uppercase", quadrantColor[sectorRow.quadrant] || "text-slate-400 bg-slate-800 border-slate-700")}>
+                <span className="text-[12px] text-slate-500">Sector rotation — <span className="text-slate-300 font-semibold">{sectorRow.sector}</span> is currently</span>
+                <span className={cn("text-[11px] font-bold px-2 py-0.5 rounded border sentence", quadrantColor[sectorRow.quadrant] || "text-slate-400 bg-slate-800 border-slate-700")}>
                   {sectorRow.quadrant ?? 'Unclassified'}
                 </span>
               </div>
             );
           })()}
           {unifiedScore && <StockTagRow p={unifiedScore} className="pt-1 border-t border-slate-800/60" />}
-          {unifiedScore?.feature_as_of && <p className="text-[9px] text-slate-500">Technical feature snapshot: {String(unifiedScore.feature_as_of)}</p>}
+          {unifiedScore?.feature_as_of && <p className="text-[11px] text-slate-500">Technical feature snapshot: {String(unifiedScore.feature_as_of)}</p>}
         </div>
       )}
 
@@ -888,12 +888,12 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
             subtitle="Trendlyne benchmark-relative return posture"
           />
           <div className="flex items-center justify-between">
-            <span className="text-[9px] font-black text-slate-400 font-display uppercase tracking-widest flex items-center gap-1.5">
+            <span className="text-[11px] font-bold text-slate-400 font-display sentence flex items-center gap-1.5">
               <TrendingUp className="w-3.5 h-3.5 text-indigo-500" />
               Trendlyne Performance Returns ({trendlyneTa.body.parameters.beta_benchmark_index || 'NIFTY 50'})
             </span>
             {trendlyneTa.body.parameters.last_modified && (
-              <span className="text-[8px] text-slate-500">
+              <span className="text-[11px] text-slate-500">
                 Updated: {trendlyneTa.body.parameters.last_modified}
               </span>
             )}
@@ -914,15 +914,15 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                     isPositive ? "v1-stat-pill-up" : isNegative ? "v1-stat-pill-down" : "v1-stat-pill-neutral"
                   )}
                 >
-                  <span className="text-[8px] font-black text-slate-500 font-display uppercase tracking-widest">{item.name}</span>
+                  <span className="text-[11px] font-bold text-slate-500 font-display sentence">{item.name}</span>
                   <span className={cn(
-                    "text-xs font-black italic mt-1",
+                    "text-xs font-bold mt-1",
                     isPositive ? "text-emerald-400" : isNegative ? "text-rose-400" : "text-slate-300"
                   )}>
                     {isPositive ? '+' : ''}{changePctFormatted}%
                   </span>
                   {item.low != null && item.high != null && (
-                    <span className="text-[7px] text-slate-500 font-bold mt-0.5">
+                    <span className="text-[11px] text-slate-500 font-bold mt-0.5">
                       L: {item.low} | H: {item.high}
                     </span>
                   )}
@@ -934,7 +934,7 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
           {trendlyneTa.body.parameters.price_insight && trendlyneTa.body.parameters.price_insight.length > 0 && (
             <div className="space-y-1 pt-1 border-t border-slate-800/50">
               {trendlyneTa.body.parameters.price_insight.map((insight: any, idx: number) => (
-                <div key={idx} className={cn("text-[9px] px-2 py-0.5 rounded border flex items-center gap-1.5", 
+                <div key={idx} className={cn("text-[11px] px-2 py-0.5 rounded border flex items-center gap-1.5", 
                   insight.color === 'positive' ? "bg-emerald-500/5 border-emerald-500/10 text-emerald-400" :
                   insight.color === 'negative' ? "bg-rose-500/5 border-rose-500/10 text-rose-400" :
                   "bg-slate-900 border-slate-800 text-slate-400"
@@ -951,14 +951,14 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
       {/* ── TAB BAR (Only show if section is 'all' or undefined) ── */}
       {(!section || section === 'all') && (
         <div className="v1-card-accent p-1.5">
-          <div className="mb-1.5 px-2 text-[9px] font-black uppercase tracking-[0.16em] text-slate-500">Research Lenses</div>
+          <div className="mb-1.5 px-2 text-[11px] font-bold text-slate-500 sentence">Research Lenses</div>
           <div className="flex overflow-x-auto gap-1 scrollbar-none">
             {TABS.map(tab => (
               <button
                 key={tab.key}
                 onClick={() => setActiveTab(tab.key)}
                 className={cn(
-                  "rounded-xl border px-3 py-2 text-[10px] font-black font-display uppercase tracking-widest transition-all whitespace-nowrap",
+                  "rounded-xl border px-3 py-2 text-[12px] font-bold font-display transition-all whitespace-nowrap sentence",
                   activeTab === tab.key
                     ? "border-blue-500 bg-blue-500/10 text-blue-300"
                     : "border-transparent text-slate-500 hover:border-slate-700 hover:bg-slate-900/60 hover:text-slate-300"
@@ -1018,7 +1018,7 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
             {/* AlphaQuant Factor Breakdown */}
             {alphaData && (
               <div className="v1-card-accent p-3 flex flex-col justify-between min-h-[140px]">
-                <p className="text-[9px] font-black text-blue-500 font-display uppercase tracking-widest mb-3 flex items-center gap-1.5">
+                <p className="text-[11px] font-bold text-blue-500 font-display sentence mb-3 flex items-center gap-1.5">
                   <Zap className="w-3 h-3" /> AlphaQuant Core
                 </p>
                 <div className="grid grid-cols-5 gap-1">
@@ -1030,8 +1030,8 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                     { label: 'DELV', value: alphaData.factors.delivery,     color: 'text-rose-400'    },
                   ].map((factor) => (
                     <div key={factor.label} className="text-center">
-                      <span className={cn("text-[10px] font-black italic", factor.color)}>{factor.value.toFixed(1)}</span>
-                      <p className="text-[6px] font-black text-slate-405 uppercase tracking-tighter">{factor.label}</p>
+                      <span className={cn("text-[12px] font-bold", factor.color)}>{factor.value.toFixed(1)}</span>
+                      <p className="text-[11px] font-bold text-slate-405 sentence">{factor.label}</p>
                     </div>
                   ))}
                 </div>
@@ -1041,7 +1041,7 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                   const aggregatePct = Math.max(0, Math.min(100, aggregateRaw));
                   return (
                     <div className="mt-3">
-                      <div className="flex items-center justify-between text-[8px] font-black font-display uppercase tracking-widest text-slate-405 mb-1">
+                      <div className="flex items-center justify-between text-[11px] font-bold font-display text-slate-405 mb-1 sentence">
                         <span>Aggregate (derived)</span>
                         <span className="text-blue-400">{aggregatePct.toFixed(0)}%</span>
                       </div>
@@ -1069,10 +1069,10 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
               return (
                 <div className="v1-card-accent p-3 min-h-[140px]">
                   <div className="flex items-center justify-between mb-2">
-                    <p className="text-[9px] font-black text-violet-500 font-display uppercase tracking-widest flex items-center gap-1.5">
+                    <p className="text-[11px] font-bold text-violet-500 font-display sentence flex items-center gap-1.5">
                       <BarChart3 className="w-3 h-3" /> TB Matrix
                     </p>
-                    <span className={cn("text-[10px] font-black italic",
+                    <span className={cn("text-[12px] font-bold",
                       ps.score >= 3.5 ? "text-emerald-400" : ps.score >= 2.5 ? "text-amber-400" : "text-rose-400"
                     )}>{Number(ps.score).toFixed(1)}/5</span>
                   </div>
@@ -1080,8 +1080,8 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                     {dims.map((d) => (
                       <div key={d.label} className="space-y-0.5">
                         <div className="flex items-center justify-between">
-                          <span className="text-[7px] font-black text-slate-405 uppercase tracking-tight">{d.label}</span>
-                          <span className={cn("text-[8px] font-black", d.text)}>{Number(d.val).toFixed(1)}</span>
+                          <span className="text-[11px] font-bold text-slate-405 tracking-tight sentence">{d.label}</span>
+                          <span className={cn("text-[11px] font-bold", d.text)}>{Number(d.val).toFixed(1)}</span>
                         </div>
                         <div className="h-0.5 w-full bg-slate-900 rounded-full overflow-hidden">
                           <motion.div initial={{ width: 0 }} animate={{ width: `${(Number(d.val) / 5) * 100}%` }} className={cn("h-full rounded-full", d.color)} />
@@ -1120,10 +1120,10 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                 {(profileAnalysis as any).ai_analysis}
               </p>
               <div className="flex items-center gap-2">
-                <span className="text-xs text-slate-400 font-display uppercase tracking-wide">AI growth assessment</span>
+                <span className="text-xs text-slate-400 font-display sentence">AI growth assessment</span>
                 <div className="flex-1 bg-slate-900 rounded-full h-2 overflow-hidden">
                   <div 
-                    className="bg-gradient-to-r from-emerald-600 to-emerald-400 h-full rounded-full transition-all duration-1000"
+                    className="bg-emerald-500 h-full rounded-full transition-all duration-1000"
                     style={{ width: `${(profileAnalysis as any).growth_score}%` }}
                   />
                 </div>
@@ -1134,10 +1134,10 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
 
           {overviewData?.companyProfileData?.companyDescription && (
             <div className="v1-card p-4">
-              <h4 className="text-[10px] font-black text-emerald-400 font-display uppercase tracking-widest mb-2 flex items-center gap-1.5">
+              <h4 className="text-[12px] font-bold text-emerald-400 font-display sentence mb-2 flex items-center gap-1.5">
                 <Database className="w-3.5 h-3.5" /> Company Profile
               </h4>
-              <div className="text-[11px] text-slate-400 font-medium leading-relaxed whitespace-pre-wrap">
+              <div className="text-[12.5px] text-slate-400 font-medium leading-relaxed whitespace-pre-wrap">
                 {overviewData.companyProfileData.companyDescription}
               </div>
             </div>
@@ -1146,14 +1146,14 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
           {/* Market FAQs (Trendlyne) */}
           {overviewData?.faq && overviewData.faq.length > 0 && (
             <div className="v1-card p-4">
-              <h4 className="text-[10px] font-black text-rose-400 font-display uppercase tracking-widest mb-3 flex items-center gap-1.5">
+              <h4 className="text-[12px] font-bold text-rose-400 font-display sentence mb-3 flex items-center gap-1.5">
                 <Activity className="w-3.5 h-3.5" /> Market FAQs
               </h4>
               <div className="space-y-3">
                 {overviewData.faq.slice(0, 3).map((f, i) => (
                   <div key={i} className="v1-card-accent p-3">
-                    <p className="text-[11px] font-black text-slate-200 mb-1">{f.question}</p>
-                    <p className="text-[10px] font-medium text-slate-400 leading-relaxed" dangerouslySetInnerHTML={{ __html: f.answer }} />
+                    <p className="text-[12.5px] font-bold text-slate-200 mb-1">{f.question}</p>
+                    <p className="text-[12px] font-medium text-slate-400 leading-relaxed" dangerouslySetInnerHTML={{ __html: f.answer }} />
                   </div>
                 ))}
               </div>
@@ -1165,7 +1165,7 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               {/* Alpha Drivers */}
               <div className="v1-card-up p-3">
-                <p className="text-[9px] font-black text-emerald-500 font-display uppercase tracking-widest mb-3 flex items-center gap-1.5">
+                <p className="text-[11px] font-bold text-emerald-500 font-display sentence mb-3 flex items-center gap-1.5">
                   <TrendingUp className="w-3.5 h-3.5" /> Alpha Drivers & Strengths
                 </p>
                 <div className="space-y-1.5">
@@ -1173,13 +1173,13 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                     const ins = tb?.insights;
                     const pros = Array.isArray(ins?.pros) ? ins.pros : Array.isArray(ins?.positives) ? ins.positives : Array.isArray(ins?.strengths) ? ins.strengths : [];
                     return pros.slice(0, 3).map((p: string, i: number) => (
-                      <div key={i} className="flex items-start gap-2 text-[10px] text-slate-300 font-medium leading-relaxed bg-emerald-500/5 p-1.5 rounded-lg">
-                        <span className="text-emerald-400 font-black">✓</span> {p}
+                      <div key={i} className="flex items-start gap-2 text-[12px] text-slate-300 font-medium leading-relaxed bg-emerald-500/5 p-1.5 rounded-lg">
+                        <span className="text-emerald-400 font-bold">✓</span> {p}
                       </div>
                     ));
                   })()}
                   {swot?.strengths?.slice(0, 3).map((s: string, i: number) => (
-                    <div key={`s-${i}`} className="flex items-start gap-2 text-[10px] text-slate-300 font-medium leading-relaxed bg-blue-500/5 p-1.5 rounded-lg">
+                    <div key={`s-${i}`} className="flex items-start gap-2 text-[12px] text-slate-300 font-medium leading-relaxed bg-blue-500/5 p-1.5 rounded-lg">
                       <Zap className="w-3.5 h-3.5 text-blue-400 shrink-0" /> {s}
                     </div>
                   ))}
@@ -1188,7 +1188,7 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
 
               {/* Risk Vectors */}
               <div className="v1-card-down p-3">
-                <p className="text-[9px] font-black text-rose-500 font-display uppercase tracking-widest mb-3 flex items-center gap-1.5">
+                <p className="text-[11px] font-bold text-rose-500 font-display sentence mb-3 flex items-center gap-1.5">
                   <AlertCircle className="w-3.5 h-3.5" /> Risk Vectors & Weaknesses
                 </p>
                 <div className="space-y-1.5">
@@ -1196,13 +1196,13 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                     const ins = tb?.insights;
                     const cons = Array.isArray(ins?.cons) ? ins.cons : Array.isArray(ins?.negatives) ? ins.negatives : Array.isArray(ins?.weaknesses) ? ins.weaknesses : [];
                     return cons.slice(0, 3).map((c: string, i: number) => (
-                      <div key={i} className="flex items-start gap-2 text-[10px] text-slate-300 font-medium leading-relaxed bg-rose-500/5 p-1.5 rounded-lg">
+                      <div key={i} className="flex items-start gap-2 text-[12px] text-slate-300 font-medium leading-relaxed bg-rose-500/5 p-1.5 rounded-lg">
                         <AlertCircle className="w-3.5 h-3.5 text-rose-500 shrink-0" /> {c}
                       </div>
                     ));
                   })()}
                   {swot?.weaknesses?.slice(0, 3).map((w: string, i: number) => (
-                    <div key={`w-${i}`} className="flex items-start gap-2 text-[10px] text-slate-300 font-medium leading-relaxed bg-amber-500/5 p-1.5 rounded-lg">
+                    <div key={`w-${i}`} className="flex items-start gap-2 text-[12px] text-slate-300 font-medium leading-relaxed bg-amber-500/5 p-1.5 rounded-lg">
                       <Info className="w-3.5 h-3.5 text-amber-500 shrink-0" /> {w}
                     </div>
                   ))}
@@ -1222,20 +1222,20 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
               )}>
                 <div className="absolute top-0 right-0 p-4 opacity-[0.03] pointer-events-none"><BrainCircuit className="w-16 h-16" /></div>
                 <div className="relative z-10">
-                  <p className="text-[9px] font-black text-emerald-500 font-display uppercase tracking-widest mb-1.5 flex items-center gap-1.5">
+                  <p className="text-[11px] font-bold text-emerald-500 font-display sentence mb-1.5 flex items-center gap-1.5">
                     <CheckCircle2 className="w-3.5 h-3.5" /> MC Expert Analysis
                   </p>
-                  <p className="text-[11px] text-slate-300 font-medium italic leading-relaxed">{mcScoreClass.longDesc}</p>
+                  <p className="text-[12.5px] text-slate-300 font-medium leading-relaxed">{mcScoreClass.longDesc}</p>
                 </div>
                 <div className="flex items-center gap-3 mt-3 relative z-10">
-                  <span className="text-[8px] font-black text-slate-400 font-display uppercase tracking-widest">Score</span>
+                  <span className="text-[11px] font-bold text-slate-400 font-display sentence">Score</span>
                   <div className="flex-1 h-1 bg-slate-800 rounded-full overflow-hidden">
                     <motion.div initial={{ width: 0 }} animate={{ width: `${mcScoreClass.stockScore}%` }}
                       className={cn("h-full rounded-full", mcScoreClass.stockScore >= 70 ? "bg-emerald-500" : mcScoreClass.stockScore >= 50 ? "bg-amber-500" : "bg-rose-500")} />
                   </div>
-                  <span className={cn("text-[10px] font-black italic",
+                  <span className={cn("text-[12px] font-bold",
                     mcScoreClass.stockScore >= 70 ? "text-emerald-400" : mcScoreClass.stockScore >= 50 ? "text-amber-400" : "text-rose-400"
-                  )}>{mcScoreClass.stockScore}<span className="text-[7px] text-slate-400 font-bold ml-0.5">/100</span></span>
+                  )}>{mcScoreClass.stockScore}<span className="text-[11px] text-slate-400 font-bold ml-0.5">/100</span></span>
                 </div>
               </div>
             )}
@@ -1246,13 +1246,13 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                 <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center gap-1.5">
                     <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
-                    <span className="text-[9px] font-black text-slate-400 font-display uppercase tracking-widest">MC Checklist</span>
+                    <span className="text-[11px] font-bold text-slate-400 font-display sentence">MC Checklist</span>
                   </div>
                   {essentials.passText && (
                     <div className="flex items-center gap-2">
-                      <span className="text-[8px] font-black text-emerald-500/60">{essentials.passYes}Y</span>
-                      <span className="text-[8px] font-black text-rose-500/60">{essentials.passNo}N</span>
-                      <span className={cn("text-[8px] font-black px-1.5 py-0.5 rounded font-display uppercase tracking-widest",
+                      <span className="text-[11px] font-bold text-emerald-500/60">{essentials.passYes}Y</span>
+                      <span className="text-[11px] font-bold text-rose-500/60">{essentials.passNo}N</span>
+                      <span className={cn("text-[11px] font-bold px-1.5 py-0.5 rounded font-display sentence",
                         (essentials.passPercent ?? 0) >= 70 ? "bg-emerald-500/10 text-emerald-400" :
                         (essentials.passPercent ?? 0) >= 50 ? "bg-amber-500/10 text-amber-400" : "bg-rose-500/10 text-rose-400"
                       )}>{essentials.passText}</span>
@@ -1267,12 +1267,12 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                     if (!items?.length) return null;
                     return (
                       <div key={key}>
-                        <p className={cn("text-[7px] font-black font-display uppercase tracking-widest mb-1.5 border-b border-slate-800/50 pb-0.5", colorMap[key])}>{labelMap[key]}</p>
+                        <p className={cn("text-[11px] font-bold font-display sentence mb-1.5 border-b border-slate-800/50 pb-0.5", colorMap[key])}>{labelMap[key]}</p>
                         <div className="grid grid-cols-1 gap-1">
                           {items.slice(0, 3).map((item, i) => (
                             <div key={i} className="flex items-center justify-between px-1.5 py-1 bg-slate-900/30 rounded border border-slate-800/20">
-                              <span className="text-[8px] text-slate-400 font-bold leading-tight truncate mr-2">{item.question}</span>
-                              <span className={cn("text-[8px] font-black shrink-0", item.answer ? "text-emerald-500" : "text-rose-500")}>
+                              <span className="text-[11px] text-slate-400 font-bold leading-tight truncate mr-2">{item.question}</span>
+                              <span className={cn("text-[11px] font-bold shrink-0", item.answer ? "text-emerald-500" : "text-rose-500")}>
                                 {item.answer ? "YES" : "NO"}
                               </span>
                             </div>
@@ -1289,34 +1289,34 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
           {/* Company Profile (Rendered directly in Overview Tab) */}
           {(tb?.profile || tb?.overviewData?.stock_mentions) && (
             <div className="v1-card p-4">
-              <p className="text-[10px] font-black text-slate-400 font-display uppercase tracking-widest mb-3 border-l-2 border-slate-500 pl-2">
+              <p className="text-[12px] font-bold text-slate-400 font-display mb-3 sentence">
                 Company Profile
               </p>
               <div className="flex flex-wrap gap-3">
                 {tb?.profile && (
                   <div className="v1-card-accent flex-1 min-w-0 flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5">
                     {tb.profile.founded_year && (
-                      <span className="text-[10px] font-bold text-slate-400">Founded <span className="text-slate-200 font-black">{tb.profile.founded_year}</span></span>
+                      <span className="text-[12px] font-bold text-slate-400">Founded <span className="text-slate-200 font-bold">{tb.profile.founded_year}</span></span>
                     )}
                     {tb.profile.chairman && (
-                      <span className="text-[10px] font-bold text-slate-400">Chairman <span className="text-slate-200 font-black">{tb.profile.chairman}</span></span>
+                      <span className="text-[12px] font-bold text-slate-400">Chairman <span className="text-slate-200 font-bold">{tb.profile.chairman}</span></span>
                     )}
                     {tb.profile.website && (
                       <a href={tb.profile.website} target="_blank" rel="noopener noreferrer"
-                        className="text-[10px] font-black text-indigo-400 hover:text-indigo-300 font-display uppercase tracking-widest">
+                        className="text-[12px] font-bold text-indigo-400 hover:text-indigo-300 font-display sentence">
                         Website ↗
                       </a>
                     )}
                     {tb.profile.address && (
-                      <span className="text-[10px] font-bold text-slate-400 truncate max-w-sm">{tb.profile.address}</span>
+                      <span className="text-[12px] font-bold text-slate-400 truncate max-w-sm">{tb.profile.address}</span>
                     )}
                   </div>
                 )}
                 {Array.isArray(tb?.overviewData?.stock_mentions?.ace_investors) && tb.overviewData.stock_mentions.ace_investors.length > 0 && (
                   <div className="v1-card flex items-center gap-2 px-4 py-2.5">
                     <Users className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
-                    <span className="text-[10px] font-black text-indigo-400 font-display uppercase tracking-widest">Ace Investors:</span>
-                    <span className="text-[10px] font-bold text-slate-200">
+                    <span className="text-[12px] font-bold text-indigo-400 font-display sentence">Ace Investors:</span>
+                    <span className="text-[12px] font-bold text-slate-200">
                       {tb.overviewData.stock_mentions.ace_investors.map((a: any) => a.name || a).join(', ')}
                     </span>
                   </div>
@@ -1363,22 +1363,22 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
                 <Card title="Analyst Rating & Price Target" icon={BarChart3}>
                   {!hasRating && !hasPriceTarget ? (
-                    <div className="text-[10px] font-semibold text-slate-500 py-4">No analyst coverage data captured yet for {symbol}.</div>
+                    <div className="text-[12px] font-semibold text-slate-500 py-4">No analyst coverage data captured yet for {symbol}.</div>
                   ) : (
                     <div className="space-y-3 pt-2">
                       {hasRating && (
                         <div className="flex items-center justify-between flex-wrap gap-2">
                           <div>
                             <span className={cn(
-                              'text-sm font-black font-display uppercase tracking-wide',
+                              'text-sm font-bold font-display sentence',
                               /buy/i.test(rating.finalRating) ? 'text-emerald-400' : /sell/i.test(rating.finalRating) ? 'text-rose-400' : 'text-amber-400'
                             )}>{rating.finalRating}</span>
-                            <div className="text-[10px] text-slate-500 mt-0.5">{rating.analystCount} analysts covering</div>
+                            <div className="text-[12px] text-slate-500 mt-0.5">{rating.analystCount} analysts covering</div>
                           </div>
                           {Array.isArray(rating.ratings) && (
                             <div className="flex gap-1.5 flex-wrap">
                               {rating.ratings.map((r: any, i: number) => (
-                                <span key={i} className="text-[9px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">{r.name}: {r.value}</span>
+                                <span key={i} className="text-[11px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">{r.name}: {r.value}</span>
                               ))}
                             </div>
                           )}
@@ -1393,11 +1393,11 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                       )}
                       {hasConsensus && (
                         <div className="pt-2 border-t border-slate-800/60">
-                          <div className="text-[9px] font-black text-slate-500 font-display uppercase tracking-widest mb-1.5">Latest Consensus Mix</div>
+                          <div className="text-[11px] font-bold text-slate-500 font-display sentence mb-1.5">Latest Consensus Mix</div>
                           <div className="flex flex-wrap gap-1.5">
                             {consensus.graphData.map((series: any, i: number) => (
                               Array.isArray(series.data) && series.data.length > 0 && (
-                                <span key={i} className="text-[9px] px-1.5 py-0.5 rounded bg-indigo-500/10 text-indigo-300 border border-indigo-500/20">
+                                <span key={i} className="text-[11px] px-1.5 py-0.5 rounded bg-indigo-500/10 text-indigo-300 border border-indigo-500/20">
                                   {series.name}: {series.data[series.data.length - 1]}
                                 </span>
                               )
@@ -1411,7 +1411,7 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
 
                 <Card title="Earnings Estimates (latest period)" icon={History}>
                   {!hasForecast ? (
-                    <div className="text-[10px] font-semibold text-slate-500 py-4">No earnings estimate data captured yet for {symbol}.</div>
+                    <div className="text-[12px] font-semibold text-slate-500 py-4">No earnings estimate data captured yet for {symbol}.</div>
                   ) : (
                     <div className="space-y-2.5 pt-2">
                       {([
@@ -1420,14 +1420,14 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                         ['Revenue', latestRow(forecast.revenue)],
                       ] as [string, ReturnType<typeof latestRow>][]).map(([label, row]) => row && (
                         <div key={label} className="v1-card-accent p-2.5">
-                          <div className="flex items-center justify-between text-[9px] text-slate-500 font-display uppercase tracking-widest mb-1">
+                          <div className="flex items-center justify-between text-[11px] text-slate-500 font-display mb-1 sentence">
                             <span>{label}</span><span>{row.date}</span>
                           </div>
                           <div className="grid grid-cols-4 gap-2 text-center">
-                            <div><div className="text-xs font-data font-bold text-slate-100">{row.avg}</div><div className="text-[8px] text-slate-600">Avg Est</div></div>
-                            <div><div className="text-xs font-data font-bold text-rose-400">{row.low}</div><div className="text-[8px] text-slate-600">Low Est</div></div>
-                            <div><div className="text-xs font-data font-bold text-emerald-400">{row.high}</div><div className="text-[8px] text-slate-600">High Est</div></div>
-                            <div><div className="text-xs font-data font-bold text-indigo-300">{row.actual || '—'}</div><div className="text-[8px] text-slate-600">Actual</div></div>
+                            <div><div className="text-xs font-data font-bold text-slate-100">{row.avg}</div><div className="text-[11px] text-slate-600">Avg Est</div></div>
+                            <div><div className="text-xs font-data font-bold text-rose-400">{row.low}</div><div className="text-[11px] text-slate-600">Low Est</div></div>
+                            <div><div className="text-xs font-data font-bold text-emerald-400">{row.high}</div><div className="text-[11px] text-slate-600">High Est</div></div>
+                            <div><div className="text-xs font-data font-bold text-indigo-300">{row.actual || '—'}</div><div className="text-[11px] text-slate-600">Actual</div></div>
                           </div>
                         </div>
                       ))}
@@ -1437,11 +1437,11 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
 
                 <Card title="Corporate Actions" icon={History} className="lg:col-span-2">
                   {actionsList.length === 0 ? (
-                    <div className="text-[10px] font-semibold text-slate-500 py-4">No recent corporate actions for {symbol}.</div>
+                    <div className="text-[12px] font-semibold text-slate-500 py-4">No recent corporate actions for {symbol}.</div>
                   ) : (
                     <div className="space-y-1.5 max-h-72 overflow-y-auto terminal-scrollbar pt-2">
                       {actionsList.map((a: any, i: number) => (
-                        <div key={i} className="flex justify-between text-[11px] text-slate-400 border-b border-slate-800/40 pb-1">
+                        <div key={i} className="flex justify-between text-[12.5px] text-slate-400 border-b border-slate-800/40 pb-1">
                           <span>{a.action_type ?? a.purpose}</span>
                           <span className="font-data text-slate-300">{a.ex_date}</span>
                         </div>
@@ -1464,12 +1464,12 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                 {concallTakeaways.map((c: any, i: number) => (
                   <div key={i} className="v1-card-accent p-3">
                     <div className="flex items-center justify-between gap-2 mb-1.5">
-                      <span className="text-[10px] font-black text-slate-300 font-display uppercase tracking-widest">
+                      <span className="text-[12px] font-bold text-slate-300 font-display sentence">
                         {c.quarter || c.fiscal_year || 'Latest concall'}
                       </span>
                       {c.tone_assessment && (
                         <span className={cn(
-                          "text-[9px] font-black px-2 py-0.5 rounded uppercase",
+                          "text-[11px] font-bold px-2 py-0.5 rounded sentence",
                           /positive|bullish/i.test(c.tone_assessment) ? "bg-emerald-500/10 text-emerald-400" :
                           /negative|bearish|cautio/i.test(c.tone_assessment) ? "bg-rose-500/10 text-rose-400" :
                           "bg-slate-800 text-slate-400"
@@ -1478,8 +1478,8 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                         </span>
                       )}
                     </div>
-                    <p className="text-[11px] text-slate-300 leading-relaxed">{c.key_takeaway}</p>
-                    <p className="text-[9px] text-slate-600 mt-1.5">
+                    <p className="text-[12.5px] text-slate-300 leading-relaxed">{c.key_takeaway}</p>
+                    <p className="text-[11px] text-slate-600 mt-1.5">
                       {c.transcript_source ? `Source: ${c.transcript_source}` : ''}
                       {c.announcement_date ? ` · ${c.announcement_date}` : ''}
                     </p>
@@ -1494,17 +1494,17 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
             {/* Dividends (Trendlyne) */}
             {overviewData?.eventsData?.dividendTableData && overviewData.eventsData.dividendTableData.length > 0 && (
               <div className="v1-card p-4">
-                <h4 className="text-[10px] font-black text-amber-400 font-display uppercase tracking-widest mb-3 flex items-center gap-1.5">
+                <h4 className="text-[12px] font-bold text-amber-400 font-display sentence mb-3 flex items-center gap-1.5">
                   <TrendingUp className="w-3.5 h-3.5" /> Recent Dividends
                 </h4>
                 <div className="space-y-2 max-h-[160px] overflow-y-auto pr-1 terminal-scrollbar">
                   {overviewData.eventsData.dividendTableData.map((d: any, i: number) => (
                     <div key={i} className="v1-card-accent flex justify-between items-center p-2.5">
                       <div>
-                        <p className="text-[10px] font-black text-amber-400 font-display uppercase tracking-widest">{d.dividendType || 'Dividend'}</p>
-                        <p className="text-[11px] font-bold text-slate-200 mt-0.5">₹{d.dividendAmount}</p>
+                        <p className="text-[12px] font-bold text-amber-400 font-display sentence">{d.dividendType || 'Dividend'}</p>
+                        <p className="text-[12.5px] font-bold text-slate-200 mt-0.5">₹{d.dividendAmount}</p>
                       </div>
-                      <span className="text-[9px] font-black text-slate-400 bg-slate-950 border border-slate-800 px-2 py-1 rounded">
+                      <span className="text-[11px] font-bold text-slate-400 bg-slate-950 border border-slate-800 px-2 py-1 rounded">
                         {d.exDate}
                       </span>
                     </div>
@@ -1516,16 +1516,16 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
             {/* Board Meetings (Trendlyne) */}
             {overviewData?.eventsData?.boardMeetingTableData && overviewData.eventsData.boardMeetingTableData.length > 0 && (
               <div className="v1-card p-4">
-                <h4 className="text-[10px] font-black text-indigo-400 font-display uppercase tracking-widest mb-3 flex items-center gap-1.5">
+                <h4 className="text-[12px] font-bold text-indigo-400 font-display sentence mb-3 flex items-center gap-1.5">
                   <History className="w-3.5 h-3.5" /> Board Meetings
                 </h4>
                 <div className="space-y-2 max-h-[160px] overflow-y-auto pr-1 terminal-scrollbar">
                   {overviewData.eventsData.boardMeetingTableData.map((action: any, i: number) => (
                     <div key={i} className="v1-card-accent flex justify-between items-center p-2.5">
-                      <p className="text-[10px] font-black text-indigo-400 font-display uppercase tracking-widest leading-tight w-40 truncate">
+                      <p className="text-[12px] font-bold text-indigo-400 font-display leading-tight w-40 truncate sentence">
                         {action.purpose || 'Meeting'}
                       </p>
-                      <span className="text-[9px] font-black text-slate-400 bg-slate-950 border border-slate-800 px-2 py-1 rounded">
+                      <span className="text-[11px] font-bold text-slate-400 bg-slate-950 border border-slate-800 px-2 py-1 rounded">
                         {action.boardMeetDate}
                       </span>
                     </div>
@@ -1561,14 +1561,14 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
             {/* Price Performance Insights */}
             {detailedInsights?.price && (
               <div className="v1-card-accent p-3">
-                <p className="text-[9px] font-black text-blue-500 font-display uppercase tracking-widest mb-3 flex items-center gap-1.5 border-l-2 border-blue-500 pl-2">
+                <p className="text-[11px] font-bold text-blue-500 font-display sentence mb-3 flex items-center gap-1.5">
                   Market Dynamics
                 </p>
                 <div className="space-y-1.5">
                   {detailedInsights.price.slice(0, 6).map((p: any, i: number) => (
                     <div key={i} className="v1-card-accent flex justify-between items-center p-2">
-                      <span className="text-[9px] font-black text-slate-500 uppercase truncate max-w-[40%]">{p.shortDesc.split(' ')[0]}</span>
-                      <span className={cn("text-[9px] font-black text-right flex-1", 
+                      <span className="text-[11px] font-bold text-slate-500 truncate max-w-[40%] sentence">{p.shortDesc.split(' ')[0]}</span>
+                      <span className={cn("text-[11px] font-bold text-right flex-1", 
                         p.color === 'positive' ? "text-emerald-400" : p.color === 'negative' ? "text-rose-400" : "text-slate-300"
                       )}>{p.shortDesc}</span>
                     </div>
@@ -1580,14 +1580,14 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
             {/* Ownership Insights */}
             {detailedInsights?.shareholding && (
               <div className="v1-card-accent p-3">
-                <p className="text-[9px] font-black text-violet-500 font-display uppercase tracking-widest mb-3 flex items-center gap-1.5 border-l-2 border-violet-500 pl-2">
+                <p className="text-[11px] font-bold text-violet-500 font-display sentence mb-3 flex items-center gap-1.5">
                   Ownership Trends
                 </p>
                 <div className="space-y-1.5">
                   {detailedInsights.shareholding.slice(0, 6).map((sh: any, i: number) => (
                     <div key={i} className="v1-card-accent flex justify-between items-center p-2">
-                      <span className="text-[9px] font-black text-slate-500 uppercase truncate max-w-[40%]">{sh.shorttext}</span>
-                      <span className={cn("text-[9px] font-black text-right flex-1",
+                      <span className="text-[11px] font-bold text-slate-500 truncate max-w-[40%] sentence">{sh.shorttext}</span>
+                      <span className={cn("text-[11px] font-bold text-right flex-1",
                         sh.color === 'positive' ? "text-emerald-400" : sh.color === 'negative' ? "text-rose-400" : "text-slate-300"
                       )}>{sh.longtext}</span>
                     </div>
@@ -1599,7 +1599,7 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
             {/* Shareholding Intelligence (TB Insights) */}
             {tb?.shareHoldingGraph?.insights && (
               <div className="v1-card-accent p-3">
-                <p className="text-[9px] font-black text-emerald-500 font-display uppercase tracking-widest mb-3 flex items-center gap-1.5 border-l-2 border-emerald-500 pl-2">
+                <p className="text-[11px] font-bold text-emerald-500 font-display sentence mb-3 flex items-center gap-1.5">
                   Alpha Insights
                 </p>
                 <div className="space-y-1.5">
@@ -1613,10 +1613,10 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                     return allInsights.slice(0, 6).map((ins: string, i: number) => {
                       const isPos = shi.Blue?.includes(ins) || shi.Green?.includes(ins);
                       return (
-                        <div key={i} className={cn("p-2 rounded-lg border text-[9px] font-medium leading-tight flex items-start gap-1.5",
+                        <div key={i} className={cn("p-2 rounded-lg border text-[11px] font-medium leading-tight flex items-start gap-1.5",
                           isPos ? "bg-emerald-500/5 border-emerald-500/10 text-emerald-200" : "bg-rose-500/5 border-rose-500/10 text-rose-200"
                         )}>
-                          <span className={cn("shrink-0 font-black", isPos ? "text-emerald-400" : "text-rose-400")}>{isPos ? '↑' : '↓'}</span>
+                          <span className={cn("shrink-0 font-bold", isPos ? "text-emerald-400" : "text-rose-400")}>{isPos ? '↑' : '↓'}</span>
                           <span className="truncate">{ins}</span>
                         </div>
                       );
@@ -1631,12 +1631,12 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
           <Card title="Performance & Returns Hub" icon={BarChart3}>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-2">
               <div className="space-y-4">
-                <p className="text-[9px] font-black text-blue-500 font-display uppercase tracking-widest border-l-2 border-blue-500 pl-2">MC Price Returns</p>
+                <p className="text-[11px] font-bold text-blue-500 font-display sentence">MC Price Returns</p>
                 <div className="grid grid-cols-3 gap-2">
                   {Object.entries(pv?.price || {}).map(([period, val]) => (
                     <div key={period} className={cn("v1-stat-pill p-2.5 text-center", Number(val) >= 0 ? "v1-stat-pill-up" : "v1-stat-pill-down")}>
-                      <p className="text-[7px] font-black text-slate-500 font-display uppercase tracking-widest mb-0.5">{period}</p>
-                      <p className={cn("text-[11px] font-black italic", Number(val) >= 0 ? "text-emerald-400" : "text-rose-400")}>
+                      <p className="text-[11px] font-bold text-slate-500 font-display sentence mb-0.5">{period}</p>
+                      <p className={cn("text-[12.5px] font-bold", Number(val) >= 0 ? "text-emerald-400" : "text-rose-400")}>
                         {Number(val) >= 0 ? '+' : ''}{String(val)}%
                       </p>
                     </div>
@@ -1644,7 +1644,7 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                 </div>
                 {tb?.stockReturns && (
                   <div className="mt-4">
-                    <p className="text-[9px] font-black text-violet-500 font-display uppercase tracking-widest border-l-2 border-violet-500 pl-2 mb-3">TradeBrains Long-Term Returns</p>
+                    <p className="text-[11px] font-bold text-violet-500 font-display mb-3 sentence">TradeBrains Long-Term Returns</p>
                     <div className="grid grid-cols-4 gap-1.5">
                       {[
                         { label: '1W', val: tb.stockReturns.one_week },  { label: '1M', val: tb.stockReturns.one_month },
@@ -1654,8 +1654,8 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                         const n = typeof val === 'string' ? parseFloat(val) : Number(val);
                         return (
                           <div key={label} className={cn("v1-stat-pill p-2 text-center", n >= 0 ? "v1-stat-pill-up" : "v1-stat-pill-down")}>
-                            <p className="text-[7px] font-black text-slate-500 uppercase mb-0.5">{label}</p>
-                            <p className={cn("text-[10px] font-black italic", n >= 0 ? "text-emerald-400" : "text-rose-400")}>
+                            <p className="text-[11px] font-bold text-slate-500 sentence mb-0.5">{label}</p>
+                            <p className={cn("text-[12px] font-bold", n >= 0 ? "text-emerald-400" : "text-rose-400")}>
                               {n >= 0 ? '+' : ''}{n.toFixed(1)}%
                             </p>
                           </div>
@@ -1669,7 +1669,7 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
               {/* Volume Profile */}
               {pv?.volume && (
                 <div className="space-y-3">
-                  <p className="text-[9px] font-black text-amber-500 font-display uppercase tracking-widest border-l-2 border-amber-500 pl-2 mb-3">Volume & Delivery Dynamics</p>
+                  <p className="text-[11px] font-bold text-amber-500 font-display mb-3 sentence">Volume & Delivery Dynamics</p>
                   <div className="grid grid-cols-1 gap-2">
                     {Object.entries(pv.volume).slice(0, 3).map(([period, v]: [string, any]) => {
                       const deliveryPctMatch = v.delivery_display_text?.match(/\(([\d.]+)%\)/);
@@ -1677,9 +1677,9 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                       return (
                         <div key={period} className="v1-card-accent p-3 group">
                           <div className="flex justify-between items-center mb-1.5">
-                            <span className="text-[9px] font-black text-slate-400 font-display uppercase tracking-widest">{period}</span>
+                            <span className="text-[11px] font-bold text-slate-400 font-display sentence">{period}</span>
                             <div className="text-right">
-                              <span className="text-[10px] font-black text-white italic">{v.cvol_display_text}</span>
+                              <span className="text-[12px] font-bold text-ink">{v.cvol_display_text}</span>
                             </div>
                           </div>
                           <div className="flex items-center gap-3">
@@ -1689,9 +1689,9 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                                   deliveryPct >= 50 ? "bg-emerald-500" : deliveryPct >= 30 ? "bg-blue-500" : "bg-amber-500"
                                 )} />
                             </div>
-                            <span className={cn("text-[9px] font-black shrink-0 tabular-nums",
+                            <span className={cn("text-[11px] font-bold shrink-0 tabular-nums",
                               deliveryPct >= 50 ? "text-emerald-400" : deliveryPct >= 30 ? "text-blue-400" : "text-amber-400"
-                            )}>{deliveryPct}% <span className="text-slate-600 text-[7px] font-bold uppercase">Delv</span></span>
+                            )}>{deliveryPct}% <span className="text-slate-600 text-[11px] font-bold sentence">Delv</span></span>
                           </div>
                         </div>
                       );
@@ -1709,11 +1709,11 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                 {/* EPS Forecast */}
                 {ef.eps && ef.eps.length > 0 && (
                   <div>
-                    <p className="text-[9px] font-black text-emerald-500 font-display uppercase tracking-widest border-l-2 border-emerald-500 pl-2 mb-3">EPS Forecasts</p>
+                    <p className="text-[11px] font-bold text-emerald-500 font-display mb-3 sentence">EPS Forecasts</p>
                     <div className="overflow-x-auto">
-                      <table className="w-full text-left text-[10px]">
+                      <table className="w-full text-left text-[12px]">
                         <thead>
-                          <tr className="text-slate-500 font-black uppercase tracking-tighter border-b border-slate-800">
+                          <tr className="text-slate-500 font-bold border-b border-slate-800 sentence">
                             <th className="pb-1.5">Period</th>
                             <th className="pb-1.5 text-right">Avg Est</th>
                             <th className="pb-1.5 text-right">Actual</th>
@@ -1723,8 +1723,8 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                           {ef.eps.slice(0, 4).map((row: any, i: number) => (
                             <tr key={i}>
                               <td className="py-2 text-slate-400 font-bold">{row.date}</td>
-                              <td className="py-2 text-right text-white font-black">{row.avg || '—'}</td>
-                              <td className={cn("py-2 text-right font-black", row.actual ? "text-emerald-400" : "text-slate-600")}>{row.actual || '—'}</td>
+                              <td className="py-2 text-right text-ink font-bold">{row.avg || '—'}</td>
+                              <td className={cn("py-2 text-right font-bold", row.actual ? "text-emerald-400" : "text-slate-600")}>{row.actual || '—'}</td>
                             </tr>
                           ))}
                         </tbody>
@@ -1735,11 +1735,11 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                 {/* Net Profit Forecast */}
                 {ef.netProfit && ef.netProfit.length > 0 && (
                   <div>
-                    <p className="text-[9px] font-black text-blue-500 font-display uppercase tracking-widest border-l-2 border-blue-500 pl-2 mb-3">Net Profit (Cr) Est.</p>
+                    <p className="text-[11px] font-bold text-blue-500 font-display mb-3 sentence">Net Profit (Cr) Est.</p>
                     <div className="overflow-x-auto">
-                      <table className="w-full text-left text-[10px]">
+                      <table className="w-full text-left text-[12px]">
                         <thead>
-                          <tr className="text-slate-500 font-black uppercase tracking-tighter border-b border-slate-800">
+                          <tr className="text-slate-500 font-bold border-b border-slate-800 sentence">
                             <th className="pb-1.5">Period</th>
                             <th className="pb-1.5 text-right">Avg Est</th>
                             <th className="pb-1.5 text-right">Actual</th>
@@ -1749,8 +1749,8 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                           {ef.netProfit.slice(0, 4).map((row: any, i: number) => (
                             <tr key={i}>
                               <td className="py-2 text-slate-400 font-bold">{row.date}</td>
-                              <td className="py-2 text-right text-white font-black">{row.avg ? `₹${row.avg}` : '—'}</td>
-                              <td className={cn("py-2 text-right font-black", row.actual ? "text-emerald-400" : "text-slate-600")}>{row.actual || '—'}</td>
+                              <td className="py-2 text-right text-ink font-bold">{row.avg ? `₹${row.avg}` : '—'}</td>
+                              <td className={cn("py-2 text-right font-bold", row.actual ? "text-emerald-400" : "text-slate-600")}>{row.actual || '—'}</td>
                             </tr>
                           ))}
                         </tbody>
@@ -1768,7 +1768,7 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
               <div className="overflow-x-auto pt-2">
                 <table className="w-full text-left">
                   <thead>
-                    <tr className="text-[9px] font-black font-display uppercase tracking-widest text-slate-500 border-b border-slate-800">
+                    <tr className="text-[11px] font-bold font-display text-slate-500 border-b border-slate-800 sentence">
                       <th className="pb-2 pr-3">Quarter</th>
                       <th className="pb-2 pr-3 text-right">Actual</th>
                       <th className="pb-2 pr-3 text-right">Estimate</th>
@@ -1777,12 +1777,12 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                   </thead>
                   <tbody className="divide-y divide-slate-800/50">
                     {hm.list.map((row: any, i: number) => (
-                      <tr key={i} className="text-[11px] font-bold">
+                      <tr key={i} className="text-[12.5px] font-bold">
                         <td className="py-2 pr-3 text-slate-300">{row.quarter}</td>
-                        <td className="py-2 pr-3 text-right text-white">{row.actual || '—'}</td>
+                        <td className="py-2 pr-3 text-right text-ink">{row.actual || '—'}</td>
                         <td className="py-2 pr-3 text-right text-slate-300">{row.estimates || '—'}</td>
                         <td className="py-2 text-right">
-                          <span className={cn("text-[9px] font-black px-2 py-0.5 rounded uppercase tracking-tighter",
+                          <span className={cn("text-[11px] font-bold px-2 py-0.5 rounded sentence",
                             row.type === 'positive' ? "bg-emerald-500/10 text-emerald-400" :
                             row.type === 'negative' ? "bg-rose-500/10 text-rose-400" : "bg-slate-800 text-slate-400"
                           )}>{row.type}</span>
@@ -1802,15 +1802,15 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                 parseInt(detailedInsights.financials.piotroskiData.score) >= 7 ? "v1-card-up" :
                 parseInt(detailedInsights.financials.piotroskiData.score) >= 5 ? "v1-card-neutral" : "v1-card-down"
               )}>
-                <p className="text-[9px] font-black text-slate-500 font-display uppercase tracking-widest mb-1"><TermText>Piotroski Score</TermText></p>
-                <p className={cn("text-2xl font-black italic",
+                <p className="text-[11px] font-bold text-slate-500 font-display mb-1 sentence"><TermText>Piotroski Score</TermText></p>
+                <p className={cn("text-2xl font-bold",
                   parseInt(detailedInsights.financials.piotroskiData.score) >= 7 ? "text-emerald-400" :
                   parseInt(detailedInsights.financials.piotroskiData.score) >= 5 ? "text-amber-400" : "text-rose-400"
                 )}>{detailedInsights.financials.piotroskiData.score}/9</p>
-                <p className="text-[9px] text-slate-500 font-bold font-display uppercase tracking-widest mt-1">{detailedInsights.financials.piotroskiData.shortDesc}</p>
+                <p className="text-[11px] text-slate-500 font-bold font-display mt-1 sentence">{detailedInsights.financials.piotroskiData.shortDesc}</p>
               </div>
               <div className="v1-card-accent md:col-span-2 p-4 flex items-center">
-                <p className="text-[10px] text-slate-400 italic font-medium">{detailedInsights.financials.piotroskiData.tooltip}</p>
+                <p className="text-[12px] text-slate-400 font-medium">{detailedInsights.financials.piotroskiData.tooltip}</p>
               </div>
             </div>
           )}
@@ -1822,11 +1822,11 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                 {detailedInsights.industryComparison.map((ic: any, i: number) => (
                   <div key={i} className="v1-card-accent flex items-center justify-between p-3">
                     <div className="min-w-0">
-                      <p className="text-[10px] font-black text-slate-300 font-display uppercase tracking-widest truncate">{ic.title}</p>
-                      <p className="text-[9px] text-slate-500 font-medium mt-0.5">{ic.shortDesc}</p>
+                      <p className="text-[12px] font-bold text-slate-300 font-display truncate sentence">{ic.title}</p>
+                      <p className="text-[11px] text-slate-500 font-medium mt-0.5">{ic.shortDesc}</p>
                     </div>
                     {ic.value != null && (
-                      <span className={cn("text-sm font-black italic shrink-0 ml-3",
+                      <span className={cn("text-sm font-bold shrink-0 ml-3",
                         ic.color === 'green' ? "text-emerald-400" : ic.color === 'red' ? "text-rose-400" : "text-amber-400"
                       )}>{ic.value}</span>
                     )}
@@ -1849,10 +1849,10 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                     className="v1-card flex items-center justify-between p-3"
                   >
                     <div className="min-w-0">
-                      <p className="text-[10px] font-black text-slate-300 font-display uppercase tracking-widest truncate">{et.title}</p>
-                      {et.description && <p className="text-[9px] text-slate-500 font-medium mt-0.5 truncate">{et.description}</p>}
+                      <p className="text-[12px] font-bold text-slate-300 font-display truncate sentence">{et.title}</p>
+                      {et.description && <p className="text-[11px] text-slate-500 font-medium mt-0.5 truncate">{et.description}</p>}
                     </div>
-                    {et.datetime && <p className="text-[9px] text-slate-600 font-bold shrink-0 ml-3">{String(et.datetime).slice(0, 10)}</p>}
+                    {et.datetime && <p className="text-[11px] text-slate-600 font-bold shrink-0 ml-3">{String(et.datetime).slice(0, 10)}</p>}
                   </a>
                 ))}
               </div>
@@ -1874,16 +1874,16 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                   return (
                     <div key={i} className="v1-card-accent flex items-center justify-between p-3">
                       <div className="flex items-center gap-3">
-                        <span className={cn("text-sm font-black italic px-2 py-0.5 rounded min-w-[3rem] text-center",
+                        <span className={cn("text-sm font-bold px-2 py-0.5 rounded min-w-[3rem] text-center",
                           isSafe ? "bg-emerald-500/10 text-emerald-400" :
                         isDanger ? "bg-rose-500/10 text-rose-400" : "bg-amber-500/10 text-amber-400"
                         )}>{rating}</span>
                         <div>
-                          {agency && <p className="text-[10px] font-black text-slate-300 font-display uppercase tracking-widest">{agency}</p>}
-                          <p className="text-[9px] text-slate-500 font-bold">{[sectype, status].filter(Boolean).join(' · ')}</p>
+                          {agency && <p className="text-[12px] font-bold text-slate-300 font-display sentence">{agency}</p>}
+                          <p className="text-[11px] text-slate-500 font-bold">{[sectype, status].filter(Boolean).join(' · ')}</p>
                         </div>
                       </div>
-                      {date && <p className="text-[9px] text-slate-600 font-bold shrink-0">{String(date).slice(0, 10)}</p>}
+                      {date && <p className="text-[11px] text-slate-600 font-bold shrink-0">{String(date).slice(0, 10)}</p>}
                     </div>
                   );
                 })}
@@ -1895,9 +1895,9 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
           {tb?.cagrData && (
             <Card title="Growth & CAGR Analysis" icon={TrendingUp}>
               <div className="overflow-x-auto pt-2">
-                <table className="w-full text-left text-[10px]">
+                <table className="w-full text-left text-[12px]">
                   <thead>
-                    <tr className="text-slate-500 font-black font-display uppercase tracking-widest border-b border-slate-800">
+                    <tr className="text-slate-500 font-bold font-display border-b border-slate-800 sentence">
                       <th className="pb-2">Metric</th>
                       <th className="pb-2 text-right">1 Year</th>
                       <th className="pb-2 text-right">3 Years</th>
@@ -1926,7 +1926,7 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                       };
                       return (
                         <tr key={i} className="group hover:bg-slate-900/30 transition-colors">
-                          <td className="py-2.5 font-black text-slate-350">{item.label}</td>
+                          <td className="py-2.5 font-bold text-slate-350">{item.label}</td>
                           <td className={cn("py-2.5 text-right font-bold tabular-nums", getColor(v1))}>{formatVal(v1)}</td>
                           <td className={cn("py-2.5 text-right font-bold tabular-nums", getColor(v3))}>{formatVal(v3)}</td>
                           <td className={cn("py-2.5 text-right font-bold tabular-nums", getColor(v5))}>{formatVal(v5)}</td>
@@ -1946,7 +1946,7 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                 
                 {/* Latest Ownership Pie Breakdown */}
                 <div className="space-y-4">
-                  <p className="text-[9px] font-black text-blue-500 font-display uppercase tracking-widest border-l-2 border-blue-500 pl-2">Latest Holdings</p>
+                  <p className="text-[11px] font-bold text-blue-500 font-display sentence">Latest Holdings</p>
                   
                   {(() => {
                     let holdingsList: { name: string; value: string | number }[] = [];
@@ -1977,15 +1977,15 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                     pledge = mc?.shareholdingPattern?.promoterPledging || tb?.shareHoldingGraph?.promoterPledging || "0.00";
                     const pledgeNum = parseFloat(String(pledge || 0));
 
-                    if (holdingsList.length === 0) return <p className="text-[10px] text-slate-500 italic">No holdings data available</p>;
+                    if (holdingsList.length === 0) return <p className="text-[12px] text-slate-500">No holdings data available</p>;
                     
                     return (
                       <div className="space-y-3">
                         <div className="grid grid-cols-2 gap-2">
                           {holdingsList.map((h, i) => (
                             <div key={i} className="v1-stat-pill p-3">
-                              <p className="text-[7px] font-black text-slate-500 font-display uppercase tracking-widest mb-1">{h.name}</p>
-                              <p className="text-sm font-black text-white italic">{Number(h.value).toFixed(2)}%</p>
+                              <p className="text-[11px] font-bold text-slate-500 font-display mb-1 sentence">{h.name}</p>
+                              <p className="text-sm font-bold text-ink">{Number(h.value).toFixed(2)}%</p>
                             </div>
                           ))}
                         </div>
@@ -1994,14 +1994,14 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                           <div className="v1-card-down flex items-center gap-2 px-3 py-2">
                             <AlertCircle className="w-4 h-4 text-rose-500 shrink-0" />
                             <div>
-                              <p className="text-[9px] font-black text-rose-400 font-display uppercase tracking-widest">Promoter Pledging Detected</p>
-                              <p className="text-[10px] text-slate-350 font-bold">{pledgeNum.toFixed(2)}% of promoter holding is pledged.</p>
+                              <p className="text-[11px] font-bold text-rose-400 font-display sentence">Promoter Pledging Detected</p>
+                              <p className="text-[12px] text-slate-350 font-bold">{pledgeNum.toFixed(2)}% of promoter holding is pledged.</p>
                             </div>
                           </div>
                         ) : (
                           <div className="v1-card-up flex items-center gap-2 px-3 py-2">
                             <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                            <p className="text-[9px] font-black text-emerald-400 font-display uppercase tracking-widest">Zero Promoter Shares Pledged</p>
+                            <p className="text-[11px] font-bold text-emerald-400 font-display sentence">Zero Promoter Shares Pledged</p>
                           </div>
                         )}
                       </div>
@@ -2011,11 +2011,11 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
 
                 {/* Stacked Recharts Bar Chart for Quarterly Trends */}
                 <div className="lg:col-span-2 space-y-4">
-                  <p className="text-[9px] font-black text-violet-500 font-display uppercase tracking-widest border-l-2 border-violet-500 pl-2">Quarterly Historical Trends</p>
+                  <p className="text-[11px] font-bold text-violet-500 font-display sentence">Quarterly Historical Trends</p>
                   <div className="v1-card-accent p-2.5 overflow-hidden">
                     {(() => {
                       const holdings = tb?.shareHoldingGraph?.holdings;
-                      if (!holdings) return <div className="h-40 flex items-center justify-center text-slate-700 text-[10px] font-black font-display uppercase tracking-widest italic">No historical trend data</div>;
+                      if (!holdings) return <div className="h-40 flex items-center justify-center text-slate-200 text-[12px] font-bold font-display sentence">No historical trend data</div>;
                       
                       const chartData = Object.entries(holdings).sort(([a], [b]) => a.localeCompare(b)).map(([quarter, val]: [string, any]) => {
                         const year = quarter.substring(2, 4);
@@ -2037,19 +2037,19 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                       return (
                         <ResponsiveContainer width="100%" height={180}>
                           <BarChart data={chartData} margin={{ top: 5, right: 5, left: -25, bottom: 0 }}>
-                            <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" vertical={false} />
-                            <XAxis dataKey="quarter" tick={{ fontSize: 8, fill: '#64748b' }} axisLine={false} tickLine={false} />
-                            <YAxis tick={{ fontSize: 8, fill: '#64748b' }} axisLine={false} tickLine={false} domain={[0, 100]} />
+                            <CartesianGrid strokeDasharray="3 3" stroke="#dde5e9" vertical={false} />
+                            <XAxis dataKey="quarter" tick={{ fontSize: 11, fill: '#5a6973' }} axisLine={false} tickLine={false} />
+                            <YAxis tick={{ fontSize: 11, fill: '#5a6973' }} axisLine={false} tickLine={false} domain={[0, 100]} />
                             <Tooltip 
-                              contentStyle={{ backgroundColor: '#0f172a', border: '1px solid #1e293b', borderRadius: '12px' }}
-                              labelStyle={{ fontSize: 9, fontWeight: 900, color: '#94a3b8' }}
-                              itemStyle={{ fontSize: 10, fontWeight: 700 }}
+                              contentStyle={{ backgroundColor: '#ffffff', border: '1px solid #dde5e9', borderRadius: '12px' }}
+                              labelStyle={{ fontSize: 11, fontWeight: 900, color: '#4a5a65' }}
+                              itemStyle={{ fontSize: 12, fontWeight: 700 }}
                             />
-                            <Legend wrapperStyle={{ fontSize: 8, paddingTop: 10 }} />
-                            <Bar dataKey="Promoter" stackId="a" fill="#2563eb" name="Promoter" />
-                            <Bar dataKey="FII" stackId="a" fill="#10b981" name="FII" />
-                            <Bar dataKey="DII" stackId="a" fill="#8b5cf6" name="DII" />
-                            <Bar dataKey="Public" stackId="a" fill="#f59e0b" name="Public" />
+                            <Legend wrapperStyle={{ fontSize: 11, paddingTop: 10 }} />
+                            <Bar dataKey="Promoter" stackId="a" fill="#2f6ea3" name="Promoter" />
+                            <Bar dataKey="FII" stackId="a" fill="#15794c" name="FII" />
+                            <Bar dataKey="DII" stackId="a" fill="#64508f" name="DII" />
+                            <Bar dataKey="Public" stackId="a" fill="#9a620f" name="Public" />
                           </BarChart>
                         </ResponsiveContainer>
                       );
@@ -2069,11 +2069,11 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
             <Card title="Smart Money & Ownership Activity" icon={ShieldAlert}>
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-2">
                 <div>
-                  <p className="text-[9px] font-black text-violet-400 font-display uppercase tracking-widest border-l-2 border-violet-500 pl-2 mb-2">
+                  <p className="text-[11px] font-bold text-violet-400 font-display mb-2 sentence">
                     Superstar Investors
                   </p>
                   {!superstarActivity?.length ? (
-                    <p className="text-[10px] text-slate-500 italic">No tracked superstar-investor activity for {symbol}.</p>
+                    <p className="text-[12px] text-slate-500">No tracked superstar-investor activity for {symbol}.</p>
                   ) : (
                     <div className="space-y-1.5 max-h-56 overflow-y-auto terminal-scrollbar pr-1">
                       {superstarActivity.map((row: any, i: number) => {
@@ -2081,7 +2081,7 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                         const pctChange = row.pct_holding_change != null ? Number(row.pct_holding_change) : null;
                         const isNeg = activity === 'EXIT' || (pctChange != null && pctChange < 0);
                         return (
-                          <div key={`${row.investor_slug}-${i}`} className="v1-card-accent flex items-center justify-between gap-2 p-2 text-[10px]">
+                          <div key={`${row.investor_slug}-${i}`} className="v1-card-accent flex items-center justify-between gap-2 p-2 text-[12px]">
                             <span className="text-slate-300 font-semibold truncate">{String(row.investor_slug ?? 'investor').replace(/-/g, ' ')}</span>
                             <span className={cn("font-data font-bold shrink-0", isNeg ? "text-rose-400" : "text-emerald-400")}>
                               {activity} {pctChange != null ? `${pctChange >= 0 ? '+' : ''}${pctChange.toFixed(2)}%` : ''}
@@ -2094,15 +2094,15 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                 </div>
 
                 <div>
-                  <p className="text-[9px] font-black text-sky-400 font-display uppercase tracking-widest border-l-2 border-sky-500 pl-2 mb-2">
+                  <p className="text-[11px] font-bold text-sky-400 font-display mb-2 sentence">
                     Institutional Deal Trend (30d)
                   </p>
                   {!institutionalDeals?.length ? (
-                    <p className="text-[10px] text-slate-500 italic">No topInvestor block-deal activity for {symbol} in the last 30 days.</p>
+                    <p className="text-[12px] text-slate-500">No topInvestor block-deal activity for {symbol} in the last 30 days.</p>
                   ) : (
                     <div className="space-y-1.5 max-h-56 overflow-y-auto terminal-scrollbar pr-1">
                       {institutionalDeals.map((row: any, i: number) => (
-                        <div key={i} className="v1-card-accent flex items-center justify-between gap-2 p-2 text-[10px]">
+                        <div key={i} className="v1-card-accent flex items-center justify-between gap-2 p-2 text-[12px]">
                           <div className="min-w-0">
                             <span className="text-slate-300 font-semibold truncate block">{row.counterparty ?? '—'}</span>
                             <span className="text-slate-600 font-data">{row.deal_date}</span>
@@ -2117,15 +2117,15 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                 </div>
 
                 <div>
-                  <p className="text-[9px] font-black text-amber-400 font-display uppercase tracking-widest border-l-2 border-amber-500 pl-2 mb-2">
+                  <p className="text-[11px] font-bold text-amber-400 font-display mb-2 sentence">
                     Bulk / Block Deals
                   </p>
                   {!blockDealsForStock?.length ? (
-                    <p className="text-[10px] text-slate-500 italic">No bulk/block deals on record for {symbol}.</p>
+                    <p className="text-[12px] text-slate-500">No bulk/block deals on record for {symbol}.</p>
                   ) : (
                     <div className="space-y-1.5 max-h-56 overflow-y-auto terminal-scrollbar pr-1">
                       {blockDealsForStock.map((row: any, i: number) => (
-                        <div key={i} className="v1-card-accent flex items-center justify-between gap-2 p-2 text-[10px]">
+                        <div key={i} className="v1-card-accent flex items-center justify-between gap-2 p-2 text-[12px]">
                           <div className="min-w-0">
                             <span className="text-slate-300 font-semibold truncate block">{row.client_name ?? '—'}</span>
                             <span className="text-slate-600 font-data">{row.date} · {row.trade_type}</span>
@@ -2140,15 +2140,15 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                 </div>
 
                 <div>
-                  <p className="text-[9px] font-black text-rose-400 font-display uppercase tracking-widest border-l-2 border-rose-500 pl-2 mb-2">
+                  <p className="text-[11px] font-bold text-rose-400 font-display mb-2 sentence">
                     Insider / Promoter Filings (NSE PIT)
                   </p>
                   {!insiderTxForStock?.length ? (
-                    <p className="text-[10px] text-slate-500 italic">No insider/promoter filings on record for {symbol}.</p>
+                    <p className="text-[12px] text-slate-500">No insider/promoter filings on record for {symbol}.</p>
                   ) : (
                     <div className="space-y-1.5 max-h-56 overflow-y-auto terminal-scrollbar pr-1">
                       {insiderTxForStock.map((tx: any, i: number) => (
-                        <div key={i} className="v1-card-accent flex items-center justify-between gap-2 p-2 text-[10px]">
+                        <div key={i} className="v1-card-accent flex items-center justify-between gap-2 p-2 text-[12px]">
                           <div className="min-w-0">
                             <span className="text-slate-300 font-semibold truncate block">{tx.person_name} <span className="text-slate-600 font-normal">({tx.person_category})</span></span>
                             <span className="text-slate-600 font-data">{tx.transaction_date}</span>
@@ -2204,9 +2204,9 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                 return (
                   <Card title="Historical Annual Performance (NiftyTrader)" icon={History}>
                     <div className="overflow-x-auto pt-2">
-                      <table className="w-full text-left text-[10px]">
+                      <table className="w-full text-left text-[12px]">
                         <thead>
-                          <tr className="text-slate-500 font-black font-display uppercase tracking-widest border-b border-slate-800">
+                          <tr className="text-slate-500 font-bold font-display border-b border-slate-800 sentence">
                             <th className="pb-2">Year</th>
                             <th className="pb-2 text-right">Sales Revenue (Cr)</th>
                             <th className="pb-2 text-right">Net Profit (Cr)</th>
@@ -2219,7 +2219,7 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                           {annuals.map((row: any, idx: number) => {
                             const marginPct = (row.npm * 100).toFixed(1);
                             return (
-                              <tr key={idx} className="group hover:bg-slate-900/30 font-data text-[10px] text-slate-350">
+                              <tr key={idx} className="group hover:bg-slate-900/30 font-data text-[12px] text-slate-350">
                                 <td className="py-2.5 font-bold text-slate-100">{row.year}</td>
                                 <td className="py-2.5 text-right">₹{row.sales_Revenue ? parseFloat(row.sales_Revenue).toLocaleString('en-IN') : '—'}</td>
                                 <td className={cn("py-2.5 text-right font-bold", 
@@ -2249,15 +2249,15 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                     <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 pt-2">
                       {quarters.map((q: any, idx: number) => (
                         <div key={idx} className="v1-card-accent p-3">
-                          <span className="text-[9px] font-black text-slate-500 font-display uppercase tracking-wider block mb-1">{q.year}</span>
+                          <span className="text-[11px] font-bold text-slate-500 font-display block mb-1 sentence">{q.year}</span>
                           <div className="space-y-1">
-                            <div className="flex justify-between items-center text-[10px]">
+                            <div className="flex justify-between items-center text-[12px]">
                               <span className="text-slate-450 font-bold">Sales:</span>
-                              <span className="font-data font-black text-slate-200">₹{parseFloat(q.sales_Revenue || '0').toLocaleString('en-IN')}Cr</span>
+                              <span className="font-data font-bold text-slate-200">₹{parseFloat(q.sales_Revenue || '0').toLocaleString('en-IN')}Cr</span>
                             </div>
-                            <div className="flex justify-between items-center text-[10px]">
+                            <div className="flex justify-between items-center text-[12px]">
                               <span className="text-slate-455 font-bold">Profit:</span>
-                              <span className={cn("font-data font-black", 
+                              <span className={cn("font-data font-bold", 
                                 parseFloat(q.netProfit || '0') >= 0 ? "text-emerald-400" : "text-rose-400"
                               )}>₹{parseFloat(q.netProfit || '0').toLocaleString('en-IN')}Cr</span>
                             </div>
@@ -2292,7 +2292,7 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                 action={
                   <button
                     onClick={() => setUseTVChart(!useTVChart)}
-                    className="v1-btn-secondary text-[9px] font-black font-display uppercase tracking-widest"
+                    className="v1-btn-secondary text-[11px] font-bold font-display sentence"
                   >
                     {useTVChart ? 'Show Basic Chart' : 'Show Advanced Chart'}
                   </button>
@@ -2307,8 +2307,8 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                             key={d}
                             onClick={() => setChartDuration(d)}
                             className={cn(
-                              "px-3 py-1.5 rounded-lg text-[9px] font-black font-display uppercase tracking-widest transition-all",
-                              chartDuration === d ? "bg-blue-600 text-white shadow-lg" : "text-slate-500 hover:text-slate-300"
+                              "px-3 py-1.5 rounded-lg text-[11px] font-bold font-display transition-all sentence",
+                              chartDuration === d ? "bg-blue-600 text-white" : "text-slate-500 hover:text-slate-300"
                             )}
                           >
                             {d}
@@ -2322,8 +2322,8 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                             key={t}
                             onClick={() => setChartType(t as any)}
                             className={cn(
-                              "px-3 py-1.5 rounded-lg text-[9px] font-black font-display uppercase tracking-widest transition-all",
-                              chartType === t ? "bg-blue-600 text-white shadow-lg" : "text-slate-500 hover:text-slate-300"
+                              "px-3 py-1.5 rounded-lg text-[11px] font-bold font-display transition-all sentence",
+                              chartType === t ? "bg-blue-600 text-white" : "text-slate-500 hover:text-slate-300"
                             )}
                           >
                             {t}
@@ -2350,43 +2350,43 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                           return (
                             <ResponsiveContainer width="100%" height="100%">
                               <ComposedChart data={mappedData}>
-                                <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" vertical={false} />
+                                <CartesianGrid strokeDasharray="3 3" stroke="#dde5e9" vertical={false} />
                                 <XAxis 
                                   dataKey="date" 
-                                  tick={{ fontSize: 9, fill: '#64748b' }} 
+                                  tick={{ fontSize: 11, fill: '#5a6973' }} 
                                   axisLine={false}
                                   tickLine={false}
                                   minTickGap={30}
                                 />
                                 <YAxis 
                                   domain={['auto', 'auto']} 
-                                  tick={{ fontSize: 9, fill: '#64748b' }} 
+                                  tick={{ fontSize: 11, fill: '#5a6973' }} 
                                   orientation="right"
                                   axisLine={false}
                                   tickLine={false}
                                   tickFormatter={(v) => `₹${v.toLocaleString()}`}
                                 />
                                 <Tooltip 
-                                  contentStyle={{ backgroundColor: '#0f172a', border: '1px solid #1e293b', borderRadius: '12px' }}
-                                  labelStyle={{ fontSize: 10, fontWeight: 900, color: '#94a3b8', marginBottom: 4 }}
-                                  itemStyle={{ fontSize: 12, fontWeight: 700 }}
+                                  contentStyle={{ backgroundColor: '#ffffff', border: '1px solid #dde5e9', borderRadius: '12px' }}
+                                  labelStyle={{ fontSize: 12, fontWeight: 900, color: '#4a5a65', marginBottom: 4 }}
+                                  itemStyle={{ fontSize: 13, fontWeight: 700 }}
                                 />
                                 {chartType === 'line' ? (
-                                  <Area type="monotone" dataKey="close" stroke="#3b82f6" strokeWidth={3} fill="url(#colorPrice)" />
+                                  <Area type="monotone" dataKey="close" stroke="#2f6ea3" strokeWidth={3} fill="url(#colorPrice)" />
                                 ) : (
                                   <Bar dataKey="close" shape={<Candlestick />} />
                                 )}
                                 <defs>
                                   <linearGradient id="colorPrice" x1="0" y1="0" x2="0" y2="1">
-                                    <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.3}/>
-                                    <stop offset="95%" stopColor="#3b82f6" stopOpacity={0}/>
+                                    <stop offset="5%" stopColor="#2f6ea3" stopOpacity={0.3}/>
+                                    <stop offset="95%" stopColor="#2f6ea3" stopOpacity={0}/>
                                   </linearGradient>
                                 </defs>
                               </ComposedChart>
                             </ResponsiveContainer>
                           );
                       })() : (
-                        <div className="h-full flex items-center justify-center text-slate-700 text-[10px] font-black font-display uppercase tracking-widest italic">
+                        <div className="h-full flex items-center justify-center text-slate-200 text-[12px] font-bold font-display sentence">
                           No price data available
                         </div>
                       )
@@ -2403,17 +2403,17 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                       <AreaChart data={(vwapData as any).NSE.slice(-60)} margin={{ top: 4, right: 4, bottom: 0, left: -20 }}>
                         <defs>
                           <linearGradient id="vwapGrad" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.3} />
-                            <stop offset="95%" stopColor="#3b82f6" stopOpacity={0} />
+                            <stop offset="5%" stopColor="#2f6ea3" stopOpacity={0.3} />
+                            <stop offset="95%" stopColor="#2f6ea3" stopOpacity={0} />
                           </linearGradient>
                         </defs>
                         <XAxis dataKey="time" hide />
-                        <YAxis domain={['auto', 'auto']} tick={{ fontSize: 9, fill: '#94a3b8' }} />
+                        <YAxis domain={['auto', 'auto']} tick={{ fontSize: 11, fill: '#4a5a65' }} />
                         <Tooltip
-                          contentStyle={{ background: '#1e293b', border: '1px solid #334155', borderRadius: 6 }}
+                          contentStyle={{ background: '#dde5e9', border: '1px solid #c5d0d6', borderRadius: 6 }}
                           formatter={(v: any) => [`₹${parseFloat(v).toFixed(2)}`, 'VWAP']}
                         />
-                        <Area type="monotone" dataKey="vwap" stroke="#3b82f6" strokeWidth={1.5}
+                        <Area type="monotone" dataKey="vwap" stroke="#2f6ea3" strokeWidth={1.5}
                               fill="url(#vwapGrad)" dot={false} />
                       </AreaChart>
                     </ResponsiveContainer>
@@ -2430,7 +2430,7 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                         <div className="flex items-center justify-between mb-3">
                           <div className="flex items-center gap-2">
                             <Activity className="w-3.5 h-3.5 text-blue-500" />
-                            <span className="text-[9px] font-black text-slate-400 font-display uppercase tracking-widest">Sentiment Hub</span>
+                            <span className="text-[11px] font-bold text-slate-400 font-display sentence">Sentiment Hub</span>
                           </div>
                           <SentimentBadge sentiment={tech.sentiments.indication} />
                         </div>
@@ -2441,8 +2441,8 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                             { label: 'Bear', val: tech.sentiments.totalBearish, color: 'text-rose-400' },
                           ].map(s => (
                             <div key={s.label} className="p-1.5 bg-slate-900/40 rounded-xl border border-slate-800/30 text-center">
-                              <p className={cn("text-base font-black italic", s.color)}>{s.val}</p>
-                              <p className="text-[6px] font-black font-display uppercase tracking-widest text-slate-600">{s.label}</p>
+                              <p className={cn("text-base font-bold", s.color)}>{s.val}</p>
+                              <p className="text-[11px] font-bold font-display text-slate-600 sentence">{s.label}</p>
                             </div>
                           ))}
                         </div>
@@ -2452,7 +2452,7 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       {/* Indicators Grid */}
                       <div>
-                        <h4 className="text-[9px] font-black text-slate-500 font-display uppercase tracking-widest mb-3 flex items-center gap-2">
+                        <h4 className="text-[11px] font-bold text-slate-500 font-display mb-3 flex items-center gap-2 sentence">
                           <Zap className="w-3 h-3" /> Momentum Indicators
                         </h4>
                         <div className="grid grid-cols-1 gap-1.5">
@@ -2464,21 +2464,21 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
 
                       {/* MA Crossovers */}
                       <div>
-                        <h4 className="text-[9px] font-black text-slate-500 font-display uppercase tracking-widest mb-3 flex items-center gap-2">
+                        <h4 className="text-[11px] font-bold text-slate-500 font-display mb-3 flex items-center gap-2 sentence">
                           <TrendingUp className="w-3 h-3" /> MA Crossovers
                         </h4>
                         <div className="space-y-1.5">
                           {tech.crossover?.map((cross: any) => (
                             <div key={cross.key} className="v1-card-accent flex justify-between items-center p-2.5">
-                              <span className="text-[10px] font-black text-slate-500 uppercase">{cross.period}</span>
+                              <span className="text-[12px] font-bold text-slate-500 sentence">{cross.period}</span>
                               <div className="flex items-center gap-2">
-                                <span className="text-[10px] text-slate-300 font-bold">{cross.displayValue}</span>
+                                <span className="text-[12px] text-slate-300 font-bold">{cross.displayValue}</span>
                                 <SentimentBadge sentiment={cross.indication} />
                               </div>
                             </div>
                           ))}
                           {(!tech.crossover || tech.crossover.length === 0) && (
-                            <p className="text-[9px] text-slate-600 italic p-4 text-center border border-dashed border-slate-800 rounded-xl">No active crossovers</p>
+                            <p className="text-[11px] text-slate-600 p-4 text-center border border-dashed border-slate-800 rounded-xl">No active crossovers</p>
                           )}
                         </div>
                       </div>
@@ -2499,9 +2499,9 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
               {tech && (tech.sma?.length > 0 || tech.ema?.length > 0) && (
                 <Card title="Moving Averages" icon={TrendingUp}>
                   <div className="pt-2 overflow-x-auto">
-                    <table className="w-full text-[10px] text-left">
+                    <table className="w-full text-[12px] text-left">
                       <thead>
-                        <tr className="text-slate-500 font-black font-display uppercase tracking-widest border-b border-slate-800">
+                        <tr className="text-slate-500 font-bold font-display border-b border-slate-800 sentence">
                           <th className="pb-2">Period</th>
                           <th className="pb-2 text-right">SMA</th>
                           <th className="pb-2 text-right">EMA</th>
@@ -2514,11 +2514,11 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                           if (!s && !e) return null;
                           return (
                             <tr key={period} className="group hover:bg-slate-900/40 transition-colors">
-                              <td className="py-2.5 font-black text-slate-400">MA {period}</td>
+                              <td className="py-2.5 font-bold text-slate-400">MA {period}</td>
                               <td className="py-2.5 text-right">
                                 {s ? (
                                   <div className="flex items-center justify-end gap-1.5">
-                                    <span className="text-white font-bold tabular-nums">₹{s.value}</span>
+                                    <span className="text-ink font-bold tabular-nums">₹{s.value}</span>
                                     <SentimentBadge sentiment={s.indication} className="scale-75 origin-right" />
                                   </div>
                                 ) : '—'}
@@ -2526,7 +2526,7 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                               <td className="py-2.5 text-right">
                                 {e ? (
                                   <div className="flex items-center justify-end gap-1.5">
-                                    <span className="text-white font-bold tabular-nums">₹{e.value}</span>
+                                    <span className="text-ink font-bold tabular-nums">₹{e.value}</span>
                                     <SentimentBadge sentiment={e.indication} className="scale-75 origin-right" />
                                   </div>
                                 ) : '—'}
@@ -2543,7 +2543,7 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
               {/* Multi-Timeframe Confluence */}
               {(techD || techW || techM) && (
                 <div className="v1-card-accent p-3">
-                  <p className="text-[9px] font-black text-slate-400 font-display uppercase tracking-widest flex items-center gap-1.5 mb-2">
+                  <p className="text-[11px] font-bold text-slate-400 font-display sentence flex items-center gap-1.5 mb-2">
                     <Activity className="w-3 h-3 text-blue-500" /> Multi-TF Confluence
                   </p>
                   <div className="grid grid-cols-3 gap-1.5 mb-2">
@@ -2560,8 +2560,8 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                           isBull ? "bg-emerald-500/5 border-emerald-500/10" :
                           isBear ? "bg-rose-500/5 border-rose-500/10" : "bg-slate-900 border-slate-800"
                         )}>
-                          <p className="text-[7px] font-black text-slate-500 uppercase mb-0.5">{label}</p>
-                          <p className={cn("text-[8px] font-black uppercase leading-tight truncate",
+                          <p className="text-[11px] font-bold text-slate-500 sentence mb-0.5">{label}</p>
+                          <p className={cn("text-[11px] font-bold leading-tight truncate sentence",
                             isBull ? "text-emerald-400" : isBear ? "text-rose-400" : "text-slate-450"
                           )}>{indication.split(' ')[0] || '—'}</p>
                         </div>
@@ -2575,11 +2575,11 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                     if (!sD || !sW || !sM) return null;
                     const mBull = sM.includes('bullish'), dBear = sD.includes('bearish');
                     return (
-                      <div className={cn("px-2 py-1 rounded-lg text-[8px] font-bold italic border flex gap-1.5 items-center",
+                      <div className={cn("px-2 py-1 rounded-lg text-[11px] font-bold border flex gap-1.5 items-center",
                         mBull && dBear ? "bg-blue-500/5 text-blue-400 border-blue-500/10" : "bg-amber-500/5 text-amber-400 border-amber-500/10"
                       )}>
                         <Info className="w-2.5 h-2.5 shrink-0" />
-                        <span className="truncate text-[8px] font-black uppercase tracking-tighter">
+                        <span className="truncate text-[11px] font-bold sentence">
                           {mBull && dBear ? "Bullish Trend / Pullback" : "Mixed Divergence"}
                         </span>
                       </div>
@@ -2592,7 +2592,7 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
               <div className="v1-card-accent p-3 flex flex-col">
                 <div className="flex items-center gap-1.5 mb-2">
                   <Zap className="w-3 h-3 text-amber-400" />
-                  <span className="text-[9px] font-black text-slate-400 font-display uppercase tracking-widest">Active Signals ({allScreeners.length})</span>
+                  <span className="text-[11px] font-bold text-slate-400 font-display sentence">Active Signals ({allScreeners.length})</span>
                 </div>
                 <div className="grid grid-cols-2 gap-1.5 overflow-y-auto max-h-[85px] pr-1 scrollbar-none">
                   {allScreeners.slice(0, 10).map((screener, i) => {
@@ -2601,7 +2601,7 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                     return (
                       <div key={`${screener.id}-${i}`}
                         onClick={() => { setSelectedScreener(screener); setIsModalOpen(true); }}
-                        className={cn("px-2 py-1 rounded-md text-[7px] font-black uppercase tracking-tighter border flex items-center gap-1.5 transition-all cursor-pointer hover:bg-slate-900 active:scale-95",
+                        className={cn("px-2 py-1 rounded-md text-[11px] font-bold sentence border flex items-center gap-1.5 transition-all cursor-pointer hover:bg-slate-900 active:scale-95",
                           isBullish ? "bg-emerald-500/5 border-emerald-500/20 text-emerald-400" :
                           isBearish ? "bg-rose-500/5 border-rose-500/20 text-rose-400" :
                           "bg-slate-900 border-slate-800 text-slate-400"
@@ -2611,7 +2611,7 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                       </div>
                     );
                   })}
-                  {allScreeners.length === 0 && <p className="text-[8px] text-slate-400 italic font-bold text-center mt-4">No active signals</p>}
+                  {allScreeners.length === 0 && <p className="text-[11px] text-slate-400 font-bold text-center mt-4">No active signals</p>}
                 </div>
               </div>
             </div>
@@ -2623,30 +2623,30 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
               {/* MoneyControl Standard Pivots */}
               {tech?.pivotLevels && tech.pivotLevels.length > 0 && (
                 <div className="space-y-4">
-                  <p className="text-[9px] font-black text-blue-500 font-display uppercase tracking-widest border-l-2 border-blue-500 pl-2">MC Classic Pivots</p>
+                  <p className="text-[11px] font-bold text-blue-500 font-display sentence">MC Classic Pivots</p>
                   {tech.pivotLevels.map((pg: any) => (
                     <div key={pg.key} className="v1-card-accent p-3">
-                      <p className="text-[8px] font-black text-slate-500 uppercase mb-2 text-center">{pg.key}</p>
+                      <p className="text-[11px] font-bold text-slate-500 mb-2 text-center sentence">{pg.key}</p>
                       <div className="grid grid-cols-5 gap-1 text-center">
                         <div className="p-1.5 bg-slate-900 rounded-lg border border-rose-500/10">
-                          <p className="text-[7px] font-black text-rose-400">S2</p>
-                          <p className="text-[10px] font-black text-white">₹{pg.pivotLevel.s2}</p>
+                          <p className="text-[11px] font-bold text-rose-400">S2</p>
+                          <p className="text-[12px] font-bold text-ink">₹{pg.pivotLevel.s2}</p>
                         </div>
                         <div className="p-1.5 bg-slate-900 rounded-lg border border-rose-500/5">
-                          <p className="text-[7px] font-black text-rose-300">S1</p>
-                          <p className="text-[10px] font-black text-white">₹{pg.pivotLevel.s1}</p>
+                          <p className="text-[11px] font-bold text-rose-300">S1</p>
+                          <p className="text-[12px] font-bold text-ink">₹{pg.pivotLevel.s1}</p>
                         </div>
                         <div className="p-1.5 bg-slate-900 rounded-lg border border-blue-500/20 ring-1 ring-blue-500/10">
-                          <p className="text-[7px] font-black text-blue-400">PP</p>
-                          <p className="text-[10px] font-black text-white">₹{pg.pivotLevel.pivotPoint}</p>
+                          <p className="text-[11px] font-bold text-blue-400">PP</p>
+                          <p className="text-[12px] font-bold text-ink">₹{pg.pivotLevel.pivotPoint}</p>
                         </div>
                         <div className="p-1.5 bg-slate-900 rounded-lg border border-emerald-500/5">
-                          <p className="text-[7px] font-black text-emerald-300">R1</p>
-                          <p className="text-[10px] font-black text-white">₹{pg.pivotLevel.r1}</p>
+                          <p className="text-[11px] font-bold text-emerald-300">R1</p>
+                          <p className="text-[12px] font-bold text-ink">₹{pg.pivotLevel.r1}</p>
                         </div>
                         <div className="p-1.5 bg-slate-900 rounded-lg border border-emerald-500/10">
-                          <p className="text-[7px] font-black text-emerald-400">R2</p>
-                          <p className="text-[10px] font-black text-white">₹{pg.pivotLevel.r2}</p>
+                          <p className="text-[11px] font-bold text-emerald-400">R2</p>
+                          <p className="text-[12px] font-bold text-ink">₹{pg.pivotLevel.r2}</p>
                         </div>
                       </div>
                     </div>
@@ -2657,13 +2657,13 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
               {/* TradeBrains Fibonacci/Standard */}
               {tb?.pivotData && (
                 <div className="space-y-4">
-                  <p className="text-[9px] font-black text-violet-500 font-display uppercase tracking-widest border-l-2 border-violet-500 pl-2">TradeBrains Multi-Pivots</p>
+                  <p className="text-[11px] font-bold text-violet-500 font-display sentence">TradeBrains Multi-Pivots</p>
                   {[
                     { label: 'Fibonacci', data: tb.pivotData.fibonacci },
                     { label: 'Standard',  data: tb.pivotData.standard  },
                   ].filter(l => l.data).map(({ label, data }) => (
                     <div key={label} className="v1-card-accent p-3">
-                      <p className="text-[8px] font-black text-slate-500 uppercase mb-2 text-center">{label}</p>
+                      <p className="text-[11px] font-bold text-slate-500 mb-2 text-center sentence">{label}</p>
                       <div className="grid grid-cols-7 gap-1 text-center">
                         {[
                           { k: 'support_three',label: 'S3', cls: 'text-rose-500' },
@@ -2675,8 +2675,8 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                           { k: 'res_three',    label: 'R3', cls: 'text-emerald-500' },
                         ].map(({ k, label: lbl, cls }) => (
                           <div key={k} className="p-1 bg-slate-900 rounded-md">
-                            <p className={cn("text-[6px] font-black uppercase", cls)}>{lbl}</p>
-                            <p className="text-[9px] font-bold text-white tabular-nums">{data[k] ? Math.round(Number(data[k])) : '—'}</p>
+                            <p className={cn("text-[11px] font-bold sentence", cls)}>{lbl}</p>
+                            <p className="text-[11px] font-bold text-ink tabular-nums">{data[k] ? Math.round(Number(data[k])) : '—'}</p>
                           </div>
                         ))}
                       </div>
@@ -2692,7 +2692,7 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
               <div className="text-sm font-semibold text-slate-300 mb-3">Pivot Levels</div>
               {Object.entries((mc as any).technical.pivotLevels).map(([method, levels]: [string, any]) => (
                 <div key={method} className="mb-3">
-                  <div className="text-xs text-slate-500 font-display uppercase tracking-wider mb-2">{method}</div>
+                  <div className="text-xs text-slate-500 font-display mb-2 sentence">{method}</div>
                   <div className="grid grid-cols-7 gap-1 text-center">
                     {['S3', 'S2', 'S1', 'P', 'R1', 'R2', 'R3'].map(label => {
                       const val = levels?.[label.toLowerCase()] ?? levels?.[label];
@@ -2732,10 +2732,10 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                 <div className="flex items-center gap-3">
                   <Zap className={cn("w-5 h-5", isBull ? "text-emerald-400" : isBear ? "text-rose-400" : "text-slate-500")} />
                   <div>
-                    <p className="text-[9px] font-black text-slate-500 font-display uppercase tracking-widest">
+                    <p className="text-[11px] font-bold text-slate-500 font-display sentence">
                       MC Technical Rating ({timeframe === 'D' ? 'Daily' : timeframe === 'W' ? 'Weekly' : 'Monthly'})
                     </p>
-                    <p className={cn("text-sm font-black uppercase italic", isBull ? "text-emerald-400" : isBear ? "text-rose-400" : "text-slate-300")}>
+                    <p className={cn("text-sm font-bold sentence", isBull ? "text-emerald-400" : isBear ? "text-rose-400" : "text-slate-300")}>
                       {ratingText || 'Neutral'}
                     </p>
                   </div>
@@ -2755,12 +2755,12 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
               <div className={cn("p-3 flex items-center justify-between gap-3 text-xs",
                 isBull ? "v1-card-up" : isBear ? "v1-card-down" : "v1-card-accent"
               )}>
-                <span className="text-slate-500 font-display uppercase tracking-widest text-[9px] font-black">Sentiment on {h.currdate}</span>
-                <span className={cn("font-black italic", isBull ? "text-emerald-400" : isBear ? "text-rose-400" : "text-slate-300")}>
+                <span className="text-slate-500 font-display text-[11px] font-bold sentence">Sentiment on {h.currdate}</span>
+                <span className={cn("font-bold", isBull ? "text-emerald-400" : isBear ? "text-rose-400" : "text-slate-300")}>
                   {sentiment || 'Neutral'} @ ₹{h.closePrice}
                 </span>
                 {historicalRating.displayLock === 'Y' && (
-                  <span className="text-[9px] text-slate-600 italic">Trend history is MC Pro</span>
+                  <span className="text-[11px] text-slate-600">Trend history is MC Pro</span>
                 )}
               </div>
             );
@@ -2773,8 +2773,8 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 pt-2">
                 {(technicalAnalysisV2.data.indicators || []).map((ind: any) => (
                   <div key={ind.id} className="v1-stat-pill p-2 text-center">
-                    <p className="text-[8px] font-black text-slate-500 font-display uppercase tracking-widest truncate">{ind.displayName}</p>
-                    <p className="text-sm font-black text-slate-200 font-data mt-0.5">
+                    <p className="text-[11px] font-bold text-slate-500 font-display truncate sentence">{ind.displayName}</p>
+                    <p className="text-sm font-bold text-slate-200 font-data mt-0.5">
                       {(ind.values || []).map((v: any) => v.value).join(' / ')}
                     </p>
                   </div>
@@ -2784,8 +2784,8 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 mt-3 pt-3 border-t border-slate-800/60">
                   {technicalAnalysisV2.data.crossover.map((c: any) => (
                     <div key={c.key} className="v1-stat-pill p-2 text-center">
-                      <p className="text-[8px] font-black text-slate-500 font-display uppercase tracking-widest">{c.displayValue}</p>
-                      <p className="text-[10px] text-slate-300 mt-0.5">{c.indication || c.period}</p>
+                      <p className="text-[11px] font-bold text-slate-500 font-display sentence">{c.displayValue}</p>
+                      <p className="text-[12px] text-slate-300 mt-0.5">{c.indication || c.period}</p>
                     </div>
                   ))}
                 </div>
@@ -2795,7 +2795,7 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                   {[technicalAnalysisV2.data.smaNote, technicalAnalysisV2.data.crossNote, technicalAnalysisV2.data.indicatorNote]
                     .filter(Boolean)
                     .map((note: string, i: number) => (
-                      <p key={i} className="text-[10px] text-slate-400 italic">{note}</p>
+                      <p key={i} className="text-[12px] text-slate-400">{note}</p>
                     ))}
                 </div>
               )}
@@ -2817,17 +2817,17 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                     <div key={i} className="v1-card-accent p-3">
                       <div className="flex items-center justify-between">
                         <div className="min-w-0">
-                          <p className="text-[10px] font-black text-slate-300 font-display uppercase tracking-widest truncate">{p.pattern_name}</p>
-                          <p className={cn("text-[9px] font-bold mt-0.5", isBuy ? "text-emerald-400" : "text-rose-400")}>
+                          <p className="text-[12px] font-bold text-slate-300 font-display truncate sentence">{p.pattern_name}</p>
+                          <p className={cn("text-[11px] font-bold mt-0.5", isBuy ? "text-emerald-400" : "text-rose-400")}>
                             {p.comment} · {p.p_status} · {p.time_frame}
                           </p>
                         </div>
                         {meta.target_return_prcnt != null && (
-                          <span className="text-sm font-black text-emerald-400 italic shrink-0 ml-3">+{meta.target_return_prcnt}%</span>
+                          <span className="text-sm font-bold text-emerald-400 shrink-0 ml-3">+{meta.target_return_prcnt}%</span>
                         )}
                       </div>
                       {(meta.entry_price || meta.target_price || meta.stoploss_price) && (
-                        <div className="flex gap-4 mt-2 text-[9px] font-data text-slate-500">
+                        <div className="flex gap-4 mt-2 text-[11px] font-data text-slate-500">
                           {meta.entry_price && <span>Entry ₹{meta.entry_price}</span>}
                           {meta.target_price && <span className="text-emerald-500">Target ₹{meta.target_price}</span>}
                           {meta.stoploss_price && <span className="text-rose-500">Stop ₹{meta.stoploss_price}</span>}
@@ -2845,7 +2845,7 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-4">
               {/* Gaps Analysis */}
               <div className="v1-card p-4">
-                <h4 className="text-[10px] font-black text-indigo-400 font-display uppercase tracking-widest mb-3 flex items-center gap-1.5 border-l-2 border-indigo-500 pl-2">
+                <h4 className="text-[12px] font-bold text-indigo-400 font-display sentence mb-3 flex items-center gap-1.5">
                   NiftyTrader Gap Analysis
                 </h4>
                 <div className="space-y-2 max-h-[220px] overflow-y-auto pr-1 terminal-scrollbar">
@@ -2853,16 +2853,16 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                     niftyTraderData.analysisData.msg_data.map((msg: string, idx: number) => {
                       const isSupport = msg.toLowerCase().includes('support');
                       return (
-                        <div key={idx} className={cn("p-2.5 text-[10px] leading-relaxed font-data flex items-start gap-2",
+                        <div key={idx} className={cn("p-2.5 text-[12px] leading-relaxed font-data flex items-start gap-2",
                           isSupport ? "v1-card-up text-emerald-450" : "v1-card-down text-rose-455"
                         )}>
-                          <span className="font-black shrink-0">{isSupport ? "▲" : "▼"}</span>
+                          <span className="font-bold shrink-0">{isSupport ? "▲" : "▼"}</span>
                           <span>{msg}</span>
                         </div>
                       );
                     })
                   ) : (
-                    <p className="text-center py-6 text-slate-500 text-[10px] font-data">NO UNFILLED GAPS FOUND</p>
+                    <p className="text-center py-6 text-slate-500 text-[12px] font-data">No unfilled gaps found</p>
                   )}
                 </div>
               </div>
@@ -2870,17 +2870,17 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
               {/* MA Comparison and Delivery Pattern */}
               <div className="space-y-4">
                 <div className="v1-card p-4">
-                  <h4 className="text-[10px] font-black text-slate-400 font-display uppercase tracking-widest mb-3">Delivery & Patterns</h4>
+                  <h4 className="text-[12px] font-bold text-slate-400 font-display mb-3 sentence">Delivery & Patterns</h4>
                   <div className="grid grid-cols-2 gap-3">
                     {niftyTraderData.analysisData?.priceTable?.[0] && (() => {
                       const latest = niftyTraderData.analysisData.priceTable[0];
                       return (
                         <div className="v1-stat-pill p-3">
-                          <span className="text-[8px] font-black text-slate-500 font-display uppercase tracking-wider block mb-1">Delivery %</span>
-                          <span className="text-base font-black text-slate-100 font-data">
+                          <span className="text-[11px] font-bold text-slate-500 font-display block mb-1 sentence">Delivery %</span>
+                          <span className="text-base font-bold text-slate-100 font-data">
                             {latest.delivery_percentage ? `${latest.delivery_percentage}%` : "N/A"}
                           </span>
-                          <span className="text-[8px] font-bold text-slate-500 block mt-0.5">
+                          <span className="text-[11px] font-bold text-slate-500 block mt-0.5">
                             Vol: {latest.volume?.toLocaleString('en-IN')}
                           </span>
                         </div>
@@ -2891,11 +2891,11 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                       const hasNr7 = trend.nr7_today?.toLowerCase() === 'yes';
                       return (
                         <div className="v1-stat-pill p-3">
-                          <span className="text-[8px] font-black text-slate-500 font-display uppercase tracking-wider block mb-1">NR7 Pattern</span>
-                          <span className={cn("text-base font-black font-data", hasNr7 ? "text-blue-400 animate-pulse" : "text-slate-400")}>
+                          <span className="text-[11px] font-bold text-slate-500 font-display block mb-1 sentence">NR7 Pattern</span>
+                          <span className={cn("text-base font-bold font-data", hasNr7 ? "text-blue-400 animate-pulse" : "text-slate-400")}>
                             {trend.nr7_today || "NO"}
                           </span>
-                          <span className="text-[8px] font-bold text-slate-500 block mt-0.5">
+                          <span className="text-[11px] font-bold text-slate-500 block mt-0.5">
                             Narrow Range 7
                           </span>
                         </div>
@@ -2916,15 +2916,15 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                   ];
                   return (
                     <div className="v1-card p-4">
-                      <h4 className="text-[10px] font-black text-slate-400 font-display uppercase tracking-widest mb-3">Simple Moving Averages</h4>
+                      <h4 className="text-[12px] font-bold text-slate-400 font-display mb-3 sentence">Simple Moving Averages</h4>
                       <div className="grid grid-cols-5 gap-2">
                         {smas.map((sma) => {
                           const isAbove = currentPrice >= (sma.val || 0);
                           return (
                             <div key={sma.label} className={cn("v1-stat-pill p-2 text-center", isAbove ? "v1-stat-pill-up" : "v1-stat-pill-down")}>
-                              <span className="text-[8px] font-black text-slate-500 uppercase block mb-1">{sma.label.split(' ')[0]}</span>
-                              <span className="text-[10px] font-black text-slate-200 font-data block">₹{Math.round(sma.val || 0)}</span>
-                              <span className={cn("text-[7px] font-black font-data px-1 py-0.5 rounded uppercase mt-1 inline-block",
+                              <span className="text-[11px] font-bold text-slate-500 block mb-1 sentence">{sma.label.split(' ')[0]}</span>
+                              <span className="text-[12px] font-bold text-slate-200 font-data block">₹{Math.round(sma.val || 0)}</span>
+                              <span className={cn("text-[11px] font-bold font-data px-1 py-0.5 rounded mt-1 inline-block sentence",
                                 isAbove ? "bg-emerald-500/10 text-emerald-400" : "bg-rose-500/10 text-rose-400"
                               )}>
                                 {isAbove ? "ABOVE" : "BELOW"}
@@ -2953,7 +2953,7 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
           />
           {loadingPeers ? (
             <div className="flex items-center justify-center p-8 bg-slate-900/10 border border-slate-800 border-dashed rounded-2xl">
-              <span className="text-[10px] font-black font-display uppercase tracking-widest text-slate-500 animate-pulse">Loading Peer Data...</span>
+              <span className="text-[12px] font-bold font-display text-slate-500 animate-pulse sentence">Loading Peer Data...</span>
             </div>
           ) : (
             <>
@@ -2976,26 +2976,26 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                           >
                             <div className="flex justify-between items-start mb-2">
                               <div>
-                                <p className="text-xs font-black text-white group-hover:text-blue-400 transition-colors uppercase">{peer.symbol}</p>
-                                <p className="text-[9px] text-slate-500 font-bold truncate max-w-[120px]">{peer.name}</p>
+                                <p className="text-xs font-bold text-ink group-hover:text-blue-400 transition-colors sentence">{peer.symbol}</p>
+                                <p className="text-[11px] text-slate-500 font-bold truncate max-w-[120px]">{peer.name}</p>
                               </div>
-                              <span className="text-[8px] font-black text-slate-400 bg-slate-900 px-1.5 py-0.5 rounded border border-slate-800">#{i + 1}</span>
+                              <span className="text-[11px] font-bold text-slate-400 bg-slate-900 px-1.5 py-0.5 rounded border border-slate-800">#{i + 1}</span>
                             </div>
-                            <div className="space-y-1 text-[10px]">
+                            <div className="space-y-1 text-[12px]">
                               <div className="flex justify-between">
                                 <span className="text-slate-500 font-bold">M.Cap:</span>
-                                <span className="text-slate-300 font-black">{formattedMcap}</span>
+                                <span className="text-slate-300 font-bold">{formattedMcap}</span>
                               </div>
                               <div className="flex justify-between">
                                 <span className="text-slate-500 font-bold">P/E Ratio:</span>
                                 <span className={cn(
-                                  "font-black",
+                                  "font-bold",
                                   peer.pe_ratio != null && peer.pe_ratio > 0 ? "text-amber-400" : "text-slate-400"
                                 )}>{peer.pe_ratio != null && peer.pe_ratio > 0 ? peer.pe_ratio.toFixed(1) : '—'}</span>
                               </div>
                               <div className="flex justify-between">
                                 <span className="text-slate-500 font-bold">Div Yield:</span>
-                                <span className="text-emerald-400 font-black">{peer.dividend_yield != null ? `${peer.dividend_yield.toFixed(2)}%` : '—'}</span>
+                                <span className="text-emerald-400 font-bold">{peer.dividend_yield != null ? `${peer.dividend_yield.toFixed(2)}%` : '—'}</span>
                               </div>
                             </div>
                           </div>
@@ -3009,9 +3009,9 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
               {/* Sector Peers Table */}
               <Card title={`Sector Peers: ${nseStockData?.sector || '—'} (${peersData?.count || 0} stocks)`} icon={Filter}>
                 <div className="overflow-x-auto pt-2">
-                  <table className="w-full text-left text-[10px]">
+                  <table className="w-full text-left text-[12px]">
                     <thead>
-                      <tr className="text-slate-500 font-black font-display uppercase tracking-widest border-b border-slate-800">
+                      <tr className="text-slate-500 font-bold font-display border-b border-slate-800 sentence">
                         <th className="pb-2">Symbol</th>
                         <th className="pb-2">Company Name</th>
                         <th className="pb-2 text-right">Market Cap (Cr)</th>
@@ -3029,10 +3029,10 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                             onClick={() => onSelectStock && onSelectStock(peer.symbol)}
                             className={cn(
                               "group hover:bg-slate-900/35 transition-colors cursor-pointer",
-                              isCurrent ? "bg-blue-600/10 border-l-2 border-blue-500 text-blue-400" : ""
+                              isCurrent ? "bg-blue-600/10 text-blue-400" : ""
                             )}
                           >
-                            <td className={cn("py-2.5 font-black font-display uppercase tracking-widest", isCurrent ? "text-blue-400 pl-1" : "text-white group-hover:text-blue-400 transition-colors")}>
+                            <td className={cn("py-2.5 font-bold font-display sentence", isCurrent ? "text-blue-400 pl-1" : "text-ink group-hover:text-blue-400 transition-colors")}>
                               {peer.symbol}
                             </td>
                             <td className="py-2.5 font-bold text-slate-350 truncate max-w-[200px]">
@@ -3052,7 +3052,7 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                       })}
                       {(!peersData?.stocks || peersData.stocks.length === 0) && (
                         <tr>
-                          <td colSpan={5} className="py-8 text-center text-slate-500 italic">No peer stocks found in this sector.</td>
+                          <td colSpan={5} className="py-8 text-center text-slate-500">No peer stocks found in this sector.</td>
                         </tr>
                       )}
                     </tbody>
@@ -3066,9 +3066,9 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                 return (
                   <Card title="NiftyTrader Industry Peer Comparison" icon={PieChart}>
                     <div className="overflow-x-auto pt-2">
-                      <table className="w-full text-left text-[10px]">
+                      <table className="w-full text-left text-[12px]">
                         <thead>
-                          <tr className="text-slate-500 font-black font-display uppercase tracking-widest border-b border-slate-800">
+                          <tr className="text-slate-500 font-bold font-display border-b border-slate-800 sentence">
                             <th className="pb-2">Symbol</th>
                             <th className="pb-2">Company Name</th>
                             <th className="pb-2 text-right">Market Cap (Cr)</th>
@@ -3083,7 +3083,7 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                             const isCurrent = peer.symbol?.toUpperCase() === symbol.toUpperCase();
                             return (
                               <tr key={idx} className={cn("hover:bg-slate-900/30 text-slate-300 transition-colors", isCurrent && "bg-blue-950/20 text-blue-400")}>
-                                <td className="py-2.5 font-black font-display uppercase tracking-widest">{peer.symbol}</td>
+                                <td className="py-2.5 font-bold font-display sentence">{peer.symbol}</td>
                                 <td className="py-2.5 font-sans font-bold text-slate-350 truncate max-w-[150px]" title={peer.company_Name}>{peer.company_Name}</td>
                                 <td className="py-2.5 text-right font-bold tabular-nums">{peer.market_Cap ? parseFloat(peer.market_Cap).toLocaleString('en-IN') : '—'}</td>
                                 <td className="py-2.5 text-right font-bold tabular-nums">₹{peer.current_price || peer.cmp || '—'}</td>
@@ -3122,7 +3122,7 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-2">
                 {/* Alpha Drivers */}
                 <div className="v1-card-up p-3">
-                  <p className="text-[9px] font-black text-emerald-500 font-display uppercase tracking-widest mb-3 flex items-center gap-1.5">
+                  <p className="text-[11px] font-bold text-emerald-500 font-display sentence mb-3 flex items-center gap-1.5">
                     <TrendingUp className="w-3 h-3" /> Alpha Drivers & Strengths
                   </p>
                   <div className="space-y-1.5">
@@ -3130,13 +3130,13 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                       const ins = tb?.insights;
                       const pros = Array.isArray(ins?.pros) ? ins.pros : Array.isArray(ins?.positives) ? ins.positives : Array.isArray(ins?.strengths) ? ins.strengths : [];
                       return pros.slice(0, 3).map((p: string, i: number) => (
-                        <div key={i} className="flex items-start gap-2 text-[10px] text-slate-300 font-medium leading-relaxed bg-emerald-500/5 p-1.5 rounded-lg">
-                          <span className="text-emerald-400 font-black">✓</span> {p}
+                        <div key={i} className="flex items-start gap-2 text-[12px] text-slate-300 font-medium leading-relaxed bg-emerald-500/5 p-1.5 rounded-lg">
+                          <span className="text-emerald-400 font-bold">✓</span> {p}
                         </div>
                       ));
                     })()}
                     {swot?.strengths?.slice(0, 3).map((s: string, i: number) => (
-                      <div key={`s-${i}`} className="flex items-start gap-2 text-[10px] text-slate-300 font-medium leading-relaxed bg-blue-500/5 p-1.5 rounded-lg">
+                      <div key={`s-${i}`} className="flex items-start gap-2 text-[12px] text-slate-300 font-medium leading-relaxed bg-blue-500/5 p-1.5 rounded-lg">
                         <Zap className="w-3 h-3 text-blue-400 shrink-0" /> {s}
                       </div>
                     ))}
@@ -3145,7 +3145,7 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
 
                 {/* Risk Vectors */}
                 <div className="v1-card-down p-3">
-                  <p className="text-[9px] font-black text-rose-500 font-display uppercase tracking-widest mb-3 flex items-center gap-1.5">
+                  <p className="text-[11px] font-bold text-rose-500 font-display sentence mb-3 flex items-center gap-1.5">
                     <AlertCircle className="w-3 h-3" /> Risk Vectors & Weaknesses
                   </p>
                   <div className="space-y-1.5">
@@ -3153,13 +3153,13 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                       const ins = tb?.insights;
                       const cons = Array.isArray(ins?.cons) ? ins.cons : Array.isArray(ins?.negatives) ? ins.negatives : Array.isArray(ins?.weaknesses) ? ins.weaknesses : [];
                       return cons.slice(0, 3).map((c: string, i: number) => (
-                        <div key={i} className="flex items-start gap-2 text-[10px] text-slate-300 font-medium leading-relaxed bg-rose-500/5 p-1.5 rounded-lg">
+                        <div key={i} className="flex items-start gap-2 text-[12px] text-slate-300 font-medium leading-relaxed bg-rose-500/5 p-1.5 rounded-lg">
                           <AlertCircle className="w-3 h-3 text-rose-500 shrink-0" /> {c}
                         </div>
                       ));
                     })()}
                     {swot?.weaknesses?.slice(0, 3).map((w: string, i: number) => (
-                      <div key={`w-${i}`} className="flex items-start gap-2 text-[10px] text-slate-300 font-medium leading-relaxed bg-amber-500/5 p-1.5 rounded-lg">
+                      <div key={`w-${i}`} className="flex items-start gap-2 text-[12px] text-slate-300 font-medium leading-relaxed bg-amber-500/5 p-1.5 rounded-lg">
                         <Info className="w-3 h-3 text-amber-500 shrink-0" /> {w}
                       </div>
                     ))}
@@ -3174,12 +3174,12 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
             <Card title="Shareholding Intelligence" icon={PieChart}>
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-2">
                 <div className="v1-card-accent p-3">
-                  <p className="text-[9px] font-black text-blue-500 font-display uppercase tracking-widest mb-3 border-l-2 border-blue-500 pl-2">Ownership Dynamics</p>
+                  <p className="text-[11px] font-bold text-blue-500 font-display mb-3 sentence">Ownership Dynamics</p>
                   <div className="space-y-1.5">
                     {detailedInsights?.shareholding?.slice(0, 4).map((sh: any, i: number) => (
                       <div key={i} className="v1-card-accent flex justify-between items-center p-2">
-                        <span className="text-[9px] font-black text-slate-500 uppercase truncate max-w-[40%]">{sh.shorttext}</span>
-                        <span className={cn("text-[9px] font-black text-right flex-1",
+                        <span className="text-[11px] font-bold text-slate-500 truncate max-w-[40%] sentence">{sh.shorttext}</span>
+                        <span className={cn("text-[11px] font-bold text-right flex-1",
                           sh.color === 'positive' ? "text-emerald-400" : sh.color === 'negative' ? "text-rose-400" : "text-slate-300"
                         )}>{sh.longtext}</span>
                       </div>
@@ -3188,7 +3188,7 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                 </div>
                 {tb?.shareHoldingGraph?.insights && (
                   <div className="v1-card-accent p-3">
-                    <p className="text-[9px] font-black text-violet-500 font-display uppercase tracking-widest mb-3 border-l-2 border-violet-500 pl-2">Shareholding Trends</p>
+                    <p className="text-[11px] font-bold text-violet-500 font-display mb-3 sentence">Shareholding Trends</p>
                     <div className="space-y-1.5">
                       {(() => {
                         const shi = tb.shareHoldingGraph.insights;
@@ -3196,10 +3196,10 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                         return all.slice(0, 4).map((ins: string, i: number) => {
                           const isPos = shi.Blue?.includes(ins) || shi.Green?.includes(ins);
                           return (
-                            <div key={i} className={cn("p-2 rounded-lg border text-[9px] font-medium leading-tight flex items-start gap-1.5",
+                            <div key={i} className={cn("p-2 rounded-lg border text-[11px] font-medium leading-tight flex items-start gap-1.5",
                               isPos ? "bg-emerald-500/5 border-emerald-500/10 text-emerald-200" : "bg-rose-500/5 border-rose-500/10 text-rose-200"
                             )}>
-                              <span className={cn("shrink-0 font-black", isPos ? "text-emerald-400" : "text-rose-400")}>{isPos ? '↑' : '↓'}</span>
+                              <span className={cn("shrink-0 font-bold", isPos ? "text-emerald-400" : "text-rose-400")}>{isPos ? '↑' : '↓'}</span>
                               <span className="truncate">{ins}</span>
                             </div>
                           );
@@ -3227,8 +3227,8 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                         <div key={idx} className={cn("v1-stat-pill p-3 flex-col items-center justify-center",
                           beta.color === 'positive' ? "v1-stat-pill-up" : beta.color === 'negative' ? "v1-stat-pill-down" : "v1-stat-pill-neutral"
                         )}>
-                          <span className="text-[8px] font-black text-slate-500 font-display uppercase tracking-widest">{beta.label} Beta</span>
-                          <span className={cn("text-lg font-black italic mt-1", 
+                          <span className="text-[11px] font-bold text-slate-500 font-display sentence">{beta.label} Beta</span>
+                          <span className={cn("text-lg font-bold mt-1", 
                             beta.color === 'positive' ? 'text-emerald-400' : 
                             beta.color === 'negative' ? 'text-rose-400' : 'text-slate-300'
                           )}>
@@ -3240,7 +3240,7 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                     {trendlyneTa.body.parameters.beta_insight && trendlyneTa.body.parameters.beta_insight.length > 0 && (
                       <div className="v1-card-accent p-3 space-y-1.5">
                         {trendlyneTa.body.parameters.beta_insight.map((insight: any, idx: number) => (
-                          <div key={idx} className="flex items-start gap-2 text-[10px] text-slate-300">
+                          <div key={idx} className="flex items-start gap-2 text-[12px] text-slate-300">
                             <span className={cn("inline-block w-1.5 h-1.5 rounded-full mt-1.5 shrink-0", 
                               insight.color === 'positive' ? 'bg-emerald-500' : 
                               insight.color === 'negative' ? 'bg-rose-500' : 'bg-slate-500'
@@ -3266,8 +3266,8 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                           trendlyneTa.body.parameters.oscillator_signal.color === 'negative' ? 'v1-card-down text-rose-400' :
                           'v1-card-accent text-slate-300'
                         )}>
-                          <span className="text-[10px] font-black font-display uppercase tracking-wider">Overall Signal</span>
-                          <span className="text-[10px] font-black italic">{trendlyneTa.body.parameters.oscillator_signal.insight}</span>
+                          <span className="text-[12px] font-bold font-display sentence">Overall Signal</span>
+                          <span className="text-[12px] font-bold">{trendlyneTa.body.parameters.oscillator_signal.insight}</span>
                         </div>
                       )}
                       
@@ -3275,15 +3275,15 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                         {trendlyneTa.body.parameters.oscillator_parameter.map((osc: any, idx: number) => (
                           <div key={idx} className="v1-card-accent flex items-center justify-between p-2">
                             <div className="flex-1 min-w-0 pr-2">
-                              <p className="text-[9px] font-black text-slate-400 font-display uppercase tracking-widest truncate">{osc.name}</p>
+                              <p className="text-[11px] font-bold text-slate-400 font-display truncate sentence">{osc.name}</p>
                               {osc.description && (
-                                <p className="text-[7px] text-slate-500 line-clamp-1 hover:line-clamp-none mt-0.5 leading-tight">{osc.description}</p>
+                                <p className="text-[11px] text-slate-500 line-clamp-1 hover:line-clamp-none mt-0.5 leading-tight">{osc.description}</p>
                               )}
                             </div>
                             <div className="flex items-center gap-2 shrink-0">
-                              <span className="text-[10px] font-black text-slate-300 tabular-nums">{osc.value}</span>
+                              <span className="text-[12px] font-bold text-slate-300 tabular-nums">{osc.value}</span>
                               {osc.color && (
-                                <span className={cn("text-[8px] font-black px-1.5 py-0.5 rounded uppercase tracking-tighter",
+                                <span className={cn("text-[11px] font-bold px-1.5 py-0.5 rounded sentence",
                                   osc.color === 'positive' ? "bg-emerald-500/10 text-emerald-400" :
                                   osc.color === 'negative' ? "bg-rose-500/10 text-rose-400" :
                                   "bg-slate-900 text-slate-400 border border-slate-800/50"
@@ -3304,7 +3304,7 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                   <Card title="Trendlyne Technical Insights" icon={BrainCircuit}>
                     <div className="space-y-2 pt-2">
                       {trendlyneTa.body.parameters.technicals_insight.map((insight: any, idx: number) => (
-                        <div key={idx} className={cn("p-3 flex items-start gap-2.5 text-[10px] text-slate-200",
+                        <div key={idx} className={cn("p-3 flex items-start gap-2.5 text-[12px] text-slate-200",
                           insight.color === 'positive' ? 'v1-card-up' :
                           insight.color === 'negative' ? 'v1-card-down' :
                           'v1-card-accent'
@@ -3346,7 +3346,7 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                 <Card title="Market Consensus" icon={Users}>
                   <div className="space-y-3 pt-1">
                     <div className="flex justify-between items-center">
-                      <span className="text-[9px] font-black text-slate-500 font-display uppercase tracking-widest">Sentiment</span>
+                      <span className="text-[11px] font-bold text-slate-500 font-display sentence">Sentiment</span>
                       <SentimentBadge sentiment={ar.finalRating} />
                     </div>
                     <div className="grid grid-cols-5 gap-1.5">
@@ -3356,14 +3356,14 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                         const isSell = r.name === 'Sell' || r.name === 'Underperform';
                         return (
                           <div key={i} className="text-center p-1.5 bg-slate-900/40 rounded-lg border border-slate-800/30">
-                            <p className="text-xs font-black text-white italic">{val}%</p>
-                            <p className={cn("text-[6px] font-black uppercase tracking-tighter", isBuy ? "text-emerald-500" : isSell ? "text-rose-500" : "text-amber-500")}>{r.name.slice(0, 4)}</p>
+                            <p className="text-xs font-bold text-ink">{val}%</p>
+                            <p className={cn("text-[11px] font-bold sentence", isBuy ? "text-emerald-500" : isSell ? "text-rose-500" : "text-amber-500")}>{r.name.slice(0, 4)}</p>
                           </div>
                         );
                       })}
                     </div>
                     {ar.analystCount && (
-                      <p className="text-[8px] text-slate-600 italic text-center font-bold font-display uppercase tracking-widest mt-2">
+                      <p className="text-[11px] text-slate-600 text-center font-bold font-display mt-2 sentence">
                         Poll: {ar.analystCount} Analysts
                       </p>
                     )}
@@ -3381,8 +3381,8 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                       { label: 'Low',  val: pf.low,  color: 'text-rose-400',    variant: 'v1-stat-pill-down' },
                     ].map(t => (
                       <div key={t.label} className={cn("v1-stat-pill p-2 text-center", t.variant)}>
-                        <p className="text-[7px] font-black text-slate-500 font-display uppercase tracking-widest mb-1">{t.label}</p>
-                        <p className={cn("text-sm font-black italic", t.color)}>₹{t.val}</p>
+                        <p className="text-[11px] font-bold text-slate-500 font-display mb-1 sentence">{t.label}</p>
+                        <p className={cn("text-sm font-bold", t.color)}>₹{t.val}</p>
                       </div>
                     ))}
                   </div>
@@ -3400,10 +3400,10 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
           {consensus && (
             <Card title="Analyst Consensus Trend" icon={Users}>
               <div className="space-y-3 pt-2">
-                <p className="text-[9px] font-black text-slate-500 font-display uppercase tracking-widest mb-2">Rating Distribution Over Time</p>
+                <p className="text-[11px] font-bold text-slate-500 font-display mb-2 sentence">Rating Distribution Over Time</p>
                 <div className="flex flex-wrap gap-2">
                   {consensus.categories?.map((cat: any, i: number) => (
-                    <span key={i} className="text-[9px] font-bold text-slate-400 bg-slate-950 px-2 py-1 rounded border border-slate-800">{cat}</span>
+                    <span key={i} className="text-[11px] font-bold text-slate-400 bg-slate-950 px-2 py-1 rounded border border-slate-800">{cat}</span>
                   ))}
                 </div>
                 <div className="space-y-2">
@@ -3413,14 +3413,14 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                     const isNegative = g.name === 'Sell' || g.name === 'Underperform';
                     return (
                       <div key={i} className="flex items-center gap-3">
-                        <span className={cn("text-[9px] font-black font-display uppercase tracking-widest w-24 shrink-0",
+                        <span className={cn("text-[11px] font-bold font-display w-24 shrink-0 sentence",
                           isPositive ? "text-emerald-500" : isNegative ? "text-rose-500" : "text-amber-500"
                         )}>{g.name}</span>
                         <div className="flex-1 h-2 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
                           <motion.div initial={{ width: 0 }} animate={{ width: `${(latest / Math.max(...g.data)) * 100}%` }}
                             className={cn("h-full rounded-full", isPositive ? "bg-emerald-500" : isNegative ? "bg-rose-500" : "bg-amber-500")} />
                         </div>
-                        <span className="text-[10px] font-black text-white tabular-nums w-8 text-right">{latest}</span>
+                        <span className="text-[12px] font-bold text-ink tabular-nums w-8 text-right">{latest}</span>
                       </div>
                     );
                   })}
@@ -3435,7 +3435,7 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
               <div className="overflow-x-auto pt-2">
                 <table className="w-full text-left">
                   <thead>
-                    <tr className="text-[9px] font-black font-display uppercase tracking-widest text-slate-500 border-b border-slate-800">
+                    <tr className="text-[11px] font-bold font-display text-slate-500 border-b border-slate-800 sentence">
                       <th className="pb-2 pr-3">Period</th>
                       <th className="pb-2 pr-3 text-right">EPS</th>
                       <th className="pb-2 pr-3 text-right">PE</th>
@@ -3446,21 +3446,21 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                   </thead>
                   <tbody className="divide-y divide-slate-800/50">
                     {valuation.list.map((row: any, i: number) => (
-                      <tr key={i} className="text-[11px] font-bold hover:bg-slate-900/30 transition-colors">
-                        <td className="py-2.5 pr-3 text-blue-400 font-black font-display uppercase tracking-widest">{row.heading}</td>
-                        <td className="py-2.5 pr-3 text-right text-white tabular-nums">{row.data?.eps || '—'}</td>
+                      <tr key={i} className="text-[12.5px] font-bold hover:bg-slate-900/30 transition-colors">
+                        <td className="py-2.5 pr-3 text-blue-400 font-bold font-display sentence">{row.heading}</td>
+                        <td className="py-2.5 pr-3 text-right text-ink tabular-nums">{row.data?.eps || '—'}</td>
                         <td className="py-2.5 pr-3 text-right text-slate-300 tabular-nums">{row.data?.pe || '—'}</td>
                         <td className="py-2.5 pr-3 text-right text-slate-300 tabular-nums">{row.data?.bvps || '—'}</td>
                         <td className="py-2.5 pr-3 text-right text-slate-300 tabular-nums">{row.data?.pb || '—'}</td>
                         <td className="py-2.5 text-right">
-                          {row.data?.analyst ? <span className="text-emerald-400 font-black">₹{row.data.analyst}</span> : '—'}
+                          {row.data?.analyst ? <span className="text-emerald-400 font-bold">₹{row.data.analyst}</span> : '—'}
                         </td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
                 {valuation.displayLock === '1' && (
-                  <p className="text-[9px] text-amber-500/70 font-bold font-display uppercase tracking-widest mt-3 text-center italic">
+                  <p className="text-[11px] text-amber-500/70 font-bold font-display mt-3 text-center sentence">
                     Some data requires a MoneyControl Pro subscription
                   </p>
                 )}
@@ -3478,7 +3478,7 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
         <div className="space-y-6">
           {loadingTlMetrics || loadingTlTa || loadingTlOverview ? (
             <div className="flex items-center justify-center p-8 bg-slate-900/10 border border-slate-800 border-dashed rounded-2xl">
-              <span className="text-[10px] font-black font-display uppercase tracking-widest text-slate-500 animate-pulse">Loading Trendlyne Data...</span>
+              <span className="text-[12px] font-bold font-display text-slate-500 animate-pulse sentence">Loading Trendlyne Data...</span>
             </div>
           ) : (
             <>
@@ -3502,15 +3502,15 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                         "v1-card-accent"
                       )}>
                         <div>
-                          <p className="text-[9px] font-black text-slate-400 font-display uppercase tracking-widest mb-1 leading-tight">{metric.title}</p>
-                          <p className="text-[11px] text-slate-300 mb-1">{metric.st1 || metric.st2 || '—'}</p>
+                          <p className="text-[11px] font-bold text-slate-400 font-display mb-1 leading-tight sentence">{metric.title}</p>
+                          <p className="text-[12.5px] text-slate-300 mb-1">{metric.st1 || metric.st2 || '—'}</p>
                         </div>
-                        <p className={cn("text-lg font-black italic", 
+                        <p className={cn("text-lg font-bold", 
                           metric.color1 === 'positive' ? "text-emerald-400" :
                           metric.color1 === 'negative' ? "text-rose-400" :
                           "text-slate-300"
                         )}>
-                          {metric.value} {metric.unit ? <span className="text-[10px]">{metric.unit}</span> : null}
+                          {metric.value} {metric.unit ? <span className="text-[12px]">{metric.unit}</span> : null}
                         </p>
                       </div>
                     ))}
@@ -3522,41 +3522,41 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                   <div className="space-y-6 pt-2">
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                       <div className="v1-stat-pill p-3 items-center justify-center">
-                        <span className="text-[9px] font-black text-slate-500 font-display uppercase tracking-widest"><TermText>RSI (14)</TermText></span>
-                        <span className={cn("text-xl font-black italic mt-1", trendlyneTa.body.parameters.rsi?.color === 'positive' ? 'text-emerald-400' : trendlyneTa.body.parameters.rsi?.color === 'negative' ? 'text-rose-400' : 'text-slate-300')}>{trendlyneTa.body.parameters.rsi?.value}</span>
-                        <span className="text-[8px] text-slate-400 text-center mt-1">{trendlyneTa.body.parameters.rsi?.insight?.shorttext}</span>
+                        <span className="text-[11px] font-bold text-slate-500 font-display sentence"><TermText>RSI (14)</TermText></span>
+                        <span className={cn("text-xl font-bold mt-1", trendlyneTa.body.parameters.rsi?.color === 'positive' ? 'text-emerald-400' : trendlyneTa.body.parameters.rsi?.color === 'negative' ? 'text-rose-400' : 'text-slate-300')}>{trendlyneTa.body.parameters.rsi?.value}</span>
+                        <span className="text-[11px] text-slate-400 text-center mt-1">{trendlyneTa.body.parameters.rsi?.insight?.shorttext}</span>
                       </div>
                       <div className="v1-stat-pill p-3 items-center justify-center">
-                        <span className="text-[9px] font-black text-slate-500 font-display uppercase tracking-widest"><TermText>MACD</TermText></span>
-                        <span className={cn("text-xl font-black italic mt-1", trendlyneTa.body.parameters.macd?.color === 'positive' ? 'text-emerald-400' : trendlyneTa.body.parameters.macd?.color === 'negative' ? 'text-rose-400' : 'text-slate-300')}>{trendlyneTa.body.parameters.macd?.value}</span>
-                        <span className="text-[8px] text-slate-400 text-center mt-1">{trendlyneTa.body.parameters.macd?.insight?.shorttext}</span>
+                        <span className="text-[11px] font-bold text-slate-500 font-display sentence"><TermText>MACD</TermText></span>
+                        <span className={cn("text-xl font-bold mt-1", trendlyneTa.body.parameters.macd?.color === 'positive' ? 'text-emerald-400' : trendlyneTa.body.parameters.macd?.color === 'negative' ? 'text-rose-400' : 'text-slate-300')}>{trendlyneTa.body.parameters.macd?.value}</span>
+                        <span className="text-[11px] text-slate-400 text-center mt-1">{trendlyneTa.body.parameters.macd?.insight?.shorttext}</span>
                       </div>
                       <div className="v1-stat-pill p-3 items-center justify-center">
-                        <span className="text-[9px] font-black text-slate-500 font-display uppercase tracking-widest">Momentum</span>
-                        <span className={cn("text-xl font-black italic mt-1", trendlyneTa.body.parameters.momentum?.color === 'positive' ? 'text-emerald-400' : trendlyneTa.body.parameters.momentum?.color === 'negative' ? 'text-rose-400' : 'text-slate-300')}>{trendlyneTa.body.parameters.momentum?.value}</span>
-                        <span className="text-[8px] text-slate-400 text-center mt-1">{trendlyneTa.body.parameters.momentum?.insight?.shorttext}</span>
+                        <span className="text-[11px] font-bold text-slate-500 font-display sentence">Momentum</span>
+                        <span className={cn("text-xl font-bold mt-1", trendlyneTa.body.parameters.momentum?.color === 'positive' ? 'text-emerald-400' : trendlyneTa.body.parameters.momentum?.color === 'negative' ? 'text-rose-400' : 'text-slate-300')}>{trendlyneTa.body.parameters.momentum?.value}</span>
+                        <span className="text-[11px] text-slate-400 text-center mt-1">{trendlyneTa.body.parameters.momentum?.insight?.shorttext}</span>
                       </div>
                       <div className="v1-stat-pill p-3 items-center justify-center">
-                        <span className="text-[9px] font-black text-slate-500 font-display uppercase tracking-widest">MFI</span>
-                        <span className={cn("text-xl font-black italic mt-1", trendlyneTa.body.parameters.mfi?.color === 'positive' ? 'text-emerald-400' : trendlyneTa.body.parameters.mfi?.color === 'negative' ? 'text-rose-400' : 'text-slate-300')}>{trendlyneTa.body.parameters.mfi?.value}</span>
-                        <span className="text-[8px] text-slate-400 text-center mt-1">{trendlyneTa.body.parameters.mfi?.insight?.shorttext}</span>
+                        <span className="text-[11px] font-bold text-slate-500 font-display sentence">MFI</span>
+                        <span className={cn("text-xl font-bold mt-1", trendlyneTa.body.parameters.mfi?.color === 'positive' ? 'text-emerald-400' : trendlyneTa.body.parameters.mfi?.color === 'negative' ? 'text-rose-400' : 'text-slate-300')}>{trendlyneTa.body.parameters.mfi?.value}</span>
+                        <span className="text-[11px] text-slate-400 text-center mt-1">{trendlyneTa.body.parameters.mfi?.insight?.shorttext}</span>
                       </div>
                     </div>
                     {trendlyneTa.body.parameters.ma_signal && (
                       <div className="v1-card-accent p-4">
-                        <p className="text-[10px] font-black text-slate-500 font-display uppercase tracking-widest mb-3">Moving Averages Signal</p>
+                        <p className="text-[12px] font-bold text-slate-500 font-display mb-3 sentence">Moving Averages Signal</p>
                         <div className="flex gap-4 items-center">
                           <div className="flex-1 text-center">
-                            <span className="block text-xl font-black text-emerald-400">{trendlyneTa.body.parameters.ma_signal.bullish}</span>
-                            <span className="text-[9px] text-slate-500 uppercase">Bullish</span>
+                            <span className="block text-xl font-bold text-emerald-400">{trendlyneTa.body.parameters.ma_signal.bullish}</span>
+                            <span className="text-[11px] text-slate-500 sentence">Bullish</span>
                           </div>
                           <div className="flex-1 text-center">
-                            <span className="block text-xl font-black text-rose-400">{trendlyneTa.body.parameters.ma_signal.bearish}</span>
-                            <span className="text-[9px] text-slate-500 uppercase">Bearish</span>
+                            <span className="block text-xl font-bold text-rose-400">{trendlyneTa.body.parameters.ma_signal.bearish}</span>
+                            <span className="text-[11px] text-slate-500 sentence">Bearish</span>
                           </div>
                         </div>
-                        <p className="text-[9px] text-center mt-3 text-slate-400">{trendlyneTa.body.parameters.ma_signal.sma_insight}</p>
-                        <p className="text-[9px] text-center text-slate-400">{trendlyneTa.body.parameters.ma_signal.ema_insight}</p>
+                        <p className="text-[11px] text-center mt-3 text-slate-400">{trendlyneTa.body.parameters.ma_signal.sma_insight}</p>
+                        <p className="text-[11px] text-center text-slate-400">{trendlyneTa.body.parameters.ma_signal.ema_insight}</p>
                       </div>
                     )}
                   </div>
@@ -3583,24 +3583,24 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
           {/* Expiry Selector & Contract Headers */}
           <div className="v1-card-accent flex flex-wrap items-center justify-between gap-3 p-4">
             <div>
-              <h3 className="text-sm font-black text-white flex items-center gap-1.5 font-display uppercase tracking-wider">
+              <h3 className="text-sm font-bold text-ink flex items-center gap-1.5 font-display sentence">
                 <Activity className="w-4 h-4 text-purple-400" />
                 {symbol} Derivatives
               </h3>
               {trendlyneOc?.data?.body?.contractLastUpdated && (
-                <p className="text-[9px] text-slate-500 font-bold uppercase mt-0.5">
+                <p className="text-[11px] text-slate-500 font-bold sentence mt-0.5">
                   Last Updated: {trendlyneOc.data.body.contractLastUpdated}
                 </p>
               )}
             </div>
             
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-black text-slate-500 font-display uppercase tracking-widest">Expiry:</span>
+              <span className="text-[12px] font-bold text-slate-500 font-display sentence">Expiry:</span>
               {expiriesList && expiriesList.length > 0 ? (
                 <select
                   value={selectedExpiry}
                   onChange={(e) => setSelectedExpiry(e.target.value)}
-                  className="v1-input w-auto px-2 py-1 text-[10px] font-black font-display uppercase tracking-wider cursor-pointer"
+                  className="v1-input w-auto px-2 py-1 text-[12px] font-bold font-display cursor-pointer sentence"
                 >
                   {expiriesList.map((exp: string) => {
                     const formattedDate = new Date(exp).toLocaleDateString('en-IN', {
@@ -3609,21 +3609,21 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                       year: 'numeric'
                     });
                     return (
-                      <option key={exp} value={exp} className="bg-slate-950 text-slate-200 font-data text-[10px] uppercase">
+                      <option key={exp} value={exp} className="bg-slate-950 text-slate-200 font-data text-[12px] sentence">
                         {formattedDate}
                       </option>
                     );
                   })}
                 </select>
               ) : (
-                <span className="text-[10px] text-slate-400 font-bold animate-pulse">Loading Expiries…</span>
+                <span className="text-[12px] text-slate-400 font-bold animate-pulse">Loading Expiries…</span>
               )}
             </div>
           </div>
 
           {loadingOc ? (
             <div className="flex items-center justify-center p-12 border border-slate-800/50 border-dashed rounded-2xl">
-              <span className="text-[10px] font-black uppercase tracking-[0.15em] text-slate-600 animate-pulse">Loading Options Chain…</span>
+              <span className="text-[12px] font-bold text-slate-600 animate-pulse sentence">Loading Options Chain…</span>
             </div>
           ) : trendlyneOc?.success && trendlyneOc?.data?.body ? (() => {
             const body = trendlyneOc.data.body;
@@ -3673,44 +3673,44 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                 {/* Insights / Metrics Grid */}
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
                   <div className="v1-stat-pill p-3 justify-between">
-                    <span className="text-[8px] font-black text-slate-500 font-display uppercase tracking-wider"><TermText>Expiry PCR (OI)</TermText></span>
+                    <span className="text-[11px] font-bold text-slate-500 font-display sentence"><TermText>Expiry PCR (OI)</TermText></span>
                     <span className={cn(
-                      "text-base font-black tracking-tight mt-1",
+                      "text-base font-bold tracking-tight mt-1",
                       (expPcr.pcr_oi ?? 0) >= 1.3 ? "text-emerald-400" : (expPcr.pcr_oi ?? 0) <= 0.6 ? "text-rose-400" : "text-slate-200"
                     )}>
                       {expPcr.pcr_oi != null ? expPcr.pcr_oi.toFixed(2) : '—'}
                     </span>
-                    <span className="text-[7px] font-black text-slate-600 uppercase mt-0.5">
+                    <span className="text-[11px] font-bold text-slate-600 sentence mt-0.5">
                       {(expPcr.pcr_oi ?? 0) >= 1.3 ? 'Contrarian Bullish' : (expPcr.pcr_oi ?? 0) <= 0.6 ? 'Oversold / Bearish' : 'Neutral'}
                     </span>
                   </div>
 
                   <div className="v1-stat-pill p-3 justify-between">
-                    <span className="text-[8px] font-black text-slate-500 font-display uppercase tracking-wider"><TermText>Max Pain Point</TermText></span>
-                    <span className="text-base font-black tracking-tight text-blue-400 mt-1">
+                    <span className="text-[11px] font-bold text-slate-500 font-display sentence"><TermText>Max Pain Point</TermText></span>
+                    <span className="text-base font-bold tracking-tight text-blue-400 mt-1">
                       {body.maxPain != null ? `₹${body.maxPain}` : '—'}
                     </span>
-                    <span className="text-[7px] font-black text-slate-600 uppercase mt-0.5">
+                    <span className="text-[11px] font-bold text-slate-600 sentence mt-0.5">
                       Magnet Strike Level
                     </span>
                   </div>
 
                   <div className="v1-stat-pill p-3 justify-between">
-                    <span className="text-[8px] font-black text-slate-500 font-display uppercase tracking-wider"><TermText>Rollover Score</TermText></span>
-                    <span className="text-base font-black tracking-tight text-amber-400 mt-1">
+                    <span className="text-[11px] font-bold text-slate-500 font-display sentence"><TermText>Rollover Score</TermText></span>
+                    <span className="text-base font-bold tracking-tight text-amber-400 mt-1">
                       {stockLevel.rollover_percent != null ? `${stockLevel.rollover_percent.toFixed(1)}%` : '—'}
                     </span>
-                    <span className="text-[7px] font-black text-slate-600 uppercase mt-0.5">
+                    <span className="text-[11px] font-bold text-slate-600 sentence mt-0.5">
                       Cost: {stockLevel.rollover_cost_percent != null ? `${stockLevel.rollover_cost_percent.toFixed(2)}%` : '—'}
                     </span>
                   </div>
 
                   <div className="v1-stat-pill p-3 justify-between">
-                    <span className="text-[8px] font-black text-slate-500 font-display uppercase tracking-wider"><TermText>MWPL Limit %</TermText></span>
-                    <span className="text-base font-black tracking-tight text-purple-400 mt-1">
+                    <span className="text-[11px] font-bold text-slate-500 font-display sentence"><TermText>MWPL Limit %</TermText></span>
+                    <span className="text-base font-bold tracking-tight text-purple-400 mt-1">
                       {body.MWPL != null ? `${body.MWPL}%` : '—'}
                     </span>
-                    <span className="text-[7px] font-black text-slate-600 uppercase mt-0.5">
+                    <span className="text-[11px] font-bold text-slate-600 sentence mt-0.5">
                       Market Position Limit
                     </span>
                   </div>
@@ -3719,7 +3719,7 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                 {/* Open Interest (OI) Profile Chart */}
                 {slicedStrikes.length > 0 && (
                   <div className="v1-card-accent p-4">
-                    <h4 className="text-[10px] font-black font-display uppercase tracking-wider text-slate-400 mb-4 flex items-center gap-1.5">
+                    <h4 className="text-[12px] font-bold font-display sentence text-slate-400 mb-4 flex items-center gap-1.5">
                       <BarChart3 className="w-3.5 h-3.5 text-blue-500" />
                       Open Interest Profile (Call vs Put)
                     </h4>
@@ -3733,32 +3733,32 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                           }))}
                           margin={{ top: 5, right: 0, left: -20, bottom: 5 }}
                         >
-                          <CartesianGrid strokeDasharray="3 3" stroke="#ffffff10" vertical={false} />
+                          <CartesianGrid strokeDasharray="3 3" stroke="#13212b10" vertical={false} />
                           <XAxis 
                             dataKey="strike" 
-                            stroke="#ffffff40" 
-                            fontSize={9} 
+                            stroke="#13212b40" 
+                            fontSize={11} 
                             tickMargin={5}
                             axisLine={false}
                             tickLine={false}
                           />
                           <YAxis 
-                            stroke="#ffffff40" 
-                            fontSize={9}
+                            stroke="#13212b40" 
+                            fontSize={11}
                             tickFormatter={(val) => `${val}k`}
                             axisLine={false}
                             tickLine={false}
                           />
                           <Tooltip
-                            contentStyle={{ backgroundColor: '#0f172a', borderColor: '#1e293b', borderRadius: '0.75rem', fontSize: '10px' }}
+                            contentStyle={{ backgroundColor: '#ffffff', borderColor: '#dde5e9', borderRadius: '0.75rem', fontSize: '10px' }}
                             itemStyle={{ fontWeight: 800 }}
                             formatter={(value: number) => [`${value.toFixed(1)}k Lots`, undefined]}
                             labelFormatter={(label) => `Strike: ₹${label}`}
-                            cursor={{ fill: '#ffffff05' }}
+                            cursor={{ fill: '#13212b05' }}
                           />
                           <Legend wrapperStyle={{ fontSize: '10px', paddingTop: '10px' }} iconType="circle" />
-                          <Bar dataKey="callOi" name="Call OI" fill="#f43f5e" radius={[2, 2, 0, 0]} />
-                          <Bar dataKey="putOi" name="Put OI" fill="#10b981" radius={[2, 2, 0, 0]} />
+                          <Bar dataKey="callOi" name="Call OI" fill="#bd3529" radius={[2, 2, 0, 0]} />
+                          <Bar dataKey="putOi" name="Put OI" fill="#15794c" radius={[2, 2, 0, 0]} />
                         </BarChart>
                       </ResponsiveContainer>
                     </div>
@@ -3768,7 +3768,7 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                 {/* Support & Resistance Intelligence Card */}
                 {(supportStrike !== null || resistanceStrike !== null) && (
                   <div className="v1-card-accent p-4 space-y-2">
-                    <h4 className="text-[10px] font-black font-display uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                    <h4 className="text-[12px] font-bold font-display sentence text-slate-400 flex items-center gap-1.5">
                       <Zap className="w-3.5 h-3.5 text-blue-500" />
                       Derivatives Structural Floor & Ceiling
                     </h4>
@@ -3776,29 +3776,29 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                       {supportStrike !== null && (
                         <div className="v1-card-up flex items-center justify-between px-3 py-2">
                           <div>
-                            <p className="text-[8px] font-black text-emerald-500 font-display uppercase tracking-wider">Option Support Base</p>
-                            <p className="text-sm font-black text-white mt-0.5">Strike ₹{supportStrike}</p>
+                            <p className="text-[11px] font-bold text-emerald-500 font-display sentence">Option Support Base</p>
+                            <p className="text-sm font-bold text-ink mt-0.5">Strike ₹{supportStrike}</p>
                           </div>
                           <div className="text-right">
-                            <p className="text-[8px] font-black text-slate-500 uppercase"><TermText>Put OI</TermText></p>
-                            <p className="text-xs font-black text-emerald-400 tabular-nums">{(maxPutOi / 1000).toFixed(1)}k</p>
+                            <p className="text-[11px] font-bold text-slate-500 sentence"><TermText>Put OI</TermText></p>
+                            <p className="text-xs font-bold text-emerald-400 tabular-nums">{(maxPutOi / 1000).toFixed(1)}k</p>
                           </div>
                         </div>
                       )}
                       {resistanceStrike !== null && (
                         <div className="v1-card-down flex items-center justify-between px-3 py-2">
                           <div>
-                            <p className="text-[8px] font-black text-rose-500 font-display uppercase tracking-wider">Option Resistance Wall</p>
-                            <p className="text-sm font-black text-white mt-0.5">Strike ₹{resistanceStrike}</p>
+                            <p className="text-[11px] font-bold text-rose-500 font-display sentence">Option Resistance Wall</p>
+                            <p className="text-sm font-bold text-ink mt-0.5">Strike ₹{resistanceStrike}</p>
                           </div>
                           <div className="text-right">
-                            <p className="text-[8px] font-black text-slate-500 uppercase"><TermText>Call OI</TermText></p>
-                            <p className="text-xs font-black text-rose-400 tabular-nums">{(maxCallOi / 1000).toFixed(1)}k</p>
+                            <p className="text-[11px] font-bold text-slate-500 sentence"><TermText>Call OI</TermText></p>
+                            <p className="text-xs font-bold text-rose-400 tabular-nums">{(maxCallOi / 1000).toFixed(1)}k</p>
                           </div>
                         </div>
                       )}
                     </div>
-                    <p className="text-[9px] text-slate-500 font-medium">
+                    <p className="text-[11px] text-slate-500 font-medium">
                       Maximum concentration of writing is sitting at ₹{resistanceStrike} (resistance) and ₹{supportStrike} (support). Standard pivots are mapped below for intraday convergence.
                     </p>
                   </div>
@@ -3806,14 +3806,14 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
 
                 {/* Option Chain Table */}
                 <div className="v1-card-accent overflow-hidden">
-                  <div className="px-4 py-2 bg-slate-900/30 border-b border-white/[0.06] flex items-center justify-between">
-                    <span className="text-[10px] font-black text-slate-400 font-display uppercase tracking-wider">Option Chain Table (ATM Slice)</span>
-                    <span className="text-[9px] text-slate-500 font-bold">ATM Strike: ₹{atm}</span>
+                  <div className="px-4 py-2 bg-slate-900/30 border-b border-ink/[0.06] flex items-center justify-between">
+                    <span className="text-[12px] font-bold text-slate-400 font-display sentence">Option Chain Table (ATM Slice)</span>
+                    <span className="text-[11px] text-slate-500 font-bold">ATM Strike: ₹{atm}</span>
                   </div>
                   <div className="overflow-x-auto">
                     <table className="w-full text-xs">
                       <thead>
-                        <tr className="border-b border-white/[0.06] text-[9px] font-black font-display uppercase tracking-widest text-slate-500 bg-slate-900/20">
+                        <tr className="border-b border-ink/[0.06] text-[11px] font-bold font-display text-slate-500 bg-slate-900/20 sentence">
                           <th className="py-2 px-3 text-left"><TermText>OI (Call)</TermText></th>
                           <th className="py-2 px-2 text-left">Chg%</th>
                           <th className="py-2 px-2 text-right"><TermText>IV</TermText></th>
@@ -3840,7 +3840,7 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                             const isGreen = bu === 'Long Buildup' || bu === 'Short Covering';
                             return (
                               <span className={cn(
-                                "text-[7px] font-black uppercase px-1 py-0.5 rounded leading-none shrink-0",
+                                "text-[11px] font-bold sentence px-1 py-0.5 rounded leading-none shrink-0",
                                 isGreen ? "bg-emerald-500/10 text-emerald-400" : "bg-rose-500/10 text-rose-400"
                               )}>
                                 {bu.replace(' Buildup', '').replace(' Covering', ' Cov')}
@@ -3869,20 +3869,20 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                               <td className={cn("py-2 px-2 text-right text-slate-500 font-data", isCallItm ? "bg-blue-500/[0.01]" : "")}>
                                 {c.iv != null ? `${c.iv.toFixed(1)}%` : '—'}
                               </td>
-                              <td className={cn("py-2 px-3 text-right text-white font-data", isCallItm ? "bg-blue-500/[0.01]" : "")}>
+                              <td className={cn("py-2 px-3 text-right text-ink font-data", isCallItm ? "bg-blue-500/[0.01]" : "")}>
                                 {c.current_price != null ? `₹${c.current_price.toFixed(2)}` : '—'}
                               </td>
 
                               {/* STRIKE (CENTER) */}
                               <td className={cn(
-                                "py-2 px-3 text-center bg-slate-900/40 text-blue-400 font-black tabular-nums border-x border-white/[0.04]",
+                                "py-2 px-3 text-center bg-slate-900/40 text-blue-400 font-bold tabular-nums border-x border-ink/[0.04]",
                                 isAtmRow ? "text-blue-300 font-extrabold" : ""
                               )}>
                                 {row.strike.toFixed(1)}
                               </td>
 
                               {/* PUT SIDE */}
-                              <td className={cn("py-2 px-3 text-left text-white font-data", isPutItm ? "bg-blue-500/[0.01]" : "")}>
+                              <td className={cn("py-2 px-3 text-left text-ink font-data", isPutItm ? "bg-blue-500/[0.01]" : "")}>
                                 {p.current_price != null ? `₹${p.current_price.toFixed(2)}` : '—'}
                               </td>
                               <td className={cn("py-2 px-2 text-slate-500 font-data", isPutItm ? "bg-blue-500/[0.01]" : "")}>
@@ -3916,9 +3916,9 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
           {(mc as any)?.fnoExpiry && (
             <div className="border-t border-slate-800/80 pt-3">
               <details className="group cursor-pointer">
-                <summary className="text-[10px] font-black text-slate-500 font-display uppercase tracking-widest flex items-center gap-2 hover:text-slate-300 select-none">
+                <summary className="text-[12px] font-bold text-slate-500 font-display flex items-center gap-2 hover:text-slate-300 select-none sentence">
                   <span>View Underlying Futures Contracts</span>
-                  <span className="text-[8px] group-open:rotate-180 transition-transform">▼</span>
+                  <span className="text-[11px] group-open:rotate-180 transition-transform">▼</span>
                 </summary>
                 <div className="v1-card-accent mt-3 p-4">
                   <div className="text-xs font-semibold text-slate-300 mb-3">Futures — {symbol}</div>
@@ -3938,7 +3938,7 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                             return (
                               <tr key={i} className="border-b border-slate-700/20 font-medium">
                                 <td className="py-2 pr-4 text-slate-300">{row.expiryDate || row.expiry}</td>
-                                <td className="py-2 pr-4 font-data text-white">₹{row.lastPrice || row.ltp}</td>
+                                <td className="py-2 pr-4 font-data text-ink">₹{row.lastPrice || row.ltp}</td>
                                 <td className={`py-2 pr-4 font-bold ${chg >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
                                   {chg >= 0 ? '+' : ''}{chg.toFixed(2)}%
                                 </td>
@@ -3969,12 +3969,12 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
             subtitle="MoneyControl stock-specific stream with time-stamped items"
           />
           <div className="flex items-center justify-between">
-            <h3 className="text-xs font-black text-slate-300 font-display uppercase tracking-widest flex items-center gap-2">
+            <h3 className="text-xs font-bold text-slate-300 font-display flex items-center gap-2 sentence">
               <Newspaper className="w-4 h-4 text-blue-400" />
               <span>MoneyControl Live News — {symbol}</span>
             </h3>
             {mcNewsData && mcNewsData.count > 0 && (
-              <span className="text-[10px] font-data text-slate-500 bg-slate-800 px-2 py-0.5 rounded-full">
+              <span className="text-[12px] font-data text-slate-500 bg-slate-800 px-2 py-0.5 rounded-full">
                 Latest {mcNewsData.count}
               </span>
             )}
@@ -4010,7 +4010,7 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
             subtitle="Dividends, bonus issues, stock splits and rights issues — the record ohlcv_adjust.py cross-checks against for split/bonus price adjustment"
           />
           <div>
-            <h3 className="text-xs font-black text-slate-300 font-display uppercase tracking-widest flex items-center gap-2 mb-3">
+            <h3 className="text-xs font-bold text-slate-300 font-display flex items-center gap-2 mb-3 sentence">
               <Gift className="w-4 h-4 text-indigo-400" />
               <span>MoneyControl — {symbol}</span>
             </h3>
@@ -4026,7 +4026,7 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
               <div className="overflow-x-auto -mx-1">
                 <table className="w-full text-xs min-w-[480px]">
                   <thead>
-                    <tr className="text-[10px] text-slate-500 font-display uppercase tracking-wider border-b border-slate-800/60">
+                    <tr className="text-[12px] text-slate-500 font-display border-b border-slate-800/60 sentence">
                       <th className="text-left px-2 py-2 font-medium">Date</th>
                       <th className="text-left px-2 py-2 font-medium">Type</th>
                       <th className="text-right px-2 py-2 font-medium">Ratio / Amount</th>
@@ -4039,7 +4039,7 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                       <tr key={i} className="hover:bg-slate-800/40">
                         <td className="px-2 py-1.5 font-data text-slate-300">{a.record_date || '—'}</td>
                         <td className="px-2 py-1.5">
-                          <span className={cn("text-[9px] px-2 py-0.5 rounded font-bold uppercase",
+                          <span className={cn("text-[11px] px-2 py-0.5 rounded font-bold sentence",
                             ACTION_TYPE_COLORS[a.action_type] || "text-slate-400 bg-slate-500/10")}>
                             {a.action_type}
                           </span>
@@ -4054,15 +4054,15 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                           {/* Cross-checked against ohlcv_adjustment_factors -- see
                               getCorporateActionHistory's crossCheck annotation. */}
                           {a.crossCheck === 'confirmed_by_bhavcopy' || a.crossCheck === 'confirmed_via_this_source' ? (
-                            <span className="text-[9px] px-1.5 py-0.5 rounded font-bold text-emerald-400 bg-emerald-500/10" title="A matching adjustment factor exists in ohlcv_adjustment_factors within ±5 days / 2.5% ratio tolerance">
+                            <span className="text-[11px] px-1.5 py-0.5 rounded font-bold text-emerald-400 bg-emerald-500/10" title="A matching adjustment factor exists in ohlcv_adjustment_factors within ±5 days / 2.5% ratio tolerance">
                               ✓ Confirmed
                             </span>
                           ) : a.crossCheck === 'unconfirmed' ? (
-                            <span className="text-[9px] px-1.5 py-0.5 rounded font-bold text-amber-400 bg-amber-500/10" title="No matching bhavcopy-derived adjustment factor found for this action">
+                            <span className="text-[11px] px-1.5 py-0.5 rounded font-bold text-amber-400 bg-amber-500/10" title="No matching bhavcopy-derived adjustment factor found for this action">
                               ⚠ Unconfirmed
                             </span>
                           ) : (
-                            <span className="text-[9px] text-slate-600">—</span>
+                            <span className="text-[11px] text-slate-600">—</span>
                           )}
                         </td>
                       </tr>
@@ -4074,7 +4074,7 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
           </div>
 
           <div>
-            <h3 className="text-xs font-black text-slate-300 font-display uppercase tracking-widest flex items-center gap-2 mb-3">
+            <h3 className="text-xs font-bold text-slate-300 font-display flex items-center gap-2 mb-3 sentence">
               <Database className="w-4 h-4 text-emerald-400" />
               <span>Filed with NSE (last/next 6 months)</span>
             </h3>
@@ -4095,10 +4095,10 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                     className="v1-card block p-2.5"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[9px] px-2 py-0.5 rounded font-bold uppercase text-emerald-400 bg-emerald-500/10 shrink-0">
+                      <span className="text-[11px] px-2 py-0.5 rounded font-bold text-emerald-400 bg-emerald-500/10 shrink-0 sentence">
                         {(f.category || '').split('|')[0] || 'filing'}
                       </span>
-                      <span className="text-[10px] text-slate-500 font-data shrink-0">{f.filing_date}</span>
+                      <span className="text-[12px] text-slate-500 font-data shrink-0">{f.filing_date}</span>
                     </div>
                     <p className="text-xs text-slate-200 mt-1.5 leading-snug line-clamp-2">{f.headline}</p>
                   </a>
@@ -4111,13 +4111,13 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
 
       {/* ── Footer ── */}
       <div className="text-center pt-4 border-t border-slate-800 space-y-1">
-        <p className="text-[8px] text-slate-700 font-bold font-display uppercase tracking-widest">
+        <p className="text-[11px] text-slate-200 font-bold font-display sentence">
           Data sourced from MoneyControl{tb ? ' · TradeBrains' : ''}
         </p>
         {/* Was a hardcoded, inaccurate "Refreshes every 60s" claim -- real per-tab staleTime
             ranges from 30s to 1h. The freshness badge next to the price header (dataUpdatedAt-
             driven) is the honest per-request signal; this just says caching varies by tab. */}
-        <p className="text-[8px] text-slate-800 font-semibold font-display uppercase tracking-widest">
+        <p className="text-[11px] text-slate-200 font-semibold font-display sentence">
           Refresh cadence varies by tab (30s–60min) — see the freshness indicator above
         </p>
       </div>

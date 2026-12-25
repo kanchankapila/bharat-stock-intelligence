@@ -1,70 +1,35 @@
 /*
- * V6 Workbench theme -- Phase 1 of the frontend consolidation, restyled 2026-08-07 to match
- * v1 AppShell's actual look and feel (the codebase's real "Premium Dark Theme": deep near-black
- * ground, indigo/violet ambient glow, frosted-glass surfaces, Inter + JetBrains Mono) instead of
- * v5's teal-on-white palette. Values below are pulled directly from index.css's global
- * .glass/.glass-strong/body rules (indigo #6366f1, near-black #050508) rather than approximated,
- * so v6 is visually the same family as v1, not just similar.
- *
- * Dark-only, matching v1's own AppShell (which has no light mode at all) -- an earlier draft of
- * this file added a light/dark toggle with its own light palette, but that's gone now: it let a
- * stale `localStorage` value desync the shell chrome from the (theme-agnostic, always-dark) page
- * content built from v1/v4 components, splitting the UI into a light header over a dark body.
- * Removing the toggle removes the whole class of bug, not just this one instance of it.
- *
- * ⚠ CORRECTED 2026-08-21: the indigo-tinted grey ramp described below was a deliberate choice
- * at the time, but user testing found it reads as "a different page" against every other v1
- * surface -- confirmed live via getComputedStyle: rgb(107,101,146)/rgb(148,143,191) (the old
- * --v6-faint/--v6-muted) showed up on-page hundreds of times, next to v1's actual neutral
- * slate-400/500 elsewhere in the same nav. Neutrals below are now real Tailwind slate values,
- * matching every other v1 page exactly rather than approximating an indigo-tinted variant of
- * them. Original rationale, kept for history: "pulled from an indigo-tinted grey ramp (hue
- * ~250deg, matching --v6-accent) so secondary text and borders read as a deliberate choice
- * rather than an unconsidered default."
- *
- * Scoped to `.v6-root` so it can't leak into AppShell/V2AppShell/v5-isolated, which define their
- * own color systems.
+ * Aliases for components that came from the retired v5 and v6 shells: their --v5-* and --v6-* names
+ * point at the one palette in index.css, so nothing here holds a colour of its own.
  */
 
 .v6-root {
-  --v6-bg: #050508;
-  --v6-bg-band: rgba(255, 255, 255, 0.03);
-  --v6-surface: rgba(10, 11, 16, 0.65);
-  --v6-surface-raised: rgba(8, 9, 12, 0.88);
-  --v6-surface-blur: blur(20px) saturate(160%);
-  --v6-surface-blur-strong: blur(32px) saturate(200%);
-  --v6-ink: #ffffff;
-  --v6-ink-soft: #cbd5e1;
-  --v6-muted: #94a3b8;
-  --v6-faint: #64748b;
-  --v6-border: rgba(255, 255, 255, 0.07);
-  --v6-border-strong: rgba(255, 255, 255, 0.11);
-  --v6-accent: #6366f1;
-  --v6-accent-ink: #a5b4fc;
-  --v6-accent-soft: rgba(99, 102, 241, 0.15);
-  /* v1 AppShell's real accent system is two-tone, not pure indigo: indigo is the structural
-     brand color (logo, active-row wash, left bar) but amber is what actually reads as
-     "active/live/CTA" -- active nav label + icon, the Sign In button, the wordmark's second
-     word. v6 had drifted to indigo-only; this restores the highlight v1 actually uses. */
-  --v6-highlight: #fbbf24;
-  --v6-highlight-soft: rgba(251, 191, 36, 0.12);
-  --v6-positive: #10b981;
-  --v6-positive-soft: rgba(16, 185, 129, 0.12);
-  --v6-negative: #f43f5e;
-  --v6-negative-soft: rgba(244, 63, 94, 0.12);
-  --v6-warning: #f59e0b;
-  --v6-warning-soft: rgba(245, 158, 11, 0.12);
-  --v6-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
-  --v6-shadow-sm: 0 4px 30px rgba(0, 0, 0, 0.2);
+  --v6-bg: var(--bsi-bg);
+  --v6-bg-band: var(--bsi-well);
+  --v6-surface: var(--bsi-surface-1);
+  --v6-surface-raised: var(--bsi-surface-2);
+  --v6-surface-blur: none;
+  --v6-surface-blur-strong: none;
+  --v6-ink: var(--bsi-text-primary);
+  --v6-ink-soft: var(--bsi-text-secondary);
+  --v6-muted: var(--bsi-text-muted);
+  --v6-faint: var(--bsi-text-caption);
+  --v6-border: var(--bsi-border);
+  --v6-border-strong: var(--bsi-border-strong);
+  --v6-accent: var(--bsi-accent);
+  --v6-accent-ink: var(--bsi-accent);
+  --v6-accent-soft: var(--bsi-accent-soft);
+  --v6-highlight: var(--bsi-accent);
+  --v6-highlight-soft: var(--bsi-accent-soft);
+  --v6-positive: var(--bsi-up);
+  --v6-positive-soft: var(--bsi-up-bg);
+  --v6-negative: var(--bsi-down);
+  --v6-negative-soft: var(--bsi-down-bg);
+  --v6-warning: var(--bsi-warn);
+  --v6-warning-soft: var(--bsi-warn-bg);
+  --v6-shadow: var(--bsi-shadow-lg);
+  --v6-shadow-sm: var(--bsi-shadow-sm);
 
-  /* Bridge: v5's desk pages (Options/Risk/Signal Review/etc, rendered here for dashboardVersion
-     ==='v6' -- see App.tsx) use v5.css's own --v5-* variables and .v5-* classes, which .v5-root
-     (the standalone /v5 route) defines with its own light-only values. Aliasing the same names
-     here means those exact same components/classes pick up V6Shell's theme automatically with
-     zero changes to v5.css or the desk-page components themselves whenever they're nested under
-     .v6-root instead of .v5-root. --v5-sky/--v5-indigo are categorical chart colors (mini-fill/
-     sparkline variants), not semantic theme colors, so they get their own dark-legible shades
-     here rather than reusing a --v6-* token that means something else. */
   --v5-bg: var(--v6-bg);
   --v5-surface: var(--v6-surface);
   --v5-surface-2: var(--v6-bg-band);
@@ -87,8 +52,8 @@
   --v5-negative-soft: var(--v6-negative-soft);
   --v5-warning: var(--v6-warning);
   --v5-amber-bright: var(--v6-warning);
-  --v5-sky: #38bdf8;
-  --v5-indigo: #818cf8;
+  --v5-sky: #3a7ca5;
+  --v5-indigo: #64508f;
   --v5-stripe-a: var(--v6-border-strong);
   --v5-stripe-b: var(--v6-border);
   --v5-scrollbar-thumb: var(--v6-border-strong);
@@ -96,94 +61,34 @@
   --v5-sparkline-bg-to: var(--v6-bg-band);
 
   min-height: 100vh;
-  background: linear-gradient(180deg, #0b0d13 0%, #08090d 45%, #07080b 100%);
+  background: var(--v6-bg);
   color: var(--v6-ink);
-  font-family: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-sans);
 }
 
-/* Matches v1 AppShell's brand type (wordmark + header breadcrumb now set var(--font-display)
-   inline). Redesign 2026-09-10: unified on Archivo across all shells — Rajdhani (and the
-   Inter body face / fixed-attachment purple wash above) retired with it. The static
-   background paints once instead of repainting the viewport on every scroll frame. */
-.v6-title {
-  font-family: 'Archivo', ui-sans-serif, system-ui, sans-serif;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-}
+.v6-title { font-weight: 700; letter-spacing: -0.01em; }
+.v6-mono { font-family: var(--font-data); }
 
-.v6-mono {
-  font-family: var(--font-data);
-  font-variant-numeric: tabular-nums;
+.v6-card, .v6-root :is(.v5-card, .v5-kpi-card, .v5-insight-panel, .v5-decision-strip, .v5-mini-chart, .v5-controlbar) {
+  background: var(--bsi-surface-1);
+  border: 1px solid transparent;
+  border-radius: var(--bsi-radius-md);
+  box-shadow: none;
 }
-
-/* Frosted glass matching V1's .v1-card recipe: 12px radius, 2px top accent, backdrop blur. */
-.v6-card {
-  background: rgba(13, 15, 21, 0.72);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
-  backdrop-filter: blur(14px) saturate(140%);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-top: 2px solid rgba(99, 102, 241, 0.7);
-  border-radius: 12px;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px -12px rgba(0, 0, 0, 0.5);
-}
-
-/* Unify v5 desk components under .v6-root (V1 AppShell) with V1's card, input, and type system. */
-.v6-root .v5-card {
-  background: rgba(13, 15, 21, 0.72);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
-  backdrop-filter: blur(14px) saturate(140%);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-top: 2px solid rgba(99, 102, 241, 0.7);
-  border-radius: 12px;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px -12px rgba(0, 0, 0, 0.5);
-  transition: transform 0.18s ease-out, box-shadow 0.18s ease-out, border-color 0.18s ease-out;
-}
-.v6-root .v5-card:hover {
-  transform: none;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px -12px rgba(0, 0, 0, 0.5);
-}
-.v6-root .v5-kpi-card,
-.v6-root .v5-insight-panel,
-.v6-root .v5-decision-strip,
-.v6-root .v5-mini-chart,
-.v6-root .v5-controlbar {
-  background: rgba(13, 15, 21, 0.72);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
-  backdrop-filter: blur(14px) saturate(140%);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px -12px rgba(0, 0, 0, 0.5);
-}
-.v6-root .v5-kpi-val,
-.v6-root .v5-kpi-value,
-.v6-root .v5-mini-val,
-.v6-root .v5-mini-value {
-  font-family: var(--font-data);
-  font-feature-settings: "tnum", "zero";
-}
+.v6-root .v5-card:hover { transform: none; box-shadow: none; }
 .v6-root .v5-input {
-  background: rgba(15, 23, 42, 0.7);
-  border: 1px solid rgba(51, 65, 85, 0.6);
-  border-radius: 8px;
-  color: #f8fafc;
-  font-family: var(--font-data);
+  background: var(--bsi-surface-1);
+  border: 1px solid var(--bsi-border-strong);
+  border-radius: var(--bsi-radius-sm);
+  color: var(--bsi-text-primary);
 }
-.v6-root .v5-input:focus {
-  border-color: #6366f1;
-  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.25);
-}
+.v6-root .v5-input:focus { border-color: var(--bsi-accent); box-shadow: 0 0 0 3px rgba(11, 92, 115, 0.16); }
 
-/* Self-review, 2026-08-19: v1 AppShell's real status chips (Live pill, version switchers) are
-   never a bare-background pill -- they always carry a neutral `border-slate-800/50` and a
-   `rounded-lg`/`rounded-md` (6-8px) radius, not a full pill. This class had neither, so the
-   Live/Health chips this session flattened to "colour only in the icon/dot" still didn't read
-   as the same chip v1 uses. */
 .v6-chip {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   padding: 3px 9px;
   border-radius: 8px;
@@ -199,10 +104,8 @@
 
 .v6-scrollbar { scrollbar-width: thin; scrollbar-color: var(--v6-border-strong) transparent; }
 .v6-scrollbar::-webkit-scrollbar { width: 5px; }
-.v6-scrollbar::-webkit-scrollbar-thumb { background: rgba(99, 102, 241, 0.2); border-radius: 4px; }
-.v6-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(99, 102, 241, 0.4); }
-
-.v6-root ::selection { background: rgba(99, 102, 241, 0.28); color: var(--v6-ink); }
+.v6-scrollbar::-webkit-scrollbar-thumb { background: var(--bsi-border-strong); border-radius: 4px; }
+.v6-scrollbar::-webkit-scrollbar-thumb:hover { background: var(--bsi-border-stronger); }
 
 /* Dense stats grid — 2-col on mobile, auto-fit wider on md+ */
 .v6-stats-grid {
@@ -217,24 +120,24 @@
 /* Compact table used in holdings/signal ledger */
 .v6-table { width: 100%; border-collapse: collapse; }
 .v6-table th {
-  font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+  font-size: 13px; font-weight: 500;
   color: var(--v6-faint); padding: 6px 8px; border-bottom: 1px solid var(--v6-border); text-align: left;
 }
-.v6-table td { font-size: 11px; padding: 8px 8px; border-bottom: 1px solid var(--v6-border); color: var(--v6-ink-soft); }
+.v6-table td { font-size: 13px; padding: 8px 8px; border-bottom: 1px solid var(--v6-border); color: var(--v6-ink-soft); }
 .v6-table tr:last-child td { border-bottom: none; }
 .v6-table tr:hover td { background: var(--v6-bg-band); }
 
 /* Tag/badge strip */
 .v6-tag {
   display: inline-flex; align-items: center; gap: 3px;
-  font-size: 10px; font-weight: 600; padding: 2px 8px;
+  font-size: 12px; font-weight: 600; padding: 2px 8px;
   border-radius: 6px; border: 1px solid var(--v6-border);
   background: var(--v6-bg-band); color: var(--v6-ink-soft); white-space: nowrap;
 }
-.v6-tag-positive { background: var(--v6-positive-soft); color: var(--v6-positive); border-color: rgba(16,185,129,0.25); }
-.v6-tag-negative { background: var(--v6-negative-soft); color: var(--v6-negative); border-color: rgba(244,63,94,0.25); }
-.v6-tag-warning  { background: var(--v6-warning-soft);  color: var(--v6-warning);  border-color: rgba(245,158,11,0.25); }
-.v6-tag-accent   { background: var(--v6-accent-soft);   color: var(--v6-accent-ink); border-color: rgba(99,102,241,0.25); }
+.v6-tag-positive { background: var(--v6-positive-soft); color: var(--v6-positive); border-color: var(--bsi-up-border); }
+.v6-tag-negative { background: var(--v6-negative-soft); color: var(--v6-negative); border-color: var(--bsi-down-border); }
+.v6-tag-warning  { background: var(--v6-warning-soft);  color: var(--v6-warning);  border-color: var(--bsi-warn-border); }
+.v6-tag-accent   { background: var(--v6-accent-soft);   color: var(--v6-accent-ink); border-color: var(--bsi-info-border); }
 
 /* Progress bar track + fill */
 .v6-bar-track { height: 4px; border-radius: 99px; background: var(--v6-border); overflow: hidden; }
@@ -251,7 +154,7 @@
 .v6-empty-icon {
   width: 48px; height: 48px; border-radius: 14px;
   display: flex; align-items: center; justify-content: center;
-  background: var(--v6-accent-soft); border: 1px solid rgba(99,102,241,0.2);
+  background: var(--v6-accent-soft); border: 1px solid var(--bsi-info-border);
 }
 
 /* Respect reduced-motion for the theme-toggle knob and sidebar drawer transitions. */

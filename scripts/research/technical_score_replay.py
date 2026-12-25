@@ -2,9 +2,12 @@
 """Read-only. Does a corrected technical score rank stocks any worse, or better, than the live one?
 
 Input: the CSV from technical_score_arms.ts. Protocol and pass rules, fixed before the first run:
-docs/audits/2026-12-24-technical-score-replay-preregistration.md
+docs/audits/2026-12-25-technical-score-replay-2-preregistration.md
 
-    backend-python/venv/Scripts/python.exe scripts/research/technical_score_replay.py <arms.csv>
+    backend-python/venv/Scripts/python.exe scripts/research/technical_score_replay.py <arms.csv> [--returns]
+
+Without --returns it prints only how well BASE reproduces the stored scores, and reads no price after the score.
+With it, it stops before reading a return when that agreement is under MIN_FIDELITY.
 """
 import os
 import sys
@@ -19,8 +22,9 @@ from blend_walkforward import _blend_row, _normalize_to_100_series  # noqa: E402
 from measure_blend_arms import tstat  # noqa: E402
 from unified_ranker import ENGINE_TO_SCORE_COL, REGIME_WEIGHTS  # noqa: E402
 
-ARMS = ["BASE", "FIX", "KEEP_ALL", "KEEP_ACTIVE", "BOTH"]
+ARMS = ["BASE", "FIX"]
 MIN_ADT_CR = 5
+MIN_FIDELITY = 0.90
 MIN_NAMES = 50
 HORIZONS = (5, 10, 21)
 
@@ -58,7 +62,7 @@ def report(ic: pd.DataFrame) -> pd.DataFrame:
     for name in ("alone", "blend"):
         for h in HORIZONS:
             for arm in ARMS[1:]:
-                ref = "BASE" if arm == "FIX" else "FIX"
+                ref = "BASE"
                 d = (ic[(name, h, arm)] - ic[(name, h, ref)]).dropna()
                 parts = {"all": d, "first": d[d.index < half], "second": d[d.index >= half]}
                 line = {"score": name, "h": h, "arm": arm, "versus": ref, "ic_arm": ic[(name, h, arm)].mean(),
@@ -71,6 +75,24 @@ def report(ic: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(lines)
 
 
+def fidelity(con, arms: pd.DataFrame) -> float:
+    """Share of rows since 2026-12-22, not both zero, where BASE equals the stored score."""
+    stored = pd.DataFrame([dict(r) for r in con.execute(
+        "SELECT symbol, date, signal_score FROM technical_signals WHERE date >= '2026-12-22'").fetchall()],
+        columns=["symbol", "date", "signal_score"])
+    stored["date"] = pd.to_datetime(stored["date"])
+    m = stored.merge(arms, on=["date", "symbol"])
+    nz = m[(m["signal_score"].fillna(0) != 0) | (m["BASE"] != 0)]
+    share = float((nz["signal_score"] == nz["BASE"]).mean())
+    print(f"fidelity since 2026-12-22: {(m['signal_score'] == m['BASE']).mean():.1%} of {len(m):,} rows equal, "
+          f"{share:.1%} of the {len(nz):,} that are not both zero")
+    print(nz[nz["signal_score"] != nz["BASE"]].head(40)[["date", "symbol", "signal_score", "BASE"]].to_string(index=False))
+    for a in ARMS:
+        print(f"{a:5s} non-zero {(arms[a] != 0).mean():.1%}  negative {(arms[a] < 0).mean():.1%}")
+    print(f"FIX differs from BASE on {(arms['BASE'] != arms['FIX']).mean():.2%} of {len(arms):,} rows")
+    return share
+
+
 def main():
     from db_compat import connect
     arms = pd.read_csv(sys.argv[1])
@@ -79,6 +101,12 @@ def main():
     con.execute("SET TRANSACTION READ ONLY")
     con.execute("SET LOCAL statement_timeout = '180s'")
     since = str(arms["date"].min().date())
+
+    share = fidelity(con, arms)
+    if "--returns" not in sys.argv:
+        return
+    if not share >= MIN_FIDELITY:
+        raise SystemExit("INVALID: BASE does not reproduce the stored scores, so no return is read")
 
     cols = [c for e, c in ENGINE_TO_SCORE_COL.items()]
     ur = pd.DataFrame([dict(r) for r in con.execute(
@@ -100,17 +128,6 @@ def main():
     fwd = {h: (closes.shift(-h) / opens.shift(-1) - 1).clip(-0.4, 0.4) for h in HORIZONS}
 
     tech = three_session_mean(arms)
-    stored = pd.DataFrame([dict(r) for r in con.execute(
-        "SELECT symbol, date, signal_score FROM technical_signals WHERE date >= '2026-12-22'").fetchall()])
-    if len(stored):
-        stored["date"] = pd.to_datetime(stored["date"])
-        m = stored.merge(arms, on=["date", "symbol"])
-        nz = m[(m["signal_score"] != 0) | (m["BASE"] != 0)]
-        print(f"fidelity since 2026-12-22: {(m['signal_score'] == m['BASE']).mean():.1%} of {len(m):,} rows equal, "
-              f"{(nz['signal_score'] == nz['BASE']).mean():.1%} of the {len(nz):,} that are not both zero")
-    for a in ARMS:
-        print(f"{a:12s} non-zero {(arms[a] != 0).mean():.1%}  negative {(arms[a] < 0).mean():.1%}")
-
     rows = {}
     for d, day in ur.groupby("d"):
         # An evening ranking reads the last session on or before its own date.

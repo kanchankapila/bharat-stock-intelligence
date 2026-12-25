@@ -24,13 +24,13 @@ export const SectorCorrelationWidget: React.FC = () => {
       ) : (
         <div className="space-y-3">
           {summary?.takeaway && (
-            <p className="text-[11px] text-slate-400 leading-relaxed border-b border-slate-800/50 pb-2">{summary.takeaway}</p>
+            <p className="text-[12.5px] text-slate-400 leading-relaxed border-b border-slate-800/50 pb-2">{summary.takeaway}</p>
           )}
           {redundant.length > 0 && (
             <div>
-              <div className="text-[9px] text-amber-400 uppercase tracking-widest mb-1">Redundant pairs (move together)</div>
+              <div className="text-[11px] text-amber-400 mb-1 sentence">Redundant pairs (move together)</div>
               {redundant.map((p: any) => (
-                <div key={`${p.sector_a}-${p.sector_b}`} className="flex items-center justify-between text-[11px] py-1">
+                <div key={`${p.sector_a}-${p.sector_b}`} className="flex items-center justify-between text-[12.5px] py-1">
                   <span className="text-slate-300 truncate">{p.sector_a} ↔ {p.sector_b}</span>
                   <span className="font-mono font-bold text-amber-400 shrink-0">{Number(p.correlation).toFixed(2)}</span>
                 </div>
@@ -39,9 +39,9 @@ export const SectorCorrelationWidget: React.FC = () => {
           )}
           {diversifiers.length > 0 && (
             <div className={cn(redundant.length > 0 && 'pt-2 border-t border-slate-800/50')}>
-              <div className="text-[9px] text-emerald-400 uppercase tracking-widest mb-1">Diversifier pairs (move independently)</div>
+              <div className="text-[11px] text-emerald-400 mb-1 sentence">Diversifier pairs (move independently)</div>
               {diversifiers.map((p: any) => (
-                <div key={`${p.sector_a}-${p.sector_b}`} className="flex items-center justify-between text-[11px] py-1">
+                <div key={`${p.sector_a}-${p.sector_b}`} className="flex items-center justify-between text-[12.5px] py-1">
                   <span className="text-slate-300 truncate">{p.sector_a} ↔ {p.sector_b}</span>
                   <span className="font-mono font-bold text-emerald-400 shrink-0">{Number(p.correlation).toFixed(2)}</span>
                 </div>

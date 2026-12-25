@@ -42,21 +42,21 @@ const PCRGauge: React.FC<{ pcr: number }> = ({ pcr }) => {
     <div className="p-5 glass-strong border border-slate-800/50 rounded-2xl">
       <div className="flex items-center justify-between mb-3">
         <div>
-          <p className="text-[10px] font-black text-slate-400 font-display uppercase tracking-widest"><TermText>Put-Call Ratio (PCR)</TermText></p>
-          <p className={cn("text-3xl font-black tabular-nums italic mt-1", interpretation.color)}>{pcr.toFixed(2)}</p>
+          <p className="text-[12px] font-bold text-slate-400 font-display sentence"><TermText>Put-Call Ratio (PCR)</TermText></p>
+          <p className={cn("text-3xl font-bold tabular-nums mt-1", interpretation.color)}>{pcr.toFixed(2)}</p>
         </div>
         <div className="text-right">
-          <p className={cn("text-[10px] font-black uppercase italic", interpretation.color)}>{interpretation.label}</p>
-          <p className="text-[10px] text-slate-400 font-bold mt-0.5">{interpretation.sub}</p>
+          <p className={cn("text-[12px] font-bold sentence", interpretation.color)}>{interpretation.label}</p>
+          <p className="text-[12px] text-slate-400 font-bold mt-0.5">{interpretation.sub}</p>
         </div>
       </div>
       <div className="h-2 bg-slate-800 rounded-full overflow-hidden">
         <div className={cn("h-full rounded-full transition-all", interpretation.bar)} style={{ width: `${clampedPct}%` }} />
       </div>
       <div className="flex justify-between mt-1">
-        <span className="text-[9.5px] font-bold text-rose-500">0.5 Bearish</span>
-        <span className="text-[9.5px] font-bold text-slate-400">1.0 Neutral</span>
-        <span className="text-[9.5px] font-bold text-emerald-500">2.0 Bullish</span>
+        <span className="text-[11px] font-bold text-rose-500">0.5 Bearish</span>
+        <span className="text-[11px] font-bold text-slate-400">1.0 Neutral</span>
+        <span className="text-[11px] font-bold text-emerald-500">2.0 Bullish</span>
       </div>
     </div>
   );
@@ -65,27 +65,27 @@ const PCRGauge: React.FC<{ pcr: number }> = ({ pcr }) => {
 // ── IV Skew Widget ──────────────────────────────────────────────────────────
 const IVSkewWidget: React.FC<{ callIV: number | null; putIV: number | null; skew: number | null }> = ({ callIV, putIV, skew }) => (
   <div className="p-5 glass-strong border border-slate-800/50 rounded-2xl">
-    <p className="text-[10px] font-black text-slate-400 font-display uppercase tracking-widest mb-3"><TermText>IV Skew (Put IV − Call IV)</TermText></p>
-    <div className="flex gap-6">
+    <p className="text-[12px] font-bold text-slate-400 font-display mb-3 sentence"><TermText>IV Skew (Put IV − Call IV)</TermText></p>
+    <div className="flex flex-wrap gap-x-4 gap-y-3">
       <div>
-        <p className="text-[9.5px] font-bold text-emerald-500 uppercase mb-1"><TermText>Call IV (avg)</TermText></p>
-        <p className="text-xl font-black text-emerald-400 tabular-nums italic">{callIV != null ? `${callIV.toFixed(1)}%` : '—'}</p>
+        <p className="text-[11px] font-bold text-emerald-500 mb-1 sentence"><TermText>Call IV (avg)</TermText></p>
+        <p className="text-xl font-bold text-emerald-400 tabular-nums">{callIV != null ? `${callIV.toFixed(1)}%` : '—'}</p>
       </div>
       <div className="w-px bg-slate-800" />
       <div>
-        <p className="text-[9.5px] font-bold text-rose-500 uppercase mb-1"><TermText>Put IV (avg)</TermText></p>
-        <p className="text-xl font-black text-rose-400 tabular-nums italic">{putIV != null ? `${putIV.toFixed(1)}%` : '—'}</p>
+        <p className="text-[11px] font-bold text-rose-500 mb-1 sentence"><TermText>Put IV (avg)</TermText></p>
+        <p className="text-xl font-bold text-rose-400 tabular-nums">{putIV != null ? `${putIV.toFixed(1)}%` : '—'}</p>
       </div>
       <div className="w-px bg-slate-800" />
       <div>
-        <p className="text-[9.5px] font-bold text-amber-500 uppercase mb-1">Skew</p>
-        <p className={cn("text-xl font-black tabular-nums italic", skew != null && skew > 0 ? 'text-amber-400' : 'text-sky-400')}>
+        <p className="text-[11px] font-bold text-amber-500 mb-1 sentence">Skew</p>
+        <p className={cn("text-xl font-bold tabular-nums", skew != null && skew > 0 ? 'text-amber-400' : 'text-sky-400')}>
           {skew != null ? `${skew >= 0 ? '+' : ''}${skew.toFixed(1)}%` : '—'}
         </p>
       </div>
     </div>
     {skew != null && (
-      <p className="text-[10px] text-slate-400 font-bold mt-2 font-display uppercase tracking-widest">
+      <p className="text-[12px] text-slate-400 font-bold mt-2 font-display sentence">
         {skew > 3 ? '→ Elevated put premium — hedging demand / fear' :
          skew < -3 ? '→ Calls costlier — aggressive upside bets placed' :
          '→ Balanced skew — no extreme directional bias'}
@@ -110,33 +110,33 @@ const StrikeRow: React.FC<{
       rank === 0 ? (type === 'CE' ? 'bg-rose-500/5 border-rose-500/20' : 'bg-emerald-500/5 border-emerald-500/20')
                 : 'glass-strong border-slate-800/30')}>
       <div className="flex items-center gap-2.5">
-        <span className={cn("text-[10px] font-black w-4 text-center", rank === 0 ? (type === 'CE' ? 'text-rose-400' : 'text-emerald-400') : 'text-slate-400')}>
+        <span className={cn("text-[12px] font-bold w-4 text-center", rank === 0 ? (type === 'CE' ? 'text-rose-400' : 'text-emerald-400') : 'text-slate-400')}>
           #{rank + 1}
         </span>
         <div>
           <div className="flex items-center gap-1.5">
-            <span className={cn("text-[9.5px] font-black px-1.5 py-0.5 rounded uppercase",
+            <span className={cn("text-[11px] font-bold px-1.5 py-0.5 rounded sentence",
               type === 'CE' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-rose-500/10 text-rose-400')}>
               {type}
             </span>
-            <span className="text-xs font-black text-white italic">₹{strike.toLocaleString('en-IN')}</span>
+            <span className="text-xs font-bold text-ink">₹{strike.toLocaleString('en-IN')}</span>
             {rank === 0 && (
-              <span className={cn("text-[7px] font-black uppercase px-1 py-0.5 rounded",
+              <span className={cn("text-[11px] font-bold sentence px-1 py-0.5 rounded",
                 type === 'CE' ? 'bg-rose-500/15 text-rose-400' : 'bg-emerald-500/15 text-emerald-400')}>
                 {type === 'CE' ? 'Resistance' : 'Support'}
               </span>
             )}
           </div>
           {buildup && (
-            <p className={cn("text-[9.5px] font-bold mt-0.5", buildupColors[buildup] || 'text-slate-400')}>{buildup}</p>
+            <p className={cn("text-[11px] font-bold mt-0.5", buildupColors[buildup] || 'text-slate-400')}>{buildup}</p>
           )}
         </div>
       </div>
       <div className="text-right">
-        <p className="text-[11px] font-black text-white tabular-nums">₹{ltp.toLocaleString('en-IN', { maximumFractionDigits: 1 })}</p>
+        <p className="text-[12.5px] font-bold text-ink tabular-nums">₹{ltp.toLocaleString('en-IN', { maximumFractionDigits: 1 })}</p>
         <div className="flex gap-2 justify-end mt-0.5">
-          <span className="text-[9.5px] font-bold text-slate-400">OI: {oi >= 1e6 ? `${(oi / 1e6).toFixed(1)}M` : `${(oi / 1000).toFixed(0)}K`}</span>
-          {iv != null && <span className="text-[9.5px] font-bold text-amber-500">IV: {iv.toFixed(1)}%</span>}
+          <span className="text-[11px] font-bold text-slate-400">OI: {oi >= 1e6 ? `${(oi / 1e6).toFixed(1)}M` : `${(oi / 1000).toFixed(0)}K`}</span>
+          {iv != null && <span className="text-[11px] font-bold text-amber-500">IV: {iv.toFixed(1)}%</span>}
         </div>
       </div>
     </div>
@@ -160,13 +160,13 @@ const IndexFnoOverview: React.FC<IndexFnoOverviewProps> = ({ symbol }) => {
 
   const futRows = useMemo(() => (futData?.tableData || []).filter((r: any[]) => r[0]?.name === fnoSymbol), [futData, fnoSymbol]);
 
-  if (lFut || lAnalysis) return <div className="h-64 glass/50 animate-pulse rounded-3xl" />;
+  if (lFut || lAnalysis) return <div className="h-64 glass animate-pulse rounded-3xl" />;
 
   if (!analysis && !futRows.length) {
     return (
       <div className="p-8 text-center v1-card">
         <AlertTriangle className="w-6 h-6 text-slate-300 mx-auto mb-3" />
-        <p className="text-[10px] font-black text-slate-400 font-display uppercase tracking-widest">No F&O data available for {fnoSymbol}</p>
+        <p className="text-[12px] font-bold text-slate-400 font-display sentence">No F&O data available for {fnoSymbol}</p>
       </div>
     );
   }
@@ -177,12 +177,12 @@ const IndexFnoOverview: React.FC<IndexFnoOverviewProps> = ({ symbol }) => {
           reflects immediate sentiment, further ones reflect longer-dated hedging/rollover. */}
       {expiries && expiries.length > 1 && (
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-[9.5px] font-black text-slate-400 font-display uppercase tracking-widest">Horizon:</span>
+          <span className="text-[11px] font-bold text-slate-400 font-display sentence">Horizon:</span>
           {expiries.map((exp, i) => {
             const active = (selectedExpiry ?? expiries[0]) === exp;
             return (
               <button key={exp} onClick={() => setSelectedExpiry(exp)}
-                className={cn("px-2.5 py-1 rounded-lg text-[9.5px] font-black font-display uppercase tracking-widest transition-all",
+                className={cn("px-2.5 py-1 rounded-lg text-[11px] font-bold font-display transition-all sentence",
                   active ? "bg-indigo-500/20 text-indigo-300 border border-indigo-500/40" : "bg-slate-900/40 text-slate-400 border border-slate-800/50 hover:text-slate-200")}>
                 {exp}{i === 0 ? ' · Near' : ''}
               </button>
@@ -195,15 +195,15 @@ const IndexFnoOverview: React.FC<IndexFnoOverviewProps> = ({ symbol }) => {
       {analysis && (analysis.maxPain != null || analysis.atm != null || analysis.spot != null) && (
         <div className="flex items-center gap-6 px-5 py-3 glass-strong border border-slate-800/50 rounded-2xl">
           {analysis.spot != null && (
-            <div><p className="text-[9.5px] font-bold text-slate-400 uppercase">Spot</p><p className="text-sm font-black text-white tabular-nums italic">₹{analysis.spot.toLocaleString('en-IN')}</p></div>
+            <div><p className="text-[11px] font-bold text-slate-400 sentence">Spot</p><p className="text-sm font-bold text-ink tabular-nums">₹{analysis.spot.toLocaleString('en-IN')}</p></div>
           )}
           {analysis.maxPain != null && (
-            <div><p className="text-[9.5px] font-bold text-slate-400 uppercase"><TermText>Max Pain</TermText></p><p className="text-sm font-black text-amber-400 tabular-nums italic">₹{analysis.maxPain.toLocaleString('en-IN')}</p></div>
+            <div><p className="text-[11px] font-bold text-slate-400 sentence"><TermText>Max Pain</TermText></p><p className="text-sm font-bold text-amber-400 tabular-nums">₹{analysis.maxPain.toLocaleString('en-IN')}</p></div>
           )}
           {analysis.atm != null && (
-            <div><p className="text-[9.5px] font-bold text-slate-400 uppercase">ATM Strike</p><p className="text-sm font-black text-white tabular-nums italic">₹{analysis.atm.toLocaleString('en-IN')}</p></div>
+            <div><p className="text-[11px] font-bold text-slate-400 sentence">ATM Strike</p><p className="text-sm font-bold text-ink tabular-nums">₹{analysis.atm.toLocaleString('en-IN')}</p></div>
           )}
-          <div className="ml-auto"><p className="text-[9.5px] font-bold text-slate-400 uppercase">Expiry</p><p className="text-sm font-black text-white tabular-nums italic">{analysis.expiry}</p></div>
+          <div className="ml-auto"><p className="text-[11px] font-bold text-slate-400 sentence">Expiry</p><p className="text-sm font-bold text-ink tabular-nums">{analysis.expiry}</p></div>
         </div>
       )}
 
@@ -221,12 +221,12 @@ const IndexFnoOverview: React.FC<IndexFnoOverviewProps> = ({ symbol }) => {
           <Card title={`${fnoSymbol} — Call OI (Resistance Zones)`} icon={AlertTriangle}>
             <div className="space-y-2 pt-2">
               {analysis.top3Calls.length === 0 ? (
-                <p className="text-[10px] font-black text-slate-400 uppercase text-center py-4">No call data</p>
+                <p className="text-[12px] font-bold text-slate-400 text-center py-4 sentence">No call data</p>
               ) : analysis.top3Calls.map((c, i) => (
                 <StrikeRow key={c.strike} strike={c.strike} oi={c.oi} ltp={c.ltp} iv={c.iv} buildup={c.buildup} type="CE" rank={i} />
               ))}
               {analysis.top3Calls[0] && (
-                <p className="text-[10px] text-slate-400 font-bold font-display uppercase tracking-widest pt-1">
+                <p className="text-[12px] text-slate-400 font-bold font-display pt-1 sentence">
                   Max call OI at ₹{analysis.top3Calls[0].strike.toLocaleString('en-IN')} — writers defending this level. Breakout above = short-squeeze rally.
                 </p>
               )}
@@ -236,12 +236,12 @@ const IndexFnoOverview: React.FC<IndexFnoOverviewProps> = ({ symbol }) => {
           <Card title={`${fnoSymbol} — Put OI (Support Zones)`} icon={ShieldCheck}>
             <div className="space-y-2 pt-2">
               {analysis.top3Puts.length === 0 ? (
-                <p className="text-[10px] font-black text-slate-400 uppercase text-center py-4">No put data</p>
+                <p className="text-[12px] font-bold text-slate-400 text-center py-4 sentence">No put data</p>
               ) : analysis.top3Puts.map((p, i) => (
                 <StrikeRow key={p.strike} strike={p.strike} oi={p.oi} ltp={p.ltp} iv={p.iv} buildup={p.buildup} type="PE" rank={i} />
               ))}
               {analysis.top3Puts[0] && (
-                <p className="text-[10px] text-slate-400 font-bold font-display uppercase tracking-widest pt-1">
+                <p className="text-[12px] text-slate-400 font-bold font-display pt-1 sentence">
                   Max put OI at ₹{analysis.top3Puts[0].strike.toLocaleString('en-IN')} — put writers providing a strong floor. Break below = delta hedging cascade.
                 </p>
               )}
@@ -272,25 +272,25 @@ const IndexFnoOverview: React.FC<IndexFnoOverviewProps> = ({ symbol }) => {
                 <div key={idx} className="p-4 glass-strong border border-slate-800/50 rounded-2xl hover:border-blue-500/30 transition-all">
                   <div className="flex items-center gap-2 mb-2">
                     <Clock className="w-3 h-3 text-slate-400" />
-                    <span className="text-[10px] font-black text-slate-400 font-display uppercase tracking-widest">{expiry || `Contract ${idx + 1}`}</span>
+                    <span className="text-[12px] font-bold text-slate-400 font-display sentence">{expiry || `Contract ${idx + 1}`}</span>
                   </div>
-                  <p className="text-2xl font-black text-white tabular-nums italic leading-none">
+                  <p className="text-2xl font-bold text-ink tabular-nums leading-none">
                     {ltp != null ? `₹${ltp.toLocaleString('en-IN', { maximumFractionDigits: 2 })}` : '—'}
                   </p>
                   <div className="flex items-center justify-between mt-2">
                     {dayChg != null && (
-                      <span className={cn("text-sm font-black italic", dayChg >= 0 ? 'text-emerald-400' : 'text-rose-400')}>
+                      <span className={cn("text-sm font-bold", dayChg >= 0 ? 'text-emerald-400' : 'text-rose-400')}>
                         {dayChg >= 0 ? '+' : ''}{dayChg.toFixed(2)}%
                       </span>
                     )}
                     {oiChg != null && (
-                      <span className={cn("text-[10px] font-black font-display uppercase tracking-widest", oiChg >= 0 ? 'text-emerald-500' : 'text-rose-500')}>
+                      <span className={cn("text-[12px] font-bold font-display sentence", oiChg >= 0 ? 'text-emerald-500' : 'text-rose-500')}>
                         OI {oiChg >= 0 ? '+' : ''}{oiChg.toFixed(1)}%
                       </span>
                     )}
                   </div>
                   {buildup && (
-                    <p className={cn("text-[9.5px] font-black font-display uppercase tracking-widest mt-2", buildupColors[buildup] || 'text-slate-400')}>
+                    <p className={cn("text-[11px] font-bold font-display mt-2 sentence", buildupColors[buildup] || 'text-slate-400')}>
                       ● {buildup}
                     </p>
                   )}
@@ -306,30 +306,30 @@ const IndexFnoOverview: React.FC<IndexFnoOverviewProps> = ({ symbol }) => {
         <div className="v1-card p-5">
           <div className="flex items-center gap-2 mb-3">
             <Zap className="w-3.5 h-3.5 text-amber-400" />
-            <h4 className="text-[10px] font-black text-amber-400 font-display uppercase tracking-widest italic">OI Intelligence Summary — {fnoSymbol}</h4>
+            <h4 className="text-[12px] font-bold text-amber-400 font-display sentence">OI Intelligence Summary — {fnoSymbol}</h4>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-4">
             <div>
-              <p className="text-[9.5px] font-bold text-slate-400 uppercase"><TermText>Total Call OI</TermText></p>
-              <p className="text-sm font-black text-emerald-400 tabular-nums italic">
+              <p className="text-[11px] font-bold text-slate-400 sentence"><TermText>Total Call OI</TermText></p>
+              <p className="text-sm font-bold text-emerald-400 tabular-nums">
                 {analysis.callTotalOI >= 1e6 ? `${(analysis.callTotalOI / 1e6).toFixed(2)}M` : `${(analysis.callTotalOI / 1000).toFixed(0)}K`}
               </p>
             </div>
             <div>
-              <p className="text-[9.5px] font-bold text-slate-400 uppercase"><TermText>Total Put OI</TermText></p>
-              <p className="text-sm font-black text-rose-400 tabular-nums italic">
+              <p className="text-[11px] font-bold text-slate-400 sentence"><TermText>Total Put OI</TermText></p>
+              <p className="text-sm font-bold text-rose-400 tabular-nums">
                 {analysis.putTotalOI >= 1e6 ? `${(analysis.putTotalOI / 1e6).toFixed(2)}M` : `${(analysis.putTotalOI / 1000).toFixed(0)}K`}
               </p>
             </div>
             <div>
-              <p className="text-[9.5px] font-bold text-slate-400 uppercase">Key Resistance</p>
-              <p className="text-sm font-black text-white tabular-nums italic">
+              <p className="text-[11px] font-bold text-slate-400 sentence">Key Resistance</p>
+              <p className="text-sm font-bold text-ink tabular-nums">
                 {analysis.top3Calls[0] ? `₹${analysis.top3Calls[0].strike.toLocaleString('en-IN')}` : '—'}
               </p>
             </div>
             <div>
-              <p className="text-[9.5px] font-bold text-slate-400 uppercase">Key Support</p>
-              <p className="text-sm font-black text-white tabular-nums italic">
+              <p className="text-[11px] font-bold text-slate-400 sentence">Key Support</p>
+              <p className="text-sm font-bold text-ink tabular-nums">
                 {analysis.top3Puts[0] ? `₹${analysis.top3Puts[0].strike.toLocaleString('en-IN')}` : '—'}
               </p>
             </div>
@@ -337,28 +337,28 @@ const IndexFnoOverview: React.FC<IndexFnoOverviewProps> = ({ symbol }) => {
           <div className="space-y-1.5">
             {/* OI bar: put vs call */}
             <div className="flex items-center gap-2">
-              <span className="text-[9.5px] font-black text-rose-400 w-8">PUT</span>
+              <span className="text-[11px] font-bold text-rose-400 w-8">Put</span>
               <div className="flex-1 h-2 bg-slate-800 rounded-full overflow-hidden flex flex-row-reverse">
                 <div className="h-full bg-rose-500 rounded-full transition-all"
                   style={{ width: `${analysis.putTotalOI / Math.max(analysis.callTotalOI + analysis.putTotalOI, 1) * 100}%` }} />
               </div>
-              <span className="text-[9.5px] font-bold text-slate-400 w-12 text-right">
+              <span className="text-[11px] font-bold text-slate-400 w-12 text-right">
                 {(analysis.putTotalOI / Math.max(analysis.callTotalOI + analysis.putTotalOI, 1) * 100).toFixed(0)}%
               </span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-[9.5px] font-black text-emerald-400 w-8">CALL</span>
+              <span className="text-[11px] font-bold text-emerald-400 w-8">Call</span>
               <div className="flex-1 h-2 bg-slate-800 rounded-full overflow-hidden">
                 <div className="h-full bg-emerald-500 rounded-full transition-all"
                   style={{ width: `${analysis.callTotalOI / Math.max(analysis.callTotalOI + analysis.putTotalOI, 1) * 100}%` }} />
               </div>
-              <span className="text-[9.5px] font-bold text-slate-400 w-12 text-right">
+              <span className="text-[11px] font-bold text-slate-400 w-12 text-right">
                 {(analysis.callTotalOI / Math.max(analysis.callTotalOI + analysis.putTotalOI, 1) * 100).toFixed(0)}%
               </span>
             </div>
           </div>
           {analysis.pcr != null && (
-            <p className="text-[10px] text-slate-400 font-bold font-display uppercase tracking-widest mt-3">
+            <p className="text-[12px] text-slate-400 font-bold font-display mt-3 sentence">
               {analysis.pcr > 1.2
                 ? `PCR of ${analysis.pcr.toFixed(2)} indicates put-heavy positioning — market views current levels as support. Options traders are net bullish via put writing.`
                 : analysis.pcr < 0.8

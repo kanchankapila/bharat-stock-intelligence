@@ -36,6 +36,15 @@ Run on the production machine, after the 2026-12-25 00:40 IST retrain and with n
 - The moving-average, tied-rank and missing-momentum fixes act on the confluence score, whose past inputs were not stored. They are
   not measured here. On 2026-12-24 they touched 58 and 50 of 953 served names, and the tied rank only through a 4-point step.
 
+## How it is run (2026-12-25, before the run)
+
+The laptop keeps one project folder, so the scripts are on `main` ahead of the fixes they test. `main` only exports the functions they
+call. The 400-day window of `FIX` is therefore a constant in the script. The rules and arms above are unchanged.
+
 ## Results
 
-Not run yet.
+Run once on 2026-12-25, 15:04 to 15:08 IST: **INVALID**, so it decides nothing. Since 2026-12-22, 96.1% of 6,932 rows were equal, but only
+46.6% of the 509 that are not both zero (90% was needed). The script skipped a stock for 15 sessions after a recommendation; live rows use
+5. That error is in `BASE`, `FIX` and `KEEP_ALL` on every date, so the printed differences are not used. For the record, blend at 5
+sessions over 89 dates: `FIX` t +0.75, `KEEP_ALL` -0.41, `KEEP_ACTIVE` +1.61, `BOTH` +0.88. It is not re-run; the second protocol is
+`2026-12-25-technical-score-replay-2-preregistration.md`.

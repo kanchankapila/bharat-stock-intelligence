@@ -37,12 +37,12 @@ export const SuperstarActivityFeed: React.FC<{ onSelectStock?: (symbol: string) 
               >
                 <div className="min-w-0">
                   <div className="text-xs font-bold text-slate-100">{r.symbol}</div>
-                  <div className="text-[10px] text-slate-500 truncate">{r.investor_name ?? r.investor_slug}</div>
+                  <div className="text-[12px] text-slate-500 truncate">{r.investor_name ?? r.investor_slug}</div>
                 </div>
                 <div className="text-right shrink-0">
-                  <div className={cn('text-[10px] font-black uppercase tracking-wide', style.color)}>{style.label}</div>
+                  <div className={cn('text-[12px] font-bold sentence', style.color)}>{style.label}</div>
                   {r.curr_pct_holding != null && (
-                    <div className="text-[9px] text-slate-500">{Number(r.curr_pct_holding).toFixed(2)}% held</div>
+                    <div className="text-[11px] text-slate-500">{Number(r.curr_pct_holding).toFixed(2)}% held</div>
                   )}
                 </div>
               </button>

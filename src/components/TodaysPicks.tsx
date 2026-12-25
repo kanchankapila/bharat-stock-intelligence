@@ -112,31 +112,31 @@ export function TodaysPicks({ onSelectStock }: TodaysPicksProps) {
               <div
                 key={pick.symbol}
                 onClick={() => onSelectStock?.(pick.symbol)}
-                className={cn(cv.card, 'p-4 space-y-3 cursor-pointer hover:scale-[1.01]')}
+                className={cn(cv.card, 'p-4 space-y-3 cursor-pointer')}
               >
                 {/* Header */}
                 <div className="flex items-start justify-between">
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="font-bold text-white text-sm">{pick.symbol}</span>
-                      <span className={cn('text-[10px]', cv.badge)}>
+                      <span className="font-bold text-ink text-sm">{pick.symbol}</span>
+                      <span className={cn('text-[12px]', cv.badge)}>
                         {cv.label}
                       </span>
                     </div>
                     <p className="text-xs text-slate-400 mt-0.5 truncate max-w-[160px]">{pick.name}</p>
                     {pick.sector && (
-                      <p className="text-[10px] text-slate-500">{pick.sector}</p>
+                      <p className="text-[12px] text-slate-500">{pick.sector}</p>
                     )}
                   </div>
                   <div className="text-right">
-                    <p className="text-white font-semibold text-sm">₹{pick.cmp?.toLocaleString('en-IN') ?? '—'}</p>
-                    <p className="text-[10px] text-slate-500">{pick.nifty_regime ?? '—'}</p>
+                    <p className="text-ink font-semibold text-sm">₹{pick.cmp?.toLocaleString('en-IN') ?? '—'}</p>
+                    <p className="text-[12px] text-slate-500">{pick.nifty_regime ?? '—'}</p>
                   </div>
                 </div>
 
                 {/* Score bar */}
                 <div className="space-y-1">
-                  <div className="flex justify-between text-[10px] text-slate-400">
+                  <div className="flex justify-between text-[12px] text-slate-400">
                     <span className="flex items-center gap-1">
                       Unified Score
                       {pick.confluence_composite_partial && (
@@ -161,24 +161,24 @@ export function TodaysPicks({ onSelectStock }: TodaysPicksProps) {
                 {/* Metrics row */}
                 <div className="grid grid-cols-3 gap-2 text-center">
                   <div>
-                    <p className="text-[10px] text-slate-500">Signal</p>
-                    <p className="text-xs font-semibold text-white">{pick.signal_score ?? '—'}/10</p>
+                    <p className="text-[12px] text-slate-500">Signal</p>
+                    <p className="text-xs font-semibold text-ink">{pick.signal_score ?? '—'}/10</p>
                   </div>
                   <div>
-                    <p className="text-[10px] text-slate-500" title={ML_RANK_TOOLTIP}>ML rank</p>
+                    <p className="text-[12px] text-slate-500" title={ML_RANK_TOOLTIP}>ML rank</p>
                     <p className={cn('text-xs font-semibold', (pick.mlRankPct ?? 0) >= 90 ? 'text-emerald-400' : 'text-slate-300')} title={ML_RANK_TOOLTIP}>
                       {rank ?? '—'}
                     </p>
                   </div>
                   <div>
-                    <p className="text-[10px] text-slate-500">Confluence</p>
-                    <p className="text-xs font-semibold text-white">{pick.confluence_score ?? '—'}</p>
+                    <p className="text-[12px] text-slate-500">Confluence</p>
+                    <p className="text-xs font-semibold text-ink">{pick.confluence_score ?? '—'}</p>
                   </div>
                 </div>
 
                 {/* Stop loss / targets */}
                 {(pick.stop_loss || targets.length > 0) && (
-                  <div className="flex items-center gap-3 text-[10px]">
+                  <div className="flex items-center gap-3 text-[12px]">
                     {pick.stop_loss != null && Number.isFinite(Number(pick.stop_loss)) && (
                       <span className="flex items-center gap-1 text-rose-400">
                         <ShieldAlert className="w-3 h-3" />
@@ -196,7 +196,7 @@ export function TodaysPicks({ onSelectStock }: TodaysPicksProps) {
 
                 {/* AI insight */}
                 {pick.ai_insight && (
-                  <p className="text-[10px] text-slate-400 italic line-clamp-2">{pick.ai_insight}</p>
+                  <p className="text-[12px] text-slate-400 line-clamp-2">{pick.ai_insight}</p>
                 )}
               </div>
             );

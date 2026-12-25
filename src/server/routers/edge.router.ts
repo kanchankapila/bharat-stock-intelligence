@@ -5,7 +5,7 @@ import { router, publicProcedure } from '../trpc';
 import { LATEST_COMPLETE_TS_DATE_SQL } from '../technicalSignalsDate';
 import { calendarBlockedUntil, MIN_DATES_RELIABLE, type ForwardTestReport, type PlanLedger } from '../../lib/callState';
 import { parsePythonJson as parsePyJson } from '../parsePythonJson';
-import { istDay } from '../planEvents';
+import { fetchRescaleDays, istDay } from '../planEvents';
 
 // Read-only honesty surfaces (spec 2026-10-08 section 2.D). Nothing here writes or scores.
 
@@ -189,7 +189,7 @@ export const edgeRouter = router({
         ORDER BY computed_at DESC LIMIT ?`, [input.symbol, input.limit]);
       if (plans.length === 0) return { symbol: input.symbol, plans: [], lastBar: null };
       const from = plans[plans.length - 1].computed_at.slice(0, 10);
-      const [bars, outcomes] = await Promise.all([
+      const [bars, outcomes, rescaled] = await Promise.all([
         dbAll<Bar & { close: number | null }>(`
           SELECT CAST(date AS TEXT) AS date, high, low, close FROM stock_ohlcv
           WHERE symbol = ? AND date >= CAST(? AS DATE) ORDER BY date`, [input.symbol, from]),
@@ -199,13 +199,16 @@ export const edgeRouter = router({
           FROM unified_signal_outcomes
           WHERE symbol = ? AND signal_date >= CAST(? AS DATE)
           ORDER BY signal_date DESC, horizon_days`, [input.symbol, from]),
+        fetchRescaleDays(input.symbol, plans.map(p => p.generated_at ?? p.computed_at)),
       ]);
       return {
         symbol: input.symbol,
         lastBar: bars.length ? bars[bars.length - 1] : null,
-        plans: plans.map(p => ({
+        plans: plans.map((p, i) => ({
           ...p,
-          firstTouch: planFirstTouch(p, bars),
+          // A split or bonus rescales the stored bars, not the published levels: every older plan read "stop hit" (AF-20261224-100).
+          firstTouch: rescaled[i] && p.stop_loss != null && p.target_1 != null
+            ? { result: 'RESCALED' as const, date: rescaled[i] } : planFirstTouch(p, bars),
           signalOutcomes: outcomes.filter(o => o.signal_date === p.computed_at.slice(0, 10)),
         })),
       };

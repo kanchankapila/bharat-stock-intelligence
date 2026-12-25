@@ -33,12 +33,12 @@ export const SectorHeatmap: React.FC<{ indexId?: string; className?: string }> =
                 : "bg-rose-500/5 border-rose-500/20 text-rose-400"
             )}
           >
-            <span className="text-[9px] font-black font-display uppercase tracking-widest text-slate-400">{sector.name}</span>
+            <span className="text-[11px] font-bold font-display text-slate-400 sentence">{sector.name}</span>
             <div className="flex items-end justify-between mt-1">
-              <span className="text-base font-black italic tracking-tighter truncate">
+              <span className="text-base font-bold truncate">
                 {sector.change >= 0 ? '+' : ''}{sector.change.toFixed(2)}%
               </span>
-              <span className="text-[7px] font-bold text-slate-500">{sector.stocks}</span>
+              <span className="text-[11px] font-bold text-slate-500">{sector.stocks}</span>
             </div>
           </div>
         ))}
@@ -60,10 +60,10 @@ export const SectorPerformance: React.FC<{ className?: string }> = ({ className 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {sectors.slice(0, 8).map((s: any) => (
           <div key={s.id} className="v1-card p-3 hover:border-slate-700 transition-all">
-            <p className="text-[8px] font-black text-slate-500 font-display uppercase tracking-widest mb-1">{s.shortname}</p>
+            <p className="text-[11px] font-bold text-slate-500 font-display mb-1 sentence">{s.shortname}</p>
             <div className="flex items-center justify-between">
               <p className={cn(
-                "text-base font-black italic tracking-tighter",
+                "text-base font-bold",
                 s.direction === "1" ? "text-emerald-400" : "text-rose-400"
               )}>
                 {s.percentchange}%
@@ -75,7 +75,7 @@ export const SectorPerformance: React.FC<{ className?: string }> = ({ className 
                 {s.direction === "1" ? <TrendingUp className="w-2.5 h-2.5" /> : <TrendingDown className="w-2.5 h-2.5" />}
               </div>
             </div>
-            <p className="text-[7px] text-slate-600 font-bold uppercase mt-1">Cap: ₹{s.mktcap} Cr</p>
+            <p className="text-[11px] text-slate-600 font-bold mt-1 sentence">Cap: ₹{s.mktcap} Cr</p>
           </div>
         ))}
       </div>
@@ -110,16 +110,16 @@ export const SectorAdvanceDecline: React.FC<{ className?: string }> = ({ classNa
           const up = parseFloat(s.changePer ?? '0') >= 0;
           return (
             <div key={s.indexId ?? s.indexName} className="flex items-center gap-3">
-              <span className="text-[10px] font-black font-display uppercase tracking-widest text-slate-400 w-32 truncate shrink-0">
+              <span className="text-[12px] font-bold font-display text-slate-400 w-32 truncate shrink-0 sentence">
                 {s.indexName}
               </span>
               <div className="flex-1 h-2 bg-slate-800 rounded-full overflow-hidden flex">
                 <div className="h-full bg-emerald-500" style={{ width: `${(adv / total) * 100}%` }} />
                 <div className="h-full bg-rose-500" style={{ width: `${(dec / total) * 100}%` }} />
               </div>
-              <span className="text-[10px] font-bold text-emerald-400 w-6 text-right">{adv}</span>
-              <span className="text-[10px] font-bold text-rose-400 w-6 text-right">{dec}</span>
-              <span className={cn("text-[10px] font-black w-14 text-right", up ? "text-emerald-400" : "text-rose-400")}>
+              <span className="text-[12px] font-bold text-emerald-400 w-6 text-right">{adv}</span>
+              <span className="text-[12px] font-bold text-rose-400 w-6 text-right">{dec}</span>
+              <span className={cn("text-[12px] font-bold w-14 text-right", up ? "text-emerald-400" : "text-rose-400")}>
                 {up ? '+' : ''}{s.changePer}%
               </span>
             </div>
@@ -168,7 +168,7 @@ export const SectorConstituents: React.FC<{ onSelectStock?: (symbol: string) => 
         <select
           value={slug}
           onChange={(e) => setSlug(e.target.value)}
-          className="bg-slate-900 border border-slate-800 rounded-lg text-[10px] font-bold text-slate-300 px-2 py-1 outline-none"
+          className="bg-slate-900 border border-slate-800 rounded-lg text-[12px] font-bold text-slate-300 px-2 py-1 outline-none"
         >
           {SECTOR_SLUGS.map((s) => <option key={s.slug} value={s.slug}>{s.label}</option>)}
         </select>
@@ -182,7 +182,7 @@ export const SectorConstituents: React.FC<{ onSelectStock?: (symbol: string) => 
         <div className="overflow-x-auto pt-2">
           <table className="w-full">
             <thead>
-              <tr className="text-[9px] font-black font-display uppercase tracking-widest text-slate-500 border-b border-slate-800/50">
+              <tr className="text-[11px] font-bold font-display text-slate-500 border-b border-slate-800/50 sentence">
                 <th className="text-left pb-2 pr-3">Stock</th>
                 <th className="text-right pb-2 pr-3">Price</th>
                 <th className="text-right pb-2 pr-3">Chg%</th>
@@ -207,9 +207,9 @@ export const SectorConstituents: React.FC<{ onSelectStock?: (symbol: string) => 
                     <td className={cn("py-2 pr-3 text-right text-xs font-bold", up ? "text-emerald-400" : "text-rose-400")}>
                       {up ? '+' : ''}{s.perChange}%
                     </td>
-                    <td className="py-2 pr-3 text-right text-[10px] text-slate-400">{s.marketCap}</td>
-                    <td className="py-2 pr-3 text-right text-[10px] text-slate-400">{s.dividendYield}%</td>
-                    <td className="py-2 text-right text-[9px] font-bold text-slate-400">{s.techTrend ?? '—'}</td>
+                    <td className="py-2 pr-3 text-right text-[12px] text-slate-400">{s.marketCap}</td>
+                    <td className="py-2 pr-3 text-right text-[12px] text-slate-400">{s.dividendYield}%</td>
+                    <td className="py-2 text-right text-[11px] font-bold text-slate-400">{s.techTrend ?? '—'}</td>
                   </tr>
                 );
               })}

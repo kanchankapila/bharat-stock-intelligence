@@ -547,13 +547,14 @@ export async function loadRecentNewsSentiment(asOf: string, days = 2): Promise<M
     const asOfMs = new Date(asOf).getTime();
     const cutoff = new Date(asOfMs - days * 24 * 60 * 60 * 1000).toISOString();
     // Upper-bound by the scan date + 1d so a historical scan never sees news fetched after it
-    // (live scans pass today → this is a no-op).
+    // (live scans pass today → this is a no-op). published_at decides what is recent: every re-fetch of
+    // a listed article advances fetched_at, so alone it kept week-old news in a 2-day window (AF-20261225-31).
     const upper = new Date(asOfMs + 24 * 60 * 60 * 1000).toISOString();
     const rows = await dbAll(`
       SELECT symbols_json, sentiment_score
       FROM news_sentiment_items
-      WHERE fetched_at >= ? AND fetched_at <= ? AND symbols_json IS NOT NULL AND symbols_json != '' AND symbols_json != '[]'
-    `, [cutoff, upper]) as { symbols_json: string; sentiment_score: number }[];
+      WHERE fetched_at >= ? AND fetched_at <= ? AND COALESCE(published_at, fetched_at) >= ? AND symbols_json IS NOT NULL AND symbols_json != '' AND symbols_json != '[]'
+    `, [cutoff, upper, cutoff]) as { symbols_json: string; sentiment_score: number }[];
 
     const symbolScores = new Map<string, number[]>();
     for (const r of rows) {
@@ -658,6 +659,10 @@ export function scoreSignals(
 }
 
 // ─── Signal Detection ─────────────────────────────────────────────────────────
+
+/** Oldest put/call ratio the scan may score, in calendar days. A symbol that leaves F&O, or whose chain
+ *  stops arriving, otherwise keeps its last ratio for ever (AF-20261225-30). */
+export const PCR_MAX_AGE_DAYS = 10;
 
 /** Calendar days of bars the scan loads. WEEK_52_BREAKOUT and NEAR_52W_HIGH need 254 sessions, about
  *  375 calendar days; the earlier 300 held about 205, so neither could ever fire (AF-20261224-110). */
@@ -1303,14 +1308,15 @@ export async function runTechnicalSignalScan(options: {
     // Pre-load latest PCR per symbol once (was an N+1 query inside detectSignals).
     // Bound by scanDate so a historical rescan doesn't pull a PCR snapshot that postdates
     // the date being scanned (mirrors the OHLCV bound just below).
+    const pcrOldest = new Date(Date.parse(scanDate) - PCR_MAX_AGE_DAYS * 86_400_000).toISOString().slice(0, 10);
     const pcrLatestMap = new Map<string, number>();
     (await dbAll(`
       SELECT symbol, pcr FROM (
         SELECT symbol, pcr, ROW_NUMBER() OVER (PARTITION BY symbol ORDER BY date DESC) AS rn
         FROM stock_options_oi
-        WHERE date <= ?
+        WHERE date <= ? AND date >= ?
       ) t WHERE rn = 1
-    `, [scanDate]) as { symbol: string; pcr: number }[]).forEach(r => { if (r.pcr != null) pcrLatestMap.set(r.symbol, r.pcr); });
+    `, [scanDate, pcrOldest]) as { symbol: string; pcr: number }[]).forEach(r => { if (r.pcr != null) pcrLatestMap.set(r.symbol, r.pcr); });
 
     console.log('[SIGNALS] Loading OHLCV data...');
     // Bound by scanDate so a historical scan (options.date in the past) never sees future
@@ -1500,9 +1506,9 @@ export async function runTechnicalSignalScan(options: {
              SELECT symbol, pcr,
                     ROW_NUMBER() OVER (PARTITION BY symbol ORDER BY date DESC) AS rn
              FROM stock_options_oi
-             WHERE date <= ? AND symbol IN (${symbolsInScan.map(() => '?').join(',')})
+             WHERE date <= ? AND date >= ? AND symbol IN (${symbolsInScan.map(() => '?').join(',')})
            ) t WHERE rn = 1`,
-          [scanDate, ...symbolsInScan]
+          [scanDate, pcrOldest, ...symbolsInScan]
         ) as { symbol: string; pcr_oi: number | null; pcr_vol: number | null }[])
       : [];
     const pcrMap = new Map(pcrRows.map(r => [r.symbol, { pcr_oi: r.pcr_oi ?? null, pcr_vol: r.pcr_vol ?? null }]));

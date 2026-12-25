@@ -1,8 +1,8 @@
 # Bharat Stock Intelligence — Claude Instructions
 
 Real-time Indian stock market (NSE/BSE) research and decision-support platform. Express + tRPC
-backend, React 19 + Vite frontend, PostgreSQL/TimescaleDB, BullMQ jobs, 352 non-test Python modules
-in `src/server/` (101 `*_fetcher.py` plus ML engines, jobs and helpers; 970 `.py` files including tests).
+backend, React 19 + Vite frontend, PostgreSQL/TimescaleDB, BullMQ jobs, 354 non-test Python modules
+in `src/server/` (101 `*_fetcher.py` plus ML engines, jobs and helpers; 974 `.py` files including tests).
 
 **Goal:** help one investor decide what to buy, sell or avoid in NSE/BSE cash equities, using the data we collect and methods that
 survive testing. **State (2026-12-21): nothing here has a proven edge after costs.** Work that improves data correctness,
@@ -32,6 +32,7 @@ subagents and hooks: `AGENTS.md`. Services, layout, hook enforcement and full ar
 | a model, a promotion gate, a measurement harness | `.claude/rules/ml-model-bugs.md` |
 | `docs/audit-findings.md` — opening, updating or closing any finding | `.claude/rules/findings-ledger.md` |
 | an unfamiliar trading term (VCP, RRG, BOS, max pain) | `python -m ontology term <term>` from `src/server`: meaning, purpose here, tested verdict, code (data: `src/shared/glossary.json`, also the app's hover text). Longer background: `INDIAN_MARKET_TRADING_KNOWLEDGE.md`, never evidence |
+| any table or column, before using it in SQL, a model or a page | `python -m ontology use "<SQL or file>"` from `src/server`: purpose, grain, unit, traps, and a warning when today's values are joined to past rows (`scripts/sql.py` and the pre-edit hook print the same facts; cloud threads have no hook, so run it) |
 | a module whose purpose is unclear | `python -m ontology term <file>.py`, then its docstring |
 | what the product is for, its audience, page wording | `PRODUCT.md`, then `CONTEXT.md` |
 | **anything** — skim before writing Python or SQL | `.claude/rules/recurring-bugs.md` |
@@ -151,4 +152,5 @@ Before writing any SQL, data pipeline or trading strategy against this database,
 `backend-python/venv/Scripts/python.exe market_semantics/build_data_dictionary.py` after a schema change.
 `market_semantics/semantic_layer.sql` is live as the `semantic` schema (migration `20261213130000_semantic-layer-views`;
 keep the two files byte-identical). Prefer `semantic.*` views over raw tables and always filter symbol plus a date range.
+Every live table is described in `src/server/ontology/dictionary/<table>.json`; correct the entry in the same change when you find it wrong.
 Tables outside that scope: `docs/ontology/ontology.md`.

@@ -12,7 +12,7 @@ import { OptionChainView } from './OptionChainView';
 import { MaxPainAlerts } from './MaxPainAlerts';
 import { EarningsPlaybook } from './EarningsPlaybook';
 import { RolloverPositioningPanel } from './RolloverPositioningPanel';
-import { isNseMarketOpen } from '../lib/timeFormat';
+import { useMarketOpen } from '../lib/useMarketOpen';
 import { AsOfLine } from './AsOfLine';
 import { FnoBanList } from './NseExchangeData';
 import { TermText } from './TermText';
@@ -223,8 +223,8 @@ function cellColor(val: any, fmt: ColFmt): string {
     case 'basis':  return n > 0 ? 'text-emerald-400' : n < 0 ? 'text-rose-400' : 'text-slate-400';
     case 'iv':     return n > 30 ? 'text-amber-400' : n > 20 ? 'text-yellow-400' : 'text-slate-300';
     case 'greek':  return 'text-indigo-300';
-    case 'oi':     return 'text-white font-semibold';
-    default:       return 'text-white';
+    case 'oi':     return 'text-ink font-semibold';
+    default:       return 'text-ink';
   }
 }
 
@@ -287,12 +287,12 @@ const SentimentMeter: React.FC<{ pct: number; bull: number; bear: number; total:
         <div className="flex-1 h-2 bg-slate-800 rounded-full overflow-hidden">
           <div className={cn("h-full rounded-full transition-all", color)} style={{ width: `${pct}%` }} />
         </div>
-        <span className={cn("text-[10px] font-black uppercase", pct >= 60 ? 'text-emerald-400' : pct <= 40 ? 'text-rose-400' : 'text-amber-400')}>{label}</span>
+        <span className={cn("text-[12px] font-bold sentence", pct >= 60 ? 'text-emerald-400' : pct <= 40 ? 'text-rose-400' : 'text-amber-400')}>{label}</span>
       </div>
       <div className="flex gap-3 mt-2">
-        <span className="text-[10px] text-emerald-500 font-black">▲ {bull} Bull</span>
-        <span className="text-[10px] text-rose-500 font-black">▼ {bear} Bear</span>
-        <span className="text-[10px] text-slate-400 font-bold">● {total} Total</span>
+        <span className="text-[12px] text-emerald-500 font-bold">▲ {bull} Bull</span>
+        <span className="text-[12px] text-rose-500 font-bold">▼ {bear} Bear</span>
+        <span className="text-[12px] text-slate-400 font-bold">● {total} Total</span>
       </div>
     </div>
   );
@@ -300,6 +300,7 @@ const SentimentMeter: React.FC<{ pct: number; bull: number; bear: number; total:
 
 // ── Main Component ──────────────────────────────────────────────────────────
 const FnOIntelligenceCenter: React.FC<FnOScannerProps> = ({ onSelectStock }) => {
+  const marketOpen = useMarketOpen();
   const [masterView, setMasterView] = useState<'overview' | 'chain'>('overview');
   const [activeTab, setActiveTab] = useState<'futures' | 'options' | 'maxpain' | 'earnings' | 'rollover'>('futures');
   const [activeScanner, setActiveScanner] = useState<string>('long-build-up');
@@ -404,19 +405,19 @@ const FnOIntelligenceCenter: React.FC<FnOScannerProps> = ({ onSelectStock }) => 
         <div>
           <h1 className="v1-title-page">F&O Intelligence Center</h1>
           <AsOfLine source="Trendlyne F&O scanners (pass-through)" fetchedAt={scannerUpdatedAt} />
-          <p className="text-[10px] font-black text-slate-400 font-display uppercase tracking-widest mt-1 italic">Real-time derivative analytics — {scannerData?.expiry ? `Expiry: ${scannerData.expiry}` : 'Live'}</p>
+          <p className="text-[12px] font-bold text-slate-400 font-display mt-1 sentence">Real-time derivative analytics — {scannerData?.expiry ? `Expiry: ${scannerData.expiry}` : 'Live'}</p>
         </div>
 
         <div className="flex flex-col gap-3 items-end">
           <div className="flex glass border border-slate-800/50 p-1 rounded-2xl">
             <button onClick={() => setMasterView('overview')}
-              className={cn("px-6 py-2.5 rounded-xl text-[10px] font-black font-display uppercase tracking-widest transition-all",
-                masterView === 'overview' ? "bg-slate-700 text-white shadow-lg" : "text-slate-400 hover:text-slate-300")}>
+              className={cn("px-6 py-2.5 rounded-xl text-[12px] font-bold font-display transition-all sentence",
+                masterView === 'overview' ? "bg-slate-700 text-ink" : "text-slate-400 hover:text-slate-300")}>
               Market Overview
             </button>
             <button onClick={() => setMasterView('chain')}
-              className={cn("px-6 py-2.5 rounded-xl text-[10px] font-black font-display uppercase tracking-widest transition-all",
-                masterView === 'chain' ? "bg-indigo-600 text-white shadow-lg shadow-indigo-500/20" : "text-slate-400 hover:text-slate-300")}>
+              className={cn("px-6 py-2.5 rounded-xl text-[12px] font-bold font-display transition-all sentence",
+                masterView === 'chain' ? "bg-indigo-600 text-white" : "text-slate-400 hover:text-slate-300")}>
               Option Chain
             </button>
           </div>
@@ -425,28 +426,28 @@ const FnOIntelligenceCenter: React.FC<FnOScannerProps> = ({ onSelectStock }) => 
             <div className="flex flex-col gap-3 items-end">
               <div className="flex flex-wrap glass border border-slate-800/50 p-1 rounded-2xl gap-1">
                 <button onClick={() => { setActiveTab('futures'); setActiveScanner('long-build-up'); }}
-                  className={cn("px-4 py-2 rounded-xl text-[10px] font-black font-display uppercase tracking-widest transition-all",
-                    activeTab === 'futures' ? "bg-indigo-600 text-white shadow-lg shadow-indigo-500/20" : "text-slate-400 hover:text-slate-300")}>
+                  className={cn("px-4 py-2 rounded-xl text-[12px] font-bold font-display transition-all sentence",
+                    activeTab === 'futures' ? "bg-indigo-600 text-white" : "text-slate-400 hover:text-slate-300")}>
                   Futures
                 </button>
                 <button onClick={() => { setActiveTab('options'); setActiveScanner('oi-gainers-call'); }}
-                  className={cn("px-4 py-2 rounded-xl text-[10px] font-black font-display uppercase tracking-widest transition-all",
-                    activeTab === 'options' ? "bg-indigo-600 text-white shadow-lg shadow-indigo-500/20" : "text-slate-400 hover:text-slate-300")}>
+                  className={cn("px-4 py-2 rounded-xl text-[12px] font-bold font-display transition-all sentence",
+                    activeTab === 'options' ? "bg-indigo-600 text-white" : "text-slate-400 hover:text-slate-300")}>
                   Options
                 </button>
                 <button onClick={() => { setActiveTab('maxpain'); }}
-                  className={cn("px-4 py-2 rounded-xl text-[10px] font-black font-display uppercase tracking-widest transition-all",
-                    activeTab === 'maxpain' ? "bg-rose-600 text-white shadow-lg shadow-rose-500/20" : "text-slate-400 hover:text-slate-300")}>
+                  className={cn("px-4 py-2 rounded-xl text-[12px] font-bold font-display transition-all sentence",
+                    activeTab === 'maxpain' ? "bg-rose-600 text-white" : "text-slate-400 hover:text-slate-300")}>
                   Max Pain Magnet
                 </button>
                 <button onClick={() => { setActiveTab('earnings'); }}
-                  className={cn("px-4 py-2 rounded-xl text-[10px] font-black font-display uppercase tracking-widest transition-all",
-                    activeTab === 'earnings' ? "bg-amber-600 text-white shadow-lg shadow-amber-500/20" : "text-slate-400 hover:text-slate-300")}>
+                  className={cn("px-4 py-2 rounded-xl text-[12px] font-bold font-display transition-all sentence",
+                    activeTab === 'earnings' ? "bg-amber-600 text-white" : "text-slate-400 hover:text-slate-300")}>
                   Earnings Skew
                 </button>
                 <button onClick={() => { setActiveTab('rollover'); }}
-                  className={cn("px-4 py-2 rounded-xl text-[10px] font-black font-display uppercase tracking-widest transition-all",
-                    activeTab === 'rollover' ? "bg-sky-600 text-white shadow-lg shadow-sky-500/20" : "text-slate-400 hover:text-slate-300")}>
+                  className={cn("px-4 py-2 rounded-xl text-[12px] font-bold font-display transition-all sentence",
+                    activeTab === 'rollover' ? "bg-sky-600 text-white" : "text-slate-400 hover:text-slate-300")}>
                   Rollover Positioning
                 </button>
               </div>
@@ -454,8 +455,8 @@ const FnOIntelligenceCenter: React.FC<FnOScannerProps> = ({ onSelectStock }) => 
                 <div className="flex glass border border-slate-800/50 p-1 rounded-xl gap-0.5">
                   {(['all', 'index', 'stock'] as const).map(t => (
                     <button key={t} onClick={() => setInstType(t)}
-                      className={cn("px-4 py-1.5 rounded-lg text-[10px] font-black font-display uppercase tracking-widest transition-all",
-                        instType === t ? "bg-slate-700 text-white" : "text-slate-400 hover:text-slate-400")}>
+                      className={cn("px-4 py-1.5 rounded-lg text-[12px] font-bold font-display transition-all sentence",
+                        instType === t ? "bg-slate-700 text-ink" : "text-slate-400 hover:text-slate-400")}>
                       {t === 'all' ? 'All' : t === 'index' ? 'Indices' : 'Stocks'}
                     </button>
                   ))}
@@ -492,12 +493,12 @@ const FnOIntelligenceCenter: React.FC<FnOScannerProps> = ({ onSelectStock }) => 
             BUILDUP_META[intel.dominantBuildup]?.signal === 'bullish' ? 'v1-card-up' :
             BUILDUP_META[intel.dominantBuildup]?.signal === 'bearish' ? 'v1-card-down' : 'v1-card-neutral')}>
             <p className="v1-data-label mb-1">Dominant Buildup</p>
-            <p className={cn("text-sm font-black uppercase italic",
+            <p className={cn("text-sm font-bold sentence",
               BUILDUP_META[intel.dominantBuildup]?.signal === 'bullish' ? 'text-emerald-400' :
               BUILDUP_META[intel.dominantBuildup]?.signal === 'bearish' ? 'text-rose-400' : 'text-amber-400')}>
               {intel.dominantBuildup}
             </p>
-            <p className="text-[10px] text-slate-400 font-bold mt-1 font-display uppercase tracking-widest">
+            <p className="text-[12px] text-slate-400 font-bold mt-1 font-display sentence">
               {BUILDUP_META[intel.dominantBuildup]?.signal === 'bullish' ? '→ Smart money accumulating' :
                BUILDUP_META[intel.dominantBuildup]?.signal === 'bearish' ? '→ Distribution underway' : '→ Mixed signals'}
             </p>
@@ -510,7 +511,7 @@ const FnOIntelligenceCenter: React.FC<FnOScannerProps> = ({ onSelectStock }) => 
                 intel.avgOIChg >= 0 ? 'text-emerald-400' : 'text-rose-400')}>
                 {intel.avgOIChg >= 0 ? '+' : ''}{intel.avgOIChg.toFixed(1)}%
               </p>
-              <p className="text-[10px] text-slate-400 font-bold mt-1 font-display uppercase tracking-widest">
+              <p className="text-[12px] text-slate-400 font-bold mt-1 font-display sentence">
                 {Math.abs(intel.avgOIChg) > 20 ? 'Aggressive' : Math.abs(intel.avgOIChg) > 10 ? 'Moderate' : 'Mild'} flow
               </p>
             </div>
@@ -523,7 +524,7 @@ const FnOIntelligenceCenter: React.FC<FnOScannerProps> = ({ onSelectStock }) => 
                 intel.avgIV > 30 ? 'text-amber-400' : intel.avgIV > 20 ? 'text-yellow-400' : 'text-slate-300')}>
                 {intel.avgIV.toFixed(1)}%
               </p>
-              <p className={cn("text-[10px] font-bold mt-1 font-display uppercase tracking-widest",
+              <p className={cn("text-[12px] font-bold mt-1 font-display sentence",
                 intel.avgIVChg != null && intel.avgIVChg > 0 ? 'text-amber-500' : 'text-slate-400')}>
                 {intel.avgIVChg != null ? `${intel.avgIVChg >= 0 ? '+' : ''}${intel.avgIVChg.toFixed(1)}% vs prev` : 'Implied Volatility'}
               </p>
@@ -549,18 +550,17 @@ const FnOIntelligenceCenter: React.FC<FnOScannerProps> = ({ onSelectStock }) => 
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5">
-                    <p className={cn("text-[11px] font-black uppercase tracking-tight truncate",
-                      activeScanner === s.id ? "text-white" : "text-slate-400")}>{s.name}</p>
-                    <span className={cn("text-[7px] font-black px-1 py-0.5 rounded uppercase flex-shrink-0",
+                    <p className={cn("text-[12.5px] font-bold tracking-tight truncate sentence",
+                      activeScanner === s.id ? "text-ink" : "text-slate-400")}>{s.name}</p>
+                    <span className={cn("text-[11px] font-bold px-1 py-0.5 rounded flex-shrink-0 sentence",
                       s.sentiment === 'bullish' ? 'bg-emerald-500/10 text-emerald-500' :
                       s.sentiment === 'bearish' ? 'bg-rose-500/10 text-rose-500' : 'bg-slate-800 text-slate-400')}>
                       {s.sentiment}
                     </span>
                   </div>
-                  <p className="text-[9.5px] font-bold text-slate-400 font-display uppercase tracking-widest mt-0.5 leading-tight">{s.desc}</p>
+                  <p className="text-[11px] font-bold text-slate-400 font-display sentence mt-0.5 leading-tight">{s.desc}</p>
                 </div>
               </div>
-              {activeScanner === s.id && <div className="absolute right-0 top-0 bottom-0 w-1 bg-indigo-500" />}
             </button>
           ))}
         </div>
@@ -572,22 +572,22 @@ const FnOIntelligenceCenter: React.FC<FnOScannerProps> = ({ onSelectStock }) => 
               {isLoading ? (
                 <div className="py-48 flex flex-col items-center justify-center space-y-4">
                   <div className="w-8 h-8 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" />
-                  <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] animate-pulse">Scanning F&O Universe...</p>
+                  <p className="text-[12px] font-bold text-slate-400 animate-pulse sentence">Scanning F&O Universe...</p>
                 </div>
               ) : rows.length > 0 ? (
                 <table className="w-full text-left border-collapse">
                   <thead>
                     <tr className="bg-slate-900/60">
-                      <th className="px-5 py-3.5 font-black text-[10px] text-slate-400 font-display uppercase tracking-widest border-b border-slate-800/50">Asset</th>
+                      <th className="px-5 py-3.5 font-bold text-[12px] text-slate-400 font-display border-b border-slate-800/50 sentence">Asset</th>
                       {isOptions && (
-                        <th className="px-3 py-3.5 font-black text-[10px] text-slate-400 font-display uppercase tracking-widest border-b border-slate-800/50 text-center">Type</th>
+                        <th className="px-3 py-3.5 font-bold text-[12px] text-slate-400 font-display border-b border-slate-800/50 text-center sentence">Type</th>
                       )}
                       {resolvedCols.map(({ def }) => (
-                        <th key={def.label} className="px-5 py-3.5 font-black text-[10px] text-slate-400 font-display uppercase tracking-widest border-b border-slate-800/50 text-right"><TermText>{def.label}</TermText></th>
+                        <th key={def.label} className="px-5 py-3.5 font-bold text-[12px] text-slate-400 font-display border-b border-slate-800/50 text-right sentence"><TermText>{def.label}</TermText></th>
                       ))}
-                      <th className="px-3 py-3.5 font-black text-[10px] text-slate-400 font-display uppercase tracking-widest border-b border-slate-800/50 text-center"><TermText>OI Flow</TermText></th>
-                      <th className="px-4 py-3.5 font-black text-[10px] text-slate-400 font-display uppercase tracking-widest border-b border-slate-800/50 text-center">Signal</th>
-                      <th className="px-4 py-3.5 font-black text-[10px] text-slate-400 font-display uppercase tracking-widest border-b border-slate-800/50 text-right">Go</th>
+                      <th className="px-3 py-3.5 font-bold text-[12px] text-slate-400 font-display border-b border-slate-800/50 text-center sentence"><TermText>OI Flow</TermText></th>
+                      <th className="px-4 py-3.5 font-bold text-[12px] text-slate-400 font-display border-b border-slate-800/50 text-center sentence">Signal</th>
+                      <th className="px-4 py-3.5 font-bold text-[12px] text-slate-400 font-display border-b border-slate-800/50 text-right sentence">Go</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-800/30">
@@ -621,16 +621,16 @@ const FnOIntelligenceCenter: React.FC<FnOScannerProps> = ({ onSelectStock }) => 
                                  <Activity className="w-3 h-3 text-slate-400" />}
                               </div>
                               <div>
-                                <p className="text-[11px] font-black text-white group-hover:text-indigo-400 transition-colors uppercase italic leading-none">{stockInfo?.name}</p>
+                                <p className="text-[12.5px] font-bold text-ink group-hover:text-indigo-400 transition-colors leading-none sentence">{stockInfo?.name}</p>
                                 {isOptions && strikePrice != null ? (
                                   <div className="flex items-center gap-1 mt-0.5">
-                                    <p className="text-[10px] text-slate-400 font-bold">₹{strikePrice.toLocaleString('en-IN')}</p>
+                                    <p className="text-[12px] text-slate-400 font-bold">₹{strikePrice.toLocaleString('en-IN')}</p>
                                     {moneyness && (
-                                      <span className={cn("text-[7px] font-black px-1 py-0.5 rounded", moneyness.cls)}>{moneyness.label}</span>
+                                      <span className={cn("text-[11px] font-bold px-1 py-0.5 rounded", moneyness.cls)}>{moneyness.label}</span>
                                     )}
                                   </div>
                                 ) : (
-                                  <p className="text-[10px] text-slate-400 font-bold font-display uppercase tracking-widest mt-0.5">{nseCode}</p>
+                                  <p className="text-[12px] text-slate-400 font-bold font-display sentence mt-0.5">{nseCode}</p>
                                 )}
                               </div>
                             </div>
@@ -638,7 +638,7 @@ const FnOIntelligenceCenter: React.FC<FnOScannerProps> = ({ onSelectStock }) => 
 
                           {isOptions && optType && (
                             <td className="px-3 py-3.5 text-center">
-                              <span className={cn("px-1.5 py-0.5 rounded text-[9.5px] font-black uppercase",
+                              <span className={cn("px-1.5 py-0.5 rounded text-[11px] font-bold sentence",
                                 optType === 'Call' ? "bg-emerald-500/10 text-emerald-400" : "bg-rose-500/10 text-rose-400")}>
                                 {optType === 'Call' ? 'CE' : 'PE'}
                               </span>
@@ -650,7 +650,7 @@ const FnOIntelligenceCenter: React.FC<FnOScannerProps> = ({ onSelectStock }) => 
                             const formatted = formatCell(val, def.fmt);
                             const color = cellColor(val, def.fmt);
                             return (
-                              <td key={def.label} className={cn("px-5 py-3.5 text-right text-[10px] tabular-nums font-medium", color)}>
+                              <td key={def.label} className={cn("px-5 py-3.5 text-right text-[12px] tabular-nums font-medium", color)}>
                                 {formatted}
                               </td>
                             );
@@ -662,7 +662,7 @@ const FnOIntelligenceCenter: React.FC<FnOScannerProps> = ({ onSelectStock }) => 
                               <div className="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
                                 <div className={cn("h-full rounded-full", barColor)} style={{ width: `${barWidth}%` }} />
                               </div>
-                              <span className={cn("text-[9.5px] font-black tabular-nums",
+                              <span className={cn("text-[11px] font-bold tabular-nums",
                                 oiChgVal >= 0 ? 'text-emerald-500' : 'text-rose-500')}>
                                 {oiChgVal >= 0 ? '+' : ''}{oiChgVal.toFixed(1)}%
                               </span>
@@ -672,7 +672,7 @@ const FnOIntelligenceCenter: React.FC<FnOScannerProps> = ({ onSelectStock }) => 
                           {/* Signal badge */}
                           <td className="px-4 py-3.5 text-center">
                             {buildup ? (
-                              <span className={cn("px-2 py-0.5 rounded-full text-[7px] font-black uppercase whitespace-nowrap border",
+                              <span className={cn("px-2 py-0.5 rounded-full text-[11px] font-bold whitespace-nowrap border sentence",
                                 buildupMeta?.color || 'bg-slate-800 text-slate-400 border-slate-800/30')}>
                                 {buildupMeta?.icon} {buildup}
                               </span>
@@ -682,7 +682,7 @@ const FnOIntelligenceCenter: React.FC<FnOScannerProps> = ({ onSelectStock }) => 
                           <td className="px-4 py-3.5 text-right">
                             <button
                               onClick={e => { e.stopPropagation(); onSelectStock(nseCode); }}
-                              className="p-1.5 glass border border-slate-800/50 rounded-lg text-slate-400 hover:text-white hover:border-slate-600 transition-all">
+                              className="p-1.5 glass border border-slate-800/50 rounded-lg text-slate-400 hover:text-ink hover:border-slate-600 transition-all">
                               <ChevronRight className="w-3.5 h-3.5" />
                             </button>
                           </td>
@@ -694,10 +694,10 @@ const FnOIntelligenceCenter: React.FC<FnOScannerProps> = ({ onSelectStock }) => 
               ) : (
                 <div className="py-24 text-center">
                   <AlertTriangle className="w-8 h-8 text-slate-200 mx-auto mb-4" />
-                  <p className="text-[10px] font-black text-slate-400 font-display uppercase tracking-widest">
-                    {isNseMarketOpen()
+                  <p className="text-[12px] font-bold text-slate-400 font-display sentence">
+                    {marketOpen
                       ? 'No signals match this filter right now — try a different scanner'
-                      : 'No signals — NSE market is closed (09:15–15:30 IST, Mon–Fri)'}
+                      : 'No signals — the market is closed'}
                   </p>
                 </div>
               )}
@@ -712,7 +712,7 @@ const FnOIntelligenceCenter: React.FC<FnOScannerProps> = ({ onSelectStock }) => 
                 <Eye className="w-3 h-3 text-indigo-400" />
                 <h4 className="v1-title-card italic">Live Market Read</h4>
               </div>
-              <p className="text-[11px] text-slate-400 leading-relaxed font-medium relative z-10 italic">
+              <p className="text-[12.5px] text-slate-400 leading-relaxed font-medium relative z-10">
                 "{expertCommentary}"
               </p>
             </div>
@@ -723,7 +723,7 @@ const FnOIntelligenceCenter: React.FC<FnOScannerProps> = ({ onSelectStock }) => 
                 <Target className="w-3 h-3 text-emerald-400" />
                 <h4 className="v1-title-card italic">Strategy Playbook</h4>
               </div>
-              <p className="text-[11px] text-slate-400 leading-relaxed font-medium relative z-10 italic">
+              <p className="text-[12.5px] text-slate-400 leading-relaxed font-medium relative z-10">
                 {strategyNote}
               </p>
             </div>

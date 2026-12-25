@@ -17,12 +17,12 @@ interface ScoreRadialProps {
 }
 
 const TIER_COLORS: Record<ScoreTier, { bg: string; text: string; hex: string }> = {
-  elite:    { bg: 'bg-emerald-500/10', text: 'text-emerald-300', hex: '#10b981' },
-  high:     { bg: 'bg-sky-500/10',    text: 'text-sky-300',    hex: '#06b6d4' },
-  medium:   { bg: 'bg-amber-500/10',  text: 'text-amber-300',  hex: '#f59e0b' },
-  low:      { bg: 'bg-orange-500/10', text: 'text-orange-300', hex: '#ea580c' },
-  marginal: { bg: 'bg-slate-500/10',  text: 'text-slate-400',  hex: '#647486' },
-  neutral:  { bg: 'bg-indigo-500/10', text: 'text-indigo-300', hex: '#4f46e5' },
+  elite:    { bg: 'bg-emerald-500/10', text: 'text-emerald-300', hex: '#15794c' },
+  high:     { bg: 'bg-sky-500/10',    text: 'text-sky-300',    hex: '#0e7c86' },
+  medium:   { bg: 'bg-amber-500/10',  text: 'text-amber-300',  hex: '#9a620f' },
+  low:      { bg: 'bg-orange-500/10', text: 'text-orange-300', hex: '#b4531a' },
+  marginal: { bg: 'bg-slate-500/10',  text: 'text-slate-400',  hex: '#5a6973' },
+  neutral:  { bg: 'bg-indigo-500/10', text: 'text-indigo-300', hex: '#0b5c73' },
 };
 
 const tierFromScore = (score: number): ScoreTier => {
@@ -77,7 +77,7 @@ export const ScoreRadial: React.FC<ScoreRadialProps> = ({
             cy={center}
             r={radius}
             fill="transparent"
-            stroke="rgba(255,255,255,0.04)"
+            stroke="rgba(19,33,43,0.04)"
             strokeWidth={strokeWidth}
           />
         )}

@@ -2,11 +2,10 @@ import React from 'react';
 import { Activity, ArrowUpRight, ShieldCheck, DollarSign } from 'lucide-react';
 import { trpc } from '../lib/trpc';
 
-const FONT_DISPLAY = "'Archivo', sans-serif";
-const FONT_MONO = "'IBM Plex Mono', monospace";
-const amber = '#f97316';
-const emerald = '#22c55e';
-const rose = '#ef4444';
+const FONT_DISPLAY = "var(--font-sans)";
+const FONT_MONO = "var(--font-data)";
+const amber = '#b4531a';
+const emerald = '#15794c';
 
 export const V1SmartMoneyFlowWidget: React.FC<{
   onSelectStock: (symbol: string) => void;
@@ -17,13 +16,13 @@ export const V1SmartMoneyFlowWidget: React.FC<{
   const instList = flows?.data?.institutionalDetails ?? [];
 
   return (
-    <div className="glass border border-slate-800/50 rounded-xl p-4 shadow-md space-y-3">
+    <div className="glass border border-slate-800/50 rounded-xl p-4 space-y-3">
       {/* Title */}
       <div className="flex items-center justify-between border-b border-slate-800/60 pb-2">
         <div className="flex items-center gap-2">
           <DollarSign size={16} style={{ color: emerald }} />
-          <span style={{ fontFamily: FONT_MONO, fontSize: 10, letterSpacing: 2, color: emerald, textTransform: 'uppercase' }}>
-            INSTITUTIONAL & SMART MONEY MONITOR
+          <span style={{ fontFamily: FONT_MONO, fontSize: 12, color: emerald, textTransform: 'sentence' }}>
+            Institutional & smart money monitor
           </span>
         </div>
       </div>
@@ -36,14 +35,14 @@ export const V1SmartMoneyFlowWidget: React.FC<{
           return (
             <div key={idx} className="p-2.5 rounded-lg bg-slate-900/60 border border-slate-800 flex flex-col justify-between">
               <div className="flex items-center justify-between">
-                <span style={{ fontFamily: FONT_MONO, fontSize: 9, color: '#94a3b8' }}>{item.category}</span>
-                <span style={{ fontFamily: FONT_MONO, fontSize: 8, color: '#64748b' }}>{item.date}</span>
+                <span style={{ fontFamily: FONT_MONO, fontSize: 11, color: '#4a5a65' }}>{item.category}</span>
+                <span style={{ fontFamily: FONT_MONO, fontSize: 11, color: '#5a6973' }}>{item.date}</span>
               </div>
               <div className="mt-1">
                 <div style={{ fontFamily: FONT_MONO, fontSize: 14, fontWeight: 700 }} className={isPos ? 'text-emerald-400' : 'text-rose-400'}>
                   {isPos ? '+' : ''}{item.netBuySell} Cr
                 </div>
-                <div style={{ fontFamily: FONT_MONO, fontSize: 8, color: '#64748b' }}>
+                <div style={{ fontFamily: FONT_MONO, fontSize: 11, color: '#5a6973' }}>
                   Buy: ₹{item.buyValue}Cr | Sell: ₹{item.sellValue}Cr
                 </div>
               </div>
@@ -54,8 +53,8 @@ export const V1SmartMoneyFlowWidget: React.FC<{
 
       {/* High Delivery / Smart Money Picks */}
       <div>
-        <div style={{ fontFamily: FONT_MONO, fontSize: 9, color: amber, letterSpacing: 1 }} className="mb-2 uppercase">
-          HIGH DELIVERY & QUANT QUALITY PICKS
+        <div style={{ fontFamily: FONT_MONO, fontSize: 11, color: amber }} className="mb-2 sentence">
+          High delivery & quant quality picks
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
           {topPicks?.slice(0, 6).map((stock: any) => (
@@ -65,16 +64,16 @@ export const V1SmartMoneyFlowWidget: React.FC<{
               className="p-2 rounded bg-slate-900/40 border border-slate-800/80 hover:border-emerald-500/40 transition-colors cursor-pointer"
             >
               <div className="flex items-center justify-between">
-                <span style={{ fontFamily: FONT_DISPLAY, fontSize: 12, fontWeight: 700, color: '#f1f5f9' }}>
+                <span style={{ fontFamily: FONT_DISPLAY, fontSize: 13, fontWeight: 700, color: '#13212b' }}>
                   {stock.symbol}
                 </span>
                 <ArrowUpRight size={12} className="text-emerald-400" />
               </div>
               <div className="flex items-baseline justify-between mt-1">
-                <span style={{ fontFamily: FONT_MONO, fontSize: 11, color: '#cbd5e1' }}>
+                <span style={{ fontFamily: FONT_MONO, fontSize: 12.5, color: '#2f414d' }}>
                   {stock.timeframe ? stock.timeframe : 'SWING'}
                 </span>
-                <span style={{ fontFamily: FONT_MONO, fontSize: 9, color: emerald }}>
+                <span style={{ fontFamily: FONT_MONO, fontSize: 11, color: emerald }}>
                   Score {stock.score ?? 85}
                 </span>
               </div>

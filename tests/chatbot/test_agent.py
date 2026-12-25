@@ -248,7 +248,7 @@ def _stock_prompt(monkeypatch, news_count=8):
     }
     for name, value in payloads.items():
         monkeypatch.setattr(agent, name, lambda *a, _v=value, **k: _v)
-    monkeypatch.setattr(agent, "ontology_context", lambda *a, **k: {"pack": "o" * 3200})
+    monkeypatch.setattr(agent, "ontology_context", lambda _q, max_chars: {"pack": "o" * max_chars})
     monkeypatch.setattr(agent, "get_llm", lambda: None)
     seen = []
     monkeypatch.setattr(agent, "invoke_with_retry",
@@ -268,6 +268,22 @@ def test_stock_prompt_fits_the_local_model(monkeypatch):
     assert '"total":35' in prompt and "Screener number 34 " not in prompt
     assert "failing-check" in prompt and "passing-check-0" not in prompt
     assert "component:8" in prompt, "the evidence rows must survive the trim, not be cut off the end"
+
+
+def test_prompt_says_what_the_tables_it_read_hold(monkeypatch):
+    prompt = _stock_prompt(monkeypatch)
+    meaning = prompt.split("### What the tables below hold")[1].split("### Fundamentals")[0]
+    for table in ("stock_fundamentals:", "unified_recommendations:", "quant_scores:"):
+        assert table in meaning
+    assert "Fractions, not percent" in meaning or "Overwritten" in meaning
+
+
+def test_guardrails_survive_the_smaller_pack_that_makes_room_for_the_table_notes():
+    import agent
+    from ontology import ai
+    report = ai.context_report(ai._default_ontology(), "stock profile of TCS",
+                               max_chars=agent.ONTOLOGY_CHARS - 1400)
+    assert report["guardrails_present"]
 
 
 def test_long_signal_reasons_do_not_push_later_sections_off_the_end(monkeypatch):

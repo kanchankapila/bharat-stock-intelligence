@@ -73,21 +73,21 @@ export const GlobalMarkets: React.FC<{ className?: string }> = ({ className }) =
               animate={{ opacity: 1, scale: 1 }}
               whileHover={{ scale: 1.02, translateY: -2 }}
               className={cn(
-                "p-2 rounded-xl border bg-slate-950/50 backdrop-blur-sm transition-all group cursor-default",
-                isUp ? "border-emerald-500/20 hover:border-emerald-500/40 shadow-[0_0_15px_rgba(16,185,129,0.05)]" : "border-rose-500/20 hover:border-rose-500/40 shadow-[0_0_15px_rgba(244,63,94,0.05)]"
+                "p-2 rounded-xl border bg-slate-950/50 transition-all group cursor-default",
+                isUp ? "border-emerald-500/20 hover:border-emerald-500/40" : "border-rose-500/20 hover:border-rose-500/40"
               )}
             >
               <div className="flex justify-between items-start mb-2">
-                <span className="text-[9px] font-black text-slate-500 font-display uppercase tracking-widest truncate pr-2">
+                <span className="text-[11px] font-bold text-slate-500 font-display truncate pr-2 sentence">
                   {idx.name}
                 </span>
-                <span className="text-[7px] font-bold text-slate-700 bg-slate-900 px-1.5 py-0.5 rounded uppercase shrink-0">
+                <span className="text-[11px] font-bold text-slate-200 bg-slate-900 px-1.5 py-0.5 rounded shrink-0 sentence">
                   {idx.region}
                 </span>
               </div>
               
               <div className="mb-1.5">
-                <span className="v1-data-value text-sm text-white">
+                <span className="v1-data-value text-sm text-ink">
                   {idx.price}
                 </span>
               </div>
@@ -95,7 +95,7 @@ export const GlobalMarkets: React.FC<{ className?: string }> = ({ className }) =
               {(() => {
                 const tz = lookupExchangeTimeZone(idx.name) ?? lookupExchangeTimeZone(idx.region);
                 return tz ? (
-                  <div className="text-[9px] font-bold text-slate-500 font-data uppercase tracking-wide mb-1">
+                  <div className="text-[11px] font-bold text-slate-500 font-data mb-1 sentence">
                     {currentTimeInZone(tz)} local
                   </div>
                 ) : null;
@@ -113,7 +113,7 @@ export const GlobalMarkets: React.FC<{ className?: string }> = ({ className }) =
         })}
       </div>
       <div className="mt-2 pt-2 border-t border-slate-800/50">
-          <p className="text-[9px] font-black text-slate-500 uppercase tracking-[0.2em] mb-2 text-center">Extended Market Insight</p>
+          <p className="text-[11px] font-bold text-slate-500 mb-2 text-center sentence">Extended Market Insight</p>
           <GlobalMarketCards />
       </div>
     </Card>

@@ -51,7 +51,7 @@ export const IndicesPage: React.FC<{
       <div className="v1-header">
         <div className="v1-header-left">
           <h1 className="v1-title-page">Market Indices</h1>
-          <p className="text-[10px] font-black font-display uppercase tracking-widest text-slate-400">Live Indian Market Intelligence — Click any index for details</p>
+          <p className="text-[12px] font-bold font-display text-slate-400 sentence">Live Indian Market Intelligence — Click any index for details</p>
         </div>
       </div>
 
@@ -59,31 +59,31 @@ export const IndicesPage: React.FC<{
         <div className="v1-card p-4">
           <div className="flex items-center gap-2 mb-4">
             <Activity className="w-4 h-4 text-purple-400" />
-            <h2 className="text-sm font-black text-white font-display uppercase tracking-widest">Market Breadth (Advance/Decline)</h2>
+            <h2 className="text-sm font-bold text-ink font-display sentence">Market Breadth (Advance/Decline)</h2>
           </div>
           <div className="h-48 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={advDecData.data} margin={{ top: 5, right: 0, left: 0, bottom: 0 }}>
                 <defs>
                   <linearGradient id="colorAdv" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#10b981" stopOpacity={0.3}/>
-                    <stop offset="95%" stopColor="#10b981" stopOpacity={0}/>
+                    <stop offset="5%" stopColor="#15794c" stopOpacity={0.3}/>
+                    <stop offset="95%" stopColor="#15794c" stopOpacity={0}/>
                   </linearGradient>
                   <linearGradient id="colorDec" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#f43f5e" stopOpacity={0.3}/>
-                    <stop offset="95%" stopColor="#f43f5e" stopOpacity={0}/>
+                    <stop offset="5%" stopColor="#bd3529" stopOpacity={0.3}/>
+                    <stop offset="95%" stopColor="#bd3529" stopOpacity={0}/>
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#ffffff10" vertical={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#13212b10" vertical={false} />
                 <XAxis dataKey="time" hide />
                 <YAxis hide domain={['auto', 'auto']} />
                 <Tooltip 
-                  contentStyle={{ backgroundColor: '#0f172a', borderColor: '#1e293b', borderRadius: '0.5rem', fontSize: '10px' }}
+                  contentStyle={{ backgroundColor: '#ffffff', borderColor: '#dde5e9', borderRadius: '0.5rem', fontSize: '10px' }}
                   labelFormatter={() => ''}
                   formatter={(value, name) => [value, name === 'advances' ? 'Advances' : 'Declines']}
                 />
-                <Area type="monotone" dataKey="advances" stroke="#10b981" fillOpacity={1} fill="url(#colorAdv)" />
-                <Area type="monotone" dataKey="declines" stroke="#f43f5e" fillOpacity={1} fill="url(#colorDec)" />
+                <Area type="monotone" dataKey="advances" stroke="#15794c" fillOpacity={1} fill="url(#colorAdv)" />
+                <Area type="monotone" dataKey="declines" stroke="#bd3529" fillOpacity={1} fill="url(#colorDec)" />
               </AreaChart>
             </ResponsiveContainer>
           </div>
@@ -92,7 +92,7 @@ export const IndicesPage: React.FC<{
 
       {indicesList.map(group => (
         <div key={group.name}>
-          <h2 className="text-[10px] font-black font-display uppercase tracking-widest text-slate-400 mb-4 pl-1">{group.name}</h2>
+          <h2 className="text-[12px] font-bold font-display text-slate-400 mb-4 pl-1 sentence">{group.name}</h2>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
             {group.list
               .filter((idx: any) => idx.name)
@@ -108,15 +108,15 @@ export const IndicesPage: React.FC<{
                     whileTap={{ scale: 0.98 }}
                     className={cn(
                       up ? "v1-card-up" : "v1-card-down",
-                      "p-4 text-left transition-all hover:shadow-lg group",
+                      "p-4 text-left transition-all group",
                       up ? "hover:border-emerald-500/50" : "hover:border-rose-500/50"
                     )}
                   >
-                    <p className="text-[10px] font-black font-display uppercase tracking-widest text-slate-400 mb-2 group-hover:text-slate-400 transition-colors line-clamp-2 leading-relaxed">
+                    <p className="text-[12px] font-bold font-display text-slate-400 mb-2 group-hover:text-slate-400 transition-colors line-clamp-2 leading-relaxed sentence">
                       {idx.name}
                     </p>
-                    <p className="text-base font-black text-white tabular-nums mb-1">{idx.value}</p>
-                    <div className={cn("flex items-center gap-1 text-[10px] font-black", up ? "text-emerald-400" : "text-rose-400")}>
+                    <p className="text-base font-bold text-ink tabular-nums mb-1">{idx.value}</p>
+                    <div className={cn("flex items-center gap-1 text-[12px] font-bold", up ? "text-emerald-400" : "text-rose-400")}>
                       {up ? <ArrowUpRight className="w-3 h-3" /> : <ArrowDownRight className="w-3 h-3" />}
                       {up ? '+' : ''}{idx.change} ({up ? '+' : ''}{changePct.toFixed(2)}%)
                     </div>

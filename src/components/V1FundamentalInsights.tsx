@@ -85,10 +85,10 @@ export const V1FundamentalInsights: React.FC<{ symbol: string }> = ({ symbol }) 
             <div key={ratio.label} className="p-4 glass border border-slate-800/50 rounded-2xl">
                <div className="flex justify-between items-start mb-2">
                   <ratio.icon className="w-4 h-4 text-blue-400" />
-                  <span className="text-[8px] font-black text-slate-400 font-display uppercase tracking-widest border border-slate-800/50 px-1.5 py-0.5 rounded">Ratios</span>
+                  <span className="text-[11px] font-bold text-slate-400 font-display sentence border border-slate-800/50 px-1.5 py-0.5 rounded">Ratios</span>
                </div>
-               <p className="text-[9px] font-black text-slate-400 font-display uppercase tracking-widest">{ratio.label}</p>
-               <p className="text-xl font-black text-white italic tracking-tighter mt-1">{getRatio(ratio.name, (ratio as any).fallbacks)}</p>
+               <p className="text-[11px] font-bold text-slate-400 font-display sentence">{ratio.label}</p>
+               <p className="text-xl font-bold text-ink mt-1">{getRatio(ratio.name, (ratio as any).fallbacks)}</p>
             </div>
           ))}
        </div>
@@ -104,20 +104,20 @@ export const V1FundamentalInsights: React.FC<{ symbol: string }> = ({ symbol }) 
                   { type: 'Public', val: publicHolding }
                 ].map(item => (
                   <div key={item.type} className="space-y-1.5">
-                    <div className="flex justify-between text-[10px] font-black font-display uppercase tracking-widest">
+                    <div className="flex justify-between text-[12px] font-bold font-display sentence">
                        <span className="text-slate-400">{item.type}</span>
-                       <span className="text-white">{item.val}%</span>
+                       <span className="text-ink">{item.val}%</span>
                     </div>
                     <div className="h-1.5 glass-strong rounded-full overflow-hidden border border-slate-800/20">
                        <motion.div
                           initial={{ width: 0 }}
                           animate={{ width: `${item.val}%` }}
-                          className="h-full bg-blue-500 shadow-[0_0_10px_rgba(59,130,246,0.5)]"
+                          className="h-full bg-blue-500"
                        />
                     </div>
                   </div>
                 ))}
-                <p className="text-[9px] text-slate-400 italic mt-4 font-bold text-center uppercase tracking-tighter">
+                <p className="text-[11px] text-slate-400 mt-4 font-bold text-center sentence">
                   Promoter pledging: {pledging}%
                 </p>
              </div>
@@ -131,15 +131,15 @@ export const V1FundamentalInsights: React.FC<{ symbol: string }> = ({ symbol }) 
                 {corpActions.length > 0 ? corpActions.map((action: any, i: number) => (
                   <div key={i} className="flex justify-between items-center p-3 glass-strong rounded-xl border border-slate-800/30 hover:border-slate-800/30 transition-colors">
                      <div>
-                        <p className="text-[10px] font-black text-blue-500 font-display uppercase tracking-widest">{action.purpose || 'Action'}</p>
+                        <p className="text-[12px] font-bold text-blue-500 font-display sentence">{action.purpose || 'Action'}</p>
                         <p className="text-xs font-bold text-slate-200 mt-0.5">{action.details || 'N/A'}</p>
                      </div>
-                     <span className="text-[9px] font-black text-slate-400 glass px-2 py-1 rounded">
+                     <span className="text-[11px] font-bold text-slate-400 glass px-2 py-1 rounded">
                        {action.date || action.ex_date || 'TBA'}
                      </span>
                   </div>
                 )) : (
-                  <p className="text-center py-10 text-slate-400 italic text-xs font-bold font-display uppercase tracking-widest">No recent actions recorded</p>
+                  <p className="text-center py-10 text-slate-400 text-xs font-bold font-display sentence">No recent actions recorded</p>
                 )}
              </div>
           </Card>
@@ -160,12 +160,12 @@ export const V1FundamentalInsights: React.FC<{ symbol: string }> = ({ symbol }) 
                <div className="h-64 mt-4">
                   <ResponsiveContainer width="100%" height="100%">
                      <BarChart data={chartData}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" vertical={false} />
-                        <XAxis dataKey="q" tick={{ fill: '#64748b', fontSize: 10 }} />
+                        <CartesianGrid strokeDasharray="3 3" stroke="#dde5e9" vertical={false} />
+                        <XAxis dataKey="q" tick={{ fill: '#5a6973', fontSize: 12 }} />
                         <YAxis hide />
-                        <Tooltip contentStyle={{ backgroundColor: '#0f172a', border: '1px solid #1e293b' }} />
-                        <Bar dataKey="revenue" fill="#3b82f6" radius={[4, 4, 0, 0]} name="Revenue" />
-                        <Bar dataKey="profit" fill="#10b981" radius={[4, 4, 0, 0]} name="Profit" />
+                        <Tooltip contentStyle={{ backgroundColor: '#ffffff', border: '1px solid #dde5e9' }} />
+                        <Bar dataKey="revenue" fill="#2f6ea3" radius={[4, 4, 0, 0]} name="Revenue" />
+                        <Bar dataKey="profit" fill="#15794c" radius={[4, 4, 0, 0]} name="Profit" />
                      </BarChart>
                   </ResponsiveContainer>
                </div>

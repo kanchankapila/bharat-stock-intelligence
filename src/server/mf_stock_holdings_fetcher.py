@@ -41,7 +41,7 @@ import requests
 from core_universe import core_only
 from db_compat import connect
 from et_stats_client import HEADERS, load_companyid_map
-from fetch_utils import fetch_ahead
+from fetch_utils import FetchTracker, fetch_ahead
 import sys
 
 MF_URL = ("https://mfapps.indiatimes.com/Ulip/mfsInvestingInStock.htm"
@@ -165,8 +165,12 @@ def _floor(as_of_date: str | None, fallback: str | None = None) -> str:
     return fallback if fallback else date.today().isoformat()
 
 
-def fetch_holdings_pages(company_id: str, session: requests.Session) -> dict | None:
-    """Fetch all pages so MF-flow aggregates are not biased to only the largest funds."""
+def fetch_holdings_pages(company_id: str, session: requests.Session) -> dict:
+    """Fetch all pages so MF-flow aggregates are not biased to only the largest funds.
+
+    Raises when any page is refused: a refusal is not "no fund holds it", and the first pages alone are the
+    largest funds only (AF-20261225-04).
+    """
     rows: list[dict] = []
     total_records = None
     total_pages = 1
@@ -176,10 +180,8 @@ def fetch_holdings_pages(company_id: str, session: requests.Session) -> dict | N
         try:
             r = session.get(MF_URL.format(cid=company_id, page=page), timeout=15)
             if r.status_code != 200:
-                return None if page == 1 else {"searchresult": rows, "totalRecords": total_records}
+                raise RuntimeError(f"HTTP {r.status_code} on page {page}")
             data = r.json()
-        except Exception:
-            return None if page == 1 else {"searchresult": rows, "totalRecords": total_records}
         finally:
             time.sleep(0.25)  # be a good citizen - throttle the per-page calls
 
@@ -292,12 +294,14 @@ def main() -> None:
     session = requests.Session(); session.headers.update(HEADERS)
 
     ok = accumulating = 0
+    tracker = FetchTracker("mf_stock_holdings_fetcher")
     fetched = fetch_ahead(stocks, lambda stock: fetch_holdings_pages(stock[1], session), WORKERS)
     for i, ((symbol, _cid), data, error) in enumerate(fetched, 1):
         try:
             if error:
                 raise error
             agg = process_stock(symbol, data, con)
+            tracker.record(symbol, ok=True)
             if not agg:
                 continue
             ok += 1
@@ -307,9 +311,12 @@ def main() -> None:
             print(f"  [{i}/{len(stocks)}] {symbol}: {agg['num_funds']} funds | "
                   f"net {chg:+.2f}%" if chg is not None else f"  [{i}/{len(stocks)}] {symbol}: {agg['num_funds']} funds")
         except Exception as e:
+            tracker.record(symbol, ok=False)
             print(f"  [{i}/{len(stocks)}] {symbol}: ERROR — {e}", file=sys.stderr)
-    print(f"[MFHoldings] Done. {ok} stocks; {accumulating} with net MF accumulation.")
+    print(f"[MFHoldings] Done. {ok} stocks; {accumulating} with net MF accumulation; "
+          f"{len(tracker.succeeded) - ok} answered without holdings.")
     con.close()
+    tracker.finish()
 
 
 if __name__ == "__main__":

@@ -15,12 +15,12 @@ const RISK_TIER_CONFIG = {
   Unknown: { color: 'text-slate-400',   bg: 'bg-slate-700/20  border-slate-600/30',   dot: 'bg-slate-500'   },
 } as const;
 
-const REGIME_CONFIG: Record<string, { color: string; bg: string; ring: string; icon: string }> = {
-  BULL:     { color: 'text-emerald-300', bg: 'bg-emerald-500/15', ring: 'ring-emerald-500/40', icon: '🐂' },
-  SIDEWAYS: { color: 'text-amber-300',   bg: 'bg-amber-500/15',   ring: 'ring-amber-500/40',   icon: '↔' },
-  HIGH_VOL: { color: 'text-orange-300',  bg: 'bg-orange-500/15',  ring: 'ring-orange-500/40',  icon: '⚡' },
-  BEAR:     { color: 'text-rose-300',    bg: 'bg-rose-500/15',    ring: 'ring-rose-500/40',    icon: '🐻' },
-  CRASH:    { color: 'text-red-300',     bg: 'bg-red-500/15',     ring: 'ring-red-500/40',     icon: '⛔' },
+const REGIME_CONFIG: Record<string, { color: string; bg: string; ring: string }> = {
+  BULL:     { color: 'text-emerald-300', bg: 'bg-emerald-500/15', ring: 'ring-emerald-500/40' },
+  SIDEWAYS: { color: 'text-amber-300',   bg: 'bg-amber-500/15',   ring: 'ring-amber-500/40' },
+  HIGH_VOL: { color: 'text-orange-300',  bg: 'bg-orange-500/15',  ring: 'ring-orange-500/40' },
+  BEAR:     { color: 'text-rose-300',    bg: 'bg-rose-500/15',    ring: 'ring-rose-500/40' },
+  CRASH:    { color: 'text-red-300',     bg: 'bg-red-500/15',     ring: 'ring-red-500/40' },
 };
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
@@ -54,9 +54,8 @@ function RegimeBadge() {
 
   return (
     <div className={`flex items-center gap-3 px-4 py-2 rounded-xl border ${cfg.bg} ring-1 ${cfg.ring}`}>
-      <span className="text-lg">{cfg.icon}</span>
       <div>
-        <div className={`font-bold text-sm tracking-wide ${cfg.color}`}>{regime} REGIME</div>
+        <div className={`font-bold text-sm ${cfg.color}`}>{regime} REGIME</div>
         <div className="text-xs text-slate-400">{guidance.action} · {Math.round(prob * 100)}% confidence</div>
       </div>
     </div>
@@ -305,10 +304,10 @@ export const RiskMetricsDashboard: React.FC<Props> = ({ focusSymbol, collapsed =
                       <tr key={row.symbol} className={`border-b border-slate-800/50 hover:bg-slate-800/30 transition-colors ${i % 2 === 0 ? '' : 'bg-slate-800/10'}`}>
                         <td className="py-2 px-2">
                           <div className="font-bold text-slate-200">{row.symbol}</div>
-                          <div className="text-slate-500 text-[10px]">{row.sector}</div>
+                          <div className="text-slate-500 text-[12px]">{row.sector}</div>
                         </td>
                         <td className="py-2 px-2 text-right">
-                          <span className={`v1-badge text-[10px] ${rCfg.bg} ${rCfg.color}`}>
+                          <span className={`v1-badge text-[12px] ${rCfg.bg} ${rCfg.color}`}>
                             <span className={`w-1 h-1 rounded-full ${rCfg.dot}`} />
                             {tier}
                           </span>
@@ -327,7 +326,7 @@ export const RiskMetricsDashboard: React.FC<Props> = ({ focusSymbol, collapsed =
                           <span className="font-bold text-violet-400">{fmt(row.mf_composite_score, 1)}</span>
                         </td>
                         <td className="py-2 px-2 text-right">
-                          <span className={`text-[10px] font-medium ${
+                          <span className={`text-[12px] font-medium ${
                             row.composite_class === 'Strong Buy' ? 'text-emerald-400' :
                             row.composite_class === 'Buy' ? 'text-teal-400' :
                             row.composite_class === 'Hold' ? 'text-slate-400' :

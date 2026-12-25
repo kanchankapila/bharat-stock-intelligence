@@ -21,10 +21,10 @@ export class MCErrorBoundary extends React.Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="p-8 text-center bg-slate-950/30 border border-slate-800/50 rounded-2xl">
+        <div className="v1-card p-8 text-center">
           <AlertCircle className="w-8 h-8 text-rose-500 mx-auto mb-3" />
           <p className="text-sm text-slate-400 font-bold">MC Intelligence failed to render</p>
-          <p className="text-[10px] text-slate-400 mt-1">{this.state.message}</p>
+          <p className="text-[12px] text-slate-400 mt-1">{this.state.message}</p>
         </div>
       );
     }

@@ -1062,13 +1062,6 @@ async function processMlDailyOps(job: Job): Promise<{ success: boolean; skipped?
   await runPython('sector_global_corr.py', [], 10 * 60_000)
     .catch(e => T.fail('sector_global_corr', e));
 
-  // Historical Volatility (HV10/20/30/60d + IV-HV ratio) purely from stock_ohlcv — no new feed.
-  // The 2026-11-02 run reached this immediately after sector_global_corr timed out and then hit
-  // the same exact 180s ceiling. Its full 2,158-symbol production run is 10.4s standalone; give
-  // the scheduled writer the same lock-contention headroom rather than failing the parent job.
-  await runPython('hv_features.py', [], 10 * 60_000)
-    .catch(e => T.fail('hv_features', e));
-
   // Analyst estimate revision drift (EPS + price-target 3m change) from analyst_estimates_history.
   await runPython('analyst_revision.py', [], 2 * 60_000)
     .catch(e => T.fail('analyst_revision', e));
@@ -1144,6 +1137,14 @@ async function processMlDailyOps(job: Job): Promise<{ success: boolean; skipped?
   // floor for the same reason; this second pass was missed by that fix batch.
   await runPython('iv_features.py', [], 5 * 60_000)
     .catch(e => T.fail('iv_features (stock IV pass)', e));
+
+  // Historical Volatility (HV10/20/30/60d + IV-HV ratio) from stock_ohlcv — no new feed.
+  // After the stock IV pass: the ratio divides the iv_rank that pass has just written (AF-20261225-07).
+  // The 2026-11-02 run ran this straight after sector_global_corr timed out and then hit
+  // the same exact 180s ceiling. Its full 2,158-symbol production run is 10.4s standalone; give
+  // the scheduled writer the same lock-contention headroom rather than failing the parent job.
+  await runPython('hv_features.py', [], 10 * 60_000)
+    .catch(e => T.fail('hv_features', e));
 
   // EPS surprise streak: beat/miss history from MC actual-estimate API → eps_surprise_history + technical_signals.
   await runPython('eps_surprise_fetcher.py', [], 10 * 60_000)
@@ -1474,6 +1475,10 @@ async function processMlNightlyExtras(): Promise<{ success: boolean; failedSteps
   // Must run after paper_book.py (same holdings). Exits 2 on protocol drift; watched by `sizing-shadow-freshness`.
   await runPython('sizing_shadow_arm.py', ['--persist'], 10 * 60_000)
     .catch(e => T.fail('sizing_shadow_arm', e));
+  // Pre-registered paper test (2026-12-25, AF-20261225-02): published Buys held 10 sessions in names trading Rs 50 crore
+  // or more a day, calls from 2026-12-28. Changes no score; exits 2 on protocol drift; watched by `liquid-hold-shadow-freshness`.
+  await runPython('liquid_hold_shadow.py', ['--persist'], 5 * 60_000)
+    .catch(e => T.fail('liquid_hold_shadow', e));
 
   // Results-season preview (2026-10-27): rebuilds every quarterly result since 2023-03 point-in-time, grades the
   // frozen ep-v2 forecast walk-forward, scores the next 21 days of reporters and appends them to
@@ -3314,7 +3319,7 @@ export async function initQueues(): Promise<boolean> {
         try {
           await outcomeResolverQueue?.add('closed-day-early', {}, opt);
           await mlDailyOpsQueue?.add('closed-day-early', {}, opt);
-          // unified-ranker after a delay so fresh scores / ml-ops land first
+          // The ranker itself waits for this ml-daily-ops run; the delay only keeps the start quiet.
           await unifiedRankerQueue?.add('closed-day-early', {}, { ...opt, delay: 20 * 60_000 });
           recordHeartbeat('closed-day-early-batch', 'success', undefined, elapsed());
         } catch (e) {
@@ -3562,7 +3567,7 @@ export async function initQueues(): Promise<boolean> {
           return { skipped: true };
         }
         console.log('[QUEUE] unified-ranker starting...');
-        await waitForRankerInputsLogged();
+        await waitForRankerInputsLogged(job);
         // 45 min (AF-20260917-20): the previous 30-min budget — itself a raise from 5 min,
         // which had timeout-killed 19 of its last 24 runs — timeout-killed AGAIN on
         // 2026-09-16 AND 2026-09-17 at exactly 17:30:08 UTC, leaving unified_recommendations

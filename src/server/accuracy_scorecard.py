@@ -4,7 +4,8 @@ A sibling of forward_test_report.py. It imports that module's frozen machinery (
 next-session-OPEN entry, per-date winsorisation, the equal-weight benchmark, selective_accuracy, dates/h windows)
 and never touches its PROTOCOL; the frozen forward test remains the arbiter. This report adds breadth around it:
 
-  arms      published | reblend | reblend_vol_veto | reblend_no_ml | random_control | reblend_no_sector_slot | reblend_learned | reblend_sector_rs_gate   (accuracy_shadow_arms.py)
+  arms      published | reblend | reblend_vol_veto | reblend_no_ml | random_control | reblend_no_sector_slot | reblend_learned | reblend_sector_rs_gate |
+            live_raw_ml | live_red_flag_label_only | live_momentum_merged | live_no_volume   (accuracy_shadow_arms.py)
   tiers     top 1/5/10/25/100% of each session's liquid ranked set, plus Buy/Strong Buy as published
   horizons  5, 10, 21 sessions;  liquidity floors Rs 10cr and Rs 50cr trailing-20d ADT
   regimes   ALL; UP/DOWN = NIFTY50 close vs its own 200-session mean; BROAD/NARROW = share of names above their
@@ -305,6 +306,44 @@ def attach_sector_rs(con, calls: pd.DataFrame, since: str) -> pd.DataFrame:
     return calls.merge(rs[["symbol", "session", "rs_vs_sector_21d"]], on=["symbol", "session"], how="left")
 
 
+def attach_penalties(con, calls: pd.DataFrame, since: str) -> pd.DataFrame:
+    """Add A.PENALTY_COLS: the score multipliers the ranker recorded for that exact run (kept since 2026-11-05)."""
+    lo = (pd.Timestamp(since) - pd.Timedelta(days=7)).strftime("%Y-%m-%d")
+    cols = ["symbol", "generated_at", *A.PENALTY_COLS]
+    pen = _frame(con.execute(
+        "SELECT symbol, generated_at, (penalties->>'quality')::float AS pen_quality, "
+        "(penalties->>'red_flag')::boolean::int AS pen_red_flag, (penalties->>'high_vol')::boolean::int AS pen_high_vol, "
+        "(penalties->>'crowding')::float AS pen_crowding FROM unified_recommendations_history "
+        "WHERE generated_at >= ? AND penalties IS NOT NULL", (lo,)).fetchall(), cols)
+    pen["generated_at"] = pd.to_datetime(pen["generated_at"], utc=True).dt.tz_convert("Asia/Kolkata")
+    return calls.merge(pen, on=["symbol", "generated_at"], how="left")
+
+
+def attach_raw_ml(con, calls: pd.DataFrame, sessions: pd.DatetimeIndex) -> pd.DataFrame:
+    """Add A.RAW_ML_COL: raw win probability x 100 averaged over the rows UnifiedRanker._get_ml_scores reads (from the third
+    session before the run's day), without the regime trust gate. Only values scored at or before the call count, and a name
+    needs one on the call's own session: a row scored again later is not what the ranker saw. Runs with penalties only."""
+    runs = calls.loc[calls["pen_quality"].notna(), ["generated_at", "session"]].drop_duplicates()
+    if runs.empty:
+        return calls
+    first = max(int(sessions.searchsorted(runs["session"].min())) - 4, 0)
+    t = _frame(con.execute(
+        "SELECT symbol, date, COALESCE(win_probability, calibrated_win_probability) AS p, win_probability_scored_at AS at "
+        "FROM technical_signals WHERE date >= ? AND win_probability_scored_at IS NOT NULL",
+        (sessions[first].strftime("%Y-%m-%d"),)).fetchall(), ["symbol", "date", "p", "at"])
+    t["date"], t["at"] = pd.to_datetime(t["date"]), pd.to_datetime(t["at"], utc=True)
+    t["p"] = pd.to_numeric(t["p"], errors="coerce")
+    t = t[np.isfinite(t["p"])]
+    got = []
+    for r in runs.itertuples():
+        day = pd.Timestamp(r.generated_at.date())
+        lo = sessions[max(int(sessions.searchsorted(day, side="left")) - 3, 0)]
+        seen = t[(t["date"] >= lo) & (t["at"] <= r.generated_at)]
+        seen = seen[seen["symbol"].isin(seen.loc[seen["date"] == r.session, "symbol"])]
+        got.append((seen.groupby("symbol")["p"].mean() * 100).rename(A.RAW_ML_COL).reset_index().assign(generated_at=r.generated_at))
+    return calls.merge(pd.concat(got, ignore_index=True), on=["symbol", "generated_at"], how="left")
+
+
 # ── assembly ──────────────────────────────────────────────────────────────────
 
 def build_scorecard(con, since: str) -> dict:
@@ -335,6 +374,11 @@ def build_scorecard(con, since: str) -> dict:
         except Exception:
             pass
         out["sector_rs_gate_error"] = f"{type(e).__name__}: {e}"[:300]
+    try:
+        calls = attach_raw_ml(con, attach_penalties(con, calls, since), sessions)
+    except Exception as e:                                  # a shadow arm must not take the scorecard down
+        con.rollback()
+        out["live_arms_error"] = f"{type(e).__name__}: {e}"[:300]
     learn_fwd = None
     try:
         # reblend_learned fits weights to realised forward returns; learned_weights() admits only windows that had
@@ -355,6 +399,8 @@ def build_scorecard(con, since: str) -> dict:
     covered_rs = calls["arm_reblend_sector_rs_gate"].notna().groupby(calls["session"]).any()
     out["sector_rs_gate"] = {"sessions_covered": int(covered_rs.sum()), "sessions_excluded": int((~covered_rs).sum()),
                              "excluded": [str(d.date()) for d in covered_rs.index[~covered_rs]]}
+    out["live_arms_sessions"] = {a: int(calls.loc[calls[f"arm_{a}"].notna(), "session"].nunique())
+                                 for a in A.ARMS if a.startswith("live_")}
     calls["buy"] = calls["classification"].isin(["Buy", "Strong Buy"])
 
     disp = []

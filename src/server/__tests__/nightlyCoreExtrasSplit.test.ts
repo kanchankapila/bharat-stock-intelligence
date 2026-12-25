@@ -50,6 +50,7 @@ describe('nightly core / extras split', () => {
     expect(scripts(extras)).toEqual([
       'forward_test_report.py', 'plan_ledger.py', 'gap_up_delay_shadow.py', 'market_lab_agreement_shadow.py', 'combo_reversal_shadow.py',
       'accuracy_scorecard.py', 'call_attribution.py', 'ranker_challenger_gate.py', 'paper_book.py', 'sizing_shadow_arm.py',
+      'liquid_hold_shadow.py',
       'earnings_preview.py', 'earnings_revision_shadow.py',
       'performance_tracker.py', 'live_screener_resolver.py',
       'nse_fo_activity_fetcher.py', 'nse_corporate_announcements_fetcher.py', 'nse_ipo_calendar_fetcher.py',

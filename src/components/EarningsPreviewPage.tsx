@@ -65,7 +65,7 @@ function ForecastLog({ symbol }: { symbol: string }) {
   return (
     <div className="flex flex-wrap gap-2">
       {current.slice(0, 12).map(r => (
-        <span key={`${r.as_of_date}-${r.model_version}`} className="text-[11px] rounded bg-slate-800/70 px-2 py-1 text-slate-300">
+        <span key={`${r.as_of_date}-${r.model_version}`} className="text-[12.5px] rounded bg-slate-800/70 px-2 py-1 text-slate-300">
           {r.as_of_date}: decile {r.decile ?? '—'} ({r.score_pct != null ? `${Math.round(r.score_pct)}th pct` : 'n/a'})
         </span>
       ))}
@@ -173,7 +173,7 @@ function UpcomingTab({ rows, onSelectStock }: { rows: Row[]; onSelectStock?: (s:
                     <td className="p-2 text-slate-500">{isOpen ? <ChevronDown className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />}</td>
                     <td className="p-2">
                       <button className="font-semibold text-slate-100 hover:text-emerald-300" onClick={e => { e.stopPropagation(); onSelectStock?.(r.symbol); }}>{r.symbol}</button>
-                      <div className="text-[11px] text-slate-500 truncate max-w-[14rem]">{r.name ?? ''}{r.sector ? ` · ${r.sector}` : ''}</div>
+                      <div className="text-[12.5px] text-slate-500 truncate max-w-[14rem]">{r.name ?? ''}{r.sector ? ` · ${r.sector}` : ''}</div>
                     </td>
                     <td className="p-2 text-slate-300 whitespace-nowrap">{String(r.expected_date ?? '').slice(0, 10)}</td>
                     <td className="p-2"><span className={cn('rounded px-2 py-0.5 whitespace-nowrap', s.cls)}>{s.label}</span></td>
@@ -226,18 +226,18 @@ function ReportedTab({ rows, grading }: { rows: Row[]; grading: Row }) {
               const beat = r.beat_actual === 1 ? 'Beat' : r.beat_actual === -1 ? 'Miss' : r.beat_actual === 0 ? 'In line' : '—';
               return (
                 <tr key={r.symbol} className="border-b border-slate-800/60">
-                  <td className="p-2"><div className="font-semibold text-slate-100">{r.symbol}</div><div className="text-[11px] text-slate-500 truncate max-w-[12rem]">{r.sector ?? ''}</div></td>
+                  <td className="p-2"><div className="font-semibold text-slate-100">{r.symbol}</div><div className="text-[12.5px] text-slate-500 truncate max-w-[12rem]">{r.sector ?? ''}</div></td>
                   <td className="p-2 text-slate-400 whitespace-nowrap">{String(r.broadcast_ts ?? '').slice(0, 10)}</td>
                   <td className="p-2 whitespace-nowrap">
                     <span className={cn('rounded px-2 py-0.5', s.cls)}>{s.label}</span>
-                    {r.logged_score != null && <span className="ml-1 text-[10px] text-emerald-400">logged</span>}
+                    {r.logged_score != null && <span className="ml-1 text-[12px] text-emerald-400">logged</span>}
                   </td>
                   <td className={cn('p-2 text-right font-mono', tone(r.pat_yoy))}>{signedPct(r.pat_yoy, 0)}</td>
                   <td className={cn('p-2 text-right font-mono', tone(r.rev_yoy))}>{signedPct(r.rev_yoy, 0)}</td>
                   <td className={cn('p-2', r.beat_actual === 1 ? 'text-emerald-400' : r.beat_actual === -1 ? 'text-rose-400' : 'text-slate-400')}>{beat}</td>
                   <td className={cn('p-2 text-right font-mono', tone(r.abn_1d))}>{signedPct(r.abn_1d)}</td>
                   <td className={cn('p-2 text-right font-mono', tone(r.abn_5d))}>{signedPct(r.abn_5d)}</td>
-                  <td className="p-2 text-[11px] text-slate-500">{r.growth_src === 'filing_xbrl' ? 'NSE filing' : r.growth_src ? 'restated' : '—'}</td>
+                  <td className="p-2 text-[12.5px] text-slate-500">{r.growth_src === 'filing_xbrl' ? 'NSE filing' : r.growth_src ? 'restated' : '—'}</td>
                 </tr>
               );
             })}
@@ -282,16 +282,16 @@ function BacktestTab({ bt }: { bt: Row | null }) {
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="v1-card p-4">
           <div className="v1-title-card text-sm mb-1">What followed each forecast decile</div>
-          <p className="text-[11px] text-slate-500 mb-3">Median reported profit growth, {bt.events_liquid} tradeable results, {bt.seasons} seasons ({bt.first_reaction} to {bt.last_reaction}), walk-forward.</p>
+          <p className="text-[12.5px] text-slate-500 mb-3">Median reported profit growth, {bt.events_liquid} tradeable results, {bt.seasons} seasons ({bt.first_reaction} to {bt.last_reaction}), walk-forward.</p>
           <div className="h-56">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={deciles.map(d => ({ d: `D${d.decile}`, g: (d.pat_yoy_median ?? 0) * 100, r: (d.abn_1d_mean ?? 0) * 100 }))}>
-                <XAxis dataKey="d" tick={{ fill: '#94a3b8', fontSize: 11 }} />
-                <YAxis tick={{ fill: '#94a3b8', fontSize: 11 }} unit="%" />
-                <Tooltip formatter={(x: number) => `${x.toFixed(1)}%`} contentStyle={{ background: '#0f172a', border: '1px solid #334155', fontSize: 12 }} />
-                <ReferenceLine y={0} stroke="#475569" />
+                <XAxis dataKey="d" tick={{ fill: '#4a5a65', fontSize: 12.5 }} />
+                <YAxis tick={{ fill: '#4a5a65', fontSize: 12.5 }} unit="%" />
+                <Tooltip formatter={(x: number) => `${x.toFixed(1)}%`} contentStyle={{ background: '#ffffff', border: '1px solid #c5d0d6', fontSize: 13 }} />
+                <ReferenceLine y={0} stroke="#5f6e78" />
                 <Bar dataKey="g" name="Median profit growth">
-                  {deciles.map((d, i) => <Cell key={i} fill={(d.pat_yoy_median ?? 0) >= 0 ? '#10b981' : '#f43f5e'} />)}
+                  {deciles.map((d, i) => <Cell key={i} fill={(d.pat_yoy_median ?? 0) >= 0 ? '#15794c' : '#bd3529'} />)}
                 </Bar>
               </BarChart>
             </ResponsiveContainer>
@@ -319,17 +319,17 @@ function BacktestTab({ bt }: { bt: Row | null }) {
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="v1-card p-4 overflow-x-auto">
           <div className="v1-title-card text-sm mb-1">Each input, measured</div>
-          <p className="text-[11px] text-slate-500 mb-2">Mean rank IC per results-week; t over weeks. Coverage = share of tradeable results with the input.</p>
+          <p className="text-[12.5px] text-slate-500 mb-2">Mean rank IC per results-week; t over weeks. Coverage = share of tradeable results with the input.</p>
           <table className="w-full text-xs">
             <thead className="text-slate-400"><tr><th className="text-left p-1">Input</th><th className="text-right p-1">Coverage</th><th className="text-right p-1">vs profit growth</th><th className="text-right p-1">vs next-day move</th><th className="text-right p-1">vs 5-day move</th></tr></thead>
             <tbody>
               {featRows.map(([f, s]) => (
                 <tr key={f} className="border-t border-slate-800/60">
-                  <td className="p-1 text-slate-300">{FEATURE_LABELS[f] ?? f}<span className="ml-1 text-[10px] text-slate-500">{s.role}</span></td>
+                  <td className="p-1 text-slate-300">{FEATURE_LABELS[f] ?? f}<span className="ml-1 text-[12px] text-slate-500">{s.role}</span></td>
                   <td className="p-1 text-right text-slate-500">{pct(s.coverage, 0)}</td>
                   {(['pat_yoy', 'abn_1d', 'abn_5d'] as const).map(o => (
                     <td key={o} className={cn('p-1 text-right font-mono', s[o]?.t != null && Math.abs(s[o].t) >= 2 ? tone(s[o].mean) : 'text-slate-500')}>
-                      {num(s[o]?.mean, 3)} <span className="text-[10px] text-slate-500">({s[o]?.t != null ? num(s[o].t, 1) : 'n/a'})</span>
+                      {num(s[o]?.mean, 3)} <span className="text-[12px] text-slate-500">({s[o]?.t != null ? num(s[o].t, 1) : 'n/a'})</span>
                     </td>
                   ))}
                 </tr>
@@ -339,7 +339,7 @@ function BacktestTab({ bt }: { bt: Row | null }) {
         </div>
         <div className="v1-card p-4">
           <div className="v1-title-card text-sm mb-1">How the model improves over time</div>
-          <p className="text-[11px] text-slate-500 mb-3">
+          <p className="text-[12.5px] text-slate-500 mb-3">
             Each season is scored with weights learned only from results-weeks that had already closed, starting from equal weights.
             Learned weights replace the equal-weight control only if they beat it out of sample (paired t ≥ {bt.protocol?.learned?.promote_t} over ≥ {bt.protocol?.learned?.min_oos_seasons} seasons).
             Status: <span className={v.learned_promoted ? 'text-emerald-300' : 'text-slate-300'}>{v.learned_promoted ? 'promoted' : 'not promoted'}</span>,
@@ -374,7 +374,7 @@ function BacktestTab({ bt }: { bt: Row | null }) {
             ))}
           </tbody>
         </table>
-        <p className="text-[11px] text-slate-500 mt-2">{bt.evidence} Protocol {bt.protocol?.version} ({bt.protocol_hash}), frozen {bt.protocol?.frozen_on}.</p>
+        <p className="text-[12.5px] text-slate-500 mt-2">{bt.evidence} Protocol {bt.protocol?.version} ({bt.protocol_hash}), frozen {bt.protocol?.frozen_on}.</p>
       </div>
     </div>
   );
@@ -407,14 +407,14 @@ export function SourcesTab({ bt }: { bt: Row | null }) {
         <tbody>
           {SOURCES.map(s => (
             <tr key={s.table} className="border-t border-slate-800/60 align-top">
-              <td className="p-1 text-slate-200">{s.name}</td><td className="p-1 font-mono text-[11px] text-slate-500">{s.table}</td>
+              <td className="p-1 text-slate-200">{s.name}</td><td className="p-1 font-mono text-[12.5px] text-slate-500">{s.table}</td>
               <td className="p-1 text-slate-400">{s.use}</td><td className="p-1 text-slate-500">{s.window}</td>
             </tr>
           ))}
         </tbody>
       </table>
       {bt?.growth_sources && (
-        <p className="text-[11px] text-slate-500 mt-3">
+        <p className="text-[12.5px] text-slate-500 mt-3">
           Actual-growth source across the backtest: {Object.entries(bt.growth_sources).map(([k, n]) => `${k === 'filing_xbrl' ? 'NSE filing' : 'restated history'} ${n}`).join(' · ')}.
         </p>
       )}
@@ -436,7 +436,7 @@ export const EarningsPreviewPage: React.FC<{ onSelectStock?: (symbol: string) =>
           <h1 className="v1-title-page">Earnings Preview</h1>
           <p className="text-sm text-slate-400">Which upcoming reporters look set for strong results, and how those calls have held up</p>
         </div>
-        <div className="text-right text-[11px] text-slate-500">
+        <div className="text-right text-[12.5px] text-slate-500">
           {live ? <>Season ending {live.season} · as of close {live.as_of_session}<br />Research only: not a buy list</> : null}
         </div>
       </div>
@@ -464,7 +464,7 @@ export const EarningsPreviewPage: React.FC<{ onSelectStock?: (symbol: string) =>
             {TABS.map(t => (
               <button key={t.key} role="tab" aria-selected={tab === t.key} onClick={() => setTab(t.key)}
                 className={cn('flex items-center gap-1.5 py-2 px-4 rounded-lg text-xs font-semibold whitespace-nowrap',
-                  tab === t.key ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'text-slate-400 hover:text-slate-300')}>
+                  tab === t.key ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-slate-300')}>
                 <t.icon className="w-3.5 h-3.5" />{t.label}
               </button>
             ))}

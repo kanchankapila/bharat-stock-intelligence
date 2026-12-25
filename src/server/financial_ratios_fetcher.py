@@ -586,6 +586,8 @@ def update_technical_signals(symbol: str, features: dict, con, today: str | None
     # The capex-based FCF fields are different: they are assembled from the latest quarterly
     # payload during this fetch, so their first defensible availability date is `today`. Applying
     # those values at the annual floor would leak later quarters into historical model features.
+    # The CFO+CFI proxy follows the same rule: its yield divides by today's market cap, so at the annual
+    # floor a December price reached July rows (AF-20261225-03). The basis and date label the yield, so they move with it.
     fcf_floor = today or logical_write_floor(con)
     if not fcf_floor:
         raise RuntimeError("Cannot date financial-ratio features: stock_ohlcv has no completed session")
@@ -601,7 +603,7 @@ def update_technical_signals(symbol: str, features: dict, con, today: str | None
     )
     params = []
     for c in base_columns:
-        floor = fcf_floor if features.get("fcf_basis") == "capex" and c in quarterly_fcf_columns else annual_floor
+        floor = fcf_floor if c in quarterly_fcf_columns else annual_floor
         params.extend([floor, features.get(c)])
     # Rows before both floors only took ELSE-keep, yet every one of them was rewritten.
     params.extend([symbol, min(annual_floor, fcf_floor)])

@@ -1,5 +1,39 @@
-// PreToolUse(Edit|Write): surface the rule file for the path being edited.
+// PreToolUse(Edit|Write): surface the rule file for the path being edited, and what the data
+// dictionary says about every table the new text reads or writes.
 // ponytail: substring matching, not a router. Add a line when a rule file earns one.
+
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = fileURLToPath(new URL('../../', import.meta.url));
+const DICTIONARY = `${ROOT}src/server/ontology/dictionary/`;
+const MARKER_DIR = `${ROOT}.claude/.session-start`;
+const MAX_TABLES = 5;
+
+const clip = (s, n) => (s.length <= n ? s : `${s.slice(0, n - 3).trimEnd()}...`);
+
+/** Dictionary notes for the documented tables in `text`, skipping those in `seen`. */
+export function getTableNotes(filePath, text, seen = []) {
+  const p = String(filePath ?? '').replace(/\\/g, '/');
+  if (!/\.(py|ts|tsx|sql)$/.test(p) || /(^|\/)(tests?|__tests__)\//.test(p)) return { tables: [], text: '' };
+  const names = [...String(text ?? '').matchAll(/\b(?:FROM|JOIN|INTO|UPDATE)\s+(?:ONLY\s+)?(?:public\.)?"?([a-z_][a-z0-9_]*)/gi)]
+    .map(m => m[1].toLowerCase());
+  const tables = [...new Set(names)]
+    .filter(t => !seen.includes(t) && existsSync(`${DICTIONARY}${t}.json`))
+    .slice(0, MAX_TABLES);
+  if (!tables.length) return { tables, text: '' };
+  const lines = tables.map(t => {
+    const d = JSON.parse(readFileSync(`${DICTIONARY}${t}.json`, 'utf8'));
+    const caveats = (d.caveats ?? []).slice(0, 3).map(c => clip(c, 200)).join(' / ');
+    return `- ${t} (model input: ${d.training_use}; ${d.status}): ${clip(d.purpose, 180)} Grain: ${clip(d.grain, 120)}` +
+      (caveats ? ` Traps: ${caveats}` : '');
+  });
+  return {
+    tables,
+    text: `What the tables in this edit hold (data dictionary):\n${lines.join('\n')}\n` +
+      'Units and column traps: from src/server run `python -m ontology use "<SQL or file>"`.',
+  };
+}
 
 export function getRulesForPath(filePath) {
   if (!filePath) return null;
@@ -54,11 +88,25 @@ if (process.env.NODE_ENV !== 'test' && !process.env.VITEST) {
   let raw = '';
   process.stdin.on('data', c => (raw += c));
   process.stdin.on('end', () => {
-    let p = '';
-    try { p = JSON.parse(raw).tool_input?.file_path ?? ''; } catch { process.exit(0); }
-    const result = getRulesForPath(p);
-    if (!result) process.exit(0);
-    process.stdout.write(JSON.stringify({ hookSpecificOutput: result.hookSpecificOutput }));
+    let payload;
+    try { payload = JSON.parse(raw); } catch { process.exit(0); }
+    const input = payload.tool_input ?? {};
+    const parts = [getRulesForPath(input.file_path)?.hookSpecificOutput.additionalContext];
+    // Each table is explained once per session. The notes must never block an edit.
+    try {
+      const sid = String(payload.session_id ?? '').replace(/[^\w-]/g, '');
+      const marker = sid && `${MARKER_DIR}/tables-${sid}.json`;
+      const seen = marker && existsSync(marker) ? JSON.parse(readFileSync(marker, 'utf8')) : [];
+      const notes = getTableNotes(input.file_path, input.content ?? input.new_string, seen);
+      parts.push(notes.text);
+      if (marker && notes.tables.length) {
+        mkdirSync(MARKER_DIR, { recursive: true });
+        writeFileSync(marker, JSON.stringify([...seen, ...notes.tables]));
+      }
+    } catch { /* keep the rule pointer */ }
+    const additionalContext = parts.filter(Boolean).join('\n');
+    if (!additionalContext) process.exit(0);
+    process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', additionalContext } }));
   });
 }
 

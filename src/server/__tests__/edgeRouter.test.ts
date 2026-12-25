@@ -174,6 +174,25 @@ describe('planFirstTouch / getPlanTimeline', () => {
     expect(r.plans[0].firstTouch).toEqual({ result: 'T1', date: '2026-10-02' });
     expect(r.plans[0].signalOutcomes[0]).toMatchObject({ outcome: 'WIN', signal_source: 'technical', horizon_days: 5 });
   });
+
+  it('does not compare levels published before a split with the rescaled bars (AF-20261224-100)', async () => {
+    await dbTransaction(async tx => {
+      await tx.run('DELETE FROM unified_recommendations');
+      await tx.run(`DELETE FROM stock_ohlcv WHERE symbol = 'TLSPLIT'`);
+      await tx.run(`DELETE FROM corporate_actions WHERE symbol = 'TLSPLIT'`);
+      await tx.run(`INSERT INTO unified_recommendations (symbol, computed_at, generated_at, regime, unified_score, conviction_level,
+                   classification, stop_loss, target_1, valid_until) VALUES
+                   ('TLSPLIT', '2026-10-01', '2026-09-30T17:00:00Z', 'BEAR', 80, 'A_HIGH', 'Buy', 950, 1100, '2026-10-06T10:00:00Z'),
+                   ('TLSPLIT', '2026-10-06', '2026-10-05T17:00:00Z', 'BEAR', 80, 'A_HIGH', 'Buy', 95, 110, '2026-10-08T10:00:00Z')`);
+      await tx.run(`INSERT INTO corporate_actions (symbol, action_type, ex_date) VALUES ('TLSPLIT', 'SPLIT', '2026-10-05')`);
+      await tx.run(`INSERT INTO stock_ohlcv (symbol, date, high, low, close) VALUES
+                   ('TLSPLIT', '2026-10-01', 101, 99, 100), ('TLSPLIT', '2026-10-06', 111, 99, 108)`);
+    });
+    const r = await caller.getPlanTimeline({ symbol: 'TLSPLIT' });
+    expect(r.plans.map(p => p.firstTouch)).toEqual([
+      { result: 'T1', date: '2026-10-06' }, { result: 'RESCALED', date: '2026-10-05' },
+    ]);
+  });
 });
 
 // --- 6. getMarketPulse -------------------------------------------------------------------------

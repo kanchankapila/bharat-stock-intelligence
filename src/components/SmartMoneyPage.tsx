@@ -26,7 +26,7 @@ const DEAL_TABS: { key: DealTab; label: string; icon: React.ElementType }[] = [
 ];
 
 
-const COLORS = ['#10b981', '#f43f5e', '#6366f1', '#f97316', '#8b5cf6', '#ec4899'];
+const COLORS = ['#15794c', '#bd3529', '#0b5c73', '#b4531a', '#64508f', '#a03a6b'];
 
 const InsiderFilingsTable: React.FC<{ onSelectStock?: (symbol: string) => void }> = ({ onSelectStock }) => {
   const { data: filings = [], isLoading } = trpc.getInsiderTransactions.useQuery({ limit: 100 }, {
@@ -37,7 +37,7 @@ const InsiderFilingsTable: React.FC<{ onSelectStock?: (symbol: string) => void }
     <div className="v1-card overflow-hidden">
       <div className="px-3 py-2 bg-slate-900/60 border-b border-slate-800/50 flex items-center justify-between">
         <span className="text-xs font-bold text-slate-300">NSE Insider Filings — Promoter / Designated Person</span>
-        <span className="text-[10px] text-slate-500 font-data">before/after % holding, from SAST/PIT disclosures</span>
+        <span className="text-[12px] text-slate-500 font-data">before/after % holding, from SAST/PIT disclosures</span>
       </div>
       {isLoading ? (
         <div className="p-4 text-xs text-slate-500 font-data">Loading filings&hellip;</div>
@@ -47,7 +47,7 @@ const InsiderFilingsTable: React.FC<{ onSelectStock?: (symbol: string) => void }
         <div className="overflow-y-auto max-h-96">
           <table className="w-full text-xs">
             <thead className="sticky top-0 bg-slate-900/80">
-              <tr className="text-[10px] text-slate-500 font-display uppercase tracking-wider">
+              <tr className="text-[12px] text-slate-500 font-display sentence">
                 <th className="text-left px-3 py-2 font-medium">Symbol</th>
                 <th className="text-left px-3 py-2 font-medium">Person</th>
                 <th className="text-left px-3 py-2 font-medium">Category</th>
@@ -107,7 +107,7 @@ const BlockDealsTable: React.FC<{ onSelectStock?: (symbol: string) => void }> = 
     <div className="v1-card overflow-hidden">
       <div className="px-3 py-2 bg-slate-900/60 border-b border-slate-800/50 flex items-center justify-between">
         <span className="text-xs font-bold text-slate-300">Bulk / Block Deals</span>
-        <span className="text-[10px] text-slate-500 font-data">% of float transacted, from NSE + Tickertape</span>
+        <span className="text-[12px] text-slate-500 font-data">% of float transacted, from NSE + Tickertape</span>
       </div>
       {isLoading ? (
         <div className="p-4 text-xs text-slate-500 font-data">Loading deals&hellip;</div>
@@ -117,7 +117,7 @@ const BlockDealsTable: React.FC<{ onSelectStock?: (symbol: string) => void }> = 
         <div className="overflow-y-auto max-h-96">
           <table className="w-full text-xs">
             <thead className="sticky top-0 bg-slate-900/80">
-              <tr className="text-[10px] text-slate-500 font-display uppercase tracking-wider">
+              <tr className="text-[12px] text-slate-500 font-display sentence">
                 <th className="text-left px-3 py-2 font-medium">Symbol</th>
                 <th className="text-left px-3 py-2 font-medium">Client</th>
                 <th className="text-left px-3 py-2 font-medium">Type</th>
@@ -196,8 +196,8 @@ export const SmartMoneyPage: React.FC<SmartMoneyPageProps> = ({ onSelectStock })
   }));
 
   const insiderNetData = [
-    { name: 'Buy', value: insiderBuyList.length, fill: '#10b981' },
-    { name: 'Sell', value: insiderSellList.length, fill: '#f43f5e' },
+    { name: 'Buy', value: insiderBuyList.length, fill: '#15794c' },
+    { name: 'Sell', value: insiderSellList.length, fill: '#bd3529' },
   ];
 
   const renderDealRow = (deal: any, i: number) => {
@@ -216,7 +216,7 @@ export const SmartMoneyPage: React.FC<SmartMoneyPageProps> = ({ onSelectStock })
           <div className="text-xs text-slate-400">{deal.dealType || deal.type}</div>
         </td>
         <td className="py-2.5 px-3 text-xs text-slate-300">{deal.buyerName || deal.sellerName || deal.party || '—'}</td>
-        <td className="py-2.5 px-3 text-xs font-data text-white text-right">
+        <td className="py-2.5 px-3 text-xs font-data text-ink text-right">
           ₹{parseFloat(deal.dealsValue || deal.value || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 })}Cr
         </td>
         <td className="py-2.5 px-3 text-xs text-slate-400 text-right">{deal.dealDate || deal.date || '—'}</td>
@@ -233,7 +233,6 @@ export const SmartMoneyPage: React.FC<SmartMoneyPageProps> = ({ onSelectStock })
     <div className="p-4 md:p-6 space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <div className="v1-data-label text-orange-500 tracking-[0.2em] mb-1">DEALS · INSIDERS · BLOCKS</div>
           <h1 className="v1-title-page">Smart Money</h1>
           <p className="text-sm text-slate-400 mt-0.5">Institutional deals, insider activity, and block trades</p>
         </div>
@@ -254,21 +253,21 @@ export const SmartMoneyPage: React.FC<SmartMoneyPageProps> = ({ onSelectStock })
         ].map((card, i) => (
           <div key={i} className="v1-card p-4">
             <card.icon className={cn('w-4 h-4 mb-2', card.color)} />
-            <div className="v1-data-value text-white">{card.value}</div>
+            <div className="v1-data-value text-ink">{card.value}</div>
             <div className="v1-data-label mt-0.5">{card.label}</div>
           </div>
         ))}
       </div>
 
-      <div className="flex gap-1 bg-slate-800/40 rounded-xl p-1">
+      <div className="flex gap-1 bg-slate-800/40 rounded-xl p-1 overflow-x-auto">
         {DEAL_TABS.map(tab => (
           <button
             key={tab.key}
             onClick={() => setActiveTab(tab.key)}
             className={cn(
-              'flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs font-semibold transition-all',
+              'flex-1 whitespace-nowrap flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs font-semibold transition-all',
               activeTab === tab.key
-                ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
+                ? 'bg-indigo-600 text-white'
                 : 'text-slate-400 hover:text-slate-300'
             )}
           >
@@ -312,7 +311,7 @@ export const SmartMoneyPage: React.FC<SmartMoneyPageProps> = ({ onSelectStock })
                     <Cell key={idx} fill={entry.fill} />
                   ))}
                 </Pie>
-                <Tooltip contentStyle={{ background: '#1e293b', border: '1px solid #334155' }} />
+                <Tooltip contentStyle={{ background: '#dde5e9', border: '1px solid #c5d0d6' }} />
               </PieChart>
             </ResponsiveContainer>
           </div>
@@ -374,10 +373,10 @@ export const SmartMoneyPage: React.FC<SmartMoneyPageProps> = ({ onSelectStock })
             <div className="v1-title-card mb-3">Deal Value by Sector</div>
             <ResponsiveContainer width="100%" height={280}>
               <BarChart data={sectorChartData} layout="vertical" margin={{ left: 80, right: 16 }}>
-                <XAxis type="number" tick={{ fontSize: 10, fill: '#94a3b8' }} />
-                <YAxis type="category" dataKey="name" tick={{ fontSize: 10, fill: '#94a3b8' }} width={80} />
+                <XAxis type="number" tick={{ fontSize: 12, fill: '#4a5a65' }} />
+                <YAxis type="category" dataKey="name" tick={{ fontSize: 12, fill: '#4a5a65' }} width={80} />
                 <Tooltip
-                  contentStyle={{ background: '#1e293b', border: '1px solid #334155' }}
+                  contentStyle={{ background: '#dde5e9', border: '1px solid #c5d0d6' }}
                   formatter={(v: any) => [`₹${v.toFixed(0)}Cr`, 'Deal Value']}
                 />
                 <Bar dataKey="value" radius={[0, 3, 3, 0]}>

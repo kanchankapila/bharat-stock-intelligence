@@ -154,6 +154,7 @@ Each has a frozen protocol and gets one look. Do not tune, extend or quote it ea
 | Combined reversal and delivery book (`combo_reversal_shadow`) | futility at 52 weekly cohorts, verdict at 150 | ~2029 |
 | Gap-up entry delay (AF-20261126-15) | 150 graded days | ~2027-10 |
 | Closed at the high, overnight (AF-20261217-12) | about 500 event-days | ~2030 |
+| Published Buys held 10 sessions, names over Rs 50 cr a day (AF-20261225-02) | early stop at 100 graded sessions, verdict at 200 | ~2027-10 |
 | Turn of the month, NIFTY Next 50 (AF-20261221-02) | 24 windows | ~2028-12 |
 
 ## Already tested

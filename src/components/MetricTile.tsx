@@ -135,7 +135,7 @@ export const MetricTile: React.FC<MetricTileProps> = ({
 
         <div className="flex items-center gap-1.5">
           {change && direction !== 'neutral' && (
-            <span className={cn('text-[11px] font-medium', DIRECTION_COLORS[direction])}>
+            <span className={cn('text-[12.5px] font-medium', DIRECTION_COLORS[direction])}>
               {DirectionIcon(direction)} {change}
             </span>
           )}

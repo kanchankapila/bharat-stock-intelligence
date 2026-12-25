@@ -99,7 +99,8 @@ def test_end_to_end_on_a_throwaway_schema_and_persist_writes_one_row():
     out = S.build_scorecard(con, since)
     arms = {r["arm"] for r in out["rows"]}
     assert arms == {"published", "reblend", "reblend_vol_veto", "reblend_no_ml", "random_control", "reblend_no_sector_slot",
-                    "reblend_learned", "reblend_sector_rs_gate"}
+                    "reblend_learned", "reblend_sector_rs_gate",
+                    "live_raw_ml", "live_red_flag_label_only", "live_momentum_merged", "live_no_volume"}
     assert out["no_sector_slot"] == {"sessions_covered": 40, "sessions_excluded": 0, "excluded": []}
     assert {r["floor"] for r in out["rows"]} == {1e8, 5e8} or {r["floor"] for r in out["rows"]} == {1e8}
     pub = [r for r in out["rows"] if r["tier"] == "published"]
@@ -255,7 +256,7 @@ def test_scorecard_rows_add_own_cost_keys_and_keep_every_existing_key():
     uncosted = S.build_scorecard(con, str(sess[-40].date()))
     con.close()
     assert uncosted["rows"] and all(r["own_cost_calls"] == 0 and r["excess_own_pct"] != r["excess_own_pct"] for r in uncosted["rows"])
-    assert [r["excess_030_pct"] for r in uncosted["rows"]] == [r["excess_030_pct"] for r in out["rows"]]     # costs move no existing key
+    assert S._clean([r["excess_030_pct"] for r in uncosted["rows"]]) == S._clean([r["excess_030_pct"] for r in out["rows"]])     # costs move no existing key
     assert out["cost_round_trip"] == [S.COST_FROZEN, S.COST_LOW]
     r = next(r for r in out["rows"] if r["arm"] == "published" and r["tier"] == 1.0 and r["horizon"] == 5 and r["regime"] == "ALL")
     existing = {"arm", "tier", "horizon", "floor", "regime", "dates", "eff_dates", "calls_per_date", "rank_ic", "ic_t_eff", "hit_rate",
@@ -367,3 +368,55 @@ def test_the_scorecard_arms_follow_the_vix_adjusted_regime(monkeypatch):
     out = S.build_scorecard(con, str(sess[-10].date()))
     con.close()
     assert "weight_regime_error" not in out and seen["r"] == {"SIDEWAYS"}
+
+
+# -- live_* arms (2026-12-25): inputs attached read-only, point in time --
+
+def _add_live_inputs(con):
+    con.execute("ALTER TABLE unified_recommendations_history ADD COLUMN penalties JSONB")
+    con.execute("ALTER TABLE technical_signals ADD COLUMN win_probability DOUBLE PRECISION, ADD COLUMN win_probability_scored_at TIMESTAMPTZ")
+    con.execute("UPDATE unified_recommendations_history SET ml_score = 50, technical_score = confluence_score, "
+                "penalties = CAST('{\"quality\": 1.0, \"red_flag\": ' || CASE WHEN symbol = 'S1' THEN 'true' ELSE 'false' END || "
+                "', \"high_vol\": false, \"crowding\": 1.0}' AS JSONB)")
+    con.execute("UPDATE unified_recommendations_history SET unified_score = confluence_score * CASE WHEN symbol = 'S1' THEN 0.5 ELSE 1 END")
+    con.execute("UPDATE technical_signals SET win_probability = 0.4 + 0.2 * calibrated_win_probability, "
+                "win_probability_scored_at = (date::text || ' 19:00+05:30')::timestamptz")
+    con.commit()
+
+
+def test_live_arms_run_end_to_end_and_leave_every_existing_arm_unchanged():
+    from pg_test_support import pg_memory_conn
+    con = pg_memory_conn()
+    sess = _seed(con)
+    _add_live_inputs(con)
+    since = str(sess[-40].date())
+    out = S.build_scorecard(con, since)
+    assert "live_arms_error" not in out and set(out["live_arms_sessions"].values()) == {40}
+    con.execute("ALTER TABLE unified_recommendations_history DROP COLUMN penalties")
+    con.commit()
+    bare = S.build_scorecard(con, since)                               # the read raises; only the live arms may go blank
+    con.close()
+    assert "UndefinedColumn" in bare["live_arms_error"] and set(bare["live_arms_sessions"].values()) == {0}
+    keep = lambda sc: json.dumps(S._clean([r for r in sc["rows"] if not r["arm"].startswith("live_")]))
+    assert keep(out) == keep(bare)
+
+
+def test_raw_ml_uses_only_values_scored_before_the_call_and_needs_the_calls_own_session():
+    from pg_test_support import pg_memory_conn
+    con = pg_memory_conn()
+    sess = _seed(con, n_sess=60, calls_last=10)
+    _add_live_inputs(con)
+    d = [x.date() for x in sess[-6:]]
+    con.execute("UPDATE technical_signals SET win_probability = 0.5")
+    con.execute("UPDATE technical_signals SET win_probability = 0.9 WHERE symbol = 'S0' AND date = ?", (d[2],))      # third session back: read
+    con.execute("UPDATE technical_signals SET win_probability = 0.99 WHERE symbol = 'S0' AND date = ?", (d[1],))     # fourth: outside the window
+    con.execute("UPDATE technical_signals SET win_probability_scored_at = (date::text || ' 23:30+05:30')::timestamptz "
+                "WHERE symbol = 'S2' AND date = ?", (d[5],))                                                          # own session re-scored later
+    con.commit()
+    sessions = S.F.load_sessions(con)
+    calls = S.F.latest_call_per_session(S.load_history(con, str(sess[-1].date())), sessions)
+    got = S.attach_raw_ml(con, S.attach_penalties(con, calls, str(sess[-1].date())), sessions)
+    con.close()
+    last = got[got["session"] == sess[-1]].set_index("symbol")[S.A.RAW_ML_COL]
+    assert abs(last["S0"] - (0.9 + 0.5 * 3) / 4 * 100) < 1e-9 and abs(last["S1"] - 50) < 1e-9
+    assert np.isnan(last["S2"])

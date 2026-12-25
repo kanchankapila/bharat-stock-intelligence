@@ -83,7 +83,7 @@ export const SlideOutDrawer: React.FC<SlideOutDrawerProps> = ({
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         onClick={onClose}
-        className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+        className="absolute inset-0 bg-ink/40"
       />
 
       {/* Slide-out Drawer Panel */}
@@ -93,18 +93,18 @@ export const SlideOutDrawer: React.FC<SlideOutDrawerProps> = ({
         exit={{ x: '100%' }}
         transition={{ type: 'spring', damping: 26, stiffness: 220 }}
         className={cn(
-          "relative h-full glass-strong border-l border-white/[0.08] flex flex-col shadow-2xl z-10 transition-all duration-300",
+          "relative h-full glass-strong border-l border-ink/[0.08] flex flex-col shadow-2xl z-10 transition-all duration-300",
           isMaximized ? "w-full max-w-full" : "w-full max-w-4xl"
         )}
       >
         {/* Header Bar */}
-        <div className="px-6 py-4 border-b border-white/[0.08] flex items-center justify-between bg-slate-950/60 backdrop-blur-md shrink-0">
+        <div className="px-6 py-4 border-b border-ink/[0.08] flex items-center justify-between bg-slate-950/60 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-10 h-10 bg-indigo-500/10 border border-indigo-500/20 rounded-xl flex items-center justify-center shrink-0">
               <TrendingUp className="w-5 h-5 text-indigo-600" />
             </div>
             <div className="min-w-0">
-              <h2 className="text-base font-black text-white tracking-wider flex items-center gap-2">
+              <h2 className="text-base font-bold text-ink flex items-center gap-2">
                 {symbol}
                 {stockMapping?.name && (
                   <span className="text-xs font-semibold text-slate-400 truncate max-w-[200px] sm:max-w-xs">
@@ -113,7 +113,7 @@ export const SlideOutDrawer: React.FC<SlideOutDrawerProps> = ({
                 )}
               </h2>
               {quantScore?.sector && (
-                <p className="text-[10px] font-bold text-slate-400 font-display uppercase tracking-widest mt-0.5">
+                <p className="text-[12px] font-bold text-slate-400 font-display sentence mt-0.5">
                   {quantScore.sector}
                 </p>
               )}
@@ -121,17 +121,14 @@ export const SlideOutDrawer: React.FC<SlideOutDrawerProps> = ({
           </div>
 
           <div className="flex items-center gap-2">
-            {/* /details was orphaned for a while (nothing navigated to it; stock clicks opened
-                this drawer instead). This is the single bridge back: from ANY drawer entry
-                point — search, watchlist, screener rows — the full page (with its Derivatives
-                and Ownership & Flows tabs) is one click away. */}
+            {/* The one way from the drawer to the full stock page, whichever page opened the drawer. */}
             <button
               onClick={() => {
                 onClose();
-                navigate(`/details?symbol=${encodeURIComponent(symbol)}`);
+                navigate(`/stock-intelligence-hub?symbol=${encodeURIComponent(symbol)}`);
               }}
-              className="p-2 rounded-lg border border-indigo-500/30 bg-indigo-500/10 text-indigo-300 hover:text-white hover:bg-indigo-600/40 transition-all flex items-center gap-1.5 text-xs font-semibold font-display uppercase tracking-wider"
-              title="Open the full stock-analysis page (charts, Derivatives, Ownership & Flows)"
+              className="p-2 rounded-lg border border-indigo-500/30 bg-indigo-500/10 text-indigo-300 hover:text-ink hover:bg-indigo-600/40 transition-all flex items-center gap-1.5 text-xs font-semibold font-display sentence"
+              title="Open the full stock page"
             >
               <ExternalLink className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Full analysis</span>
@@ -143,10 +140,10 @@ export const SlideOutDrawer: React.FC<SlideOutDrawerProps> = ({
                 onToggleWatchlist(symbol, { price: currentPrice, name, source: 'drawer' });
               }}
               className={cn(
-                "p-2 rounded-lg border transition-all flex items-center gap-1.5 text-xs font-semibold font-display uppercase tracking-wider",
+                "p-2 rounded-lg border transition-all flex items-center gap-1.5 text-xs font-semibold font-display sentence",
                 isWatchlisted
                   ? "bg-indigo-600 border-indigo-600 text-white shadow-sm"
-                  : "bg-slate-900 border-white/[0.08] text-slate-300 hover:text-white hover:bg-slate-800"
+                  : "bg-slate-900 border-ink/[0.08] text-slate-300 hover:text-ink hover:bg-slate-800"
               )}
             >
               <Bookmark className={cn("w-3.5 h-3.5", isWatchlisted ? "fill-indigo-600 stroke-indigo-600" : "")} />
@@ -154,7 +151,7 @@ export const SlideOutDrawer: React.FC<SlideOutDrawerProps> = ({
             </button>
             <button
               onClick={() => setIsMaximized(!isMaximized)}
-              className="p-2 rounded-lg border border-white/[0.08] bg-slate-900 text-slate-400 hover:text-white hover:bg-slate-800 transition-all flex items-center gap-1.5 text-xs font-semibold font-display uppercase tracking-wider"
+              className="p-2 rounded-lg border border-ink/[0.08] bg-slate-900 text-slate-400 hover:text-ink hover:bg-slate-800 transition-all flex items-center gap-1.5 text-xs font-semibold font-display sentence"
               title={isMaximized ? "Restore Size" : "Maximize View"}
             >
               {isMaximized ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
@@ -162,7 +159,7 @@ export const SlideOutDrawer: React.FC<SlideOutDrawerProps> = ({
             </button>
             <button
               onClick={onClose}
-              className="p-2 rounded-lg border border-white/[0.08] bg-slate-900 text-slate-400 hover:text-white hover:bg-slate-800 transition-all"
+              className="p-2 rounded-lg border border-ink/[0.08] bg-slate-900 text-slate-400 hover:text-ink hover:bg-slate-800 transition-all"
             >
               <X className="w-4 h-4" />
             </button>
@@ -176,26 +173,26 @@ export const SlideOutDrawer: React.FC<SlideOutDrawerProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
             
             {/* Quant Score Circular / Banner details */}
-            <div className="md:col-span-7 glass border border-white/[0.08] rounded-2xl p-4 flex flex-col justify-between">
+            <div className="md:col-span-7 glass border border-ink/[0.08] rounded-2xl p-4 flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-[10px] font-black text-indigo-600 font-display uppercase tracking-widest flex items-center gap-1.5">
+                  <span className="text-[12px] font-bold text-indigo-600 font-display sentence flex items-center gap-1.5">
                     <Award className="w-3.5 h-3.5" /> AlphaQuant Core Rating
                   </span>
-                  <span className={cn("text-[9px] font-black px-2 py-0.5 rounded border font-display uppercase tracking-wider", scoreColors.bg)}>
+                  <span className={cn("text-[11px] font-bold px-2 py-0.5 rounded border font-display sentence", scoreColors.bg)}>
                     {scoreClass}
                   </span>
                 </div>
                 <div className="flex items-baseline gap-2 mb-3">
-                  <span className="text-3xl font-black text-white tabular-nums">{hasScore ? scoreValue.toFixed(0) : '—'}</span>
+                  <span className="text-3xl font-bold text-ink tabular-nums">{hasScore ? scoreValue.toFixed(0) : '—'}</span>
                   <span className="text-xs font-bold text-slate-400">{hasScore ? '/ 100 percentile rank' : 'awaiting next scoring run'}</span>
                 </div>
-                <div className="h-2 w-full bg-slate-800 rounded-full overflow-hidden border border-white/[0.05]">
+                <div className="h-2 w-full bg-slate-800 rounded-full overflow-hidden border border-ink/[0.05]">
                   <div className={cn("h-full rounded-full transition-all duration-500", scoreColors.fill)} style={{ width: `${scoreValue}%` }} />
                 </div>
               </div>
               
-              <div className="grid grid-cols-4 gap-2 border-t border-white/[0.08] pt-3 mt-4">
+              <div className="grid grid-cols-4 gap-2 border-t border-ink/[0.08] pt-3 mt-4">
                 {[
                   { label: 'Momentum', val: quantScore?.rank_momentum, suffix: '%' },
                   { label: 'Value', val: quantScore?.rank_value, suffix: '%' },
@@ -203,8 +200,8 @@ export const SlideOutDrawer: React.FC<SlideOutDrawerProps> = ({
                   { label: 'Confluence', val: quantScore?.confluence_rank, suffix: '%' }
                 ].map((item, idx) => (
                   <div key={idx} className="text-center">
-                    <p className="text-[8px] font-bold text-slate-400 font-display uppercase tracking-wider">{item.label}</p>
-                    <p className="text-xs font-black text-slate-100 mt-0.5 tabular-nums">
+                    <p className="text-[11px] font-bold text-slate-400 font-display sentence">{item.label}</p>
+                    <p className="text-xs font-bold text-slate-100 mt-0.5 tabular-nums">
                       {item.val != null ? `${Math.round(item.val)}${item.suffix}` : '—'}
                     </p>
                   </div>
@@ -213,9 +210,9 @@ export const SlideOutDrawer: React.FC<SlideOutDrawerProps> = ({
             </div>
 
             {/* Hidden Deep Fundamentals (Piotroski, DE, ROE) */}
-            <div className="md:col-span-5 glass border border-white/[0.08] rounded-2xl p-4 flex flex-col justify-between">
+            <div className="md:col-span-5 glass border border-ink/[0.08] rounded-2xl p-4 flex flex-col justify-between">
               <div>
-                <span className="text-[10px] font-black text-slate-400 font-display uppercase tracking-widest flex items-center gap-1.5 mb-3">
+                <span className="text-[12px] font-bold text-slate-400 font-display sentence flex items-center gap-1.5 mb-3">
                   <Activity className="w-3.5 h-3.5 text-indigo-500" /> Deep Fundamentals
                 </span>
                 
@@ -223,7 +220,7 @@ export const SlideOutDrawer: React.FC<SlideOutDrawerProps> = ({
                   <div className="flex justify-between items-center text-xs">
                     <span className="font-semibold text-slate-400"><TermText>Piotroski F-Score</TermText></span>
                     <span className={cn(
-                      "font-black tabular-nums px-2 py-0.5 rounded",
+                      "font-bold tabular-nums px-2 py-0.5 rounded",
                       quantScore?.piotroski_f_score == null ? "bg-slate-700/30 text-slate-500" :
                       quantScore.piotroski_f_score >= 7 ? "bg-emerald-500/10 text-emerald-400" :
                       quantScore.piotroski_f_score >= 5 ? "bg-amber-500/10 text-amber-400" :
@@ -236,8 +233,8 @@ export const SlideOutDrawer: React.FC<SlideOutDrawerProps> = ({
                   <div className="flex justify-between items-center text-xs">
                     <span className="font-semibold text-slate-400">Debt to Equity</span>
                     <span className={cn(
-                      "font-black tabular-nums",
-                      quantScore?.debt_to_equity != null && quantScore.debt_to_equity > 150 ? "text-rose-400" : "text-slate-700"
+                      "font-bold tabular-nums",
+                      quantScore?.debt_to_equity != null && quantScore.debt_to_equity > 150 ? "text-rose-400" : "text-slate-200"
                     )}>
                       {quantScore?.debt_to_equity != null ? `${(quantScore.debt_to_equity / 100).toFixed(2)}x` : '—'}
                     </span>
@@ -245,14 +242,14 @@ export const SlideOutDrawer: React.FC<SlideOutDrawerProps> = ({
 
                   <div className="flex justify-between items-center text-xs">
                     <span className="font-semibold text-slate-400">Return on Equity (ROE)</span>
-                    <span className="font-black text-slate-200 tabular-nums">
+                    <span className="font-bold text-slate-200 tabular-nums">
                       {quantScore?.return_on_equity != null ? `${(quantScore.return_on_equity * 100).toFixed(1)}%` : '—'}
                     </span>
                   </div>
 
                   <div className="flex justify-between items-center text-xs">
                     <span className="font-semibold text-slate-400">Revenue Growth (QoQ)</span>
-                    <span className="font-black text-slate-200 tabular-nums">
+                    <span className="font-bold text-slate-200 tabular-nums">
                       {quantScore?.revenue_growth != null ? `${(quantScore.revenue_growth * 100).toFixed(1)}%` : '—'}
                     </span>
                   </div>
@@ -264,7 +261,7 @@ export const SlideOutDrawer: React.FC<SlideOutDrawerProps> = ({
 
           {/* Moneycontrol Embedded Details Panel */}
           {mcScId && (
-            <div className="border-t border-white/[0.08] pt-4">
+            <div className="border-t border-ink/[0.08] pt-4">
               <MCStockInfoPanel
                 symbol={symbol}
                 scId={mcScId}
@@ -277,9 +274,9 @@ export const SlideOutDrawer: React.FC<SlideOutDrawerProps> = ({
           )}
 
           {/* Historical Signal Audit Logs */}
-          <div className="glass border border-white/[0.08] rounded-2xl overflow-hidden shadow-[0_2px_12px_rgba(0,0,0,0.01)]">
-            <div className="px-4 py-3 border-b border-white/[0.08] bg-slate-900/40 flex items-center justify-between">
-              <h3 className="text-[11px] font-black text-slate-350 flex items-center gap-2 italic font-display uppercase tracking-widest">
+          <div className="glass border border-ink/[0.08] rounded-2xl overflow-hidden shadow-[0_2px_12px_rgba(0,0,0,0.01)]">
+            <div className="px-4 py-3 border-b border-ink/[0.08] bg-slate-900/40 flex items-center justify-between">
+              <h3 className="text-[12.5px] font-bold text-slate-350 flex items-center gap-2 font-display sentence">
                 <History className="w-3.5 h-3.5 text-indigo-600" /> System Signal Logs
               </h3>
             </div>
@@ -287,7 +284,7 @@ export const SlideOutDrawer: React.FC<SlideOutDrawerProps> = ({
               {loadingHistory ? (
                 <div className="py-8 flex flex-col items-center justify-center">
                   <div className="w-6 h-6 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin mb-2" />
-                  <p className="text-[10px] text-slate-400 font-display uppercase tracking-wider">Syncing historical outcomes...</p>
+                  <p className="text-[12px] text-slate-400 font-display sentence">Syncing historical outcomes...</p>
                 </div>
               ) : signalHistory && signalHistory.length > 0 ? (
                 <div className="max-h-60 overflow-y-auto pr-1 space-y-2.5">
@@ -298,13 +295,13 @@ export const SlideOutDrawer: React.FC<SlideOutDrawerProps> = ({
                       ? 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20' 
                       : 'text-rose-400 bg-rose-500/10 border-rose-500/20';
                     return (
-                      <div key={sig.id} className="p-3 bg-slate-900/60 border border-white/[0.06] rounded-xl flex flex-col justify-between hover:bg-slate-900/80 transition-colors shadow-inner">
+                      <div key={sig.id} className="p-3 bg-slate-900/60 border border-ink/[0.06] rounded-xl flex flex-col justify-between hover:bg-slate-900/80 transition-colors shadow-inner">
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2">
-                            <span className={cn("text-[11px] font-black px-2 py-0.5 rounded border uppercase", sigColor)}>
+                            <span className={cn("text-[12.5px] font-bold px-2 py-0.5 rounded border sentence", sigColor)}>
                               {sig.type}
                             </span>
-                            <span className="text-[11px] text-slate-400 font-bold">
+                            <span className="text-[12.5px] text-slate-400 font-bold">
                               {sig.createdAt?.seconds
                                 ? new Date(sig.createdAt.seconds * 1000).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })
                                 : new Date(sig.createdAt || Date.now()).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}
@@ -312,7 +309,7 @@ export const SlideOutDrawer: React.FC<SlideOutDrawerProps> = ({
                           </div>
                           {sig.status && (
                             <span className={cn(
-                              "text-[11px] font-black uppercase px-2 py-0.5 rounded",
+                              "text-[12.5px] font-bold sentence px-2 py-0.5 rounded",
                               isCompleted ? "bg-emerald-500/10 text-emerald-400" :
                               isFailed ? "bg-rose-500/10 text-rose-400" : "bg-slate-800 text-slate-300"
                             )}>
@@ -321,20 +318,20 @@ export const SlideOutDrawer: React.FC<SlideOutDrawerProps> = ({
                           )}
                         </div>
                         {sig.reasoning && (
-                          <p className="text-[12px] text-slate-200 font-semibold mt-2.5 leading-relaxed">
+                          <p className="text-[13px] text-slate-200 font-semibold mt-2.5 leading-relaxed">
                             {sig.reasoning}
                           </p>
                         )}
-                        <div className="flex items-center gap-4 mt-3 border-t border-white/[0.05] pt-2.5 text-[11.5px] text-slate-400">
+                        <div className="flex items-center gap-4 mt-3 border-t border-ink/[0.05] pt-2.5 text-[12.5px] text-slate-400">
                           <div>Entry: <span className="font-bold text-slate-100 tabular-nums">₹{sig.entry}</span></div>
                           <div>Target: <span className="font-bold text-emerald-400 tabular-nums">₹{sig.target}</span></div>
                           <div>Stop-loss: <span className="font-bold text-rose-400 tabular-nums">₹{sig.stopLoss}</span></div>
                         </div>
                         {userId && (
-                          <div className="mt-2.5 pt-2.5 border-t border-white/[0.05]">
+                          <div className="mt-2.5 pt-2.5 border-t border-ink/[0.05]">
                             <button
                               onClick={() => setImpactSignalId(impactSignalId === sig.id ? null : sig.id)}
-                              className="flex items-center gap-1.5 text-[10px] font-bold text-indigo-400 hover:text-indigo-300 uppercase tracking-wider"
+                              className="flex items-center gap-1.5 text-[12px] font-bold text-indigo-400 hover:text-indigo-300 sentence"
                             >
                               <PieChart className="w-3 h-3" />
                               Portfolio Impact
@@ -354,7 +351,7 @@ export const SlideOutDrawer: React.FC<SlideOutDrawerProps> = ({
               ) : (
                 <div className="py-8 flex flex-col items-center justify-center text-slate-400">
                   <ShieldAlert className="w-8 h-8 text-slate-300 mb-2" />
-                  <p className="text-[10px] font-display uppercase tracking-wider font-semibold">No active signal records found</p>
+                  <p className="text-[12px] font-display font-semibold sentence">No active signal records found</p>
                 </div>
               )}
             </div>

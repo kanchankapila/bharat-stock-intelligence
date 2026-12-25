@@ -12,6 +12,7 @@ Run from `src/server` (or with `PYTHONPATH=src/server`):
     python -m ontology ask "delivery"            lexical concept search
     python -m ontology context "..."             a bounded, caveat-carrying prompt pack
     python -m ontology card stock_ohlcv          what a table is and is not
+    python -m ontology use "SELECT ..."          what the tables and columns in a query (or file) hold
     python -m ontology identity                  sync canonical issuer/instrument/listing graph
 
 Exit codes: 0 success, 1 verification failure or drift, 2 usage error (argparse). A coverage
@@ -23,7 +24,7 @@ import os
 import sys
 from typing import List, Optional
 
-from . import ai, alignment, dictionary, export, introspect, search, standards, store, vocab
+from . import ai, alignment, dictionary, export, introspect, search, standards, store, usage, vocab
 from .definitions import build_ontology
 from .model import Ontology
 from semantic_contracts import sync_ontology_contracts
@@ -226,6 +227,16 @@ def cmd_card(onto: Ontology, args: argparse.Namespace) -> int:
     return 0 if onto.card_by_table(args.table) or args.table in dictionary.shipped() else 1
 
 
+def cmd_use(onto: Ontology, args: argparse.Namespace) -> int:
+    text = args.sql
+    if os.path.isfile(text):
+        with open(text, encoding="utf-8-sig") as fh:
+            text = fh.read()
+    note = usage.notes(text, max_chars=args.max_chars)
+    _print(note or "no documented table in that text")
+    return 0 if note else 1
+
+
 def cmd_show(onto: Ontology, args: argparse.Namespace) -> int:
     max_chars = getattr(args, "max_chars", 2500)
     names = getattr(args, "names", None) or [getattr(args, "name")]
@@ -330,6 +341,10 @@ def build_parser() -> argparse.ArgumentParser:
     d.add_argument("table")
     d.add_argument("--max-chars", type=int, default=2500)
 
+    u = sub.add_parser("use", help="meaning, units and traps of every table and column a query or file uses")
+    u.add_argument("sql", help="SQL text, or a path to a .sql/.py/.ts file")
+    u.add_argument("--max-chars", type=int, default=6000)
+
     sg = sub.add_parser("signals", help="the versioned signal catalog: validate | export | coverage | show")
     sg.add_argument("action", choices=("validate", "export", "coverage", "show"))
     sg.add_argument("name", nargs="?", help="signal name for `show`")
@@ -423,6 +438,7 @@ _COMMANDS = {
     "ask": cmd_ask,
     "context": cmd_context,
     "card": cmd_card,
+    "use": cmd_use,
     "show": cmd_show,
 }
 

@@ -7,7 +7,6 @@ import {
   CartesianGrid, Tooltip, Legend, ReferenceLine,
 } from 'recharts';
 import { formatISTWithLocal, relativeFromNow } from '../lib/timeFormat';
-import { V4QuickNav } from './V4QuickNav';
 import { TermText } from './TermText';
 
 // fii_dii_flow was deep-backfilled to 2016-01-01 (fii_dii_history_fetcher.py) -- this page
@@ -36,7 +35,7 @@ function StatCard({ label, value, color, sub }: { label: string; value: string; 
     <div className={cn(cardClass, 'p-3')}>
       <div className="v1-data-label"><TermText>{label}</TermText></div>
       <div className={cn('v1-data-value mt-0.5', color)}>{value}</div>
-      {sub && <div className="text-[10px] text-slate-500 mt-0.5">{sub}</div>}
+      {sub && <div className="text-[12px] text-slate-500 mt-0.5">{sub}</div>}
     </div>
   );
 }
@@ -95,8 +94,7 @@ export function MoneyFlowPage() {
   const latestFetchedAt = data && data.length > 0 ? (data[0] as FlowRow & { fetched_at?: string }).fetched_at : null;
 
   return (
-    <div className="min-h-screen text-white p-4 space-y-4">
-      <V4QuickNav />
+    <div className="min-h-screen text-ink p-4 space-y-4">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
           <h1 className="v1-title-page flex items-center gap-2">
@@ -136,7 +134,7 @@ export function MoneyFlowPage() {
             <button
               key={r}
               onClick={() => setRange(r)}
-              className={cn('px-3 py-1.5 transition-colors', range === r ? 'bg-sky-600 text-white' : 'text-slate-400 hover:text-white')}
+              className={cn('px-3 py-1.5 transition-colors', range === r ? 'bg-sky-600 text-white' : 'text-slate-400 hover:text-ink')}
             >
               {r === 'ALL' ? 'Since 2016' : r}
             </button>
@@ -146,7 +144,7 @@ export function MoneyFlowPage() {
           onClick={() => setShowMf(v => !v)}
           className={cn(
             'px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors',
-            showMf ? 'bg-indigo-600/30 border-indigo-500/50 text-indigo-200' : 'bg-slate-800 border-slate-700 text-slate-400 hover:text-white'
+            showMf ? 'bg-indigo-600/30 border-indigo-500/50 text-indigo-200' : 'bg-slate-800 border-slate-700 text-slate-400 hover:text-ink'
           )}
         >
           {showMf ? 'Hide' : 'Show'} MF-only line
@@ -179,17 +177,17 @@ export function MoneyFlowPage() {
         ) : (
           <ResponsiveContainer width="100%" height={280}>
             <ComposedChart data={rows} margin={{ top: 4, right: 8, left: 0, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
-              <XAxis dataKey="date" tick={{ fontSize: 9, fill: '#94a3b8' }} minTickGap={40} />
-              <YAxis tick={{ fontSize: 9, fill: '#94a3b8' }} tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`} />
+              <CartesianGrid strokeDasharray="3 3" stroke="#c5d0d6" />
+              <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#4a5a65' }} minTickGap={40} />
+              <YAxis tick={{ fontSize: 11, fill: '#4a5a65' }} tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`} />
               <Tooltip
-                contentStyle={{ background: '#1e293b', border: '1px solid #334155', fontSize: 11 }}
+                contentStyle={{ background: '#dde5e9', border: '1px solid #c5d0d6', fontSize: 12.5 }}
                 formatter={(v: number, name: string) => [crFmt(v), name]}
               />
-              <Legend wrapperStyle={{ fontSize: 10 }} />
-              <ReferenceLine y={0} stroke="#475569" />
-              <Line type="monotone" dataKey="cumFii" name="FII cumulative" stroke="#38bdf8" dot={false} strokeWidth={2} />
-              <Line type="monotone" dataKey="cumDii" name="DII cumulative" stroke="#f59e0b" dot={false} strokeWidth={2} />
+              <Legend wrapperStyle={{ fontSize: 12 }} />
+              <ReferenceLine y={0} stroke="#5f6e78" />
+              <Line type="monotone" dataKey="cumFii" name="FII cumulative" stroke="#2f6ea3" dot={false} strokeWidth={2} />
+              <Line type="monotone" dataKey="cumDii" name="DII cumulative" stroke="#9a620f" dot={false} strokeWidth={2} />
             </ComposedChart>
           </ResponsiveContainer>
         )}
@@ -201,24 +199,24 @@ export function MoneyFlowPage() {
         {rows.length > 0 && (
           <ResponsiveContainer width="100%" height={220}>
             <ComposedChart data={rows} margin={{ top: 4, right: 8, left: 0, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
-              <XAxis dataKey="date" tick={{ fontSize: 9, fill: '#94a3b8' }} minTickGap={40} />
-              <YAxis tick={{ fontSize: 9, fill: '#94a3b8' }} />
+              <CartesianGrid strokeDasharray="3 3" stroke="#c5d0d6" />
+              <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#4a5a65' }} minTickGap={40} />
+              <YAxis tick={{ fontSize: 11, fill: '#4a5a65' }} />
               <Tooltip
-                contentStyle={{ background: '#1e293b', border: '1px solid #334155', fontSize: 11 }}
+                contentStyle={{ background: '#dde5e9', border: '1px solid #c5d0d6', fontSize: 12.5 }}
                 formatter={(v: number, name: string) => [crFmt(v), name]}
               />
-              <Legend wrapperStyle={{ fontSize: 10 }} />
-              <ReferenceLine y={0} stroke="#475569" />
-              <Bar dataKey="fii_net" name="FII net" fill="#38bdf8" radius={[2, 2, 0, 0]} />
-              <Bar dataKey="dii_net" name="DII net" fill="#f59e0b" radius={[2, 2, 0, 0]} />
-              {showMf && <Bar dataKey="mf_total" name="MF net (subset of DII)" fill="#a78bfa" radius={[2, 2, 0, 0]} />}
+              <Legend wrapperStyle={{ fontSize: 12 }} />
+              <ReferenceLine y={0} stroke="#5f6e78" />
+              <Bar dataKey="fii_net" name="FII net" fill="#2f6ea3" radius={[2, 2, 0, 0]} />
+              <Bar dataKey="dii_net" name="DII net" fill="#9a620f" radius={[2, 2, 0, 0]} />
+              {showMf && <Bar dataKey="mf_total" name="MF net (subset of DII)" fill="#64508f" radius={[2, 2, 0, 0]} />}
             </ComposedChart>
           </ResponsiveContainer>
         )}
       </div>
 
-      <p className="text-[10px] text-slate-600 flex items-center gap-1">
+      <p className="text-[12px] text-slate-600 flex items-center gap-1">
         <TrendingUp size={11} /> Source: NSE (recent) / investsights.in deep history (2016 onward), gap-filled without overwriting existing values.
       </p>
     </div>
