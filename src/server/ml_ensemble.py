@@ -45,6 +45,7 @@ from semantic_contracts import validate_feature_inputs
 from model_promotion import (clears_promotion_bar, rejections_since,
                               staleness_override_applies,
                               live_edge_verdict, live_edge_is_unproven, promotion_decision,
+                              trained_on_leaked_data,
                               DEFAULT_STALENESS_MAX_DAYS, DEFAULT_STALENESS_MAX_REJECTIONS)
 try:
     from purged_cv import make_purged_group_time_series_split
@@ -3602,6 +3603,7 @@ def promote_or_register(conn: ConnWrapper, ensemble: dict) -> int:
     #      chance. Then its CV number measures overfit, not skill, and defending the incumbent
     #      with it is exactly backwards. See live_edge_is_unproven() in model_promotion.py.
     label_changed = baseline is not None and baseline['label'] != new_label
+    baseline_leaked = baseline is not None and trained_on_leaked_data('ensemble', baseline['trained_at'])
     edge = live_edge_verdict(conn, LIVE_EDGE_TABLE, LIVE_EDGE_COLUMN)
     edge_unproven, edge_reason = live_edge_is_unproven(edge)
 
@@ -3641,6 +3643,7 @@ def promote_or_register(conn: ConnWrapper, ensemble: dict) -> int:
         edge=edge,
         staleness_override=staleness_override,
         has_baseline=baseline is not None,
+        baseline_leaked=baseline_leaked,
     )
     if not decision.promote:
         try:
@@ -3671,6 +3674,10 @@ def promote_or_register(conn: ConnWrapper, ensemble: dict) -> int:
     save_ensemble(ensemble)
     if baseline is None:
         reason = "bootstrap (no active baseline)"
+    elif baseline_leaked:
+        reason = (f"LEAKED BASELINE — id={baseline['id']} was trained on data from after the signal "
+                   f"date, so its cv_auc={baseline['cv_auc']} is not a bar; adopting candidate "
+                   f"cv_auc={new_cv_auc:.4f}")
     elif label_changed and baseline_untrustworthy:
         reason = (f"LABEL CHANGED — baseline id={baseline['id']} was trained on "
                    f"label={baseline['label']}, candidate on label={new_label}; CV AUCs are not "

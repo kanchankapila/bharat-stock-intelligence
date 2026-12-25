@@ -16,6 +16,15 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import confluence_ml_engine as cme
 
 
+@pytest.fixture(autouse=True)
+def _no_leaked_baseline(monkeypatch):
+    """These tests use made-up baseline dates; the leak cut-off has its own tests in
+    test_leaked_baseline_promotion.py."""
+    import model_promotion
+    monkeypatch.setattr(model_promotion, "TRAINING_LEAK_FIXED_AT", {})
+
+
+
 class _FakeConn:
     """Rows are returned in the given (possibly out-of-order) order, mimicking a real
     connection with no ORDER BY -- exercises build_training_data()'s own sort step."""

@@ -4,12 +4,12 @@
 > A read-only view of [audit-findings.md](./audit-findings.md), the only backlog. Close items there
 > (date + evidence, see `.claude/rules/findings-ledger.md`), then rebuild. Nothing here owns state.
 
-Ledger: 500 rows, **192 open**, 308 closed. Source: `docs/audit-findings.md`.
+Ledger: 501 rows, **193 open**, 308 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
 | Needs a user decision | 43 |
-| Deploy-pending (restart / migration needed) | 35 |
+| Deploy-pending (restart / migration needed) | 36 |
 | Calendar-blocked (waiting on elapsed time) | 53 |
 | Depends on another row | 7 |
 | Evidence / measurement required | 39 |
@@ -86,7 +86,7 @@ Ledger: 500 rows, **192 open**, 308 closed. Source: `docs/audit-findings.md`.
 | AF-20261223-42 | 2026-12-23 | EVIDENCE | data-integrity / next-session-price-on-prior-row | Retrained and one normal evening seen, 2026-12-25; open because the live ensemble is still the 12-09 model, trained on the uncleaned columns. The retrain ran 2026-12-25 00:42 to 02:38 IST, both steps exit 0 (`logs/retra… | 2027-01-15 |
 | AF-20261224-91 | 2026-12-24 | FIX | data-integrity / et-15m-open-and-close-exchanged | Open, needs a user decision (the regrade). `passes()` now rejects an exchanged session and one with under 70% of the exchange volume, and ET is no longer a default source. Upstox was checked on 63 random days no repair… | 2026-12-28 |
 
-### Deploy-pending (restart / migration needed) (35)
+### Deploy-pending (restart / migration needed) (36)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -125,6 +125,7 @@ Ledger: 500 rows, **192 open**, 308 closed. Source: `docs/audit-findings.md`.
 | AF-20261225-31 | 2026-12-25 | FIX | scoring-input / old-news-counted-as-recent | Open: DEPLOY-PENDING. Fixed on the branch of PR 215 on 2026-12-25; not merged. The second replay (`docs/audits/2026-12-25-technical-score-replay-2-preregistration.md`) passed its no-harm rule on 2026-12-25; that is not… | 2026-12-28 |
 | AF-20261225-32 | 2026-12-25 | FIX | ml-input / news-average-filled-forward | Open: DEPLOY-PENDING. Fixed on the branch of PR 215 on 2026-12-25; not merged. It changes a live model input, so it waits for the owner's yes. Recheck: 2026-12-28 | 2026-12-28 |
 | AF-20261225-26 | 2026-12-25 | FIX | frontend / invented-deal-price-change | Open, DEPLOY-PENDING: the invented 0% is gone from the live page (PR 227, read back 2026-12-25). The same read-back found that 20 of 36 insider and investor rows carry the BSE scrip code as their symbol, so they link to… | 2026-12-29 |
+| AF-20261225-60 | 2026-12-25 | FIX | data-retention / database-size | Open, DEPLOY-PENDING: code in this change stops creating four of the indexes, drops all ten (`20261225160000_drop-spare-indexes.cjs`) and keeps ET Marketstats metrics 7 days, not 30. The owner then asked whether the unr… | 2026-12-26 |
 
 ### Calendar-blocked (waiting on elapsed time) (53)
 
@@ -180,8 +181,8 @@ Ledger: 500 rows, **192 open**, 308 closed. Source: `docs/audit-findings.md`.
 | AF-20261224-80 | 2026-12-24 | FIX | agents / morning-alpha-credits-passing-mentions | Live since the 2026-12-24 15:35:14 IST `bharat-server` restart on 8679706c (health 200); calendar-blocked until the next Morning Alpha run. Tested on the live version: 39 pytest and 38 vitest passed; on the old code the… | 2026-12-28 |
 | AF-20261225-02 | 2026-12-25 | EVIDENCE | measurement / forward-paper-test-10-session-liquid-buys | Calendar-blocked. `liquid_hold_shadow.py` rules are frozen in `app_settings` (`liquid_hold_shadow_protocol`, 2026-12-25 03:04 IST); the nightly step and `liquid-hold-shadow-freshness` went live with the `bharat-server`… | 2027-01-18 |
 | AF-20261225-08 | 2026-12-25 | FIX | data-sources / yahoo-ticker-map-names-that-do-not-exist | Fixed: the three entries are gone, so each stock is asked for under its own ticker; live for spawned runs. Calendar-blocked: close when the next scheduled gap-fill logs no FSN.NS. Recheck: 2026-12-29 | 2026-12-29 |
-| AF-20261225-21 | 2026-12-25 | FIX | ml / confluence-trainer-reads-todays-ranks | Fixed: the trainer reads `quant_scores_history` strictly before the signal date (history from 2026-08-12, older rows take the default 50). Live on the next nightly `--train`, no restart needed. Calendar-blocked: honest… | 2026-12-30 |
-| AF-20261225-22 | 2026-12-25 | FIX | ml / ensemble-trainer-reads-todays-sector-earnings | Fixed: the three training queries select NULL for these figures, so a retrain drops or ignores the four features until a history table exists; scoring uses each saved model's own feature list. A `fetched_at` cut-off was… | 2026-12-30 |
+| AF-20261225-21 | 2026-12-25 | FIX | ml / confluence-trainer-reads-todays-ranks | Fixed: the trainer reads `quant_scores_history` strictly before the signal date (history from 2026-08-12, older rows take the default 50). Live on the next nightly `--train`, no restart needed. The gate held honest retr… | 2026-12-29 |
+| AF-20261225-22 | 2026-12-25 | FIX | ml / ensemble-trainer-reads-todays-sector-earnings | Fixed: the three training queries select NULL for these figures, so a retrain drops or ignores the four features until a history table exists; scoring uses each saved model's own feature list. A `fetched_at` cut-off was… | 2026-12-28 |
 | AF-20261225-13 | 2026-12-25 | ACCEPT | security / lightgbm-crafted-model-file | Open, calendar-blocked: 4.7.0 is the newest release and no fixed one exists. Not reachable here today: we load only models we trained, and no code in `src/server`, `scripts`, `backend-python/app` or `bharat_alpha/src` a… | 2027-01-25 |
 
 ### Depends on another row (7)
@@ -272,7 +273,7 @@ Documents that cite ledger IDs. “Open” counts rows still open in the ledger.
 | Document | AF ids cited | Open | Open IDs |
 |---|---|---|---|
 | [audits/2026-11-12-ledger-triage.md](./audits/2026-11-12-ledger-triage.md) | 200 | 66 | AF-20260930-26, AF-20261111-02, AF-20261108-02, AF-20261026-73, AF-20261107-06, AF-20261106-04, … |
-| [measurement-history.md](./measurement-history.md) | 137 | 25 | AF-20261030-05, AF-20261019-02, AF-20261118-03, AF-20261008-16, AF-20261221-04, AF-20261221-05, … |
+| [measurement-history.md](./measurement-history.md) | 138 | 26 | AF-20261030-05, AF-20261019-02, AF-20261118-03, AF-20261008-16, AF-20261221-04, AF-20261221-05, … |
 | [redesign-plan-2026-10-29.md](./redesign-plan-2026-10-29.md) | 28 | 12 | AF-20261008-27, AF-20261008-16, AF-20260917-14, AF-20261017-11, AF-20261008-21, AF-20261008-17, … |
 | [audits/2026-12-03-unblocked-measurements-preregistration.md](./audits/2026-12-03-unblocked-measurements-preregistration.md) | 8 | 6 | AF-20261103-11, AF-20261118-03, AF-20261203-03, AF-20261103-07, AF-20261103-12, AF-20261021-03 |
 | [audits/2026-11-28-overdue-measurements-preregistration.md](./audits/2026-11-28-overdue-measurements-preregistration.md) | 4 | 4 | AF-20261117-16, AF-20260829-12, AF-20261008-22, AF-20261008-39 |
@@ -329,6 +330,7 @@ Reference or narrative material with no tracked follow-up; if one holds an actio
 - [audits/2026-12-21-orderflow-confirmation-preregistration.md](./audits/2026-12-21-orderflow-confirmation-preregistration.md)
 - [audits/2026-12-21-seasonality-preregistration.md](./audits/2026-12-21-seasonality-preregistration.md)
 - [audits/2026-12-22-telegram-plan-alerts-preregistration.md](./audits/2026-12-22-telegram-plan-alerts-preregistration.md)
+- [audits/2026-12-25-unread-tables-preregistration.md](./audits/2026-12-25-unread-tables-preregistration.md)
 
 ## Document digests
 

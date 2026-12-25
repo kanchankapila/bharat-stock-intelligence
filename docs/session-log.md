@@ -13450,3 +13450,9 @@ PR 174 took `strategy-optimizer` and `backtest-optimizer` off the schedule but l
 - The diagnosis found two live faults: put-call ratios scored at any age (AF-20261225-30) and re-fetched old news counted as recent (AF-20261225-31). Both are fixed on the branch, not merged.
 - A second protocol asks only whether the corrections do harm. Agreement with the stored scores is checked first, and the script reads no return under 90%.
 - Second replay, one run: 93.8% agreement, `FIX` passes the no-harm rule (blend IC +0.0016 at 5 sessions). Not an edge. Its checks also found the news average filled forward for up to 120 days (AF-20261225-32), fixed on the same branch.
+
+## 2026-12-26 (Claude, cloud) - leaked models lose their protection in the promotion gate
+
+- Three live models were trained before the leak fixes of 2026-12-25: `confluence_ml` 440, ensemble 437 and exit policy 453. `model_promotion.TRAINING_LEAK_FIXED_AT` holds the fix times; a model trained earlier no longer blocks a retrain that beats chance (AF-20261225-21, -22).
+- Until its replacement, the breakout probability is left blank. The ensemble keeps scoring until its Sunday retrain, because its score is neutralised to 50 in the ranking.
+- The ensemble was held by a pooled realized-edge reading, not by an inflated CV score.

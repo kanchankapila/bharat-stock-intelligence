@@ -170,6 +170,41 @@ def file_staleness_override_applies(baseline_metrics: dict | None,
     return (age_days >= max_days and rejection_count >= max_rejections), age_days, rejection_count
 
 
+# ── Leaked training data ──────────────────────────────────────────────────────
+#
+# When each trainer stopped reading values from after the signal date (the commit time of its
+# fix). A model trained earlier cannot defend itself in a promotion gate: its CV score is
+# inflated, and the realized-edge reading grades a column that several such models wrote. Without
+# this the leaked model stays live until ten honest retrains have been rejected against it.
+# When another training leak is fixed, move that model's time forward in the same change.
+TRAINING_LEAK_FIXED_AT = {
+    'confluence_ml': datetime.datetime(2026, 12, 25, 7, 33, 17, tzinfo=datetime.timezone.utc),  # AF-20261225-21
+    'ensemble': datetime.datetime(2026, 12, 25, 7, 36, 56, tzinfo=datetime.timezone.utc),       # AF-20261225-22
+    'exit_policy': datetime.datetime(2026, 12, 25, 7, 36, 56, tzinfo=datetime.timezone.utc),    # AF-20261225-22
+}
+# A replacement still has to rank better than a coin toss.
+CHANCE_AUC = 0.5
+
+
+def trained_on_leaked_data(model_name: str, trained_at) -> bool:
+    """True when a model_registry `trained_at` (str or datetime; naive means UTC) predates the
+    fix of that model's training query. An unreadable or missing time counts as leaked: a model
+    that cannot show it was trained on corrected data gets no protection."""
+    fixed_at = TRAINING_LEAK_FIXED_AT.get(model_name)
+    if fixed_at is None:
+        return False
+    if isinstance(trained_at, str):
+        try:
+            trained_at = datetime.datetime.fromisoformat(trained_at)
+        except ValueError:
+            return True
+    if not isinstance(trained_at, datetime.datetime):
+        return True
+    if trained_at.tzinfo is None:
+        trained_at = trained_at.replace(tzinfo=datetime.timezone.utc)
+    return trained_at < fixed_at
+
+
 # ── Realized-forward-edge gate ────────────────────────────────────────────────
 #
 # A promotion gate built on a model's own self-reported CV/held-out AUC cannot tell a real
@@ -270,6 +305,7 @@ def promotion_decision(
     edge: Optional[dict],
     staleness_override: bool,
     has_baseline: bool,
+    baseline_leaked: bool = False,
 ) -> PromotionDecision:
     """Decide promotion with REALIZED edge as the primary input, not self-reported CV.
 
@@ -287,6 +323,9 @@ def promotion_decision(
          bypassed there is nothing else left to catch a diverged model, and `float(nan or 0.0)`
          is NaN, not 0.0 -- this codebase's own recurring truthiness trap.
       2. No incumbent -> promote. Nothing to defend.
+      2b. Incumbent trained on leaked data (trained_on_leaked_data) -> promote any candidate that
+         beats chance. This comes before the realized-edge steps because that reading pools every
+         model that ever wrote the column, so it says nothing about this one.
       3. Incumbent untrustworthy (label changed, or realized edge measured-and-failing) -> its CV
          is not evidence and cannot block.
       4. Incumbent has a PROVEN realized edge -> CV superiority alone must not displace it.
@@ -299,6 +338,12 @@ def promotion_decision(
 
     if not has_baseline:
         return PromotionDecision(True, "no incumbent to defend")
+
+    if baseline_leaked:
+        if candidate_cv > CHANCE_AUC:
+            return PromotionDecision(True, "incumbent was trained on leaked data; its numbers are not evidence")
+        return PromotionDecision(False, f"incumbent was trained on leaked data, but candidate "
+                                        f"cv_auc={candidate_cv:.4f} is no better than chance")
 
     edge_unproven, edge_reason = live_edge_is_unproven(edge)
 

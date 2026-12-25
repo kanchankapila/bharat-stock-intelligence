@@ -32,7 +32,7 @@ from db_compat import connect, read_df
 from ml_ensemble import build_features, full_feature_train_sql
 from as_of import as_of_join_sql
 from model_promotion import (decide_promotion_with_nan_guard, rejections_since,
-                              staleness_override_applies,
+                              staleness_override_applies, trained_on_leaked_data, metric_is_usable,
                               DEFAULT_STALENESS_MAX_DAYS, DEFAULT_STALENESS_MAX_REJECTIONS)
 
 # Script-relative, not os.getcwd()-relative -- see ml_ensemble.py's MODELS_DIR comment.
@@ -249,6 +249,11 @@ def _register_exit_model(conn, payload: dict) -> int:
         -metrics['mae_holdout_mae'], -base_mae if base_mae is not None else None,
         EXIT_PROMOTION_MARGIN, metric_name="MAE MAE")
     promote = promote_mfe and promote_mae
+    # A baseline trained on leaked data has holdout errors no honest retrain can be held to
+    # (AF-20261225-22). The candidate must still have measured its own errors.
+    leaked_baseline = baseline is not None and trained_on_leaked_data('exit_policy', baseline['trained_at'])
+    if leaked_baseline:
+        promote = metric_is_usable(metrics['mfe_holdout_mae']) and metric_is_usable(metrics['mae_holdout_mae'])
 
     staleness_override = False
     age_days = 0.0
@@ -288,6 +293,8 @@ def _register_exit_model(conn, payload: dict) -> int:
     cur.execute("UPDATE model_registry SET is_active = 0 WHERE model_name = 'exit_policy' AND is_active = 1")
     note = (f"mfe_mae={metrics['mfe_holdout_mae']:.4f} mae_mae={metrics['mae_holdout_mae']:.4f}"
             + (" (bootstrap, no prior baseline)" if baseline is None else
+               f" (LEAKED BASELINE: id={baseline['id']} was trained on data from after the signal date)"
+               if leaked_baseline else
                f" (STALENESS OVERRIDE: baseline unbeaten {age_days:.1f}d, {rejections} rejections)"
                if staleness_override and not promote else
                f" (beat baseline mfe={base_mfe:.4f} mae={base_mae:.4f})"))
