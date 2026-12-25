@@ -49,4 +49,11 @@ describe('screener-history-log-open-episodes-unique', () => {
   it('passes when every pair has at most one open episode', () => {
     expect(check.evaluate({ pairs: 0, worst: 0, sources: '' }, new Date()).status).toBe('pass');
   });
+
+  // AF-20261224-62: 53 open rows of stocks that had left the screener sat beside the 11 pairs this check could see.
+  it('fails when an open episode outlived the membership', () => {
+    const r = check.evaluate({ pairs: 0, worst: 0, sources: '', ghosts: 53 }, new Date());
+    expect(r.status).toBe('fail');
+    expect(r.detail).toContain('53');
+  });
 });

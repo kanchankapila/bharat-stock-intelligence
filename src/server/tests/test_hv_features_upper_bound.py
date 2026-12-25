@@ -134,3 +134,22 @@ class TestWriteAnchorMatchesReadAnchor:
         sql, params = write.call_args.args
         assert "WHERE symbol = ?" in sql
         assert params[-1][-2] == "TCS"      # trailing (symbol, symbol) anchor pair
+
+
+def test_a_missing_ratio_is_stored_empty_not_nan(monkeypatch):
+    """AF-20261225-07: a NaN counts as a value, so the coverage check never saw the ratio go missing."""
+    day = "2026-06-01"
+    dates = pd.bdate_range(end=day, periods=70)
+    ohlcv = pd.DataFrame([(s, d, 100 + (i % 7)) for s in ("AAA", "BBB") for i, d in enumerate(dates)],
+                         columns=["symbol", "date", "close"])
+    frames = iter([ohlcv,
+                   pd.DataFrame({"symbol": ["AAA", "BBB"], "iv_rank": [0.5, None]}),
+                   pd.DataFrame({"symbol": ["AAA", "BBB"], "max_date": [day, day]})])
+    written = []
+    monkeypatch.setattr(hvf, "read_df", lambda sql, params=(): next(frames))
+    monkeypatch.setattr(hvf, "connect", MagicMock())
+    monkeypatch.setattr(hvf, "executemany", lambda sql, params: written.extend(params) or len(params))
+    hvf.run(only_date=day)
+    ratio = {p[-1]: p[4] for p in written}
+    assert ratio["AAA"] > 0
+    assert ratio["BBB"] is None
