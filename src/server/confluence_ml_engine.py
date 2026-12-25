@@ -140,6 +140,16 @@ def build_training_data(conn):
     # into training rows for symbols whose outcome predates today.
     _FUND_JOIN = as_of_join_sql('fundamentals_history', 'fh', 'so', 'symbol', 'signal_date')
 
+    # Same leak, same fix: quant_scores holds today's ranks only. Strictly before the signal date,
+    # because that session's own snapshot is written after its close. History starts 2026-08-12;
+    # earlier rows take the FEATURE_SPEC default (AF-20261225-21).
+    _QUANT_JOIN = """LEFT JOIN LATERAL (
+        SELECT h.momentum_score, h.rank_composite FROM quant_scores_history h
+        WHERE h.symbol = so.symbol AND h.snapshot_date < so.signal_date
+        ORDER BY h.snapshot_date DESC
+        LIMIT 1
+    ) qs ON true"""
+
     # Outcome-driven rewrite: the ~4k h7 WIN/LOSS outcomes drive the scan, and a LATERAL
     # picks the latest confluence row per (symbol, signal-day) using a SARGABLE computed_at
     # range so the (symbol, computed_at) PK does a range-seek. The previous version ran a
@@ -163,7 +173,7 @@ def build_training_data(conn):
         LIMIT 1
     ) cs ON true
     LEFT JOIN technical_signals ts ON ts.symbol = cs.symbol AND ts.date = so.signal_date::date
-    LEFT JOIN quant_scores qs       ON qs.symbol = cs.symbol
+    {_QUANT_JOIN}
     {_FUND_JOIN}
     WHERE so.horizon_days = 7 AND so.outcome IN ('WIN', 'LOSS')
       AND so.signal_source = 'confluence'

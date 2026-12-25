@@ -443,10 +443,10 @@
   },
   "debt_to_equity": {
    "meaning": "Debt / equity as the source reports it (Yahoo reports percent).",
-   "unit": "ratio",
+   "unit": "% (percent points: 75 = 0.75x)",
    "terminology": "D/E",
    "reference": null,
-   "caveat": null
+   "caveat": "Percent points (30 = 0.30x), Yahoo's form: divide by 100 before showing or comparing it as a ratio (AF-20261221-19)."
   },
   "op_margins": {
    "meaning": "Operating margin.",

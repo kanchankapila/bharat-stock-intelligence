@@ -13397,3 +13397,10 @@ PR 174 took `strategy-optimizer` and `backtest-optimizer` off the schedule but l
 - 16 new tables documented (CMOTS, Equisense, orderflow, Trendlyne sector, NSE symbol-ISIN and others); the as-of guardrail now names the `semantic.*` views and asks for a symbol and date filter.
 - Deployed: chatbot and engine-worker restarted 2026-12-22 18:37 IST, read back live through `/mcp/decision-tools`. Full pytest 5,144 passed, 0 failed; CI green (AF-20261222-71, closed).
 - Fixed in passing: another session's uncommitted `morning_alpha` edit had left a syntax error in `market_intelligence_mcp.py` that broke 4 test files.
+
+## 2026-12-25 (Claude) - the data dictionary reaches every place data is used
+
+- `src/server/ontology/usage.py` finds the tables and columns in any SQL and says what they hold. Four readers: `python -m ontology use "<SQL or file>"`, `scripts/sql.py` (stderr, `--no-notes` to silence), the pre-edit hook `rules-pointer.mjs` (once per table per session) and the chatbot, which now gets notes on the tables it actually read inside the same 3,160-character budget.
+- A repo scan in `test_ontology_usage.py` fails CI when a table that keeps only today's values is joined to past graded rows. It found two real leaks, both fixed: `quant_scores` in the confluence trainer (walk-forward AUC 0.643 to 0.559 on the same rows, AF-20261225-21) and `mc_sector_earnings` in the ensemble trainer (AF-20261225-22).
+- `debt_to_equity` was documented as a ratio in `stock_fundamentals` and `feature_store`; both hold percent points (live medians near 30). Corrected, with a test across the six tables that copy Yahoo's figure.
+- Not covered: SQL built from separate variables, and the meaning of a column a query renames.

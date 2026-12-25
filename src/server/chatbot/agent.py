@@ -14,6 +14,7 @@ from langgraph.checkpoint.memory import MemorySaver
 _SERVER_DIR = os.path.dirname(os.path.dirname(__file__))
 if _SERVER_DIR not in sys.path:
     sys.path.insert(0, _SERVER_DIR)
+from ontology.usage import table_notes
 from semantic_evidence import get_decision_evidence, ontology_context
 
 from llm import get_llm, invoke_with_retry
@@ -152,6 +153,7 @@ def classify_intent(state: AgentState) -> dict:
 # The local model is loaded with an 8,192-token context; a stock question built 11,900 tokens and
 # returned HTTP 500 (AF-20261221-18). About 3 characters a token, leaving room for the answer.
 MAX_CONTEXT_CHARS = 14_000
+ONTOLOGY_CHARS = 3_160
 _CUT_NOTE = "\n\n[Retrieved data cut here to fit the model; later sections are missing.]"
 
 
@@ -209,11 +211,6 @@ def execute_tools(state: AgentState, db_path: str = DB_PATH) -> dict:
             text = "\n".join(f"- **{r['title']}**: {r['snippet']} [{r['url']}]" for r in results)
             parts.append(f"### Web Results\n{text}")
             sources.append("tool:web_search")
-
-    semantic = ontology_context(query, max_chars=3200)
-    if semantic.get("pack"):
-        parts.append(f"### Ontology Context & Guardrails\n{semantic['pack']}")
-        sources.append("ontology:market-semantic-layer")
 
     # ── stock_detail ──────────────────────────────────────────────────────────
     if intent == "stock_detail" and symbol:
@@ -393,6 +390,17 @@ def execute_tools(state: AgentState, db_path: str = DB_PATH) -> dict:
         # Web only for queries about live/macro data not available in DB
         if _needs_web(query) or not top:
             add_web(web_search(f"Indian stock market NSE {query[:120]}", max_results=5))
+
+    # The pack is retrieved by the question's words; the notes are about the tables actually read.
+    # They share one budget, so the notes cannot push retrieved data off the end of the prompt.
+    tables = [t for s in sources if s.startswith("sql:") for t in s[4:].split("+")]
+    meaning = table_notes(tables)
+    if meaning:
+        parts.insert(0, f"### What the tables below hold\n{meaning}")
+    semantic = ontology_context(query, max_chars=ONTOLOGY_CHARS - len(meaning))
+    if semantic.get("pack"):
+        parts.insert(0, f"### Ontology Context & Guardrails\n{semantic['pack']}")
+        sources.insert(0, "ontology:market-semantic-layer")
 
     context = "\n\n---\n\n".join(parts)
     if len(context) > MAX_CONTEXT_CHARS:

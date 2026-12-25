@@ -320,3 +320,18 @@ class TestConfluenceMlStalenessOverride:
 
         assert not os.path.exists(cme.MODEL_PATH)
         assert os.path.exists(cme.CANDIDATE_PATH)
+
+
+def test_quant_ranks_are_read_as_of_the_signal_date():
+    """quant_scores holds only today's ranks, so joining it trained past rows on the future
+    (AF-20261225-21). quant_scores_history is dated; only a snapshot before the signal is known."""
+    class Capture(_FakeConn):
+        def execute(self, sql):
+            self.sql = sql
+            return self
+
+    conn = Capture([])
+    cme.build_training_data(conn)
+    assert "JOIN quant_scores " not in conn.sql
+    assert "quant_scores_history" in conn.sql
+    assert "snapshot_date < so.signal_date" in conn.sql

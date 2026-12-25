@@ -9,6 +9,8 @@ hundreds). Every one of them had to re-solve the same three things this does onc
   * SERVER-side statement_timeout — a client-side timeout orphans the query and can hold a
     lock for hours (recurring-bugs.md, "Investigating production without breaking it").
   * Prints the resolved target to stderr first — never trust numbers from a DB you did not name.
+It also prints to stderr what the data dictionary says about the tables and columns in the query
+(unit, grain, traps); --no-notes turns that off.
 """
 import argparse
 import csv
@@ -18,6 +20,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "server"))
 import psycopg2  # noqa: E402
 from db_compat import database_url  # noqa: E402  (also loads .env)
+from ontology import usage  # noqa: E402
 
 
 def main() -> int:
@@ -27,6 +30,7 @@ def main() -> int:
     ap.add_argument("--timeout", type=int, default=60, help="server-side statement_timeout, seconds (default 60)")
     ap.add_argument("--limit", type=int, default=200, help="max rows printed (default 200; 0 = all)")
     ap.add_argument("--csv", action="store_true", help="CSV output instead of a | table")
+    ap.add_argument("--no-notes", action="store_true", help="do not print the data dictionary notes")
     a = ap.parse_args()
 
     sql = open(a.file, encoding="utf-8").read() if a.file else a.sql
@@ -35,6 +39,7 @@ def main() -> int:
 
     # A redirected Windows console is cp1252, which cannot print a Telegram message or a rupee sign.
     sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
     dsn = database_url().replace("postgresql+psycopg2://", "postgresql://", 1)
     conn = psycopg2.connect(
         dsn,
@@ -44,6 +49,9 @@ def main() -> int:
     info = conn.get_dsn_parameters()
     print(f"[sql] {info.get('host')}:{info.get('port')}/{info.get('dbname')} read-only, timeout {a.timeout}s",
           file=sys.stderr)
+    note = "" if a.no_notes else usage.notes(sql, max_chars=3000)
+    if note:
+        print(f"[data dictionary]\n{note}", file=sys.stderr)
     try:
         with conn.cursor() as cur:
             cur.execute(sql)

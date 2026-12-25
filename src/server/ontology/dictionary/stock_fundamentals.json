@@ -146,11 +146,11 @@
    "caveat": null
   },
   "debt_to_equity": {
-   "meaning": "Debt/equity.",
-   "unit": "ratio",
+   "meaning": "Total debt over shareholders' equity (Yahoo debtToEquity).",
+   "unit": "% (percent points: 75 = 0.75x)",
    "terminology": "D/E",
    "reference": null,
-   "caveat": null
+   "caveat": "Percent points (30 = 0.30x), Yahoo's form: divide by 100 before showing or comparing it as a ratio (AF-20261221-19)."
   },
   "return_on_equity": {
    "meaning": "ROE.",

@@ -72,7 +72,7 @@ They run in sessions on Amit's computer. Cloud threads of a claude.ai project ru
 | Event | Hook | Does |
 |---|---|---|
 | SessionStart | `run-session-start.mjs` → `session-start.sh` | venv / POSTGRES_URL / Postgres socket / memory / graph-freshness check |
-| PreToolUse Edit\|Write | `rules-pointer.mjs`, `env-guard.mjs` | names the rule file, and the review command if one fits, for the path; guards `.env` |
+| PreToolUse Edit\|Write | `rules-pointer.mjs`, `env-guard.mjs` | names the rule file, and the review command if one fits, for the path, and what the data dictionary says about each table in the new text (once per table per session); guards `.env` |
 | PreToolUse Bash, Read\|Glob | `graphify-pointer.mjs` | query-the-graph-first reminder |
 | Stop | `verify-gate.mjs` | blocks "done" if this session changed `.ts`/`.py`, committed or not, without a passing check after the last edit (reads real Bash output) |
 
