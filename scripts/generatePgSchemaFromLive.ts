@@ -49,8 +49,8 @@ import { fileURLToPath, pathToFileURL } from "url";
 const HYPERTABLES: Record<string, { timeCol: string; chunk: string; compressAfter: string | null; retainAfter: string | null }> = {
   stock_ohlcv: { timeCol: "date", chunk: "90 days", compressAfter: "180 days", retainAfter: null },
   feature_store: { timeCol: "date", chunk: "90 days", compressAfter: "120 days", retainAfter: null },
-  confluence_signals: { timeCol: "computed_at", chunk: "7 days", compressAfter: "30 days", retainAfter: "90 days" },
-  intraday_ohlcv: { timeCol: "datetime", chunk: "7 days", compressAfter: "30 days", retainAfter: "365 days" },
+  confluence_signals: { timeCol: "computed_at", chunk: "7 days", compressAfter: "7 days", retainAfter: "90 days" },
+  intraday_ohlcv: { timeCol: "datetime", chunk: "7 days", compressAfter: "7 days", retainAfter: "365 days" },
   macro_asset_prices: { timeCol: "date", chunk: "365 days", compressAfter: null, retainAfter: null },
 };
 

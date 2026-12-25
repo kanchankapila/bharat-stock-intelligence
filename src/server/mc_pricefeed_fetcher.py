@@ -188,7 +188,6 @@ def ensure_schema(con) -> None:
             PRIMARY KEY (symbol, date)
         )
     """)
-    cur.execute("CREATE INDEX IF NOT EXISTS idx_tlpe_sym ON trendlyne_pe_history(symbol, date DESC)")
 
     cur.execute("""
         CREATE TABLE IF NOT EXISTS trendlyne_pb_history (
@@ -197,7 +196,6 @@ def ensure_schema(con) -> None:
             PRIMARY KEY (symbol, date)
         )
     """)
-    cur.execute("CREATE INDEX IF NOT EXISTS idx_tlpb_sym ON trendlyne_pb_history(symbol, date DESC)")
     con.commit()
 
 

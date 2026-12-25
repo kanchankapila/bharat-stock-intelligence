@@ -10,8 +10,8 @@
  "source": "NSE corporate PIT API via nse_pit_fetcher.py.",
  "training_use": "allowed",
  "scoring": {
-  "verdict": "candidate",
-  "reason": "Promoter market purchases are a classic signal; history 2021 to 2026-05-02 with dissemination_ts for point-in-time. Untested as a ranker input."
+  "verdict": "context_only",
+  "reason": "Tested 2026-12-25 on 61 months, pre-registered: promoters buying in the market (-0.18% a month net, t -0.58), selling (+0.27%, wrong sign) and pledging (+0.26%, wrong sign) all fail (AF-20261225-60). Useful to show who traded, not to rank."
  },
  "caveats": [
   "One-shot backfill: the NSE endpoint serves nothing disseminated after 2026-05-02 (tableFreshnessCoverage exclusion, AF-20261008-33), so the table cannot be kept current from it.",

@@ -1,3 +1,4 @@
+import { readFileSync } from "fs";
 import { describe, it, expect } from "vitest";
 import { buildSchemaFile } from "../generatePgSchemaFromLive";
 import { parseSchemaFile } from "../checkSchemaDrift";
@@ -126,6 +127,17 @@ describe("buildSchemaFile", () => {
     ] }));
     expect(sql).toContain("SELECT create_hypertable('stock_ohlcv', 'date'");
     expect(sql).toContain("add_compression_policy('stock_ohlcv', INTERVAL '180 days'");
+  });
+
+  it("keeps the compression wait in the committed schema equal to the generator's", () => {
+    const committed = readFileSync(new URL("../../db/schema.postgres.sql", import.meta.url), "utf8");
+    for (const table of ["confluence_signals", "intraday_ohlcv", "feature_store", "stock_ohlcv"]) {
+      const line = buildSchemaFile(baseData({ tables: [table], pks: [], columns: [
+        { table_name: table, ordinal: 1, column_name: "symbol", data_type: "text", not_null: true, identity_flag: "", default_expr: null },
+      ] })).split("\n").find(l => l.startsWith("SELECT add_compression_policy"));
+      expect(line).toBeTruthy();
+      expect(committed).toContain(line);
+    }
   });
 
   it("does not append a hypertable footer for a table not in the known hypertable set", () => {

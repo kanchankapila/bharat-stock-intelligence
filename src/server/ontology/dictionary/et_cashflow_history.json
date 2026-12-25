@@ -10,8 +10,8 @@
  "source": "Economic Times financials, fetched 2026-09-19 by financial_ratios_fetcher.py.",
  "training_use": "allowed",
  "scoring": {
-  "verdict": "candidate",
-  "reason": "Cash-flow quality (CFO vs profit) is untested here; needs filing-date as-of discipline first."
+  "verdict": "context_only",
+  "reason": "Tested 2026-12-25, pre-registered: (CFO - profit) / revenue, top fifth, +0.26% a month net, t 1.74 over 64 months, only +0.03% in the second half: fails, not an edge (AF-20261225-60)."
  },
  "caveats": [
   "year_ending is text; values are in INR crore.",
