@@ -1,6 +1,6 @@
 ---
 name: verify-gate-runner
-description: Run all three verification gates (tsc, vitest, pytest) in sequence and report pass/fail status
+description: Run the Definition-of-done gates that match the changed files (tsc and vitest for .ts/.tsx, pytest for .py) and report pass/fail. Use after the last code edit, before saying a change is done, committing or pushing, when verify-gate.mjs blocks a finish, or when asked to run the tests or gates.
 disable-model-invocation: false
 user-invocable: true
 ---
@@ -18,7 +18,7 @@ Runs the verification commands that `verify-gate.mjs` looks for:
 Plus, for signal/scoring logic changes:
 4. **`backend-python/venv` Python running `src/server/factor_backtest.py`** — Measurement gate (only if touching unified_ranker.py, scoring_engine.py, etc.)
 
-Before any database-backed pytest gate, explicitly set `PGTEST_DB` to a dedicated empty test
+Before any database-backed Vitest or pytest gate, explicitly set `PGTEST_DB` to a dedicated empty test
 database and run `node scripts/test_database_preflight.mjs`. Inspect any refusal; never clear a
 database to make the check pass, and never let tests fall back to `POSTGRES_URL`.
 Use `backend-python/venv` (`bin/python` on macOS/Linux, `Scripts/python.exe` on Windows).

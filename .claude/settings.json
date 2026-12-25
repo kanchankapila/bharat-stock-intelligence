@@ -1,4 +1,5 @@
 {
+  "worktree": { "bgIsolation": "none" },
   "permissions": {
     "allow": [
       "Bash(git status*)",
@@ -62,7 +63,13 @@
       "PowerShell(git add .)",
       "PowerShell(git push --force*)",
       "PowerShell(git reset --hard*)",
-      "PowerShell(git clean -f*)"
+      "PowerShell(git clean -f*)",
+      "EnterWorktree",
+      "Agent(isolation:worktree)",
+      "Bash(git worktree add*)",
+      "Bash(git -C * worktree add*)",
+      "PowerShell(git worktree add*)",
+      "PowerShell(git -C * worktree add*)"
     ]
   },
   "hooks": {
@@ -71,7 +78,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node .claude/hooks/run-session-start.mjs",
+            "command": "node",
+            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/run-session-start.mjs"],
             "timeout": 900
           }
         ]
@@ -83,20 +91,23 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node .claude/hooks/rules-pointer.mjs"
+            "command": "node",
+            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/rules-pointer.mjs"]
           },
           {
             "type": "command",
-            "command": "node .claude/hooks/env-guard.mjs"
+            "command": "node",
+            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/env-guard.mjs"]
           }
         ]
       },
       {
-        "matcher": "Bash",
+        "matcher": "Bash|PowerShell",
         "hooks": [
           {
             "type": "command",
-            "command": "node .claude/hooks/graphify-pointer.mjs"
+            "command": "node",
+            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/graphify-pointer.mjs"]
           }
         ]
       },
@@ -105,7 +116,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node .claude/hooks/graphify-pointer.mjs"
+            "command": "node",
+            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/graphify-pointer.mjs"]
           }
         ]
       }
@@ -115,7 +127,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node .claude/hooks/verify-gate.mjs"
+            "command": "node",
+            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/verify-gate.mjs"]
           }
         ]
       }

@@ -1,4 +1,4 @@
-// PreToolUse(Read|Glob|Bash): make the session consult the knowledge graph BEFORE reading
+// PreToolUse(Read|Glob|Bash|PowerShell): make the session consult the knowledge graph BEFORE reading
 // raw source or grepping the tree -- graphify returns a scoped subgraph for a fraction of
 // the tokens, so an un-oriented read/grep is the single most expensive habit this repo has.
 //
@@ -38,9 +38,9 @@ const SOURCE_EXTENSIONS = [
   '.txt', '.mdx',
 ];
 
-// Mirrors the original case glob `*grep*|*rg\ *|*ripgrep*|*find\ *|*fd\ *|*ack\ *|*ag\ *`
-// (note the trailing spaces -- they are part of the original patterns and are preserved).
-const SEARCH_PATTERNS = /grep|rg |ripgrep|find |fd |ack |ag /;
+// Command position only. The original substring match also fired on `| grep FAIL` (filtering output,
+// not exploring) and on any word ending in "ag " (`git tag -l`).
+const SEARCH_PATTERNS = /(^|[;&(]\s*|\b(?:do|then|xargs|git)\s+)(grep|rg|ripgrep|find|fd|ack|ag)\s/m;
 
 export function isRawSearch(command) {
   return SEARCH_PATTERNS.test(String(command ?? ''));
@@ -74,7 +74,7 @@ function emit(additionalContext) {
 
 /**
  * The hook decision for one PreToolUse event.
- * @param {string} toolName  Read | Glob | Bash (anything else -> allow silently)
+ * @param {string} toolName  Read | Glob | Bash (anything else -> allow silently; PowerShell only marks)
  * @param {object} toolInput the tool's input payload
  * @param {{graphExists?: boolean}} [deps] injected so tests never touch the real filesystem
  * @returns {object|null} hook JSON to emit, or null to allow silently
@@ -94,6 +94,8 @@ export function decide(toolName, toolInput = {}, { graphExists = existsSync(GRAP
 }
 
 function main() {
+  // Hooks run in the session's current directory; the graph and the markers live at the project root.
+  try { process.chdir(process.env.CLAUDE_PROJECT_DIR || '.'); } catch { /* keep the cwd */ }
   let raw = '';
   process.stdin.on('data', c => (raw += c));
   process.stdin.on('end', () => {
@@ -105,7 +107,7 @@ function main() {
     }
     const sid = payload?.session_id;
     const marker = sid ? markerPath(sid) : null;
-    if (marker && payload?.tool_name === 'Bash' && isGraphifyCall(payload?.tool_input?.command)) {
+    if (marker && ['Bash', 'PowerShell'].includes(payload?.tool_name) && isGraphifyCall(payload?.tool_input?.command)) {
       try { mkdirSync(MARKER_DIR, { recursive: true }); writeFileSync(marker, ''); } catch { /* never block */ }
     }
     const out = decide(payload?.tool_name, payload?.tool_input, {
