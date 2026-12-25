@@ -43,4 +43,8 @@ call. The 400-day window of `FIX` is therefore a constant in the script. The rul
 
 ## Results
 
-Not run yet.
+Run once on 2026-12-25, 15:04 to 15:08 IST: **INVALID**, so it decides nothing. Since 2026-12-22, 96.1% of 6,932 rows were equal, but only
+46.6% of the 509 that are not both zero (90% was needed). The script skipped a stock for 15 sessions after a recommendation; live rows use
+5. That error is in `BASE`, `FIX` and `KEEP_ALL` on every date, so the printed differences are not used. For the record, blend at 5
+sessions over 89 dates: `FIX` t +0.75, `KEEP_ALL` -0.41, `KEEP_ACTIVE` +1.61, `BOTH` +0.88. It is not re-run; the second protocol is
+`2026-12-25-technical-score-replay-2-preregistration.md`.

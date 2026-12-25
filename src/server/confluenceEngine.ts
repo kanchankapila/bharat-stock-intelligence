@@ -263,9 +263,9 @@ export function scoreStock(
 ): {
   confluenceScore: number;
   convictionLevel: 'ELITE' | 'STRONG' | 'MODERATE' | 'WEAK';
-  trendScore: number;
+  trendScore: number | null;
   volScore: number;
-  sectorScore: number;
+  sectorScore: number | null;
   fundScore: number | null;
   bullishCount: number;
   bearishCount: number;
@@ -383,9 +383,11 @@ export function scoreStock(
   return {
     confluenceScore,
     convictionLevel: toConvictionLevel(confluenceScore),
-    trendScore,
+    // Without a quant row 12 to 15 of the 15 trend points and the whole momentum slot are unknown, not
+    // bad. null is imputed at the median by unified_ranker, as fundScore already is (AF-20261224-113).
+    trendScore: quant ? trendScore : null,
     volScore,
-    sectorScore,
+    sectorScore: quant ? sectorScore : null,
     fundScore,
     bullishCount,
     bearishCount,

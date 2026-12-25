@@ -65,13 +65,13 @@ export interface SignalResult {
   cmp: number;
   changePct: number;
   rsi: number;
-  sma50: number;
-  sma200: number;
+  sma50: number | null;
+  sma200: number | null;
   macd: number;
   macdSignal: number;
   bbWidth: number;
   volumeRatio: number;
-  aboveSma200: boolean;
+  aboveSma200: boolean | null;
   adx: number;
   niftyRegime: 'BULL' | 'BEAR' | 'SIDEWAYS';
   winProbability?: number;
@@ -547,13 +547,14 @@ export async function loadRecentNewsSentiment(asOf: string, days = 2): Promise<M
     const asOfMs = new Date(asOf).getTime();
     const cutoff = new Date(asOfMs - days * 24 * 60 * 60 * 1000).toISOString();
     // Upper-bound by the scan date + 1d so a historical scan never sees news fetched after it
-    // (live scans pass today → this is a no-op).
+    // (live scans pass today → this is a no-op). published_at decides what is recent: every re-fetch of
+    // a listed article advances fetched_at, so alone it kept week-old news in a 2-day window (AF-20261225-31).
     const upper = new Date(asOfMs + 24 * 60 * 60 * 1000).toISOString();
     const rows = await dbAll(`
       SELECT symbols_json, sentiment_score
       FROM news_sentiment_items
-      WHERE fetched_at >= ? AND fetched_at <= ? AND symbols_json IS NOT NULL AND symbols_json != '' AND symbols_json != '[]'
-    `, [cutoff, upper]) as { symbols_json: string; sentiment_score: number }[];
+      WHERE fetched_at >= ? AND fetched_at <= ? AND COALESCE(published_at, fetched_at) >= ? AND symbols_json IS NOT NULL AND symbols_json != '' AND symbols_json != '[]'
+    `, [cutoff, upper, cutoff]) as { symbols_json: string; sentiment_score: number }[];
 
     const symbolScores = new Map<string, number[]>();
     for (const r of rows) {
@@ -659,11 +660,19 @@ export function scoreSignals(
 
 // ─── Signal Detection ─────────────────────────────────────────────────────────
 
+/** Oldest put/call ratio the scan may score, in calendar days. A symbol that leaves F&O, or whose chain
+ *  stops arriving, otherwise keeps its last ratio for ever (AF-20261225-30). */
+export const PCR_MAX_AGE_DAYS = 10;
+
+/** Calendar days of bars the scan loads. WEEK_52_BREAKOUT and NEAR_52W_HIGH need 254 sessions, about
+ *  375 calendar days; the earlier 300 held about 205, so neither could ever fire (AF-20261224-110). */
+export const SCAN_LOOKBACK_DAYS = 400;
+
 export function detectSignals(rows: OHLCVRow[], symbol = '', latestPcr?: number | null): {
   signals: TechSignal[];
-  rsi: number; sma50: number; sma200: number;
+  rsi: number; sma50: number | null; sma200: number | null;
   macd: number; macdSignal: number; bbWidth: number;
-  volumeRatio: number; aboveSma200: boolean; adx: number;
+  volumeRatio: number; aboveSma200: boolean | null; adx: number;
 } {
   const closes  = rows.map(r => r.close);
   const opens   = rows.map(r => r.open);
@@ -1020,13 +1029,14 @@ export function detectSignals(rows: OHLCVRow[], symbol = '', latestPcr?: number 
   return {
     signals: signals.filter(s => !BLOCKED_SIGNAL_TYPES.has(s.type)),
     rsi: latestRSI,
-    sma50: latestSMA50,
-    sma200: latestSMA200,
+    // Unknown until the average has its full window: a last-close stand-in is not an average.
+    sma50: sma50Arr[n - 1] ?? null,
+    sma200: sma200Arr[n - 1] ?? null,
     macd: latestMACD,
     macdSignal: latestSig,
     bbWidth: latestBBW,
     volumeRatio: volRatio,
-    aboveSma200,
+    aboveSma200: sma200Arr[n - 1] == null ? null : aboveSma200,
     adx: latestADX,
   };
 }
@@ -1298,14 +1308,15 @@ export async function runTechnicalSignalScan(options: {
     // Pre-load latest PCR per symbol once (was an N+1 query inside detectSignals).
     // Bound by scanDate so a historical rescan doesn't pull a PCR snapshot that postdates
     // the date being scanned (mirrors the OHLCV bound just below).
+    const pcrOldest = new Date(Date.parse(scanDate) - PCR_MAX_AGE_DAYS * 86_400_000).toISOString().slice(0, 10);
     const pcrLatestMap = new Map<string, number>();
     (await dbAll(`
       SELECT symbol, pcr FROM (
         SELECT symbol, pcr, ROW_NUMBER() OVER (PARTITION BY symbol ORDER BY date DESC) AS rn
         FROM stock_options_oi
-        WHERE date <= ?
+        WHERE date <= ? AND date >= ?
       ) t WHERE rn = 1
-    `, [scanDate]) as { symbol: string; pcr: number }[]).forEach(r => { if (r.pcr != null) pcrLatestMap.set(r.symbol, r.pcr); });
+    `, [scanDate, pcrOldest]) as { symbol: string; pcr: number }[]).forEach(r => { if (r.pcr != null) pcrLatestMap.set(r.symbol, r.pcr); });
 
     console.log('[SIGNALS] Loading OHLCV data...');
     // Bound by scanDate so a historical scan (options.date in the past) never sees future
@@ -1315,11 +1326,11 @@ export async function runTechnicalSignalScan(options: {
     // Fixed 2026-07-30 (Finding #34, full-stack audit): the query had no LOWER date bound,
     // so it pulled the entire multi-year stock_ohlcv table (2.57M+ rows back to 2021) into
     // Node memory every ~30-min scan cycle, even though detectSignals() below only needs
-    // ~200-250 trailing days per symbol (SMA200 is the longest lookback used). 300 calendar
-    // days is a generous buffer over 200 trading days (accounts for weekends/holidays).
-    const lowerBoundDate = new Date(new Date(scanDate).getTime() - 300 * 86_400_000).toISOString().slice(0, 10);
+    // the trailing year per symbol (SCAN_LOOKBACK_DAYS).
+    const lowerBoundDate = new Date(new Date(scanDate).getTime() - SCAN_LOOKBACK_DAYS * 86_400_000).toISOString().slice(0, 10);
     const allRows = await dbAll(
-      `SELECT symbol, date, open, high, low, close, volume FROM stock_ohlcv WHERE date <= ? AND date >= ? ORDER BY symbol, date ASC`,
+      `SELECT symbol, date, open, high, low, close, volume FROM stock_ohlcv
+       WHERE date <= ? AND date >= ? AND COALESCE(is_suspect,0)=0 ORDER BY symbol, date ASC`,
       [scanDate, lowerBoundDate]
     ) as (OHLCVRow & { symbol: string })[];
 
@@ -1495,9 +1506,9 @@ export async function runTechnicalSignalScan(options: {
              SELECT symbol, pcr,
                     ROW_NUMBER() OVER (PARTITION BY symbol ORDER BY date DESC) AS rn
              FROM stock_options_oi
-             WHERE date <= ? AND symbol IN (${symbolsInScan.map(() => '?').join(',')})
+             WHERE date <= ? AND date >= ? AND symbol IN (${symbolsInScan.map(() => '?').join(',')})
            ) t WHERE rn = 1`,
-          [scanDate, ...symbolsInScan]
+          [scanDate, pcrOldest, ...symbolsInScan]
         ) as { symbol: string; pcr_oi: number | null; pcr_vol: number | null }[])
       : [];
     const pcrMap = new Map(pcrRows.map(r => [r.symbol, { pcr_oi: r.pcr_oi ?? null, pcr_vol: r.pcr_vol ?? null }]));
@@ -1633,7 +1644,7 @@ export async function runTechnicalSignalScan(options: {
           r.rsi, r.sma50, r.sma200,
           r.macd, r.macdSignal,
           r.bbWidth, r.volumeRatio,
-          r.aboveSma200 ? 1 : 0,
+          r.aboveSma200 == null ? null : r.aboveSma200 ? 1 : 0,
           r.adx,
           r.niftyRegime,
           r.fii3dNet ?? null,
