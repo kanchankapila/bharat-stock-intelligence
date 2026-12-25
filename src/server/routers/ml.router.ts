@@ -610,16 +610,25 @@ export const mlRouter = router({
     .input(z.object({
       horizonDays: z.union([z.literal(5), z.literal(15)]).default(15),
       iterations:  z.number().min(50).max(1000).default(300),
-      apply:       z.boolean().default(false),
     }).optional())
     .mutation(async ({ input }) => {
       try {
-        const data = await alphaQuant.optimize({
+        // Report only (owner, AF-20261225-20): no forward test backs these weights, so this never applies them.
+        const data: any = await alphaQuant.optimize({
           horizon_days: input?.horizonDays ?? 15,
           iterations:   input?.iterations ?? 300,
-          apply:        input?.apply ?? false,
+          apply:        false,
         });
-        return { message: 'Optimization completed', improvement: data.improvement_pct };
+        const n = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+        return {
+          applied: false as const,
+          improvementPct: n(data?.improvement_pct),
+          baselineWinRate: n(data?.baseline_win_rate),
+          optimisedWinRate: n(data?.optimised_win_rate),
+          baselineTest: n(data?.baseline_test_objective),
+          optimisedTest: n(data?.optimised_test_objective),
+          samples: n(data?.training_samples),
+        };
       } catch (err: any) {
         throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR', message: err.message });
       }

@@ -14,7 +14,6 @@ export default function StrategyBuilder() {
     optimizeMutation.mutate({
       horizonDays: evalDays === 5 ? 5 : 15,
       iterations: Math.max(50, iterations),
-      apply: true
     });
   };
 
@@ -24,7 +23,7 @@ export default function StrategyBuilder() {
         <h2 className="v1-title-page">
           Visual Strategy Builder
         </h2>
-        <p className="text-slate-400 text-sm mt-1">Configure ML optimization cycles to fine-tune AI scoring weights dynamically.</p>
+        <p className="text-slate-400 text-sm mt-1">Search for screener weights that would have done better on past outcomes. A report only: live weights never change from here.</p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -88,7 +87,7 @@ export default function StrategyBuilder() {
                 ) : (
                   <Play className="w-5 h-5" />
                 )}
-                {optimizeMutation.isPending ? 'Optimizer Running in Background...' : 'Deploy ML Optimizer'}
+                {optimizeMutation.isPending ? 'Optimizer Running in Background...' : 'Run optimizer (report only)'}
               </button>
             </div>
           </div>
@@ -104,11 +103,31 @@ export default function StrategyBuilder() {
               Running the optimizer will trigger the Differential Evolution engine to test thousands of weight combinations against historical data.
             </p>
             <p className="text-sm text-slate-400">
-              When complete, the best weights will be applied automatically, and a system alert will notify you.
+              Nothing is applied. No forward test backs these weights, so live scoring keeps its current ones.
             </p>
+            <OptimizerResult m={optimizeMutation} />
           </div>
         </div>
       </div>
     </div>
+  );
+}
+
+const pct = (v: number | null) => (v == null ? '—' : `${(v * 100).toFixed(1)}%`);
+
+type Report = { improvementPct: number | null; baselineWinRate: number | null; optimisedWinRate: number | null; baselineTest: number | null; optimisedTest: number | null; samples: number | null };
+
+function OptimizerResult({ m }: { m: { isError: boolean; error: { message: string } | null; data?: Report } }) {
+  if (m.isError) return <p className="mt-4 text-sm v1-text-bearish">The optimizer failed: {m.error?.message}</p>;
+  const d = m.data;
+  if (!d) return null;
+  if (d.improvementPct == null) return <p className="mt-4 text-sm text-slate-400">Too few graded outcomes to search; nothing to report.</p>;
+  const heldOutWorse = d.optimisedTest != null && d.baselineTest != null && d.optimisedTest < d.baselineTest;
+  return (
+    <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
+      <dt className="text-slate-400">Win rate on the fitted 80%</dt><dd className="font-data">{pct(d.baselineWinRate)} → {pct(d.optimisedWinRate)}</dd>
+      <dt className="text-slate-400">Held-out 20%</dt><dd className={heldOutWorse ? 'v1-text-bearish' : 'font-data'}>{heldOutWorse ? 'worse than current weights' : 'not worse than current weights'}</dd>
+      <dt className="text-slate-400">Graded outcomes used</dt><dd className="font-data">{d.samples ?? '—'}</dd>
+    </dl>
   );
 }
