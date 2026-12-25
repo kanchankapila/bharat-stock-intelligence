@@ -24,20 +24,20 @@ export function EarningsPulseDeskPage({
   const totalResults = numOrNull(dash?.totalResults);
   const beat = numOrNull(dash?.beat);
   const miss = numOrNull(dash?.miss);
-  const inLine = numOrNull(dash?.inLine);
 
   const surpriseBars = [
-    { label: 'Beat', value: beat, colorClass: 'v5-mini-fill-teal' },
-    { label: 'Miss', value: miss, colorClass: 'v5-mini-fill-rose' },
-    { label: 'In-Line', value: inLine, colorClass: 'v5-mini-fill-indigo' },
+    { label: 'Up on the year', value: beat, colorClass: 'v5-mini-fill-teal' },
+    { label: 'Down on the year', value: miss, colorClass: 'v5-mini-fill-rose' },
   ];
 
-  const avgProfitGrowth = (() => {
+  const medianProfitGrowth = (() => {
     const vals = earningsList
       .map((x) => numOrNull((x as any).netProfitGrowth))
-      .filter((x): x is number => x != null);
+      .filter((x): x is number => x != null)
+      .sort((a, b) => a - b);
     if (!vals.length) return null;
-    return vals.reduce((sum, v) => sum + v, 0) / vals.length;
+    const mid = vals.length >> 1;
+    return vals.length % 2 ? vals[mid] : (vals[mid - 1] + vals[mid]) / 2;
   })();
 
   const positiveShockers = shockers.filter((x) => numOrNull((x as any).changePercent) != null && Number((x as any).changePercent) > 0).length;
@@ -46,11 +46,11 @@ export function EarningsPulseDeskPage({
   const kpis = [
     { label: 'Results Declared', value: totalResults == null ? '—' : String(totalResults) },
     {
-      label: 'Beat', value: beat == null ? '—' : String(beat),
+      label: 'Up on the year', value: beat == null ? '—' : String(beat),
       tone: beat != null && miss != null && beat >= miss ? 'positive' as const : 'warning' as const,
       pct: beat != null && miss != null && beat + miss > 0 ? (beat / (beat + miss)) * 100 : undefined,
     },
-    { label: 'Miss', value: miss == null ? '—' : String(miss), tone: miss != null && beat != null && miss > beat ? 'negative' as const : 'neutral' as const },
+    { label: 'Down on the year', value: miss == null ? '—' : String(miss), tone: miss != null && beat != null && miss > beat ? 'negative' as const : 'neutral' as const },
     { label: 'Price Shockers', value: String(shockers.length) },
   ];
 
@@ -59,11 +59,11 @@ export function EarningsPulseDeskPage({
       ? 'Earnings dashboard totals are unavailable right now.'
       : `${totalResults} result events in the current earnings window.`,
     beat == null || miss == null
-      ? 'Beat vs miss split is pending from upstream payload.'
-      : `Earnings split: ${beat} beat vs ${miss} miss (${inLine ?? 0} in-line).`,
-    avgProfitGrowth == null
-      ? 'Average net-profit growth is unavailable from reported names.'
-      : `Average net-profit growth across listed companies is ${fmtFixed(avgProfitGrowth, 2)}%.`,
+      ? 'The split between rising and falling results is not available right now.'
+      : `${beat} companies grew on the year and ${miss} shrank.`,
+    medianProfitGrowth == null
+      ? 'Net-profit growth is unavailable from reported names.'
+      : `The middle company below grew net profit by ${fmtFixed(medianProfitGrowth, 2)}%.`,
   ];
 
   const earningsInsights = [
@@ -93,13 +93,12 @@ export function EarningsPulseDeskPage({
 
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-2">
           <MetricCard label="Declared" value={totalResults == null ? '—' : String(totalResults)} />
-          <MetricCard label="Beat" value={beat == null ? '—' : String(beat)} toneClass="text-[var(--v5-positive)]" />
-          <MetricCard label="Miss" value={miss == null ? '—' : String(miss)} toneClass="text-[var(--v5-negative)]" />
-          <MetricCard label="In-Line" value={inLine == null ? '—' : String(inLine)} />
+          <MetricCard label="Up on the year" value={beat == null ? '—' : String(beat)} toneClass="text-[var(--v5-positive)]" />
+          <MetricCard label="Down on the year" value={miss == null ? '—' : String(miss)} toneClass="text-[var(--v5-negative)]" />
         </div>
 
         <div className="mt-3 grid gap-3">
-          <V5MiniBarChart title="Earnings Outcome Mix" items={surpriseBars} />
+          <V5MiniBarChart title="Results against a year ago" items={surpriseBars} />
           <V5InsightPanel title="Quick Insights" insights={earningsInsights} />
         </div>
       </div>

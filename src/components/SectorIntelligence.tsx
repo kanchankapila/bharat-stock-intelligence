@@ -22,6 +22,8 @@ export const SectorHeatmap: React.FC<{ indexId?: string; className?: string }> =
       {settledEmpty ? (
         <div className="text-xs text-slate-500 py-6 text-center">No sector performance data available right now.</div>
       ) : (
+      <>
+      <p className="text-[13px] text-slate-400">The best and worst sectors today, by market value.</p>
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 pt-2">
         {sectors!.map((sector) => (
           <div 
@@ -38,11 +40,12 @@ export const SectorHeatmap: React.FC<{ indexId?: string; className?: string }> =
               <span className="text-base font-bold truncate">
                 {sector.change >= 0 ? '+' : ''}{sector.change.toFixed(2)}%
               </span>
-              <span className="text-[11px] font-bold text-slate-500">{sector.stocks}</span>
+              {sector.stocks != null && <span className="text-[11px] font-bold text-slate-500">{sector.stocks} stocks</span>}
             </div>
           </div>
         ))}
       </div>
+      </>
       )}
     </Card>
   );

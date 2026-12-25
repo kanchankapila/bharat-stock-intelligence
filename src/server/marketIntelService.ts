@@ -73,15 +73,14 @@ export async function fetchPremarketAll() {
 
 // ─── Deals ────────────────────────────────────────────────────────────────────
 
-function mapDealItem(item: any) {
+function mapDealItem(item: any, map: McMap) {
   if (!item) return null;
   const quantity = parseFloat(item.quantity) || 0;
   const value = parseFloat(item.dealValue || item.dealsValue || 0);
   const price = parseFloat(item.tradedPrice || item.deal_price || 0);
-  const chg = parseFloat(item.tradedPer || item.perTraded || item.percentChange || item.pChange || 0);
 
   return {
-    symbol: item.sc_nseid || item.sc_id || item.symbol || '',
+    symbol: item.sc_nseid || item.symbol || nseSymbol(map, item.sc_id),
     companyName: item.stockName || item.sc_comp || item.company || '',
     dealType: item.deal_type || item.dealType || 'Deal',
     buyerName: item.boughtBy || item.party || '—',
@@ -91,8 +90,8 @@ function mapDealItem(item: any) {
     value: value,
     dealDate: item.deal_date || item.date || '—',
     date: item.deal_date || item.date || '—',
-    pChange: chg,
-    percentChange: chg,
+    // Share of the company that changed hands, not a price move; only the full deal list carries it.
+    pctOfCompany: mcNumber(item.tradedPer ?? item.perTraded) ?? null,
     quantity,
     price
   };
@@ -153,6 +152,9 @@ export async function fetchDealsAll() {
     fetchLargeDealsInsight(),
   ]);
 
+  const mcMap = await loadMcToSymbol();
+  const mapDeal = (x: any) => mapDealItem(x, mcMap);
+
   const normalizeList = (res: any, mapper: (x: any) => any) => {
     const list = Array.isArray(res) ? res : (Array.isArray(res?.data) ? res.data : (Array.isArray(res?.data?.list) ? res.data.list : []));
     return { data: { list: list.map(mapper).filter(Boolean) } };
@@ -164,16 +166,16 @@ export async function fetchDealsAll() {
   };
 
   return {
-    largeDeal: normalizeList(largeDeal, mapDealItem),
-    topStock: normalizeList(topStock, mapDealItem),
+    largeDeal: normalizeList(largeDeal, mapDeal),
+    topStock: normalizeList(topStock, mapDeal),
     sectorWise: normalizeList(sectorWise, mapSectorItem),
-    all: normalizeList(all, mapDealItem),
+    all: normalizeList(all, mapDeal),
     insightBuy: insightBuy,
     insightSell: insightSell,
-    insiderBuy: normalizeInsight(insiderBuy, 'topInsider', mapDealItem),
-    insiderSell: normalizeInsight(insiderSell, 'topInsider', mapDealItem),
-    investorBuy: normalizeInsight(investorBuy, 'topInvestor', mapDealItem),
-    investorSell: normalizeInsight(investorSell, 'topInvestor', mapDealItem),
+    insiderBuy: normalizeInsight(insiderBuy, 'topInsider', mapDeal),
+    insiderSell: normalizeInsight(insiderSell, 'topInsider', mapDeal),
+    investorBuy: normalizeInsight(investorBuy, 'topInvestor', mapDeal),
+    investorSell: normalizeInsight(investorSell, 'topInvestor', mapDeal),
     largeInsight
   };
 }
@@ -214,25 +216,24 @@ function parseRapidRow(row: any, map: McMap) {
   
   let revenue = '—';
   let netProfit = '—';
-  let revGrowth = 0;
-  let profitGrowth = 0;
+  // undefined, not null, when absent: the pages' Number(null) would print 0.
+  let revGrowth: number | undefined;
+  let profitGrowth: number | undefined;
 
   if (Array.isArray(quarterData)) {
     const revRow = quarterData.find(r => r[0] === 'Revenue');
     if (revRow) {
       revenue = revRow[1];
-      revGrowth = parseFloat(revRow[3]) || 0;
+      revGrowth = mcNumber(revRow[3]);
     }
     const npRow = quarterData.find(r => r[0] === 'Net Profit');
     if (npRow) {
       netProfit = npRow[1];
-      profitGrowth = parseFloat(npRow[3]) || 0;
+      profitGrowth = mcNumber(npRow[3]);
     }
   }
 
-  let resultStatus = 'neutral';
-  if (profitGrowth > 10) resultStatus = 'beat';
-  else if (profitGrowth < -5) resultStatus = 'miss';
+  const resultStatus = profitGrowth == null ? null : profitGrowth > 10 ? 'beat' : profitGrowth < -5 ? 'miss' : 'neutral';
 
   return {
     companyName: stockName,
@@ -251,9 +252,7 @@ function parseRapidRow(row: any, map: McMap) {
     ltp: mcNumber(ltp) ?? 0,
     change: mcNumber(changeP) ?? 0,
     actual: profitGrowth,
-    actualGrowth: profitGrowth,
-    estimate: 0,
-    estimateGrowth: 0
+    actualGrowth: profitGrowth
   };
 }
 

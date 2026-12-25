@@ -33,11 +33,11 @@ export const EarningsPulseWidget: React.FC<{ onSelectStock?: (symbol: string) =>
             </div>
             <div className="glass rounded-xl p-2 text-center">
               <div className="text-lg font-bold font-mono text-emerald-400">{dash?.beat ?? '—'}</div>
-              <div className="text-[11px] text-slate-500 sentence">Beat</div>
+              <div className="text-[11px] text-slate-500 sentence">Up on year</div>
             </div>
             <div className="glass rounded-xl p-2 text-center">
               <div className="text-lg font-bold font-mono text-rose-400">{dash?.miss ?? '—'}</div>
-              <div className="text-[11px] text-slate-500 sentence">Miss</div>
+              <div className="text-[11px] text-slate-500 sentence">Down on year</div>
             </div>
           </div>
 
