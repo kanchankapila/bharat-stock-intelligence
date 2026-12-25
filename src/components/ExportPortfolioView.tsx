@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { auth } from '../lib/firebase';
 import { Download, Calendar, Play } from 'lucide-react';
 
 export default function ExportPortfolioView() {
@@ -19,13 +18,9 @@ export default function ExportPortfolioView() {
     setLoading(true);
     setStats(null);
     try {
-      const idToken = await auth.currentUser?.getIdToken();
       const resp = await fetch('/api/export-picks', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(idToken ? { Authorization: `Bearer ${idToken}` } : {}),
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ strategy: 'composite', limit: 20, riskModel: 'risk_parity', start: runBacktest ? start : undefined, end: runBacktest ? end : undefined, runBacktest })
       });
       if (resp.status === 401) throw new Error('Sign in to export a portfolio.');

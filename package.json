@@ -7,7 +7,6 @@
     "node": "^22.12.0 || ^24.0.0 || >=26.0.0"
   },
   "overrides": {
-    "@grpc/grpc-js": "^1.14.6",
     "follow-redirects": "^1.16.2",
     "glob": "^14.0.3",
     "js-yaml": "^4.3.1",
@@ -47,6 +46,7 @@
     "fetch:chart-patterns": "tsx scripts/fetchChartPatterns.ts",
     "fetch:mc-market-stats": "tsx scripts/fetchMoneycontrolMarketStats.ts",
     "sync:mappings": "tsx scripts/syncAllStockMappings.ts",
+    "auth:user": "tsx scripts/auth_user.ts",
     "sync:heatcharting-cookie": "tsx scripts/heatcharting_auth_sync.ts",
     "update:sectors": "tsx scripts/updateSectors.ts",
     "smoke:ci": "tsx scripts/ci_smoke_test.ts",
@@ -89,8 +89,6 @@
     "domutils": "^4.1.2",
     "dotenv": "^17.2.3",
     "express": "^4.21.2",
-    "firebase": "^12.19.0",
-    "firebase-admin": "^14.2.0",
     "htmlparser2": "^12.0.0",
     "ioredis": "^5.10.1",
     "lightweight-charts": "^5.2.0",

@@ -13,6 +13,13 @@ describe('DB facade bootstrap boundary', () => {
     expect(ensure).not.toHaveBeenCalled();
   });
 
+  it('stays off for a command-line script that opts out', async () => {
+    vi.stubEnv('VITEST', undefined);
+    vi.stubEnv('BSI_NO_BOOT_DDL', '1');
+    await import('../src/server/dbAsync');
+    expect(ensure).not.toHaveBeenCalled();
+  });
+
   it('preserves the normal application bootstrap outside the test runner', async () => {
     vi.stubEnv('VITEST', undefined);
     await import('../src/server/dbAsync');

@@ -3,13 +3,11 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
-  auth: { currentUser: null as { uid: string } | null },
   useMutation: vi.fn(() => ({ mutate: vi.fn(), isPending: false, error: null })),
   useQuery: vi.fn(() => ({ data: undefined, error: null, refetch: vi.fn() })),
 }));
 
-vi.mock('../lib/firebase', () => ({ auth: mocks.auth }));
-vi.mock('firebase/auth', () => ({ onAuthStateChanged: vi.fn(() => () => {}) }));
+vi.mock('../lib/session', () => ({ useSession: () => ({ user: null, loading: false }) }));
 vi.mock('../lib/trpc', () => ({
   trpc: {
     runFactorBacktest: { useMutation: mocks.useMutation },

@@ -1,5 +1,5 @@
 import type { Request } from "express";
-import { verifyIdToken } from "./firebaseAdmin";
+import { verifySession } from "./session";
 
 // Shared guards for the handful of raw Express routes in server.ts that sit outside the tRPC
 // router (and therefore outside protectedProcedure/adminProcedure). Added 2026-08-05 after an
@@ -38,7 +38,7 @@ export function isAuthorizedInternalCaller(req: Request): boolean {
 /** A logged-in app user, verified the same way protectedProcedure verifies tRPC callers. */
 export async function isAuthorizedUser(req: Request): Promise<boolean> {
   try {
-    await verifyIdToken(req.headers.authorization as string | undefined);
+    await verifySession(req.headers.cookie);
     return true;
   } catch {
     return false;
@@ -48,7 +48,7 @@ export async function isAuthorizedUser(req: Request): Promise<boolean> {
 /**
  * For routes a real logged-in user legitimately calls from the browser (export-picks) or that
  * should just never be reachable anonymously from the internet (mcapi): allow either a same-host
- * caller (CLI script, local tooling) or a verified Firebase user.
+ * caller (CLI script, local tooling) or a signed-in user.
  */
 export async function isAuthorizedInternalOrUser(req: Request): Promise<boolean> {
   if (isLoopbackRequest(req)) return true;

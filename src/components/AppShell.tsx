@@ -11,7 +11,7 @@ import { cn } from '../lib/utils';
 import { useEscapeKey, SkipLink, MAIN_CONTENT_ID } from '../lib/a11y';
 import { useNseStocks } from '../data/lazyStockData';
 import type { MarketData } from '../services/marketService';
-import type { User as FirebaseUser } from 'firebase/auth';
+import type { SessionUser } from '../lib/session';
 import { alertText, useWebSocket } from '../hooks/useWebSocket';
 import { notifyAlert } from '../lib/browserNotify';
 import { CommandPalette } from './CommandPalette';
@@ -333,7 +333,7 @@ export const AllPages: React.FC<{ activeTab: string; onNavigate: (id: string) =>
 // ─── Shell ────────────────────────────────────────────────────────────────────
 
 export interface AppShellProps {
-  user: FirebaseUser | null;
+  user: SessionUser | null;
   onLogin: () => void;
   activeTab: string;
   setActiveTab: (tab: string) => void;
@@ -418,8 +418,8 @@ export const AppShell: React.FC<AppShellProps> = ({
           <AlertPreferencesToggle />
           <button type="button" onClick={openAllPages} aria-haspopup="dialog" className="hidden lg:flex min-h-10 px-2 items-center text-[15px] font-medium text-slate-400 hover:text-ink whitespace-nowrap">All pages</button>
           {user ? (
-            <button type="button" onClick={() => setActiveTab('profile')} title={user.displayName ?? 'My profile'} className="shrink-0">
-              <img src={user.photoURL || ''} alt="My profile" className="w-8 h-8 rounded-full bg-slate-800" />
+            <button type="button" onClick={() => setActiveTab('profile')} title={user.name ?? user.email} aria-label="My profile" className="shrink-0 w-8 h-8 rounded-full bg-indigo-900 font-bold text-ink">
+              {(user.name ?? user.email).charAt(0).toUpperCase()}
             </button>
           ) : (
             <button type="button" onClick={onLogin} className="v1-btn-secondary shrink-0 whitespace-nowrap">Sign in</button>

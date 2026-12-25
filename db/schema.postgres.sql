@@ -5777,6 +5777,15 @@ CREATE TABLE IF NOT EXISTS "url_params" (
   UNIQUE ("endpoint_id", "location", "name")
 );
 
+-- ── user_sessions ─────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS "user_sessions" (
+  "token_hash" TEXT NOT NULL PRIMARY KEY,
+  "user_id" TEXT NOT NULL,
+  "created_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
+  "expires_at" TIMESTAMPTZ NOT NULL
+);
+CREATE INDEX user_sessions_user_id_idx ON public.user_sessions USING btree (user_id);
+
 -- ── users ─────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS "users" (
   "id" TEXT NOT NULL PRIMARY KEY,
@@ -5785,9 +5794,12 @@ CREATE TABLE IF NOT EXISTS "users" (
   "photoURL" TEXT,
   "createdAt" TIMESTAMPTZ DEFAULT now(),
   "created_at" TIMESTAMPTZ DEFAULT now(),
-  "updated_at" TIMESTAMPTZ DEFAULT now()
+  "updated_at" TIMESTAMPTZ DEFAULT now(),
+  "password_hash" TEXT,
+  "is_admin" BOOLEAN NOT NULL DEFAULT false
 );
 CREATE INDEX idx_users_created_at ON public.users USING btree (created_at DESC);
+CREATE UNIQUE INDEX users_email_lower_key ON public.users USING btree (lower(email));
 
 -- ── watchlist ─────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS "watchlist" (

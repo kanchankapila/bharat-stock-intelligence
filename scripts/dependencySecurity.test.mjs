@@ -84,15 +84,9 @@ describe('dependency security and test-runner migration', () => {
     expect(resolved).not.toContain('await rec(');
   });
 
-  it('fixes the Firebase gRPC chain without accepting the audit suggestion to downgrade Firebase', () => {
-    expect(manifest.dependencies.firebase).toMatch(/^\^12\./);
-    expect(manifest.overrides['@grpc/grpc-js']).toBe('^1.14.6');
-    const grpc = Object.entries(lock.packages).filter(([name]) => name.endsWith('node_modules/@grpc/grpc-js'));
-    expect(grpc.length).toBeGreaterThan(0);
-    for (const [, pkg] of grpc) {
-      const [major, minor, patch] = pkg.version.split('.').map(Number);
-      expect(major > 1 || (major === 1 && (minor > 14 || (minor === 14 && patch >= 6)))).toBe(true);
-    }
+  it('has no Firebase left: sign-in uses accounts in Postgres (AF-20261225-34)', () => {
+    const names = [...Object.keys(manifest.dependencies), ...Object.keys(lock.packages)];
+    expect(names.filter(name => /firebase|@grpc/.test(name))).toEqual([]);
   });
 
   it('keeps digest and Trendlyne fixture writes inside awaited transactions', () => {

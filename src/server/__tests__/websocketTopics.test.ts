@@ -3,7 +3,7 @@ import { createServer, type Server } from 'http';
 import { WebSocket } from 'ws';
 
 vi.mock('../telegramService', () => ({ telegramService: {} }));
-vi.mock('../firebaseAdmin', () => ({ verifyIdToken: vi.fn() }));
+vi.mock('../session', () => ({ verifySession: vi.fn() }));
 
 const { WebSocketSignalService } = await import('../websocketService');
 

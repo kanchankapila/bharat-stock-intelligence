@@ -2,11 +2,10 @@ import { describe, it, expect, vi } from 'vitest';
 
 // triggerBullMQJob is adminProcedure — stub token verification so the caller below
 // authenticates as an admin without a real Firebase round-trip.
-vi.mock('../firebaseAdmin', () => ({
-  verifyIdToken: vi.fn().mockResolvedValue('test-admin-uid'),
-  AuthTokenError: class AuthTokenError extends Error {},
+vi.mock('../session', () => ({
+  verifySession: vi.fn().mockResolvedValue({ uid: 'test-admin-uid', isAdmin: true }),
+  AuthError: class AuthError extends Error {},
 }));
-process.env.ADMIN_UIDS = 'test-admin-uid';
 
 // Mock the queues module so we don't attempt real Redis connection in tests
 vi.mock('../queues', () => {

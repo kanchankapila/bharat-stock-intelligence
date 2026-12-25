@@ -5,22 +5,21 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 // optimizer to apply, whatever the client sends, and returns the held-out numbers to show.
 const verify = vi.hoisted(() => vi.fn());
 const optimize = vi.hoisted(() => vi.fn());
-vi.mock('../firebaseAdmin', () => ({
-  verifyIdToken: verify,
-  AuthTokenError: class AuthTokenError extends Error {},
+vi.mock('../session', () => ({
+  verifySession: verify,
+  AuthError: class AuthError extends Error {},
 }));
 vi.mock('../alphaQuantClient', async (importOriginal) => {
   const real = await importOriginal<typeof import('../alphaQuantClient')>();
   return { ...real, alphaQuant: { ...real.alphaQuant, optimize } };
 });
-process.env.ADMIN_UIDS = 'test-admin-uid';
 
 const { createCallerFactory } = await import('../trpc');
 const { appRouter } = await import('../router');
 const caller = createCallerFactory(appRouter)({ req: { headers: { authorization: 'Bearer t' }, ip: '203.0.113.9', socket: {} } } as any);
 
 beforeEach(() => {
-  verify.mockReset().mockResolvedValue('test-admin-uid');
+  verify.mockReset().mockResolvedValue({ uid: 'test-admin-uid', isAdmin: true });
   optimize.mockReset().mockResolvedValue({
     improvement_pct: 4.2, baseline_win_rate: 0.51, optimised_win_rate: 0.53,
     baseline_test_objective: 0.1, optimised_test_objective: 0.08, training_samples: 900, horizon_days: 15,

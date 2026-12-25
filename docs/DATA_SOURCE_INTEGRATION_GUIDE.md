@@ -748,7 +748,6 @@ These are required to reproduce the operating environment, not the market datase
 | PostgreSQL/TimescaleDB | **The only database** — production and dev alike | `POSTGRES_URL` or `POSTGRES_*` |
 | ~~SQLite~~ | ~~Development fallback~~ | **Removed 2026-08-15.** No `.ts` path remains, and `USE_POSTGRES`/`DATABASE_URL` are read by no real process |
 | Redis/BullMQ | queues, cache, schedules | `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD` |
-| Firebase Admin | user authentication | Firebase application credentials or `FIREBASE_SERVICE_ACCOUNT_KEY` |
 | Telegram Bot API | alerts | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` |
 | Sentry | error/trace telemetry | `SENTRY_DSN` |
 | Internal HTTP callbacks | Python-to-Node notifications | `INTERNAL_API_SECRET` |
@@ -1271,7 +1270,7 @@ www.trading80.com
 zeebiz.com / www.zeebiz.com
 ```
 
-Operational/AI hosts such as AWS Bedrock, Google Gemini, Firebase, Telegram, Sentry,
+Operational/AI hosts such as AWS Bedrock, Google Gemini, Telegram, Sentry,
 and local Ollama/AlphaQuant are categorized separately in Sections 7 and 8. `github.com` appears
 only as contact text in a news-fetcher User-Agent and is not a data source.
 

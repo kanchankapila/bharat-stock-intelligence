@@ -1,7 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { trpc } from '../lib/trpc';
-import { auth } from '../lib/firebase';
-import { onAuthStateChanged, type User } from 'firebase/auth';
+import { useSession } from '../lib/session';
 import {
   Plus, Trash2, CheckCircle2, Circle, Clock,
   AlertCircle, ChevronRight, MessageSquare,
@@ -22,8 +21,7 @@ export const ToDoPage: React.FC = () => {
   const [isAdding, setIsAdding] = useState(false);
   const [filter, setFilter] = useState<'ALL' | 'PENDING' | 'IN_PROGRESS' | 'COMPLETED'>('ALL');
 
-  const [user, setUser] = useState<User | null>(null);
-  useEffect(() => onAuthStateChanged(auth, setUser), []);
+  const { user } = useSession();
 
   const utils = trpc.useUtils();
   const { data: todos, isLoading } = trpc.getTodos.useQuery(undefined, { enabled: !!user });

@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { LogIn } from 'lucide-react';
 import { trpc } from '../lib/trpc';
-import { auth, authActions } from '../lib/trpcFire';
+import { useSession } from '../../lib/session';
+import { SignInDialog } from '../../components/SignInDialog';
 import { cn } from '../lib/utils';
 import { DASH, n0, num, pct, price, rupees } from '../lib/format';
 import { Panel, Stat, SymbolLink } from '../components/Primitives';
@@ -14,14 +15,15 @@ const TABS = [
 
 /**
  * The book. Both procedures here are `protectedProcedure` — the uid is derived
- * from the verified Firebase token and never accepted from the client, so there
+ * from the signed-in session and never accepted from the client, so there
  * is genuinely no unauthenticated read. That makes the signed-out state a real
  * state rather than an error, so it renders as a sign-in prompt and the rest of
  * the desk stays usable without an account.
  */
 export default function PortfolioPage() {
   const [tab, setTab] = useState<(typeof TABS)[number]['k']>('holdings');
-  const user = auth.currentUser;
+  const { user } = useSession();
+  const [signInOpen, setSignInOpen] = useState(false);
 
   return (
     <div className="tala-rise space-y-3 p-3">
@@ -43,7 +45,7 @@ export default function PortfolioPage() {
           ))}
           {user && (
             <span className="ml-auto font-mono text-[10px] text-mark-4">
-              signed in as {user.email ?? user.uid.slice(0, 10)}
+              signed in as {user.email}
             </span>
           )}
         </div>
@@ -55,15 +57,16 @@ export default function PortfolioPage() {
             <LogIn size={20} className="text-mark-4" />
             <p className="text-[13px] font-semibold text-mark-2">Sign in to see your book</p>
             <p className="max-w-md text-[11px] leading-relaxed text-mark-4">
-              Holdings, mutual-fund positions and price alerts are stored per user and require a verified
-              Firebase session. Everything else on this desk works without one.
+              Holdings, mutual-fund positions and price alerts are stored per user and need you to be signed
+              in. Everything else on this desk works without one.
             </p>
             <button
-              onClick={() => void authActions.signInWithGoogle()}
+              onClick={() => setSignInOpen(true)}
               className="rounded border border-marigold/40 bg-marigold/10 px-3 py-1.5 font-mono text-[11px] text-marigold transition-colors hover:bg-marigold/20"
             >
-              Continue with Google
+              Sign in
             </button>
+            {signInOpen && <SignInDialog onClose={() => setSignInOpen(false)} />}
           </div>
         </Panel>
       ) : tab === 'holdings' ? (

@@ -5,7 +5,7 @@ const { mockWebSocketServer } = vi.hoisted(() => ({
 }));
 
 vi.mock('../telegramService', () => ({ telegramService: {} }));
-vi.mock('../firebaseAdmin', () => ({ verifyIdToken: vi.fn() }));
+vi.mock('../session', () => ({ verifySession: vi.fn() }));
 vi.mock('ws', () => ({ WebSocketServer: mockWebSocketServer, WebSocket: { OPEN: 1 } }));
 
 const { WebSocketSignalService } = await import('../websocketService');

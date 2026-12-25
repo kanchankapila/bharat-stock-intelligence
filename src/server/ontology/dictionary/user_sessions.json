@@ -1,0 +1,50 @@
+{
+ "table": "user_sessions",
+ "purpose": "One row per signed-in browser. A request is signed in while its cookie's hash is here and not expired.",
+ "grain": "(token_hash)",
+ "category": "operations",
+ "status": "live",
+ "producers": [
+  "src/server/session.ts"
+ ],
+ "source": "src/server/session.ts, at sign-in.",
+ "training_use": "forbidden",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "Sign-in state."
+ },
+ "caveats": [
+  "Signing out or resetting the password deletes the rows; expired rows are deleted at the next sign-in.",
+  "Empty means nobody is signed in, not that anything is broken."
+ ],
+ "columns": {
+  "token_hash": {
+   "meaning": "SHA-256 of the session cookie. The cookie itself is never stored.",
+   "unit": "text",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "user_id": {
+   "meaning": "users.id of the account.",
+   "unit": "text",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "created_at": {
+   "meaning": "When the browser signed in.",
+   "unit": "timestamptz",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  },
+  "expires_at": {
+   "meaning": "When the session ends, 30 days after sign-in.",
+   "unit": "timestamptz",
+   "terminology": null,
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

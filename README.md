@@ -462,7 +462,7 @@ python src/server/feature_engineering.py --lookback 252
 | Backend | Express.js, tRPC, SuperJSON, React Query |
 | Database | PostgreSQL + TimescaleDB (:5433) — the only database any **real process** talks to (`usePostgres()` reads no env var outside a test runner). `db/schema.postgres.sql`, regenerated from live via `npm run schema:regen`, is the schema to trust. `db.ts` has been deleted (`a2a20d2`); there is no SQLite schema file left to mis-read |
 | Cache / Queue | Redis (ioredis) + BullMQ; in-memory + setInterval fallback |
-| Auth | Firebase (Google OAuth) |
+| Auth | Email and password, accounts and sessions in Postgres; make an account with `npm run auth:user -- --admin` |
 | AI | LM Studio (local model) or Google Gemini for the chatbot and company profiles; FinBERT for news sentiment |
 | Python Engines | Pandas, NumPy, scikit-learn, SciPy, PyTorch, hmmlearn, ta, yfinance |
 

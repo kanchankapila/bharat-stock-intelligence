@@ -80,9 +80,6 @@ export default defineConfig(({mode}) => {
       ],
     },
     server: {
-      // HMR is disabled in AI Studio via DISABLE_HMR env var.
-      // Do not modify—file watching is disabled to prevent flickering during agent edits.
-      hmr: process.env.DISABLE_HMR !== 'true',
       watch: {
         // `.claude/worktrees/` holds one FULL COPY of this repo per concurrent agent session
         // — 16 of them / ~1GB as of 2026-08-10. Chokidar walks the project root, so without
@@ -132,7 +129,6 @@ export default defineConfig(({mode}) => {
           // inline components are large and this sandbox has no live browser to verify a visual
           // regression against) than this pass's git-history commitment can safely verify.
           manualChunks: {
-            'vendor-firebase': ['firebase/app', 'firebase/auth'],
             'vendor-charts': ['recharts'],
             'vendor-lwcharts': ['lightweight-charts'],
             'vendor-motion': ['motion'],

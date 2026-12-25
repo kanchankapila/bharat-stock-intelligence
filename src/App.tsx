@@ -9,10 +9,7 @@ import {
 
 import { motion, AnimatePresence } from 'motion/react';
 import { cn } from './lib/utils';
-import { auth } from './lib/firebase';
-import { 
-  signInWithPopup, GoogleAuthProvider, onAuthStateChanged, User as FirebaseUser 
-} from 'firebase/auth';
+import { useSession } from './lib/session';
 
 import { useMarketData } from './services/marketService';
 
@@ -20,6 +17,7 @@ import { trpc } from './lib/trpc';
 import { captureException } from './lib/sentry';
 import { AppShell } from './components/AppShell';
 import { SlideOutDrawer } from './components/SlideOutDrawer';
+import { SignInDialog } from './components/SignInDialog';
 import { AlertsToast } from './components/AlertsToast';
 import { PageFallback } from './components/PageFallback';
 
@@ -155,9 +153,9 @@ export default function App() {
   }, []);
   const [researchSubTab, setResearchSubTab] = useState<'overview' | 'deep-learning'>('overview');
   const [selectedIndex, setSelectedIndex] = useState<{ id: string; name: string } | null>(null);
-  const [user, setUser] = useState<FirebaseUser | null>(null);
+  const { user, loading } = useSession();
+  const [signInOpen, setSignInOpen] = useState(false);
   const [watchlist, setWatchlist] = useState<string[]>([]);
-  const [loading, setLoading] = useState(true);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const { stocks, dataUpdatedAt: stocksUpdatedAt } = useMarketData();
   const { data: realIndices } = trpc.getAllIndices.useQuery();
@@ -220,14 +218,6 @@ export default function App() {
     }, 5000);
   }, []);
 
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (u) => {
-      setUser(u);
-      setLoading(false);
-    });
-    return unsubscribe;
-  }, []);
-
   const { data: watchlistData } = trpc.getWatchlist.useQuery(undefined, { enabled: !!user });
   const { data: watchlistDetails, refetch: refetchWatchlistDetails } = trpc.getWatchlistDetails.useQuery(
     undefined,
@@ -244,24 +234,7 @@ export default function App() {
 
   const addToWatchlistMutation = trpc.addToWatchlist.useMutation();
   const removeFromWatchlistMutation = trpc.removeFromWatchlist.useMutation();
-  const syncUserMutation = trpc.syncUser.useMutation();
-
-  const handleLogin = useCallback(async () => {
-    try {
-      const provider = new GoogleAuthProvider();
-      const result = await signInWithPopup(auth, provider);
-
-      // No `id` — the server derives it from the verified Firebase ID token (ctx.uid).
-      await syncUserMutation.mutateAsync({
-        email: result.user.email,
-        name: result.user.displayName,
-        photoURL: result.user.photoURL
-      });
-
-    } catch (error) {
-      console.error("Login failed:", error);
-    }
-  }, [syncUserMutation]);
+  const handleLogin = useCallback(() => setSignInOpen(true), []);
 
   const toggleWatchlist = useCallback(async (
     symbol: string,
@@ -353,6 +326,7 @@ export default function App() {
       />
 
       <AlertsToast userId={user?.uid} />
+      {signInOpen && <SignInDialog onClose={() => setSignInOpen(false)} />}
 
       <div className="fixed bottom-6 right-6 z-[100] flex flex-col gap-3 pointer-events-none">
         <AnimatePresence>

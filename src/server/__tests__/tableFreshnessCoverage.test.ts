@@ -73,6 +73,7 @@ const EXCLUDED_TABLES: Record<string, string> = {
   job_sweep_results: 'dev/runJobSweep.ts artifact',
   todos: 'user-managed todo table',
   users: 'auth/user table',
+  user_sessions: 'open sign-in sessions; empty when nobody is signed in',
   watchlist: 'user-managed watchlist',
   price_alerts: 'user-configured price alerts',
   portfolio_holdings: 'user portfolio positions',

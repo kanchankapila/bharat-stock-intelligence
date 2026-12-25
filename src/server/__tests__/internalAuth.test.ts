@@ -8,12 +8,12 @@ import {
   makeRateLimiter,
 } from "../internalAuth";
 
-vi.mock("../firebaseAdmin", () => ({
-  verifyIdToken: vi.fn(async (header: string | undefined) => {
-    if (header === "Bearer valid-token") return "uid-123";
+vi.mock("../session", () => ({
+  verifySession: vi.fn(async (header: string | undefined) => {
+    if (header === "bsi_session=valid") return { uid: "uid-123", isAdmin: false };
     throw new Error("invalid token");
   }),
-  AuthTokenError: class AuthTokenError extends Error {},
+  AuthError: class AuthError extends Error {},
 }));
 
 function makeReq(opts: { remoteAddress?: string; headers?: Record<string, string> } = {}): Request {
@@ -90,13 +90,13 @@ describe("internalAuth", () => {
 
   describe("isAuthorizedUser", () => {
     it("accepts a valid bearer token", async () => {
-      const req = makeReq({ headers: { authorization: "Bearer valid-token" } });
+      const req = makeReq({ headers: { cookie: "bsi_session=valid" } });
       expect(await isAuthorizedUser(req)).toBe(true);
     });
     it("rejects a missing or invalid token", async () => {
       expect(await isAuthorizedUser(makeReq())).toBe(false);
       expect(
-        await isAuthorizedUser(makeReq({ headers: { authorization: "Bearer garbage" } }))
+        await isAuthorizedUser(makeReq({ headers: { cookie: "bsi_session=garbage" } }))
       ).toBe(false);
     });
   });
@@ -108,7 +108,7 @@ describe("internalAuth", () => {
     it("allows a non-loopback caller with a valid Firebase token (the browser case)", async () => {
       const req = makeReq({
         remoteAddress: "203.0.113.5",
-        headers: { authorization: "Bearer valid-token" },
+        headers: { cookie: "bsi_session=valid" },
       });
       expect(await isAuthorizedInternalOrUser(req)).toBe(true);
     });

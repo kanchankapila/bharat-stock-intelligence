@@ -6,7 +6,7 @@ import { fetchStockDataWithCache } from "../liveStockData";
 
 // Real portfolio tracking (buy/sell price, buy/sell date, per-lot quantity) -- distinct from
 // PortfolioDeskPage.tsx's equal-weight scenario sandbox, which never persists anything.
-// userId is always ctx.uid (verified Firebase token), never client-supplied, so one user can
+// userId is always ctx.uid (signed-in session), never client-supplied, so one user can
 // never read/write another user's holdings -- same IDOR-prevention convention as
 // user.router.ts's watchlist procedures and alerts.router.ts's price alerts.
 

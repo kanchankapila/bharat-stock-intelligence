@@ -4,6 +4,7 @@ import {
   CheckCircle, Info, Wallet, ArrowUpRight, Receipt,
   BarChart2, Target, RefreshCw, ChevronDown, ChevronUp, User, Trash2,
 } from 'lucide-react';
+import { signOut, useSession } from '../lib/session';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -609,6 +610,8 @@ function ClientAnalytics({ profile }: { profile: ClientProfile }) {
 // ─── Main Page ────────────────────────────────────────────────────────────────
 
 export default function ProfilePage() {
+  const { user } = useSession();
+  const [signOutError, setSignOutError] = useState<string | null>(null);
   const [clients, setClients]       = useState<Map<string, ClientProfile>>(new Map());
   const [activeClient, setActive]   = useState<string>('');
   const [dragOver, setDragOver]     = useState(false);
@@ -723,6 +726,13 @@ const onDrop = useCallback((e: React.DragEvent) => { e.preventDefault(); setDrag
           <h1 className="v1-title-page">Trading Profile</h1>
           <p className="text-xs text-slate-400">Upload Kotak CSVs — data saved locally, multi-client supported</p>
         </div>
+        {user && (
+          <div className="ml-auto text-right text-xs text-slate-400">
+            <p>{user.email}{user.isAdmin && ' (admin)'}</p>
+            <button onClick={() => signOut().catch(e => setSignOutError(e.message))} className="v1-btn-secondary mt-1">Sign out</button>
+            {signOutError && <p role="alert" className="v1-text-bearish">{signOutError}</p>}
+          </div>
+        )}
       </div>
 
       {/* Upload zone */}

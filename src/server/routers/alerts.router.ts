@@ -2,7 +2,7 @@ import { z } from "zod";
 import { dbAll, dbRun } from "../dbAsync";
 import { router, protectedProcedure } from "../trpc";
 
-// userId is derived from the verified Firebase ID token (ctx.uid), never accepted from the
+// userId is derived from the signed-in session (ctx.uid), never accepted from the
 // client, so one user can never read/cancel/create alerts against another user's account.
 export const alertsRouter = router({
   getMyPriceAlerts: protectedProcedure
