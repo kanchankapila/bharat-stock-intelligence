@@ -21,7 +21,7 @@ vi.mock('../mcApiService', () => ({
   }),
 }));
 vi.mock('../niftytraderService', () => ({ getNiftyTraderHeaders: vi.fn() }));
-vi.mock('../dbAsync', () => ({ dbAll: vi.fn(async () => [{ mcsymbol: 'BEL', symbol: 'BLSE' }]) }));
+vi.mock('../dbAsync', () => ({ dbAll: vi.fn(async () => [{ code: 'BEL', symbol: 'BLSE' }]) }));
 
 import { fetchEarningsAll } from '../marketIntelService';
 
