@@ -17,6 +17,7 @@ import type { User as FirebaseUser } from 'firebase/auth';
 import { alertText, useWebSocket } from '../hooks/useWebSocket';
 import { notifyAlert } from '../lib/browserNotify';
 import { CommandPalette } from './CommandPalette';
+import { trpc } from '../lib/trpc';
 // v6-theme.css's `.v6-root` was built (2026-08-07) specifically to alias v5.css's --v5-* variables
 // onto v1 AppShell's own color values ("restyled to match v1 AppShell's actual look" -- see that
 // file's header) so v5/v6-origin pages render on-theme wherever `.v6-root` wraps them. Reused here
@@ -193,25 +194,28 @@ const MENU_MODE_KEY = 'sidebarMenu';
 
 // ─── Market Status ────────────────────────────────────────────────────────────
 
-function getMarketStatus() {
-  const now = new Date();
+/** `sessionOpen` is the exchange's own status (getMarketSession); until it arrives the weekday clock decides. */
+export function getMarketStatus(now: Date = new Date(), sessionOpen?: boolean | null) {
   const ist = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }));
   const day = ist.getDay();
   const totalMins = ist.getHours() * 60 + ist.getMinutes();
   const openMins  = 9 * 60 + 15;
   const closeMins = 15 * 60 + 30;
   const isWeekday = day >= 1 && day <= 5;
-  const isOpen    = isWeekday && totalMins >= openMins && totalMins < closeMins;
+  const inHours   = isWeekday && totalMins >= openMins && totalMins < closeMins;
+  const isOpen    = sessionOpen ?? inHours;
 
   let countdown = '';
-  if (isOpen) {
+  if (inHours && !isOpen) {
+    countdown = 'Closed today';
+  } else if (isOpen) {
     const rem = closeMins - totalMins;
     countdown = `${Math.floor(rem / 60)}h ${rem % 60}m to close`;
   } else if (isWeekday && totalMins < openMins) {
     const rem = openMins - totalMins;
     countdown = rem < 60 ? `${rem}m to open` : `${Math.floor(rem / 60)}h ${rem % 60}m to open`;
   } else {
-    const daysAway = day === 6 ? 2 : day === 0 ? 1 : 1;
+    const daysAway = day === 6 || day === 5 ? 2 : 1;
     countdown = `Opens ${daysAway === 1 ? 'tomorrow' : 'Monday'} 9:15 AM`;
   }
 
@@ -237,7 +241,7 @@ export interface AppShellProps {
 
 // ─── Sidebar inner ────────────────────────────────────────────────────────────
 
-export const SidebarInner = React.memo(function SidebarInner({ collapsed, setCollapsed, menuMode, setMenuMode, activeTab, setActiveTab, user, onLogin, displayIndices, stocks, onSelectStock, closeMobile, dataUpdatedAt }: {
+export const SidebarInner = React.memo(function SidebarInner({ collapsed, setCollapsed, menuMode, setMenuMode, activeTab, setActiveTab, user, onLogin, displayIndices, stocks, onSelectStock, closeMobile, dataUpdatedAt, sessionOpen }: {
   collapsed: boolean;
   setCollapsed: (v: boolean) => void;
   menuMode: MenuMode;
@@ -251,16 +255,18 @@ export const SidebarInner = React.memo(function SidebarInner({ collapsed, setCol
   onSelectStock: (s: string) => void;
   closeMobile?: () => void;
   dataUpdatedAt?: number;
+  sessionOpen?: boolean;
 }) {
-  const [marketStatus, setMarketStatus] = useState(getMarketStatus());
+  const [marketStatus, setMarketStatus] = useState(() => getMarketStatus(new Date(), sessionOpen));
   const [searchQuery, setSearchQuery]   = useState('');
   const [showSearch, setShowSearch]     = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    const t = setInterval(() => setMarketStatus(getMarketStatus()), 30000);
+    setMarketStatus(getMarketStatus(new Date(), sessionOpen));
+    const t = setInterval(() => setMarketStatus(getMarketStatus(new Date(), sessionOpen)), 30000);
     return () => clearInterval(t);
-  }, []);
+  }, [sessionOpen]);
 
   // Recompute the "as of" label every 30s so it reflects elapsed time, not just the fetch timestamp.
   const [staleTick, setStaleTick] = useState(0);
@@ -626,9 +632,11 @@ export const AppShell: React.FC<AppShellProps> = ({
   const activeLabel = allNavItems.find(i => i.id === activeTab)?.label ?? '';
   const ActiveIcon  = allNavItems.find(i => i.id === activeTab)?.icon;
 
+  const { data: session } = trpc.getMarketSession.useQuery(undefined, { refetchInterval: 60_000, refetchOnWindowFocus: false });
+  const sessionOpen = session?.isOpen;
   const sidebarProps = {
     collapsed, setCollapsed, menuMode, setMenuMode, activeTab, setActiveTab,
-    user, onLogin, displayIndices, stocks, onSelectStock, dataUpdatedAt,
+    user, onLogin, displayIndices, stocks, onSelectStock, dataUpdatedAt, sessionOpen,
   };
 
   const [toastMessage, setToastMessage] = useState<any>(null);
@@ -751,10 +759,10 @@ export const AppShell: React.FC<AppShellProps> = ({
           <div className="flex items-center gap-1.5 bg-slate-900/60 border border-slate-800/50 rounded-md px-2 py-1 shrink-0">
             <div className={cn(
               'w-1.5 h-1.5 rounded-full',
-              getMarketStatus().isOpen ? 'bg-emerald-400 animate-pulse' : 'bg-slate-400',
+              getMarketStatus(new Date(), sessionOpen).isOpen ? 'bg-emerald-400 animate-pulse' : 'bg-slate-400',
             )} />
             <span className="text-[9px] font-black font-display uppercase tracking-wider text-slate-400">
-              {getMarketStatus().isOpen ? 'LIVE' : 'CLOSED'}
+              {getMarketStatus(new Date(), sessionOpen).isOpen ? 'LIVE' : 'CLOSED'}
             </span>
           </div>
 

@@ -11,6 +11,19 @@ interface PremarketPanelProps {
   onSelectStock?: (symbol: string) => void;
 }
 
+type Fll = { date: string; fii_buy: number | null; fii_sell: number | null; fii_net: number | null; dii_buy: number | null; dii_sell: number | null; dii_net: number | null };
+
+const crore = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+
+/** Newest day of getPremarket's fllActivity (MoneyControl: data.cash[], figures already in crores). */
+export function latestFll(fllActivity: unknown): Fll | null {
+  const rows: any[] = (fllActivity as any)?.data?.cash ?? [];
+  const r = [...rows].sort((a, b) => String(b?.FD_DATE ?? '').localeCompare(String(a?.FD_DATE ?? '')))[0];
+  if (!r) return null;
+  return { date: r.FD_DATE_APP ?? r.FD_DATE ?? '', fii_buy: crore(r.FD_FII_PURCHASE), fii_sell: crore(r.FD_FII_SALES), fii_net: crore(r.FD_FII_NET),
+    dii_buy: crore(r.FD_DII_PURCHASE), dii_sell: crore(r.FD_DII_SALES), dii_net: crore(r.FD_DII_NET) };
+}
+
 export const PremarketPanel: React.FC<PremarketPanelProps> = ({ onSelectStock }) => {
   const { data, isLoading } = trpc.getPremarket.useQuery(undefined, {
     staleTime: 10 * 60 * 1000,
@@ -29,7 +42,7 @@ export const PremarketPanel: React.FC<PremarketPanelProps> = ({ onSelectStock })
   const globalMarkets = (data as any)?.globalMarkets?.data?.globalMarketData || [];
   const stocks = (data as any)?.stocksToWatch?.data?.list || [];
   const brokerRecos = (data as any)?.brokerReco?.data?.list || [];
-  const fllData = (data as any)?.fllActivity?.data;
+  const fllData = latestFll((data as any)?.fllActivity);
   const upcomingEvents = (data as any)?.ecalendar?.data?.upcoming_event_calendar || [];
   const news = (data as any)?.news?.data?.list || [];
 
@@ -54,11 +67,11 @@ export const PremarketPanel: React.FC<PremarketPanelProps> = ({ onSelectStock })
   );
 
   const fllChartData = fllData ? [
-    { name: 'FII Buy', value: parseFloat(fllData.fii_buy || 0), fill: '#10b981' },
-    { name: 'FII Sell', value: parseFloat(fllData.fii_sell || 0), fill: '#f43f5e' },
-    { name: 'DII Buy', value: parseFloat(fllData.dii_buy || 0), fill: '#3b82f6' },
-    { name: 'DII Sell', value: parseFloat(fllData.dii_sell || 0), fill: '#f97316' },
-  ] : [];
+    { name: 'FII Buy', value: fllData.fii_buy, fill: '#10b981' },
+    { name: 'FII Sell', value: fllData.fii_sell, fill: '#f43f5e' },
+    { name: 'DII Buy', value: fllData.dii_buy, fill: '#3b82f6' },
+    { name: 'DII Sell', value: fllData.dii_sell, fill: '#f97316' },
+  ].filter((d): d is { name: string; value: number; fill: string } => d.value != null) : [];
 
   return (
     <div className="v1-page space-y-6">
@@ -165,7 +178,7 @@ export const PremarketPanel: React.FC<PremarketPanelProps> = ({ onSelectStock })
               <Tooltip
                 contentStyle={{ background: '#1e293b', border: '1px solid #334155', borderRadius: 8 }}
                 labelStyle={{ color: '#f1f5f9' }}
-                formatter={(v: any) => [`₹${(v / 100).toFixed(0)}Cr`, '']}
+                formatter={(v: any) => [`₹${Number(v).toFixed(0)} Cr`, '']}
               />
               <Bar dataKey="value" radius={[3, 3, 0, 0]}>
                 {fllChartData.map((entry, index) => (
@@ -179,10 +192,10 @@ export const PremarketPanel: React.FC<PremarketPanelProps> = ({ onSelectStock })
               <div className="text-center">
                 <div className="v1-data-label">FII Net</div>
                 {fllData.fii_net == null ? <div className="text-sm font-bold text-slate-500 font-data">—</div> : (() => {
-                  const fii = parseFloat(fllData.fii_net);
+                  const fii = fllData.fii_net;
                   return (
                     <div className={cn('text-sm font-bold font-data', fii >= 0 ? 'text-emerald-400' : 'text-red-400')}>
-                      {fii >= 0 ? '+' : ''}₹{(fii / 100).toFixed(0)}Cr
+                      {fii >= 0 ? '+' : '−'}₹{Math.abs(fii).toLocaleString('en-IN', { maximumFractionDigits: 0 })} Cr
                     </div>
                   );
                 })()}
@@ -190,10 +203,10 @@ export const PremarketPanel: React.FC<PremarketPanelProps> = ({ onSelectStock })
               <div className="text-center">
                 <div className="v1-data-label">DII Net</div>
                 {fllData.dii_net == null ? <div className="text-sm font-bold text-slate-500 font-data">—</div> : (() => {
-                  const dii = parseFloat(fllData.dii_net);
+                  const dii = fllData.dii_net;
                   return (
                     <div className={cn('text-sm font-bold font-data', dii >= 0 ? 'text-emerald-400' : 'text-red-400')}>
-                      {dii >= 0 ? '+' : ''}₹{(dii / 100).toFixed(0)}Cr
+                      {dii >= 0 ? '+' : '−'}₹{Math.abs(dii).toLocaleString('en-IN', { maximumFractionDigits: 0 })} Cr
                     </div>
                   );
                 })()}

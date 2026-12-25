@@ -15,6 +15,18 @@ import { LegacyScoreBanner } from './CanonicalSourceNote';
 import { parseDecisionMatrixInputs } from './decisionMatrixInputs';
 import { TermText } from './TermText';
 
+const toNum = (s: unknown): number | null => {
+  const n = parseFloat(String(s ?? '').replace(/,/g, ''));
+  return Number.isFinite(n) ? n : null;
+};
+
+/** One index from getAllIndices (MoneyControl: text values with commas, names as App.tsx uses them). */
+export function indexLevel(res: unknown, name: string): { v: number | null; pct: number | null } {
+  const groups: any[] = (res as any)?.data?.indiceList ?? [];
+  const idx = groups.flatMap((g: any) => (Array.isArray(g?.list) ? g.list : [])).find((i: any) => i?.name === name);
+  return { v: toNum(idx?.value), pct: toNum(idx?.changePer) };
+}
+
 const fmt = (n: number | null | undefined, dec = 2) =>
   n == null ? '—' : n.toLocaleString('en-IN', { minimumFractionDigits: dec, maximumFractionDigits: dec });
 
@@ -65,10 +77,9 @@ export const TradeDecisionCockpit: React.FC<{ onSelectStock: (symbol: string) =>
   const fetchIsStale = dataUpdatedAt > 0 && Date.now() - dataUpdatedAt > 120_000;
 
   // Market pulse data
-  const indices: any[] = (overviewRes as any)?.data?.indiceList?.flatMap((g: any) => g.list) ?? (overviewRes as any)?.indices ?? (overviewRes as any)?.data ?? [];
-  const nifty    = indices.find((i: any) => /nifty\s*50/i.test(i.name) || i.symbol === 'NIFTY 50' || i.symbol === '^NSEI');
-  const bankNifty = indices.find((i: any) => /bank.?nifty/i.test(i.name) || i.symbol === 'NIFTY BANK');
-  const sensex   = indices.find((i: any) => /sensex/i.test(i.name) || i.symbol === 'BSE SENSEX');
+  const nifty = indexLevel(overviewRes, 'NIFTY 50');
+  const bankNifty = indexLevel(overviewRes, 'NIFTY BANK');
+  const sensex = indexLevel(overviewRes, 'SENSEX');
 
   const { advances, declines } = parseDecisionMatrixInputs({ adRes });
 
@@ -101,9 +112,9 @@ export const TradeDecisionCockpit: React.FC<{ onSelectStock: (symbol: string) =>
       {/* ── Market Pulse Strip ─────────────────────────────────────── */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
         {[
-          { label: 'Nifty 50',    v: nifty?.lastPrice    ?? nifty?.price,    chg: nifty?.change,    pct: nifty?.pChange    ?? nifty?.changePct },
-          { label: 'Bank Nifty',  v: bankNifty?.lastPrice ?? bankNifty?.price, chg: bankNifty?.change, pct: bankNifty?.pChange ?? bankNifty?.changePct },
-          { label: 'Sensex',      v: sensex?.lastPrice   ?? sensex?.price,   chg: sensex?.change,   pct: sensex?.pChange   ?? sensex?.changePct },
+          { label: 'Nifty 50',    ...nifty },
+          { label: 'Bank Nifty',  ...bankNifty },
+          { label: 'Sensex',      ...sensex },
           { label: 'Adv / Dec (NSE)', v: advances != null && declines != null ? `${advances}/${declines}` : null, pct: advances != null && declines != null ? (advances - declines) / Math.max(1, advances + declines) * 100 : null, plain: true },
           { label: 'PCR',         v: pcr != null ? fmt(pcr, 2) : null, pct: null, plain: true },
           { label: 'Sentiment',   v: sentimentScore != null ? `${sentimentScore > 0 ? '+' : ''}${fmt(sentimentScore, 1)}` : null, pct: sentimentScore, plain: true },
@@ -116,7 +127,7 @@ export const TradeDecisionCockpit: React.FC<{ onSelectStock: (symbol: string) =>
             {item.v != null ? (
               <>
                 <p className="v1-data-value text-white tabular-nums mt-0.5">
-                  {item.plain ? item.v : `₹${fmt(item.v as number, 0)}`}
+                  {item.plain ? item.v : fmt(item.v as number, 0)}
                 </p>
                 {item.pct != null && !item.plain && (
                   <p className={cn('text-[10px] font-bold tabular-nums', pctColor(item.pct as number))}>
