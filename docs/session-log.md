@@ -13390,3 +13390,8 @@ PR 174 took `strategy-optimizer` and `backtest-optimizer` off the schedule but l
 
 - Closed on production evidence: strategist picks (AF-20261224-01), the monthly fund skip (AF-20261222-44), the outcome tracker's temporary file (AF-20261223-51). Server memory did not grow over one evening; a full market day is still to be read (AF-20261222-41).
 - 24 December's 15-minute bars: 923 of 953 core stocks verified (AF-20261224-92). A nightly sort that wrote 2.9 GB is fixed (AF-20261225-01), as are a proxy cash flow yield at today's price on old rows (-03) and hidden refusals (-04); all three wait for the laptop to pull main.
+
+## 2026-12-25 (Claude, cloud) - holiday ranking, and scripts for the score comparison
+
+- A trading holiday's early batch ranked 39 minutes before `ml-daily-ops` finished; it now waits for that run (AF-20261225-10, deploy-pending). A wait keyed to evening cron slots protects nothing that is dispatched in the morning.
+- The read-only comparison scripts of AF-20261224-110 to -114 are on `main` ahead of the fixes they test, because the laptop keeps one project folder. No live score changed.
