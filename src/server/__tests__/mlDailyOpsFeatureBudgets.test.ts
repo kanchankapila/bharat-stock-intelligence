@@ -31,7 +31,7 @@ describe('ml-daily-ops full-universe feature budgets', () => {
   );
 });
 
-// AF-20261225-03: hv_features divides iv_rank by hv_20d; run before the stock chains it found no iv_rank for the day.
+// AF-20261225-07: hv_features divides iv_rank by hv_20d; run before the stock chains it found no iv_rank for the day.
 it('hv_features runs after the option chains have given the day its iv_rank', () => {
   const hv = [...queuesSource.matchAll(/runPython\('hv_features\.py'/g)].map((m) => m.index!);
   const chain = queuesSource.indexOf("runPython('stock_option_chain_fetcher.py'");

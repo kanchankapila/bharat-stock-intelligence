@@ -1139,7 +1139,7 @@ async function processMlDailyOps(job: Job): Promise<{ success: boolean; skipped?
     .catch(e => T.fail('iv_features (stock IV pass)', e));
 
   // Historical Volatility (HV10/20/30/60d + IV-HV ratio) from stock_ohlcv — no new feed.
-  // After the stock IV pass: the ratio divides the iv_rank that pass has just written (AF-20261225-03).
+  // After the stock IV pass: the ratio divides the iv_rank that pass has just written (AF-20261225-07).
   // The 2026-11-02 run ran this straight after sector_global_corr timed out and then hit
   // the same exact 180s ceiling. Its full 2,158-symbol production run is 10.4s standalone; give
   // the scheduled writer the same lock-contention headroom rather than failing the parent job.

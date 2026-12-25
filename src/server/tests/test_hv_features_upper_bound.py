@@ -137,7 +137,7 @@ class TestWriteAnchorMatchesReadAnchor:
 
 
 def test_a_missing_ratio_is_stored_empty_not_nan(monkeypatch):
-    """AF-20261225-03: a NaN counts as a value, so the coverage check never saw the ratio go missing."""
+    """AF-20261225-07: a NaN counts as a value, so the coverage check never saw the ratio go missing."""
     day = "2026-06-01"
     dates = pd.bdate_range(end=day, periods=70)
     ohlcv = pd.DataFrame([(s, d, 100 + (i % 7)) for s in ("AAA", "BBB") for i, d in enumerate(dates)],
