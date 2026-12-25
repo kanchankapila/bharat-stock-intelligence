@@ -61,12 +61,12 @@ export const McNewsCard: React.FC<{ item: McNewsItem; accent?: Accent }> = ({ it
             />
           </div>
         )}
-        <div className="flex items-center justify-between text-[10px] text-slate-400 gap-2">
+        <div className="flex items-center justify-between text-[12px] text-slate-400 gap-2">
           <span className={cn('flex items-center gap-1 font-data px-2 py-0.5 rounded font-bold', a.chip)}>
             <CalendarClock className="w-3 h-3" />
             {item.formatted_date || item.display_date}
           </span>
-          <span className="uppercase text-[9px] text-slate-500 font-bold tracking-wider">
+          <span className="text-[11px] text-slate-500 font-bold sentence">
             {item.post_type || 'News'}
           </span>
         </div>
@@ -88,7 +88,7 @@ export const McNewsCard: React.FC<{ item: McNewsItem; accent?: Accent }> = ({ it
             href={item.posturl}
             target="_blank"
             rel="noopener noreferrer"
-            className={cn('text-[11px] font-bold flex items-center gap-1', a.text, a.hover)}
+            className={cn('text-[12.5px] font-bold flex items-center gap-1', a.text, a.hover)}
           >
             Read Full Article →
           </a>
@@ -117,7 +117,7 @@ export const McNewsLinks: React.FC<{
           target="_blank"
           rel="noopener noreferrer"
           className={cn(
-            'text-[10px] font-bold font-display uppercase tracking-wider px-2 py-1 rounded border border-slate-800 transition-colors',
+            'text-[12px] font-bold font-display px-2 py-1 rounded border border-slate-800 transition-colors sentence',
             a.text,
             a.hover,
           )}
@@ -146,7 +146,7 @@ export const McNewsLinks: React.FC<{
 export const McNewsEmptyState: React.FC<{ status?: McNewsStatus; symbol: string }> = ({ status, symbol }) => {
   const failed = status === 'fetch_failed' || status === undefined;
   return (
-    <div className="text-center py-12 bg-slate-900/30 border border-slate-800 rounded-2xl">
+    <div className="v1-card text-center py-12">
       <p className={cn('text-xs font-bold', failed ? 'text-amber-400' : 'text-slate-500')}>
         {failed
           ? 'MoneyControl news is unavailable right now — try again shortly.'

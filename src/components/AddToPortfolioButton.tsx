@@ -64,14 +64,10 @@ export const AddToPortfolioButton: React.FC<AddToPortfolioButtonProps> = ({
   const buttonNode = variant === 'pill' ? (
     <button
       onClick={openModal}
-      className={cn(
-        'flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition-colors',
-        'bg-indigo-500/10 border-indigo-500/30 text-indigo-300 hover:bg-indigo-500/20',
-        className,
-      )}
+      className={cn('v1-btn-primary', className)}
       title="Add to portfolio"
     >
-      <Briefcase className="w-3 h-3" /> Add to Portfolio
+      <Briefcase className="w-4 h-4" aria-hidden="true" /> Add to portfolio
     </button>
   ) : (
     <button
@@ -99,7 +95,7 @@ export const AddToPortfolioButton: React.FC<AddToPortfolioButtonProps> = ({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setOpen(false)}
-              className="absolute inset-0 bg-slate-950/80 backdrop-blur-md"
+              className="absolute inset-0 bg-ink/40"
             />
             <motion.div
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
@@ -122,7 +118,7 @@ export const AddToPortfolioButton: React.FC<AddToPortfolioButtonProps> = ({
               ) : (
                 <div className="p-5 space-y-3">
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-500 font-display uppercase tracking-wider mb-1">Quantity</label>
+                    <label className="block text-[12px] font-bold text-slate-500 font-display mb-1 sentence">Quantity</label>
                     <input
                       type="number"
                       min="0"
@@ -135,7 +131,7 @@ export const AddToPortfolioButton: React.FC<AddToPortfolioButtonProps> = ({
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-500 font-display uppercase tracking-wider mb-1">Buy Price (₹)</label>
+                    <label className="block text-[12px] font-bold text-slate-500 font-display mb-1 sentence">Buy Price (₹)</label>
                     <input
                       type="number"
                       min="0"
@@ -147,7 +143,7 @@ export const AddToPortfolioButton: React.FC<AddToPortfolioButtonProps> = ({
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-500 font-display uppercase tracking-wider mb-1">Buy Date</label>
+                    <label className="block text-[12px] font-bold text-slate-500 font-display mb-1 sentence">Buy Date</label>
                     <input
                       type="date"
                       value={buyDate}
@@ -157,7 +153,7 @@ export const AddToPortfolioButton: React.FC<AddToPortfolioButtonProps> = ({
                     />
                   </div>
                   {quantity && buyPrice && Number.isFinite(parseFloat(quantity)) && Number.isFinite(parseFloat(buyPrice)) && (
-                    <p className="text-[11px] text-slate-500 font-data">
+                    <p className="text-[12.5px] text-slate-500 font-data">
                       Total invested: ₹{(parseFloat(quantity) * parseFloat(buyPrice)).toLocaleString('en-IN', { maximumFractionDigits: 2 })}
                     </p>
                   )}
@@ -169,7 +165,7 @@ export const AddToPortfolioButton: React.FC<AddToPortfolioButtonProps> = ({
                     {justAdded ? (<><Check className="w-4 h-4" /> Added</>) : addHolding.isPending ? 'Adding…' : 'Add to Portfolio'}
                   </button>
                   {addHolding.isError && (
-                    <p className="text-[11px] text-rose-400">{addHolding.error?.message || 'Failed to add holding.'}</p>
+                    <p className="text-[12.5px] text-rose-400">{addHolding.error?.message || 'Failed to add holding.'}</p>
                   )}
                 </div>
               )}

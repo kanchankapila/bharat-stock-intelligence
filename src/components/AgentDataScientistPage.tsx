@@ -1,3 +1,4 @@
+import { narrativeText } from '../lib/narrative';
 import { trpc } from '../lib/trpc';
 import { RefreshCw, Database, AlertTriangle, CheckCircle } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
@@ -67,20 +68,20 @@ export function AgentDataScientistPage() {
       {latest && (
         <>
           <div className={`v1-card p-5 ${GRADE_BG[latest.quality_grade]}`}>
-            <p className="v1-title-card text-slate-300 mb-2">🧠 Agent Analysis</p>
-            <p className="text-slate-100 text-sm leading-relaxed">{latest.narrative || 'No narrative available.'}</p>
+            <p className="v1-title-card text-slate-300 mb-2">Agent Analysis</p>
+            <p className="text-slate-100 text-sm leading-relaxed">{narrativeText(latest.narrative)}</p>
           </div>
 
           <div className="v1-grid-4">
             {[
               { label: 'Quality Score', value: `${latest.data_quality_score?.toFixed(0)}/100`, sub: `Grade ${latest.quality_grade}` },
               { label: 'OHLCV Coverage', value: `${latest.ohlcv_coverage_pct?.toFixed(1)}%`, sub: `${latest.stale_symbols_count} stale` },
-              { label: 'Model AUC', value: latest.model_auc?.toFixed(3), sub: latest.model_drift_detected ? '⚠️ Drift detected' : '✓ Stable' },
+              { label: 'Model AUC', value: latest.model_auc?.toFixed(3), sub: latest.model_drift_detected ? 'Drift detected' : 'Stable' },
               { label: 'Signal Resolution', value: `${latest.signal_resolution_rate?.toFixed(1)}%`, sub: 'outcomes resolved' },
             ].map(m => (
               <div key={m.label} className="v1-card p-4">
                 <p className="v1-data-label">{m.label}</p>
-                <p className="v1-data-value text-xl text-white mt-1">{m.value}</p>
+                <p className="v1-data-value text-xl text-ink mt-1">{m.value}</p>
                 <p className="text-xs text-slate-400 font-data mt-1">{m.sub}</p>
               </div>
             ))}
@@ -94,7 +95,7 @@ export function AgentDataScientistPage() {
               <ul className="space-y-2">
                 {issues.map((iss: any, i: number) => (
                   <li key={i} className="flex items-start gap-2 text-xs font-data">
-                    <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${iss.severity === 'HIGH' ? 'bg-rose-900/60 text-rose-300' : 'bg-amber-900/60 text-amber-300'}`}>
+                    <span className={`px-2 py-0.5 rounded text-[12px] font-bold ${iss.severity === 'HIGH' ? 'bg-rose-900/60 text-rose-300' : 'bg-amber-900/60 text-amber-300'}`}>
                       {iss.severity}
                     </span>
                     <span className="text-slate-300">{iss.issue}</span>
@@ -116,10 +117,10 @@ export function AgentDataScientistPage() {
           <p className="v1-title-card mb-4">30-Day Quality Score Trend</p>
           <ResponsiveContainer width="100%" height={180}>
             <LineChart data={chartData}>
-              <XAxis dataKey="date" tick={{ fontSize: 10, fill: '#94a3b8' }} />
-              <YAxis domain={[0, 100]} tick={{ fontSize: 10, fill: '#94a3b8' }} />
-              <Tooltip contentStyle={{ background: '#0a0b10', borderColor: 'rgba(255,255,255,0.1)', color: '#fff' }} />
-              <Line type="monotone" dataKey="score" stroke="#6366f1" strokeWidth={2} dot={false} name="Quality Score" />
+              <XAxis dataKey="date" tick={{ fontSize: 12, fill: '#4a5a65' }} />
+              <YAxis domain={[0, 100]} tick={{ fontSize: 12, fill: '#4a5a65' }} />
+              <Tooltip contentStyle={{ background: '#ffffff', borderColor: 'rgba(19,33,43,0.1)', color: '#fff' }} />
+              <Line type="monotone" dataKey="score" stroke="#0b5c73" strokeWidth={2} dot={false} name="Quality Score" />
             </LineChart>
           </ResponsiveContainer>
         </div>

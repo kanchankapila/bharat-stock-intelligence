@@ -25,19 +25,19 @@ export const TopMoversIntelligence: React.FC<TopMoversIntelligenceProps> = ({ on
         <div 
           key={stock.symbol_name} 
           onClick={() => onSelectStock(stock.symbol_name)}
-          className="flex items-center justify-between group hover:bg-white/[0.03] p-2 rounded-xl transition-all cursor-pointer border border-transparent hover:border-white/[0.07]"
+          className="flex items-center justify-between group hover:bg-ink/[0.03] p-2 rounded-xl transition-all cursor-pointer border border-transparent hover:border-ink/[0.07]"
         >
           <div>
-            <p className="text-white font-semibold text-[11px] tracking-tight uppercase">{stock.symbol_name}</p>
-            <p className="text-slate-500 text-[9px] tracking-wide">
+            <p className="text-ink font-semibold text-[12.5px] tracking-tight sentence">{stock.symbol_name}</p>
+            <p className="text-slate-500 text-[11px]">
               Vol: {stock.today_volume ? `${(stock.today_volume / 1000000).toFixed(1)}M` : '—'}
             </p>
           </div>
           <div className="flex items-center gap-2">
             <div className="text-right">
-              <p className="text-white font-black text-xs tabular-nums">₹{Number(stock.today_close).toLocaleString()}</p>
+              <p className="text-ink font-bold text-xs tabular-nums">₹{Number(stock.today_close).toLocaleString()}</p>
               <p className={cn(
-                "text-[10px] font-black tabular-nums",
+                "text-[12px] font-bold tabular-nums",
                 Number(stock.change_percent) >= 0 ? "text-emerald-400" : "text-rose-400"
               )}>
                 {Number(stock.change_percent) >= 0 ? '+' : ''}{Number(stock.change_percent).toFixed(2)}%
@@ -74,16 +74,16 @@ export const TopMoversIntelligence: React.FC<TopMoversIntelligenceProps> = ({ on
     <div className="col-span-12 space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-xl font-bold text-white tracking-tight flex items-center gap-3">
+          <h2 className="text-xl font-bold text-ink tracking-tight flex items-center gap-3">
             <Trophy className="w-5 h-5 text-amber-500 fill-amber-500/20" />
             Top Movers
           </h2>
           <p className="text-xs text-slate-500 mt-1">Real-time market activity and setup detection</p>
         </div>
         <div className="flex flex-col items-end gap-1.5">
-          <div className="flex items-center gap-2 px-3 py-1 bg-slate-900/60 border border-white/[0.08] rounded-full backdrop-blur-sm">
+          <div className="flex items-center gap-2 px-3 py-1 bg-slate-900/60 border border-ink/[0.08] rounded-full">
              <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-             <span className="text-[9px] font-semibold text-slate-400 font-display uppercase tracking-widest">Live NSE</span>
+             <span className="text-[11px] font-semibold text-slate-400 font-display sentence">Live NSE</span>
           </div>
           <PriceFreshnessBadge updatedAt={dataUpdatedAt} thresholdMs={90_000} />
         </div>
@@ -95,7 +95,7 @@ export const TopMoversIntelligence: React.FC<TopMoversIntelligenceProps> = ({ on
             {renderMoversList(section.data, section.color)}
             {section.data.length === 0 && (
               <div className="py-8 text-center">
-                <p className="text-slate-600 text-[10px] font-bold font-display uppercase tracking-widest italic">No data detected</p>
+                <p className="text-slate-600 text-[12px] font-bold font-display sentence">No data detected</p>
               </div>
             )}
           </Card>

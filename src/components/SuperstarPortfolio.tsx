@@ -103,7 +103,7 @@ export const SuperstarCard: React.FC<{
       whileTap={{ scale: 0.98 }}
       className={cn(
         'w-full text-left v1-card transition-all duration-200 overflow-hidden group',
-        selected && 'border-indigo-500/60 bg-indigo-950/40 shadow-[0_0_24px_rgba(99,102,241,0.15)]'
+        selected && 'border-indigo-500/60 bg-indigo-950/40'
       )}
     >
       <div className="p-4">
@@ -113,18 +113,18 @@ export const SuperstarCard: React.FC<{
             <img
               src={image}
               alt={name}
-              className="w-11 h-11 rounded-full object-cover border border-white/10 bg-slate-800 flex-shrink-0"
+              className="w-11 h-11 rounded-full object-cover border border-ink/10 bg-slate-800 flex-shrink-0"
               onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
             />
           ) : (
-            <div className="w-11 h-11 rounded-full flex items-center justify-center bg-gradient-to-br from-indigo-600 to-violet-700 text-white text-sm font-black flex-shrink-0">
+            <div className="w-11 h-11 rounded-full flex items-center justify-center bg-indigo-600 text-white text-sm font-bold flex-shrink-0">
               {initials}
             </div>
           )}
           <div className="min-w-0">
             <div className="text-slate-100 font-bold text-sm leading-tight truncate">{name}</div>
             {star.category && (
-              <div className="text-[10px] text-indigo-400 font-display uppercase tracking-widest font-bold mt-0.5">{star.category}</div>
+              <div className="text-[12px] text-indigo-400 font-display sentence font-bold mt-0.5">{star.category}</div>
             )}
           </div>
           {selected && (
@@ -136,13 +136,13 @@ export const SuperstarCard: React.FC<{
 
         {/* Stats */}
         <div className="grid grid-cols-2 gap-2">
-          <div className="bg-slate-950/60 rounded-lg px-2.5 py-2 border border-white/[0.04]">
-            <div className="text-[9.5px] text-slate-400 font-display uppercase tracking-widest font-bold mb-0.5">Stocks</div>
-            <div className="text-white font-black text-sm tabular-nums">{stockCount || '—'}</div>
+          <div className="bg-slate-950/60 rounded-lg px-2.5 py-2 border border-ink/[0.04]">
+            <div className="text-[11px] text-slate-400 font-display sentence font-bold mb-0.5">Stocks</div>
+            <div className="text-ink font-bold text-sm tabular-nums">{stockCount || '—'}</div>
           </div>
-          <div className="bg-slate-950/60 rounded-lg px-2.5 py-2 border border-white/[0.04]">
-            <div className="text-[9.5px] text-slate-400 font-display uppercase tracking-widest font-bold mb-0.5">Portfolio</div>
-            <div className="text-emerald-400 font-black text-xs tabular-nums truncate">{portfolioVal}</div>
+          <div className="bg-slate-950/60 rounded-lg px-2.5 py-2 border border-ink/[0.04]">
+            <div className="text-[11px] text-slate-400 font-display sentence font-bold mb-0.5">Portfolio</div>
+            <div className="text-emerald-400 font-bold text-xs tabular-nums truncate">{portfolioVal}</div>
           </div>
         </div>
       </div>
@@ -150,7 +150,7 @@ export const SuperstarCard: React.FC<{
       {/* Bottom accent line */}
       <div className={cn(
         'h-0.5 w-full transition-all',
-        selected ? 'bg-gradient-to-r from-indigo-500 to-violet-500' : 'bg-transparent group-hover:bg-white/[0.04]'
+        selected ? 'bg-indigo-600' : 'bg-transparent group-hover:bg-ink/[0.04]'
       )} />
     </motion.button>
   );
@@ -182,13 +182,13 @@ const HoldingRow: React.FC<{ holding: any; rank: number }> = ({ holding, rank })
         transition={{ delay: rank * 0.02 }}
         onClick={() => setExpanded(!expanded)}
         className={cn(
-          'border-b border-white/[0.04] cursor-pointer transition-colors group',
-          isNew ? 'bg-emerald-500/[0.03]' : isExited ? 'bg-rose-500/[0.03]' : 'hover:bg-white/[0.02]'
+          'border-b border-ink/[0.04] cursor-pointer transition-colors group',
+          isNew ? 'bg-emerald-500/[0.03]' : isExited ? 'bg-rose-500/[0.03]' : 'hover:bg-ink/[0.02]'
         )}
       >
         {/* Rank */}
         <td className="py-3 pl-4 pr-2 w-10">
-          <span className="text-[10px] text-slate-300 font-bold tabular-nums">{rank}</span>
+          <span className="text-[12px] text-slate-300 font-bold tabular-nums">{rank}</span>
         </td>
 
         {/* Stock */}
@@ -196,15 +196,15 @@ const HoldingRow: React.FC<{ holding: any; rank: number }> = ({ holding, rank })
           <div className="flex items-center gap-2">
             <div>
               <div className="flex items-center gap-1.5">
-                <span className="text-xs font-black text-white tracking-tight uppercase">{symbol}</span>
+                <span className="text-xs font-bold text-ink tracking-tight sentence">{symbol}</span>
                 {isNew && (
-                  <span className="text-[7px] font-black bg-emerald-500/15 text-emerald-400 border border-emerald-500/20 rounded px-1 py-px tracking-wider">NEW</span>
+                  <span className="text-[11px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/20 rounded px-1 py-px">New</span>
                 )}
                 {isExited && (
-                  <span className="text-[7px] font-black bg-rose-500/15 text-rose-400 border border-rose-500/20 rounded px-1 py-px tracking-wider">EXITED</span>
+                  <span className="text-[11px] font-bold bg-rose-500/15 text-rose-400 border border-rose-500/20 rounded px-1 py-px">Exited</span>
                 )}
               </div>
-              <div className="text-[10px] text-slate-400 truncate max-w-[160px]">{name}</div>
+              <div className="text-[12px] text-slate-400 truncate max-w-[160px]">{name}</div>
             </div>
           </div>
         </td>
@@ -212,7 +212,7 @@ const HoldingRow: React.FC<{ holding: any; rank: number }> = ({ holding, rank })
         {/* Sector */}
         <td className="py-3 pr-3 hidden lg:table-cell">
           {sector && (
-            <span className="text-[10px] text-slate-400 bg-slate-800/60 px-2 py-0.5 rounded font-display uppercase tracking-wider font-bold">
+            <span className="text-[12px] text-slate-400 bg-slate-800/60 px-2 py-0.5 rounded font-display font-bold sentence">
               {sector}
             </span>
           )}
@@ -223,7 +223,7 @@ const HoldingRow: React.FC<{ holding: any; rank: number }> = ({ holding, rank })
           <div className="text-xs font-bold text-slate-100 tabular-nums">{fmtQty(qty)}</div>
           {qtyChange !== 0 && prevQty > 0 && (
             <div className={cn(
-              'text-[10px] font-bold tabular-nums flex items-center justify-end gap-0.5',
+              'text-[12px] font-bold tabular-nums flex items-center justify-end gap-0.5',
               qtyChange > 0 ? 'text-emerald-400' : 'text-rose-400'
             )}>
               {qtyChange > 0 ? <ChevronUp className="w-2.5 h-2.5" /> : <ChevronDown className="w-2.5 h-2.5" />}
@@ -247,7 +247,7 @@ const HoldingRow: React.FC<{ holding: any; rank: number }> = ({ holding, rank })
                   style={{ width: `${Math.min(portPct * 3, 100)}%` }}
                 />
               </div>
-              <span className="text-[10px] font-bold text-slate-400 tabular-nums w-8 text-right">{portPct.toFixed(1)}%</span>
+              <span className="text-[12px] font-bold text-slate-400 tabular-nums w-8 text-right">{portPct.toFixed(1)}%</span>
             </div>
           ) : <span className="text-slate-300">—</span>}
         </td>
@@ -271,7 +271,7 @@ const HoldingRow: React.FC<{ holding: any; rank: number }> = ({ holding, rank })
                 exit={{ height: 0, opacity: 0 }}
                 className="overflow-hidden"
               >
-                <div className="px-6 py-3 bg-slate-950/60 border-b border-white/[0.04] grid grid-cols-2 sm:grid-cols-4 gap-4">
+                <div className="px-6 py-3 bg-slate-950/60 border-b border-ink/[0.04] grid grid-cols-2 sm:grid-cols-4 gap-4">
                   {[
                     { label: 'CMP', value: holding.current_price ? `₹${Number(holding.current_price).toLocaleString('en-IN')}` : '—' },
                     { label: 'Stake in company', value: holding.company_per_stake != null ? `${Number(holding.company_per_stake).toFixed(2)}%` : '—' },
@@ -279,7 +279,7 @@ const HoldingRow: React.FC<{ holding: any; rank: number }> = ({ holding, rank })
                     { label: 'Total Value', value: fmtCr(value) },
                   ].map(({ label, value }) => (
                     <div key={label}>
-                      <div className="text-[9.5px] text-slate-400 font-display uppercase tracking-widest font-bold mb-1">{label}</div>
+                      <div className="text-[11px] text-slate-400 font-display font-bold mb-1 sentence">{label}</div>
                       <div className="text-xs font-bold text-slate-300">{value}</div>
                     </div>
                   ))}
@@ -355,7 +355,7 @@ export const PortfolioDetail: React.FC<{
   const SortTh: React.FC<{ field: typeof sortField; children: React.ReactNode }> = ({ field, children }) => (
     <th
       onClick={() => { if (sortField === field) setSortAsc(!sortAsc); else { setSortField(field); setSortAsc(false); } }}
-      className="py-2 pr-3 text-right text-[10px] font-bold text-slate-400 font-display uppercase tracking-widest cursor-pointer hover:text-indigo-600 transition-colors select-none"
+      className="py-2 pr-3 text-right text-[12px] font-bold text-slate-400 font-display cursor-pointer hover:text-indigo-600 transition-colors select-none sentence"
     >
       <span className="flex items-center justify-end gap-1">
         {children}
@@ -372,7 +372,7 @@ export const PortfolioDetail: React.FC<{
       <div className="flex items-center gap-4 mb-6">
         <button
           onClick={onBack}
-          className="p-2 rounded-xl glass border border-white/[0.06] text-slate-400 hover:text-white transition-colors"
+          className="p-2 rounded-xl glass border border-ink/[0.06] text-slate-400 hover:text-ink transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
         </button>
@@ -381,18 +381,18 @@ export const PortfolioDetail: React.FC<{
             <img
               src={image}
               alt={name}
-              className="w-12 h-12 rounded-full object-cover border border-white/10 bg-slate-800"
+              className="w-12 h-12 rounded-full object-cover border border-ink/10 bg-slate-800"
               onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
             />
           ) : (
-            <div className="w-12 h-12 rounded-full flex items-center justify-center bg-gradient-to-br from-indigo-600 to-violet-700 text-white font-black">
+            <div className="w-12 h-12 rounded-full flex items-center justify-center bg-indigo-600 text-white font-bold">
               {initials}
             </div>
           )}
           <div>
-            <h2 className="text-xl font-black text-white tracking-tight">{name}</h2>
+            <h2 className="text-xl font-bold text-ink tracking-tight">{name}</h2>
             {star.category && (
-              <div className="text-[10px] text-indigo-400 font-bold font-display uppercase tracking-widest">{star.category}</div>
+              <div className="text-[12px] text-indigo-400 font-bold font-display sentence">{star.category}</div>
             )}
           </div>
         </div>
@@ -410,7 +410,7 @@ export const PortfolioDetail: React.FC<{
             <div className="v1-data-label flex items-center gap-1.5 mb-1">
               {icon}{label}
             </div>
-            <div className={cn('v1-data-value tabular-nums', color ?? 'text-white')}>{value}</div>
+            <div className={cn('v1-data-value tabular-nums', color ?? 'text-ink')}>{value}</div>
           </div>
         ))}
       </div>
@@ -424,7 +424,7 @@ export const PortfolioDetail: React.FC<{
             placeholder="Search symbol or company…"
             value={search}
             onChange={e => setSearch(e.target.value)}
-            className="w-full bg-slate-900/60 border border-white/[0.07] rounded-xl py-2 pl-9 pr-4 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-indigo-500/40 focus:border-indigo-500/30"
+            className="w-full bg-slate-900/60 border border-ink/[0.07] rounded-xl py-2 pl-9 pr-4 text-sm text-ink placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-indigo-500/40 focus:border-indigo-500/30"
           />
         </div>
 
@@ -435,16 +435,16 @@ export const PortfolioDetail: React.FC<{
               key={f}
               onClick={() => setFilter(f)}
               className={cn(
-                'px-3 py-1.5 rounded-lg text-[10px] font-black font-display uppercase tracking-wider border transition-all',
+                'px-3 py-1.5 rounded-lg text-[12px] font-bold font-display border transition-all sentence',
                 filter === f
                   ? f === 'new' ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400'
                     : f === 'increased' ? 'bg-sky-500/15 border-sky-500/30 text-sky-400'
                     : f === 'decreased' ? 'bg-rose-500/15 border-rose-500/30 text-rose-400'
                     : 'bg-indigo-500/15 border-indigo-500/30 text-indigo-400'
-                  : 'glass border-white/[0.06] text-slate-400 hover:text-white'
+                  : 'glass border-ink/[0.06] text-slate-400 hover:text-ink'
               )}
             >
-              {f === 'all' ? 'All' : f === 'new' ? '🟢 New' : f === 'increased' ? '↑ Added' : '↓ Trimmed'}
+              {f === 'all' ? 'All' : f === 'new' ? 'New' : f === 'increased' ? '↑ Added' : '↓ Trimmed'}
             </button>
           ))}
         </div>
@@ -454,18 +454,18 @@ export const PortfolioDetail: React.FC<{
       {isLoading ? (
         <div className="flex flex-col items-center justify-center py-24 gap-3">
           <RefreshCw className="w-6 h-6 text-indigo-500 animate-spin" />
-          <p className="text-slate-400 text-xs font-bold font-display uppercase tracking-widest">Loading portfolio…</p>
+          <p className="text-slate-400 text-xs font-bold font-display sentence">Loading portfolio…</p>
         </div>
       ) : error ? (
         <div className="flex flex-col items-center justify-center py-24 gap-3">
           <AlertCircle className="w-8 h-8 text-rose-500/40" />
-          <p className="text-slate-400 text-xs font-bold font-display uppercase tracking-widest">Failed to load portfolio data</p>
-          <p className="text-slate-300 text-[10px]">The API may require authentication or has rate-limited the request.</p>
+          <p className="text-slate-400 text-xs font-bold font-display sentence">Failed to load portfolio data</p>
+          <p className="text-slate-300 text-[12px]">The API may require authentication or has rate-limited the request.</p>
         </div>
       ) : filtered.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-24 gap-3">
           <Briefcase className="w-8 h-8 text-slate-200" />
-          <p className="text-slate-400 text-xs font-bold font-display uppercase tracking-widest">
+          <p className="text-slate-400 text-xs font-bold font-display sentence">
             {holdings.length === 0 ? 'No holdings found for this quarter' : 'No results match your filter'}
           </p>
         </div>
@@ -474,10 +474,10 @@ export const PortfolioDetail: React.FC<{
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="border-b border-white/[0.06] bg-slate-950/40">
-                  <th className="py-3 pl-4 pr-2 text-left text-[10px] font-bold text-slate-400 font-display uppercase tracking-widest w-10">#</th>
-                  <th className="py-3 pr-3 text-left text-[10px] font-bold text-slate-400 font-display uppercase tracking-widest">Stock</th>
-                  <th className="py-3 pr-3 text-left text-[10px] font-bold text-slate-400 font-display uppercase tracking-widest hidden lg:table-cell">Sector</th>
+                <tr className="border-b border-ink/[0.06] bg-slate-950/40">
+                  <th className="py-3 pl-4 pr-2 text-left text-[12px] font-bold text-slate-400 font-display w-10 sentence">#</th>
+                  <th className="py-3 pr-3 text-left text-[12px] font-bold text-slate-400 font-display sentence">Stock</th>
+                  <th className="py-3 pr-3 text-left text-[12px] font-bold text-slate-400 font-display hidden lg:table-cell sentence">Sector</th>
                   <SortTh field="total_quantity">Quantity</SortTh>
                   <SortTh field="total_value">Value at vendor price</SortTh>
                   <SortTh field="portfolio_percentage">Port %</SortTh>
@@ -492,11 +492,11 @@ export const PortfolioDetail: React.FC<{
             </table>
           </div>
 
-          <div className="px-4 py-3 border-t border-white/[0.04] flex items-center justify-between">
-            <span className="text-[10px] text-slate-400 font-bold font-display uppercase tracking-widest">
+          <div className="px-4 py-3 border-t border-ink/[0.04] flex items-center justify-between">
+            <span className="text-[12px] text-slate-400 font-bold font-display sentence">
               {filtered.length} of {holdings.length} holdings · {quarterLabel(quarter)}
             </span>
-            <span className="text-[10px] text-slate-400 font-bold font-display uppercase tracking-widest">
+            <span className="text-[12px] text-slate-400 font-bold font-display sentence">
               Total: <span className="text-emerald-400">{fmtCr(totalValue)}</span>
             </span>
           </div>
@@ -539,11 +539,11 @@ const SuperstarPortfolio: React.FC = () => {
       <div className="p-4 md:p-6 max-w-7xl mx-auto">
         {/* Quarter selector */}
         <div className="flex items-center justify-end gap-2 mb-4">
-          <span className="text-[10px] text-slate-400 font-bold font-display uppercase tracking-widest">Quarter:</span>
+          <span className="text-[12px] text-slate-400 font-bold font-display sentence">Quarter:</span>
           <div className="relative">
             <button
               onClick={() => setShowQPicker(!showQPicker)}
-              className="flex items-center gap-2 px-3 py-1.5 glass border border-white/[0.08] rounded-lg text-xs font-bold text-slate-100 hover:border-indigo-500/40 transition-colors"
+              className="flex items-center gap-2 px-3 py-1.5 glass border border-ink/[0.08] rounded-lg text-xs font-bold text-slate-100 hover:border-indigo-500/40 transition-colors"
             >
               {quarterLabel(quarter)}
               <ChevronDown className="w-3 h-3 text-slate-400" />
@@ -554,7 +554,7 @@ const SuperstarPortfolio: React.FC = () => {
                   initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: 6 }}
-                  className="absolute right-0 top-full mt-1 glass border border-white/[0.08] rounded-xl overflow-hidden shadow-2xl z-50 min-w-[120px]"
+                  className="absolute right-0 top-full mt-1 glass border border-ink/[0.08] rounded-xl overflow-hidden shadow-2xl z-50 min-w-[120px]"
                 >
                   {quarters.map(q => (
                     <button
@@ -562,7 +562,7 @@ const SuperstarPortfolio: React.FC = () => {
                       onClick={() => { setQuarter(q); setShowQPicker(false); }}
                       className={cn(
                         'w-full px-4 py-2 text-left text-xs font-bold transition-colors',
-                        q === quarter ? 'text-indigo-400 bg-indigo-500/10' : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
+                        q === quarter ? 'text-indigo-400 bg-indigo-500/10' : 'text-slate-400 hover:text-ink hover:bg-ink/[0.04]'
                       )}
                     >
                       {quarterLabel(q)}
@@ -586,8 +586,8 @@ const SuperstarPortfolio: React.FC = () => {
       <div className="flex items-center justify-between mb-8 flex-wrap gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center">
-              <Users className="w-3.5 h-3.5 text-white" />
+            <div className="w-7 h-7 rounded-lg bg-indigo-600 flex items-center justify-center">
+              <Users className="w-3.5 h-3.5 text-ink" />
             </div>
             <h1 className="v1-title-page">Superstar Portfolio</h1>
           </div>
@@ -601,9 +601,9 @@ const SuperstarPortfolio: React.FC = () => {
           <div className="relative">
             <button
               onClick={() => setShowQPicker(!showQPicker)}
-              className="flex items-center gap-2 px-4 py-2 glass border border-white/[0.08] rounded-xl text-sm font-bold text-slate-100 hover:border-indigo-500/40 transition-colors"
+              className="flex items-center gap-2 px-4 py-2 glass border border-ink/[0.08] rounded-xl text-sm font-bold text-slate-100 hover:border-indigo-500/40 transition-colors"
             >
-              <span className="text-[10px] text-slate-400 font-bold font-display uppercase tracking-widest">Quarter</span>
+              <span className="text-[12px] text-slate-400 font-bold font-display sentence">Quarter</span>
               {quarterLabel(quarter)}
               <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
             </button>
@@ -613,7 +613,7 @@ const SuperstarPortfolio: React.FC = () => {
                   initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: 6 }}
-                  className="absolute right-0 top-full mt-1 glass border border-white/[0.08] rounded-xl overflow-hidden shadow-2xl z-50 min-w-[130px]"
+                  className="absolute right-0 top-full mt-1 glass border border-ink/[0.08] rounded-xl overflow-hidden shadow-2xl z-50 min-w-[130px]"
                 >
                   {quarters.map(q => (
                     <button
@@ -621,7 +621,7 @@ const SuperstarPortfolio: React.FC = () => {
                       onClick={() => { setQuarter(q); setShowQPicker(false); }}
                       className={cn(
                         'w-full px-4 py-2.5 text-left text-xs font-bold transition-colors',
-                        q === quarter ? 'text-indigo-400 bg-indigo-500/10' : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
+                        q === quarter ? 'text-indigo-400 bg-indigo-500/10' : 'text-slate-400 hover:text-ink hover:bg-ink/[0.04]'
                       )}
                     >
                       {quarterLabel(q)}
@@ -634,7 +634,7 @@ const SuperstarPortfolio: React.FC = () => {
 
           <button
             onClick={() => refetch()}
-            className="p-2 glass border border-white/[0.06] rounded-xl text-slate-400 hover:text-white transition-colors"
+            className="p-2 glass border border-ink/[0.06] rounded-xl text-slate-400 hover:text-ink transition-colors"
           >
             <RefreshCw className="w-4 h-4" />
           </button>
@@ -649,7 +649,7 @@ const SuperstarPortfolio: React.FC = () => {
           placeholder="Search investor name…"
           value={search}
           onChange={e => setSearch(e.target.value)}
-          className="w-full max-w-sm bg-slate-900/60 border border-white/[0.07] rounded-xl py-2.5 pl-11 pr-4 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-indigo-500/40 focus:border-indigo-500/30"
+          className="w-full max-w-sm bg-slate-900/60 border border-ink/[0.07] rounded-xl py-2.5 pl-11 pr-4 text-sm text-ink placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-indigo-500/40 focus:border-indigo-500/30"
         />
       </div>
 
@@ -657,13 +657,13 @@ const SuperstarPortfolio: React.FC = () => {
       {isLoading ? (
         <div className="flex flex-col items-center justify-center py-32 gap-4">
           <RefreshCw className="w-7 h-7 text-indigo-500 animate-spin" />
-          <p className="text-slate-400 text-xs font-bold font-display uppercase tracking-widest">Fetching superstar list…</p>
+          <p className="text-slate-400 text-xs font-bold font-display sentence">Fetching superstar list…</p>
         </div>
       ) : error ? (
         <div className="flex flex-col items-center justify-center py-32 gap-4">
           <AlertCircle className="w-10 h-10 text-rose-500/40" />
           <p className="text-slate-400 text-sm font-bold">Could not load data from TradeBrains</p>
-          <p className="text-slate-400 text-[10px] max-w-xs text-center">
+          <p className="text-slate-400 text-[12px] max-w-xs text-center">
             The API may require a session cookie from the browser. Try opening the server with proxy headers or logging in to portal.tradebrains.in first.
           </p>
           <button
@@ -676,13 +676,13 @@ const SuperstarPortfolio: React.FC = () => {
       ) : filtered.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-32 gap-3">
           <Users className="w-10 h-10 text-slate-200" />
-          <p className="text-slate-400 text-xs font-bold font-display uppercase tracking-widest">
+          <p className="text-slate-400 text-xs font-bold font-display sentence">
             {superstars.length === 0 ? 'No superstars found' : 'No results match your search'}
           </p>
         </div>
       ) : (
         <>
-          <div className="text-[10px] text-slate-400 font-bold font-display uppercase tracking-widest mb-4">
+          <div className="text-[12px] text-slate-400 font-bold font-display mb-4 sentence">
             {filtered.length} investor{filtered.length !== 1 ? 's' : ''} · click to view portfolio
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">

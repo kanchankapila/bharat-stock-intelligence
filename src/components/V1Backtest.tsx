@@ -113,28 +113,28 @@ export const V1Backtest: React.FC<{ stocks?: MarketData[] }> = () => {
   };
 
   return (
-    <V1PageFrame kicker="STRATEGY SIMULATION" title="Backtest" className="max-w-6xl mx-auto" contentClassName="space-y-6">
+    <V1PageFrame title="Backtest" description="See how a simple rule would have done on past prices." className="max-w-6xl mx-auto" contentClassName="space-y-6">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-4 space-y-6">
           <Card title="Strategy Parameters" icon={Filter}>
             <div className="space-y-5">
                <div className="space-y-2">
-                 <label className="text-[10px] font-black text-slate-400 font-display uppercase tracking-widest pl-1">Target Symbol</label>
+                 <label className="text-[12px] font-bold text-slate-400 font-display pl-1 sentence">Target Symbol</label>
                  <input
                     type="text"
                     value={symbol}
                     onChange={(e) => setSymbol(e.target.value.toUpperCase())}
-                    className="w-full glass-strong border border-slate-800/50 rounded-xl p-3 text-xs font-bold text-white focus:outline-none focus:ring-1 focus:ring-indigo-500 uppercase"
+                    className="w-full glass-strong border border-slate-800/50 rounded-xl p-3 text-xs font-bold text-ink focus:outline-none focus:ring-1 focus:ring-indigo-500 sentence"
                     placeholder="e.g. RELIANCE"
                  />
                </div>
 
                <div className="space-y-2">
-                 <label className="text-[10px] font-black text-slate-400 font-display uppercase tracking-widest pl-1">Timeframe</label>
+                 <label className="text-[12px] font-bold text-slate-400 font-display pl-1 sentence">Timeframe</label>
                  <select
                     value={timeframe}
                     onChange={(e) => setTimeframe(e.target.value)}
-                    className="w-full glass-strong border border-slate-800/50 rounded-xl p-3 text-xs font-bold text-white focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                    className="w-full glass-strong border border-slate-800/50 rounded-xl p-3 text-xs font-bold text-ink focus:outline-none focus:ring-1 focus:ring-indigo-500"
                  >
                    <option>Daily Candlesticks</option>
                    <option>1H Momentum</option>
@@ -143,38 +143,38 @@ export const V1Backtest: React.FC<{ stocks?: MarketData[] }> = () => {
                </div>
 
                <div className="pt-4 border-t border-slate-800/30 space-y-4">
-                  <h4 className="text-[10px] font-black text-indigo-500 uppercase tracking-[0.2em] mb-2">Technical Indicators</h4>
+                  <h4 className="text-[12px] font-bold text-indigo-500 mb-2 sentence">Technical Indicators</h4>
 
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-1.5">
-                      <label className="text-[9px] font-black text-slate-400 font-display uppercase tracking-widest">RSI Upper (Sell)</label>
+                      <label className="text-[11px] font-bold text-slate-400 font-display sentence">RSI Upper (Sell)</label>
                       <input
                         type="number" value={rsiUpper} onChange={(e) => setRsiUpper(parseInt(e.target.value))}
-                        className="w-full glass-strong border border-slate-800/50 rounded-lg p-2 text-xs font-bold text-white"
+                        className="w-full glass-strong border border-slate-800/50 rounded-lg p-2 text-xs font-bold text-ink"
                       />
                     </div>
                     <div className="space-y-1.5">
-                      <label className="text-[9px] font-black text-slate-400 font-display uppercase tracking-widest">RSI Lower (Buy)</label>
+                      <label className="text-[11px] font-bold text-slate-400 font-display sentence">RSI Lower (Buy)</label>
                       <input
                         type="number" value={rsiLower} onChange={(e) => setRsiLower(parseInt(e.target.value))}
-                        className="w-full glass-strong border border-slate-800/50 rounded-lg p-2 text-xs font-bold text-white"
+                        className="w-full glass-strong border border-slate-800/50 rounded-lg p-2 text-xs font-bold text-ink"
                       />
                     </div>
                   </div>
 
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-1.5">
-                      <label className="text-[9px] font-black text-slate-400 font-display uppercase tracking-widest">EMA Short Period</label>
+                      <label className="text-[11px] font-bold text-slate-400 font-display sentence">EMA Short Period</label>
                       <input
                         type="number" value={emaShort} onChange={(e) => setEmaShort(parseInt(e.target.value))}
-                        className="w-full glass-strong border border-slate-800/50 rounded-lg p-2 text-xs font-bold text-white"
+                        className="w-full glass-strong border border-slate-800/50 rounded-lg p-2 text-xs font-bold text-ink"
                       />
                     </div>
                     <div className="space-y-1.5">
-                      <label className="text-[9px] font-black text-slate-400 font-display uppercase tracking-widest">EMA Long Period</label>
+                      <label className="text-[11px] font-bold text-slate-400 font-display sentence">EMA Long Period</label>
                       <input
                         type="number" value={emaLong} onChange={(e) => setEmaLong(parseInt(e.target.value))}
-                        className="w-full glass-strong border border-slate-800/50 rounded-lg p-2 text-xs font-bold text-white"
+                        className="w-full glass-strong border border-slate-800/50 rounded-lg p-2 text-xs font-bold text-ink"
                       />
                     </div>
                   </div>
@@ -185,7 +185,7 @@ export const V1Backtest: React.FC<{ stocks?: MarketData[] }> = () => {
                    onClick={startBacktest}
                    disabled={isRunning}
                    className={cn(
-                     "flex-1 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-xl text-[10px] tracking-widest uppercase transition-all shadow-lg shadow-indigo-500/20",
+                     "flex-1 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-[12px] transition-all sentence",
                      isRunning && "opacity-50 cursor-not-allowed"
                    )}
                  >
@@ -193,7 +193,7 @@ export const V1Backtest: React.FC<{ stocks?: MarketData[] }> = () => {
                  </button>
                  <button
                    onClick={() => setShowSaveModal(true)}
-                   className="p-3 glass-strong border border-slate-800/50 rounded-xl text-slate-400 hover:text-white hover:border-slate-800/30 transition-all"
+                   className="p-3 glass-strong border border-slate-800/50 rounded-xl text-slate-400 hover:text-ink hover:border-slate-800/30 transition-all"
                    title="Save Strategy"
                  >
                    <Save className="w-4 h-4" />
@@ -211,11 +211,11 @@ export const V1Backtest: React.FC<{ stocks?: MarketData[] }> = () => {
                     onClick={() => loadStrategy(s)}
                     className="w-full text-left p-3 glass-strong border border-slate-800/50 rounded-xl hover:border-indigo-500 transition-all group"
                   >
-                    <p className="text-xs font-black text-white italic group-hover:text-indigo-400 uppercase tracking-tight">{s.name}</p>
+                    <p className="text-xs font-bold text-ink group-hover:text-indigo-400 tracking-tight sentence">{s.name}</p>
                     <div className="flex gap-2 mt-1">
-                      <span className="text-[8px] font-bold text-slate-400 font-display uppercase tracking-widest">{s.symbol}</span>
-                      <span className="text-[8px] font-bold text-slate-300 font-display uppercase tracking-widest">•</span>
-                      <span className="text-[8px] font-bold text-slate-400 font-display uppercase tracking-widest">{s.timeframe}</span>
+                      <span className="text-[11px] font-bold text-slate-400 font-display sentence">{s.symbol}</span>
+                      <span className="text-[11px] font-bold text-slate-300 font-display sentence">•</span>
+                      <span className="text-[11px] font-bold text-slate-400 font-display sentence">{s.timeframe}</span>
                     </div>
                   </button>
                 ))}
@@ -231,7 +231,7 @@ export const V1Backtest: React.FC<{ stocks?: MarketData[] }> = () => {
                 <div className="w-24 h-24 bg-indigo-600/10 rounded-full flex items-center justify-center mb-6">
                   <Activity className={cn("text-indigo-500 w-12 h-12", isRunning && "animate-pulse")} />
                 </div>
-                <h4 className="text-white font-black text-2xl italic uppercase tracking-tighter">AI Scenario Simulation</h4>
+                <h4 className="text-ink font-bold text-2xl sentence">AI Scenario Simulation</h4>
                 <p className="text-slate-400 text-sm mt-3 max-w-sm mx-auto leading-relaxed">
                   {isRunning ? "Simulating thousands of trade paths across 10 years of market data history..." : "Adjust your strategy parameters on the left and initiate the simulation to validate your edge."}
                 </p>
@@ -241,7 +241,7 @@ export const V1Backtest: React.FC<{ stocks?: MarketData[] }> = () => {
                       initial={{ left: '-100%' }}
                       animate={{ left: '100%' }}
                       transition={{ duration: 1.5, repeat: Infinity, ease: 'linear' }}
-                      className="absolute top-0 h-1 w-1/3 bg-indigo-500 shadow-[0_0_15px_rgba(59,130,246,0.8)]"
+                      className="absolute top-0 h-1 w-1/3 bg-indigo-500"
                     />
                   </div>
                 )}
@@ -260,7 +260,7 @@ export const V1Backtest: React.FC<{ stocks?: MarketData[] }> = () => {
                      <div key={stat.label} className="p-5 glass-strong border border-slate-800/50 rounded-2xl relative overflow-hidden group">
                        <stat.icon className="w-4 h-4 text-slate-200 absolute -right-1 -top-1 scale-[300%] rotate-12 opacity-50 group-hover:scale-[400%] transition-transform" />
                        <p className="v1-data-label relative z-10"><TermText>{stat.label}</TermText></p>
-                       <p className={cn("v1-data-value mt-2 relative z-10 tracking-tighter", stat.color)}>{stat.value}</p>
+                       <p className={cn("v1-data-value mt-2 relative z-10", stat.color)}>{stat.value}</p>
                      </div>
                    ))}
                  </div>
@@ -268,17 +268,17 @@ export const V1Backtest: React.FC<{ stocks?: MarketData[] }> = () => {
                  <div className="p-6 glass-strong rounded-3xl border border-slate-800/50">
                    <div className="flex justify-between items-center mb-8">
                      <div>
-                       <h5 className="text-[10px] font-black text-slate-400 font-display uppercase tracking-widest mb-1">Equity Growth</h5>
-                       <p className="text-sm font-black text-white italic">Backtest Period: 2014 - {new Date().getFullYear()}</p>
+                       <h5 className="text-[12px] font-bold text-slate-400 font-display mb-1 sentence">Equity Growth</h5>
+                       <p className="text-sm font-bold text-ink">Backtest Period: 2014 - {new Date().getFullYear()}</p>
                      </div>
                      <div className="flex gap-6">
                         <div className="flex items-center gap-2">
                            <div className="w-2.5 h-2.5 bg-indigo-500 rounded-full" />
-                           <span className="text-[9px] font-black text-slate-400 font-display uppercase tracking-widest">Portfolio</span>
+                           <span className="text-[11px] font-bold text-slate-400 font-display sentence">Portfolio</span>
                         </div>
                         <div className="flex items-center gap-2">
                            <div className="w-2.5 h-2.5 bg-rose-500/20 border border-rose-500 rounded-full" />
-                           <span className="text-[9px] font-black text-slate-400 font-display uppercase tracking-widest">Drawdown</span>
+                           <span className="text-[11px] font-bold text-slate-400 font-display sentence">Drawdown</span>
                         </div>
                      </div>
                    </div>
@@ -287,25 +287,25 @@ export const V1Backtest: React.FC<{ stocks?: MarketData[] }> = () => {
                        <AreaChart data={results.equityCurve}>
                          <defs>
                            <linearGradient id="equityGradient" x1="0" y1="0" x2="0" y2="1">
-                             <stop offset="5%" stopColor="#6366f1" stopOpacity={0.3}/>
-                             <stop offset="95%" stopColor="#6366f1" stopOpacity={0}/>
+                             <stop offset="5%" stopColor="#0b5c73" stopOpacity={0.3}/>
+                             <stop offset="95%" stopColor="#0b5c73" stopOpacity={0}/>
                            </linearGradient>
                            <linearGradient id="drawdownGradient" x1="0" y1="0" x2="0" y2="1">
-                             <stop offset="5%" stopColor="#f43f5e" stopOpacity={0.1}/>
-                             <stop offset="95%" stopColor="#f43f5e" stopOpacity={0}/>
+                             <stop offset="5%" stopColor="#bd3529" stopOpacity={0.1}/>
+                             <stop offset="95%" stopColor="#bd3529" stopOpacity={0}/>
                            </linearGradient>
                          </defs>
-                         <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" vertical={false} />
+                         <CartesianGrid strokeDasharray="3 3" stroke="#dde5e9" vertical={false} />
                          <XAxis dataKey="date" hide />
                          <YAxis yAxisId="left" hide domain={['auto', 'auto']} />
                          <YAxis yAxisId="right" hide orientation="right" domain={['auto', 0]} />
                          <Tooltip
-                           contentStyle={{ backgroundColor: '#0f172a', border: '1px solid #1e293b', borderRadius: '12px' }}
-                           labelStyle={{ color: '#64748b', fontSize: '10px', fontWeight: 'bold' }}
+                           contentStyle={{ backgroundColor: '#ffffff', border: '1px solid #dde5e9', borderRadius: '12px' }}
+                           labelStyle={{ color: '#5a6973', fontSize: '10px', fontWeight: 'bold' }}
                            itemStyle={{ fontSize: '12px', fontWeight: 'bold', color: '#fff' }}
                          />
-                         <Area yAxisId="left" type="monotone" dataKey="equity" stroke="#6366f1" fillOpacity={1} fill="url(#equityGradient)" strokeWidth={3} />
-                         <Area yAxisId="right" type="monotone" dataKey="drawdown" stroke="#f43f5e" fillOpacity={1} fill="url(#drawdownGradient)" strokeWidth={1} strokeDasharray="3 3" />
+                         <Area yAxisId="left" type="monotone" dataKey="equity" stroke="#0b5c73" fillOpacity={1} fill="url(#equityGradient)" strokeWidth={3} />
+                         <Area yAxisId="right" type="monotone" dataKey="drawdown" stroke="#bd3529" fillOpacity={1} fill="url(#drawdownGradient)" strokeWidth={1} strokeDasharray="3 3" />
                        </AreaChart>
                      </ResponsiveContainer>
                    </div>
@@ -316,11 +316,11 @@ export const V1Backtest: React.FC<{ stocks?: MarketData[] }> = () => {
                        <Zap className="w-32 h-32 text-indigo-500" />
                     </div>
                     <div className="flex items-center gap-4 relative z-10">
-                        <div className="w-12 h-12 bg-indigo-500 text-indigo-950 rounded-2xl flex items-center justify-center font-black italic">
+                        <div className="w-12 h-12 bg-indigo-500 text-indigo-950 rounded-2xl flex items-center justify-center font-bold">
                            AI
                         </div>
                         <div>
-                            <h5 className="text-white font-black text-lg tracking-tight uppercase italic mb-1">Adaptive Strategy Intelligence</h5>
+                            <h5 className="text-ink font-bold text-lg tracking-tight mb-1 sentence">Adaptive Strategy Intelligence</h5>
                             <p className="text-slate-400 font-medium text-xs max-w-md">
                               {Math.abs(parseFloat(results.maxDrawdown)) > 15
                                 ? `This run drew down ${results.maxDrawdown}% at its worst point — consider tightening the stop-loss to reduce that exposure.`
@@ -330,7 +330,7 @@ export const V1Backtest: React.FC<{ stocks?: MarketData[] }> = () => {
                     </div>
                     <button
                       onClick={startBacktest}
-                      className="px-6 py-3 bg-white text-indigo-900 font-black rounded-xl text-[10px] tracking-widest uppercase hover:bg-indigo-50 transition-all relative z-10"
+                      className="v1-btn-primary relative z-10 sentence"
                     >
                       Optimize Strategy
                     </button>
@@ -350,27 +350,27 @@ export const V1Backtest: React.FC<{ stocks?: MarketData[] }> = () => {
         </p>
         <div className="flex flex-wrap items-end gap-4 mb-6">
           <div className="space-y-1.5">
-            <label className="text-[9px] font-black text-slate-400 font-display uppercase tracking-widest">Start</label>
+            <label className="text-[11px] font-bold text-slate-400 font-display sentence">Start</label>
             <input type="date" value={wfStart} onChange={(e) => setWfStart(e.target.value)}
-              className="glass-strong border border-slate-800/50 rounded-lg p-2 text-xs font-bold text-white" />
+              className="glass-strong border border-slate-800/50 rounded-lg p-2 text-xs font-bold text-ink" />
           </div>
           <div className="space-y-1.5">
-            <label className="text-[9px] font-black text-slate-400 font-display uppercase tracking-widest">End</label>
+            <label className="text-[11px] font-bold text-slate-400 font-display sentence">End</label>
             <input type="date" value={wfEnd} onChange={(e) => setWfEnd(e.target.value)}
-              className="glass-strong border border-slate-800/50 rounded-lg p-2 text-xs font-bold text-white" />
+              className="glass-strong border border-slate-800/50 rounded-lg p-2 text-xs font-bold text-ink" />
           </div>
           <div className="space-y-1.5">
-            <label className="text-[9px] font-black text-slate-400 font-display uppercase tracking-widest">Mode</label>
+            <label className="text-[11px] font-bold text-slate-400 font-display sentence">Mode</label>
             <select value={wfMode} onChange={(e) => setWfMode(e.target.value as any)}
-              className="glass-strong border border-slate-800/50 rounded-lg p-2 text-xs font-bold text-white">
+              className="glass-strong border border-slate-800/50 rounded-lg p-2 text-xs font-bold text-ink">
               <option value="rolling">Rolling (365d IS / 90d OOS)</option>
               <option value="anchored">Anchored (4 folds)</option>
             </select>
           </div>
           <div className="space-y-1.5">
-            <label className="text-[9px] font-black text-slate-400 font-display uppercase tracking-widest">Objective</label>
+            <label className="text-[11px] font-bold text-slate-400 font-display sentence">Objective</label>
             <select value={wfObjective} onChange={(e) => setWfObjective(e.target.value as any)}
-              className="glass-strong border border-slate-800/50 rounded-lg p-2 text-xs font-bold text-white">
+              className="glass-strong border border-slate-800/50 rounded-lg p-2 text-xs font-bold text-ink">
               <option value="sharpe">Sharpe</option>
               <option value="sortino">Sortino</option>
             </select>
@@ -379,7 +379,7 @@ export const V1Backtest: React.FC<{ stocks?: MarketData[] }> = () => {
             onClick={startWalkForward}
             disabled={wfRunning}
             className={cn(
-              "py-2.5 px-6 bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-xl text-[10px] tracking-widest uppercase transition-all",
+              "py-2.5 px-6 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-[12px] transition-all sentence",
               wfRunning && "opacity-50 cursor-not-allowed"
             )}
           >
@@ -403,7 +403,7 @@ export const V1Backtest: React.FC<{ stocks?: MarketData[] }> = () => {
               ].map(stat => (
                 <div key={stat.label} className="p-4 glass-strong border border-slate-800/50 rounded-2xl">
                   <p className="v1-data-label"><TermText>{stat.label}</TermText></p>
-                  <p className="v1-data-value mt-1 text-white tracking-tighter">{stat.value}</p>
+                  <p className="v1-data-value mt-1 text-ink">{stat.value}</p>
                 </div>
               ))}
             </div>
@@ -412,7 +412,7 @@ export const V1Backtest: React.FC<{ stocks?: MarketData[] }> = () => {
               <div className="overflow-x-auto">
                 <table className="w-full text-xs">
                   <thead>
-                    <tr className="text-[9px] font-black text-slate-400 font-display uppercase tracking-widest border-b border-slate-800/50">
+                    <tr className="text-[11px] font-bold text-slate-400 font-display border-b border-slate-800/50 sentence">
                       <th className="text-left p-2">Fold</th>
                       <th className="text-left p-2">OOS Window</th>
                       <th className="text-left p-2">Best Params</th>
@@ -424,7 +424,7 @@ export const V1Backtest: React.FC<{ stocks?: MarketData[] }> = () => {
                   <tbody>
                     {wfFolds.map((f: any) => (
                       <tr key={f.fold} className="border-b border-slate-800/30">
-                        <td className="p-2 font-bold text-white">{f.fold}</td>
+                        <td className="p-2 font-bold text-ink">{f.fold}</td>
                         <td className="p-2 text-slate-400">{f.oos_start} → {f.oos_end}</td>
                         <td className="p-2 text-slate-400">
                           score≥{f.best_params?.min_score}, SL {f.best_params?.stop_loss_pct?.toFixed?.(1)}%, {f.best_params?.horizon_days}d
@@ -450,7 +450,7 @@ export const V1Backtest: React.FC<{ stocks?: MarketData[] }> = () => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setShowSaveModal(false)}
-              className="absolute inset-0 bg-slate-950/80 backdrop-blur-sm"
+              className="absolute inset-0 bg-ink/40"
             />
             <motion.div
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
@@ -458,27 +458,27 @@ export const V1Backtest: React.FC<{ stocks?: MarketData[] }> = () => {
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
               className="relative w-full max-w-md glass border border-slate-800/50 rounded-3xl p-8 shadow-2xl"
             >
-              <h3 className="text-xl font-black text-white italic tracking-tighter uppercase mb-6">Name Your Strategy</h3>
+              <h3 className="text-xl font-bold text-ink mb-6 sentence">Name Your Strategy</h3>
               <div className="space-y-4">
                 <input
                   type="text"
                   value={strategyName}
                   onChange={(e) => setStrategyName(e.target.value)}
-                  className="w-full glass-strong border border-slate-800/50 rounded-2xl p-4 text-xs font-bold text-white focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                  className="w-full glass-strong border border-slate-800/50 rounded-2xl p-4 text-xs font-bold text-ink focus:outline-none focus:ring-1 focus:ring-indigo-500"
                   placeholder="e.g. Aggressive RSI Scalper"
                   autoFocus
                 />
                 <div className="flex gap-3 mt-4">
                   <button
                     onClick={() => setShowSaveModal(false)}
-                    className="flex-1 py-3 glass-strong border border-slate-800/50 text-slate-400 font-black rounded-xl text-[10px] tracking-widest uppercase transition-all"
+                    className="flex-1 py-3 glass-strong border border-slate-800/50 text-slate-400 font-bold rounded-xl text-[12px] transition-all sentence"
                   >
                     Cancel
                   </button>
                   <button
                     onClick={handleSaveStrategy}
                     disabled={!strategyName}
-                    className="flex-1 py-3 bg-indigo-600 text-white font-black rounded-xl text-[10px] tracking-widest uppercase transition-all disabled:opacity-50"
+                    className="flex-1 py-3 bg-indigo-600 text-white font-bold rounded-xl text-[12px] transition-all disabled:opacity-50 sentence"
                   >
                     Confirm Save
                   </button>

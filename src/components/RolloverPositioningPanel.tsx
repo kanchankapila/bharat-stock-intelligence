@@ -36,7 +36,7 @@ export const RolloverPositioningPanel: React.FC<{ onSelectStock?: (symbol: strin
           <Repeat className="w-5 h-5 text-sky-400" />
           F&amp;O Rollover Positioning
         </h2>
-        <p className="text-[10px] font-data text-slate-500 font-display uppercase tracking-widest mt-0.5">
+        <p className="text-[12px] font-data text-slate-500 font-display sentence mt-0.5">
           Rollover% + cost-of-carry as of {latestDate || '—'} — the local proxy for short/long positioning rolling into the next series
         </p>
       </div>
@@ -72,31 +72,31 @@ export const RolloverPositioningPanel: React.FC<{ onSelectStock?: (symbol: strin
                 >
                   <div className="space-y-0.5 sm:w-1/4">
                     <div className="flex items-center gap-2">
-                      <span className="text-sm font-black text-white font-display uppercase tracking-wider">{r.symbol}</span>
-                      <span className={cn("text-[8px] font-black px-1.5 py-0.5 rounded border uppercase flex items-center gap-1", meta.color)}>
+                      <span className="text-sm font-bold text-ink font-display sentence">{r.symbol}</span>
+                      <span className={cn("text-[11px] font-bold px-1.5 py-0.5 rounded border flex items-center gap-1 sentence", meta.color)}>
                         <Icon className="w-2.5 h-2.5" /> {meta.label}
                       </span>
                     </div>
-                    <p className="text-[10px] text-slate-500 font-bold leading-tight truncate">{r.name || r.symbol}</p>
+                    <p className="text-[12px] text-slate-500 font-bold leading-tight truncate">{r.name || r.symbol}</p>
                   </div>
 
                   <div className="grid grid-cols-4 gap-3 flex-grow text-center sm:text-left">
                     <div>
-                      <span className="text-[8px] font-black text-slate-500 font-display uppercase tracking-widest block"><TermText>Rollover %</TermText></span>
+                      <span className="text-[11px] font-bold text-slate-500 font-display block sentence"><TermText>Rollover %</TermText></span>
                       <span className="text-xs font-bold text-slate-200 font-data">{r.rollover_pct !== null ? `${r.rollover_pct.toFixed(1)}%` : '—'}</span>
                     </div>
                     <div>
-                      <span className="text-[8px] font-black text-slate-500 font-display uppercase tracking-widest block">Cost of Carry</span>
+                      <span className="text-[11px] font-bold text-slate-500 font-display block sentence">Cost of Carry</span>
                       <span className={cn("text-xs font-bold font-data", (r.cost_of_carry_ann ?? 0) < 0 ? "text-rose-400" : "text-emerald-400")}>
                         {r.cost_of_carry_ann !== null ? `${r.cost_of_carry_ann >= 0 ? '+' : ''}${r.cost_of_carry_ann.toFixed(1)}%` : '—'}
                       </span>
                     </div>
                     <div>
-                      <span className="text-[8px] font-black text-slate-500 font-display uppercase tracking-widest block"><TermText>Near OI</TermText></span>
+                      <span className="text-[11px] font-bold text-slate-500 font-display block sentence"><TermText>Near OI</TermText></span>
                       <span className="text-xs font-bold text-slate-300 font-data">{formatOI(r.near_oi)}</span>
                     </div>
                     <div>
-                      <span className="text-[8px] font-black text-slate-500 font-display uppercase tracking-widest block"><TermText>Next OI</TermText></span>
+                      <span className="text-[11px] font-bold text-slate-500 font-display block sentence"><TermText>Next OI</TermText></span>
                       <span className="text-xs font-bold text-slate-300 font-data">{formatOI(r.next_oi)}</span>
                     </div>
                   </div>

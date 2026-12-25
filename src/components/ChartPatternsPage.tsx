@@ -20,8 +20,8 @@ interface ChartPatternsPageProps {
 
 function StatCell({ label, value, tone }: { label: string; value: string; tone?: 'up' | 'down' }) {
   return (
-    <div className="rounded-lg bg-slate-950/40 border border-white/5 px-2 py-1.5">
-      <div className="text-[9px] font-semibold uppercase tracking-widest text-slate-500">{label}</div>
+    <div className="rounded-lg bg-slate-950/40 border border-ink/5 px-2 py-1.5">
+      <div className="text-[11px] font-semibold text-slate-500 sentence">{label}</div>
       <div className={cn(
         'text-sm font-bold font-data',
         tone === 'up' && 'text-emerald-400',
@@ -41,10 +41,10 @@ function FilterChip({ active, onClick, children }: {
     <button
       onClick={onClick}
       className={cn(
-        'px-3 py-1.5 rounded-lg text-[11px] font-semibold border transition-colors whitespace-nowrap',
+        'px-3 py-1.5 rounded-lg text-[12.5px] font-semibold border transition-colors whitespace-nowrap',
         active
-          ? 'bg-indigo-500/20 border-indigo-500/40 text-white'
-          : 'bg-slate-800/30 border-white/5 text-slate-400 hover:text-slate-200',
+          ? 'bg-indigo-500/20 border-indigo-500/40 text-ink'
+          : 'bg-slate-800/30 border-ink/5 text-slate-400 hover:text-slate-200',
       )}
     >
       {children}
@@ -80,12 +80,12 @@ function PatternCard({ pattern, onSelectStock }: {
         ) : (
           <div className="w-full h-full flex flex-col items-center justify-center gap-1 text-slate-600">
             <ImageOff className="w-5 h-5" />
-            <span className="text-[10px] uppercase tracking-widest">No chart image</span>
+            <span className="text-[12px] sentence">No chart image</span>
           </div>
         )}
         <div className="absolute top-2 left-2 flex items-center gap-1.5">
           <span className={cn(
-            'inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider glass-strong',
+            'inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[12px] font-bold glass-strong sentence',
             pattern.direction === 'buy' && 'text-emerald-400',
             pattern.direction === 'sell' && 'text-rose-400',
             pattern.direction === null && 'text-slate-400',
@@ -96,7 +96,7 @@ function PatternCard({ pattern, onSelectStock }: {
             {pattern.direction ?? 'n/a'}
           </span>
           <span className={cn(
-            'inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider glass-strong',
+            'inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[12px] font-bold glass-strong sentence',
             pattern.status === 'Active' ? 'text-sky-300' : 'text-slate-400',
           )}>
             {pattern.status === 'Active' && <span className="w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse" />}
@@ -107,24 +107,24 @@ function PatternCard({ pattern, onSelectStock }: {
 
       <div className="flex flex-col gap-3 p-4 flex-1">
         <div className="min-w-0">
-          <h3 className="text-base font-bold text-white font-display leading-tight">{pattern.patternName}</h3>
+          <h3 className="text-base font-bold text-ink font-display leading-tight">{pattern.patternName}</h3>
           <div className="mt-1 flex items-center gap-2 flex-wrap">
             {instrument.symbol && onSelectStock ? (
               <button
                 onClick={() => onSelectStock(instrument.symbol!)}
-                className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] font-bold text-indigo-300 bg-indigo-500/15 border border-indigo-500/30 hover:bg-indigo-500/25 transition-colors"
+                className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[12.5px] font-bold text-indigo-300 bg-indigo-500/15 border border-indigo-500/30 hover:bg-indigo-500/25 transition-colors"
                 title={`Open ${instrument.name ?? instrument.symbol}`}
               >
                 {instrument.name ?? instrument.symbol}
-                <span className="text-[10px] font-semibold text-indigo-400/80">{instrument.symbol}</span>
+                <span className="text-[12px] font-semibold text-indigo-400/80">{instrument.symbol}</span>
               </button>
             ) : (
-              <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold text-slate-400 bg-slate-800/50 border border-white/5">
+              <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[12.5px] font-semibold text-slate-400 bg-slate-800/50 border border-ink/5">
                 {instrumentLabel}
               </span>
             )}
             {pattern.timeframe && (
-              <span className="inline-flex items-center gap-1 text-[11px] text-slate-500">
+              <span className="inline-flex items-center gap-1 text-[12.5px] text-slate-500">
                 <Clock className="w-3 h-3" />{pattern.timeframe}
               </span>
             )}
@@ -144,17 +144,17 @@ function PatternCard({ pattern, onSelectStock }: {
         </div>
 
         {pattern.rationale && (
-          <p className="text-xs text-slate-500 italic line-clamp-3">
+          <p className="text-xs text-slate-500 line-clamp-3">
             {pattern.latestAction === 'close' ? 'Closed: ' : ''}
             {pattern.rationale}
           </p>
         )}
 
-        <div className="mt-auto pt-2 border-t border-white/5 flex items-center justify-between gap-2 flex-wrap">
-          <span className="inline-flex items-center gap-1 text-[10px] text-slate-500">
+        <div className="mt-auto pt-2 border-t border-ink/5 flex items-center justify-between gap-2 flex-wrap">
+          <span className="inline-flex items-center gap-1 text-[12px] text-slate-500">
             <Calendar className="w-3 h-3" />{formatIST(pattern.createdAtMs)}
           </span>
-          <span className="inline-flex items-center gap-2 text-[10px] text-slate-500">
+          <span className="inline-flex items-center gap-2 text-[12px] text-slate-500">
             {pattern.validTill && (
               <span className="inline-flex items-center gap-1">
                 <Target className="w-3 h-3" />valid till {pattern.validTill}
@@ -238,7 +238,7 @@ export function ChartPatternsPage({ onSelectStock }: ChartPatternsPageProps) {
             <span className="text-slate-400">{closedCount} closed</span>
           </span>
           {fetchedAtMs && (
-            <span className="text-[10px] text-slate-500">as of {formatIST(fetchedAtMs)}</span>
+            <span className="text-[12px] text-slate-500">as of {formatIST(fetchedAtMs)}</span>
           )}
         </div>
         <div className="flex items-center gap-2 flex-wrap">
@@ -267,7 +267,7 @@ export function ChartPatternsPage({ onSelectStock }: ChartPatternsPageProps) {
         <FilterChip active={statusFilter === 'all'} onClick={() => setStatusFilter('all')}>All</FilterChip>
         <FilterChip active={statusFilter === 'active'} onClick={() => setStatusFilter('active')}>Active</FilterChip>
         <FilterChip active={statusFilter === 'closed'} onClick={() => setStatusFilter('closed')}>Closed</FilterChip>
-        <span className="w-px h-5 bg-white/10 mx-1" />
+        <span className="w-px h-5 bg-ink/10 mx-1" />
         <FilterChip active={directionFilter === 'all'} onClick={() => setDirectionFilter('all')}>Any side</FilterChip>
         <FilterChip active={directionFilter === 'buy'} onClick={() => setDirectionFilter('buy')}>
           <span className="inline-flex items-center gap-1 text-emerald-400"><TrendingUp className="w-3 h-3" />Buy</span>
@@ -318,7 +318,7 @@ export function ChartPatternsPage({ onSelectStock }: ChartPatternsPageProps) {
               <PatternCard key={pattern.id} pattern={pattern} onSelectStock={onSelectStock} />
             ))}
           </div>
-          <p className="text-center text-[10px] text-slate-600">
+          <p className="text-center text-[12px] text-slate-600">
             Source: Moneycontrol MC Pro technical picks · patterns are the provider's analyst-drawn
             chart setups, not this platform's own recommendations
           </p>

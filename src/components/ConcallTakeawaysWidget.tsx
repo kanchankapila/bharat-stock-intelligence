@@ -36,13 +36,13 @@ export const ConcallTakeawaysWidget: React.FC<{ onSelectStock?: (symbol: string)
               <div className="flex items-center justify-between gap-2 mb-1">
                 <span className="text-xs font-bold text-slate-100">{t.symbol}</span>
                 <div className="flex items-center gap-2 shrink-0">
-                  <span className="text-[9px] text-slate-500">{t.quarter} FY{t.fiscal_year}</span>
+                  <span className="text-[11px] text-slate-500">{t.quarter} FY{t.fiscal_year}</span>
                   {t.tone_assessment && (
-                    <span className={cn('text-[9px] font-black uppercase tracking-wide', toneColor(t.tone_assessment))}>{t.tone_assessment}</span>
+                    <span className={cn('text-[11px] font-bold sentence', toneColor(t.tone_assessment))}>{t.tone_assessment}</span>
                   )}
                 </div>
               </div>
-              <p className="text-[11px] text-slate-400 leading-relaxed line-clamp-2">{t.key_takeaway}</p>
+              <p className="text-[12.5px] text-slate-400 leading-relaxed line-clamp-2">{t.key_takeaway}</p>
             </div>
           ))}
         </div>

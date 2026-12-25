@@ -44,7 +44,7 @@ export const V1MFAnalysis: React.FC<{ symbol: string }> = ({ symbol }) => {
     <div className="space-y-6">
        <Card title={`Institutional & MF Ownership — ${symbol}`} icon={PieChart}>
           {mfPct === null && fiiPct === null ? (
-            <p className="text-slate-400 text-[10px] uppercase font-bold tracking-widest text-center py-8">
+            <p className="text-slate-400 text-[12px] font-bold text-center py-8 sentence">
               Shareholding data unavailable for {symbol}
             </p>
           ) : (
@@ -56,12 +56,12 @@ export const V1MFAnalysis: React.FC<{ symbol: string }> = ({ symbol }) => {
                 { label: 'Promoters', pct: promPct, chg: null },
               ].map(row => (
                 <div key={row.label} className="text-center p-3 glass-strong rounded-xl border border-slate-800/50">
-                  <p className="text-[9px] font-black text-slate-400 font-display uppercase tracking-widest mb-1">{row.label}</p>
-                  <p className="text-xl font-black text-white italic tracking-tighter">
+                  <p className="text-[11px] font-bold text-slate-400 font-display mb-1 sentence">{row.label}</p>
+                  <p className="text-xl font-bold text-ink">
                     {row.pct !== null ? `${Number(row.pct).toFixed(2)}%` : '—'}
                   </p>
                   {row.chg !== null && (
-                    <p className={cn("text-[9px] font-bold mt-1", Number(row.chg) >= 0 ? "text-emerald-400" : "text-rose-400")}>
+                    <p className={cn("text-[11px] font-bold mt-1", Number(row.chg) >= 0 ? "text-emerald-400" : "text-rose-400")}>
                       {Number(row.chg) >= 0 ? '+' : ''}{Number(row.chg).toFixed(2)}% QoQ
                     </p>
                   )}
@@ -73,7 +73,7 @@ export const V1MFAnalysis: React.FC<{ symbol: string }> = ({ symbol }) => {
 
        <Card title="FII/DII Trends (Market-Wide)" icon={Activity}>
           {flowSeries.length === 0 ? (
-            <p className="text-slate-400 text-[10px] uppercase font-bold tracking-widest text-center py-8">
+            <p className="text-slate-400 text-[12px] font-bold text-center py-8 sentence">
               FII/DII flow data unavailable
             </p>
           ) : (
@@ -83,16 +83,16 @@ export const V1MFAnalysis: React.FC<{ symbol: string }> = ({ symbol }) => {
                      <XAxis dataKey="date" hide />
                      <YAxis hide />
                      <Tooltip
-                       contentStyle={{ backgroundColor: '#0f172a', border: '1px solid #1e293b', borderRadius: '12px' }}
+                       contentStyle={{ backgroundColor: '#ffffff', border: '1px solid #dde5e9', borderRadius: '12px' }}
                        itemStyle={{ fontSize: '11px', fontWeight: 'bold' }}
                      />
-                     <Area type="monotone" dataKey="fii" stroke="#3b82f6" fill="#3b82f6" fillOpacity={0.1} name="FII Net (₹ Cr)" />
-                     <Area type="monotone" dataKey="dii" stroke="#f43f5e" fill="#f43f5e" fillOpacity={0.1} name="DII Net (₹ Cr)" />
+                     <Area type="monotone" dataKey="fii" stroke="#2f6ea3" fill="#2f6ea3" fillOpacity={0.1} name="FII Net (₹ Cr)" />
+                     <Area type="monotone" dataKey="dii" stroke="#bd3529" fill="#bd3529" fillOpacity={0.1} name="DII Net (₹ Cr)" />
                   </AreaChart>
                </ResponsiveContainer>
             </div>
           )}
-          <p className="text-[10px] text-slate-400 mt-4 italic text-center font-bold">Net FII/DII flow across the whole market, not specific to {symbol} — no per-stock FII/DII flow source exists</p>
+          <p className="text-[12px] text-slate-400 mt-4 text-center font-bold">Net FII/DII flow across the whole market, not specific to {symbol} — no per-stock FII/DII flow source exists</p>
        </Card>
     </div>
   );

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { Search, Filter, TrendingUp, Briefcase, Grid3x3, List as ListIcon, Loader } from 'lucide-react';
+import { Search, Filter, TrendingUp, Grid3x3, List as ListIcon, Loader } from 'lucide-react';
 import { List, Grid, type RowComponentProps, type CellComponentProps } from 'react-window';
 import { cn } from '../lib/utils';
 import { trpc } from '../lib/trpc';
@@ -83,7 +83,7 @@ function StockGridCell({ columnIndex, rowIndex, style, stocks, columnCount, onSe
     <div style={style} {...ariaAttributes} className="p-2">
       <div
         onClick={() => onSelectStock && stock.symbol && onSelectStock(stock.symbol)}
-        className="h-full v1-card p-4 hover:border-slate-600 transition-all hover:shadow-lg hover:shadow-indigo-500/10 group cursor-pointer overflow-hidden"
+        className="h-full v1-card p-4 hover:border-slate-600 transition-all group cursor-pointer overflow-hidden"
       >
         <div className="flex items-start justify-between mb-3">
           <div className="flex-1">
@@ -241,7 +241,6 @@ const NSEStockDiscovery: React.FC<{
       <div>
         <div className="v1-header">
           <div className="v1-header-left">
-            <div className="v1-data-label text-orange-500 tracking-[0.2em] mb-1 flex items-center gap-1.5"><Briefcase className="w-3 h-3" /> NSE UNIVERSE</div>
             <h1 className="v1-title-page">NSE Stock Discovery</h1>
             <p className="mt-1 text-sm text-slate-400">
               Browse and search all NSE listed stocks with sector and industry filtering
@@ -262,7 +261,7 @@ const NSEStockDiscovery: React.FC<{
           placeholder="Search by symbol or company name..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full pl-9 pr-4 py-2 bg-slate-800 border border-slate-800/30 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-indigo-400/50"
+          className="w-full pl-9 pr-4 py-2 bg-slate-800 border border-slate-800/30 rounded-lg text-ink placeholder-slate-500 focus:outline-none focus:border-indigo-400/50"
         />
       </div>
 

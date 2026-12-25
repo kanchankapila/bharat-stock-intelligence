@@ -200,10 +200,10 @@ const PremiumScreenersPage: React.FC<PremiumScreenersPageProps> = ({ onSelectSto
                     'text-left p-3 transition-all hover:border-amber-500/40'
                   )}
                 >
-                  <div className="text-[11px] font-black text-slate-100 font-display uppercase tracking-wide whitespace-normal break-words leading-snug">
+                  <div className="text-[12.5px] font-bold text-slate-100 font-display whitespace-normal break-words leading-snug sentence">
                     {s.name}
                   </div>
-                  <div className="mt-1 text-[10px] text-slate-400 font-data">screenpk: {s.screenpk}</div>
+                  <div className="mt-1 text-[12px] text-slate-400 font-data">screenpk: {s.screenpk}</div>
                 </button>
               );
             })}
@@ -215,8 +215,8 @@ const PremiumScreenersPage: React.FC<PremiumScreenersPageProps> = ({ onSelectSto
         <div className="v1-card p-4 space-y-4">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
             <div>
-              <h3 className="text-sm font-black text-white font-display uppercase tracking-wider whitespace-normal break-words">{selectedScreener.name}</h3>
-              <p className="text-[11px] text-slate-400 mt-1">Screenpk {selectedScreener.screenpk} • Click any stock to view premium details.</p>
+              <h3 className="text-sm font-bold text-ink font-display whitespace-normal break-words sentence">{selectedScreener.name}</h3>
+              <p className="text-[12.5px] text-slate-400 mt-1">Screenpk {selectedScreener.screenpk} • Click any stock to view premium details.</p>
             </div>
             <div className="relative w-full md:w-72">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
@@ -252,38 +252,38 @@ const PremiumScreenersPage: React.FC<PremiumScreenersPageProps> = ({ onSelectSto
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <div className="text-[12px] font-black text-white font-display uppercase tracking-wide whitespace-normal break-words leading-tight">{stock.name}</div>
-                        <div className="text-[10px] text-slate-400 font-data mt-1">{nse || stock.stockId}</div>
+                        <div className="text-[13px] font-bold text-ink font-display whitespace-normal break-words leading-tight sentence">{stock.name}</div>
+                        <div className="text-[12px] text-slate-400 font-data mt-1">{nse || stock.stockId}</div>
                       </div>
-                      <div className={cn('text-[11px] font-black', positive == null ? 'text-slate-400' : positive ? 'text-emerald-400' : 'text-rose-400')}>
+                      <div className={cn('text-[12.5px] font-bold', positive == null ? 'text-slate-400' : positive ? 'text-emerald-400' : 'text-rose-400')}>
                         {oneDayMovement == null ? '—' : `${positive ? '+' : ''}${oneDayMovement.toFixed(2)}%`}
                       </div>
                     </div>
 
                     <div className="grid grid-cols-2 gap-2 mt-3">
                       <div className="rounded-lg border border-slate-800/60 bg-slate-950/35 p-2">
-                        <div className="text-[9px] text-slate-500 font-display uppercase tracking-widest">Price</div>
-                        <div className="text-sm font-black text-white">₹{Number(stock.ltp || 0).toLocaleString()}</div>
+                        <div className="text-[11px] text-slate-500 font-display sentence">Price</div>
+                        <div className="text-sm font-bold text-ink">₹{Number(stock.ltp || 0).toLocaleString()}</div>
                       </div>
                       <div className="rounded-lg border border-slate-800/60 bg-slate-950/35 p-2">
-                        <div className="text-[9px] text-slate-500 font-display uppercase tracking-widest">Score</div>
-                        <div className="text-sm font-black text-amber-300">{Math.round(Number(stock.score || 0))}</div>
+                        <div className="text-[11px] text-slate-500 font-display sentence">Score</div>
+                        <div className="text-sm font-bold text-amber-300">{Math.round(Number(stock.score || 0))}</div>
                       </div>
                     </div>
 
                     <div className="mt-3 rounded-lg border border-slate-800/60 bg-slate-950/35 p-2">
-                      <div className="text-[9px] text-slate-500 font-display uppercase tracking-widest mb-1">Price Performance Durations</div>
+                      <div className="text-[11px] text-slate-500 font-display mb-1 sentence">Price Performance Durations</div>
                       <div className="flex flex-wrap gap-2">
-                        <span className={cn('text-[10px] font-bold', positive == null ? 'text-slate-400' : positive ? 'text-emerald-400' : 'text-rose-400')}>
+                        <span className={cn('text-[12px] font-bold', positive == null ? 'text-slate-400' : positive ? 'text-emerald-400' : 'text-rose-400')}>
                           1D: {oneDayMovement == null ? '—' : `${positive ? '+' : ''}${oneDayMovement.toFixed(2)}%`}
                         </span>
                         {return5d != null && (
-                          <span className={cn('text-[10px] font-bold', return5d >= 0 ? 'text-emerald-400' : 'text-rose-400')}>
+                          <span className={cn('text-[12px] font-bold', return5d >= 0 ? 'text-emerald-400' : 'text-rose-400')}>
                             5D: {return5d >= 0 ? '+' : ''}{return5d.toFixed(2)}%
                           </span>
                         )}
                         {returns.map((r) => (
-                          <span key={r.label} className={cn('text-[10px] font-bold', r.value >= 0 ? 'text-emerald-400' : 'text-rose-400')}>
+                          <span key={r.label} className={cn('text-[12px] font-bold', r.value >= 0 ? 'text-emerald-400' : 'text-rose-400')}>
                             {r.label}: {r.value >= 0 ? '+' : ''}{r.value.toFixed(2)}%
                           </span>
                         ))}
@@ -291,13 +291,13 @@ const PremiumScreenersPage: React.FC<PremiumScreenersPageProps> = ({ onSelectSto
                     </div>
 
                     <div className="mt-3 rounded-lg border border-slate-800/60 bg-slate-950/35 p-2">
-                      <div className="text-[9px] text-slate-500 font-display uppercase tracking-widest mb-1">Moneycontrol / MarketMojo Scores</div>
-                      <div className="grid grid-cols-2 gap-x-2 gap-y-1 text-[10px]">
-                        <div className="text-slate-300">Moneycontrol Score: <span className="font-bold text-white">{formatMaybeNum(stock.mc_cp_net_score, 0)}</span></div>
-                        <div className="text-slate-300">Piotroski F: <span className="font-bold text-white">{formatMaybeNum(stock.piotroski_f_score, 0)}/9</span></div>
-                        <div className="text-slate-300">Mojo Quality: <span className="font-bold text-white">{formatMaybeNum(stock.ext_mojo_quality_rank, 0)}</span></div>
-                        <div className="text-slate-300">Mojo Valuation: <span className="font-bold text-white">{formatMaybeNum(stock.ext_mojo_valuation_rank, 1)}</span></div>
-                        <div className="text-slate-300 col-span-2">Mojo Financial: <span className="font-bold text-white">{formatMaybeNum(stock.ext_mojo_financial_pts, 1)}</span></div>
+                      <div className="text-[11px] text-slate-500 font-display mb-1 sentence">Moneycontrol / MarketMojo Scores</div>
+                      <div className="grid grid-cols-2 gap-x-2 gap-y-1 text-[12px]">
+                        <div className="text-slate-300">Moneycontrol Score: <span className="font-bold text-ink">{formatMaybeNum(stock.mc_cp_net_score, 0)}</span></div>
+                        <div className="text-slate-300">Piotroski F: <span className="font-bold text-ink">{formatMaybeNum(stock.piotroski_f_score, 0)}/9</span></div>
+                        <div className="text-slate-300">Mojo Quality: <span className="font-bold text-ink">{formatMaybeNum(stock.ext_mojo_quality_rank, 0)}</span></div>
+                        <div className="text-slate-300">Mojo Valuation: <span className="font-bold text-ink">{formatMaybeNum(stock.ext_mojo_valuation_rank, 1)}</span></div>
+                        <div className="text-slate-300 col-span-2">Mojo Financial: <span className="font-bold text-ink">{formatMaybeNum(stock.ext_mojo_financial_pts, 1)}</span></div>
                       </div>
                     </div>
                   </div>
@@ -319,51 +319,51 @@ const PremiumScreenersPage: React.FC<PremiumScreenersPageProps> = ({ onSelectSto
 
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
             <div className="glass rounded-xl border border-slate-800/60 p-3">
-              <div className="text-[9px] font-display uppercase tracking-widest text-slate-500">Analyst Rating</div>
-              <div className="text-sm font-black text-white mt-1 whitespace-normal break-words">
+              <div className="text-[11px] font-display text-slate-500 sentence">Analyst Rating</div>
+              <div className="text-sm font-bold text-ink mt-1 whitespace-normal break-words">
                 {analystRatingQ.data?.finalRating || '—'}
               </div>
-              <div className="text-[10px] text-slate-400 mt-1">Analysts: {analystRatingQ.data?.analystCount ?? '—'}</div>
+              <div className="text-[12px] text-slate-400 mt-1">Analysts: {analystRatingQ.data?.analystCount ?? '—'}</div>
             </div>
 
             <div className="glass rounded-xl border border-slate-800/60 p-3">
-              <div className="text-[9px] font-display uppercase tracking-widest text-slate-500">Consensus</div>
-              <div className="text-sm font-black text-white mt-1">
+              <div className="text-[11px] font-display text-slate-500 sentence">Consensus</div>
+              <div className="text-sm font-bold text-ink mt-1">
                 {Array.isArray(consensusQ.data?.graphData) ? `${consensusQ.data.graphData.length} series` : '—'}
               </div>
-              <div className="text-[10px] text-slate-400 mt-1">Source: Moneycontrol</div>
+              <div className="text-[12px] text-slate-400 mt-1">Source: Moneycontrol</div>
             </div>
 
             <div className="glass rounded-xl border border-slate-800/60 p-3">
-              <div className="text-[9px] font-display uppercase tracking-widest text-slate-500">DVM Scores</div>
-              <div className="text-[11px] text-slate-200 mt-1 whitespace-normal break-words">
+              <div className="text-[11px] font-display text-slate-500 sentence">DVM Scores</div>
+              <div className="text-[12.5px] text-slate-200 mt-1 whitespace-normal break-words">
                 {/* getTrendlyneDVM returns nested legs (durability/valuation/momentum), never
                     the flat d_score/v_score/m_score this previously read — those fields never
                     existed on the response, so this always rendered "—" for all three. */}
                 D: {dvmQ.data?.durability?.score ?? '—'} • V: {dvmQ.data?.valuation?.score ?? '—'} • M: {dvmQ.data?.momentum?.score ?? '—'}
               </div>
-              <div className="text-[10px] text-slate-400 mt-1">Trendlyne DVM</div>
+              <div className="text-[12px] text-slate-400 mt-1">Trendlyne DVM</div>
             </div>
 
             <div className="glass rounded-xl border border-slate-800/60 p-3">
-              <div className="text-[9px] font-display uppercase tracking-widest text-slate-500">Target Forecast</div>
-              <div className="text-sm font-black text-white mt-1">
+              <div className="text-[11px] font-display text-slate-500 sentence">Target Forecast</div>
+              <div className="text-sm font-bold text-ink mt-1">
                 {forecastQ.data?.mean ? `₹${Number(forecastQ.data.mean).toLocaleString()}` : '—'}
               </div>
-              <div className="text-[10px] text-slate-400 mt-1">Low/High: {forecastQ.data?.low ?? '—'} / {forecastQ.data?.high ?? '—'}</div>
+              <div className="text-[12px] text-slate-400 mt-1">Low/High: {forecastQ.data?.low ?? '—'} / {forecastQ.data?.high ?? '—'}</div>
             </div>
           </div>
 
           <div className="glass rounded-xl border border-slate-800/60 p-3">
-            <div className="text-[9px] font-display uppercase tracking-widest text-slate-500 mb-2">Other Critical Metrics</div>
+            <div className="text-[11px] font-display text-slate-500 mb-2 sentence">Other Critical Metrics</div>
             {metricsQ.isLoading ? (
               <div className="flex items-center gap-2 text-xs text-slate-400"><Loader className="w-3.5 h-3.5 animate-spin" /> Loading metrics...</div>
             ) : (
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-[11px]">
-                <div className="text-slate-300">PE: <span className="font-bold text-white">{metricsQ.data?.pe ?? '—'}</span></div>
-                <div className="text-slate-300">PB: <span className="font-bold text-white">{metricsQ.data?.pb ?? '—'}</span></div>
-                <div className="text-slate-300">ROE: <span className="font-bold text-white">{metricsQ.data?.roe ?? '—'}</span></div>
-                <div className="text-slate-300">ROCE: <span className="font-bold text-white">{metricsQ.data?.roce ?? '—'}</span></div>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-[12.5px]">
+                <div className="text-slate-300">PE: <span className="font-bold text-ink">{metricsQ.data?.pe ?? '—'}</span></div>
+                <div className="text-slate-300">PB: <span className="font-bold text-ink">{metricsQ.data?.pb ?? '—'}</span></div>
+                <div className="text-slate-300">ROE: <span className="font-bold text-ink">{metricsQ.data?.roe ?? '—'}</span></div>
+                <div className="text-slate-300">ROCE: <span className="font-bold text-ink">{metricsQ.data?.roce ?? '—'}</span></div>
               </div>
             )}
           </div>

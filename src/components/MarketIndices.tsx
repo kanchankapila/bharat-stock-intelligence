@@ -60,31 +60,8 @@ export const MarketIndices: React.FC<{ onSelect?: (id: string, name: string) => 
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: idx * 0.08, type: 'spring', stiffness: 220, damping: 22 }}
             onClick={() => onSelect?.(getIndexId(item.name), item.name)}
-            className={cn(
-              'relative rounded-2xl overflow-hidden transition-all duration-300 cursor-pointer group',
-              'bg-slate-900/60 backdrop-blur-xl',
-              !item.hasData
-                ? 'border border-slate-700/30 shadow-[0_4px_24px_rgba(0,0,0,0.4)]'
-                : isUp
-                  ? 'border border-emerald-500/20 hover:border-emerald-500/35 shadow-[0_4px_24px_rgba(0,0,0,0.4)]'
-                  : 'border border-rose-500/20 hover:border-rose-500/35 shadow-[0_4px_24px_rgba(0,0,0,0.4)]'
-            )}
+            className="v1-card cursor-pointer"
           >
-            {/* Colored top accent bar */}
-            <div className={cn(
-              'absolute top-0 left-0 right-0 h-[2px]',
-              !item.hasData
-                ? 'bg-slate-700/40'
-                : isUp
-                  ? 'bg-gradient-to-r from-emerald-500 via-emerald-400 to-emerald-500/0'
-                  : 'bg-gradient-to-r from-rose-500 via-rose-400 to-rose-500/0'
-            )} />
-
-            {/* Ambient glow blob */}
-            <div className={cn(
-              'absolute -top-10 -right-10 w-36 h-36 rounded-full opacity-[0.04] blur-3xl pointer-events-none transition-opacity duration-500 group-hover:opacity-[0.08]',
-              !item.hasData ? 'bg-slate-500' : isUp ? 'bg-emerald-400' : 'bg-rose-400'
-            )} />
 
             <div className="relative z-10 p-5">
               {/* Header row */}
@@ -92,13 +69,13 @@ export const MarketIndices: React.FC<{ onSelect?: (id: string, name: string) => 
                 <div className="flex items-center gap-2">
                   <div className={cn(
                     'w-1.5 h-1.5 rounded-full',
-                    item.hasData && 'animate-pulse',
+                    
                     !item.hasData ? 'bg-slate-500' : isUp ? 'bg-emerald-400' : 'bg-rose-400'
                   )} />
-                  <span className="text-[10px] font-semibold text-slate-400 font-display uppercase tracking-widest">{item.name}</span>
+                  <span className="text-[12px] font-semibold text-slate-400 font-display sentence">{item.name}</span>
                 </div>
                 <span className={cn(
-                  'text-[9px] font-semibold px-2 py-0.5 rounded-full font-display uppercase tracking-wider border',
+                  'text-[11px] font-semibold px-2 py-0.5 rounded-full font-display border sentence',
                   !item.hasData
                     ? 'bg-slate-700/20 text-slate-400 border-slate-600/30'
                     : isUp
@@ -111,7 +88,7 @@ export const MarketIndices: React.FC<{ onSelect?: (id: string, name: string) => 
 
               {/* Price */}
               <div className="mb-4">
-                <h2 className="text-2xl font-bold text-white tabular-nums tracking-tight">
+                <h2 className="text-2xl font-bold text-ink tabular-nums tracking-tight">
                   {item.hasData ? item.value.toLocaleString('en-IN', { minimumFractionDigits: 2 }) : '—'}
                 </h2>
                 <div className={cn(
@@ -126,36 +103,13 @@ export const MarketIndices: React.FC<{ onSelect?: (id: string, name: string) => 
                       <span className="text-sm font-semibold tabular-nums">
                         {item.change >= 0 ? '+' : ''}{item.change.toFixed(2)}
                       </span>
-                      <span className="text-[11px] opacity-60 tabular-nums">
+                      <span className="text-[12.5px] tabular-nums">
                         ({item.changePct >= 0 ? '+' : ''}{item.changePct.toFixed(2)}%)
                       </span>
                     </>
                   ) : (
                     <span className="text-sm font-semibold">Unavailable</span>
                   )}
-                </div>
-              </div>
-
-              {/* Day range bar */}
-              <div>
-                <div className="h-[3px] bg-slate-800/80 rounded-full overflow-hidden mb-1.5">
-                  <motion.div
-                    initial={{ width: 0 }}
-                    animate={{ width: `${55 + idx * 14}%` }}
-                    transition={{ delay: 0.35 + idx * 0.1, duration: 0.9, ease: 'easeOut' }}
-                    className={cn(
-                      'h-full rounded-full',
-                      !item.hasData
-                        ? 'bg-slate-700'
-                        : isUp
-                          ? 'bg-gradient-to-r from-emerald-700 to-emerald-400'
-                          : 'bg-gradient-to-r from-rose-700 to-rose-400'
-                    )}
-                  />
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-[9px] text-slate-600 font-medium">Day Low</span>
-                  <span className="text-[9px] text-slate-600 font-medium">Day High</span>
                 </div>
               </div>
             </div>

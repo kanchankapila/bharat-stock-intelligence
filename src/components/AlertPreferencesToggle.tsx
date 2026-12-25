@@ -39,17 +39,16 @@ export function AlertPreferencesToggle() {
       <button
         onClick={() => setOpen(o => !o)}
         title="Alert preferences"
-        className={cn(
-          'p-2 rounded-xl border shadow-lg backdrop-blur-md transition-colors',
-          anyOn ? 'bg-indigo-900/80 border-indigo-500/50 text-indigo-300' : 'bg-slate-900/80 border-slate-700/50 text-slate-400',
-        )}
+        aria-label="Alert preferences"
+        aria-expanded={open}
+        className={cn('v1-btn-ghost w-10 h-10', anyOn && 'text-indigo-400')}
       >
-        {anyOn ? <Bell className="w-4 h-4" /> : <BellOff className="w-4 h-4" />}
+        {anyOn ? <Bell className="w-5 h-5" /> : <BellOff className="w-5 h-5" />}
       </button>
 
       {open && (
-        <div className="absolute right-0 mt-2 w-64 bg-slate-900 border border-slate-700/60 rounded-xl shadow-2xl p-3 space-y-2 text-xs">
-          <p className="text-slate-400 font-semibold font-display uppercase tracking-wider text-[10px] mb-1">Alert Preferences</p>
+        <div className="absolute right-0 mt-2 w-64 glass-strong rounded-lg z-50 p-3 space-y-2 text-xs">
+          <p className="text-slate-400 font-semibold font-display text-[12px] mb-1 sentence">Alert Preferences</p>
 
           <button
             onClick={toggleNotifications}
@@ -60,7 +59,7 @@ export function AlertPreferencesToggle() {
               Browser notifications
             </span>
             <span className={cn(
-              'text-[9px] font-bold uppercase px-2 py-0.5 rounded',
+              'text-[11px] font-bold sentence px-2 py-0.5 rounded',
               !notificationSupported() ? 'bg-slate-800 text-slate-500' :
               permission === 'denied' ? 'bg-rose-500/10 text-rose-400' :
               prefs.notifications && permission === 'granted' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-slate-800 text-slate-400',
@@ -71,7 +70,7 @@ export function AlertPreferencesToggle() {
             </span>
           </button>
           {permission === 'denied' && (
-            <p className="text-[9px] text-slate-500 px-2 leading-snug">
+            <p className="text-[11px] text-slate-500 px-2 leading-snug">
               Blocked in your browser settings — re-enable it for this site to turn notifications back on.
             </p>
           )}
@@ -84,12 +83,12 @@ export function AlertPreferencesToggle() {
               {prefs.sound ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
               Alert sound
             </span>
-            <span className={cn('text-[9px] font-bold uppercase px-2 py-0.5 rounded', prefs.sound ? 'bg-emerald-500/10 text-emerald-400' : 'bg-slate-800 text-slate-400')}>
+            <span className={cn('text-[11px] font-bold sentence px-2 py-0.5 rounded', prefs.sound ? 'bg-emerald-500/10 text-emerald-400' : 'bg-slate-800 text-slate-400')}>
               {prefs.sound ? 'On' : 'Off'}
             </span>
           </button>
 
-          <p className="text-[9px] text-slate-500 px-2 pt-1 leading-snug">
+          <p className="text-[11px] text-slate-500 px-2 pt-1 leading-snug">
             Notifications only fire while this tab is in the background — an in-app toast already covers the foreground case.
           </p>
         </div>

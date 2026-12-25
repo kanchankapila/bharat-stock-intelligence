@@ -45,16 +45,16 @@ export const KpiCounter: React.FC<KpiCounterProps> = ({
         </motion.div>
       )}
       <div className="flex flex-col min-w-0">
-        <span className="text-[11px] font-display uppercase tracking-wider text-[var(--bsi-text-muted)]">
+        <span className="text-[12.5px] font-display text-[var(--bsi-text-muted)] sentence">
           {label}
         </span>
-        <span className="text-[20px] font-black font-mono tabular-nums text-[var(--bsi-text-primary)]">
+        <span className="text-[20px] font-bold font-mono tabular-nums text-[var(--bsi-text-primary)]">
           {displayValue}
         </span>
       </div>
       {showChange && (
         <motion.span
-          className="flex items-center gap-0.5 text-[10px] font-medium"
+          className="flex items-center gap-0.5 text-[12px] font-medium"
           style={{ color: changeColor }}
           initial={animateOnMount ? { opacity: 0, x: -6 } : undefined}
           animate={animateOnMount ? { opacity: 1, x: 0, transition: { delay: 0.15 } } : undefined}

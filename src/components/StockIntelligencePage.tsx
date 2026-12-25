@@ -1,21 +1,20 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import {
   Search, LayoutGrid, LineChart, BadgeDollarSign, Users, Landmark,
-  CalendarClock, Newspaper, ShieldAlert, Star, StarOff, ArrowUpRight, ArrowDownRight,
-  Building2, Tags, Compass, Mic2, Gauge, ShoppingBag,
+  CalendarClock, Newspaper, ShieldAlert, Star,
+  Tags, Compass, Mic2, Gauge, ShoppingBag,
 } from 'lucide-react';
 import { trpc } from '../lib/trpc';
 import { Card } from './Card';
 import { cn } from '../lib/utils';
-import { debtToEquityRatio, mlRankLabel, ML_RANK_TOOLTIP } from '../lib/format';
+import { debtToEquityRatio, formatNumber, formatPct, mlRankLabel, ML_RANK_TOOLTIP } from '../lib/format';
 import { V2LightweightChart } from './V2LightweightChart';
 import { OptionChainView } from './OptionChainView';
 import IndexFnoOverview from './IndexFnoOverview';
 import { WhyThisPick } from './WhyThisPick';
 import { McNewsCard, McNewsLinks, McNewsEmptyState } from './McNewsCard';
-import { StockTagRow, ConvictionPill } from './StockTagRow';
-import { relativeFromNow } from '../lib/timeFormat';
-import { V4QuickNav } from './V4QuickNav';
+import { StockTagRow } from './StockTagRow';
+import { StockSummary } from './StockSummary';
 import { AddToPortfolioButton } from './AddToPortfolioButton';
 import { PriceFreshnessBadge } from './PriceFreshnessBadge';
 
@@ -44,13 +43,14 @@ const SymbolSearch: React.FC<{ onSelect: (symbol: string) => void }> = ({ onSele
 
   return (
     <div className="relative">
-      <div className="flex items-center gap-2 glass rounded-xl px-3 py-2">
-        <Search className="w-4 h-4 text-slate-500" />
+      <div className="relative">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none" aria-hidden="true" />
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Search NSE symbol or company name…"
-          className="bg-transparent outline-none text-sm text-slate-200 placeholder:text-slate-600 w-72"
+          placeholder="Company name or symbol"
+          aria-label="Search any stock"
+          className="v1-input h-11 !pl-9 w-80 max-w-full"
         />
       </div>
       {q.length >= 1 && results.length > 0 && (
@@ -59,7 +59,7 @@ const SymbolSearch: React.FC<{ onSelect: (symbol: string) => void }> = ({ onSele
             <button
               key={s.symbol}
               onClick={() => { onSelect(s.symbol); setQ(''); }}
-              className="w-full text-left px-3 py-2 text-xs text-slate-300 hover:bg-indigo-500/10 hover:text-white flex justify-between"
+              className="w-full text-left px-3 py-2 text-xs text-slate-300 hover:bg-indigo-500/10 hover:text-ink flex justify-between"
             >
               <span className="font-bold">{s.symbol}</span>
               <span className="text-slate-500 truncate ml-2">{s.name}</span>
@@ -97,13 +97,13 @@ const SwotCard: React.FC<{ symbol: string }> = ({ symbol }) => {
           if (items.length === 0) return null;
           return (
             <div key={cat.key}>
-              <span className={cn('text-[9px] font-black px-2 py-0.5 rounded-full border uppercase tracking-wide', cat.badge)}>
+              <span className={cn('text-[11px] font-bold px-2 py-0.5 rounded-full border sentence', cat.badge)}>
                 {cat.label} ({items.length})
               </span>
               <ul className="mt-2 space-y-1.5">
                 {items.map((item, i) => (
-                  <li key={i} className="text-[10px] text-slate-400 leading-relaxed flex items-start gap-1.5">
-                    <span className={cn('font-black shrink-0', cat.bullet)}>•</span>
+                  <li key={i} className="text-[12px] text-slate-400 leading-relaxed flex items-start gap-1.5">
+                    <span className={cn('font-bold shrink-0', cat.bullet)}>•</span>
                     <span>{item}</span>
                   </li>
                 ))}
@@ -133,8 +133,8 @@ const SectorRotationBadge: React.FC<{ sector?: string | null }> = ({ sector }) =
   return (
     <div className="flex items-center gap-2 px-3 py-2 glass rounded-xl">
       <Compass className="w-4 h-4 text-indigo-400 shrink-0" />
-      <span className="text-[10px] text-slate-500">Sector rotation — <span className="text-slate-300 font-semibold">{row.sector}</span> is currently</span>
-      <span className={cn('text-[9px] font-black px-2 py-0.5 rounded-full border uppercase', RRG_QUADRANT_STYLE[row.quadrant] ?? 'text-slate-400 bg-slate-800 border-slate-700')}>
+      <span className="text-[12px] text-slate-500">Sector rotation — <span className="text-slate-300 font-semibold">{row.sector}</span> is currently</span>
+      <span className={cn('text-[11px] font-bold px-2 py-0.5 rounded-full border sentence', RRG_QUADRANT_STYLE[row.quadrant] ?? 'text-slate-400 bg-slate-800 border-slate-700')}>
         {row.quadrant ?? 'Unclassified'}
       </span>
     </div>
@@ -162,22 +162,22 @@ const OverviewTab: React.FC<{ symbol: string; sector?: string | null }> = ({ sym
       <Card title="Screener/news input score" icon={LayoutGrid} className="lg:col-span-1">
         <div className="flex flex-col items-center py-2">
           <span className={cn(
-            'text-4xl font-black font-mono',
+            'text-4xl font-bold font-mono',
             (score?.score ?? 0) >= 66 ? 'text-emerald-400' : (score?.score ?? 0) <= 34 ? 'text-rose-400' : 'text-amber-400'
           )}>
             {score?.score != null ? Math.round(score.score) : '—'}
           </span>
-          <span className="text-[10px] text-slate-500 uppercase tracking-widest mt-1">
+          <span className="text-[12px] text-slate-500 mt-1 sentence">
             {score?.classification ?? 'No score yet'}
           </span>
-          <span className="text-[10px] text-slate-500 mt-1 text-center">stock_scores, long-term; an input to the ranker, not the canonical rank. A rank, not a probability.</span>
+          <span className="text-[12px] text-slate-500 mt-1 text-center">stock_scores, long-term; an input to the ranker, not the canonical rank. A rank, not a probability.</span>
           {score?.confidence != null && (
             // confidence is already a 5-95 integer (scoring_engine.py caps it there directly),
             // not a 0-1 fraction. This is stock_scores' OWN calibrated confidence, which is a
             // different field from unified_recommendations.unified_score -- TopRatedStocks.tsx
             // used to render that score as a confidence % and stopped (AF-20260917-10), so do
             // not restore a cross-reference to it as if the two were the same quantity.
-            <span className="text-[10px] text-slate-600 mt-0.5" title="A 5-95 heuristic cap from scoring_engine.py, not a probability or a measured hit rate">score certainty (heuristic) {Math.round(score.confidence)}/100</span>
+            <span className="text-[12px] text-slate-600 mt-0.5" title="A 5-95 heuristic cap from scoring_engine.py, not a probability or a measured hit rate">score certainty (heuristic) {Math.round(score.confidence)}/100</span>
           )}
         </div>
         {factors && (
@@ -187,7 +187,7 @@ const OverviewTab: React.FC<{ symbol: string; sector?: string | null }> = ({ sym
               .map((k) => {
                 const v = (factors as any)[k] as number;
                 return (
-              <div key={k} className="flex items-center justify-between text-[11px]">
+              <div key={k} className="flex items-center justify-between text-[12.5px]">
                 <span className="text-slate-400 capitalize">{k}</span>
                 <div className="flex items-center gap-2 w-32">
                   <div className="flex-1 h-1.5 bg-slate-800 rounded-full overflow-hidden">
@@ -206,7 +206,7 @@ const OverviewTab: React.FC<{ symbol: string; sector?: string | null }> = ({ sym
         {score?.reasons && score.reasons.length > 0 && (
           <ul className="mt-3 space-y-1 border-t border-slate-800/60 pt-3">
             {score.reasons.slice(0, 6).map((r, i: number) => (
-              <li key={i} className="text-[11px] text-slate-400 flex gap-1.5">
+              <li key={i} className="text-[12.5px] text-slate-400 flex gap-1.5">
                 <span className={cn(
                   // scoring_engine.py writes two vocabularies into `reasons`: screener-derived
                   // entries use bullish/bearish, news-derived entries use positive/negative.
@@ -230,7 +230,7 @@ const OverviewTab: React.FC<{ symbol: string; sector?: string | null }> = ({ sym
                 <div className="text-sm font-mono font-bold text-slate-100">
                   {label === 'Volume' ? (value ?? '—') : `₹${fmt(value)}`}
                 </div>
-                <div className="text-[9px] text-slate-500 uppercase tracking-widest mt-1">{label}</div>
+                <div className="text-[11px] text-slate-500 mt-1 sentence">{label}</div>
               </div>
             ))}
           </div>
@@ -292,7 +292,7 @@ const TechnicalsTab: React.FC<{ symbol: string }> = ({ symbol }) => {
                   <div className="text-sm font-mono font-bold text-slate-100">
                     {typeof predictions[key] === 'number' ? fmt(predictions[key]) : String(predictions[key])}
                   </div>
-                  <div className="text-[9px] text-slate-500 uppercase tracking-widest mt-1">{label}</div>
+                  <div className="text-[11px] text-slate-500 mt-1 sentence">{label}</div>
                 </div>
               )
             ))}
@@ -311,14 +311,14 @@ const TechnicalsTab: React.FC<{ symbol: string }> = ({ symbol }) => {
             'flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl border text-xs',
             isBull ? 'bg-emerald-500/5 border-emerald-500/20' : isBear ? 'bg-rose-500/5 border-rose-500/20' : 'glass'
           )}>
-            <span className="text-slate-500 uppercase tracking-widest text-[9px] font-black">
+            <span className="text-slate-500 text-[11px] font-bold sentence">
               MC Historical Rating — sentiment on {hrSnapshot.currdate ?? '—'}
             </span>
-            <span className={cn('font-black italic', isBull ? 'text-emerald-400' : isBear ? 'text-rose-400' : 'text-slate-300')}>
+            <span className={cn('font-bold', isBull ? 'text-emerald-400' : isBear ? 'text-rose-400' : 'text-slate-300')}>
               {hrSnapshot.currSentiment} @ ₹{fmt(hrSnapshot.closePrice)}
             </span>
             {historicalRating?.displayLock === 'Y' && (
-              <span className="text-[9px] text-slate-600 italic shrink-0">Trend history is MC Pro</span>
+              <span className="text-[11px] text-slate-600 shrink-0">Trend history is MC Pro</span>
             )}
           </div>
         );
@@ -334,16 +334,16 @@ const TechnicalsTab: React.FC<{ symbol: string }> = ({ symbol }) => {
               return (
                 <div key={i} className="glass rounded-xl p-2.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-bold text-slate-200 truncate">{p.pattern_name}</span>
+                    <span className="text-[12.5px] font-bold text-slate-200 truncate">{p.pattern_name}</span>
                     {meta.target_return_prcnt != null && (
-                      <span className="text-xs font-black text-emerald-400 shrink-0">+{meta.target_return_prcnt}%</span>
+                      <span className="text-xs font-bold text-emerald-400 shrink-0">+{meta.target_return_prcnt}%</span>
                     )}
                   </div>
-                  <div className={cn('text-[10px] font-semibold mt-0.5', isBuy ? 'text-emerald-400' : 'text-rose-400')}>
+                  <div className={cn('text-[12px] font-semibold mt-0.5', isBuy ? 'text-emerald-400' : 'text-rose-400')}>
                     {p.comment} · {p.p_status} · {p.time_frame}
                   </div>
                   {(meta.entry_price || meta.target_price || meta.stoploss_price) && (
-                    <div className="flex gap-3 mt-1.5 text-[9px] font-mono text-slate-500">
+                    <div className="flex gap-3 mt-1.5 text-[11px] font-mono text-slate-500">
                       {meta.entry_price && <span>Entry ₹{meta.entry_price}</span>}
                       {meta.target_price && <span className="text-emerald-500">Target ₹{meta.target_price}</span>}
                       {meta.stoploss_price && <span className="text-rose-500">Stop ₹{meta.stoploss_price}</span>}
@@ -387,7 +387,7 @@ const TechnicalReadTags: React.FC<{ predictions: any }> = ({ predictions }) => {
   return (
     <div className="flex flex-wrap gap-1.5 mt-3 pt-3 border-t border-slate-800/60">
       {tags.map((t, i) => (
-        <span key={i} title={t.title} className={cn('text-[9px] font-semibold px-2 py-0.5 rounded-full border', t.color)}>{t.label}</span>
+        <span key={i} title={t.title} className={cn('text-[11px] font-semibold px-2 py-0.5 rounded-full border', t.color)}>{t.label}</span>
       ))}
     </div>
   );
@@ -412,12 +412,12 @@ const MetricCategoryCard: React.FC<{
   if (present.length === 0) return null;
   return (
     <div className="glass rounded-xl p-3">
-      <div className="text-[10px] font-black text-indigo-300 uppercase tracking-widest mb-2">{title}</div>
+      <div className="text-[12px] font-bold text-indigo-300 mb-2 sentence">{title}</div>
       <div className="grid grid-cols-2 gap-2.5">
         {present.map(([label, value]) => (
           <div key={label}>
             <div className={cn('text-sm font-mono font-bold', flagBad?.(label, value) ? 'text-rose-400' : 'text-slate-100')}>{fmt(value)}</div>
-            <div className="text-[9px] text-slate-500 uppercase tracking-widest mt-0.5">{label}</div>
+            <div className="text-[11px] text-slate-500 sentence mt-0.5">{label}</div>
           </div>
         ))}
       </div>
@@ -546,7 +546,7 @@ const OwnershipTab: React.FC<{ symbol: string }> = ({ symbol }) => {
                 )}>
                   {value != null ? `${fmt(value)}%` : '—'}
                 </div>
-                <div className="text-[9px] text-slate-500 uppercase tracking-widest mt-1">{label}</div>
+                <div className="text-[11px] text-slate-500 mt-1 sentence">{label}</div>
               </div>
             ))}
           </div>
@@ -559,7 +559,7 @@ const OwnershipTab: React.FC<{ symbol: string }> = ({ symbol }) => {
         ) : (
           <div className="space-y-2 max-h-80 overflow-y-auto terminal-scrollbar">
             {insiders.map((tx: any, i: number) => (
-              <div key={i} className="flex items-center justify-between text-[11px] border-b border-slate-800/40 pb-1.5">
+              <div key={i} className="flex items-center justify-between text-[12.5px] border-b border-slate-800/40 pb-1.5">
                 <div className="min-w-0">
                   <div className="text-slate-200 truncate">{tx.person_name} <span className="text-slate-600">({tx.person_category})</span></div>
                   <div className="text-slate-600">{tx.transaction_date}</div>
@@ -592,13 +592,13 @@ const OwnershipTab: React.FC<{ symbol: string }> = ({ symbol }) => {
                       {String(row.investor_slug ?? 'investor').replace(/-/g, ' ')}
                     </span>
                     <span className={cn(
-                      'text-[9px] font-black uppercase tracking-wide shrink-0 px-1.5 py-0.5 rounded-full border',
+                      'text-[11px] font-bold sentence shrink-0 px-1.5 py-0.5 rounded-full border',
                       isNegative ? 'text-rose-400 border-rose-800/60 bg-rose-500/10' : 'text-emerald-400 border-emerald-800/60 bg-emerald-500/10'
                     )}>
                       {activity}
                     </span>
                   </div>
-                  <div className="flex flex-wrap gap-x-3 gap-y-0.5 mt-1.5 text-[10px] text-slate-500">
+                  <div className="flex flex-wrap gap-x-3 gap-y-0.5 mt-1.5 text-[12px] text-slate-500">
                     <span>Holding: <span className="text-slate-300 font-mono">{row.curr_pct_holding != null ? `${fmt(row.curr_pct_holding)}%` : '—'}</span></span>
                     <span>Change: <span className={cn('font-mono', isNegative ? 'text-rose-400' : 'text-emerald-400')}>
                       {pctChange != null ? `${pctChange >= 0 ? '+' : ''}${fmt(pctChange)}%` : '—'}
@@ -618,7 +618,7 @@ const OwnershipTab: React.FC<{ symbol: string }> = ({ symbol }) => {
         ) : (
           <div className="space-y-2 max-h-80 overflow-y-auto terminal-scrollbar">
             {institutionalDeals.map((row: any, i: number) => (
-              <div key={i} className="flex items-center justify-between text-[11px] border-b border-slate-800/40 pb-1.5">
+              <div key={i} className="flex items-center justify-between text-[12.5px] border-b border-slate-800/40 pb-1.5">
                 <div className="min-w-0">
                   <div className="text-slate-200 truncate">{row.counterparty ?? '—'}</div>
                   <div className="text-slate-600">{row.deal_date}</div>
@@ -638,7 +638,7 @@ const OwnershipTab: React.FC<{ symbol: string }> = ({ symbol }) => {
         ) : (
           <div className="space-y-2 max-h-80 overflow-y-auto terminal-scrollbar">
             {blockDeals.map((row: any, i: number) => (
-              <div key={i} className="flex items-center justify-between text-[11px] border-b border-slate-800/40 pb-1.5">
+              <div key={i} className="flex items-center justify-between text-[12.5px] border-b border-slate-800/40 pb-1.5">
                 <div className="min-w-0">
                   <div className="text-slate-200 truncate">{row.client_name ?? '—'}</div>
                   <div className="text-slate-600">{row.date} · {row.trade_type}</div>
@@ -681,7 +681,7 @@ const FnoTab: React.FC<{ symbol: string }> = ({ symbol }) => {
                 <div className="text-sm font-mono font-bold text-slate-100">
                   {typeof value === 'number' ? fmt(value) : (value ?? '—')}
                 </div>
-                <div className="text-[9px] text-slate-500 uppercase tracking-widest mt-1">{label}</div>
+                <div className="text-[11px] text-slate-500 mt-1 sentence">{label}</div>
               </div>
             ))}
           </div>
@@ -734,15 +734,15 @@ const EarningsTab: React.FC<{ symbol: string }> = ({ symbol }) => {
               <div className="flex items-center justify-between">
                 <div>
                   <span className={cn(
-                    'text-sm font-black uppercase tracking-wide',
+                    'text-sm font-bold sentence',
                     /buy/i.test(rating.finalRating) ? 'text-emerald-400' : /sell/i.test(rating.finalRating) ? 'text-rose-400' : 'text-amber-400'
                   )}>{rating.finalRating}</span>
-                  <div className="text-[10px] text-slate-500 mt-0.5">{rating.analystCount} analysts covering</div>
+                  <div className="text-[12px] text-slate-500 mt-0.5">{rating.analystCount} analysts covering</div>
                 </div>
                 {Array.isArray(rating.ratings) && (
                   <div className="flex gap-1.5">
                     {rating.ratings.map((r, i) => (
-                      <span key={i} className="text-[9px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">{r.name}: {r.value}</span>
+                      <span key={i} className="text-[11px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">{r.name}: {r.value}</span>
                     ))}
                   </div>
                 )}
@@ -752,25 +752,25 @@ const EarningsTab: React.FC<{ symbol: string }> = ({ symbol }) => {
               <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-800/60">
                 <div className="glass rounded-xl p-2.5 text-center">
                   <div className="text-sm font-mono font-bold text-rose-400">₹{fmt(priceTarget.low)}</div>
-                  <div className="text-[9px] text-slate-500 uppercase tracking-widest mt-1">Low Target</div>
+                  <div className="text-[11px] text-slate-500 mt-1 sentence">Low Target</div>
                 </div>
                 <div className="glass rounded-xl p-2.5 text-center">
                   <div className="text-sm font-mono font-bold text-slate-100">₹{fmt(priceTarget.mean)}</div>
-                  <div className="text-[9px] text-slate-500 uppercase tracking-widest mt-1">Mean Target</div>
+                  <div className="text-[11px] text-slate-500 mt-1 sentence">Mean Target</div>
                 </div>
                 <div className="glass rounded-xl p-2.5 text-center">
                   <div className="text-sm font-mono font-bold text-emerald-400">₹{fmt(priceTarget.high)}</div>
-                  <div className="text-[9px] text-slate-500 uppercase tracking-widest mt-1">High Target</div>
+                  <div className="text-[11px] text-slate-500 mt-1 sentence">High Target</div>
                 </div>
               </div>
             )}
             {hasConsensus && (
               <div className="pt-2 border-t border-slate-800/60">
-                <div className="text-[10px] text-slate-500 uppercase tracking-widest mb-1.5">Latest Consensus Mix</div>
+                <div className="text-[12px] text-slate-500 sentence mb-1.5">Latest Consensus Mix</div>
                 <div className="flex flex-wrap gap-1.5">
                   {consensus.graphData.map((series, i) => (
                     Array.isArray(series.data) && series.data.length > 0 && (
-                      <span key={i} className="text-[9px] px-1.5 py-0.5 rounded bg-indigo-500/10 text-indigo-300 border border-indigo-500/20">
+                      <span key={i} className="text-[11px] px-1.5 py-0.5 rounded bg-indigo-500/10 text-indigo-300 border border-indigo-500/20">
                         {series.name}: {series.data[series.data.length - 1]}
                       </span>
                     )
@@ -793,14 +793,14 @@ const EarningsTab: React.FC<{ symbol: string }> = ({ symbol }) => {
               ['Revenue', latestRow(forecast.revenue)],
             ] as [string, ReturnType<typeof latestRow>][]).map(([label, row]) => row && (
               <div key={label} className="glass rounded-xl p-2.5">
-                <div className="flex items-center justify-between text-[10px] text-slate-500 uppercase tracking-widest mb-1">
+                <div className="flex items-center justify-between text-[12px] text-slate-500 mb-1 sentence">
                   <span>{label}</span><span>{row.date}</span>
                 </div>
                 <div className="grid grid-cols-4 gap-2 text-center">
-                  <div><div className="text-xs font-mono font-bold text-slate-100">{row.avg}</div><div className="text-[8px] text-slate-600">Avg Est</div></div>
-                  <div><div className="text-xs font-mono font-bold text-rose-400">{row.low}</div><div className="text-[8px] text-slate-600">Low Est</div></div>
-                  <div><div className="text-xs font-mono font-bold text-emerald-400">{row.high}</div><div className="text-[8px] text-slate-600">High Est</div></div>
-                  <div><div className="text-xs font-mono font-bold text-indigo-300">{row.actual || '—'}</div><div className="text-[8px] text-slate-600">Actual</div></div>
+                  <div><div className="text-xs font-mono font-bold text-slate-100">{row.avg}</div><div className="text-[11px] text-slate-600">Avg Est</div></div>
+                  <div><div className="text-xs font-mono font-bold text-rose-400">{row.low}</div><div className="text-[11px] text-slate-600">Low Est</div></div>
+                  <div><div className="text-xs font-mono font-bold text-emerald-400">{row.high}</div><div className="text-[11px] text-slate-600">High Est</div></div>
+                  <div><div className="text-xs font-mono font-bold text-indigo-300">{row.actual || '—'}</div><div className="text-[11px] text-slate-600">Actual</div></div>
                 </div>
               </div>
             ))}
@@ -811,9 +811,9 @@ const EarningsTab: React.FC<{ symbol: string }> = ({ symbol }) => {
       {hitsMisses?.list && hitsMisses.list.length > 0 && (
         <Card title="Earnings Hits & Misses (EPS estimate track record)" icon={CalendarClock}>
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-[11px]">
+            <table className="w-full text-left text-[12.5px]">
               <thead>
-                <tr className="text-[9px] font-black uppercase tracking-widest text-slate-500 border-b border-slate-800">
+                <tr className="text-[11px] font-bold text-slate-500 border-b border-slate-800 sentence">
                   <th className="pb-2 pr-3">Quarter</th>
                   <th className="pb-2 pr-3 text-right">Actual</th>
                   <th className="pb-2 pr-3 text-right">Estimate</th>
@@ -824,11 +824,11 @@ const EarningsTab: React.FC<{ symbol: string }> = ({ symbol }) => {
                 {hitsMisses.list.map((row: any, i: number) => (
                   <tr key={i} className="font-bold">
                     <td className="py-1.5 pr-3 text-slate-300">{row.quarter}</td>
-                    <td className="py-1.5 pr-3 text-right text-white">{row.actual || '—'}</td>
+                    <td className="py-1.5 pr-3 text-right text-ink">{row.actual || '—'}</td>
                     <td className="py-1.5 pr-3 text-right text-slate-300">{row.estimates || '—'}</td>
                     <td className="py-1.5 text-right">
                       <span className={cn(
-                        'text-[9px] font-black px-2 py-0.5 rounded uppercase',
+                        'text-[11px] font-bold px-2 py-0.5 rounded sentence',
                         row.type === 'positive' ? 'bg-emerald-500/10 text-emerald-400' :
                         row.type === 'negative' ? 'bg-rose-500/10 text-rose-400' : 'bg-slate-800 text-slate-400'
                       )}>{row.type}</span>
@@ -847,12 +847,12 @@ const EarningsTab: React.FC<{ symbol: string }> = ({ symbol }) => {
             {concallTakeaways.map((c: any, i: number) => (
               <div key={i} className="glass rounded-xl p-2.5">
                 <div className="flex items-center justify-between gap-2 mb-1">
-                  <span className="text-[10px] font-black text-slate-300 uppercase tracking-widest">
+                  <span className="text-[12px] font-bold text-slate-300 sentence">
                     {c.quarter || c.fiscal_year || 'Latest concall'}
                   </span>
                   {c.tone_assessment && (
                     <span className={cn(
-                      'text-[9px] font-black px-2 py-0.5 rounded uppercase shrink-0',
+                      'text-[11px] font-bold px-2 py-0.5 rounded shrink-0 sentence',
                       /positive|bullish/i.test(c.tone_assessment) ? 'bg-emerald-500/10 text-emerald-400' :
                       /negative|bearish|cautio/i.test(c.tone_assessment) ? 'bg-rose-500/10 text-rose-400' :
                       'bg-slate-800 text-slate-400'
@@ -861,8 +861,8 @@ const EarningsTab: React.FC<{ symbol: string }> = ({ symbol }) => {
                     </span>
                   )}
                 </div>
-                <p className="text-[11px] text-slate-300 leading-relaxed">{c.key_takeaway}</p>
-                <p className="text-[9px] text-slate-600 mt-1">
+                <p className="text-[12.5px] text-slate-300 leading-relaxed">{c.key_takeaway}</p>
+                <p className="text-[11px] text-slate-600 mt-1">
                   {c.transcript_source ? `Source: ${c.transcript_source}` : ''}{c.announcement_date ? ` · ${c.announcement_date}` : ''}
                 </p>
               </div>
@@ -874,15 +874,15 @@ const EarningsTab: React.FC<{ symbol: string }> = ({ symbol }) => {
       <Card title="Corporate Actions" icon={CalendarClock} className="lg:col-span-2">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div>
-            <div className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2">MoneyControl history</div>
+            <div className="text-[12px] font-bold text-slate-500 mb-2 sentence">MoneyControl history</div>
             {!actionHistory || actionHistory.length === 0 ? (
               <div className="text-xs text-slate-500 py-4">No dividend, bonus, split or rights history on record for {symbol}.</div>
             ) : (
               <div className="space-y-1.5 max-h-72 overflow-y-auto terminal-scrollbar">
                 {actionHistory.map((a: any, i: number) => (
-                  <div key={i} className="flex items-center justify-between gap-2 text-[11px] text-slate-400 border-b border-slate-800/40 pb-1.5">
+                  <div key={i} className="flex items-center justify-between gap-2 text-[12.5px] text-slate-400 border-b border-slate-800/40 pb-1.5">
                     <div className="flex items-center gap-2 min-w-0">
-                      <span className={cn('text-[9px] px-1.5 py-0.5 rounded font-bold uppercase shrink-0', ACTION_TYPE_COLOR[a.action_type] ?? 'text-slate-400 bg-slate-500/10')}>
+                      <span className={cn('text-[11px] px-1.5 py-0.5 rounded font-bold shrink-0 sentence', ACTION_TYPE_COLOR[a.action_type] ?? 'text-slate-400 bg-slate-500/10')}>
                         {a.action_type}
                       </span>
                       <span className="font-mono text-slate-300 shrink-0">{a.record_date || '—'}</span>
@@ -891,9 +891,9 @@ const EarningsTab: React.FC<{ symbol: string }> = ({ symbol }) => {
                     {/* Cross-checked against ohlcv_adjustment_factors -- see getCorporateActionHistory's
                         crossCheck annotation and MCStockInfoPanel's identical "Verified" column. */}
                     {(a.crossCheck === 'confirmed_by_bhavcopy' || a.crossCheck === 'confirmed_via_this_source') ? (
-                      <span className="text-[9px] px-1.5 py-0.5 rounded font-bold text-emerald-400 bg-emerald-500/10 shrink-0">✓ Confirmed</span>
+                      <span className="text-[11px] px-1.5 py-0.5 rounded font-bold text-emerald-400 bg-emerald-500/10 shrink-0">✓ Confirmed</span>
                     ) : a.crossCheck === 'unconfirmed' ? (
-                      <span className="text-[9px] px-1.5 py-0.5 rounded font-bold text-amber-400 bg-amber-500/10 shrink-0">⚠ Unconfirmed</span>
+                      <span className="text-[11px] px-1.5 py-0.5 rounded font-bold text-amber-400 bg-amber-500/10 shrink-0">⚠ Unconfirmed</span>
                     ) : null}
                   </div>
                 ))}
@@ -901,7 +901,7 @@ const EarningsTab: React.FC<{ symbol: string }> = ({ symbol }) => {
             )}
           </div>
           <div>
-            <div className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2">Filed with NSE (last/next 6 months)</div>
+            <div className="text-[12px] font-bold text-slate-500 mb-2 sentence">Filed with NSE (last/next 6 months)</div>
             {!filedActions || filedActions.length === 0 ? (
               <div className="text-xs text-slate-500 py-4">No NSE-filed corporate action in this window.</div>
             ) : (
@@ -915,12 +915,12 @@ const EarningsTab: React.FC<{ symbol: string }> = ({ symbol }) => {
                     className="block p-2 bg-slate-950/50 border border-slate-800/60 rounded-lg hover:border-slate-700 transition-colors"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[9px] px-1.5 py-0.5 rounded font-bold uppercase text-emerald-400 bg-emerald-500/10 shrink-0">
+                      <span className="text-[11px] px-1.5 py-0.5 rounded font-bold text-emerald-400 bg-emerald-500/10 shrink-0 sentence">
                         {(f.category || '').split('|')[0] || 'filing'}
                       </span>
-                      <span className="text-[9px] text-slate-500 font-mono shrink-0">{f.filing_date}</span>
+                      <span className="text-[11px] text-slate-500 font-mono shrink-0">{f.filing_date}</span>
                     </div>
-                    <p className="text-[11px] text-slate-200 mt-1 leading-snug line-clamp-2">{f.headline}</p>
+                    <p className="text-[12.5px] text-slate-200 mt-1 leading-snug line-clamp-2">{f.headline}</p>
                   </a>
                 ))}
               </div>
@@ -990,14 +990,14 @@ const ScreenerChips: React.FC<{ symbol: string }> = ({ symbol }) => {
           <span
             key={`${s.id}-${i}`}
             title={s.description || s.name}
-            className={cn('px-1.5 py-0.5 rounded text-[9px] font-semibold border', SCREENER_SENTIMENT_STYLE[sentiment] ?? SCREENER_SENTIMENT_STYLE.neutral)}
+            className={cn('px-1.5 py-0.5 rounded text-[11px] font-semibold border', SCREENER_SENTIMENT_STYLE[sentiment] ?? SCREENER_SENTIMENT_STYLE.neutral)}
           >
             {s.name}
           </span>
         );
       })}
       {!showAll && screeners.length > 8 && (
-        <button onClick={() => setShowAll(true)} className="text-[9px] text-indigo-400 hover:text-indigo-300 font-semibold">
+        <button onClick={() => setShowAll(true)} className="text-[11px] text-indigo-400 hover:text-indigo-300 font-semibold">
           +{screeners.length - 8} more
         </button>
       )}
@@ -1005,83 +1005,52 @@ const ScreenerChips: React.FC<{ symbol: string }> = ({ symbol }) => {
   );
 };
 
-// ─── Header: Moneycontrol/Trendlyne-style ticker card — price, tags, screeners ───
-const StockHeaderCard: React.FC<{
+const TagsAndScreeners: React.FC<{ symbol: string }> = ({ symbol }) => {
+  const { data } = trpc.getTechnicalPredictions.useQuery({ symbol });
+  return (
+    <Card title="Flags and screeners">
+      <div className="space-y-3">
+        {data && <StockTagRow p={{ ...data, fcf_yield: (data as any).fcf_yield_approx }} />}
+        <ScreenerChips symbol={symbol} />
+        {data?.date && <p className="text-[13px] text-slate-500">Flags use data to {String(data.date)}.</p>}
+      </div>
+    </Card>
+  );
+};
+
+// ─── Header ─────────────────────────────────────────────────────────────────
+const StockHeader: React.FC<{
   symbol: string;
   stockMeta?: { name?: string; sector?: string; industry?: string } | null;
   isWatched: boolean;
   onToggleWatchlist?: (symbol: string) => void;
   userId?: string | null;
 }> = ({ symbol, stockMeta, isWatched, onToggleWatchlist, userId }) => {
-  const { data: quote, dataUpdatedAt: quoteUpdatedAt } = trpc.getLiveStockQuote.useQuery({ symbol }, { enabled: !!symbol, refetchInterval: 30_000, retry: false });
-  const { data: predictions } = trpc.getTechnicalPredictions.useQuery({ symbol }, { enabled: !!symbol });
-  const { data: unifiedScore, dataUpdatedAt } = trpc.getUnifiedScoreForSymbol.useQuery({ symbol }, { enabled: !!symbol });
-  const { data: fundamentals } = trpc.getStockFundamentals.useQuery({ symbol }, { enabled: !!symbol });
-
-  const tagData = predictions ? { ...predictions, fcf_yield: (predictions as any).fcf_yield_approx } : {};
-  const isUp = quote?.changePct == null ? null : quote.changePct >= 0;
-
+  const { data: quote, dataUpdatedAt } = trpc.getLiveStockQuote.useQuery({ symbol }, { enabled: !!symbol, refetchInterval: 30_000, retry: false });
+  const change = quote?.changePct;
   return (
-    <div className="rounded-2xl border border-slate-800 bg-gradient-to-br from-slate-900/80 to-slate-950/60 p-4 space-y-3">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2 flex-wrap">
-            <h2 className="text-xl font-black text-slate-100 tracking-tight">{symbol}</h2>
-            <ConvictionPill level={unifiedScore?.conviction_level} />
-            {unifiedScore?.timeframe && (
-              <span className="text-[9px] text-slate-500 uppercase tracking-widest">{unifiedScore.timeframe.replace('_', ' ')}</span>
-            )}
-          </div>
-          <div className="flex items-center gap-1.5 text-xs text-slate-400 mt-0.5">
-            <Building2 className="w-3 h-3 text-slate-600" />
-            <span>{stockMeta?.name ?? '—'}</span>
-            {stockMeta?.sector && <span className="text-slate-600">· {stockMeta.sector}</span>}
-            {fundamentals?.market_cap != null && (
-              <span className="text-slate-600">· Mkt Cap ₹{fmt(fundamentals.market_cap, 0)} Cr</span>
-            )}
-          </div>
-        </div>
-
-        <div className="flex items-center gap-3">
-          {quote?.price != null && (
-            <div className="text-right">
-              <div className="text-xl font-black font-mono text-slate-100">₹{fmt(quote.price, 2)}</div>
-              <div className={cn('flex items-center justify-end gap-1 text-xs font-bold', isUp == null ? 'text-slate-400' : isUp ? 'text-emerald-400' : 'text-rose-400')}>
-                {isUp != null && (isUp ? <ArrowUpRight className="w-3 h-3" /> : <ArrowDownRight className="w-3 h-3" />)}
-                {fmt(quote.change, 2)} ({fmt(quote.changePct, 2)}%)
-              </div>
-              <PriceFreshnessBadge updatedAt={quoteUpdatedAt} thresholdMs={90_000} label="price" className="block mt-0.5" />
-            </div>
-          )}
-          {onToggleWatchlist && (
-            <button
-              onClick={() => onToggleWatchlist(symbol)}
-              className="p-2 rounded-lg glass hover:bg-indigo-500/10"
-              title={isWatched ? 'Remove from watchlist' : 'Add to watchlist'}
-            >
-              {isWatched ? <Star className="w-4 h-4 text-amber-400 fill-amber-400" /> : <StarOff className="w-4 h-4 text-slate-500" />}
-            </button>
-          )}
-          <AddToPortfolioButton symbol={symbol} currentPrice={quote?.price} userId={userId} variant="pill" />
-        </div>
+    <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+      <div className="min-w-0">
+        <h1 className="v1-title-page">{quote?.name ?? stockMeta?.name ?? symbol}</h1>
+        <p className="mt-1 text-[15px] text-slate-400">{[symbol, stockMeta?.industry ?? stockMeta?.sector].filter(Boolean).join(', ')}</p>
       </div>
-
-      {unifiedScore?.trade_reasoning && (
-        <p className="text-[11px] text-slate-400 leading-relaxed border-t border-slate-800/60 pt-2">
-          <span className="text-indigo-400 font-semibold">Why: </span>{unifiedScore.trade_reasoning}
-          {unifiedScore.engine_coverage_count != null && (
-            // unified_recommendations.computed_at (the ranker's real generation time), not
-            // dataUpdatedAt (react-query's client fetch time) -- the latter always reads "just
-            // now" as long as the tab stays open, even when the underlying ranker run is days
-            // stale (data-honesty-review, 2026-08-14).
-            <span className="text-slate-600 ml-1.5">({unifiedScore.engine_coverage_count}/7 engines · {relativeFromNow(unifiedScore.computed_at ?? dataUpdatedAt)})</span>
-          )}
-        </p>
+      {quote?.price != null && (
+        <div>
+          <div className="flex items-baseline gap-3">
+            <span className="text-[30px] leading-none font-bold text-ink" style={{ letterSpacing: '-0.02em' }}>₹{formatNumber(quote.price)}</span>
+            <span className={cn('text-base font-semibold', change == null ? 'text-slate-400' : change > 0 ? 'text-emerald-400' : change < 0 ? 'text-rose-400' : 'text-slate-400')}>{formatPct(change)}</span>
+          </div>
+          <PriceFreshnessBadge updatedAt={dataUpdatedAt} thresholdMs={90_000} label="Price fetched" className="block mt-1.5 !text-[13px]" />
+        </div>
       )}
-
-      <StockTagRow p={tagData} className="border-t border-slate-800/60 pt-2" />
-      {predictions?.date && <p className="text-[9px] text-slate-500">Technical feature snapshot: {String(predictions.date)}</p>}
-      <ScreenerChips symbol={symbol} />
+      <div className="flex items-center gap-2">
+        <AddToPortfolioButton symbol={symbol} currentPrice={quote?.price} userId={userId} variant="pill" />
+        {onToggleWatchlist && (
+          <button type="button" onClick={() => onToggleWatchlist(symbol)} aria-pressed={isWatched} className="v1-btn-secondary">
+            <Star className={cn('w-4 h-4', isWatched && 'fill-amber-500 text-amber-500')} aria-hidden="true" />{isWatched ? 'Watching' : 'Watch'}
+          </button>
+        )}
+      </div>
     </div>
   );
 };
@@ -1108,43 +1077,36 @@ export const StockIntelligencePage: React.FC<StockIntelligencePageProps> = ({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <V4QuickNav />
-        <div className="ml-auto">
-          <SymbolSearch onSelect={setSymbol} />
-        </div>
-      </div>
 
       {!symbol ? (
-        <div className="v1-card p-16 text-center text-slate-400 text-sm font-data">
-          Search for a stock above to view its full intelligence profile.
+        <div className="v1-card px-6 py-14 flex flex-col items-center gap-5 text-center">
+          <div><h1 className="v1-title-page">Look up a stock</h1><p className="mt-1.5 text-[15px] text-slate-400 max-w-[52ch]">See its price, our plan, the reasons for and against, who owns it and what brokers say, on one page.</p></div>
+          <SymbolSearch onSelect={setSymbol} />
         </div>
       ) : (
         <>
-          <StockHeaderCard symbol={symbol} stockMeta={stockMeta} isWatched={isWatched} onToggleWatchlist={onToggleWatchlist} userId={userId} />
+          <StockHeader symbol={symbol} stockMeta={stockMeta} isWatched={isWatched} onToggleWatchlist={onToggleWatchlist} userId={userId} />
 
-          <div className="flex gap-1 overflow-x-auto terminal-scrollbar border-b border-slate-800/60 pb-1">
-            {TABS.map((t) => {
-              const Icon = t.icon;
-              const active = tab === t.id;
-              return (
-                <button
-                  key={t.id}
-                  onClick={() => setTab(t.id)}
-                  className={cn(
-                    'flex items-center gap-1.5 px-3 py-2 rounded-t-lg text-xs font-bold whitespace-nowrap transition-colors',
-                    active ? 'bg-indigo-600/15 text-indigo-300 border-b-2 border-indigo-500' : 'text-slate-500 hover:text-slate-300'
-                  )}
-                >
-                  <Icon className="w-3.5 h-3.5" />
-                  {t.label}
-                </button>
-              );
-            })}
-          </div>
+          <nav aria-label="Stock sections" className="flex gap-6 overflow-x-auto hide-scrollbar border-b border-slate-700">
+            {TABS.map(t => (
+              <button key={t.id} type="button" onClick={() => setTab(t.id)} aria-current={tab === t.id ? 'true' : undefined}
+                className={cn('min-h-11 text-[15px] whitespace-nowrap border-b-2 -mb-px', tab === t.id ? 'border-indigo-500 font-semibold text-ink' : 'border-transparent text-slate-400 hover:text-ink')}>
+                {t.label}
+              </button>
+            ))}
+          </nav>
 
           <div>
-            {tab === 'overview' && <OverviewTab symbol={symbol} sector={stockMeta?.sector} />}
+            {tab === 'overview' && (
+              <div className="space-y-8">
+                <StockSummary symbol={symbol} name={stockMeta?.name ?? symbol} />
+                <section className="space-y-4">
+                  <h2 className="v1-title-section">More detail</h2>
+                  <OverviewTab symbol={symbol} sector={stockMeta?.sector} />
+                  <TagsAndScreeners symbol={symbol} />
+                </section>
+              </div>
+            )}
             {tab === 'technicals' && <TechnicalsTab symbol={symbol} />}
             {tab === 'fundamentals' && <FundamentalsTab symbol={symbol} />}
             {tab === 'ownership' && <OwnershipTab symbol={symbol} />}

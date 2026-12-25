@@ -69,7 +69,7 @@ export default function ExportPortfolioView() {
             <div key={p.symbol} className="v1-card p-4 flex flex-col justify-between">
               <div className="flex justify-between items-start">
                 <div>
-                  <span className="font-bold text-white font-display text-base tracking-wide">{p.symbol}</span>
+                  <span className="font-bold text-ink font-display text-base">{p.symbol}</span>
                   <p className="text-xs text-slate-400 font-data mt-0.5">Vol {p.volPct?.toFixed?.(2)}%</p>
                 </div>
                 <div className="text-right">
@@ -85,7 +85,7 @@ export default function ExportPortfolioView() {
       {stats && (
         <div className="v1-card p-5">
           <h3 className="v1-title-card mb-3">Backtest Summary</h3>
-          <pre className="text-xs text-slate-300 font-data bg-black/40 p-4 rounded-lg border border-white/10 overflow-auto max-h-80">{JSON.stringify(stats, null, 2)}</pre>
+          <pre className="text-xs text-slate-300 font-data bg-slate-900 p-4 rounded-lg border border-ink/10 overflow-auto max-h-80">{JSON.stringify(stats, null, 2)}</pre>
         </div>
       )}
     </div>

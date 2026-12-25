@@ -73,7 +73,7 @@ export function DataTable<T extends Record<string, unknown>>({
           <input
             type="text" placeholder="Search..." value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-8 pr-3 py-1.5 text-[11px] font-mono rounded-[var(--bsi-radius-sm)] bg-[var(--bsi-surface-1)] border border-[var(--bsi-border)] placeholder-[var(--bsi-text-caption)] text-[var(--bsi-text-secondary)] focus:outline-none focus:border-[var(--bsi-accent)] transition-colors"
+            className="w-full pl-8 pr-3 py-1.5 text-[12.5px] font-mono rounded-[var(--bsi-radius-sm)] bg-[var(--bsi-surface-1)] border border-[var(--bsi-border)] placeholder-[var(--bsi-text-caption)] text-[var(--bsi-text-secondary)] focus:outline-none focus:border-[var(--bsi-accent)] transition-colors"
           />
         </div>
       )}
@@ -85,7 +85,7 @@ export function DataTable<T extends Record<string, unknown>>({
                 <th
                   key={col.key}
                   className={cn(
-                    'text-left text-[9px] font-semibold text-[var(--bsi-text-caption)] uppercase tracking-wider',
+                    'text-left text-[11px] font-semibold text-[var(--bsi-text-caption)] sentence',
                     dense ? 'px-3 py-1.5' : 'px-3 py-2.5',
                     col.align === 'center' && 'text-center', col.align === 'right' && 'text-right',
                     col.sortable && 'cursor-pointer select-none', col.className,
@@ -124,7 +124,7 @@ export function DataTable<T extends Record<string, unknown>>({
                       <td
                         key={col.key}
                         className={cn(
-                          'text-[11px] text-[var(--bsi-text-secondary)] font-mono',
+                          'text-[12.5px] text-[var(--bsi-text-secondary)] font-mono',
                           dense ? 'px-3 py-1.5' : 'px-3 py-2.5',
                           col.align === 'center' && 'text-center', col.align === 'right' && 'text-right',
                         )}
@@ -147,8 +147,7 @@ export function DataTable<T extends Record<string, unknown>>({
       </div>
       {!isLoading && filteredData.length === 0 && (
         <div className="flex flex-col items-center justify-center gap-3 py-12 text-center mt-2">
-          <div className="text-3xl text-[var(--bsi-text-caption)]">📊</div>
-          <p className="text-[11px] text-[var(--bsi-text-caption)]">{emptyMessage}</p>
+          <p className="text-[12.5px] text-[var(--bsi-text-caption)]">{emptyMessage}</p>
         </div>
       )}
     </div>

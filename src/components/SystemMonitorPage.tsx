@@ -102,14 +102,14 @@ function ScriptCard({ script, onTrigger, triggering }: {
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <CatIcon className="w-4 h-4 text-slate-500 shrink-0" />
-          <span className="text-sm font-semibold text-white whitespace-normal break-words leading-tight">{script.label}</span>
+          <span className="text-sm font-semibold text-ink whitespace-normal break-words leading-tight">{script.label}</span>
           {script.critical && (
-            <span className="v1-badge text-[9px] bg-indigo-900/60 border-indigo-700/40 text-indigo-300 font-display uppercase tracking-wider shrink-0">
+            <span className="v1-badge text-[11px] bg-indigo-900/60 border-indigo-700/40 text-indigo-300 font-display shrink-0 sentence">
               Critical
             </span>
           )}
         </div>
-        <span className={`v1-badge text-[11px] shrink-0 ${state.bg} ${state.border} ${state.color}`}>
+        <span className={`v1-badge text-[12.5px] shrink-0 ${state.bg} ${state.border} ${state.color}`}>
           <StateIcon className={`w-3 h-3 ${script.runState === 'running' ? 'animate-spin' : ''}`} />
           {state.label}
         </span>
@@ -122,7 +122,7 @@ function ScriptCard({ script, onTrigger, triggering }: {
       {Object.keys(script.stats).length > 0 && (
         <div className="flex flex-wrap gap-x-4 gap-y-1">
           {Object.entries(script.stats).map(([k, v]) => (
-            <div key={k} className="text-[11px]">
+            <div key={k} className="text-[12.5px]">
               <span className="text-slate-500 capitalize">{k}: </span>
               <span className="text-slate-200 font-data font-semibold">{String(v ?? '—')}</span>
             </div>
@@ -132,21 +132,21 @@ function ScriptCard({ script, onTrigger, triggering }: {
 
       {/* Error */}
       {script.error && (
-        <div className="text-[11px] text-rose-400 bg-rose-900/20 rounded px-2 py-1 font-data whitespace-pre-wrap break-words leading-snug">
+        <div className="text-[12.5px] text-rose-400 bg-rose-900/20 rounded px-2 py-1 font-data whitespace-pre-wrap break-words leading-snug">
           {script.error}
         </div>
       )}
 
       {script.disabledReason && (
-        <div className="text-[11px] text-slate-300 bg-slate-800/70 rounded px-2 py-1 font-data whitespace-pre-wrap break-words leading-snug">
+        <div className="text-[12.5px] text-slate-300 bg-slate-800/70 rounded px-2 py-1 font-data whitespace-pre-wrap break-words leading-snug">
           {script.disabledReason}
         </div>
       )}
 
       {/* Footer */}
       <div className="flex items-end justify-between mt-auto pt-1 border-t border-slate-800">
-        <div className="flex flex-col gap-0.5 text-[10px]">
-          <div className="flex items-center gap-1 text-[11px] text-slate-400">
+        <div className="flex flex-col gap-0.5 text-[12px]">
+          <div className="flex items-center gap-1 text-[12.5px] text-slate-400">
             <Clock className="w-3 h-3" />
             <span className="font-semibold text-slate-200">{relTime(script.lastRunAt)}</span>
             <span className="text-slate-600">·</span>
@@ -163,13 +163,13 @@ function ScriptCard({ script, onTrigger, triggering }: {
             Runs: <span className="text-slate-400 font-data">{script.runCount ?? 0}</span>
             {' '}· Fails: <span className="text-slate-400 font-data">{script.failCount ?? 0}</span>
           </div>
-          <div className="text-[10px] text-slate-600 whitespace-normal break-words">{script.schedule}</div>
+          <div className="text-[12px] text-slate-600 whitespace-normal break-words">{script.schedule}</div>
         </div>
 
         <button
           onClick={() => onTrigger(script.id)}
           disabled={isRunning || isDisabled}
-          className="v1-btn-primary text-[11px] gap-1.5 px-3 py-1.5"
+          className="v1-btn-primary text-[12.5px] gap-1.5 px-3 py-1.5"
         >
           {isRunning
             ? <RefreshCw className="w-3 h-3 animate-spin" />
@@ -247,7 +247,7 @@ export default function SystemMonitorPage() {
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-[10px] text-slate-600">
+          <span className="text-[12px] text-slate-600">
             Updated {dataUpdatedAt ? relTime(new Date(dataUpdatedAt).toISOString()) : '—'}
           </span>
           <button onClick={() => refetch()} className="v1-btn-icon" title="Refresh">
@@ -296,7 +296,7 @@ export default function SystemMonitorPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-800 text-[10px] text-slate-500 font-display uppercase tracking-wider">
+                <tr className="border-b border-slate-800 text-[12px] text-slate-500 font-display sentence">
                   <th className="py-2 pr-3">Job</th>
                   <th className="py-2 pr-3">Category</th>
                   <th className="py-2 pr-3">Configured Schedule</th>
@@ -309,13 +309,13 @@ export default function SystemMonitorPage() {
                   const state = STATE_CONFIG[s.runState];
                   const MatrixStateIcon = state.icon;
                   return (
-                    <tr key={`matrix-${s.id}`} className="border-b border-slate-900/60 text-[11px] text-slate-300">
-                      <td className="py-2 pr-3 font-semibold text-white whitespace-normal break-words">{s.label}</td>
+                    <tr key={`matrix-${s.id}`} className="border-b border-slate-900/60 text-[12.5px] text-slate-300">
+                      <td className="py-2 pr-3 font-semibold text-ink whitespace-normal break-words">{s.label}</td>
                       <td className="py-2 pr-3 text-slate-400">{s.category}</td>
                       <td className="py-2 pr-3 text-slate-400 whitespace-normal break-words">{s.schedule}</td>
                       <td className="py-2 pr-3 text-indigo-300 whitespace-normal break-words">{fmtIstSchedule(s.nextScheduledAt ?? null)}</td>
                       <td className="py-2 pr-3">
-                        <span className={`v1-badge text-[10px] ${state.bg} ${state.border} ${state.color}`}>
+                        <span className={`v1-badge text-[12px] ${state.bg} ${state.border} ${state.color}`}>
                           <MatrixStateIcon className={`w-3 h-3 ${s.runState === 'running' ? 'animate-spin' : ''}`} />
                           {state.label}
                         </span>
@@ -378,12 +378,12 @@ export default function SystemMonitorPage() {
             { time: 'Sat 6:00-8:30 AM / Sun 10:30 AM IST', scripts: 'Fundamentals + NSE master sync (Sat), ML Weekly Retrain + Strategy Optimizer (Sun)' },
           ].map(({ time, scripts }) => (
             <div key={time} className="space-y-1">
-              <div className="text-[11px] font-semibold text-indigo-400">{time}</div>
-              <div className="text-[11px] text-slate-400">{scripts}</div>
+              <div className="text-[12.5px] font-semibold text-indigo-400">{time}</div>
+              <div className="text-[12.5px] text-slate-400">{scripts}</div>
             </div>
           ))}
         </div>
-        <p className="mt-3 text-[10px] text-slate-600">
+        <p className="mt-3 text-[12px] text-slate-600">
           On a mid-week trading holiday, the daily pipeline (Outcome Resolver → ML Daily Ops → Unified Ranker)
           runs early instead (~7:10 AM IST) and every other job above skips its normal run for the day — the
           exchange never opened, so there is nothing new to fetch or re-score.

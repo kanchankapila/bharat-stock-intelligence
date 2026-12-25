@@ -1,14 +1,14 @@
 import React, { useMemo, useState } from 'react';
-import { Bell, CheckCircle2, AlertTriangle, RefreshCw, Search, Target, ShieldAlert } from 'lucide-react';
+import { CheckCircle2, AlertTriangle, RefreshCw, Search, Target, ShieldAlert } from 'lucide-react';
 import { trpc } from '../lib/trpc';
 
-const FONT_FAMILY_DISPLAY = "'Archivo', sans-serif";
-const FONT_FAMILY_MONO = "'IBM Plex Mono', monospace";
+const FONT_FAMILY_DISPLAY = "var(--font-sans)";
+const FONT_FAMILY_MONO = "var(--font-data)";
 
-const amber = '#f97316';
-const emerald = '#22c55e';
-const rose = '#ef4444';
-const hold = '#eab308';
+const amber = '#b4531a';
+const emerald = '#15794c';
+const rose = '#bd3529';
+const hold = '#9a620f';
 
 const KpiChip: React.FC<{
   label: string;
@@ -19,11 +19,10 @@ const KpiChip: React.FC<{
   icon?: React.ReactNode;
 }> = ({ label, value, sub, up, accent = amber, icon }) => (
   <div
-    className="glass shadow-[0_4px_20px_rgba(0,0,0,0.02)] border border-slate-800/50 border-t-2"
+    className="glass border border-slate-800/50"
     style={{
       flex: 1,
       minWidth: 180,
-      borderTopColor: accent,
       borderRadius: 10,
       padding: '12px 16px',
       display: 'flex',
@@ -35,24 +34,22 @@ const KpiChip: React.FC<{
       className="flex items-center gap-1.5"
       style={{
         fontFamily: FONT_FAMILY_DISPLAY,
-        fontSize: 9,
-        color: '#64748b',
-        letterSpacing: 3,
-        textTransform: 'uppercase',
+        fontSize: 11,
+        color: '#5a6973',
       }}
     >
       {icon}
       {label}
     </div>
-    <div style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 18, fontWeight: 700, color: '#f8fafc', letterSpacing: -0.5 }}>
+    <div style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 18, fontWeight: 700, color: '#13212b', letterSpacing: -0.5 }}>
       {value}
     </div>
     {sub !== undefined && (
       <div
         style={{
           fontFamily: FONT_FAMILY_MONO,
-          fontSize: 10,
-          color: up === true ? emerald : up === false ? rose : '#64748b',
+          fontSize: 12,
+          color: up === true ? emerald : up === false ? rose : '#5a6973',
         }}
       >
         {sub}
@@ -65,20 +62,16 @@ const SectionLabel: React.FC<{ children: React.ReactNode }> = ({ children }) => 
   <div
     style={{
       fontFamily: FONT_FAMILY_DISPLAY,
-      fontSize: 9,
+      fontSize: 11,
       fontWeight: 700,
-      color: '#64748b',
-      letterSpacing: 4,
-      textTransform: 'uppercase',
+      color: '#5a6973',
       marginBottom: 10,
       display: 'flex',
       alignItems: 'center',
       gap: 6,
     }}
   >
-    <span style={{ display: 'inline-block', width: 16, height: 1, background: '#64748b' }} />
     {children}
-    <span style={{ display: 'inline-block', flex: 1, height: 1, background: 'rgba(255,255,255,0.04)' }} />
   </div>
 );
 
@@ -102,23 +95,23 @@ const PlanOutcomeTable: React.FC<{ title: string; rows?: PlanOutcome[] }> = ({ t
   <div className="glass border border-slate-800/50" style={{ borderRadius: 10, padding: '12px 16px' }}>
     <SectionLabel>{title}</SectionLabel>
     {!rows ? (
-      <div className="text-slate-500" style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 11 }}>Loading…</div>
+      <div className="text-slate-500" style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 12.5 }}>Loading…</div>
     ) : rows.length === 0 ? (
-      <div className="text-slate-500" style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 11 }}>No positions watched in this window.</div>
+      <div className="text-slate-500" style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 12.5 }}>No positions watched in this window.</div>
     ) : (
-      <table className="w-full text-left border-collapse" style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 11 }}>
+      <table className="w-full text-left border-collapse" style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 12.5 }}>
         <thead>
-          <tr className="border-b border-slate-800/80 text-slate-500" style={{ fontSize: 10 }}>
-            <th className="py-1.5 pr-2">TIMEFRAME</th>
-            <th className="py-1.5 pr-2 text-right" title="One per stock while its plan is open: daily re-issues of an open Buy are the same position">POSITIONS</th>
-            <th className="py-1.5 pr-2 text-right">TARGET</th>
-            <th className="py-1.5 pr-2 text-right">STOP</th>
-            <th className="py-1.5 pr-2 text-right" title="Trailing stop fired at or above entry: a protected exit, not a stop-loss">TRAIL</th>
-            <th className="py-1.5 pr-2 text-right" title="Target and stop in the same 15-minute tick: order unknown">BOTH</th>
-            <th className="py-1.5 pr-2 text-right">NO LEVEL</th>
-            <th className="py-1.5 pr-2 text-right">SUCCESS</th>
-            <th className="py-1.5 pr-2 text-right">BREAK-EVEN</th>
-            <th className="py-1.5 text-right" title="Mean net return of graded plans (next-open fill, after costs)">NET/PLAN</th>
+          <tr className="border-b border-slate-800/80 text-slate-500" style={{ fontSize: 12 }}>
+            <th className="py-1.5 pr-2">Timeframe</th>
+            <th className="py-1.5 pr-2 text-right" title="One per stock while its plan is open: daily re-issues of an open Buy are the same position">Positions</th>
+            <th className="py-1.5 pr-2 text-right">Target</th>
+            <th className="py-1.5 pr-2 text-right">Stop</th>
+            <th className="py-1.5 pr-2 text-right" title="Trailing stop fired at or above entry: a protected exit, not a stop-loss">Trail</th>
+            <th className="py-1.5 pr-2 text-right" title="Target and stop in the same 15-minute tick: order unknown">Both</th>
+            <th className="py-1.5 pr-2 text-right">No level</th>
+            <th className="py-1.5 pr-2 text-right">Success</th>
+            <th className="py-1.5 pr-2 text-right">Break-even</th>
+            <th className="py-1.5 text-right" title="Mean net return of graded plans (next-open fill, after costs)">Net/plan</th>
           </tr>
         </thead>
         <tbody>
@@ -135,11 +128,11 @@ const PlanOutcomeTable: React.FC<{ title: string; rows?: PlanOutcome[] }> = ({ t
                 <td className="py-1.5 pr-2 text-right text-slate-400">
                   {r.neither} <span className="text-slate-600">({r.plans ? Math.round((r.neither / r.plans) * 100) : 0}%)</span>
                 </td>
-                <td className="py-1.5 pr-2 text-right" style={{ color: r.successPct == null ? '#64748b' : below ? rose : emerald }}>
+                <td className="py-1.5 pr-2 text-right" style={{ color: r.successPct == null ? '#5a6973' : below ? rose : emerald }}>
                   {r.successPct != null ? `${r.successPct.toFixed(1)}%` : '—'}
                 </td>
                 <td className="py-1.5 pr-2 text-right text-slate-300">{r.breakEvenPct != null ? `${r.breakEvenPct.toFixed(1)}%` : '—'}</td>
-                <td className="py-1.5 text-right" style={{ color: r.avgNetReturnPct == null ? '#64748b' : r.avgNetReturnPct > 0 ? emerald : rose }}
+                <td className="py-1.5 text-right" style={{ color: r.avgNetReturnPct == null ? '#5a6973' : r.avgNetReturnPct > 0 ? emerald : rose }}
                     title={`${r.graded} graded positions`}>
                   {r.avgNetReturnPct != null ? `${r.avgNetReturnPct > 0 ? '+' : ''}${r.avgNetReturnPct.toFixed(2)}%` : '—'}
                 </td>
@@ -196,21 +189,17 @@ export const TelegramAlertsPage: React.FC<TelegramAlertsPageProps> = ({ onSelect
   const windowLabel = days === 0 ? 'All time' : days === 1 ? 'Today (IST)' : `Last ${days} days (IST)`;
 
   return (
-    <div style={{ padding: '12px 16px', background: 'transparent', minHeight: '100vh' }}>
+    <div className="v1-page">
       {/* Header */}
       <div
-        className="glass border border-slate-800/50 border-t-2 mb-3 flex flex-wrap items-center justify-between gap-3"
-        style={{ borderTopColor: amber, borderRadius: 10, padding: '14px 16px' }}
+        className="glass border border-slate-800/50 mb-3 flex flex-wrap items-center justify-between gap-3"
+        style={{ borderRadius: 10, padding: '14px 16px' }}
       >
         <div>
-          <div className="v1-data-label text-orange-500 tracking-[0.2em] mb-1 flex items-center gap-2">
-            <Bell size={12} />
-            15-MINUTE PLAN LEVEL MONITOR
-          </div>
           <h1 className="v1-title-page">
             Target &amp; Stop-Loss Hit Tracker
           </h1>
-          <p style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 11, color: '#94a3b8', marginTop: 2 }}>
+          <p style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 12.5, color: '#4a5a65', marginTop: 2 }}>
             Scoring-engine plans from generation to target reached or stop hit, one row per position. These touches are
             recorded, not sent: Telegram carries the published Best Picks plans (dispatch feed, right).
           </p>
@@ -227,7 +216,7 @@ export const TelegramAlertsPage: React.FC<TelegramAlertsPageProps> = ({ onSelect
               <button
                 key={opt.val}
                 onClick={() => setDays(opt.val)}
-                style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 11 }}
+                style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 12.5 }}
                 className={`px-2.5 py-1 rounded-md transition-colors ${
                   days === opt.val ? 'bg-orange-500/20 text-orange-400 border border-orange-500/40' : 'text-slate-400 hover:text-slate-200'
                 }`}
@@ -240,8 +229,8 @@ export const TelegramAlertsPage: React.FC<TelegramAlertsPageProps> = ({ onSelect
           <button
             onClick={() => refetch()}
             disabled={isFetching}
-            style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 11 }}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900/70 border border-slate-800 text-slate-300 hover:text-white hover:border-slate-700 transition-colors"
+            style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 12.5 }}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900/70 border border-slate-800 text-slate-300 hover:text-ink hover:border-slate-700 transition-colors"
           >
             <RefreshCw size={12} className={isFetching ? 'animate-spin' : ''} />
             Refresh
@@ -277,7 +266,7 @@ export const TelegramAlertsPage: React.FC<TelegramAlertsPageProps> = ({ onSelect
         <PlanOutcomeTable title={`Position outcomes · ${windowLabel}`} rows={data?.timeframes} />
         <PlanOutcomeTable title="Position outcomes · today's session" rows={data?.todayTimeframes} />
       </div>
-      <p className="mb-3 text-slate-500" style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 10 }}>
+      <p className="mb-3 text-slate-500" style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 12 }}>
         Plans are logged about 20:30 IST and watched on 15-min bars from the next session's open, so a plan made today
         appears here tomorrow. A stock's long-term Buy is re-issued daily while it stays a Buy; those re-issues are the
         same position, counted once from the first plan until it stops, reaches target or is graded. Success = target
@@ -294,8 +283,8 @@ export const TelegramAlertsPage: React.FC<TelegramAlertsPageProps> = ({ onSelect
       <div className="grid grid-cols-1 xl:grid-cols-[1fr_360px] gap-3 [&>*]:min-w-0">
         {/* Left: Alerted Recommendations Table */}
         <div
-          className="glass border border-slate-800/50 border-t-2"
-          style={{ borderTopColor: emerald, borderRadius: 10, padding: '14px 16px' }}
+          className="glass border border-slate-800/50"
+          style={{ borderRadius: 10, padding: '14px 16px' }}
         >
           <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
             <SectionLabel>Plan level touches (15-min bars) · one row per position</SectionLabel>
@@ -305,9 +294,9 @@ export const TelegramAlertsPage: React.FC<TelegramAlertsPageProps> = ({ onSelect
                   <button
                     key={f}
                     onClick={() => setOutcomeFilter(f)}
-                    style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 10 }}
+                    style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 12 }}
                     className={`px-2 py-0.5 rounded transition-colors ${
-                      outcomeFilter === f ? 'bg-slate-700 text-white' : 'text-slate-400 hover:text-slate-200'
+                      outcomeFilter === f ? 'bg-slate-700 text-ink' : 'text-slate-400 hover:text-slate-200'
                     }`}
                   >
                     {f === 'ALL' ? 'All' : f === 'TARGET' ? 'Target' : f === 'STOP' ? 'Stop' : f === 'TRAIL' ? 'Trail' : 'Both'}
@@ -320,7 +309,7 @@ export const TelegramAlertsPage: React.FC<TelegramAlertsPageProps> = ({ onSelect
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Filter symbol..."
-                  style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 11 }}
+                  style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 12.5 }}
                   className="pl-7 pr-2.5 py-1 rounded-lg bg-slate-900/70 border border-slate-800 text-slate-200 placeholder:text-slate-500 focus:outline-none focus:border-orange-500/50 w-36"
                 />
               </div>
@@ -328,35 +317,35 @@ export const TelegramAlertsPage: React.FC<TelegramAlertsPageProps> = ({ onSelect
           </div>
 
           {isLoading ? (
-            <div className="py-12 text-center text-slate-400" style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 12 }}>
+            <div className="py-12 text-center text-slate-400" style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 13 }}>
               Loading 15-minute plan level history…
             </div>
           ) : filteredAlerts.length === 0 ? (
-            <div className="py-12 text-center text-slate-500" style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 12 }}>
+            <div className="py-12 text-center text-slate-500" style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 13 }}>
               No 15-minute target or stop touches found for this filter.
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse" style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 11 }}>
+              <table className="w-full text-left border-collapse" style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 12.5 }}>
                 <thead>
-                  <tr className="border-b border-slate-800/80 text-slate-500" style={{ fontSize: 10 }}>
-                    <th className="py-2 pr-3">STOCK</th>
-                    <th className="py-2 pr-3">REC GENERATED (IST)</th>
-                    <th className="py-2 pr-3">HIT TIME (IST)</th>
-                    <th className="py-2 pr-3">RESULT</th>
-                    <th className="py-2 pr-3 text-right">ENTRY</th>
-                    <th className="py-2 pr-3 text-right">EFF. STOP</th>
-                    <th className="py-2 text-right">TARGET</th>
+                  <tr className="border-b border-slate-800/80 text-slate-500" style={{ fontSize: 12 }}>
+                    <th className="py-2 pr-3">Stock</th>
+                    <th className="py-2 pr-3">Rec generated (IST)</th>
+                    <th className="py-2 pr-3">Hit time (IST)</th>
+                    <th className="py-2 pr-3">Result</th>
+                    <th className="py-2 pr-3 text-right">Entry</th>
+                    <th className="py-2 pr-3 text-right">Effective stop</th>
+                    <th className="py-2 text-right">Target</th>
                   </tr>
                 </thead>
                 <tbody>
                   {filteredAlerts.map((r) => {
                     const effectiveStop = r.trailingStop ?? r.stopLoss;
                     const badge = {
-                      TARGET: { color: emerald, bg: 'rgba(34,197,94,0.12)', text: 'TARGET REACHED' },
-                      STOP: { color: rose, bg: 'rgba(239,68,68,0.12)', text: 'STOP HIT' },
-                      TRAIL: { color: amber, bg: 'rgba(249,115,22,0.12)', text: 'TRAILED ≥ ENTRY' },
-                      BOTH: { color: hold, bg: 'rgba(234,179,8,0.12)', text: 'BOTH SAME TICK' },
+                      TARGET: { color: emerald, bg: 'rgba(21,121,76,0.12)', text: 'TARGET REACHED' },
+                      STOP: { color: rose, bg: 'rgba(189,53,41,0.12)', text: 'STOP HIT' },
+                      TRAIL: { color: amber, bg: 'rgba(180,83,26,0.12)', text: 'TRAILED ≥ ENTRY' },
+                      BOTH: { color: hold, bg: 'rgba(154,98,15,0.12)', text: 'BOTH SAME TICK' },
                     }[r.hitKind];
                     const badgeColor = badge.color;
                     const badgeBg = badge.bg;
@@ -374,7 +363,7 @@ export const TelegramAlertsPage: React.FC<TelegramAlertsPageProps> = ({ onSelect
                           >
                             {r.symbol}
                           </button>
-                          <div className="text-[10px] text-slate-500">
+                          <div className="text-[12px] text-slate-500">
                             {r.recType} · {r.timeframe ?? 'swing'} · {r.source ?? '—'}
                           </div>
                         </td>
@@ -387,7 +376,7 @@ export const TelegramAlertsPage: React.FC<TelegramAlertsPageProps> = ({ onSelect
                         <td className="py-2.5 pr-3 whitespace-nowrap">
                           <span
                             className="inline-flex items-center gap-1 px-2 py-0.5 rounded font-semibold"
-                            style={{ color: badgeColor, background: badgeBg, fontSize: 10 }}
+                            style={{ color: badgeColor, background: badgeBg, fontSize: 12 }}
                           >
                             {r.hitKind === 'TARGET' ? <CheckCircle2 size={10} /> : <AlertTriangle size={10} />}
                             {badgeText}
@@ -396,9 +385,9 @@ export const TelegramAlertsPage: React.FC<TelegramAlertsPageProps> = ({ onSelect
                         <td className="py-2.5 pr-3 text-right text-slate-300">{fmtPrice(r.entryPrice)}</td>
                         <td className="py-2.5 pr-3 text-right text-rose-400">
                           {fmtPrice(r.stopAlertedLevel ?? effectiveStop)}
-                          {r.stopAlertedLevel != null && <span className="block text-[9px] text-slate-500">fired here</span>}
+                          {r.stopAlertedLevel != null && <span className="block text-[11px] text-slate-500">fired here</span>}
                           {r.stopAlertedLevel == null && r.trailingStop != null && r.stopLoss != null && r.trailingStop > r.stopLoss && (
-                            <span className="block text-[9px] text-slate-500">trail</span>
+                            <span className="block text-[11px] text-slate-500">trail</span>
                           )}
                         </td>
                         <td className="py-2.5 text-right text-emerald-400">{fmtPrice(r.target1)}</td>
@@ -413,13 +402,13 @@ export const TelegramAlertsPage: React.FC<TelegramAlertsPageProps> = ({ onSelect
 
         {/* Right: Recent 15-min Telegram Dispatch Log */}
         <div
-          className="glass border border-slate-800/50 border-t-2"
-          style={{ borderTopColor: amber, borderRadius: 10, padding: '14px 16px' }}
+          className="glass border border-slate-800/50"
+          style={{ borderRadius: 10, padding: '14px 16px' }}
         >
           <SectionLabel>Live Telegram Dispatch Feed</SectionLabel>
           <div className="space-y-2.5 max-h-[680px] overflow-y-auto pr-1">
             {(data?.dispatches ?? []).length === 0 ? (
-              <div className="text-slate-500 py-8 text-center" style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 11 }}>
+              <div className="text-slate-500 py-8 text-center" style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 12.5 }}>
                 No recent 15-minute Telegram dispatches logged.
               </div>
             ) : (
@@ -427,15 +416,15 @@ export const TelegramAlertsPage: React.FC<TelegramAlertsPageProps> = ({ onSelect
                 <div
                   key={d.id}
                   className="p-2.5 rounded-lg bg-slate-900/60 border border-slate-800/70"
-                  style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 11 }}
+                  style={{ fontFamily: FONT_FAMILY_MONO, fontSize: 12.5 }}
                 >
-                  <div className="flex items-center justify-between mb-1.5 text-[10px]">
+                  <div className="flex items-center justify-between mb-1.5 text-[12px]">
                     <span className="text-orange-400 font-semibold">{formatIstDateTime(d.sent_at)} IST</span>
                     <span className={d.ok ? 'text-emerald-400' : 'text-rose-400'}>
                       {d.ok ? 'DELIVERED' : 'FAILED'}
                     </span>
                   </div>
-                  <pre className="whitespace-pre-wrap text-slate-300 text-[10px] leading-relaxed font-mono">
+                  <pre className="whitespace-pre-wrap text-slate-300 text-[12px] leading-relaxed font-mono">
                     {d.text}
                   </pre>
                 </div>

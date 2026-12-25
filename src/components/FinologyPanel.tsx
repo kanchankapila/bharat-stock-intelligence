@@ -44,7 +44,7 @@ export function FinologyPanel({ symbol }: { symbol: string }) {
       <div className="space-y-4">
         {curPe != null && (
           <div className="flex flex-wrap items-center gap-4 rounded-lg border border-slate-800 bg-slate-900/50 px-4 py-3 text-sm">
-            <div><span className="text-slate-500">PE now </span><span className="font-semibold text-white">{n1(curPe)}</span></div>
+            <div><span className="text-slate-500">PE now </span><span className="font-semibold text-ink">{n1(curPe)}</span></div>
             <div><span className="text-slate-500">1Y range </span><span className="text-slate-300">{n1(loPe)}–{n1(hiPe)}</span></div>
             {pePctile != null && (
               <div className="flex items-center gap-2">
@@ -61,7 +61,7 @@ export function FinologyPanel({ symbol }: { symbol: string }) {
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-left text-[11px] font-display uppercase tracking-wider text-slate-500">
+              <tr className="text-left text-[12.5px] font-display text-slate-500 sentence">
                 <th className="py-1.5 pr-2">Peer</th>
                 <th className="py-1.5 px-2 text-right">Price</th>
                 <th className="py-1.5 px-2 text-right">Chg</th>
@@ -77,7 +77,7 @@ export function FinologyPanel({ symbol }: { symbol: string }) {
                 <tr key={i} className="border-t border-slate-800/70">
                   <td className="py-1.5 pr-2">
                     <div className="font-medium text-slate-200">{p.symbol ?? '—'}</div>
-                    <div className="truncate text-[11px] text-slate-500" style={{ maxWidth: 160 }}>{p.name}</div>
+                    <div className="truncate text-[12.5px] text-slate-500" style={{ maxWidth: 160 }}>{p.name}</div>
                   </td>
                   <td className="py-1.5 px-2 text-right tabular-nums text-slate-300">{n2(p.close)}</td>
                   <td className={`py-1.5 px-2 text-right tabular-nums ${chgColor(p.chgPct)}`}>{p.chgPct == null ? '—' : `${p.chgPct >= 0 ? '+' : ''}${n2(p.chgPct)}%`}</td>

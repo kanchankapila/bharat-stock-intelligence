@@ -141,7 +141,7 @@ export const SectorIntelligencePage: React.FC<SectorIntelligencePageProps> = ({
 
   if (sectors.length === 0) {
     return (
-      <div className="rounded-2xl border border-slate-800/80 bg-slate-900 p-8 text-center text-slate-300">
+      <div className="v1-card p-8 text-center text-slate-300">
         <p className="text-sm">{isLoadingOverview ? 'Loading sector data\u2026' : 'Sector data is unavailable right now.'}</p>
         {!isLoadingOverview && (
           <button onClick={() => refetchOverview()} className="mt-4 rounded-lg border border-slate-700 px-4 py-2 text-xs hover:bg-slate-800">Retry</button>
@@ -153,47 +153,34 @@ export const SectorIntelligencePage: React.FC<SectorIntelligencePageProps> = ({
   return (
     <div className="space-y-6 text-slate-200">
       {/* ─── 1. Header & Institutional Briefing Strip ───────────────────────── */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900/90 to-slate-950 border border-slate-800/80 p-6 shadow-2xl backdrop-blur-xl">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none -mr-20 -mt-20" />
-        <div className="absolute bottom-0 left-1/3 w-80 h-80 bg-emerald-500/5 rounded-full blur-3xl pointer-events-none" />
+      <div className="v1-card p-6">
 
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 mb-2">
-              <span className="px-2.5 py-0.5 text-[10px] font-black uppercase tracking-widest bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 rounded-full flex items-center gap-1.5">
-                <Compass className="w-3 h-3 animate-spin text-cyan-400" style={{ animationDuration: '8s' }} />
-                INSTITUTIONAL ROTATION · BREADTH · DERIVATIVES · ANALYST CALLS
-              </span>
               <span className={cn(
-                "px-2.5 py-0.5 text-[10px] font-black uppercase tracking-widest rounded-full border",
+                "px-2.5 py-0.5 text-[12px] font-bold rounded-full border sentence",
                 marketRegime === 'BULL' ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20" :
                 marketRegime === 'BEAR' ? "bg-rose-500/10 text-rose-400 border-rose-500/20" :
                 "bg-amber-500/10 text-amber-400 border-amber-500/20"
               )}>
-                REGIME: {marketRegime}
+                Market regime: {marketRegime}
               </span>
             </div>
 
-            <h1 className="text-2xl md:text-3xl font-black text-white tracking-tight flex items-center gap-3 font-display">
-              Sector Intelligence Studio
-              <span className="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-400 font-sans font-medium border border-slate-700/50">
-                12 Indian Sectors
-              </span>
-            </h1>
             <p className="text-xs text-slate-400 mt-1 max-w-2xl">
-              Cross-sectional sector rotation analysis, Relative Rotation Graph (RRG), constituent breadth momentum,
-              options sentiment (PCR), and expert Indian market trading analyst stances.
+              Rotation against the Nifty 50, breadth inside each sector, options sentiment and a stance for all 12 sectors.
             </p>
-            <AsOfLine className="text-[10px] text-slate-500 mt-1" source="sector tables (screener_sector_rotation, sector_fo_sentiment, stock_ohlcv)" fetchedAt={overviewUpdatedAt} />
+            <AsOfLine className="text-[12px] text-slate-500 mt-1" source="sector tables (screener_sector_rotation, sector_fo_sentiment, stock_ohlcv)" fetchedAt={overviewUpdatedAt} />
           </div>
 
           {/* Quick Metrics & Refresh */}
           <div className="flex items-center gap-3 shrink-0">
             {niftyBaseline && (
               <div className="bg-slate-850/80 border border-slate-800 rounded-xl px-3.5 py-2 text-right">
-                <p className="text-[9px] font-black text-slate-500 uppercase tracking-wider font-display">NIFTY 50 BENCHMARK</p>
+                <p className="text-[11px] font-bold text-slate-500 font-display sentence">Nifty 50</p>
                 <div className="flex items-center gap-2 justify-end">
-                  <span className="text-sm font-black text-white">{niftyBaseline.value.toLocaleString('en-IN')}</span>
+                  <span className="text-sm font-bold text-ink">{niftyBaseline.value.toLocaleString('en-IN')}</span>
                   <span className={cn(
                     "text-xs font-bold",
                     niftyBaseline.changePct >= 0 ? "text-emerald-400" : "text-rose-400"
@@ -207,7 +194,7 @@ export const SectorIntelligencePage: React.FC<SectorIntelligencePageProps> = ({
             <button
               onClick={() => { refetchOverview(); refetchDeepDive(); }}
               disabled={isFetchingOverview}
-              className="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700/50 transition-all shadow-lg active:scale-95 disabled:opacity-50"
+              className="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-ink border border-slate-700/50 transition-all active:scale-95 disabled:opacity-50"
               title="Refresh Sector Intelligence"
             >
               <RefreshCw className={cn("w-4 h-4", isFetchingOverview && "animate-spin text-cyan-400")} />
@@ -218,24 +205,24 @@ export const SectorIntelligencePage: React.FC<SectorIntelligencePageProps> = ({
         {/* Top KPI Quick Strip */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5 pt-4 border-t border-slate-800/80">
           <div className="bg-slate-900/60 rounded-xl p-3 border border-slate-800/60">
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+            <span className="text-[12px] font-bold text-slate-400 sentence flex items-center gap-1.5">
               <TrendingUp className="w-3.5 h-3.5 text-emerald-400" />
               Top Gainer Today
             </span>
-            <p className="text-base font-black text-white mt-1 truncate font-display">
+            <p className="text-base font-bold text-ink mt-1 truncate font-display">
               {topGainer?.name || '—'}
             </p>
-            <span className="text-xs font-black text-emerald-400">
+            <span className="text-xs font-bold text-emerald-400">
               +{topGainer?.changePct.toFixed(2)}%
             </span>
           </div>
 
           <div className="bg-slate-900/60 rounded-xl p-3 border border-slate-800/60">
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+            <span className="text-[12px] font-bold text-slate-400 sentence flex items-center gap-1.5">
               <Zap className="w-3.5 h-3.5 text-cyan-400" />
               RRG Momentum Leader
             </span>
-            <p className="text-base font-black text-white mt-1 truncate font-display">
+            <p className="text-base font-bold text-ink mt-1 truncate font-display">
               {topMomentum?.name || '—'}
             </p>
             <span className="text-xs font-bold text-cyan-400">
@@ -244,11 +231,11 @@ export const SectorIntelligencePage: React.FC<SectorIntelligencePageProps> = ({
           </div>
 
           <div className="bg-slate-900/60 rounded-xl p-3 border border-slate-800/60">
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+            <span className="text-[12px] font-bold text-slate-400 sentence flex items-center gap-1.5">
               <Activity className="w-3.5 h-3.5 text-violet-400" />
               Sectors in 'Leading'
             </span>
-            <p className="text-base font-black text-white mt-1 font-display">
+            <p className="text-base font-bold text-ink mt-1 font-display">
               {sectors.filter(s => s.rrg.quadrant === 'LEADING').length} of {sectors.length}
             </p>
             <span className="text-xs font-bold text-violet-400">
@@ -257,11 +244,11 @@ export const SectorIntelligencePage: React.FC<SectorIntelligencePageProps> = ({
           </div>
 
           <div className="bg-slate-900/60 rounded-xl p-3 border border-slate-800/60">
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+            <span className="text-[12px] font-bold text-slate-400 sentence flex items-center gap-1.5">
               <Shield className="w-3.5 h-3.5 text-amber-400" />
               Overweight Stances
             </span>
-            <p className="text-base font-black text-white mt-1 font-display">
+            <p className="text-base font-bold text-ink mt-1 font-display">
               {sectors.filter(s => s.analyst.stance === 'STRONG_OVERWEIGHT' || s.analyst.stance === 'ACCUMULATE_DIPS').length}
             </p>
             <span className="text-xs font-bold text-emerald-400">
@@ -277,79 +264,79 @@ export const SectorIntelligencePage: React.FC<SectorIntelligencePageProps> = ({
           <button
             onClick={() => setActiveTab('overview')}
             className={cn(
-              "px-4 py-2 rounded-xl text-xs font-bold tracking-wide transition-all flex items-center gap-2 border",
+              "px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 border",
               activeTab === 'overview'
-                ? "bg-cyan-500/10 text-cyan-400 border-cyan-500/30 shadow-lg shadow-cyan-500/10"
-                : "bg-slate-900/60 text-slate-400 border-slate-800 hover:text-white hover:bg-slate-800"
+                ? "bg-indigo-600 text-white border-indigo-600"
+                : "bg-slate-900/60 text-slate-400 border-slate-800 hover:text-ink hover:bg-slate-800"
             )}
           >
             <Compass className="w-4 h-4" />
-            Executive Hub & Tactical Calls
+            Overview
           </button>
 
           <button
             onClick={() => setActiveTab('rotation')}
             className={cn(
-              "px-4 py-2 rounded-xl text-xs font-bold tracking-wide transition-all flex items-center gap-2 border",
+              "px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 border",
               activeTab === 'rotation'
-                ? "bg-violet-500/10 text-violet-400 border-violet-500/30 shadow-lg shadow-violet-500/10"
-                : "bg-slate-900/60 text-slate-400 border-slate-800 hover:text-white hover:bg-slate-800"
+                ? "bg-indigo-600 text-white border-indigo-600"
+                : "bg-slate-900/60 text-slate-400 border-slate-800 hover:text-ink hover:bg-slate-800"
             )}
           >
             <Activity className="w-4 h-4" />
-            Sector Rotation & Money Flow
+            Rotation and flows
           </button>
 
           <button
             onClick={() => setActiveTab('derivatives')}
             className={cn(
-              "px-4 py-2 rounded-xl text-xs font-bold tracking-wide transition-all flex items-center gap-2 border",
+              "px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 border",
               activeTab === 'derivatives'
-                ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30 shadow-lg shadow-emerald-500/10"
-                : "bg-slate-900/60 text-slate-400 border-slate-800 hover:text-white hover:bg-slate-800"
+                ? "bg-indigo-600 text-white border-indigo-600"
+                : "bg-slate-900/60 text-slate-400 border-slate-800 hover:text-ink hover:bg-slate-800"
             )}
           >
             <TrendingUp className="w-4 h-4" />
-            Derivatives & F&O Desk
+            Derivatives
           </button>
 
           <button
             onClick={() => setActiveTab('deepdive')}
             className={cn(
-              "px-4 py-2 rounded-xl text-xs font-bold tracking-wide transition-all flex items-center gap-2 border",
+              "px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 border",
               activeTab === 'deepdive'
-                ? "bg-amber-500/10 text-amber-400 border-amber-500/30 shadow-lg shadow-amber-500/10"
-                : "bg-slate-900/60 text-slate-400 border-slate-800 hover:text-white hover:bg-slate-800"
+                ? "bg-indigo-600 text-white border-indigo-600"
+                : "bg-slate-900/60 text-slate-400 border-slate-800 hover:text-ink hover:bg-slate-800"
             )}
           >
             <Target className="w-4 h-4" />
-            Sector Deep-Dive Studio
+            One sector
           </button>
 
           <button
             onClick={() => setActiveTab('intel')}
             className={cn(
-              "px-4 py-2 rounded-xl text-xs font-bold tracking-wide transition-all flex items-center gap-2 border",
+              "px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 border",
               activeTab === 'intel'
-                ? "bg-sky-500/10 text-sky-400 border-sky-500/30 shadow-lg shadow-sky-500/10"
-                : "bg-slate-900/60 text-slate-400 border-slate-800 hover:text-white hover:bg-slate-800"
+                ? "bg-indigo-600 text-white border-indigo-600"
+                : "bg-slate-900/60 text-slate-400 border-slate-800 hover:text-ink hover:bg-slate-800"
             )}
           >
             <Compass className="w-4 h-4" />
-            RRG & Correlation
+            Correlation
           </button>
 
           <button
             onClick={() => setActiveTab('tlmap')}
             className={cn(
-              "px-4 py-2 rounded-xl text-xs font-bold tracking-wide transition-all flex items-center gap-2 border",
+              "px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 border",
               activeTab === 'tlmap'
-                ? "bg-fuchsia-500/10 text-fuchsia-400 border-fuchsia-500/30 shadow-lg shadow-fuchsia-500/10"
-                : "bg-slate-900/60 text-slate-400 border-slate-800 hover:text-white hover:bg-slate-800"
+                ? "bg-indigo-600 text-white border-indigo-600"
+                : "bg-slate-900/60 text-slate-400 border-slate-800 hover:text-ink hover:bg-slate-800"
             )}
           >
             <Activity className="w-4 h-4" />
-            Sector & Industry Map
+            Industry map
           </button>
         </div>
 
@@ -390,10 +377,9 @@ export const SectorIntelligencePage: React.FC<SectorIntelligencePageProps> = ({
             <Card
               title="Relative Rotation Graph (RRG) vs NIFTY 50"
               icon={Compass}
-              className="bg-slate-900/80 border-slate-800/80 backdrop-blur-xl"
             >
               <div className="p-2">
-                <div className="flex items-center justify-between text-[11px] text-slate-400 mb-2 px-1">
+                <div className="flex items-center justify-between text-[12.5px] text-slate-400 mb-2 px-1">
                   <span className="flex items-center gap-1.5">
                     <span className="w-2 h-2 rounded-full bg-emerald-500" /> Leading (Strong RS + Mom)
                   </span>
@@ -411,9 +397,9 @@ export const SectorIntelligencePage: React.FC<SectorIntelligencePageProps> = ({
                 <div className="h-80 w-full relative">
                   {/* Quadrant Background Watermarks */}
                   <div className="absolute inset-0 grid grid-cols-2 grid-rows-2 pointer-events-none opacity-5">
-                    <div className="bg-cyan-500 border-r border-b border-white" />
-                    <div className="bg-emerald-500 border-b border-white" />
-                    <div className="bg-rose-500 border-r border-white" />
+                    <div className="bg-cyan-500 border-r border-b border-ink" />
+                    <div className="bg-emerald-500 border-b border-ink" />
+                    <div className="bg-rose-500 border-r border-ink" />
                     <div className="bg-amber-500" />
                   </div>
 
@@ -424,19 +410,19 @@ export const SectorIntelligencePage: React.FC<SectorIntelligencePageProps> = ({
                         dataKey="x"
                         name="RS-Ratio"
                         domain={[90, 110]}
-                        tick={{ fill: '#64748b', fontSize: 10 }}
-                        label={{ value: 'Relative Strength Ratio (Benchmark = 100)', position: 'bottom', fill: '#64748b', fontSize: 10 }}
+                        tick={{ fill: '#5a6973', fontSize: 12 }}
+                        label={{ value: 'Relative Strength Ratio (Benchmark = 100)', position: 'bottom', fill: '#5a6973', fontSize: 12 }}
                       />
                       <YAxis
                         type="number"
                         dataKey="y"
                         name="RS-Momentum"
                         domain={[90, 110]}
-                        tick={{ fill: '#64748b', fontSize: 10 }}
-                        label={{ value: 'RS Momentum', angle: -90, position: 'left', fill: '#64748b', fontSize: 10 }}
+                        tick={{ fill: '#5a6973', fontSize: 12 }}
+                        label={{ value: 'RS Momentum', angle: -90, position: 'left', fill: '#5a6973', fontSize: 12 }}
                       />
-                      <ReferenceLine x={100} stroke="#334155" strokeDasharray="3 3" />
-                      <ReferenceLine y={100} stroke="#334155" strokeDasharray="3 3" />
+                      <ReferenceLine x={100} stroke="#c5d0d6" strokeDasharray="3 3" />
+                      <ReferenceLine y={100} stroke="#c5d0d6" strokeDasharray="3 3" />
                       <Tooltip
                         cursor={{ strokeDasharray: '3 3' }}
                         content={({ active, payload }) => {
@@ -444,11 +430,11 @@ export const SectorIntelligencePage: React.FC<SectorIntelligencePageProps> = ({
                           const data = payload[0].payload;
                           return (
                             <div className="bg-slate-900 border border-slate-700 p-2.5 rounded-xl shadow-xl text-xs space-y-1">
-                              <p className="font-black text-white">{data.name}</p>
-                              <p className="text-[11px] text-cyan-400">Quadrant: <span className="font-bold">{data.quadrant}</span></p>
-                              <p className="text-[11px] text-slate-300">Stance: <span className="font-bold text-emerald-400">{data.stance}</span></p>
-                              <p className="text-[10px] text-slate-400">RS Ratio: {data.x} | Momentum: {data.y}</p>
-                              <p className="text-[10px] text-slate-500 italic pt-1 border-t border-slate-800">Click node to open Deep Dive</p>
+                              <p className="font-bold text-ink">{data.name}</p>
+                              <p className="text-[12.5px] text-cyan-400">Quadrant: <span className="font-bold">{data.quadrant}</span></p>
+                              <p className="text-[12.5px] text-slate-300">Stance: <span className="font-bold text-emerald-400">{data.stance}</span></p>
+                              <p className="text-[12px] text-slate-400">RS Ratio: {data.x} | Momentum: {data.y}</p>
+                              <p className="text-[12px] text-slate-500 pt-1 border-t border-slate-800">Click node to open Deep Dive</p>
                             </div>
                           );
                         }}
@@ -465,10 +451,10 @@ export const SectorIntelligencePage: React.FC<SectorIntelligencePageProps> = ({
                         className="cursor-pointer"
                       >
                         {rrgData.map((entry, index) => {
-                          let fill = '#10b981'; // leading
-                          if (entry.quadrant === 'WEAKENING') fill = '#f59e0b';
-                          else if (entry.quadrant === 'LAGGING') fill = '#f43f5e';
-                          else if (entry.quadrant === 'IMPROVING') fill = '#06b6d4';
+                          let fill = '#15794c'; // leading
+                          if (entry.quadrant === 'WEAKENING') fill = '#9a620f';
+                          else if (entry.quadrant === 'LAGGING') fill = '#bd3529';
+                          else if (entry.quadrant === 'IMPROVING') fill = '#0e7c86';
                           return <Cell key={`cell-${index}`} fill={fill} stroke="#ffffff" strokeWidth={1} r={7} />;
                         })}
                       </Scatter>
@@ -482,22 +468,21 @@ export const SectorIntelligencePage: React.FC<SectorIntelligencePageProps> = ({
             <Card
               title="Sector Return Leaderboard vs Timeframe"
               icon={BarChart2}
-              className="bg-slate-900/80 border-slate-800/80 backdrop-blur-xl"
             >
               <div className="p-2 space-y-3">
                 {/* Timeframe Selector Pills */}
                 <div className="flex items-center justify-between gap-2 px-1">
-                  <span className="text-[11px] text-slate-400 font-medium">Select Period:</span>
+                  <span className="text-[12.5px] text-slate-400 font-medium">Select Period:</span>
                   <div className="flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800">
                     {(['1d', '5d', '1m', '3m', '6m', '1y'] as Timeframe[]).map((tf) => (
                       <button
                         key={tf}
                         onClick={() => setSelectedTimeframe(tf)}
                         className={cn(
-                          "px-2.5 py-1 text-[10px] font-black uppercase tracking-wider rounded-lg transition-all",
+                          "px-2.5 py-1 text-[12px] font-bold rounded-lg transition-all sentence",
                           selectedTimeframe === tf
-                            ? "bg-cyan-500 text-slate-950 shadow-md font-black"
-                            : "text-slate-400 hover:text-white"
+                            ? "bg-cyan-500 text-white font-bold"
+                            : "text-slate-400 hover:text-ink"
                         )}
                       >
                         {tf}
@@ -510,16 +495,16 @@ export const SectorIntelligencePage: React.FC<SectorIntelligencePageProps> = ({
                 <div className="h-72 w-full">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={timeframeBarData} layout="vertical" margin={{ top: 5, right: 30, left: 40, bottom: 5 }}>
-                      <XAxis type="number" tick={{ fill: '#64748b', fontSize: 10 }} unit="%" />
-                      <YAxis dataKey="name" type="category" tick={{ fill: '#94a3b8', fontSize: 10 }} width={75} />
-                      <ReferenceLine x={0} stroke="#475569" />
+                      <XAxis type="number" tick={{ fill: '#5a6973', fontSize: 12 }} unit="%" />
+                      <YAxis dataKey="name" type="category" tick={{ fill: '#4a5a65', fontSize: 12 }} width={75} />
+                      <ReferenceLine x={0} stroke="#5f6e78" />
                       <Tooltip
                         formatter={(val: any) => [`${val}%`, 'Return']}
-                        contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', borderRadius: '0.75rem', fontSize: '11px' }}
+                        contentStyle={{ backgroundColor: '#ffffff', borderColor: '#c5d0d6', borderRadius: '0.75rem', fontSize: '11px' }}
                       />
                       <Bar dataKey="returnPct" radius={[0, 4, 4, 0]}>
                         {timeframeBarData.map((entry, index) => (
-                          <Cell key={`bar-${index}`} fill={entry.returnPct >= 0 ? '#10b981' : '#f43f5e'} />
+                          <Cell key={`bar-${index}`} fill={entry.returnPct >= 0 ? '#15794c' : '#bd3529'} />
                         ))}
                       </Bar>
                     </BarChart>
@@ -533,7 +518,7 @@ export const SectorIntelligencePage: React.FC<SectorIntelligencePageProps> = ({
           <div>
             <div className="flex items-center justify-between mb-4">
               <div>
-                <h3 className="text-lg font-black text-white tracking-tight flex items-center gap-2 font-display">
+                <h3 className="text-lg font-bold text-ink tracking-tight flex items-center gap-2 font-display">
                   <Sparkles className="w-4 h-4 text-cyan-400" />
                   Tactical Action Matrix · Analyst Calls
                 </h3>
@@ -558,28 +543,28 @@ export const SectorIntelligencePage: React.FC<SectorIntelligencePageProps> = ({
                 return (
                   <div
                     key={sector.id}
-                    className="bg-slate-900/70 border border-slate-800/80 hover:border-slate-700/80 rounded-2xl p-5 shadow-xl transition-all hover:shadow-2xl hover:scale-[1.01] flex flex-col justify-between group"
+                    className="v1-card hover:border-slate-700/80 p-5 transition-all flex flex-col justify-between group"
                   >
                     <div>
                       {/* Card Header: Sector Name, Price & % Change */}
                       <div className="flex items-start justify-between gap-3 mb-3">
                         <div>
                           <div className="flex items-center gap-2">
-                            <h4 className="text-base font-black text-white group-hover:text-cyan-400 transition-colors font-display">
+                            <h4 className="text-base font-bold text-ink group-hover:text-cyan-400 transition-colors font-display">
                               {sector.name}
                             </h4>
-                            <span className="text-[9px] px-2 py-0.5 rounded-full font-black uppercase tracking-wider bg-slate-800 text-slate-400 border border-slate-700/60">
+                            <span className="text-[11px] px-2 py-0.5 rounded-full font-bold bg-slate-800 text-slate-400 border border-slate-700/60 sentence">
                               {sector.benchmark} CORR
                             </span>
                           </div>
-                          <span className="text-[11px] text-slate-500 font-medium">
+                          <span className="text-[12.5px] text-slate-500 font-medium">
                             {sector.dbSector} · {sector.value ? `₹${sector.value.toLocaleString('en-IN')}` : 'Live Index'}
                           </span>
                         </div>
 
                         <div className="text-right">
                           <span className={cn(
-                            "inline-flex items-center gap-1 text-sm font-black px-2.5 py-1 rounded-lg border",
+                            "inline-flex items-center gap-1 text-sm font-bold px-2.5 py-1 rounded-lg border",
                             sector.changePct >= 0
                               ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
                               : "bg-rose-500/10 text-rose-400 border-rose-500/20"
@@ -593,7 +578,7 @@ export const SectorIntelligencePage: React.FC<SectorIntelligencePageProps> = ({
                       {/* Stance & Action Call Pill */}
                       <div className="flex items-center gap-2 mb-3">
                         <span className={cn(
-                          "px-2.5 py-1 rounded-lg text-xs font-black uppercase tracking-wider flex items-center gap-1.5 border",
+                          "px-2.5 py-1 rounded-lg text-xs font-bold sentence flex items-center gap-1.5 border",
                           stanceColor === 'emerald' && "bg-emerald-500/10 text-emerald-400 border-emerald-500/30",
                           stanceColor === 'cyan' && "bg-cyan-500/10 text-cyan-400 border-cyan-500/30",
                           stanceColor === 'amber' && "bg-amber-500/10 text-amber-400 border-amber-500/30",
@@ -604,20 +589,20 @@ export const SectorIntelligencePage: React.FC<SectorIntelligencePageProps> = ({
                           {sector.analyst.stanceLabel}
                         </span>
 
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800/80 text-slate-400 border border-slate-700/40">
+                        <span className="text-[12px] font-bold px-2 py-0.5 rounded bg-slate-800/80 text-slate-400 border border-slate-700/40">
                           {sector.analyst.actionBadge}
                         </span>
 
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800/80 text-slate-400 border border-slate-700/40 ml-auto">
+                        <span className="text-[12px] font-bold px-2 py-0.5 rounded bg-slate-800/80 text-slate-400 border border-slate-700/40 ml-auto">
                           {sector.analyst.horizon}
                         </span>
                       </div>
 
                       {/* Breadth & Screener Progress */}
-                      <div className="space-y-1.5 mb-3 bg-slate-950/60 p-2.5 rounded-xl border border-slate-800/50 text-[11px]">
+                      <div className="space-y-1.5 mb-3 bg-slate-950/60 p-2.5 rounded-xl border border-slate-800/50 text-[12.5px]">
                         <div className="flex items-center justify-between text-slate-400">
                           <span>Constituent Breadth:</span>
-                          <span className="font-bold text-white">
+                          <span className="font-bold text-ink">
                             <span className="text-emerald-400">{sector.breadth.advances} Adv</span> / <span className="text-rose-400">{sector.breadth.declines} Dec</span> ({sector.breadth.advPct}%)
                           </span>
                         </div>
@@ -645,7 +630,7 @@ export const SectorIntelligencePage: React.FC<SectorIntelligencePageProps> = ({
                       {/* Catalysts */}
                       <div className="flex flex-wrap gap-1 mb-3">
                         {sector.analyst.catalysts.slice(0, 2).map((cat, i) => (
-                          <span key={i} className="text-[9px] font-medium px-2 py-0.5 rounded bg-slate-800/60 text-slate-400 border border-slate-700/40 truncate max-w-[200px]">
+                          <span key={i} className="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-800/60 text-slate-400 border border-slate-700/40 truncate max-w-[200px]">
                             • {cat}
                           </span>
                         ))}
@@ -653,7 +638,7 @@ export const SectorIntelligencePage: React.FC<SectorIntelligencePageProps> = ({
 
                       {/* Top Stock Picks */}
                       <div className="space-y-1 pt-2 border-t border-slate-800/80">
-                        <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Top Stock Picks:</span>
+                        <span className="text-[12px] font-bold text-slate-500 sentence">Top Stock Picks:</span>
                         <div className="grid grid-cols-3 gap-1.5">
                           {sector.analyst.topPicks.map((pick) => (
                             <button
@@ -662,7 +647,7 @@ export const SectorIntelligencePage: React.FC<SectorIntelligencePageProps> = ({
                                 e.stopPropagation();
                                 onSelectStock?.(pick.symbol);
                               }}
-                              className="px-2 py-1 rounded-lg bg-slate-800/80 hover:bg-cyan-500/10 hover:border-cyan-500/30 text-left border border-slate-700/40 transition-all text-[10px] font-black text-cyan-300 truncate"
+                              className="px-2 py-1 rounded-lg bg-slate-800/80 hover:bg-cyan-500/10 hover:border-cyan-500/30 text-left border border-slate-700/40 transition-all text-[12px] font-bold text-cyan-300 truncate"
                             >
                               {pick.symbol}
                             </button>
@@ -677,7 +662,7 @@ export const SectorIntelligencePage: React.FC<SectorIntelligencePageProps> = ({
                         setSelectedSectorId(sector.id);
                         setActiveTab('deepdive');
                       }}
-                      className="mt-4 w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700/90 text-xs font-bold text-slate-200 hover:text-white transition-all flex items-center justify-center gap-1.5 border border-slate-700/50"
+                      className="mt-4 w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700/90 text-xs font-bold text-slate-200 hover:text-ink transition-all flex items-center justify-center gap-1.5 border border-slate-700/50"
                     >
                       Open Deep-Dive Studio
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -699,24 +684,23 @@ export const SectorIntelligencePage: React.FC<SectorIntelligencePageProps> = ({
               <Card
                 title="Screener Bull/Bear Momentum Flow"
                 icon={Activity}
-                className="bg-slate-900/80 border-slate-800/80"
               >
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
                       <tr className="text-slate-500 border-b border-slate-800">
-                        <th className="pb-3 font-bold uppercase tracking-wider">Sector</th>
-                        <th className="pb-3 font-bold uppercase tracking-wider text-right">Bull Signals</th>
-                        <th className="pb-3 font-bold uppercase tracking-wider text-right">Bear Signals</th>
-                        <th className="pb-3 font-bold uppercase tracking-wider text-right">Net Score</th>
-                        <th className="pb-3 font-bold uppercase tracking-wider text-right">Tier 1 Alerts</th>
-                        <th className="pb-3 font-bold uppercase tracking-wider">Top Momentum Stocks</th>
+                        <th className="pb-3 font-bold sentence">Sector</th>
+                        <th className="pb-3 font-bold text-right sentence">Bull Signals</th>
+                        <th className="pb-3 font-bold text-right sentence">Bear Signals</th>
+                        <th className="pb-3 font-bold text-right sentence">Net Score</th>
+                        <th className="pb-3 font-bold text-right sentence">Tier 1 Alerts</th>
+                        <th className="pb-3 font-bold sentence">Top Momentum Stocks</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-800/50">
                       {sectors.map((s) => (
                         <tr key={s.id} className="hover:bg-slate-800/30 transition-colors">
-                          <td className="py-3 font-black text-white flex items-center gap-2">
+                          <td className="py-3 font-bold text-ink flex items-center gap-2">
                             {s.name}
                           </td>
                           <td className="py-3 text-right font-bold text-emerald-400">
@@ -727,7 +711,7 @@ export const SectorIntelligencePage: React.FC<SectorIntelligencePageProps> = ({
                           </td>
                           <td className="py-3 text-right">
                             <span className={cn(
-                              "px-2 py-0.5 rounded font-black text-xs",
+                              "px-2 py-0.5 rounded font-bold text-xs",
                               s.screener.netScore >= 0
                                 ? "bg-emerald-500/10 text-emerald-400"
                                 : "bg-rose-500/10 text-rose-400"
@@ -735,7 +719,7 @@ export const SectorIntelligencePage: React.FC<SectorIntelligencePageProps> = ({
                               {s.screener.netScore > 0 ? '+' : ''}{s.screener.netScore}
                             </span>
                           </td>
-                          <td className="py-3 text-right font-black text-cyan-400">
+                          <td className="py-3 text-right font-bold text-cyan-400">
                             {s.screener.tier1Count}
                           </td>
                           <td className="py-3">
@@ -744,7 +728,7 @@ export const SectorIntelligencePage: React.FC<SectorIntelligencePageProps> = ({
                                 <button
                                   key={st}
                                   onClick={() => onSelectStock?.(st)}
-                                  className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-cyan-300 hover:bg-slate-700"
+                                  className="text-[12px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-cyan-300 hover:bg-slate-700"
                                 >
                                   {st}
                                 </button>
@@ -763,8 +747,7 @@ export const SectorIntelligencePage: React.FC<SectorIntelligencePageProps> = ({
             <div>
               <Card
                 title="Mutual Fund (DII) Sector Allocations"
-                icon={DollarSign}
-                className="bg-slate-900/80 border-slate-800/80 h-full"
+                icon={DollarSign} className="h-full"
               >
                 <div className="space-y-3 pt-1">
                   <p className="text-xs text-slate-400 leading-relaxed">
@@ -776,10 +759,10 @@ export const SectorIntelligencePage: React.FC<SectorIntelligencePageProps> = ({
                       mfFlowsData.slice(0, 8).map((mf: any, idx: number) => (
                         <div key={idx} className="flex items-center justify-between p-2 rounded-xl bg-slate-950/60 border border-slate-800/60 text-xs">
                           <div>
-                            <p className="font-black text-white">{mf.sector}</p>
-                            <span className="text-[10px] text-slate-500 font-medium">₹{Number(mf.aum_cr).toLocaleString('en-IN')} Cr AUM</span>
+                            <p className="font-bold text-ink">{mf.sector}</p>
+                            <span className="text-[12px] text-slate-500 font-medium">₹{Number(mf.aum_cr).toLocaleString('en-IN')} Cr AUM</span>
                           </div>
-                          <span className="font-black text-cyan-400 bg-cyan-500/10 px-2 py-0.5 rounded border border-cyan-500/20">
+                          <span className="font-bold text-cyan-400 bg-cyan-500/10 px-2 py-0.5 rounded border border-cyan-500/20">
                             {Number(mf.aum_pct).toFixed(2)}%
                           </span>
                         </div>
@@ -788,10 +771,10 @@ export const SectorIntelligencePage: React.FC<SectorIntelligencePageProps> = ({
                       sectors.slice(0, 6).map((s) => (
                         <div key={s.id} className="flex items-center justify-between p-2 rounded-xl bg-slate-950/60 border border-slate-800/60 text-xs">
                           <div>
-                            <p className="font-black text-white">{s.name}</p>
-                            <span className="text-[10px] text-slate-500 font-medium">Institutional Focus</span>
+                            <p className="font-bold text-ink">{s.name}</p>
+                            <span className="text-[12px] text-slate-500 font-medium">Institutional Focus</span>
                           </div>
-                          <span className="font-black text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
+                          <span className="font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
                             Active Flow
                           </span>
                         </div>
@@ -811,32 +794,32 @@ export const SectorIntelligencePage: React.FC<SectorIntelligencePageProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             {/* Buildup Summary Cards */}
             <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-2xl p-4">
-              <span className="text-[10px] font-black text-emerald-400 uppercase tracking-wider"><TermText>LONG BUILDUP</TermText></span>
-              <p className="text-xl font-black text-white mt-1">
+              <span className="text-[12px] font-bold text-emerald-400 sentence"><TermText>Long buildup</TermText></span>
+              <p className="text-xl font-bold text-ink mt-1">
                 {sectors.filter(s => s.derivatives.buildup === 'LONG_BUILDUP').length} Sectors
               </p>
               <p className="text-xs text-emerald-300 mt-1">Price Up + Put Writing. Institutional longs being accumulated.</p>
             </div>
 
             <div className="bg-cyan-500/10 border border-cyan-500/30 rounded-2xl p-4">
-              <span className="text-[10px] font-black text-cyan-400 uppercase tracking-wider"><TermText>SHORT COVERING</TermText></span>
-              <p className="text-xl font-black text-white mt-1">
+              <span className="text-[12px] font-bold text-cyan-400 sentence"><TermText>Short covering</TermText></span>
+              <p className="text-xl font-bold text-ink mt-1">
                 {sectors.filter(s => s.derivatives.buildup === 'SHORT_COVERING').length} Sectors
               </p>
               <p className="text-xs text-cyan-300 mt-1">Price Up + Short covering squeeze. Rebound momentum.</p>
             </div>
 
             <div className="bg-rose-500/10 border border-rose-500/30 rounded-2xl p-4">
-              <span className="text-[10px] font-black text-rose-400 uppercase tracking-wider"><TermText>SHORT BUILDUP</TermText></span>
-              <p className="text-xl font-black text-white mt-1">
+              <span className="text-[12px] font-bold text-rose-400 sentence"><TermText>Short buildup</TermText></span>
+              <p className="text-xl font-bold text-ink mt-1">
                 {sectors.filter(s => s.derivatives.buildup === 'SHORT_BUILDUP').length} Sectors
               </p>
               <p className="text-xs text-rose-300 mt-1">Price Down + Call Writing. Bearish pressure dominating.</p>
             </div>
 
             <div className="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-4">
-              <span className="text-[10px] font-black text-amber-400 uppercase tracking-wider"><TermText>LONG UNWINDING</TermText></span>
-              <p className="text-xl font-black text-white mt-1">
+              <span className="text-[12px] font-bold text-amber-400 sentence"><TermText>Long unwinding</TermText></span>
+              <p className="text-xl font-bold text-ink mt-1">
                 {sectors.filter(s => s.derivatives.buildup === 'LONG_UNWINDING').length} Sectors
               </p>
               <p className="text-xs text-amber-300 mt-1">Price Down + Long liquidation. Profit booking in progress.</p>
@@ -847,18 +830,17 @@ export const SectorIntelligencePage: React.FC<SectorIntelligencePageProps> = ({
           <Card
             title="Sector F&O Sentiment & Put-Call Ratio (PCR) Matrix"
             icon={Target}
-            className="bg-slate-900/80 border-slate-800/80"
           >
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
                   <tr className="text-slate-500 border-b border-slate-800">
-                    <th className="pb-3 font-bold uppercase tracking-wider">Sector</th>
-                    <th className="pb-3 font-bold uppercase tracking-wider text-right"><TermText>Put-Call Ratio (PCR)</TermText></th>
-                    <th className="pb-3 font-bold uppercase tracking-wider">F&O Buildup Type</th>
-                    <th className="pb-3 font-bold uppercase tracking-wider"><TermText>PCR Level</TermText></th>
-                    <th className="pb-3 font-bold uppercase tracking-wider text-right"><TermText>Total Call OI</TermText></th>
-                    <th className="pb-3 font-bold uppercase tracking-wider text-right"><TermText>Total Put OI</TermText></th>
+                    <th className="pb-3 font-bold sentence">Sector</th>
+                    <th className="pb-3 font-bold text-right sentence"><TermText>Put-Call Ratio (PCR)</TermText></th>
+                    <th className="pb-3 font-bold sentence">F&O Buildup Type</th>
+                    <th className="pb-3 font-bold sentence"><TermText>PCR Level</TermText></th>
+                    <th className="pb-3 font-bold text-right sentence"><TermText>Total Call OI</TermText></th>
+                    <th className="pb-3 font-bold text-right sentence"><TermText>Total Put OI</TermText></th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-800/50">
@@ -866,12 +848,12 @@ export const SectorIntelligencePage: React.FC<SectorIntelligencePageProps> = ({
                     const pcr = s.derivatives.pcr ?? 0.85;
                     return (
                       <tr key={s.id} className="hover:bg-slate-800/30 transition-colors">
-                        <td className="py-3 font-black text-white">
+                        <td className="py-3 font-bold text-ink">
                           {s.name}
                         </td>
                         <td className="py-3 text-right">
                           <span className={cn(
-                            "px-2.5 py-1 rounded-lg font-black text-xs",
+                            "px-2.5 py-1 rounded-lg font-bold text-xs",
                             pcr >= 1.0 ? "bg-emerald-500/10 text-emerald-400" :
                             pcr <= 0.65 ? "bg-rose-500/10 text-rose-400" :
                             "bg-slate-800 text-slate-300"
@@ -881,7 +863,7 @@ export const SectorIntelligencePage: React.FC<SectorIntelligencePageProps> = ({
                         </td>
                         <td className="py-3">
                           <span className={cn(
-                            "text-[10px] font-black uppercase px-2 py-0.5 rounded border",
+                            "text-[12px] font-bold sentence px-2 py-0.5 rounded border",
                             s.derivatives.buildup === 'LONG_BUILDUP' && "bg-emerald-500/10 text-emerald-400 border-emerald-500/30",
                             s.derivatives.buildup === 'SHORT_COVERING' && "bg-cyan-500/10 text-cyan-400 border-cyan-500/30",
                             s.derivatives.buildup === 'SHORT_BUILDUP' && "bg-rose-500/10 text-rose-400 border-rose-500/30",
@@ -922,15 +904,15 @@ export const SectorIntelligencePage: React.FC<SectorIntelligencePageProps> = ({
                 key={s.id}
                 onClick={() => setSelectedSectorId(s.id)}
                 className={cn(
-                  "px-3.5 py-2 rounded-xl text-xs font-bold tracking-wide transition-all whitespace-nowrap flex items-center gap-2 border shrink-0",
+                  "px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-2 border shrink-0",
                   selectedSectorId === s.id
-                    ? "bg-cyan-500/15 text-cyan-300 border-cyan-500/40 shadow-lg shadow-cyan-500/10"
-                    : "bg-slate-900/60 text-slate-400 border-slate-800 hover:text-white hover:bg-slate-800"
+                    ? "bg-cyan-500/15 text-cyan-300 border-cyan-500/40"
+                    : "bg-slate-900/60 text-slate-400 border-slate-800 hover:text-ink hover:bg-slate-800"
                 )}
               >
                 <span>{s.name}</span>
                 <span className={cn(
-                  "text-[10px] font-black",
+                  "text-[12px] font-bold",
                   s.changePct >= 0 ? "text-emerald-400" : "text-rose-400"
                 )}>
                   {s.changePct >= 0 ? '+' : ''}{s.changePct.toFixed(1)}%
@@ -941,21 +923,21 @@ export const SectorIntelligencePage: React.FC<SectorIntelligencePageProps> = ({
 
           {/* Active Sector Banner */}
           {activeSector && (
-            <div className="bg-slate-900/80 border border-slate-800/90 rounded-2xl p-6 shadow-2xl backdrop-blur-xl">
+            <div className="v1-card p-6">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
+                    <span className="text-[12px] font-bold sentence px-2.5 py-0.5 rounded bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
                       {activeSector.dbSector} SECTOR STUDIO
                     </span>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-400">
+                    <span className="text-[12px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-400">
                       BENCHMARK: {activeSector.benchmark}
                     </span>
                   </div>
-                  <h2 className="text-2xl font-black text-white font-display flex items-center gap-3">
+                  <h2 className="text-2xl font-bold text-ink font-display flex items-center gap-3">
                     {activeSector.name}
                     <span className={cn(
-                      "text-sm font-black px-2.5 py-0.5 rounded-lg border",
+                      "text-sm font-bold px-2.5 py-0.5 rounded-lg border",
                       activeSector.changePct >= 0
                         ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
                         : "bg-rose-500/10 text-rose-400 border-rose-500/30"
@@ -969,7 +951,7 @@ export const SectorIntelligencePage: React.FC<SectorIntelligencePageProps> = ({
                   <button
                     onClick={handleGenerateAiReport}
                     disabled={aiBriefingMutation.isPending}
-                    className="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white text-xs font-black tracking-wide shadow-lg shadow-cyan-500/20 transition-all flex items-center gap-2 active:scale-95 disabled:opacity-50"
+                    className="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold transition-all flex items-center gap-2 active:scale-95 disabled:opacity-50"
                   >
                     <Sparkles className="w-3.5 h-3.5" />
                     {aiBriefingMutation.isPending ? 'Generating Analyst Briefing...' : 'Generate AI Trading Briefing'}
@@ -981,11 +963,11 @@ export const SectorIntelligencePage: React.FC<SectorIntelligencePageProps> = ({
               {aiReport && (
                 <div className="mt-4 p-4 rounded-xl bg-cyan-950/20 border border-cyan-500/30 text-xs space-y-2 animate-fadeIn">
                   <div className="flex items-center justify-between">
-                    <span className="font-black text-cyan-300 uppercase tracking-wider flex items-center gap-1.5">
+                    <span className="font-bold text-cyan-300 sentence flex items-center gap-1.5">
                       <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
                       Expert Indian Market Analyst Verdict: {aiReport.verdict} ({aiReport.sentiment})
                     </span>
-                    <span className="text-[10px] text-slate-500">{new Date(aiReport.generatedAt).toLocaleTimeString()}</span>
+                    <span className="text-[12px] text-slate-500">{new Date(aiReport.generatedAt).toLocaleTimeString()}</span>
                   </div>
                   <p className="text-slate-300 leading-relaxed font-medium">
                     {aiReport.analysis}
@@ -996,41 +978,41 @@ export const SectorIntelligencePage: React.FC<SectorIntelligencePageProps> = ({
               {/* Technical DMA Strip */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5 pt-4 border-t border-slate-800">
                 <div className="bg-slate-950/60 p-3 rounded-xl border border-slate-800/60">
-                  <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">30 / 50 DMA STATUS</span>
-                  <p className="text-sm font-black text-white mt-0.5">
+                  <span className="text-[12px] font-bold text-slate-500 sentence">30 / 50 DMA status</span>
+                  <p className="text-sm font-bold text-ink mt-0.5">
                     {deepDiveData?.dmaStats?.dma50 ? `₹${deepDiveData.dmaStats.dma50.toLocaleString('en-IN', { maximumFractionDigits: 0 })} (50 DMA)` : 'Above Support'}
                   </p>
-                  <span className="text-[10px] font-bold text-emerald-400">
+                  <span className="text-[12px] font-bold text-emerald-400">
                     {activeSector.technicals.pctAbove50}% Stocks Above 50 DMA
                   </span>
                 </div>
 
                 <div className="bg-slate-950/60 p-3 rounded-xl border border-slate-800/60">
-                  <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">200 DMA HEALTH</span>
-                  <p className="text-sm font-black text-white mt-0.5">
+                  <span className="text-[12px] font-bold text-slate-500 sentence">200 DMA health</span>
+                  <p className="text-sm font-bold text-ink mt-0.5">
                     {deepDiveData?.dmaStats?.dma200 ? `₹${deepDiveData.dmaStats.dma200.toLocaleString('en-IN', { maximumFractionDigits: 0 })} (200 DMA)` : 'Bullish Base'}
                   </p>
-                  <span className="text-[10px] font-bold text-emerald-400">
+                  <span className="text-[12px] font-bold text-emerald-400">
                     {activeSector.technicals.pctAbove200}% Stocks Above 200 DMA
                   </span>
                 </div>
 
                 <div className="bg-slate-950/60 p-3 rounded-xl border border-slate-800/60">
-                  <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">52-WEEK HIGH DISTANCE</span>
-                  <p className="text-sm font-black text-white mt-0.5">
+                  <span className="text-[12px] font-bold text-slate-500 sentence">52-Week high distance</span>
+                  <p className="text-sm font-bold text-ink mt-0.5">
                     {deepDiveData?.dmaStats?.high52w ? `₹${deepDiveData.dmaStats.high52w.toLocaleString('en-IN', { maximumFractionDigits: 0 })}` : 'Near Highs'}
                   </p>
-                  <span className="text-[10px] font-bold text-cyan-400">
+                  <span className="text-[12px] font-bold text-cyan-400">
                     Low: {deepDiveData?.dmaStats?.low52w ? `₹${deepDiveData.dmaStats.low52w.toLocaleString('en-IN', { maximumFractionDigits: 0 })}` : 'Strong Base'}
                   </span>
                 </div>
 
                 <div className="bg-slate-950/60 p-3 rounded-xl border border-slate-800/60">
-                  <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">GLOBAL MACRO CORRELATION</span>
-                  <p className="text-sm font-black text-white mt-0.5">
+                  <span className="text-[12px] font-bold text-slate-500 sentence">Global macro correlation</span>
+                  <p className="text-sm font-bold text-ink mt-0.5">
                     {deepDiveData?.globalCorr ? `${deepDiveData.globalCorr.benchmark} (${deepDiveData.globalCorr.corr21d ? (deepDiveData.globalCorr.corr21d * 100).toFixed(0) : 45}% Corr)` : `${activeSector.benchmark} Driven`}
                   </p>
-                  <span className="text-[10px] font-bold text-violet-400">
+                  <span className="text-[12px] font-bold text-violet-400">
                     21-Day Rolling Sensitivity
                   </span>
                 </div>
@@ -1044,7 +1026,6 @@ export const SectorIntelligencePage: React.FC<SectorIntelligencePageProps> = ({
               <Card
                 title={`Turning Bullish Setups (${deepDiveData.trends.bullish.length})`}
                 icon={TrendingUp}
-                className="bg-slate-900/80 border-slate-800/80"
               >
                 <div className="space-y-2 pt-1">
                   {deepDiveData.trends.bullish.length > 0 ? (
@@ -1055,10 +1036,10 @@ export const SectorIntelligencePage: React.FC<SectorIntelligencePageProps> = ({
                         className="flex items-center justify-between p-2 rounded-xl bg-slate-950/60 hover:bg-slate-800/60 border border-slate-800/60 transition-all cursor-pointer text-xs"
                       >
                         <div>
-                          <p className="font-black text-white">{st.name || st.sc_id}</p>
-                          <span className="text-[10px] text-slate-500">₹{st.currPrice || '—'}</span>
+                          <p className="font-bold text-ink">{st.name || st.sc_id}</p>
+                          <span className="text-[12px] text-slate-500">₹{st.currPrice || '—'}</span>
                         </div>
-                        <span className="text-xs font-black text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
+                        <span className="text-xs font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
                           {st.performance || '+Bullish'}
                         </span>
                       </div>
@@ -1072,7 +1053,6 @@ export const SectorIntelligencePage: React.FC<SectorIntelligencePageProps> = ({
               <Card
                 title={`Turning Bearish Setups (${deepDiveData.trends.bearish.length})`}
                 icon={TrendingDown}
-                className="bg-slate-900/80 border-slate-800/80"
               >
                 <div className="space-y-2 pt-1">
                   {deepDiveData.trends.bearish.length > 0 ? (
@@ -1083,10 +1063,10 @@ export const SectorIntelligencePage: React.FC<SectorIntelligencePageProps> = ({
                         className="flex items-center justify-between p-2 rounded-xl bg-slate-950/60 hover:bg-slate-800/60 border border-slate-800/60 transition-all cursor-pointer text-xs"
                       >
                         <div>
-                          <p className="font-black text-white">{st.name || st.sc_id}</p>
-                          <span className="text-[10px] text-slate-500">₹{st.currPrice || '—'}</span>
+                          <p className="font-bold text-ink">{st.name || st.sc_id}</p>
+                          <span className="text-[12px] text-slate-500">₹{st.currPrice || '—'}</span>
                         </div>
-                        <span className="text-xs font-black text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">
+                        <span className="text-xs font-bold text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">
                           {st.performance || '-Bearish'}
                         </span>
                       </div>
@@ -1103,20 +1083,19 @@ export const SectorIntelligencePage: React.FC<SectorIntelligencePageProps> = ({
           <Card
             title={`Constituent Stocks Screener (${deepDiveData?.constituents?.length || 0} Stocks)`}
             icon={Layers}
-            className="bg-slate-900/80 border-slate-800/80"
           >
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
                   <tr className="text-slate-500 border-b border-slate-800">
-                    <th className="pb-3 font-bold uppercase tracking-wider">Symbol</th>
-                    <th className="pb-3 font-bold uppercase tracking-wider">Company Name</th>
-                    <th className="pb-3 font-bold uppercase tracking-wider text-right">CMP (₹)</th>
-                    <th className="pb-3 font-bold uppercase tracking-wider text-right">Change (%)</th>
-                    <th className="pb-3 font-bold uppercase tracking-wider text-right">Market Cap</th>
-                    <th className="pb-3 font-bold uppercase tracking-wider text-right">P/E Ratio</th>
-                    <th className="pb-3 font-bold uppercase tracking-wider text-center">Trend</th>
-                    <th className="pb-3 font-bold uppercase tracking-wider text-right">Action</th>
+                    <th className="pb-3 font-bold sentence">Symbol</th>
+                    <th className="pb-3 font-bold sentence">Company Name</th>
+                    <th className="pb-3 font-bold text-right sentence">CMP (₹)</th>
+                    <th className="pb-3 font-bold text-right sentence">Change (%)</th>
+                    <th className="pb-3 font-bold text-right sentence">Market Cap</th>
+                    <th className="pb-3 font-bold text-right sentence">P/E Ratio</th>
+                    <th className="pb-3 font-bold text-center sentence">Trend</th>
+                    <th className="pb-3 font-bold text-right sentence">Action</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-800/50">
@@ -1127,18 +1106,18 @@ export const SectorIntelligencePage: React.FC<SectorIntelligencePageProps> = ({
                         onClick={() => onSelectStock?.(stock.symbol)}
                         className="hover:bg-slate-800/40 transition-colors cursor-pointer group"
                       >
-                        <td className="py-3 font-black text-cyan-300 group-hover:text-cyan-400">
+                        <td className="py-3 font-bold text-cyan-300 group-hover:text-cyan-400">
                           {stock.symbol}
                         </td>
                         <td className="py-3 font-medium text-slate-300 max-w-xs truncate">
                           {stock.name}
                         </td>
-                        <td className="py-3 text-right font-black text-white">
+                        <td className="py-3 text-right font-bold text-ink">
                           ₹{stock.price ? stock.price.toLocaleString('en-IN') : '—'}
                         </td>
                         <td className="py-3 text-right">
                           <span className={cn(
-                            "px-2 py-0.5 rounded font-black text-xs",
+                            "px-2 py-0.5 rounded font-bold text-xs",
                             stock.changePct >= 0 ? "text-emerald-400 bg-emerald-500/10" : "text-rose-400 bg-rose-500/10"
                           )}>
                             {stock.changePct >= 0 ? '+' : ''}{stock.changePct.toFixed(2)}%
@@ -1152,7 +1131,7 @@ export const SectorIntelligencePage: React.FC<SectorIntelligencePageProps> = ({
                         </td>
                         <td className="py-3 text-center">
                           <span className={cn(
-                            "text-[10px] font-bold px-2 py-0.5 rounded",
+                            "text-[12px] font-bold px-2 py-0.5 rounded",
                             stock.technicalTrend === 'Bullish' ? "bg-emerald-500/10 text-emerald-400" :
                             stock.technicalTrend === 'Bearish' ? "bg-rose-500/10 text-rose-400" :
                             "bg-slate-800 text-slate-400"
@@ -1166,7 +1145,7 @@ export const SectorIntelligencePage: React.FC<SectorIntelligencePageProps> = ({
                               e.stopPropagation();
                               onSelectStock?.(stock.symbol);
                             }}
-                            className="px-2 py-1 rounded bg-slate-800 hover:bg-cyan-500 hover:text-slate-950 text-[10px] font-bold text-slate-300 transition-all"
+                            className="px-2 py-1 rounded bg-slate-800 hover:bg-cyan-500 hover:text-white text-[12px] font-bold text-slate-300 transition-all"
                           >
                             Analyze
                           </button>

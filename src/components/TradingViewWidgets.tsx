@@ -3,67 +3,6 @@ import React, { useEffect, useRef, memo } from 'react';
 // --- Helper to generate a unique ID for widgets ---
 const generateId = () => `tv-widget-${Math.random().toString(36).substr(2, 9)}`;
 
-// --- Ticker Tape Widget ---
-export const TickerTapeWidget: React.FC = memo(() => {
-  const container = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    // React 18 StrictMode (dev only) runs effect->cleanup->effect synchronously on every mount.
-    // Injecting the TradingView <script> immediately means the first pass's script starts loading
-    // then has its container ripped out by the immediate cleanup before it finishes -- the
-    // external script's own init code then throws "Cannot read properties of null (reading
-    // 'querySelector')" trying to find a container that's gone. Deferring the actual injection
-    // past a macrotask means the throwaway first pass's `cancelled` flag flips before its inject()
-    // ever runs, so only the surviving second pass actually touches the DOM. Confirmed live
-    // 2026-08-07 (console-only, doesn't crash the visible UI or trip TabErrorBoundary since it's
-    // outside React's render/commit phase -- but real console noise on every dev-mode mount).
-    let cancelled = false;
-    const timer = window.setTimeout(() => {
-      if (cancelled || !container.current) return;
-
-      // Clear container and append the target widget container
-      container.current.innerHTML = '<div class="tradingview-widget-container__widget"></div>';
-
-      const script = document.createElement("script");
-      script.src = "https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js";
-      script.type = "text/javascript";
-      script.async = true;
-      script.innerHTML = JSON.stringify({
-        "symbols": [
-          { "proName": "NSE:NIFTY", "title": "NIFTY 50" },
-          { "proName": "NSE:BANKNIFTY", "title": "BANK NIFTY" },
-          { "proName": "NSE:RELIANCE", "title": "RELIANCE" },
-          { "proName": "NSE:HDFCBANK", "title": "HDFC BANK" },
-          { "proName": "NSE:TCS", "title": "TCS" },
-          { "proName": "FOREXCOM:SPX500", "title": "S&P 500" },
-          { "proName": "FOREXCOM:NSXUSD", "title": "US 100" },
-          { "proName": "FX_IDC:USDINR", "title": "USD/INR" },
-          { "proName": "BITSTAMP:BTCUSD", "title": "Bitcoin" }
-        ],
-        "showSymbolLogo": true,
-        "colorTheme": "dark",
-        "isTransparent": true,
-        "displayMode": "adaptive",
-        "locale": "in"
-      });
-      container.current.appendChild(script);
-    }, 0);
-
-    // Cleanup on unmount to prevent duplicate widgets and script conflicts in React StrictMode
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timer);
-      if (container.current) {
-        container.current.innerHTML = '';
-      }
-    };
-  }, []);
-
-  return (
-    <div className="tradingview-widget-container w-full" ref={container} />
-  );
-});
-
 // --- Technical Analysis Widget ---
 interface TechnicalAnalysisWidgetProps {
   symbol: string;
@@ -76,9 +15,8 @@ export const TechnicalAnalysisWidget: React.FC<TechnicalAnalysisWidgetProps> = m
   const tvSymbol = symbol.includes(':') ? symbol : `NSE:${symbol}`;
 
   useEffect(() => {
-    // See TickerTapeWidget's comment above for why injection is deferred past a macrotask --
-    // avoids a StrictMode dev-mode race where the throwaway first mount's script gets its
-    // container cleared before it finishes loading.
+    // React StrictMode (dev) runs effect, cleanup, effect on every mount. Deferring the script past
+    // a macrotask lets the first pass cancel, so its script never starts in a container that is gone.
     let cancelled = false;
     const timer = window.setTimeout(() => {
       if (cancelled || !container.current) return;
@@ -97,7 +35,7 @@ export const TechnicalAnalysisWidget: React.FC<TechnicalAnalysisWidgetProps> = m
         "symbol": tvSymbol,
         "showIntervalTabs": true,
         "locale": "in",
-        "colorTheme": "dark"
+        "colorTheme": "light"
       });
       container.current.appendChild(script);
     }, 0);
@@ -121,7 +59,7 @@ export const EconomicCalendarWidget: React.FC = memo(() => {
   const container = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // See TickerTapeWidget's comment above for why injection is deferred past a macrotask.
+    // See TechnicalAnalysisWidget's comment above for why injection is deferred past a macrotask.
     let cancelled = false;
     const timer = window.setTimeout(() => {
       if (cancelled || !container.current) return;
@@ -133,7 +71,7 @@ export const EconomicCalendarWidget: React.FC = memo(() => {
       script.type = "text/javascript";
       script.async = true;
       script.innerHTML = JSON.stringify({
-        "colorTheme": "dark",
+        "colorTheme": "light",
         "isTransparent": true,
         "width": "100%",
         "height": "600",
@@ -169,7 +107,7 @@ export const AdvancedChartWidget: React.FC<AdvancedChartWidgetProps> = memo(({ s
   const tvSymbol = symbol.includes(':') ? symbol : `NSE:${symbol}`;
 
   useEffect(() => {
-    // See TickerTapeWidget's comment above for the StrictMode race this guards against. Here the
+    // See TechnicalAnalysisWidget's comment above for the StrictMode race this guards against. Here the
     // risk is a stale onload firing after a later effect run has already reassigned
     // `container.current.id` -- `initWidget()` would then ask TradingView to mount into an id no
     // longer present in the DOM. `cancelled` prevents any effect instance's own initWidget from
@@ -189,7 +127,7 @@ export const AdvancedChartWidget: React.FC<AdvancedChartWidgetProps> = memo(({ s
         "symbol": tvSymbol,
         "interval": "D",
         "timezone": "Asia/Kolkata",
-        "theme": "dark",
+        "theme": "light",
         "style": "1",
         "locale": "in",
         "toolbar_bg": "#f1f3f6",
@@ -229,7 +167,7 @@ export const MarketOverviewWidget: React.FC = memo(() => {
   const container = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // See TickerTapeWidget's comment above for why injection is deferred past a macrotask.
+    // See TechnicalAnalysisWidget's comment above for why injection is deferred past a macrotask.
     let cancelled = false;
     const timer = window.setTimeout(() => {
       if (cancelled || !container.current) return;
@@ -241,7 +179,7 @@ export const MarketOverviewWidget: React.FC = memo(() => {
       script.type = "text/javascript";
       script.async = true;
       script.innerHTML = JSON.stringify({
-        "colorTheme": "dark",
+        "colorTheme": "light",
         "dateRange": "12M",
         "showChart": true,
         "locale": "in",

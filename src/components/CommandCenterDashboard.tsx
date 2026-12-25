@@ -4,7 +4,6 @@ import { trpc } from '../lib/trpc';
 import { formatISTWithLocal, marketHoursRefetchInterval } from '../lib/timeFormat';
 import { EdgeCallBanner, WhatChangedCard, MarketPulseStrip } from './AlphaHonesty';
 import { StockTagRow, type TaggableStock } from './StockTagRow';
-import { V4QuickNav } from './V4QuickNav';
 import { V1PageFrame } from './v1/V1PageFrame';
 import { TermText } from './TermText';
 import { FreshnessChip, Meter, Panel, ProvenanceTag, Seg, StatTile, TierMeter, Value } from './v1/DataParts';
@@ -49,16 +48,16 @@ export function PickDetail({ pick, flags, onOpen, pricesStale, costPct }: {
       title={pick.symbol}
       tone={dir === 'up' ? 'up' : dir === 'down' ? 'down' : 'neutral'}
       status={<span className={dirClass(dir)}>{pick.classification ?? 'Unrated'}</span>}
-      footer={<span className="font-data text-[10px] text-slate-500">unified_recommendations · ranker {String(pick.computed_at ?? '').slice(0, 10) || 'date not reported'}</span>}
+      footer={<span className="font-data text-[12px] text-slate-500">unified_recommendations · ranker {String(pick.computed_at ?? '').slice(0, 10) || 'date not reported'}</span>}
     >
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         <div className="flex flex-wrap items-center gap-2">
           <TierMeter tier={pick.conviction_level} />
-          <span className="text-[11px] text-slate-500">{pick.sector ?? 'sector not reported'}</span>
-          {pick.timeframe && <span className="px-1.5 py-0.5 rounded border border-slate-600/40 text-[10px] text-slate-300" title="Heuristic horizon label, not a model output">{pick.timeframe}</span>}
+          <span className="text-[12.5px] text-slate-500">{pick.sector ?? 'sector not reported'}</span>
+          {pick.timeframe && <span className="px-1.5 py-0.5 rounded border border-slate-600/40 text-[12px] text-slate-300" title="Heuristic horizon label, not a model output">{pick.timeframe}</span>}
         </div>
         {flags && <StockTagRow p={{ days_to_next_results: flags.days_to_next_results, eps_surprise_q1: flags.eps_surprise_q1, eps_beat_streak: flags.eps_beat_streak }} />}
-        <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[12px] [&_dt]:text-slate-500 [&_dd]:m-0 [&_dd]:text-right">
+        <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[13px] [&_dt]:text-slate-500 [&_dd]:m-0 [&_dd]:text-right">
           <dt>LTP</dt><dd><Value value={pick.livePrice} kind="price" stale={pricesStale} /></dd>
           <dt>Change</dt><dd><Value value={pick.changePercent} stale={pricesStale} arrow /></dd>
           <dt>Entry zone</dt><dd className="font-data">{pick.entry_zone_low != null && pick.entry_zone_high != null
@@ -67,12 +66,12 @@ export function PickDetail({ pick, flags, onOpen, pricesStale, costPct }: {
           <dt>Target 1 / 2</dt><dd><Value value={pick.target_1} kind="price" /> / <Value value={pick.target_2} kind="price" /></dd>
           <dt><TermText>R:R</TermText></dt><dd>{pick.risk_reward != null ? <>1:<Value value={pick.risk_reward} kind="num" /></> : <Value value={null} />}</dd>
           <dt title="Live price against the entry-zone low, gross of costs">vs entry low (gross)</dt><dd><Value value={pick.realizedReturnPct} /></dd>
-          <dt>Plan</dt><dd className="text-[11px]">{pick.planStatus === 'EXPIRED' ? <span className="v1-text-bearish">expired: stop and target no longer apply</span>
+          <dt>Plan</dt><dd className="text-[12.5px]">{pick.planStatus === 'EXPIRED' ? <span className="v1-text-bearish">expired: stop and target no longer apply</span>
             : pick.valid_until ? `valid till ${formatISTWithLocal(pick.valid_until)}` : 'validity not reported'}</dd>
         </dl>
         <TradeFacts pick={pick} costPct={costPct} />
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-          <span className="font-display text-[9px] font-bold uppercase tracking-[3px] text-slate-500">
+          <span className="font-display text-[11px] font-bold text-slate-500 sentence">
             Unified score <Value value={pick.unified_score} kind="num" digits={0} /> · rank 0-100
             {pick.engine_coverage_count != null && <span title="Active weighted engines that had data for this stock"> · {pick.engine_coverage_count} engines</span>}
           </span>
@@ -84,8 +83,8 @@ export function PickDetail({ pick, flags, onOpen, pricesStale, costPct }: {
         </div>
         {explanation && (
           <div>
-            <div className="font-display text-[9px] font-bold uppercase tracking-[3px] text-slate-500">{explanation.label}</div>
-            <p className="text-[11px] leading-relaxed text-slate-400">{explanation.text}</p>
+            <div className="font-display text-[11px] font-bold text-slate-500 sentence">{explanation.label}</div>
+            <p className="text-[12.5px] leading-relaxed text-slate-400">{explanation.text}</p>
           </div>
         )}
         <button type="button" className="v1-btn-primary w-full" onClick={() => onOpen(pick.symbol)}>Open in trade cockpit</button>
@@ -123,7 +122,7 @@ export function CommandCenterDashboard({ onSelectStock }: { onSelectStock: (sym:
   const current = picks.find(p => p.symbol === selected) ?? picks[0];
 
   return (
-    <V1PageFrame kicker="ALPHA · CANONICAL RANKER" title="Ranked plans" contentClassName="space-y-4" actions={<>
+    <V1PageFrame title="Ranked plans" description="Today’s stocks in ranked order, each with an entry, stop and target." contentClassName="space-y-4" actions={<>
         <FreshnessChip state={ranker.state} title="Nightly ranking, judged by weekday sessions missed (holidays not excluded)">
           Ranker {data?.lastComputedAt ? String(data.lastComputedAt).slice(0, 10) : 'none'}
           {ranker.behind ? ` · ${ranker.behind} session${ranker.behind > 1 ? 's' : ''} behind` : ''}
@@ -136,19 +135,18 @@ export function CommandCenterDashboard({ onSelectStock }: { onSelectStock: (sym:
           {isRunning ? 'Running…' : 'Re-run ranker'}
         </button>
       </>}>
-      <V4QuickNav />
 
       <EdgeCallBanner />
 
       <MarketPulseStrip extra={<>
         <StatTile label="Regime (HMM)" title="Hidden-Markov-model posterior for today's label. It is not a measure of how often the label is right."
           figure={<span className="font-data">{regime?.name ?? '—'}</span>}
-          provenance={<span className="font-data text-[10px] text-slate-500">
+          provenance={<span className="font-data text-[12px] text-slate-500">
             {regime?.confidence != null ? `posterior ${(regime.confidence * 100).toFixed(0)}% · ` : ''}market_regimes · {regime?.updated_at ?? 'date not reported'}
           </span>} />
         <StatTile label="90d past-signal return" value={data?.avgEngineTrackRecord ?? null}
           title="Average realised return of past recommendations across all engines, gross of costs, long and short mixed."
-          provenance={<span className="font-data text-[10px] text-slate-500">gross · long and short mixed · unified_recommendations</span>} />
+          provenance={<span className="font-data text-[12px] text-slate-500">gross · long and short mixed · unified_recommendations</span>} />
       </>} />
 
       {isLoading ? (
@@ -170,17 +168,17 @@ export function CommandCenterDashboard({ onSelectStock }: { onSelectStock: (sym:
             footer={<>
               <ProvenanceTag source="unified_recommendations" capturedAt={data?.lastComputedAt} now={now} />
               <ProvenanceTag source="LTP: live quote cache" capturedAt={livePricesAsOf} now={now} />
-              {earnings?.asOf && <span className="font-data text-[10px] text-slate-500">results dates: technical_signals {earnings.asOf}</span>}
-              <span className="font-data text-[10px] text-slate-500">Scores are ranks, not probabilities. Closed Buy plans have lost money net of costs. Plans expire at their validity time.</span>
+              {earnings?.asOf && <span className="font-data text-[12px] text-slate-500">results dates: technical_signals {earnings.asOf}</span>}
+              <span className="font-data text-[12px] text-slate-500">Scores are ranks, not probabilities. Closed Buy plans have lost money net of costs. Plans expire at their validity time.</span>
             </>}
           >
             {picks.length === 0 ? (
               <div className="px-4 pb-4 text-sm text-slate-500">No ranking for this filter. The ranker runs after the close.</div>
             ) : (
               <div className="overflow-auto max-h-[70vh]">
-                <table className="w-full border-collapse text-[12px]">
+                <table className="w-full border-collapse text-[13px]">
                   <thead>
-                    <tr className="[&>th]:sticky [&>th]:top-0 [&>th]:z-10 [&>th]:bg-[#0d0f15] [&>th]:px-2 [&>th]:py-2 [&>th]:text-left [&>th]:font-display [&>th]:text-[9px] [&>th]:font-bold [&>th]:uppercase [&>th]:tracking-[2px] [&>th]:text-slate-500 [&>th]:border-b [&>th]:border-white/10 [&>th]:whitespace-nowrap [&>th.num]:text-right">
+                    <tr className="[&>th]:sticky [&>th]:top-0 [&>th]:z-10 [&>th]:bg-[#ffffff] [&>th]:px-2 [&>th]:py-2 [&>th]:text-left [&>th]:font-display [&>th]:text-[11px] [&>th]:font-bold [&>th]:sentence [&>th]: [&>th]:text-slate-500 [&>th]:border-b [&>th]:border-ink/10 [&>th]:whitespace-nowrap [&>th.num]:text-right">
                       <th scope="col" className="num">#</th>
                       <th scope="col">Symbol</th>
                       <th scope="col">Rating</th>
@@ -195,13 +193,13 @@ export function CommandCenterDashboard({ onSelectStock }: { onSelectStock: (sym:
                       <th scope="col">Plan</th>
                     </tr>
                   </thead>
-                  <tbody className="[&>tr]:cursor-pointer [&>tr:hover]:bg-white/[0.03] [&>tr[aria-selected=true]]:bg-indigo-500/10 [&>tr[aria-selected=true]>td:first-child]:shadow-[inset_2px_0_0_#6366f1] [&_td]:px-2 [&_td]:py-1.5 [&_td]:border-b [&_td]:border-white/5 [&_td]:whitespace-nowrap [&_td.num]:text-right">
+                  <tbody className="[&>tr]:cursor-pointer [&>tr:hover]:bg-ink/[0.03] [&>tr[aria-selected=true]]:bg-indigo-500/10 [&>tr[aria-selected=true]>td:first-child]: [&_td]:px-2 [&_td]:py-1.5 [&_td]:border-b [&_td]:border-ink/5 [&_td]:whitespace-nowrap [&_td.num]:text-right">
                     {picks.map((p, i) => (
                       <tr key={p.symbol} data-direction={direction(p.classification)} aria-selected={p.symbol === current?.symbol}
                         onClick={() => setSelected(p.symbol)}>
                         <td className="num font-data text-slate-500">{i + 1}</td>
                         <td>
-                          <button type="button" className="font-data font-semibold text-white hover:text-orange-400 hover:underline" aria-label={`Open ${p.symbol} in the trade cockpit`}
+                          <button type="button" className="font-data font-semibold text-ink hover:text-orange-400 hover:underline" aria-label={`Open ${p.symbol} in the trade cockpit`}
                             onClick={(e) => { e.stopPropagation(); onSelectStock(p.symbol); }}
                             onFocus={() => setSelected(p.symbol)}>{p.symbol}</button>
                         </td>
@@ -214,7 +212,7 @@ export function CommandCenterDashboard({ onSelectStock }: { onSelectStock: (sym:
                         <td className="num"><Value value={p.stop_loss} kind="price" /></td>
                         <td className="num"><Value value={p.target_1} kind="price" /></td>
                         <td className="num"><Value value={p.risk_reward} kind="num" /></td>
-                        <td className="text-[11px]">{p.planStatus === 'EXPIRED' ? <span className="v1-text-bearish">expired</span> : p.planStatus === 'ACTIVE' ? 'active' : '—'}</td>
+                        <td className="text-[12.5px]">{p.planStatus === 'EXPIRED' ? <span className="v1-text-bearish">expired</span> : p.planStatus === 'ACTIVE' ? 'active' : '—'}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -232,7 +230,7 @@ export function CommandCenterDashboard({ onSelectStock }: { onSelectStock: (sym:
 
       <WhatChangedCard />
 
-      <p className="font-data text-[10px] text-slate-500" style={{ whiteSpace: 'normal' }}>
+      <p className="font-data text-[12px] text-slate-500" style={{ whiteSpace: 'normal' }}>
         Intraday picks and their emission gate are on the Intraday page.
       </p>
     </V1PageFrame>

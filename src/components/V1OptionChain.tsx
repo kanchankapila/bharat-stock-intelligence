@@ -53,7 +53,7 @@ export const V1OptionChain: React.FC<{ symbol: string; stockPrice: number | null
     return (
       <div className="py-20 text-center glass-strong rounded-2xl border border-slate-800/50 border-dashed">
         <Activity className="w-8 h-8 text-blue-500 animate-spin mx-auto mb-4" />
-        <p className="text-slate-400 font-bold font-display uppercase tracking-widest text-[10px]">Fetching real-time option chain...</p>
+        <p className="text-slate-400 font-bold font-display text-[12px] sentence">Fetching real-time option chain...</p>
       </div>
     );
   }
@@ -62,8 +62,8 @@ export const V1OptionChain: React.FC<{ symbol: string; stockPrice: number | null
     return (
       <div className="py-20 text-center glass-strong rounded-2xl border border-slate-800/50 border-dashed">
         <AlertCircle className="w-8 h-8 text-rose-500 mx-auto mb-4" />
-        <h3 className="text-slate-300 font-black text-lg uppercase tracking-tighter italic">Option Chain Unavailable</h3>
-        <p className="text-slate-400 text-[10px] uppercase font-bold tracking-widest mt-2">Could not retrieve F&O data for {symbol}</p>
+        <h3 className="text-slate-300 font-bold text-lg sentence">Option Chain Unavailable</h3>
+        <p className="text-slate-400 text-[12px] font-bold mt-2 sentence">Could not retrieve F&O data for {symbol}</p>
       </div>
     );
   }
@@ -75,9 +75,9 @@ export const V1OptionChain: React.FC<{ symbol: string; stockPrice: number | null
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="p-4 glass border border-slate-800/50 rounded-2xl flex items-center justify-between">
           <div>
-            <p className="text-[10px] font-black text-slate-400 font-display uppercase tracking-widest mb-1"><TermText>Max Pain Strike</TermText></p>
-            <p className="text-2xl font-black text-slate-100 italic">₹{maxPain || '—'}</p>
-            <p className="text-[8px] text-slate-400 font-bold uppercase mt-1">Expiry Magnet</p>
+            <p className="text-[12px] font-bold text-slate-400 font-display mb-1 sentence"><TermText>Max Pain Strike</TermText></p>
+            <p className="text-2xl font-bold text-slate-100">₹{maxPain || '—'}</p>
+            <p className="text-[11px] text-slate-400 font-bold mt-1 sentence">Expiry Magnet</p>
           </div>
           <div className="p-3 bg-blue-500/10 rounded-xl">
              <Target className="w-5 h-5 text-blue-400" />
@@ -86,9 +86,9 @@ export const V1OptionChain: React.FC<{ symbol: string; stockPrice: number | null
 
         <div className="p-4 glass border border-slate-800/50 rounded-2xl flex items-center justify-between">
           <div>
-            <p className="text-[10px] font-black text-slate-400 font-display uppercase tracking-widest mb-1"><TermText>IV Rank</TermText></p>
-            <p className="text-2xl font-black text-slate-100 italic">{ivRank || 'N/A'}</p>
-            <p className="text-[8px] text-slate-400 font-bold uppercase mt-1">Volatility vs History</p>
+            <p className="text-[12px] font-bold text-slate-400 font-display mb-1 sentence"><TermText>IV Rank</TermText></p>
+            <p className="text-2xl font-bold text-slate-100">{ivRank || 'N/A'}</p>
+            <p className="text-[11px] text-slate-400 font-bold mt-1 sentence">Volatility vs History</p>
           </div>
           <div className="w-12 h-12 relative opacity-50">
             <ResponsiveContainer width="100%" height="100%">
@@ -102,8 +102,8 @@ export const V1OptionChain: React.FC<{ symbol: string; stockPrice: number | null
                   startAngle={90}
                   endAngle={-270}
                 >
-                  <Cell fill={ivRank ? "#3b82f6" : "#1e293b"} />
-                  <Cell fill="#1e293b" />
+                  <Cell fill={ivRank ? "#2f6ea3" : "#dde5e9"} />
+                  <Cell fill="#dde5e9" />
                 </Pie>
               </RePieChart>
             </ResponsiveContainer>
@@ -112,9 +112,9 @@ export const V1OptionChain: React.FC<{ symbol: string; stockPrice: number | null
 
         <div className="p-4 glass border border-slate-800/50 rounded-2xl flex items-center justify-between">
           <div>
-            <p className="text-[10px] font-black text-slate-400 font-display uppercase tracking-widest mb-1"><TermText>IV Percentile</TermText></p>
-            <p className="text-2xl font-black text-emerald-400 italic">{ivPercentile ? `${ivPercentile}%` : 'N/A'}</p>
-            <p className="text-[8px] text-slate-400 font-bold uppercase mt-1">Relative Volatility</p>
+            <p className="text-[12px] font-bold text-slate-400 font-display mb-1 sentence"><TermText>IV Percentile</TermText></p>
+            <p className="text-2xl font-bold text-emerald-400">{ivPercentile ? `${ivPercentile}%` : 'N/A'}</p>
+            <p className="text-[11px] text-slate-400 font-bold mt-1 sentence">Relative Volatility</p>
           </div>
           <div className="w-12 h-12 relative opacity-50">
             <ResponsiveContainer width="100%" height="100%">
@@ -128,8 +128,8 @@ export const V1OptionChain: React.FC<{ symbol: string; stockPrice: number | null
                   startAngle={90}
                   endAngle={-270}
                 >
-                  <Cell fill={ivPercentile ? "#10b981" : "#1e293b"} />
-                  <Cell fill="#1e293b" />
+                  <Cell fill={ivPercentile ? "#15794c" : "#dde5e9"} />
+                  <Cell fill="#dde5e9" />
                 </Pie>
               </RePieChart>
             </ResponsiveContainer>
@@ -142,17 +142,17 @@ export const V1OptionChain: React.FC<{ symbol: string; stockPrice: number | null
         <table className="w-full text-left border-collapse min-w-[1200px]">
           <thead>
             <tr className="glass">
-              <th colSpan={5} className="px-4 py-2 text-center text-[10px] font-black uppercase text-blue-500 border-b border-slate-800/50">Calls</th>
-              <th className="px-4 py-2 text-center text-[10px] font-black uppercase text-slate-400 border-b border-slate-800/50">Strike</th>
-              <th colSpan={5} className="px-4 py-2 text-center text-[10px] font-black uppercase text-rose-500 border-b border-slate-800/50">Puts</th>
+              <th colSpan={5} className="px-4 py-2 text-center text-[12px] font-bold text-blue-500 border-b border-slate-800/50 sentence">Calls</th>
+              <th className="px-4 py-2 text-center text-[12px] font-bold text-slate-400 border-b border-slate-800/50 sentence">Strike</th>
+              <th colSpan={5} className="px-4 py-2 text-center text-[12px] font-bold text-rose-500 border-b border-slate-800/50 sentence">Puts</th>
             </tr>
-            <tr className="glass/50">
+            <tr>
               {['Buildup', 'OI', 'Delta', 'IV', 'LTP'].map(h => (
-                <th key={`c-${h}`} className="px-3 py-3 text-[8px] font-black uppercase text-slate-400 tracking-widest text-center">{h}</th>
+                <th key={`c-${h}`} className="px-3 py-3 text-[11px] font-bold text-slate-400 text-center sentence">{h}</th>
               ))}
-              <th className="px-3 py-3 text-[8px] font-black uppercase text-slate-200 tracking-widest text-center bg-slate-800">Price</th>
+              <th className="px-3 py-3 text-[11px] font-bold text-slate-200 text-center bg-slate-800 sentence">Price</th>
               {['LTP', 'IV', 'Delta', 'OI', 'Buildup'].map(h => (
-                <th key={`p-${h}`} className="px-3 py-3 text-[8px] font-black uppercase text-slate-400 tracking-widest text-center">{h}</th>
+                <th key={`p-${h}`} className="px-3 py-3 text-[11px] font-bold text-slate-400 text-center sentence">{h}</th>
               ))}
             </tr>
           </thead>
@@ -172,24 +172,24 @@ export const V1OptionChain: React.FC<{ symbol: string; stockPrice: number | null
                 )}>
                   {/* CALLS */}
                   <td className={cn(
-                    "px-3 py-4 text-[8px] font-black uppercase",
+                    "px-3 py-4 text-[11px] font-bold sentence",
                     row.callBuiltup?.includes('Long') ? "text-emerald-400" : row.callBuiltup?.includes('Short') ? "text-rose-400" : "text-slate-400"
                   )}>{row.callBuiltup}</td>
-                  <td className="px-3 py-4 text-[10px] font-medium text-slate-400">{(row.callOi/1000).toFixed(1)}k</td>
-                  <td className="px-3 py-4 text-[10px] font-bold text-emerald-400">{row.callDelta?.toFixed(2) ?? '—'}</td>
-                  <td className="px-3 py-4 text-[10px] font-medium text-slate-400">{row.callIv != null ? `${row.callIv.toFixed(1)}%` : '—'}</td>
-                  <td className="px-3 py-4 text-[10px] font-black text-white tabular-nums">₹{row.callLtp?.toFixed(2)}</td>
+                  <td className="px-3 py-4 text-[12px] font-medium text-slate-400">{(row.callOi/1000).toFixed(1)}k</td>
+                  <td className="px-3 py-4 text-[12px] font-bold text-emerald-400">{row.callDelta?.toFixed(2) ?? '—'}</td>
+                  <td className="px-3 py-4 text-[12px] font-medium text-slate-400">{row.callIv != null ? `${row.callIv.toFixed(1)}%` : '—'}</td>
+                  <td className="px-3 py-4 text-[12px] font-bold text-ink tabular-nums">₹{row.callLtp?.toFixed(2)}</td>
 
                   {/* STRIKE */}
-                  <td className="px-3 py-4 text-xs font-black text-white bg-slate-800/30 border-x border-slate-800/50 tabular-nums">₹{strike}</td>
+                  <td className="px-3 py-4 text-xs font-bold text-ink bg-slate-800/30 border-x border-slate-800/50 tabular-nums">₹{strike}</td>
 
                   {/* PUTS */}
-                  <td className="px-3 py-4 text-[10px] font-black text-white tabular-nums">₹{row.putLtp?.toFixed(2)}</td>
-                  <td className="px-3 py-4 text-[10px] font-medium text-slate-400">{row.putIv != null ? `${row.putIv.toFixed(1)}%` : '—'}</td>
-                  <td className="px-3 py-4 text-[10px] font-bold text-rose-400">{row.putDelta?.toFixed(2) ?? '—'}</td>
-                  <td className="px-3 py-4 text-[10px] font-medium text-slate-400">{(row.putOi/1000).toFixed(1)}k</td>
+                  <td className="px-3 py-4 text-[12px] font-bold text-ink tabular-nums">₹{row.putLtp?.toFixed(2)}</td>
+                  <td className="px-3 py-4 text-[12px] font-medium text-slate-400">{row.putIv != null ? `${row.putIv.toFixed(1)}%` : '—'}</td>
+                  <td className="px-3 py-4 text-[12px] font-bold text-rose-400">{row.putDelta?.toFixed(2) ?? '—'}</td>
+                  <td className="px-3 py-4 text-[12px] font-medium text-slate-400">{(row.putOi/1000).toFixed(1)}k</td>
                   <td className={cn(
-                    "px-3 py-4 text-[8px] font-black uppercase",
+                    "px-3 py-4 text-[11px] font-bold sentence",
                     row.putBuiltup?.includes('Long') ? "text-emerald-400" : row.putBuiltup?.includes('Short') ? "text-rose-400" : "text-slate-400"
                   )}>{row.putBuiltup}</td>
                 </tr>
@@ -211,24 +211,24 @@ export const V1OptionChain: React.FC<{ symbol: string; stockPrice: number | null
               <XAxis dataKey="strike" hide />
               <YAxis hide />
               <Tooltip
-                contentStyle={{ backgroundColor: '#0f172a', border: '1px solid #1e293b', borderRadius: '12px' }}
+                contentStyle={{ backgroundColor: '#ffffff', border: '1px solid #dde5e9', borderRadius: '12px' }}
                 itemStyle={{ fontSize: '11px', fontWeight: 'bold' }}
               />
-              <Area type="monotone" dataKey="delta" stroke="#10b981" fill="#10b981" fillOpacity={0.1} name="Delta" />
-              <Area type="monotone" dataKey="theta" stroke="#f43f5e" fill="#f43f5e" fillOpacity={0.1} name="Theta" />
-              <Area type="monotone" dataKey="vega" stroke="#3b82f6" fill="#3b82f6" fillOpacity={0.1} name="Vega" />
+              <Area type="monotone" dataKey="delta" stroke="#15794c" fill="#15794c" fillOpacity={0.1} name="Delta" />
+              <Area type="monotone" dataKey="theta" stroke="#bd3529" fill="#bd3529" fillOpacity={0.1} name="Theta" />
+              <Area type="monotone" dataKey="vega" stroke="#2f6ea3" fill="#2f6ea3" fillOpacity={0.1} name="Vega" />
             </AreaChart>
           </ResponsiveContainer>
         </div>
         <div className="grid grid-cols-4 gap-4 mt-6">
            {['Delta', 'Gamma', 'Theta', 'Vega'].map(g => (
              <div key={g} className="text-center p-3 glass-strong rounded-xl border border-slate-800/50">
-                <p className="text-[9px] font-black text-slate-400 font-display uppercase tracking-widest mb-1">{g}</p>
+                <p className="text-[11px] font-bold text-slate-400 font-display mb-1 sentence">{g}</p>
                 <div className={cn(
                   "h-1 rounded-full mb-1",
                   g === 'Delta' ? 'bg-emerald-500' : g === 'Theta' ? 'bg-rose-500' : 'bg-blue-500'
                 )} />
-                <p className="text-[10px] font-bold text-slate-300">
+                <p className="text-[12px] font-bold text-slate-300">
                   {portfolioGreeks[g as keyof typeof portfolioGreeks]?.toFixed(g === 'Gamma' ? 4 : 2) ?? '—'}
                 </p>
              </div>

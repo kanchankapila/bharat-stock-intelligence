@@ -86,7 +86,7 @@ export const OptionChainView: React.FC<OptionChainViewProps> = ({ defaultSymbol,
           <Activity className="w-6 h-6 text-indigo-400" />
           <div>
             <h2 className="v1-title-card text-lg">Options Chain Intelligence</h2>
-            <p className="text-[10px] text-slate-400 font-data tracking-widest uppercase">Live Derivatives Data</p>
+            <p className="text-[12px] text-slate-400 font-data sentence">Live Derivatives Data</p>
           </div>
         </div>
 
@@ -133,23 +133,23 @@ export const OptionChainView: React.FC<OptionChainViewProps> = ({ defaultSymbol,
             {/* Max Pain */}
             <div className="v1-card-neutral p-5 relative overflow-hidden">
               <div className="absolute top-0 right-0 p-4 opacity-10"><Target className="w-16 h-16" /></div>
-              <p className="text-[10px] font-black text-amber-400 font-display uppercase tracking-widest mb-1"><TermText>Max Pain Strike</TermText></p>
+              <p className="text-[12px] font-bold text-amber-400 font-display mb-1 sentence"><TermText>Max Pain Strike</TermText></p>
               {maxPain ? (
                 <>
-                  <p className="text-3xl font-black text-slate-100 font-data tracking-tighter">
+                  <p className="text-3xl font-bold text-slate-100 font-data">
                     ₹{maxPain.toLocaleString('en-IN')}
                   </p>
                   <div className="mt-4 pt-4 border-t border-slate-800/50 flex justify-between items-center">
                     <div>
-                      <p className="text-[9px] font-bold text-slate-500 uppercase">Distance from Spot</p>
-                      <p className={cn("text-lg font-black font-data", (maxPainDiffPct ?? 0) < 0 ? "text-emerald-400" : "text-rose-400")}>
+                      <p className="text-[11px] font-bold text-slate-500 sentence">Distance from Spot</p>
+                      <p className={cn("text-lg font-bold font-data", (maxPainDiffPct ?? 0) < 0 ? "text-emerald-400" : "text-rose-400")}>
                         {maxPainDiffPct !== null ? `${maxPainDiffPct >= 0 ? '+' : ''}${maxPainDiffPct.toFixed(2)}%` : '—'}
                       </p>
                     </div>
                     <div className="text-right">
-                      <p className="text-[9px] font-bold text-slate-500 uppercase">Pull</p>
+                      <p className="text-[11px] font-bold text-slate-500 sentence">Pull</p>
                       <p className={cn(
-                        "text-[10px] font-bold font-display uppercase tracking-wider px-2 py-1 rounded mt-1",
+                        "text-[12px] font-bold font-display px-2 py-1 rounded mt-1 sentence",
                         (maxPainDiffPct ?? 0) < 0 ? "bg-emerald-500/10 text-emerald-400" : "bg-rose-500/10 text-rose-400"
                       )}>
                         {(maxPainDiffPct ?? 0) < 0 ? 'Upward' : 'Downward'}
@@ -165,23 +165,23 @@ export const OptionChainView: React.FC<OptionChainViewProps> = ({ defaultSymbol,
             {/* Spot & PCR Dial */}
             <div className="v1-card p-5 relative overflow-hidden">
               <div className="absolute top-0 right-0 p-4 opacity-10"><Target className="w-16 h-16" /></div>
-              <p className="text-[10px] font-black text-slate-500 font-display uppercase tracking-widest mb-1">Underlying Spot</p>
-              <p className="text-3xl font-black text-slate-100 font-data tracking-tighter">
+              <p className="text-[12px] font-bold text-slate-500 font-display mb-1 sentence">Underlying Spot</p>
+              <p className="text-3xl font-bold text-slate-100 font-data">
                 ₹{parsedData?.spotPrice?.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
               </p>
               
               <div className="mt-4 pt-4 border-t border-slate-800/50 flex justify-between items-center">
                 <div>
-                  <p className="text-[9px] font-bold text-slate-500 uppercase"><TermText>ATM PCR</TermText></p>
+                  <p className="text-[11px] font-bold text-slate-500 sentence"><TermText>ATM PCR</TermText></p>
                   <p className={cn(
-                    "text-lg font-black font-data",
+                    "text-lg font-bold font-data",
                     totalPCR > 1 ? "text-emerald-400" : "text-rose-400"
                   )}>{totalPCR.toFixed(2)}</p>
                 </div>
                 <div className="text-right">
-                  <p className="text-[9px] font-bold text-slate-500 uppercase">Status</p>
+                  <p className="text-[11px] font-bold text-slate-500 sentence">Status</p>
                   <p className={cn(
-                    "text-[10px] font-bold font-display uppercase tracking-wider px-2 py-1 rounded mt-1",
+                    "text-[12px] font-bold font-display px-2 py-1 rounded mt-1 sentence",
                     totalPCR > 1 ? "bg-emerald-500/10 text-emerald-400" : "bg-rose-500/10 text-rose-400"
                   )}>
                     {totalPCR > 1 ? 'Bullish' : 'Bearish'}
@@ -193,10 +193,10 @@ export const OptionChainView: React.FC<OptionChainViewProps> = ({ defaultSymbol,
             {/* Resistance Visualizer */}
             <div className="v1-card-down p-5">
               <div className="flex justify-between items-center mb-4">
-                <p className="text-[10px] font-black text-rose-400 font-display uppercase tracking-widest flex items-center gap-1">
+                <p className="text-[12px] font-bold text-rose-400 font-display flex items-center gap-1 sentence">
                   <ShieldAlert className="w-3 h-3" /> Major Resistance
                 </p>
-                <span className="text-[9px] font-data text-slate-500"><TermText>CALL OI</TermText></span>
+                <span className="text-[11px] font-data text-slate-500"><TermText>Call OI</TermText></span>
               </div>
               <div className="space-y-3">
                 {opDatas.sort((a: any, b: any) => b.callOi - a.callOi).slice(0, 3).map((row: any, i: number) => (
@@ -219,10 +219,10 @@ export const OptionChainView: React.FC<OptionChainViewProps> = ({ defaultSymbol,
             {/* Support Visualizer */}
             <div className="v1-card-up p-5">
               <div className="flex justify-between items-center mb-4">
-                <p className="text-[10px] font-black text-emerald-400 font-display uppercase tracking-widest flex items-center gap-1">
+                <p className="text-[12px] font-bold text-emerald-400 font-display flex items-center gap-1 sentence">
                   <ShieldAlert className="w-3 h-3" /> Major Support
                 </p>
-                <span className="text-[9px] font-data text-slate-500"><TermText>PUT OI</TermText></span>
+                <span className="text-[11px] font-data text-slate-500"><TermText>Put OI</TermText></span>
               </div>
               <div className="space-y-3">
                 {opDatas.sort((a: any, b: any) => b.putOi - a.putOi).slice(0, 3).map((row: any, i: number) => (
@@ -250,30 +250,30 @@ export const OptionChainView: React.FC<OptionChainViewProps> = ({ defaultSymbol,
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr>
-                    <th colSpan={showGreeks ? 8 : 4} className="p-3 text-center bg-rose-950/20 border-b border-r border-slate-800/50 text-[10px] font-bold text-rose-400 font-display uppercase tracking-widest">CALLS</th>
-                    <th className="p-3 text-center bg-slate-900 border-b border-slate-800/50 text-[10px] font-bold text-slate-400 font-display uppercase tracking-widest">STRIKE</th>
-                    <th colSpan={showGreeks ? 8 : 4} className="p-3 text-center bg-emerald-950/20 border-b border-l border-slate-800/50 text-[10px] font-bold text-emerald-400 font-display uppercase tracking-widest">PUTS</th>
+                    <th colSpan={showGreeks ? 8 : 4} className="p-3 text-center bg-rose-950/20 border-b border-r border-slate-800/50 text-[12px] font-bold text-rose-400 font-display sentence">Calls</th>
+                    <th className="p-3 text-center bg-slate-900 border-b border-slate-800/50 text-[12px] font-bold text-slate-400 font-display sentence">Strike</th>
+                    <th colSpan={showGreeks ? 8 : 4} className="p-3 text-center bg-emerald-950/20 border-b border-l border-slate-800/50 text-[12px] font-bold text-emerald-400 font-display sentence">Puts</th>
                   </tr>
                   <tr className="bg-slate-900/80">
-                    {showGreeks && <th className="p-3 text-[10px] text-slate-500 font-data text-right font-medium">Δ</th>}
-                    {showGreeks && <th className="p-3 text-[10px] text-slate-500 font-data text-right font-medium">Γ</th>}
-                    {showGreeks && <th className="p-3 text-[10px] text-slate-500 font-data text-right font-medium">Θ</th>}
-                    {showGreeks && <th className="p-3 text-[10px] text-slate-500 font-data text-right font-medium">Vega</th>}
-                    <th className="p-3 text-[10px] text-slate-400 font-data text-right font-medium"><TermText>OI (L)</TermText></th>
-                    <th className="p-3 text-[10px] text-slate-400 font-data text-right font-medium"><TermText>Chg OI</TermText></th>
-                    <th className="p-3 text-[10px] text-slate-400 font-data text-center font-medium">Build Up</th>
-                    <th className="p-3 text-[10px] text-slate-400 font-data text-right font-medium border-r border-slate-800/50">LTP</th>
+                    {showGreeks && <th className="p-3 text-[12px] text-slate-500 font-data text-right font-medium">Δ</th>}
+                    {showGreeks && <th className="p-3 text-[12px] text-slate-500 font-data text-right font-medium">Γ</th>}
+                    {showGreeks && <th className="p-3 text-[12px] text-slate-500 font-data text-right font-medium">Θ</th>}
+                    {showGreeks && <th className="p-3 text-[12px] text-slate-500 font-data text-right font-medium">Vega</th>}
+                    <th className="p-3 text-[12px] text-slate-400 font-data text-right font-medium"><TermText>OI (L)</TermText></th>
+                    <th className="p-3 text-[12px] text-slate-400 font-data text-right font-medium"><TermText>Chg OI</TermText></th>
+                    <th className="p-3 text-[12px] text-slate-400 font-data text-center font-medium">Build Up</th>
+                    <th className="p-3 text-[12px] text-slate-400 font-data text-right font-medium border-r border-slate-800/50">LTP</th>
 
-                    <th className="p-3 text-xs text-slate-200 font-black font-data text-center border-x border-slate-800/50 bg-slate-800/20">PRICE</th>
+                    <th className="p-3 text-xs text-slate-200 font-bold font-data text-center border-x border-slate-800/50 bg-slate-800/20">Price</th>
 
-                    <th className="p-3 text-[10px] text-slate-400 font-data text-left font-medium border-l border-slate-800/50">LTP</th>
-                    <th className="p-3 text-[10px] text-slate-400 font-data text-center font-medium">Build Up</th>
-                    <th className="p-3 text-[10px] text-slate-400 font-data text-left font-medium"><TermText>Chg OI</TermText></th>
-                    <th className="p-3 text-[10px] text-slate-400 font-data text-left font-medium"><TermText>OI (L)</TermText></th>
-                    {showGreeks && <th className="p-3 text-[10px] text-slate-500 font-data text-left font-medium">Δ</th>}
-                    {showGreeks && <th className="p-3 text-[10px] text-slate-500 font-data text-left font-medium">Γ</th>}
-                    {showGreeks && <th className="p-3 text-[10px] text-slate-500 font-data text-left font-medium">Θ</th>}
-                    {showGreeks && <th className="p-3 text-[10px] text-slate-500 font-data text-left font-medium">Vega</th>}
+                    <th className="p-3 text-[12px] text-slate-400 font-data text-left font-medium border-l border-slate-800/50">LTP</th>
+                    <th className="p-3 text-[12px] text-slate-400 font-data text-center font-medium">Build Up</th>
+                    <th className="p-3 text-[12px] text-slate-400 font-data text-left font-medium"><TermText>Chg OI</TermText></th>
+                    <th className="p-3 text-[12px] text-slate-400 font-data text-left font-medium"><TermText>OI (L)</TermText></th>
+                    {showGreeks && <th className="p-3 text-[12px] text-slate-500 font-data text-left font-medium">Δ</th>}
+                    {showGreeks && <th className="p-3 text-[12px] text-slate-500 font-data text-left font-medium">Γ</th>}
+                    {showGreeks && <th className="p-3 text-[12px] text-slate-500 font-data text-left font-medium">Θ</th>}
+                    {showGreeks && <th className="p-3 text-[12px] text-slate-500 font-data text-left font-medium">Vega</th>}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-800/30">
@@ -285,52 +285,52 @@ export const OptionChainView: React.FC<OptionChainViewProps> = ({ defaultSymbol,
                     return (
                       <tr key={row.strikePrice} className={cn(
                         "hover:bg-slate-800/40 transition-colors group",
-                        isATM ? "bg-indigo-950/20 border-y border-indigo-500/30 shadow-[0_0_15px_rgba(99,102,241,0.1)]" : ""
+                        isATM ? "bg-indigo-950/20 border-y border-indigo-500/30" : ""
                       )}>
                         {/* Calls */}
-                        {showGreeks && <td className="p-3 text-[11px] font-data text-slate-400 text-right">{row.callDelta?.toFixed(2) ?? '-'}</td>}
-                        {showGreeks && <td className="p-3 text-[11px] font-data text-slate-400 text-right">{row.callGamma?.toFixed(4) ?? '-'}</td>}
-                        {showGreeks && <td className="p-3 text-[11px] font-data text-slate-400 text-right">{row.callTheta?.toFixed(2) ?? '-'}</td>}
-                        {showGreeks && <td className="p-3 text-[11px] font-data text-slate-400 text-right">{row.callVega?.toFixed(2) ?? '-'}</td>}
-                        <td className="p-3 text-[11px] font-data text-slate-300 text-right">{formatNumber(row.callOi)}</td>
-                        <td className={cn("p-3 text-[11px] font-data text-right", row.callOiChange > 0 ? "text-emerald-400" : "text-rose-400")}>
+                        {showGreeks && <td className="p-3 text-[12.5px] font-data text-slate-400 text-right">{row.callDelta?.toFixed(2) ?? '-'}</td>}
+                        {showGreeks && <td className="p-3 text-[12.5px] font-data text-slate-400 text-right">{row.callGamma?.toFixed(4) ?? '-'}</td>}
+                        {showGreeks && <td className="p-3 text-[12.5px] font-data text-slate-400 text-right">{row.callTheta?.toFixed(2) ?? '-'}</td>}
+                        {showGreeks && <td className="p-3 text-[12.5px] font-data text-slate-400 text-right">{row.callVega?.toFixed(2) ?? '-'}</td>}
+                        <td className="p-3 text-[12.5px] font-data text-slate-300 text-right">{formatNumber(row.callOi)}</td>
+                        <td className={cn("p-3 text-[12.5px] font-data text-right", row.callOiChange > 0 ? "text-emerald-400" : "text-rose-400")}>
                           {row.callOiChange > 0 ? '+' : ''}{formatNumber(row.callOiChange)}
                         </td>
                         <td className="p-3 text-center">
-                          <span className={cn("text-[9px] px-2 py-0.5 rounded font-bold uppercase", cMeta.color)}>
+                          <span className={cn("text-[11px] px-2 py-0.5 rounded font-bold sentence", cMeta.color)}>
                             {row.callBuiltup || '-'}
                           </span>
                         </td>
-                        <td className="p-3 text-[11px] font-data text-right font-semibold border-r border-slate-800/50 text-slate-200">
+                        <td className="p-3 text-[12.5px] font-data text-right font-semibold border-r border-slate-800/50 text-slate-200">
                           {row.callLtp?.toFixed(2)}
                         </td>
                         
                         {/* Strike */}
                         <td className={cn(
-                          "p-3 text-sm font-black font-data text-center border-x border-slate-800/50",
+                          "p-3 text-sm font-bold font-data text-center border-x border-slate-800/50",
                           isATM ? "text-indigo-400 bg-indigo-950/40" : "text-slate-200 bg-slate-900/30"
                         )}>
                           {row.strikePrice}
-                          {isATM && <div className="text-[8px] font-sans font-display uppercase tracking-widest text-indigo-300 mt-0.5">ATM</div>}
+                          {isATM && <div className="text-[11px] font-sans font-display sentence text-indigo-300 mt-0.5">ATM</div>}
                         </td>
                         
                         {/* Puts */}
-                        <td className="p-3 text-[11px] font-data text-left font-semibold border-l border-slate-800/50 text-slate-200">
+                        <td className="p-3 text-[12.5px] font-data text-left font-semibold border-l border-slate-800/50 text-slate-200">
                           {row.putLtp?.toFixed(2)}
                         </td>
                         <td className="p-3 text-center">
-                          <span className={cn("text-[9px] px-2 py-0.5 rounded font-bold uppercase", pMeta.color)}>
+                          <span className={cn("text-[11px] px-2 py-0.5 rounded font-bold sentence", pMeta.color)}>
                             {row.putBuiltup || '-'}
                           </span>
                         </td>
-                        <td className={cn("p-3 text-[11px] font-data text-left", row.putOiChange > 0 ? "text-emerald-400" : "text-rose-400")}>
+                        <td className={cn("p-3 text-[12.5px] font-data text-left", row.putOiChange > 0 ? "text-emerald-400" : "text-rose-400")}>
                           {row.putOiChange > 0 ? '+' : ''}{formatNumber(row.putOiChange)}
                         </td>
-                        <td className="p-3 text-[11px] font-data text-slate-300 text-left">{formatNumber(row.putOi)}</td>
-                        {showGreeks && <td className="p-3 text-[11px] font-data text-slate-400 text-left">{row.putDelta?.toFixed(2) ?? '-'}</td>}
-                        {showGreeks && <td className="p-3 text-[11px] font-data text-slate-400 text-left">{row.putGamma?.toFixed(4) ?? '-'}</td>}
-                        {showGreeks && <td className="p-3 text-[11px] font-data text-slate-400 text-left">{row.putTheta?.toFixed(2) ?? '-'}</td>}
-                        {showGreeks && <td className="p-3 text-[11px] font-data text-slate-400 text-left">{row.putVega?.toFixed(2) ?? '-'}</td>}
+                        <td className="p-3 text-[12.5px] font-data text-slate-300 text-left">{formatNumber(row.putOi)}</td>
+                        {showGreeks && <td className="p-3 text-[12.5px] font-data text-slate-400 text-left">{row.putDelta?.toFixed(2) ?? '-'}</td>}
+                        {showGreeks && <td className="p-3 text-[12.5px] font-data text-slate-400 text-left">{row.putGamma?.toFixed(4) ?? '-'}</td>}
+                        {showGreeks && <td className="p-3 text-[12.5px] font-data text-slate-400 text-left">{row.putTheta?.toFixed(2) ?? '-'}</td>}
+                        {showGreeks && <td className="p-3 text-[12.5px] font-data text-slate-400 text-left">{row.putVega?.toFixed(2) ?? '-'}</td>}
                       </tr>
                     );
                   })}

@@ -20,7 +20,7 @@ export function PlanTimeline({ symbol }: { symbol: string }) {
   return (
     <section className="v1-card p-4" aria-label="Plan lifecycle">
       <h3 className="v1-title-section">Plan lifecycle (last {data.plans.length} ranker runs)</h3>
-      <p className="text-[10px] text-slate-500 mt-1 mb-3">
+      <p className="text-[12px] text-slate-500 mt-1 mb-3">
         Source: unified_recommendations plans; first touch from stock_ohlcv daily high/low from the session the plan is for, assuming a fill in the
         entry zone (a bar touching both counts as the stop). This is not a graded trade and is gross of costs.
         {data.lastBar ? ` Prices through ${data.lastBar.date}.` : ''}
@@ -30,8 +30,8 @@ export function PlanTimeline({ symbol }: { symbol: string }) {
           const t = TOUCH[p.firstTouch.result] ?? TOUCH.OPEN;
           return (
             <li key={p.computed_at} className="border-l-2 border-slate-700 pl-3">
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-300">
-                <span className="font-semibold text-white">{p.computed_at}</span>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] text-slate-300">
+                <span className="font-semibold text-ink">{p.computed_at}</span>
                 <span>{p.classification ?? '—'}{p.timeframe ? ` · ${p.timeframe}` : ''} · rank score {p.unified_score?.toFixed?.(0) ?? '—'}</span>
                 <span>entry {p.entry_zone_low != null ? `₹${p.entry_zone_low.toFixed(2)}–${p.entry_zone_high?.toFixed(2) ?? '—'}` : '—'}</span>
                 <span className="text-rose-300">SL {rs(p.stop_loss)}</span>
@@ -40,7 +40,7 @@ export function PlanTimeline({ symbol }: { symbol: string }) {
                 <span className={cn('px-1.5 py-0.5 rounded border', t.cls)}>{t.text(p.firstTouch.date)}</span>
               </div>
               {p.signalOutcomes.length > 0 && (
-                <div className="text-[10px] text-slate-500 mt-0.5">
+                <div className="text-[12px] text-slate-500 mt-0.5">
                   Same-day graded signals: {p.signalOutcomes.map((o: any) =>
                     `${o.signal_source} ${o.horizon_days}d: ${o.outcome ?? 'n/a'}${o.return_pct != null ? ` ${o.return_pct >= 0 ? '+' : ''}${o.return_pct.toFixed(2)}%` : ''}${o.exit_reason ? ` (${o.exit_reason})` : ''}`).join(' · ')}
                 </div>

@@ -112,7 +112,7 @@ export function InstitutionalFlowDeskPage() {
         <div className="overflow-x-auto">
           <table className="min-w-full text-sm">
             <thead>
-              <tr className="border-b border-[var(--v5-border)] text-left text-xs uppercase tracking-wide text-[var(--v5-muted)]">
+              <tr className="border-b border-[var(--v5-border)] text-left text-xs text-[var(--v5-muted)] sentence">
                 <th className="px-3 py-2">Category</th>
                 <th className="px-3 py-2">Date</th>
                 <th className="px-3 py-2">Buy</th>

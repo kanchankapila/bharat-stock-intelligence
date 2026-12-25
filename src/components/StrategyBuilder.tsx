@@ -72,19 +72,19 @@ export default function StrategyBuilder() {
                   type="text" 
                   value={strategies}
                   onChange={(e) => setStrategies(e.target.value)}
-                  className="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-2 text-white focus:ring-2 focus:ring-indigo-500"
+                  className="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-2 text-ink focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
             </div>
 
-            <div className="mt-8 pt-6 border-t border-white/10">
+            <div className="mt-8 pt-6 border-t border-ink/10">
               <button
                 onClick={handleRunOptimizer}
                 disabled={optimizeMutation.isPending}
                 className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-indigo-600 hover:bg-indigo-500 text-white rounded-[10px] font-bold transition-all disabled:opacity-50"
               >
                 {optimizeMutation.isPending ? (
-                  <motion.div animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 1 }} className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full" />
+                  <motion.div animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 1 }} className="w-5 h-5 border-2 border-ink/30 border-t-white rounded-full" />
                 ) : (
                   <Play className="w-5 h-5" />
                 )}

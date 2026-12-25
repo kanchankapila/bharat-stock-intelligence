@@ -28,28 +28,28 @@ export const EarningsPulseWidget: React.FC<{ onSelectStock?: (symbol: string) =>
         <>
           <div className="grid grid-cols-3 gap-2 mb-3">
             <div className="glass rounded-xl p-2 text-center">
-              <div className="text-lg font-black font-mono text-slate-100">{dash?.totalResults ?? '—'}</div>
-              <div className="text-[9px] text-slate-500 uppercase tracking-widest">Declared</div>
+              <div className="text-lg font-bold font-mono text-slate-100">{dash?.totalResults ?? '—'}</div>
+              <div className="text-[11px] text-slate-500 sentence">Declared</div>
             </div>
             <div className="glass rounded-xl p-2 text-center">
-              <div className="text-lg font-black font-mono text-emerald-400">{dash?.beat ?? '—'}</div>
-              <div className="text-[9px] text-slate-500 uppercase tracking-widest">Beat</div>
+              <div className="text-lg font-bold font-mono text-emerald-400">{dash?.beat ?? '—'}</div>
+              <div className="text-[11px] text-slate-500 sentence">Beat</div>
             </div>
             <div className="glass rounded-xl p-2 text-center">
-              <div className="text-lg font-black font-mono text-rose-400">{dash?.miss ?? '—'}</div>
-              <div className="text-[9px] text-slate-500 uppercase tracking-widest">Miss</div>
+              <div className="text-lg font-bold font-mono text-rose-400">{dash?.miss ?? '—'}</div>
+              <div className="text-[11px] text-slate-500 sentence">Miss</div>
             </div>
           </div>
 
           {list.length === 0 && shockers.length === 0 ? (
-            <div className="text-[11px] text-slate-500">No results declared yet today.</div>
+            <div className="text-[12.5px] text-slate-500">No results declared yet today.</div>
           ) : (
             <div className="space-y-1.5">
               {list.slice(0, 3).map((item: any, i: number) => (
                 <button
                   key={i}
                   onClick={() => item.symbol && onSelectStock?.(item.symbol)}
-                  className="w-full flex items-center justify-between text-[11px] text-slate-300 hover:text-white truncate"
+                  className="w-full flex items-center justify-between text-[12.5px] text-slate-300 hover:text-ink truncate"
                 >
                   <span className="truncate">{item.companyName || item.companyShortName || item.symbol || 'Unknown'}</span>
                   {item.netProfitGrowth != null && (

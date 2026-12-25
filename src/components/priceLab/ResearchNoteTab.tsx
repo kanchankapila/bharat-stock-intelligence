@@ -8,13 +8,13 @@ const day = (s: string | null | undefined) => (s ? String(s).slice(0, 10) : null
 const crore = (x: number | null | undefined) => (x == null ? null : `${(Number(x) / 1e7).toLocaleString('en-IN', { maximumFractionDigits: 0 })} cr`);
 
 function Missing({ what }: { what: string }) {
-  return <p className="text-xs text-slate-500 italic">Not stored for this symbol: {what}.</p>;
+  return <p className="text-xs text-slate-500">Not stored for this symbol: {what}.</p>;
 }
 
 function Stat({ label, value }: { label: string; value: string | null }) {
   return (
     <div className="rounded border border-slate-800 px-3 py-2">
-      <div className="text-[9px] uppercase tracking-widest text-slate-500">{label}</div>
+      <div className="text-[11px] text-slate-500 sentence">{label}</div>
       <div className={value == null ? 'text-slate-600 text-sm' : 'text-slate-100 text-sm font-semibold'}>{value ?? 'not stored'}</div>
     </div>
   );
@@ -28,22 +28,22 @@ export function ResearchNoteTab({ symbol, onSelectStock }: { symbol: string; onS
   if (!n) return <Missing what="any research data" />;
   const v = n.valuation;
   return (
-    <div className="space-y-6 text-[12px] text-slate-300 leading-relaxed">
-      <p className="text-[10px] text-slate-500">
+    <div className="space-y-6 text-[13px] text-slate-300 leading-relaxed">
+      <p className="text-[12px] text-slate-500">
         Built only from stored data (company_profiles, nse_filing_financials, stock_fundamentals, nse_stocks). The strengths and
         weaknesses are fixed rules over those numbers, not an opinion or a recommendation.
       </p>
 
       <section>
-        <h4 className="text-[10px] uppercase tracking-widest text-slate-400 mb-1">What the company does</h4>
-        <div className="text-[11px] text-slate-500 mb-1">{[n.name, n.sector, n.industry].filter(Boolean).join(' · ') || 'Sector not classified'}</div>
+        <h4 className="text-[12px] text-slate-400 mb-1 sentence">What the company does</h4>
+        <div className="text-[12.5px] text-slate-500 mb-1">{[n.name, n.sector, n.industry].filter(Boolean).join(' · ') || 'Sector not classified'}</div>
         {n.business ? <p>{n.business}{n.businessAsOf && <span className="text-slate-500"> (as of {day(n.businessAsOf)})</span>}</p> : <Missing what="business description" />}
       </section>
 
       <section>
-        <h4 className="text-[10px] uppercase tracking-widest text-slate-400 mb-1">Recent quarters (as filed with NSE, Rs crore)</h4>
+        <h4 className="text-[12px] text-slate-400 mb-1 sentence">Recent quarters (as filed with NSE, Rs crore)</h4>
         {n.quarters.length === 0 ? <Missing what="parsed quarterly results" /> : (
-          <table className="w-full text-[11px]">
+          <table className="w-full text-[12.5px]">
             <thead><tr className="text-slate-500 text-left"><th>Period end</th><th>Revenue</th><th>Net profit</th><th>EPS</th><th>Basis</th></tr></thead>
             <tbody>{n.quarters.map(r => (
               <tr key={String(r.period_end)} className="border-b border-slate-800/60">
@@ -57,7 +57,7 @@ export function ResearchNoteTab({ symbol, onSelectStock }: { symbol: string; onS
       </section>
 
       <section>
-        <h4 className="text-[10px] uppercase tracking-widest text-slate-400 mb-1">
+        <h4 className="text-[12px] text-slate-400 mb-1 sentence">
           Valuation and quality{n.valuationAsOf && <span className="normal-case text-slate-500"> · as of {day(n.valuationAsOf)}</span>}
         </h4>
         {!v ? <Missing what="valuation data" /> : (
@@ -75,19 +75,19 @@ export function ResearchNoteTab({ symbol, onSelectStock }: { symbol: string; onS
 
       <section className="grid md:grid-cols-2 gap-4">
         <div>
-          <h4 className="text-[10px] uppercase tracking-widest text-emerald-400 mb-1">Strengths (from the numbers)</h4>
+          <h4 className="text-[12px] text-emerald-400 mb-1 sentence">Strengths (from the numbers)</h4>
           {n.strengths.length ? <ul className="list-disc ml-4">{n.strengths.map(s => <li key={s}>{s}</li>)}</ul> : <p className="text-xs text-slate-500">None of the rules fire on the stored numbers.</p>}
         </div>
         <div>
-          <h4 className="text-[10px] uppercase tracking-widest text-rose-400 mb-1">Weaknesses (from the numbers)</h4>
+          <h4 className="text-[12px] text-rose-400 mb-1 sentence">Weaknesses (from the numbers)</h4>
           {n.weaknesses.length ? <ul className="list-disc ml-4">{n.weaknesses.map(s => <li key={s}>{s}</li>)}</ul> : <p className="text-xs text-slate-500">None of the rules fire on the stored numbers.</p>}
         </div>
       </section>
 
       <section>
-        <h4 className="text-[10px] uppercase tracking-widest text-slate-400 mb-1">Peers by market cap ({n.peerBasis ?? 'no classification'})</h4>
+        <h4 className="text-[12px] text-slate-400 mb-1 sentence">Peers by market cap ({n.peerBasis ?? 'no classification'})</h4>
         {n.peers.length === 0 ? <Missing what="a peer group with stored market caps" /> : (
-          <table className="w-full text-[11px]">
+          <table className="w-full text-[12.5px]">
             <thead><tr className="text-slate-500 text-left"><th>Symbol</th><th>Market cap</th><th>P/E</th><th>ROE</th></tr></thead>
             <tbody>{n.peers.map(p => (
               <tr key={p.symbol} className="border-b border-slate-800/60">

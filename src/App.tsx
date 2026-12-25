@@ -3,7 +3,7 @@ import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom';
 import {
   TrendingUp, TrendingDown,
-  AlertCircle, Activity, Zap,
+  AlertCircle, Activity,
   Globe, Plus
 } from 'lucide-react';
 
@@ -19,7 +19,6 @@ import { useMarketData } from './services/marketService';
 import { trpc } from './lib/trpc';
 import { captureException } from './lib/sentry';
 import { AppShell } from './components/AppShell';
-import { TickerTapeWidget } from './components/TradingViewWidgets';
 import { SlideOutDrawer } from './components/SlideOutDrawer';
 import { AlertsToast } from './components/AlertsToast';
 import { PageFallback } from './components/PageFallback';
@@ -210,7 +209,7 @@ export default function App() {
     const id = Math.random().toString(36).substring(2, 9);
     const newToast: Toast = {
       id,
-      title: `${signal.signal} ALERT: ${signal.symbol}`,
+      title: `${signal.signal === 'BUY' ? 'Buy' : 'Sell'} alert: ${signal.symbol}`,
       message: signal.reasoning,
       type: signal.signal as 'BUY' | 'SELL',
       confidence: signal.confidence
@@ -297,11 +296,9 @@ export default function App() {
   const handleSelectStock = useCallback((s: string) => setDrawerSymbol(s), []);
 
   if (loading) return (
-    <div className="h-screen w-screen glass-strong flex items-center justify-center">
-      <div className="flex flex-col items-center gap-4">
-        <Zap className="text-blue-500 w-12 h-12 fill-blue-500 animate-pulse" />
-        <span className="text-slate-400 text-xs font-black uppercase tracking-[0.4em] animate-pulse italic">Connecting to NSE Gateway...</span>
-      </div>
+    <div role="status" className="h-screen flex flex-col items-center justify-center gap-1">
+      <span className="text-[19px] font-bold text-ink">Bharat Stock</span>
+      <span className="text-sm text-slate-400">Loading market data</span>
     </div>
   );
 
@@ -337,12 +334,11 @@ export default function App() {
         activeTab={activeTab}
         setActiveTab={setActiveTab}
         stocks={stocks}
-        onSelectStock={handleSelectStock}
+        onSelectStock={(symbol) => navigate(`/stock-intelligence-hub?symbol=${encodeURIComponent(symbol)}`)}
         displayIndices={displayIndices}
         onSelectIndexByName={handleSelectIndexByName}
         dataUpdatedAt={stocksUpdatedAt}
       >
-        <TickerTapeWidget />
         {routesContent}
       </AppShell>
 
@@ -367,7 +363,7 @@ export default function App() {
               animate={{ opacity: 1, x: 0, scale: 1 }}
               exit={{ opacity: 0, x: 20, scale: 0.95 }}
               className={cn(
-                'w-72 glass border-l-4 p-4 rounded-xl shadow-2xl pointer-events-auto flex gap-3',
+                'w-72 glass border p-4 rounded-xl shadow-2xl pointer-events-auto flex gap-3',
                 toast.type === 'BUY' ? 'border-emerald-500' : 'border-rose-500',
               )}
             >
@@ -379,16 +375,16 @@ export default function App() {
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-2 mb-0.5">
-                  <h5 className="text-[10px] font-black uppercase tracking-widest text-slate-400 truncate">{toast.title}</h5>
-                  <span className="text-[9px] font-black text-slate-400 glass-strong px-1 border border-slate-800/50 rounded shrink-0">{toast.confidence}%</span>
+                  <h5 className="text-[12px] font-semibold text-slate-400 truncate">{toast.title}</h5>
+                  <span className="text-[11px] font-bold text-slate-400 glass-strong px-1 border border-slate-800/50 rounded shrink-0">{toast.confidence}%</span>
                 </div>
-                <p className="text-[11px] text-white font-bold line-clamp-2 leading-relaxed italic opacity-90">
+                <p className="text-[12.5px] text-ink font-bold line-clamp-2 leading-relaxed opacity-90">
                   {toast.message}
                 </p>
               </div>
               <button
                 onClick={() => setToasts(prev => prev.filter(t => t.id !== toast.id))}
-                className="text-slate-400 hover:text-white transition-colors ml-auto shrink-0"
+                className="text-slate-400 hover:text-ink transition-colors ml-auto shrink-0"
               >
                 <Plus className="w-4 h-4 rotate-45" />
               </button>

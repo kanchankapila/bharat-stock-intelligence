@@ -1023,3 +1023,10 @@ Shadow arm pushed and live. Open from the checks: AF-20261127-01/-02/-03. Check 
 - NSE's `holiday-master` lists weekend holidays too, and holds next year's dates only after NSE publishes them.
 - `technical_signals` also holds index rows (NIFTYSMALLCAP). A page that lists stocks from it must filter with `isListedEquitySql`.
 - superjson delivers a TIMESTAMPTZ to the page as a Date, not a string. Convert it in the service when the page tests for an ISO string.
+
+## 2026-12-25 - "Clear" redesign (Claude, cloud)
+
+- The slate ramp in `src/index.css` is inverted for the light look: low numbers are dark. Read `DESIGN.md` before choosing a class.
+- `sentence` is a real utility (capital first letter of vendor values such as "bullish"), not leftover text.
+- lightweight-charts needs hex colours; it cannot read CSS variables.
+- The index history endpoint can end one session behind the latest close; use `withLatestClose` from `TodayPage.tsx`.

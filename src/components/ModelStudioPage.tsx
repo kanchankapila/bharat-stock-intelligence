@@ -1,5 +1,4 @@
 import React from 'react';
-import { FlaskConical } from 'lucide-react';
 import { trpc } from '../lib/trpc';
 import { V1PageFrame } from './v1/V1PageFrame';
 import { TabBar, type TabItem } from './TabBar';
@@ -114,15 +113,7 @@ function DlPerformance() {
 export default function ModelStudioPage() {
   const [tab, setTab] = React.useState('status');
   return (
-    <V1PageFrame title="Model Studio" kicker="GOVERNANCE / DIAGNOSTICS / STATUS">
-      <div className="bsi-intel-hero">
-        <div>
-          <span className="bsi-intel-eyebrow">04 / MODEL GOVERNANCE</span>
-          <h2 className="font-display text-2xl sm:text-3xl mt-2">Watch the engines, not the story.</h2>
-          <p className="bsi-intel-note mt-2">Scoring status, live ROC edge, emitted-signal hit rates and DL evaluations in one place.</p>
-        </div>
-        <FlaskConical size={44} className="text-emerald-400 shrink-0" aria-hidden="true" />
-      </div>
+    <V1PageFrame title="Model Studio" description="Which models are running, how they were tested and whether they are allowed to publish.">
       <TabBar tabs={TABS} active={tab} onChange={setTab} />
       <section role="tabpanel" aria-label={TABS.find((t) => t.id === tab)?.label} className="bsi-intel-panel min-w-0">
         {tab === 'status' && <ScoringStatus />}

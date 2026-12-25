@@ -14,9 +14,8 @@ vi.mock('../lib/trpc', () => ({
 }));
 
 describe('FlowTerminalPage', () => {
-  it('renders the hero, all four tabs and the standing disclosures', () => {
+  it('renders all four tabs and the standing disclosures', () => {
     const html = renderToStaticMarkup(<FlowTerminalPage />);
-    expect(html).toContain('Who is actually trading.');
     expect(html).toContain('Block Deals');
     expect(html).toContain('Insider Transactions');
     expect(html).toContain('Superstar Activity');

@@ -38,7 +38,7 @@ export const ActivityFeed: React.FC<ActivityFeedProps> = ({ onSelectStock, hours
     return (
       <div className="py-12 flex flex-col items-center gap-3">
         <div className="w-6 h-6 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" />
-        <p className="text-[9px] font-black text-slate-500 font-display uppercase tracking-widest animate-pulse">Loading activity…</p>
+        <p className="text-[11px] font-bold text-slate-500 font-display animate-pulse sentence">Loading activity…</p>
       </div>
     );
   }
@@ -46,11 +46,11 @@ export const ActivityFeed: React.FC<ActivityFeedProps> = ({ onSelectStock, hours
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between px-0.5">
-        <p className="text-[9px] font-black text-slate-400 font-display uppercase tracking-wider">
+        <p className="text-[11px] font-bold text-slate-400 font-display sentence">
           Last {hours}h · {items.length} events
         </p>
         {dataUpdatedAt > 0 && (
-          <p className={cn('text-[9px] font-bold flex items-center gap-1', fetchIsStale ? 'text-amber-400' : 'text-slate-600')}
+          <p className={cn('text-[11px] font-bold flex items-center gap-1', fetchIsStale ? 'text-amber-400' : 'text-slate-600')}
              title={formatISTWithLocal(dataUpdatedAt)}>
             <Clock className="w-2.5 h-2.5" />
             {relativeFromNow(dataUpdatedAt)}
@@ -60,8 +60,8 @@ export const ActivityFeed: React.FC<ActivityFeedProps> = ({ onSelectStock, hours
 
       {items.length === 0 ? (
         <div className="py-12 v1-card text-center">
-          <Radio className="w-6 h-6 text-slate-700 mx-auto mb-2" />
-          <p className="text-[10px] font-black text-slate-500 font-display uppercase tracking-widest">
+          <Radio className="w-6 h-6 text-slate-200 mx-auto mb-2" />
+          <p className="text-[12px] font-bold text-slate-500 font-display sentence">
             No signals or news in the last {hours}h
           </p>
         </div>
@@ -84,7 +84,7 @@ export const ActivityFeed: React.FC<ActivityFeedProps> = ({ onSelectStock, hours
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <span className={cn('w-1.5 h-1.5 rounded-full shrink-0', sentimentDot[item.tagSentiment])} />
-                  <span className="text-[10px] font-black text-white truncate">{item.headline}</span>
+                  <span className="text-[12px] font-bold text-ink truncate">{item.headline}</span>
                   {item.url && (
                     <a href={item.url} target="_blank" rel="noopener noreferrer"
                        onClick={e => e.stopPropagation()}
@@ -94,9 +94,9 @@ export const ActivityFeed: React.FC<ActivityFeedProps> = ({ onSelectStock, hours
                   )}
                 </div>
                 {item.detail && (
-                  <p className="text-[9px] text-slate-400 mt-0.5 line-clamp-2">{item.detail}</p>
+                  <p className="text-[11px] text-slate-400 mt-0.5 line-clamp-2">{item.detail}</p>
                 )}
-                <div className="flex items-center gap-1.5 mt-1 text-[8.5px] font-bold font-display uppercase tracking-wider">
+                <div className="flex items-center gap-1.5 mt-1 text-[11px] font-bold font-display sentence">
                   <span className="px-1.5 py-0.5 rounded bg-slate-800/60 text-slate-400">{item.tag}</span>
                   <span className="text-slate-600">·</span>
                   <span className="text-slate-500">{item.source}</span>
