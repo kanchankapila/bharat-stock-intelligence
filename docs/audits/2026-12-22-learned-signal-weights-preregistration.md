@@ -27,3 +27,9 @@ Every step only reads the database. Written 2026-12-22, before any production re
 - Stored rows can be overwritten by the next morning's scan, so they do not show the scores the evening ranking used.
 - A corrected run must rebuild each score by the time it was calculated, and may use only sessions whose stored scores it reproduces. If that
   is only the sessions since 2026-11-12, 20 effective dates at 5 sessions need about 100 sessions, which is around April 2027.
+
+## 2026-12-25: withdrawn, never graded
+- Frozen outcome: INVALID on 2026-12-22. No arm was compared, so there is no result either way.
+- Judgement (Claude), not a result: the comparison is withdrawn, because it could not reach 20 effective dates before about April 2027 and no decision waits on it.
+- The scan stopped reading the weights on 2026-12-22, and `scoreSignals` no longer takes them, so `replay.mjs` would now report every arm as identical. Do not run it.
+- Reading learned weights again needs a new pre-registered test first.
