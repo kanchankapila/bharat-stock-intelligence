@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { squarify } from './charts/market';
-import { marketLine, parseVolume, withLatestClose } from './TodayPage';
+import { parseVolume, sessionLine, withLatestClose } from './TodayPage';
 
 describe('parseVolume', () => {
   it.each([['33.4M', 33.4e6], ['7,46,623', 746623], ['2.5 Cr', 2.5e7], ['12L', 12e5], [1200, 1200]])('%s', (raw, n) => expect(parseVolume(raw)).toBeCloseTo(n, 3));
@@ -39,16 +39,13 @@ describe('squarify', () => {
   });
 });
 
-// 2026-12-25 was an NSE holiday, and the page said "The market is open" from 09:15 because it only knew weekdays.
-describe('marketLine', () => {
-  const xmasNoon = new Date('2026-12-25T07:00:00Z');
-  it('believes the exchange over the weekday clock', () => {
-    expect(marketLine(false, '2026-12-24', xmasNoon)).toBe('Close of Thursday, 24 December.');
-    expect(marketLine(false, null, xmasNoon)).toBe('The market is closed.');
-    expect(marketLine(true, '2026-12-24', new Date('2026-12-26T07:00:00Z'))).toMatch(/^The market is open/);
+// Friday 25 December 2026 was an NSE holiday, and the page said "The market is open" at noon.
+describe('sessionLine', () => {
+  it('says closed on a holiday, with the session the prices are from', () => {
+    expect(sessionLine(false, true, '2026-12-24')).toBe('The market is closed today. Close of Thursday, 24 December.');
   });
-  it('uses the clock until the exchange status arrives', () => {
-    expect(marketLine(undefined, '2026-12-23', new Date('2026-12-24T07:00:00Z'))).toMatch(/^The market is open/);
-    expect(marketLine(undefined, '2026-12-24', new Date('2026-12-26T07:00:00Z'))).toMatch(/^Close of/);
+  it('says open only when the exchange is open, and names the last close out of hours', () => {
+    expect(sessionLine(true, true, '2026-12-24')).toMatch(/market is open/);
+    expect(sessionLine(false, false, '2026-12-24')).toBe('Close of Thursday, 24 December.');
   });
 });

@@ -47,8 +47,8 @@ export const IntradayBreakouts: React.FC<IntradayBreakoutsProps> = ({ onSelectSt
                 onClick={() => onSelectStock(stock.symbol_name)}
                 className={cn(isUp ? 'v1-card-up' : 'v1-card-down', 'p-4 cursor-pointer hover:border-slate-700 transition-all group')}
               >
-                <div className="flex justify-between items-start mb-3">
-                  <p className="text-sm font-bold text-ink font-display group-hover:text-blue-400 transition-colors sentence">
+                <div className="flex justify-between items-start gap-2 mb-3">
+                  <p className="min-w-0 break-all text-sm font-bold text-ink font-display group-hover:text-blue-400 transition-colors sentence">
                     {stock.symbol_name}
                   </p>
                   <div className={cn(

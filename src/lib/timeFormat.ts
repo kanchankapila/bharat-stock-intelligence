@@ -111,11 +111,8 @@ export function dayOfWeekInZone(tz: string, at: Date = new Date()): number {
   return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(weekday);
 }
 
-// NSE cash session: 09:15-15:30 IST, Mon-Fri. Doesn't account for exchange holidays (no
-// holiday calendar is wired into the frontend) -- a holiday will read as "open" here, same
-// known limitation as AppShell.tsx's own getMarketStatus(). Good enough to distinguish "market
-// is genuinely closed" from "market is open but this feed returned no rows" in an empty-state
-// message, which is the only thing this is used for.
+// NSE cash session: 09:15-15:30 IST, Mon-Fri. Knows no exchange holidays, so it only paces polling
+// and stands in until the exchange's status arrives; text a person reads uses useMarketOpen().
 const NSE_OPEN_MIN = 9 * 60 + 15;
 const NSE_CLOSE_MIN = 15 * 60 + 30;
 

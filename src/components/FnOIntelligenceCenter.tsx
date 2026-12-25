@@ -12,7 +12,7 @@ import { OptionChainView } from './OptionChainView';
 import { MaxPainAlerts } from './MaxPainAlerts';
 import { EarningsPlaybook } from './EarningsPlaybook';
 import { RolloverPositioningPanel } from './RolloverPositioningPanel';
-import { isNseMarketOpen } from '../lib/timeFormat';
+import { useMarketOpen } from '../lib/useMarketOpen';
 import { AsOfLine } from './AsOfLine';
 import { FnoBanList } from './NseExchangeData';
 import { TermText } from './TermText';
@@ -300,6 +300,7 @@ const SentimentMeter: React.FC<{ pct: number; bull: number; bear: number; total:
 
 // ── Main Component ──────────────────────────────────────────────────────────
 const FnOIntelligenceCenter: React.FC<FnOScannerProps> = ({ onSelectStock }) => {
+  const marketOpen = useMarketOpen();
   const [masterView, setMasterView] = useState<'overview' | 'chain'>('overview');
   const [activeTab, setActiveTab] = useState<'futures' | 'options' | 'maxpain' | 'earnings' | 'rollover'>('futures');
   const [activeScanner, setActiveScanner] = useState<string>('long-build-up');
@@ -694,9 +695,9 @@ const FnOIntelligenceCenter: React.FC<FnOScannerProps> = ({ onSelectStock }) => 
                 <div className="py-24 text-center">
                   <AlertTriangle className="w-8 h-8 text-slate-200 mx-auto mb-4" />
                   <p className="text-[12px] font-bold text-slate-400 font-display sentence">
-                    {isNseMarketOpen()
+                    {marketOpen
                       ? 'No signals match this filter right now — try a different scanner'
-                      : 'No signals — NSE market is closed (09:15–15:30 IST, Mon–Fri)'}
+                      : 'No signals — the market is closed'}
                   </p>
                 </div>
               )}

@@ -392,31 +392,31 @@ export const AppShell: React.FC<AppShellProps> = ({
   }, [toastMessage]);
 
   return (
-    <div className="v6-root min-h-screen flex flex-col pb-16 md:pb-0">
+    <div className="v6-root min-h-screen flex flex-col pb-16 lg:pb-0">
       <SkipLink />
       <header className="sticky top-0 z-40 bg-white border-b border-slate-800">
-        <div className="max-w-[1440px] mx-auto h-16 px-4 md:px-8 flex items-center gap-3 lg:gap-6">
+        <div className="max-w-[1440px] mx-auto h-16 px-4 md:px-8 flex items-center gap-3 xl:gap-4">
           <button type="button" onClick={() => setActiveTab('dashboard')} className="text-[19px] font-bold text-ink shrink-0" style={{ letterSpacing: '-0.02em' }}>
             Bharat Stock
           </button>
-          <nav aria-label="Main" className="hidden md:flex items-center gap-0.5 flex-1 min-w-0">
+          <nav aria-label="Main" className="hidden lg:flex items-center gap-0.5 flex-1 min-w-0">
             {PRIMARY_NAV.map(item => (
               <button
                 key={item.id} type="button" onClick={() => setActiveTab(item.id)}
                 aria-current={primary === item.id ? 'page' : undefined}
-                className={cn('min-h-10 px-2.5 lg:px-3.5 rounded-lg text-[15px] transition-colors',
+                className={cn('min-h-10 px-2.5 xl:px-3 rounded-lg text-[15px] transition-colors',
                   primary === item.id ? 'bg-indigo-900 font-bold text-ink' : 'font-medium text-slate-200 hover:bg-indigo-950')}
               >
                 {item.label}
               </button>
             ))}
           </nav>
-          <div className="flex-1 md:hidden" />
-          <StockSearch stocks={stocks} onSelectStock={onSelectStock} className="hidden lg:block w-60" />
-          <button type="button" aria-label="Search any stock" onClick={() => setPhoneSearch(v => !v)} className="v1-btn-ghost lg:!hidden w-10 h-10"><Search className="w-5 h-5" /></button>
+          <div className="flex-1 lg:hidden" />
+          <StockSearch stocks={stocks} onSelectStock={onSelectStock} className="hidden xl:block w-56" />
+          <button type="button" aria-label="Search any stock" onClick={() => setPhoneSearch(v => !v)} className="v1-btn-ghost xl:!hidden w-10 h-10"><Search className="w-5 h-5" /></button>
           <button type="button" aria-label="Watchlist" title="Watchlist" onClick={() => setActiveTab('watchlist')} className="v1-btn-ghost w-10 h-10 shrink-0"><Star className="w-5 h-5" /></button>
           <AlertPreferencesToggle />
-          <button type="button" onClick={openAllPages} aria-haspopup="dialog" className="hidden md:flex min-h-10 px-2 items-center text-[15px] font-medium text-slate-400 hover:text-ink whitespace-nowrap">All pages</button>
+          <button type="button" onClick={openAllPages} aria-haspopup="dialog" className="hidden lg:flex min-h-10 px-2 items-center text-[15px] font-medium text-slate-400 hover:text-ink whitespace-nowrap">All pages</button>
           {user ? (
             <button type="button" onClick={() => setActiveTab('profile')} title={user.displayName ?? 'My profile'} className="shrink-0">
               <img src={user.photoURL || ''} alt="My profile" className="w-8 h-8 rounded-full bg-slate-800" />
@@ -426,7 +426,7 @@ export const AppShell: React.FC<AppShellProps> = ({
           )}
         </div>
         {phoneSearch && (
-          <div className="lg:hidden px-4 md:px-8 pb-3">
+          <div className="xl:hidden px-4 md:px-8 pb-3">
             <StockSearch stocks={stocks} onSelectStock={onSelectStock} autoFocus onDone={() => setPhoneSearch(false)} />
           </div>
         )}
@@ -470,7 +470,7 @@ export const AppShell: React.FC<AppShellProps> = ({
         <span>Rankings are unproven research, not advice or a forecast.</span>
       </footer>
 
-      <nav aria-label="Main" className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-800 grid grid-cols-5" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
+      <nav aria-label="Main" className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-800 grid grid-cols-5" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
         {PRIMARY_NAV.filter(i => PHONE_NAV_IDS.includes(i.id)).map(item => (
           <button
             key={item.id} type="button" onClick={() => setActiveTab(item.id)} aria-current={primary === item.id ? 'page' : undefined}
@@ -487,7 +487,7 @@ export const AppShell: React.FC<AppShellProps> = ({
       {allPagesOpen && <AllPages activeTab={activeTab} onNavigate={setActiveTab} onClose={closeAllPages} />}
 
       {toastMessage && (
-        <div role="status" className="fixed bottom-20 md:bottom-6 right-4 md:right-6 z-50 w-80 glass-strong rounded-lg p-4 flex items-start gap-3">
+        <div role="status" className="fixed bottom-20 lg:bottom-6 right-4 md:right-6 z-50 w-80 glass-strong rounded-lg p-4 flex items-start gap-3">
           <Radio className="w-5 h-5 text-indigo-400 shrink-0 mt-0.5" aria-hidden="true" />
           <div className="flex-1 min-w-0">
             <h2 className="text-sm font-bold text-ink">{alertText(toastMessage).title}</h2>

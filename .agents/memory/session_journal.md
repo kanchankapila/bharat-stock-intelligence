@@ -1052,3 +1052,8 @@ Shadow arm pushed and live. Open from the checks: AF-20261127-01/-02/-03. Check 
 
 - A dash or a zero on a page is usually a guessed field name or unit, not missing data: three of five faults were that. `curl` the tRPC procedure and compare names and units with what the component reads before touching the producer; another component often parses the same feed correctly already (App.tsx did for the indices).
 - Vendors can keep the pre-action previous close on a bonus or split ex-date. A move beyond NSE's 20% band with such an action in the last week is the tell.
+
+## 2026-12-25 (Claude) - Python security alerts, learned-weights row closed
+
+- Test a library upgrade without touching production: `pip install --no-deps --target <folder>`, then run the same probe with and without `PYTHONPATH=<folder>` and compare the outputs.
+- `unified_recommendations_history` can be re-labelled offline: `penalties.pre_penalty_score` is an exact blend of the stored component scores, and `technical_score` is the percentile of the 4-session mean of `signal_score`. Check that rebuild against the stored values first; a 3-session window looked plausible and was wrong.

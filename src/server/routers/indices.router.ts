@@ -19,7 +19,7 @@ export const indicesRouter = router({
   getAllIndices: publicProcedure
     .query(async () => fetchWithCache('indices:all', () => fetchAllIndianIndices(), 30)),
 
-  // Holiday-aware (exchange status feeds, cached 60s); a weekday clock alone called 25 Dec 2026 open.
+  // The exchange's own status, cached 60s: a weekday clock calls an NSE holiday open.
   getMarketSession: publicProcedure
     .query(async () => ({ isOpen: await isMarketOpen() })),
 
