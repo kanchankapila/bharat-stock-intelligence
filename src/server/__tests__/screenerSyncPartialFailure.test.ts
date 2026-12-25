@@ -57,13 +57,13 @@ describe('ET Marketstats metric retention (AF-20261220-16)', () => {
     dbAsync.dbTransaction.mockImplementation(async (cb: any) => cb({ all: vi.fn().mockResolvedValue([]), run: vi.fn() }));
   });
 
-  it('drops only its own rows older than 30 days after a sync that saved something', async () => {
+  it('drops only its own rows older than 7 days after a sync that saved something', async () => {
     etApi.fetchEtMarketstatsAllPages.mockResolvedValue({ dataList: [{ assetSymbol: 'TCS', data: [] }] });
     await syncEtMarketstatsScreeners();
     const [[sql, params]] = metricDeletes() as any;
     expect(sql).toMatch(/source_api = 'et_marketstats'/);
-    expect((Date.now() - Date.parse(params[0])) / 86_400_000).toBeGreaterThanOrEqual(30);
-    expect((Date.now() - Date.parse(params[0])) / 86_400_000).toBeLessThan(32);
+    expect((Date.now() - Date.parse(params[0])) / 86_400_000).toBeGreaterThanOrEqual(7);
+    expect((Date.now() - Date.parse(params[0])) / 86_400_000).toBeLessThan(9);
   });
 
   it('keeps the old rows when every definition failed', async () => {

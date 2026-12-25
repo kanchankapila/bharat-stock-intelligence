@@ -224,7 +224,6 @@ def ensure_schema(conn: ConnWrapper) -> None:
         )
     """)
     conn.execute("CREATE INDEX IF NOT EXISTS idx_nuh_symbol ON nse_universe_history (symbol)")
-    conn.execute("CREATE INDEX IF NOT EXISTS idx_nuh_date ON nse_universe_history (date)")
     conn.commit()
 
 
