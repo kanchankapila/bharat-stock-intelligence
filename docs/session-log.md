@@ -13415,3 +13415,8 @@ PR 174 took `strategy-optimizer` and `backtest-optimizer` off the schedule but l
 - A repo scan in `test_ontology_usage.py` fails CI when a table that keeps only today's values is joined to past graded rows. It found two real leaks, both fixed: `quant_scores` in the confluence trainer (walk-forward AUC 0.643 to 0.559 on the same rows, AF-20261225-21) and `mc_sector_earnings` in the ensemble trainer (AF-20261225-22).
 - `debt_to_equity` was documented as a ratio in `stock_fundamentals` and `feature_store`; both hold percent points (live medians near 30). Corrected, with a test across the six tables that copy Yahoo's figure.
 - Not covered: SQL built from separate variables, and the meaning of a column a query renames.
+
+## 2026-12-25 (Claude) - Python security alerts, learned-weights row closed
+
+- `transformers` 5.25.1 and `sentence-transformers` 6.2.0 are pinned and installed in the production venv; the three models give identical output (AF-20261225-12, closed). `lightgbm` has no fixed release; the vulnerable path is not used and a test keeps it so (AF-20261225-13, open).
+- AF-20261221-14 closed. Removing the learned weights changed 16 of 2,550 Buy, Hold or Sell ratings on 2026-12-22. The comparison test is withdrawn ungraded, so the benefit is unmeasured.
