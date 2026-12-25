@@ -13390,3 +13390,10 @@ PR 174 took `strategy-optimizer` and `backtest-optimizer` off the schedule but l
 
 - Closed on production evidence: strategist picks (AF-20261224-01), the monthly fund skip (AF-20261222-44), the outcome tracker's temporary file (AF-20261223-51). Server memory did not grow over one evening; a full market day is still to be read (AF-20261222-41).
 - 24 December's 15-minute bars: 923 of 953 core stocks verified (AF-20261224-92). A nightly sort that wrote 2.9 GB is fixed (AF-20261225-01), as are a proxy cash flow yield at today's price on old rows (-03) and hidden refusals (-04); all three wait for the laptop to pull main.
+
+## 2026-12-22 (Claude) - agents read the data dictionary
+
+- The ontology tools fall back to the per-table data dictionary (`src/server/ontology/dictionary/*.json`): `describe()`, `data_card_text()`, `search_ontology` (kind `table`) and `python -m ontology card <table>` now answer for every live table, not only the 87 with a card. Purpose and caveats come first so they survive the chatbot's 3,200-character budget.
+- 16 new tables documented (CMOTS, Equisense, orderflow, Trendlyne sector, NSE symbol-ISIN and others); the as-of guardrail now names the `semantic.*` views and asks for a symbol and date filter.
+- Deployed: chatbot and engine-worker restarted 2026-12-22 18:37 IST, read back live through `/mcp/decision-tools`. Full pytest 5,144 passed, 0 failed; CI green (AF-20261222-71, closed).
+- Fixed in passing: another session's uncommitted `morning_alpha` edit had left a syntax error in `market_intelligence_mcp.py` that broke 4 test files.

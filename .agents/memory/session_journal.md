@@ -1023,3 +1023,10 @@ Shadow arm pushed and live. Open from the checks: AF-20261127-01/-02/-03. Check 
 - NSE's `holiday-master` lists weekend holidays too, and holds next year's dates only after NSE publishes them.
 - `technical_signals` also holds index rows (NIFTYSMALLCAP). A page that lists stocks from it must filter with `isListedEquitySql`.
 - superjson delivers a TIMESTAMPTZ to the page as a Date, not a string. Convert it in the service when the page tests for an ISO string.
+
+## 2026-12-22 (Claude) - agents read the data dictionary
+
+- A full test run that starts while another session merges can stop at collection (20 `ImportError`s on one name). Read the summary line: `errors during collection` means nothing ran. Check the reflog time against the run's start before blaming the code.
+- `test_logical_date_pin` can fail with `SystemError: AST constructor recursion depth mismatch` under the venv's Python 3.11.0 (a CPython `ast` defect). It failed two full runs, passed alone and passed a third full run; it is not an assertion.
+- A ledger merge can renumber a row: find your row by its text, not by the id in your commit message (AF-20261222-70 became -71).
+- Text an LLM reads should be tested at the reader's real budget (`context_pack(..., max_chars=3200)`), or the useful part can be cut off.
