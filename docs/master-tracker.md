@@ -4,12 +4,12 @@
 > A read-only view of [audit-findings.md](./audit-findings.md), the only backlog. Close items there
 > (date + evidence, see `.claude/rules/findings-ledger.md`), then rebuild. Nothing here owns state.
 
-Ledger: 479 rows, **182 open**, 297 closed. Source: `docs/audit-findings.md`.
+Ledger: 481 rows, **184 open**, 297 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
 | Needs a user decision | 44 |
-| Deploy-pending (restart / migration needed) | 26 |
+| Deploy-pending (restart / migration needed) | 28 |
 | Calendar-blocked (waiting on elapsed time) | 50 |
 | Depends on another row | 7 |
 | Evidence / measurement required | 38 |
@@ -87,7 +87,7 @@ Ledger: 479 rows, **182 open**, 297 closed. Source: `docs/audit-findings.md`.
 | AF-20261223-42 | 2026-12-23 | EVIDENCE | data-integrity / next-session-price-on-prior-row | Retrained and one normal evening seen, 2026-12-25; open because the live ensemble is still the 12-09 model, trained on the uncleaned columns. The retrain ran 2026-12-25 00:42 to 02:38 IST, both steps exit 0 (`logs/retra… | 2027-01-15 |
 | AF-20261224-91 | 2026-12-24 | FIX | data-integrity / et-15m-open-and-close-exchanged | Open, needs a user decision (the regrade). `passes()` now rejects an exchanged session and one with under 70% of the exchange volume, and ET is no longer a default source. Upstox was checked on 63 random days no repair… | 2026-12-28 |
 
-### Deploy-pending (restart / migration needed) (26)
+### Deploy-pending (restart / migration needed) (28)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -116,7 +116,9 @@ Ledger: 479 rows, **182 open**, 297 closed. Source: `docs/audit-findings.md`.
 | AF-20261225-01 | 2026-12-25 | FIX | performance / nightly-sort-carries-the-screener-list | Fixed: `screener_performance.phase_a_bootstrap` (sender confirmed in the log) picks the newest key per stock and day first and joins the list back. On production, 412,920 identical rows (equal checksums): 14 s and 1,087… | 2026-12-30 |
 | AF-20261225-03 | 2026-12-25 | FIX | look-ahead / proxy-fcf-yield-at-todays-price-on-old-ro… | Fixed: the yield, its sign, basis and date are written from the fetch day on for both bases. DEPLOY-PENDING: live at the first run after the laptop pulls main. Proxy yields already stored on past rows are not corrected:… | 2026-12-28 |
 | AF-20261225-04 | 2026-12-25 | FIX | data-sources / mf-stock-holdings-hides-refusals | Fixed: a refused page is an error, counted and printed, and more than 15% of them fail the step. DEPLOY-PENDING: live at the first run after the laptop pulls main. Whether the 84 were refused is not known; the next run… | 2027-01-02 |
+| AF-20261225-10 | 2026-12-25 | FIX | jobs / holiday-ranking-does-not-wait-for-its-inputs | DEPLOY-PENDING: built 2026-12-25, needs a merge and a `bharat-server` restart. The holiday ranking now waits, up to 2.5 h, for the `ml-daily-ops` run of its own batch. Proof to collect: the next weekday holiday, ranking… | 2027-01-27 |
 | AF-20261225-07 | 2026-12-25 | FIX | data-integrity / iv-hv-ratio-empty-and-hidden | The NaN half is live (the script is read fresh); the step now runs after the stock IV pass, DEPLOY-PENDING (`bharat-server` restart). Run by hand on 2026-12-25 for 12-24: 224 ratios, 0 NaN (0 and 2,308 before). The rati… | 2026-12-29 |
+| AF-20261225-11 | 2026-12-25 | FIX | frontend / bars-and-units-that-were-not-data | Fixed on the redesign branch: the first bar is removed, the second is drawn only with a real range, and the Stock page divides by 1e7. No stored data is involved. DEPLOY-PENDING: live when the laptop pulls main and `npm… | 2027-01-02 |
 
 ### Calendar-blocked (waiting on elapsed time) (50)
 
@@ -303,6 +305,7 @@ Documents that cite ledger IDs. “Open” counts rows still open in the ledger.
 | [audits/2026-12-17-niftytrader-entry-timing-and-close-capture-preregistration.md](./audits/2026-12-17-niftytrader-entry-timing-and-close-capture-preregistration.md) | 1 | 0 |  |
 | [audits/2026-12-20-bonus-announcement-older-data-preregistration.md](./audits/2026-12-20-bonus-announcement-older-data-preregistration.md) | 1 | 0 |  |
 | [audits/2026-12-20-new-strategy-tests-preregistration.md](./audits/2026-12-20-new-strategy-tests-preregistration.md) | 1 | 0 |  |
+| [audits/2026-12-24-technical-score-replay-preregistration.md](./audits/2026-12-24-technical-score-replay-preregistration.md) | 1 | 0 |  |
 | [DATA_SOURCE_INTEGRATION_GUIDE.md](./DATA_SOURCE_INTEGRATION_GUIDE.md) | 1 | 0 |  |
 | [INGESTION_PIPELINE.md](./INGESTION_PIPELINE.md) | 3 | 0 |  |
 | [recurring-bugs-history.md](./recurring-bugs-history.md) | 2 | 0 |  |
