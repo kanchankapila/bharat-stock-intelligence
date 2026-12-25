@@ -75,7 +75,7 @@ function CategoryCard({ cat, onClick, active }: {
     >
       <div className="flex items-center gap-2 mb-2">
         <Icon className={cn('w-3.5 h-3.5 flex-shrink-0', active ? 'text-indigo-400' : 'text-slate-500')} />
-        <span className="text-[11px] font-semibold text-slate-300 capitalize truncate">{label}</span>
+        <span className="text-[12.5px] font-semibold text-slate-300 capitalize truncate">{label}</span>
       </div>
       <div className="flex items-end justify-between">
         <div>
@@ -85,16 +85,16 @@ function CategoryCard({ cat, onClick, active }: {
           <p className="text-sm font-bold text-slate-500">
             —
           </p>
-          <p className="text-[10px] text-slate-500">win rate unverified</p>
+          <p className="text-[12px] text-slate-500">win rate unverified</p>
         </div>
         <div className="text-right">
           <p className="text-xs font-semibold text-slate-400">{cat.screener_count}</p>
-          <p className="text-[10px] text-slate-500">count</p>
+          <p className="text-[12px] text-slate-500">count</p>
         </div>
       </div>
       {cat.tier_ab_count > 0 && (
         <div className="mt-1.5 flex gap-1">
-          <span className="text-[9px] bg-indigo-500/20 text-indigo-400 px-1.5 py-0.5 rounded">
+          <span className="text-[11px] bg-indigo-500/20 text-indigo-400 px-1.5 py-0.5 rounded">
             {cat.tier_ab_count} A/B
           </span>
         </div>
@@ -117,10 +117,10 @@ function ScreenerRow({ row, selected, onClick }: { row: any; selected: boolean; 
     >
       <td className="px-3 py-2.5 max-w-[220px]">
         <p className="font-medium text-slate-200 truncate" title={row.name}>{row.name}</p>
-        <p className={cn('text-[10px] mt-0.5', sc)}>{row.source}</p>
+        <p className={cn('text-[12px] mt-0.5', sc)}>{row.source}</p>
       </td>
       <td className="px-3 py-2.5">
-        <span className={cn('v1-badge text-[10px]', tierBadgeClass(row.tier))}>
+        <span className={cn('v1-badge text-[12px]', tierBadgeClass(row.tier))}>
           {row.tier ?? 'Unranked'}
         </span>
       </td>
@@ -131,7 +131,7 @@ function ScreenerRow({ row, selected, onClick }: { row: any; selected: boolean; 
       </td>
       <td className="px-3 py-2.5 text-right font-data text-slate-300">{fmtScore(row.bayesian_score)}</td>
       <td className="px-3 py-2.5 text-right text-slate-400">{row.resolved_count}</td>
-      <td className="px-3 py-2.5 text-slate-500 capitalize text-[10px]">
+      <td className="px-3 py-2.5 text-slate-500 capitalize text-[12px]">
         {row.category?.replace(/_/g, ' ')}
       </td>
     </tr>
@@ -150,12 +150,12 @@ function ScreenerDetail({ screenerId, source }: { screenerId: string; source: st
   return (
     <div className="p-4 space-y-4 overflow-y-auto max-h-full">
       <div>
-        <p className="text-sm font-semibold text-white leading-tight">{p.name}</p>
+        <p className="text-sm font-semibold text-ink leading-tight">{p.name}</p>
         <div className="flex items-center gap-2 mt-1">
-          <span className={cn('v1-badge text-[10px]', tierBadgeClass(p.tier))}>
+          <span className={cn('v1-badge text-[12px]', tierBadgeClass(p.tier))}>
             {p.tier ?? 'Unranked'}
           </span>
-          <span className={cn('text-[10px]', SOURCE_COLORS[p.source] ?? 'text-slate-400')}>{p.source}</span>
+          <span className={cn('text-[12px]', SOURCE_COLORS[p.source] ?? 'text-slate-400')}>{p.source}</span>
         </div>
       </div>
 
@@ -172,7 +172,7 @@ function ScreenerDetail({ screenerId, source }: { screenerId: string; source: st
           ['Resolved', p.resolved_count],
         ].map(([label, val]) => (
           <div key={label as string} className="bg-slate-800/40 rounded-lg p-2">
-            <p className="text-[10px] text-slate-500">{label}</p>
+            <p className="text-[12px] text-slate-500">{label}</p>
             <p className="text-sm font-semibold text-slate-200">{val}</p>
           </div>
         ))}
@@ -181,10 +181,10 @@ function ScreenerDetail({ screenerId, source }: { screenerId: string; source: st
       {/* Top stocks */}
       {(data.topStocks as any[]).length > 0 && (
         <div>
-          <p className="text-[11px] font-semibold text-slate-400 mb-2">Most frequent stocks</p>
+          <p className="text-[12.5px] font-semibold text-slate-400 mb-2">Most frequent stocks</p>
           <div className="flex flex-wrap gap-1.5">
             {(data.topStocks as any[]).slice(0, 12).map((s: any) => (
-              <span key={s.symbol} className="text-[10px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded">
+              <span key={s.symbol} className="text-[12px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded">
                 {s.symbol} <span className="text-slate-500">×{s.appearances}</span>
               </span>
             ))}
@@ -195,15 +195,15 @@ function ScreenerDetail({ screenerId, source }: { screenerId: string; source: st
       {/* Recent appearances */}
       {(data.recentAppearances as any[]).length > 0 && (
         <div>
-          <p className="text-[11px] font-semibold text-slate-400 mb-2">Recent appearances</p>
+          <p className="text-[12.5px] font-semibold text-slate-400 mb-2">Recent appearances</p>
           <div className="space-y-1">
             {(data.recentAppearances as any[]).slice(0, 8).map((a: any, i: number) => (
-              <div key={i} className="flex items-center justify-between text-[10px] py-1 border-b border-slate-800/50">
+              <div key={i} className="flex items-center justify-between text-[12px] py-1 border-b border-slate-800/50">
                 <span className="text-slate-300 font-data">{a.symbol}</span>
                 <span className="text-slate-500">{a.appeared_date}</span>
                 {a.outcome_20d && (
                   <span className={cn(
-                    'px-1.5 py-0.5 rounded text-[9px] font-bold',
+                    'px-1.5 py-0.5 rounded text-[11px] font-bold',
                     a.outcome_20d === 'WIN' ? 'bg-emerald-500/20 text-emerald-400' :
                     a.outcome_20d === 'LOSS' ? 'bg-rose-500/20 text-rose-400' :
                     a.outcome_20d === 'PENDING' ? 'bg-amber-500/20 text-amber-400' :
@@ -256,17 +256,17 @@ export function ScreenerIntelligencePage({ onSelectStock }: { onSelectStock?: (s
       {/* Main content */}
       <div className="flex-1 flex flex-col overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-3 border-b border-slate-800/50 flex-shrink-0">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 border-b border-slate-800/50 flex-shrink-0">
           <div>
             <h1 className="v1-title-page flex items-center gap-2">
               <BarChart2 className="w-4 h-4 text-indigo-400" />
               Screener Intelligence
             </h1>
-            <p className="text-[11px] text-slate-500 mt-0.5">
+            <p className="text-[12.5px] text-slate-500 mt-0.5">
               {rows.length} screeners · Bayesian tier ranking
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {/* View toggle: precomputed leaderboard vs live screener-surfacing signals feed
                 (unified_signals, signal_source='SCREENER_SURFACING') -- two different tables,
                 two different questions ("which screeners have historically ranked well" vs
@@ -275,14 +275,14 @@ export function ScreenerIntelligencePage({ onSelectStock }: { onSelectStock?: (s
               <button
                 onClick={() => setViewMode('leaderboard')}
                 className={cn(
-                  'text-[10px] px-2 py-0.5 rounded transition-colors',
+                  'text-[12px] px-2 py-0.5 rounded transition-colors',
                   viewMode === 'leaderboard' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-slate-200'
                 )}
               >Leaderboard</button>
               <button
                 onClick={() => setViewMode('signals')}
                 className={cn(
-                  'text-[10px] px-2 py-0.5 rounded transition-colors',
+                  'text-[12px] px-2 py-0.5 rounded transition-colors',
                   viewMode === 'signals' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-slate-200'
                 )}
               >Surfacing Signals</button>
@@ -296,7 +296,7 @@ export function ScreenerIntelligencePage({ onSelectStock }: { onSelectStock?: (s
                       key={h}
                       onClick={() => setHorizon(h)}
                       className={cn(
-                        'text-[10px] px-2 py-0.5 rounded transition-colors',
+                        'text-[12px] px-2 py-0.5 rounded transition-colors',
                         horizon === h ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-slate-200'
                       )}
                     >{h}</button>
@@ -305,7 +305,7 @@ export function ScreenerIntelligencePage({ onSelectStock }: { onSelectStock?: (s
                 <button
                   onClick={() => triggerRecompute({})}
                   disabled={recomputing}
-                  className="text-[10px] px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 flex items-center gap-1.5 disabled:opacity-50"
+                  className="text-[12px] px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 flex items-center gap-1.5 disabled:opacity-50"
                 >
                   <RefreshCcw className={cn('w-3 h-3', recomputing && 'animate-spin')} />
                   Recompute
@@ -329,7 +329,7 @@ export function ScreenerIntelligencePage({ onSelectStock }: { onSelectStock?: (s
 
         {/* Category cards row */}
         <div className="flex-shrink-0 px-5 py-3 border-b border-slate-800/50">
-          <div className="grid grid-cols-6 xl:grid-cols-9 gap-2">
+          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-9 gap-2">
             {topCats.slice(0, 9).map(cat => (
               <CategoryCard
                 key={`${cat.category}-${cat.subcategory}`}
@@ -342,14 +342,14 @@ export function ScreenerIntelligencePage({ onSelectStock }: { onSelectStock?: (s
         </div>
 
         {/* Filter row */}
-        <div className="flex items-center gap-2 px-5 py-2 border-b border-slate-800/40 flex-shrink-0">
-          <span className="text-[10px] text-slate-500">Tier:</span>
+        <div className="flex flex-wrap items-center gap-2 px-5 py-2 border-b border-slate-800/40 flex-shrink-0">
+          <span className="text-[12px] text-slate-500">Tier:</span>
           {['', ...TIERS].map(t => (
             <button
               key={t || 'all'}
               onClick={() => setFilterTier(t)}
               className={cn(
-                'text-[10px]',
+                'text-[12px]',
                 filterTier === t
                   ? 'v1-btn-primary'
                   : 'v1-btn-secondary'
@@ -357,13 +357,13 @@ export function ScreenerIntelligencePage({ onSelectStock }: { onSelectStock?: (s
             >{t || 'All'}</button>
           ))}
           <div className="ml-2 flex items-center gap-1">
-            <span className="text-[10px] text-slate-500">Source:</span>
+            <span className="text-[12px] text-slate-500">Source:</span>
             {['', ...SOURCES].map(s => (
               <button
                 key={s || 'all'}
                 onClick={() => setFilterSource(s)}
                 className={cn(
-                  'text-[10px] px-2 py-0.5 rounded-full transition-colors',
+                  'text-[12px] px-2 py-0.5 rounded-full transition-colors',
                   filterSource === s
                     ? 'bg-indigo-600 text-white'
                     : 'bg-slate-800 text-slate-400 hover:text-slate-200'
@@ -374,7 +374,7 @@ export function ScreenerIntelligencePage({ onSelectStock }: { onSelectStock?: (s
           {(filterTier || filterCategory || filterSource) && (
             <button
               onClick={() => { setFilterTier(''); setFilterCategory(''); setFilterSource(''); }}
-              className="text-[10px] text-rose-400 hover:text-rose-300 ml-auto"
+              className="text-[12px] text-rose-400 hover:text-rose-300 ml-auto"
             >Clear filters</button>
           )}
         </div>
@@ -387,8 +387,8 @@ export function ScreenerIntelligencePage({ onSelectStock }: { onSelectStock?: (s
             <div className="flex items-center justify-center h-32 text-slate-500 text-sm">No screeners match filters</div>
           ) : (
             <table className="w-full text-xs">
-              <thead className="sticky top-0 bg-slate-900/95 backdrop-blur z-10">
-                <tr className="text-[10px] text-slate-500 border-b border-slate-800/50">
+              <thead className="sticky top-0 bg-slate-900/95 z-10">
+                <tr className="text-[12px] text-slate-500 border-b border-slate-800/50">
                   <th className="px-3 py-2 text-left">Screener</th>
                   <th className="px-3 py-2 text-left">Tier</th>
                   <th className="px-3 py-2 text-right">Win Rate (unverified)</th>
@@ -425,7 +425,7 @@ export function ScreenerIntelligencePage({ onSelectStock }: { onSelectStock?: (s
       {selectedScreener && (
         <div className="w-72 xl:w-80 border-l border-slate-800/50 flex flex-col flex-shrink-0 overflow-hidden">
           <div className="flex items-center justify-between px-4 py-2.5 border-b border-slate-800/50 flex-shrink-0">
-            <span className="text-[11px] font-semibold text-slate-400">Screener Detail</span>
+            <span className="text-[12.5px] font-semibold text-slate-400">Screener Detail</span>
             <button onClick={() => setSelectedScreener(null)} className="text-slate-500 hover:text-slate-300 text-xs">✕</button>
           </div>
           <div className="flex-1 overflow-y-auto">

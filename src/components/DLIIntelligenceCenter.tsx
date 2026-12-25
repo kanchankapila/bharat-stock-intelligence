@@ -128,8 +128,8 @@ function HistoryTab() {
 export default function DLIIntelligenceCenter({ onSelectStock }: { onSelectStock?: (symbol: string) => void }) {
   const [active, setActive] = React.useState('predictions');
   const [date, setDate] = React.useState(istDate);
-  return <V1PageFrame title="Deep Learning Intelligence" kicker="RESEARCH LAB / MODEL DIAGNOSTICS">
-    <div className="bsi-intel-hero"><div><span className="bsi-intel-eyebrow">01 / INTELLIGENCE LAB</span><h2 className="font-display text-2xl sm:text-3xl mt-2">Look inside the model.</h2><p className="bsi-intel-note mt-2">Forecasts, evaluation evidence and market context. No synthetic scores.</p></div>
+  return <V1PageFrame title="Deep Learning Intelligence" description="Diagnostics for the neural network models. Research only.">
+    <div>
       <label className="bsi-intel-note">Prediction / regime session (IST)<input type="date" aria-label="Prediction session" className="bsi-control block mt-2" max={istDate()} value={date} onChange={e => { if (e.target.value) setDate(e.target.value); }} /></label></div>
     <TabBar tabs={TABS} active={active} onChange={setActive} />
     <section role="tabpanel" aria-label={TABS.find(tab => tab.id === active)?.label} className="bsi-intel-panel min-w-0">

@@ -31,7 +31,7 @@ function trendColor(n: number | null | undefined) {
   return n > 0.05 ? 'text-emerald-400' : n < -0.05 ? 'text-rose-400' : 'text-slate-400';
 }
 
-// Deterministic, rule-based read of the overnight macro tape — every sentence traces directly
+// Deterministic, rule-based read of the overnight macro tape — every traces directly
 // to a fetched tile's ret1d value, nothing is inferred or fabricated. This is the "what an
 // analyst reads before the bell" synthesis; it never invents a number that isn't in `tiles`.
 function buildBriefing(tiles: Record<string, MacroTile>): string[] {
@@ -97,15 +97,15 @@ export const PreMarketBriefing: React.FC = () => {
   ].map(sym => tiles[sym]).filter(Boolean);
 
   return (
-    <Card title="Pre-Market Briefing" icon={Globe2}>
-      <AsOfLine className="text-[10px] text-slate-500 mb-2" source="getMacroSnapshot (latest close per macro series, pre-open snapshot)" fetchedAt={dataUpdatedAt} />
+    <Card title="Overnight summary" icon={Globe2}>
+      <AsOfLine className="text-[12px] text-slate-500 mb-2" source="getMacroSnapshot (latest close per macro series, pre-open snapshot)" fetchedAt={dataUpdatedAt} />
       {isLoading ? (
         <div className="text-xs text-slate-500">Loading macro tape…</div>
       ) : (
         <>
           <ul className="space-y-1.5 mb-4">
             {briefing.map((line, i) => (
-              <li key={i} className="text-[12px] text-slate-300 leading-snug flex gap-2">
+              <li key={i} className="text-[13px] text-slate-300 leading-snug flex gap-2">
                 <span className="text-indigo-400 shrink-0">›</span>
                 {line}
               </li>
@@ -120,12 +120,12 @@ export const PreMarketBriefing: React.FC = () => {
                   t.ret1d == null ? 'v1-card-neutral' : t.ret1d > 0.05 ? 'v1-card-up' : t.ret1d < -0.05 ? 'v1-card-down' : 'v1-card-neutral',
                   'p-2.5'
                 )}>
-                  <div className="text-[9px] text-slate-500 uppercase tracking-widest truncate">{t.label || t.symbol}</div>
+                  <div className="text-[11px] text-slate-500 truncate sentence">{t.label || t.symbol}</div>
                   <div className="flex items-center justify-between mt-1">
                     <span className="text-sm font-data font-bold text-slate-100">
                       {t.close != null ? t.close.toLocaleString(undefined, { maximumFractionDigits: 2 }) : '—'}
                     </span>
-                    <span className={cn('flex items-center gap-0.5 text-[11px] font-data font-bold', trendColor(t.ret1d))}>
+                    <span className={cn('flex items-center gap-0.5 text-[12.5px] font-data font-bold', trendColor(t.ret1d))}>
                       <Icon className="w-3 h-3" />
                       {fmtPct(t.ret1d)}
                     </span>

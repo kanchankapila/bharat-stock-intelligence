@@ -2,15 +2,15 @@ import { describe, it, expect } from 'vitest';
 import { dayRangePct } from '../IndexKpiCard';
 
 describe('dayRangePct', () => {
-  it('falls back to a neutral 50% when dayLow/dayHigh are absent (the only path today)', () => {
-    expect(dayRangePct(24_200)).toBe(50);
-    expect(dayRangePct(24_200, null, null)).toBe(50);
-    expect(dayRangePct(24_200, undefined, 24_500)).toBe(50);
+  it('gives no position when dayLow/dayHigh are absent (the only path today), so no bar is drawn', () => {
+    expect(dayRangePct(24_200)).toBeNull();
+    expect(dayRangePct(24_200, null, null)).toBeNull();
+    expect(dayRangePct(24_200, undefined, 24_500)).toBeNull();
   });
 
-  it('falls back to 50% on a degenerate range (dayHigh <= dayLow)', () => {
-    expect(dayRangePct(24_200, 24_500, 24_500)).toBe(50);
-    expect(dayRangePct(24_200, 24_600, 24_500)).toBe(50);
+  it('gives no position on a degenerate range (dayHigh <= dayLow)', () => {
+    expect(dayRangePct(24_200, 24_500, 24_500)).toBeNull();
+    expect(dayRangePct(24_200, 24_600, 24_500)).toBeNull();
   });
 
   it('computes the real position once a valid range is provided', () => {

@@ -19,7 +19,7 @@ export function ForwardTestPanel() {
     <section className="v1-card p-4 space-y-3" aria-label="Forward test">
       <div>
         <h2 className="v1-title-section">Forward test (frozen protocol)</h2>
-        <p className="text-[11px] text-slate-400 mt-1">
+        <p className="text-[12.5px] text-slate-400 mt-1">
           Source: app_settings forward_test_report{ft?.protocol_hash ? ` · protocol hash ${ft.protocol_hash}` : ''}
           {block ? ` · since ${block.since} · ${block.sessions ?? 0} sessions · ${block.calls ?? 0} calls` : ''}
           {data?.forwardTestAsOf ? ` · as of ${relativeFromNow(data.forwardTestAsOf)}` : ''}.
@@ -28,17 +28,17 @@ export function ForwardTestPanel() {
           {' '}{data?.minIndependentWindows ?? 20} independent windows (dates / horizon) before its verdict is evidence.
           The published row grades Buy/Strong Buy calls against the universe; the trade table below grades Buy and Sell calls as trades.
         </p>
-        <p className="text-[11px] text-amber-300 mt-1">{call.message}</p>
+        <p className="text-[12.5px] text-amber-300 mt-1">{call.message}</p>
       </div>
       {isError && <div className="text-rose-400 text-sm" role="alert">Could not load the forward test.</div>}
       {!isError && !block && <div className="text-slate-500 text-sm">No forward-test report has been persisted yet.</div>}
       {block && Object.entries(block.tiers ?? {}).map(([hz, rows]) => (
         <div key={hz} className="overflow-x-auto">
-          <div className="text-[11px] text-slate-300 mb-1">
+          <div className="text-[12.5px] text-slate-300 mb-1">
             Horizon {hz} sessions
             {data?.calendarBlockedUntil?.[hz] ? ` · calendar-blocked until about ${data.calendarBlockedUntil[hz]} (weekdays; holidays push it later)` : ''}
           </div>
-          <table className="w-full text-[11px] tabular-nums">
+          <table className="w-full text-[12.5px] tabular-nums">
             <thead className="text-slate-500">
               <tr>{['Tier (top %)', 'Dates', 'Independent windows', 'Beat-universe rate', 'Random-pick beat rate', 'Lift ±95%', 'Excess after cost', 't', 'Verdict'].map(h =>
                 <th key={h} scope="col" className="text-left font-normal px-1.5 py-1">{h}</th>)}</tr>
@@ -63,8 +63,8 @@ export function ForwardTestPanel() {
       ))}
       {block && trades.length > 0 && (
         <div className="overflow-x-auto">
-          <h3 className="text-[12px] font-semibold text-slate-200">Published calls as trades · win rate after costs</h3>
-          <p className="text-[10px] text-slate-500 mt-1">
+          <h3 className="text-[13px] font-semibold text-slate-200">Published calls as trades · win rate after costs</h3>
+          <p className="text-[12px] text-slate-500 mt-1">
             One trade per entry into the call (a name that stays Buy for 21 sessions is one position). Buy/Strong Buy: long
             from the next open, exit at the open N sessions later, 0.25% per side. Sell/Strong Sell: intraday short sale, sold
             at the next open and bought back at that session's close, 0.09% per side; it wins when the price falls. A win is a
@@ -72,7 +72,7 @@ export function ForwardTestPanel() {
             lift is skill above chance; a lift inside its ± interval is not an edge. Only EQ-series names count as shorts
             (trade-to-trade and SME series cannot be squared off intraday). Recorded prices, not broker fills; dividends excluded.
           </p>
-          <table className="w-full text-[11px] tabular-nums mt-2">
+          <table className="w-full text-[12.5px] tabular-nums mt-2">
             <thead className="text-slate-500">
               <tr>{['Trade', 'Trades', 'Win rate', 'Random-pick win rate', 'Lift', 'Avg win', 'Avg loss', 'Profit factor', 'Avg net / trade', 'Independent windows'].map(h =>
                 <th key={h} scope="col" className="text-left font-normal px-1.5 py-1">{h}</th>)}</tr>
@@ -99,7 +99,7 @@ export function ForwardTestPanel() {
         </div>
       )}
       {block && trades.length === 0 && (
-        <div className="text-[11px] text-amber-300">Trade win rates appear after the nightly report runs with the trade protocol.</div>
+        <div className="text-[12.5px] text-amber-300">Trade win rates appear after the nightly report runs with the trade protocol.</div>
       )}
     </section>
   );
@@ -120,12 +120,12 @@ export function PlanLedgerPanel() {
     <section className="v1-card p-4 space-y-3" aria-label="Closed picks">
       <div>
         <h2 className="v1-title-section">Published Buys closed at stop or target</h2>
-        <p className="text-[11px] text-slate-400 mt-1">
+        <p className="text-[12.5px] text-slate-400 mt-1">
           Each Buy or Strong Buy is bought at the next open and closed at its stop or its target, whichever is reached first, or at the
           last close of its holding period. A stock published again while its position is open is the same trade.
           {led ? ` Since ${led.since}, prices through ${led.prices_through ?? 'n/a'}, ${led.cost_round_trip_pct.toFixed(2)}% round-trip cost.` : ''}
         </p>
-        <p className="text-[11px] text-slate-500 mt-1">
+        <p className="text-[12.5px] text-slate-500 mt-1">
           The win rate waits until a trade's whole holding period has passed, even when it closed early; otherwise it would mostly show
           whichever level sits nearer. The random pick is a ranked stock bought the same morning with an equally wide stop and target.
           If one day touches both levels, it counts as the stop. Recorded prices, not broker fills.
@@ -135,7 +135,7 @@ export function PlanLedgerPanel() {
       {!isError && !led && <div className="text-slate-500 text-sm">The nightly run has not closed any picks yet.</div>}
       {led && (
         <div className="overflow-x-auto">
-          <table className="w-full text-[11px] tabular-nums">
+          <table className="w-full text-[12.5px] tabular-nums">
             <thead className="text-slate-500">
               <tr>{['Holding period', 'Open now', 'Closed', 'Counted trades', 'Win rate', 'Random-pick win rate', 'Lift ±95%', 'Target / stop / time', 'Avg net / trade', 'Random avg net', 'Independent windows'].map(h =>
                 <th key={h} scope="col" className={th}>{h}</th>)}</tr>
@@ -165,16 +165,16 @@ export function PlanLedgerPanel() {
       )}
       {led && led.recent_closed.length > 0 && (
         <details>
-          <summary className="cursor-pointer text-[12px] font-semibold text-slate-200">Last {led.recent_closed.length} closed picks</summary>
+          <summary className="cursor-pointer text-[13px] font-semibold text-slate-200">Last {led.recent_closed.length} closed picks</summary>
           <div className="overflow-x-auto">
-            <table className="w-full text-[11px] tabular-nums mt-2">
+            <table className="w-full text-[12.5px] tabular-nums mt-2">
               <thead className="text-slate-500">
                 <tr>{['Stock', 'Bought', 'Closed', 'Why', 'Entry', 'Exit', 'Net'].map(h => <th key={h} scope="col" className={th}>{h}</th>)}</tr>
               </thead>
               <tbody>
                 {led.recent_closed.map(p => (
                   <tr key={`${p.symbol}-${p.opened}`} className="border-t border-slate-800 text-slate-300">
-                    <td className={`${td} font-semibold text-white`}>{p.symbol}</td>
+                    <td className={`${td} font-semibold text-ink`}>{p.symbol}</td>
                     <td className={td}>{p.opened}</td>
                     <td className={td}>{p.closed}</td>
                     <td className={`${td} ${REASON[p.reason ?? 'TIME'][1]}`}>{REASON[p.reason ?? 'TIME'][0]}</td>
@@ -203,7 +203,7 @@ export function ReliabilityPanel() {
     <section className="v1-card p-4 space-y-4" aria-label="Reliability">
       <div>
         <h2 className="v1-title-section">Resolver-label probability: predicted vs realised WIN rate</h2>
-        <p className="text-[11px] text-slate-400 mt-1">
+        <p className="text-[12.5px] text-slate-400 mt-1">
           Brier {num(data.brier)} · base rate {pctTxt(data.baseRate)} · n {data.n} decisive outcomes (WIN vs LOSS/STOP_LOSS; flat
           NEUTRAL exits left out) over {data.dates} signal dates · through {data.asOf ?? 'n/a'}. Source: {data.source}. Overlapping
           5-session windows mean the dates are not independent. Unified scores elsewhere are ranks, not probabilities.
@@ -212,17 +212,17 @@ export function ReliabilityPanel() {
       <div className="h-56">
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart data={pts} margin={{ top: 8, right: 12, bottom: 8, left: 0 }}>
-            <CartesianGrid stroke="#1e293b" />
-            <XAxis dataKey="predictedPct" type="number" domain={[0, 100]} unit="%" tick={{ fontSize: 10, fill: '#94a3b8' }} />
-            <YAxis domain={[0, 100]} unit="%" tick={{ fontSize: 10, fill: '#94a3b8' }} />
+            <CartesianGrid stroke="#dde5e9" />
+            <XAxis dataKey="predictedPct" type="number" domain={[0, 100]} unit="%" tick={{ fontSize: 12, fill: '#4a5a65' }} />
+            <YAxis domain={[0, 100]} unit="%" tick={{ fontSize: 12, fill: '#4a5a65' }} />
             <Tooltip formatter={(v: any) => `${Number(v).toFixed(1)}%`} />
-            <ReferenceLine segment={[{ x: 0, y: 0 }, { x: 100, y: 100 }]} stroke="#475569" strokeDasharray="4 4" />
-            {data.baseRate != null && <ReferenceLine y={data.baseRate * 100} stroke="#f59e0b" strokeDasharray="3 3" />}
-            <Line dataKey="realisedPct" name="realised" stroke="#38bdf8" dot />
+            <ReferenceLine segment={[{ x: 0, y: 0 }, { x: 100, y: 100 }]} stroke="#5f6e78" strokeDasharray="4 4" />
+            {data.baseRate != null && <ReferenceLine y={data.baseRate * 100} stroke="#9a620f" strokeDasharray="3 3" />}
+            <Line dataKey="realisedPct" name="realised" stroke="#2f6ea3" dot />
           </ComposedChart>
         </ResponsiveContainer>
       </div>
-      <table className="w-full text-[11px] tabular-nums">
+      <table className="w-full text-[12.5px] tabular-nums">
         <caption className="sr-only">Predicted vs realised hit rate by probability bin</caption>
         <thead className="text-slate-500"><tr>{['Bin', 'Predicted', 'Realised', 'n', 'Dates'].map(h => <th key={h} scope="col" className="text-left font-normal px-1.5">{h}</th>)}</tr></thead>
         <tbody>{pts.map((b: any) => (
@@ -234,21 +234,21 @@ export function ReliabilityPanel() {
         </tbody>
       </table>
       <div>
-        <h3 className="text-[12px] text-slate-300">Realised 5-session return by calibrated-probability decile</h3>
-        <p className="text-[10px] text-slate-500">Mean return per signal, gross and net of a {cost}% round trip; every resolved outcome (NEUTRAL included).</p>
+        <h3 className="text-[13px] text-slate-300">Realised 5-session return by calibrated-probability decile</h3>
+        <p className="text-[12px] text-slate-500">Mean return per signal, gross and net of a {cost}% round trip; every resolved outcome (NEUTRAL included).</p>
         <div className="h-44">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={dec} margin={{ top: 8, right: 12, bottom: 8, left: 0 }}>
-              <CartesianGrid stroke="#1e293b" />
-              <XAxis dataKey="decile" tick={{ fontSize: 10, fill: '#94a3b8' }} />
-              <YAxis unit="%" tick={{ fontSize: 10, fill: '#94a3b8' }} />
+              <CartesianGrid stroke="#dde5e9" />
+              <XAxis dataKey="decile" tick={{ fontSize: 12, fill: '#4a5a65' }} />
+              <YAxis unit="%" tick={{ fontSize: 12, fill: '#4a5a65' }} />
               <Tooltip formatter={(v: any) => `${Number(v).toFixed(2)}%`} />
-              <ReferenceLine y={0} stroke="#475569" />
-              <Bar dataKey="net" name="net">{dec.map((d: any) => <Cell key={d.decile} fill={d.net >= 0 ? '#34d399' : '#f87171'} />)}</Bar>
+              <ReferenceLine y={0} stroke="#5f6e78" />
+              <Bar dataKey="net" name="net">{dec.map((d: any) => <Cell key={d.decile} fill={d.net >= 0 ? '#15794c' : '#bd3529'} />)}</Bar>
             </BarChart>
           </ResponsiveContainer>
         </div>
-        <table className="w-full text-[11px] tabular-nums">
+        <table className="w-full text-[12.5px] tabular-nums">
           <thead className="text-slate-500"><tr>{['Decile', 'Gross', 'Net', 'n', 'Dates'].map(h => <th key={h} scope="col" className="text-left font-normal px-1.5">{h}</th>)}</tr></thead>
           <tbody>{dec.map((d: any) => (
             <tr key={d.decile} className="border-t border-slate-800 text-slate-300">

@@ -12,7 +12,7 @@ import { cn } from '../lib/utils';
 import { format } from 'date-fns';
 
 const Card: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className }) => (
-  <div className={cn("glass/50 border border-slate-800/50 rounded-2xl overflow-hidden", className)}>
+  <div className={cn("glass border border-slate-800/50 rounded-2xl overflow-hidden", className)}>
     {children}
   </div>
 );
@@ -80,12 +80,11 @@ export const ToDoPage: React.FC = () => {
       {/* Header */}
       <div className="v1-header">
         <div className="v1-header-left">
-          <div className="v1-data-label text-orange-500 tracking-[0.2em] mb-1">PLATFORM BACKLOG</div>
           <h1 className="v1-title-page flex items-center gap-3">
             <Lightbulb className="w-7 h-7 text-amber-400 fill-amber-400/20" />
             Implementation Ideas
           </h1>
-          <p className="text-slate-400 text-xs font-display uppercase tracking-widest mt-1">Capture and track future platform enhancements</p>
+          <p className="text-slate-400 text-xs font-display mt-1 sentence">Capture and track future platform enhancements</p>
         </div>
         <div className="v1-header-actions">
           <button 
@@ -183,9 +182,9 @@ export const ToDoPage: React.FC = () => {
             key={f}
             onClick={() => setFilter(f)}
             className={cn(
-              "px-4 py-2 rounded-full text-[10px] font-black font-display uppercase tracking-widest transition-all border whitespace-nowrap",
+              "px-4 py-2 rounded-full text-[12px] font-bold font-display transition-all border whitespace-nowrap sentence",
               filter === f 
-                ? "bg-indigo-600 border-indigo-500 text-white shadow-lg shadow-indigo-500/20" 
+                ? "bg-indigo-600 border-indigo-500 text-white" 
                 : "glass border-slate-800/50 text-slate-400 hover:text-slate-300 hover:border-slate-800/30"
             )}
           >
@@ -197,7 +196,7 @@ export const ToDoPage: React.FC = () => {
       {/* List */}
       <div className="space-y-4">
         {isLoading ? (
-          [1, 2, 3].map(i => <div key={i} className="h-24 glass/50 animate-pulse rounded-2xl border border-slate-800/50" />)
+          [1, 2, 3].map(i => <div key={i} className="h-24 glass animate-pulse rounded-2xl border border-slate-800/50" />)
         ) : filteredTodos.length > 0 ? (
           filteredTodos.map((todo) => (
             <motion.div
@@ -232,7 +231,7 @@ export const ToDoPage: React.FC = () => {
                     <div className="flex justify-between items-start">
                       <div>
                         <h3 className={cn(
-                          "text-sm font-black text-white uppercase tracking-tight italic",
+                          "text-sm font-bold text-ink tracking-tight sentence",
                           todo.status === 'COMPLETED' && "line-through text-slate-400"
                         )}>
                           {todo.title}
@@ -243,7 +242,7 @@ export const ToDoPage: React.FC = () => {
                       </div>
                       <div className="flex items-center gap-3">
                         <span className={cn(
-                          "text-[10px] font-black px-2 py-0.5 rounded tracking-tighter uppercase",
+                          "text-[12px] font-bold px-2 py-0.5 rounded sentence",
                           todo.priority === 'HIGH' ? "bg-rose-500/10 text-rose-500" :
                           todo.priority === 'MEDIUM' ? "bg-amber-500/10 text-amber-500" : "bg-slate-800 text-slate-400"
                         )}>
@@ -261,11 +260,11 @@ export const ToDoPage: React.FC = () => {
                     <div className="flex items-center gap-4 mt-3">
                       <div className="flex items-center gap-1.5 text-slate-400">
                         <Clock className="w-3 h-3" />
-                        <span className="text-[10px] font-bold font-display uppercase tracking-widest">{format(new Date(todo.createdAt), 'MMM dd, HH:mm')}</span>
+                        <span className="text-[12px] font-bold font-display sentence">{format(new Date(todo.createdAt), 'MMM dd, HH:mm')}</span>
                       </div>
                       <div className="flex items-center gap-1.5 text-slate-400">
                         <Filter className="w-3 h-3" />
-                        <span className="text-[10px] font-black font-display uppercase tracking-widest italic">{todo.category}</span>
+                        <span className="text-[12px] font-bold font-display sentence">{todo.category}</span>
                       </div>
                     </div>
                   </div>
@@ -276,8 +275,8 @@ export const ToDoPage: React.FC = () => {
         ) : (
           <div className="py-24 flex flex-col items-center justify-center bg-slate-950/20 rounded-3xl border border-slate-800/50 border-dashed">
             <Star className="w-12 h-12 text-slate-200 mb-4 animate-pulse" />
-            <h3 className="text-slate-400 font-black text-lg uppercase tracking-tighter italic">No ideas found</h3>
-            <p className="text-slate-400 text-[10px] font-bold font-display uppercase tracking-widest mt-1">Start building the roadmap to intelligence</p>
+            <h3 className="text-slate-400 font-bold text-lg sentence">No ideas found</h3>
+            <p className="text-slate-400 text-[12px] font-bold font-display mt-1 sentence">Start building the roadmap to intelligence</p>
           </div>
         )}
       </div>

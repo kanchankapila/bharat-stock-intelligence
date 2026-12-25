@@ -69,7 +69,6 @@ export function SignalReportCard() {
   return (
     <div className="p-4 md:p-6 space-y-8">
       <div>
-        <div className="v1-data-label text-orange-500 tracking-[0.2em] mb-1">SIGNAL HEALTH</div>
         <h1 className="v1-title-page">Signal Intelligence Engine</h1>
         <p className="mt-2 text-sm text-slate-400">Overview of current engine performance, confidence, and source signal health.</p>
       </div>
@@ -81,26 +80,26 @@ export function SignalReportCard() {
       <div className="grid gap-4 xl:grid-cols-3">
         <Card title="Historical logged recommendation outcomes" icon={ChartLine}>
           <div className="space-y-3 text-sm text-slate-300">
-            <p className="text-[11px] text-slate-500">Long-only recommendation-log simulations; separate from canonical ranker calls and actual broker fills.</p>
+            <p className="text-[12.5px] text-slate-500">Long-only recommendation-log simulations; separate from canonical ranker calls and actual broker fills.</p>
             <div className="flex justify-between">
               <span>Completed simulations</span>
-              <strong className="text-white">{formatNum(recommendationSummary.total_recommendations)}</strong>
+              <strong className="text-ink">{formatNum(recommendationSummary.total_recommendations)}</strong>
             </div>
             <div className="flex justify-between">
               <span>Trade win rate (net &gt; 0)</span>
-              <strong className="text-white">{formatPct(recommendationSummary.win_count && recommendationSummary.total_recommendations ? (recommendationSummary.win_count / recommendationSummary.total_recommendations) * 100 : 0)}</strong>
+              <strong className="text-ink">{formatPct(recommendationSummary.win_count && recommendationSummary.total_recommendations ? (recommendationSummary.win_count / recommendationSummary.total_recommendations) * 100 : 0)}</strong>
             </div>
             <div className="flex justify-between">
               <span>Avg net return</span>
-              <strong className="text-white">{formatPct(recommendationSummary.avg_actual_return_pct)}</strong>
+              <strong className="text-ink">{formatPct(recommendationSummary.avg_actual_return_pct)}</strong>
             </div>
             <div className="flex justify-between">
               <span>Avg winning / losing trade</span>
-              <strong className="text-white">{formatPct(recommendationSummary.avg_win_pct)} / {formatPct(recommendationSummary.avg_loss_pct)}</strong>
+              <strong className="text-ink">{formatPct(recommendationSummary.avg_win_pct)} / {formatPct(recommendationSummary.avg_loss_pct)}</strong>
             </div>
             <div className="flex justify-between">
               <span>Worst net return</span>
-              <strong className="text-white">{formatPct(recommendationSummary.worst_actual_return_pct)}</strong>
+              <strong className="text-ink">{formatPct(recommendationSummary.worst_actual_return_pct)}</strong>
             </div>
           </div>
         </Card>
@@ -109,19 +108,19 @@ export function SignalReportCard() {
           <div className="space-y-3 text-sm text-slate-300">
             <div className="flex justify-between">
               <span>Avg signal confidence</span>
-              <strong className="text-white">{formatPct(sourceSummary.reduce((sum, row) => sum + (row.avg_confidence_score ?? 0), 0) / Math.max(sourceSummary.length, 1))}</strong>
+              <strong className="text-ink">{formatPct(sourceSummary.reduce((sum, row) => sum + (row.avg_confidence_score ?? 0), 0) / Math.max(sourceSummary.length, 1))}</strong>
             </div>
             <div className="flex justify-between">
               <span>Avg technical score</span>
-              <strong className="text-white">{formatNum(sourceSummary.reduce((sum, row) => sum + (row.avg_technical_score ?? 0), 0) / Math.max(sourceSummary.length, 1))}</strong>
+              <strong className="text-ink">{formatNum(sourceSummary.reduce((sum, row) => sum + (row.avg_technical_score ?? 0), 0) / Math.max(sourceSummary.length, 1))}</strong>
             </div>
             <div className="flex justify-between">
               <span>Avg quant score</span>
-              <strong className="text-white">{formatNum(sourceSummary.reduce((sum, row) => sum + (row.avg_quant_score ?? 0), 0) / Math.max(sourceSummary.length, 1))}</strong>
+              <strong className="text-ink">{formatNum(sourceSummary.reduce((sum, row) => sum + (row.avg_quant_score ?? 0), 0) / Math.max(sourceSummary.length, 1))}</strong>
             </div>
             <div className="flex justify-between">
               <span>Avg signal age</span>
-              <strong className="text-white">{formatNum(sourceSummary.reduce((sum, row) => sum + (row.avg_age_days ?? 0), 0) / Math.max(sourceSummary.length, 1))}d</strong>
+              <strong className="text-ink">{formatNum(sourceSummary.reduce((sum, row) => sum + (row.avg_age_days ?? 0), 0) / Math.max(sourceSummary.length, 1))}d</strong>
             </div>
           </div>
         </Card>
@@ -130,15 +129,15 @@ export function SignalReportCard() {
           <div className="space-y-3 text-sm text-slate-300">
             <div className="flex justify-between">
               <span>Runs</span>
-              <strong className="text-white">{recentBacktestResults.length}</strong>
+              <strong className="text-ink">{recentBacktestResults.length}</strong>
             </div>
             <div className="flex justify-between">
               <span>Latest CAGR</span>
-              <strong className="text-white">{formatPct(recentBacktestResults[0]?.cagr_pct)}</strong>
+              <strong className="text-ink">{formatPct(recentBacktestResults[0]?.cagr_pct)}</strong>
             </div>
             <div className="flex justify-between">
               <span><TermText>Latest backtest win rate</TermText></span>
-              <strong className="text-white">{formatPct(recentBacktestResults[0]?.win_rate)}</strong>
+              <strong className="text-ink">{formatPct(recentBacktestResults[0]?.win_rate)}</strong>
             </div>
           </div>
         </Card>
@@ -154,7 +153,7 @@ export function SignalReportCard() {
           <div className="overflow-x-auto">
             <table className="min-w-full text-sm text-left border-separate border-spacing-y-2">
               <thead>
-                <tr className="text-slate-400 text-xs uppercase tracking-[0.2em]">
+                <tr className="text-slate-400 text-xs sentence">
                   <th className="px-3 py-2">Symbol</th>
                   <th className="px-3 py-2">Signal Source</th>
                   <th className="px-3 py-2">Generated</th>
@@ -165,7 +164,7 @@ export function SignalReportCard() {
               <tbody>
                 {tradeCandidates.map((row, index) => (
                   <tr key={`${row.id}-${index}`} className="bg-slate-950/60 hover:bg-slate-900 transition-colors even:bg-slate-900/50">
-                    <td className="px-3 py-2 font-semibold text-white">{row.symbol}</td>
+                    <td className="px-3 py-2 font-semibold text-ink">{row.symbol}</td>
                     <td className="px-3 py-2 text-slate-400">{row.signal_source}</td>
                     <td className="px-3 py-2 text-slate-300">{formatDate(row.signal_date)}</td>
                     <td className="px-3 py-2 text-right text-slate-300">{formatNum(row.entry_price)}</td>
@@ -190,7 +189,7 @@ export function SignalReportCard() {
           <div className="overflow-x-auto">
             <table className="min-w-full text-sm text-left border-separate border-spacing-y-2">
               <thead>
-                <tr className="text-slate-400 text-xs uppercase tracking-[0.2em]">
+                <tr className="text-slate-400 text-xs sentence">
                   <th className="px-3 py-2">Strategy</th>
                   <th className="px-3 py-2"><TermText>Trade win rate (backtest)</TermText></th>
                   <th className="px-3 py-2">Avg Net Return</th>
@@ -199,7 +198,7 @@ export function SignalReportCard() {
               <tbody>
                 {strategyPerformance.slice(0, 10).map((row, index) => (
                   <tr key={`${row.strategy_name}-${index}`} className="bg-slate-950/60 hover:bg-slate-900 transition-colors even:bg-slate-900/50">
-                    <td className="px-3 py-2 font-semibold text-white">{row.strategy_name}</td>
+                    <td className="px-3 py-2 font-semibold text-ink">{row.strategy_name}</td>
                     <td className="px-3 py-2 text-slate-300">{formatPct(row.win_rate)}</td>
                     <td className="px-3 py-2 text-slate-300">{formatPct(row.avg_return_pct)}</td>
                   </tr>
@@ -213,7 +212,7 @@ export function SignalReportCard() {
           <div className="overflow-x-auto">
             <table className="min-w-full text-sm text-left border-separate border-spacing-y-2">
               <thead>
-                <tr className="text-slate-400 text-xs uppercase tracking-[0.2em]">
+                <tr className="text-slate-400 text-xs sentence">
                   <th className="px-3 py-2">Source</th>
                   <th className="px-3 py-2">Signals</th>
                   <th className="px-3 py-2">Active</th>
@@ -223,7 +222,7 @@ export function SignalReportCard() {
               <tbody>
                 {sourceSummary.map((row, index) => (
                   <tr key={`${row.signal_source}-${index}`} className="bg-slate-950/60 hover:bg-slate-900 transition-colors even:bg-slate-900/50">
-                    <td className="px-3 py-2 font-semibold text-white">{row.signal_source}</td>
+                    <td className="px-3 py-2 font-semibold text-ink">{row.signal_source}</td>
                     <td className="px-3 py-2 text-slate-300">{formatNum(row.total_signals)}</td>
                     <td className="px-3 py-2 text-slate-300">{formatNum(row.active_signals)}</td>
                     <td className="px-3 py-2 text-slate-300">{formatPct(row.avg_confidence_score)}</td>
@@ -245,7 +244,7 @@ export function SignalReportCard() {
           <div className="overflow-x-auto">
             <table className="min-w-full text-sm text-left border-separate border-spacing-y-2">
               <thead>
-                <tr className="text-slate-400 text-xs uppercase tracking-[0.2em]">
+                <tr className="text-slate-400 text-xs sentence">
                   <th className="px-3 py-2">Symbol</th>
                   <th className="px-3 py-2">Source</th>
                   <th className="px-3 py-2">Growth Since Signal</th>
@@ -256,7 +255,7 @@ export function SignalReportCard() {
               <tbody>
                 {alphaCandidates.map((row, index) => (
                   <tr key={`${row.id}-alpha-${index}`} className="bg-slate-950/60 hover:bg-slate-900 transition-colors even:bg-slate-900/50">
-                    <td className="px-3 py-2 font-semibold text-white">{row.symbol}</td>
+                    <td className="px-3 py-2 font-semibold text-ink">{row.symbol}</td>
                     <td className="px-3 py-2 text-slate-400">{row.signal_source}</td>
                     <td className={`px-3 py-2 text-slate-300 font-semibold ${row.growth_pct != null && row.growth_pct >= 0 ? 'text-emerald-300' : 'text-rose-300'}`}>
                       {formatPct(row.growth_pct)}
@@ -276,7 +275,7 @@ export function SignalReportCard() {
           <div className="overflow-x-auto">
             <table className="min-w-full text-sm text-left border-separate border-spacing-y-2">
               <thead>
-                <tr className="text-slate-400 text-xs uppercase tracking-[0.2em]">
+                <tr className="text-slate-400 text-xs sentence">
                   <th className="px-3 py-2">Strategy</th>
                   <th className="px-3 py-2"><TermText>Trade win rate (backtest)</TermText></th>
                   <th className="px-3 py-2">Avg net return</th>
@@ -285,7 +284,7 @@ export function SignalReportCard() {
               <tbody>
                 {strategyPerformance.slice(0, 10).map((row, index) => (
                   <tr key={`${row.strategy_name}-${index}`} className="bg-slate-950/60 hover:bg-slate-900 transition-colors even:bg-slate-900/50">
-                    <td className="px-3 py-2 font-semibold text-white">{row.strategy_name}</td>
+                    <td className="px-3 py-2 font-semibold text-ink">{row.strategy_name}</td>
                     <td className="px-3 py-2 text-slate-300">{formatPct(row.win_rate)}</td>
                     <td className="px-3 py-2 text-slate-300">{formatPct(row.avg_return_pct)}</td>
                   </tr>
@@ -301,7 +300,7 @@ export function SignalReportCard() {
           <div className="overflow-x-auto">
             <table className="min-w-full text-sm text-left border-separate border-spacing-y-2">
               <thead>
-                <tr className="text-slate-400 text-xs uppercase tracking-[0.2em]">
+                <tr className="text-slate-400 text-xs sentence">
                   <th className="px-3 py-2">Signal Source</th>
                   <th className="px-3 py-2">Total</th>
                   <th className="px-3 py-2">Active</th>
@@ -313,7 +312,7 @@ export function SignalReportCard() {
               <tbody>
                 {sourceSummary.map((row, index) => (
                   <tr key={`${row.signal_source}-${index}`} className="bg-slate-950/60 hover:bg-slate-900 transition-colors even:bg-slate-900/50">
-                    <td className="px-3 py-2 font-semibold text-white">{row.signal_source}</td>
+                    <td className="px-3 py-2 font-semibold text-ink">{row.signal_source}</td>
                     <td className="px-3 py-2 text-slate-300">{formatNum(row.total_signals)}</td>
                     <td className="px-3 py-2 text-slate-300">{formatNum(row.active_signals)}</td>
                     <td className="px-3 py-2 text-slate-300">{formatPct(row.avg_confidence_score)}</td>
@@ -332,7 +331,7 @@ export function SignalReportCard() {
           <div className="overflow-x-auto">
             <table className="min-w-full text-sm text-left border-separate border-spacing-y-2">
               <thead>
-                <tr className="text-slate-400 text-xs uppercase tracking-[0.2em]">
+                <tr className="text-slate-400 text-xs sentence">
                   <th className="px-3 py-2">Source</th>
                   <th className="px-3 py-2">Count</th>
                   <th className="px-3 py-2">Avg net return</th>
@@ -342,7 +341,7 @@ export function SignalReportCard() {
               <tbody>
                 {recommendationSourceBreakdown.map((row, index) => (
                   <tr key={`${row.source}-${index}`} className="bg-slate-950/60 hover:bg-slate-900 transition-colors even:bg-slate-900/50">
-                    <td className="px-3 py-2 font-semibold text-white">{row.source}</td>
+                    <td className="px-3 py-2 font-semibold text-ink">{row.source}</td>
                     <td className="px-3 py-2 text-slate-300">{formatNum(row.total_recs)}</td>
                     <td className="px-3 py-2 text-slate-300">{formatPct(row.avg_actual_return_pct)}</td>
                     <td className="px-3 py-2 text-slate-300">{formatPct(row.avg_confidence_score)}</td>
@@ -357,7 +356,7 @@ export function SignalReportCard() {
           <div className="overflow-x-auto">
             <table className="min-w-full text-sm text-left border-separate border-spacing-y-2">
               <thead>
-                <tr className="text-slate-400 text-xs uppercase tracking-[0.2em]">
+                <tr className="text-slate-400 text-xs sentence">
                   <th className="px-3 py-2">Run</th>
                   <th className="px-3 py-2"><TermText>Backtest win rate</TermText></th>
                   <th className="px-3 py-2">Backtest return</th>
@@ -366,7 +365,7 @@ export function SignalReportCard() {
               <tbody>
                 {recentBacktestResults.slice(0, 10).map((row, index) => (
                   <tr key={`${row.run_name}-${index}`} className="bg-slate-950/60 hover:bg-slate-900 transition-colors even:bg-slate-900/50">
-                    <td className="px-3 py-2 font-semibold text-white">{row.run_name}</td>
+                    <td className="px-3 py-2 font-semibold text-ink">{row.run_name}</td>
                     <td className="px-3 py-2 text-slate-300">{formatPct(row.win_rate)}</td>
                     <td className="px-3 py-2 text-slate-300">{formatPct(row.total_return_pct)}</td>
                   </tr>
@@ -382,7 +381,7 @@ export function SignalReportCard() {
           <div className="overflow-x-auto">
             <table className="min-w-full text-sm text-left border-separate border-spacing-y-2">
               <thead>
-                <tr className="text-slate-400 text-xs uppercase tracking-[0.2em]">
+                <tr className="text-slate-400 text-xs sentence">
                   <th className="px-3 py-2">Source</th>
                   <th className="px-3 py-2">Horizon</th>
                   <th className="px-3 py-2">Trade win rate (net &gt; 0)</th>
@@ -392,7 +391,7 @@ export function SignalReportCard() {
               <tbody>
                 {outcomeSummary.map((row, index) => (
                   <tr key={`${row.signal_source}-${row.horizon_days}-${index}`} className="bg-slate-950/60 hover:bg-slate-900 transition-colors even:bg-slate-900/50">
-                    <td className="px-3 py-2 font-semibold text-white">
+                    <td className="px-3 py-2 font-semibold text-ink">
                       {row.signal_source === 'TECHNICAL' ? 'TECHNICAL (every scanned stock, long: a base rate)' : row.signal_source}
                     </td>
                     <td className="px-3 py-2 text-slate-300">{row.horizon_days}d</td>

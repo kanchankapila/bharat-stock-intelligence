@@ -112,7 +112,7 @@ export const EarningsPage: React.FC<EarningsPageProps> = ({ onSelectStock }) => 
             className={cn(
               'flex items-center gap-1.5 py-2 px-4 rounded-lg text-xs font-semibold transition-all whitespace-nowrap',
               activeTab === tab.key
-                ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
+                ? 'bg-indigo-600 text-white'
                 : 'text-slate-400 hover:text-slate-300'
             )}
           >
@@ -166,7 +166,7 @@ export const EarningsPage: React.FC<EarningsPageProps> = ({ onSelectStock }) => 
                         <span className={cn('text-xs px-1.5 py-0.5 rounded font-semibold',
                           item.resultStatus === 'beat' ? 'bg-emerald-500/20 text-emerald-400' :
                           item.resultStatus === 'miss' ? 'bg-rose-500/20 text-rose-400' :
-                          'bg-slate-600/50 text-slate-400'
+                          'bg-slate-800 text-slate-300'
                         )}>
                           {item.resultStatus || '—'}
                         </span>
@@ -209,17 +209,17 @@ export const EarningsPage: React.FC<EarningsPageProps> = ({ onSelectStock }) => 
             <div className="text-sm font-semibold text-slate-300 mb-3">Actual vs Estimate Growth (%)</div>
             <ResponsiveContainer width="100%" height={300}>
               <BarChart data={beatMissData} margin={{ left: -10, right: 8 }}>
-                <XAxis dataKey="name" tick={{ fontSize: 9, fill: '#94a3b8' }} angle={-30} textAnchor="end" height={50} />
-                <YAxis tick={{ fontSize: 10, fill: '#94a3b8' }} />
+                <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#4a5a65' }} angle={-30} textAnchor="end" height={50} />
+                <YAxis tick={{ fontSize: 12, fill: '#4a5a65' }} />
                 <Tooltip
-                  contentStyle={{ background: '#1e293b', border: '1px solid #334155', borderRadius: 8 }}
+                  contentStyle={{ background: '#dde5e9', border: '1px solid #c5d0d6', borderRadius: 8 }}
                   formatter={(v: any) => [`${v.toFixed(1)}%`, '']}
                 />
-                <ReferenceLine y={0} stroke="#475569" />
-                <Bar dataKey="estimate" name="Estimate" fill="#64748b" radius={[2, 2, 0, 0]} />
+                <ReferenceLine y={0} stroke="#5f6e78" />
+                <Bar dataKey="estimate" name="Estimate" fill="#5a6973" radius={[2, 2, 0, 0]} />
                 <Bar dataKey="actual" name="Actual" radius={[2, 2, 0, 0]}>
                   {beatMissData.map((entry, idx) => (
-                    <Cell key={idx} fill={entry.actual >= entry.estimate ? '#10b981' : '#f43f5e'} />
+                    <Cell key={idx} fill={entry.actual >= entry.estimate ? '#15794c' : '#bd3529'} />
                   ))}
                 </Bar>
               </BarChart>
@@ -262,16 +262,16 @@ export const EarningsPage: React.FC<EarningsPageProps> = ({ onSelectStock }) => 
             <div className="text-sm font-semibold text-slate-300 mb-3">Price Change Since Results (%)</div>
             <ResponsiveContainer width="100%" height={300}>
               <BarChart data={shockerData} layout="vertical" margin={{ left: 60, right: 20 }}>
-                <XAxis type="number" tick={{ fontSize: 10, fill: '#94a3b8' }} />
-                <YAxis type="category" dataKey="name" tick={{ fontSize: 10, fill: '#94a3b8' }} width={60} />
+                <XAxis type="number" tick={{ fontSize: 12, fill: '#4a5a65' }} />
+                <YAxis type="category" dataKey="name" tick={{ fontSize: 12, fill: '#4a5a65' }} width={60} />
                 <Tooltip
-                  contentStyle={{ background: '#1e293b', border: '1px solid #334155' }}
+                  contentStyle={{ background: '#dde5e9', border: '1px solid #c5d0d6' }}
                   formatter={(v: any) => [`${v.toFixed(2)}%`, 'Since results']}
                 />
-                <ReferenceLine x={0} stroke="#475569" />
+                <ReferenceLine x={0} stroke="#5f6e78" />
                 <Bar dataKey="chg" radius={[0, 3, 3, 0]}>
                   {shockerData.map((entry, idx) => (
-                    <Cell key={idx} fill={entry.chg >= 0 ? '#10b981' : '#f43f5e'} />
+                    <Cell key={idx} fill={entry.chg >= 0 ? '#15794c' : '#bd3529'} />
                   ))}
                 </Bar>
               </BarChart>
@@ -291,7 +291,7 @@ export const EarningsPage: React.FC<EarningsPageProps> = ({ onSelectStock }) => 
                       <div className="text-xs font-bold text-slate-100">{item.companyName || item.symbol}</div>
                       <div className="text-xs text-slate-400">₹{item.price || item.lastPrice}</div>
                     </div>
-                    <div className={cn('text-sm font-black', chg >= 0 ? 'text-emerald-400' : 'text-rose-400')}>
+                    <div className={cn('text-sm font-bold', chg >= 0 ? 'text-emerald-400' : 'text-rose-400')}>
                       {chg >= 0 ? '+' : ''}{chg.toFixed(2)}%
                     </div>
                   </div>

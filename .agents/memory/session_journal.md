@@ -1030,3 +1030,10 @@ Shadow arm pushed and live. Open from the checks: AF-20261127-01/-02/-03. Check 
 - `test_logical_date_pin` can fail with `SystemError: AST constructor recursion depth mismatch` under the venv's Python 3.11.0 (a CPython `ast` defect). It failed two full runs, passed alone and passed a third full run; it is not an assertion.
 - A ledger merge can renumber a row: find your row by its text, not by the id in your commit message (AF-20261222-70 became -71).
 - Text an LLM reads should be tested at the reader's real budget (`context_pack(..., max_chars=3200)`), or the useful part can be cut off.
+
+## 2026-12-25 - "Clear" redesign (Claude, cloud)
+
+- The slate ramp in `src/index.css` is inverted for the light look: low numbers are dark. Read `DESIGN.md` before choosing a class.
+- `sentence` is a real utility (capital first letter of vendor values such as "bullish"), not leftover text.
+- lightweight-charts needs hex colours; it cannot read CSS variables.
+- The index history endpoint can end one session behind the latest close; use `withLatestClose` from `TodayPage.tsx`.

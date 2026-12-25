@@ -13,10 +13,10 @@ export type StructureReport = {
 };
 
 const ZONE_STYLE: Record<Zone['kind'], { color: string; label: string }> = {
-  fvg_bull: { color: '#10b981', label: 'FVG+' },
-  fvg_bear: { color: '#f43f5e', label: 'FVG-' },
-  ob_bull: { color: '#38bdf8', label: 'OB+' },
-  ob_bear: { color: '#f59e0b', label: 'OB-' },
+  fvg_bull: { color: '#15794c', label: 'FVG+' },
+  fvg_bear: { color: '#bd3529', label: 'FVG-' },
+  ob_bull: { color: '#2f6ea3', label: 'OB+' },
+  ob_bear: { color: '#9a620f', label: 'OB-' },
 };
 const MAX_ZONES = 6;
 
@@ -33,20 +33,20 @@ export function StructureChart({ report, showSetups }: { report: StructureReport
     if (!el || !report.bars.length) return;
     const chart = createChart(el, {
       width: el.clientWidth, height: 420,
-      layout: { background: { color: '#07090e' }, textColor: '#94a3b8' },
-      grid: { vertLines: { color: '#131924' }, horzLines: { color: '#131924' } },
-      rightPriceScale: { borderColor: '#1e293b' }, timeScale: { borderColor: '#1e293b' },
+      layout: { background: { color: '#ffffff' }, textColor: '#4a5a65' },
+      grid: { vertLines: { color: '#ffffff' }, horzLines: { color: '#ffffff' } },
+      rightPriceScale: { borderColor: '#dde5e9' }, timeScale: { borderColor: '#dde5e9' },
     });
     const candles = chart.addSeries(CandlestickSeries, {
-      upColor: '#10b981', downColor: '#f43f5e', borderUpColor: '#10b981', borderDownColor: '#f43f5e',
-      wickUpColor: '#10b981', wickDownColor: '#f43f5e',
+      upColor: '#15794c', downColor: '#bd3529', borderUpColor: '#15794c', borderDownColor: '#bd3529',
+      wickUpColor: '#15794c', wickDownColor: '#bd3529',
     });
     candles.setData(report.bars.map(b => ({ time: b.date as Time, open: b.open, high: b.high, low: b.low, close: b.close })));
 
     const markers: SeriesMarker<Time>[] = report.events.map(e => ({
       time: e.date as Time,
       position: e.dir > 0 ? (e.type === 'Sweep' ? 'belowBar' : 'aboveBar') : (e.type === 'Sweep' ? 'aboveBar' : 'belowBar'),
-      color: e.type === 'Sweep' ? '#a78bfa' : e.dir > 0 ? '#10b981' : '#f43f5e',
+      color: e.type === 'Sweep' ? '#64508f' : e.dir > 0 ? '#15794c' : '#bd3529',
       shape: e.type === 'Sweep' ? 'circle' : e.dir > 0 ? 'arrowUp' : 'arrowDown',
       text: e.type === 'Sweep' ? '' : e.type,
       size: e.type === 'Sweep' ? 0.5 : 1,
@@ -55,7 +55,7 @@ export function StructureChart({ report, showSetups }: { report: StructureReport
       const byDate = new Map<string, string[]>();
       for (const s of report.recent_setups) byDate.set(s.date, [...(byDate.get(s.date) ?? []), s.setup]);
       for (const [date, names] of byDate) {
-        markers.push({ time: date as Time, position: 'belowBar', color: '#facc15', shape: 'square', text: names.length > 1 ? `${names.length} setups` : names[0] });
+        markers.push({ time: date as Time, position: 'belowBar', color: '#9a620f', shape: 'square', text: names.length > 1 ? `${names.length} setups` : names[0] });
       }
     }
     markers.sort((a, b) => String(a.time).localeCompare(String(b.time)));
@@ -92,13 +92,13 @@ export function StructureTab({ symbol }: { symbol: string }) {
   const lastEvent = r.events.at(-1);
   return (
     <div className="space-y-4">
-      <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 text-[11px] text-amber-200 leading-relaxed">
+      <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 text-[12.5px] text-amber-200 leading-relaxed">
         Structure (BOS / CHoCH arrows, sweeps as purple dots, fair-value gap and order-block bands as dashed lines) and the yellow swing-setup markers are drawn from stored daily
         bars as of <b>{r.as_of}</b>. They are descriptions, not recommendations. Historical swing and structure studies
         (AF-20261207-08 / AF-20261207-04) are LOCAL-PANEL only, not production qualification. The adjustment basis
         of these stored prices is not certified by this chart.
       </div>
-      <div className="flex flex-wrap items-center gap-4 text-[11px] text-slate-300">
+      <div className="flex flex-wrap items-center gap-4 text-[12.5px] text-slate-300">
         <span>Trend: <b className={r.trend > 0 ? 'text-emerald-400' : r.trend < 0 ? 'text-rose-400' : 'text-slate-300'}>{trendLabel(r.trend)}</b></span>
         {lastEvent && <span>Last event: <b>{lastEvent.type} {lastEvent.dir > 0 ? 'up' : 'down'}</b> through {lastEvent.level.toFixed(2)} on {lastEvent.date}</span>}
         <span>Open zones: {r.zones.length} (nearest {Math.min(r.zones.length, MAX_ZONES)} drawn)</span>
@@ -109,9 +109,9 @@ export function StructureTab({ symbol }: { symbol: string }) {
       <StructureChart report={r} showSetups={showSetups} />
       <div className="grid md:grid-cols-2 gap-4">
         <div>
-          <h4 className="text-[10px] uppercase tracking-widest text-slate-400 mb-2">Open zones at {r.as_of}</h4>
+          <h4 className="text-[12px] text-slate-400 mb-2 sentence">Open zones at {r.as_of}</h4>
           {r.zones.length === 0 ? <p className="text-xs text-slate-500">None open.</p> : (
-            <table className="w-full text-[11px]"><tbody>
+            <table className="w-full text-[12.5px]"><tbody>
               {r.zones.map((z, i) => (
                 <tr key={i} className="border-b border-slate-800/60">
                   <td className="py-1" style={{ color: ZONE_STYLE[z.kind].color }}>{ZONE_STYLE[z.kind].label}</td>
@@ -120,10 +120,10 @@ export function StructureTab({ symbol }: { symbol: string }) {
             </tbody></table>)}
         </div>
         <div>
-          <h4 className="text-[10px] uppercase tracking-widest text-slate-400 mb-2">Swing setups in the last 120 bars</h4>
+          <h4 className="text-[12px] text-slate-400 mb-2 sentence">Swing setups in the last 120 bars</h4>
           {!r.setups_evaluable ? <p className="text-xs text-slate-500">Fewer than 260 stored bars ({r.bars_stored}); setups are not evaluated.</p>
             : r.recent_setups.length === 0 ? <p className="text-xs text-slate-500">None fired.</p> : (
-            <table className="w-full text-[11px]"><tbody>
+            <table className="w-full text-[12.5px]"><tbody>
               {r.recent_setups.slice(0, 15).map((s, i) => {
                 const v = verdictOf.get(s.setup);
                 return (

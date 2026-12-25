@@ -185,7 +185,7 @@ export function SignalReviewPage({ onSelectSymbol }: { onSelectSymbol?: (symbol:
         {failedQueries.length > 0 && (
           <div
             role="alert"
-            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--v6-negative,#f43f5e)]/40 bg-[var(--v6-negative-soft,rgba(244,63,94,0.12))] px-4 py-3 text-sm text-[var(--v5-ink)]"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--v6-negative,#bd3529)]/40 bg-[var(--v6-negative-soft,rgba(189,53,41,0.12))] px-4 py-3 text-sm text-[var(--v5-ink)]"
           >
             <div>
               <span className="font-semibold text-[var(--v5-negative)]">Failed to load {failedQueries.join(', ')}.</span>{' '}
@@ -207,7 +207,7 @@ export function SignalReviewPage({ onSelectSymbol }: { onSelectSymbol?: (symbol:
         {/* Window & freshness bar */}
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--v5-border)] bg-[var(--v5-surface)] px-4 py-2.5">
           <div className="flex items-center gap-1.5" role="group" aria-label="Tracking window">
-            <span className="mr-1 text-xs font-semibold uppercase tracking-wider text-[var(--v5-muted)]">Window</span>
+            <span className="mr-1 text-xs font-semibold text-[var(--v5-muted)] sentence">Window</span>
             {WINDOW_OPTIONS.map((w) => (
               <button
                 key={w}
@@ -280,8 +280,8 @@ export function SignalReviewPage({ onSelectSymbol }: { onSelectSymbol?: (symbol:
         <div className="overflow-x-auto" tabIndex={0} aria-label="Scrollable Live Signal Ledger">
           <table className="min-w-full text-sm" aria-label="Live Signal Ledger">
             <thead>
-              <tr className="border-b border-[var(--v5-border)] text-left text-xs uppercase tracking-wide text-[var(--v5-muted)]">
-                <th scope="col" className="sticky left-0 z-10 bg-[#0a0b10] px-3 py-2">Stock</th>
+              <tr className="border-b border-[var(--v5-border)] text-left text-xs text-[var(--v5-muted)] sentence">
+                <th scope="col" className="sticky left-0 z-10 bg-[#ffffff] px-3 py-2">Stock</th>
                 <th scope="col" className="px-3 py-2">Source</th>
                 <th scope="col" className="px-3 py-2">Type</th>
                 <th scope="col" className="px-3 py-2 text-right">Entry</th>
@@ -301,7 +301,7 @@ export function SignalReviewPage({ onSelectSymbol }: { onSelectSymbol?: (symbol:
 
                 return (
                   <tr key={String(row.id)} className="v5-table-row-intel border-b border-[var(--v5-border)]">
-                    <td className="sticky left-0 z-10 bg-[#0a0b10] px-3 py-2 font-semibold text-[var(--v5-ink)]">
+                    <td className="sticky left-0 z-10 bg-[#ffffff] px-3 py-2 font-semibold text-[var(--v5-ink)]">
                       {canOpen ? (
                         <button
                           type="button"
@@ -310,12 +310,12 @@ export function SignalReviewPage({ onSelectSymbol }: { onSelectSymbol?: (symbol:
                           className="inline-flex min-h-[44px] flex-col justify-center text-left hover:text-[var(--v5-positive)] hover:underline"
                         >
                           <span>{display}</span>
-                          <span className="font-mono text-[11px] font-medium text-[var(--v5-muted)]">{sym}</span>
+                          <span className="font-mono text-[12.5px] font-medium text-[var(--v5-muted)]">{sym}</span>
                         </button>
                       ) : (
                         <div className="inline-flex min-h-[44px] flex-col justify-center">
                           <span>{display}</span>
-                          <span className="font-mono text-[11px] font-medium text-[var(--v5-muted)]">{sym || '—'}</span>
+                          <span className="font-mono text-[12.5px] font-medium text-[var(--v5-muted)]">{sym || '—'}</span>
                         </div>
                       )}
                     </td>
@@ -385,7 +385,7 @@ export function SignalReviewPage({ onSelectSymbol }: { onSelectSymbol?: (symbol:
                 <div className="font-semibold text-[var(--v5-ink)]">{s(src.signal_source, '—')}</div>
                 <div className="font-mono text-xs tabular-nums text-[var(--v5-muted)]">{n(src.active_signals)} active</div>
               </div>
-              <div className="mt-2 grid grid-cols-3 gap-2 text-[11px]">
+              <div className="mt-2 grid grid-cols-3 gap-2 text-[12.5px]">
                 <div>
                   <div className="text-[var(--v5-muted)]">Total</div>
                   <div className="font-mono font-semibold tabular-nums text-[var(--v5-ink-soft)]">{n(src.total_signals)}</div>

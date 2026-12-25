@@ -19,14 +19,14 @@ export function ConvictionPill({ level }: { level: string | null | undefined }) 
   if (!level) return null;
   const style = CONVICTION_STYLE[level] ?? CONVICTION_STYLE.C_LOW;
   return (
-    <span className={cn('text-[10px]', style.badge)}>
+    <span className={cn('text-[12px]', style.badge)}>
       {style.label}
     </span>
   );
 }
 
 function Tag({ label, color = 'bg-slate-700 text-slate-300' }: { label: string; color?: string }) {
-  return <span className={cn('px-1.5 py-0.5 rounded text-[9px] font-semibold font-display uppercase tracking-wide', color)}>{label}</span>;
+  return <span className={cn('px-1.5 py-0.5 rounded text-[11px] font-semibold font-display sentence', color)}>{label}</span>;
 }
 
 /** Row-shape accepted from either getBuyRecommendations picks or getUnifiedScoreForSymbol. */

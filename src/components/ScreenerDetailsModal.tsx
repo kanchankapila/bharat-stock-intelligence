@@ -63,7 +63,7 @@ const ScreenerDetailsModal: React.FC<ScreenerDetailsModalProps> = ({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="absolute inset-0 bg-slate-950/80 backdrop-blur-md"
+          className="absolute inset-0 bg-ink/40"
         />
 
         {/* Modal Content */}
@@ -88,15 +88,15 @@ const ScreenerDetailsModal: React.FC<ScreenerDetailsModalProps> = ({
                    <Filter className="w-5 h-5" />}
                 </div>
                 <div>
-                  <h2 className="text-xl font-black text-white uppercase italic tracking-tight leading-none truncate">
+                  <h2 className="text-xl font-bold text-ink tracking-tight leading-none truncate sentence">
                     {screener.name}
                   </h2>
                   <div className="flex items-center gap-2 mt-2">
-                    <span className="text-[10px] font-black text-slate-500 font-display uppercase tracking-widest bg-slate-800 px-2 py-0.5 rounded">
+                    <span className="text-[12px] font-bold text-slate-500 font-display sentence bg-slate-800 px-2 py-0.5 rounded">
                       Source: {screener.source}
                     </span>
                     <span className={cn(
-                      "text-[10px] font-black font-display uppercase tracking-widest px-2 py-0.5 rounded",
+                      "text-[12px] font-bold font-display sentence px-2 py-0.5 rounded",
                       isBullish ? "text-emerald-400 bg-emerald-500/10" :
                       isBearish ? "text-rose-400 bg-rose-500/10" :
                       "text-slate-400 bg-slate-800"
@@ -104,20 +104,20 @@ const ScreenerDetailsModal: React.FC<ScreenerDetailsModalProps> = ({
                       {screener.sentiment}
                     </span>
                   </div>
-                  <p className="text-[10px] text-amber-300/70 mt-1.5">
+                  <p className="text-[12px] text-amber-300/70 mt-1.5">
                     Keyword-classified, unvalidated -- measured sentiment consensus is inverted (t=-4.61)
                   </p>
                 </div>
               </div>
               {screener.description && (
-                <p className="text-xs text-slate-400 font-medium leading-relaxed italic">
+                <p className="text-xs text-slate-400 font-medium leading-relaxed">
                   {screener.description}
                 </p>
               )}
             </div>
             <button 
               onClick={onClose}
-              className="p-2 hover:bg-slate-800 rounded-xl transition-colors text-slate-500 hover:text-white"
+              className="p-2 hover:bg-slate-800 rounded-xl transition-colors text-slate-500 hover:text-ink"
             >
               <X className="w-6 h-6" />
             </button>
@@ -132,10 +132,10 @@ const ScreenerDetailsModal: React.FC<ScreenerDetailsModalProps> = ({
                 placeholder="Search stocks in this screener..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-10 pr-4 py-2 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-blue-500/50"
+                className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-10 pr-4 py-2 text-sm text-ink placeholder:text-slate-600 focus:outline-none focus:border-blue-500/50"
               />
             </div>
-            <div className="flex items-center gap-2 text-[10px] font-black text-slate-500 font-display uppercase tracking-widest whitespace-nowrap">
+            <div className="flex items-center gap-2 text-[12px] font-bold text-slate-500 font-display whitespace-nowrap sentence">
               <Activity className="w-3 h-3" />
               {filteredStocks.length} Results
             </div>
@@ -150,13 +150,13 @@ const ScreenerDetailsModal: React.FC<ScreenerDetailsModalProps> = ({
               </div>
             ) : error ? (
               <div className="py-20 text-center">
-                <Activity className="w-12 h-12 text-slate-800 mx-auto mb-4" />
-                <p className="text-slate-500 text-sm font-bold font-display uppercase tracking-widest">Failed to load screener results</p>
+                <Activity className="w-12 h-12 text-slate-200 mx-auto mb-4" />
+                <p className="text-slate-500 text-sm font-bold font-display sentence">Failed to load screener results</p>
               </div>
             ) : filteredStocks.length === 0 ? (
               <div className="py-20 text-center">
-                <Search className="w-12 h-12 text-slate-800 mx-auto mb-4" />
-                <p className="text-slate-500 text-sm font-bold font-display uppercase tracking-widest">No stocks found matching your search</p>
+                <Search className="w-12 h-12 text-slate-200 mx-auto mb-4" />
+                <p className="text-slate-500 text-sm font-bold font-display sentence">No stocks found matching your search</p>
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -169,14 +169,14 @@ const ScreenerDetailsModal: React.FC<ScreenerDetailsModalProps> = ({
                       onSelectStock(stock.symbol || stock.stockId);
                       onClose();
                     }}
-                    className="p-3 bg-slate-950/50 border border-slate-800 rounded-2xl hover:border-blue-500/30 hover:bg-slate-900 transition-all cursor-pointer group flex flex-col justify-between"
+                    className="v1-card p-3 hover:border-blue-500/30 hover:bg-slate-900 transition-all cursor-pointer group flex flex-col justify-between"
                   >
                     <div className="flex justify-between items-start mb-2 pr-12 relative">
                       <div className="min-w-0">
-                        <h4 className="text-[11px] font-black text-white group-hover:text-amber-400 transition-colors uppercase italic leading-none truncate" title={stock.name}>
+                        <h4 className="text-[12.5px] font-bold text-ink group-hover:text-amber-400 transition-colors leading-none truncate sentence" title={stock.name}>
                           {stock.name}
                         </h4>
-                        <p className="text-[8px] text-slate-500 font-bold uppercase truncate mt-1">
+                        <p className="text-[11px] text-slate-500 font-bold truncate mt-1 sentence">
                           {stock.symbol || stock.stockId}
                         </p>
                       </div>
@@ -207,7 +207,7 @@ const ScreenerDetailsModal: React.FC<ScreenerDetailsModalProps> = ({
 
                         {stock.score != null && (
                           <div className={cn(
-                            "px-1.5 py-0.5 rounded text-[8px] font-black italic",
+                            "px-1.5 py-0.5 rounded text-[11px] font-bold",
                             stock.score >= 70 ? "text-emerald-400 bg-emerald-500/10" :
                             stock.score >= 40 ? "text-amber-400 bg-amber-500/10" :
                             "text-rose-400 bg-rose-500/10"
@@ -220,12 +220,12 @@ const ScreenerDetailsModal: React.FC<ScreenerDetailsModalProps> = ({
 
                     <div className="grid grid-cols-2 gap-2 mb-2">
                       <div className="bg-slate-900/50 p-1.5 rounded-lg border border-slate-800/30">
-                        <p className="text-[6px] font-black text-slate-600 uppercase mb-0.5">Price</p>
-                        <p className="text-[10px] font-black text-white italic leading-none">₹{stock.ltp.toLocaleString()}</p>
+                        <p className="text-[11px] font-bold text-slate-600 sentence mb-0.5">Price</p>
+                        <p className="text-[12px] font-bold text-ink leading-none">₹{stock.ltp.toLocaleString()}</p>
                       </div>
                       <div className={cn("p-1.5 rounded-lg border border-slate-800/30", stock.changePercent == null ? "bg-slate-700/5" : stock.changePercent >= 0 ? "bg-emerald-500/5" : "bg-rose-500/5")}>
-                        <p className="text-[6px] font-black text-slate-600 uppercase mb-0.5">Change</p>
-                        <p className={cn("text-[10px] font-black italic leading-none", stock.changePercent == null ? "text-slate-500" : stock.changePercent >= 0 ? "text-emerald-400" : "text-rose-400")}>
+                        <p className="text-[11px] font-bold text-slate-600 sentence mb-0.5">Change</p>
+                        <p className={cn("text-[12px] font-bold leading-none", stock.changePercent == null ? "text-slate-500" : stock.changePercent >= 0 ? "text-emerald-400" : "text-rose-400")}>
                           {stock.changePercent == null ? '—' : `${stock.changePercent >= 0 ? '+' : ''}${stock.changePercent.toFixed(2)}%`}
                         </p>
                       </div>
@@ -234,14 +234,14 @@ const ScreenerDetailsModal: React.FC<ScreenerDetailsModalProps> = ({
                     <div className="flex items-center gap-1.5 justify-between">
                       <div className="flex gap-1.5">
                         <div className="flex flex-col">
-                          <span className="text-[6px] font-black text-slate-600 uppercase">1W</span>
-                          <span className={cn("text-[8px] font-bold tabular-nums", stock.return_1w == null ? "text-slate-500" : stock.return_1w >= 0 ? "text-emerald-500" : "text-rose-500")}>
+                          <span className="text-[11px] font-bold text-slate-600 sentence">1W</span>
+                          <span className={cn("text-[11px] font-bold tabular-nums", stock.return_1w == null ? "text-slate-500" : stock.return_1w >= 0 ? "text-emerald-500" : "text-rose-500")}>
                             {stock.return_1w != null ? `${stock.return_1w >= 0 ? '+' : ''}${stock.return_1w.toFixed(1)}%` : '—'}
                           </span>
                         </div>
                         <div className="flex flex-col">
-                          <span className="text-[6px] font-black text-slate-600 uppercase">1M</span>
-                          <span className={cn("text-[8px] font-bold tabular-nums", stock.return_1m == null ? "text-slate-500" : stock.return_1m >= 0 ? "text-emerald-500" : "text-rose-500")}>
+                          <span className="text-[11px] font-bold text-slate-600 sentence">1M</span>
+                          <span className={cn("text-[11px] font-bold tabular-nums", stock.return_1m == null ? "text-slate-500" : stock.return_1m >= 0 ? "text-emerald-500" : "text-rose-500")}>
                             {stock.return_1m != null ? `${stock.return_1m >= 0 ? '+' : ''}${stock.return_1m.toFixed(1)}%` : '—'}
                           </span>
                         </div>
@@ -259,11 +259,11 @@ const ScreenerDetailsModal: React.FC<ScreenerDetailsModalProps> = ({
           <div className="p-4 bg-slate-950 border-t border-slate-800 flex justify-between items-center">
             <div className="flex items-center gap-2">
               <Zap className="w-3 h-3 text-blue-500" />
-              <span className="text-[9px] font-black text-slate-500 uppercase tracking-[0.2em]">AlphaQuant Intelligent Engine</span>
+              <span className="text-[11px] font-bold text-slate-500 sentence">AlphaQuant Intelligent Engine</span>
             </div>
             <button 
               onClick={onClose}
-              className="text-[10px] font-black text-slate-400 hover:text-white font-display uppercase tracking-widest px-4 py-2 bg-slate-900 rounded-xl transition-colors border border-slate-800"
+              className="text-[12px] font-bold text-slate-400 hover:text-ink font-display px-4 py-2 bg-slate-900 rounded-xl transition-colors border border-slate-800 sentence"
             >
               Close Window
             </button>

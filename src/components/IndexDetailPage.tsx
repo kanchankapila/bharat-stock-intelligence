@@ -56,7 +56,7 @@ export const IndexDetailPage: React.FC<{
 
   return (
     <div className="space-y-6 p-6">
-      <button onClick={onBack} className="flex items-center gap-2 text-slate-400 hover:text-white transition-colors text-sm font-bold">
+      <button onClick={onBack} className="flex items-center gap-2 text-slate-400 hover:text-ink transition-colors text-sm font-bold">
         <ArrowLeft className="w-4 h-4" /> All Indices
       </button>
 
@@ -66,20 +66,20 @@ export const IndexDetailPage: React.FC<{
           <div>
             <div className="flex items-center gap-3 mb-2">
               <h1 className="v1-title-page">{indexName}</h1>
-              <span className={cn("px-2 py-0.5 rounded text-[10px] font-black font-display uppercase tracking-widest",
+              <span className={cn("px-2 py-0.5 rounded text-[12px] font-bold font-display sentence",
                 isUp ? "bg-emerald-500/10 text-emerald-400" : "bg-rose-500/10 text-rose-400")}>
                 {isUp ? 'Bullish' : 'Bearish'}
               </span>
             </div>
             <div className="flex items-end gap-3">
-              <span className="text-4xl font-black text-white tabular-nums">{d?.currentPrice ?? '—'}</span>
+              <span className="text-4xl font-bold text-ink tabular-nums">{d?.currentPrice ?? '—'}</span>
               <div className={cn("flex items-center gap-1 mb-1", isUp ? "text-emerald-400" : "text-rose-400")}>
                 {isUp ? <ArrowUpRight className="w-5 h-5" /> : <ArrowDownRight className="w-5 h-5" />}
-                <span className="text-lg font-black">{d?.priceChange}</span>
+                <span className="text-lg font-bold">{d?.priceChange}</span>
                 <span className="text-sm opacity-70">({d?.perChange}%)</span>
               </div>
             </div>
-            {idx && <p className="text-[10px] text-slate-400 font-black font-display uppercase tracking-widest mt-2">Updated: {idx.lastupdated}</p>}
+            {idx && <p className="text-[12px] text-slate-400 font-bold font-display mt-2 sentence">Updated: {idx.lastupdated}</p>}
           </div>
           {idx && (
             <div className="grid grid-cols-2 gap-3">
@@ -90,8 +90,8 @@ export const IndexDetailPage: React.FC<{
                 { label: 'Prev Close', value: idx.prevclose },
               ].map(s => (
                 <div key={s.label} className="glass-strong rounded-xl p-3 text-right min-w-[100px]">
-                  <p className="text-[10px] font-black font-display uppercase tracking-widest text-slate-400">{s.label}</p>
-                  <p className="text-sm font-black text-white tabular-nums">{s.value}</p>
+                  <p className="text-[12px] font-bold font-display text-slate-400 sentence">{s.label}</p>
+                  <p className="text-sm font-bold text-ink tabular-nums">{s.value}</p>
                 </div>
               ))}
             </div>
@@ -104,7 +104,7 @@ export const IndexDetailPage: React.FC<{
           const pct = Math.max(5, Math.min(95, ((cur - lo) / (hi - lo || 1)) * 100));
           return (
             <div className="mt-6">
-              <div className="flex justify-between text-[10px] font-black font-display uppercase tracking-widest text-slate-400 mb-1">
+              <div className="flex justify-between text-[12px] font-bold font-display text-slate-400 mb-1 sentence">
                 <span>52W Low: {idx.yearlylow}</span>
                 <span>52W High: {idx.yearlyhigh}</span>
               </div>
@@ -119,14 +119,14 @@ export const IndexDetailPage: React.FC<{
       {/* Performance Returns */}
       {perf.length > 0 && (
         <div className="glass border border-slate-800/50 rounded-3xl p-6">
-          <h2 className="text-[10px] font-black font-display uppercase tracking-widest text-slate-400 mb-4">Performance Returns</h2>
+          <h2 className="text-[12px] font-bold font-display text-slate-400 mb-4 sentence">Performance Returns</h2>
           <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-9 gap-3">
             {perf.map(p => {
               const v = parseFloat(String(p.value ?? 0));
               return (
                 <div key={p.label} className="glass-strong rounded-xl p-3 text-center">
-                  <p className="text-[10px] font-black font-display uppercase tracking-widest text-slate-400 mb-1">{p.label}</p>
-                  <p className={cn("text-sm font-black tabular-nums", v >= 0 ? "text-emerald-400" : "text-rose-400")}>
+                  <p className="text-[12px] font-bold font-display text-slate-400 mb-1 sentence">{p.label}</p>
+                  <p className={cn("text-sm font-bold tabular-nums", v >= 0 ? "text-emerald-400" : "text-rose-400")}>
                     {v >= 0 ? '+' : ''}{v.toFixed(1)}%
                   </p>
                 </div>
@@ -140,7 +140,7 @@ export const IndexDetailPage: React.FC<{
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {mas.length > 0 && (
           <div className="glass border border-slate-800/50 rounded-3xl p-6">
-            <h2 className="text-[10px] font-black font-display uppercase tracking-widest text-slate-400 mb-4">Moving Averages vs Current</h2>
+            <h2 className="text-[12px] font-bold font-display text-slate-400 mb-4 sentence">Moving Averages vs Current</h2>
             <div className="space-y-3">
               {mas.map(ma => {
                 const cur = parseFloat((idx!.lastprice ?? '0').replace(/,/g, ''));
@@ -148,10 +148,10 @@ export const IndexDetailPage: React.FC<{
                 const above = cur > maV;
                 return (
                   <div key={ma.label} className="flex items-center justify-between p-3 glass-strong rounded-xl">
-                    <span className="text-[10px] font-black font-display uppercase tracking-widest text-slate-400">{ma.label}</span>
+                    <span className="text-[12px] font-bold font-display text-slate-400 sentence">{ma.label}</span>
                     <div className="flex items-center gap-3">
-                      <span className="text-sm font-black text-white tabular-nums">{ma.value}</span>
-                      <span className={cn("text-[10px] font-black px-2 py-0.5 rounded uppercase",
+                      <span className="text-sm font-bold text-ink tabular-nums">{ma.value}</span>
+                      <span className={cn("text-[12px] font-bold px-2 py-0.5 rounded sentence",
                         above ? "bg-emerald-500/10 text-emerald-400" : "bg-rose-500/10 text-rose-400")}>
                         {above ? 'Above' : 'Below'}
                       </span>
@@ -165,7 +165,7 @@ export const IndexDetailPage: React.FC<{
 
         {/* Advance / Decline */}
         <div className="glass border border-slate-800/50 rounded-3xl p-6">
-          <h2 className="text-[10px] font-black font-display uppercase tracking-widest text-slate-400 mb-4">Advance / Decline</h2>
+          <h2 className="text-[12px] font-bold font-display text-slate-400 mb-4 sentence">Advance / Decline</h2>
           {(() => {
             const adv = Number(pf?.adv ?? 0);
             const decl = Number(pf?.decl ?? 0);
@@ -185,8 +185,8 @@ export const IndexDetailPage: React.FC<{
                     { label: 'Declines', value: decl, color: 'text-rose-400' },
                   ].map(item => (
                     <div key={item.label} className="glass-strong rounded-xl p-3 text-center">
-                      <p className="text-[10px] font-black font-display uppercase tracking-widest text-slate-400 mb-1">{item.label}</p>
-                      <p className={cn("text-xl font-black tabular-nums", item.color)}>{item.value}</p>
+                      <p className="text-[12px] font-bold font-display text-slate-400 mb-1 sentence">{item.label}</p>
+                      <p className={cn("text-xl font-bold tabular-nums", item.color)}>{item.value}</p>
                     </div>
                   ))}
                 </div>
@@ -200,12 +200,12 @@ export const IndexDetailPage: React.FC<{
       {tech && (
         <div className="glass border border-slate-800/50 rounded-3xl p-6">
           <div className="flex items-center justify-between mb-5">
-            <h2 className="text-[10px] font-black font-display uppercase tracking-widest text-slate-400">Technical Analysis</h2>
+            <h2 className="text-[12px] font-bold font-display text-slate-400 sentence">Technical Analysis</h2>
             <div className="flex gap-1">
               {(['D', 'W', 'M'] as const).map(p => (
                 <button key={p} onClick={() => setTechPeriod(p)}
-                  className={cn("px-3 py-1 rounded text-[10px] font-black uppercase transition-colors",
-                    techPeriod === p ? "bg-blue-500 text-white" : "bg-slate-800 text-slate-400 hover:text-white")}>
+                  className={cn("px-3 py-1 rounded text-[12px] font-bold transition-colors sentence",
+                    techPeriod === p ? "bg-blue-500 text-white" : "bg-slate-800 text-slate-400 hover:text-ink")}>
                   {p === 'D' ? 'Daily' : p === 'W' ? 'Weekly' : 'Monthly'}
                 </button>
               ))}
@@ -215,8 +215,8 @@ export const IndexDetailPage: React.FC<{
           {tech.sentiments && (
             <div className="mb-5 p-4 glass-strong rounded-2xl">
               <div className="flex items-center justify-between mb-3">
-                <span className="text-[10px] font-black font-display uppercase tracking-widest text-slate-400">Overall Sentiment</span>
-                <span className={cn("px-3 py-1 rounded text-[10px] font-black uppercase",
+                <span className="text-[12px] font-bold font-display text-slate-400 sentence">Overall Sentiment</span>
+                <span className={cn("px-3 py-1 rounded text-[12px] font-bold sentence",
                   tech.sentiments.indication?.includes('Bullish') ? "bg-emerald-500/10 text-emerald-400" :
                   tech.sentiments.indication?.includes('Bearish') ? "bg-rose-500/10 text-rose-400" :
                   "bg-slate-700 text-slate-300")}>
@@ -224,9 +224,9 @@ export const IndexDetailPage: React.FC<{
                 </span>
               </div>
               <div className="grid grid-cols-3 gap-3 text-center">
-                <div><p className="text-emerald-400 text-xl font-black">{tech.sentiments.totalBullish}</p><p className="text-[10px] font-black font-display uppercase tracking-widest text-slate-400 mt-1">Bullish</p></div>
-                <div><p className="text-slate-400 text-xl font-black">{tech.sentiments.totalNeutral}</p><p className="text-[10px] font-black font-display uppercase tracking-widest text-slate-400 mt-1">Neutral</p></div>
-                <div><p className="text-rose-400 text-xl font-black">{tech.sentiments.totalBearish}</p><p className="text-[10px] font-black font-display uppercase tracking-widest text-slate-400 mt-1">Bearish</p></div>
+                <div><p className="text-emerald-400 text-xl font-bold">{tech.sentiments.totalBullish}</p><p className="text-[12px] font-bold font-display text-slate-400 mt-1 sentence">Bullish</p></div>
+                <div><p className="text-slate-400 text-xl font-bold">{tech.sentiments.totalNeutral}</p><p className="text-[12px] font-bold font-display text-slate-400 mt-1 sentence">Neutral</p></div>
+                <div><p className="text-rose-400 text-xl font-bold">{tech.sentiments.totalBearish}</p><p className="text-[12px] font-bold font-display text-slate-400 mt-1 sentence">Bearish</p></div>
               </div>
             </div>
           )}
@@ -234,7 +234,7 @@ export const IndexDetailPage: React.FC<{
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {tech.indicators && (
               <div>
-                <p className="text-[10px] font-black font-display uppercase tracking-widest text-slate-400 mb-3">Indicators</p>
+                <p className="text-[12px] font-bold font-display text-slate-400 mb-3 sentence">Indicators</p>
                 <div className="space-y-2">
                   {tech.indicators.map((ind: any) => {
                     const val = Array.isArray(ind.value)
@@ -242,10 +242,10 @@ export const IndexDetailPage: React.FC<{
                       : ind.value;
                     return (
                       <div key={ind.id} className="flex items-center justify-between p-2 glass-strong rounded-lg">
-                        <span className="text-[10px] font-black text-slate-400">{ind.displayName}</span>
+                        <span className="text-[12px] font-bold text-slate-400">{ind.displayName}</span>
                         <div className="flex items-center gap-2">
-                          <span className="text-[10px] text-slate-100 font-bold tabular-nums">{val}</span>
-                          <span className={cn("text-[10px] font-black px-2 py-0.5 rounded uppercase",
+                          <span className="text-[12px] text-slate-100 font-bold tabular-nums">{val}</span>
+                          <span className={cn("text-[12px] font-bold px-2 py-0.5 rounded sentence",
                             ind.indication === 'Bullish' ? "bg-emerald-500/10 text-emerald-400" :
                             ind.indication === 'Bearish' ? "bg-rose-500/10 text-rose-400" :
                             "bg-slate-700 text-slate-400")}>
@@ -261,14 +261,14 @@ export const IndexDetailPage: React.FC<{
 
             {tech.sma && (
               <div>
-                <p className="text-[10px] font-black font-display uppercase tracking-widest text-slate-400 mb-3">SMA Signals</p>
+                <p className="text-[12px] font-bold font-display text-slate-400 mb-3 sentence">SMA Signals</p>
                 <div className="space-y-2">
                   {tech.sma.map((s: any) => (
                     <div key={s.key} className="flex items-center justify-between p-2 glass-strong rounded-lg">
-                      <span className="text-[10px] font-black text-slate-400">SMA {s.key}</span>
+                      <span className="text-[12px] font-bold text-slate-400">SMA {s.key}</span>
                       <div className="flex items-center gap-2">
-                        <span className="text-[10px] text-slate-100 font-bold tabular-nums">{s.value}</span>
-                        <span className={cn("text-[10px] font-black px-2 py-0.5 rounded uppercase",
+                        <span className="text-[12px] text-slate-100 font-bold tabular-nums">{s.value}</span>
+                        <span className={cn("text-[12px] font-bold px-2 py-0.5 rounded sentence",
                           s.indication === 'Bullish' ? "bg-emerald-500/10 text-emerald-400" : "bg-rose-500/10 text-rose-400")}>
                           {s.indication}
                         </span>
@@ -293,13 +293,13 @@ export const IndexDetailPage: React.FC<{
       {/* Constituent Stocks */}
       {stocks.length > 0 && (
         <div className="glass border border-slate-800/50 rounded-3xl p-6">
-          <h2 className="text-[10px] font-black font-display uppercase tracking-widest text-slate-400 mb-4">
+          <h2 className="text-[12px] font-bold font-display text-slate-400 mb-4 sentence">
             Constituent Stocks ({stocks.length})
           </h2>
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="text-[10px] font-black font-display uppercase tracking-widest text-slate-400 border-b border-slate-800/50">
+                <tr className="text-[12px] font-bold font-display text-slate-400 border-b border-slate-800/50 sentence">
                   <th className="text-left pb-3 pr-4">Symbol / Company</th>
                   <th className="text-right pb-3 pr-4">Price</th>
                   <th className="text-right pb-3 pr-4">Change</th>
@@ -327,21 +327,21 @@ export const IndexDetailPage: React.FC<{
                       className="border-t border-slate-800/50/40 hover:bg-slate-800/30 transition-colors cursor-pointer"
                     >
                       <td className="py-2.5 pr-4">
-                        <p className="text-sm font-black text-white group-hover:text-blue-400">{nseSym}</p>
-                        <p className="text-[10px] text-slate-400 font-bold">{s.shortname}</p>
+                        <p className="text-sm font-bold text-ink group-hover:text-blue-400">{nseSym}</p>
+                        <p className="text-[12px] text-slate-400 font-bold">{s.shortname}</p>
                       </td>
-                      <td className="py-2.5 pr-4 text-right text-sm font-black text-white tabular-nums">₹{s.lastvalue}</td>
-                      <td className={cn("py-2.5 pr-4 text-right text-sm font-black tabular-nums", up ? "text-emerald-400" : "text-rose-400")}>
+                      <td className="py-2.5 pr-4 text-right text-sm font-bold text-ink tabular-nums">₹{s.lastvalue}</td>
+                      <td className={cn("py-2.5 pr-4 text-right text-sm font-bold tabular-nums", up ? "text-emerald-400" : "text-rose-400")}>
                         {up ? '+' : ''}{s.change}
                       </td>
                       <td className="py-2.5 pr-4 text-right">
-                        <span className={cn("text-[10px] font-black px-2 py-0.5 rounded",
+                        <span className={cn("text-[12px] font-bold px-2 py-0.5 rounded",
                           up ? "bg-emerald-500/10 text-emerald-400" : "bg-rose-500/10 text-rose-400")}>
                           {up ? '+' : ''}{s.percentchange}%
                         </span>
                       </td>
-                      <td className="py-2.5 pr-4 text-right text-[10px] font-bold text-slate-400 tabular-nums">{s.volume}</td>
-                      <td className="py-2.5 text-right text-[10px] font-bold text-slate-400 tabular-nums">{s.mktcap}</td>
+                      <td className="py-2.5 pr-4 text-right text-[12px] font-bold text-slate-400 tabular-nums">{s.volume}</td>
+                      <td className="py-2.5 text-right text-[12px] font-bold text-slate-400 tabular-nums">{s.mktcap}</td>
                       <td className="py-2.5 pl-3" onClick={(event) => event.stopPropagation()}>
                         <AddToPortfolioButton
                           symbol={nseSym}

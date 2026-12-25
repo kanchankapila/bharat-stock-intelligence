@@ -1,3 +1,4 @@
+import { narrativeText } from '../lib/narrative';
 import { useState } from 'react';
 import { trpc } from '../lib/trpc';
 import { RefreshCw, Target, AlertTriangle } from 'lucide-react';
@@ -53,13 +54,13 @@ export function AgentStrategistPage() {
         </div>
       )}
 
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         {(Object.keys(TF_LABELS) as Timeframe[]).map(t => (
           <button
             key={t}
             onClick={() => setTf(t)}
-            className={`px-4 py-2 rounded-lg text-xs font-semibold font-display tracking-wide transition-colors ${
-              tf === t ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-500/20' : 'v1-btn-secondary'
+            className={`px-4 py-2 rounded-lg text-xs font-semibold font-display transition-colors ${
+              tf === t ? 'bg-indigo-600 text-white' : 'v1-btn-secondary'
             }`}
           >
             {TF_LABELS[t]}
@@ -71,8 +72,8 @@ export function AgentStrategistPage() {
 
       {topNarrative && (
         <div className="v1-card p-5">
-          <p className="v1-title-card text-purple-300 mb-2">🎯 Strategy Brief — {TF_LABELS[tf]}</p>
-          <p className="text-slate-100 text-sm leading-relaxed">{topNarrative}</p>
+          <p className="v1-title-card text-purple-300 mb-2">Strategy Brief — {TF_LABELS[tf]}</p>
+          <p className="text-slate-100 text-sm leading-relaxed">{narrativeText(topNarrative)}</p>
         </div>
       )}
 
@@ -83,7 +84,7 @@ export function AgentStrategistPage() {
       {picks.length > 0 && (
         <div className="v1-card p-5 overflow-x-auto">
           <table className="w-full text-sm">
-            <thead className="text-xs text-slate-400 border-b border-white/10 font-display uppercase tracking-wider">
+            <thead className="text-xs text-slate-400 border-b border-ink/10 font-display sentence">
               <tr>
                 <th className="text-left py-3 pr-4">#</th>
                 <th className="text-left py-3 pr-4">Symbol</th>
@@ -96,13 +97,13 @@ export function AgentStrategistPage() {
                 <th className="text-right py-3">Score</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/5 font-data text-xs">
+            <tbody className="divide-y divide-ink/5 font-data text-xs">
               {picks.map((p: any) => (
-                <tr key={p.id} className="hover:bg-white/5 transition-colors">
+                <tr key={p.id} className="hover:bg-ink/5 transition-colors">
                   <td className="py-3 pr-4 text-slate-500">{p.rank}</td>
-                  <td className="py-3 pr-4 font-bold text-white">{p.symbol}</td>
+                  <td className="py-3 pr-4 font-bold text-ink">{p.symbol}</td>
                   <td className="py-3 pr-4">
-                    <span className={`px-2 py-0.5 rounded border text-[10px] font-bold ${CONVICTION_COLOR[p.conviction]}`}>
+                    <span className={`px-2 py-0.5 rounded border text-[12px] font-bold ${CONVICTION_COLOR[p.conviction]}`}>
                       {p.conviction}
                     </span>
                   </td>
@@ -113,7 +114,7 @@ export function AgentStrategistPage() {
                   <td className="py-3 pr-4 text-right text-emerald-400 font-bold">₹{p.target_3}</td>
                   <td className="py-3 text-right">
                     <div className="flex items-center justify-end gap-2">
-                      <div className="w-16 h-1.5 bg-white/10 rounded-full overflow-hidden">
+                      <div className="w-16 h-1.5 bg-ink/10 rounded-full overflow-hidden">
                         <div className="h-full bg-purple-400 rounded-full" style={{ width: `${Math.min(p.composite_score, 100)}%` }} />
                       </div>
                       <span className="v1-data-value text-slate-300 text-xs w-8 text-right">{p.composite_score?.toFixed(0)}</span>

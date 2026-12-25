@@ -88,13 +88,13 @@ export const TradeDecisionCockpit: React.FC<{ onSelectStock: (symbol: string) =>
     return (
       <div className="py-48 flex flex-col items-center gap-4">
         <div className="w-10 h-10 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" />
-        <p className="text-[10px] font-black text-slate-400 font-display uppercase tracking-widest animate-pulse">Running Quant Scans…</p>
+        <p className="text-[12px] font-bold text-slate-400 font-display animate-pulse sentence">Running Quant Scans…</p>
       </div>
     );
   }
 
   return (
-    <V1PageFrame kicker="RESEARCH CANDIDATES" title="Trade Cockpit" className="max-w-screen-2xl mx-auto" contentClassName="space-y-4">
+    <V1PageFrame title="Trade Cockpit" description="Check one candidate before you risk money: levels, costs, events and size." className="max-w-screen-2xl mx-auto" contentClassName="space-y-4">
 
       <LegacyScoreBanner note="Candidates are ordered by an unvalidated research score. Action labels use the canonical ranking; the cockpit trade switch has no independently validated edge." />
 
@@ -115,22 +115,22 @@ export const TradeDecisionCockpit: React.FC<{ onSelectStock: (symbol: string) =>
             <p className="v1-data-label"><TermText>{item.label}</TermText></p>
             {item.v != null ? (
               <>
-                <p className="v1-data-value text-white tabular-nums mt-0.5">
+                <p className="v1-data-value text-ink tabular-nums mt-0.5">
                   {item.plain ? item.v : `₹${fmt(item.v as number, 0)}`}
                 </p>
                 {item.pct != null && !item.plain && (
-                  <p className={cn('text-[10px] font-bold tabular-nums', pctColor(item.pct as number))}>
+                  <p className={cn('text-[12px] font-bold tabular-nums', pctColor(item.pct as number))}>
                     {sign(item.pct as number)}{fmt(item.pct as number, 2)}%
                   </p>
                 )}
                 {item.pct != null && item.plain && (
-                  <p className={cn('text-[10px] font-bold', pctColor(item.pct as number))}>
+                  <p className={cn('text-[12px] font-bold', pctColor(item.pct as number))}>
                     {item.label === 'Adv / Dec (NSE)'
                       ? (item.pct as number) > 0 ? 'More advances' : (item.pct as number) < 0 ? 'More declines' : 'Equal counts'
                       : (item.pct as number) > 0 ? 'Bullish' : (item.pct as number) < 0 ? 'Bearish' : 'Neutral'}
                   </p>
                 )}
-                {item.label === 'Adv / Dec (NSE)' && <p className="text-[9px] text-slate-500">Snapshot age unavailable</p>}
+                {item.label === 'Adv / Dec (NSE)' && <p className="text-[11px] text-slate-500">Snapshot age unavailable</p>}
               </>
             ) : (
               <p className="v1-data-value text-slate-600 mt-0.5">—</p>
@@ -151,13 +151,13 @@ export const TradeDecisionCockpit: React.FC<{ onSelectStock: (symbol: string) =>
             ? <ShieldCheck className="w-5 h-5 text-emerald-400 shrink-0" />
             : <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0" />}
           <div>
-            <span className="text-xs font-black font-display uppercase tracking-wide">
+            <span className="text-xs font-bold font-display sentence">
               {isTradeActive ? 'Trade Signal Active' : 'No Verified Trade Signal'}
             </span>
-            <p className="text-[10px] text-slate-400 font-medium mt-0.5">
+            <p className="text-[12px] text-slate-400 font-medium mt-0.5">
               {overview.verdictReason || 'Run technical scans from the Signals tab to populate candidates.'}
             </p>
-            <p className={cn('text-[9px] font-bold mt-1 flex items-center gap-1.5', fetchIsStale ? 'text-amber-400' : 'text-slate-500')}>
+            <p className={cn('text-[11px] font-bold mt-1 flex items-center gap-1.5', fetchIsStale ? 'text-amber-400' : 'text-slate-500')}>
               {overview.asOfDate && <span>Scan as of {overview.asOfDate}</span>}
               {dataUpdatedAt > 0 && (
                 <span className="flex items-center gap-1">
@@ -171,7 +171,7 @@ export const TradeDecisionCockpit: React.FC<{ onSelectStock: (symbol: string) =>
           </div>
         </div>
         <div className="flex items-center gap-3 shrink-0">
-          <span className="text-[10px] font-bold text-slate-400 hidden sm:block">
+          <span className="text-[12px] font-bold text-slate-400 hidden sm:block">
             {overview.activeSignalsCount ?? candidates.length} signals · Research score avg {overview.avgResearchScore ?? '—'} (includes heuristics)
           </span>
           <button onClick={() => refetch()} title={dataUpdatedAt > 0 ? `Last fetched ${formatISTWithLocal(dataUpdatedAt)}` : 'Refresh'}
@@ -189,17 +189,17 @@ export const TradeDecisionCockpit: React.FC<{ onSelectStock: (symbol: string) =>
           <div className="flex items-center justify-between px-4 py-3 border-b border-slate-800/50">
             <div>
               <h3 className="v1-title-card">Trade Candidates</h3>
-              <p className="text-[9px] text-slate-500 font-bold uppercase mt-0.5">Ranked by research score · click row for detail</p>
+              <p className="text-[11px] text-slate-500 font-bold sentence mt-0.5">Ranked by research score · click row for detail</p>
             </div>
-            <span className="text-[9px] bg-slate-800 text-slate-300 font-bold px-2 py-0.5 rounded uppercase">
+            <span className="text-[11px] bg-slate-800 text-slate-300 font-bold px-2 py-0.5 rounded sentence">
               Top {candidates.length}
             </span>
           </div>
 
           {candidates.length === 0 ? (
             <div className="py-16 text-center">
-              <Sparkles className="w-8 h-8 text-slate-700 mx-auto mb-2" />
-              <p className="text-[10px] font-black text-slate-500 font-display uppercase tracking-widest">No candidates — run Signals scan first</p>
+              <Sparkles className="w-8 h-8 text-slate-200 mx-auto mb-2" />
+              <p className="text-[12px] font-bold text-slate-500 font-display sentence">No candidates — run Signals scan first</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
@@ -208,7 +208,7 @@ export const TradeDecisionCockpit: React.FC<{ onSelectStock: (symbol: string) =>
                   <tr className="border-b border-slate-800/40">
                     {['Stock / Sector', 'Price ₹', 'Chg%', 'RSI', 'MACD', 'Setup', 'Score', 'Entry / SL', 'ML rank', ''].map((h, i) => (
                       <th key={i} className={cn(
-                        'px-3 py-2.5 text-[9px] font-black text-slate-500 font-display uppercase tracking-widest whitespace-nowrap',
+                        'px-3 py-2.5 text-[11px] font-bold text-slate-500 font-display whitespace-nowrap sentence',
                         i > 1 && 'text-center'
                       )}>{h}</th>
                     ))}
@@ -233,20 +233,20 @@ export const TradeDecisionCockpit: React.FC<{ onSelectStock: (symbol: string) =>
                             <span className={cn('w-1.5 h-1.5 rounded-full shrink-0',
                               c.changePct == null ? 'bg-slate-500' : c.changePct >= 0 ? 'bg-emerald-500' : 'bg-rose-500')} />
                             <div>
-                              <p className="text-xs font-black text-white">{c.symbol}</p>
-                              <p className="text-[9px] text-slate-500 truncate max-w-[100px]">{c.sector || c.name || ''}</p>
+                              <p className="text-xs font-bold text-ink">{c.symbol}</p>
+                              <p className="text-[11px] text-slate-500 truncate max-w-[100px]">{c.sector || c.name || ''}</p>
                             </div>
                           </div>
                         </td>
 
                         {/* Price */}
-                        <td className="px-3 py-3 text-xs font-black text-white tabular-nums whitespace-nowrap">
+                        <td className="px-3 py-3 text-xs font-bold text-ink tabular-nums whitespace-nowrap">
                           ₹{fmt(c.cmp ?? c.price, 1)}
                         </td>
 
                         {/* Change% */}
                         <td className="px-3 py-3 text-center">
-                          <span className={cn('text-[10px] font-black tabular-nums', pctColor(c.changePct))}>
+                          <span className={cn('text-[12px] font-bold tabular-nums', pctColor(c.changePct))}>
                             {sign(c.changePct)}{fmt(c.changePct, 2)}%
                           </span>
                         </td>
@@ -254,31 +254,31 @@ export const TradeDecisionCockpit: React.FC<{ onSelectStock: (symbol: string) =>
                         {/* RSI */}
                         <td className="px-3 py-3 text-center">
                           {rsi != null ? (
-                            <span className={cn('text-[10px] font-black tabular-nums px-1.5 py-0.5 rounded',
+                            <span className={cn('text-[12px] font-bold tabular-nums px-1.5 py-0.5 rounded',
                               rsi >= 70 ? 'text-rose-400 bg-rose-950/30'
                               : rsi <= 30 ? 'text-emerald-400 bg-emerald-950/30'
                               : 'text-slate-300')}>
                               {fmt(rsi, 1)}
                               {rsi >= 70 ? ' OB' : rsi <= 30 ? ' OS' : ''}
                             </span>
-                          ) : <span className="text-slate-600 text-[10px]">—</span>}
+                          ) : <span className="text-slate-600 text-[12px]">—</span>}
                         </td>
 
                         {/* MACD */}
                         <td className="px-3 py-3 text-center">
                           {macdBull != null ? (
-                            <span className={cn('text-[9px] font-black px-1.5 py-0.5 rounded border',
+                            <span className={cn('text-[11px] font-bold px-1.5 py-0.5 rounded border',
                               macdBull
                                 ? 'text-emerald-400 bg-emerald-950/30 border-emerald-800/40'
                                 : 'text-rose-400 bg-rose-950/30 border-rose-800/40')}>
                               {macdBull ? 'Bull' : 'Bear'}
                             </span>
-                          ) : <span className="text-slate-600 text-[10px]">—</span>}
+                          ) : <span className="text-slate-600 text-[12px]">—</span>}
                         </td>
 
                         {/* Setup / Action Advice */}
                         <td className="px-3 py-3 text-center">
-                          <span className={cn('text-[9px] font-black px-2 py-0.5 rounded border whitespace-nowrap',
+                          <span className={cn('text-[11px] font-bold px-2 py-0.5 rounded border whitespace-nowrap',
                             c.actionAdvice === 'STRONG BUY' ? 'text-violet-400 bg-violet-950/30 border-violet-800/40'
                             : c.actionAdvice === 'BUY' ? 'text-emerald-400 bg-emerald-950/30 border-emerald-800/40'
                             : 'text-slate-400 bg-slate-800/30 border-slate-700/40')}>
@@ -289,7 +289,7 @@ export const TradeDecisionCockpit: React.FC<{ onSelectStock: (symbol: string) =>
                         {/* Score + mini bar */}
                         <td className="px-3 py-3 text-center">
                           <div className="flex flex-col items-center gap-1">
-                            <span className="text-xs font-black text-white tabular-nums">{c.compositeScore}</span>
+                            <span className="text-xs font-bold text-ink tabular-nums">{c.compositeScore}</span>
                             <div className="w-14 h-1 bg-slate-800 rounded-full overflow-hidden">
                               <div className={cn('h-full rounded-full',
                                 c.compositeScore >= 75 ? 'bg-violet-500'
@@ -300,7 +300,7 @@ export const TradeDecisionCockpit: React.FC<{ onSelectStock: (symbol: string) =>
                             {/* Canonical unified_recommendations rank, read-only context per
                                 LegacyScoreBanner above -- not a second verdict, just a cross-check. */}
                             {c.unifiedScore != null && (
-                              <span className="text-[8px] text-slate-500 tabular-nums" title="Canonical unified_recommendations score/classification">
+                              <span className="text-[11px] text-slate-500 tabular-nums" title="Canonical unified_recommendations score/classification">
                                 UR {Math.round(c.unifiedScore)}{c.unifiedClassification ? ` · ${c.unifiedClassification}` : ''}
                               </span>
                             )}
@@ -309,16 +309,16 @@ export const TradeDecisionCockpit: React.FC<{ onSelectStock: (symbol: string) =>
 
                         {/* Entry / SL */}
                         <td className="px-3 py-3 text-center whitespace-nowrap">
-                          <p className="text-[10px] font-bold text-slate-300 tabular-nums">
+                          <p className="text-[12px] font-bold text-slate-300 tabular-nums">
                             {c.entryPrice ? `₹${fmt(c.entryPrice, 1)}` : '—'}
                           </p>
-                          <p className="text-[9px] font-bold text-rose-400 tabular-nums">
+                          <p className="text-[11px] font-bold text-rose-400 tabular-nums">
                             {c.stopLoss ? `SL ₹${fmt(c.stopLoss, 1)}` : ''}
                           </p>
                         </td>
 
                         {/* ML rank (AF-20261008-45: not a win probability) */}
-                        <td className="px-3 py-3 text-center text-xs font-black text-indigo-400 tabular-nums" title={ML_RANK_TOOLTIP}>
+                        <td className="px-3 py-3 text-center text-xs font-bold text-indigo-400 tabular-nums" title={ML_RANK_TOOLTIP}>
                           {mlRankLabel(c.mlRankPct) ?? '—'}
                         </td>
 
@@ -351,7 +351,7 @@ export const TradeDecisionCockpit: React.FC<{ onSelectStock: (symbol: string) =>
               <button key={tab.id}
                 onClick={() => setRightPanel(tab.id as any)}
                 className={cn(
-                  'flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-[9px] font-black font-display uppercase tracking-wider transition-all',
+                  'flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-[11px] font-bold font-display transition-all sentence',
                   rightPanel === tab.id
                     ? 'bg-indigo-600/20 text-indigo-400 border border-indigo-500/30'
                     : 'text-slate-500 hover:text-slate-300'
@@ -369,23 +369,23 @@ export const TradeDecisionCockpit: React.FC<{ onSelectStock: (symbol: string) =>
               {/* PCR + Sentiment */}
               <div className="grid grid-cols-2 gap-2">
                 <div className="v1-card-neutral p-3">
-                  <p className="text-[9px] font-bold text-slate-500 font-display uppercase tracking-wider">Put/Call Ratio</p>
-                  <p className="text-lg font-black tabular-nums mt-0.5 text-white">
+                  <p className="text-[11px] font-bold text-slate-500 font-display sentence">Put/Call Ratio</p>
+                  <p className="text-lg font-bold tabular-nums mt-0.5 text-ink">
                     {pcr != null ? fmt(pcr, 2) : '—'}
                   </p>
-                  <p className="text-[9px] text-slate-500 mt-0.5">
+                  <p className="text-[11px] text-slate-500 mt-0.5">
                     {pcr == null ? '' : 'Context only; direction is not established'}
                   </p>
                 </div>
                 <div className={cn(sentimentScore != null && sentimentScore > 0 ? 'v1-card-up' : sentimentScore != null && sentimentScore < 0 ? 'v1-card-down' : 'v1-card-neutral', 'p-3')}>
-                  <p className="text-[9px] font-bold text-slate-500 font-display uppercase tracking-wider">Sentiment</p>
-                  <p className={cn('text-lg font-black tabular-nums mt-0.5',
+                  <p className="text-[11px] font-bold text-slate-500 font-display sentence">Sentiment</p>
+                  <p className={cn('text-lg font-bold tabular-nums mt-0.5',
                     sentimentScore != null && sentimentScore > 0 ? 'text-emerald-400'
                     : sentimentScore != null && sentimentScore < 0 ? 'text-rose-400'
-                    : 'text-white')}>
+                    : 'text-ink')}>
                     {sentimentScore != null ? `${sentimentScore > 0 ? '+' : ''}${fmt(sentimentScore, 2)}` : '—'}
                   </p>
-                  <p className="text-[9px] text-slate-500 mt-0.5">
+                  <p className="text-[11px] text-slate-500 mt-0.5">
                     {sentimentScore == null ? '' : sentimentScore > 0.3 ? 'Bullish' : sentimentScore < -0.3 ? 'Bearish' : 'Neutral'}
                   </p>
                 </div>
@@ -394,7 +394,7 @@ export const TradeDecisionCockpit: React.FC<{ onSelectStock: (symbol: string) =>
               {/* Sector Performance */}
               {sectors.length > 0 && (
                 <div className="v1-card p-3">
-                  <p className="text-[9px] font-black text-slate-400 font-display uppercase tracking-wider mb-2 flex items-center gap-1">
+                  <p className="text-[11px] font-bold text-slate-400 font-display mb-2 flex items-center gap-1 sentence">
                     <Activity className="w-3 h-3" /> Sector Performance
                   </p>
                   <div className="space-y-1.5">
@@ -403,13 +403,13 @@ export const TradeDecisionCockpit: React.FC<{ onSelectStock: (symbol: string) =>
                       const pct = Math.abs(chg);
                       return (
                         <div key={i} className="flex items-center gap-2">
-                          <span className="text-[9px] text-slate-400 w-20 truncate shrink-0">{s.sector || s.name}</span>
+                          <span className="text-[11px] text-slate-400 w-20 truncate shrink-0">{s.sector || s.name}</span>
                           <div className="flex-1 h-1.5 bg-slate-800 rounded-full overflow-hidden">
                             <div
                               className={cn('h-full rounded-full', chg >= 0 ? 'bg-emerald-500' : 'bg-rose-500')}
                               style={{ width: `${Math.min(100, pct * 10)}%` }} />
                           </div>
-                          <span className={cn('text-[9px] font-bold tabular-nums w-10 text-right', pctColor(chg))}>
+                          <span className={cn('text-[11px] font-bold tabular-nums w-10 text-right', pctColor(chg))}>
                             {sign(chg)}{fmt(chg, 1)}%
                           </span>
                         </div>
@@ -422,22 +422,22 @@ export const TradeDecisionCockpit: React.FC<{ onSelectStock: (symbol: string) =>
               {/* Top Movers */}
               {(gainers.length > 0 || losers.length > 0) && (
                 <div className="v1-card p-3">
-                  <p className="text-[9px] font-black text-slate-400 font-display uppercase tracking-wider mb-2 flex items-center gap-1">
+                  <p className="text-[11px] font-bold text-slate-400 font-display mb-2 flex items-center gap-1 sentence">
                     <TrendingUp className="w-3 h-3" /> Top Movers
                   </p>
                   <div className="grid grid-cols-2 gap-x-3 gap-y-1">
                     {gainers.slice(0, 4).map((g: any, i: number) => (
                       <div key={i} className="flex items-center justify-between">
-                        <span className="text-[9px] text-slate-300 font-bold truncate max-w-[55px]">{g.symbol}</span>
-                        <span className="text-[9px] font-black text-emerald-400 tabular-nums">
+                        <span className="text-[11px] text-slate-300 font-bold truncate max-w-[55px]">{g.symbol}</span>
+                        <span className="text-[11px] font-bold text-emerald-400 tabular-nums">
                           +{fmt(g.pChange ?? g.changePct, 1)}%
                         </span>
                       </div>
                     ))}
                     {losers.slice(0, 4).map((l: any, i: number) => (
                       <div key={i} className="flex items-center justify-between">
-                        <span className="text-[9px] text-slate-300 font-bold truncate max-w-[55px]">{l.symbol}</span>
-                        <span className="text-[9px] font-black text-rose-400 tabular-nums">
+                        <span className="text-[11px] text-slate-300 font-bold truncate max-w-[55px]">{l.symbol}</span>
+                        <span className="text-[11px] font-bold text-rose-400 tabular-nums">
                           {fmt(l.pChange ?? l.changePct, 1)}%
                         </span>
                       </div>
@@ -449,12 +449,12 @@ export const TradeDecisionCockpit: React.FC<{ onSelectStock: (symbol: string) =>
               {/* FII/DII Flow */}
               {fiiRows.length > 0 && (
                 <div className="v1-card p-3">
-                  <p className="text-[9px] font-black text-slate-400 font-display uppercase tracking-wider mb-2">FII / DII Flow (₹ Cr)</p>
+                  <p className="text-[11px] font-bold text-slate-400 font-display mb-2 sentence">FII / DII Flow (₹ Cr)</p>
                   <table className="w-full">
                     <thead>
                       <tr>
                         {['Date', 'FII Net', 'DII Net'].map(h => (
-                          <th key={h} className="text-[8.5px] font-bold text-slate-500 uppercase pb-1 text-right first:text-left">{h}</th>
+                          <th key={h} className="text-[11px] font-bold text-slate-500 pb-1 text-right first:text-left sentence">{h}</th>
                         ))}
                       </tr>
                     </thead>
@@ -464,11 +464,11 @@ export const TradeDecisionCockpit: React.FC<{ onSelectStock: (symbol: string) =>
                         const diiNet = r.diiNet ?? r.dii_net ?? r.diiNetPurchases ?? null;
                         return (
                           <tr key={i} className="border-t border-slate-800/30">
-                            <td className="text-[9px] text-slate-400 py-1">{r.date ?? r.tradeDate ?? '—'}</td>
-                            <td className={cn('text-[9px] font-bold tabular-nums py-1 text-right', pctColor(fiiNet))}>
+                            <td className="text-[11px] text-slate-400 py-1">{r.date ?? r.tradeDate ?? '—'}</td>
+                            <td className={cn('text-[11px] font-bold tabular-nums py-1 text-right', pctColor(fiiNet))}>
                               {fiiNet != null ? `${sign(fiiNet)}${fmt(fiiNet, 0)}` : '—'}
                             </td>
-                            <td className={cn('text-[9px] font-bold tabular-nums py-1 text-right', pctColor(diiNet))}>
+                            <td className={cn('text-[11px] font-bold tabular-nums py-1 text-right', pctColor(diiNet))}>
                               {diiNet != null ? `${sign(diiNet)}${fmt(diiNet, 0)}` : '—'}
                             </td>
                           </tr>
@@ -486,8 +486,8 @@ export const TradeDecisionCockpit: React.FC<{ onSelectStock: (symbol: string) =>
             <div>
               {!selectedCand ? (
                 <div className="py-16 bg-slate-900/40 border border-slate-800/50 rounded-xl text-center">
-                  <Sparkles className="w-7 h-7 text-slate-700 mx-auto mb-2" />
-                  <p className="text-[10px] font-black text-slate-500 font-display uppercase tracking-widest">
+                  <Sparkles className="w-7 h-7 text-slate-200 mx-auto mb-2" />
+                  <p className="text-[12px] font-bold text-slate-500 font-display sentence">
                     Click a candidate to see detail
                   </p>
                 </div>
@@ -497,39 +497,39 @@ export const TradeDecisionCockpit: React.FC<{ onSelectStock: (symbol: string) =>
                   <div className="v1-card p-3">
                     <div className="flex items-start justify-between">
                       <div>
-                        <h4 className="text-base font-black text-white uppercase">{selectedCand.symbol}</h4>
-                        <p className="text-[9px] text-slate-500 font-bold">{selectedCand.sector || selectedCand.name}</p>
+                        <h4 className="text-base font-bold text-ink sentence">{selectedCand.symbol}</h4>
+                        <p className="text-[11px] text-slate-500 font-bold">{selectedCand.sector || selectedCand.name}</p>
                       </div>
                       <div className="text-right">
-                        <p className="text-lg font-black text-white tabular-nums">
+                        <p className="text-lg font-bold text-ink tabular-nums">
                           ₹{fmt(selectedCand.cmp ?? selectedCand.price, 1)}
                         </p>
-                        <p className={cn('text-[10px] font-black tabular-nums', pctColor(selectedCand.changePct))}>
+                        <p className={cn('text-[12px] font-bold tabular-nums', pctColor(selectedCand.changePct))}>
                           {sign(selectedCand.changePct)}{fmt(selectedCand.changePct, 2)}%
                         </p>
                       </div>
                     </div>
                     <div className="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-slate-800/40">
                       <div>
-                        <p className="text-[8.5px] text-slate-500 uppercase">Score</p>
-                        <p className="text-sm font-black text-indigo-400">{selectedCand.compositeScore}</p>
+                        <p className="text-[11px] text-slate-500 sentence">Score</p>
+                        <p className="text-sm font-bold text-indigo-400">{selectedCand.compositeScore}</p>
                       </div>
                       <div>
-                        <p className="text-[8.5px] text-slate-500 uppercase" title={ML_RANK_TOOLTIP}>ML rank</p>
-                        <p className="text-sm font-black text-emerald-400" title={ML_RANK_TOOLTIP}>
+                        <p className="text-[11px] text-slate-500 sentence" title={ML_RANK_TOOLTIP}>ML rank</p>
+                        <p className="text-sm font-bold text-emerald-400" title={ML_RANK_TOOLTIP}>
                           {mlRankLabel(selectedCand.mlRankPct) ?? '—'}
                         </p>
                       </div>
                       <div>
-                        <p className="text-[8.5px] text-slate-500 uppercase">Setup</p>
-                        <p className="text-[10px] font-black text-violet-400">{selectedCand.actionAdvice || '—'}</p>
+                        <p className="text-[11px] text-slate-500 sentence">Setup</p>
+                        <p className="text-[12px] font-bold text-violet-400">{selectedCand.actionAdvice || '—'}</p>
                       </div>
                     </div>
                   </div>
 
                   {/* Entry / Target / SL */}
                   <div className="bg-slate-900/60 border border-slate-800/50 rounded-xl p-3 space-y-2">
-                    <p className="text-[9px] font-black text-slate-400 font-display uppercase tracking-wider">Trade Levels</p>
+                    <p className="text-[11px] font-bold text-slate-400 font-display sentence">Trade Levels</p>
                     <div className="grid grid-cols-3 gap-2 text-center">
                       {[
                         { label: 'Entry', v: selectedCand.entryPrice, color: 'text-indigo-400' },
@@ -537,15 +537,15 @@ export const TradeDecisionCockpit: React.FC<{ onSelectStock: (symbol: string) =>
                         { label: 'Stop', v: selectedCand.stopLoss, color: 'text-rose-400' },
                       ].map((lv, i) => (
                         <div key={i} className="bg-slate-800/40 rounded-lg p-2">
-                          <p className="text-[8.5px] text-slate-500 uppercase">{lv.label}</p>
-                          <p className={cn('text-xs font-black tabular-nums', lv.color)}>
+                          <p className="text-[11px] text-slate-500 sentence">{lv.label}</p>
+                          <p className={cn('text-xs font-bold tabular-nums', lv.color)}>
                             {lv.v ? `₹${fmt(lv.v, 1)}` : '—'}
                           </p>
                         </div>
                       ))}
                     </div>
                     {!selectedCand.entryPrice && !selectedCand.targetPrice && !selectedCand.stopLoss && (
-                      <p className="text-[10px] leading-relaxed text-amber-400/80">
+                      <p className="text-[12px] leading-relaxed text-amber-400/80">
                         No actionable trade geometry is available. Treat this as a watch candidate, not an entry plan.
                       </p>
                     )}
@@ -557,8 +557,8 @@ export const TradeDecisionCockpit: React.FC<{ onSelectStock: (symbol: string) =>
                         const rr = ((t - e) / (e - s)).toFixed(1);
                         return (
                           <div className="flex justify-between items-center pt-2 border-t border-slate-800/40">
-                            <span className="text-[9px] text-slate-400 uppercase font-bold">Risk : Reward</span>
-                            <span className={cn('text-xs font-black px-2 py-0.5 rounded border',
+                            <span className="text-[11px] text-slate-400 font-bold sentence">Risk : Reward</span>
+                            <span className={cn('text-xs font-bold px-2 py-0.5 rounded border',
                               parseFloat(rr) >= 2 ? 'text-emerald-400 bg-emerald-950/30 border-emerald-800/40'
                               : 'text-amber-400 bg-amber-950/20 border-amber-800/30')}>
                               1 : {rr}
@@ -572,7 +572,7 @@ export const TradeDecisionCockpit: React.FC<{ onSelectStock: (symbol: string) =>
 
                   {/* Research inputs are shown as counts or missing values, not invented factor scores. */}
                   <div className="bg-slate-900/60 border border-slate-800/50 rounded-xl p-3 space-y-2">
-                    <p className="text-[9px] font-black text-slate-400 font-display uppercase tracking-wider">Factor Breakdown</p>
+                    <p className="text-[11px] font-bold text-slate-400 font-display sentence">Factor Breakdown</p>
                     {[
                       { label: 'ML rank (percentile, not a win chance)', v: selectedCand.mlRankPct ?? null, text: mlRankLabel(selectedCand.mlRankPct) ?? '—', color: 'bg-indigo-500', isModel: true },
                       { label: 'Technical signal count', v: null, text: selectedCand.techSignalCount == null ? '—' : String(selectedCand.techSignalCount), color: 'bg-emerald-500', isModel: false },
@@ -582,7 +582,7 @@ export const TradeDecisionCockpit: React.FC<{ onSelectStock: (symbol: string) =>
                       { label: 'News Sentiment (derived)', v: selectedCand.newsSentiment == null ? null : Math.min(100, Math.max(0, 50 + selectedCand.newsSentiment * 50)), color: 'bg-indigo-500', isModel: false },
                     ].map((f, i) => (
                       <div key={i} title={f.isModel ? ML_RANK_TOOLTIP : 'Rule-of-thumb or client-side heuristic, not a model score'}>
-                        <div className="flex justify-between text-[9px] font-bold mb-0.5">
+                        <div className="flex justify-between text-[11px] font-bold mb-0.5">
                           <span className={f.isModel ? "text-slate-300" : "text-slate-500"}>{f.label}</span>
                           <span className="text-slate-300 tabular-nums">{f.text ?? (f.v != null ? `${Math.round(f.v)}%` : '—')}</span>
                         </div>
@@ -624,9 +624,9 @@ export const TradeDecisionCockpit: React.FC<{ onSelectStock: (symbol: string) =>
                       },
                     ].map((ind, i) => (
                       <div key={i} className="bg-slate-900/60 border border-slate-800/40 rounded-lg p-2">
-                        <p className="text-[8.5px] text-slate-500 uppercase font-bold"><TermText>{ind.label}</TermText></p>
-                        <p className="text-xs font-black text-white tabular-nums mt-0.5">{ind.val}</p>
-                        <p className={cn('text-[8.5px] font-bold mt-0.5', ind.color)}>{ind.sub}</p>
+                        <p className="text-[11px] text-slate-500 font-bold sentence"><TermText>{ind.label}</TermText></p>
+                        <p className="text-xs font-bold text-ink tabular-nums mt-0.5">{ind.val}</p>
+                        <p className={cn('text-[11px] font-bold mt-0.5', ind.color)}>{ind.sub}</p>
                       </div>
                     ))}
                   </div>
@@ -634,8 +634,8 @@ export const TradeDecisionCockpit: React.FC<{ onSelectStock: (symbol: string) =>
                   {/* AI Insight */}
                   {selectedCand.aiInsight && (
                     <div className="bg-indigo-950/20 border border-indigo-800/30 rounded-xl p-3">
-                      <p className="text-[8.5px] font-bold text-indigo-400 font-display uppercase tracking-wider mb-1">AI Analysis</p>
-                      <p className="text-[10px] text-slate-300 leading-relaxed">{selectedCand.aiInsight}</p>
+                      <p className="text-[11px] font-bold text-indigo-400 font-display mb-1 sentence">AI Analysis</p>
+                      <p className="text-[12px] text-slate-300 leading-relaxed">{selectedCand.aiInsight}</p>
                     </div>
                   )}
 
@@ -645,13 +645,13 @@ export const TradeDecisionCockpit: React.FC<{ onSelectStock: (symbol: string) =>
                       const sigs = JSON.parse(selectedCand.signalsJson || '[]');
                       if (sigs.length > 0) return (
                         <div className="bg-slate-900/60 border border-slate-800/50 rounded-xl p-3 space-y-1.5">
-                          <p className="text-[9px] font-black text-slate-400 font-display uppercase tracking-wider">Signal Confluence</p>
+                          <p className="text-[11px] font-bold text-slate-400 font-display sentence">Signal Confluence</p>
                           {sigs.slice(0, 4).map((s: any, i: number) => (
                             <div key={i} className="flex items-start gap-2">
                               <span className="w-1.5 h-1.5 rounded-full bg-indigo-500 mt-1 shrink-0" />
                               <div>
-                                <p className="text-[9px] font-black text-indigo-300 uppercase">{s.type?.replace(/_/g, ' ')}</p>
-                                <p className="text-[9px] text-slate-400">{s.detail}</p>
+                                <p className="text-[11px] font-bold text-indigo-300 sentence">{s.type?.replace(/_/g, ' ')}</p>
+                                <p className="text-[11px] text-slate-400">{s.detail}</p>
                               </div>
                             </div>
                           ))}
@@ -664,7 +664,7 @@ export const TradeDecisionCockpit: React.FC<{ onSelectStock: (symbol: string) =>
                   {/* Open Full Analysis */}
                   <button
                     onClick={() => onSelectStock(selectedCand.symbol)}
-                    className="w-full py-3 bg-gradient-to-r from-indigo-600 to-violet-600 text-white font-black text-[10px] font-display uppercase tracking-widest rounded-xl hover:shadow-[0_0_20px_rgba(99,102,241,0.3)] transition-all flex items-center justify-center gap-2">
+                    className="w-full py-3 bg-indigo-600 text-white font-bold text-[12px] font-display rounded-xl transition-all flex items-center justify-center gap-2 sentence">
                     Open Full Analysis
                     <ArrowRight className="w-3.5 h-3.5" />
                   </button>

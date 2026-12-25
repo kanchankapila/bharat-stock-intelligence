@@ -50,8 +50,8 @@ function OiLadder({ legs, side, max }: { legs: ChainLeg[]; side: 'call' | 'put';
         const width = max > 0 ? Math.max(4, (leg.oi / max) * 100) : 4;
         return (
           <li key={`${side}-${leg.strike}`}>
-            <div className="mb-1 flex items-center justify-between gap-3 text-[11px]">
-              <span className="font-mono text-white">{leg.strike.toLocaleString('en-IN')}</span>
+            <div className="mb-1 flex items-center justify-between gap-3 text-[12.5px]">
+              <span className="font-mono text-ink">{leg.strike.toLocaleString('en-IN')}</span>
               <span className="text-slate-400">
                 {fmtOI(leg.oi)} OI
                 {leg.iv != null && ` · IV ${leg.iv.toFixed(1)}`}
@@ -163,13 +163,13 @@ export function StockDerivativesTab({ symbol }: { symbol: string }) {
               <li className="flex items-start justify-between gap-4">
                 <span className="text-slate-400"><TermText>Put/call ratio (OI)</TermText></span>
                 <span className="text-right text-slate-200">
-                  <span className="font-mono text-white">{data.pcr != null ? data.pcr.toFixed(3) : '—'}</span>
-                  {pcrRead && <span className="block text-[11px] text-slate-400">{pcrRead.label}</span>}
+                  <span className="font-mono text-ink">{data.pcr != null ? data.pcr.toFixed(3) : '—'}</span>
+                  {pcrRead && <span className="block text-[12.5px] text-slate-400">{pcrRead.label}</span>}
                 </span>
               </li>
               <li className="flex items-start justify-between gap-4">
                 <span className="text-slate-400"><TermText>Put/call ratio (volume)</TermText></span>
-                <span className="font-mono text-white">{data.pcrVolume != null ? data.pcrVolume.toFixed(3) : '—'}</span>
+                <span className="font-mono text-ink">{data.pcrVolume != null ? data.pcrVolume.toFixed(3) : '—'}</span>
               </li>
               <li className="flex items-start justify-between gap-4">
                 <span className="text-slate-400"><TermText>Total call OI</TermText></span>
@@ -181,7 +181,7 @@ export function StockDerivativesTab({ symbol }: { symbol: string }) {
               </li>
               <li className="flex items-start justify-between gap-4">
                 <span className="text-slate-400"><TermText>Average IV (call / put)</TermText></span>
-                <span className="font-mono text-white">
+                <span className="font-mono text-ink">
                   {data.avgCallIV != null ? data.avgCallIV.toFixed(1) : '—'} / {data.avgPutIV != null ? data.avgPutIV.toFixed(1) : '—'}
                 </span>
               </li>
@@ -189,8 +189,8 @@ export function StockDerivativesTab({ symbol }: { symbol: string }) {
                 <li className="flex items-start justify-between gap-4">
                   <span className="text-slate-400"><TermText>IV skew</TermText></span>
                   <span className="text-right">
-                    <span className="font-mono text-white">{data.ivSkew.toFixed(2)}</span>
-                    <span className="block text-[11px] text-slate-400">
+                    <span className="font-mono text-ink">{data.ivSkew.toFixed(2)}</span>
+                    <span className="block text-[12.5px] text-slate-400">
                       {data.ivSkew > 0
                         ? 'Calls priced above puts — upside demand or hedging against a squeeze.'
                         : data.ivSkew < 0
@@ -207,7 +207,7 @@ export function StockDerivativesTab({ symbol }: { symbol: string }) {
                     <span className={cn('font-mono', maxPainDistance >= 0 ? 'text-[var(--bsi-up)]' : 'text-[var(--bsi-down)]')}>
                       {maxPainDistance >= 0 ? '+' : ''}{maxPainDistance.toFixed(2)}%
                     </span>
-                    <span className="block text-[11px] text-slate-400">
+                    <span className="block text-[12.5px] text-slate-400">
                       {Math.abs(maxPainDistance) < 0.5
                         ? 'Spot already sits on the max-pain strike, so the pinning pull is spent.'
                         : maxPainDistance > 0

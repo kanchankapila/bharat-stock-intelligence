@@ -75,11 +75,11 @@ export function V5InsightPanel({
     <div className="v5-insight-panel">
       <div className="v5-insight-title"><TermText>{title}</TermText></div>
       {rows.length ? (
-        <div className="v5-insight-list">
+        <ul className="v5-insight-list">
           {rows.map((line, i) => (
-            <div key={`${i}-${line}`} className="v5-insight-item">{line}</div>
+            <li key={`${i}-${line}`} className="v5-insight-item">{line}</li>
           ))}
-        </div>
+        </ul>
       ) : (
         <p className="v5-mini-empty-note">No insight available yet.</p>
       )}

@@ -279,9 +279,9 @@ export function EtCallsPage({ onSelectStock }: EtCallsPageProps) {
 
             // Card border color red or green depending on whether recoAction is buy or sell
             const cardBorderClass = isBuy
-              ? 'v1-card-up border-2 border-emerald-500/60 hover:border-emerald-500 shadow-[0_0_20px_rgba(16,185,129,0.12)]'
+              ? 'v1-card-up border-2 border-emerald-500/60 hover:border-emerald-500'
               : isSell
-              ? 'v1-card-down border-2 border-rose-500/60 hover:border-rose-500 shadow-[0_0_20px_rgba(244,63,94,0.12)]'
+              ? 'v1-card-down border-2 border-rose-500/60 hover:border-rose-500'
               : 'v1-card-neutral border-2 border-amber-500/50';
 
             const formattedDate = item.recoTimestamp
@@ -307,7 +307,7 @@ export function EtCallsPage({ onSelectStock }: EtCallsPageProps) {
                 <div className="space-y-2">
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <h3 className="v1-title-card text-lg font-bold text-white leading-snug">
+                      <h3 className="v1-title-card text-lg font-bold text-ink leading-snug">
                         {stockName}
                       </h3>
                       {symbol && (
@@ -319,7 +319,7 @@ export function EtCallsPage({ onSelectStock }: EtCallsPageProps) {
 
                     <div
                       className={cn(
-                        "px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider flex items-center gap-1.5 shadow-sm flex-shrink-0",
+                        "px-3 py-1 rounded-full text-xs font-bold sentence flex items-center gap-1.5 shadow-sm flex-shrink-0",
                         isBuy
                           ? "bg-emerald-500/20 border border-emerald-500/40 text-emerald-400"
                           : isSell
@@ -336,15 +336,15 @@ export function EtCallsPage({ onSelectStock }: EtCallsPageProps) {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 text-[11px] text-slate-400">
+                  <div className="flex items-center gap-2 text-[12.5px] text-slate-400">
                     <Tag className="w-3 h-3 text-slate-500" />
                     <span>Instrument ID: <strong className="text-slate-300 font-mono">{item.instrumentId}</strong></span>
                     {matchedStock ? (
-                      <span className="text-emerald-400 text-[10px] bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20">
+                      <span className="text-emerald-400 text-[12px] bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20">
                         stocklist match
                       </span>
                     ) : (
-                      <span className="text-amber-400 text-[10px] bg-amber-500/10 px-1.5 py-0.5 rounded border border-amber-500/20">
+                      <span className="text-amber-400 text-[12px] bg-amber-500/10 px-1.5 py-0.5 rounded border border-amber-500/20">
                         unmapped ID
                       </span>
                     )}
@@ -353,7 +353,7 @@ export function EtCallsPage({ onSelectStock }: EtCallsPageProps) {
 
                 <div className="grid grid-cols-2 gap-2.5 bg-slate-950/60 p-3 rounded-xl border border-slate-800/80 text-xs">
                   <div>
-                    <span className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block">
+                    <span className="text-[12px] font-bold text-slate-500 block sentence">
                       Time Frame
                     </span>
                     <span className="text-slate-200 font-medium capitalize">
@@ -362,16 +362,16 @@ export function EtCallsPage({ onSelectStock }: EtCallsPageProps) {
                   </div>
 
                   <div>
-                    <span className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block">
+                    <span className="text-[12px] font-bold text-slate-500 block sentence">
                       Segment
                     </span>
-                    <span className="text-slate-200 font-medium uppercase">
+                    <span className="text-slate-200 font-medium sentence">
                       {item.segment || '—'}
                     </span>
                   </div>
 
                   <div>
-                    <span className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block flex items-center gap-1">
+                    <span className="text-[12px] font-bold text-slate-500 block flex items-center gap-1 sentence">
                       <Clock className="w-2.5 h-2.5 text-slate-400" /> Duration
                     </span>
                     <span className="text-slate-200 font-medium">
@@ -380,7 +380,7 @@ export function EtCallsPage({ onSelectStock }: EtCallsPageProps) {
                   </div>
 
                   <div>
-                    <span className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block">
+                    <span className="text-[12px] font-bold text-slate-500 block sentence">
                       Potential Value
                     </span>
                     <span className={cn(
@@ -394,16 +394,16 @@ export function EtCallsPage({ onSelectStock }: EtCallsPageProps) {
 
                 <div className="grid grid-cols-2 gap-2 bg-slate-900/40 p-3 rounded-xl border border-slate-800/50 text-xs">
                   <div>
-                    <span className="text-[10px] uppercase font-bold text-slate-500 block">
+                    <span className="text-[12px] font-bold text-slate-500 block sentence">
                       Reco Price
                     </span>
-                    <span className="text-white font-mono font-bold text-sm">
+                    <span className="text-ink font-mono font-bold text-sm">
                       ₹{item.recoPrice || '—'}
                     </span>
                   </div>
 
                   <div>
-                    <span className="text-[10px] uppercase font-bold text-slate-500 block">
+                    <span className="text-[12px] font-bold text-slate-500 block sentence">
                       Graph Price
                     </span>
                     <span className="text-slate-300 font-mono font-semibold">
@@ -413,12 +413,12 @@ export function EtCallsPage({ onSelectStock }: EtCallsPageProps) {
                 </div>
 
                 {item.callRationale && (
-                  <div className="text-[11px] text-slate-400 bg-slate-950/40 p-2.5 rounded-lg border border-slate-800/40 line-clamp-3 leading-relaxed italic">
+                  <div className="text-[12.5px] text-slate-400 bg-slate-950/40 p-2.5 rounded-lg border border-slate-800/40 line-clamp-3 leading-relaxed">
                     "{item.callRationale.replace(/\n+/g, ' ')}"
                   </div>
                 )}
 
-                <div className="pt-2 border-t border-slate-800/60 flex items-center justify-between text-[11px] text-slate-400">
+                <div className="pt-2 border-t border-slate-800/60 flex items-center justify-between text-[12.5px] text-slate-400">
                   <div className="flex items-center gap-1.5">
                     <Award className="w-3.5 h-3.5 text-indigo-400" />
                     <span className="font-medium text-slate-300">{item.analystName || 'ET Analyst'}</span>

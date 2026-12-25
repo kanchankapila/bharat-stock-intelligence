@@ -88,27 +88,27 @@ export function RiskDeskPage({ onSelectSymbol }: { onSelectSymbol?: (symbol: str
 
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
           <div className="rounded-2xl border border-[var(--v5-border)] bg-[var(--v5-surface-2)] p-3">
-            <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--v5-muted)]"><TermText>Regime</TermText></div>
+            <div className="text-[12.5px] font-semibold text-[var(--v5-muted)] sentence"><TermText>Regime</TermText></div>
             <div className="mt-1 text-lg font-bold text-[var(--v5-ink)]">{s((regimeQ.data?.current as any)?.regime, 'UNKNOWN')}</div>
           </div>
           <div className="rounded-2xl border border-[var(--v5-border)] bg-[var(--v5-surface-2)] p-3">
-            <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--v5-muted)]"><TermText>Regime Prob.</TermText></div>
+            <div className="text-[12.5px] font-semibold text-[var(--v5-muted)] sentence"><TermText>Regime Prob.</TermText></div>
             <div className="mt-1 text-lg font-bold text-[var(--v5-ink)]">{regimeProb == null ? '—' : `${(regimeProb * 100).toFixed(1)}%`}</div>
           </div>
           <div className="rounded-2xl border border-[var(--v5-border)] bg-[var(--v5-surface-2)] p-3">
-            <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--v5-muted)]">Universe</div>
+            <div className="text-[12.5px] font-semibold text-[var(--v5-muted)] sentence">Universe</div>
             <div className="mt-1 text-lg font-bold text-[var(--v5-ink)]">{n(distributionQ.data?.total)}</div>
           </div>
           <div className="rounded-2xl border border-[var(--v5-border)] bg-[var(--v5-surface-2)] p-3">
-            <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--v5-muted)]"><TermText>Avg Beta</TermText></div>
+            <div className="text-[12.5px] font-semibold text-[var(--v5-muted)] sentence"><TermText>Avg Beta</TermText></div>
             <div className="mt-1 text-lg font-bold text-[var(--v5-ink)]">{fmtFixed(distributionQ.data?.avgBeta, 2)}</div>
           </div>
           <div className="rounded-2xl border border-[var(--v5-border)] bg-[var(--v5-surface-2)] p-3">
-            <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--v5-muted)]">Avg Vol</div>
+            <div className="text-[12.5px] font-semibold text-[var(--v5-muted)] sentence">Avg Vol</div>
             <div className="mt-1 text-lg font-bold text-[var(--v5-ink)]">{fmtFixed(distributionQ.data?.avgVol, 2)}%</div>
           </div>
           <div className="rounded-2xl border border-[var(--v5-border)] bg-[var(--v5-surface-2)] p-3">
-            <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--v5-muted)]">Tier Entries</div>
+            <div className="text-[12.5px] font-semibold text-[var(--v5-muted)] sentence">Tier Entries</div>
             <div className="mt-1 text-lg font-bold text-[var(--v5-ink)]">{totalTier}</div>
           </div>
         </div>
@@ -158,7 +158,7 @@ export function RiskDeskPage({ onSelectSymbol }: { onSelectSymbol?: (symbol: str
         <div className="overflow-x-auto">
           <table className="min-w-full text-sm">
             <thead>
-              <tr className="border-b border-[var(--v5-border)] text-left text-xs uppercase tracking-wide text-[var(--v5-muted)]">
+              <tr className="border-b border-[var(--v5-border)] text-left text-xs text-[var(--v5-muted)] sentence">
                 <th className="px-3 py-2">Stock</th>
                 <th className="px-3 py-2">Sector</th>
                 <th className="px-3 py-2">MF Composite</th>
@@ -179,7 +179,7 @@ export function RiskDeskPage({ onSelectSymbol }: { onSelectSymbol?: (symbol: str
                       title="Open stock intelligence"
                     >
                       <div>{stockDisplayName(sym, sym)}</div>
-                      <div className="text-[11px] font-medium text-[var(--v5-muted)]">{sym}</div>
+                      <div className="text-[12.5px] font-medium text-[var(--v5-muted)]">{sym}</div>
                     </button>
                   </td>
                   <td className="px-3 py-2">{s(row.sector, 'Unclassified')}</td>

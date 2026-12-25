@@ -66,11 +66,11 @@ export function SectorRotationReplay() {
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-800 px-4 py-4 md:px-5">
         <div>
           <p className="v1-data-label">Stored screener-sector rotation · history</p>
-          <h3 className="mt-1 font-display text-lg font-bold text-white">Replay the sector research tape</h3>
+          <h3 className="mt-1 font-display text-lg font-bold text-ink">Replay the sector research tape</h3>
           <p className="mt-1 text-xs text-slate-500">Daily net activity score, not sector price return or a live quote.</p>
         </div>
         <div className="flex flex-col items-end gap-1">
-          <label htmlFor="market-lab-history-date" className="text-[9px] font-bold uppercase tracking-wider text-slate-500">Stored date</label>
+          <label htmlFor="market-lab-history-date" className="text-[11px] font-bold text-slate-500 sentence">Stored date</label>
           <select
             id="market-lab-history-date"
             value={activeDate}
@@ -111,7 +111,7 @@ export function SectorRotationReplay() {
                   />
                 </div>
                 <span className={cn(
-                  'w-24 text-right font-mono text-[10px] tabular-nums',
+                  'w-24 text-right font-mono text-[12px] tabular-nums',
                   positive ? 'text-emerald-300' : 'text-rose-300',
                 )}>
                   {row.netScore.toFixed(2)}
@@ -123,7 +123,7 @@ export function SectorRotationReplay() {
         </div>
       )}
 
-      <p className="border-t border-slate-800 px-4 py-3 text-[10px] text-slate-600 md:px-5">
+      <p className="border-t border-slate-800 px-4 py-3 text-[12px] text-slate-600 md:px-5">
         BSI received {query.dataUpdatedAt ? formatIST(query.dataUpdatedAt) : '—'} · score shown with bull/bear counts; historical research data can lag the current session.
       </p>
     </section>
@@ -144,7 +144,7 @@ export function MarketLabCompanyResearch({ symbol }: { symbol: string | null }) 
     <section className="v1-card overflow-hidden">
       <div className="border-b border-slate-800 px-4 py-4 md:px-5">
         <p className="v1-data-label">Stored company research</p>
-        <h3 className="mt-1 font-display text-lg font-bold text-white">{symbol ?? 'Choose a mover to inspect'}</h3>
+        <h3 className="mt-1 font-display text-lg font-bold text-ink">{symbol ?? 'Choose a mover to inspect'}</h3>
       </div>
 
       {query.isError ? (
@@ -159,9 +159,9 @@ export function MarketLabCompanyResearch({ symbol }: { symbol: string | null }) 
         <div className="p-4 md:p-5">
           <ProfileAnalysisProvenance updatedAt={profile.last_updated} />
           <div className="mb-3 flex flex-wrap items-center gap-2">
-            {growthFlag && <span className="rounded-full border border-emerald-500/20 bg-emerald-500/[0.05] px-2.5 py-1 text-[10px] text-emerald-300">High-growth scope</span>}
-            {newsFlag && <span className="rounded-full border border-amber-500/20 bg-amber-500/[0.05] px-2.5 py-1 text-[10px] text-amber-300">Growth in news</span>}
-            {score !== null && <span className="rounded-full border border-slate-700 px-2.5 py-1 font-mono text-[10px] text-slate-300">Stored growth score {score}/100</span>}
+            {growthFlag && <span className="rounded-full border border-emerald-500/20 bg-emerald-500/[0.05] px-2.5 py-1 text-[12px] text-emerald-300">High-growth scope</span>}
+            {newsFlag && <span className="rounded-full border border-amber-500/20 bg-amber-500/[0.05] px-2.5 py-1 text-[12px] text-amber-300">Growth in news</span>}
+            {score !== null && <span className="rounded-full border border-slate-700 px-2.5 py-1 font-mono text-[12px] text-slate-300">Stored growth score {score}/100</span>}
           </div>
           {typeof profile.description === 'string' && profile.description.trim() && (
             <p className="mb-3 text-xs leading-relaxed text-slate-400">{profile.description}</p>

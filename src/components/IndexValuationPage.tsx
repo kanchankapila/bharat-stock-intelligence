@@ -106,8 +106,8 @@ function RatioPanel({ title, ratioLabel, points, loading, source, asOf }: { titl
           <p className="bsi-intel-note">{ratioLabel} versus its own history, with the interquartile band shaded.</p>
         </div>
         <div className="text-right">
-          <span className="font-mono text-2xl text-white">{stats.latest.toFixed(2)}</span>
-          <span className={cn('block text-[11px] font-semibold', rich ? 'text-[var(--bsi-down)]' : cheap ? 'text-[var(--bsi-up)]' : 'text-slate-400')}>
+          <span className="font-mono text-2xl text-ink">{stats.latest.toFixed(2)}</span>
+          <span className={cn('block text-[12.5px] font-semibold', rich ? 'text-[var(--bsi-down)]' : cheap ? 'text-[var(--bsi-up)]' : 'text-slate-400')}>
             {stats.rank.toFixed(0)}th percentile of {stats.count} sessions
           </span>
         </div>
@@ -118,28 +118,28 @@ function RatioPanel({ title, ratioLabel, points, loading, source, asOf }: { titl
           <AreaChart data={points} margin={{ top: 5, right: 8, bottom: 0, left: 0 }}>
             <defs>
               <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#6366f1" stopOpacity={0.35} />
-                <stop offset="95%" stopColor="#6366f1" stopOpacity={0} />
+                <stop offset="5%" stopColor="#0b5c73" stopOpacity={0.35} />
+                <stop offset="95%" stopColor="#0b5c73" stopOpacity={0} />
               </linearGradient>
             </defs>
-            <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" vertical={false} />
-            <ReferenceArea y1={stats.p25} y2={stats.p75} fill="#6366f1" fillOpacity={0.06} />
+            <CartesianGrid strokeDasharray="3 3" stroke="#dde5e9" vertical={false} />
+            <ReferenceArea y1={stats.p25} y2={stats.p75} fill="#0b5c73" fillOpacity={0.06} />
             <XAxis dataKey="date" hide />
-            <YAxis domain={['auto', 'auto']} tick={{ fontSize: 10, fill: '#64748b' }} width={44} />
+            <YAxis domain={['auto', 'auto']} tick={{ fontSize: 12, fill: '#5a6973' }} width={44} />
             <Tooltip
-              contentStyle={{ backgroundColor: '#0f172a', border: '1px solid #1e293b', borderRadius: '12px', fontSize: 11 }}
-              labelStyle={{ color: '#94a3b8' }}
+              contentStyle={{ backgroundColor: '#ffffff', border: '1px solid #dde5e9', borderRadius: '12px', fontSize: 12.5 }}
+              labelStyle={{ color: '#4a5a65' }}
               formatter={(v: number) => [v.toFixed(2), ratioLabel]}
             />
-            <ReferenceLine y={stats.median} stroke="#f59e0b" strokeDasharray="4 4" />
-            <ReferenceLine y={stats.p75} stroke="#475569" strokeDasharray="2 4" />
-            <ReferenceLine y={stats.p25} stroke="#475569" strokeDasharray="2 4" />
-            <Area type="monotone" dataKey="value" stroke="#818cf8" strokeWidth={1.5} fill={`url(#${gradId})`} isAnimationActive animationDuration={1200} />
+            <ReferenceLine y={stats.median} stroke="#9a620f" strokeDasharray="4 4" />
+            <ReferenceLine y={stats.p75} stroke="#5f6e78" strokeDasharray="2 4" />
+            <ReferenceLine y={stats.p25} stroke="#5f6e78" strokeDasharray="2 4" />
+            <Area type="monotone" dataKey="value" stroke="#0b5c73" strokeWidth={1.5} fill={`url(#${gradId})`} isAnimationActive animationDuration={1200} />
           </AreaChart>
         </ResponsiveContainer>
       </div>
 
-      <dl className="mt-3 grid grid-cols-2 gap-2 text-[11px] sm:grid-cols-4">
+      <dl className="mt-3 grid grid-cols-2 gap-2 text-[12.5px] sm:grid-cols-4">
         <div><dt className="text-slate-500">25th pct</dt><dd className="font-mono text-slate-300">{stats.p25.toFixed(2)}</dd></div>
         <div><dt className="text-slate-500">Median</dt><dd className="font-mono text-amber-400">{stats.median.toFixed(2)}</dd></div>
         <div><dt className="text-slate-500">75th pct</dt><dd className="font-mono text-slate-300">{stats.p75.toFixed(2)}</dd></div>
@@ -147,7 +147,7 @@ function RatioPanel({ title, ratioLabel, points, loading, source, asOf }: { titl
       </dl>
 
       {stats.outliers.length > 0 && (
-        <p className="mt-3 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-300">
+        <p className="mt-3 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-[12.5px] text-amber-300">
           Vendor data-quality flag: the {source === 'moneycontrol' ? "MoneyControl" : 'stored'} {ratioLabel} series returns {stats.outliers.length} of {stats.count} sessions
           far outside the series' 3×IQR fence (e.g. {stats.outliers[0].value.toFixed(2)} on {stats.outliers[0].date}).
           Every figure above includes them verbatim — treat the range line, and the percentile verdict below, with suspicion
@@ -193,16 +193,12 @@ export default function IndexValuationPage() {
   }, [pePoints, pbPoints]);
 
   return (
-    <V1PageFrame title="Index Valuation" kicker="P/E · P/B · PERCENTILE CONTEXT">
+    <V1PageFrame title="Index Valuation" description="How expensive the main indices are against their own history.">
       <div className="space-y-6">
-        <div className="bsi-intel-hero">
-          <div>
-            <span className="bsi-intel-eyebrow">08 / VALUATION CONTEXT</span>
-            <h2 className="font-display text-2xl sm:text-3xl mt-2">Is the index expensive?</h2>
-            <p className="bsi-intel-note mt-2">
-              A single P/E number means nothing without its own history. These panels place today's multiple against every session in the selected window, so "cheap" and "rich" are measured, not asserted.
-            </p>
-          </div>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <p className="bsi-intel-note max-w-[70ch]">
+            A single P/E number means little without its own history. Each panel places today’s multiple against every session in the chosen window.
+          </p>
           <div className="flex flex-wrap items-end gap-3">
             <label className="bsi-intel-note">
               Index

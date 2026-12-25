@@ -1,13 +1,11 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
 import {
   LayoutDashboard, Trophy, BarChart2, Activity, Filter, Target, Zap,
   Crosshair,
   Search, History, PieChart, Bookmark, Users, Globe, CheckCircle2,
-  Star, LogIn, TrendingUp, ArrowUpRight, ArrowDownRight, Menu,
-  ChevronLeft, ChevronRight, Radio, Settings2, Briefcase, Calendar, Sparkles,
+  Star, TrendingUp, Radio, Settings2, Briefcase, Calendar, Sparkles,
   FlaskConical, Layers, MonitorDot, ChartLine, X, MessageSquare, Gauge, FileDown,
-  Sunrise, Shield, SlidersHorizontal, ChartCandlestick, Bell,
+  Sunrise, Shield, SlidersHorizontal, ChartCandlestick, Bell, Lightbulb, LayoutGrid,
 } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { useEscapeKey, SkipLink, MAIN_CONTENT_ID } from '../lib/a11y';
@@ -17,10 +15,8 @@ import type { User as FirebaseUser } from 'firebase/auth';
 import { alertText, useWebSocket } from '../hooks/useWebSocket';
 import { notifyAlert } from '../lib/browserNotify';
 import { CommandPalette } from './CommandPalette';
-// v6-theme.css's `.v6-root` was built (2026-08-07) specifically to alias v5.css's --v5-* variables
-// onto v1 AppShell's own color values ("restyled to match v1 AppShell's actual look" -- see that
-// file's header) so v5/v6-origin pages render on-theme wherever `.v6-root` wraps them. Reused here
-// (not copied) so the 8 desk/browser pages this nav now links to need zero styling changes.
+import { AlertPreferencesToggle } from './AlertPreferencesToggle';
+import { PriceFreshnessBadge } from './PriceFreshnessBadge';
 import '../styles/v6-theme.css';
 
 // ─── Nav Config ───────────────────────────────────────────────────────────────
@@ -57,7 +53,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { icon: Gauge,           label: 'Market Command',     id: 'market-command'        },
       { icon: Search,          label: 'Stock Intelligence', id: 'stock-intelligence-hub' },
-      { icon: LayoutDashboard, label: 'Dashboard',  id: 'dashboard'   },
+      { icon: LayoutDashboard, label: 'Today',      id: 'dashboard'   },
       { icon: BarChart2,       label: 'Indices',    id: 'indices'     },
       { icon: TrendingUp,      label: 'Index Valuation', id: 'index-valuation' },
       { icon: PieChart,        label: 'Sectors',    id: 'sectors'     },
@@ -79,7 +75,7 @@ export const NAV_GROUPS: NavGroup[] = [
     label: 'Top Picks',
     items: [
       { icon: Crosshair,    label: 'Decision Matrix Pro', id: 'decision-matrix' },
-      { icon: Zap,          label: 'Alpha ⚡',            id: 'alpha'         },
+      { icon: Zap,          label: 'Ranked Plans',        id: 'alpha'         },
       { icon: Sparkles,     label: 'Trade Cockpit',       id: 'trade-cockpit' },
       { icon: Radio,        label: 'ET Calls',            id: 'et-calls'      },
     ],
@@ -119,7 +115,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { icon: Target,    label: 'Strategy Builder',     id: 'strategy-builder'      },
       { icon: Layers,    label: 'Signal Intel',         id: 'signal-intelligence'   },
       { icon: BarChart2, label: 'Screener Intel',       id: 'screener-intelligence' },
-      { icon: Zap,       label: 'Early Spotter ⚡',     id: 'early-spotter'         },
+      { icon: Zap,       label: 'Early Spotter',        id: 'early-spotter'         },
       { icon: Zap,       label: "Today's Picks",        id: 'todays-picks'          },
     ],
   },
@@ -181,45 +177,160 @@ export const NAV_GROUPS: NavGroup[] = [
   },
 ];
 
-// The short menu is a second way into the same pages; NAV_GROUPS stays the complete list.
-const SHORT_NAV_IDS = ['alpha', 'stock-intelligence-hub', 'market-command', 'portfolio-tracker', 'signal-report-card', 'watchlist'];
-export const SHORT_NAV_GROUPS: NavGroup[] = [{
-  label: 'Everyday pages',
-  items: SHORT_NAV_IDS.flatMap(id => NAV_GROUPS.flatMap(g => g.items).filter(i => i.id === id)),
-}];
+// The six pages for everyday use sit in the header. NAV_GROUPS stays the complete list, behind "All pages".
+export interface PrimaryNavItem extends NavItem { covers: (group: string, id: string) => boolean; }
+export const PRIMARY_NAV: PrimaryNavItem[] = [
+  { icon: LayoutDashboard, label: 'Today',     id: 'dashboard',              covers: (_, id) => id === 'dashboard' },
+  { icon: Lightbulb,       label: 'Ideas',     id: 'alpha',                  covers: g => g === 'Top Picks' || g === 'Alternative Screens' },
+  { icon: Gauge,           label: 'Markets',   id: 'market-command',         covers: g => g === 'Markets' || g === 'Market Lab' },
+  { icon: ChartCandlestick, label: 'Stocks',   id: 'stock-intelligence-hub', covers: (_, id) => id === 'stock-intelligence-hub' || id === 'details' },
+  { icon: PieChart,        label: 'Portfolio', id: 'portfolio-tracker',      covers: g => g === 'Portfolio' },
+  { icon: History,         label: 'Record',    id: 'signal-report-card',     covers: (_, id) => ['signal-report-card', 'signal-review', 'signal-tracking'].includes(id) },
+];
+const PHONE_NAV_IDS = ['dashboard', 'alpha', 'market-command', 'stock-intelligence-hub'];
 
-type MenuMode = 'short' | 'full';
-const MENU_MODE_KEY = 'sidebarMenu';
-
-// ─── Market Status ────────────────────────────────────────────────────────────
-
-function getMarketStatus() {
-  const now = new Date();
-  const ist = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }));
-  const day = ist.getDay();
-  const totalMins = ist.getHours() * 60 + ist.getMinutes();
-  const openMins  = 9 * 60 + 15;
-  const closeMins = 15 * 60 + 30;
-  const isWeekday = day >= 1 && day <= 5;
-  const isOpen    = isWeekday && totalMins >= openMins && totalMins < closeMins;
-
-  let countdown = '';
-  if (isOpen) {
-    const rem = closeMins - totalMins;
-    countdown = `${Math.floor(rem / 60)}h ${rem % 60}m to close`;
-  } else if (isWeekday && totalMins < openMins) {
-    const rem = openMins - totalMins;
-    countdown = rem < 60 ? `${rem}m to open` : `${Math.floor(rem / 60)}h ${rem % 60}m to open`;
-  } else {
-    const daysAway = day === 6 ? 2 : day === 0 ? 1 : 1;
-    countdown = `Opens ${daysAway === 1 ? 'tomorrow' : 'Monday'} 9:15 AM`;
-  }
-
-  const istTime = ist.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
-  return { isOpen, countdown, istTime };
+export function groupOf(id: string): NavGroup | undefined {
+  return NAV_GROUPS.find(g => g.items.some(i => i.id === id));
+}
+/** The header item to highlight: the one whose own page this is, else the one whose area it belongs to. */
+export function activePrimary(id: string): string | undefined {
+  const group = groupOf(id)?.label ?? '';
+  return (PRIMARY_NAV.find(p => p.id === id)
+    ?? PRIMARY_NAV.find(p => ['dashboard', 'stock-intelligence-hub', 'signal-report-card'].includes(p.id) && p.covers(group, id))
+    ?? PRIMARY_NAV.find(p => p.covers(group, id)))?.id;
 }
 
-// ─── Props ────────────────────────────────────────────────────────────────────
+// ─── Stock search ─────────────────────────────────────────────────────────────
+
+const StockSearch: React.FC<{ stocks: MarketData[]; onSelectStock: (s: string) => void; className?: string; autoFocus?: boolean; onDone?: () => void }> = ({
+  stocks, onSelectStock, className, autoFocus, onDone,
+}) => {
+  const [query, setQuery] = useState('');
+  const [active, setActive] = useState(0);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const listId = React.useId();
+
+  useEffect(() => {
+    if (autoFocus) return;
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement;
+      if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName) && !el.isContentEditable) {
+        e.preventDefault();
+        inputRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [autoFocus]);
+
+  const all = useNseStocks(query.length >= 2);
+  const changes = useMemo(() => new Map(stocks.map(s => [s.symbol, s.changePct ?? null])), [stocks]);
+  const results = useMemo(() => {
+    if (query.length < 2 || !all) return [];
+    const q = query.toLowerCase();
+    const hits = all.filter(s => s.symbol?.toLowerCase().includes(q) || s.name?.toLowerCase().includes(q));
+    const rank = (s: { symbol: string }) => (s.symbol.toLowerCase() === q ? 0 : s.symbol.toLowerCase().startsWith(q) ? 1 : 2);
+    return hits.sort((a, b) => rank(a) - rank(b)).slice(0, 7);
+  }, [query, all]);
+
+  const pick = (symbol: string) => { onSelectStock(symbol); setQuery(''); onDone?.(); };
+
+  return (
+    <div className={cn('relative', className)}>
+      <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none" aria-hidden="true" />
+      <input
+        ref={inputRef}
+        autoFocus={autoFocus}
+        type="search"
+        role="combobox"
+        aria-label="Search any stock"
+        aria-expanded={results.length > 0}
+        aria-controls={listId}
+        placeholder="Search any stock"
+        value={query}
+        onChange={e => { setQuery(e.target.value); setActive(0); }}
+        onBlur={() => setTimeout(() => setQuery(''), 150)}
+        onKeyDown={e => {
+          if (e.key === 'ArrowDown') { e.preventDefault(); setActive(i => Math.min(i + 1, results.length - 1)); }
+          else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(i => Math.max(i - 1, 0)); }
+          else if (e.key === 'Enter' && results[active]) pick(results[active].symbol);
+          else if (e.key === 'Escape') { setQuery(''); inputRef.current?.blur(); onDone?.(); }
+        }}
+        className="v1-input h-10 !pl-9"
+      />
+      {results.length > 0 && (
+        <div id={listId} role="listbox" className="absolute top-full mt-1.5 inset-x-0 min-w-72 glass-strong rounded-lg overflow-hidden z-50">
+          {results.map((s, i) => {
+            const change = changes.get(s.symbol) ?? null;
+            return (
+              <button
+                key={s.symbol} type="button" role="option" aria-selected={i === active}
+                onMouseDown={e => e.preventDefault()} onMouseEnter={() => setActive(i)} onClick={() => pick(s.symbol)}
+                className={cn('w-full min-h-11 px-3 py-2 flex items-center justify-between gap-3 text-left', i === active && 'bg-indigo-950')}
+              >
+                <span className="min-w-0">
+                  <span className="block text-sm font-semibold text-ink">{s.symbol}</span>
+                  <span className="block text-[13px] text-slate-400 truncate">{s.name}</span>
+                </span>
+                {change != null && (
+                  <span className={cn('text-[13px] font-semibold shrink-0', change >= 0 ? 'text-emerald-400' : 'text-rose-400')}>
+                    {change > 0 ? '+' : change < 0 ? '−' : ''}{Math.abs(change).toFixed(2)}%
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+};
+
+// ─── All pages ────────────────────────────────────────────────────────────────
+
+export const AllPages: React.FC<{ activeTab: string; onNavigate: (id: string) => void; onClose: () => void }> = ({ activeTab, onNavigate, onClose }) => {
+  const [filter, setFilter] = useState('');
+  useEscapeKey(true, onClose);
+  const q = filter.trim().toLowerCase();
+  const groups = NAV_GROUPS
+    .map(g => ({ ...g, items: g.items.filter(i => !q || i.label.toLowerCase().includes(q) || g.label.toLowerCase().includes(q)) }))
+    .filter(g => g.items.length > 0);
+  return (
+    <div className="fixed inset-0 z-[60] bg-ink/40 md:p-6" onClick={onClose}>
+      <div
+        role="dialog" aria-modal="true" aria-label="All pages" onClick={e => e.stopPropagation()}
+        className="h-full md:h-auto md:max-h-full max-w-6xl mx-auto bg-white md:rounded-xl flex flex-col overflow-hidden"
+      >
+        <div className="flex items-center gap-3 px-5 md:px-7 pt-5 pb-4 shrink-0">
+          <h2 className="v1-title-section flex-1">All pages</h2>
+          <input autoFocus aria-label="Find a page" placeholder="Find a page" value={filter} onChange={e => setFilter(e.target.value)} className="v1-input h-10 !w-40 sm:!w-64" />
+          <button type="button" aria-label="Close" onClick={onClose} className="v1-btn-ghost w-10 h-10"><X className="w-5 h-5" /></button>
+        </div>
+        <nav aria-label="All pages" className="overflow-y-auto px-5 md:px-7 pb-7 sm:columns-2 lg:columns-4 gap-8">
+          {groups.map(g => (
+            <section key={g.label} className="break-inside-avoid mb-6">
+              <h3 className="text-sm font-bold text-ink pb-1.5 mb-1 border-b border-slate-800">{g.label}</h3>
+              {g.items.map(item => (
+                <button
+                  key={item.id} type="button" aria-current={activeTab === item.id ? 'page' : undefined}
+                  onClick={() => { onNavigate(item.id); onClose(); }}
+                  className={cn('w-full min-h-10 -mx-2 px-2 flex items-center gap-2.5 rounded-md text-left text-sm hover:bg-indigo-950',
+                    activeTab === item.id ? 'bg-indigo-900 font-semibold text-ink' : 'text-slate-300')}
+                >
+                  <item.icon className="w-4 h-4 text-slate-500 shrink-0" aria-hidden="true" />
+                  {item.label}
+                </button>
+              ))}
+            </section>
+          ))}
+          {groups.length === 0 && <p className="text-sm text-slate-400">No page matches “{filter}”.</p>}
+        </nav>
+      </div>
+    </div>
+  );
+};
+
+// ─── Shell ────────────────────────────────────────────────────────────────────
 
 export interface AppShellProps {
   user: FirebaseUser | null;
@@ -230,410 +341,37 @@ export interface AppShellProps {
   onSelectStock: (symbol: string) => void;
   displayIndices: Array<{ name: string; value: number; change: number; isUp: boolean }>;
   onSelectIndexByName: (name: string) => void;
-  /** Timestamp (ms) the live stock quotes were last fetched from the server — drives the "data as of" freshness badge. */
+  /** Timestamp (ms) the live stock quotes were last fetched from the server. */
   dataUpdatedAt?: number;
   children: React.ReactNode;
 }
 
-// ─── Sidebar inner ────────────────────────────────────────────────────────────
+const INDEX_NAMES: Record<string, string> = { 'NIFTY 50': 'Nifty 50', 'NIFTY BANK': 'Bank Nifty', SENSEX: 'Sensex' };
 
-export const SidebarInner = React.memo(function SidebarInner({ collapsed, setCollapsed, menuMode, setMenuMode, activeTab, setActiveTab, user, onLogin, displayIndices, stocks, onSelectStock, closeMobile, dataUpdatedAt }: {
-  collapsed: boolean;
-  setCollapsed: (v: boolean) => void;
-  menuMode: MenuMode;
-  setMenuMode: (m: MenuMode) => void;
-  activeTab: string;
-  setActiveTab: (id: string) => void;
-  user: FirebaseUser | null;
-  onLogin: () => void;
-  displayIndices: AppShellProps['displayIndices'];
-  stocks: MarketData[];
-  onSelectStock: (s: string) => void;
-  closeMobile?: () => void;
-  dataUpdatedAt?: number;
-}) {
-  const [marketStatus, setMarketStatus] = useState(getMarketStatus());
-  const [searchQuery, setSearchQuery]   = useState('');
-  const [showSearch, setShowSearch]     = useState(false);
-  const searchRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    const t = setInterval(() => setMarketStatus(getMarketStatus()), 30000);
-    return () => clearInterval(t);
-  }, []);
-
-  // Recompute the "as of" label every 30s so it reflects elapsed time, not just the fetch timestamp.
-  const [staleTick, setStaleTick] = useState(0);
-  useEffect(() => {
-    const t = setInterval(() => setStaleTick(n => n + 1), 30000);
-    return () => clearInterval(t);
-  }, []);
-  const dataAgeLabel = useMemo(() => {
-    if (!dataUpdatedAt) return null;
-    const ageSec = Math.max(0, Math.round((Date.now() - dataUpdatedAt) / 1000));
-    const stamp = new Date(dataUpdatedAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false });
-    if (ageSec < 60) return `Prices as of ${stamp} · ${ageSec}s ago`;
-    const ageMin = Math.round(ageSec / 60);
-    return `Prices as of ${stamp} · ${ageMin}m ago${ageMin >= 10 ? ' (stale)' : ''}`;
-  }, [dataUpdatedAt, staleTick]);
-
-  // "/" shortcut
-  useEffect(() => {
-    const handler = (e: KeyboardEvent) => {
-      if (e.key === '/' && (e.target as HTMLElement).tagName !== 'INPUT' && (e.target as HTMLElement).tagName !== 'TEXTAREA') {
-        e.preventDefault();
-        setShowSearch(true);
-        setTimeout(() => searchRef.current?.focus(), 50);
-      }
-      if (e.key === 'Escape') { setShowSearch(false); setSearchQuery(''); }
-    };
-    window.addEventListener('keydown', handler);
-    return () => window.removeEventListener('keydown', handler);
-  }, []);
-
-  const stockPriceMap = useMemo(() => {
-    const m = new Map<string, number | null>();
-    for (const s of stocks) m.set(s.symbol, s.changePct ?? null);
-    return m;
-  }, [stocks]);
-
-  const nseStocksData = useNseStocks(searchQuery.length >= 2);
-
-  const searchResults = useMemo(() => {
-    if (searchQuery.length < 2 || !nseStocksData) return [];
-    return nseStocksData
-      .filter(s =>
-        s.symbol?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        s.name?.toLowerCase().includes(searchQuery.toLowerCase()),
-      )
-      .slice(0, 6)
-      .map(s => ({
-        symbol: s.symbol,
-        name: s.name,
-        changePct: stockPriceMap.get(s.symbol) ?? null,
-      }));
-  }, [searchQuery, stockPriceMap, nseStocksData]);
-
-  const handleNav = (id: string) => {
-    setActiveTab(id);
-    closeMobile?.();
-  };
-
-  return (
-    <div className="flex flex-col h-full">
-      {/* Logo row */}
-      <div className="h-14 flex items-center justify-between px-3 border-b border-slate-800/50 shrink-0">
-        <button
-          onClick={() => handleNav('dashboard')}
-          className="flex items-center gap-2 min-w-0"
-        >
-          <div className="w-7 h-7 bg-gradient-to-b from-amber-400 to-amber-600 rounded-md flex items-center justify-center shadow-[0_2px_8px_rgba(217,119,6,0.35)] shrink-0">
-            <TrendingUp className="w-3.5 h-3.5 text-slate-950" />
-          </div>
-          <AnimatePresence initial={false}>
-            {!collapsed && (
-              <motion.span
-                key="logo-text"
-                initial={{ opacity: 0, width: 0 }}
-                animate={{ opacity: 1, width: 'auto' }}
-                exit={{ opacity: 0, width: 0 }}
-                transition={{ duration: 0.18 }}
-                className="text-sm font-black text-slate-200 tracking-wider overflow-hidden whitespace-nowrap"
-                style={{ fontFamily: 'var(--font-display)' }}
-              >
-                BHARAT<span className="text-amber-400">STOCK</span>
-              </motion.span>
-            )}
-          </AnimatePresence>
-        </button>
-
-        {!collapsed && (
-          <button
-            onClick={() => setCollapsed(true)}
-            className="p-1 rounded-md text-slate-400 hover:text-slate-300 hover:bg-slate-900/50 transition-all shrink-0"
-          >
-            <ChevronLeft className="w-4 h-4" />
-          </button>
-        )}
-      </div>
-
-      {/* Market status chip */}
-      <div className="mx-2.5 mt-2.5 shrink-0">
-        <div className={cn(
-          'rounded-lg border px-2.5 py-2 flex items-center gap-2 transition-colors',
-          marketStatus.isOpen
-            ? 'bg-emerald-50 border-emerald-200'
-            : 'bg-slate-900/50 border-slate-800/50',
-        )}>
-          <div className={cn(
-            'w-1.5 h-1.5 rounded-full shrink-0',
-            marketStatus.isOpen ? 'bg-emerald-400 animate-pulse' : 'bg-slate-400',
-          )} />
-          <AnimatePresence initial={false}>
-            {!collapsed && (
-              <motion.div
-                key="status-text"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                className="overflow-hidden min-w-0"
-              >
-                <p className={cn('text-[10px] font-black font-display uppercase tracking-widest leading-none', marketStatus.isOpen ? 'text-emerald-400' : 'text-slate-400')}>
-                  NSE {marketStatus.isOpen ? 'LIVE' : 'CLOSED'}
-                </p>
-                <p className="text-[9px] text-slate-400 mt-0.5 leading-none truncate">{marketStatus.countdown}</p>
-                {dataAgeLabel && (
-                  <p className="text-[8px] text-slate-500 mt-0.5 leading-none truncate" title="Backend polls live quotes every 5 minutes">
-                    {dataAgeLabel}
-                  </p>
-                )}
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-      </div>
-
-      {/* Search */}
-      <AnimatePresence initial={false}>
-        {!collapsed && (
-          <motion.div
-            key="search"
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            className="mx-2.5 mt-2 relative shrink-0"
-          >
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3 h-3 text-slate-400 pointer-events-none" />
-            <input
-              ref={searchRef}
-              type="text"
-              placeholder="Search stocks…  /"
-              value={searchQuery}
-              onChange={e => { setSearchQuery(e.target.value); setShowSearch(true); }}
-              onFocus={() => setShowSearch(true)}
-              className="w-full bg-slate-950/60 border border-white/[0.08] rounded-lg py-1.5 pl-7 pr-3 text-[11px] text-slate-200 placeholder:text-slate-500 focus:outline-none focus:border-indigo-500/30 focus:ring-1 focus:ring-indigo-500/20 transition-all shadow-[inset_0_1px_2px_rgba(0,0,0,0.3)]"
-            />
-            {showSearch && searchResults.length > 0 && (
-              <>
-                <div className="fixed inset-0 z-10" onClick={() => { setShowSearch(false); setSearchQuery(''); }} />
-                <div className="absolute top-full mt-1 left-0 right-0 glass-strong border border-slate-800/50 rounded-xl overflow-hidden shadow-2xl z-20">
-                  {searchResults.map(s => (
-                    <button
-                      key={s.symbol}
-                      onClick={() => { onSelectStock(s.symbol); setSearchQuery(''); setShowSearch(false); closeMobile?.(); }}
-                      className="w-full px-3 py-2.5 hover:bg-indigo-50/50 flex items-center justify-between transition-colors border-b border-slate-800 last:border-0"
-                    >
-                      <div className="text-left min-w-0">
-                        <div className="text-[11px] font-bold text-slate-200">{s.symbol}</div>
-                        <div className="text-[9px] text-slate-400 truncate">{s.name}</div>
-                      </div>
-                      <span className={cn('text-[10px] font-bold tabular-nums shrink-0 ml-2', s.changePct == null ? 'text-slate-500' : s.changePct >= 0 ? 'text-emerald-400' : 'text-rose-400')}>
-                        {s.changePct == null ? '—' : `${s.changePct > 0 ? '+' : ''}${s.changePct.toFixed(2)}%`}
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              </>
-            )}
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Divider */}
-      <div className="mx-2.5 mt-2 border-t border-slate-800/50 shrink-0" />
-
-      {!collapsed && (
-        <div role="group" aria-label="Menu size" className="mx-2.5 mt-2 p-0.5 flex shrink-0 rounded-lg border border-slate-800/50 bg-slate-900/50">
-          {(['short', 'full'] as const).map(mode => (
-            <button
-              key={mode}
-              aria-pressed={menuMode === mode}
-              onClick={() => setMenuMode(mode)}
-              className={cn(
-                'flex-1 py-1.5 rounded-md text-[11px] font-semibold transition-colors',
-                menuMode === mode ? 'bg-indigo-500/10 text-amber-400' : 'text-slate-400 hover:text-slate-300',
-              )}
-            >
-              {mode === 'short' ? 'Short menu' : 'Full menu'}
-            </button>
-          ))}
-        </div>
-      )}
-
-      {/* Nav */}
-      <nav aria-label="Main" className="flex-1 overflow-y-auto py-1 px-2 space-y-px" style={{ scrollbarWidth: 'none' }}>
-        {(menuMode === 'short' ? SHORT_NAV_GROUPS : NAV_GROUPS).map(group => (
-          <div key={group.label}>
-            <AnimatePresence initial={false}>
-              {!collapsed && (
-                <motion.p
-                  key={`hdr-${group.label}`}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  className="px-2 pt-3 pb-1 text-[9px] font-black uppercase tracking-[0.15em] text-slate-400"
-                >
-                  {group.label}
-                </motion.p>
-              )}
-            </AnimatePresence>
-            {collapsed && <div className="my-1 mx-1 border-t border-slate-800/50" />}
-
-            {group.items
-              .map(item => {
-                const active = activeTab === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    onClick={() => handleNav(item.id)}
-                    title={collapsed ? item.label : undefined}
-                    className={cn(
-                      'relative w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-left transition-all duration-100 group',
-                      active
-                        ? 'bg-indigo-500/10 text-amber-400 font-bold'
-                        : 'text-slate-400 hover:text-slate-900 hover:bg-slate-900/40',
-                      collapsed ? 'justify-center' : '',
-                    )}
-                  >
-                    {active && (
-                      <span className="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-4 bg-indigo-500 rounded-r-full" />
-                    )}
-                    <item.icon className={cn('w-4 h-4 shrink-0', active ? 'text-amber-400' : '')} />
-                    <AnimatePresence initial={false}>
-                      {!collapsed && (
-                        <motion.span
-                          key={`lbl-${item.id}`}
-                          initial={{ opacity: 0, width: 0 }}
-                          animate={{ opacity: 1, width: 'auto' }}
-                          exit={{ opacity: 0, width: 0 }}
-                          transition={{ duration: 0.15 }}
-                          className="text-[12px] font-semibold whitespace-nowrap overflow-hidden"
-                        >
-                          {item.label}
-                        </motion.span>
-                      )}
-                    </AnimatePresence>
-                    {/* Tooltip when collapsed */}
-                    {collapsed && (
-                      <span className="absolute left-full ml-2 px-2 py-1 bg-slate-900 border border-slate-850/10 text-white text-[10px] font-bold rounded-md whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50 shadow-xl">
-                        {item.label}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-          </div>
-        ))}
-      </nav>
-
-      {/* Bottom: mini index strip + user */}
-      <div className="shrink-0 border-t border-slate-800/50">
-        <AnimatePresence initial={false}>
-          {!collapsed && displayIndices.length > 0 && (
-            <motion.div
-              key="indices"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="px-3 py-2 space-y-1"
-            >
-              {displayIndices.slice(0, 3).map(idx => (
-                <div key={idx.name} className="flex items-center justify-between">
-                  <span className="text-[9px] text-slate-400 font-display uppercase tracking-wide truncate max-w-[80px]">{idx.name}</span>
-                  <div className="flex items-center gap-1 shrink-0">
-                    <span className="text-[9px] font-bold text-slate-400 tabular-nums">{idx.value.toLocaleString('en-IN')}</span>
-                    <span className={cn('text-[8px] font-bold', idx.isUp ? 'text-emerald-400' : 'text-rose-400')}>
-                      {idx.isUp ? '+' : ''}{idx.change.toFixed(2)}%
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        <div className={cn('px-3 py-3 flex items-center gap-2.5', collapsed ? 'flex-col' : '')}>
-          {user ? (
-            <>
-              <img
-                src={user.photoURL || ''}
-                alt="avatar"
-                className="w-7 h-7 rounded-full border border-slate-850 shrink-0"
-              />
-              <AnimatePresence initial={false}>
-                {!collapsed && (
-                  <motion.div
-                    key="user-info"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    className="min-w-0 overflow-hidden"
-                  >
-                    <p className="text-[10px] font-bold text-slate-200 truncate">{user.displayName}</p>
-                    <p className="text-[9px] text-slate-400 truncate">{user.email}</p>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </>
-          ) : (
-            <button
-              onClick={onLogin}
-              className={cn(
-                'flex items-center gap-1.5 bg-amber-500 hover:bg-amber-400 text-black font-black text-[11px] rounded-lg transition-all shadow-[0_0_10px_rgba(245,158,11,0.25)] hover:shadow-[0_0_14px_rgba(245,158,11,0.4)]',
-                collapsed ? 'p-2 justify-center w-full' : 'px-3 py-1.5 w-full',
-              )}
-            >
-              <LogIn className="w-3.5 h-3.5 shrink-0" />
-              {!collapsed && <span>Sign In</span>}
-            </button>
-          )}
-        </div>
-
-        {collapsed && (
-          <div className="pb-2 flex justify-center">
-            <button
-              onClick={() => setCollapsed(false)}
-              className="p-1.5 rounded-md text-slate-400 hover:text-slate-300 hover:bg-slate-900/50 transition-all"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-});
-
-// ─── AppShell (exported) ──────────────────────────────────────────────────────
+/** Scrolls only the row itself, never the page, so the current page's name is always in view. */
+function showInRow(el: HTMLElement | null) {
+  const row = el?.parentElement;
+  if (el && row) row.scrollLeft = el.offsetLeft - row.offsetLeft - (row.clientWidth - el.clientWidth) / 2;
+}
 
 export const AppShell: React.FC<AppShellProps> = ({
   user, onLogin, activeTab, setActiveTab,
   stocks, onSelectStock, displayIndices, onSelectIndexByName, dataUpdatedAt, children,
 }) => {
-  const [collapsed, setCollapsed]     = useState(false);
-  const [mobileOpen, setMobileOpen]   = useState(false);
-  const [menuMode, setMenuModeState]  = useState<MenuMode>(() => (localStorage.getItem(MENU_MODE_KEY) === 'short' ? 'short' : 'full'));
-  const setMenuMode = React.useCallback((mode: MenuMode) => {
-    localStorage.setItem(MENU_MODE_KEY, mode);
-    setMenuModeState(mode);
-  }, []);
-  // Escape closes the mobile drawer. Shared hook (src/lib/a11y.tsx) so this cannot drift
-  // between the four shells the way chrome fixes have here before.
-  const closeMobile = React.useCallback(() => setMobileOpen(false), []);
-  useEscapeKey(mobileOpen, closeMobile);
+  const [allPagesOpen, setAllPagesOpen] = useState(false);
+  const [phoneSearch, setPhoneSearch] = useState(false);
+  const opener = React.useRef<HTMLElement | null>(null);
+  const openAllPages = (e: React.MouseEvent<HTMLElement>) => { opener.current = e.currentTarget; setAllPagesOpen(true); };
+  const closeAllPages = React.useCallback(() => { setAllPagesOpen(false); opener.current?.focus(); }, []);
 
-  const allNavItems = NAV_GROUPS.flatMap(g => g.items);
-  const activeLabel = allNavItems.find(i => i.id === activeTab)?.label ?? '';
-  const ActiveIcon  = allNavItems.find(i => i.id === activeTab)?.icon;
-
-  const sidebarProps = {
-    collapsed, setCollapsed, menuMode, setMenuMode, activeTab, setActiveTab,
-    user, onLogin, displayIndices, stocks, onSelectStock, dataUpdatedAt,
-  };
+  const primary = activePrimary(activeTab);
+  // Today and the stock pages stand alone; elsewhere the second row holds the neighbouring pages.
+  const group = primary === 'dashboard' || primary === 'stock-intelligence-hub' ? undefined : groupOf(activeTab);
+  const siblings = group?.items.filter(i => i.id === primary || !PRIMARY_NAV.some(p => p.id === i.id)) ?? [];
 
   const [toastMessage, setToastMessage] = useState<any>(null);
   const wsUrl = import.meta.env.VITE_WS_URL || 'ws://localhost:3000/signals';
-  const { lastMessage, isConnected } = useWebSocket({ url: wsUrl });
+  const { lastMessage } = useWebSocket({ url: wsUrl });
 
   useEffect(() => {
     if (!lastMessage) return;
@@ -654,142 +392,108 @@ export const AppShell: React.FC<AppShellProps> = ({
   }, [toastMessage]);
 
   return (
-    // v6-root (v6-theme.css, imported above): bridges v5/v6-origin pages' --v5-*/--v6-* CSS
-    // variables onto v1's own color values -- the exact same wrapping V6Shell itself uses --
-    // harmlessly redundant with index.css's global body background for every other page.
-    <div className="v6-root flex h-screen overflow-hidden bg-transparent text-slate-200">
+    <div className="v6-root min-h-screen flex flex-col pb-16 md:pb-0">
       <SkipLink />
-      {/* ── Desktop sidebar ── */}
-      <motion.aside
-        animate={{ width: collapsed ? 60 : 232 }}
-        transition={{ duration: 0.2, ease: 'easeInOut' }}
-        className="hidden md:flex flex-col h-full glass border-r border-white/[0.06] shrink-0 overflow-hidden z-20 shadow-sm"
-      >
-        <SidebarInner {...sidebarProps} />
-      </motion.aside>
-
-      {/* ── Mobile sidebar overlay ── */}
-      <AnimatePresence>
-        {mobileOpen && (
-          <>
-            <motion.div
-              key="overlay"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="fixed inset-0 bg-slate-900/30 backdrop-blur-sm z-30 md:hidden"
-              onClick={() => setMobileOpen(false)}
-              aria-hidden="true"
-            />
-            <motion.aside
-              key="mobile-sidebar"
-              initial={{ x: -240 }}
-              animate={{ x: 0 }}
-              exit={{ x: -240 }}
-              transition={{ duration: 0.2, ease: 'easeOut' }}
-              className="fixed left-0 top-0 h-full w-56 glass-strong border-r border-slate-800/50 z-40 flex flex-col md:hidden shadow-2xl"
-            >
-              <SidebarInner {...sidebarProps} collapsed={false} closeMobile={() => setMobileOpen(false)} />
-            </motion.aside>
-          </>
-        )}
-      </AnimatePresence>
-
-      {/* ── Content area ── */}
-      <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
-        {/* Top bar */}
-        <header className="h-11 border-b border-white/[0.06] bg-[#0a0c11]/70 backdrop-blur-md flex items-center px-4 gap-3 shrink-0 z-10">
-          {/* Mobile hamburger */}
-          <button
-            onClick={() => setMobileOpen(true)}
-            className="md:hidden p-1.5 rounded-md text-slate-400 hover:text-slate-200 hover:bg-slate-900/50"
-          >
-            <Menu className="w-4 h-4" />
+      <header className="sticky top-0 z-40 bg-white border-b border-slate-800">
+        <div className="max-w-[1440px] mx-auto h-16 px-4 md:px-8 flex items-center gap-3 lg:gap-6">
+          <button type="button" onClick={() => setActiveTab('dashboard')} className="text-[19px] font-bold text-ink shrink-0" style={{ letterSpacing: '-0.02em' }}>
+            Bharat Stock
           </button>
-
-          {/* Page breadcrumb */}
-          <div className="flex items-center gap-1.5 min-w-0">
-            <span className="text-[9px] font-black uppercase tracking-[0.2em] text-slate-400 hidden sm:block"
-              style={{ fontFamily: 'var(--font-display)' }}>
-              BHARAT STOCK
-            </span>
-            {activeLabel && (
-              <>
-                <span className="text-slate-300 hidden sm:block">/</span>
-                {ActiveIcon && <ActiveIcon className="w-3 h-3 text-amber-400 shrink-0" />}
-                <span className="text-[11px] font-black text-amber-400 font-display uppercase tracking-wide truncate"
-                  style={{ fontFamily: 'var(--font-display)' }}>
-                  {activeLabel}
-                </span>
-              </>
-            )}
-          </div>
-
-          <div className="flex-1" />
-
-          {/* Index strip */}
-          <div className="hidden lg:flex items-center gap-5 mr-2">
-            {displayIndices.map(idx => (
+          <nav aria-label="Main" className="hidden md:flex items-center gap-0.5 flex-1 min-w-0">
+            {PRIMARY_NAV.map(item => (
               <button
-                key={idx.name}
-                onClick={() => onSelectIndexByName(idx.name)}
-                className="flex items-center gap-1.5 group"
+                key={item.id} type="button" onClick={() => setActiveTab(item.id)}
+                aria-current={primary === item.id ? 'page' : undefined}
+                className={cn('min-h-10 px-2.5 lg:px-3.5 rounded-lg text-[15px] transition-colors',
+                  primary === item.id ? 'bg-indigo-900 font-bold text-ink' : 'font-medium text-slate-200 hover:bg-indigo-950')}
               >
-                <span className="text-[9px] text-slate-400 font-display uppercase tracking-wider group-hover:text-slate-300 transition-colors">
-                  {idx.name.replace('NIFTY BANK', 'BANKNIFTY').replace('NIFTY 50', 'NIFTY50').replace('SENSEX', 'SENSEX')}
-                </span>
-                <span className="text-[11px] font-bold text-slate-300 tabular-nums">{idx.value.toLocaleString('en-IN')}</span>
-                <span className={cn('text-[9px] font-bold flex items-center', idx.isUp ? 'text-emerald-400' : 'text-rose-400')}>
-                  {idx.isUp ? <ArrowUpRight className="w-3 h-3" /> : <ArrowDownRight className="w-3 h-3" />}
-                  {Math.abs(idx.change).toFixed(2)}%
-                </span>
+                {item.label}
               </button>
             ))}
-          </div>
-
-          {/* Live dot */}
-          <div className="flex items-center gap-1.5 bg-slate-900/60 border border-slate-800/50 rounded-md px-2 py-1 shrink-0">
-            <div className={cn(
-              'w-1.5 h-1.5 rounded-full',
-              getMarketStatus().isOpen ? 'bg-emerald-400 animate-pulse' : 'bg-slate-400',
-            )} />
-            <span className="text-[9px] font-black font-display uppercase tracking-wider text-slate-400">
-              {getMarketStatus().isOpen ? 'LIVE' : 'CLOSED'}
-            </span>
-          </div>
-
-        </header>
-
-        {/* Scrollable content */}
-        <main id={MAIN_CONTENT_ID} tabIndex={-1} className="flex-1 overflow-y-auto">
-          {children}
-        </main>
-      </div>
-
-      {/* Global Floating Toast */}
-      {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 animate-in slide-in-from-bottom-5 fade-in duration-300">
-          <div className="p-4 bg-indigo-900/90 border border-indigo-500/50 shadow-[0_0_20px_rgba(79,70,229,0.3)] backdrop-blur-md rounded-2xl flex items-center justify-between w-80">
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-indigo-500/20 rounded-full">
-                <Radio className="w-5 h-5 text-indigo-400 animate-pulse" />
-              </div>
-              <div>
-                <h4 className="text-xs font-black text-slate-200 font-display uppercase tracking-wider font-data">
-                  {alertText(toastMessage).title}
-                </h4>
-                <p className="text-[10px] text-indigo-200 mt-0.5 leading-snug">
-                  {alertText(toastMessage).body}
-                </p>
-              </div>
-            </div>
-            <button
-              onClick={() => setToastMessage(null)}
-              className="p-1 hover:bg-white/10 rounded-full transition-colors self-start -mt-1 -mr-1"
-            >
-              <X className="w-3 h-3 text-slate-400" />
+          </nav>
+          <div className="flex-1 md:hidden" />
+          <StockSearch stocks={stocks} onSelectStock={onSelectStock} className="hidden lg:block w-60" />
+          <button type="button" aria-label="Search any stock" onClick={() => setPhoneSearch(v => !v)} className="v1-btn-ghost lg:!hidden w-10 h-10"><Search className="w-5 h-5" /></button>
+          <button type="button" aria-label="Watchlist" title="Watchlist" onClick={() => setActiveTab('watchlist')} className="v1-btn-ghost w-10 h-10 shrink-0"><Star className="w-5 h-5" /></button>
+          <AlertPreferencesToggle />
+          <button type="button" onClick={openAllPages} aria-haspopup="dialog" className="hidden md:flex min-h-10 px-2 items-center text-[15px] font-medium text-slate-400 hover:text-ink whitespace-nowrap">All pages</button>
+          {user ? (
+            <button type="button" onClick={() => setActiveTab('profile')} title={user.displayName ?? 'My profile'} className="shrink-0">
+              <img src={user.photoURL || ''} alt="My profile" className="w-8 h-8 rounded-full bg-slate-800" />
             </button>
+          ) : (
+            <button type="button" onClick={onLogin} className="v1-btn-secondary shrink-0 whitespace-nowrap">Sign in</button>
+          )}
+        </div>
+        {phoneSearch && (
+          <div className="lg:hidden px-4 md:px-8 pb-3">
+            <StockSearch stocks={stocks} onSelectStock={onSelectStock} autoFocus onDone={() => setPhoneSearch(false)} />
           </div>
+        )}
+      </header>
+
+      {group && (
+        <div className="border-b border-slate-800 bg-slate-900">
+          <div className="max-w-[1440px] mx-auto px-4 md:px-8 flex items-center gap-6">
+            <nav aria-label={`${group.label} pages`} className="flex-1 min-w-0 flex gap-5 overflow-x-auto hide-scrollbar">
+              {siblings.map(item => (
+                <button
+                  key={item.id} type="button" onClick={() => setActiveTab(item.id)}
+                  aria-current={activeTab === item.id ? 'page' : undefined}
+                  ref={activeTab === item.id ? showInRow : undefined}
+                  className={cn('min-h-11 text-sm whitespace-nowrap border-b-2',
+                    activeTab === item.id ? 'border-indigo-500 font-semibold text-ink' : 'border-transparent text-slate-400 hover:text-ink')}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </nav>
+            <div className={cn('hidden items-center gap-5 shrink-0', siblings.length <= 9 && 'xl:flex')}>
+              {displayIndices.map(idx => (
+                <button key={idx.name} type="button" onClick={() => onSelectIndexByName(idx.name)} className="text-[13px] text-slate-400 hover:text-ink">
+                  {INDEX_NAMES[idx.name] ?? idx.name}{' '}
+                  <span className="font-semibold text-ink">{idx.value.toLocaleString('en-IN')}</span>{' '}
+                  <span className={cn('font-semibold', idx.isUp ? 'text-emerald-400' : 'text-rose-400')}>{idx.isUp ? '+' : '−'}{Math.abs(idx.change).toFixed(2)}%</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      <main id={MAIN_CONTENT_ID} tabIndex={-1} className="flex-1 min-w-0 focus:outline-none">
+        {children}
+      </main>
+
+      <footer className="max-w-[1440px] w-full mx-auto px-4 md:px-8 pb-6 flex flex-wrap gap-x-6 gap-y-1 text-[13px] text-slate-500">
+        <PriceFreshnessBadge updatedAt={dataUpdatedAt} label="Prices fetched" thresholdMs={10 * 60_000} className="!text-[13px]" />
+        <span>Rankings are unproven research, not advice or a forecast.</span>
+      </footer>
+
+      <nav aria-label="Main" className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-800 grid grid-cols-5" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
+        {PRIMARY_NAV.filter(i => PHONE_NAV_IDS.includes(i.id)).map(item => (
+          <button
+            key={item.id} type="button" onClick={() => setActiveTab(item.id)} aria-current={primary === item.id ? 'page' : undefined}
+            className={cn('min-h-14 flex flex-col items-center justify-center gap-0.5 text-[13px]', primary === item.id ? 'font-bold text-indigo-400' : 'font-medium text-slate-400')}
+          >
+            <item.icon className="w-5 h-5" aria-hidden="true" />{item.label}
+          </button>
+        ))}
+        <button type="button" onClick={openAllPages} aria-haspopup="dialog" className="min-h-14 flex flex-col items-center justify-center gap-0.5 text-[13px] font-medium text-slate-400">
+          <LayoutGrid className="w-5 h-5" aria-hidden="true" />More
+        </button>
+      </nav>
+
+      {allPagesOpen && <AllPages activeTab={activeTab} onNavigate={setActiveTab} onClose={closeAllPages} />}
+
+      {toastMessage && (
+        <div role="status" className="fixed bottom-20 md:bottom-6 right-4 md:right-6 z-50 w-80 glass-strong rounded-lg p-4 flex items-start gap-3">
+          <Radio className="w-5 h-5 text-indigo-400 shrink-0 mt-0.5" aria-hidden="true" />
+          <div className="flex-1 min-w-0">
+            <h2 className="text-sm font-bold text-ink">{alertText(toastMessage).title}</h2>
+            <p className="text-[13px] text-slate-400 mt-0.5">{alertText(toastMessage).body}</p>
+          </div>
+          <button type="button" aria-label="Dismiss" onClick={() => setToastMessage(null)} className="v1-btn-ghost -mt-1 -mr-1"><X className="w-4 h-4" /></button>
         </div>
       )}
 

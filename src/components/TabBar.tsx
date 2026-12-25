@@ -86,7 +86,7 @@ export const TabBar: React.FC<TabBarProps> = ({
             {isActive && variant !== 'pills' && variant !== 'sewing' && (
               <motion.div
                 layoutId="bsi-tab-underline"
-                className="absolute bottom-0 left-0 right-0 h-2 bg-[var(--bsi-accent)] rounded-t"
+                className="absolute bottom-0 left-0 right-0 h-0.5 bg-[var(--bsi-accent)] rounded-t"
                 initial={{ scaleX: 0 }}
                 animate={{ scaleX: 1 }}
                 exit={{ scaleX: 0 }}

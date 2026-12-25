@@ -38,7 +38,7 @@ export const BreadthDonut: React.FC<{ ex?: string }> = ({ ex = 'N' }) => {
   return (
     <div className="glass rounded-xl px-4 py-2 border border-[var(--v6-border)] flex flex-col items-center justify-center shrink-0">
       <svg width={140} height={100} viewBox="0 0 140 100">
-        <path d={arcPath(1, R)} fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth={10} strokeLinecap="round" />
+        <path d={arcPath(1, R)} fill="none" stroke="rgba(19,33,43,0.06)" strokeWidth={10} strokeLinecap="round" />
         <motion.path
           d={arcPath(ratio, R)}
           fill="none"
@@ -52,11 +52,11 @@ export const BreadthDonut: React.FC<{ ex?: string }> = ({ ex = 'N' }) => {
         <text x={cx} y={cy - 4} textAnchor="middle" className="v6-mono" style={{ fontSize: 18, fontWeight: 700, fill: 'var(--v6-ink)' }}>
           {Math.round(ratio * 100)}%
         </text>
-        <text x={cx} y={cy + 13} textAnchor="middle" className="v6-title" style={{ fontSize: 9, fill: 'var(--v6-faint)' }}>
-          BREADTH
+        <text x={cx} y={cy + 13} textAnchor="middle" className="v6-title" style={{ fontSize: 11, fill: 'var(--v6-faint)' }}>
+          Breadth
         </text>
-        <text x={12} y={95} className="v6-mono" style={{ fontSize: 9, fill: 'var(--v6-negative)' }}>{declines}↓</text>
-        <text x={110} y={95} className="v6-mono" style={{ fontSize: 9, fill: 'var(--v6-positive)' }}>{advances}↑</text>
+        <text x={12} y={95} className="v6-mono" style={{ fontSize: 11, fill: 'var(--v6-negative)' }}>{declines}↓</text>
+        <text x={110} y={95} className="v6-mono" style={{ fontSize: 11, fill: 'var(--v6-positive)' }}>{advances}↑</text>
       </svg>
     </div>
   );
