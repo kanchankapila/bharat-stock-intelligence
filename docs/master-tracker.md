@@ -4,12 +4,12 @@
 > A read-only view of [audit-findings.md](./audit-findings.md), the only backlog. Close items there
 > (date + evidence, see `.claude/rules/findings-ledger.md`), then rebuild. Nothing here owns state.
 
-Ledger: 484 rows, **185 open**, 299 closed. Source: `docs/audit-findings.md`.
+Ledger: 487 rows, **187 open**, 300 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
 | Needs a user decision | 45 |
-| Deploy-pending (restart / migration needed) | 27 |
+| Deploy-pending (restart / migration needed) | 29 |
 | Calendar-blocked (waiting on elapsed time) | 53 |
 | Depends on another row | 7 |
 | Evidence / measurement required | 38 |
@@ -88,7 +88,7 @@ Ledger: 484 rows, **185 open**, 299 closed. Source: `docs/audit-findings.md`.
 | AF-20261224-91 | 2026-12-24 | FIX | data-integrity / et-15m-open-and-close-exchanged | Open, needs a user decision (the regrade). `passes()` now rejects an exchanged session and one with under 70% of the exchange volume, and ET is no longer a default source. Upstox was checked on 63 random days no repair… | 2026-12-28 |
 | AF-20261225-20 | 2026-12-25 | INVESTIGATE | scoring / builder-optimizer-applies-weights | Needs a user decision: which of the three. Nothing changed. Recheck: 2026-12-29. | 2026-12-29 |
 
-### Deploy-pending (restart / migration needed) (27)
+### Deploy-pending (restart / migration needed) (29)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -107,7 +107,6 @@ Ledger: 484 rows, **185 open**, 299 closed. Source: `docs/audit-findings.md`.
 | AF-20261222-30 | 2026-12-22 | FIX | jobs / intraday-ranker-does-not-wait-for-its-bars | DEPLOY-PENDING (AF-20261126-10 graded 2026-12-24, so its inputs are free to change): fixed on a branch 2026-12-22 (the ranker waits up to 8 minutes after the slot for the fetch that started in its own cycle, then ranks… | 2026-12-28 |
 | AF-20261222-25 | 2026-12-22 | FIX | frontend / buy-levels-beside-a-sell-call | Fixed 2026-12-22 (Claude). No entry, stop or target is given when the canonical call is Sell or Strong Sell. On branch `claude/project-thread-a07y85`; DEPLOY-PENDING until merged and `bharat-server` restarted. Close aft… | 2026-12-23 |
 | AF-20261222-26 | 2026-12-22 | FIX | data-correctness / nan-return-counted-as-a-win | Rechecked 2026-12-23: calendar-blocked. `/live-screener` shows no NaN. The newest stored backtest is still from before the fix (2026-12-20), and Friday 2026-12-25 is a holiday, so the next backtest is due 2027-01-01. Re… | 2027-01-02 |
-| AF-20261222-53 | 2026-12-22 | EASY | ui / pages-wired-to-fields-the-api-never-sends | Frontend fixes live through Vite. Server part deployed 2026-12-22 18:45 IST (main 6a9b5d94, `pm2 restart bharat-server`): production `getTrendlyneFnoHeatmap` returns 224 rows for the stock expiry (it returned 0 on NIFTY… | 2026-12-26 |
 | AF-20261223-33 | 2026-12-23 | FIX | frontend / split-shown-as-gap-down | DEPLOY-PENDING (laptop update; the job starts the script fresh, no restart): writer half fixed 2026-12-24, after AF-20261126-10 was graded. `preopen_fetcher.py` leaves the gap empty on a split or bonus ex-date from the… | 2027-01-08 |
 | AF-20261224-60 | 2026-12-24 | FIX | performance / data-quality-sweep-takes-the-free-memory | Fix built 2026-12-24 (Claude); DEPLOY-PENDING until `bharat-server` restarts on it. The owner chose to reuse passes. The 12:25 IST sweep on 24 Dec, read from `pg_stat_statements` before and after, read about 5.7 GB. The… | 2026-12-26 |
 | AF-20261224-61 | 2026-12-24 | FIX | data-integrity / nifty-basis-is-not-a-futures-price | DEPLOY-PENDING (the script is read fresh by its job, so it is live once the live folder has it). Now uses NSE `nse50_fut`: future and index from the same row, next contract on expiry day, and nothing when NSE gives no p… | 2026-12-28 |
@@ -121,6 +120,7 @@ Ledger: 484 rows, **185 open**, 299 closed. Source: `docs/audit-findings.md`.
 | AF-20261225-10 | 2026-12-25 | FIX | jobs / holiday-ranking-does-not-wait-for-its-inputs | DEPLOY-PENDING: built 2026-12-25, needs a merge and a `bharat-server` restart. The holiday ranking now waits, up to 2.5 h, for the `ml-daily-ops` run of its own batch. Proof to collect: the next weekday holiday, ranking… | 2027-01-27 |
 | AF-20261225-07 | 2026-12-25 | FIX | data-integrity / iv-hv-ratio-empty-and-hidden | The NaN half is live (the script is read fresh); the step now runs after the stock IV pass, DEPLOY-PENDING (`bharat-server` restart). Run by hand on 2026-12-25 for 12-24: 224 ratios, 0 NaN (0 and 2,308 before). The rati… | 2026-12-29 |
 | AF-20261225-11 | 2026-12-25 | FIX | frontend / bars-and-units-that-were-not-data | Fixed on the redesign branch: the first bar is removed, the second is drawn only with a real range, and the Stock page divides by 1e7. No stored data is involved. DEPLOY-PENDING: live when the laptop pulls main and `npm… | 2027-01-02 |
+| AF-20261225-23 | 2026-12-25 | FIX | frontend / holiday-shown-as-market-open | Fixed: `getMarketSession` returns the exchange's own status (`isMarketOpen`) and `useMarketOpen` reads it, with the weekday clock only until it arrives. The full search box now starts at 1,280 px and the top menu at 1,0… | 2027-01-02 |
 
 ### Calendar-blocked (waiting on elapsed time) (53)
 
@@ -176,9 +176,9 @@ Ledger: 484 rows, **185 open**, 299 closed. Source: `docs/audit-findings.md`.
 | AF-20261224-80 | 2026-12-24 | FIX | agents / morning-alpha-credits-passing-mentions | Live since the 2026-12-24 15:35:14 IST `bharat-server` restart on 8679706c (health 200); calendar-blocked until the next Morning Alpha run. Tested on the live version: 39 pytest and 38 vitest passed; on the old code the… | 2026-12-28 |
 | AF-20261225-02 | 2026-12-25 | EVIDENCE | measurement / forward-paper-test-10-session-liquid-buys | Calendar-blocked. `liquid_hold_shadow.py` rules are frozen in `app_settings` (`liquid_hold_shadow_protocol`, 2026-12-25 03:04 IST); the nightly step and `liquid-hold-shadow-freshness` went live with the `bharat-server`… | 2027-01-18 |
 | AF-20261225-08 | 2026-12-25 | FIX | data-sources / yahoo-ticker-map-names-that-do-not-exist | Fixed: the three entries are gone, so each stock is asked for under its own ticker; live for spawned runs. Calendar-blocked: close when the next scheduled gap-fill logs no FSN.NS. Recheck: 2026-12-29 | 2026-12-29 |
-| AF-20261225-13 | 2026-12-25 | ACCEPT | security / lightgbm-crafted-model-file | Open, calendar-blocked: 4.7.0 is the newest release and no fixed one exists. Not reachable here today: we load only models we trained, and no code in `src/server`, `scripts`, `backend-python/app` or `bharat_alpha/src` a… | 2027-01-25 |
 | AF-20261225-21 | 2026-12-25 | FIX | ml / confluence-trainer-reads-todays-ranks | Fixed: the trainer reads `quant_scores_history` strictly before the signal date (history from 2026-08-12, older rows take the default 50). Live on the next nightly `--train`, no restart needed. Calendar-blocked: honest… | 2026-12-30 |
 | AF-20261225-22 | 2026-12-25 | FIX | ml / ensemble-trainer-reads-todays-sector-earnings | Fixed: the three training queries select NULL for these figures, so a retrain drops or ignores the four features until a history table exists; scoring uses each saved model's own feature list. A `fetched_at` cut-off was… | 2026-12-30 |
+| AF-20261225-13 | 2026-12-25 | ACCEPT | security / lightgbm-crafted-model-file | Open, calendar-blocked: 4.7.0 is the newest release and no fixed one exists. Not reachable here today: we load only models we trained, and no code in `src/server`, `scripts`, `backend-python/app` or `bharat_alpha/src` a… | 2027-01-25 |
 
 ### Depends on another row (7)
 
@@ -308,6 +308,7 @@ Documents that cite ledger IDs. “Open” counts rows still open in the ledger.
 | [audits/2026-12-20-bonus-announcement-older-data-preregistration.md](./audits/2026-12-20-bonus-announcement-older-data-preregistration.md) | 1 | 0 |  |
 | [audits/2026-12-20-new-strategy-tests-preregistration.md](./audits/2026-12-20-new-strategy-tests-preregistration.md) | 1 | 0 |  |
 | [audits/2026-12-22-learned-signal-weights-preregistration.md](./audits/2026-12-22-learned-signal-weights-preregistration.md) | 1 | 0 |  |
+| [audits/2026-12-24-technical-score-replay-preregistration.md](./audits/2026-12-24-technical-score-replay-preregistration.md) | 1 | 0 |  |
 | [DATA_SOURCE_INTEGRATION_GUIDE.md](./DATA_SOURCE_INTEGRATION_GUIDE.md) | 1 | 0 |  |
 | [INGESTION_PIPELINE.md](./INGESTION_PIPELINE.md) | 3 | 0 |  |
 | [recurring-bugs-history.md](./recurring-bugs-history.md) | 2 | 0 |  |

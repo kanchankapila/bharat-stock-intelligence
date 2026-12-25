@@ -24,7 +24,7 @@ const FnOHeatmap: React.FC<{ onSelectStock: (s: string) => void }> = ({ onSelect
       </div>
 
       {stocks.length > 0 ? (
-        <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-10 lg:grid-cols-12 gap-1">
+        <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-10 lg:grid-cols-12 gap-1 overflow-x-clip">
           {stocks.map((s: any, idx: number) => (
             <motion.div
               key={idx}
