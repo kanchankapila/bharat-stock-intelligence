@@ -32,28 +32,51 @@ import { readFileSync } from 'node:fs';
 
 const unquoted = cmd => cmd.replace(/"[^"]*"|'[^']*'/g, '""');
 
+// 2026-12-25: matching a mention filed a script that ran vitest, and named 'vitest|pytest' in a process
+// filter, as a passing full pytest run. So find where the shell launches a runner: first word of a
+// command, after env assignments and launchers. An unknown launcher is not a run; add it here.
+const LAUNCHER = /^(if|then|do|else|while|until|time|exec|env|nohup|cross-env|npx|pnpm|yarn|uv|run|timeout|!|\{|\d+[smh]?|-\S+|[\w:$]+=\S*|\$\{?\w+\}?|(\S*[\\/])?(node|python[\d.]*)(\.exe)?)$/;
+const RUNNER = /^(?:\S*[\\/])?(?:(vitest)(?:\.mjs|\.cmd)?|(pytest)(?:\.exe)?|(pytest_memory_guard\.py))$/;
+
+/** Test runners a command really launches: [{ kind, args }]. */
+function launches(cmd) {
+  const flat = cmd
+    .replace(/<<-?\s*(['"]?)(\w+)\1([^\n]*)\n[\s\S]*?(?:\n\s*\2\b|$)/g, '$3\n')
+    .replace(/[\\`]\r?\n/g, ' ')
+    .replace(/(\b(?:ba|z)?sh|\b(?:powershell|pwsh)(?:\.exe)?)((?:\s+-\w+)*)\s+(["'])([\s\S]*?)\3/g, '$1$2;$4;')
+    .replace(/"(?:\\"|[^"])*"|'[^']*'/g, q => q.slice(1, -1).replace(/[\s|;&()<>]/g, '_') || '_')
+    .replace(/[\d*&]?>>?\s*&?[^\s;|&)]+/g, ' ');
+  return flat.split(/[|;&\n()]/).flatMap(part => {
+    const words = part.trim().split(/\s+/);
+    const i = words.findIndex(w => !LAUNCHER.test(w));
+    if (words[i] === 'npm') {
+      const j = words[i + 1] === 'run' ? i + 2 : i + 1;
+      return words[j] === 'test' ? [{ kind: 'vitest', args: words.slice(j + 1) }] : [];
+    }
+    const m = RUNNER.exec(words[i] ?? '');
+    if (!m) return [];
+    // The memory guard always runs the whole gate; paths passed to it are added, not substituted.
+    return [{ kind: m[1] ?? 'pytest', args: m[3] ? [] : words.slice(i + 1) }];
+  });
+}
+
 /** Which verification a shell command counts as, or null. */
 export function classify(cmd) {
-  if (/\bpytest\b/.test(cmd) && !/--collect-only|--co\b/.test(cmd)) return 'pytest';
-  if (/\bvitest\b|\bnpm (run )?test\b/.test(cmd)) return 'vitest';
+  const runs = launches(cmd);
+  if (runs.some(r => r.kind === 'pytest' && !r.args.some(x => /^(--collect-only|--co)$/.test(x)))) return 'pytest';
+  if (runs.some(r => r.kind === 'vitest')) return 'vitest';
   const bare = unquoted(cmd);
   if (/tsc\s+--noEmit|\bnpm run lint\b/.test(bare)) return 'tsc';
   if (/factor_backtest\.py\b/.test(bare) && !/\s(--help|-h)\b/.test(bare)) return 'backtest';
   return null;
 }
 
-/** True when a test command selects part of the suite. A directory is still a full run for pytest. */
+/** True when any run in the command selects part of the suite. A directory is still a full run for pytest. */
 export function isNarrow(kind, cmd) {
-  if (kind === 'pytest') {
-    const args = cmd.split(/\bpytest\b/).pop().split(/[|;&>\n]/)[0];
-    return /\.py\b|::|\s-(k|m)\b|--lf\b|--last-failed\b/.test(args);
-  }
-  if (kind === 'vitest') {
-    const args = cmd.split(/\bvitest\b|\bnpm (?:run )?test\b/).pop().split(/[|;&\n]|\d?>/)[0].trim().split(/\s+/);
-    return args.some((a, i) => /^(-t|--testNamePattern|--changed)/.test(a)
-      || (a && a !== 'run' && !a.startsWith('-') && !/^(--project|--reporter|--config|-c|--pool)$/.test(args[i - 1] ?? '')));
-  }
-  return false;
+  return launches(cmd).filter(r => r.kind === kind).some(({ args }) => kind === 'pytest'
+    ? /\.py\b|::|(^|\s)-(k|m)\b|--lf\b|--last-failed\b|(^|\s)\$/.test(args.join(' '))
+    : args.some((x, i) => /^(-t|--testNamePattern|--changed|--config|-c)/.test(x)
+      || (x !== 'run' && !x.startsWith('-') && !/^(--project|--reporter|--pool)$/.test(args[i - 1] ?? ''))));
 }
 
 // Exit status is not enough: `pytest | tail` exits 0 on a red suite.

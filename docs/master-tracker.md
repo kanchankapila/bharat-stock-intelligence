@@ -4,7 +4,7 @@
 > A read-only view of [audit-findings.md](./audit-findings.md), the only backlog. Close items there
 > (date + evidence, see `.claude/rules/findings-ledger.md`), then rebuild. Nothing here owns state.
 
-Ledger: 499 rows, **192 open**, 307 closed. Source: `docs/audit-findings.md`.
+Ledger: 500 rows, **192 open**, 308 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|

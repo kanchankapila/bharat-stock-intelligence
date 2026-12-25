@@ -206,6 +206,39 @@ describe('a run counts only when it shows a pass, after the last edit, on the wh
     expect(['npx vitest run src/a.test.ts', 'npx vitest run -t foo', 'npm test -- scripts'].map(c => isNarrow('vitest', c))).toEqual([true, true, true]);
     expect([FULL, `${FULL} | tee out.py`, ONE, 'pytest -k foo'].map(c => isNarrow('pytest', c))).toEqual([false, false, true, true]);
   });
+
+  // 2026-12-25: a script that waited on other suites, then ran vitest, was filed as a passing full pytest run.
+  it('reads the runner the shell launches, not a mention of one', () => {
+    const wait = [
+      "n=$(powershell -NoProfile -Command \"@(ps | ? { \\$_.CommandLine -match 'vitest|pytest' }).Count\")",
+      '[ "$n" = 0 ] || exit 4',
+      'PGTEST_DB=x npx vitest run > "C:/tmp/vitest.log" 2>&1; rc=$?',
+      'echo "vitest exit $rc"; grep -aE "Tests " C:/tmp/vitest.log; exit $rc',
+    ].join('\n');
+    expect(classify(wait)).toBe('vitest');
+    expect(isNarrow('vitest', wait)).toBe(false);
+    expect(verdict(edit('a'), run('b', wait, 'started'), run('c', 'gh run view 1 --log', '5297 passed, 317 skipped in 486.29s'))).toMatch(/no passing run/);
+    for (const cmd of ['grep -rn pytest docs', 'cat vitest.log', "ps | grep 'vitest|pytest'", 'pip install pytest', 'echo running pytest',
+      "cat > t.py <<'EOF'\nimport pytest\npytest\nEOF", '# npx vitest run']) expect(classify(cmd), cmd).toBeNull();
+  });
+
+  it('cannot be told a partial run was full by a later mention or a line break', () => {
+    expect(['npx vitest run a.test.ts; echo "npx vitest run"', 'npx vitest run \\\n  a.test.ts', 'npx vitest run "a.test.ts"', 'npx vitest run; npx vitest run a.test.ts',
+      'npx vitest run --config vitest.terminal.config.ts', 'npx vitest run --config=other.ts']
+      .map(c => isNarrow('vitest', c))).toEqual([true, true, true, true, true, true]);
+    expect(['python -m pytest a.py; echo "pytest src"', 'python -m pytest \\\n  tests/a.py', 'python -m pytest -k "a or b"', 'python -m pytest -q $(cat files.txt)']
+      .map(c => isNarrow('pytest', c))).toEqual([true, true, true, true]);
+  });
+
+  it('recognises the ways this repo launches the suites', () => {
+    for (const cmd of ['$PY -m pytest src', 'A=1 B=2 timeout 590 backend-python/venv/Scripts/python.exe -m pytest src -q', '& "C:/a b/python.exe" -m pytest src',
+      'cd x && (python -m pytest src)', 'out=$(pytest src)', 'if python -m pytest src; then echo ok; fi', 'python scripts/pytest_memory_guard.py']) {
+      expect([classify(cmd), isNarrow('pytest', cmd)], cmd).toEqual(['pytest', false]);
+    }
+    for (const cmd of ['npx --no-install vitest run', 'node node_modules/vitest/vitest.mjs run', "$env:PGTEST_DB='x'; npx vitest run", 'npm run test', 'bash -c "npx vitest run"', 'npx vitest run 2>&1 > vitest.log']) {
+      expect([classify(cmd), isNarrow('vitest', cmd)], cmd).toEqual(['vitest', false]);
+    }
+  });
 });
 
 describe('which files a session changed', () => {
