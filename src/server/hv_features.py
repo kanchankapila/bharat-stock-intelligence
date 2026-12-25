@@ -223,7 +223,8 @@ def run(only_date: str | None = None, only_symbol: str | None = None) -> int:
     )
 
     def _f(v):
-        return float(v) if v is not None else None
+        # NaN, not None, is what pandas hands back for a missing value; stored, it reads as data (AF-20261225-07).
+        return None if pd.isna(v) else float(v)
 
     update_params = [
         (
