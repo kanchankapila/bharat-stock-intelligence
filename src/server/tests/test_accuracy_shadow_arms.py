@@ -263,3 +263,85 @@ def test_weight_regime_agrees_with_the_ranker_for_every_label():
                                                         _CRASH_VIX_FLOOR=R._CRASH_VIX_FLOOR), label)
             got = A.weight_regime(pd.Series([label]), _runs("2026-12-18 22:30"), pd.Series([v], index=["2026-12-18"]))
             assert got.iat[0] == ranker, (label, v)
+
+
+# -- live_* arms: the published score rebuilt exactly, with one thing changed (signal rescue 2026-12-25) --
+
+LIVE_ARMS = ("live_raw_ml", "live_red_flag_label_only", "live_momentum_merged", "live_no_volume")
+
+
+def _live_session(n=60, seed=5, day="2026-12-01", regime="BULL"):
+    """One session whose unified_score is the ranker's own build: confluence + technical, then the recorded penalties."""
+    import unified_ranker as R
+    rng = np.random.default_rng(seed)
+    p = _slot_session(n, seed).assign(session=pd.Timestamp(day), regime=regime, ml_score=50.0)
+    p["technical_score"] = pd.Series(_normalize_to_100(dict(enumerate(rng.integers(0, 5, n).astype(float))))).values
+    p["pen_quality"], p["pen_crowding"] = rng.choice([1.0, 0.85], n), 1.0
+    p["pen_red_flag"], p["pen_high_vol"] = np.arange(n) % 5 == 0, np.arange(n) % 7 == 0
+    p["raw_ml"] = rng.normal(55, 4.3, n)
+    eng = {e: dict(enumerate(p[f"{e}_score"])) for e in ("confluence", "technical")}
+    p["unified_score"] = [round(R._blend({e: eng[e][i] for e in eng}, set(eng), R.REGIME_WEIGHTS[regime])
+                                * p.pen_quality[i] * (R.RED_FLAG_VETO_MULT if p.pen_red_flag[i] else 1)
+                                * (R.HIGH_VOL_VETO_MULT if p.pen_high_vol[i] else 1), 2) for i in range(n)]
+    return p
+
+
+def test_live_replay_with_nothing_changed_is_the_published_score():
+    p = _live_session()
+    assert (A.live_replay(p) - p["unified_score"]).abs().max() < 0.011
+
+
+def test_red_flag_label_only_undoes_only_the_halving():
+    p = _live_session()
+    got, red = A.live_red_flag_label_only(p), p["pen_red_flag"]
+    assert red.any() and np.allclose(got[red], 2 * p["unified_score"][red], atol=0.021)
+    assert np.allclose(got[~red], p["unified_score"][~red], atol=0.011)
+
+
+def test_raw_ml_enters_at_its_live_weight_and_keeps_the_penalties():
+    p = _live_session()
+    w = REGIME_WEIGHTS["BULL"]
+    ml = pd.Series(_normalize_to_100(dict(enumerate(p["raw_ml"]))))
+    blend = (w["ml"] * ml + w["confluence"] * p["confluence_score"] + w["technical"] * p["technical_score"]) / \
+        (w["ml"] + w["confluence"] + w["technical"])
+    mult = p["pen_quality"] * np.where(p["pen_red_flag"], .5, 1) * np.where(p["pen_high_vol"], .7, 1)
+    assert np.allclose(A.live_raw_ml(p), blend * mult)
+
+
+def test_raw_ml_flatter_than_the_live_floor_is_dropped_as_the_ranker_would():
+    p = _live_session()
+    p["raw_ml"] = 50 + (p["raw_ml"] - 55) / 10
+    assert np.allclose(A.live_raw_ml(p), A.live_replay(p))
+
+
+def test_raw_ml_is_blank_for_a_session_without_point_in_time_probabilities():
+    p = _live_session()
+    p.loc[p.index[: len(p) // 2], "raw_ml"] = np.nan                    # half the session was re-scored after the call
+    assert A.live_raw_ml(p).isna().all()
+
+
+def test_slot_arms_change_only_their_slot():
+    p = _live_session()
+    pct = lambda s: pd.Series(_normalize_to_100(dict(enumerate(s)))).values
+    no_vol = p.assign(confluence_score=pct(p.cs_trend + p.cs_sector + p.cs_fund))
+    merged = p.assign(confluence_score=pct((p.cs_trend + p.cs_sector * 15 / 8) / 2 + p.cs_vol + p.cs_fund))
+    assert np.allclose(A.live_no_volume(p), A.live_replay(no_vol, check=False))
+    assert np.allclose(A.live_momentum_merged(p), A.live_replay(merged, check=False))
+    assert not np.allclose(A.live_no_volume(p), A.live_replay(p))
+
+
+def test_live_arms_are_blank_where_the_published_score_cannot_be_rebuilt_and_leave_other_sessions_alone():
+    a, b = _live_session(seed=5), _live_session(seed=6, day="2026-12-02")
+    b["unified_score"] = b["unified_score"].to_numpy()[::-1]
+    out = A.arm_scores(pd.concat([a, b], ignore_index=True), vol=pd.Series(1.0, index=range(len(a) + len(b))))
+    for arm in LIVE_ARMS:
+        assert out[arm][: len(a)].notna().all() and out[arm][len(a):].isna().all(), arm
+
+
+def test_live_arms_are_blank_before_penalties_were_recorded_and_do_not_touch_the_existing_arms():
+    p = _live_session()
+    bare = p.drop(columns=["pen_quality", "pen_red_flag", "pen_high_vol", "pen_crowding", "raw_ml"])
+    vol = pd.Series(np.linspace(0, 1, len(p)), index=p.index)
+    old, new = A.arm_scores(bare, vol=vol), A.arm_scores(p, vol=vol)
+    assert old[list(LIVE_ARMS)].isna().all().all() and new[list(LIVE_ARMS)].notna().all().all()
+    pd.testing.assert_frame_equal(old.drop(columns=list(LIVE_ARMS)), new.drop(columns=list(LIVE_ARMS)))
