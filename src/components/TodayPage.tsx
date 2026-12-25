@@ -5,6 +5,7 @@ import { cn } from '../lib/utils';
 import { deriveCallState, type ForwardTestReport, type PlanLedger } from '../lib/callState';
 import { marketFindings, marketHeadline, summariseMoves } from '../lib/findings';
 import { isNseMarketOpen, marketHoursRefetchInterval } from '../lib/timeFormat';
+import { useMarketOpen } from '../lib/useMarketOpen';
 import type { MarketData } from '../services/marketService';
 import { C, ChartPanel, Legend, PanelState, signedPct } from './charts/kit';
 import { FlowBars, IndexChart, MoneyMap, MoveHistogram, PlanBar, RecordChart, RotationMap, Sparkline, inr, type RotationPoint } from './charts/market';
@@ -24,6 +25,14 @@ export function parseVolume(v: unknown): number | null {
   const m = /^([\d.,]+)\s*([KMB]|L|Cr)?$/i.exec(String(v ?? '').trim());
   if (!m) return null;
   return parseFloat(m[1].replace(/,/g, '')) * ({ K: 1e3, M: 1e6, B: 1e9, L: 1e5, CR: 1e7 }[(m[2] ?? '').toUpperCase()] ?? 1);
+}
+
+/** `inHours` is the weekday clock: closed inside those hours means a holiday. */
+export function sessionLine(open: boolean, inHours: boolean, asOf?: string | null): string {
+  if (open) return 'The market is open, and prices refresh every five minutes.';
+  const close = asOf ? `Close of ${longDate(asOf, true)}.` : null;
+  if (inHours) return close ? `The market is closed today. ${close}` : 'The market is closed today.';
+  return close ?? 'The market is closed.';
 }
 
 /** The index history can end a session behind the latest stored close; add that close rather than draw a short line. */
@@ -105,6 +114,7 @@ function RecordPanel() {
 export default function TodayPage({ stocks, onSelectStock, onSelectIndex }: {
   stocks: MarketData[]; onSelectStock: (symbol: string) => void; onSelectIndex: (id: string, name: string) => void;
 }) {
+  const marketOpen = useMarketOpen();
   const { data: indices } = trpc.getAllIndices.useQuery();
   const { data: ohlc, isLoading: ohlcLoading, isError: ohlcError } = trpc.getOHLCData.useQuery({ symbol: 'in;NSX', dur: '1Y' }, DAILY);
   const { data: pulse } = trpc.getMarketPulse.useQuery(undefined, DAILY);
@@ -159,7 +169,7 @@ export default function TodayPage({ stocks, onSelectStock, onSelectIndex }: {
         <div>
           <h1 className="v1-title-page">{marketHeadline(nifty?.change, moves)}</h1>
           <p className="mt-1.5 text-[15px] text-slate-400">
-            {isNseMarketOpen() ? 'The market is open, and prices refresh every five minutes.' : pulse?.regimeAsOf ? `Close of ${longDate(pulse.regimeAsOf, true)}.` : 'The market is closed.'}
+            {sessionLine(marketOpen, isNseMarketOpen(), pulse?.regimeAsOf)}
           </p>
         </div>
         <Link to="/dashboard?view=full" className="text-sm font-semibold text-indigo-400 hover:underline min-h-10 inline-flex items-center">Full dashboard</Link>
