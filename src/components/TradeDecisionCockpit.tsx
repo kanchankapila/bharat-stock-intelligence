@@ -409,7 +409,7 @@ export const TradeDecisionCockpit: React.FC<{ onSelectStock: (symbol: string) =>
                     <Activity className="w-3 h-3" /> Sector Performance
                   </p>
                   <div className="space-y-1.5">
-                    {sectors.slice(0, 7).map((s: any, i: number) => {
+                    {sectors.slice(0, 10).map((s: any, i: number) => {
                       const chg = s.change ?? s.changePct ?? s.pChange ?? s.mcapPerChange ?? 0;
                       const pct = Math.abs(chg);
                       return (

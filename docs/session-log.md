@@ -13376,6 +13376,12 @@ PR 174 took `strategy-optimizer` and `backtest-optimizer` off the schedule but l
 - `deploy-and-verify` still said browser files go live on save; with `SERVE_FRONTEND=build` they need `npm run web:release`.
 - Hiding 26 skills on the laptop cut the starting prompt by under 1%, because the skill list has a size cap. Memory is the real cost: the claude-mem plugin held about 1 GB of a 23.5 GB machine with 0.7 GB free.
 
+## 2026-12-24 (Claude, cloud) - is a wrong input hiding an edge?
+
+- No single fault explains the missing edge. Five faults in the score's inputs are in AF-20261224-110 to -114; four are fixed, none is live yet.
+- A lookback bound must cover the longest pattern in the file, not the longest average: 300 days silenced both 52-week patterns for five months and nothing reported it.
+- `technical_signals.signal_score` = 0 means no pattern, a weak or bearish one, or an open recommendation. Whether separating them helps is a frozen replay: `docs/audits/2026-12-24-technical-score-replay-preregistration.md`.
+- `measurement.md` pointed the bonus and split trial at a closed row; it is AF-20261220-19.
 ## 2026-12-24 (Claude, cloud) - short menu
 
 - The sidebar has a Short menu / Full menu switch (`SHORT_NAV_GROUPS` in `AppShell.tsx`), remembered per browser. The full menu is unchanged and stays the default; `NAV_GROUPS` stays the one complete page list.
@@ -13437,3 +13443,10 @@ PR 174 took `strategy-optimizer` and `backtest-optimizer` off the schedule but l
 
 - The home page fix came from PR 225; this session's parallel version was dropped in the merge, keeping only a router test for `getMarketSession` (AF-20261225-23, closed).
 - `bharat-server` restarted once, 15:38:30 IST, with 0 active jobs in 82 queues. The exchange status and the page were read back live.
+
+## 2026-12-25 (Claude) - first score replay invalid, two more score inputs corrected (PR 215)
+
+- The replay of 2026-12-24 ran once and was INVALID: `BASE` matched 46.6% of the 509 stored scores that are not both zero. 208 of 272 misses were the script's own fault (15-session skip, live rows use 5).
+- The diagnosis found two live faults: put-call ratios scored at any age (AF-20261225-30) and re-fetched old news counted as recent (AF-20261225-31). Both are fixed on the branch, not merged.
+- A second protocol asks only whether the corrections do harm. Agreement with the stored scores is checked first, and the script reads no return under 90%.
+- Second replay, one run: 93.8% agreement, `FIX` passes the no-harm rule (blend IC +0.0016 at 5 sessions). Not an edge. Its checks also found the news average filled forward for up to 120 days (AF-20261225-32), fixed on the same branch.

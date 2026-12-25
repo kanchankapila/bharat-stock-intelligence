@@ -201,15 +201,14 @@ export const SmartMoneyPage: React.FC<SmartMoneyPageProps> = ({ onSelectStock })
   ];
 
   const renderDealRow = (deal: any, i: number) => {
-    const chg = parseFloat(deal.pChange || deal.percentChange || 0);
     return (
       <motion.tr
         key={i}
         initial={{ opacity: 0, x: -8 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ delay: i * 0.03 }}
-        className="border-b border-slate-800/20 hover:bg-slate-700/20 cursor-pointer"
-        onClick={() => onSelectStock?.(deal.symbol || deal.scId)}
+        className={cn('border-b border-slate-800/20 hover:bg-slate-700/20', deal.symbol && 'cursor-pointer')}
+        onClick={() => deal.symbol && onSelectStock?.(deal.symbol)}
       >
         <td className="py-2.5 px-3">
           <div className="text-xs font-bold text-slate-100">{deal.companyName || deal.company || deal.symbol}</div>
@@ -221,9 +220,8 @@ export const SmartMoneyPage: React.FC<SmartMoneyPageProps> = ({ onSelectStock })
         </td>
         <td className="py-2.5 px-3 text-xs text-slate-400 text-right">{deal.dealDate || deal.date || '—'}</td>
         <td className="py-2.5 px-3 text-right">
-          <span className={cn('text-xs font-bold', chg >= 0 ? 'text-emerald-400' : 'text-rose-400')}>
-            {chg >= 0 ? '+' : ''}{chg.toFixed(2)}%
-          </span>
+          <div className="text-xs font-data text-slate-200">{deal.price > 0 ? `₹${deal.price.toLocaleString('en-IN', { maximumFractionDigits: 2 })}` : '—'}</div>
+          {deal.pctOfCompany != null && <div className="text-[11px] text-slate-500">{deal.pctOfCompany}% of the company</div>}
         </td>
       </motion.tr>
     );
@@ -287,7 +285,7 @@ export const SmartMoneyPage: React.FC<SmartMoneyPageProps> = ({ onSelectStock })
                   <th className="text-left py-2.5 px-3 text-xs font-semibold text-slate-400">Party</th>
                   <th className="text-right py-2.5 px-3 text-xs font-semibold text-slate-400">Deal Value</th>
                   <th className="text-right py-2.5 px-3 text-xs font-semibold text-slate-400">Date</th>
-                  <th className="text-right py-2.5 px-3 text-xs font-semibold text-slate-400">Chg%</th>
+                  <th className="text-right py-2.5 px-3 text-xs font-semibold text-slate-400">Deal price</th>
                 </tr>
               </thead>
               <tbody>

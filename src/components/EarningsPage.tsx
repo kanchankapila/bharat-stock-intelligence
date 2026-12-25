@@ -13,6 +13,11 @@ interface EarningsPageProps {
 
 type EarningsTab = 'today' | 'calendar' | 'beatmiss' | 'shockers';
 
+const STATUS_LABEL: Record<string, string> = { beat: 'Up', miss: 'Down', neutral: 'Flat' };
+
+const fmtGrowth = (v: number | null) =>
+  v == null ? '—' : `${v >= 0 ? '+' : ''}${v.toLocaleString('en-IN', { maximumFractionDigits: 1 })}%`;
+
 const EARNINGS_TABS: { key: EarningsTab; label: string; icon: React.ElementType }[] = [
   { key: 'today',    label: "Today's Results", icon: Zap       },
   { key: 'calendar', label: 'Calendar',         icon: Calendar  },
@@ -44,7 +49,7 @@ export const EarningsPage: React.FC<EarningsPageProps> = ({ onSelectStock }) => 
   const priceShockerList: any[] = (d?.priceShockers?.data?.list || []).filter((item: any) => searchSymbol ? (item.symbol || '').toUpperCase().includes(searchSymbol.toUpperCase()) : true);
   const actualEstimateList: any[] = (d?.actualEstimate?.data?.list || []).filter((item: any) => searchSymbol ? (item.symbol || '').toUpperCase().includes(searchSymbol.toUpperCase()) : true);
 
-  const beatMissData = rapidBPList.slice(0, 12).map((item: any) => ({
+  const beatMissData = rapidBPList.filter((item: any) => item.estimate != null).slice(0, 12).map((item: any) => ({
     name: item.companyShortName || item.symbol || (item.companyName || '').slice(0, 8),
     actual: parseFloat(item.actual || item.actualGrowth || 0),
     estimate: parseFloat(item.estimate || item.estimateGrowth || 0),
@@ -60,7 +65,7 @@ export const EarningsPage: React.FC<EarningsPageProps> = ({ onSelectStock }) => 
       <div className="v1-header">
         <div className="v1-header-left">
           <h1 className="v1-title-page">Earnings Tracker</h1>
-          <p className="text-sm text-slate-400">Q-results, beat/miss analysis and price shockers</p>
+          <p className="text-sm text-slate-400">Quarterly results, growth and price shockers</p>
         </div>
         <div className="v1-header-actions">
           <div className="relative">
@@ -92,9 +97,8 @@ export const EarningsPage: React.FC<EarningsPageProps> = ({ onSelectStock }) => 
         <div className="v1-grid-4">
           {[
             { label: 'Reporting Today',  value: dashboard.totalResults || dashboard.todayCount || '—', cardClass: 'v1-stat-pill' },
-            { label: 'Beat Estimates',   value: dashboard.beat || '—',                                  cardClass: 'v1-stat-pill v1-stat-pill-up' },
-            { label: 'Missed Estimates', value: dashboard.miss || dashboard.missed || '—',              cardClass: 'v1-stat-pill v1-stat-pill-down' },
-            { label: 'In Line',          value: dashboard.inline || dashboard.neutral || '—',           cardClass: 'v1-stat-pill v1-stat-pill-neutral' },
+            { label: 'Up on the year',   value: dashboard.beat || '—',                                  cardClass: 'v1-stat-pill v1-stat-pill-up' },
+            { label: 'Down on the year', value: dashboard.miss || dashboard.missed || '—',              cardClass: 'v1-stat-pill v1-stat-pill-down' },
           ].map((card, i) => (
             <div key={i} className={card.cardClass}>
               <div className="v1-data-value">{card.value}</div>
@@ -128,15 +132,15 @@ export const EarningsPage: React.FC<EarningsPageProps> = ({ onSelectStock }) => 
             <table className="w-full">
               <thead className="bg-slate-900/60">
                 <tr>
-                  {['Company', 'Revenue', 'Net Profit', 'YoY Revenue', 'YoY Profit', 'Status'].map(h => (
+                  {['Company', 'Revenue', 'Net Profit', 'YoY Revenue', 'YoY Profit', 'Profit trend'].map(h => (
                     <th key={h} className="text-left py-2.5 px-3 text-xs font-semibold text-slate-400 whitespace-nowrap">{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {earningsList.slice(0, 25).map((item: any, i: number) => {
-                  const revGrowth = parseFloat(item.revGrowth || item.revenueGrowth || 0);
-                  const profitGrowth = parseFloat(item.netProfitGrowth || item.profitGrowth || 0);
+                  const revGrowth: number | null = item.revGrowth ?? null;
+                  const profitGrowth: number | null = item.netProfitGrowth ?? null;
                   return (
                     <motion.tr
                       key={i}
@@ -153,13 +157,13 @@ export const EarningsPage: React.FC<EarningsPageProps> = ({ onSelectStock }) => 
                       <td className="py-2.5 px-3 text-xs text-slate-300">₹{item.revenue || item.sales || '—'}Cr</td>
                       <td className="py-2.5 px-3 text-xs text-slate-300">₹{item.netProfit || item.profit || '—'}Cr</td>
                       <td className="py-2.5 px-3">
-                        <span className={cn('text-xs font-bold', revGrowth >= 0 ? 'text-emerald-400' : 'text-rose-400')}>
-                          {revGrowth >= 0 ? '+' : ''}{revGrowth.toFixed(1)}%
+                        <span className={cn('text-xs font-bold', revGrowth == null ? 'text-slate-400' : revGrowth >= 0 ? 'text-emerald-400' : 'text-rose-400')}>
+                          {fmtGrowth(revGrowth)}
                         </span>
                       </td>
                       <td className="py-2.5 px-3">
-                        <span className={cn('text-xs font-bold', profitGrowth >= 0 ? 'text-emerald-400' : 'text-rose-400')}>
-                          {profitGrowth >= 0 ? '+' : ''}{profitGrowth.toFixed(1)}%
+                        <span className={cn('text-xs font-bold', profitGrowth == null ? 'text-slate-400' : profitGrowth >= 0 ? 'text-emerald-400' : 'text-rose-400')}>
+                          {fmtGrowth(profitGrowth)}
                         </span>
                       </td>
                       <td className="py-2.5 px-3">
@@ -168,7 +172,7 @@ export const EarningsPage: React.FC<EarningsPageProps> = ({ onSelectStock }) => 
                           item.resultStatus === 'miss' ? 'bg-rose-500/20 text-rose-400' :
                           'bg-slate-800 text-slate-300'
                         )}>
-                          {item.resultStatus || '—'}
+                          {STATUS_LABEL[item.resultStatus] ?? '—'}
                         </span>
                       </td>
                     </motion.tr>
@@ -201,6 +205,10 @@ export const EarningsPage: React.FC<EarningsPageProps> = ({ onSelectStock }) => 
             </div>
           ))}
         </div>
+      )}
+
+      {activeTab === 'beatmiss' && beatMissData.length === 0 && (
+        <div className="v1-card p-6 text-center text-sm text-slate-400">No result has both an actual and an estimate to compare right now.</div>
       )}
 
       {activeTab === 'beatmiss' && beatMissData.length > 0 && (
