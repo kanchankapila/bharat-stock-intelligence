@@ -13396,6 +13396,13 @@ PR 174 took `strategy-optimizer` and `backtest-optimizer` off the schedule but l
 - A trading holiday's early batch ranked 39 minutes before `ml-daily-ops` finished; it now waits for that run (AF-20261225-10, deploy-pending). A wait keyed to evening cron slots protects nothing that is dispatched in the morning.
 - The read-only comparison scripts of AF-20261224-110 to -114 are on `main` ahead of the fixes they test, because the laptop keeps one project folder. No live score changed.
 
+## 2026-12-22 (Claude) - agents read the data dictionary
+
+- The ontology tools fall back to the per-table data dictionary (`src/server/ontology/dictionary/*.json`): `describe()`, `data_card_text()`, `search_ontology` (kind `table`) and `python -m ontology card <table>` now answer for every live table, not only the 87 with a card. Purpose and caveats come first so they survive the chatbot's 3,200-character budget.
+- 16 new tables documented (CMOTS, Equisense, orderflow, Trendlyne sector, NSE symbol-ISIN and others); the as-of guardrail now names the `semantic.*` views and asks for a symbol and date filter.
+- Deployed: chatbot and engine-worker restarted 2026-12-22 18:37 IST, read back live through `/mcp/decision-tools`. Full pytest 5,144 passed, 0 failed; CI green (AF-20261222-71, closed).
+- Fixed in passing: another session's uncommitted `morning_alpha` edit had left a syntax error in `market_intelligence_mcp.py` that broke 4 test files.
+
 ## 2026-12-25 (Claude, cloud) - "Clear" redesign of the website
 
 - The owner picked "A. Clear" from three previews. Light look, six-item top menu with "All pages", rebuilt Today (`/`) and Stock pages, and the same look on every other page. `DESIGN.md` is rewritten; the previous home page is at `/dashboard?view=full`.
