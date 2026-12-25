@@ -204,7 +204,7 @@ export async function syncEtMarketstatsScreeners(timeframeFilter?: 'intraday' | 
     }
   }
 
-  // 75-118k metric rows a day that no code reads back: keep a week (AF-20261220-16, AF-20261225-30).
+  // 75-118k metric rows a day that no code reads back: keep a week (AF-20261220-16, AF-20261225-60).
   if (synced > 0) {
     // BSE rows stored before the filter survive in screeners the failed-scrape guard or retirement skips (AF-20261209-20).
     await dbRun(`DELETE FROM et_marketstats_screener_stocks WHERE exchange_id = '47'`);

@@ -1,4 +1,4 @@
-// AF-20261225-30: each of these repeats the leading columns of a primary key or unique constraint, or had no
+// AF-20261225-60: each of these repeats the leading columns of a primary key or unique constraint, or had no
 // reader in the code or the live counters. Together about 0.7 GB. CONCURRENTLY, so no page or job waits.
 const INDEXES = [
   ['idx_marketsmojo_technical_history_symbol',
