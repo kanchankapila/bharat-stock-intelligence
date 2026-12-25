@@ -410,14 +410,19 @@ export const marketRouter = router({
     .query(async ({ input }) => {
       const cacheKey = `market:sector-perf:${JSON.stringify(input ?? {})}`;
       return fetchWithCache(cacheKey, async () => {
-        const data = await fetchSectorPerformance(input);
-        if (data && data.success === 1 && data.data) {
-          return data.data.map((s: any) => {
+        // The vendor's list is either the best or the worst sectors; without a type, show both ends.
+        const lists = await Promise.all((input?.type || input?.indexId ? [input] : [{ ...input, type: 'top' as const }, { ...input, type: 'under' as const }]).map(o => fetchSectorPerformance(o)));
+        const rows = lists.flatMap((d: any) => (d?.success === 1 && d.data) || []);
+        if (rows.length) {
+          const seen = new Set<string>();
+          return rows.flatMap((s: any) => {
             const name = s.sectorName || s.sector || 'Unknown';
-            const rawChange = s.percentChange ?? s.mcapPerChange ?? 0;
+            const rawChange = s.percentChange ?? s.mcapPerChange;
             const change = typeof rawChange === 'number' ? rawChange : parseFloat(String(rawChange).replace(/,/g, ''));
-            return { name, change: isNaN(change) ? 0 : change, stocks: s.stocksCount || 0 };
-          });
+            if (!Number.isFinite(change) || seen.has(name)) return [];
+            seen.add(name);
+            return [{ name, change, stocks: (s.stocksCount || null) as number | null }];
+          }).sort((a: { change: number }, b: { change: number }) => b.change - a.change);
         }
         const allStocks = await getOrRefreshAllStocks();
         const sectorMap = new Map<string, number[]>();

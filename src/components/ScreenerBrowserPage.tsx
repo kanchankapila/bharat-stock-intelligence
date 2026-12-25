@@ -21,9 +21,10 @@ const SENTIMENT_STYLE: Record<string, string> = {
   neutral: 'bg-slate-800/60 text-slate-400 border-slate-700/50',
 };
 
-function fmtPct(n: number | null | undefined): string {
+/** `n` is already a percentage: factor_backtest.py stores r12_1 as 499.3 for +499.3%. */
+export function fmtPct(n: number | null | undefined): string {
   if (n == null || !Number.isFinite(n)) return '—';
-  return `${(n * 100).toFixed(1)}%`;
+  return `${n.toFixed(1)}%`;
 }
 function fmtNum(n: number | null | undefined, digits = 2): string {
   if (n == null || !Number.isFinite(n)) return '—';
