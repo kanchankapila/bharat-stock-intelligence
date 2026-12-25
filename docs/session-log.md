@@ -13403,6 +13403,11 @@ PR 174 took `strategy-optimizer` and `backtest-optimizer` off the schedule but l
 - Deployed: chatbot and engine-worker restarted 2026-12-22 18:37 IST, read back live through `/mcp/decision-tools`. Full pytest 5,144 passed, 0 failed; CI green (AF-20261222-71, closed).
 - Fixed in passing: another session's uncommitted `morning_alpha` edit had left a syntax error in `market_intelligence_mcp.py` that broke 4 test files.
 
+## 2026-12-25 (Claude) - Python security alerts, learned-weights row closed
+
+- `transformers` 5.25.1 and `sentence-transformers` 6.2.0 are pinned and installed in the production venv; the three models give identical output (AF-20261225-12, closed). `lightgbm` has no fixed release; the vulnerable path is not used and a test keeps it so (AF-20261225-13, open).
+- AF-20261221-14 closed. Removing the learned weights changed 16 of 2,550 Buy, Hold or Sell ratings on 2026-12-22. The comparison test is withdrawn ungraded, so the benefit is unmeasured.
+
 ## 2026-12-25 (Claude, cloud) - "Clear" redesign of the website
 
 - The owner picked "A. Clear" from three previews. Light look, six-item top menu with "All pages", rebuilt Today (`/`) and Stock pages, and the same look on every other page. `DESIGN.md` is rewritten; the previous home page is at `/dashboard?view=full`.
@@ -13415,6 +13420,13 @@ PR 174 took `strategy-optimizer` and `backtest-optimizer` off the schedule but l
 - A repo scan in `test_ontology_usage.py` fails CI when a table that keeps only today's values is joined to past graded rows. It found two real leaks, both fixed: `quant_scores` in the confluence trainer (walk-forward AUC 0.643 to 0.559 on the same rows, AF-20261225-21) and `mc_sector_earnings` in the ensemble trainer (AF-20261225-22).
 - `debt_to_equity` was documented as a ratio in `stock_fundamentals` and `feature_store`; both hold percent points (live medians near 30). Corrected, with a test across the six tables that copy Yahoo's figure.
 - Not covered: SQL built from separate variables, and the meaning of a column a query renames.
+
+## 2026-12-25 (Claude) - page triage of the ten unread v1 pages
+
+- Opened `/dashboard`, `/live-orderflow`, `/live-screener`, `/signal-review`, `/trade-cockpit`, `/valuation-lab`, `/stock-intelligence-hub`, `/portfolio-tracker`, `/builder` and `/export-picks` on production and traced each blank to its payload (AF-20261222-53, commit 053d0957).
+- Fixed five faults, each with a test that failed first: the FII/DII widget read the wrong MoneyControl fields and divided crores by 100; the cockpit index tiles read `lastPrice`/`pChange` from a feed that sends `value`/`changePer` as text; `/valuation-lab` showed ROE fractions as percents and its "ROE > 15" rule matched 0 instead of 730; the live feed kept SBCL's pre-bonus previous close on its 2:1 bonus ex-date (-66.93% on Top Losers; `rebaseExDatePrevClose`); the sidebar said "NSE LIVE" on the 25 Dec holiday (`getMarketSession`).
+- The other five pages are honest empty states (waiting for a symbol, a sign-in, a rule or a button). `/builder` applies optimizer weights to live scoring when an admin presses it; filed as AF-20261225-20 for an owner decision.
+- Gates: `tsc --noEmit` 0; full vitest 3,086 passed, 1 failed (`docNumbersOffline`, counting another session's two untracked `.py` files; tracked count 971 matches CLAUDE.md). The server half needs `pm2 restart bharat-server`; the folder update and restart are with the "signal rescue" session.
 
 ## 2026-12-25 (Claude) - Python security alerts, learned-weights row closed
 

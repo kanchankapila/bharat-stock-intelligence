@@ -6,7 +6,7 @@ import { TabBar, type TabItem } from './TabBar';
 import { QueryError } from './IntelligenceQueryError';
 import { DataTable, type Column } from './DataTable';
 import { MetricTile } from './MetricTile';
-import { percentPoint } from '../lib/intelligenceDisplay';
+import { percent, percentPoint } from '../lib/intelligenceDisplay';
 import { debtToEquityRatio } from '../lib/format';
 
 const TABS: TabItem[] = [
@@ -32,8 +32,11 @@ type Row = Record<string, unknown>;
 // never the human-readable label (r.label) -- runScreener zod-validates the ids against
 // SCREENER_CRITERIA_COLUMNS, so a label would be rejected outright. Extracted as a pure
 // function so a test pins the id-not-label contract.
+// Stored units: debt_to_equity is a percent, return_on_equity a fraction; users type a ratio and a percent.
+const UNIT_SCALE: Record<string, number> = { debt_to_equity: 100, return_on_equity: 0.01 };
+
 export function buildScreenerPayload(rules: Rule[]): { id: string; operator: Rule['operator']; value: number }[] {
-  return rules.map(r => ({ id: r.column, operator: r.operator, value: Number(r.value) * (r.column === 'debt_to_equity' ? 100 : 1) }));
+  return rules.map(r => ({ id: r.column, operator: r.operator, value: Number(r.value) * (UNIT_SCALE[r.column] ?? 1) }));
 }
 
 const OPERATORS = [
@@ -44,12 +47,12 @@ const OPERATORS = [
   { value: 'lte', label: 'Less or equal' },
 ] as const;
 
-const RESULT_COLUMNS: Column<Row>[] = [
+export const RESULT_COLUMNS: Column<Row>[] = [
   { key: 'symbol', label: 'Symbol', sortable: true },
   { key: 'trailing_pe', label: 'Trailing P/E', sortable: true, align: 'right', render: r => (typeof r.trailing_pe === 'number' ? r.trailing_pe.toFixed(2) : '—') },
   { key: 'forward_pe', label: 'Forward P/E', sortable: true, align: 'right', render: r => (typeof r.forward_pe === 'number' ? r.forward_pe.toFixed(2) : '—') },
   { key: 'debt_to_equity', label: 'D/E', sortable: true, align: 'right', render: r => debtToEquityRatio(r.debt_to_equity as number | null)?.toFixed(2) ?? '—' },
-  { key: 'return_on_equity', label: 'ROE', sortable: true, align: 'right', render: r => percentPoint(r.return_on_equity) },
+  { key: 'return_on_equity', label: 'ROE', sortable: true, align: 'right', render: r => percent(r.return_on_equity, 2) },
   { key: 'momentum_score', label: 'Momentum', sortable: true, align: 'right', render: r => percentPoint(r.momentum_score) },
   { key: 'valuation_score', label: 'Value', sortable: true, align: 'right', render: r => percentPoint(r.valuation_score) },
   { key: 'rank_quality', label: 'Quality', sortable: true, align: 'right', render: r => percentPoint(r.rank_quality) },

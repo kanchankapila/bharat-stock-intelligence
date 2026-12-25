@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildScreenerPayload } from './ValuationLabPage';
+import { buildScreenerPayload, RESULT_COLUMNS } from './ValuationLabPage';
 
 // Regression test for the Valuation Lab rule builder (#9): runScreener zod-validates criterion
 // ids against SCREENER_CRITERIA_COLUMNS, so the payload MUST carry the whitelisted column id
@@ -51,5 +51,16 @@ describe('buildScreenerPayload', () => {
   it('sends a D/E ratio in the unit the table stores, a percent', () => {
     expect(buildScreenerPayload([rule({ column: 'debt_to_equity', value: '1.5' })])[0].value).toBe(150);
     expect(buildScreenerPayload([rule({ column: 'trailing_pe', value: '1.5' })])[0].value).toBe(1.5);
+  });
+  // quant_scores.return_on_equity is a fraction (TCS 0.456); '15' meant 15% and matched nothing.
+  it('sends an ROE percent in the unit the table stores, a fraction', () => {
+    expect(buildScreenerPayload([rule({ column: 'return_on_equity', value: '15' })])[0].value).toBeCloseTo(0.15);
+  });
+});
+
+describe('RESULT_COLUMNS', () => {
+  it('shows ROE as a percent of the stored fraction', () => {
+    const roe = RESULT_COLUMNS.find(c => c.key === 'return_on_equity')!;
+    expect(roe.render!({ return_on_equity: 0.12880999 })).toBe('12.88%');
   });
 });
