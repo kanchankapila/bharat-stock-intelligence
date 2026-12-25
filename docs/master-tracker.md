@@ -4,17 +4,17 @@
 > A read-only view of [audit-findings.md](./audit-findings.md), the only backlog. Close items there
 > (date + evidence, see `.claude/rules/findings-ledger.md`), then rebuild. Nothing here owns state.
 
-Ledger: 493 rows, **194 open**, 299 closed. Source: `docs/audit-findings.md`.
+Ledger: 495 rows, **195 open**, 300 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
-| Needs a user decision | 44 |
-| Deploy-pending (restart / migration needed) | 35 |
+| Needs a user decision | 45 |
+| Deploy-pending (restart / migration needed) | 36 |
 | Calendar-blocked (waiting on elapsed time) | 53 |
 | Depends on another row | 7 |
 | Evidence / measurement required | 39 |
 | Fix lane (actionable now) | 1 |
-| Investigate / monitor / accept | 15 |
+| Investigate / monitor / accept | 14 |
 
 ## Next rechecks
 
@@ -38,7 +38,7 @@ Ledger: 493 rows, **194 open**, 299 closed. Source: `docs/audit-findings.md`.
 
 ## Open items by what blocks them
 
-### Needs a user decision (44)
+### Needs a user decision (45)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -86,8 +86,9 @@ Ledger: 493 rows, **194 open**, 299 closed. Source: `docs/audit-findings.md`.
 | AF-20261222-83 | 2026-12-22 | FIX | platform-availability / no-alert-from-outside | Needs a user decision: the owner creates two free checks and puts their URLs in `.env` (`HEALTHCHECK_PLATFORM_URL`, `HEALTHCHECK_BACKUP_URL`). Close once an alert has arrived from a real missed ping. Recheck: 2026-12-28. | 2026-12-28 |
 | AF-20261223-42 | 2026-12-23 | EVIDENCE | data-integrity / next-session-price-on-prior-row | Retrained and one normal evening seen, 2026-12-25; open because the live ensemble is still the 12-09 model, trained on the uncleaned columns. The retrain ran 2026-12-25 00:42 to 02:38 IST, both steps exit 0 (`logs/retra… | 2027-01-15 |
 | AF-20261224-91 | 2026-12-24 | FIX | data-integrity / et-15m-open-and-close-exchanged | Open, needs a user decision (the regrade). `passes()` now rejects an exchanged session and one with under 70% of the exchange volume, and ET is no longer a default source. Upstox was checked on 63 random days no repair… | 2026-12-28 |
+| AF-20261225-20 | 2026-12-25 | INVESTIGATE | scoring / builder-optimizer-applies-weights | Needs a user decision: which of the three. Nothing changed. Recheck: 2026-12-29. | 2026-12-29 |
 
-### Deploy-pending (restart / migration needed) (35)
+### Deploy-pending (restart / migration needed) (36)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -126,6 +127,7 @@ Ledger: 493 rows, **194 open**, 299 closed. Source: `docs/audit-findings.md`.
 | AF-20261225-23 | 2026-12-25 | FIX | frontend / holiday-shown-as-market-open | Fixed: `getMarketSession` returns the exchange's own status (`isMarketOpen`) and `useMarketOpen` reads it, with the weekday clock only until it arrives. The full search box now starts at 1,280 px and the top menu at 1,0… | 2027-01-02 |
 | AF-20261225-30 | 2026-12-25 | FIX | scoring-input / put-call-ratio-of-any-age | Open: DEPLOY-PENDING. Fixed on the branch of PR 215 on 2026-12-25; not merged. Merge after the second replay in `docs/audits/2026-12-25-technical-score-replay-2-preregistration.md` and the owner's yes. Recheck: 2026-12-… | 2026-12-28 |
 | AF-20261225-31 | 2026-12-25 | FIX | scoring-input / old-news-counted-as-recent | Open: DEPLOY-PENDING. Fixed on the branch of PR 215 on 2026-12-25; not merged. Merge after the second replay in `docs/audits/2026-12-25-technical-score-replay-2-preregistration.md` and the owner's yes. Recheck: 2026-12-… | 2026-12-28 |
+| AF-20261225-32 | 2026-12-25 | FIX | ml-input / news-average-filled-forward | Open: DEPLOY-PENDING. Fixed on the branch of PR 215 on 2026-12-25; not merged. It changes a live model input, so it waits for the owner's yes. Recheck: 2026-12-28 | 2026-12-28 |
 
 ### Calendar-blocked (waiting on elapsed time) (53)
 
@@ -247,7 +249,7 @@ Ledger: 493 rows, **194 open**, 299 closed. Source: `docs/audit-findings.md`.
 |---|---|---|---|---|---|
 | AF-20260829-11 | 2026-08-29 | FIX | cross-writer | partially fixed 2026-08-29 -- the two hand-copied KEYWORD implementations are now one: the script imports `classify_screener` from `screener_catalog_enricher.py` instead of carrying its own copy (1,851 chars of duplicat… | 2026-12-10 |
 
-### Investigate / monitor / accept (15)
+### Investigate / monitor / accept (14)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -263,7 +265,6 @@ Ledger: 493 rows, **194 open**, 299 closed. Source: `docs/audit-findings.md`.
 | AF-20261221-05 | 2026-12-21 | INVESTIGATE | data / intraday-zero-bars | Open, evidence (Recheck: 2026-12-28). Fixed for new data: `_upsert_bars` (shared by `moneycontrol_fetcher`) and `parse_bars` drop zero-priced bars, and both outcome resolvers skip the stored ones. Repaired in production… | 2026-12-28 |
 | AF-20261221-17 | 2026-12-21 | DECIDE | presentation / untested-direction-stated-as-fact | OPEN: the owner chose on 2026-12-21 to remove the words from the Options page; done and pushed (commit 9ed18eb2, `OptionsIntelligence.test.tsx` failed on the old page). Left: the server-written sentences in `fnoService.… | 2026-12-28 |
 | AF-20261221-20 | 2026-12-21 | INVESTIGATE | tests / pytest-native-access-violation | EVIDENCE: if it recurs, run with `-v` and record the last test named. Recheck: 2026-12-28. | 2026-12-28 |
-| AF-20261222-53 | 2026-12-22 | EASY | ui / pages-wired-to-fields-the-api-never-sends | Frontend fixes live through Vite. Server part deployed 2026-12-22 18:45 IST (main 6a9b5d94, `pm2 restart bharat-server`): production `getTrendlyneFnoHeatmap` returns 224 rows for the stock expiry (it returned 0 on NIFTY… | 2026-12-23 |
 | AF-20261224-97 | 2026-12-24 | INVESTIGATE | data-integrity / split-and-bonus-same-day-factor | Open, EVIDENCE: needs a production read of the row's `source` and of every symbol with two actions on one ex-date, then a fix that multiplies them. `plan_ledger.py` does not read it. Recheck: 2026-12-29. | 2026-12-29 |
 | AF-20261224-99 | 2026-12-24 | INVESTIGATE | ops / windows-kernel-pool-growth | EVIDENCE: needs a reboot, then the same pool-tag reading right after it and again after 1 and 3 days. If `File` grows again, turn off one candidate at a time. Recheck: 2026-12-31. | 2026-12-31 |
 

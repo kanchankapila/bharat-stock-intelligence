@@ -474,6 +474,39 @@ export async function dropUnlisted(quotes: MarketData[]): Promise<MarketData[]> 
   }
 }
 
+/**
+ * On a bonus or split ex-date some vendors keep the pre-action close as prevClose (SBCL, 2:1 bonus
+ * 2026-12-24, showed -66.93%). A move beyond NSE's widest band (20%) with such an action in the last
+ * week is recomputed from the stored, adjusted close before the ex-date. Fails open.
+ */
+export async function rebaseExDatePrevClose(quotes: MarketData[]): Promise<MarketData[]> {
+  const BAND_PCT = 20;
+  const wide = quotes.filter((q) => Math.abs(q.changePct) > BAND_PCT).map((q) => q.symbol);
+  if (!wide.length) return quotes;
+  try {
+    const rows = await dbAll<{ symbol: string; prev_close: unknown }>(`
+      SELECT ca.symbol,
+             (SELECT o.close FROM stock_ohlcv o
+               WHERE o.symbol = ca.symbol AND o.date < ca.ex_date AND o.date >= ca.ex_date - 15
+                 AND COALESCE(o.is_suspect, 0) = 0
+               ORDER BY o.date DESC LIMIT 1) AS prev_close
+        FROM corporate_actions ca
+       WHERE ca.symbol IN (${wide.map(() => '?').join(',')})
+         AND upper(ca.action_type) IN ('BONUS', 'SPLIT')
+         AND ca.ex_date BETWEEN current_date - 7 AND current_date`, wide);
+    const prev = new Map(rows.map((r) => [r.symbol, Number(r.prev_close)]));
+    return quotes.map((q) => {
+      const p = prev.get(q.symbol);
+      if (!p || !Number.isFinite(p) || p <= 0) return q;
+      const changePct = ((q.price - p) / p) * 100;
+      if (Math.abs(changePct) > BAND_PCT) return q;
+      return { ...q, prevClose: Number(p.toFixed(2)), change: Number((q.price - p).toFixed(2)), changePct: Number(changePct.toFixed(2)) };
+    });
+  } catch {
+    return quotes;
+  }
+}
+
 async function runBulkRefresh(): Promise<void> {
   if (refreshRunning) return;
 
@@ -487,7 +520,7 @@ async function runBulkRefresh(): Promise<void> {
 
   refreshRunning = true;
   try {
-    const freshData = await dropUnlisted(await fetchAllLiveStocks());
+    const freshData = await rebaseExDatePrevClose(await dropUnlisted(await fetchAllLiveStocks()));
     if (freshData.length === 0) {
       console.warn("[LIVE DATA] Refresh returned no quotes; keeping existing cache/mirror.");
       return;

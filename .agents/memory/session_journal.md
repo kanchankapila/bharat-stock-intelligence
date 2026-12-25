@@ -1031,6 +1031,11 @@ Shadow arm pushed and live. Open from the checks: AF-20261127-01/-02/-03. Check 
 - A ledger merge can renumber a row: find your row by its text, not by the id in your commit message (AF-20261222-70 became -71).
 - Text an LLM reads should be tested at the reader's real budget (`context_pack(..., max_chars=3200)`), or the useful part can be cut off.
 
+## 2026-12-25 (Claude) - Python security alerts, learned-weights row closed
+
+- Test a library upgrade without touching production: `pip install --no-deps --target <folder>`, then run the same probe with and without `PYTHONPATH=<folder>` and compare the outputs.
+- `unified_recommendations_history` can be re-labelled offline: `penalties.pre_penalty_score` is an exact blend of the stored component scores, and `technical_score` is the percentile of the 4-session mean of `signal_score`. Check that rebuild against the stored values first; a 3-session window looked plausible and was wrong.
+
 ## 2026-12-25 - "Clear" redesign (Claude, cloud)
 
 - The slate ramp in `src/index.css` is inverted for the light look: low numbers are dark. Read `DESIGN.md` before choosing a class.
@@ -1042,6 +1047,11 @@ Shadow arm pushed and live. Open from the checks: AF-20261127-01/-02/-03. Check 
 - Knowing a table's trap is not the same as acting on it: the dictionary said "current snapshot only" for `quant_scores` while a trainer joined it to past labels (AF-20261225-21, -22). Put the fact where the query is written, and a test where it is merged.
 - To size a look-ahead leak, build the matrix with the old and the new code on the same rows and dates, then fit one fixed classifier walk-forward on both. The registered `cv_roc_auc` cannot show it.
 - After a leak fix, honest candidates lose to the inflated baseline until the staleness override. Read `model_registry.notes` before calling a run of rejections a fault.
+
+## 2026-12-25 (Claude) - page triage of the ten unread v1 pages
+
+- A dash or a zero on a page is usually a guessed field name or unit, not missing data: three of five faults were that. `curl` the tRPC procedure and compare names and units with what the component reads before touching the producer; another component often parses the same feed correctly already (App.tsx did for the indices).
+- Vendors can keep the pre-action previous close on a bonus or split ex-date. A move beyond NSE's 20% band with such an action in the last week is the tell.
 
 ## 2026-12-25 (Claude) - Python security alerts, learned-weights row closed
 
