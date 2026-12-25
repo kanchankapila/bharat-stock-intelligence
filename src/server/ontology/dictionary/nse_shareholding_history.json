@@ -10,8 +10,8 @@
  "source": "NSE shareholding API via nse_shareholding_master_fetcher.py.",
  "training_use": "allowed",
  "scoring": {
-  "verdict": "candidate",
-  "reason": "Point-in-time promoter-holding change (broadcast_ts) from 2022; untested as a factor. Refreshed by hand only: last run 2026-10-09, so the September-2026 quarter filings are missing."
+  "verdict": "context_only",
+  "reason": "Tested 2026-12-25, pre-registered: promoter holding up 0.5 points or more earned 0.00% a month net over 36 months (AF-20261225-60). Refreshed by hand only: last run 2026-10-09, so the September-2026 quarter filings are missing."
  },
  "caveats": [
   "Last fetch 2026-10-09.",

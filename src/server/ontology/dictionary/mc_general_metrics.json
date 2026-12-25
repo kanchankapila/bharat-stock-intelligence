@@ -7,11 +7,11 @@
  "producers": ["src/server/etMarketstatsSync.ts", "src/server/mcApiService.ts", "src/server/moneycontrol_fetcher.py"],
  "source": "ET Markets marketstats screener API (source_api=et_marketstats); MoneyControl mcapi technicals, essentials, insights and the consolidated stock page (technicals, mc-essentials, mc-insights, mc_consolidated)",
  "training_use": "caution",
- "scoring": {"verdict": "context_only", "reason": "No ranker, feature_engineering, scoring_engine or ml_ensemble reader; the only reader is a freshness check in dataQualityChecks.ts (etMarketstats.ts names the table in a comment and does not read it; AF-20261225-60). Not a clean candidate: the et_marketstats rows exist only for stocks that appeared on a screener's page 1 that day (selection-biased coverage), most metrics are vendor copies of quantities derivable from stock_ohlcv (returns, Bollinger bands, volume), and the MoneyControl feeds stopped in Aug-Sep 2026 (RELIANCE: technicals/mc-essentials/mc-insights last 2026-08-31, mc_consolidated last 2026-09-20)."},
+ "scoring": {"verdict": "context_only", "reason": "No ranker, feature_engineering, scoring_engine or ml_ensemble reader; the only reader is a freshness check in dataQualityChecks.ts (etMarketstats.ts names the table in a comment and does not read it; AF-20261225-60). Not a clean candidate: coverage differs by screener (18 to 24 December 2026: about 2,000 stocks for shareholding and valuation, 36 to 700 for RSI, MACD and bank ratios), most metrics are vendor copies of quantities derivable from stock_ohlcv (returns, Bollinger bands, volume), and the MoneyControl feeds cover few stocks (about 470 in that week)."},
  "caveats": [
   "Unit depends on metric_name, not on the column: returns are percent, marketCap and value are INR crore (RELIANCE marketCap 1,730,541), volume is shares, percentB is a fraction, prices are INR.",
   "The same metric_name repeats under several metric_group values on one day (one per ET screener the stock appeared in); deduplicate by (symbol, metric_name, fetched_at).",
-  "Coverage is screener membership: absence of a row means the stock was not on that screener's first page, not a zero.",
+  "Coverage is screener membership: absence of a row means the screener did not list the stock that day, not a zero.",
   "Over 8 million rows and no date index usable for wide scans; filter by symbol first or the query times out.",
   "fetched_at is a date string (YYYY-MM-DD) of the fetch, not a market-session timestamp."
  ],

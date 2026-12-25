@@ -4566,3 +4566,18 @@ any row: `docs/measurement-history.md`.
   - The order is close to random and every arm loses about the cost of the trade. No weight changed.
   - 2026-12-18 had 11 cycles instead of 25 (laptop outage) and counts under the frozen cohort rule. Without it (check only): B +0.0026 (t 1.21), C +0.0024 (t 1.11), still FAIL.
   - It does not say breakout is harmless: 20 sessions could not resolve a difference much under 0.010.
+
+- **2026-12-25 - do the tables nothing reads hold a signal (AF-20261225-60)? NO: all five tests FAIL.** Rules frozen first in `docs/audits/2026-12-25-unread-tables-preregistration.md`; one look, `research/out/unread-tables-20261225/`.
+  Monthly book of flagged names against all eligible names (Rs 5 cr a day, delisted names included), next-open entry; buys net of 0.25% a side, warnings gross.
+
+  | test | months | names | excess a month | t | first / second half |
+  |---|---|---|---|---|---|
+  | T1 promoters buy in the market | 61 | 23 | -0.18% | -0.58 | +0.32 / -0.65 |
+  | T2 promoters sell (expected negative) | 60 | 27 | +0.27% | 0.84 | +0.05 / +0.48 |
+  | T3 promoters pledge (expected negative) | 39 | 11 | +0.26% | 0.59 | -1.04 / +1.50 |
+  | T4 promoter holding up 0.5 points | 36 | 13 | 0.00% | -0.01 | -0.76 / +0.75 |
+  | T5 cash flow above profit, top fifth | 64 | 132 | +0.26% | 1.74 | +0.49 / +0.03 |
+
+  - Valid: random books read within 0.05% a month; stated values match quantity x close on 98.2% of market trades; a planted effect was found and pure noise did not pass.
+  - What it could have seen: the books are small, so only an effect of roughly 0.8% a month (T1, T2) or 1.3% (T3, T4) would show. T5 is the one with a fair chance, and it faded.
+  - T5 uses today's company list and possibly restated figures, which flatter it. No rerun with other thresholds.
