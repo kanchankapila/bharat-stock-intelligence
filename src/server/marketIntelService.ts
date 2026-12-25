@@ -73,14 +73,16 @@ export async function fetchPremarketAll() {
 
 // ─── Deals ────────────────────────────────────────────────────────────────────
 
-function mapDealItem(item: any, map: McMap) {
+function mapDealItem(item: any, map: McMap, scripMap: McMap) {
   if (!item) return null;
+  // The insider and investor lists put the BSE scrip code in `symbol`.
+  const isScripCode = /^\d+$/.test(String(item.symbol ?? '').trim());
   const quantity = parseFloat(item.quantity) || 0;
   const value = parseFloat(item.dealValue || item.dealsValue || 0);
   const price = parseFloat(item.tradedPrice || item.deal_price || 0);
 
   return {
-    symbol: item.sc_nseid || item.symbol || nseSymbol(map, item.sc_id),
+    symbol: item.sc_nseid || (isScripCode ? nseSymbol(scripMap, item.symbol) : item.symbol) || nseSymbol(map, item.sc_id),
     companyName: item.stockName || item.sc_comp || item.company || '',
     dealType: item.deal_type || item.dealType || 'Deal',
     buyerName: item.boughtBy || item.party || '—',
@@ -152,8 +154,8 @@ export async function fetchDealsAll() {
     fetchLargeDealsInsight(),
   ]);
 
-  const mcMap = await loadMcToSymbol();
-  const mapDeal = (x: any) => mapDealItem(x, mcMap);
+  const [mcMap, scripMap] = await Promise.all([loadMcToSymbol(), loadCodeToSymbol('scripcode')]);
+  const mapDeal = (x: any) => mapDealItem(x, mcMap, scripMap);
 
   const normalizeList = (res: any, mapper: (x: any) => any) => {
     const list = Array.isArray(res) ? res : (Array.isArray(res?.data) ? res.data : (Array.isArray(res?.data?.list) ? res.data.list : []));
@@ -190,16 +192,18 @@ function todayISO() {
 // (BEL is BLS E-Services). Same rule as mc_symbol_map.py's MC_TO_SYMBOL_SQL; unmapped = no symbol.
 type McMap = Map<string, string>;
 
-async function loadMcToSymbol(): Promise<McMap> {
-  const rows = await dbAll<{ mcsymbol: string; symbol: string }>(
-    `SELECT TRIM(mcsymbol) AS mcsymbol, MIN(TRIM(symbol)) AS symbol FROM nse_stocks
-     WHERE TRIM(mcsymbol) <> '' AND TRIM(symbol) <> '' AND status = 'ACTIVE'
-     GROUP BY TRIM(mcsymbol) HAVING COUNT(DISTINCT TRIM(symbol)) = 1`,
+const loadMcToSymbol = () => loadCodeToSymbol('mcsymbol');
+
+async function loadCodeToSymbol(column: 'mcsymbol' | 'scripcode'): Promise<McMap> {
+  const rows = await dbAll<{ code: string; symbol: string }>(
+    `SELECT TRIM(${column}) AS code, MIN(TRIM(symbol)) AS symbol FROM nse_stocks
+     WHERE TRIM(${column}) <> '' AND TRIM(symbol) <> '' AND status = 'ACTIVE'
+     GROUP BY TRIM(${column}) HAVING COUNT(DISTINCT TRIM(symbol)) = 1`,
   ).catch((e: unknown) => {
-    console.error('[earnings] MoneyControl symbol map unavailable:', e);
+    console.error(`[marketIntel] ${column} to symbol map unavailable:`, e);
     return [];
   });
-  return new Map(rows.map(r => [r.mcsymbol, r.symbol] as [string, string]));
+  return new Map(rows.map(r => [r.code, r.symbol] as [string, string]));
 }
 
 const nseSymbol = (map: McMap, scId: unknown): string | null => map.get(String(scId ?? '').trim()) ?? null;
