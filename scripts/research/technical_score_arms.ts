@@ -58,13 +58,16 @@ async function main() {
       regime,
       winRates: await loadSignalWinRates(WIN_RATE_HORIZON, regime, d),
       fii: await loadFIIFlow3d(d),
+      // Only a row the scan wrote has signals_json; on the others densify_feature_matrix.py filled the news in later.
       storedNews: new Map((await dbAll<{ symbol: string; n: number }>(
-        `SELECT symbol, news_sentiment_score AS n FROM technical_signals WHERE date = ? AND news_sentiment_score IS NOT NULL`,
+        `SELECT symbol, news_sentiment_score AS n FROM technical_signals WHERE date = ? AND news_sentiment_score IS NOT NULL
+           AND signals_json IS NOT NULL`,
         [d])).map(r => [r.symbol, Number(r.n)])),
       publishedNews: await newsByPublication(d),
       earnings: await loadEarningsCalendar(d),
+      // A session's own ratio arrives after the 18:50 scan, so the scan reads the previous one.
       pcr: new Map((await dbAll<{ symbol: string; pcr: number; d: string }>(
-        `SELECT DISTINCT ON (symbol) symbol, pcr, date::text AS d FROM stock_options_oi WHERE date <= ? ORDER BY symbol, date DESC`,
+        `SELECT DISTINCT ON (symbol) symbol, pcr, date::text AS d FROM stock_options_oi WHERE date < ? ORDER BY symbol, date DESC`,
         [d])).filter(r => r.pcr != null).map(r => [r.symbol, { v: Number(r.pcr), d: iso(r.d) }])),
     });
   }

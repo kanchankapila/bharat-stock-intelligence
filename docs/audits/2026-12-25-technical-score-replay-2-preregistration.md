@@ -35,4 +35,12 @@ Both skip a stock while its recommendation is open, from the row's own `horizon_
 
 ## Results
 
-Not run yet.
+Instrument checks, 2026-12-25, against stored scores only; no return was read.
+
+1. First check, 15:21 IST: 75.1% of 662 rows. 153 of 165 misses: `densify_feature_matrix.py` fills `news_sentiment_score` in after the scan, so
+   the stored value is now used only where the scan wrote the row (`signals_json` present). 9: a session's own put-call ratio arrives after
+   the scan, so both arms now read the previous session's. 3: a recommendation expired early, not corrected.
+2. Found in the same check: the ranker averages the session of an evening ranking and the three before it, not three in all. Rebuilding the
+   published technical score for 22, 23 and 24 December matched every stock with four sessions. The report now does the same.
+
+The run with returns has not been made.
