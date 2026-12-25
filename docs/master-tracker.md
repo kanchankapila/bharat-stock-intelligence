@@ -4,12 +4,12 @@
 > A read-only view of [audit-findings.md](./audit-findings.md), the only backlog. Close items there
 > (date + evidence, see `.claude/rules/findings-ledger.md`), then rebuild. Nothing here owns state.
 
-Ledger: 487 rows, **187 open**, 300 closed. Source: `docs/audit-findings.md`.
+Ledger: 487 rows, **186 open**, 301 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
 | Needs a user decision | 45 |
-| Deploy-pending (restart / migration needed) | 29 |
+| Deploy-pending (restart / migration needed) | 28 |
 | Calendar-blocked (waiting on elapsed time) | 53 |
 | Depends on another row | 7 |
 | Evidence / measurement required | 38 |
@@ -88,7 +88,7 @@ Ledger: 487 rows, **187 open**, 300 closed. Source: `docs/audit-findings.md`.
 | AF-20261224-91 | 2026-12-24 | FIX | data-integrity / et-15m-open-and-close-exchanged | Open, needs a user decision (the regrade). `passes()` now rejects an exchanged session and one with under 70% of the exchange volume, and ET is no longer a default source. Upstox was checked on 63 random days no repair… | 2026-12-28 |
 | AF-20261225-20 | 2026-12-25 | INVESTIGATE | scoring / builder-optimizer-applies-weights | Needs a user decision: which of the three. Nothing changed. Recheck: 2026-12-29. | 2026-12-29 |
 
-### Deploy-pending (restart / migration needed) (29)
+### Deploy-pending (restart / migration needed) (28)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -120,7 +120,6 @@ Ledger: 487 rows, **187 open**, 300 closed. Source: `docs/audit-findings.md`.
 | AF-20261225-10 | 2026-12-25 | FIX | jobs / holiday-ranking-does-not-wait-for-its-inputs | DEPLOY-PENDING: built 2026-12-25, needs a merge and a `bharat-server` restart. The holiday ranking now waits, up to 2.5 h, for the `ml-daily-ops` run of its own batch. Proof to collect: the next weekday holiday, ranking… | 2027-01-27 |
 | AF-20261225-07 | 2026-12-25 | FIX | data-integrity / iv-hv-ratio-empty-and-hidden | The NaN half is live (the script is read fresh); the step now runs after the stock IV pass, DEPLOY-PENDING (`bharat-server` restart). Run by hand on 2026-12-25 for 12-24: 224 ratios, 0 NaN (0 and 2,308 before). The rati… | 2026-12-29 |
 | AF-20261225-11 | 2026-12-25 | FIX | frontend / bars-and-units-that-were-not-data | Fixed on the redesign branch: the first bar is removed, the second is drawn only with a real range, and the Stock page divides by 1e7. No stored data is involved. DEPLOY-PENDING: live when the laptop pulls main and `npm… | 2027-01-02 |
-| AF-20261225-23 | 2026-12-25 | FIX | frontend / holiday-shown-as-market-open | Fixed: `getMarketSession` returns the exchange's own status (`isMarketOpen`) and `useMarketOpen` reads it, with the weekday clock only until it arrives. The full search box now starts at 1,280 px and the top menu at 1,0… | 2027-01-02 |
 
 ### Calendar-blocked (waiting on elapsed time) (53)
 
