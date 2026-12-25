@@ -13389,4 +13389,4 @@ PR 174 took `strategy-optimizer` and `backtest-optimizer` off the schedule but l
 ## 2026-12-25 (Claude, cloud) - night check of the performance fixes
 
 - Closed on production evidence: strategist picks (AF-20261224-01), the monthly fund skip (AF-20261222-44), the outcome tracker's temporary file (AF-20261223-51). Server memory did not grow over one evening; a full market day is still to be read (AF-20261222-41).
-- 24 December's 15-minute bars are unchecked until the pre-open run of 28 December (AF-20261224-92). New lead: a 2.9 GB nightly sort (AF-20261225-01).
+- 24 December's 15-minute bars: 923 of 953 core stocks verified (AF-20261224-92). A nightly sort that wrote 2.9 GB is fixed (AF-20261225-01), as are a proxy cash flow yield at today's price on old rows (-03) and hidden refusals (-04); all three wait for the laptop to pull main.

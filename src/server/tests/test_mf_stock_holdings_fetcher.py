@@ -1,6 +1,8 @@
 import os
 import sys
 
+import pytest
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import mf_stock_holdings_fetcher as mf
 
@@ -101,6 +103,23 @@ class TestFetchHoldingsPages:
         assert data["totalRecords"] == 3
         assert "pageno=1" in session.urls[0]
         assert "pageno=2" in session.urls[1]
+
+    @pytest.mark.parametrize("refused_page", [1, 2])
+    def test_a_refused_page_is_an_error_not_an_empty_answer(self, monkeypatch, refused_page):
+        monkeypatch.setattr(mf.time, "sleep", lambda _seconds: None)
+        session = _Session([{"searchresult": [_fund(100, 10)],
+                             "pagesummary": {"totalRecords": 3, "totalpages": 2}}] * 2)
+        real_get = session.get
+
+        def get(url, timeout):
+            answer = real_get(url, timeout=timeout)
+            if len(session.urls) == refused_page:
+                answer.status_code = 403
+            return answer
+
+        session.get = get
+        with pytest.raises(RuntimeError, match=f"HTTP 403 on page {refused_page}"):
+            mf.fetch_holdings_pages("11945", session)
 
 
 class TestFloor:
