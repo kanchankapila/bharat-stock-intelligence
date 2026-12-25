@@ -5813,14 +5813,14 @@ CREATE INDEX idx_wch_sym ON public.working_capital_history USING btree (symbol, 
 -- ── Timescale hypertables / compression / retention ──────────────────────
 SELECT create_hypertable('confluence_signals', 'computed_at', chunk_time_interval => INTERVAL '7 days', if_not_exists => TRUE, migrate_data => TRUE);
 ALTER TABLE confluence_signals SET (timescaledb.compress, timescaledb.compress_segmentby = 'symbol');
-SELECT add_compression_policy('confluence_signals', INTERVAL '30 days', if_not_exists => TRUE);
+SELECT add_compression_policy('confluence_signals', INTERVAL '7 days', if_not_exists => TRUE);
 SELECT add_retention_policy('confluence_signals', INTERVAL '90 days', if_not_exists => TRUE);
 SELECT create_hypertable('feature_store', 'date', chunk_time_interval => INTERVAL '90 days', if_not_exists => TRUE, migrate_data => TRUE);
 ALTER TABLE feature_store SET (timescaledb.compress, timescaledb.compress_segmentby = 'symbol');
 SELECT add_compression_policy('feature_store', INTERVAL '120 days', if_not_exists => TRUE);
 SELECT create_hypertable('intraday_ohlcv', 'datetime', chunk_time_interval => INTERVAL '7 days', if_not_exists => TRUE, migrate_data => TRUE);
 ALTER TABLE intraday_ohlcv SET (timescaledb.compress, timescaledb.compress_segmentby = 'symbol');
-SELECT add_compression_policy('intraday_ohlcv', INTERVAL '30 days', if_not_exists => TRUE);
+SELECT add_compression_policy('intraday_ohlcv', INTERVAL '7 days', if_not_exists => TRUE);
 SELECT add_retention_policy('intraday_ohlcv', INTERVAL '365 days', if_not_exists => TRUE);
 SELECT create_hypertable('macro_asset_prices', 'date', chunk_time_interval => INTERVAL '365 days', if_not_exists => TRUE, migrate_data => TRUE);
 SELECT create_hypertable('stock_ohlcv', 'date', chunk_time_interval => INTERVAL '90 days', if_not_exists => TRUE, migrate_data => TRUE);

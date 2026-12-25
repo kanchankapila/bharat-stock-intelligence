@@ -2606,11 +2606,11 @@ class UnifiedRanker:
     def _get_confluence_latest_map(self):
         # Same symbol-shape guard as _get_confluence_scores (see comment there).
         # 30-day bound (2026-09-30): confluence_signals is a ~6GB / 8M-row hypertable whose
-        # chunks compress after 30 days (policy_compression). Unbounded, this ROW_NUMBER()
+        # chunks compress after 7 days (30 until 2026-12-26). Unbounded, this ROW_NUMBER()
         # decompressed every chunk on every run -- measured 7m42s+ and still running, IO-bound,
         # in the 22:30-00:00 IST window where unified-ranker and screener-performance then timed
         # out. confluence-compute rewrites every active symbol ~15x/day, so inside the
-        # uncompressed window the latest row per live symbol is unchanged; a symbol silent for
+        # bound the latest row per live symbol is unchanged; a symbol silent for
         # 30+ days falls through to the rec_log/unified_signals tiers of _get_entry_targets.
         try:
             rows = self.conn.execute("""

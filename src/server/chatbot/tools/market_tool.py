@@ -70,7 +70,7 @@ def _swallowed(exc: Exception) -> None:
           f"{type(exc).__name__}: {first}", file=sys.stderr)
 
 
-# confluence_signals is a hypertable (7-day chunks, compressed after 30 days, 90-day retention)
+# confluence_signals is a hypertable (7-day chunks, compressed after 7 days, 90-day retention)
 # refreshed every ~30 min. A whole-table MAX(computed_at) GROUP BY symbol decompresses every old
 # chunk: measured >290s and unfinished on live data (AF-20260925-05). A symbol with no row in the
 # last few days is not "current" confluence anyway, so bound the lookup to the newest chunks.
