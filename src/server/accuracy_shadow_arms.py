@@ -22,6 +22,15 @@ Arms:
                   AF-20261119-08 / learning-loop review). Fails open (no haircut) for missing/NaN sector RS; NaN
                   for sessions where sector RS is entirely absent
 ponytail: the ranker's zero-dispersion engine drop, quality gate and red-flag vetoes are not replayed; `published` carries them.
+
+Live arms (2026-12-25): the published score rebuilt exactly from the stored engine scores and the recorded penalties, with ONE thing
+changed, so arm minus published measures that change alone. Blank before penalties were recorded (2026-11-05) and for any session whose
+unchanged rebuild misses a published score by more than LIVE_REBUILD_MAX_ERR.
+  live_raw_ml               ml from raw win_probability (RAW_ML_COL, only values scored before the call) without the regime trust gate,
+                            at its live weight; the zero-dispersion floor still applies
+  live_red_flag_label_only  the red-flag halving undone; the ranker's Hold label is a separate rule and is not graded here
+  live_momentum_merged      confluence trend and sector slots averaged into one 0-15 slot
+  live_no_volume            confluence without the volume slot
 """
 from __future__ import annotations
 
@@ -29,16 +38,23 @@ import numpy as np
 import pandas as pd
 
 from factor_edge import _effective_dates
-from unified_ranker import UnifiedRanker, REGIME_WEIGHTS
+from unified_ranker import (HIGH_VOL_VETO_MULT, RED_FLAG_VETO_MULT, REGIME_WEIGHTS, UnifiedRanker,
+                            drop_zero_dispersion_engines)
 
 ENGINES = ("ml", "confluence", "technical", "breakout")
 ARMS = ("published", "reblend", "reblend_vol_veto", "reblend_no_ml", "random_control", "reblend_no_sector_slot",
-        "reblend_learned", "reblend_sector_rs_gate")
+        "reblend_learned", "reblend_sector_rs_gate",
+        "live_raw_ml", "live_red_flag_label_only", "live_momentum_merged", "live_no_volume")
 VOL_VETO_TOP_SHARE = 0.20
 VOL_VETO_MULT = 0.7
 SECTOR_RS_GATE_MULT = 0.7
 SLOT_COLS = ("cs_trend", "cs_vol", "cs_sector", "cs_fund")   # confluence_signals.{trend_alignment,volume,sector_strength,fundamental}_score
 SLOT_REBUILD_MIN_RANK_CORR = 0.9999
+PENALTY_COLS = ("pen_quality", "pen_red_flag", "pen_high_vol", "pen_crowding")   # unified_recommendations_history.penalties
+RAW_ML_COL = "raw_ml"                                        # 0-100, accuracy_scorecard.attach_raw_ml
+RAW_ML_MIN_COVERAGE = 0.9                                    # share of the session's ml names; below it the score was rewritten after the call
+LIVE_REBUILD_MAX_ERR = 0.02                                  # stored scores and engine scores are each rounded to 2 decimals
+TREND_SLOT_MAX, SECTOR_SLOT_MAX = 15.0, 8.0                  # confluenceEngine.ts scoreStock caps
 LEARN_HORIZON = 5          # sessions; the forward return the learned weights are fitted to
 LEARN_SHRINK_K = 20.0      # = factor_edge.MIN_DATES_RELIABLE: half-way to the IC weights at 20 independent windows
 LEARN_MIN_REGIME_EFF = 5.0 # below this many independent windows in the session's own regime, pool all regimes
@@ -151,6 +167,74 @@ def reblend_sector_rs_gate(df: pd.DataFrame, sector_rs: pd.Series | None = None)
     return out
 
 
+def live_replay(df: pd.DataFrame, ml: pd.Series | None = None, confluence: pd.Series | None = None,
+                red_flag_mult: float = RED_FLAG_VETO_MULT, check: bool = True) -> pd.Series:
+    """UnifiedRanker.run's score from stored inputs: weighted mean of the engine percentiles over the engines present, times
+    the recorded penalties. confluence_score and technical_score are stored as percentiles already, so they are used as is.
+    `ml` (a percentile) is absent unless given: the ranker has dropped the flat ml engine in every session with penalties."""
+    if not set(PENALTY_COLS) <= set(df.columns):
+        return pd.Series(np.nan, index=df.index)
+    regime = df["regime"].astype(str).str.upper()
+    num, den = pd.Series(0.0, index=df.index), pd.Series(0.0, index=df.index)
+    for e, v in (("confluence", df["confluence_score"] if confluence is None else confluence),
+                 ("technical", df["technical_score"]), ("ml", ml)):
+        if v is None:
+            continue
+        w = regime.map(lambda r: _live_weights(r)[e]).astype(float).where(v.notna(), 0.0)
+        num += w * v.fillna(0.0)
+        den += w
+    pen = df[list(PENALTY_COLS)].apply(pd.to_numeric, errors="coerce").astype(float)
+    out = num / den.where(den > 0) * pen["pen_quality"] * pen["pen_crowding"] \
+        * pen["pen_red_flag"].map({1.0: red_flag_mult, 0.0: 1.0}) * pen["pen_high_vol"].map({1.0: HIGH_VOL_VETO_MULT, 0.0: 1.0})
+    if check:
+        err = (live_replay(df, check=False) - df["unified_score"]).abs().groupby(df["session"]).transform("max")
+        out = out.where(err <= LIVE_REBUILD_MAX_ERR)          # a NaN error compares False: blank, not trusted
+    return out
+
+
+def live_red_flag_label_only(df: pd.DataFrame) -> pd.Series:
+    return live_replay(df, red_flag_mult=1.0)
+
+
+def live_raw_ml(df: pd.DataFrame) -> pd.Series:
+    if RAW_ML_COL not in df.columns:
+        return pd.Series(np.nan, index=df.index)
+    ml, blank = pd.Series(np.nan, index=df.index), pd.Series(False, index=df.index)
+    for _, idx in df.groupby("session").groups.items():
+        raw, had = pd.to_numeric(df.loc[idx, RAW_ML_COL], errors="coerce"), df.loc[idx, "ml_score"].notna()
+        if not (had.any() and raw[had].notna().mean() >= RAW_ML_MIN_COVERAGE):
+            blank.loc[idx] = True
+        elif drop_zero_dispersion_engines({"ml": raw.dropna().to_dict()})[0]:
+            ml.loc[idx] = _pct100(raw)
+    return live_replay(df, ml=ml).mask(blank)
+
+
+def _live_slot_arm(df: pd.DataFrame, change) -> pd.Series:
+    """live_replay with the confluence sub-scores changed. As in reblend_no_sector_slot, a session counts only if the
+    unchanged sub-scores reproduce the stored confluence ranking."""
+    if not set(SLOT_COLS) <= set(df.columns):
+        return pd.Series(np.nan, index=df.index)
+    parts, has = df[list(SLOT_COLS)].apply(pd.to_numeric, errors="coerce"), df["confluence_score"].notna()
+    conf, ok = pd.Series(np.nan, index=df.index), pd.Series(False, index=df.index)
+    for _, idx in df.groupby("session").groups.items():
+        p, h = parts.loc[idx], has.loc[idx]
+        full = _confluence_raw(p).where(h)
+        if h.sum() < 2 or not (full[h].rank().corr(df.loc[idx, "confluence_score"][h].rank()) >= SLOT_REBUILD_MIN_RANK_CORR):
+            continue
+        conf.loc[idx] = _pct100(change(p.fillna(p.median())).sum(axis=1).where(h))
+        ok.loc[idx] = True
+    return live_replay(df, confluence=conf).where(ok)
+
+
+def live_momentum_merged(df: pd.DataFrame) -> pd.Series:
+    return _live_slot_arm(df, lambda p: p.drop(columns="cs_sector").assign(
+        cs_trend=(p["cs_trend"] + p["cs_sector"] * TREND_SLOT_MAX / SECTOR_SLOT_MAX) / 2))
+
+
+def live_no_volume(df: pd.DataFrame) -> pd.Series:
+    return _live_slot_arm(df, lambda p: p.drop(columns="cs_vol"))
+
+
 def published(df: pd.DataFrame) -> pd.Series:
     return df["unified_score"]
 
@@ -222,7 +306,9 @@ def arm_scores(df: pd.DataFrame, vol: pd.Series, seed: int = 0, fwd: pd.Series |
                                                     else pd.Series(np.nan, index=df.index)),
                          "reblend_learned": (reblend_learned(df, fwd, sessions) if sessions is not None
                                              else pd.Series(np.nan, index=df.index)),
-                         "reblend_sector_rs_gate": reblend_sector_rs_gate(df, sector_rs)}, index=df.index)
+                         "reblend_sector_rs_gate": reblend_sector_rs_gate(df, sector_rs),
+                         "live_raw_ml": live_raw_ml(df), "live_red_flag_label_only": live_red_flag_label_only(df),
+                         "live_momentum_merged": live_momentum_merged(df), "live_no_volume": live_no_volume(df)}, index=df.index)
 
 
 def session_ic(df: pd.DataFrame, score: pd.Series, fwd: pd.Series, date_col: str = "session", min_n: int = 30) -> pd.Series:
