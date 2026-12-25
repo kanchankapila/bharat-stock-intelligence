@@ -4,11 +4,11 @@
 > A read-only view of [audit-findings.md](./audit-findings.md), the only backlog. Close items there
 > (date + evidence, see `.claude/rules/findings-ledger.md`), then rebuild. Nothing here owns state.
 
-Ledger: 495 rows, **195 open**, 300 closed. Source: `docs/audit-findings.md`.
+Ledger: 495 rows, **193 open**, 302 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
-| Needs a user decision | 45 |
+| Needs a user decision | 43 |
 | Deploy-pending (restart / migration needed) | 36 |
 | Calendar-blocked (waiting on elapsed time) | 53 |
 | Depends on another row | 7 |
@@ -38,7 +38,7 @@ Ledger: 495 rows, **195 open**, 300 closed. Source: `docs/audit-findings.md`.
 
 ## Open items by what blocks them
 
-### Needs a user decision (45)
+### Needs a user decision (43)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -81,12 +81,10 @@ Ledger: 495 rows, **195 open**, 300 closed. Source: `docs/audit-findings.md`.
 | AF-20261221-04 | 2026-12-21 | DECISION | measurement / instagram-setups | Open, needs a user decision (Recheck: 2026-12-28). 11 of 12 daily setups fail the frozen rule (2012-2026, 0.30% a round trip, against an equal-weight benchmark and a random-entry control with the same exit). D12 (BTST s… | 2026-12-28 |
 | AF-20261221-15 | 2026-12-21 | INVESTIGATE | schema-hygiene / retired-empty-tables | Needs a user decision: drop the three tables with their readers and docs, or keep them. Recheck: 2026-12-28. | 2026-12-28 |
 | AF-20261221-16 | 2026-12-21 | INVESTIGATE | naming / one-name-two-meanings | Needs a user decision: expose an `rsi_14` name through a `semantic.*` view (migration), keeping the base columns. Recheck: 2026-12-28. | 2026-12-28 |
-| AF-20261222-54 | 2026-12-22 | INVESTIGATE | ui / pages-that-present-tested-failures-as-picks | Needs a user decision: which of these to remove or merge. Nothing removed yet. 2026-12-24: the owner asked for a second, shorter menu and no change to the current one, so the sidebar gets a Short menu / Full menu switch… | 2026-12-29 |
 | AF-20261222-82 | 2026-12-22 | FIX | frontend / working-tree-served-as-production | Needs a user decision: the switch is live since 2026-12-23 00:37 IST (b8291512) but off, and the server still logs "serving the working tree through Vite". `npm run web:release` type-checks, builds, opens the page and p… | 2026-12-28 |
 | AF-20261222-83 | 2026-12-22 | FIX | platform-availability / no-alert-from-outside | Needs a user decision: the owner creates two free checks and puts their URLs in `.env` (`HEALTHCHECK_PLATFORM_URL`, `HEALTHCHECK_BACKUP_URL`). Close once an alert has arrived from a real missed ping. Recheck: 2026-12-28. | 2026-12-28 |
 | AF-20261223-42 | 2026-12-23 | EVIDENCE | data-integrity / next-session-price-on-prior-row | Retrained and one normal evening seen, 2026-12-25; open because the live ensemble is still the 12-09 model, trained on the uncleaned columns. The retrain ran 2026-12-25 00:42 to 02:38 IST, both steps exit 0 (`logs/retra… | 2027-01-15 |
 | AF-20261224-91 | 2026-12-24 | FIX | data-integrity / et-15m-open-and-close-exchanged | Open, needs a user decision (the regrade). `passes()` now rejects an exchanged session and one with under 70% of the exchange volume, and ET is no longer a default source. Upstox was checked on 63 random days no repair… | 2026-12-28 |
-| AF-20261225-20 | 2026-12-25 | INVESTIGATE | scoring / builder-optimizer-applies-weights | Needs a user decision: which of the three. Nothing changed. Recheck: 2026-12-29. | 2026-12-29 |
 
 ### Deploy-pending (restart / migration needed) (36)
 
@@ -124,10 +122,10 @@ Ledger: 495 rows, **195 open**, 300 closed. Source: `docs/audit-findings.md`.
 | AF-20261225-10 | 2026-12-25 | FIX | jobs / holiday-ranking-does-not-wait-for-its-inputs | DEPLOY-PENDING: built 2026-12-25, needs a merge and a `bharat-server` restart. The holiday ranking now waits, up to 2.5 h, for the `ml-daily-ops` run of its own batch. Proof to collect: the next weekday holiday, ranking… | 2027-01-27 |
 | AF-20261225-07 | 2026-12-25 | FIX | data-integrity / iv-hv-ratio-empty-and-hidden | The NaN half is live (the script is read fresh); the step now runs after the stock IV pass, DEPLOY-PENDING (`bharat-server` restart). Run by hand on 2026-12-25 for 12-24: 224 ratios, 0 NaN (0 and 2,308 before). The rati… | 2026-12-29 |
 | AF-20261225-11 | 2026-12-25 | FIX | frontend / bars-and-units-that-were-not-data | Fixed on the redesign branch: the first bar is removed, the second is drawn only with a real range, and the Stock page divides by 1e7. No stored data is involved. DEPLOY-PENDING: live when the laptop pulls main and `npm… | 2027-01-02 |
-| AF-20261225-23 | 2026-12-25 | FIX | frontend / holiday-shown-as-market-open | Fixed: `getMarketSession` returns the exchange's own status (`isMarketOpen`) and `useMarketOpen` reads it, with the weekday clock only until it arrives. The full search box now starts at 1,280 px and the top menu at 1,0… | 2027-01-02 |
 | AF-20261225-30 | 2026-12-25 | FIX | scoring-input / put-call-ratio-of-any-age | Open: DEPLOY-PENDING. Fixed on the branch of PR 215 on 2026-12-25; not merged. The second replay (`docs/audits/2026-12-25-technical-score-replay-2-preregistration.md`) passed its no-harm rule on 2026-12-25; that is not… | 2026-12-28 |
 | AF-20261225-31 | 2026-12-25 | FIX | scoring-input / old-news-counted-as-recent | Open: DEPLOY-PENDING. Fixed on the branch of PR 215 on 2026-12-25; not merged. The second replay (`docs/audits/2026-12-25-technical-score-replay-2-preregistration.md`) passed its no-harm rule on 2026-12-25; that is not… | 2026-12-28 |
 | AF-20261225-32 | 2026-12-25 | FIX | ml-input / news-average-filled-forward | Open: DEPLOY-PENDING. Fixed on the branch of PR 215 on 2026-12-25; not merged. It changes a live model input, so it waits for the owner's yes. Recheck: 2026-12-28 | 2026-12-28 |
+| AF-20261225-20 | 2026-12-25 | EASY | scoring / builder-optimizer-applies-weights | DEPLOY-PENDING: owner chose report only on 2026-12-25 ('fix all remaining' after the three options were put). `optimizeScreenerWeights` (`ml.router.ts`) no longer takes `apply` and always sends `apply: false`; it return… | 2026-12-29 |
 
 ### Calendar-blocked (waiting on elapsed time) (53)
 
