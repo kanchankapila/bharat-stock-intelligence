@@ -1041,3 +1041,8 @@ Shadow arm pushed and live. Open from the checks: AF-20261127-01/-02/-03. Check 
 - Knowing a table's trap is not the same as acting on it: the dictionary said "current snapshot only" for `quant_scores` while a trainer joined it to past labels (AF-20261225-21, -22). Put the fact where the query is written, and a test where it is merged.
 - To size a look-ahead leak, build the matrix with the old and the new code on the same rows and dates, then fit one fixed classifier walk-forward on both. The registered `cv_roc_auc` cannot show it.
 - After a leak fix, honest candidates lose to the inflated baseline until the staleness override. Read `model_registry.notes` before calling a run of rejections a fault.
+
+## 2026-12-25 (Claude) - page triage of the ten unread v1 pages
+
+- A dash or a zero on a page is usually a guessed field name or unit, not missing data: three of five faults were that. `curl` the tRPC procedure and compare names and units with what the component reads before touching the producer; another component often parses the same feed correctly already (App.tsx did for the indices).
+- Vendors can keep the pre-action previous close on a bonus or split ex-date. A move beyond NSE's 20% band with such an action in the last week is the tell.
