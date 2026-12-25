@@ -66,7 +66,7 @@ const PCRGauge: React.FC<{ pcr: number }> = ({ pcr }) => {
 const IVSkewWidget: React.FC<{ callIV: number | null; putIV: number | null; skew: number | null }> = ({ callIV, putIV, skew }) => (
   <div className="p-5 glass-strong border border-slate-800/50 rounded-2xl">
     <p className="text-[12px] font-bold text-slate-400 font-display mb-3 sentence"><TermText>IV Skew (Put IV − Call IV)</TermText></p>
-    <div className="flex gap-6">
+    <div className="flex flex-wrap gap-x-4 gap-y-3">
       <div>
         <p className="text-[11px] font-bold text-emerald-500 mb-1 sentence"><TermText>Call IV (avg)</TermText></p>
         <p className="text-xl font-bold text-emerald-400 tabular-nums">{callIV != null ? `${callIV.toFixed(1)}%` : '—'}</p>
