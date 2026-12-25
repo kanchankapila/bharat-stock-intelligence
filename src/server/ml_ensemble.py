@@ -706,8 +706,9 @@ def build_features(df: pd.DataFrame) -> pd.DataFrame:
 
     # ── Sector earnings quality (from mc_sector_earnings via JOIN) ──
     # Stock in sector where NP growing >15% YoY = earnings tailwind for all stocks in that sector.
-    # The table keeps only the latest fetch, so training joins take it only for rows dated on or after
-    # fetched_at; older rows are NULL instead of carrying today's growth into the past (AF-20261225-22).
+    # The table keeps only the latest fetch, so the training queries select NULL: joining it put today's
+    # growth on past rows, and a fetched_at cut-off left one sector with values while scoring fills 21
+    # (AF-20261225-22). Constant in training, so a retrain drops or ignores them. Restore with a history table.
     feat['sector_np_yoy']      = num('sector_np_growth_yoy', 0.0).clip(-20, 40) / 40.0
     feat['sector_np_qoq']      = num('sector_np_growth_qoq', 0.0).clip(-20, 30) / 30.0
     feat['sector_rev_yoy']     = num('sector_rev_growth_yoy', 0.0).clip(-10, 20) / 20.0
@@ -1252,8 +1253,8 @@ def full_feature_train_sql(anchor: str = 'so', date_col: str = 'signal_date') ->
                    macro_snap.india_vix, macro_snap.india_mmi,
                    macro_snap.adrs_bullish_pct, macro_snap.usdinr_ret_1d,
                    macro_snap.nikkei_ret_1d, macro_snap.hangseng_ret_1d,
-                   mse.np_growth_yoy AS sector_np_growth_yoy, mse.np_growth_qoq AS sector_np_growth_qoq,
-                   mse.rev_growth_yoy AS sector_rev_growth_yoy,
+                   NULL::double precision AS sector_np_growth_yoy, NULL::double precision AS sector_np_growth_qoq,
+                   NULL::double precision AS sector_rev_growth_yoy,
                    fh.fifty_two_week_high, fh.piotroski_f_score, fh.debt_to_equity,
                    fh.operating_margins, fh.return_on_equity, fh.revenue_growth,
                    fh.earnings_growth, fh.earnings_yield, fh.price_to_book, fh.market_cap,
@@ -1364,9 +1365,6 @@ def full_feature_train_sql(anchor: str = 'so', date_col: str = 'signal_date') ->
                 FROM macro_asset_prices
                 GROUP BY date
             ) macro_snap ON macro_snap.snap_date = {A}.{D}
-            LEFT JOIN mc_sector_earnings mse ON mse.sector_name = (
-                SELECT ns.sector FROM nse_stocks ns WHERE ns.symbol = {A}.symbol LIMIT 1
-            ) AND LEFT(mse.fetched_at, 10) <= {A}.{D}::text
             LEFT JOIN LATERAL (
                 SELECT sfs2.sector_pcr, sfs2.total_call_oi, sfs2.total_put_oi
                 FROM sector_fo_sentiment sfs2
@@ -1786,8 +1784,8 @@ def load_training_data(label: str = 'triple_barrier') -> pd.DataFrame:
                    macro_snap.india_vix, macro_snap.india_mmi,
                    macro_snap.adrs_bullish_pct, macro_snap.usdinr_ret_1d,
                    macro_snap.nikkei_ret_1d, macro_snap.hangseng_ret_1d,
-                   mse.np_growth_yoy AS sector_np_growth_yoy, mse.np_growth_qoq AS sector_np_growth_qoq,
-                   mse.rev_growth_yoy AS sector_rev_growth_yoy,
+                   NULL::double precision AS sector_np_growth_yoy, NULL::double precision AS sector_np_growth_qoq,
+                   NULL::double precision AS sector_rev_growth_yoy,
                    fh.fifty_two_week_high, fh.piotroski_f_score, fh.debt_to_equity,
                    fh.operating_margins, fh.return_on_equity, fh.revenue_growth,
                    fh.earnings_growth, fh.earnings_yield, fh.price_to_book, fh.market_cap,
@@ -1915,9 +1913,6 @@ def load_training_data(label: str = 'triple_barrier') -> pd.DataFrame:
                 FROM macro_asset_prices
                 GROUP BY date
             ) macro_snap ON macro_snap.snap_date = so.signal_date
-            LEFT JOIN mc_sector_earnings mse ON mse.sector_name = (
-                SELECT ns.sector FROM nse_stocks ns WHERE ns.symbol = so.symbol LIMIT 1
-            ) AND LEFT(mse.fetched_at, 10) <= so.signal_date::text
             LEFT JOIN LATERAL (
                 SELECT sfs2.sector_pcr, sfs2.total_call_oi, sfs2.total_put_oi
                 FROM sector_fo_sentiment sfs2
@@ -2085,8 +2080,8 @@ def load_training_data(label: str = 'triple_barrier') -> pd.DataFrame:
                    macro_snap.india_vix, macro_snap.india_mmi,
                    macro_snap.adrs_bullish_pct, macro_snap.usdinr_ret_1d,
                    macro_snap.nikkei_ret_1d, macro_snap.hangseng_ret_1d,
-                   mse.np_growth_yoy AS sector_np_growth_yoy, mse.np_growth_qoq AS sector_np_growth_qoq,
-                   mse.rev_growth_yoy AS sector_rev_growth_yoy,
+                   NULL::double precision AS sector_np_growth_yoy, NULL::double precision AS sector_np_growth_qoq,
+                   NULL::double precision AS sector_rev_growth_yoy,
                    fh.fifty_two_week_high, fh.piotroski_f_score, fh.debt_to_equity,
                    fh.operating_margins, fh.return_on_equity, fh.revenue_growth,
                    fh.earnings_growth, fh.earnings_yield, fh.price_to_book, fh.market_cap,
@@ -2188,9 +2183,6 @@ def load_training_data(label: str = 'triple_barrier') -> pd.DataFrame:
                 FROM macro_asset_prices
                 GROUP BY date
             ) macro_snap ON macro_snap.snap_date = so.signal_date
-            LEFT JOIN mc_sector_earnings mse ON mse.sector_name = (
-                SELECT ns.sector FROM nse_stocks ns WHERE ns.symbol = so.symbol LIMIT 1
-            ) AND LEFT(mse.fetched_at, 10) <= so.signal_date::text
             {sfs_train_join}
             {label_join}
             WHERE {label_where}

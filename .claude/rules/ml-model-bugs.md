@@ -428,6 +428,6 @@ no `runPython` call site either. For what is scheduled now, grep `runPython(` in
   96,506 rows and 56 dates, walk-forward AUC of one fixed classifier fell from 0.643 to 0.559 once
   the ranks were read as of the signal date. Both dictionary entries already said "current snapshot
   only"; nothing read them. **Tell:** the table's key has no date. **Fix shape:** the `*_history` twin
-  with `snapshot_date < signal_date`, or, with no history, take the row only when it was fetched on or
-  before the row's date. **Guard:** `test_ontology_usage.py` scans `src/server` and `scripts` and fails
+  with `snapshot_date < signal_date`. With no history, leave the feature out of training: a
+  `fetched_at` cut-off keeps a sliver of recent rows that scoring does not match. **Guard:** `test_ontology_usage.py` scans `src/server` and `scripts` and fails
   on a new pair; it reads one string literal at a time, so SQL joined from two variables is not seen.

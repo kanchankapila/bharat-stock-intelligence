@@ -63,7 +63,6 @@ def test_cli_use_explains_a_query(capsys):
 REVIEWED = {
     ("src/server/strategy_optimizer.py", "trendlyne_screener_stocks"): "bounded by first_seen/last_seen",
     ("src/server/ml_ensemble.py", "nse_stocks"): "sector lookup; no sector history is stored",
-    ("src/server/ml_ensemble.py", "mc_sector_earnings"): "joined only when fetched on or before the row's date",
     ("src/server/performance_tracker.py", "nse_stocks"): "sector label for a report",
     ("src/server/routers/scoring.router.ts", "quant_scores"): "filters today's list, grades nothing",
     ("src/server/routers/scoring.router.ts", "nse_stocks"): "name and sector for display",
@@ -100,14 +99,12 @@ def test_reviewed_list_holds_no_dead_entries():
     assert set(REVIEWED) <= set(pairs)
 
 
-def test_sector_earnings_reach_training_rows_only_when_already_fetched():
-    """The reason in REVIEWED is checked, not trusted: every join in a training query is dated."""
-    src = (SERVER_DIR / "ml_ensemble.py").read_text(encoding="utf-8")
-    dated = src.count("AND LEFT(mse.fetched_at, 10) <= ")
-    training = sum("JOIN mc_sector_earnings" in s and "signal_outcomes" in s
-                   for _, s in usage.sql_strings("ml_ensemble.py", src))
-    assert training >= 2
-    assert dated == training + 1  # + full_feature_train_sql(), whose label table comes from its caller
+def test_sector_earnings_stay_out_of_training_until_they_have_a_history():
+    """full_feature_train_sql() takes its label table from the caller, so the scan above cannot see it."""
+    import ml_ensemble
+    select_cols, joins = ml_ensemble.full_feature_train_sql()
+    assert "mc_sector_earnings" not in joins and "mse." not in select_cols
+    assert "NULL::double precision AS sector_np_growth_yoy" in select_cols
 
 
 @pytest.mark.parametrize("module,name", [
