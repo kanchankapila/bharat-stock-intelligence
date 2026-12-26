@@ -193,7 +193,7 @@ Check here before proposing a factor. Re-testing needs a reason: more history, a
 |---|---|
 | Chart and swing setups | 23 daily setups (VCP, pullbacks, crosses, candles), smart-money structure (BOS, CHoCH, FVG, order blocks), 11 of 12 social-media setups, 20-day, 52-week and all-time highs on the next day, MoneyControl chart-pattern plans |
 | Intraday | opening-range breakout, VWAP cross, first-bar momentum, pre-open imbalance, the early-hours list; the breakout ranking points the wrong way intraday; the live intraday blend with or without breakout (20 sessions, about -0.31% a trade net); waiting for a live-screener strength flag to clear, and close-of-day screener strength for the next day (2026-12-26) |
-| Screeners | 0 of 1,563 individual screeners survive correction; bullish consensus is negative; membership predicts movement, not direction; relabelling sentiment made it worse |
+| Screeners | 0 of 1,563 individual screeners survive correction, and 0 of 528 in the pre-registered 2026-12-27 test (halves correlate -0.05); bullish consensus is negative; membership predicts movement, not direction; relabelling sentiment made it worse. Weights learned walk-forward: IC +0.023 at 1d and 5d, under the 0.03 bar, book -0.16% per 5 sessions net of 0.50% (AF-20261227-04) |
 | Price factors | 1- and 3-month momentum, 1-month reversal, residual momentum, overnight return, illiquidity, cash flow against profit (t 1.74, faded), lottery demand, gap up and gap down, sector strength as a book, sector-neutral value and momentum |
 | Seasonality | same-month averages, NIFTY month timing, a seasonal filter on momentum |
 | Flows and positioning | insider net buying, promoters buying, selling or pledging and a rising promoter holding (2026-12-25), ticket size (inverted), smart-money composite, FII and client futures positions, stock and index put-call ratio, option skew (wrong sign), futures basis (its early `USABLE` faded as dates were added) |
@@ -225,9 +225,11 @@ Check here before proposing a factor. Re-testing needs a reason: more history, a
 | 2026-11-12 | technical signals carried the previous session's bar before the evening run of this date |
 | 2026-11-23 | screener capture records full membership; it missed about half before |
 | 2026-12-11 | `USABLE` rule changed from AUC to IC with a p-value |
+| 2026-12-14 | ET Marketstats screener lists stopped at 100 names until 2026-12-11; that day's 72,955 "new" memberships are the cap lifting |
 | 2026-12-21 | `unified_recommendations` holds about 950 liquid names only |
 | 2026-12-22 | `factor_edge` counts only sessions that produced an IC, and `hit_auc` is averaged per session instead of pooled |
 | 2026-12-26 | `mc_broker_reco` and the `mc_broker_*` columns counted one call under several brokers before this (AF-20261226-01) |
+| 2026-12-28 | `technical_signals.adx` on nightly GRID rows is Wilder ADX; before, an unsmoothed 14-bar DX (AF-20261227-10). `quant_scores_history` also stops carrying about 200 stocks whose values froze on 2026-08-24 (AF-20261227-01) |
 
 ## Recording a result
 

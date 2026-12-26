@@ -16,7 +16,8 @@
  "caveats": [
   "Starts 2026-08-21; earlier quant history is unrecoverable.",
   "Copied after the quantScoringService upsert, so beta/sortino/var_95 and mf_* may be from the PREVIOUS run of risk_metrics_engine/multi_factor_scorer depending on job order.",
-  "All caveats of quant_scores apply (raw close basis, D/E in percent points, percentile ranks per run)."
+  "All caveats of quant_scores apply (raw close basis, D/E in percent points, percentile ranks per run).",
+  "Snapshots from 2026-08-24 to 2026-12-24 repeat about 200 frozen stocks unchanged every day (AF-20261227-01)."
  ],
  "columns": {
   "symbol": {

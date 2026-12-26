@@ -14,7 +14,8 @@
   "reason": "Feeds technical_signals.sector_global_corr_21d."
  },
  "caveats": [
-  "corr_63d is 91% NULL (needs 63 sessions of overlap)."
+  "corr_63d is 91% NULL (needs 63 sessions of overlap).",
+  "Before 2026-12-28 the sector return was the change in the mean share price, dominated by high-priced shares and new listings; now it is the equal-weight mean stock return (AF-20261227-08)."
  ],
  "columns": {
   "date": {

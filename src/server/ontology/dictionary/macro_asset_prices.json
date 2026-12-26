@@ -25,7 +25,8 @@
   "reason": "5-day returns feed feature_store macro columns; market-wide context only."
  },
  "caveats": [
-  "US10Y is a yield level, not a price; its ret columns are yield changes."
+  "US10Y is a yield level, not a price; its ret columns are yield changes.",
+  "RBI_REPO_RATE (percent) is read from the RBI home page by india_macro_fetcher.py; its first row is 2026-12-27, so earlier risk-free rates were a constant (AF-20261227-06)."
  ],
  "columns": {
   "date": {

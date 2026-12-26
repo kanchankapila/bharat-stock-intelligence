@@ -10,10 +10,12 @@
  "source": "technicalSignalsService.ts.",
  "training_use": "forbidden",
  "scoring": {
-  "verdict": "context_only",
-  "reason": "Track-record display."
+  "verdict": "already_used",
+  "reason": "Win rate sets the 0.70-1.25 multiplier in technicalSignalsService.scoreSignals; also a track-record display."
  },
- "caveats": [],
+ "caveats": [
+  "Rows computed before 2026-12-28 left out stopped-out trades, so win rates read up to 4.5 points high (AF-20261227-11)."
+ ],
  "columns": {
   "signal_type": {
    "meaning": "Technical signal type.",

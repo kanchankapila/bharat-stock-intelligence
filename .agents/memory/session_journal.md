@@ -1090,3 +1090,11 @@ Shadow arm pushed and live. Open from the checks: AF-20261127-01/-02/-03. Check 
 - To judge an input's coverage, read the NEWEST session. `densify_feature_matrix.py` fills past sessions on the next run, so older dates always look complete (AF-20261226-29).
 - When a finding waits on another row, check how that row closed. Two rows waited for a retrain window that ended as moot in November.
 - When live data cannot exercise a deployed fix, run the same function read-only on real rows with an older start date, and say that is what was done.
+
+## 2026-12-27 (Claude) - end-to-end quant audit
+
+- `pg_memory_conn()` isolates only the connection it returns. Before the first run of a new test, check whether the code under test calls `get_connection()` itself, and use `pg_db_conn` if it does.
+- When one column has two writers, compare their stored values on the same day: the ADX mismatch showed as 60% against 46% above 25.
+- `signal_outcomes` has a fourth graded value, `STOP_LOSS`. Grep every `outcome IN (` list when adding a reader.
+- A page can offer controls the server ignores. Trace each input to the query before trusting a result page.
+- NSE tick sizes depend on price (0.01 below Rs 250, then 0.05, 0.10, 0.50, 1, 5): use `round_to_tick` / `roundToTick`.
