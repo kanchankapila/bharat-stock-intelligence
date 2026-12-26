@@ -13457,3 +13457,9 @@ PR 174 took `strategy-optimizer` and `backtest-optimizer` off the schedule but l
 - Accounts and sessions are in `users` and `user_sessions`. Accounts are made only on the server's machine: `npm run auth:user -- --admin`.
 - Login, logout and "who am I" are plain routes because the streaming tRPC link sends headers before a procedure ends, so a procedure cannot set a cookie.
 - Checked in a browser against a throwaway schema: wrong password message, sign-in, admin shown, cookie hidden from scripts, sign-out. Production still needs the migration, a restart and the owner's account.
+
+## 2026-12-26 (Claude, cloud) - leaked models lose their protection in the promotion gate
+
+- Three live models were trained before the leak fixes of 2026-12-25: `confluence_ml` 440, ensemble 437 and exit policy 453. `model_promotion.TRAINING_LEAK_FIXED_AT` holds the fix times; a model trained earlier no longer blocks a retrain that beats chance (AF-20261225-21, -22).
+- Until its replacement, the breakout probability is left blank. The ensemble keeps scoring until its Sunday retrain, because its score is neutralised to 50 in the ranking.
+- The ensemble was held by a pooled realized-edge reading, not by an inflated CV score.

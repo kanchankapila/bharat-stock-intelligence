@@ -18,7 +18,7 @@ from datetime import datetime, timedelta
 
 from db_compat import connect, ConnWrapper
 from model_promotion import (clears_promotion_bar, rejections_since,
-                              staleness_override_applies,
+                              staleness_override_applies, trained_on_leaked_data, CHANCE_AUC,
                               DEFAULT_STALENESS_MAX_DAYS, DEFAULT_STALENESS_MAX_REJECTIONS)
 from as_of import as_of_join_sql
 
@@ -327,7 +327,9 @@ def train(conn):
             baseline_trained_at, rejections,
             CONFLUENCE_STALENESS_MAX_DAYS, CONFLUENCE_STALENESS_MAX_REJECTIONS)
 
-    promote = clears_bar or staleness_override
+    # A baseline trained on leaked data has an inflated AUC, so it is no bar at all (AF-20261225-21).
+    baseline_leaked = baseline_id is not None and trained_on_leaked_data('confluence_ml', baseline_trained_at)
+    promote = new_auc > CHANCE_AUC if baseline_leaked else (clears_bar or staleness_override)
 
     os.makedirs(MODEL_DIR, exist_ok=True)
     version = datetime.now().strftime('%Y%m%d_%H%M%S')
@@ -335,8 +337,9 @@ def train(conn):
     if not promote:
         with open(CANDIDATE_PATH, 'wb') as f:
             pickle.dump(model, f)
-        print(f'[ML] Candidate REJECTED: CV AUC={new_auc:.4f} did not beat active model\'s '
-              f'{baseline_auc:.4f} + {PROMOTION_MARGIN} margin. Saved to {CANDIDATE_PATH} '
+        bar = (f'chance ({CHANCE_AUC})' if baseline_leaked else
+               f'active model\'s {baseline_auc:.4f} + {PROMOTION_MARGIN} margin')
+        print(f'[ML] Candidate REJECTED: CV AUC={new_auc:.4f} did not beat {bar}. Saved to {CANDIDATE_PATH} '
               f'for inspection; active model unchanged.')
         try:
             conn.execute("""
@@ -357,6 +360,10 @@ def train(conn):
 
     if baseline_id is None:
         promo_note = f'cv_roc_auc={new_auc:.4f} (no prior model)'
+    elif baseline_leaked:
+        promo_note = (f'cv_roc_auc={new_auc:.4f}; LEAKED BASELINE -- baseline id={baseline_id} was '
+                       f'trained on data from after the signal date, so its '
+                       f'cv_roc_auc={baseline_auc:.4f} is not a bar')
     elif staleness_override:
         promo_note = (f'cv_roc_auc={new_auc:.4f}; STALENESS OVERRIDE -- baseline id={baseline_id} '
                        f'unbeaten {age_days:.1f}d across {rejections} rejections; adopting '
@@ -386,9 +393,19 @@ def train(conn):
         print(f'[ML] Promoted via STALENESS OVERRIDE: baseline id={baseline_id} unbeaten '
               f'{age_days:.1f}d across {rejections} rejections')
     print(f'[ML] Model ACTIVATED (CV AUC={new_auc:.4f}'
-          + (f', beat baseline {baseline_auc:.4f})' if baseline_auc is not None else ', no prior model)'))
+          + (f', replaces leaked baseline {baseline_auc:.4f})' if baseline_leaked
+             else f', beat baseline {baseline_auc:.4f})' if baseline_auc is not None else ', no prior model)'))
     print(f'[ML] Model saved to {MODEL_PATH}')
     return True
+
+
+def active_model_is_leaked(conn) -> bool:
+    row = conn.execute("""
+        SELECT trained_at FROM model_registry
+        WHERE model_name = 'confluence_ml' AND is_active = 1
+        ORDER BY id DESC LIMIT 1
+    """).fetchone()
+    return row is not None and trained_on_leaked_data('confluence_ml', row[0])
 
 
 def update_probabilities(conn):
@@ -406,6 +423,17 @@ def update_probabilities(conn):
     ).fetchone()['ts']
     if not latest_batch:
         print('[ML] No confluence_signals found.')
+        return
+
+    if active_model_is_leaked(conn):
+        # A blank is honest, a leaked probability is not. Ends by itself when a retrain is promoted.
+        conn.execute("""
+            UPDATE confluence_signals SET ml_breakout_probability = NULL  -- hypertable-wide-ok: one computed_at
+            WHERE computed_at = ? AND ml_breakout_probability IS NOT NULL
+        """, (latest_batch,))
+        conn.commit()
+        print('[ML] Active model was trained on leaked data; ml_breakout_probability left blank until '
+              'a retrain replaces it.')
         return
 
     rows = conn.execute(f"""

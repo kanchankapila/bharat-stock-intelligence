@@ -21,6 +21,15 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import ml_ensemble
 
 
+@pytest.fixture(autouse=True)
+def _no_leaked_baseline(monkeypatch):
+    """These tests use made-up baseline dates; the leak cut-off has its own tests in
+    test_leaked_baseline_promotion.py."""
+    import model_promotion
+    monkeypatch.setattr(model_promotion, "TRAINING_LEAK_FIXED_AT", {})
+
+
+
 # The real live reading for technical_signals.win_probability, 2026-08-21.
 DEAD_EDGE = {"rank_ic": 0.1004, "hit_auc": 0.5351, "dates": 34, "usable": False}
 REAL_EDGE = {"rank_ic": 0.0800, "hit_auc": 0.5800, "dates": 40, "usable": True}

@@ -16,6 +16,15 @@ from exit_policy import suggest_levels, train_from_df, predict_levels
 import exit_policy as ep
 
 
+@pytest.fixture(autouse=True)
+def _no_leaked_baseline(monkeypatch):
+    """These tests use made-up baseline dates; the leak cut-off has its own tests in
+    test_leaked_baseline_promotion.py."""
+    import model_promotion
+    monkeypatch.setattr(model_promotion, "TRAINING_LEAK_FIXED_AT", {})
+
+
+
 class TestSuggestLevels:
     def test_capture_and_buffer_math(self):
         target, stop = suggest_levels(100.0, pred_mfe_pct=10.0, pred_mae_pct=-5.0,
