@@ -10,6 +10,7 @@ import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 sys.path.insert(0, os.path.dirname(__file__))
+import outcome_resolver  # noqa: E402
 from pg_test_support import write_fake_dump  # noqa: E402
 from test_regrade_outcomes_after_sweep import EXIT_DATE, REPO, SIGNAL_DATE, _bars, _db  # noqa: E402
 
@@ -31,8 +32,11 @@ def _row(conn, sym):
 
 
 @pytest.fixture
-def world(tmp_path):
+def world(tmp_path, monkeypatch):
     """OLDRULE was graded by the old rule (a gain at a stop the open had passed); PEND has never been resolved."""
+    # These two reads open their own connection to POSTGRES_URL, which is production on a developer's machine.
+    monkeypatch.setattr(outcome_resolver, '_intraday_bars', lambda *a, **k: [])
+    monkeypatch.setattr(outcome_resolver, 'query_one', lambda *a, **k: None)
     conn = _db()
     for s in ('OLDRULE', 'PEND'):
         _bars(conn, s, GAP_BAR)
