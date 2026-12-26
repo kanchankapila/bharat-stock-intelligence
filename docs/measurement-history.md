@@ -4588,3 +4588,16 @@ any row: `docs/measurement-history.md`.
   - Valid: random books read within 0.05% a month; stated values match quantity x close on 98.2% of market trades; a planted effect was found and pure noise did not pass.
   - What it could have seen: the books are small, so only an effect of roughly 0.8% a month (T1, T2) or 1.3% (T3, T4) would show. T5 is the one with a fair chance, and it faded.
   - T5 uses today's company list and possibly restated figures, which flatter it. No rerun with other thresholds.
+
+#### 2026-12-26 — live-screener entry timing and close-of-day strength: nothing to adopt (AF-20261222-11)
+
+Pre-registered in `docs/audits/2026-12-17-niftytrader-entry-timing-and-close-capture-preregistration.md`; run once on production,
+script unchanged. Bar: |t| >= 2.39 with the same sign in both halves.
+
+- **B1, wait for the strength flag to clear before buying, against a plain delay:** 72 sessions, +0.03% (t 0.39), halves disagree.
+  Fails. 93.4% of flagged trades never cleared and were bought at 15:00, so it mostly compares 15:00 with 09:45.
+- **B2, close-of-day strength score against the next day:** 74 days, rank correlation -0.017 beyond the day's own return (t -2.40, both
+  halves negative). It clears the bar, but a book of the weak names earns +0.05% before and -0.13% after costs (t -4.34). Not tradeable.
+- **B2 at 5 sessions:** 15 windows, t -0.74, LOW-DATA.
+- `orb5minHigh` (B1) and both 52-week filters (B2) were dropped by the pre-registered rule, empty in more than half the captures.
+- Reported, not judged: buying later than 09:15 was 0.17 to 0.21% cheaper (t about 2.4). Not a reason to change entries.

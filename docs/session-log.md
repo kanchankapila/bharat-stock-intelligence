@@ -13475,3 +13475,12 @@ PR 174 took `strategy-optimizer` and `backtest-optimizer` off the schedule but l
 - Two n8n workflows in `n8n/`, built from `n8n/logic.mjs` and tested by `n8nAlerts.test.ts`. They read the site's public routes only, so no database login was added to n8n.
 - Late and failed critical jobs stay with the site's own watchdog, which is silent only when the site is down; n8n covers that case.
 - Filings come from `news_sentiment_items` (15 minutes), not `nse_corporate_announcements` (filled once a day).
+
+## 2026-12-26 (Claude, cloud) - weekend pass over the findings ledger
+
+- PR 235 and PR 237. Findings are closed on production reads, not on merged code; each row carries its numbers.
+- Repairs run on production, old rows in `backups/audit-20261226/` on the laptop: 83 split and bonus factors, TEMBO and TIRUPATIFL daily bars, 94 dates of the NIFTY futures premium, 147 `feature_store` rows of a day without a session.
+- The futures premium is an input of the main model, so it was repaired before the retrain of 27 December.
+- Two pre-registered studies ran on production: chart structure (AF-20261208-08) and entry timing (AF-20261222-11). Neither gives anything to buy on.
+- A bearish article now counts for a stock its title names by company name (AF-20261225-06).
+- Open: 110 part-day bars of split-adjusted stocks (AF-20261226-06) wait for the owner's yes.
