@@ -13484,3 +13484,11 @@ PR 174 took `strategy-optimizer` and `backtest-optimizer` off the schedule but l
 - Two pre-registered studies ran on production: chart structure (AF-20261208-08) and entry timing (AF-20261222-11). Neither gives anything to buy on.
 - A bearish article now counts for a stock its title names by company name (AF-20261225-06).
 - Open: 110 part-day bars of split-adjusted stocks (AF-20261226-06) wait for the owner's yes.
+
+## 2026-12-26 (Claude) - job, monitoring and CI fixes; PRs 236, 237 and 238 merged
+
+- **Long Python calls (AF-20261226-21, open until the restart and a long run).** Node's `fetch` drops a call that sends no headers for 300 s, and the retry then started the same job again. `aqPost` uses axios with the job's own timeout, and a headers or body timeout no longer counts as a connection error.
+- **Holiday alarms (AF-20261226-22, -23, open until a holiday and the next session).** `getStaleJobs` subtracts holiday time, and the newest session is no longer read as a holiday.
+- **Closed: AF-20261226-24, -25, -26.** Bulk deals come from MoneyControl only (the NSE routes are retired); two harmless messages left the error log; the feature parser reads only the endpoints it parses (peak about 4,010 MB to 157 MB) and a rerun no longer blanks stored values.
+- **CI ran twice per pull request commit (AF-20261226-27).** Pushes run CI on main only, and a newer commit cancels the run it replaces.
+- Tests: full Python suite 5,357 passed and 306 skipped, full vitest 3,233 passed, both before main was pulled in; after the pull, tsc, schema drift, 300 affected vitest tests and 77 affected Python tests passed.

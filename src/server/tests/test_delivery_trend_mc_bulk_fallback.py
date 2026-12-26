@@ -66,3 +66,13 @@ def test_unknown_and_non_nse_rows_are_dropped():
 def test_unusable_numbers_are_dropped_never_zero_filled():
     assert d._parse_mc_deal({**_ROW, "quantity": "n/a", "tradedPrice": "n/a",
                              "dealValue": "n/a"}) is None
+
+
+def test_bulk_deals_come_from_moneycontrol_without_calling_the_retired_nse_routes(monkeypatch):
+    """AF-20261226-24: both NSE bulk routes retired in 2026, yet every run still called and
+    retried them, and logged two errors for a run that worked."""
+    def retired(*_a, **_k):
+        raise AssertionError("called a retired NSE bulk route")
+    monkeypatch.setattr(d, "_fetch_json", retired)
+    monkeypatch.setattr(d, "_fetch_json_plain", lambda url, headers: [dict(_ROW)])
+    assert [r["deal_type"] for r in d.fetch_bulk_rows()] == ["bulk"]
