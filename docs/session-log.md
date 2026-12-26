@@ -13527,4 +13527,4 @@ PR 174 took `strategy-optimizer` and `backtest-optimizer` off the schedule but l
 - **ET paging step** taken out of five sessions of screener features (-17).
 - **Screener directions** that contradict the name corrected at the owner's request and locked by the database (-18), although the test showed slightly worse ranking.
 - **Mistake:** `scoring_engine.py` called `round_to_tick` without importing it for about 25 minutes (01:24 to 01:48 IST, no job ran it).
-- **Live since 02:51 IST:** `bharat-server` and `ml-api` restarted, Backtest page released. `alphaquant-api` still runs the code of 2026-12-24 and serves the daily scoring, the universe backtest and portfolio analytics: its restart was not in the owner's yes and is asked for (-05, -06, -09, -12).
+- **Live since 02:51 IST:** `bharat-server` and `ml-api` restarted, Backtest page released. `alphaquant-api` (daily scoring, universe backtest, portfolio analytics) restarted 03:09 IST with the owner's yes.
