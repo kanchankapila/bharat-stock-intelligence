@@ -2850,20 +2850,20 @@ CREATE TABLE IF NOT EXISTS "news_articles" (
 CREATE INDEX idx_news_articles_timestamp ON public.news_articles USING btree ("timestamp");
 
 -- ── news_broker_calls ─────────────────────────────────────────────
-CREATE TABLE IF NOT EXISTS news_broker_calls (
-  id            TEXT PRIMARY KEY,
-  symbol        TEXT,
-  stock_name    TEXT,
-  broker        TEXT,
-  action        TEXT NOT NULL CHECK (action IN ('BUY', 'HOLD', 'SELL', 'UNRATED')),
-  target_price  DOUBLE PRECISION,
-  upside_pct    DOUBLE PRECISION,
-  headline      TEXT NOT NULL,
-  publisher     TEXT,
-  feed          TEXT NOT NULL,
-  url           TEXT NOT NULL,
-  published_at  TIMESTAMPTZ NOT NULL,
-  first_seen_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+CREATE TABLE IF NOT EXISTS "news_broker_calls" (
+  "id" TEXT PRIMARY KEY,
+  "symbol" TEXT,
+  "stock_name" TEXT,
+  "broker" TEXT,
+  "action" TEXT NOT NULL CHECK (action IN ('BUY', 'HOLD', 'SELL', 'UNRATED')),
+  "target_price" DOUBLE PRECISION,
+  "upside_pct" DOUBLE PRECISION,
+  "headline" TEXT NOT NULL,
+  "publisher" TEXT,
+  "feed" TEXT NOT NULL,
+  "url" TEXT NOT NULL,
+  "published_at" TIMESTAMPTZ NOT NULL,
+  "first_seen_at" TIMESTAMPTZ NOT NULL DEFAULT now(),
   CHECK (symbol IS NOT NULL OR stock_name IS NOT NULL)
 );
 CREATE INDEX IF NOT EXISTS idx_news_broker_calls_seen ON news_broker_calls (first_seen_at DESC);
