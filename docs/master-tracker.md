@@ -20,7 +20,6 @@ Ledger: 507 rows, **180 open**, 327 closed. Source: `docs/audit-findings.md`.
 
 | Recheck | ID | Lane | Item |
 |---|---|---|---|
-| 2026-12-10 | AF-20261209-12 | EVIDENCE | temporal / live-screener-run-not-synchronous |
 | 2026-12-10 | AF-20261209-23 | EVIDENCE | classification / screener-cci-overbought-bias-conflict |
 | 2026-12-10 | AF-20261120-06 | FIX | keys / screener-appearances-pk-without-source |
 | 2026-12-10 | AF-20261119-23 | EVIDENCE | data-timing / annual-only-earnings-surprise |
@@ -35,6 +34,7 @@ Ledger: 507 rows, **180 open**, 327 closed. Source: `docs/audit-findings.md`.
 | 2026-12-10 | AF-20261103-17 | EVIDENCE | scoring-input / cross-date-regime-pick |
 | 2026-12-10 | AF-20261103-05 | FIX | security / network-exposure |
 | 2026-12-10 | AF-20261103-08 | EVIDENCE | measurement / flat-grading-cost |
+| 2026-12-10 | AF-20261030-19 | EVIDENCE | analyst-estimates / same-day-partial-replacement |
 
 ## Open items by what blocks them
 
@@ -93,7 +93,7 @@ Ledger: 507 rows, **180 open**, 327 closed. Source: `docs/audit-findings.md`.
 | AF-20261117-14 | 2026-11-17 | EVIDENCE | product / event-inside-hold | Open — EVIDENCE (penalty), calendar-blocked; the tags are live. Measurement run 2026-11-20 16:26 IST (`plan_rule_measure.py --rule events`, h5, since 2026-09-01, 9,240 Buy calls, paired within date): ex-date in window,… | 2027-01-20 |
 | AF-20261120-06 | 2026-11-20 | FIX | keys / screener-appearances-pk-without-source | Re-checked 2026-11-27: identity capture is live (`screener_appearances` PK includes `source`; migration ran 11-23; server restarted since). Still open only for the source-aware consumers, which wait for the paired repla… | 2026-12-10 |
 | AF-20261203-01 | 2026-12-03 | EVIDENCE | measurement / combo-reversal-forward-arm | Calendar-blocked. Rules frozen in `docs/audits/2026-12-03-combo-reversal-shadow-preregistration.md` and hashed into `app_settings['combo_reversal_shadow_protocol']` on its first `--persist` run; weekly cohorts from 2026… | 2027-01-04 |
-| AF-20261208-01 | 2026-12-08 | FIX | jobs / factor-backtest-failure-reasons-dropped | Open, EVIDENCE: the `factor-backtest` queue still holds no job (read 26 December). Needs one deliberately failing factor job in a quiet window. Recheck: 2026-12-28. Earlier: 2026-12-12 read: not run today: the only way… | 2026-12-28 |
+| AF-20261208-01 | 2026-12-08 | FIX | jobs / factor-backtest-failure-reasons-dropped | Open, DEPLOY-PENDING. Recheck: 2026-12-28. The live test needed about 5 GB because an unknown factor name was rejected only after the whole price panel loaded; `factor_backtest.py` now refuses it first, in the same FAIL… | 2026-12-28 |
 | AF-20261209-14 | 2026-12-09 | FIX | measurement / live-screener-holdout-not-date-grouped | Rechecked 2026-12-23: merged and on the production host; calendar-blocked. Friday 2026-12-25 is an NSE holiday, when this chain is skipped, so the first Friday run is 2027-01-01. Recheck: 2027-01-02. Earlier: DEPLOY-PEN… | 2027-01-02 |
 | AF-20261209-27 | 2026-12-09 | FIX | measurement / factor-edge-effective-date-denominator | Rechecked 2026-12-26: calendar-blocked. The fix is on the production host; the newest re-grade in `factor_edge_history` is from 2026-12-20 20:46 IST, before it, and the next weekly job is due 2026-12-27. Recheck: 2027-0… | 2027-01-02 |
 | AF-20261221-17 | 2026-12-21 | DECIDE | presentation / untested-direction-stated-as-fact | DEPLOY-PENDING: PR 235 is live since 26 December 14:56 IST and read back: 60 max-pain rows carry no strength or advice, and `/options` and `/options-desk` state no direction. The read-back found a tab called "Max Pain M… | 2026-12-28 |
@@ -217,7 +217,7 @@ Ledger: 507 rows, **180 open**, 327 closed. Source: `docs/audit-findings.md`.
 | AF-20261130-03 | 2026-11-30 | EVIDENCE | data-correctness / closing-auction-session-not-handled | Rechecked 2026-12-08: impact still not measured. One related reading, not investigated: the HeatCharting bridge's last RELIANCE depth event at 15:31 IST had best bid 1344 above best ask 1296.5. Recheck: 2026-12-15. Earl… | 2026-12-15 |
 | AF-20261203-03 | 2026-12-03 | EVIDENCE | measurement / unused-sources-standard-test | Measured 2026-12-03 (pre-registered `docs/audits/2026-12-03-unused-sources-preregistration.md`, output `research/out/unused-sources-20261203/`; harness gate 30/30). Eleven tests, Holm at 5%: price-target upside and revi… | 2027-02-15 |
 | AF-20261204-07 | 2026-12-04 | EVIDENCE | macro-feature / eco-calendar-today-only | Rechecked 2026-12-23, open, EVIDENCE: unchanged, no future dates. The 12-22 evening fetch returned 0 events and the latest stored event is 12-21. The search for a source with future dates is still not done. Recheck: 202… | 2027-01-05 |
-| AF-20261209-12 | 2026-12-09 | EVIDENCE | temporal / live-screener-run-not-synchronous | Open — EVIDENCE: measure within-run membership/price drift and re-grade combos using an aligned point-in-time definition before trusting same-run combinations or retraining on them. Actual within-run drift was not queri… | 2026-12-10 |
+| AF-20261209-12 | 2026-12-09 | EVIDENCE | temporal / live-screener-run-not-synchronous | Open — EVIDENCE. Recheck: 2026-12-28. Drift measured on production 2026-12-26 (`docs/measurement-history.md`): a run takes a median of 110 seconds; 91% to 99% of the names in the eight saved combinations still satisfy e… | 2026-12-28 |
 | AF-20261209-23 | 2026-12-09 | EVIDENCE | classification / screener-cci-overbought-bias-conflict | Open — EVIDENCE: do not relabel until a new pre-registered replay supports it. The prior 2026-11-21 semantic relabel replay and 2026-11-27 bias-pin replay both met the harm rule. No label, score or model input changed.… | 2026-12-10 |
 | AF-20261209-28 | 2026-12-09 | EVIDENCE | measurement / factor-edge-pooled-auc-and-tail-omission | Open, EVIDENCE, half fixed 2026-12-22: `hit_auc` is now the mean of per-session AUCs, so a score whose level moves between sessions no longer gains from it. It has decided no verdict since 2026-12-11 (AF-20261210-15). `… | 2026-12-28 |
 | AF-20261209-29 | 2026-12-09 | EVIDENCE | measurement / factor-edge-unadjusted-verdict-family | Open — EVIDENCE: define the promotion-relevant test family and re-evaluate verdicts with calibrated date-level inference and multiplicity control before interpreting `USABLE` as evidence of edge. No threshold or gate wa… | 2026-12-10 |
@@ -260,7 +260,7 @@ Documents that cite ledger IDs. “Open” counts rows still open in the ledger.
 | Document | AF ids cited | Open | Open IDs |
 |---|---|---|---|
 | [audits/2026-11-12-ledger-triage.md](./audits/2026-11-12-ledger-triage.md) | 200 | 65 | AF-20260930-26, AF-20261111-02, AF-20261108-02, AF-20261026-73, AF-20261107-06, AF-20261106-04, … |
-| [measurement-history.md](./measurement-history.md) | 141 | 26 | AF-20261030-05, AF-20261019-02, AF-20261118-03, AF-20261008-16, AF-20261221-04, AF-20261221-05, … |
+| [measurement-history.md](./measurement-history.md) | 142 | 27 | AF-20261030-05, AF-20261019-02, AF-20261118-03, AF-20261008-16, AF-20261221-04, AF-20261221-05, … |
 | [redesign-plan-2026-10-29.md](./redesign-plan-2026-10-29.md) | 28 | 12 | AF-20261008-27, AF-20261008-16, AF-20260917-14, AF-20261017-11, AF-20261008-21, AF-20261008-17, … |
 | [audits/2026-12-03-unblocked-measurements-preregistration.md](./audits/2026-12-03-unblocked-measurements-preregistration.md) | 8 | 6 | AF-20261103-11, AF-20261118-03, AF-20261203-03, AF-20261103-07, AF-20261103-12, AF-20261021-03 |
 | [audits/2026-11-28-overdue-measurements-preregistration.md](./audits/2026-11-28-overdue-measurements-preregistration.md) | 4 | 4 | AF-20261117-16, AF-20260829-12, AF-20261008-22, AF-20261008-39 |

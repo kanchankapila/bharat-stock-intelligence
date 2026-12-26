@@ -1893,6 +1893,14 @@ def main() -> None:
                 "restatements that did not exist on the dates it claims. Quantify that "
                 "sensitivity, or pass --allow-provisional to persist it anyway.")
 
+    if a.factor != 'all' and a.factor not in FACTORS:
+        # Before the panel load, which costs minutes and several GB for a name that cannot run.
+        if a.picks or a.persist_picks or not a.json:
+            p.error(f"unknown factor {a.factor!r}; known: {sorted(FACTORS)}")
+        print(f"[FactorBacktest] {a.factor}: FAILED -- unknown factor", file=sys.stderr)
+        print('[]')
+        return
+
     panel = load_price_panel(a.start, a.end, a.min_adt, not a.no_survivorship_fill)
 
     if a.scores_col:

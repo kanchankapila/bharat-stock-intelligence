@@ -4613,3 +4613,14 @@ Question registered 2026-12-17 in the ledger row; the remaining choices were wri
 - The averages are of the plans themselves, not against the market. One-session plans end before the first trail update.
 - The replay matched production's `simulate_exit` on all 28,442 plans with the trail off. One extra reading taken after the result, freeing a
   stock a day earlier, gives -0.013% and +0.020%.
+
+#### 2026-12-26 — how much the live screener changes inside one run (AF-20261209-12, descriptive)
+
+473 complete 45-filter runs over 20 sessions (27 November to 24 December), 443 pairs of consecutive runs 15 minutes apart.
+
+- A run takes a median of 110 seconds, 90% within 153, longest 220 (server log, 119 runs from 17 December; the tables hold only the start).
+- Membership change over 15 minutes, the upper limit for change inside a run: under 1% each way for 32 of 45 filters, 7.0% leave `todayNR7`.
+  **`orb5minHigh` and `orb5minLow` replace about 95% of their names every run**, so a same-run AND with either is not one moment.
+- The eight saved combinations read their filters 21 to 83 seconds apart; 91% to 99% of their names satisfy every filter again 15 minutes
+  later. None uses an `orb5min` filter, though `orb5minHigh` alone heads the saved intraday list.
+- Not measured here: price drift inside a run, and the combinations' results under an aligned definition.
