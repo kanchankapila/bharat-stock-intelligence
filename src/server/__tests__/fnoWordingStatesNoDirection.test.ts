@@ -42,10 +42,11 @@ describe('option positioning is described, never read as a direction', () => {
     'src/components/OptionChainView.tsx',
     'src/components/V1FnOMicrostructureWidget.tsx',
     'src/components/OptionsDeskPage.tsx',
+    'src/components/V1OptionChain.tsx',
   ])('%s', (file) => {
     const claims = readFileSync(file, 'utf8').split('\n')
-      .filter((l) => /(bullish|bearish|defending|(strong|support) floor|magnet (alert|reversion)|short-squeeze|smart money|(major|zones?) (support|resistance)|(support|resistance) zones?|OI (support|resistance))/i.test(l))
-      .filter((l) => !/^\s*(\/\/|\*|import)/.test(l));
+      .filter((l) => /(bullish|bearish|defending|(strong|support) floor|magnet|short-squeeze|smart money|(major|zones?) (support|resistance)|(support|resistance) zones?|OI (support|resistance))/i.test(l))
+      .filter((l) => !/^\s*(\/\/|\*|import|<Magnet )/.test(l));
     expect(claims).toEqual([]);
   });
 });
