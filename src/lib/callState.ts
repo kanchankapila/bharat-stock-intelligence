@@ -59,6 +59,25 @@ export interface PlanLedger {
   open_positions: PlanPosition[];
 }
 
+const dayMonth = (iso: string) =>
+  new Date(`${iso.slice(0, 10)}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+
+/** Dashboard tile: published Buys from a start date fixed in advance, each call once, beside random stocks. */
+export function buyRecordTile(led: PlanLedger | null | undefined): { label: string; value: string; lines: string[] } {
+  const s = led?.summary?.ALL;
+  if (!led || !s || s.win_rate == null || !s.trades) return { label: 'Buy win rate', value: '—', lines: ['No closed Buys to grade yet'] };
+  return {
+    label: `Buy win rate since ${dayMonth(led.since)}`,
+    value: `${(s.win_rate * 100).toFixed(1)}%`,
+    lines: [
+      ...(s.base_win_rate == null ? [] : [`Random stocks ${(s.base_win_rate * 100).toFixed(1)}%`]),
+      ...(s.avg_net_pct == null ? [] : [`Average trade ${s.avg_net_pct > 0 ? '+' : ''}${s.avg_net_pct.toFixed(2)}% after costs`]),
+      `${s.trades.toLocaleString('en-IN')} closed Buys${led.prices_through ? `, prices to ${dayMonth(led.prices_through)}` : ''}`,
+      ...(s.low_data ? ['Too little data to judge'] : []),
+    ],
+  };
+}
+
 export const MIN_DATES_RELIABLE = 20; // mirrors factor_edge.MIN_DATES_RELIABLE
 export const HEADLINE_HORIZON = '5';
 
