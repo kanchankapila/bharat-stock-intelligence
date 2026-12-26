@@ -43,6 +43,12 @@ describe.runIf(RUN_LIVE)('newsSentimentService [live]', () => {
     const snapshot = await getLatestSentimentSnapshot();
     expect(snapshot, 'buildMarketSentimentSnapshot produced nothing').toBeTruthy();
     expect(Number.isFinite(snapshot!.overall_score)).toBe(true);
+
+    const call = await dbGet<{ symbol: string | null; stock_name: string | null; action: string; first_seen_at: string }>(
+      `SELECT symbol, stock_name, action, first_seen_at FROM news_broker_calls ORDER BY first_seen_at DESC LIMIT 1`,
+    );
+    expect(call, 'no broker call read from any feed or search').toBeTruthy();
+    expect(call!.symbol ?? call!.stock_name).toBeTruthy();
   }, 60000);
 
   // AF-20261008-36: each BSE filing must be its own row (keyed on NEWSID, url = the filing's PDF),

@@ -1057,3 +1057,8 @@ Shadow arm pushed and live. Open from the checks: AF-20261127-01/-02/-03. Check 
 
 - Test a library upgrade without touching production: `pip install --no-deps --target <folder>`, then run the same probe with and without `PYTHONPATH=<folder>` and compare the outputs.
 - `unified_recommendations_history` can be re-labelled offline: `penalties.pre_penalty_score` is an exact blend of the stored component scores, and `technical_score` is the percentile of the 4-session mean of `signal_score`. Check that rebuild against the stored values first; a 3-session window looked plausible and was wrong.
+
+## 2026-12-26 (Claude) - broker calls: repeats removed, headlines stored
+
+- When a vendor list repeats a value across rows, compare the row's own text (heading) with its number fields before treating the rows as separate events. Dropping `heading` at fetch time hid this for five months.
+- A search feed for "buy" is biased by construction: keep it out of anything that averages sentiment.
