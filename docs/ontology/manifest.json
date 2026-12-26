@@ -37,13 +37,13 @@
   "files": [
     {
       "file": "ontology.ttl",
-      "bytes": 694700,
-      "sha256": "32d82a1b35dfbd2839c2e0ba8f59cc03af60b9676d53c42ce32dea57155669a3"
+      "bytes": 694440,
+      "sha256": "43e589e0428fd7af70eb2d2adbfbf275666b3a701a8923e50777108e7e9ea6b6"
     },
     {
       "file": "ontology.jsonld",
-      "bytes": 1028382,
-      "sha256": "6527d6456bcf9a5255bf4d1165cd8ff8b070a16f3c871e466e6f1553b72de0ee"
+      "bytes": 1028122,
+      "sha256": "9692c022b8a0187db2820c28fa15312d0a99164f10c646a0c16807153dec19b4"
     },
     {
       "file": "context.jsonld",
@@ -52,8 +52,8 @@
     },
     {
       "file": "ontology.shacl.ttl",
-      "bytes": 458168,
-      "sha256": "d9db7db0d7eb12191645d965f4b008ad50b067fb64057b07f4ae7c610d2dd8d0"
+      "bytes": 457569,
+      "sha256": "f3a1dbce17e806b8de6cc028566f1dadc572e06576cdffb8b9fd94436fb5d795"
     },
     {
       "file": "ontology.prov.ttl",
@@ -62,18 +62,18 @@
     },
     {
       "file": "catalog.ttl",
-      "bytes": 299100,
-      "sha256": "ecdb785d847f07ec5d398c63aa178e694892549db77362f645b2b3c953eec70a"
+      "bytes": 299015,
+      "sha256": "3164b4e8ce808902d5ce4b24d180818c92cf1a7b4864f41c61bef6d4fa0fce92"
     },
     {
       "file": "catalog.jsonld",
-      "bytes": 440322,
-      "sha256": "482722d6d736dfbe14840ff4b0fda3cc4eefb6986e2e4eeecfcb0c7a14b67980"
+      "bytes": 440237,
+      "sha256": "0408a69552e0df6bc02ecdc2dc795d8520149106b9b0f035c9778f7c2b43d6b3"
     },
     {
       "file": "ontology.cypher",
-      "bytes": 893251,
-      "sha256": "d2f51dd114f28d7ec53e6195332e792a7468ac988382a40d2d8a2b072a789765"
+      "bytes": 892989,
+      "sha256": "83e53e347c2ff2848bd21675f3668bbedd26b6c238562950e456276e1f42517b"
     },
     {
       "file": "ontology.graphml",
@@ -87,8 +87,8 @@
     },
     {
       "file": "ontology.md",
-      "bytes": 293797,
-      "sha256": "83c790208acaba65b0212f0eda82dd5ac882b899e533c338ad2689ae0b6004ba"
+      "bytes": 293712,
+      "sha256": "4eff0521239ca021b3bb2c53ba256208f109dbd829a4832c848e1338a5f24cde"
     },
     {
       "file": "llms.txt",

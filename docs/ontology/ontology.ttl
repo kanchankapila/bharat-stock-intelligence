@@ -2014,7 +2014,7 @@ bsip:piotroski_f_score     rdf:type owl:DatatypeProperty ;
 
 bsip:rsi     rdf:type owl:DatatypeProperty ;
     rdfs:label "RSI (14)" ;
-    rdfs:comment "14-period RSI. TWO definitions share this name (AF-20261119-15): rows written by the nightly `backfill_technical_features.py --full-today` grid use a simple mean of the last 14 gains/losses (Cutler RSI), while the live scanner and alerts read the vendor's Wilder-smoothed RSI; 70/30 thresholds do not mean the same thing on both. Graded on this platform as a mean-reversion input with NEGATIVE rank-IC at 5 days." ;
+    rdfs:comment "14-period Wilder RSI on every row since the 2026-12-05 rewrite (AF-20261119-15). Graded on this platform as a mean-reversion input with NEGATIVE rank-IC at 5 days." ;
     rdfs:range xsd:decimal ;
     bsi:semanticType "score" ;
     bsi:timing "coincident" ;
@@ -2027,7 +2027,7 @@ bsip:rsi     rdf:type owl:DatatypeProperty ;
 
 bsip:adx     rdf:type owl:DatatypeProperty ;
     rdfs:label "ADX" ;
-    rdfs:comment "Trend-strength indicator; measured edge approximately zero." ;
+    rdfs:comment "Trend strength (Wilder, 14). Grid rows before 2026-12-28 hold a 14-bar DX instead (AF-20261227-10). Measured edge approximately zero." ;
     rdfs:range xsd:decimal ;
     bsi:semanticType "score" ;
     bsi:timing "coincident" ;
@@ -10115,7 +10115,7 @@ bsis:technical_signals     rdf:type bsi:Table ;
     bsi:expectedLagHours "5.0"^^xsd:decimal ;
     bsi:writtenBy "technical_analysis_engine.py", "feature_engineering.py", "backfill_technical_features.py" ;
     bsi:forbiddenColumn "win_probability", "calibrated_win_probability", "ai_insight" ;
-    bsi:caveat "Over 300 columns of MIXED provenance: raw indicators, vendor opinions (ext_* / mc_* / tl_* prefixes) and model outputs sit side by side. Use the binding table to tell them apart.", "`win_probability` and `calibrated_win_probability` are model OUTPUTS — feeding them back in leaks the model into its own inputs.", "`ai_insight` is generated text.", "`rsi` mixes two definitions by row origin: the nightly GRID rows (`signal_type = 'GRID'`, backfill_technical_features.py) hold a simple-mean (Cutler) RSI and overwrite a scanner row whenever `cmp` differs; scanner and alert paths use the vendor's Wilder RSI (AF-20261119-15)." ;
+    bsi:caveat "Over 300 columns of MIXED provenance: raw indicators, vendor opinions (ext_* / mc_* / tl_* prefixes) and model outputs sit side by side. Use the binding table to tell them apart.", "`win_probability` and `calibrated_win_probability` are model OUTPUTS — feeding them back in leaks the model into its own inputs.", "`ai_insight` is generated text.", "`adx` on `signal_type = 'GRID'` rows dated before 2026-12-28 is an unsmoothed 14-bar DX, not ADX (AF-20261227-10). `rsi` is Wilder on every row since the 2026-12-05 rewrite (AF-20261119-15)." ;
     bsi:hasColumn _:col_technical_signals_symbol, _:col_technical_signals_date, _:col_technical_signals_signal_score, _:col_technical_signals_rsi, _:col_technical_signals_sma50, _:col_technical_signals_sma200, _:col_technical_signals_macd, _:col_technical_signals_adx, _:col_technical_signals_bb_width, _:col_technical_signals_volume_ratio, _:col_technical_signals_above_sma200, _:col_technical_signals_cmp, _:col_technical_signals_change_pct, _:col_technical_signals_ai_insight, _:col_technical_signals_stop_loss, _:col_technical_signals_time_horizon, _:col_technical_signals_computed_at, _:col_technical_signals_delivery_pct, _:col_technical_signals_fii_3d_net, _:col_technical_signals_dii_3d_net, _:col_technical_signals_win_probability, _:col_technical_signals_calibrated_win_probability, _:col_technical_signals_iv_rank, _:col_technical_signals_cs_score, _:col_technical_signals_oi_net_change_pct, _:col_technical_signals_rollover_pct, _:col_technical_signals_cost_of_carry_ann, _:col_technical_signals_mf_holding_pct, _:col_technical_signals_block_deal_value_cr, _:col_technical_signals_roe_annual, _:col_technical_signals_ebitda_margin, _:col_technical_signals_np_margin, _:col_technical_signals_pledge_pct, _:col_technical_signals_analyst_count, _:col_technical_signals_pcr_oi, _:col_technical_signals_asm_flag, _:col_technical_signals_fcf_positive, _:col_technical_signals_signals_json, _:col_technical_signals_news_sentiment_score, _:col_technical_signals_nifty_regime, _:col_technical_signals_iv_hv_ratio .
 
 bsit:technical_signals     rdf:type owl:Class ;

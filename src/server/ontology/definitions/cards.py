@@ -374,10 +374,9 @@ def cards() -> Tuple[DataCard, ...]:
                     "`win_probability` and `calibrated_win_probability` are model OUTPUTS — "
                     "feeding them back in leaks the model into its own inputs.",
                     "`ai_insight` is generated text.",
-                    "`rsi` mixes two definitions by row origin: the nightly GRID rows "
-                    "(`signal_type = 'GRID'`, backfill_technical_features.py) hold a simple-mean "
-                    "(Cutler) RSI and overwrite a scanner row whenever `cmp` differs; scanner and "
-                    "alert paths use the vendor's Wilder RSI (AF-20261119-15).")),
+                    "`adx` on `signal_type = 'GRID'` rows dated before 2026-12-28 is an unsmoothed "
+                    "14-bar DX, not ADX (AF-20261227-10). `rsi` is Wilder on every row since the "
+                    "2026-12-05 rewrite (AF-20261119-15).")),
 
         _c("technical_signal_observations", "Technical signal mutation ledger", "TechnicalSignalObservation",
            ("observation_id",),

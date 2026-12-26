@@ -272,12 +272,10 @@ def _groups() -> Tuple[Tuple[Dict, list], ...]:
             ("piotroski_f_score", "Piotroski F-score",
              "Vendor-computed 0-9 accounting quality score."),
             ("rsi", "RSI (14)",
-             "14-period RSI. TWO definitions share this name (AF-20261119-15): rows written by "
-             "the nightly `backfill_technical_features.py --full-today` grid use a simple mean of "
-             "the last 14 gains/losses (Cutler RSI), while the live scanner and alerts read the "
-             "vendor's Wilder-smoothed RSI; 70/30 thresholds do not mean the same thing on both. "
+             "14-period Wilder RSI on every row since the 2026-12-05 rewrite (AF-20261119-15). "
              "Graded on this platform as a mean-reversion input with NEGATIVE rank-IC at 5 days."),
-            ("adx", "ADX", "Trend-strength indicator; measured edge approximately zero."),
+            ("adx", "ADX", "Trend strength (Wilder, 14). Grid rows before 2026-12-28 hold a 14-bar DX instead (AF-20261227-10). "
+             "Measured edge approximately zero."),
             ("macd", "MACD", "MACD line value."),
             ("atr", "ATR", "Average true range, used for stop placement."),
             ("sma50", "SMA 50", "50-session simple moving average level."),

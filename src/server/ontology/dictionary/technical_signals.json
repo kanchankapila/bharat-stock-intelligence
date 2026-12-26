@@ -115,7 +115,7 @@
    "unit": "0-100",
    "terminology": "RSI",
    "reference": null,
-   "caveat": "Two definitions share this column (AF-20261119-15): read the writer before comparing dates."
+   "caveat": "Wilder on every row since the 2026-12-05 rewrite (AF-20261119-15)."
   },
   "sma50": {
    "meaning": "50-session simple moving average.",
@@ -234,7 +234,7 @@
    "unit": "0-100",
    "terminology": "ADX",
    "reference": null,
-   "caveat": null
+   "caveat": "Rows with signal_type GRID dated before 2026-12-28 hold an unsmoothed 14-bar DX, twice as spread out (AF-20261227-10): do not pool them with scanner rows."
   },
   "nifty_regime": {
    "meaning": "Market regime on the date (BULL, BEAR, SIDEWAYS, HIGH_VOL, CRASH).",
