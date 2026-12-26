@@ -46,16 +46,18 @@ def test_intraday_costs():
 def test_futures_costs():
     """Test futures costs."""
     costs = calculate_indian_costs(1_000_000, is_buy=False, is_futures=True)
-    assert costs.stt > 0  # 0.02% on sell
+    assert costs.stt > 0
     assert costs.brokerage > 0
-    assert costs.stamp_duty > 0
+    assert costs.stamp_duty == 0  # the buyer pays it
+    assert calculate_indian_costs(1_000_000, is_buy=True, is_futures=True).stamp_duty > 0
 
 
 def test_options_costs():
     """Test options costs."""
     costs = calculate_indian_costs(1_000_000, is_buy=False, is_options=True)
-    assert costs.stt > 0  # 0.0625% on sell (notional)
-    assert costs.stamp_duty > 0
+    assert costs.stt > 0  # on the premium
+    assert costs.stamp_duty == 0  # the buyer pays it
+    assert calculate_indian_costs(1_000_000, is_buy=True, is_options=True).stamp_duty > 0
 
 
 def test_round_trip_delivery():
@@ -129,6 +131,20 @@ def test_brokerage_override():
 
 
 import pytest
+
+@pytest.mark.parametrize("asset,trade,kw", [
+    ("equity", "delivery", {"is_delivery": True}),
+    ("equity", "intraday", {"is_delivery": False}),
+    ("futures", "intraday", {"is_futures": True}),
+    ("options", "intraday", {"is_options": True}),
+])
+def test_charges_match_the_maintained_rate_table(asset, trade, kw):
+    """AF-20261227-07: this module kept its own rates and went stale (futures STT 0.02% vs 0.05%,
+    options 0.0625% vs 0.15%) and charged stamp duty on the sell leg too."""
+    from indian_market_costs import cost_table
+    rt = calculate_round_trip_cost(1_000_000, params=CostParameters(base_slippage=0.0), **kw)
+    assert rt.total_pct * 1e4 == pytest.approx(cost_table(asset, trade)["total_explicit_round_trip_bps"])
+
 
 if __name__ == "__main__":
     test_delivery_buy_costs()

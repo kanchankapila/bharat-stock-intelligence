@@ -107,14 +107,14 @@ def round_trip_cost_bps(
     include_slippage=True,
     adt=None,
 ):
-    key = (asset_class, trade_type)
-    stt_rate = STT_RATES.get(key, 0.001)
     """Return the round-trip cost as a decimal fraction (0.002 == 20 bps).
 
     The historical function name is retained for callers, but the return value is not a
     bps integer. STT is applied to the legally taxable legs: both legs for delivery equity,
     the sell leg only for intraday equity and derivatives.
     """
+    key = (asset_class, trade_type)
+    stt_rate = STT_RATES.get(key, 0.001)
     exchange_rate = EXCHANGE_TXN_CHARGES.get(asset_class, EXCHANGE_TXN_CHARGES["equity"])
     sebi_rate = SEBI_TURNOVER_FEE
     brokerage_rate = BROKERAGE_RATES.get(key, 0.0)
@@ -143,9 +143,11 @@ def cost_adjusted_return(gross_return_pct, round_trip_cost_pct, holding_period_d
 
 
 def minimum_edge_required(round_trip_cost_pct, hit_rate=0.50, avg_win_loss_ratio=1.5):
-    if hit_rate <= 0 or hit_rate >= 1:
+    """Average winning move (%) at which expectancy equals the cost; inf when no size of win can."""
+    expectancy_per_win = hit_rate - (1 - hit_rate) / avg_win_loss_ratio
+    if not 0 < hit_rate < 1 or expectancy_per_win <= 0:
         return float("inf")
-    return (round_trip_cost_pct * 100) / (hit_rate * (1 + 1 / avg_win_loss_ratio))
+    return (round_trip_cost_pct * 100) / expectancy_per_win
 
 
 def cost_table(asset_class="equity", trade_type="intraday"):
