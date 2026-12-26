@@ -1,19 +1,19 @@
+import axios from 'axios';
 import { retryOnConnectionError } from './localServiceRetry';
 
 const ALPHAQUANT_BASE = process.env.ALPHAQUANT_URL ?? 'http://127.0.0.1:8002';
 
 async function aqPost<T>(path: string, body: unknown, timeoutMs = 15_000): Promise<T> {
-  const res = await retryOnConnectionError(() => fetch(`${ALPHAQUANT_BASE}${path}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-    signal: AbortSignal.timeout(timeoutMs),
-  }), { label: `alphaquant ${path}` });
-  if (!res.ok) {
-    const text = await res.text();
+  // axios, not fetch: Node's fetch drops any call that has sent no headers after 300 s, whatever
+  // timeout is asked for, and these calls run for up to 45 minutes (AF-20261226-21).
+  const res = await retryOnConnectionError(
+    () => axios.post<T>(`${ALPHAQUANT_BASE}${path}`, body, { timeout: timeoutMs, validateStatus: () => true }),
+    { label: `alphaquant ${path}` });
+  if (res.status < 200 || res.status >= 300) {
+    const text = typeof res.data === 'string' ? res.data : JSON.stringify(res.data);
     throw new Error(`AlphaQuant ${path} failed (${res.status}): ${text.slice(0, 500)}`);
   }
-  return res.json() as Promise<T>;
+  return res.data;
 }
 
 export const alphaQuant = {

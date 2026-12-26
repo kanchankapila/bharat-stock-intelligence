@@ -4,12 +4,12 @@
 > A read-only view of [audit-findings.md](./audit-findings.md), the only backlog. Close items there
 > (date + evidence, see `.claude/rules/findings-ledger.md`), then rebuild. Nothing here owns state.
 
-Ledger: 511 rows, **176 open**, 335 closed. Source: `docs/audit-findings.md`.
+Ledger: 518 rows, **180 open**, 338 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
 | Needs a user decision | 42 |
-| Deploy-pending (restart / migration needed) | 31 |
+| Deploy-pending (restart / migration needed) | 35 |
 | Calendar-blocked (waiting on elapsed time) | 51 |
 | Depends on another row | 6 |
 | Evidence / measurement required | 34 |
@@ -85,7 +85,7 @@ Ledger: 511 rows, **176 open**, 335 closed. Source: `docs/audit-findings.md`.
 | AF-20261226-06 | 2026-12-26 | FIX | data-integrity / part-day-bars-on-split-adjusted-stocks | Open, needs a user decision. Recheck: 2026-12-28. The 110 bars were corrected on production 2026-12-26 16:06 IST on the owner's typed yes and read back: all equal the exchange's high, low, close and volume on the adjust… | 2026-12-28 |
 | AF-20261226-07 | 2026-12-26 | FIX | data-integrity / events-of-a-wrong-company-kept-as-aut… | Open, needs a user decision. Recheck: 2026-12-28. Code fixed 2026-12-26: the fetcher renews `fetched_at` for every event still returned, and the cross-check uses only events of a stock's latest fetch; nothing is deleted… | 2026-12-28 |
 
-### Deploy-pending (restart / migration needed) (31)
+### Deploy-pending (restart / migration needed) (35)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -120,6 +120,10 @@ Ledger: 511 rows, **176 open**, 335 closed. Source: `docs/audit-findings.md`.
 | AF-20261225-60 | 2026-12-25 | FIX | data-retention / database-size | Open, calendar-blocked: the 7-day history code is live since the `bharat-server` restart of 26 December 13:39 IST. 615,404 of 3,084,607 `mc_general_metrics` rows are still older than 7 days; the next ET Marketstats sync… | 2026-12-29 |
 | AF-20261226-08 | 2026-12-26 | FIX | realtime / bearish-news-warning-order-and-cap | DEPLOY-PENDING. Recheck: 2026-12-29. Cap removed and sorted by time 2026-12-26. Close after the next `bharat-server` restart and a read-back. | 2026-12-29 |
 | AF-20261226-09 | 2026-12-26 | FIX | frontend / rollover-tab-crashes | DEPLOY-PENDING. Recheck: 2026-12-29. Fixed 2026-12-26; the list is typed per tab, so a missing one fails `tsc`. Goes live with the next pull on the laptop; then open the tab. | 2026-12-29 |
+| AF-20261226-21 | 2026-12-26 | FIX | jobs / long-python-call-cut-at-five-minutes-and-run-ag… | Fixed 2026-12-26: `alphaQuantClient.ts` uses axios, as `pythonApi.ts` does, and a header or body timeout is no longer retried. DEPLOY-PENDING: live at the next `bharat-server` restart. Close when a run longer than five… | 2026-12-30 |
+| AF-20261226-22 | 2026-12-26 | FIX | monitoring / holiday-read-as-a-stale-job | Fixed 2026-12-26: `getStaleJobs` also takes out time that fell on a trading holiday, from the session window the late-job check already uses. DEPLOY-PENDING: live at the next `bharat-server` restart. Close on the next h… | 2027-01-27 |
+| AF-20261226-23 | 2026-12-26 | FIX | monitoring / newest-session-treated-as-a-holiday | Fixed 2026-12-26 and read live with the new code: only 25 December is a holiday. DEPLOY-PENDING: live at the next `bharat-server` restart. Close when the running server's late list is read after the restart. Recheck: 20… | 2026-12-28 |
+| AF-20261226-27 | 2026-12-26 | FIX | process / ci-runs-twice-per-pull-request-commit | Fixed 2026-12-26: pushes run CI on main only, pull requests run it once, and a newer commit cancels the run it replaces. A branch with no pull request no longer runs CI. DEPLOY-PENDING: takes effect when merged; close w… | 2026-12-28 |
 
 ### Calendar-blocked (waiting on elapsed time) (51)
 

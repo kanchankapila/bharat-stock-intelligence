@@ -1,4 +1,5 @@
 import math
+import warnings
 
 import numpy as np
 import pandas as pd
@@ -210,3 +211,12 @@ def test_live_snapshot_keeps_the_columns_when_no_result_is_due(monkeypatch):
          'upcoming': pd.DataFrame({'symbol': ['X'], 'expected_date': ['2027-01-16']})}
     with pytest.raises(Reached):
         ep.live_snapshot(d, pd.DataFrame({'symbol': [], 'period_end': []}), None, {})
+
+
+def test_a_session_with_no_liquid_name_has_no_market_return_and_no_warning():
+    """AF-20261226-25: numpy's "Mean of empty slice" made a good run read as an error in the log."""
+    from earnings_preview import _row_means
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        out = _row_means(np.array([[np.nan, np.nan], [1.0, np.nan], [1.0, 3.0]]))
+    assert math.isnan(out[0]) and list(out[1:]) == [1.0, 2.0]

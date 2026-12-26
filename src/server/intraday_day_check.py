@@ -300,7 +300,7 @@ def run(conn, lo, hi, symbols=None, apply=True, directory=None, unchecked_only=T
                         _backup(directory, s, verdicts, stored[s])
                     write(conn, s, verdicts, stored[s])
             if at % 400 == 0:
-                print(f"  {at + len(block)}/{len(names)} stocks", file=sys.stderr, flush=True)
+                print(f"  {at + len(block)}/{len(names)} stocks", flush=True)
     decided = sum(v for k, v in counts.items() if k.startswith(("verified", "bad")))
     return {"stock_days": total, "unchecked": total - decided, **dict(sorted(counts.items()))}
 

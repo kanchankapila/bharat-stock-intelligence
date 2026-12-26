@@ -16,3 +16,14 @@ it('runs the unit tests even when an earlier check in the same job failed', () =
   const step = jobs['build-test'].steps.find(s => s.run === 'npm test');
   expect(step?.if).toContain('!cancelled()');
 });
+
+// AF-20261226-27: every pull request commit was tested twice, once for the push and once for the pull request.
+it.each(['ci.yml', 'bharat-alpha.yml'])('%s tests a pull request commit once, and drops a run a newer commit replaced', (file) => {
+  const wf = yaml.load(readFileSync(`.github/workflows/${file}`, 'utf8')) as any;
+  expect(wf.on.push.branches).toEqual(['main']);
+  expect(wf.on.pull_request.branches).toEqual(['main']);
+  expect(wf.concurrency).toEqual({
+    group: '${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}',
+    'cancel-in-progress': true,
+  });
+});

@@ -44,7 +44,7 @@ def mem_db():
 @pytest.mark.live_datasource
 class TestDeliveryTrendDealsLiveDataSource:
     # AF-20260918-05: both tests below go through `fetch_bulk_rows()` -- the fetcher's OWN source
-    # chain (NSE -> NSE historical -> MoneyControl). They used to probe the NSE routes by hand
+    # (MoneyControl). They used to probe the NSE routes by hand
     # and skip when those came back empty; both NSE bulk routes retired in 2026, so the tests
     # skipped on EVERY run as "holiday or blocked" while production quietly depended on the
     # MoneyControl fallback that nothing tested. A skip that always fires is a canary that can
@@ -52,9 +52,9 @@ class TestDeliveryTrendDealsLiveDataSource:
     def test_real_bulk_deals_parse_into_ml_usable_rows(self):
         import delivery_trend_fetcher as dtf
 
-        parsed = dtf.fetch_bulk_rows(dtf._nse_session())
+        parsed = dtf.fetch_bulk_rows()
         assert parsed, (
-            "no bulk deals from NSE OR the MoneyControl fallback -- the bulk half of "
+            "no bulk deals from MoneyControl -- the bulk half of "
             "bulk_block_deals would get nothing today")
         for p in parsed[:25]:
             # The symbol must be a real ticker, not a company name or a scraped URL — the
@@ -64,7 +64,7 @@ class TestDeliveryTrendDealsLiveDataSource:
     def test_real_deals_store_and_read_back_ml_usable(self, mem_db):
         import delivery_trend_fetcher as dtf
 
-        parsed = dtf.fetch_bulk_rows(dtf._nse_session())[:25]
+        parsed = dtf.fetch_bulk_rows()[:25]
         assert parsed, "no bulk deals from any source -- nothing to store"
 
         dtf.ensure_schema(mem_db)

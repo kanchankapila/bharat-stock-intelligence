@@ -30,8 +30,11 @@ export function isConnectionError(err: unknown): boolean {
   while (e && typeof e === 'object' && !seen.has(e)) {
     seen.add(e);
     if (typeof e.code === 'string' && CODES.includes(e.code)) return true;
-    // undici: `TypeError: fetch failed` with the real reason on `.cause`
-    if (e.message === 'fetch failed') return true;
+    // undici: `TypeError: fetch failed` with the real reason on `.cause`. Its header and body
+    // timeouts mean the service took the request and is still working on it.
+    if (e.message === 'fetch failed') {
+      return !['UND_ERR_HEADERS_TIMEOUT', 'UND_ERR_BODY_TIMEOUT'].includes(e.cause?.code);
+    }
     e = e.cause;
   }
   return false;
