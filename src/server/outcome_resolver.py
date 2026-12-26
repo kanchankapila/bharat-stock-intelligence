@@ -468,7 +468,7 @@ def simulate_exit(bars, entry, initial_stop, target, atr,
     on a bar's HIGH, the chandelier ratchets DOWN from the lowest low, the target is booked on a
     bar's LOW, and the favorable/adverse excursions swap which extreme they read.
 
-    `bars`: list of (date, high, low, close) ascending, position already open at `entry`.
+    `bars`: list of (date, high, low, close[, open]) ascending, position already open at `entry`.
     Returns (exit_date, exit_price, exit_reason, gross_return_pct, mfe_pct, mae_pct) where the
     return blends a `scale_frac` partial booked at `target` with the remainder's exit, and
     mfe_pct/mae_pct are the max favorable/adverse excursion seen over the whole holding window
@@ -480,6 +480,8 @@ def simulate_exit(bars, entry, initial_stop, target, atr,
         (highest_high − mult×ATR) ratchets the stop up — never below the initial stop, and
         computed from bars *before* the current one (no intra-bar look-ahead).
       - First bar whose high ≥ `target` books `scale_frac` at the target; the rest trails.
+      - A bar that opens beyond the stop fills at its open, not at the stop, which was no longer on offer. An entry
+        already past its stop therefore closes at once for the cost, not at a gain (AF-20261226-31).
       - Stop is tested before target within a bar (conservative: assume the adverse move
         first). `atr` ≤ 0 or `initial_stop` None disables the respective leg gracefully.
       - If nothing exits the remainder by the last bar, it exits at the last close (time).
@@ -505,7 +507,7 @@ def simulate_exit(bars, entry, initial_stop, target, atr,
     partial_return = 0.0
     has_target = target is not None and ((target > entry) if is_long else (target < entry))
 
-    for d, high, low, close in bars:
+    for d, high, low, close, *rest in bars:
         # The bar extreme that can breach a stop, and the one that can reach a target: a long is
         # stopped on the LOW and targets the HIGH; a short is the mirror.
         stop_px, target_px = (low, high) if is_long else (high, low)
@@ -523,9 +525,12 @@ def simulate_exit(bars, entry, initial_stop, target, atr,
         breached = eff_stop is not None and (stop_px <= eff_stop if is_long else stop_px >= eff_stop)
         if breached:
             reason = 'STOP_LOSS' if (initial_stop is not None and eff_stop == initial_stop) else 'TRAILING_STOP'
-            leg = leg_of(eff_stop)
+            fill = eff_stop
+            if rest and rest[0]:
+                fill = min(fill, rest[0]) if is_long else max(fill, rest[0])
+            leg = leg_of(fill)
             gross = scale_frac * partial_return + (1 - scale_frac) * leg if partial_taken else leg
-            return d, eff_stop, reason, gross, leg_of(mfe_px), leg_of(mae_px)
+            return d, fill, reason, gross, leg_of(mfe_px), leg_of(mae_px)
 
         reached = has_target and not partial_taken and \
             (target_px >= target if is_long else target_px <= target)
@@ -535,7 +540,7 @@ def simulate_exit(bars, entry, initial_stop, target, atr,
 
         anchor = max(anchor, high) if is_long else min(anchor, low)
 
-    last_d, _, _, last_close = bars[-1]
+    last_d, _, _, last_close, *_ = bars[-1]
     leg = leg_of(last_close)
     mfe_pct = leg_of(mfe_px)
     mae_pct = leg_of(mae_px)
@@ -591,8 +596,8 @@ def _prefetch_resolved_keys(conn, triples) -> set:
 
 def _prefetch_bar_windows(conn, triples) -> dict:
     """Clean daily bars within [start, end] for each (symbol, start, end) —
-    batch form of the per-row 'SELECT date,high,low,close ... ORDER BY date ASC'
-    holding-window scan. Returns {(s, start, end): [(date, high, low, close) asc]}."""
+    batch form of the per-row 'SELECT date,high,low,close,open ... ORDER BY date ASC'
+    holding-window scan. Returns {(s, start, end): [(date, high, low, close, open) asc]}."""
     uniq = sorted({(str(s), _norm_iso(a), _norm_iso(b)) for s, a, b in triples})
     out = {}
     for i in range(0, len(uniq), _BULK_CHUNK):
@@ -606,9 +611,9 @@ def _prefetch_bar_windows(conn, triples) -> dict:
         try:
             rows = conn.execute(
                 f"""
-                SELECT symbol, startd, endd, date, high, low, close FROM (
+                SELECT symbol, startd, endd, date, high, low, close, open FROM (
                     SELECT p.symbol AS symbol, p.startd, p.endd,
-                           o.date, o.high, o.low, o.close,
+                           o.date, o.high, o.low, o.close, o.open,
                            ROW_NUMBER() OVER (
                                PARTITION BY p.symbol, p.startd, p.endd
                                ORDER BY o.date ASC) AS rn
@@ -623,8 +628,8 @@ def _prefetch_bar_windows(conn, triples) -> dict:
         except Exception as exc:
             _warn_prefetch_failed("_prefetch_bar_windows", len(chunk), exc)
             continue
-        for s, a, b, d, h, l, c in rows:
-            out.setdefault((str(s), _norm_iso(a), _norm_iso(b)), []).append((d, h, l, c))
+        for s, a, b, d, h, l, c, o in rows:
+            out.setdefault((str(s), _norm_iso(a), _norm_iso(b)), []).append((d, h, l, c, o))
     return out
 
 
@@ -1261,14 +1266,14 @@ def _resolve_unified_batch(
         _bkey = (sym, _norm_iso(next_trading_day), _norm_iso(exit_target_date))
         _bw = _bars_map_u.get(_bkey)
         if _bw:
-            bars = [(str(b[0]), float(b[1]), float(b[2]), float(b[3])) for b in _bw]
+            bars = [_bar(b) for b in _bw]
         else:
             bar_rows = conn.execute("""
-                SELECT date, high, low, close FROM stock_ohlcv
+                SELECT date, high, low, close, open FROM stock_ohlcv
                 WHERE symbol = ? AND date >= ? AND date <= ? AND COALESCE(is_suspect, 0) = 0
                 ORDER BY date ASC
             """, (sym, next_trading_day, exit_target_date)).fetchall()
-            bars = [(str(b[0]), float(b[1]), float(b[2]), float(b[3])) for b in bar_rows]
+            bars = [_bar(b) for b in bar_rows]
 
         # Check if we can use intraday bars for path resolution.
         # NOTE: uses query_all() (its own isolated connection), not the shared `conn` — this
@@ -1290,7 +1295,7 @@ def _resolve_unified_batch(
 
                 intra_rows = _intraday_bars(sym, session_start, session_end)
                 if len(intra_rows) >= 5:
-                    bars = [(str(b[0]), float(b[1]), float(b[2]), float(b[3])) for b in intra_rows]
+                    bars = [_bar(b) for b in intra_rows]
                     use_intra = True
             except Exception:
                 pass
@@ -1393,12 +1398,17 @@ def _resolve_unified_batch(
 RESCALE_WAIT_DAYS = 10
 
 
+def _bar(b) -> tuple:
+    """(date, high, low, close, open) as simulate_exit reads it; the open may be missing."""
+    return (str(b[0]), float(b[1]), float(b[2]), float(b[3]), float(b[4]) if b[4] else None)
+
+
 def _awaiting_rescale(level: float, bars: list) -> bool:
     """True when a bar of the last RESCALE_WAIT_DAYS lies entirely more than 20% from the close before it (`level` for
     the first bar). After a split the older bars are not rescaled yet, so entry, stop and bars are on two bases
-    (AF-20261222-03). `bars` are (date, high, low, close). An older gap is taken as real and graded."""
+    (AF-20261222-03). `bars` are (date, high, low, close[, open]). An older gap is taken as real and graded."""
     since = (datetime.date.today() - datetime.timedelta(days=RESCALE_WAIT_DAYS)).isoformat()
-    for day, high, low, close in bars:
+    for day, high, low, close, *_ in bars:
         if level and str(day)[:10] > since and (high < level * (1 - BASIS_SEAM_MIN) or low > level * (1 + BASIS_SEAM_MIN)):
             return True
         level = close
@@ -1409,7 +1419,7 @@ def _intraday_bars(sym: str, start: str, end: str):
     """15m bars for grading. Stored zero-priced rows would trigger any stop (AF-20261221-05), and so would the
     placeholder bars a vendor sends for a stock that has stopped trading: use only days with a good daily bar."""
     return query_all("""
-        SELECT datetime, high, low, close FROM intraday_ohlcv i
+        SELECT datetime, high, low, close, open FROM intraday_ohlcv i
         WHERE symbol = ? AND datetime >= ? AND datetime <= ? AND interval = '15m'
           AND open > 0 AND high > 0 AND low > 0 AND close > 0
           AND EXISTS (SELECT 1 FROM stock_ohlcv o WHERE o.symbol = i.symbol AND COALESCE(o.is_suspect, 0) = 0
@@ -1697,11 +1707,11 @@ def resolve_recommendation_log(
         target = float(row['target_1']) * basis if row.get('target_1') else None
         atr = get_atr(conn, sym, signal_date_str)
         bar_rows = conn.execute("""
-            SELECT date, high, low, close FROM stock_ohlcv
+            SELECT date, high, low, close, open FROM stock_ohlcv
             WHERE symbol = ? AND date >= ? AND date <= ? AND COALESCE(is_suspect,0)=0
             ORDER BY date ASC
         """, (sym, next_trading_day, exit_target_date)).fetchall()
-        bars = [(str(b[0]), float(b[1]), float(b[2]), float(b[3])) for b in bar_rows]
+        bars = [_bar(b) for b in bar_rows]
 
         # Check if we can use intraday bars for path resolution.
         # NOTE: uses query_all() (its own isolated connection), not the shared `conn` — this
@@ -1725,7 +1735,7 @@ def resolve_recommendation_log(
 
                 intra_rows = _intraday_bars(sym, session_start, session_end)
                 if len(intra_rows) >= 5:
-                    bars = [(str(b[0]), float(b[1]), float(b[2]), float(b[3])) for b in intra_rows]
+                    bars = [_bar(b) for b in intra_rows]
                     use_intra = True
             except Exception:
                 pass
