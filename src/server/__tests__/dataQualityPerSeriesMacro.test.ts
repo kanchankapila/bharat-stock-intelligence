@@ -37,18 +37,27 @@ describe('macro-series-freshness (per series, not per table)', () => {
   }
 
   it('passes when every HMM series is fresh', async () => {
-    for (const s of ['INDIAVIX', 'US10Y', 'DXY', 'SP500']) await seed(s, 0);
+    for (const s of ['INDIAVIX', 'US10Y', 'DXY', 'SP500', 'RBI_REPO_RATE']) await seed(s, 0);
     expect((await run('macro-series-freshness')).status).toBe('pass');
   });
 
   it('WARNS on a 10-day NULL ret_5d run on DXY although the table MAX(date) is fresh', async () => {
-    for (const s of ['INDIAVIX', 'US10Y', 'SP500']) await seed(s, 0);
+    for (const s of ['INDIAVIX', 'US10Y', 'SP500', 'RBI_REPO_RATE']) await seed(s, 0);
     await seed('DXY', 10);
     const r = await run('macro-series-freshness');
     expect(r.status).toBe('warn');
     expect(r.detail).toContain('DXY');
     // the table-level check cannot see it -- that is the blind spot this closes
     expect((await run('macro-asset-prices-freshness')).status).toBe('pass');
+  });
+
+  it('needs only a close for the repo rate, and fails when it has no row (AF-20261227-06)', async () => {
+    for (const s of ['INDIAVIX', 'US10Y', 'DXY', 'SP500']) await seed(s, 0);
+    const missing = await run('macro-series-freshness');
+    expect(missing.status).toBe('fail');
+    expect(missing.detail).toContain('RBI_REPO_RATE');
+    await seed('RBI_REPO_RATE', 30);
+    expect((await run('macro-series-freshness')).status).toBe('pass');
   });
 
   it('flags a series that is missing entirely', async () => {

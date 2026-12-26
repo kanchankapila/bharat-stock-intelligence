@@ -3176,12 +3176,17 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
     label: 'quant_scores freshness & coverage',
     category: 'scoring',
     critical: true,
-    sql: `SELECT COUNT(*) AS total, MAX(last_computed) AS last_computed FROM quant_scores`,
+    sql: `SELECT COUNT(*) AS total, MAX(last_computed) AS last_computed,
+                 COUNT(*) FILTER (WHERE last_computed IS DISTINCT FROM (SELECT MAX(last_computed) FROM quant_scores)) AS old_rows
+          FROM quant_scores`,
     evaluate: (row, now) => {
       const total = Number(row?.total) || 0;
       const stale = daysStale(row?.last_computed, now);
       if (total < 300) return { status: 'fail', detail: `quant_scores only has ${total} rows` };
       if (stale != null && stale > 4) return { status: 'warn', detail: `quant_scores last computed ${fmtDays(stale)} ago` };
+      // One run stamps every row it writes with one timestamp and deletes the rest (AF-20261227-01).
+      const old = Number(row?.old_rows) || 0;
+      if (old > 0) return { status: 'warn', detail: `${old} of ${total} quant_scores rows were not written by the latest run` };
       return { status: 'pass', detail: `${total} rows, last computed ${fmtDays(stale)} ago` };
     },
   },
@@ -3407,31 +3412,32 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
   },
   {
     id: 'macro-series-freshness',
-    label: 'macro_asset_prices per-series freshness (HMM inputs: close + ret_5d)',
+    label: 'macro_asset_prices per-series freshness (HMM inputs: close + ret_5d; RBI repo rate: close)',
     category: 'macro',
     critical: false,
     // Audit B-05 (2026-10-08): macro-asset-prices-freshness reads MAX(date) over the WHOLE table
     // (~8 writers), so it stayed green through a 22-day NULL ret_5d hole on US10Y/DXY/SP500
     // (08-06..09-04). Judge each series the regime HMM reads on its newest row carrying BOTH
     // close and ret_5d. INDIA_VIX is deliberately absent: its ret_5d is never written by design.
+    // RBI_REPO_RATE (every Sharpe and Sortino) had no row at all until AF-20261227-06.
     sql: `SELECT json_agg(json_build_object('symbol', s.symbol, 'last_ok', (
               SELECT MAX(m.date)::text FROM macro_asset_prices m
               WHERE m.symbol = s.symbol AND m.date >= CURRENT_DATE - 60
-                AND m.close IS NOT NULL AND m.ret_5d IS NOT NULL))) AS series
-          FROM (VALUES ('INDIAVIX'), ('US10Y'), ('DXY'), ('SP500')) AS s(symbol)`,
+                AND m.close IS NOT NULL AND (m.ret_5d IS NOT NULL OR s.symbol = 'RBI_REPO_RATE')))) AS series
+          FROM (VALUES ('INDIAVIX'), ('US10Y'), ('DXY'), ('SP500'), ('RBI_REPO_RATE')) AS s(symbol)`,
     evaluate: (row, now) => {
       const raw = row?.series;
       const series: Array<{ symbol: string; last_ok: string | null }> =
         typeof raw === 'string' ? JSON.parse(raw) : (raw ?? []);
       const ages = series.map(s => ({ symbol: s.symbol, stale: tradingDaysStale(s.last_ok, now) }));
       const missing = ages.filter(a => a.stale == null).map(a => a.symbol);
-      if (missing.length) return { status: 'fail', detail: `No usable close+ret_5d in 60d for: ${missing.join(', ')}` };
+      if (missing.length) return { status: 'fail', detail: `No usable row in 60d for: ${missing.join(', ')}` };
       const fmt = (xs: typeof ages) => xs.map(a => `${a.symbol} ${fmtDays(a.stale!)}`).join(', ');
       const failing = ages.filter(a => a.stale! > 10);
       if (failing.length) return { status: 'fail', detail: `Stale series: ${fmt(failing)}` };
       const warning = ages.filter(a => a.stale! > 3);
       if (warning.length) return { status: 'warn', detail: `Stale series (NULL ret_5d run or no rows): ${fmt(warning)}` };
-      return { status: 'pass', detail: `All HMM series fresh: ${fmt(ages)}` };
+      return { status: 'pass', detail: `All series fresh: ${fmt(ages)}` };
     },
   },
   {
