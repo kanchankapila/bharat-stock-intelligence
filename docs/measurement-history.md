@@ -2968,6 +2968,13 @@ most a "do not buy today" filter. Zero-control: random entries ~0 (|t| <= 1.05).
 panel's basis errors are excluded (AF-20261208-22). Do not use as a feature or ranker input; the avoid filters need a
 production-panel reproduction first.
 
+**2026-12-26, production panel, unchanged frozen script (AF-20261208-08):** same 14 verdicts. 2,577 active symbols,
+2021-01-01..2026-12-24, point-in-time gate 0 of 7,858 rows differ. The four bearish events reproduce: sweep_high -0.224%
+(Holm p 0.0065), fvg_bear_retest -0.188% (0.0099), ob_bear_retest -0.203% (0.0164), more open bear FVGs than bull -0.179%
+(0.0206), gross over 10 sessions, negative in both halves. All 7 bullish events fail again. Not independent: mostly the
+same stocks and years as the local run, and still only stocks listed today. The effect is below the ~0.29% round trip, so
+it stays an avoid lead for unseen dates, not a feature, ranker input or trade.
+
 #### 2026-12-07 - daily-bar backtests with stops or targets inside the bar overstate returns (public PyneCore strategies)
 
 346 public strategies on 199 large NSE stocks, rules fixed first: 3 of 272 eligible passed. Random entries with each

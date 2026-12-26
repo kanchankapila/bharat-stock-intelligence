@@ -4,7 +4,7 @@
 > A read-only view of [audit-findings.md](./audit-findings.md), the only backlog. Close items there
 > (date + evidence, see `.claude/rules/findings-ledger.md`), then rebuild. Nothing here owns state.
 
-Ledger: 507 rows, **183 open**, 324 closed. Source: `docs/audit-findings.md`.
+Ledger: 507 rows, **182 open**, 325 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
@@ -12,7 +12,7 @@ Ledger: 507 rows, **183 open**, 324 closed. Source: `docs/audit-findings.md`.
 | Deploy-pending (restart / migration needed) | 33 |
 | Calendar-blocked (waiting on elapsed time) | 51 |
 | Depends on another row | 6 |
-| Evidence / measurement required | 40 |
+| Evidence / measurement required | 39 |
 | Fix lane (actionable now) | 1 |
 | Investigate / monitor / accept | 11 |
 
@@ -189,7 +189,7 @@ Ledger: 507 rows, **183 open**, 324 closed. Source: `docs/audit-findings.md`.
 | AF-20261208-06 | 2026-12-08 | FIX | writes / keyed-update-deadlock-with-compression-policy | Rechecked 2026-12-23: depends on AF-20261208-10. The writer completes nightly on this host (15 s on 12-22) and the service logs kept from 12-12 on hold no `DeadlockDetected`. The retry itself has not been seen in use. R… | 2027-01-05 |
 | AF-20261210-02 | 2026-12-10 | FIX | deploy / pulled-changes-not-deployed-or-reported | 2026-12-12 read: needs an owner decision, not a patch: enabling `core.hooksPath .githooks` plus `DEPLOY_ON_PULL=1` on this host makes every `git pull` migrate, install, build and restart services (when idle), so it chan… | 2026-12-19 |
 
-### Evidence / measurement required (40)
+### Evidence / measurement required (39)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -218,7 +218,6 @@ Ledger: 507 rows, **183 open**, 324 closed. Source: `docs/audit-findings.md`.
 | AF-20261130-03 | 2026-11-30 | EVIDENCE | data-correctness / closing-auction-session-not-handled | Rechecked 2026-12-08: impact still not measured. One related reading, not investigated: the HeatCharting bridge's last RELIANCE depth event at 15:31 IST had best bid 1344 above best ask 1296.5. Recheck: 2026-12-15. Earl… | 2026-12-15 |
 | AF-20261203-03 | 2026-12-03 | EVIDENCE | measurement / unused-sources-standard-test | Measured 2026-12-03 (pre-registered `docs/audits/2026-12-03-unused-sources-preregistration.md`, output `research/out/unused-sources-20261203/`; harness gate 30/30). Eleven tests, Holm at 5%: price-target upside and revi… | 2027-02-15 |
 | AF-20261204-07 | 2026-12-04 | EVIDENCE | macro-feature / eco-calendar-today-only | Rechecked 2026-12-23, open, EVIDENCE: unchanged, no future dates. The 12-22 evening fetch returned 0 events and the latest stored event is 12-21. The search for a source with future dates is still not done. Recheck: 202… | 2027-01-05 |
-| AF-20261208-08 | 2026-12-08 | EVIDENCE | measurement / smc-avoid-filters-production | Open. Next action: on the production host, re-run `research/out/smc-structure-20261208/run_study.py` unchanged against the production `stock_ohlcv` (same frozen hashes), then grade the four as pre-registered. Even a rep… | 2026-12-22 |
 | AF-20261209-12 | 2026-12-09 | EVIDENCE | temporal / live-screener-run-not-synchronous | Open — EVIDENCE: measure within-run membership/price drift and re-grade combos using an aligned point-in-time definition before trusting same-run combinations or retraining on them. Actual within-run drift was not queri… | 2026-12-10 |
 | AF-20261209-23 | 2026-12-09 | EVIDENCE | classification / screener-cci-overbought-bias-conflict | Open — EVIDENCE: do not relabel until a new pre-registered replay supports it. The prior 2026-11-21 semantic relabel replay and 2026-11-27 bias-pin replay both met the harm rule. No label, score or model input changed.… | 2026-12-10 |
 | AF-20261209-28 | 2026-12-09 | EVIDENCE | measurement / factor-edge-pooled-auc-and-tail-omission | Open, EVIDENCE, half fixed 2026-12-22: `hit_auc` is now the mean of per-session AUCs, so a score whose level moves between sessions no longer gains from it. It has decided no verdict since 2026-12-11 (AF-20261210-15). `… | 2026-12-28 |
@@ -263,7 +262,7 @@ Documents that cite ledger IDs. “Open” counts rows still open in the ledger.
 | Document | AF ids cited | Open | Open IDs |
 |---|---|---|---|
 | [audits/2026-11-12-ledger-triage.md](./audits/2026-11-12-ledger-triage.md) | 200 | 65 | AF-20260930-26, AF-20261111-02, AF-20261108-02, AF-20261026-73, AF-20261107-06, AF-20261106-04, … |
-| [measurement-history.md](./measurement-history.md) | 138 | 25 | AF-20261030-05, AF-20261019-02, AF-20261118-03, AF-20261008-16, AF-20261221-04, AF-20261221-05, … |
+| [measurement-history.md](./measurement-history.md) | 139 | 25 | AF-20261030-05, AF-20261019-02, AF-20261118-03, AF-20261008-16, AF-20261221-04, AF-20261221-05, … |
 | [redesign-plan-2026-10-29.md](./redesign-plan-2026-10-29.md) | 28 | 12 | AF-20261008-27, AF-20261008-16, AF-20260917-14, AF-20261017-11, AF-20261008-21, AF-20261008-17, … |
 | [audits/2026-12-03-unblocked-measurements-preregistration.md](./audits/2026-12-03-unblocked-measurements-preregistration.md) | 8 | 6 | AF-20261103-11, AF-20261118-03, AF-20261203-03, AF-20261103-07, AF-20261103-12, AF-20261021-03 |
 | [audits/2026-11-28-overdue-measurements-preregistration.md](./audits/2026-11-28-overdue-measurements-preregistration.md) | 4 | 4 | AF-20261117-16, AF-20260829-12, AF-20261008-22, AF-20261008-39 |
