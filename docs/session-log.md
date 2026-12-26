@@ -13494,3 +13494,9 @@ PR 174 took `strategy-optimizer` and `backtest-optimizer` off the schedule but l
 - **Closed: AF-20261226-24, -25, -26.** Bulk deals come from MoneyControl only (the NSE routes are retired); two harmless messages left the error log; the feature parser reads only the endpoints it parses (peak about 4,010 MB to 157 MB) and a rerun no longer blanks stored values.
 - **CI ran twice per pull request commit (AF-20261226-27).** Pushes run CI on main only, and a newer commit cancels the run it replaces.
 - Tests: full Python suite 5,357 passed and 306 skipped, full vitest 3,233 passed, both before main was pulled in; after the pull, tsc, schema drift, 300 affected vitest tests and 77 affected Python tests passed.
+
+## 2026-12-26 (Claude) - PR 240 live; the site now serves the tested build
+
+- PRs 240 and 241 pulled and `bharat-server` restarted at 19:33 IST. Full Python suite on 1aa4206b: 5,359 passed, 304 skipped.
+- **Tested website build (AF-20261222-82, closed).** Owner asked for it. Released with `npm run web:release`, `SERVE_FRONTEND=build` set in `.env`, restarted at 20:44 IST. Pages were checked from the build against the live API before the switch and on the live address after it.
+- AF-20261226-27 closed: PR 239 ran each workflow once per commit.
