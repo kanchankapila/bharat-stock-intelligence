@@ -103,6 +103,10 @@ class TestOwnCalls:
         rows = [_reco(o, "350", 350.0, "PMW", "Park-Medi-World-2212026-choice.pdf") for o in ("Emkay", "Choice")]
         assert [r["organization"] for r in mbr.own_calls(rows)] == ["Choice"]
 
+    def test_short_file_tag_and_a_stock_name_that_looks_like_a_broker(self):
+        rows = [_reco(o, "1900", 1900.0, "CHOLA", "Cholamandalam-2212026-geo.pdf") for o in ("Choice", "Geojit")]
+        assert [r["organization"] for r in mbr.own_calls(rows)] == ["Geojit"]
+
     def test_both_stay_when_the_file_names_neither(self):
         rows = [_reco(o, "350", 350.0, "PMW", "report.pdf") for o in ("Emkay", "Choice")]
         assert len(mbr.own_calls(rows)) == 2

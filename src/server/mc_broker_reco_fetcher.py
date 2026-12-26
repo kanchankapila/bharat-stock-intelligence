@@ -202,7 +202,7 @@ def own_calls(recos: list[dict]) -> list[dict]:
         rows = list(group.values())
         if len(rows) > 1:
             # Two brokers with the same target: the report's file name says whose it is ("...-2412026-prabhu.pdf").
-            named = [r for r in rows if r["organization"][:4].lower() in r["attachment"].rsplit("/", 1)[-1].lower()]
+            named = [r for r in rows if re.split(r"[-/]", r["attachment"].lower())[-1].startswith(r["organization"][:3].lower())]
             rows = named or rows
         out.extend(rows)
     return out

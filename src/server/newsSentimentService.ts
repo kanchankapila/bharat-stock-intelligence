@@ -28,7 +28,7 @@ import { fetchGlobalMarketData } from './globalMarketService';
 import { runPython } from './pythonRunner';
 import {
   buildAliasIndex, extractSymbolsByName, companyAliases, NEWS_ALIAS_OVERRIDES, type AliasEntry, isOrdinaryWord } from './newsEntityTagger';
-import { BROKER_CALL_SEARCHES, saveBrokerCalls, type HeadlineItem } from './newsBrokerCalls';
+import { BROKER_CALL_ALIASES, BROKER_CALL_SEARCHES, saveBrokerCalls, type HeadlineItem } from './newsBrokerCalls';
 import { resolveMoneycontrolSymbol, getStockMapping } from './stockMapping';
 import { fetchMcStockNews, fetchMcEarningsNews, fetchMcDealsNews } from './mcApiService';
 
@@ -297,10 +297,6 @@ function extractSymbols(text: string): string[] {
   return extractSymbolsByName(text, _aliasIndex ?? []);
 }
 
-// Short forms that are safe in a broker headline but too loose for every article.
-const BROKER_CALL_ALIASES: Record<string, string[]> = {
-  ...NEWS_ALIAS_OVERRIDES, HAL: ['HAL'], AUBANK: ['AU Bank'], DRREDDY: ["Dr. Reddy's"],
-};
 let _brokerCallIndex: AliasEntry[] | null = null;
 let _aliasIndex: AliasEntry[] | null = null;
 async function ensureNSESymbols(): Promise<void> {

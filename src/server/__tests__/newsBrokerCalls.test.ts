@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { buildAliasIndex, NEWS_ALIAS_OVERRIDES } from '../newsEntityTagger';
+import { buildAliasIndex } from '../newsEntityTagger';
 import { dbAll, dbRun } from '../dbAsync';
-import { isRepeat, parseBrokerCalls, saveBrokerCalls } from '../newsBrokerCalls';
+import { BROKER_CALL_ALIASES, isRepeat, parseBrokerCalls, saveBrokerCalls } from '../newsBrokerCalls';
 
 const index = buildAliasIndex([
   ['HAL', 'Hindustan Aeronautics Limited'], ['CHOLAFIN', 'Cholamandalam Investment and Finance Company Limited'],
@@ -10,8 +10,8 @@ const index = buildAliasIndex([
   ['MOTILALOFS', 'Motilal Oswal Financial Services Limited'], ['ICICIBANK', 'ICICI Bank Limited'], ['KOTAKBANK', 'Kotak Mahindra Bank Limited'],
   ['TATACAP', 'Tata Capital Limited'], ['AJAXENGG', 'Ajax Engineering Limited'], ['DRREDDY', "Dr. Reddy's Laboratories Limited"],
   ['NORTHARC', 'Northern Arc Capital Limited'], ['COROMANDEL', 'Coromandel International Limited'], ['RRKABEL', 'R R Kabel Limited'],
-  ['TATAPOWER', 'Tata Power Company Limited'], ['AXISBANK', 'Axis Bank Limited'], ['HINDUNILVR', 'Hindustan Unilever Limited'],
-].map(([symbol, name]) => ({ symbol, name })), { ...NEWS_ALIAS_OVERRIDES, HAL: ['HAL'], AUBANK: ['AU Bank'], DRREDDY: ["Dr. Reddy's"] });
+  ['TATAPOWER', 'Tata Power Company Limited'], ['AXISBANK', 'Axis Bank Limited'], ['INDIGO', 'InterGlobe Aviation Limited'], ['FIRSTCRY', 'Brainbees Solutions Limited'], ['HINDUNILVR', 'Hindustan Unilever Limited'],
+].map(([symbol, name]) => ({ symbol, name })), BROKER_CALL_ALIASES);
 
 const parse = (title: string, publisher?: string, description?: string) => parseBrokerCalls({ title, publisher, description }, index);
 const one = (title: string, publisher?: string, description?: string) => {
@@ -44,6 +44,17 @@ describe('parseBrokerCalls', () => {
       .toMatchObject({ symbol: 'AJAXENGG', action: 'UNRATED', upsidePct: 24 });
     expect(one('RR Kabel shares fall 38% in 3 months - Is R R Kabel a value buy now? Choice sees 50% returns; check target price'))
       .toMatchObject({ symbol: 'RRKABEL', broker: 'Choice', upsidePct: 50 });
+  });
+
+  it.each([
+    ["Coromandel Shares In Focus As HDFC Sec Initiates Coverage With 'Buy' Rating; Check Target Price", 'COROMANDEL', 'HDFC Securities', 'BUY', null, null],
+    ['Cholamandalam Shares: Motilal Oswal Remains Bullish Amid Multiple Growth Triggers; Check Target Price', 'CHOLAFIN', 'Motilal Oswal', 'UNRATED', null, null],
+    ['RR Kabel shares fall 38% in 3 months - Is cable stock a value buy now? Choice sees 50% returns; check target price', 'RRKABEL', 'Choice', 'UNRATED', null, 50],
+    ['FirstCry share price target Kotak: Stock rises on raised Rs 215 target', 'FIRSTCRY', 'Kotak', 'UNRATED', 215, null],
+    ['IndiGo domestic flights down 5%: Why Nuvama still sees 16% upside', 'INDIGO', 'Nuvama', 'UNRATED', null, 16],
+    ['Adani Power: Up 50% from 52-week low, Nuvama initiates coverage; says this', 'ADANIPOWER', 'Nuvama', 'UNRATED', null, null],
+  ])('reads a headline that uses the short name: %s', (title, symbol, broker, action, target, upsidePct) => {
+    expect(one(title)).toMatchObject({ symbol, broker, action, target, upsidePct });
   });
 
   it('gives each stock of a list its own row, without the shared figure', () => {

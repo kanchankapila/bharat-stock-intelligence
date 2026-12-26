@@ -7,7 +7,7 @@
 import crypto from 'crypto';
 import { dbAll, dbTransaction } from './dbAsync';
 import { bulkUpsert, rowGroups } from './dbBulk';
-import { extractSymbolsByName, type AliasEntry } from './newsEntityTagger';
+import { extractSymbolsByName, NEWS_ALIAS_OVERRIDES, type AliasEntry } from './newsEntityTagger';
 
 export type BrokerAction = 'BUY' | 'HOLD' | 'SELL' | 'UNRATED';
 
@@ -28,6 +28,13 @@ export interface HeadlineItem {
   publisher?: string;
   feed: string;
 }
+
+/** Short forms that are safe in a broker headline but too loose for every article. */
+export const BROKER_CALL_ALIASES: Record<string, string[]> = {
+  ...NEWS_ALIAS_OVERRIDES, HAL: ['HAL'], AUBANK: ['AU Bank'], DRREDDY: ["Dr. Reddy's"], COROMANDEL: ['Coromandel'],
+  CHOLAFIN: ['Cholamandalam'], RRKABEL: ['RR Kabel'], FIRSTCRY: ['FirstCry'], INDIGO: ['IndiGo'], EICHERMOT: ['Eicher'],
+  HYUNDAI: ['Hyundai'], SYRMA: ['Syrma SGS'], PNB: ['PNB'], MOTHERSON: ['Samvardhana Motherson'],
+};
 
 const googleSearch = (q: string) =>
   `https://news.google.com/rss/search?q=${encodeURIComponent(q)}&hl=en-IN&gl=IN&ceid=IN:en`;
@@ -101,7 +108,7 @@ const RATING_PATTERNS = [
   new RegExp(`\\(${RATING}\\)`, 'i'),
 ];
 const BUY_PHRASE = /\b(?:recommend|suggest|advis)\w* buying\b|\b(?:stocks?|shares?) to buy\b/i;
-const CALL_CUE = /\bupside\b|\buptick\b|\btarget\b|\bbullish\b|\bbearish\b|\bstock (?:picks|ideas)\b|\bsees \d+(?:\.\d+)?% returns?\b/i;
+const CALL_CUE = /\bupside\b|\buptick\b|\btarget\b|\bbullish\b|\bbearish\b|\bstock (?:picks|ideas)\b|\bsees \d+(?:\.\d+)?% returns?\b|\binitiat\w* coverage\b/i;
 
 const RS = '(?:Rs\\.?|₹|INR)\\s*([\\d,]+(?:\\.\\d+)?)(?![\\d,.]*\\s*-?(?:cr|crore|lakh|bn|mn|billion|million)\\b)';
 const TARGET_PATTERNS = [
