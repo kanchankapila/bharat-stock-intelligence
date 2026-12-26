@@ -135,6 +135,7 @@ export function evaluatePickNews(prev, inputs, now) {
   const DAY = 86_400_000;
   const IST = 19_800_000;
   const RESULTS_AHEAD = 7;
+  const COPY_WAIT = 45 * 60_000;
   const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const isoDay = (ms) => new Date(ms).toISOString().slice(0, 10);
   const niceDay = (iso) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-IN', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' });
@@ -189,7 +190,7 @@ export function evaluatePickNews(prev, inputs, now) {
       ? new Date(at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : null;
     const link = /^https:\/\/\S+$/.test(n.url ?? '') ? `<a href="${esc(n.url)}">Open the filing</a>` : null;
     const foot = [time, link].filter(Boolean).join(' · ');
-    filings.push({ key, copy, event: `event:${symbol}:${kind}`, group: 'filings', line: `📄 <b>${esc(symbol)}</b>: ${esc(subject)}${more}${foot ? `\n${foot}` : ''}` });
+    filings.push({ key, copy, at, event: `event:${symbol}:${kind}`, group: 'filings', line: `📄 <b>${esc(symbol)}</b>: ${esc(subject)}${more}${foot ? `\n${foot}` : ''}` });
   }
 
   const fresh = [];
@@ -200,6 +201,8 @@ export function evaluatePickNews(prev, inputs, now) {
   const sentNow = new Set();
   for (const it of filings.sort((a, b) => Number(a.copy) - Number(b.copy))) {
     if (taken.has(it.key)) continue;
+    // The letter says more than its copy, so a new copy waits for it. Not remembered: the next run looks again.
+    if (it.copy && now - it.at < COPY_WAIT && !recent(it.event) && !sentNow.has(it.event)) continue;
     taken.add(it.key);
     const early = `copyfirst:${it.event}`;
     if (it.copy ? recent(it.event) || sentNow.has(it.event) : recent(early)) {
@@ -235,10 +238,12 @@ export function newsHours(lastRun, now) {
 
 /**
  * True when a news request hit its 200-row limit before reaching the last run, so filings may be missing.
- * The site returns HIGH and MEDIUM items first, then the LOW ones newest first.
+ * The site returns HIGH items first, then MEDIUM, then LOW, each newest first. Only the last level reached is
+ * judged: a list full of HIGH items hides MEDIUM and LOW ones, which was about 1% of filings (30 days to 2026-12-26).
  */
 export function newsCut(rows, lastRun) {
   if (rows.length < 200 || !lastRun) return false;
-  const low = rows.filter((r) => r.impact !== 'HIGH' && r.impact !== 'MEDIUM').map((r) => Date.parse(r.published_at ?? '')).filter(Number.isFinite);
-  return !low.length || Math.min(...low) > lastRun;
+  const level = rows[rows.length - 1].impact;
+  const times = rows.filter((r) => r.impact === level).map((r) => Date.parse(r.published_at ?? '')).filter(Number.isFinite);
+  return !times.length || Math.min(...times) > lastRun;
 }

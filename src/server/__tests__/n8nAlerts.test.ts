@@ -147,7 +147,8 @@ describe('news on current picks', () => {
 
   test('the machine-readable copy of a filing is not a second message, whichever comes first', () => {
     const letter = filing('1', ['BEL'], 'Bagging/Receiving of orders/contracts');
-    const copy = filing('2', ['BEL'], 'Awarding/Bagging/Receiving of orders/contracts (Sub-para 4-Para B)');
+    const copy = filing('2', ['BEL'], 'Awarding/Bagging/Receiving of orders/contracts (Sub-para 4-Para B)',
+      { published_at: new Date(T0 - 50 * MIN).toISOString() });
     expect(filingKind('Amalgamation OR Merger-XBRL')).toEqual({ copy: true, label: 'Amalgamation OR Merger', kind: 'merger' });
     const ids = (r: any) => r.messages.flatMap((m: any) => m.keys).filter((k: string) => k.startsWith('filing:'));
     const deliver = (r: any, at: number) => ({ ...r.state, seen: { ...r.state.seen, ...Object.fromEntries(r.messages.flatMap((m: any) => m.keys).map((k: string) => [k, at])) } });
@@ -161,6 +162,15 @@ describe('news on current picks', () => {
       const c = evaluatePickNews(deliver(b, T0), { ...base, news: [[filing('3', ['BEL'], 'Bagging/Receiving of orders/contracts')]] }, T0 + 30 * MIN);
       expect(ids(c)).toEqual(['filing:3']);
     }
+  });
+
+  test('a new copy waits for the letter, and is sent when none comes', () => {
+    const copy = filing('2', ['BEL'], 'Amalgamation OR Merger-XBRL');
+    const a = evaluatePickNews(seeded, { ...base, news: [[copy]] }, T0);
+    expect(a.messages).toEqual([]);
+    const withLetter = evaluatePickNews(a.state, { ...base, news: [[copy, filing('1', ['BEL'], 'Amalgamation/Merger')]] }, T0 + 15 * MIN);
+    expect(withLetter.messages[0].keys).toEqual(['filing:1', 'event:BEL:merger']);
+    expect(evaluatePickNews(a.state, { ...base, news: [[copy]] }, T0 + 45 * MIN).messages[0].keys[0]).toBe('filing:2');
   });
 
   test('an incomplete news list is said once a day', () => {
@@ -186,6 +196,9 @@ describe('news on current picks', () => {
     const rows = (minutesOld: number) => Array.from({ length: 200 }, () => ({ impact: 'LOW', published_at: new Date(T0 - minutesOld * MIN).toISOString() }));
     expect(newsCut(rows(5), T0 - 15 * MIN)).toBe(true);
     expect(newsCut(rows(60), T0 - 15 * MIN)).toBe(false);
+    const high = (minutesOld: number) => rows(minutesOld).map((x) => ({ ...x, impact: 'HIGH' }));
+    expect(newsCut(high(60 * 24), T0 - 15 * MIN)).toBe(false);
+    expect(newsCut(high(5), T0 - 15 * MIN)).toBe(true);
   });
 });
 
