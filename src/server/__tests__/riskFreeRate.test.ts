@@ -47,12 +47,12 @@ describe('getRiskFreeAnnual', () => {
     expect(seen).toContain('ORDER BY date DESC');
   });
 
-  it('falls back to the documented 6.5% when the table is unavailable', async () => {
+  it('falls back to the documented 6.0% when the table is unavailable', async () => {
     const rate = await getRiskFreeAnnual(async () => {
       throw new Error('relation "macro_asset_prices" does not exist');
     });
     expect(rate).toBe(DEFAULT_RISK_FREE_ANNUAL);
-    expect(DEFAULT_RISK_FREE_ANNUAL).toBeCloseTo(0.065, 12);
+    expect(DEFAULT_RISK_FREE_ANNUAL).toBeCloseTo(0.06, 12);
   });
 
   it('falls back when the row is present but NULL/zero', async () => {

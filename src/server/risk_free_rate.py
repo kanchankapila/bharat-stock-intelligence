@@ -7,14 +7,14 @@ fallback in risk_metrics_engine.py, 7.0% in institutional_quant_engine.py and
 7.0% in backend-python/portfolio_analytics.py (2026-10-11 quant audit).
 
 Convention: the latest RBI repo rate from macro_asset_prices (written daily by
-global_macro_fetcher.py), falling back to 6.5% (the modern repo-rate mid-point)
-when the macro table is unavailable. Stored values are percent (e.g. 6.5);
+india_macro_fetcher.py), falling back to the repo rate in force since 2026-12-04
+(6.0%) when the macro table is unavailable. Stored values are percent (e.g. 6.5);
 values below 1.0 are treated as already-decimal to tolerate either scale.
 """
 import math
 from typing import Optional
 
-DEFAULT_RISK_FREE_ANNUAL = 0.065
+DEFAULT_RISK_FREE_ANNUAL = 0.06
 
 
 def normalize_rate(raw) -> Optional[float]:
@@ -30,7 +30,7 @@ def normalize_rate(raw) -> Optional[float]:
 
 
 def get_risk_free_annual(query_one=None) -> float:
-    """Annual decimal risk-free rate. Reads macro RBI_REPO_RATE; falls back to 6.5%."""
+    """Annual decimal risk-free rate. Reads macro RBI_REPO_RATE; falls back to the default."""
     if query_one is None:
         from db_compat import query_one as _qo
         query_one = _qo

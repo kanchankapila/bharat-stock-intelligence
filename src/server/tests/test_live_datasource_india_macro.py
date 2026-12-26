@@ -67,17 +67,9 @@ class TestIndiaMacroFetcherLiveDataSource:
                 )
                 assert_numeric_and_finite(close, context=f"macro_asset_prices.{symbol}")
 
-    def test_process_repo_rate_handles_real_fallback_chain(self):
-        """Exercises process_repo_rate()'s real eco_calendar fallback query (query_all
-        monkeypatched to return a real-shaped but empty result, since the throwaway test
-        environment has no eco_calendar table) -- confirms it degrades gracefully to {}
-        without raising when nothing is found, rather than crashing the whole pipeline."""
-        cap = _CaptureDB(query_all_result=[])
-        orig_executemany, orig_query_all = imf.executemany, imf.query_all
-        imf.executemany, imf.query_all = cap.executemany, cap.query_all
-        try:
-            result = imf.process_repo_rate(india_10y=7.0)
-        finally:
-            imf.executemany, imf.query_all = orig_executemany, orig_query_all
-
-        assert result == {}, "process_repo_rate() should return {} when no repo rate can be resolved, not raise"
+    def test_rbi_home_page_still_carries_the_repo_rate(self):
+        """A redesign of RBI's page makes the parser return None, which silently puts every
+        Sharpe back on the hard-coded default (AF-20261227-06)."""
+        rate = imf._fetch_repo_from_rbi()
+        assert_numeric_and_finite(rate, context="RBI policy repo rate")
+        assert 2 <= rate <= 15

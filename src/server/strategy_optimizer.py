@@ -67,8 +67,7 @@ class StrategyOptimizer:
         connection (test_strategy_optimizer.py's test_optimise_uses_temporal_split built its
         own in-memory sqlite `conn`, assigned it to self.conn, and got live production data
         back instead). dict(row) works for both the Row wrapper (db_compat) and sqlite3.Row
-        (tests) since both are mapping-like, so this needs no hardcoded column list even for
-        the `SELECT sp.*` case in load_performance."""
+        (tests) since both are mapping-like, so this needs no hardcoded column list."""
         rows = self.conn.execute(sql, params).fetchall()
         if not rows:
             return pd.DataFrame()
@@ -84,20 +83,6 @@ class StrategyOptimizer:
     # ──────────────────────────────────────────────────────────────────────────
     # Load historical performance
     # ──────────────────────────────────────────────────────────────────────────
-
-    def load_performance(self, horizon_days: int = 15) -> pd.DataFrame:
-        """Load strategy_performance with category/source breakdown."""
-        q = """
-            SELECT sp.*, sfb.technical, sfb.fundamental, sfb.momentum,
-                   sfb.valuation, sfb.delivery, sfb.news
-            FROM strategy_performance sp
-            LEFT JOIN stock_factor_breakdown sfb
-                   ON sfb.symbol = sp.segment_value AND sfb.timeframe = 'long_term'
-            WHERE sp.horizon_days = ?
-              AND sp.total_signals >= 5
-        """
-        df = self._read_df(q, (horizon_days,))
-        return df
 
     def load_signal_outcomes_with_factors(self, horizon_days: int = 15) -> pd.DataFrame:
         """Load individual outcomes joined with factor breakdown for simulation."""

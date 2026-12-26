@@ -27,6 +27,7 @@ import pandas as pd
 from scipy.stats import spearmanr
 
 from db_compat import connect, read_df, now_utc_iso
+from risk_free_rate import get_risk_free_annual
 
 # WIN threshold: > +1% within horizon = WIN, < -1% = LOSS, else NEUTRAL
 WIN_THRESHOLD  =  1.0
@@ -144,7 +145,8 @@ class PerformanceTracker:
 
         # Annualised Sharpe: scale by sqrt(252 / horizon)
         ann_factor = math.sqrt(252 / max(horizon_days, 1))
-        sharpe = (avg_ret / std_ret * ann_factor) if std_ret > 0 else 0.0
+        rf_hold = get_risk_free_annual() * 100 * horizon_days / 252
+        sharpe = ((avg_ret - rf_hold) / std_ret * ann_factor) if std_ret > 0 else 0.0
 
         # Profit factor = sum(wins) / abs(sum(losses)). 2026-08-29: dividing by an epsilon
         # (1e-9) when a small segment has zero losses (common at n<20, e.g. a 7-signal 100%
