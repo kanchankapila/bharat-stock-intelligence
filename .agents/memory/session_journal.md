@@ -1098,3 +1098,6 @@ Shadow arm pushed and live. Open from the checks: AF-20261127-01/-02/-03. Check 
 - `signal_outcomes` has a fourth graded value, `STOP_LOSS`. Grep every `outcome IN (` list when adding a reader.
 - A page can offer controls the server ignores. Trace each input to the query before trusting a result page.
 - NSE tick sizes depend on price (0.01 below Rs 250, then 0.05, 0.10, 0.50, 1, 5): use `round_to_tick` / `roundToTick`.
+- A screener label that looks wrong may be a measured choice: grep the ledger for its id before flipping it. `screener_bias_overrides` is the place for a correction; triggers defend it.
+- Before blaming a writer for a wrong label, compare with `screener_bias_overrides` and the row's history.
+- A membership date is when we saw it, not when it became true; a wider fetch creates a false burst.

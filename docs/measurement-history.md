@@ -4659,3 +4659,15 @@ Protocol and code: `research/out/screener-direction-20261227/`. Entry next open,
 Same 1,147 signals (score 5 or more, 1 August to 30 November 2026). It charged 40 bps on entry and again on each exit; a delivery round
 trip is 25.3 bps before slippage. Total return -6.60% to -3.51%, win rate 35.6% to 42.3%, Sharpe -1.91 to -1.29, maximum drawdown
 -12.1% to -9.9%, profit factor 0.61 to 0.76. Nifty +2.04%. **Still loses: earlier backtest figures were too pessimistic, not wrong in sign.**
+
+#### 2026-12-27 — screener directions corrected to match their names (AF-20261227-18)
+
+54 dates (2026-09-01 to 11-19), episode-built membership, next open to close, names with Rs 1 cr or more a day. Rule fixed first:
+apply unless a half reads t <= -2. **Both changes failed it and were applied by owner decision**, as a correction of meaning.
+
+| Change | 1-day IC before | after | difference | second half |
+|---|---|---|---|---|
+| 43 of the stored labels (screener score, ranker weight 0) | +0.0111 | +0.0002 | -0.0109, t -2.75 | -0.0136, t -2.45 |
+| Word-pattern sign in the conviction score (display only) | -0.0065 | -0.0128 | -0.0063, t -3.77 | -0.0087, t -3.24 |
+
+The applied list has 102 labels; the other 59 are intraday lists or ids without memberships in that period, and were not in this test.

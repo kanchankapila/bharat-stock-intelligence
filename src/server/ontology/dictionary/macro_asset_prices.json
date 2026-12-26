@@ -52,10 +52,10 @@
   },
   "ret_1d": {
    "meaning": "1-day change.",
-   "unit": "percent",
+   "unit": "fraction",
    "terminology": "1-day return",
    "reference": null,
-   "caveat": null
+   "caveat": "Fraction for the Yahoo series of global_macro_fetcher.TICKERS (SP500, CRUDE, GOLD, DXY, INDIAVIX, NSEBANK and others); percent for the MoneyControl, ADR and currency series. Compute it from close when mixing series."
   },
   "ret_5d": {
    "meaning": "5-day return.",
