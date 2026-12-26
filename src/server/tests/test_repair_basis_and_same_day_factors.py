@@ -75,3 +75,21 @@ def test_basis_is_rebuilt_from_the_next_contract_and_a_row_without_a_future_goes
     assert ('2026-08-03', 'NIFTY_BASIS_PCT') not in got and ('2026-08-03', 'NIFTY_CONTANGO') not in got
     assert got[('2026-12-28', 'NIFTY_BASIS_PCT')] == 7.0                    # written by the corrected fetcher
     assert sum(1 for k in got if k[1] == 'INDIA_VIX') == 4
+
+
+def test_rescale_changes_only_the_reviewed_range_and_only_once(pg_conn, tmp_path, capsys):
+    m = _load('repair_rescale_segment')
+    pg_conn.execute("CREATE TABLE stock_ohlcv (symbol TEXT, date DATE, open DOUBLE PRECISION, high DOUBLE PRECISION, "
+                    "low DOUBLE PRECISION, close DOUBLE PRECISION, volume BIGINT)")
+    for sym, day, close in [('TEMBO', '2021-02-01', 5.0), ('TEMBO', '2026-08-04', 59.7), ('TEMBO', '2026-08-05', 65.9), ('OTHER', '2026-08-04', 59.7)]:
+        pg_conn.execute("INSERT INTO stock_ohlcv VALUES (?,?,?,?,?,?,1000)", (sym, day, close, close, close, close))
+    pg_conn.commit()
+    args = ['--segment', 'TEMBO:2020-01-01:2026-08-04:0.5:2026-08-04:59.70', '--apply', '--dump-path', write_fake_dump(tmp_path, 'stock_ohlcv')]
+    for _ in range(2):                                                      # the second run must find the anchor moved
+        assert m.main(args, conn=pg_conn) == 0
+        rows = {(r[0], str(r[1])): (r[2], r[3]) for r in pg_conn.execute("SELECT symbol, date, close, volume FROM stock_ohlcv").fetchall()}
+        assert rows == {('TEMBO', '2021-02-01'): (2.5, 2000), ('TEMBO', '2026-08-04'): (29.85, 2000),
+                        ('TEMBO', '2026-08-05'): (65.9, 1000), ('OTHER', '2026-08-04'): (59.7, 1000)}
+    assert 'skipped' in capsys.readouterr().out
+    with pytest.raises(ValueError):
+        m.parse_segment('TEMBO:2020-01-01:2026-08-04:0.5:2026-08-05:65.9')
