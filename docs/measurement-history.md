@@ -4623,4 +4623,9 @@ Question registered 2026-12-17 in the ledger row; the remaining choices were wri
   **`orb5minHigh` and `orb5minLow` replace about 95% of their names every run**, so a same-run AND with either is not one moment.
 - The eight saved combinations read their filters 21 to 83 seconds apart; 91% to 99% of their names satisfy every filter again 15 minutes
   later. None uses an `orb5min` filter, though `orb5minHigh` alone heads the saved intraday list.
-- Not measured here: price drift inside a run, and the combinations' results under an aligned definition.
+- At a stock's first signal of the day the drop-out is larger: 21% for the two `todayNR7` + `higherHighHigherLow` combinations.
+- **Re-graded with an aligned definition, no measurable difference.** Choices written down first; first signal of the day, bought in the next
+  run, sold at the 15:15 run, Rs 5 cr a day or more. Keeping only names that satisfy every filter again in the entry run moves the eight
+  combinations by -0.005% to +0.058% a session (largest t 1.43).
+- **All eight lost money, -0.15% to -0.60% a session after a cost of about 0.14%.** 20 sessions, graded as buys, so descriptive only.
+- Not measured: price drift inside a run, and the 3-day horizon the optimizer also grades.
