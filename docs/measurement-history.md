@@ -2871,7 +2871,7 @@ died on usage limits, so nothing had been compared for four months. Output, scri
 - Not leads: `fs_rev_growth` (+0.91%, t 2.53; negative in 2025 and 2026; dated period end plus 60 days, not by filing; vendor history) and
   `fs_vwap_dist_pct` (+1.03%, t 2.17; 1.45 at clamp 50). Four of 89 factors read above t 2 and none is near the bar.
 - 16 factors have 4-11 periods. Their t-statistics are not verdicts, whatever the script prints.
-- The new baseline is this run. A later diff is like for like only while the clamp, the fund drop and the filtered fill stay as they are.
+- The new baseline is this run. The owner confirmed the 300% cap on 2026-12-26, so it stays. A later diff is like for like only while the clamp, the fund drop and the filtered fill stay as they are.
 - Tool gap: `factor_backtest.py` prints `FAILED --` to stderr (since 2026-08-19) and the drift check reads stdout only, so a factor that crashes
   is not named. Checked by hand this time: 89 selected, 89 returned.
 

@@ -4,13 +4,13 @@
 > A read-only view of [audit-findings.md](./audit-findings.md), the only backlog. Close items there
 > (date + evidence, see `.claude/rules/findings-ledger.md`), then rebuild. Nothing here owns state.
 
-Ledger: 507 rows, **181 open**, 326 closed. Source: `docs/audit-findings.md`.
+Ledger: 507 rows, **180 open**, 327 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
 | Needs a user decision | 41 |
 | Deploy-pending (restart / migration needed) | 33 |
-| Calendar-blocked (waiting on elapsed time) | 51 |
+| Calendar-blocked (waiting on elapsed time) | 50 |
 | Depends on another row | 6 |
 | Evidence / measurement required | 38 |
 | Fix lane (actionable now) | 1 |
@@ -122,7 +122,7 @@ Ledger: 507 rows, **181 open**, 326 closed. Source: `docs/audit-findings.md`.
 | AF-20261226-01 | 2026-12-26 | FIX | data-correctness / one-broker-call-counted-under-sever… | Fixed: a row is kept only when the target in its heading is the target served, with the report's file name settling ties (200 live rows: one broker left in 36 of 38 repeated groups, the file name settles 2; three report… | 2026-12-30 |
 | AF-20261226-02 | 2026-12-26 | FIX | data-sources / broker-calls-from-news-not-stored | Built: `newsBrokerCalls.ts` reads calls from the 15-minute news cycle plus five Google News searches into `news_broker_calls`, with publication and first-seen times. Business Standard (needs a feed-reader header) and ET… | 2026-12-30 |
 
-### Calendar-blocked (waiting on elapsed time) (51)
+### Calendar-blocked (waiting on elapsed time) (50)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -156,7 +156,6 @@ Ledger: 507 rows, **181 open**, 326 closed. Source: `docs/audit-findings.md`.
 | AF-20261210-16 | 2026-12-10 | EVIDENCE | measurement / low-data-backlog-and-stale-usable-rows | Open, calendar-blocked: 61 columns still LOW-DATA, clearing h5 at 100 dates in about 24-38 sessions. 2026-12-11 07:48 IST the re-grade ran and was persisted (`factor_edge.py --table technical_signals --entry open --hori… | 2027-01-18 |
 | AF-20261211-04 | 2026-12-11 | EVIDENCE | measurement / preopen-rows-in-gate-history | Open, calendar-blocked: needs about 20 graded pre-open sessions to compare the gate's trailing edge with and without pre-open rows (count by `computed_ts` 02:20 UTC). Recheck: 2026-12-31 | 2026-12-31 |
 | AF-20261211-06 | 2026-12-11 | FIX | data-freshness / unscheduled-candidate-source | Open, calendar-blocked until the first scheduled run (2027-01-22 01:00 IST). DEPLOYED 2026-12-12 16:21 IST (commit b878d65a; `bharat-server` restarted with 0 active jobs across 76 queues; BullMQ scheduler read back afte… | 2027-01-23 |
-| AF-20261213-08 | 2026-12-13 | FIX | measurement / survivorship-fill-admits-etfs-entitlemen… | Open - Calendar-blocked until 2026-12-20 (Recheck: 2026-12-20; a Sunday, because available RAM was 1.1 GB on 2026-12-17 and the rerun loads two 1.9 GB panels): the three-arm rerun (`research/out/af-20261213-08/rerun.py`… | 2026-12-20 |
 | AF-20261217-08 | 2026-12-17 | EVIDENCE | measurement / market-lab-agreement-shadow-verdict | Open - calendar-blocked; recorder DEPLOYED 2026-12-17. Table `market_lab_agreement_shadow` (migration `20261217100000`, applied to production) seeded with 172 rows (73 agree, 25 disagree, 74 neutral, 0 unmatched; 0 rows… | 2027-02-10 |
 | AF-20261217-12 | 2026-12-17 | EVIDENCE | measurement / closed-at-high-forward-arm | Calendar-blocked (futility look ~Dec 2027, verdict ~early 2031). Rules frozen in `docs/audits/2026-12-17-closed-at-high-shadow-preregistration.md`, hashed into `app_settings['closed_at_high_shadow_protocol']` on the fir… | 2027-01-04 |
 | AF-20261220-05 | 2026-12-20 | FIX | performance / core-universe-collection-cut | Open, calendar-blocked: the other fetchers' timings come from their next runs; training on rows liquid at the time (`liquid_rows`) is under test against the full-list model. Recheck: 2026-12-27. Note 2026-12-20 21:45: t… | 2026-12-27 |
