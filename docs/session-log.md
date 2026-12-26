@@ -13483,7 +13483,9 @@ PR 174 took `strategy-optimizer` and `backtest-optimizer` off the schedule but l
 - The futures premium is an input of the main model, so it was repaired before the retrain of 27 December.
 - Two pre-registered studies ran on production: chart structure (AF-20261208-08) and entry timing (AF-20261222-11). Neither gives anything to buy on.
 - A bearish article now counts for a stock its title names by company name (AF-20261225-06).
-- Open: 110 part-day bars of split-adjusted stocks (AF-20261226-06) wait for the owner's yes.
+- On the owner's typed yes: 110 part-day bars, then 8,051 bars of 9 stocks never moved to the scale of a rights issue or bonus, 23 factors and 108 stored results (AF-20261226-06, -07).
+- PR 240: the weekly cross-check uses only events MoneyControl still returns; bearish-news warnings read all headlines; the Rollover tab opens again.
+- Read on production: closing auction, factor tails, regime label, trailing stop, screener drift (`docs/measurement-history.md`). No change to live scoring.
 
 ## 2026-12-26 (Claude) - job, monitoring and CI fixes; PRs 236, 237 and 238 merged
 

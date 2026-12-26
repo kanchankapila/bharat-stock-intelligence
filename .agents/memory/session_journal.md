@@ -1069,6 +1069,9 @@ Shadow arm pushed and live. Open from the checks: AF-20261127-01/-02/-03. Check 
 - Correct a factor table and the bars separately: most of those 100 stocks had right bars, and re-adjusting them from the corrected factor would have scaled them twice. Compare stored close with exchange close first.
 - `repair_tej_truth.py` knows splits and bonuses, not rights issues. On a stock with an old rights issue it proposes the wrong direction for the bars before it (TEMBO).
 - A sweep that demands the raw price scale skips every stock with a later split; count what a guard refuses before calling the sweep complete.
+- A vendor history table that only upserts keeps rows fetched under an old, wrong company code. Renew `fetched_at` on every upsert and read only the latest fetch, or the leftovers count as authority.
+- `String(date)` starts with the weekday: a text sort of Date objects puts Wednesday above Monday. Compare `getTime()`.
+- Before redoing stored results from repaired bars, reproduce the stored value from the old bars first; of 102 candidates only 57 could be reproduced. The repo's repair scripts already skip the rest.
 - On Windows, `git archive` with `core.autocrlf=false` into a scratch folder keeps a frozen study's file hashes valid.
 
 ## 2026-12-26 (Claude) - job, monitoring and CI fixes
