@@ -18,6 +18,7 @@ import math
 from datetime import date, datetime, timedelta, timezone
 
 from db_compat import connect
+from indian_market_costs import round_to_tick
 import as_of
 # Index series stored alongside stocks in intraday_ohlcv -- excluded from the stock ranking.
 from intraday_fetcher import _INDEX_SYMBOLS
@@ -171,8 +172,8 @@ def _atr_barriers(price: float, atr: float):
     frac = (atr / price) if atr and atr > 0 else 0.0
     stop_frac = min(max(STOP_ATR_MULT * frac, STOP_PCT_FLOOR), STOP_PCT_CAP)
     tgt_frac = min(max(TARGET_ATR_MULT * frac, TARGET_PCT_FLOOR), TARGET_PCT_CAP)
-    target = round(price * (1 + tgt_frac), 2)
-    stop = round(price * (1 - stop_frac), 2)
+    target = round_to_tick(price * (1 + tgt_frac))
+    stop = round_to_tick(price * (1 - stop_frac))
     rr = round(tgt_frac / stop_frac, 2) if stop_frac > 0 else None
     return target, stop, rr
 
@@ -188,8 +189,8 @@ def _atr_barriers_short(price: float, atr: float):
     frac = (atr / price) if atr and atr > 0 else 0.0
     stop_frac = min(max(STOP_ATR_MULT * frac, STOP_PCT_FLOOR), STOP_PCT_CAP)
     tgt_frac = min(max(TARGET_ATR_MULT * frac, TARGET_PCT_FLOOR), TARGET_PCT_CAP)
-    target = round(price * (1 - tgt_frac), 2)
-    stop = round(price * (1 + stop_frac), 2)
+    target = round_to_tick(price * (1 - tgt_frac))
+    stop = round_to_tick(price * (1 + stop_frac))
     rr = round(tgt_frac / stop_frac, 2) if stop_frac > 0 else None
     return target, stop, rr
 

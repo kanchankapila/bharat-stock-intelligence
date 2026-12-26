@@ -13,7 +13,7 @@ from typing import Dict, Any, List
 from db_compat import get_engine, connect as db_connect, now_utc_iso, safe_alter, use_postgres
 import as_of
 import math
-from technical_analysis_engine import compute_atr_barriers, round_to_tick, STOP_ATR_MULT, TARGET_ATR_MULT
+from technical_analysis_engine import compute_atr_barriers, STOP_ATR_MULT, TARGET_ATR_MULT
 from exit_labeler import compute_atr
 
 # recommendation_log.horizon_days per scoring timeframe, in trading sessions (the resolver

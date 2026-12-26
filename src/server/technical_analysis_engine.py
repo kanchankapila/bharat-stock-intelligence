@@ -10,6 +10,7 @@ import numpy as np
 
 from db_compat import get_engine
 from as_of import logical_write_floor
+from indian_market_costs import round_to_tick
 import sys
 
 
@@ -21,12 +22,6 @@ import sys
 STOP_ATR_MULT, TARGET_ATR_MULT = 1.5, 2.5
 STOP_PCT_FLOOR, STOP_PCT_CAP = 0.02, 0.08      # 2%–8%
 TARGET_PCT_FLOOR, TARGET_PCT_CAP = 0.03, 0.15  # 3%–15%
-
-
-def round_to_tick(price):
-    """Nearest price NSE accepts for a share (circular CMTR67133, since 2025-04-15). atrBarriers.roundToTick is the twin."""
-    tick = next((t for top, t in ((250, 0.01), (1000, 0.05), (5000, 0.10), (10000, 0.50), (20000, 1.0)) if price < top), 5.0)
-    return round(int(price / tick + 0.5 + 1e-9) * tick, 2)
 
 
 def compute_atr_barriers(price, atr, direction,

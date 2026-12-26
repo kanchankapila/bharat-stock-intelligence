@@ -54,6 +54,12 @@ MARKET_CAP_TIERS = [
 ]
 
 
+def round_to_tick(price):
+    """Nearest price NSE accepts for a share (circular CMTR67133, since 2025-04-15). atrBarriers.roundToTick is the twin."""
+    tick = next((t for top, t in ((250, 0.01), (1000, 0.05), (5000, 0.10), (10000, 0.50), (20000, 1.0)) if price < top), 5.0)
+    return round(int(price / tick + 0.5 + 1e-9) * tick, 2)
+
+
 def equity_trade_type_for_timeframe(timeframe) -> Literal["intraday", "delivery"]:
     """Map a recommendation horizon to the cash-market settlement whose charges apply.
 

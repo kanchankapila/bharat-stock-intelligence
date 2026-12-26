@@ -18,3 +18,18 @@ def test_grid(price, expected):
 def test_barriers_are_orderable_prices():
     target, stop = compute_atr_barriers(1351.0, 27.3, 'long')
     assert (target, stop) == (1419.3, 1310.1)   # 1419.25 and 1310.05 before
+
+
+def test_intraday_and_exit_policy_levels():
+    from exit_policy import suggest_levels
+    from intraday_ranker import _atr_barriers, _atr_barriers_short
+    levels = [*_atr_barriers(1351.37, 27.31)[:2], *_atr_barriers_short(1351.37, 27.31)[:2], *suggest_levels(1351.37, 6.13, -3.17)]
+    assert levels == [round_to_tick(v) for v in levels]
+
+
+@pytest.mark.parametrize("path", ["unified_ranker.py", "screener_signal_generator.py", "agents/strategist_agent.py"])
+def test_published_levels_are_not_rounded_to_the_paisa(path):
+    """These build levels inline, so the source is scanned: no `round(<price> * 0.99, 2)` style level."""
+    import re
+    src = open(os.path.join(os.path.dirname(__file__), '..', path), encoding='utf8').read()
+    assert not re.findall(r"(?<!\w)round\((?:ep|price|cmp|entry_mid) [*+-] [^\n]*?, 2\)", src)

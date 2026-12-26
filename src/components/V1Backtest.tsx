@@ -286,8 +286,8 @@ export const V1Backtest: React.FC<{ stocks?: MarketData[] }> = () => {
         <p className="text-slate-400 text-xs mb-6 max-w-2xl">
           Re-optimizes signal thresholds (min score / stop-loss / horizon) on rolling in-sample
           windows and scores only the following out-of-sample window — the real universe-wide
-          engine (<span className="font-bold text-slate-300">backtester.py</span>), not the demo
-          simulation above.
+          engine (<span className="font-bold text-slate-300">backtester.py</span>), not the one-stock
+          check above.
         </p>
         <div className="flex flex-wrap items-end gap-4 mb-6">
           <div className="space-y-1.5">
