@@ -31,7 +31,7 @@ def verdicts(pg_db_conn):
                   (str(i), sym))
         c.execute("INSERT INTO unified_signals (id, symbol, signal_source, signal_type, signal_generated_at) "
                   "VALUES (?,?,'technical','Bullish', CURRENT_TIMESTAMP)", (i, sym))
-    for sym, score, cls in (("AAA", 90, "Strong Buy"), ("BBB", 30, "Sell"), ("CCC", 85, "Buy")):
+    for sym, score, cls in (("AAA", 90, "Strong Buy"), ("BBB", 30, "Sell"), ("CCC", 85, "Buy")):  # polarity-exempt: seed rows
         c.execute("INSERT INTO stock_scores (symbol, timeframe, score, confidence, classification) "
                   "VALUES (?, 'long_term', ?, 0.9, ?)", (sym, score, cls))
     runs = (("AAA", OLDER, 95, "Strong Buy"), ("CCC", OLDER, 95, "Strong Buy"),

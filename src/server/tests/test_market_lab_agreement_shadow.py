@@ -16,7 +16,7 @@ MIGRATION = os.path.join(os.path.dirname(__file__), "..", "..", "..", "migration
 
 
 @pytest.mark.parametrize("side,cls,want", [
-    ("LONG", "Strong Buy", "agree"), ("LONG", "Buy", "agree"), ("LONG", "Sell", "disagree"),
+    ("LONG", "Strong Buy", "agree"), ("LONG", "Buy", "agree"), ("LONG", "Sell", "disagree"),  # polarity-exempt: next line has it
     ("SHORT", "Strong Sell", "agree"), ("SHORT", "Buy", "disagree"), ("LONG", "Hold", "neutral"),
     ("SHORT", "Hold", "neutral"), ("LONG", None, "unmatched"), ("LONG", "Watch", "unmatched"),
 ])
