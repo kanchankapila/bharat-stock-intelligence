@@ -82,10 +82,12 @@ const hours = newsHours($getWorkflowStaticData('global').picks?.lastRun, Date.no
 return [
   url('getEarningsFlags', { symbols: picks.map((p) => p.symbol) }),
   url('getCorporateActionsCalendar', { daysBack: 0, daysForward: 30 }),
-  ...${JSON.stringify(CATEGORIES)}.map((category) => url('getNewsItems', { category, hours, limit: 200, sourceType: 'INDIAN' })),
+  // The route returns at most 200 rows, HIGH impact first, so one request per category hides the routine-looking filings.
+  ...${JSON.stringify(CATEGORIES)}.flatMap((category) => ['BULLISH', 'BEARISH', 'NEUTRAL']
+    .map((sentiment) => url('getNewsItems', { category, sentiment, hours, limit: 200, sourceType: 'INDIAN' }))),
 ].map((u) => ({ json: { url: u } }));`),
   http('Data', '={{ $json.url }}', 20000),
-  code('Evaluate', `${fns('filingSubject', 'isMajorFiling', 'evaluatePickNews', 'newsCut')}
+  code('Evaluate', `${fns('filingSubject', 'filingKind', 'isMajorFiling', 'evaluatePickNews', 'newsCut')}
 
 const memory = $getWorkflowStaticData('global');
 const answers = $('Data').all().map((i) => i.json.body?.result?.data?.json);
@@ -97,8 +99,8 @@ const now = Date.now();
 const lastRun = memory.picks?.lastRun;
 const { state, messages } = evaluatePickNews(memory.picks ?? {}, {
   picks: $('Picks').first().json.body.result.data.json.picks, flags, actions, news,
+  cut: news.some((rows) => newsCut(rows, lastRun)),
 }, now);
-if (news.some((rows) => newsCut(rows, lastRun))) console.warn('news list was cut at 200 rows; some filings may be missing');
 memory.picks = state;
 return messages.map((json) => ({ json }));`),
   telegram(),

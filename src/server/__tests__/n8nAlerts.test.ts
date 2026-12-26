@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 // @ts-ignore -- plain JavaScript, copied into n8n Code nodes by n8n/build.mjs
-import { applySent, evaluateHealth, evaluatePickNews, filingSubject, isMajorFiling, newsCut, newsHours } from '../../../n8n/logic.mjs';
+import { applySent, evaluateHealth, evaluatePickNews, filingKind, filingSubject, isMajorFiling, newsCut, newsHours } from '../../../n8n/logic.mjs';
 // @ts-ignore
 import { WORKFLOWS } from '../../../n8n/build.mjs';
 import fs from 'node:fs';
@@ -115,7 +115,7 @@ describe('news on current picks', () => {
   test('sends a filing of a picked stock once, and none for other stocks or passing mentions', () => {
     const news = [[filing('1', ['INFY'], 'Acquisition'), filing('2', ['TCS'], 'Acquisition'), filing('3', ['TCS', 'INFY'], 'Acquisition')]];
     const r = evaluatePickNews(seeded, { ...base, news }, T0);
-    expect(r.messages.flatMap((m: any) => m.keys)).toEqual(['filing:1']);
+    expect(r.messages.flatMap((m: any) => m.keys)).toEqual(['filing:1', 'event:INFY:acquisition']);
     expect(r.messages[0].text).toContain('Open the filing');
     expect(r.state.seen).toEqual({}); // recorded only after Telegram accepts it
     const again = evaluatePickNews({ ...r.state, seen: { 'filing:1': T0 } }, { ...base, news }, T0 + 15 * MIN);
@@ -142,7 +142,31 @@ describe('news on current picks', () => {
     const actions = [{ symbol: 'BEL', action_type: 'DIVIDEND', ex_date: '2027-01-08' }, { symbol: 'BEL', action_type: 'BONUS', ex_date: '2026-12-20' }];
     const news = [[filing('1', ['INFY'], 'Acquisition'), filing('2', ['INFY'], 'Acquisition')]];
     const r = evaluatePickNews(seeded, { ...base, actions, news }, T0);
-    expect(r.messages.flatMap((m: any) => m.keys)).toEqual(['filing:1']);
+    expect(r.messages.flatMap((m: any) => m.keys)).toEqual(['filing:1', 'event:INFY:acquisition']);
+  });
+
+  test('the machine-readable copy of a filing is not a second message, whichever comes first', () => {
+    const letter = filing('1', ['BEL'], 'Bagging/Receiving of orders/contracts');
+    const copy = filing('2', ['BEL'], 'Awarding/Bagging/Receiving of orders/contracts (Sub-para 4-Para B)');
+    expect(filingKind('Amalgamation OR Merger-XBRL')).toEqual({ copy: true, label: 'Amalgamation OR Merger', kind: 'merger' });
+    const ids = (r: any) => r.messages.flatMap((m: any) => m.keys).filter((k: string) => k.startsWith('filing:'));
+    const deliver = (r: any, at: number) => ({ ...r.state, seen: { ...r.state.seen, ...Object.fromEntries(r.messages.flatMap((m: any) => m.keys).map((k: string) => [k, at])) } });
+    expect(ids(evaluatePickNews(seeded, { ...base, news: [[copy, letter]] }, T0))).toEqual(['filing:1']);
+    for (const [first, second] of [[letter, copy], [copy, letter]]) {
+      const a = evaluatePickNews(seeded, { ...base, news: [[first]] }, T0);
+      expect(ids(a)).toEqual([`filing:${first.id}`]);
+      const b = evaluatePickNews(deliver(a, T0), { ...base, news: [[first, second]] }, T0 + 15 * MIN);
+      expect(b.messages).toEqual([]);
+      // A second order the same day is new news.
+      const c = evaluatePickNews(deliver(b, T0), { ...base, news: [[filing('3', ['BEL'], 'Bagging/Receiving of orders/contracts')]] }, T0 + 30 * MIN);
+      expect(ids(c)).toEqual(['filing:3']);
+    }
+  });
+
+  test('an incomplete news list is said once a day', () => {
+    const r = evaluatePickNews(seeded, { ...base, cut: true }, T0);
+    expect(r.messages).toHaveLength(1);
+    expect(evaluatePickNews({ ...seeded, seen: { [r.messages[0].keys[0]]: T0 } }, { ...base, cut: true }, T0 + 15 * MIN).messages).toEqual([]);
   });
 
   test('text from a filing cannot break the message, and long lists are split', () => {
@@ -151,7 +175,7 @@ describe('news on current picks', () => {
     const r = evaluatePickNews(seeded, { ...base, news: [many] }, T0);
     expect(r.messages.length).toBeGreaterThan(1);
     expect(r.messages.every((m: any) => m.text.length < 4096)).toBe(true);
-    expect(r.messages.flatMap((m: any) => m.keys)).toHaveLength(40);
+    expect(r.messages.flatMap((m: any) => m.keys).filter((k: string) => k.startsWith('filing:'))).toHaveLength(40);
     expect(r.messages[0].text).toContain('&amp;');
   });
 
@@ -198,16 +222,16 @@ describe('the workflows themselves', () => {
     const wrap = (json: unknown) => ok({ result: { data: { json } } });
     const Picks = [wrap({ picks: base.picks })];
     const requests = exec(wf, 'Requests', memory, { Picks });
-    expect(requests).toHaveLength(9);
+    expect(requests).toHaveLength(23);
     const fresh = filing('1', ['INFY'], 'Acquisition', { published_at: new Date().toISOString() });
-    const Data = [wrap({ rows: [] }), wrap([]), wrap([fresh]), ...Array.from({ length: 6 }, () => wrap([]))];
+    const Data = [wrap({ rows: [] }), wrap([]), wrap([fresh]), ...Array.from({ length: 20 }, () => wrap([]))];
     const before = JSON.stringify(memory);
-    expect(() => exec(wf, 'Evaluate', memory, { Picks, Data: [...Data.slice(0, 8), refused] })).toThrow('request 9 of 9');
+    expect(() => exec(wf, 'Evaluate', memory, { Picks, Data: [...Data.slice(0, 22), refused] })).toThrow('request 23 of 23');
     expect(JSON.stringify(memory)).toBe(before);
     const out = exec(wf, 'Evaluate', memory, { Picks, Data });
     expect(out).toHaveLength(1);
     exec(wf, 'Remember', memory, { Evaluate: out.map((i: any) => i.json) });
-    expect(Object.keys(memory.picks.seen)).toEqual(['filing:1']);
+    expect(Object.keys(memory.picks.seen)).toEqual(['filing:1', 'event:INFY:acquisition']);
     expect(exec(wf, 'Requests', memory, { Picks: [refused] })).toEqual([]);
   });
 });

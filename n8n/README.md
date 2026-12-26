@@ -8,6 +8,8 @@ website's public read-only routes and send to Telegram. They hold no database pa
 | Website problem alerts | every 2 minutes | the site (5 min), the database (10 min), or ml-api, alphaquant-api or engine-worker (15 min) stopped answering; no news collected for 3 hours; one message on recovery, a reminder every 12 hours |
 | News on current picks | every 15 minutes, 06:07 to 23:52 IST | results due within 7 days, a split, bonus or rights issue within 30 days, and major NSE filings, for the stocks in today's published Buy list |
 
+NSE publishes most events twice, as a letter and a machine-readable copy; only the first to arrive is sent.
+
 What the site already sends is left to it: late or failed critical jobs (`jobWatchdog.ts`), stop, target and bad-news
 alerts (`planGuardAlerts.ts`). Neither can report the site itself being down. n8n runs on the same laptop, so neither
 workflow can report the laptop or Docker being off.
