@@ -18,6 +18,12 @@ def pytest_configure(config):
     # With the real values, the backup tests put fake dumps beside the real copies and ping the monitor.
     os.environ["PG_BACKUP_COPY_DIR"] = ""
     os.environ["HEALTHCHECK_BACKUP_URL"] = ""
+    # Code under test that opens its own connection would otherwise get production from .env. A schema
+    # that does not exist makes every unqualified table name fail; `pg_db` points it at a real one.
+    if os.environ.get("RUN_LIVE_DATASOURCE_TESTS") != "1":
+        os.environ["POSTGRES_URL"] = (
+            _sa_url("pytest_no_schema") if os.environ.get("PGTEST_DB", "").strip()
+            else "postgresql://no-db-for-unit-tests.invalid/none")
     config.addinivalue_line(
         "markers",
         "live_datasource: hits a real external API/URL for one real ticker/screener and "
