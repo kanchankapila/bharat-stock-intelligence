@@ -33,7 +33,7 @@ LOOKBACK_DAYS = 45       # ATR (15 bars) and the volatility threshold (21 closes
 CHUNK = 2000
 STORED_OUTCOMES = "('WIN','LOSS','NEUTRAL','STOP_LOSS')"
 
-# (field, index in the resolver's upsert parameters, kind: n number, d date, s text)
+# (field, index in the resolver's upsert parameters, kind: n number, d date, s text, t timestamp)
 TECH_FIELDS = [("entry_price", 3, "n"), ("check_date", 4, "d"), ("exit_price", 5, "n"),
                ("return_pct", 6, "n"), ("outcome", 7, "s"), ("max_return_pct", 10, "n")]
 UNI_FIELDS = [("entry_price", 5, "n"), ("check_date", 6, "d"), ("exit_price", 7, "n"), ("outcome", 8, "s"),
@@ -46,6 +46,8 @@ def field_same(kind, x, y) -> bool:
         return x is None and y is None
     if kind == "n":
         return abs(float(x) - float(y)) <= 1e-4 + 1e-6 * abs(float(y))
+    if kind == "t":
+        return datetime.datetime.fromisoformat(str(x)) == datetime.datetime.fromisoformat(str(y))
     return str(x)[:10] == str(y)[:10] if kind == "d" else str(x) == str(y)
 
 
@@ -178,7 +180,7 @@ def decide(stored_rows, fields, key_of, new, ctl, cnt, flips):
 
 
 def _update_op(label, table, fields, key_names, key_sql, upd, rows_key_values):
-    kinds = {"n": "float8", "d": "text", "s": "text"}
+    kinds = {"n": "float8", "d": "text", "s": "text", "t": "text"}
     arrays, cols, casts = [], [], []
     for name, vals, t in rows_key_values:
         arrays.append(vals); cols.append(name); casts.append(t)
@@ -187,10 +189,13 @@ def _update_op(label, table, fields, key_names, key_sql, upd, rows_key_values):
     for n, i, k in fields:
         arrays.append([u[1][i] for u in upd]); cols.append(f"n_{n}"); casts.append(kinds[k])
     view = "(SELECT " + ", ".join(f"unnest(CAST(? AS {t}[])) AS {c}" for c, t in zip(cols, casts)) + ") v"
+    ts = "CAST({} AS timestamptz)".format
     guard = " AND ".join(
-        (f"CAST(e.{n} AS text) IS NOT DISTINCT FROM v.o_{n}" if k == "d" else f"e.{n} IS NOT DISTINCT FROM v.o_{n}")
+        (f"CAST(e.{n} AS text) IS NOT DISTINCT FROM v.o_{n}" if k == "d" else
+         f"{ts('e.' + n)} IS NOT DISTINCT FROM {ts('v.o_' + n)}" if k == "t" else f"e.{n} IS NOT DISTINCT FROM v.o_{n}")
         for n, i, k in fields)
-    sets = ", ".join(f"{n} = CAST(v.n_{n} AS date)" if k == "d" else f"{n} = v.n_{n}" for n, i, k in fields)
+    sets = ", ".join(f"{n} = CAST(v.n_{n} AS date)" if k == "d" else f"{n} = {ts('v.n_' + n)}" if k == "t" else f"{n} = v.n_{n}"
+                     for n, i, k in fields)
     return Op(label, "update",
               f"SELECT count(*) FROM {table} e JOIN {view} ON {key_sql} WHERE {guard}",
               f"UPDATE {table} e SET {sets} FROM {view} WHERE {key_sql} AND {guard}", tuple(arrays))

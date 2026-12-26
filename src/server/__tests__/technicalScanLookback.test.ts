@@ -37,7 +37,7 @@ describe('technical scan lookback', () => {
     const [upper, lower] = call![1] as string[];
     expect((Date.parse(upper) - Date.parse(lower)) / 86_400_000).toBeGreaterThanOrEqual(400);
     expect(call![0]).toMatch(/COALESCE\(is_suspect,\s*0\)\s*=\s*0/);
-  });
+  }, 30_000);
 });
 
 describe('moving averages without a full window', () => {

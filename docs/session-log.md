@@ -13512,7 +13512,7 @@ PR 174 took `strategy-optimizer` and `backtest-optimizer` off the schedule but l
 - Dashboard win-rate tile (AF-20261226-31): it graded every raw signal and counted repeats. It now shows published Buys since 2026-10-06 beside random stocks (37.8% against 34.1%, average -0.70%, LOW-DATA). The source was recounted with separate code on NSE prices: 37.8%, -0.71%.
 - Grader fix (AF-20261226-31): a stop now fills at the open when the price opened beyond it, so a trade that opens past its stop is no longer booked as a gain. Effect at 15 sessions: long -0.73% to -0.86%, short +0.28% to +0.16%. Stored rows not re-graded yet.
 
-## 2026-12-27 (Claude) - end-to-end quant audit (AF-20261227-01 to -14)
+## 2026-12-27 (Claude) - end-to-end quant audit (AF-20261227-01 to -18)
 
 - **Wrong numbers corrected:** backtester costs and metrics (-05), repo rate and every Sharpe (-06), futures and options charges and the break-even formula (-07), correlations taken on prices instead of returns (-08), nightly ADX (-10), stopped-out trades missing from win rates and the one-stock backtest (-11), stops and targets off the NSE tick grid (-12).
 - **Data that was not used properly:** 201 frozen `quant_scores` rows entered every ranking (-01), factor scores used yesterday's Sortino and beta (-02), seven readers ignored the bad-bar flag (-09), 900 stocks have no sector-to-global correlation (-13, open: model input, measure first).
@@ -13521,4 +13521,10 @@ PR 174 took `strategy-optimizer` and `backtest-optimizer` off the schedule but l
 - **Screeners do not predict direction** (-04, pre-registered). The ranker weight stays 0.
 - **Mistake:** a new test of mine updated live `quant_scores` twice before I noticed (-03). The test setup now blocks that for every test.
 - One intended production write: `india_macro_fetcher.py` run by hand, which stored the repo rate (6.00%).
-- Not done: rewriting 221,422 stored ADX values (owner decision), service restarts, the website release.
+- **ADX history rewritten** with the owner's yes: 219,836 rows (-10).
+- **Every week a sector was missing** because a hand-typed list did not know new labels; every label now has a benchmark and new listings get a sector from their peers (-13).
+- **`feature_store` blanked its own oldest year each night** (-15) and the macro top-up did the same to returns (-16); both keep their history now, and three data checks watch for it.
+- **ET paging step** taken out of five sessions of screener features (-17).
+- **Screener directions** that contradict the name corrected at the owner's request and locked by the database (-18), although the test showed slightly worse ranking.
+- **Mistake:** `scoring_engine.py` called `round_to_tick` without importing it for about 25 minutes (01:24 to 01:48 IST, no job ran it).
+- **Live since 02:51 IST:** `bharat-server` and `ml-api` restarted, Backtest page released. `alphaquant-api` still runs the code of 2026-12-24 and serves the daily scoring, the universe backtest and portfolio analytics: its restart was not in the owner's yes and is asked for (-05, -06, -09, -12).
