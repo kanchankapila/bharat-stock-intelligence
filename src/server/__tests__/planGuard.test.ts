@@ -6,7 +6,7 @@ vi.mock('../dbAsync', () => ({ dbAll: vi.fn(), dbGet: vi.fn(), dbRun: vi.fn() })
 vi.mock('../telegramService', () => ({ sanitizeMarkdown: (s: string) => s, telegramService: { sendMarkdownMessage: vi.fn() } }));
 
 import { toQuoteMap } from '../liveQuotes';
-import { eventRisk, livePlanCheck, sessionAfterPublish } from '../planGuard';
+import { eventRisk, titleNamesCompany, livePlanCheck, sessionAfterPublish } from '../planGuard';
 import { formatOpenActionableSummary, newAlertLines } from '../planGuardAlerts';
 
 // AF-20261119-21: a plan published at 22:30 IST is judged only against the session that opens after it.
@@ -93,6 +93,26 @@ describe('eventRisk and alert dedupe', () => {
     ];
     expect(eventRisk(plans, news, new Set(['BOSCHLTD'])).get('BOSCHLTD')).toEqual([news[1].title]);
     expect(eventRisk(plans, news).get('BOSCHLTD')).toHaveLength(2);
+  });
+  it('counts an article tagged with several stocks for the one its title names (AF-20261225-06)', () => {
+    const plans = [{ symbol: 'BOSCHLTD', publishedAt: '2026-12-23T17:00:00Z' }, { symbol: 'MARUTI', publishedAt: '2026-12-23T17:00:00Z' }];
+    const news = [{ title: 'Nifty Auto falls over 1%: Bosch plunges 11%', published_at: '2026-12-24T05:30:00Z', symbols_json: '["BOSCHLTD","MARUTI","TVSMOTOR","EICHERMOT"]' }];
+    const names = new Map([['BOSCHLTD', 'Bosch Limited'], ['MARUTI', 'Maruti Suzuki India Limited']]);
+    const out = eventRisk(plans, news, new Set(), names);
+    expect(out.get('BOSCHLTD')).toEqual([news[0].title]);
+    expect(out.has('MARUTI')).toBe(false);
+  });
+  it.each([
+    ['Tata Motors PV shares slip 4%', 'Tata Steel Limited', false],
+    ['Tata Steel slides as duty ends', 'Tata Steel Limited', true],
+    ['Radico Khaitan falls 6%', 'Khaitan (India) Limited', false],
+    ['IT stocks slip on weak guidance - Kotak Neo', 'Kotak Mahindra Bank Limited', false],
+    ['Adani Green tumbles', 'Adani Total Gas Limited', false],
+    ['HeroMoto and Hero FinCorp fall', 'Hero MotoCorp Limited', true],
+    ['Belgium votes', 'BEL', false],
+    ['Anything', undefined, false],
+  ])('titleNamesCompany(%s, %s) is %s', (title, name, want) => {
+    expect(titleNamesCompany(title, name)).toBe(want);
   });
   it('filters multi-stock roundup and broker-picks headlines that do not isolate the symbol', () => {
     const out = eventRisk(

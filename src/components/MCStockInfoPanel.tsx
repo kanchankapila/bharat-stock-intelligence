@@ -3674,14 +3674,11 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
                   <div className="v1-stat-pill p-3 justify-between">
                     <span className="text-[11px] font-bold text-slate-500 font-display sentence"><TermText>Expiry PCR (OI)</TermText></span>
-                    <span className={cn(
-                      "text-base font-bold tracking-tight mt-1",
-                      (expPcr.pcr_oi ?? 0) >= 1.3 ? "text-emerald-400" : (expPcr.pcr_oi ?? 0) <= 0.6 ? "text-rose-400" : "text-slate-200"
-                    )}>
+                    <span className="text-base font-bold tracking-tight mt-1 text-slate-200">
                       {expPcr.pcr_oi != null ? expPcr.pcr_oi.toFixed(2) : '—'}
                     </span>
                     <span className="text-[11px] font-bold text-slate-600 sentence mt-0.5">
-                      {(expPcr.pcr_oi ?? 0) >= 1.3 ? 'Contrarian Bullish' : (expPcr.pcr_oi ?? 0) <= 0.6 ? 'Oversold / Bearish' : 'Neutral'}
+                      {expPcr.pcr_oi == null ? 'No data' : expPcr.pcr_oi >= 1.3 ? 'More puts open' : expPcr.pcr_oi <= 0.6 ? 'More calls open' : 'Balanced'}
                     </span>
                   </div>
 
@@ -3691,7 +3688,7 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                       {body.maxPain != null ? `₹${body.maxPain}` : '—'}
                     </span>
                     <span className="text-[11px] font-bold text-slate-600 sentence mt-0.5">
-                      Magnet Strike Level
+                      Strike where option buyers lose most
                     </span>
                   </div>
 

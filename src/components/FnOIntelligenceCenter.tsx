@@ -436,7 +436,7 @@ const FnOIntelligenceCenter: React.FC<FnOScannerProps> = ({ onSelectStock }) => 
                 <button onClick={() => { setActiveTab('maxpain'); }}
                   className={cn("px-4 py-2 rounded-xl text-[12px] font-bold font-display transition-all sentence",
                     activeTab === 'maxpain' ? "bg-rose-600 text-white" : "text-slate-400 hover:text-slate-300")}>
-                  Max Pain Magnet
+                  Max pain
                 </button>
                 <button onClick={() => { setActiveTab('earnings'); }}
                   className={cn("px-4 py-2 rounded-xl text-[12px] font-bold font-display transition-all sentence",

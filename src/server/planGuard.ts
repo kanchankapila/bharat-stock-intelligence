@@ -148,12 +148,27 @@ const ROUNDUP_HEADLINE_RE = /\b(stock picks|stocks to watch|stocks? to buy|top p
 // "Why did Bosch crash 95%?": the price change of a split or bonus, which is not bad news (AF-20261223-40).
 const SPLIT_ARTICLE_RE = /\bbonus\b.*\bsplit\b|\bsplit\b.*\bbonus\b|\bbonus (issue|shares?)\b|\b(stock|share) split\b|\bex-(split|bonus)\b/i;
 
+// First words shared by several companies: one of them alone does not say which company a headline means.
+const GROUP_NAME_RE = /^(adani|aditya|bajaj|bharat|birla|global|godrej|hdfc|hindustan|hitech|icici|india|indian|indo|jindal|jsw|khaitan|kotak|mahindra|national|power|reliance|state|steel|tata|united|vedanta)$/i;
+// "... shares slip - Kotak Neo": the publisher after the last dash is not part of the headline.
+const PUBLISHER_RE = /\s+[-|–]\s+[^-|–]{2,40}$/;
+
+/** Does the title name this company? "Bosch plunges 11%" names BOSCHLTD; "Tata Motors" does not name TATASTEEL (AF-20261225-06). */
+export function titleNamesCompany(title: string, companyName: string | undefined): boolean {
+  const words = (companyName ?? '').split(/[^\p{L}\p{N}&]+/u).filter(Boolean);
+  const need = words.slice(0, GROUP_NAME_RE.test(words[0] ?? '') ? 2 : 1);
+  if (!need.length || need.join('').length < 4 || (need.length === 1 && GROUP_NAME_RE.test(need[0]))) return false;
+  return new RegExp(`(?<![\\p{L}\\p{N}])${need.join('[^\\p{L}\\p{N}]+')}(?![\\p{L}\\p{N}])`, 'iu').test(title.replace(PUBLISHER_RE, ''));
+}
+
 /**
  * Pure: high-impact bearish headlines per symbol published after each plan, newest first, at most 2.
+ * `names` = company name per symbol, so an article tagged with several stocks still counts for one it names.
  * `rescaled` = symbols whose split or bonus took effect since the plan; articles about it are left out.
  */
 export function eventRisk(
   plans: Array<{ symbol: string; publishedAt: unknown }>, news: NewsRow[], rescaled: Set<string> = new Set(),
+  names: Map<string, string> = new Map(),
 ): Map<string, string[]> {
   const out = new Map<string, string[]>();
   const sorted = [...news].sort((a, b) => String(b.published_at).localeCompare(String(a.published_at)));
@@ -172,7 +187,7 @@ export function eventRisk(
       if (MACRO_DISQUALIFIERS.some((d) => item.title.toLowerCase().includes(d)) && !symRe.test(item.title)) continue;
       if (ROUNDUP_HEADLINE_RE.test(item.title) && !symRe.test(item.title)) continue;
       if (rescaled.has(p.symbol) && SPLIT_ARTICLE_RE.test(item.title)) continue;
-      if (syms.length >= 3 && !symRe.test(item.title)) continue;
+      if (syms.length >= 3 && !symRe.test(item.title) && !titleNamesCompany(item.title, names.get(p.symbol))) continue;
       if (!hits.includes(item.title)) hits.push(item.title);
       if (hits.length === 2) break;
     }
@@ -192,7 +207,9 @@ export async function readEventRisk(plans: Array<{ symbol: string; publishedAt: 
       ORDER BY published_at DESC LIMIT 500`,
     [new Date(Math.min(...times)).toISOString()],
   );
-  return eventRisk(plans, news, await fetchRescaledSincePlan(plans));
+  const names = await dbAll<{ symbol: string; name: string }>(
+    'SELECT symbol, name FROM nse_stocks WHERE symbol = ANY(?)', [plans.map((p) => p.symbol)]);
+  return eventRisk(plans, news, await fetchRescaledSincePlan(plans), new Map(names.map((r) => [r.symbol, r.name])));
 }
 
 /** As readEventRisk, but a failed read is an empty map: for callers that only add warnings. */

@@ -1062,3 +1062,11 @@ Shadow arm pushed and live. Open from the checks: AF-20261127-01/-02/-03. Check 
 
 - When a vendor list repeats a value across rows, compare the row's own text (heading) with its number fields before treating the rows as separate events. Dropping `heading` at fetch time hid this for five months.
 - A search feed for "buy" is biased by construction: keep it out of anything that averages sentiment.
+
+## 2026-12-26 (Claude) - weekend pass over the findings ledger
+
+- Two corporate actions can share one ex-date. A table keyed by (symbol, ex_date) needs their product; an upsert per event silently keeps the last one (100 stored factors).
+- Correct a factor table and the bars separately: most of those 100 stocks had right bars, and re-adjusting them from the corrected factor would have scaled them twice. Compare stored close with exchange close first.
+- `repair_tej_truth.py` knows splits and bonuses, not rights issues. On a stock with an old rights issue it proposes the wrong direction for the bars before it (TEMBO).
+- A sweep that demands the raw price scale skips every stock with a later split; count what a guard refuses before calling the sweep complete.
+- On Windows, `git archive` with `core.autocrlf=false` into a scratch folder keeps a frozen study's file hashes valid.

@@ -149,9 +149,8 @@ DEFAULT_START = '2021-01-01'
 # trustworthy and must say so rather than silently absorbing it into the mean.
 # 2026-12-13 (AF-20261213-08): 50 -> 300. This is a JUDGEMENT made after seeing results, not a frozen rule: a +-50% cap
 # on a 21-session holding return truncated genuine winners (73 clamped holdings in the momentum book, 3 at 300), a bias
-# against high-variance factors that the write-off at MISSING_EXIT_PCT does not share. Readings at 50 are meant to sit
-# beside the 300 ones in measurement.md; that rerun is pending (AF-20261213-08), so the 50 arm is the frozen reading and
-# 300 is a ruling. Clamped counts are still reported.
+# against high-variance factors that the write-off at MISSING_EXIT_PCT does not share. The owner confirmed 300 on
+# 2026-12-26; readings at 50 (the frozen reading) sit beside the 300 ones in measurement.md. Clamped counts are reported.
 RETURN_CLAMP_PCT = 300.0
 
 # Missing-exit convention (2026-08-10). A position whose next-rebalance price is absent used to
@@ -1893,6 +1892,14 @@ def main() -> None:
         p.error(f"{a.factor} is built on backfilled vendor value history, which may embed "
                 "restatements that did not exist on the dates it claims. Quantify that "
                 "sensitivity, or pass --allow-provisional to persist it anyway.")
+
+    if a.factor != 'all' and a.factor not in FACTORS:
+        # Before the panel load, which costs minutes and several GB for a name that cannot run.
+        if a.picks or a.persist_picks or not a.json:
+            p.error(f"unknown factor {a.factor!r}; known: {sorted(FACTORS)}")
+        print(f"[FactorBacktest] {a.factor}: FAILED -- unknown factor", file=sys.stderr)
+        print('[]')
+        return
 
     panel = load_price_panel(a.start, a.end, a.min_adt, not a.no_survivorship_fill)
 

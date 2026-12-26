@@ -77,7 +77,7 @@ export const V1OptionChain: React.FC<{ symbol: string; stockPrice: number | null
           <div>
             <p className="text-[12px] font-bold text-slate-400 font-display mb-1 sentence"><TermText>Max Pain Strike</TermText></p>
             <p className="text-2xl font-bold text-slate-100">₹{maxPain || '—'}</p>
-            <p className="text-[11px] text-slate-400 font-bold mt-1 sentence">Expiry Magnet</p>
+            <p className="text-[11px] text-slate-400 font-bold mt-1 sentence">Strike where option buyers lose most</p>
           </div>
           <div className="p-3 bg-blue-500/10 rounded-xl">
              <Target className="w-5 h-5 text-blue-400" />

@@ -2871,7 +2871,7 @@ died on usage limits, so nothing had been compared for four months. Output, scri
 - Not leads: `fs_rev_growth` (+0.91%, t 2.53; negative in 2025 and 2026; dated period end plus 60 days, not by filing; vendor history) and
   `fs_vwap_dist_pct` (+1.03%, t 2.17; 1.45 at clamp 50). Four of 89 factors read above t 2 and none is near the bar.
 - 16 factors have 4-11 periods. Their t-statistics are not verdicts, whatever the script prints.
-- The new baseline is this run. A later diff is like for like only while the clamp, the fund drop and the filtered fill stay as they are.
+- The new baseline is this run. The owner confirmed the 300% cap on 2026-12-26, so it stays. A later diff is like for like only while the clamp, the fund drop and the filtered fill stay as they are.
 - Tool gap: `factor_backtest.py` prints `FAILED --` to stderr (since 2026-08-19) and the drift check reads stdout only, so a factor that crashes
   is not named. Checked by hand this time: 89 selected, 89 returned.
 
@@ -2967,6 +2967,13 @@ fvg_bear_retest, ob_bear_retest, more open bear FVGs than bull; Holm p <= 0.024)
 most a "do not buy today" filter. Zero-control: random entries ~0 (|t| <= 1.05). Unchanged when windows touching the
 panel's basis errors are excluded (AF-20261208-22). Do not use as a feature or ranker input; the avoid filters need a
 production-panel reproduction first.
+
+**2026-12-26, production panel, unchanged frozen script (AF-20261208-08):** same 14 verdicts. 2,577 active symbols,
+2021-01-01..2026-12-24, point-in-time gate 0 of 7,858 rows differ. The four bearish events reproduce: sweep_high -0.224%
+(Holm p 0.0065), fvg_bear_retest -0.188% (0.0099), ob_bear_retest -0.203% (0.0164), more open bear FVGs than bull -0.179%
+(0.0206), gross over 10 sessions, negative in both halves. All 7 bullish events fail again. Not independent: mostly the
+same stocks and years as the local run, and still only stocks listed today. The effect is below the ~0.29% round trip, so
+it stays an avoid lead for unseen dates, not a feature, ranker input or trade.
 
 #### 2026-12-07 - daily-bar backtests with stops or targets inside the bar overstate returns (public PyneCore strategies)
 
@@ -4581,3 +4588,44 @@ any row: `docs/measurement-history.md`.
   - Valid: random books read within 0.05% a month; stated values match quantity x close on 98.2% of market trades; a planted effect was found and pure noise did not pass.
   - What it could have seen: the books are small, so only an effect of roughly 0.8% a month (T1, T2) or 1.3% (T3, T4) would show. T5 is the one with a fair chance, and it faded.
   - T5 uses today's company list and possibly restated figures, which flatter it. No rerun with other thresholds.
+
+#### 2026-12-26 — live-screener entry timing and close-of-day strength: nothing to adopt (AF-20261222-11)
+
+Pre-registered in `docs/audits/2026-12-17-niftytrader-entry-timing-and-close-capture-preregistration.md`; run once on production,
+script unchanged. Bar: |t| >= 2.39 with the same sign in both halves.
+
+- **B1, wait for the strength flag to clear before buying, against a plain delay:** 72 sessions, +0.03% (t 0.39), halves disagree.
+  Fails. 93.4% of flagged trades never cleared and were bought at 15:00, so it mostly compares 15:00 with 09:45.
+- **B2, close-of-day strength score against the next day:** 74 days, rank correlation -0.017 beyond the day's own return (t -2.40, both
+  halves negative). It clears the bar, but a book of the weak names earns +0.05% before and -0.13% after costs (t -4.34). Not tradeable.
+- **B2 at 5 sessions:** 15 windows, t -0.74, LOW-DATA.
+- `orb5minHigh` (B1) and both 52-week filters (B2) were dropped by the pre-registered rule, empty in more than half the captures.
+- Reported, not judged: buying later than 09:15 was 0.17 to 0.21% cheaper (t about 2.4). Not a reason to change entries.
+
+#### 2026-12-26 — published stop against the trailing stop on BUY and STRONG_BUY plans: LOW-DATA, no change (AF-20261119-02)
+
+Question registered 2026-12-17 in the ledger row; the remaining choices were written down before any return was read. Plans since
+2026-10-01 with a finished 15-session horizon, Rs 5 cr a day or more, one position per stock, 15-minute bars, 25 bps a side.
+
+- STRONG_BUY, 1,065 plans over 41 signal dates: published stop only -0.72% net, trailing -0.63%. BUY, 2,546 plans: -1.06% and -0.97%.
+- **Only 3 windows of 15 sessions** (neighbours share some holding days): trail minus fixed +0.003% (t 0.03) for STRONG_BUY, +0.028% (t 0.31)
+  for BUY. The rule was to stop trailing STRONG_BUY only at t < -2. Not met, and not decidable before about early 2028.
+- The averages are of the plans themselves, not against the market. One-session plans end before the first trail update.
+- The replay matched production's `simulate_exit` on all 28,442 plans with the trail off. One extra reading taken after the result, freeing a
+  stock a day earlier, gives -0.013% and +0.020%.
+
+#### 2026-12-26 — how much the live screener changes inside one run (AF-20261209-12, descriptive)
+
+473 complete 45-filter runs over 20 sessions (27 November to 24 December), 443 pairs of consecutive runs 15 minutes apart.
+
+- A run takes a median of 110 seconds, 90% within 153, longest 220 (server log, 119 runs from 17 December; the tables hold only the start).
+- Membership change over 15 minutes, the upper limit for change inside a run: under 1% each way for 32 of 45 filters, 7.0% leave `todayNR7`.
+  **`orb5minHigh` and `orb5minLow` replace about 95% of their names every run**, so a same-run AND with either is not one moment.
+- The eight saved combinations read their filters 21 to 83 seconds apart; 91% to 99% of their names satisfy every filter again 15 minutes
+  later. None uses an `orb5min` filter, though `orb5minHigh` alone heads the saved intraday list.
+- At a stock's first signal of the day the drop-out is larger: 21% for the two `todayNR7` + `higherHighHigherLow` combinations.
+- **Re-graded with an aligned definition, no measurable difference.** Choices written down first; first signal of the day, bought in the next
+  run, sold at the 15:15 run, Rs 5 cr a day or more. Keeping only names that satisfy every filter again in the entry run moves the eight
+  combinations by -0.005% to +0.058% a session (largest t 1.43).
+- **All eight lost money, -0.15% to -0.60% a session after a cost of about 0.14%.** 20 sessions, graded as buys, so descriptive only.
+- Not measured: price drift inside a run, and the 3-day horizon the optimizer also grades.
