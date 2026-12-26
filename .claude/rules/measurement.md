@@ -227,6 +227,7 @@ Check here before proposing a factor. Re-testing needs a reason: more history, a
 | 2026-12-11 | `USABLE` rule changed from AUC to IC with a p-value |
 | 2026-12-21 | `unified_recommendations` holds about 950 liquid names only |
 | 2026-12-22 | `factor_edge` counts only sessions that produced an IC, and `hit_auc` is averaged per session instead of pooled |
+| 2026-12-26 | `mc_broker_reco` and the `mc_broker_*` columns counted one call under several brokers before this (AF-20261226-01) |
 
 ## Recording a result
 

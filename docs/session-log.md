@@ -13464,6 +13464,12 @@ PR 174 took `strategy-optimizer` and `backtest-optimizer` off the schedule but l
 - Until its replacement, the breakout probability is left blank. The ensemble keeps scoring until its Sunday retrain, because its score is neutralised to 50 in the ranking.
 - The ensemble was held by a pooled realized-edge reading, not by an inflated CV score.
 
+## 2026-12-26 (Claude, cloud) - broker calls: repeats removed, headlines stored
+
+- MoneyControl shows a stock's newest broker call on the rows of other brokers that covered it earlier. `mc_broker_reco_fetcher.own_calls` keeps the row whose heading carries the served target (AF-20261226-01).
+- `news_broker_calls` stores broker calls read from headlines, with first-seen time, for a later grade of brokers MoneyControl lacks (AF-20261226-02). Not scored. The owner's n8n alerts keep running beside it.
+- The October grade of broker calls used the repeated rows and is owed a re-run (AF-20261226-03).
+
 ## 2026-12-26 (Claude, cloud) - n8n problem alerts and news on current picks
 
 - Two n8n workflows in `n8n/`, built from `n8n/logic.mjs` and tested by `n8nAlerts.test.ts`. They read the site's public routes only, so no database login was added to n8n.
