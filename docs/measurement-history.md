@@ -4601,3 +4601,15 @@ script unchanged. Bar: |t| >= 2.39 with the same sign in both halves.
 - **B2 at 5 sessions:** 15 windows, t -0.74, LOW-DATA.
 - `orb5minHigh` (B1) and both 52-week filters (B2) were dropped by the pre-registered rule, empty in more than half the captures.
 - Reported, not judged: buying later than 09:15 was 0.17 to 0.21% cheaper (t about 2.4). Not a reason to change entries.
+
+#### 2026-12-26 — published stop against the trailing stop on BUY and STRONG_BUY plans: LOW-DATA, no change (AF-20261119-02)
+
+Question registered 2026-12-17 in the ledger row; the remaining choices were written down before any return was read. Plans since
+2026-10-01 with a finished 15-session horizon, Rs 5 cr a day or more, one position per stock, 15-minute bars, 25 bps a side.
+
+- STRONG_BUY, 1,065 plans over 41 signal dates: published stop only -0.72% net, trailing -0.63%. BUY, 2,546 plans: -1.06% and -0.97%.
+- **Only 3 windows of 15 sessions** (neighbours share some holding days): trail minus fixed +0.003% (t 0.03) for STRONG_BUY, +0.028% (t 0.31)
+  for BUY. The rule was to stop trailing STRONG_BUY only at t < -2. Not met, and not decidable before about early 2028.
+- The averages are of the plans themselves, not against the market. One-session plans end before the first trail update.
+- The replay matched production's `simulate_exit` on all 28,442 plans with the trail off. One extra reading taken after the result, freeing a
+  stock a day earlier, gives -0.013% and +0.020%.
