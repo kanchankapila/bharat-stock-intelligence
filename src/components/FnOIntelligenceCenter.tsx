@@ -22,11 +22,11 @@ interface FnOScannerProps {
 }
 
 // ── Data field name aliases from the Trendlyne API ──────────────────────────
-const BUILDUP_META: Record<string, { color: string; icon: string; signal: 'bullish' | 'bearish' | 'neutral' }> = {
-  'Long Build Up':   { color: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/20', icon: '▲', signal: 'bullish' },
-  'Short Build Up':  { color: 'bg-rose-500/15 text-rose-400 border-rose-500/20',          icon: '▼', signal: 'bearish' },
-  'Short Covering':  { color: 'bg-sky-500/15 text-sky-400 border-sky-500/20',             icon: '↑', signal: 'bullish' },
-  'Long Unwinding':  { color: 'bg-amber-500/15 text-amber-400 border-amber-500/20',       icon: '↓', signal: 'bearish' },
+const BUILDUP_META: Record<string, { color: string; icon: string; move: 'up' | 'down' | 'flat' }> = {
+  'Long Build Up':   { color: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/20', icon: '▲', move: 'up' },
+  'Short Build Up':  { color: 'bg-rose-500/15 text-rose-400 border-rose-500/20',          icon: '▼', move: 'down' },
+  'Short Covering':  { color: 'bg-sky-500/15 text-sky-400 border-sky-500/20',             icon: '↑', move: 'up' },
+  'Long Unwinding':  { color: 'bg-amber-500/15 text-amber-400 border-amber-500/20',       icon: '↓', move: 'down' },
 };
 
 // ── Scanner-specific column definitions ────────────────────────────────────
@@ -278,20 +278,18 @@ function useIntelligence(rows: any[][], isOptions: boolean) {
 
 // ── Sub-components ──────────────────────────────────────────────────────────
 const SentimentMeter: React.FC<{ pct: number; bull: number; bear: number; total: number }> = ({ pct, bull, bear, total }) => {
-  const color = pct >= 60 ? 'bg-emerald-500' : pct <= 40 ? 'bg-rose-500' : 'bg-amber-500';
-  const label = pct >= 60 ? 'Bullish' : pct <= 40 ? 'Bearish' : 'Neutral';
   return (
-    <div className={cn("flex-1 min-w-[180px] p-4", pct >= 60 ? 'v1-card-up' : pct <= 40 ? 'v1-card-down' : 'v1-card-neutral')}>
-      <p className="v1-data-label mb-2">Market Sentiment</p>
+    <div className="flex-1 min-w-[180px] p-4 v1-card-neutral">
+      <p className="v1-data-label mb-2">Buildup labels</p>
       <div className="flex items-center gap-3">
         <div className="flex-1 h-2 bg-slate-800 rounded-full overflow-hidden">
-          <div className={cn("h-full rounded-full transition-all", color)} style={{ width: `${pct}%` }} />
+          <div className={"h-full rounded-full transition-all bg-slate-500"} style={{ width: `${pct}%` }} />
         </div>
-        <span className={cn("text-[12px] font-bold sentence", pct >= 60 ? 'text-emerald-400' : pct <= 40 ? 'text-rose-400' : 'text-amber-400')}>{label}</span>
+        <span className="text-[12px] font-bold text-slate-300">{pct}%</span>
       </div>
       <div className="flex gap-3 mt-2">
-        <span className="text-[12px] text-emerald-500 font-bold">▲ {bull} Bull</span>
-        <span className="text-[12px] text-rose-500 font-bold">▼ {bear} Bear</span>
+        <span className="text-[12px] text-emerald-500 font-bold">▲ {bull} Price up</span>
+        <span className="text-[12px] text-rose-500 font-bold">▼ {bear} Price down</span>
         <span className="text-[12px] text-slate-400 font-bold">● {total} Total</span>
       </div>
     </div>
@@ -316,24 +314,24 @@ const FnOIntelligenceCenter: React.FC<FnOScannerProps> = ({ onSelectStock }) => 
 
   const scanners = {
     futures: [
-      { id: 'long-build-up',    name: 'Long Buildup',    icon: TrendingUp,   desc: 'Price ↑ + OI ↑ — Bullish Accumulation',      sentiment: 'bullish' },
-      { id: 'short-build-up',   name: 'Short Buildup',   icon: TrendingDown, desc: 'Price ↓ + OI ↑ — Fresh Short Positions',      sentiment: 'bearish' },
-      { id: 'short-covering',   name: 'Short Covering',  icon: Zap,          desc: 'Price ↑ + OI ↓ — Shorts Being Squeezed',      sentiment: 'bullish' },
-      { id: 'long-unwinding',   name: 'Long Unwinding',  icon: ShieldAlert,  desc: 'Price ↓ + OI ↓ — Longs Exiting',             sentiment: 'bearish' },
-      { id: 'oi-gainers',       name: 'OI Gainers',      icon: Activity,     desc: 'Maximum Open Interest Addition',              sentiment: 'neutral' },
-      { id: 'premium',          name: 'High Premium',    icon: Target,       desc: 'Futures trading above Spot — Bullish Basis',  sentiment: 'bullish' },
-      { id: 'discount',         name: 'High Discount',   icon: ShieldAlert,  desc: 'Futures trading below Spot — Bearish Basis',  sentiment: 'bearish' },
-      { id: 'most-active-value',name: 'Most Active',     icon: Flame,        desc: 'Highest Turnover — Institutional Interest',   sentiment: 'neutral' },
+      { id: 'long-build-up',    name: 'Long Buildup',    icon: TrendingUp,   desc: 'Price ↑ + OI ↑', },
+      { id: 'short-build-up',   name: 'Short Buildup',   icon: TrendingDown, desc: 'Price ↓ + OI ↑', },
+      { id: 'short-covering',   name: 'Short Covering',  icon: Zap,          desc: 'Price ↑ + OI ↓', },
+      { id: 'long-unwinding',   name: 'Long Unwinding',  icon: ShieldAlert,  desc: 'Price ↓ + OI ↓', },
+      { id: 'oi-gainers',       name: 'OI Gainers',      icon: Activity,     desc: 'Largest rise in open interest', },
+      { id: 'premium',          name: 'High Premium',    icon: Target,       desc: 'Futures above spot', },
+      { id: 'discount',         name: 'High Discount',   icon: ShieldAlert,  desc: 'Futures below spot', },
+      { id: 'most-active-value',name: 'Most Active',     icon: Flame,        desc: 'Highest turnover', },
     ],
     options: [
-      { id: 'oi-gainers-call',  name: 'Call OI Gainers', icon: TrendingUp,   desc: 'Max Call OI Addition — Resistance Building',  sentiment: 'bearish' },
-      { id: 'oi-gainers-put',   name: 'Put OI Gainers',  icon: TrendingDown, desc: 'Max Put OI Addition — Support Building',      sentiment: 'bullish' },
-      { id: 'iv-rise',          name: 'IV Spike',         icon: Zap,          desc: 'IV Rising — Event/Breakout Anticipated',     sentiment: 'neutral' },
-      { id: 'iv-fall',          name: 'IV Crush',         icon: ShieldAlert,  desc: 'IV Falling — Theta Sellers Profiting',        sentiment: 'neutral' },
-      { id: 'most-active-value',name: 'Most Active',      icon: Flame,        desc: 'Highest Turnover — Smart Money Focus',        sentiment: 'neutral' },
-      { id: 'long-build-up',    name: 'Long Buildup',     icon: TrendingUp,   desc: 'Option Longs Accumulating',                  sentiment: 'bullish' },
-      { id: 'short-build-up',   name: 'Short Buildup',    icon: TrendingDown, desc: 'Option Writers Adding Shorts',                sentiment: 'bearish' },
-      { id: 'short-covering',   name: 'Short Covering',   icon: Zap,          desc: 'Option Shorts Being Covered',                sentiment: 'bullish' },
+      { id: 'oi-gainers-call',  name: 'Call OI Gainers', icon: TrendingUp,   desc: 'Largest rise in call open interest', },
+      { id: 'oi-gainers-put',   name: 'Put OI Gainers',  icon: TrendingDown, desc: 'Largest rise in put open interest', },
+      { id: 'iv-rise',          name: 'IV Spike',         icon: Zap,          desc: 'Implied volatility rising', },
+      { id: 'iv-fall',          name: 'IV Crush',         icon: ShieldAlert,  desc: 'Implied volatility falling', },
+      { id: 'most-active-value',name: 'Most Active',      icon: Flame,        desc: 'Highest turnover', },
+      { id: 'long-build-up',    name: 'Long Buildup',     icon: TrendingUp,   desc: 'Premium ↑ + OI ↑', },
+      { id: 'short-build-up',   name: 'Short Buildup',    icon: TrendingDown, desc: 'Premium ↓ + OI ↑', },
+      { id: 'short-covering',   name: 'Short Covering',   icon: Zap,          desc: 'Premium ↑ + OI ↓', },
     ],
     maxpain: [] as any[],
     earnings: [] as any[]
@@ -367,36 +365,36 @@ const FnOIntelligenceCenter: React.FC<FnOScannerProps> = ({ onSelectStock }) => 
   const expertCommentary = useMemo(() => {
     if (!intel || intel.total === 0) return 'Awaiting live data to generate commentary...';
     const dominant = intel.dominantBuildup;
-    const sentStr = intel.sentimentPct >= 60 ? 'bullish' : intel.sentimentPct <= 40 ? 'bearish' : 'mixed';
-    const oiStr = intel.avgOIChg != null ? `Average OI change of ${intel.avgOIChg >= 0 ? '+' : ''}${intel.avgOIChg.toFixed(1)}% signals ${Math.abs(intel.avgOIChg) > 15 ? 'aggressive' : 'moderate'} ${intel.avgOIChg >= 0 ? 'fresh positioning' : 'position unwinding'}.` : '';
-    const ivStr = intel.avgIV != null ? ` Current average IV at ${intel.avgIV.toFixed(1)}% with ${intel.avgIVChg != null && intel.avgIVChg > 0 ? 'rising' : 'falling'} momentum.` : '';
-    return `${intel.total} signals scanned — ${dominant} dominates with a ${sentStr} bias across ${intel.bull} bullish vs ${intel.bear} bearish readings. ${oiStr}${ivStr}`;
+    const oiStr = intel.avgOIChg != null ? ` Average open interest change ${intel.avgOIChg >= 0 ? '+' : ''}${intel.avgOIChg.toFixed(1)}%.` : '';
+    const ivStr = intel.avgIV != null ? ` Average implied volatility ${intel.avgIV.toFixed(1)}%${intel.avgIVChg == null ? '' : intel.avgIVChg > 0 ? ', rising' : ', falling'}.` : '';
+    return `${intel.total} contracts listed. The most common label is ${dominant}.${oiStr}${ivStr}`;
   }, [intel]);
 
-  const strategyNote = useMemo(() => {
+  // Definitions only: no test here supports reading a price direction from these lists (AF-20261221-17).
+  const scannerNote = useMemo(() => {
     const futNotes: Record<string, string> = {
-      'long-build-up':    'Fresh longs with rising OI confirm trend strength. Look for stocks where OI Chg% > 15% AND Price Chg% > 1% for highest conviction setups. Cost of Carry above 10% signals strong rollover intent.',
-      'short-build-up':   'Aggressive short sellers are building positions. Focus on high OI stocks nearing technical resistance. Stocks with CoC trending negative indicate heaviest short pressure.',
-      'short-covering':   'Trapped shorts covering losses create momentum spikes. These moves can be violent but short-lived. Prioritize stocks where OI fell >20% to identify the most squeezed positions.',
-      'long-unwinding':   'Smart money is exiting long positions. Can signal trend exhaustion or profit-booking at highs. High-OI unwind with falling volume often precedes sharp reversals.',
-      'oi-gainers':       'Pure OI accumulation without buildup context means positioning is ambiguous — watch price direction next session. Largest OI gainers often become the session\'s leaders.',
-      'premium':          'High basis/premium reflects strong bullish conviction in futures vs spot. Cost of Carry above 15% annualised is extreme — usually corrects via spot rally or futures decline.',
-      'discount':         'Futures at discount signals near-term bearish bias or dividend anticipation. Discount > 1% often arises from aggressive put buying or index arbitrage unwinding.',
-      'most-active-value':'Institutional volume hotspots. Heavy TTV without OI change = churning (no new conviction). TTV surge with OI spike = directional bet being placed.',
+      'long-build-up':    'Price and open interest both rose: new contracts were opened while the price went up.',
+      'short-build-up':   'Price fell while open interest rose: new contracts were opened while the price went down.',
+      'short-covering':   'Price rose while open interest fell: contracts were closed while the price went up.',
+      'long-unwinding':   'Price and open interest both fell: contracts were closed while the price went down.',
+      'oi-gainers':       'Futures whose open interest rose the most, whatever the price did.',
+      'premium':          'The future trades above the share price. The gap normally shrinks to zero by expiry.',
+      'discount':         'The future trades below the share price. An expected dividend is one common reason.',
+      'most-active-value':'Futures with the highest traded value.',
     };
     const optNotes: Record<string, string> = {
-      'oi-gainers-call':  'Max Call OI concentration = market\'s overhead resistance zone. Strikes with highest OI become "Max Pain" magnets. Sellers writing here expect price stays below that level.',
-      'oi-gainers-put':   'Max Put OI concentration = market\'s support floor. Put writers at key strikes signal confidence in holding that level. Watch for gamma squeeze if spot approaches these strikes.',
-      'iv-rise':          'Rising IV signals market uncertainty or anticipation of a big move. Options buyers benefit most here. Focus on names where IV is rising but the underlying is still quiet — the explosion is coming.',
-      'iv-fall':          'Falling IV (IV crush) rewards option sellers and premium sellers. Best for covered calls, put writing, or short straddles. Theta decay accelerates when IV contracts.',
-      'long-build-up':    'Options accumulation — calls being bought (bullish) or puts being written (also bullish). High delta + rising OI = directional bet being placed with conviction.',
-      'short-build-up':   'Option writers adding short positions signals expectation of range-bound or opposite movement. Watch gamma risk if price breaches strike levels.',
-      'short-covering':   'Traders who wrote options are buying them back — often accelerates near expiry. Focus on high-OI strikes where theta erodes rapidly to catch the fastest movers.',
-      'most-active-value':'Most liquid options attract institutional hedging and speculative flow. Use TTV/OI ratio to identify where premium is being paid vs. collected.',
+      'oi-gainers-call':  'Call strikes whose open interest rose the most. Every contract has a buyer and a seller, so this alone does not show which side is right.',
+      'oi-gainers-put':   'Put strikes whose open interest rose the most. Every contract has a buyer and a seller, so this alone does not show which side is right.',
+      'iv-rise':          'Implied volatility rose: options became dearer for the same share price and time left.',
+      'iv-fall':          'Implied volatility fell: options became cheaper for the same share price and time left.',
+      'long-build-up':    'The premium and open interest both rose. For a put this is not a rise in the share.',
+      'short-build-up':   'The premium fell while open interest rose.',
+      'short-covering':   'The premium rose while open interest fell.',
+      'most-active-value':'Options with the highest traded value.',
     };
     const notes = activeTab === 'futures' ? futNotes : optNotes;
-    return notes[activeScanner] || 'Monitor overall OI trends, buildup patterns, and price-volume confirmation before initiating positions.';
-  }, [activeScanner]);
+    return notes[activeScanner] || 'Select a scanner to see what it lists.';
+  }, [activeScanner, activeTab]);
 
   return (
     <div className="space-y-6 p-6">
@@ -489,19 +487,9 @@ const FnOIntelligenceCenter: React.FC<FnOScannerProps> = ({ onSelectStock }) => 
         <div className="flex flex-wrap gap-3">
           <SentimentMeter pct={intel.sentimentPct} bull={intel.bull} bear={intel.bear} total={intel.total} />
 
-          <div className={cn("flex-1 min-w-[140px] p-4",
-            BUILDUP_META[intel.dominantBuildup]?.signal === 'bullish' ? 'v1-card-up' :
-            BUILDUP_META[intel.dominantBuildup]?.signal === 'bearish' ? 'v1-card-down' : 'v1-card-neutral')}>
-            <p className="v1-data-label mb-1">Dominant Buildup</p>
-            <p className={cn("text-sm font-bold sentence",
-              BUILDUP_META[intel.dominantBuildup]?.signal === 'bullish' ? 'text-emerald-400' :
-              BUILDUP_META[intel.dominantBuildup]?.signal === 'bearish' ? 'text-rose-400' : 'text-amber-400')}>
-              {intel.dominantBuildup}
-            </p>
-            <p className="text-[12px] text-slate-400 font-bold mt-1 font-display sentence">
-              {BUILDUP_META[intel.dominantBuildup]?.signal === 'bullish' ? '→ Smart money accumulating' :
-               BUILDUP_META[intel.dominantBuildup]?.signal === 'bearish' ? '→ Distribution underway' : '→ Mixed signals'}
-            </p>
+          <div className="flex-1 min-w-[140px] p-4 v1-card-neutral">
+            <p className="v1-data-label mb-1">Most common label</p>
+            <p className="text-sm font-bold sentence text-slate-200">{intel.dominantBuildup}</p>
           </div>
 
           {intel.avgOIChg != null && (
@@ -510,9 +498,6 @@ const FnOIntelligenceCenter: React.FC<FnOScannerProps> = ({ onSelectStock }) => 
               <p className={cn("v1-data-value tabular-nums italic",
                 intel.avgOIChg >= 0 ? 'text-emerald-400' : 'text-rose-400')}>
                 {intel.avgOIChg >= 0 ? '+' : ''}{intel.avgOIChg.toFixed(1)}%
-              </p>
-              <p className="text-[12px] text-slate-400 font-bold mt-1 font-display sentence">
-                {Math.abs(intel.avgOIChg) > 20 ? 'Aggressive' : Math.abs(intel.avgOIChg) > 10 ? 'Moderate' : 'Mild'} flow
               </p>
             </div>
           )}
@@ -552,11 +537,6 @@ const FnOIntelligenceCenter: React.FC<FnOScannerProps> = ({ onSelectStock }) => 
                   <div className="flex items-center gap-1.5">
                     <p className={cn("text-[12.5px] font-bold tracking-tight truncate sentence",
                       activeScanner === s.id ? "text-ink" : "text-slate-400")}>{s.name}</p>
-                    <span className={cn("text-[11px] font-bold px-1 py-0.5 rounded flex-shrink-0 sentence",
-                      s.sentiment === 'bullish' ? 'bg-emerald-500/10 text-emerald-500' :
-                      s.sentiment === 'bearish' ? 'bg-rose-500/10 text-rose-500' : 'bg-slate-800 text-slate-400')}>
-                      {s.sentiment}
-                    </span>
                   </div>
                   <p className="text-[11px] font-bold text-slate-400 font-display sentence mt-0.5 leading-tight">{s.desc}</p>
                 </div>
@@ -614,10 +594,10 @@ const FnOIntelligenceCenter: React.FC<FnOScannerProps> = ({ onSelectStock }) => 
                           <td className="px-5 py-3.5">
                             <div className="flex items-center gap-2.5">
                               <div className={cn("p-1.5 rounded-lg transition-colors",
-                                buildupMeta?.signal === 'bullish' ? 'bg-emerald-500/10' :
-                                buildupMeta?.signal === 'bearish' ? 'bg-rose-500/10' : 'glass')}>
-                                {buildupMeta?.signal === 'bullish' ? <TrendingUp className="w-3 h-3 text-emerald-400" /> :
-                                 buildupMeta?.signal === 'bearish' ? <TrendingDown className="w-3 h-3 text-rose-400" /> :
+                                buildupMeta?.move === 'up' ? 'bg-emerald-500/10' :
+                                buildupMeta?.move === 'down' ? 'bg-rose-500/10' : 'glass')}>
+                                {buildupMeta?.move === 'up' ? <TrendingUp className="w-3 h-3 text-emerald-400" /> :
+                                 buildupMeta?.move === 'down' ? <TrendingDown className="w-3 h-3 text-rose-400" /> :
                                  <Activity className="w-3 h-3 text-slate-400" />}
                               </div>
                               <div>
@@ -710,10 +690,10 @@ const FnOIntelligenceCenter: React.FC<FnOScannerProps> = ({ onSelectStock }) => 
               <Zap className="absolute -right-4 -bottom-4 w-20 h-20 text-indigo-500/10 -rotate-12" />
               <div className="flex items-center gap-2 mb-2">
                 <Eye className="w-3 h-3 text-indigo-400" />
-                <h4 className="v1-title-card italic">Live Market Read</h4>
+                <h4 className="v1-title-card italic">This list in numbers</h4>
               </div>
               <p className="text-[12.5px] text-slate-400 leading-relaxed font-medium relative z-10">
-                "{expertCommentary}"
+                {expertCommentary}
               </p>
             </div>
 
@@ -721,10 +701,10 @@ const FnOIntelligenceCenter: React.FC<FnOScannerProps> = ({ onSelectStock }) => 
               <Target className="absolute -right-4 -bottom-4 w-20 h-20 text-emerald-500/10 -rotate-12" />
               <div className="flex items-center gap-2 mb-2">
                 <Target className="w-3 h-3 text-emerald-400" />
-                <h4 className="v1-title-card italic">Strategy Playbook</h4>
+                <h4 className="v1-title-card italic">What this scanner lists</h4>
               </div>
               <p className="text-[12.5px] text-slate-400 leading-relaxed font-medium relative z-10">
-                {strategyNote}
+                {scannerNote}
               </p>
             </div>
           </div>

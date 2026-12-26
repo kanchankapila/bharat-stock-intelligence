@@ -240,16 +240,12 @@ export const fnoRouter = router({
         `);
         return (rows || []).map((r: any) => {
           const diffPct = Number(r.diff_pct);
-          const absPct = Math.abs(diffPct);
-          const strength = absPct > 3 ? 'Strong Magnet' : absPct > 1.5 ? 'Moderate Magnet' : 'Weak Magnet';
           return {
             symbol: r.symbol,
             name: r.name || r.symbol,
             ltp: Number(r.ltp),
             maxPain: Number(r.max_pain),
             diffPct,
-            strength,
-            rec: diffPct < 0 ? 'Bullish Reversion Target' : 'Bearish Reversion Target',
           };
         });
       } catch (e: any) {

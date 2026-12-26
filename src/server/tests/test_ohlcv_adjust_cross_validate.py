@@ -98,6 +98,40 @@ class TestFilled:
         assert row[0] == 0.5
 
 
+class TestSplitAndBonusOnOneExDate:
+    """AF-20261224-97: the price moves once, by the product of the two ratios."""
+
+    def test_the_product_is_stored_not_the_last_event(self):
+        con = _make_db()
+        _add_authoritative(con, 'BOSCHLTD', 'split', '2026-12-23', 0.2, '10:2')
+        _add_authoritative(con, 'BOSCHLTD', 'bonus', '2026-12-23', 0.25, '3:1')
+        res = oa.cross_validate_with_mc_actions(con, persist=True)
+        assert len(res['filled']) == 1
+        rows = con.execute("SELECT ex_date, factor FROM ohlcv_adjustment_factors WHERE symbol='BOSCHLTD'").fetchall()
+        assert len(rows) == 1 and abs(rows[0][1] - 0.05) < 1e-6
+
+    def test_one_stored_leg_is_a_disagreement_and_the_product_is_a_match(self):
+        con = _make_db()
+        for sym, stored in (('LEGCO', 0.2), ('GOODCO', 0.05)):
+            _add_heuristic(con, sym, '2026-12-23', stored)
+            _add_authoritative(con, sym, 'split', '2026-12-23', 0.2)
+            _add_authoritative(con, sym, 'bonus', '2026-12-23', 0.25)
+        res = oa.cross_validate_with_mc_actions(con, persist=True)
+        assert [r[0] for r in res['disagreement']] == ['LEGCO']
+        assert [r[0] for r in res['confirmed']] == ['GOODCO']
+
+    def test_the_same_action_announced_twice_is_not_multiplied(self):
+        con = _make_db()
+        for key in ('a', 'b'):
+            con.execute(
+                "INSERT INTO stock_corporate_action_history (symbol, action_type, event_key, record_date, "
+                "ratio_text, ratio_factor) VALUES ('TWICE','bonus',?,'2026-06-01','1:1',0.5)", (key,))
+        con.commit()
+        oa.cross_validate_with_mc_actions(con, persist=True)
+        row = con.execute("SELECT factor FROM ohlcv_adjustment_factors WHERE symbol='TWICE'").fetchone()
+        assert row[0] == 0.5
+
+
 class TestDisagreement:
     def test_mismatched_factor_in_window_is_disagreement_not_overwritten_either_way(self):
         con = _make_db()

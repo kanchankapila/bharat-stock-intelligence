@@ -28,35 +28,30 @@ function getBuildup(row: any[]): string | null {
 
 // ── PCR Gauge ──────────────────────────────────────────────────────────────
 const PCRGauge: React.FC<{ pcr: number }> = ({ pcr }) => {
-  // PCR > 1.3 = very bullish (contrarian), 0.7–1.3 = neutral, < 0.7 = bearish
   const clampedPct = Math.min(100, Math.max(0, ((pcr - 0.5) / 1.5) * 100));
-  const interpretation =
-    pcr > 1.5 ? { label: 'Extreme Bullish', sub: 'Oversold — reversal likely', color: 'text-emerald-400', bar: 'bg-emerald-500' } :
-    pcr > 1.3 ? { label: 'Bullish',          sub: 'Put writers dominate',       color: 'text-emerald-400', bar: 'bg-emerald-500' } :
-    pcr > 1.0 ? { label: 'Slightly Bullish', sub: 'Puts > Calls — mild bias',  color: 'text-yellow-400', bar: 'bg-yellow-500'  } :
-    pcr > 0.8 ? { label: 'Neutral',           sub: 'Balanced positioning',       color: 'text-slate-300',  bar: 'bg-slate-500'   } :
-    pcr > 0.6 ? { label: 'Slightly Bearish', sub: 'Calls > Puts — cautious',   color: 'text-amber-400',  bar: 'bg-amber-500'   } :
-                { label: 'Bearish',           sub: 'Call writers in control',    color: 'text-rose-400',   bar: 'bg-rose-500'    };
+  const reading =
+    pcr > 1.3 ? 'More puts than calls' :
+    pcr < 0.7 ? 'More calls than puts' :
+                'Puts and calls about even';
 
   return (
     <div className="p-5 glass-strong border border-slate-800/50 rounded-2xl">
       <div className="flex items-center justify-between mb-3">
         <div>
           <p className="text-[12px] font-bold text-slate-400 font-display sentence"><TermText>Put-Call Ratio (PCR)</TermText></p>
-          <p className={cn("text-3xl font-bold tabular-nums mt-1", interpretation.color)}>{pcr.toFixed(2)}</p>
+          <p className="text-3xl font-bold tabular-nums mt-1 text-slate-300">{pcr.toFixed(2)}</p>
         </div>
         <div className="text-right">
-          <p className={cn("text-[12px] font-bold sentence", interpretation.color)}>{interpretation.label}</p>
-          <p className="text-[12px] text-slate-400 font-bold mt-0.5">{interpretation.sub}</p>
+          <p className="text-[12px] font-bold text-slate-300 sentence">{reading}</p>
         </div>
       </div>
       <div className="h-2 bg-slate-800 rounded-full overflow-hidden">
-        <div className={cn("h-full rounded-full transition-all", interpretation.bar)} style={{ width: `${clampedPct}%` }} />
+        <div className="h-full rounded-full transition-all bg-slate-500" style={{ width: `${clampedPct}%` }} />
       </div>
       <div className="flex justify-between mt-1">
-        <span className="text-[11px] font-bold text-rose-500">0.5 Bearish</span>
-        <span className="text-[11px] font-bold text-slate-400">1.0 Neutral</span>
-        <span className="text-[11px] font-bold text-emerald-500">2.0 Bullish</span>
+        <span className="text-[11px] font-bold text-slate-400">0.5</span>
+        <span className="text-[11px] font-bold text-slate-400">1.25</span>
+        <span className="text-[11px] font-bold text-slate-400">2.0</span>
       </div>
     </div>
   );
@@ -215,10 +210,10 @@ const IndexFnoOverview: React.FC<IndexFnoOverviewProps> = ({ symbol }) => {
         </div>
       )}
 
-      {/* Key strikes: resistance + support */}
+      {/* Strikes with the most open interest */}
       {analysis && (analysis.top3Calls.length > 0 || analysis.top3Puts.length > 0) && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          <Card title={`${fnoSymbol} — Call OI (Resistance Zones)`} icon={AlertTriangle}>
+          <Card title={`${fnoSymbol} — Largest call open interest`} icon={AlertTriangle}>
             <div className="space-y-2 pt-2">
               {analysis.top3Calls.length === 0 ? (
                 <p className="text-[12px] font-bold text-slate-400 text-center py-4 sentence">No call data</p>
@@ -227,13 +222,13 @@ const IndexFnoOverview: React.FC<IndexFnoOverviewProps> = ({ symbol }) => {
               ))}
               {analysis.top3Calls[0] && (
                 <p className="text-[12px] text-slate-400 font-bold font-display pt-1 sentence">
-                  Max call OI at ₹{analysis.top3Calls[0].strike.toLocaleString('en-IN')} — writers defending this level. Breakout above = short-squeeze rally.
+                  Max call OI at ₹{analysis.top3Calls[0].strike.toLocaleString('en-IN')}
                 </p>
               )}
             </div>
           </Card>
 
-          <Card title={`${fnoSymbol} — Put OI (Support Zones)`} icon={ShieldCheck}>
+          <Card title={`${fnoSymbol} — Largest put open interest`} icon={ShieldCheck}>
             <div className="space-y-2 pt-2">
               {analysis.top3Puts.length === 0 ? (
                 <p className="text-[12px] font-bold text-slate-400 text-center py-4 sentence">No put data</p>
@@ -242,7 +237,7 @@ const IndexFnoOverview: React.FC<IndexFnoOverviewProps> = ({ symbol }) => {
               ))}
               {analysis.top3Puts[0] && (
                 <p className="text-[12px] text-slate-400 font-bold font-display pt-1 sentence">
-                  Max put OI at ₹{analysis.top3Puts[0].strike.toLocaleString('en-IN')} — put writers providing a strong floor. Break below = delta hedging cascade.
+                  Max put OI at ₹{analysis.top3Puts[0].strike.toLocaleString('en-IN')}
                 </p>
               )}
             </div>
@@ -360,10 +355,10 @@ const IndexFnoOverview: React.FC<IndexFnoOverviewProps> = ({ symbol }) => {
           {analysis.pcr != null && (
             <p className="text-[12px] text-slate-400 font-bold font-display mt-3 sentence">
               {analysis.pcr > 1.2
-                ? `PCR of ${analysis.pcr.toFixed(2)} indicates put-heavy positioning — market views current levels as support. Options traders are net bullish via put writing.`
+                ? `PCR of ${analysis.pcr.toFixed(2)} means more put than call open interest. It does not forecast direction.`
                 : analysis.pcr < 0.8
-                ? `PCR of ${analysis.pcr.toFixed(2)} indicates call-heavy positioning — participants hedging upside risk or expressing bearish views via call buying.`
-                : `PCR of ${analysis.pcr.toFixed(2)} reflects balanced positioning — no dominant directional bias detected at current levels.`}
+                ? `PCR of ${analysis.pcr.toFixed(2)} means more call than put open interest. It does not forecast direction.`
+                : `PCR of ${analysis.pcr.toFixed(2)} means put and call open interest are about even.`}
             </p>
           )}
         </div>

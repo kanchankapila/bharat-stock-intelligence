@@ -4,12 +4,11 @@ import { dbAll } from './dbAsync';
 
 export interface FnOSignal {
   type: 'UNUSUAL_VOLUME' | 'OI_SPIKE' | 'BUILDUP' | 'PCR_SIGNAL';
-  sentiment: 'bullish' | 'bearish' | 'neutral';
+  sentiment: 'neutral';
   strike?: number;
   optionType?: 'CALL' | 'PUT';
   value: string;
   description: string;
-  confidence: 'high' | 'medium' | 'low';
 }
 
 export interface FnOResponse {
@@ -83,68 +82,63 @@ export async function getFnOSignals(query: string): Promise<FnOResponse> {
 
     if (allCounts[0].count > 0) {
       const top = allCounts[0];
-      const isBullish = top.name === 'Call Buying' || top.name === 'Put Writing' || top.name === 'Short Covering';
-      const isBearish = top.name === 'Call Writing' || top.name === 'Put Buying' || top.name === 'Long Unwinding';
-      
-      const sentimentType = isBullish ? 'bullish' : isBearish ? 'bearish' : 'neutral';
-      
-      let expertDesc = '';
-      if (top.name === 'Call Writing') expertDesc = `Aggressive Call writing detected. Sellers are capping the upside, suggesting a range-bound or bearish bias in the near term.`;
-      else if (top.name === 'Put Writing') expertDesc = `Strong Put writing observed. Bullish participants are providing a solid floor, indicating limited downside risk at current levels.`;
-      else if (top.name === 'Call Buying') expertDesc = `Momentum-driven Call buying suggests anticipation of a breakout. Longs are being built up aggressively.`;
-      else if (top.name === 'Put Buying') expertDesc = `Hedging or bearish bets via Put buying are rising. Traders are preparing for potential volatility or a downward move.`;
-      else expertDesc = `Dominant ${top.name} activity in ${top.type} options indicates shifting positioning among major market participants.`;
+      // Says what the vendor's label means and gives no direction for the stock: no test here supports one
+      // (AF-20261221-17).
+      const meaning: Record<string, string> = {
+        'Call Writing': 'call open interest rose while the premium fell',
+        'Call Buying': 'call open interest rose while the premium rose',
+        'Put Writing': 'put open interest rose while the premium fell',
+        'Put Buying': 'put open interest rose while the premium rose',
+        'Short Covering': 'open interest fell while the premium rose',
+        'Long Unwinding': 'open interest fell while the premium fell',
+      };
+      const expertDesc = `${top.name} is the most common ${top.type.toLowerCase()} label, on ${top.count} strikes: ${meaning[top.name]}.`;
 
       signals.push({
         type: 'BUILDUP',
-        sentiment: sentimentType as any,
+        sentiment: 'neutral',
         value: top.name,
-        description: expertDesc,
-        confidence: 'high'
+        description: expertDesc
       });
     }
 
-    // 2. High OI Resistance/Support
+    // 2. Strikes with the most open interest
     const sortedByCallOi = [...chain].sort((a, b) => b.callOi - a.callOi);
     const sortedByPutOi = [...chain].sort((a, b) => b.putOi - a.putOi);
 
     if (sortedByCallOi[0]) {
       signals.push({
         type: 'OI_SPIKE',
-        sentiment: 'bearish',
+        sentiment: 'neutral',
         strike: sortedByCallOi[0].strikePrice,
         optionType: 'CALL',
         value: `${(sortedByCallOi[0].callOi / 1000).toFixed(1)}k OI`,
-        description: `Call writers are aggressively defending the ₹${sortedByCallOi[0].strikePrice} level, creating a formidable overhead resistance zone. A sustained move above this level could trigger a massive short-covering rally.`,
-        confidence: 'high'
+        description: `₹${sortedByCallOi[0].strikePrice} holds the most call open interest in this expiry.`
       });
     }
 
     if (sortedByPutOi[0]) {
       signals.push({
         type: 'OI_SPIKE',
-        sentiment: 'bullish',
+        sentiment: 'neutral',
         strike: sortedByPutOi[0].strikePrice,
         optionType: 'PUT',
         value: `${(sortedByPutOi[0].putOi / 1000).toFixed(1)}k OI`,
-        description: `Substantial Put writing at ₹${sortedByPutOi[0].strikePrice} suggests a strong structural floor. Market participants seem confident that the stock will hold this base in the current expiry.`,
-        confidence: 'high'
+        description: `₹${sortedByPutOi[0].strikePrice} holds the most put open interest in this expiry.`
       });
     }
 
     // 3. PCR Signal
     if (pcr > 1.3 || pcr < 0.7) {
-      const pcrSentiment = pcr > 1.3 ? 'bullish' : 'bearish';
-      const pcrDesc = pcr > 1.3 ? 
-        'PCR at extreme highs suggests an over-sold territory in terms of sentiment (contrarian bullish). Historical data indicates a high probability of a mean-reversion rally.' : 
-        'Low PCR indicates heavy Call concentration relative to Puts. The market is leaning heavily bearish, often seen at local tops before a correction.';
-        
+      const pcrDesc = pcr > 1.3
+        ? `Put open interest is ${pcr.toFixed(2)} times call open interest, which is high.`
+        : `Put open interest is ${pcr.toFixed(2)} times call open interest, which is low.`;
+
       signals.push({
         type: 'PCR_SIGNAL',
-        sentiment: pcrSentiment as any,
+        sentiment: 'neutral',
         value: `PCR: ${pcr.toFixed(2)}`,
-        description: pcrDesc,
-        confidence: 'medium'
+        description: pcrDesc
       });
     }
 
@@ -154,8 +148,7 @@ export async function getFnOSignals(query: string): Promise<FnOResponse> {
         type: 'BUILDUP',
         sentiment: 'neutral',
         value: `Max Pain: ₹${maxPain}`,
-        description: `The option 'Max Pain' strike is at ₹${maxPain}. This is the price level where the maximum number of option contracts would expire worthless, often acting as a magnet for price action as expiry approaches.`,
-        confidence: 'medium'
+        description: `At ₹${maxPain}, option buyers in this expiry would be paid the least in total. It is not a price forecast.`
       });
     }
 

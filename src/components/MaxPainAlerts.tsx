@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { trpc } from '../lib/trpc';
 import { Target, Activity, AlertTriangle, ShieldAlert, ArrowUpRight, Search } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
-import { cn } from '../lib/utils';
 
 interface Props {
   onSelectStock?: (symbol: string) => void;
@@ -27,10 +26,10 @@ export const MaxPainAlerts: React.FC<Props> = ({ onSelectStock }) => {
       <div className="flex-shrink-0 mb-5">
         <h2 className="v1-title-card flex items-center gap-2 text-lg">
           <Target className="w-5 h-5 text-rose-400" />
-          Max Pain Strike Magnet Alerts
+          Distance from max pain
         </h2>
         <p className="text-[12px] font-data text-slate-500 font-display sentence mt-0.5">
-          Option open interest gravity pulls price towards Max Pain strike on expiry weeks
+          Max pain is the strike where option buyers would be paid the least at expiry. It is not a price forecast.
         </p>
       </div>
 
@@ -58,13 +57,12 @@ export const MaxPainAlerts: React.FC<Props> = ({ onSelectStock }) => {
           </div>
         ) : filtered.length === 0 ? (
           <div className="flex items-center justify-center h-full text-slate-500 text-xs font-bold">
-            No Max Pain magnet alignments.
+            No stocks to show.
           </div>
         ) : (
           <div className="space-y-3">
             <AnimatePresence mode="popLayout">
               {filtered.map((item, idx) => {
-                const isBullishMagnet = item.diffPct < 0;
                 return (
                   <motion.div
                     key={item.symbol}
@@ -80,11 +78,6 @@ export const MaxPainAlerts: React.FC<Props> = ({ onSelectStock }) => {
                     <div className="space-y-1 sm:w-1/3">
                       <div className="flex items-center gap-2">
                         <span className="text-sm font-bold text-ink font-display sentence">{item.symbol}</span>
-                        <span className={cn("text-[11px] font-bold px-1.5 py-0.5 rounded border sentence",
-                          item.strength === 'Strong Magnet' ? "bg-rose-500/10 text-rose-400 border-rose-500/20 animate-pulse" : "bg-slate-900 text-slate-500 border-slate-850"
-                        )}>
-                          {item.strength}
-                        </span>
                       </div>
                       <p className="text-[12px] text-slate-500 font-bold leading-tight truncate">{item.name}</p>
                     </div>
@@ -101,7 +94,7 @@ export const MaxPainAlerts: React.FC<Props> = ({ onSelectStock }) => {
                       </div>
                       <div>
                         <span className="text-[11px] font-bold text-slate-500 font-display block sentence">Distance</span>
-                        <span className={cn("text-xs font-bold font-data", isBullishMagnet ? "text-emerald-400" : "text-rose-400")}>
+                        <span className="text-xs font-bold font-data text-slate-200">
                           {item.diffPct >= 0 ? '+' : ''}{item.diffPct.toFixed(2)}%
                         </span>
                       </div>
@@ -110,10 +103,7 @@ export const MaxPainAlerts: React.FC<Props> = ({ onSelectStock }) => {
                     {/* Right Recommendation Badge */}
                     <div className="flex items-center justify-between sm:justify-end gap-3 border-t sm:border-t-0 border-slate-900/40 pt-2 sm:pt-0">
                       <div className="text-right">
-                        <p className={cn("text-[11px] font-bold font-display sentence", isBullishMagnet ? "text-emerald-400" : "text-rose-400")}>
-                          {item.rec}
-                        </p>
-                        <p className="text-[11px] text-slate-550 font-bold mt-0.5">Potential reversion gap of {Math.abs(item.diffPct).toFixed(1)}%</p>
+                        <p className="text-[11px] font-bold font-display sentence text-slate-500">Price is {Math.abs(item.diffPct).toFixed(1)}% {item.diffPct < 0 ? 'below' : 'above'} max pain</p>
                       </div>
                       <ArrowUpRight className="w-4 h-4 text-slate-650 group-hover:text-rose-400 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
                     </div>

@@ -54,6 +54,13 @@ def test_component_evidence_keeps_support_and_contradiction_separate():
     assert all("trade_reasoning" not in row["note"] for row in rows)
 
 
+def test_an_engine_without_weight_is_context_not_support():
+    by_key = {row["evidence_key"]: row for row in build_decision_evidence(_recommendation())}
+    for engine in ("screener", "cs", "breakout", "smart_money", "fundamental"):
+        assert by_key[f"component:{engine}"]["relation"] == "context", engine
+    assert by_key["component:confluence"]["relation"] == "supports"
+
+
 def test_decision_evidence_persists_quality_and_watermark_snapshot(pg_db_conn):
     conn = pg_db_conn
     conn.execute("DELETE FROM market_claim_evidence")

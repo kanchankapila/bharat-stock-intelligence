@@ -66,6 +66,7 @@ Run:
 """
 
 import argparse
+import math
 import sys
 from datetime import date
 from fractions import Fraction
@@ -381,18 +382,34 @@ def cross_validate_with_mc_actions(conn: ConnWrapper, persist: bool = False) -> 
     for r in existing:
         by_symbol.setdefault(r[0], []).append((r[1], r[2]))
 
-    confirmed, filled, disagreement = [], [], []
+    # A split and a bonus can share one ex-date (BOSCHLTD 2026-12-23: 1/5 and 1:3). The price moves once, by
+    # the product, and the factor table holds one row per (symbol, ex_date), so they are compared and stored
+    # as one event. Stored separately, the second overwrote the first (AF-20261224-97). Two rows of the SAME
+    # type on a date are one action announced twice unless their ratios differ, and then which is right is
+    # unknown: they stay separate events and are never multiplied.
+    same_day: dict[tuple[str, str], dict[str, dict[float, str]]] = {}
     for row in mc_events:
-        sym, rdate_s, factor, ratio_text, atype = row[0], row[1], row[2], row[3], row[4]
         try:
-            rdate = date.fromisoformat(str(rdate_s)[:10])
-            factor = float(factor)
+            rdate = date.fromisoformat(str(row[1])[:10])
+            factor = float(row[2])
         except (TypeError, ValueError):
             continue
-
         if rdate < MIN_CORPORATE_ACTION_DATE:
             continue
+        same_day.setdefault((row[0], str(row[1])), {}).setdefault(row[4], {}).setdefault(factor, row[3])
 
+    events = []
+    for (sym, rdate_s), by_type in same_day.items():
+        if len(by_type) > 1 and all(len(ratios) == 1 for ratios in by_type.values()):
+            parts = [(t, *next(iter(ratios.items()))) for t, ratios in sorted(by_type.items())]
+            events.append((sym, rdate_s, math.prod(f for _, f, _ in parts),
+                           ' + '.join(txt or '' for *_, txt in parts), '+'.join(t for t, *_ in parts)))
+        else:
+            events += [(sym, rdate_s, f, txt, t) for t, ratios in by_type.items() for f, txt in ratios.items()]
+
+    confirmed, filled, disagreement = [], [], []
+    for sym, rdate_s, factor, ratio_text, atype in events:
+        rdate = date.fromisoformat(rdate_s[:10])
         nearby = []
         for ex_date_s, ex_factor in by_symbol.get(sym, []):
             try:

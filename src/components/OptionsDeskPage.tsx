@@ -117,7 +117,7 @@ export function OptionsDeskPage({ onSelectSymbol }: { onSelectSymbol?: (symbol: 
       <FnoBanList className="v5-card col-span-12 p-4" onSelectStock={onSelectSymbol} />
 
       <div className="v5-card col-span-12 p-4 xl:col-span-6">
-        <div className="mb-2 flex items-center gap-2"><ShieldAlert className="h-4 w-4 text-[var(--v5-negative)]" /><h3 className="v5-title text-base font-semibold"><TermText>Top Call OI Resistance</TermText></h3></div>
+        <div className="mb-2 flex items-center gap-2"><ShieldAlert className="h-4 w-4 text-[var(--v5-negative)]" /><h3 className="v5-title text-base font-semibold"><TermText>Most Call OI</TermText></h3></div>
         <div className="space-y-2">
           {topCallOI.map((r: any) => (
             <div key={`c-${n(r.strikePrice)}`} className="flex items-center justify-between rounded-lg border border-[var(--v5-border)] bg-[var(--v5-surface-2)] px-3 py-2">
@@ -131,7 +131,7 @@ export function OptionsDeskPage({ onSelectSymbol }: { onSelectSymbol?: (symbol: 
       </div>
 
       <div className="v5-card col-span-12 p-4 xl:col-span-6">
-        <div className="mb-2 flex items-center gap-2"><Target className="h-4 w-4 text-[var(--v5-positive)]" /><h3 className="v5-title text-base font-semibold"><TermText>Top Put OI Support</TermText></h3></div>
+        <div className="mb-2 flex items-center gap-2"><Target className="h-4 w-4 text-[var(--v5-positive)]" /><h3 className="v5-title text-base font-semibold"><TermText>Most Put OI</TermText></h3></div>
         <div className="space-y-2">
           {topPutOI.map((r: any) => (
             <div key={`p-${n(r.strikePrice)}`} className="flex items-center justify-between rounded-lg border border-[var(--v5-border)] bg-[var(--v5-surface-2)] px-3 py-2">

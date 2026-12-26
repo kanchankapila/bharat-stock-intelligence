@@ -173,28 +173,22 @@ export const OptionChainView: React.FC<OptionChainViewProps> = ({ defaultSymbol,
               <div className="mt-4 pt-4 border-t border-slate-800/50 flex justify-between items-center">
                 <div>
                   <p className="text-[11px] font-bold text-slate-500 sentence"><TermText>ATM PCR</TermText></p>
-                  <p className={cn(
-                    "text-lg font-bold font-data",
-                    totalPCR > 1 ? "text-emerald-400" : "text-rose-400"
-                  )}>{totalPCR.toFixed(2)}</p>
+                  <p className="text-lg font-bold font-data text-slate-100">{totalPCR.toFixed(2)}</p>
                 </div>
                 <div className="text-right">
-                  <p className="text-[11px] font-bold text-slate-500 sentence">Status</p>
-                  <p className={cn(
-                    "text-[12px] font-bold font-display px-2 py-1 rounded mt-1 sentence",
-                    totalPCR > 1 ? "bg-emerald-500/10 text-emerald-400" : "bg-rose-500/10 text-rose-400"
-                  )}>
-                    {totalPCR > 1 ? 'Bullish' : 'Bearish'}
+                  <p className="text-[11px] font-bold text-slate-500 sentence">Open interest</p>
+                  <p className="text-[12px] font-bold font-display px-2 py-1 rounded mt-1 sentence bg-slate-800 text-slate-300">
+                    {totalPCR > 1 ? 'More puts' : 'More calls'}
                   </p>
                 </div>
               </div>
             </div>
 
-            {/* Resistance Visualizer */}
+            {/* Most call open interest */}
             <div className="v1-card-down p-5">
               <div className="flex justify-between items-center mb-4">
                 <p className="text-[12px] font-bold text-rose-400 font-display flex items-center gap-1 sentence">
-                  <ShieldAlert className="w-3 h-3" /> Major Resistance
+                  <ShieldAlert className="w-3 h-3" /> Most call open interest
                 </p>
                 <span className="text-[11px] font-data text-slate-500"><TermText>Call OI</TermText></span>
               </div>
@@ -216,11 +210,11 @@ export const OptionChainView: React.FC<OptionChainViewProps> = ({ defaultSymbol,
               </div>
             </div>
 
-            {/* Support Visualizer */}
+            {/* Most put open interest */}
             <div className="v1-card-up p-5">
               <div className="flex justify-between items-center mb-4">
                 <p className="text-[12px] font-bold text-emerald-400 font-display flex items-center gap-1 sentence">
-                  <ShieldAlert className="w-3 h-3" /> Major Support
+                  <ShieldAlert className="w-3 h-3" /> Most put open interest
                 </p>
                 <span className="text-[11px] font-data text-slate-500"><TermText>Put OI</TermText></span>
               </div>

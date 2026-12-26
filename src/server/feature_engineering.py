@@ -304,7 +304,8 @@ class FeatureEngineer:
         out["ema21"]  = close.ewm(span=21, adjust=False).mean()
         out["dist_sma20_pct"]  = (close - out["sma20"])  / out["sma20"]
         out["dist_sma200_pct"] = (close - out["sma200"]) / out["sma200"]
-        out["above_sma200"]    = (close > out["sma200"]).astype(int)
+        # NULL until 200 bars exist: "not above" and "not known" are different answers (AF-20261021-03).
+        out["above_sma200"]    = (close > out["sma200"]).astype(float).where(out["sma200"].notna())
 
         # Momentum
         out["rsi_14"] = ta.momentum.RSIIndicator(close, window=14).rsi()
@@ -317,6 +318,11 @@ class FeatureEngineer:
         out["adx"]      = adx_ind.adx()
         out["di_plus"]  = adx_ind.adx_pos()
         out["di_minus"] = adx_ind.adx_neg()
+        # `ta` fills its warm-up with 0, which reads as a measured value.
+        bars = pd.Series(range(len(out)), index=out.index)
+        out["adx"] = out["adx"].where(bars >= 2 * 14 - 1)
+        for col in ("di_plus", "di_minus"):
+            out[col] = out[col].where(bars > 14)
         stoch = ta.momentum.StochasticOscillator(high, low, close, window=14, smooth_window=3)
         out["stoch_k"] = stoch.stoch()
         out["stoch_d"] = stoch.stoch_signal()
@@ -325,7 +331,7 @@ class FeatureEngineer:
 
         # Volatility
         atr = ta.volatility.AverageTrueRange(high, low, close, window=14)
-        out["atr_14"]  = atr.average_true_range()
+        out["atr_14"]  = atr.average_true_range().where(bars >= 14 - 1)
         out["atr_pct"] = out["atr_14"] / close
         bb = ta.volatility.BollingerBands(close, window=20, window_dev=2)
         out["bb_upper"] = bb.bollinger_hband()
