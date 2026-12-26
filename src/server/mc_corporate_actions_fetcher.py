@@ -241,6 +241,9 @@ def store(conn: ConnWrapper, rows: list[dict]) -> int:
         return 0
     ph = ",".join(["?"] * len(COLS))
     updates = ", ".join(f"{c}=excluded.{c}" for c in COLS if c not in ("symbol", "action_type", "event_key"))
+    # fetched_at = last time MoneyControl returned the event. ohlcv_adjust.py reads it to skip events the vendor
+    # has dropped, such as those stored under a stock's old, wrong company code (HUBTOWN held AXITA's).
+    updates += ", fetched_at=CURRENT_TIMESTAMP"
     sql = (f"INSERT INTO stock_corporate_action_history ({', '.join(COLS)}) VALUES ({ph}) "
            f"ON CONFLICT (symbol, action_type, event_key) DO UPDATE SET {updates}")
     n = 0

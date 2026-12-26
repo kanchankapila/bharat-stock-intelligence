@@ -4629,3 +4629,17 @@ Question registered 2026-12-17 in the ledger row; the remaining choices were wri
   combinations by -0.005% to +0.058% a session (largest t 1.43).
 - **All eight lost money, -0.15% to -0.60% a session after a cost of about 0.14%.** 20 sessions, graded as buys, so descriptive only.
 - Not measured: price drift inside a run, and the 3-day horizon the optimizer also grades.
+
+#### 2026-12-26 — three open readings settled on production: closing auction, factor tails, regime label
+
+- **Closing auction (AF-20261130-03).** From 3 August to 4 December 2026 continuous trading in F&O stocks ended at 15:15; since 7 December it
+  runs to 15:30 again. Ignoring bars from 15:15 changes 89 of 531 long intraday grades and 372 of 1,961 short ones. Mean net per trade:
+  longs -0.495% to -0.507%, shorts -0.526% to -0.441%. Both still lose. About 70% of stored grades could not be rebuilt exactly, because the
+  15-minute bars were fetched again later; the all-rows comparison was added after the first result.
+- **Factor tails (AF-20261209-28), factors with 20 or more independent dates.** Some direction, winners against losers 0.52 to 0.62: futures
+  basis (1 day, entry at the close only), `ml_score` (1 day), `win_probability` (5 days, entry at the open). **Movement only: breakout
+  probability and score, `cs_score`, confluence score, change in open interest, and the engine composite at 5 days, which is stored as
+  USABLE.** Neither: `signal_score`, put-call ratio, rollover, `win_probability` at 1 day with entry at the open. The promotion gate reads
+  5-day `win_probability`, so no decision changes. About 100 readings with no multiple-testing correction: descriptive, not a verdict.
+- **Regime label (AF-20261103-11).** With that day's final market breadth, 1 of 56 live dates since 1 October changes (7 October, CRASH to
+  BEAR), no Buy or Sell call changes, and nothing has differed since 26 October. Nine October dates cannot be reproduced (model file replaced).

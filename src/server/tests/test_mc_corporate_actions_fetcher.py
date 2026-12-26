@@ -142,6 +142,17 @@ class TestSchemaAndStorage:
         count = con.execute("SELECT COUNT(*) FROM stock_corporate_action_history").fetchone()[0]
         assert count == len(rows)
 
+    def test_refetch_renews_only_the_events_still_returned(self):
+        con = pg_memory_conn()
+        mca.ensure_schema(con)
+        rows = mca.parse_payload("RELIANCE", RELIANCE_DATA)
+        mca.store(con, rows)
+        con.execute("UPDATE stock_corporate_action_history SET fetched_at = '2026-08-08 05:00:00+00'")
+        mca.store(con, [r for r in rows if r["action_type"] != "bonus"])
+        old = con.execute("SELECT action_type FROM stock_corporate_action_history "
+                          "WHERE fetched_at LIKE '2026-08-08%'").fetchall()
+        assert [r[0] for r in old] == ["bonus"]
+
     def test_different_symbols_with_same_ratio_never_collide(self):
         """The PK is (symbol, action_type, event_key) -- two different stocks declaring the
         same 1:1 bonus on the same date must both be stored, not overwrite each other."""

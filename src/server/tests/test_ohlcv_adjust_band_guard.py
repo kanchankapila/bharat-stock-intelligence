@@ -95,9 +95,9 @@ def test_a_listing_day_is_not_a_split(pg_conn):
 def _mc_db(conn, sym, record_date, factor, raw_ratios):
     """raw_ratios: close/prev_close for the days around record_date (None = no raw rows at all)."""
     conn.execute("CREATE TABLE IF NOT EXISTS stock_corporate_action_history (symbol TEXT, action_type TEXT, event_key TEXT, "
-                 "announce_date TEXT, record_date TEXT, ratio_text TEXT, ratio_factor REAL, amount REAL, detail TEXT, "
+                 "announce_date TEXT, record_date TEXT, ratio_text TEXT, ratio_factor REAL, amount REAL, detail TEXT, fetched_at TEXT, "
                  "PRIMARY KEY (symbol, action_type, event_key))")
-    conn.execute("INSERT INTO stock_corporate_action_history VALUES (?, 'split', 'k1', NULL, ?, '1:10', ?, NULL, NULL)",
+    conn.execute("INSERT INTO stock_corporate_action_history VALUES (?, 'split', 'k1', NULL, ?, '1:10', ?, NULL, NULL, '2026-12-26')",
                  (sym, record_date, factor))
     oa.ensure_schema(conn)
     if raw_ratios is not None:

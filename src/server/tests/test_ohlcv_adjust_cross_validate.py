@@ -27,6 +27,7 @@ def _make_db():
         CREATE TABLE stock_corporate_action_history (
             symbol TEXT, action_type TEXT, event_key TEXT, announce_date TEXT,
             record_date TEXT, ratio_text TEXT, ratio_factor REAL, amount REAL, detail TEXT,
+            fetched_at TEXT DEFAULT CURRENT_TIMESTAMP,
             PRIMARY KEY (symbol, action_type, event_key)
         )
     """)
@@ -159,6 +160,18 @@ class TestScopeGuards:
         _add_authoritative(con, 'DIVCO', 'dividend', '2024-01-01', None, None)
         res = oa.cross_validate_with_mc_actions(con)
         assert res == {'confirmed': [], 'filled': [], 'disagreement': []}
+
+    def test_event_the_vendor_no_longer_returns_is_not_used(self):
+        """HUBTOWN held AXITA's bonuses from an old, wrong company code. A later fetch returns only HUBTOWN's own
+        events, so the leftovers must not fill factors again (AF-20261226-07)."""
+        con = _make_db()
+        _add_authoritative(con, 'HUBTOWN', 'bonus', '2022-10-21', 0.5)
+        con.execute("UPDATE stock_corporate_action_history SET fetched_at = '2026-08-08 05:00:00+00'")
+        _add_authoritative(con, 'HUBTOWN', 'dividend', '2024-01-01', None, None)
+        _add_authoritative(con, 'LIVE', 'split', '2022-10-21', 0.1)
+        res = oa.cross_validate_with_mc_actions(con, persist=True)
+        assert [r[0] for r in res['filled']] == ['LIVE']
+        assert [r[0] for r in con.execute("SELECT symbol FROM ohlcv_adjustment_factors").fetchall()] == ['LIVE']
 
     def test_far_apart_dates_are_not_matched(self):
         con = _make_db()

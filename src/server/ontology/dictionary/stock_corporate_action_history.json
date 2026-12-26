@@ -88,7 +88,7 @@
    "caveat": null
   },
   "fetched_at": {
-   "meaning": "Fetch time (text).",
+   "meaning": "Last time MoneyControl returned this event (text). Older than the symbol's newest row: dropped by the vendor.",
    "unit": "timestamp text",
    "terminology": "fetch time",
    "reference": null,
