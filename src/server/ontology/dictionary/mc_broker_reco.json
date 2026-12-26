@@ -1,7 +1,7 @@
 {
  "table": "mc_broker_reco",
  "purpose": "Individual broker recommendations posted on MoneyControl (broker, call, recommended price, target, dates).",
- "grain": "(scid, organization, recommend_date): one row per broker call",
+ "grain": "(scid, organization, entry_date): one row per broker call from 2026-12-26; before that one call repeats under several brokers",
  "category": "vendor_score",
  "status": "live",
  "producers": [
@@ -15,6 +15,7 @@
  },
  "caveats": [
   "Keyed by MC scId, not NSE symbol.",
+  "Rows fetched before the AF-20261226-01 fix repeat a stock's newest call under every broker that covered it earlier (1,120 of 1,846 calls). Count DISTINCT (scid, target, entry_date); the true broker of those rows is not stored.",
   "recommend_date is display text ('29 Oct, 2026')."
  ],
  "columns": {

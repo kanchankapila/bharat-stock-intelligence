@@ -77,3 +77,49 @@ class TestFetchRecosNonChronologicalOrdering:
             recos = mbr.fetch_recos(lookback_days=10)
 
         assert recos == []
+
+
+def _reco(org, heading_target, target=6700.0, scid="HAL", file="20261221_HAL-2112026-emkay.pdf", entry="2026-12-21 10:08:10"):
+    return {
+        "scid": scid, "organization": org, "target": target, "entry_date": entry,
+        "heading": f"Buy Hindustan Aeronautics; target of Rs {heading_target}: {org}", "attachment": f"https://x/{file}",
+        "recommend_flag": "BUY",
+    }
+
+
+class TestOwnCalls:
+    """AF-20261226-01: MoneyControl shows a stock's newest call on the row of each broker that covered it earlier."""
+
+    def test_only_the_broker_whose_heading_matches_is_kept(self):
+        rows = [_reco("Motilal Oswal", "5,900"), _reco("Emkay", "6,700"), _reco("Choice", "5800")]
+        assert [r["organization"] for r in mbr.own_calls(rows)] == ["Emkay"]
+
+    def test_a_stale_row_of_the_same_broker_does_not_win_the_key(self):
+        rows = [_reco("Emkay", "6700"), _reco("Emkay", "5950")]
+        kept = mbr.own_calls(rows)
+        assert len(kept) == 1 and "6700" in kept[0]["heading"]
+
+    def test_file_name_settles_two_brokers_with_the_same_target(self):
+        rows = [_reco(o, "350", 350.0, "PMW", "Park-Medi-World-2212026-choice.pdf") for o in ("Emkay", "Choice")]
+        assert [r["organization"] for r in mbr.own_calls(rows)] == ["Choice"]
+
+    def test_both_stay_when_the_file_names_neither(self):
+        rows = [_reco(o, "350", 350.0, "PMW", "report.pdf") for o in ("Emkay", "Choice")]
+        assert len(mbr.own_calls(rows)) == 2
+
+    def test_separate_calls_and_headings_without_a_target_are_kept(self):
+        rows = [_reco("Emkay", "6700"), _reco("Emkay", "6700", entry="2026-11-02 10:00:00"),
+                {**_reco("Choice", "1", 580.0, "CIL14"), "heading": ""}]
+        assert len(mbr.own_calls(rows)) == 3
+
+    def test_already_stored_repeats_count_once(self):
+        import pandas as pd
+        stored = pd.DataFrame([
+            {"symbol": "HAL", "recommend_flag": "BUY", "recommended_price": 5560.0, "target": 6700.0,
+             "entry_date": "2026-12-21 10:08:10"}] * 5)
+        latest = pd.DataFrame([{"symbol": "HAL", "date": "2026-12-24"}])
+        written = []
+        with patch("mc_broker_reco_fetcher.read_df", side_effect=[stored, latest]), \
+             patch("mc_broker_reco_fetcher.executemany", side_effect=lambda sql, rows: written.extend(rows)):
+            mbr.backfill_technical_signals(7)
+        assert written[0][0] == 1

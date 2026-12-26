@@ -21,6 +21,7 @@ from pydantic import BaseModel
 
 import argparse
 import datetime
+import re
 import sys
 
 import pandas as pd
@@ -164,6 +165,8 @@ def fetch_recos(lookback_days: int = FETCH_LOOKBACK_DAYS) -> list[dict]:
                 continue
 
             all_recos.append({
+                "heading":           rec.get("heading") or "",
+                "attachment":        rec.get("attachment") or "",
                 "scid":              rec.get("scId", ""),
                 "stock_name":        rec.get("stock_name", ""),
                 "organization":      rec.get("organization", ""),
@@ -174,7 +177,35 @@ def fetch_recos(lookback_days: int = FETCH_LOOKBACK_DAYS) -> list[dict]:
                 "recommend_date":    rec.get("recommend_date", ""),
             })
 
-    return all_recos
+    return own_calls(all_recos)
+
+
+_HEADING_TARGET = re.compile(r"target of Rs\.?\s*([\d,]+(?:\.\d+)?)", re.IGNORECASE)
+
+
+def own_calls(recos: list[dict]) -> list[dict]:
+    """Drop rows that show another broker's call.
+
+    MoneyControl repeats a stock's newest call (target, price, rating, dates, report file) on the row of every
+    broker that covered the stock earlier. Only `organization` and `heading` belong to the row itself, so a row is
+    that broker's own call only when the target in its heading is the target served (AF-20261226-01). Must run
+    before the upsert: one broker can appear twice under the same key, and the last row written wins."""
+    kept: dict[tuple, dict[str, dict]] = {}
+    for r in recos:
+        m = _HEADING_TARGET.search(r["heading"])
+        if m and r["target"] is not None and abs(float(m.group(1).replace(",", "")) - r["target"]) > 0.01:
+            continue
+        kept.setdefault((r["scid"], r["target"], r["entry_date"]), {})[r["organization"]] = r
+
+    out: list[dict] = []
+    for group in kept.values():
+        rows = list(group.values())
+        if len(rows) > 1:
+            # Two brokers with the same target: the report's file name says whose it is ("...-2412026-prabhu.pdf").
+            named = [r for r in rows if r["organization"][:4].lower() in r["attachment"].rsplit("/", 1)[-1].lower()]
+            rows = named or rows
+        out.extend(rows)
+    return out
 
 
 def _to_float(val) -> float | None:
@@ -244,6 +275,9 @@ def backfill_technical_signals(days: int) -> int:
     df["recommend_flag"] = df["recommend_flag"].str.upper().str.strip()
     df["recommended_price"] = pd.to_numeric(df["recommended_price"], errors="coerce")
     df["target"] = pd.to_numeric(df["target"], errors="coerce")
+
+    # Rows stored before AF-20261226-01 repeat one call under several brokers.
+    df = df.drop_duplicates(["symbol", "recommend_flag", "target", "entry_date"]).copy()
 
     # Upside only meaningful where both price and target are available and price > 0
     df["upside_pct"] = None

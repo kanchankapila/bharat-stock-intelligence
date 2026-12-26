@@ -1,0 +1,114 @@
+{
+ "table": "news_broker_calls",
+ "purpose": "Broker calls read from news headlines (stock, broker, rating, target), kept so brokers absent from MoneyControl can be graded later.",
+ "grain": "(id): one row per new piece of information; a later headline that adds a rating or target is a second row",
+ "category": "news_events",
+ "status": "live",
+ "producers": [
+  "src/server/newsBrokerCalls.ts"
+ ],
+ "source": "News feeds in newsSentimentService.ts and five Google News searches.",
+ "training_use": "caution",
+ "scoring": {
+  "verdict": "not_applicable",
+  "reason": "Ungraded. MoneyControl broker BUY calls lost to the universe (-1.22% over 20 sessions, AF-20261026-72)."
+ },
+ "caveats": [
+  "Grade from first_seen_at, never published_at.",
+  "Collection starts 2026-12-26; there is no history.",
+  "Headlines select what gets published, so coverage differs by broker."
+ ],
+ "columns": {
+  "id": {
+   "meaning": "Hash of stock, broker, rating, target and publication time.",
+   "unit": "text",
+   "terminology": "row id",
+   "reference": null,
+   "caveat": null
+  },
+  "symbol": {
+   "meaning": "NSE symbol; NULL when the named stock could not be placed (usually a new listing).",
+   "unit": "text",
+   "terminology": "NSE symbol",
+   "reference": null,
+   "caveat": null
+  },
+  "stock_name": {
+   "meaning": "Stock as named in the headline, when the headline names one.",
+   "unit": "text",
+   "terminology": "company name",
+   "reference": null,
+   "caveat": null
+  },
+  "broker": {
+   "meaning": "Broker making the call; NULL when the headline does not say.",
+   "unit": "text",
+   "terminology": "broker",
+   "reference": null,
+   "caveat": null
+  },
+  "action": {
+   "meaning": "BUY, HOLD or SELL as stated; UNRATED when only a target or upside is given.",
+   "unit": "text",
+   "terminology": "recommendation",
+   "reference": null,
+   "caveat": null
+  },
+  "target_price": {
+   "meaning": "Target price, only for a headline about one stock and one broker.",
+   "unit": "INR",
+   "terminology": "target",
+   "reference": null,
+   "caveat": null
+  },
+  "upside_pct": {
+   "meaning": "Upside the headline states. Not computed.",
+   "unit": "percent",
+   "terminology": "upside",
+   "reference": null,
+   "caveat": null
+  },
+  "headline": {
+   "meaning": "Headline text.",
+   "unit": "text",
+   "terminology": "title",
+   "reference": null,
+   "caveat": null
+  },
+  "publisher": {
+   "meaning": "Site that published it (Google News items only).",
+   "unit": "text",
+   "terminology": "publisher",
+   "reference": null,
+   "caveat": null
+  },
+  "feed": {
+   "meaning": "Which feed or search found it.",
+   "unit": "text",
+   "terminology": "provenance",
+   "reference": null,
+   "caveat": null
+  },
+  "url": {
+   "meaning": "Article link.",
+   "unit": "text",
+   "terminology": "URL",
+   "reference": null,
+   "caveat": null
+  },
+  "published_at": {
+   "meaning": "Publication time given by the feed.",
+   "unit": "timestamp",
+   "terminology": "publish time",
+   "reference": null,
+   "caveat": null
+  },
+  "first_seen_at": {
+   "meaning": "When this platform first saw it. The earliest time a trade could use it.",
+   "unit": "timestamp",
+   "terminology": "first seen time",
+   "reference": null,
+   "caveat": null
+  }
+ }
+}

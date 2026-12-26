@@ -13463,3 +13463,9 @@ PR 174 took `strategy-optimizer` and `backtest-optimizer` off the schedule but l
 - Three live models were trained before the leak fixes of 2026-12-25: `confluence_ml` 440, ensemble 437 and exit policy 453. `model_promotion.TRAINING_LEAK_FIXED_AT` holds the fix times; a model trained earlier no longer blocks a retrain that beats chance (AF-20261225-21, -22).
 - Until its replacement, the breakout probability is left blank. The ensemble keeps scoring until its Sunday retrain, because its score is neutralised to 50 in the ranking.
 - The ensemble was held by a pooled realized-edge reading, not by an inflated CV score.
+
+## 2026-12-26 (Claude, cloud) - broker calls: repeats removed, headlines stored
+
+- MoneyControl shows a stock's newest broker call on the rows of other brokers that covered it earlier. `mc_broker_reco_fetcher.own_calls` keeps the row whose heading carries the served target (AF-20261226-01).
+- `news_broker_calls` stores broker calls read from headlines, with first-seen time, for a later grade of brokers MoneyControl lacks (AF-20261226-02). Not scored. The owner's n8n alerts keep running beside it.
+- The October grade of broker calls used the repeated rows and is owed a re-run (AF-20261226-03).

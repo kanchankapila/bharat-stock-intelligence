@@ -28,6 +28,7 @@ import { fetchGlobalMarketData } from './globalMarketService';
 import { runPython } from './pythonRunner';
 import {
   buildAliasIndex, extractSymbolsByName, companyAliases, NEWS_ALIAS_OVERRIDES, type AliasEntry, isOrdinaryWord } from './newsEntityTagger';
+import { BROKER_CALL_SEARCHES, saveBrokerCalls, type HeadlineItem } from './newsBrokerCalls';
 import { resolveMoneycontrolSymbol, getStockMapping } from './stockMapping';
 import { fetchMcStockNews, fetchMcEarningsNews, fetchMcDealsNews } from './mcApiService';
 
@@ -86,6 +87,7 @@ interface NewsSource {
   url: string;
   type: 'INDIAN' | 'GLOBAL';
   timeout?: number;
+  userAgent?: string;
 }
 
 const NEWS_SOURCES: NewsSource[] = [
@@ -103,6 +105,9 @@ const NEWS_SOURCES: NewsSource[] = [
   // fit the flat 15-min NEWS_SOURCES cadence same as the sources they replace.
   { name: 'ET Top Stories', url: 'https://economictimes.indiatimes.com/rssfeedstopstories.cms', type: 'INDIAN' }, // MoneyControl Latest replacement
   { name: 'ET Stocks in News', url: 'https://economictimes.indiatimes.com/markets/stocks/rssfeeds/2146843.cms', type: 'INDIAN' }, // MoneyControl Buzzing Stocks replacement
+  // Added 2026-12-26. Business Standard answers 403 to the default header here and 200 to a plain feed-reader one.
+  { name: 'Business Standard Markets', url: 'https://www.business-standard.com/rss/markets-106.rss', type: 'INDIAN', userAgent: 'Mozilla/5.0 (compatible; personal-feed-reader/1.0)' },
+  { name: 'ET Stock Ideas', url: 'https://economictimes.indiatimes.com/markets/stocks/rssfeeds/2146842.cms', type: 'INDIAN' },
   { name: 'CNBC TV18 Business', url: 'https://www.cnbctv18.com/commonfeeds/v1/cne/rss/business.xml', type: 'INDIAN' }, // MoneyControl Markets/Business replacement
   // Global sources — verified working June 2026
   { name: 'Financial Times', url: 'https://www.ft.com/rss/home/uk', type: 'GLOBAL', timeout: 8000 },
@@ -111,7 +116,6 @@ const NEWS_SOURCES: NewsSource[] = [
   { name: 'MarketWatch Top Stories', url: 'https://feeds.content.dowjones.io/public/rss/mw_topstories', type: 'GLOBAL', timeout: 8000 },
   // Dead as of June 2026 — removed:
   // Economic Times markets/economy RSS (return HTML not XML)
-  // Business Standard RSS (403 Forbidden)
   // NDTV Profit feedburner (403 Forbidden)
   // Financial Express markets feed (returns HTML)
   // Yahoo Finance India RSS (500 Internal Server Error)
@@ -198,7 +202,7 @@ const SECTOR_KEYWORDS: Record<string, string> = {
 // ─── RSS XML Parser ───────────────────────────────────────────────────────────
 
 /** `key`: a provider's stable per-item id, used for the row id instead of `link` when the link is not item-specific. */
-interface RawNewsItem { title: string; link: string; pubDate: string; description: string; key?: string }
+interface RawNewsItem { title: string; link: string; pubDate: string; description: string; key?: string; publisher?: string }
 
 function stripHtml(html: string): string {
   return html.replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<')
@@ -231,7 +235,8 @@ function parseRSS(xml: string): RawNewsItem[] {
     const link        = extractCdata(block, 'link') || extractCdata(block, 'guid');
     const pubDate     = extractCdata(block, 'pubDate') || extractCdata(block, 'dc:date');
     const description = extractCdata(block, 'description') || extractCdata(block, 'content:encoded');
-    if (title) items.push({ title, link, pubDate, description });
+    const publisher   = stripHtml(/<source\b[^>]*>([\s\S]*?)<\/source>/i.exec(block)?.[1] ?? '') || undefined;
+    if (title) items.push({ title, link, pubDate, description, publisher });
   }
   return items;
 }
@@ -292,6 +297,11 @@ function extractSymbols(text: string): string[] {
   return extractSymbolsByName(text, _aliasIndex ?? []);
 }
 
+// Short forms that are safe in a broker headline but too loose for every article.
+const BROKER_CALL_ALIASES: Record<string, string[]> = {
+  ...NEWS_ALIAS_OVERRIDES, HAL: ['HAL'], AUBANK: ['AU Bank'], DRREDDY: ["Dr. Reddy's"],
+};
+let _brokerCallIndex: AliasEntry[] | null = null;
 let _aliasIndex: AliasEntry[] | null = null;
 async function ensureNSESymbols(): Promise<void> {
   if (_aliasIndex) return;
@@ -301,6 +311,7 @@ async function ensureNSESymbols(): Promise<void> {
       ['ACTIVE'],
     ) as { symbol: string; name: string }[];
     _aliasIndex = buildAliasIndex(rows, NEWS_ALIAS_OVERRIDES);
+    _brokerCallIndex = buildAliasIndex(rows, BROKER_CALL_ALIASES);
   } catch {
     _aliasIndex = [];
   }
@@ -314,7 +325,7 @@ async function fetchSource(source: NewsSource): Promise<RawNewsItem[]> {
     const timer = setTimeout(() => controller.abort(), source.timeout ?? 10000);
     const res = await fetch(source.url, {
       signal: controller.signal,
-      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; BharatStock/1.0; +https://github.com)' },
+      headers: { 'User-Agent': source.userAgent ?? 'Mozilla/5.0 (compatible; BharatStock/1.0; +https://github.com)' },
     });
     clearTimeout(timer);
     if (!res.ok) return [];
@@ -1045,6 +1056,8 @@ export async function runNewsSentimentCycle(): Promise<{
   const legacyRows = new Map<string, unknown[]>();
   let fetched = 0;
 
+  const headlines: HeadlineItem[] = [];
+
   // Fetch all sources in parallel (max 4 concurrent)
   const batchSize = 4;
   for (let i = 0; i < NEWS_SOURCES.length; i += batchSize) {
@@ -1058,12 +1071,22 @@ export async function runNewsSentimentCycle(): Promise<{
       for (const raw of items.slice(0, 30)) {
         processNewsItem(raw, src.name, src.type, sentRows, legacyRows);
       }
+      if (src.type === 'INDIAN') headlines.push(...items.map(raw => ({ ...raw, feed: src.name })));
     }
   }
 
   const inserted = sentRows.size;
 
   await persistNewsRows(sentRows, legacyRows);
+
+  try {
+    const searches = await Promise.all(BROKER_CALL_SEARCHES.map(async src =>
+      (await fetchSource(src)).map(raw => ({ ...raw, feed: src.name }))));
+    const added = await saveBrokerCalls([...headlines, ...searches.flat()], _brokerCallIndex ?? []);
+    console.log(`[SENTIMENT] Broker calls: ${added} new`);
+  } catch (err) {
+    console.error('[SENTIMENT] Broker calls not saved:', err);
+  }
 
   await enrichPendingFinBERT();
 

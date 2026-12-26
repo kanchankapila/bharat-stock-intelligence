@@ -929,6 +929,8 @@ const TABLE_FRESHNESS_CHECKS: TableFreshnessConfig[] = [
   // and tl-financial-quality-freshness) instead of the daily 5/10 default.
   { id: 'nse-stocks-index-flags-freshness', label: 'nse_stocks index membership flags (Nifty50/100/200/Midcap150/Smallcap250)',
     category: 'reference', critical: false, table: 'nse_stocks', dateColumn: 'index_flags_updated_at', warnDays: 10, failDays: 16 },
+  { id: 'news-broker-calls-freshness', label: 'news_broker_calls (broker calls read from headlines)',
+    category: 'reference', critical: false, table: 'news_broker_calls', dateColumn: 'first_seen_at', warnDays: 5, failDays: 10 },
   { id: 'mc-broker-reco-freshness', label: 'mc_broker_reco',
     category: 'reference', critical: false, table: 'mc_broker_reco', dateColumn: 'fetched_at', warnDays: 5, failDays: 10 },
   // Found 2026-08-13 (data-coverage-audit): moneycontrol_fetcher.py writes this (analyst
