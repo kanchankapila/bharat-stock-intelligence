@@ -1,0 +1,22 @@
+   B1 filter todayGapUP: empty in 29% of 104 decision captures
+   B1 filter todayStockOpenHigh: empty in 29% of 104 decision captures
+   B1 filter orb5minHigh: empty in 99% of 104 decision captures
+B1 timing: flagged trades, s_T - s_D: n 72 | mean +0.0305 t +0.39 | halves +0.0912 / -0.0303 | BAR FAIL
+   all covered trades: s_T +0.2107% (t +2.37) | s_D +0.1735% (t +2.40) | trades 9820, flagged 54.3%, forced to 15:00 93.4% | sessions 72 | ADOPT FAIL
+B1 (ADT>=10cr, reported only): n 72 | mean +0.0378 t +0.47 | halves +0.1323 / -0.0568 | BAR FAIL
+   all covered trades: s_T +0.2144% (t +2.39) | s_D +0.1736% (t +2.37) | trades 8305, flagged 54.1%, forced to 15:00 93.5% | sessions 72
+   B2 filter todayGapUP: empty in 30% of 112 decision captures
+   B2 filter todayStockOpenHigh: empty in 30% of 112 decision captures
+   B2 filter orb5minHigh: empty in 38% of 112 decision captures
+   B2 filter range52WeekHigh: empty in 100% of 112 decision captures
+   B2 filter higherHighHigherLow: empty in 30% of 112 decision captures
+   B2 filter todayGapDown: empty in 30% of 112 decision captures
+   B2 filter todayStockOpenLow: empty in 31% of 112 decision captures
+   B2 filter orb5minLow: empty in 33% of 112 decision captures
+   B2 filter range52WeekLow: empty in 100% of 112 decision captures
+   B2 filter lowerHighLowerLow: empty in 30% of 112 decision captures
+B2-H1 residual IC (beyond the day's own return): n 74 | mean -0.0174 t -2.40 | halves -0.0283 / -0.0066 | BAR PASS
+   weakness book: gross excess +0.051% net -0.129% (t -4.34) days 74 | WINNING FAIL | context: raw-score IC -0.0314, all-session residual IC -0.0174
+B2-H5 residual IC (beyond the day's own return): n 15 | mean -0.0141 t -0.74 | halves -0.0117 / -0.0162 | BAR FAIL
+   weakness book: gross excess +0.086% net -0.134% (t -1.20) days 15 | WINNING FAIL | context: raw-score IC -0.0119, all-session residual IC -0.0082
+   context: day's own return vs H1 IC -0.0384 (t -3.21)
