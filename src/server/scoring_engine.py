@@ -25,7 +25,7 @@ REC_LOG_HORIZON_SESSIONS = {'intraday': 1, 'long_term': 15}
 # +0.24 at h5, -0.20 at h15, both insignificant) -- see measurement.md. Re-enable only with a fresh
 # prior learned on cost-aware labels that clears the same test.
 SIGNAL_TYPE_PRIOR_WEIGHT = 0.0
-from indian_market_costs import round_trip_cost_bps, equity_trade_type_for_timeframe, participation_from_adt
+from indian_market_costs import round_to_tick, round_trip_cost_bps, equity_trade_type_for_timeframe, participation_from_adt
 
 
 # ── Pure functions: regime-edge-adjusted ML win_probability consumption ────────
@@ -1391,8 +1391,8 @@ class AlphaQuantScoringEngine:
                 # Scaled profit-taking ladder: each further target extends the same excess-
                 # over-entry move again (target_1's own excess, doubled/tripled), not a new
                 # ATR multiplier constant -- avoids inventing a second barrier formula.
-                target_2 = round(entry_price + 2 * (target_1 - entry_price), 2)
-                target_3 = round(entry_price + 3 * (target_1 - entry_price), 2)
+                target_2 = round_to_tick(entry_price + 2 * (target_1 - entry_price))
+                target_3 = round_to_tick(entry_price + 3 * (target_1 - entry_price))
 
             # Cost-adjusted expected return: subtract round-trip cost from target
             round_trip_cost_pct = cost_map.get(r['symbol'])

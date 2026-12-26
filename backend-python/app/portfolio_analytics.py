@@ -4,6 +4,7 @@ import pandas as pd
 import yfinance as yf
 from sqlalchemy import text
 from db_compat import get_engine
+from risk_free_rate import get_risk_free_annual
 from pydantic import BaseModel
 from typing import List, Dict
 
@@ -47,7 +48,7 @@ def analyze_portfolio(req: PortfolioRequest):
     price_data = {}
     with engine.connect() as conn:
         for sym in symbols:
-            query = text("SELECT date, close FROM stock_ohlcv WHERE symbol = :sym AND date >= :start ORDER BY date ASC")
+            query = text("SELECT date, close FROM stock_ohlcv WHERE symbol = :sym AND date >= :start AND COALESCE(is_suspect, 0) = 0 ORDER BY date ASC")
             df = pd.read_sql(query, conn, params={"sym": sym, "start": one_year_ago})
             if not df.empty:
                 df.set_index('date', inplace=True)
@@ -55,6 +56,12 @@ def analyze_portfolio(req: PortfolioRequest):
 
     if not price_data:
         return {"error": "No historical data found for the given symbols."}
+
+    # A holding with no history cannot be measured: report it, and spread its weight over the rest.
+    excluded = [s for s in symbols if s not in price_data]
+    weights = np.array([w for s, w in zip(symbols, weights) if s in price_data])
+    weights = weights / weights.sum()
+    symbols = [s for s in symbols if s in price_data]
 
     prices_df = pd.DataFrame(price_data).dropna()
     
@@ -103,9 +110,7 @@ def analyze_portfolio(req: PortfolioRequest):
     # Annualized volatility
     annualized_vol = port_returns.std() * np.sqrt(252)
     
-    # Sharpe Ratio (assuming 7% risk free rate in India)
-    risk_free_rate = 0.07
-    sharpe_ratio = (annualized_return - risk_free_rate) / annualized_vol if annualized_vol > 0 else 0
+    sharpe_ratio = (annualized_return - get_risk_free_annual()) / annualized_vol if annualized_vol > 0 else 0
 
     # Value at Risk (95% confidence, historical)
     var_95 = np.percentile(port_returns, 5)
@@ -117,5 +122,6 @@ def analyze_portfolio(req: PortfolioRequest):
         "beta": round(portfolio_beta, 2),
         "var_95": round(var_95, 4),
         "correlation_matrix": corr_matrix,
-        "individual_betas": betas
+        "individual_betas": betas,
+        "excluded_symbols": excluded,
     }

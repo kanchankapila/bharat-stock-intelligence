@@ -14,7 +14,7 @@ from datetime import date, datetime, timedelta, timezone
 from core_universe import refresh_core_universe
 from db_compat import connect
 import as_of
-from indian_market_costs import round_trip_cost_bps, equity_trade_type_for_timeframe, participation_from_adt
+from indian_market_costs import round_to_tick, round_trip_cost_bps, equity_trade_type_for_timeframe, participation_from_adt
 
 CSV_PATH         = Path(__file__).parent.parent.parent / 'screener_scoring_v2.csv'
 CORRECTIONS_PATH = Path(__file__).parent.parent.parent / 'screener_corrections.csv'
@@ -2924,7 +2924,7 @@ class UnifiedRanker:
             ep = float(row['entry_price'])
             sl = float(row['stop_loss']) if row['stop_loss'] is not None else None
             t1 = float(row['target_1']) if row['target_1'] is not None else None
-            lo, hi = round(ep * 0.99, 2), round(ep * 1.01, 2)
+            lo, hi = round_to_tick(ep * 0.99), round_to_tick(ep * 1.01)
             rr = long_geometry_rr(hi, sl, t1)
             if (sl < lo and t1 > hi and rr is not None and rr >= 1.0
                     and plan_is_current(last_close, sl, t1)):
@@ -2956,7 +2956,7 @@ class UnifiedRanker:
             ep = float(row['entry'])
             sl = float(row['stopLoss']) if row['stopLoss'] is not None else None
             t1 = float(row['target']) if row['target'] is not None else None
-            lo, hi = round(ep * 0.99, 2), round(ep * 1.01, 2)
+            lo, hi = round_to_tick(ep * 0.99), round_to_tick(ep * 1.01)
             rr = long_geometry_rr(hi, sl, t1)
             if (sl < lo and t1 > hi and rr is not None and rr >= 1.0
                     and plan_is_current(last_close, sl, t1)):

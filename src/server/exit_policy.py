@@ -29,6 +29,7 @@ import numpy as np
 import pandas as pd
 
 from db_compat import connect, read_df
+from indian_market_costs import round_to_tick
 from ml_ensemble import build_features, full_feature_train_sql
 from as_of import as_of_join_sql
 from model_promotion import (decide_promotion_with_nan_guard, rejections_since,
@@ -81,10 +82,10 @@ def suggest_levels(entry: float, pred_mfe_pct: float, pred_mae_pct: float,
 
     target = entry × (1 + MFE × capture/100); stop = entry × (1 + MAE × buffer/100). MAE is
     negative for a long, so the stop sits below entry. Capture<1 books before the high;
-    buffer>1 keeps the stop outside expected noise. Returns prices rounded to 2dp."""
+    buffer>1 keeps the stop outside expected noise. Returns prices on the NSE tick grid."""
     target = entry * (1 + (pred_mfe_pct * mfe_capture) / 100.0)
     stop   = entry * (1 + (pred_mae_pct * mae_buffer) / 100.0)
-    return round(target, 2), round(stop, 2)
+    return round_to_tick(target), round_to_tick(stop)
 
 
 # 2026-08-29: signal_excursions has no retention/window at all -- it grew to 393K qualifying

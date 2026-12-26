@@ -85,30 +85,25 @@ def _macd(closes: list[float]) -> tuple[float | None, float | None]:
 
 
 def _adx(rows: list[dict], period: int = 14) -> float | None:
-    if len(rows) < period + 2:
+    """Wilder ADX, as technicalSignalsService.computeADX: the column has one definition (AF-20261227-10)."""
+    if len(rows) < period * 2 + 1:
         return None
-    trs, pdms, ndms = [], [], []
-    for i in range(1, len(rows)):
-        h, l, c_prev = rows[i]['high'], rows[i]['low'], rows[i-1]['close']
-        tr = max(h - l, abs(h - c_prev), abs(l - c_prev))
-        pdm = max(h - rows[i-1]['high'], 0)
-        ndm = max(rows[i-1]['low'] - l, 0)
-        if pdm < ndm:
-            pdm = 0
-        elif ndm < pdm:
-            ndm = 0
-        trs.append(tr)
-        pdms.append(pdm)
-        ndms.append(ndm)
-    if len(trs) < period:
-        return None
-    atr = sum(trs[-period:]) / period
-    if atr == 0:
-        return None
-    pdi = 100 * sum(pdms[-period:]) / period / atr
-    ndi = 100 * sum(ndms[-period:]) / period / atr
-    dx = 100 * abs(pdi - ndi) / (pdi + ndi) if (pdi + ndi) > 0 else 0
-    return round(dx, 2)
+    moves = []
+    for prev, cur in zip(rows, rows[1:]):
+        up, down = cur['high'] - prev['high'], prev['low'] - cur['low']
+        tr = max(cur['high'] - cur['low'], abs(cur['high'] - prev['close']), abs(cur['low'] - prev['close']))
+        moves.append((tr, up if up > down and up > 0 else 0, down if down > up and down > 0 else 0))
+    sums = [sum(m[k] for m in moves[:period]) for k in range(3)]
+    dx = []
+    for i in range(period - 1, len(moves)):
+        if i >= period:
+            sums = [s - s / period + m for s, m in zip(sums, moves[i])]
+        di = sums[1] + sums[2]
+        dx.append(100 * abs(sums[1] - sums[2]) / di if di > 0 else 0)
+    adx = sum(dx[:period]) / period
+    for x in dx[period:]:
+        adx = (adx * (period - 1) + x) / period
+    return round(adx, 2)
 
 
 def _bb_width(closes: list[float], period: int = 20) -> float | None:

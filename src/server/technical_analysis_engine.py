@@ -10,6 +10,7 @@ import numpy as np
 
 from db_compat import get_engine
 from as_of import logical_write_floor
+from indian_market_costs import round_to_tick
 import sys
 
 
@@ -36,8 +37,8 @@ def compute_atr_barriers(price, atr, direction,
     stop_frac = min(max(stop_mult * atr_frac, STOP_PCT_FLOOR), STOP_PCT_CAP)
     target_frac = min(max(target_mult * atr_frac, TARGET_PCT_FLOOR), TARGET_PCT_CAP)
     if direction == 'long':
-        return round(price * (1 + target_frac), 2), round(price * (1 - stop_frac), 2)
-    return round(price * (1 - target_frac), 2), round(price * (1 + stop_frac), 2)
+        return round_to_tick(price * (1 + target_frac)), round_to_tick(price * (1 - stop_frac))
+    return round_to_tick(price * (1 - target_frac)), round_to_tick(price * (1 + stop_frac))
 
 
 def trade_levels(trend, rsi, price, atr):
@@ -50,7 +51,7 @@ def trade_levels(trend, rsi, price, atr):
         direction = 'short'
     else:
         direction = 'short' if rsi > 65 else 'long'
-    entry = round(price * (1.005 if direction == 'long' else 0.995), 2) if trend != "Neutral" else price
+    entry = round_to_tick(price * (1.005 if direction == 'long' else 0.995)) if trend != "Neutral" else price
     target, stop = compute_atr_barriers(price, atr, direction)
     return entry, target, stop
 

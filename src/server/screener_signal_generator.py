@@ -21,6 +21,7 @@ import json
 import datetime
 from collections import defaultdict
 from db_compat import connect
+from indian_market_costs import round_to_tick
 import sys
 
 TODAY = datetime.date.today().isoformat()
@@ -183,8 +184,8 @@ def generate_signals(con, qualifying: dict, entries: dict) -> int:
             pass
 
         if not target_price or not stop_loss:
-            target_price = round(price * 1.05, 2)
-            stop_loss    = round(price * 0.975, 2)
+            target_price = round_to_tick(price * 1.05)
+            stop_loss    = round_to_tick(price * 0.975)
 
         reasoning = (
             f"Screener surfacing: {len(screener_keys)} high-performing bullish screeners "

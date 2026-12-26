@@ -113,7 +113,7 @@ def run(symbol: Optional[str] = None, window_days: int = WINDOW_LONG, test: bool
 
     # Load Nifty benchmark
     nifty_df = read_df(
-        "SELECT date, close FROM stock_ohlcv WHERE symbol=? ORDER BY date ASC",
+        "SELECT date, close FROM stock_ohlcv WHERE symbol=? AND COALESCE(is_suspect,0)=0 ORDER BY date ASC",
         (NIFTY_SYMBOL,)
     )
     if nifty_df.empty:
@@ -131,12 +131,12 @@ def run(symbol: Optional[str] = None, window_days: int = WINDOW_LONG, test: bool
                 - datetime.timedelta(days=int(window_days * 2.2))).isoformat()
     if symbol:
         ohlcv_df = read_df(
-            "SELECT symbol, date, close FROM stock_ohlcv WHERE symbol=? AND close>0 AND date >= ? ORDER BY date ASC",
+            "SELECT symbol, date, close FROM stock_ohlcv WHERE symbol=? AND close>0 AND COALESCE(is_suspect,0)=0 AND date >= ? ORDER BY date ASC",
             (symbol, min_date)
         )
     else:
         ohlcv_df = read_df(
-            "SELECT symbol, date, close FROM stock_ohlcv WHERE symbol != ? AND close>0 AND date >= ? ORDER BY symbol, date ASC",
+            "SELECT symbol, date, close FROM stock_ohlcv WHERE symbol != ? AND close>0 AND COALESCE(is_suspect,0)=0 AND date >= ? ORDER BY symbol, date ASC",
             (NIFTY_SYMBOL, min_date)
         )
 
@@ -188,8 +188,7 @@ def run(symbol: Optional[str] = None, window_days: int = WINDOW_LONG, test: bool
         try:
             conn.executemany(
                 """UPDATE quant_scores
-                   SET beta_1y=?, beta_6m=?, sortino_ratio=?, var_95=?,
-                       last_computed=CURRENT_TIMESTAMP
+                   SET beta_1y=?, beta_6m=?, sortino_ratio=?, var_95=?
                    WHERE symbol=?""",
                 update_rows
             )

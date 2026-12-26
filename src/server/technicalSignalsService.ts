@@ -1905,7 +1905,7 @@ export async function computeSignalTypeStats(): Promise<{ updated: number }> {
            ts.nifty_regime
     FROM signal_outcomes so
     LEFT JOIN technical_signals ts ON ts.symbol = so.symbol AND so.signal_date = ts.date
-    WHERE so.outcome IN ('WIN', 'LOSS', 'NEUTRAL') AND so.signal_source = 'technical'
+    WHERE so.outcome IN ('WIN', 'LOSS', 'NEUTRAL', 'STOP_LOSS') AND so.signal_source = 'technical'
   `) as {
     symbol: string; horizon_days: number; return_pct: number;
     outcome: string; signals_json: string; nifty_regime: string | null;
@@ -1920,7 +1920,7 @@ export async function computeSignalTypeStats(): Promise<{ updated: number }> {
     const regime = o.nifty_regime ?? 'ALL';
 
     for (const sig of sigs) {
-      for (const reg of ['ALL', regime]) {
+      for (const reg of new Set(['ALL', regime])) {
         const key = `${sig.type}|${o.horizon_days}|${reg}`;
         if (!statsMap.has(key)) statsMap.set(key, { wins: 0, total: 0, returns: [] });
         const acc = statsMap.get(key)!;
@@ -1969,6 +1969,9 @@ export async function computeSignalTypeStats(): Promise<{ updated: number }> {
       await tx.run(historySql, [snapshotDate, sigType, parseInt(horizon), regime, acc.total, acc.wins, avg, median, winRate]);
       updated++;
     }
+    // CURRENT_TIMESTAMP is the transaction's start, so rows this run wrote are equal to it, never below it.
+    // The dated history table keeps what is removed here.
+    if (updated > 0) await tx.run(`DELETE FROM signal_type_stats WHERE last_computed < CURRENT_TIMESTAMP`);
   });
 
   return { updated };

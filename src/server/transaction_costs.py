@@ -13,44 +13,48 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Optional
 
+from indian_market_costs import BROKERAGE_RATES, EXCHANGE_TXN_CHARGES, GST_RATE, SEBI_TURNOVER_FEE, STAMP_DUTY_RATES, STT_RATES
+
 
 @dataclass
 class CostParameters:
     """Configurable transaction cost parameters for Indian markets.
 
     All rates are expressed as decimals (e.g., 0.001 = 0.1%).
-    Defaults reflect current NSE equity delivery rates (2026).
+    Statutory defaults come from indian_market_costs, the one maintained rate table.
     """
     # Securities Transaction Tax
-    stt_delivery_buy: float = 0.001       # 0.1% on buy side (delivery)
-    stt_delivery_sell: float = 0.001      # 0.1% on sell side (delivery)
+    stt_delivery_buy: float = STT_RATES["equity", "delivery"]       # 0.1% on buy side (delivery)
+    stt_delivery_sell: float = STT_RATES["equity", "delivery"]      # 0.1% on sell side (delivery)
     stt_intraday_buy: float = 0.0         # No STT on buy (intraday)
-    stt_intraday_sell: float = 0.00025    # 0.025% on sell side (intraday)
-    stt_futures_sell: float = 0.0002      # 0.02% on sell side (futures)
-    stt_options_sell: float = 0.000625    # 0.0625% on sell side (options, notional)
+    stt_intraday_sell: float = STT_RATES["equity", "intraday"]  # on sell side (intraday)
+    stt_futures_sell: float = STT_RATES["futures", "intraday"]  # on sell side (futures)
+    stt_options_sell: float = STT_RATES["options", "intraday"]  # on sell side (options, premium)
 
     # Exchange Transaction Charges
-    nse_exchange_buy: float = 0.0000322   # 0.00322% on buy side
-    nse_exchange_sell: float = 0.0000322  # 0.00322% on sell side
+    nse_exchange_buy: float = EXCHANGE_TXN_CHARGES["equity"]
+    nse_exchange_sell: float = EXCHANGE_TXN_CHARGES["equity"]
+    nse_exchange_futures: float = EXCHANGE_TXN_CHARGES["futures"]
+    nse_exchange_options: float = EXCHANGE_TXN_CHARGES["options"]  # on premium
 
     # SEBI Turnover Fees
-    sebi_fee: float = 0.000001            # 0.0001% per side
+    sebi_fee: float = SEBI_TURNOVER_FEE  # 0.0001% per side
 
     # GST (on brokerage + exchange charges)
-    gst_rate: float = 0.18                # 18%
+    gst_rate: float = GST_RATE
 
-    # Stamp Duty
-    stamp_duty_buy: float = 0.00015       # 0.015% on buy side (delivery)
+    # Stamp Duty (buyer pays, on every product)
+    stamp_duty_buy: float = STAMP_DUTY_RATES["equity", "delivery"]  # on buy side (delivery)
     stamp_duty_sell: float = 0.0000       # No stamp duty on sell (delivery)
-    stamp_duty_intraday: float = 0.00003  # 0.003% on intraday
-    stamp_duty_futures: float = 0.00002   # 0.002% on futures
-    stamp_duty_options: float = 0.00003   # 0.003% on options
+    stamp_duty_intraday: float = STAMP_DUTY_RATES["equity", "intraday"]
+    stamp_duty_futures: float = STAMP_DUTY_RATES["futures", "intraday"]
+    stamp_duty_options: float = STAMP_DUTY_RATES["options", "intraday"]
 
     # Brokerage (discount broker typical)
-    brokerage_delivery: float = 0.0       # Zero for delivery
-    brokerage_intraday: float = 0.0002    # 0.02% or flat per order
-    brokerage_futures: float = 0.0002     # 0.02% per side
-    brokerage_options: float = 0.0        # Flat per order typically
+    brokerage_delivery: float = BROKERAGE_RATES["equity", "delivery"]
+    brokerage_intraday: float = BROKERAGE_RATES["equity", "intraday"]
+    brokerage_futures: float = BROKERAGE_RATES["futures", "intraday"]
+    brokerage_options: float = BROKERAGE_RATES["options", "intraday"]
 
     # Slippage model
     base_slippage: float = 0.0005         # 5 bps base
@@ -131,7 +135,12 @@ def calculate_indian_costs(
         stt = turnover * (p.stt_intraday_sell if not is_buy else 0.0)
 
     # Exchange charges
-    exchange = turnover * (p.nse_exchange_buy if is_buy else p.nse_exchange_sell)
+    if is_options:
+        exchange = turnover * p.nse_exchange_options
+    elif is_futures:
+        exchange = turnover * p.nse_exchange_futures
+    else:
+        exchange = turnover * (p.nse_exchange_buy if is_buy else p.nse_exchange_sell)
 
     # SEBI fees
     sebi = turnover * p.sebi_fee
@@ -155,11 +164,11 @@ def calculate_indian_costs(
     if is_delivery:
         stamp = turnover * (p.stamp_duty_buy if is_buy else p.stamp_duty_sell)
     elif is_futures:
-        stamp = turnover * p.stamp_duty_futures
+        stamp = turnover * p.stamp_duty_futures if is_buy else 0.0
     elif is_options:
-        stamp = turnover * p.stamp_duty_options
+        stamp = turnover * p.stamp_duty_options if is_buy else 0.0
     else:
-        stamp = turnover * p.stamp_duty_intraday
+        stamp = turnover * p.stamp_duty_intraday if is_buy else 0.0
 
     # Slippage (participation-rate sensitive)
     slippage = turnover * p.base_slippage * (1 + participation_rate * p.participation_sensitivity)

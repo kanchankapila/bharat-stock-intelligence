@@ -4302,7 +4302,7 @@ def incremental_update(n_days: int = 3, n_rounds: int = 20, dry_run: bool = Fals
         )
     else:
         q = q.format(label_select="so.outcome", label_join="",
-                     label_where="so.outcome IN ('WIN','LOSS')",
+                     label_where="so.outcome IN ('WIN','LOSS','STOP_LOSS')",
                      vol_rank_select="")
     df = read_df(q, (cutoff,))
     # Need enough rows for both a real incremental-training slice AND a held-out gate slice --

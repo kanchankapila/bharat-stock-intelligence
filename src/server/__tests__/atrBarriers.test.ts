@@ -92,3 +92,19 @@ describe('getAtrBarriers as-of bound', () => {
     await dbExec("DELETE FROM stock_ohlcv WHERE symbol = 'ASOFTEST'");
   });
 });
+
+// AF-20261227-12: above Rs 250 a price rounded to the paisa is usually one NSE rejects.
+describe('price levels sit on the NSE tick grid', () => {
+  it('matches round_to_tick in technical_analysis_engine.py', async () => {
+    const { roundToTick } = await import('../atrBarriers');
+    expect([123.456, 612.37, 1234.57, 7321.3, 15432.4, 88123].map(roundToTick))
+      .toEqual([123.46, 612.35, 1234.6, 7321.5, 15432, 88125]);
+    expect(atrBarriers(1351, 27.3, 'long')).toEqual({ targetPrice: 1419.3, stopLoss: 1310.1 });
+  });
+  it('the confluence trade setup uses it', async () => {
+    const { buildTradeSetup } = await import('../confluenceEngine');
+    const { roundToTick } = await import('../atrBarriers');
+    const { riskReward, ...levels } = buildTradeSetup(1351.37, 27.31, 70, 'SWING');
+    for (const v of Object.values(levels)) expect(v).toBe(roundToTick(v));
+  });
+});

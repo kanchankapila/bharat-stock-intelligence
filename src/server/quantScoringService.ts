@@ -20,10 +20,11 @@
 import { Worker } from 'worker_threads';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { dbGet, dbAll, dbRun, dbTransaction } from './dbAsync';
+import { dbGet, dbAll, dbRun, dbTransaction, type DbTx } from './dbAsync';
 import { getRiskFreeAnnual } from './riskFreeRate';
 
 const MIN_DAYS  = 240; // require ~1 full trading year
+const MAX_RETIRE_SHARE = 0.2;
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -281,6 +282,19 @@ export async function snapshotQuantScores(): Promise<number> {
   return n;
 }
 
+/** Deletes the rows this run did not write: a symbol that stops qualifying otherwise keeps its
+ *  last scores for ever, and every reader treats them as current. Call it inside the transaction that
+ *  wrote the batch, where CURRENT_TIMESTAMP is the stamp those rows carry. */
+export async function retireUnwrittenQuantScores(tx: DbTx): Promise<number> {
+  const unwritten = 'last_computed IS DISTINCT FROM CURRENT_TIMESTAMP';
+  const n = await tx.get(`SELECT COUNT(*) AS total, COUNT(*) FILTER (WHERE ${unwritten}) AS old FROM quant_scores`) as any;
+  if (Number(n.old) > MAX_RETIRE_SHARE * Number(n.total)) {
+    console.warn(`[QUANT] ${n.old} of ${n.total} rows were not rewritten; kept them, the price load looks short`);
+    return 0;
+  }
+  return (await tx.run(`DELETE FROM quant_scores WHERE ${unwritten}`)).changes;
+}
+
 export async function runQuantScoring(): Promise<void> {
   if (scoringProgress.isRunning) {
     console.warn('[QUANT] Already running — skipping');
@@ -308,7 +322,9 @@ export async function runQuantScoring(): Promise<void> {
 
     const allRows = await dbAll(
       `SELECT symbol, date, close, volume FROM stock_ohlcv
-       WHERE close > 0 AND date >= ? ORDER BY symbol, date ASC`,
+       WHERE close > 0 AND COALESCE(is_suspect, 0) = 0 AND date >= ?
+         AND symbol IN (SELECT symbol FROM nse_stocks WHERE status = 'ACTIVE')
+       ORDER BY symbol, date ASC`,
       [cutoffStr]
     ) as (OHLCVRow & { symbol: string })[];
 
@@ -367,68 +383,6 @@ export async function runQuantScoring(): Promise<void> {
     }
 
     // ── Batch upsert ────────────────────────────────────────────────────────
-
-    const UPSERT_SQL = `
-      INSERT INTO quant_scores (
-        symbol,
-        return_1w, return_1m, return_3m, return_6m, return_12m,
-        above_sma200, sma200_distance_pct, momentum_score,
-        annualized_vol, sharpe_ratio, max_drawdown_1y,
-        vol_rank, sharpe_rank,
-        trailing_pe, forward_pe, debt_to_equity, return_on_equity,
-        operating_margins, revenue_growth, piotroski_f_score, valuation_score,
-        bullish_screener_count, bearish_screener_count,
-        screener_category_breadth, screener_net_score, confluence_rank,
-        rank_momentum, rank_quality, rank_value, rank_composite,
-        composite_class, ohlcv_days, last_computed
-      ) VALUES (
-        ?,
-        ?,?,?,?,?,
-        ?,?,?,
-        ?,?,?,
-        ?,?,
-        ?,?,?,?,
-        ?,?,?,?,
-        ?,?,
-        ?,?,?,
-        ?,?,?,?,
-        ?,?,CURRENT_TIMESTAMP
-      )
-      ON CONFLICT(symbol) DO UPDATE SET
-        return_1w = excluded.return_1w,
-        return_1m = excluded.return_1m,
-        return_3m = excluded.return_3m,
-        return_6m = excluded.return_6m,
-        return_12m = excluded.return_12m,
-        above_sma200 = excluded.above_sma200,
-        sma200_distance_pct = excluded.sma200_distance_pct,
-        momentum_score = excluded.momentum_score,
-        annualized_vol = excluded.annualized_vol,
-        sharpe_ratio = excluded.sharpe_ratio,
-        max_drawdown_1y = excluded.max_drawdown_1y,
-        vol_rank = excluded.vol_rank,
-        sharpe_rank = excluded.sharpe_rank,
-        trailing_pe = excluded.trailing_pe,
-        forward_pe = excluded.forward_pe,
-        debt_to_equity = excluded.debt_to_equity,
-        return_on_equity = excluded.return_on_equity,
-        operating_margins = excluded.operating_margins,
-        revenue_growth = excluded.revenue_growth,
-        piotroski_f_score = excluded.piotroski_f_score,
-        valuation_score = excluded.valuation_score,
-        bullish_screener_count = excluded.bullish_screener_count,
-        bearish_screener_count = excluded.bearish_screener_count,
-        screener_category_breadth = excluded.screener_category_breadth,
-        screener_net_score = excluded.screener_net_score,
-        confluence_rank = excluded.confluence_rank,
-        rank_momentum = excluded.rank_momentum,
-        rank_quality = excluded.rank_quality,
-        rank_value = excluded.rank_value,
-        rank_composite = excluded.rank_composite,
-        composite_class = excluded.composite_class,
-        ohlcv_days = excluded.ohlcv_days,
-        last_computed = CURRENT_TIMESTAMP
-    `;
 
     // Batch upsert in chunks of 50 rows — reduces 500 round-trips to ~10.
     // translateSql converts ? → $N for Postgres; multi-row VALUES works on both engines.
@@ -492,6 +446,8 @@ export async function runQuantScoring(): Promise<void> {
         scoringProgress.processed += chunk.length;
         await new Promise<void>(resolve => setImmediate(resolve)); // yield between batches
       }
+      const retired = await retireUnwrittenQuantScores(tx);
+      if (retired) console.log(`[QUANT] Removed ${retired} symbols that no longer qualify (${MIN_DAYS} clean bars, ACTIVE)`);
     });
     scoringProgress.completedAt = new Date().toISOString();
     await persistProgress();

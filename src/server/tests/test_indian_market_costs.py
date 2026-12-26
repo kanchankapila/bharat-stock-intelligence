@@ -71,8 +71,11 @@ def test_cost_adjusted_return():
 
 
 def test_minimum_edge_required():
-    edge = minimum_edge_required(0.002, hit_rate=0.55, avg_win_loss_ratio=1.5)
-    assert edge > 0
+    """The returned average win must leave exactly the cost: p*W - (1-p)*W/ratio == cost."""
+    p, ratio = 0.55, 1.5
+    win = minimum_edge_required(0.002, hit_rate=p, avg_win_loss_ratio=ratio)
+    assert abs(p * win - (1 - p) * win / ratio - 0.2) < 1e-9
+    assert minimum_edge_required(0.002, hit_rate=0.3, avg_win_loss_ratio=1.0) == float("inf")
 
 
 def test_explicit_only():

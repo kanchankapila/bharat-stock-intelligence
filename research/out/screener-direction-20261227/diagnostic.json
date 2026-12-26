@@ -1,0 +1,46 @@
+{
+ "mean_daily_rank_corr": {
+  "r1": -0.215,
+  "r5": -0.08,
+  "r21": -0.007,
+  "vol21": -0.024
+ },
+ "ic5_after_none": {
+  "mean_ic": 0.0224,
+  "t_nw": 3.1204,
+  "p_cal": 0.0182,
+  "half_1": 0.0178,
+  "half_2": 0.027
+ },
+ "ic5_after_returns": {
+  "mean_ic": 0.0229,
+  "t_nw": 3.6386,
+  "p_cal": 0.0092,
+  "half_1": 0.0136,
+  "half_2": 0.0321
+ },
+ "ic5_after_vol": {
+  "mean_ic": 0.023,
+  "t_nw": 4.4238,
+  "p_cal": 0.0017,
+  "half_1": 0.0174,
+  "half_2": 0.0286
+ },
+ "ic5_after_returns+vol": {
+  "mean_ic": 0.0213,
+  "t_nw": 4.1679,
+  "p_cal": 0.0035,
+  "half_1": 0.0143,
+  "half_2": 0.0282
+ },
+ "ic5_rev_same_rows": {
+  "mean_ic": 0.0182,
+  "t_nw": 2.3407,
+  "p_cal": 0.072
+ },
+ "ic5_lowvol_same_rows": {
+  "mean_ic": 0.0468,
+  "t_nw": 2.1152,
+  "p_cal": 0.1027
+ }
+}

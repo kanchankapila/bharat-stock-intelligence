@@ -13,6 +13,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 from sqlalchemy import text
 from as_of import logical_trading_date
 from db_compat import get_engine, translate
+from indian_market_costs import round_to_tick
 from narrative_client import get_narrative
 
 ENGINE = get_engine()
@@ -34,7 +35,7 @@ LATEST_CONFLUENCE = """
 def _compute_atr14(conn, symbol: str) -> float:
     rows = conn.execute(text(translate("""
         SELECT high, low, close FROM stock_ohlcv
-        WHERE symbol = :s ORDER BY date DESC LIMIT 15
+        WHERE symbol = :s AND COALESCE(is_suspect, 0) = 0 ORDER BY date DESC LIMIT 15
     """)), {"s": symbol}).fetchall()
     if len(rows) < 2:
         return 0.0
@@ -230,14 +231,14 @@ def run() -> dict:
                 cmp = pick["cmp"] or 0.0
                 atr = _compute_atr14(conn, symbol) if cmp > 0 else 0.0
 
-                entry_low = round(cmp * 0.995, 2)
-                entry_high = round(cmp * 1.005, 2)
+                entry_low = round_to_tick(cmp * 0.995)
+                entry_high = round_to_tick(cmp * 1.005)
                 entry_mid = (entry_low + entry_high) / 2
-                sl = round(entry_mid - 2 * atr, 2) if atr > 0 else round(entry_mid * 0.97, 2)
+                sl = round_to_tick(entry_mid - 2 * atr) if atr > 0 else round_to_tick(entry_mid * 0.97)
                 r = entry_mid - sl
-                t1 = round(entry_mid + 1.5 * r, 2)
-                t2 = round(entry_mid + 2.5 * r, 2)
-                t3 = round(entry_mid + 4.0 * r, 2)
+                t1 = round_to_tick(entry_mid + 1.5 * r)
+                t2 = round_to_tick(entry_mid + 2.5 * r)
+                t3 = round_to_tick(entry_mid + 4.0 * r)
 
                 sig_row = conn.execute(text(translate("""
                     SELECT signals_json FROM technical_signals

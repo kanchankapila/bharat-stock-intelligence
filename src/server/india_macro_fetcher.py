@@ -6,7 +6,7 @@ Indicators covered:
   INDIA_MFG_PMI         — S&P Global Manufacturing PMI (from MC eco-calendar actuals)
   INDIA_SERVICES_PMI    — S&P Global Services PMI
   INDIA_GST_YOY_PCT     — GST collections YoY growth %
-  RBI_REPO_RATE         — RBI repo rate (from MC interest-rates feed)
+  RBI_REPO_RATE         — RBI repo rate (from RBI's home page)
   INDIA_10Y_MINUS_REPO  — 10-year G-sec yield spread over repo (yield curve proxy)
   INDIA_IIP_YOY         — Index of Industrial Production YoY %
   INDIA_AUTO_SALES_YOY  — Passenger vehicle sales YoY %
@@ -222,13 +222,9 @@ def process_repo_rate(india_10y: float | None) -> dict[str, float]:
     Fetch RBI repo rate, compute yield-curve spread if India 10Y is available,
     and write both to macro_asset_prices. Returns {asset_name: value}.
 
-    MC's premarket interest-rates feed no longer has a section carrying RBI's policy
-    rate (`section=ir` was retired; the surviving sections — mi/ii/co/cu/bo/adr/all —
-    only cover market indices/commodities/currencies/bond *yields*, verified live), so
-    this goes straight to the eco_calendar-based fallback rather than always eating one
-    guaranteed-to-fail request first.
+    The source is RBI's own home page. eco_calendar never carried the rate (AF-20261227-06).
     """
-    repo = _fetch_repo_from_eco_calendar()
+    repo = _fetch_repo_from_rbi()
 
     if repo is None:
         print("[IndiaMacro] WARN: could not determine RBI repo rate from any source")
@@ -249,27 +245,20 @@ def process_repo_rate(india_10y: float | None) -> dict[str, float]:
     return result
 
 
-def _fetch_repo_from_eco_calendar() -> float | None:
-    """
-    Fallback: query the already-stored eco_calendar table for recent RBI policy events.
-    """
-    cutoff = (datetime.today() - timedelta(days=90)).strftime("%Y-%m-%d")
+def _parse_repo_rate(page: str) -> float | None:
+    """The repo rate in percent from RBI's home page, or None when it is absent or implausible."""
+    m = re.search(r"Policy Repo Rate\s*</th>\s*<td[^>]*>\s*:\s*([\d.]+)\s*%", page)
+    rate = _parse_numeric(m.group(1)) if m else None
+    return rate if rate is not None and 2 <= rate <= 15 else None
+
+
+def _fetch_repo_from_rbi() -> float | None:
     try:
-        rows = query_all(
-            """SELECT actual FROM eco_calendar
-               WHERE (LOWER(event_name) LIKE '%repo%'
-                   OR LOWER(event_name) LIKE '%rbi%'
-                   OR LOWER(event_name) LIKE '%policy rate%')
-                 AND event_date >= ?
-                 AND actual IS NOT NULL AND actual != ''
-               ORDER BY event_date DESC
-               LIMIT 1""",
-            [cutoff],
-        )
-        if rows:
-            return _parse_numeric(rows[0]["actual"] or rows[0][0])
+        resp = cffi_req.get("https://www.rbi.org.in/", impersonate="chrome110", timeout=20)
+        resp.raise_for_status()
+        return _parse_repo_rate(resp.text)
     except Exception as exc:
-        print(f"[IndiaMacro] WARN eco_calendar repo fallback error: {exc}", file=sys.stderr)
+        print(f"[IndiaMacro] WARN RBI home page fetch error: {exc}", file=sys.stderr)
     return None
 
 

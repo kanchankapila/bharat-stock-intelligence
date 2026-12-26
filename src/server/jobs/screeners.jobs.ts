@@ -160,29 +160,30 @@ async function processQuantScoring(job: Job): Promise<{ success: boolean; skippe
   const T = new StepTracker('quant-scoring');
   const { runQuantScoring } = await import('../quantScoringService');
   await runQuantScoring();
-  // Multi-factor alpha score (Quality/Momentum/Value/Risk-Adj/Macro) -> quant_scores.mf_*.
-  // Must run AFTER runQuantScoring() so it reads today's fresh upsert, not a stale row — it
-  // used to run inside ml-daily-ops at 7:30 PM IST, 3.5h BEFORE this 11 PM job, exactly
-  // inverting the dependency its own docstring claims. Moved here 2026-08.
-  await runPython('multi_factor_scorer.py', [], 180_000)
-    .catch(e => T.fail('multi_factor_scorer', e));
   // Beta/Sortino/VaR95 -> quant_scores.beta_1y/beta_6m/sortino_ratio/var_95 (2026-08-07,
   // dead-column sweep). risk_metrics_engine.py was fully built (reads stock_ohlcv, computes
   // rolling stats vs NIFTY50, writes via UPDATE quant_scores ... WHERE symbol=?) but was never
   // scheduled anywhere -- confirmed 0 references in queues.ts/jobs/*.ts before this. Same
-  // ordering requirement as multi_factor_scorer.py above (must run AFTER runQuantScoring() so
-  // the row exists to UPDATE) and safe to run alongside it: runQuantScoring()'s own UPSERT_SQL
-  // explicitly lists its own columns and never mentions beta_1y/beta_6m/sortino_ratio/var_95,
-  // so it can't clobber what this step writes on any later run. Measured live 2026-08-07:
+  // ordering requirement as multi_factor_scorer.py below (must run AFTER runQuantScoring() so
+  // the row exists to UPDATE): runQuantScoring()'s own upsert explicitly lists its own columns
+  // and never mentions beta_1y/beta_6m/sortino_ratio/var_95, so it can't clobber what this step
+  // writes on any later run. Measured live 2026-08-07:
   // full 2,449-symbol universe (2,423 processed, 26 skipped for insufficient history) in
   // 37.6s -- the 10-symbol --test sample's 5.4s was almost entirely fixed overhead (module
   // import, NIFTY50 benchmark load), not a per-symbol cost, so a naive linear extrapolation
   // from it would have badly overestimated. 5min budget is ample margin over the real number.
   await runPython('risk_metrics_engine.py', [], 5 * 60_000)
     .catch(e => T.fail('risk_metrics_engine', e));
+  // Multi-factor alpha score (Quality/Momentum/Value/Risk-Adj/Macro) -> quant_scores.mf_*.
+  // Must run AFTER runQuantScoring() so it reads today's fresh upsert, not a stale row — it
+  // used to run inside ml-daily-ops at 7:30 PM IST, 3.5h BEFORE this 11 PM job, exactly
+  // inverting the dependency its own docstring claims. Moved here 2026-08. Also after
+  // risk_metrics_engine.py, whose sortino_ratio and beta_1y it ranks (AF-20261227-02).
+  await runPython('multi_factor_scorer.py', [], 180_000)
+    .catch(e => T.fail('multi_factor_scorer', e));
 
   // Point-in-time snapshot, taken HERE because quant_scores is only settled once all three
-  // writers above have run (runQuantScoring -> multi_factor_scorer -> risk_metrics_engine).
+  // writers above have run (runQuantScoring -> risk_metrics_engine -> multi_factor_scorer).
   //
   // quant_scores is PRIMARY KEY (symbol) with no date column, so every run overwrites it and
   // its history is otherwise unrecoverable. That is what makes backfilling the canonical

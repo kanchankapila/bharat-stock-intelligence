@@ -155,3 +155,13 @@ class TestAlphaUsesTheHoldingWindow:
     def test_an_exit_past_the_last_index_session_is_not_compared(self):
         nifty = self._nifty([100] * 12, [100] * 12).iloc[:4]
         assert self._alpha(self._signal(check=8), nifty) is None
+
+
+def test_sharpe_is_net_of_the_risk_free_rate(monkeypatch):
+    """AF-20261227-06: this Sharpe was the raw mean, unlike quant_scores and the backtester, so a
+    strategy earning exactly the risk-free rate looked skilled."""
+    import performance_tracker
+    monkeypatch.setattr(performance_tracker, "get_risk_free_annual", lambda: 0.06, raising=False)
+    hold = 6.0 * 15 / 252                       # the risk-free return over one 15-session hold, in %
+    r, o = _series([hold - 1, hold + 1] * 10)
+    assert PerformanceTracker.compute_metrics(r, o, horizon_days=15)["sharpe_ratio"] == pytest.approx(0, abs=1e-3)

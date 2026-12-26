@@ -24,7 +24,7 @@ malformed doubled-slash URLs from the original capture, e.g. `https:////priceapi
 This is cross-referenced against work **already done in this codebase**:
 `src/server/endpoint_registry.py` (29 curated, live-fetchable third-party endpoints, already
 wired via `extra_endpoints_fetcher.py` → `extra_features_parser.py` → 14 `ext_*` ML feature
-columns on `technical_signals`) and `AI_ENDPOINT_MEMORY.md` (a 671KB doc recording three
+columns on `technical_signals`) and `ai_endpoint_memory.json` (recording three
 rounds of live endpoint testing on 2026-07-30). Where this pass **confirms** that prior work,
 it's noted as "already covered." Where it **contradicts or adds to** it, that's called out
 explicitly.
@@ -33,7 +33,7 @@ explicitly.
 
 ## THE headline finding: `www.ndtvprofit.com` is alive, not dead
 
-`AI_ENDPOINT_MEMORY.md` (2026-07-30) recorded `www.ndtvprofit.com` as "**403 even with full
+`ai_endpoint_memory.json` (2026-07-30) recorded `www.ndtvprofit.com` as "**403 even with full
 browser headers** — real bot-protection (Cloudflare-class)." This pass's fetch — using
 `curl_cffi`'s Chrome TLS-fingerprint impersonation rather than a plain `requests`-with-headers
 call — got **200 on all 14 templates it produced**, with rich real data:
@@ -68,7 +68,7 @@ unreachable, which is what the current docs say.
 | `marketservices.indiatimes.com/shareholding` | **Wired** → `ext_fii_holding_pct`/`ext_dii_holding_pct`/`_qoq_chg` | `summary.fii/dii.{percentage,changeQoQ}` | Already feeding `ml_ensemble.py`. No action. |
 | `mfapps.indiatimes.com/mfsInvestingInStock.htm` | Archived raw only | per-MF-scheme holding list | Parse into a `mf_scheme_breakdown` feature (which specific funds hold this stock, not just aggregate %) — genuinely different from the existing aggregate `mf_holding_pct`. |
 | `api.moneycontrol.com/mcapi/v1/deals/insight` (topDeal/topInsider/topInvestor) | **New** (not in registry) | `symbol`, `deal_type`, `deal_price`, `quantity`, `boughtBy`, `sector` | Market-wide "who bought what" ranked feed — richer counterparty detail than `block_deal_fetcher.py`'s NSE pull. Frontend: a "Smart Money — Top Deals This Week" card (`SmartMoneyMonitor.tsx` currently only shows the ownership-% chart, no deal feed). |
-| `analyze.api.tickertape.in/stocks/deals` + `/deals/insight` | Already curated (`tickertape_deals`, raw archive) | 659K+ bulk/block records market-wide | Already flagged in `AI_ENDPOINT_MEMORY.md` as richer than NSE's own pull. Not yet parsed into a feature — worth prioritizing given the volume. |
+| `analyze.api.tickertape.in/stocks/deals` + `/deals/insight` | Already curated (`tickertape_deals`, raw archive) | 659K+ bulk/block records market-wide | Already flagged in `ai_endpoint_memory.json` as richer than NSE's own pull. Not yet parsed into a feature — worth prioritizing given the volume. |
 | `investsights.in/api/v2/investors` | **New**, genuinely valuable | `investors.{canonical_name, total_stocks_held, avg_holding_pct, new_entries_count, exits_count, increased_count, decreased_count}` | This is exactly the "superstar investor conviction tracking" gap flagged (and left unbuilt) in the 2026-07-31 endpoint-corpus review. Accuracy: a per-stock "is a tracked superstar investor currently increasing/new-entering/exiting" feature — orthogonal to the existing aggregate FII/DII %. Frontend: a "Superstar Investors" watchlist-style panel, mirroring what Trendlyne/Screener.in-style products call "guru portfolios." |
 
 ### 2. Fundamental Financials & Valuation
@@ -87,10 +87,10 @@ unreachable, which is what the current docs say.
 |---|---|---|---|
 | `kayal.trendlyne.com/.../all-in-one-screener-data-get` (1,053 URLs → 1 template) | **Wired** — `trendlyne_screener_discovery.py` | 243 profiled fields (the full Trendlyne screener column catalog) | Confirmed this is the exact mechanism already syncing `trendlyne_screeners`. No action — this single template accounts for over half of urls.txt's raw URL count. |
 | `api.moneycontrol.com/mcapi/v1/{cat}/scanner-detail?catId&scanId` (**220 URLs → 1 template**) | **CORRECTION (2026-08-04): already wired, and had been for a while** — `moneycontrolScreener.ts`'s `MC_SCREENERS`/`syncMoneyControlScreeners()` already hits this exact endpoint (this report's "not wired anywhere found" was simply a missed grep — `moneycontrol.ts`/`moneycontrolScreener.ts` don't have "scanner" prominently in a name this pass searched for). This is the pre-existing "MC-basic" 4th screener provider `confluenceEngine.ts` already blends. Diffing urls.txt's 178 captured (catId,scanId) pairs against the 77 already wired found 24 genuinely new scanIds (after deduping — MC reuses the same scanId across several catId "category" tabs); added, live-verified, and synced. **Found while doing this: `screener_master`'s `scan_id TEXT PRIMARY KEY` has no `source` disambiguation, and 7 of the 24 new MC scanIds collide with existing, live ETnow scanIds** (e.g. MC's "Double Dhamaka" and ETnow's "Warren Buffet Screener" both use scan_id 173) — see the memory/CLAUDE.md note for the full writeup; flagged for a decision rather than fixed unilaterally, since a real fix is a schema migration touching every screener-provider sync + `confluenceEngine.ts`. |
-| `trading80_header_info` / `marketsmojo_header_info` | **Wired**, but confirmed duplicate (per `AI_ENDPOINT_MEMORY.md`, and I did not re-verify byte-identity this pass) | `dot_summary.{tech_score,q_rank,v_rank,f_pts}` | No action — do not add a 3rd copy. |
+| `trading80_header_info` / `marketsmojo_header_info` | **Wired**, but confirmed duplicate (per `ai_endpoint_memory.json`, and I did not re-verify byte-identity this pass) | `dot_summary.{tech_score,q_rank,v_rank,f_pts}` | No action — do not add a 3rd copy. |
 | `www.trading80.com/technical_card/getCardInfo` | Curated (`trading80_technical_card`), archived raw only | **136 fields**: RSI/MACD/Bollinger/MA/KST/DOW/OBV, each split weekly vs. monthly, each with its own score | This is a genuinely richer technical composite than the header_info dot_summary already parsed — 7 independent technical sub-scores × 2 timeframes, unparsed. Worth a dedicated parser pass into `ext_t80_*` if `factor_edge.py` eventually validates the existing `ext_t80_tech_score` has edge. |
 | `screener-api.tapetide.com/api/screener/trending` | **New**, not in registry | Ticker-keyed (confirmed `yes`), 50 fields | A ranked "trending stocks" screener — worth a quick look at what ranking criterion it uses before deciding whether it's redundant with existing momentum/volume screeners. |
-| `frapi.marketsmojo.com/optimizer_Portfoliodignostic/getMojostocksHist` | Curated (`marketsmojo_stock_picks_history`), archived raw only | Real entry/exit dates + realized returns of MarketsMojo's own model portfolio | Already flagged in `AI_ENDPOINT_MEMORY.md` as a `factor_edge.py` candidate ("does this third party's own picks have edge") — same treatment `m_score` got (which came back **negative**). Don't build a feature on this until that check runs. |
+| `frapi.marketsmojo.com/optimizer_Portfoliodignostic/getMojostocksHist` | Curated (`marketsmojo_stock_picks_history`), archived raw only | Real entry/exit dates + realized returns of MarketsMojo's own model portfolio | Already flagged in `ai_endpoint_memory.json` as a `factor_edge.py` candidate ("does this third party's own picks have edge") — same treatment `m_score` got (which came back **negative**). Don't build a feature on this until that check runs. |
 
 ### 4. Price & Technical Charts
 

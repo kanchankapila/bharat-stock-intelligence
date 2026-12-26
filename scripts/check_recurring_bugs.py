@@ -738,6 +738,7 @@ _EAGER_SUBMIT_BASELINE_COUNTS = {
     "src/server/earnings_surprise_fetcher.py": 1,
     "src/server/explore_mc_tl.py": 1,
     "src/server/feature_engineering.py": 1,
+    "src/server/mc_quarterly_estimates_fetcher.py": 1,  # reviewed 2026-12-27: submits one BATCH_SIZE slice
     "src/server/finstack_cashflow_fetcher.py": 1,
     "src/server/intraday_fetcher.py": 1,
     "src/server/investsights_announcement_intel_fetcher.py": 1,

@@ -62,7 +62,7 @@ class TestGetRiskFreeAnnual:
         assert rfr.get_risk_free_annual(lambda sql: None) == rfr.DEFAULT_RISK_FREE_ANNUAL
 
     def test_falls_back_to_default_when_row_is_unusable(self):
-        """A corrupt macro value must fall back to the documented 6.5%, not propagate."""
+        """A corrupt macro value must fall back to the documented 6.0%, not propagate."""
         assert rfr.get_risk_free_annual(lambda sql: (0,)) == rfr.DEFAULT_RISK_FREE_ANNUAL
         assert rfr.get_risk_free_annual(lambda sql: ("NA",)) == rfr.DEFAULT_RISK_FREE_ANNUAL
 
@@ -73,7 +73,7 @@ class TestGetRiskFreeAnnual:
         assert rfr.get_risk_free_annual(boom) == rfr.DEFAULT_RISK_FREE_ANNUAL
 
     def test_default_is_the_documented_repo_midpoint(self):
-        assert rfr.DEFAULT_RISK_FREE_ANNUAL == pytest.approx(0.065)
+        assert rfr.DEFAULT_RISK_FREE_ANNUAL == pytest.approx(0.06)
 
 
 class TestCrossLanguageConstantParity:
@@ -84,7 +84,7 @@ class TestCrossLanguageConstantParity:
     def test_ts_default_matches_python(self):
         ts = Path(__file__).resolve().parents[3] / "src" / "server" / "riskFreeRate.ts"
         source = ts.read_text(encoding="utf-8")
-        assert "export const DEFAULT_RISK_FREE_ANNUAL = 0.065" in source
+        assert "export const DEFAULT_RISK_FREE_ANNUAL = 0.06" in source
 
     def test_no_hard_coded_risk_free_literals_in_sharpe_writers(self):
         """The four hard-coded rates from AF-20261011-09 must be gone from the writers."""

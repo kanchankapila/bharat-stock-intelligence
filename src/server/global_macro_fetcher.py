@@ -72,8 +72,11 @@ def fetch_macro(days: int = 30) -> int:
                    (date, symbol, close, ret_1d, ret_5d, fetched_at)
                    VALUES (?, ?, ?, ?, ?, ?)
                    ON CONFLICT(date, symbol) DO UPDATE SET
-                     close=excluded.close, ret_1d=excluded.ret_1d,
-                     ret_5d=excluded.ret_5d, fetched_at=excluded.fetched_at""",
+                     close=excluded.close,
+                     -- The window's first rows have no earlier close to compare with: keep what is stored (AF-20261227-16).
+                     ret_1d=COALESCE(excluded.ret_1d, macro_asset_prices.ret_1d),
+                     ret_5d=COALESCE(excluded.ret_5d, macro_asset_prices.ret_5d),
+                     fetched_at=excluded.fetched_at""",
                 macro_rows,
             )
 

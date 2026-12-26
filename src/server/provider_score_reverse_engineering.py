@@ -130,7 +130,7 @@ def load_forward_returns(engine):
     ohlcv = pd.read_sql("""
         SELECT symbol, date, close
         FROM stock_ohlcv
-        WHERE date >= '2026-05-01'
+        WHERE date >= '2026-05-01' AND COALESCE(is_suspect, 0) = 0
         ORDER BY symbol, date
     """, engine)
     ohlcv['date'] = pd.to_datetime(ohlcv['date'])

@@ -330,8 +330,7 @@ def run(symbol: Optional[str] = None, force: bool = False, test: bool = False) -
         conn.executemany(
             """UPDATE quant_scores
                SET mf_quality_score=?, mf_momentum_score=?, mf_value_score=?,
-                   mf_risk_adj_score=?, mf_macro_score=?, mf_composite_score=?,
-                   last_computed=CURRENT_TIMESTAMP
+                   mf_risk_adj_score=?, mf_macro_score=?, mf_composite_score=?
                WHERE symbol=?""",
             rows,
         )

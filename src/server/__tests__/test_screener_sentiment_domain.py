@@ -156,6 +156,11 @@ class TestExplicitParentheticalLabel:
         """Even a name that would otherwise hit an earlier rule defers to the explicit label."""
         assert ov('Overvalued Turnaround Candle (Bullish)') == 'bullish'
 
+    def test_the_vendors_reversal_label_is_its_own_answer(self):
+        """2026-12-27: only '(Bullish)' was read, so ten '(Bullish Reversal)' lists were stored bearish."""
+        assert ov('Bullish Harami Cross (Bullish Reversal)') == 'bullish'
+        assert ov('Shooting Star (Bearish Reversal)') == 'bearish'
+
 
 class TestFallsThroughWhenItHasNoOpinion:
     """The override must stay NARROW. Anything outside its families returns None so the

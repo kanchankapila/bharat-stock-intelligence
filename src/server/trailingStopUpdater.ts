@@ -23,7 +23,7 @@
  */
 import { fileURLToPath } from 'url';
 import { dbAll, dbRun } from './dbAsync';
-import { wilderATR } from './atrBarriers';
+import { roundToTick, wilderATR } from './atrBarriers';
 
 const CHANDELIER_ATR_MULT = 3.0; // mirrors exit_labeler.py / outcome_resolver.py exactly
 const ATR_LOOKBACK_BARS = 30;    // matches atrBarriers.ts's getAtrBarriers() convention
@@ -109,7 +109,7 @@ export async function updateTrailingStops(): Promise<{ updated: number; checked:
         // (AF-20261117: overwriting it graded trailed winners as STOP_LOSS -> LOSS).
         await dbRun(
           `UPDATE recommendation_log SET trailing_stop = ? WHERE id = ?`,
-          [Math.round(newStop * 100) / 100, pos.id]
+          [roundToTick(newStop), pos.id]
         );
         updated++;
       }

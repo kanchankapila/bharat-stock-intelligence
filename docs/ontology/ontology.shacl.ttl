@@ -2368,7 +2368,7 @@ _:FeatureVector_macd_prop     sh:path bsip:macd ;
 
 _:FeatureVector_adx_prop     sh:path bsip:adx ;
     sh:name "ADX" ;
-    sh:description "Trend-strength indicator; measured edge approximately zero." ;
+    sh:description "Trend strength (Wilder, 14). Grid rows before 2026-12-28 hold a 14-bar DX instead (AF-20261227-10). Measured edge approximately zero." ;
     sh:datatype xsd:decimal ;
     sh:order "8"^^xsd:integer ;
     bsi:unit "index_points" .
@@ -2389,7 +2389,7 @@ _:FeatureVector_vwap_prop     sh:path bsip:vwap ;
 
 _:FeatureVector_rsi_prop     sh:path bsip:rsi ;
     sh:name "RSI (14)" ;
-    sh:description "14-period RSI. TWO definitions share this name (AF-20261119-15): rows written by the nightly `backfill_technical_features.py --full-today` grid use a simple mean of the last 14 gains/losses (Cutler RSI), while the live scanner and alerts read the vendor's Wilder-smoothed RSI; 70/30 thresholds do not mean the same thing on both. Graded on this platform as a mean-reversion input with NEGATIVE rank-IC at 5 days." ;
+    sh:description "14-period Wilder RSI on every row since the 2026-12-05 rewrite (AF-20261119-15). Graded on this platform as a mean-reversion input with NEGATIVE rank-IC at 5 days." ;
     sh:datatype xsd:decimal ;
     sh:order "11"^^xsd:integer ;
     bsi:unit "index_points" .
@@ -3111,7 +3111,7 @@ _:TechnicalSignal_signal_score_prop     sh:path bsip:signal_score ;
 
 _:TechnicalSignal_rsi_prop     sh:path bsip:rsi ;
     sh:name "RSI (14)" ;
-    sh:description "14-period RSI. TWO definitions share this name (AF-20261119-15): rows written by the nightly `backfill_technical_features.py --full-today` grid use a simple mean of the last 14 gains/losses (Cutler RSI), while the live scanner and alerts read the vendor's Wilder-smoothed RSI; 70/30 thresholds do not mean the same thing on both. Graded on this platform as a mean-reversion input with NEGATIVE rank-IC at 5 days." ;
+    sh:description "14-period Wilder RSI on every row since the 2026-12-05 rewrite (AF-20261119-15). Graded on this platform as a mean-reversion input with NEGATIVE rank-IC at 5 days." ;
     sh:datatype xsd:decimal ;
     sh:order "4"^^xsd:integer ;
     bsi:unit "index_points" .
@@ -3139,7 +3139,7 @@ _:TechnicalSignal_macd_prop     sh:path bsip:macd ;
 
 _:TechnicalSignal_adx_prop     sh:path bsip:adx ;
     sh:name "ADX" ;
-    sh:description "Trend-strength indicator; measured edge approximately zero." ;
+    sh:description "Trend strength (Wilder, 14). Grid rows before 2026-12-28 hold a 14-bar DX instead (AF-20261227-10). Measured edge approximately zero." ;
     sh:datatype xsd:decimal ;
     sh:order "8"^^xsd:integer ;
     bsi:unit "index_points" .
@@ -3735,7 +3735,7 @@ _:EngineScore_current_volume_prop     sh:path bsip:current_volume ;
 
 _:EngineScore_rsi_prop     sh:path bsip:rsi ;
     sh:name "RSI (14)" ;
-    sh:description "14-period RSI. TWO definitions share this name (AF-20261119-15): rows written by the nightly `backfill_technical_features.py --full-today` grid use a simple mean of the last 14 gains/losses (Cutler RSI), while the live scanner and alerts read the vendor's Wilder-smoothed RSI; 70/30 thresholds do not mean the same thing on both. Graded on this platform as a mean-reversion input with NEGATIVE rank-IC at 5 days." ;
+    sh:description "14-period Wilder RSI on every row since the 2026-12-05 rewrite (AF-20261119-15). Graded on this platform as a mean-reversion input with NEGATIVE rank-IC at 5 days." ;
     sh:datatype xsd:decimal ;
     sh:order "25"^^xsd:integer ;
     bsi:unit "index_points" .

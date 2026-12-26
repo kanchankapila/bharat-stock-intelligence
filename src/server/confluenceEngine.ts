@@ -1,7 +1,7 @@
 import { dbGet, dbAll, dbTransaction } from './dbAsync';
 import { rowGroups, bulkUpsert } from './dbBulk';
 import { runPython } from './pythonRunner';
-import { wilderATR } from './atrBarriers';
+import { roundToTick, wilderATR } from './atrBarriers';
 import { analyzeScreener } from './screenerSemantics';
 
 // ─── Screener Classification ────────────────────────────────────────────────
@@ -110,7 +110,9 @@ export function classifyScreener(scanId: string, name: string, source: string): 
     if (entry.patterns.some(p => lname.includes(p))) {
       const result: ScreenerClass = {
         weight: entry.weight,
-        sentiment: entry.sentiment,
+        // 'breakout' also matches "Negative Breakout First Support": the full title decides the sign.
+        sentiment: entry.sentiment === 'bullish' && analyzeScreener(name, source, scanId).semantic_bias === 'bearish'
+          ? 'bearish' : entry.sentiment,
         category: entry.category,
         timeframe: entry.timeframe,
       };
@@ -225,12 +227,12 @@ export function buildTradeSetup(price: number, atr: number, score: number, timef
   const risk = atr * 1.5 * Math.sqrt((HOLDING_SESSIONS[timeframe] ?? 5) / 5);
   const rewardMult = score >= 80 ? 4 : score >= 60 ? 3 : 2;
   return {
-    entryLow:   Math.round((price - atr * 0.25) * 100) / 100,
-    entryHigh:  Math.round((price + atr * 0.25) * 100) / 100,
-    stopLoss:   Math.round((price - risk) * 100) / 100,
-    target1:    Math.round((price + risk * rewardMult * 0.5) * 100) / 100,
-    target2:    Math.round((price + risk * rewardMult) * 100) / 100,
-    target3:    Math.round((price + risk * rewardMult * 1.6) * 100) / 100,
+    entryLow:   roundToTick(price - atr * 0.25),
+    entryHigh:  roundToTick(price + atr * 0.25),
+    stopLoss:   roundToTick(price - risk),
+    target1:    roundToTick(price + risk * rewardMult * 0.5),
+    target2:    roundToTick(price + risk * rewardMult),
+    target3:    roundToTick(price + risk * rewardMult * 1.6),
     // R:R to target_1 -- the first exit a trader is actually told to take (was target_2's).
     riskReward: Math.round(rewardMult * 0.5 * 10) / 10,
   };

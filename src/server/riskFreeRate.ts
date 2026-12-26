@@ -9,14 +9,14 @@
  * comparable row-to-row, and the divergence was invisible because each writer looked healthy.
  *
  * Convention (identical to the Python module): the latest RBI repo rate from
- * macro_asset_prices (written daily by global_macro_fetcher.py), falling back to 6.5% — the
- * modern repo-rate mid-point. Compounding convention: arithmetic, rate/252 per session,
- * which matches risk_metrics_engine._daily_returns' arithmetic log returns. Stored macro
+ * macro_asset_prices (written daily by india_macro_fetcher.py), falling back to 6.0%, the
+ * repo rate in force since 2026-12-04. Compounding convention: arithmetic, rate/252 per session,
+ * which matches risk_metrics_engine._daily_returns' simple returns. Stored macro
  * values are percent (e.g. 6.5); values below 1 are treated as already-decimal.
  */
 
 /** Fallback when macro_asset_prices has no RBI_REPO_RATE row. Must match Python's constant. */
-export const DEFAULT_RISK_FREE_ANNUAL = 0.065;
+export const DEFAULT_RISK_FREE_ANNUAL = 0.06;
 
 /** Percent (6.5) or decimal (0.065) -> decimal. null/undefined/zero/negative -> null. */
 export function normalizeRiskFreeRate(raw: unknown): number | null {

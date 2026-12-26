@@ -4643,3 +4643,31 @@ Question registered 2026-12-17 in the ledger row; the remaining choices were wri
   5-day `win_probability`, so no decision changes. About 100 readings with no multiple-testing correction: descriptive, not a verdict.
 - **Regime label (AF-20261103-11).** With that day's final market breadth, 1 of 56 live dates since 1 October changes (7 October, CRASH to
   BEAR), no Buy or Sell call changes, and nothing has differed since 26 October. Nine October dates cannot be reproduced (model file replaced).
+
+#### 2026-12-27 — can the collected screeners predict direction? (AF-20261227-04, pre-registered)
+
+Protocol and code: `research/out/screener-direction-20261227/`. Entry next open, names with Rs 5 cr or more a day, per-date rank IC.
+
+- **Published bullish and bearish labels point the wrong way:** IC -0.0235 at 1 day (p 0.001); nothing at 5 or 10 days.
+- **No single screener holds up:** 0 of 528 confirmed, and a screener's first-half and second-half results correlate -0.048.
+- **Weights learned walk-forward carry a little:** IC +0.023 at 1 day (p 0.0005, 116 dates) and 5 days (p 0.0175, 22.6 effective
+  dates), below the 0.03 bar. The 5-day book makes +0.337% gross (t 2.08) and -0.163% after 0.50%.
+- **Verdict: no.** The ranker weight stays 0. Re-run on sessions after 2026-12-24 once about 100 exist.
+
+#### 2026-12-27 — the backtester re-run with correct costs (AF-20261227-05)
+
+Same 1,147 signals (score 5 or more, 1 August to 30 November 2026). It charged 40 bps on entry and again on each exit; a delivery round
+trip is 25.3 bps before slippage. Total return -6.60% to -3.51%, win rate 35.6% to 42.3%, Sharpe -1.91 to -1.29, maximum drawdown
+-12.1% to -9.9%, profit factor 0.61 to 0.76. Nifty +2.04%. **Still loses: earlier backtest figures were too pessimistic, not wrong in sign.**
+
+#### 2026-12-27 — screener directions corrected to match their names (AF-20261227-18)
+
+54 dates (2026-09-01 to 11-19), episode-built membership, next open to close, names with Rs 1 cr or more a day. Rule fixed first:
+apply unless a half reads t <= -2. **Both changes failed it and were applied by owner decision**, as a correction of meaning.
+
+| Change | 1-day IC before | after | difference | second half |
+|---|---|---|---|---|
+| 43 of the stored labels (screener score, ranker weight 0) | +0.0111 | +0.0002 | -0.0109, t -2.75 | -0.0136, t -2.45 |
+| Word-pattern sign in the conviction score (display only) | -0.0065 | -0.0128 | -0.0063, t -3.77 | -0.0087, t -3.24 |
+
+The applied list has 102 labels; the other 59 are intraday lists or ids without memberships in that period, and were not in this test.

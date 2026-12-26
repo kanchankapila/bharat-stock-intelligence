@@ -22,7 +22,8 @@
   "Three writers update different columns at different times (quantScoringService upsert, then risk_metrics_engine beta/sortino/var, multi_factor_scorer mf_*); last_computed tracks only the first.",
   "Ranks are percentiles within each run's universe, so a rank is comparable across stocks on one run, not across runs.",
   "Price columns use raw stock_ohlcv closes (no corporate-action adjustment).",
-  "Several 'rank_*' columns duplicate others (rank_momentum=momentum_score, rank_value=valuation_score) and names mislead (rank_quality is price-based)."
+  "Several 'rank_*' columns duplicate others (rank_momentum=momentum_score, rank_value=valuation_score) and names mislead (rank_quality is price-based).",
+  "Rows a run does not rewrite are deleted; about 200 had stayed frozen since 2026-08-24, some with negative drawdowns (AF-20261227-01)."
  ],
  "columns": {
   "symbol": {

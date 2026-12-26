@@ -7,8 +7,8 @@
  "producers": ["scripts/apply_screener_bias_overrides.py"],
  "source": "derived: name-based human review in config/screener_reference.csv applied to screener_catalog / screener_master",
  "training_use": "forbidden",
- "scoring": {"verdict": "not_applicable", "reason": "Configuration of screener labels, not market data; it changes screener_catalog.signal_bias and screener_master.inferred_sentiment, which feed the screener scores. Empty (0 rows) on 2026-12-10: the script has not been run with --apply."},
- "caveats": ["0 rows at inventory time: the override set is prepared but not applied.", "Any label change alters screener features and the confluence/screener scores; a 2026-11-21 replay found an earlier semantic relabeling HARMFUL (measurement.md), so applying overrides needs its own measurement.", "source is matched with lower(source) against screener_catalog/screener_master, whose source casing differs."],
+ "scoring": {"verdict": "not_applicable", "reason": "Configuration of screener labels, not market data; it changes screener_catalog.signal_bias and screener_master.inferred_sentiment, which feed the screener scores. 102 corrections applied on 2026-12-27 by owner decision after a failed measurement (AF-20261227-18)."},
+ "caveats": ["102 corrections since 2026-12-27; database triggers restore them on every write to screener_catalog and screener_master.", "Any label change alters screener features and the confluence/screener scores; a 2026-11-21 replay found an earlier semantic relabeling HARMFUL (measurement.md), so applying overrides needs its own measurement.", "source is matched with lower(source) against screener_catalog/screener_master, whose source casing differs."],
  "columns": {
   "source": {"meaning": "Screener provider of the overridden screener (lower-case).", "unit": "text", "terminology": null, "reference": null, "caveat": null},
   "screener_id": {"meaning": "Provider's screener id (screener_catalog.screener_id / screener_master.scan_id).", "unit": "id", "terminology": null, "reference": null, "caveat": "Provider-local: key with source."},

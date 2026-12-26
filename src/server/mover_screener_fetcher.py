@@ -935,7 +935,7 @@ def load_ohlcv(con, lookback_days: int):
     from db_compat import query_all
     cutoff = (datetime.date.today() - datetime.timedelta(days=int(lookback_days * 1.6))).isoformat()
     rows = query_all("SELECT symbol, date, open, high, low, close, volume "
-                     "FROM stock_ohlcv WHERE date >= ? ORDER BY symbol, date", (cutoff,))
+                     "FROM stock_ohlcv WHERE date >= ? AND COALESCE(is_suspect, 0) = 0 ORDER BY symbol, date", (cutoff,))
     df = pd.DataFrame([dict(r) for r in rows])
     return df.sort_values(["symbol", "date"]).reset_index(drop=True) if len(df) else df
 

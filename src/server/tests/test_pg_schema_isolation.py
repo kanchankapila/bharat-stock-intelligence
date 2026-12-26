@@ -151,6 +151,14 @@ def test_the_scan_above_is_not_vacuous():
 # URL OPTION -- which is why this file pins both the URL string and the pooled behavior.
 
 
+def test_a_plain_connect_cannot_reach_production():
+    """AF-20261227-03: code under test that opens its own db_compat connection fell back to
+    POSTGRES_URL from .env, so a test that forgot `pg_db` read and wrote the production tables."""
+    import db_compat
+    assert db_compat.query_one("SELECT current_schema()")[0] is None
+    assert db_compat.query_one("SELECT to_regclass('nse_stocks')")[0] is None
+
+
 def test_pg_memory_conn_url_excludes_public():
     from pg_test_support import _sa_url
     url = _sa_url("t_probe")

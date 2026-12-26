@@ -19,29 +19,37 @@ import pandas as pd
 
 from db_compat import connect, read_df, use_postgres, safe_alter, try_advisory_lock, release_advisory_lock
 
+# Only the exceptions are named; every other label, including one that appears next month, uses the S&P 500.
+# A full hand-typed list drifted from the stored labels and left 775 stocks with nothing (AF-20261227-13).
 SECTOR_BENCHMARK_MAP = {
-    "Information Technology": "SP500",
-    "Technology":             "SP500",
-    "IT":                     "SP500",
-    "Energy":                 "CRUDE",
-    "Oil & Gas":              "CRUDE",
-    "Metals & Mining":        "GOLD",
-    "Materials":              "GOLD",
-    "Banking":                "DXY",
-    "Financial Services":     "DXY",
-    "Financials":             "DXY",
-    "Banks":                  "DXY",
-    "FMCG":                   "SP500",
-    "Consumer":               "SP500",
-    "Pharma":                 "SP500",
-    "Healthcare":             "SP500",
-    "Auto":                   "SP500",
-    "Industrials":            "SP500",
-    "Realty":                 "SP500",
-    "Telecom":                "SP500",
+    "Energy":     "CRUDE",
+    "Materials":  "GOLD",
+    "Financials": "DXY",
 }
 
+
+def benchmark_for(sector: str) -> str | None:
+    return None if sector in ("", "Unknown") else SECTOR_BENCHMARK_MAP.get(sector, "SP500")
+
+
+def known_before(closes: pd.Series, sessions) -> pd.Series:
+    """The benchmark's latest daily return from strictly before each Indian session.
+
+    The US close of day D comes hours after the Indian close of day D. The tolerance makes a feed that
+    stopped read as unknown instead of repeating its last return.
+    """
+    ret = closes.dropna().sort_index().pct_change(fill_method=None).dropna()
+    left = pd.DataFrame({"date": pd.DatetimeIndex(sessions).as_unit("ns")})
+    right = pd.DataFrame({"date": pd.DatetimeIndex(ret.index).as_unit("ns"), "ret": ret.to_numpy()})
+    out = pd.merge_asof(left, right, on="date", allow_exact_matches=False, tolerance=pd.Timedelta(days=5))
+    return pd.Series(out["ret"].to_numpy(), index=pd.DatetimeIndex(sessions))
+
 LOOKBACK = 90
+
+
+def sector_return(prices: pd.DataFrame) -> pd.Series:
+    """Equal-weight mean of the stocks' daily returns (date x symbol closes in)."""
+    return prices.pct_change(fill_method=None).mean(axis=1)
 
 
 def main(days: int = 7):
@@ -78,7 +86,7 @@ def _run(con, cur, days: int):
         SELECT o.symbol, o.date, o.close
         FROM stock_ohlcv o
         JOIN nse_stocks ns ON ns.symbol = o.symbol
-        WHERE o.date >= '{start_date}'
+        WHERE o.date >= '{start_date}' AND COALESCE(o.is_suspect, 0) = 0
         ORDER BY o.date
     """)
     if ohlcv.empty:
@@ -96,7 +104,7 @@ def _run(con, cur, days: int):
         syms = [s for s in (ns[ns["sector"] == sector]["symbol"].tolist()) if s in pivot.columns]
         if not syms:
             continue
-        sector_ret[sector] = pivot[syms].mean(axis=1).pct_change()
+        sector_ret[sector] = sector_return(pivot[syms])
 
     if not sector_ret:
         print("[SectorCorr] No sector returns computed")
@@ -105,7 +113,7 @@ def _run(con, cur, days: int):
     sector_df = pd.DataFrame(sector_ret).dropna(how="all")
 
     macro = read_df(f"""
-        SELECT date, symbol AS benchmark, ret_1d
+        SELECT date, symbol AS benchmark, close
         FROM macro_asset_prices
         WHERE date >= '{start_date}'
           AND symbol IN ('SP500', 'CRUDE', 'GOLD', 'DXY')
@@ -115,15 +123,14 @@ def _run(con, cur, days: int):
         return
 
     macro["date"] = pd.to_datetime(macro["date"])
-    macro_pivot = macro.pivot_table(index="date", columns="benchmark", values="ret_1d")
+    macro_pivot = macro.pivot_table(index="date", columns="benchmark", values="close")
 
     rows = []
-    for sector, benchmark in SECTOR_BENCHMARK_MAP.items():
-        if sector not in sector_df.columns:
-            continue
+    for sector in sector_df.columns:
+        benchmark = benchmark_for(sector)
         if benchmark not in macro_pivot.columns:
             continue
-        combined = pd.concat([sector_df[sector].rename("sector"), macro_pivot[benchmark].rename("bench")], axis=1, sort=False).dropna()
+        combined = pd.concat([sector_df[sector].rename("sector"), known_before(macro_pivot[benchmark], sector_df.index).rename("bench")], axis=1, sort=False).dropna()
         if len(combined) < 21:
             continue
         corr_21 = combined["sector"].rolling(21).corr(combined["bench"])

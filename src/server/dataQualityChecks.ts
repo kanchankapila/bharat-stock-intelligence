@@ -3139,6 +3139,54 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
     },
   },
   {
+    // AF-20261227-13: a hand-typed label list left 775 stocks with no correlation for months.
+    id: 'sector-inputs-complete',
+    label: 'every traded stock has a sector label and a sector correlation',
+    category: 'macro',
+    critical: false,
+    sql: `WITH d AS (SELECT MAX(date) AS date FROM technical_signals WHERE sector_global_corr_21d IS NOT NULL)
+          SELECT COUNT(*) AS total,
+                 COUNT(*) FILTER (WHERE COALESCE(n.sector, '') IN ('', 'Unknown')) AS no_label,
+                 COUNT(*) FILTER (WHERE t.sector_global_corr_21d IS NULL) AS no_corr,
+                 STRING_AGG(DISTINCT COALESCE(n.sector, '(blank)'), ', ') FILTER (WHERE t.sector_global_corr_21d IS NULL) AS labels
+          FROM technical_signals t JOIN d ON d.date = t.date JOIN nse_stocks n ON n.symbol = t.symbol`,
+    evaluate: (row) => {
+      const total = Number(row?.total) || 0;
+      if (total === 0) return { status: 'warn', detail: 'no session has a sector correlation' };
+      const noLabel = Number(row?.no_label) || 0;
+      const noCorr = Number(row?.no_corr) || 0;
+      const detail = `${noLabel} of ${total} stocks have no sector label, ${noCorr} have no sector correlation${noCorr ? ` (${row?.labels})` : ''}`;
+      return { status: Math.max(noLabel, noCorr) / total > 0.02 ? 'warn' : 'pass', detail };
+    },
+  },
+  {
+    // AF-20261227-15: the nightly rebuild blanked its own first year. About 89% is normal: new listings lack 252 bars.
+    id: 'feature-store-long-windows',
+    label: 'feature_store 252-session returns in the oldest rebuilt months',
+    category: 'ml',
+    critical: false,
+    sql: `SELECT COUNT(*) AS total, COUNT(ret_252d) AS filled FROM feature_store
+          WHERE timeframe = 'D' AND date BETWEEN CURRENT_DATE - 490 AND CURRENT_DATE - 460`,
+    evaluate: (row) => {
+      const share = safeRatio(row?.filled, row?.total);
+      return { status: share < 0.7 ? 'warn' : 'pass', detail: `${(100 * share).toFixed(0)}% of rows have a 252-session return` };
+    },
+  },
+  {
+    // AF-20261227-16: each fetch blanked the returns of its own first rows.
+    id: 'macro-returns-not-blank',
+    label: 'macro_asset_prices returns are stored wherever the close is',
+    category: 'macro',
+    critical: false,
+    sql: `SELECT COUNT(*) FILTER (WHERE ret_1d IS NULL OR ret_5d IS NULL) AS blank, COUNT(*) AS total
+          FROM macro_asset_prices
+          WHERE symbol IN ('US10Y', 'DXY', 'CRUDE', 'GOLD', 'SP500') AND close IS NOT NULL AND date >= CURRENT_DATE - 120`,
+    evaluate: (row) => {
+      const blank = Number(row?.blank) || 0;
+      return { status: blank > 0 ? 'warn' : 'pass', detail: `${blank} of ${Number(row?.total) || 0} global rows have a close but no return` };
+    },
+  },
+  {
     id: 'stock-delivery-trades-not-duplicated',
     label: 'stock_delivery_data.trades is a trade count, not a copy of delivery_qty',
     category: 'ohlcv',   // bhavcopy-derived, same feed as the price bars
@@ -3176,12 +3224,17 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
     label: 'quant_scores freshness & coverage',
     category: 'scoring',
     critical: true,
-    sql: `SELECT COUNT(*) AS total, MAX(last_computed) AS last_computed FROM quant_scores`,
+    sql: `SELECT COUNT(*) AS total, MAX(last_computed) AS last_computed,
+                 COUNT(*) FILTER (WHERE last_computed IS DISTINCT FROM (SELECT MAX(last_computed) FROM quant_scores)) AS old_rows
+          FROM quant_scores`,
     evaluate: (row, now) => {
       const total = Number(row?.total) || 0;
       const stale = daysStale(row?.last_computed, now);
       if (total < 300) return { status: 'fail', detail: `quant_scores only has ${total} rows` };
       if (stale != null && stale > 4) return { status: 'warn', detail: `quant_scores last computed ${fmtDays(stale)} ago` };
+      // One run stamps every row it writes with one timestamp and deletes the rest (AF-20261227-01).
+      const old = Number(row?.old_rows) || 0;
+      if (old > 0) return { status: 'warn', detail: `${old} of ${total} quant_scores rows were not written by the latest run` };
       return { status: 'pass', detail: `${total} rows, last computed ${fmtDays(stale)} ago` };
     },
   },
@@ -3407,31 +3460,32 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
   },
   {
     id: 'macro-series-freshness',
-    label: 'macro_asset_prices per-series freshness (HMM inputs: close + ret_5d)',
+    label: 'macro_asset_prices per-series freshness (HMM inputs: close + ret_5d; RBI repo rate: close)',
     category: 'macro',
     critical: false,
     // Audit B-05 (2026-10-08): macro-asset-prices-freshness reads MAX(date) over the WHOLE table
     // (~8 writers), so it stayed green through a 22-day NULL ret_5d hole on US10Y/DXY/SP500
     // (08-06..09-04). Judge each series the regime HMM reads on its newest row carrying BOTH
     // close and ret_5d. INDIA_VIX is deliberately absent: its ret_5d is never written by design.
+    // RBI_REPO_RATE (every Sharpe and Sortino) had no row at all until AF-20261227-06.
     sql: `SELECT json_agg(json_build_object('symbol', s.symbol, 'last_ok', (
               SELECT MAX(m.date)::text FROM macro_asset_prices m
               WHERE m.symbol = s.symbol AND m.date >= CURRENT_DATE - 60
-                AND m.close IS NOT NULL AND m.ret_5d IS NOT NULL))) AS series
-          FROM (VALUES ('INDIAVIX'), ('US10Y'), ('DXY'), ('SP500')) AS s(symbol)`,
+                AND m.close IS NOT NULL AND (m.ret_5d IS NOT NULL OR s.symbol = 'RBI_REPO_RATE')))) AS series
+          FROM (VALUES ('INDIAVIX'), ('US10Y'), ('DXY'), ('SP500'), ('RBI_REPO_RATE')) AS s(symbol)`,
     evaluate: (row, now) => {
       const raw = row?.series;
       const series: Array<{ symbol: string; last_ok: string | null }> =
         typeof raw === 'string' ? JSON.parse(raw) : (raw ?? []);
       const ages = series.map(s => ({ symbol: s.symbol, stale: tradingDaysStale(s.last_ok, now) }));
       const missing = ages.filter(a => a.stale == null).map(a => a.symbol);
-      if (missing.length) return { status: 'fail', detail: `No usable close+ret_5d in 60d for: ${missing.join(', ')}` };
+      if (missing.length) return { status: 'fail', detail: `No usable row in 60d for: ${missing.join(', ')}` };
       const fmt = (xs: typeof ages) => xs.map(a => `${a.symbol} ${fmtDays(a.stale!)}`).join(', ');
       const failing = ages.filter(a => a.stale! > 10);
       if (failing.length) return { status: 'fail', detail: `Stale series: ${fmt(failing)}` };
       const warning = ages.filter(a => a.stale! > 3);
       if (warning.length) return { status: 'warn', detail: `Stale series (NULL ret_5d run or no rows): ${fmt(warning)}` };
-      return { status: 'pass', detail: `All HMM series fresh: ${fmt(ages)}` };
+      return { status: 'pass', detail: `All series fresh: ${fmt(ages)}` };
     },
   },
   {

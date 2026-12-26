@@ -1535,7 +1535,7 @@ SELECT avg(CASE WHEN s.outcome = 'WIN' THEN 1.0 ELSE 0.0 END) AS win_rate,
 FROM signal_outcomes s
 WHERE s.horizon_days = 5
   AND s.label_definition = 'path_barrier'
-  AND s.outcome IN ('WIN', 'LOSS')
+  AND s.outcome IN ('WIN', 'LOSS', 'STOP_LOSS')
   AND s.signal_date <= :as_of
 ```
 
@@ -3248,7 +3248,7 @@ The wide per-symbol, per-date technical panel: indicators, regime stamp, flow an
 - **Caveat**: Over 300 columns of MIXED provenance: raw indicators, vendor opinions (ext_* / mc_* / tl_* prefixes) and model outputs sit side by side. Use the binding table to tell them apart.
 - **Caveat**: `win_probability` and `calibrated_win_probability` are model OUTPUTS — feeding them back in leaks the model into its own inputs.
 - **Caveat**: `ai_insight` is generated text.
-- **Caveat**: `rsi` mixes two definitions by row origin: the nightly GRID rows (`signal_type = 'GRID'`, backfill_technical_features.py) hold a simple-mean (Cutler) RSI and overwrite a scanner row whenever `cmp` differs; scanner and alert paths use the vendor's Wilder RSI (AF-20261119-15).
+- **Caveat**: `adx` on `signal_type = 'GRID'` rows dated before 2026-12-28 is an unsmoothed 14-bar DX, not ADX (AF-20261227-10). `rsi` is Wilder on every row since the 2026-12-05 rewrite (AF-20261119-15).
 
 | column | property | type | leakage | feature? | note |
 |---|---|---|---|---|---|

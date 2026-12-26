@@ -182,7 +182,7 @@ def fetch_historical_ohlcv(con, symbol: str, cutoff_date: str, limit: int = 200)
     cur.execute(translate("""
         SELECT close 
         FROM stock_ohlcv 
-        WHERE symbol = ? AND date < ? 
+        WHERE symbol = ? AND date < ? AND COALESCE(is_suspect, 0) = 0
         ORDER BY date DESC 
         LIMIT ?
     """), [symbol, cutoff_date, limit])

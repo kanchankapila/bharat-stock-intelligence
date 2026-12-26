@@ -25,7 +25,8 @@
   "reason": "5-day returns feed feature_store macro columns; market-wide context only."
  },
  "caveats": [
-  "US10Y is a yield level, not a price; its ret columns are yield changes."
+  "US10Y is a yield level, not a price; its ret columns are yield changes.",
+  "RBI_REPO_RATE (percent) is read from the RBI home page by india_macro_fetcher.py; its first row is 2026-12-27, so earlier risk-free rates were a constant (AF-20261227-06)."
  ],
  "columns": {
   "date": {
@@ -51,10 +52,10 @@
   },
   "ret_1d": {
    "meaning": "1-day change.",
-   "unit": "percent",
+   "unit": "fraction",
    "terminology": "1-day return",
    "reference": null,
-   "caveat": null
+   "caveat": "Fraction for the Yahoo series of global_macro_fetcher.TICKERS (SP500, CRUDE, GOLD, DXY, INDIAVIX, NSEBANK and others); percent for the MoneyControl, ADR and currency series. Compute it from close when mixing series."
   },
   "ret_5d": {
    "meaning": "5-day return.",

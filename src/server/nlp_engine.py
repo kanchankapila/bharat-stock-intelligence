@@ -517,8 +517,8 @@ class NLPScreenerInference:
     # (Bullish)'. Found live 2026-08-13 with a duplicate 'bearish' variant of that exact name
     # (see fix_screener_catalog_source_casing.py) -- domain_override had no opinion on
     # candlestick patterns at all, so this is the highest-confidence signal available for them.
-    _EXPLICIT_BULLISH = re.compile(r'\(bullish\)')
-    _EXPLICIT_BEARISH = re.compile(r'\(bearish\)')
+    _EXPLICIT_BULLISH = re.compile(r'\(bullish(?: reversal)?\)')
+    _EXPLICIT_BEARISH = re.compile(r'\(bearish(?: reversal)?\)')
 
     @classmethod
     def domain_override(cls, text: str):

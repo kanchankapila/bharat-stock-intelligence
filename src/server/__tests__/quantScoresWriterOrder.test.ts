@@ -66,6 +66,16 @@ describe('quant_scores writer ordering', () => {
     expect(iMf).toBeGreaterThan(iRun);
   });
 
+  // AF-20261227-02: multi_factor_scorer reads sortino_ratio and beta_1y, which risk_metrics_engine
+  // writes. Run first, it scored every stock on the previous session's values.
+  it('quant-scoring job runs risk_metrics_engine.py before multi_factor_scorer.py', () => {
+    const body = fnBody(screenerJobsSrc, 'processQuantScoring');
+    const iRisk = body.search(/runPython\(['"]risk_metrics_engine\.py['"]/);
+    const iMf = body.search(/runPython\(['"]multi_factor_scorer\.py['"]/);
+    expect(iRisk).toBeGreaterThan(-1);
+    expect(iMf).toBeGreaterThan(iRisk);
+  });
+
   it('quant history snapshot keeps the native DATE type after the date migration', () => {
     expect(quantServiceSrc).toContain('SELECT MAX(date) FROM stock_ohlcv');
     expect(quantServiceSrc).not.toContain('SELECT MAX(date)::text FROM stock_ohlcv');

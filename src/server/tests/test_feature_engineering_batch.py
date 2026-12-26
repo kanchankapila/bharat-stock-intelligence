@@ -87,7 +87,7 @@ CREATE TABLE IF NOT EXISTS stock_ohlcv (
 
 def _make_feat_df(n: int = 3) -> pd.DataFrame:
     """Return a minimal DataFrame with all expected feature columns."""
-    dates = pd.date_range("2024-01-01", periods=n, freq="D")
+    dates = pd.date_range(end=pd.Timestamp.today().normalize(), periods=n, freq="D")
     data = {col: [0.5] * n for col in _FEATURE_COLS}
     # vol_regime must be a string column
     data["vol_regime"] = ["MED"] * n
