@@ -117,6 +117,7 @@ function toolCalls(transcript) {
     if (!Array.isArray(content)) continue;
     for (const b of content) {
       if (b?.type === 'tool_use') {
+        if (byId.has(b.id)) continue; // transcripts repeat a call under its own id, after its result
         const c = { at: calls.length, name: b.name, input: b.input ?? {}, done: false, error: false, out: '' };
         calls.push(c);
         byId.set(b.id, c);
