@@ -52,6 +52,18 @@ from mc_symbol_map import MC_TO_SYMBOL_SQL
 # after Q4, and the deep tables are stamped at period END -- so a value becomes visible 60 days
 # later, never on the quarter's own date.
 DEEP_QUARTERLY_LAG_DAYS = 60
+# Calendar days read before the rewritten window, so its first row already has the 252 sessions the longest
+# indicator needs. Without them every nightly rebuild blanked a year of sma200 and 12-month returns (AF-20261227-15).
+WARM_UP_DAYS = 400
+
+
+def rolling_slope(s: pd.Series, window: int) -> pd.Series:
+    """Least-squares slope per bar over each trailing window; NaN until the window is full."""
+    out = np.full(len(s), np.nan)
+    if len(s) >= window:
+        x = np.arange(window) - (window - 1) / 2
+        out[window - 1:] = np.lib.stride_tricks.sliding_window_view(s.to_numpy(dtype=float), window) @ x / (x @ x)
+    return pd.Series(out, index=s.index)
 # A quarterly value older than this (from its availability date) reads as missing, not current.
 DEEP_QUARTERLY_STALE_DAYS = 200
 
@@ -368,9 +380,7 @@ class FeatureEngineer:
         out["volume_ratio_5d"]  = vol / vol_ma5
         out["volume_ratio_20d"] = vol / vol_ma20
         out["obv"] = ta.volume.OnBalanceVolumeIndicator(close, vol).on_balance_volume()
-        out["obv_slope"] = out["obv"].rolling(10).apply(
-            lambda x: np.polyfit(range(len(x)), x, 1)[0] if len(x) == 10 else np.nan
-        )
+        out["obv_slope"] = rolling_slope(out["obv"], 10)
         # VWAP: 20-session rolling anchored VWAP.
         # 2026-10-11 quant audit: this was `(tp*vol).cumsum()/vol.cumsum()` — a
         # since-inception cumulative anchor, so vwap_dist_pct measured distance from
@@ -384,27 +394,11 @@ class FeatureEngineer:
         out["vwap_dist_pct"] = (close - out["vwap"]) / out["vwap"]
 
         # Multi-timeframe trend
-        def classify_trend(s: pd.Series) -> str:
-            if len(s.dropna()) < 2:
-                return "SIDEWAYS"
-            slope = np.polyfit(range(len(s)), s.values, 1)[0]
-            pct   = slope / s.iloc[0] if s.iloc[0] != 0 else 0
-            if pct > 0.001:  return "UP"
-            if pct < -0.001: return "DOWN"
-            return "SIDEWAYS"
+        # 1 / 0 / -1: the fitted daily slope as a share of the window's first close, beyond 0.1% either way.
+        for name, window in (("trend_1d", 5), ("trend_1w", 25), ("trend_1m", 63)):
+            pct = rolling_slope(close, window) / close.shift(window - 1)
+            out[name] = ((pct > 0.001).astype(float) - (pct < -0.001).astype(float)).where(pct.notna())
 
-        out["trend_1d"] = close.rolling(5).apply(
-            lambda x: {"UP": 1, "DOWN": -1, "SIDEWAYS": 0}[classify_trend(pd.Series(x))],
-            raw=False,
-        )
-        out["trend_1w"] = close.rolling(25).apply(
-            lambda x: {"UP": 1, "DOWN": -1, "SIDEWAYS": 0}[classify_trend(pd.Series(x))],
-            raw=False,
-        )
-        out["trend_1m"] = close.rolling(63).apply(
-            lambda x: {"UP": 1, "DOWN": -1, "SIDEWAYS": 0}[classify_trend(pd.Series(x))],
-            raw=False,
-        )
         out["mtf_alignment_score"] = (
             out["trend_1d"] + out["trend_1w"] + out["trend_1m"]
         ) / 3.0
@@ -510,14 +504,14 @@ class FeatureEngineer:
         }
         for sym, col in macro_syms.items():
             df = _read_global(
-                "SELECT date, ret_5d FROM macro_asset_prices WHERE symbol=? ORDER BY date",
+                "SELECT date, close FROM macro_asset_prices WHERE symbol=? AND close IS NOT NULL ORDER BY date",
                 (sym,),
             )
             df["date"] = pd.to_datetime(df["date"])
             df = df.set_index("date")
             df = df[df.index.notnull()]
             if not df.empty:
-                feat[col] = df["ret_5d"].reindex(feat.index, method="ffill", limit=self.FFILL_LIMIT_DAYS)
+                feat[col] = df["close"].astype(float).pct_change(5).reindex(feat.index, method="ffill", limit=self.FFILL_LIMIT_DAYS)
 
         # Nifty metrics
         nifty = _read_global("SELECT date, close FROM stock_ohlcv WHERE symbol='NIFTY50' ORDER BY date")
@@ -1209,7 +1203,7 @@ class FeatureEngineer:
             ohlcv_rows = con.execute(
                 "SELECT date, open, high, low, close, volume FROM stock_ohlcv "
                 "WHERE symbol=? AND date>=? AND COALESCE(is_suspect,0)=0 ORDER BY date",
-                (symbol, cutoff),
+                (symbol, cutoff - timedelta(days=WARM_UP_DAYS)),
             ).fetchall()
             ohlcv = pd.DataFrame(ohlcv_rows, columns=["date", "open", "high", "low", "close", "volume"])
             if len(ohlcv) < 60:
@@ -1217,7 +1211,9 @@ class FeatureEngineer:
             ohlcv["date"] = pd.to_datetime(ohlcv["date"])
             ohlcv = ohlcv.set_index("date")
 
-            feat = self._compute_ohlcv_features(ohlcv)
+            feat = self._compute_ohlcv_features(ohlcv).loc[pd.Timestamp(cutoff):]
+            if feat.empty:
+                return 0
             feat = self._merge_fii(feat)
             feat = self._merge_fundamentals(feat, symbol)
             feat = self._merge_macro(feat)
@@ -1724,13 +1720,15 @@ def _compute_symbol_unscaled(args: tuple):
         ohlcv = read_df(
             "SELECT date, open, high, low, close, volume FROM stock_ohlcv "
             "WHERE symbol=? AND date>=? AND COALESCE(is_suspect,0)=0 ORDER BY date",
-            (symbol, cutoff),
+            (symbol, cutoff - timedelta(days=WARM_UP_DAYS)),
         )
         if len(ohlcv) < 60:
             return (symbol, None)
         ohlcv["date"] = pd.to_datetime(ohlcv["date"])
         ohlcv = ohlcv.set_index("date")
-        feat = fe._compute_ohlcv_features(ohlcv)
+        feat = fe._compute_ohlcv_features(ohlcv).loc[pd.Timestamp(cutoff):]
+        if feat.empty:
+            return (symbol, None)
         feat = fe._merge_fii(feat)
         feat = fe._merge_fundamentals(feat, symbol)
         feat = fe._merge_macro(feat)

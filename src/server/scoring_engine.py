@@ -25,7 +25,7 @@ REC_LOG_HORIZON_SESSIONS = {'intraday': 1, 'long_term': 15}
 # +0.24 at h5, -0.20 at h15, both insignificant) -- see measurement.md. Re-enable only with a fresh
 # prior learned on cost-aware labels that clears the same test.
 SIGNAL_TYPE_PRIOR_WEIGHT = 0.0
-from indian_market_costs import round_trip_cost_bps, equity_trade_type_for_timeframe, participation_from_adt
+from indian_market_costs import round_to_tick, round_trip_cost_bps, equity_trade_type_for_timeframe, participation_from_adt
 
 
 # ── Pure functions: regime-edge-adjusted ML win_probability consumption ────────

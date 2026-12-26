@@ -3139,6 +3139,54 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
     },
   },
   {
+    // AF-20261227-13: a hand-typed label list left 775 stocks with no correlation for months.
+    id: 'sector-inputs-complete',
+    label: 'every traded stock has a sector label and a sector correlation',
+    category: 'macro',
+    critical: false,
+    sql: `WITH d AS (SELECT MAX(date) AS date FROM technical_signals WHERE sector_global_corr_21d IS NOT NULL)
+          SELECT COUNT(*) AS total,
+                 COUNT(*) FILTER (WHERE COALESCE(n.sector, '') IN ('', 'Unknown')) AS no_label,
+                 COUNT(*) FILTER (WHERE t.sector_global_corr_21d IS NULL) AS no_corr,
+                 STRING_AGG(DISTINCT COALESCE(n.sector, '(blank)'), ', ') FILTER (WHERE t.sector_global_corr_21d IS NULL) AS labels
+          FROM technical_signals t JOIN d ON d.date = t.date JOIN nse_stocks n ON n.symbol = t.symbol`,
+    evaluate: (row) => {
+      const total = Number(row?.total) || 0;
+      if (total === 0) return { status: 'warn', detail: 'no session has a sector correlation' };
+      const noLabel = Number(row?.no_label) || 0;
+      const noCorr = Number(row?.no_corr) || 0;
+      const detail = `${noLabel} of ${total} stocks have no sector label, ${noCorr} have no sector correlation${noCorr ? ` (${row?.labels})` : ''}`;
+      return { status: Math.max(noLabel, noCorr) / total > 0.02 ? 'warn' : 'pass', detail };
+    },
+  },
+  {
+    // AF-20261227-15: the nightly rebuild blanked its own first year. About 89% is normal: new listings lack 252 bars.
+    id: 'feature-store-long-windows',
+    label: 'feature_store 252-session returns in the oldest rebuilt months',
+    category: 'ml',
+    critical: false,
+    sql: `SELECT COUNT(*) AS total, COUNT(ret_252d) AS filled FROM feature_store
+          WHERE timeframe = 'D' AND date BETWEEN CURRENT_DATE - 490 AND CURRENT_DATE - 460`,
+    evaluate: (row) => {
+      const share = safeRatio(row?.filled, row?.total);
+      return { status: share < 0.7 ? 'warn' : 'pass', detail: `${(100 * share).toFixed(0)}% of rows have a 252-session return` };
+    },
+  },
+  {
+    // AF-20261227-16: each fetch blanked the returns of its own first rows.
+    id: 'macro-returns-not-blank',
+    label: 'macro_asset_prices returns are stored wherever the close is',
+    category: 'macro',
+    critical: false,
+    sql: `SELECT COUNT(*) FILTER (WHERE ret_1d IS NULL OR ret_5d IS NULL) AS blank, COUNT(*) AS total
+          FROM macro_asset_prices
+          WHERE symbol IN ('US10Y', 'DXY', 'CRUDE', 'GOLD', 'SP500') AND close IS NOT NULL AND date >= CURRENT_DATE - 120`,
+    evaluate: (row) => {
+      const blank = Number(row?.blank) || 0;
+      return { status: blank > 0 ? 'warn' : 'pass', detail: `${blank} of ${Number(row?.total) || 0} global rows have a close but no return` };
+    },
+  },
+  {
     id: 'stock-delivery-trades-not-duplicated',
     label: 'stock_delivery_data.trades is a trade count, not a copy of delivery_qty',
     category: 'ohlcv',   // bhavcopy-derived, same feed as the price bars

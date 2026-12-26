@@ -1,9 +1,8 @@
 """
 Sector Backfill
 ===============
-Populates the canonical nse_stocks.sector (95% empty: only 106/2366 filled) from
-sector data the confluence engine already resolved into confluence_signals
-(~1,939 symbols with real sectors), then propagates to historical signal tables.
+Fills a missing nse_stocks.sector from confluence_signals, then from the stock's
+Trendlyne industry peers, and propagates it to the historical signal tables.
 
 This is offline (no API), idempotent, and only fills MISSING sectors — it never
 overwrites a real value. Because reward_engine._get_sector and the scoring engine
@@ -48,6 +47,26 @@ def backfill(conn: ConnWrapper, dry_run: bool = False) -> dict:
     """, MISSING).fetchall()
     sector_map = {sym: sec for sym, sec in rows if sym and sec}
     print(f"[Sectors] Resolved {len(sector_map)} symbol->sector pairs from confluence_signals.")
+
+    # 1b. A stock no label source knows takes the label its Trendlyne industry peers carry, when at least 80% of
+    #     five or more agree. Checked on 1,955 labelled stocks: right 92% of the time (AF-20261227-13).
+    peers = conn.execute(f"""
+        WITH latest AS (
+            SELECT DISTINCT ON (isin) isin, tl_id FROM tl_sector_members
+            WHERE level = 'industry' ORDER BY isin, snapshot_date DESC
+        ), counted AS (
+            SELECT l.tl_id, n.sector, COUNT(*) AS c, SUM(COUNT(*)) OVER (PARTITION BY l.tl_id) AS total
+            FROM latest l JOIN nse_stocks n ON n.isin = l.isin
+            WHERE n.sector IS NOT NULL AND n.sector NOT IN ({ph})
+            GROUP BY l.tl_id, n.sector
+        )
+        SELECT n.symbol, c.sector FROM nse_stocks n
+        JOIN latest l ON l.isin = n.isin
+        JOIN counted c ON c.tl_id = l.tl_id AND c.total >= 5 AND c.c >= 0.8 * c.total
+        WHERE n.sector IS NULL OR n.sector IN ({ph})
+    """, MISSING + MISSING).fetchall()
+    for sym, sec in peers:
+        sector_map.setdefault(sym, sec)
 
     # 2. Fill nse_stocks where sector is missing.
     to_fill = conn.execute(f"""
