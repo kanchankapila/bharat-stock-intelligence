@@ -1,0 +1,103 @@
+source,screener_id,screener_name,corrected_bias,reason
+et_marketstats,1-day-return-below-5y-return-vs-sensex-v-5baab62e,1-Day Return Below 5Y Return vs Sensex (view 23234),neutral,One-day and five-year returns are not comparable; four views of one filter
+et_marketstats,1-day-return-below-5y-return-vs-sensex-v-5bdc6c93,1-Day Return Below 5Y Return vs Sensex (view 23235),neutral,One-day and five-year returns are not comparable; four views of one filter
+et_marketstats,1-day-return-below-5y-return-vs-sensex-v-73fb5d41,1-Day Return Below 5Y Return vs Sensex (view 23217),neutral,One-day and five-year returns are not comparable; four views of one filter
+et_marketstats,1-day-return-below-5y-return-vs-sensex-v-e98109a8,1-Day Return Below 5Y Return vs Sensex (view 23236),neutral,One-day and five-year returns are not comparable; four views of one filter
+et_marketstats,fall-from-intraday-high-06b54edc,Fall From Intraday High,bearish,Price or momentum weakened relative to the stated reference.
+et_marketstats,recovery-from-intraday-low-bc5edb3a,Recovery from Intraday Low,bullish,Price or momentum strengthened relative to the stated reference.
+etnow,412,Previous Day Breakout - Down Stocks which have closed below their previous day's low price,bearish,The screen describes price weakness or a downside break.
+etnow,417,Previous Month Breakout - Down Stocks which have closed below their previous month's low p,bearish,The screen describes price weakness or a downside break.
+etnow,658,Stocks with High PEThis screener helps you identify stocks having PE ratio greater than,bearish,"A richer valuation is an unfavorable valuation condition, not a short forecast."
+etnow,8496,"High Growth with Low Debt Targets high-growth stocks with strong financial health, appeali",bullish,Reduced financial risk or shrinking losses improves business quality.
+etnow,8513,Low Volatility Growth Stocks Targets growth-oriented stocks with reduced market volatility,bullish,"The title specifies growth, profitability or financial quality rather than only a descriptive universe."
+etnow,8518,Dividend Stocks with Low DebtIdentifies dividend-paying stocks from financially sound comp,bullish,Reduced financial risk or shrinking losses improves business quality.
+etnow,8533,Growth Stocks with Low Debt Highlights growth-oriented stocks with prudent financial manag,bullish,Reduced financial risk or shrinking losses improves business quality.
+etnow,8536,Small-Cap Value Stocks with Growth Potential Focuses on small-cap value stocks with potent,bullish,"A lower valuation is favorable valuation context, subject to quality checks."
+etnow,dividend-stocks-with-low-debtidentifies-dividend-paying-stocks-from-financially-sound-companies-offering-income-potentia,Dividend Stocks with Low DebtIdentifies dividend-paying stocks from financially sound comp,bullish,Reduced financial risk or shrinking losses improves business quality.
+etnow,growth-stocks-with-low-debt-highlights-growth-oriented-stocks-with-prudent-financial-management-suitable-for-investors-s,Growth Stocks with Low Debt Highlights growth-oriented stocks with prudent financial manag,bullish,Reduced financial risk or shrinking losses improves business quality.
+etnow,high-growth-with-low-debt-targets-high-growth-stocks-with-strong-financial-health-appealing-to-investors-seeking-growth-,"High Growth with Low Debt Targets high-growth stocks with strong financial health, appeali",bullish,Reduced financial risk or shrinking losses improves business quality.
+etnow,negative-turnaround-companies-that-took-a-solid-u-turn-after-strong-phase-of-earnings,Negative Turnaround Companies that took a solid U-turn after strong phase of earnings,bearish,Profitability or business growth weakened.
+etnow,stocks-with-high-pethis-screener-helps-you-identify-stocks-having-pe-ratio-greater-than,Stocks with High PEThis screener helps you identify stocks having PE ratio greater than,bearish,"A richer valuation is an unfavorable valuation condition, not a short forecast."
+moneycontrol,393,Price to Book Value Below Industry,bullish,"A lower valuation is favorable valuation context, subject to quality checks."
+moneycontrol,394,Price to Book Value Above Industry,bearish,"A richer valuation is an unfavorable valuation condition, not a short forecast."
+moneycontrol,412,Previous Day Breakout - Down Stocks which have closed below their previous day's low price,bearish,The screen describes price weakness or a downside break.
+moneycontrol,417,Previous Month Breakout - Down Stocks which have closed below their previous month's low p,bearish,The screen describes price weakness or a downside break.
+moneycontrol,pe-century,PE Century,bearish,"A richer valuation is an unfavorable valuation condition, not a short forecast."
+moneycontrol,premium-to-peers,Premium to Peers,bearish,"A richer valuation is an unfavorable valuation condition, not a short forecast."
+moneycontrol,price-to-book-value-above-industry,Price to Book Value Above Industry,bearish,"A richer valuation is an unfavorable valuation condition, not a short forecast."
+moneycontrol,price-to-book-value-below-industry,Price to Book Value Below Industry,bullish,"A lower valuation is favorable valuation context, subject to quality checks."
+trendlyne,15-min-cci-crossed-above-100,15 min CCI crossed above 100,bullish,Price or an indicator is above its stated comparison or outperforming.
+trendlyne,15-min-williams-%r-crossed--20-from-below,15 min Williams %R crossed -20 from below,bullish,The indicator crossed upward from below its reference.
+trendlyne,15-min-williams-r-crossed-20-from-below,15 min Williams %R crossed -20 from below,bullish,The indicator crossed upward from below its reference.
+trendlyne,15-min-williams-r-crossed-80-from-above,15 min Williams %R crossed -80 from above,bearish,The indicator crossed downward from above its reference.
+trendlyne,1h-cci-crossed-above-100,1H CCI crossed above 100,bullish,Price or an indicator is above its stated comparison or outperforming.
+trendlyne,1h-williams-%r-crossed--20-from-below,1H Williams %R crossed -20 from below,bullish,The indicator crossed upward from below its reference.
+trendlyne,1h-williams-r-crossed-20-from-below,1H Williams %R crossed -20 from below,bullish,The indicator crossed upward from below its reference.
+trendlyne,1h-williams-r-crossed-80-from-above,1H Williams %R crossed -80 from above,bearish,The indicator crossed downward from above its reference.
+trendlyne,2h-cci-crossed-above-100,2H CCI crossed above 100,bullish,Price or an indicator is above its stated comparison or outperforming.
+trendlyne,2h-williams-%r-crossed--20-from-below,2H Williams %R crossed -20 from below,bullish,The indicator crossed upward from below its reference.
+trendlyne,2h-williams-r-crossed-20-from-below,2H Williams %R crossed -20 from below,bullish,The indicator crossed upward from below its reference.
+trendlyne,2h-williams-r-crossed-80-from-above,2H Williams %R crossed -80 from above,bearish,The indicator crossed downward from above its reference.
+trendlyne,30-min-cci-crossed-above-100,30 min CCI crossed above 100,bullish,Price or an indicator is above its stated comparison or outperforming.
+trendlyne,30-min-williams-%r-crossed--20-from-below,30 min Williams %R crossed -20 from below,bullish,The indicator crossed upward from below its reference.
+trendlyne,30-min-williams-r-crossed-20-from-below,30 min Williams %R crossed -20 from below,bullish,The indicator crossed upward from below its reference.
+trendlyne,30-min-williams-r-crossed-80-from-above,30 min Williams %R crossed -80 from above,bearish,The indicator crossed downward from above its reference.
+trendlyne,abandoned-baby-bottom-or-bullish-abandoned-baby-(bullish-reversal),Abandoned Baby Bottom or Bullish Abandoned Baby (Bullish Reversal),bullish,The screen explicitly describes a bullish technical condition.
+trendlyne,abandoned-baby-bottom-or-bullish-abandoned-baby-bullish-reversal-,Abandoned Baby Bottom or Bullish Abandoned Baby (Bullish Reversal),bullish,The screen explicitly describes a bullish technical condition.
+trendlyne,bullish-engulfing-pattern-(bullish-reversal),Bullish Engulfing Pattern (Bullish Reversal),bullish,The screen explicitly describes a bullish technical condition.
+trendlyne,bullish-engulfing-pattern-bullish-reversal-,Bullish Engulfing Pattern (Bullish Reversal),bullish,The screen explicitly describes a bullish technical condition.
+trendlyne,bullish-harami--(bullish-reversal),Bullish Harami (Bullish Reversal),bullish,The screen explicitly describes a bullish technical condition.
+trendlyne,bullish-harami-bullish-reversal-,Bullish Harami (Bullish Reversal),bullish,The screen explicitly describes a bullish technical condition.
+trendlyne,bullish-harami-cross-(bullish-reversal),Bullish Harami Cross (Bullish Reversal),bullish,The screen explicitly describes a bullish technical condition.
+trendlyne,bullish-harami-cross-bullish-reversal-,Bullish Harami Cross (Bullish Reversal),bullish,The screen explicitly describes a bullish technical condition.
+trendlyne,buy-zone-stocks-in-the-buy-zone-based-on-days-traded-at-current-pe-and-p-bv,Buy Zone: Stocks in the buy zone based on days traded at current PE and P/BV,bullish,"A lower valuation is favorable valuation context, subject to quality checks."
+trendlyne,buy-zone:-stocks-in-the-buy-zone-based-on-days-traded-at-current-pe-and-p-bv,Buy Zone: Stocks in the buy zone based on days traded at current PE and P/BV,bullish,"A lower valuation is favorable valuation context, subject to quality checks."
+trendlyne,companies-increasing-debt-as-per-annual-report,Companies Increasing Debt as per Annual Report,bearish,The condition identifies a specific financial or governance risk.
+trendlyne,dragonfly-doji-(bullish-reversal),Dragonfly Doji (Bullish Reversal),bullish,The screen explicitly describes a bullish technical condition.
+trendlyne,dragonfly-doji-bullish-reversal-,Dragonfly Doji (Bullish Reversal),bullish,The screen explicitly describes a bullish technical condition.
+trendlyne,forecaster-analysts-estimate-falling-interest-expense-qoq-,Forecaster: Analysts Estimate Falling Interest Expense (QoQ),bullish,Lower financing expense improves earnings capacity.
+trendlyne,forecaster-analysts-estimate-falling-interest-expense-yoy-,Forecaster: Analysts Estimate Falling Interest Expense (YoY),bullish,Lower financing expense improves earnings capacity.
+trendlyne,forecaster-analysts-estimate-rising-interest-expense-qoq-,Forecaster: Analysts Estimate Rising Interest Expense (QoQ),bearish,The condition identifies a specific financial or governance risk.
+trendlyne,forecaster-analysts-estimate-rising-interest-expense-yoy-,Forecaster: Analysts Estimate Rising Interest Expense (YoY),bearish,The condition identifies a specific financial or governance risk.
+trendlyne,forecaster:-analysts-estimate--falling-interest-expense-(yoy),Forecaster: Analysts Estimate Falling Interest Expense (YoY),bullish,Lower financing expense improves earnings capacity.
+trendlyne,forecaster:-analysts-estimate-falling-interest-expense-(qoq),Forecaster: Analysts Estimate Falling Interest Expense (QoQ),bullish,Lower financing expense improves earnings capacity.
+trendlyne,forecaster:-analysts-estimate-falling-interest-expense-(yoy),Forecaster: Analysts Estimate Falling Interest Expense (YoY),bullish,Lower financing expense improves earnings capacity.
+trendlyne,forecaster:-analysts-estimate-rising-interest-expense-(qoq),Forecaster: Analysts Estimate Rising Interest Expense (QoQ),bearish,The condition identifies a specific financial or governance risk.
+trendlyne,forecaster:-analysts-estimate-rising-interest-expense-(yoy),Forecaster: Analysts Estimate Rising Interest Expense (YoY),bearish,The condition identifies a specific financial or governance risk.
+trendlyne,increase-in-npa-in-recent-results,Increase in NPA in Recent Results,bearish,"Rising credit losses, provisions or promoter encumbrance indicates financial risk."
+trendlyne,increase-in-provisions-in-recent-results,Increase in Provisions in Recent Results,bearish,"Rising credit losses, provisions or promoter encumbrance indicates financial risk."
+trendlyne,inverted-hammer-(bullish-reversal),Inverted Hammer (Bullish Reversal),bullish,The screen explicitly describes a bullish technical condition.
+trendlyne,inverted-hammer-bullish-reversal-,Inverted Hammer (Bullish Reversal),bullish,The screen explicitly describes a bullish technical condition.
+trendlyne,month-relative-strength-index-(rsi)-bullish,Month Relative Strength Index (RSI) Bullish,bullish,The screen explicitly describes a bullish technical condition.
+trendlyne,month-relative-strength-index-rsi-bullish,Month Relative Strength Index (RSI) Bullish,bullish,The screen explicitly describes a bullish technical condition.
+trendlyne,month-williams-r-crossed-20-from-below,Month Williams %R crossed -20 from below,bullish,The indicator crossed upward from below its reference.
+trendlyne,month-williams-r-crossed-80-from-above,Month Williams %R crossed -80 from above,bearish,The indicator crossed downward from above its reference.
+trendlyne,morning-star-(bullish-reversal),Morning Star (Bullish Reversal),bullish,The screen explicitly describes a bullish technical condition.
+trendlyne,morning-star-bullish-reversal-,Morning Star (Bullish Reversal),bullish,The screen explicitly describes a bullish technical condition.
+trendlyne,negative-breakout---medium-trend,Negative Breakout - Medium Trend,bearish,The screen describes price weakness or a downside break.
+trendlyne,negative-breakout-medium-trend,Negative Breakout - Medium Trend,bearish,The screen describes price weakness or a downside break.
+trendlyne,negative-breakouts---short-trend,Negative Breakouts - Short Trend,bearish,The screen describes price weakness or a downside break.
+trendlyne,negative-breakouts-short-trend,Negative Breakouts - Short Trend,bearish,The screen describes price weakness or a downside break.
+trendlyne,piercing-line-(bullish-reversal),Piercing Line (Bullish Reversal),bullish,The screen explicitly describes a bullish technical condition.
+trendlyne,piercing-line-bullish-reversal-,Piercing Line (Bullish Reversal),bullish,The screen explicitly describes a bullish technical condition.
+trendlyne,price-crossed-above-bollinger-band-central-line,Price crossed above Bollinger Band Central Line,bullish,Price or an indicator is above its stated comparison or outperforming.
+trendlyne,price-crossed-above-month-bollinger-band-central-line,Price crossed above Month Bollinger Band Central Line,bullish,Price or an indicator is above its stated comparison or outperforming.
+trendlyne,price-crossed-above-week-bollinger-band-central-line,Price crossed above Week Bollinger Band Central Line,bullish,Price or an indicator is above its stated comparison or outperforming.
+trendlyne,price-crossed-below-15-min-bollinger-band,Price crossed below 15 min Bollinger Band,bearish,Price or an indicator is below its stated comparison or underperforming.
+trendlyne,price-crossed-below-1h-bollinger-band,Price crossed below 1H Bollinger Band,bearish,Price or an indicator is below its stated comparison or underperforming.
+trendlyne,price-crossed-below-2h-bollinger-band,Price crossed below 2H Bollinger Band,bearish,Price or an indicator is below its stated comparison or underperforming.
+trendlyne,price-crossed-below-30-min-bollinger-band,Price crossed below 30 min Bollinger Band,bearish,Price or an indicator is below its stated comparison or underperforming.
+trendlyne,price-to-book-value-p-bv-higher-than-industry-price-to-book-value-p-bv-,Price to Book Value (P/BV) higher than Industry Price to Book Value (P/BV),bearish,"A richer valuation is an unfavorable valuation condition, not a short forecast."
+trendlyne,relative-strength-index-(rsi)-bullish,Relative Strength Index (RSI) Bullish,bullish,The screen explicitly describes a bullish technical condition.
+trendlyne,relative-strength-index-rsi-bullish,Relative Strength Index (RSI) Bullish,bullish,The screen explicitly describes a bullish technical condition.
+trendlyne,securities-seeing-a-short-build-up,Securities seeing a short build-up,bearish,The condition describes bearish derivatives or short-side positioning.
+trendlyne,securities-seeing-short-covering,Securities seeing short covering,bullish,The condition describes bullish positioning or a long-side setup.
+trendlyne,top-performer-dvm-stocks,Top Performer DVM Stocks,bullish,The screen explicitly identifies a positive trend or composite quality condition.
+trendlyne,top-performer-dvm-stocks-(subscription),Top Performer DVM Stocks (subscription),bullish,The screen explicitly identifies a positive trend or composite quality condition.
+trendlyne,weak-forecaster-revenue-growth-estimates-from-analysts,Weak Forecaster Revenue Growth Estimates from Analysts,bearish,Analyst expectations or reported surprises deteriorated.
+trendlyne,week-relative-strength-index-(rsi)-bullish,Week Relative Strength Index (RSI) Bullish,bullish,The screen explicitly describes a bullish technical condition.
+trendlyne,week-relative-strength-index-rsi-bullish,Week Relative Strength Index (RSI) Bullish,bullish,The screen explicitly describes a bullish technical condition.
+trendlyne,week-williams-r-crossed-80-from-above,Week Williams %R crossed -80 from above,bearish,The indicator crossed downward from above its reference.
+trendlyne,white-marubozu-candlestick-(bullish),White Marubozu Candlestick (Bullish),bullish,The screen explicitly describes a bullish technical condition.
+trendlyne,williams-r-crossed-20-from-below,Williams %R crossed -20 from below,bullish,The indicator crossed upward from below its reference.
+trendlyne,williams-r-crossed-80-from-above,Williams %R crossed -80 from above,bearish,The indicator crossed downward from above its reference.

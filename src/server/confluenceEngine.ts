@@ -110,7 +110,9 @@ export function classifyScreener(scanId: string, name: string, source: string): 
     if (entry.patterns.some(p => lname.includes(p))) {
       const result: ScreenerClass = {
         weight: entry.weight,
-        sentiment: entry.sentiment,
+        // 'breakout' also matches "Negative Breakout First Support": the full title decides the sign.
+        sentiment: entry.sentiment === 'bullish' && analyzeScreener(name, source, scanId).semantic_bias === 'bearish'
+          ? 'bearish' : entry.sentiment,
         category: entry.category,
         timeframe: entry.timeframe,
       };

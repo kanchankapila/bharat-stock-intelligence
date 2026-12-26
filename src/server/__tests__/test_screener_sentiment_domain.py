@@ -168,5 +168,10 @@ class TestFallsThroughWhenItHasNoOpinion:
     def test_returns_none(self, name):
         assert ov(name) is None
 
+    def test_the_vendors_reversal_label_is_its_own_answer(self):
+        """2026-12-27: only '(Bullish)' was read, so ten '(Bullish Reversal)' lists were stored bearish."""
+        assert ov('Bullish Harami Cross (Bullish Reversal)') == 'bullish'
+        assert ov('Shooting Star (Bearish Reversal)') == 'bearish'
+
     def test_empty_and_none_are_safe(self):
         assert ov('') is None and NLP.domain_override(None) is None
