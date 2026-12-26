@@ -402,11 +402,15 @@ def cross_validate_with_mc_actions(conn: ConnWrapper, persist: bool = False) -> 
         already correctly applied to). Reported only, matching this module's stated philosophy
         of reporting an uncertain case rather than guessing.
     """
+    # Only events MoneyControl still returned at the symbol's latest fetch. A dropped one stays in the history table,
+    # because the fetcher never deletes, and is no longer authority for a factor.
     mc_events = conn.execute(
-        "SELECT symbol, record_date, ratio_factor, ratio_text, action_type "
-        "FROM stock_corporate_action_history "
-        "WHERE action_type IN ('bonus','split') AND ratio_factor IS NOT NULL "
-        "AND record_date IS NOT NULL"
+        "SELECT h.symbol, h.record_date, h.ratio_factor, h.ratio_text, h.action_type "
+        "FROM stock_corporate_action_history h "
+        "JOIN (SELECT symbol, MAX(CAST(fetched_at AS TIMESTAMPTZ)) AS last_fetch "
+        "      FROM stock_corporate_action_history GROUP BY symbol) f ON f.symbol = h.symbol "
+        "WHERE h.action_type IN ('bonus','split') AND h.ratio_factor IS NOT NULL AND h.record_date IS NOT NULL "
+        "AND CAST(h.fetched_at AS TIMESTAMPTZ) >= f.last_fetch - INTERVAL '1 day'"
     ).fetchall()
     existing = conn.execute("SELECT symbol, ex_date, factor FROM ohlcv_adjustment_factors").fetchall()
 

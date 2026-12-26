@@ -171,7 +171,8 @@ export function eventRisk(
   names: Map<string, string> = new Map(),
 ): Map<string, string[]> {
   const out = new Map<string, string[]>();
-  const sorted = [...news].sort((a, b) => String(b.published_at).localeCompare(String(a.published_at)));
+  const at = (v: unknown) => new Date(v instanceof Date ? v : String(v)).getTime() || 0;
+  const sorted = [...news].sort((a, b) => at(b.published_at) - at(a.published_at));
   for (const p of plans) {
     const pub = new Date(p.publishedAt instanceof Date ? p.publishedAt : String(p.publishedAt)).getTime();
     if (!Number.isFinite(pub)) continue;
@@ -204,7 +205,7 @@ export async function readEventRisk(plans: Array<{ symbol: string; publishedAt: 
   const news = await dbAll<NewsRow>(
     `SELECT title, published_at, symbols_json FROM news_sentiment_items
       WHERE impact = 'HIGH' AND sentiment = 'BEARISH' AND published_at > ?
-      ORDER BY published_at DESC LIMIT 500`,
+      ORDER BY published_at DESC`,
     [new Date(Math.min(...times)).toISOString()],
   );
   const names = await dbAll<{ symbol: string; name: string }>(

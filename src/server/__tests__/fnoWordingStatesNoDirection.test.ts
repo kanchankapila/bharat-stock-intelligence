@@ -49,4 +49,18 @@ describe('option positioning is described, never read as a direction', () => {
       .filter((l) => !/^\s*(\/\/|\*|import|<Magnet )/.test(l));
     expect(claims).toEqual([]);
   });
+
+  it('max pain and the highest open-interest strikes carry no pull, floor or wall (AF-20261221-17)', () => {
+    expect(readFileSync('src/components/OptionChainView.tsx', 'utf8')).not.toMatch(/>Pull<|'Upward'|'Downward'/);
+    expect(readFileSync('src/components/MCStockInfoPanel.tsx', 'utf8'))
+      .not.toMatch(/Structural Floor|Option Support Base|Option Resistance Wall|\(resistance\)|\(support\)/);
+  });
+
+  it('every tab of the F&O page has a scanner list, so opening it cannot crash (AF-20261226-09)', () => {
+    const src = readFileSync('src/components/FnOIntelligenceCenter.tsx', 'utf8');
+    const tabs = [...src.match(/\[activeTab, setActiveTab\] = useState<([^>]+)>/)![1].matchAll(/'(\w+)'/g)].map((m) => m[1]);
+    const lists = src.slice(src.indexOf('const scanners'), src.indexOf('const headers'));
+    expect(tabs).toContain('rollover');
+    expect(tabs.filter((t) => !new RegExp(`^    ${t}: \\[`, 'm').test(lists))).toEqual([]);
+  });
 });

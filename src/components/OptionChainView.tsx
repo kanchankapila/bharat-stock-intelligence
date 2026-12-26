@@ -142,17 +142,8 @@ export const OptionChainView: React.FC<OptionChainViewProps> = ({ defaultSymbol,
                   <div className="mt-4 pt-4 border-t border-slate-800/50 flex justify-between items-center">
                     <div>
                       <p className="text-[11px] font-bold text-slate-500 sentence">Distance from Spot</p>
-                      <p className={cn("text-lg font-bold font-data", (maxPainDiffPct ?? 0) < 0 ? "text-emerald-400" : "text-rose-400")}>
+                      <p className="text-lg font-bold font-data text-slate-100">
                         {maxPainDiffPct !== null ? `${maxPainDiffPct >= 0 ? '+' : ''}${maxPainDiffPct.toFixed(2)}%` : '—'}
-                      </p>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-[11px] font-bold text-slate-500 sentence">Pull</p>
-                      <p className={cn(
-                        "text-[12px] font-bold font-display px-2 py-1 rounded mt-1 sentence",
-                        (maxPainDiffPct ?? 0) < 0 ? "bg-emerald-500/10 text-emerald-400" : "bg-rose-500/10 text-rose-400"
-                      )}>
-                        {(maxPainDiffPct ?? 0) < 0 ? 'Upward' : 'Downward'}
                       </p>
                     </div>
                   </div>

@@ -312,7 +312,7 @@ const FnOIntelligenceCenter: React.FC<FnOScannerProps> = ({ onSelectStock }) => 
     enabled: activeTab === 'futures' || activeTab === 'options'
   });
 
-  const scanners = {
+  const scanners: Record<typeof activeTab, any[]> = {
     futures: [
       { id: 'long-build-up',    name: 'Long Buildup',    icon: TrendingUp,   desc: 'Price ↑ + OI ↑', },
       { id: 'short-build-up',   name: 'Short Buildup',   icon: TrendingDown, desc: 'Price ↓ + OI ↑', },
@@ -333,8 +333,9 @@ const FnOIntelligenceCenter: React.FC<FnOScannerProps> = ({ onSelectStock }) => 
       { id: 'short-build-up',   name: 'Short Buildup',    icon: TrendingDown, desc: 'Premium ↓ + OI ↑', },
       { id: 'short-covering',   name: 'Short Covering',   icon: Zap,          desc: 'Premium ↑ + OI ↓', },
     ],
-    maxpain: [] as any[],
-    earnings: [] as any[]
+    maxpain: [],
+    earnings: [],
+    rollover: [],
   };
 
   const headers: any[] = (activeTab === 'futures' || activeTab === 'options') ? (scannerData?.header || []) : [];

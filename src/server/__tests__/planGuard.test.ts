@@ -6,7 +6,8 @@ vi.mock('../dbAsync', () => ({ dbAll: vi.fn(), dbGet: vi.fn(), dbRun: vi.fn() })
 vi.mock('../telegramService', () => ({ sanitizeMarkdown: (s: string) => s, telegramService: { sendMarkdownMessage: vi.fn() } }));
 
 import { toQuoteMap } from '../liveQuotes';
-import { eventRisk, titleNamesCompany, livePlanCheck, sessionAfterPublish } from '../planGuard';
+import { eventRisk, readEventRisk, titleNamesCompany, livePlanCheck, sessionAfterPublish } from '../planGuard';
+import { dbAll } from '../dbAsync';
 import { formatOpenActionableSummary, newAlertLines } from '../planGuardAlerts';
 
 // AF-20261119-21: a plan published at 22:30 IST is judged only against the session that opens after it.
@@ -66,6 +67,19 @@ describe('eventRisk and alert dedupe', () => {
       { title: 'auditor resigns', published_at: '2026-11-20T05:30:00Z', symbols_json: '["ABC","XYZ"]' },
     ]);
     expect(out.get('ABC')).toEqual(['auditor resigns']);
+  });
+  it('shows the two newest headlines when the database returns dates as Date objects (AF-20261226-08)', () => {
+    const row = (title: string, day: string) => ({ title, published_at: new Date(`${day}T05:00:00Z`), symbols_json: '["ABC"]' });
+    const out = eventRisk([{ symbol: 'ABC', publishedAt: '2026-12-15T17:00:00Z' }], [
+      row('Friday', '2026-12-18'), row('Monday', '2026-12-21'), row('Wednesday', '2026-12-16'),
+    ]);
+    expect(out.get('ABC')).toEqual(['Monday', 'Friday']);
+  });
+  it('reads every bearish headline since the oldest plan, not the newest 500 (AF-20261226-08)', async () => {
+    vi.mocked(dbAll).mockReset().mockResolvedValue([]);
+    await readEventRisk([{ symbol: 'ABC', publishedAt: '2026-12-15T17:00:00Z' }]);
+    expect(vi.mocked(dbAll).mock.calls[0][0]).toContain('news_sentiment_items');
+    expect(vi.mocked(dbAll).mock.calls[0][0]).not.toMatch(/LIMIT/i);
   });
   it('disqualifies generic syndicated macro news even if symbols_json was erroneously tagged', () => {
     const out = eventRisk([{ symbol: 'LODHA', publishedAt: '2026-11-19T17:00:00Z' }], [
