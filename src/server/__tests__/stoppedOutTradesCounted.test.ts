@@ -22,6 +22,14 @@ describe('stopped-out trades are losses', () => {
     expect([Number(row?.n), Number(row?.w)]).toEqual([6, 0.5]);
   });
 
+  it('a pattern the run no longer covers loses its old win rate', async () => {
+    await dbRun(`INSERT INTO signal_type_stats (signal_type, horizon_days, market_regime, total_occurrences, win_count, win_rate, last_computed)
+      VALUES ('GONE11', 15, 'BULL', 64, 29, 0.453, '2026-07-18')`);
+    await computeSignalTypeStats();
+    expect(await dbAll(`SELECT 1 FROM signal_type_stats WHERE signal_type = 'GONE11'`)).toEqual([]);
+    expect((await dbAll(`SELECT 1 FROM signal_type_stats WHERE signal_type = 'T11'`)).length).toBeGreaterThan(0);
+  });
+
   it('the model ranking check counts them as losses', async () => {
     await dbRun(`INSERT INTO technical_signals (symbol, date, nifty_regime, win_probability) VALUES ('ROC11', '2026-09-01', 'R11', 0.6)`);
     await outcome('ROC11', '2026-09-01', 5, 'STOP_LOSS', -4, '2026-09-08');

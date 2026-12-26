@@ -1969,6 +1969,9 @@ export async function computeSignalTypeStats(): Promise<{ updated: number }> {
       await tx.run(historySql, [snapshotDate, sigType, parseInt(horizon), regime, acc.total, acc.wins, avg, median, winRate]);
       updated++;
     }
+    // CURRENT_TIMESTAMP is the transaction's start, so rows this run wrote are equal to it, never below it.
+    // The dated history table keeps what is removed here.
+    if (updated > 0) await tx.run(`DELETE FROM signal_type_stats WHERE last_computed < CURRENT_TIMESTAMP`);
   });
 
   return { updated };
