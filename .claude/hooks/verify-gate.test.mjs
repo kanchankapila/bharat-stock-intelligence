@@ -192,6 +192,22 @@ describe('a run counts only when it shows a pass, after the last edit, on the wh
     expect(verdict(edit('a'), launched, run('c', 'tail -2 /tmp/out.log', '1 failed, 90 passed in 200.4s'))).toMatch(/no passing run/);
   });
 
+  // AF-20261226-05: transcripts repeat a call under its own id after its result, sometimes with a `cd` added.
+  it('counts a call the transcript recorded twice once', () => {
+    const launch = `${FULL} > /tmp/out.log 2>&1`;
+    const launched = run('b', launch, 'Command running in background with ID: x');
+    const repeated = use('b', `cd /repo && ${launch}`);
+    const read = out => run('c', 'tail -2 /tmp/out.log', out);
+    expect(verificationRuns([launched, repeated, read('91 passed in 200.4s')].join('\n')).map(r => r.ok)).toEqual([true]);
+    expect(verdict(edit('a'), launched, repeated, read('91 passed in 200.4s'))).toBeNull();
+    expect(verdict(edit('a'), launched, repeated, read('1 failed, 90 passed in 200.4s'))).toMatch(/no passing run/);
+  });
+
+  it('does not take a repeated record of an old pass for a run after the edit', () => {
+    const passed = run('d', FULL);
+    expect(verdict(passed, edit('a'), passed)).toMatch(/older than the last edit/);
+  });
+
   it('reads coloured vitest output and a red tsc piped into head', () => {
     const runs = verificationRuns([
       run('a', 'npx vitest run', '\x1b[2m      Tests \x1b[22m \x1b[1m\x1b[31m1 failed\x1b[39m\x1b[22m | \x1b[32m8 passed\x1b[39m (9)'),
