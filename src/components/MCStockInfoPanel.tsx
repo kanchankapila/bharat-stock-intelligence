@@ -3631,23 +3631,23 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
             const pcrMetrics = stockLevel.PCR_metrcs || {};
             const expPcr = body.expiryLevelPCRValues || {};
             
-            // Calculate Support & Resistance
+            // Strikes with the most open contracts
             const list = body.tableDataV2 || [];
             let maxCallOi = -1;
             let maxPutOi = -1;
-            let resistanceStrike = null;
-            let supportStrike = null;
+            let maxCallStrike = null;
+            let maxPutStrike = null;
             
             list.forEach((row: any) => {
               const callOi = row.c?.open_interest || 0;
               const putOi = row.p?.open_interest || 0;
               if (callOi > maxCallOi) {
                 maxCallOi = callOi;
-                resistanceStrike = row.strike;
+                maxCallStrike = row.strike;
               }
               if (putOi > maxPutOi) {
                 maxPutOi = putOi;
-                supportStrike = row.strike;
+                maxPutStrike = row.strike;
               }
             });
 
@@ -3762,41 +3762,41 @@ export const MCStockInfoPanel: React.FC<MCStockInfoPanelProps> = ({
                   </div>
                 )}
 
-                {/* Support & Resistance Intelligence Card */}
-                {(supportStrike !== null || resistanceStrike !== null) && (
+                {/* Strikes with the most open interest */}
+                {(maxPutStrike !== null || maxCallStrike !== null) && (
                   <div className="v1-card-accent p-4 space-y-2">
                     <h4 className="text-[12px] font-bold font-display sentence text-slate-400 flex items-center gap-1.5">
                       <Zap className="w-3.5 h-3.5 text-blue-500" />
-                      Derivatives Structural Floor & Ceiling
+                      Strikes with the most open contracts
                     </h4>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
-                      {supportStrike !== null && (
-                        <div className="v1-card-up flex items-center justify-between px-3 py-2">
+                      {maxPutStrike !== null && (
+                        <div className="v1-card-neutral flex items-center justify-between px-3 py-2">
                           <div>
-                            <p className="text-[11px] font-bold text-emerald-500 font-display sentence">Option Support Base</p>
-                            <p className="text-sm font-bold text-ink mt-0.5">Strike ₹{supportStrike}</p>
+                            <p className="text-[11px] font-bold text-slate-500 font-display sentence">Highest put open interest</p>
+                            <p className="text-sm font-bold text-ink mt-0.5">Strike ₹{maxPutStrike}</p>
                           </div>
                           <div className="text-right">
                             <p className="text-[11px] font-bold text-slate-500 sentence"><TermText>Put OI</TermText></p>
-                            <p className="text-xs font-bold text-emerald-400 tabular-nums">{(maxPutOi / 1000).toFixed(1)}k</p>
+                            <p className="text-xs font-bold text-slate-300 tabular-nums">{(maxPutOi / 1000).toFixed(1)}k</p>
                           </div>
                         </div>
                       )}
-                      {resistanceStrike !== null && (
-                        <div className="v1-card-down flex items-center justify-between px-3 py-2">
+                      {maxCallStrike !== null && (
+                        <div className="v1-card-neutral flex items-center justify-between px-3 py-2">
                           <div>
-                            <p className="text-[11px] font-bold text-rose-500 font-display sentence">Option Resistance Wall</p>
-                            <p className="text-sm font-bold text-ink mt-0.5">Strike ₹{resistanceStrike}</p>
+                            <p className="text-[11px] font-bold text-slate-500 font-display sentence">Highest call open interest</p>
+                            <p className="text-sm font-bold text-ink mt-0.5">Strike ₹{maxCallStrike}</p>
                           </div>
                           <div className="text-right">
                             <p className="text-[11px] font-bold text-slate-500 sentence"><TermText>Call OI</TermText></p>
-                            <p className="text-xs font-bold text-rose-400 tabular-nums">{(maxCallOi / 1000).toFixed(1)}k</p>
+                            <p className="text-xs font-bold text-slate-300 tabular-nums">{(maxCallOi / 1000).toFixed(1)}k</p>
                           </div>
                         </div>
                       )}
                     </div>
                     <p className="text-[11px] text-slate-500 font-medium">
-                      Maximum concentration of writing is sitting at ₹{resistanceStrike} (resistance) and ₹{supportStrike} (support). Standard pivots are mapped below for intraday convergence.
+                      Where the most contracts are open today. These strikes are not tested as price levels.
                     </p>
                   </div>
                 )}
