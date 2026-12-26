@@ -1079,3 +1079,8 @@ Shadow arm pushed and live. Open from the checks: AF-20261127-01/-02/-03. Check 
 - Node `fetch` has its own 300 s limit on waiting for headers, whatever timeout the caller sets. For a slow local service use axios, and never retry that error: the first run is still working.
 - A parser that writes every column on each rerun erases values an earlier, fuller run stored. Use `COALESCE(?, col)` when the input can be partial.
 - Before a full test run or a pull, look for another session's run in the same folder (`Win32_Process`, command line `pytest`); its log can serve as the result if no tested file changed after it started.
+
+## 2026-12-26 (Claude) - tested website build switched on
+
+- Saving a `.tsx` or `.css` no longer changes the site. Run `npm run web:release` (about 45 seconds, no restart), then open the page. It builds the working tree, so check `git status` for another session's unfinished page edits first.
+- The release check opens only the home page with no API behind it. For a wider change, open the pages it touches afterwards.
