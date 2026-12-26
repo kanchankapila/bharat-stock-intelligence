@@ -13463,3 +13463,9 @@ PR 174 took `strategy-optimizer` and `backtest-optimizer` off the schedule but l
 - Three live models were trained before the leak fixes of 2026-12-25: `confluence_ml` 440, ensemble 437 and exit policy 453. `model_promotion.TRAINING_LEAK_FIXED_AT` holds the fix times; a model trained earlier no longer blocks a retrain that beats chance (AF-20261225-21, -22).
 - Until its replacement, the breakout probability is left blank. The ensemble keeps scoring until its Sunday retrain, because its score is neutralised to 50 in the ranking.
 - The ensemble was held by a pooled realized-edge reading, not by an inflated CV score.
+
+## 2026-12-26 (Claude, cloud) - n8n problem alerts and news on current picks
+
+- Two n8n workflows in `n8n/`, built from `n8n/logic.mjs` and tested by `n8nAlerts.test.ts`. They read the site's public routes only, so no database login was added to n8n.
+- Late and failed critical jobs stay with the site's own watchdog, which is silent only when the site is down; n8n covers that case.
+- Filings come from `news_sentiment_items` (15 minutes), not `nse_corporate_announcements` (filled once a day).
