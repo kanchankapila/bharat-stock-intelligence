@@ -114,3 +114,42 @@ def test_empty_bars_returns_pending_with_none_mfe_mae():
 def test_constants_are_sane():
     assert 0 < SCALE_OUT_FRAC < 1
     assert CHANDELIER_ATR_MULT >= 2
+
+
+# --- AF-20261226-31: a stop cannot fill at a price the market had already passed -------------------
+
+def test_gap_through_the_stop_fills_at_the_open_not_the_stop():
+    bars = [('d1', 101, 99, 100, 100), ('d2', 93, 90, 92, 92)]   # opens at 92, five below the 97 stop
+    _, px, reason, gross, _, _ = sim(bars)
+    assert (reason, px) == ('STOP_LOSS', 92)
+    assert gross == pytest.approx(-8.0)
+
+
+def test_short_gap_through_the_stop_fills_at_the_open():
+    bars = [('d1', 101, 99, 100, 100), ('d2', 110, 107, 109, 108)]
+    _, px, reason, gross, _, _ = simulate_exit(bars, entry=100, initial_stop=103, target=95, atr=0, direction='short')
+    assert (reason, px) == ('STOP_LOSS', 108)
+    assert gross == pytest.approx(-8.0)
+
+
+def test_entry_already_past_its_stop_is_never_a_gain():
+    # Published stop 97, but the next open was 95: closing "at the stop" booked +2.1% on a lost trade.
+    _, px, _, gross, _, _ = simulate_exit([('d1', 98, 94, 97.5, 95)], entry=95, initial_stop=97, target=105, atr=0)
+    assert (px, gross) == (95, 0)
+    _, px, _, gross, _, _ = simulate_exit([('d1', 106, 102, 104, 105)], entry=105, initial_stop=103, target=95, atr=0,
+                                          direction='short')
+    assert (px, gross) == (105, 0)
+
+
+def test_stop_touched_inside_the_bar_still_fills_at_the_stop():
+    _, px, _, _, _, _ = sim([('d1', 101, 96, 98, 100)])
+    assert px == 97
+
+
+def test_prefetched_and_intraday_bars_carry_the_open():
+    # The rule above is silent when a bar has no open, so every loader must supply one.
+    import inspect
+    import outcome_resolver as R
+    assert R._bar(('d1', 3, 1, 2, 1.5)) == ('d1', 3.0, 1.0, 2.0, 1.5)
+    for fn in (R._prefetch_bar_windows, R._resolve_unified_batch, R.resolve_recommendation_log, R._intraday_bars):
+        assert 'low, close, open' in inspect.getsource(fn), fn.__name__

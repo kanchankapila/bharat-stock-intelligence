@@ -229,7 +229,7 @@ Ledger: 523 rows, **177 open**, 346 closed. Source: `docs/audit-findings.md`.
 | AF-20261226-03 | 2026-12-26 | EVIDENCE | measurement / broker-call-grade-used-repeated-calls | Open: re-grade with one row per (stock, target, posting time). The October script was not kept (searched the repository, its history and the laptop on 2026-12-26), so this needs a new, pre-registered script. The per-bro… | 2027-01-05 |
 | AF-20261226-04 | 2026-12-26 | EVIDENCE | scoring / falling-price-screen-as-company-risk | Open: EVIDENCE. Changing it moves labels, and the similar relabel in AF-20261105-03 failed its replay, so replay 8653 and 8654 with `scripts/measure_veto_removal_replay.py` (its targets are fixed to 8486 and 8651, so ad… | 2027-01-09 |
 | AF-20261226-30 | 2026-12-26 | EVIDENCE | ml-input-quality / earnings-shocker-flag | Open, EVIDENCE: `ml_ensemble.py` and `movement_predictor.py` read the flag. Next: (a) run the backfill from stored rows on a timeout; (b) define a shocker by result date and size of move, or drop the input, after a repl… | 2027-01-09 |
-| AF-20261226-31 | 2026-12-26 | EVIDENCE | measurement / all-time-win-rate-tile | Tile fixed; the grader fix is approved by the owner (2026-12-26) and in progress. The new tile shows published Buys since the frozen date 2026-10-06, each call once, beside random stocks: 37.8% against 34.1%, average -0… | 2027-01-09 |
+| AF-20261226-31 | 2026-12-26 | EVIDENCE | measurement / all-time-win-rate-tile | Tile and grader code fixed on the owner's yes (2026-12-26); stored grades still need a user decision. `simulate_exit` now fills a stop at the bar's open when it opened beyond the stop, and every loader passes the open;… | 2027-01-09 |
 
 ### Investigate / monitor / accept (8)
 
