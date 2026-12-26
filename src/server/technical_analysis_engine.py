@@ -23,6 +23,12 @@ STOP_PCT_FLOOR, STOP_PCT_CAP = 0.02, 0.08      # 2%–8%
 TARGET_PCT_FLOOR, TARGET_PCT_CAP = 0.03, 0.15  # 3%–15%
 
 
+def round_to_tick(price):
+    """Nearest price NSE accepts for a share (circular CMTR67133, since 2025-04-15). atrBarriers.roundToTick is the twin."""
+    tick = next((t for top, t in ((250, 0.01), (1000, 0.05), (5000, 0.10), (10000, 0.50), (20000, 1.0)) if price < top), 5.0)
+    return round(int(price / tick + 0.5 + 1e-9) * tick, 2)
+
+
 def compute_atr_barriers(price, atr, direction,
                          stop_mult=STOP_ATR_MULT, target_mult=TARGET_ATR_MULT):
     """ATR-multiple target/stop as (target_price, stop_loss), clamped to % guardrails.
@@ -36,8 +42,8 @@ def compute_atr_barriers(price, atr, direction,
     stop_frac = min(max(stop_mult * atr_frac, STOP_PCT_FLOOR), STOP_PCT_CAP)
     target_frac = min(max(target_mult * atr_frac, TARGET_PCT_FLOOR), TARGET_PCT_CAP)
     if direction == 'long':
-        return round(price * (1 + target_frac), 2), round(price * (1 - stop_frac), 2)
-    return round(price * (1 - target_frac), 2), round(price * (1 + stop_frac), 2)
+        return round_to_tick(price * (1 + target_frac)), round_to_tick(price * (1 - stop_frac))
+    return round_to_tick(price * (1 - target_frac)), round_to_tick(price * (1 + stop_frac))
 
 
 def trade_levels(trend, rsi, price, atr):
@@ -50,7 +56,7 @@ def trade_levels(trend, rsi, price, atr):
         direction = 'short'
     else:
         direction = 'short' if rsi > 65 else 'long'
-    entry = round(price * (1.005 if direction == 'long' else 0.995), 2) if trend != "Neutral" else price
+    entry = round_to_tick(price * (1.005 if direction == 'long' else 0.995)) if trend != "Neutral" else price
     target, stop = compute_atr_barriers(price, atr, direction)
     return entry, target, stop
 

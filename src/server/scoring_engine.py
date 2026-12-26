@@ -13,7 +13,7 @@ from typing import Dict, Any, List
 from db_compat import get_engine, connect as db_connect, now_utc_iso, safe_alter, use_postgres
 import as_of
 import math
-from technical_analysis_engine import compute_atr_barriers, STOP_ATR_MULT, TARGET_ATR_MULT
+from technical_analysis_engine import compute_atr_barriers, round_to_tick, STOP_ATR_MULT, TARGET_ATR_MULT
 from exit_labeler import compute_atr
 
 # recommendation_log.horizon_days per scoring timeframe, in trading sessions (the resolver
@@ -1391,8 +1391,8 @@ class AlphaQuantScoringEngine:
                 # Scaled profit-taking ladder: each further target extends the same excess-
                 # over-entry move again (target_1's own excess, doubled/tripled), not a new
                 # ATR multiplier constant -- avoids inventing a second barrier formula.
-                target_2 = round(entry_price + 2 * (target_1 - entry_price), 2)
-                target_3 = round(entry_price + 3 * (target_1 - entry_price), 2)
+                target_2 = round_to_tick(entry_price + 2 * (target_1 - entry_price))
+                target_3 = round_to_tick(entry_price + 3 * (target_1 - entry_price))
 
             # Cost-adjusted expected return: subtract round-trip cost from target
             round_trip_cost_pct = cost_map.get(r['symbol'])

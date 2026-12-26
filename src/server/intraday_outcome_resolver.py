@@ -59,7 +59,7 @@ NSE_CLOSE_MINUTES_IST = 15 * 60 + 30  # 15:30 IST
 # all, so the reported win-rate/avg-PnL was the best case, not the realistic one -- every
 # other backtest path in this codebase (backtester.py) models slippage + commission.
 # Intraday equity costs are lower than the positional/delivery round-trip backtester.py
-# assumes (commission_bps=40/leg there): no STT on the intraday buy leg, only ~2.5bps STT on
+# assumes (backtester charges the same round trip once): no STT on the intraday buy leg, only ~2.5bps STT on
 # the sell leg, and intraday brokerage is typically flat/lower than delivery. These are
 # deliberately conservative estimates (better to slightly overstate cost than understate it),
 # not a precise broker-specific figure.

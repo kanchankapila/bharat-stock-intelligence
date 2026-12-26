@@ -19,6 +19,15 @@ export interface Barriers {
 
 const round2 = (x: number): number => Math.round(x * 100) / 100;
 
+const TICKS = [[250, 0.01], [1000, 0.05], [5000, 0.1], [10000, 0.5], [20000, 1]] as const;
+
+/** Nearest price NSE accepts for a share (circular CMTR67133, since 2025-04-15). Twin of round_to_tick
+ *  in technical_analysis_engine.py. */
+export const roundToTick = (price: number): number => {
+  const tick = TICKS.find(([top]) => price < top)?.[1] ?? 5;
+  return round2(Math.floor(price / tick + 0.5 + 1e-9) * tick);
+};
+
 /** ATR-multiple target/stop, clamped to % guardrails, direction-aware.
  *  Missing/zero ATR falls back to the floor % so barriers are never degenerate. */
 export function atrBarriers(
@@ -29,9 +38,9 @@ export function atrBarriers(
   const stopFrac = Math.min(Math.max(STOP_ATR_MULT * atrFrac, STOP_PCT_FLOOR), STOP_PCT_CAP);
   const targetFrac = Math.min(Math.max(TARGET_ATR_MULT * atrFrac, TARGET_PCT_FLOOR), TARGET_PCT_CAP);
   if (direction === 'long') {
-    return { targetPrice: round2(price * (1 + targetFrac)), stopLoss: round2(price * (1 - stopFrac)) };
+    return { targetPrice: roundToTick(price * (1 + targetFrac)), stopLoss: roundToTick(price * (1 - stopFrac)) };
   }
-  return { targetPrice: round2(price * (1 - targetFrac)), stopLoss: round2(price * (1 + stopFrac)) };
+  return { targetPrice: roundToTick(price * (1 - targetFrac)), stopLoss: roundToTick(price * (1 + stopFrac)) };
 }
 
 /** Wilder ATR(period) from bars ascending by date. 0 when history is too short. */
