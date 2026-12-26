@@ -1084,3 +1084,9 @@ Shadow arm pushed and live. Open from the checks: AF-20261127-01/-02/-03. Check 
 
 - Saving a `.tsx` or `.css` no longer changes the site. Run `npm run web:release` (about 45 seconds, no restart), then open the page. It builds the working tree, so check `git status` for another session's unfinished page edits first.
 - The release check opens only the home page with no API behind it. For a wider change, open the pages it touches afterwards.
+
+## 2026-12-26 (Claude) - overdue findings pass
+
+- To judge an input's coverage, read the NEWEST session. `densify_feature_matrix.py` fills past sessions on the next run, so older dates always look complete (AF-20261226-29).
+- When a finding waits on another row, check how that row closed. Two rows waited for a retrain window that ended as moot in November.
+- When live data cannot exercise a deployed fix, run the same function read-only on real rows with an older start date, and say that is what was done.

@@ -39,7 +39,7 @@
     "build": "vite build",
     "web:release": "node scripts/webRelease.mjs",
     "preview": "vite preview",
-    "clean": "rm -rf dist",
+    "clean": "rm -rf dist-next",
     "lint": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",

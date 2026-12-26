@@ -75,3 +75,24 @@ describe('publishing a release', () => {
     expect(fs.readFileSync(at('dist', 'index.html'), 'utf8')).toContain('index-a.js');
   });
 });
+
+// dist/ is the live site (SERVE_FRONTEND=build). Only scripts/webRelease.mjs may write there.
+describe('nothing but web:release touches the live dist/ (AF-20261226-28)', () => {
+  const read = (f: string) => fs.readFileSync(path.resolve(f), 'utf8');
+
+  it('a plain vite build writes elsewhere', async () => {
+    const { resolveConfig } = await import('vite');
+    const config = await resolveConfig({ configFile: path.resolve('vite.config.ts'), logLevel: 'silent' }, 'build');
+    expect(config.build.outDir).toBe('dist-next');
+  });
+
+  it('npm run clean leaves it alone, and a deploy after a pull releases instead of building over it', () => {
+    expect(JSON.parse(read('package.json')).scripts.clean).toBe('rm -rf dist-next');
+    expect(read('scripts/deploy_on_pull.mjs')).toContain("['run', 'web:release']");
+    expect(read('scripts/deploy_on_pull.mjs')).not.toContain("['run', 'build']");
+  });
+
+  it('the container image, which serves dist/ too, still builds into it', () => {
+    expect(read('docker/bharat-server.Dockerfile')).toContain('npm run build -- --outDir dist');
+  });
+});

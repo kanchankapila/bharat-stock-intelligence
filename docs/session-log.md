@@ -13500,3 +13500,12 @@ PR 174 took `strategy-optimizer` and `backtest-optimizer` off the schedule but l
 - PRs 240 and 241 pulled and `bharat-server` restarted at 19:33 IST. Full Python suite on 1aa4206b: 5,359 passed, 304 skipped.
 - **Tested website build (AF-20261222-82, closed).** Owner asked for it. Released with `npm run web:release`, `SERVE_FRONTEND=build` set in `.env`, restarted at 20:44 IST. Pages were checked from the build against the live API before the switch and on the live address after it.
 - AF-20261226-27 closed: PR 239 ran each workflow once per commit.
+
+## 2026-12-26 (Claude) - overdue findings pass, read-only on production
+
+- 68 due rows read again: 1 closed (AF-20261226-08, on a production read), 67 given a new state, reason and date. 27 of the 67 say that no new check was run.
+- AF-20261008-21 can now be replayed (94 point-in-time regime dates).
+- AF-20261215-01: the committed validity filter drops every Sell and Hold from the weekly study, because only Buy calls carry `valid_until`. Fixed on the owner's yes; the Sunday 14:00 run is the live check.
+- AF-20261103-17 is larger than recorded: scoring takes the higher win probability of two sessions, usually the older one.
+- New: AF-20261226-28 (a plain build could overwrite the live site; fixed with tests), -29 (the fill step skips the newest session on alternate nights; 68 of 412 active model inputs affected on 12-24), -30 (earnings-shocker flag blank on a vendor timeout, and 1 for about 95% of stocks otherwise).
+- No restart, production write or scoring change.
