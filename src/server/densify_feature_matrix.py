@@ -93,6 +93,54 @@ NEVER_FILL = {
 }
 
 
+# The columns this script carries, every night (AF-20261226-29). They used to be picked by the
+# previous session's coverage, but the last run had already filled that session, so a column filled
+# last night looked full tonight and stayed blank on the newest session. Two groups of columns took
+# turns. Coverage of the newest session is no better a guide: a daily column whose producer failed
+# (14 return and correlation columns on 2026-12-18) looks the same as a quarterly one.
+# The list is what the old rule was already carrying, minus readings of one day that it had swept in
+# (the pre-open auction, iv_hv_ratio, event_signal_score). Some option readings of one day (atm_iv,
+# nt_pcr, days_to_expiry) are still here because every past session was built with them carried.
+# Add a column only if its last reported value still holds until the next report.
+CARRY = {
+    'adx_tl', 'analyst_buy_pct', 'analyst_count', 'analyst_count_chg', 'analyst_upside_pct',
+    'atm_iv', 'atr_pct_tl', 'beta_1y_tl', 'block_deal_net_qty', 'block_deal_value_cr',
+    'business_per_employee', 'capital_adequacy', 'ccc_trend', 'ccc_ttm', 'cff_cagr_3y',
+    'cff_cagr_5y', 'cff_growth', 'cfi_cagr_3y', 'cfi_cagr_5y', 'cfi_growth',
+    'cost_of_carry_ann', 'cost_to_income', 'days_since_dividend', 'days_since_upgrade',
+    'days_to_expiry', 'delivery_avg_1m_tl', 'div_yield_ttm', 'dvm_durability', 'dvm_momentum',
+    'dvm_valuation', 'ebitda_margin', 'eps_acceleration', 'eps_beat_last_q', 'eps_beat_streak',
+    'eps_beat_streak_4q', 'eps_estimate_dispersion', 'eps_growth_qoq', 'eps_growth_yoy',
+    'eps_miss_streak_4q', 'eps_revision_3m_pct', 'eps_surprise_last_yr', 'eps_surprise_q1',
+    'eps_surprise_q2', 'eps_ttm', 'expected_move_pct', 'ext_dii_holding_pct', 'ext_dii_qoq_chg',
+    'ext_fii_holding_pct', 'ext_fii_qoq_chg', 'ext_is_overall_score', 'ext_is_percentile_rank',
+    'ext_mojo_financial_pts', 'ext_mojo_quality_rank', 'ext_mojo_valuation_rank',
+    'ext_t80_financial_pts', 'ext_t80_quality_rank', 'ext_t80_tech_score',
+    'ext_t80_valuation_rank', 'ext_tt_score', 'fii_chg_qoq', 'fii_pct', 'gross_npa_pct',
+    'insider_buy_pct_90d', 'int_exp_earning_assets', 'int_income_earning_assets',
+    'int_income_per_branch', 'int_income_per_employee', 'is_expiry_day', 'iv_rank', 'iv_skew',
+    'iv_term_slope', 'last_dividend_amt', 'ma_bull_frac', 'mc_broker_buy_7d',
+    'mc_broker_sell_7d', 'mc_broker_upside', 'mc_cagr_10y', 'mc_cp_avg_target_pct',
+    'mc_cp_bear_count', 'mc_cp_bull_count', 'mc_cp_net_score', 'mc_tech_rating',
+    'mf_add_trim_ratio', 'mf_avg_pct_assets', 'mf_big_fund_flow', 'mf_chg_qoq',
+    'mf_chg_vs_prev', 'mf_flow_rank', 'mf_flow_vs_sector', 'mf_fund_count', 'mf_funds_adding',
+    'mf_funds_trimming', 'mf_holding_pct', 'mf_net_share_chg_pct', 'mf_pct',
+    'mf_sector_flow_pct', 'mfi_tl', 'net_npa_pct', 'net_npa_to_advances', 'next_expiry_iv',
+    'nim', 'non_int_income_earning_assets', 'np_growth_yoy_q', 'np_margin', 'np_per_branch',
+    'np_per_employee', 'nt_max_pain_dist_pct', 'nt_oi_direction', 'nt_option_volume_log',
+    'nt_pcr', 'num_branches', 'oi_net_change_pct', 'op_expense_earning_assets',
+    'op_profit_earning_assets', 'osc_bull_frac', 'pb_pct_rank_252d', 'pe_pct_rank_252d',
+    'pe_ttm', 'pe_vs_median_1yr', 'pivot_dist_pct_tl', 'pledge_chg_90d', 'pledge_chg_qoq',
+    'pledge_pct', 'promoter_buy_90d_cr', 'promoter_chg_qoq', 'promoter_net_90d', 'promoter_pct',
+    'promoter_sell_90d_cr', 'receivables_days_ttm', 'ret_1m_tl', 'ret_1y_tl', 'ret_3m_tl',
+    'ret_6m_tl', 'rev_growth_yoy_q', 'rev_surprise_q1', 'roce_annual', 'roe_annual',
+    'rollover_pct', 'short_interest_proxy', 'stock_gex_proxy', 'target_revision_3m_pct',
+    'tier1_capital', 'tier2_capital', 'tl_dist_3m_high_pct', 'tl_dist_3m_low_pct',
+    'tl_seasonal_month_5y', 'tl_vs_ind_1m', 'tl_vs_ind_3m', 'tl_vs_nifty_1m', 'tl_vs_nifty_3m',
+    'tl_vs_nifty_6m',
+}
+
+
 def _log(m):
     print(f"[Densify] {m}", flush=True)
 
@@ -186,11 +234,16 @@ def run(since: str, dry: bool) -> None:
         if not tdates:
             _log("no trading dates; nothing to do")
             return
-        probe = tdates[-2] if len(tdates) > 1 else tdates[-1]
-        cols = sparse_columns(conn, probe)
+        present = {r[0] for r in conn.execute(
+            "SELECT column_name FROM information_schema.columns "
+            "WHERE table_name='technical_signals' AND table_schema = current_schema()").fetchall()}
+        cols = sorted(CARRY & present)
         if not cols:
-            _log("no sparse columns; nothing to do")
+            _log("none of the carried columns exist; nothing to do")
             return
+        unlisted = sorted(set(sparse_columns(conn, tdates[-1])) - CARRY)
+        if unlisted:
+            _log(f"left blank on {tdates[-1]}, not in CARRY: {', '.join(unlisted)}")
 
         quoted = ", ".join(f'"{c}"' for c in cols)
         # pandas talks to the driver directly, bypassing db_compat's ?->%s translation, so
@@ -205,7 +258,7 @@ def run(since: str, dry: bool) -> None:
         df = pd.DataFrame(rows, columns=['symbol', 'date'] + cols)
         for c in cols:
             df[c] = pd.to_numeric(df[c], errors='coerce')
-        _log(f"loaded {len(df):,} grid rows x {len(cols)} sparse columns "
+        _log(f"loaded {len(df):,} grid rows x {len(cols)} carried columns "
              f"over {len(tdates)} trading days")
 
         before = df[cols].notna().sum().sum()
@@ -233,7 +286,8 @@ def run(since: str, dry: bool) -> None:
         gained = df_out[cols].notna().sum(axis=1) > df[cols].notna().sum(axis=1).values
         todo = df_out[gained]
         _log(f"updating {len(todo):,} rows ...")
-        set_clause = ", ".join(f'"{c}"=?' for c in cols) + ", enrichment_ffill_age_days=?"
+        # COALESCE: a fetcher can write one of these cells while this run is working. NaN is not NULL.
+        set_clause = ", ".join(f'"{c}"=COALESCE(NULLIF("{c}"::float8, \'NaN\'), ?)' for c in cols) + ", enrichment_ffill_age_days=?"
         n = 0
         for i, row in enumerate(todo.itertuples(index=False), 1):
             vals = [getattr(row, c) if not pd.isna(getattr(row, c)) else None for c in cols]
