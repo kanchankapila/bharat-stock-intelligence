@@ -30,6 +30,7 @@ import numpy as np
 import pandas as pd
 
 from db_compat import connect, read_df
+from indian_market_costs import round_trip_cost_bps
 from risk_free_rate import get_risk_free_annual
 
 NIFTY_SYMBOLS  = ('NIFTY50', 'NIFTY', '^NSEI')
@@ -62,6 +63,10 @@ def warn_on_signal_quality_discontinuity(signals: pd.DataFrame, threshold: float
            f"regime. Consider narrowing --start before trusting this as a current-system backtest.")
     print(msg)
     return msg
+
+
+# Round-trip delivery charges without slippage, for a Rs 50,000 position (INITIAL_CAPITAL / 20).
+COMMISSION_BPS = round(round_trip_cost_bps(50_000, trade_type="delivery", include_slippage=False) * 10_000, 1)
 
 
 def _exit_pad_days(horizon_sessions: int) -> int:
@@ -460,15 +465,14 @@ class Backtester:
         initial_capital: float = INITIAL_CAPITAL,
         slippage_bps: float = 15,
         stop_loss_pct: float = 7.0,
-        commission_bps: float = 40,
+        commission_bps: float = COMMISSION_BPS,
     ) -> tuple[list[dict], pd.Series]:
-        # commission_bps=40 covers realistic Indian round-trip friction:
-        #   STT buy+sell = 20 bps, Stamp duty ≈ 2 bps, GST on fees ≈ 3 bps,
-        #   SEBI charges + brokerage ≈ 15 bps. Total: ~40 bps.
-        # slippage_bps=15 covers typical market-impact on liquid NSE equities.
         """
         Simulate trades from signals.  Returns (trade_log, equity_curve_daily).
         equity_curve_daily: pd.Series indexed by date.
+
+        commission_bps is the ROUND TRIP, half charged on each side. slippage_bps is one side and
+        is paid on the entry and on a stop or time exit; a target is a limit order and fills at its price.
         """
         # Fixed 2026-07-30 (Finding #47, full-stack audit): this used to exclude a symbol
         # from the ENTIRE backtest window via _load_surveillance_symbols()'s blanket join
@@ -533,6 +537,31 @@ class Backtester:
         equity: dict = {}    # date → portfolio value
 
         slippage  = 1 + slippage_bps / 10_000  # buy slightly higher
+        exit_fill = 1 - slippage_bps / 10_000
+        side_cost = commission_bps / 2 / 10_000
+
+        def close(sym, pos, date, price, outcome=None):
+            nonlocal cash
+            net_proceeds = price * pos['shares'] * (1 - side_cost)
+            # P&L combines any partial scale-out proceeds already booked
+            pnl = pos['partial_proceeds'] + net_proceeds - pos['total_cost']
+            ret_pct = pnl / pos['total_cost'] * 100
+            cash += net_proceeds
+            trade_log.append({
+                'symbol':       sym,
+                'entry_date':   pos['entry_date'].isoformat(),
+                'exit_date':    date.isoformat(),
+                'entry_price':  round(pos['entry_price'], 2),
+                'exit_price':   round(price, 2),
+                'return_pct':   round(ret_pct, 4),
+                'pnl':          round(pnl, 2),
+                'outcome':      outcome or ('WIN' if ret_pct > 1.0 else 'LOSS' if ret_pct < -1.0 else 'NEUTRAL'),
+                'signal_score': pos['signal_score'],
+                'holding_days': pos['sessions_held'],
+                'shares':       pos['initial_shares'],
+                'regime':       pos.get('regime'),
+            })
+            del open_positions[sym]
 
         signals_by_date: dict = {}
         for _, row in signals.iterrows():
@@ -551,7 +580,8 @@ class Backtester:
             date_str = date.strftime('%Y-%m-%d')
             for sym in list(open_positions.keys()):
                 pos = open_positions[sym]
-                if (sym, date_str) in dividends_dict:
+                # Shares bought on the ex-date (sessions_held still 0) are not entitled to it.
+                if pos['sessions_held'] and (sym, date_str) in dividends_dict:
                     div_amt = dividends_dict[(sym, date_str)]
                     payout = div_amt * pos['shares']
                     cash += payout
@@ -591,37 +621,9 @@ class Backtester:
 
                 # 1. Trailing Stop / Stop-Loss check (adverse move first)
                 if eff_stop is not None and low_price <= eff_stop and not is_lower_circuit:
-                    exit_price = min(open_price, eff_stop) if open_price < eff_stop else eff_stop
-                    exit_comm = exit_price * pos['shares'] * commission_bps / 10_000
-                    net_proceeds = exit_price * pos['shares'] - exit_comm
-                    
-                    # P&L combines any partial scale-out proceeds already booked
-                    total_proceeds = pos['partial_proceeds'] + net_proceeds
-                    pnl = total_proceeds - pos['total_cost']
-                    ret_pct = pnl / pos['total_cost'] * 100
-                    cash += net_proceeds
-
-                    # Outcome classification matching resolver logic
-                    if eff_stop == pos['stop_loss'] and not pos['partial_taken']:
-                        outcome = 'STOP_LOSS'
-                    else:
-                        outcome = 'WIN' if ret_pct > 1.0 else 'LOSS' if ret_pct < -1.0 else 'NEUTRAL'
-
-                    trade_log.append({
-                        'symbol':       sym,
-                        'entry_date':   pos['entry_date'].isoformat(),
-                        'exit_date':    date.isoformat(),
-                        'entry_price':  round(pos['entry_price'], 2),
-                        'exit_price':   round(exit_price, 2),
-                        'return_pct':   round(ret_pct, 4),
-                        'pnl':          round(pnl, 2),
-                        'outcome':      outcome,
-                        'signal_score': pos['signal_score'],
-                        'holding_days': days_held,
-                        'shares':       pos['initial_shares'],
-                        'regime':       pos.get('regime'),
-                    })
-                    del open_positions[sym]
+                    exit_price = min(open_price, eff_stop) * exit_fill
+                    initial = eff_stop == pos['stop_loss'] and not pos['partial_taken']
+                    close(sym, pos, date, exit_price, 'STOP_LOSS' if initial else None)
                     continue
 
                 # 2. Target check / partial profit scale-out (50% target book)
@@ -629,40 +631,15 @@ class Backtester:
                     pos['partial_taken'] = True
                     sold_shares = pos['shares'] * 0.5
                     target_proceeds = sold_shares * pos['target_price']
-                    target_comm = target_proceeds * commission_bps / 10_000
-                    net_target_proceeds = target_proceeds - target_comm
-                    
+                    net_target_proceeds = target_proceeds * (1 - side_cost)
+
                     cash += net_target_proceeds
                     pos['shares'] -= sold_shares
                     pos['partial_proceeds'] = net_target_proceeds
 
                 # 3. Horizon exit check (exit remaining shares at time close)
                 if days_held >= pos['horizon_days']:
-                    exit_price = close_price
-                    exit_comm = exit_price * pos['shares'] * commission_bps / 10_000
-                    net_proceeds = exit_price * pos['shares'] - exit_comm
-                    
-                    total_proceeds = pos['partial_proceeds'] + net_proceeds
-                    pnl = total_proceeds - pos['total_cost']
-                    ret_pct = pnl / pos['total_cost'] * 100
-                    cash += net_proceeds
-
-                    outcome = 'WIN' if ret_pct > 1.0 else 'LOSS' if ret_pct < -1.0 else 'NEUTRAL'
-                    trade_log.append({
-                        'symbol':       sym,
-                        'entry_date':   pos['entry_date'].isoformat(),
-                        'exit_date':    date.isoformat(),
-                        'entry_price':  round(pos['entry_price'], 2),
-                        'exit_price':   round(exit_price, 2),
-                        'return_pct':   round(ret_pct, 4),
-                        'pnl':          round(pnl, 2),
-                        'outcome':      outcome,
-                        'signal_score': pos['signal_score'],
-                        'holding_days': days_held,
-                        'shares':       pos['initial_shares'],
-                        'regime':       pos.get('regime'),
-                    })
-                    del open_positions[sym]
+                    close(sym, pos, date, close_price * exit_fill)
                     continue
 
                 # 4. Update highest high since entry for trailing stop calculation
@@ -737,7 +714,7 @@ class Backtester:
                 dynamic_slippage = 1.0 + dynamic_slippage_bps / 10_000
                 entry_price = raw_entry * dynamic_slippage
 
-                entry_comm = shares * entry_price * commission_bps / 10_000
+                entry_comm = shares * entry_price * side_cost
                 total_cost = shares * entry_price + entry_comm
                 cash -= total_cost
 
@@ -746,7 +723,7 @@ class Backtester:
                 atr = self.compute_atr_from_df(ohlcv_dict[sym], date)
 
                 open_positions[sym] = {
-                    'entry_date':   date,
+                    'entry_date':   next_row['date'],
                     'entry_price':  entry_price,
                     'stop_loss':    sl,
                     'target_price': tp,
@@ -767,13 +744,17 @@ class Backtester:
             # ── Mark-to-market portfolio value ───────────────────────────────
             mtm = cash
             for sym, pos in open_positions.items():
-                if sym in ohlcv_dict:
-                    day_ohlcv = ohlcv_dict[sym][ohlcv_dict[sym]['date'] == date]
-                    if not day_ohlcv.empty:
-                        mtm += float(day_ohlcv['close'].iloc[0]) * pos['shares']
-                    else:
-                        mtm += pos['entry_price'] * pos['shares']  # last known
+                # Opened above for the NEXT session's open: worth its cost until that session trades.
+                # prev_close is the last close seen, so a day without a bar keeps the previous mark.
+                mtm += pos['prev_close'] * pos['shares'] if pos['sessions_held'] else pos['total_cost']
             equity[date] = round(mtm, 2)
+
+        # A stock that stops trading never reaches its horizon: count it at its last close.
+        for sym, pos in list(open_positions.items()):
+            if pos['sessions_held']:
+                close(sym, pos, date, pos['prev_close'] * exit_fill)
+        if trade_log:
+            equity[date] = round(cash + sum(p['total_cost'] for p in open_positions.values()), 2)
 
         equity_series = pd.Series(equity)
         return trade_log, equity_series
@@ -864,7 +845,7 @@ class Backtester:
         stop_loss_pct: float = 7.0,
         max_positions: int = 20,
         initial_capital: float = INITIAL_CAPITAL,
-        commission_bps: float = 40,
+        commission_bps: float = COMMISSION_BPS,
         slippage_bps: float = 15,
         max_de_iterations: int = 25,
         de_popsize: int = 8,
@@ -1013,7 +994,7 @@ class Backtester:
         stop_loss_pct: float = 7.0,
         max_positions: int = 20,
         initial_capital: float = INITIAL_CAPITAL,
-        commission_bps: float = 40,
+        commission_bps: float = COMMISSION_BPS,
         slippage_bps: float = 15,
         run_name: str = "",
     ) -> dict:
@@ -1059,8 +1040,9 @@ class Backtester:
 
         trades = pd.DataFrame(trade_log)
         rets   = trades['return_pct']
-        wins   = trades['return_pct'] > 1.0
-        losses = trades['return_pct'] < -1.0
+        # A win is a net return above zero, every trade counted (owner decision, AF-20261120-03).
+        wins   = rets > 0
+        losses = rets < 0
 
         # Total return
         final_value  = float(equity_curve.iloc[-1])
@@ -1087,10 +1069,9 @@ class Backtester:
         # The old `neg_rets = daily_rets[daily_rets < 0]; neg_rets.std()` divided by the
         # dispersion of the down-days ALONE, which understates downside risk and inflates
         # the ratio — and contradicted risk_metrics_engine._sortino's own docstring in the
-        # same repo. Downside deviation = RMS of (r - rf) over days where r < rf.
+        # same repo. Downside deviation = RMS of min(r - rf, 0) over every day.
         excess   = daily_rets - rf_daily
-        downside = excess[excess < 0]
-        dd_std   = math.sqrt((downside ** 2).mean()) if len(downside) > 0 else 0.0
+        dd_std   = math.sqrt((excess.clip(upper=0) ** 2).mean()) if len(excess) else 0.0
         sortino  = ((daily_rets.mean() - rf_daily) / dd_std) * math.sqrt(252) if dd_std > 0 else 0.0
 
         # Max drawdown
@@ -1104,7 +1085,7 @@ class Backtester:
         # Profit factor
         sum_wins   = rets[wins].sum()
         sum_losses = abs(rets[losses].sum())
-        profit_factor = (sum_wins / sum_losses) if sum_losses > 0 else sum_wins
+        profit_factor = round(float(sum_wins / sum_losses), 4) if sum_losses > 0 else None
 
         # Nifty benchmark
         nifty_ret = 0.0
@@ -1134,7 +1115,7 @@ class Backtester:
             'sortino_ratio':     round(float(sortino), 4),
             'calmar_ratio':      round(float(calmar), 4),
             'max_drawdown_pct':  round(float(max_dd), 4),
-            'profit_factor':     round(float(profit_factor), 4),
+            'profit_factor':     profit_factor,
             'avg_return_pct':    round(float(rets.mean()), 4),
             'avg_holding_days':  round(float(avg_hold), 2),
             'nifty_return_pct':  round(float(nifty_ret), 4),
@@ -1218,7 +1199,7 @@ class Backtester:
         run_name: str = "",
         slippage_bps: float = 15,
         stop_loss_pct: float = 7.0,
-        commission_bps: float = 40,
+        commission_bps: float = COMMISSION_BPS,
     ) -> dict:
         print(f"[Backtester] {start} -> {end}  horizon={horizon_days}d  min_score={min_score}")
 
@@ -1307,7 +1288,7 @@ class BacktestRequest(BaseModel):
     capital: float = INITIAL_CAPITAL
     slippage: float = 15
     stop_loss_pct: float = 7.0
-    commission: float = 40
+    commission: float = COMMISSION_BPS
     name: str = ""
 
 def run_backtest(req: BacktestRequest):
@@ -1345,7 +1326,7 @@ class WalkForwardRequest(BaseModel):
     max_pos: int = 20
     capital: float = INITIAL_CAPITAL
     slippage: float = 15
-    commission: float = 40
+    commission: float = COMMISSION_BPS
     name: str = ""
 
 def run_walk_forward_optimize(req: WalkForwardRequest):
@@ -1383,7 +1364,7 @@ if __name__ == "__main__":
     parser.add_argument("--max-pos",  type=int, default=20)
     parser.add_argument("--capital",  type=float, default=INITIAL_CAPITAL)
     parser.add_argument("--slippage", type=float, default=15, help="Slippage in bps (default 15 = ~NSE market impact)")
-    parser.add_argument("--commission", type=float, default=40, help="Round-trip commission in bps (default 40 = STT+stamp+GST+brokerage)")
+    parser.add_argument("--commission", type=float, default=COMMISSION_BPS, help="Round-trip charges in bps (default from indian_market_costs: STT, stamp, exchange, GST, DP)")
     parser.add_argument("--name",     type=str, default="")
     parser.add_argument('--walk-forward', action='store_true')
     parser.add_argument('--optimize', action='store_true', help="Re-optimize params on each fold's IS window (default off = plain walk-forward evaluation with fixed params)")

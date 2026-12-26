@@ -1,6 +1,7 @@
 import math
 import sys
 import os
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -239,3 +240,87 @@ def test_exit_pad_covers_a_session_horizon_opened_on_the_last_day(h):
         holidays = 5  # e.g. a Diwali/Holi week inside the hold
         last = pd.bdate_range(start, periods=h + holidays + 1)[-1]
         assert (last - start).days <= _exit_pad_days(h)
+
+
+# ── AF-20261227-05: cost, timing and metric definitions ──────────────────────
+
+FLAT = dict(max_positions=10, initial_capital=1_000_000, stop_loss_pct=50.0)
+
+
+def _sim(ohlcv, commission=0, slippage=0, horizon=2, bt=None):
+    return (bt or _bt()).simulate_trades(_make_signals(stop_loss=1.0, horizon_days=horizon), ohlcv,
+                                         commission_bps=commission, slippage_bps=slippage, **FLAT)
+
+
+def _flat(n=3, closes=None):
+    c = closes or [100.0] * n
+    o = _make_ohlcv(dates=[str(d.date()) for d in pd.bdate_range('2024-01-01', periods=len(c))],
+                       opens=[100.0] * len(c), highs=[max(101.0, x + 1) for x in c],
+                       lows=[min(99.0, x - 1) for x in c], closes=c)
+    return {s: d.assign(volume=10**9) for s, d in o.items()}      # deep market: no impact charge
+
+
+def test_commission_is_one_round_trip_not_two():
+    log, _ = _sim(_flat(), commission=40)
+    assert log[0]['return_pct'] == pytest.approx(-0.40, abs=0.01)
+
+
+def test_slippage_is_paid_on_the_exit_too():
+    log, _ = _sim(_flat(), slippage=15)
+    assert log[0]['return_pct'] == pytest.approx(-0.30, abs=0.01)
+
+
+def test_equity_does_not_move_before_the_entry_session():
+    """Bought at Tuesday's open (100); Monday's close of 150 is not this position's price."""
+    _, eq = _sim(_flat(closes=[150.0, 100.0, 100.0]))
+    assert eq.iloc[0] == pytest.approx(1_000_000)
+
+
+def test_a_day_without_a_bar_is_marked_at_the_last_close():
+    o = _flat(closes=[100.0, 120.0, 120.0, 120.0])
+    o['CAL'] = _flat(4)[next(iter(o))].assign(symbol='CAL')       # keeps the calendar complete
+    sym = next(s for s in o if s != 'CAL')
+    o[sym] = o[sym].drop(index=2).reset_index(drop=True)
+    _, eq = _sim(o, horizon=5)
+    assert eq.iloc[2] == pytest.approx(eq.iloc[1])
+
+
+def test_a_position_still_open_at_the_end_is_in_the_trade_log():
+    log, eq = _sim(_flat(closes=[100.0, 100.0, 80.0]), horizon=30)
+    assert len(log) == 1 and log[0]['return_pct'] == pytest.approx(-20.0)
+    assert eq.iloc[-1] == pytest.approx(1_000_000 + log[0]['pnl'])
+
+
+def test_shares_bought_on_the_ex_date_do_not_earn_the_dividend(pg_db_conn):
+    pg_db_conn.execute("INSERT INTO corporate_actions (symbol, ex_date, action_type, amount) VALUES (?, '2024-01-02', 'DIVIDEND', 5)",
+                       (next(iter(_flat())),))
+    pg_db_conn.commit()
+    bt = _bt()
+    bt.conn = pg_db_conn
+    log, _ = _sim(_flat(), bt=bt)
+    assert log[0]['return_pct'] == pytest.approx(0.0, abs=0.01)
+
+
+def _stats(rets, equity=None):
+    log = [{'return_pct': r, 'holding_days': 5} for r in rets]
+    eq = equity if equity is not None else pd.Series(
+        [100.0, 101.0, 100.5, 102.0], index=pd.bdate_range('2024-01-01', periods=4))
+    return Backtester.compute_stats(log, eq, pd.Series(dtype=float), 100.0)
+
+
+def test_win_rate_and_profit_factor_count_every_trade():
+    s = _stats([0.5, 0.5, 2.0, -0.6])
+    assert s['win_rate'] == 0.75 and s['win_count'] == 3 and s['loss_count'] == 1
+    assert s['profit_factor'] == pytest.approx(5.0)
+
+
+def test_profit_factor_is_unknown_without_a_loss():
+    assert _stats([0.5, 2.0])['profit_factor'] is None
+
+
+def test_sortino_uses_the_whole_window(monkeypatch):
+    monkeypatch.setattr(sys.modules[Backtester.__module__], 'get_risk_free_annual', lambda: 0.0)
+    eq = pd.Series(100 * np.cumprod([1, 1.01, 0.99, 1.01, 1.01]), index=pd.bdate_range('2024-01-01', periods=5))
+    r = np.array([0.01, -0.01, 0.01, 0.01])
+    want = r.mean() / math.sqrt((np.minimum(r, 0) ** 2).mean()) * math.sqrt(252)
+    assert _stats([1.0, -1.0], eq)['sortino_ratio'] == pytest.approx(want, rel=1e-3)
