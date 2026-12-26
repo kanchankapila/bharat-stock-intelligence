@@ -13509,3 +13509,4 @@ PR 174 took `strategy-optimizer` and `backtest-optimizer` off the schedule but l
 - AF-20261103-17 is larger than recorded: scoring takes the higher win probability of two sessions, usually the older one.
 - New: AF-20261226-28 (a plain build could overwrite the live site; fixed with tests), -29 (the fill step skips the newest session on alternate nights; 68 of 412 active model inputs affected on 12-24), -30 (earnings-shocker flag blank on a vendor timeout, and 1 for about 95% of stocks otherwise).
 - No restart, production write or scoring change.
+- Dashboard win-rate tile (AF-20261226-31): it graded every raw signal and counted repeats. It now shows published Buys since 2026-10-06 beside random stocks (37.8% against 34.1%, average -0.70%, LOW-DATA). The source was recounted with separate code on NSE prices: 37.8%, -0.71%.

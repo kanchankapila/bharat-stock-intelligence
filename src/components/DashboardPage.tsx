@@ -34,6 +34,7 @@ import { V1TradeRiskCalculatorWidget } from './V1TradeRiskCalculatorWidget';
 import { dailyCloses } from '../lib/dailyCloses';
 import { buildSignalBatch, refreshFailureMessage, QUEUE_UNAVAILABLE_MESSAGE, INDEX_SYMBOLS } from '../lib/signalBatch';
 import { TermText } from './TermText';
+import { buyRecordTile, type PlanLedger } from '../lib/callState';
 
 // ─── Fonts injected once ──────────────────────────────────────────────────────
 const FONT_FAMILY_DISPLAY = "var(--font-sans)";
@@ -318,7 +319,7 @@ export const SignalHistoryModal: React.FC<{ symbol: string; onClose: () => void 
 const KpiChip: React.FC<{
   label: string;
   value: string;
-  sub?: string;
+  sub?: React.ReactNode;
   up?: boolean | null;
   accent?: string;
   icon?: React.ReactNode;
@@ -410,6 +411,8 @@ const DashboardPage: React.FC<DashboardPageProps> = ({
   const { data: accuracyMetrics } = trpc.getAccuracyMetrics.useQuery(undefined, {
     staleTime: 15 * 60 * 1000,
   });
+  const { data: edgeStatus } = trpc.getEdgeStatus.useQuery(undefined, { staleTime: 15 * 60 * 1000 });
+  const buyRecord = buyRecordTile(edgeStatus?.planLedger as PlanLedger | null | undefined);
   const { data: savedSignals, refetch: refetchSignals } = trpc.getSignals.useQuery(
     { limit: 50 },
     { refetchInterval: isGenerating ? 3000 : false },
@@ -577,7 +580,7 @@ const DashboardPage: React.FC<DashboardPageProps> = ({
       </div>
 
       {/* ── Row 1: KPI Chips ─────────────────────────────────────────────── */}
-      <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 mb-3">
         <KpiChip
           label="Market Breadth"
           value={`${advancers}↑  ${decliners}↓`}
@@ -602,21 +605,19 @@ const DashboardPage: React.FC<DashboardPageProps> = ({
           accent={isGenerating ? amber : '#2f414d'}
           icon={<Radio size={9} />}
         />
-        {/* 15d trade win rate per side of the published signal geometry: share of resolved trades whose net,
-            direction-signed return is above zero (a short wins when the price falls), flat exits included. The
-            short leg is a 15-session short (futures/SLB, not a cash-market trade); Sell calls graded as intraday
-            shorts are on the Edge Evidence page. Simulated from recorded prices. */}
+        {/* Published Buys closed at stop, target or deadline (plan_ledger). The all-time line grades every raw signal
+            and counts a stock again each day it is signalled, so it is context, not the record (AF-20261226-31). */}
         <KpiChip
-          label="Signal Trade Win Rate · 15d (S = futures/SLB short)"
-          value={accuracyMetrics
-            ? `L ${pct1(accuracyMetrics.long.netProfitRate)} · S ${pct1(accuracyMetrics.short.netProfitRate)}`
-            : '—'}
-          sub={accuracyMetrics
-            ? [accuracyMetrics.long, accuracyMetrics.short].map(s =>
-                `${s.side === 'LONG' ? 'long' : 'short'} n=${s.resolvedSignals.toLocaleString('en-IN')} avg ${s.avgNetReturnPct == null ? '—' : `${s.avgNetReturnPct.toFixed(2)}%`}`,
-              ).join(' · ') + ' net of costs'
-            : 'No completed outcomes yet'}
-          up={accuracyMetrics?.long.netProfitRate == null ? null : accuracyMetrics.long.netProfitRate >= 50}
+          label={buyRecord.label}
+          value={buyRecord.value}
+          sub={<>
+            {buyRecord.lines.map(line => <div key={line}>{line}</div>)}
+            {accuracyMetrics && (
+              <div style={{ fontSize: 11, marginTop: 4 }}>
+                All raw signals, all time, repeats counted: long {pct1(accuracyMetrics.long.netProfitRate)}, short {pct1(accuracyMetrics.short.netProfitRate)}
+              </div>
+            )}
+          </>}
           accent={emerald}
           icon={<TrendingUp size={9} />}
         />
