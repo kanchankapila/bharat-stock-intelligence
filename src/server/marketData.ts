@@ -77,6 +77,8 @@ export async function fetchIndexSpot(symbol: string, exchange?: string) {
     value: Number(d.last_trade_price ?? 0),
     change: Number(d.change_value ?? 0),
     changePct: Number(d.change_per ?? 0),
+    dayLow: Number(d.low) || null,
+    dayHigh: Number(d.high) || null,
   };
 }
 

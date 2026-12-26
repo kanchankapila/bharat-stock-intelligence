@@ -115,23 +115,27 @@ def build_decision_evidence(rec: Dict[str, Any]) -> List[Dict[str, Any]]:
     # Lazy import (AF-20260927-10): unified_ranker is the source of truth for how many engines
     # actually carry nonzero weight -- avoids a hardcoded count silently drifting from it again,
     # and matches this module's existing pattern of deferring heavy cross-module imports.
-    from unified_ranker import FULL_ENGINE_COVERAGE
+    from unified_ranker import FULL_ENGINE_COVERAGE, REGIME_WEIGHTS
     direction = _direction(rec.get("classification"))
     rows: List[Dict[str, Any]] = []
     for field, engine in _COMPONENTS:
         value = _finite(rec.get(field))
         if value is None:
             continue
+        # An engine with no weight in any regime cannot have moved the call, so it neither supports nor
+        # contradicts it (AF-20260927-10).
+        weighted = any(weights.get(engine, 0.0) > 0.0 for weights in REGIME_WEIGHTS.values())
         rows.append({
             "evidence_key": f"component:{engine}",
-            "relation": _component_relation(value, direction),
+            "relation": _component_relation(value, direction) if weighted else "context",
             "evidence_type": "component_score",
             "metric": field,
             "value_json": _json({"value": value, "scale": "0-100"}),
             "source_table": "unified_recommendations",
             "source_ref": f"{rec['symbol']}:{rec['computed_at']}",
             "confidence_kind": "component_score_not_probability",
-            "note": f"{engine} component; not an independent causal fact",
+            "note": f"{engine} component; not an independent causal fact" if weighted
+                    else f"{engine} component; carries no weight in the published score",
         })
 
     bull = _finite(rec.get("bullish_screener_count")) or 0.0

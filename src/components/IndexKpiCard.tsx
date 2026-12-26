@@ -13,9 +13,7 @@ interface IndexKpiCardProps {
   onClick?: () => void;
 }
 
-// ponytail: getMarketOverview doesn't return day-low/high yet (marketData.ts only captures
-// last_trade_price/change_value/change_per from NiftyTrader) -- render a neutral 50% fill
-// rather than fabricate a number. Unlocks once the backend threads dayLow/dayHigh through.
+// Null (no bar) when the provider gave no range: the MoneyControl fallback in getMarketOverview has none.
 // Exported standalone so it's testable without rendering the component (repo has no
 // component-render test infra -- see src/v6/components/__tests__/IndexKpiCard.test.ts).
 export function dayRangePct(value: number, dayLow?: number | null, dayHigh?: number | null): number | null {
@@ -77,7 +75,7 @@ export const IndexKpiRow: React.FC<{ onSelectIndex?: (id: string, name: string) 
 
   // The backend's stale-fetch fallback is a truthy object with null value/change/changePct --
   // object presence alone doesn't mean real data (see market.router.ts's getMarketOverview).
-  const defaultIndex = { value: 0, change: 0, changePct: 0 };
+  const defaultIndex = { value: 0, change: 0, changePct: 0, dayLow: null, dayHigh: null };
   const hasRealData = (idx: { value: number | null } | null | undefined): boolean => !!idx && idx.value != null;
   const items = [
     { name: 'NIFTY 50', hasData: hasRealData(indices.nifty50), ...(indices.nifty50 || defaultIndex) },
@@ -95,6 +93,8 @@ export const IndexKpiRow: React.FC<{ onSelectIndex?: (id: string, name: string) 
           change={item.change}
           changePct={item.changePct}
           hasData={item.hasData}
+          dayLow={item.dayLow}
+          dayHigh={item.dayHigh}
           onClick={onSelectIndex ? () => onSelectIndex(INDEX_ID[item.name] ?? '', item.name) : undefined}
         />
       ))}

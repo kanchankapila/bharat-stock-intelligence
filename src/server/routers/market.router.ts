@@ -268,17 +268,17 @@ export const marketRouter = router({
           const bnk = find('NIFTY BANK');
           if (n50 && sx && bnk) {
             return {
-              nifty50:   { indId: extractId('NIFTY 50', n50.url),    value: parse(n50.value),  change: parse(n50.change),  changePct: parse(n50.changePer)  },
-              sensex:    { indId: extractId('SENSEX', sx.url),        value: parse(sx.value),   change: parse(sx.change),   changePct: parse(sx.changePer)   },
-              bankNifty: { indId: extractId('NIFTY BANK', bnk.url),  value: parse(bnk.value),  change: parse(bnk.change),  changePct: parse(bnk.changePer)  },
+              nifty50:   { indId: extractId('NIFTY 50', n50.url),    value: parse(n50.value),  change: parse(n50.change),  changePct: parse(n50.changePer), dayLow: null, dayHigh: null  },
+              sensex:    { indId: extractId('SENSEX', sx.url),        value: parse(sx.value),   change: parse(sx.change),   changePct: parse(sx.changePer), dayLow: null, dayHigh: null   },
+              bankNifty: { indId: extractId('NIFTY BANK', bnk.url),  value: parse(bnk.value),  change: parse(bnk.change),  changePct: parse(bnk.changePer), dayLow: null, dayHigh: null  },
             };
           }
         }
       } catch (e) { console.error(e); }
       return {
-        nifty50:   { indId: '9',  value: null, change: null, changePct: null, stale: true },
-        sensex:    { indId: '4',  value: null, change: null, changePct: null, stale: true },
-        bankNifty: { indId: '23', value: null, change: null, changePct: null, stale: true },
+        nifty50:   { indId: '9',  value: null, change: null, changePct: null, dayLow: null, dayHigh: null, stale: true },
+        sensex:    { indId: '4',  value: null, change: null, changePct: null, dayLow: null, dayHigh: null, stale: true },
+        bankNifty: { indId: '23', value: null, change: null, changePct: null, dayLow: null, dayHigh: null, stale: true },
       };
     }, 5)),
 

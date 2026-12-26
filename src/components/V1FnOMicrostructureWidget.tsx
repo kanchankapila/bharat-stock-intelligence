@@ -24,11 +24,11 @@ export const V1FnOMicrostructureWidget: React.FC<{
         </div>
       </div>
 
-      {/* Max Pain Magnet Alerts */}
+      {/* Max pain distances */}
       <div className="space-y-2">
         <div className="flex items-center gap-1.5" style={{ fontFamily: FONT_MONO, fontSize: 11, color: '#4a5a65' }}>
           <Magnet size={12} className="text-amber-400" />
-          <span>Max pain magnet reversion targets</span>
+          <span>Furthest from max pain</span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -47,9 +47,7 @@ export const V1FnOMicrostructureWidget: React.FC<{
                 </div>
               </div>
               <div className="text-right">
-                <span className={`text-[11px] font-mono px-1.5 py-0.5 rounded border ${
-                  item.diffPct > 0 ? 'bg-rose-500/15 text-rose-300 border-rose-500/30' : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
-                }`}>
+                <span className={`text-[11px] font-mono px-1.5 py-0.5 rounded border bg-slate-800 text-slate-300 border-slate-700`}>
                   {item.diffPct > 0 ? '+' : ''}{item.diffPct.toFixed(1)}% Gap
                 </span>
               </div>

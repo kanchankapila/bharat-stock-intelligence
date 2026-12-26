@@ -145,7 +145,7 @@
    "unit": "flag",
    "terminology": "above 200-DMA",
    "reference": null,
-   "caveat": "written 0 (not NULL) when SMA200 is NULL: fake zeros (AF-20261021-03)"
+   "caveat": "rows computed before 2026-12-26 hold 0 where SMA200 is NULL: fake zeros (AF-20261021-03); later rows hold NULL"
   },
   "rsi_14": {
    "meaning": "14-session RSI.",
