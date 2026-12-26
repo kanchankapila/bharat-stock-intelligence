@@ -131,3 +131,13 @@ describe("formatReport", () => {
     expect(text).toContain("both.liveOnlyCol");
   });
 });
+
+describe('db/schema.postgres.sql', () => {
+  // AF-20261226-02: an unquoted block is invisible to parseSchemaFile, so schema:drift reports the live table as missing.
+  it('is written so that the drift check can read every table and its columns', () => {
+    const sql = readFileSync('db/schema.postgres.sql', 'utf8');
+    const written = [...sql.matchAll(/^CREATE TABLE IF NOT EXISTS "?(\w+)"?/gm)].map(m => m[1]);
+    const parsed = parseSchemaFile(sql);
+    expect(written.filter(t => !parsed.get(t)?.size)).toEqual([]);
+  });
+});
