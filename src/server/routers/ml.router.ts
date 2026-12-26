@@ -63,6 +63,49 @@ function computeRoc(regime: string, pts: { p: number; y: number }[], minN: numbe
   };
 }
 
+/**
+ * One stock's recorded 15-session trades, one position at a time: the next trade starts only after the
+ * previous one closed. Compounding every daily signal (and its 1, 5 and 15-session copies) counted the
+ * same price move many times (AF-20261227-11). Returns are already net of costs.
+ */
+export async function runStockBacktest(symbol: string, rsiLower: number, rsiUpper: number) {
+  const rows = await dbAll<any>(`
+    SELECT so.return_pct, so.signal_date::text AS signal_date, so.check_date::text AS exit_date
+    FROM signal_outcomes so
+    JOIN technical_signals ts ON ts.symbol = so.symbol AND ts.date = so.signal_date
+    WHERE so.symbol = ? AND so.signal_source = 'technical' AND so.horizon_days = 15
+      AND so.label_definition = 'path_barrier' AND COALESCE(so.is_suspect, 0) = 0
+      AND so.outcome IN ('WIN', 'LOSS', 'NEUTRAL', 'STOP_LOSS') AND so.return_pct IS NOT NULL
+      AND ts.rsi BETWEEN ? AND ?
+    ORDER BY so.signal_date
+  `, [symbol, rsiLower, rsiUpper]);
+
+  const trades: any[] = [];
+  for (const row of rows) {
+    if (!trades.length || row.signal_date >= trades[trades.length - 1].exit_date) trades.push(row);
+  }
+  if (!trades.length) return null;
+
+  let equity = 100, peak = 100, maxDrawdown = 0, grossProfit = 0, grossLoss = 0, wins = 0;
+  const round = (v: number) => Math.round(v * 100) / 100;
+  const equityCurve = trades.map(t => {
+    if (t.return_pct > 0) { wins++; grossProfit += t.return_pct; } else grossLoss -= t.return_pct;
+    equity *= 1 + t.return_pct / 100;
+    peak = Math.max(peak, equity);
+    const drawdown = (equity / peak - 1) * 100;
+    maxDrawdown = Math.min(maxDrawdown, drawdown);
+    return { date: t.exit_date, equity: round(equity), drawdown: round(drawdown) };
+  });
+  return {
+    symbol, totalTrades: trades.length, wins, losses: trades.length - wins,
+    winRate: round(100 * wins / trades.length),
+    profitFactor: grossLoss > 0 ? round(grossProfit / grossLoss) : null,
+    avgReturn: round((grossProfit - grossLoss) / trades.length),
+    totalReturn: round(equity - 100), maxDrawdown: round(maxDrawdown),
+    from: trades[0].signal_date, to: trades[trades.length - 1].exit_date, equityCurve,
+  };
+}
+
 type WeightedRocPoint = { p: number; wins: number; losses: number };
 
 // Aggregate outcomes before joining the wide grid. The old nested-loop plan did
@@ -72,9 +115,9 @@ export const MODEL_ROC_DIAGNOSTICS_SQL = `
   WITH resolved AS MATERIALIZED (
     SELECT symbol, signal_date,
            COUNT(*) FILTER (WHERE outcome = 'WIN') AS wins,
-           COUNT(*) FILTER (WHERE outcome = 'LOSS') AS losses
+           COUNT(*) FILTER (WHERE outcome IN ('LOSS', 'STOP_LOSS')) AS losses
     FROM signal_outcomes
-    WHERE outcome IN ('WIN', 'LOSS') AND signal_source = 'technical'
+    WHERE outcome IN ('WIN', 'LOSS', 'STOP_LOSS') AND signal_source = 'technical'
       AND signal_date >= ?
     GROUP BY symbol, signal_date
   )
@@ -645,8 +688,8 @@ export const mlRouter = router({
       params: z.object({
         rsiUpper: z.number(),
         rsiLower: z.number(),
-        emaShort: z.number(),
-        emaLong:  z.number(),
+        emaShort: z.number().optional(),
+        emaLong:  z.number().optional(),
       }),
     }))
     .mutation(async ({ input }) => {
@@ -667,82 +710,11 @@ export const mlRouter = router({
   // non-admin user -- an oversight from the 2026-07-23 mass admin-gating pass, not intentional).
   runBacktest: expensiveProcedure
     .input(z.object({
-      symbol:   z.string(),
-      strategy: z.string(),
-      period:   z.string(),
-      params: z.object({
-        rsiUpper: z.number().optional(),
-        rsiLower: z.number().optional(),
-        emaShort: z.number().optional(),
-        emaLong:  z.number().optional(),
-      }).optional(),
+      symbol: z.string(),
+      params: z.object({ rsiUpper: z.number().optional(), rsiLower: z.number().optional() }).optional(),
     }))
-    .mutation(async ({ input }) => {
-      const rsiUpper = input.params?.rsiUpper ?? 70;
-      const rsiLower = input.params?.rsiLower ?? 30;
-
-      const outcomes = await dbAll<any>(`
-        SELECT so.return_pct, so.outcome, so.entry_price, so.exit_price,
-               so.signal_date, ts.rsi
-        FROM signal_outcomes so
-        LEFT JOIN technical_signals ts ON so.symbol = ts.symbol
-          -- Both ts.date and so.signal_date are native DATE (AF-20260831-04, 2026-09-03) --
-          -- direct comparison, no cast needed.
-          AND so.signal_date = ts.date
-        WHERE so.symbol = ?
-          AND so.outcome IN ('WIN', 'LOSS', 'NEUTRAL')
-          AND so.signal_source = 'technical'
-        ORDER BY so.signal_date ASC
-      `, [input.symbol]);
-
-      if (!outcomes.length) return null;
-
-      const filtered = outcomes.filter((r: any) => {
-        if (r.rsi == null) return true;
-        return r.rsi >= rsiLower && r.rsi <= rsiUpper;
-      });
-
-      if (!filtered.length) return null;
-
-      const wins   = filtered.filter((r: any) => r.outcome === 'WIN').length;
-      const losses = filtered.filter((r: any) => r.outcome === 'LOSS').length;
-      const winRate = filtered.length > 0 ? wins / filtered.length : 0;
-
-      const grossProfit = filtered.filter((r: any) => r.return_pct > 0).reduce((s: number, r: any) => s + r.return_pct, 0);
-      const grossLoss   = Math.abs(filtered.filter((r: any) => r.return_pct < 0).reduce((s: number, r: any) => s + r.return_pct, 0));
-      const profitFactor = grossLoss > 0 ? grossProfit / grossLoss : grossProfit > 0 ? Infinity : 0;
-
-      let equity = 100;
-      let peak = 100;
-      let maxDrawdown = 0;
-      const equityCurve = filtered.map((r: any) => {
-        equity *= (1 + (r.return_pct ?? 0) / 100);
-        peak = Math.max(peak, equity);
-        const drawdown = peak > 0 ? ((equity - peak) / peak) * 100 : 0;
-        maxDrawdown = Math.min(maxDrawdown, drawdown);
-        return { date: r.signal_date, equity: Math.round(equity * 100) / 100, drawdown: Math.round(drawdown * 100) / 100 };
-      });
-
-      const returns = filtered.map((r: any) => r.return_pct ?? 0);
-      const avgReturn = returns.reduce((s: number, v: number) => s + v, 0) / returns.length;
-      const variance  = returns.reduce((s: number, v: number) => s + (v - avgReturn) ** 2, 0) / returns.length;
-      const sharpe    = variance > 0 ? avgReturn / Math.sqrt(variance) : 0;
-      const totalReturn = equity - 100;
-
-      return {
-        symbol:       input.symbol,
-        totalTrades:  filtered.length,
-        wins,
-        losses,
-        winRate:      Math.round(winRate * 10000) / 100,
-        profitFactor: Math.round(profitFactor * 100) / 100,
-        avgReturn:    Math.round(avgReturn * 100) / 100,
-        totalReturn:  Math.round(totalReturn * 100) / 100,
-        maxDrawdown:  Math.round(maxDrawdown * 100) / 100,
-        sharpe:       Math.round(sharpe * 100) / 100,
-        equityCurve,
-      };
-    }),
+    .mutation(({ input }) =>
+      runStockBacktest(input.symbol, input.params?.rsiLower ?? 30, input.params?.rsiUpper ?? 70)),
 
   // Honest deployment diagnostics: the live win_probability's ability to rank realized
   // WIN vs LOSS, per market regime. Replicates ml_calibration.per_regime_auc's exact join so

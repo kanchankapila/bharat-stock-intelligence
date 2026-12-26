@@ -6430,7 +6430,7 @@ bsim:signal_win_rate_5d     rdf:type bsim:Metric ;
     rdfs:label "Signal win rate, 5-day horizon" ;
     rdfs:comment "Share of resolved 5-day signals that ended in a win under a single labelling rule, with its sample size." ;
     bsim:entity bsi:SignalOutcome ;
-    bsim:sql "SELECT avg(CASE WHEN s.outcome = 'WIN' THEN 1.0 ELSE 0.0 END) AS win_rate,\n       count(*) AS n\nFROM signal_outcomes s\nWHERE s.horizon_days = 5\n  AND s.label_definition = 'path_barrier'\n  AND s.outcome IN ('WIN', 'LOSS')\n  AND s.signal_date <= :as_of" ;
+    bsim:sql "SELECT avg(CASE WHEN s.outcome = 'WIN' THEN 1.0 ELSE 0.0 END) AS win_rate,\n       count(*) AS n\nFROM signal_outcomes s\nWHERE s.horizon_days = 5\n  AND s.label_definition = 'path_barrier'\n  AND s.outcome IN ('WIN', 'LOSS', 'STOP_LOSS')\n  AND s.signal_date <= :as_of" ;
     bsim:params "as_of" ;
     bsim:grain "market-wide, 5-day horizon" ;
     bsim:cadence "daily" ;

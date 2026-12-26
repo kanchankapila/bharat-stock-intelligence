@@ -86,7 +86,7 @@ def phase_a_bootstrap(conn: ConnWrapper, horizon_days: int | None = PROXY_HORIZO
     outcomes = conn.execute("""
         SELECT symbol, signal_date, return_pct, outcome
         FROM signal_outcomes
-        WHERE outcome IN ('WIN', 'LOSS', 'NEUTRAL')
+        WHERE outcome IN ('WIN', 'LOSS', 'NEUTRAL', 'STOP_LOSS')
           AND return_pct IS NOT NULL
           AND signal_source = 'technical'
           AND (is_suspect IS NULL OR is_suspect = 0)

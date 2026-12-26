@@ -144,7 +144,7 @@ LIMIT 1""",
 FROM signal_outcomes s
 WHERE s.horizon_days = 5
   AND s.label_definition = 'path_barrier'
-  AND s.outcome IN ('WIN', 'LOSS')
+  AND s.outcome IN ('WIN', 'LOSS', 'STOP_LOSS')
   AND s.signal_date <= :as_of""",
           entity="SignalOutcome", source_tables=("signal_outcomes",),
           unit="probability", grain="market-wide, 5-day horizon", cadence="daily",

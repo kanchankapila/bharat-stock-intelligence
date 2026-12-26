@@ -68,7 +68,7 @@ def load_recent_outcomes(window_days: int, min_new: int) -> pd.DataFrame:
                {select_cols}
         FROM signal_outcomes so
         {joins}
-        WHERE so.outcome IN ('WIN','LOSS','NEUTRAL')
+        WHERE so.outcome IN ('WIN','LOSS','NEUTRAL','STOP_LOSS')
           AND so.signal_date >= ?
           AND so.signal_source = 'technical'
         ORDER BY so.signal_date ASC

@@ -4173,7 +4173,7 @@ MERGE (n:Metric {name: 'signal_win_rate_5d'}) SET n.label = 'Signal win rate, 5-
 FROM signal_outcomes s
 WHERE s.horizon_days = 5
   AND s.label_definition = ''path_barrier''
-  AND s.outcome IN (''WIN'', ''LOSS'')
+  AND s.outcome IN (''WIN'', ''LOSS'', ''STOP_LOSS'')
   AND s.signal_date <= :as_of', n.params = ['as_of'], n.unit = 'probability', n.grain = 'market-wide, 5-day horizon', n.cadence = 'daily', n.timing = 'target', n.derivation = 'platform', n.leakage_risk = 'high', n.graded_status = 'live', n.cheap_to_run = true, n.caveats = ['LABEL-SHAPED. This measures the platform''s own track record and is never a feature.', '`label_definition` is pinned to `path_barrier` deliberately: mixing it with `terminal_pct2` makes the rate meaningless.', '`PENDING` and `NEUTRAL` rows are excluded — the honest denominator, and it must be stated alongside any rate.', 'No `signal_source` filter, so this blends technical and confluence signals.'], n.synonyms = ['win rate', 'hit rate', 'accuracy', 'success rate'], n.uri = 'https://bharat-stock-intelligence.dev/ontology/metric#signal_win_rate_5d' RETURN n.name AS name;
 MERGE (m:Metric {name: 'signal_win_rate_5d'}) MERGE (c:Class {name: 'SignalOutcome'}) MERGE (m)-[:OF_ENTITY]->(c);
 MERGE (m:Metric {name: 'signal_win_rate_5d'}) MERGE (t:Table {name: 'signal_outcomes'}) MERGE (m)-[:DERIVED_FROM]->(t);

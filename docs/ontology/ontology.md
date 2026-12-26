@@ -1535,7 +1535,7 @@ SELECT avg(CASE WHEN s.outcome = 'WIN' THEN 1.0 ELSE 0.0 END) AS win_rate,
 FROM signal_outcomes s
 WHERE s.horizon_days = 5
   AND s.label_definition = 'path_barrier'
-  AND s.outcome IN ('WIN', 'LOSS')
+  AND s.outcome IN ('WIN', 'LOSS', 'STOP_LOSS')
   AND s.signal_date <= :as_of
 ```
 

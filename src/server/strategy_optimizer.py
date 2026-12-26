@@ -299,7 +299,7 @@ class StrategyOptimizer:
             FROM screener_master sm
             JOIN trendlyne_screener_stocks tss ON tss.screener_id = sm.scan_id
             JOIN signal_outcomes so ON so.symbol = tss.symbol
-            WHERE so.outcome IN ('WIN','LOSS','NEUTRAL') AND so.signal_source = 'technical'
+            WHERE so.outcome IN ('WIN','LOSS','NEUTRAL','STOP_LOSS') AND so.signal_source = 'technical'
               AND sm.source = 'Trendlyne'
               AND so.horizon_days = 15
               AND (tss.first_seen IS NULL OR so.signal_date >= CAST(tss.first_seen AS date))

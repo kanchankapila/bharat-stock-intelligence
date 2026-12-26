@@ -16,16 +16,14 @@ import { TermText } from './TermText';
 // Extracted from App.tsx (2026-08-02 perf pass) so it's lazy-loaded instead of always
 // bundled into the main entry chunk -- this only mounts when a user opens the Backtest tab.
 export const V1Backtest: React.FC<{ stocks?: MarketData[] }> = () => {
+  const [noTrades, setNoTrades] = useState(false);
   const [isRunning, setIsRunning] = useState(false);
   const [results, setResults] = useState<any>(null);
   const [symbol, setSymbol] = useState('RELIANCE');
-  const [timeframe, setTimeframe] = useState('Daily Candlesticks');
 
   // Strategy Parameters
   const [rsiUpper, setRsiUpper] = useState(70);
   const [rsiLower, setRsiLower] = useState(30);
-  const [emaShort, setEmaShort] = useState(20);
-  const [emaLong, setEmaLong] = useState(50);
   const [strategyName, setStrategyName] = useState('');
   const [showSaveModal, setShowSaveModal] = useState(false);
 
@@ -35,6 +33,7 @@ export const V1Backtest: React.FC<{ stocks?: MarketData[] }> = () => {
   const backtestMutation = trpc.runBacktest.useMutation({
     onSuccess: (data) => {
       setResults(data);
+      setNoTrades(!data);
       setIsRunning(false);
     },
     onError: () => {
@@ -55,14 +54,12 @@ export const V1Backtest: React.FC<{ stocks?: MarketData[] }> = () => {
     setResults(null);
     backtestMutation.mutate({
       symbol,
-      strategy: 'Custom RSI+EMA',
-      period: timeframe === 'Daily Candlesticks' ? '1D' : timeframe === '1H Momentum' ? '1H' : '15M',
-      params: { rsiUpper, rsiLower, emaShort, emaLong }
+      params: { rsiUpper, rsiLower }
     });
   };
 
   // ── Walk-Forward Optimization (real engine: backtester.py run_walk_forward,
-  //    signal-based across the whole universe — separate from the RSI/EMA demo above) ──
+  //    signal-based across the whole universe — separate from the one-stock RSI check above) ──
   const [wfStart, setWfStart] = useState('2020-01-01');
   const [wfEnd, setWfEnd] = useState(new Date().toISOString().split('T')[0]);
   const [wfMode, setWfMode] = useState<'rolling' | 'anchored'>('rolling');
@@ -98,18 +95,15 @@ export const V1Backtest: React.FC<{ stocks?: MarketData[] }> = () => {
     saveStrategyMutation.mutate({
       name: strategyName,
       symbol,
-      timeframe,
-      params: { rsiUpper, rsiLower, emaShort, emaLong }
+      timeframe: 'Daily',
+      params: { rsiUpper, rsiLower }
     });
   };
 
   const loadStrategy = (s: any) => {
     setSymbol(s.symbol);
-    setTimeframe(s.timeframe);
     setRsiUpper(s.params.rsiUpper);
     setRsiLower(s.params.rsiLower);
-    setEmaShort(s.params.emaShort);
-    setEmaLong(s.params.emaLong);
   };
 
   return (
@@ -129,51 +123,21 @@ export const V1Backtest: React.FC<{ stocks?: MarketData[] }> = () => {
                  />
                </div>
 
-               <div className="space-y-2">
-                 <label className="text-[12px] font-bold text-slate-400 font-display pl-1 sentence">Timeframe</label>
-                 <select
-                    value={timeframe}
-                    onChange={(e) => setTimeframe(e.target.value)}
-                    className="w-full glass-strong border border-slate-800/50 rounded-xl p-3 text-xs font-bold text-ink focus:outline-none focus:ring-1 focus:ring-indigo-500"
-                 >
-                   <option>Daily Candlesticks</option>
-                   <option>1H Momentum</option>
-                   <option>15M Scalping</option>
-                 </select>
-               </div>
-
                <div className="pt-4 border-t border-slate-800/30 space-y-4">
                   <h4 className="text-[12px] font-bold text-indigo-500 mb-2 sentence">Technical Indicators</h4>
 
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-1.5">
-                      <label className="text-[11px] font-bold text-slate-400 font-display sentence">RSI Upper (Sell)</label>
+                      <label className="text-[11px] font-bold text-slate-400 font-display sentence">RSI at most</label>
                       <input
                         type="number" value={rsiUpper} onChange={(e) => setRsiUpper(parseInt(e.target.value))}
                         className="w-full glass-strong border border-slate-800/50 rounded-lg p-2 text-xs font-bold text-ink"
                       />
                     </div>
                     <div className="space-y-1.5">
-                      <label className="text-[11px] font-bold text-slate-400 font-display sentence">RSI Lower (Buy)</label>
+                      <label className="text-[11px] font-bold text-slate-400 font-display sentence">RSI at least</label>
                       <input
                         type="number" value={rsiLower} onChange={(e) => setRsiLower(parseInt(e.target.value))}
-                        className="w-full glass-strong border border-slate-800/50 rounded-lg p-2 text-xs font-bold text-ink"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-1.5">
-                      <label className="text-[11px] font-bold text-slate-400 font-display sentence">EMA Short Period</label>
-                      <input
-                        type="number" value={emaShort} onChange={(e) => setEmaShort(parseInt(e.target.value))}
-                        className="w-full glass-strong border border-slate-800/50 rounded-lg p-2 text-xs font-bold text-ink"
-                      />
-                    </div>
-                    <div className="space-y-1.5">
-                      <label className="text-[11px] font-bold text-slate-400 font-display sentence">EMA Long Period</label>
-                      <input
-                        type="number" value={emaLong} onChange={(e) => setEmaLong(parseInt(e.target.value))}
                         className="w-full glass-strong border border-slate-800/50 rounded-lg p-2 text-xs font-bold text-ink"
                       />
                     </div>
@@ -214,8 +178,6 @@ export const V1Backtest: React.FC<{ stocks?: MarketData[] }> = () => {
                     <p className="text-xs font-bold text-ink group-hover:text-indigo-400 tracking-tight sentence">{s.name}</p>
                     <div className="flex gap-2 mt-1">
                       <span className="text-[11px] font-bold text-slate-400 font-display sentence">{s.symbol}</span>
-                      <span className="text-[11px] font-bold text-slate-300 font-display sentence">•</span>
-                      <span className="text-[11px] font-bold text-slate-400 font-display sentence">{s.timeframe}</span>
                     </div>
                   </button>
                 ))}
@@ -231,9 +193,9 @@ export const V1Backtest: React.FC<{ stocks?: MarketData[] }> = () => {
                 <div className="w-24 h-24 bg-indigo-600/10 rounded-full flex items-center justify-center mb-6">
                   <Activity className={cn("text-indigo-500 w-12 h-12", isRunning && "animate-pulse")} />
                 </div>
-                <h4 className="text-ink font-bold text-2xl sentence">AI Scenario Simulation</h4>
+                <h4 className="text-ink font-bold text-2xl sentence">One stock, recorded trades</h4>
                 <p className="text-slate-400 text-sm mt-3 max-w-sm mx-auto leading-relaxed">
-                  {isRunning ? "Simulating thousands of trade paths across 10 years of market data history..." : "Adjust your strategy parameters on the left and initiate the simulation to validate your edge."}
+                  {isRunning ? "Adding up this stock's recorded trades..." : noTrades ? "No recorded trades for this stock inside that RSI range." : "Buys at the next open on days when RSI is in your range, holds up to 15 sessions or until the stop, then takes the next one. Costs are included."}
                 </p>
                 {isRunning && (
                   <div className="mt-8 w-48 h-1 glass rounded-full overflow-hidden border border-slate-800/50">
@@ -253,7 +215,7 @@ export const V1Backtest: React.FC<{ stocks?: MarketData[] }> = () => {
                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                    {[
                      { label: 'Returns', value: `${results.totalReturn >= 0 ? '+' : ''}${results.totalReturn}%`, icon: TrendingUp, color: results.totalReturn >= 0 ? 'text-emerald-400' : 'text-rose-400' },
-                     { label: 'Profit Factor', value: results.profitFactor, icon: Activity, color: 'text-indigo-400' },
+                     { label: 'Profit Factor', value: results.profitFactor ?? 'No losses', icon: Activity, color: 'text-indigo-400' },
                      { label: 'Win Rate', value: `${results.winRate}%`, icon: Zap, color: 'text-amber-400' },
                      { label: 'Max DD', value: `${results.maxDrawdown}%`, icon: ArrowDownRight, color: 'text-rose-400' },
                    ].map(stat => (
@@ -269,7 +231,7 @@ export const V1Backtest: React.FC<{ stocks?: MarketData[] }> = () => {
                    <div className="flex justify-between items-center mb-8">
                      <div>
                        <h5 className="text-[12px] font-bold text-slate-400 font-display mb-1 sentence">Equity Growth</h5>
-                       <p className="text-sm font-bold text-ink">Backtest Period: 2014 - {new Date().getFullYear()}</p>
+                       <p className="text-sm font-bold text-ink">{results.totalTrades} trades, {results.from} to {results.to}</p>
                      </div>
                      <div className="flex gap-6">
                         <div className="flex items-center gap-2">
@@ -311,30 +273,9 @@ export const V1Backtest: React.FC<{ stocks?: MarketData[] }> = () => {
                    </div>
                  </div>
 
-                 <div className="p-6 bg-indigo-500/10 border border-indigo-500/20 rounded-3xl flex flex-col md:flex-row items-center justify-between gap-6 overflow-hidden relative">
-                    <div className="absolute top-0 right-0 p-4 opacity-5">
-                       <Zap className="w-32 h-32 text-indigo-500" />
-                    </div>
-                    <div className="flex items-center gap-4 relative z-10">
-                        <div className="w-12 h-12 bg-indigo-500 text-indigo-950 rounded-2xl flex items-center justify-center font-bold">
-                           AI
-                        </div>
-                        <div>
-                            <h5 className="text-ink font-bold text-lg tracking-tight mb-1 sentence">Adaptive Strategy Intelligence</h5>
-                            <p className="text-slate-400 font-medium text-xs max-w-md">
-                              {Math.abs(parseFloat(results.maxDrawdown)) > 15
-                                ? `This run drew down ${results.maxDrawdown}% at its worst point — consider tightening the stop-loss to reduce that exposure.`
-                                : `Max drawdown for this run was a contained ${results.maxDrawdown}%. Re-run Walk-Forward Optimization below to re-tune thresholds on the real engine.`}
-                            </p>
-                        </div>
-                    </div>
-                    <button
-                      onClick={startBacktest}
-                      className="v1-btn-primary relative z-10 sentence"
-                    >
-                      Optimize Strategy
-                    </button>
-                 </div>
+                 {results.totalTrades < 20 && (
+                   <p className="text-sm text-slate-400">Only {results.totalTrades} trades: too few to say whether this rule works.</p>
+                 )}
               </div>
             )}
           </Card>
