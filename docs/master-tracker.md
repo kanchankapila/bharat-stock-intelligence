@@ -4,13 +4,13 @@
 > A read-only view of [audit-findings.md](./audit-findings.md), the only backlog. Close items there
 > (date + evidence, see `.claude/rules/findings-ledger.md`), then rebuild. Nothing here owns state.
 
-Ledger: 518 rows, **180 open**, 338 closed. Source: `docs/audit-findings.md`.
+Ledger: 519 rows, **177 open**, 342 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
-| Needs a user decision | 42 |
-| Deploy-pending (restart / migration needed) | 35 |
-| Calendar-blocked (waiting on elapsed time) | 51 |
+| Needs a user decision | 40 |
+| Deploy-pending (restart / migration needed) | 33 |
+| Calendar-blocked (waiting on elapsed time) | 52 |
 | Depends on another row | 6 |
 | Evidence / measurement required | 34 |
 | Fix lane (actionable now) | 1 |
@@ -38,7 +38,7 @@ Ledger: 518 rows, **180 open**, 338 closed. Source: `docs/audit-findings.md`.
 
 ## Open items by what blocks them
 
-### Needs a user decision (42)
+### Needs a user decision (40)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -82,10 +82,8 @@ Ledger: 518 rows, **180 open**, 338 closed. Source: `docs/audit-findings.md`.
 | AF-20261222-83 | 2026-12-22 | FIX | platform-availability / no-alert-from-outside | Needs a user decision: the owner creates two free checks and puts their URLs in `.env` (`HEALTHCHECK_PLATFORM_URL`, `HEALTHCHECK_BACKUP_URL`). Close once an alert has arrived from a real missed ping. Recheck: 2026-12-28. | 2026-12-28 |
 | AF-20261223-42 | 2026-12-23 | EVIDENCE | data-integrity / next-session-price-on-prior-row | Retrained and one normal evening seen, 2026-12-25; open because the live ensemble is still the 12-09 model, trained on the uncleaned columns. The retrain ran 2026-12-25 00:42 to 02:38 IST, both steps exit 0 (`logs/retra… | 2027-01-15 |
 | AF-20261224-91 | 2026-12-24 | FIX | data-integrity / et-15m-open-and-close-exchanged | Open, needs a user decision (the regrade). `passes()` now rejects an exchanged session and one with under 70% of the exchange volume, and ET is no longer a default source. Upstox was checked on 63 random days no repair… | 2026-12-28 |
-| AF-20261226-06 | 2026-12-26 | FIX | data-integrity / part-day-bars-on-split-adjusted-stocks | Open, needs a user decision. Recheck: 2026-12-28. The 110 bars were corrected on production 2026-12-26 16:06 IST on the owner's typed yes and read back: all equal the exchange's high, low, close and volume on the adjust… | 2026-12-28 |
-| AF-20261226-07 | 2026-12-26 | FIX | data-integrity / events-of-a-wrong-company-kept-as-aut… | Open, needs a user decision. Recheck: 2026-12-28. Code fixed 2026-12-26: the fetcher renews `fetched_at` for every event still returned, and the cross-check uses only events of a stock's latest fetch; nothing is deleted… | 2026-12-28 |
 
-### Deploy-pending (restart / migration needed) (35)
+### Deploy-pending (restart / migration needed) (33)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -96,7 +94,6 @@ Ledger: 518 rows, **180 open**, 338 closed. Source: `docs/audit-findings.md`.
 | AF-20261203-01 | 2026-12-03 | EVIDENCE | measurement / combo-reversal-forward-arm | Calendar-blocked. Rules frozen in `docs/audits/2026-12-03-combo-reversal-shadow-preregistration.md` and hashed into `app_settings['combo_reversal_shadow_protocol']` on its first `--persist` run; weekly cohorts from 2026… | 2027-01-04 |
 | AF-20261209-14 | 2026-12-09 | FIX | measurement / live-screener-holdout-not-date-grouped | Rechecked 2026-12-23: merged and on the production host; calendar-blocked. Friday 2026-12-25 is an NSE holiday, when this chain is skipped, so the first Friday run is 2027-01-01. Recheck: 2027-01-02. Earlier: DEPLOY-PEN… | 2027-01-02 |
 | AF-20261209-27 | 2026-12-09 | FIX | measurement / factor-edge-effective-date-denominator | Rechecked 2026-12-26: calendar-blocked. The fix is on the production host; the newest re-grade in `factor_edge_history` is from 2026-12-20 20:46 IST, before it, and the next weekly job is due 2026-12-27. Recheck: 2027-0… | 2027-01-02 |
-| AF-20261221-17 | 2026-12-21 | DECIDE | presentation / untested-direction-stated-as-fact | DEPLOY-PENDING. Recheck: 2026-12-29. PR 237 read back on the live pages 2026-12-26 16:33 IST: no "magnet", "Contrarian Bullish" or "Oversold" label is left. That look found two more, now removed: the "Pull: Upward/Downw… | 2026-12-29 |
 | AF-20261222-02 | 2026-12-22 | FIX | data / names-that-stopped-trading-still-quoted-and-gra… | Deployed: `bharat-server` restarted 08:37:48 and `ml-api` 08:37:54 IST on 2026-12-22 with no job active. Read back: MITTAL is gone from the live Gainers list (it still led at +900% until the 08:38:51 refresh), impossibl… | 2026-12-28 |
 | AF-20261222-30 | 2026-12-22 | FIX | jobs / intraday-ranker-does-not-wait-for-its-bars | DEPLOY-PENDING (AF-20261126-10 graded 2026-12-24, so its inputs are free to change): fixed on a branch 2026-12-22 (the ranker waits up to 8 minutes after the slot for the fetch that started in its own cycle, then ranks… | 2026-12-28 |
 | AF-20261222-25 | 2026-12-22 | FIX | frontend / buy-levels-beside-a-sell-call | Fixed 2026-12-22 (Claude). No entry, stop or target is given when the canonical call is Sell or Strong Sell. On branch `claude/project-thread-a07y85`; DEPLOY-PENDING until merged and `bharat-server` restarted. Close aft… | 2026-12-23 |
@@ -119,13 +116,12 @@ Ledger: 518 rows, **180 open**, 338 closed. Source: `docs/audit-findings.md`.
 | AF-20261225-32 | 2026-12-25 | FIX | ml-input / news-average-filled-forward | Open, calendar-blocked: merged (PR 215) on the owner's yes and live since the `bharat-server` restart of 2026-12-25 16:23 IST. No scoring run has used it yet: 25 December was a holiday. Close after the first run, Monday… | 2026-12-29 |
 | AF-20261225-60 | 2026-12-25 | FIX | data-retention / database-size | Open, calendar-blocked: the 7-day history code is live since the `bharat-server` restart of 26 December 13:39 IST. 615,404 of 3,084,607 `mc_general_metrics` rows are still older than 7 days; the next ET Marketstats sync… | 2026-12-29 |
 | AF-20261226-08 | 2026-12-26 | FIX | realtime / bearish-news-warning-order-and-cap | DEPLOY-PENDING. Recheck: 2026-12-29. Cap removed and sorted by time 2026-12-26. Close after the next `bharat-server` restart and a read-back. | 2026-12-29 |
-| AF-20261226-09 | 2026-12-26 | FIX | frontend / rollover-tab-crashes | DEPLOY-PENDING. Recheck: 2026-12-29. Fixed 2026-12-26; the list is typed per tab, so a missing one fails `tsc`. Goes live with the next pull on the laptop; then open the tab. | 2026-12-29 |
 | AF-20261226-21 | 2026-12-26 | FIX | jobs / long-python-call-cut-at-five-minutes-and-run-ag… | Fixed 2026-12-26: `alphaQuantClient.ts` uses axios, as `pythonApi.ts` does, and a header or body timeout is no longer retried. DEPLOY-PENDING: live at the next `bharat-server` restart. Close when a run longer than five… | 2026-12-30 |
 | AF-20261226-22 | 2026-12-26 | FIX | monitoring / holiday-read-as-a-stale-job | Fixed 2026-12-26: `getStaleJobs` also takes out time that fell on a trading holiday, from the session window the late-job check already uses. DEPLOY-PENDING: live at the next `bharat-server` restart. Close on the next h… | 2027-01-27 |
 | AF-20261226-23 | 2026-12-26 | FIX | monitoring / newest-session-treated-as-a-holiday | Fixed 2026-12-26 and read live with the new code: only 25 December is a holiday. DEPLOY-PENDING: live at the next `bharat-server` restart. Close when the running server's late list is read after the restart. Recheck: 20… | 2026-12-28 |
 | AF-20261226-27 | 2026-12-26 | FIX | process / ci-runs-twice-per-pull-request-commit | Fixed 2026-12-26: pushes run CI on main only, pull requests run it once, and a newer commit cancels the run it replaces. A branch with no pull request no longer runs CI. DEPLOY-PENDING: takes effect when merged; close w… | 2026-12-28 |
 
-### Calendar-blocked (waiting on elapsed time) (51)
+### Calendar-blocked (waiting on elapsed time) (52)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -180,6 +176,7 @@ Ledger: 518 rows, **180 open**, 338 closed. Source: `docs/audit-findings.md`.
 | AF-20261225-22 | 2026-12-25 | FIX | ml / ensemble-trainer-reads-todays-sector-earnings | Fixed: the three training queries select NULL for these figures, so a retrain drops or ignores the four features until a history table exists; scoring uses each saved model's own feature list. A `fetched_at` cut-off was… | 2026-12-28 |
 | AF-20261225-13 | 2026-12-25 | ACCEPT | security / lightgbm-crafted-model-file | Open, calendar-blocked: 4.7.0 is the newest release and no fixed one exists. Not reachable here today: we load only models we trained, and no code in `src/server`, `scripts`, `backend-python/app` or `bharat_alpha/src` a… | 2027-01-25 |
 | AF-20261226-01 | 2026-12-26 | FIX | data-correctness / one-broker-call-counted-under-sever… | Fixed: a row is kept only when the target in its heading is the target served, with the report's file name settling ties (200 live rows: one broker left in 36 of 38 repeated groups, the file name settles 2; three report… | 2026-12-30 |
+| AF-20261226-10 | 2026-12-26 | FIX | data-integrity / bars-scaled-for-dividends-and-one-mis… | Open, calendar-blocked. Recheck: 2027-01-12. After the two January splits, check that the nightly job applied them, confirm the KMSUGAR event at NSE, then ask the owner once for all remaining bars. List: `backups/audit-… | 2027-01-12 |
 
 ### Depends on another row (6)
 
