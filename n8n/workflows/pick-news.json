@@ -1,0 +1,217 @@
+{
+  "id": "bsiPickNews01",
+  "name": "News on current picks",
+  "active": false,
+  "connections": {
+    "Schedule": {
+      "main": [
+        [
+          {
+            "node": "Picks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Picks": {
+      "main": [
+        [
+          {
+            "node": "Requests",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Requests": {
+      "main": [
+        [
+          {
+            "node": "Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Data": {
+      "main": [
+        [
+          {
+            "node": "Evaluate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evaluate": {
+      "main": [
+        [
+          {
+            "node": "Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram": {
+      "main": [
+        [
+          {
+            "node": "Remember",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "id": "bsi-bsipicknews01-schedule",
+      "position": [
+        0,
+        0
+      ],
+      "name": "Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "7,22,37,52 6-23 * * *"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "bsi-bsipicknews01-picks",
+      "position": [
+        220,
+        0
+      ],
+      "name": "Picks",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "parameters": {
+        "url": "http://host.docker.internal:3000/api/trpc/getBuyRecommendations?input=%7B%22json%22%3A%7B%22conviction%22%3A%22TOP%22%2C%22horizon%22%3A%22ALL%22%2C%22limit%22%3A60%7D%7D",
+        "options": {
+          "timeout": 45000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "bsi-bsipicknews01-requests",
+      "position": [
+        440,
+        0
+      ],
+      "name": "Requests",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "function newsHours(lastRun, now) {\n  return lastRun ? Math.min(72, Math.max(2, Math.ceil((now - lastRun) / 3_600_000) + 1)) : 2;\n}\n\nconst picks = $('Picks').first().json.body?.result?.data?.json?.picks;\n// The website is down or has no picks: the problem alerts cover the first, the second needs no message.\nif (!picks?.length) return [];\nconst url = (name, input) => 'http://host.docker.internal:3000/api/trpc/' + name + '?input=' + encodeURIComponent(JSON.stringify({ json: input }));\nconst hours = newsHours($getWorkflowStaticData('global').picks?.lastRun, Date.now());\nreturn [\n  url('getEarningsFlags', { symbols: picks.map((p) => p.symbol) }),\n  url('getCorporateActionsCalendar', { daysBack: 0, daysForward: 30 }),\n  ...[\"GENERAL\",\"EARNINGS\",\"ORDER_WIN\",\"BUYBACK\",\"POLICY\",\"SECTOR\",\"IPO\"].map((category) => url('getNewsItems', { category, hours, limit: 200, sourceType: 'INDIAN' })),\n].map((u) => ({ json: { url: u } }));"
+      }
+    },
+    {
+      "id": "bsi-bsipicknews01-data",
+      "position": [
+        660,
+        0
+      ],
+      "name": "Data",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "options": {
+          "timeout": 20000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "bsi-bsipicknews01-evaluate",
+      "position": [
+        880,
+        0
+      ],
+      "name": "Evaluate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "function filingSubject(summary) {\n  const m = /\\|\\s*SUBJECT:\\s*(.+?)\\s*$/is.exec(summary ?? '');\n  return m ? m[1].replace(/\\s+/g, ' ') : null;\n}\n\nfunction isMajorFiling(summary, source) {\n  if (source === 'NSE Financial Results') return true;\n  const subject = filingSubject(summary);\n  if (!subject) return false;\n  const MAJOR = new RegExp([\n    '^outcome of board meeting', '^(financial )?results?\\\\b', '^record date', '^book closure', '^dividend', '^bonus', 'stock split', 'sub-?division',\n    'buy-?back', '^rights issue', '^acquisition', 'amalgamation|merger', '^scheme of arrangement', '^sale or disposal',\n    'orders?(\\\\(s\\\\))?/contracts?', '^action\\\\(s\\\\) (taken|initiated)', 'insolvency', '^pendency of litigation', '^disclosure of material issue',\n    '^credit rating- ?revision', 'key licenses', '^rumour verification', '^news verification', '^monthly business updates',\n    '^commencement of commercial', '^capacity addition', 'resignation of director', '^change in auditors', '\\\\bdefault\\\\b', '\\\\bfraud\\\\b',\n  ].join('|'), 'i');\n  if (MAJOR.test(subject)) return true;\n  const VAGUE = /^(general updates|updates|press release|clarification)/i;\n  const BODY = /\\bbonus (issue|shares?|equity)|stock split|sub-?division|buy-?back|rights issue|demerger|\\bmerger|open offer|\\bfraud\\b|\\bdefault(ed)? (in|on)\\b|\\bfire (at|in|broke)|\\bboard meeting\\b.{0,80}\\bresults\\b/i;\n  return VAGUE.test(subject) && BODY.test(summary);\n}\n\nfunction evaluatePickNews(prev, inputs, now) {\n  const DAY = 86_400_000;\n  const IST = 19_800_000;\n  const RESULTS_AHEAD = 7;\n  const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;');\n  const isoDay = (ms) => new Date(ms).toISOString().slice(0, 10);\n  const niceDay = (iso) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-IN', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' });\n  const today = isoDay(now + IST);\n\n  const seen = {};\n  for (const [k, t] of Object.entries(prev.seen ?? {})) if (now - t < 45 * DAY) seen[k] = t;\n  const symbols = new Set(inputs.picks.map((p) => p.symbol));\n  const items = [];\n\n  for (const f of inputs.flags.rows ?? []) {\n    const days = f.days_to_next_results == null ? NaN : Number(f.days_to_next_results);\n    if (!symbols.has(f.symbol) || !Number.isFinite(days)) continue;\n    const date = isoDay(Date.parse(`${String(f.date).slice(0, 10)}T00:00:00Z`) + days * DAY);\n    const ahead = (Date.parse(date) - Date.parse(today)) / DAY;\n    if (ahead < 0 || ahead > RESULTS_AHEAD) continue;\n    items.push({ key: `results:${f.symbol}:${date}`, group: 'events', line: `📅 <b>${esc(f.symbol)}</b>: results due ${niceDay(date)}` });\n  }\n\n  const ACTIONS = { SPLIT: 'stock split', BONUS: 'bonus issue', RIGHTS: 'rights issue' };\n  for (const a of inputs.actions) {\n    const type = ACTIONS[String(a.action_type).toUpperCase()];\n    const date = String(a.ex_date).slice(0, 10);\n    if (!symbols.has(a.symbol) || !type || date < today) continue;\n    items.push({ key: `action:${a.symbol}:${type}:${date}`, group: 'events',\n      line: `🔀 <b>${esc(a.symbol)}</b>: ${type}, price adjusts on ${niceDay(date)}` });\n  }\n\n  const firstRun = !prev.lastRun;\n  const quietKeys = [];\n  const texts = new Set();\n  for (const n of inputs.news.flat()) {\n    if (n.source !== 'NSE Announcements' && n.source !== 'NSE Financial Results') continue;\n    let tagged = [];\n    try { tagged = JSON.parse(n.symbols_json ?? '[]'); } catch { /* an unreadable tag list names no stock */ }\n    // The filer comes first in the list; later names are only mentioned.\n    const symbol = Array.isArray(tagged) ? tagged[0] : null;\n    if (!symbols.has(symbol) || !isMajorFiling(n.summary, n.source)) continue;\n    const at = Date.parse(n.published_at ?? '');\n    if (Number.isFinite(at) && now - at > 1.5 * DAY) continue;\n    const key = `filing:${n.id}`;\n    if (firstRun) { quietKeys.push(key); continue; }\n    const subject = n.source === 'NSE Financial Results' ? 'Financial results filed' : filingSubject(n.summary);\n    const body = String(n.summary ?? '').replace(/\\|\\s*SUBJECT:.*$/is, '').replace(/<[^>]*>/g, ' ').replace(/\\s+/g, ' ')\n      .replace(/^.*?has informed the Exchange (about|regarding|that)\\s*/i, '').trim();\n    const same = `${symbol}|${subject}|${body}`.toLowerCase();\n    if (texts.has(same)) { quietKeys.push(key); continue; }\n    texts.add(same);\n    const more = body && body.toLowerCase() !== subject.toLowerCase() ? `\\n${esc(body.length > 220 ? `${body.slice(0, 217)}...` : body)}` : '';\n    const time = Number.isFinite(at)\n      ? new Date(at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : null;\n    const link = /^https:\\/\\/\\S+$/.test(n.url ?? '') ? `<a href=\"${esc(n.url)}\">Open the filing</a>` : null;\n    const foot = [time, link].filter(Boolean).join(' · ');\n    items.push({ key, group: 'filings', line: `📄 <b>${esc(symbol)}</b>: ${esc(subject)}${more}${foot ? `\\n${foot}` : ''}` });\n  }\n\n  const fresh = [];\n  const taken = new Set(Object.keys(seen));\n  for (const it of items) if (!taken.has(it.key)) { taken.add(it.key); fresh.push(it); }\n\n  const messages = [];\n  for (const [group, title] of [['events', '🗓 <b>Coming up for your current picks</b>'], ['filings', '📢 <b>New NSE filings on your current picks</b>']]) {\n    let current = null;\n    for (const it of fresh.filter((x) => x.group === group)) {\n      if (!current || current.text.length + it.line.length > 3500) { current = { text: title, keys: [] }; messages.push(current); }\n      current.text += `\\n\\n${it.line}`;\n      current.keys.push(it.key);\n    }\n  }\n  for (const k of quietKeys) seen[k] = now;\n  return { state: { lastRun: now, seen }, messages };\n}\n\nfunction newsCut(rows, lastRun) {\n  if (rows.length < 200 || !lastRun) return false;\n  const low = rows.filter((r) => r.impact !== 'HIGH' && r.impact !== 'MEDIUM').map((r) => Date.parse(r.published_at ?? '')).filter(Number.isFinite);\n  return !low.length || Math.min(...low) > lastRun;\n}\n\nconst memory = $getWorkflowStaticData('global');\nconst answers = $('Data').all().map((i) => i.json.body?.result?.data?.json);\nconst broken = answers.findIndex((a) => a == null);\n// Nothing is remembered on a failed read, so the next run looks at the same period again.\nif (broken >= 0) throw new Error('The website did not answer request ' + (broken + 1) + ' of ' + answers.length);\nconst [flags, actions, ...news] = answers;\nconst now = Date.now();\nconst lastRun = memory.picks?.lastRun;\nconst { state, messages } = evaluatePickNews(memory.picks ?? {}, {\n  picks: $('Picks').first().json.body.result.data.json.picks, flags, actions, news,\n}, now);\nif (news.some((rows) => newsCut(rows, lastRun))) console.warn('news list was cut at 200 rows; some filings may be missing');\nmemory.picks = state;\nreturn messages.map((json) => ({ json }));"
+      }
+    },
+    {
+      "id": "bsi-bsipicknews01-telegram",
+      "position": [
+        1100,
+        0
+      ],
+      "name": "Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "credentials": {
+        "telegramApi": {
+          "id": "JQ0SU2CeU5QqkSBb",
+          "name": "Telegram account"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "parameters": {
+        "chatId": "__TELEGRAM_CHAT_ID__",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML",
+          "disable_web_page_preview": true
+        }
+      }
+    },
+    {
+      "id": "bsi-bsipicknews01-remember",
+      "position": [
+        1320,
+        0
+      ],
+      "name": "Remember",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const memory = $getWorkflowStaticData('global');\nconst now = Date.now();\nconst seen = { ...memory.picks.seen };\nfor (const item of $('Evaluate').all()) for (const key of item.json.keys) seen[key] = now;\nmemory.picks = { ...memory.picks, seen };\nreturn [];"
+      }
+    }
+  ],
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Kolkata",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "all",
+    "executionTimeout": 110
+  }
+}

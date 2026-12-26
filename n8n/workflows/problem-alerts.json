@@ -1,0 +1,298 @@
+{
+  "id": "bsiProblemAlerts01",
+  "name": "Website problem alerts",
+  "active": false,
+  "connections": {
+    "Schedule": {
+      "main": [
+        [
+          {
+            "node": "Site",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Site": {
+      "main": [
+        [
+          {
+            "node": "Worker",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Worker": {
+      "main": [
+        [
+          {
+            "node": "ML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ML": {
+      "main": [
+        [
+          {
+            "node": "Scores",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scores": {
+      "main": [
+        [
+          {
+            "node": "News",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "News": {
+      "main": [
+        [
+          {
+            "node": "Evaluate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evaluate": {
+      "main": [
+        [
+          {
+            "node": "Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram": {
+      "main": [
+        [
+          {
+            "node": "Remember",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "id": "bsi-bsiproblemalerts01-schedule",
+      "position": [
+        0,
+        0
+      ],
+      "name": "Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "*/2 * * * *"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "bsi-bsiproblemalerts01-site",
+      "position": [
+        220,
+        0
+      ],
+      "name": "Site",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "parameters": {
+        "url": "http://host.docker.internal:3000/api/health",
+        "options": {
+          "timeout": 15000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "bsi-bsiproblemalerts01-worker",
+      "position": [
+        440,
+        0
+      ],
+      "name": "Worker",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "parameters": {
+        "url": "http://host.docker.internal:8005/health",
+        "options": {
+          "timeout": 15000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "bsi-bsiproblemalerts01-ml",
+      "position": [
+        660,
+        0
+      ],
+      "name": "ML",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "parameters": {
+        "url": "http://host.docker.internal:8000/health",
+        "options": {
+          "timeout": 15000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "bsi-bsiproblemalerts01-scores",
+      "position": [
+        880,
+        0
+      ],
+      "name": "Scores",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "parameters": {
+        "url": "http://host.docker.internal:8002/health",
+        "options": {
+          "timeout": 15000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "bsi-bsiproblemalerts01-news",
+      "position": [
+        1100,
+        0
+      ],
+      "name": "News",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "parameters": {
+        "url": "http://host.docker.internal:3000/api/trpc/getNewsItems?input=%7B%22json%22%3A%7B%22limit%22%3A1%2C%22hours%22%3A3%7D%7D",
+        "options": {
+          "timeout": 20000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "bsi-bsiproblemalerts01-evaluate",
+      "position": [
+        1320,
+        0
+      ],
+      "name": "Evaluate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "function evaluateHealth(prev, probes, now) {\n  const MIN = 60_000;\n  const CHECKS = {\n    site: { after: 5 * MIN, down: 'The website is not responding', up: 'The website is responding again',\n      help: 'On the laptop, run <code>pm2 status</code> and check bharat-server.' },\n    db: { after: 10 * MIN, down: 'The database is not answering', up: 'The database is answering again',\n      help: 'Check in Docker Desktop that bharat_timescaledb is running.' },\n    ml: { after: 15 * MIN, down: 'The prediction service (ml-api) is not responding', up: 'The prediction service (ml-api) is back',\n      help: 'On the laptop, run <code>pm2 status</code> and check ml-api.' },\n    scores: { after: 15 * MIN, down: 'The stock score service (alphaquant-api) is not responding', up: 'The stock score service (alphaquant-api) is back',\n      help: 'On the laptop, run <code>pm2 status</code> and check alphaquant-api.' },\n    worker: { after: 15 * MIN, down: 'The engine worker is not responding', up: 'The engine worker is back',\n      help: 'On the laptop, run <code>pm2 status</code> and check engine-worker.' },\n    jobs: { after: 15 * MIN, down: 'Background jobs have stopped: no news has been collected for 3 hours', up: 'Background jobs are running again',\n      help: 'The website is up but its scheduler looks stuck, so its own job alerts may be silent too.' },\n  };\n  const GAP = 6 * MIN;          // no check for this long: the laptop slept or was restarted\n  const GRACE = 10 * MIN;       // time for everything to start after that\n  const JOBS_NEED_UPTIME = 60 * MIN;\n  const REMIND = 12 * 60 * MIN;\n\n  const state = { lastRun: now, graceUntil: prev.graceUntil ?? 0, siteUpSince: prev.siteUpSince ?? null,\n    since: { ...prev.since }, alerted: { ...prev.alerted } };\n  if (!prev.lastRun || now - prev.lastRun > GAP) {\n    state.graceUntil = now + GRACE;\n    state.siteUpSince = null;\n    for (const k of Object.keys(state.since)) if (!state.alerted[k]) delete state.since[k];\n  }\n\n  const ok = (p) => p?.statusCode >= 200 && p.statusCode < 300;\n  const siteOk = ok(probes.site);\n  if (!siteOk) state.siteUpSince = null;\n  else state.siteUpSince ??= now;\n\n  const newsRows = ok(probes.news) ? probes.news.body?.result?.data?.json : undefined;\n  // true = working, false = failing, null = cannot tell from here, so nothing is concluded.\n  const verdict = {\n    site: siteOk,\n    db: ok(probes.worker) && probes.worker.body?.db === 'ok' ? true\n      : Array.isArray(newsRows) ? true\n        : (ok(probes.worker) && probes.worker.body?.db) || (siteOk && probes.news?.statusCode >= 500) ? false : null,\n    ml: ok(probes.ml),\n    scores: ok(probes.scores),\n    worker: ok(probes.worker),\n    jobs: !Array.isArray(newsRows) || !siteOk ? null\n      : newsRows.length > 0 ? true\n        : now - state.siteUpSince >= JOBS_NEED_UPTIME ? false : null,\n  };\n\n  const clock = (t) => new Date(t).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });\n  const span = (ms) => { const m = Math.max(1, Math.round(ms / MIN)); return m < 90 ? `${m} minutes` : `${Math.round(m / 60)} hours`; };\n  const messages = [];\n  for (const [key, check] of Object.entries(CHECKS)) {\n    if (verdict[key] === null && !state.alerted[key]) delete state.since[key];\n    if (verdict[key] === true) {\n      if (state.alerted[key]) {\n        messages.push({ key, kind: 'up', text: `✅ <b>${check.up}</b>\\nIt was down for about ${span(now - state.since[key])}.` });\n      } else delete state.since[key];\n    } else if (verdict[key] === false) {\n      if (now < state.graceUntil && !state.since[key]) continue;\n      state.since[key] ??= now;\n      const last = state.alerted[key];\n      if (now - state.since[key] >= check.after && (!last || now - last >= REMIND)) {\n        messages.push({ key, kind: 'down', text: `🔴 <b>${check.down}</b>\\n${last ? 'Still down, since' : 'Since'} ${clock(state.since[key])}. ${check.help}` });\n      }\n    }\n  }\n  return { state, messages };\n}\n\nconst memory = $getWorkflowStaticData('global');\nconst probe = (name) => $(name).first().json;\nconst { state, messages } = evaluateHealth(memory.health ?? {}, {\n  site: probe('Site'), worker: probe('Worker'), ml: probe('ML'), scores: probe('Scores'), news: probe('News'),\n}, Date.now());\nmemory.health = state;\nreturn messages.map((json) => ({ json }));"
+      }
+    },
+    {
+      "id": "bsi-bsiproblemalerts01-telegram",
+      "position": [
+        1540,
+        0
+      ],
+      "name": "Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "credentials": {
+        "telegramApi": {
+          "id": "JQ0SU2CeU5QqkSBb",
+          "name": "Telegram account"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "parameters": {
+        "chatId": "__TELEGRAM_CHAT_ID__",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML",
+          "disable_web_page_preview": true
+        }
+      }
+    },
+    {
+      "id": "bsi-bsiproblemalerts01-remember",
+      "position": [
+        1760,
+        0
+      ],
+      "name": "Remember",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "function applySent(state, messages, now) {\n  const next = { ...state, since: { ...state.since }, alerted: { ...state.alerted } };\n  for (const m of messages) {\n    if (m.kind === 'down') next.alerted[m.key] = now;\n    else { delete next.alerted[m.key]; delete next.since[m.key]; }\n  }\n  return next;\n}\n\nconst memory = $getWorkflowStaticData('global');\nmemory.health = applySent(memory.health, $('Evaluate').all().map((i) => i.json), Date.now());\nreturn [];"
+      }
+    }
+  ],
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Kolkata",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "all",
+    "executionTimeout": 110
+  }
+}
