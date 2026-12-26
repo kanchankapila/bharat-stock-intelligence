@@ -66,14 +66,14 @@ def _load_price_series(symbols, start_date: str) -> dict:
     if use_postgres():
         df = read_df(
             "SELECT symbol, date, close FROM stock_ohlcv "
-            "WHERE symbol = ANY(?) AND date >= ? ORDER BY symbol, date",
+            "WHERE symbol = ANY(?) AND date >= ? AND COALESCE(is_suspect, 0) = 0 ORDER BY symbol, date",
             (symbols, start_date),
         )
     else:
         placeholders = ",".join(["?"] * len(symbols))
         df = read_df(
             f"SELECT symbol, date, close FROM stock_ohlcv "
-            f"WHERE symbol IN ({placeholders}) AND date >= ? ORDER BY symbol, date",
+            f"WHERE symbol IN ({placeholders}) AND date >= ? AND COALESCE(is_suspect, 0) = 0 ORDER BY symbol, date",
             (*symbols, start_date),
         )
     if df.empty:

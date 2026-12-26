@@ -28,9 +28,7 @@ export interface SignalPortfolioCorrelation {
 }
 
 export class CorrelationService {
-  /**
-   * Calculate Pearson correlation between two price series
-   */
+  /** Pearson correlation of two equal-length series. Pass returns: trending price levels correlate whatever the stocks do. */
   public calculatePearsonCorrelation(pricesA: number[], pricesB: number[]): number {
     if (pricesA.length < 2 || pricesB.length < 2) return 0;
 
@@ -74,26 +72,26 @@ export class CorrelationService {
    * Historical prices for many symbols at once — one query instead of one per symbol/holding
    * (was the dominant cost in analyzeSignalPortfolioAlignment).
    */
-  private async getHistoricalPricesBatch(symbols: string[], days: number = 90): Promise<Map<string, number[]>> {
-    const map = new Map<string, number[]>();
+  private async getHistoricalPricesBatch(symbols: string[], days: number = 90): Promise<Map<string, Map<string, number>>> {
+    const map = new Map<string, Map<string, number>>();
     if (symbols.length === 0) return map;
     try {
       const cutoff = new Date(Date.now() - days * 86400000).toISOString().slice(0, 10);
       const uniqueSymbols = [...new Set(symbols)];
       const placeholders = uniqueSymbols.map(() => '?').join(',');
-      const rows = await dbAll<{ symbol: string; close: number }>(`
-        SELECT symbol, close FROM (
+      const rows = await dbAll<{ symbol: string; date: string; close: number }>(`
+        SELECT symbol, date::text AS date, close FROM (
           SELECT symbol, close, date,
                  ROW_NUMBER() OVER (PARTITION BY symbol ORDER BY date ASC) AS rn
           FROM stock_ohlcv
-          WHERE symbol IN (${placeholders}) AND date >= ?
+          WHERE symbol IN (${placeholders}) AND date >= ? AND close > 0 AND COALESCE(is_suspect, 0) = 0
         ) t WHERE rn <= 1000
         ORDER BY symbol, date ASC
       `, [...uniqueSymbols, cutoff]);
       for (const r of rows) {
-        let arr = map.get(r.symbol);
-        if (!arr) { arr = []; map.set(r.symbol, arr); }
-        arr.push(r.close);
+        let byDate = map.get(r.symbol);
+        if (!byDate) { byDate = new Map(); map.set(r.symbol, byDate); }
+        byDate.set(r.date, Number(r.close));
       }
     } catch (err) {
       console.error('[CorrelationService] Failed to batch-fetch prices:', err);
@@ -112,27 +110,27 @@ export class CorrelationService {
   ): Promise<SignalPortfolioCorrelation[]> {
     const correlations: SignalPortfolioCorrelation[] = [];
     const pricesMap = await this.getHistoricalPricesBatch([signalSymbol, ...portfolio.map(h => h.symbol)]);
-    const signalPrices = pricesMap.get(signalSymbol) ?? [];
+    const signalPrices = pricesMap.get(signalSymbol) ?? new Map<string, number>();
 
-    if (signalPrices.length < 30) {
+    if (signalPrices.size < 30) {
       console.warn(`[CorrelationService] Insufficient data for ${signalSymbol}`);
       return correlations;
     }
 
     for (const holding of portfolio) {
-      const holdingPrices = pricesMap.get(holding.symbol) ?? [];
+      const holdingPrices = pricesMap.get(holding.symbol);
 
-      if (holdingPrices.length < 30) {
+      const shared = [...signalPrices.keys()].filter(d => holdingPrices?.has(d));
+      if (!holdingPrices || shared.length < 30) {
         continue;  // Skip holdings with insufficient data
       }
 
-      // Align arrays to same length (use most recent overlapping data)
-      const minLen = Math.min(signalPrices.length, holdingPrices.length);
-      const signalSliced = signalPrices.slice(-minLen);
-      const holdingSliced = holdingPrices.slice(-minLen);
+      const signalCloses = shared.map(d => signalPrices.get(d)!);
+      const holdingCloses = shared.map(d => holdingPrices.get(d)!);
+      const returns = (p: number[]) => p.slice(1).map((c, i) => c / p[i] - 1);
 
-      const correlation = this.calculatePearsonCorrelation(signalSliced, holdingSliced);
-      const coMovement = this.calculateCoMovementPct(signalSliced, holdingSliced);
+      const correlation = this.calculatePearsonCorrelation(returns(signalCloses), returns(holdingCloses));
+      const coMovement = this.calculateCoMovementPct(signalCloses, holdingCloses);
 
       // Determine hedge potential: negative correlation = hedge
       const hedgePotential = correlation < -0.2;

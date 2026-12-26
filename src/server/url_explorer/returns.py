@@ -9,7 +9,7 @@ def load_return_targets(windows=(5, 20)) -> dict[str, dict[str, float]]:
     try:
         rows = query_all(
             """SELECT symbol, date, close FROM stock_ohlcv
-               WHERE close IS NOT NULL ORDER BY symbol, date"""
+               WHERE close IS NOT NULL AND COALESCE(is_suspect, 0) = 0 ORDER BY symbol, date"""
         )
     except Exception:
         return targets

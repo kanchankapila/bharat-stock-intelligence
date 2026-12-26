@@ -44,6 +44,11 @@ SECTOR_BENCHMARK_MAP = {
 LOOKBACK = 90
 
 
+def sector_return(prices: pd.DataFrame) -> pd.Series:
+    """Equal-weight mean of the stocks' daily returns (date x symbol closes in)."""
+    return prices.pct_change(fill_method=None).mean(axis=1)
+
+
 def main(days: int = 7):
     if not try_advisory_lock("sector_global_corr"):
         print("[SectorCorr] Another run is already in progress — skipping.")
@@ -78,7 +83,7 @@ def _run(con, cur, days: int):
         SELECT o.symbol, o.date, o.close
         FROM stock_ohlcv o
         JOIN nse_stocks ns ON ns.symbol = o.symbol
-        WHERE o.date >= '{start_date}'
+        WHERE o.date >= '{start_date}' AND COALESCE(o.is_suspect, 0) = 0
         ORDER BY o.date
     """)
     if ohlcv.empty:
@@ -96,7 +101,7 @@ def _run(con, cur, days: int):
         syms = [s for s in (ns[ns["sector"] == sector]["symbol"].tolist()) if s in pivot.columns]
         if not syms:
             continue
-        sector_ret[sector] = pivot[syms].mean(axis=1).pct_change()
+        sector_ret[sector] = sector_return(pivot[syms])
 
     if not sector_ret:
         print("[SectorCorr] No sector returns computed")

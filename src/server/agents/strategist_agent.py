@@ -34,7 +34,7 @@ LATEST_CONFLUENCE = """
 def _compute_atr14(conn, symbol: str) -> float:
     rows = conn.execute(text(translate("""
         SELECT high, low, close FROM stock_ohlcv
-        WHERE symbol = :s ORDER BY date DESC LIMIT 15
+        WHERE symbol = :s AND COALESCE(is_suspect, 0) = 0 ORDER BY date DESC LIMIT 15
     """)), {"s": symbol}).fetchall()
     if len(rows) < 2:
         return 0.0
