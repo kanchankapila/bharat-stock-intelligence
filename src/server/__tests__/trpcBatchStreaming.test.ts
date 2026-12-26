@@ -31,7 +31,7 @@ describe('the page client shows each batched answer when it is ready', () => {
 
   it('answers the fast query and the refused one while the slow one is still running', async () => {
     const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-    const client = createTRPCClient<typeof testRouter>({ links: createTrpcLinks(url, async () => ({})) as any });
+    const client = createTRPCClient<typeof testRouter>({ links: createTrpcLinks(url) as any });
 
     let slowDone = false;
     const slow = client.slow.query().then(v => { slowDone = true; return v; });

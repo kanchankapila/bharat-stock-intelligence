@@ -14,8 +14,7 @@ import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Toolti
 import { marketHoursRefetchInterval } from '../lib/timeFormat';
 import { PriceFreshnessBadge } from './PriceFreshnessBadge';
 import type { FactorBacktestFactor } from '../server/factorBacktestOutput';
-import { auth } from '../lib/firebase';
-import { onAuthStateChanged } from 'firebase/auth';
+import { useSession } from '../lib/session';
 import { TermText } from './TermText';
 
 type Strategy = 'composite' | 'momentum' | 'quality' | 'value' | 'confluence' | 'investment_picks';
@@ -211,8 +210,7 @@ function formatBacktestMetric(value: number | null | undefined, suffix = '%') {
 export function FactorBacktestLab() {
   const [factor, setFactor] = useState<FactorBacktestFactor>('momentum_12_1');
   const [jobId, setJobId] = useState<string | null>(null);
-  const [signedIn, setSignedIn] = useState(Boolean(auth.currentUser));
-  useEffect(() => onAuthStateChanged(auth, user => setSignedIn(Boolean(user))), []);
+  const signedIn = useSession().user !== null;
   const enqueue = trpc.runFactorBacktest.useMutation({
     onSuccess: ({ jobId: nextJobId }) => setJobId(nextJobId),
   });
@@ -242,7 +240,7 @@ export function FactorBacktestLab() {
     ? Object.entries(result.excess_by_year_pct).sort(([a], [b]) => Number(a) - Number(b))
     : [];
   const benchmarkSane = result?.benchmark_sane === true;
-  const queueErrorMessage = enqueue.error?.message === 'Missing bearer token'
+  const queueErrorMessage = enqueue.error?.data?.code === 'UNAUTHORIZED'
     ? 'Sign in with an admin account to queue this run.'
     : enqueue.error?.message === 'Admin access required'
       ? 'Your account is not authorized to queue this admin-only run.'
@@ -281,10 +279,6 @@ export function FactorBacktestLab() {
         <button
           type="button"
           onClick={() => {
-            if (!auth.currentUser) {
-              setSignedIn(false);
-              return;
-            }
             setJobId(null);
             enqueue.mutate({ factor });
           }}

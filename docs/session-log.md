@@ -13451,6 +13451,13 @@ PR 174 took `strategy-optimizer` and `backtest-optimizer` off the schedule but l
 - A second protocol asks only whether the corrections do harm. Agreement with the stored scores is checked first, and the script reads no return under 90%.
 - Second replay, one run: 93.8% agreement, `FIX` passes the no-harm rule (blend IC +0.0016 at 5 sessions). Not an edge. Its checks also found the news average filled forward for up to 120 days (AF-20261225-32), fixed on the same branch.
 
+## 2026-12-25 (Claude) - sign-in moved from Firebase to Postgres
+
+- Admin sign-in could not work (AF-20261225-34). Firebase, `firebase-admin`, `firebase-applet-config.json`, `ADMIN_UIDS` and the AI Studio switch in `vite.config.ts` are gone; Gemini stays because it is a live AI provider.
+- Accounts and sessions are in `users` and `user_sessions`. Accounts are made only on the server's machine: `npm run auth:user -- --admin`.
+- Login, logout and "who am I" are plain routes because the streaming tRPC link sends headers before a procedure ends, so a procedure cannot set a cookie.
+- Checked in a browser against a throwaway schema: wrong password message, sign-in, admin shown, cookie hidden from scripts, sign-out. Production still needs the migration, a restart and the owner's account.
+
 ## 2026-12-26 (Claude, cloud) - leaked models lose their protection in the promotion gate
 
 - Three live models were trained before the leak fixes of 2026-12-25: `confluence_ml` 440, ensemble 437 and exit policy 453. `model_promotion.TRAINING_LEAK_FIXED_AT` holds the fix times; a model trained earlier no longer blocks a retrain that beats chance (AF-20261225-21, -22).

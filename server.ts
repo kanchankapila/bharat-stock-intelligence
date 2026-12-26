@@ -60,6 +60,7 @@ import { startHeatChartingBridge, stopHeatChartingBridge, handleHeatChartingNift
 import log from "./src/server/logger";
 import { randomUUID } from "crypto";
 import { isAuthorizedInternalCaller, isAuthorizedInternalOrUser, makeRateLimiter } from "./src/server/internalAuth";
+import { registerAuthRoutes } from "./src/server/session";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -402,6 +403,8 @@ async function startServer() {
       res.status(500).json({ error: error?.message || 'Failed to fetch from MoneyControl API' });
     }
   });
+
+  registerAuthRoutes(app);
 
   // tRPC middleware
   app.use(

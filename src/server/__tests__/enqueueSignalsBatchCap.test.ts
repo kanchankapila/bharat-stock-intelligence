@@ -7,15 +7,14 @@ import { TRPCError } from '@trpc/server';
 // the queue boundary so no test here can enqueue a real LLM job whatever initQueues() state it
 // runs in.
 const verify = vi.hoisted(() => vi.fn());
-vi.mock('../firebaseAdmin', () => ({
-  verifyIdToken: verify,
-  AuthTokenError: class AuthTokenError extends Error {},
+vi.mock('../session', () => ({
+  verifySession: verify,
+  AuthError: class AuthError extends Error {},
 }));
 vi.mock('../queues', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../queues')>()),
   enqueueAISignals: vi.fn(async (items: unknown[]) => ({ queued: items.length, queueAvailable: true })),
 }));
-process.env.ADMIN_UIDS = 'test-admin-uid';
 
 const { createCallerFactory } = await import('../trpc');
 const { appRouter } = await import('../router');
@@ -27,7 +26,7 @@ const caller = createCallerFactory(appRouter)(ctx);
 const enqueueMock = vi.mocked(enqueueAISignals);
 
 beforeEach(() => {
-  verify.mockReset().mockResolvedValue('test-admin-uid');
+  verify.mockReset().mockResolvedValue({ uid: 'test-admin-uid', isAdmin: true });
   enqueueMock.mockClear();
 });
 
@@ -71,8 +70,8 @@ describe('enqueueSignals batch cap vs the REFRESH button payload', () => {
   });
 
   it('rejects an unauthenticated caller with UNAUTHORIZED and enqueues nothing', async () => {
-    const { AuthTokenError } = await import('../firebaseAdmin');
-    verify.mockRejectedValue(new AuthTokenError('Missing bearer token'));
+    const { AuthError } = await import('../session');
+    verify.mockRejectedValue(new AuthError('Not signed in'));
     const anon = createCallerFactory(appRouter)({ req: { headers: {}, ip: '203.0.113.8', socket: {} } } as any);
     expect(await errorCodeOf(anon.enqueueSignals([{ symbol: 'A', stockData: {} }]))).toBe('UNAUTHORIZED');
     expect(enqueueMock).not.toHaveBeenCalled();

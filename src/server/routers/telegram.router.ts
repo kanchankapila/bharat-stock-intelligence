@@ -6,7 +6,7 @@ import { invalidateNiftyTraderToken } from "../niftytraderService";
 import { ALERTED_PLAN_SQL, HIT_AT_SQL, HIT_KIND_SQL, POSITION_START_SQL, istWindowStart, summarizePlanCohort, type PlanCohortRow } from "../recPlanAlerts";
 
 // Mutations that write global app credentials (bot token, broker session token) require
-// adminProcedure — an authenticated user AND uid ∈ ADMIN_UIDS — since these aren't
+// adminProcedure — a signed-in user with users.is_admin — since these aren't
 // per-user resources, they're shared platform config any signed-in user must not overwrite.
 export const telegramRouter = router({
   getTelegramSettings: publicProcedure

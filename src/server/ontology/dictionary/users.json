@@ -1,24 +1,25 @@
 {
  "table": "users",
- "purpose": "App user accounts.",
+ "purpose": "Sign-in accounts. Made only on the server's own machine with `npm run auth:user`; there is no sign-up page.",
  "grain": "(id)",
  "category": "operations",
- "status": "dormant",
+ "status": "live",
  "producers": [
-  "src/server/routers/user.router.ts"
+  "scripts/auth_user.ts",
+  "src/server/session.ts"
  ],
- "source": "user.router.ts.",
+ "source": "The owner, at the auth:user prompt.",
  "training_use": "forbidden",
  "scoring": {
   "verdict": "not_applicable",
-  "reason": "Personal data; empty."
+  "reason": "Personal data."
  },
  "caveats": [],
  "columns": {
   "id": {
-   "meaning": "Surrogate row id assigned by the database.",
-   "unit": "integer",
-   "terminology": "surrogate key",
+   "meaning": "Random account id; watchlist, portfolio, todo and alert rows are stored under it.",
+   "unit": "text (UUID)",
+   "terminology": null,
    "reference": null,
    "caveat": null
   },
@@ -27,7 +28,7 @@
    "unit": "text",
    "terminology": "email",
    "reference": null,
-   "caveat": "Personal data."
+   "caveat": "Personal data. Unique ignoring letter case."
   },
   "name": {
    "meaning": "Display name as the source spells it.",
@@ -41,7 +42,7 @@
    "unit": "text",
    "terminology": "avatar",
    "reference": null,
-   "caveat": null
+   "caveat": "Unused since sign-in moved from Google to Postgres (2026-12-25)."
   },
   "createdAt": {
    "meaning": "Created (legacy).",
@@ -61,6 +62,20 @@
    "meaning": "When the row was last modified.",
    "unit": "timestamp",
    "terminology": "row update time",
+   "reference": null,
+   "caveat": null
+  },
+  "password_hash": {
+   "meaning": "scrypt hash of the password with its own random salt: s1$salt$key.",
+   "unit": "text",
+   "terminology": null,
+   "reference": null,
+   "caveat": "Never select into a log, page or export. NULL means the account cannot sign in."
+  },
+  "is_admin": {
+   "meaning": "May change global settings and start jobs. Replaces the ADMIN_UIDS setting.",
+   "unit": "boolean",
+   "terminology": null,
    "reference": null,
    "caveat": null
   }

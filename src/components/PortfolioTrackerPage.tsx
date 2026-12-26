@@ -636,7 +636,7 @@ export const PortfolioTrackerPage: React.FC<{ userId?: string | null; onSelectSt
             <div className="flex items-center gap-2"><span className="text-emerald-400 font-bold">✓</span> Sector allocation breakdown</div>
             <div className="flex items-center gap-2"><span className="text-emerald-400 font-bold">✓</span> Best &amp; worst performers</div>
           </div>
-          <p className="text-xs text-slate-500 font-data">Sign in with Google to get started.</p>
+          <p className="text-xs text-slate-500 font-data">Use the Sign in button at the top to get started.</p>
         </div>
       </div>
     );

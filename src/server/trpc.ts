@@ -1,7 +1,7 @@
 import { initTRPC, TRPCError } from "@trpc/server";
 import superjson from "superjson";
 import type { Context } from "./context";
-import { verifyIdToken, AuthTokenError } from "./firebaseAdmin";
+import { verifySession, AuthError } from "./session";
 import { makeRateLimiter } from "./internalAuth";
 
 const t = initTRPC.context<Context>().create({
@@ -20,26 +20,25 @@ export const publicProcedure = t.procedure;
 export const mergeRouters = t.mergeRouters;
 export const createCallerFactory = t.createCallerFactory;
 
-// Verifies the caller's Firebase ID token and injects ctx.uid. Use for any procedure that
+// Checks the caller's session cookie and injects ctx.uid. Use for any procedure that
 // reads/writes data scoped to a specific user, or mutates global app settings/credentials.
 export const protectedProcedure = t.procedure.use(async ({ ctx, next }) => {
   try {
-    const uid = await verifyIdToken(ctx.req?.headers?.authorization);
-    return next({ ctx: { ...ctx, uid } });
+    const { uid, isAdmin } = await verifySession(ctx.req?.headers?.cookie);
+    return next({ ctx: { ...ctx, uid, isAdmin } });
   } catch (err) {
-    if (err instanceof AuthTokenError) {
+    if (err instanceof AuthError) {
       throw new TRPCError({ code: "UNAUTHORIZED", message: err.message });
     }
     throw err;
   }
 });
 
-// ADMIN_UIDS: comma-separated Firebase uids allowed to touch global app settings
-// (Telegram/broker credentials, weight overrides). Set in .env; unset = nobody passes.
-const ADMIN_UIDS = new Set((process.env.ADMIN_UIDS ?? "").split(",").map((s) => s.trim()).filter(Boolean));
+// Admins (users.is_admin, set only by `npm run auth:user -- --admin`) may touch global app settings
+// (Telegram/broker credentials, weight overrides) and start jobs.
 
 export const adminProcedure = protectedProcedure.use(async ({ ctx, next }) => {
-  if (!ADMIN_UIDS.has(ctx.uid)) {
+  if (!ctx.isAdmin) {
     throw new TRPCError({ code: "FORBIDDEN", message: "Admin access required" });
   }
   return next({ ctx });

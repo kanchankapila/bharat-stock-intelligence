@@ -18,7 +18,7 @@ import { pgQuery, pgExecute, pgClient, pgEnsureColumns } from './pgClient';
 import { translateSql } from './sqlTranslate';
 
 // Tests bootstrap the complete schema explicitly; import-time DDL would outlive fixtures.
-if (!process.env.VITEST) {
+if (!process.env.VITEST && !process.env.BSI_NO_BOOT_DDL) {
   pgEnsureColumns().catch(err =>
     console.error('[DB] pgEnsureColumns error (non-fatal):', (err as Error).message)
   );

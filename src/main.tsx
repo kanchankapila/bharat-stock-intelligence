@@ -5,7 +5,6 @@ import { QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-qu
 import { trpc } from "./lib/trpc";
 import { createTrpcLinks } from "./lib/trpcLinks";
 import { initSentry, captureException } from "./lib/sentry";
-import { auth } from "./lib/firebase";
 import App from './App';
 import './index.css';
 
@@ -13,7 +12,7 @@ import './index.css';
 const ConceptLedger = lazy(() => import('./concept/ConceptLedger'));
 
 // TALA — the new decision-first trading terminal (src/tala/). Its own route tree, its own theme,
-// its own component library; it shares only the tRPC/react-query/Firebase providers above and the
+// its own component library; it shares only the tRPC/react-query providers above and the
 // existing AppRouter. Mounted BEFORE the `/*` catch-all so /tala/* never reaches the legacy v1 shell.
 const TalaApp = lazy(() => import('./tala/TalaApp'));
 
@@ -59,10 +58,7 @@ const Main = () => {
   }));
   const [trpcClient] = useState(() =>
     trpc.createClient({
-      links: createTrpcLinks("/api/trpc", async (): Promise<Record<string, string>> => {
-        const idToken = await auth.currentUser?.getIdToken();
-        return idToken ? { authorization: `Bearer ${idToken}` } : {};
-      }),
+      links: createTrpcLinks("/api/trpc"),
     })
   );
 
