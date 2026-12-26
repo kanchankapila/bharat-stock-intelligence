@@ -12,7 +12,7 @@ Part 1 — delivery_trend_30d
   Writes: technical_signals.delivery_trend_30d
 
 Part 2 — bulk/block deal flags
-  Fetches today's bulk deals (NSE bulk-deals API) and block deals (NSE
+  Fetches bulk deals (MoneyControl) and today's block deals (NSE
   block-deal API), stores them in bulk_block_deals, then derives:
     block_deal_flag      = 1 if total block deal value in last 5 days > 20 Cr
     block_deal_direction = +1 (net buy) / -1 (net sell) / 0 (none)
@@ -62,12 +62,9 @@ HEADERS = {
     "Referer": "https://www.nseindia.com/",
 }
 
-# /api/bulk-deals returned 404 as of June 2026; historical endpoint with date param works.
-# /api/block-deal (singular) still works without date param.
-NSE_BULK_URL       = "https://www.nseindia.com/api/bulk-deals"
-NSE_BULK_HIST_URL  = "https://www.nseindia.com/api/historical/bulk-deals?from={date}&to={date}&stock="
+# /api/block-deal (singular) works without a date param.
 NSE_BLOCK_URL      = "https://www.nseindia.com/api/block-deal"
-# MoneyControl fallback for the BULK half. Both NSE bulk routes are gone as of 2026-09-12:
+# MoneyControl for the BULK half. Both NSE bulk routes are gone as of 2026-09-12:
 # /api/bulk-deals answers 404 with a "Resource not found" page and
 # /api/historical/bulk-deals answers 503 -- verified with a warm nseindia cookie jar and
 # Chrome TLS impersonation, so this is a retired route, not a bot block (AF-20260912-11).
@@ -83,8 +80,6 @@ MC_DEALS_HEADERS = {
 }
 STOCKLIST_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                               "..", "..", "scripts", "stocklist.json")
-
-RATE_LIMIT_SEC = 1.0
 
 
 # ── Shared schema setup ───────────────────────────────────────────────────────
@@ -441,38 +436,21 @@ def backfill_deal_flags(con) -> int:
     return updated
 
 
-def fetch_bulk_rows(session: requests.Session) -> list[dict]:
-    """Parsed BULK-deal rows via the full source chain: NSE -> NSE historical -> MoneyControl.
+def fetch_bulk_rows() -> list[dict]:
+    """Parsed BULK-deal rows from MoneyControl.
 
-    The single definition of where bulk deals come from, shared with the live_datasource test.
-    That test used to probe only the NSE routes itself, so once both retired it skipped on every
-    run with "holiday or blocked" -- a canary that could never fire, which hid for months that
-    the MoneyControl path production actually depends on had no live test at all
-    (AF-20260918-05)."""
-    today = date.today()
-    print(f"[DeliveryTrend] Fetching bulk deals from NSE ({today.isoformat()})…")
-    bulk_raw = _fetch_json(session, NSE_BULK_URL)
-    if not bulk_raw:
-        # /api/bulk-deals is dead (404); try historical endpoint with today's date
-        bulk_raw = _fetch_json(session, NSE_BULK_HIST_URL.format(date=today.strftime("%d-%m-%Y")))
-    time.sleep(RATE_LIMIT_SEC)
-    if bulk_raw:
-        return [p for p in (_parse_bulk(r, "bulk") for r in bulk_raw) if p]
-
-    # Both NSE bulk routes are retired as of 2026-09-12 (404 and 503, verified with a warm
-    # cookie jar and Chrome TLS impersonation), so without this fallback the BULK half of this
-    # table simply stopped being written while the job still reported success. MC rows carry
-    # their own source tag and go in under the composite PK, so they coexist with NSE's block
-    # rows instead of overwriting them (AF-20260912-11).
+    The single definition of where bulk deals come from, shared with the live_datasource test: that
+    test used to probe the NSE routes itself, so once both retired it skipped on every run and hid
+    that the path production depends on had no live test (AF-20260918-05). The NSE bulk routes are
+    not called: retired 2026-09-12 (404 and 503, see MC_DEALS_URL). MC rows carry their own source
+    tag under the composite PK, so they coexist with NSE's block rows (AF-20260912-11)."""
     mc_raw = _fetch_json_plain(MC_DEALS_URL.format(limit=200), MC_DEALS_HEADERS)
-    mc_bulk_rows = [r for r in (_parse_mc_deal(x) for x in mc_raw) if r]
-    print(f"[DeliveryTrend] NSE bulk routes empty; MoneyControl fallback parsed "
-          f"{len(mc_bulk_rows)} NSE deal(s) from {len(mc_raw)} row(s)")
-    if not mc_bulk_rows:
-        # Not a silent degrade: both providers failing for the bulk half is a real error.
-        print("[DeliveryTrend] no bulk deals from NSE OR MoneyControl -- the bulk half of "
+    rows = [r for r in (_parse_mc_deal(x) for x in mc_raw) if r]
+    print(f"[DeliveryTrend] MoneyControl: {len(rows)} NSE deal(s) from {len(mc_raw)} row(s)")
+    if not rows:
+        print("[DeliveryTrend] no bulk deals from MoneyControl -- the bulk half of "
               "bulk_block_deals got NOTHING this run", file=sys.stderr)
-    return mc_bulk_rows
+    return rows
 
 
 def run_deals(con) -> tuple[int, int]:
@@ -480,7 +458,7 @@ def run_deals(con) -> tuple[int, int]:
     session = _nse_session()
     today = date.today().isoformat()
 
-    rows = fetch_bulk_rows(session)
+    rows = fetch_bulk_rows()
 
     print(f"[DeliveryTrend] Fetching block deals from NSE ({today})…")
     block_raw = _fetch_json(session, NSE_BLOCK_URL)

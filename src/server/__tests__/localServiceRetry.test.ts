@@ -1,3 +1,6 @@
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
+import axios from 'axios';
 import { describe, it, expect, vi } from 'vitest';
 import { retryOnConnectionError, isConnectionError } from '../localServiceRetry';
 
@@ -11,6 +14,13 @@ describe('isConnectionError', () => {
   it('does NOT match a service that answered', () => {
     expect(isConnectionError(new Error('chatbot /ingest returned 500: boom'))).toBe(false);
     expect(isConnectionError(new Error('ValueError in scorer'))).toBe(false);
+  });
+  // AF-20261226-21: the service took the request and was still working; a retry runs the job again.
+  it('does NOT match a service that was reached but slow to answer', () => {
+    for (const code of ['UND_ERR_HEADERS_TIMEOUT', 'UND_ERR_BODY_TIMEOUT']) {
+      expect(isConnectionError(Object.assign(new TypeError('fetch failed'), {
+        cause: Object.assign(new Error('timeout'), { code }) }))).toBe(false);
+    }
   });
   it('survives a self-referential cause chain', () => {
     const e: any = new Error('x'); e.cause = e;
@@ -42,4 +52,16 @@ describe('retryOnConnectionError', () => {
     }, { attempts: 2, baseDelayMs: 1 })).rejects.toThrow('fetch failed');
     expect(n).toBe(2);
   });
+});
+
+it('does not start a job again when the call reaches its own time limit', async () => {
+  let hits = 0;
+  const silent = createServer(() => { hits++; });
+  await new Promise<void>(r => silent.listen(0, '127.0.0.1', r));
+  const url = `http://127.0.0.1:${(silent.address() as AddressInfo).port}/`;
+  await expect(retryOnConnectionError(() => axios.post(url, {}, { timeout: 100 }), { baseDelayMs: 1 }))
+    .rejects.toThrow('timeout of 100ms exceeded');
+  silent.closeAllConnections();
+  await new Promise(r => silent.close(r));
+  expect(hits).toBe(1);
 });

@@ -2,11 +2,16 @@ name: bharat_alpha
 
 on:
   push:
-    branches: ['**']
+    branches: [main]
     paths: ['bharat_alpha/**', 'urls.txt', '.github/workflows/bharat-alpha.yml']
   pull_request:
     branches: [main]
     paths: ['bharat_alpha/**', 'urls.txt', '.github/workflows/bharat-alpha.yml']
+
+# One run per pull request: a newer commit replaces the run in progress. Runs on main are never cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
 
 # Real Postgres, empty database per test session (tests create and drop their own DB).
 # Live-datasource tests are skipped here by design (RUN_LIVE_DATASOURCE_TESTS unset).

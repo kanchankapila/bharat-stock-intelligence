@@ -194,8 +194,9 @@ def run(target_date: str) -> int:
     cur.execute("""
         SELECT symbol, endpoint_name, response_json, updated_at
         FROM extra_endpoint_responses
-        WHERE symbol IN ({})
-    """.format(",".join("?" for _ in symbols)), tuple(symbols))
+        WHERE symbol IN ({}) AND endpoint_name IN ({})
+    """.format(",".join("?" for _ in symbols), ",".join("?" for _ in PARSED_ENDPOINTS)),
+        (*symbols, *PARSED_ENDPOINTS))
 
     responses_by_symbol = {}
     stale_symbols = set()
@@ -219,22 +220,23 @@ def run(target_date: str) -> int:
 
         feat = extract_features(sym, resps)
 
+        # COALESCE: a later rerun finds most responses re-dated, and must not blank what this row holds.
         cur.execute("""
             UPDATE technical_signals
-            SET ext_fii_holding_pct = ?,
-                ext_dii_holding_pct = ?,
-                ext_fii_qoq_chg = ?,
-                ext_dii_qoq_chg = ?,
-                ext_t80_tech_score = ?,
-                ext_t80_quality_rank = ?,
-                ext_t80_valuation_rank = ?,
-                ext_t80_financial_pts = ?,
-                ext_mojo_quality_rank = ?,
-                ext_mojo_valuation_rank = ?,
-                ext_mojo_financial_pts = ?,
-                ext_is_overall_score = ?,
-                ext_is_percentile_rank = ?,
-                ext_tt_score = ?
+            SET ext_fii_holding_pct = COALESCE(?, ext_fii_holding_pct),
+                ext_dii_holding_pct = COALESCE(?, ext_dii_holding_pct),
+                ext_fii_qoq_chg = COALESCE(?, ext_fii_qoq_chg),
+                ext_dii_qoq_chg = COALESCE(?, ext_dii_qoq_chg),
+                ext_t80_tech_score = COALESCE(?, ext_t80_tech_score),
+                ext_t80_quality_rank = COALESCE(?, ext_t80_quality_rank),
+                ext_t80_valuation_rank = COALESCE(?, ext_t80_valuation_rank),
+                ext_t80_financial_pts = COALESCE(?, ext_t80_financial_pts),
+                ext_mojo_quality_rank = COALESCE(?, ext_mojo_quality_rank),
+                ext_mojo_valuation_rank = COALESCE(?, ext_mojo_valuation_rank),
+                ext_mojo_financial_pts = COALESCE(?, ext_mojo_financial_pts),
+                ext_is_overall_score = COALESCE(?, ext_is_overall_score),
+                ext_is_percentile_rank = COALESCE(?, ext_is_percentile_rank),
+                ext_tt_score = COALESCE(?, ext_tt_score)
             WHERE symbol = ? AND date = ?
         """, (
             feat["ext_fii_holding_pct"],

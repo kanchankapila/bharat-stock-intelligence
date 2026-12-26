@@ -144,6 +144,36 @@ class TestSnapshotDateGuard:
         assert updated == 0
 
 
+def test_endpoints_the_parser_cannot_read_are_not_loaded_and_do_not_blank_the_row(monkeypatch):
+    """AF-20261226-26: every endpoint was loaded (1.9 GB of a card never read here, 4 GB of memory a
+    night), and a day with only such a response overwrote stored values with NULL."""
+    con = _make_db()
+    con.execute("INSERT INTO technical_signals (symbol, date, ext_fii_holding_pct) VALUES ('RELIANCE', '2026-07-28', 18.5)")
+    con.execute("INSERT INTO extra_endpoint_responses (symbol, endpoint_name, response_json, updated_at) "
+                "VALUES ('RELIANCE', 'trading80_technical_card', '{\"data\": {}}', '2026-07-28T10:00:00')")
+    con.commit()
+    monkeypatch.setattr(efp, "connect", lambda *a, **k: con)
+    assert efp.run("2026-07-28") == 0
+    assert con.execute("SELECT ext_fii_holding_pct FROM technical_signals").fetchone()[0] == 18.5
+
+
+def test_a_later_rerun_keeps_what_the_row_already_holds(monkeypatch):
+    """AF-20261226-26: on 2026-12-25 the holiday run re-dated most responses, then the parser wrote the
+    24 December row from the one endpoint still dated that day; 17 stocks lost their other values."""
+    con = _make_db()
+    con.execute("INSERT INTO technical_signals (symbol, date, ext_fii_holding_pct, ext_is_overall_score) "
+                "VALUES ('CIPLA', '2026-12-24', 18.5, 60)")
+    con.execute("INSERT INTO extra_endpoint_responses VALUES ('CIPLA', 'marketservices_shareholding', ?, '2026-12-25 07:17:19')",
+                (FII_RESPONSE.replace("18.5", "99"),))
+    con.execute("INSERT INTO extra_endpoint_responses VALUES ('CIPLA', 'investsights_score', ?, '2026-12-24 18:51:00')",
+                ('{"overall_score": 68.02}',))
+    con.commit()
+    monkeypatch.setattr(efp, "connect", lambda *a, **k: con)
+    assert efp.run("2026-12-24") == 1
+    row = con.execute("SELECT ext_fii_holding_pct, ext_is_overall_score FROM technical_signals").fetchone()
+    assert (row[0], round(row[1], 2)) == (18.5, 68.02)
+
+
 class TestSentinelScoreFiltering:
     """Trading80/MarketsMojo's dot_summary uses -99997 (and similar large-magnitude values) as a
     "no score computed" sentinel -- live-verified 2026-07-30 across a 15-stock sample (LPDC,

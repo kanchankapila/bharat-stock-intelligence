@@ -262,6 +262,13 @@ def _series_by_symbol(df, tcol, cols) -> dict:
             for s, g in df.sort_values(tcol).groupby('symbol')}
 
 
+def _row_means(L: np.ndarray) -> np.ndarray:
+    """Mean of each row's known values; NaN, without a warning, where a row has none."""
+    known = np.isfinite(L)
+    n = known.sum(axis=1)
+    return np.divide(np.where(known, L, 0.0).sum(axis=1), n, out=np.full(len(L), np.nan), where=n > 0)
+
+
 def event_panel(d: dict, events: pd.DataFrame) -> pd.DataFrame:
     """Features (as of the pre-reaction close) and outcomes for each (symbol, period_end, ip) event row.
 
@@ -281,8 +288,7 @@ def event_panel(d: dict, events: pd.DataFrame) -> pd.DataFrame:
             R[-h:] = Cv[-h:] / Cv[:h] - 1
         R = np.clip(R, -0.5, 0.5)
         L = np.where(Av >= floor, R, np.nan)
-        with np.errstate(all='ignore'):
-            return R, np.nanmean(L, axis=1)
+        return R, _row_means(L)
     R1, M1 = mkt(1)
     R5, M5 = mkt(5)
     Rb, Mb = mkt(-20)
@@ -813,7 +819,7 @@ def main():
             _put_setting(con, BACKTEST_KEY, report)
             _put_setting(con, LIVE_KEY, payload)
             con.commit()
-            print(f'[earnings_preview] logged {n} upcoming predictions for {live["as_of_session"]}', file=sys.stderr)
+            print(f'[earnings_preview] logged {n} upcoming predictions for {live["as_of_session"]}')
         main_summary = report['composite_learned' if model['primary'] == 'learned' else 'composite_equal']
         print(json.dumps(_jsonable({'events_liquid': report['events_liquid'], 'seasons': report['seasons'],
                                     'forecast': main_summary[PROTOCOL['primary_outcome']],

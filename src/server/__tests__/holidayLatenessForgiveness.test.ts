@@ -62,6 +62,7 @@ vi.mock('../dataQualityChecks', async () => {
 
 import {
   getLateJobs,
+  getStaleJobs,
   computeCronLateness,
   patternsAreWeekdayOnly,
   isDeliberatelyIdleOccurrence,
@@ -315,4 +316,51 @@ describe('getLateJobs holiday integration', () => {
     expect(late.map(l => l.job)).toContain('daily-job');
   });
 });
+});
+
+// AF-20261226-23: the gap probe started on the newest session itself, so the latest trading day read
+// as a holiday and a job that missed it was excused until the next session's bars arrived.
+it('reports a job that missed the newest session, seen the next morning', async () => {
+  __resetTradingSessionCache();
+  mockScanRows = [];
+  mockIsTradingHolidayToday.mockResolvedValue(false);
+  seedSessions(SESSIONS_WITH_WEDNESDAY_HOLIDAY); // newest session: Tuesday 2026-09-15
+  mockHeartbeatRows.length = 0;
+  mockHeartbeatRows.push({ job_name: 'daily-job', last_success_at: new Date('2026-09-14T10:05:00Z').getTime(), last_error: null, last_alert_sent_at: null });
+  const late = await getLateJobs(new Date('2026-09-16T02:00:00Z'));
+  expect(late.map(l => l.job)).toContain('daily-job');
+});
+
+// AF-20261226-22: jobs outside JOB_REGISTRY use the flat 26 h rule, which removed weekends but not
+// holidays: mover-intraday-capture was called stale hourly through Christmas 2026 and the next night.
+describe('getStaleJobs on a trading holiday', () => {
+  const lastRun = new Date('2026-09-15T08:00:00Z').getTime(); // Tuesday 13:30 IST
+  const staleAt = async (iso: string) => {
+    __resetTradingSessionCache();
+    vi.setSystemTime(new Date(iso));
+    try { return (await getStaleJobs()).map(s => s.job); } finally { vi.useRealTimers(); }
+  };
+  beforeEach(() => {
+    mockScanRows = [];
+    mockHeartbeatRows.length = 0;
+    mockHeartbeatRows.push({ job_name: 'mover-intraday-capture', last_status: 'success', last_success_at: lastRun });
+    seedSessions(SESSIONS_WITH_WEDNESDAY_HOLIDAY);
+    mockIsTradingHolidayToday.mockResolvedValue(false);
+  });
+
+  it('stays quiet on the holiday and the morning after', async () => {
+    mockIsTradingHolidayToday.mockResolvedValue(true);
+    expect(await staleAt('2026-09-16T14:00:00Z')).toEqual([]); // the holiday, 30 h on
+    mockIsTradingHolidayToday.mockResolvedValue(false);
+    expect(await staleAt('2026-09-17T02:00:00Z')).toEqual([]); // 07:30 IST next day, 42 h on
+  });
+
+  it('still reports a job that missed the next session', async () => {
+    expect(await staleAt('2026-09-17T12:00:00Z')).toEqual(['mover-intraday-capture']);
+  });
+
+  it('still reports a missed ordinary weekday', async () => {
+    mockScanRows = [{ d: '2026-09-16' }];
+    expect(await staleAt('2026-09-16T14:00:00Z')).toEqual(['mover-intraday-capture']);
+  });
 });

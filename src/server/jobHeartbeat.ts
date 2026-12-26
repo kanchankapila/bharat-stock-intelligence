@@ -208,6 +208,12 @@ export async function getStaleJobs(): Promise<Array<{ job: string; hoursStale: n
     const rows = await dbAll('SELECT job_name, last_status, last_success_at FROM job_heartbeat') as
       Array<{ job_name: string; last_status: string | null; last_success_at: number | null }>;
     const stale: Array<{ job: string; hoursStale: number | null; reason?: 'failed' }> = [];
+    const idleDates = (await getRecentTradingSessions(new Date(now)))?.idleDates ?? new Set<string>();
+    // Time since `from` that fell on a trading holiday. Weekends are tradingDaysStale()'s part.
+    const holidayMsSince = (from: number) => [...idleDates].reduce((ms, d) => {
+      const dayStart = Date.parse(`${d}T00:00:00+05:30`);
+      return ms + Math.max(0, Math.min(now, dayStart + 86_400_000) - Math.max(from, dayStart));
+    }, 0);
     for (const r of rows) {
       if (registryNames.has(r.job_name)) {
         // A SCHEDULED entry is genuinely covered by cron-aware getLateJobs(); leave it there.
@@ -242,7 +248,7 @@ export async function getStaleJobs(): Promise<Array<{ job: string; hoursStale: n
       }
       if (now - r.last_success_at > DEFAULT_STALE_MS) {
         const tradingDays = tradingDaysStale(new Date(r.last_success_at), new Date(now)) ?? 0;
-        if (tradingDays * 86_400_000 > DEFAULT_STALE_MS) {
+        if (tradingDays * 86_400_000 - holidayMsSince(r.last_success_at) > DEFAULT_STALE_MS) {
           stale.push({ job: r.job_name, hoursStale: Math.floor((now - r.last_success_at) / 3_600_000) });
         }
       }
@@ -344,7 +350,7 @@ async function probeIdleGapDates(newest: string, todayIst: string): Promise<{ sc
     );
     const idle = new Set<string>();
     for (
-      let d = new Date(`${newest}T00:00:00Z`);
+      let d = new Date(Date.parse(`${newest}T00:00:00Z`) + 86_400_000); // the day AFTER the newest session
       d < new Date(`${todayIst}T00:00:00Z`);
       d.setUTCDate(d.getUTCDate() + 1)
     ) {
