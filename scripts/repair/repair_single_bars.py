@@ -12,6 +12,11 @@
                                   basis: a split-adjusted bar's open differs by the factor) and production's range
                                   lies inside the official one. reconcile_stock_ohlcv_from_bhavcopy.py for a past
                                   date would instead overwrite split-adjusted history with raw prices.
+--adjusted                        with --sweep-bhavcopy: sweep instead the bars of stocks with a later adjustment
+                                  factor, which the raw-basis test above always refuses. The official bar is first
+                                  multiplied by the product of the stock's later factors (volume divided), then the same
+                                  tests apply, so a bar whose open does not sit on that basis is still left alone
+                                  (AF-20261226-06: 110 such bars, nearly all of 2, 15 and 16 June 2026).
 --rebase-phantom SYMBOL:FROM:TO:MULT
                                   a QUARANTINED bar (is_suspect=1, absent_from_official_bhavcopy: NSE did not trade
                                   that day) whose open/high/low sit on the old basis while its close is on the new
@@ -59,6 +64,13 @@ def bar_fix(prod, raw):
     same = (abs(prod[1] / new[0] - 1) < 1e-6 and abs(prod[2] / new[1] - 1) < 1e-6
             and abs(prod[3] / new[2] - 1) < 1e-6 and prod[4] == new[3])
     return None if same else new
+
+
+def on_basis(raw, k):
+    """The official bar on the split-adjusted scale: prices x k, volume / k."""
+    if raw[4] is None or not all(raw[:4]):
+        return raw
+    return (*(float(v) * k for v in raw[:4]), round(raw[4] / k))
 
 
 def material(prod, raw, close_floor=CLOSE_FLOOR) -> bool:
@@ -137,7 +149,11 @@ def listed_ops(conn, listed):
     return ops, notes + [f"  refused, {why}: {len(v)} ({', '.join(v[:5])})" for why, v in sorted(refused.items())]
 
 
-def plan(conn, bars, sweeps, phantoms, close_floor=CLOSE_FLOOR, closes_only=False, listed=()):
+_LATER_FACTORS = ("(SELECT exp(sum(ln(f.factor::float8))) FROM ohlcv_adjustment_factors f WHERE f.symbol = o.symbol "
+                  "AND CAST(f.ex_date AS date) > CAST(o.date AS date) AND f.factor > 0)")
+
+
+def plan(conn, bars, sweeps, phantoms, close_floor=CLOSE_FLOOR, closes_only=False, listed=(), adjusted=False):
     conn.execute("SET LOCAL timescaledb.max_tuples_decompressed_per_dml_transaction = 0")
     ops, notes, fixes = [], [], defaultdict(dict)
     for sym, d in bars:
@@ -153,14 +169,19 @@ def plan(conn, bars, sweeps, phantoms, close_floor=CLOSE_FLOOR, closes_only=Fals
             fixes[d][sym] = (sym, *new)
     for d1, d2 in sweeps:
         rows = conn.execute(
-            "SELECT o.date, o.symbol, o.open, o.high, o.low, o.close, o.volume, n.open, n.high, n.low, n.close, n.volume "
+            "SELECT o.date, o.symbol, o.open, o.high, o.low, o.close, o.volume, n.open, n.high, n.low, n.close, n.volume, "
+            + (_LATER_FACTORS if adjusted else "NULL") + " "
             "FROM stock_ohlcv o JOIN (SELECT DISTINCT ON (symbol, date) * FROM nse_universe_history WHERE close > 0 "
             "AND date BETWEEN ? AND ? ORDER BY symbol, date, (series = 'EQ') DESC) n ON n.symbol = o.symbol AND n.date = o.date "
             "WHERE o.date BETWEEN ? AND ? AND COALESCE(o.is_suspect, 0) = 0 AND o.close > 0 AND o.open > 0",
             (d1, d2, d1, d2)).fetchall()
         found = refused = 0
         for r in rows:
+            if adjusted and r[12] is None:
+                continue
             prod, raw = (r[2], r[3], r[4], r[5], r[6]), (r[7], r[8], r[9], r[10], r[11])
+            if adjusted:
+                raw = on_basis(raw, r[12])
             if not material(prod, raw, close_floor):
                 continue
             if closes_only and abs(prod[3] / raw[3] - 1) <= close_floor:
@@ -202,6 +223,7 @@ def main(argv=None, conn=None) -> int:
                     help="sweep a close off by more than this fraction (range and volume floors stay fixed)")
     ap.add_argument("--closes-only", action="store_true",
                     help="sweep only bars whose close is wrong, not those with only a wrong range or volume")
+    ap.add_argument("--adjusted", action="store_true", help="sweep the bars of stocks with a later adjustment factor")
     args = ap.parse_args(argv)
     bars = [(a.split(":")[0].upper(), a.split(":")[1]) for a in args.bhavcopy_bar]
     sweeps = [tuple(a.split(":")) for a in args.sweep_bhavcopy]
@@ -215,7 +237,7 @@ def main(argv=None, conn=None) -> int:
             listed = [(r["symbol"].strip().upper(), r["date"].strip()[:10]) for r in csv.DictReader(f)]
     if not (bars or sweeps or phantoms or listed):
         ap.error("give at least one of --bhavcopy-bar, --sweep-bhavcopy, --rebase-phantom, --official-bars")
-    return run(args, conn, lambda c: plan(c, bars, sweeps, phantoms, args.close_floor, args.closes_only, listed))
+    return run(args, conn, lambda c: plan(c, bars, sweeps, phantoms, args.close_floor, args.closes_only, listed, args.adjusted))
 
 
 if __name__ == "__main__":

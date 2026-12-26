@@ -185,3 +185,24 @@ def test_official_bars_replaces_only_reviewed_bars_that_are_on_the_raw_basis(pg_
     assert row('RIGHTS') == RAW and row('PASTSPLIT') == RAW
     assert {s: row(s) for s in untouched} == untouched
     assert m.listed_ops(pg_conn, [('RIGHTS', '2026-06-18')])[0] == []                # a second run changes nothing
+
+
+def test_adjusted_sweep_puts_the_official_bar_on_the_split_adjusted_scale(pg_conn, dump):
+    """AF-20261226-06: part-day bars of stocks with a later split were refused for not being on the raw scale."""
+    m = _load()
+    _, d2, _ = _seed(pg_conn)
+    pg_conn.execute("CREATE TABLE ohlcv_adjustment_factors (symbol TEXT, ex_date TEXT, factor REAL)")
+    pg_conn.execute("INSERT INTO ohlcv_adjustment_factors VALUES ('ADJ','2026-09-01',0.5), ('ADJ','2026-10-01',1.5), ('ADJ','2026-06-16',0.1)")
+    half = tuple(v * 0.5 for v in SNAP[:4]) + (SNAP[4],)                             # its factor says 0.25: not on that scale
+    pg_conn.execute("INSERT INTO stock_ohlcv VALUES ('MISFIT',?,?,?,?,?,?,0,NULL)", (d2, *half))
+    pg_conn.execute("INSERT INTO nse_universe_history VALUES ('MISFIT',?,'EQ',?,?,?,?,?)", (d2, *RAW))
+    pg_conn.execute("INSERT INTO ohlcv_adjustment_factors VALUES ('MISFIT','2026-09-01',0.25)")
+    pg_conn.commit()
+    row = lambda s: tuple(round(v, 4) for v in pg_conn.execute(
+        "SELECT open, high, low, close, volume FROM stock_ohlcv WHERE symbol=? AND date=?", (s, d2)).fetchone())
+    args = ['--sweep-bhavcopy', '2026-06-16:2026-06-16', '--adjusted', '--apply', '--dump-path', dump]
+    for _ in range(2):
+        assert m.main(args, conn=pg_conn) == 0
+        assert row('ADJ') == (*(round(v * 0.75, 4) for v in RAW[:4]), round(RAW[4] / 0.75))   # later factors only: 0.5 x 1.5
+        assert row('MISFIT') == half
+        assert row('SWEEP') == tuple(round(v, 4) for v in SNAP)                      # no factor: the plain sweep's job

@@ -4,11 +4,11 @@
 > A read-only view of [audit-findings.md](./audit-findings.md), the only backlog. Close items there
 > (date + evidence, see `.claude/rules/findings-ledger.md`), then rebuild. Nothing here owns state.
 
-Ledger: 506 rows, **182 open**, 324 closed. Source: `docs/audit-findings.md`.
+Ledger: 507 rows, **183 open**, 324 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
-| Needs a user decision | 40 |
+| Needs a user decision | 41 |
 | Deploy-pending (restart / migration needed) | 33 |
 | Calendar-blocked (waiting on elapsed time) | 51 |
 | Depends on another row | 6 |
@@ -38,7 +38,7 @@ Ledger: 506 rows, **182 open**, 324 closed. Source: `docs/audit-findings.md`.
 
 ## Open items by what blocks them
 
-### Needs a user decision (40)
+### Needs a user decision (41)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -82,6 +82,7 @@ Ledger: 506 rows, **182 open**, 324 closed. Source: `docs/audit-findings.md`.
 | AF-20261222-83 | 2026-12-22 | FIX | platform-availability / no-alert-from-outside | Needs a user decision: the owner creates two free checks and puts their URLs in `.env` (`HEALTHCHECK_PLATFORM_URL`, `HEALTHCHECK_BACKUP_URL`). Close once an alert has arrived from a real missed ping. Recheck: 2026-12-28. | 2026-12-28 |
 | AF-20261223-42 | 2026-12-23 | EVIDENCE | data-integrity / next-session-price-on-prior-row | Retrained and one normal evening seen, 2026-12-25; open because the live ensemble is still the 12-09 model, trained on the uncleaned columns. The retrain ran 2026-12-25 00:42 to 02:38 IST, both steps exit 0 (`logs/retra… | 2027-01-15 |
 | AF-20261224-91 | 2026-12-24 | FIX | data-integrity / et-15m-open-and-close-exchanged | Open, needs a user decision (the regrade). `passes()` now rejects an exchanged session and one with under 70% of the exchange volume, and ET is no longer a default source. Upstox was checked on 63 random days no repair… | 2026-12-28 |
+| AF-20261226-06 | 2026-12-26 | FIX | data-integrity / part-day-bars-on-split-adjusted-stocks | Open, needs a user decision: the live write of the 110 bars. `repair_single_bars.py --adjusted --close-floor 0.001` now puts the official bar on the stock's adjusted scale first. List with both sides: `backups/audit-202… | 2027-01-02 |
 
 ### Deploy-pending (restart / migration needed) (33)
 
