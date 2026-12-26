@@ -112,6 +112,8 @@ export default defineConfig(({mode}) => {
       },
     },
     build: {
+      // dist/ is the live site; only scripts/webRelease.mjs publishes there, after its checks (AF-20261226-28).
+      outDir: 'dist-next',
       rollupOptions: {
         output: {
           // 2026-08-02 perf pass: the main entry chunk was 2.2MB because App.tsx (always

@@ -178,6 +178,28 @@ def test_preopen_snapshot_excludes_expired_and_unknown_validity_calls():
     assert snapshot["symbol"].tolist() == ["ACTIVE"]
 
 
+def test_preopen_snapshot_keeps_sell_and_hold_calls_that_carry_no_deadline():
+    """AF-20261215-01: only Buy calls are published with a valid_until, so requiring one dropped
+    every Sell and Hold from the weekly accuracy count."""
+    recs = pd.DataFrame([
+        {"symbol": s, "classification": c, "generated_at": "2026-10-04T17:00:00Z", "valid_until": v}
+        for s, c, v in [
+            ("BUY", "Buy", "2026-10-05T10:00:00Z"),
+            ("SELL", "Sell", None),
+            ("STRONG_SELL", "Strong Sell", None),
+            ("HOLD", "Hold", None),
+            ("BUY_NO_DATE", "Buy", None),
+            ("EXPIRED", "Buy", "2026-10-04T18:00:00Z"),
+        ]
+    ])
+    recs["generated_at"] = pd.to_datetime(recs["generated_at"], utc=True)
+    recs["valid_until"] = pd.to_datetime(recs["valid_until"], utc=True)
+
+    snapshot = study._preopen_snapshot(recs, "2026-10-05")
+
+    assert sorted(snapshot["symbol"]) == ["BUY", "HOLD", "SELL", "STRONG_SELL"]
+
+
 def test_canonical_accuracy_reports_all_three_buckets(monkeypatch):
     recs = _active_recommendations([
         {"symbol": "A", "classification": "Buy", "generated_at": "2026-10-04T17:00:00Z"},

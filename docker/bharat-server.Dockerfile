@@ -9,7 +9,7 @@ COPY package.json package-lock.json ./
 RUN npm ci
 
 COPY . .
-RUN npm run build
+RUN npm run build -- --outDir dist
 
 ENV NODE_ENV=production
 EXPOSE 3000

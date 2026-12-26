@@ -185,7 +185,7 @@ async function main() {
       step('migrate:up', () => run('npm', ['run', 'migrate:up']));
       step('schema:drift', () => run('npm', ['run', 'schema:drift']));
     }
-    if (plan.build) step('vite build', () => run('npm', ['run', 'build']));
+    if (plan.build) step('web:release', () => run('npm', ['run', 'web:release']));
 
     const startedAfter = Date.now();
     if (plan.restart.length && !restartAllowed) {

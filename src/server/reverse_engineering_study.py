@@ -667,7 +667,10 @@ def _preopen_snapshot(recs: pd.DataFrame, trade_date) -> pd.DataFrame:
     latest = (recs[(recs["generated_at"] < cutoff)
                    & (recs["generated_at"] >= cutoff - pd.Timedelta(days=7))]
               .sort_values("generated_at").drop_duplicates("symbol", keep="last"))
-    return latest[latest["valid_until"] > cutoff]
+    # The ranker dates only Buy calls. Sell and Hold have no valid_until, so requiring one dropped
+    # every Sell from the study (AF-20261215-01). An undated Buy stays out: its deadline is unknown.
+    undated_ok = latest["valid_until"].isna() & (latest["classification"].map(_call_side) != 1)
+    return latest[(latest["valid_until"] > cutoff) | undated_ok]
 
 
 _MOVER_BUCKETS = ("matched", "opposite", "rated_hold", "no_coverage", "flat_outcome")
@@ -675,7 +678,8 @@ _MOVER_BUCKETS = ("matched", "opposite", "rated_hold", "no_coverage", "flat_outc
 
 # Bump when a grader's polarity or bucket rules change, so trend queries can split rows by era.
 # Rows written before 2026-10-25 (Strong Sell treated as non-short) carry no grader_version key.
-GRADER_VERSION = "2026-10-25-strong-sell"
+# "2026-10-25-strong-sell" rows written 2026-12-15..26 count Buy calls only (AF-20261215-01).
+GRADER_VERSION = "2026-12-26-undated-sell-hold"
 
 
 def canonical_signal_accuracy(events: pd.DataFrame) -> pd.DataFrame:
