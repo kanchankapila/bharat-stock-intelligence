@@ -154,6 +154,21 @@ def test_a_listed_wrong_scale_grade_is_corrected_to_the_daily_one(world, tmp_pat
     assert conn.execute("SELECT exit_time FROM unified_signal_outcomes WHERE symbol = 'OLDRULE'").fetchone()[0] is None
 
 
+def test_a_listed_grade_with_no_usable_price_goes_back_to_pending(world, tmp_path):
+    """AF-20261227-24: the exit day's bar was quarantined after grading; only a listed row loses its grade."""
+    m = _load()
+    conn, res, rb, dump = world
+    uid = conn.execute("SELECT id FROM unified_signals WHERE symbol = 'OLDRULE'").fetchone()[0]
+    row = [uid, 'TECHNICAL', 'OLDRULE', SIGNAL_DATE, 1, 85.0, None, None, 'PENDING', None, None, 75, None, None, None, None, None, 'long']
+    with open(res, 'w') as f:
+        f.write(json.dumps({'h': 1, 'ids': [uid], 'rows': [row]}))
+    assert m.plan(conn, res)[0] == []
+    listed = tmp_path / 'wrong.json'
+    listed.write_text(json.dumps([[1, uid]]))
+    assert m.main(['--results', res, '--wrong-scale', str(listed), '--apply', '--dump-path', dump, '--rollback-prefix', rb], conn=conn) == 0
+    assert _row(conn, 'OLDRULE')[:3] == ('PENDING', None, None)
+
+
 def test_recommendation_log_is_regraded_with_a_rollback_file(world, tmp_path, capsys):
     """Same steps for recommendation_log; the day a plan closed (resolved_at) is not touched, open plans are left alone."""
     m = _load()

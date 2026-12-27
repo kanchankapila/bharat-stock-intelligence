@@ -4,14 +4,14 @@
 > A read-only view of [audit-findings.md](./audit-findings.md), the only backlog. Close items there
 > (date + evidence, see `.claude/rules/findings-ledger.md`), then rebuild. Nothing here owns state.
 
-Ledger: 551 rows, **178 open**, 373 closed. Source: `docs/audit-findings.md`.
+Ledger: 551 rows, **176 open**, 375 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
-| Needs a user decision | 40 |
+| Needs a user decision | 39 |
 | Deploy-pending (restart / migration needed) | 36 |
 | Calendar-blocked (waiting on elapsed time) | 55 |
-| Depends on another row | 5 |
+| Depends on another row | 4 |
 | Evidence / measurement required | 35 |
 | Investigate / monitor / accept | 7 |
 
@@ -21,7 +21,6 @@ Ledger: 551 rows, **178 open**, 373 closed. Source: `docs/audit-findings.md`.
 |---|---|---|---|
 | 2026-12-28 | AF-20261211-07 | INVESTIGATE | data-integrity / intraday-rebased-bars-before-september |
 | 2026-12-28 | AF-20261103-12 | INVESTIGATE | model-promotion / hmm-swap-steps-labels |
-| 2026-12-28 | AF-20261215-01 | FIX | study-grader / stale-preopen-call-validity |
 | 2026-12-28 | AF-20261220-20 | INVESTIGATE | performance / fetcher-runtime |
 | 2026-12-28 | AF-20261221-04 | DECISION | measurement / instagram-setups |
 | 2026-12-28 | AF-20261221-05 | INVESTIGATE | data / intraday-zero-bars |
@@ -34,10 +33,11 @@ Ledger: 551 rows, **178 open**, 373 closed. Source: `docs/audit-findings.md`.
 | 2026-12-28 | AF-20261224-63 | FIX | notification / old-headline-sent-again-every-morning |
 | 2026-12-28 | AF-20261224-80 | FIX | agents / morning-alpha-credits-passing-mentions |
 | 2026-12-28 | AF-20261224-91 | FIX | data-integrity / et-15m-open-and-close-exchanged |
+| 2026-12-28 | AF-20261222-83 | FIX | platform-availability / no-alert-from-outside |
 
 ## Open items by what blocks them
 
-### Needs a user decision (40)
+### Needs a user decision (39)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -71,7 +71,6 @@ Ledger: 551 rows, **178 open**, 373 closed. Source: `docs/audit-findings.md`.
 | AF-20261210-06 | 2026-12-10 | EVIDENCE | temporal / signal-lifecycle-factor-expiry | 2026-12-17 ~09:31 IST (Claude; owner: do what is best): session shadow fixed and live-verified. `_record_session_shadow` now scores with `SHADOW_CAT_WT`, the map the live-membership shadow of AF-20261025-01 already uses… | 2027-01-15 |
 | AF-20261212-09 | 2026-12-12 | DECISION | data-source / atlas-families-and-identifier-gaps | 2026-12-26 (Claude, overdue pass): needs a user decision on items 1 and 4. no new check was run; no source was added. Recheck: 2027-01-23. Earlier: Needs a user decision on items 1 and 4 (Recheck: 2026-12-19); deploy: n… | 2027-01-23 |
 | AF-20261213-05 | 2026-12-13 | EVIDENCE | measurement / alpha-term-constant-and-benchmark-offset | 2026-12-26 (Claude, overdue pass): needs a user decision. no new check was run; recommendation: compute alpha only over rows that have a benchmark, after a replay. Recheck: 2027-01-23. Earlier: Open, needs a user decisi… | 2027-01-23 |
-| AF-20261215-01 | 2026-12-15 | FIX | study-grader / stale-preopen-call-validity | 2026-12-27 (Claude): still pending. The Sunday 14:00 run failed in its backfill step before the study started (AF-20261227-22). Read the Sell count from the rerun. Recheck: 2026-12-28. Earlier: Fixed 2026-12-26 on the o… | 2026-12-28 |
 | AF-20261220-03 | 2026-12-20 | INVESTIGATE | data-coverage / core-universe-gaps | Open, needs a user decision: whether to join filings across renames for (c). 2026-12-27 (Claude): (e) verified, the Sunday run wrote 662 profiles; (f) verified, `breakout_probability` for 2026-12-16 is 2,302 of 2,302. R… | 2027-01-10 |
 | AF-20261221-04 | 2026-12-21 | DECISION | measurement / instagram-setups | Open, needs a user decision (Recheck: 2026-12-28). 11 of 12 daily setups fail the frozen rule (2012-2026, 0.30% a round trip, against an equal-weight benchmark and a random-entry control with the same exit). D12 (BTST s… | 2026-12-28 |
 | AF-20261221-15 | 2026-12-21 | INVESTIGATE | schema-hygiene / retired-empty-tables | Needs a user decision: drop the three tables with their readers and docs, or keep them. Recheck: 2026-12-28. | 2026-12-28 |
@@ -121,7 +120,7 @@ Ledger: 551 rows, **178 open**, 373 closed. Source: `docs/audit-findings.md`.
 | AF-20261227-14 | 2026-12-27 | FIX | data-integrity / frozen-pattern-win-rates | 2026-12-27 (Claude): fixed. The run deletes what it did not rewrite, in the same transaction and only when it wrote something; the dated history table keeps the past. `bharat-server` and `ml-api` restarted 2026-12-27 02… | 2026-12-28 |
 | AF-20261227-18 | 2026-12-27 | FIX | scoring / screener-direction-opposite-to-name | 2026-12-27 (Claude): corrected by owner decision, against a failed measurement. Rule set before the run: apply unless a half reads t <= -2. Both parts failed it (54 dates, next-day rank IC: labels +0.011 to 0.000, secon… | 2026-12-28 |
 | AF-20261227-19 | 2026-12-27 | FIX | job-order / graded-before-the-bars-are-checked | 2026-12-27 (Claude): stored `recommendation_log` grades rewritten on the owner's request: 112,082 graded again, 36,215 corrected (5,106 outcomes), a second dry run finds nothing. 15-session wins 33.81% to 30.65%, averag… | 2026-12-29 |
-| AF-20261227-24 | 2026-12-27 | FIX | grading / rights-issue-price-scale-missed | 2026-12-27 (Claude): history repaired; DEPLOY-PENDING on a merge and a restart of `ml-api` and `alphaquant-api`, which hold the grader. 4,432 of 624,055 rows of `unified_signal_outcomes` had an exit that never traded or… | 2026-12-29 |
+| AF-20261227-24 | 2026-12-27 | FIX | grading / rights-issue-price-scale-missed | 2026-12-27 (Claude): grader live. PR 253 merged and `ml-api` and `alphaquant-api` restarted 22:35 IST, health 200. DEPLOY-PENDING only for the first evening run on the new code. Recheck: 2026-12-29. Earlier: 2026-12-27… | 2026-12-29 |
 
 ### Calendar-blocked (waiting on elapsed time) (55)
 
@@ -181,9 +180,9 @@ Ledger: 551 rows, **178 open**, 373 closed. Source: `docs/audit-findings.md`.
 | AF-20261226-01 | 2026-12-26 | FIX | data-correctness / one-broker-call-counted-under-sever… | Fixed: a row is kept only when the target in its heading is the target served, with the report's file name settling ties (200 live rows: one broker left in 36 of 38 repeated groups, the file name settles 2; three report… | 2026-12-30 |
 | AF-20261226-10 | 2026-12-26 | FIX | data-integrity / bars-scaled-for-dividends-and-one-mis… | Open, calendar-blocked. Recheck: 2027-01-12. After the two January splits, check that the nightly job applied them, confirm the KMSUGAR event at NSE, then ask the owner once for all remaining bars. List: `backups/audit-… | 2027-01-12 |
 | AF-20261226-32 | 2026-12-26 | EVIDENCE | measurement / four-shadow-versions-of-the-score | 2026-12-26 (Claude): EVIDENCE, calendar-blocked. LOW-DATA: 25 to 27 graded sessions, about 5 independent windows, and the four ideas came from the same period, so these readings are not a test. Only sessions after 2026-… | 2027-01-23 |
-| AF-20261227-23 | 2026-12-27 | EVIDENCE | measurement / retired-on-wrong-data | 2026-12-27 (Claude): open, retests pre-registered in `docs/audits/2026-12-27-retired-models-retest-preregistration.md`. `cs_ranker`: interim run after today's queue, verdict at 100 graded sessions; BiLSTM: first free we… | 2027-01-02 |
+| AF-20261227-23 | 2026-12-27 | EVIDENCE | measurement / retired-on-wrong-data | 2026-12-27 (Claude): two results in, still open, EVIDENCE. `cs_ranker` interim: rank IC +0.0104 (t 0.54) over 94 sessions, shuffled control +0.0129, LOW-DATA, no sign of an edge; verdict at 100 sessions. Intraday open s… | 2027-01-02 |
 
-### Depends on another row (5)
+### Depends on another row (4)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -191,7 +190,6 @@ Ledger: 551 rows, **178 open**, 373 closed. Source: `docs/audit-findings.md`.
 | AF-20261113-29 | 2026-11-13 | EVIDENCE | sources / trendlyne-replacement-plan | 2026-12-26 (Claude, overdue pass): EVIDENCE. no new check was run; the replacement plan stands and no Trendlyne input was swapped. Recheck: 2027-01-23. Earlier: Update 2026-11-19 (owner asked for alternate vendors after… | 2027-01-23 |
 | AF-20261208-06 | 2026-12-08 | FIX | writes / keyed-update-deadlock-with-compression-policy | Rechecked 2026-12-23: depends on AF-20261208-10. The writer completes nightly on this host (15 s on 12-22) and the service logs kept from 12-12 on hold no `DeadlockDetected`. The retry itself has not been seen in use. R… | 2027-01-05 |
 | AF-20261208-10 | 2026-12-08 | INVESTIGATE | semantic-layer / windows-target-and-consumer-qualifica… | 2026-12-26 (Claude, overdue pass): INVESTIGATE; depends on a retrain artifact to replay. no new check was run; the artifact replay and point-in-time certification are still open. Recheck: 2027-01-16. Earlier: 2026-12-11… | 2027-01-16 |
-| AF-20261227-22 | 2026-12-27 | INVESTIGATE | host-memory / weekly-study-failed-beside-training | 2026-12-27 (Claude): open, depends on the retrain finishing. Rerun the study once no training is running, then read its rows back. Recheck: 2026-12-28. | 2026-12-28 |
 
 ### Evidence / measurement required (35)
 

@@ -72,3 +72,13 @@ the original `study.py`, unchanged, over the original dates, so only the data di
 weeks (2026-04-13 to 2026-11-27): weekly excess -0.07% before costs (t -0.10; halves +0.02 and -0.15), -0.57% after
 costs (t -0.85); median call -0.78%. The verdict "no edge" stays; "-1.22%, t -2.6" does not and is withdrawn. The
 period also differs from October's, so how much of the change the duplicates explain was not separated.
+
+**Test 1, interim, 2026-12-27: LOW-DATA (94 sessions, 18.8 independent), no sign of an edge.** Rank IC +0.0104 (t 0.54; halves
++0.007 and +0.014); the same model trained on shuffled labels reads +0.0129 (t 1.16). Top tenth after costs -0.04% per 5
+sessions (t -0.10). The verdict waits for 100 graded sessions, early January.
+
+**Test 5, 2026-12-27: all six still fail.** Same script, sessions cut at 2026-11-26 (`intraday_rerun.py`, `.txt`), 103 sessions,
+239,689 symbol-days (219,941 then). No signal clears costs in either group, as before. H3 (both groups) and H4 (wide group) keep
+an order without a profit. H5, distance from VWAP at 10:15, loses the order it showed: IC -0.083 (t -4.0) becomes +0.020
+(t 1.9) in F&O names and -0.075 (t -7.6) becomes -0.015 (t -2.6) in the wide group, so most of it was bad bars. H6 grades 19 and
+33 days instead of 34 and 59; why was not examined.

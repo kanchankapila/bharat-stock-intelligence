@@ -155,7 +155,7 @@ def plan(conn, path, rollback_prefix=None, horizon=None, wrong_scale=frozenset()
             if n is None:
                 cnt[f"h{h}: resolver gives no result, left alone"] += 1
                 continue
-            if n[8] == "PENDING":
+            if n[8] == "PENDING" and (h, uid) not in wrong_scale:
                 cnt[f"h{h}: regrade is PENDING, left alone"] += 1
                 continue
             if o["exit_time"] is not None and n[14] is None and (h, uid) not in wrong_scale:

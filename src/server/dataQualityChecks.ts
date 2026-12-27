@@ -1135,7 +1135,7 @@ const DQ_STATIC_PROPERTY_CHECK_ID_SQL = [...DQ_STATIC_PROPERTY_CHECK_IDS]
  */
 export const RETIRED_TECHNICAL_SIGNAL_COLUMNS: Record<string, string> = {
   cs_score:
-    'cs_ranker DECOMMISSIONED 2026-08-31 (live CV AUC 0.176, worse than random). Its --score job ' +
+    'cs_ranker DECOMMISSIONED 2026-08-31 (held-out rank correlation 0.176, then misread as an AUC; retest AF-20261227-23). Its --score job ' +
     'is unscheduled, so the column is permanently NULL by design, not by defect.',
   movement_probability:
     'movement_predictor removed from the nightly chain on 2026-11-19 (AF-20261119-18); ' +
@@ -2219,7 +2219,7 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
     { modelName: 'exit_policy', label: 'Exit Policy' },
     { modelName: 'confluence_ml', label: 'Confluence ML' },
     // cs_ranker / online_sgd removed 2026-08-31: both models deactivated and their training
-    // jobs unscheduled (cs_ranker CV AUC 0.176 — worse than random; online_sgd 0.5017 — coin
+    // jobs unscheduled (cs_ranker: 0.176 is a rank correlation misread as an AUC, retest AF-20261227-23; online_sgd 0.5017 — coin
     // flip; see unified_ranker.py's REGIME_WEIGHTS note). A freshness check on a model that
     // is deliberately never trained again can only ever fail.
   ] as const).map(({ modelName, label }): DataQualityCheck => ({
@@ -4150,8 +4150,8 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
     // explicit rather than derived: these are a handful of known model outputs, and a wrong
     // derivation (matching any *_probability, say) would silently drop coverage the day someone
     // renames one.
-    // REMOVED cs_score 2026-09-02: cs_ranker was deliberately DECOMMISSIONED 2026-08-31 (live CV
-    // AUC 0.176, worse than random — see dataQualityChecks.ts's model-registry note and
+    // REMOVED cs_score 2026-09-02: cs_ranker was deliberately DECOMMISSIONED 2026-08-31 (its
+    // 0.176 rank correlation was misread as an AUC, AF-20261227-23 — see dataQualityChecks.ts's model-registry note and
     // queues.ts's cs_ranker removal comments); its daily --score job is unscheduled, so the
     // column is now permanently NULL going forward and this check can only ever report it dead.
     // Third+ instance of recurring-bugs.md's "deleting a thing does not delete the checks
@@ -5023,8 +5023,8 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
       if (!n) return { status: 'warn', detail: 'No unified_recommendations rows to check' };
       // cs_score REMOVED 2026-09-24, the same day as the technical-signals-feature-coverage
       // list above (which was fixed 2026-09-02) and alongside model-registry-active-cs (also
-      // 2026-09-02): cs_ranker was deliberately DECOMMISSIONED because its live CV AUC was
-      // 0.176 -- worse than random -- and its daily --score job is unscheduled, so the column is
+      // 2026-09-02): cs_ranker was deliberately DECOMMISSIONED because its
+      // 0.176 rank correlation was misread as an AUC (AF-20261227-23), and its daily --score job is unscheduled, so the column is
       // permanently NULL going forward. Left in this list it could only ever contribute 0.0%
       // zeros (vacuously clean), while the sibling coverage check kept reporting a real
       // "cs_score is 100% NULL" warning every day. recurring-bugs.md's "deleting a thing does
