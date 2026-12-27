@@ -34,6 +34,7 @@ vi.mock('../dataQualityChecks', async () => {
   };
 });
 
+import { getLostSessionJobs } from '../jobHeartbeat';
 import { getLateJobs, getStaleJobs, bullJobDurationMs, describeCadence, __setProcessStartForTests } from '../jobHeartbeat';
 
 describe('getLateJobs', () => {
@@ -140,6 +141,34 @@ describe('getLateJobs', () => {
     mockRows.push({ job_name: 'stale-tail-job', last_success_at: new Date('2026-08-12T10:02:00Z').getTime(), last_error: null, last_alert_sent_at: null });
     const late = await getLateJobs(now);
     expect(late.map(l => l.job)).toContain('stale-tail-job');
+  });
+});
+
+describe('getLostSessionJobs', () => {
+  // 'daily-job' is critical and fires 10:00 UTC (15:30 IST) on weekdays. 2026-07-03 is a Friday.
+  const SAT = new Date('2026-07-04T03:00:00Z');
+  const row = (ok: string, run = ok) => ({
+    job_name: 'daily-job', last_success_at: new Date(ok).getTime(), last_run_at: new Date(run).getTime(), last_error: null, last_alert_sent_at: null });
+  beforeEach(() => { mockRows.length = 0; });
+
+  it('reports on Saturday a Friday run that never happened, which getLateJobs does not', async () => {
+    mockRows.push(row('2026-07-02T10:05:00Z'));
+    expect((await getLateJobs(SAT)).map(l => l.job)).not.toContain('daily-job');
+    const lost = await getLostSessionJobs(SAT);
+    expect(lost.map(l => [l.job, l.expectedAt.toISOString(), l.ran])).toEqual([['daily-job', '2026-07-03T10:00:00.000Z', false]]);
+  });
+
+  it('says when the Friday run started but failed', async () => {
+    mockRows.push(row('2026-07-02T10:05:00Z', '2026-07-03T10:40:00Z'));
+    expect((await getLostSessionJobs(SAT)).map(l => l.ran)).toEqual([true]);
+  });
+
+  it('is silent when Friday succeeded, inside the grace period, and on a weekday', async () => {
+    mockRows.push(row('2026-07-03T10:05:00Z'));
+    expect(await getLostSessionJobs(SAT)).toEqual([]);
+    mockRows.length = 0;
+    mockRows.push(row('2026-07-02T10:05:00Z'));
+    expect(await getLostSessionJobs(new Date('2026-07-06T03:00:00Z'))).toEqual([]);
   });
 });
 
