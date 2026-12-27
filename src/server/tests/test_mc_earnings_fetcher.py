@@ -284,3 +284,15 @@ def test_price_shockers_keep_the_latest_result_date_per_code(monkeypatch):
 
     mef.fetch_price_shockers(Con())
     assert [(r[0], r[2], r[3]) for r in written] == [("PNG", "2026-07-30", 5.0)]
+
+
+def test_price_shocker_timeout_still_fills_the_flag_from_stored_rows(monkeypatch, capsys):
+    """AF-20261226-30: a MoneyControl timeout returned before the backfill, so earnings_shocker_flag was
+    blank for every stock on 2026-12-23 and 12-24 although the stored list was a day old."""
+    calls = []
+    monkeypatch.setattr(mef, "_get", lambda url: None)
+    monkeypatch.setattr(mef, "_backfill_shockers", lambda con: calls.append(con))
+    con = object()
+    mef.fetch_price_shockers(con)
+    assert calls == [con]
+    assert "no data returned" in capsys.readouterr().err
