@@ -13511,6 +13511,7 @@ PR 174 took `strategy-optimizer` and `backtest-optimizer` off the schedule but l
 - No restart, production write or scoring change.
 - Dashboard win-rate tile (AF-20261226-31): it graded every raw signal and counted repeats. It now shows published Buys since 2026-10-06 beside random stocks (37.8% against 34.1%, average -0.70%, LOW-DATA). The source was recounted with separate code on NSE prices: 37.8%, -0.71%.
 - Grader fix (AF-20261226-31): a stop now fills at the open when the price opened beyond it, so a trade that opens past its stop is no longer booked as a gain. Effect at 15 sessions: long -0.73% to -0.86%, short +0.28% to +0.16%. Stored rows not re-graded yet.
+- Correction to the grader entry: jobs grade through `ml-api`, which holds the old grader until it restarts. The stored re-grade (owner's yes) runs from `scripts/repair/regrade_unified_outcomes.py`: read-only grading first, then a guarded update with a rollback file.
 
 ## 2026-12-27 (Claude) - end-to-end quant audit (AF-20261227-01 to -18)
 
@@ -13528,3 +13529,10 @@ PR 174 took `strategy-optimizer` and `backtest-optimizer` off the schedule but l
 - **Screener directions** that contradict the name corrected at the owner's request and locked by the database (-18), although the test showed slightly worse ranking.
 - **Mistake:** `scoring_engine.py` called `round_to_tick` without importing it for about 25 minutes (01:24 to 01:48 IST, no job ran it).
 - **Live since 02:51 IST:** `bharat-server` and `ml-api` restarted, Backtest page released. `alphaquant-api` (daily scoring, universe backtest, portfolio analytics) restarted 03:09 IST with the owner's yes.
+
+## 2026-12-27 (Claude) - stored signal grades re-graded (AF-20261226-31)
+
+- 769,957 rows of `unified_signal_outcomes` updated on the owner's yes, one horizon at a time, each with a rollback file; a dry run afterwards finds nothing left. 15 sessions: long 35.54% to 34.87% wins, average -0.739% to -0.843%; short 48.35% to 47.24%, +0.392% to +0.174%.
+- Two causes, reported apart in the ledger: the stop rule, and 15-minute bars that were replaced by checked ones after the first grading.
+- New: AF-20261227-19 (grading runs before the 15-minute bars are checked). Not re-graded: `recommendation_log`.
+- Merging two branches that each add a `.py` file leaves a wrong file count in `CLAUDE.md` with no conflict: count the merged tree before merging (PR 246).
