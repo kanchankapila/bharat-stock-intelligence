@@ -151,5 +151,6 @@ def test_prefetched_and_intraday_bars_carry_the_open():
     import inspect
     import outcome_resolver as R
     assert R._bar(('d1', 3, 1, 2, 1.5)) == ('d1', 3.0, 1.0, 2.0, 1.5)
-    for fn in (R._prefetch_bar_windows, R._resolve_unified_batch, R.resolve_recommendation_log, R._intraday_bars):
+    for fn in (R._prefetch_bar_windows, R._resolve_unified_batch, R.resolve_recommendation_log):
         assert 'low, close, open' in inspect.getsource(fn), fn.__name__
+    assert 'i.low, i.close, i.open' in inspect.getsource(R._intraday_bars)
