@@ -4,12 +4,12 @@
 > A read-only view of [audit-findings.md](./audit-findings.md), the only backlog. Close items there
 > (date + evidence, see `.claude/rules/findings-ledger.md`), then rebuild. Nothing here owns state.
 
-Ledger: 544 rows, **189 open**, 355 closed. Source: `docs/audit-findings.md`.
+Ledger: 545 rows, **190 open**, 355 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
 | Needs a user decision | 49 |
-| Deploy-pending (restart / migration needed) | 37 |
+| Deploy-pending (restart / migration needed) | 38 |
 | Calendar-blocked (waiting on elapsed time) | 55 |
 | Depends on another row | 4 |
 | Evidence / measurement required | 36 |
@@ -91,7 +91,7 @@ Ledger: 544 rows, **189 open**, 355 closed. Source: `docs/audit-findings.md`.
 | AF-20261224-91 | 2026-12-24 | FIX | data-integrity / et-15m-open-and-close-exchanged | Open, needs a user decision (the regrade). `passes()` now rejects an exchanged session and one with under 70% of the exchange volume, and ET is no longer a default source. Upstox was checked on 63 random days no repair… | 2026-12-28 |
 | AF-20261226-29 | 2026-12-26 | EVIDENCE | ml-input-quality / fill-step-skips-a-day | 2026-12-27 (Claude): EVIDENCE, calendar-blocked. Fix live since 01:12 IST 2026-12-27 (owner said go ahead); the first real run is Monday 12-28, about 20:15. Not yet seen working on a real night. Correction: there are TW… | 2026-12-29 |
 
-### Deploy-pending (restart / migration needed) (37)
+### Deploy-pending (restart / migration needed) (38)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -132,6 +132,7 @@ Ledger: 544 rows, **189 open**, 355 closed. Source: `docs/audit-findings.md`.
 | AF-20261227-12 | 2026-12-27 | FIX | execution / prices-off-tick | 2026-12-27 (Claude): fixed in the shared level functions of both languages, the confluence setup, the trailing stop, the ranker's fallback entry zones, the intraday levels, the exit policy, the strategist agent and the… | 2026-12-28 |
 | AF-20261227-14 | 2026-12-27 | FIX | data-integrity / frozen-pattern-win-rates | 2026-12-27 (Claude): fixed. The run deletes what it did not rewrite, in the same transaction and only when it wrote something; the dated history table keeps the past. `bharat-server` and `ml-api` restarted 2026-12-27 02… | 2026-12-28 |
 | AF-20261227-18 | 2026-12-27 | FIX | scoring / screener-direction-opposite-to-name | 2026-12-27 (Claude): corrected by owner decision, against a failed measurement. Rule set before the run: apply unless a half reads t <= -2. Both parts failed it (54 dates, next-day rank IC: labels +0.011 to 0.000, secon… | 2026-12-28 |
+| AF-20261227-20 | 2026-12-27 | FIX | ml-input / infinite-volume-ratio-stops-training | 2026-12-27 (Claude): fixed. `mc_price_features_ohlcv.py` stores no ratio when the average is 0, and the shared `build_features` reads an infinite input as missing, in training and in scoring. The 3 cells are cleared in… | 2026-12-28 |
 
 ### Calendar-blocked (waiting on elapsed time) (55)
 
