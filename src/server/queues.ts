@@ -1307,8 +1307,8 @@ async function processMlDailyOps(job: Job): Promise<{ success: boolean; skipped?
     })
   );
 
-  // cs_ranker daily --score REMOVED 2026-08-31: its live registry CV AUC is 0.176 —
-  // materially worse than random — and its weight in the unified blend is now zeroed
+  // cs_ranker daily --score REMOVED 2026-08-31: its registry value 0.176 was read as an
+  // AUC but is a held-out rank correlation (0 = chance; retest AF-20261227-23), and its weight in the unified blend is now zeroed
   // (unified_ranker.py REGIME_WEIGHTS). No point scoring a deactivated engine daily.
 
   // Winner attribution: which stocks actually flew today, did we have them flagged,
@@ -1869,8 +1869,7 @@ async function processMlWeeklyRetrain(_job: Job): Promise<{ success: boolean; sk
     () => runPython('ml_ensemble.py', ['--train', '--tune', '--score', '--label', 'triple_barrier'], 150 * 60_000)))
     .catch(e => T.fail('ml-ensemble-train', e));
   // cs-ranker-train REMOVED 2026-08-31 alongside the daily score and the blend weight:
-  // training a model whose live CV AUC (0.176) is worse than a coin flip only spends
-  // the weekly Python-slot budget to reproduce the same verdict.
+  // its 0.176 is a held-out rank correlation, not an AUC below a coin flip. Retest: AF-20261227-23.
   // strategy-optimizer and backtest-optimizer left this schedule 2026-12-22 (AF-20261222-80): they
   // rewrote live weights and thresholds from past data with no forward test. Both still run by hand.
   await runPython('backtester.py', ['--start', '2023-01-01'], 30 * 60_000)

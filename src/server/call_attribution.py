@@ -38,7 +38,6 @@ import pandas as pd
 
 import forward_test_report as F
 from factor_edge import MIN_DATES_RELIABLE, _effective_dates
-from outcome_resolver import BASIS_SEAM_MIN
 from plan_rule_measure import load_ex_dates
 
 KEY = "call_attribution_summary"
@@ -135,13 +134,18 @@ def summarise(att: pd.DataFrame, horizon: int) -> dict:
     return out
 
 
+# Exact exchange closes against the bars, 2026-06-01 to 12-24, 356,924 pairs: every gap of 5 to 20% is a recorded rights
+# issue and none lies between 0.5 and 5% (AF-20261227-24).
+PRICE_BASIS_MIN = 0.04
+
+
 def price_basis(adjusted: float | None, raw: float | None) -> float:
     """Factor taking a price published on a session to today's back-adjusted bars. 1.0 unless the two closes differ
-    by more than BASIS_SEAM_MIN: a smaller gap is vendor noise, not a corporate action."""
+    by more than PRICE_BASIS_MIN: a smaller gap is vendor noise, not a corporate action."""
     if not adjusted or not raw or not (adjusted > 0 and raw > 0):
         return 1.0
     f = adjusted / raw
-    return f if abs(f - 1) > BASIS_SEAM_MIN else 1.0
+    return f if abs(f - 1) > PRICE_BASIS_MIN else 1.0
 
 
 def attribute(panel: pd.DataFrame, bars: dict, sessions: pd.DatetimeIndex, horizon: int, cost: float,

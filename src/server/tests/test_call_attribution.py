@@ -110,6 +110,11 @@ def test_a_small_vendor_gap_leaves_the_published_stop_alone():
     assert CA.price_basis(100.0, 1000.0) == 0.1
 
 
+def test_a_rights_issue_moves_the_published_stop_too():
+    """AF-20261227-24: SHIVAMAUTO's factor is 0.8367, under the 20% split threshold."""
+    assert CA.price_basis(83.67, 100.0) == 83.67 / 100.0
+
+
 def test_raw_closes_prefer_the_eq_series():
     from pg_test_support import pg_memory_conn
     con = pg_memory_conn()

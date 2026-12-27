@@ -278,8 +278,8 @@ export const JOB_REGISTRY: JobScheduleEntry[] = [
   // 2026-08-21: backtest-optimizer logged STALE at ~77-83h while job_heartbeat showed
   // last_status='success' from the prior Saturday, no real failure).
   { jobName: 'exit-policy-train', label: 'ML Weekly Retrain: Exit Policy Train', cronPattern: '0 5 * * 0', graceMinutes: 400, critical: false },
-  // cs-ranker-train removed 2026-08-31: model deactivated (live CV AUC 0.176, worse than
-  // random) and its blend weight zeroed — see unified_ranker.py's REGIME_WEIGHTS note.
+  // cs-ranker-train removed 2026-08-31: model deactivated (its 0.176 rank correlation was misread as
+  // an AUC, retest AF-20261227-23) and its blend weight zeroed — see unified_ranker.py's REGIME_WEIGHTS note.
   { jobName: 'mover-study-weekly', label: 'Mover Reverse Engineering Study', cronPattern: '30 8 * * 0', graceMinutes: 180, critical: false },
   // nt-live-filter-capture removed 2026-12-17 (AF-20261023-01): its table was never read.
 
