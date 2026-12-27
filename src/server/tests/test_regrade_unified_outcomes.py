@@ -140,6 +140,20 @@ def test_row_that_would_lose_its_15_minute_grade_is_held_back(world):
     assert ops == [] and 'h1: graded on 15-minute bars, now only daily bars, left alone: 1' in notes
 
 
+def test_a_listed_wrong_scale_grade_is_corrected_to_the_daily_one(world, tmp_path):
+    """AF-20261227-24: 15-minute bars on the pre-rights price scale gave the stored grade, so the daily one replaces it."""
+    m = _load()
+    conn, res, rb, dump = world
+    m.main(['--grade-to', res], conn=conn)
+    conn.execute("UPDATE unified_signal_outcomes SET exit_time = ? WHERE symbol = 'OLDRULE'", (EXIT_DATE + ' 03:45:00+00:00',))
+    uid = conn.execute("SELECT id FROM unified_signals WHERE symbol = 'OLDRULE'").fetchone()[0]
+    listed = tmp_path / 'wrong.json'
+    listed.write_text(json.dumps([[1, uid]]))
+    assert m.main(['--results', res, '--wrong-scale', str(listed), '--apply', '--dump-path', dump, '--rollback-prefix', rb], conn=conn) == 0
+    assert _row(conn, 'OLDRULE')[:2] == ('STOP_LOSS', 85.0)
+    assert conn.execute("SELECT exit_time FROM unified_signal_outcomes WHERE symbol = 'OLDRULE'").fetchone()[0] is None
+
+
 def test_recommendation_log_is_regraded_with_a_rollback_file(world, tmp_path, capsys):
     """Same steps for recommendation_log; the day a plan closed (resolved_at) is not touched, open plans are left alone."""
     m = _load()

@@ -144,7 +144,7 @@ def stat_lines(stats, name):
             + " -> ".join(f"{a / s[0]:+.3f}%" for a in s[4:]) for k, s in sorted(stats.items())]
 
 
-def plan(conn, path, rollback_prefix=None, horizon=None):
+def plan(conn, path, rollback_prefix=None, horizon=None, wrong_scale=frozenset()):
     upd, cnt, flips, stats = [], Counter(), Counter(), {}
     for h, ids, rows in read_results(path):
         if horizon is not None and h != horizon:
@@ -158,7 +158,7 @@ def plan(conn, path, rollback_prefix=None, horizon=None):
             if n[8] == "PENDING":
                 cnt[f"h{h}: regrade is PENDING, left alone"] += 1
                 continue
-            if o["exit_time"] is not None and n[14] is None:
+            if o["exit_time"] is not None and n[14] is None and (h, uid) not in wrong_scale:
                 cnt[f"h{h}: graded on 15-minute bars, now only daily bars, left alone"] += 1
                 continue
             if n[9] is None:
@@ -236,6 +236,8 @@ def main(argv=None, conn=None) -> int:
     ap.add_argument("--horizon", type=int, help="plan and apply this horizon only")
     ap.add_argument("--table", choices=["unified_signal_outcomes", REC], default="unified_signal_outcomes")
     ap.add_argument("--max-chunks", type=int, help="stop --grade-to after this many chunks (a trial run)")
+    ap.add_argument("--wrong-scale", help="JSON list of [horizon, unified_signal_id] whose 15-minute bars were on another price "
+                                          "scale: these do take the daily grade (AF-20261227-24)")
     ap.add_argument("--rollback-prefix", help="write the stored pre-state of every row to update (required with --apply)")
     args = ap.parse_args(argv)
     if bool(args.grade_to) == bool(args.results) or (args.grade_to and args.apply):
@@ -255,7 +257,11 @@ def main(argv=None, conn=None) -> int:
         return 0
     if args.table == REC:
         return run(args, conn, lambda c: plan_rec(c, args.results, args.rollback_prefix))
-    return run(args, conn, lambda c: plan(c, args.results, args.rollback_prefix, args.horizon))
+    listed = set()
+    if args.wrong_scale:
+        with open(args.wrong_scale, encoding="utf-8") as f:
+            listed = {tuple(k) for k in json.load(f)}
+    return run(args, conn, lambda c: plan(c, args.results, args.rollback_prefix, args.horizon, listed))
 
 
 if __name__ == "__main__":

@@ -42,3 +42,16 @@ An arm is **eligible** when its mean paired difference is above 0 and neither ha
 Eligible does not mean live. Production inputs change only in one step with a model that was trained on them and that
 the normal promotion check accepts, because the active model never saw these values. If the check rejects it, or no
 arm is eligible, production stays as it is. A LOW-DATA pass is no evidence of an edge.
+
+## Result, 2026-12-27
+
+**No arm is eligible. Production stays as it is.** 57 test sessions, 11.4 independent: LOW-DATA.
+
+| Arm | IC (t) | Top decile net of 0.50% | IC minus `old` (t; halves) | `old` top decile kept |
+|---|---|---|---|---|
+| `old` | +0.0253 (0.99) | -0.31% | | |
+| `all` | +0.0248 (0.95) | -0.28% | -0.0004 (-0.34; -1.25, 0.58) | 93% |
+| `no_et` | +0.0242 (0.94) | -0.29% | -0.0011 (-0.78; -0.73, -0.58) | 93% |
+
+After 2026-11-19 (19 sessions): `all` +0.0004 (t 0.17), `no_et` -0.0021 (t -0.61). The first grading step failed on a
+database connection that had been idle for six hours; the saved predictions were then graded unchanged.

@@ -1351,6 +1351,57 @@ def test_reclog_row_without_a_published_entry_grades_at_the_next_open():
     assert outcome == 'WIN' and status == 'RESOLVED'
 
 
+def test_reclog_levels_follow_a_recorded_rights_adjustment_below_twenty_percent():
+    """AF-20261227-24: SHIVAMAUTO's 2026-10-15 rights issue scaled its bars by 0.8367. The 20% rule missed it, so the
+    published stop 17.49 sat above the adjusted entry 14.60."""
+    from outcome_resolver import resolve_recommendation_log
+    conn = make_reclog_db()
+    conn.execute("CREATE TABLE ohlcv_adjustment_factors (symbol TEXT, ex_date DATE, factor REAL, source TEXT)")
+    base = datetime.date.today() - datetime.timedelta(days=40)
+    for i in range(-15, 8):
+        o = 84 if i <= 0 else 84 + i
+        conn.execute("INSERT INTO stock_ohlcv (symbol,date,open,high,low,close,volume) VALUES ('RTS',?,?,?,?,?,100000)",
+                     ((base + datetime.timedelta(days=i)).isoformat(), o, o + 1, o - 0.5, o))
+    conn.execute("INSERT INTO ohlcv_adjustment_factors VALUES ('RTS',?,0.84,'nse_rights_terp')", ((base + datetime.timedelta(days=20)).isoformat(),))
+    conn.execute("INSERT INTO recommendation_log (symbol, signal_date, entry_price, stop_loss, target_1, horizon_days, outcome) "
+                 "VALUES ('RTS', ?, 100, 97, 103, 5, 'PENDING')", (base.isoformat(),))
+    conn.commit()
+    resolve_recommendation_log(conn, horizon_days=5, dry_run=False)
+    outcome, ret = conn.execute("SELECT outcome, actual_return_pct FROM recommendation_log WHERE symbol='RTS'").fetchone()
+    assert outcome == 'WIN' and ret > 0
+
+
+@pytest.mark.parametrize("level,close,factor,expected", [
+    (100, 84, 0.84, 0.84),   # the recorded factor explains the gap
+    (100, 95, 0.84, 1.0),    # it does not: the bars are not rescaled yet, or the entry was not the close
+    (100, 95, None, 1.0),    # no factor on record: vendor noise
+    (200, 100, None, 0.5),   # above 20% needs no record, as before
+])
+def test_level_basis_uses_a_recorded_factor_only_when_it_fits(level, close, factor, expected):
+    from outcome_resolver import _level_basis
+    conn = pg_memory_conn()
+    conn.execute("CREATE TABLE ohlcv_adjustment_factors (symbol TEXT, ex_date DATE, factor REAL, source TEXT)")
+    conn.execute("INSERT INTO ohlcv_adjustment_factors VALUES ('X','2026-08-01',0.5,'before the signal')")
+    if factor:
+        conn.execute("INSERT INTO ohlcv_adjustment_factors VALUES ('X','2026-10-15',?,'nse_rights_terp')", (factor,))
+    assert _level_basis(conn, 'X', '2026-09-02', level, close) == pytest.approx(expected)
+
+
+@pytest.mark.parametrize("ratio,kept", [(1.0, 2), (1.1952, 0), (0.88, 0)])
+def test_intraday_bars_on_another_price_scale_are_not_graded(monkeypatch, ratio, kept):
+    """AF-20261227-24: a 16% back-adjustment passed the 20% basis check, so raw 15m bars met an adjusted entry."""
+    import outcome_resolver
+    conn = pg_memory_conn()
+    conn.execute("CREATE TABLE stock_ohlcv (symbol TEXT, date DATE, open REAL, high REAL, low REAL, close REAL, is_suspect INTEGER)")
+    conn.execute("CREATE TABLE intraday_ohlcv (symbol TEXT, datetime TIMESTAMPTZ, interval TEXT, open REAL, high REAL, low REAL, close REAL)")
+    conn.execute("INSERT INTO stock_ohlcv VALUES ('SHIV', '2026-09-03', 100, 104, 98, 102, 0)")
+    for hhmm, o, h, l, cl in (("09:15", 100, 104, 99, 101), ("09:30", 101, 103, 98, 102)):
+        conn.execute("INSERT INTO intraday_ohlcv VALUES ('SHIV', ?, '15m', ?, ?, ?, ?)",
+                     (f"2026-09-03T{hhmm}:00+05:30", *(v * ratio for v in (o, h, l, cl))))
+    monkeypatch.setattr(outcome_resolver, "query_all", lambda sql, params=(): conn.execute(sql, params).fetchall())
+    assert len(outcome_resolver._intraday_bars("SHIV", "2026-09-03T09:15:00+05:30", "2026-09-03T15:30:00+05:30")) == kept
+
+
 def test_reclog_null_entry_row_ignores_raw_intraday_bars(monkeypatch):
     """No published entry means no basis check, so raw 15-minute bars cannot be trusted: daily bars only."""
     raw = [(f"2026-01-0{d} 10:00", 204.0, 202.0, 203.0) for d in range(1, 8)]

@@ -929,8 +929,8 @@ def _resolve_outcomes_batch(
     for r in rows:
         r['_level'] = _sig_close.get((r['symbol'], str(r['signal_date'])[:10])) or float(r['entry_price'] or 0)
         cmp = float(r['entry_price'] or 0)
-        if cmp and r['stop_loss'] and abs(r['_level'] / cmp - 1) > BASIS_SEAM_MIN:
-            r['stop_loss'] = float(r['stop_loss']) * r['_level'] / cmp
+        if cmp and r['stop_loss']:
+            r['stop_loss'] = float(r['stop_loss']) * _level_basis(conn, r['symbol'], str(r['signal_date'])[:10], cmp, r['_level'])
     _sl_quads = []
     _bar_triples = []
     for r in rows:
@@ -1230,8 +1230,8 @@ def _resolve_unified_batch(
             sb = conn.execute(
                 "SELECT close FROM stock_ohlcv WHERE symbol = ? AND date <= ? AND COALESCE(is_suspect,0)=0 ORDER BY date DESC LIMIT 1",
                 (sym, signal_date[:10])).fetchone()
-            if sb and sb[0] and abs(float(sb[0]) / entry - 1) > BASIS_SEAM_MIN:
-                basis = float(sb[0]) / entry
+            if sb and sb[0]:
+                basis = _level_basis(conn, sym, signal_date[:10], entry, float(sb[0]))
                 entry *= basis
                 stop_loss = stop_loss * basis if stop_loss else None
 
@@ -1420,15 +1420,20 @@ def _awaiting_rescale(level: float, bars: list) -> bool:
 
 def _intraday_bars(sym: str, start: str, end: str):
     """15m bars for grading. Stored zero-priced rows would trigger any stop (AF-20261221-05), and so would the
-    placeholder bars a vendor sends for a stock that has stopped trading: use only days with a good daily bar."""
-    return query_all("""
-        SELECT datetime, high, low, close, open FROM intraday_ohlcv i
-        WHERE symbol = ? AND datetime >= ? AND datetime <= ? AND interval = '15m'
-          AND open > 0 AND high > 0 AND low > 0 AND close > 0
-          AND EXISTS (SELECT 1 FROM stock_ohlcv o WHERE o.symbol = i.symbol AND COALESCE(o.is_suspect, 0) = 0
-                      AND CAST(o.date AS date) = CAST(i.datetime AT TIME ZONE 'Asia/Kolkata' AS date))
-        ORDER BY datetime ASC
+    placeholder bars a vendor sends for a stock that has stopped trading: use only days with a good daily bar.
+    15m bars are never back-adjusted, daily bars are: one outside its day's range means two price scales, so return
+    none and let the caller grade the daily bars (AF-20261227-24; the 20% basis check misses smaller factors)."""
+    rows = query_all("""
+        SELECT i.datetime, i.high, i.low, i.close, i.open, o.high, o.low FROM intraday_ohlcv i
+        JOIN stock_ohlcv o ON o.symbol = i.symbol AND COALESCE(o.is_suspect, 0) = 0
+             AND CAST(o.date AS date) = CAST(i.datetime AT TIME ZONE 'Asia/Kolkata' AS date)
+        WHERE i.symbol = ? AND i.datetime >= ? AND i.datetime <= ? AND i.interval = '15m'
+          AND i.open > 0 AND i.high > 0 AND i.low > 0 AND i.close > 0
+        ORDER BY i.datetime ASC
     """, (sym, start, end))
+    if any(r[5] and r[6] and (float(r[1]) > float(r[5]) * 1.01 or float(r[2]) < float(r[6]) * 0.99) for r in rows):
+        return []
+    return rows
 
 
 def resolve_dl_predictions(conn: ConnWrapper, dry_run: bool = False) -> dict[str, int]:
@@ -1600,6 +1605,22 @@ def expire_stale_pending_all(conn: ConnWrapper, dry_run: bool = False) -> int:
 BASIS_SEAM_MIN = 0.2
 
 
+def _level_basis(conn, sym: str, signal_date: str, level: float, bar_close: float) -> float:
+    """Factor that puts a price published on `signal_date` on the basis of today's back-adjusted bars. A rights issue
+    moves prices by less than BASIS_SEAM_MIN (SHIVAMAUTO 0.8367): there the recorded factor is used, and only when it
+    is nearer to the gap than no adjustment is (AF-20261227-24)."""
+    ratio = bar_close / level
+    if abs(ratio - 1) > BASIS_SEAM_MIN:
+        return ratio
+    if abs(ratio - 1) <= 0.02:
+        return 1.0
+    factor = 1.0
+    for (f,) in conn.execute("SELECT factor FROM ohlcv_adjustment_factors WHERE symbol = ? AND ex_date > CAST(? AS date) "
+                             "AND ex_date <= CURRENT_DATE AND factor > 0", (sym, signal_date)).fetchall():
+        factor *= float(f)
+    return factor if abs(ratio - factor) < abs(ratio - 1) else 1.0
+
+
 def _dividend_pct(dividend_sum: float, entry: float, sym: str) -> float:
     """Cash dividends paid in the window, as % of entry. An amount above BASIS_SEAM_MIN of the entry
     is implausible and ignored: MEDICO 54.0 on a Rs 48 stock was CHENNPETRO's dividend booked under
@@ -1692,8 +1713,8 @@ def resolve_recommendation_log(
         sb = conn.execute(
             "SELECT close FROM stock_ohlcv WHERE symbol = ? AND date <= ? AND COALESCE(is_suspect,0)=0 ORDER BY date DESC LIMIT 1",
             (sym, signal_date_str)).fetchone()
-        if published and sb and sb[0] and abs(float(sb[0]) / entry - 1) > BASIS_SEAM_MIN:
-            basis = float(sb[0]) / entry
+        if published and sb and sb[0]:
+            basis = _level_basis(conn, sym, signal_date_str, entry, float(sb[0]))
             entry *= basis
             stop_loss = stop_loss * basis if stop_loss else None
 
