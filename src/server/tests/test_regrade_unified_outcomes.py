@@ -138,3 +138,34 @@ def test_row_that_would_lose_its_15_minute_grade_is_held_back(world):
     conn.execute("UPDATE unified_signal_outcomes SET exit_time = ? WHERE symbol = 'OLDRULE'", (EXIT_DATE + ' 03:45:00+00:00',))
     ops, notes = m.plan(conn, res)
     assert ops == [] and 'h1: graded on 15-minute bars, now only daily bars, left alone: 1' in notes
+
+
+def test_recommendation_log_is_regraded_with_a_rollback_file(world, tmp_path, capsys):
+    """Same steps for recommendation_log; the day a plan closed (resolved_at) is not touched, open plans are left alone."""
+    m = _load()
+    conn, _, rb, _ = world
+    res, dump = str(tmp_path / 'rec.jsonl'), write_fake_dump(tmp_path, 'recommendation_log')
+    conn.executescript("CREATE TABLE recommendation_log (id INTEGER PRIMARY KEY AUTOINCREMENT, symbol TEXT, signal_date DATE, entry_price REAL, "
+                       "stop_loss REAL, target_1 REAL, horizon_days INTEGER, outcome TEXT, actual_exit_price REAL, actual_return_pct REAL, "
+                       "status TEXT, resolved_at TEXT);")
+    for sym, outcome, px, ret in (('OLDRULE', 'WIN', 90.0, 5.58), ('PEND', None, None, None)):
+        conn.execute("INSERT INTO recommendation_log (symbol,signal_date,entry_price,stop_loss,target_1,horizon_days,outcome,"
+                     "actual_exit_price,actual_return_pct,resolved_at) VALUES (?,?,100,90,110,1,?,?,?,'then')", (sym, SIGNAL_DATE, outcome, px, ret))
+    conn.commit()
+    table = ['--table', 'recommendation_log']
+    row = lambda s: tuple(conn.execute("SELECT outcome, actual_exit_price, actual_return_pct, resolved_at FROM recommendation_log "
+                                       "WHERE symbol = ?", (s,)).fetchone())
+    assert m.main(table + ['--grade-to', res], conn=conn) == 0
+    assert row('OLDRULE') == ('WIN', 90.0, 5.58, 'then')
+    assert sum(len(ids) for _, ids, _ in m.read_results(res)) == 1
+    apply = table + ['--results', res, '--apply', '--dump-path', dump, '--rollback-prefix', rb]
+    assert m.main(apply, conn=conn) == 0
+    outcome, px, ret, closed = row('OLDRULE')
+    assert (outcome, px, closed) == ('LOSS', 85.0, 'then') and ret < 0
+    assert row('PEND')[0] is None
+    assert _row(conn, 'OLDRULE')[0] == 'WIN'                                    # the other table is not touched
+    with open(f"{rb}_recommendation_log.csv", newline='') as f:
+        assert [(r['outcome'], float(r['actual_return_pct'])) for r in csv.DictReader(f)] == [('WIN', 5.58)]
+    capsys.readouterr()
+    m.main(table + ['--results', res], conn=conn)
+    assert 'to update' not in capsys.readouterr().out                           # nothing left to change

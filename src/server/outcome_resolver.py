@@ -1369,6 +1369,9 @@ def _resolve_unified_batch(
             print(msg)
             continue
 
+        if keys is not None and sink is None and outcome == 'PENDING':
+            continue                      # a re-grade never takes a grade away
+
         conf = row.get('confidence_score')
         signal_score = round(conf) if conf is not None else None
 
@@ -1792,6 +1795,14 @@ def resolve_recommendation_log(
             sink.append((outcome, exit_price, round(return_pct, 4) if return_pct is not None else None, rec_id))
             continue
 
+        if keys is not None:
+            # A re-grade never takes a grade away, and resolved_at stays the day the plan closed (recPlanAlerts.ts).
+            if outcome != 'PENDING':
+                conn.execute("UPDATE recommendation_log SET outcome = ?, actual_exit_price = ?, actual_return_pct = ? WHERE id = ?",
+                             (outcome, exit_price, round(return_pct, 4) if return_pct is not None else None, rec_id))
+                resolved += 1
+            continue
+
         conn.execute("""
             UPDATE recommendation_log
             SET outcome = ?,
@@ -1814,6 +1825,33 @@ def resolve_recommendation_log(
     return {'processed': len(rows), 'resolved': resolved}
 
 
+def regrade_rechecked(conn: ConnWrapper, horizon_days: int, dry_run: bool = False, limit: int = 4000) -> dict[str, int]:
+    """Grade trades again when a session they were open in was checked after they were graded (AF-20261227-19).
+
+    The evening run grades the newest session on provisional 15-minute bars: the exchange file that
+    intraday_day_check.py judges them against comes out near midnight. A re-graded unified row gets a new
+    computed_at, so it is taken once; a recommendation_log row keeps resolved_at, so it is taken while it is recent."""
+    checked_later = ("""EXISTS (SELECT 1 FROM intraday_day_check k WHERE k.symbol = t.symbol
+                         AND k.trade_date > CAST(t.signal_date AS date) AND k.trade_date <= {last} AND k.checked_at > {graded})""")
+    uni = [int(r[0]) for r in conn.execute("""
+        SELECT t.unified_signal_id FROM unified_signal_outcomes t
+        WHERE t.horizon_days = ? AND t.outcome IN ('WIN','LOSS','NEUTRAL','STOP_LOSS')
+          AND t.check_date >= CURRENT_DATE - 10 AND {}
+        ORDER BY t.check_date DESC, t.unified_signal_id DESC LIMIT ?
+    """.format(checked_later.format(last="t.check_date", graded="t.computed_at")), (horizon_days, limit)).fetchall()]
+    rec = [] if horizon_days != 15 else [int(r[0]) for r in conn.execute("""
+        SELECT t.id FROM recommendation_log t
+        WHERE t.outcome IN ('WIN','LOSS','NEUTRAL') AND t.resolved_at >= CURRENT_TIMESTAMP - INTERVAL '7 days' AND {}
+        ORDER BY t.resolved_at DESC, t.id DESC LIMIT ?
+    """.format(checked_later.format(last="CAST(t.resolved_at AS date)", graded="t.resolved_at")), (limit,)).fetchall()]
+    if uni:
+        _resolve_unified_batch(conn, horizon_days=horizon_days, dry_run=dry_run, keys=uni)
+    if rec:
+        resolve_recommendation_log(conn, horizon_days=horizon_days, dry_run=dry_run, keys=rec)
+    print(f"[OutcomeResolver] Graded again on bars checked since: {len(uni)} unified, {len(rec)} recommendation_log.")
+    return {'unified': len(uni), 'recommendation_log': len(rec)}
+
+
 def run(horizon_days: int = 1, dry_run: bool = False):
     conn = connect()
     try:
@@ -1821,6 +1859,7 @@ def run(horizon_days: int = 1, dry_run: bool = False):
         resolve_unified_outcomes(conn, horizon_days=horizon_days, dry_run=dry_run)
         resolve_recommendation_log(conn, horizon_days=horizon_days, dry_run=dry_run)
         resolve_dl_predictions(conn, dry_run=dry_run)
+        regrade_rechecked(conn, horizon_days, dry_run=dry_run)
         # AF-20261001-01: sweep every horizon present in the tables, not just the one this
         # run() was invoked with — a horizon no call site passes (h7 confluence, h3, h30, ...)
         # was previously never expired, so its stale PENDING rows accumulated forever.
