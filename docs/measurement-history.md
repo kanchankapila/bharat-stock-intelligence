@@ -4688,3 +4688,12 @@ Pre-registered: `docs/audits/2026-12-27-all-memberships-preregistration.md`. Wal
 independent, LOW-DATA). IC +0.0253 with the 3-day window, +0.0248 with all memberships, +0.0242 without ET; paired differences
 -0.0004 (t -0.34) and -0.0011 (t -0.78). Not eligible, so no retrain or history rewrite. Out of sample the current
 design's IC is not distinguishable from zero (t 0.99) and its top decile loses 0.31% per 5 sessions net of 0.50%.
+
+#### 2026-12-27 — the ML mute gate: live ML order is weakly positive per date, the mute stays for now (AF-20261227-25)
+
+The ranker has shrunk `ml_score` to a flat 50 in every list since at least 2026-11-20, because a calibration slope pooled over
+all dates is negative (global -0.14). Live `win_probability` stamped before the next open, 2026-08-17 to 12-17, Rs 5 cr or more a
+day: per-date rank IC at 5 sessions +0.053 (t 3.18, 82 dates, 16.4 independent: LOW-DATA); top tenth +0.37% before costs, so no
+trade on its own. Replaying the list with the ML order left in (77 sessions): IC +0.0497 against +0.0432, difference +0.0065
+(t 0.97); top 50 after costs +0.08% against -0.06% per 5 sessions, difference +0.14% (t 1.05). Not evidence for a change.
+Forward test from 2026-12-28, rule frozen in `docs/audits/2026-12-27-ml-mute-gate-preregistration.md`.
