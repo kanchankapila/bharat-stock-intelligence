@@ -504,7 +504,9 @@ def fetch_price_shockers(con) -> None:
     url = "https://api.moneycontrol.com/mcapi/v1/earnings/price-shockers?limit=10000&page=1"
     data = _get(url)
     if not data:
-        print("[EarningsFetcher] Shockers: no data returned")
+        print("[EarningsFetcher] Shockers: no data returned", file=sys.stderr if data is None else sys.stdout)
+        # As in fetch_earnings_dates: the flag comes from the stored list, so a timeout must not blank the day.
+        _backfill_shockers(con)
         return
 
     items = data.get("list") or []

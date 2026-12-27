@@ -2889,7 +2889,7 @@ const nseStocksSeedData: NSEStock[] = [
     "name": "Bosch Limited",
     "sector": "Consumer Discretionary",
     "industry": "Automotive Components",
-    "isin": "INE323A01026",
+    "isin": "INE323A01034",
     "listing_date": "1991-08-13"
   },
   {

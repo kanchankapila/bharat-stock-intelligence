@@ -212,3 +212,38 @@ def test_a_declared_demerger_uses_the_ex_date_open_as_its_factor(conn, declared)
 def simulate_small():
     from bharat_alpha.sim import simulate
     return simulate(n_stocks=6, n_days=40, seed=13)
+
+
+def test_a_split_and_a_bonus_on_one_ex_date_are_applied_together(conn):
+    # Live BOSCHLTD 2026-12-23: 10-to-2 split and 3:1 bonus, 54,735 to 3,270. Neither ratio alone matched the
+    # move, so the bar was flagged and the panel kept a -95% day.
+    from bharat_alpha.ingest.base import run_connector
+    from bharat_alpha.ingest.sources.nse_bhavcopy import NseBhavcopy
+    from bharat_alpha.ingest.sources.nse_pr import NsePrBundle
+    from bharat_alpha.marketdata import derive_adjustments, flag_suspect_bars, load_panel
+    from bharat_alpha.quality.checks import check_adjustments
+    from bharat_alpha.sim import simulate
+
+    sim = simulate(n_stocks=6, n_days=40, seed=13)
+    for d in sim.dates:
+        run_connector(conn, NseBhavcopy(), d, raw=sim.bhavcopies[d])
+    day = sim.dates[25]
+    with conn.cursor() as cur:
+        cur.execute("""SELECT s.symbol, s.instrument_id FROM alpha.symbol_history s WHERE s.valid_to IS NULL
+                       AND s.symbol <> %s ORDER BY 1 LIMIT 1""", (sim.events["split"][0],))
+        sym, iid = cur.fetchone()
+        cur.execute("""UPDATE alpha.daily_bar SET open = open * 0.05, high = high * 0.05, low = low * 0.05,
+                       close = close * 0.05, vwap = vwap * 0.05,
+                       prev_close = CASE WHEN trade_date = %s THEN prev_close ELSE prev_close * 0.05 END
+                       WHERE instrument_id = %s AND trade_date >= %s""", (day, iid, day))
+    assert run_connector(conn, NsePrBundle(), day, raw=bc([(sym, day, "FVSPLT FRM RS 10 TO RS 2"),
+                                                           (sym, day, "BONUS 3:1")]))[0] == "success"
+    flag_suspect_bars(conn)
+    derive_adjustments(conn)
+    conn.commit()
+    with conn.cursor() as cur:
+        cur.execute("SELECT factor::float8 FROM alpha.adjustment WHERE instrument_id = %s AND ex_date = %s", (iid, day))
+        assert cur.fetchall() == [(pytest.approx(0.05),)]
+    assert load_panel(conn, sim.dates[0], sim.dates[-1]).close[iid].ffill().pct_change().abs().max() < 0.3
+    res = {r.check_id: r for r in check_adjustments(conn, sim.dates[-1])}["adjustments:vs_exchange"]
+    assert sym and f"iid {iid} " not in res.detail
