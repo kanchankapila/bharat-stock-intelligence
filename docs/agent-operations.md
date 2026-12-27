@@ -57,6 +57,19 @@ rewrite with its own README; the live app does not import it and it is not yet s
 changes nothing a user sees. The earlier `greenfield/` and `bharatquant/` rebuilds were removed 2026-10-03
 (never wired in); a reference to either is stale and the code is in git history.
 
+### Repairing a lost session
+
+The watchdog sends "Last session's jobs were lost" on a weekend or market holiday when a critical weekday job has no
+success for the last session. Nothing retries it: the weekend rule skips the make-up run.
+
+1. Do not requeue the jobs. On a closed day a queued run stamps rows with today's date (AF-20261205-02).
+2. Check that no training or repair is running. If only one job is named, run that job's script alone, with the date pinned as in step 3.
+3. If `ml-daily-ops` never ran, copy `research/out/friday-rerun-20261220/rerun_1218.py` (kept on the production PC, not in git)
+   and set `DAY` and `GRID`. It pins `LOGICAL_TRADING_DATE`, writes rollback files first and ends with the ranker.
+4. Scoring skips rows that already have a probability. After repairing features, rescore the date with
+   `research/out/friday-rerun-20261205/rescore_1204.py` as the pattern.
+5. Read the rows back for that date; an exit code of 0 is not proof.
+
 ### macOS development box (AF-20261207-06)
 
 The selected deployment host is Windows and CI is Linux; these are development notes, not Windows qualification.

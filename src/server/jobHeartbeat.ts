@@ -652,6 +652,39 @@ export function computeCronLateness(
 }
 
 /**
+ * Critical weekday jobs with no success for the last session, asked on a weekend or market holiday.
+ * getLateJobs is silent then (the job is not due today) and by the next session it judges the new slot,
+ * so a Friday lost to an outage was never reported. shouldSkipOnTradingHoliday also skips its retry.
+ */
+export async function getLostSessionJobs(now: Date = new Date()): Promise<Array<{
+  job: string; label: string; expectedAt: Date; ran: boolean;
+}>> {
+  try {
+    await ensureTable();
+    const sessions = await getRecentTradingSessions(now);
+    if (istIsWeekday(now.getTime()) && !isDeliberatelyIdleOccurrence(now, sessions)) return [];
+    const rows = await dbAll('SELECT job_name, last_success_at, last_run_at FROM job_heartbeat') as Array<{
+      job_name: string; last_success_at: number | null; last_run_at: number | null }>;
+    const byName = new Map(rows.map(r => [r.job_name, r]));
+    const lost: Array<{ job: string; label: string; expectedAt: Date; ran: boolean }> = [];
+    for (const entry of JOB_REGISTRY) {
+      const row = byName.get(entry.jobName);
+      if (!entry.critical || !entry.cronPattern || !row || !patternsAreWeekdayOnly([entry.cronPattern])) continue;
+      const slots = CronExpressionParser.parse(entry.cronPattern, { currentDate: now, tz: 'Etc/UTC' });
+      let expectedAt = slots.prev().toDate();
+      while (isDeliberatelyIdleOccurrence(expectedAt, sessions)) expectedAt = slots.prev().toDate();
+      if (now.getTime() < expectedAt.getTime() + entry.graceMinutes * 60_000) continue;
+      if ((row.last_success_at ?? 0) >= expectedAt.getTime()) continue;
+      lost.push({ job: entry.jobName, label: entry.label, expectedAt, ran: (row.last_run_at ?? 0) >= expectedAt.getTime() });
+    }
+    return lost;
+  } catch (error) {
+    console.error('[HEARTBEAT] getLostSessionJobs failed:', error);
+    return [];
+  }
+}
+
+/**
  * Cron-aware lateness check for JOB_REGISTRY entries. A job is "late" when today's most
  * recent expected fire time (per its cron/every schedule) plus its grace period has
  * passed, and no success has been recorded since that fire time. Event-driven entries
