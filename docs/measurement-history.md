@@ -4671,3 +4671,20 @@ apply unless a half reads t <= -2. **Both changes failed it and were applied by 
 | Word-pattern sign in the conviction score (display only) | -0.0065 | -0.0128 | -0.0063, t -3.77 | -0.0087, t -3.24 |
 
 The applied list has 102 labels; the other 59 are intraday lists or ids without memberships in that period, and were not in this test.
+
+#### 2026-12-27 — retired on wrong data? The check, and broker Buy calls regraded (AF-20261227-23)
+
+Pre-registered: `docs/audits/2026-12-27-retired-models-retest-preregistration.md`. `cs_ranker` was unscheduled on 2026-08-31 as
+"CV AUC 0.176, worse than random"; the figure is a held-out rank correlation, where 0 is chance. The BiLSTM and the
+live-screener model were judged on inputs corrected since. All three are to be retested; no result yet.
+
+MoneyControl broker Buy calls, one row per call (`research/out/retired-retest-20261227/broker_calls.py`): 1,179 calls, 33 entry
+weeks, 7.8 independent periods. Weekly 20-session excess -0.07% before costs (t -0.10), -0.57% after (t -0.85): LOW-DATA, no edge.
+This withdraws the -1.22% (t -2.6) of 2026-10-26, which counted one call under several brokers (AF-20261226-01).
+
+#### 2026-12-27 — the ensemble trained on every open screener membership: no gain (AF-20261106-04)
+
+Pre-registered: `docs/audits/2026-12-27-all-memberships-preregistration.md`. Walk-forward, 5 blocks, 57 test sessions (11.4
+independent, LOW-DATA). IC +0.0253 with the 3-day window, +0.0248 with all memberships, +0.0242 without ET; paired differences
+-0.0004 (t -0.34) and -0.0011 (t -0.78). Not eligible, so no retrain or history rewrite. Out of sample the current
+design's IC is not distinguishable from zero (t 0.99) and its top decile loses 0.31% per 5 sessions net of 0.50%.

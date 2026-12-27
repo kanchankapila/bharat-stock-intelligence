@@ -140,7 +140,7 @@ def main() -> None:
                 print(f"block {i + 1}/{BLOCKS} {a}..{b} {arm} trained on {int(train.sum())}", flush=True)
             return got.groupby(["symbol", "date"], as_index=False)[list(ARMS)].mean()
         preds.append(cached(f"pred{i}", fit_block))
-    res = grade(pd.concat(preds, ignore_index=True), forward_returns(conn))
+    res = grade(pd.concat(preds, ignore_index=True), forward_returns(connect()))  # a connection opened hours ago may be gone
     (out / "result.json").write_text(json.dumps(res, indent=1))
     print(json.dumps(res, indent=1))
 

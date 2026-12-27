@@ -11,7 +11,7 @@
  "training_use": "caution",
  "scoring": {
   "verdict": "not_applicable",
-  "reason": "Graded 2026-10-26: BUY calls lose to the universe (20-session excess -1.22%, t -2.6)."
+  "reason": "Regraded 2026-12-27, one row per call: BUY calls match the universe over 20 sessions (excess -0.07%, t -0.10, LOW-DATA). No edge."
  },
  "caveats": [
   "Keyed by MC scId, not NSE symbol.",
