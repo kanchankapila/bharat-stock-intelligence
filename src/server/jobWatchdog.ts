@@ -12,6 +12,7 @@ import path from 'path';
 import { CronExpressionParser } from 'cron-parser';
 import {
   getLateJobs,
+  getLostSessionJobs,
   wasAlreadyAlerted,
   markAlerted,
   getRecentTradingSessions,
@@ -213,6 +214,23 @@ export async function checkAndAlertLateJobs(now: Date = new Date()): Promise<voi
     await telegramService.sendMarkdownMessage(text);
     await markAlerted(item.job, item.expectedAt.getTime());
   }
+}
+
+/** One message on a closed day naming what the last session lost: nothing retries it before the next session. */
+export async function checkAndAlertLostSession(now: Date = new Date()): Promise<void> {
+  if (schedulerIsPaused()) return;
+  const lost = [];
+  for (const j of await getLostSessionJobs(now)) {
+    if (!(await wasAlreadyAlerted(j.job, j.expectedAt))) lost.push(j);
+  }
+  if (!lost.length) return;
+  const text = [
+    `⚠️ *Last session's jobs were lost* (${istDateStr(lost[0].expectedAt.getTime())})`,
+    ...lost.map(j => `• \`${sanitizeMarkdown(j.label)}\`: ${j.ran ? 'ran but failed' : 'did not run'}`),
+    'They are not retried while the market is closed. Repair before the next session: "Repairing a lost session" in `docs/agent-operations.md`.',
+  ].join('\n');
+  if (!(await telegramService.sendMarkdownMessage(text))) return;
+  for (const j of lost) await markAlerted(j.job, j.expectedAt.getTime());
 }
 
 /**
@@ -593,6 +611,11 @@ export function startJobWatchdog(): void {
       await checkAndAlertLateJobs();
     } catch (err) {
       console.error('[WATCHDOG] checkAndAlertLateJobs failed:', (err as Error).message);
+    }
+    try {
+      await checkAndAlertLostSession();
+    } catch (err) {
+      console.error('[WATCHDOG] checkAndAlertLostSession failed:', (err as Error).message);
     }
     try {
       await checkAndAlertStaleScripts();

@@ -4,12 +4,13 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 // inside a factory must itself be created via vi.hoisted() (or be "mock"-prefixed and
 // still hit ordering edge cases with multiple mocks) — see https://vitest.dev/api/vi.html#vi-hoisted
 const {
-  mockSend, mockGetLateJobs, mockWasAlreadyAlerted, mockMarkAlerted, mockGetSystemStatus,
+  mockSend, mockGetLateJobs, mockGetLostSessionJobs, mockWasAlreadyAlerted, mockMarkAlerted, mockGetSystemStatus,
   mockDbGet, mockDbRun, mockDbAll, mockRunDataQualityChecks, mockGetLatestDataQualityResults,
   mockReadFileSync, mockIsDeliberatelyIdleOccurrence,
 } = vi.hoisted(() => ({
   mockSend: vi.fn(async (_text: string) => true),
   mockGetLateJobs: vi.fn(),
+  mockGetLostSessionJobs: vi.fn(),
   mockWasAlreadyAlerted: vi.fn(),
   mockMarkAlerted: vi.fn(),
   mockGetSystemStatus: vi.fn(async () => []),
@@ -39,6 +40,7 @@ vi.mock('../jobHeartbeat', async () => {
   return {
     ...actual,
     getLateJobs: mockGetLateJobs,
+    getLostSessionJobs: mockGetLostSessionJobs,
     wasAlreadyAlerted: mockWasAlreadyAlerted,
     markAlerted: mockMarkAlerted,
     getRecentTradingSessions: vi.fn(async () => null),
@@ -71,7 +73,7 @@ vi.mock('../dataQualityChecks', () => ({
   getLatestDataQualityResults: mockGetLatestDataQualityResults,
 }));
 
-import { checkAndAlertLateJobs, buildDailyDigest, checkAndAlertStaleScripts, checkAndAlertDataQuality, collapsePendingRunSheet } from '../jobWatchdog';
+import { checkAndAlertLateJobs, checkAndAlertLostSession, buildDailyDigest, checkAndAlertStaleScripts, checkAndAlertDataQuality, collapsePendingRunSheet } from '../jobWatchdog';
 
 describe('checkAndAlertLateJobs', () => {
   beforeEach(() => {
@@ -104,6 +106,37 @@ describe('checkAndAlertLateJobs', () => {
       { job: 'noncritical-job', label: 'Noncritical Job', expectedAt: new Date('2026-07-02T11:00:00Z'), hoursLate: 1, lastError: null },
     ]);
     await checkAndAlertLateJobs(new Date('2026-07-02T13:00:00Z'));
+    expect(mockSend).not.toHaveBeenCalled();
+  });
+});
+
+describe('checkAndAlertLostSession', () => {
+  const lost = (job: string, ran = false) => ({ job, label: job, expectedAt: new Date('2026-07-03T10:00:00Z'), ran });
+  beforeEach(() => { vi.clearAllMocks(); mockWasAlreadyAlerted.mockResolvedValue(false); });
+
+  it('sends one message for all lost jobs, with the repair steps, and marks each', async () => {
+    mockGetLostSessionJobs.mockResolvedValue([lost('job-a'), lost('job-b', true)]);
+    await checkAndAlertLostSession(new Date('2026-07-04T03:00:00Z'));
+    expect(mockSend).toHaveBeenCalledTimes(1);
+    const text = mockSend.mock.calls[0][0];
+    expect(text).toContain('2026-07-03');
+    expect(text).toMatch(/job-a.*did not run/);
+    expect(text).toMatch(/job-b.*failed/);
+    expect(text).toContain('docs/agent-operations.md');
+    expect(mockMarkAlerted).toHaveBeenCalledTimes(2);
+  });
+
+  it('leaves a job unmarked when Telegram did not take the message, so the next poll retries', async () => {
+    mockGetLostSessionJobs.mockResolvedValue([lost('job-a')]);
+    mockSend.mockResolvedValueOnce(false);
+    await checkAndAlertLostSession(new Date('2026-07-04T03:00:00Z'));
+    expect(mockMarkAlerted).not.toHaveBeenCalled();
+  });
+
+  it('does not repeat an alert already sent on Friday night', async () => {
+    mockGetLostSessionJobs.mockResolvedValue([lost('job-a')]);
+    mockWasAlreadyAlerted.mockResolvedValue(true);
+    await checkAndAlertLostSession(new Date('2026-07-04T03:00:00Z'));
     expect(mockSend).not.toHaveBeenCalled();
   });
 });

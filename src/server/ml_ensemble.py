@@ -160,13 +160,13 @@ def build_features(df: pd.DataFrame) -> pd.DataFrame:
         if isinstance(s, pd.DataFrame):
             s = s.iloc[:, 0]
         try:
-            return pd.to_numeric(s, errors='coerce').fillna(default)
+            return pd.to_numeric(s, errors='coerce').replace([np.inf, -np.inf], np.nan).fillna(default)
         except TypeError:
             # Bad join produced object cells (nested arrays, etc.) — flatten element-wise
             return pd.to_numeric(
                 s.apply(lambda x: x.item() if hasattr(x, 'item') else (x[0] if hasattr(x, '__len__') else x)),
                 errors='coerce',
-            ).fillna(default)
+            ).replace([np.inf, -np.inf], np.nan).fillna(default)
 
     feat['signal_score']  = num('signal_score', 5)
     feat['rsi']           = num('rsi', 50)

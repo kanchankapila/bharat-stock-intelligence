@@ -12,6 +12,7 @@ touches a row whose stored fields still equal the ones written to the rollback C
     python scripts/repair/regrade_unified_outcomes.py --grade-to backups/regrade.jsonl
     python scripts/repair/regrade_unified_outcomes.py --results backups/regrade.jsonl
     ... --apply --dump-path backups/uso_pre.dump --rollback-prefix backups/regrade_pre
+With --table recommendation_log it does the same for that table (resolved_at is kept).
 """
 from __future__ import annotations
 
@@ -31,6 +32,8 @@ import outcome_resolver as R  # noqa: E402
 
 FIELDS = UNI_FIELDS + [("exit_time", 14, "t")]
 KEYS = ["id", "symbol", "signal_date", "horizon"]
+REC = "recommendation_log"                         # stands where the horizon stands in a results file
+REC_FIELDS = [("outcome", 0, "s"), ("actual_exit_price", 1, "n"), ("actual_return_pct", 2, "n")]
 OP_ROWS = 20000
 
 
@@ -79,7 +82,10 @@ def grade_chunk(conn, h, ids):
     R.simulate_exit, R._intraday_bars, R.query_one = simulate, watched(intra), watched(one)
     try:
         with contextlib.redirect_stdout(io.StringIO()):
-            R._resolve_unified_batch(conn, horizon_days=h, keys=ids, sink=sink)
+            if h == REC:
+                R.resolve_recommendation_log(conn, keys=ids, sink=sink)
+            else:
+                R._resolve_unified_batch(conn, horizon_days=h, keys=ids, sink=sink)
     finally:
         R.simulate_exit, R._intraday_bars, R.query_one = sim, intra, one
     if errors:
@@ -87,20 +93,27 @@ def grade_chunk(conn, h, ids):
     return sink
 
 
-def grade_to(conn, path, max_chunks=None):
+def graded_ids(conn, table):
+    """[(horizon, ids)] of the rows that hold a grade."""
+    if table == REC:
+        return [(REC, [int(r[0]) for r in conn.execute(
+            f"SELECT id FROM recommendation_log WHERE outcome IN {STORED_OUTCOMES} AND actual_return_pct IS NOT NULL "
+            "ORDER BY signal_date DESC, id").fetchall()])]
+    # Stop exits first: they are the rows the changed rule reaches, if the run is cut short.
+    return [(int(h), [int(r[0]) for r in conn.execute(
+        f"SELECT unified_signal_id FROM unified_signal_outcomes WHERE horizon_days = ? AND outcome IN {STORED_OUTCOMES} "
+        "AND return_pct IS NOT NULL ORDER BY CASE WHEN exit_reason IN ('STOP_LOSS','TRAILING_STOP') THEN 0 ELSE 1 END, "
+        "signal_date DESC, unified_signal_id", (int(h),)).fetchall()])
+        for (h,) in map(tuple, conn.execute("SELECT DISTINCT horizon_days FROM unified_signal_outcomes ORDER BY 1 DESC").fetchall())]
+
+
+def grade_to(conn, path, max_chunks=None, table=None):
     done = set()
     for h, ids, _ in read_results(path):
         done.update((h, i) for i in ids)
-    horizons = [r[0] for r in conn.execute(
-        "SELECT DISTINCT horizon_days FROM unified_signal_outcomes ORDER BY 1 DESC").fetchall()]
     with open(path, "a", encoding="utf-8") as f:
         f.write("\n")                                         # closes a line a crash cut short
-        for h in map(int, horizons):
-            # Stop exits first: they are the rows the changed rule reaches, if the run is cut short.
-            ids = [int(r[0]) for r in conn.execute(
-                f"SELECT unified_signal_id FROM unified_signal_outcomes WHERE horizon_days = ? AND outcome IN {STORED_OUTCOMES} "
-                "AND return_pct IS NOT NULL ORDER BY CASE WHEN exit_reason IN ('STOP_LOSS','TRAILING_STOP') THEN 0 ELSE 1 END, "
-                "signal_date DESC, unified_signal_id", (h,)).fetchall()]
+        for h, ids in graded_ids(conn, table):
             todo = [i for i in ids if (h, i) not in done]
             print(f"h={h}: {len(todo)} of {len(ids)} left to grade", flush=True)
             for i in range(0, len(todo), CHUNK):
@@ -123,6 +136,12 @@ def stored(conn, h, ids):
         "return_pct, exit_reason, intraday_max_return_pct, intraday_min_return_pct, exit_time::text "
         f"FROM unified_signal_outcomes WHERE horizon_days = ? AND outcome IN {STORED_OUTCOMES} "
         "AND unified_signal_id = ANY(CAST(? AS bigint[]))", (h, ids)).fetchall()}
+
+
+def stat_lines(stats, name):
+    return [f"{name.format(k)}: {s[0]} rows; stored -> old rule on today's prices -> new rule: wins "
+            + " -> ".join(f"{100 * w / s[0]:.2f}%" for w in s[1:4]) + ", average "
+            + " -> ".join(f"{a / s[0]:+.3f}%" for a in s[4:]) for k, s in sorted(stats.items())]
 
 
 def plan(conn, path, rollback_prefix=None, horizon=None):
@@ -161,9 +180,7 @@ def plan(conn, path, rollback_prefix=None, horizon=None):
             if o["outcome"] != n[8]:
                 flips[(o["outcome"], n[8])] += 1
     notes = [f"{k}: {v}" for k, v in sorted(cnt.items())]
-    notes += [f"h{h} {d}: {s[0]} rows; stored -> old rule on today's prices -> new rule: wins "
-              + " -> ".join(f"{100 * w / s[0]:.2f}%" for w in s[1:4]) + ", average "
-              + " -> ".join(f"{a / s[0]:+.3f}%" for a in s[4:]) for (h, d), s in sorted(stats.items())]
+    notes += stat_lines(stats, "h{0[0]} {0[1]}")
     notes.append(f"outcome changes: {sum(flips.values())} {dict(flips) or ''}")
     if rollback_prefix and upd:
         out = f"{rollback_prefix}_unified_signal_outcomes.csv"
@@ -176,11 +193,48 @@ def plan(conn, path, rollback_prefix=None, horizon=None):
             for part in (upd[i:i + OP_ROWS] for i in range(0, len(upd), OP_ROWS))], notes
 
 
+def plan_rec(conn, path, rollback_prefix=None):
+    names = ["id", "symbol", "signal_date", "horizon"] + [f[0] for f in REC_FIELDS]
+    upd, cnt, flips, stats = [], Counter(), Counter(), {}
+    for _, ids, rows in read_results(path):
+        new = {int(p[3]): p for p in rows}
+        for r in conn.execute(
+                "SELECT id, symbol, signal_date::text, horizon_days, outcome, actual_exit_price, actual_return_pct FROM recommendation_log "
+                f"WHERE outcome IN {STORED_OUTCOMES} AND actual_return_pct IS NOT NULL AND id = ANY(CAST(? AS bigint[]))", (ids,)).fetchall():
+            o = dict(zip(names, tuple(r)))
+            n = new.get(int(o["id"]))
+            if n is None or n[0] == "PENDING" or n[2] is None:
+                cnt["no new grade, left alone"] += 1
+                continue
+            s = stats.setdefault(o["horizon"], [0] * 7)
+            s[0] += 1
+            for j, v in enumerate((o["actual_return_pct"], n[2] - (n[4] - n[5]), n[2])):
+                s[1 + j] += v > 0
+                s[4 + j] += v
+            if row_same(REC_FIELDS, o, n):
+                cnt["unchanged"] += 1
+                continue
+            upd.append((o, n))
+            cnt["to update"] += 1
+            cnt["to update, stop rule changes the result"] += n[4] != n[5]
+            if o["outcome"] != n[0]:
+                flips[(o["outcome"], n[0])] += 1
+    notes = [f"{k}: {v}" for k, v in sorted(cnt.items()) if v] + stat_lines(stats, "h{}")
+    notes.append(f"outcome changes: {sum(flips.values())} {dict(flips) or ''}")
+    if rollback_prefix and upd:
+        out = f"{rollback_prefix}_{REC}.csv"
+        write_rollback(out, names, [[o[k] for k in names] for o, _ in upd])
+        notes.append(f"rollback CSV: {out} ({len(upd)} rows)")
+    return [_update_op(REC, REC, REC_FIELDS, None, "e.id = v.i", part, [("i", [o["id"] for o, _ in part], "bigint")])
+            for part in (upd[i:i + OP_ROWS] for i in range(0, len(upd), OP_ROWS))], notes
+
+
 def main(argv=None, conn=None) -> int:
     ap = parser(__doc__)
     ap.add_argument("--grade-to", help="grade into this JSON-lines file (no database write); re-run to resume")
     ap.add_argument("--results", help="a finished --grade-to file")
     ap.add_argument("--horizon", type=int, help="plan and apply this horizon only")
+    ap.add_argument("--table", choices=["unified_signal_outcomes", REC], default="unified_signal_outcomes")
     ap.add_argument("--max-chunks", type=int, help="stop --grade-to after this many chunks (a trial run)")
     ap.add_argument("--rollback-prefix", help="write the stored pre-state of every row to update (required with --apply)")
     args = ap.parse_args(argv)
@@ -194,11 +248,13 @@ def main(argv=None, conn=None) -> int:
             from db_compat import connect
             conn = connect()
         try:
-            grade_to(conn, args.grade_to, args.max_chunks)
+            grade_to(conn, args.grade_to, args.max_chunks, args.table)
         finally:
             if own:
                 conn.close()
         return 0
+    if args.table == REC:
+        return run(args, conn, lambda c: plan_rec(c, args.results, args.rollback_prefix))
     return run(args, conn, lambda c: plan(c, args.results, args.rollback_prefix, args.horizon))
 
 

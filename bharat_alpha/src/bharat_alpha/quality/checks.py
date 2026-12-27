@@ -17,6 +17,7 @@ import psycopg
 
 from bharat_alpha.db import read_df, upsert
 from bharat_alpha.ingest.registry import CONNECTORS
+from bharat_alpha.marketdata import DECLARED_FACTORS
 from bharat_alpha.timeutil import ist_now
 
 
@@ -67,12 +68,10 @@ def check_adjustments(conn: psycopg.Connection, as_of: dt.date) -> list[CheckRes
     that has traded must have a derived factor within ADJ_TOLERANCE, and a derived factor with no
     recorded action is flagged for review. Nothing to compare (no Bc data) is a warn, never a pass."""
     since = as_of - dt.timedelta(days=ADJ_LOOKBACK_DAYS)
-    ex = read_df(conn, """SELECT e.instrument_id, e.event_type, e.event_date,
-                                 (e.detail->>'expected_factor')::float8 AS expected, a.factor
-                          FROM alpha.corporate_event e
+    ex = read_df(conn, f"""SELECT e.instrument_id, e.event_type, e.event_date, e.factor AS expected, a.factor
+                          FROM {DECLARED_FACTORS} e
                           LEFT JOIN alpha.adjustment a ON a.instrument_id = e.instrument_id AND a.ex_date = e.event_date
-                          WHERE e.source = 'nse_pr_bc' AND e.detail->>'expected_factor' IS NOT NULL
-                            AND e.event_date BETWEEN %s AND %s
+                          WHERE e.event_date BETWEEN %s AND %s
                             AND EXISTS (SELECT 1 FROM alpha.daily_bar b
                                         WHERE b.instrument_id = e.instrument_id AND b.trade_date = e.event_date)""",
                  (since, as_of))

@@ -33,6 +33,15 @@ MISSING_SESSION_MIN_NAMES = 10   # keeps a tiny universe's two real actions from
 
 log = logging.getLogger(__name__)
 
+# The exchange's declared ratio per ex-date. A split and a bonus on one day move the price by their product
+# (BOSCHLTD 2026-12-23: 0.2 x 0.25), so neither ratio may be compared with the price on its own.
+DECLARED_FACTORS = """(
+    SELECT instrument_id, event_date, EXP(SUM(LN((detail->>'expected_factor')::float8))) AS factor,
+           STRING_AGG(event_type, '+' ORDER BY event_type) AS event_type
+      FROM alpha.corporate_event
+     WHERE source = 'nse_pr_bc' AND (detail->>'expected_factor')::float8 > 0
+     GROUP BY 1, 2)"""
+
 
 def derive_adjustments(conn: psycopg.Connection, start: dt.date | None = None) -> int:
     q = """
@@ -93,10 +102,9 @@ def derive_adjustments(conn: psycopg.Connection, start: dt.date | None = None) -
     # is on the new basis. Do not trust the announcement alone: require a non-suspect ex-date
     # bar whose raw close/previous-close gap agrees with the official unambiguous split/bonus
     # factor. This preserves the negative case where a declared action did not affect prices.
-    event_df = read_df(conn, """
-        SELECT e.instrument_id, e.event_date,
-               (e.detail->>'expected_factor')::float8 AS factor
-          FROM alpha.corporate_event e
+    event_df = read_df(conn, f"""
+        SELECT e.instrument_id, e.event_date, e.factor
+          FROM {DECLARED_FACTORS} e
           JOIN alpha.daily_bar b
             ON b.instrument_id = e.instrument_id AND b.trade_date = e.event_date
           JOIN LATERAL (
@@ -105,12 +113,10 @@ def derive_adjustments(conn: psycopg.Connection, start: dt.date | None = None) -
              WHERE p.instrument_id = e.instrument_id AND p.trade_date < e.event_date
              ORDER BY p.trade_date DESC LIMIT 1
           ) prev ON true
-         WHERE e.source = 'nse_pr_bc'
-           AND e.detail->>'expected_factor' IS NOT NULL
-           AND (%(start)s::date IS NULL OR e.event_date >= %(start)s::date)
+         WHERE (%(start)s::date IS NULL OR e.event_date >= %(start)s::date)
            AND NOT b.is_suspect AND NOT prev.is_suspect
            AND b.close > 0 AND prev.close > 0
-           AND ABS((b.close / prev.close) / (e.detail->>'expected_factor')::float8 - 1) <= %(tol)s
+           AND ABS((b.close / prev.close) / e.factor - 1) <= %(tol)s
            AND NOT EXISTS (
              SELECT 1 FROM alpha.adjustment a
               WHERE a.instrument_id = e.instrument_id AND a.ex_date = e.event_date
@@ -149,7 +155,7 @@ def derive_adjustments(conn: psycopg.Connection, start: dt.date | None = None) -
 
 def flag_suspect_bars(conn: psycopg.Connection, start: dt.date | None = None) -> int:
     """Re-evaluates the flag on every bar from `start` (idempotent; clears stale flags too)."""
-    q = """
+    q = f"""
     UPDATE alpha.daily_bar b SET is_suspect = s.bad, suspect_reason = s.reason
     FROM (
       SELECT instrument_id, trade_date,
@@ -167,10 +173,11 @@ def flag_suspect_bars(conn: psycopg.Connection, start: dt.date | None = None) ->
             WHEN prev_close > 0 AND ABS(close / prev_close - 1) > %(mx)s AND NOT EXISTS (
                    SELECT 1 FROM alpha.corporate_event e
                     WHERE e.source = 'nse_pr_bc' AND e.instrument_id = bar.instrument_id
-                      AND e.event_date = bar.trade_date
-                      AND (e.event_type = 'demerger'
-                           OR (e.detail->>'expected_factor' IS NOT NULL
-                               AND ABS((bar.close / bar.prev_close) / (e.detail->>'expected_factor')::float8 - 1) <= %(tol)s))
+                      AND e.event_date = bar.trade_date AND e.event_type = 'demerger'
+                 ) AND NOT EXISTS (
+                   SELECT 1 FROM {DECLARED_FACTORS} e
+                    WHERE e.instrument_id = bar.instrument_id AND e.event_date = bar.trade_date
+                      AND ABS((bar.close / bar.prev_close) / e.factor - 1) <= %(tol)s
                  ) THEN 'implausible_move'
             ELSE NULL
           END AS reason
