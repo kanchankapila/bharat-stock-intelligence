@@ -4697,3 +4697,10 @@ day: per-date rank IC at 5 sessions +0.053 (t 3.18, 82 dates, 16.4 independent: 
 trade on its own. Replaying the list with the ML order left in (77 sessions): IC +0.0497 against +0.0432, difference +0.0065
 (t 0.97); top 50 after costs +0.08% against -0.06% per 5 sessions, difference +0.14% (t 1.05). Not evidence for a change.
 Forward test from 2026-12-28, rule frozen in `docs/audits/2026-12-27-ml-mute-gate-preregistration.md`.
+
+#### 2026-12-27 — two more retests on corrected data: `cs_ranker` interim and the 2026-11-26 intraday signals (AF-20261227-23)
+
+- `cs_ranker`, walk-forward, 94 sessions (18.8 independent, LOW-DATA): rank IC +0.0104 (t 0.54), shuffled-label control +0.0129.
+  No sign of an edge; verdict at 100 sessions.
+- Intraday open signals H1 to H6 over the original 103 sessions on repaired 15-minute bars: every one still loses after costs.
+  The H5 row of the 2026-11-26 table (VWAP deviation at 10:15, IC -0.083, t -4.0) is withdrawn: it reads +0.020 (t 1.9) now.
