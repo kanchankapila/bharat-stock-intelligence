@@ -93,6 +93,16 @@ def test_recommendation_log_keeps_the_day_it_closed(conn):
     assert _rec(conn, 'REC') == ('LOSS', closed)
 
 
+def test_recommendation_log_waits_out_a_long_weekend(conn):
+    """Graded on Thursday evening, checked and run again only on Tuesday."""
+    _graded(conn, 'HOL', AFTER)
+    conn.execute("UPDATE recommendation_log SET resolved_at = ?", ((NOW - datetime.timedelta(days=5)).isoformat(),))
+    conn.execute("UPDATE intraday_day_check SET trade_date = ?", ((NOW.date() - datetime.timedelta(days=5)).isoformat(),))
+    conn.execute("UPDATE recommendation_log SET signal_date = ?", ((NOW.date() - datetime.timedelta(days=7)).isoformat(),))
+    conn.commit()
+    assert R.regrade_rechecked(conn, 15)['recommendation_log'] == 1
+
+
 def test_dry_run_writes_nothing(conn):
     _graded(conn, 'DRY', AFTER)
     R.regrade_rechecked(conn, 1, dry_run=True)

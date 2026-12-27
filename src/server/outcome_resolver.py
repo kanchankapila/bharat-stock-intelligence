@@ -1841,7 +1841,7 @@ def regrade_rechecked(conn: ConnWrapper, horizon_days: int, dry_run: bool = Fals
     """.format(checked_later.format(last="t.check_date", graded="t.computed_at")), (horizon_days, limit)).fetchall()]
     rec = [] if horizon_days != 15 else [int(r[0]) for r in conn.execute("""
         SELECT t.id FROM recommendation_log t
-        WHERE t.outcome IN ('WIN','LOSS','NEUTRAL') AND t.resolved_at >= CURRENT_TIMESTAMP - INTERVAL '4 days' AND {}
+        WHERE t.outcome IN ('WIN','LOSS','NEUTRAL') AND t.resolved_at >= CURRENT_TIMESTAMP - INTERVAL '7 days' AND {}
         ORDER BY t.resolved_at DESC, t.id DESC LIMIT ?
     """.format(checked_later.format(last="CAST(t.resolved_at AS date)", graded="t.resolved_at")), (limit,)).fetchall()]
     if uni:
