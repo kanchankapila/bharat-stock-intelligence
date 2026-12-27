@@ -35831,7 +35831,8 @@ const stockData: StockMapping[] = [
     "isin": "INE217S01014",
     "symbol": "APOORVA",
     "stockid": "",
-    "companyid": ""
+    "companyid": "",
+    "cocode": 54748
   },
   {
     "name": "Hero Motors Limited",
@@ -35841,7 +35842,8 @@ const stockData: StockMapping[] = [
     "isin": "INE012G01022",
     "symbol": "HEROMOTORS",
     "stockid": "",
-    "companyid": ""
+    "companyid": "",
+    "cocode": 25458
   },
   {
     "name": "Jindal Supreme (India) Limited",
@@ -35851,7 +35853,8 @@ const stockData: StockMapping[] = [
     "isin": "INE1DLO01028",
     "symbol": "JSIPL",
     "stockid": "",
-    "companyid": ""
+    "companyid": "",
+    "cocode": 96165
   },
   {
     "name": "Sonaselection India Limited",
@@ -35861,7 +35864,8 @@ const stockData: StockMapping[] = [
     "isin": "INE0LLZ01011",
     "symbol": "SONA",
     "stockid": "",
-    "companyid": ""
+    "companyid": "",
+    "cocode": 96172
   },
   {
     "name": "SS Retail Limited",
@@ -35871,7 +35875,8 @@ const stockData: StockMapping[] = [
     "isin": "INE1EQW01028",
     "symbol": "SSRETAIL",
     "stockid": "",
-    "companyid": ""
+    "companyid": "",
+    "cocode": 96372
   }
 ];
 
