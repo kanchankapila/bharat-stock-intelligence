@@ -889,7 +889,7 @@ const stockData: StockMapping[] = [
     "mcsymbol": "MIC",
     "tlid": "214",
     "tlname": "bosch-ltd",
-    "isin": "INE323A01026",
+    "isin": "INE323A01034",
     "symbol": "BOSCHLTD",
     "stockid": "180260",
     "companyid": "11911",
@@ -35822,6 +35822,56 @@ const stockData: StockMapping[] = [
     "stockid": "",
     "companyid": "",
     "cocode": 96379
+  },
+  {
+    "name": "Apoorva Leasing Finance and Investment Company Limited",
+    "mcsymbol": "ALF04",
+    "tlid": "",
+    "tlname": "",
+    "isin": "INE217S01014",
+    "symbol": "APOORVA",
+    "stockid": "",
+    "companyid": ""
+  },
+  {
+    "name": "Hero Motors Limited",
+    "mcsymbol": "HML03",
+    "tlid": "",
+    "tlname": "",
+    "isin": "INE012G01022",
+    "symbol": "HEROMOTORS",
+    "stockid": "",
+    "companyid": ""
+  },
+  {
+    "name": "Jindal Supreme (India) Limited",
+    "mcsymbol": "JSI01",
+    "tlid": "",
+    "tlname": "",
+    "isin": "INE1DLO01028",
+    "symbol": "JSIPL",
+    "stockid": "",
+    "companyid": ""
+  },
+  {
+    "name": "Sonaselection India Limited",
+    "mcsymbol": "SIL34",
+    "tlid": "",
+    "tlname": "",
+    "isin": "INE0LLZ01011",
+    "symbol": "SONA",
+    "stockid": "",
+    "companyid": ""
+  },
+  {
+    "name": "SS Retail Limited",
+    "mcsymbol": "SRL03",
+    "tlid": "",
+    "tlname": "",
+    "isin": "INE1EQW01028",
+    "symbol": "SSRETAIL",
+    "stockid": "",
+    "companyid": ""
   }
 ];
 
