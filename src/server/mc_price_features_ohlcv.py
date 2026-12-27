@@ -98,7 +98,7 @@ def compute_features(ohlcv: pd.DataFrame) -> pd.DataFrame:
 
     # Volume ratio: today's volume vs trailing 20-day average (excluding today).
     avg_vol20 = df["volume"].shift(1).rolling(20, min_periods=10).mean()
-    df["mc_vol_ratio"] = (df["volume"] / avg_vol20).round(3)
+    df["mc_vol_ratio"] = (df["volume"] / avg_vol20.where(avg_vol20 > 0)).round(3)
 
     return df[["date", "mc_ma30_dist_pct", "mc_ma50_dist_pct", "mc_ma150_dist_pct",
                "mc_ma200_dist_pct", "mc_3d_return", "mc_52w_high_dist_pct",

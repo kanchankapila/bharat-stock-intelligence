@@ -558,3 +558,12 @@ class TestDaysToFnoExpiryDateAware:
 
     def test_nat_stays_nan(self):
         assert np.isnan(self._dte([None])[0])
+
+
+def test_an_infinite_input_is_read_as_missing():
+    """2026-12-27 (AF-20261227-20): three index rows with mc_vol_ratio = inf stopped two weekly trainings."""
+    base = pd.DataFrame({'symbol': ['A', 'B'], 'signal_date': ['2026-12-18'] * 2, 'rsi': [55.0, 55.0]})
+    got = build_features(base.assign(mc_vol_ratio=[np.inf, 2.0], mc_ma50_dist_pct=[-np.inf, 1.0]))
+    want = build_features(base.assign(mc_vol_ratio=[np.nan, 2.0], mc_ma50_dist_pct=[np.nan, 1.0]))
+    assert not np.isinf(got.select_dtypes('number').to_numpy(dtype=float)).any()
+    pd.testing.assert_frame_equal(got, want)

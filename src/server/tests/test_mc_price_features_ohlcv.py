@@ -161,3 +161,9 @@ class TestSessionsWindow:
         # queues.ts calls the script with no arguments, so the default IS the nightly behaviour.
         dates, all_dates = self._run(monkeypatch, None)
         assert dates == all_dates[-10:]
+
+
+def test_volume_after_zero_volume_sessions_has_no_ratio():
+    """Index bars carry volume 0; one stray value divided by a zero average was stored as Infinity (AF-20261227-20)."""
+    out = compute_features(_ohlcv([100.0] * 30, [0.0] * 29 + [457_600.0]))
+    assert out["mc_vol_ratio"].isna().all()
