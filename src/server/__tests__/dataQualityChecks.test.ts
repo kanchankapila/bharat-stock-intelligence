@@ -1181,6 +1181,19 @@ describe('runDataQualityChecks (orchestration)', () => {
     expect(reads(), 'the pass expires after six hours').toBe(5);
   });
 
+  it('the sweep reuses a warning of the full-history price check, which a few open names keep on warn for weeks', async () => {
+    const { sql } = DATA_QUALITY_CHECKS.find(c => c.id === 'stock-closes-match-exchange-history')!;
+    const reads = () => vi.mocked(dbGet).mock.calls.filter(([q]) => q === sql).length;
+    const status = (rs: { id: string; status: string }[]) => rs.find(r => r.id === 'stock-closes-match-exchange-history')!.status;
+    vi.mocked(dbGet).mockClear();
+    mockRow.current = { compared: 10, wrong: 2, stocks: 1, examples: 'HHH 2' };
+    await runDataQualityChecks(new Date('2026-07-23T12:00:00Z'), { reuseRecentPasses: true });
+    expect(status(await runDataQualityChecks(new Date('2026-07-23T12:15:00Z'), { reuseRecentPasses: true }))).toBe('warn');
+    expect(reads()).toBe(1);
+    await runDataQualityChecks(new Date('2026-07-24T21:30:00Z'), { reuseRecentPasses: true });
+    expect(reads(), 'it expires like a pass').toBe(2);
+  });
+
   // AF-20261224-60: each of these read 100 MB or more in the 12:25 IST sweep of 2026-12-24.
   it('the sweep reuses a pass of every heavy non-critical check, and never of a critical one', async () => {
     const heavy = [

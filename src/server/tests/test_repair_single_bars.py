@@ -206,3 +206,40 @@ def test_adjusted_sweep_puts_the_official_bar_on_the_split_adjusted_scale(pg_con
         assert row('ADJ') == (*(round(v * 0.75, 4) for v in RAW[:4]), round(RAW[4] / 0.75))   # later factors only: 0.5 x 1.5
         assert row('MISFIT') == half
         assert row('SWEEP') == tuple(round(v, 4) for v in SNAP)                      # no factor: the plain sweep's job
+
+
+def test_adjusted_official_bars_need_a_confirmed_later_bar_and_no_unrecorded_rights_issue(pg_conn, dump, tmp_path):
+    """Whole stretches on a wrong scale (LICI May 2025 at twice it, MAHLIFE before its 2025 rights issue) were refused
+    for having a later factor. BHARTIARTL's bars before its 2021 rights issue are right and only the factor is missing."""
+    m = _load()
+    _seed(pg_conn)
+    pg_conn.execute("ALTER TABLE stock_ohlcv ADD COLUMN adjustment_basis TEXT")
+    pg_conn.execute("CREATE TABLE ohlcv_adjustment_factors (symbol TEXT, ex_date DATE, factor REAL)")
+    pg_conn.execute("CREATE TABLE stock_corporate_action_history (symbol TEXT, action_type TEXT, record_date DATE)")
+    days = [date(2026, 6, d) for d in (18, 19, 22)]
+    at = lambda k: tuple(v * k for v in RAW[:4]) + (round(RAW[4] / k),)
+    #            two listed bars, then the bar that anchors them, all as a multiple of the official bar
+    stored = {'SPLIT': (1.0, 0.98, 0.5), 'BADFACTOR': (1.0, 1.0, 0.7), 'RIGHTS': (0.98, 0.98, 1.0), 'QUARANT': (1.0, 1.0, 0.5)}
+    for sym, ks in stored.items():
+        for day, k in zip(days, ks):
+            pg_conn.execute("INSERT INTO stock_ohlcv VALUES (?,?,?,?,?,?,?,?,NULL,NULL)",
+                            (sym, day, *at(k), int(sym == 'QUARANT' and day != days[2])))
+            pg_conn.execute("INSERT INTO nse_universe_history VALUES (?,?,'SM',?,?,?,?,?)", (sym, day, *RAW))
+    pg_conn.execute("INSERT INTO nse_universe_history VALUES ('OTHER','2026-12-24','EQ',?,?,?,?,?)", RAW)   # NSE's newest session
+    pg_conn.execute("INSERT INTO ohlcv_adjustment_factors VALUES ('SPLIT','2026-07-01',0.5), ('SPLIT','2027-01-08',0.2), "
+                    "('BADFACTOR','2026-07-01',0.5), ('QUARANT','2026-07-01',0.5)")
+    pg_conn.execute("INSERT INTO stock_corporate_action_history VALUES ('RIGHTS','rights','2026-06-23'), ('SPLIT','rights','2026-07-01')")
+    pg_conn.commit()
+    listed = tmp_path / 'listed.csv'
+    listed.write_text('symbol,date\n' + ''.join(f'{s},{d}\n' for s in stored for d in days[:2]))
+    rows = lambda s: [tuple(round(v, 4) for v in r) for r in pg_conn.execute(
+        "SELECT open, high, low, close, volume FROM stock_ohlcv WHERE symbol=? ORDER BY date", (s,)).fetchall()]
+    before = {s: rows(s) for s in stored}
+    args = ['--official-bars', str(listed), '--adjusted']
+    assert m.main(args, conn=pg_conn) == 0
+    assert {s: rows(s) for s in stored} == before                                    # dry-run writes nothing
+    for _ in range(2):
+        assert m.main(args + ['--apply', '--dump-path', dump], conn=pg_conn) == 0
+        assert rows('SPLIT') == [tuple(round(v, 4) for v in at(0.5))] * 3            # the split of 2027 has not happened yet
+        assert {s: rows(s) for s in stored if s != 'SPLIT'} == {s: v for s, v in before.items() if s != 'SPLIT'}
+    assert m.adjusted_ops(pg_conn, [('SPLIT', str(days[0]))])[0] == []               # a second run changes nothing

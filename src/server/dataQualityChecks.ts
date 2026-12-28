@@ -58,6 +58,8 @@ export interface DataQualityCheck {
   /** For an invariant whose query reads whole tables: the 15-minute sweep reuses a pass younger than this
    *  instead of scanning again. Only a pass is reused, so a failure is still re-read every sweep. */
   reusePassForMs?: number;
+  /** Reuse a warning as well, for a scan whose known leftovers stay on warn for weeks. Never a failure. */
+  reuseWarning?: true;
   evaluate: (row: Record<string, any> | undefined, now: Date) => { status: DataQualityStatus; detail: string };
 }
 
@@ -3367,6 +3369,52 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
     },
   },
   {
+    // The check above looks back 30 days, so 28,750 closes in 83 stocks sat on a wrong scale since 2021 and surfaced one name at a
+    // time (AF-20261228-22). One percent, not a tenth: smaller old differences are part-day prints, not a scale.
+    id: 'stock-closes-match-exchange-history',
+    label: "stock_ohlcv closes are on NSE's scale since 2021 (splits, bonuses and rights allowed for)",
+    category: 'ohlcv',
+    critical: false,
+    reusePassForMs: 24 * 3_600_000,          // 20 s, 2.9M rows
+    reuseWarning: true,
+    sql: `WITH f AS (
+            SELECT symbol, ex_date, factor FROM ohlcv_adjustment_factors
+            WHERE factor > 0 AND ex_date <= (NOW() AT TIME ZONE 'Asia/Kolkata')::date
+          ), k AS (
+            SELECT symbol, COALESCE(LAG(ex_date) OVER (PARTITION BY symbol ORDER BY ex_date), DATE '1900-01-01') AS lo, ex_date AS hi,
+                   EXP(SUM(LN(factor)) OVER (PARTITION BY symbol ORDER BY ex_date DESC)) AS k
+            FROM f
+          ), x AS (
+            SELECT o.symbol, ABS(o.close / (u.close * COALESCE(k.k, 1)) - 1) > GREATEST(0.01, 0.011 / o.close)
+                   -- a stock traded in two series on one day is right when it matches either; looked up for the few misses only
+                   AND NOT EXISTS (SELECT 1 FROM nse_universe_history v WHERE v.symbol = o.symbol AND v.date = o.date AND v.series <> u.series
+                                   AND v.close > 0 AND ABS(o.close / (v.close * COALESCE(k.k, 1)) - 1) <= GREATEST(0.01, 0.011 / o.close)) AS off
+            FROM stock_ohlcv o
+            JOIN nse_universe_history u ON u.symbol = o.symbol AND u.date = o.date AND u.close > 0
+              AND u.series IN ('EQ', 'BE', 'BZ', 'SM', 'ST')
+            LEFT JOIN k ON k.symbol = o.symbol AND o.date >= k.lo AND o.date < k.hi
+            WHERE o.date >= DATE '2021-01-01' AND o.date < (NOW() AT TIME ZONE 'Asia/Kolkata')::date
+              AND o.close > 0 AND COALESCE(o.is_suspect, 0) = 0
+              AND NOT EXISTS (SELECT 1 FROM f t WHERE t.symbol = o.symbol AND t.ex_date = (NOW() AT TIME ZONE 'Asia/Kolkata')::date)
+          ), s AS (
+            SELECT symbol, COUNT(*) AS n, COUNT(*) FILTER (WHERE off) AS wrong FROM x GROUP BY symbol
+          )
+          SELECT SUM(n) AS compared, SUM(wrong) AS wrong, COUNT(*) FILTER (WHERE wrong > 0) AS stocks,
+                 STRING_AGG(symbol || ' ' || wrong, ', ' ORDER BY wrong DESC, symbol) FILTER (WHERE wrong > 0) AS examples FROM s`,
+    evaluate: (row) => {
+      const compared = Number(row?.compared) || 0;
+      const wrong = Number(row?.wrong) || 0;
+      if (!compared) return { status: 'warn', detail: 'no stock day is held by both tables, so nothing was compared' };
+      return {
+        status: wrong > 0 ? 'warn' : 'pass',
+        detail: wrong > 0
+          ? `${wrong} of ${compared} closes in ${Number(row?.stocks) || 0} stocks are over 1% off NSE's scale: ${String(row?.examples ?? '').slice(0, 300)}. ` +
+            `First find the action behind it: either the bars or the factor can be wrong. Bars: repair_single_bars.py --official-bars <list> --adjusted`
+          : `${compared} closes since 2021 are on NSE's scale`,
+      };
+    },
+  },
+  {
     // AF-20261228-07: 41,747,742 stood as a Nifty Smallcap close and LargeCap repeated one price for ten months.
     id: 'index-closes-are-prices',
     label: 'marketsmojo_index_history holds no jump over 25% that reverses and no price frozen for 5 sessions',
@@ -5572,7 +5620,7 @@ export const DQ_CHECK_CONCURRENCY = 2;
  *  page. A REAL outage still surfaces unchanged: after both retries the check keeps 'error'. */
 export const DQ_TRANSIENT_RETRY_DELAYS_MS = [5_000, 20_000];
 
-const recentPasses = new Map<string, { at: number; detail: string }>();
+const recentPasses = new Map<string, { at: number; status: DataQualityStatus; detail: string }>();
 
 /** Runs every registered check and persists the latest result per check_id. Each check is
  *  isolated — a query error becomes an 'error' status for that one check, not a thrown
@@ -5588,7 +5636,7 @@ export async function runDataQualityChecks(
     const recent = recentPasses.get(id);
     if (reuseRecentPasses && recent && check.reusePassForMs && now.getTime() - recent.at < check.reusePassForMs) {
       // Not persisted again: checked_at must keep saying when the query last ran.
-      return { id, label, category, critical, status: 'pass' as const, detail: recent.detail };
+      return { id, label, category, critical, status: recent.status, detail: recent.detail };
     }
     let outcome: { status: DataQualityStatus; detail: string };
     try {
@@ -5602,7 +5650,8 @@ export async function runDataQualityChecks(
     }
     await persistResult(check, outcome);
     await persistCheckHeartbeat(check.id, outcome.status, outcome.detail);
-    if (check.reusePassForMs && outcome.status === 'pass') recentPasses.set(id, { at: now.getTime(), detail: outcome.detail });
+    const reusable = outcome.status === 'pass' || (outcome.status === 'warn' && check.reuseWarning);
+    if (check.reusePassForMs && reusable) recentPasses.set(id, { at: now.getTime(), ...outcome });
     else recentPasses.delete(id);
     return { id, label, category, critical, ...outcome };
   });
