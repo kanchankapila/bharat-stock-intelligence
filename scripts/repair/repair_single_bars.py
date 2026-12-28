@@ -27,6 +27,11 @@
                                   rights issue: the whole official bar replaces ours (AF-20261221-12). A bar is
                                   refused when it is quarantined, more than 15% off, or has a split, bonus or
                                   adjustment factor dated after it, because its raw price is then on another basis.
+                                  With --adjusted the official bar is first put on the scale of the stock's later
+                                  factors and any size of error is accepted (LICI at twice its scale, MAHLIFE before a
+                                  rights issue). The proof is then the first later bar that is not listed: it must
+                                  already equal the official one on that scale. Refused too when a rights issue without
+                                  a stored factor lies between them, because then the bars are right, not the table.
 Quarantined bars are never swept.
 
     python scripts/repair/repair_single_bars.py --bhavcopy-bar GOLDIAM:2026-06-15 \\
@@ -149,6 +154,69 @@ def listed_ops(conn, listed):
     return ops, notes + [f"  refused, {why}: {len(v)} ({', '.join(v[:5])})" for why, v in sorted(refused.items())]
 
 
+_SCALE_TOL = 0.001
+_LISTED_BARS = """
+    SELECT o.symbol, o.date, o.open, o.high, o.low, o.close, o.volume, COALESCE(o.is_suspect, 0),
+           n.open, n.high, n.low, n.close, n.volume,
+           (SELECT exp(sum(ln(f.factor::float8))) FROM ohlcv_adjustment_factors f
+             WHERE f.symbol = o.symbol AND f.factor > 0 AND CAST(f.ex_date AS date) > o.date
+               AND CAST(f.ex_date AS date) <= (SELECT max(date) FROM nse_universe_history))
+      FROM stock_ohlcv o
+      LEFT JOIN (SELECT DISTINCT ON (symbol, date) * FROM nse_universe_history WHERE close > 0 AND symbol = ANY(?)
+                  ORDER BY symbol, date, (series = 'EQ') DESC) n ON n.symbol = o.symbol AND n.date = o.date
+     WHERE o.symbol = ANY(?) ORDER BY o.symbol, o.date DESC"""
+_UNRECORDED_RIGHTS = """
+    SELECT a.symbol, CAST(a.record_date AS date) FROM stock_corporate_action_history a
+     WHERE a.symbol = ANY(?) AND a.action_type ILIKE 'rights' AND a.record_date IS NOT NULL
+       AND NOT EXISTS (SELECT 1 FROM ohlcv_adjustment_factors f WHERE f.symbol = a.symbol
+                        AND CAST(f.ex_date AS date) BETWEEN CAST(a.record_date AS date) - 5 AND CAST(a.record_date AS date) + 5)"""
+_ADJ_VIEW = _FULL_VIEW.replace("CAST(? AS text[])", "CAST(? AS date[])")
+
+
+def adjusted_ops(conn, listed):
+    """--official-bars with --adjusted: whole official bars on the stock's adjusted scale, one UPDATE per stock."""
+    want, syms = set(listed), sorted({s for s, _ in listed})
+    rights = defaultdict(list)
+    for s, d in conn.execute(_UNRECORDED_RIGHTS, (syms,)).fetchall():
+        rights[s].append(_d(d))
+    fixes, refused, seen = defaultdict(list), defaultdict(list), set()
+    sym = anchor = None                              # anchor = (date, is it on the scale) of the last unlisted bar
+    for r in map(tuple, conn.execute(_LISTED_BARS, (syms, syms)).fetchall()):
+        if r[0] != sym:
+            sym, anchor = r[0], None
+        d, prod, raw = _d(r[1]), tuple(r[2:7]), tuple(r[8:13])
+        whole = all(v and v > 0 for v in raw[:4]) and raw[4] is not None
+        new = on_basis(raw, r[13] or 1.0) if whole else None
+        if (sym, d.isoformat()) not in want:
+            if new and prod[3] and not r[7]:
+                anchor = (d, abs(prod[3] / new[3] - 1) <= _SCALE_TOL)
+            continue
+        seen.add((sym, d.isoformat()))
+        why = ("no complete official bar" if not new else "quarantined" if r[7]
+               else "no later bar to confirm the scale" if anchor is None
+               else "the next bar is not on that scale" if not anchor[1]
+               else "a rights issue without a stored factor"
+               if any(d < x and (x - anchor[0]).days <= 5 for x in rights[sym]) else None)
+        if why is None and prod[4] == new[4] and all(a and abs(a / b - 1) < 1e-6 for a, b in zip(prod[:4], new)):
+            why = "already equal"
+        if why:
+            refused[why].append(f"{sym}:{d}")
+        else:
+            fixes[sym].append((new[0], d.isoformat(), *new[1:]))
+    if want - seen:
+        refused["no stored bar"] = [f"{s}:{d}" for s, d in sorted(want - seen)]
+    ops = []
+    for s in sorted(fixes):
+        cols, days = tuple([f[i] for f in fixes[s]] for i in range(6)), [f[1] for f in fixes[s]]
+        where = "o.symbol = ? AND o.date = v.s AND o.date BETWEEN ? AND ?"
+        ops.append(Op(f"stock_ohlcv[{s}]", "update", f"SELECT count(*) FROM stock_ohlcv o JOIN {_ADJ_VIEW} ON {where}",
+                      "UPDATE stock_ohlcv o SET open = v.op, high = v.h, low = v.l, close = v.c, volume = v.vol, "
+                      f"adjustment_basis = 'split_only' FROM {_ADJ_VIEW} WHERE {where}",
+                      (*cols, s, min(days), max(days))))
+    notes = [f"official bars on the adjusted scale: {sum(map(len, fixes.values()))} of {len(want)} listed bars to replace"]
+    return ops, notes + [f"  refused, {why}: {len(v)} ({', '.join(v[:5])})" for why, v in sorted(refused.items())]
+
+
 _LATER_FACTORS = ("(SELECT exp(sum(ln(f.factor::float8))) FROM ohlcv_adjustment_factors f WHERE f.symbol = o.symbol "
                   "AND CAST(f.ex_date AS date) > CAST(o.date AS date) AND f.factor > 0)")
 
@@ -208,7 +276,7 @@ def plan(conn, bars, sweeps, phantoms, close_floor=CLOSE_FLOOR, closes_only=Fals
                           f"volume = round(o.volume / v.m)::bigint FROM {_REBASE_VIEW} WHERE o.symbol = ? AND o.date = v.d",
                           ([x.isoformat() for x in hit], [mult] * len(hit), sym)))
     if listed:
-        more, said = listed_ops(conn, listed)
+        more, said = (adjusted_ops if adjusted else listed_ops)(conn, listed)
         ops, notes = ops + more, notes + said
     return ops, notes
 
@@ -223,7 +291,8 @@ def main(argv=None, conn=None) -> int:
                     help="sweep a close off by more than this fraction (range and volume floors stay fixed)")
     ap.add_argument("--closes-only", action="store_true",
                     help="sweep only bars whose close is wrong, not those with only a wrong range or volume")
-    ap.add_argument("--adjusted", action="store_true", help="sweep the bars of stocks with a later adjustment factor")
+    ap.add_argument("--adjusted", action="store_true", 
+                    help="put the official bar on the scale of the stock's later adjustment factors first")
     args = ap.parse_args(argv)
     bars = [(a.split(":")[0].upper(), a.split(":")[1]) for a in args.bhavcopy_bar]
     sweeps = [tuple(a.split(":")) for a in args.sweep_bhavcopy]

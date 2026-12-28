@@ -8,8 +8,8 @@ const S = process.env.VITEST_PG_SCHEMA;
 const { dbRun, dbGet } = await import('../dbAsync');
 const { DATA_QUALITY_CHECKS } = await import('../dataQualityChecks');
 
-async function run() {
-  const check = DATA_QUALITY_CHECKS.find(c => c.id === 'stock-closes-match-exchange')!;
+async function run(id = 'stock-closes-match-exchange') {
+  const check = DATA_QUALITY_CHECKS.find(c => c.id === id)!;
   return check.evaluate(await dbGet(check.sql, check.params ?? []) as Record<string, any> | undefined, new Date());
 }
 const day = (ago: number) => `(NOW() AT TIME ZONE 'Asia/Kolkata')::date - ${ago}`;
@@ -57,5 +57,21 @@ describe('stock closes against the exchange file', () => {
     await file('EEE', 0, 50); await bar('EEE', 0, 70);
     await file('AAA', 3, 140, 'BE', 1);
     expect((await run()).status).toBe('pass');
+  });
+
+  it('find an old stretch on the wrong scale, which the 30-day check cannot see', async () => {
+    const all = () => run('stock-closes-match-exchange-history');
+    // two past splits and one to come: before both the scale is 0.1, between them 0.5
+    for (const [ago, k] of [[300, 0.5], [200, 0.2], [-9, 0.5]]) await dbRun(`INSERT INTO "${S}".ohlcv_adjustment_factors VALUES ('GGG', ${day(ago)}, ${k})`);
+    for (const [ago, px] of [[310, 10], [300, 20], [210, 20], [200, 100]]) { await file('GGG', ago, 100); await bar('GGG', ago, px); }
+    await file('GGG', 200, 140, 'BE', 1);
+    await file('AAA', 400, 100); await bar('AAA', 400, 130, 1);
+    expect((await all()).status).toBe('pass');
+    await file('HHH', 400, 100); await bar('HHH', 400, 109);
+    expect((await run()).status).toBe('pass');
+    const r = await all();
+    expect(r.status).toBe('warn');
+    expect(r.detail).toContain('HHH 1');
+    expect(r.detail).not.toContain('GGG');
   });
 });
