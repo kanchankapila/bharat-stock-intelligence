@@ -201,3 +201,15 @@ class TestStore:
         assert stats["inserted"] == 0
         assert stats["filled"] == 0
         assert stats["unchanged"] == 2
+
+
+def test_a_day_of_zeros_is_a_placeholder_not_a_flow():
+    """AF-20261206-01: InvestSights lists a session as 0/0/0 until its figures are out. 2026-09-23 was stored that way and
+    the gap-fill rule, which never replaces a value, kept the zeros for three months."""
+    import fii_dii_history_fetcher as f
+    zero = {"trade_date": "2026-09-23", "fii_buy": 0, "fii_sell": 0, "fii_net": 0, "dii_buy": 0, "dii_sell": 0, "dii_net": 0}
+    assert f.parse_row(zero) is None
+    half = f.parse_row({**zero, "dii_buy": 14404.9, "dii_sell": 12063.44, "dii_net": 2341.46})
+    assert half["fii_net"] is None and half["fii_buy"] is None and half["dii_net"] == 2341.46
+    real = f.parse_row({**zero, "fii_buy": 100.0, "fii_sell": 100.0})
+    assert real["fii_net"] == 0

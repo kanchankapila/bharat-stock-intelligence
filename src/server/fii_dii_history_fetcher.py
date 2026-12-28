@@ -133,6 +133,12 @@ def parse_row(raw: dict) -> dict | None:
     except ValueError:
         return None
 
+    # A session is listed as 0/0/0 until its figures are out; the gap-fill in store() would then keep the zeros
+    # for good (2026-09-23, AF-20261206-01). No market-wide gross is ever exactly zero.
+    raw = dict(raw)
+    for who in ("fii", "dii"):
+        if _num(raw.get(f"{who}_buy")) == 0 and _num(raw.get(f"{who}_sell")) == 0:
+            raw[f"{who}_buy"] = raw[f"{who}_sell"] = raw[f"{who}_net"] = None
     fii_buy = _num(raw.get("fii_buy"))
     fii_sell = _num(raw.get("fii_sell"))
     fii_equity = _num(raw.get("fii_equity"))

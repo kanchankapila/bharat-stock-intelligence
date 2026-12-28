@@ -11,7 +11,16 @@ const windows = helper.match(/FROM fii_dii_flow WHERE date\s*(<=|<)\s*\?/g) ?? [
 
 describe('scan FII/DII window', () => {
   it('uses only sessions before the signal date, like the other two writers', () => {
-    expect(windows).toHaveLength(2);
+    expect(windows).toHaveLength(3);
     for (const w of windows) expect(w).toMatch(/date\s*<\s*\?/);
+  });
+
+  // The score keeps its own figure (loadFIIFlow3d, which includes the session); only the stored model input changes.
+  it('stores the shared three-session FII figure, not the one the score uses', () => {
+    const upsert = SRC.slice(SRC.indexOf('await tx.run(upsertSql, ['));
+    const row = upsert.slice(0, upsert.indexOf(']);'));
+    expect(row).toMatch(/r\.niftyRegime,\s*fii_3d_net,/);
+    expect(row).not.toContain('fii3dNet');
+    expect(SRC).toMatch(/scoreSignals\(signals, winRates, niftyRegime, fii3dNet, sentimentScore\)/);
   });
 });
