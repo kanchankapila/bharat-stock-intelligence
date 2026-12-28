@@ -1,0 +1,26 @@
+
+H=3 trained on ranked return: windows 308, IC +0.082 (t 13.3)
+  decile mean    -0.37 -0.19 +0.00 +0.01 -0.00 +0.06 +0.13 +0.11 +0.14 +0.12   (worst .. best, % per window, before costs)
+  decile t        -7.7  -5.5  +0.1  +0.3  -0.1  +2.5  +5.6  +4.6  +4.1  +2.5
+  decile median  -1.03 -0.76 -0.50 -0.44 -0.41 -0.30 -0.24 -0.15 -0.08 +0.00
+  best decile: gross +0.12%, new names each time 53%, cost on that turnover 0.17%, net -0.05%   | everything except the worst two deciles: +0.071% (t 7.9)
+
+H=3 trained on actual return, clipped 1/99%: windows 308, IC +0.066 (t 15.3)
+  decile mean    -0.37 -0.17 -0.05 -0.04 -0.01 +0.03 +0.11 +0.13 +0.16 +0.22   (worst .. best, % per window, before costs)
+  decile t        -8.6  -5.5  -2.1  -1.9  -0.4  +1.1  +4.8  +5.2  +6.0  +6.4
+  decile median  -0.95 -0.62 -0.47 -0.41 -0.34 -0.27 -0.21 -0.16 -0.14 -0.09
+  best decile: gross +0.22%, new names each time 67%, cost on that turnover 0.22%, net +0.01%   | everything except the worst two deciles: +0.068% (t 9.2)
+seconds 37
+
+H=10 trained on ranked return: windows 91, IC +0.065 (t 6.3)
+  decile mean    -0.51 -0.29 -0.08 +0.10 +0.10 +0.00 +0.11 +0.04 +0.23 +0.30   (worst .. best, % per window, before costs)
+  decile t        -3.4  -2.4  -0.8  +1.1  +1.2  +0.0  +1.4  +0.5  +2.1  +2.6
+  decile median  -1.62 -1.36 -1.05 -0.81 -0.78 -0.63 -0.56 -0.64 -0.33 -0.07
+  best decile: gross +0.30%, new names each time 75%, cost on that turnover 0.24%, net +0.05%   | everything except the worst two deciles: +0.101% (t 3.5)
+
+H=10 trained on actual return, clipped 1/99%: windows 91, IC +0.034 (t 4.7)
+  decile mean    -0.41 -0.25 -0.06 -0.01 +0.04 +0.09 +0.11 +0.12 +0.11 +0.28   (worst .. best, % per window, before costs)
+  decile t        -3.3  -2.7  -0.8  -0.2  +0.4  +1.2  +1.2  +1.6  +1.2  +2.2
+  decile median  -1.40 -1.12 -0.83 -0.70 -0.62 -0.61 -0.59 -0.61 -0.64 -0.46
+  best decile: gross +0.28%, new names each time 73%, cost on that turnover 0.24%, net +0.04%   | everything except the worst two deciles: +0.083% (t 3.9)
+seconds 3

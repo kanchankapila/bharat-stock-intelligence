@@ -45,6 +45,18 @@ def test_both_header_wordings_parse_and_keep_the_publication_date():
     assert ss.parse(OLD, date(2021, 1, 5))[1] == (date(2021, 1, 5), date(2020, 12, 29), "RBLBANK", 74600.0)
 
 
+@pytest.mark.parametrize("day", ["12-May-25", "12-May-2025"])
+def test_the_2025_layout_with_a_two_digit_year_and_blank_columns_parses(day):
+    text = f"Security Name,Symbol Name,Trade Date,Quantity,,,,\nABB LTD.,ABB,{day},7,,,,\n"  # the file of 2025-05-13
+    assert ss.parse(text, date(2025, 5, 13)) == [(date(2025, 5, 13), date(2025, 5, 12), "ABB", 7.0)]
+
+
+def test_the_database_column_names_of_2025_02_01_parse():
+    text = ('"SSM_SECURITY_NAME","SSM_SECURITY_SYMBOL","TO_CHAR(STD_TRADE_DATE,\'DD-MON-YYYY\')","SUM(SSS_QUANTITY)"\n'
+            '"DLF LIMITED","DLF","31-Jan-2025",100\n')
+    assert ss.parse(text, date(2025, 2, 1)) == [(date(2025, 2, 1), date(2025, 1, 31), "DLF", 100.0)]
+
+
 @pytest.mark.parametrize("text", ["No records.\n", '"Security Name","Symbol Name","Trade Date","Quantity"\n'])
 def test_a_day_nobody_reported_is_empty(text):
     assert ss.parse(text, D) == []
@@ -57,15 +69,15 @@ def test_anything_unexpected_is_an_error_not_an_empty_day(text):
         ss.parse(text, D)
 
 
-def test_run_stores_rows_once_skips_stored_files_and_weekends(db):
+def test_run_stores_rows_once_skips_stored_files_and_asks_for_weekends(db):
     files = {D: NEW, date(2026, 12, 24): NEW.replace("24-Dec", "23-Dec")}
     c = Client(files)
     out = ss.run(db, c, date(2026, 12, 24), D)
-    assert c.asked == ["24122026", "25122026", "28122026"]  # no Saturday or Sunday; Christmas is a 404
-    assert (out["written"], out["missing"], out["found"]) == (4, 1, 2)
+    assert c.asked == ["24122026", "25122026", "26122026", "27122026", "28122026"]  # a weekend session has a file
+    assert (out["written"], out["missing"], out["found"]) == (4, 3, 2)
     again = Client(files)
     assert ss.run(db, again, date(2026, 12, 24), D)["written"] == 0
-    assert again.asked == ["25122026"]
+    assert again.asked == ["25122026", "26122026", "27122026"]
     assert db.execute("SELECT count(*) FROM nse_short_selling").fetchone()[0] == 4
 
 

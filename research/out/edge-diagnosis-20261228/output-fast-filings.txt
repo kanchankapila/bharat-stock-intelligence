@@ -1,0 +1,6 @@
+order wins, first per stock-day 1833 | 09:20-14:45, 5 cr+ 561 | without an ISIN 0
+events 561, days 289, 2025-07-01 to 2026-12-24, cost 0.183%, entry after release 1.5 min median, single-price entry bar 1.8%
+move from the last price before release to entry: mean +0.368%, median event +0.140%
+F1 15 minutes: net -0.202% (gross -0.019%), t -5.62, one-sided p 0.9999, halves -0.236% / -0.168%, winning events 30% | 13 minutes late -0.201% | day before, same minute -0.198%
+F2 to 15:15: net -0.375% (gross -0.192%), t -4.79, one-sided p 0.9999, halves -0.480% / -0.270%, winning events 33% | 13 minutes late -0.377% | day before, same minute -0.045%
+Holm: smallest p needs < 0.025: False | then the other < 0.05: False

@@ -102,7 +102,8 @@ def build_frame(bh: pd.DataFrame, p: dict = PROTOCOL, sessions: pd.DatetimeIndex
     n2 = g[["si", "open", "prev_close"]].shift(-2)
     oc1 = n1.close / n1.open - 1
     ok1 = (n1.si == df.si + 1) & (n1.bad == False) & (oc1.abs() <= e["max_abs_return"])  # noqa: E712
-    ok2 = ok1 & (n2.si == df.si + 2)
+    # NSE's prev_close is raw: a split on D+2 with no recorded factor is a basis change, not a loss
+    ok2 = ok1 & (n2.si == df.si + 2) & ((n2.open / n2.prev_close - 1).abs() <= e["max_abs_return"])
     df["d1_ok"] = ok1
     df["gap1"] = np.where(ok1, n1.open / n1.prev_close - 1, np.nan)
     df["oo"] = np.where(ok2, (1 + oc1) * (n2.open / n2.prev_close) - 1, np.nan)
@@ -239,8 +240,11 @@ def live_lists(f: pd.DataFrame, sessions: pd.DatetimeIndex, p: dict = PROTOCOL, 
 def load_bhav(con, since: str) -> pd.DataFrame:
     from db_compat import iter_rows
     bh = pd.DataFrame(list(iter_rows(
-        con, "SELECT symbol, date::text, prev_close, open, high, low, close, turnover_lacs FROM nse_universe_history "
-             "WHERE series = 'EQ' AND date >= ? AND prev_close > 0 AND open > 0 AND close > 0", (since,))),
+        con, "SELECT u.symbol, u.date::text, CASE WHEN f.factor > 0 AND abs(ln(u.open / (u.prev_close * f.factor))) "
+             "< abs(ln(u.open / u.prev_close)) THEN u.prev_close * f.factor ELSE u.prev_close END, "
+             "u.open, u.high, u.low, u.close, u.turnover_lacs FROM nse_universe_history u "
+             "LEFT JOIN ohlcv_adjustment_factors f ON f.symbol = u.symbol AND f.ex_date = u.date "
+             "WHERE u.series = 'EQ' AND u.date >= ? AND u.prev_close > 0 AND u.open > 0 AND u.close > 0", (since,))),
         columns=["symbol", "date", "prev_close", "open", "high", "low", "close", "turnover_lacs"])
     bh["date"] = pd.to_datetime(bh["date"])
     return bh.drop_duplicates(["symbol", "date"])

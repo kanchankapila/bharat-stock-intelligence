@@ -2,9 +2,10 @@
 """NSE daily short-selling disclosure -> nse_short_selling (AF-20261026-54).
 
 Source (probed 2026-12-28): https://nsearchives.nseindia.com/archives/equities/shortSelling/shortselling_DDMMYYYY.csv, one file per
-weekday, published about 10:00 IST and usually holding the previous session's trades (2021 files were up to a week late, so a
+session, weekend sessions included (the Budget, Diwali), published about 10:00 IST and usually holding the previous session's trades (2021 files were up to a week late, so a
 row's trade_date is never assumed). Dated files stay available: 2021-01-05 still answers, a holiday is a 404. The column is
-"Security Symbol" in old files and "Symbol Name" in new ones; a day with nothing reported is "No records." or a bare header.
+"Security Symbol" in old files and "Symbol Name" in new ones, and 2025-02-01 carries raw database names; a day with nothing reported is "No records." or a bare header.
+Some 2025 files write the year with two digits ("12-May-25").
 Coverage grew: 0 to 3 names a file in the 2021 to 2023 files sampled, 23 in September 2024, about 100 in late 2026.
 
 What it holds: what clients told their brokers was a short sale. It is not short interest and not intraday selling.
@@ -19,6 +20,7 @@ from __future__ import annotations
 import argparse
 import csv
 import io
+import re
 import sys
 from datetime import date, timedelta
 
@@ -27,6 +29,7 @@ from nse_filings_common import BudgetExhausted, NseBlocked, NseClient, NseFetchE
 
 URL = "https://nsearchives.nseindia.com/archives/equities/shortSelling/shortselling_{d:%d%m%Y}.csv"
 PREFIX = "[NSE-SHORT-SELLING]"
+RAW_NAMES = {"SSM_SECURITY_SYMBOL": "Symbol Name", "TO_CHAR(STD_TRADE_DATE,'DD-MON-YYYY')": "Trade Date", "SUM(SSS_QUANTITY)": "Quantity"}
 
 
 def parse(text: str, published: date) -> list[tuple]:
@@ -36,14 +39,14 @@ def parse(text: str, published: date) -> list[tuple]:
     if text.rstrip(".").lower() == "no records":
         return []
     reader = csv.DictReader(io.StringIO(text))
-    header = [h.strip() for h in reader.fieldnames or []]
+    header = [RAW_NAMES.get(h.strip(), h.strip()) for h in reader.fieldnames or []]
     reader.fieldnames = header
     sym = next((h for h in ("Symbol Name", "Security Symbol") if h in header), None)
     if not sym or not {"Trade Date", "Quantity"} <= set(header):
         raise NseFetchError(f"{published}: unexpected header {header[:6]}")
     rows = {}
     for r in reader:
-        symbol, traded, qty = clean_text(r[sym]), parse_date(r["Trade Date"]), parse_num(r["Quantity"])
+        symbol, traded, qty = clean_text(r[sym]), parse_date(re.sub(r"-(\d\d)$", r"-20\1", (r["Trade Date"] or "").strip())), parse_num(r["Quantity"])
         if not symbol or not traded or qty is None or traded > published:
             raise NseFetchError(f"{published}: unreadable row {list(r.values())}")
         rows[(traded, symbol)] = (published, traded, symbol, qty)
@@ -56,7 +59,7 @@ def run(conn, client: NseClient, since: date, until: date) -> dict:
     out = {"found": 0, "missing": 0, "written": 0}
     for i in range((until - since).days + 1):
         d = since + timedelta(days=i)
-        if d.weekday() >= 5 or d.isoformat() in stored:
+        if d.isoformat() in stored:
             continue
         try:
             text = client.get_text(URL.format(d=d))
@@ -72,8 +75,8 @@ def run(conn, client: NseClient, since: date, until: date) -> dict:
                                       "ON CONFLICT (published_date, trade_date, symbol) DO UPDATE SET quantity = EXCLUDED.quantity, fetched_at = now()", rows)
             conn.commit()
             out["written"] += len(rows)
-    # NSE is never shut for five weekdays in a row, so an unbroken run of 404s means the address changed.
-    if not out["found"] and not stored and out["missing"] >= 5:
+    # NSE is never shut for eight days in a row, so an unbroken run of 404s means the address changed.
+    if not out["found"] and not stored and out["missing"] >= 8:
         raise NseFetchError(f"no file at all between {since} and {until}: the address may have changed")
     return out
 

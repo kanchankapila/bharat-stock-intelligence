@@ -1,0 +1,19 @@
+stocks 2399 sessions 4012 2010-10-01 2026-12-24 | recorded adjustments used 948 | chain restarted at the open 556 of which tradeable 59
+sessions with a futures file by year {'2011': 247, '2012': 247, '2013': 247, '2014': 243, '2015': 247, '2016': 246, '2017': 248, '2018': 246, '2019': 244, '2020': 250, '2021': 247, '2022': 248, '2023': 246, '2024': 249, '2025': 249, '2026': 242} | sessions without one since 2011 2
+rows 594293 inputs 32 missing share by input {'fut_oi_chg_1d': 0.63, 'fut_oi_chg_5d': 0.63, 'fut_carry': 0.64, 'fut_volume_over_20d': 0.64, 'fut_buildup': 0.63}
+CONTROL shuffled labels: gross long-short +0.044% (2 s.e. 0.070%) -> ok | windows 1147, skipped 3, a side 25, names 175 | futures v share return, median gap close to close 0.188% (open to open 0.422%, the frozen check) -> ok | positions lost for a missing open 0.21% -> ok, left out for an adjustment 0.10%
+
+REAL: windows 1147, a side 25 long 24 short, names 175, median gap to the share return, close 0.187%, open 0.420%, lost 0.15%, left out for an adjustment 0.08%; rank correlation 2013-2021 +0.058, 2022-2026 +0.051
+
+T1 long minus short, 2013-2021: gross +0.325%, net at 0.20% +0.106% a window (t +1.38, one-sided p 0.0834, n 738), about +8.8% a year; halves +0.220% / +0.014%; years above zero 7 of 9; 2022-2026 net -0.048%
+  by year, net: {2013: '+0.28%', 2014: '+0.03%', 2015: '+0.44%', 2016: '+0.13%', 2017: '+0.07%', 2018: '+0.22%', 2019: '+0.09%', 2020: '-0.28%', 2021: '-0.03%', 2022: '+0.05%', 2023: '-0.25%', 2024: '+0.15%', 2025: '-0.08%', 2026: '-0.11%'}
+  net at other round trips, 2013-2021 | 2022-2026: {'0.10%': '+0.215% | +0.064%', '0.15%': '+0.161% | +0.008%', '0.30%': '-0.004% | -0.160%'}
+  turnover 110% a window; break-even round trip 0.296%; worst drawdown -51.4% of one side's value; NIFTY falling +0.726%, rising -0.413%
+
+T2 short against NIFTY, 2013-2021: gross +0.182%, net at 0.20% +0.056% a window (t +0.70, one-sided p 0.2437, n 738), about +4.7% a year; halves +0.132% / -0.005%; years above zero 5 of 9; 2022-2026 net -0.126%
+  by year, net: {2013: '+0.31%', 2014: '+0.02%', 2015: '+0.22%', 2016: '-0.03%', 2017: '-0.14%', 2018: '+0.31%', 2019: '+0.16%', 2020: '-0.24%', 2021: '-0.11%', 2022: '+0.04%', 2023: '-0.34%', 2024: '-0.07%', 2025: '-0.07%', 2026: '-0.20%'}
+  net at other round trips, 2013-2021 | 2022-2026: {'0.10%': '+0.110% | -0.070%', '0.15%': '+0.083% | -0.098%', '0.30%': '+0.002% | -0.183%'}
+  turnover 54% a window; break-even round trip 0.304%; worst drawdown -47.0% of one side's value; NIFTY falling +0.668%, rising -0.456%
+T1: FAIL (Holm no, other conditions no)
+T2: FAIL (Holm no, other conditions no)
+one lot of each contract today: median Rs 6.4 lakh; 58 positions at the last window, about Rs 3.7 crore of contracts

@@ -1,0 +1,10 @@
+"""Why do 3-session futures and share returns differ at the open? No model, no ranking: every stock with futures, one window in ten sessions."""
+import sys, glob, os, numpy as np, pandas as pd
+A = 'C:/Users/amitk/nse-bhav-archive/fo/'; x = pd.read_pickle(sys.argv[1] + '/shares.pkl')[['date', 'symbol', 'o', 'c', 'pc', 'val']]; fs = sorted(os.path.basename(f)[:10] for f in glob.glob(A + '*.csv')); R = []
+use = [(fs[i], fs[i + 2], fs[i + 3]) for i in range(0, len(fs) - 3, 10) if (pd.Timestamp(fs[i + 3]) - pd.Timestamp(fs[i])).days <= 7]; need = {d for t in use for d in t}; x = x[x.date.astype(str).isin(need)]; g = {d: v.set_index('symbol') for d, v in x.assign(date=x.date.astype(str), symbol=x.symbol.astype(str)).groupby('date')}
+rd = lambda d: pd.read_csv(A + d + '.csv', usecols=['symbol', 'expiry', 'open', 'close', 'vol'])
+for a, m, b in use:
+    f, h = rd(a), rd(b); f = f[(f.expiry >= b) & (f.vol > 0)].sort_values('expiry').drop_duplicates('symbol'); k = rd(m); j = f.merge(h, on=['symbol', 'expiry'], suffixes=('', '_b')).merge(k[['symbol', 'expiry', 'close']].rename(columns={'close': 'cm'}), on=['symbol', 'expiry']); j = j[(j.vol_b > 0) & (j.open_b > 0) & (j.open > 0)]
+    s = [g[d].reindex(j.symbol) for d in (a, m, b)]; R.append(pd.DataFrame({'y': a[:4], 'oo': (j.open_b / j.open).values - (s[2].o / s[0].o).values, 'cc': (j.cm / j.close).values - (s[1].c / s[0].c).values, 'oc': (j.cm / j.open).values - (s[1].c / s[0].o).values, 'basis_open': (j.open.values / s[0].o.values - 1), 'basis_close': (j.close.values / s[0].c.values - 1)}))
+R = pd.concat(R).replace([np.inf, -np.inf], np.nan).dropna(); R = R[(R.oo.abs() < .25) & (R.cc.abs() < .25)]; print('windows', len(use), 'stock-windows', len(R))
+print((pd.DataFrame({'median gap open to open': R.oo.abs().groupby(R.y).median(), 'median gap close to close': R.cc.abs().groupby(R.y).median(), 'mean signed open to open': R.oo.groupby(R.y).mean(), 'mean signed close to close': R.cc.groupby(R.y).mean(), 'share of gaps over 2%, close': (R.cc.abs() > .02).groupby(R.y).mean()}) * 100).round(3).to_string()); print('all', (R[['oo', 'cc']].abs().median() * 100).round(3).to_dict())

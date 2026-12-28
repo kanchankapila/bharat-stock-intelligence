@@ -2898,6 +2898,8 @@ died on usage limits, so nothing had been compared for four months. Output, scri
 
 #### 2026-12-21 — entry/exit setups that circulate on Instagram: 11 of 12 daily fail, the BTST pass cannot be filled (AF-20261221-04)
 
+**Re-run 2026-12-28 with splits taken out of the returns (AF-20261228-12): the same 11 fail and the same one passes** (`research/out/edge-diagnosis-20261228/output-instagram-rerun.txt`; the re-run overwrote December's untracked `results.csv`, the figures below are the December ones).
+
 - 2012-2026, liquid point-in-time universe with delisted names. No EMA/SMA cross, Supertrend, RSI, MACD, Bollinger, breakout or candle stop-target setup beats a random entry with the same exit at t > 2.
 - BTST (up 3%+, close in the top 5% of the range, 2x volume, sell next open) reads +1.59% a trade only because it buys closes locked at the upper band. Close below the high: +0.28%, 2024-2026 -0.09%. A buy at 15:00: +0.19%, t -0.34.
 - Any buy-at-close backtest must report the share of entries with close = high on a price band.
@@ -2919,7 +2921,7 @@ Registered and committed first (`docs/audits/2026-12-21-seasonality-preregistrat
 
 #### 2026-12-21 — six pre-registered strategies on 15 years of prices: five fail, turn of the month passes on a basket you cannot trade (AF-20261221-01)
 
-Registered, committed and amended (twice, dated, before any result) in `docs/audits/2026-12-21-deep-history-strategies-preregistration.md`; scripts in `research/out/deep-history-20261221/` (`run.py`, then three follow-ups named below). NSE bhavcopy 2010-10..2020-12 plus `nse_universe_history` 2021..2026-12-18, returns chained from NSE's own prev_close, point-in-time Rs 5 cr / Rs 15 universe (median 407 names, 204 in 2011 to 1,053 in 2026), top fifth, monthly, next-open entry. Voids all clear (seam share 0.031%, every month had 100+ names). Holm over six.
+Registered, committed and amended (twice, dated, before any result) in `docs/audits/2026-12-21-deep-history-strategies-preregistration.md`; scripts in `research/out/deep-history-20261221/` (`run.py`, then three follow-ups named below). NSE bhavcopy 2010-10..2020-12 plus `nse_universe_history` 2021..2026-12-18, returns chained from NSE's own prev_close (**raw on split days, so wrong there; re-run 2026-12-28 on corrected prices, no verdict changes: H1 +0.32% (t 1.09), H2 -0.34%, H3 -0.29%, H4 -0.52%, H5 +0.81% (t 3.92, pass), H6 +0.25% (t 1.13); AF-20261228-12**), point-in-time Rs 5 cr / Rs 15 universe (median 407 names, 204 in 2011 to 1,053 in 2026), top fifth, monthly, next-open entry. Voids all clear (seam share 0.031%, every month had 100+ names). Holm over six.
 
 | Test | Window | Net excess / month | t | Verdict |
 |---|---|---|---|---|
@@ -4746,3 +4748,24 @@ The live rule stays; final read at 100 sessions.
   NSE filings without results (958,459): 0 of 10 buy and 0 of 10 avoid rules pass. Margin funding IC -0.019 (t -3.05), short-selling list IC +0.025 (t 3.28); their baskets lose 0.32-0.54% a week net.
   After the fact, so forward test only: a fall of 3% or more on results, -1.45% v market in 10 sessions (t -4.07); mutual-fund index-futures long share rising over 5 days, NIFTY next 5 sessions (t 3.96).
   Pre-open gap v open to close, 67 sessions: IC -0.106 (t -12.2). Correction: that table was first dropped as saved too late; its save time is Indian time without a zone and had been read as UTC.
+
+- **2026-12-28 — futures buildup labels (AF-20261113-03; `research/out/futures-buildup-20261228/`, rule committed before the result).** 268,616 stock-days, 290 names, 1,465 sessions,
+  2021-01-21 to 2026-12-24. Frozen outcome: no label passes as a buy. Next open to the close of session 1 / 5 / 10, against the average labelled stock: long buildup -0.07% / -0.10% / -0.09%
+  (t -7.3, -4.4, -2.8; survives Holm at 1 and 5), long unwinding +0.05% / +0.11% / +0.15% (t 6.7, 4.9, 4.9; survives Holm), short buildup and short covering not different from zero.
+  After 0.50% a round trip the best is -0.35%. Ordering passes: at the same price direction, stocks whose open interest rose do worse (down days -0.06% / -0.13% / -0.19%, all three; up days
+  -0.05% at 1 session only). Shuffled-label control about zero. A crash on 2026-12-28 16:08 came from blank join keys in the script, before any result was printed; the rule was not changed.
+
+- **2026-12-28 — ranking stocks with futures, long and short, on real futures prices (AF-20261228-14; `research/out/edge-diagnosis-20261228/futures_test.py`, registered and committed first).** 32 price, volume, delivery and
+  futures inputs, refitted each January, every NSE stock future 2011-2026, 1,147 windows of 3 sessions, about 175 names and 25 a side, entered and left at the futures open, hold until a name leaves the best or worst 30%.
+  | Net of 0.20% a round trip | 2013-2021 (the test) | 2022-2026 |
+  |---|---|---|
+  | T1 long minus short | +0.106% a window, t 1.38, p 0.083, 7 of 9 years positive; gross +0.325% | -0.048% |
+  | T2 short against NIFTY | +0.056%, t 0.70, p 0.244, 5 of 9 years | -0.126% |
+
+  **Frozen outcome: VOID. Ruling (judgement): both FAIL, closed.** Rank correlation +0.058 and +0.051, so the ranking itself holds; break-even round trip 0.30% on 2013-2021. At 0.10% a round trip T1 reads +0.215% and +0.064%. Worst drawdown 51% of one side's value; the book gains when NIFTY
+  falls (+0.73%) and loses when it rises (-0.41%). Shuffled labels +0.044% (two standard errors 0.070%). The reason for the ruling: the frozen "futures and share returns within 0.30%" read 0.42% because shares open at 09:00 and
+  futures at 09:15; it was replaced by a close-to-close check (0.19%) before any real result.
+  The earlier +0.11% on 2023-2026 (share prices, options and results inputs included, better of two versions) is not confirmed.
+
+- **2026-12-28 — would reading a filing within a minute pay? (AF-20261228-13; `fast_filings.py`, same folder, registered first).** 561 order wins on 289 days, 2025-07 to 2026-12, Upstox one-minute bars. +0.37% is gone between the last price before
+  release and the first possible entry; from there -0.20% net in 15 minutes (t -5.6) and -0.37% to 15:15 (t -4.8), -0.02% and -0.19% before costs. Entry 13 minutes late reads the same. No for buying.

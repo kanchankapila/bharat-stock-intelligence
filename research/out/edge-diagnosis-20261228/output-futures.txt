@@ -1,0 +1,8 @@
+
+H=3; median round trip 0.32%
+  enter 10% leave 10% n 20 a side: gross +0.353% (long part +0.15, short part +0.21), turnover both sides 144%, round trip 0.10% -> net +0.209% (t +2.7), a year +17% {'2023': -0.01, '2024': 0.43, '2025': 0.12, '2026': 0.33}
+  enter 10% leave 10% n 20 a side: gross +0.353% (long part +0.15, short part +0.21), turnover both sides 144%, round trip 0.20% -> net +0.065% (t +0.8), a year +5% {'2023': -0.16, '2024': 0.28, '2025': -0.02, '2026': 0.19}
+  enter 10% leave 10% n 20 a side: gross +0.353% (long part +0.15, short part +0.21), turnover both sides 144%, round trip 0.30% -> net -0.079% (t -1.0), a year -7% {'2023': -0.3, '2024': 0.13, '2025': -0.16, '2026': 0.05}
+  enter 10% leave 30% n 28 a side: gross +0.292% (long part +0.14, short part +0.16), turnover both sides 90%, round trip 0.10% -> net +0.202% (t +3.1), a year +17% {'2023': 0.05, '2024': 0.3, '2025': 0.17, '2026': 0.32}
+  enter 10% leave 30% n 28 a side: gross +0.292% (long part +0.14, short part +0.16), turnover both sides 90%, round trip 0.20% -> net +0.112% (t +1.7), a year +9% {'2023': -0.04, '2024': 0.2, '2025': 0.09, '2026': 0.24}
+  enter 10% leave 30% n 28 a side: gross +0.292% (long part +0.14, short part +0.16), turnover both sides 90%, round trip 0.30% -> net +0.023% (t +0.3), a year +2% {'2023': -0.13, '2024': 0.1, '2025': 0.0, '2026': 0.15}

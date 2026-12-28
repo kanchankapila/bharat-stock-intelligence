@@ -3042,6 +3042,36 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
     },
   },
   {
+    id: 'graded-exits-inside-day-range',
+    label: 'Graded signals: exit price inside the exchange\'s range of that day (last 14 days)',
+    category: 'outcomes',
+    critical: false,
+    // AF-20261211-07: 33 stop exits, down to -89%, sat for months on 15m bars that were later thrown out. The newest
+    // three days are left out: the nightly re-grade settles them once the exchange file has checked their bars.
+    sql: `WITH g AS (SELECT symbol, exit_price AS p, horizon_days AS h,
+                       COALESCE((exit_time::timestamptz AT TIME ZONE 'Asia/Kolkata')::date, check_date::date) AS d
+                     FROM unified_signal_outcomes
+                     WHERE return_pct IS NOT NULL AND exit_price > 0
+                       AND check_date::date BETWEEN (NOW() AT TIME ZONE 'Asia/Kolkata')::date - 14
+                                                AND (NOW() AT TIME ZONE 'Asia/Kolkata')::date - 4),
+               n AS (SELECT symbol, date, MIN(low) AS lo, MAX(high) AS hi FROM nse_universe_history
+                     WHERE date >= (NOW() AT TIME ZONE 'Asia/Kolkata')::date - 40 AND low > 0 GROUP BY 1, 2),
+               r AS (SELECT g.*, p < lo - GREATEST(lo * 0.01, 0.011) OR p > hi + GREATEST(hi * 0.01, 0.011) AS bad
+                     FROM g JOIN n ON n.symbol = g.symbol AND n.date = g.d
+                     WHERE NOT EXISTS (SELECT 1 FROM ohlcv_adjustment_factors f WHERE f.symbol = g.symbol AND f.ex_date::date > g.d))
+          SELECT COUNT(*) AS n, COUNT(*) FILTER (WHERE bad) AS bad,
+                 (SELECT string_agg(x, ', ') FROM (SELECT DISTINCT symbol || ' ' || d AS x FROM r WHERE bad ORDER BY 1 LIMIT 8) q) AS names
+          FROM r`,
+    evaluate: (row) => {
+      const n = Number(row?.n) || 0;
+      const bad = Number(row?.bad) || 0;
+      if (n === 0) return { status: 'warn', detail: 'No graded exit to compare with the exchange in the last 14 days' };
+      return bad > 0
+        ? { status: 'fail', detail: `${bad} of ${n} graded exits lie outside the exchange's range of that day: ${row?.names}` }
+        : { status: 'pass', detail: `${n} graded exits, all inside the exchange's range of that day` };
+    },
+  },
+  {
     id: 'synthetic-neutral-outcomes',
     label: 'unified_signal_outcomes rows fabricated as 0% NEUTRAL with no exit price (priceable symbols, last 7 days)',
     category: 'scoring',

@@ -471,6 +471,16 @@ class TestStoredBarsKeepTheirBasis:
         itf._upsert_bars([bar("09:15", 103.0), bar("09:30", 0.0)])
         assert self._closes(con) == pytest.approx([103.0])
 
+    def test_the_shared_upsert_skips_an_empty_bar_and_keeps_the_stored_price(self):
+        """AF-20261221-05: 3,995 of the 66,206 bars of 2026-12-28 were empty slots, and an empty slot overwrote a price."""
+        con = _make_db([("INFY", "IT")])
+        bar = lambda p, v: {"symbol": "INFY", "datetime": datetime.datetime.now(itf._IST).replace(
+            hour=9, minute=15, second=0, microsecond=0).isoformat(), "open": p, "high": p, "low": p, "close": p,
+            "volume": v, "vwap": None, "interval": "15m"}
+        assert itf._upsert_bars([bar(103.0, 5)]) == 1
+        assert itf._upsert_bars([bar(None, 0)]) == 0
+        assert self._closes(con) == pytest.approx([103.0])
+
     def test_a_session_taken_out_by_the_exchange_check_is_not_refilled(self):
         con = _make_db([("INFY", "IT")])
         con.execute("INSERT INTO intraday_day_check (symbol, trade_date, status) VALUES ('INFY', ?, 'bad')",

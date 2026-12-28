@@ -65,7 +65,7 @@ def test_trade_return_is_next_open_to_the_following_open_through_nse_prev_close(
     d, d1, d2 = dates[255], dates[256], dates[257]
     _set(df, "S0", d, close=105.0, high=105.0)
     _set(df, "S0", d1, prev_close=105.0, open=106.0, high=110.0, close=108.0)
-    # D+2 on a new basis (a 1:2 split): NSE's prev_close is the adjusted 54, so the open of 55 is a +1.85% gap
+    # D+2 on a new basis (a 1:2 split): load_bhav has put the factor into prev_close (54), so the open of 55 is a +1.85% gap
     _set(df, "S0", d2, prev_close=54.0, open=55.0, high=56.0, low=54.0, close=55.0)
     f = cah.build_frame(df, P, pd.DatetimeIndex(dates))
     r = f[f.event].iloc[0]
@@ -196,3 +196,24 @@ def test_the_summary_of_a_graded_session_is_json_with_plain_year_keys():
                                                   "net_vs_nifty": 0.5} for t in ("5", "25")}}
     s = json.loads(json.dumps(cah.summarise([day])))
     assert s["primary"]["by_year"] == {"2026": {"mean": 0.7, "n": 1}}
+
+
+def test_a_split_on_the_exit_day_with_no_recorded_factor_is_unpriced_not_a_50_pct_loss():
+    df, dates = _bhav()
+    d, d1, d2 = dates[255], dates[256], dates[257]
+    _set(df, "S0", d, close=105.0, high=105.0)
+    _set(df, "S0", d1, prev_close=105.0, open=106.0, high=110.0, close=108.0)
+    _set(df, "S0", d2, prev_close=108.0, open=54.5, high=56.0, low=54.0, close=55.0)   # NSE's file keeps the raw previous close
+    f = cah.build_frame(df, P, pd.DatetimeIndex(dates))
+    assert np.isnan(f[f.event].iloc[0].oo)
+
+
+def test_load_bhav_puts_a_recorded_split_into_the_previous_close(pg_conn):
+    pg_conn.execute("CREATE TEMP TABLE nse_universe_history (symbol text, date date, series text, prev_close real, open real, high real, low real, close real, turnover_lacs real)")
+    pg_conn.execute("CREATE TEMP TABLE ohlcv_adjustment_factors (symbol text, ex_date date, factor real, source text)")
+    for s, pc, o in (("SPLIT", 108.0, 54.5), ("WRONG", 108.0, 107.0), ("PLAIN", 108.0, 109.0)):
+        pg_conn.execute("INSERT INTO nse_universe_history VALUES (?, '2026-12-24', 'EQ', ?, ?, 120, 50, ?, 900)", (s, pc, o, o))
+    for s in ("SPLIT", "WRONG"):   # WRONG: a recorded factor on a day the price did not move
+        pg_conn.execute("INSERT INTO ohlcv_adjustment_factors VALUES (?, '2026-12-24', 0.5, 'test')", (s,))
+    got = cah.load_bhav(pg_conn, "2026-12-01").set_index("symbol").prev_close
+    assert got["SPLIT"] == pytest.approx(54.0) and got["WRONG"] == pytest.approx(108.0) and got["PLAIN"] == pytest.approx(108.0)
