@@ -18,7 +18,7 @@ d['day'] = d.ts.dt.strftime('%Y-%m-%d'); hm = d.ts.dt.hour * 60 + d.ts.dt.minute
 e = d[won & d.symbol.isin(SI) & d.day.isin(days) & d.day.between('2025-07-01', '2026-12-24')].sort_values('ts').drop_duplicates(['symbol', 'day']); n0 = len(e)
 hm = e.ts.dt.hour * 60 + e.ts.dt.minute + e.ts.dt.second / 60; e = e[(hm >= 560) & (hm <= 885)].copy()
 e['i'] = np.searchsorted(days, e.day); e['adt'] = [adt[SI[s], i - 1] for s, i in zip(e.symbol, e.i)]; e = e[e.adt >= 5e7]
-isin = read_df("SELECT symbol, isin FROM nse_stocks").set_index('symbol').isin; e['isin'] = e.symbol.map(isin); print('order wins, first per stock-day', n0, '| 09:20-14:45, 5 cr+', len(e), '| without an ISIN', e.isin.isna().sum()); e = e.dropna(subset=['isin'])
+isin = read_df("SELECT symbol, isin FROM nse_stocks").set_index('symbol')['isin']; e['isin'] = e.symbol.map(isin); print('order wins, first per stock-day', n0, '| 09:20-14:45, 5 cr+', len(e), '| without an ISIN', e['isin'].isna().sum()); e = e.dropna(subset=['isin'])
 if len(e) > 1000: e = e.sample(1000, random_state=20261228)
 e['prev'] = days[e.i - 1]; ses = requests.Session()
 def bars(key, a, b):
