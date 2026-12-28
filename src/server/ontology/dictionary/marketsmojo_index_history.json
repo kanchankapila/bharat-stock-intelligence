@@ -1,19 +1,22 @@
 {
  "table": "marketsmojo_index_history",
- "purpose": "Daily price history of indices (NIFTY sector/size indices and some global exchanges) from MarketsMojo, used for sector returns and benchmarks.",
+ "purpose": "Daily price history of indices (NIFTY sector/size indices and some global exchanges) (Indian ones from Upstox since 2026-12-28, global ones from MarketsMojo), used for sector returns and benchmarks.",
  "grain": "(index_id, date): one row per index per day",
  "category": "macro_market",
  "status": "live",
  "producers": [
   "src/server/marketsmojo_index_fetcher.py"
  ],
- "source": "MarketsMojo index API.",
+ "source": "Upstox V3 daily candles for the 67 indices in UPSTOX_KEYS; MarketsMojo index API for the rest.",
  "training_use": "context",
  "scoring": {
   "verdict": "context_only",
   "reason": "Benchmarks and sector context."
  },
- "caveats": [],
+ "caveats": [
+  "Rows before 2026-12-28 came from MarketsMojo; 470 wrong closes were corrected from Upstox that day (AF-20261228-07).",
+  "LRGCAP ends 2026-01-23: the vendor froze it and no other source was found."
+ ],
  "columns": {
   "index_id": {
    "meaning": "Mojo index id.",

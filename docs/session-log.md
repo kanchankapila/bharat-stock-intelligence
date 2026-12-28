@@ -13546,8 +13546,31 @@ PR 174 took `strategy-optimizer` and `backtest-optimizer` off the schedule but l
 - New: AF-20261227-19 (grading runs before the 15-minute bars are checked). Not re-graded: `recommendation_log`.
 - Merging two branches that each add a `.py` file leaves a wrong file count in `CLAUDE.md` with no conflict: count the merged tree before merging (PR 246).
 
+## 2026-12-28 — Study: do stocks react to the news n8n reads (AF-20261228-05, -06)
+
+Owner asked how best to use the n8n feed, for an independent study, and whether n8n could be the only news source. Pre-registered, then run read-only on
+2026-08-12 to 12-24. 47% of 6,394 stock-sessions with a major filing rose; 13.2% showed a visible effect against 4.2% on matched days; 77% of the in-session
+ones showed within two 15-minute bars. All five 3-session tests failed. n8n cannot be the only source: its pick alerts read this site's own filings feed.
+No live code changed. Both open questions (filing kinds, `first_seen_at`) were decided the same day, see below. Study: `research/out/n8n-news-reaction-20261228/`.
+
+## 2026-12-28 — Closing prices, index repairs, and news combined with other data (AF-20261228-07 to -10)
+
+Owner asked whether news plus any other data predicts better, then for errors to be fixed on sight, wrong sources replaced for good, a test for such mistakes, and job times set by when closing prices arrive.
+Repaired in production: 470 wrong index closes and 6,534 missing index days (Indian indices now come from Upstox), ten sector indices saved before the close, KMSUGAR before its demerger.
+Measured: NSE's cash closing file is stamped 16:33 IST on 8 of 8 sessions and equals the evening file; the last 15-minute bars saved at 15:31 were unsettled and are final by 15:47.
+Changed, waiting for the `bharat-server` restart: one more 15-minute fetch at 16:00, new `ohlcv-official-close` at 16:40, `stuck-signal-resolver` at 16:55, a late refresh no longer overwrites an official bar, and three checks
+(index closes, index prices, stock closes: 48,940 compared, 0 wrong). Study: no BUY rule passes; nine of ten "up 3% or more today" AVOID rules do. `research/out/news-combinations-20261228/`.
+Traps: `preopen_stock_snapshot` stores Indian time without a zone (first read as UTC); a test that drops a migrated table breaks its neighbours in the shared schema.
+
 ## 2026-12-28 (Claude) - factor drift check asks for 20 periods
 
 - Owner's yes. `scripts/factor_drift_check.py` gave a verdict from 12 periods where `factor_backtest.py` needs 20; both now use 20, and a test in `test_factor_drift_check.py` holds them equal (failed on the old value).
 - Replay of the 12-21 against 12-27 comparison: six changes instead of eight; the two 13-period news-sentiment lines are LOW-DATA. Baseline unchanged.
 - `measurement.md`: the momentum row said the owner had not confirmed the 300% cap; it was confirmed on 2026-12-26.
+
+## 2026-12-28 — Owner decisions on the news study carried out (AF-20261228-05, -06, -10, -11)
+
+Owner approved four items; margin funding stays uncollected. News items keep their arrival time in `first_seen_at` (migration only, live, checked: 82 items seen again kept their stamp).
+n8n stops ten filing kinds, 29% of single major filings. A second futures-file read and two pre-registered forward tests (`news_leads_shadow.py`) run in the 21:35 job.
+Several sessions shared one test database and one server restart: the order was agreed by message, code froze before the full runs, and one session restarted for all.
+Trap: the memory guard ended a full pytest run in one second with "Not starting"; the wrapping command still exited 0. Read the summary line.

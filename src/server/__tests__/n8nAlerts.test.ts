@@ -105,11 +105,15 @@ describe('news on current picks', () => {
   test('routine filings are dropped and major ones kept', () => {
     const s = (subject: string, body = '') => `X has informed the Exchange about ${body || subject} |SUBJECT: ${subject}`;
     for (const major of ['Acquisition', 'Bagging/Receiving of orders/contracts', 'Awarding of order(s)/contract(s)', 'Outcome of Board Meeting',
-      'Action(s) taken or orders passed', 'Record Date', 'Credit Rating- Revision', 'Corporate Insolvency Resolution Process']) {
+      'Board Meeting Intimation', 'Monthly Business Updates', 'Record Date', 'Corporate Insolvency Resolution Process', 'Amalgamation/Merger']) {
       expect(isMajorFiling(s(major), 'NSE Announcements'), major).toBe(true);
     }
     for (const routine of ['Copy of Newspaper Publication', 'Analysts/Institutional Investor Meet/Con. Call Updates', 'Trading Window',
-      'ESOP/ESOS/ESPS', 'Shareholders meeting', 'General Updates', 'Credit Rating- Others', 'Allotment of Securities']) {
+      'ESOP/ESOS/ESPS', 'Shareholders meeting', 'General Updates', 'Credit Rating- Others', 'Allotment of Securities',
+      // AF-20261228-05: stopped by the owner on 2026-12-28; these did not visibly move prices.
+      'Alteration Of Capital and Fund Raising-XBRL', 'Commencement of commercial production/operations', 'Pendency of Litigation(s)/dispute(s) or the outcome',
+      'Credit Rating- Revision', 'Sale or disposal', 'Resignation of Director/KMP/SMP', 'Change in Auditors', 'Scheme of Arrangement', 'Record Date Updates',
+      'Action(s) taken or orders passed']) {
       expect(isMajorFiling(s(routine), 'NSE Announcements'), routine).toBe(false);
     }
     expect(isMajorFiling(s('General Updates', 'issue of bonus shares in the ratio 1:1'), 'NSE Announcements')).toBe(true);

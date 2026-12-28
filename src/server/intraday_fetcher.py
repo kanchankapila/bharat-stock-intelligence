@@ -181,7 +181,7 @@ def _zero_priced(*prices):
 def _upsert_bars(bars):
     """One symbol's bars in one transaction and one round trip (plain executemany is one per row).
     Returns the number of bars sent after the stored-session filter."""
-    bars = [b for b in bars if not _zero_priced(b["open"], b["high"], b["low"], b["close"])]
+    bars = [b for b in bars if b["close"] is not None and not _zero_priced(b["open"], b["high"], b["low"], b["close"])]
     bars = _without_new_bars_on_stored_past_sessions(bars)
     if not bars:
         return 0

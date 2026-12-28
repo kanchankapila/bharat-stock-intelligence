@@ -143,6 +143,15 @@ export async function isTradingHolidayToday(): Promise<boolean> {
 }
 
 /**
+ * The 16:00 IST slot of the 15-minute bar fetch. AF-20261228-09: the last in-session run is at 15:30, before the last bar has
+ * settled and before the closing-auction bar exists, and nothing re-read them until the next morning.
+ */
+export function isClosingBarPass(now: Date): boolean {
+  const ist = new Date(now.getTime() + 330 * 60_000);
+  return ist.getUTCHours() === 16 && ist.getUTCMinutes() < 15;
+}
+
+/**
  * True when a routine evening/night job should skip its normal cron-triggered run because
  * today is a trading holiday (2026-08-06). On a mid-week holiday the exchange never opens, so
  * every "regular fetch" job downstream of it (screener syncs, OHLCV refresh, re-scoring) would

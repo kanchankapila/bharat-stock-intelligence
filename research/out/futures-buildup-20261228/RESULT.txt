@@ -1,0 +1,42 @@
+panel 268,616 symbol-days, 290 names, 1465 dates, 2021-01-21..2026-12-24
+{'short_buildup': 0.279, 'short_covering': 0.259, 'long_buildup': 0.247, 'long_unwinding': 0.214}
+                          what  h  dates  effective  mean_pct  raw_pct      t     p  half1  half2 years_same  net50_pct  holm
+                  long_buildup  1   1426     1426.0    -0.068   -0.068 -7.340 0.000 -0.072 -0.064        6/6     -0.568  True
+                 short_buildup  1   1451     1451.0    -0.004   -0.008 -0.543 0.594 -0.014  0.005        4/6     -0.504 False
+                short_covering  1   1435     1435.0    -0.013   -0.009 -1.674 0.092  0.008 -0.033        4/6     -0.513 False
+                long_unwinding  1   1415     1415.0     0.053    0.052  6.653 0.000  0.055  0.050        6/6     -0.447  True
+ long_buildup - short_covering  1   1414     1414.0    -0.054   -0.057 -4.441 0.000 -0.078 -0.029        5/6     -0.554  True
+short_buildup - long_unwinding  1   1413     1413.0    -0.055   -0.058 -5.138 0.000 -0.069 -0.041        6/6     -0.555  True
+                  long_buildup  5   1417      283.4    -0.103   -0.106 -4.439 0.000 -0.119 -0.087        6/6     -0.603  True
+                 short_buildup  5   1442      288.4    -0.027   -0.027 -1.360 0.212 -0.039 -0.015        4/6     -0.527 False
+                short_covering  5   1427      285.4    -0.036   -0.033 -1.786 0.115 -0.012 -0.059        5/6     -0.536 False
+                long_unwinding  5   1406      281.2     0.105    0.103  4.940 0.000  0.102  0.108        6/6     -0.395  True
+ long_buildup - short_covering  5   1406      281.2    -0.068   -0.073 -2.196 0.053 -0.099 -0.036        5/6     -0.568 False
+short_buildup - long_unwinding  5   1404      280.8    -0.126   -0.123 -4.322 0.000 -0.143 -0.108        5/6     -0.626  True
+                  long_buildup 10   1412      141.2    -0.094   -0.098 -2.768 0.028 -0.134 -0.055        6/6     -0.594 False
+                 short_buildup 10   1437      143.7    -0.042   -0.043 -1.528 0.198 -0.044 -0.040        4/6     -0.542 False
+                short_covering 10   1421      142.1    -0.073   -0.073 -2.519 0.043 -0.032 -0.113        5/6     -0.573 False
+                long_unwinding 10   1402      140.2     0.149    0.150  4.880 0.000  0.146  0.152        6/6     -0.351  True
+ long_buildup - short_covering 10   1400      140.0    -0.031   -0.035 -0.737 0.547 -0.109  0.046        4/6     -0.531 False
+short_buildup - long_unwinding 10   1400      140.0    -0.188   -0.188 -4.273 0.001 -0.197 -0.178        6/6     -0.688  True
+
+control: labels shuffled within each date
+                          what  h  mean_pct      t     p  holm
+                  long_buildup  1     0.000  0.011 0.992 False
+                 short_buildup  1    -0.005 -0.900 0.378 False
+                short_covering  1     0.001  0.223 0.824 False
+                long_unwinding  1    -0.006 -0.836 0.405 False
+ long_buildup - short_covering  1     0.004  0.381 0.697 False
+short_buildup - long_unwinding  1     0.001  0.066 0.949 False
+                  long_buildup  5     0.011  0.693 0.535 False
+                 short_buildup  5    -0.001 -0.077 0.942 False
+                short_covering  5    -0.012 -0.735 0.516 False
+                long_unwinding  5     0.008  0.463 0.679 False
+ long_buildup - short_covering  5     0.018  0.703 0.520 False
+short_buildup - long_unwinding  5    -0.006 -0.267 0.816 False
+                  long_buildup 10    -0.004 -0.170 0.897 False
+                 short_buildup 10    -0.012 -0.648 0.591 False
+                short_covering 10    -0.012 -0.515 0.678 False
+                long_unwinding 10    -0.004 -0.167 0.889 False
+ long_buildup - short_covering 10     0.002  0.058 0.961 False
+short_buildup - long_unwinding 10    -0.001 -0.037 0.974 False

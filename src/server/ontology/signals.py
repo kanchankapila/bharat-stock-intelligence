@@ -22,7 +22,7 @@ import os
 from dataclasses import asdict, dataclass
 from typing import Dict, List, Optional, Tuple
 
-SIGNAL_CATALOG_VERSION = "1.1.0"
+SIGNAL_CATALOG_VERSION = "1.1.1"
 ONTOLOGY_COMPAT = "1.1.0"
 CATALOG_DIR = os.path.normpath(os.path.join(
     os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "docs", "ontology", "signal_catalog"))
@@ -238,7 +238,8 @@ SIGNALS: Tuple[SignalDef, ...] = (
       ("future", "option"), ("open_interest",),
       ("stock_futures_oi_history.oi_buildup", "so_option_chain.ce_buildup", "so_option_chain.pe_buildup"),
       "symbol", "date",
-      "No verdict recorded for the label; its inputs (oi_change) show no edge and the panel is short.",
+      "No label pays after costs (pre-registered, exchange data 2021-2026, AF-20261113-03): over 5 sessions long buildup "
+      "-0.10% and long unwinding +0.11% against the average labelled stock, before 0.50% costs.",
       requires=("futures_oi_change", "daily_ohlcv"),
       caveats=("Futures uses 'Buildup'; the option chain uses 'Build Up': never compare the strings across tables.",
                "A label from OI alone is impossible: it needs both futures OI and a price change.",

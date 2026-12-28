@@ -1,8 +1,8 @@
 # Bharat Stock Intelligence — Claude Instructions
 
 Real-time Indian stock market (NSE/BSE) research and decision-support platform. Express + tRPC
-backend, React 19 + Vite frontend, PostgreSQL/TimescaleDB, BullMQ jobs, 355 non-test Python modules
-in `src/server/` (102 `*_fetcher.py` plus ML engines, jobs and helpers; 1004 `.py` files including tests).
+backend, React 19 + Vite frontend, PostgreSQL/TimescaleDB, BullMQ jobs, 356 non-test Python modules
+in `src/server/` (102 `*_fetcher.py` plus ML engines, jobs and helpers; 1010 `.py` files including tests).
 
 **Goal:** help one investor decide what to buy, sell or avoid in NSE/BSE cash equities, using the data we collect and methods that
 survive testing. **State (2026-12-21): nothing here has a proven edge after costs.** Work that improves data correctness,
@@ -42,7 +42,8 @@ subagents and hooks: `AGENTS.md`. Services, layout, hook enforcement and full ar
 ## Standing owner rule (2026-12-12): alternate source, fix, ask
 
 1. When a datasource does not work properly, **look for an alternate source** (other tables, `market_endpoint_registry`, `--find-alternates`, the market-data atlas at `127.0.0.1:8090` (often not running; start steps in `data-sources.md`), vendors already wired in) before accepting the gap.
-2. **Fix the issue in the same pass as reporting it.**
+   **Wrong data counts as not working** (2026-12-28): settle who is right with a third source, correct the stored rows, and when the other source is better, **move to it permanently** so the fault cannot return.
+2. **Fix the issue in the same pass as reporting it, and before moving on** (2026-12-28): an error noticed along the way is fixed first, never worked around or left for the end.
 3. **Ask the owner whenever anything is unclear**; never declare a source dead or substitute a non-equivalent one on assumption.
 
 ## Resolve findings, don't just log them

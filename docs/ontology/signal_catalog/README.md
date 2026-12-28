@@ -40,4 +40,5 @@ catalog is evidence of edge; the ranker has no demonstrated forward-return edge.
 ## Changelog
 
 - 1.1.0 (2026-11-13): adds `futures_eod` (exchange futures history, `stock_futures_eod_history`). Corrects the unit of `futures_open_interest` from "contracts" to shares (216/216 symbols identical to the exchange file on 2026-11-11). Notes the shared-mcsymbol copies in `stock_futures_oi_history`.
+- 1.1.1 (2026-12-28): records the verdict of `oi_buildup` (AF-20261113-03): no label pays after costs. No definition changed.
 - 1.0.0 (2026-11-13): first release: instruments, concepts, relations; coverage snapshot 2026-11-12.

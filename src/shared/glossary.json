@@ -103,8 +103,8 @@
       "match": "OI buildup|(long|short) build ?-?up|short covering|long unwinding",
       "meaning": "A label that pairs the price move with the change in open contracts, such as \"long buildup\" when both rise.",
       "role": "Describes futures activity on the F&O pages.",
-      "status": "untested",
-      "evidence": "No verdict recorded for the label itself.",
+      "status": "costs",
+      "evidence": "Tested on 2021-2026: stocks labelled long buildup did slightly worse than average over the next days and long unwinding slightly better, both far less than the cost of trading.",
       "modules": [
         "src/server/mc_stock_futures_oi_fetcher.py"
       ],

@@ -1,0 +1,47 @@
+sessions 1348; a day has on average 49 risers of 4%+, 34 fallers, of 796 liquid stocks
+bar |t| 3.25 for 44 inputs
+                input  days  riser  faller  direction   t_dir     h1     h2    ic3    t_ic  ic_h1  ic_h2  which_way  ic_real
+      delivery_vs_20d  1176  0.478   0.449      0.528   6.927  0.015  0.039  0.030  16.136  0.030  0.030       True     True
+     delivery_5_vs_60  1160  0.460   0.430      0.530   7.152  0.024  0.036  0.030  13.383  0.032  0.028       True     True
+               ret_1d  1217  0.537   0.499      0.532   8.275  0.047  0.019 -0.034 -12.826 -0.041 -0.028       True     True
+                  gap  1217  0.549   0.532      0.514   3.725  0.026  0.003 -0.026 -12.376 -0.026 -0.026       True     True
+         delivery_pct  1182  0.449   0.415      0.533   7.727  0.017  0.048  0.045  12.002  0.034  0.056       True     True
+          opt_pcr_vol    76    NaN     NaN        NaN     NaN    NaN    NaN  0.043  10.164  0.046  0.040      False     True
+             day_move  1217  0.522   0.502      0.517   4.470  0.026  0.009 -0.026  -9.781 -0.032 -0.019       True     True
+         dist_low_20d  1217  0.627   0.670      0.446 -10.018 -0.056 -0.052 -0.035  -9.301 -0.041 -0.029       True     True
+  range_today_over_20  1217  0.544   0.576      0.472  -6.700 -0.018 -0.037 -0.019  -8.977 -0.018 -0.019       True     True
+   days_since_results  1180  0.468   0.465      0.504   1.110  0.002  0.006  0.024   8.921  0.018  0.030      False     True
+          max_day_20d  1217  0.632   0.671      0.453 -11.131 -0.046 -0.048 -0.040  -8.817 -0.042 -0.039       True     True
+       volatility_20d  1217  0.669   0.724      0.428 -15.272 -0.074 -0.070 -0.048  -8.343 -0.046 -0.050       True     True
+               ret_5d  1217  0.544   0.567      0.477  -5.432 -0.020 -0.026 -0.032  -8.293 -0.041 -0.024       True     True
+      ticket_over_20d  1205  0.562   0.571      0.490  -2.572  0.006 -0.025 -0.016  -8.166 -0.014 -0.018      False     True
+     log_traded_value  1217  0.440   0.468      0.472  -6.895 -0.033 -0.024  0.036   7.897  0.034  0.037       True     True
+             opt_skew    71    NaN     NaN        NaN     NaN    NaN    NaN  0.030   7.400  0.025  0.035      False     True
+  fut_volume_over_20d    78    NaN     NaN        NaN     NaN    NaN    NaN -0.025  -6.580 -0.029 -0.021      False     True
+           opt_pcr_oi    76    NaN     NaN        NaN     NaN    NaN    NaN  0.030   6.548  0.026  0.034      False     True
+ results_reaction_20d   524  0.531   0.510      0.514   1.829  0.005  0.021  0.029   6.466  0.029  0.029      False     True
+      trades_over_20d  1205  0.539   0.579      0.463  -8.884 -0.028 -0.045 -0.016  -6.354 -0.019 -0.013       True     True
+      volume_over_20d  1217  0.548   0.579      0.471  -7.237 -0.016 -0.041 -0.013  -5.610 -0.015 -0.012       True     True
+       close_in_range  1201  0.528   0.503      0.526   7.355  0.038  0.016 -0.013  -5.606 -0.015 -0.011       True     True
+      range_5_over_20  1217  0.536   0.575      0.462 -10.014 -0.035 -0.042 -0.013  -5.367 -0.014 -0.012       True     True
+       dist_high_250d  1157  0.513   0.534      0.485  -3.230 -0.007 -0.022  0.029   5.219  0.018  0.039      False     True
+        fut_oi_chg_5d    81    NaN     NaN        NaN     NaN    NaN    NaN -0.019  -5.094 -0.023 -0.016      False     True
+               opt_iv    76    NaN     NaN        NaN     NaN    NaN    NaN -0.039  -4.787 -0.047 -0.032      False     True
+         opt_straddle    74    NaN     NaN        NaN     NaN    NaN    NaN -0.039  -4.667 -0.046 -0.032      False     True
+        fut_oi_chg_1d    81    NaN     NaN        NaN     NaN    NaN    NaN -0.015  -4.612 -0.020 -0.009      False     True
+    opt_pcr_oi_chg_5d    67    NaN     NaN        NaN     NaN    NaN    NaN  0.015   3.754  0.018  0.012      False     True
+     volume_5_over_60  1214  0.550   0.600      0.452 -11.167 -0.050 -0.046 -0.011  -3.753 -0.016 -0.006       True     True
+ opt_iv_over_realised    76    NaN     NaN        NaN     NaN    NaN    NaN -0.016  -3.669 -0.025 -0.008      False     True
+results_profit_growth   990  0.539   0.549      0.492  -1.667 -0.002 -0.014  0.011   3.515  0.011  0.011      False     True
+            fut_carry    78    NaN     NaN        NaN     NaN    NaN    NaN  0.013   3.248  0.009  0.017      False    False
+              ret_20d  1215  0.571   0.614      0.455  -8.417 -0.051 -0.039 -0.012  -2.955 -0.020 -0.005       True    False
+        dist_low_250d  1157  0.636   0.681      0.449  -9.650 -0.054 -0.047 -0.014  -2.586 -0.019 -0.010       True    False
+        dist_high_20d  1217  0.472   0.461      0.516   4.041  0.028  0.005  0.013   2.579  0.007  0.018       True    False
+        opt_iv_chg_5d    67    NaN     NaN        NaN     NaN    NaN    NaN -0.010  -2.514 -0.021 -0.000      False    False
+           up_days_10  1217  0.525   0.559      0.468  -8.189 -0.031 -0.033 -0.007  -2.417 -0.009 -0.005       True    False
+             mom_12_1  1089  0.574   0.597      0.476  -5.287 -0.030 -0.019  0.012   2.305  0.002  0.021       True    False
+             ret_250d  1082  0.590   0.623      0.466  -6.719 -0.037 -0.032  0.009   1.539 -0.002  0.017       True    False
+          fut_buildup    81    NaN     NaN        NaN     NaN    NaN    NaN  0.004   1.436  0.002  0.005      False    False
+  insider_net_buy_20d     0    NaN     NaN        NaN     NaN    NaN    NaN -0.030  -1.358    NaN -0.030      False    False
+              ret_60d  1212  0.585   0.632      0.451  -9.168 -0.052 -0.046 -0.004  -0.858 -0.011  0.002       True    False
+             ret_120d  1203  0.591   0.632      0.457  -8.276 -0.044 -0.041  0.003   0.562 -0.004  0.010       True    False

@@ -35,11 +35,14 @@ describe('unified-signals-expiry-overdue timing around the closer slot', () => {
     const row = { overdue: 525, overdue_pre_close: 0 };
     expect(check().evaluate(row, IST(16, 10)).status).toBe('pass');
     expect(check().evaluate(row, IST(16, 28)).status).toBe('pass');
+    // The closer moved from 16:30 to 16:55 on 2026-12-28 (AF-20261228-09).
+    expect(check().evaluate(row, IST(17, 5)).status).toBe('pass');
+    expect(check().evaluate(row, IST(17, 25)).status).toBe('pass');
   });
 
   it('evaluate: after the slot plus grace the same row IS a failure (the closer did not run)', () => {
     const row = { overdue: 525, overdue_pre_close: 0 };
-    expect(check().evaluate(row, IST(17, 5)).status).toBe('fail');
+    expect(check().evaluate(row, IST(17, 35)).status).toBe('fail');
     expect(check().evaluate(row, IST(21, 0)).status).toBe('fail');
   });
 

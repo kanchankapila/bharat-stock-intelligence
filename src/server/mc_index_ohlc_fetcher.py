@@ -17,6 +17,7 @@ from pydantic import BaseModel
 import argparse
 import datetime
 import time
+from zoneinfo import ZoneInfo
 
 import requests
 
@@ -174,6 +175,12 @@ def fetch_index_ohlc(session: requests.Session, ind_id: int, range_: str) -> lis
 
 # ── Upsert ─────────────────────────────────────────────────────────────────────
 
+def finished_days(rows: list[dict], now: datetime.datetime | None = None) -> list[dict]:
+    """Without the running day: before 16:00 IST its close is only the latest price (AF-20261228-08)."""
+    now = now or datetime.datetime.now(ZoneInfo("Asia/Kolkata"))
+    return [r for r in rows if r["date"] < now.date().isoformat() or now.hour >= 16]
+
+
 def upsert_ohlc(symbol: str, rows: list[dict]) -> int:
     """Upsert OHLC rows for one symbol into stock_ohlcv. Returns count upserted."""
     if not rows:
@@ -239,7 +246,7 @@ def main() -> None:
 
     total_upserted = 0
     for ind_id, symbol in work.items():
-        rows = fetch_index_ohlc(session, ind_id, range_)
+        rows = finished_days(fetch_index_ohlc(session, ind_id, range_))
         n = upsert_ohlc(symbol, rows)
         print(f"[MC-OHLC] {symbol}: {n} rows upserted")
         total_upserted += n

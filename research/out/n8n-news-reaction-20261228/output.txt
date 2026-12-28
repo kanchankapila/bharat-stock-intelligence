@@ -1,0 +1,122 @@
+panel 1318 stocks x 122 sessions 2026-07-01..2026-12-24; bad stock-sessions dropped 2642; liquid per day 1030
+filings on liquid stocks 50479, major 9918, stock-sessions 6508 (in session 27%)
+
+== visible effect (first major filing per stock-session) ==
+ALL major filings                            n= 6394 d= 91 visible 13.2% control 4.2% excess +9.5% [+7.1%,+11.8%] | beat mkt 51% rose 47% meanAR +0.11% med|AR| 1.14% visible-up 54%
+ in session                                  n= 1733 d= 91 visible 17.0% control 4.8% excess +13.3% [+9.8%,+16.5%] | beat mkt 52% rose 49% meanAR +0.08% med|AR| 0.62% visible-up 54%
+ overnight                                   n= 4661 d= 91 visible 11.8% control 4.0% excess +8.1% [+5.8%,+10.4%] | beat mkt 50% rose 46% meanAR +0.12% med|AR| 1.34% visible-up 54%
+filings n8n ignores (routine)                n=16476 d= 91 visible 5.6% control 4.5% excess +1.1% [+0.5%,+1.9%] | beat mkt 51% rose 47% meanAR +0.22% med|AR| 0.94% visible-up 72%
+-- by kind
+board                                        n= 1519 d= 91 visible 34.8% control 4.0% excess +31.3% [+25.2%,+35.7%] | beat mkt 45% rose 43% meanAR -0.46% med|AR| 2.15% visible-up 43%
+board meeting intimation                     n= 1136 d= 88 visible 7.2% control 4.2% excess +3.3% [+1.3%,+5.3%] | beat mkt 54% rose 48% meanAR +0.33% med|AR| 1.03% visible-up 68%
+alteration of capital and fund raising       n= 1075 d= 91 visible 5.0% control 3.9% excess +1.6% [-0.8%,+4.0%] | beat mkt 50% rose 44% meanAR +0.13% med|AR| 0.93% visible-up 67%
+acquisition                                  n=  647 d= 91 visible 8.7% control 3.6% excess +5.5% [+2.4%,+8.6%] | beat mkt 53% rose 51% meanAR +0.21% med|AR| 1.06% visible-up 54%
+action                                       n=  509 d= 90 visible 6.5% control 2.5% excess +5.0% [+2.1%,+8.2%] | beat mkt 47% rose 40% meanAR -0.02% med|AR| 0.90% visible-up 61%
+order                                        n=  416 d= 90 visible 15.6% control 6.2% excess +8.9% [+4.1%,+13.8%] | beat mkt 58% rose 54% meanAR +0.88% med|AR| 1.20% visible-up 82%
+resignation of director/kmp/smp              n=  332 d= 86 visible 9.6% control 5.4% excess +4.7% [-0.3%,+10.0%] | beat mkt 46% rose 41% meanAR -0.19% med|AR| 1.10% visible-up 41%
+record date updates                          n=  326 d= 88 visible 5.5% control 6.2% excess +0.4% [-4.3%,+5.8%] | beat mkt 54% rose 51% meanAR +0.27% med|AR| 0.63% visible-up 67%
+record date                                  n=  295 d= 58 visible 19.7% control 4.6% excess +15.1% [+8.5%,+22.1%] | beat mkt 49% rose 46% meanAR +0.06% med|AR| 1.30% visible-up 53%
+pendency of litigation(s)/dispute(s) or the  n=  137 d= 66 visible 7.3% control 5.2% excess +2.6% [-4.0%,+9.6%] | beat mkt 53% rose 55% meanAR +0.08% med|AR| 1.12% visible-up 40%
+dividend                                     n=  115 d= 42 visible 35.7% control 4.3% excess +35.9% [+24.6%,+44.8%] | beat mkt 42% rose 41% meanAR -0.63% med|AR| 1.92% visible-up 34%
+merger                                       n=  110 d= 58 visible 12.7% control 4.7% excess +9.3% [+1.2%,+17.1%] | beat mkt 55% rose 50% meanAR +0.52% med|AR| 1.17% visible-up 71%
+sale or disposal                             n=  102 d= 63 visible 5.9% control 5.1% excess +2.6% [-5.6%,+10.2%] | beat mkt 46% rose 42% meanAR -0.35% med|AR| 1.27% visible-up 50%
+news verification                            n=   99 d= 58 visible 10.1% control 2.4% excess +8.5% [+1.4%,+16.7%] | beat mkt 54% rose 48% meanAR -0.14% med|AR| 0.96% visible-up 60%
+change in auditors                           n=   95 d= 45 visible 18.9% control 10.1% excess +6.3% [-4.8%,+19.1%] | beat mkt 53% rose 52% meanAR +0.27% med|AR| 1.29% visible-up 56%
+credit rating- revision                      n=   88 d= 55 visible 4.5% control 4.2% excess +1.4% [-6.0%,+8.5%] | beat mkt 48% rose 47% meanAR -0.16% med|AR| 1.01% visible-up 50%
+capacity                                     n=   82 d= 45 visible 20.7% control 4.4% excess +14.7% [+4.7%,+25.0%] | beat mkt 45% rose 48% meanAR +0.17% med|AR| 1.21% visible-up 65%
+commencement of commercial production/operat n=   75 d= 51 visible 2.7% control 8.8% excess -7.0% [-15.8%,+1.7%] | beat mkt 63% rose 55% meanAR +0.57% med|AR| 0.97% visible-up 100%
+financial results updates                    n=   50 d= 21 visible 38.0% control 5.6% excess +38.9% [+22.6%,+56.4%] | beat mkt 58% rose 54% meanAR +0.04% med|AR| 1.89% visible-up 42%
+rumour verification - regulation 30(11)      n=   49 d= 36 visible 18.4% control 11.4% excess +5.7% [-9.4%,+21.9%] | beat mkt 53% rose 45% meanAR -0.59% med|AR| 1.01% visible-up 33%
+monthly business updates                     n=   46 d= 15 visible 28.3% control 7.7% excess +25.6% [+0.0%,+42.6%] | beat mkt 52% rose 61% meanAR +0.08% med|AR| 1.46% visible-up 62%
+disclosure of material issue                 n=   44 d= 36 visible 11.4% control 0.0% excess +10.8% [+2.6%,+21.6%] | beat mkt 59% rose 59% meanAR +1.30% med|AR| 1.21% visible-up 100%
+general updates                              n=   44 d= 35 visible 15.9% control 0.0% excess +14.3% [+3.0%,+27.3%] | beat mkt 52% rose 48% meanAR +0.07% med|AR| 0.82% visible-up 29%
+scheme of arrangement                        n=   43 d= 32 visible 11.6% control 9.1% excess +0.0% [-15.2%,+13.9%] | beat mkt 42% rose 42% meanAR -0.26% med|AR| 1.09% visible-up 60%
+updates                                      n=   36 d= 30 visible 13.9% control 6.9% excess +10.3% [-7.1%,+27.6%] | beat mkt 50% rose 44% meanAR +0.51% med|AR| 0.74% visible-up 60%
+granting/withdrawal/surrender/cancellation/s n=   27 d= 25 visible 7.4% control 0.0% excess +8.7% [+0.0%,+20.8%] | beat mkt 48% rose 41% meanAR +0.37% med|AR| 1.14% visible-up 100%
+key licenses/regulatory approvals            n=   25 d= 21 visible 16.0% control 0.0% excess +15.8% [+0.0%,+30.0%] | beat mkt 56% rose 52% meanAR +0.94% med|AR| 1.94% visible-up 75%
+buyback                                      n=   15 d= 15 visible 20.0% control 0.0% excess +25.0% [+0.0%,+50.0%] | beat mkt 47% rose 47% meanAR +0.23% med|AR| 2.03% visible-up 33%
+-- by the site sentiment label
+label BEARISH                                n=   84 d= 55 visible 8.3% control 3.0% excess +1.5% [-4.8%,+7.8%] | beat mkt 48% rose 46% meanAR +0.02% med|AR| 1.20% visible-up 29%
+label BULLISH                                n= 1610 d= 90 visible 9.7% control 5.2% excess +4.7% [+2.6%,+6.7%] | beat mkt 54% rose 51% meanAR +0.46% med|AR| 0.97% visible-up 72%
+label NEUTRAL                                n= 4700 d= 91 visible 14.5% control 3.9% excess +11.3% [+8.7%,+13.5%] | beat mkt 49% rose 45% meanAR -0.01% med|AR| 1.19% visible-up 50%
+
+== timing ==
+in session visible events 294 first bar in which it became visible: {1: '62%', 2: '15%', 3: '9%', 4: '14%'}
+   visible up n=159: mean move at 60 min 3.48%, day close 3.55%, +3 3.55%, +5 2.94%, +10 2.72%; same side after 5 days 58%
+   visible down n=135: mean move at 60 min 3.96%, day close 4.15%, +3 4.02%, +5 4.28%, +10 3.86%; same side after 5 days 72%
+overnight visible events 552 first bar in which it became visible: {1: '69%', 2: '12%', 3: '10%', 4: '9%'}
+   visible up n=297: mean move at 60 min 5.60%, day close 5.33%, +3 5.54%, +5 5.14%, +10 5.39%; same side after 5 days 78%
+   visible down n=255: mean move at 60 min 5.69%, day close 5.69%, +3 6.14%, +5 6.21%, +10 6.02%; same side after 5 days 80%
+15-minute bars, move size against normal (event | control 7 sessions earlier); bar 0 holds the publication
+  bar -4: 1.05 | 1.04  n=1635
+  bar -3: 1.08 | 1.00  n=1665
+  bar -2: 1.13 | 1.00  n=1691
+  bar -1: 1.40 | 1.02  n=1706
+  bar +0: 3.33 | 1.05  n=1724
+  bar +1: 2.21 | 1.08  n=1611
+  bar +2: 1.89 | 1.02  n=1509
+  bar +3: 1.64 | 0.99  n=1418
+  bar +4: 1.49 | 1.01  n=1327
+  bar +5: 1.36 | 1.00  n=1241
+  bar +6: 1.35 | 1.00  n=1147
+  bar +7: 1.16 | 1.02  n=1070
+  bar +8: 1.28 | 0.97  n=982
+  bar +9: 1.12 | 0.99  n=884
+  bar +10: 1.10 | 0.98  n=794
+  bar +11: 1.14 | 1.08  n=692
+  bar +12: 1.14 | 1.08  n=604
+by day (0 = the reaction session)
+  day -5: 1.01 n=6407
+  day -4: 1.02 n=6405
+  day -3: 1.03 n=6402
+  day -2: 1.01 n=6402
+  day -1: 1.04 n=6404
+  day +0: 1.30 n=6404
+  day +1: 1.09 n=6321
+  day +2: 1.02 n=6259
+  day +3: 1.03 n=6201
+  day +4: 1.04 n=6161
+  day +5: 1.06 n=6132
+  day +6: 1.04 n=6079
+  day +7: 1.01 n=6030
+  day +8: 0.98 n=5990
+  day +9: 0.99 n=5935
+  day +10: 1.01 n=5881
+
+== harness check: random stocks, same dates and entry bars ==
+random stocks                                  h= 3 n=8256 dates= 88 gross +0.04% (t +0.81) net -0.29% (t -6.10) halves -0.30%/-0.28% beat mkt after cost 41% rose 43%
+
+== primary tests, 3 sessions, bar |t| >= 2.58 ==
+P1 order wins, buy                             h= 3 n= 405 dates= 88 gross -0.66% (t -2.40) net -0.98% (t -3.58) halves -1.61%/-0.36% beat mkt after cost 37% rose 42%
+P2 already visibly up, buy                     h= 3 n= 490 dates= 84 gross -0.27% (t -0.85) net -0.60% (t -1.86) halves -0.39%/-0.80% beat mkt after cost 38% rose 45%
+P3 already visibly down (avoid?)               h= 3 n= 429 dates= 65 gross -0.71% (t -2.43) net -0.71% (t -2.43) halves -0.24%/-1.17% beat mkt after cost 41% rose 48%
+P5 broker buy-call headlines, buy              h= 3 n= 797 dates= 89 gross +0.07% (t +0.47) net -0.26% (t -1.75) halves -0.37%/-0.14% beat mkt after cost 45% rose 49%
+P4 picks with a filing minus other picks       h= 3 n= 836 dates= 89 gross -0.25% (t -1.55) net -0.25% (t -1.55) halves -0.24%/-0.26% beat mkt after cost 44% rose 43%
+-- secondary horizons
+P1 order wins, buy                             h= 1 n= 416 dates= 90 gross -0.46% (t -4.18) net -0.78% (t -7.14) halves -0.89%/-0.68% beat mkt after cost 31% rose 34%
+P2 already visibly up, buy                     h= 1 n= 496 dates= 86 gross -0.39% (t -2.52) net -0.72% (t -4.59) halves -0.78%/-0.66% beat mkt after cost 36% rose 44%
+P3 already visibly down (avoid?)               h= 1 n= 432 dates= 66 gross -0.03% (t -0.16) net -0.03% (t -0.16) halves +0.06%/-0.12% beat mkt after cost 48% rose 51%
+P5 broker buy-call headlines, buy              h= 1 n= 804 dates= 91 gross +0.08% (t +1.06) net -0.24% (t -3.02) halves -0.24%/-0.24% beat mkt after cost 44% rose 48%
+P4 picks with a filing minus other picks       h= 1 n= 865 dates= 91 gross +0.00% (t +0.04) net +0.00% (t +0.04) halves -0.17%/+0.17% beat mkt after cost 49% rose 43%
+P1 order wins, buy                             h= 5 n= 393 dates= 86 gross -0.39% (t -1.07) net -0.71% (t -1.96) halves -1.53%/+0.10% beat mkt after cost 40% rose 40%
+P2 already visibly up, buy                     h= 5 n= 485 dates= 82 gross -0.40% (t -0.81) net -0.72% (t -1.47) halves -0.40%/-1.05% beat mkt after cost 38% rose 47%
+P3 already visibly down (avoid?)               h= 5 n= 427 dates= 64 gross -0.59% (t -1.40) net -0.59% (t -1.40) halves +0.23%/-1.40% beat mkt after cost 40% rose 51%
+P5 broker buy-call headlines, buy              h= 5 n= 782 dates= 87 gross -0.08% (t -0.47) net -0.40% (t -2.38) halves -0.60%/-0.21% beat mkt after cost 43% rose 48%
+P4 picks with a filing minus other picks       h= 5 n= 817 dates= 87 gross +0.40% (t +1.67) net +0.40% (t +1.67) halves +0.56%/+0.24% beat mkt after cost 51% rose 44%
+P1 order wins, buy                             h=10 n= 375 dates= 81 gross -1.10% (t -1.91) net -1.42% (t -2.48) halves -1.98%/-0.88% beat mkt after cost 35% rose 38%
+P2 already visibly up, buy                     h=10 n= 476 dates= 78 gross -0.87% (t -1.63) net -1.19% (t -2.23) halves -0.85%/-1.53% beat mkt after cost 41% rose 47%
+P3 already visibly down (avoid?)               h=10 n= 425 dates= 63 gross -0.31% (t -0.58) net -0.31% (t -0.58) halves +0.39%/-0.99% beat mkt after cost 44% rose 51%
+P5 broker buy-call headlines, buy              h=10 n= 749 dates= 82 gross +0.43% (t +1.20) net +0.11% (t +0.30) halves -0.44%/+0.65% beat mkt after cost 46% rose 47%
+P4 picks with a filing minus other picks       h=10 n= 772 dates= 82 gross +1.10% (t +3.40) net +1.10% (t +3.40) halves +1.34%/+0.86% beat mkt after cost 56% rose 48%
+
+== coverage of large moves ==
+large moves 2052 other stock-sessions 90472
+  major filing           on large moves 21% | on other days 7%
+  any filing             on large moves 40% | on other days 25%
+  n8n own papers         on large moves 18% | on other days 5%
+  other site feeds       on large moves 16% | on other days 14%
+  filing or n8n paper    on large moves 45% | on other days 27%
+  anything               on large moves 49% | on other days 35%
+n8n own newspaper headlines                  n= 4678 d= 92 visible 11.7% control 4.8% excess +7.1% [+5.6%,+8.5%] | beat mkt 52% rose 48% meanAR +0.23% med|AR| 0.99% visible-up 62%
+other site headlines                         n=13439 d= 92 visible 6.3% control 4.3% excess +1.9% [+0.9%,+2.9%] | beat mkt 54% rose 48% meanAR +0.24% med|AR| 0.85% visible-up 62%
+  headline timing, bar move size against normal: -4:1.65 -3:1.69 -2:1.83 -1:1.65 +0:1.49 +1:1.37 +2:1.41 +3:1.33 +4:1.30 +5:1.34 +6:1.28 +7:1.27 +8:1.23 

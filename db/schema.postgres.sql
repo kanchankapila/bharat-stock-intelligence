@@ -2880,7 +2880,8 @@ CREATE TABLE IF NOT EXISTS "news_sentiment_items" (
   "tone_neu" DOUBLE PRECISION,
   "tone_label" TEXT,
   "tone_score" DOUBLE PRECISION,
-  "sentiment_conflict" DOUBLE PRECISION
+  "sentiment_conflict" DOUBLE PRECISION,
+  "first_seen_at" TIMESTAMPTZ DEFAULT now()
 );
 CREATE INDEX idx_nsi_category ON public.news_sentiment_items USING btree (category);
 CREATE INDEX idx_nsi_fetched ON public.news_sentiment_items USING btree (fetched_at DESC);

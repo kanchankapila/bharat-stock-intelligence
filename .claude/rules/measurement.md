@@ -156,6 +156,8 @@ Each has a frozen protocol and gets one look. Do not tune, extend or quote it ea
 | Closed at the high, overnight (AF-20261217-12) | about 500 event-days | ~2030 |
 | Published Buys held 10 sessions, names over Rs 50 cr a day (AF-20261225-02) | early stop at 100 graded sessions, verdict at 200 | ~2027-10 |
 | Turn of the month, NIFTY Next 50 (AF-20261221-02) | 24 windows | ~2028-12 |
+| Falls of 3% or more on results keep lagging, avoid rule (`news_leads_shadow`, AF-20261228-10) | early stop at 30 event-weeks, verdict at 80 | ~2029-08 |
+| NIFTY week after institutions raise their index-futures long share (same script) | early stop at 100 weekly windows, verdict at 250 | ~2032-01 |
 
 ## Already tested
 
@@ -181,7 +183,7 @@ Check here before proposing a factor. Re-testing needs a reason: more history, a
 | Short-term reversal, all forms (RSI, Bollinger, 5-day return, VWAP distance, gap fade, first bar) | significant IC, weaker on liquid names, gone by 21d; the composite book loses 1.05% a month (t -3.68, 2026-12-27; superseded: 0.94%, t -3.3). Closed |
 | Low volatility and low beta | good IC, negative book (-0.89% a month, t -1.90, 2026-12-27; superseded: -0.79%; -1.56% on another construction). Low beta is a market bet |
 | Futures carry | IC +0.022 (t 5.7) every year; 3-8 bps a day against a round trip of about 20 bps |
-| Futures open-interest change, all expiries | IC -0.025 at 1d (t -10); the long book loses 0.23% per 5 sessions. 40% of it was attention |
+| Futures open-interest change, all expiries | IC -0.025 at 1d (t -10); the long book loses 0.23% per 5 sessions. 40% of it was attention. The four buildup labels (2026-12-28): long buildup -0.10%, long unwinding +0.11% over 5 sessions before costs; none pays |
 | Delivery percentage and trend | positive ordering in every regime; long-only negative |
 | Implied minus realised volatility | passed 2021-2024, not confirmed 2024-2026 (t -1.55). Do not quote the earlier pass |
 | Order wins and results headlines, intraday | the move is over within 15 minutes; our feed lags about 13 |
@@ -198,10 +200,11 @@ Check here before proposing a factor. Re-testing needs a reason: more history, a
 | Seasonality | same-month averages, NIFTY month timing, a seasonal filter on momentum |
 | Flows and positioning | insider net buying, promoters buying, selling or pledging and a rising promoter holding (2026-12-25), ticket size (inverted), smart-money composite, FII and client futures positions, stock and index put-call ratio, option skew (wrong sign), futures basis (its early `USABLE` faded as dates were added) |
 | Analysts and vendors | target upside (negative), estimate and target revisions, broker buy calls (about 0 over 20 sessions, LOW-DATA; the earlier -1.2% counted one call several times), MarketsMojo call, Trendlyne metrics, concall tone |
-| News and plan alerts | next-day sentiment, on corrected tags; the 15-minute stop, target, gap and bad-news alerts on published Buys, to the next close (AF-20261222-62) |
+| News and plan alerts | next-day sentiment, on corrected tags; the 15-minute stop, target, gap and bad-news alerts on published Buys, to the next close (AF-20261222-62); major NSE filings and broker buy-call headlines bought 20 minutes later, 3 sessions (order wins -0.66% gross, t -2.40, -0.98% net; 2026-12-28, AF-20261228-05); order wins bought 60 seconds after release (-0.20% net in 15 minutes, 561 events; AF-20261228-13) |
+| News combined with other data | 2026-12-28, `research/out/news-combinations-20261228/`: results news with price, volume, delivery and profit change; 1,914 pairs and triples of 28 signs; 20 kinds of NSE filing with ten conditions (2021-26); one model on every long-history input; margin funding and reported short selling. No BUY rule passes net from 2024 on (success 43-50%). AVOID passes: up 3% or more with no results in 20 sessions, -0.28% v market in 3 sessions (t -7.85) |
 | Models | `win_probability` (small IC, 74-88% turnover per 5 sessions), `ml_breakout_probability`, `movement_probability`, `cs_ranker`, `online_sgd`, the BiLSTM (0.51-0.52 with purged folds; any earlier figure was leaked) |
 | Capitulation triple | long-only +0.16% a day (t 1.08), 2026 -0.47%, negative above Rs 25 cr. This was once called the platform's validated edge; it is not (AF-20261026-73, AF-20261126-13) |
-| Overlays and structure | regime-conditioned reversal, a trend filter on momentum, hysteresis, longer holds, beta hedge, liquidity weighting: none turns a weak signal into an edge. A rank buffer cuts turnover and is worth using for execution |
+| Overlays and structure | regime-conditioned reversal, a trend filter on momentum, hysteresis, longer holds, beta hedge, liquidity weighting: none turns a weak signal into an edge. Long the best tenth and short the worst tenth with real stock futures, 3 sessions: +0.11% net a window 2013-2021 (t 1.4), -0.05% 2022-2026 (2026-12-28, AF-20261228-14). A rank buffer cuts turnover and is worth using for execution |
 
 ## Not testable
 

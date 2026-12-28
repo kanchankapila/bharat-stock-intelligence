@@ -1,0 +1,10 @@
+empty archive 2022-03-28.zip
+not an archive 2022-06-02.zip
+not an archive 2022-07-14.zip
+not an archive 2022-11-03.zip
+margin files read 235 2022-02-03 2026-12-23 stocks a file 1177 | short files 574 listed stocks a day 80.9
+REAL margin funding, days of trading                weeks 234 IC -0.019 t -3.05 halves -0.011 -0.027 | highest 20: gross -0.20% net -0.53% t -6.84 p 0.000 success 41% | lowest 20: gross -0.04% net -0.36% t -2.87 p 0.003 success 43%
+REAL margin funding change, 1 week                  weeks 233 IC -0.011 t -3.24 halves -0.009 -0.014 | highest 20: gross -0.00% net -0.32% t -3.35 p 0.001 success 44% | lowest 20: gross +0.00% net -0.32% t -4.29 p 0.000 success 44%
+REAL margin funding change, 4 weeks                 weeks 230 IC -0.011 t -2.96 halves -0.010 -0.011 | highest 20: gross -0.21% net -0.54% t -6.49 p 0.000 success 43% | lowest 20: gross -0.04% net -0.37% t -4.68 p 0.000 success 43%
+no   short selling reported, 5 days (listed only)   weeks 113 IC +0.013 t +1.34 halves +nan +0.013 | highest 20: gross -0.03% net -0.36% t -3.34 p 0.005 success 44% | lowest 20: gross -0.04% net -0.36% t -2.95 p 0.012 success 44%
+REAL on the short-selling list at all               weeks 113 IC +0.025 t +3.28 halves +0.022 +0.027 | highest 20: gross +0.00% net -0.32% t -2.88 p 0.013 success 44% | lowest 20: gross -0.04% net -0.36% t -3.03 p 0.009 success 43%

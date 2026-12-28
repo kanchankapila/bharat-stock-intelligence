@@ -1,0 +1,78 @@
+307 inputs from 22 tables; bar |t| 3.77 ; pass 7
+cannot be checked: [('cmots_quarterly_results', '0% of rows written in time, 0 sessions'), ('eco_calendar', 'no stock rows'), ('engine_composite_scores', '43% of rows written in time, 18 sessions'), ('equisense_deals', '27% of rows written in time, 9 sessions'), ('gdelt_sentiment', '30% of rows written in time, 16 sessions'), ('historical_fundamentals', '100% of rows written in time, 22 sessions'), ('macro_asset_prices', 'no stock rows'), ('mc_global_snapshot', 'no stock rows'), ('nse_filed_corporate_actions', '100% of rows written in time, 21 sessions'), ('nse_shareholding_history', '2% of rows written in time, 2 sessions'), ('stock_scores', '100% of rows written in time, 11 sessions'), ('trendlyne_analyst_targets', '5% of rows written in time, 17 sessions'), ('trendlyne_div_yield_history', '0% of rows written in time, 0 sessions'), ('trendlyne_eps_history', '0% of rows written in time, 0 sessions')]
+
+DIRECTION
+                          table               input  days  riser  faller  direction  t_dir     h1     h2    ic3   t_ic  which_way
+         preopen_stock_snapshot total_traded_volume    69  0.554   0.607      0.446 -4.576 -0.037 -0.071 -0.013 -1.161       True
+          stock_delivery_volume        delivery_pct    90  0.420   0.376      0.551  4.491  0.041  0.061  0.058  4.419       True
+             mc_pricefeed_daily         del_pct_20d    82  0.395   0.359      0.539  4.230  0.023  0.053  0.054  2.731       True
+            stock_delivery_data        delivery_pct    91  0.420   0.379      0.549  4.020  0.039  0.059  0.057  4.308       True
+         preopen_stock_snapshot      total_sell_qty    70  0.540   0.568      0.457 -3.868 -0.047 -0.041 -0.028 -1.785       True
+             mc_pricefeed_daily          del_pct_8d    82  0.399   0.369      0.534  3.868  0.021  0.046  0.053  2.812       True
+             mc_pricefeed_daily          del_pct_5d    82  0.399   0.367      0.537  3.859  0.020  0.053  0.051  2.914       True
+             mc_pricefeed_daily          del_pct_3d    82  0.401   0.372      0.533  3.400  0.020  0.046  0.049  2.916      False
+             mc_pricefeed_daily           vol_today    84  0.543   0.582      0.459 -3.251 -0.029 -0.052 -0.000 -0.028      False
+            stock_delivery_data          traded_qty    91  0.544   0.586      0.457 -3.205 -0.038 -0.049 -0.007 -0.658      False
+       trendlyne_adv_tech_daily     delivery_pct_1m    85  0.422   0.387      0.538  3.194  0.065  0.013  0.057  2.996      False
+unified_recommendations_history      breakout_score    88  0.647   0.686      0.459 -3.167 -0.038 -0.045 -0.022 -1.055      False
+           stock_event_triggers bullish_tenure_days    85  0.410   0.379      0.535  3.153  0.044  0.026  0.005  0.477      False
+             mc_pricefeed_daily           vol_ratio    82  0.538   0.579      0.460 -3.118 -0.024 -0.056  0.004  0.483      False
+          stock_delivery_volume          qty_traded    90  0.545   0.587      0.457 -3.107 -0.041 -0.045 -0.004 -0.339      False
+           quant_scores_history            vol_rank    87  0.342   0.302      0.546  2.984  0.026  0.065  0.065  2.433      False
+           quant_scores_history      annualized_vol    87  0.658   0.698      0.454 -2.971 -0.027 -0.064 -0.065 -2.433      False
+        unified_recommendations      breakout_score    87  0.647   0.683      0.460 -2.944 -0.037 -0.042 -0.019 -0.947      False
+        unified_recommendations   smart_money_score    81  0.543   0.577      0.464 -2.874 -0.044 -0.028 -0.023 -2.249      False
+       trendlyne_price_analysis     dist_3m_low_pct    83  0.624   0.664      0.460 -2.872 -0.035 -0.045 -0.004 -0.177      False
+            stock_delivery_data        delivery_qty    91  0.532   0.569      0.463 -2.849 -0.037 -0.037  0.002  0.218      False
+       trendlyne_adv_tech_daily                 mfi    85  0.560   0.594      0.463 -2.843 -0.042 -0.033 -0.018 -1.241      False
+       trendlyne_adv_tech_daily         vol_avg_day    85  0.539   0.574      0.464 -2.841 -0.035 -0.036  0.002  0.175      False
+       trendlyne_adv_tech_daily     delivery_pct_6m    85  0.414   0.389      0.531  2.832  0.025  0.036  0.061  2.954      False
+           quant_scores_history              var_95    87  0.646   0.679      0.456 -2.741 -0.028 -0.059 -0.069 -2.705      False
+     investsights_factor_scores   net_profit_margin    77  0.464   0.435      0.529  2.697  0.036  0.022  0.027  3.178      False
+          stock_delivery_volume     deliverable_qty    90  0.533   0.571      0.463 -2.682 -0.040 -0.033  0.005  0.467      False
+             mc_pricefeed_daily      days_from_52wh    84  0.417   0.382      0.536  2.681  0.031  0.042 -0.029 -1.366      False
+         preopen_stock_snapshot         iep_gap_pct    70  0.550   0.509      0.533  2.666  0.040  0.028 -0.024 -3.355      False
+       trendlyne_adv_tech_daily    delivery_pct_day    85  0.433   0.402      0.535  2.638  0.047  0.024  0.051  3.468      False
+     investsights_factor_scores           return_1m    78  0.554   0.592      0.462 -2.554 -0.037 -0.039  0.001  0.061      False
+       trendlyne_adv_tech_daily   delivery_pct_week    85  0.422   0.395      0.532  2.551  0.043  0.022  0.055  3.226      False
+unified_recommendations_history   smart_money_score    82  0.547   0.578      0.467 -2.549 -0.038 -0.029 -0.022 -2.185      False
+       trendlyne_adv_tech_daily          vol_avg_1m    85  0.527   0.555      0.470 -2.528 -0.043 -0.018  0.002  0.207      False
+           quant_scores_history     confluence_rank    87  0.550   0.580      0.468 -2.513 -0.018 -0.045  0.004  0.300      False
+             mc_pricefeed_daily         vol_avg_20d    82  0.523   0.551      0.472 -2.509 -0.023 -0.034 -0.003 -0.238      False
+           quant_scores_history           return_3m    87  0.579   0.608      0.466 -2.491 -0.023 -0.044  0.022  1.151      False
+           quant_scores_history  screener_net_score    87  0.546   0.574      0.469 -2.470 -0.015 -0.046  0.005  0.422      False
+       trendlyne_adv_tech_daily        vol_avg_week    85  0.534   0.567      0.469 -2.343 -0.038 -0.025  0.003  0.230      False
+       trendlyne_adv_tech_daily              roc_21    85  0.557   0.588      0.466 -2.326 -0.048 -0.022  0.006  0.344      False
+             mc_pricefeed_daily      ma150_dist_pct    84  0.604   0.633      0.465 -2.323 -0.020 -0.049  0.031  1.311      False
+       trendlyne_price_analysis        seasonal_may    80  0.500   0.531      0.472 -2.309 -0.018 -0.036 -0.004 -0.356      False
+       trendlyne_adv_tech_daily                 adx    85  0.550   0.571      0.474 -2.267 -0.051 -0.004  0.035  3.862      False
+             mc_pricefeed_daily             low_52w    84  0.413   0.388      0.524  2.237 -0.001  0.047  0.046  2.551      False
+       trendlyne_adv_tech_daily                 rsi    85  0.571   0.597      0.466 -2.198 -0.038 -0.030  0.009  0.473      False
+
+MOVE COMING (either way)
+                            table                   input  days  riser  faller  direction  t_dir     h1     h2    ic3   t_ic  which_way  size
+             quant_scores_history                vol_rank    87  0.342   0.302      0.546  2.984  0.026  0.065  0.065  2.433      False 0.322
+             quant_scores_history          annualized_vol    87  0.658   0.698      0.454 -2.971 -0.027 -0.064 -0.065 -2.433      False 0.678
+  unified_recommendations_history          breakout_score    88  0.647   0.686      0.459 -3.167 -0.038 -0.045 -0.022 -1.055      False 0.666
+          unified_recommendations          breakout_score    87  0.647   0.683      0.460 -2.944 -0.037 -0.042 -0.019 -0.947      False 0.665
+             quant_scores_history                  var_95    87  0.646   0.679      0.456 -2.741 -0.028 -0.059 -0.069 -2.705      False 0.662
+               mc_pricefeed_daily            dist_52w_low    84  0.632   0.669      0.463 -2.082 -0.018 -0.054  0.011  0.390      False 0.651
+         trendlyne_price_analysis         dist_3m_low_pct    83  0.624   0.664      0.460 -2.872 -0.035 -0.045 -0.004 -0.177      False 0.644
+       investsights_factor_scores              market_cap    78  0.375   0.352      0.526  1.915  0.011  0.040  0.070  2.628      False 0.364
+investsights_fundamentals_history              ttm_ebitda    70  0.370   0.358      0.519  0.983  0.025  0.015  0.046  1.805      False 0.364
+investsights_fundamentals_history          ttm_net_profit    70  0.369   0.366      0.513  0.631  0.027  0.005  0.044  1.852      False 0.367
+             fundamentals_history              market_cap    86  0.386   0.365      0.525  2.019  0.009  0.041  0.073  3.101      False 0.376
+               mc_pricefeed_daily               mktcap_cr    84  0.389   0.366      0.526  1.936  0.011  0.041  0.071  2.952      False 0.377
+               mc_pricefeed_daily             del_pct_20d    82  0.395   0.359      0.539  4.230  0.023  0.053  0.054  2.731       True 0.377
+               mc_pricefeed_daily          ma200_dist_pct    84  0.608   0.636      0.469 -1.874 -0.014 -0.047  0.032  1.254      False 0.622
+         trendlyne_price_analysis            stock_ret_6m    83  0.614   0.629      0.479 -1.391 -0.009 -0.032  0.029  1.158      False 0.622
+         trendlyne_price_analysis          alpha_nifty_6m    83  0.614   0.629      0.479 -1.389 -0.009 -0.032  0.029  1.158      False 0.622
+investsights_fundamentals_history ttm_shareholders_equity    70  0.383   0.375      0.521  1.065  0.017  0.023  0.044  1.861      False 0.379
+             quant_scores_history     sma200_distance_pct    87  0.606   0.632      0.471 -1.927 -0.010 -0.047  0.028  1.116      False 0.619
+             quant_scores_history               return_6m    87  0.610   0.629      0.476 -1.482 -0.006 -0.040  0.029  1.157      False 0.619
+               mc_pricefeed_daily          ma150_dist_pct    84  0.604   0.633      0.465 -2.323 -0.020 -0.049  0.031  1.311      False 0.619
+         trendlyne_adv_tech_daily                 roc_125    85  0.612   0.623      0.486 -0.936 -0.002 -0.025  0.036  1.435      False 0.618
+               mc_pricefeed_daily              del_pct_5d    82  0.399   0.367      0.537  3.859  0.020  0.053  0.051  2.914       True 0.383
+         trendlyne_adv_tech_daily                  ret_6m    85  0.612   0.622      0.485 -0.953 -0.001 -0.027  0.033  1.318      False 0.617
+investsights_fundamentals_history             ttm_revenue    70  0.389   0.378      0.516  0.728  0.009  0.021  0.037  1.616      False 0.384
+               mc_pricefeed_daily              del_pct_8d    82  0.399   0.369      0.534  3.868  0.021  0.046  0.053  2.812       True 0.384

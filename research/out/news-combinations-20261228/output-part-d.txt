@@ -1,0 +1,7 @@
+rows (313355, 44) windows 389
+price only     windows 308 IC +0.072 (t 11.9) gross +0.08% (t +1.34) net -0.24% (t -3.78, p 0.000) | own return after costs -0.18% success 46.2% against 42.6% for all
+    by year net {'2023': '-0.28%', '2024': '-0.22%', '2025': '-0.12%', '2026': '-0.37%'}
+everything     windows 308 IC +0.082 (t 13.3) gross +0.17% (t +2.57) net -0.16% (t -2.36, p 0.019) | own return after costs -0.09% success 47.0% against 42.6% for all
+    by year net {'2023': '-0.27%', '2024': '-0.05%', '2025': '-0.03%', '2026': '-0.32%'}
+random         windows 308 IC +0.001 (t 0.4) gross +0.07% (t +1.48) net -0.25% (t -4.92, p 0.000) | own return after costs -0.19% success 43.8% against 42.6% for all
+everything minus price only: +0.084% per window, t +1.61

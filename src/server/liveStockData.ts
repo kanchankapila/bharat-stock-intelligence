@@ -816,6 +816,9 @@ export function _resetPostExitCacheForTests(): void {
   _postExitCache = null;
 }
 
+// AF-20261228-09: a refresh that runs late must not replace NSE's official bar with a vendor quote.
+const KEEP_OFFICIAL_BAR = `WHERE stock_ohlcv.adjustment_basis IS DISTINCT FROM 'nse_bhavcopy_raw'`;
+
 export async function persistTodayOHLCVData(stocks: MarketData[]): Promise<{ inserted: number; failed: number }> {
   const today = new Date().toISOString().split('T')[0];
 
@@ -828,6 +831,7 @@ export async function persistTodayOHLCVData(stocks: MarketData[]): Promise<{ ins
       low=excluded.low,
       close=excluded.close,
       volume=excluded.volume
+    ${KEEP_OFFICIAL_BAR}
   `;
 
   let inserted = 0;
@@ -900,6 +904,7 @@ export async function persistTodayOHLCVData(stocks: MarketData[]): Promise<{ ins
     ON CONFLICT(symbol, date) DO UPDATE SET
       open=excluded.open, high=excluded.high, low=excluded.low,
       close=excluded.close, volume=excluded.volume
+    ${KEEP_OFFICIAL_BAR}
   `;
 
   // Fake DbTx — no transaction needed, and dbBulk chunks rows to stay under PG's 65535-param limit.

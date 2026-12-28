@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """
-MarketsMojo index historical-price fetcher.
+Index daily closes -> marketsmojo_index_history. Indian indices from Upstox, the rest from MarketsMojo.
+
+The table and file keep their first name; ids are MarketsMojo's. Until 2026-12-28 every index came from MarketsMojo.
 
 apiv1/markets/indices/{id}/details?period=10Y -- confirmed live 2026-08-11: 2,474 days
 (~10 years, back to 2016-08-16) for index_id=1 (SENSEX), unauthenticated. Strictly better than
@@ -36,6 +38,9 @@ import sys
 import time
 from datetime import date, datetime
 from pathlib import Path
+from statistics import median
+from urllib.parse import quote
+from zoneinfo import ZoneInfo
 
 import requests
 
@@ -73,6 +78,57 @@ INDEX_NAMES = {
 }
 
 
+# Indian indices come from Upstox since 2026-12-28 (AF-20261228-07). Each key's series equalled the stored one on at least 95% of
+# common days; where they differed Upstox was right in all 140 cases checked against NSE's daily file or Yahoo.
+# DOL200 and LRGCAP are not on Upstox and stay with MarketsMojo, as do the global indices.
+UPSTOX_KEYS = {
+    1: "BSE_INDEX|SENSEX", 2: "BSE_INDEX|BSE100", 3: "BSE_INDEX|BSE200", 4: "BSE_INDEX|BSE500", 5: "BSE_INDEX|BSEIT",
+    6: "BSE_INDEX|BSEFMC", 7: "BSE_INDEX|BSECG", 8: "BSE_INDEX|BSECD", 9: "BSE_INDEX|BSEHC", 11: "BSE_INDEX|TECK",
+    12: "BSE_INDEX|BSEPSU", 14: "BSE_INDEX|BANKEX", 15: "BSE_INDEX|AUTO", 16: "BSE_INDEX|METAL",
+    17: "BSE_INDEX|OILGAS", 21: "BSE_INDEX|REALTY", 22: "BSE_INDEX|POWER", 23: "BSE_INDEX|BSEIPO",
+    27: "BSE_INDEX|SMEIPO", 35: "BSE_INDEX|COMDTY", 36: "BSE_INDEX|CONDIS", 37: "BSE_INDEX|FINSER",
+    40: "BSE_INDEX|INDSTR", 41: "BSE_INDEX|ENERGY", 42: "BSE_INDEX|TELCOM", 43: "BSE_INDEX|UTILS",
+    61: "BSE_INDEX|SMLSEL", 62: "BSE_INDEX|MIDSEL", 123: "NSE_INDEX|Nifty 50", 124: "NSE_INDEX|Nifty IT",
+    125: "NSE_INDEX|Nifty Next 50", 127: "NSE_INDEX|Nifty Bank", 128: "NSE_INDEX|NIFTY MIDCAP 100",
+    129: "NSE_INDEX|Nifty 500", 130: "NSE_INDEX|Nifty Midcap 50", 131: "NSE_INDEX|Nifty 100",
+    134: "NSE_INDEX|Nifty FMCG", 136: "NSE_INDEX|Nifty MNC", 137: "NSE_INDEX|Nifty Serv Sector",
+    138: "NSE_INDEX|Nifty Energy", 139: "NSE_INDEX|Nifty Pharma", 141: "NSE_INDEX|Nifty Infra",
+    142: "NSE_INDEX|Nifty Realty", 143: "NSE_INDEX|Nifty PSU Bank", 145: "NSE_INDEX|NIFTY SMLCAP 100",
+    146: "NSE_INDEX|Nifty PSE", 147: "NSE_INDEX|Nifty Consumption", 148: "NSE_INDEX|Nifty Auto",
+    149: "NSE_INDEX|Nifty Metal", 150: "NSE_INDEX|Nifty 200", 151: "NSE_INDEX|Nifty Media",
+    152: "NSE_INDEX|Nifty Commodities", 153: "NSE_INDEX|Nifty Fin Service", 154: "NSE_INDEX|Nifty Div Opps 50",
+    159: "NSE_INDEX|Nifty100 Liq 15", 162: "NSE_INDEX|Nifty CPSE", 164: "NSE_INDEX|Nifty GrowSect 15",
+    166: "NSE_INDEX|Nifty50 Value 20", 202: "BSE_INDEX|BHRT22", 203: "BSE_INDEX|BSEDSI", 204: "BSE_INDEX|BSEEVI",
+    205: "BSE_INDEX|BSELVI", 206: "BSE_INDEX|BSEMOI", 208: "BSE_INDEX|BSEQUI", 210: "BSE_INDEX|ESG100",
+    213: "BSE_INDEX|MID150", 215: "BSE_INDEX|SML250",
+}
+UPSTOX_URL = "https://api.upstox.com/v3/historical-candle"
+UPSTOX_FROM = "2017-01-02"   # one request may span ten years
+IST = ZoneInfo("Asia/Kolkata")
+
+
+def clean_points(index_id: int, rows: list[dict]) -> list[dict]:
+    """Drop points that are not prices: 655.36 (an overflow value), a price held for 4 or more points (a frozen series; the
+    first is kept), and one over a third away from the median of its near neighbours. A point with fewer than 2 neighbours
+    within 15 days is not judged by the last rule."""
+    rows = sorted(rows, key=lambda r: r["date"])
+    out, start = [], 0
+    for i, r in enumerate(rows):
+        if i and r["price"] != rows[i - 1]["price"]:
+            start = i
+        end = i
+        while end + 1 < len(rows) and end - start < 3 and rows[end + 1]["price"] == r["price"]:
+            end += 1
+        near = [float(x["price"]) for x in rows[max(0, i - 5):i + 6] if abs((x["date"] - r["date"]).days) <= 15]
+        ratio = float(r["price"]) / median(near) if median(near) else 0
+        if float(r["price"]) == 655.36 or (i > start and end - start >= 3) or (len(near) >= 3 and not .75 <= ratio <= 4 / 3):
+            continue
+        out.append(r)
+    if len(out) < len(rows):
+        print(f"  [marketsmojo index] id={index_id}: {len(rows) - len(out)} points dropped, not prices")
+    return out
+
+
 def fetch_index_history(index_id: int, session: requests.Session, period: str = PERIOD) -> list[dict] | None:
     """Returns a list of {date (datetime.date), price} dicts, or None on failure/empty."""
     try:
@@ -101,7 +157,33 @@ def fetch_index_history(index_id: int, session: requests.Session, period: str = 
         except ValueError:
             continue
         out.append({"date": d, "price": price})
-    return out or None
+    return clean_points(index_id, out) or None
+
+
+def fetch_upstox_history(index_id: int, session: requests.Session, now: datetime | None = None) -> list[dict] | None:
+    """Daily closes from Upstox, oldest first, or None. The history route has nothing for the running day, so after 16:00 IST
+    that day's candle is read from the intraday route; before then its close is not final and is left out."""
+    now = now or datetime.now(IST)
+    key = quote(UPSTOX_KEYS[index_id], safe="")
+    urls = [f"{UPSTOX_URL}/{key}/days/1/{now:%Y-%m-%d}/{UPSTOX_FROM}"]
+    if now.hour >= 16:
+        urls.append(f"{UPSTOX_URL}/intraday/{key}/days/1")
+    closes = {}
+    for url in urls:
+        try:
+            r = session.get(url, timeout=30)
+            r.raise_for_status()
+            candles = (r.json().get("data") or {}).get("candles") or []
+        except (requests.RequestException, ValueError) as e:
+            print(f"  [index closes] id={index_id} Upstox: {e}", file=sys.stderr)
+            return None
+        finally:
+            time.sleep(RATE_LIMIT_SEC)
+        for c in candles:
+            d = date.fromisoformat(c[0][:10])
+            if c[4] and c[4] > 0 and (d < now.date() or now.hour >= 16):
+                closes[d] = float(c[4])
+    return clean_points(index_id, [{"date": d, "price": p} for d, p in closes.items()]) or None
 
 
 def load_known_max_dates(conn) -> dict[int, str]:
@@ -121,6 +203,8 @@ def load_known_max_dates(conn) -> dict[int, str]:
 
 def write_index_history(conn, index_id: int, name: str, rows: list, fetched_at: str,
                          known: dict[int, str] | None = None) -> int:
+    """Adds days we do not hold; never changes a stored one. The vendor's history has several hundred wrong closes, repaired from
+    Upstox (scripts/repair/repair_index_closes.py), and an overwrite would bring them back."""
     since = (known or {}).get(index_id)
     written = 0
     for row in rows:
@@ -131,10 +215,7 @@ def write_index_history(conn, index_id: int, name: str, rows: list, fetched_at: 
             """
             INSERT INTO marketsmojo_index_history (index_id, name, date, price, fetched_at)
             VALUES (?, ?, ?, ?, ?)
-            ON CONFLICT(index_id, date) DO UPDATE SET
-                name       = excluded.name,
-                price      = excluded.price,
-                fetched_at = excluded.fetched_at
+            ON CONFLICT(index_id, date) DO NOTHING
             """,
             (index_id, name, row["date"], row["price"], fetched_at),
         )
@@ -147,6 +228,8 @@ def run(index_ids: list[int] | None = None, full: bool = False) -> None:
     ids = index_ids or sorted(INDEX_NAMES.keys())
     session = requests.Session()
     session.headers.update(HEADERS)
+    upstox = requests.Session()
+    upstox.headers.update({"User-Agent": "Mozilla/5.0", "Accept": "application/json"})
     conn = connect()
     fetched_at = date.today().isoformat()
     known = None if full else load_known_max_dates(conn)
@@ -160,7 +243,7 @@ def run(index_ids: list[int] | None = None, full: bool = False) -> None:
         if not name:
             print(f"  [marketsmojo index] id={index_id}: no name mapping, skipped")
             continue
-        rows = fetch_index_history(index_id, session)
+        rows = (fetch_upstox_history(index_id, upstox) if index_id in UPSTOX_KEYS else fetch_index_history(index_id, session))
         if not rows:
             print(f"  [marketsmojo index] {name} ({index_id}): empty response")
             continue
@@ -176,6 +259,6 @@ def run(index_ids: list[int] | None = None, full: bool = False) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--ids", nargs="*", type=int, help="restrict to these index ids (default: full known catalog)")
-    parser.add_argument("--full", action="store_true", help="force a complete re-upsert (backfill/vendor restatement)")
+    parser.add_argument("--full", action="store_true", help="look at the whole history for missing days, not only new ones")
     args = parser.parse_args()
     run(args.ids, full=args.full)

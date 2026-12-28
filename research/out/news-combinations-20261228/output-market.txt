@@ -1,0 +1,72 @@
+NIFTY sessions 1481 open equals previous close on 0%
+INDEX LEVEL: 51 inputs x 3 outcomes, bar |t| 3.59. hit2 = direction called right in the second half with the sign learned in the first; up2 = share of up days
+
+-- gap
+                 input  days   corr      t     h1     h2  hit2   up2  real
+         US S&P 500 1d  1480  0.506 12.107  0.602  0.408 0.666 0.581  True
+       dollar index 1d  1480 -0.251 -7.468 -0.267 -0.243 0.612 0.581  True
+         US S&P 500 5d  1480  0.153  6.066  0.201  0.106 0.553 0.581  True
+       dollar index 5d  1480 -0.114 -4.409 -0.114 -0.111 0.543 0.581  True
+   NIFTY own return 1d  1479  0.096  3.449  0.089  0.097 0.550 0.581 False
+US 10y yield change 1d  1480 -0.132 -3.233 -0.093 -0.195 0.567 0.581 False
+PRO index-options lean  1232  0.087  3.001  0.070  0.120 0.552 0.563 False
+               gold 1d  1480  0.091  2.547  0.044  0.154 0.564 0.581 False
+US 10y yield change 5d  1480 -0.094 -2.216 -0.097 -0.115 0.563 0.581 False
+
+-- open to close
+                                 input  days   corr      t     h1     h2  hit2   up2  real
+DII index-futures long share change 5d  1227  0.102  3.088  0.097  0.107 0.546 0.467 False
+                US 10y yield change 5d  1481 -0.077 -3.008 -0.069 -0.083 0.541 0.474 False
+              breadth pct_above_200dma  1281 -0.061 -2.756 -0.046 -0.100 0.524 0.462 False
+                 NIFTY own return 120d  1360 -0.061 -2.493 -0.055 -0.082 0.504 0.469 False
+                         US S&P 500 1d  1481 -0.059 -2.421 -0.028 -0.093 0.530 0.474 False
+          DII index-futures long share  1232  0.067  2.403  0.066  0.133 0.495 0.466 False
+                   NIFTY pe vs 3 years  1481 -0.064 -2.232 -0.038 -0.098 0.541 0.474 False
+                          crude oil 1d  1481  0.046  2.042  0.046  0.045 0.513 0.474 False
+                   NIFTY pb vs 3 years  1481 -0.043 -1.946 -0.074 -0.042 0.474 0.474 False
+
+-- next 5 sessions
+                                 input  days   corr      t     h1     h2  hit2   up2  real
+DII index-futures long share change 5d  1223  0.153  3.961  0.131  0.182 0.560 0.474  True
+                US 10y yield change 5d  1477 -0.099 -2.800 -0.113 -0.085 0.534 0.497 False
+                US 10y yield change 1d  1477 -0.080 -2.769 -0.104 -0.053 0.529 0.497 False
+                       dollar index 5d  1477 -0.082 -2.173 -0.074 -0.094 0.510 0.497 False
+          DII index-futures long share  1228  0.086  2.104  0.227  0.159 0.459 0.476 False
+                PRO index-options lean  1228  0.067  1.653  0.048  0.096 0.531 0.476 False
+             India VIX level vs 1 year  1367  0.076  1.639  0.036  0.172 0.582 0.497 False
+                         US S&P 500 1d  1477 -0.040 -1.633  0.004 -0.089 0.549 0.497 False
+       turn of month (last 1, first 3)  1477  0.066  1.627  0.133 -0.008 0.451 0.497 False
+
+SECTOR LEVEL (2568, 20) 2016-08-16 2026-12-24
+bar |t| 3.02
+                  input  horizon  days      ic       t      h1      h2  top3_excess  top3_beat  real
+distance from 250d high        5  2313  0.0298  2.3066  0.0290  0.0306       0.0011     0.5388 False
+             return 20d        5  2542  0.0235  2.0259  0.0383  0.0088       0.0008     0.5106 False
+            return 120d        5  2442  0.0237  1.8824  0.0215  0.0258       0.0008     0.5139 False
+             return 60d        5  2502  0.0238  1.8788  0.0217  0.0258       0.0005     0.5012 False
+            return 250d        5  2312  0.0225  1.7431  0.0256  0.0194       0.0006     0.5324 False
+         volatility 60d        5  2502 -0.0198 -1.5131 -0.0341 -0.0055       0.0000     0.4992 False
+              return 5d       20  1271  0.0183  1.5050  0.0338  0.0027       0.0007     0.4807 False
+              return 5d        5  2557  0.0152  1.4696  0.0457 -0.0153       0.0003     0.5025 False
+              return 1d        5  2561  0.0086  1.3641  0.0155  0.0016       0.0002     0.4904 False
+         volatility 60d       20  1244 -0.0300 -1.3307 -0.0499 -0.0101      -0.0004     0.4914 False
+distance from 250d high       20  1149  0.0279  1.2348  0.0049  0.0509       0.0012     0.5403 False
+            return 120d       20  1214  0.0208  0.9867  0.0145  0.0272       0.0017     0.5076 False
+          momentum 12-1        5  2312  0.0127  0.9581  0.0135  0.0118      -0.0001     0.5225 False
+             return 60d       20  1244  0.0208  0.9357  0.0127  0.0290       0.0011     0.5022 False
+            return 250d       20  1149  0.0204  0.8617  0.0287  0.0120       0.0001     0.5485 False
+             return 20d       20  1264  0.0156  0.8030 -0.0008  0.0320      -0.0004     0.4903 False
+          momentum 12-1       20  1149  0.0103  0.4302  0.0222 -0.0015      -0.0003     0.5398 False
+              return 1d       20  1273 -0.0025 -0.2858  0.0115 -0.0165      -0.0001     0.4914 False
+          beta to NIFTY        5  2442 -0.0005 -0.0345 -0.0204  0.0194       0.0001     0.4906 False
+          beta to NIFTY       20  1214  0.0002  0.0070 -0.0305  0.0308       0.0001     0.4961 False
+
+stock groups by sector 12
+                             input  days     ic      t    h1     h2
+   results reactions of peers, 10d   730  0.006  0.304 0.027 -0.013
+breadth: share above 20d-ago price  1345  0.051  3.155 0.064  0.038
+                   delivery change  1345  0.003  0.243 0.002  0.003
+                     volume change  1345  0.009  0.759 0.037 -0.020
+                 average return 5d  1345  0.045  2.934 0.053  0.038
+                average return 60d  1345  0.051  2.820 0.076  0.026
+              futures OI change 5d  1341 -0.007 -0.467 0.032 -0.046

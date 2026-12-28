@@ -16,13 +16,21 @@ LABELS = ("long_buildup", "short_buildup", "short_covering", "long_unwinding")
 PAIRS = (("long_buildup", "short_covering"), ("short_buildup", "long_unwinding"))
 
 
+def frame(rows, columns: list) -> pd.DataFrame:
+    """db_compat rows are dicts: pandas would match `columns` to their keys and leave every renamed one blank."""
+    df = pd.DataFrame([tuple(r.values()) if isinstance(r, dict) else r for r in rows], columns=columns)
+    if df.empty or df[["symbol", "d"]].isna().any().any():
+        raise ValueError("empty load or blank symbol/date: a join on it multiplies every row by every other")
+    return df
+
+
 def matched_oi_change(fut: pd.DataFrame) -> pd.DataFrame:
     """Open-interest change per symbol-day over the contracts present on both that session and the stock's previous one."""
     f = fut.sort_values(["symbol", "d"])
     days = f[["symbol", "d"]].drop_duplicates()
     days["prev"] = days.groupby("symbol")["d"].shift(1)
-    m = f.merge(days, on=["symbol", "d"]).merge(
-        f.rename(columns={"d": "prev", "oi": "oi0"}), on=["symbol", "prev", "e"])
+    m = f.merge(days, on=["symbol", "d"], validate="m:1").merge(
+        f.rename(columns={"d": "prev", "oi": "oi0"}), on=["symbol", "prev", "e"], validate="1:1")
     g = m.groupby(["symbol", "d"])[["oi", "oi0"]].sum().reset_index()
     g = g[g["oi0"] > 0]
     return g.assign(chg=g["oi"] / g["oi0"] - 1)[["symbol", "d", "chg"]]
@@ -76,6 +84,12 @@ def grade(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def selftest() -> None:
+    assert frame([{"symbol": "A", "trade_date": "1"}], ["symbol", "d"]).values.tolist() == [["A", "1"]]
+    try:
+        frame([{"symbol": "A", "trade_date": None}], ["symbol", "d"])
+        raise AssertionError("a blank date was accepted")
+    except ValueError:
+        pass
     fut = pd.DataFrame([("A", "1", "x", 100.), ("A", "1", "y", 10.), ("A", "2", "y", 20.), ("A", "2", "z", 900.)], columns=["symbol", "d", "e", "oi"])
     assert matched_oi_change(fut)["chg"].tolist() == [1.0]  # only contract y is on both days: a rollover is not a buildup
     assert list(label(pd.Series([1, -1, 1, -1, 0.]), pd.Series([1, 1, -1, -1, 1.]))) == [*LABELS, ""]
@@ -97,15 +111,15 @@ def main() -> None:
     import db_compat
     conn = db_compat.connect()
     conn.execute("SET statement_timeout = '120s'")
-    fut = pd.DataFrame(conn.execute("SELECT symbol, trade_date::text, expiry::text, open_interest FROM stock_futures_eod_history "
-                                    "WHERE instrument = 'STK' AND trade_date BETWEEN ? AND ?", (START, END)).fetchall(), columns=["symbol", "d", "e", "oi"])
-    px = pd.DataFrame(conn.execute("SELECT symbol, date::text, open, close, volume, COALESCE(is_suspect, 0) FROM stock_ohlcv WHERE symbol = ANY(?) "
+    fut = frame(conn.execute("SELECT symbol, trade_date::text, expiry::text, open_interest FROM stock_futures_eod_history "
+                                    "WHERE instrument = 'STK' AND trade_date BETWEEN ? AND ?", (START, END)).fetchall(), ["symbol", "d", "e", "oi"])
+    px = frame(conn.execute("SELECT symbol, date::text, open, close, volume, COALESCE(is_suspect, 0) FROM stock_ohlcv WHERE symbol = ANY(?) "
                                    "AND date BETWEEN (CAST(? AS date) - 60) AND CAST(? AS date)", (sorted(fut["symbol"].unique()), START, END)).fetchall(),
-                      columns=["symbol", "d", "open", "close", "volume", "sus"])
+                      ["symbol", "d", "open", "close", "volume", "sus"])
     conn.close()
     fut["oi"] = fut["oi"].astype(float)
     px[["open", "close", "volume"]] = px[["open", "close", "volume"]].astype(float)
-    df = matched_oi_change(fut).merge(add_returns(px), on=["symbol", "d"])
+    df = matched_oi_change(fut).merge(add_returns(px), on=["symbol", "d"], validate="1:1")
     df = df[(df["chg"].abs() <= 1) & (df["adt"] >= 5e7) & (df["close"] >= 15)].copy()
     df["label"] = label(df["ret1"], df["chg"])
     df = df[df["label"] != ""]

@@ -107,17 +107,22 @@ export function filingKind(subject) {
   return { copy: COPY.test(subject), label, kind: KINDS.find(([, re]) => re.test(label))?.[0] ?? label.toLowerCase() };
 }
 
-/** Whether a filing is worth a message. Routine ones (meetings, newspaper copies, ESOPs) are not. */
+/**
+ * Whether a filing is worth a message. Routine ones (meetings, newspaper copies, ESOPs) are not, nor are the ten kinds
+ * dropped on 2026-12-28 because they did not visibly move prices (AF-20261228-05): fund raising, start of production,
+ * litigation, rating revision, sale or disposal, director resignation, auditor change, scheme of arrangement, record
+ * date updates, actions taken.
+ */
 export function isMajorFiling(summary, source) {
   if (source === 'NSE Financial Results') return true;
   const subject = filingSubject(summary);
   if (!subject) return false;
   const MAJOR = new RegExp([
-    '^outcome of board meeting', '^board meeting intimation', '^alteration of capital', '^(financial )?results?\\b', '^record date', '^book closure', '^dividend', '^bonus', 'stock split', 'sub-?division',
-    'buy-?back', '^rights issue', '^acquisition', 'amalgamation|merger', '^scheme of arrangement', '^sale or disposal',
-    'orders?(\\(s\\))?/contracts?', '^actions?(\\(s\\))? ?(taken|initiated)', 'insolvency', '^pendency of litigation', '^disclosure of material issue',
-    '^credit rating- ?revision', 'key licenses', '^rumour verification', '^news verification', '^monthly business updates',
-    '^commencement of commercial', '^capacity addition', 'resignation of director', '^change in auditors', '\\bdefault\\b', '\\bfraud\\b',
+    '^outcome of board meeting', '^board meeting intimation', '^(financial )?results?\\b', '^record date(?! updates)', '^book closure', '^dividend', '^bonus', 'stock split', 'sub-?division',
+    'buy-?back', '^rights issue', '^acquisition', 'amalgamation|merger',
+    'orders?(\\(s\\))?/contracts?', 'insolvency', '^disclosure of material issue',
+    'key licenses', '^rumour verification', '^news verification', '^monthly business updates',
+    '^capacity addition', '\\bdefault\\b', '\\bfraud\\b',
   ].join('|'), 'i');
   if (MAJOR.test(subject)) return true;
   const VAGUE = /^(general updates|updates|press release|clarification)/i;
