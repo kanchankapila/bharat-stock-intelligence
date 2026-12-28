@@ -106,12 +106,11 @@ families:
     path: "RSS/Financial_Results"
     category: results filing timestamps
     pit: forward-only
-    verdict: integrated
-    connector: nse_results_rss
+    verdict: rejected
     rationale: >-
-      the exact time each results filing was published: pins the earnings reaction day (intraday vs
-      after the close) that earn_ear currently brackets with a two-day window; RSS keeps only recent
-      items, so collect from now
+      would give the exact time of each results filing, but the feed is dead: on 2026-09-29 it held 4
+      items, all for one company and a month old, with links that carry no symbol. The connector never
+      stored a row and was removed on 2026-12-28 (AF-20260929-08)
   - id: nse_rss_other
     host: "(nsearchives|archives)\\.nseindia\\.com"
     path: "RSS/|/corporate/|/web/|^/$"

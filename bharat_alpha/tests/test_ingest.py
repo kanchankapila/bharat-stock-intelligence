@@ -6,7 +6,7 @@ from bharat_alpha.db import read_df
 from bharat_alpha.ingest.base import NotPublished, run_connector
 from bharat_alpha.ingest.sources.nse_bhavcopy import NseBhavcopy, parse_bhavcopy
 from bharat_alpha.ingest.sources.nse_corporate import (
-    NseSymbolChange, parse_board_meetings, parse_pit, parse_symbol_changes,
+    NseSymbolChange, parse_board_meetings, parse_symbol_changes,
 )
 from bharat_alpha.ingest.sources.nse_fo import parse_fo_csv
 from bharat_alpha.ingest.sources.nse_market import NseFiiDii, NseIndexClose, parse_fii_dii, parse_index_close
@@ -86,13 +86,6 @@ def test_parse_fo_index_flows_and_corporate_payloads():
     bm = parse_board_meetings([{"bm_symbol": "INFY", "bm_purpose": "Financial Results", "bm_date": "16-Oct-2026",
                                 "bm_timestamp": "01-Oct-2026 17:02:11", "bm_desc": "x"}])
     assert bm[0]["event_type"] == "results" and bm[0]["knowable_at"].date() == dt.date(2026, 10, 1)
-
-    pit = parse_pit({"data": [{"symbol": "ABC", "tdpTransactionType": "Buy", "date": "09-Sep-2026 18:00",
-                               "acqfromDt": "03-Sep-2026", "secAcq": "1,000", "secVal": "50000",
-                               "personCategory": "Promoters", "acqName": "X"}]})
-    # knowable at DISCLOSURE (9th), traded on the 3rd
-    assert pit[0]["trade_date"] == dt.date(2026, 9, 3) and pit[0]["knowable_at"].date() == dt.date(2026, 9, 9)
-    assert pit[0]["price"] == 50.0
 
 
 def _load_sim(conn, sim, days=None):

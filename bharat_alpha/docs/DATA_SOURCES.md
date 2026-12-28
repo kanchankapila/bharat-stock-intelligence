@@ -17,7 +17,6 @@ Two artefacts are the source of truth. Rerun `bqa catalog --urls ../urls.txt` fo
 | `nse_fii_dii` | NSE `/api/fiidiiTradeReact` | forward-only (legacy history via bridge) | FII/DII 5- and 21-day net |
 | `nse_symbol_change` | NSE `symbolchange.csv` | yes | instrument identity across renames |
 | `nse_board_meetings` | NSE `/api/corporate-board-meetings` | broadcast timestamp | days to results |
-| `nse_insider_pit` | NSE `/api/corporates-pit` | disclosure timestamp | insider net buying |
 | `investsights_fundamentals` | InvestSights fmp-ratios + growth-metrics | forward-only (stored only when a value changes) | ROE, D/E, E/P, B/P, Piotroski, growth |
 | `mc_estimates` | MoneyControl analyst-rating, price-forecast, earning-forecast (scId from `alpha.provider_id`; ambiguous legacy codes dropped) | forward-only (stored only when a value changes); legacy `analyst_estimates_history` importable via `bqa import-estimates` | buy share and its change, log coverage, target upside, 63-session target and EPS revisions |
 | `legacy_bhavcopy` (bridge) | legacy `nse_universe_history` + `fii_dii_flow` | the same exchange files | a ~5-year bootstrap on day one |
