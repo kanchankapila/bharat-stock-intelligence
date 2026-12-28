@@ -4,12 +4,12 @@
 > A read-only view of [audit-findings.md](./audit-findings.md), the only backlog. Close items there
 > (date + evidence, see `.claude/rules/findings-ledger.md`), then rebuild. Nothing here owns state.
 
-Ledger: 556 rows, **170 open**, 386 closed. Source: `docs/audit-findings.md`.
+Ledger: 556 rows, **167 open**, 389 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
 | Needs a user decision | 14 |
-| Deploy-pending (restart / migration needed) | 42 |
+| Deploy-pending (restart / migration needed) | 39 |
 | Calendar-blocked (waiting on elapsed time) | 62 |
 | Depends on another row | 6 |
 | Evidence / measurement required | 37 |
@@ -57,7 +57,7 @@ Ledger: 556 rows, **170 open**, 386 closed. Source: `docs/audit-findings.md`.
 | AF-20261224-72 | 2026-12-24 | FIX | enforcement / hooks-fail-outside-the-repo-root | 2026-12-28 (Claude): (1) and (2) fixed on `main` by 1b489bdb on 2026-12-25; (3) open, needs a user decision: stop tracking the file. The first pull after that deletes the local copy, so it must be copied aside first. Re… | 2027-01-05 |
 | AF-20261228-04 | 2026-12-28 | EVIDENCE | data-integrity / two-series-in-one-flow-column | 2026-12-28 (Claude): open, needs a user decision. InvestSights holds NSE's figure with buy and sell legs for 116 of 118 sessions of the second half of 2026 and 61 of 117 of the first half; before that only the NSDL-type… | 2027-01-11 |
 
-### Deploy-pending (restart / migration needed) (42)
+### Deploy-pending (restart / migration needed) (39)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -70,7 +70,6 @@ Ledger: 556 rows, **170 open**, 386 closed. Source: `docs/audit-findings.md`.
 | AF-20261203-01 | 2026-12-03 | EVIDENCE | measurement / combo-reversal-forward-arm | Calendar-blocked. Rules frozen in `docs/audits/2026-12-03-combo-reversal-shadow-preregistration.md` and hashed into `app_settings['combo_reversal_shadow_protocol']` on its first `--persist` run; weekly cohorts from 2026… | 2027-01-04 |
 | AF-20261206-01 | 2026-12-06 | EVIDENCE | feature-definition / two-windows-one-column | 2026-12-28 (Claude): fix built and dry run done, DEPLOY-PENDING; needs a user decision to write the rows. Measured on all 264,400 rows: 115,858 hold a `fii_3d_net` that differs from the sum of today's flow table, but mo… | 2027-01-05 |
 | AF-20261209-14 | 2026-12-09 | FIX | measurement / live-screener-holdout-not-date-grouped | Rechecked 2026-12-23: merged and on the production host; calendar-blocked. Friday 2026-12-25 is an NSE holiday, when this chain is skipped, so the first Friday run is 2027-01-01. Recheck: 2027-01-02. Earlier: DEPLOY-PEN… | 2027-01-02 |
-| AF-20261221-15 | 2026-12-21 | INVESTIGATE | schema-hygiene / retired-empty-tables | 2026-12-28 (Claude, owner said drop): two of three, DEPLOY-PENDING. `signal_actions` and `live_screener_ml_scores`, their readers, dictionary entries and boot-time CREATE are removed; migration `20261227180000_drop-unus… | 2027-01-04 |
 | AF-20261222-30 | 2026-12-22 | FIX | jobs / intraday-ranker-does-not-wait-for-its-bars | DEPLOY-PENDING (AF-20261126-10 graded 2026-12-24, so its inputs are free to change): fixed on a branch 2026-12-22 (the ranker waits up to 8 minutes after the slot for the fetch that started in its own cycle, then ranks… | 2026-12-28 |
 | AF-20261222-25 | 2026-12-22 | FIX | frontend / buy-levels-beside-a-sell-call | 2026-12-26 (Claude, overdue pass): live and tested, waiting for a sighting. no new check was run; the earlier dates in this cell hid the 2027-01-15 one. Recheck: 2027-01-15. Earlier: Fixed 2026-12-22 (Claude). No entry,… | 2027-01-15 |
 | AF-20261222-26 | 2026-12-22 | FIX | data-correctness / nan-return-counted-as-a-win | Rechecked 2026-12-26: calendar-blocked. No live screener backtest has been stored since the fix; the newest is from 2026-12-17 23:07 IST (the 2026-12-20 date below belongs to a different backtest), and all 37 stored tha… | 2027-01-02 |
@@ -101,8 +100,6 @@ Ledger: 556 rows, **170 open**, 386 closed. Source: `docs/audit-findings.md`.
 | AF-20261227-18 | 2026-12-27 | FIX | scoring / screener-direction-opposite-to-name | 2026-12-27 (Claude): corrected by owner decision, against a failed measurement. Rule set before the run: apply unless a half reads t <= -2. Both parts failed it (54 dates, next-day rank IC: labels +0.011 to 0.000, secon… | 2026-12-28 |
 | AF-20261227-19 | 2026-12-27 | FIX | job-order / graded-before-the-bars-are-checked | 2026-12-27 (Claude): stored `recommendation_log` grades rewritten on the owner's request: 112,082 graded again, 36,215 corrected (5,106 outcomes), a second dry run finds nothing. 15-session wins 33.81% to 30.65%, averag… | 2026-12-29 |
 | AF-20261227-24 | 2026-12-27 | FIX | grading / rights-issue-price-scale-missed | 2026-12-27 (Claude): grader live. PR 253 merged and `ml-api` and `alphaquant-api` restarted 22:35 IST, health 200. DEPLOY-PENDING only for the first evening run on the new code. Recheck: 2026-12-29. Earlier: 2026-12-27… | 2026-12-29 |
-| AF-20261228-01 | 2026-12-28 | FIX | monitoring / holiday-counted-as-trading-day | 2026-12-28 (Claude): DEPLOY-PENDING, needs a `bharat-server` restart. Ages now skip the declared rows of `market_holidays` (never the `derived` ones, which an outage can create); late-job alerts keep their own holiday r… | 2026-12-29 |
-| AF-20261228-02 | 2026-12-28 | FIX | monitoring / offline-recorded-as-success | 2026-12-28 (Claude): DEPLOY-PENDING, needs a `bharat-server` restart and the n8n import in `n8n/README.md`. A cycle with no answer from any source now fails, only that cycle can mark the shared `news-sentiment` status a… | 2026-12-29 |
 
 ### Calendar-blocked (waiting on elapsed time) (62)
 
