@@ -26,6 +26,17 @@ const HOT_JOBS = [
 ];
 
 describe('news-sentiment extras (NSE RSS + MC earnings/deals) queue wiring', () => {
+  // AF-20261228-02: offline, the main cycle fails but these jobs complete with nothing collected.
+  it('only the main news cycle stamps success on the heartbeat all of them share', () => {
+    const handler = SOURCE.slice(SOURCE.indexOf("newsSentimentWorker.on('completed'"), SOURCE.indexOf("newsSentimentWorker.on('failed'"));
+    const guard = handler.search(/if \(!\(result as .*\)\?\.mainCycle\) return;/);
+    expect(guard).toBeGreaterThan(-1);
+    expect(guard).toBeLessThan(handler.indexOf("recordHeartbeat('news-sentiment', 'success'"));
+    // Marked by the cycle, not matched by name: the page's "run now" and catch-up runs use other names.
+    expect(SOURCE.match(/mainCycle: true/g)).toHaveLength(1);
+    expect(SOURCE).toMatch(/await svc\.runNewsSentimentCycle\(\);\s*return \{ mainCycle: true \};/);
+  });
+
   for (const { jobName, handler, everyMs } of BASE_JOBS) {
     it(`${jobName} is registered on newsSentimentQueue and reaches ${handler}()`, () => {
       expect(SOURCE).toMatch(new RegExp(`addJobWithCatchup\\(\\s*newsSentimentQueue,\\s*\\n\\s*'${jobName}'`));

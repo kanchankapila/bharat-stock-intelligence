@@ -4,11 +4,11 @@
 > A read-only view of [audit-findings.md](./audit-findings.md), the only backlog. Close items there
 > (date + evidence, see `.claude/rules/findings-ledger.md`), then rebuild. Nothing here owns state.
 
-Ledger: 554 rows, **175 open**, 379 closed. Source: `docs/audit-findings.md`.
+Ledger: 555 rows, **176 open**, 379 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
-| Needs a user decision | 35 |
+| Needs a user decision | 36 |
 | Deploy-pending (restart / migration needed) | 39 |
 | Calendar-blocked (waiting on elapsed time) | 55 |
 | Depends on another row | 4 |
@@ -37,7 +37,7 @@ Ledger: 554 rows, **175 open**, 379 closed. Source: `docs/audit-findings.md`.
 
 ## Open items by what blocks them
 
-### Needs a user decision (35)
+### Needs a user decision (36)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -74,6 +74,7 @@ Ledger: 554 rows, **175 open**, 379 closed. Source: `docs/audit-findings.md`.
 | AF-20261222-83 | 2026-12-22 | FIX | platform-availability / no-alert-from-outside | Needs a user decision: the owner creates two free checks and puts their URLs in `.env` (`HEALTHCHECK_PLATFORM_URL`, `HEALTHCHECK_BACKUP_URL`). Close once an alert has arrived from a real missed ping. Recheck: 2026-12-28. | 2026-12-28 |
 | AF-20261223-42 | 2026-12-23 | EVIDENCE | data-integrity / next-session-price-on-prior-row | Retrained and one normal evening seen, 2026-12-25; open because the live ensemble is still the 12-09 model, trained on the uncleaned columns. The retrain ran 2026-12-25 00:42 to 02:38 IST, both steps exit 0 (`logs/retra… | 2027-01-15 |
 | AF-20261224-91 | 2026-12-24 | FIX | data-integrity / et-15m-open-and-close-exchanged | 2026-12-27 (Claude, owner's yes): intraday picks regraded. `scripts/repair/regrade_intraday_outcomes.py` changed 19,885 of 35,557 stored grades (1,709 outcomes); a second dry run finds 0. Long picks win 25.20% (24.92% b… | 2026-12-29 |
+| AF-20261224-72 | 2026-12-24 | FIX | enforcement / hooks-fail-outside-the-repo-root | 2026-12-28 (Claude): (1) and (2) fixed on `main` by 1b489bdb on 2026-12-25; (3) open, needs a user decision: stop tracking the file. The first pull after that deletes the local copy, so it must be copied aside first. Re… | 2027-01-05 |
 | AF-20261226-29 | 2026-12-26 | EVIDENCE | ml-input-quality / fill-step-skips-a-day | 2026-12-27 (Claude): EVIDENCE, calendar-blocked. Fix live since 01:12 IST 2026-12-27 (owner said go ahead); the first real run is Monday 12-28, about 20:15. Not yet seen working on a real night. Correction: there are TW… | 2026-12-29 |
 | AF-20261226-31 | 2026-12-26 | EVIDENCE | measurement / all-time-win-rate-tile | Tile and grader fixed (2026-12-26); stored grades re-graded in production on the owner's yes (2026-12-27 04:10 IST). `simulate_exit` now fills a stop at the bar's open when it opened beyond the stop, and every loader pa… | 2026-12-29 |
 
@@ -119,7 +120,7 @@ Ledger: 554 rows, **175 open**, 379 closed. Source: `docs/audit-findings.md`.
 | AF-20261227-19 | 2026-12-27 | FIX | job-order / graded-before-the-bars-are-checked | 2026-12-27 (Claude): stored `recommendation_log` grades rewritten on the owner's request: 112,082 graded again, 36,215 corrected (5,106 outcomes), a second dry run finds nothing. 15-session wins 33.81% to 30.65%, averag… | 2026-12-29 |
 | AF-20261227-24 | 2026-12-27 | FIX | grading / rights-issue-price-scale-missed | 2026-12-27 (Claude): grader live. PR 253 merged and `ml-api` and `alphaquant-api` restarted 22:35 IST, health 200. DEPLOY-PENDING only for the first evening run on the new code. Recheck: 2026-12-29. Earlier: 2026-12-27… | 2026-12-29 |
 | AF-20261228-01 | 2026-12-28 | FIX | monitoring / holiday-counted-as-trading-day | 2026-12-28 (Claude): DEPLOY-PENDING, needs a `bharat-server` restart. Ages now skip the declared rows of `market_holidays` (never the `derived` ones, which an outage can create); late-job alerts keep their own holiday r… | 2026-12-29 |
-| AF-20261228-02 | 2026-12-28 | FIX | monitoring / offline-recorded-as-success | 2026-12-28 (Claude): DEPLOY-PENDING, needs a `bharat-server` restart and the n8n import in `n8n/README.md`. A cycle with no answer from any source now fails, and the alert names the internet connection first. News resum… | 2026-12-29 |
+| AF-20261228-02 | 2026-12-28 | FIX | monitoring / offline-recorded-as-success | 2026-12-28 (Claude): DEPLOY-PENDING, needs a `bharat-server` restart and the n8n import in `n8n/README.md`. A cycle with no answer from any source now fails, only that cycle can mark the shared `news-sentiment` status a… | 2026-12-29 |
 
 ### Calendar-blocked (waiting on elapsed time) (55)
 
