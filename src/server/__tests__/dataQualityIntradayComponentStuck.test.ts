@@ -39,11 +39,20 @@ describe('intraday-blend-component-stuck (read-only)', () => {
   });
 
   it('warns and names the component that has one value for every symbol', async () => {
-    await seed('50.0', 'g', 'g');
+    await seed('g', '7.0', 'g');
     const r = await run();
     expect(r.status).toBe('warn');
-    expect(r.detail).toContain('screener_score is 50 for all 60');
-    expect(r.detail).not.toContain('breakout_score is');
+    expect(r.detail).toContain('breakout_score is 7 for all 60');
+    expect(r.detail).not.toContain('screener_score is');
+  });
+
+  it('accepts the neutral 50 the owner kept for screener_score, and only that value', async () => {
+    await seed('50.0', 'g', 'g');
+    const kept = await run();
+    expect(kept.status).toBe('pass');
+    expect(kept.detail).toContain('screener_score is 50 for all 60');
+    await dbRun(`UPDATE "${SCHEMA}".intraday_recommendations SET screener_score = 40`);
+    expect((await run()).status).toBe('warn');
   });
 
   it('passes when every component varies', async () => {

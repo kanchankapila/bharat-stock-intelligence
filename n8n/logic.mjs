@@ -22,8 +22,8 @@ export function evaluateHealth(prev, probes, now) {
       help: 'On the laptop, run <code>pm2 status</code> and check alphaquant-api.' },
     worker: { after: 15 * MIN, down: 'The engine worker is not responding', up: 'The engine worker is back',
       help: 'On the laptop, run <code>pm2 status</code> and check engine-worker.' },
-    jobs: { after: 15 * MIN, down: 'Background jobs have stopped: no news has been collected for 3 hours', up: 'Background jobs are running again',
-      help: 'The website is up but its scheduler looks stuck, so its own job alerts may be silent too.' },
+    jobs: { after: 15 * MIN, down: 'No news has been collected for 3 hours', up: 'News is being collected again',
+      help: 'If the laptop had no internet, this clears within 15 minutes of it coming back. If no all-clear follows, the scheduler is stuck and its own job alerts may be silent too.' },
   };
   const GAP = 6 * MIN;          // no check for this long: the laptop slept or was restarted
   const GRACE = 10 * MIN;       // time for everything to start after that

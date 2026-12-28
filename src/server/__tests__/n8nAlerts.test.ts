@@ -82,7 +82,11 @@ describe('problem alerts', () => {
   test('stopped background jobs are reported only once the site has been up for an hour', () => {
     const w = warm();
     const idle = () => ({ ...healthy(), news: newsOk([]) });
-    expect(run(w.state, w.now, 30, idle).sent.map((m) => m.key)).toEqual(['jobs']);
+    const sent = run(w.state, w.now, 30, idle).sent;
+    expect(sent.map((m) => m.key)).toEqual(['jobs']);
+    // 2026-12-28: the laptop had no internet for four hours and the message blamed the scheduler.
+    expect(sent[0].text).toMatch(/internet/);
+    expect(sent[0].text).not.toMatch(/Background jobs have stopped/);
     expect(run({}, T0, 60, idle).sent).toEqual([]);
   });
 });

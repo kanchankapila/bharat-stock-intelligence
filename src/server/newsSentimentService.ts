@@ -1071,6 +1071,9 @@ export async function runNewsSentimentCycle(): Promise<{
     }
   }
 
+  // Each feed turns its own error into an empty list, so nothing from any of them is an outage, not a quiet day.
+  if (fetched === 0) throw new Error('No news source answered: check the internet connection');
+
   const inserted = sentRows.size;
 
   await persistNewsRows(sentRows, legacyRows);

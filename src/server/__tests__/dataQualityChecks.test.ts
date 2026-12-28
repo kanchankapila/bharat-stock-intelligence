@@ -27,10 +27,10 @@ vi.mock('../pgClient', async (importOriginal) => {
 
 import {
   DATA_QUALITY_CHECKS, daysStale, tradingDaysStale, safeRatio, runDataQualityChecks,
-  getLatestDataQualityResults, DQ_CHECK_CONCURRENCY,
+  getLatestDataQualityResults, DQ_CHECK_CONCURRENCY, loadDeclaredHolidays,
   DQ_STATIC_PROPERTY_CHECK_IDS, RETIRED_TECHNICAL_SIGNAL_COLUMNS, CANONICAL_TIMEFRAMES,
 } from '../dataQualityChecks';
-import { dbGet } from '../dbAsync';
+import { dbAll, dbGet } from '../dbAsync';
 import { readFileSync } from 'node:fs';
 
 describe('daysStale', () => {
@@ -113,6 +113,27 @@ describe('tradingDaysStale', () => {
     // Tuesday -> Wednesday, no weekend in between.
     const now = new Date('2026-07-22T12:00:00Z');
     expect(tradingDaysStale('2026-07-21', now)).toBeCloseTo(daysStale('2026-07-21', now)!, 5);
+  });
+
+  // AF-20261228-01: 2026-12-25 was a Friday holiday, so on Monday morning ten healthy tables read a day too old.
+  it('subtracts a declared exchange holiday, and nothing for a day the exchange was open', () => {
+    const now = new Date('2026-12-28T02:23:00Z');
+    const none = tradingDaysStale('2026-12-24T10:00:00Z', now, new Set())!;
+    const declared = tradingDaysStale('2026-12-24T10:00:00Z', now, new Set(['2026-12-25']))!;
+    expect(none - declared).toBeCloseTo(1, 5);
+    expect(declared).toBeLessThan(1);
+    expect(tradingDaysStale('2026-12-24T10:00:00Z', now, new Set(['2026-12-10', '2026-12-26']))).toBeCloseTo(none, 5);
+  });
+
+  it('reads the declared holidays from market_holidays, without the ones guessed from missing bars', async () => {
+    const now = new Date('2026-12-28T02:23:00Z');
+    const before = tradingDaysStale('2026-12-24T10:00:00Z', now)!;
+    vi.mocked(dbAll).mockResolvedValueOnce([{ d: '2026-12-25' }]);
+    await loadDeclaredHolidays();
+    expect(vi.mocked(dbAll).mock.lastCall![0]).toContain("NOT LIKE 'derived%'");
+    expect(before - tradingDaysStale('2026-12-24T10:00:00Z', now)!).toBeCloseTo(1, 5);
+    vi.mocked(dbAll).mockResolvedValueOnce([]);
+    await loadDeclaredHolidays();
   });
 
   it('never goes negative even if the weekend subtraction would overshoot', () => {
@@ -237,9 +258,17 @@ describe('individual evaluate() functions', () => {
       dates: 10, collapse_ml: 10, collapse_dl: 0, collapse_technical: 0,
       raw_dates: 10, raw_collapse_ml: 0, edge_adjustment_enabled: true,
     }, now);
-    expect(gated.status).toBe('warn');
+    expect(gated.status).toBe('pass');
     expect(gated.detail).toContain('raw ML source remains dispersed');
     expect(gated.detail).toContain('deliberately excluded');
+
+    // A held-out ML must not hide another engine that is dying.
+    const alsoDl = check.evaluate({
+      dates: 10, collapse_ml: 10, collapse_dl: 10, collapse_technical: 0,
+      raw_dates: 10, raw_collapse_ml: 0, edge_adjustment_enabled: true,
+    }, now);
+    expect(alsoDl.status).toBe('fail');
+    expect(alsoDl.detail).toContain('dl dropped from the blend');
 
     const dead = check.evaluate({
       dates: 10, collapse_ml: 10, collapse_dl: 0, collapse_technical: 0,
@@ -691,6 +720,15 @@ describe('individual evaluate() functions', () => {
   it('technical-signals-stuck-value fails when every row has the same signal_score', () => {
     const r = byId('technical-signals-stuck-value').evaluate({ distinct_scores: 1, total: 500 }, now);
     expect(r.status).toBe('fail');
+  });
+
+  it('technical-signals-stuck-value reads the latest session and fails only when that is over 3 trading days old', () => {
+    const check = byId('technical-signals-stuck-value');
+    const row = { distinct_scores: 900, total: 2300, last_date: '2026-07-16' };
+    expect(check.sql).toContain('MAX(date)');
+    expect(check.evaluate(row, new Date('2026-07-20T02:00:00Z')).status).toBe('pass');
+    expect(check.evaluate(row, new Date('2026-07-24T02:00:00Z')).status).toBe('fail');
+    expect(check.evaluate({ distinct_scores: 0, total: 0, last_date: null }, now).status).toBe('fail');
   });
 
   it('unified-recommendations-conviction-enum fails on an unrecognized value', () => {
@@ -1755,7 +1793,7 @@ describe('win-probability-scored-in-time', () => {
     // of this comment asserted `--score` runs only in the weekly retrain, which measurement.md
     // withdrew on 2026-08-15 (it runs daily via queues.ts:1037 `pythonApi.scorePending()`).
     // The scenario below is valid either way; only the explanation was wrong.
-    const r = check.evaluate!({ scored: 2192, avg_lag_days: 5.2, max_lag_days: 8.9 }, now);
+    const r = check.evaluate!({ scored: 2192, median_lag_days: 5.2, max_lag_days: 8.9 }, now);
     expect(r.status).toBe('fail');
     expect(r.detail).toContain('look-ahead');
   });
@@ -1767,31 +1805,39 @@ describe('win-probability-scored-in-time', () => {
     // put this check on the unvarying-verdict meta-check's list. Same shape as measurement.md's
     // "dramatic number from a small filtered subsample" (t=-3.44 -> -1.28 once re-anchored).
     // Pre-fix this returned 'warn'; it must now decline to judge.
-    const r = check.evaluate!({ scored: 1, avg_lag_days: 1.41, max_lag_days: 1.41 }, now);
+    const r = check.evaluate!({ scored: 1, median_lag_days: 1.41, max_lag_days: 1.41 }, now);
     expect(r.status).toBe('pass');
     expect(r.detail).toMatch(/too thin to judge/i);
   });
 
   it('the minimum-sample floor does not swallow a real defect once a full batch lands', () => {
     // 2,192 rows at a 5.2d lag is a genuine batch and must still FAIL, not be excused as thin.
-    const r = check.evaluate!({ scored: 2192, avg_lag_days: 5.2, max_lag_days: 8.9 }, now);
+    const r = check.evaluate!({ scored: 2192, median_lag_days: 5.2, max_lag_days: 8.9 }, now);
     expect(r.status).toBe('fail');
   });
 
   it('warns when the write lands after the next open but is not yet a backfilled label', () => {
-    const r = check.evaluate!({ scored: 2192, avg_lag_days: 1.8, max_lag_days: 2.4 }, now);
+    const r = check.evaluate!({ scored: 2192, median_lag_days: 1.8, max_lag_days: 2.4 }, now);
     expect(r.status).toBe('warn');
+  });
+
+  it('judges the usual lag, so one session scored again days later does not make every session late', () => {
+    // 2026-12-28: 19 of 20 sessions near 0.7d and one re-scored on Sunday at 3.6d averaged 1.01d.
+    expect(check.sql).toMatch(/percentile_cont\(0\.5\)/i);
+    const r = check.evaluate!({ scored: 43619, median_lag_days: 0.67, max_lag_days: 3.82 }, now);
+    expect(r.status).toBe('pass');
+    expect(r.detail).toContain('0.67d');
   });
 
   it('passes on same-evening scoring, which is genuinely actionable next-open', () => {
     // The 1.41d lag measured live on 2026-08-15 sits in the warn band by design: a value written
     // ~34h after the signal date has missed the next session's open.
-    const r = check.evaluate!({ scored: 2192, avg_lag_days: 0.4, max_lag_days: 0.9 }, now);
+    const r = check.evaluate!({ scored: 2192, median_lag_days: 0.4, max_lag_days: 0.9 }, now);
     expect(r.status).toBe('pass');
   });
 
   it('passes explicitly-uninformatively before the scorer has run at all', () => {
-    const r = check.evaluate!({ scored: 0, avg_lag_days: null, max_lag_days: null }, now);
+    const r = check.evaluate!({ scored: 0, median_lag_days: null, max_lag_days: null }, now);
     expect(r.status).toBe('pass');
     // Assert the BEHAVIOUR (it names the migration and says nothing has landed yet), not a
     // substring of one sentence -- the previous assertion pinned the phrase "has not run" from

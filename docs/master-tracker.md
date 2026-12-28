@@ -4,12 +4,12 @@
 > A read-only view of [audit-findings.md](./audit-findings.md), the only backlog. Close items there
 > (date + evidence, see `.claude/rules/findings-ledger.md`), then rebuild. Nothing here owns state.
 
-Ledger: 551 rows, **173 open**, 378 closed. Source: `docs/audit-findings.md`.
+Ledger: 554 rows, **175 open**, 379 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
 | Needs a user decision | 35 |
-| Deploy-pending (restart / migration needed) | 37 |
+| Deploy-pending (restart / migration needed) | 39 |
 | Calendar-blocked (waiting on elapsed time) | 55 |
 | Depends on another row | 4 |
 | Evidence / measurement required | 35 |
@@ -77,7 +77,7 @@ Ledger: 551 rows, **173 open**, 378 closed. Source: `docs/audit-findings.md`.
 | AF-20261226-29 | 2026-12-26 | EVIDENCE | ml-input-quality / fill-step-skips-a-day | 2026-12-27 (Claude): EVIDENCE, calendar-blocked. Fix live since 01:12 IST 2026-12-27 (owner said go ahead); the first real run is Monday 12-28, about 20:15. Not yet seen working on a real night. Correction: there are TW… | 2026-12-29 |
 | AF-20261226-31 | 2026-12-26 | EVIDENCE | measurement / all-time-win-rate-tile | Tile and grader fixed (2026-12-26); stored grades re-graded in production on the owner's yes (2026-12-27 04:10 IST). `simulate_exit` now fills a stop at the bar's open when it opened beyond the stop, and every loader pa… | 2026-12-29 |
 
-### Deploy-pending (restart / migration needed) (37)
+### Deploy-pending (restart / migration needed) (39)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -118,6 +118,8 @@ Ledger: 551 rows, **173 open**, 378 closed. Source: `docs/audit-findings.md`.
 | AF-20261227-18 | 2026-12-27 | FIX | scoring / screener-direction-opposite-to-name | 2026-12-27 (Claude): corrected by owner decision, against a failed measurement. Rule set before the run: apply unless a half reads t <= -2. Both parts failed it (54 dates, next-day rank IC: labels +0.011 to 0.000, secon… | 2026-12-28 |
 | AF-20261227-19 | 2026-12-27 | FIX | job-order / graded-before-the-bars-are-checked | 2026-12-27 (Claude): stored `recommendation_log` grades rewritten on the owner's request: 112,082 graded again, 36,215 corrected (5,106 outcomes), a second dry run finds nothing. 15-session wins 33.81% to 30.65%, averag… | 2026-12-29 |
 | AF-20261227-24 | 2026-12-27 | FIX | grading / rights-issue-price-scale-missed | 2026-12-27 (Claude): grader live. PR 253 merged and `ml-api` and `alphaquant-api` restarted 22:35 IST, health 200. DEPLOY-PENDING only for the first evening run on the new code. Recheck: 2026-12-29. Earlier: 2026-12-27… | 2026-12-29 |
+| AF-20261228-01 | 2026-12-28 | FIX | monitoring / holiday-counted-as-trading-day | 2026-12-28 (Claude): DEPLOY-PENDING, needs a `bharat-server` restart. Ages now skip the declared rows of `market_holidays` (never the `derived` ones, which an outage can create); late-job alerts keep their own holiday r… | 2026-12-29 |
+| AF-20261228-02 | 2026-12-28 | FIX | monitoring / offline-recorded-as-success | 2026-12-28 (Claude): DEPLOY-PENDING, needs a `bharat-server` restart and the n8n import in `n8n/README.md`. A cycle with no answer from any source now fails, and the alert names the internet connection first. News resum… | 2026-12-29 |
 
 ### Calendar-blocked (waiting on elapsed time) (55)
 
