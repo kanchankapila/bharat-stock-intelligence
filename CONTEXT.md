@@ -40,14 +40,14 @@ External data providers
   -> Express/tRPC APIs and WebSocket -> the React application, Telegram, and chatbot surfaces
 ```
 
-Daily signal lifecycle, IST weekdays (key times re-checked 2026-12-21; crons in `jobRegistry.ts` are UTC and win
+Daily signal lifecycle, IST weekdays (key times re-checked 2026-12-21, 16:40 and 16:55 on 2026-12-28; crons in `jobRegistry.ts` are UTC and win
 over this summary):
 
 - **08:30-16:00 `technical-scan`, every 30 min.** It reads stored daily bars only, so an in-session scan
   re-scans the last completed session. Rows are dated by the bar they were computed from
   (`resolveScanDate`), never the wall clock (AF-20261112-01).
-- **16:00** `stock-refresh` (`refresh-all-daily`) writes the day's EOD bar (Yahoo); **16:30**
-  `stuck-signal-resolver` (`signal_lifecycle.py`) closes published `unified_signals` (target/stop/time).
+- **16:00** `stock-refresh` (`refresh-all-daily`) writes the day's EOD bar (Yahoo); **16:40**
+  `ohlcv-official-close` replaces those closes with NSE's official ones (AF-20261228-09); **16:55** `stuck-signal-resolver` (`signal_lifecycle.py`) closes published `unified_signals` (target/stop/time).
 - **18:50 `ml-daily-ops` (the core run):** everything a score, a model or the ranking reads: pattern scan on the day's final bar, then the full technical grid
   (recomputes any same-date row built on an older bar), enrichers, 19:48 bhavcopy reconcile, ~21:30 ML
   scoring, high-flyer retrospective + Signal Accuracy digest.
