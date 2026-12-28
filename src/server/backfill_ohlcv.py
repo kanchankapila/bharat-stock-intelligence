@@ -567,7 +567,9 @@ def gap_fill(conn, lookback_days: int = 30) -> None:
                 df = _get_ticker_df(data, ticker) if len(batch) > 1 else data
                 recs = _extract_records(symbol, df)
                 if recs:
-                    new_recs = [r for r in recs if r[1] not in existing.get(symbol, set())]
+                    # Yahoo answers with the last OLDER bar when a stock has not traded since `cutoff`; `existing`
+                    # does not hold that day, so it looked missing and replaced NSE's bar (AF-20261229-01).
+                    new_recs = [r for r in recs if r[1] >= cutoff and r[1] not in existing.get(symbol, set())]
                     records.extend(new_recs)
 
             records = _without_official_bars(conn, records, cutoff_d) if records else records
@@ -589,7 +591,7 @@ def gap_fill(conn, lookback_days: int = 30) -> None:
                 if isinstance(df.columns, pd.MultiIndex):
                     df.columns = df.columns.get_level_values(0)
                 recs = _extract_records(label, df)
-                new_recs = [r for r in recs if r[1] not in existing_dates]
+                new_recs = [r for r in recs if r[1] >= cutoff and r[1] not in existing_dates]
                 if new_recs:
                     _upsert(conn, new_recs)
                     total_filled += len(new_recs)
