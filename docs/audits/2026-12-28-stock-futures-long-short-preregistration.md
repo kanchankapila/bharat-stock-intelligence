@@ -44,3 +44,10 @@ A pass means a forward paper run and nothing more. A fail closes the idea: no ot
 ## Reported without a test
 Rank correlation, results by year, turnover, the cost at which the net is zero, worst drawdown, results with NIFTY falling and rising, and the money needed for one lot of each name at 2026 lot sizes.
 Not modelled: the F&O ban list (no new positions in a stock over its limit), margin calls, and taxes on profit.
+
+## Amendment 1, 2026-12-28 17:35 IST, before any row was scored
+The Data section says returns chained from NSE's previous close carry no split or bonus seam. **That is wrong**: the file's previous close is the raw one (RELIANCE 2017-09-07: previous close 1,645.40, open 823, a 1:1 bonus).
+- On an ex-date in `ohlcv_adjustment_factors` the previous close is multiplied by the factor when that lands nearer the day's open than the raw one does. Of 996 ex-dates with a price row, 951 match within 12%.
+- With no recorded factor, an opening gap below -20.5% or above +30% is treated as a demerger, split or rights issue missing from the table: the chain restarts at that open. Counted in the output. (-20% is the ordinary price band, so -20% openings stay as real losses.)
+- "Price adjustment by NSE between D+1 and D+4" means either of these on sessions D+2 to D+4.
+- Funds (ISIN starting INF, names ending BEES or containing NIFTY) are left out. Futures contracts are matched by expiry month, because an expiry date can move for a holiday.
