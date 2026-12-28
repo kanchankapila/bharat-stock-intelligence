@@ -27,6 +27,9 @@ async function urLatestAtMisc(): Promise<string | null> {
 }
 
 export const miscRouter = router({
+  getLiveVersion: publicProcedure
+    .query(async () => (await import('../liveVersion')).getLiveVersion()),
+
   getAIAnalysis: expensiveProcedure
     .input(z.object({ symbol: z.string(), data: z.record(z.string(), z.unknown()) }))
     .mutation(async ({ input }) => {

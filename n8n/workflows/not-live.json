@@ -1,0 +1,217 @@
+{
+  "id": "bsiNotLive01",
+  "name": "Merged but not live",
+  "active": false,
+  "connections": {
+    "Schedule": {
+      "main": [
+        [
+          {
+            "node": "Live",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Live": {
+      "main": [
+        [
+          {
+            "node": "Requests",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Requests": {
+      "main": [
+        [
+          {
+            "node": "Compare",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compare": {
+      "main": [
+        [
+          {
+            "node": "Evaluate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evaluate": {
+      "main": [
+        [
+          {
+            "node": "Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram": {
+      "main": [
+        [
+          {
+            "node": "Remember",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "id": "bsi-bsinotlive01-schedule",
+      "position": [
+        0,
+        0
+      ],
+      "name": "Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "20 8-22 * * *"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "bsi-bsinotlive01-live",
+      "position": [
+        220,
+        0
+      ],
+      "name": "Live",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "parameters": {
+        "url": "http://host.docker.internal:3000/api/trpc/getLiveVersion",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "bsi-bsinotlive01-requests",
+      "position": [
+        440,
+        0
+      ],
+      "name": "Requests",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const live = $('Live').first().json.body?.result?.data?.json;\n// The website is down: the problem alerts cover that.\nif (!live) return [];\nconst commits = [...new Set([live.checkout, live.web?.commit, ...live.services.map((s) => s.commit)].filter(Boolean))];\nreturn commits.map((commit) => ({ json: { commit, url: 'https://api.github.com/repos/kanchankapila/bharat-stock-intelligence/compare/' + commit + '...main' } }));"
+      }
+    },
+    {
+      "id": "bsi-bsinotlive01-compare",
+      "position": [
+        660,
+        0
+      ],
+      "name": "Compare",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "options": {
+          "timeout": 20000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "bsi-bsinotlive01-evaluate",
+      "position": [
+        880,
+        0
+      ],
+      "name": "Evaluate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "// Maps the files a pull changed to the deploy actions that must follow. Pure, so the mapping --\n// the part that silently misses a restart -- is unit-tested without pm2, git or a database.\n\nconst isTest = (f) => /(^|\\/)(__tests__|tests?)\\//.test(f) || /\\.(test|spec)\\.(ts|tsx|mjs|py)$/.test(f)\n  || /(^|\\/)test_[^/]*\\.py$/.test(f) || /(^|\\/)conftest\\.py$/.test(f);\nconst isDoc = (f) => /^docs\\//.test(f) || /\\.md$/.test(f) || /^\\.(claude|agents|github)\\//.test(f);\n\nconst SERVICES = ['bharat-server', 'ml-api', 'chatbot', 'engine-worker', 'alphaquant-api'];\n\n/**\n * @param {string[]} changed repo-relative paths from `git diff --name-only old new`\n * @param {Record<string,string[]>} [loads] Python files each service imports (src/server/liveVersion.ts). Without it,\n *   every service that can import from src/server is restarted for any change there.\n * @returns {{restart: string[], migrate: boolean, npmInstall: boolean, pipInstall: string[],\n *            build: boolean, ecosystemReload: boolean, reasons: Record<string,string[]>}}\n */\nfunction planDeploy(changed, loads = {}) {\n  const restart = new Set();\n  const reasons = {};\n  const why = (key, file) => { (reasons[key] ||= []).push(file); };\n  const plan = { migrate: false, npmInstall: false, pipInstall: [], build: false, ecosystemReload: false };\n\n  for (const raw of changed) {\n    const f = raw.replace(/\\\\/g, '/');\n    if (isDoc(f) && !f.startsWith('.claude/hooks/')) continue;\n    if (isTest(f)) continue;\n\n    if (f.startsWith('migrations/')) { plan.migrate = true; why('migrate', f); continue; }\n    if (f === 'package.json' || f === 'package-lock.json') {\n      plan.npmInstall = true; restart.add('bharat-server'); why('bharat-server', f); continue;\n    }\n    if (f === 'backend-python/requirements.txt') {\n      plan.pipInstall.push('backend-python'); restart.add('alphaquant-api'); why('alphaquant-api', f); continue;\n    }\n    if (/^requirements[^/]*\\.txt$/.test(f)) {\n      plan.pipInstall.push('root');\n      ['ml-api', 'chatbot', 'engine-worker'].forEach((s) => { restart.add(s); why(s, f); });\n      continue;\n    }\n    if (f === 'ecosystem.config.cjs') { plan.ecosystemReload = true; why('ecosystem', f); continue; }\n\n    if (f.startsWith('backend-python/') && f.endsWith('.py')) { restart.add('alphaquant-api'); why('alphaquant-api', f); continue; }\n    if (f.startsWith('src/server/chatbot/') && f.endsWith('.py')) {\n      restart.add('chatbot'); why('chatbot', f);\n      // chatbot imports shared src/server modules, and they import it back for RAG ingest\n      continue;\n    }\n    // Shared Python modules are imported at process start by every FastAPI service, so a\n    // change to any of them is not live until each importer restarts.\n    if (f.startsWith('src/server/') && f.endsWith('.py')) {\n      ['ml-api', 'chatbot', 'engine-worker', 'alphaquant-api'].forEach((s) => {\n        if (loads[s] ? loads[s].includes(f) : !Object.keys(loads).length) { restart.add(s); why(s, f); }\n      });\n      continue;\n    }\n    if (f === 'server.ts' || (f.startsWith('src/server/') && /\\.(ts|json)$/.test(f))\n        || f.startsWith('src/shared/') || f.startsWith('src/data/')) {\n      restart.add('bharat-server'); why('bharat-server', f); continue;\n    }\n    if (f.startsWith('src/') && /\\.(tsx?|css|html|svg)$/.test(f)) { plan.build = true; why('build', f); continue; }\n    if (f === 'vite.config.ts' || f === 'index.html') { plan.build = true; why('build', f); }\n  }\n\n  plan.pipInstall = [...new Set(plan.pipInstall)];\n  return { ...plan, restart: SERVICES.filter((s) => restart.has(s)), reasons };\n}\n\nfunction isNoop(plan) {\n  return !plan.restart.length && !plan.migrate && !plan.npmInstall && !plan.pipInstall.length\n    && !plan.build && !plan.ecosystemReload;\n}\n\nfunction evaluateNotLive(prev, live, compares, now, plan) {\n  const HOUR = 3_600_000;\n  const WAIT = 2 * HOUR;      // whoever merged is usually about to restart\n  const REPEAT = 12 * HOUR;\n  const GITHUB_LIMIT = 300;   // files GitHub lists in one comparison\n  const loads = Object.fromEntries(live.services.filter((s) => s.loads).map((s) => [s.name, s.loads]));\n  // The files merged since `commit`, or null when GitHub does not have that commit.\n  const merged = (commit) => {\n    const r = compares[commit];\n    if (r?.statusCode === 404) return null;\n    if (r?.statusCode !== 200 || !Array.isArray(r.body?.files)) throw new Error(`GitHub did not compare ${commit}: ${r?.statusCode ?? 'no answer'}`);\n    return r.body.files.map((f) => f.filename);\n  };\n  const missing = merged(live.checkout) ?? [];\n  const stale = (part) => {\n    const files = merged(part.commit);\n    if (!files) return null;\n    const edited = new Set(part.edited);\n    // A cut list cannot be trusted to name every file, so all edited ones count.\n    const changed = files.length >= GITHUB_LIMIT ? [...new Set([...part.edited, ...missing])] : files.filter((f) => edited.has(f) || missing.includes(f));\n    return plan(changed, loads).reasons;\n  };\n  const clock = (t) => new Date(t).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });\n  const count = (files) => `${files.length} changed ${files.length === 1 ? 'file' : 'files'}`;\n\n  const items = [];\n  for (const s of live.services) {\n    const reasons = stale(s);\n    const key = `${s.name}@${s.commit}`;\n    if (!reasons) { items.push({ key, line: `• <b>${s.name}</b>: runs a commit that is not on GitHub, so it cannot be compared (started ${clock(s.since)})` }); continue; }\n    if (reasons[s.name]) items.push({ key, line: `• <b>${s.name}</b>: ${count(reasons[s.name])} since it started ${clock(s.since)}\\n<code>pm2 restart ${s.name}</code>` });\n  }\n  if (live.web) {\n    const build = stale(live.web)?.build;\n    if (build) items.push({ key: `web@${live.web.commit}`, line: `• <b>Website pages</b>: ${count(build)} since the release of ${clock(live.web.since)}\\n<code>npm run web:release</code>` });\n  }\n  if (live.migrations.length) {\n    items.push({ key: `database@${live.migrations[0]}`, line: `• <b>Database</b>: ${live.migrations.length} not applied (${live.migrations.slice(0, 5).join(', ')})\\n<code>npm run migrate:up</code>` });\n  }\n\n  const since = Object.fromEntries(items.map((i) => [i.key, prev.since?.[i.key] ?? now]));\n  const due = items.filter((i) => now - since[i.key] >= WAIT);\n  const state = { since, lastSent: prev.lastSent ?? 0 };\n  if (!due.length || now - state.lastSent < REPEAT) return { state, messages: [] };\n\n  const text = ['🚚 <b>Merged but not live</b>', ...due.map((i) => i.line),\n    missing.length > 0 && 'The laptop folder is behind GitHub too, so pull before restarting.',\n    'A restart also loads any unfinished edits in the folder.'].filter(Boolean).join('\\n\\n');\n  return { state, messages: [{ text }] };\n}\n\nconst memory = $getWorkflowStaticData('global');\nconst answers = $('Compare').all().map((i) => i.json);\nconst compares = Object.fromEntries($('Requests').all().map((i, n) => [i.json.commit, answers[n]]));\nconst { state, messages } = evaluateNotLive(memory.live ?? {}, $('Live').first().json.body.result.data.json, compares, Date.now(), planDeploy);\nmemory.live = state;\nreturn messages.map((json) => ({ json }));"
+      }
+    },
+    {
+      "id": "bsi-bsinotlive01-telegram",
+      "position": [
+        1100,
+        0
+      ],
+      "name": "Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "credentials": {
+        "telegramApi": {
+          "id": "JQ0SU2CeU5QqkSBb",
+          "name": "Telegram account"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "parameters": {
+        "chatId": "__TELEGRAM_CHAT_ID__",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML",
+          "disable_web_page_preview": true
+        }
+      }
+    },
+    {
+      "id": "bsi-bsinotlive01-remember",
+      "position": [
+        1320,
+        0
+      ],
+      "name": "Remember",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const memory = $getWorkflowStaticData('global');\nmemory.live = { ...memory.live, lastSent: Date.now() };\nreturn [];"
+      }
+    }
+  ],
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Kolkata",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "all",
+    "executionTimeout": 110
+  }
+}

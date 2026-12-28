@@ -1,0 +1,158 @@
+{
+  "id": "indiaBuyCalls001",
+  "name": "Indian stock buy-call alerts",
+  "active": false,
+  "connections": {
+    "Schedule": {
+      "main": [
+        [
+          {
+            "node": "Calls",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calls": {
+      "main": [
+        [
+          {
+            "node": "Evaluate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evaluate": {
+      "main": [
+        [
+          {
+            "node": "Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram": {
+      "main": [
+        [
+          {
+            "node": "Remember",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "id": "bsi-indiabuycalls001-schedule",
+      "position": [
+        0,
+        0
+      ],
+      "name": "Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "3,18,33,48 6-23 * * *"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "bsi-indiabuycalls001-calls",
+      "position": [
+        220,
+        0
+      ],
+      "name": "Calls",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "parameters": {
+        "url": "http://host.docker.internal:3000/api/trpc/getNewsBrokerCalls?input=%7B%22json%22%3A%7B%22hours%22%3A72%7D%7D",
+        "options": {
+          "timeout": 20000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "bsi-indiabuycalls001-evaluate",
+      "position": [
+        440,
+        0
+      ],
+      "name": "Evaluate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "function evaluateBrokerCalls(prev, rows, now) {\n  const DAY = 86_400_000;\n  const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;');\n  const seen = {};\n  for (const [k, t] of Object.entries(prev.seen ?? {})) if (now - t < 30 * DAY) seen[k] = t;\n\n  // The same call often comes from two sites with the stock spelled differently, so the first word and the target identify it.\n  const callKey = (r) => (r.target_price != null\n    ? ['call', String(r.stock_name ?? r.symbol).split(' ')[0], r.broker, r.target_price]\n    : ['call', r.symbol ?? r.stock_name, r.broker, r.action, r.upside_pct]).join('|').toLowerCase();\n\n  const entries = new Map();\n  const taken = new Set();\n  for (const r of rows) {\n    if (r.action !== 'BUY' && !(r.action === 'UNRATED' && r.upside_pct > 0)) continue;\n    const keys = [`id:${r.id}`, callKey(r)];\n    if (!prev.started) { for (const k of keys) seen[k] = now; continue; }\n    if (keys.some((k) => seen[k] != null || taken.has(k))) continue;\n    for (const k of keys) taken.add(k);\n    const entry = entries.get(r.url) ?? { ...r, stocks: [], brokers: [], keys: [] };\n    const stock = r.symbol ?? r.stock_name;\n    if (!entry.stocks.includes(stock)) entry.stocks.push(stock);\n    if (r.broker && !entry.brokers.includes(r.broker)) entry.brokers.push(r.broker);\n    entry.keys.push(...keys);\n    entries.set(r.url, entry);\n  }\n\n  const messages = [];\n  let current = null;\n  for (const e of entries.values()) {\n    const time = new Date(e.published_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });\n    const facts = [e.brokers.join(', '), e.target_price != null && `Target ₹${Number(e.target_price).toLocaleString('en-IN')}`,\n      e.upside_pct != null && `${e.upside_pct}% upside`, e.publisher, time].filter(Boolean).map(esc).join(' · ');\n    const link = /^https?:\\/\\/\\S+$/.test(e.url) ? `\\n<a href=\"${esc(e.url)}\">Read</a>` : '';\n    const line = `<b>${esc(e.stocks.join(', '))}</b>: ${esc(e.headline)}\\n${facts}${link}`;\n    if (!current || current.text.length + line.length > 3500) { current = { text: '📈 <b>New broker buy calls</b>', keys: [] }; messages.push(current); }\n    current.text += `\\n\\n${line}`;\n    current.keys.push(...e.keys);\n  }\n  return { state: { started: true, seen }, messages };\n}\n\nconst memory = $getWorkflowStaticData('global');\nconst rows = $('Calls').first().json.body?.result?.data?.json;\nif (!Array.isArray(rows)) throw new Error('The website did not answer with the broker calls');\nconst { state, messages } = evaluateBrokerCalls(memory.calls ?? {}, rows, Date.now());\nmemory.calls = state;\nreturn messages.map((json) => ({ json }));"
+      }
+    },
+    {
+      "id": "bsi-indiabuycalls001-telegram",
+      "position": [
+        660,
+        0
+      ],
+      "name": "Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "credentials": {
+        "telegramApi": {
+          "id": "JQ0SU2CeU5QqkSBb",
+          "name": "Telegram account"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "parameters": {
+        "chatId": "__TELEGRAM_CHAT_ID__",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML",
+          "disable_web_page_preview": true
+        }
+      }
+    },
+    {
+      "id": "bsi-indiabuycalls001-remember",
+      "position": [
+        880,
+        0
+      ],
+      "name": "Remember",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const memory = $getWorkflowStaticData('global');\nconst now = Date.now();\nconst seen = { ...memory.calls.seen };\nfor (const item of $('Evaluate').all()) for (const key of item.json.keys) seen[key] = now;\nmemory.calls = { ...memory.calls, seen };\nreturn [];"
+      }
+    }
+  ],
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Kolkata",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "all",
+    "executionTimeout": 110
+  }
+}

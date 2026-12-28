@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { buildAliasIndex } from '../newsEntityTagger';
 import { dbAll, dbRun } from '../dbAsync';
-import { BROKER_CALL_ALIASES, isRepeat, parseBrokerCalls, saveBrokerCalls } from '../newsBrokerCalls';
+import { BROKER_CALL_ALIASES, getBrokerCalls, isRepeat, parseBrokerCalls, saveBrokerCalls } from '../newsBrokerCalls';
 
 const index = buildAliasIndex([
   ['HAL', 'Hindustan Aeronautics Limited'], ['CHOLAFIN', 'Cholamandalam Investment and Finance Company Limited'],
@@ -135,5 +135,17 @@ describe('saveBrokerCalls', () => {
     expect(new Date(rows[0].first_seen_at).toISOString()).toBe('2026-12-24T12:00:00.000Z');
 
     expect(await saveBrokerCalls([item('Buy Cholamandalam Investment and Fin Co; target of Rs 2200: Motilal Oswal', 'Thu, 24 Dec 2026 11:00:00 GMT')], index, now)).toBe(1);
+  });
+
+  it('getBrokerCalls returns what was first seen in the period, newest first', async () => {
+    const now = Date.parse('2026-12-24T12:00:00Z');
+    const item = (stock: string, target: number) => ({ title: `Buy ${stock}; target of Rs ${target}: Jefferies`, pubDate: 'Thu, 24 Dec 2026 05:03:00 GMT', link: `https://x/${target}`, feed: 'test' });
+    await dbRun('DELETE FROM news_broker_calls');
+    await saveBrokerCalls([item('Laurus Labs', 3350)], index, now - 5 * 3_600_000);
+    await saveBrokerCalls([item('HDFC Bank', 1200)], index, now - 2 * 3_600_000);
+    await saveBrokerCalls([item('Tata Power Company', 500)], index, now - 3_600_000);
+    const rows = await getBrokerCalls(3, now);
+    expect(rows.map(r => [r.symbol, r.broker, r.action, r.target_price])).toEqual([['TATAPOWER', 'Jefferies', 'BUY', 500], ['HDFCBANK', 'Jefferies', 'BUY', 1200]]);
+    expect(rows[0]).toMatchObject({ url: 'https://x/500', headline: 'Buy Tata Power Company; target of Rs 500: Jefferies' });
   });
 });

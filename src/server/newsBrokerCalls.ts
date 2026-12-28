@@ -228,6 +228,21 @@ export function isRepeat(call: BrokerCall, stored: StoredCall[]): boolean {
     && (call.action === 'UNRATED' || s.action === call.action));
 }
 
+export interface StoredBrokerCall {
+  id: string; symbol: string | null; stock_name: string | null; broker: string | null; action: BrokerAction;
+  target_price: number | null; upside_pct: number | null; headline: string; publisher: string | null; url: string;
+  published_at: string; first_seen_at: string;
+}
+
+/** Calls first seen in the last `hours`, newest first. Read by the n8n buy-call alerts. */
+export async function getBrokerCalls(hours: number, nowMs = Date.now()): Promise<StoredBrokerCall[]> {
+  return await dbAll(
+    `SELECT id, symbol, stock_name, broker, action, target_price, upside_pct, headline, publisher, url, published_at, first_seen_at
+     FROM news_broker_calls WHERE first_seen_at >= ? ORDER BY first_seen_at DESC, id LIMIT 200`,
+    [new Date(nowMs - hours * 3_600_000).toISOString()],
+  ) as StoredBrokerCall[];
+}
+
 const MAX_AGE_MS = 72 * 3_600_000;
 const REPEAT_DAYS = 10;
 

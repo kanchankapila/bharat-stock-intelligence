@@ -1,5 +1,5 @@
 /**
- * Writes the two importable workflows in n8n/workflows/ from logic.mjs.
+ * Writes the importable workflows in n8n/workflows/ from logic.mjs.
  *   node n8n/build.mjs            write the files
  *   node n8n/build.mjs --check    exit 1 when the files are out of date
  * The Telegram chat id is a placeholder: see README.md for installing.
@@ -19,6 +19,8 @@ const fns = (...names) => names.map((n) => {
   if (start < 0) throw new Error(`logic.mjs has no function ${n}`);
   return source.slice(start + 'export '.length, source.indexOf('\n}\n', start) + 2);
 }).join('\n\n');
+// planDeploy with its helpers, so n8n and deploy_on_pull.mjs agree on what a changed file needs.
+const deployPlan = fs.readFileSync(path.join(HERE, '../scripts/lib/deployPlan.mjs'), 'utf8').replace(/\r\n/g, '\n').replace(/^export /gm, '');
 const trpc = (name, input) => `${HOST}:3000/api/trpc/${name}?input=${encodeURIComponent(JSON.stringify({ json: input }))}`;
 
 const id = (s) => `bsi-${s.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
@@ -112,7 +114,53 @@ memory.picks = { ...memory.picks, seen };
 return [];`),
 ]);
 
-export const WORKFLOWS = { 'problem-alerts.json': health, 'pick-news.json': picks };
+// Keeps the id of the workflow it replaced (2026-12-28), which read 11 feeds every 5 minutes with its own parser.
+// The site stores new calls on the quarter hour.
+const buyCalls = workflow('indiaBuyCalls001', 'Indian stock buy-call alerts', [
+  schedule('3,18,33,48 6-23 * * *'),
+  http('Calls', trpc('getNewsBrokerCalls', { hours: 72 }), 20000),
+  code('Evaluate', `${fns('evaluateBrokerCalls')}
+
+const memory = $getWorkflowStaticData('global');
+const rows = $('Calls').first().json.body?.result?.data?.json;
+if (!Array.isArray(rows)) throw new Error('The website did not answer with the broker calls');
+const { state, messages } = evaluateBrokerCalls(memory.calls ?? {}, rows, Date.now());
+memory.calls = state;
+return messages.map((json) => ({ json }));`),
+  telegram(),
+  code('Remember', `const memory = $getWorkflowStaticData('global');
+const now = Date.now();
+const seen = { ...memory.calls.seen };
+for (const item of $('Evaluate').all()) for (const key of item.json.keys) seen[key] = now;
+memory.calls = { ...memory.calls, seen };
+return [];`),
+]);
+
+const notLive = workflow('bsiNotLive01', 'Merged but not live', [
+  schedule('20 8-22 * * *'),
+  http('Live', `${HOST}:3000/api/trpc/getLiveVersion`, 30000),
+  code('Requests', `const live = $('Live').first().json.body?.result?.data?.json;
+// The website is down: the problem alerts cover that.
+if (!live) return [];
+const commits = [...new Set([live.checkout, live.web?.commit, ...live.services.map((s) => s.commit)].filter(Boolean))];
+return commits.map((commit) => ({ json: { commit, url: 'https://api.github.com/repos/kanchankapila/bharat-stock-intelligence/compare/' + commit + '...main' } }));`),
+  http('Compare', '={{ $json.url }}', 20000),
+  code('Evaluate', `${deployPlan}
+${fns('evaluateNotLive')}
+
+const memory = $getWorkflowStaticData('global');
+const answers = $('Compare').all().map((i) => i.json);
+const compares = Object.fromEntries($('Requests').all().map((i, n) => [i.json.commit, answers[n]]));
+const { state, messages } = evaluateNotLive(memory.live ?? {}, $('Live').first().json.body.result.data.json, compares, Date.now(), planDeploy);
+memory.live = state;
+return messages.map((json) => ({ json }));`),
+  telegram(),
+  code('Remember', `const memory = $getWorkflowStaticData('global');
+memory.live = { ...memory.live, lastSent: Date.now() };
+return [];`),
+]);
+
+export const WORKFLOWS = { 'problem-alerts.json': health, 'pick-news.json': picks, 'buy-calls.json': buyCalls, 'not-live.json': notLive };
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   let stale = false;

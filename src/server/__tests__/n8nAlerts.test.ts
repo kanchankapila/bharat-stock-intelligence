@@ -1,8 +1,10 @@
 import { describe, expect, test } from 'vitest';
 // @ts-ignore -- plain JavaScript, copied into n8n Code nodes by n8n/build.mjs
-import { applySent, evaluateHealth, evaluatePickNews, filingKind, filingSubject, isMajorFiling, newsCut, newsHours } from '../../../n8n/logic.mjs';
+import { applySent, evaluateBrokerCalls, evaluateHealth, evaluateNotLive, evaluatePickNews, filingKind, filingSubject, isMajorFiling, newsCut, newsHours } from '../../../n8n/logic.mjs';
 // @ts-ignore
 import { WORKFLOWS } from '../../../n8n/build.mjs';
+// @ts-ignore
+import { planDeploy } from '../../../scripts/lib/deployPlan.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -206,6 +208,128 @@ describe('news on current picks', () => {
   });
 });
 
+const call = (id: string, extra = {}) => ({ id, symbol: 'HAL', stock_name: null, broker: 'Emkay', action: 'BUY', target_price: 6700, upside_pct: null,
+  headline: `Headline ${id}`, publisher: 'TopNews', url: `https://news.example/${id}`, published_at: new Date(T0 - 20 * MIN).toISOString(), ...extra });
+
+describe('broker buy calls', () => {
+  const started = { started: true, seen: {} };
+  const keys = (r: any) => r.messages.flatMap((m: any) => m.keys);
+
+  test('sends buys and stated upsides; never a hold, a sell or a bare mention', () => {
+    const rows = [call('1'), call('2', { symbol: 'INFY', action: 'SELL' }), call('3', { symbol: 'TCS', action: 'HOLD' }),
+      call('4', { symbol: 'BEL', action: 'UNRATED', target_price: null }), call('5', { symbol: 'IDEA', action: 'UNRATED', target_price: null, upside_pct: 16 })];
+    const r = evaluateBrokerCalls(started, rows, T0);
+    const text = r.messages.map((m: any) => m.text).join();
+    expect(text).toContain('HAL');
+    expect(text).toContain('₹6,700');
+    expect(text).toContain('16% upside');
+    expect(text).not.toMatch(/INFY|TCS|BEL/);
+    expect(r.state.seen).toEqual({}); // recorded only after Telegram accepts it
+  });
+
+  test('the first run sends nothing, and a delivered call is not sent again', () => {
+    const first = evaluateBrokerCalls({}, [call('1')], T0);
+    expect(first.messages).toEqual([]);
+    expect(evaluateBrokerCalls(first.state, [call('1')], T0 + 15 * MIN).messages).toEqual([]);
+    const next = evaluateBrokerCalls(first.state, [call('1'), call('2', { target_price: 7000 })], T0 + 15 * MIN);
+    expect(next.messages).toHaveLength(1);
+    expect(keys(next)).not.toContain('id:1');
+    const seen = { ...next.state.seen, ...Object.fromEntries(keys(next).map((k: string) => [k, T0])) };
+    expect(evaluateBrokerCalls({ ...next.state, seen }, [call('2', { target_price: 7000 })], T0 + 30 * MIN).messages).toEqual([]);
+  });
+
+  test('one headline on several stocks is one entry, and the same call under two spellings is sent once', () => {
+    const list = ['PNB', 'MOTHERSON'].map((symbol) => call(symbol, { symbol, target_price: null, headline: 'Stocks to buy', url: 'https://news.example/list' }));
+    const text = evaluateBrokerCalls(started, list, T0).messages[0].text;
+    expect(text.match(/Stocks to buy/g)).toHaveLength(1);
+    expect(text).toContain('PNB, MOTHERSON');
+    // Real pair, 2026-12-28: neither name matched a symbol, so the site stored both.
+    const pair = [call('a', { symbol: null, stock_name: 'Indo Count Ltd', target_price: 860 }), call('b', { symbol: null, stock_name: 'Indo Count', target_price: 860 })];
+    expect(evaluateBrokerCalls(started, pair, T0).messages[0].text.match(/news\.example/g)).toHaveLength(1);
+  });
+
+  test('a headline cannot break the message, and a long list is split', () => {
+    const rows = Array.from({ length: 60 }, (_, i) => call(String(i), { target_price: 100 + i, headline: `<b>A & B ${'y'.repeat(120)}` }));
+    const r = evaluateBrokerCalls(started, rows, T0);
+    expect(r.messages.length).toBeGreaterThan(1);
+    expect(r.messages.every((m: any) => m.text.length < 4096)).toBe(true);
+    expect(r.messages[0].text).toContain('&lt;b&gt;A &amp; B');
+  });
+});
+
+describe('merged but not live', () => {
+  const HOUR = 60 * MIN;
+  const compared = (...files: string[]) => ({ statusCode: 200, body: { files: files.map((filename) => ({ filename })) } });
+  const edited = ['src/server/queues.ts', 'src/server/ml_ensemble.py', 'src/v1/V1Routes.tsx', 'docs/a.md', 'src/server/some_fetcher.py'];
+  const live = { checkout: 'c0', migrations: [] as string[], web: { commit: 'w0', since: '2026-12-27T16:39:00Z', edited }, services: [
+    { name: 'bharat-server', commit: 's0', since: '2026-12-28T03:40:31Z', loads: null, edited },
+    { name: 'ml-api', commit: 'm0', since: '2026-12-27T17:05:39Z', loads: ['src/server/ml_ensemble.py'], edited }] };
+  const quiet = { c0: compared(), w0: compared(), s0: compared(), m0: compared() };
+  const check = (state: any, compares: any, now: number, site: any = live) => evaluateNotLive(state, site, compares, now, planDeploy);
+
+  test('says nothing when everything merged is live, or only docs, tests and unloaded scripts changed', () => {
+    const files = compared('docs/a.md', 'src/server/__tests__/a.test.ts', 'src/server/some_fetcher.py');
+    const compares = { c0: files, w0: files, s0: files, m0: files };
+    const a = check({}, compares, T0);
+    expect(check(a.state, compares, T0 + 5 * HOUR).messages).toEqual([]);
+  });
+
+  test('waits two hours, then names each service with its command', () => {
+    const compares = { ...quiet, s0: compared('src/server/queues.ts'), w0: compared('src/v1/V1Routes.tsx'), m0: compared('src/server/ml_ensemble.py') };
+    const a = check({}, compares, T0);
+    expect(a.messages).toEqual([]);
+    expect(check(a.state, compares, T0 + HOUR).messages).toEqual([]);
+    const { messages } = check(a.state, compares, T0 + 2 * HOUR);
+    expect(messages).toHaveLength(1);
+    expect(messages[0].text).toContain('pm2 restart bharat-server');
+    expect(messages[0].text).toContain('pm2 restart ml-api');
+    expect(messages[0].text).toContain('npm run web:release');
+    expect(messages[0].text).not.toContain('pull');
+  });
+
+  test('a file loaded before it was merged is live, unless the laptop folder lacks the merged version', () => {
+    const site = { ...live, services: live.services.map((s) => ({ ...s, edited: [] })) };
+    const f = compared('src/server/queues.ts');
+    const compares = { ...quiet, s0: f };
+    expect(check({}, compares, T0, site).state.since).toEqual({});
+    expect(Object.keys(check({}, { ...compares, c0: f }, T0, site).state.since)).toEqual(['bharat-server@s0']);
+  });
+
+  test('names a database change that was merged but not applied', () => {
+    const site = { ...live, migrations: ['20261228150000_nse-short-selling'] };
+    const { text } = check(check({}, quiet, T0, site).state, quiet, T0 + 2 * HOUR, site).messages[0];
+    expect(text).toContain('20261228150000_nse-short-selling');
+    expect(text).toContain('npm run migrate:up');
+  });
+
+  test('repeats at most every 12 hours, and starts over after a restart', () => {
+    const compares = { ...quiet, s0: compared('src/server/queues.ts') };
+    const a = check({}, compares, T0);
+    const sent = { ...a.state, lastSent: T0 + 2 * HOUR };
+    expect(check(sent, compares, T0 + 13 * HOUR).messages).toEqual([]);
+    expect(check(sent, compares, T0 + 14 * HOUR).messages).toHaveLength(1);
+    expect(check(sent, quiet, T0 + 14 * HOUR).state.since).toEqual({});
+  });
+
+  test('says to pull first when the laptop folder is behind too', () => {
+    const f = compared('src/server/queues.ts');
+    const compares = { ...quiet, s0: f, c0: f };
+    expect(check(check({}, compares, T0).state, compares, T0 + 2 * HOUR).messages[0].text).toContain('pull');
+  });
+
+  test('a list GitHub cut at 300 files falls back on the edited files, and a commit it does not know is said', () => {
+    const cut = compared(...Array.from({ length: 300 }, (_, i) => `docs/${i}.md`));
+    const compares = { ...quiet, m0: cut, s0: { statusCode: 404, body: {} } };
+    const text = check(check({}, compares, T0).state, compares, T0 + 2 * HOUR).messages[0].text;
+    expect(text).toContain('pm2 restart ml-api');
+    expect(text).toMatch(/bharat-server.*not on GitHub/);
+  });
+
+  test('concludes nothing when GitHub does not answer', () => {
+    expect(() => check({}, { ...quiet, s0: { statusCode: 403, body: {} } }, T0)).toThrow('GitHub');
+  });
+});
+
 describe('the workflows themselves', () => {
   test('the importable files match the source, hold no chat id, and only read from the site', () => {
     for (const [file, wf] of Object.entries(WORKFLOWS) as Array<[string, any]>) {
@@ -250,5 +374,33 @@ describe('the workflows themselves', () => {
     exec(wf, 'Remember', memory, { Evaluate: out.map((i: any) => i.json) });
     expect(Object.keys(memory.picks.seen)).toEqual(['filing:1', 'event:INFY:acquisition']);
     expect(exec(wf, 'Requests', memory, { Picks: [refused] })).toEqual([]);
+  });
+
+  test('buy calls: the node code runs end to end, and a failed read changes nothing', () => {
+    const wf = WORKFLOWS['buy-calls.json'];
+    expect(wf.id).toBe('indiaBuyCalls001'); // replaces the workflow that read the feeds itself
+    const memory: any = { calls: { started: true, seen: {} } };
+    const wrap = (json: unknown) => ok({ result: { data: { json } } });
+    expect(() => exec(wf, 'Evaluate', memory, { Calls: [refused] })).toThrow('did not answer');
+    expect(memory).toEqual({ calls: { started: true, seen: {} } });
+    const out = exec(wf, 'Evaluate', memory, { Calls: [wrap([call('1')])] });
+    expect(out).toHaveLength(1);
+    exec(wf, 'Remember', memory, { Evaluate: out.map((i: any) => i.json) });
+    expect(exec(wf, 'Evaluate', memory, { Calls: [wrap([call('1')])] })).toEqual([]);
+  });
+
+  test('merged but not live: asks GitHub once per version, and remembers what was sent', () => {
+    const wf = WORKFLOWS['not-live.json'];
+    const memory: any = { live: { since: { 'bharat-server@aaa': Date.now() - 180 * MIN } } };
+    const Live = [ok({ result: { data: { json: { checkout: 'bbb', migrations: [], web: null, services: [
+      { name: 'bharat-server', commit: 'aaa', since: '2026-12-28T03:40:31Z', loads: null, edited: ['server.ts'] }, { name: 'ml-api', commit: 'aaa', since: '2026-12-28T03:40:31Z', loads: [], edited: ['server.ts'] }] } } } })];
+    const Requests = exec(wf, 'Requests', memory, { Live }).map((i: any) => i.json);
+    expect(Requests.map((r: any) => r.url.split('/compare/')[1])).toEqual(['bbb...main', 'aaa...main']);
+    const Compare = [ok({ files: [] }), ok({ files: [{ filename: 'server.ts' }] })];
+    const out = exec(wf, 'Evaluate', memory, { Live, Requests, Compare });
+    expect(out).toHaveLength(1);
+    exec(wf, 'Remember', memory, { Evaluate: out.map((i: any) => i.json) });
+    expect(exec(wf, 'Evaluate', memory, { Live, Requests, Compare })).toEqual([]);
+    expect(exec(wf, 'Requests', memory, { Live: [refused] })).toEqual([]);
   });
 });

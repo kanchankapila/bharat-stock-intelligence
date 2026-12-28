@@ -9,7 +9,14 @@ describe('planDeploy', () => {
   });
 
   it('restarts every Python importer for a shared src/server module', () => {
-    expect(planDeploy(['src/server/unified_ranker.py']).restart).toEqual(['ml-api', 'chatbot', 'engine-worker']);
+    // alphaquant-api puts src/server on sys.path and imports dozens of its modules (AF-20261228-20).
+    expect(planDeploy(['src/server/unified_ranker.py']).restart).toEqual(['ml-api', 'chatbot', 'engine-worker', 'alphaquant-api']);
+  });
+
+  it('restarts only the services that load the file, when told what each one loads', () => {
+    const loads = { 'ml-api': ['src/server/ml_ensemble.py'], 'engine-worker': [], 'alphaquant-api': ['src/server/ml_ensemble.py'] };
+    expect(planDeploy(['src/server/ml_ensemble.py'], loads).restart).toEqual(['ml-api', 'alphaquant-api']);
+    expect(isNoop(planDeploy(['src/server/some_fetcher.py'], loads))).toBe(true);
   });
 
   it('restarts only chatbot for chatbot code and only alphaquant-api for backend-python', () => {

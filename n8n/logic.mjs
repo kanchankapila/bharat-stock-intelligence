@@ -1,5 +1,5 @@
 /**
- * Decision logic of the two n8n alert workflows. `build.mjs` copies these functions into n8n Code
+ * Decision logic of the n8n alert workflows. `build.mjs` copies these functions into n8n Code
  * nodes, so each one is self-contained: no imports, no names from outside its own body except the
  * other functions listed beside it in build.mjs.
  */
@@ -229,6 +229,109 @@ export function evaluatePickNews(prev, inputs, now) {
   }
   for (const k of quietKeys) seen[k] = now;
   return { state: { lastRun: now, seen }, messages };
+}
+
+/**
+ * Broker buy calls from the site's news_broker_calls table (getNewsBrokerCalls). A call is sent when the headline
+ * says buy or states an upside; holds, sells and bare mentions stay on the site.
+ * The first run only remembers what is already stored.
+ */
+export function evaluateBrokerCalls(prev, rows, now) {
+  const DAY = 86_400_000;
+  const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const seen = {};
+  for (const [k, t] of Object.entries(prev.seen ?? {})) if (now - t < 30 * DAY) seen[k] = t;
+
+  // The same call often comes from two sites with the stock spelled differently, so the first word and the target identify it.
+  const callKey = (r) => (r.target_price != null
+    ? ['call', String(r.stock_name ?? r.symbol).split(' ')[0], r.broker, r.target_price]
+    : ['call', r.symbol ?? r.stock_name, r.broker, r.action, r.upside_pct]).join('|').toLowerCase();
+
+  const entries = new Map();
+  const taken = new Set();
+  for (const r of rows) {
+    if (r.action !== 'BUY' && !(r.action === 'UNRATED' && r.upside_pct > 0)) continue;
+    const keys = [`id:${r.id}`, callKey(r)];
+    if (!prev.started) { for (const k of keys) seen[k] = now; continue; }
+    if (keys.some((k) => seen[k] != null || taken.has(k))) continue;
+    for (const k of keys) taken.add(k);
+    const entry = entries.get(r.url) ?? { ...r, stocks: [], brokers: [], keys: [] };
+    const stock = r.symbol ?? r.stock_name;
+    if (!entry.stocks.includes(stock)) entry.stocks.push(stock);
+    if (r.broker && !entry.brokers.includes(r.broker)) entry.brokers.push(r.broker);
+    entry.keys.push(...keys);
+    entries.set(r.url, entry);
+  }
+
+  const messages = [];
+  let current = null;
+  for (const e of entries.values()) {
+    const time = new Date(e.published_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+    const facts = [e.brokers.join(', '), e.target_price != null && `Target ₹${Number(e.target_price).toLocaleString('en-IN')}`,
+      e.upside_pct != null && `${e.upside_pct}% upside`, e.publisher, time].filter(Boolean).map(esc).join(' · ');
+    const link = /^https?:\/\/\S+$/.test(e.url) ? `\n<a href="${esc(e.url)}">Read</a>` : '';
+    const line = `<b>${esc(e.stocks.join(', '))}</b>: ${esc(e.headline)}\n${facts}${link}`;
+    if (!current || current.text.length + line.length > 3500) { current = { text: '📈 <b>New broker buy calls</b>', keys: [] }; messages.push(current); }
+    current.text += `\n\n${line}`;
+    current.keys.push(...e.keys);
+  }
+  return { state: { started: true, seen }, messages };
+}
+
+/**
+ * Merged changes that are not live. `live` is getLiveVersion, `compares` GitHub's answer per commit ("commit...main"),
+ * `plan` is planDeploy from scripts/lib/deployPlan.mjs. A merged file is stale when it was edited on the laptop after
+ * the service started, or when the laptop does not have the merged version yet. Only tells; nothing is restarted.
+ */
+export function evaluateNotLive(prev, live, compares, now, plan) {
+  const HOUR = 3_600_000;
+  const WAIT = 2 * HOUR;      // whoever merged is usually about to restart
+  const REPEAT = 12 * HOUR;
+  const GITHUB_LIMIT = 300;   // files GitHub lists in one comparison
+  const loads = Object.fromEntries(live.services.filter((s) => s.loads).map((s) => [s.name, s.loads]));
+  // The files merged since `commit`, or null when GitHub does not have that commit.
+  const merged = (commit) => {
+    const r = compares[commit];
+    if (r?.statusCode === 404) return null;
+    if (r?.statusCode !== 200 || !Array.isArray(r.body?.files)) throw new Error(`GitHub did not compare ${commit}: ${r?.statusCode ?? 'no answer'}`);
+    return r.body.files.map((f) => f.filename);
+  };
+  const missing = merged(live.checkout) ?? [];
+  const stale = (part) => {
+    const files = merged(part.commit);
+    if (!files) return null;
+    const edited = new Set(part.edited);
+    // A cut list cannot be trusted to name every file, so all edited ones count.
+    const changed = files.length >= GITHUB_LIMIT ? [...new Set([...part.edited, ...missing])] : files.filter((f) => edited.has(f) || missing.includes(f));
+    return plan(changed, loads).reasons;
+  };
+  const clock = (t) => new Date(t).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+  const count = (files) => `${files.length} changed ${files.length === 1 ? 'file' : 'files'}`;
+
+  const items = [];
+  for (const s of live.services) {
+    const reasons = stale(s);
+    const key = `${s.name}@${s.commit}`;
+    if (!reasons) { items.push({ key, line: `• <b>${s.name}</b>: runs a commit that is not on GitHub, so it cannot be compared (started ${clock(s.since)})` }); continue; }
+    if (reasons[s.name]) items.push({ key, line: `• <b>${s.name}</b>: ${count(reasons[s.name])} since it started ${clock(s.since)}\n<code>pm2 restart ${s.name}</code>` });
+  }
+  if (live.web) {
+    const build = stale(live.web)?.build;
+    if (build) items.push({ key: `web@${live.web.commit}`, line: `• <b>Website pages</b>: ${count(build)} since the release of ${clock(live.web.since)}\n<code>npm run web:release</code>` });
+  }
+  if (live.migrations.length) {
+    items.push({ key: `database@${live.migrations[0]}`, line: `• <b>Database</b>: ${live.migrations.length} not applied (${live.migrations.slice(0, 5).join(', ')})\n<code>npm run migrate:up</code>` });
+  }
+
+  const since = Object.fromEntries(items.map((i) => [i.key, prev.since?.[i.key] ?? now]));
+  const due = items.filter((i) => now - since[i.key] >= WAIT);
+  const state = { since, lastSent: prev.lastSent ?? 0 };
+  if (!due.length || now - state.lastSent < REPEAT) return { state, messages: [] };
+
+  const text = ['🚚 <b>Merged but not live</b>', ...due.map((i) => i.line),
+    missing.length > 0 && 'The laptop folder is behind GitHub too, so pull before restarting.',
+    'A restart also loads any unfinished edits in the folder.'].filter(Boolean).join('\n\n');
+  return { state, messages: [{ text }] };
 }
 
 /** Hours of news to request: what was fetched since the last run, with room for a slow news job. */

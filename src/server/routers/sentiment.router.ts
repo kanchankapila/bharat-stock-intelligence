@@ -41,6 +41,13 @@ export const sentimentRouter = router({
       return await getNewsItems(input ?? {});
     }),
 
+  getNewsBrokerCalls: publicProcedure
+    .input(z.object({ hours: z.number().min(1).max(168).default(72) }).optional())
+    .query(async ({ input }) => {
+      const { getBrokerCalls } = await import('../newsBrokerCalls');
+      return await getBrokerCalls(input?.hours ?? 72);
+    }),
+
   getSectorNewsSentiment: publicProcedure
     .query(async () => {
       const { getSectorSentiment } = await import('../newsSentimentService');

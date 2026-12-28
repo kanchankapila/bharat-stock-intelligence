@@ -9,10 +9,12 @@ export const SERVICES = ['bharat-server', 'ml-api', 'chatbot', 'engine-worker', 
 
 /**
  * @param {string[]} changed repo-relative paths from `git diff --name-only old new`
+ * @param {Record<string,string[]>} [loads] Python files each service imports (src/server/liveVersion.ts). Without it,
+ *   every service that can import from src/server is restarted for any change there.
  * @returns {{restart: string[], migrate: boolean, npmInstall: boolean, pipInstall: string[],
  *            build: boolean, ecosystemReload: boolean, reasons: Record<string,string[]>}}
  */
-export function planDeploy(changed) {
+export function planDeploy(changed, loads = {}) {
   const restart = new Set();
   const reasons = {};
   const why = (key, file) => { (reasons[key] ||= []).push(file); };
@@ -46,7 +48,9 @@ export function planDeploy(changed) {
     // Shared Python modules are imported at process start by every FastAPI service, so a
     // change to any of them is not live until each importer restarts.
     if (f.startsWith('src/server/') && f.endsWith('.py')) {
-      ['ml-api', 'chatbot', 'engine-worker'].forEach((s) => { restart.add(s); why(s, f); });
+      ['ml-api', 'chatbot', 'engine-worker', 'alphaquant-api'].forEach((s) => {
+        if (loads[s] ? loads[s].includes(f) : !Object.keys(loads).length) { restart.add(s); why(s, f); }
+      });
       continue;
     }
     if (f === 'server.ts' || (f.startsWith('src/server/') && /\.(ts|json)$/.test(f))
