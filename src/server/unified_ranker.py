@@ -2871,7 +2871,8 @@ class UnifiedRanker:
         # supplies it, and test_run_passes_the_price_map_to_every_lookup pins that.
         last_close = (last_close_map or {}).get(symbol)
         # A plan stored before the levels moved to NSE's price grid is republished for up to 30 days (AF-20261227-12).
-        px = lambda v: None if v is None else round_to_tick(float(v))
+        # NaN and inf pass through unrounded, so the geometry checks below refuse the plan.
+        px = lambda v: v if v is None or not math.isfinite(float(v)) else round_to_tick(float(v))
 
         # Fallback 1: confluence_signals (best source with entry zones, atr, risk-reward, etc.)
         row = confluence_map.get(symbol)
