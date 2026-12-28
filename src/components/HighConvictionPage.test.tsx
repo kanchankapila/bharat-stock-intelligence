@@ -67,6 +67,7 @@ vi.mock('../lib/trpc', () => ({
             days_to_next_results: 18,
             liveCheck: { state: 'GAPPED_BELOW_STOP', label: 'Opened below the stop: plan invalid', invalidated: true },
             eventRisk: ['SEBI order against promoter entity'],
+            rise: { date: '2026-10-17', stockPct: 5.2, marketPct: 0.5, liquid: true, recentResults: false, resultsReadTo: '2026-10-16' },
           }],
         },
         isLoading: false,
@@ -93,6 +94,10 @@ describe('Best Picks evidence-first redesign', () => {
   it('shows the live session check and post-plan bearish news on the card (AF-20261119-21)', () => {
     expect(html).toContain('Opened below the stop: plan invalid');
     expect(html).toContain('News since plan: SEBI order against promoter entity');
+  });
+
+  it('cautions on a Buy that rose far more than the average stock without results', () => {
+    expect(html).toContain('Rose 4.7 points more than the average stock on 2026-10-17, no recent results');
   });
 
   it('reads the shortlist as one book and flags what an analyst should check (AF-20261119-12)', () => {

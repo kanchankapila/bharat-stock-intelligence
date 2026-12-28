@@ -16,6 +16,18 @@ const istDay = (v: unknown): string | null => {
   return Number.isFinite(t) ? new Date(t + IST_MS).toISOString().slice(0, 10) : null;
 };
 
+const pct1 = (v: number) => `${v > 0 ? '+' : ''}${v.toFixed(1)}%`;
+
+/**
+ * The tested case only (measured in research/out/edge-diagnosis-20261228/output-rise-caution.txt): a liquid stock that beat
+ * the average one by 3 points in a session, with no results in the last 20. Null when anything is missing.
+ */
+export function riseCaution(r: any): string | null {
+  const over = fin(r?.stockPct) == null || fin(r?.marketPct) == null ? null : r.stockPct - r.marketPct;
+  if (over == null || over < 3 || !r.liquid || r.recentResults !== false) return null;
+  return `Rose ${over.toFixed(1)} points more than the average stock on ${r.date}, no recent results: such stocks tended to lag over the next 3 sessions`;
+}
+
 function entryMid(p: any): number | null {
   const lo = fin(p.entry_zone_low), hi = fin(p.entry_zone_high);
   return lo != null && hi != null ? (lo + hi) / 2 : lo ?? hi;
@@ -38,6 +50,15 @@ export function tradeFactLines(p: any, costPct: number | null | undefined): Fact
   else if (f.circuitLock === 'UPPER') add('band', 'Price band', `Locked at upper circuit on ${f.lastBarDate}${long ? ': buy orders may not have filled' : ''}`, 'warn');
   else if (f.circuitLock === 'LOWER') add('band', 'Price band', `Locked at lower circuit on ${f.lastBarDate}: sell orders may not have filled`, 'warn');
   else add('band', 'Price band', `Not band-locked on ${f.lastBarDate} (last daily bar)`, 'ok');
+
+  const r = f?.rise;
+  if (long && !r) add('rise', 'Last session', NR, 'muted');
+  else if (long && riseCaution(r)) add('rise', 'Last session',
+    `${pct1(r.stockPct)} on ${r.date}, ${(r.stockPct - r.marketPct).toFixed(1)} points more than the average stock, with no results in 20 sessions (filings read to ${r.resultsReadTo}). `
+      + 'Since 2024 such stocks, bought the next morning, trailed the average by 0.38% over 3 sessions before costs; 58% trailed.', 'warn');
+  else if (long) add('rise', 'Last session',
+    `${pct1(r.stockPct)} on ${r.date}, average stock ${pct1(r.marketPct)}${r.recentResults == null ? ' · results dates not reported' : ''}`,
+    r.recentResults == null ? 'muted' : 'ok');
 
   if (!f || f.onAsm == null) add('surveillance', 'Surveillance', NR, 'muted');
   else if (f.onAsm) add('surveillance', 'Surveillance', "On NSE's ASM list", 'warn');

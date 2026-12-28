@@ -21,7 +21,7 @@ export function TradeFacts({ pick, costPct }: { pick: any; costPct: number | nul
       </dl>
       <p className="mt-1 font-data text-[11px] leading-snug text-slate-600">
         Last daily bar (stock_ohlcv) · NSE ASM/GSM lists (nse_stocks) · median turnover (nse_universe_history) · 20-day volatility (technical_signals) ·
-        results calendar (earnings_calendar_snapshots) · ex-dates and expiry · high-impact bearish headlines (news_sentiment_items)
+        results calendar (earnings_calendar_snapshots) · results filed (nse_results_filings) · ex-dates and expiry · high-impact bearish headlines (news_sentiment_items)
       </p>
     </div>
   );

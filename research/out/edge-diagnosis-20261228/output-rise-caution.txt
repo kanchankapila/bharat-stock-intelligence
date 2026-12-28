@@ -1,0 +1,8 @@
+all                                    2021-2023 mean of days -0.37% t -7.95 p 0.0005 | per case -0.38%, median -0.99%, lagged 60%, n 30220, days 612 
+all                                    2024 on   mean of days -0.28% t -7.85 p 0.0005 | per case -0.30%, median -0.81%, lagged 58%, n 53818, days 736 {'2024': '-0.29%', '2025': '-0.31%', '2026': '-0.24%'}
+results within 20 sessions             2021-2023 mean of days -0.45% t -5.42 p 0.0005 | per case -0.35%, median -1.01%, lagged 60%, n 10737, days 471 
+results within 20 sessions             2024 on   mean of days -0.02% t -0.12 p 0.9125 | per case -0.23%, median -0.74%, lagged 57%, n 19649, days 643 {'2024': '+0.02%', '2025': '-0.21%', '2026': '+0.15%'}
+no results within 20 sessions          2021-2023 mean of days -0.34% t -4.76 p 0.0005 | per case -0.39%, median -0.99%, lagged 60%, n 19483, days 608 
+no results within 20 sessions          2024 on   mean of days -0.38% t -7.63 p 0.0005 | per case -0.34%, median -0.84%, lagged 58%, n 34169, days 736 {'2024': '-0.38%', '2025': '-0.40%', '2026': '-0.37%'}
+no results, and up 3% outright too     2021-2023 mean of days -0.42% t -4.70 p 0.0005 | per case -0.35%, median -0.99%, lagged 60%, n 16984, days 601 
+no results, and up 3% outright too     2024 on   mean of days -0.42% t -7.27 p 0.0005 | per case -0.30%, median -0.84%, lagged 58%, n 29091, days 733 {'2024': '-0.44%', '2025': '-0.41%', '2026': '-0.41%'}

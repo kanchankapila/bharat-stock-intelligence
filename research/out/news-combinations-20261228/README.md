@@ -24,7 +24,7 @@ Several patterns say **when not to buy**, and those hold out of sample.
 
 | Pattern | Reading | Status |
 |---|---|---|
-| Up 3% or more today, no results in the last 20 sessions, then bought next morning | -0.28% against the market in 3 sessions (t -7.85, 53,818 trades, 41% success) | 9 of 10 pre-registered avoid rules PASS from 2024 on, all built on this sign |
+| Up 3 points or more on the average liquid stock today, then bought next morning (all such stocks; this row first said "no results in the last 20 sessions", corrected 2026-12-28) | -0.28% against the market in 3 sessions (t -7.85, 53,818 trades, 41% success). Without results in 20 sessions -0.38% (t -7.63, 34,169 trades, 58% lagged); with results -0.02% since 2024 but -0.45% in 2021-2023 | 9 of 10 pre-registered avoid rules PASS from 2024 on, all built on this sign |
 | Same, with profit down 25% or more | -0.50% (t -6.34) | PASS |
 | Fell 3% or more on results | -1.45% in 10 sessions (t -4.07), negative each year 2021-26, 63% lagged | After the fact: forward test only |
 | Opens 2% or more up in the pre-open auction | -0.56% from open to close (t -4.65), 36% rose after the open | 67 sessions, after the fact |

@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { tradeFactLines } from './tradeFactLines';
+import { riseCaution, tradeFactLines } from './tradeFactLines';
 
 // The live NITINSPIN plan of 2026-12-22: entry 771.52-783.88 (mid 777.70), stop 761.12, target 810.87.
 const FACTS = {
   circuitLock: null, lastBarDate: '2026-12-19', onAsm: false, gsmStage: 0,
   medianTradedCr: 181.8, tradedSessions: 60, tradedAsOf: '2026-12-21',
   hv20: 27.58, hvDate: '2026-12-21', nextResultDate: '2027-02-10', resultSnapshotDate: '2026-12-21',
+  rise: { date: '2026-12-21', stockPct: 5.2, marketPct: 0.5, liquid: true, recentResults: false, resultsReadTo: '2026-12-20' },
 };
 const PICK = {
   classification: 'Buy', entry_zone_low: 771.52, entry_zone_high: 783.88, stop_loss: 761.12, target_1: 810.87,
@@ -46,6 +47,26 @@ describe('tradeFactLines', () => {
       .toMatchObject({ tone: 'warn', text: 'Locked at upper circuit on 2026-12-19: buy orders may not have filled' });
   });
 
+  it('cautions on a Buy that rose 3 points more than the average stock with no recent results', () => {
+    const l = line(PICK, 'rise');
+    expect(l.tone).toBe('warn');
+    expect(l.text).toBe('+5.2% on 2026-12-21, 4.7 points more than the average stock, with no results in 20 sessions (filings read to 2026-12-20). '
+      + 'Since 2024 such stocks, bought the next morning, trailed the average by 0.38% over 3 sessions before costs; 58% trailed.');
+    expect(riseCaution(FACTS.rise)).toBe('Rose 4.7 points more than the average stock on 2026-12-21, no recent results: such stocks tended to lag over the next 3 sessions');
+  });
+
+  it('gives no caution where the test found or covered none, and never on a Sell', () => {
+    const rise = (r: object) => ({ ...PICK, tradeFacts: { ...FACTS, rise: { ...FACTS.rise, ...r } } });
+    for (const r of [{ stockPct: 3.4 }, { recentResults: true }, { recentResults: null }, { liquid: false }]) {
+      expect(riseCaution({ ...FACTS.rise, ...r })).toBeNull();
+      expect(line(rise(r), 'rise').tone).not.toBe('warn');
+    }
+    expect(line(rise({ stockPct: 3.4 }), 'rise')).toMatchObject({ tone: 'ok', text: '+3.4% on 2026-12-21, average stock +0.5%' });
+    expect(line(rise({ recentResults: null }), 'rise')).toMatchObject({ tone: 'muted', text: '+5.2% on 2026-12-21, average stock +0.5% · results dates not reported' });
+    expect(line({ ...PICK, classification: 'Sell' }, 'rise')).toBeUndefined();
+    expect(riseCaution(null)).toBeNull();
+  });
+
   it('gives traded value with its sample, and warns below the Rs 5 cr floor', () => {
     expect(line(PICK, 'value')).toMatchObject({ tone: 'ok', text: '₹181.8 cr a day (median, 60 sessions to 2026-12-21)' });
     expect(line({ ...PICK, tradeFacts: { ...FACTS, medianTradedCr: 3.2 } }, 'value').tone).toBe('warn');
@@ -64,7 +85,7 @@ describe('tradeFactLines', () => {
 
   it('says "not reported" for every fact when the server sent none (not yet deployed)', () => {
     const bare = { ...PICK, liveCheck: undefined, planEvents: undefined, eventRisk: undefined, tradeFacts: undefined };
-    for (const key of ['today', 'band', 'surveillance', 'value', 'results', 'events', 'news']) {
+    for (const key of ['today', 'band', 'rise', 'surveillance', 'value', 'results', 'events', 'news']) {
       expect(line(bare, key)).toMatchObject({ tone: 'muted', text: 'not reported' });
     }
     expect(line(bare, 'stop').text).toBe('2.13% from entry mid · volatility not reported');

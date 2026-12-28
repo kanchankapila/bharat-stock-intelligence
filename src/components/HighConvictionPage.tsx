@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { trpc } from '../lib/trpc';
 import { cn } from '../lib/utils';
+import { riseCaution } from './v1/tradeFactLines';
 
 interface Combo {
   filters: string[];
@@ -49,6 +50,7 @@ interface CanonicalPick {
   planEvents?: string[];
   liveCheck?: { state: string; label: string; invalidated: boolean } | null;
   eventRisk?: string[];
+  rise?: unknown;
   trade_reasoning?: string | null;
   engine_coverage_count?: number | null;
   days_to_next_results?: number | null;
@@ -294,6 +296,9 @@ function CanonicalPickCard({ pick, onSelectStock }: { pick: CanonicalPick; onSel
           <span className="rounded-full border border-amber-300/25 bg-amber-300/[0.07] px-2 py-1 text-amber-300">
             Results in {pick.days_to_next_results}d
           </span>
+        )}
+        {riseCaution(pick.rise) && (
+          <span className="rounded-full border border-amber-300/25 bg-amber-300/[0.07] px-2 py-1 text-amber-300">{riseCaution(pick.rise)}</span>
         )}
         {pick.eventRisk?.map((headline) => (
           <span key={headline} className="rounded-full border border-rose-400/30 bg-rose-400/[0.07] px-2 py-1 text-rose-300"
