@@ -15,4 +15,9 @@ Run: `python <script> <cache> <sessions>`, with the cache built by `news-combina
 | Long best tenth, short worst tenth, stocks with futures | gross +0.29% to +0.35%; net +0.20% at a 0.10% futures round trip, +0.07% to +0.11% at 0.20%, about 0 or below at 0.30% |
 
 Limits: cash prices were used, not futures prices; the trading-cost level decides the sign; the book needs about 20 stocks a side in whole
-lots. Next step, only on the owner's yes: a pre-registered test on real futures prices, then a forward run.
+lots. 
+
+## The test on real futures prices (same day): both versions fail
+`futures_test.py`, output in `output-futures-test.txt`, rules in `docs/audits/2026-12-28-stock-futures-long-short-preregistration.md`. Long minus short nets +0.106% per 3 sessions on 2013-2021 (t 1.38) and -0.048% on 2022-2026;
+short against NIFTY +0.056% and -0.126%. The ranking is right a little more often than not in both periods; the gain is smaller than the cost since 2022. `fast_filings.py`: reading order wins within a minute does not pay either.
+To repeat: `share_cache.py <folder>`, then `futures_test.py <folder>`; the futures and delivery files come from NSE's daily archive.
