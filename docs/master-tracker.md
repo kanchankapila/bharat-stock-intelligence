@@ -4,27 +4,24 @@
 > A read-only view of [audit-findings.md](./audit-findings.md), the only backlog. Close items there
 > (date + evidence, see `.claude/rules/findings-ledger.md`), then rebuild. Nothing here owns state.
 
-Ledger: 556 rows, **163 open**, 393 closed. Source: `docs/audit-findings.md`.
+Ledger: 568 rows, **165 open**, 403 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
 | Needs a user decision | 7 |
-| Deploy-pending (restart / migration needed) | 39 |
-| Calendar-blocked (waiting on elapsed time) | 65 |
+| Deploy-pending (restart / migration needed) | 40 |
+| Calendar-blocked (waiting on elapsed time) | 68 |
 | Depends on another row | 6 |
 | Evidence / measurement required | 37 |
 | Fix lane (actionable now) | 1 |
-| Investigate / monitor / accept | 8 |
+| Investigate / monitor / accept | 6 |
 
 ## Next rechecks
 
 | Recheck | ID | Lane | Item |
 |---|---|---|---|
-| 2026-12-28 | AF-20261211-07 | INVESTIGATE | data-integrity / intraday-rebased-bars-before-september |
 | 2026-12-28 | AF-20261103-12 | INVESTIGATE | model-promotion / hmm-swap-steps-labels |
 | 2026-12-28 | AF-20261220-20 | INVESTIGATE | performance / fetcher-runtime |
-| 2026-12-28 | AF-20261221-05 | INVESTIGATE | data / intraday-zero-bars |
-| 2026-12-28 | AF-20261221-10 | FIX | data-integrity + measurement / dividend-basis-writers-and-verdict-wor… |
 | 2026-12-28 | AF-20261222-30 | FIX | jobs / intraday-ranker-does-not-wait-for-its-bars |
 | 2026-12-28 | AF-20261222-41 | FIX | memory / server-memory-limits-reach-only-the-launcher |
 | 2026-12-28 | AF-20261224-61 | FIX | data-integrity / nifty-basis-is-not-a-futures-price |
@@ -35,6 +32,9 @@ Ledger: 556 rows, **163 open**, 393 closed. Source: `docs/audit-findings.md`.
 | 2026-12-28 | AF-20261227-02 | FIX | job-order / risk-metrics-after-scorer |
 | 2026-12-28 | AF-20261227-08 | FIX | measurement / correlation-of-prices |
 | 2026-12-28 | AF-20261227-12 | FIX | execution / prices-off-tick |
+| 2026-12-28 | AF-20261227-14 | FIX | data-integrity / frozen-pattern-win-rates |
+| 2026-12-28 | AF-20261227-18 | FIX | scoring / screener-direction-opposite-to-name |
+| 2026-12-29 | AF-20261021-03 | EVIDENCE | data-integrity / warm-up-zero-fill |
 
 ## Open items by what blocks them
 
@@ -50,13 +50,12 @@ Ledger: 556 rows, **163 open**, 393 closed. Source: `docs/audit-findings.md`.
 | AF-20261222-83 | 2026-12-22 | FIX | platform-availability / no-alert-from-outside | Needs a user decision: the owner creates two free checks and puts their URLs in `.env` (`HEALTHCHECK_PLATFORM_URL`, `HEALTHCHECK_BACKUP_URL`). Close once an alert has arrived from a real missed ping. Recheck: 2026-12-28. | 2026-12-28 |
 | AF-20261228-04 | 2026-12-28 | EVIDENCE | data-integrity / two-series-in-one-flow-column | 2026-12-28 (Claude): open, needs a user decision. InvestSights holds NSE's figure with buy and sell legs for 116 of 118 sessions of the second half of 2026 and 61 of 117 of the first half; before that only the NSDL-type… | 2027-01-11 |
 
-### Deploy-pending (restart / migration needed) (39)
+### Deploy-pending (restart / migration needed) (40)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
-| AF-20261026-54 | 2026-10-26 | INVESTIGATE | data-coverage / onboarding-candidates | 2026-12-28 (Claude): built, DEPLOY-PENDING; owner approved collecting NSE short-selling disclosures, no score. `nse_short_selling_fetcher.py` writes `nse_short_selling` (migration `20261228150000`) from the evening bulk… | 2026-12-30 |
+| AF-20261026-54 | 2026-10-26 | INVESTIGATE | data-coverage / onboarding-candidates | 2026-12-28 (Claude): NSE short-selling collection runs each evening, not yet seen storing a new day by itself. First scheduled run 20:10 IST ended without error: it asked only for the 5 days not held (no file for any of… | 2026-12-30 |
 | AF-20261107-06 | 2026-11-07 | INVESTIGATE | ml / native-exit-crash | Rechecked 2026-12-27: `ml-ensemble-train` succeeded again (73 min, peak 15,174 MB) with no abnormal exit; not shown whether any signals were left to score after training. Recheck: 2027-01-04. Earlier: Rechecked 2026-12-… | 2027-01-04 |
-| AF-20261113-28 | 2026-11-13 | FIX | data-integrity / nse-mcp-corporate-action-authority | 2026-12-28 (Claude): DEPLOYED, waiting for its first evening run. PR 256 merged, migration `20261228090000` applied, `bharat-server` restarted 09:10 IST. Tonight's calendar fetch fills `nse_ratio` and the nightly check… | 2026-12-29 |
 | AF-20261115-01 | 2026-11-15 | EVIDENCE | data-coverage / forward-earnings-calendar-thin | Update 2026-11-18 20:10 IST: the scheduled step works; open, EVIDENCE and calendar-blocked to about 2027-02-20 (first useful read mid-December). Tonight's ml-daily-ops step wrote snapshot_date 2026-11-18 with no manual… | 2027-02-20 |
 | AF-20261117-14 | 2026-11-17 | EVIDENCE | product / event-inside-hold | Open — EVIDENCE (penalty), calendar-blocked; the tags are live. Measurement run 2026-11-20 16:26 IST (`plan_rule_measure.py --rule events`, h5, since 2026-09-01, 9,240 Buy calls, paired within date): ex-date in window,… | 2027-01-20 |
 | AF-20261120-06 | 2026-11-20 | FIX | keys / screener-appearances-pk-without-source | 2026-12-26 (Claude, overdue pass): EVIDENCE: identity capture is live; the source-aware consumers wait for the paired replay. no new check was run; nothing is deploy-pending here any more. Recheck: 2027-01-23. Earlier:… | 2027-01-23 |
@@ -93,8 +92,10 @@ Ledger: 556 rows, **163 open**, 393 closed. Source: `docs/audit-findings.md`.
 | AF-20261227-18 | 2026-12-27 | FIX | scoring / screener-direction-opposite-to-name | 2026-12-27 (Claude): corrected by owner decision, against a failed measurement. Rule set before the run: apply unless a half reads t <= -2. Both parts failed it (54 dates, next-day rank IC: labels +0.011 to 0.000, secon… | 2026-12-28 |
 | AF-20261227-19 | 2026-12-27 | FIX | job-order / graded-before-the-bars-are-checked | 2026-12-27 (Claude): stored `recommendation_log` grades rewritten on the owner's request: 112,082 graded again, 36,215 corrected (5,106 outcomes), a second dry run finds nothing. 15-session wins 33.81% to 30.65%, averag… | 2026-12-29 |
 | AF-20261227-24 | 2026-12-27 | FIX | grading / rights-issue-price-scale-missed | 2026-12-27 (Claude): grader live. PR 253 merged and `ml-api` and `alphaquant-api` restarted 22:35 IST, health 200. DEPLOY-PENDING only for the first evening run on the new code. Recheck: 2026-12-29. Earlier: 2026-12-27… | 2026-12-29 |
+| AF-20261228-21 | 2026-12-28 | FIX | display / buy-caution-after-a-rise | OPEN, DEPLOY-PENDING. Recheck: 2026-12-29. `/today`, `/alpha` and `/best-picks` show the caution on a Buy that beat the average liquid stock by 3 points in the last session with no results in 20 sessions; missing data r… | 2026-12-29 |
+| AF-20261228-05 | 2026-12-28 | FIX | notification / filing-alerts-that-do-not-move-prices | DEPLOY-PENDING (one n8n container restart, shared with the import for AF-20261228-20). Recheck: 2026-12-29. Owner approved on 2026-12-28 stopping the ten kinds: fund raising, start of production, litigation, credit rati… | 2026-12-29 |
 
-### Calendar-blocked (waiting on elapsed time) (65)
+### Calendar-blocked (waiting on elapsed time) (68)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -146,7 +147,6 @@ Ledger: 556 rows, **163 open**, 393 closed. Source: `docs/audit-findings.md`.
 | AF-20261220-20 | 2026-12-20 | INVESTIGATE | performance / fetcher-runtime | Open, calendar-blocked: the next monthly run gives a second timing; compare it per stock with vendor response time. Recheck: 2026-12-28. | 2026-12-28 |
 | AF-20261221-02 | 2026-12-21 | EVIDENCE | measurement / turn-of-month-shadow | Open, calendar-blocked: the owner approved the forward shadow on 2026-12-21 (`docs/audits/2026-12-21-turn-of-month-forward-preregistration.md`, `research/out/deep-history-20261221/tom_forward.py`, which reproduces the 2… | 2027-01-31 |
 | AF-20261221-07 | 2026-12-21 | data | data + frontend / orderflow-confirmation | Read 2026-12-25: rows arrive. 50 stocks a day on 12-22, 12-23 and 12-24, from 09:16 or 09:17 to 15:31 IST; unclear share 1.4%, 1.5% and 1.1%; captured volume against the exchange's day, median 0.92, 0.93 and 0.95 (lowes… | 2027-03-22 |
-| AF-20261221-10 | 2026-12-21 | FIX | data-integrity + measurement / dividend-basis-writers-… | OPEN: calendar-blocked until the next scheduled gap-fill runs the new code. Recheck: 2026-12-28. Check: non-suspect bars dated after 2026-12-21 that `split_only`/`split_dividend` writers stored 0.1-15% below the bhavcop… | 2026-12-28 |
 | AF-20261222-70 | 2026-12-22 | FIX | data-integrity / yahoo-scaled-bars-still-writable | Rechecked 2026-12-26: calendar-blocked, 2 of 5 sessions clean. On 2026-12-23 and 24, 5,137 non-suspect bars (EQ 4,758, BE 317, BZ 62) were compared with the official file; the only one off is SBCL on 2026-12-23, explain… | 2027-01-02 |
 | AF-20261222-41 | 2026-12-22 | FIX | memory / server-memory-limits-reach-only-the-launcher | 2026-12-25: first evening run read from `[MEMORY]`, in the process started 2026-12-24 18:15 IST. `heapUsed` peaked at 540 MB at 21:31 and its low points stayed between 427 and 462 MB from 19:46 to 00:31, so no growth ov… | 2026-12-28 |
 | AF-20261222-43 | 2026-12-22 | FIX | performance / serial-bulk-fetch-and-history-rewrites | 2026-12-25 03:35 IST: the other four were run by hand on the owner's word, all exit 0 and no refusal logged, but with little to ask: `mf_holdings` 0 (931 fresh), `financial_ratios` 6 of 6, `working_capital` 83 without d… | 2027-01-02 |
@@ -159,10 +159,14 @@ Ledger: 556 rows, **163 open**, 393 closed. Source: `docs/audit-findings.md`.
 | AF-20261225-21 | 2026-12-25 | FIX | ml / confluence-trainer-reads-todays-ranks | Fixed: the trainer reads `quant_scores_history` strictly before the signal date (history from 2026-08-12, older rows take the default 50). Live on the next nightly `--train`, no restart needed. The gate held honest retr… | 2026-12-29 |
 | AF-20261225-13 | 2026-12-25 | ACCEPT | security / lightgbm-crafted-model-file | Open, calendar-blocked: 4.7.0 is the newest release and no fixed one exists. Not reachable here today: we load only models we trained, and no code in `src/server`, `scripts`, `backend-python/app` or `bharat_alpha/src` a… | 2027-01-25 |
 | AF-20261226-01 | 2026-12-26 | FIX | data-correctness / one-broker-call-counted-under-sever… | Fixed: a row is kept only when the target in its heading is the target served, with the report's file name settling ties (200 live rows: one broker left in 36 of 38 repeated groups, the file name settles 2; three report… | 2026-12-30 |
-| AF-20261226-10 | 2026-12-26 | FIX | data-integrity / bars-scaled-for-dividends-and-one-mis… | Open, calendar-blocked. Recheck: 2027-01-12. After the two January splits, check that the nightly job applied them, confirm the KMSUGAR event at NSE, then ask the owner once for all remaining bars. List: `backups/audit-… | 2027-01-12 |
+| AF-20261226-10 | 2026-12-26 | FIX | data-integrity / bars-scaled-for-dividends-and-one-mis… | Open, calendar-blocked. Recheck: 2027-01-12. 2026-12-28 (Claude): KMSUGAR done. NSE lists a demerger, ex-date 1 October 2026; its 1,430 earlier bars were multiplied by the recorded 0.8 with `repair_rescale_segment.py` (… | 2027-01-12 |
 | AF-20261226-29 | 2026-12-26 | EVIDENCE | ml-input-quality / fill-step-skips-a-day | 2026-12-28 (Claude): calendar-blocked, no decision is waiting (it was filed as one by mistake). First real run is tonight, about 20:15. Recheck: 2026-12-29. Earlier: 2026-12-27 (Claude): EVIDENCE, calendar-blocked. Fix… | 2026-12-29 |
 | AF-20261226-32 | 2026-12-26 | EVIDENCE | measurement / four-shadow-versions-of-the-score | 2026-12-26 (Claude): EVIDENCE, calendar-blocked. LOW-DATA: 25 to 27 graded sessions, about 5 independent windows, and the four ideas came from the same period, so these readings are not a test. Only sessions after 2026-… | 2027-01-23 |
 | AF-20261227-23 | 2026-12-27 | EVIDENCE | measurement / retired-on-wrong-data | 2026-12-27 (Claude): two results in, still open, EVIDENCE. `cs_ranker` interim: rank IC +0.0104 (t 0.54) over 94 sessions, shuffled control +0.0129, LOW-DATA, no sign of an edge; verdict at 100 sessions. Intraday open s… | 2027-01-02 |
+| AF-20261228-09 | 2026-12-28 | FIX | scheduling / closing-price-read-before-it-exists | Deployed 2026-12-28 17:54:55 IST; schedule read back from Redis. Recheck: 2026-12-29. Open, calendar-blocked: the first 16:00, 16:40 and 16:55 runs are on that day. `intraday-fetcher` runs once more at 16:00 (`isClosing… | 2026-12-29 |
+| AF-20261228-11 | 2026-12-28 | FIX | scheduling / futures-file-read-before-it-is-published | Deployed 2026-12-28 17:54:55 IST. Recheck: 2026-12-29. Open, calendar-blocked: first run at 21:35 on 2026-12-28. Owner approved on 2026-12-28. The 21:35 IST job (`q2-drift-shadow-arm`) now reads both futures and options… | 2026-12-29 |
+| AF-20261228-10 | 2026-12-28 | FIX | research / leads-seen-after-the-fact | Deployed 2026-12-28 17:54:55 IST. Recheck: 2026-12-29. Open, calendar-blocked: first snapshot after the 21:35 run of 2026-12-28. Owner approved both forward tests on 2026-12-28; margin funding stays uncollected. `src/se… | 2026-12-29 |
+| AF-20261228-12 | 2026-12-28 | FIX | measurement / raw-previous-close-read-as-split-adjusted | Open, calendar-blocked until after the 28 December evening jobs, which need the memory: two studies re-run, the others still to be re-run on corrected prices. Recheck: 2026-12-29. Forward test: `load_bhav` now puts the… | 2026-12-29 |
 
 ### Depends on another row (6)
 
@@ -223,7 +227,7 @@ Ledger: 556 rows, **163 open**, 393 closed. Source: `docs/audit-findings.md`.
 |---|---|---|---|---|---|
 | AF-20261224-91 | 2026-12-24 | FIX | data-integrity / et-15m-open-and-close-exchanged | 2026-12-28 (Claude): no decision is waiting (it was filed as one by mistake). The regrade is done; what stays open is in the text below. Recheck: 2027-01-09. Earlier: 2026-12-27 (Claude, owner's yes): intraday picks reg… | 2027-01-09 |
 
-### Investigate / monitor / accept (8)
+### Investigate / monitor / accept (6)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -232,8 +236,6 @@ Ledger: 556 rows, **163 open**, 393 closed. Source: `docs/audit-findings.md`.
 | AF-20261030-17 | 2026-10-30 | INVESTIGATE | data-provenance / stale-news-links | 2026-12-27 (Claude): EVIDENCE, readers audited. Four read the copied score: `event_triggers.py` (advisory), `earnings_preview.py` and `reverse_engineering_study.py` (research), and `ml_ensemble.py::own_news_fallback_joi… | 2027-01-23 |
 | AF-20261112-12 | 2026-11-12 | INVESTIGATE | data / possible-unadjusted-history-10x-seam | 2026-12-28 (Claude): part (b) decided, owner approved the recommendation. AQYLON's older prices stay uncorrected: no exchange record gives a ratio. Still open for SIKKO, GOLDIAM and the wrong factor rows. Recheck: 2027-… | 2027-01-16 |
 | AF-20261119-02 | 2026-11-19 | INVESTIGATE | plan-lifecycle / strong-buy-never-trailed | Open - EVIDENCE. Recheck: 2028-02-01. Measured on production 2026-12-26 as registered: only 3 windows of 15 sessions exist, trail minus fixed stop is +0.003% for STRONG_BUY (t 0.03) and +0.028% for BUY (t 0.31), LOW-DAT… | 2028-02-01 |
-| AF-20261211-07 | 2026-12-11 | INVESTIGATE | data-integrity / intraday-rebased-bars-before-september | Open, evidence: per symbol, check the factor against TEJ/NSE and which writer stored the bars; keep factors at or below 0.8 and days whose rescaled last bar is within 1% of the NSE close; check `unified_signal_outcomes`… | 2026-12-28 |
-| AF-20261221-05 | 2026-12-21 | INVESTIGATE | data / intraday-zero-bars | Open, evidence (Recheck: 2026-12-28). Fixed for new data: `_upsert_bars` (shared by `moneycontrol_fetcher`) and `parse_bars` drop zero-priced bars, and both outcome resolvers skip the stored ones. Repaired in production… | 2026-12-28 |
 | AF-20261224-99 | 2026-12-24 | INVESTIGATE | ops / windows-kernel-pool-growth | EVIDENCE: needs a reboot, then the same pool-tag reading right after it and again after 1 and 3 days. If `File` grows again, turn off one candidate at a time. Recheck: 2026-12-31. | 2026-12-31 |
 
 ## Source documents and the open items they feed
@@ -243,16 +245,17 @@ Documents that cite ledger IDs. “Open” counts rows still open in the ledger.
 | Document | AF ids cited | Open | Open IDs |
 |---|---|---|---|
 | [audits/2026-11-12-ledger-triage.md](./audits/2026-11-12-ledger-triage.md) | 200 | 53 | AF-20260930-26, AF-20261111-02, AF-20261108-02, AF-20261026-73, AF-20261107-06, AF-20261104-01, … |
-| [measurement-history.md](./measurement-history.md) | 152 | 27 | AF-20261030-05, AF-20261019-02, AF-20261118-03, AF-20261008-16, AF-20261221-05, AF-20261217-12, … |
+| [measurement-history.md](./measurement-history.md) | 157 | 28 | AF-20261030-05, AF-20261019-02, AF-20261118-03, AF-20261008-16, AF-20261228-12, AF-20261217-12, … |
 | [redesign-plan-2026-10-29.md](./redesign-plan-2026-10-29.md) | 28 | 10 | AF-20261008-27, AF-20261008-16, AF-20261017-11, AF-20261008-21, AF-20261008-17, AF-20261001-48, … |
 | [audits/2026-12-03-unblocked-measurements-preregistration.md](./audits/2026-12-03-unblocked-measurements-preregistration.md) | 8 | 5 | AF-20261118-03, AF-20261203-03, AF-20261103-07, AF-20261103-12, AF-20261021-03 |
 | [audits/2026-12-25-technical-score-replay-2-preregistration.md](./audits/2026-12-25-technical-score-replay-2-preregistration.md) | 4 | 4 | AF-20261224-110, AF-20261225-31, AF-20261225-30, AF-20261225-32 |
-| [audits/2026-12-27-retired-models-retest-preregistration.md](./audits/2026-12-27-retired-models-retest-preregistration.md) | 4 | 4 | AF-20261227-23, AF-20261226-01, AF-20261221-05, AF-20261224-91 |
 | [audits/2026-11-08-strategy-research-audit.md](./audits/2026-11-08-strategy-research-audit.md) | 5 | 3 | AF-20261026-73, AF-20261008-27, AF-20261103-08 |
 | [audits/2026-11-28-overdue-measurements-preregistration.md](./audits/2026-11-28-overdue-measurements-preregistration.md) | 4 | 3 | AF-20261117-16, AF-20261008-22, AF-20261008-39 |
+| [audits/2026-12-27-retired-models-retest-preregistration.md](./audits/2026-12-27-retired-models-retest-preregistration.md) | 4 | 3 | AF-20261227-23, AF-20261226-01, AF-20261224-91 |
 | [expert-review-2026-10-08.md](./expert-review-2026-10-08.md) | 11 | 3 | AF-20261008-05, AF-20261008-17, AF-20261008-27 |
 | [audits/2026-12-02-retest-preregistration.md](./audits/2026-12-02-retest-preregistration.md) | 8 | 2 | AF-20261126-15, AF-20261111-02 |
 | [audits/2026-12-03-unused-sources-preregistration.md](./audits/2026-12-03-unused-sources-preregistration.md) | 2 | 2 | AF-20261024-04, AF-20261203-03 |
+| [audits/2026-12-17-closed-at-high-shadow-preregistration.md](./audits/2026-12-17-closed-at-high-shadow-preregistration.md) | 2 | 2 | AF-20261217-12, AF-20261228-12 |
 | [audits/2026-12-21-label-steadiness-preregistration.md](./audits/2026-12-21-label-steadiness-preregistration.md) | 2 | 2 | AF-20261030-05, AF-20261103-07 |
 | [market-semantic-layer.md](./market-semantic-layer.md) | 5 | 2 | AF-20261208-10, AF-20261208-04 |
 | [audits/2026-11-21-screener-membership-preregistration.md](./audits/2026-11-21-screener-membership-preregistration.md) | 5 | 1 | AF-20261120-06 |
@@ -260,7 +263,6 @@ Documents that cite ledger IDs. “Open” counts rows still open in the ledger.
 | [audits/2026-11-26-gap-up-delay-shadow-preregistration.md](./audits/2026-11-26-gap-up-delay-shadow-preregistration.md) | 1 | 1 | AF-20261126-15 |
 | [audits/2026-12-03-combo-reversal-shadow-preregistration.md](./audits/2026-12-03-combo-reversal-shadow-preregistration.md) | 1 | 1 | AF-20261203-01 |
 | [audits/2026-12-03-orderbook-depth-preregistration.md](./audits/2026-12-03-orderbook-depth-preregistration.md) | 1 | 1 | AF-20261203-10 |
-| [audits/2026-12-17-closed-at-high-shadow-preregistration.md](./audits/2026-12-17-closed-at-high-shadow-preregistration.md) | 1 | 1 | AF-20261217-12 |
 | [audits/2026-12-20-bonus-caution-forward-preregistration.md](./audits/2026-12-20-bonus-caution-forward-preregistration.md) | 3 | 1 | AF-20261220-19 |
 | [audits/2026-12-21-deep-history-strategies-preregistration.md](./audits/2026-12-21-deep-history-strategies-preregistration.md) | 1 | 1 | AF-20261217-12 |
 | [audits/2026-12-21-turn-of-month-forward-preregistration.md](./audits/2026-12-21-turn-of-month-forward-preregistration.md) | 1 | 1 | AF-20261221-02 |
@@ -273,6 +275,8 @@ Documents that cite ledger IDs. “Open” counts rows still open in the ledger.
 | [audits/2026-12-27-ml-mute-gate-preregistration.md](./audits/2026-12-27-ml-mute-gate-preregistration.md) | 1 | 1 | AF-20261227-25 |
 | [audits/2026-12-27-screener-direction-preregistration.md](./audits/2026-12-27-screener-direction-preregistration.md) | 1 | 1 | AF-20261227-04 |
 | [audits/2026-12-27-two-day-probability-preregistration.md](./audits/2026-12-27-two-day-probability-preregistration.md) | 1 | 1 | AF-20261103-17 |
+| [audits/2026-12-28-fast-filings-preregistration.md](./audits/2026-12-28-fast-filings-preregistration.md) | 1 | 1 | AF-20261228-05 |
+| [audits/2026-12-28-news-leads-shadow-preregistration.md](./audits/2026-12-28-news-leads-shadow-preregistration.md) | 1 | 1 | AF-20261228-10 |
 | [regime-buy-step-attribution-2026-11-03.md](./regime-buy-step-attribution-2026-11-03.md) | 3 | 1 | AF-20260927-19 |
 | [wrong-direction-case-review-2026-10-29.md](./wrong-direction-case-review-2026-10-29.md) | 7 | 1 | AF-20261030-05 |
 | [agent-operations.md](./agent-operations.md) | 5 | 0 |  |
@@ -306,6 +310,7 @@ Reference or narrative material with no tracked follow-up; if one holds an actio
 - [audits/2026-12-21-seasonality-preregistration.md](./audits/2026-12-21-seasonality-preregistration.md)
 - [audits/2026-12-22-telegram-plan-alerts-preregistration.md](./audits/2026-12-22-telegram-plan-alerts-preregistration.md)
 - [audits/2026-12-25-unread-tables-preregistration.md](./audits/2026-12-25-unread-tables-preregistration.md)
+- [audits/2026-12-28-stock-futures-long-short-preregistration.md](./audits/2026-12-28-stock-futures-long-short-preregistration.md)
 
 ## Document digests
 

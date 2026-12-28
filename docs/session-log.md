@@ -13581,3 +13581,15 @@ Owner: pytest runs too often and work is left uncommitted. Transcripts touched i
 `verify-gate.mjs` now wants the test files that use the changed module (median 3 of 657 over two weeks of changes) and, once per write, the session's own files pushed and in a pull request. This narrows AF-20261222-17: an unrelated test file still does not count.
 Replaying it on nine real sessions found a false block that unit tests missed: reverting a fix to prove its test fails, then restoring it, leaves the last write later than the commit. Content is now compared with the pushed branches as well.
 The folder looks dirty mainly because sessions commit from a private index while local `main` stays behind, so `git status` does not show what is unshipped.
+
+## 2026-12-28 (Claude) - Which files are still used (AF-20261228-23)
+
+Owner asked which files are no longer used. Read-only: 64 files listed for removal in AF-20261228-23, none removed. README, CONTEXT and AGENTS corrected: official closes at 16:40, signal closing at 16:55, the two optimizers off the schedule since 22 December, and what the Stop hook asks for. AF-20261228-24: 23 served stocks have no ET, Tickertape or MarketsMojo code, because the weekly sync copies hand-filled lists.
+Traps in tracing usage, each of which gave a wrong answer first: a comment stripper read `/tala/*` inside a `//` comment as the start of a block comment and hid a live page tree; a file named in a lint list, a memory table or the glossary is not being called; a name in the server log can be a file-change notice, not a run.
+
+## 2026-12-29 (Claude) - Old closes on a wrong scale corrected (AF-20261228-22)
+
+Owner asked whether a vendor's daily prices should replace ours. Measured on recorded ex-dates since 2023: ours missed 0 of 198, MoneyControl 27 of 198, ET 17 of 149, so no. NiftyTrader and Trendlyne returned errors and were not measured.
+What the owner was seeing was old damage: 35,300 bars of 140 stocks rewritten from NSE's own bars, 19 factor rows set, every row read back, 0 of 2,745,036 closes now over 1% off.
+`repair_single_bars.py --official-bars LIST --adjusted` writes such bars; `repair_same_day_action_factors.py --set SYMBOL:DATE:none:NEW:SOURCE` adds a reviewed factor. A new check compares every close since 2021, once a day.
+Traps: a stock on two repair lists looks as if someone else had changed it (SETCO); the check skips flagged bars, so "0 wrong" does not cover them (AF-20261229-02).
