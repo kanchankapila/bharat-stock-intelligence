@@ -285,8 +285,8 @@ demonstrated edge.
 ## Definition of done
 
 ```bash
-backend-python/venv/Scripts/python.exe -m pytest src/server/__tests__/ src/server/tests/ tests/chatbot/   # Windows
-# macOS/Linux: backend-python/venv/bin/python -m pytest src/server/__tests__/ src/server/tests/ tests/chatbot/
+backend-python/venv/Scripts/python.exe -m pytest <test files that use the changed module>   # Windows; CI runs the full suite
+# macOS/Linux: backend-python/venv/bin/python -m pytest <test files that use the changed module>
 npx tsc --noEmit && npx vitest run                          # any .ts change
 ```
 

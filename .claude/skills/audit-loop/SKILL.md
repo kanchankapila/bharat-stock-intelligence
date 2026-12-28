@@ -192,7 +192,7 @@ For each FIX-lane item, in this order — none of these steps is optional:
 ```bash
 npx tsc --noEmit                                          # any .ts change
 npx vitest run                                            # any .ts logic change
-backend-python/venv/Scripts/python.exe -m pytest src/server/__tests__/ src/server/tests/ tests/chatbot/   # any .py change
+backend-python/venv/Scripts/python.exe -m pytest <test files that use the changed module>   # any .py change
 npm run schema:drift                                      # any migration
 ```
 
@@ -329,9 +329,9 @@ Definition-of-Done stack against the state after every FIX-lane item has landed,
 ```bash
 npx tsc --noEmit
 npx vitest run
-backend-python/venv/Scripts/python.exe -m pytest src/server/__tests__/ src/server/tests/ tests/chatbot/
 npm run schema:drift
 npm run findings:check
+gh pr checks <n> --watch        # `python-tests` runs src/server/__tests__/ src/server/tests/ tests/chatbot/ in full; do not repeat it locally
 ```
 
 **Attribute every failure before owning or dismissing it.** Read the summary line, not only the exit

@@ -27,8 +27,16 @@
 // shows a pass, it is no older than the last edit, and a full run has passed this session (or
 // the files a failed full run listed have since passed). Known gaps: a subagent's edits, and a
 // shell write that never names the file (`git apply x.patch`).
+//
+// 2026-12-28, owner: the full Python suite had run 58 times locally in a week (about 15 minutes each, on a
+// machine short of memory) while CI runs the same command on every pull request. So for .py the run must now
+// name every test file that uses the changed module, or be a full run; an unrelated file still does not count.
+// That is only safe if CI does run, so a session must also end with its own files pushed and in a pull
+// request. It is asked once per write, so a session can still stop to ask something. Known gap: a file counts
+// as pushed when any pushed commit touched it after the write, so another session's commit of it counts too.
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
 
 const unquoted = cmd => cmd.replace(/"[^"]*"|'[^']*'/g, '""');
 
@@ -108,17 +116,19 @@ const MEASUREMENT_DOCS = [
 ];
 
 /** Tool calls in order, each with its result: { at, name, input, done, error, out }. */
+let parsed = {};
 function toolCalls(transcript) {
+  if (parsed.transcript === transcript) return parsed.calls;
   const calls = [];
   const byId = new Map();
   for (const l of transcript.split('\n')) {
-    let content;
-    try { content = JSON.parse(l)?.message?.content; } catch { continue; }
+    let content, ts;
+    try { const o = JSON.parse(l); content = o?.message?.content; ts = Date.parse(o?.timestamp); } catch { continue; }
     if (!Array.isArray(content)) continue;
     for (const b of content) {
       if (b?.type === 'tool_use') {
         if (byId.has(b.id)) continue; // transcripts repeat a call under its own id, after its result
-        const c = { at: calls.length, name: b.name, input: b.input ?? {}, done: false, error: false, out: '' };
+        const c = { at: calls.length, ts, name: b.name, input: b.input ?? {}, done: false, error: false, out: '' };
         calls.push(c);
         byId.set(b.id, c);
       } else if (b?.type === 'tool_result' && byId.has(b.tool_use_id)) {
@@ -130,6 +140,7 @@ function toolCalls(transcript) {
       }
     }
   }
+  parsed = { transcript, calls };
   return calls;
 }
 
@@ -167,10 +178,43 @@ export function verificationRuns(transcript) {
 export const verificationsPassed = transcript =>
   new Set(verificationRuns(transcript).filter(r => r.ok).map(r => r.kind));
 
+/** Of `affected`, the test files no passing run at or after `since` ran whole. */
+function untested(affected, runs, since) {
+  const ran = runs.filter(r => r.kind === 'pytest' && r.ok && r.at >= since);
+  if (ran.some(r => !r.narrow)) return [];
+  const whole = ran.flatMap(r => launches(r.cmd))
+    .filter(({ args }) => !args.some(a => /^(-k|-m|--lf|--last-failed|--deselect|--ignore)/.test(a)))
+    .flatMap(({ args }) => args.map(posix));
+  return affected.filter(f => !whole.some(a => /\.py$/.test(a) && (a === f || f.endsWith(`/${a}`) || a.endsWith(`/${f}`))));
+}
+
+const TEST_ROOTS = ['src/server/__tests__', 'src/server/tests', 'tests/chatbot'];
+
+/** Test file -> source, for the roots CI runs. */
+function testSources(cwd) {
+  const out = new Map();
+  for (const root of TEST_ROOTS) {
+    let names;
+    try { names = readdirSync(join(cwd, root), { recursive: true }); } catch { continue; }
+    for (const n of names.map(posix)) {
+      if (/(^|\/)test_[^/]+\.py$/.test(n)) out.set(`${root}/${n}`, readFileSync(join(cwd, root, n), 'utf8'));
+    }
+  }
+  return out;
+}
+
+/** Test files that import the module, name its file, or name it in a string (patch, import_module). */
+export function affectedTests(file, sources) {
+  const m = posix(file).split('/').pop().replace(/\.py$/, '').replace(/\W/g, '\\$&');
+  const uses = new RegExp(`^\\s*(?:from|import)\\s[^\\n]*\\b${m}\\b|\\b${m}\\.py\\b|["'](?:[\\w.]+\\.)?${m}(?:\\.[\\w.]+)?["']`, 'm');
+  return [...sources].filter(([, src]) => uses.test(src)).map(([f]) => f);
+}
+
 /** null when `kind` is verified for code last edited at `since`; otherwise why it is not. */
-function unverified(kind, runs, since) {
+function unverified(kind, runs, since, affected = null) {
   const mine = runs.filter(r => r.kind === kind);
   const passes = mine.filter(r => r.ok);
+  if (affected && !untested(affected, runs, since).length) return null;
   if (!passes.length) return 'no passing run';
   const fresh = passes.filter(r => r.at >= since);
   if (!fresh.length) return 'the passing run is older than the last edit';
@@ -209,14 +253,14 @@ export function shellWrites(cmd, gitFiles) {
   return gitFiles.filter(f => named.some(t => t === f || t.endsWith(`/${f}`) || f.endsWith(`/${t}`)));
 }
 
-/** gitFile -> position of this session's last write to it. Files it never wrote are absent. */
-export function lastEdits(transcript, gitFiles) {
+/** gitFile -> position (or `pick`) of this session's last write to it. Files it never wrote are absent. */
+export function lastEdits(transcript, gitFiles, pick = c => c.at) {
   const last = new Map();
   for (const c of toolCalls(transcript)) {
     const wrote = isShell(c) ? shellWrites(c.input.command, gitFiles)
       : EDIT_TOOLS.has(c.name) && c.done && !c.error
         ? filterToSessionEdits(gitFiles, [c.input.file_path ?? c.input.notebook_path ?? '']) : [];
-    for (const f of wrote) last.set(f, c.at);
+    for (const f of wrote) last.set(f, pick(c));
   }
   return last;
 }
@@ -244,8 +288,9 @@ export function filterToSessionEdits(gitFiles, editedPaths) {
  * `allChanged` defaults to `changed` for callers that don't distinguish (existing
  * tests); pass the unfiltered git diff separately when checking whether a doc-only
  * file (measurement.md) was also touched, since `changed` excludes non-code files.
+ * `affected`: the test files that use the changed modules; null means unknown, so a full run is needed.
  */
-export function decide(changed, transcript, allChanged = changed) {
+export function decide(changed, transcript, allChanged = changed, affected = null) {
   if (!changed.length) return null;
   const runs = verificationRuns(transcript);
   const edits = lastEdits(transcript, allChanged);
@@ -255,11 +300,14 @@ export function decide(changed, transcript, allChanged = changed) {
   const isSurface = f => SIGNAL_SCORING_SURFACE.some(re => re.test(f));
 
   const missing = [];
-  const need = (kind, match, command) => {
-    const why = unverified(kind, runs, lastEdit(match));
+  const need = (kind, match, command, tests) => {
+    const why = unverified(kind, runs, lastEdit(match), tests);
     if (why) missing.push(`${command}   (${why})`);
   };
-  if (changed.some(isPy)) need('pytest', isPy, 'python -m pytest src/server/__tests__/ src/server/tests/ tests/chatbot/');
+  if (changed.some(isPy)) {
+    const targets = affected ? untested(affected, runs, lastEdit(isPy)).join(' ') : 'src/server/__tests__/ src/server/tests/ tests/chatbot/';
+    need('pytest', isPy, `python -m pytest ${targets}`, affected);
+  }
   if (changed.some(isTs)) {
     need('tsc', isTs, 'npx tsc --noEmit');
     need('vitest', isTs, 'npx vitest run');
@@ -278,13 +326,96 @@ export function decide(changed, transcript, allChanged = changed) {
   return (
     `${changed.length} code file(s) changed but these never ran to a passing exit after the last edit:\n` +
     missing.map(m => `  ${m}`).join('\n') +
-    `\n\nRun them and report the real output. After one full run passes, re-running only the tests a ` +
-    `later edit affects is enough. Describing a command is not running it -- this gate ` +
+    `\n\nRun them and report the real output (set PGTEST_DB first). For .py the files named above are ` +
+    `enough: CI runs the full suite on the pull request. Describing a command is not running it -- this gate ` +
     `reads tool results, not prose. If a failure is pre-existing or unrelated, say so explicitly ` +
     `with evidence (e.g. git diff / a run on the unmodified file) rather than waving it through. ` +
     `If verification is genuinely impossible here (no live DB, no network), state that as a ` +
     `limitation instead of claiming the change is verified.`
   );
+}
+
+export const SHIP_MARK = 'These files you wrote are not in a pull request or on main yet:';
+
+/**
+ * file -> origin branches that hold its current content. A commit date alone is not enough: reverting a fix to
+ * prove its test fails, then restoring it, leaves the last write later than the commit that shipped it.
+ */
+function branchesHolding(files, cwd) {
+  const git = (args, input) => execFileSync('git', args, { cwd, input, encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['pipe', 'pipe', 'ignore'] }).split('\n').filter(Boolean);
+  const here = files.filter(f => existsSync(join(cwd, f)));
+  const refs = git(['for-each-ref', '--format=%(refname)', 'refs/remotes/origin']);
+  const held = new Map(files.map(f => [f, here.includes(f) ? [] : ['main']])); // a deleted scratch file has nothing to push
+  if (!here.length || !refs.length) return held;
+  const blobs = git(['hash-object', '--stdin-paths'], here.join('\n'));
+  const found = git(['cat-file', '--batch-check=%(objectname)'], refs.flatMap(r => here.map(f => `${r}:${f}`)).join('\n'));
+  refs.forEach((r, i) => here.forEach((f, j) => {
+    if (found[i * here.length + j] === blobs[j]) held.get(f).push(r.replace('refs/remotes/origin/', ''));
+  }));
+  return held;
+}
+
+/** Of this session's writes (file -> ms), the ones neither held by a pushed branch nor in a commit pushed since. */
+export function unshipped(edits, git, hasPr, held = new Map()) {
+  if (!edits.size) return [];
+  const inPr = names => names.includes('main') || names.some(hasPr);
+  const since = Math.floor(Math.min(...edits.values()) / 1000);
+  const commits = [];
+  for (const l of git('log', '--remotes=origin', '--full-history', `--since=${since}`, '--name-only', '--format=@%H %ct')) {
+    const head = /^@(\w+) (\d+)$/.exec(l);
+    if (head) commits.push({ sha: head[1], ct: Number(head[2]), files: new Set() });
+    else commits.at(-1)?.files.add(l);
+  }
+  const noPr = new Map();
+  const prMissing = sha => {
+    if (!noPr.has(sha)) {
+      const branches = git('branch', '-r', '--contains', sha, '--format=%(refname:short)');
+      const names = branches.map(b => b.replace(/^origin\//, ''));
+      noPr.set(sha, inPr(names) ? null : names[0]);
+    }
+    return noPr.get(sha);
+  };
+  return [...edits].flatMap(([file, ms]) => {
+    if (held.get(file)?.length && inPr(held.get(file))) return [];
+    const mine = commits.filter(c => c.ct >= Math.floor(ms / 1000) && c.files.has(file));
+    if (!mine.length) return [{ file, why: 'not pushed' }];
+    const branch = prMissing(mine[0].sha);
+    return branch ? [{ file, why: `pushed to ${branch}, which has no pull request` }] : [];
+  });
+}
+
+/** When the ship question was last put to this session for each file, from the hook feedback in the transcript. */
+function shipAsked(transcript) {
+  const asked = [];
+  for (const l of transcript.split('\n')) {
+    if (!l.includes('Stop hook feedback:') || !l.includes(SHIP_MARK)) continue;
+    let o;
+    try { o = JSON.parse(l); } catch { continue; }
+    if (o.type === 'user' && o.isMeta) asked.push({ ms: Date.parse(o.timestamp), text: JSON.stringify(o.message) });
+  }
+  return (file, ms) => asked.some(a => a.ms >= ms && a.text.includes(`  ${file}   (`));
+}
+
+function shipReason(transcript, touched, git, cwd) {
+  if (!git('remote').includes('origin')) return null;
+  const started = Date.parse(transcript.match(/"timestamp":"([^"]+)"/)?.[1]) || 0;
+  const asked = shipAsked(transcript);
+  const edits = new Map([...lastEdits(transcript, touched, c => c.ts || started)].filter(([f, ms]) => !asked(f, ms)));
+  let heads;
+  const hasPr = branch => {
+    try {
+      heads ??= new Set(JSON.parse(execFileSync('gh', ['pr', 'list', '--state', 'all', '--limit', '300', '--json', 'headRefName'],
+        { cwd, encoding: 'utf8', timeout: 8000, stdio: ['ignore', 'pipe', 'ignore'] })).map(p => p.headRefName));
+    } catch { heads = { has: () => true }; } // gh missing, offline or refused: not evidence of a missing pull request
+    return heads.has(branch);
+  };
+  const left = unshipped(edits, git, hasPr, branchesHolding([...edits.keys()], cwd));
+  if (!left.length) return null;
+  return `${SHIP_MARK}\n${left.map(({ file, why }) => `  ${file}   (${why})`).join('\n')}\n\n` +
+    `If the work is finished: commit your own hunks by explicit path, push a branch and open a pull request ` +
+    `(the ship-to-main skill). Do not merge or restart anything unless the owner asked. If you are stopping to ask ` +
+    `the owner something, the owner said not to commit, or a file should stay out (this repository is public), ` +
+    `say that in one line and stop. This is asked once per write.`;
 }
 
 function main() {
@@ -331,12 +462,22 @@ function main() {
     // top of this file. Git alone can't distinguish this session's edits from a
     // concurrent session's work in the shared tree.
     const sessionTouched = [...lastEdits(transcript, allChanged).keys()];
+    if (!sessionTouched.length) process.exit(0);
     const changed = sessionTouched.filter(f => isCode(f) && !isTestFile(f));
-    if (!changed.length) process.exit(0);
 
-    const reason = decide(changed, transcript, sessionTouched);
-    if (!reason) process.exit(0);
-    process.stdout.write(JSON.stringify({ decision: 'block', reason }));
+    const py = changed.filter(f => f.endsWith('.py'));
+    const sources = py.length ? testSources(cwd) : new Map();
+    const tests = new Map(py.map(f => [f, affectedTests(f, sources)]));
+    const affected = [...new Set([...tests.values()].flat())];
+    const none = py.filter(f => f.startsWith('src/') && !tests.get(f).length);
+
+    const reason = [decide(changed, transcript, sessionTouched, affected), shipReason(transcript, sessionTouched, git, cwd)]
+      .filter(Boolean).join('\n\n');
+    const out = {
+      ...(reason && { decision: 'block', reason }),
+      ...(none.length && { systemMessage: `verify-gate: no test uses ${none.join(', ')}. Nothing checks it, here or in CI.` }),
+    };
+    if (Object.keys(out).length) process.stdout.write(JSON.stringify(out));
   });
 }
 

@@ -81,11 +81,18 @@ have a separate contract.
 ```bash
 npx tsc --noEmit                                    # any .ts change
 npx vitest run                                      # any .ts logic change
-python -m pytest src/server/__tests__/ src/server/tests/ tests/chatbot/  # any .py change (identical to CI)
+python -m pytest <test files that use the changed module>  # any .py change; the full suite runs in CI, on the pull request
 npm run schema:drift                                # any migration
 npm run doc:numbers:check                           # any doc/comment quoting a repo inventory count
 npm run findings:check                              # any session that touched docs/audit-findings.md
 ```
+
+**Do not run the full Python suite locally for an ordinary change** (owner, 2026-12-28: about 15 minutes each time, on a machine short of
+memory). Find the files with `grep -rlw <module> src/server/__tests__ src/server/tests tests/chatbot`; the Stop hook names any you missed.
+A change is done when CI's `python-tests` is green on its pull request. The weekend audit keeps one full local run (Windows, Python 3.11).
+
+**Finish by shipping** (owner, 2026-12-28): when the work is finished, commit your own hunks by explicit path, push a branch and open a
+pull request, without being asked. CI does not run on a branch without one. Merging and restarting still need the owner's yes.
 
 `/verify-gate-runner` runs the first three. Run pytest with `backend-python/venv` (production, Python 3.11);
 CI runs 3.12. For anything touching signal, scoring or model logic, also: **negative-control your tests**

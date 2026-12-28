@@ -5,7 +5,8 @@ description: Commit, push, watch CI and merge this repo's finished work, safely 
 
 # Ship to main
 
-Do only as far as asked: "commit" does not push, "push" does not merge.
+When a session's work is finished, commit, push and open the pull request without being asked (owner, 2026-12-28).
+Merging, and anything that restarts a service, still needs a request. If the owner asked for less ("just commit", "do not push"), do that.
 
 In a cloud thread `gh pr` and `gh run` are refused. Use `gh api` instead: `repos/{owner}/{repo}/pulls` to open,
 `.../commits/{sha}/check-runs` for CI, `-X PUT .../pulls/{n}/merge` to merge. The repository's `deny` and `ask` rules
@@ -21,7 +22,8 @@ do not apply there either, so keep to the limits below yourself.
   the user.
 - Then a plain `git commit -m "..."`. Never `git commit -- <path>`: it commits the whole file,
   including hunks you did not stage.
-- Run the gates for what changed (CLAUDE.md "Definition of done") before committing. Full DB-backed
+- Run the gates for what changed (CLAUDE.md "Definition of done") before committing: for `.py`, the test files that
+  use the changed module, since CI runs the full suite on the pull request. Full DB-backed
   suites do not run 09:00-16:00 IST on weekdays or 22:00-00:30 IST (`bugs-testing-env.md`,
   AF-20261026-48): wait for the window, or run targeted tests and say the full run is still owed.
 
