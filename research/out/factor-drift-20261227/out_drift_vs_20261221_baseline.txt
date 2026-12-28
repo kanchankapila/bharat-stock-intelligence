@@ -1,0 +1,19 @@
+=== factor drift vs baseline ===
+factors: 89  |  config: --factor all --rebalance 21 --top-k 50 --cost-bps 25  |  Bonferroni |t| >= 3.45
+
+-- VERDICT CHANGES (8) --
+  * fs_atr_pct_inv: SIGNIFICANT_NEG -> NOT_SIGNIFICANT  (t -2.05 -> -1.90, net excess -0.961 -> -0.892 %/period)
+  * fs_bb_width: NOT_SIGNIFICANT -> SIGNIFICANT_NEG  (t -1.87 -> -2.30, net excess -1.038 -> -1.195 %/period)
+  * fs_cci_inv: SIGNIFICANT_NEG -> BONFERRONI_NEG  (t -3.11 -> -3.63, net excess -0.761 -> -0.826 %/period)
+  * fs_dist_sma20_pct_inv: SIGNIFICANT_NEG -> BONFERRONI_NEG  (t -3.41 -> -3.56, net excess -1.143 -> -1.111 %/period)
+  * fs_news_sentiment_score: LOW_DATA -> SIGNIFICANT_NEG  (t -2.52 -> -3.03, net excess -1.260 -> -1.484 %/period)
+  * fs_news_sentiment_score_inv: LOW_DATA -> NOT_SIGNIFICANT  (t -1.13 -> -1.34, net excess -0.764 -> -0.692 %/period)
+  * fs_obv_slope_inv: NOT_SIGNIFICANT -> SIGNIFICANT_NEG  (t -1.94 -> -2.19, net excess -0.761 -> -0.830 %/period)
+  * mean_reversion_14: SIGNIFICANT_NEG -> BONFERRONI_NEG  (t -3.34 -> -3.68, net excess -1.010 -> -1.053 %/period)
+
+-- DRIFT WATCH, |dt| >= 1.0 (1) --
+  - fs_adx_inv: t -0.28 -> -1.34 (verdict unchanged: NOT_SIGNIFICANT)
+
+-- POSITIVE AND BONFERRONI-SIGNIFICANT: 0 --
+
+A verdict moved. Update .claude/rules/measurement.md's table (and re-read it before acting), then re-run with --update-baseline to accept.

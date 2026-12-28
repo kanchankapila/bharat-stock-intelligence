@@ -424,6 +424,9 @@ const TABLE_FRESHNESS_CHECKS: TableFreshnessConfig[] = [
   // block.csv is often "NO RECORDS", so it is not checked separately. Warn-only (sparse-by-nature style).
   { id: 'nse-bulk-block-deals-recency', label: 'nse_bulk_block_deals (NSE archive bulk/block files)',
     category: 'flows', critical: false, table: 'nse_bulk_block_deals', dateColumn: 'trade_date', warnDays: 3 },
+  // AF-20261026-54: one file a session, published the next morning and fetched that evening with the bulk deals.
+  { id: 'nse-short-selling-recency', label: 'nse_short_selling (NSE short-selling disclosures)',
+    category: 'flows', critical: false, table: 'nse_short_selling', dateColumn: 'published_date', warnDays: 3 },
   // AF-20261119-19: exchange F&O files fetched nightly inside ml-daily-ops. The participant files are
   // published for every session, so they fail; the ban list writes no row on a day nothing is banned,
   // so it only warns (sparse-by-nature style). Its trade_date is the NEXT session, by design.

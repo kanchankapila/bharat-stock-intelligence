@@ -3116,9 +3116,11 @@ export async function initQueues(): Promise<boolean> {
       async () => {
         // One step, so no StepTracker: its finish() and the handlers below would both record the run.
         await runPython('nse_bulk_block_fetcher.py', [], 3 * 60_000);
+        // Published about 10:00 IST the next session; dated files stay available, so a missed evening fills itself (AF-20261026-54).
+        await runPython('nse_short_selling_fetcher.py', [], 3 * 60_000);
         return { success: true };
       },
-      { connection, concurrency: 1, lockDuration: 5 * 60_000 });
+      { connection, concurrency: 1, lockDuration: 8 * 60_000 });
     nseBulkBlockWorker.on('completed', (job) => {
       recordHeartbeat('nse-bulk-block', 'success', undefined, bullJobDurationMs(job));
     });
