@@ -3216,13 +3216,6 @@ table_index:
       - id
       purpose: 'Every intraday live-screener hit: which stock matched which filter in which collector run, with
         price and change at that time.'
-    live_screener_ml_scores:
-      approx_rows: 0
-      hypertable: false
-      pk:
-      - run_id
-      - symbol
-      purpose: Win probability per stock from the live-screener ML ranker for each collector run.
     live_screener_outcomes:
       approx_rows: 20880379
       hypertable: false
@@ -4155,12 +4148,6 @@ table_index:
       - feature_key
       purpose: 'The semantic feature contract: one definition per feature/property (description, type, unit, timing,
         derivation, leakage risk, point-in-time'
-    signal_actions:
-      approx_rows: 0
-      hypertable: false
-      pk:
-      - id
-      purpose: User actions on a signal (executed, entry/exit actual vs recommended, P&L).
     signal_excursions:
       approx_rows: 808615
       hypertable: false

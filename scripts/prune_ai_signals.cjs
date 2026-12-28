@@ -36,7 +36,7 @@ const PRED = `signal_source = 'AI' AND (signal_type = 'HOLD' OR confidence_score
         unified_signals: sigs.rows, unified_signal_outcomes: outs.rows }, null, 2));
     console.log(`Backup written: ${outFile}\n`);
 
-    // 2. DELETE (children first; signal_actions + correlation cascade) --------
+    // 2. DELETE (children first; correlation cascades) --------
     await client.query('BEGIN');
     const o = await client.query(
       `DELETE FROM unified_signal_outcomes WHERE unified_signal_id IN (SELECT id FROM unified_signals WHERE ${PRED})`,

@@ -39,6 +39,15 @@ def test_only_the_exchange_session_passes(kw, why):
     assert C.problem(bars(**kw), ROW) == why
 
 
+def test_a_block_trade_the_tape_leaves_out_does_not_make_the_day_wrong():
+    # AF-20261228-03: WESTLIFE 2026-12-24, 7,083,235 shares of which one block trade was 6,875,261; the tape had 207,974.
+    day = {**ROW, "volume": 2500.0 + 80_000}
+    assert C.problem(bars(), day) == "volume differs"
+    assert C.problem(bars(), {**day, "deals": 80_000.0}) is None
+    assert C.problem(bars(volume=90), {**day, "deals": 80_000.0}) == "volume differs"      # the rest must match closely
+    assert C.problem(bars(), {**ROW, "deals": 2000.0}) is None                             # a deal done on the open market
+
+
 def test_exchanged_fields_are_seen_even_when_the_first_price_agrees():
     assert C.problem(bars(swap=True), {**ROW, "open": 101.0}) == "open and close exchanged"
 
@@ -133,6 +142,17 @@ def test_a_run_replaces_the_good_day_and_takes_the_bad_one_out(db, monkeypatch):
     # A bad day is asked again; when the vendor has it, it comes back and its rejected bars stay on record.
     monkeypatch.setattr(C, "fetch_upstox", lambda k, d: candles(D2))
     assert C.run(db, D, D2)["stock_days"] == 1
+    assert _volumes(db) == {D: 2500, D2: 2500}
+
+
+def test_the_recorded_deals_of_the_day_reach_the_check(db, monkeypatch):
+    db.execute("UPDATE nse_universe_history SET volume = 82500 WHERE date = ?", (D,))
+    for side in ("BUY", "SELL"):
+        db.execute("INSERT INTO nse_bulk_block_deals (deal_type, trade_date, symbol, client_name, buy_sell, quantity, price) "
+                   "VALUES ('bulk', ?, 'X', 'A FUND', ?, 80000, 110)", (D, side))
+    db.commit()
+    monkeypatch.setattr(C, "fetch_upstox", lambda k, d: candles(D) + candles(D2))
+    C.run(db, D, D2)
     assert _volumes(db) == {D: 2500, D2: 2500}
 
 

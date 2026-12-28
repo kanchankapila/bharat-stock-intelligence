@@ -422,16 +422,6 @@ export async function pgEnsureColumns(): Promise<void> {
        PRIMARY KEY (snapshot_date, signal_type, regime, sector)
      )`,
     `CREATE INDEX IF NOT EXISTS idx_stw_hist_date ON signal_type_weights_history(snapshot_date DESC)`,
-    // ML win-probability per (run, symbol) (migration 071); writer retired 2026-12-20, rows kept
-    `CREATE TABLE IF NOT EXISTS live_screener_ml_scores (
-       run_id BIGINT NOT NULL,
-       symbol TEXT NOT NULL,
-       win_probability DOUBLE PRECISION NOT NULL,
-       model_version TEXT,
-       computed_at TIMESTAMPTZ DEFAULT now(),
-       PRIMARY KEY (run_id, symbol)
-     )`,
-    `CREATE INDEX IF NOT EXISTS idx_lsms_run ON live_screener_ml_scores(run_id)`,
     // Per-stock GDELT news tone (gdeltService.ts) — never had a canonical schema entry, so on
     // Postgres this table simply never existed and the ml_ensemble.py training-data join added
     // for it (COALESCE fallback for pre-finbert-coverage rows) would have failed at runtime.

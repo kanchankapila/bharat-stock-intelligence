@@ -65,14 +65,18 @@ def problem(bars, day) -> str | None:
         return "empty price"
     if max(b["high"] for b in bars) > day["high"] * 1.01 or min(b["low"] for b in bars) < day["low"] * 0.99:
         return "outside the day's range"
-    volume = sum(b["volume"] or 0 for b in bars)
-    if day["volume"] and not 0.7 * day["volume"] <= volume <= 1.1 * day["volume"]:
+    volume, expected = sum(b["volume"] or 0 for b in bars), day["volume"]
+    # The exchange counts block trades; the vendors' tape leaves them out (AF-20261228-03).
+    rest = (expected or 0) - (day.get("deals") or 0)
+    if day.get("deals") and rest > 0 and abs(volume / rest - 1) <= 0.02:
+        expected = rest
+    if expected and not 0.7 * expected <= volume <= 1.1 * expected:
         return "volume differs"
     if day["open"] and abs(bars[0]["open"] / day["open"] - 1) > 0.01:
         return "first price is not the official open"
     # The official close averages the last half hour, so a thin stock's last trade can sit away from it. That is a
     # fault only when the tape is not complete.
-    complete = day["volume"] and abs(volume / day["volume"] - 1) <= 0.02
+    complete = expected and abs(volume / expected - 1) <= 0.02
     if not complete and abs(bars[-1]["close"] / day["close"] - 1) > 0.02:
         return "last price is not near the close"
     if open_close_swapped(bars):
@@ -153,7 +157,9 @@ def sessions_from(candles, symbol, days, factors) -> dict:
 
 def load_days(conn, lo, hi, symbols=None, unchecked_only=False) -> dict:
     """{symbol: {day: exchange row}} for active stocks the exchange says traded."""
-    sql = """SELECT u.symbol, CAST(u.date AS text), u.open, u.high, u.low, u.close, u.volume
+    sql = """SELECT u.symbol, CAST(u.date AS text), u.open, u.high, u.low, u.close, u.volume,
+                    (SELECT GREATEST(SUM(quantity) FILTER (WHERE buy_sell = 'BUY'), SUM(quantity) FILTER (WHERE buy_sell = 'SELL'))
+                     FROM nse_bulk_block_deals d WHERE d.symbol = u.symbol AND d.trade_date = u.date)
              FROM nse_universe_history u JOIN nse_stocks n ON n.symbol = u.symbol AND n.status = 'ACTIVE'
              WHERE u.date >= ? AND u.date <= ? AND u.volume > 0 AND u.high > 0 AND u.low > 0 AND u.close > 0"""
     params = [lo, hi]
@@ -165,7 +171,7 @@ def load_days(conn, lo, hi, symbols=None, unchecked_only=False) -> dict:
                    AND k.trade_date = u.date AND k.status = 'verified')"""
     out = defaultdict(dict)
     for s, d, *row in conn.execute(sql + " ORDER BY u.symbol, u.date", tuple(params)).fetchall():
-        out[s][d] = {k: float(v) if v is not None else None for k, v in zip((*FIELDS, "volume"), row)}
+        out[s][d] = {k: float(v) if v is not None else None for k, v in zip((*FIELDS, "volume", "deals"), row)}
     return dict(out)
 
 
