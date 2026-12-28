@@ -13584,5 +13584,5 @@ The folder looks dirty mainly because sessions commit from a private index while
 
 ## 2026-12-28 (Claude) - Which files are still used (AF-20261228-23)
 
-Owner asked which files are no longer used. Read-only: 67 files listed for removal in AF-20261228-23, none removed. README, CONTEXT and AGENTS corrected: official closes at 16:40, signal closing at 16:55, the two optimizers off the schedule since 22 December, and what the Stop hook asks for.
+Owner asked which files are no longer used. Read-only: 64 files listed for removal in AF-20261228-23, none removed. README, CONTEXT and AGENTS corrected: official closes at 16:40, signal closing at 16:55, the two optimizers off the schedule since 22 December, and what the Stop hook asks for. AF-20261228-24: 23 served stocks have no ET, Tickertape or MarketsMojo code, because the weekly sync copies hand-filled lists.
 Traps in tracing usage, each of which gave a wrong answer first: a comment stripper read `/tala/*` inside a `//` comment as the start of a block comment and hid a live page tree; a file named in a lint list, a memory table or the glossary is not being called; a name in the server log can be a file-change notice, not a run.

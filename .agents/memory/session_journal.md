@@ -1127,4 +1127,4 @@ Trap: the memory guard ended a full pytest run in one second with "Not starting"
 
 ## 2026-12-28 (Claude) - unused-file audit (AF-20261228-23)
 
-Traced all tracked files from the real entry points; 67 proposed for removal, owner to decide. Before calling a file unused: search its bare name, check the server log for `[PY] <name> execution completed`, and check for a comment that keeps it on purpose.
+Traced all tracked files from the real entry points; 64 proposed for removal, owner to decide. Before calling a file unused: search its bare name, check the server log for `[PY] <name> execution completed`, and check for a comment that keeps it on purpose.
