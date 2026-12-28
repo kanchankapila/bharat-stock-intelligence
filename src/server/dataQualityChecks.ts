@@ -1529,6 +1529,72 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
     },
   },
   {
+    id: 'ohlcv-nse-declared-ratio',
+    label: 'Every split/bonus NSE declared in 90 days is in our prices at NSE\'s ratio',
+    category: 'ohlcv',
+    critical: false,
+    // AF-20261113-28. The gap check above needs a >35% jump left in the series, so it cannot see a 1:4 bonus never
+    // applied, a wrong ratio, or an adjustment applied twice. Expected value = NSE's own ratio (nse_ratio), never the
+    // yfinance `ratio` or our own factor. The step compares stored/raw close on both sides of the ex-date, so a later
+    // action cancels out; `far` repeats it on an older bar to catch a history adjusted only near the ex-date.
+    // Rights issues and demergers are not covered: NSE publishes no price ratio for them.
+    sql: `WITH feed AS (
+            SELECT MAX(ingested_at::timestamptz) AS seen FROM corporate_actions WHERE nse_ratio IS NOT NULL
+          ), last AS (
+            SELECT MAX(date) AS d FROM stock_ohlcv WHERE date >= current_date - 30
+          ), declared AS (
+            SELECT ca.symbol, ca.ex_date, EXP(-SUM(LN(ca.nse_ratio))) AS expected
+            FROM corporate_actions ca, feed, last
+            WHERE ca.nse_ratio > 0 AND ca.ex_date BETWEEN current_date - 90 AND last.d
+              AND ca.ingested_at::timestamptz >= feed.seen - interval '12 hours'
+            GROUP BY 1, 2
+          ), basis AS (
+            SELECT d.symbol, d.ex_date, d.expected, o.date, o.close / u.close AS r
+            FROM declared d
+            JOIN stock_ohlcv o ON o.symbol = d.symbol AND o.date BETWEEN d.ex_date - 60 AND d.ex_date + 15
+              AND COALESCE(o.is_suspect, 0) = 0 AND o.close > 0
+            JOIN LATERAL (SELECT close FROM nse_universe_history h WHERE h.symbol = o.symbol AND h.date = o.date AND h.close > 0
+                          ORDER BY volume DESC NULLS LAST LIMIT 1) u ON true
+            WHERE NOT EXISTS (SELECT 1 FROM ohlcv_adjustment_factors f WHERE f.symbol = d.symbol AND f.ex_date <> d.ex_date
+                                AND ((f.ex_date > o.date AND f.ex_date < d.ex_date) OR (f.ex_date > d.ex_date AND f.ex_date <= o.date)))
+          ), steps AS (
+            SELECT symbol, ex_date, expected,
+                   (ARRAY_AGG(r ORDER BY date DESC) FILTER (WHERE date < ex_date))[1] AS near,
+                   (ARRAY_AGG(r ORDER BY date) FILTER (WHERE date < ex_date))[1] AS far,
+                   (ARRAY_AGG(r ORDER BY date) FILTER (WHERE date >= ex_date))[1] AS after
+            FROM basis GROUP BY 1, 2, 3
+          ), judged AS (
+            SELECT s.symbol, s.ex_date, s.ex_date < (SELECT d FROM last) AS settled,
+                   COALESCE(ABS(f.factor / s.expected - 1) <= 0.02, false)
+                   AND COALESCE(ABS(s.near / s.after / s.expected - 1) <= 0.02, true)
+                   AND COALESCE(ABS(s.far / s.after / s.expected - 1) <= 0.02, true) AS ok
+            FROM steps s LEFT JOIN ohlcv_adjustment_factors f ON f.symbol = s.symbol AND f.ex_date = s.ex_date
+          )
+          SELECT (SELECT EXTRACT(EPOCH FROM now() - seen) / 86400 FROM feed) AS feed_age_days,
+                 COUNT(*) AS checked,
+                 COUNT(*) FILTER (WHERE NOT ok AND settled) AS bad,
+                 STRING_AGG(symbol || ' ' || ex_date::text, ', ' ORDER BY ex_date DESC) FILTER (WHERE NOT ok AND settled) AS bad_names,
+                 STRING_AGG(symbol, ', ') FILTER (WHERE NOT ok AND NOT settled) AS pending_names,
+                 (SELECT STRING_AGG(ca.symbol, ', ') FROM corporate_actions ca, feed
+                   WHERE ca.source = 'NSE_BULK' AND ca.action_type IN ('SPLIT', 'BONUS') AND ca.nse_ratio IS NULL
+                     AND ca.ex_date >= current_date - 90 AND ca.ingested_at::timestamptz >= feed.seen - interval '12 hours') AS unreadable
+          FROM judged`,
+    evaluate: (row) => {
+      const age = row?.feed_age_days == null ? null : Number(row.feed_age_days);
+      if (age == null || age > 5) {
+        return { status: 'warn', detail: age == null ? 'no split/bonus ratios from NSE stored yet' : `NSE's split/bonus list was last read ${fmtDays(age)} ago` };
+      }
+      const checked = Number(row?.checked) || 0;
+      if (Number(row?.bad) > 0) {
+        return { status: 'fail', detail: `${row!.bad} of ${checked} NSE splits/bonuses do not match our prices or factor: ${row!.bad_names}; ` +
+          `see the split-gap check's repair command, and compare each ratio with NSE first` };
+      }
+      if (row?.unreadable) return { status: 'warn', detail: `NSE split/bonus with a ratio we could not read: ${row.unreadable}` };
+      if (row?.pending_names) return { status: 'warn', detail: `ex-date is the newest session, repair runs in the evening: ${row.pending_names}` };
+      return { status: 'pass', detail: `${checked} NSE splits/bonuses in 90 days match our factors and stored prices` };
+    },
+  },
+  {
     id: 'ohlcv-fabricated-session',
     label: 'stock_ohlcv holds no unflagged bars from a day the exchange never opened',
     category: 'ohlcv',
