@@ -2854,6 +2854,25 @@ This section is a dated status board, not a verdict list. A claim carrying an ol
 in this file is not wrong, it is *unrefreshed* — check the date before quoting it, and re-run
 rather than assume. Full narrative for anything here: `docs/measurement-history.md`.
 
+#### 2026-12-27 — weekly factor-drift run: still no survivor; eight lines crossed, none towards an edge
+
+Same command and config as the entry below (21 sessions, top 50, 25 bps a side, Rs 1 cr), against its 2026-12-21 baseline.
+Output and solo re-runs: `research/out/factor-drift-20261227/`.
+
+- 89 factors, benchmark sane on all, no RUN INTEGRITY line. Bar |t| >= 3.45. **Positive and past the bar: 0.**
+- Eight verdict labels moved; each factor was re-run alone and gave the same number. Net excess per period, t, then the old t:
+  `mean_reversion_14` -1.05%, -3.68 (-3.34) and `fs_cci_inv` -0.83%, -3.63 (-3.11) and `fs_dist_sma20_pct_inv` -1.11%, -3.56 (-3.41) are now
+  negative past the bar; `fs_obv_slope_inv` -0.83%, -2.19 (-1.94) and `fs_bb_width` -1.20%, -2.30 (-1.87) are now below -2;
+  `fs_atr_pct_inv` -0.89%, -1.90 (-2.05) is no longer below -2.
+- `fs_news_sentiment_score` and its inverse left LOW-DATA only because the drift check asks for 12 periods. They have 13, and
+  `factor_backtest.py` asks for 20 and says their t must not be quoted. Not a verdict.
+- Likely cause: the yearly excess of the flagged factors is unchanged for 2021-2024 (within 0.01 points) and moves only in 2025 and 2026.
+  The `feature_store` refill of 2026-12-27 covers those years (AF-20261227-15), and `fs_*` columns gained up to 14 periods where most
+  other factors gained one. Counting renamed companies once (AF-20261222-10) also falls between the two runs. These were not separated.
+- Against NIFTY 500 none of the eight passes |t| 2. Factors above t 2 against the universe: `momentum_12_1` 2.63, `momentum_12_1_sn` 2.57,
+  `fs_rev_growth` 2.56, `fs_vwap_dist_pct` 2.13; the same four as last week, none near the bar.
+- Baseline replaced by this run.
+
 #### 2026-12-21 — first completed weekly factor-drift run: no survivor; most of the movement is the harness
 
 `scripts/factor_drift_check.py` (21 sessions, top 50, 25 bps a side, Rs 1 cr) against the 2026-08-12 baseline. The August runs of this task

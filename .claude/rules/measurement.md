@@ -178,8 +178,8 @@ Check here before proposing a factor. Re-testing needs a reason: more history, a
 
 | Idea | Reading |
 |---|---|
-| Short-term reversal, all forms (RSI, Bollinger, 5-day return, VWAP distance, gap fade, first bar) | significant IC, weaker on liquid names, gone by 21d; the composite book loses 0.94% a month (t -3.3). Closed |
-| Low volatility and low beta | good IC, negative book (-0.79% a month; -1.56% on another construction). Low beta is a market bet |
+| Short-term reversal, all forms (RSI, Bollinger, 5-day return, VWAP distance, gap fade, first bar) | significant IC, weaker on liquid names, gone by 21d; the composite book loses 1.05% a month (t -3.68, 2026-12-27; superseded: 0.94%, t -3.3). Closed |
+| Low volatility and low beta | good IC, negative book (-0.89% a month, t -1.90, 2026-12-27; superseded: -0.79%; -1.56% on another construction). Low beta is a market bet |
 | Futures carry | IC +0.022 (t 5.7) every year; 3-8 bps a day against a round trip of about 20 bps |
 | Futures open-interest change, all expiries | IC -0.025 at 1d (t -10); the long book loses 0.23% per 5 sessions. 40% of it was attention |
 | Delivery percentage and trend | positive ordering in every regime; long-only negative |

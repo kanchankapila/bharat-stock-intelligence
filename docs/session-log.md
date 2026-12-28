@@ -13530,6 +13530,15 @@ PR 174 took `strategy-optimizer` and `backtest-optimizer` off the schedule but l
 - **Mistake:** `scoring_engine.py` called `round_to_tick` without importing it for about 25 minutes (01:24 to 01:48 IST, no job ran it).
 - **Live since 02:51 IST:** `bharat-server` and `ml-api` restarted, Backtest page released. `alphaquant-api` (daily scoring, universe backtest, portfolio analytics) restarted 03:09 IST with the owner's yes.
 
+## 2026-12-27 (Claude, scheduled) - weekly factor-drift check
+
+- 89 factors, 0 positive past the Bonferroni bar (|t| 3.45). Eight labels moved, all confirmed by solo re-runs, none towards an edge.
+- RUN INTEGRITY was empty; nothing is listed as known.
+- `measurement.md`: the reversal composite now loses 1.05% a month (t -3.68) and low volatility 0.89% (t -1.90); old figures kept as superseded.
+- The movement sits in 2025 and 2026, the years the `feature_store` refill touched (AF-20261227-15), so it is probably the data repair, not the market.
+- Tool gap, not fixed: the drift check gives a verdict from 12 periods, `factor_backtest.py` from 20. The two news-sentiment lines are that gap.
+- New baseline accepted. Evidence: `research/out/factor-drift-20261227/`, narrative in `docs/measurement-history.md`.
+
 ## 2026-12-27 (Claude) - stored signal grades re-graded (AF-20261226-31)
 
 - 769,957 rows of `unified_signal_outcomes` updated on the owner's yes, one horizon at a time, each with a rollback file; a dry run afterwards finds nothing left. 15 sessions: long 35.54% to 34.87% wins, average -0.739% to -0.843%; short 48.35% to 47.24%, +0.392% to +0.174%.

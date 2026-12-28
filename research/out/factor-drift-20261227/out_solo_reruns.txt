@@ -1,0 +1,456 @@
+##### fs_atr_pct_inv
+[FactorBacktest] dropped 3 fund symbols from stock_ohlcv (non-INE ISIN)
+[RenamedSymbols] CHOLAFINSV -> 3MINDIA: 0 of 352 bars match; both kept
+[RenamedSymbols] LARSEN -> LT: 102 of 351 bars match; both kept
+[RenamedSymbols] MAHINDRA -> M&M: 315 of 352 bars match; both kept
+[RenamedSymbols] MIRCELECTR -> ONIDA: 245 of 1358 bars match; both kept
+[RenamedSymbols] NESTLE -> NESTLEIND: 226 of 351 bars match; both kept
+[RenamedSymbols] NOVARTIND -> EVONILE: 0 of 836 bars match; both kept
+[RenamedSymbols] dropped 13 retired spellings the exchange never listed: BAJAJINSUR, CENTRALBANK, CHOLAFINSV, INDUSIND, JIOFINANCIAL, KOTAK, LARSEN, LTFH, MAHINDRA, NESTLE, OBEROI, POLICYBAZAAR, VODAFONE
+[RenamedSymbols] dropped 17,301 bars held twice under 20 old tickers
+[Backtester] survivorship fill rejected 703 symbols: {'not_equity': 506, 'renamed_duplicate': 132, 'no_isin': 65}
+[Backtester] bhavcopy fallback: 389 symbols, 72885 bars, 55 split adjustments applied
+[FactorBacktest] price panel: 3014 symbols (2625 from stock_ohlcv + 389 survivorship-filled), 2,928,788 bars
+[FactorBacktest] valuation: earnings_yield on 2,533,480 rows, book_to_price on 2,539,220
+[FactorBacktest] insider: 49,355 open-market filings, 968 covered symbols, insider_net on 1,173,492 rows (disclosure lag 7d)
+[FactorBacktest] mojo indigraph: 1,681,395 panel rows scored across 2554 symbols
+[FactorBacktest] sector: 2601/3014 symbols mapped (86.3%), 14 sectors
+[FactorBacktest] screener_breadth: 2,700,659 membership spans, 143 distinct capture dates, breadth defined on 353,651 panel rows
+[FactorBacktest] feature_store: 2,861,771 rows merged, 1482 distinct dates. Coverage -- dist_sma20_pct=2,800,112, dist_sma200_pct=2,354,598, macd_hist=2,763,526, adx=2,837,022, di_plus=2,842,927, di_minus=2,842,927, stoch_k=2,814,188, stoch_d=2,808,929, cci=2,798,984, williams_r=2,814,188, atr_pct=2,843,902, bb_width=2,800,112, volume_ratio_20d=2,790,470, volume_ratio_5d=2,828,942, obv_slope=2,826,149, vwap_dist_pct=2,828,645, mtf_alignment_score=2,687,432, debt_to_equity=248,543, roe=210,619, op_margins=279,338, rev_growth=2,170,991, eps_growth=2,247,398, piotroski_f=279,738, news_sentiment_score=235,541, news_impact_count=197,124
+[FactorBacktest] earnings_category: 264,248 rows merged, 138 distinct dates. Coverage -- yoy=218,417, qoq=218,363
+[FactorBacktest] win_probability: 264,248 rows merged, 138 distinct dates. Coverage -- 261,628
+[FactorBacktest] eligible (>=Rs 1cr ADT & tradeable next open): 1,937,271 symbol-days (1,938,907 signal-eligible)
+
+==============================================================================
+fs_atr_pct_inv  |  rebalance 21d  |  top-50  |  25bps/side
+==============================================================================
+  periods                          70
+  years                            5.83
+  gross_per_period_pct             0.9257
+  cost_per_period_pct              0.2037
+  net_per_period_pct               0.7219
+  universe_per_period_pct          1.6143
+  universe_annualised_pct          21.19
+  net_excess_vs_universe_pct       -0.8924
+  excess_t_stat                    -1.9
+  pct_periods_beating_universe     40.0
+  avg_oneway_turnover              0.407
+  annual_cost_drag_pct             2.44
+  cagr_net_pct                     8.15
+  sharpe_net                       0.68
+  max_drawdown_pct                 -18.58
+  years_positive                   1/6
+  excess_by_year_pct               {2021: -2.915, 2022: -0.21, 2023: -2.03, 2024: -0.787, 2025: 1.469, 2026: -0.983}
+  -- vs NIFTY500 (buyable, price-only, same windows) --
+  index_periods                    70
+  index_per_period_pct             1.056
+  net_excess_vs_index_pct          -0.334
+  excess_vs_index_t_stat           -1.61
+  pct_periods_beating_index        37.1
+  years_positive_vs_index          1/6
+  index_cagr_pct                   12.34
+  index_sharpe                     0.89
+  index_max_drawdown_pct           -13.98
+
+  VERDICT: NOT significant (|t|=1.90 < 2). Do not trade this.
+     This sample would usually miss a true excess under 1.3348% per period, so it is not evidence of no edge either.
+exit=0
+##### fs_bb_width
+[FactorBacktest] dropped 3 fund symbols from stock_ohlcv (non-INE ISIN)
+[RenamedSymbols] CHOLAFINSV -> 3MINDIA: 0 of 352 bars match; both kept
+[RenamedSymbols] LARSEN -> LT: 102 of 351 bars match; both kept
+[RenamedSymbols] MAHINDRA -> M&M: 315 of 352 bars match; both kept
+[RenamedSymbols] MIRCELECTR -> ONIDA: 245 of 1358 bars match; both kept
+[RenamedSymbols] NESTLE -> NESTLEIND: 226 of 351 bars match; both kept
+[RenamedSymbols] NOVARTIND -> EVONILE: 0 of 836 bars match; both kept
+[RenamedSymbols] dropped 13 retired spellings the exchange never listed: BAJAJINSUR, CENTRALBANK, CHOLAFINSV, INDUSIND, JIOFINANCIAL, KOTAK, LARSEN, LTFH, MAHINDRA, NESTLE, OBEROI, POLICYBAZAAR, VODAFONE
+[RenamedSymbols] dropped 17,301 bars held twice under 20 old tickers
+[Backtester] survivorship fill rejected 703 symbols: {'not_equity': 506, 'renamed_duplicate': 132, 'no_isin': 65}
+[Backtester] bhavcopy fallback: 389 symbols, 72885 bars, 55 split adjustments applied
+[FactorBacktest] price panel: 3014 symbols (2625 from stock_ohlcv + 389 survivorship-filled), 2,928,788 bars
+[FactorBacktest] valuation: earnings_yield on 2,533,480 rows, book_to_price on 2,539,220
+[FactorBacktest] insider: 49,355 open-market filings, 968 covered symbols, insider_net on 1,173,492 rows (disclosure lag 7d)
+[FactorBacktest] mojo indigraph: 1,681,395 panel rows scored across 2554 symbols
+[FactorBacktest] sector: 2601/3014 symbols mapped (86.3%), 14 sectors
+[FactorBacktest] screener_breadth: 2,700,659 membership spans, 143 distinct capture dates, breadth defined on 353,651 panel rows
+[FactorBacktest] feature_store: 2,861,771 rows merged, 1482 distinct dates. Coverage -- dist_sma20_pct=2,800,112, dist_sma200_pct=2,354,598, macd_hist=2,763,526, adx=2,837,022, di_plus=2,842,927, di_minus=2,842,927, stoch_k=2,814,188, stoch_d=2,808,929, cci=2,798,984, williams_r=2,814,188, atr_pct=2,843,902, bb_width=2,800,112, volume_ratio_20d=2,790,470, volume_ratio_5d=2,828,942, obv_slope=2,826,149, vwap_dist_pct=2,828,645, mtf_alignment_score=2,687,432, debt_to_equity=248,543, roe=210,619, op_margins=279,338, rev_growth=2,170,991, eps_growth=2,247,398, piotroski_f=279,738, news_sentiment_score=235,541, news_impact_count=197,124
+[FactorBacktest] earnings_category: 264,248 rows merged, 138 distinct dates. Coverage -- yoy=218,417, qoq=218,363
+[FactorBacktest] win_probability: 264,248 rows merged, 138 distinct dates. Coverage -- 261,628
+[FactorBacktest] eligible (>=Rs 1cr ADT & tradeable next open): 1,937,271 symbol-days (1,938,907 signal-eligible)
+
+==============================================================================
+fs_bb_width  |  rebalance 21d  |  top-50  |  25bps/side
+==============================================================================
+  periods                          69
+  years                            5.75
+  gross_per_period_pct             0.8622
+  cost_per_period_pct              0.4565
+  net_per_period_pct               0.4057
+  universe_per_period_pct          1.6008
+  universe_annualised_pct          21.0
+  net_excess_vs_universe_pct       -1.1952
+  excess_t_stat                    -2.3
+  pct_periods_beating_universe     30.4
+  avg_oneway_turnover              0.913
+  annual_cost_drag_pct             5.48
+  cagr_net_pct                     0.29
+  sharpe_net                       0.16
+  max_drawdown_pct                 -52.24
+  years_positive                   1/6
+  excess_by_year_pct               {2021: 2.676, 2022: -1.079, 2023: -2.315, 2024: -2.088, 2025: -1.682, 2026: -2.568}
+  -- vs NIFTY500 (buyable, price-only, same windows) --
+  index_periods                    69
+  index_per_period_pct             1.0037
+  net_excess_vs_index_pct          -0.5981
+  excess_vs_index_t_stat           -0.7
+  pct_periods_beating_index        43.5
+  years_positive_vs_index          1/6
+  index_cagr_pct                   11.64
+  index_sharpe                     0.85
+  index_max_drawdown_pct           -13.98
+  clamped_returns                  1  <-- data-quality guard fired
+
+  VERDICT: significant but NEGATIVE net of costs. Useful only as an exclusion.
+exit=0
+##### fs_cci_inv
+[FactorBacktest] dropped 3 fund symbols from stock_ohlcv (non-INE ISIN)
+[RenamedSymbols] CHOLAFINSV -> 3MINDIA: 0 of 352 bars match; both kept
+[RenamedSymbols] LARSEN -> LT: 102 of 351 bars match; both kept
+[RenamedSymbols] MAHINDRA -> M&M: 315 of 352 bars match; both kept
+[RenamedSymbols] MIRCELECTR -> ONIDA: 245 of 1358 bars match; both kept
+[RenamedSymbols] NESTLE -> NESTLEIND: 226 of 351 bars match; both kept
+[RenamedSymbols] NOVARTIND -> EVONILE: 0 of 836 bars match; both kept
+[RenamedSymbols] dropped 13 retired spellings the exchange never listed: BAJAJINSUR, CENTRALBANK, CHOLAFINSV, INDUSIND, JIOFINANCIAL, KOTAK, LARSEN, LTFH, MAHINDRA, NESTLE, OBEROI, POLICYBAZAAR, VODAFONE
+[RenamedSymbols] dropped 17,301 bars held twice under 20 old tickers
+[Backtester] survivorship fill rejected 703 symbols: {'not_equity': 506, 'renamed_duplicate': 132, 'no_isin': 65}
+[Backtester] bhavcopy fallback: 389 symbols, 72885 bars, 55 split adjustments applied
+[FactorBacktest] price panel: 3014 symbols (2625 from stock_ohlcv + 389 survivorship-filled), 2,928,788 bars
+[FactorBacktest] valuation: earnings_yield on 2,533,480 rows, book_to_price on 2,539,220
+[FactorBacktest] insider: 49,355 open-market filings, 968 covered symbols, insider_net on 1,173,492 rows (disclosure lag 7d)
+[FactorBacktest] mojo indigraph: 1,681,395 panel rows scored across 2554 symbols
+[FactorBacktest] sector: 2601/3014 symbols mapped (86.3%), 14 sectors
+[FactorBacktest] screener_breadth: 2,700,659 membership spans, 143 distinct capture dates, breadth defined on 353,651 panel rows
+[FactorBacktest] feature_store: 2,861,771 rows merged, 1482 distinct dates. Coverage -- dist_sma20_pct=2,800,112, dist_sma200_pct=2,354,598, macd_hist=2,763,526, adx=2,837,022, di_plus=2,842,927, di_minus=2,842,927, stoch_k=2,814,188, stoch_d=2,808,929, cci=2,798,984, williams_r=2,814,188, atr_pct=2,843,902, bb_width=2,800,112, volume_ratio_20d=2,790,470, volume_ratio_5d=2,828,942, obv_slope=2,826,149, vwap_dist_pct=2,828,645, mtf_alignment_score=2,687,432, debt_to_equity=248,543, roe=210,619, op_margins=279,338, rev_growth=2,170,991, eps_growth=2,247,398, piotroski_f=279,738, news_sentiment_score=235,541, news_impact_count=197,124
+[FactorBacktest] earnings_category: 264,248 rows merged, 138 distinct dates. Coverage -- yoy=218,417, qoq=218,363
+[FactorBacktest] win_probability: 264,248 rows merged, 138 distinct dates. Coverage -- 261,628
+[FactorBacktest] eligible (>=Rs 1cr ADT & tradeable next open): 1,937,271 symbol-days (1,938,907 signal-eligible)
+
+==============================================================================
+fs_cci_inv  |  rebalance 21d  |  top-50  |  25bps/side
+==============================================================================
+  periods                          69
+  years                            5.75
+  gross_per_period_pct             1.2514
+  cost_per_period_pct              0.4765
+  net_per_period_pct               0.7749
+  universe_per_period_pct          1.6008
+  universe_annualised_pct          21.0
+  net_excess_vs_universe_pct       -0.826
+  excess_t_stat                    -3.63
+  pct_periods_beating_universe     36.2
+  avg_oneway_turnover              0.953
+  annual_cost_drag_pct             5.72
+  cagr_net_pct                     7.28
+  sharpe_net                       0.43
+  max_drawdown_pct                 -35.42
+  years_positive                   0/6
+  excess_by_year_pct               {2021: -1.216, 2022: -0.71, 2023: -1.186, 2024: -0.148, 2025: -0.798, 2026: -0.973}
+  -- vs NIFTY500 (buyable, price-only, same windows) --
+  index_periods                    69
+  index_per_period_pct             1.0037
+  net_excess_vs_index_pct          -0.2289
+  excess_vs_index_t_stat           -0.47
+  pct_periods_beating_index        46.4
+  years_positive_vs_index          3/6
+  index_cagr_pct                   11.64
+  index_sharpe                     0.85
+  index_max_drawdown_pct           -13.98
+
+  VERDICT: significant but NEGATIVE net of costs. Useful only as an exclusion.
+exit=0
+##### fs_dist_sma20_pct_inv
+[FactorBacktest] dropped 3 fund symbols from stock_ohlcv (non-INE ISIN)
+[RenamedSymbols] CHOLAFINSV -> 3MINDIA: 0 of 352 bars match; both kept
+[RenamedSymbols] LARSEN -> LT: 102 of 351 bars match; both kept
+[RenamedSymbols] MAHINDRA -> M&M: 315 of 352 bars match; both kept
+[RenamedSymbols] MIRCELECTR -> ONIDA: 245 of 1358 bars match; both kept
+[RenamedSymbols] NESTLE -> NESTLEIND: 226 of 351 bars match; both kept
+[RenamedSymbols] NOVARTIND -> EVONILE: 0 of 836 bars match; both kept
+[RenamedSymbols] dropped 13 retired spellings the exchange never listed: BAJAJINSUR, CENTRALBANK, CHOLAFINSV, INDUSIND, JIOFINANCIAL, KOTAK, LARSEN, LTFH, MAHINDRA, NESTLE, OBEROI, POLICYBAZAAR, VODAFONE
+[RenamedSymbols] dropped 17,301 bars held twice under 20 old tickers
+[Backtester] survivorship fill rejected 703 symbols: {'not_equity': 506, 'renamed_duplicate': 132, 'no_isin': 65}
+[Backtester] bhavcopy fallback: 389 symbols, 72885 bars, 55 split adjustments applied
+[FactorBacktest] price panel: 3014 symbols (2625 from stock_ohlcv + 389 survivorship-filled), 2,928,788 bars
+[FactorBacktest] valuation: earnings_yield on 2,533,480 rows, book_to_price on 2,539,220
+[FactorBacktest] insider: 49,355 open-market filings, 968 covered symbols, insider_net on 1,173,492 rows (disclosure lag 7d)
+[FactorBacktest] mojo indigraph: 1,681,395 panel rows scored across 2554 symbols
+[FactorBacktest] sector: 2601/3014 symbols mapped (86.3%), 14 sectors
+[FactorBacktest] screener_breadth: 2,700,659 membership spans, 143 distinct capture dates, breadth defined on 353,651 panel rows
+[FactorBacktest] feature_store: 2,861,771 rows merged, 1482 distinct dates. Coverage -- dist_sma20_pct=2,800,112, dist_sma200_pct=2,354,598, macd_hist=2,763,526, adx=2,837,022, di_plus=2,842,927, di_minus=2,842,927, stoch_k=2,814,188, stoch_d=2,808,929, cci=2,798,984, williams_r=2,814,188, atr_pct=2,843,902, bb_width=2,800,112, volume_ratio_20d=2,790,470, volume_ratio_5d=2,828,942, obv_slope=2,826,149, vwap_dist_pct=2,828,645, mtf_alignment_score=2,687,432, debt_to_equity=248,543, roe=210,619, op_margins=279,338, rev_growth=2,170,991, eps_growth=2,247,398, piotroski_f=279,738, news_sentiment_score=235,541, news_impact_count=197,124
+[FactorBacktest] earnings_category: 264,248 rows merged, 138 distinct dates. Coverage -- yoy=218,417, qoq=218,363
+[FactorBacktest] win_probability: 264,248 rows merged, 138 distinct dates. Coverage -- 261,628
+[FactorBacktest] eligible (>=Rs 1cr ADT & tradeable next open): 1,937,271 symbol-days (1,938,907 signal-eligible)
+
+==============================================================================
+fs_dist_sma20_pct_inv  |  rebalance 21d  |  top-50  |  25bps/side
+==============================================================================
+  periods                          69
+  years                            5.75
+  gross_per_period_pct             0.9584
+  cost_per_period_pct              0.4683
+  net_per_period_pct               0.4902
+  universe_per_period_pct          1.6008
+  universe_annualised_pct          21.0
+  net_excess_vs_universe_pct       -1.1107
+  excess_t_stat                    -3.56
+  pct_periods_beating_universe     29.0
+  avg_oneway_turnover              0.937
+  annual_cost_drag_pct             5.62
+  cagr_net_pct                     2.63
+  sharpe_net                       0.23
+  max_drawdown_pct                 -35.28
+  years_positive                   0/6
+  excess_by_year_pct               {2021: -2.096, 2022: -1.606, 2023: -0.38, 2024: -1.135, 2025: -0.46, 2026: -0.999}
+  -- vs NIFTY500 (buyable, price-only, same windows) --
+  index_periods                    69
+  index_per_period_pct             1.0037
+  net_excess_vs_index_pct          -0.5136
+  excess_vs_index_t_stat           -0.83
+  pct_periods_beating_index        49.3
+  years_positive_vs_index          2/6
+  index_cagr_pct                   11.64
+  index_sharpe                     0.85
+  index_max_drawdown_pct           -13.98
+
+  VERDICT: significant but NEGATIVE net of costs. Useful only as an exclusion.
+exit=0
+##### fs_news_sentiment_score
+[FactorBacktest] dropped 3 fund symbols from stock_ohlcv (non-INE ISIN)
+[RenamedSymbols] CHOLAFINSV -> 3MINDIA: 0 of 352 bars match; both kept
+[RenamedSymbols] LARSEN -> LT: 102 of 351 bars match; both kept
+[RenamedSymbols] MAHINDRA -> M&M: 315 of 352 bars match; both kept
+[RenamedSymbols] MIRCELECTR -> ONIDA: 245 of 1358 bars match; both kept
+[RenamedSymbols] NESTLE -> NESTLEIND: 226 of 351 bars match; both kept
+[RenamedSymbols] NOVARTIND -> EVONILE: 0 of 836 bars match; both kept
+[RenamedSymbols] dropped 13 retired spellings the exchange never listed: BAJAJINSUR, CENTRALBANK, CHOLAFINSV, INDUSIND, JIOFINANCIAL, KOTAK, LARSEN, LTFH, MAHINDRA, NESTLE, OBEROI, POLICYBAZAAR, VODAFONE
+[RenamedSymbols] dropped 17,301 bars held twice under 20 old tickers
+[Backtester] survivorship fill rejected 703 symbols: {'not_equity': 506, 'renamed_duplicate': 132, 'no_isin': 65}
+[Backtester] bhavcopy fallback: 389 symbols, 72885 bars, 55 split adjustments applied
+[FactorBacktest] price panel: 3014 symbols (2625 from stock_ohlcv + 389 survivorship-filled), 2,928,788 bars
+[FactorBacktest] valuation: earnings_yield on 2,533,480 rows, book_to_price on 2,539,220
+[FactorBacktest] insider: 49,355 open-market filings, 968 covered symbols, insider_net on 1,173,492 rows (disclosure lag 7d)
+[FactorBacktest] mojo indigraph: 1,681,395 panel rows scored across 2554 symbols
+[FactorBacktest] sector: 2601/3014 symbols mapped (86.3%), 14 sectors
+[FactorBacktest] screener_breadth: 2,700,659 membership spans, 143 distinct capture dates, breadth defined on 353,651 panel rows
+[FactorBacktest] feature_store: 2,861,771 rows merged, 1482 distinct dates. Coverage -- dist_sma20_pct=2,800,112, dist_sma200_pct=2,354,598, macd_hist=2,763,526, adx=2,837,022, di_plus=2,842,927, di_minus=2,842,927, stoch_k=2,814,188, stoch_d=2,808,929, cci=2,798,984, williams_r=2,814,188, atr_pct=2,843,902, bb_width=2,800,112, volume_ratio_20d=2,790,470, volume_ratio_5d=2,828,942, obv_slope=2,826,149, vwap_dist_pct=2,828,645, mtf_alignment_score=2,687,432, debt_to_equity=248,543, roe=210,619, op_margins=279,338, rev_growth=2,170,991, eps_growth=2,247,398, piotroski_f=279,738, news_sentiment_score=235,541, news_impact_count=197,124
+[FactorBacktest] earnings_category: 264,248 rows merged, 138 distinct dates. Coverage -- yoy=218,417, qoq=218,363
+[FactorBacktest] win_probability: 264,248 rows merged, 138 distinct dates. Coverage -- 261,628
+[FactorBacktest] eligible (>=Rs 1cr ADT & tradeable next open): 1,937,271 symbol-days (1,938,907 signal-eligible)
+
+==============================================================================
+fs_news_sentiment_score  |  rebalance 21d  |  top-50  |  25bps/side
+==============================================================================
+  periods                          13
+  years                            1.08
+  gross_per_period_pct             -1.5947
+  cost_per_period_pct              0.3577
+  net_per_period_pct               -1.9524
+  universe_per_period_pct          -0.4681
+  universe_annualised_pct          -5.47
+  net_excess_vs_universe_pct       -1.4843
+  excess_t_stat                    -3.03
+  pct_periods_beating_universe     23.1
+  avg_oneway_turnover              0.715
+  annual_cost_drag_pct             4.29
+  cagr_net_pct                     -22.67
+  sharpe_net                       -1.15
+  max_drawdown_pct                 -30.71
+  years_positive                   0/2
+  excess_by_year_pct               {2025: -1.305, 2026: -1.596}
+  -- vs NIFTY500 (buyable, price-only, same windows) --
+  index_periods                    13
+  index_per_period_pct             -0.0651
+  net_excess_vs_index_pct          -1.8872
+  excess_vs_index_t_stat           -1.98
+  pct_periods_beating_index        38.5
+  years_positive_vs_index          0/2
+  index_cagr_pct                   -1.88
+  index_sharpe                     -0.05
+  index_max_drawdown_pct           -13.09
+
+  INSUFFICIENT POWER -- 13 period(s) over 1.08 year(s). A verdict needs >=20 periods spanning >=1 year.
+     The t-statistic is NOT interpretable at this sample size and must not be quoted.
+     What IS readable here: average one-way turnover (0.715) and the cost drag it implies (4.29%/yr) are mechanical properties of the holdings, not return estimates.
+     Widen the window, shorten --rebalance, or wait for a longer panel.
+exit=0
+##### fs_news_sentiment_score_inv
+[FactorBacktest] dropped 3 fund symbols from stock_ohlcv (non-INE ISIN)
+[RenamedSymbols] CHOLAFINSV -> 3MINDIA: 0 of 352 bars match; both kept
+[RenamedSymbols] LARSEN -> LT: 102 of 351 bars match; both kept
+[RenamedSymbols] MAHINDRA -> M&M: 315 of 352 bars match; both kept
+[RenamedSymbols] MIRCELECTR -> ONIDA: 245 of 1358 bars match; both kept
+[RenamedSymbols] NESTLE -> NESTLEIND: 226 of 351 bars match; both kept
+[RenamedSymbols] NOVARTIND -> EVONILE: 0 of 836 bars match; both kept
+[RenamedSymbols] dropped 13 retired spellings the exchange never listed: BAJAJINSUR, CENTRALBANK, CHOLAFINSV, INDUSIND, JIOFINANCIAL, KOTAK, LARSEN, LTFH, MAHINDRA, NESTLE, OBEROI, POLICYBAZAAR, VODAFONE
+[RenamedSymbols] dropped 17,301 bars held twice under 20 old tickers
+[Backtester] survivorship fill rejected 703 symbols: {'not_equity': 506, 'renamed_duplicate': 132, 'no_isin': 65}
+[Backtester] bhavcopy fallback: 389 symbols, 72885 bars, 55 split adjustments applied
+[FactorBacktest] price panel: 3014 symbols (2625 from stock_ohlcv + 389 survivorship-filled), 2,928,788 bars
+[FactorBacktest] valuation: earnings_yield on 2,533,480 rows, book_to_price on 2,539,220
+[FactorBacktest] insider: 49,355 open-market filings, 968 covered symbols, insider_net on 1,173,492 rows (disclosure lag 7d)
+[FactorBacktest] mojo indigraph: 1,681,395 panel rows scored across 2554 symbols
+[FactorBacktest] sector: 2601/3014 symbols mapped (86.3%), 14 sectors
+[FactorBacktest] screener_breadth: 2,700,659 membership spans, 143 distinct capture dates, breadth defined on 353,651 panel rows
+[FactorBacktest] feature_store: 2,861,771 rows merged, 1482 distinct dates. Coverage -- dist_sma20_pct=2,800,112, dist_sma200_pct=2,354,598, macd_hist=2,763,526, adx=2,837,022, di_plus=2,842,927, di_minus=2,842,927, stoch_k=2,814,188, stoch_d=2,808,929, cci=2,798,984, williams_r=2,814,188, atr_pct=2,843,902, bb_width=2,800,112, volume_ratio_20d=2,790,470, volume_ratio_5d=2,828,942, obv_slope=2,826,149, vwap_dist_pct=2,828,645, mtf_alignment_score=2,687,432, debt_to_equity=248,543, roe=210,619, op_margins=279,338, rev_growth=2,170,991, eps_growth=2,247,398, piotroski_f=279,738, news_sentiment_score=235,541, news_impact_count=197,124
+[FactorBacktest] earnings_category: 264,248 rows merged, 138 distinct dates. Coverage -- yoy=218,417, qoq=218,363
+[FactorBacktest] win_probability: 264,248 rows merged, 138 distinct dates. Coverage -- 261,628
+[FactorBacktest] eligible (>=Rs 1cr ADT & tradeable next open): 1,937,271 symbol-days (1,938,907 signal-eligible)
+
+==============================================================================
+fs_news_sentiment_score_inv  |  rebalance 21d  |  top-50  |  25bps/side
+==============================================================================
+  periods                          13
+  years                            1.08
+  gross_per_period_pct             -0.7806
+  cost_per_period_pct              0.3792
+  net_per_period_pct               -1.1599
+  universe_per_period_pct          -0.4681
+  universe_annualised_pct          -5.47
+  net_excess_vs_universe_pct       -0.6918
+  excess_t_stat                    -1.34
+  pct_periods_beating_universe     30.8
+  avg_oneway_turnover              0.758
+  annual_cost_drag_pct             4.55
+  cagr_net_pct                     -14.22
+  sharpe_net                       -0.83
+  max_drawdown_pct                 -22.26
+  years_positive                   0/2
+  excess_by_year_pct               {2025: -0.173, 2026: -1.016}
+  -- vs NIFTY500 (buyable, price-only, same windows) --
+  index_periods                    13
+  index_per_period_pct             -0.0651
+  net_excess_vs_index_pct          -1.0948
+  excess_vs_index_t_stat           -1.09
+  pct_periods_beating_index        46.2
+  years_positive_vs_index          0/2
+  index_cagr_pct                   -1.88
+  index_sharpe                     -0.05
+  index_max_drawdown_pct           -13.09
+
+  INSUFFICIENT POWER -- 13 period(s) over 1.08 year(s). A verdict needs >=20 periods spanning >=1 year.
+     The t-statistic is NOT interpretable at this sample size and must not be quoted.
+     What IS readable here: average one-way turnover (0.758) and the cost drag it implies (4.55%/yr) are mechanical properties of the holdings, not return estimates.
+     Widen the window, shorten --rebalance, or wait for a longer panel.
+exit=0
+##### fs_obv_slope_inv
+[FactorBacktest] dropped 3 fund symbols from stock_ohlcv (non-INE ISIN)
+[RenamedSymbols] CHOLAFINSV -> 3MINDIA: 0 of 352 bars match; both kept
+[RenamedSymbols] LARSEN -> LT: 102 of 351 bars match; both kept
+[RenamedSymbols] MAHINDRA -> M&M: 315 of 352 bars match; both kept
+[RenamedSymbols] MIRCELECTR -> ONIDA: 245 of 1358 bars match; both kept
+[RenamedSymbols] NESTLE -> NESTLEIND: 226 of 351 bars match; both kept
+[RenamedSymbols] NOVARTIND -> EVONILE: 0 of 836 bars match; both kept
+[RenamedSymbols] dropped 13 retired spellings the exchange never listed: BAJAJINSUR, CENTRALBANK, CHOLAFINSV, INDUSIND, JIOFINANCIAL, KOTAK, LARSEN, LTFH, MAHINDRA, NESTLE, OBEROI, POLICYBAZAAR, VODAFONE
+[RenamedSymbols] dropped 17,301 bars held twice under 20 old tickers
+[Backtester] survivorship fill rejected 703 symbols: {'not_equity': 506, 'renamed_duplicate': 132, 'no_isin': 65}
+[Backtester] bhavcopy fallback: 389 symbols, 72885 bars, 55 split adjustments applied
+[FactorBacktest] price panel: 3014 symbols (2625 from stock_ohlcv + 389 survivorship-filled), 2,928,788 bars
+[FactorBacktest] valuation: earnings_yield on 2,533,480 rows, book_to_price on 2,539,220
+[FactorBacktest] insider: 49,355 open-market filings, 968 covered symbols, insider_net on 1,173,492 rows (disclosure lag 7d)
+[FactorBacktest] mojo indigraph: 1,681,395 panel rows scored across 2554 symbols
+[FactorBacktest] sector: 2601/3014 symbols mapped (86.3%), 14 sectors
+[FactorBacktest] screener_breadth: 2,700,659 membership spans, 143 distinct capture dates, breadth defined on 353,651 panel rows
+[FactorBacktest] feature_store: 2,861,771 rows merged, 1482 distinct dates. Coverage -- dist_sma20_pct=2,800,112, dist_sma200_pct=2,354,598, macd_hist=2,763,526, adx=2,837,022, di_plus=2,842,927, di_minus=2,842,927, stoch_k=2,814,188, stoch_d=2,808,929, cci=2,798,984, williams_r=2,814,188, atr_pct=2,843,902, bb_width=2,800,112, volume_ratio_20d=2,790,470, volume_ratio_5d=2,828,942, obv_slope=2,826,149, vwap_dist_pct=2,828,645, mtf_alignment_score=2,687,432, debt_to_equity=248,543, roe=210,619, op_margins=279,338, rev_growth=2,170,991, eps_growth=2,247,398, piotroski_f=279,738, news_sentiment_score=235,541, news_impact_count=197,124
+[FactorBacktest] earnings_category: 264,248 rows merged, 138 distinct dates. Coverage -- yoy=218,417, qoq=218,363
+[FactorBacktest] win_probability: 264,248 rows merged, 138 distinct dates. Coverage -- 261,628
+[FactorBacktest] eligible (>=Rs 1cr ADT & tradeable next open): 1,937,271 symbol-days (1,938,907 signal-eligible)
+
+==============================================================================
+fs_obv_slope_inv  |  rebalance 21d  |  top-50  |  25bps/side
+==============================================================================
+  periods                          70
+  years                            5.83
+  gross_per_period_pct             1.1652
+  cost_per_period_pct              0.3806
+  net_per_period_pct               0.7846
+  universe_per_period_pct          1.6143
+  universe_annualised_pct          21.19
+  net_excess_vs_universe_pct       -0.8297
+  excess_t_stat                    -2.19
+  pct_periods_beating_universe     38.6
+  avg_oneway_turnover              0.761
+  annual_cost_drag_pct             4.57
+  cagr_net_pct                     6.51
+  sharpe_net                       0.37
+  max_drawdown_pct                 -32.88
+  years_positive                   1/6
+  excess_by_year_pct               {2021: -1.497, 2022: -1.292, 2023: 0.826, 2024: -0.79, 2025: -0.096, 2026: -2.098}
+  -- vs NIFTY500 (buyable, price-only, same windows) --
+  index_periods                    70
+  index_per_period_pct             1.056
+  net_excess_vs_index_pct          -0.2713
+  excess_vs_index_t_stat           -0.48
+  pct_periods_beating_index        40.0
+  years_positive_vs_index          2/6
+  index_cagr_pct                   12.34
+  index_sharpe                     0.89
+  index_max_drawdown_pct           -13.98
+
+  VERDICT: significant but NEGATIVE net of costs. Useful only as an exclusion.
+exit=0
+##### mean_reversion_14
+[FactorBacktest] dropped 3 fund symbols from stock_ohlcv (non-INE ISIN)
+[RenamedSymbols] CHOLAFINSV -> 3MINDIA: 0 of 352 bars match; both kept
+[RenamedSymbols] LARSEN -> LT: 102 of 351 bars match; both kept
+[RenamedSymbols] MAHINDRA -> M&M: 315 of 352 bars match; both kept
+[RenamedSymbols] MIRCELECTR -> ONIDA: 245 of 1358 bars match; both kept
+[RenamedSymbols] NESTLE -> NESTLEIND: 226 of 351 bars match; both kept
+[RenamedSymbols] NOVARTIND -> EVONILE: 0 of 836 bars match; both kept
+[RenamedSymbols] dropped 13 retired spellings the exchange never listed: BAJAJINSUR, CENTRALBANK, CHOLAFINSV, INDUSIND, JIOFINANCIAL, KOTAK, LARSEN, LTFH, MAHINDRA, NESTLE, OBEROI, POLICYBAZAAR, VODAFONE
+[RenamedSymbols] dropped 17,301 bars held twice under 20 old tickers
+[Backtester] survivorship fill rejected 703 symbols: {'not_equity': 506, 'renamed_duplicate': 132, 'no_isin': 65}
+[Backtester] bhavcopy fallback: 389 symbols, 72885 bars, 55 split adjustments applied
+[FactorBacktest] price panel: 3014 symbols (2625 from stock_ohlcv + 389 survivorship-filled), 2,928,788 bars
+[FactorBacktest] valuation: earnings_yield on 2,533,480 rows, book_to_price on 2,539,220
+[FactorBacktest] insider: 49,355 open-market filings, 968 covered symbols, insider_net on 1,173,492 rows (disclosure lag 7d)
+[FactorBacktest] mojo indigraph: 1,681,395 panel rows scored across 2554 symbols
+[FactorBacktest] sector: 2601/3014 symbols mapped (86.3%), 14 sectors
+[FactorBacktest] screener_breadth: 2,700,659 membership spans, 143 distinct capture dates, breadth defined on 353,651 panel rows
+[FactorBacktest] feature_store: 2,861,771 rows merged, 1482 distinct dates. Coverage -- dist_sma20_pct=2,800,112, dist_sma200_pct=2,354,598, macd_hist=2,763,526, adx=2,837,022, di_plus=2,842,927, di_minus=2,842,927, stoch_k=2,814,188, stoch_d=2,808,929, cci=2,798,984, williams_r=2,814,188, atr_pct=2,843,902, bb_width=2,800,112, volume_ratio_20d=2,790,470, volume_ratio_5d=2,828,942, obv_slope=2,826,149, vwap_dist_pct=2,828,645, mtf_alignment_score=2,687,432, debt_to_equity=248,543, roe=210,619, op_margins=279,338, rev_growth=2,170,991, eps_growth=2,247,398, piotroski_f=279,738, news_sentiment_score=235,541, news_impact_count=197,124
+[FactorBacktest] earnings_category: 264,248 rows merged, 138 distinct dates. Coverage -- yoy=218,417, qoq=218,363
+[FactorBacktest] win_probability: 264,248 rows merged, 138 distinct dates. Coverage -- 261,628
+[FactorBacktest] eligible (>=Rs 1cr ADT & tradeable next open): 1,937,271 symbol-days (1,938,907 signal-eligible)
+
+==============================================================================
+mean_reversion_14  |  rebalance 21d  |  top-50  |  25bps/side
+==============================================================================
+  periods                          70
+  years                            5.83
+  gross_per_period_pct             1.012
+  cost_per_period_pct              0.4507
+  net_per_period_pct               0.5613
+  universe_per_period_pct          1.6143
+  universe_annualised_pct          21.19
+  net_excess_vs_universe_pct       -1.053
+  excess_t_stat                    -3.68
+  pct_periods_beating_universe     28.6
+  avg_oneway_turnover              0.901
+  annual_cost_drag_pct             5.41
+  cagr_net_pct                     4.75
+  sharpe_net                       0.33
+  max_drawdown_pct                 -31.51
+  years_positive                   1/6
+  excess_by_year_pct               {2021: -1.686, 2022: -0.893, 2023: -1.886, 2024: -1.112, 2025: 0.016, 2026: -0.807}
+  -- vs NIFTY500 (buyable, price-only, same windows) --
+  index_periods                    70
+  index_per_period_pct             1.056
+  net_excess_vs_index_pct          -0.4947
+  excess_vs_index_t_stat           -1.19
+  pct_periods_beating_index        40.0
+  years_positive_vs_index          2/6
+  index_cagr_pct                   12.34
+  index_sharpe                     0.89
+  index_max_drawdown_pct           -13.98
+
+  VERDICT: significant but NEGATIVE net of costs. Useful only as an exclusion.
+exit=0
