@@ -53,6 +53,26 @@ def test_only_a_factor_that_misses_one_of_two_same_day_actions_becomes_the_produ
     assert 'nothing to correct' in capsys.readouterr().out                  # a second run finds nothing
 
 
+def test_a_reviewed_factor_can_be_added_and_a_false_one_is_out_of_the_weekly_scans_reach(pg_conn, tmp_path):
+    """GRAUWEIL 2026-04-20: 0.6 is the price after 30 months off NSE, not an action. The weekly scan rewrites every row
+    whose source is still its own, so a row set to 1 without a new source would be 0.6 again on Saturday."""
+    m = _load('repair_same_day_action_factors')
+    pg_conn.execute("CREATE TABLE ohlcv_adjustment_factors (symbol TEXT, ex_date DATE, factor REAL, source TEXT, PRIMARY KEY (symbol, ex_date))")
+    pg_conn.execute("CREATE TABLE stock_corporate_action_history (symbol TEXT, record_date DATE, ratio_factor REAL, ratio_text TEXT, action_type TEXT)")
+    pg_conn.execute("CREATE TABLE nse_universe_history (symbol TEXT, date DATE, close REAL, prev_close REAL)")
+    pg_conn.execute("INSERT INTO ohlcv_adjustment_factors VALUES ('GRAUWEIL','2026-04-20',0.6,'bhavcopy_prev_close'), "
+                    "('HELD','2021-09-27',0.5,'tej_action')")
+    pg_conn.commit()
+    args = ['--set', 'GRAUWEIL:2026-04-20:0.6:1:reviewed_no_action', '--set', 'BHARTIARTL:2021-09-27:none:0.981571:nse_rights_terp',
+            '--set', 'HELD:2021-09-27:none:0.9:nse_rights_terp', '--apply', '--dump-path', write_fake_dump(tmp_path, 'ohlcv_adjustment_factors')]
+    for _ in range(2):
+        assert m.main(args, conn=pg_conn) == 0
+        got = {r[0]: (str(r[1])[:10], round(r[2], 6), r[3]) for r in pg_conn.execute(
+            "SELECT symbol, ex_date, factor, source FROM ohlcv_adjustment_factors").fetchall()}
+        assert got == {'GRAUWEIL': ('2026-04-20', 1.0, 'reviewed_no_action'), 'BHARTIARTL': ('2021-09-27', 0.981571, 'nse_rights_terp'),
+                       'HELD': ('2021-09-27', 0.5, 'tej_action')}
+
+
 def test_basis_is_rebuilt_from_the_next_contract_and_a_row_without_a_future_goes(pg_conn, tmp_path):
     m = _load('repair_nifty_basis_history')
     pg_conn.execute("CREATE TABLE macro_asset_prices (date DATE, symbol TEXT, close DOUBLE PRECISION, PRIMARY KEY (date, symbol))")
