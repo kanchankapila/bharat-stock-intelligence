@@ -13545,3 +13545,9 @@ PR 174 took `strategy-optimizer` and `backtest-optimizer` off the schedule but l
 - Two causes, reported apart in the ledger: the stop rule, and 15-minute bars that were replaced by checked ones after the first grading.
 - New: AF-20261227-19 (grading runs before the 15-minute bars are checked). Not re-graded: `recommendation_log`.
 - Merging two branches that each add a `.py` file leaves a wrong file count in `CLAUDE.md` with no conflict: count the merged tree before merging (PR 246).
+
+## 2026-12-28 (Claude) - factor drift check asks for 20 periods
+
+- Owner's yes. `scripts/factor_drift_check.py` gave a verdict from 12 periods where `factor_backtest.py` needs 20; both now use 20, and a test in `test_factor_drift_check.py` holds them equal (failed on the old value).
+- Replay of the 12-21 against 12-27 comparison: six changes instead of eight; the two 13-period news-sentiment lines are LOW-DATA. Baseline unchanged.
+- `measurement.md`: the momentum row said the owner had not confirmed the 300% cap; it was confirmed on 2026-12-26.

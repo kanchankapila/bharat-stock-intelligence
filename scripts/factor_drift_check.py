@@ -43,8 +43,9 @@ T_DRIFT = 1.0
 # 2026-08-12 panel peaks at 3.00% clamps (momentum_21d) and 0.68% missing exits (low_idio_vol),
 # so this warns on a genuine step change rather than on the ordinary rate.
 MAX_DEFECT_SHARE = 0.08
-# measurement.md: under one year of book periods is LOW-DATA. At --rebalance 21 that is 12 disjoint periods.
-MIN_PERIODS = 12
+# Same floor as factor_backtest.MIN_PERIODS_FOR_VERDICT (a test holds them equal): at 12, this script gave a verdict
+# on runs factor_backtest.py says must not be quoted. 20 periods at --rebalance 21 also covers its one-year floor.
+MIN_PERIODS = 20
 
 
 def bonferroni_t(n_factors: int) -> float:

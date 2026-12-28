@@ -2872,6 +2872,8 @@ Output and solo re-runs: `research/out/factor-drift-20261227/`.
 - Against NIFTY 500 none of the eight passes |t| 2. Factors above t 2 against the universe: `momentum_12_1` 2.63, `momentum_12_1_sn` 2.57,
   `fs_rev_growth` 2.56, `fs_vwap_dist_pct` 2.13; the same four as last week, none near the bar.
 - Baseline replaced by this run.
+- 2026-12-28, owner's yes: the drift check now also asks for 20 periods. Replayed on the same two runs it lists six changes, not eight;
+  the two news-sentiment lines read LOW-DATA. The floor was raised after these results were known; no other label changes.
 
 #### 2026-12-21 — first completed weekly factor-drift run: no survivor; most of the movement is the harness
 
