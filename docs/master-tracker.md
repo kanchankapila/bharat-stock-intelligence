@@ -4,12 +4,12 @@
 > A read-only view of [audit-findings.md](./audit-findings.md), the only backlog. Close items there
 > (date + evidence, see `.claude/rules/findings-ledger.md`), then rebuild. Nothing here owns state.
 
-Ledger: 556 rows, **169 open**, 387 closed. Source: `docs/audit-findings.md`.
+Ledger: 556 rows, **168 open**, 388 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
 | Needs a user decision | 10 |
-| Deploy-pending (restart / migration needed) | 42 |
+| Deploy-pending (restart / migration needed) | 41 |
 | Calendar-blocked (waiting on elapsed time) | 65 |
 | Depends on another row | 6 |
 | Evidence / measurement required | 37 |
@@ -53,11 +53,10 @@ Ledger: 556 rows, **169 open**, 387 closed. Source: `docs/audit-findings.md`.
 | AF-20261224-72 | 2026-12-24 | FIX | enforcement / hooks-fail-outside-the-repo-root | 2026-12-28 (Claude): (1) and (2) fixed on `main` by 1b489bdb on 2026-12-25; (3) open, needs a user decision: stop tracking the file. The first pull after that deletes the local copy, so it must be copied aside first. Re… | 2027-01-05 |
 | AF-20261228-04 | 2026-12-28 | EVIDENCE | data-integrity / two-series-in-one-flow-column | 2026-12-28 (Claude): open, needs a user decision. InvestSights holds NSE's figure with buy and sell legs for 116 of 118 sessions of the second half of 2026 and 61 of 117 of the first half; before that only the NSDL-type… | 2027-01-11 |
 
-### Deploy-pending (restart / migration needed) (42)
+### Deploy-pending (restart / migration needed) (41)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
-| AF-20260929-08 | 2026-09-29 | ACCEPT | data-sources | 2026-12-28 (Claude): built, DEPLOY-PENDING; owner approved removing both. Neither connector ever stored a row (0 in `alpha.deal`, 0 in `alpha.corporate_event`). Both connectors, their parsers and tests are gone and the… | 2026-12-30 |
 | AF-20261107-06 | 2026-11-07 | INVESTIGATE | ml / native-exit-crash | Rechecked 2026-12-27: `ml-ensemble-train` succeeded again (73 min, peak 15,174 MB) with no abnormal exit; not shown whether any signals were left to score after training. Recheck: 2027-01-04. Earlier: Rechecked 2026-12-… | 2027-01-04 |
 | AF-20261113-28 | 2026-11-13 | FIX | data-integrity / nse-mcp-corporate-action-authority | 2026-12-28 (Claude): DEPLOYED, waiting for its first evening run. PR 256 merged, migration `20261228090000` applied, `bharat-server` restarted 09:10 IST. Tonight's calendar fetch fills `nse_ratio` and the nightly check… | 2026-12-29 |
 | AF-20261115-01 | 2026-11-15 | EVIDENCE | data-coverage / forward-earnings-calendar-thin | Update 2026-11-18 20:10 IST: the scheduled step works; open, EVIDENCE and calendar-blocked to about 2027-02-20 (first useful read mid-December). Tonight's ml-daily-ops step wrote snapshot_date 2026-11-18 with no manual… | 2027-02-20 |
@@ -248,7 +247,7 @@ Documents that cite ledger IDs. “Open” counts rows still open in the ledger.
 
 | Document | AF ids cited | Open | Open IDs |
 |---|---|---|---|
-| [audits/2026-11-12-ledger-triage.md](./audits/2026-11-12-ledger-triage.md) | 200 | 55 | AF-20260930-26, AF-20261111-02, AF-20261108-02, AF-20261026-73, AF-20261107-06, AF-20261104-01, … |
+| [audits/2026-11-12-ledger-triage.md](./audits/2026-11-12-ledger-triage.md) | 200 | 54 | AF-20260930-26, AF-20261111-02, AF-20261108-02, AF-20261026-73, AF-20261107-06, AF-20261104-01, … |
 | [measurement-history.md](./measurement-history.md) | 151 | 27 | AF-20261030-05, AF-20261019-02, AF-20261118-03, AF-20261008-16, AF-20261221-05, AF-20261217-12, … |
 | [redesign-plan-2026-10-29.md](./redesign-plan-2026-10-29.md) | 28 | 10 | AF-20261008-27, AF-20261008-16, AF-20261017-11, AF-20261008-21, AF-20261008-17, AF-20261001-48, … |
 | [audits/2026-12-03-unblocked-measurements-preregistration.md](./audits/2026-12-03-unblocked-measurements-preregistration.md) | 8 | 5 | AF-20261118-03, AF-20261203-03, AF-20261103-07, AF-20261103-12, AF-20261021-03 |
