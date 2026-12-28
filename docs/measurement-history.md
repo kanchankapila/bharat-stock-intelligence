@@ -4704,3 +4704,10 @@ Forward test from 2026-12-28, rule frozen in `docs/audits/2026-12-27-ml-mute-gat
   No sign of an edge; verdict at 100 sessions.
 - Intraday open signals H1 to H6 over the original 103 sessions on repaired 15-minute bars: every one still loses after costs.
   The H5 row of the 2026-11-26 table (VWAP deviation at 10:15, IC -0.083, t -4.0) is withdrawn: it reads +0.020 (t 1.9) now.
+
+#### 2026-12-27 — higher of two days' model probability against the latest day's (AF-20261103-17)
+
+79 sessions (15.8 independent, LOW-DATA), 2026-08-18 to 12-15. Rank IC: higher of two +0.0397 (t 2.58), latest +0.0364
+(t 2.29), difference -0.0033 (t -1.79; halves -0.0037 / -0.0029). Older value used on 35% of stock-days; +0.39 of 20 points on
+average, 3 or more on 5.4%; band differs on 10.8%.
+The live rule stays; final read at 100 sessions.

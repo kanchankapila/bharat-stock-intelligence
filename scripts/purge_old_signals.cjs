@@ -51,7 +51,7 @@ const backupQueries = {
     await del('signal_excursions',       `DELETE FROM signal_excursions WHERE signal_date < $1::text`);
     await del('signal_outcomes',         `DELETE FROM signal_outcomes WHERE signal_date < $1::text`);
     await del('technical_signals',       `DELETE FROM technical_signals WHERE date < $1::text`);
-    // parent last (cascades signal_actions + signal_portfolio_correlation)
+    // parent last (cascades signal_portfolio_correlation)
     await del('unified_signals',         `DELETE FROM unified_signals WHERE signal_date < $1::timestamptz`);
     await client.query('COMMIT');
     console.log('\nCOMMITTED.\n');
