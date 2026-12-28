@@ -4,10 +4,8 @@
  "grain": "(screener_id): one row per screener",
  "category": "screener",
  "status": "live",
- "producers": [
-  "src/server/import_et_screeners.ts"
- ],
- "source": "Imported once from ET Now (import_et_screeners.ts, 2026-05-15).",
+ "producers": [],
+ "source": "Imported once from ET Now (by a script removed 2026-12-29; 2026-05-15).",
  "training_use": "context",
  "scoring": {
   "verdict": "context_only",

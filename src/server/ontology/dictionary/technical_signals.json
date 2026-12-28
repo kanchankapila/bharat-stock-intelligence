@@ -10,7 +10,6 @@
   "src/server/analyst_revision.py",
   "src/server/asm_gsm_fetcher.py",
   "src/server/avwap_features.py",
-  "src/server/backfill_sector_ret_pattern_fired.py",
   "src/server/backfill_technical_features.py",
   "src/server/backfill_working_capital_signals.py",
   "src/server/block_deal_fetcher.py",

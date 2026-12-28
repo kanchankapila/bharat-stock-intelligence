@@ -57,7 +57,7 @@ def test_without_the_limit_env_the_same_allocation_succeeds():
 
 
 def test_a_grandchild_counts_against_the_parents_ceiling():
-    # daily_ml_update.py / feature_engineering.py spawn their own interpreters; a ceiling the
+    # feature_engineering.py spawns its own interpreters; a ceiling the
     # grandchild escapes (by creating its own fresh job) would not protect the host.
     parent = textwrap.dedent(f"""
         import subprocess, sys
