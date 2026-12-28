@@ -11,7 +11,7 @@ import { planStatus } from '../planLifecycle';
 import { fetchPlanEvents, fetchRescaledSincePlan } from '../planEvents';
 import { LATEST_COMPLETE_TS_DATE_SQL, ML_RANK_PCT_SQL, mlRankPctFor } from '../technicalSignalsDate';
 import { canonicalHorizon } from '../horizon';
-import { fetchCircuitLocks, fetchTradeFacts, type TradeFacts } from '../tradeFacts';
+import { fetchCircuitLocks, fetchRiseFacts, fetchTradeFacts, type TradeFacts } from '../tradeFacts';
 import { ROUND_TRIP_COST_PCT } from '../costs';
 import { UNIFIED_RANKER_TIMEOUT_MS } from '../jobBudgets';
 
@@ -272,6 +272,7 @@ export const commandCenterRouter = router({
       // above the prior close is locked at its upper circuit, so the published entry cannot be
       // filled. Display-only; the ranking is unchanged.
       const locks = await fetchCircuitLocks(rows.map((r) => r.symbol));
+      const rise = await fetchRiseFacts(rows.map((r) => r.symbol));
 
       // AF-20261117-14 (owner decision: tag only): ex-dates and F&O expiry before valid_until.
       // Display enrichment; a failed read must not drop the recommendations themselves.
@@ -298,6 +299,7 @@ export const commandCenterRouter = router({
           planStatus: planStatus(r.valid_until),
           upperCircuitLocked: locks.get(r.symbol)?.lock === 'UPPER',
           planEvents: planEvents.get(r.symbol) ?? [],
+          rise: rise.get(r.symbol) ?? null,
           // AF-20261119-21: the plan judged against the session it was published for (null before it opens). Outside
           // market hours the stored bars say whether it already closed.
           liveCheck: sessionAfterPublish(r.computed_at, live)

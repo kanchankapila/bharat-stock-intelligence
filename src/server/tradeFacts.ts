@@ -8,6 +8,16 @@ import { LATEST_COMPLETE_TS_DATE_SQL } from './technicalSignalsDate';
 
 export type CircuitLock = 'UPPER' | 'LOWER';
 
+/** The last session's move against the average liquid stock, and whether results came in the last 20 sessions. */
+export interface RiseFacts {
+  date: string;
+  stockPct: number;
+  marketPct: number;
+  liquid: boolean;
+  recentResults: boolean | null;
+  resultsReadTo: string | null;
+}
+
 export interface TradeFacts {
   circuitLock: CircuitLock | null;
   lastBarDate: string | null;
@@ -20,6 +30,7 @@ export interface TradeFacts {
   hvDate: string | null;
   nextResultDate: string | null;
   resultSnapshotDate: string | null;
+  rise: RiseFacts | null;
 }
 
 interface Bar { open: unknown; high: unknown; low: unknown; close: unknown; prev_close: unknown }
@@ -65,11 +76,56 @@ async function safe<T>(label: string, read: () => Promise<T[]>): Promise<T[]> {
   }
 }
 
+/**
+ * Same definitions as research/out/edge-diagnosis-20261228/rise_caution.py: the average is over stocks trading Rs 5 cr or
+ * more a day (20-session median), one-day moves over 35% are left out, a filing after 15:30 IST counts to the next
+ * session, and only a quarter's first filing is its results. No filing on record, or none from anyone for a week,
+ * is unknown rather than "no results".
+ */
+export async function fetchRiseFacts(symbols: string[]): Promise<Map<string, RiseFacts>> {
+  if (!symbols.length) return new Map();
+  const ph = symbols.map(() => '?').join(',');
+  const rows = await safe('rise against the market', () => dbAll<{
+    symbol: string; date: string; stock_pct: number; market_pct: number; liquid: boolean; recent_results: boolean | null; read_to: string | null;
+  }>(`
+    WITH liq AS (
+      SELECT symbol FROM (
+        SELECT symbol, turnover_lacs, row_number() OVER (PARTITION BY symbol ORDER BY date DESC) AS rn
+          FROM nse_universe_history WHERE date >= current_date - 45 AND series IN ('EQ', 'BE')) u
+       WHERE rn <= 20 GROUP BY symbol
+      HAVING count(*) >= 15 AND percentile_cont(0.5) WITHIN GROUP (ORDER BY turnover_lacs) >= 500),
+    bars AS (
+      SELECT symbol, date, close / NULLIF(lag(close) OVER (PARTITION BY symbol ORDER BY date), 0) - 1 AS r
+        FROM stock_ohlcv WHERE date >= current_date - 15 AND COALESCE(is_suspect, 0) = 0),
+    moves AS (SELECT * FROM bars WHERE abs(r) <= 0.35),
+    market AS (SELECT date, avg(r) AS r, count(*) AS n FROM moves JOIN liq USING (symbol) GROUP BY date),
+    today AS (SELECT date, r FROM market WHERE n >= 0.5 * (SELECT max(n) FROM market) ORDER BY date DESC LIMIT 1),
+    before_window AS (
+      SELECT DISTINCT date FROM nse_universe_history
+       WHERE date >= current_date - 60 AND date <= (SELECT date FROM today) ORDER BY date DESC OFFSET 21 LIMIT 1),
+    feed AS (SELECT CAST(max(broadcast_ts) AT TIME ZONE 'Asia/Kolkata' AS date) AS read_to FROM nse_results_filings),
+    results AS (
+      SELECT symbol, CAST(max(first_ts) AT TIME ZONE 'Asia/Kolkata' + interval '8 hours 30 minutes' AS date) AS last
+        FROM (SELECT symbol, min(broadcast_ts) AS first_ts FROM nse_results_filings
+               WHERE symbol IN (${ph}) GROUP BY symbol, period_end) q
+       GROUP BY symbol)
+    SELECT m.symbol, CAST(m.date AS TEXT) AS date, m.r * 100 AS stock_pct, t.r * 100 AS market_pct,
+           EXISTS (SELECT 1 FROM liq WHERE liq.symbol = m.symbol) AS liquid,
+           CASE WHEN f.read_to >= t.date - 7 THEN res.last > (SELECT date FROM before_window) END AS recent_results,
+           CAST(f.read_to AS TEXT) AS read_to
+      FROM today t JOIN moves m USING (date) CROSS JOIN feed f LEFT JOIN results res ON res.symbol = m.symbol
+     WHERE m.symbol IN (${ph})`, [...symbols, ...symbols]));
+  return new Map(rows.map(r => [r.symbol, {
+    date: r.date, stockPct: r.stock_pct, marketPct: r.market_pct, liquid: r.liquid,
+    recentResults: r.recent_results, resultsReadTo: r.read_to,
+  }]));
+}
+
 export async function fetchTradeFacts(symbols: string[]): Promise<Map<string, TradeFacts>> {
   const out = new Map<string, TradeFacts>();
   if (!symbols.length) return out;
   const ph = symbols.map(() => '?').join(',');
-  const [locks, lists, traded, hv, results] = await Promise.all([
+  const [locks, lists, traded, hv, results, rise] = await Promise.all([
     fetchCircuitLocks(symbols).catch((e) => {
       console.warn('[tradeFacts] price-band lock unavailable:', (e as Error).message);
       return new Map<string, { date: string; lock: CircuitLock | null }>();
@@ -98,6 +154,7 @@ export async function fetchTradeFacts(symbols: string[]): Promise<Map<string, Tr
              (SELECT CAST(min(c.result_date) AS TEXT) FROM earnings_calendar_snapshots c
                WHERE c.symbol = l.symbol AND c.snapshot_date = l.sd AND c.result_date >= current_date) AS next_result_date
         FROM latest l`, symbols)),
+    fetchRiseFacts(symbols),
   ]);
   const listBy = new Map(lists.map(r => [r.symbol, r]));
   const tradedBy = new Map(traded.map(r => [r.symbol, r]));
@@ -118,6 +175,7 @@ export async function fetchTradeFacts(symbols: string[]): Promise<Map<string, Tr
       hvDate: v?.date ?? null,
       nextResultDate: r?.next_result_date ?? null,
       resultSnapshotDate: r?.snapshot_date ?? null,
+      rise: rise.get(s) ?? null,
     });
   }
   return out;

@@ -23,6 +23,7 @@ vi.mock('../dbAsync', () => ({
       if (state.failNews) throw new Error('news read failed');
       return state.news;
     }
+    if (sql.includes('nse_results_filings')) return [{ symbol: 'AUROPHARMA', date: '2026-12-21', stock_pct: 5.2, market_pct: 0.5, liquid: true, recent_results: false, read_to: '2026-12-20' }];
     if (sql.includes('FROM stock_ohlcv')) return [{ symbol: 'AUROPHARMA', date: '2026-12-19', open: 800, high: 800, low: 800, close: 800, prev_close: 760 }];
     if (sql.includes('FROM nse_stocks')) return [{ symbol: 'AUROPHARMA', is_asm: 0, gsm_stage: 0 }];
     if (sql.includes('FROM nse_universe_history')) return [{ symbol: 'AUROPHARMA', cr: 181.8, sessions: 60, as_of: '2026-12-21' }];
@@ -67,6 +68,7 @@ describe('getCommandCenter trade facts', () => {
       medianTradedCr: 181.8, tradedSessions: 60, tradedAsOf: '2026-12-21',
       hv20: 27.58, hvDate: '2026-12-21',
       nextResultDate: '2027-02-10', resultSnapshotDate: '2026-12-21',
+      rise: { date: '2026-12-21', stockPct: 5.2, marketPct: 0.5, liquid: true, recentResults: false, resultsReadTo: '2026-12-20' },
     });
     expect(p.liveCheck).toMatchObject({ state: 'STOP_HIT', invalidated: true });
     expect(p.planEvents).toEqual(['F&O expiry 29 Dec']);
