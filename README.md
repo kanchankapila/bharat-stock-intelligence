@@ -31,7 +31,7 @@ A local-first research and decision-support platform for NSE/BSE equities. It co
 │  ML Pipeline (Python; inventory: `npm run doc:numbers`)                 │
 │  feature_engineering → regime_detector → ml_ensemble               │
 │  outcome_resolver → performance_tracker → reward_engine            │
-│  strategy_optimizer → backtester                                   │
+│  backtester (strategy_optimizer runs by hand only)                 │
 │  → unified_ranker.py (canonical cross-source ranking)              │
 ├─────────────────────────────────────────────────────────────────────┤
 │  bharat_alpha/  from-scratch self-grading rewrite (own README) — not    │
@@ -120,7 +120,7 @@ on a feature, probability, refresh interval or provider description.
 - **Outcome Resolver** (`outcome_resolver.py`): labels each signal WIN/LOSS/NEUTRAL/STOP_LOSS against OHLCV at 5-day and 15-day horizons
 - **Performance Tracker** (`performance_tracker.py`): computes win rates, Sharpe, alpha vs Nifty; segments by signal_type / regime / sector / score_bucket
 - **Reward Engine** (`reward_engine.py`): EMA-smoothed reward propagation updates `signal_type_weights`. `scoring_engine.py` reads them as a bounded multiplier; the technical score stopped reading them on 2026-12-22 (AF-20261221-14)
-- **Strategy Optimizer** (`strategy_optimizer.py`): scipy `differential_evolution` on CATEGORY_WEIGHTS + SOURCE_WEIGHTS; persists to `app_settings`
+- **Strategy Optimizer** (`strategy_optimizer.py`): scipy `differential_evolution` on CATEGORY_WEIGHTS + SOURCE_WEIGHTS; persists to `app_settings`. Unscheduled since 2026-12-22 (AF-20261222-80): it rewrote live weights from past data with no forward test
 - **Drift Detector** (`drift_detector.py`): monitors feature distribution shift; triggers retraining alerts
 
 ### Fundamental Analysis
@@ -152,7 +152,7 @@ on a feature, probability, refresh interval or provider description.
 
 ### Backtesting
 - **`backtester.py`**: replays historical `technical_signals` against `stock_ohlcv` with stop-loss enforcement, equal-weight sizing, Nifty benchmark comparison
-- **`backtest_optimizer.py`**: grid search for optimal backtest parameters
+- **`backtest_optimizer.py`**: grid search for optimal backtest parameters. Unscheduled since 2026-12-22 (AF-20261222-80), manual only
 - Results stored in `backtesting_runs` (equity curve, trade log, Sharpe, alpha)
 
 ### OHLCV Management
@@ -174,7 +174,8 @@ Scripts tracked:
 | Morning brief | Weekdays 8:20 AM | Telegram |
 | Intraday bars, regime, intraday ranker | Every 15 min in session | `intraday_ohlcv`, `intraday_recommendations` |
 | Stock/OHLCV Refresh | Weekdays 4:00 PM | `stock_ohlcv` |
-| Stuck-signal resolver | Weekdays 4:30 PM | closes published `unified_signals` |
+| Official closing prices | Weekdays 4:40 PM | `stock_ohlcv`, from the closing file NSE publishes at about 4:33 PM |
+| Stuck-signal resolver | Weekdays 4:55 PM | closes published `unified_signals` |
 | Feature Engineering | Weekdays 5:00 PM | `feature_store` |
 | Screener syncs | Weekdays from 6:00 PM | `*_screeners`, `*_screener_stocks` |
 | **ML Daily Ops** | Weekdays 6:50 PM, about 3 hours | final-bar technical scan, flows, bhavcopy, ML scoring, accuracy reports and shadow tests |
@@ -186,7 +187,7 @@ Scripts tracked:
 | Data-quality report | Daily 3:00 AM | Telegram |
 | ML weekly data | Friday 11:30 PM | training inputs |
 | Fundamentals Sync | Saturday 8:30 AM | `stock_fundamentals` |
-| ML weekly retrain, Strategy Optimizer | Sunday 10:30 AM | `model_registry`, `app_settings` |
+| ML weekly retrain, backtest | Sunday 10:30 AM | `model_registry`, `backtesting_runs` |
 | Mover Reverse-Engineering Study | Sunday 2:00 PM | `mover_study_results`, `docs/mover_study_report.md` |
 
 **Holiday-aware scheduling.** On a mid-week NSE trading holiday (a weekday the exchange is shut —
@@ -353,7 +354,7 @@ python src/server/global_macro_fetcher.py
 # Retrain stacking ensemble (models listed under "ML Continuous Learning Framework")
 python src/server/ml_ensemble.py --train --score
 
-# Optimize CATEGORY_WEIGHTS + SOURCE_WEIGHTS via differential evolution
+# Optimize CATEGORY_WEIGHTS + SOURCE_WEIGHTS via differential evolution — unscheduled since 2026-12-22, manual only
 python src/server/strategy_optimizer.py
 
 # OHLCV gap fill — 30-day lookback
@@ -375,7 +376,7 @@ python src/server/drift_detector.py
 # Full historical backtest vs Nifty benchmark
 python src/server/backtester.py --start 2023-01-01
 
-# Grid search for optimal backtest parameters
+# Grid search for optimal backtest parameters — unscheduled since 2026-12-22, manual only
 python src/server/backtest_optimizer.py
 
 # Full feature store bootstrap — all symbols, 504-day lookback (slow, ~60 min)

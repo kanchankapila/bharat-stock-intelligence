@@ -13581,3 +13581,8 @@ Owner: pytest runs too often and work is left uncommitted. Transcripts touched i
 `verify-gate.mjs` now wants the test files that use the changed module (median 3 of 657 over two weeks of changes) and, once per write, the session's own files pushed and in a pull request. This narrows AF-20261222-17: an unrelated test file still does not count.
 Replaying it on nine real sessions found a false block that unit tests missed: reverting a fix to prove its test fails, then restoring it, leaves the last write later than the commit. Content is now compared with the pushed branches as well.
 The folder looks dirty mainly because sessions commit from a private index while local `main` stays behind, so `git status` does not show what is unshipped.
+
+## 2026-12-28 (Claude) - Which files are still used (AF-20261228-23)
+
+Owner asked which files are no longer used. Read-only: 67 files listed for removal in AF-20261228-23, none removed. README, CONTEXT and AGENTS corrected: official closes at 16:40, signal closing at 16:55, the two optimizers off the schedule since 22 December, and what the Stop hook asks for.
+Traps in tracing usage, each of which gave a wrong answer first: a comment stripper read `/tala/*` inside a `//` comment as the start of a block comment and hid a live page tree; a file named in a lint list, a memory table or the glossary is not being called; a name in the server log can be a file-change notice, not a run.

@@ -1124,3 +1124,7 @@ Owner approved four items; margin funding stays uncollected. News items keep the
 n8n stops ten filing kinds, 29% of single major filings. A second futures-file read and two pre-registered forward tests (`news_leads_shadow.py`) run in the 21:35 job.
 Several sessions shared one test database and one server restart: the order was agreed by message, code froze before the full runs, and one session restarted for all.
 Trap: the memory guard ended a full pytest run in one second with "Not starting"; the wrapping command still exited 0. Read the summary line.
+
+## 2026-12-28 (Claude) - unused-file audit (AF-20261228-23)
+
+Traced all tracked files from the real entry points; 67 proposed for removal, owner to decide. Before calling a file unused: search its bare name, check the server log for `[PY] <name> execution completed`, and check for a comment that keeps it on purpose.
