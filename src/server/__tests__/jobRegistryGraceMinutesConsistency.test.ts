@@ -118,6 +118,7 @@ describe('JOB_REGISTRY.graceMinutes consistency', () => {
   // verified correct in jobRegistryCronMirror.test.ts (see that file for how each was derived).
   const driving: Record<string, string> = {
     'stock-refresh': "'refresh-all-daily'",
+    'ohlcv-official-close': 'ohlcvBackfillWorker = new Worker',
     'stock-scoring': "jobName: 'score-all'",
     'mc-screener-sync': "jobName: 'mc-sync'",
     'etnow-screener-sync': "jobName: 'etnow-sync'",

@@ -22,6 +22,9 @@ NSE publishes most events twice, as a letter and a machine-readable copy; one of
 them is sent, the letter if it arrives within 45 minutes. The site's news route returns at most 200 rows per request, so a
 filing it rates MEDIUM or LOW can be missed when a list is full of HIGH items (about 1% of filings).
 
+Ten kinds of filing stopped being "major" on 2026-12-28 because they did not visibly move prices, 29% of the filings sent before
+(AF-20261228-05; list in `isMajorFiling`). Board meeting notices and monthly business updates stay.
+
 What the site already sends is left to it: late or failed critical jobs (`jobWatchdog.ts`), stop, target and bad-news
 alerts (`planGuardAlerts.ts`). Neither can report the site itself being down. n8n runs on the same laptop, so neither
 workflow can report the laptop or Docker being off.

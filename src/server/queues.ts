@@ -41,7 +41,7 @@ import { updateMonitorState } from './monitoringService';
 import { StepTracker, tolerateCompletedCrash } from './jobSteps';
 import { updateTrailingStops } from './trailingStopUpdater';
 import { runTrendlyneMetricsBulkFetch } from './trendlyneDailyFetchService';
-import { isMarketOpen, isTradingHolidayToday, shouldSkipOnTradingHoliday } from './marketStatusService';
+import { isClosingBarPass, isMarketOpen, isTradingHolidayToday, shouldSkipOnTradingHoliday } from './marketStatusService';
 import {
   isDormant, shouldStartNewCycle, pickRandomBatch, randomDelayMs, DORMANT_RECHECK_MS,
   getCycleState, startNewCycle, completeCycle, getPendingStocksForCycle, upsertChecklistResult,
@@ -513,7 +513,8 @@ async function processLiveScreenerCollect(_job: Job): Promise<{ skipped: boolean
 async function processIntradayFetcher(_job: Job): Promise<{ skipped: boolean; success?: boolean; failedSteps?: string[]; monitorAlreadyRecorded?: boolean }> {
   // Cron is weekday+time only, so it still fires on a trading holiday — guard on the
   // holiday-aware live status so intraday fetches no-op on holidays/off-hours.
-  if (!(await isMarketOpen())) {
+  const closingPass = isClosingBarPass(new Date()) && !(await shouldSkipOnTradingHoliday({ name: 'intraday-fetcher' }));
+  if (!closingPass && !(await isMarketOpen())) {
     console.log('[QUEUE] intraday-fetcher skipped — outside NSE market hours (weekend/holiday)');
     // Same fix as live-screener-collect above and technical-signals (2026-08-12): the
     // completed handler used to stamp 'success' on this bare return too.
@@ -3182,6 +3183,12 @@ export async function initQueues(): Promise<boolean> {
         await T.run('nse-xbrl-financials', () => runPython('nse_xbrl_fundamentals_fetcher.py',
           ['--only-latest-per-symbol-period', '--max-requests', '600', '--min-interval', '1.5'], 35 * 60_000));
         await T.run('q2-drift-grader', () => runPython('q2_drift_shadow_arm.py', ['--persist'], 10 * 60_000));
+        // Second read of the files ml-daily-ops asks for at about 19:30 (AF-20261228-11): NSE published them between 18:37
+        // and 19:52 IST over 8 sessions. Sessions already stored are skipped.
+        await T.run('nse-fo-bhav-second-read', () => runPython('nse_fo_bhav_history_fetcher.py', ['--days-back', '10', '--max-requests', '30'], 15 * 60_000));
+        await T.run('nse-fo-positioning-second-read', () => runPython('nse_fo_market_positioning_fetcher.py', ['--days-back', '10'], 5 * 60_000));
+        // Two pre-registered forward tests (AF-20261228-10); the second reads the positioning file stored just above.
+        await T.run('news-leads-shadow', () => runPython('news_leads_shadow.py', ['--persist'], 5 * 60_000));
         const verdict = T.finish();
         return { success: verdict.ok, monitorAlreadyRecorded: verdict.monitorAlreadyRecorded };
       },
@@ -3347,6 +3354,10 @@ export async function initQueues(): Promise<boolean> {
           console.log('[QUEUE] ohlcv-gap-fill-daily skipped — trading holiday, no new session to gap-fill');
           return { success: true, skipped: true };
         }
+        if (job.name === 'ohlcv-official-close') {
+          if (await shouldSkipOnTradingHoliday(job)) return { success: true, skipped: true };
+          return processDLPython('reconcile_stock_ohlcv_from_bhavcopy.py', ['--closing-file'], 20 * 60_000);
+        }
         const mode = (job.data?.mode as string) || 'gap-fill';
         const lookback = (job.data?.lookback as number) || 30;
         return processDLPython('backfill_ohlcv.py', ['--mode', mode, '--lookback', String(lookback)]);
@@ -3359,11 +3370,22 @@ export async function initQueues(): Promise<boolean> {
         stalledInterval: 15 * 60 * 1000,
         maxStalledCount: 3,
       });
-    ohlcvBackfillWorker.on('completed', (job) => {
+    ohlcvBackfillWorker.on('completed', (job, result?: { skipped?: boolean }) => {
+      if (result?.skipped) return;
+      // Own heartbeat: sharing 'ohlcv-backfill' would let a 16:40 success hide a failed 16:20 gap-fill.
+      if (job.name === 'ohlcv-official-close') {
+        recordHeartbeat('ohlcv-official-close', 'success', undefined, bullJobDurationMs(job));
+        return;
+      }
       console.log(`[QUEUE] ohlcv-backfill (${job.data?.mode}) done`);
       updateMonitorState('ohlcv-backfill', 'success', undefined, bullJobDurationMs(job));
     });
     ohlcvBackfillWorker.on('failed', (job, err) => {
+      if (job?.name === 'ohlcv-official-close') {
+        console.error('[QUEUE] ohlcv-official-close failed:', err.message);
+        recordHeartbeat('ohlcv-official-close', 'failed', err.message, bullJobDurationMs(job));
+        return;
+      }
       console.error('[QUEUE] ohlcv-backfill failed:', err.message);
       updateMonitorState('ohlcv-backfill', 'failed', err.message, bullJobDurationMs(job));
     });
@@ -3400,6 +3422,13 @@ export async function initQueues(): Promise<boolean> {
       // dl-feature-refresh reads stock_ohlcv at 5:00 PM.
       repeat: { pattern: '50 10 * * 1-5' },
       jobId: 'ohlcv-gap-fill-daily',
+      removeOnComplete: 3, removeOnFail: 3,
+    });
+    // 16:40 IST: NSE publishes its closing-price file at 16:33 (AF-20261228-09). The jobs that read the day's closes
+    // (stuck-signal-resolver, mover-capture, dl-feature-refresh) start after it; closingPriceTimings.test.ts holds the order.
+    await addJobWithCatchup(ohlcvBackfillQueue, 'ohlcv-official-close', {}, {
+      repeat: { pattern: '10 11 * * 1-5' },
+      jobId: 'ohlcv-official-close',
       removeOnComplete: 3, removeOnFail: 3,
     });
 

@@ -25,6 +25,9 @@ import datetime as _dt
 from as_of import filter_stock_ohlcv_records, post_exit_symbols, POST_EXIT_GRACE_DAYS
 
 
+EVENING = _dt.datetime.combine(_dt.date.today(), _dt.time(20, 0))  # today's bars below are finished ones
+
+
 def _setup(conn):
     cur = conn
     cur.execute("CREATE TABLE nse_universe_history (symbol TEXT, date DATE)")
@@ -79,7 +82,7 @@ def test_write_guard_drops_post_exit_and_universe_wide_flat_rows(pg_conn):
         ("DEAD", today, 10, 10, 10, 10, 0, "yfinance"),
         ("ALIVE", today, 10, 11, 9, 10, 100, "yfinance"),
     ]
-    kept, stats = filter_stock_ohlcv_records(rows, pg_conn)
+    kept, stats = filter_stock_ohlcv_records(rows, pg_conn, now=EVENING)
     assert [r[0] for r in kept] == ["ALIVE"]
     assert stats["post_exit"] == 1
 
@@ -91,7 +94,7 @@ def test_write_guard_drops_universe_wide_flat_zero_session(pg_conn):
         (f"S{i}", day, 10, 10, 10, 10, 0, "yfinance")
         for i in range(51)
     ]
-    kept, stats = filter_stock_ohlcv_records(rows, pg_conn)
+    kept, stats = filter_stock_ohlcv_records(rows, pg_conn, now=EVENING)
     assert kept == []
     assert stats["closed_session"] == 51
 
@@ -111,7 +114,7 @@ def test_write_guard_uses_existing_universe_for_small_carry_forward_batch(pg_con
     pg_conn.commit()
 
     kept, stats = filter_stock_ohlcv_records(
-        [("NEW", day, 10, 10, 10, 10, 0, "yfinance")], pg_conn
+        [("NEW", day, 10, 10, 10, 10, 0, "yfinance")], pg_conn, now=EVENING
     )
     assert kept == []
     assert stats["closed_session"] == 1
@@ -126,6 +129,18 @@ def test_write_guard_never_rewrites_a_partial_special_session(pg_conn):
         ("ALIVE", _dt.date(2026, 11, 8), 10, 11, 9, 10, 100, "split_only"),
         ("ALIVE", "2026-11-09", 10, 11, 9, 10, 100, "split_only"),
     ]
-    kept, stats = filter_stock_ohlcv_records(rows, pg_conn)
+    kept, stats = filter_stock_ohlcv_records(rows, pg_conn, now=EVENING)
     assert [str(r[1]) for r in kept] == ["2026-11-09"]
     assert stats["partial_session"] == 2
+
+
+def test_a_bar_of_the_running_day_is_refused_until_the_close_is_final(pg_conn):
+    """AF-20261228-08: Yahoo bars saved during the session stood as the daily close of ten indices on three days."""
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    rows = [("NIFTYIT", d, 100.0, 102.0, 99.0, 101.0, 5000) for d in ("2026-12-24", "2026-12-28")]
+    at = lambda h, m: datetime(2026, 12, 28, h, m, tzinfo=ZoneInfo("Asia/Kolkata"))
+    kept, stats = filter_stock_ohlcv_records(rows, pg_conn, now=at(15, 20))
+    assert [r[1] for r in kept] == ["2026-12-24"] and stats["unfinished_day"] == 1
+    kept, stats = filter_stock_ohlcv_records(rows, pg_conn, now=at(18, 0))
+    assert len(kept) == 2 and stats["unfinished_day"] == 0

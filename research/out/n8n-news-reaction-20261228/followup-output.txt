@@ -1,0 +1,44 @@
+order wins: who loses, reader entry
+  in session                                   h= 1 n= 145 dates= 74 gross +0.04% (t +0.36) net -0.28% (t -2.57) halves -0.16%/-0.40% beat mkt after cost 34% rose 40%
+  in session                                   h= 3 n= 138 dates= 72 gross +0.07% (t +0.21) net -0.25% (t -0.70) halves -0.56%/+0.05% beat mkt after cost 44% rose 48%
+  overnight, buy the open                      h= 1 n= 271 dates= 88 gross -0.65% (t -3.99) net -0.97% (t -5.98) halves -1.14%/-0.80% beat mkt after cost 29% rose 30%
+  overnight, buy the open                      h= 3 n= 267 dates= 86 gross -1.02% (t -3.17) net -1.34% (t -4.18) halves -2.15%/-0.53% beat mkt after cost 33% rose 39%
+  value >= Rs 50 cr                            h= 1 n= 126 dates= 69 gross -0.20% (t -1.40) net -0.52% (t -3.73) halves -0.67%/-0.38% beat mkt after cost 31% rose 36%
+  value >= Rs 50 cr                            h= 3 n= 124 dates= 67 gross -0.32% (t -0.65) net -0.64% (t -1.31) halves -1.63%/+0.32% beat mkt after cost 42% rose 47%
+  value 5-50 cr                                h= 1 n= 290 dates= 85 gross -0.55% (t -4.12) net -0.87% (t -6.55) halves -1.02%/-0.73% beat mkt after cost 31% rose 33%
+  value 5-50 cr                                h= 3 n= 281 dates= 83 gross -0.68% (t -2.31) net -1.00% (t -3.41) halves -1.52%/-0.50% beat mkt after cost 35% rose 40%
+  1 session: median -0.44%, mean without top and bottom 5% -0.44% | 3 sessions: median -0.76%, mean without top and bottom 5% -0.63%
+  random 1 session: median -0.14%, mean without top and bottom 5% -0.08%
+  random stocks                                h= 1 n=8440 dates= 90 gross -0.03% (t -1.37) net -0.36% (t -15.14) halves -0.38%/-0.33% beat mkt after cost 35% rose 42%
+  move between publication and the reader entry (raw mean, median, n): (np.float64(0.012274126737010393), np.float64(0.006326938749747102), 416)
+
+board meeting outcomes: size of the move by the session close
+  board outcome: n=1519 |AR|>=3% 38% >=5% 21% fell 5%+ 12% rose 5%+ 9%
+  order: n=416 |AR|>=3% 19% >=5% 9% fell 5%+ 1% rose 5%+ 8%
+  all major: n=6394 |AR|>=3% 18% >=5% 8% fell 5%+ 4% rose 5%+ 5%
+
+kinds with no board outcome in the same session
+dividend                                     n=    5 d=  5 visible 20.0% control 0.0% excess +nan% [+nan%,+nan%] | beat mkt 40% rose 40% meanAR -0.87% med|AR| 0.82% visible-up 0%
+record date                                  n=  151 d= 41 visible 8.6% control 5.8% excess +2.2% [-3.6%,+7.8%] | beat mkt 55% rose 50% meanAR +0.51% med|AR| 1.04% visible-up 92%
+board meeting intimation                     n= 1129 d= 88 visible 7.1% control 4.2% excess +3.1% [+1.1%,+5.2%] | beat mkt 53% rose 48% meanAR +0.34% med|AR| 1.03% visible-up 69%
+acquisition                                  n=  527 d= 91 visible 5.1% control 3.7% excess +1.8% [-1.1%,+5.0%] | beat mkt 54% rose 52% meanAR +0.37% med|AR| 0.92% visible-up 67%
+alteration of capital and fund raising       n=  960 d= 91 visible 3.3% control 3.2% excess +0.3% [-2.1%,+2.5%] | beat mkt 50% rose 45% meanAR +0.15% med|AR| 0.89% visible-up 72%
+action                                       n=  496 d= 90 visible 6.2% control 2.6% excess +4.6% [+1.8%,+7.7%] | beat mkt 47% rose 40% meanAR +0.04% med|AR| 0.90% visible-up 65%
+resignation of director/kmp/smp              n=  257 d= 80 visible 5.4% control 6.1% excess -0.5% [-5.1%,+3.9%] | beat mkt 47% rose 42% meanAR -0.05% med|AR| 0.97% visible-up 57%
+news verification                            n=   98 d= 58 visible 10.2% control 2.5% excess +8.6% [+2.1%,+16.7%] | beat mkt 53% rose 48% meanAR -0.14% med|AR| 0.97% visible-up 60%
+order                                        n=  411 d= 90 visible 15.3% control 6.3% excess +9.0% [+4.2%,+14.1%] | beat mkt 59% rose 55% meanAR +0.90% med|AR| 1.20% visible-up 83%
+capacity                                     n=   52 d= 36 visible 11.5% control 2.3% excess +7.0% [-4.4%,+19.1%] | beat mkt 44% rose 44% meanAR -0.12% med|AR| 1.01% visible-up 50%
+merger                                       n=   87 d= 55 visible 8.0% control 2.9% excess +7.2% [-1.4%,+14.5%] | beat mkt 59% rose 52% meanAR +0.55% med|AR| 0.94% visible-up 86%
+change in auditors                           n=   63 d= 32 visible 4.8% control 13.2% excess -11.3% [-20.5%,-4.3%] | beat mkt 54% rose 51% meanAR +0.42% med|AR| 0.96% visible-up 100%
+
+alert rule
+ keep [('board', 1519, np.float64(31.25), np.float64(25.2), np.float64(35.7)), ('acquisition', 647, np.float64(5.5), np.float64(2.4), np.float64(8.6)), ('order', 416, np.float64(8.88), np.float64(4.1), np.float64(13.8)), ('record date', 295, np.float64(15.06), np.float64(8.5), np.float64(22.1)), ('dividend', 115, np.float64(35.87), np.float64(24.6), np.float64(44.8)), ('merger', 110, np.float64(9.3), np.float64(1.2), np.float64(17.1)), ('capacity', 82, np.float64(14.71), np.float64(4.7), np.float64(25.0)), ('financial results updates', 50, np.float64(38.89), np.float64(22.6), np.float64(56.4)), ('disclosure of material issue', 44, np.float64(10.81), np.float64(2.6), np.float64(21.6)), ('general updates', 44, np.float64(14.29), np.float64(3.0), np.float64(27.3)), ('updates', 36, np.float64(10.34), np.float64(-7.1), np.float64(27.6)), ('granting/withdrawal/surrender/cancellati', 27, np.float64(8.7), np.float64(0.0), np.float64(20.8)), ('key licenses/regulatory approvals', 25, np.float64(15.79), np.float64(0.0), np.float64(30.0)), ('buyback', 15, np.float64(25.0), np.float64(0.0), np.float64(50.0))]
+ drop [('board meeting intimation', 1136, np.float64(3.27), np.float64(1.3), np.float64(5.3)), ('alteration of capital and fund raising', 1075, np.float64(1.57), np.float64(-0.8), np.float64(4.0)), ('action', 509, np.float64(4.99), np.float64(2.1), np.float64(8.2)), ('resignation of director/kmp/smp', 332, np.float64(4.69), np.float64(-0.3), np.float64(10.0)), ('record date updates', 326, np.float64(0.41), np.float64(-4.3), np.float64(5.8)), ('pendency of litigation(s)/dispute(s) or ', 137, np.float64(2.61), np.float64(-4.0), np.float64(9.6)), ('sale or disposal', 102, np.float64(2.56), np.float64(-5.6), np.float64(10.2)), ('change in auditors', 95, np.float64(6.33), np.float64(-4.8), np.float64(19.1)), ('credit rating- revision', 88, np.float64(1.39), np.float64(-6.0), np.float64(8.5)), ('commencement of commercial production/op', 75, np.float64(-7.02), np.float64(-15.8), np.float64(1.7)), ('monthly business updates', 46, np.float64(25.64), np.float64(0.0), np.float64(42.6)), ('scheme of arrangement', 43, np.float64(0.0), np.float64(-15.2), np.float64(13.9))] share of kind-events dropped 0.5208935611038108
+
+BSE filings, coverage of large moves
+  BSE filing: large 25% other 11%
+  NSE or BSE filing: large 41% other 25%
+  anything + BSE: large 49% other 35%
+large moves up 0.75682261208577 | filing on up moves 0.360592401802962 on down 0.5130260521042084
+P(large move that session | major filing) 0.06346035648432698 | no major filing 0.018840495435250335
+events used: calls 813 P4 picks events 838

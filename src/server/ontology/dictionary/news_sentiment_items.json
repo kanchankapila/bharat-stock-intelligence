@@ -70,11 +70,18 @@
    "caveat": null
   },
   "fetched_at": {
-   "meaning": "When the producer fetched this data from its source.",
+   "meaning": "When the producer last saw this item at its source.",
    "unit": "timestamp",
    "terminology": "fetch time",
    "reference": null,
-   "caveat": null
+   "caveat": "Rewritten each time the item is seen again; use first_seen_at for when the item reached the platform."
+  },
+  "first_seen_at": {
+   "meaning": "When the item first reached the platform.",
+   "unit": "timestamp",
+   "terminology": "arrival time",
+   "reference": null,
+   "caveat": "Set on insert only. NULL for items stored before 2026-12-28: their arrival time is not known."
   },
   "sentiment": {
    "meaning": "BULLISH, BEARISH or NEUTRAL.",

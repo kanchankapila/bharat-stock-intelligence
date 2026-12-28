@@ -10,7 +10,9 @@ feature_engineering.py. This is the ONE place that pattern lives now. A test
 added anywhere else under src/server, so this doesn't quietly re-drift.
 """
 import os
+from datetime import datetime
 from typing import Sequence
+from zoneinfo import ZoneInfo
 
 import pandas as pd
 
@@ -407,7 +409,8 @@ CLOSED_MARKET_SHARE_FLOOR = 0.95
 PARTIAL_SESSIONS = ('2026-11-08',)  # Diwali Muhurat
 
 
-def filter_stock_ohlcv_records(records, conn, grace_days: int = POST_EXIT_GRACE_DAYS) -> tuple[list, dict]:
+def filter_stock_ohlcv_records(records, conn, grace_days: int = POST_EXIT_GRACE_DAYS,
+                               now: datetime | None = None) -> tuple[list, dict]:
     """Refuse records that cannot be a real exchange observation before an OHLCV INSERT.
 
     Tuple contract: ``(symbol, date, open, high, low, close, volume, ...)``. Extra columns
@@ -415,13 +418,20 @@ def filter_stock_ohlcv_records(records, conn, grace_days: int = POST_EXIT_GRACE_
     backstop rather than turning a metadata outage into a blocked backfill.
     """
     records = list(records or [])
-    stats = {"post_exit": 0, "holiday": 0, "closed_session": 0, "partial_session": 0}
+    stats = {"post_exit": 0, "holiday": 0, "closed_session": 0, "partial_session": 0, "unfinished_day": 0}
     if not records:
         return records, stats
 
     before = len(records)
     records = [r for r in records if str(r[1])[:10] not in PARTIAL_SESSIONS]
     stats["partial_session"] = before - len(records)
+
+    # Before 16:00 IST today's close is only the latest price, and a later run may never correct it (AF-20261228-08).
+    now = now or datetime.now(ZoneInfo("Asia/Kolkata"))
+    if now.hour < 16:
+        before = len(records)
+        records = [r for r in records if str(r[1])[:10] < now.date().isoformat()]
+        stats["unfinished_day"] = before - len(records)
 
     dead = {str(s).strip().upper() for s in post_exit_symbols(conn, grace_days)}
     if dead:

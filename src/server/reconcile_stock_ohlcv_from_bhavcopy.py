@@ -37,14 +37,22 @@ Run:
   python reconcile_stock_ohlcv_from_bhavcopy.py                    # latest bhavcopy date
   python reconcile_stock_ohlcv_from_bhavcopy.py --date 2026-09-02  # a specific day
   python reconcile_stock_ohlcv_from_bhavcopy.py --overwrite=false  # fill gaps only, never correct
+  python reconcile_stock_ohlcv_from_bhavcopy.py --closing-file     # today's closes from NSE's 16:33 file
 """
 
 import argparse
+import csv
+import io
 import math
 import sys
-from datetime import date, timedelta
+import time
+import zipfile
+from datetime import date, datetime, timedelta
+
+import requests
 
 from db_compat import connect, ConnWrapper
+from nse_symbol_isin_fetcher import UDIFF, _get
 
 GHOST_REASON = 'absent_from_official_bhavcopy'
 # A day's official file is complete when it lists at least this many distinct symbols (live:
@@ -239,6 +247,59 @@ def reconcile(conn: ConnWrapper, trade_date: str | None = None, overwrite: bool 
 
 
 
+# AF-20261228-09. NSE publishes its closing-price file at 16:33 IST (8 of 8 sessions measured); its prices and volumes equal
+# those of the evening file read above, which adds delivery. Without it, 16:33 to 19:30 ran on a vendor quote.
+CLOSING_FILE_DUE = (16, 33)
+CLOSING_FILE_TRIES = 10
+
+
+def parse_closing_file(text: str, day: date) -> list:
+    """[(symbol, series, open, high, low, close, volume)]; empty for a short file or one dated another day."""
+    out = []
+    for r in csv.DictReader(io.StringIO(text)):
+        if r["TradDt"].strip() != day.isoformat():
+            return []
+        if r["SctySrs"].strip() in ("EQ", "BE", "BZ", "SM", "ST") and float(r["ClsPric"] or 0) > 0:
+            out.append((r["TckrSymb"].strip().upper(), r["SctySrs"].strip(), *(float(r[k]) for k in ("OpnPric", "HghPric", "LwPric", "ClsPric")),
+                        int(float(r["TtlTradgVol"] or 0))))
+    return out if len({r[0] for r in out}) >= COMPLETE_FILE_MIN_SYMBOLS else []
+
+
+def wait_for_closing_file(now: datetime, fetch=None, sleep=time.sleep):
+    """Rows of today's file, 'not due' before it is published (a catch-up run in the morning), None if it never came."""
+    if (now.hour, now.minute) < CLOSING_FILE_DUE:
+        return "not due"
+    fetch = fetch or (lambda d: _get(UDIFF.format(ymd=d.strftime("%Y%m%d"))))
+    for n in range(CLOSING_FILE_TRIES):
+        try:
+            text = fetch(now.date())
+            rows = parse_closing_file(text, now.date()) if text else []
+        except (requests.RequestException, zipfile.BadZipFile) as e:
+            print(f"[CLOSING FILE] try {n + 1}: {type(e).__name__}", file=sys.stderr)
+            rows = []
+        if rows:
+            return rows
+        if n < CLOSING_FILE_TRIES - 1:
+            sleep(60)
+    return None
+
+
+def apply_closing_file(conn: ConnWrapper, day: date, rows: list) -> dict:
+    """Same scope as reconcile(): EQ for every stock in nse_stocks, other series only where a bar is already held."""
+    master = {r[0] for r in conn.execute("SELECT symbol FROM nse_stocks").fetchall()}
+    held = {r[0]: r[1] for r in conn.execute("SELECT symbol, close FROM stock_ohlcv WHERE date = ?", (day,)).fetchall()}
+    eq = {r[0] for r in rows if r[1] == "EQ"}
+    keep = [r for r in rows if r[0] in master and (r[1] == "EQ" or (r[0] in held and r[0] not in eq and r[2] > 0))]
+    conn.executemany(
+        "INSERT INTO stock_ohlcv (symbol, date, open, high, low, close, volume, adjustment_basis, is_suspect, suspect_reason) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, 'nse_bhavcopy_raw', 0, NULL) ON CONFLICT (symbol, date) DO UPDATE SET open=excluded.open, "
+        "high=excluded.high, low=excluded.low, close=excluded.close, volume=excluded.volume, adjustment_basis=excluded.adjustment_basis, "
+        "is_suspect=0, suspect_reason=NULL", [(r[0], day, *r[2:]) for r in keep])
+    conn.commit()
+    changed = sum(1 for r in keep if held.get(r[0]) and abs(r[5] / held[r[0]] - 1) > 0.0005)
+    return {"written": len(keep), "added": sum(1 for r in keep if r[0] not in held), "changed": changed}
+
+
 GAP_LOOKBACK_DAYS = 400     # over a year of sessions: what every long rolling feature reads
 GAP_BASIS_TOL = 0.005
 
@@ -358,7 +419,22 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--date")
     ap.add_argument("--overwrite", default="true")
+    ap.add_argument("--closing-file", action="store_true")
     args = ap.parse_args()
+    if args.closing_file:
+        now = datetime.now()
+        rows = wait_for_closing_file(now)
+        if not isinstance(rows, list):
+            print(f"[CLOSING FILE] {'not published yet, nothing to do' if rows else 'NSE did not publish it in time; the evening run corrects the closes'}")
+            return 0 if rows else 1
+        conn = connect()
+        try:
+            r = apply_closing_file(conn, now.date(), rows)
+        finally:
+            conn.close()
+        print(f"[CLOSING FILE] {now.date()}: {r['written']} stock closes from NSE, {r['added']} were missing, "
+              f"{r['changed']} differed from the stored close by more than 0.05%")
+        return 0
     overwrite = args.overwrite.strip().lower() not in ("false", "0", "no")
 
     conn = connect()

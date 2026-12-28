@@ -87,7 +87,7 @@ const log = {
 // bypasses `log` above entirely (754 raw call sites, re-derived 2026-12-26 by scripts/docNumbers.mjs;
 // the previously quoted "720 ... 611 call sites / ~140 files" figures were each audit snapshots that
 // went stale — run `node scripts/docNumbers.mjs` to re-derive) -- no level, no JSON file
-// persistence, no rotation. Rewriting 759 call sites by hand is its own multi-session project;
+// persistence, no rotation. Rewriting 760 call sites by hand is its own multi-session project;
 // this instead routes the *existing* console.* API through the real logger, so every call site
 // gets structured JSON output (logs/app-*.log, logs/error-*.log) and a real level for free,
 // with zero code changes required at any of them. New code should still prefer calling `log`

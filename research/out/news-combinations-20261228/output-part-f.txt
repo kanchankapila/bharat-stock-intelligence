@@ -1,0 +1,50 @@
+filings 958459 2021-01-01 00:32:35 2026-12-24 23:39:11 {2021: 117100, 2022: 136895, 2023: 163292, 2024: 183546, 2025: 176086, 2026: 181540}
+
+ALL YEARS, session of the filing, no results nearby. Any stock any day: visible 4.3%
+                               kind     n    up  beat_median  visible  visible_up  day_v_market  open_to_close
+                     bonus or split   247 0.498        0.502    0.097       0.667        -0.000         -0.003
+            monthly business update   627 0.534        0.517    0.081       0.549         0.000         -0.001
+                           dividend   469 0.527        0.563    0.081       0.816         0.003          0.002
+                licence or approval   670 0.545        0.600    0.081       0.778         0.004          0.002
+                          order win  2281 0.628        0.655    0.072       0.915         0.011          0.001
+                      press release 15901 0.555        0.581    0.068       0.765         0.005          0.002
+        tie-up, agreement or launch  1245 0.561        0.578    0.062       0.779         0.005          0.000
+                 merger or demerger  1052 0.535        0.548    0.061       0.734         0.002          0.000
+    capacity or start of production   786 0.546        0.594    0.057       0.822         0.006          0.002
+                        acquisition  3452 0.530        0.553    0.055       0.721         0.002          0.000
+              insolvency or default   169 0.450        0.450    0.053       0.333        -0.003         -0.000
+                            buyback   447 0.499        0.530    0.051       0.739         0.001         -0.001
+exchange asks about price or volume  1869 0.444        0.461    0.050       0.839        -0.001         -0.001
+                      raising money  4560 0.481        0.500    0.049       0.693         0.000          0.000
+      authority order or litigation  3322 0.467        0.497    0.044       0.551        -0.001          0.000
+         director or auditor leaves  2509 0.452        0.471    0.043       0.550        -0.002         -0.001
+   investor meeting or presentation 64107 0.493        0.520    0.041       0.694         0.001          0.001
+                      rating raised    77 0.623        0.610    0.039       1.000         0.004          0.002
+             stake sale or disposal  5983 0.507        0.502    0.038       0.720         0.000          0.000
+                         rating cut     1 0.000        0.000    0.000         NaN        -0.014          0.003
+
+rules with enough trades in discovery 95
+
+BUY: ten chosen on 2021-2023, judged 2024 on (net excess over 3 sessions)
+  fail dividend + market above 100d                                       disc +0.37% t +1.3 | later +0.44% t +1.13 p 0.3393 n 153 days 118 | success 46% win +3.7% loss -2.8%
+  fail dividend + under Rs 50 cr a day                                    disc +0.40% t +1.2 | later -0.30% t -0.75 p 0.5187 n 116 days 98 | success 46% win +3.3% loss -2.8%
+  fail dividend                                                           disc +0.25% t +1.0 | later +0.03% t +0.11 p 0.9235 n 235 days 177 | success 46% win +3.6% loss -2.7%
+  fail capacity or start of production                                    disc +0.30% t +0.9 | later -0.61% t -3.67 p 0.0005 n 665 days 406 | success 44% win +3.0% loss -3.1%
+  fail acquisition + strong momentum                                      disc +0.32% t +0.8 | later -0.12% t -0.48 p 0.6637 n 362 days 277 | success 46% win +3.9% loss -3.3%
+  fail dividend, bought at the first open                                 disc +0.14% t +0.5 | later -0.05% t -0.14 p 0.9100 n 123 days 103 | success 48% win +3.3% loss -2.7%
+  fail monthly business update, bought at the first open                  disc +0.11% t +0.3 | later -0.44% t -1.50 p 0.1854 n 233 days 133 | success 47% win +3.1% loss -3.6%
+  fail press release + delivery 10pts above normal                        disc +0.02% t +0.1 | later -0.22% t -1.51 p 0.1759 n 860 days 467 | success 43% win +3.1% loss -2.6%
+  fail stake sale or disposal, bought at the first open                   disc -0.02% t -0.1 | later -0.49% t -3.11 p 0.0045 n 2338 days 393 | success 47% win +3.4% loss -2.8%
+  fail monthly business update                                            disc -0.03% t -0.1 | later -0.32% t -1.18 p 0.2919 n 430 days 169 | success 44% win +3.3% loss -2.8%
+
+AVOID: ten chosen on 2021-2023, judged 2024 on (gross excess over 3 sessions)
+  fail exchange asks about price or volume, bought at the first open      disc -0.89% t -2.9 | later -0.00% t -0.01 p 0.9940 n 516 days 334 | success 41% win +5.1% loss -4.3%
+  fail stake sale or disposal + volume 2x                                 disc -0.96% t -2.8 | later -0.10% t -0.35 p 0.7521 n 328 days 146 | success 45% win +4.3% loss -3.2%
+  fail tie-up, agreement or launch + under Rs 50 cr a day                 disc -0.80% t -2.7 | later +0.09% t +0.39 p 0.7171 n 589 days 372 | success 42% win +3.7% loss -3.6%
+  fail tie-up, agreement or launch + market above 100d                    disc -0.78% t -2.6 | later +0.24% t +0.93 p 0.3928 n 575 days 306 | success 41% win +3.7% loss -3.2%
+  fail raising money + market above 100d                                  disc -0.41% t -2.6 | later +0.07% t +0.66 p 0.5612 n 2215 days 469 | success 41% win +3.1% loss -3.0%
+  fail buyback + under Rs 50 cr a day                                     disc -0.72% t -2.5 | later -0.01% t -0.04 p 0.9745 n 149 days 117 | success 43% win +2.6% loss -2.5%
+  fail investor meeting or presentation + up 3%+ on volume 2x             disc -0.48% t -2.3 | later +0.08% t +0.45 p 0.6897 n 1268 days 545 | success 40% win +4.3% loss -4.0%
+  fail buyback, bought at the first open                                  disc -0.59% t -2.3 | later -0.28% t -0.84 p 0.4558 n 133 days 115 | success 34% win +2.9% loss -2.7%
+  fail raising money + up 3%+                                             disc -1.19% t -2.2 | later -0.57% t -2.19 p 0.0495 n 286 days 239 | success 39% win +3.5% loss -4.1%
+  fail tie-up, agreement or launch                                        disc -0.55% t -2.2 | later +0.11% t +0.64 p 0.5592 n 997 days 506 | success 42% win +3.6% loss -3.3%

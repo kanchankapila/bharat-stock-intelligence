@@ -17,7 +17,9 @@ from pg_test_support import pg_memory_conn  # noqa: E402
 from marketsmojo_technical_fetcher import HEADERS  # noqa: E402
 from marketsmojo_index_fetcher import (  # noqa: E402
     INDEX_NAMES,
+    UPSTOX_KEYS,
     fetch_index_history,
+    fetch_upstox_history,
     write_index_history,
 )
 from live_datasource_helpers import (  # noqa: E402
@@ -25,7 +27,8 @@ from live_datasource_helpers import (  # noqa: E402
     assert_numeric_and_finite,
 )
 
-REAL_INDEX_ID = 1  # SENSEX
+REAL_INDEX_ID = 1  # SENSEX, now read from Upstox
+REAL_GLOBAL_ID = 501  # S&P 500, still MarketsMojo
 
 
 def _make_test_db():
@@ -50,8 +53,8 @@ class TestMarketsmojoIndexLiveDataSource:
 
         session = __import__("requests").Session()
         session.headers.update(HEADERS)
-        rows = fetch_index_history(REAL_INDEX_ID, session)
-        assert_non_empty_response(rows, f"fetch_index_history(id={REAL_INDEX_ID})")
+        rows = fetch_upstox_history(REAL_INDEX_ID, session)
+        assert_non_empty_response(rows, f"fetch_upstox_history(id={REAL_INDEX_ID})")
         assert len(rows) > 500, f"expected ~3 years of daily rows, got {len(rows)}"
 
         for row in rows[:5]:
@@ -63,8 +66,8 @@ class TestMarketsmojoIndexLiveDataSource:
         DB, then read the stored rows back and validate they're ML-usable."""
         session = __import__("requests").Session()
         session.headers.update(HEADERS)
-        rows = fetch_index_history(REAL_INDEX_ID, session)
-        assert_non_empty_response(rows, f"fetch_index_history(id={REAL_INDEX_ID})")
+        rows = fetch_upstox_history(REAL_INDEX_ID, session)
+        assert_non_empty_response(rows, f"fetch_upstox_history(id={REAL_INDEX_ID})")
 
         conn = _make_test_db()
         n = write_index_history(conn, REAL_INDEX_ID, INDEX_NAMES[REAL_INDEX_ID], rows, "2026-08-11")
@@ -80,3 +83,11 @@ class TestMarketsmojoIndexLiveDataSource:
         assert row["name"] == "SENSEX"
         assert_numeric_and_finite(row["price"], "stored index price")
         assert row["date"], "stored row has no date"
+
+    def test_marketsmojo_still_serves_a_global_index(self):
+        assert REAL_GLOBAL_ID not in UPSTOX_KEYS
+        session = __import__("requests").Session()
+        session.headers.update(HEADERS)
+        rows = fetch_index_history(REAL_GLOBAL_ID, session)
+        assert_non_empty_response(rows, f"fetch_index_history(id={REAL_GLOBAL_ID})")
+        assert_numeric_and_finite(rows[-1].get("price"), "index price")

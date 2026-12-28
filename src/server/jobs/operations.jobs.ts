@@ -302,8 +302,9 @@ export async function registerOperationsJobs(connection: any) {
   // signal_lifecycle.py handles both path-based exits and time-based expiry. The older
   // resolve_stuck_unified_signals.py repair script is a one-off backfill, not the live lifecycle.
   //
-  // 11:00 UTC = 16:30 IST on the same trading day: intraday signals must be squared off after
-  // the 15:30 close, not left ACTIVE until 02:00 the next morning. This is before ml-daily-ops
+  // 11:25 UTC = 16:55 IST on the same trading day: intraday signals must be squared off after
+  // the 15:30 close, not left ACTIVE until 02:00 the next morning, and at the official closes that
+  // ohlcv-official-close stores at 16:40 (AF-20261228-09; it ran at 16:30). This is before ml-daily-ops
   // (13:20 UTC) and confluence-outcomes (15:40 UTC), so it still does not compete with their
   // outcome grading work on the same tables.
   // --max-age-days 90 (the script's own default) keeps the LATERAL scan off the ~26k historical
@@ -312,7 +313,7 @@ export async function registerOperationsJobs(connection: any) {
     connection,
     queueName: QUEUE_STUCK_SIGNAL_RESOLVER,
     jobName: 'stuck-signal-resolver',
-    repeat: { pattern: '0 11 * * 1-5' },
+    repeat: { pattern: '25 11 * * 1-5' },
     jobId: 'stuck-signal-resolver',
     removeOnComplete: 3,
     removeOnFail: 3,

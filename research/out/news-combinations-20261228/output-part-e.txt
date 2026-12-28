@@ -1,0 +1,29 @@
+trades 993733 signs 28
+combinations with enough trades in discovery: 1914
+
+BUY: ten chosen on 2021-2023, judged 2024 on (net excess, 3 sessions)
+  fail volume 2x + results today: rose 3%+                                                disc +0.54% t +2.0 | later -0.33% t -1.76 p 0.1089 n 1727 days 312 | success 44% win +4.3% loss -4.0%
+  fail up 3%+ today + volume 2x + results today: rose 3%+                                 disc +0.54% t +2.0 | later -0.33% t -1.76 p 0.1089 n 1727 days 312 | success 44% win +4.3% loss -4.0%
+  fail volume 2x + results today: rose 3%+ + results within 20 sessions                   disc +0.54% t +2.0 | later -0.33% t -1.76 p 0.1089 n 1727 days 312 | success 44% win +4.3% loss -4.0%
+  fail down 3%+ today + fell 5 days (bottom fifth) + quiet range                          disc +0.78% t +1.7 | later +0.03% t +0.12 p 0.9070 n 846 days 419 | success 43% win +4.8% loss -4.0%
+  fail volume 2x + delivery 10pts above normal + near 250d low (5%)                       disc +0.46% t +1.6 | later +0.17% t +0.93 p 0.4203 n 955 days 389 | success 48% win +3.5% loss -2.8%
+  fail volume 2x + near 250d low (5%) + fell 5 days (bottom fifth)                        disc +0.38% t +1.6 | later -0.26% t -1.15 p 0.3128 n 1711 days 510 | success 45% win +4.3% loss -3.6%
+  fail down 3%+ today + quiet range + market above 100d                                   disc +0.54% t +1.3 | later -0.25% t -1.21 p 0.2664 n 835 days 330 | success 43% win +4.4% loss -3.9%
+  fail rose 5 days (top fifth) + results today: rose 3%+ + market above 100d              disc +0.38% t +1.3 | later -0.44% t -2.30 p 0.0410 n 1011 days 215 | success 42% win +4.5% loss -4.1%
+  fail rose 5 days (top fifth) + results today: rose 3%+ + profit up 25%+                 disc +0.46% t +1.3 | later +0.12% t +0.50 p 0.6557 n 617 days 237 | success 48% win +4.5% loss -4.1%
+  fail results today: rose 3%+ + profit up 25%+ + market above 100d                       disc +0.51% t +1.2 | later -0.13% t -0.48 p 0.6652 n 587 days 182 | success 44% win +4.3% loss -4.0%
+
+AVOID: ten chosen on 2021-2023, judged 2024 on (gross excess, 3 sessions)
+  PASS up 3%+ today                                                                       disc -0.36% t -6.8 | later -0.28% t -7.85 p 0.0005 n 53818 days 736 | success 41% win +4.4% loss -4.1%
+  PASS up 3%+ today + rose 5 days (top fifth)                                             disc -0.37% t -5.2 | later -0.28% t -5.65 p 0.0005 n 32818 days 736 | success 41% win +4.5% loss -4.2%
+  PASS up 3%+ today + weak 12-1 momentum + profit down 25%+                               disc -0.83% t -5.2 | later -0.49% t -3.39 p 0.0035 n 2107 days 647 | success 40% win +4.8% loss -4.0%
+  PASS up 3%+ today + profit down 25%+                                                    disc -0.59% t -5.2 | later -0.50% t -6.34 p 0.0005 n 5832 days 705 | success 40% win +4.3% loss -4.0%
+  fail up 3%+ today + results within 20 sessions                                          disc -0.49% t -5.2 | later -0.02% t -0.12 p 0.9125 n 19649 days 643 | success 42% win +4.3% loss -3.9%
+  PASS up 3%+ today + market volatile                                                     disc -0.44% t -5.1 | later -0.28% t -5.97 p 0.0005 n 35500 days 450 | success 44% win +4.5% loss -4.2%
+  PASS up 3%+ today + market below 100d                                                   disc -0.49% t -5.1 | later -0.28% t -4.92 p 0.0005 n 18073 days 255 | success 45% win +4.2% loss -4.1%
+  PASS up 3%+ today + market above 100d                                                   disc -0.30% t -5.0 | later -0.28% t -6.41 p 0.0005 n 35745 days 481 | success 39% win +4.5% loss -4.0%
+  PASS up 3%+ today + rose 5 days (top fifth) + market below 100d                         disc -0.61% t -4.7 | later -0.30% t -3.76 p 0.0015 n 10253 days 255 | success 44% win +4.2% loss -4.2%
+  PASS up 3%+ today + profit down 25%+ + market below 100d                                disc -0.83% t -4.7 | later -0.45% t -3.39 p 0.0035 n 1913 days 234 | success 43% win +4.4% loss -4.2%
+all liquid stocks 2021-2023: success 43.2%
+all liquid stocks 2024 on: success 41.8%
+random picks gross +0.005%

@@ -4732,3 +4732,17 @@ Forward test from 2026-12-28, rule frozen in `docs/audits/2026-12-27-ml-mute-gat
 (t 2.29), difference -0.0033 (t -1.79; halves -0.0037 / -0.0029). Older value used on 35% of stock-days; +0.39 of 20 points on
 average, 3 or more on 5.4%; band differs on 10.8%.
 The live rule stays; final read at 100 sessions.
+
+- **2026-12-28 — price reaction to the filings n8n reads (AF-20261228-05; `research/out/n8n-news-reaction-20261228/`).** 6,394 stock-sessions with a major
+  NSE filing, 91 sessions: 47% rose, 51% beat the median stock. Visible effect (larger than each of the stock's previous 20 sessions over the same clock
+  window) 13.2% against 4.2% on matched days without a major filing. In-session effects show within the first two 15-minute bars in 77% of cases and are near normal by day 2.
+  All five pre-registered 3-session tests failed from a reader's entry: order wins -0.66% gross (t -2.40), -0.98% net; visibly up -0.60% net (t -1.86), visibly down -0.71%
+  gross (t -2.43), picks with a filing -0.25% (t -1.55), broker buy-call headlines -0.26% net (t -1.75). Random-stock harness +0.04% (t 0.81).
+  Of 2,052 large moves 51% had no filing or single-stock headline tagged to the stock; NSE filings cover 40%, the newspapers n8n reads directly 18%.
+
+- **2026-12-28 — news combined with other data, and a sweep of the stored inputs (`research/out/news-combinations-20261228/`, Parts A to G; Part B not run, LOW-DATA).** Liquid names, next
+  open, costs charged. Results filings with conditions (15,899, 10 sessions): the two rules chosen on 2021-23 fail in 2024-26 (-0.16%, -0.35%). Model on every long-history input: IC +0.082, net
+  -0.16%. Pairs and triples: ten best fail, nine of ten avoid rules pass, all on "up 3% or more today" (-0.28% gross in 3 sessions, t -7.85, n 53,818; no effect within 20 sessions of results).
+  NSE filings without results (958,459): 0 of 10 buy and 0 of 10 avoid rules pass. Margin funding IC -0.019 (t -3.05), short-selling list IC +0.025 (t 3.28); their baskets lose 0.32-0.54% a week net.
+  After the fact, so forward test only: a fall of 3% or more on results, -1.45% v market in 10 sessions (t -4.07); mutual-fund index-futures long share rising over 5 days, NIFTY next 5 sessions (t 3.96).
+  Pre-open gap v open to close, 67 sessions: IC -0.106 (t -12.2). Correction: that table was first dropped as saved too late; its save time is Indian time without a zone and had been read as UTC.

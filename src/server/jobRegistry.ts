@@ -106,7 +106,9 @@ export const JOB_REGISTRY: JobScheduleEntry[] = [
   { jobName: 'trendlyne-intraday', label: 'Trendlyne Intraday Scan', everyMs: 15 * 60 * 1000, graceMinutes: 45, critical: false,
     lateDeadlineCronPatterns: ['45 3 * * 1-5', '*/15 4-9 * * 1-5', '0 10 * * 1-5'] },
   { jobName: 'intraday-fetcher', label: 'Intraday Bar Fetcher', cronPattern: '*/15 3-10 * * 1-5', graceMinutes: 45, critical: false,
-    lateDeadlineCronPatterns: ['45 3 * * 1-5', '*/15 4-9 * * 1-5', '0 10 * * 1-5'] },
+    // 10:30 UTC = 16:00 IST: the settled closing bars (isClosingBarPass).
+    lateDeadlineCronPatterns: ['45 3 * * 1-5', '*/15 4-9 * * 1-5', '0 10 * * 1-5', '30 10 * * 1-5'] },
+  { jobName: 'ohlcv-official-close', label: 'Official closing prices (NSE 16:33 file)', cronPattern: '10 11 * * 1-5', graceMinutes: 180, critical: false },
   { jobName: 'research-premarket', label: 'Premarket Research', cronPattern: '0 3 * * 1-5', graceMinutes: 60, critical: false },
   { jobName: 'research-postclose', label: 'Postclose Research', cronPattern: '45 10 * * 1-5', graceMinutes: 60, critical: false },
   { jobName: 'dl-macro-fetch', label: 'DL Macro Fetcher', cronPattern: '30 2 * * 1-5', graceMinutes: 60, critical: false },
@@ -174,12 +176,12 @@ export const JOB_REGISTRY: JobScheduleEntry[] = [
   // Mirror of operations.jobs.ts's ontology-refresh-daily (added 2026-09-30).
   { jobName: 'ontology-refresh', label: 'Semantic Ontology/Identity Refresh', cronPattern: '50 21 * * *', graceMinutes: 60, critical: false },
   // AF-20261001-03: the path-based resolver for unified_signals rows that can never leave ACTIVE
-  // (106,980 measured). 11:00 UTC = 16:30 IST on the same session: after the market close and
+  // (106,980 measured). 11:25 UTC = 16:55 IST on the same session: after the official closes (16:40) and
   // before ml-daily-ops/confluence-outcomes, so intraday status is honest without competing with
   // grading for the same tables.
   // critical:true — without it signals accumulate in ACTIVE forever, which is exactly the
   // failure that left 106,980 of them, and nothing noticed because no monitor tracked this job.
-  { jobName: 'stuck-signal-resolver', label: 'Stuck Signal Resolver (path-based)', cronPattern: '0 11 * * 1-5', graceMinutes: 90, critical: true },
+  { jobName: 'stuck-signal-resolver', label: 'Stuck Signal Resolver (path-based)', cronPattern: '25 11 * * 1-5', graceMinutes: 90, critical: true },
   { jobName: 'equisense-sync', label: 'Equisense results/filings/concalls', cronPattern: '45 12 * * *', graceMinutes: 60, critical: false },
   { jobName: 'cmots-quarterly', label: 'CMOTS quarterly results (44 quarters)', cronPattern: '0 12 * * 3', graceMinutes: 120, critical: false },
   { jobName: 'tl-sector-map', label: 'Trendlyne sector/industry/index map', cronPattern: '45 11 * * 1-5', graceMinutes: 90, critical: false },

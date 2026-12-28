@@ -2736,6 +2736,20 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
     },
   },
   {
+    id: 'news-leads-shadow-freshness',
+    label: 'news_leads_shadow snapshot (two pre-registered forward tests, written by q2-drift-shadow-arm)',
+    category: 'scoring',
+    critical: false,
+    sql: `SELECT "updatedAt" AS last_date FROM app_settings WHERE key = 'news_leads_shadow'`,
+    evaluate: (row, now) => {
+      const stale = tradingDaysStale(row?.last_date, now);
+      if (stale == null) return { status: 'warn', detail: 'No news_leads_shadow snapshot yet - the q2-drift-shadow-arm job writes it each weekday evening' };
+      if (stale > 6) return { status: 'fail', detail: `news_leads_shadow snapshot is ${fmtDays(stale)} old - the forward tests have stopped being graded` };
+      if (stale > 3) return { status: 'warn', detail: `news_leads_shadow snapshot is ${fmtDays(stale)} old` };
+      return { status: 'pass', detail: `news_leads_shadow snapshot ${fmtDays(stale)} old` };
+    },
+  },
+  {
     id: 'nse-filing-financials-backlog',
     label: 'nse_filing_financials coverage of recent NSE result-filing XBRL documents',
     category: 'fundamentals',
@@ -2944,9 +2958,9 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
             SELECT DISTINCT date FROM stock_ohlcv
             WHERE date >= (now() AT TIME ZONE 'Asia/Kolkata')::date - 200),
           sess AS (SELECT date, row_number() OVER (ORDER BY date DESC) AS rn FROM all_sess),
-          -- the same sessions WITHOUT today's (IST): the day's bar is persisted ~16:00 IST, thirty
-          -- minutes before the closer's 16:30 slot, which advances the cutoff by one session and made
-          -- this check fail every weekday 16:04-16:28 (AF-20261008-46)
+          -- the same sessions WITHOUT today's (IST): the day's bar is persisted ~16:00 IST, before
+          -- the closer's 16:55 slot, which advances the cutoff by one session and made
+          -- this check fail every weekday until the closer had run (AF-20261008-46)
           sess_pre AS (
             SELECT date, row_number() OVER (ORDER BY date DESC) AS rn
             FROM all_sess WHERE date < (now() AT TIME ZONE 'Asia/Kolkata')::date),
@@ -2964,12 +2978,12 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
                                       WHEN 'technical_scan' THEN 5 ELSE 15 END
           WHERE u.status = 'ACTIVE'`,
     evaluate: (row, now) => {
-      // Until 17:00 IST (the closer's 16:30 slot + 30 minutes) today's session is not counted: the
+      // Until 17:30 IST (the closer's 16:55 slot + about 30 minutes) today's session is not counted: the
       // closer has not yet had its slot for it. After that the full count applies, so a closer that
       // never ran is still caught. A row already overdue against yesterday's cutoff fails at any hour.
       const at = now instanceof Date ? now : new Date();
       const istMinutes = (at.getUTCHours() * 60 + at.getUTCMinutes() + 330) % 1440;
-      const n = Number(istMinutes < 17 * 60 ? row?.overdue_pre_close : row?.overdue) || 0;
+      const n = Number(istMinutes < 17 * 60 + 30 ? row?.overdue_pre_close : row?.overdue) || 0;
       // A floor, not any-row: a handful can legitimately sit between the window closing and the
       // next signal-lifecycle run. Sized well under the 12,129 the negative control produced.
       if (n > 500) return {
@@ -3253,6 +3267,98 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
     evaluate: (row) => {
       const share = safeRatio(row?.filled, row?.total);
       return { status: share < 0.7 ? 'warn' : 'pass', detail: `${(100 * share).toFixed(0)}% of rows have a 252-session return` };
+    },
+  },
+  {
+    // AF-20261228-07, -08: MarketsMojo sent traded value as a price and weeks shifted by a day; Yahoo bars were saved before
+    // the close. Neither was visible in one table alone. The two tables come from different vendors (Upstox against
+    // MoneyControl and Yahoo), so a disagreement means one of them is wrong. All history is compared: old rows were wrong too.
+    id: 'index-closes-two-sources-agree',
+    label: 'Index closes agree between marketsmojo_index_history (Upstox) and stock_ohlcv (MoneyControl, Yahoo)',
+    category: 'macro',
+    critical: false,
+    sql: `SELECT COUNT(*) AS compared, COUNT(*) FILTER (WHERE off) AS wrong,
+                 STRING_AGG(symbol || ' ' || date, ', ' ORDER BY date DESC, symbol) FILTER (WHERE off) AS examples
+          FROM (SELECT o.symbol, o.date, ABS(o.close / m.price - 1) > 0.001 AS off
+                FROM marketsmojo_index_history m
+                JOIN (VALUES ('NIFTY', 'NIFTY50'), ('BANKNIFTY', 'NIFTYBANK'), ('NIFTYIT', 'NIFTYIT'), ('NIFTYPHARMA', 'NIFTYPHARMA'),
+                             ('NIFTYAUTO', 'NIFTYAUTO'), ('NIFTYFMCG', 'NIFTYFMCG'), ('NIFTYMETAL', 'NIFTYMETAL'), ('NIFTYREALTY', 'NIFTYREALTY'),
+                             ('NIFTYENERGY', 'NIFTYENERGY'), ('NIFTYINFRAST', 'NIFTYINFRA'), ('SENSEX', 'SENSEX'), ('NIFTY100', 'NIFTY100'),
+                             ('NIFTYMIDCAP', 'NIFTYMIDCAP100'), ('MIDCAP50', 'NIFTYMIDCAP50')) AS k(name, symbol) ON k.name = m.name
+                JOIN stock_ohlcv o ON o.symbol = k.symbol AND o.date = m.date
+                WHERE m.price > 0 AND o.close > 0 AND COALESCE(o.is_suspect, 0) = 0 AND o.date >= DATE '2021-01-01') x`,
+    evaluate: (row) => {
+      const compared = Number(row?.compared) || 0;
+      const wrong = Number(row?.wrong) || 0;
+      if (!compared) return { status: 'warn', detail: 'no index day is held by both tables, so nothing was compared' };
+      return {
+        status: wrong > 0 ? 'fail' : 'pass',
+        detail: wrong > 0
+          ? `${wrong} of ${compared} index closes differ by more than 0.1%: ${String(row?.examples ?? '').slice(0, 300)}. Compare with NSE's daily file, then run scripts/repair/repair_index_closes.py`
+          : `${compared} index closes agree`,
+      };
+    },
+  },
+  {
+    // AF-20261228-09: the stock twin of the check above. Coverage and split checks existed, but none compared the closes themselves.
+    id: 'stock-closes-match-exchange',
+    label: "stock_ohlcv closes equal NSE's official closes (last 30 days, splits allowed for)",
+    category: 'ohlcv',
+    critical: true,
+    sql: `WITH u AS (
+            SELECT DISTINCT ON (symbol, date) symbol, date, close FROM nse_universe_history
+            WHERE date >= current_date - 30 AND date < (NOW() AT TIME ZONE 'Asia/Kolkata')::date
+              AND close > 0 AND series IN ('EQ', 'BE', 'BZ', 'SM', 'ST')
+            ORDER BY symbol, date, volume DESC NULLS LAST
+          ), x AS (
+            SELECT o.symbol, o.date, ABS(o.close / (u.close * COALESCE((
+                     SELECT EXP(SUM(LN(f.factor))) FROM ohlcv_adjustment_factors f
+                     WHERE f.symbol = o.symbol AND f.factor > 0 AND f.ex_date > o.date
+                       AND f.ex_date < (NOW() AT TIME ZONE 'Asia/Kolkata')::date), 1)) - 1) > 0.001 AS off
+            FROM stock_ohlcv o JOIN u ON u.symbol = o.symbol AND u.date = o.date
+            WHERE o.date >= current_date - 30 AND o.close > 0 AND COALESCE(o.is_suspect, 0) = 0
+              -- a stock splitting today is re-scaled this evening, so it is judged from tomorrow
+              AND NOT EXISTS (SELECT 1 FROM ohlcv_adjustment_factors t WHERE t.symbol = o.symbol
+                              AND t.ex_date = (NOW() AT TIME ZONE 'Asia/Kolkata')::date)
+          )
+          SELECT COUNT(*) AS compared, COUNT(*) FILTER (WHERE off) AS wrong,
+                 STRING_AGG(symbol || ' ' || date, ', ' ORDER BY date DESC, symbol) FILTER (WHERE off) AS examples FROM x`,
+    evaluate: (row) => {
+      const compared = Number(row?.compared) || 0;
+      const wrong = Number(row?.wrong) || 0;
+      if (!compared) return { status: 'warn', detail: 'no stock day is held by both tables, so nothing was compared' };
+      return {
+        status: wrong > 0 ? 'fail' : 'pass',
+        detail: wrong > 0
+          ? `${wrong} of ${compared} stock closes differ from NSE by more than 0.1%: ${String(row?.examples ?? '').slice(0, 300)}. ` +
+            `Whole history off: a split or demerger factor is missing. One day off: run reconcile_stock_ohlcv_from_bhavcopy.py --date <day>`
+          : `${compared} stock closes equal NSE's`,
+      };
+    },
+  },
+  {
+    // AF-20261228-07: 41,747,742 stood as a Nifty Smallcap close and LargeCap repeated one price for ten months.
+    id: 'index-closes-are-prices',
+    label: 'marketsmojo_index_history holds no jump over 25% that reverses and no price frozen for 5 sessions',
+    category: 'macro',
+    critical: false,
+    sql: `SELECT COUNT(*) FILTER (WHERE spike) AS spikes, COUNT(*) FILTER (WHERE frozen) AS frozen,
+                 STRING_AGG(name || ' ' || date, ', ' ORDER BY date DESC, name) FILTER (WHERE spike OR frozen) AS examples
+          FROM (SELECT name, date, ABS(price / prev - 1) > 0.25 AND ABS(next / prev - 1) < 0.15 AS spike,
+                       price = prev AND price = next AND price = prev2 AND price = next2 AS frozen
+                FROM (SELECT name, date, price, LAG(price) OVER w AS prev, LAG(price, 2) OVER w AS prev2,
+                             LEAD(price) OVER w AS next, LEAD(price, 2) OVER w AS next2
+                      FROM marketsmojo_index_history WHERE price > 0
+                      WINDOW w AS (PARTITION BY index_id ORDER BY date)) a) b`,
+    evaluate: (row) => {
+      const spikes = Number(row?.spikes) || 0;
+      const frozen = Number(row?.frozen) || 0;
+      return {
+        status: spikes + frozen > 0 ? 'fail' : 'pass',
+        detail: spikes + frozen > 0
+          ? `${spikes} values that are not prices, ${frozen} days inside a frozen series: ${String(row?.examples ?? '').slice(0, 300)}`
+          : 'no spike and no frozen series',
+      };
     },
   },
   {
