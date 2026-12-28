@@ -2870,13 +2870,15 @@ class UnifiedRanker:
         # existing geometry tests that drive one tier directly keep working; run() always
         # supplies it, and test_run_passes_the_price_map_to_every_lookup pins that.
         last_close = (last_close_map or {}).get(symbol)
+        # A plan stored before the levels moved to NSE's price grid is republished for up to 30 days (AF-20261227-12).
+        px = lambda v: None if v is None else round_to_tick(float(v))
 
         # Fallback 1: confluence_signals (best source with entry zones, atr, risk-reward, etc.)
         row = confluence_map.get(symbol)
         if row and all(row[k] is not None for k in
                        ('entry_zone_low', 'entry_zone_high', 'stop_loss', 'target_1')):
-            lo, hi = sorted((float(row['entry_zone_low']), float(row['entry_zone_high'])))
-            sl, t1 = float(row['stop_loss']), float(row['target_1'])
+            lo, hi = sorted((px(row['entry_zone_low']), px(row['entry_zone_high'])))
+            sl, t1 = px(row['stop_loss']), px(row['target_1'])
             # The entire entry zone must sit between stop and target. Use its midpoint for a
             # reproducible R:R instead of trusting a source value that can disagree with the
             # prices (live 2026-10-05: LYKALABS had stop 82.96 above entry 79.31-80.91 and
@@ -2891,8 +2893,8 @@ class UnifiedRanker:
                     'entry_zone_high': hi,
                     'stop_loss':       sl,
                     'target_1':        t1,
-                    'target_2':        float(row['target_2']) if row['target_2'] is not None else None,
-                    'target_3':        float(row['target_3']) if row['target_3'] is not None else None,
+                    'target_2':        px(row['target_2']),
+                    'target_3':        px(row['target_3']),
                     'risk_reward':     rr,
                     'timeframe':       _normalize_timeframe(row['timeframe']),
                     'trade_reasoning': row['trade_reasoning'],
@@ -2922,8 +2924,7 @@ class UnifiedRanker:
         row = rec_log_map.get(symbol)
         if row and row['entry_price'] is not None and row['stop_loss'] is not None and row['target_1'] is not None:
             ep = float(row['entry_price'])
-            sl = float(row['stop_loss']) if row['stop_loss'] is not None else None
-            t1 = float(row['target_1']) if row['target_1'] is not None else None
+            sl, t1 = px(row['stop_loss']), px(row['target_1'])
             lo, hi = round_to_tick(ep * 0.99), round_to_tick(ep * 1.01)
             rr = long_geometry_rr(hi, sl, t1)
             if (sl < lo and t1 > hi and rr is not None and rr >= 1.0
@@ -2933,8 +2934,8 @@ class UnifiedRanker:
                     'entry_zone_high': hi,
                     'stop_loss':       sl,
                     'target_1':        t1,
-                    'target_2':        float(row['target_2']) if row['target_2'] is not None else None,
-                    'target_3':        float(row['target_3']) if row['target_3'] is not None else None,
+                    'target_2':        px(row['target_2']),
+                    'target_3':        px(row['target_3']),
                     'risk_reward':     rr,
                     'timeframe':       _normalize_timeframe(row['timeframe']),
                     'trade_reasoning': row['trade_reasoning'],
@@ -2954,8 +2955,7 @@ class UnifiedRanker:
         row = unified_map.get(symbol)
         if row and row['entry'] is not None and row['stopLoss'] is not None and row['target'] is not None:
             ep = float(row['entry'])
-            sl = float(row['stopLoss']) if row['stopLoss'] is not None else None
-            t1 = float(row['target']) if row['target'] is not None else None
+            sl, t1 = px(row['stopLoss']), px(row['target'])
             lo, hi = round_to_tick(ep * 0.99), round_to_tick(ep * 1.01)
             rr = long_geometry_rr(hi, sl, t1)
             if (sl < lo and t1 > hi and rr is not None and rr >= 1.0
