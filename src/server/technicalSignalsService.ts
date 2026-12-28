@@ -1439,7 +1439,12 @@ export async function runTechnicalSignalScan(options: {
 
     // FII/DII rolling helper — market-wide, computed once outside the transaction. Sessions strictly
     // before the date, as in _flow_nets and feature_engineering: one date, one value (AF-20261206-01).
-    async function getFiiDiiRolling(date: string): Promise<{ fii_10d_net: number | null; dii_3d_net: number | null }> {
+    async function getFiiDiiRolling(date: string): Promise<{ fii_3d_net: number | null; fii_10d_net: number | null; dii_3d_net: number | null }> {
+      const fii3 = await dbGet(`
+        SELECT SUM(f.fii_net) AS total
+        FROM (SELECT fii_net FROM fii_dii_flow WHERE date < ? ORDER BY date DESC LIMIT 3) f
+      `, [date]) as { total: number | null } | undefined;
+
       const fii10 = await dbGet(`
         SELECT SUM(f.fii_net) AS total
         FROM (SELECT fii_net FROM fii_dii_flow WHERE date < ? ORDER BY date DESC LIMIT 10) f
@@ -1451,6 +1456,7 @@ export async function runTechnicalSignalScan(options: {
       `, [date]) as { total: number | null } | undefined;
 
       return {
+        fii_3d_net:  fii3?.total  ?? null,
         fii_10d_net: fii10?.total ?? null,
         dii_3d_net:  dii3?.total  ?? null,
       };
@@ -1474,7 +1480,7 @@ export async function runTechnicalSignalScan(options: {
     }
 
     // Compute FII/DII rolling values once before the transaction
-    const { fii_10d_net, dii_3d_net } = await getFiiDiiRolling(scanDate);
+    const { fii_3d_net, fii_10d_net, dii_3d_net } = await getFiiDiiRolling(scanDate);
     const deliveryMap = await fetchDeliveryMap(scanDate);
 
     // Pre-fetch sector for each symbol in one query
@@ -1647,7 +1653,7 @@ export async function runTechnicalSignalScan(options: {
           r.aboveSma200 == null ? null : r.aboveSma200 ? 1 : 0,
           r.adx,
           r.niftyRegime,
-          r.fii3dNet ?? null,
+          fii_3d_net,
           r.newsSentimentScore ?? 0,
           pcr_oi,
           pcr_vol,

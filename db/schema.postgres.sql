@@ -395,6 +395,7 @@ CREATE TABLE IF NOT EXISTS "corporate_actions" (
   "amount" DOUBLE PRECISION,
   "source" TEXT DEFAULT 'yfinance'::text,
   "ingested_at" TEXT DEFAULT now(),
+  "nse_ratio" DOUBLE PRECISION,
   PRIMARY KEY ("symbol", "ex_date", "action_type")
 );
 

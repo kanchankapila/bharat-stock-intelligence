@@ -231,3 +231,29 @@ def test_value_trap_and_debt_trap_classify_bearish():
     assert sce.classify_screener('Value TrapBeware of these sub-standard undervalued stocks') == 'bearish'
     assert sce.classify_screener('Debt Trap Stocks') == 'bearish'
     assert sce.classify_screener('Wealth Destroyer Companies') == 'bearish'
+
+
+def test_the_live_writers_label_survives_a_whole_enricher_run(pg_db_conn, monkeypatch):
+    """AF-20260829-11: where the title keywords and the live writer disagree, the live writer decides, for a screener that is
+    already in the catalog and for one this run inserts."""
+    c = pg_db_conn
+    names = {"p1": ("Decreasing Promoter Pledge", "bullish", "bearish"),       # name, live writer, what the keywords say
+             "p2": ("Negative Breakout First Support", "bearish", "bullish")}
+    for sid, (name, live, keyword) in names.items():
+        assert sce.classify_screener(name) == keyword
+        c.execute("INSERT INTO screener_master (scan_id, name, source, inferred_sentiment, inferred_category) VALUES (?, ?, 'MoneyControl', ?, 'other')",
+                  (sid, name, live))
+    c.execute("INSERT INTO screener_catalog (screener_id, screener_name, source, signal_bias, category, confidence) "
+              "VALUES ('p1', ?, 'moneycontrol', 'bearish', 'other', 0.65)",
+              (names["p1"][0],))
+    c.commit()
+
+    class KeepOpen:
+        close = staticmethod(lambda: None)
+        __getattr__ = staticmethod(lambda n: getattr(c, n))
+    monkeypatch.setattr(sce, "connect", lambda: KeepOpen())
+    sce.run()
+
+    stored = {r[0]: r[1] for r in c.execute("SELECT screener_id, signal_bias FROM screener_catalog").fetchall()}
+    master = {r[0]: r[1] for r in c.execute("SELECT scan_id, inferred_sentiment FROM screener_master").fetchall()}
+    assert stored == master == {"p1": "bullish", "p2": "bearish"}

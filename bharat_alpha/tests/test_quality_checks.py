@@ -18,7 +18,7 @@ def test_recovered_attempt_and_empty_sparse_source_do_not_fail_current_dq(conn):
     on = dt.date(2026, 10, 12)
     _run(conn, "nse_symbol_change", on, "failed")
     _run(conn, "nse_symbol_change", on, "success")
-    _run(conn, "nse_results_rss", on, "empty")  # event-driven; zero events is valid
+    _run(conn, "nse_board_meetings", on, "empty")  # event-driven; zero events is valid
 
     assert latest_unhealthy_ingests(conn, on).empty
 

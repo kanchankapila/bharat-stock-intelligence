@@ -96,11 +96,11 @@
    "caveat": null
   },
   "technical_score": {
-   "meaning": "Technical score.",
-   "unit": "count",
-   "terminology": "technical score",
+   "meaning": "Three different numbers, by signal_source. technical: the raw 14-day RSI, not a score. technical_scan: the scan's rule score, 1-10. screener: NULL.",
+   "unit": "RSI 0-100 or score 1-10, by signal_source",
+   "terminology": "RSI",
    "reference": null,
-   "caveat": null
+   "caveat": "Never compare, average or threshold it across signal_source. A high value on a technical row means a high RSI, not a better stock. unified_recommendations.technical_score is a different figure: a blended 0-100 engine score."
   },
   "quant_score": {
    "meaning": "Quant score.",
