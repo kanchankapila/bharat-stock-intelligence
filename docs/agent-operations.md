@@ -6,7 +6,9 @@ Moved verbatim from CLAUDE.md on 2026-10-28 (CLAUDE.md keeps the rules most task
 
 These are enforced by hooks in `.claude/settings.json`, not advisory: `verify-gate.mjs` (Stop) blocks finishing
 if this session wrote `.ts`/`.py` (edit tool or shell, committed or not) and no matching run shows a pass in its output after the
-last edit. One full run must pass; after that a targeted re-run covers later edits. Saying "I ran pytest" does not count; `rules-pointer.mjs` / `env-guard.mjs` run on Edit/Write; `graphify-pointer.mjs`
+last edit. For `.py` that run must name every test file that uses the changed module (or be a full run); vitest needs one full run,
+after which a targeted re-run covers later edits. It also asks, once per write, for this session's own files to be pushed and in a pull
+request, because CI runs the full Python suite only there (2026-12-28; until then a full local run was demanded). Saying "I ran pytest" does not count; `rules-pointer.mjs` / `env-guard.mjs` run on Edit/Write; `graphify-pointer.mjs`
 enforces query-the-graph-first; `run-session-start.mjs` is the SessionStart entry. **A hook that cannot run is
 indistinguishable from a pass** (exit 0, no output), so after changing one run `npx vitest run .claude/hooks`.
 Any `*.sh` a hook calls must stay LF-only (`.gitattributes` pins it).

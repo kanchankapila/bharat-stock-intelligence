@@ -13574,3 +13574,10 @@ Owner approved four items; margin funding stays uncollected. News items keep the
 n8n stops ten filing kinds, 29% of single major filings. A second futures-file read and two pre-registered forward tests (`news_leads_shadow.py`) run in the 21:35 job.
 Several sessions shared one test database and one server restart: the order was agreed by message, code froze before the full runs, and one session restarted for all.
 Trap: the memory guard ended a full pytest run in one second with "Not starting"; the wrapping command still exited 0. Read the summary line.
+
+## 2026-12-28 (Claude) - Stop hook: targeted pytest, and finish with a pull request
+
+Owner: pytest runs too often and work is left uncommitted. Transcripts touched in seven days held 58 full local runs in 17 sessions, 35 without a pass; CI passed the same command 10 times out of 10.
+`verify-gate.mjs` now wants the test files that use the changed module (median 3 of 657 over two weeks of changes) and, once per write, the session's own files pushed and in a pull request. This narrows AF-20261222-17: an unrelated test file still does not count.
+Replaying it on nine real sessions found a false block that unit tests missed: reverting a fix to prove its test fails, then restoring it, leaves the last write later than the commit. Content is now compared with the pushed branches as well.
+The folder looks dirty mainly because sessions commit from a private index while local `main` stays behind, so `git status` does not show what is unshipped.

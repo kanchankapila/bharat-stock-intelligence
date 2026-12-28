@@ -126,8 +126,8 @@ Run these when validating source changes; quote results only from the run actual
 ```bash
 npx tsc --noEmit                                            # typecheck
 npx vitest run                                               # unit tests
-backend-python/venv/Scripts/python.exe -m pytest src/server/__tests__/ src/server/tests/ tests/chatbot/ -q  # Windows
-# macOS/Linux: backend-python/venv/bin/python -m pytest src/server/__tests__/ src/server/tests/ tests/chatbot/ -q
+backend-python/venv/Scripts/python.exe -m pytest <test files that use the changed module> -q  # Windows; CI runs the full suite
+# macOS/Linux: backend-python/venv/bin/python -m pytest <test files that use the changed module> -q
 ```
 Before database-backed pytest, explicitly set `PGTEST_DB` to a dedicated empty test database and
 run `node scripts/test_database_preflight.mjs`. Inspect any refusal; never clear a database or use
