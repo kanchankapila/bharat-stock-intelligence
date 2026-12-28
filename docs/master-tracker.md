@@ -8,9 +8,9 @@ Ledger: 556 rows, **170 open**, 386 closed. Source: `docs/audit-findings.md`.
 
 | Bucket | Open |
 |---|---|
-| Needs a user decision | 14 |
-| Deploy-pending (restart / migration needed) | 42 |
-| Calendar-blocked (waiting on elapsed time) | 62 |
+| Needs a user decision | 11 |
+| Deploy-pending (restart / migration needed) | 43 |
+| Calendar-blocked (waiting on elapsed time) | 64 |
 | Depends on another row | 6 |
 | Evidence / measurement required | 37 |
 | Fix lane (actionable now) | 1 |
@@ -38,13 +38,11 @@ Ledger: 556 rows, **170 open**, 386 closed. Source: `docs/audit-findings.md`.
 
 ## Open items by what blocks them
 
-### Needs a user decision (14)
+### Needs a user decision (11)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
-| AF-20260927-18 | 2026-09-27 | EVIDENCE | ml-model | 2026-12-26 (Claude, overdue pass): EVIDENCE; needs a user decision on a retrain window. The window it waited for ended with AF-20260913-02 (closed as moot 2026-11-12). Decide it together with AF-20261001-48. Recheck: 20… | 2027-01-23 |
 | AF-20260930-26 | 2026-09-30 | INVESTIGATE | host-memory | 2026-12-26 (Claude, overdue pass): needs a user decision. 0.5 of 23 GB RAM free, commit 42.7 of 46.0 GB (93%). Largest: WSL 10.9 GB, `llama-server` 4.5 GB, Claude 3.2 GB, VS Code 2.4 GB. Recommendation: unload the local… | 2027-01-09 |
-| AF-20261001-48 | 2026-10-01 | DEPENDS | measurement | 2026-12-26 (Claude, overdue pass): EVIDENCE; needs a user decision on a retrain window. The window this row waited for no longer exists: AF-20260913-02 was closed as moot on 2026-11-12 when deep learning was retired. `o… | 2027-01-23 |
 | AF-20261003-09 | 2026-10-03 | NEEDS A USER DECISIO | production-hardening | 2026-12-26 (Claude, overdue pass): needs a user decision. no new check was run; recommendation unchanged: do (b) for the three burned tables, decline (c), leave (a) until the host has spare memory (0.5 GB free today). R… | 2027-01-23 |
 | AF-20261017-11 | 2026-10-17 | INVESTIGATE | disaster-recovery / correlated-storage-risk | Owner decided 2026-12-23: keep the second copy on the laptop's other drive (D:), after being told C: and D: are one physical disk. First scheduled copy verified 2026-12-23 23:27 IST (6,297,282,685 bytes on both drives,… | 2027-01-15 |
 | AF-20261021-07 | 2026-10-21 | ACCEPT | repo-hygiene / stale-worktrees | 2026-12-28 (Claude, owner said remove): the four named copies are gone. Two no longer existed. `bsi-screener-verify-20261106` held notes that are in no commit; they are saved in `backups/worktree-notes-20261228/`. Its `… | 2027-01-31 |
@@ -52,12 +50,11 @@ Ledger: 556 rows, **170 open**, 386 closed. Source: `docs/audit-findings.md`.
 | AF-20261103-05 | 2026-11-03 | FIX | security / network-exposure | 2026-12-26 (Claude, overdue pass): needs a user decision. Unchanged; details stay out of this public file and were given to the owner directly. Recheck: 2027-01-09. Earlier: 2026-12-08 (Copilot, log review): the Mac dev… | 2027-01-09 |
 | AF-20261113-03 | 2026-11-13 | FIX | data-gap / futures-history-and-option-history-stop | 2026-12-26 (Claude, overdue pass): needs a user decision on a nightly schedule. no new check was run; recommendation unchanged: grade `oi_buildup` first. Recheck: 2027-01-23. Earlier: 2026-12-17 (Claude, read-only head/… | 2027-01-23 |
 | AF-20261213-05 | 2026-12-13 | EVIDENCE | measurement / alpha-term-constant-and-benchmark-offset | 2026-12-26 (Claude, overdue pass): needs a user decision. no new check was run; recommendation: compute alpha only over rows that have a benchmark, after a replay. Recheck: 2027-01-23. Earlier: Open, needs a user decisi… | 2027-01-23 |
-| AF-20261220-03 | 2026-12-20 | INVESTIGATE | data-coverage / core-universe-gaps | Open, needs a user decision: whether to join filings across renames for (c). 2026-12-27 (Claude): (e) verified, the Sunday run wrote 662 profiles; (f) verified, `breakout_probability` for 2026-12-16 is 2,302 of 2,302. R… | 2027-01-10 |
 | AF-20261222-83 | 2026-12-22 | FIX | platform-availability / no-alert-from-outside | Needs a user decision: the owner creates two free checks and puts their URLs in `.env` (`HEALTHCHECK_PLATFORM_URL`, `HEALTHCHECK_BACKUP_URL`). Close once an alert has arrived from a real missed ping. Recheck: 2026-12-28. | 2026-12-28 |
 | AF-20261224-72 | 2026-12-24 | FIX | enforcement / hooks-fail-outside-the-repo-root | 2026-12-28 (Claude): (1) and (2) fixed on `main` by 1b489bdb on 2026-12-25; (3) open, needs a user decision: stop tracking the file. The first pull after that deletes the local copy, so it must be copied aside first. Re… | 2027-01-05 |
 | AF-20261228-04 | 2026-12-28 | EVIDENCE | data-integrity / two-series-in-one-flow-column | 2026-12-28 (Claude): open, needs a user decision. InvestSights holds NSE's figure with buy and sell legs for 116 of 118 sessions of the second half of 2026 and 61 of 117 of the first half; before that only the NSDL-type… | 2027-01-11 |
 
-### Deploy-pending (restart / migration needed) (42)
+### Deploy-pending (restart / migration needed) (43)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
@@ -70,6 +67,7 @@ Ledger: 556 rows, **170 open**, 386 closed. Source: `docs/audit-findings.md`.
 | AF-20261203-01 | 2026-12-03 | EVIDENCE | measurement / combo-reversal-forward-arm | Calendar-blocked. Rules frozen in `docs/audits/2026-12-03-combo-reversal-shadow-preregistration.md` and hashed into `app_settings['combo_reversal_shadow_protocol']` on its first `--persist` run; weekly cohorts from 2026… | 2027-01-04 |
 | AF-20261206-01 | 2026-12-06 | EVIDENCE | feature-definition / two-windows-one-column | 2026-12-28 (Claude): fix built and dry run done, DEPLOY-PENDING; needs a user decision to write the rows. Measured on all 264,400 rows: 115,858 hold a `fii_3d_net` that differs from the sum of today's flow table, but mo… | 2027-01-05 |
 | AF-20261209-14 | 2026-12-09 | FIX | measurement / live-screener-holdout-not-date-grouped | Rechecked 2026-12-23: merged and on the production host; calendar-blocked. Friday 2026-12-25 is an NSE holiday, when this chain is skipped, so the first Friday run is 2027-01-01. Recheck: 2027-01-02. Earlier: DEPLOY-PEN… | 2027-01-02 |
+| AF-20261220-03 | 2026-12-20 | INVESTIGATE | data-coverage / core-universe-gaps | 2026-12-28 (Claude): (c) built, DEPLOY-PENDING; owner approved joining filings across renames. The gap is 15 companies, not 3: a read-only run against NSE's rename list finds 490 filings and 37 parsed results under old… | 2027-01-05 |
 | AF-20261221-15 | 2026-12-21 | INVESTIGATE | schema-hygiene / retired-empty-tables | 2026-12-28 (Claude, owner said drop): two of three, DEPLOY-PENDING. `signal_actions` and `live_screener_ml_scores`, their readers, dictionary entries and boot-time CREATE are removed; migration `20261227180000_drop-unus… | 2027-01-04 |
 | AF-20261222-30 | 2026-12-22 | FIX | jobs / intraday-ranker-does-not-wait-for-its-bars | DEPLOY-PENDING (AF-20261126-10 graded 2026-12-24, so its inputs are free to change): fixed on a branch 2026-12-22 (the ranker waits up to 8 minutes after the slot for the fetch that started in its own cycle, then ranks… | 2026-12-28 |
 | AF-20261222-25 | 2026-12-22 | FIX | frontend / buy-levels-beside-a-sell-call | 2026-12-26 (Claude, overdue pass): live and tested, waiting for a sighting. no new check was run; the earlier dates in this cell hid the 2027-01-15 one. Recheck: 2027-01-15. Earlier: Fixed 2026-12-22 (Claude). No entry,… | 2027-01-15 |
@@ -104,12 +102,14 @@ Ledger: 556 rows, **170 open**, 386 closed. Source: `docs/audit-findings.md`.
 | AF-20261228-01 | 2026-12-28 | FIX | monitoring / holiday-counted-as-trading-day | 2026-12-28 (Claude): DEPLOY-PENDING, needs a `bharat-server` restart. Ages now skip the declared rows of `market_holidays` (never the `derived` ones, which an outage can create); late-job alerts keep their own holiday r… | 2026-12-29 |
 | AF-20261228-02 | 2026-12-28 | FIX | monitoring / offline-recorded-as-success | 2026-12-28 (Claude): DEPLOY-PENDING, needs a `bharat-server` restart and the n8n import in `n8n/README.md`. A cycle with no answer from any source now fails, only that cycle can mark the shared `news-sentiment` status a… | 2026-12-29 |
 
-### Calendar-blocked (waiting on elapsed time) (62)
+### Calendar-blocked (waiting on elapsed time) (64)
 
 | ID | Found | Lane | Class | Current state | Recheck |
 |---|---|---|---|---|---|
+| AF-20260927-18 | 2026-09-27 | EVIDENCE | ml-model | 2026-12-28 (Claude): EVIDENCE, calendar-blocked; owner approved the comparison, now measured. The per-horizon fit is not better than the pooled one at 5 and 15 days and has no ranking ability at any horizon (figures in… | 2027-02-26 |
 | AF-20260927-19 | 2026-09-27 | EVIDENCE | measurement | 2026-12-26 (Claude, overdue pass): calendar-blocked. 30 SIDEWAYS and 16 BEAR sessions exist since 2026-08-10; the row needs about 300. Recheck: 2027-12-31. Earlier: OPEN — calendar-blocked, and correctly so. Re-check on… | 2027-12-31 |
 | AF-20260930-14 | 2026-09-30 | FIX | data-freshness | 2026-12-21 read: not converging any more. Of 2,575 ACTIVE names, 257 have no daily row (273 on 12-12), 426 are older than 30 days (402), 1,225 older than 14 days (1,132), oldest 11-17. The 12-18 slice of 110 names was l… | 2027-01-08 |
+| AF-20261001-48 | 2026-10-01 | EVIDENCE | measurement | 2026-12-28 (Claude): EVIDENCE, calendar-blocked; owner approved the comparison, now measured. `calibration_shadow` graded against the live column on 56,090 decisive outcomes that came after the frozen prediction: 1 day,… | 2027-02-26 |
 | AF-20261003-08 | 2026-10-03 | EVIDENCE | measurement | 2026-12-26 (Claude, overdue pass): EVIDENCE. Experiment 6 has passed the date this row set (about 20 five-session periods): `nt_index_pcr_ts` holds 129 days (2026-06-30..12-25), about 25 periods. Splitting them by put-c… | 2027-01-16 |
 | AF-20261007-05 | 2026-10-07 | EVIDENCE | measurement | 2026-12-26 (Claude, overdue pass): calendar-blocked. The frozen forward test (`forward_test_report`, hash 13210b4e2c3ae688) still runs nightly, last 2026-12-25; its 100-session point is unchanged at about late February… | 2027-03-01 |
 | AF-20261008-05 | 2026-10-08 | EVIDENCE | scoring-information | Open - calendar-blocked until 2027-02-26 (the redefinition needs the same forward-test arbiter as AF-20261007-05); the misleading presentation is fixed now. The 'most accurate tier' wording on the Top Picks filter and t… | 2027-02-26 |

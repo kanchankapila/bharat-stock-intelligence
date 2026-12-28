@@ -170,3 +170,24 @@ def test_unreadable_symbol_change_file_still_updates_master_but_fails_the_step(m
         master.main()
     assert calls == [{}]
     assert exc.value.code not in (0, None)
+
+
+def test_a_renamed_company_keeps_its_filings(pg_db_conn):
+    """AF-20261220-03 (c): ICICIPRULI's 16 filings stayed under the old symbol, so ICICILIFE looked like it had never filed."""
+    c = pg_db_conn
+    ins = ("INSERT INTO nse_results_filings (symbol, nse_symbol_raw, period_end, period, consolidated, broadcast_ts, fetched_at) "
+           "VALUES (?, ?, '2026-09-30', 'Quarterly', ?, '2026-10-13 10:34:17+00', now())")
+    c.execute(ins, ("OLDSYM", "OLDSYM", "Consolidated"))
+    c.execute(ins, ("OLDSYM", "OLDSYM", "Non-Consolidated"))       # stored again under the new symbol by a later crawl
+    c.execute(ins, ("RENAMED", "OLDSYM", "Non-Consolidated"))
+    c.execute(ins, ("REISSUED", "REISSUED", "Consolidated"))       # NSE gave this old symbol to another company
+    c.execute("INSERT INTO nse_filing_financials (symbol, period_end, consolidated, broadcast_ts, filing_period, is_original, source_url) "
+              "VALUES ('OLDSYM', '2026-09-30', true, '2026-10-13 10:34:17+00', 'Quarterly', true, 'u')")
+    c.commit()
+    listed = {"RENAMED", "REISSUED", "OTHER"}
+    moved = master.join_renamed_filings(c, listed, {"RENAMED": ["OLDSYM"], "OTHER": ["REISSUED"], "GONE": ["RENAMED"]})
+    rows = [tuple(r) for r in c.execute("SELECT symbol, nse_symbol_raw, consolidated FROM nse_results_filings ORDER BY 1, 3").fetchall()]
+    assert rows == [("REISSUED", "REISSUED", "Consolidated"), ("RENAMED", "OLDSYM", "Consolidated"), ("RENAMED", "OLDSYM", "Non-Consolidated")]
+    assert [r[0] for r in c.execute("SELECT symbol FROM nse_filing_financials").fetchall()] == ["RENAMED"]
+    assert moved == 2
+    assert master.join_renamed_filings(c, listed, {"RENAMED": ["OLDSYM"]}) == 0

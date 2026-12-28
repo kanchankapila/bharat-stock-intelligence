@@ -219,6 +219,31 @@ def reconcile_master(conn: ConnWrapper, equities: list[dict], etfs: list[dict],
             "active_after": after_active, "inactive_total": inactive}
 
 
+_FILING_KEYS = {
+    "nse_results_filings": ("period_end", "period", "consolidated", "broadcast_ts"),
+    "nse_filing_financials": ("period_end", "consolidated", "broadcast_ts", "filing_period"),
+}
+
+
+def join_renamed_filings(conn: ConnWrapper, listed: set[str], predecessors: dict[str, list[str]]) -> int:
+    """Move a renamed company's filings to its current symbol; returns the rows moved (AF-20261220-03).
+
+    A filing stays under the symbol it was filed with, so a renamed company looked as if it had never reported.
+    `nse_symbol_raw` keeps the old one. An old symbol NSE has given to another company is left alone."""
+    moved = 0
+    for new, olds in predecessors.items():
+        for old in olds:
+            if new not in listed or old in listed:
+                continue
+            for table, key in _FILING_KEYS.items():
+                same = " AND ".join(f"n.{k} = o.{k}" for k in key)
+                conn.execute(f"DELETE FROM {table} o WHERE o.symbol = ? AND EXISTS "
+                             f"(SELECT 1 FROM {table} n WHERE n.symbol = ? AND {same})", (old, new))
+                moved += conn.execute(f"UPDATE {table} SET symbol = ? WHERE symbol = ?", (new, old)).rowcount
+    conn.commit()
+    return moved
+
+
 def fetch_predecessors() -> dict[str, list[str]]:
     """Best effort: without the file the policy falls back to per-symbol sessions (the old rule)."""
     try:
@@ -234,9 +259,10 @@ def main() -> None:
     predecessors = fetch_predecessors()
     with connect() as conn:
         result = reconcile_master(conn, equities, etfs, predecessors)
+        moved = join_renamed_filings(conn, {r["symbol"] for r in equities}, predecessors) if predecessors else 0
     print(f"[NSEMaster] equities={len(equities)} etfs={len(etfs)} "
           f"eligible={result['eligible_snapshot']} active={result['active_after']} "
-          f"inactive={result['inactive_total']}")
+          f"inactive={result['inactive_total']} filings_moved={moved}")
     if not predecessors:
         # AF-20261120-07: the master is already updated; fail the step so a dead file is seen,
         # since without it every rename restarts the 60-session admission clock.
