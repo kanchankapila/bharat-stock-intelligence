@@ -53,6 +53,8 @@ export const NEWS_ALIAS_OVERRIDES: Record<string, string[]> = {
   // Short forms that must outrank the shorter "SBI".
   SBILIFE: ['SBI Life'], SBICARD: ['SBI Card', 'SBI Cards'], SBIFUNDS: ['SBI Mutual Fund', 'SBI MF', 'SBI Funds'],
   URBANCO: ['Urban Company'], DELTACORP: ['Delta Corp'], COASTCORP: ['Coastal Corporation'],
+  // Split out of Vedanta and listed in June 2026; without these the headline goes to VEDL.
+  VAML: ['Vedanta Aluminium'], VOGL: ['Vedanta Oil & Gas'], VISL: ['Vedanta Iron & Steel', 'Vedanta Steel'],
 };
 
 // Unlisted group companies. Each claims its words, so "SBI Securities" is not read as SBI, and gets no tag.
