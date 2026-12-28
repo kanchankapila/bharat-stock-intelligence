@@ -247,7 +247,8 @@ export async function getStaleJobs(): Promise<Array<{ job: string; hoursStale: n
         continue;
       }
       if (now - r.last_success_at > DEFAULT_STALE_MS) {
-        const tradingDays = tradingDaysStale(new Date(r.last_success_at), new Date(now)) ?? 0;
+        // No holidays here: holidayMsSince() below already takes them off.
+        const tradingDays = tradingDaysStale(new Date(r.last_success_at), new Date(now), new Set()) ?? 0;
         if (tradingDays * 86_400_000 - holidayMsSince(r.last_success_at) > DEFAULT_STALE_MS) {
           stale.push({ job: r.job_name, hoursStale: Math.floor((now - r.last_success_at) / 3_600_000) });
         }

@@ -2579,6 +2579,7 @@ export async function initQueues(): Promise<boolean> {
           await svc.runMcDealsNewsCycle();
         } else {
           await svc.runNewsSentimentCycle();
+          return { mainCycle: true };
         }
       },
       // Network-bound (Google News/BSE fetches over ~150 companies, batched); no per-fetch
@@ -2597,7 +2598,9 @@ export async function initQueues(): Promise<boolean> {
       // share this one heartbeat with ~15 other cycles, so a skip stamped here hid a real failure
       // of any of them (AF-20261002-04).
       if ((result as { skipped?: boolean } | undefined)?.skipped) return;
-      console.log('[QUEUE] news-sentiment completed');
+      console.log(`[QUEUE] news-sentiment completed (${job.name})`);
+      // Only the main cycle can tell an outage from a quiet feed (AF-20261228-02).
+      if (!(result as { mainCycle?: boolean } | undefined)?.mainCycle) return;
       recordHeartbeat('news-sentiment', 'success', undefined, bullJobDurationMs(job));
     });
     newsSentimentWorker.on('failed', (job, err) => {

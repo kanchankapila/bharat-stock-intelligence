@@ -87,23 +87,36 @@ export function daysStale(value: unknown, now: Date): number | null {
  *  Friday's data landed correctly and Monday's own pipeline simply hasn't run yet (found
  *  2026-08-03: ohlcv-freshness-coverage/fii-dii-flow-freshness/market-regimes-freshness all
  *  warned "3+ days stale" on a Monday morning check that runs at 08:40 IST, hours before that
- *  day's own stock-refresh/fii-dii-fetcher/regime-detector jobs even fire). Deliberately not a
- *  full NSE holiday calendar — this module's own header explicitly avoids that dependency for
- *  simplicity — just removes the two weekend days baked into any post-weekend check; a real
- *  multi-weekday outage still accumulates past the threshold undiminished. */
-export function tradingDaysStale(value: unknown, now: Date): number | null {
+ *  day's own stock-refresh/fii-dii-fetcher/regime-detector jobs even fire). Exchange holidays are
+ *  subtracted too (AF-20261228-01: after the Friday 2026-12-25 holiday ten healthy tables warned on
+ *  Monday); a real multi-weekday outage still accumulates past the threshold undiminished. */
+export function tradingDaysStale(value: unknown, now: Date, holidays: ReadonlySet<string> = declaredHolidays): number | null {
   const raw = daysStale(value, now);
   if (raw == null) return raw;
   const then = value instanceof Date ? value : new Date(String(value));
-  let weekendDays = 0;
+  let closedDays = 0;
   const cursor = new Date(Date.UTC(then.getUTCFullYear(), then.getUTCMonth(), then.getUTCDate()));
   const nowMidnight = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
   while (cursor < nowMidnight) {
     cursor.setUTCDate(cursor.getUTCDate() + 1);
     const dow = cursor.getUTCDay();
-    if (dow === 0 || dow === 6) weekendDays++;
+    if (dow === 0 || dow === 6 || holidays.has(cursor.toISOString().slice(0, 10))) closedDays++;
   }
-  return Math.max(0, raw - weekendDays);
+  return Math.max(0, raw - closedDays);
+}
+
+let declaredHolidays: ReadonlySet<string> = new Set();
+
+/** 'derived' rows are left out: they were inferred from missing bars, so an outage could excuse itself. */
+export async function loadDeclaredHolidays(): Promise<void> {
+  try {
+    const rows = await dbAll<{ d: string }>(
+      `SELECT date::text AS d FROM market_holidays
+        WHERE exchange = 'NSE' AND description NOT LIKE 'derived%' AND date >= CURRENT_DATE - 60`);
+    declaredHolidays = new Set(rows.map(r => r.d));
+  } catch (err) {
+    console.warn('[DQ] market_holidays not read; ages count holidays as trading days:', (err as Error).message);
+  }
 }
 
 /** Safe ratio; undefined denominator/zero denominator reads as "no data" (0), not divide-by-zero. */
@@ -2049,12 +2062,14 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
     label: 'technical_signals signal_score variance (catches a stuck default)',
     category: 'signals',
     critical: false,
-    sql: `SELECT COUNT(DISTINCT signal_score) AS distinct_scores, COUNT(*) AS total
-          FROM technical_signals WHERE date >= current_date - 3`,
-    evaluate: (row) => {
+    sql: `SELECT MAX(date)::text AS last_date, COUNT(DISTINCT signal_score) AS distinct_scores, COUNT(*) AS total
+          FROM technical_signals WHERE date = (SELECT MAX(date) FROM technical_signals)`,
+    evaluate: (row, now) => {
       const total = Number(row?.total) || 0;
       const distinct = Number(row?.distinct_scores) || 0;
-      if (total === 0) return { status: 'fail', detail: 'No rows in the last 3 days' };
+      if (total === 0 || (tradingDaysStale(row?.last_date, now) ?? 0) > 3) {
+        return { status: 'fail', detail: `No rows in the last 3 trading days (latest ${row?.last_date ?? 'none'})` };
+      }
       if (distinct <= 1) return { status: 'fail', detail: `signal_score is identical across all ${total} rows — looks stuck at a default` };
       return { status: 'pass', detail: `${distinct} distinct signal_score values across ${total} rows` };
     },
@@ -4337,7 +4352,9 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
     // of slack tolerates the normal post-close scoring window; beyond ~3 days the column cannot
     // be a live signal at all, only a backfilled label.
     sql: `SELECT COUNT(*) AS scored,
-                 ROUND(AVG(EXTRACT(epoch FROM (win_probability_scored_at - date::date)) / 86400.0)::numeric, 2) AS avg_lag_days,
+                 -- The median: a session scored again after a retrain is not a late night (AF-20261228-01).
+                 ROUND((percentile_cont(0.5) WITHIN GROUP (
+                   ORDER BY EXTRACT(epoch FROM (win_probability_scored_at - date::date))) / 86400.0)::numeric, 2) AS median_lag_days,
                  MAX(EXTRACT(epoch FROM (win_probability_scored_at - date::date)) / 86400.0) AS max_lag_days
             FROM technical_signals
            WHERE win_probability_scored_at IS NOT NULL
@@ -4367,18 +4384,18 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
                   `is rendered rather than averaging a partial/manual write into a false alarm.`,
         };
       }
-      const avg = Number(row?.avg_lag_days ?? 0);
+      const median = Number(row?.median_lag_days ?? 0);
       const max = Number(row?.max_lag_days ?? 0);
-      const detail = `${scored} rows scored in the last 30d; win_probability written on average ` +
-                     `${avg.toFixed(2)}d after its signal date (worst ${max.toFixed(2)}d).`;
-      if (avg > 3) {
+      const detail = `${scored} rows scored in the last 30d; win_probability usually written ` +
+                     `${median.toFixed(2)}d after its signal date (worst ${max.toFixed(2)}d).`;
+      if (median > 3) {
         return {
           status: 'fail',
           detail: `${detail} That is far too late to be a live signal — it is a backfilled label, and ` +
                   `grading it against next-day entry is look-ahead (see measurement.md's retraction).`,
         };
       }
-      if (avg > 1) {
+      if (median > 1) {
         return { status: 'warn', detail: `${detail} Past the next session's open for most rows — not reliably actionable.` };
       }
       return { status: 'pass', detail };
@@ -5117,8 +5134,8 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
   {
     // AF-20261025-01: screener_score was 50.0 for every symbol from 2026-08-12 and found on 10-25.
     // A constant cannot change any ranking, so no rank metric or freshness check sees it, but it does
-    // shift every name against the Buy/Sell thresholds. Warn, not critical: the current case awaits an
-    // owner decision. reversal_score exists only in history, reached per symbol through its index.
+    // shift every name against the Buy/Sell thresholds. Warn, not critical. The owner kept the neutral
+    // screener_score of 50 on 2026-12-28, so that one value passes. reversal_score exists only in history, reached per symbol through its index.
     id: 'intraday-blend-component-stuck',
     label: 'Intraday blend component with one value across the universe',
     category: 'scoring',
@@ -5146,11 +5163,14 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
       const stuck: string[] = [];
       const varying: string[] = [];
       const unmeasured: string[] = [];
+      let kept = '';
       for (const c of ['screener', 'breakout', 'reversal']) {
         const n = Number(row?.[`${c}_n`] ?? 0);
         const distinct = Number(row?.[`${c}_d`] ?? 0);
         if (n < 50) unmeasured.push(`${c}_score`);
-        else if (distinct <= 1) stuck.push(`${c}_score is ${Number(row?.[`${c}_v`])} for all ${n} rows`);
+        else if (c === 'screener' && distinct === 1 && Number(row?.screener_v) === 50) {
+          kept = `; screener_score is 50 for all ${n} rows, kept by the owner (AF-20261025-01)`;
+        } else if (distinct <= 1) stuck.push(`${c}_score is ${Number(row?.[`${c}_v`])} for all ${n} rows`);
         else varying.push(`${c}_score ${distinct} distinct`);
       }
       const missing = unmeasured.length ? `; not measured: ${unmeasured.join(', ')}` : '';
@@ -5158,7 +5178,7 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
         return { status: 'warn', detail: `${row?.day}: ${stuck.join('; ')} -- it cannot rank anything${missing}` };
       }
       if (!varying.length) return { status: 'warn', detail: `No intraday component rows to measure${missing}` };
-      return { status: 'pass', detail: `${row?.day}: ${varying.join(', ')}${missing}` };
+      return { status: 'pass', detail: `${row?.day}: ${varying.join(', ')}${kept}${missing}` };
     },
   },
   {
@@ -5237,7 +5257,8 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
         .sort((a, b) => b.rate - a.rate);
       const detail = rates.map(x => `${x.e} ${(x.rate * 100).toFixed(0)}%`).join(', ') +
         ` of last ${dates} dates (baseline 2026-08-22: dl 39%, ml 34%, technical 18%)`;
-      const worst = rates[0];
+      let worst = rates[0];
+      let gated = '';
       const rawDates = Number(row?.raw_dates ?? 0);
       const rawMlRate = rawDates > 0 ? Number(row?.raw_collapse_ml ?? 0) / rawDates : null;
       const edgeGateEnabled = row?.edge_adjustment_enabled === true || row?.edge_adjustment_enabled === 'true';
@@ -5251,23 +5272,21 @@ export const DATA_QUALITY_CHECKS: DataQualityCheck[] = [
       }
       if (worst.e === 'ml' && worst.rate >= 0.9 && edgeGateEnabled &&
           rawDates >= 5 && rawMlRate !== null && rawMlRate < 0.75) {
-        return {
-          status: 'warn',
-          detail: `ml deliberately excluded from the blend after the live edge/calibration gate ` +
-            `shrunk it toward neutral on ${(worst.rate * 100).toFixed(0)}% of recent ranker dates; ` +
-            `the raw ML source remains dispersed (${(rawMlRate * 100).toFixed(0)}% collapsed over ` +
-            `${rawDates} dates). This is an honest no-trust state, not a dead input. ${detail}`,
-        };
+        gated = `ml deliberately excluded from the blend after the live edge/calibration gate ` +
+          `shrunk it toward neutral on ${(worst.rate * 100).toFixed(0)}% of recent ranker dates; ` +
+          `the raw ML source remains dispersed (${(rawMlRate * 100).toFixed(0)}% collapsed over ` +
+          `${rawDates} dates). This is an honest no-trust state, not a dead input. `;
+        worst = rates[1];   // judge the other engines: a held-out ml must not hide one that is dying
       }
       if (worst.rate >= 0.9) {
         return {
           status: 'fail',
-          detail: `${worst.e} dropped from the blend on ${(worst.rate * 100).toFixed(0)}% of recent ` +
+          detail: `${gated}${worst.e} dropped from the blend on ${(worst.rate * 100).toFixed(0)}% of recent ` +
             `dates — an engine collapsing this often is dying, not calibrating: ${detail}`,
         };
       }
-      if (worst.rate >= 0.75) return { status: 'warn', detail: `Engine dispersion collapse above baseline: ${detail}` };
-      return { status: 'pass', detail: `Engine dispersion collapse within baseline: ${detail}` };
+      if (worst.rate >= 0.75) return { status: 'warn', detail: `${gated}Engine dispersion collapse above baseline: ${detail}` };
+      return { status: 'pass', detail: `${gated}Engine dispersion collapse within baseline: ${detail}` };
     },
   },
 ];
@@ -5424,6 +5443,7 @@ export async function runDataQualityChecks(
   { reuseRecentPasses = false }: { reuseRecentPasses?: boolean } = {},
 ): Promise<DataQualityResult[]> {
   await ensureTable();
+  await loadDeclaredHolidays();
   const results = await mapWithConcurrency(DATA_QUALITY_CHECKS, DQ_CHECK_CONCURRENCY, async (check) => {
     const { id, label, category, critical } = check;
     const recent = recentPasses.get(id);
