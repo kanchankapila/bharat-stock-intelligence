@@ -1,7 +1,7 @@
 {
  "table": "corporate_actions",
  "purpose": "Declared corporate actions per stock (dividends, splits, bonuses, results dates, other) with their ex-date; the input to price-basis adjustment (ohlcv_adjust), outcome rescaling and event flags.",
- "grain": "(symbol, ex_date, action_type, source): one row per declared action per provider",
+ "grain": "(symbol, ex_date, action_type): one row per declared action; a second provider updates the same row",
  "category": "reference_master",
  "status": "live",
  "producers": [
@@ -16,7 +16,8 @@
  },
  "caveats": [
   "ratio is NULL on 94% of rows (dividends and ratio-less demergers/OTHER); a NULL-ratio split leaves a fake -60..-90% return unless promote_declared_seams handles it.",
-  "A shared MoneyControl code once booked one company's actions under another symbol (AF-20261118-06); judge prices by TEJ/NSE, not this table alone."
+  "A shared MoneyControl code once booked one company's actions under another symbol (AF-20261118-06); judge prices by TEJ/NSE, not this table alone.",
+  "yfinance files a bonus as SPLIT and NSE as BONUS, so one bonus can hold two rows: never multiply `ratio` over them. For the exchange's ratio use nse_ratio."
  ],
  "columns": {
   "symbol": {
@@ -45,7 +46,7 @@
    "unit": "ratio",
    "terminology": "adjustment ratio",
    "reference": null,
-   "caveat": "NULL on 94% of rows"
+   "caveat": "NULL on 94% of rows; written by the yfinance ingest, also on rows whose source says NSE_BULK"
   },
   "amount": {
    "meaning": "Cash dividend per share.",
@@ -67,6 +68,13 @@
    "terminology": "ingest time",
    "reference": null,
    "caveat": null
+  },
+  "nse_ratio": {
+   "meaning": "The exchange's own split/bonus ratio: shares held after the action per share before (1:1 bonus = 2, Rs 10 to Rs 2 split = 5, consolidation below 1).",
+   "unit": "ratio",
+   "terminology": "NSE declared ratio",
+   "reference": null,
+   "caveat": "Filled from 2026-12-28 for the last 90 days only; multiply over the rows of one ex-date. NULL for dividends, rights, demergers and preference-share bonuses"
   }
  }
 }

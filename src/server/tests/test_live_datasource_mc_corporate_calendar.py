@@ -100,7 +100,7 @@ class TestMcCorporateCalendarFetcherLiveDataSource:
         drop_throwaway_schema(admin, REAL_SCHEMA)
         acur.execute(f"CREATE SCHEMA {REAL_SCHEMA}")
         acur.execute(f"""
-            CREATE TABLE {REAL_SCHEMA}.nse_stocks (mcsymbol TEXT, symbol TEXT)
+            CREATE TABLE {REAL_SCHEMA}.nse_stocks (mcsymbol TEXT, symbol TEXT, status TEXT DEFAULT 'ACTIVE')
         """)
         acur.execute(f"""
             CREATE TABLE {REAL_SCHEMA}.corporate_actions (
@@ -169,3 +169,23 @@ class TestMcCorporateCalendarFetcherLiveDataSource:
                 os.environ.pop("USE_POSTGRES", None)
             else:
                 os.environ["USE_POSTGRES"] = orig_use_postgres
+
+    def test_nse_lookback_returns_readable_split_and_bonus_ratios(self):
+        """AF-20261113-28: the ratio that `ohlcv-nse-declared-ratio` compares our prices with. No database needed."""
+        from curl_cffi import requests as cffi_req
+
+        class Recorder:
+            rows = []
+
+            def execute(self, _sql, params):
+                self.rows.append(params)
+
+        sess = cffi_req.Session(impersonate="chrome110")
+        sess.headers.update({"Referer": "https://www.nseindia.com/"})
+        sess.get("https://www.nseindia.com/", timeout=15)
+        con = Recorder()
+        assert mcc.store_nse_ratios(con, sess, date.today()) >= 3, "NSE lists several splits or bonuses in any 90 days"
+        for symbol, ex_date, action_type, multiple in con.rows:
+            assert_looks_like_ticker(symbol, context="corporate_actions.symbol")
+            assert date.fromisoformat(ex_date) and action_type in ("BONUS", "SPLIT")
+            assert multiple and 0.005 <= multiple <= 200, f"{symbol} {ex_date}: ratio {multiple}"

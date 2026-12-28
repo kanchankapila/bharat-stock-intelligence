@@ -23,7 +23,9 @@ scId in MC response == mcsymbol in nse_stocks → resolve to symbol.
 from pydantic import BaseModel
 
 import os
+import re
 import sys
+import math
 import argparse
 import logging
 from datetime import datetime, date, timedelta
@@ -157,10 +159,63 @@ def _upsert_corporate_actions(con, events: list[dict], scid_map: dict) -> int:
 
 NSE_CA_URL = "https://www.nseindia.com/api/corporates-corporateActions?index=equities"
 
+# The `ohlcv-nse-declared-ratio` data-quality check reads the same 90 days.
+NSE_RATIO_LOOKBACK_DAYS = 90
+_NOT_EQUITY = re.compile(r"ncrps|preference|debenture|\bncd", re.IGNORECASE)
+_BONUS = re.compile(r"\bbonus\D{0,20}?(\d+)\s*:\s*(\d+)", re.IGNORECASE)
+_FACE_VALUE = re.compile(r"\bfrom\s+r[se]\.?\s*(\d*\.?\d+).*?\bto\s+r[se]\.?\s*(\d*\.?\d+)", re.IGNORECASE)
+
+
+def nse_share_multiple(subject: str) -> Optional[float]:
+    """Shares held after the action per share held before (1:1 bonus = 2, Rs 10 to Rs 2 split = 5), or None."""
+    if _NOT_EQUITY.search(subject):
+        return None
+    parts = [(int(a) + int(b)) / int(b) for a, b in _BONUS.findall(subject) if int(b)]
+    parts += [float(a) / float(b) for a, b in _FACE_VALUE.findall(subject) if float(a) and float(b)]
+    return math.prod(parts) if parts else None
+
+
+def store_nse_ratios(con, sess, today: date, dry_run: bool = False) -> int:
+    """Keep NSE's own ratio of every recent split, bonus and consolidation in corporate_actions.nse_ratio.
+
+    `ratio` belongs to the yfinance ingest, which files a bonus as a SPLIT and overwrites whatever is there, so a
+    check of our adjustments against it is a check against yfinance. The plain feed lists upcoming actions only.
+    Dividends are left out: this window would overwrite stored amounts with a first-number parse of the text."""
+    span = f"&from_date={today - timedelta(days=NSE_RATIO_LOOKBACK_DAYS):%d-%m-%Y}&to_date={today + timedelta(days=14):%d-%m-%Y}"
+    r = sess.get(NSE_CA_URL + span, timeout=20)
+    if r.status_code != 200:
+        log.warning("NSE corporate actions look-back HTTP %s", r.status_code)
+        return 0
+    stored = 0
+    for item in r.json():
+        sym, subj = (item.get("symbol") or "").strip().upper(), (item.get("subject") or "").strip()
+        is_bonus = re.search(r"\bbonus\b", subj, re.IGNORECASE)
+        if not sym or _NOT_EQUITY.search(subj) or not (is_bonus or re.search(r"split|sub-?division|consolidation", subj, re.IGNORECASE)):
+            continue
+        try:
+            ex_dt = datetime.strptime((item.get("exDate") or "").strip(), "%d-%b-%Y").date()
+        except ValueError:
+            continue
+        multiple = nse_share_multiple(subj)
+        if multiple is None:
+            log.warning("NSE split/bonus with an unreadable ratio: %s %s %r", sym, ex_dt, subj)
+        if dry_run:
+            continue
+        con.execute(
+            """
+            INSERT INTO corporate_actions (symbol, ex_date, action_type, nse_ratio, source, ingested_at)
+            VALUES (?, ?, ?, ?, 'NSE_BULK', NOW())
+            ON CONFLICT (symbol, ex_date, action_type)
+            DO UPDATE SET nse_ratio = EXCLUDED.nse_ratio, ingested_at = NOW()
+            """,
+            (sym, ex_dt.isoformat(), "BONUS" if is_bonus else "SPLIT", multiple),
+        )
+        stored += 1
+    return stored
+
 
 def _fetch_nse_corporate_actions(con, ex_div: dict, dry_run: bool = False) -> int:
     """Fetch official NSE corporate actions in 1 bulk call (0.2s) and ingest into corporate_actions."""
-    import re
     try:
         if cffi_req is not None:
             sess = cffi_req.Session(impersonate="chrome110")
@@ -214,7 +269,7 @@ def _fetch_nse_corporate_actions(con, ex_div: dict, dry_run: bool = False) -> in
                     amt = float(m.group(1))
                 except Exception:
                     pass
-        elif "bonus" in subj.lower():
+        elif "bonus" in subj.lower() and not _NOT_EQUITY.search(subj):
             action_type = "BONUS"
         elif "split" in subj.lower() or "sub-division" in subj.lower():
             action_type = "SPLIT"
@@ -237,6 +292,10 @@ def _fetch_nse_corporate_actions(con, ex_div: dict, dry_run: bool = False) -> in
             if sym not in ex_div or days < ex_div[sym]["days"]:
                 ex_div[sym] = {"days": days, "amount": amt}
 
+    try:
+        inserted += store_nse_ratios(con, sess, today, dry_run)
+    except (ValueError, OSError) as e:  # a bad payload or a dropped connection must not lose the dividends above
+        log.warning("NSE split/bonus look-back failed: %s", e)
     return inserted
 
 
