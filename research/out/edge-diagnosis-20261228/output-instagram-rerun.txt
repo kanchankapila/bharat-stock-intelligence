@@ -1,0 +1,26 @@
+sessions 4012 2010-10-01 2026-12-24 symbols 4184 eligible rows 1982696
+D1 47504 trades
+D2 5997 trades
+D3 31148 trades
+D4 12813 trades
+D5 22472 trades
+D6 10556 trades
+D7 74422 trades
+D8 31458 trades
+D9 13591 trades
+D10 75916 trades
+D11 37421 trades
+D12 3721 trades
+ id                     setup  trades   win  days   net  net_med  excess  ex_sel  ex_conf  ex_2024_26  t_month    p  random_excess  vs_random_t  intrabar_pct  excess_close_exit  holm  pass
+ D1            9/15 EMA cross   47186 31.19 18.75  1.12    -2.59   -0.12   -0.24    -0.08       -0.20    -1.01 0.84          -0.21         0.59          0.00              -0.12 False False
+ D2       Golden cross 50/200    5982 47.81 53.34  3.00    -0.44    0.25    0.20     0.27       -0.20     0.91 0.18          -0.75         0.79          0.00               0.25 False False
+ D3             44 SMA bounce   30989 35.21  8.33  0.08    -2.71   -0.47   -0.49    -0.46       -0.48    -6.65 1.00          -0.35        -2.71         89.64              -0.36 False False
+ D4    20 EMA pullback candle   12778 34.97  8.88 -0.02    -2.93   -0.44   -0.57    -0.38       -0.41    -5.55 1.00          -0.25        -2.77         89.33              -0.29 False False
+ D5           Supertrend 10,3   22332 38.57 34.12  1.52    -3.70   -0.53   -0.55    -0.52       -0.57    -3.26 1.00          -0.18        -2.13          0.00              -0.53 False False
+ D6         RSI back above 30   10397 53.45 49.80  1.84     1.66   -1.54   -1.60    -1.51       -1.60    -4.12 1.00          -0.60        -2.78          0.00              -1.54 False False
+ D7                MACD cross   73882 34.19 12.28  0.44    -2.05   -0.37   -0.43    -0.35       -0.40    -8.32 1.00          -0.49         1.61          0.00              -0.37 False False
+ D8          Bollinger bounce   31103 63.69 12.91  0.24     1.71   -0.48   -0.50    -0.47       -0.35    -6.85 1.00          -0.26        -3.79          0.00              -0.48 False False
+ D9 52-week breakout + volume   13578 36.86 20.96  1.11    -3.10   -0.04    0.10    -0.10        0.18    -0.25 0.60           0.02        -0.03          0.00              -0.04 False False
+D10       Inside bar breakout   75464 34.51  7.35 -0.08    -3.00   -0.54   -0.49    -0.56       -0.65   -16.74 1.00          -0.32        -5.61         91.05              -0.37 False False
+D11         Bullish engulfing   37156 34.29  8.50 -0.15    -3.04   -0.52   -0.52    -0.52       -0.57   -10.15 1.00          -0.29        -4.21         89.91              -0.47 False False
+D12         BTST strong close    3714 77.33  1.10  1.93     1.53    1.61    1.71     1.59        1.23    18.94 0.00          -0.31        23.02          0.00               1.61  True  True

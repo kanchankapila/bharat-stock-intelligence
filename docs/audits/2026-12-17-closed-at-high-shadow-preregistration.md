@@ -77,3 +77,9 @@ confirm an edge quickly.
 Do not change a threshold, the cost, the benchmark or the tiers after forward sessions exist: a changed rule is a new
 arm (`ProtocolDrift`, exit 2). Do not quote the in-sample table as an edge; it is the hypothesis. Do not size real
 money on this list before a PASS.
+
+## Amendment, 2026-12-28: splits on the exit day
+NSE's file keeps the raw previous close on a split or bonus day, so `D+2 open / D+2 prev_close` read a 1:1 bonus as -50% (AF-20261228-12).
+- The previous close is now multiplied by the factor recorded in `ohlcv_adjustment_factors` when that lands nearer the open. An exit-day opening jump beyond 35% with no recorded factor is unpriced.
+- This is a data correction made while the test is running, a judgement. The rule, costs and pass bar are unchanged, and so is the protocol hash.
+- Sessions already graded (2026-12-17, 18, 21, 22) stay as stored, as the frozen rule says. Two of them compare with an average that is about 0.1 point too low because of BOSCHLTD and SBCL; no entered trade was affected.

@@ -1,0 +1,23 @@
+  w = Rv[i - 251:i + 1]; mk = np.nanmean(np.where(ELv[i - 251:i + 1], w, np.nan), axis=1)
+  var = nanvar(a, axis=axis, dtype=dtype, out=out, ddof=ddof,
+  ov = (Ov[i - 62:i + 1] / PCv[i - 62:i + 1] - 1); s['H3'] = np.where(np.isfinite(ov).sum(0) >= 50, np.nanmean(ov, axis=0), np.nan)
+  s['H4'] = np.where(np.isfinite(am).sum(0) >= 50, np.nanmean(am, axis=0), np.nan)
+  near = (Lv[i] - np.nanmax(Lv[i - 251:i + 1], axis=0)) >= np.log(.98); el = ELv[i]; br = np.full(len(SEC), np.nan)
+sessions 4012 2010-10-01 2026-12-24 names 4184 gaps>5d [('2014-10-01', '2014-10-07')]
+name-days beyond -40/+40%: 0.00014
+months 181 skipped (<100 eligible) 0 median eligible 407
+universe by year {'2011': 204, '2012': 229, '2013': 199, '2014': 315, '2015': 324, '2016': 323, '2017': 419, '2018': 404, '2019': 325, '2020': 421, '2021': 617, '2022': 659, '2023': 831, '2024': 953, '2025': 932, '2026': 1053}
+voids: seam share 0.00014 (limit 0.003); months with >=100 eligible 1.000 (limit 0.90)
+H1 {'net': np.float64(0.3153), 't': np.float64(1.0927), 'n': 110, 'p': np.float64(0.1385), 'half1': np.float64(0.3509), 'half2': np.float64(0.2856), 'years_pos': 0.6, 'gross': np.float64(0.4881), 'ctl': np.float64(0.2288), 'turnover': 0.6913, 'opp_gross': np.float64(-0.5811), 'net15': np.float64(0.3844), 'net50': np.float64(0.1425), 'sharpe_excess': 0.3609, 'holm': False, 'pass': False}
+   by year {'2011': -3.27, '2012': 0.76, '2013': 0.65, '2014': -0.15, '2015': 0.75, '2016': -0.71, '2017': 1.39, '2018': 0.28, '2019': 0.76, '2020': -0.29}
+H2 {'net': np.float64(-0.339), 't': np.float64(-2.5703), 'n': 172, 'p': np.float64(0.9945), 'half1': np.float64(-0.3933), 'half2': np.float64(-0.294), 'years_pos': 0.0625, 'gross': np.float64(0.0648), 'ctl': np.float64(-0.0029), 'turnover': 1.6154, 'opp_gross': np.float64(-0.0552), 'net15': np.float64(-0.1775), 'net50': np.float64(-0.7429), 'sharpe_excess': -0.6789, 'holm': False, 'pass': False}
+   by year {'2011': nan, '2012': -0.7, '2013': -0.38, '2014': -0.26, '2015': -0.29, '2016': -0.45, '2017': -0.7, '2018': -0.13, '2019': 0.38, '2020': -0.0, '2021': -0.58, '2022': -0.47, '2023': -0.04, '2024': -0.62, '2025': -0.31, '2026': -0.79}
+H3 {'net': np.float64(-0.2937), 't': np.float64(-2.0656), 'n': 180, 'p': np.float64(0.9798), 'half1': np.float64(-0.4774), 'half2': np.float64(-0.1256), 'years_pos': 0.25, 'gross': np.float64(-0.043), 'ctl': np.float64(-0.0015), 'turnover': 1.0027, 'opp_gross': np.float64(-0.181), 'net15': np.float64(-0.1934), 'net50': np.float64(-0.5444), 'sharpe_excess': -0.5333, 'holm': False, 'pass': False}
+   by year {'2011': 1.24, '2012': -0.9, '2013': -1.56, '2014': -0.11, '2015': 0.37, '2016': -0.76, '2017': -0.19, '2018': -0.47, '2019': -0.73, '2020': 0.08, '2021': 0.43, '2022': -0.31, '2023': -0.15, '2024': -0.23, '2025': -0.01, '2026': -0.07}
+H4 {'net': np.float64(-0.5213), 't': np.float64(-3.3849), 'n': 180, 'p': np.float64(0.9996), 'half1': np.float64(-0.5137), 'half2': np.float64(-0.5282), 'years_pos': 0.25, 'gross': np.float64(0.0847), 'ctl': np.float64(-0.0718), 'turnover': 1.2121, 'opp_gross': np.float64(-0.1407), 'net15': np.float64(-0.0971), 'net50': np.float64(-0.5213), 'sharpe_excess': -0.874, 'holm': False, 'pass': False}
+   by year {'2011': -0.35, '2012': -1.31, '2013': -0.84, '2014': 0.46, '2015': 0.15, '2016': -0.55, '2017': -0.06, '2018': -1.47, '2019': -0.82, '2020': 0.06, '2021': 0.3, '2022': -0.7, '2023': -0.95, '2024': -0.35, '2025': -1.22, '2026': -0.55}
+H5 {'net': np.float32(0.8133059), 't': np.float32(3.921942), 'n': 181, 'p': np.float64(0.0001), 'half1': np.float32(0.7440968), 'half2': np.float32(0.8759584), 'years_pos': 0.875, 'gross': np.float32(1.0133058), 'ctl': np.float32(-0.004275746), 'holm': True, 'pass': True}
+   by year {'2011': 4.050000190734863, '2012': 1.3799999952316284, '2013': 0.9700000286102295, '2014': 0.9800000190734863, '2015': 1.090000033378601, '2016': 0.699999988079071, '2017': 0.8399999737739563, '2018': -1.2999999523162842, '2019': -0.9599999785423279, '2020': 1.2300000190734863, '2021': 2.0399999618530273, '2022': 1.6399999856948853, '2023': 1.2699999809265137, '2024': 0.25, '2025': 0.46000000834465027, '2026': 1.090000033378601}
+H6 {'net': np.float64(0.2461), 't': np.float64(1.1347), 'n': 70, 'p': np.float64(0.1302), 'half1': np.float64(0.4742), 'half2': np.float64(0.0045), 'years_pos': 0.8333, 'gross': np.float64(0.5782), 'ctl': np.float64(-0.1238), 'turnover': 1.3286, 'opp_gross': np.float64(-0.125), 'net15': np.float64(0.3789), 'net50': np.float64(-0.0861), 'sharpe_excess': 0.4698, 'holm': False, 'pass': False}
+   by year {'2021': 0.36, '2022': 0.2, '2023': 0.86, '2024': 0.36, '2025': 0.1, '2026': -0.54}
+H1 sanity 2021-2026 net/month 0.502 n 70
