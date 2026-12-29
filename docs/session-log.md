@@ -13605,6 +13605,7 @@ Traps: `round_to_tick` raises on NaN and inf, and the live replay could not show
 Owner said yes to both. 64 files and the 4 tests that covered only them are gone (PR 273; `git show 658ed89f:<path>` brings one back). New Saturday step `vendor-code-backfill` finds missing ET, Tickertape and MarketsMojo codes by ISIN; the dry run found 161, covering all 23 served stocks that had none.
 Trap: the ledger asked for the codes to be saved to `nse_stocks`, but seven readers in six fetcher modules opened `scripts/stocklist.json` directly, so the column would have filled and no fetcher would have changed. They now read through `stock_codes.load_stock_rows()`.
 Trap 2 (AF-20261229-05): filling blanks from a second store brings back what someone blanked on purpose. `nse_stocks` still gave BI BRITANNIA's ET code, which had been removed from the file in November. `load_stock_rows()` now refuses a code two stocks claim. Before merging two sources, count the ids the result shares.
+The wrong codes had also left another company's figures under PREMIER and SIL: 55 source rows deleted and the copies in `technical_signals` cleared (backup kept). Removing a wrong code does not remove what was already stored through it, so check the tables it fed.
 
 ## 2026-12-29 (Claude) - Flagged bars corrected, filler bars flagged (AF-20261229-02, -04)
 
