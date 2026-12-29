@@ -57,6 +57,14 @@ def test_no_bars_and_empty_prices_do_not_pass():
     assert C.problem([{**b, "close": None} for b in bars()], ROW) == "empty price"
 
 
+def test_a_session_sent_twice_is_refused():
+    """AF-20261229-03: MoneyControl sent each bar of SUNDRMBRAK 2026-12-28 twice with different volumes. The doubled total
+    passed the volume test, the save hit the primary key, and every stock after S went unchecked that morning."""
+    twice = candles(D, volume=50) + candles(D, volume=48)
+    assert C.problem(C.sessions_from(twice, "X", {D: ROW}, [])[D], ROW) == "two bars for one time"
+    assert _decide({}, lambda k, d: [], lambda k, d: twice)[0][1:3] == ("bad", None)
+
+
 def test_a_split_adjusted_day_is_scaled_back_and_only_at_the_known_factor():
     half = candles(D, scale=0.5, volume=200)
     got = C.sessions_from(half, "X", {D: ROW}, [("2026-12-23", 0.5)])[D]
