@@ -35,7 +35,7 @@ beforeAll(async () => {
     await bar(s, 1, Math.max(c, 101), Math.min(c, 99), c);   // traded in a range, then closed at the band
     if (s !== 'EBNOBAND') await band(s);
   }
-  for (let i = 1; i <= 12; i++) await dbRun(`INSERT INTO stock_ohlcv (symbol, date, open, high, low, close, volume) VALUES ('NIFTY50', ?, 1, 1, 1, 1, 1)`, [day(i)]);
+  for (let i = 1; i <= 12; i++) await dbRun(`INSERT INTO stock_ohlcv (symbol, date, open, high, low, close, volume) VALUES ('NIFTY50', ?, 1, 1, 1, 1, 1) ON CONFLICT DO NOTHING`, [day(i)]);   // edgeRouter.test.ts leaves two of these days in the shared schema
   const filed = async (s: string, category: string, ago: number) => dbRun(
     `INSERT INTO nse_corporate_announcements (seq_id, symbol, category, summary, announced_at, disseminated_at) VALUES (?, ?, ?, 'x', ?, ?)`,
     [`${s}-${ago}`, s, category, `${day(ago)}T06:00:00Z`, `${day(ago)}T06:00:00Z`]);
