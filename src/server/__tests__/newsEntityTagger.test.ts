@@ -168,3 +168,21 @@ describe('a group name alone is not the group bank (AF-20261130-04)', () => {
     expect(extractSymbolsByName(text, idx)).toEqual(expected);
   });
 });
+
+describe('the companies split out of Vedanta in June 2026 (AF-20261224-80)', () => {
+  const idx = buildAliasIndex([
+    { symbol: 'VEDL', name: 'Vedanta Limited' },
+    { symbol: 'VAML', name: 'Vedanta Aluminium Metal Limited' },
+    { symbol: 'VOGL', name: 'Vedanta Oil and Gas Limited' },
+    { symbol: 'VISL', name: 'Vedanta Iron and Steel Limited' },
+  ], NEWS_ALIAS_OVERRIDES);
+
+  it.each([
+    ['Vedanta Aluminium Buyback: Is It Worth Participating?', ['VAML']],
+    ['CFOs of Vedanta Oil & Gas and Vedanta Aluminium resign', ['VOGL', 'VAML']],
+    ['Vedanta Iron & Steel wins a mine', ['VISL']],
+    ['Vedanta declares interim dividend', ['VEDL']],
+  ])('%s', (text, expected) => {
+    expect(extractSymbolsByName(text, idx)).toEqual(expected);
+  });
+});
