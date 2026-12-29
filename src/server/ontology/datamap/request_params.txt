@@ -1,0 +1,118 @@
+# What each request parameter of a captured vendor address selects. name(s) | kind | meaning
+# Names are compared in lower case without _ - [] and without the "body:" prefix of posted fields. "host:name" is for one vendor only.
+# kind: security (another company, index or fund) - time - filter (another subset or metric) - rows - order - format - none (changes no value) - session
+# Meanings are read from names, example values and, where it was tried on 2026-12-29, from what changed in the answer. Unsure ones end in "?".
+
+# which company, index, fund
+scid,scdid,scids,scidlist | security | MoneyControl company code (`nse_stocks.mcsymbol`; RI = Reliance, BE03 = BEL). The "List" and plural forms take several, comma-separated. Some addresses also take an index ("in;NSX"), and InvestSights calls its own company number scId.
+symbol,symbolname | security | NSE symbol, or on NiftyTrader an index name in lower case (nifty, banknifty, sensex, finnifty). The wrong naming scheme gives an empty answer, not an error.
+sid,stockid | security | Company number. MarketsMojo and Trading80: `nse_stocks.stockid` (Reliance 605152). Tickertape: its own short code, `nse_stocks.tickertape_sid` (RELI).
+sids | security | Several Tickertape codes, comma-separated.
+companyid | security | Economic Times company number, `nse_stocks.companyid` (Reliance 13215).
+scripcode | security | ET Insights code: the symbol followed by the series (BELEQ).
+stockcode,selsymbol | security | Underlying of an option or future, as an NSE symbol (NIFTY).
+stockidlist | security | Trendlyne numbers of the underlyings (1887 = Nifty 50, 1898 = Bank Nifty), comma-separated.
+pk | security | Trendlyne's internal number of the company or screener in the address.
+stkname | security | Company name as MoneyControl writes it in a page address; the company code decides the answer.
+text,search | security | Free text to search company names with.
+ticker,tickers | security | US tickers or world index codes (AAPL, GSPC), comma-separated.
+instrument | security | Upstox instrument name ("NSE_INDEX|Nifty 50").
+contracts | security | Option contracts: expiry_strike_CE or PE, comma-separated.
+schemeid | security | Mutual fund scheme numbers of Economic Times.
+mfids | security | Tickertape mutual fund codes.
+pid | security | Commodity or instrument number in the MCX feed of Economic Times.
+assetids | security | Index codes of MoneyControl in the form in;SEN-II.
+planid,allplanids | security | Tickertape's own subscription plans. Not market data.
+indexid,indexids,indid,indicesid | security | MoneyControl index number (9 = Nifty 50, 4 = Sensex, 23 = Bank Nifty, 7 = Nifty 500; `index_provider_map`). "All" or "N" means every stock of the exchange.
+indiceid | security | MoneyControl index code (in;cgy).
+indice | security | MarketsMojo index number (1 = Sensex, 2 = Nifty)?
+index | filter | Index or size group the list is limited to. MoneyControl: number (7 = Nifty 500), FNO, LCAP, SMCAP. NSE: a market section (equities).
+indexcode | security | NiftyTrader index name (sensex).
+filtervalue | security | Economic Times index number (2371, 2365), or for MarketsMojo the index the list is limited to.
+id | security | MoneyControl company code (BE03), or an index number (7) in the index addresses.
+sectorid,secname,name | security | Sector number or name.
+collection | filter | MoneyControl's named stock collection (LONG_TERM_WEALTH_GENERATORS).
+groupslug | filter | Trendlyne index group in words (nifty-500).
+slug | filter | MoneyControl news section or page name.
+
+# exchange and country
+ex,exname | filter | Exchange of the price: N = NSE, B = BSE. Blank = the vendor's default.
+exchange,exchangeid,se | filter | Exchange. NiftyTrader and MarketsMojo: nse or bse. Economic Times: 50 = NSE, 47 = BSE. MarketsMojo also takes 0 and 1: 0 = NSE, 1 = BSE?
+country | filter | Country of the events or flows (India, IND).
+currencycode | format | Currency of the prices (INR).
+
+# statement basis and period
+financialtype,requesttype | filter | MoneyControl accounts basis: S = standalone (the company alone), C = consolidated (with its subsidiaries). Stated by the owner and confirmed on live answers, 2026-12-29. Never mix them; for some companies only one is current.
+frequency | time | Length of the accounting period in months: 3 = quarterly, 6 = half-yearly, 9 = nine months, 12 = annual.
+typeformat | time | quarterly or yearly accounts.
+period,range,rangetype,rangedays,duration,dur,timespan,timeframe | time | Look-back or bar length: 1D or D day, 1W or W week, M month, 6m, 1Y, 5Y, YTD, max. Accounts pages: annual or quarterly.
+resolution,interval | time | Bar length: 1, 3, 5, 15 minutes, 1D. On chart addresses with "max" or "1y" it is the look-back.
+years,weeks,days,last | time | How many years, weeks, days or periods back.
+daysahead | time | How many days forward. InvestSights: 90 gives economic events to the end of March 2027, more than the 60 its page asks for.
+daysback | time | How many days back.
+from,to,fromdate,todate,startdate,enddate,starttime,endtime,end | time | Start and end of the window. Chart addresses want seconds since 1970, date addresses a date (NSE: DD-MM-YYYY, others YYYY-MM-DD), NiftyTrader a clock time (09:15:00).
+countback | time | Number of bars back from "to". The answer follows this and ignores "from".
+date,dt,reqdate,createdat,createdtime | time | One day, or on NiftyTrader one capture time. Blank = latest.
+year,month | time | Calendar year and month.
+expiry,expirydate,expdate,selexpdate | time | Option or futures expiry date. Blank usually = nearest. An expired date gives an empty answer.
+ismonthly | filter | Only monthly expiries.
+1w | time | One-week look-back.
+
+# options
+strikeprice | filter | Strike prices, comma-separated.
+atmabove,atmbelow | rows | How many strikes above and below the current price. 0 = all.
+optiontype,insttype,instrumenttype,fut,fnotype,mtype,fnostock | filter | Contract kind: CE call, PE put, FUTSTK stock future, FUTIDX index future, OPTIDX index option; "options" or "futures"; true/false for stocks with derivatives only.
+nooflots,quantity,tradeprice,position,conditionorder,activestatus,iv,getfrom | session | Legs of an option strategy that the page's calculator prices. An input the user types, not market data.
+riskcapitalper,capitalfund,capitalrisk,high,low | session | Inputs of NiftyTrader's position-size calculator. Not market data.
+screentype | filter | Which futures and options list: short-covering, price gainers, most active contract, open-interest gainers.
+reqtype | filter | Which put-call ratio series: nse_pcr_data or bse_pcr_data.
+
+# which list, which metric
+type | filter | Which list or data set, by address: all, ed, c, d (MoneyControl page blocks), eps, revenue or net_profit (estimates), intraday, gainers. An unknown value gives HTTP 400 or 422.
+section,tab,seltab,subtabot,subtabopl,tabtype,tabname,subtype,sublevel,view,show,selpage | filter | Which block or tab of the vendor's page: sector, industry, overview, balance sheet; hps, bes, bus on the screener tabs; qoq or yoy for growth.
+referenceid | filter | Which statement MoneyControl's page block shows: income, balance-sheet, cash-flow, ratios. The answer is a page fragment, not data.
+companytype | filter | Economic Times: "equity" for a listed company. Blank gives the same answer.
+btype | filter | Economic Times: which business kind the statement layout is for; all?
+category,categoryid,categoryvalue,subcategory,cat,catid,filterby,filtertype,criteria,classify,stockgroup,grouptype,groupname | filter | Which category of stocks, funds, deals, commodities or screeners. "all" = no limit.
+event,events,corporateactions,impact | filter | Which kind of event or statement (Ratio, CashFlow, Balance); impact = importance of an economic event.
+action,trend,pattern,patterntype,crossovertype,ctype,indicatorname | filter | Which signal: buy or sell, bullish or bearish, the chart pattern, the indicator (EMA20, RSI) and its crossing.
+dealstype,dealtype,brokertype,onlysuperstars,indianonly | filter | Which deals, brokers, investors or companies: largest, by sector, insiders only, well-known investors only, Indian only.
+status | filter | IPO stage at InvestSights: upcoming, listed or closed. The page asks for upcoming only; listed gives 297 past issues with lock-in end dates.
+metric | filter | Which model: graham (value), altman (bankruptcy risk), dupont (return on equity split), ohlson (bankruptcy risk).
+universe,marketcap | filter | Company size group (LargeCap, MidCap, SmallCap).
+screenpk,scanid,screenerid,viewid | filter | Number of a saved screener or column view at Trendlyne, MoneyControl or Economic Times. The number fixes the conditions.
+query,querycondition | filter | The screener conditions themselves, in the vendor's query language.
+columns,fields,keys,project,cardlist,cards | format | Which columns or blocks to return. Trendlyne: names of the figures wanted; the owner's bulk query uses this.
+firstoperand,secondoperand,operationtype,operator,operation,fieldname,min,max,value | filter | One screener condition: the left figure, the comparison (Above, CrossedBelow, EQUALS) and the right figure or range.
+match.option | filter | Fund option, Growth or IDCW.
+match.ret1m.g | filter | Lowest one-month return kept.
+plan | filter | Mutual fund plan, Regular or Direct.
+creditrating,yeild,ipfreq | filter | Bond filters: rating, yield range (spelt this way by the vendor), interest frequency.
+excludeglobalmeltdown,excludecovidcrisis | filter | Leave the 2008 or 2020 fall out of the return statistics.
+cagrreq | format | 1 = add compound growth rates.
+apitype,statstype,functionname | filter | Which list or data set of a shared address: gainers, losers, most-active-value, new-52-week-high; getIndexData, getGiftNifty.
+sector | filter | Sector name; blank = all.
+assettype | filter | Instrument kind; I = index?
+key | filter | NSE: index or ALL for the pre-open list.
+bannertypes,types,tag,pos,listcount | none | Page furniture: banner or advert slots.
+msid | filter | Economic Times article or section number.
+cid | filter | Card number of a MarketsMojo page?
+alphabet | filter | First letter of the company name.
+url | none | Page the visitor came from.
+stocklbl | format | true = add stock labels.
+default | none | Ask for the default view.
+
+# rows and order
+limit,count,size,pagesize,innerpagesize,perpagecount,perpage | rows | How many rows. Most vendors accept more than their page asks for (InvestSights 300, Trendlyne 1000).
+page,pageno,pagenumber,curpg,start,offset | rows | Which page, or how many rows to skip. InvestSights ignores offset on the IPO list.
+sort,sortby,sortedfield,orderby,field | order | Column the rows are sorted by. With a row limit it also decides which rows come back.
+order,sortorder,sortedorder,seq,multisort.type | order | asc or desc; Tickertape 1 or -1. MoneyControl's sortBy also takes DESC.
+
+# format, version, session
+responsetype,outputtype,feedtype,classic,ajax,w | format | Form of the answer: json, pb (binary), or a page fragment (classic=true on MoneyControl widgets).
+lang,language | none | Language of labels.
+devicetype,platform | none | Kind of device (W web, A Android). No effect on 22 of 29 addresses tried; on the others only the layout or a few extra fields change.
+appversion,apiversion,version | none | Version of the vendor's app. No effect on 4 of 5 tried.
+mobile,isloader,reactscript,force,locked,pagename | none | Page or cache switches.
+callback | none | Name for a script wrapper, or a number that defeats caching. Drop both.
+client,user,token,deviceid,isanonuser | session | Visitor or session marks. Never stored here.

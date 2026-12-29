@@ -114,16 +114,17 @@ Vendors define these differently, so use the source of truth and do not mix.
 and their status is `Not collected`; 1 keys still need review. Keys were read from answers captured on 2026-11-18, so check the address again before building on it.
 `login` marks NiftyTrader addresses that answer "Unauthorized" without an account. Which source can stand in for which: `docs/data-source-options.md`.
 
-**Worth collecting: 4 addresses**
+**Worth collecting: 5 addresses**
 
 | Vendor | Address | Gives | Why |
 |---|---|---|---|
+| InvestSights | `investsights.in/api/v2/ipo/` | New issues: dates, price band, investor quotas, subscription, grey-market premium, anchor lock-in end dates | The only source here of lock-in end dates. The page asks for upcoming issues; status=listed with limit=300 gives 297 listed since May 2026. New issues trail the market when the 90-day lock-in ends (AF-20261229-18) |
 | InvestSights | `investsights.in/api/v2/market/economic-events` | Economic calendar with importance, previous, forecast and actual, up to 30 days ahead | MoneyControl lists the current day only. Wired into mc_eco_calendar_fetcher on 2026-12-29 for India and the US (AF-20261204-07) |
 | MoneyControl | `api.moneycontrol.com/mcapi/v1/quarterly-earning/balance-sheet` | Yearly balance sheet of one company, up to 23 years, standalone and consolidated | Our filings hold total assets for two years only; debt, current assets and share capital by year are stored nowhere. No filing dates: take each year as known only after its results date |
 | TejHQ | `api.tejhq.dev/v1/snapshot/nse` | Every NSE share's prices of one day in one call, with ISIN, trades and turnover | Closes equal NSE's file for all 3,036 and 3,025 shares on 28 and 29 December 2026, the same evening. Best stand-in when NSE's site refuses us |
 | Trendlyne | `trendlyne.com/equity/api/events/calendar-v2/` | Corporate events of a week for all stocks in one call: dividend, bonus, split, board meeting | Could replace the weekly read of about 2,000 stocks one by one for the same facts, and backs up NSE's filing feed for the bonus and split entry rule |
 
-**Alternate for data we hold: 145 addresses**
+**Alternate for data we hold: 146 addresses**
 
 | Vendor | Address | Gives | Why |
 |---|---|---|---|
@@ -199,51 +200,52 @@ and their status is `Not collected`; 1 keys still need review. Keys were read fr
 | NiftyTrader | `api.niftytrader.in/api/Option/trending-oi-data` | Option open interest, max pain or premium through the day | Same content as the nt_* tables and index_option_oi |
 | NiftyTrader | `api.niftytrader.in/api/Other/date-list` | Price, symbol, sector or expiry list | Reference data we hold from NSE |
 | NiftyTrader | `api.niftytrader.in/api/Other/high-low-chart-data` | New highs and lows through the day | market_breadth |
+| NiftyTrader | `api.niftytrader.in/api/Resource/derivative-summary-data` | Futures and options summary by contract | Current on www.niftytrader.in, frozen at May 2026 on api.niftytrader.in. We have the exchange file |
 | NiftyTrader | `api.niftytrader.in/api/Symbol/symbol-fut-expiry-all` | Price, symbol, sector or expiry list | Reference data we hold from NSE |
 | NiftyTrader | `api.niftytrader.in/api/Symbol/symbol-strike-price-list` | Price, symbol, sector or expiry list | Reference data we hold from NSE |
 | NiftyTrader | `api.niftytrader.in/api/Symbol/top-gainers-historical-data` | Price, symbol, sector or expiry list | Reference data we hold from NSE |
 | NiftyTrader | `mf.niftytrader.in/api/historical-data` | Price, symbol, sector or expiry list | Reference data we hold from NSE |
-| NiftyTrader | `webapi.niftytrader.in/webapi/Analysis/symbol-analysis-data` (login) | Price, symbol, sector or expiry list | Reference data we hold from NSE |
-| NiftyTrader | `webapi.niftytrader.in/webapi/Option/delta-option-chain` (login) | Option open interest, max pain or premium through the day | Same content as the nt_* tables and index_option_oi |
-| NiftyTrader | `webapi.niftytrader.in/webapi/Option/max-pain-intraday-chart` (login) | Option open interest, max pain or premium through the day | Same content as the nt_* tables and index_option_oi |
-| NiftyTrader | `webapi.niftytrader.in/webapi/Option/opt-simulator-expiry-lot-list` (login) | Option open interest, max pain or premium through the day | Same content as the nt_* tables and index_option_oi |
-| NiftyTrader | `webapi.niftytrader.in/webapi/Option/option-chain-calculator-data` (login) | Full option chain with greeks | Fourth source for the option chain |
-| NiftyTrader | `webapi.niftytrader.in/webapi/Option/option-hottest` (login) | Option open interest, max pain or premium through the day | Same content as the nt_* tables and index_option_oi |
-| NiftyTrader | `webapi.niftytrader.in/webapi/Option/option-premium-chart-data` (login) | Option open interest, max pain or premium through the day | Same content as the nt_* tables and index_option_oi |
-| NiftyTrader | `webapi.niftytrader.in/webapi/Option/trending-oi-data` (login) | Option open interest, max pain or premium through the day | Same content as the nt_* tables and index_option_oi |
-| NiftyTrader | `webapi.niftytrader.in/webapi/Option/trending-oi-data-specific` (login) | Option open interest, max pain or premium through the day | Same content as the nt_* tables and index_option_oi |
-| NiftyTrader | `webapi.niftytrader.in/webapi/Option/volatility/dashboard/arbitrage` (login) | Volatility pages: VIX rank, implied against realised volatility, skew, expected move, events | iv_features.py computes these from the NSE file. Good for checking ours |
-| NiftyTrader | `webapi.niftytrader.in/webapi/Option/volatility/dashboard/charts` (login) | Volatility pages: VIX rank, implied against realised volatility, skew, expected move, events | iv_features.py computes these from the NSE file. Good for checking ours |
-| NiftyTrader | `webapi.niftytrader.in/webapi/Option/volatility/dashboard/controls` (login) | Volatility pages: VIX rank, implied against realised volatility, skew, expected move, events | iv_features.py computes these from the NSE file. Good for checking ours |
-| NiftyTrader | `webapi.niftytrader.in/webapi/Option/volatility/dashboard/events` (login) | Volatility pages: VIX rank, implied against realised volatility, skew, expected move, events | iv_features.py computes these from the NSE file. Good for checking ours |
-| NiftyTrader | `webapi.niftytrader.in/webapi/Option/volatility/dashboard/expected-move` (login) | Volatility pages: VIX rank, implied against realised volatility, skew, expected move, events | iv_features.py computes these from the NSE file. Good for checking ours |
-| NiftyTrader | `webapi.niftytrader.in/webapi/Option/volatility/dashboard/kpi` (login) | Volatility pages: VIX rank, implied against realised volatility, skew, expected move, events | iv_features.py computes these from the NSE file. Good for checking ours |
-| NiftyTrader | `webapi.niftytrader.in/webapi/Option/volatility/dashboard/regime` (login) | Volatility pages: VIX rank, implied against realised volatility, skew, expected move, events | iv_features.py computes these from the NSE file. Good for checking ours |
-| NiftyTrader | `webapi.niftytrader.in/webapi/Option/volatility/dashboard/screener` (login) | Volatility pages: VIX rank, implied against realised volatility, skew, expected move, events | iv_features.py computes these from the NSE file. Good for checking ours |
-| NiftyTrader | `webapi.niftytrader.in/webapi/Other/ai-news-pagination` (login) | News list | Same stories as our feeds |
-| NiftyTrader | `webapi.niftytrader.in/webapi/Other/date-list` (login) | Price, symbol, sector or expiry list | Reference data we hold from NSE |
-| NiftyTrader | `webapi.niftytrader.in/webapi/Other/high-low-chart-data` (login) | New highs and lows through the day | market_breadth |
-| NiftyTrader | `webapi.niftytrader.in/webapi/Resource/ban-list` (login) | Stocks in the F&O ban, with position-limit use today and yesterday | nse_fo_ban_list comes from the exchange. The percent of the limit shows who is close to a ban |
-| NiftyTrader | `webapi.niftytrader.in/webapi/Resource/bulk-deal-data` (login) | Bulk deals by day | nse_bulk_block_deals is the exchange's own file |
-| NiftyTrader | `webapi.niftytrader.in/webapi/Resource/contrubutors-date-list` (login) | Price, symbol, sector or expiry list | Reference data we hold from NSE |
-| NiftyTrader | `webapi.niftytrader.in/webapi/Resource/fno-lot-size` (login) | Lot size of every F&O contract by month | The NSE F&O file carries it |
-| NiftyTrader | `webapi.niftytrader.in/webapi/Resource/index-contribution` (login) | Index points added or taken by each member | Can be worked out from weights and prices |
-| NiftyTrader | `webapi.niftytrader.in/webapi/Screener/industry-list` (login) | Price, symbol, sector or expiry list | Reference data we hold from NSE |
-| NiftyTrader | `webapi.niftytrader.in/webapi/Screener/screener-group-list` (login) | Price, symbol, sector or expiry list | Reference data we hold from NSE |
-| NiftyTrader | `webapi.niftytrader.in/webapi/Symbol/delta-symbol-expiry-list` (login) | Price, symbol, sector or expiry list | Reference data we hold from NSE |
-| NiftyTrader | `webapi.niftytrader.in/webapi/Symbol/future-expiry-chart-data` (login) | Price, symbol, sector or expiry list | Reference data we hold from NSE |
-| NiftyTrader | `webapi.niftytrader.in/webapi/Symbol/future-expiry-data` (login) | Price, symbol, sector or expiry list | Reference data we hold from NSE |
-| NiftyTrader | `webapi.niftytrader.in/webapi/Symbol/sector-list` (login) | Price, symbol, sector or expiry list | Reference data we hold from NSE |
-| NiftyTrader | `webapi.niftytrader.in/webapi/Symbol/sector-wise-data` (login) | Price, symbol, sector or expiry list | Reference data we hold from NSE |
-| NiftyTrader | `webapi.niftytrader.in/webapi/Symbol/stock-iv-data` (login) | Implied volatility of one symbol through the day | One call per symbol; iv_features.py computes it from the NSE file |
-| NiftyTrader | `webapi.niftytrader.in/webapi/Symbol/stock-list` (login) | Price, symbol, sector or expiry list | Reference data we hold from NSE |
-| NiftyTrader | `webapi.niftytrader.in/webapi/Symbol/symbol-ltp-chart` (login) | Price, symbol, sector or expiry list | Reference data we hold from NSE |
-| NiftyTrader | `webapi.niftytrader.in/webapi/Symbol/symbol-strike-price-list` (login) | Price, symbol, sector or expiry list | Reference data we hold from NSE |
-| NiftyTrader | `webapi.niftytrader.in/webapi/Symbol/today-prev-spot-data` (login) | Price, symbol, sector or expiry list | Reference data we hold from NSE |
-| NiftyTrader | `webapi.niftytrader.in/webapi/Symbol/trading-fno-list` (login) | Price, symbol, sector or expiry list | Reference data we hold from NSE |
-| NiftyTrader | `webapi.niftytrader.in/webapi/Symbol/trading-stock-list` (login) | Price, symbol, sector or expiry list | Reference data we hold from NSE |
-| NiftyTrader | `webapi.niftytrader.in/webapi/symbol/symbol-expiry-list` (login) | Price, symbol, sector or expiry list | Reference data we hold from NSE |
-| NiftyTrader | `webapi.niftytrader.in/webapi/usstock/global-market` (login) | Price, symbol, sector or expiry list | Reference data we hold from NSE |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Analysis/symbol-analysis-data` | Price, symbol, sector or expiry list | Reference data we hold from NSE |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Option/delta-option-chain` (empty) | Option open interest, max pain or premium through the day | Same content as the nt_* tables and index_option_oi |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Option/max-pain-intraday-chart` | Option open interest, max pain or premium through the day | Same content as the nt_* tables and index_option_oi |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Option/opt-simulator-expiry-lot-list` | Option open interest, max pain or premium through the day | Same content as the nt_* tables and index_option_oi |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Option/option-chain-calculator-data` | Full option chain with greeks | Fourth source for the option chain |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Option/option-hottest` | Option open interest, max pain or premium through the day | Same content as the nt_* tables and index_option_oi |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Option/option-premium-chart-data` (empty) | Option open interest, max pain or premium through the day | Same content as the nt_* tables and index_option_oi |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Option/trending-oi-data` (empty) | Option open interest, max pain or premium through the day | Same content as the nt_* tables and index_option_oi |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Option/trending-oi-data-specific` | Option open interest, max pain or premium through the day | Same content as the nt_* tables and index_option_oi |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Option/volatility/dashboard/arbitrage` | Volatility pages: VIX rank, implied against realised volatility, skew, expected move, events | iv_features.py computes these from the NSE file. Good for checking ours |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Option/volatility/dashboard/charts` | Volatility pages: VIX rank, implied against realised volatility, skew, expected move, events | iv_features.py computes these from the NSE file. Good for checking ours |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Option/volatility/dashboard/controls` | Volatility pages: VIX rank, implied against realised volatility, skew, expected move, events | iv_features.py computes these from the NSE file. Good for checking ours |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Option/volatility/dashboard/events` | Volatility pages: VIX rank, implied against realised volatility, skew, expected move, events | iv_features.py computes these from the NSE file. Good for checking ours |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Option/volatility/dashboard/expected-move` | Volatility pages: VIX rank, implied against realised volatility, skew, expected move, events | iv_features.py computes these from the NSE file. Good for checking ours |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Option/volatility/dashboard/kpi` | Volatility pages: VIX rank, implied against realised volatility, skew, expected move, events | iv_features.py computes these from the NSE file. Good for checking ours |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Option/volatility/dashboard/regime` | Volatility pages: VIX rank, implied against realised volatility, skew, expected move, events | iv_features.py computes these from the NSE file. Good for checking ours |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Option/volatility/dashboard/screener` | Volatility pages: VIX rank, implied against realised volatility, skew, expected move, events | iv_features.py computes these from the NSE file. Good for checking ours |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Other/ai-news-pagination` | News list | Same stories as our feeds |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Other/date-list` | Price, symbol, sector or expiry list | Reference data we hold from NSE |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Other/high-low-chart-data` | New highs and lows through the day | market_breadth |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Resource/bulk-deal-data` | Bulk deals by day | nse_bulk_block_deals is the exchange's own file |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Resource/contrubutors-date-list` | Price, symbol, sector or expiry list | Reference data we hold from NSE |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Resource/derivative-summary-data` | Futures and options summary by contract | Current on www.niftytrader.in, frozen at May 2026 on api.niftytrader.in. We have the exchange file |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Resource/fno-lot-size` | Lot size of every F&O contract by month | The NSE F&O file carries it |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Resource/index-contribution` | Index points added or taken by each member | Can be worked out from weights and prices |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Screener/industry-list` | Price, symbol, sector or expiry list | Reference data we hold from NSE |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Screener/screener-group-list` | Price, symbol, sector or expiry list | Reference data we hold from NSE |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Symbol/delta-symbol-expiry-list` | Price, symbol, sector or expiry list | Reference data we hold from NSE |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Symbol/future-expiry-chart-data` | Price, symbol, sector or expiry list | Reference data we hold from NSE |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Symbol/future-expiry-data` (empty) | Price, symbol, sector or expiry list | Reference data we hold from NSE |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Symbol/sector-list` | Price, symbol, sector or expiry list | Reference data we hold from NSE |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Symbol/sector-wise-data` | Price, symbol, sector or expiry list | Reference data we hold from NSE |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Symbol/stock-iv-data` | Implied volatility of one symbol through the day | One call per symbol; iv_features.py computes it from the NSE file |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Symbol/stock-list` | Price, symbol, sector or expiry list | Reference data we hold from NSE |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Symbol/symbol-ltp-chart` | Price, symbol, sector or expiry list | Reference data we hold from NSE |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Symbol/symbol-strike-price-list` | Price, symbol, sector or expiry list | Reference data we hold from NSE |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Symbol/today-prev-spot-data` | Price, symbol, sector or expiry list | Reference data we hold from NSE |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Symbol/trading-fno-list` | Price, symbol, sector or expiry list | Reference data we hold from NSE |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Symbol/trading-stock-list` | Price, symbol, sector or expiry list | Reference data we hold from NSE |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/symbol/symbol-expiry-list` | Price, symbol, sector or expiry list | Reference data we hold from NSE |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/usstock/global-market` | Price, symbol, sector or expiry list | Reference data we hold from NSE |
 | NiftyTrader | `www.niftytrader.in/api/resource/contributors-data` | Index points by member over a period | Can be worked out from weights and prices |
 | StockEdge | `api.stockedge.com/Api/DealsDashboardApi/GetLatestBulkDeals` | Latest bulk deals with the buyer or seller | Ten rows a page; nse_bulk_block_deals is complete |
 | StockEdge | `api.stockedge.com/Api/IPODashboardApi/GetOngoingIPOs` | Issues open now: dates, price band, shares offered | Second source for nse_ipo_calendar |
@@ -279,10 +281,10 @@ and their status is `Not collected`; 1 keys still need review. Keys were read fr
 |---|---|---|---|
 | ETNow / Economic Times | `mcxlivefeeds.indiatimes.com/mf/featuredschemes.htm` | Mutual fund lists | Not about shares |
 | ETNow / Economic Times | `mcxlivefeeds.indiatimes.com/mf/returnlatestfund.htm` | Mutual fund lists | Not about shares |
-| InvestSights | `investsights.in/api/v2/ipo/` | New issues: dates, price band, investor quotas, subscription, grey-market premium, anchor lock-in end dates | nse_ipo_calendar has neither lock-in dates nor subscription by investor group. The list holds upcoming issues only (3 on 2026-12-29), so a history has to be collected day by day |
 | InvestSights | `investsights.in/api/v2/market/digest` | Daily market summary text | Machine-written text |
 | InvestSights | `investsights.in/api/v2/market/market-risk-premium` | Equity and country risk premium by country | One number for India, changes a few times a year; for a cost-of-equity estimate on the valuation page |
 | MoneyControl | `api.moneycontrol.com/mcapi/v1/indices/fundamentals/epsdetail` | Earnings per share of an index by quarter | For the index valuation page |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Resource/ban-list` | Stocks in the F&O ban, with position-limit use today and yesterday | nse_fo_ban_list comes from the exchange. This adds the percent of the limit for about 218 stocks, so it shows who is close to a ban; the exchange publishes the same figure in its own file |
 | StockEdge | `api.stockedge.com/Api/MarketHomeDashboardApi/GetTrendingStockInsights` | Stocks with a new high or unusual activity, as text | We compute new highs |
 | Tickertape | `api.tickertape.in/screener/screens/load/{symbol}` | One saved screen with field definitions | Definitions of the vendor's ratios |
 | Tickertape | `api.tickertape.in/stocks/commentaries/{symbol}` | Vendor's short sentences on holdings, growth, valuation | Text |
@@ -290,7 +292,7 @@ and their status is `Not collected`; 1 keys still need review. Keys were read fr
 | Trendlyne | `trendlyne.com/api/next/financials/param-details/` | The vendor's definitions of its account codes | Glossary for Trendlyne codes; already used for this dictionary |
 | Trendlyne | `trendlyne.com/api/next/financials/params/` | List of account items | Glossary |
 
-**Not worth collecting: 53 addresses**
+**Not worth collecting: 51 addresses**
 
 | Vendor | Address | Gives | Why |
 |---|---|---|---|
@@ -316,19 +318,17 @@ and their status is `Not collected`; 1 keys still need review. Keys were read fr
 | MoneyControl | `api.moneycontrol.com/mcapi/v1/technicals/market-mood` | Market mood gauge | One value for the whole market |
 | NiftyTrader | `api.niftytrader.in/api/Option/option-strike-price-chart` | Option strategy builder data | Tool page of the vendor |
 | NiftyTrader | `api.niftytrader.in/api/Option/option-strike-price-comparision` | Option strategy builder data | Tool page of the vendor |
-| NiftyTrader | `api.niftytrader.in/api/Resource/derivative-summary-data` | Futures and options summary by contract | Open copy is frozen at May 2026 |
 | NiftyTrader | `api.niftytrader.in/api/Resource/gap-analysis` | Gap up and gap down lists | We compute gaps; tested, no edge |
 | NiftyTrader | `api.niftytrader.in/api/Resource/gap-analysis-date-list` | Gap up and gap down lists | We compute gaps; tested, no edge |
 | NiftyTrader | `api.niftytrader.in/api/Resource/open-analysis` | Open equals high or low lists | We compute it from prices |
 | NiftyTrader | `webapi.niftytrader.in/webapi/Alert/stock-alert-list` (login) | Price alerts of the signed-in account | Not market data |
-| NiftyTrader | `webapi.niftytrader.in/webapi/Option/option-simulator-expiry-data` (login) | Option strategy builder data | Tool page of the vendor |
-| NiftyTrader | `webapi.niftytrader.in/webapi/Option/option-simulator-future-expiry-data` (login) | Option strategy builder data | Tool page of the vendor |
-| NiftyTrader | `webapi.niftytrader.in/webapi/Option/option-strategy-expiry-list` (login) | Option strategy builder data | Tool page of the vendor |
-| NiftyTrader | `webapi.niftytrader.in/webapi/Option/option-strategy-filter` (login) | Option strategy builder data | Tool page of the vendor |
-| NiftyTrader | `webapi.niftytrader.in/webapi/Other/global-data` (login) | Site settings, broker advertisements | Not market data |
-| NiftyTrader | `webapi.niftytrader.in/webapi/Resource/derivative-summary-data` (login) | Futures and options summary by contract | Open copy is frozen at May 2026 |
-| NiftyTrader | `webapi.niftytrader.in/webapi/Resource/fibonacci-Default` (login) | Fibonacci levels | Arithmetic on two prices; no test passed |
-| NiftyTrader | `webapi.niftytrader.in/webapi/Resource/open-analysis` (login) | Open equals high or low lists | We compute it from prices |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Option/option-simulator-expiry-data` | Option strategy builder data | Tool page of the vendor |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Option/option-simulator-future-expiry-data` | Option strategy builder data | Tool page of the vendor |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Option/option-strategy-expiry-list` | Option strategy builder data | Tool page of the vendor |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Option/option-strategy-filter` | Option strategy builder data | Tool page of the vendor |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Other/global-data` | Site settings, broker advertisements | Not market data |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Resource/fibonacci-Default` | Fibonacci levels | Arithmetic on two prices; no test passed |
+| NiftyTrader | `www.niftytrader.in/api/niftytrader/Resource/open-analysis` | Open equals high or low lists | We compute it from prices |
 | StockEdge | `api.stockedge.com/Api/AlertsApi/GetRelevantListingCategories` | Dates, hours, lists or one price | Reference data we hold |
 | StockEdge | `api.stockedge.com/Api/DailyDashboardApi/GetPriceChangePeriodTypes` | Dates, hours, lists or one price | Reference data we hold |
 | StockEdge | `api.stockedge.com/Api/ExchangeDashboardApi/GetExchanges` | Dates, hours, lists or one price | Reference data we hold |

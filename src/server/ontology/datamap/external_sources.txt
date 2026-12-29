@@ -6,7 +6,7 @@ mcapi/v1/quarterly-earning/profit-loss | Yearly profit and loss account of one c
 mcapi/v1/quarterly-earning/capital-structure | Paid-up shares and capital by year | BACKUP | Paid-up capital by quarter is already in marketsmojo_financials_history. Dilution and buybacks were tested on it on 2026-12-29: no edge
 mcapi/v1/quarterly-earning/peers-comparison | Peer group with valuation and return ratios | BACKUP | Same figures as mc_pricefeed_daily and our own sector table
 getFnoOiTrends | F&O stocks with open-interest change and build-up label, several per call | BACKUP | We build this from the exchange's daily file. Useful intraday only; the labels have no edge
-investsights.in/api/v2/ipo | New issues: dates, price band, investor quotas, subscription, grey-market premium, anchor lock-in end dates | CONTEXT | nse_ipo_calendar has neither lock-in dates nor subscription by investor group. The list holds upcoming issues only (3 on 2026-12-29), so a history has to be collected day by day
+investsights.in/api/v2/ipo | New issues: dates, price band, investor quotas, subscription, grey-market premium, anchor lock-in end dates | USE | The only source here of lock-in end dates. The page asks for upcoming issues; status=listed with limit=300 gives 297 listed since May 2026. New issues trail the market when the 90-day lock-in ends (AF-20261229-18)
 IPODashboardApi/GetOngoingIPOs | Issues open now: dates, price band, shares offered | BACKUP | Second source for nse_ipo_calendar
 ipo/listed-ipos | Recent listings: issue price, listing price, return, total subscription | BACKUP | Second source for the first-day price of a new listing
 market/index-valuation | P/E, P/B, dividend yield of seven NIFTY indices since 2016 | SKIP | Dates run one session late against NSE's own file, which is free and complete
@@ -37,7 +37,7 @@ phoenix/api/options/oi/chart | Open interest by strike, max pain, put-call ratio
 GetStockLivePrice | Live price and returns | BACKUP | Three live price sources already run
 trendlyne.com/mutual-fund | Mutual fund pages | SKIP | Answered without data
 mapp/v1/stock/web/ohlc | Daily prices of one stock | SKIP | Trendlyne limits our requests; Upstox, Yahoo and MoneyControl serve prices
-ban-list | Stocks in the F&O ban, with position-limit use today and yesterday | BACKUP | nse_fo_ban_list comes from the exchange. The percent of the limit shows who is close to a ban
+ban-list | Stocks in the F&O ban, with position-limit use today and yesterday | CONTEXT | nse_fo_ban_list comes from the exchange. This adds the percent of the limit for about 218 stocks, so it shows who is close to a ban; the exchange publishes the same figure in its own file
 fno-lot-size | Lot size of every F&O contract by month | BACKUP | The NSE F&O file carries it
 index-contribution | Index points added or taken by each member | BACKUP | Can be worked out from weights and prices
 contributors-data | Index points by member over a period | BACKUP | Can be worked out from weights and prices
@@ -55,7 +55,7 @@ fibonacci | Fibonacci levels | SKIP | Arithmetic on two prices; no test passed
 stock-alert-list | Price alerts of the signed-in account | SKIP | Not market data
 Other/global-data | Site settings, broker advertisements | SKIP | Not market data
 high-low-chart-data | New highs and lows through the day | BACKUP | market_breadth
-derivative-summary-data | Futures and options summary by contract | SKIP | Open copy is frozen at May 2026
+derivative-summary-data | Futures and options summary by contract | BACKUP | Current on www.niftytrader.in, frozen at May 2026 on api.niftytrader.in. We have the exchange file
 ai-news-pagination | News list | BACKUP | Same stories as our feeds
 niftytrader.in | Price, symbol, sector or expiry list | BACKUP | Reference data we hold from NSE
 analyze.api.tickertape.in/v2/stocks/summary | Company page: ratios against the sector, holdings, dividends | BACKUP | Same figures as mc_pricefeed_daily and the filings

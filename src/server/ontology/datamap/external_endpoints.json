@@ -4749,9 +4749,9 @@
 },
 {
 "vendor": "NiftyTrader",
-"address": "https://webapi.niftytrader.in/webapi/Analysis/symbol-analysis-data",
+"address": "https://www.niftytrader.in/api/niftytrader/Analysis/symbol-analysis-data",
 "method": "GET",
-"access": "login",
+"access": "open",
 "paths": {
 "result": "number",
 "resultMessage": "string",
@@ -4800,9 +4800,9 @@
 },
 {
 "vendor": "NiftyTrader",
-"address": "https://webapi.niftytrader.in/webapi/Option/delta-option-chain",
+"address": "https://www.niftytrader.in/api/niftytrader/Option/delta-option-chain",
 "method": "GET",
-"access": "login",
+"access": "empty",
 "paths": {
 "result": "number",
 "resultMessage": "string",
@@ -4811,9 +4811,9 @@
 },
 {
 "vendor": "NiftyTrader",
-"address": "https://webapi.niftytrader.in/webapi/Option/max-pain-intraday-chart",
+"address": "https://www.niftytrader.in/api/niftytrader/Option/max-pain-intraday-chart",
 "method": "GET",
-"access": "login",
+"access": "open",
 "paths": {
 "result": "number",
 "resultMessage": "string",
@@ -4826,9 +4826,9 @@
 },
 {
 "vendor": "NiftyTrader",
-"address": "https://webapi.niftytrader.in/webapi/Option/opt-simulator-expiry-lot-list",
+"address": "https://www.niftytrader.in/api/niftytrader/Option/opt-simulator-expiry-lot-list",
 "method": "GET",
-"access": "login",
+"access": "open",
 "paths": {
 "result": "number",
 "resultMessage": "string",
@@ -4840,9 +4840,9 @@
 },
 {
 "vendor": "NiftyTrader",
-"address": "https://webapi.niftytrader.in/webapi/Option/option-chain-calculator-data",
+"address": "https://www.niftytrader.in/api/niftytrader/Option/option-chain-calculator-data",
 "method": "GET",
-"access": "login",
+"access": "open",
 "paths": {
 "result": "number",
 "resultMessage": "string",
@@ -4942,9 +4942,9 @@
 },
 {
 "vendor": "NiftyTrader",
-"address": "https://webapi.niftytrader.in/webapi/Option/option-hottest",
+"address": "https://www.niftytrader.in/api/niftytrader/Option/option-hottest",
 "method": "GET",
-"access": "login",
+"access": "open",
 "paths": {
 "result": "number",
 "resultMessage": "string",
@@ -4965,9 +4965,9 @@
 },
 {
 "vendor": "NiftyTrader",
-"address": "https://webapi.niftytrader.in/webapi/Option/option-premium-chart-data",
+"address": "https://www.niftytrader.in/api/niftytrader/Option/option-premium-chart-data",
 "method": "POST",
-"access": "login",
+"access": "empty",
 "paths": {
 "result": "number",
 "resultMessage": "string",
@@ -4976,9 +4976,9 @@
 },
 {
 "vendor": "NiftyTrader",
-"address": "https://webapi.niftytrader.in/webapi/Option/option-simulator-expiry-data",
+"address": "https://www.niftytrader.in/api/niftytrader/Option/option-simulator-expiry-data",
 "method": "POST",
-"access": "login",
+"access": "open",
 "paths": {
 "result": "number",
 "resultMessage": "string",
@@ -5022,9 +5022,9 @@
 },
 {
 "vendor": "NiftyTrader",
-"address": "https://webapi.niftytrader.in/webapi/Option/option-simulator-future-expiry-data",
+"address": "https://www.niftytrader.in/api/niftytrader/Option/option-simulator-future-expiry-data",
 "method": "POST",
-"access": "login",
+"access": "open",
 "paths": {
 "result": "number",
 "resultMessage": "string",
@@ -5056,9 +5056,9 @@
 },
 {
 "vendor": "NiftyTrader",
-"address": "https://webapi.niftytrader.in/webapi/Option/option-strategy-expiry-list",
+"address": "https://www.niftytrader.in/api/niftytrader/Option/option-strategy-expiry-list",
 "method": "GET",
-"access": "login",
+"access": "open",
 "paths": {
 "result": "number",
 "resultMessage": "string",
@@ -5070,9 +5070,9 @@
 },
 {
 "vendor": "NiftyTrader",
-"address": "https://webapi.niftytrader.in/webapi/Option/option-strategy-filter",
+"address": "https://www.niftytrader.in/api/niftytrader/Option/option-strategy-filter",
 "method": "POST",
-"access": "login",
+"access": "open",
 "paths": {
 "result": "number",
 "resultMessage": "string",
@@ -5089,9 +5089,9 @@
 },
 {
 "vendor": "NiftyTrader",
-"address": "https://webapi.niftytrader.in/webapi/Option/trending-oi-data",
+"address": "https://www.niftytrader.in/api/niftytrader/Option/trending-oi-data",
 "method": "GET",
-"access": "login",
+"access": "empty",
 "paths": {
 "result": "number",
 "resultMessage": "string",
@@ -5100,9 +5100,9 @@
 },
 {
 "vendor": "NiftyTrader",
-"address": "https://webapi.niftytrader.in/webapi/Option/trending-oi-data-specific",
+"address": "https://www.niftytrader.in/api/niftytrader/Option/trending-oi-data-specific",
 "method": "GET",
-"access": "login",
+"access": "open",
 "paths": {
 "result": "number",
 "resultMessage": "string",
@@ -5112,9 +5112,9 @@
 },
 {
 "vendor": "NiftyTrader",
-"address": "https://webapi.niftytrader.in/webapi/Option/volatility/dashboard/arbitrage",
+"address": "https://www.niftytrader.in/api/niftytrader/Option/volatility/dashboard/arbitrage",
 "method": "GET",
-"access": "login",
+"access": "open",
 "paths": {
 "result": "number",
 "resultMessage": "string",
@@ -5127,9 +5127,9 @@
 },
 {
 "vendor": "NiftyTrader",
-"address": "https://webapi.niftytrader.in/webapi/Option/volatility/dashboard/charts",
+"address": "https://www.niftytrader.in/api/niftytrader/Option/volatility/dashboard/charts",
 "method": "GET",
-"access": "login",
+"access": "open",
 "paths": {
 "result": "number",
 "resultMessage": "string",
@@ -5153,9 +5153,9 @@
 },
 {
 "vendor": "NiftyTrader",
-"address": "https://webapi.niftytrader.in/webapi/Option/volatility/dashboard/controls",
+"address": "https://www.niftytrader.in/api/niftytrader/Option/volatility/dashboard/controls",
 "method": "GET",
-"access": "login",
+"access": "open",
 "paths": {
 "result": "number",
 "resultMessage": "string",
@@ -5171,9 +5171,9 @@
 },
 {
 "vendor": "NiftyTrader",
-"address": "https://webapi.niftytrader.in/webapi/Option/volatility/dashboard/events",
+"address": "https://www.niftytrader.in/api/niftytrader/Option/volatility/dashboard/events",
 "method": "GET",
-"access": "login",
+"access": "open",
 "paths": {
 "result": "number",
 "resultMessage": "string",
@@ -5185,9 +5185,9 @@
 },
 {
 "vendor": "NiftyTrader",
-"address": "https://webapi.niftytrader.in/webapi/Option/volatility/dashboard/expected-move",
+"address": "https://www.niftytrader.in/api/niftytrader/Option/volatility/dashboard/expected-move",
 "method": "GET",
-"access": "login",
+"access": "open",
 "paths": {
 "result": "number",
 "resultMessage": "string",
@@ -5204,9 +5204,9 @@
 },
 {
 "vendor": "NiftyTrader",
-"address": "https://webapi.niftytrader.in/webapi/Option/volatility/dashboard/kpi",
+"address": "https://www.niftytrader.in/api/niftytrader/Option/volatility/dashboard/kpi",
 "method": "GET",
-"access": "login",
+"access": "open",
 "paths": {
 "result": "number",
 "resultMessage": "string",
@@ -5240,9 +5240,9 @@
 },
 {
 "vendor": "NiftyTrader",
-"address": "https://webapi.niftytrader.in/webapi/Option/volatility/dashboard/regime",
+"address": "https://www.niftytrader.in/api/niftytrader/Option/volatility/dashboard/regime",
 "method": "GET",
-"access": "login",
+"access": "open",
 "paths": {
 "result": "number",
 "resultMessage": "string",
@@ -5273,9 +5273,9 @@
 },
 {
 "vendor": "NiftyTrader",
-"address": "https://webapi.niftytrader.in/webapi/Option/volatility/dashboard/screener",
+"address": "https://www.niftytrader.in/api/niftytrader/Option/volatility/dashboard/screener",
 "method": "GET",
-"access": "login",
+"access": "open",
 "paths": {
 "result": "number",
 "resultMessage": "string",
@@ -5294,9 +5294,9 @@
 },
 {
 "vendor": "NiftyTrader",
-"address": "https://webapi.niftytrader.in/webapi/Other/ai-news-pagination",
+"address": "https://www.niftytrader.in/api/niftytrader/Other/ai-news-pagination",
 "method": "GET",
-"access": "login",
+"access": "open",
 "paths": {
 "result": "number",
 "resultMessage": "string",
@@ -5319,9 +5319,9 @@
 },
 {
 "vendor": "NiftyTrader",
-"address": "https://webapi.niftytrader.in/webapi/Other/date-list",
+"address": "https://www.niftytrader.in/api/niftytrader/Other/date-list",
 "method": "GET",
-"access": "login",
+"access": "open",
 "paths": {
 "result": "number",
 "resultMessage": "string",
@@ -5330,9 +5330,9 @@
 },
 {
 "vendor": "NiftyTrader",
-"address": "https://webapi.niftytrader.in/webapi/Other/global-data",
+"address": "https://www.niftytrader.in/api/niftytrader/Other/global-data",
 "method": "GET",
-"access": "login",
+"access": "open",
 "paths": {
 "result": "number",
 "resultMessage": "string",
@@ -5499,9 +5499,9 @@
 },
 {
 "vendor": "NiftyTrader",
-"address": "https://webapi.niftytrader.in/webapi/Other/high-low-chart-data",
+"address": "https://www.niftytrader.in/api/niftytrader/Other/high-low-chart-data",
 "method": "GET",
-"access": "login",
+"access": "open",
 "paths": {
 "result": "number",
 "resultMessage": "string",
@@ -5514,9 +5514,9 @@
 },
 {
 "vendor": "NiftyTrader",
-"address": "https://webapi.niftytrader.in/webapi/Resource/ban-list",
+"address": "https://www.niftytrader.in/api/niftytrader/Resource/ban-list",
 "method": "GET",
-"access": "login",
+"access": "open",
 "paths": {
 "result": "number",
 "resultMessage": "string",
@@ -5535,9 +5535,9 @@
 },
 {
 "vendor": "NiftyTrader",
-"address": "https://webapi.niftytrader.in/webapi/Resource/bulk-deal-data",
+"address": "https://www.niftytrader.in/api/niftytrader/Resource/bulk-deal-data",
 "method": "GET",
-"access": "login",
+"access": "open",
 "paths": {
 "result": "number",
 "resultMessage": "string",
@@ -5554,9 +5554,9 @@
 },
 {
 "vendor": "NiftyTrader",
-"address": "https://webapi.niftytrader.in/webapi/Resource/contrubutors-date-list",
+"address": "https://www.niftytrader.in/api/niftytrader/Resource/contrubutors-date-list",
 "method": "GET",
-"access": "login",
+"access": "open",
 "paths": {
 "result": "number",
 "resultMessage": "string",
@@ -5566,9 +5566,9 @@
 },
 {
 "vendor": "NiftyTrader",
-"address": "https://webapi.niftytrader.in/webapi/Resource/derivative-summary-data",
+"address": "https://www.niftytrader.in/api/niftytrader/Resource/derivative-summary-data",
 "method": "GET",
-"access": "login",
+"access": "open",
 "paths": {
 "result": "number",
 "resultMessage": "string",
@@ -5589,9 +5589,9 @@
 },
 {
 "vendor": "NiftyTrader",
-"address": "https://webapi.niftytrader.in/webapi/Resource/fibonacci-Default",
+"address": "https://www.niftytrader.in/api/niftytrader/Resource/fibonacci-Default",
 "method": "GET",
-"access": "login",
+"access": "open",
 "paths": {
 "result": "string",
 "resultMessage": "string",
@@ -5629,9 +5629,9 @@
 },
 {
 "vendor": "NiftyTrader",
-"address": "https://webapi.niftytrader.in/webapi/Resource/fno-lot-size",
+"address": "https://www.niftytrader.in/api/niftytrader/Resource/fno-lot-size",
 "method": "GET",
-"access": "login",
+"access": "open",
 "paths": {
 "result": "number",
 "resultMessage": "string",
@@ -5644,9 +5644,9 @@
 },
 {
 "vendor": "NiftyTrader",
-"address": "https://webapi.niftytrader.in/webapi/Resource/index-contribution",
+"address": "https://www.niftytrader.in/api/niftytrader/Resource/index-contribution",
 "method": "GET",
-"access": "login",
+"access": "open",
 "paths": {
 "result": "number",
 "resultMessage": "string",
@@ -5670,9 +5670,9 @@
 },
 {
 "vendor": "NiftyTrader",
-"address": "https://webapi.niftytrader.in/webapi/Resource/open-analysis",
+"address": "https://www.niftytrader.in/api/niftytrader/Resource/open-analysis",
 "method": "GET",
-"access": "login",
+"access": "open",
 "paths": {
 "result": "number",
 "resultMessage": "string",
@@ -5718,9 +5718,9 @@
 },
 {
 "vendor": "NiftyTrader",
-"address": "https://webapi.niftytrader.in/webapi/Screener/industry-list",
+"address": "https://www.niftytrader.in/api/niftytrader/Screener/industry-list",
 "method": "GET",
-"access": "login",
+"access": "open",
 "paths": {
 "result": "number",
 "resultMessage": "string",
@@ -5729,9 +5729,9 @@
 },
 {
 "vendor": "NiftyTrader",
-"address": "https://webapi.niftytrader.in/webapi/Screener/screener-group-list",
+"address": "https://www.niftytrader.in/api/niftytrader/Screener/screener-group-list",
 "method": "GET",
-"access": "login",
+"access": "open",
 "paths": {
 "result": "number",
 "resultMessage": "string",
@@ -5742,9 +5742,9 @@
 },
 {
 "vendor": "NiftyTrader",
-"address": "https://webapi.niftytrader.in/webapi/Symbol/delta-symbol-expiry-list",
+"address": "https://www.niftytrader.in/api/niftytrader/Symbol/delta-symbol-expiry-list",
 "method": "GET",
-"access": "login",
+"access": "open",
 "paths": {
 "result": "number",
 "resultMessage": "string",
@@ -5754,9 +5754,9 @@
 },
 {
 "vendor": "NiftyTrader",
-"address": "https://webapi.niftytrader.in/webapi/Symbol/future-expiry-chart-data",
+"address": "https://www.niftytrader.in/api/niftytrader/Symbol/future-expiry-chart-data",
 "method": "GET",
-"access": "login",
+"access": "open",
 "paths": {
 "result": "number",
 "resultMessage": "string",
@@ -5771,9 +5771,9 @@
 },
 {
 "vendor": "NiftyTrader",
-"address": "https://webapi.niftytrader.in/webapi/Symbol/future-expiry-data",
+"address": "https://www.niftytrader.in/api/niftytrader/Symbol/future-expiry-data",
 "method": "GET",
-"access": "login",
+"access": "empty",
 "paths": {
 "result": "number",
 "resultMessage": "string",
@@ -5782,9 +5782,9 @@
 },
 {
 "vendor": "NiftyTrader",
-"address": "https://webapi.niftytrader.in/webapi/Symbol/sector-list",
+"address": "https://www.niftytrader.in/api/niftytrader/Symbol/sector-list",
 "method": "GET",
-"access": "login",
+"access": "open",
 "paths": {
 "result": "number",
 "resultMessage": "string",
@@ -5804,9 +5804,9 @@
 },
 {
 "vendor": "NiftyTrader",
-"address": "https://webapi.niftytrader.in/webapi/Symbol/sector-wise-data",
+"address": "https://www.niftytrader.in/api/niftytrader/Symbol/sector-wise-data",
 "method": "GET",
-"access": "login",
+"access": "open",
 "paths": {
 "result": "number",
 "resultMessage": "string",
@@ -5825,9 +5825,9 @@
 },
 {
 "vendor": "NiftyTrader",
-"address": "https://webapi.niftytrader.in/webapi/Symbol/stock-iv-data",
+"address": "https://www.niftytrader.in/api/niftytrader/Symbol/stock-iv-data",
 "method": "GET",
-"access": "login",
+"access": "open",
 "paths": {
 "result": "number",
 "resultMessage": "string",
@@ -5840,9 +5840,9 @@
 },
 {
 "vendor": "NiftyTrader",
-"address": "https://webapi.niftytrader.in/webapi/Symbol/stock-list",
+"address": "https://www.niftytrader.in/api/niftytrader/Symbol/stock-list",
 "method": "GET",
-"access": "login",
+"access": "open",
 "paths": {
 "result": "number",
 "resultMessage": "string",
@@ -5862,9 +5862,9 @@
 },
 {
 "vendor": "NiftyTrader",
-"address": "https://webapi.niftytrader.in/webapi/Symbol/symbol-ltp-chart",
+"address": "https://www.niftytrader.in/api/niftytrader/Symbol/symbol-ltp-chart",
 "method": "GET",
-"access": "login",
+"access": "open",
 "paths": {
 "result": "number",
 "resultMessage": "string",
@@ -5875,9 +5875,9 @@
 },
 {
 "vendor": "NiftyTrader",
-"address": "https://webapi.niftytrader.in/webapi/Symbol/symbol-strike-price-list",
+"address": "https://www.niftytrader.in/api/niftytrader/Symbol/symbol-strike-price-list",
 "method": "GET",
-"access": "login",
+"access": "open",
 "paths": {
 "result": "number",
 "resultMessage": "string",
@@ -5886,9 +5886,9 @@
 },
 {
 "vendor": "NiftyTrader",
-"address": "https://webapi.niftytrader.in/webapi/Symbol/today-prev-spot-data",
+"address": "https://www.niftytrader.in/api/niftytrader/Symbol/today-prev-spot-data",
 "method": "GET",
-"access": "login",
+"access": "open",
 "paths": {
 "result": "number",
 "resultMessage": "string",
@@ -5932,9 +5932,9 @@
 },
 {
 "vendor": "NiftyTrader",
-"address": "https://webapi.niftytrader.in/webapi/Symbol/trading-fno-list",
+"address": "https://www.niftytrader.in/api/niftytrader/Symbol/trading-fno-list",
 "method": "GET",
-"access": "login",
+"access": "open",
 "paths": {
 "result": "number",
 "resultMessage": "string",
@@ -5947,9 +5947,9 @@
 },
 {
 "vendor": "NiftyTrader",
-"address": "https://webapi.niftytrader.in/webapi/Symbol/trading-stock-list",
+"address": "https://www.niftytrader.in/api/niftytrader/Symbol/trading-stock-list",
 "method": "GET",
-"access": "login",
+"access": "open",
 "paths": {
 "result": "number",
 "resultMessage": "string",
@@ -5964,9 +5964,9 @@
 },
 {
 "vendor": "NiftyTrader",
-"address": "https://webapi.niftytrader.in/webapi/symbol/symbol-expiry-list",
+"address": "https://www.niftytrader.in/api/niftytrader/symbol/symbol-expiry-list",
 "method": "GET",
-"access": "login",
+"access": "open",
 "paths": {
 "result": "number",
 "resultMessage": "string",
@@ -5975,9 +5975,9 @@
 },
 {
 "vendor": "NiftyTrader",
-"address": "https://webapi.niftytrader.in/webapi/usstock/global-market",
+"address": "https://www.niftytrader.in/api/niftytrader/usstock/global-market",
 "method": "GET",
-"access": "login",
+"access": "open",
 "paths": {
 "result": "number",
 "resultMessage": "string",

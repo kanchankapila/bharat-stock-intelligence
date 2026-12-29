@@ -6,9 +6,15 @@ the list with verdicts is in [datamap.md](datamap.md). Rebuild both with `script
 
 ## 1. In short
 
-- **We already hold almost everything on the list.** Of the 214 addresses not stored, 145 repeat data we have, 53 are not useful, 12 are page
-  material and 4 are worth using.
-- **A captured address is not a working one.** 50 NiftyTrader addresses answer "Unauthorized" without an account and 16 answer without data.
+- **We already hold almost everything on the list.** Of the 214 addresses not stored, 146 repeat data we have, 51 are not useful, 12 are page
+  material and 5 are worth using.
+- **A captured address is not a working one.** The lists use NiftyTrader's old host, which answers "Unauthorized". The same paths on
+  `www.niftytrader.in/api/niftytrader/` gave data for 62 of 67, the same with and without a sign-in on the 14 compared. **No new login process is needed**;
+  our server already signs in where it must (`niftytraderAuthService.ts`).
+- **The parameters decide what an address returns.** [data-source-parameters.md](data-source-parameters.md) lists all of them with the id each vendor wants and
+  what happened when the value was changed. Two of them mattered at once: standalone or consolidated accounts (section 2), and the IPO list, which has 297
+  past issues once `status` and `limit` are changed.
+- **One finding is worth acting on:** a new issue trails the market by about 2.3% in the eight sessions when its 90-day anchor lock-in ends (section 5).
 - **Better sources fixed two faults** (section 2). That is worth more than any new signal here: nothing in this project has a proven edge after costs.
 - **The load problem is Trendlyne:** about 3,700 single-stock requests a day, 129 minutes. About half can be replaced by arithmetic on our own prices (section 4).
 
@@ -18,8 +24,10 @@ the list with verdicts is in [datamap.md](datamap.md). Rebuild both with `script
 |---|---|---|
 | Index P/E, P/B, dividend yield (`index_valuation`, AF-20261229-14) | The newest row carried the P/E of the day before, P/B was cut to one decimal, holidays got made-up rows, 19 indices had no P/E, P/B or yield | NSE's own daily index file: one request for all 146 indices, in place of about 375 requests and 7.9 minutes |
 | Economic calendar (`eco_calendar`, AF-20261204-07) | MoneyControl lists only the current day, so "coming events" was always empty for India | InvestSights: two requests give 30 days ahead, on 2026-12-29 with 30 India and 250 US events |
+| Earnings surprise (`stock_earnings_beats`, AF-20261229-17) | Asked MoneyControl for standalone profit (`financialType=S`): Reliance FY26 stored as an 18.5% beat. The two bases gave different labels in 23 of 58 company-years. A model input also used a surprise 60 to 90 days before it had to be published | Both bases read, the more current one kept, consolidated on a tie: Reliance in line. About twice the companies |
 
-Both changes go live when their pull request is merged and the production folder is updated: the nightly jobs read that folder.
+All three go live when the pull request is merged and the production folder is updated: the nightly jobs read that folder. The third also needs its database
+change (`npm run migrate:up`).
 
 ## 3. Alternates for each kind of data
 
@@ -36,10 +44,10 @@ Both changes go live when their pull request is merged and the production folder
 | Cash flow by year | Economic Times (`et_cashflow_history`) | MoneyControl `cash-flow`, 12 to 16 years | no | Not compared |
 | Share capital | MarketsMojo, by quarter from 2012 | MoneyControl `capital-structure` | no | Not compared |
 | Returns, RSI, ADX, ATR | Trendlyne, one request per stock | **our own prices** | yes | See section 4 |
-| Option chain | NSE | NiftyTrader (login), Trendlyne smart options | by index or stock | Not compared here |
-| F&O ban list | NSE | NiftyTrader `ban-list` (adds the share of the limit in use) | yes | Not compared; needs login |
+| Option chain | NSE | NiftyTrader (open), Trendlyne smart options | by index or stock | Not compared here |
+| F&O ban list | NSE | NiftyTrader `ban-list` (adds the share of the limit in use) | yes | Not compared. NSE publishes the same limits in its daily `combineoi` file, back to at least January 2023 |
 | Bulk and block deals | NSE file | StockEdge, NiftyTrader (10 rows a page) | no | The exchange file is complete |
-| New issues | NSE | InvestSights `ipo` (lock-in end dates, investor quotas), StockEdge, Economic Times | yes | 3 upcoming issues listed; no history |
+| New issues | NSE | InvestSights `ipo` (lock-in end dates, investor quotas), StockEdge, Economic Times | yes | 297 listed issues since May 2026, 151 of them with lock-in end dates; the one checked by hand is 30 and 90 days from allotment |
 | Macro series | FRED and others | InvestSights `economic-indicators`, MoneyControl US bonds | yes | Not compared |
 
 Joining: use the ISIN or NSE symbol where the vendor sends one. TejHQ and Tickertape do. MoneyControl, StockEdge and Economic Times use their own ids, which must go
@@ -80,6 +88,16 @@ run once on 2013 to 2026. **Both failed:** issuers were not worse than the rest 
 costs (t 0.85, needs 1.96). So buying more balance-sheet data for this idea is not justified. Details:
 [2026-12-29-share-issuance-preregistration.md](audits/2026-12-29-share-issuance-preregistration.md).
 
+**New issues around the anchor lock-in dates, and a three-part combination.** Rules frozen first, run once on 2011 to 2026
+([details](audits/2026-12-29-ipo-lockin-and-combination-preregistration.md)):
+
+| Rule | Against the average stock | Verdict |
+|---|---|---|
+| Avoid a new issue for 8 sessions from day 83, when the 90-day lock-in ends | -2.26% (t -4.65, 327 events) | **Passed, and holds up:** issues listed before that rule existed show nothing on the same days |
+| The same at the 30-day end | -1.24% (t -2.38) | Passed, but it has faded since 2022 |
+| Buy a new issue around day 34, hold 20 sessions | +2.94% net (t 3.80) | Passed, but only half the events win and a few large gains make the average. Forward test, not a buy rule |
+| Momentum, profit growth and low volatility together, monthly | +0.24% a month net (t 1.23) | **Failed**, and below momentum alone |
+
 ### Ranked uses
 
 | # | Use | Data | Why it is worth it | State |
@@ -89,9 +107,25 @@ costs (t 0.85, needs 1.96). So buying more balance-sheet data for this idea is n
 | 3 | Show the coming RBI, inflation and Fed dates beside a plan | `eco_calendar` | A gap on such a day can jump over a stop. Explains risk; predicts no direction | the Macro page lists 7 days ahead and fills once the change is live; plans do not show it yet |
 | 4 | Stop distance and size from expected movement | `breakout_score`, ATR, India VIX | `breakout_score` orders the size of the next move (t 8.5) but not its direction | forward test running on sizes (AF-20261111-02); not used for stops |
 | 5 | Limit the order size to what the market can take | `orderflow_minute`, `nse_orderbook_depth` | The assumed spread was confirmed (1.2 to 2.5 bps one way). The effect of a larger order can be worked out from the five stored price levels | order books from 3 Dec, order flow from 21 Dec; look again in March 2027 |
-| 6 | Warn when a stock is close to an F&O ban | NiftyTrader `ban-list` | In a ban only closing trades are allowed in its futures and options. Little effect on cash shares | needs a login; low value |
+| 6 | Warn when a stock is close to an F&O ban | NSE `combineoi` file, or NiftyTrader `ban-list` | In a ban only closing trades are allowed in its futures and options. Little effect on cash shares | open to build; low value for cash shares |
 | 7 | F-score and asset growth | MoneyControl `balance-sheet` with NSE result dates | The two best-known quality tests we have never been able to run | about 1,000 requests once; low odds, judging by the quality and cash-flow tests that failed |
-| 8 | Caution before an anchor lock-in ends | InvestSights `ipo` | Large holders may sell from that day | no history: collect for a year, then test |
+| 8 | Do not enter a new issue while its 90-day lock-in ends | InvestSights `ipo` dates | -2.3% in eight sessions, about as strong as the bonus warning | no published Buy has fallen in the window yet, because a company joins our list after 60 sessions; add the warning when the first ones do. Forward test verdict 2028-07-31 |
+
+### Extra data most likely to give an edge
+The two warnings that held up here, bonus announcements and lock-in ends, share one thing: **a dated event, public in advance or at once, that makes people trade.**
+More opinions about price have never helped. So, in order:
+
+| # | Data | Why it could work | Where, and what we have |
+|---|---|---|---|
+| 1 | Anchor allotment: who, how many shares, lock-in dates | Size of the coming sale against daily volume should separate the large falls from the small | Dates: InvestSights since May 2026. Sizes: the allotment filing. Neither is stored |
+| 2 | Other dated selling: 6-month lock-in of pre-IPO holders, lock-ins of institutional and preferential placements, offers for sale | Same mechanism, larger holdings | Exchange filings and offer documents. Not stored as dates |
+| 3 | Index additions and removals (Nifty, MSCI, FTSE), with announcement and effective dates | Index funds must trade on a known day | Press releases of the index companies. We store today's membership only |
+| 4 | Position limit in use per stock (`combineoi`) | Shows where futures positions must be cut | NSE, free, at least from January 2023. We store the ban list only |
+| 5 | Entry to and exit from surveillance stages (ASM, GSM, trade-to-trade) and price-band changes | Margin and trading rules change overnight | NSE's daily `REG1_IND` file works; the one from April 2024 was gone, so history must be collected from now. Our flags start on 2026-06-30 |
+| 6 | Analyst estimates as they stood on each day | Revisions can only be tested with dated copies | Being collected; do not stop |
+| 7 | Your own orders: time, price asked, price filled | The one cost no vendor can tell us | The broker's trade report is enough |
+
+None of these is an edge until it passes a test. Items 3 and 4 can be tested soonest because their history is public.
 
 ### Do not spend time on
 Vendor scores and moods (InvestSights psychology and momentum, MarketsMojo calls), chart-pattern and gap lists, seasonality, grey-market premium,

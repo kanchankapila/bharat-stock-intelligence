@@ -197,6 +197,12 @@ test would have caught neither; only hitting the real endpoint did.
 
 Indices use a separate `indexData` array in `src/server/stockMapping.ts` with `{ symbol, name, id }` tuples. Provider IDs for indices (e.g., MoneyControl `id` field) are stored there, not in `StockMapping`. Follow the same lookup-first pattern via `getIndexMapping(query)` before calling any index API.
 
+## The parameters are part of the source (2026-12-29, AF-20261229-17)
+
+A captured address carries one page's choice of parameters. Look each one up in `docs/data-source-parameters.md` and try another value before judging a source
+or storing its answer. MoneyControl's `financialType` and `requestType`: S = standalone, C = consolidated (owner). Some companies have only one of the two, or an old
+copy of the other: keep the one with the newer period and store which it was. A value from the wrong id scheme gives an empty answer, not an error.
+
 ## Composite primary keys for provider-issued ids
 
 - **Any table keyed on an ID a third-party provider issues must include the provider as part of the primary key — never a bare provider-issued integer/string alone.** MoneyControl, Trendlyne, ETnow, and et_marketstats each hand out their own small-integer/opaque `scan_id`/`screener_id`/`screenpk` independently, and their ranges overlap in practice (confirmed collisions, not theoretical). This exact bug — a bare `scan_id`/`screener_id` PK letting one provider's row silently overwrite or misclassify another's — was fixed three separate times in 48 hours (2026-08-03–05: `screener_master`, `screener_reliability`, `screener_performance_v2`, each its own migration to a composite `(source, id)` key) before this rule was written down. The later recurrence in `screener_appearances` (AF-20261120-06) also omitted source from exit/return updates, performance aggregates and UI detail lookup: preserve provider identity through every writer and reader, not just the table key. Before adding a new table that stores any screener/scanner/deal/rating id from an external source, ask: does more than one provider issue this kind of id independently? If yes, the PK is `(source, provider_id)`, not `provider_id` alone — don't wait for a fourth occurrence to discover this.

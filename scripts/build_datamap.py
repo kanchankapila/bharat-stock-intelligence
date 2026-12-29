@@ -541,6 +541,29 @@ def verify_external(rows: list[dict], ends: list[dict]) -> list[str]:
             + [f"empty {f}: {r[FIELDS[1]]}" for r in rows for f in FIELDS if not str(r[f]).strip()])
 
 
+def request_params() -> tuple[dict, dict]:
+    """({plain name: (kind, meaning)}, {address: its parameters}) of the captured vendor addresses."""
+    known = {}
+    for line in (DATAMAP / "request_params.txt").read_text(encoding="utf-8").splitlines():
+        if line.strip() and not line.startswith("#"):
+            names, kind, meaning = (x.strip() for x in line.split(" | ", 2))
+            for name in names.split(","):
+                if name in known:
+                    raise SystemExit(f"request_params.txt: {name} twice")
+                known[name] = (kind, meaning)
+    return known, json.loads((DATAMAP / "request_examples.json").read_text(encoding="utf-8"))
+
+
+def param_name(name: str, known: dict) -> str:
+    plain = re.sub(r"[_\-\[\]]", "", name.removeprefix("body:").lower()) or "callback"
+    return plain if plain in known else plain.split(".")[-1]
+
+
+def verify_params(known: dict, ends: dict) -> list[str]:
+    gone = {n: a for a, e in ends.items() for n in e["params"] if param_name(n, known) not in known}
+    return [f"{a}: parameter {n} has no meaning in request_params.txt" for n, a in gone.items()]
+
+
 def needs_review(r: dict) -> bool:
     return any(UNMAPPED in str(v) for v in r.values())
 
@@ -592,7 +615,11 @@ def main():
             w = csv.DictWriter(fh, FIELDS)
             w.writeheader()
             w.writerows(rows + ext)
-        from datamap_page import page
+        from datamap_page import page, params_page
+        known, asks = request_params()
+        bad += verify_params(known, asks)
+        if not verify_params(known, asks):
+            (ROOT / "docs/data-source-parameters.md").write_text(params_page(known, asks, lambda n: param_name(n, known)), encoding="utf-8", newline="\n")
         MD_OUT.write_text(page(rows, info, over, sections("unused_leads.txt"), cache, FIELDS, UNMAPPED, (ACTIVE, UNUSED, DEPRECATED, ORPHANED), ext, ends, VERDICTS), encoding="utf-8", newline="\n")
     print(f"{len(rows)} rows, {sum(map(needs_review, rows))} need review; {len(ext)} keys not collected, {sum(map(needs_review, ext))} need review; {len(bad)} problems")
     print("\n".join(bad[:40]))
