@@ -1146,3 +1146,7 @@ To find any field, search `docs/data_dictionary.csv` (local) or `docs/datamap.md
 
 `stock_fundamentals`/`quant_scores`: return_on_equity, margins and growth are fractions, debt_to_equity is a percent, market_cap is rupees. `nse_filing_financials` money is Rs crore whatever `unit_scale` says. `iv_hv_ratio` is now ATM IV over 20-day volatility (about 0.75).
 `planGuard.fetchEntryBlocks` is the one place that decides "do not enter"; add a new entry rule there. The ensemble scores the new `iv_hv_ratio` with old weights until the retrain of 2027-01-03; it is out of the published blend.
+
+## 2026-12-29 (Claude) - vendor source review
+
+Before proposing a new vendor address, search `src/server/ontology/datamap/external_sources.txt` for its verdict. `Equity Capital` in `marketsmojo_financials_history` is rupee capital: splits do not move it, bonus issues do. The price pickle for long studies needs the system Python 3.11 (pyarrow), not the venv.

@@ -5,6 +5,7 @@ fetchers.
 """
 import os
 import sys
+from datetime import date
 
 import pytest
 
@@ -63,3 +64,9 @@ class TestMcEcoCalendarFetcherLiveDataSource:
             assert symbol in ("HIGH_IMPACT_EVENTS_3D", "INDIA_EVENTS_7D", "CRITICAL_EVENTS_1D")
             assert_numeric_and_finite(close, context=f"macro_asset_prices.{symbol}")
         assert high3 >= 0 and india7 >= 0 and crit1 >= 0
+
+    def test_investsights_lists_coming_india_events(self):
+        """MoneyControl stops at today; the InvestSights leg must reach beyond it (AF-20261204-07)."""
+        rows = mec.future_rows(mec.fetch_future_events())
+        today = date.today().isoformat()
+        assert any(r[3] == "IND" and r[1] > today for r in rows), "no India event after today"

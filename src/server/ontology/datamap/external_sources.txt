@@ -1,0 +1,108 @@
+# What each address in external_endpoints.json gives and what it is worth here, read by scripts/build_datamap.py. First match wins.
+# part of the address | what it gives | verdict: USE (best candidates), BACKUP (same data as a source we run), CONTEXT (page material only), SKIP | reason
+mcapi/v1/quarterly-earning/balance-sheet | Yearly balance sheet of one company, up to 23 years, standalone and consolidated | USE | Our filings hold total assets for two years only; debt, current assets and share capital by year are stored nowhere. No filing dates: take each year as known only after its results date
+mcapi/v1/quarterly-earning/cash-flow | Yearly cash flow of one company, 12 to 16 years | BACKUP | et_cashflow_history holds the yearly cash flow; this checks it and may reach further back
+mcapi/v1/quarterly-earning/profit-loss | Yearly profit and loss account of one company with growth of each line | BACKUP | marketsmojo_financials_history has the lines by quarter since 2012
+mcapi/v1/quarterly-earning/capital-structure | Paid-up shares and capital by year | BACKUP | Paid-up capital by quarter is already in marketsmojo_financials_history. Dilution and buybacks were tested on it on 2026-12-29: no edge
+mcapi/v1/quarterly-earning/peers-comparison | Peer group with valuation and return ratios | BACKUP | Same figures as mc_pricefeed_daily and our own sector table
+getFnoOiTrends | F&O stocks with open-interest change and build-up label, several per call | BACKUP | We build this from the exchange's daily file. Useful intraday only; the labels have no edge
+investsights.in/api/v2/ipo | New issues: dates, price band, investor quotas, subscription, grey-market premium, anchor lock-in end dates | CONTEXT | nse_ipo_calendar has neither lock-in dates nor subscription by investor group. The list holds upcoming issues only (3 on 2026-12-29), so a history has to be collected day by day
+IPODashboardApi/GetOngoingIPOs | Issues open now: dates, price band, shares offered | BACKUP | Second source for nse_ipo_calendar
+ipo/listed-ipos | Recent listings: issue price, listing price, return, total subscription | BACKUP | Second source for the first-day price of a new listing
+market/index-valuation | P/E, P/B, dividend yield of seven NIFTY indices since 2016 | SKIP | Dates run one session late against NSE's own file, which is free and complete
+market/economic-events | Economic calendar with importance, previous, forecast and actual, up to 30 days ahead | USE | MoneyControl lists the current day only. Wired into mc_eco_calendar_fetcher on 2026-12-29 for India and the US (AF-20261204-07)
+market/economic-indicators | US series (inflation, jobs, rates) and India repo rate, inflation, GDP growth, 10-year yield | BACKUP | macro_indicators holds these from FRED and others
+market/market-risk-premium | Equity and country risk premium by country | CONTEXT | One number for India, changes a few times a year; for a cost-of-equity estimate on the valuation page
+market/earnings-season | Results declared this season, beats and misses, by sector | BACKUP | Our calendar and eps_surprise hold it; 74% of the companies had no estimate
+market/fmp-dividends | Upcoming dividends | SKIP | Empty on 2026-12-29
+market/sector-rotation | Sector returns, relative strength quadrant, top members | BACKUP | sector_rrg_history already takes the vendor's rotation graph
+market/psychology | One market mood score a day with five components | SKIP | One value for the whole market, vendor's own mix
+market/market-momentum | One market momentum score a day | SKIP | We compute breadth and share above averages from our own prices
+market/commodities | Gold, silver, oil and metals prices | BACKUP | mc_global_snapshot holds them
+market/digest | Daily market summary text | CONTEXT | Machine-written text
+market-pulse | Vendor's news feed and its counts | BACKUP | investsights_announcement_intel already stores the items that matter
+api/v2/news | News list | BACKUP | Same stories as our news feeds
+investors/ | Holdings of one known investor | BACKUP | equisense_big_bulls and the shareholding filings
+consistency/leaderboard | Companies whose management met or missed its own guidance | BACKUP | equisense_concalls.guidance_delivery holds the same idea per company
+content/stock-of-the-day | One featured stock | SKIP | Promotion
+investsights.in/api/v2/market/ | Prices, returns, movers or lists by the vendor | BACKUP | We compute these from NSE prices
+investsights.in/api/v2/fundamentals/ | Live quote, pivots, averages, intraday VWAP | SKIP | Answered without data on 2026-12-29
+events/calendar-v2 | Corporate events of a week for all stocks in one call: dividend, bonus, split, board meeting | USE | Could replace the weekly read of about 2,000 stocks one by one for the same facts, and backs up NSE's filing feed for the bonus and split entry rule
+upcoming/events/flatdata | Upcoming events of F&O stocks | BACKUP | Same content as the events calendar
+financials/param-details | The vendor's definitions of its account codes | CONTEXT | Glossary for Trendlyne codes; already used for this dictionary
+financials/params | List of account items | CONTEXT | Glossary
+annual-results | Quarterly and yearly accounts with ratios of one company | BACKUP | Same statements as the NSE filings and marketsmojo_financials_history. Trendlyne limits our requests, so do not add more
+phoenix/api/dashboard/all | F&O home page: index breadth, FII and DII, most active contracts, position-limit use | BACKUP | Our NSE files hold the same
+phoenix/api/options/oi/chart | Open interest by strike, max pain, put-call ratio, one contract's greeks | BACKUP | Third source for the option chain
+GetStockLivePrice | Live price and returns | BACKUP | Three live price sources already run
+trendlyne.com/mutual-fund | Mutual fund pages | SKIP | Answered without data
+mapp/v1/stock/web/ohlc | Daily prices of one stock | SKIP | Trendlyne limits our requests; Upstox, Yahoo and MoneyControl serve prices
+ban-list | Stocks in the F&O ban, with position-limit use today and yesterday | BACKUP | nse_fo_ban_list comes from the exchange. The percent of the limit shows who is close to a ban
+fno-lot-size | Lot size of every F&O contract by month | BACKUP | The NSE F&O file carries it
+index-contribution | Index points added or taken by each member | BACKUP | Can be worked out from weights and prices
+contributors-data | Index points by member over a period | BACKUP | Can be worked out from weights and prices
+volatility/dashboard | Volatility pages: VIX rank, implied against realised volatility, skew, expected move, events | BACKUP | iv_features.py computes these from the NSE file. Good for checking ours
+option-chain-calculator-data | Full option chain with greeks | BACKUP | Fourth source for the option chain
+greeks | Greeks by strike through the day | BACKUP | nt_* tables already store the index greeks
+Option/option-s | Option strategy builder data | SKIP | Tool page of the vendor
+/Option/ | Option open interest, max pain or premium through the day | BACKUP | Same content as the nt_* tables and index_option_oi
+Symbol/stock-iv-data | Implied volatility of one symbol through the day | BACKUP | One call per symbol; iv_features.py computes it from the NSE file
+bulk-deal-data | Bulk deals by day | BACKUP | nse_bulk_block_deals is the exchange's own file
+GetLatestBulkDeals | Latest bulk deals with the buyer or seller | BACKUP | Ten rows a page; nse_bulk_block_deals is complete
+Resource/gap-analysis | Gap up and gap down lists | SKIP | We compute gaps; tested, no edge
+open-analysis | Open equals high or low lists | SKIP | We compute it from prices
+fibonacci | Fibonacci levels | SKIP | Arithmetic on two prices; no test passed
+stock-alert-list | Price alerts of the signed-in account | SKIP | Not market data
+Other/global-data | Site settings, broker advertisements | SKIP | Not market data
+high-low-chart-data | New highs and lows through the day | BACKUP | market_breadth
+derivative-summary-data | Futures and options summary by contract | SKIP | Open copy is frozen at May 2026
+ai-news-pagination | News list | BACKUP | Same stories as our feeds
+niftytrader.in | Price, symbol, sector or expiry list | BACKUP | Reference data we hold from NSE
+analyze.api.tickertape.in/v2/stocks/summary | Company page: ratios against the sector, holdings, dividends | BACKUP | Same figures as mc_pricefeed_daily and the filings
+stocks/info | Company profile with ratios and labels | BACKUP | Same figures as mc_pricefeed_daily
+stocks/commentaries | Vendor's short sentences on holdings, growth, valuation | CONTEXT | Text
+stocks/reco | Share of analysts with a buy call | SKIP | Empty on 2026-12-29 for the tested stock
+screener/screens/load | One saved screen with field definitions | CONTEXT | Definitions of the vendor's ratios
+mf-screener/query | Mutual fund table: size, returns, risk | CONTEXT | Not about shares
+gold.api | Gold price with tax | SKIP | mc_global_snapshot holds gold
+gms-api.tickertape.in | US and world quotes and market hours | BACKUP | mc_global_snapshot and Yahoo
+tickertape.in | Quotes, charts, peers or events | BACKUP | We hold these from NSE and MoneyControl
+v1/snapshot/nse | Every NSE share's prices of one day in one call, with ISIN, trades and turnover | USE | Closes equal NSE's file for all 3,036 and 3,025 shares on 28 and 29 December 2026, the same evening. Best stand-in when NSE's site refuses us
+v1/ohlcv/nse | Daily prices of one stock with trades | BACKUP | Already used to settle price disputes
+marketsmojo.com/Stocks_Returnanalysis | Returns against the index over many periods, beta | BACKUP | We compute these
+marketsmojo.com | Peers or search | BACKUP | Reference data
+trading80.com | Chart of a call alert | SKIP | Picture data
+GetSectorPeerList | Members of a sector with price and valuation | BACKUP | Our sector table
+GetLatestFIIAndMainIndices | FII and DII flow beside the index | BACKUP | fii_dii_flow
+GetTrendingStockInsights | Stocks with a new high or unusual activity, as text | CONTEXT | We compute new highs
+GetTechnicalIndicators | Indicators of one stock | BACKUP | We compute these
+stockedge.com | Dates, hours, lists or one price | SKIP | Reference data we hold
+viewandrecofeed | Broker views of the day as news stories | BACKUP | mc_broker_reco and et_calls hold the calls as fields
+marketband | Index, gold and currency ticker | BACKUP | Live index sources already run. Not price bands, in spite of the name
+markets_nse.json | ET home page: movers, 52-week lists, corporate actions, currencies | BACKUP | One call, but only 5 rows a list
+markets_bse.json | ET home page for BSE | BACKUP | One call, but only 5 rows a list
+chartpatterns/scanner | Chart patterns with breakout volume | SKIP | Stock names are hidden without a paid login; the same family was tested and failed
+getPriceBehaviourData | Share of up and down days since 2005 | SKIP | Vendor's count without costs; we can compute it
+getTechnical | Past crossings of an indicator and the move after | SKIP | No costs, no universe; crossings were tested and failed
+getRSI | RSI list | BACKUP | We compute RSI
+technicalscreener | Technical lists | BACKUP | ET screeners already run
+ratioperformance | Ratios of one company | BACKUP | Same figures as mc_pricefeed_daily
+corporateannounce | Company announcements | BACKUP | nse_corporate_announcements is the exchange's own
+ET_Forex | Currency list | SKIP | Reference
+etpwaapi | Article search | SKIP | News search
+/mf/ | Mutual fund lists | CONTEXT | Not about shares
+indiatimes.com | Index, sector or company lists, or articles | BACKUP | ET lists already run
+pricefeed/usMarket/bond | US 10-year yield with its changes | BACKUP | macro_indicators holds it from FRED
+stock/market-depth | Best five buy and sell orders of one stock | BACKUP | nse_orderbook_depth is the exchange's own
+seasonality-analysis | Average same-month return by stock | SKIP | Tested: no edge
+fundamentals/epsdetail | Earnings per share of an index by quarter | CONTEXT | For the index valuation page
+technicals/market-mood | Market mood gauge | SKIP | One value for the whole market
+quarterly_results_responsive | Quarterly results, banks included, with bad loans | BACKUP | The NSE filings; bank fields are useful for checking
+yearly_results_responsive | Yearly results | BACKUP | The NSE filings
+earnings/result-calendar | Number of results by day | BACKUP | Our earnings calendar
+check-forecast | Whether MoneyControl has a forecast for the stock | SKIP | Asking first would cost more requests than it saves: 84% of our stocks have a forecast
+moneycontrol.com | Page, search or list data | BACKUP | Reference data we hold
+api/screener/trending | Technical events of the day | BACKUP | We compute these
+api/screener/sectors | Sector names | BACKUP | Reference
+insight/index-levels | Index closes | BACKUP | NSE's own file
+marketWatchApi | NSE market watch page | SKIP | Answered without data

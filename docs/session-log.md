@@ -13641,3 +13641,10 @@ Tested once, registered first: cash behind the profit in the week after results.
 Corrected in code and in stored rows: futures open interest (`bharat_alpha`, feature set fs2), owner profit filed as 0, net bad loans, implied over realised volatility, doubled share-holding quarters, a sector mean that one bad value could move.
 Corrected on pages: return on equity and market value units, the "Min ROE %" filter, and the debt figure in the AI prompt. These wait for a server restart and a web release.
 Trap: the same column was scaled correctly on five pages and wrongly on three. When a unit is wrong once, search every reader of the column.
+
+## 2026-12-29 (Claude) - vendor addresses reviewed, two better sources, share issuance tested (AF-20261229-14 to -16, AF-20261204-07)
+
+The owner's three lists hold 1,085 captured addresses. 214 market addresses are not stored; 145 of them repeat data we have, 4 are worth using. Every key is explained in the data dictionary (rows "Not collected"); choice of sources, load and ranked uses are in `docs/data-source-options.md`.
+Fixed: index P/E now comes from NSE's own file, not a day late; the economic calendar gets future dates from InvestSights; stock page ratios fall back to our own table when Trade Brains refuses. All three wait for the merge.
+Tested once, registered first: companies that issue shares, and buybacks. Both fail.
+Trap: a "working" address list made from HTTP 200 answers counts refusals: every `webapi.niftytrader.in` address answers 200 with "Unauthorized".

@@ -36,3 +36,16 @@ H1 at 10% and 20%, without financial companies, at Rs 50 crore, and against non-
 
 ## What a result means
 H1 passing earns a forward check as an "avoid" note, never a ranker weight. A fail is recorded and not rerun with another threshold.
+
+## Result (run once, 2026-12-29; `research/out/share-issuance-20261229/output.txt`)
+
+| Monthly excess over the average eligible name | All | To 2019 | From 2020 | Frozen outcome |
+|---|---|---|---|---|
+| H1, avoid issuers (141 months, about 50 names) | +0.07% (t 0.32), wrong sign | -0.23% (t -0.62) | +0.28% (t 1.13) | **FAIL** |
+| H2, buy after buybacks, after costs (104 months, about 16 names) | +0.22% (t 0.85) | +0.46% (t 0.66) | +0.16% (t 0.57) | **FAIL** |
+
+Issuers against non-issuers of the same momentum: +0.03% (t 0.13). At 10% and 20% issue growth the sign is as expected but far from the bar (-0.24%,
+t -0.98; -0.29%, t -1.03). The random group: -0.04%.
+
+The coverage counts were seen before the run (names by year, no returns). One crash came before any return was computed: the first three months had no
+eligible name; such months are now skipped, which the ten-name rule already implied. No other rule changed.

@@ -1,0 +1,453 @@
+# Meanings of keys in payloads we do NOT collect (external_endpoints.json), read by scripts/build_datamap.py.
+# Same format as json_meanings.txt, which is tried after this file. A scope is an endpoint (ext:<part of its address>) or a vendor.
+[ext:investsights.in/api/v2/ipo/]
+board | Which board the issue lists on: mainboard or SME | text | ipo | SME issues have large lots and thin trading
+lifecycle,status | Stage of the issue: upcoming, open, closed, listed | text | ipo
+dataflags,drhpextractionstatus,drhpextractedat,drhpextractionquality,schemajson | How well the vendor's program read the prospectus | text | meta | Machine-read figures; check them against the prospectus
+stocksymbol | NSE symbol once the share is listed | text | id | Empty before listing
+headquarters,website,incorporationyear,employeecount | Company description from the prospectus | text | ref
+issueopendate,issueclosedate | First or last day to apply | date | time
+listingdate,schedule.allotmentdate,schedule.refunddate,schedule.sharecreditdate,schedule.upimandatedeadline,schedule.mandateenddate | Step in the issue timetable: allotment, refund, credit of shares, payment mandate or listing | date | ipo | Expected dates can move
+schedule.lockinanchor50date | Day the lock-in ends for half of the anchor investors' shares (30 days after allotment) | date | ipo | Those holders may sell from this day
+schedule.lockinanchorremdate | Day the lock-in ends for the rest of the anchor investors' shares (90 days after allotment) | date | ipo | Those holders may sell from this day
+priceband | Lowest and highest issue price, as text | INR | ipo
+issuesize,issuesizecr,freshissuesize,ofssize | Size of the issue: total, new money for the company, or sale by existing holders (OFS) | INR crore | ipo
+issuetype | Fresh issue, offer for sale or both | text | ipo
+retailquota,qibquota,niiquota,employeequota | Share of the issue reserved for retail, institutions (QIB), large individuals (NII) or employees | % | ipo
+financials.ebitda | EBITDA of each year in the prospectus | INR crore | fin
+financials.revenuecagr,financials.patcagr | Yearly compound growth of revenue or profit over the prospectus years | % | growth
+/marketcappostissue|epspostissue|sharespostissue/ | Market value, earnings per share or share count after the issue | see key | val
+valuation.fy,valuation.basis | Year and price used for the valuation figures | text | meta
+networth | Net worth from the prospectus | INR crore | fin
+promoterholdingpre,promoterholdingpost | Promoters' holding before or after the issue | % | own
+marketmaker,leadmanagers,registrar | Firm handling the issue: market maker (SME), lead manager, registrar | text | ref
+listingprice | Price of the first trade on listing day | INR | ipo
+listinggainpercent | First trade against the issue price | % | ipo | An outcome: never an input
+gmp,gmpaggregations.low,gmpaggregations.high,gmpaggregations.avg,gmpaggregations.median,gmpaggregations.mean | Grey-market premium over the issue price (latest, or range over the sources) | INR | ipo | Unofficial, unregulated quotes that are easy to influence
+gmpaggregations.pct,predictedlistinggain | Grey-market premium as a percent of the issue price; the vendor repeats it as its forecast | % | ipo | Not a model: the same number as the premium
+gmpupdatedat,gmpaggregations.asof | Time of the grey-market quote | timestamp | time
+gmpaggregations,gmpsources | Container of the grey-market quotes (empty when none) | see children | meta
+/subscription(retail|nii|qib|total|employee)/ | Times the investor group's quota was applied for | times | ipo
+subscription.retail,subscription.nii,subscription.qib,subscription.total,subscription.employee | Times the investor group's quota was applied for | times | ipo
+subscription.applications | Number of applications | n | ipo
+documents.drhp,documents.rhp,links.nseinfo,links.bseinfo,links.brokerinfo,links.anchorreport | Address of the prospectus or an exchange notice | text | ui
+anchor,scheduleevents,mediacoveragelinks,peercomparison,valuation,margins,riskmatrix,strengthscategorized | Container of further records (empty when the vendor has none) | see children | meta
+minamount,mininvestment | Smallest application in rupees | INR | ipo
+riskfactors,useofproceeds,competitivestrengths,businessmodelsummary,growthdrivers,valuationsummary,strengthscategorized.competitive,strengthscategorized.financial,strengthscategorized.management,riskmatrix.factors | Text drawn from the prospectus | text | news | Machine-written summary
+aianalysis,aiscore,aiverdict,moatassessment | The vendor's machine opinion of the issue (score out of 100) | see key | vendorview | Method not published
+riskmatrix.likelihood,riskmatrix.impact | Vendor's rating of the risk, 1 (low) to 5 (high) | 1-5 | vendorview
+riskmatrix.severity | Vendor's rating of the risk in words | text | vendorview
+margins.gross,margins.operating,margins.net | Gross, operating or net margin of each prospectus year | % | qual
+peercomparison.marketcapcr,peercomparison.revenuecr | Market value or revenue of a listed peer | INR crore | val
+[InvestSights]
+macrossovers.signal | Which moving average the price crossed and in which direction | text | tech
+sectorbreakdown.declared | Companies of the sector that have declared results | n | est
+sectorbreakdown.beats,sectorbreakdown.misses | Companies of the sector above or below the vendor's estimate | n | est
+unit | Unit of the price | text | meta
+aicount,categories.concall.aicount | Number of items the vendor's program has read | n | meta
+paymentdate,declarationdate | Day the dividend is paid or was declared | date | event
+adjdividend | Dividend per share adjusted for later splits and bonuses | INR | event
+yield | Dividend as a percent of the price | % | val
+frequency | How often the company pays (annual, semi-annual, quarterly) | text | ref
+quarterperiod | Results season the page covers | text | time
+summary.declared,declaredtotal,declaredcounts.all,upcomingtotal,declaredcounts.withEps,declaredcounts.awaiting,summary.awaitingeps,summary.nocoverage,declaredoffset,declaredlimit,totalholdings,hasmore | Count of companies or records, or paging | n | meta
+summary.beats,summary.misses | Companies whose EPS came in above or below the vendor's estimate | n | est | Only about one company in seven has an estimate
+earningsdate | Day the results were declared | date | event
+epssurprisepct | Reported EPS against the estimate | % | est
+isbeat,ismiss,isawaitingeps | Whether EPS beat or missed the estimate, or is not in yet | yes/no | est
+linkpath,icon | Page address or picture on the vendor's site | text | ui
+aidigest,aisummary,executivesummary,hook,keymetric | Text written by the vendor's program | text | news | Machine-written
+daychangepercent | Change on the day | % | price
+tradedate,recordedat,publishdate,requesteddate | Session or time the record is for | date | time
+newscount,categories.announcement.aicount | Number of news items | n | news
+continent | Continent of the country | text | ref
+countryriskpremium | Extra return asked for holding shares of this country, over a mature market | % | macro
+totalequityriskpremium | Return expected from shares above the risk-free rate, country risk included | % | macro | Use in a cost-of-equity estimate; changes a few times a year
+marketscore | Vendor's market mood score, 0 to 100, from breadth, momentum, volatility, volume and news | 0-100 | sent | One value a day for the whole market
+bullpercentage,bearpercentage,neutralpercentage | Share of stocks the vendor counts as rising, falling or flat | % | breadth
+stocksanalyzed,stockswithdata,totalstocks,sectorperformance.stocks,quartersanalyzed,totalsectors | Number of stocks, quarters or sectors behind the figure | n | meta
+indexscope,benchmark | Index the figure covers or is measured against | text | class
+haspricedata,isfallback,enabled,unifiedengine,filters.symbolscope,datebasis | Setting or data-quality mark of the response | yes/no | meta
+pricemomentum,fiidii,highvolume,worstperformers | Container or field that was empty at capture | unknown while empty | meta
+components.breadth.weight,components.momentum.weight,components.volatility.weight,components.volume.weight,components.news.weight,components.sentiment.weight,weight | Weight of the component in the mood score | fraction | sent
+pointschange | Change in index points | points | price
+sectorperformance.avgchange,avgchangepercent | Plain average of the members' change on the day | % | rotation
+holdercategory | Kind of holder (promoter, public) | text | own
+pctholding | Share of the company the investor holds | % | own
+pledgepct | Share of the holding that is pledged | % | own
+adjclose | Close adjusted for splits, bonuses and dividends | INR | price
+/(datareturns|returns?)?1w|(datareturns|returns?)1m|(datareturns|returns?)3m/ | Return over one week, one month or three months | % | price
+volatility30d | Annualised volatility of the last 30 sessions | % | risk
+pctfromhigh,pctfromlow | Distance from the 52-week high or low | % | tech
+momentumscore | Market momentum score of the vendor, 0 to 100 | 0-100 | sent
+advancing,declining | Stocks up or down on the day | n | breadth
+abovema50percent,abovema200percent,abovema50count | Stocks above their 50- or 200-day average | % or n | breadth
+volumeratio | Volume against its own average | times | vol
+moneyflow | Vendor's label from price and volume direction | text | flow | Not measured fund flow
+rotationphase,phasedescription | Quadrant of the relative rotation graph: leading, weakening, lagging, improving | text | rotation
+sectors.momentum | Change of the relative strength ratio, centred on 100 | index | rotation
+sectors.momentumscore | Change of the relative strength ratio, centred on 100 | index | rotation
+isnifty50 | Whether the stock is in the NIFTY 50 | yes/no | class
+[Tickertape]
+mfholdings.securities | Number of securities the fund holds | n | own
+mfholdings.weight | This share as a percent of the fund's assets | % | own
+mfholdings.marketcappct | The fund's holding as a percent of the company's market value | % | own
+mfholdings.change3m | Change of the fund's holding over three months | see sample | own
+mfholdings.currentrank,mfholdings.prevrank | Rank of this share among the holdings of the fund, now or before | rank | own | Read from the values: ranks stay within the number of securities held
+data.nextwindow.start,data.nextwindow.end,data.prevwindow.start,data.prevwindow.end | Start or end of the next or previous trading session, in UTC | timestamp UTC | time
+data.window.start,data.window.end | Usual opening or closing time of the market, in UTC | time UTC | time
+data.reason | Why the market counts as closed (for example outside its hours) | text | meta
+data.{symbol} | Container of the quote of the symbol asked for; empty when the vendor has none | see children | meta
+/data[a-z0-9]*|news|brands|investorpresentations/ | Record container, empty at capture | see children | meta
+attachement | Address of the filing document | text | ui
+p | Last price | listing currency | price | US and global instruments
+lcp | Last closing price | listing currency | price
+s | Vendor's symbol of the instrument | text | id
+pre,post | Price before the open or after the close of the US session | USD | price
+applicabletax | Tax added to the gold price (GST) | % | ref
+rateid,ratevalidity | Quote number and time until which the gold price holds | text | meta
+marketstatus.start,marketstatus.end,now,currentwindow | Start or end of the session, or server time | timestamp UTC | time
+isweekend,isholiday,isexceptionday | Whether the market is closed today and why | yes/no | time
+clear,premium,quartile,default,hover,percentile,elem,btw,rsch,active,indexable,ispublic,hascustomfilters,hascustomuniverses,creatorhandle,customuniverses,universes | Setting of the vendor's screener page | see key | ui
+def | The vendor's own definition of the screener field | text | meta
+unit | Unit of the screener field | text | meta
+/pr1d/ | Price return over one day | % | price
+g | Lower limit of a filter in the saved screen | see field | meta
+project | Fields the screen returns | text | meta
+filter,strval,doubleval | Name of the mutual-fund field and its value as text or number | see field | fund
+amc,amccode,amcdesc | Fund house: name, code, description | text | fund
+trindexname,trindex,trindexslug | Benchmark index of the fund: name, code, page | text | fund
+assetid | The vendor's id of the US security | text | id
+flags.fractionorderallowed,flags.buyallowed,flags.sellallowed | What the vendor's broker allows for the US security | yes/no | ui
+logo | Picture address | text | ui
+marketcapitalization | Market value of the US security | USD million | val
+yieldtomaturity | Yield if held to maturity (0 for shares) | % | macro
+[ext:frapi.marketsmojo.com/]
+beta | Slope of the stock's returns on the index returns | ratio | risk
+[StockEdge]
+securityname | Company name | text | id
+opendate,closedate,listingdate | First day to apply, last day to apply, or listing day | date | ipo
+status,time | Stage of the issue, or time of the update | text | ipo
+issuepricemin,issuepricemax,issueprice | Lowest, highest or final issue price | INR | ipo
+totalnos,totalnosbidfor,grandtotal | Shares offered, or shares applied for | shares | ipo
+issuesizemin,issuesizemax | Issue size at the lowest or highest price: shares offered times price | INR | ipo
+minapplication | Smallest number of shares per application | shares | ipo
+isshowapply,edgereport,important,chartperiodcode,intervaltype | Page setting of the vendor | see key | ui
+ipotype | Kind of issue | text | ipo
+dealtypename | Bulk or block deal | text | deals
+clientid,parentclientid | The vendor's id of the buyer or seller, and of its group | text | id
+clientname | Buyer or seller named by the exchange | text | deals
+buysellname | Side of the deal | text | deals
+quantity | Shares in the deal | shares | deals
+fromdate,todate,starttime,endtime | Start or end of the session shown | timestamp IST | time
+ismarketlive,islive | Whether the market was open at capture | yes/no | time
+cz | Change from the previous close | price points | price
+czg | Change from the previous close | % | price
+tq | Traded quantity (empty for an index) | shares | vol
+insightstatement,insighttype | Event found by the vendor (new high, volume, delivery) as text and type | text | news
+fii,dii | Net buying by foreign or domestic institutions in the cash market | INR crore | flow | Provisional exchange figure
+$ | Whole answer, empty at capture | see children | meta
+[TapeTide]
+sect,subsect | Sector or sub-sector name of the vendor | text | class
+signaltype | Technical event that put the stock on the list (S3Breached: fell below the third pivot support) | text | tech
+spark | Recent closes scaled between 0 and 1, for a small chart | 0-1 | ui
+asof | Session the figures are for | date | time
+[TejHQ]
+trades | Number of trades in the session | n | vol
+from,to | First or last date asked for | date | time
+[ext:pricefeed/usMarket/bond]
+/(\w+)perchange|(\w+)pctchange|percentchange/ | Change of the yield over the named period (week, month, year to date, 3 or 6 months, 1, 2, 3 or 5 years), relative to its old level | % | macro | Percent of the yield, not percentage points
+/percent_change_te|net_change_te/ | Change of the yield on the day from a second feed; both keys carry the same number | percentage points | macro
+/(weekly|monthly|ytd|yearly|\d(years|months))change/ | Change of the yield over the named period | percentage points | macro
+markettype | Kind of instrument (bond) | text | class
+[MoneyControl]
+yearlyreturns.frequency | Calendar year of the return beside it | year | time
+quarterreturns.return | Fund's return over the quarter beside it | % | price
+headers.{ITEM},headersc.{ITEM} | Layout of the statement table: the printed heading and the key that holds its value | text | ui
+sipreturns.frequency | Period of the return on a monthly plan | text | time
+months | Months in the reported year | text | time
+netprofitloss | Net profit before extraordinary items and tax | INR crore | fin
+netcashflowfromoperatingactivities | Cash earned by the business (CFO) | INR crore | fin
+netcashusedininvestingactivities | Cash spent on or received from assets and investments (CFI); negative means spent | INR crore | fin
+netcashusedfromfinancingactivities | Cash from or to lenders and owners (CFF); negative means paid back | INR crore | fin
+foreignexchangegainslosses | Effect of currency moves on cash | INR crore | fin
+adjustmentsonamalgamationmergerdemergerothers | Cash added or removed by a merger or demerger | INR crore | fin
+netincdecincashandcashequivalents | Change in cash over the year | INR crore | fin
+cashandcashequivalentbeginofyear,cashandcashequivalentendofyear | Cash at the start or end of the year | INR crore | fin
+/dataheadersc?.*|.*\(rs\.\)|income|expenses|earningspershare|other direct taxes/ | Layout of the statement table: the printed heading and the key that holds its value | text | ui
+/revenuefromoperations(gross|net)|otheroperatingrevenues|totaloperatingrevenues|totalrevenue/ | Revenue line of the yearly profit and loss account | INR crore | fin
+lessexcisesevicetaxotherlevies | Excise, service tax and other levies taken off gross revenue | INR crore | fin
+/costofmaterialsconsumed|purchaseof\w+|costofpowerpurchased|costoffuel|aircraft\w+|operatinganddirectexpenses|changesininventories\w+|changesininventoriesof\w+|changesin?inventories\w*/ | Cost line of the yearly profit and loss account, named by the key | INR crore | fin
+/employeebenefitexpenses|financecosts|depreciationandamortisationexpenses|miscexpenseswoff|totalexpenses/ | Expense line of the yearly profit and loss account, named by the key | INR crore | fin
+/lessinterunit\w+|lesstransferto\w+|lessamountstransfer\w+|lessshareofloss\w+/ | Amount moved out of expenses (between units, to fixed assets, capital accounts or a partnership) | INR crore | fin
+/profitlossbefore\w+|profitlossafter\w+|profitlossfrom\w+|netprofitlossfrom\w+|profitlossfortheperiod/ | Profit at the stage named by the key: before exceptional items, before tax, after tax, from continuing or closed business | INR crore | fin
+/currenttax|lessmatcredit|deferredtax|taxforearlieryears|totaltaxexpenses\w+|taxondividend/ | Tax line named by the key | INR crore | fin
+priorperioditems | Income or cost that belongs to earlier years | INR crore | fin
+preferencesharedividend,equitysharedividend | Dividend paid on preference or ordinary shares | INR crore | fin
+equitydividendrate | Dividend as a percent of face value | % | fin | Percent of face value, not of the price
+/(imported|indigenous)(rawmaterials|storesandspares)/ | Imported or domestic raw material and spares used | INR crore | fin
+consolidatedresult | Group accounts in the same layout; empty for a company without subsidiaries | see children | meta
+fromyear,toyear | First and last calendar year of the financial year | year | time
+instrumentname | Kind of share (equity, preference) | text | ref
+authorizedcapital,issuedcapital,paidupcapital | Share capital allowed, issued or paid up | INR | fin
+noofpaidupshares | Number of paid-up shares | shares | fin | Jumps show splits, bonuses and new issues year by year
+paidupfacevalue | Face value per share | INR | ref
+/interestearned|\(a\)int\/disconadvbills|\(b\)incomeoninvestment|\(c\)intonbalanceswithrbi|aintdisconadvbills|bincomeoninvestment|cintonbalanceswithrbi|interestexpended/ | Interest income or cost line of a bank's quarter | INR crore | fin
+operatingprofitbeforeprovisionsandcontingencies | Bank's operating profit before setting money aside for bad loans | INR crore | fin
+analyticalratios,nparatios | Heading row without a value | text | ui
+/apctofsharebygovt/ | Government's holding | % | own
+/bcapitaladequacyratio.*|ccapitaladequacyratio.*/ | Bank's capital against its risk-weighted loans, by the Basel rule named | % | qual
+igrossnpa,iinetnpa | Bad loans before or after provisions | INR crore | qual
+ipctofgrossnpa,iipctofnetnpa | Bad loans before or after provisions, share of all loans | % | qual
+returnonassetspct | Net profit against total assets | % | qual
+dothers | Other interest income of the bank | INR crore | fin
+firstcol,nexttime,viewtype,actionurl,datalistpriceidentifier,priceidentifier,did,dateformat | Page or paging detail of the vendor | text | ui
+bullishpercentage,bearishpercentage | Share of F&O stocks with a bullish or bearish build-up label | % | deriv
+ltt | Time of the last trade | epoch seconds | time
+openint | Open interest over all expiries | shares | deriv
+oiperchange | Change in open interest from the previous day | % | deriv
+priceperchange | Change of the futures price from the previous day | % | price
+oibuildup,oibuildup | Label from price and open interest: long or short buildup, unwinding, covering | text | deriv | Derived from the two changes; tested, no edge after costs
+prevvolume | Futures volume of the previous day | shares | vol
+isdefault | Entry the page opens with | yes/no | ui
+/datasponsorlist\w*|sponsorlist\w*|schemecode|invcategory|invtype|invtypeid|schemeplan|fundcode|mc30|fundlevelcategorycode|risk/ | Attribute of a promoted mutual fund: code, category, plan or risk label | text | fund
+annualized3y,annualisedreturn,absolutereturn | Return of the fund, yearly rate or total | % | fund
+trailingreturns.frequency | Period of the return (1W, 1M, 1Y) | text | time
+ltd | Date of the latest fund price | timestamp UTC | time
+/buyschemelink|location|seq|downloadlink|left|uiuniqueid|sectionname|uniqueid|displaytext|tileheader|tileheaderblink|caticon/ | Page layout or advertisement of the vendor | see key | ui
+catdesc | The vendor's description of the scan group | text | meta
+exchg | Exchange of the quote | text | id
+lastupdate | Time of the technical rating | epoch seconds | time
+labelname | Name of the gauge | text | ui
+prevprice | Index level at the earlier reading | points | price
+trenddate | Day of the earlier reading | date | time
+productcategory | Vendor's industry label in the search result | text | class
+[ETNow / Economic Times]
+marketstatus.currenttime | The vendor's clock when it answered | epoch ms | time
+listingdate | Day the share listed | epoch milliseconds | ipo
+issueprice,listingprice | Issue price, or first price on listing day, as text | INR | ipo
+returnfromissue,listinggain | Return since the issue, or on listing day, as text | % | ipo | An outcome: never an input
+returnfromissuetrend,listinggaintrend,colorcode | Direction word for the colour on the page | text | ui
+ipotype | Mainboard or SME | text | ipo
+rhplink,landingpageurl,imageurldark,slikeid,videoduration,buynowurl,clientprovidedid,buttontext | Address, picture or button of the vendor's page | text | ui
+totalsubscription | Times the whole issue was applied for, as text | times | ipo
+/insertdate|realestate\w+|sluglineafterheadline|metainfo|platform|countryiconmsid|query\w*|directions|scripcodetype|lang|ispromoted|promotedschemes|isprime|size/ | Request, article or paging setting of the page | see key | env
+currencycode | Three-letter currency code | text | id
+sectionname,servicename,servicetype | Block of the ticker band and the instrument it shows | text | ui
+datetimeunix | Time of the quote | epoch milliseconds | time
+marketstatus.instrumentname | Market segment the status is for | text | class
+adjclose | Close of the previous session | points | price
+xsplitdatestr,xsplitdate | Ex-date of the split | date | event
+oldfacevalue,newfacevalue | Face value before or after the split; old divided by new is the split ratio | INR | event
+existingratio,offeredratio,rightsratio | Shares held and new shares offered in the rights issue | ratio | event | The two numeric keys were 0 while the text key held the ratio
+xrightsdatestr | Ex-date of the rights issue | date | event
+premium | Premium over face value asked in the rights issue | INR | event
+/totalrecord|totalrecords/ | Number of records | n | meta
+/r9month|r10year|r2year|r4year|mean/ | Return of the fund over the named period, or its mean yearly return | % | fund
+/rsquared|informationratio|sharperatio|sortinoratio|treynor|alpha|standarddeviation/ | Risk or skill statistic of the fund, named by the key | see key | fund
+/vrr\w+|vrratings/ | Value Research rating or score of the fund | 1-5 or score | fund
+/fundsize|aum|lastaum/ | Money the fund manages, now or at the last count | INR crore | fund
+aumdatestring,returnsdate | Date of the fund size or returns | date | time
+expenseratio | Yearly cost of the fund | % | fund
+/equitystyle\w+|debtstyle\w+|fundtype\w+|investmentstyle|caprank|creditratingflag|maturityflag|assetmanagementcompanyid/ | Style, size, type or house of the fund | text | fund
+abschangenav | Change of the fund price on the day | INR | fund
+/buyclientlist|clienttype|clientrank|clientshortname|promotiontype/ | Advertising partner shown beside the fund | text | ui
+compidforvalidation,asiancercticker,listingexchange | The vendor's id or listing attribute of the company | text | id
+comparedprice | Last price, or the price it is compared with | INR | price
+comparedpricedate | Time of that price | timestamp IST | time
+/prevfiftytwoweek(high|low)price/ | Earlier 52-week high or low (0 when the vendor has none) | INR | tech
+/prevfiftytwoweek(high|low)datetime/ | Day of the earlier 52-week high or low | date | time
+bargraphvalue | Position on the page's bar | % | ui
+timeframe | Bar size the pattern was found on (1d) | text | time
+patternname,patternlabel | Chart pattern found by the vendor | text | tech | MoneyControl's pattern plans were tested and failed
+returnpct,returnabs | Move since the breakout (empty for a visitor who has not signed in) | % or INR | stat
+breakoutdate | Session of the breakout | date | time
+breakoutvolratio | Volume on the breakout day against its average | times | vol
+maxfavorablepct,maxadversepct | Best or worst move since the breakout | % | stat | An outcome: never an input
+/volumebiasratio|volumebias.*/ | Volume on up days against down days | times | vol
+volumebias.ratio,volumebias.updays,volumebias.downdays,volumebias.upPercent,volumebias.biasdays | Volume or number of up days against down days over the window | see key | vol
+volumebias.avgupvollakhs,volumebias.avgdownvollakhs | Average volume of up or down days | lakh shares | vol
+gainlossdays | Window of the gain or loss shown | text | meta
+averagepricegainlossbullish,averagepricegainlossbearish | Average move after past bullish or bearish crossings | % | stat | Vendor's own back-count: no costs, no universe
+crossovertype | Direction of the crossing | text | tech
+indicatorvalue1,indicatorvalue2 | The two lines that crossed (fast and slow) | indicator units | tech
+nextpricedatestring,currentpricedatestring | Day of the crossing, or of the next one | date | time
+nextprice,previousprice | Price at the next or earlier crossing (0 when none yet) | INR | price
+/(current|previous)macd(signal)?/ | MACD or its signal line at this or the earlier bar | INR | tech
+currentgainloss | Move since the crossing | % | stat
+currentrsi | RSI now, 0 to 100 | 0-100 | tech
+[ext:trendlyne.com/api/next/financials/param-details]
+/.*/ | The vendor's written definition of the account item named by the key; `_Q` marks the quarterly and `_A` the yearly item | text | meta | Useful as a glossary for Trendlyne's codes
+[ext:trendlyne.com/api/next/financials/params]
+/.*/ | Name of an account item offered on the page | text | meta
+annual,annual#0,annual#1,quarterly#0,quarterly#1 | Name or code of an account item offered on the page | text | meta
+[ext:trendlyne.com/api/next/financials/tab/]
+rowbolds.{ITEM},rowbgcolor.{ITEM} | Whether the page prints this row in bold or in colour | yes/no | ui
+annualorder,qtr,bs,cf,annual,financialratios | Periods in the order shown for results, balance sheet, cash flow or ratios | text | time
+totaloperatingrevenuesa,sra,oia | Yearly operating revenue, total revenue, or other income | INR crore | fin
+inta,depa,employeebenefitexpensesa,oexpnsa,totalexpensesa | Yearly interest, depreciation, staff cost, operating expenses or total expenses | INR crore | fin
+pata,npa,incomeminorityinteresta | Yearly profit after tax, profit of the owners, or the share of minority owners (negative) | INR crore | fin | Do not add profit after tax and owners' profit
+annualreports | Link to the annual report (empty for the running year) | text | ui
+/rowbolds.*|bodyrowbolds.*/ | Whether the page prints this row in bold | yes/no | ui
+quarterlyorder,annualorder,order.annual.qtr,order.annual.bs,order.annual.cf,order.annual.financialratios,order.quarterly.qtr,fundamentaltableorder | Periods or tables in the order shown | text | time
+/ismissingannualreportparas|isbanking|makeannualdefault|isshowforecastertab|showsegmenttable|iscollapsequarterlytab|hasdetail|isnew|isconsolidated/ | Setting of the page or kind of company | yes/no | ui
+nsenumber | NSE instrument number | text | id
+bsescriptcode | NSE symbol or BSE code (the example holds the NSE symbol) | text | id
+stockpk | Trendlyne's id of the stock | text | id
+tableinsightcurrency | Unit note: financials in INR crore | text | meta
+parameter,insighttext | Account item and the vendor's sentence about its change | text | news
+documenturl | Address of the annual report | text | ui
+resultnotes | Company's notes to the result | text | news
+opa,ebidta,otherexpensesa,pbta,taxa,costofpowerpurchaseda,costoffuela | Yearly operating profit, EBITDA, expense, profit before tax or tax line named by the code | INR crore | fin
+netpcta,opmpcta,ebidtpcta | Net, operating or EBITDA margin of the year | % | qual
+epsadja | Yearly earnings per share adjusted for splits and bonuses | INR | val
+[ext:trendlyne.com/equity/api/events/calendar-v2]
+attr,toint,cellwidth,curtailmsg,resptype,absoluteurl | Column, link or page setting | text | ui
+durabilityscore,valuationscore,momentumscore | Trendlyne's quality, valuation or momentum score | 0-100 | vendorview
+purpose,event-type,eventdetails,event-details | Event as filed, its type, and its amount or ratio | text | event
+flagdata.param | Reason for the note beside the stock (near year high) | text | meta
+flagdata.value,value | Last price behind the note | INR | price
+[ext:smartoptions.trendlyne.com/phoenix/api/upcoming/events]
+eventtype,purpose | Kind of event, and its purpose as filed | text | event
+boardmeetdate,eventdate | Board meeting or ex-date | date | event
+ratiotext,uiremarks,eventdetail | Terms of the event as text (ratio, amount) | text | event
+[ext:smartoptions.trendlyne.com]
+positive | Number of index members up on the day | n | breadth
+body.oidaychangechartdata.tableheaders.data | Which column of the option chain table this heading belongs to | text | meta
+nsenumber | NSE instrument number | text | id
+bsescriptcode | NSE symbol or BSE code of the stock | text | id
+expiry | Expiry date of the contract | date | opt
+timeformat,lastupdated | Time of the figures | timestamp IST | time
+/indexurl|enablelink|fiidiilink|seeall|mappurl|spslug|futuresurl|mtype|mappdisplayname|fiiwidth|diiwidth|month/ | Page address, name or layout of the vendor | text | ui
+changep,daychangep,underlinedaychangep | Change on the day | % | price
+nearexpirydate,callbackinfo.expiry | Nearest or chosen expiry | date | opt
+pk,spid,contractid,db2contractid,nseexchtoken,token | The vendor's or exchange's id of the contract or stock | text | id
+insight | The vendor's sentence about the index | text | news
+posper,negper,neg,pos | Index members up or down, count or percent | n or % | breadth
+fiidate,diidate | Session of the flow figure | date | time
+fiival,diival,maxval | Net buying by foreign or domestic institutions, and the scale of the bar | INR crore | flow
+/seriesdates.*|nearexpiry/ | Expiry series shown | text | time
+contracttype,optiontype | Future or option; call or put | text | opt
+fnopcvolprevday | Volume of calls and puts together on the previous day | shares | opt
+volumechangex | Volume against the previous day | times | vol
+prevdaytotaloi,totaloi,fnototaloichangep | Open interest of the stock over all contracts, before and now, or its change | shares or % | deriv
+fnomwplpercent | Open interest as a percent of the market-wide position limit; a ban starts at 95% | % | risk | Ban ends below 80%
+prevdayoi,prevdayopeninterest,oichange,oichangep | Open interest of the contract on the previous day, or its change | shares or % | opt
+spotprice,underlineltp,underlinedaychange | Price of the underlying, or its change | INR | price
+underlineltpupdated,contractupdated | Time of the price or contract record | timestamp UTC | time
+contractname | Underlying of the chain | text | id
+maxpain | Strike where option buyers lose most at expiry | INR | opt
+tabledata.call,tabledata.put | Open interest change by strike | shares | opt
+/pcr(oi|volume)(prev)?/ | Put-call ratio by open interest or volume, now or the previous day | ratio | opt
+/pcr(oi|volume)change|pcroip|pcrvolumep/ | Change of the put-call ratio, absolute or percent (`_p`) | ratio or % | opt
+/(prevday)?oiincontracts|oichangevalincontracts|tradedcontracts|prevdayvolumetradedcontracts|volumechangevalincontracts/ | Open interest or volume in contracts (lots), or its change | contracts | opt
+/prevdayvol|volday|volumechange|volumechangep|exch2volume/ | Volume of the day or the day before, or its change; exch2 is BSE | shares or % | vol
+ttv | Traded value | INR | vol
+prevdayiv,ivchange,iv | Implied volatility, the day before, or its change | % | opt
+builtup | Label from price and open interest | text | deriv
+delta,gamma,theta,vega,rho | Option greek named by the key | see key | opt
+illiquidcheck | Whether the vendor marks the contract as hard to trade | yes/no | risk
+/(week|month|qtr|halfyr|year)changep/ | Return over the named period | % | price
+updatedstrtz | Time of the quote | timestamp IST | time
+[ext:volatility/dashboard/charts]
+values,vixchart.values,vixchart.currentvalue,currentvalue | India VIX through the last year, or now | % a year | opt
+/labels|expirylabels/ | Axis label (month or expiry) | text | ui
+vixchart.percentile,percentile | Share of the last year with a lower India VIX | % | opt
+ivvalues,hvvalues | Implied and realised volatility by day | % a year | opt
+strikes,atmstrike | Strike price, or the one nearest the spot | INR | opt
+ivs,atmivs | Implied volatility by strike or by expiry | % a year | opt
+put25deltaiv,call25deltaiv | Implied volatility of the 25-delta put or call | % a year | opt
+riskreversal | 25-delta put volatility minus call volatility: price of downside protection | percentage points | opt
+shape | Term structure: contango (later expiries dearer) or backwardation | text | opt
+[ext:volatility/dashboard/kpi]
+vix.sparkline | Recent India VIX values for the small line on the page | index points | vol
+straddleprice | Price of the at-the-money call and put together | INR | opt
+low52w,high52w | Lowest or highest reading of this gauge in 52 weeks | % a year | opt
+value,change | Reading of the gauge named by the parent key, or its change on the day | % a year | opt
+percentile1y | Share of the last year with a lower India VIX | % | opt
+implieddailymove | One-day move that India VIX implies: VIX divided by the root of 252 | % | risk
+positionpercent | Place of today's value between the 52-week low and high | % | opt
+spread | Implied minus realised volatility | percentage points | opt
+hvvalue | Realised volatility | % a year | opt
+movepoints,movepercent | Move priced into the at-the-money straddle until expiry | points or % | risk
+[ext:volatility/dashboard/expected-move]
+/sigma[12](low|high)/ | Range the option prices imply until expiry: 1 or 2 standard deviations | INR | risk
+breakevenlow,breakevenhigh | Prices where a buyer of the straddle breaks even | INR | opt
+straddleprice | Price of the at-the-money call and put together | INR | opt
+[ext:volatility/dashboard/screener]
+signal | The vendor's hint: sell options when they look dear, buy when cheap | text | vol | Not tested; implied less realised volatility was tested here and failed
+tab | List shown: highest or lowest implied volatility | text | ui
+event | Coming event of the stock | text | event
+ivminushv | Implied minus realised volatility | percentage points | opt
+skew25delta | 25-delta put volatility minus call volatility | percentage points | opt
+atmiv | At-the-money implied volatility | % a year | opt
+ivrank | Place of today's implied volatility between its 52-week low and high | % | opt
+ivpercentile | Share of the last year with a lower implied volatility | % | opt
+[NiftyTrader]
+positive,negative | Number of members that rose or fell | n | breadth
+createdat | Date or time the figures refer to, a list of times on chart answers | timestamp IST | time
+expiry | Expiry date of the contract | date | opt
+changeoi | Change in open interest from the previous day | shares | deriv
+changeoiper,changeltpper | Change in open interest or price from the previous day | % | deriv
+changeltp | Change in price from the previous day | INR | price
+lasttradetime | Time of the last trade | timestamp IST | time
+builtup | Label from price and open interest: long build up, short build up, covering, unwinding | text | deriv
+currentpercent,previouspercent | Open interest as a percent of the market-wide position limit, today or the day before | % | risk | The ban starts at 95% and ends below 80%
+possibleexitsresult | Stocks likely to leave the ban list (empty at capture) | see children | risk
+underlying | Company or index the contract is on | text | id
+monthdata.{MONTH} | Lot size of the contract month named by the key | shares | deriv
+todayltp,prevltp | Price at the end or start of the period | INR | price
+points,contributionpoints | Index points the stock added or took away | points | breadth
+positivesum,negativesum,net | Points added by risers, taken by fallers, and the sum | points | breadth
+startdate,maxdate,maxtime,basedate,quotetime,todaydate,createdattime | Date or time the figures refer to | timestamp IST | time
+spotprice,spotpricechartdata,chartdata,futurepricechartdata | Spot or futures price through the day, as one comma-separated text | INR | price
+maxpainlevel | Max pain strike through the day, as one comma-separated text | INR | opt
+oichartdata | Open interest through the day, as one comma-separated text | shares | deriv
+srno | Row number | n | meta
+diffinoi | Put open-interest change minus call open-interest change | shares | opt | Checked: equals puts_change_oi - calls_change_oi
+callschangeindirection,putschangeindirection | Change of the call or put figure since the reading before | shares | opt
+changeindirection | The put change minus the call change since the reading before | shares | opt
+changeinoipcr | Change of the put-call ratio since the reading before | ratio | opt
+/opexpirydates|futureexpirydate.*|selectedexpiry|availableexpiries/ | Expiry date on offer or chosen | date | opt
+futureexpirydate.expiry | Expiry date of the future | date | deriv
+callinsttype,putinsttype,quoteinstrument,instrumentkey | Exchange or broker code of the contract | text | id
+edge | Rupees per unit the vendor sees in the price gap | INR | opt | Before costs
+selectedsymbol,availablesymbols | Underlying on offer or chosen | text | id
+spotchangepercent,ltpper | Change on the day | % | price
+ismarketopen | Whether the market was open at capture | yes/no | time
+spot | Price of the underlying | INR | price
+expirylabel | Expiry shown | text | time
+/\w*chipclass|markerpercent|subtitlehint/ | Colour, marker or subtitle of the page | text | ui
+zone | Volatility regime named by the vendor (low, normal, high) | text | opt
+role,verdict | The vendor's advice for option buyers, sellers or spread traders | text | vendorview | Rule on IV rank; not tested
+previndexclose | Previous close of the index | points | price
+/(calls|puts)(delta|gamma|vega|theta|rho)/ | Greek of the call or put named by the key | see key | opt
+offerprice | Best sell price | INR | vol
+buyquantity,sellquantity | Quantity waiting to buy or sell | shares | vol
+oidayhigh,oidaylow | Highest or lowest open interest of the day | shares | deriv
+optiontype,position,conditionorder,quantity,unitprice | Leg of a sample option strategy: call or put, long or short, order, lots, price | see key | opt
+/popup\w*|refer\w*|referralamount|walletpercent|maxwatchlist\w*|signalractive|trialmembership|max\w*trial\w*|ads\w*|demataccount\w*|brokeraccountbutton\w*|setplan\w*|planoffer\w*|rewardads|paymentmethod\w*|activetopstockbar|premiumexpiry|planpagetype|contactus|renewal\w*|\w*(android|ios)app\w*|advoptiondata|dailyupdate|pagetitle|pageurl|urlcontent|backgroundcolor\d|isactive|schemajson/ | Offer, version or page setting of the vendor's site | see key | ui
+/overview\w*|brokerage\w*|otherinfo\w*|accountopening\w*|transparency\w*|platform\w+|charting\w*|reporting\w*|margin\w+|support\w*|convenience\w*|equityoption\w*|broker\w+|top5\w*|topbroker\w*|urlweb|showonweb|showonapp/ | Advertised attribute of a stock broker (fees, features, links) | see key | ui | Advertising; our costs come from indian_market_costs.py
+/companyslug|logo|iponame|ipoopendate|ipoclosedate|listingdate|startpricepershare|endpricepershare|totalissuesize|ipotype|ipostatus/ | IPO listed on the vendor's home page: name, dates, price band or status | see key | ipo
+dealdates | Session with bulk deals | date | time
+securityname | Company name | text | id
+clientname | Buyer or seller named by the exchange | text | deals
+tradequantity,tradeprice,totalvalue | Quantity, price or value of the deal | shares or INR | deals
+highstock,lowstock | Stocks at a new high or low so far | n | breadth
+screenergroupid,screenergroupname | Stock group on offer in the screener | text | class
+indexcode | Index the contribution is for | text | id
+weight | Weight of the stock in the index | fraction | class
+indexlastprice,indexpreviousclose | Index level now or at the previous close | points | price
+gapvalue | The gap: today's low and yesterday's high (or the reverse) | INR | tech
+gapstatus | Whether price has closed the gap | text | tech
+/(today|prev)(high|low)52/ | 52-week high or low, as of today or the day before | INR | tech
+prevvolume | Volume of the previous session | shares | vol
+/masterid|delivermethod|isused|notify\w*|lstchild|bindmodel|chang|pers|column\w+|alerttype|notificationstatus|setsentflag/ | Setting of a price alert on the vendor's site | see key | ui | Belongs to the signed-in account
+/fibrise|fibret\d+|fibext\d+|fibfrom[abc]/ | Fibonacci level: retracement (`ret`) or extension (`ext`) by the percent in the key, worked out from swing points A, B, C | INR | tech | No predictive test passed; arithmetic on two prices
+stock | Number of stocks in the sector | n | class
+fnostock | Whether the stock has futures and options | yes/no | class
+gapsdaychart | Container, empty at capture | see children | meta
+performancekey,performancevalue | Period and the high and low in it, as text | INR | tech
+sma | Simple moving average over the period | INR | tech
+stockperformance,niftyperformance | Return of the stock or the NIFTY over the period | % | price
+segmenttype | Segment of the instrument | text | class

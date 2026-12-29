@@ -59,6 +59,7 @@ def turn(tag, w):
 for i, j in use:
     g = G[i]; leave = np.where(np.isnan(o[j + 1]), L[j], LO[j + 1]); r = np.expm1(leave - LO[i + 1])
     e = EL[i] & ~np.isnan(g) & ~np.isnan(o[i + 1]) & ~seam[i + 1:j + 2].any(0) & np.isfinite(r)
+    if e.sum() < 10: print('no usable month', D[i].date()); continue
     lo, hi = np.percentile(r[e], [.5, 99.5]); r = np.clip(r, lo, hi) * 100; bm = r[e].mean(); row = dict(date=D[i], n=e.sum(), bm=bm)
     def grp(tag, sel, base=bm):
         ix = np.where(sel)[0]; row["n_" + tag] = len(ix); row[tag] = r[ix].mean() - base if len(ix) >= 10 else np.nan; return ix

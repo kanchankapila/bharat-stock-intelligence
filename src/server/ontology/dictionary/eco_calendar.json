@@ -7,18 +7,19 @@
  "producers": [
   "src/server/mc_eco_calendar_fetcher.py"
  ],
- "source": "MoneyControl economic calendar.",
+ "source": "MoneyControl economic calendar (all countries, current day only) and InvestSights api/v2/market/economic-events (India and US, up to 30 days ahead, since 2026-12-29, AF-20261204-07).",
  "training_use": "context",
  "scoring": {
   "verdict": "context_only",
   "reason": "Market-wide macro events; condition regime/volatility, cannot rank stocks within a date."
  },
  "caveats": [
-  "Values are text with units ('0.2%'); parse before use."
+  "Values are text with units ('0.2%'); parse before use.",
+  "Rows whose calendar_id starts with IS- come from InvestSights; the three macro count features read MoneyControl rows only, so their meaning did not change."
  ],
  "columns": {
   "calendar_id": {
-   "meaning": "Provider event id.",
+   "meaning": "Provider event id (IS- prefix: InvestSights).",
    "unit": "text",
    "terminology": "event id",
    "reference": null,

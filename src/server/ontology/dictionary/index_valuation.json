@@ -7,15 +7,15 @@
  "producers": [
   "src/server/nifty_pe_fetcher.py"
  ],
- "source": "MoneyControl mcapi/v1/indices/fundamentals graph/pe, graph/pb and overview (recent history); Trendlyne mapp/v1/stock/chart-data PE_TTM, PBV, EPS_TTM (full history back to 2003 with --full)",
+ "source": "NSE daily index file ind_close_all_DDMMYYYY.csv for every NSE index (since 2026-12-29, AF-20261229-14); MoneyControl mcapi/v1/indices/fundamentals graph/pe, graph/pb and overview for BSE indices and when NSE is missing; Trendlyne mapp/v1/stock/chart-data PE_TTM, PBV, EPS_TTM (full history back to 2003 with --full)",
  "training_use": "context",
  "scoring": {
   "verdict": "already_used",
   "reason": "feature_engineering.py _merge_market_context reads index_valuation WHERE index_name='NIFTY50' into the feature nifty_pe (forward-filled, bounded). Index-level, so it conditions the model rather than ranking stocks."
  },
  "caveats": [
-  "Upserts COALESCE each field, so a row can combine MoneyControl and Trendlyne values written at different times; there is no per-row source column.",
-  "div_yield and eps come only from MoneyControl's overview call, which writes today's row only: div_yield is 98% NULL and has no history.",
+  "Upserts COALESCE each field, so a row can combine values of several sources written at different times; there is no per-row source column.",
+  "Rows written before 2026-12-29: the newest day carried the P/E of the session before, dividend yield is mostly NULL, and 2026-10-02, 10-20, 11-24 and 12-25 (holidays) hold made-up rows until scripts/repair/repair_index_valuation_dates.py is applied (AF-20261229-14).",
   "Index P/E methodology is the provider's (NSE publishes free-float P/E for NIFTY indices); MC and Trendlyne values can differ slightly for the same date."
  ],
  "columns": {
@@ -27,32 +27,32 @@
    "caveat": null
   },
   "date": {
-   "meaning": "Date the valuation point refers to, from the provider's chart series; today's date for overview values.",
+   "meaning": "Session the figure refers to. Never the day of the download.",
    "unit": "date",
    "terminology": null,
    "reference": null,
    "caveat": null
   },
   "pe": {
-   "meaning": "Index price-to-earnings ratio (MC graph/pe or Trendlyne PE_TTM).",
+   "meaning": "Index price-to-earnings ratio (NSE file; MC graph/pe or Trendlyne PE_TTM otherwise).",
    "unit": "ratio",
    "terminology": "Index P/E: index market value over the constituents' aggregate trailing earnings.",
    "reference": null,
    "caveat": null
   },
   "pb": {
-   "meaning": "Index price-to-book ratio (MC graph/pb or Trendlyne PBV).",
+   "meaning": "Index price-to-book ratio (NSE file; MC graph/pb or Trendlyne PBV otherwise).",
    "unit": "ratio",
    "terminology": "Index P/B: index market value over aggregate book value.",
    "reference": null,
    "caveat": null
   },
   "div_yield": {
-   "meaning": "Index dividend yield from MC overview div_yield (fixed 2026-08-07; earlier rows NULL).",
+   "meaning": "Index dividend yield (NSE file; MC overview div_yield otherwise).",
    "unit": "% (0-100)",
    "terminology": "Dividend yield: trailing dividends over price.",
    "reference": null,
-   "caveat": "Only current-day rows from the overview; 98% NULL, sample values look rounded (0, 1)."
+   "caveat": "Mostly NULL before 2026-12-29; values of that time are cut to a whole number."
   },
   "fetched_at": {
    "meaning": "Local time of the write, ISO text without zone (Python datetime.now()).",
@@ -62,7 +62,7 @@
    "caveat": "No timezone suffix; host local time (IST on the production host)."
   },
   "eps": {
-   "meaning": "Index trailing-twelve-month EPS (MC overview ttmEps with commas stripped, or Trendlyne EPS_TTM).",
+   "meaning": "Index trailing-twelve-month EPS (close divided by P/E for NSE indices; MC overview ttmEps or Trendlyne EPS_TTM otherwise).",
    "unit": "index points",
    "terminology": "Index EPS: index level divided by P/E, earnings per index unit.",
    "reference": null,

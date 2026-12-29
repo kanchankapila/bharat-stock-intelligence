@@ -35,7 +35,22 @@ def leads(sections, rows, unused, fields):
     return out
 
 
-def page(rows, info, over, lead_sections, cache, fields, unmapped, statuses):
+def not_collected(ext, ends, verdicts, unmapped):
+    """The section on endpoints we do not store."""
+    out = []
+    for v, label in verdicts.items():
+        hits = [e for e in ends if e["verdict"] == v]
+        rows = [(e["vendor"], f"`{e['address'].split('//', 1)[1]}`" + ("" if e["access"] == "open" else f" ({e['access']})"), e["gives"], e["why"]) for e in hits]
+        out.append(f"**{label}: {len(hits)} addresses**\n\n" + table(["Vendor", "Address", "Gives", "Why"], rows))
+    review = sum(any(unmapped in str(x) for x in r.values()) for r in ext)
+    return f"""{len(ends)} addresses with {len(ext):,} keys that vendors offer and no table holds, from the URL list of 2026-12-29. In the CSV their table name starts with `external.`
+and their status is `Not collected`; {review} keys still need review. Keys were read from answers captured on 2026-11-18, so check the address again before building on it.
+`login` marks NiftyTrader addresses that answer "Unauthorized" without an account. Which source can stand in for which: `docs/data-source-options.md`.
+
+""" + "\n\n".join(out)
+
+
+def page(rows, info, over, lead_sections, cache, fields, unmapped, statuses, ext, ends, verdicts):
     T, C, URL, PROV, MEAN, UNIT, CAV, ST = (fields[i] for i in (0, 1, 4, 5, 7, 8, 10, 11))
     is_path = lambda r: "." in r[C] or "[" in r[C] or "<" in r[C]
     columns = sum(i["columns"] for i in info.values())
@@ -91,7 +106,7 @@ def page(rows, info, over, lead_sections, cache, fields, unmapped, statuses):
 What the platform stores, where each field comes from, what it means and whether a signal uses it.
 Captured {cache['captured_at'][:10]} from the live databases. This page is generated: change the sources listed under "How it is built", then rebuild.
 
-**The full dictionary has one row per column and per JSON key: `docs/data_dictionary.csv`, {n(len(rows))} rows and 12 fields.** This page is the overview and the audit.
+**The full dictionary has one row per column and per JSON key: `docs/data_dictionary.csv`, {n(len(rows))} rows and 12 fields, plus {n(len(ext))} rows for keys we do not collect.** This page is the overview and the audit.
 The CSV holds sample values from vendors, so it stays on this machine and is not committed. Build it with the commands below.
 
 ## Find a field
@@ -146,6 +161,10 @@ Vendors define these differently, so use the source of truth and do not mix.
 
 {table(["Quantity", "Use", "Also found in", "Traps"], [(g["name"], g["truth"], f"{len(g['in'])} tables", g["why"]) for g in over.groups])}
 
+## Offered by vendors, not collected
+
+{not_collected(ext, ends, verdicts, unmapped)}
+
 ## Always empty
 
 Tables with no rows: {", ".join(f"`{t}`" for t in whole)}.
@@ -172,7 +191,7 @@ backend-python/venv/Scripts/python.exe scripts/build_datamap.py --check         
 ```
 
 Column meanings come from `src/server/ontology/dictionary/`. Everything else is in `src/server/ontology/datamap/`: `json_meanings.txt` (keys), `extra_columns.txt`
-(views and `bharat_alpha`), `lineage.txt` (source addresses and jobs), `overlaps.txt` (duplicates) and `unused_leads.txt`. The build stops if a table has no source, a cited
+(views and `bharat_alpha`), `external_*` (endpoints we do not store), `lineage.txt` (source addresses and jobs), `overlaps.txt` (duplicates) and `unused_leads.txt`. The build stops if a table has no source, a cited
 address is not in the file it cites, or a job does not exist.
 
 ## Tables in `bharat_intel`

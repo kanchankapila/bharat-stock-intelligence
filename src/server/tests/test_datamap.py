@@ -45,3 +45,12 @@ def test_completeness_check_reports_each_kind_of_gap(damage, said):
     rows = _rows()
     damage(rows)
     assert any(said in b for b in bd.verify(rows, CACHE))
+
+
+def test_sources_not_collected_have_a_verdict_and_a_meaning_and_no_vendor_value():
+    rows, ends = bd.external()
+    assert bd.verify_external(rows, ends) == []
+    assert len(rows) == sum(len(e["paths"]) for e in ends)
+    kinds = {"string", "number", "null", "boolean", "array", "object"}
+    assert {k for e in ends for types in e["paths"].values() for k in types.split("|")} <= kinds, "types only: the repo is public"
+    assert sum(bd.UNMAPPED in r["indian_market_meaning"] for r in rows) <= 1
