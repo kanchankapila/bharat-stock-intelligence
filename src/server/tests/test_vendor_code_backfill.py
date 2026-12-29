@@ -36,7 +36,7 @@ def _codes(con, symbol):
 
 
 NEW = {"symbol": "NEWCO", "isin": "INE000000001"}
-FOUND = {"companyid": "11", "tickertape_sid": "NEW", "stockid": "22"}
+FOUND = {"companyid": "900000011", "tickertape_sid": "NEW", "stockid": "900000022"}
 
 
 def _finders(**override):
@@ -45,12 +45,12 @@ def _finders(**override):
 
 
 @pytest.mark.parametrize("load", [
-    lambda: et_stats_client.load_companyid_map()["NEWCO"] == "11",
+    lambda: et_stats_client.load_companyid_map()["NEWCO"] == "900000011",
     lambda: tickertape_client.load_tickertape_sid_map()["NEWCO"] == "NEW",
-    lambda: marketsmojo_technical_fetcher.load_sid_map()["NEWCO"] == "22",
-    lambda: trading80_call_alerts_fetcher.load_sid_to_symbol_map()["22"] == "NEWCO",
-    lambda: mover_screener_fetcher._et_company_map()["11"] == "NEWCO",
-    lambda: mover_screener_fetcher._mojo_sid_map()["22"] == "NEWCO",
+    lambda: marketsmojo_technical_fetcher.load_sid_map()["NEWCO"] == "900000022",
+    lambda: trading80_call_alerts_fetcher.load_sid_to_symbol_map()["900000022"] == "NEWCO",
+    lambda: mover_screener_fetcher._et_company_map()["900000011"] == "NEWCO",
+    lambda: mover_screener_fetcher._mojo_sid_map()["900000022"] == "NEWCO",
 ], ids=["et", "tickertape", "mojo", "trading80", "mover-et", "mover-mojo"])
 def test_every_reader_sees_a_code_only_nse_stocks_has(monkeypatch, load):
     monkeypatch.setattr(stock_codes, "_master_rows", lambda: [{**NEW, **FOUND}], raising=False)
@@ -66,14 +66,27 @@ def test_extra_endpoints_uses_the_shared_rows():
 
 def test_rows_keep_the_files_codes_fill_empty_ones_and_skip_inactive_stocks(tmp_path, monkeypatch):
     con = _db({"symbol": "OLD", "isin": "INE1", "companyid": "999", "stockid": "5"},
-              {**NEW, "companyid": "11"}, {"symbol": "GONE", "isin": "INE2", "companyid": "7", "status": "INACTIVE"})
+              {**NEW, "companyid": "900000011"}, {"symbol": "GONE", "isin": "INE2", "companyid": "7", "status": "INACTIVE"})
     monkeypatch.setattr(stock_codes, "connect", lambda: con)
     path = tmp_path / "stocklist.json"
     path.write_text(json.dumps([{"symbol": "OLD", "companyid": "1", "stockid": ""}]), encoding="utf-8")
     rows = {r["symbol"]: r for r in stock_codes.load_stock_rows(path)}
     assert set(rows) == {"OLD", "NEWCO"}
     assert (rows["OLD"]["companyid"], rows["OLD"]["stockid"]) == ("1", "5")
-    assert rows["NEWCO"]["companyid"] == "11" and "stockid" not in rows["NEWCO"]
+    assert rows["NEWCO"]["companyid"] == "900000011" and "stockid" not in rows["NEWCO"]
+
+
+def test_a_code_that_belongs_to_another_stock_is_not_filled(tmp_path, monkeypatch):
+    """AF-20261229-05: nse_stocks still held BRITANNIA's ET code on BI, so BI came back with it."""
+    monkeypatch.setattr(stock_codes, "_master_rows", lambda: [
+        {"symbol": "BI", "companyid": "13934", "stockid": "7"}, {"symbol": "BRITANNIA", "companyid": "13934"},
+        {"symbol": "NEW1", "companyid": "50", "stockid": "8"}, {"symbol": "NEW2", "companyid": "50"}])
+    path = tmp_path / "stocklist.json"
+    path.write_text(json.dumps([{"symbol": "BI", "companyid": ""}, {"symbol": "BRITANNIA", "companyid": 13934}]), encoding="utf-8")
+    rows = {r["symbol"]: r for r in stock_codes.load_stock_rows(path)}
+    assert not rows["BI"]["companyid"] and rows["BI"]["stockid"] == "7"
+    assert rows["BRITANNIA"]["companyid"] == 13934
+    assert "companyid" not in rows["NEW1"] and "companyid" not in rows["NEW2"] and rows["NEW1"]["stockid"] == "8"
 
 
 def test_an_unreadable_database_leaves_the_files_codes(tmp_path, monkeypatch, capsys):
@@ -88,15 +101,15 @@ def test_fill_saves_only_what_is_missing():
     con = _db(NEW, {"symbol": "HAS", "isin": "INE3", "companyid": "1", "tickertape_sid": "H", "stockid": "2"},
               {"symbol": "GONE", "isin": "INE4", "status": "INACTIVE"})
     assert fvc.fill(con, _finders()) == ({"companyid": 1, "tickertape_sid": 1, "stockid": 1}, {})
-    assert _codes(con, "NEWCO") == ("11", "NEW", "22")
+    assert _codes(con, "NEWCO") == ("900000011", "NEW", "900000022")
     assert _codes(con, "HAS") == ("1", "H", "2")
     assert _codes(con, "GONE") == (None, None, None)
 
 
 def test_fill_refuses_a_code_another_active_stock_has():
-    con = _db(NEW, {"symbol": "OWNER", "isin": "INE3", "companyid": "11", "tickertape_sid": "O", "stockid": "2"})
+    con = _db(NEW, {"symbol": "OWNER", "isin": "INE3", "companyid": "900000011", "tickertape_sid": "O", "stockid": "2"})
     fvc.fill(con, _finders())
-    assert _codes(con, "NEWCO") == (None, "NEW", "22")
+    assert _codes(con, "NEWCO") == (None, "NEW", "900000022")
 
 
 def test_dry_run_saves_nothing():
@@ -112,7 +125,7 @@ def test_one_vendor_refusing_fails_the_step_but_not_the_others(monkeypatch):
     monkeypatch.setattr(fvc, "connect", lambda: type("C", (), {
         "execute": lambda s, *a: con.execute(*a), "commit": lambda s: con.commit(), "close": lambda s: None})())
     assert fvc.main([]) == 1
-    assert _codes(con, "NEWCO") == (None, "NEW", "22")
+    assert _codes(con, "NEWCO") == (None, "NEW", "900000022")
 
 
 def test_not_found_is_not_a_failure_but_every_lookup_failing_is(monkeypatch):

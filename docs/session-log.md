@@ -13604,6 +13604,7 @@ Traps: `round_to_tick` raises on NaN and inf, and the live replay could not show
 
 Owner said yes to both. 64 files and the 4 tests that covered only them are gone (PR 273; `git show 658ed89f:<path>` brings one back). New Saturday step `vendor-code-backfill` finds missing ET, Tickertape and MarketsMojo codes by ISIN; the dry run found 161, covering all 23 served stocks that had none.
 Trap: the ledger asked for the codes to be saved to `nse_stocks`, but seven readers in six fetcher modules opened `scripts/stocklist.json` directly, so the column would have filled and no fetcher would have changed. They now read through `stock_codes.load_stock_rows()`.
+Trap 2 (AF-20261229-05): filling blanks from a second store brings back what someone blanked on purpose. `nse_stocks` still gave BI BRITANNIA's ET code, which had been removed from the file in November. `load_stock_rows()` now refuses a code two stocks claim. Before merging two sources, count the ids the result shares.
 
 ## 2026-12-29 (Claude) - Flagged bars corrected, filler bars flagged (AF-20261229-02, -04)
 
@@ -13613,7 +13614,7 @@ Traps: `ohlcv_quality.py` re-judges its own three reasons every run, so repairin
 
 ## 2026-12-29 (Claude) - Open findings reviewed for closing; three services restarted
 
-All 136 open rows listed; the due, deploy-pending and answered ones checked against production. Closed: AF-20261228-05, AF-20261221-27, AF-20261030-13. Eight rows still said deploy-pending although their fix was running; they now say what they wait for.
+All 136 open rows listed; the due, deploy-pending and answered ones checked against production. Closed: AF-20261228-05, AF-20261221-27, AF-20261030-13. Seven rows still said deploy-pending although their fix was running; they now say what they wait for.
 `engine-worker`, `ml-api` and `alphaquant-api` restarted 08:52 to 08:53 IST with no job active: they held the old `unified_ranker.py`. No list was affected, because the ranking starts that script fresh. `bqa-scheduler` was left alone: its changed files are used only by `bqa-daily`, which starts fresh.
 Found: AF-20261217-08 was filed as waiting for dates, but the app it records has been off since 17 December, so no date will come. Owner to decide.
 Traps: `redis-cli` without the password prints NOAUTH and lists no active jobs, which reads as idle; count all `bull:*` keys as a control first. The daily `error-*.log` files hold no ranking lines; `pm2-out` does. `getLiveVersion` answers "what is merged but not running" for all services except `bqa-scheduler`.
