@@ -3,7 +3,7 @@
 What the platform stores, where each field comes from, what it means and whether a signal uses it.
 Captured 2026-12-29 from the live databases. This page is generated: change the sources listed under "How it is built", then rebuild.
 
-**The full dictionary has one row per column and per JSON key: `docs/data_dictionary.csv`, 19,097 rows and 12 fields, plus 6,292 rows for keys we do not collect.** This page is the overview and the audit.
+**The full dictionary has one row per column and per JSON key: `docs/data_dictionary.csv`, 19,097 rows and 12 fields, plus 6,302 rows for keys we do not collect.** This page is the overview and the audit.
 The CSV holds sample values from vendors, so it stays on this machine and is not committed. Build it with the commands below.
 
 ## Find a field
@@ -110,8 +110,8 @@ Vendors define these differently, so use the source of truth and do not mix.
 
 ## Offered by vendors, not collected
 
-214 addresses with 6,292 keys that vendors offer and no table holds, from the URL list of 2026-12-29. In the CSV their table name starts with `external.`
-and their status is `Not collected`; 1 keys still need review. Keys were read from answers captured on 2026-11-18, so check the address again before building on it.
+214 addresses with 6,302 keys that vendors offer and no table holds, from the URL list of 2026-12-29. In the CSV their table name starts with `external.`
+and their status is `Not collected`; 0 keys still need review. Keys were read from answers captured on 2026-11-18, so check the address again before building on it.
 `login` marks NiftyTrader addresses that answer "Unauthorized" without an account. Which source can stand in for which: `docs/data-source-options.md`.
 
 **Worth collecting: 5 addresses**

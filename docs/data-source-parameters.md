@@ -33,7 +33,7 @@ A question mark at the end means the meaning is inferred and unconfirmed.
 | `symbol`, `data[].symbol` | security | NSE symbol, or on NiftyTrader an index name in lower case (nifty, banknifty, sensex, finnifty). The wrong naming scheme gives an empty answer, not an error. | `midcpnifty`, `finnifty`, `wipro`, `reliance` | not tried 45, empty or much shorter 6, no change 6, other values 1, other rows 1, not read 1 |
 | `deviceType`, `device_type`, `device-type` | none | Kind of device (W web, A Android). No effect on 22 of 29 addresses tried; on the others only the layout or a few extra fields change. | `W`, `A`, `web`, `desktop` | not tried 23, no change 22, other fields 3, other values 3, refused (http 422) 1 |
 | `scId`, `sc_id` | security | MoneyControl company code (`nse_stocks.mcsymbol`; RI = Reliance, BE03 = BEL). The "List" and plural forms take several, comma-separated. Some addresses also take an index ("in;NSX"), and InvestSights calls its own company number scId. | `RI`, `IT`, `BE03`, `VC16` | not tried 22, other values 12, other fields 5, no change 5, other rows 3, empty or much shorter 3 |
-| `exchange` | filter | Exchange. NiftyTrader and MarketsMojo: nse or bse. Economic Times: 50 = NSE, 47 = BSE. MarketsMojo also takes 0 and 1: 0 = NSE, 1 = BSE? | `N`, `nse`, `50`, `bse` | not tried 26, empty or much shorter 8, no change 8, other values 5, other rows 1, other fields 1 |
+| `exchange` | filter | Exchange. NiftyTrader and MarketsMojo: nse or bse. Economic Times: 50 = NSE, 47 = BSE. MarketsMojo also takes 0 = BSE and 1 = NSE (161 of 161 closes, 2026-12-29); it changes prices, not accounts or holdings. | `N`, `nse`, `50`, `bse` | not tried 26, empty or much shorter 8, no change 8, other values 5, other rows 1, other fields 1 |
 | `limit` | rows | How many rows. Most vendors accept more than their page asks for (InvestSights 300, Trendlyne 1000). | `5`, `12`, `24`, `9` | other rows 17, not tried 10, no change 4, empty or much shorter 3, other values 3, not read 2, other fields 2 |
 | `type` | filter | Which list or data set, by address: all, ed, c, d (MoneyControl page blocks), eps, revenue or net_profit (estimates), intraday, gainers. An unknown value gives HTTP 400 or 422. | `active`, `BUY`, `news`, `all` | not tried 11, refused (http 422) 10, refused (http 400) 5, no change 5, other fields 2, refused (http 204) 2, empty or much shorter 2, not read 2, other values 1 |
 | `page` | rows | Which page, or how many rows to skip. InvestSights ignores offset on the IPO list. | `1`, `4`, `2`, `0` | not tried 13, other values 7, empty or much shorter 3, other fields 3, other rows 1, not read 1 |
@@ -66,11 +66,11 @@ A question mark at the end means the meaning is inferred and unconfirmed.
 | `id` | security | MoneyControl company code (BE03), or an index number (7) in the index addresses. | `BE03`, `IT`, `HDF01`, `7` | not tried 7 |
 | `index` | filter | Index or size group the list is limited to. MoneyControl: number (7 = Nifty 500), FNO, LCAP, SMCAP. NSE: a market section (equities). | `FNO`, `7`, `LCAP`, `NIF50` | not tried 7 |
 | `orderBy` | order | Column the rows are sorted by. With a row limit it also decides which rows come back. | `date`, `dealsValue`, `deal_date`, `mc` | refused (http 422) 3, not tried 2, refused (http 400) 1, other values 1 |
-| `assetType` | filter | Instrument kind; I = index? | `I` | not tried 6 |
+| `assetType` | filter | Instrument kind; I = index (owner). | `I` | not tried 6 |
 | `from` | time | Start and end of the window. Chart addresses want seconds since 1970, date addresses a date (NSE: DD-MM-YYYY, others YYYY-MM-DD), NiftyTrader a clock time (09:15:00). | `2025-01-01`, `default`, `1791966139`, `1672531200` | not tried 6 |
 | `pageNumber` | rows | Which page, or how many rows to skip. InvestSights ignores offset on the IPO list. | `1`, `0`, `2` | not tried 5, other rows 1 |
 | `resolution` | time | Bar length: 1, 3, 5, 15 minutes, 1D. On chart addresses with "max" or "1y" it is the look-back. | `1`, `default`, `minutes`, `1D` | empty or much shorter 3, no change 1, refused (http 400) 1, other values 1 |
-| `se` | filter | Exchange. NiftyTrader and MarketsMojo: nse or bse. Economic Times: 50 = NSE, 47 = BSE. MarketsMojo also takes 0 and 1: 0 = NSE, 1 = BSE? | `bse`, `nse` | not tried 6 |
+| `se` | filter | Exchange. NiftyTrader and MarketsMojo: nse or bse. Economic Times: 50 = NSE, 47 = BSE. MarketsMojo also takes 0 = BSE and 1 = NSE (161 of 161 closes, 2026-12-29); it changes prices, not accounts or holdings. | `bse`, `nse` | not tried 6 |
 | `slug` | filter | MoneyControl news section or page name. | `trade-setup`, `international-markets`, `mc-essentials`, `finance` | refused (http 204) 4, other fields 1, not tried 1 |
 | `to` | time | Start and end of the window. Chart addresses want seconds since 1970, date addresses a date (NSE: DD-MM-YYYY, others YYYY-MM-DD), NiftyTrader a clock time (09:15:00). | `2025-01-10`, `default`, `1794385339`, `1794320035` | not tried 6 |
 | `atmAbove` | rows | How many strikes above and below the current price. 0 = all. | `0`, `20`, `5` | not tried 5 |
@@ -122,10 +122,10 @@ A question mark at the end means the meaning is inferred and unconfirmed.
 | `currencyCode` | format | Currency of the prices (INR). | `default`, `INR` | not tried 2 |
 | `Date`, `date` | time | One day, or on NiftyTrader one capture time. Blank = latest. | `2026-05-08`, `2024-03-02` | empty or much shorter 1, other fields 1 |
 | `end_time` | time | Start and end of the window. Chart addresses want seconds since 1970, date addresses a date (NSE: DD-MM-YYYY, others YYYY-MM-DD), NiftyTrader a clock time (09:15:00). | `15:09:52`, `15:30:00`, `14:00:00` | not tried 2 |
-| `exchangeId`, `exchangeid` | filter | Exchange. NiftyTrader and MarketsMojo: nse or bse. Economic Times: 50 = NSE, 47 = BSE. MarketsMojo also takes 0 and 1: 0 = NSE, 1 = BSE? | `50` | other values 1, not tried 1 |
+| `exchangeId`, `exchangeid` | filter | Exchange. NiftyTrader and MarketsMojo: nse or bse. Economic Times: 50 = NSE, 47 = BSE. MarketsMojo also takes 0 = BSE and 1 = NSE (161 of 161 closes, 2026-12-29); it changes prices, not accounts or holdings. | `50` | other values 1, not tried 1 |
 | `fields` | format | Which columns or blocks to return. Trendlyne: names of the figures wanted; the owner's bulk query uses this. | - | not tried 2 |
 | `filter_by` | filter | Which category of stocks, funds, deals, commodities or screeners. "all" = no limit. | `index`, `mostactive` | not tried 2 |
-| `filterValue[]`, `filter_value` | security | Economic Times index number (2371, 2365), or for MarketsMojo the index the list is limited to. | `2371`, `2365`, `4` | not tried 2 |
+| `filterValue[]`, `filter_value` | security | Economic Times index number, named by et-screener/listing-page-data (assetId): 2371 = Nifty 500, 2365 = BSE Sensex; or for MarketsMojo the index the list is limited to. | `2371`, `2365`, `4` | not tried 2 |
 | `firstOperand`, `customFilterDtoList[].firstOperand` | filter | One screener condition: the left figure, the comparison (Above, CrossedBelow, EQUALS) and the right figure or range. | `lastTradedPrice`, `currentRsi`, `R1DayReturn`, `primaryObjectiveManual` | not tried 2 |
 | `fno_stock` | filter | Contract kind: CE call, PE put, FUTSTK stock future, FUTIDX index future, OPTIDX index option; "options" or "futures"; true/false for stocks with derivatives only. | `false` | not tried 2 |
 | `frequency` | time | Length of the accounting period in months: 3 = quarterly, 6 = half-yearly, 9 = nine months, 12 = annual. | `12`, `3` | other values 1, not tried 1 |
@@ -201,7 +201,7 @@ A question mark at the end means the meaning is inferred and unconfirmed.
 | `impact` | filter | Which kind of event or statement (Ratio, CashFlow, Balance); impact = importance of an economic event. | - | not tried 1 |
 | `index_code` | security | NiftyTrader index name (sensex). | `sensex` | not tried 1 |
 | `indicatorName` | filter | Which signal: buy or sell, bullish or bearish, the chart pattern, the indicator (EMA20, RSI) and its crossing. | `EMA20` | not tried 1 |
-| `indice` | security | MarketsMojo index number (1 = Sensex, 2 = Nifty)? | `2`, `127`, `1` | not tried 1 |
+| `indice` | security | MarketsMojo index number, named by apiv1/markets/indices?index_ids=: 1 = Sensex, 2 = BSE 100, 4 = BSE 500, 123 = Nifty 50, 127 = Bank Nifty, 129 = Nifty 500. | `2`, `127`, `1` | not tried 1 |
 | `indice_id` | security | MoneyControl index code (in;cgy). | `in;cgy`, `in;cpr` | not tried 1 |
 | `indicesID` | security | MoneyControl index number (9 = Nifty 50, 4 = Sensex, 23 = Bank Nifty, 7 = Nifty 500; `index_provider_map`). "All" or "N" means every stock of the exchange. | `9` | not tried 1 |
 | `innerPageSize` | rows | How many rows. Most vendors accept more than their page asks for (InvestSights 300, Trendlyne 1000). | `3` | other values 1 |

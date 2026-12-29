@@ -25,10 +25,10 @@ assetids | security | Index codes of MoneyControl in the form in;SEN-II.
 planid,allplanids | security | Tickertape's own subscription plans. Not market data.
 indexid,indexids,indid,indicesid | security | MoneyControl index number (9 = Nifty 50, 4 = Sensex, 23 = Bank Nifty, 7 = Nifty 500; `index_provider_map`). "All" or "N" means every stock of the exchange.
 indiceid | security | MoneyControl index code (in;cgy).
-indice | security | MarketsMojo index number (1 = Sensex, 2 = Nifty)?
+indice | security | MarketsMojo index number, named by apiv1/markets/indices?index_ids=: 1 = Sensex, 2 = BSE 100, 4 = BSE 500, 123 = Nifty 50, 127 = Bank Nifty, 129 = Nifty 500.
 index | filter | Index or size group the list is limited to. MoneyControl: number (7 = Nifty 500), FNO, LCAP, SMCAP. NSE: a market section (equities).
 indexcode | security | NiftyTrader index name (sensex).
-filtervalue | security | Economic Times index number (2371, 2365), or for MarketsMojo the index the list is limited to.
+filtervalue | security | Economic Times index number, named by et-screener/listing-page-data (assetId): 2371 = Nifty 500, 2365 = BSE Sensex; or for MarketsMojo the index the list is limited to.
 id | security | MoneyControl company code (BE03), or an index number (7) in the index addresses.
 sectorid,secname,name | security | Sector number or name.
 collection | filter | MoneyControl's named stock collection (LONG_TERM_WEALTH_GENERATORS).
@@ -37,7 +37,7 @@ slug | filter | MoneyControl news section or page name.
 
 # exchange and country
 ex,exname | filter | Exchange of the price: N = NSE, B = BSE. Blank = the vendor's default.
-exchange,exchangeid,se | filter | Exchange. NiftyTrader and MarketsMojo: nse or bse. Economic Times: 50 = NSE, 47 = BSE. MarketsMojo also takes 0 and 1: 0 = NSE, 1 = BSE?
+exchange,exchangeid,se | filter | Exchange. NiftyTrader and MarketsMojo: nse or bse. Economic Times: 50 = NSE, 47 = BSE. MarketsMojo also takes 0 = BSE and 1 = NSE (161 of 161 closes, 2026-12-29); it changes prices, not accounts or holdings.
 country | filter | Country of the events or flows (India, IND).
 currencycode | format | Currency of the prices (INR).
 
@@ -92,7 +92,7 @@ excludeglobalmeltdown,excludecovidcrisis | filter | Leave the 2008 or 2020 fall 
 cagrreq | format | 1 = add compound growth rates.
 apitype,statstype,functionname | filter | Which list or data set of a shared address: gainers, losers, most-active-value, new-52-week-high; getIndexData, getGiftNifty.
 sector | filter | Sector name; blank = all.
-assettype | filter | Instrument kind; I = index?
+assettype | filter | Instrument kind; I = index (owner).
 key | filter | NSE: index or ALL for the pre-open list.
 bannertypes,types,tag,pos,listcount | none | Page furniture: banner or advert slots.
 msid | filter | Economic Times article or section number.

@@ -1152,3 +1152,5 @@ To find any field, search `docs/data_dictionary.csv` (local) or `docs/datamap.md
 Before proposing a new vendor address, search `src/server/ontology/datamap/external_sources.txt` for its verdict. `Equity Capital` in `marketsmojo_financials_history` is rupee capital: splits do not move it, bonus issues do. The price pickle for long studies needs the system Python 3.11 (pyarrow), not the venv.
 
 MoneyControl keeps a standalone and a consolidated series and may stop updating one; `earnings_surprise_fetcher.fetch_stock` shows how to choose. Companies enter `nse_stocks` only after 60 sessions, on purpose, so recent IPOs are missing from it: use `nse_ipo_calendar`. To rebuild the data map for a branch without copying files into the live folder, hand the generator the branch's files in memory.
+
+MarketsMojo `exchange`: 1 = NSE, 0 = BSE (prices only). Its index 2 is BSE 100, not Nifty (123). A guess marked "?" in the parameter list was wrong twice: compare prices before using one.

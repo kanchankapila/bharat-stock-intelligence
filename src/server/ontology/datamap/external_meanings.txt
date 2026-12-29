@@ -23,6 +23,12 @@ promoterholdingpre,promoterholdingpost | Promoters' holding before or after the 
 marketmaker,leadmanagers,registrar | Firm handling the issue: market maker (SME), lead manager, registrar | text | ref
 listingprice | Price of the first trade on listing day | INR | ipo
 listinggainpercent | First trade against the issue price | % | ipo | An outcome: never an input
+performance | Price record of the share since it listed (empty before listing) | see children | price | An outcome: never an input
+performance.currentprice | Last traded price on the as-of day | INR | price | About 0.1% from NSE's official close: not a closing price
+performance.returnfromissue | Last price against the issue price | % | price | Checked on 162 of 162 issues, 2026-12-29
+performance.alltimehigh,performance.alltimelow | Highest or lowest price since listing | INR | price
+performance.1d,performance.1w,performance.1m,performance.3m | Return over the last day, week, month or three months (empty until the share has traded that long) | % | price
+performance.asof | Day of the last price | date | time
 gmp,gmpaggregations.low,gmpaggregations.high,gmpaggregations.avg,gmpaggregations.median,gmpaggregations.mean | Grey-market premium over the issue price (latest, or range over the sources) | INR | ipo | Unofficial, unregulated quotes that are easy to influence
 gmpaggregations.pct,predictedlistinggain | Grey-market premium as a percent of the issue price; the vendor repeats it as its forecast | % | ipo | Not a model: the same number as the premium
 gmpupdatedat,gmpaggregations.asof | Time of the grey-market quote | timestamp | time

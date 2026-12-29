@@ -45,6 +45,11 @@ subagents and hooks: `AGENTS.md`. Services, layout, hook enforcement and full ar
    **Wrong data counts as not working** (2026-12-28): settle who is right with a third source, correct the stored rows, and when the other source is better, **move to it permanently** so the fault cannot return.
 2. **Fix the issue in the same pass as reporting it, and before moving on** (2026-12-28): an error noticed along the way is fixed first, never worked around or left for the end.
 3. **Ask the owner whenever anything is unclear**; never declare a source dead or substitute a non-equivalent one on assumption.
+4. **Look the data up before deciding how to use it, or which source to use** (2026-12-30). In this order: `python -m ontology use "<SQL or file>"` from `src/server`
+   (meaning, unit, grain, traps); the column or JSON key in `docs/datamap.md` or the local `docs/data_dictionary.csv`; the vendor address's verdict in
+   `src/server/ontology/datamap/external_sources.txt`; its parameters in `docs/data-source-parameters.md`; stand-ins, load and tested uses in `docs/data-source-options.md`.
+   Say in the plan or pull request what they told you. Where they are silent or end in "?", measure it or ask, and correct the entry in the same change.
+   The dictionary CSV stays on this machine: never publish it, not even without the sample values.
 
 ## Resolve findings, don't just log them
 
@@ -162,5 +167,4 @@ Before writing any SQL, data pipeline or trading strategy against this database,
 keep the two files byte-identical). Prefer `semantic.*` views over raw tables and always filter symbol plus a date range.
 Every live table is described in `src/server/ontology/dictionary/<table>.json`; correct the entry in the same change when you find it wrong.
 Source address, refresh time and use of every column and JSON key: `docs/datamap.md` (rebuild with `scripts/build_datamap.py`).
-Before proposing, adding or replacing a vendor source: `docs/data-source-options.md` (what we hold already, stand-ins, load, tested uses).
 Tables outside that scope: `docs/ontology/ontology.md`.
