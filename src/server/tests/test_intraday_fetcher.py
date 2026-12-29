@@ -599,9 +599,35 @@ class TestDualSourceFetch:
 
         monkeypatch.setattr(itf, "_fetch_live", fake_mc)
         monkeypatch.setattr(itf, "_fetch_yahoo", fake_yahoo)
+        monkeypatch.setattr(itf, "_after_close", lambda: False, raising=False)
         itf.run()
         # Each symbol's primary source succeeds immediately, so no fallback calls happen --
         # every symbol hits exactly one of the two sources, split by index parity.
         assert len(mc_hits) + len(yahoo_hits) == 20
         assert len(mc_hits) > 0
         assert len(yahoo_hits) > 0
+
+    def test_after_the_close_every_symbol_is_asked_at_moneycontrol_first(self, monkeypatch):
+        """2026-12-29: Yahoo's last bar was still changing at 16:00; 26 liquid stocks were stored up to 4.45% off the close."""
+        _make_db([(f"SYM{i}", None) for i in range(20)])
+        mc_hits, yahoo_hits = [], []
+
+        def fake_mc(symbol, from_ts, to_ts, countback=500, errors=None):
+            mc_hits.append(symbol)
+            return None if symbol == "SYM3" else _good_fetch(symbol, from_ts, to_ts)
+
+        def fake_yahoo(symbol, from_ts, to_ts, countback=500, errors=None):
+            yahoo_hits.append(symbol)
+            return _good_fetch(symbol, from_ts, to_ts)
+
+        monkeypatch.setattr(itf, "_fetch_live", fake_mc)
+        monkeypatch.setattr(itf, "_fetch_yahoo", fake_yahoo)
+        monkeypatch.setattr(itf, "_after_close", lambda: True, raising=False)
+        itf.run()
+        assert len(mc_hits) == 20
+        assert yahoo_hits == ["SYM3"]          # still the fallback
+
+    def test_the_close_is_1530_ist(self):
+        at = lambda h, m: datetime.datetime(2026, 12, 29, h, m, tzinfo=itf._IST)
+        assert not itf._after_close(at(15, 29))
+        assert itf._after_close(at(15, 30)) and itf._after_close(at(16, 0))
