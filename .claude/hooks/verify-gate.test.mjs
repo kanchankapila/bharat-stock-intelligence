@@ -340,6 +340,50 @@ describe('which files a session changed', () => {
     ]) expect(shellWrites(cmd, FILES), cmd).toEqual([]);
   });
 
+  // 2026-12-29: a session was told eight times to test and push files that two other sessions had edited. Its own
+  // commands only named them: a write call anywhere in a command made every file it mentioned count as written.
+  it('NEGATIVE CONTROL: naming a file beside a write to another file is not writing it', () => {
+    for (const cmd of [
+      "python - <<'E'\np='docs/x.md'\nt=open(p).read()\nt=t.replace('A', 'see src/server/a.py')\nopen(p,'w').write(t)\nE",
+      "node -e 'for (const c of calls) if (/unified|a\\.py/.test(c) && /(write_text|writeFileSync|sed -i|open\\([^)]*w)/.test(c)) console.log(c)'; ls src/server/a.py",
+      'node -e \'if (["a.py", "b.ts"].some(k => s.includes(k)) && /write|sed -i|open\\(/.test(s)) n++\'',
+      "sed -i 's/1/2/' docs/x.md && git log -1 -- src/server/a.py",
+      "git diff src/server/a.py; node -e 'fs.writeFileSync(\"docs/x.md\", t)'",
+      "Get-Content src/server/a.py | Set-Content docs/x.md",
+    ]) expect(shellWrites(cmd, FILES), cmd).toEqual([]);
+  });
+
+  it('still sees a write whose target is built from variables, a loop or an argument', () => {
+    for (const cmd of [
+      "python - <<'E'\nR='D:/repo/'\np='src/server/a.py'\nopen(R+p, 'w').write('x')\nE",
+      "python - <<'E'\nfor p in ['docs/x.md', 'src/server/a.py']:\n    open(p, 'w').write('x')\nE",
+      "python - <<'E'\nfor p in [\n  'src/server/a.py',\n]:\n    open(p, 'w').write('x')\nE",
+      "python - <<'E'\nd='src/server'\nn='a.py'\np=d+'/'+n\nopen(p, 'w').write('x')\nE",
+      "python - src/server/a.py <<'E'\nimport sys\np=sys.argv[1]\nopen(p, 'w').write('x')\nE",
+      "python - <<'E'\nfrom pathlib import Path\nPath('src/server/a.py').write_text('x')\nE",
+      "python - <<'E'\nfrom pathlib import Path\np = Path('src') / 'server/a.py'\np.write_text('x')\nE",
+      "node -e 'const p=\"src/server/a.py\";fs.writeFileSync(p, t)'",
+      "for f in src/server/a.py docs/x.md; do sed -i s/1/2/ $f; done",
+      "grep -l x src/server/a.py | xargs sed -i s/1/2/",
+      "sed -i -e 's/a;b|c/d/' \"src/server/a.py\"",
+      "bash -c \"sed -i s/1/2/ src/server/a.py\"",
+      "perl -pi -e 's/1/2/' src/server/a.py",
+      "$p = 'src/server/a.py'; (Get-Content $p) -replace 'x','y' | Set-Content $p",
+      "sed -i s/1/2/ docs/x.md; echo done > src/server/a.py",
+    ]) expect(shellWrites(cmd, FILES), cmd).toEqual(['src/server/a.py']);
+  });
+
+  it('NEGATIVE CONTROL: a target the hook cannot follow counts every file named, never none', () => {
+    const files = ['src/server/a.py', 'src/server/b.py'];
+    for (const script of [
+      "def wr(p,s): open(p,'w').write(s)\np='src/server/b.py'\nwr(p,'x')\nwr('src/server/a.py','y')",
+      "for p,o in [('src/server/b.py','x'),\n            ('src/server/a.py','y')]:\n  open(p,'w').write(o)",
+      "fs=['src/server/b.py',\n 'src/server/a.py']\nfor p in fs:\n  open(p,'w').write('')",
+      "p='src/server/b.py'\nopen(p,'w').write('')\np,o='src/server/a.py','y'\nopen(p,'w').write(o)",
+      "t='x.tmp'\nopen(t,'w').write('')\nos.replace(t,'src/server/a.py')",
+    ]) expect(shellWrites(`python - <<'E'\n${script}\nE`, files), script).toContain('src/server/a.py');
+  });
+
   it('exempts test files only, not every path containing "test"', () => {
     expect(['src/server/tests/test_a.py', 'src/server/__tests__/a.test.ts', 'src/x.test.tsx', 'src/server/conftest.py'].every(isTestFile)).toBe(true);
     expect(['src/server/factor_backtest.py', 'src/server/forward_test_report.py', 'src/server/backtestRunner.ts'].some(isTestFile)).toBe(false);
