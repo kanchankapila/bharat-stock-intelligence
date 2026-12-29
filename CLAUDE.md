@@ -162,4 +162,5 @@ Before writing any SQL, data pipeline or trading strategy against this database,
 keep the two files byte-identical). Prefer `semantic.*` views over raw tables and always filter symbol plus a date range.
 Every live table is described in `src/server/ontology/dictionary/<table>.json`; correct the entry in the same change when you find it wrong.
 Source address, refresh time and use of every column and JSON key: `docs/datamap.md` (rebuild with `scripts/build_datamap.py`).
+Before proposing, adding or replacing a vendor source: `docs/data-source-options.md` (what we hold already, stand-ins, load, tested uses).
 Tables outside that scope: `docs/ontology/ontology.md`.

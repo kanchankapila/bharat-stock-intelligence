@@ -199,6 +199,7 @@ Indices use a separate `indexData` array in `src/server/stockMapping.ts` with `{
 
 ## The parameters are part of the source (2026-12-29, AF-20261229-17)
 
+Search `src/server/ontology/datamap/external_sources.txt` first: it has a verdict and reason for each reviewed address we do not store. Add yours there.
 A captured address carries one page's choice of parameters. Look each one up in `docs/data-source-parameters.md` and try another value before judging a source
 or storing its answer. MoneyControl's `financialType` and `requestType`: S = standalone, C = consolidated (owner). Some companies have only one of the two, or an old
 copy of the other: keep the one with the newer period and store which it was. A value from the wrong id scheme gives an empty answer, not an error.
